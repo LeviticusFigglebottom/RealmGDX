@@ -26,6 +26,9 @@ const BP := 10000
 const MIN_PRICE_MULT_BP := 2500      # 0.25x floor (GAME_PLAN §4.4)
 const MAX_PRICE_MULT_BP := 40000     # 4.00x ceiling (GAME_PLAN §4.4)
 const SELL_RATIO_BP := 7500          # merchants buy at 75% of current local price
+## economy.trade_terms (the journey's rule): what a stall pays, in basis points of its own price.
+const TRADE_TERMS := {"generous": 8500, "usual": SELL_RATIO_BP, "hard": 5000}
+var sell_ratio_bp: int = SELL_RATIO_BP
 const INN_ROOM_RATE := 12            # copper coins per night
 const MAX_NIGHTS := 365
 const MAX_QTY := 10000
@@ -311,7 +314,18 @@ func buy_price(good: StringName, market_id: StringName = &"") -> int:
 func sell_price(good: StringName, market_id: StringName = &"") -> int:
 	var base: int = int(BASE_PRICES.get(good, 10))
 	var mult: int = int(market_of(market_id).get("price_mult_bp", {}).get(good, BP))
-	return maxi(1, (base * mult * SELL_RATIO_BP) / (BP * BP))
+	return maxi(1, (base * mult * sell_ratio_bp) / (BP * BP))
+
+
+## The journey's rules (economy.trade_terms). An unknown word keeps the usual terms.
+func apply_knobs(overrides: Dictionary) -> void:
+	sell_ratio_bp = int(TRADE_TERMS.get(String(overrides.get("economy.trade_terms", "usual")), SELL_RATIO_BP))
+
+
+## Generous terms and a buyer's perk together must not make a loop: over the usual terms a stall pays at most nine
+## tenths of what the same slot would pay for the ware.
+func _no_loop(unit: int, own_price: int) -> int:
+	return unit if sell_ratio_bp <= SELL_RATIO_BP else maxi(1, mini(unit, (own_price * 9) / 10))
 
 
 ## Cloud SK: what `player_slot` pays a unit: the board's price (with the council's relief) x the slot's trade perk,
@@ -330,7 +344,7 @@ func buy_price_for(player_slot: int, good: StringName, market_id: StringName = &
 ## Cloud SK: what the stall pays `player_slot` a unit: the board's payout x the slot's trade perk, never above nine
 ## tenths of what the same slot would pay for it (no loop of buying and selling can make coin from the one purse).
 func sell_price_for(player_slot: int, good: StringName, market_id: StringName = &"") -> int:
-	var unit := sell_price(good, market_id)
+	var unit := _no_loop(sell_price(good, market_id), buy_price_for(player_slot, good, market_id))
 	if skill_book == null or not skill_book.has_slot(player_slot):
 		return unit
 	var m := skill_book.fx(player_slot, "trade.sell_mult")
@@ -357,14 +371,15 @@ static func lot_words(unit: int, payout: int, qty: int) -> String:
 ## is not open yet (the waystone's word from another town).
 func sell_price_at(player_slot: int, good: StringName, mult_bp: int) -> int:
 	var base := int(BASE_PRICES.get(good, 10))
-	var unit := maxi(1, (base * mult_bp * SELL_RATIO_BP) / (BP * BP))
+	var unit := maxi(1, (base * mult_bp * sell_ratio_bp) / (BP * BP))
 	if skill_book == null or not skill_book.has_slot(player_slot):
-		return unit
-	var m := skill_book.fx(player_slot, "trade.sell_mult")
-	if m <= 1.0:
 		return unit
 	var board := maxi(1, (base * mult_bp) / BP)
 	var mine := mini(board, maxi(maxi(1, (base * MIN_PRICE_MULT_BP) / BP), roundi(float(board) * skill_book.fx(player_slot, "trade.buy_mult"))))
+	unit = _no_loop(unit, mine)
+	var m := skill_book.fx(player_slot, "trade.sell_mult")
+	if m <= 1.0:
+		return unit
 	return maxi(unit, mini(roundi(float(unit) * m), (mine * 9) / 10))
 
 

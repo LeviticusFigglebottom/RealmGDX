@@ -14,6 +14,7 @@ extends Node
 
 signal deed_done(rec: Dictionary)
 
+const OldDeeds := preload("res://people/old_deeds.gd")
 const People := preload("res://people/valley_people.gd")
 
 const GRANARY_REACH_M := 6.5
@@ -244,6 +245,9 @@ func open_granary() -> Dictionary:
 		body = "Sheaves of the tithe of %s lie stacked to the rafters under dry thatch." % s.settlement_name()
 	if burned:
 		body = ThemeData.word("granary.burned", "Blackened posts stand over a floor of ash. The smell of scorched grain hangs over the yard.")
+	var mark := OldDeeds.granary(s.chronicle, s.active_settlement_id, player_slot)   # cloud PR: what somebody did here years ago
+	if not mark.is_empty():
+		body += "\n" + String(mark.line)
 	var facts: Array = [{"k": "Condition", "v": "Burnt out" if burned else ("Restocked" if bool(st.get("granary_resupplied", false)) else "Sound")}]
 	# Cloud M part 4: an open shortage, in the Chronicle's numbers, and what giving grain would do.
 	var sh := ValleyDeedConsequences.shortage(s, s.active_settlement_id)
@@ -258,9 +262,17 @@ func open_granary() -> Dictionary:
 		{"id": "burn", "text": ThemeData.word("granary.burn", "Set the thatch alight"), "enabled": not burned,
 			"hint": "Fire is a deed. Whoever sees it will remember it, and so will the price of bread."},
 	]
+	var calls: Array = _board().grain_calls(player_slot).slice(0, 3)      # cloud PR: grain for a hungry town elsewhere
+	for i in calls.size():
+		var c: Dictionary = calls[i]
+		var give := mini(grain, int(c.measures))
+		choices.insert(i, {"id": "send:%d" % int(c.settlement_id), "enabled": grain > 0,
+			"text": "Send grain to %s" % String(c.name),
+			"hint": "Their carter waits at the door. %s would end the shortage in %s; %s" % [VoiceWords.count(int(c.measures), "measure"), String(c.name),
+				"you give %s of the %d you carry." % [VoiceWords.count(give, "measure"), grain] if grain > 0 else "you carry no grain. The market sells it by the measure."]})
 	_card_kind = "granary"
 	_ensure_card()
-	return _card.present({"title": ThemeData.word("granary.title", "The Tithe Granary"), "subtitle": s.settlement_name(),
+	return _card.present({"title": String(mark.get("title", ThemeData.word("granary.title", "The Tithe Granary"))), "subtitle": s.settlement_name(),
 		"body": body, "facts": facts,
 		"choices": choices, "show_hints": true, "realm_material": "forge_iron"})
 
@@ -281,7 +293,8 @@ func open_board() -> Dictionary:
 				"hint": String(n.objective)})
 			continue
 		choices.append({"id": "accept:" + String(n.quest_id), "text": ("Accepted: " if bool(n.accepted) else "Take on: ") + String(n.title),
-			"enabled": not bool(n.accepted), "hint": clock + (String(n.offer) if String(n.offer) != "" else String(n.objective))})
+			"enabled": not bool(n.accepted), "hint": clock + (String(n.offer) if String(n.offer) != "" else String(n.objective))
+				+ (" " + String(n.how) if String(n.get("how", "")) != "" else "")})
 	var notice := {}
 	if not bd.proclamations.is_empty():
 		var p: Dictionary = bd.proclamations[0]
@@ -291,6 +304,14 @@ func open_board() -> Dictionary:
 	var law_book := RealmLawBook.of(s)               # cloud U laws: what holds here, in plain words
 	if law_book != null and not law_book.board_choice().is_empty():
 		choices.append(law_book.board_choice())
+	var feast := TownFeast.notice(s)                                                              # cloud PR: a feast today or near
+	if not feast.is_empty():
+		facts.push_front(feast)
+	for t: Dictionary in bd.tidings(player_slot):                         # cloud PR: news of elsewhere, not work
+		facts.append({"k": "News from %s" % String(t.place), "v": String(t.title)})
+	for k: Dictionary in OldDeeds.customs(s.chronicle, s.active_settlement_id, player_slot):      # cloud PR: the days this town keeps
+		facts.append({"k": String(k.name), "v": "%s. Kept since %s, %s ago.%s" % [String(k.when), String(k.why), String(k.years),
+			" It is today." if int(k.days_to) == 0 else ""]})
 	var body := ThemeData.word("board.body", "Notices are nailed one over another, the newest still white.") if not rows.is_empty() else ThemeData.word("board.empty", "Old nail holes and a torn corner. Nobody is asking for help today.")
 	_card_kind = "board"
 	_ensure_card()
@@ -440,6 +461,12 @@ func _on_choice(id: String) -> void:
 			elif id == "deliver":
 				close_card()
 				_done(dl.deliver_grain(player_slot, pos, observers()))
+			elif id.begins_with("send:"):
+				var to := int(id.trim_prefix("send:"))
+				close_card()
+				for c: Dictionary in _board().grain_calls(player_slot):
+					if int(c.settlement_id) == to:
+						_done(dl.send_grain(player_slot, pos, observers(), to, int(c.measures)))
 		"board":
 			if id == "laws":
 				close_card()

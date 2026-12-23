@@ -487,9 +487,11 @@ func _release() -> void:
 
 ## The goal line: the guided road's step, else the pinned or first active quest, else what anyone can do in town.
 func goal() -> String:
-	var g := ""
+	var life := ValleyLife.of(host)
+	var tlife: Object = life.provider("townlife") if life != null else null
+	var g := TownDuty.goal(tlife, host) if tlife != null else ""       # the work he has just been given (cloud PR)
 	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation
-	if o != null:
+	if g == "" and o != null:
 		g = o.goal_line()
 	var s: Variant = host.get(&"session")
 	var ql: Variant = (s as Object).get(&"quest_log") if s != null else null
@@ -502,7 +504,12 @@ func goal() -> String:
 				obj = String(e.get("title", "")).strip_edges()
 			if obj != "" and (g == "" or String(e.get("quest_id", "")) == pin):
 				g = obj
+	if g == "" and tlife != null:
+		g = TownDuty.goal(tlife, host, true)                             # else: who has work for him today
 	if g == "":
-		g = UiPanelModel.shared_strings().tr_key("hud.goal.free")
+		# A merchant has work of his own (cloud PR): his shop, not the notice board.
+		var vl := ValleyLife.of(host)
+		var shop := TownOwn.start_shop(vl.provider("townlife"), host) if vl != null else {}
+		g = UiPanelModel.shared_strings().tr_key("hud.goal.shop", {"shop": String(shop["name"])}) if not shop.is_empty() else UiPanelModel.shared_strings().tr_key("hud.goal.free")
 	var cap := int((_r("goal", {}) as Dictionary).get("max_chars", 96))
 	return g if g.length() <= cap else g.left(cap - 1).strip_edges() + "…"

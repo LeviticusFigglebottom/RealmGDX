@@ -6,6 +6,7 @@
 #include "animals.h"
 #include "knobs.h"
 #include "pipeline.h"
+#include "lairs.h"
 #include "situations.h"
 
 namespace chr {
@@ -617,6 +618,19 @@ bool apply_player(World& w, const Command& c, const i64* ext) {
             EntityId tid = find_open_situation(w, place, SK_THREAT);
             if (!tid && valid_open_m4_situation(w, targets[0], SK_THREAT, place)) tid = targets[0];
             if (tid) close_m4_situation(w, tid, SS_RESOLVED, SO_RESOLVED, c.issuer, clr_ev, is_plr);
+        } else if (sub == DS_CLEAR_LAIR && valid_settlement_id(w, place)) {
+            const EntityId den = lair_alive(w, targets[0]) ? targets[0] : lair_of_town(w, place);
+            if (den) lair_cull(w, den, w.site(den).population);
+            Settlement& s = w.settlement(place);
+            const fx kst = deed_standing(w, c.issuer);
+            s.safety = fx_min(FX_ONE, fx_add(s.safety, by_standing(F(12, 100), kst)));
+            if (alive_person(w, c.issuer)) w.person(c.issuer).fame = fx_add(w.person(c.issuer).fame, F(10, 100));
+            EventId clr_ev = w.emit(EK_SITE_CLEARED, place, {{c.issuer, AR_AGENT}, {den ? den : place, AR_TARGET}, {place, AR_BENEFICIARY}},
+                                    ev, 0, FX_ONE, F(35, 100), 0, 0, is_plr ? EF_PLAYER : 0);
+            nudge_locals_for_deed(w, place, c.issuer, ev, 30, 170);
+            // Only a need that names beasts is answered by it; brigands on the road are another matter.
+            EntityId tid = find_open_situation(w, place, SK_THREAT);
+            if (tid && w.situation(tid).subkind == 1) close_m4_situation(w, tid, SS_RESOLVED, SO_RESOLVED, c.issuer, clr_ev, is_plr);
         } else if ((sub == DS_MEDIATE_FEUD || kind == DK_MEDIATE) && valid_settlement_id(w, place)) {
             EntityId fid = find_open_situation(w, place, SK_FEUD);
             if (!fid && valid_open_m4_situation(w, targets[0], SK_FEUD, place)) fid = targets[0];

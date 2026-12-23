@@ -3,6 +3,7 @@
 // drops the command if they fail. Only here (and the Inbox) are Events created (§9.1).
 #include <algorithm>
 #include "pipeline.h"
+#include "lairs.h"
 
 namespace chr {
 namespace {
@@ -288,8 +289,17 @@ void apply_league(World& w, const Command& c) {
     w.witness(ev);
 }
 
+// economy.model=living: a household that is gone, moved or died out, frees a roof, and one that lost its own to a fire
+// takes it: `ruined` counts the roofs still wanted. Before, 200 old ruins kept 26 households at half work for decades,
+// and the town starved among them. The ruins themselves stay as they are (sites.cpp).
+static void roof_freed(World& w, EntityId sid) {
+    Settlement& s = w.settlement(sid);
+    if (w.P.economy_living && s.ruined && !s.fire_active) s.ruined--;
+}
+
 void apply_command(World& w, const Command& c, const i64* ext) {
     if (c.op == OP_LEAGUE) { apply_league(w, c); return; }
+    if (c.op == OP_FEAST) { apply_people(w, c, ext); return; }
     if (c.op == OP_DEBUG_HOST) {                                  // test setup only (Chronicle.debug_set_host_troops)
         if (c.target && id_type(c.target) == T_FACTION && id_index(c.target) < w.factions.size() && c.a[0]) {   // Chronicle.debug_declare_war
             Command dc{c.target, c.seq, OP_DECLARE_WAR, 0, (EntityId)c.a[0], {0, 0, 0, 0}, 0, 0, 0, 0};
@@ -368,6 +378,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
             auto& v = w.settlement(sid).households;
             auto it = std::lower_bound(v.begin(), v.end(), hid);
             if (it != v.end() && *it == hid) v.erase(it);
+            roof_freed(w, sid);
         }
         const u8 new_trade = (u8)((c.a[3] >> 8) & 0xFF);
         bool retrade = false;
@@ -390,6 +401,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         auto& v = w.settlement(h.settlement).households;
         auto it = std::lower_bound(v.begin(), v.end(), h.id);
         if (it != v.end() && *it == h.id) v.erase(it);
+        roof_freed(w, h.settlement);
         Settlement& d = w.settlement(dest);
         h.settlement = dest; h.household_slot = d.next_household_slot++;
         w.on_household_migrated(h.id, c.issuer, dest);
@@ -694,6 +706,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         EventId ev = w.emit(EK_SUCCESSION, f.capital, {{fid, AR_TARGET}, {pick, AR_BENEFICIARY}, {old, AR_VICTIM}}, c.cause, 0,
                             FX_ONE, F(6, 10), by_heir ? 0 : 1);
         w.faction(fid).last_succession = ev;
+        if (w.P.politics_living) w.witness(ev);                   // the realm's notables remember it (§20.15)
         if (kin_realm && faction_alive(w, kin_realm)) {
             auto& cl = w.faction(kin_realm).claims;
             if (!std::binary_search(cl.begin(), cl.end(), fid)) {
@@ -784,9 +797,14 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         if (c.a[0] == 0) {
             EventId ev = w.emit(EK_PLAGUE, pv.capital, {{pv.id, AR_VICTIM}}, 0, 0, FX_ONE, F(6, 10), 0, 0, EF_GORE, EO_INJECTOR);
             w.province(c.target).plague_until = w.tick + c.a[1]; w.province(c.target).plague_event = ev;
+            if (w.P.politics_living) w.witness(ev);               // §20.15
         } else if (c.a[0] == 1) {
             EventId ev = w.emit(EK_DROUGHT, pv.capital, {{pv.id, AR_VICTIM}}, 0, 0, FX_ONE, F(4, 10), 0, 0, 0, EO_INJECTOR);
             w.province(c.target).drought_until = w.tick + c.a[1]; w.province(c.target).drought_event = ev;
+        } else if (c.a[0] == INK_MONSTER_MIGRATION) {
+            beasts_migrate(w, c.target);
+        } else if (c.a[0] == INK_PROPHET) {
+            prophet_arises(w, c.target);
         } else {
             Settlement& s = w.settlement((EntityId)c.a[1]);
             s.yield[GOOD_METAL] = fx_add(s.yield[GOOD_METAL], F(1, 2));

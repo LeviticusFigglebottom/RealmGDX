@@ -44,6 +44,7 @@ std::string realm_name(const World& w, EntityId id) {
         if (g.government == 14) return 8;
         if (g.government == 15) return 9;
         if (g.government == 11 && g.origin) return (mix64(g.name_seed) & 1) ? 2 : 4;   // a new house: principality or duchy
+        if (id_serial(g.id) == 1 && (g.flags & FF_KINGDOM)) return 1;      // a first realm that is no empire
         return id_serial(g.id) == 1 ? 0 : (g.origin ? 2 + (u32)(mix64(g.name_seed) % 3) : 1);
     };
     u32 k = kind_of(f);
@@ -131,6 +132,7 @@ std::string describe(const World& w, const Event& e) {
     case EK_PLAGUE: std::snprintf(b, sizeof b, "PLAGUE    pestilence in the province of %s", place_name(w.province(A(0)).name_seed).c_str()); break;
     case EK_DROUGHT: std::snprintf(b, sizeof b, "DROUGHT   the fields of %s wither", place_name(w.province(A(0)).name_seed).c_str()); break;
     case EK_FAMINE: std::snprintf(b, sizeof b, "FAMINE    hunger in %s%s", town(w, e.place).c_str(), e.causes[0] ? " (after the drought/plague)" : ""); break;
+    case EK_FEAST: std::snprintf(b, sizeof b, e.subkind == FEAST_RICH ? "FEAST     %s keeps the harvest feast with full tables" : "FEAST     %s keeps the harvest feast", town(w, e.place).c_str()); break;
     case EK_DEATH: std::snprintf(b, sizeof b, "DEATH     %s (%s) dies aged %lld at %s", person_name(w, A(0)).c_str(), role_name((TagId)e.payload[1]),
                                  (long long)e.payload[0], town(w, e.place).c_str()); break;
     case EK_FELL_IN_BATTLE: std::snprintf(b, sizeof b, "FALLEN    %s (%s) falls leading the host of %s", person_name(w, A(0)).c_str(),
@@ -257,6 +259,13 @@ std::string describe(const World& w, const Event& e) {
         break;
     case EK_THREAT_ESCALATED:
         std::snprintf(b, sizeof b, "THREAT    raiders strike %s (strike %lld)", town(w, e.place).c_str(), (long long)e.payload[0]);
+        break;
+    case EK_INJECTOR_STARTED:
+        if (e.subkind == INK_PROPHET) std::snprintf(b, sizeof b, "RISE      %s preaches in %s, and many follow", person_name(w, A(0)).c_str(), town(w, e.place).c_str());
+        else std::snprintf(b, sizeof b, "RAID      beasts driven from their ground come down on %s", town(w, e.place).c_str());
+        break;
+    case EK_MONSTER_RAID:
+        std::snprintf(b, sizeof b, "RAID      beasts out of the wild fall on %s", town(w, e.place).c_str());
         break;
     case EK_CARAVAN_RECOVERED:
         std::snprintf(b, sizeof b, "CARAVAN   a missing caravan reaches %s", town(w, e.place).c_str());

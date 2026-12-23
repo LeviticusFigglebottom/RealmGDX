@@ -318,7 +318,12 @@ static func _news(w: Dictionary, facts: Dictionary, v: Dictionary) -> String:
 	if float(facts.get("famine_near", 0.0)) > 0.0:
 		parts.append(WildEncounterDirector.fill(String(w.get("news_famine", "")), v))
 	if parts.is_empty():
-		parts.append(String(w.get("news_peace", "")) if float(facts.get("war", 0.0)) <= 0.0 else String(w.get("news_none", "")))
+		var key := "news_none" if float(facts.get("war", 0.0)) > 0.0 else "news_peace"
+		if float(facts.get("wild_world", 0.0)) >= 0.99:
+			key = "news_wild"                      # peace is not the news where the wild is at its worst (cloud PR)
+		elif key == "news_peace" and float(facts.get("war_elsewhere", 0.0)) > 0.0:
+			key = "news_far_war"
+		parts.append(String(w.get(key, "")))
 	return " ".join(PackedStringArray(parts))
 
 
@@ -583,7 +588,7 @@ func _take_up(lv: Node, slot: int, row: Dictionary, now: float) -> void:
 
 func _resume_fight(lv: Node, slot: int, e: Dictionary) -> void:
 	var c: Dictionary = {}
-	for c_v: Variant in _spec(String(e["kind"])).get("choices", []):
+	for c_v: Variant in choices_of(_spec(String(e["kind"])), e):
 		if String((c_v as Dictionary).get("id", "")) == String(e["fight_choice"]):
 			c = c_v
 	var rows: Array = e["rows"]
@@ -694,7 +699,7 @@ func open_card(lv: Node) -> Dictionary:
 	var v: Dictionary = e["vars"]
 	var money := money_of(s, slot)
 	var choices: Array = []
-	for c_v: Variant in spec.get("choices", []):
+	for c_v: Variant in choices_of(spec, e):
 		var c: Dictionary = c_v
 		var ok := true
 		var need: Dictionary = c.get("needs", {})
@@ -734,7 +739,7 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 		return {"ok": false, "error": "nothing to answer"}
 	var spec := _spec(String(e["kind"]))
 	var c: Dictionary = {}
-	for c_v: Variant in spec.get("choices", []):
+	for c_v: Variant in choices_of(spec, e):
 		if String((c_v as Dictionary).get("id", "")) == choice_id:
 			c = c_v
 	if c.is_empty():
@@ -765,10 +770,22 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 	return out
 
 
+## The kind's choices as they stand now: by night where the wild is at its worst, a choice's `hungry` block replaces the
+## easy answer (cloud PR: waiting beside a feeding pack cost nothing in a Dark Age either).
+static func choices_of(spec: Dictionary, e: Dictionary) -> Array:
+	var hungry := float((e.get("facts", {}) as Dictionary).get("wild_night", 0.0)) >= 0.99
+	return (spec.get("choices", []) as Array).map(func(c: Dictionary) -> Dictionary:
+		if not hungry or not c.has("hungry"):
+			return c
+		var out := c.duplicate(true)
+		out.merge(c["hungry"] as Dictionary, true)
+		return out)
+
+
 static func _base_effects(c: Dictionary) -> Dictionary:
 	var eff: Dictionary = {}
 	for k: Variant in c.keys():
-		if not (String(k) in ["id", "label", "hint", "needs", "odds", "win", "lose", "won"]):
+		if not (String(k) in ["id", "label", "hint", "needs", "odds", "win", "lose", "won", "hungry"]):
 			eff[k] = c[k]
 	return eff
 
@@ -1189,7 +1206,13 @@ static func scout_odds(s: Object, slot: int) -> float:
 
 
 static func rate_of(s: Object) -> float:
-	return WildEncounterDirector.clamp_rate(float(_JourneyKnobs.overrides_of(s).get("travel.encounter_rate", 1.0)))
+	var ov: Dictionary = _JourneyKnobs.overrides_of(s)
+	var wild := int(TownWorld.levels(ov)["wild"])                # a wilder world's roads are less quiet (cloud PR)
+	var night := false
+	if wild >= 3 and s != null and s.get(&"chronicle") is Object and s.get(&"chronicle") != null:
+		var h := (int((s.get(&"chronicle") as Object).call(&"get_tick")) % 1440) / 60
+		night = h >= 20 or h < 5
+	return WildEncounterDirector.clamp_rate(float(ov.get("travel.encounter_rate", 1.0)) * (1.0 + 0.2 * float(maxi(0, wild - 1))) * (1.0 + 0.25 * float(wild - 1) if night else 1.0))
 
 
 static func _seed(s: Object) -> int:

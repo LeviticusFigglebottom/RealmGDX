@@ -644,17 +644,26 @@ void intent_demography(Ctx& c) {
     const Province& pv = w.province(s.province);
     bool plague = pv.plague_until > c.tick;
     fx fs = s.food_security;
-    fx mort = fx_add(FX_ONE, fx_mul(fx_from_int(4), fx_max(0, fx_sub(F(1, 2), fs))));   // hunger kills below half a month
+    const bool starving = w.P.economy_living && (s.flags & SF_FAMINE);
+    // economy.model=living: a famine bites harder than a lean year. Where all work the fields already and the land is
+    // still too poor for so many (a world born too full), only fewer mouths end it.
+    fx mort = fx_add(FX_ONE, fx_mul(fx_from_int(starving ? 8 : 4), fx_max(0, fx_sub(F(1, 2), fs))));   // hunger kills below half a month
     if (plague) mort = fx_mul(mort, fx_from_int(4));
     fx birth_p = fx_mul(fx_mul(F(24, 100), fx_add(F(35, 100), fx_mul(F(65, 100), fs))), w.P.growth_rate);
+    if (starving) birth_p = birth_p / 2;
+    // economy.model=living weighs a land against the ordinary land for that good (the mean site's yield: ore 0.36, stone
+    // 0.60, fields 0.95): by the bare yield a mine at the price ceiling still paid less than any other trade, so the pits
+    // emptied while every town wanted iron (docs/WORLD_VITALITY.md, the ceiling).
+    static constexpr fx kOrdinaryYield[NUM_GOODS] = {F(95, 100), F(82, 100), F(88, 100), F(60, 100), F(36, 100), FX_ONE, F(85, 100), FX_ONE};
     // Split-off households take the most rewarding trade here: price over base, times local yield.
     u8 need_good = GOOD_STAPLE; fx bestv = 0;
     // v2: a hungry town's new households take to the fields and flocks. Below a month of food in store the land's
     // own trades (STAPLE, FARE) weigh up to 4x (1 + 3 x the shortfall), so a cold town short of food grows its
     // farmers back instead of drifting into crafts while it starves (docs/WORLD_VITALITY.md, run F).
-    const fx hunger_w = w.P.gen_v2 ? fx_add(FX_ONE, fx_mul(fx_from_int(3), fx_sub(FX_ONE, fx_clamp(fs, 0, FX_ONE)))) : FX_ONE;
+    // economy.model=living: and so does a town in famine on either map (`starving`): see the trades below.
+    const fx hunger_w = (w.P.gen_v2 || starving) ? fx_add(FX_ONE, fx_mul(fx_from_int(3), fx_sub(FX_ONE, fx_clamp(fs, 0, FX_ONE)))) : FX_ONE;
     for (u8 g = 0; g < NUM_GOODS; ++g) {
-        fx v = fx_mul(fx_div(s.price_smoothed[g], kGoodBase[g]), s.yield[g]);
+        fx v = fx_mul(fx_div(s.price_smoothed[g], kGoodBase[g]), w.P.economy_living ? fx_div(s.yield[g], kOrdinaryYield[g]) : s.yield[g]);
         if (g == GOOD_STAPLE) v = fx_mul(v, F(13, 10));                         // the fields always need hands
         if ((g == GOOD_STAPLE || g == GOOD_FARE) && hunger_w != FX_ONE) v = fx_mul(v, hunger_w);
         if (s.workers[g] >= s.land[g]) v = v / 4;                               // no land left: a quarter yield
@@ -662,14 +671,32 @@ void intent_demography(Ctx& c) {
             v = fx_mul(v, fx_clamp(fx_ratio(s.stock[GOOD_METAL], s.demand[GOOD_METAL] + FX_ONE), 0, FX_ONE));
         if (v > bestv) { bestv = v; need_good = g; }
     }
+    // A famine is a want of hands in the fields as often as a want of rain: towns starved for up to 149 years beside
+    // empty fields (392 plots, 11 farmers), because a trade is given up only when its own price sinks. In a famine the
+    // hands go to whichever of the land's own trades has room and bears best; half the craft households a year.
+    // Only where hands are what is wanting: where those in the fields and with the flocks would grow less than two thirds
+    // of what the town eats even in an ordinary year with worn tools (x 1.5), or where the famine has seen two turns of the
+    // year. Else it is a bad season and the crafts are kept: a drought of three months sent half the woodcutters, masons and smiths to the plough for good, and their goods
+    // stood at the ceiling (WORLD_VITALITY.md, run AB).
+    bool short_hands = false;
+    if (starving) {
+        const fxl grown = (fxl)std::min(s.workers[GOOD_STAPLE], s.land[GOOD_STAPLE]) * 46 * s.yield[GOOD_STAPLE]
+                        + (fxl)std::min(s.workers[GOOD_FARE], s.land[GOOD_FARE]) * 32 * s.yield[GOOD_FARE];
+        short_hands = (s.flags & SF_FAMINE_LONG) || grown * 3 / 2 < fxl_from_int(s.population) * 10;
+    }
+    if (short_hands) {
+        const bool field = s.workers[GOOD_STAPLE] < s.land[GOOD_STAPLE], flock = s.workers[GOOD_FARE] < s.land[GOOD_FARE];
+        const fxl by_field = (fxl)46 * s.yield[GOOD_STAPLE], by_flock = (fxl)32 * s.yield[GOOD_FARE];   // a day's work: kRate (sys_economy.cpp) 4.6 and 3.2
+        need_good = flock && (!field || by_flock > by_field) ? GOOD_FARE : GOOD_STAPLE;
+    }
     // economy.model=living: a household whose trade has sunk below 60% of its worth, while `need_good` pays three
     // times as much here, takes that trade up; about one in five such households a year (a fixed slice of the
     // household's own hash, so no extra draw), never the land's own (STAPLE, FARE) and never a notable's household.
     fx trade_v[NUM_GOODS] = {};
-    const bool trades_move = w.P.economy_living && (need_good != GOOD_STAPLE || w.P.gen_v2);   // v2: a sunk trade may take to the fields
+    const bool trades_move = w.P.economy_living && (need_good != GOOD_STAPLE || w.P.gen_v2 || short_hands);   // v2: a sunk trade may take to the fields
     if (trades_move) {
         for (u8 g = 0; g < NUM_GOODS; ++g) {
-            fx v = fx_mul(fx_div(s.price_smoothed[g], kGoodBase[g]), s.yield[g]);
+            fx v = fx_mul(fx_div(s.price_smoothed[g], kGoodBase[g]), w.P.economy_living ? fx_div(s.yield[g], kOrdinaryYield[g]) : s.yield[g]);
             if (g == GOOD_STAPLE) v = fx_mul(v, F(13, 10));
             if ((g == GOOD_STAPLE || g == GOOD_FARE) && hunger_w != FX_ONE) v = fx_mul(v, hunger_w);
             if (s.workers[g] >= s.land[g]) v = v / 4;
@@ -684,7 +711,7 @@ void intent_demography(Ctx& c) {
     fx dp_q[8];
     for (int k = 0; k < 8; ++k) dp_q[k] = fx_clamp(fx_mul(fx_mul(kDeathP[k], mort), dscale), 0, FX_ONE);
     const fx birth_q = fx_clamp(fx_mul(birth_p, w.R.chance_scale[stream_slot(Stream::DEM_Birth)]), 0, FX_ONE);
-    const fx mig_q = fx_clamp(fx_mul(F(15, 100), w.R.chance_scale[stream_slot(Stream::DEM_Migration)]), 0, FX_ONE);
+    const fx mig_q = fx_clamp(fx_mul(starving ? F(30, 100) : F(15, 100), w.R.chance_scale[stream_slot(Stream::DEM_Migration)]), 0, FX_ONE);
     const bool push = fs < F(35, 100) || ruin > F(3, 10);
     EntityId mig_dest = 0;
     if (push) {
@@ -694,6 +721,14 @@ void intent_demography(Ctx& c) {
             if (t.food_security <= fx_add(fs, F(2, 10)) && ruin <= F(3, 10)) continue;
             if (best < 0 || t.food_security > w.settlements[(size_t)best].food_security) best = (i32)j;
         }
+        // In a famine the hungry walk on past neighbours who starve as they do, to a town two roads off that can feed them.
+        if (starving && best < 0)
+            for (u32 j : w.routes[id_index(s.id)])
+                for (u32 k : w.routes[j]) {
+                    const Settlement& t = w.settlements[k];
+                    if (t.id == s.id || t.food_security < F(1, 2)) continue;
+                    if (best < 0 || t.food_security > w.settlements[(size_t)best].food_security) best = (i32)k;
+                }
         if (best >= 0) mig_dest = w.settlements[(size_t)best].id;
     }
     const u64 dsalt_tag = ((u64)(u16)Stream::DEM_Death << 48) | ((u64)(w.R.salt[stream_domain(Stream::DEM_Death) & 15] & 0xFFFFFFFFull) << 16);
@@ -751,9 +786,10 @@ void intent_demography(Ctx& c) {
         }
         i64 trade_arg = need_good;
         if (trades_move && !promoted && survivors > 0 && h.good < NUM_GOODS && h.good != need_good
-                && h.good != GOOD_STAPLE && h.good != GOOD_FARE && (u32)((heh >> 40) % 5) == trade_slice
-                && s.price_smoothed[h.good] < fx_mul(kGoodBase[h.good], F(6, 10))
-                && fx_mul(trade_v[h.good], fx_from_int(3)) < bestv)
+                && h.good != GOOD_STAPLE && h.good != GOOD_FARE && (short_hands ? (u32)((heh >> 40) % 2) == trade_slice % 2
+                    : (u32)((heh >> 40) % 5) == trade_slice
+                      && s.price_smoothed[h.good] < fx_mul(kGoodBase[h.good], F(6, 10))
+                      && fx_mul(trade_v[h.good], fx_from_int(3)) < bestv))
             trade_arg |= (i64)(need_good + 1) << 8;
         if (dmask || births || smask || (trade_arg >> 8)) c.emit(OP_HOUSEHOLD_YEAR, hid, dmask, births | (sexbits << 8), smask, trade_arg);
         if (push && mig_dest && !promoted && survivors > 0) {
@@ -766,10 +802,36 @@ void intent_demography(Ctx& c) {
     if (t != s.tier) c.emit(OP_SET_TIER, s.id, t);
 }
 
+// ---------------------------------------------------------------- the harvest feast
+// Once a year every town that can feed itself keeps a feast (kFeastDay): a rich one where the stores are full and the
+// town does well, a plain one else. None in a famine, under siege or while the town burns. No draw: the year decides.
+void intent_feast(Ctx& c) {
+    const World& w = c.w;
+    const Settlement& s = w.settlement(c.issuer);
+    if ((s.flags & SF_FAMINE) || s.food_security < kFeastFood || s.fire_active) return;
+    if (s.besieger && (w.party(s.besieger).flags & PTF_ALIVE) && w.party(s.besieger).goal == s.id) return;
+    const bool rich = s.stock[GOOD_STAPLE] + s.stock[GOOD_FARE] >= fxl_from_int(s.population) * kFeastPlenty && s.prosperity >= F(60, 100);
+    c.emit(OP_FEAST, s.id, rich ? FEAST_RICH : FEAST_PLAIN);
+}
+
 // ---------------------------------------------------------------- appliers
 bool apply_people(World& w, const Command& c, const i64* ext) {
     (void)ext;
     switch (c.op) {
+    case OP_FEAST: {
+        // The town eats a day's food over (a rich one two and the best of its cloth and wine) and is easier for it.
+        Settlement& s = w.settlement(c.target);
+        const bool rich = c.a[0] == FEAST_RICH;
+        const fxl over = fxl_from_int(s.population) * (rich ? 2 : 1);
+        const fxl fare = fxl_min(s.stock[GOOD_FARE], over / 2);
+        s.stock[GOOD_FARE] -= fare;
+        s.stock[GOOD_STAPLE] -= fxl_min(s.stock[GOOD_STAPLE], over - fare);
+        if (rich) s.stock[GOOD_LUXURY] -= s.stock[GOOD_LUXURY] / 20;
+        s.unrest = fx_max(0, fx_sub(s.unrest, rich ? F(6, 100) : F(3, 100)));
+        w.emit(EK_FEAST, s.id, {{s.id, AR_BENEFICIARY}}, 0, 0, FX_ONE, rich ? F(12, 100) : F(5, 100), (i64)s.population);
+        w.events.back().subkind = (TagId)c.a[0];
+        return true;
+    }
     case OP_MARRY: {
         EntityId a = c.issuer, b = c.target;
         if (!alive(w, a) || !alive(w, b) || a == b) return true;

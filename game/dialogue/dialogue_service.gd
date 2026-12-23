@@ -44,6 +44,14 @@ var coin_word := "crowns"
 var price_board_fn: Callable = Callable()
 ## (teller) -> [{text}]: what troubles the town and why, from the Chronicle's causes (TownReasons; ValleyDeeds sets it).
 var reasons_fn: Callable = Callable()
+## The weather people see over their heads: Callable() -> String (a WeatherClimateSim state). Unset: `overrides`, else clear.
+var weather_fn: Callable = Callable()
+## () -> Dictionary: the feast the town keeps today or speaks of beforehand (TownFeast.at), the `feast` scope of a line.
+var feast_fn: Callable = Callable()
+## () -> Array: the thrones, fallen realms and plagues the town still remembers (TownFates.of), the `fate` scope of a line.
+var fates_fn: Callable = Callable()
+## The simulator's states in the words small talk asks for.
+const SKY := {"overcast": "cloudy", "thunderstorm": "storm", "blizzard": "snow", "heatwave": "heat"}
 ## Cloud SK: the skill book whose charm perks act on talk (set by the walked valley's presence hooks; null at the
 ## inn and in headless tests: every number then stays the default). Read per speaker's slot (`store.slot_of`).
 var skill_book: SkillBook = null
@@ -117,9 +125,17 @@ func _seed(npc: int, topic: String, ev: int = 0, k: int = 0) -> int:
 ## The Bubble overrides plus this player's own per-player knobs (MULTIPLAYER_READY rule 10).
 func overrides_for(player_id: int) -> Dictionary:
 	var pk: Dictionary = player_knobs.get(player_id, {})
-	if pk.is_empty():
+	var sky := String(weather_fn.call()) if weather_fn.is_valid() else ""
+	var feast: Dictionary = feast_fn.call() if feast_fn.is_valid() else {}
+	if pk.is_empty() and sky == "" and feast.is_empty():
 		return overrides
 	var o := overrides.duplicate()
+	if not feast.is_empty():
+		o["feast"] = feast
+	if sky != "":
+		o["weather"] = String(SKY.get(sky, sky))
+	if pk.is_empty():
+		return o
 	var k: Dictionary = (o.get("knobs", {}) as Dictionary).duplicate()
 	k.merge(pk, true)
 	o["knobs"] = k
@@ -207,14 +223,33 @@ func _open(player_id: int, npc: int) -> Dictionary:
 	_line(lines, npc, _say(c, "greet.open", _seed(npc, "greet", player_id), player_id, {"address": false, "quirk_tics": not first_meeting}), "greet")
 	var hostile := int(c.rel.opinion) <= -70
 	# The town's trouble, or what the player did about it, when the town has one (TownTalk; a quiet town adds nothing).
-	if _town_troubled():
+	# A good or a lean season does not outrank what marks this world, for a stranger and half the townsfolk (cloud PR).
+	var world_first := first_meeting and not hostile and not (c.get("world", {}) as Dictionary).is_empty() \
+		and (not _town_in_trouble() or (sessions.size() == 1 and String((c["world"] as Dictionary).get("rule", "")) == "vast")) \
+		and (sessions.size() == 1 or (_seed(npc, "world_hello") & 1) == 0)
+	# A ruler fallen or a realm gone is news for a season: a few of the townsfolk bring it up, each of them once.
+	# The first person he ever talks to here says what marks this world instead.
+	var fate := {} if hostile or (mem.last_talk as Dictionary).is_empty() else _fate_untold(player_id, npc, true)
+	if not fate.is_empty():
+		world_first = false
+		_tell_fate(player_id, npc, c, fate, lines, "town")
+	if world_first:
+		_line(lines, npc, _say(c, "world.hello", _seed(npc, "world_hello_line"), player_id, {"quirk_tics": false}), "town")
+	elif _town_troubled():
 		var tl: Dictionary = Town.line(store, grammar, npc, player_id, "greet", _seed(npc, "town_greet", player_id), mem, overrides_for(player_id))
+		if first_meeting and not hostile and String(tl.get("reason", "")) in ["plenty", "want"] and not (c.get("world", {}) as Dictionary).is_empty():
+			tl = {"text": _say(c, "world.hello", _seed(npc, "world_hello_line"), player_id, {"quirk_tics": false}), "deed": "", "reason": ""}   # a good season is not the news beside a war
 		if not tl.is_empty() and (not hostile or String(tl.deed) in ["set_fire", "stole_in_need", "left"]):
 			_line(lines, npc, String(tl.text), "town")
 			if String(tl.deed) != "":
 				var dd := Town.player_deed(store, npc, player_id, {"reason": String(tl.reason)})
 				if int(dd.get("event", 0)) != 0:
 					mem.mark_told(npc, int(dd.event))
+	# A feast today or in the next days is on every other tongue (cloud PR; never to a face they cannot stand).
+	var feast: Dictionary = c.get("feast", {}) as Dictionary
+	if not hostile and not world_first and lines.all(func(l: Dictionary) -> bool: return not l.has("fate")) and not feast.is_empty() and (_seed(npc, "feast_word") & 1) == 0:
+		var what := "none.%s" % String(feast.why) if String(feast.kept) == "none" else ("soon" if String(feast.near) == "soon" else String(feast.kept))
+		_line(lines, npc, _say(c, "feast.%s" % what, _seed(npc, "feast_line"), player_id, {"quirk_tics": false, "address": false}), "town")
 	# At most one deed hook (DIALOGUE §6 mention rules).
 	if not hostile:
 		var hook := _deed_hook(player_id, npc, c)
@@ -435,6 +470,8 @@ func _menu(player_id: int, npc: int, c: Dictionary, sess: Dictionary) -> Array:
 		m.append({"id": "topic:people", "label": _label(c, "menu.people", "People")})
 		m.append({"id": "topic:self", "label": _label(c, "menu.self", "About you")})
 		m.append({"id": "topic:smalltalk", "label": _label(c, "menu.smalltalk", "Small talk")})
+		if not (c.get("world", {}) as Dictionary).is_empty():
+			m.append({"id": "topic:ruler", "label": _label(c, "menu.ruler", "What do you make of the rulers here?")})
 		var role := String(c.speaker.role)
 		if role in ["role.merchant", "role.artisan", "role.farmer", "role.fisher", "role.laborer", "role.herder", "role.miner"] or String(c.place.building_role) in ["market", "tavern"]:
 			m.append({"id": "topic:prices", "label": _label(c, "menu.prices", "Prices")})
@@ -490,6 +527,8 @@ func _choose(player_id: int, npc: int, choice: String) -> Dictionary:
 					_topic_self(player_id, npc, c, lines)
 				"smalltalk":
 					_line(lines, npc, _say(c, "smalltalk.weather", _seed(npc, "smalltalk"), player_id), "topic")
+					if not (c.get("world", {}) as Dictionary).is_empty():
+						_line(lines, npc, _say(c, "world.fear" if (_seed(npc, "smalltalk_world") & 1) == 0 else "world.ways", _seed(npc, "smalltalk_world"), player_id, {"quirk_tics": false}), "topic")
 				"your_deeds":
 					_topic_deeds(player_id, npc, c, lines)
 				"prices":
@@ -506,6 +545,8 @@ func _choose(player_id: int, npc: int, choice: String) -> Dictionary:
 						_line(lines, npc, ValleyWarCampaign.words("reasons.quiet"), "topic")
 				"town":
 					_topic_town(player_id, npc, lines)
+				"ruler":
+					_topic_ruler(player_id, npc, c, lines)
 		"people":
 			_topic_person(player_id, npc, int(arg), c, lines)
 		"attitude":
@@ -530,12 +571,20 @@ func _topic_rumours(player_id: int, npc: int, c: Dictionary, sess: Dictionary, l
 		count += 1
 	var told := 0
 	var t: Array = store.persons[npc].traits
+	# Who rules now, and what realm is gone, comes before the gossip.
+	var fate := _fate_untold(player_id, npc)
+	if not fate.is_empty():
+		_line(lines, npc, _say(c, "rumour.intro", _seed(npc, "rumour_intro"), player_id, {"transforms": false}), "topic")
+		_tell_fate(player_id, npc, c, fate, lines, "rumour")
+		told += 1
 	for r: Dictionary in store.info_of(npc):
 		if told >= mini(count, 3):
 			break
 		var ev: Dictionary = store.events.get(int(r.event), {})
 		if ev.is_empty() or mem.was_told(npc, int(r.event)):
 			continue
+		if int(ev.origin) == E.O_CHRONICLE and E.EVENT_KINDS[int(ev.kind)] in FATE_KINDS and fates_fn.is_valid():
+			continue                                  # told by name, or not at all (_tell_fate)
 		var agent := _actor(ev, E.R_AGENT)
 		if agent == player_id:
 			continue
@@ -570,6 +619,33 @@ func _topic_rumours(player_id: int, npc: int, c: Dictionary, sess: Dictionary, l
 		told += 1
 	if told == 0:
 		_line(lines, npc, _say(c, "rumour.none", _seed(npc, "rumour_none"), player_id), "topic")
+
+
+const FATE_KINDS: Array[StringName] = [&"Succession", &"RealmFell", &"Plague"]
+const FEEL_OF_FATE := {"coup": "sly", "claim": "sly", "fallen": "stern", "plague": "afraid", "heir": "sad"}
+
+
+## The first of the town's fates (TownFates) this speaker has not told this player; `unasked`: only one they bring up.
+func _fate_untold(player_id: int, npc: int, unasked := false) -> Dictionary:
+	if not fates_fn.is_valid():
+		return {}
+	var mem := memory(player_id)
+	for f: Dictionary in fates_fn.call():
+		if not mem.was_told(npc, -int(f.event)) and (not unasked or TownFates.brings_up(npc, f)):
+			return f
+	return {}
+
+
+## Tells it, once to each listener (kept in the player's memory under the Chronicle event's number, negated: the
+## people's own events count up from 1).
+func _tell_fate(player_id: int, npc: int, c: Dictionary, f: Dictionary, lines: Array, kind: String) -> void:
+	var cc := c.duplicate(true)
+	cc.fate = f
+	var n := lines.size()
+	_line(lines, npc, _say(cc, "fate.%s" % String(f.line), _seed(npc, "fate", int(f.event)), player_id, {"quirk_tics": false, "address": false}), kind, String(FEEL_OF_FATE.get(String(f.what), "")))
+	if lines.size() > n:
+		lines[n]["fate"] = int(f.event)
+	memory(player_id).mark_told(npc, -int(f.event))
 
 
 ## Who the speaker can talk about, the most worth telling first (play review item 17): the people they hold an edge to
@@ -681,6 +757,13 @@ func _town_troubled() -> bool:
 	return st is Dictionary and not TownStory.live_matters(st, int(store.tick)).is_empty()
 
 
+## True when that trouble is more than a good or a lean season.
+func _town_in_trouble() -> bool:
+	var st: Variant = store.get(&"town_story")
+	return st is Dictionary and TownStory.live_matters(st, int(store.tick)).any(func(m: Dictionary) -> bool:
+		return not (String(m.get("reason", "")) in ["plenty", "want"]) and String(m.get("stage", "")) in ["here", "coming"])
+
+
 ## "How are things here?": the matter this speaker cares most about, then what they know the player did about it.
 func _topic_town(player_id: int, npc: int, lines: Array) -> void:
 	var mem := memory(player_id)
@@ -693,6 +776,37 @@ func _topic_town(player_id: int, npc: int, lines: Array) -> void:
 		_seed(npc, "town_deed", player_id), mem, ov)
 	if not dl.is_empty():
 		_line(lines, npc, String(dl.text), "town")
+
+
+## "What do you make of the rulers here?" (topics.json `ruler`; cloud PR): who rules in this world and how, then what
+## it means to the speaker: the war, a law the realm keeps, or their own opinion of the ruler; then what they fear or
+## how people get on here. A timid soul under harsh law says nothing.
+func _topic_ruler(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:
+	var w: Dictionary = c.get("world", {})
+	var tr: Array = store.persons.get(npc, {}).get("traits", [])
+	var bold := int(tr[0]) if not tr.is_empty() else 0
+	if float(c.politics.law_harshness) >= 1.4 and bold <= -20:
+		_line(lines, npc, _say(c, "politics.fear_to_speak", _seed(npc, "ruler_fear"), player_id), "topic")
+		return
+	var sym := "world.rule.%s" % String(w.get("rule", "crown"))
+	_line(lines, npc, _say(c, sym if grammar.has_symbol(sym) else "world.rule.crown", _seed(npc, "ruler"), player_id, {"quirk_tics": false}), "topic")
+	var second := ""
+	if String(w.get("rule", "")) == "vast" and String(w.get("hold", "")) == "shaky":
+		second = "world.hold.shaky"
+	elif int(w.get("wars", 0)) > 0:
+		second = "politics.war"
+	elif String(w.get("far_a", "")) != "":
+		second = "world.far_war"
+	elif not (c.place.policies as Array).is_empty():
+		second = "politics.policy"
+	elif String(w.get("rule", "")) != "none":
+		if String(w.get("hold", "")) != "" and (_seed(npc, "ruler_hold") % 3) == 0:
+			second = "world.hold.%s" % String(w["hold"])
+		else:
+			second = "politics.ruler_praise" if float(c.settlement.unrest) < 0.3 and (_seed(npc, "ruler_view") & 1) == 0 else "politics.ruler_complain"
+	if second != "":
+		_line(lines, npc, _say(c, second, _seed(npc, "ruler_second"), player_id, {"quirk_tics": false}), "topic")
+	_line(lines, npc, _say(c, "world.fear" if (_seed(npc, "ruler_third") & 1) == 0 else "world.ways", _seed(npc, "ruler_world"), player_id, {"quirk_tics": false}), "topic")
 
 
 func _topic_prices(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:

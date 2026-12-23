@@ -1100,9 +1100,23 @@ func _busy(for_march := false) -> bool:
 	return not for_march and vb != null and vb.is_active()
 
 
+## Played minutes a journey has before envoys and orders reach him: first he learns who he is (cloud PR; a ruler's realm
+## may be at war the day he wakes to his life).
+const ARRIVE_MIN := 15
+
+
+func _just_arrived() -> bool:
+	var s: Object = host.get(&"session") as Object if host != null else null
+	var j: Variant = s.get(&"journey") if s != null else null
+	if not (j is Dictionary) or not ((j as Dictionary).get("start") is Dictionary):
+		return false
+	var since := _now() - int(((j as Dictionary)["start"] as Dictionary).get("tick", 0))
+	return since > -1440 and since < ARRIVE_MIN
+
+
 ## The first card nobody is bringing on foot (WarMessenger): it opens by itself, one at a time.
 func _show_next() -> void:
-	if _queue.is_empty() or _busy():
+	if _queue.is_empty() or _busy() or _just_arrived():
 		return
 	for i in _queue.size():
 		if messenger != null and messenger.brings(_queue[i]):

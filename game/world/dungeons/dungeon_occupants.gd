@@ -28,6 +28,28 @@ const ROSTER: Array[Dictionary] = [
 ]
 
 
+## The barrow's lines in a world whose rules bring more or fewer of them (cloud PR; TownWorld.levels): the halls stay as
+## they were laid out, who stands in them follows monsters.undead and monsters.pressure. [] where both are as usual.
+static func world_roster(levels: Dictionary) -> Array:
+	var wild := int(levels.get("wild", 1))
+	var dead := int(levels.get("undead", 2))   # theme-lint: ok (a rule's level, not shown)
+	if wild <= 2 and dead == 2:
+		return []
+	var out: Array = []
+	for line: Dictionary in ROSTER:
+		var l := line.duplicate(true)
+		var add := 0
+		if String(l["where"]) == "hero_room":
+			add = 2 if dead >= 3 else (-1 if dead <= 1 else 0)
+		else:
+			add = 1 if wild >= 3 else 0
+			if wild >= 4 and String(l["matter"]) == "warren_bedding":
+				add = 2
+		l["count"] = [maxi(1, int(l["count"][0]) + add), maxi(1, int(l["count"][1]) + add)]
+		out.append(l)
+	return out
+
+
 ## The lines a site fields, from a DungeonRoster spec's `pack` (data/dungeons/site_kinds.json `packs`). Empty in,
 ## empty out (the caller then uses ROSTER). Two rules of the barrow's halls are kept whatever the data says:
 ##   - one line a species (a second line of the same species is dropped: one lair each);
