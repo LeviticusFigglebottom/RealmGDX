@@ -1108,6 +1108,36 @@ Flagon's tables 5400):
 Open: the spots (the granary queue, the quarrel pairs, the crowd before the ruin) are placed from data and need a GPU
 look; the ruin is always `cottage_s` (`ruin_lot`), because the Chronicle does not say which dwelling burned.
 
+## Run AB: the parts of lane PR on one tree (2026-12-23)
+Feasts and the famine that ends, living lairs, prophets, the standstill guard, who governs, realm caps, a century before a journey and the
+memory of fallen rulers were each soaked alone and each held. Together three of six presets missed a band. `world_vitality.py --set
+politics.model=living --set economy.model=living`, seeds 1 to 10, 300 years, all probes.
+
+| Missed on the joined tree | Cause | Now |
+| --- | --- | --- |
+| Prices at the ceiling up to year 10 (dark_age, daggerfall_classic: 2 seeds of 10) | in any famine, also one of three months, half the craft households went to the plough for good. Found by switching the famine's nine levers off one by one: only this one mattered (0.206 to 0.161, se 0.014) | only where the hands on the land would grow under two thirds of what is eaten, or the famine has seen two turns of the year. Dark Age, 40 unseen seeds (11 to 50): 0 over the band at year 10 (4 before) |
+| A small fire moves the realm map (free_cities, daggerfall_classic) | chance: on 39 and 20 unseen seeds the shift of the effective realms is 0.00 (se 0.10) and -0.02 (se 0.35) | no change, no band moved |
+
+A gentler switch alone (one household in five) held the prices but left one famine in 3,000 over five years, the longest 14 years; hence the
+two turns of the year (`SF_FAMINE_LONG`). Longest famine now 1,130 days in 7,682 (three presets, six seeds, 150 years).
+
+**The final soak**
+
+| Preset | Realms, year 10 / 100 / 300 (median) | Top realm's share | People, year 300 to 10 | Prices at the ceiling, worst opening year (median) | Verdict |
+| --- | --- | --- | ---: | ---: | --- |
+| `old_empire` | 3.5 / 5 / 7.5 | 0.85 / 0.85 / 0.38 | 1.13 | 0.16 | within every band |
+| `dark_age` | 4 / 3.5 / 3.5 | 0.45 / 0.50 / 0.47 | 1.02 | 0.21 | within every band |
+| `frontier_colonies` | 5 / 5 / 6.5 | 0.28 / 0.36 / 0.36 | 1.08 | 0.23 | within every band |
+| `free_cities` | 4 / 4 / 4 | 0.43 / 0.43 / 0.50 | 1.62 | 0.16 | within every band |
+| `shattered_provinces` | 10 / 10 / 11 | 0.22 / 0.29 / 0.29 | 0.98 | 0.23 | within every band |
+| `daggerfall_classic` | 6.5 / 8 / 9.5 | 0.33 / 0.37 / 0.31 | 0.93 | 0.30 | within every band |
+
+Free Cities were soaked again with `world.climate` warm: within every band.
+
+**Still open.** The rise target (a small realm rises in 25 to 50 % of runs) is met by dark_age alone: frontier_colonies 2 of 10, daggerfall_classic
+1, shattered_provinces 0, free_cities 9 (7 when warm). Up to year 6 a Dark Age still has 2 of 40 unseen seeds over the opening band; a Dark Age journey begins at year 150 unless the
+player asks for less, and by then the share is about 0.05.
+
 ## P2. The walked valley over a year (Cloud P soak, 2026-12-21)
 
 Sections A to E measure the Chronicle's world over centuries. This one measures the layer the player walks in:
