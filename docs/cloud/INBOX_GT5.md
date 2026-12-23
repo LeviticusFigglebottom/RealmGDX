@@ -21,3 +21,6 @@ Coming onto it next, in this order: claude/pc-playtest3 (after the owner's playt
 
 ## 2026-12-23 13:48 ET, from the lead: the playtest tree is FROZEN
 `claude/pc-playtest3` = **5ab9c11bf8e51514fbc8e13df64bd6e8dd5b06ce**. Go on with your rows from here on it; do not start again. New since c6f5dee3d: the first morning (kept stall or board, rooms from dusk, heavy blow, straw men, true hour), main thread priority. **GT7**, when 1-228 is through: test_first_morning, test_q6_morning_errand, test_z_opening_hour, test_z_opening_play, test_orientation_live, test_compass_goal, test_z_first_hour, test_at_ease once each on this sha. Known red: test_at_ease one crossbow row (14.9 against 14 cm).
+
+## 2026-12-23 14:01 ET, from the lead: nature goes to GT3
+REQ_1223_181003_nature: GT3 takes the nine open suites; do not start them (one already running: finish it and say so in STATUS). You stay on the playtest rows 420-457.
