@@ -1,9 +1,10 @@
-# Result 1223_070045_perf-held (partial, 07:23 UTC, by GT5; 2 of 7)
+# Result 1223_070045_perf-held (partial, 07:24 UTC, by GT5; 3 of 7)
 - branch: claude/prod-perf-held @ d0378eb7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 3 other jobs beside; SCRIPT ERROR 0
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 | test_region_safety | PASS | 326 | 3.4 | 0 | 0 |
 | test_country_holds | PASS | 531 | 5.1 | 0 | 0 |
+| test_region_far | PASS | 167 | 4.1 | 0 | 0 |
 
-Still to come: test_region_far, test_region_sweep, test_finished_houses, test_region_sites, test_town_variants
+Still to come: test_region_sweep, test_finished_houses, test_region_sites, test_town_variants
