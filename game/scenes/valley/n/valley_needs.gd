@@ -320,6 +320,9 @@ func _env(slot: int, exertion: float) -> Dictionary:
 	var a := _actor(slot)
 	if a != null and world != null and not in_dungeon:
 		near_h = a.global_position.distance_to(ValleyGround.on_ground(world, ValleyWorld.SWIM_HEARTH_VOX)) < 4.5
+	if ValleyHouseInside.sheltered(host) and slot == _slot():      # V118: under his own roof, by his own fire
+		rain = 0.0
+		near_h = near_h or ValleyHouseInside.by_fire(host)
 	return {
 		"exertion": exertion,
 		"ambient_temp_c": amb,

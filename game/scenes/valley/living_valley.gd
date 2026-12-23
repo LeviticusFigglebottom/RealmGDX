@@ -989,6 +989,7 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 		"volume_height": float(opts.get("volume_height", 13.0)),
 		"apply_shader_globals": DisplayServer.get_name() != "headless",
 		"precip_density_scale": float(opts.get("precip_density_scale", 1.0)),
+		"shelter_aabb": ValleyHouseInside.roof_box(self),     # lane N V118: it does not rain in his house
 	}
 	for k in opts.keys():
 		if not rig_opts.has(k):
@@ -1995,6 +1996,9 @@ func _process(dt: float) -> void:
 		var rain_lvl := 0.0
 		if (not _in_dungeon) and session.weather_sim != null and (session.weather_sim.weather_state in ["rain", "storm"]):
 			rain_lvl = clampf(float(session.weather_sim.precipitation_bps) / 10000.0, 0.0, 1.0)
+		if ValleyHouseInside.sheltered(self):       # lane N V118: under his own roof
+			rain_lvl = 0.0
+			near_h = near_h or ValleyHouseInside.by_fire(self)
 		session.needs.tick_slot(local_slot, dt, {
 			in_water = bool(sst.get("in_water", false)),
 			submersion = float(sst.get("submersion", 0.0)),
