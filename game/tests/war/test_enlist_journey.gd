@@ -375,6 +375,14 @@ func _war_boot(tag: String, gate: String, seed_v: int) -> int:
 		return 0
 	await _frames(30)
 	_ok(gate, "GOAL: the line under the sky names the serjeant and where he stands, not a board that knows of no war (QA V10)", String(v.hud.goal_text()).contains(_sv().serjeant_name()) and String(v.hud.goal_text()).contains("training yard"), String(v.hud.goal_text()))
+	# The board and whoever hears the news know of it too (lead, 08:58 ET). Planted fault: ValleyService.META never set -> both.
+	var word := _sv().war_word()
+	v._deeds_presenter().open_board()
+	await _frames(4)
+	_ok(gate, "BOARD: the notice board tells of the war near here, by its two names and its distance", word.contains("km") and _card_text().contains(word), word)
+	v._deeds_presenter().close_card()
+	await _frames(4)
+	_ok(gate, "TOLD: whoever is asked what has gone wrong begins with it", String((v.session.deeds.dialogue_reasons(0) as Array)[0].text) == word)
 	return await _enlist(gate, 7)
 
 
