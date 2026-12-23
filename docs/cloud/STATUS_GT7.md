@@ -37,3 +37,4 @@
 - 2026-12-23 14:18 UTC: **For the lead and Z: test_valley_matter_perf alone, six in turn, all green: p95 next4 0.979, 0.980, 0.996 ms; claude/one 0.918, 1.041, 0.843 (4 allowed). next4 is not dearer; the red was load. It need not hold the merge.** The core goes on: 141 green, 3 red, each of the other two red on claude/one too.
 - 2026-12-23 14:18 UTC: Correction to 14:18: next4 has a fourth red, test_valley_mounts PERF (a ridden tick 156 us, 100 allowed, one job beside). It is a timing too; it now runs alone, twice a side in turn, on 818bd4e47 and 022f03905.
 - 2026-12-23 14:23 UTC: INBOX 09:25 ET read: test_valley_mounts runs alone now, three a side. **For Z and the lead, a new red of the trunk: test_esc_takes_the_top, ET5 only (its planted fault not caught; the game's 104 checks pass); two repeats and the old trunk's row follow.**
+- heartbeat 2026-12-23 14:26 UTC. z-next4_core: 146 green, 5 red, 283 to go
