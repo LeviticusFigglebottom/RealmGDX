@@ -53,3 +53,7 @@ Mended in the scratch clone only, and running again:
 - test_journey_card PASS, 139 s.
 - **test_ws8_dungeon_occupants W3 is old:** a62d002e has it red with the same numbers (web 0 -> 0, cells 0), and here it is red twice of twice.
 - **test_foes_come: FC6 red** in the run that still goes: `slot 0: barrow_skeleton_1 never stands in the shut door's place in 10 s (it waited), and comes when it is open, after 11.7 s`. The parent runs it next.
+
+## 02:49 UTC
+- **test_every_foe_hurts: chance, not this commit.** Second run here 6 of 6 (the cleaver takes 16.4 from the cut), a62d002e 6 of 6. In the red run the one cut missed the cleaver (0.0), the bolt hurt him (23.8).
+- test_foes_come: 15 of 16, FC6 alone (slot 0: the skeleton comes through the opened door after 11.7 s; in the other two levels it takes 2.4 and 1.7 s). A second run here and one on a62d002e go now.
