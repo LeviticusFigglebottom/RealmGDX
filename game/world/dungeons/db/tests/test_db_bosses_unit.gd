@@ -361,6 +361,19 @@ func _initialize() -> void:
 	var dk2 := fnt.windup(12, 0.6, false)
 	fnt.dark = false
 	fnt.feints = false
+	# a low roof: what he cannot lift he does not begin, and what comes instead has its own light and answer
+	var rf := DbBossFight.new(bk)
+	var rw := rf.windup(3, 0.6, false)
+	var low := rf.under_roof(rw, func(_id: String, _lies: bool) -> String: return "")
+	var high := rf.under_roof(rw, func(id: String, _lies: bool) -> String: return id)
+	_ok(String(rw.sig) != "" and String(low.sig) == "" and String(low.stroke) == "" and not bool(low.guard_break) and float(low.turns_s) == 0.0 and (low.into as Dictionary).is_empty() and float(low.s) >= float(rw.s) and high == rw,
+		"BU15 under a low roof the %s gives way to his plain blow, whole; planted: under a high one it stays" % String(rw.sig))
+	var fz := rw.duplicate()
+	fz["into"] = rf.shape("sweep")
+	fz["turns_s"] = 0.8
+	var stays := rf.under_roof(fz, func(id: String, _lies: bool) -> String: return "" if id == "sweep" else id)
+	var turns := rf.under_roof(fz, func(id: String, _lies: bool) -> String: return id)
+	_ok(String(stays.sig) == String(rw.sig) and (stays.into as Dictionary).is_empty() and float(stays.turns_s) == 0.0 and not (turns.into as Dictionary).is_empty(), "BU15 a false blow does not turn into one that has no room")
 	var bg1 := fnt.windup(3, 0.6, false)
 	var bg2 := fnt.windup(6, 0.6, false)
 	_ok([dk1, dk2, bg1, bg2].all(func(w: Dictionary) -> bool: return (w.into as Dictionary).is_empty()), "BU14 none in the dark, none where the place is for beginners")

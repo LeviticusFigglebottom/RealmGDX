@@ -288,6 +288,8 @@ func step() -> void:
 		swing_n += 1
 		var striker := int(who.get("slot", 0))
 		var w := fight.windup(swing_n, base_windup, known(striker))
+		if best.has_method(&"blow_here"):
+			w = fight.under_roof(w, func(id: String, lies: bool) -> String: return String(best.call(&"blow_here", rec, id, lies)))
 		_cur = w
 		rec.hold_t = maxf(0.05, float(w.s) - (now - float(rec.windup_at)))
 		rec.windup_s = float(w.s)

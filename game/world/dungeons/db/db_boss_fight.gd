@@ -148,6 +148,31 @@ func windup(n: int, base_s: float, known: bool) -> Dictionary:
 	return out
 
 
+## Wind-up `w` (above) where the roof is low: `asks` (shape id, whether it is a false one) -> the shape of his that goes under it.
+## What he cannot lift there he does not begin: he takes the other whole, with its own light, words, numbers and answer, and
+## what it would have turned into likewise. A blow he did not strike does not count as struck in earnest.
+func under_roof(w: Dictionary, asks: Callable) -> Dictionary:
+	var out := w
+	var into: Dictionary = w.get("into", {})
+	var meant := _id_of(w)
+	var can := String(asks.call(meant, not into.is_empty()))
+	if can != meant:
+		out = shape(can)
+		out["s"] = maxf(float(w.s), float(out.tell_min_s))
+		out["into"] = {}
+		out["turns_s"] = 0.0
+		_earnest.erase(meant)
+	elif not into.is_empty() and String(asks.call(_id_of(into), false)) != _id_of(into):
+		out = w.duplicate()
+		out["into"] = {}                                   # (what it would turn into does not fit: it stays what it seems)
+		out["turns_s"] = 0.0
+	return out
+
+
+static func _id_of(w: Dictionary) -> String:
+	return String(w.stroke) if String(w.stroke) != "" else String(w.sig)
+
+
 ## How much of a blow of damage type `dtype` gets through: its ward, and, when the striker `known`s the weakness,
 ## the weak type and (an `open` weakness) a blow landed while it winds up (`winding`).
 func taken_k(dtype: String, winding: bool, known: bool) -> float:
