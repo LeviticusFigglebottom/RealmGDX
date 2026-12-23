@@ -61,15 +61,18 @@ static var _text_cache: Dictionary = {}
 static var _species_cache: Dictionary = {}
 static var _culture_cache: Dictionary = {}
 static var _cache_theme := ""
+static var _tables := Mutex.new()          # levels are planned on several workers at once
 
 
 ## The caches follow the active theme: a theme change empties them.
 static func _follow_theme() -> void:
+	_tables.lock()
 	if _cache_theme != ThemeData.active_id():
 		_cache_theme = ThemeData.active_id()
 		_text_cache = {}
 		_species_cache = {}
 		_culture_cache = {}
+	_tables.unlock()
 static var _token_re: RegEx = null
 
 var knob_content_history_marks: float = 1.0
@@ -191,11 +194,14 @@ static func text(rel := "") -> Dictionary:
 	if rel != "":
 		var v2: Variant = DataRoot.load_json(rel)
 		return v2 if v2 is Dictionary else {}
+	_tables.lock()
 	_follow_theme()
 	if _text_cache.is_empty():
 		var v: Variant = ThemeData.load_json(TEXT_SUB)
 		_text_cache = v if v is Dictionary else {}
-	return _text_cache
+	var out := _text_cache
+	_tables.unlock()
+	return out
 
 
 # ------------------------------------------------------------------ public text
@@ -755,23 +761,29 @@ static func _culture_word(culture: String, field: String) -> String:
 static func _culture_display(culture: String) -> Dictionary:
 	if culture == "" or not culture.is_valid_identifier():
 		return {}
+	_tables.lock()
 	_follow_theme()
 	if not _culture_cache.has(culture):
 		var v: Variant = ThemeData.load_json(CULTURE_SUB % culture)
 		_culture_cache[culture] = ((v as Dictionary).get("display", {}) as Dictionary) if v is Dictionary and (v as Dictionary).get("display") is Dictionary else {}
-	return _culture_cache[culture]
+	var out: Dictionary = _culture_cache[culture]
+	_tables.unlock()
+	return out
 
 
 ## The boss's species name, lower case for use inside a sentence ("hill troll").
 static func _boss_word(plan: Dictionary) -> String:
+	_tables.lock()
 	_follow_theme()
 	if _species_cache.is_empty():
 		var v: Variant = ThemeData.load_json(SPECIES_SUB)
 		_species_cache = (v as Dictionary).get("species", {}) if v is Dictionary and (v as Dictionary).get("species") is Dictionary else {"_": {}}
+	var species := _species_cache
+	_tables.unlock()
 	var packs: Array = (plan.get("occupants") as Dictionary).get("packs", []) if plan.get("occupants") is Dictionary else []
 	for pk: Variant in packs:
 		if pk is Dictionary and String((pk as Dictionary).get("role", "")) == "boss":
-			var nm := String(_d(_species_cache, String((pk as Dictionary).get("species", ""))).get("name", ""))
+			var nm := String(_d(species, String((pk as Dictionary).get("species", ""))).get("name", ""))
 			if nm != "":
 				return nm.to_lower()
 	return String(_d(text(), "generic").get("boss", LAST_RESORT))

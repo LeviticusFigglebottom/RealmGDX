@@ -206,7 +206,7 @@ static func _pair_score(prog: Dictionary, p: String, id: String, given: Dictiona
 		if other == "":
 			continue
 		for r: Variant in dist:
-			if r != id and String(given.get(r, "")) == other:
+			if String(r) != id and String(given.get(r, "")) == other:
 				s += 1.2
 				break
 	for pair: Variant in prog.get("far", []):
@@ -218,7 +218,7 @@ static func _pair_score(prog: Dictionary, p: String, id: String, given: Dictiona
 		if other == "":
 			continue
 		for r: Variant in dist:
-			if r != id and String(given.get(r, "")) == other:
+			if String(r) != id and String(given.get(r, "")) == other:
 				s -= 5.0
 				break
 	return s

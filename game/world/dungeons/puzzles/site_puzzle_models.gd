@@ -6,8 +6,8 @@ extends RefCounted
 ## `v` is the goal (`goal`). The solver searches these; `SitePuzzles.act` drives them one player command at a time.
 ## Pure data, no randomness here, no theme nouns (the theme names the families that use a model).
 
-const DIRS := [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]   # n e s w
-const DIR_IDS := ["n", "e", "s", "w"]
+const DIRS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]   # n e s w
+const DIR_IDS: Array[String] = ["n", "e", "s", "w"]
 const AGE_BANDS := [100, 300, 600]   # years_ago below each bound -> band 0, 1, 2; else band 3
 
 
