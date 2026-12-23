@@ -51,7 +51,7 @@ func _setup(vault_seed: int, build_visuals: bool) -> bool:
 	if bestiary.occupants.size() != 2 or bestiary.wet.is_empty() or not bestiary.lay_in_water(eel):
 		return false
 	eel["wake_m"] = VaultColdBestiary.EEL_M
-	bestiary.the(VaultColdBestiary.WIGHT)["wake_m"] = 6.0
+	bestiary.the(VaultColdBestiary.WIGHT)["wake_m"] = 5.5          # (not from the stair, where the line is told: 6.0 m reached its lower steps)
 	bestiary.cold_drawn.connect(func(r: Dictionary) -> void:
 		_say("wight_draws")
 		_glow(r, Color(0.55, 0.85, 1.0), 1.3))

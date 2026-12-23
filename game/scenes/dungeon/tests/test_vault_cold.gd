@@ -149,7 +149,7 @@ func _run() -> void:
 	vf.crypt.tick(DT, vf.rows(), false)
 	eel["wake_m"] = B.EEL_M
 	_ok("VC1", not met.has(false) and water > 300 and best.in_water(Vector3(eel.cell)) and not best.in_water(Vector3(wight.cell)) and first and lines.has(VaultLodgers.line("eel_clue")),
-		"on foot between the crypt and the stair, the hall, the wight, the eel: %s; %d cells of live water; told: %s" % [str(met), water, str(lines)])
+		"on foot between the crypt and the stair, the hall, the wight, the eel: %s; %d cells of live water; both asleep and told on the stair %s, the wight at %s, the eel at %s; told: %s" % [str(met), water, first, wight.cell, eel.cell, str(lines)])
 
 	# VC2, VP2
 	var mid := at(264, 73)

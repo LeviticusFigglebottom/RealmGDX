@@ -29,7 +29,7 @@ const WIGHT_DRAW_S := 1.5
 const WIGHT_COOL_S := 5.5
 const WIGHT_M := Vector2(1.3, 4.2)         # nearer it strikes; farther it comes on
 const COLD_DEG := -120.0                   # what a puff takes from the matter at its middle
-const COLD_CELLS := 6.0
+const COLD_CELLS := 7.0
 const COLD_PUFFS := 4
 const WET_FEET_K := 1.6                    # the cold bites him harder who stands in the water
 
@@ -127,6 +127,12 @@ func flood(b: DungeonBuilder, pal: MonsterPalette, lo: Vector3i, hi: Vector3i) -
 	return water.size()
 
 
+## They hear nobody through the floor of the chapel over them.
+func wake_radius(rec: Dictionary, row: Dictionary) -> float:
+	var a := row.get("actor") as RigActor
+	return 0.0 if a != null and world_to_cell(a.global_position).y - float(rec.cell.y) > 22.0 else super.wake_radius(rec, row)
+
+
 func the(species: String) -> Dictionary:
 	for rec: Dictionary in occupants:
 		if String(rec.species) == species:
@@ -219,9 +225,14 @@ func _begin_special(rec: Dictionary, rows: Array) -> bool:
 	if not sp in [WIGHT, EEL]:
 		return super._begin_special(rec, rows)
 	var q := _nearest_quarry(rec, rows)
-	if q.is_empty() or sim_time < float(rec.get("breath_cool_t", 0.0)):
+	if q.is_empty():
 		return false
 	var at := (q.actor as RigActor).global_position
+	if sp == EEL and not in_water(world_to_cell(at)) and (sim_time < float(rec.get("breath_cool_t", 0.0)) or not _brink(world_to_cell(at))) and (rec.ai as MonsterAI).state != &"telegraph":
+		_lie_near(rec, at)                     # it bites nobody on dry stone: it comes as near as the water lets it, and waits
+		return true
+	if sim_time < float(rec.get("breath_cool_t", 0.0)):
+		return false
 	var wight := the(WIGHT)
 	if sp == EEL:
 		var wades := not wight.is_empty() and bool(wight.alive) and bool(wight.awake) and in_water(Vector3(wight.cell))
@@ -242,6 +253,20 @@ func _begin_special(rec: Dictionary, rows: Array) -> bool:
 	else:
 		cold_drawn.emit(rec)
 	return true
+
+
+func _lie_near(rec: Dictionary, at: Vector3) -> void:
+	var to := world_to_cell(at) - Vector3(rec.cell)
+	to.y = 0.0
+	if caught or to.length() < 2.0:
+		return
+	_face(rec, at)
+	for turn: float in [0.0, 0.8, -0.8, 1.5, -1.5]:
+		var next := _move_clamped(rec, Vector3(rec.cell), Vector3(rec.cell) + to.normalized().rotated(Vector3.UP, turn) * minf(to.length(), 2.0))
+		if next.distance_to(Vector3(rec.cell)) > 0.5 and next.distance_to(world_to_cell(at)) < Vector3(rec.cell).distance_to(world_to_cell(at)) - 0.2:
+			rec.cell = next
+			(rec.ai as MonsterAI).cell_pos = next
+			return
 
 
 func _cur_windup(rec: Dictionary) -> float:
