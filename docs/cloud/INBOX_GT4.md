@@ -36,3 +36,6 @@ Coming onto it next, in this order: claude/pc-playtest3 (after the owner's playt
 
 ## 2026-12-23 13:22 ET, from the lead: PLAYTEST ROUND, before your other requests
 `claude/pc-playtest3` = **c6f5dee3def5c5e01325db1743d5dae6b21b1d26**. GT3 has too much for one. You take **core rows 306 to 343** (the same list and numbering as docs/cloud/gate/RES_1223_155637_one-playtest3.md, claude/pc-playtest3, list of the core profile), four suites side by side where memory allows. Your own file: `RES_1223_155637_one-playtest3_c.md`, pushed after every ten rows. A red one: once more alone, then on claude/one 818bd4e47, and name the verdict.
+
+## 2026-12-23 13:47 ET, from the lead: the playtest tree is FROZEN
+`claude/pc-playtest3` = **5ab9c11bf8e51514fbc8e13df64bd6e8dd5b06ce**. Go on with your rows from here on it; do not start again. New since c6f5dee3d: the first morning (kept stall or board, rooms from dusk, heavy blow, straw men, true hour), main thread priority. **GT7**, when 1-228 is through: test_first_morning, test_q6_morning_errand, test_z_opening_hour, test_z_opening_play, test_orientation_live, test_compass_goal, test_z_first_hour, test_at_ease once each on this sha. Known red: test_at_ease one crossbow row (14.9 against 14 cm).
