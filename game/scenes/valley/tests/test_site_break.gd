@@ -209,6 +209,9 @@ func _look_in() -> void:
 	_ok("SB8", bool((s[1] as Dictionary).get("broken", false)) and String(s[1].found) == "" and not bool(s[1].spoiled), "broken after it, it holds nothing more %s" % str(s[1]))
 
 
+var _plain_iron := -1.0                 # of the plain door, before it is broken (-1: none was looked at)
+
+
 ## The voxels of a door that are iron, as a share of it.
 func _iron(slot: int, t: Dictionary) -> float:
 	var built: Dictionary = sd.state(slot).built
@@ -255,12 +258,8 @@ func _bound_door(save: SiteDungeonSave) -> void:
 	_ok("SB9", not bool(r.ok) and String(r.text) == String(SiteBreak.rules().text.bound_lock), "the lock says that it is the key it wants")
 	save.take_key(lv.local_slot, site, ref)
 	_ok("SB9", bool(sd.use_point(slot, "lock:" + ref, lv.local_slot).ok) and save.is_lock_open(site, ref), "and the key opens it")
-	var w := _find("door")
-	if w.is_empty():
-		print("     every other locked door is down: the plain one cannot be looked at")
-		return
-	var plain := _iron(int(w.slot), w.thing)
-	_ok("SB9", look > 0.3 and plain < 0.05, "iron in the bound door %.2f, in the plain one %.2f" % [look, plain])
+	var plain := _plain_iron
+	_ok("SB9", look > 0.3 and plain >= 0.0 and plain < 0.05, "iron in the bound door %.2f, in the plain one %.2f" % [look, plain])
 
 
 func _run() -> void:
@@ -293,8 +292,21 @@ func _run() -> void:
 		var id := String(d.thing.id)
 		await _stand(d)
 		_ok("SB2", lv.site_dungeon_slot_here() == slot and String(lv.fight_things(lv.local_slot, 1.8).get("id", "")) == id, "the door is what stands before him")
-		# SB4 first, while everybody still sleeps
+		_plain_iron = _iron(slot, d.thing)
 		var b: Variant = sd.state(slot).get("bestiary", null)
+		# SB6: one of the dwellers set between him and the door, and put back
+		var tried := false
+		if b is DungeonBestiary and not (b as DungeonBestiary).occupants.is_empty():
+			tried = true
+			var one: Dictionary = (b as DungeonBestiary).occupants[0]
+			var was: Vector3 = one.cell
+			one.cell = (b as DungeonBestiary).world_to_cell(a.global_position + Vector3(sin(a.face_yaw), 0.0, cos(a.face_yaw)) * 0.5)
+			var met := lv.dungeon_fight().pick_target(lv.local_slot, 2.0, 0.3)
+			one.cell = was
+			var gone := lv.dungeon_fight().pick_target(lv.local_slot, 2.0, 0.3)
+			_ok("SB6", not met.is_empty() and not met.has("thing") and gone.is_empty(), "with a foe in reach the swing goes to him (%s); planted: without him to nobody, and the door is next" % str(met.get("id", "none")))
+		_ok("SB6", tried, "there was a dweller to set before the door")
+		# SB4 first, while everybody still sleeps
 		if b is DungeonBestiary and (b as DungeonBestiary).occupants.size() >= 2:
 			var occ: Array = (b as DungeonBestiary).occupants
 			for rec: Dictionary in occ:
@@ -377,20 +389,6 @@ func _run() -> void:
 		_ok("SB8", lost > whole / 4 and lost < whole * 3 / 4, "of %d that held something the blow spoiled %d, and gave nothing the hand would not have" % [whole, lost])
 		await _look_in()
 		await _bound_door(save)
-		# SB6
-		var far := _find("barrel") if String(k.thing.kind) == "crate" else _find("crate")
-		var b6: Variant = sd.state(int(far.slot)).get("bestiary", null) if not far.is_empty() else null
-		if b6 is DungeonBestiary and not (b6 as DungeonBestiary).occupants.is_empty():
-			await _stand(far)
-			_hush(int(far.slot))
-			var rec: Dictionary = (b6 as DungeonBestiary).occupants[0]
-			var ahead := a.global_position + Vector3(sin(a.face_yaw), 0.0, cos(a.face_yaw)) * 0.5
-			rec.cell = (b6 as DungeonBestiary).world_to_cell(ahead)
-			var row := lv.dungeon_fight().pick_target(lv.local_slot, 2.0, 0.3)
-			print("     a foe set before him: %s" % str(row.get("id", "none")))
-			_ok("SB6", not row.has("thing") and not row.is_empty(), "with a foe in reach the swing goes to him")
-		else:
-			print("     no second thing with dwellers to try SB6 on")
 	root.remove_child(lv)
 	lv.free()
 	await process_frame
