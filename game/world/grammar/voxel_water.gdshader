@@ -54,7 +54,8 @@ float vnoise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
 	f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);      // no crease along the lattice: water shows every one
-	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
+	ivec2 c = ivec2(i);                       // the step in whole numbers: added as floats, a compiler folds it into the hash, and the pattern jumped at the lattice
+	return mix(mix(h21(vec2(c)), h21(vec2(c + ivec2(1, 0))), f.x), mix(h21(vec2(c + ivec2(0, 1))), h21(vec2(c + ivec2(1, 1))), f.x), f.y);
 }
 
 // The same, off the lattice's own lines (a turned noise shows no rows).
