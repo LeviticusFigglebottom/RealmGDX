@@ -250,6 +250,7 @@ func _run() -> void:
 	var knobs := DungeonRoster.resolve_knobs({})
 	var only := _arg("only").split(",", false)
 	var tier := int(_arg("tier")) if _arg("tier") != "" else 0
+	var seed_v := int(_arg("seed")) if _arg("seed") != "" else int(D.get("seed", 7))
 	var lost: Array = []
 	var beat: Array = []
 	var numb: Array = []
@@ -288,7 +289,7 @@ func _run() -> void:
 		var best_r := {}
 		var turned := 0
 		for style: String in STYLES:
-			var a := duel(world, job.plan, style, cfg, int(D.get("seed", 7)), job.out)
+			var a := duel(world, job.plan, style, cfg, seed_v, job.out)
 			turned += int(a.get("turned", 0))
 			cells.append("%s %.0f s, %d%% left, %d used" % [String(a.ended), float(a.seconds), int(100.0 * float(a.get("hero", 0.0))), int(a.get("used", 0))])
 			if not bool(a.won):
@@ -307,7 +308,7 @@ func _run() -> void:
 			var gz: Dictionary = duel(world, job.plan, "gaze", cfg, 7, job.out).get("gaze", {})
 			if not gazes_fair(gz):
 				stares.append("%s:%s" % [String(def.id), str(gz)])
-		var b := duel(world, job.plan, "stranger", cfg, int(D.get("seed", 7)), job.out)
+		var b := duel(world, job.plan, "stranger", cfg, seed_v, job.out)
 		jobs[ji] = {task = 0}                      # the level goes with its duels
 		print("| %s | %s | %d | %s | %s | %s | %d/%d | %s | %s | %d | %s %.0f s, boss %d%% |" % [String(def.id), String(DbBossBook.boss_pack(job.plan).species), int(job.tier),
 			cells[0], cells[1], cells[2], int(best_r.phase) + 1, int(best_r.phases), " ".join(PackedStringArray((best_r.sigs as Dictionary).keys())),
