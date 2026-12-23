@@ -217,6 +217,7 @@ $godotSuites = @(
     @{ Name = "test_release_readiness"; Script = "res://tests/release_smoke/test_release_readiness.gd" },
     # Vertical slice WS1: New Journey -> valley -> realm travel continuity, and the release dev-tool gate.
     @{ Name = "test_journey_continuity"; Script = "res://tests/slice_ws1/test_journey_continuity.gd" },
+        @{ Name = "test_w_far_haggle_live"; Script = "res://tests/w_travel/test_w_far_haggle_live.gd" },
         @{ Name = "test_w_duties_live"; Script = "res://tests/w_travel/test_w_duties_live.gd" },
     @{ Name = "test_w_travel_live"; Script = "res://tests/w_travel/test_w_travel_live.gd" },
     # QA PLAY_1: a waystone trip's card says a calendar date and the HUD names the town arrived in (about 5 min).

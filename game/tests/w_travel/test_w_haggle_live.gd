@@ -84,7 +84,7 @@ func _struck(good: StringName) -> bool:
 
 ## The keeper's dearest ware, to see the price move by.
 func _ware() -> StringName:
-	return _dp()._haggle_good(_keeper(), true)
+	return ValleyHaggle.good_of(_sf(), p.v.local_slot, _dp().stall_goods(_keeper()), true)
 
 
 func _model() -> void:

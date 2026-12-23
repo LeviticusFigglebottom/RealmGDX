@@ -334,7 +334,7 @@ func sell_price(good: StringName, market_id: StringName = &"", k := 0) -> int:
 ## never under the board's floor (MIN_PRICE_MULT_BP of the base) nor over the board's price.
 func buy_price_for(player_slot: int, good: StringName, market_id: StringName = &"", k := 0) -> int:
 	var unit := _my_buy(player_slot, good, buy_price(good, market_id, k))
-	var bp := deal_at_counter(player_slot, "buy") if market_id == &"" else BP
+	var bp := deal_at_counter(player_slot, "buy", market_id)
 	if bp == BP:
 		return unit
 	# Never within a tenth of what the stalls pay him for it: talk makes no coin by itself.
@@ -343,12 +343,12 @@ func buy_price_for(player_slot: int, good: StringName, market_id: StringName = &
 	return maxi(1, maxi(mini(unit, least), roundi(float(unit) * bp / BP)))
 
 
-## Cloud W (ValleyHaggle): the counter each slot stands at, {slot: [keeper, day]}; not saved (the stall's card sets it).
+## Cloud W (ValleyHaggle): the counter each slot stands at, {slot: [keeper, day, market id]}; not saved (the stall's card sets it).
 var counters: Dictionary = {}
 
 
-func stand_at_counter(player_slot: int, keeper: int, day: int) -> void:
-	counters[player_slot] = [keeper, day]
+func stand_at_counter(player_slot: int, keeper: int, day: int, market_id: StringName = &"") -> void:
+	counters[player_slot] = [keeper, day, market_id]
 
 
 ## What slot and keeper struck today: {day, side ("buy" | "sell"), bp}; {} when nothing, or on another day.
@@ -370,9 +370,9 @@ func strike_deal(player_slot: int, keeper: int, day: int, side: String, bp: int)
 	_players[player_slot]["deals"] = all
 
 
-func deal_at_counter(player_slot: int, side: String) -> int:
+func deal_at_counter(player_slot: int, side: String, market_id: StringName = &"") -> int:
 	var c: Array = counters.get(player_slot, [])
-	if c.is_empty():
+	if c.is_empty() or StringName(c[2]) != market_id:
 		return BP
 	var d := deal_with(player_slot, int(c[0]), int(c[1]))
 	return int(d.get("bp", BP)) if String(d.get("side", "")) == side else BP
@@ -395,8 +395,7 @@ func sell_price_for(player_slot: int, good: StringName, market_id: StringName = 
 	var mine := _my_buy(player_slot, good, _board_cp(base, _mult(&"sell", good, market_id, k), market_id))
 	var unit := mini(sell_price(good, market_id, k), mine)     # no stall pays him more than he would pay it
 	var m := skill_book.fx(player_slot, "trade.sell_mult") if skill_book != null and skill_book.has_slot(player_slot) else 1.0
-	if market_id == &"":
-		m *= float(deal_at_counter(player_slot, "sell")) / BP      # what he struck with this keeper (ValleyHaggle)
+	m *= float(deal_at_counter(player_slot, "sell", market_id)) / BP      # what he struck with this keeper (ValleyHaggle)
 	if m == 1.0:
 		return unit
 	if m < 1.0:

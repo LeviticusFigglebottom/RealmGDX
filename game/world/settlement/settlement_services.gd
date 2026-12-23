@@ -350,6 +350,9 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 	var mid := open_market(sf, rec, _chronicle())
 	var m := sf.market_of(mid)
 	var goods := tradable((pt["stall"] as Dictionary).get("goods", []), rec)
+	var keeper := keeper_id(pt)
+	if keeper != 0:
+		sf.stand_at_counter(slot, keeper, _day(), mid)
 	var choices: Array = []
 	for g: String in goods:
 		var gn := StringName(g)
@@ -370,6 +373,8 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 			"enabled": int(m.merchant_coin) >= sp, "hint": word("sell_hint") % sf.goods_of(slot, gk)})
 	if host != null and host.get(&"valley_gear") is ValleyGear:
 		choices.push_front({"id": "wares", "text": word("wares"), "enabled": true, "hint": word("wares_hint")})
+	if keeper != 0:                 # cloud W: a talk moves his prices, as at the home market (ValleyHaggle)
+		choices.append(ValleyHaggle.row(sf, slot, keeper, _day(), String(pt["seller"]).get_slice(" ", 0)))
 	choices.append({"id": "leave", "text": word("leave_stall"), "enabled": true, "hint": ""})
 	var seller := String(pt.get("seller", ""))
 	_card_ctx = {"kind": "stall", "pt": pt}
@@ -380,6 +385,59 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 		"notice": notice, "choices": choices, "show_hints": true}))
 	_sync_modal()
 	return res
+
+
+## The seller at a stall as a number of his own, the same every day (0: nobody by name stands there).
+static func keeper_id(pt: Dictionary) -> int:
+	var nm := String(pt.get("seller", ""))
+	return 0 if nm == "" else hash("%d:%s" % [int((pt["rec"] as Dictionary).get("settlement_id", 0)), nm])
+
+
+func _day() -> int:
+	@warning_ignore("integer_division")
+	return int(_chronicle().call(&"get_tick")) / 1440
+
+
+## The talk over his prices, once a day with each seller.
+func open_haggle_card(pt: Dictionary, talk: Dictionary = {}, said := "haggle.open") -> Dictionary:
+	var sf: ValleySurfaces = _session().get(&"surfaces")
+	var slot := _slot()
+	var keeper := keeper_id(pt)
+	var t := talk
+	if t.is_empty():
+		var lv: int = sf.skill_book.level(slot, "trade") if sf.skill_book != null and sf.skill_book.has_slot(slot) else 0
+		t = ValleyHaggle.opening(ValleyHaggle.temper_of(keeper), 0, lv, keeper ^ (_day() * 7919))
+		t["side"] = "buy"
+	_card_ctx = {"kind": "haggle", "pt": pt, "talk": t}
+	_ensure_card()
+	var nm := String(pt["seller"]).get_slice(" ", 0)
+	var mid := market_id(pt["rec"])
+	var c := ValleyHaggle.talk_card(sf, slot, t, nm, tradable((pt["stall"] as Dictionary).get("goods", []), pt["rec"]), ValleyHaggle.plain(said), mid)
+	var res := _card.present(_with_material({"title": String(ValleyHaggle.cfg().get("title", "%s")) % nm, "subtitle": place_name(pt["rec"]), "body": c["body"],
+		"facts": [{"k": word("fact_purse"), "v": word("money") % sf.coin_of(slot)}], "choices": c["choices"], "show_hints": true}))
+	_sync_modal()
+	return res
+
+
+func _on_haggle(id: String) -> void:
+	var pt: Dictionary = _card_ctx["pt"]
+	var t: Dictionary = _card_ctx["talk"]
+	if id == "leave" and int(t.ask) >= ValleyHaggle.BP:
+		open_stall_card(pt)
+		return
+	if id == "turn":
+		t["side"] = "sell" if String(t.side) == "buy" else "buy"
+		open_haggle_card(pt, t)
+		return
+	var end := "haggle.accept"            # he had come down already and is left at that: it stands
+	if id != "leave":
+		var r := ValleyHaggle.offer(t, int(t.ask) if id == "take" else int(id.trim_prefix("offer:")))
+		if String(r.end) == "":
+			open_haggle_card(pt, t, String(r.symbol))
+			return
+		end = String(r.symbol)
+	var deal := ValleyHaggle.strike(_session().get(&"surfaces"), _slot(), keeper_id(pt), _day(), t)
+	open_stall_card(pt, {"title": word("trade_title"), "text": (ValleyHaggle.plain(end) + " " + deal).strip_edges()})
 
 
 func open_inn_card(pt: Dictionary) -> Dictionary:
@@ -410,8 +468,14 @@ func _on_choice(id: String) -> void:
 	var sf: ValleySurfaces = s.get(&"surfaces")
 	var slot := _slot()
 	var pt: Dictionary = _card_ctx["pt"]
+	if String(_card_ctx["kind"]) == "haggle":
+		_on_haggle(id)
+		return
 	if id == "leave":
 		close_card()
+		return
+	if id == "haggle":
+		open_haggle_card(pt)
 		return
 	if id == "wares" or id == "chest":
 		close_card()
@@ -495,4 +559,7 @@ func _sync_modal() -> void:
 
 func _on_dismissed() -> void:
 	_card_ctx = {}
+	var s := _session()
+	if s != null and s.get(&"surfaces") is ValleySurfaces:
+		(s.get(&"surfaces") as ValleySurfaces).counters.erase(_slot())      # a struck deal is good at that counter only
 	_sync_modal()
