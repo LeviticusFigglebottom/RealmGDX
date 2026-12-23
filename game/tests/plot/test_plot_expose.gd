@@ -30,6 +30,7 @@ func _expose(seed_val: int) -> void:
 	var reward := int(st.reward) * int(st.cp_per_unit)
 	_ok("OFFER", "what the ruler pays for it is on the card", String(r.text).contains(VoiceWords.money(reward)), str(reward))
 	await _take_time()
+	purse = p.purse()                             # a day at the inn has its price
 	await _click("expose")
 	await _frames(6)
 	var now := _plot()

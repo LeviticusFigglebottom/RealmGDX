@@ -415,6 +415,30 @@ int main() {
         if (variant < 2) check(su && su->subkind == SH_COUP && w.faction(f).leader == npc && su->actors[3].id == npc && (w.person(pid).flags & PF_ALIVE), "word.his_leader_sits_on_the_same_realm's_seat");
         else check(!su && w.faction(f).leader == old && !(w.person(pid).flags & PF_ALIVE), "hour.lost_and_the_messenger_hangs");
     }
+    // ---------------------------------------------------------------- [10] a lord of lesser standing whom most of the court has sworn to
+    {
+        Chronicle ch(nullptr, 64);
+        if (!make_world(ch)) return 2;
+        ch.run_until(T0, nullptr);
+        World& wm = ch.world_mut(); const World& w = ch.world();
+        const EntityId f = realm_of_s1(w);
+        if (wm.faction(f).plot) { Command lv{wm.situation(wm.faction(f).plot).wanting[0], 0, OP_LEAVE_PLOT, 0, wm.faction(f).plot, {0, 0, 0, 0}, 0, 0, 0, 0}; apply_command(wm, lv, nullptr); }
+        const EntityId lord = pick_lord(wm, f);
+        const EntityId pid = join(ch, w.person(lord).residence, lord);
+        wm.person(pid).fame = 0; wm.person(pid).wealth = 0;
+        Seq q;
+        plot(ch, q, pid, f, PA_START);
+        const PlotOdds o0 = plot_odds(w, pid, f);
+        check(player_standing(w, pid) < fx_from_int(3) && plot_check(w, pid, f, PA_STRIKE, 0, 0) == PR_STANDING, "acclaim.alone_he_may_not_sit");
+        i32 in = 1; bool before_half = true;
+        w.each_faction_living(f, [&](const Person& n) {
+            if (n.id == pid || n.id == w.faction(f).leader || !(n.flags & PF_ALIVE) || !(n.office || n.role == ROLE_NOBLE || n.role == ROLE_OFFICIAL || n.role == ROLE_HEIR)) return;
+            if (in * 2 > o0.officers) return;
+            if (plot_check(w, pid, f, PA_STRIKE, 0, 0) != PR_STANDING) before_half = false;
+            wm.person(n.id).plot = w.person(pid).plot; ++in;
+        });
+        check(before_half && plot_check(w, pid, f, PA_STRIKE, 0, 0) == PR_OK, "acclaim.most_of_the_court_seats_him", std::to_string(in) + " of " + std::to_string(o0.officers));
+    }
     std::printf(g_fails ? "PLOTS: %d FAILED\n" : "PLOTS: ALL PASS\n", g_fails);
     return g_fails ? 1 : 0;
 }
