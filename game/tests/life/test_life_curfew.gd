@@ -124,17 +124,18 @@ func _way_out(foe3: Vector3) -> PackedVector2Array:
 		var shut := 0.0                       # something stands in it (the town's ways do not know every cart): he sees it and runs elsewhere
 		at = here
 		for q: Vector2 in way:
-			for side: float in [-0.4, 0.4]:
-				var o := (q - at).orthogonal().normalized() * side
-				var a3 := LJ.ground(v, Vector3(at.x + o.x, 0.0, at.y + o.y)) + Vector3(0.0, 0.7, 0.0)
-				var b3 := LJ.ground(v, Vector3(q.x + o.x, 0.0, q.y + o.y)) + Vector3(0.0, 0.7, 0.0)
-				if at.distance_to(here) < 45.0 and q.distance_to(at) > 0.1 and not dp()._clear(a3, b3):
-					shut = 400.0
-			at = q
+			while shut == 0.0 and at.distance_to(q) > 0.05 and at.distance_to(here) < 48.0:
+				var on := at.move_toward(q, 0.8)
+				var from3 := LJ.ground(v, Vector3(at.x, 0.0, at.y)) + Vector3(0.0, 0.3, 0.0)
+				var to3 := LJ.ground(v, Vector3(on.x, 0.0, on.y)) + Vector3(0.0, 0.3, 0.0)
+				if v.player_actor.test_move(Transform3D(v.player_actor.global_basis, from3), to3 - from3):
+					shut = 400.0 - 5.0 * at.distance_to(here)
+				at = on
 		var sc := -shut + post.distance_to(foe) + minf(near, 5.0) * 20.0 + minf(long, 80.0) * 3.0
 		if sc > best:
 			best = sc
 			path = way
+	print("    the way out: %.0f points, worth %.0f" % [path.size(), best])
 	return path
 
 
