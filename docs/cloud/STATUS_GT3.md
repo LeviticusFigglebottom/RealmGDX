@@ -222,3 +222,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 10:56 UTC: GT3 takes 1223_105543_worldgen (c22ba2b4).
 - 2026-12-23 10:57 UTC: **For the lead and the dungeons lane: test_dungeon_space is red for the siege tunnel on 343418ac (in prod-weapons-table, -both-views, -view-guard, -warden and the lord probe): six main ways 47 voxels high, 48 wanted, a `dtimber` hangs in them; green on 9066083b. RES_1223_100209_creatures.md.** One kind takes half a minute: `-- --kinds siege_tunnel --why`.
 - 2026-12-23 11:04 UTC: GT3 takes 1223_110312_worldgen (58325f1f).
+- 2026-12-23 11:05 UTC: GT3 takes 1223_110451_worldgen (6e9cf217).
