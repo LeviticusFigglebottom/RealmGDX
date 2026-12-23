@@ -4,7 +4,19 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-22 16:58 UTC: new session started.** Handoff shas checked against the repository: `cloud-n-review` 6986c59e and the six parts match.
 
-**2026-12-23 04:58 UTC: fourth session started.** Base: `cloud-z-next2` `54f6bdec3` (the feeder `fdb1e920a` + `cloud-n-month`). Order: INBOX_N 2026-12-23 00:00 ET.
+### Fourth session, 2026-12-23: read this first
+
+Base: `cloud-z-next2` `54f6bdec3` (the feeder `fdb1e920a` + `cloud-n-month`). Order: INBOX_N 2026-12-23 00:00 ET.
+
+| Part | Branch | Sha | State | Proof so far |
+| --- | --- | --- | --- | --- |
+| the copper ahead (first) | `claude/cloud-n-copper` | `1b8498d78a8c8b4b632267e16235cdda19ffa48d` | proved, cured in one place, gating | `test_n_copper_ahead` 6/6: the old rule gained in 23804 of 51840 cases (354 copper at worst; the council's relief alone was enough), the new in none. home 60/60, week 28/28, land 45/45 and 32/32, luxury 9/9, SK presence green, away markets 8/8; `test_w_fix_forge_live` F2 5/6 as on the base |
+| (1)a hired hands | `claude/cloud-n-hands` | `becaa23dbb9c75dee5004fc751f445a79d579b6a` | WIP | unit 17/17, e2e 11/11 from New Journey; the month with hands is running |
+| (1)b a share in a caravan | `claude/cloud-n-cart` | - | in work | - |
+| (2) season and glut, told by the buyer; (3) the horse's keep | `claude/cloud-n-horse` | - | in work | - |
+
+Seen, not N's: `copy_write_lint` fails on the base at `game/world/settlement/tests/test_street_net.gd:176` (Z).
+Notes: `docs/cloud/n/reach/copper_ahead.md`, `hands.md` on the branches.
 
 ### Third session, 2026-12-23: read this first
 
