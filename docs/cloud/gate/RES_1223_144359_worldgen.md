@@ -1,4 +1,4 @@
-# Result 1223_144359_worldgen (part, 2 to come, 15:08 UTC, by GT3)
+# Result 1223_144359_worldgen (part, 1 to come, 15:09 UTC, by GT3)
 - branch: claude/prod-worldgen-water @ d2c1757f6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_great_water does not parse on d2c1757f: line 128 uses `RegionPlanInputs`, which nothing declares** (it is no class_name; test_region_plan.gd:7 has `const RegionPlanInputs := preload("res://world/region/region_plan_inputs.gd")`). All four runs end after 2 s with it. Rows named REPAIRED_COPY are the same file with that one line added, a scratch copy of mine that is not committed.
@@ -11,10 +11,11 @@
 
 **The plants mountain and puddle are caught by their own rows, three each** (mountain: "past the pages there is no land in it" and the water's level in the south; puddle: "strand to land on, water to swim in, to sail on"). plant=dry is running.
 
-0 pass, 8 not; SCRIPT ERROR 4; leaks at exit: none
+0 pass, 9 not; SCRIPT ERROR 4; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_great_water_REPAIRED_COPY_plant_dry | **red** | 97 | 1.9 | 3 |
 | test_great_water_REPAIRED_COPY_plant_mountain | **red** | 94 | 2.0 | 3 |
 | test_great_water_REPAIRED_COPY_plant_puddle | **red** | 94 | 1.9 | 3 |
 | test_great_water_REPAIRED_COPY_seeds_3 | **red** | 264 | 2.0 | 2 |
@@ -23,6 +24,16 @@
 | test_great_water_seeds_1_plant_puddle | **red** | 2 | 0 | 3 |
 | test_great_water_seeds_3 | **red** | 2 | 0 | 3 |
 | test_region_plan | **red** | 74 | 1.9 | 3 |
+
+test_great_water_REPAIRED_COPY_plant_dry:
+```
+FAIL frozen medium seed 1: the river runs into it, level with it (99.0 m aside, 0.25 over it 60 m before)
+FAIL frozen medium seed 1: 3 places, no town, road, site or house in the water (3)
+FAIL frozen medium seed 1: the plan is sound ["biomes: 4 biomes, an automatic count wants at least 6"]
+FAIL temperate medium seed 1: the river runs into it, level with it (99.0 m aside, 0.25 over it 60 m before)
+FAIL hot medium seed 1: the river runs into it, level with it (99.0 m aside, 0.25 over it 60 m before)
+SUMMARY 5 FAILED
+```
 
 test_great_water_REPAIRED_COPY_plant_mountain:
 ```
