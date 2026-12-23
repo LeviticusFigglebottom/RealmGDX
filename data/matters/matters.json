@@ -20,13 +20,15 @@
     "names_yes": "Give it here. {who} has the right of it.",
     "names_no": "Not to that paper. I'd sign the other.",
     "names_count": "That makes {n} of the {need} {who} needs.",
-    "names_full": "That is the last name {who} needed. The council will read it.",
+    "names_full": "That is the last name {who} needed. It will be read out.",
     "days": "It is settled in {n} days.", "tomorrow": "It is settled tomorrow.", "today": "It is settled today.",
     "folk_open": ["{a} and {b} are at odds again. {Title}, this time.", "You'll have heard {a} and {b}. No? {Title}. You will.", "Mind {a} and {b}, they're not speaking. {Title}.",
       "Half the town's for {a} and half for {b}. {Title}, if you're asking.", "{who} was round here about {title}. I said what I'd say to you: that's the one with the right of it.", "If {a} asks you about {title}, you never spoke to me. Nor if {b} does."],
     "after_word_for": "You spoke up for me. That counted.", "after_word_against": "You spoke against me, mind. I heard.",
     "after_bark": "You there. I've a word for you.",
     "folk_row": "What is it between {a} and {b}?", "folk_holds": "I hold with {who}, myself. {when}", "folk_barks": ["{a} and {b}, at it again.", "{who} has the right of it."],
+    "folk_open3": ["{Title} is empty. {a}, {b} or {c}, that's what they're all asking.", "{a} wants {title}. So does {b}. So does {c}. It's one chair.", "Has anyone asked you yet? {Title}. {who}, if you ask me."],
+    "folk_row3": "Who wants {title}?", "subtitle3": "{a}, {b} and {c}", "about_row3": "What is this about {title}?", "rumour3": "{a}, {b} and {c} all want {title}.",
     "about_row": "What is it between you and {other}?", "side_row": "I'll speak up for you.", "side_said": "{who} nods. \"I'll not forget it.\"",
     "rumour": "{a} and {b} are at odds over {title}.",
     "fact_when": "Settled", "fact_money": "Your coin", "fact_grain": "Your grain", "fact_council": "The council",
@@ -41,6 +43,15 @@
     "runner_lost": "\"It's settled. {text} {who} wanted you to hear it from a friend, seeing it went against you both.\"",
     "runner_close": "Thank {who}",
     "deed_side": "spoke for {who} over {title}"
+  },
+  "ambitions": {
+    "doc": "What each of the town's people is after, said in 'about yourself' (dialogue: ambition.target). The three rivals want the seat; the rest have wants of their own.",
+    "rivals": "the guild seat", "holder": "a second term in the guild seat",
+    "maelis_coin": "a counting house with a stair", "vela_loom": "a loom wide enough for a sail", "dain_copper": "the whole of next year's harvest", "tessa_road": "a second wagon",
+    "wendel_marsh": "the far field, before my knees go", "harl_tenpenny": "a mule that likes me", "odile_vane": "a bell for the temple", "ser_aldric": "a quiet end to a loud life",
+    "torwald_reed": "ten more men and their boots", "garren_pike": "a captain's bed", "rowan_ash": "a desk by a window", "edyth_barrow": "a proper hall for the sick",
+    "by_role": {"role.merchant": "a stall by the market cross", "role.farmer": "a field with fewer stones", "role.guard": "the day watch, for once", "role.artisan": "a workshop of my own", "role.laborer": "a roof that is mine", "role.priest": "a fuller temple", "role.official": "a better chair"},
+    "else": "a house of my own"
   },
   "matters": {
     "cheap_grain": {
@@ -107,6 +118,36 @@
       "after": {
         "a": {"a": "The sacks went. I don't ask who's eating them.", "b": "They took it. I counted every sack out.", "a_you": "Your coin fed a few of them. I'd do the same for you.", "b_you": "You helped him load it. I hope they were hungry."},
         "b": {"a": "Nothing sent. We'll see who thanks us for it.", "b": "It's still in there. I look every morning.", "a_you": "You sided with the granary. I'd not say it to a soldier.", "b_you": "Your measures are in there yet. I know which."}
+      }
+    },
+    "guild_seat": {
+      "title": "the guild seat", "ground": {"seat": true}, "holds_days": 40,
+      "a": {"key": "orin_forge", "name": "Orin", "want": "Orin wants somebody on it who makes things."},
+      "b": {"key": "marta_quillfeather", "name": "Marta", "want": "Marta wants somebody on it who can count."},
+      "c": {"key": "lyra_fenwick", "name": "Lyra", "want": "Lyra wants somebody on it who knows the road."},
+      "talk": [
+        [["a", "That seat wants somebody who makes things."], ["b", "It wants somebody who can count, Orin."], ["a", "I count nails all day."], ["b", "And I count the men who don't pay."]],
+        [["c", "The seat ought to know the road."], ["b", "You know the road. I know who's on it."], ["c", "You know what they drink."], ["b", "That's how you find out the rest."]],
+        [["a", "A warden on the guild? To trade what?"], ["c", "Safe carts. You like iron, don't you?"], ["a", "I like it cheap."], ["c", "Then ask who walks beside it."]]
+      ],
+      "about": "The seat in the town's guild stands empty, and three people want it: Orin, Marta and Warden Lyra. Whoever has it speaks when the stalls set their prices. Orin would see to tools, Marta to grain for bread and ale, Lyra to what the carts bring in from the road. The guild asks round the town and gives it to the one who is best spoken of.",
+      "work": {
+        "a": {"label": "Put 25 coppers toward new scales in Orin's name", "do": "pay_in", "cost": 25, "text": "Orin writes the sum on the forge door, where everybody can see it. \"Not for me. For the scales. You heard me say so.\""},
+        "b": {"label": "Ask round the town for Marta", "do": "names", "need": 3, "text": "She gives you the back of an old bill. \"Three names. Sober ones, if you can find them.\""},
+        "c": {"label": "Ask round the town for Lyra", "do": "names", "need": 3, "text": "The paper has been folded very small. \"Three names. And don't say I sent you. Say I'd have asked myself.\""}
+      },
+      "ends": {
+        "a": {"text": "The guild gave the seat to Orin. Tools are cheaper at the stalls for a while.", "price": {"tools_weapons": -1200}},
+        "b": {"text": "The guild gave the seat to Marta. Grain is cheaper at the stalls for a while.", "price": {"grain": -1000}},
+        "c": {"text": "The guild gave the seat to Lyra. Cloth and iron off the carts are cheaper at the stalls for a while.", "price": {"cloth": -1000, "iron": -1000}}
+      },
+      "after": {
+        "a": {"a": "It's a hard chair. I've mended it already.", "b": "Orin has it. He'll be fair. Slow, but fair.", "c": "So the smith has it. The road will wait, then.",
+          "a_you": "Your coppers are on my door yet. I'll not rub them out.", "b_you": "You paid for his scales. Well. They do weigh true.", "c_you": "You backed the forge. I'd have done it too, on a cold day."},
+        "b": {"a": "Marta has it. At least the ale will be honest.", "b": "I have the seat! Sit down, tell everybody, and pay for it.", "c": "Marta has it. She'll hear about the road, at any rate.",
+          "a_you": "You carried her paper past my forge. I saw you do it.", "b_you": "You fetched me those names. I know who my friends are now.", "c_you": "You went round for Marta. No matter. I still have the road."},
+        "c": {"a": "A warden in the guild. We'll be marching to market yet.", "b": "Lyra has it. She sat down with her sword on.", "c": "I have the seat. I've no idea what to do with my hands.",
+          "a_you": "You took her paper round. Then let her mend your buckles.", "b_you": "You went round for Lyra, from my own bar. I saw.", "c_you": "Those three names got me in. I'd not have asked them myself."}
       }
     },
     "whose_iron": {

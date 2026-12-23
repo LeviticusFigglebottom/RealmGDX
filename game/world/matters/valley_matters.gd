@@ -58,6 +58,7 @@ var _pair: Array[Walker] = []            # [a, b] while they are at it
 var _spot: Array[Vector2] = []           # where a and b stand
 var _phase := ""                         # "" | gather | wait | talk | linger
 var _hearing := false
+var _who: Array[String] = ["a", "b"]      # the two sides who stand there
 var _since := 0                          # the Chronicle minute they set out
 var _run_since := 0
 var _run_words := "runner_bark"
@@ -152,6 +153,8 @@ func sync(lv: Node) -> Array:
 		return []
 	var out := t.advance(snapshot(s))
 	t.call_after()
+	if s.deeds != null and s.deeds.store != null:
+		s.deeds.store.set_meta(&"guild_seat", t.seat)          # who has it says so of himself (DialogueContext)
 	for e: Dictionary in out:
 		if e.has("began"):
 			_began(s, t, c)
@@ -300,14 +303,20 @@ func _call_pair(lv: Node) -> void:
 	if at.size() != 2 or _player(lv).distance_to((at[0] + at[1]) * 0.5) > CALL_M:
 		return
 	var m := TownMatters.matter(String(t.cur["id"]))
+	var talks: Array = m["talk"]
+	_lines = m["hearing"] if hearing and m.has("hearing") else talks[posmod(t.count + int(t.cur["heard"]), talks.size())]
+	_who = ["a", "b"]
+	for l: Array in _lines:                       # of three, the two who have it out today
+		if not (String(l[0]) in _who):
+			_who = [String((_lines[0] as Array)[0]), String((_lines[1] as Array)[0])]
 	var got: Array[Walker] = []
 	for k in 2:
-		var w := _take(res, String((m[TownMatters.SIDES[k]] as Dictionary)["key"]), at[k], _player(lv))
+		var w := _take(res, String((m[_who[k]] as Dictionary)["key"]), at[k], _player(lv))
 		if w == null:
 			for g: Walker in got:
 				_release(res, g)
 			_cool = COOL_S
-			var who := res.agent(String((m[TownMatters.SIDES[k]] as Dictionary)["key"]))
+			var who := res.agent(String((m[_who[k]] as Dictionary)["key"]))
 			_why = "%s: %s" % [who.key if who != null else "nobody", [who.phase, res.external_hold.get(who.eid), who.pos] if who != null else ""]
 			return
 		got.append(w)
@@ -317,8 +326,6 @@ func _call_pair(lv: Node) -> void:
 	_phase = "gather"
 	_since = _now(lv)
 	_t = 0.0
-	var talks: Array = m["talk"]
-	_lines = m["hearing"] if hearing and m.has("hearing") else talks[posmod(t.count + int(t.cur["heard"]), talks.size())]
 	_moved = 0
 	_line = 0
 
@@ -482,7 +489,7 @@ func _tick_pair(lv: Node, dt: float) -> void:
 ## The next line, over the speaker's head or on the strip. False when the strip has something else up.
 func _speak(lv: Node, res: ValleyResidents, _me: Vector2) -> bool:
 	var l: Array = _lines[_line]
-	var a := res.agent(_pair[0 if String(l[0]) == "a" else 1].key)
+	var a := res.agent(_pair[0 if String(l[0]) == _who[0] else 1].key)
 	var m := TownMatters.matter(String(_tm(lv).cur["id"]))
 	var body := lv.get(&"player_actor") as Node3D
 	var said := res.gate != null and res.gate.say(String((m[String(l[0])] as Dictionary)["name"]), String(l[1]), {"exchange": true, "speaker_pos": a.pos, "listener_pos": body.global_position,
@@ -503,12 +510,25 @@ func _heard(lv: Node, t: TownMatters) -> void:
 	var s := _session(lv)
 	if s.quest_log != null:
 		s.quest_log.record_rumor(_slot(lv), {"rumor_id": "matter_%s_%d" % [String(t.cur["id"]), int(t.cur["began"])], "settlement_id": s.active_settlement_id,
-			"tick": int(s.chronicle.call(&"get_tick")), "text": TownMatters.word("rumour", names(String(t.cur["id"])))})
+			"tick": int(s.chronicle.call(&"get_tick")), "text": TownMatters.word(_w("rumour", String(t.cur["id"])), names(String(t.cur["id"])))})
 
 
 static func names(id: String) -> Dictionary:
 	var m := TownMatters.matter(id)
-	return {"a": String((m["a"] as Dictionary)["name"]), "b": String((m["b"] as Dictionary)["name"]), "title": String(m["title"])}
+	var out := {"a": String((m["a"] as Dictionary)["name"]), "b": String((m["b"] as Dictionary)["name"]), "title": String(m["title"])}
+	if m.has("c"):
+		out["c"] = String((m["c"] as Dictionary)["name"])
+	return out
+
+
+## The words for a matter of two or of three ("folk_open", "folk_open3").
+static func _w(key: String, id: String) -> String:
+	return key + ("3" if TownMatters.matter(id).has("c") else "")
+
+
+func _pair_names(id: String) -> Dictionary:
+	var m := TownMatters.matter(id)
+	return {"a": String((m[_who[0]] as Dictionary)["name"]), "b": String((m[_who[1]] as Dictionary)["name"])}
 
 
 # ------------------------------------------------------------------ the runner
@@ -522,7 +542,7 @@ func _send_runner(lv: Node) -> void:
 	if n.is_empty() or _hour(lv) < 7.0 or _hour(lv) >= 21.0:
 		return
 	var m := TownMatters.matter(String(n["id"]))
-	var sides: Array = [String((m["a"] as Dictionary)["key"]), String((m["b"] as Dictionary)["key"])] if not m.is_empty() else []
+	var sides: Array = TownMatters.sides_of(String(n["id"])).map(func(k: String) -> String: return String((m[k] as Dictionary)["key"])) if not m.is_empty() else []
 	var me := _player(lv)
 	var best := RUN_LEASH_M
 	var key := ""
@@ -626,7 +646,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		var a := res.agent(_run.key)
 		out.append({"id": PREFIX + "runner", "what": "runner", "who": a.speaker, "pos": Vector3(a.pos.x, pos.y, a.pos.z), "reach": 3.2, "fixed": true, "bias_deg": 60.0})
 	for p: Dictionary in t.past:                 # a week later: a keeper at his stall (the others in their own talk)
-		for s: String in TownMatters.SIDES:
+		for s: String in TownMatters.sides_of(String(p["id"])):
 			var k := String((TownMatters.matter(String(p["id"]))[s] as Dictionary)["key"])
 			var a := res.agent(k)
 			if a == null or a.activity != "stall_front" or a.phase != ValleyResidents.PH_AT or a.pos.distance_to(pos) > 8.0 or t.after_line(_slot(lv), k).is_empty():
@@ -639,7 +659,7 @@ func interact_prompt(lv: Node, c: Dictionary) -> String:
 	match String(c.get("what", "")):
 		"pair":
 			var t := _tm(lv)
-			return "" if t.cur.is_empty() else "[@interact] " + TownMatters.word("hearing_prompt" if _hearing else "prompt", names(String(t.cur["id"])))
+			return "" if t.cur.is_empty() else "[@interact] " + TownMatters.word("hearing_prompt" if _hearing else "prompt", _pair_names(String(t.cur["id"])))
 		"runner", "after":
 			return "[@interact] " + TownMatters.word("runner_prompt", {"who": String(c.get("who", ""))})
 	return ""
@@ -738,7 +758,7 @@ func card_spec(lv: Node) -> Dictionary:
 	var facts: Array = [{"k": TownMatters.word("fact_when"), "v": when_text(t)}, {"k": TownMatters.word("fact_money"), "v": str(ValleyManor.of(_session(lv)).purse_of(slot))},
 		{"k": TownMatters.word("fact_grain"), "v": str(_session(lv).deeds.pack_grain(slot))}]
 	var choices: Array = []
-	for s: String in TownMatters.SIDES:
+	for s: String in TownMatters.sides_of(String(t.cur["id"])):
 		var p: Dictionary = m[s]
 		if not (t.cur["said"] as Dictionary).has(str(slot)):
 			choices.append(_choice("side:" + s, TownMatters.word("side", {"who": p["name"]}), String(p["want"])))
@@ -749,7 +769,7 @@ func card_spec(lv: Node) -> Dictionary:
 		if kind == "hearing" and _may_vote(lv):
 			choices.append(_choice("vote:" + s, TownMatters.word("vote", {"who": p["name"]}), TownMatters.word("vote_hint")))
 	choices.append(_choice("close", TownMatters.word("leave")))
-	return {"title": _cap(String(m["title"])), "subtitle": TownMatters.word("subtitle", names(id)), "body": body, "facts": facts, "choices": choices, "show_hints": true}
+	return {"title": _cap(String(m["title"])), "subtitle": TownMatters.word(_w("subtitle", id), names(id)), "body": body, "facts": facts, "choices": choices, "show_hints": true}
 
 
 static func _cap(s: String) -> String:
@@ -811,7 +831,7 @@ func choose(lv: Node, id: String) -> Dictionary:
 func act(lv: Node, id: String) -> Dictionary:
 	var t := _tm(lv)
 	var s := id.get_slice(":", 1)
-	if t.cur.is_empty() or not (s in TownMatters.SIDES):
+	if t.cur.is_empty() or not (s in TownMatters.sides_of(String(t.cur["id"]))):
 		return {"ok": false, "why": "none"}
 	var slot := _slot(lv)
 	var who := String((TownMatters.matter(String(t.cur["id"]))[s] as Dictionary)["name"])
@@ -913,7 +933,7 @@ static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening: bool
 			var nth: int = vm._folk_said.size() + t.count      # not the same words from two mouths running
 			vm._folk_said[_folk_key(t, key)] = true
 			t.cur["told"] = true
-			var says: Array = (TownMatters.data()["words"] as Dictionary)["folk_open"]
+			var says: Array = (TownMatters.data()["words"] as Dictionary)[_w("folk_open", String(t.cur["id"]))]
 			var ls: Array = out.get("lines", [])
 			ls.append({"who": npc, "text": String(says[posmod(nth, says.size())]).format(_folk_args(t, key)), "kind": "matters"})
 			out["lines"] = ls
@@ -931,7 +951,7 @@ static func _folk_key(t: TownMatters, key: String) -> String:
 
 ## "a" or "b" when `key` is one of the two, else "".
 static func _side_of(t: TownMatters, key: String) -> String:
-	for s: String in TownMatters.SIDES:
+	for s: String in TownMatters.sides_of(String(t.cur["id"])):
 		if String((TownMatters.matter(String(t.cur["id"]))[s] as Dictionary)["key"]) == key:
 			return s
 	return ""
@@ -964,21 +984,21 @@ static func _with_rows(lv: Node, menu_in: Array, key: String, about: bool) -> Ar
 	var rows: Array = []
 	if not t.cur.is_empty():
 		var m := TownMatters.matter(String(t.cur["id"]))
-		for s: String in TownMatters.SIDES:
+		for s: String in TownMatters.sides_of(String(t.cur["id"])):
 			if String((m[s] as Dictionary)["key"]) != key:
 				continue
 			if not about:
-				rows.append({"id": PREFIX + "about", "label": TownMatters.word("about_row", {"other": (m[TownMatters.other(s)] as Dictionary)["name"]})})
+				rows.append({"id": PREFIX + "about", "label": TownMatters.word(_w("about_row", String(t.cur["id"])), {"other": (m[TownMatters.other(s)] as Dictionary)["name"], "title": String(m["title"])})})
 				continue
 			if not (t.cur["said"] as Dictionary).has(str(slot)):
 				rows.append({"id": PREFIX + "side:" + s, "label": TownMatters.word("side_row")})
 			if work_refused(lv, s) == "":
 				rows.append({"id": PREFIX + "work:" + s, "label": String(((m["work"] as Dictionary)[s] as Dictionary)["label"])})
 		if _side_of(t, key) == "" and not about:
-			rows.append({"id": PREFIX + "folk", "label": TownMatters.word("folk_row", names(String(t.cur["id"])))})
+			rows.append({"id": PREFIX + "folk", "label": TownMatters.word(_w("folk_row", String(t.cur["id"])), names(String(t.cur["id"])))})
 		var task := t.task_of(slot)
 		if task != "" and not (t.cur["worked"] as Dictionary).has(str(slot)) and not (key in t.names_on(slot)) and not (key in t.asked(slot)) \
-				and key != String((m["a"] as Dictionary)["key"]) and key != String((m["b"] as Dictionary)["key"]):
+				and _side_of(t, key) == "":
 			rows.append({"id": PREFIX + "name", "label": TownMatters.word("names_row", {"who": (m[task] as Dictionary)["name"]})})
 	if rows.is_empty():
 		return menu_in

@@ -17,6 +17,7 @@ const SUB_NAME := "matters"
 const SCHEMA_VERSION := 1
 const DATA_PATH := "matters/matters.json"
 const SIDES: Array[String] = ["a", "b"]
+const ALL_SIDES: Array[String] = ["a", "b", "c"]
 
 static var _data: Dictionary = {}
 
@@ -25,6 +26,8 @@ var seed_v := 0
 var cur: Dictionary = {}          # {id, began, decide, lean, talked_day, heard, said: {slot: side}, worked: {slot: side}, names: {slot: [keys]}, motion}
 var rest_until := -1
 var count := 0                    # matters begun so far (which talk, which matter next)
+var seat := ""                    # who has the guild seat (a resident's key), until `seat_until`
+var seat_until := -1
 var news: Dictionary = {}         # {slot: [{kind: "sits"|"ends", id, day, row}]}: what somebody still has to come and tell him
 var past: Array = []              # newest last: {id, day, won, said, worked, told: {slot: [sides]}, text}
 ## Tests only: true is the town as it was, saying nothing (the planted silence of the thirty days).
@@ -58,6 +61,11 @@ static func ids() -> Array[String]:
 	return out
 
 
+## The sides of a matter: two, or three where three want one thing (the guild seat).
+static func sides_of(id: String) -> Array[String]:
+	return ALL_SIDES if matter(id).has("c") else SIDES
+
+
 static func other(s: String) -> String:
 	return "b" if s == "a" else "a"
 
@@ -87,6 +95,8 @@ func advance(snap: Dictionary) -> Array:
 	var d := int(snap.get("day", -1))
 	if d < 0 or planted_silent:
 		return out
+	if not snap.has("seat_empty"):
+		snap["seat_empty"] = d >= seat_until
 	seed_v = int(snap.get("seed", seed_v))
 	if day < 0:
 		rest_until = d + rule("first_day")            # the first evening is quiet
@@ -112,6 +122,8 @@ static func holds(id: String, snap: Dictionary) -> bool:
 	if g.has("council"):
 		var k := String(g["council"])
 		return (snap.get("motions", {}) as Dictionary).has(k) or k in (snap.get("can_table", []) as Array)
+	if g.has("seat"):
+		return bool(snap.get("seat_empty", false))
 	if g.has("war"):
 		return bool(snap.get("war", false))
 	var band := String((snap.get("bands", {}) as Dictionary).get(String(g.get("band", "")), ""))
@@ -148,6 +160,25 @@ func weight(slot: int) -> int:
 
 
 ## "" while undecided. A council matter waits for the vote itself; a price is settled on its day by lean and weight.
+## Of three, whoever is best spoken of: each has the town's own regard, drawn when the matter began, and what he did.
+func _best_of_three() -> String:
+	var id := String(cur["id"])
+	var best := ""
+	var best_v := -INF
+	for s: String in ALL_SIDES:
+		var v := RealmRng.draw_f01(seed_v, RealmRng.hash_string(id + s) & 0x7fffffff, RealmRng.STREAM_QST_TWIST, int(cur["began"])) * float(rule("lean"))
+		for k: Variant in (cur["said"] as Dictionary).keys():
+			if String(cur["said"][k]) == s:
+				v += maxi(1, int((cur.get("say", {}) as Dictionary).get(k, 1)))
+		for k: Variant in (cur["worked"] as Dictionary).keys():
+			if String(cur["worked"][k]) == s:
+				v += int(((data()["rules"] as Dictionary)["weight"] as Dictionary)["work"])
+		if v > best_v:
+			best_v = v
+			best = s
+	return best
+
+
 func _decided(snap: Dictionary) -> String:
 	var g: Dictionary = matter(String(cur["id"])).get("ground", {})
 	if g.has("council"):
@@ -157,6 +188,8 @@ func _decided(snap: Dictionary) -> String:
 		return ""
 	if day < int(cur["decide"]):
 		return ""
+	if sides_of(String(cur["id"])).size() == 3:
+		return _best_of_three()
 	var total := int(cur["lean"])
 	for s: Variant in (cur["said"] as Dictionary).keys() + (cur["worked"] as Dictionary).keys():
 		if not (int(String(s)) in _counted):
@@ -175,6 +208,9 @@ func _end(won: String) -> Dictionary:
 	var row := {"id": String(cur["id"]), "day": day, "won": won, "heard": int(cur["heard"]) + int(bool(cur.get("told", false))), "said": (cur["said"] as Dictionary).duplicate(), "worked": (cur["worked"] as Dictionary).duplicate(),
 		"told": {}, "text": String(((matter(String(cur["id"])).get("ends", {}) as Dictionary).get(won, {}) as Dictionary).get("text", ""))}
 	past.append(row)
+	if (matter(String(row["id"])).get("ground", {}) as Dictionary).has("seat"):
+		seat = String((matter(String(row["id"]))[won] as Dictionary)["key"])          # it is held for a while, then falls empty again
+		seat_until = day + int(matter(String(row["id"])).get("holds_days", 40))
 	if past.size() > rule("kept"):
 		past = past.slice(past.size() - rule("kept"))
 	cur = {}
@@ -186,7 +222,7 @@ func _end(won: String) -> Dictionary:
 
 ## A word for side `s`: once a matter; `strength` by his rank (0 nobody, 1 known, 2 rank).
 func side(slot: int, s: String, strength := 0) -> Dictionary:
-	if cur.is_empty() or not (s in SIDES):
+	if cur.is_empty() or not (s in sides_of(String(cur["id"]))):
 		return {"ok": false, "why": "none"}
 	if (cur["said"] as Dictionary).has(str(slot)):
 		return {"ok": false, "why": "said"}
@@ -200,7 +236,7 @@ func side(slot: int, s: String, strength := 0) -> Dictionary:
 
 ## Why he cannot work for `s` now, "" when he can: he works for one side, once.
 func work_why(slot: int, s: String) -> String:
-	if cur.is_empty() or not (s in SIDES):
+	if cur.is_empty() or not (s in sides_of(String(cur["id"]))):
 		return "none"
 	var w := String((cur["worked"] as Dictionary).get(str(slot), ""))
 	if w != "":
@@ -269,17 +305,20 @@ func names_on(slot: int) -> Array:
 ## Would resident `key` sign for `s`? The two sides' own never; the rest hold with one of them, the same all the matter long.
 func would_sign(key: String, s: String) -> bool:
 	var m := matter(String(cur.get("id", "")))
-	if m.is_empty() or key in [String((m["a"] as Dictionary)["key"]), String((m["b"] as Dictionary)["key"])]:
+	var all := sides_of(String(cur.get("id", "")))
+	if m.is_empty() or all.any(func(k: String) -> bool: return String((m[k] as Dictionary)["key"]) == key):
 		return false
+	if all.size() == 3:
+		return all[RealmRng.draw_int_range(seed_v, RealmRng.hash_string(key) & 0x7fffffff, RealmRng.STREAM_QST_COMPLICATION, int(cur["began"]), 0, 0, 2)] == s
 	return RealmRng.draw_chance(seed_v, RealmRng.hash_string(key) & 0x7fffffff, RealmRng.STREAM_QST_COMPLICATION, int(cur["began"]), 0, 0.5) == (s == "a")
 
 
 ## Whom resident `key` holds with in the matter that is on ("a" or "b"; the two themselves with themselves).
 func holds_with(key: String) -> String:
-	for s: String in SIDES:
-		if String((matter(String(cur["id"]))[s] as Dictionary)["key"]) == key:
+	for s: String in sides_of(String(cur["id"])):
+		if String((matter(String(cur["id"]))[s] as Dictionary)["key"]) == key or would_sign(key, s):
 			return s
-	return "a" if would_sign(key, "a") else "b"
+	return "a"
 
 
 # ------------------------------------------------------------------ word brought to him
@@ -347,7 +386,7 @@ func after_line(slot: int, key: String) -> Dictionary:
 		if day < int(p["day"]) + rule("after_days") or day > int(p["day"]) + rule("after_days") * 4:
 			continue
 		var m := matter(String(p["id"]))
-		for s: String in SIDES:
+		for s: String in sides_of(String(p["id"])):
 			if m.is_empty() or String((m[s] as Dictionary)["key"]) != key or s in ((p["told"] as Dictionary).get(str(slot), []) as Array):
 				continue
 			var his := String((p["worked"] as Dictionary).get(str(slot), (p["said"] as Dictionary).get(str(slot), "")))
@@ -397,6 +436,16 @@ static func apply_market(p_session: Object) -> void:
 
 
 ## The data's faults, [] when sound: every matter two sides, work and endings for both, lines short enough to be captions.
+## What a person of the town is after, in "about yourself" (DialogueContext): the seat for its rivals, else a want of their own.
+static func ambition(key: String, role: String, p_seat := "") -> String:
+	var a: Dictionary = data().get("ambitions", {})
+	var m := matter("guild_seat")
+	for s: String in sides_of("guild_seat"):
+		if not m.is_empty() and String((m[s] as Dictionary)["key"]) == key:
+			return String(a.get("holder" if p_seat == key else "rivals", ""))
+	return String(a.get(key, (a.get("by_role", {}) as Dictionary).get(role, a.get("else", ""))))
+
+
 static func validate(d: Dictionary) -> Array[String]:
 	var errs: Array[String] = []
 	for id: Variant in (d.get("matters", {}) as Dictionary).keys():
@@ -405,14 +454,15 @@ static func validate(d: Dictionary) -> Array[String]:
 			errs.append("%s: no ground" % id)
 		if (m.get("talk", []) as Array).is_empty():
 			errs.append("%s: nobody speaks" % id)
-		for s: String in SIDES:
+		var all: Array[String] = ALL_SIDES if m.has("c") else SIDES
+		for s: String in all:
 			var p: Dictionary = m.get(s, {})
 			if String(p.get("key", "")) == "" or String(p.get("name", "")) == "":
 				errs.append("%s: side %s is nobody" % [id, s])
 			for part: String in ["work", "ends"]:
 				if ((m.get(part, {}) as Dictionary).get(s, {}) as Dictionary).is_empty():
 					errs.append("%s: no %s for side %s" % [id, part, s])
-			for k: String in ["a", "b", "a_you", "b_you"]:
+			for k: String in all + all.map(func(x: String) -> String: return x + "_you"):
 				if String(((m.get("after", {}) as Dictionary).get(s, {}) as Dictionary).get(k, "")) == "":
 					errs.append("%s: nobody speaks of it after %s won (%s)" % [id, s, k])
 		for t: Variant in (m.get("talk", []) as Array) + ([m["hearing"]] if m.has("hearing") else []):
@@ -442,7 +492,7 @@ func on_leave_slot(_slot: int) -> void:
 
 
 func save_shared_dict() -> Dictionary:
-	return {"schema_version": SCHEMA_VERSION, "day": day, "seed": str(seed_v), "cur": cur.duplicate(true), "rest_until": rest_until, "count": count, "past": past.duplicate(true), "news": news.duplicate(true)}
+	return {"schema_version": SCHEMA_VERSION, "day": day, "seed": str(seed_v), "cur": cur.duplicate(true), "rest_until": rest_until, "count": count, "past": past.duplicate(true), "news": news.duplicate(true), "seat": seat, "seat_until": seat_until}
 
 
 func load_shared_dict(d_in: Variant) -> Dictionary:
@@ -458,6 +508,8 @@ func load_shared_dict(d_in: Variant) -> Dictionary:
 	rest_until = int(d.get("rest_until", -1))
 	count = int(d.get("count", 0))
 	past = (d.get("past", []) as Array).filter(func(p: Variant) -> bool: return p is Dictionary and not matter(String((p as Dictionary).get("id", ""))).is_empty())
+	seat = String(d.get("seat", ""))
+	seat_until = int(d.get("seat_until", -1))
 	news = {}
 	for k: Variant in (d.get("news", {}) as Dictionary if d.get("news") is Dictionary else {}).keys():
 		news[String(k)] = ((d["news"] as Dictionary)[k] as Array).filter(func(n: Variant) -> bool: return n is Dictionary and (String((n as Dictionary).get("kind", "")) == "word" or not matter(String((n as Dictionary).get("id", ""))).is_empty()))

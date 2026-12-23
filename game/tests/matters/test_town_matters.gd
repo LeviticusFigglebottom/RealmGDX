@@ -9,6 +9,7 @@ extends SceneTree
 ##   TM7  a week later each side speaks of it once, his name in it when it was his doing; the price term falls to nothing
 ##   TM8  saved in the middle and loaded: the same end
 ##   TM9  a town with nothing true to quarrel about, and the planted silence, say nothing
+##   TM13 the guild seat: three rivals, a day, a holder, empty again later; TM14 nobody else in town says he wants it
 ##   TM12 what is named is what he did: his word is not thanked as work
 ##   TM11 the runner comes from the side he stood by, won or lost
 ##   TM10 the war's matter needs a war
@@ -25,8 +26,10 @@ func _ok(id: String, cond: bool, what: String, detail: Variant = "") -> void:
 
 
 func _snap(d: int, bands := {"grain": "glut"}, extra := {}) -> Dictionary:
-	var s := {"seed": 11, "day": d, "bands": bands, "situations": [], "motions": {}, "closed": {}, "can_table": []}
+	var s := {"seed": 11, "day": d, "bands": bands, "situations": [], "motions": {}, "closed": {}, "can_table": [], "seat_empty": false}
 	s.merge(extra, true)
+	if bool(extra.get("seat_as_is", false)):
+		s.erase("seat_empty")             # whatever the matter itself says of the seat
 	return s
 
 
@@ -122,6 +125,39 @@ func _initialize() -> void:
 	sp.past[0]["worked"] = {"0": "a"}
 	var did_a := String(sp.after_line(0, "vela_loom")["text"])
 	_ok("TM12", for_a.contains("spoke up for me") and not for_a.contains("names") and for_b.contains("spoke against me") and did_a.contains("Those names"), "he is thanked for what he did: a word for a word, names for names", [for_a, for_b, did_a])
+
+	var turned3: Array = []
+	for sd in range(1, 13):
+		for s: String in TownMatters.ALL_SIDES:
+			var q := TownMatters.new()
+			var sn3 := func(dd: int) -> Dictionary: return _snap(dd, {}, {"seed": sd, "seat_as_is": true})
+			q.advance(sn3.call(100))
+			q.advance(sn3.call(101))
+			if String(q.cur.get("id", "")) != "guild_seat":
+				turned3.append(["not begun", q.cur])
+				continue
+			q.side(0, s, 0)
+			q.work(0, s)
+			q.advance(sn3.call(107))
+			turned3.append([s, String(q.past[0]["won"]) == s, q.seat])
+	var by_itself := {}
+	var g3 := TownMatters.new()
+	for sd in range(1, 41):
+		var q := TownMatters.new()
+		q.advance(_snap(100, {}, {"seed": sd, "seat_as_is": true}))
+		q.advance(_snap(101, {}, {"seed": sd, "seat_as_is": true}))
+		q.advance(_snap(107, {}, {"seed": sd, "seat_as_is": true}))
+		by_itself[String(q.past[0]["won"])] = true
+		g3 = q
+	var again3 := g3.advance(_snap(120, {}, {"seed": 40, "seat_as_is": true}))
+	var later3 := g3.advance(_snap(107 + 41, {}, {"seed": 40, "seat_as_is": true}))
+	var signs := ["rowan_ash", "edyth_barrow", "vela_loom", "dain_copper", "wendel_marsh"].all(func(k: String) -> bool: return TownMatters.ALL_SIDES.filter(func(s: String) -> bool: return g3.would_sign(k, s)).size() == 1)
+	_ok("TM13", turned3.size() == 36 and turned3.all(func(r: Array) -> bool: return r.size() == 3 and bool(r[1]) and r[2] != "") and by_itself.size() == 3 and again3.is_empty() and later3.size() == 1 and signs,
+		"three want one seat: any of them may have it, his work decides, each townsman holds with one, and it falls empty again in time", [turned3.slice(0, 3), by_itself, again3, later3, signs])
+	var wants := {}
+	for k: String in ["orin_forge", "marta_quillfeather", "lyra_fenwick", "vela_loom", "wendel_marsh", "rowan_ash", "edyth_barrow"]:
+		wants[TownMatters.ambition(k, "role.guard")] = true
+	_ok("TM14", TownMatters.ambition("orin_forge", "role.artisan") == "the guild seat" and TownMatters.ambition("vela_loom", "role.merchant") != "the guild seat" and wants.size() == 5, "only the three want it; the rest want something of their own", wants.keys())
 
 	var f := TownMatters.new()
 	_run(f, 2, {"grain": "glut"})
