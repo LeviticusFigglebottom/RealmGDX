@@ -1,0 +1,29 @@
+# WE part ROADS: mud, snow, passes, seasons, ice
+
+Branch `claude/cloud-we-roads`. One source: `WeatherActs`. **`chronicle/` changed: the PC must rebuild the Chronicle DLL.**
+Without the rebuild the game runs as before (every call asks `has_method` first): passes never shut, caravans keep the dice.
+
+## What a player meets
+- **Under foot (the walked valley, any open ground).** After a day or two of rain the unpaved ground holds him: 12 % slower at
+  the worst, 25 % in deep snow; his horse 22 % / 20 %, the carts on the road 45 % / 50 %. On laid stone and planks a fifth of
+  that, under a roof none. Foes he fights stand in the same mud. The first time (and again after some days) one line says why.
+  Steps sound in the mud and in snow; hoofs raise no dust from a wet road.
+- **A trip (waystone card, the map's page, the ledger's atlas).** The hours are the weather's, and the line says it: "The roads
+  are deep in mud: 1.5 hours, where 1.0 would do in dry weather." Trips between towns need the wide country (`REALM_REGION=1`); as shipped
+  the wardens still turn him back, so there he meets passes only through the caravans, the news and the prices.
+- **Passes.** Where the straight way crosses a mountain, or 256 m and more of high moor on end, snow makes it hard (slower,
+  a little more danger) and then shuts it. A shut way goes round by a low town if one lies near enough and says so; else the
+  card shows it greyed with the reason and offers a guide: a price, half the pace, and one crossing in seven is lost (six
+  hours more, and he comes in chilled). All of it stands on the card before he pays.
+- **Caravans, news, prices.** The game tells the Chronicle what really lies on the roads round him. No caravan there sets out over a shut
+  pass; one on the road waits; mud, snow and storms delay them by their own weight. The news says "mud on the road", "snow
+  on the pass". Far from any player the season's dice stay, since nobody sees that sky. Prices are moved by nothing but the
+  goods that do not arrive.
+- **Hosts.** Slower by the same ground; a siege in it makes less headway, and in snow the besieger loses more men.
+- **Seasons in the hand.** Firewood, meat, cloth and warm clothes are dear in winter, apples very dear in winter and
+  spring, grain cheap after harvest; the same at buying and selling. The turn of a season is told. The warmth shown on each garment now
+  counts: clothes keep off the cold. Feasts keep the calendar's season (a journey begun in winter had spring's) and are told on
+  the morning; the seat at the table was there already.
+- **Ice on the millpond.** Weeks of frost make a floor he can walk on; it groans while it is young. Thin ice is there to be seen, cracks
+  for two and a half seconds with a warning, and goes: cold water, never death by itself; the hole stays open three hours. A
+  horse still has water before her, and a boat is frozen fast. The mill race and the river never freeze.

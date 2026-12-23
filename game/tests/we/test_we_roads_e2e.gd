@@ -185,7 +185,18 @@ func _story() -> void:
 	rt.close_card()
 	# ---- the winter
 	(s.weather_sim as WeatherClimateSim).apply_knobs({"time.start_season": "winter"})
+	var heard: Array = []
+	ValleyEconomyBinding.of(v).news.day_news.connect(func(sum: Dictionary) -> void: heard.append_array(sum["road"] as Array))
 	await _weather_for("snow", 24 * 16)
+	var named: Array[String] = []
+	var dice := 0
+	for e: Dictionary in heard:
+		if int(e["hazard"]) >= ValleyEconomyNews.HAZARD_MUD:
+			named.append(String(e["text"]))
+		elif int(e["hazard"]) == ValleyEconomyNews.HAZARD_WEATHER:
+			dice += 1
+	_gate("WR10", not named.is_empty() and named.all(func(t: String) -> bool: return t.contains("snow")), "the carters' news is of the snow that lay there",
+		"%d told, %d far off by the season: %s" % [named.size(), dice, named[0] if not named.is_empty() else str(heard.size())])
 	_gate("WR7", WeatherActs.pass_state(s) == &"shut", "two weeks of snow shut the pass", "pass %d snow %d" % [s.weather_sim.ground_pass_bps, s.weather_sim.ground_snow_bps])
 	var behind := {}
 	for d: Dictionary in rt.destinations(0):
@@ -265,7 +276,7 @@ func _story() -> void:
 func _shut_card() -> void:
 	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
 	if card != null and bool(card.call(&"is_open")):
-		card.call(&"dismiss")
+		card.call(&"_on_close_requested")
 
 
 func _hint(rt: ValleyRoadTravel, id: String) -> String:
