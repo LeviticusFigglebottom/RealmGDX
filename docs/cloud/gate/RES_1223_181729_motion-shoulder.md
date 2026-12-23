@@ -1,4 +1,4 @@
-# Result 1223_181729_motion-shoulder (part, 1 to come, 18:27 UTC, by GT3)
+# Result 1223_181729_motion-shoulder (part, 1 to come, 18:28 UTC, by GT3)
 - branch: claude/prod-motion-shoulder @ f68ea6ab6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **f68ea6ab: the long sword is mended; one row of test_at_ease is left (1219 of 1220):**
@@ -9,7 +9,7 @@ small, crossbow : stand, he draws: the right hand does not jump -- 14.9 cm in a 
 
 - Long sword, running, left hand: 5.9 cm small, 6.6 tall and plate, 7.3 robe (22.4, 15.5, 15.5 and 13.1 on c804cc80).
 - The crossbow is as it was on c804cc80, to the millimetre, for all four: 14.9 small, 12.8 tall and plate, 11.9 robe, at tick 3 (reach 0.07), right hand, standing; 14 allowed. The rows step by 1/60 s themselves, so it is not load, and I do not repeat it.
-- plant=3 (must fail) and the last small suites follow.
+- The other fifteen suites are green. plant=3 (it must fail) follows.
 
 15 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
