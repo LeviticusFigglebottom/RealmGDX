@@ -3,6 +3,18 @@
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **234 green, 7 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 143 suites.
 
+- **For the lead (12:19 ET), the AI tick alone on the box, in turn, 19:02 to 19:19 UTC: the playtest is at most a little dearer, about 0.14 ms (5 %), not the 1.2 ms seen under load.** `test_ai_round_three` R3-PERF-02, steady tick in ms (4 allowed at p95):
+
+  | run | tree | mean | p50 | p95 | p99 | p95 with a rig build (16 allowed) |
+  |---|---|---|---|---|---|---|
+  | 1 | playtest 5ab9c11bf | 3.163 | 3.035 | 4.829 | 5.852 | 19.9 |
+  | 2 | one 818bd4e47 | 2.840 | 2.789 | 3.865 | 4.854 | 21.1 |
+  | 3 | playtest | 2.930 | 2.870 | 4.055 | 4.963 | 20.8 |
+  | 4 | one | 2.826 | 2.769 | 3.953 | 4.880 | 21.9 |
+  | 5 | playtest | 2.945 | 2.902 | 4.028 | 5.051 | 20.4 |
+  | 6 | one | 2.970 | 2.822 | 4.517 | 5.583 | 21.1 |
+
+  Averages: playtest mean 3.01, p50 2.94, p95 4.30; one 2.88, 2.79, 4.11. The means and p95 overlap; the p50 is higher in all three playtest runs, so a small cost is likely, and three runs a side cannot say where it comes from (the standing poses are not singled out by this). **The row is red on both trees even alone**: the part with a rig build is 20 to 22 ms on both, over its 16, so on this box it cannot go green. The trees differ in more than the poses.
 - **IN SHORT, 18:40 UTC: every one of rows 1 to 228 has its verdict, and the rows new here (test_town_at_peace, and the five of the lead's list that are not in the core) are green. No red names a new fault of the game.** Two are the trunk's old ones (`test_ws8_dungeon_occupants` W3, the spider's web; `test_esc_takes_the_top` ET5, the test's plant). Three are timings with jobs beside (`test_ai_round_three`, `test_valley_matter_perf`, `test_valley_mounts`): the first and the last run alone in turn with the trunk after the repeats; matter_perf is red on the trunk too when jobs run beside and was level alone this afternoon, but on the trunk, not on the playtest. `test_valley_deeds_live` was red once in three (see below).
 - GT3's share, rows 229 to 457 (test_sk_might to the end), is in its own answer; `test_fix_companions` runs there first of all.
 - **`test_config_validator_and_calendar_hud` G01 is a count in the test, not a fault of the game:** the compass (1d333c48f) brought the setting `gameplay.quest_marks`, so there are 45 client prefs, 39 per player; the test wants 44 and 38. Green on the trunk. The rest of the suite passes.
