@@ -395,6 +395,9 @@ func _fight() -> bool:
 	var quiet := 0
 	var start := frames_below
 	var last_foe := ""
+	var tried_drink := 0
+	var near_best := INF
+	var stuck_n := 0
 	while frames_below - start < 60 * 150:
 		if a.downed_t >= 0.0 or int(p.v.get(&"_defeat_seq")) != defeats or not p.v._in_dungeon:
 			break
@@ -452,17 +455,41 @@ func _fight() -> bool:
 		if guard:
 			Input.action_release(&"block")
 			guard = false
-		if a.hp < a.max_hp * 0.35 and int(out.drinks) < 40:
+		if a.hp < a.max_hp * 0.35 and tried_drink < 2 and int(out.drinks) < 40:      # two tries with nothing left are enough
 			Input.action_release(&"move_forward")
 			var h0 := a.hp
-			Input.action_press(&"use_quick_item")
-			await _step(2)
-			Input.action_release(&"use_quick_item")
+			for down: bool in [true, false]:
+				var ev := InputEventAction.new()          # (the scene hears the key as an event, not as a state)
+				ev.action = &"use_quick_item"
+				ev.pressed = down
+				Input.parse_input_event(ev)
+				await _step(2)
 			await _step(40)
+			tried_drink += 1
 			if a.hp > h0 + 1.0:
 				out.drinks = int(out.drinks) + 1
+				tried_drink = 0
 		p.look_at(tgt.feet as Vector3)
 		if td > 1.7 + float(tgt.get("radius", 0.4)) * 0.5:
+			# straight at him; when that brings him no nearer (a tomb between them), round it by the way he knows
+			stuck_n = 0 if td < near_best - 0.05 else stuck_n + 1
+			near_best = minf(near_best, td) if stuck_n > 0 else td
+			if stuck_n > 45:
+				stuck_n = 0
+				near_best = INF
+				Input.action_release(&"move_forward")
+				bot._dirty = true
+				bot._refresh()
+				var fl := bot._flood_from(bot._key_of(_me()))
+				var g := bot._key_of(tgt.feet as Vector3)
+				if not (fl.dist as Dictionary).has(g):
+					out["out_of_reach"] = int(out.get("out_of_reach", 0)) + 1
+					break                                   # nobody he can get at: on with the place
+				var path: Array = bot._path_to(fl, g)
+				for i in range(3, mini(path.size(), 13), 3):
+					if not await _keys_to(bot._world_of(bot._nodes[path[i - 1]]), 0.7):
+						break
+				continue
 			Input.action_press(&"move_forward")
 			await _step()
 		else:
