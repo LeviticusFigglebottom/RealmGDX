@@ -8,7 +8,7 @@ extends RefCounted
 ##   side(slot, s) / work(slot, s) the player's word and his work (what the work costs is the provider's: ValleyMatters)
 ##   offer(list) / ev              a great event of the realm's (a host, a peace, a feast ...), once, between two people: "event"
 ##                                 matters; at most `events_per_week`, none in the first two days
-##   seat                          who holds the trades' seat on the realm's council, and until when (the matter "guild_seat")
+##   seat                          who holds the trades' seat on the realm's council, and until when (the matter "trades_seat")
 ##   winner                        price matters: the town's own lean, the player's weight on it; council matters: the vote
 ##   price_bp(good)                what the last endings left in the town's prices, for their days (apply_market)
 ##
@@ -208,15 +208,15 @@ func _slots_in() -> Array[int]:
 	return out
 
 
-## The trades' book as it stands (a matter with a "book" of voters): {side: names}. Each of them writes down whom he holds
+## The trades' book as it stands (a matter with "voters"): {side: names}. Each of them writes down whom he holds
 ## with; the player's word and work bring more.
-func book() -> Dictionary:
+func tally() -> Dictionary:
 	var out := {}
 	for s: String in sides(String(cur["id"])):
 		out[s] = 0
 		for slot: int in _slots_in():
 			out[s] = int(out[s]) + weight_for(slot, s)
-	for k: Variant in (matter(String(cur["id"])).get("book", []) as Array):
+	for k: Variant in (matter(String(cur["id"])).get("voters", []) as Array):
 		var h := holds_with(String(k))
 		out[h] = int(out[h]) + 1
 	return out
@@ -232,8 +232,8 @@ func _decided(snap: Dictionary) -> String:
 		return ""
 	if day < int(cur["decide"]):
 		return ""
-	if matter(String(cur["id"])).has("book"):
-		var b := book()
+	if matter(String(cur["id"])).has("voters"):
+		var b := tally()
 		var top: Array[String] = []
 		for s: String in b.keys():
 			if top.is_empty() or int(b[s]) > int(b[top[0]]):
@@ -250,7 +250,7 @@ func _decided(snap: Dictionary) -> String:
 
 
 func _end(won: String) -> Dictionary:
-	var row := {"id": String(cur["id"]), "day": day, "won": won, "heard": int(cur["heard"]) + int(bool(cur.get("told", false))), "said": (cur["said"] as Dictionary).duplicate(), "worked": (cur["worked"] as Dictionary).duplicate(),
+	var row := {"id": String(cur["id"]), "began": int(cur["began"]), "day": day, "won": won, "heard": int(cur["heard"]) + int(bool(cur.get("told", false))), "said": (cur["said"] as Dictionary).duplicate(), "worked": (cur["worked"] as Dictionary).duplicate(),
 		"told": {}, "args": (cur.get("args", {}) as Dictionary).duplicate(), "acted": (cur.get("acted", {}) as Dictionary).duplicate(),
 		"text": String(((matter(String(cur["id"])).get("ends", {}) as Dictionary).get(won, {}) as Dictionary).get("text", "")).format(cur.get("args", {}))}
 	if (matter(String(cur["id"]))["ground"] as Dictionary).has("seat"):
@@ -298,7 +298,7 @@ func offer(events: Array) -> String:
 func _file_event() -> void:
 	if not (ev["said"] as Dictionary).is_empty() or not (ev["worked"] as Dictionary).is_empty():
 		_keep({"id": String(ev["id"]), "day": int(ev["began"]), "won": "", "heard": int(ev["heard"]), "said": (ev["said"] as Dictionary).duplicate(),
-			"worked": (ev["worked"] as Dictionary).duplicate(), "told": {}, "text": "", "args": (ev["args"] as Dictionary).duplicate()})
+			"task": {}, "worked": (ev["worked"] as Dictionary).duplicate(), "told": {}, "text": "", "args": (ev["args"] as Dictionary).duplicate()})
 	ev = {}
 
 

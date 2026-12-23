@@ -1,6 +1,6 @@
 {
   "schema": "realm-matters/1",
-  "doc": "What the town quarrels about (docs/cloud/mq/DRAWN_IN.md). A matter is one true thing with two sides. 'ground' is what must be true in the Chronicle or the council; 'a' and 'b' are residents (data/ai/belorgard_residents.json keys). 'talk' is what is overheard, line and answer, at most 'Name: ' + the line = 48 letters. Words may claim only what the effects do. A matter with 'c' has three sides. 'event' marks a great event: spoken of once, nothing to decide, 'after' is one line a side for whom he agreed with. 'acts' are what a rank (0 to 5) lets him do about it: decree:<id>, watch_shift, plot:<act>, terms, pay, give. 'pull' brings a matter forward. 'book' names the trades' people who write in it; 'seat' is the holder's row on the council.",
+  "doc": "What the town quarrels about (docs/cloud/mq/DRAWN_IN.md). A matter is one true thing with two sides. 'ground' is what must be true in the Chronicle or the council; 'a' and 'b' are residents (data/ai/belorgard_residents.json keys). 'talk' is what is overheard, line and answer, at most 'Name: ' + the line = 48 letters. Words may claim only what the effects do. A matter with 'c' has three sides. 'event' marks a great event: spoken of once, nothing to decide, 'after' is one line a side for whom he agreed with. 'acts' are what a rank (0 to 5) lets him do about it: decree:<id>, watch_shift, plot:<act>, terms, pay, give. 'pull' brings a matter forward. 'voters' names the trades' people who write in it; 'seat' is the holder's row on the council.",
   "rules": {
     "decide_days": 6,
     "rest_days": 5,
@@ -98,9 +98,9 @@
       "If you want peace, don't mention {title} near {a}. Or {b}. Or {c}.",
       "Three want {title} and it only has room for one. I'd give it to {who}."
     ],
-    "book": "In the book now: {rows}.",
-    "book_row": "{who} {n}",
-    "hearing_book": "The trades' book is closed tonight and read out in the morning. Before it is, anyone may be heard at the hall's door.",
+    "tally": "In the book now: {rows}.",
+    "tally_row": "{who} {n}",
+    "hearing_tally": "The trades' book is closed tonight and read out in the morning. Before it is, anyone may be heard at the hall's door.",
     "hearing_plain": "It is settled tomorrow. Tonight anyone may be heard at the hall's door.",
     "lobby": "Take {name} of the council aside for {who}",
     "lobby_hint": "The sworn may speak to a councillor before a vote.",
@@ -109,20 +109,33 @@
     "claim_welcome": [
       "{first}? On the board, wanted, and I'd still open my door. Don't look at me like that.",
       "They say {who} means to have the chair of {realm}. Could be worse. Is worse, some days.",
-      "{who} wants {ruler}'s seat. I'd not lift a hand for it. Nor against it."
+      "{who} wants {ruler}'s seat. I'd not lift a hand for it. Nor against it.",
+      "The one with the price on the board? {first} never did me any harm. That's more than I can say for some.",
+      "Let {who} have the chair, if it's wanted that badly. It's only a chair."
     ],
     "claim_fear": [
       "{who}? It's on the wanted board, read it. Chairs like that get emptied with fire.",
       "{who} means to unseat {ruler}. And who do you think feeds both sides while they settle it?",
-      "I say nothing of {who}. I'd advise you to do the same, louder."
+      "I say nothing of {who}. I'd advise you to do the same, louder.",
+      "That name on the board, {who}. I've started keeping a bucket by the door.",
+      "If {who} goes for {ruler}, it won't be {ruler}'s roof that burns. It'll be mine."
     ],
     "runner_asks": "\"{who} sent me. {Title}, it's about. It would help if somebody the realm knows heard them all out, before it's settled.\"",
     "runner_eve": "\"It's settled tomorrow, about {title}. {who} says to come to the hall this evening if you want to be heard.\"",
     "event_row": "What do you say of {title}?",
     "side_row_event": "I see it as you do.",
-    "herald_call": "Hear ye! ",
+    "crier_call": "Hear ye! ",
     "feast_tomorrow": "tomorrow",
-    "feast_after": "the day after tomorrow"
+    "feast_after": "the day after tomorrow",
+    "journal_title": "{who} and {title}",
+    "journal_word": "You have spoken for {who}. {who} still needs a hand: ask what can be done.",
+    "journal_names": "Ask people for their names on {who}'s paper ({n} of {need}).",
+    "journal_wait": "You have done what you can for {who}.",
+    "journal_hall": "Tonight you may still be heard at the hall's door.",
+    "journal_goal": "{who} wants {title}.",
+    "day_read": "The book is read in {n} days.",
+    "day_read_one": "The book is read tomorrow.",
+    "day_read_now": "The book is read today."
   },
   "matters": {
     "cheap_grain": {
@@ -360,11 +373,11 @@
       },
       "acts": [{"side": "a", "min": 1, "do": "watch_shift"}]
     },
-    "guild_seat": {
+    "trades_seat": {
       "title": "the trades' seat",
-      "pull": 0.6,
+      "pull": 2.0,
       "ground": {"seat": true},
-      "book": ["maelis_coin", "vela_loom", "dain_copper", "tessa_road", "wendel_marsh", "harl_tenpenny", "baker"],
+      "voters": ["maelis_coin", "vela_loom", "dain_copper", "tessa_road", "wendel_marsh", "harl_tenpenny", "baker"],
       "a": {
         "key": "orin_forge",
         "name": "Orin",
@@ -375,7 +388,8 @@
           "role": "voice of the trades",
           "traits": {"bold": 45, "kind": 35, "honest": 70, "greedy": 20, "pious": 15, "ambitious": 50, "loyal": 60, "hot": 20},
           "mandate": {"lower_tariff": 30, "fund_watch": 30}
-        }
+        },
+        "goal": "Orin has wanted the trades' seat on the realm's council for years. Marta and Lyra want it too, and there is only one."
       },
       "b": {
         "key": "marta_quillfeather",
@@ -387,7 +401,8 @@
           "role": "voice of the trades",
           "traits": {"bold": 20, "kind": 10, "honest": -10, "greedy": 55, "pious": 0, "ambitious": 40, "loyal": 30, "hot": 45},
           "mandate": {"lower_tariff": 70, "fund_watch": -50}
-        }
+        },
+        "goal": "Marta means to have the trades' seat on the realm's council. Orin and Lyra stand in her way, and there is only one."
       },
       "c": {
         "key": "lyra_fenwick",
@@ -399,7 +414,8 @@
           "role": "voice of the trades",
           "traits": {"bold": 35, "kind": 60, "honest": 70, "greedy": -20, "pious": 30, "ambitious": 5, "loyal": 80, "hot": -45},
           "mandate": {"lower_tariff": -90, "fund_watch": 30}
-        }
+        },
+        "goal": "Lyra wants the trades' seat on the realm's council. Orin and Marta want it too, and they are awake when names are asked for."
       },
       "talk": [
         [
@@ -474,7 +490,8 @@
           "b_you": "You gave it to the night watch. Don't knock here after closing.",
           "b_with": "We lost to a woman who was yawning. I shan't forget you tried."
         }
-      }
+      },
+      "wish": true
     },
     "usurper": {
       "title": "the claim on the ruler's chair",
@@ -525,7 +542,7 @@
       "event": true,
       "gap_days": 7,
       "title": "the host on the road",
-      "ground": {"herald": ["army_near"]},
+      "ground": {"cried": ["army_near"]},
       "a": {"key": "tessa_road", "name": "Tessa", "want": "Tessa has carts out, and wants the road open."},
       "b": {"key": "torwald_reed", "name": "Torwald", "want": "Torwald wants every cart in and the road empty."},
       "talk": [[["a", "My carts are out there, Captain."], ["b", "So are a great many spears."], ["a", "Shut the road and I lose the load."], ["b", "Leave it open and you lose the carts."]]],
@@ -537,7 +554,7 @@
       "event": true,
       "gap_days": 14,
       "title": "the war",
-      "ground": {"herald": ["war_new", "war_ongoing"]},
+      "ground": {"cried": ["war_new", "war_ongoing"]},
       "a": {"key": "garren_pike", "name": "Garren", "want": "Garren says you finish what you start. The watch is paid double."},
       "b": {"key": "vela_loom", "name": "Vela", "want": "Vela wants terms, before anyone else goes."},
       "talk": [[["a", "You don't stop a war halfway, Mistress."], ["b", "I'd stop it by supper."], ["a", "With what?"], ["b", "A pen. Men who can't come home can't buy."]]],
@@ -549,7 +566,7 @@
       "event": true,
       "gap_days": 7,
       "title": "the peace",
-      "ground": {"herald": ["peace"]},
+      "ground": {"cried": ["peace"]},
       "a": {"key": "edyth_barrow", "name": "Edyth", "want": "Edyth is glad of it at any price."},
       "b": {"key": "garren_pike", "name": "Garren", "want": "Garren loses the war's double pay."},
       "talk": [[["a", "It's over. Thank whoever you thank."], ["b", "Over, and so is the double pay."], ["a", "You'd have them dead for a wage?"], ["b", "I'd have them paid for not being."]]],
@@ -560,7 +577,7 @@
       "event": true,
       "gap_days": 7,
       "title": "the new ruler",
-      "ground": {"herald": ["new_ruler"]},
+      "ground": {"cried": ["new_ruler"]},
       "a": {"key": "ser_aldric", "name": "Ser Aldric", "want": "Aldric would have the stalls shut a day for the old ruler."},
       "b": {"key": "maelis_coin", "name": "Maelis", "want": "Maelis would trade as on any day."},
       "talk": [[["a", "A day's quiet. It's little enough."], ["b", "It's a day's takings, Ser."], ["a", "I swore to that name."], ["b", "I sold to it. Late, and on credit."]]],
@@ -571,7 +588,7 @@
       "event": true,
       "gap_days": 7,
       "title": "the two claimants",
-      "ground": {"herald": ["crisis"]},
+      "ground": {"cried": ["crisis"]},
       "a": {"key": "maelis_coin", "name": "Maelis", "want": "Maelis would wait, and sell to both."},
       "b": {"key": "ser_aldric", "name": "Ser Aldric", "want": "Aldric says one chair, one oath."},
       "talk": [[["b", "One chair. One oath. It's simple."], ["a", "It's simple until the other one wins."], ["b", "And then what are you, Factor?"], ["a", "Open for business, Ser."]]],
@@ -609,7 +626,7 @@
       "event": true,
       "gap_days": 7,
       "title": "the people on the road",
-      "ground": {"herald": ["refugees_sacked", "refugees_captured", "refugees_besieged", "refugees_famine"]},
+      "ground": {"cried": ["refugees_sacked", "refugees_captured", "refugees_besieged", "refugees_famine"]},
       "a": {"key": "edyth_barrow", "name": "Edyth", "want": "Edyth would let them in and feed them."},
       "b": {"key": "wendel_marsh", "name": "Wendel", "want": "Wendel says the town has only so much bread."},
       "talk": [

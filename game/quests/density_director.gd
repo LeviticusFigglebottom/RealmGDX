@@ -48,6 +48,11 @@ const STRESS_KIND_BOOSTS := {
 	"unrest": {"feud": 1.8, "plot_forming": 1.7, "heresy": 1.6, "ambition_blocked": 1.4, "debt": 1.4},
 }
 
+## A thwarted wish is somebody's (spec G047): where the town's own people have wishes that stand in each other's way (the walked
+## valley: TownMatters, "trades_seat"), the errand comes from them and is never drawn here with nobody behind it.
+const KIND_WISH := "ambition_blocked"
+var real_wishes_only := false
+
 var catalog: _Catalog
 var beat_engine: _BeatEngine
 var notice_feed: _NoticeFeed = null
@@ -1791,6 +1796,8 @@ func _pick_kind_for_spawn(settlement_id: int, active_qs: Array[Dictionary], day:
 	var weights: Array = []
 	for k: String in _Catalog.CORE_12_SITUATION_KINDS:
 		if not director_bypass and _is_kind_on_cooldown(settlement_id, k, day):
+			continue
+		if k == KIND_WISH and real_wishes_only:
 			continue
 		var w := 1.0
 		for skey: String in STRESS_KIND_BOOSTS.keys():

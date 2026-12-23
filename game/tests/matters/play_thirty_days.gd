@@ -15,7 +15,7 @@ var seed_v := 11
 var days := 30
 var silent := false
 var p: Variant
-var tally := {"barks": 0, "quarrels heard": 0, "could join": 0, "joined": 0, "worked": 0, "run up to": 0, "heard at the hall": 0, "told by others": 0, "named a week later": 0, "with him in it": 0}
+var tally := {"barks": 0, "quarrels heard": 0, "could join": 0, "joined": 0, "worked": 0, "run up to": 0, "heard at the hall": 0, "told by others": 0, "named a week later": 0, "with him in it": 0, "great events begun": 0, "great events heard": 0, "sided in one": 0}
 var told: Array = []
 
 
@@ -67,7 +67,7 @@ func _use(join: bool) -> String:
 	var spec: Dictionary = p.card_spec()
 	var read := String(spec.get("body", ""))
 	if join:
-		for id: String in ["side:a", "work:a", "work:b"]:
+		for id: String in ["side:a", "work:a"]:
 			if id in LJ.card_ids(p.v) and await p.press_card(id):
 				tally["joined" if id.begins_with("side") else "worked"] += 1
 				_note("he: %s -> %s" % [id, String((p.card_spec() as Dictionary).get("body", "")).get_slice("\n", 0)])
@@ -104,7 +104,7 @@ func _stand_about(sec: float, join: bool) -> void:
 			joined_here = true
 			if pr.contains("Put in a word") or pr.contains("Step up"):
 				tally["could join"] += 1
-				_note("%s => %s" % [pr.trim_prefix("[@interact] "), (await _use(join)).left(220)])
+				_note("%s => %s" % [pr.trim_prefix("[@interact] "), (await _use(join or bool(st["event"]))).left(220)])
 			else:
 				_note("two quarrel and the key says: '%s' (%.1f m off)" % [pr, p.pos().distance_to(mid)])
 			return
@@ -166,15 +166,15 @@ func _play() -> void:
 		var before := gate.log.size()
 		await p.go(p.GREEN, 3.0)
 		await p.idle(2.0)                                  # a look round: the day has only just come to the town
-		await _stand_about(75.0 if (not t.cur.is_empty() and int(t.cur["heard"]) < TownMatters.rule("hear_times")) or not t.next_news(p.v.local_slot).is_empty() or silent and today % 3 == 0 else 8.0, join)
+		await _stand_about(75.0 if (not t.ev.is_empty() and int(t.ev["heard"]) == 0) or (not t.cur.is_empty() and int(t.cur["heard"]) < TownMatters.rule("hear_times")) or not t.next_news(p.v.local_slot).is_empty() or silent and today % 3 == 0 else 8.0, join)
 		print("  . day %d %s at %s, wall %d s; matter %s heard %s; pair %s cool %.0f %s" % [p.day(), p.clock_str(), p.pos().round(), Time.get_ticks_msec() / 1000, t.cur.get("id", "-"), t.cur.get("heard", "-"), _vm().state()["phase"], _vm()._cool, _vm().state()["why"]])
 		for l: Dictionary in gate.log.slice(maxi(0, before)):
-			if String(l["speaker"]) in ["Wendel", "Dain", "Edyth", "Orin", "Torwald", "Vela", "Maelis"]:
+			if String(l["speaker"]) in ["Wendel", "Dain", "Edyth", "Orin", "Torwald", "Vela", "Maelis", "Marta", "Lyra", "Rowan", "Garren", "Tessa", "Odile", "Ser Aldric"]:
 				said.append("%s: %s" % [l["speaker"], l["text"]])
 		if not said.is_empty():
 			_note("overheard: " + " / ".join(said))
 			said.clear()
-		if _vm().hearing_now(p.v) or (not t.cur.is_empty() and String(t.cur["motion"]) != "" and ValleyCouncil.of(s).sits_in_days() == 1 and int(t.cur["heard"]) > 0):
+		if not t.cur.is_empty() and ValleyMatters._eve(t, ValleyCouncil.of(s)) and int(t.cur["heard"]) > 0:
 			await _wait_till(18.0)
 			var hall := (ValleyLife.of(p.v).provider("factions") as ValleyFactionHall).hall_pos(p.v)
 			await p.go(Vector3(hall.x, 0.0, hall.z + 7.0), 2.5)
@@ -193,6 +193,9 @@ func _play() -> void:
 					tally["named a week later"] += 1
 					tally["with him in it"] += int(bool(e["yours"]))
 					_note("a week later: %s" % str(e))
+				"event": tally["great events begun"] += 1
+				"event heard": tally["great events heard"] += 1
+				"event side": tally["sided in one"] += 1
 				"began", "ended": _note("(the town: %s)" % str(e))
 		n_log = vl.size()
 		matter_n = t.count
@@ -207,6 +210,7 @@ func _play() -> void:
 	var t2 := TownMatters.of(p.v.session)
 	print("DAYS %s seed %d%s: %d days, %d matters, %s; ended %s; errors %d; keys %s" % [way, seed_v, " SILENT" if silent else "", p.day() - first, t2.count, str(tally),
 		str(t2.past.map(func(r: Dictionary) -> String: return "%s:%s%s" % [r["id"], r["won"], " (his)" if String((r["worked"] as Dictionary).get("0", (r["said"] as Dictionary).get("0", ""))) == String(r["won"]) else ""])), p.trap.count, str(p.keys_used)])
+	print("DAYS seat %s; claimant %s; events %s; journal %s" % [t2.seat, ValleyMatters.claimant(p.v.session).get("who", "-"), t2.ev_days, p.v.session.quest_log.call(&"get_entries", p.v.local_slot).map(func(q: Dictionary) -> String: return "%s: %s" % [q["title"], q["status"]])])
 	for l: String in p.trap.lines:
 		print("  trap ", l)
 	await p.finish()

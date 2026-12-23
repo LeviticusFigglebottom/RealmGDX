@@ -164,16 +164,16 @@ func _initialize() -> void:
 			var sm := TownMatters.new()
 			sm.advance(seat_snap.call(100, sd))
 			sm.advance(seat_snap.call(101, sd))
-			held_ok = held_ok and String(sm.cur.get("id", "")) == "guild_seat"
-			var b0 := sm.book()
+			held_ok = held_ok and String(sm.cur.get("id", "")) == "trades_seat"
+			var b0 := sm.tally()
 			if his != "":
 				sm.side(0, his, 0)
 				sm.work(0, his)
-			var b1 := sm.book()
+			var b1 := sm.tally()
 			held_ok = held_ok and (int(b0["a"]) + int(b0["b"]) + int(b0["c"]) == 7) and (his == "" or int(b1[his]) == int(b0[his]) + 5)
 			sm.advance(seat_snap.call(107, sd))
 			var w1 := String((sm.past[0] as Dictionary)["won"])
-			held_ok = held_ok and String(sm.seat["key"]) == String((TownMatters.matter("guild_seat")[w1] as Dictionary)["key"]) and not sm.holds("guild_seat", seat_snap.call(108, sd))
+			held_ok = held_ok and String(sm.seat["key"]) == String((TownMatters.matter("trades_seat")[w1] as Dictionary)["key"]) and not sm.holds("trades_seat", seat_snap.call(108, sd))
 			if his == "":
 				won_alone[w1] = int(won_alone.get(w1, 0)) + 1
 			else:
@@ -182,8 +182,8 @@ func _initialize() -> void:
 			sm.advance(seat_snap.call(107 + TownMatters.rule("seat_days"), sd))
 			held_ok = held_ok and sm.seat.is_empty()
 	var br3 := d.duplicate(true)
-	(br3["matters"]["guild_seat"]["work"] as Dictionary).erase("c")
-	(br3["matters"]["guild_seat"]["after"]["a"] as Dictionary).erase("c_with")
+	(br3["matters"]["trades_seat"]["work"] as Dictionary).erase("c")
+	(br3["matters"]["trades_seat"]["after"]["a"] as Dictionary).erase("c_with")
 	_ok("TM12", held_ok and won_alone.size() == 3 and won_with >= runs * 9 / 10 and TownMatters.validate(br3).size() == 2, "three claimants, one book, any of them may win and he can turn it", [won_alone, "%d/%d his way" % [won_with, runs], TownMatters.validate(br3)])
 
 	# TM13
@@ -244,7 +244,7 @@ func _initialize() -> void:
 	var tally := func(side: String) -> Dictionary:
 		var fl := FactionLedger.new(7)
 		if side != "":
-			fl.seat_delegate("iron_crown", (TownMatters.matter("guild_seat")[side] as Dictionary)["seat"])
+			fl.seat_delegate("iron_crown", (TownMatters.matter("trades_seat")[side] as Dictionary)["seat"])
 		var out := {"n": ((fl.factions["iron_crown"] as Dictionary)["councillors"] as Array).size()}
 		for k: String in ["lower_tariff", "fund_watch"]:
 			var mo := String(fl.table_motion("iron_crown", k)["motion_id"])
@@ -260,7 +260,7 @@ func _initialize() -> void:
 	var aye := Vector2i(1, 0)
 	var nay := Vector2i(0, 1)
 	var fl2 := FactionLedger.new(7)
-	var row: Dictionary = (TownMatters.matter("guild_seat")["c"] as Dictionary)["seat"]
+	var row: Dictionary = (TownMatters.matter("trades_seat")["c"] as Dictionary)["seat"]
 	fl2.seat_delegate("iron_crown", row)
 	fl2.seat_delegate("iron_crown", row)
 	var twice := ((fl2.factions["iron_crown"] as Dictionary)["councillors"] as Array).size()
@@ -282,8 +282,8 @@ func _initialize() -> void:
 			for who: String in ["a", "b", "c"]:
 				var am := TownMatters.new()
 				am.day = 110
-				am.past = [{"id": "guild_seat", "day": 103, "won": won_s, "heard": 1, "said": {} if his == "" else {"0": his}, "worked": {}, "told": {}, "text": ""}]
-				var ln := am.after_line(0, String((TownMatters.matter("guild_seat")[who] as Dictionary)["key"]))
+				am.past = [{"id": "trades_seat", "day": 103, "won": won_s, "heard": 1, "said": {} if his == "" else {"0": his}, "worked": {}, "told": {}, "text": ""}]
+				var ln := am.after_line(0, String((TownMatters.matter("trades_seat")[who] as Dictionary)["key"]))
 				var kind := "you" if his == won_s else ("with" if his == who else "plain")
 				texts[String(ln["text"])] = "%s%s%s" % [won_s, who, kind]
 				n16 += int(ln["yours"] == (kind != "plain"))

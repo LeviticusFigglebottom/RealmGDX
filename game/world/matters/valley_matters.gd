@@ -184,11 +184,11 @@ static func events(lv: Node) -> Array:
 		if not TownMatters.is_event(String(id)):
 			continue
 		var g: Dictionary = TownMatters.matter(String(id))["ground"]
-		if g.has("herald") and rw != null:
+		if g.has("cried") and rw != null:
 			for i in range(rw.log.size() - 1, -1, -1):
 				var h: Dictionary = rw.log[i]
-				if String(h["kind"]) in (g["herald"] as Array) and t.day - int(h["tick"]) / StoryEngine.TICKS_PER_DAY <= days:
-					out.append({"id": String(id), "ref": String(h["id"]), "tick": int(h["tick"]), "args": {"text": String(h["text"]).trim_prefix(TownMatters.word("herald_call"))}})
+				if String(h["kind"]) in (g["cried"] as Array) and t.day - int(h["tick"]) / StoryEngine.TICKS_PER_DAY <= days:
+					out.append({"id": String(id), "ref": String(h["id"]), "tick": int(h["tick"]), "args": {"text": String(h["text"]).trim_prefix(TownMatters.word("crier_call"))}})
 		if g.has("caravan"):
 			for l: Dictionary in t.lost:
 				if t.day - int(l["day"]) <= days:
@@ -235,9 +235,10 @@ func sync(lv: Node) -> Array:
 		voted = String(c.ledger().get_motion(c.town_faction(), String(t.cur["motion"])).get("status", "")) != "open"
 	_seat(s, t, c)
 	_wants(s, t)
+	_journal(lv)
 	if today <= t.day and not voted:
-		if t.ev.is_empty() and t.talk_day != t.day and _heralds != _herald_count(s):    # the herald cries later in the day than the day turns
-			_heralds = _herald_count(s)
+		if t.ev.is_empty() and t.talk_day != t.day and _cried_n != _cried_count(s):    # the herald cries later in the day than the day turns
+			_cried_n = _cried_count(s)
 			_offer(lv, t)
 		return []
 	var out := t.advance(snapshot(s))
@@ -258,10 +259,10 @@ func sync(lv: Node) -> Array:
 	return out
 
 
-var _heralds := -1
+var _cried_n := -1
 
 
-static func _herald_count(s: ValleySession) -> int:
+static func _cried_count(s: ValleySession) -> int:
 	var rw := s.get(&"realm_watch") as RealmWatch
 	return int((rw.log.back() as Dictionary)["tick"]) + rw.log.size() if rw != null and not rw.log.is_empty() else 0
 
@@ -290,8 +291,8 @@ static func _seat(s: ValleySession, t: TownMatters, c: ValleyCouncil) -> void:
 	var row: Dictionary = {}
 	var key := String(t.seat.get("key", ""))
 	if key != "":
-		var m := TownMatters.matter("guild_seat")
-		var side := TownMatters.side_of("guild_seat", key)
+		var m := TownMatters.matter("trades_seat")
+		var side := TownMatters.side_of("trades_seat", key)
 		if side != "":
 			row = (m[side] as Dictionary)["seat"]
 	for f: Variant in fl.factions.keys():
@@ -309,7 +310,9 @@ static func _wants(s: ValleySession, t: TownMatters) -> void:
 		return
 	var ov: Dictionary = svc.get(&"overrides")
 	var held := String(t.seat.get("key", ""))
-	if String(ov.get("ambitions_for", "?")) == held:
+	var on := String(t.cur.get("id", "")) == "trades_seat"
+	var state := "%s:%d" % [held, int(t.cur["decide"]) - t.day if on else -1]
+	if String(ov.get("ambitions_for", "?")) == state:
 		return
 	var out := {}
 	var ws: Dictionary = TownMatters.data().get("ambitions", {})
@@ -320,11 +323,13 @@ static func _wants(s: ValleySession, t: TownMatters) -> void:
 		if w.has("target"):
 			out[String(k)] = {"target": String(w["target"])}
 		else:
-			var side := TownMatters.side_of("guild_seat", held)
+			var side := TownMatters.side_of("trades_seat", held)
 			out[String(k)] = {"line": String(w["want" if held == "" else ("holds" if held == String(k) else "other")]).format(
-				{"who": String((TownMatters.matter("guild_seat")[side] as Dictionary)["name"]) if side != "" else ""})}
+				{"who": String((TownMatters.matter("trades_seat")[side] as Dictionary)["name"]) if side != "" else ""})}
+			if on:                                     # all three know the day
+				out[String(k)]["line"] += " " + day_text(t)
 	ov["ambitions"] = out
-	ov["ambitions_for"] = held
+	ov["ambitions_for"] = state
 
 
 ## A matter of the council's: somebody puts it before them, unless it lies there already, and it ends with the vote.
@@ -356,12 +361,72 @@ func _ended(lv: Node, t: TownMatters, row: Dictionary) -> void:
 	for k: int in his:
 		t.add_news(k, "ends", String(row["id"]), String(row["won"]))
 		_remember(lv, row, k)
+	for k in SaveGame.SHARED_SECTION:
+		_journal_end(lv, t, row, k)
 	_end_claimant(lv, row)
 	_seat(_session(lv), t, ValleyCouncil.of(_session(lv)))
 	if not his.has(_slot(lv)) and int(row.get("heard", 0)) > 0:
 		ValleyFirstHour.tell(lv, String(row["text"]), "story")
 	var s := _session(lv)
 	s.call(&"_sync_market_prices_from_chronicle", s.active_settlement_id)   # what the ending left in the prices holds from now
+
+
+## What he has taken on for somebody is in his journal (the J screen, Active): a paper that goes round for names, and a hand
+## lent to one whose own wish others stand in the way of ("wish": spec G047). What is left to do and the day it is settled;
+## closed when it is settled, his way or not. An errand like any other there: nothing on the map.
+static func _journal(lv: Node) -> void:
+	var s := _session(lv)
+	var t := _tm(lv)
+	var ql: Object = s.quest_log if s != null else null
+	if ql == null or t == null or t.cur.is_empty():
+		return
+	var slot := _slot(lv)
+	var id := String(t.cur["id"])
+	var m := TownMatters.matter(id)
+	var side := t.task_of(slot)
+	if side == "" and bool(m.get("wish", false)):
+		side = TownMatters.stood(t.cur, slot)
+	if side == "":
+		return
+	var who := String((m[side] as Dictionary)["name"])
+	var args := {"who": who, "title": String(m["title"])}
+	var qid := journal_id(id, int(t.cur["began"]))
+	var worked := (t.cur["worked"] as Dictionary).has(str(slot))
+	var todo := TownMatters.word("journal_word", args)
+	if worked:
+		todo = TownMatters.word("journal_wait", args)
+		if _eve(t, ValleyCouncil.of(s)):
+			todo += " " + TownMatters.word("journal_hall")
+	elif t.task_of(slot) != "":
+		todo = TownMatters.word("journal_names", args.merged({"n": t.names_on(slot).size(), "need": int(((m["work"] as Dictionary)[side] as Dictionary).get("need", 3))}))
+	todo += " " + (day_text(t) if m.has("voters") else when_text(t))
+	var left := maxi(0, int(t.cur["decide"]) - t.day)
+	var goal := String((m[side] as Dictionary).get("goal", String((m[side] as Dictionary)["want"])))
+	var have: Dictionary = (ql.call(&"ensure_slot", slot) as Dictionary)["accepted"]
+	if not have.has(qid):
+		ql.call(&"accept_quest", slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": "matter", "situation_kind": "ambition_blocked" if bool(m.get("wish", false)) else "",
+			"settlement_id": s.active_settlement_id, "giver_name": who, "player_linked": true, "surfaces": {"title": _cap(TownMatters.word("journal_title", args)), "objective": todo, "journal_full": goal},
+			"clock": {"days_remaining": left}}, _now(lv))
+		return
+	var q: Dictionary = have[qid]
+	if String(q["status"]) == "active":
+		q["objective"] = todo
+		q["days_remaining"] = left
+
+
+static func journal_id(id: String, began: int) -> String:
+	return "matter:%s:%d" % [id, began]
+
+
+static func _journal_end(lv: Node, t: TownMatters, row: Dictionary, slot: int) -> void:
+	var ql: Object = _session(lv).quest_log
+	if ql == null or not bool(ql.call(&"has_slot", slot)):
+		return
+	var qid := journal_id(String(row["id"]), int(row.get("began", -1)))
+	if String(row["won"]) == TownMatters.stood(row, slot):
+		ql.call(&"complete_quest", slot, qid, _now(lv), String(row["text"]))
+	else:
+		ql.call(&"fail_quest", slot, qid, _now(lv), String(row["text"]))
 
 
 ## The people of a matter think of him by where he stood (their opinion in the town's own store): well when he stood by them,
@@ -979,15 +1044,21 @@ static func when_text(t: TownMatters) -> String:
 	return TownMatters.word("today" if n <= 0 else ("tomorrow" if n == 1 else "days"), {"n": n})
 
 
+## When the trades' book is read, in the words of whoever wants the seat.
+static func day_text(t: TownMatters) -> String:
+	var n := int(t.cur["decide"]) - t.day
+	return TownMatters.word("day_read_now" if n <= 0 else ("day_read_one" if n == 1 else "day_read"), {"n": n})
+
+
 ## Which way the councillors lean now, or how the trades' book stands, in words.
 static func leans(lv: Node) -> String:
 	var t := _tm(lv)
-	if not t.cur.is_empty() and TownMatters.matter(String(t.cur["id"])).has("book"):
-		var b := t.book()
+	if not t.cur.is_empty() and TownMatters.matter(String(t.cur["id"])).has("voters"):
+		var b := t.tally()
 		var rows: PackedStringArray = []
 		for s: String in b.keys():
-			rows.append(TownMatters.word("book_row", {"who": (TownMatters.matter(String(t.cur["id"]))[s] as Dictionary)["name"], "n": b[s]}))
-		return TownMatters.word("book", {"rows": ", ".join(rows)})
+			rows.append(TownMatters.word("tally_row", {"who": (TownMatters.matter(String(t.cur["id"]))[s] as Dictionary)["name"], "n": b[s]}))
+		return TownMatters.word("tally", {"rows": ", ".join(rows)})
 	var c := ValleyCouncil.of(_session(lv))
 	if t.cur.is_empty() or c == null or String(t.cur["motion"]) == "":
 		return ""
@@ -1011,8 +1082,8 @@ func card_spec(lv: Node) -> Dictionary:
 	var body := String(m["about"]).format(t.cur.get("args", {}))
 	var opens := ""
 	if kind == "hearing":
-		opens = TownMatters.word("hearing" if String(t.cur["motion"]) != "" else ("hearing_book" if m.has("book") else "hearing_plain"), {"leans": leans(lv)})
-	if m.has("book"):
+		opens = TownMatters.word("hearing" if String(t.cur["motion"]) != "" else ("hearing_tally" if m.has("voters") else "hearing_plain"), {"leans": leans(lv)})
+	if m.has("voters"):
 		opens = (opens + " " + leans(lv)).strip_edges()
 	body = (opens + "\n\n" + body).strip_edges() if kind == "hearing" else (body + "\n\n" + opens).strip_edges()
 	if _said != "":

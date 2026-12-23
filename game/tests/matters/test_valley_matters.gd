@@ -112,6 +112,7 @@ func _run() -> void:
 	await _until(func() -> bool: return false, 12.0)
 	var quiet := t.cur.is_empty() and String(vm.state()["phase"]) == "" and vm.log.is_empty()
 	TownMatters.planted_silent = false
+	t.first_day = 1 << 30                        # the realm's own great events keep out of this half (test_valley_matters_3 has them)
 	t.rest_until = 0
 	t.day = _day() - 1
 	var began := t.advance({"seed": 11, "day": _day(), "bands": {"grain": "glut"}, "situations": [], "motions": {}, "closed": {}, "can_table": []})
@@ -239,6 +240,7 @@ func _run_two() -> void:
 	var ids := PackedStringArray()
 
 	# VM9
+	t.first_day = 1 << 30                        # the realm's own great events keep out of this half (test_valley_matters_3 has them)
 	t.day = _day()
 	t.rest_until = _day() + 100
 	t.past = [{"id": "cheap_grain", "day": _day() - 1, "won": "a", "heard": 1, "said": {str(slot): "a"}, "worked": {str(slot): "a"}, "told": {}, "text": "", "sought": [str(slot)]}]
