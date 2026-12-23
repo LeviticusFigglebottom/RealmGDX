@@ -76,6 +76,7 @@ func _tour(lv: Node, world: ValleyWorld, rider: RigActor, view: RegionFaunaView,
 		var hour: float = {"day": 10.5, "dusk": 19.0, "night": 22.0}[phase]
 		(lv.get("ai_director") as AiDirector).set_hour(hour)
 		var c := best["c"] as Vector2
+		var said_from := (lv.get("ai_director") as AiDirector).voices.now
 		var bird := String(best["cls"]) != "ground"
 		_put(lv, world, rider, c + Vector2(30.0, 0.0), c)
 		print("FILM tour %s at %s (%s), there %s" % [k, c, phase, await _here(lv, world, rider)])
@@ -108,6 +109,11 @@ func _tour(lv: Node, world: ValleyWorld, rider: RigActor, view: RegionFaunaView,
 			for i in 4:
 				await _seconds(0.5)
 				await _save("tour_%s_met%d" % [k, i])
+		var heard: Array[String] = []
+		for e: Dictionary in (lv.get("ai_director") as AiDirector).voices.said:
+			if float(e["t"]) >= said_from:
+				heard.append("%s %s %s %.0f m" % [e["species"], e["kind"], e["cue"], e["dist"]])
+		print("FILM tour %s: %d in the group, %d of them young; heard: %s" % [k, (best["m"] as Array).size(), int(best.get("kids", 0)), ", ".join(heard) if not heard.is_empty() else "nothing"])
 
 
 func _at(view: RegionFaunaView, g: Dictionary) -> Vector2:

@@ -38,7 +38,9 @@ func _run() -> void:
 	if _seed > 0:
 		menu.call("set_world_seed", _seed)
 	for kn: String in _knobs:
-		print("wild_frames: %s = %s: %s" % [kn, _knobs[kn], (menu.get("schema_config") as M6SchemaConfig).set_knob(kn, _knobs[kn]).get("ok", "?")])
+		var raw := String(_knobs[kn])
+		var val: Variant = str_to_var(raw) if raw.is_valid_float() or raw.begins_with("{") else raw
+		print("wild_frames: %s = %s: %s" % [kn, val, (menu.get("schema_config") as M6SchemaConfig).set_knob(kn, val)])
 	menu.call("launch_new_world")
 	await _wait_for(func() -> bool: return _valley() != null, 120.0)
 	await _seconds(8.0)
