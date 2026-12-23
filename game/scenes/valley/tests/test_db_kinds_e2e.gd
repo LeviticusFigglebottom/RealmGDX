@@ -7,6 +7,7 @@ extends SceneTree
 ##   DK3 the mouth's key takes the player down into that site's level 0
 ##   DK4 the entry room's banner names the kind and the band (kind_label), and the size band is the plan's
 ##   DK5 the entry toast the player reads carries it
+##   DK7 a stair or door that holds the player stops his foes too
 ##   DK6 below ground the HUD shows what the key does (it showed nothing there from 17 to 23 December)
 ## Planted faults: a plan of a kind the theme has no words for gives no mouth line (the check fails), and a banner
 ## whose label names another kind fails the banner check.
@@ -165,6 +166,19 @@ func _run() -> void:
 	print("     below ground: \"%s\"; %s" % [way, str(used)])
 	_ok(way.begins_with("[E]") and not used.is_empty() and used.keys().all(func(w: Variant) -> bool: return String(used[w]) == String(w)),
 		"DK6 below ground the HUD shows the key's words, at the mouth and at %d things to use" % used.size())
+	# DK7: while a stair or door holds him behind its card, the foes' clock stands still
+	var bst: DungeonBestiary = st.get("bestiary", null)
+	if bst != null:
+		var hold := Node.new()
+		hold.name = SiteDescent.NODE_NAME
+		lv.add_child(hold)
+		var c0 := bst.sim_time
+		lv._tick_foes(bst, 0.1, false)
+		var c1 := bst.sim_time
+		lv.remove_child(hold)
+		hold.free()
+		lv._tick_foes(bst, 0.1, false)
+		_ok(is_equal_approx(c0, c1) and bst.sim_time > c1, "DK7 behind the card of a stair nobody strikes him (their clock %.2f, %.2f; without the card %.2f)" % [c0, c1, bst.sim_time])
 	lv.hud._prompt_panel.visible = false
 	_ok(hud_words(lv) == "", "planted: a HUD that keeps its words to itself is not read as showing them")
 	# planted faults
