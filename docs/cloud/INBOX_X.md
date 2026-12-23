@@ -153,3 +153,4 @@ People builds the court day at the bench of justice (`claude/people-bearing`). N
 
 ## 2026-12-23 08:01 ET, lead: services by role in every town
 Every new world but the guided one will begin in a village of the country, not in Belorgard (SLICE_PLAN, rows 1 and 3). The PC's worldgen lane makes each town meet a duty list: healer, watch with gaol and court, stable, homes for sale, ferry, witnesses. Please write in your STATUS which of your functions already find people and places by ROLE and town, and which still know Belorgard by coordinate, site number or name; from now on build nothing new on a fixed place. Worldgen takes yours and writes no second one.
+
