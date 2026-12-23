@@ -1,11 +1,14 @@
-# Result 1223_114207_dungeons (part, 20 to come, 12:04 UTC, by GT8)
+# Result 1223_114207_dungeons (part, 17 to come, 12:11 UTC, by GT8)
 - branch: claude/prod-moments-one@96cb3763; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | again_mine | 1 | 180 | 0 | 0 |
 | again_siege_tunnel | 1 | 190 | 0 | 0 |
+| crypt_plant_stiff | 1 | 194 | 0 | 0 |
+| mine_plant_forget | 1 | 174 | 0 | 0 |
 | mine_plant_harsh | 1 | 173 | 0 | 0 |
+| mine_plant_walled | 1 | 175 | 0 | 0 |
 | moments_barrow | 0 | 178 | 0 | 0 |
 | moments_crypt | 0 | 165 | 0 | 0 |
 | moments_cult_shrine | 0 | 138 | 0 | 0 |
@@ -49,11 +52,40 @@ SUMMARY test_site_moments: 9 passed, 1 failed
 SUMMARY test_site_moments: 9 passed, 1 failed
 ```
 
+**crypt_plant_stiff** (rc=1, 194 s)
+```
+  [FAIL] MO10 10 heads; off him by 0.73 and, when he has moved, 0.82; at the end off the door by 1.99
+SUMMARY test_site_moments: 3 passed, 1 failed
+(tail)
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+  [PASS] MO1 17 kinds with a stage []
+  [PASS] MO2 crypt: staged in 6 of 6 levels, new faults of the walk [], no room in []
+  [FAIL] MO10 10 heads; off him by 0.73 and, when he has moved, 0.82; at the end off the door by 1.99
+  [PASS] MO10 loaded again they still look at the door (0.00)
+SUMMARY test_site_moments: 3 passed, 1 failed
+```
+
+**mine_plant_forget** (rc=1, 174 s)
+```
+  [FAIL] MO7 loaded after the fall: the heap lies in way -1 (false), it can be dug
+  [FAIL] MO4 a second player from within: "", 0 pulls, open true, written []
+SUMMARY test_site_moments: 8 passed, 2 failed
+```
+
 **mine_plant_harsh** (rc=1, 173 s)
 ```
   [FAIL] MO3 nothing while he stands 0.9 m from the door (true); warned true; not on him in the way (fell: true); then it falls (true), passable false, written ["begun:0"]; way 0 of 2, in it ''
   [FAIL] MO4 a second player from within: "[@interact] Make it safe", 0 pulls, open false, written ["begun:0"]
 SUMMARY test_site_moments: 8 passed, 2 failed
+```
+
+**mine_plant_walled** (rc=1, 175 s)
+```
+  [FAIL] MO4 from the outside: "[E] Pull the stones away", 9 pulls, open false, written ["begun:0"]
+  [FAIL] MO4 a second player from within: "[@interact] Make it safe", 0 pulls, open false, written ["begun:0"]
+  [FAIL] MO4 loaded again it is still open, and there is nothing to dig
+SUMMARY test_site_moments: 7 passed, 3 failed
 ```
 
 **moments_barrow** (rc=0, 178 s)
