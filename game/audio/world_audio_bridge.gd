@@ -783,6 +783,16 @@ func play_layer(cue: StringName, pos: Vector3, slot: int = -1, pitch: float = 1.
 	return _record_bridge_event(&"layer", r, {"cue": cue, "pitch": p})
 
 
+## A deed (game/audio/deed_sounds.json: a tree that goes, a horse that throws him, a rung). `max_distance` as far as it is
+## heard; with `jitter` 0.0 at exactly this pitch, for a sound that must end when the thing ends. Category &"deed".
+func play_deed(cue: StringName, pos: Vector3, slot: int = -1, pitch: float = 1.0, vol_db: float = 0.0, max_distance: float = 30.0, jitter: float = 0.03) -> Dictionary:
+	var bank := _ensure_sound_bank()
+	var eff_slot := _active_slot if slot < 0 else slot
+	var p := pitch if jitter <= 0.0 else _next_pitch("deed:" + String(cue), eff_slot, pitch, jitter)
+	var r := bank.play_3d(cue, pos, SoundBank.BUS_SFX, bridge_seed, eff_slot, p, vol_db, max_distance)
+	return _record_bridge_event(&"deed", r, {"cue": cue, "pitch": p, "vol_db": vol_db})
+
+
 ## mount-b: a horse's sound (HorseVoice: a hoof by gait and ground, the gallop's breath, a snort, a neigh). Exact cue
 ## names from game/audio/mount_sounds.json (played from disk by name); `max_distance` lets a neigh carry further
 ## than a footfall. Recorded as category &"mount" with the cue.
