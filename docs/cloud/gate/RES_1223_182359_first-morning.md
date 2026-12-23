@@ -1,6 +1,6 @@
-# Result 1223_182359_first-morning (part, 19:46 UTC)
+# Result 1223_182359_first-morning (final)
 - branch: claude/pc-playtest3 (frozen, the first morning is inside)  @ 5ab9c11b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 16 pass, 2 red; SCRIPT ERROR 0
+- 16 pass, 3 red; SCRIPT ERROR 0
 
 **Run on the frozen playtest tree, claude/pc-playtest3 5ab9c11b, not on the lane branch (lead, 14:26 ET).** Four of the 21 were already run on this very sha in the playtest round and are green: test_z_first_hour (187 s), test_z_audit2 (261 s), test_z_leftovers (81 s), test_z_one_on_the_way (129 s), see RES_1223_155637_one-playtest3_c.md. The other 17 run now, before everything else.
 
@@ -26,6 +26,7 @@
 | test_w_dear_morning | - | PASS | 65 | 3.4 | 0 | 122 | 5ab9c11b |
 | player_words_again | - | RED (exit 1) | 85 | 3.4 | 0 | 122 | 5ab9c11b |
 | test_pad_first_hour | - | PASS | 265 | 3.5 | 0 | 122 | 5ab9c11b |
+| player_words_on_one_818bd4e4 | - | RED (exit 1) | 85 | 3.4 | 0 | 122 | 818bd4e4 |
 
 test_player_words, the failing lines:
 ```
@@ -39,4 +40,8 @@ player_words_again, the failing lines:
 PLAYER WORDS SUMMARY: passed=10 failed=1
 ```
 
-To come: player_words_on_one_818bd4e4
+player_words_on_one_818bd4e4, the failing lines:
+```
+  [FAIL] [PW3] the title's pages are in plain words -- 20 pages, 81 words
+PLAYER WORDS SUMMARY: passed=10 failed=1
+```
