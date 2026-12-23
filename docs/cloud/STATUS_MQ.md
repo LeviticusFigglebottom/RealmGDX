@@ -13,6 +13,8 @@ Base of all four: `9bc6ff90d` = `cloud-mq-drawn-in` 766f8afb + `cloud-z-next2` 4
 | A chronicler with a bias (G025) | `claude/cloud-mq-chronicler` | begun 05:45 UTC. Of the same order: V131 and V132 are in `cloud-mq-drawn-in` 766f8afb (READY; QA plays it blind), G047 in drawn-in2, V88 in shelf |
 | The great lines (row 8) | `claude/cloud-mq-lines2` | a second, most different ending of each by keys, the week after, the dullest repaired; the goal line shows a meeting that is due |
 
+**SP's five rows (06:10 UTC):** G131 goes into `cloud-mq-errands` now. Queued, as soon as a place on this machine is free (six parts fill it): A74, G049, G026, G044, in that order.
+
 ## READY for the playtest: the memory of autosaves
 
 **`claude/cloud-mq-save-memory` = `edfe3f036173bb3ab5e8b895c7c839834d78bf3b`** (`claude/trial-stage3` 4822f529 + my commits + `claude/trial-s4b`
