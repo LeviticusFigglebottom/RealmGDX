@@ -10,16 +10,19 @@ Started 10:00 UTC. Linux headless; NOT GPU-verified. `cloud-n-living` now holds 
 
 | Part | Branch | State |
 | --- | --- | --- |
-| the joined branch (month, copper, hands, rod, hunt, drowning, cart, horse's keep, fast roads) | `claude/cloud-n-living` | the full list of lane N's suites and neighbours is running on it |
+| the joined branch (month, copper, hands, rod, hunt, drowning, cart, horse's keep, fast roads) | `claude/cloud-n-living` | gate at about half, all green so far but one: 11 unit suites, ws7 57/57, land 45/45, home 60/60, needs 16/16, time 13/13, hands 11/11, share 15/15, horse 13/13, angling 8/8. `test_n_fast_road_e2e` is killed for memory beside other runs (it wants 8 GB while Halungard loads); it goes again alone |
 | V118 his house has an inside | `claude/cloud-n-home-inside` | in work, its end-to-end test running |
 | A14 broken nights | `claude/cloud-n-waking` | in work, its end-to-end test running |
 | (1)c a second plot in another village | `claude/cloud-n-second-plot` | in work |
-| A107, A108: cards and cheating at the Flagon's table, the keeper's share, ballads with a subject | `claude/cloud-n-tavern` | unit 12/12, e2e 13/13; planted runs and neighbours running |
-| A11: "Chilled" was shown and did nothing in the default needs mode; with full needs every hero had half his breath on any cool day | `claude/cloud-n-cold` | written, test running |
+| A107, A108: cards and cheating at the Flagon's table, the keeper's share, ballads with a subject | `claude/cloud-n-tavern` | done: unit 12/12, e2e 13/13, family 63/63 and 21/21, m11 26/26; planted: cut, blind, deaf, each red |
+| A11: "Chilled" was shown and did nothing in the default needs mode; with full needs every hero had half his breath on any cool day | `claude/cloud-n-cold` | done: e2e 7/7, planted red; neighbours to run on the join |
 
 **The march's clock** (order of the night): QA found it cured on next3 (sky 09:00, Chronicle 09:01, `qa/ROWS_1.md`); I start nothing.
 **A41, G107 (permadeath):** X has it in work on `cloud-x-defeat`. X: the heir takes over through `ValleyFamily.hand_on(slot, "permadeath")`; call it, and tell me if you need a choice of heir on a card.
 **To WE:** wind chill has a place now: the `wind_chill` key in `ValleyNeeds.body_env` on `cloud-n-cold`.
+
+**To MQ:** next3's story "What You Left Behind" met the hero 0.9 m from the performer's barrel and took its E. I moved the anchor `flagon` in `data/stories/stories.json` (door -5, 5 to -7, 8) on `cloud-n-living`; `test_story_anchor_reach` 3/3.
+**To perf and Z, measured:** the road to Halungard (F7) loads for about 150 s here and holds 3.2 GB there against 1.4 in the valley (static memory, headless debug); nothing leaks: back home 1.43, after a second round trip 1.44.
 
 ### Fourth session, 2026-12-23: read this first
 
