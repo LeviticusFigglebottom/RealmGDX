@@ -5,7 +5,7 @@ shader_type spatial;
 render_mode unshaded;
 
 uniform vec3 tint = vec3(1.0);
-uniform float energy = 1.0;
+uniform float energy = 1.0;              // 1 by day, VoxelOverworld.NIGHT_GLOW_ENERGY at night
 
 const float PANE = 13.0;
 const vec2 QUARRY = vec2(0.125, 0.17);   // a lozenge, metres across and high
@@ -24,6 +24,7 @@ void vertex() {
 
 void fragment() {
 	vec3 lit = COLOR.rgb * tint * energy;
+	vec3 dir = reflect(-normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz), normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz));
 	if (glazed > 0.5 && face.y < 0.5) {
 		vec2 p = vec2(face.x > face.z ? at.z : at.x, at.y) / QUARRY;
 		vec2 q = vec2(p.x + p.y, p.x - p.y);                      // whole numbers lie on the cames
@@ -38,6 +39,12 @@ void fragment() {
 		vec2 id = floor(q);
 		float n = fract(sin(dot(id, vec2(12.9898, 78.233)) + dot(floor(at.xz * 0.5), vec2(3.1, 7.7))) * 43758.5453);
 		lit *= mix(0.90 + 0.16 * n, 0.98, far) * mix(vec3(1.0), vec3(0.97, 1.0, 0.93), step(0.8, n) * (1.0 - far));
+		// By day nobody burns a candle behind glass: it holds the dim of the room and a pale piece of the sky, each quarry
+		// set a little askew and so of another brightness; the light comes up in it as the evening does.
+		float dusk = smoothstep(1.02, 1.45, energy);
+		float sky = clamp(0.35 + 0.5 * dir.y + 0.45 * (n - 0.5) * (1.0 - far), 0.0, 1.0);
+		vec3 day = mix(vec3(0.055, 0.060, 0.062), vec3(0.30, 0.37, 0.43), sky * sky) + COLOR.rgb * 0.05;
+		lit = mix(day * tint, lit, dusk);
 		lit = mix(lit, LEAD * tint, came);
 	}
 	ALBEDO = lit;
