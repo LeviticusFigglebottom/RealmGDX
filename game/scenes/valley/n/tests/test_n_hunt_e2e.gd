@@ -132,7 +132,7 @@ func _run() -> void:
 	var here := w.animals.map(func(a: WildlifeHerds.Animal) -> String: return str(a.id))
 	var back := ids.all(func(i: String) -> bool: return (land.shared.get("culled", {}) as Dictionary).has(i) and not here.has(i))
 	for i2: String in ids:                             # code: their days are over
-		if (land.shared["culled"] as Dictionary).has(i2):
+		if (land.shared.get("culled", {}) as Dictionary).has(i2):
 			land.shared["culled"][i2] = land._day()
 	var ghost := WildlifeHerds.Animal.new()            # the herd is placed again: the same beast, by its number
 	ghost.id = id0
@@ -140,7 +140,7 @@ func _run() -> void:
 	w.animals.append(ghost)
 	w.counts["deer"] = int(w.counts["deer"]) + 1
 	await _frames(40)
-	var again := w.animals.has(ghost) and not (land.shared["culled"] as Dictionary).has(str(id0))
+	var again := w.animals.has(ghost) and not (land.shared.get("culled", {}) as Dictionary).has(str(id0))
 	w.animals.erase(ghost)
 	_ok("HU04", "killed, they do not stand there again after a load; their days over, they do", back and again, "%s of %d beasts" % [str(ids), here.size()])
 
