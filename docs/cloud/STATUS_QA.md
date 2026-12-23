@@ -1,5 +1,12 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 05:08 UTC, the first QA session, `claude/trial-s4b` 2d92b4e3f: (b) YES, (c) YES, (d) YES. Nothing of mine stops the build.** 14 runs, each a process of its own on shared saves, 0 SCRIPT ERROR; every file compared by its sum (`pt_shelf.gd`, `claude/cloud-qa-pt2`).
+- **(b)** Ironman first, then a plain journey on seed 1: folders `...01` and `...01-2`, both on the Load page, each opens as itself. The Ironman was beaten down by the crag's outlaws, got up with 40 health and lost nothing; no file changed, his or the other's. **So no death closes an Ironman journey here.** The rule says so itself ("Defeat still leaves you robbed, in debt, captured or rescued"), but the name promises more. A closing death was not seen, so whether one would spare the other journey is not proved by play.
+- **(c)** With and without a `.bak` beside it: back to the title, "The saved journey could not be opened.", no file changed. From there his other journey opens from the Load page.
+- **(d)** as reported at 05:01.
+
+**Small, for `claude/one`:** (1) two journeys on one seed look the same on the Load page ("Belorgard, Day 17 of Ciderfall, Year 5"); only the hour of saving tells them apart, a name would help. (2) Ironman stands there twice: "Ironman · Ironman". (3) When the newest save cannot be opened and a good `.bak` lies beside it, nobody tells him so. (4) Continue goes on offering the journey that cannot be opened; only the Load page leads to the other one.
+
 **2026-12-23 05:04 UTC, the first QA session, 2d92b4e3f: (c) YES.** A save made to look like a newer build's: Continue, and the Load page too, go back to the title with "The saved journey could not be opened."; no file changed. (b)'s death still runs.
 
 **2026-12-23 05:05 UTC, the third QA session, 2d92b4e3f: (b) YES, second opinion.** Two Ironman journeys on seed 1: a file each, both live. The second one closed as the game would close a fallen one (HARNESS: no death in play does it): only its own file goes into the archive; the first one's is the same to the byte and opens by Continue. 1 run, 0 SCRIPT ERROR.
