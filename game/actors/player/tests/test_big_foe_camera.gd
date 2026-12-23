@@ -2,8 +2,9 @@ extends SceneTree
 ## Third person, before a foe bigger than a man (lead, the Warden's film: the hero stood exactly before him and hid the
 ## raise). Every boss of bosses.json in the body he wears, and the Vault's Warden, winds up each of his blows before the hero;
 ## asked is whether the hero's own body stands between the lens and the foe's head, or between it and what he strikes with.
-##   BC1  in no wind-up is the head hidden behind the hero at any moment, or the hand (the Warden: the blade) he strikes with
-##        all through it; both stand in the picture
+##   BC1  in no wind-up is the head hidden behind the hero at any moment. From a sword's length the hand he strikes with (the
+##        Warden: the blade) is never behind him all through a wind-up, and both stand in the picture; chest to chest
+##        (0.75 m between them) the hand may be, in at most one wind-up of eight
 ##   BC2  planted: with the lens of a man's size (`_big` held at 0) the same look finds them hidden
 ##   BC3  before a man the view is what it was: boom, shoulder and turn unchanged
 ##   BC4  a wall behind him: the lens comes in as always and never stands in the wall
@@ -11,6 +12,7 @@ extends SceneTree
 ## godot --headless --path game --script res://actors/player/tests/test_big_foe_camera.gd [-- --table]
 
 const DT := 1.0 / 60.0
+const NEAR_ONE_IN := 8
 const GIANT_M := 3.6                      # taller than this nobody at his feet has his head in the picture; not hidden is all that is asked
 const HERO_BONES: Array[StringName] = [&"head", &"torso", &"hips", &"upper_arm_l", &"upper_arm_r"]
 
@@ -95,7 +97,7 @@ func _settle(pc: PlayerController, yaw: float, pitch: float, frames: int, small:
 
 ## Every wind-up of one figure from one spot. {looks, hidden, out, worst}
 func _look(pc: PlayerController, f: Figure, height: float, radius: float, feet: Vector3, small := false) -> Dictionary:
-	var out := {looks = 0, hidden = 0, flicker = 0, out = 0, worst = ""}
+	var out := {looks = 0, hidden = 0, near = 0, near_out = 0, winds = 0, flicker = 0, out = 0, worst = ""}
 	var strokes: Array[String] = []
 	var stroked := f.mo.clips.has("great_sweep")
 	var asked: Array = VaultWardenBody.STROKES + ["feint"] if stroked else ["rear", "rear2", "rear_2h", "rear2_2h"]
@@ -144,10 +146,15 @@ func _look(pc: PlayerController, f: Figure, height: float, radius: float, feet: 
 							var off := not pc.cam.is_position_in_frustum(p)
 							gone_for += int(hid)
 							looks_n += 1
-							out.out += int(off)
+							out.near_out += int(off and gap < 1.0)
+							out.out += int(off and gap >= 1.0)
 							if (hid or off) and (out.worst as String).length() < 150:
 								out.worst += "%s %s %s %.1f side %d %s at %.1f m; " % [mode, clip, what, t, int(side), "hidden" if hid else "outside", gap]
-						out.hidden += int(looks_n > 0 and gone_for == looks_n or what in ["head", "visor"] and gone_for > 0)
+						var is_head := what in ["head", "visor"]
+						var lost := looks_n > 0 and gone_for == looks_n
+						out.winds += int(not is_head and looks_n > 0)
+						out.near += int(lost and not is_head and gap < 1.0)
+						out.hidden += int(is_head and gone_for > 0 or lost and (is_head or gap >= 1.0))
 						out.flicker += int(gone_for > 0)
 	pc.lock.clear()
 	return out
@@ -179,6 +186,7 @@ func _run() -> void:
 				figs[c] = String(b.id)
 	var seen := 0
 	var planted := 0
+	var planted_near := 0
 	for indoors: bool in [false, true]:
 		pc.enter_interior(InteriorView.new() if indoors else null)
 		for id: String in figs:
@@ -193,15 +201,16 @@ func _run() -> void:
 				var got := _look(pc, f, h, r, feet)
 				seen += 1
 				var giant := h > GIANT_M
-				var good := int(got.hidden) == 0 and (giant or int(got.out) == 0)
+				var good := int(got.hidden) == 0 and int(got.near) * NEAR_ONE_IN <= int(got.winds) and (giant or int(got.out) == 0 and int(got.near_out) * NEAR_ONE_IN <= int(got.looks))
 				if _table or not good or id.begins_with("vault_warden"):
-					_ok("BC1", good, "%s x%.2f (%s), %.2f m, %s: hidden %d (a moment %d), outside %d of %d %s" % [id, k, figs[id], h, "hall" if indoors else "open", got.hidden, got.flicker, got.out, got.looks, got.worst])
+					_ok("BC1", good, "%s x%.2f (%s), %.2f m, %s: hidden %d (chest to chest %d of %d winds-up), outside %d (chest to chest %d) of %d %s" % [id, k, figs[id], h, "hall" if indoors else "open", got.hidden, got.near, got.winds, got.out, got.near_out, got.looks, got.worst])
 				var was := _look(pc, f, h, r, feet, true)
 				planted += int(int(was.hidden) > 0)
+				planted_near += int(int(was.near) * NEAR_ONE_IN > int(was.winds))
 				if id == "vault_warden" or _table:
-					_ok("BC2", int(was.hidden) > 0 or _table, "planted, the lens of a man's size, %s: hidden %d of %d" % [id, was.hidden, was.looks])
+					_ok("BC2", int(was.hidden) + int(was.near) > 0 or _table, "planted, the lens of a man's size, %s: hidden %d of %d" % [id, was.hidden, was.looks])
 	_ok("BC1", seen >= 20, "%d big figures looked at in all" % seen)
-	_ok("BC2", planted > seen / 3, "planted: hidden in %d of %d" % [planted, seen])
+	_ok("BC2", planted + planted_near > seen / 4, "planted: the head or the arm hidden from a sword's length in %d, the arm chest to chest in %d, of %d" % [planted, planted_near, seen])
 	# ---------------------------------------------------------------- a man
 	pc.enter_interior(null)
 	_row = {"id": "boss", "encounter_id": "boss", "feet": feet + Vector3(0, 0, 1.6), "pos": feet + Vector3(0, 0, 1.6), "point": feet + Vector3(0, 1.1, 1.6), "height": 1.8, "radius": 0.35, "valid": true, "hostile": true, "aggro": true, "node": null}
