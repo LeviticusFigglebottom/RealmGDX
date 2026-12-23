@@ -81,9 +81,11 @@ static func dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
 	var by: Dictionary = all.get(wealth, {})
 	_lay(row, by.get("any", {}))
 	_lay(row, by.get(out.sex, {}))
-	var work := String((all.get("trades", {}) as Dictionary).get(role, ""))
+	var trades: Dictionary = all.get("trades", {})
+	var work := String(trades.get(role, ""))
 	if work != "" and wealth == "common" and not child:
-		_lay(row, {"tint": {"tunic": work}})
+		var on: Variant = trades.get("on", "tunic")
+		_lay(row, {"tint": {String((on as Dictionary)[out.sex] if on is Dictionary else on): work}})
 	var calling := String(CALLINGS.get(role, "")) if not child else ""
 	if arms:
 		calling = "guard"
