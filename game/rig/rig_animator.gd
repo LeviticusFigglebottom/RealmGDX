@@ -695,6 +695,9 @@ func _stance_spec(ws: StringName) -> Dictionary:
 		rest = rest.duplicate()
 		rest["r"] = RigStances.hanging_r()
 	var sp := RigPoseKit.mix(rest, RigStances.stance_spec(ws, &"ready"), ready_w)
+	if _to_haft() and rest.has("l") and not sp.has("l"):
+		sp = sp.duplicate()                      # on its way to the haft it still hangs: let go now, it would swing off with his stride
+		sp["l"] = rest["l"]
 	if ws == &"bow_draw":
 		sp = _bow_spec(sp)
 	elif ws == shooter and shooter != &"":
@@ -702,6 +705,10 @@ func _stance_spec(ws: StringName) -> Dictionary:
 	if block_w > 0.0:
 		sp = RigPoseKit.mix(sp, _block_spec(ws), block_w)
 	return sp
+
+
+func _to_haft() -> bool:
+	return _on_haft < 1.0 and not stowed and not reach_plain
 
 
 ## The raised guard: the stance's block, or in the directional style the guard turned to the side he meets.
@@ -772,7 +779,7 @@ func _stance(p: Dictionary, dt: float) -> void:
 	# Solving costs two arm solves; a fighter standing in a settled stance reuses the last one.
 	if ws == &"bow_draw":
 		_bow_update(dt)
-	var key := "%s|%s|%s|%s|%s|%s|%s" % [ws, ready_w, block_w, _bow_key() if ws == &"bow_draw" else "", buckler, low_w, str(_side_w) if not _side_w.is_empty() else ""]
+	var key := "%s|%s|%s|%s|%s|%s|%s|%s" % [_to_haft(), ws, ready_w, block_w, _bow_key() if ws == &"bow_draw" else "", buckler, low_w, str(_side_w) if not _side_w.is_empty() else ""]
 	if key != _stance_key:
 		_stance_key = key
 		_stance_solved = RigPoseKit.pose(spec)
