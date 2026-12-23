@@ -75,5 +75,5 @@ preset's own rules reached the history and nothing else, and no rule was kept in
 | 6 | The Wide Country | Lively, but not by its promise | More places to find than elsewhere needs the country's roads; until then the sentence promises too much |
 | - | All | One realm's name for all | Name and style of the first realm by the preset. **Pending: centuries lane** |
 
-**A promise no rule can keep today:** `WildMonsters`, the reader of `monsters.pressure` that puts beasts in the open country, is off while the region is off
-(`game/ai/wild_monsters.gd` `enabled()`), and New Journey builds no region by default. So "monsters ascendant" cannot be met in the walked valley.
+**A promise no rule can keep today:** `WildMonsters`, the reader of `monsters.pressure` that sets lairs in the open country, is off while the region is off
+(`game/ai/wild_monsters.gd` `enabled()`), and New Journey builds no region by default. The valley's own dens (the wolf den, the boar wallow) stand in every world alike.

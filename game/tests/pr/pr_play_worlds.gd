@@ -19,7 +19,7 @@ const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
 const PAGES := [&"open_journal", &"open_map", &"open_character", &"open_chronicle", &"open_council", &"open_crime",
 	&"open_market", &"open_ledger", &"open_chronicle_book", &"open_worldline"]
 
-var opt := {"preset": "old_empire", "way": "sandbox", "tag": "w0", "out": "user://", "seed": "11", "day_s": "150", "road_s": "210"}
+var opt := {"preset": "old_empire", "way": "sandbox", "tag": "w0", "out": "user://", "seed": "11", "day_s": "150", "road_s": "210", "days": "3"}
 var p: QP
 var v: LivingValley
 var out := {"meta": {}, "probe": {}, "seen": [], "talk": [], "board": [], "stall": [], "pages": {}, "days": [], "met": [], "road": []}
@@ -490,8 +490,11 @@ func _run() -> void:
 	probe("hour1")
 	write_all()
 	print("== FIRST HOUR done: played %d min, wall %d s" % [p.played_min(), (Time.get_ticks_msec() - wall) / 1000])
-	await to_night()
-	for day: int in [2, 3]:
+	if int(opt.days) == 1:                 # the first day alone (the seeds compared): the road, then the evening
+		await road_walk(0, float(opt.road_s))
+	else:
+		await to_night()
+	for day: int in [2, 3] if int(opt.days) > 1 else []:
 		day_mark(day)
 		await read_board(day)
 		await talk_round(5, day_s * 0.5)
@@ -503,14 +506,14 @@ func _run() -> void:
 		write_all()
 		if day == 2:
 			await to_night()
-	# The third evening: to the Flagon, wait for dusk there, and speak with whoever is about.
+	# The last evening: to the Flagon, wait for dusk there, and speak with whoever is about.
 	for _k in 3:
 		if posmod(p.tick(), 1440) >= 18 * 60:
 			break
 		await _wait_dusk()
 	talked.clear()
 	await talk_round(4, day_s * 0.4)
-	probe("evening3")
+	probe("evening")
 	day_mark(4)
 	write_all()
 	print("== DONE %s: played %d min, wall %d s, errors %d, how %s, clock %s" % [opt.tag, p.played_min(), (Time.get_ticks_msec() - wall) / 1000, p.trap.count, str(p.how), p.clock_str()])

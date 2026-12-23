@@ -20,6 +20,12 @@ def label(d: dict) -> str:
     return d["meta"]["preset"] + ("" if d["meta"]["way"] == "sandbox" else "/" + d["meta"]["way"])
 
 
+def names_of(ds: list) -> list:
+    """The world's name, with the seed when the same world is compared by seed."""
+    ls = [label(d) for d in ds]
+    return [f"{l} s{d['meta']['seed']}" if ls.count(l) > 1 else l for l, d in zip(ls, ds)]
+
+
 def sources(d: dict) -> dict:
     s: dict = {}
     for r in d["seen"]:
@@ -46,7 +52,7 @@ def main() -> int:
     ap.add_argument("--show", type=int, default=12)
     a = ap.parse_args()
     ds = [json.load(open(p, encoding="utf-8")) for p in a.runs]
-    names = [label(d) for d in ds]
+    names = names_of(ds)
     o = ["# Worlds compared", ""]
     keys = ["name", "government", "leader_name", "law", "capital", "settlements", "population"]
     o += ["## The realm (code)", "", "| | " + " | ".join(names) + " |", "|---" * (len(ds) + 1) + "|"]
