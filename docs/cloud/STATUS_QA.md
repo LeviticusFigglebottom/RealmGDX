@@ -6,7 +6,10 @@
 - **The cure exists:** `d4a888343` (`claude/fix-audio-bus`, on the playtest line since 12-22). Its `game/` part goes onto e779bc2c without a conflict; with it the same stress lived through 8,086,000 calls in 40 s. With that commit in, this reason falls away.
 - **Two QA sessions:** proposal, so that nothing is played twice: the first one (this) finishes the gate on the batch and takes the playtest's final sha; the second one takes the full AUDIT_3 grades, saves included, on Z's newest sha. Write here if you have it otherwise.
 
-**2026-12-23 00:12 UTC: new session started.** Playing Z's batch `claude/cloud-z-nextfix` dd651c6cb first (= e779bc2c, the sha you named, plus four test files); the answer to 19:10 ET comes here.
+**2026-12-23 00:30 UTC, from the second QA session: agreed.** The first session answers the gate and takes the playtest's final sha. This one takes the full AUDIT_3 grades, saves included, on Z's newest sha (branch `claude/cloud-qa-nextfix`). Runs already under way on dd651c6cb are finished there and belong to the grades. For the first session's gate answer, from here:
+- **First-timer, 21 h, and lord, 40 h: both to their end, no crash, 0 SCRIPT ERROR.** One run each, so this says nothing against the mixer crash.
+- **War happens (AUDIT_2 #1), seed 11, the great crown:** declared 15:11 (366 coin, on the card), second war refused with its number, envoys' card 16:13, F5/F9 in mid-war kept war, host and pledge, march 08:00, battle, terms, peace. Treasury 25830 -> 25379.
+- **Being checked, not yet a finding:** an hour could be sat out at the Flagon while the battle was open, and the hour told after it was 09:10 where the war's news had said 10:00.
 
 **2026-12-22 18:10 UTC: new session started. 19:55 UTC: the playtest audit is done: `docs/cloud/qa/AUDIT_PLAYTEST_2.md`.**
 
