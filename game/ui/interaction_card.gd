@@ -294,7 +294,7 @@ func _rebuild_choices(choices: Array) -> void:
 	for c_v: Variant in choices:
 		if c_v is Dictionary:
 			rows.append(c_v as Dictionary)
-			sig += "|" + String((c_v as Dictionary).get("id", ""))
+			sig += "|" + String((c_v as Dictionary).get("id", "")) + ("" if show_hints or not _tells_why(c_v as Dictionary) else "!")
 	# The same choices again (a refresh after an action): update them in place so focus and hover stay put.
 	if sig == _choice_sig and rows.size() == _choice_buttons.size():
 		for i in rows.size():
@@ -324,7 +324,7 @@ func _rebuild_choices(choices: Array) -> void:
 		b.set_meta(&"choice_id", id)
 		b.pressed.connect(_on_choice_pressed.bind(id))
 		var hint: Label = null
-		if show_hints:
+		if show_hints or _tells_why(c):
 			var cell := VBoxContainer.new()
 			cell.name = "ChoiceRow_%d" % _choice_buttons.size()
 			cell.add_theme_constant_override(&"separation", 2)
@@ -345,6 +345,12 @@ func _rebuild_choices(choices: Array) -> void:
 		_choice_hints.append(hint)
 		_fill_choice(b, hint, c)
 	choice_box.visible = not _choice_buttons.is_empty()
+
+
+## A shut choice says why under itself on every card, one that shows no hints for the others too (S12: the exchequer's
+## deeds were greyed without a word).
+static func _tells_why(c: Dictionary) -> bool:
+	return not bool(c.get("enabled", true)) and String(c.get("hint", "")).strip_edges() != ""
 
 
 ## The mark a choice that cannot be taken now carries besides its greyed face (UiPanelModel's "blocked" mark).

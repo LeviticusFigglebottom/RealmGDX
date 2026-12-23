@@ -199,36 +199,71 @@ func _tier_row(tier_id: String) -> Dictionary:
 
 # ------------------------------------------------------------------ acquire, staff, treasury, levy
 
-## Buys the deed to an estate of `tier_id` in the slot's place through the property path. {ok, estate_id, ...} or
-## {ok: false, error, reason_text}.
-func acquire(slot: int, tier_id: String) -> Dictionary:
-	var row := _tier_row(tier_id)
-	if row.is_empty() or not ManorEstateSim.ESTATE_TIERS.has(tier_id):
-		return {"ok": false, "error": "unknown_tier", "reason_text": "There is no such holding."}
+## Why the clerk would refuse the card's choice `c` ("buy_<tier>", "hire_<role>", "collect", "levy") to `slot` now:
+## {ok false, error, reason_text}; {} when he would not. The one rule for the deed and for its button (S12).
+func refusal(slot: int, c: String) -> Dictionary:
 	ensure_sim()
-	var have_eid := estate_here(slot)
-	if have_eid != 0:
-		return {"ok": false, "error": "already_hold", "reason_text": word("already", {"estate": String((sim.estates[have_eid] as Dictionary)["name"])})}
-	var verb := String(row.get("rank_verb", ""))
-	if verb != "":
-		var g := _rank().gate(slot, verb)
-		if not bool(g.get("ok", false)):
-			return {"ok": false, "error": String(g.get("reason", "rank")), "reason_text": String(g.get("reason_text", "")), "gate": g}
-	var sid := place_of(slot)
+	var eid := estate_here(slot)
+	if c.begins_with("buy_"):
+		var row := _tier_row(c.substr(4))
+		if row.is_empty() or not ManorEstateSim.ESTATE_TIERS.has(c.substr(4)):
+			return {"ok": false, "error": "unknown_tier", "reason_text": "There is no such holding."}
+		if eid != 0:
+			return {"ok": false, "error": "already_hold", "reason_text": word("already", {"estate": String((sim.estates[eid] as Dictionary)["name"])})}
+		var verb := String(row.get("rank_verb", ""))
+		if verb != "":
+			var g := _rank().gate(slot, verb)
+			if not bool(g.get("ok", false)):
+				return {"ok": false, "error": String(g.get("reason", "rank")), "reason_text": String(g.get("reason_text", "")), "gate": g}
+		if _place_index(place_of(slot)) < 0:
+			return {"ok": false, "error": "no_place", "reason_text": word("no_place")}
+		var short := _short_of(slot, int((ManorEstateSim.ESTATE_TIERS[c.substr(4)] as Dictionary)["deed_price_cp"]))
+		if not short.is_empty():
+			return short
+		var book := _deeds_book()
+		if book == null or not book.has_slot(slot):
+			return {"ok": false, "error": "no_property_book", "reason_text": "The exchequer cannot find your name on its rolls."}
+		return {}
+	if c == "levy":
+		var lg := _rank().gate(slot, "call_levy")
+		if not bool(lg.get("ok", false)):
+			return {"ok": false, "error": String(lg.get("reason", "rank")), "reason_text": String(lg.get("reason_text", "")), "gate": lg}
+	if eid == 0:
+		return {"ok": false, "error": "no_estate", "reason_text": word("no_estate")}
+	if c.begins_with("hire_"):
+		if not ManorEstateSim.RETAINER_ROLES.has(c.substr(5)):
+			return {"ok": false, "error": "unknown_role", "reason_text": "There is no such post."}
+		return _short_of(slot, int((ManorEstateSim.RETAINER_ROLES[c.substr(5)] as Dictionary)["hire_fee_cp"]))
+	if c == "collect" and int((sim.estates[eid] as Dictionary)["treasury_cp"]) <= 0:
+		return {"ok": false, "error": "empty", "reason_text": "The treasury is empty."}
+	return {}
+
+
+func _short_of(slot: int, price: int) -> Dictionary:
+	var have := purse_of(slot)
+	return {} if have >= price else {"ok": false, "error": "insufficient_coin", "reason_text": word("no_coin", {"price": price, "have": maxi(0, have)})}
+
+
+## The sim's row of settlement `sid`, asked of the Chronicle once more when it is not there yet; -1 for none.
+func _place_index(sid: int) -> int:
 	var idx := _sim_index_of(sid)
 	if idx < 0:
 		sim.bind_chronicle(_chronicle())
 		idx = _sim_index_of(sid)
-	if idx < 0:
-		return {"ok": false, "error": "no_place", "reason_text": word("no_place")}
-	var tdef: Dictionary = ManorEstateSim.ESTATE_TIERS[tier_id]
-	var price := int(tdef["deed_price_cp"])
-	var have := purse_of(slot)
-	if have < price:
-		return {"ok": false, "error": "insufficient_coin", "reason_text": word("no_coin", {"price": price, "have": maxi(0, have)})}
+	return idx
+
+
+## Buys the deed to an estate of `tier_id` in the slot's place through the property path. {ok, estate_id, ...} or
+## {ok: false, error, reason_text}.
+func acquire(slot: int, tier_id: String) -> Dictionary:
+	var no := refusal(slot, "buy_" + tier_id)
+	if not no.is_empty():
+		return no
+	var row := _tier_row(tier_id)
+	var sid := place_of(slot)
+	var idx := _place_index(sid)
+	var price := int((ManorEstateSim.ESTATE_TIERS[tier_id] as Dictionary)["deed_price_cp"])
 	var book := _deeds_book()
-	if book == null or not book.has_slot(slot):
-		return {"ok": false, "error": "no_property_book", "reason_text": "The exchequer cannot find your name on its rolls."}
 	_ensure_sim_slot(slot)
 	(sim.slots[slot] as Dictionary)["coin_cp"] = price          # the sim's own purse carries exactly the price
 	sim.current_tick = maxi(sim.current_tick, now_tick())
@@ -272,15 +307,11 @@ func acquire(slot: int, tier_id: String) -> Dictionary:
 
 ## Hires a retainer (steward, cook, watchman, groom) for the slot's estate here; the fee from the purse.
 func hire(slot: int, role: String) -> Dictionary:
+	var no := refusal(slot, "hire_" + role)
+	if not no.is_empty():
+		return no
 	var eid := estate_here(slot)
-	if eid == 0:
-		return {"ok": false, "error": "no_estate", "reason_text": word("no_estate")}
-	if not ManorEstateSim.RETAINER_ROLES.has(role):
-		return {"ok": false, "error": "unknown_role", "reason_text": "There is no such post."}
 	var fee := int((ManorEstateSim.RETAINER_ROLES[role] as Dictionary)["hire_fee_cp"])
-	var have := purse_of(slot)
-	if have < fee:
-		return {"ok": false, "error": "insufficient_coin", "reason_text": word("no_coin", {"price": fee, "have": maxi(0, have)})}
 	(sim.slots[slot] as Dictionary)["coin_cp"] = fee
 	sim.current_tick = maxi(sim.current_tick, now_tick())
 	var res := sim.hire_retainer(slot, eid, role)
@@ -294,13 +325,12 @@ func hire(slot: int, role: String) -> Dictionary:
 
 ## Moves the estate's treasury into the slot's purse.
 func collect(slot: int) -> Dictionary:
+	var no := refusal(slot, "collect")
+	if not no.is_empty():
+		return no
 	var eid := estate_here(slot)
-	if eid == 0:
-		return {"ok": false, "error": "no_estate", "reason_text": word("no_estate")}
 	var est: Dictionary = sim.estates[eid]
-	var amt := maxi(0, int(est["treasury_cp"]))
-	if amt <= 0:
-		return {"ok": false, "error": "empty", "reason_text": "The treasury is empty."}
+	var amt := int(est["treasury_cp"])
 	est["treasury_cp"] = 0
 	purse_move(slot, amt)
 	_sync_page(eid)
@@ -309,12 +339,11 @@ func collect(slot: int) -> Dictionary:
 
 ## Rank verb call_levy (Warden): the realm's levy garrisons the slot's estate here for player.levy_days days.
 func call_levy(slot: int) -> Dictionary:
+	var no := refusal(slot, "levy")
+	if not no.is_empty():
+		return no
 	var g := _rank().gate(slot, "call_levy")
-	if not bool(g.get("ok", false)):
-		return {"ok": false, "error": String(g.get("reason", "rank")), "reason_text": String(g.get("reason_text", "")), "gate": g}
 	var eid := estate_here(slot)
-	if eid == 0:
-		return {"ok": false, "error": "no_estate", "reason_text": word("no_estate")}
 	var days := int(RankPrivileges.knob(session, "player.levy_days", 7))
 	var m: Dictionary = meta[eid]
 	m["levy_until_day"] = today() + days
@@ -660,8 +689,7 @@ func card(slot: int) -> Dictionary:
 			var verb := String((t as Dictionary).get("rank_verb", ""))
 			if verb != "":
 				hint += " (%s)" % RankPrivileges.rank_label(int(RankPrivileges.verb(verb).get("min_rank", 0)))
-			choices.append({"id": CHOICE_PREFIX + "buy_" + tid, "text": word("offer", {"tier": String(td["name"]), "place": place,
-				"price": int(td["deed_price_cp"])}), "hint": hint, "enabled": true})
+			choices.append(_row(slot, "buy_" + tid, word("offer", {"tier": String(td["name"]), "place": place, "price": int(td["deed_price_cp"])}), hint))
 		return {"facts": facts, "choices": choices}
 	var est: Dictionary = sim.estates[eid]
 	var m: Dictionary = meta[eid]
@@ -684,15 +712,19 @@ func card(slot: int) -> Dictionary:
 		if sim.has_active_retainer(eid, role) or (est["retainer_ids"] as Array).size() >= int(est["max_retainers"]):
 			continue
 		var rd: Dictionary = ManorEstateSim.RETAINER_ROLES[role]
-		choices.append({"id": CHOICE_PREFIX + "hire_" + role, "text": word("hire", {"title": String(rd["title"]), "fee": int(rd["hire_fee_cp"]),
-			"wage": int(rd["weekly_wage_cp"])}), "hint": String(rd["summary"]), "enabled": true})
-	choices.append({"id": CHOICE_PREFIX + "collect", "text": word("collect", {"treasury": int(est["treasury_cp"])}), "hint": "",
-		"enabled": int(est["treasury_cp"]) > 0})
+		choices.append(_row(slot, "hire_" + role, word("hire", {"title": String(rd["title"]), "fee": int(rd["hire_fee_cp"]),
+			"wage": int(rd["weekly_wage_cp"])}), String(rd["summary"])))
+	choices.append(_row(slot, "collect", word("collect", {"treasury": int(est["treasury_cp"])}), ""))
 	var lv := RankPrivileges.verb("call_levy")
-	choices.append({"id": CHOICE_PREFIX + "levy", "text": word("levy", {"estate": String(est["name"])}),
-		"hint": word("levy_hint", {"days": int(RankPrivileges.knob(session, "player.levy_days", 7))}) + " (%s)" % RankPrivileges.rank_label(int(lv.get("min_rank", 3))),
-		"enabled": true})
+	choices.append(_row(slot, "levy", word("levy", {"estate": String(est["name"])}),
+		word("levy_hint", {"days": int(RankPrivileges.knob(session, "player.levy_days", 7))}) + " (%s)" % RankPrivileges.rank_label(int(lv.get("min_rank", 3)))))
 	return {"facts": facts, "choices": choices}
+
+
+## A button of the card: shut, with the clerk's refusal under it, when he would refuse.
+func _row(slot: int, c: String, text: String, hint: String) -> Dictionary:
+	var no := refusal(slot, c)
+	return {"id": CHOICE_PREFIX + c, "text": text, "hint": hint if no.is_empty() else String(no["reason_text"]), "enabled": no.is_empty()}
 
 
 static func is_manor_choice(choice_id: String) -> bool:
