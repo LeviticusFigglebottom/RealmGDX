@@ -16,6 +16,7 @@ extends "res://tests/life/test_fix_crime.gd"
 
 
 func _run() -> void:
+	root.size = Vector2i(1600, 900)                 # a headless window has no size, and nothing stands beside a crosshair in it
 	_log = _Log.new()
 	OS.add_logger(_log)
 	var j := await LJ.begin(self, "we_fire")
