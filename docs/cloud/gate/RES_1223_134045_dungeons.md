@@ -1,4 +1,4 @@
-# Result 1223_134045_dungeons (final, 14:30 UTC, by GT8)
+# Result 1223_134045_dungeons (final, 15:03 UTC, by GT8)
 - branch: claude/prod-content@41313160; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -158,5 +158,7 @@ op_lint: MORE  world/dungeons/site/site_mission.gd::apply: 9, was 0
 loops.gd plain and with `-- old`: 51 LOOP lines each, whole in the rows file (first the plain run, then old).
 
 **test_site_dungeon_plan: 109 of 109.** The too big dens and N2 of 9d3e7139 and 0e2da5ade are mended.
+
+**test_site_kept was cut at 1800 s** with every line green as far as it came (KE1 to KE5); KE6 walks every old plan and needs longer. It runs on ca752673 in 1223_145507 with 3600 s.
 
 
