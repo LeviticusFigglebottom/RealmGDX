@@ -199,11 +199,10 @@ func _plant(id: String, m: CreatureMotion) -> void:
 				var p := m.sole_at(li)
 				sunk = maxf(sunk, -p.y)
 				var l := m.legs[li]
-				var to := l.rest + m.foot[li]
+				var want := (l.rest + m.foot[li]) * S * m.size
 				if m.attach > 0.0:                      # a foot that hangs is sent to a place on the body (_solve_leg)
-					var px := m.xf[l.parent] if l.parent >= 0 else Transform3D.IDENTITY
-					to = to.lerp(px * (l.hip + (l.rest - m._rest_hip(l)) + m.foot[li]), m.attach)
-				var want := to * S * m.size
+					var px := m.xf[l.parent] if l.parent >= 0 else Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * m.size), Vector3.ZERO)
+					want = want.lerp(px.origin + px.basis * (l.hip + (l.rest - m._rest_hip(l)) + m.foot[li]) * S, m.attach)
 				short = maxf(short, p.distance_to(want))
 				var s := fposmod(ph - c.contact[li], 1.0)
 				if s < c.duty * 0.94:

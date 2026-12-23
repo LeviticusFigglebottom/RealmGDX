@@ -119,6 +119,16 @@ func watch_fighters(rows: Array) -> void:
 		_fight_voice(id, kind, sp, r, String(row.get("state", "")), not bool(row.get("fallen", false)), float(row.get("hp", 0.0)), p)
 
 
+## A beast that lets one know before it fights (WildBestiary.warned): `how` is "warn" or "charge". Its own call, that of its
+## kin, or its wind-up's growl.
+func warning(species: String, at: Vector3, how: String) -> bool:
+	var sp: Dictionary = _species.get(species, {}) as Dictionary
+	if sp.is_empty():
+		sp = _monster(species)
+	var kind := how if sp.has(how) else "windup"
+	return _say(AiData.key_id("%s@%d,%d" % [species, int(at.x), int(at.z)]), species, sp, kind, at, at.distance_to(_ear), "fight")
+
+
 ## A monster's calls: its kin's row (animal_voices.json `kin`), as deep as its own figure says (data/creatures `voice`).
 const NOTICE_GAP_S := 3.0
 var _monsters: Dictionary = {}

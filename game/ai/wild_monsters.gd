@@ -14,6 +14,8 @@ var world: Object = null
 var world_seed := 1
 var visuals := true
 var hour := 12.0
+signal warned(species: String, at: Vector3, how: String)      # one of them lets him know (WildBestiary.warned)
+
 var lairs: Dictionary = {}             # cell id -> WildBestiary standing now
 var cleared: Dictionary = {}           # cell id -> true: every one of them is dead
 var slain: Dictionary = {}             # cell id -> {uid: true} dead of a lair that has gone out of reach
@@ -287,6 +289,7 @@ func _raise(id: int, pl: Dictionary) -> bool:
 			rec.corpse_t = CORPSE_GONE_S
 			rec.loot_rolled = true
 	b.warn = (_doc.get("warns", {}) as Dictionary).get(b.species, {}) as Dictionary
+	b.warned.connect(func(sp: String, at: Vector3, how: String) -> void: warned.emit(sp, at, how))
 	lairs[id] = b
 	return true
 

@@ -208,6 +208,7 @@ func _world() -> void:
 	_ok(thin == 0 and hunt.fear(c) == 1.0, "and come back when it has been quiet")
 	await _faces_him(view, hunt, fh, fauna, d)
 	_net(view, hunt, fh, fauna, d)
+	_the_valleys_own(hunt, fh)
 	# 7 the cost
 	fh.tidy(80)
 	hunt._hurt.clear()
@@ -307,6 +308,16 @@ func _faces_him(view: RegionFaunaView, hunt: BeastHunt, fh: ForageHunt, fauna: R
 	wild.queue_free()
 	w.queue_free()
 	await process_frame
+
+
+## 10 the valley's stags and wolves die in their own fight, and lie there to be dressed like the rest.
+func _the_valleys_own(hunt: BeastHunt, fh: ForageHunt) -> void:
+	var n := fh.down.size()
+	_ok(hunt.fell({"id": "stag_hart", "kind": "stag", "pos": Vector3(3, 1, 3), "hits_taken": 1, "yaw": 0.4, "scale": 1.0, "hurt_by_slot": 0}, false) and fh.down.size() == n + 1, "the great hart is game")
+	_ok(hunt.is_fallen("v:stag_hart") and not hunt.is_fallen("v:stag_buck"), "and is not there tomorrow; his fellow is")
+	var id: int = fh.down.keys()[-1]
+	_ok(CreatureLibrary.has(String(fh.down[id].creature)) and _qty(fh.dress_down(id, 0, Vector3(3, 1, 4)).drops, "meat.game") == int(ForageHunt.GAME_PROFILES.red_deer.meat_qty), "one clean stroke, all of the meat")
+	_ok(not hunt.fell({"id": "x", "kind": "bandit", "pos": Vector3.ZERO}, false), "planted: a man is no game")
 
 
 ## 9 the net: a small one is caught alive and taken along, a deer throws it off, a net beside them catches nothing.

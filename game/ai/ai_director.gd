@@ -169,6 +169,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		add_child(hunt)
 		var h_ses: Variant = valley.get(&"session") if valley != null else null
 		hunt.wild_fn = func() -> Object: return wild if wild != null and is_instance_valid(wild) else null
+		hunt.packs_fn = func() -> Object: return combat if combat != null and is_instance_valid(combat) else null
 		hunt.setup(region_fauna, wildlife, BeastHunt.store_of.bind(h_ses), func() -> int: return clock.day() if clock != null else 0)
 	if des is RegionDesign and wildlife != null and bool(opts.get("ai_monsters", true)):
 		var m_opts := common.duplicate()
@@ -191,6 +192,10 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	voices.play = _animal_sound
 	voices.caption_free = func() -> bool: return gate != null and gate.visible_count() == 0
 	voices.fighters = _barrow_fighters
+	if wild != null:
+		wild.warned.connect(func(species: String, at: Vector3, how: String) -> void:
+			if voices != null:
+				voices.warning(species, at, how))
 	_sync_duelist()
 	_bind_sound_clock(true)
 

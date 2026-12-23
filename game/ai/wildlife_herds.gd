@@ -21,7 +21,7 @@ const MM_CAP := {"deer": 48, "rabbit": 48, "birds": 96, "crow": 32, "boar": 16, 
 ## The model each species is drawn with, and which of them cast a shadow (one more draw per cascade and frame).
 const MODEL := {"deer": "deer", "rabbit": "rabbit", "birds": "bird", "crow": "crow", "boar": "boar", "fox": "fox"}
 const CASTS := {"deer": true, "boar": true}
-const CREATURE := {"deer": "deer", "rabbit": "rabbit", "birds": "songbird", "crow": "crow", "boar": "boar", "fox": "fox"}
+const CREATURE := {"deer": "deer", "rabbit": "rabbit", "birds": "songbird", "crow": "crow", "boar": "wild_boar", "fox": "fox"}
 const UNSEEN_S := 0.2          # an animal too far to be drawn, grazing in peace, is moved on this often, by all the time since
 const SLOPE_M := 45.0          # an animal this near stands along the slope it is on
 ## An amble between mouthfuls: speed, metres per walk-frame pair, and how many of the data's steps one amble is.
@@ -806,7 +806,7 @@ static func clip_of(a: Animal) -> String:
 	if a.state != GRAZE:
 		return "alert"
 	if a.head_down:
-		return "root" if a.species == "boar" else ("stand" if a.species == "fox" else "graze")
+		return ("stand" if a.species == "fox" else "graze")
 	return "sit" if a.species == "fox" else "stand"
 
 

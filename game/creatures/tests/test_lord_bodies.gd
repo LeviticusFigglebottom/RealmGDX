@@ -136,8 +136,16 @@ func _ends(id: String) -> void:
 	_ok("END", "%s: whole, taken and alone are three looks" % id, LordShow.coat(sp, 0, false, false) == 0 and coats[LordShow.coat(sp, 0, true, false)] == "taken" and coats[LordShow.coat(sp, 0, false, true)] == "alone" and MonsterLook.coat(id, 7, true) == 0)
 	var cut_t := {}
 	var cut_a := {}
+	var whole: Array = []                           # what his first look leaves out: other faces for later (the hierophant)
+	for r: Dictionary in ((sp["coats"][coats[0]] as Dictionary).get("paint", []) as Array):
+		if String(r.get("mode", "")) == "cut":
+			whole.append_array(r["parts"] as Array)
+	var parts := 0
 	for p: Dictionary in (sp["parts"] as Array):
 		var n := String(p["name"])
+		if whole.any(func(g: String) -> bool: return n.match(g)):
+			continue
+		parts += 1
 		for g: String in (sp["coats"]["taken"]["paint"][0]["parts"] as Array):
 			if n.match(g):
 				cut_t[n] = true
@@ -145,7 +153,7 @@ func _ends(id: String) -> void:
 			if n.match(g):
 				cut_a[n] = true
 	var both := cut_t.keys().filter(func(n: String) -> bool: return cut_a.has(n))
-	_ok("END", "%s: every piece is either the thing or the body" % id, both.is_empty() and cut_t.size() + cut_a.size() == (sp["parts"] as Array).size() and not cut_t.is_empty(), "%d pieces of it, %d of the body" % [cut_t.size(), cut_a.size()])
+	_ok("END", "%s: every piece is either the thing or the body" % id, both.is_empty() and cut_t.size() + cut_a.size() == parts and not cut_t.is_empty(), "%d pieces of it, %d of the body" % [cut_t.size(), cut_a.size()])
 
 
 ## The crowd hands the shader how long ago a fall ended, and only then.

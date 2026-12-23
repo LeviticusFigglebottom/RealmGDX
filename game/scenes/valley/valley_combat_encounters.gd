@@ -29,6 +29,8 @@ signal spar_completed(spar_info: Dictionary)
 signal enemy_attack_resolved(event_info: Dictionary)
 ## Every player arrow or bolt that lands, hit or miss (the valley's wildlife startles at it).
 signal projectile_landed(at: Vector3)
+## (stag or wolf row, burnt: bool) -> bool: the hunt takes over the dead beast (BeastHunt.fell); it lies there to be dressed.
+var beast_fallen := Callable()
 ## A blow by a war band member (apply_ally_melee_hit) that landed: the hit record, with `credit` (WarBand).
 ## Not combat_hit: that one is the local player's own blow (his feel, his HUD bar, his Kill deed).
 signal ally_hit(hit_info: Dictionary)
@@ -921,6 +923,18 @@ func _build_wolf_pack(anchor: Dictionary) -> void:
 # D. Woodland Red Stags (3 Graceful Sculpted Antlered Stags)
 # ==============================================================================
 
+## Beasts of the valley's own packs that were hunted and have not grown again (`gone`: id -> bool) are not there.
+func leave_out(gone: Callable) -> void:
+	for t: Dictionary in _stags + _wolves:
+		if bool(t["alive"]) and bool(gone.call(String(t["id"]))):
+			t["alive"] = false
+			t["state"] = "defeated"
+			t["corpse_t"] = -1.0
+			var col := t.get("collider") as StaticBody3D
+			if col != null and is_instance_valid(col):
+				col.collision_layer = 0
+
+
 func _build_woodland_stags(anchor: Dictionary) -> void:
 	var herd_root := Node3D.new()
 	herd_root.name = "WoodlandRedStags"
@@ -1334,6 +1348,8 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 			if _wolf_tokens != null:
 				_wolf_tokens.release(tid, sim_time)
 			target["corpse_t"] = _CORPSE_S
+			if kind in ["stag", "wolf"] and beast_fallen.is_valid() and bool(beast_fallen.call(target, String(params.get("element", "")) == "fire")):
+				target["corpse_t"] = -1.0             # the hunt draws it from here on
 			if body != null:
 				# The body topples where it stood and lies a while before it is taken off the field.
 				# A heavy blow throws him back; so does any blow from arm's reach (he would crumple into the lens).

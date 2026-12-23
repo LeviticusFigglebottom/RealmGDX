@@ -37,6 +37,8 @@
       "kill": {"cue": "wolf_whimper", "n": 1, "pitch": 1, "loud": "call", "reach": 34, "db": -11}
     },
     "beast": {
+      "warn": {"cue": "boar_snort", "n": 1, "pitch": 0.8, "loud": "call", "reach": 40, "db": -8, "always": true, "caption": "The beast huffs, and does not look away", "caption_m": 30},
+      "charge": {"cue": "stag_roar", "n": 1, "pitch": 0.8, "loud": "loud", "reach": 60, "db": -6, "always": true, "caption": "The beast comes, roaring", "caption_m": 40},
       "notice": {"cue": "stag_roar", "n": 1, "pitch": 1, "loud": "call", "reach": 60, "db": -7, "caption": "A beast roars", "caption_m": 50},
       "windup": {"cue": "boar_snort", "n": 1, "pitch": 0.9, "loud": "call", "reach": 28, "db": -11},
       "hurt": {"cue": "actor_beast_hurt", "n": 0, "pitch": 1.0, "loud": "call", "reach": 34, "db": -10.0},
@@ -240,6 +242,27 @@
       "alarm": {"cue": "deer_alarm", "pitch": 0.8, "loud": "call", "gap_s": 4, "caption": "A stag barks a warning", "db": -6.5},
       "pain": {"cue": "deer_cry", "pitch": 0.8, "loud": "call", "caption": "The stag cries out", "db": -9.6}
     },
+    "brown_bear": {
+      "reach": 60,
+      "mouth_m": 1.0,
+      "warn": {"cue": "boar_snort", "n": 1, "pitch": 0.62, "loud": "call", "reach": 40, "db": -8, "always": true, "caption": "The bear huffs, and stands up", "caption_m": 30},
+      "charge": {"cue": "stag_roar", "n": 1, "pitch": 0.62, "loud": "loud", "reach": 60, "db": -6, "always": true, "caption": "The bear comes at you, roaring", "caption_m": 40},
+      "windup": {"cue": "boar_snort", "n": 1, "pitch": 0.62, "loud": "call", "reach": 28, "db": -11},
+      "hurt": {"cue": "actor_beast_hurt", "n": 0, "pitch": 0.8, "loud": "call", "reach": 34, "db": -10.0},
+      "kill": {"cue": "actor_beast_death", "n": 0, "pitch": 0.8, "loud": "call", "reach": 34, "db": -10.0}
+    },
+    "wild_boar": {
+      "reach": 60,
+      "mouth_m": 0.6,
+      "warn": {"cue": "boar_snort", "n": 1, "pitch": 0.85, "loud": "call", "reach": 40, "db": -9, "always": true, "caption": "The boar whoofs, and its back goes up", "caption_m": 30},
+      "charge": {"cue": "boar_squeal", "n": 1, "pitch": 0.85, "loud": "loud", "reach": 60, "db": -6, "always": true, "caption": "The boar comes at you, squealing", "caption_m": 40},
+      "windup": {"cue": "boar_snort", "n": 1, "pitch": 0.85, "loud": "call", "reach": 28, "db": -11},
+      "hurt": {"cue": "actor_beast_hurt", "n": 0, "pitch": 1.0, "loud": "call", "reach": 34, "db": -10.0},
+      "kill": {"cue": "actor_beast_death", "n": 0, "pitch": 1.0, "loud": "call", "reach": 34, "db": -10.0},
+      "idle": {"cue": "boar_grunt", "n": 2, "loud": "small", "every_s": [18, 50], "gap_s": 10, "when": "any", "caption_m": 24, "caption": "A boar grunts", "db": -12.7},
+      "alarm": {"cue": "boar_squeal", "loud": "call", "gap_s": 5, "caption": "A boar squeals", "db": -12.4},
+      "foot": {"cue": "step_cloven", "n": 3, "loud": "step", "run_only": true, "run_m": 0.8, "pitch": 0.75, "reach": 16, "db": -21.5}
+    },
     "boar": {
       "reach": 40,
       "mouth_m": 0.5,
@@ -273,6 +296,8 @@
       "wings": {"cue": "wing_flutter", "loud": "soft", "reach": 18, "db": -14.2}
     },
     "wolf": {
+      "warn": {"cue": "wolf_growl", "n": 2, "loud": "call", "reach": 40, "db": -9, "always": true, "caption": "Wolves growl: go back the way you came", "caption_m": 30},
+      "charge": {"cue": "wolf_snarl", "n": 2, "loud": "call", "reach": 45, "db": -7, "always": true, "caption": "A wolf springs, and turns away again", "caption_m": 30},
       "reach": 150,
       "mouth_m": 0.0,
       "idle": {"cue": "wolf_howl", "n": 2, "loud": "far", "every_s": [240, 480], "gap_s": 200, "when": "night", "caption_m": 150, "caption": "A wolf howls far off", "db": 0.0},

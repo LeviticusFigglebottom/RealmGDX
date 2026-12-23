@@ -31,6 +31,7 @@ var store_fn := Callable()        # () -> ForageHunt (the session's; made when f
 var day_fn := Callable()          # () -> int
 var wild_fn := Callable()         # () -> WildMonsters, who fields a beast that stands and fights
 var _out := {}                    # herd id -> {b: WildBestiary, i, kind, dead_t, hits}: beasts that left their herd to face him
+var packs_fn := Callable()        # () -> the valley's own stags and wolves (ValleyCombatEncounters), or null
 var on_kill := Callable()         # (row: Dictionary) -> void, for whoever counts such things
 var _store: ForageHunt = null
 var _hurt := {}                   # beast key -> {hp, max, n, bleeds, slot}
@@ -94,6 +95,28 @@ func is_out(gid: int, i: int, kid := false) -> bool:
 
 func bleeds(gid: int, i: int) -> bool:
 	return not _hurt.is_empty() and bool((_hurt.get(key_of(gid, i), {}) as Dictionary).get("bleeds", false))
+
+
+## The valley's own stags and wolves have their fights elsewhere (ValleyCombatEncounters); dead, they are game like the rest.
+func _packs() -> void:
+	var p: Variant = packs_fn.call() if packs_fn.is_valid() else null
+	if p is Object and is_instance_valid(p) and (p as Object).has_method(&"leave_out"):
+		(p as Object).set(&"beast_fallen", fell)
+		(p as Object).call(&"leave_out", func(id: String) -> bool: return is_fallen("v:" + id))
+
+
+func fell(t: Dictionary, burnt: bool) -> bool:
+	var st := store()
+	var kind := String(t.get("kind", ""))
+	if st == null or view == null or not ForageHunt.GAME_PROFILES.has("red_deer" if kind == "stag" else kind):
+		return false
+	var at: Vector3 = t["pos"]
+	var row := {"kind": "red_deer" if kind == "stag" else kind, "game": "red_deer" if kind == "stag" else kind, "creature": kind, "wounds": maxi(1, int(t.get("hits_taken", 1))), "burnt": burnt,
+		"yaw": float(t.get("yaw", 0.0)), "s": float(t.get("scale", 1.0)), "day": day(), "slot": maxi(0, int(t.get("hurt_by_slot", 0))), "land": land_of(at)}
+	row["id"] = st.beast_down("v:" + String(t.get("id", "")), at, row)
+	if on_kill.is_valid():
+		on_kill.call(row)
+	return true
 
 
 func is_fallen(key: String) -> bool:
@@ -359,9 +382,11 @@ func tick(dt: float) -> void:
 	_look_wait -= dt
 	if _look_wait <= 0.0:
 		_look_wait = 2.0
-		if store(false) != null and _tidy_day != day():
+		if _tidy_day != day():
 			_tidy_day = day()
-			_store.tidy(_tidy_day)
+			if store(false) != null:
+				_store.tidy(_tidy_day)
+			_packs()
 	if not _out.is_empty():
 		_tick_out(dt)
 	if _hurt.is_empty():
@@ -423,7 +448,7 @@ func _fall(b: Dictionary, h: Dictionary) -> void:
 
 func _creature(b: Dictionary) -> String:
 	if b.has("w"):
-		return String(WildlifeHerds.MODEL.get(String(b.kind), String(b.kind)))
+		return String(WildlifeHerds.CREATURE.get(String(b.kind), String(b.kind)))
 	var kd: Dictionary = view.fauna.kinds.get(String(b.kind), {})
 	if bool(((b.g["m"] as Array)[int(b.i)] as Dictionary).get("kid", false)):
 		return String((FaunaLife.life(kd).get("young", {}) as Dictionary).get("creature", kd.get("creature", "")))
