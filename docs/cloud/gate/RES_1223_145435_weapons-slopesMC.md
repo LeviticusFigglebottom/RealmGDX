@@ -1,6 +1,8 @@
-# Result 1223_145435_weapons-slopesMC (part, 5 to come, by GT6)
+# Result 1223_145435_weapons-slopesMC (part, 6 to come, by GT6)
 - branch: claude/prod-slopes-keep @ e8a77e75; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 1 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+
+**test_shipped_cache: SC04, SC05, SC07 red for one reason, the shipped inn is stale** (dungeon_152559f9...bin is not what its scripts make today; `tools/ci/shipped_cache_check.sh --write`, then commit). The terrain and the field (SC01, SC02, SC06) are right. The same suite runs on claude/pc-one-batch5 6db56d50, merged in just before.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
