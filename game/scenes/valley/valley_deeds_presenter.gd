@@ -433,6 +433,7 @@ func _on_choice(id: String) -> void:
 					(valley.get("valley_gear") as ValleyGear).open_shop("market")
 			elif id == "buy_grain":
 				_toast(buy_grain())
+				_reopen_stall()      # (the card went on saying the price and the stock of before)
 			elif id.begins_with("buy:"):
 				_toast(buy_good(StringName(id.trim_prefix("buy:"))))
 				_reopen_stall()

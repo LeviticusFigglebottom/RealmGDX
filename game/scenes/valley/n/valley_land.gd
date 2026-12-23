@@ -837,7 +837,7 @@ func _on_surface_command(rec: Dictionary) -> void:
 		_apply_market()
 		return
 	if in_want(g):      # a hungry town pays its price for the first measures only
-		glut[g] = glut_after_sale(before, qty, int(m.get("short_glut_step_bp", 800)), int(m.get("short_glut_max_bp", 7000)))
+		glut[g] = glut_after_sale(before, qty, int(m.get("short_glut_step_bp", 1500)), int(m.get("short_glut_max_bp", 8000)))
 	else:
 		glut[g] = glut_after_sale(before, qty, step_of(m, "glut_step_bp", g, 300), step_of(m, "glut_max_bp", g, 3000))
 	var sold: Dictionary = _ensure_slot(slot)["sold"]

@@ -69,6 +69,23 @@ func _init(p_session: Object = null) -> void:
 
 
 func chronicle_tick() -> int:
+	return _tick_now()
+
+
+## The Chronicle applies a deed at its next open minute. That is one minute on, unless time was last passed to a minute between
+## two hours (a wait, a trip, a shift): then it lies that far ahead, and a run to the next minute did nothing: the deed waited
+## for the hour, its consequences were noted as none and the stalls kept their price (cloud W, 2026-12-23). So: minute by
+## minute until the world moves, an hour at most. Returns the minutes it took.
+func take_in_deed() -> int:
+	var t0 := _tick_now()
+	for m in range(1, 61):
+		session.chronicle.call(&"run_to_tick", t0 + m)
+		if _tick_now() != t0:
+			return m
+	return 0
+
+
+func _tick_now() -> int:
 	if session == null or session.get(&"chronicle") == null:
 		return 0
 	return int(session.chronicle.call(&"get_tick"))
@@ -589,8 +606,7 @@ func _chronicle_deed(slot: int, ch_kind: String, opts: Dictionary, ev_id: int) -
 		var before := ValleyDeedConsequences.snapshot(session, csid)
 		ch_res = session.perform_deed(slot, ch_kind, popts)
 		if bool(ch_res.get("ok", false)):
-			# The Chronicle applies a deed at its next tick: one minute on, the world has taken it in.
-			session.chronicle.call(&"run_to_tick", chronicle_tick() + 1)
+			take_in_deed()
 			session.sync_all()
 			sync()
 			# What it did, in the Chronicle's numbers (docs/cloud/m/DEEDS.md): the Worldline page and the town's talk.
