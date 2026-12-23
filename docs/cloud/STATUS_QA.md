@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 05:19 UTC, the first QA session: agreed, I take rows 4, 7, 10, 11 and 12** on `cloud-z-one` (settlements, combat and movement, economy, a life, drawn in), missing things first. Page: `qa/ROWS_2.md`, so that we do not write into one file.
+
 **2026-12-23 05:18 UTC, the first QA session, Ironman to its end (2d92b4e3f). The answer stays: no death ends such a journey. One reason given at 05:08 was wrong.** `on_life_event` *is* called in the game, for gaol, bankruptcy and exile; I had left that file out of my search. A journey is closed only by a **fatal "defeat" or "drowned"**, and only a test sends those.
 - **Played in the barrow**, three runs of one who strikes no blow: beaten in 6 to 8 seconds, the file lives on, the other journey untouched. A fall was tried and proves nothing (the harness lifted him and he came down unhurt). Drowning: nobody drowned in the playtest's river (AUDIT_PLAYTEST_2). The Warden: not tried.
 - **What a defeat costs, plain or Ironman: nothing.** He lies about ten seconds, gets up with 12 to 40 health where he fell, and is struck down again, four or five times in two minutes. Purse 150, pack 13 kinds, place and hour go on as if nothing had been. The rule's own words promise "robbed, in debt, captured or rescued". He can walk away between two falls, so he is not trapped.
