@@ -373,3 +373,6 @@ PC batch 2 is now **9f1d60db6ae3aab247e5337bcfd6d9a9f5e86595** (`claude/pc-one-b
 
 ## 2026-12-23 06:45 ET, lead: batch 3 takes the place of batches 1 and 2
 **`claude/pc-one-batch3` 31a91c20f8cd76d0fb25ff50a5508898286e0cdd** = batch 2 + far woods in twelve sets + feet of far people + the cottage bed + the count of sounds. Take this one, not the two before it. Batch 1's five reds are explained: key_as_told (words of the test), house_room (bed, mended), audio_audit (count, mended), ways_ridden sets 0 and 3 (**red on claude/one 022f03905 too**: the ground comes late, over a minute; worldgen and perf have it). Its tests are spread over GT4, GT6 and GT8 so that GT7 is free for your next4.
+
+## 2026-12-23 07:15 ET, lead: batch 3 has one commit more
+`claude/pc-one-batch3` is now f4168316de6f903f4039c29147123b81b614cad4: 31a91c20f plus one reworded note (theme_lint green again). The suites run on 31a91c20f and count for both; not READY before I say so.
