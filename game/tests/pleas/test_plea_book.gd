@@ -1,0 +1,144 @@
+extends SceneTree
+## Cloud MQ, what people ask of him: the rules and the data (PleaBook), without a world (docs/cloud/mq/GENERATED.md).
+##   PB1  the data is sound in every theme: each kind and variant has two ways or more that end it differently, each says its
+##        price, each end leaves a mark and has somebody speak of it a week later; PLANTED: an end nobody speaks of is seen
+##   PB2  no word is left unfilled: every card, way, goal, end and week-later word of every kind and variant; nor too long
+##   PB3  the same quest gives the same people and places; another seed another
+##   PB4  a way he cannot pay is shut and says so; one that wants the other side heard is shut until then
+##   PB5  the word a week later: not before, not after its weeks, by the end he chose
+##   PB6  the book through JSON is the book; a scene no longer known is let go; a bad one is refused
+##   PB7  the board offers what can be ended here and nothing else; PLANTED: as before, it offers a siege
+##   godot --headless --path game --script res://tests/pleas/test_plea_book.gd
+
+var _failed := 0
+var _checks := 0
+
+
+func _ok(id: String, cond: bool, what: String, detail: Variant = "") -> void:
+	_checks += 1
+	_failed += int(not cond)
+	print("%s %s %s -- %s" % ["PASS" if cond else "FAIL", id, what, str(detail).left(900)])
+
+
+func _q(kind: String, n := 7) -> Dictionary:
+	return {"quest_id": "q_%d" % n, "situation_kind": kind, "settlement_id": 77, "surfaces": {"title": "A Title"}}
+
+
+func _run(kind: String, variant := "", sd := 11, n := 7) -> Dictionary:
+	var b := PleaBook.new()
+	var sub := 1 if kind == "threat_wolves" else 0
+	var k := "threat" if sub == 1 else kind
+	for i in 200:
+		var r := b.begin(0, _q(k, n + i), {"seed": sd, "day": 3, "subkind": sub, "names": {"giver": "Hobb", "s0": "Alden", "s1": "Wynn"}, "ids": {}, "origin": "Fenarfell", "good": "grain",
+			"item": "a tin ring", "place": "Belorgard", "urgency": 0.5})
+		if variant == "" or String(r["variant"]) == variant:
+			return r
+	return {}
+
+
+func _initialize() -> void:
+	for th: String in ["fantasy", "prehistoric"]:
+		ThemeData.set_active(th)
+		_theme(th)
+	ThemeData.set_active("fantasy")
+	_rules()
+	print("PLEA BOOK: %d/%d passed" % [_checks - _failed, _checks])
+	quit(_failed)
+
+
+func _theme(th: String) -> void:
+	var d := PleaBook.data()
+	var errs := PleaBook.validate(d, StoryEngine.anchors())
+	var bad: Dictionary = d.duplicate(true)
+	bad["kinds"]["debt"]["ends"]["paid"].erase("after")
+	_ok("PB1", errs.is_empty() and not PleaBook.validate(bad, StoryEngine.anchors()).is_empty(), th + ": the data is sound, and a planted fault is seen", errs)
+	var faults: Array = []
+	var n := 0
+	for k: String in d["kinds"]:
+		for vr: String in (d["kinds"][k] as Dictionary).get("variants", [""]):
+			var r := _run(k, vr)
+			if r.is_empty():
+				faults.append("%s/%s never drawn" % [k, vr])
+				continue
+			r["state"] = "asked"
+			var words: Array = [PleaBook.word("pin", {"who": "Alden", "title": "A Title"})]
+			var marks := {"": true}
+			for w: Dictionary in d["kinds"][k]["ways"]:
+				for m: String in (w.get("if", []) as Array) + (w.get("marks", []) as Array):
+					marks[m] = true
+			for m: String in marks:
+				r["marks"] = [m] if m != "" else []
+				for role: String in r["people"]:
+					words.append(PleaBook.says(r, role))
+				var g := PleaBook.goal(r)
+				if g.is_empty():
+					faults.append("%s/%s: nowhere to go with %s" % [k, vr, m])
+				else:
+					words.append(PleaBook.word("objective", {"who": "Alden", "where": "the green", "why": PleaBook.fill(r, g["why"])}))
+			for w: Dictionary in d["kinds"][k]["ways"]:
+				if String(w.get("variant", vr)) != vr:
+					continue
+				words.append_array([PleaBook.fill(r, w["label"]), PleaBook.fill(r, w["hint"]), PleaBook.fill(r, w["text"]), PleaBook.fill(r, w.get("locked", ""))])
+				var e := String((w.get("fight", {}) as Dictionary).get("won", w.get("end", "")))
+				if e == "":
+					continue
+				for sd in [1, 2, 3, 4, 5, 6]:
+					var c: Dictionary = r.duplicate(true)
+					c["marks"] = w.get("marks", []) + ["bought"]
+					PleaBook.close(c, e, 10, sd)
+					var a := PleaBook.after(c, 17)
+					words.append_array([c["sum"], a.get("body", "")])
+					if String(a.get("body", "")) == "":
+						faults.append("%s/%s %s: nothing a week later" % [k, vr, e])
+					for aw: Dictionary in a.get("ways", []):
+						words.append_array([PleaBook.fill(c, aw["label"]), PleaBook.fill(c, aw["hint"]), PleaBook.fill(c, aw["text"])])
+			for w: String in words:
+				n += 1
+				if w.contains("{") or w.contains("}") or w.length() > 330:
+					faults.append("%s/%s: %s" % [k, vr, w])
+	_ok("PB2", faults.is_empty() and n > 200, "%s: %d sentences whole" % [th, n], faults)
+
+
+func _rules() -> void:
+	var a := _run("missing_person", "", 11, 40)
+	var b := _run("missing_person", "", 11, 40)
+	var others := {}
+	for sd in range(12, 24):
+		others[JSON.stringify(_run("missing_person", "", sd, 40)["people"])] = true
+	_ok("PB3", JSON.stringify(a) == JSON.stringify(b) and others.size() > 2, "one quest, one cast; another seed another", [a["people"], a["variant"], others.size()])
+
+	var r := _run("debt")
+	r["state"] = "asked"
+	var poor := PleaBook.ways(r, "b", 0)
+	var rich := PleaBook.ways(r, "b", 500)
+	PleaBook.mark(r, "heard")
+	var heard := PleaBook.ways(r, "b", 500)
+	_ok("PB4", not bool(poor[0]["enabled"]) and String(poor[0]["hint"]).contains("not that much") and bool(rich[0]["enabled"]) and not bool(rich[1]["enabled"]) and String(rich[1]["hint"]).contains("Hear")
+		and bool(heard[1]["enabled"]), "shut ways say why", [poor, rich[1], heard[1]])
+
+	PleaBook.close(r, "paid", 10, 11)
+	var early := PleaBook.after(r, 16)
+	var due := PleaBook.after(r, 17)
+	var late := PleaBook.after(r, 32)
+	r["state"] = "said"
+	_ok("PB5", early.is_empty() and String(due.get("body", "")).contains("four coppers") and int(due["give"]) == 4 and late.is_empty() and PleaBook.after(r, 18).is_empty(), "a week later, once", due)
+
+	var bk := PleaBook.new()
+	bk.begin(0, _q("feud", 3), {"seed": 1, "day": 2, "names": {"giver": "Hobb", "s0": "Alden", "s1": "Wynn"}, "ids": {"s0": 4503599627370497123}, "place": "Belorgard"})
+	bk.runs(0)["q_3"]["people"]["a"]["cm"] = [1234, -567]
+	bk.runs(0)["q_3"]["place"] = 4503599627370497123
+	var was := JSON.stringify(bk.to_dict(0))
+	var b2 := PleaBook.new()
+	var got := b2.from_dict(0, JSON.parse_string(was))
+	var gone: Dictionary = JSON.parse_string(was)
+	gone["runs"]["q_3"]["scene"] = "no such scene"
+	var b3 := PleaBook.new()
+	b3.from_dict(0, gone)
+	_ok("PB6", bool(got["ok"]) and JSON.stringify(b2.to_dict(0)) == was and int(b2.run_of(0, "q_3")["place"]) == 4503599627370497123 and b3.runs(0).is_empty()
+		and not bool(b3.from_dict(0, {"schema_version": 9}).get("ok", true)), "through JSON and back", [was.left(200), got])
+
+	var mine := [PleaBook.offered(_q("debt"), 77), PleaBook.offered(_q("debt"), 78), PleaBook.offered(_q("siege"), 77), PleaBook.offered(_q("shortage"), 78)]
+	PleaBook.planted_nobody = true
+	var before := PleaBook.offered(_q("siege"), 77)
+	PleaBook.planted_nobody = false
+	_ok("PB7", mine == [true, false, false, true] and before, "the board offers what can be ended", [mine, before])

@@ -44,7 +44,12 @@ func ensure_density() -> Object:
 		return density
 	density = _DensityDirector.new(null, maxi(1, int(session.get(&"world_seed"))))
 	_JourneyKnobs.apply_director(density, _JourneyKnobs.overrides_of(session))   # the journey's quest knobs (c-config)
-	density.sync_valley_from_chronicle(session.chronicle, 5)
+	# The town he lives in is always one of the director's, and it thinks up only what somebody there can be met about (cloud MQ).
+	var home := AwayTown.home_of(session)
+	density.sync_valley_from_chronicle(session.chronicle, 5, home)
+	if not PleaBook.planted_nobody:
+		density.kinds_allowed = PleaBook.thought_up()
+		density.try_spawn_situation("", home)      # somebody at home wants something on the first evening too
 	if session.get(&"notice_feed") != null:
 		density.attach_notice_feed(session.notice_feed)
 	return density
@@ -73,6 +78,8 @@ func on_sync(q_sync: Dictionary) -> void:
 		density = null                          # the Chronicle went back (a save was loaded)
 		_density_joined.clear()
 	ensure_density()
+	if density != null and not PleaBook.planted_nobody and not density._settlements.has(AwayTown.home_of(session)):
+		density.sync_valley_from_chronicle(session.chronicle, 5, AwayTown.home_of(session))   # a save from before the home was among them
 	if density != null:
 		for slot: int in session.quest_log.slot_ids():
 			_ensure_density_slot(slot)
@@ -87,6 +94,7 @@ func on_sync(q_sync: Dictionary) -> void:
 				var q2: Dictionary = density.beat_engine.get_quest(qid)
 				var st := String(q2.get("state", "active"))
 				if st != "active":
+					_journal_closes(q2, st)
 					_proclaim(q2, st, "m5")
 		if int(density.current_tick) + TICKS_PER_DAY <= now:
 			density.current_tick = now          # a long jump (travel): the M5 clock rejoins the Chronicle's
@@ -106,6 +114,26 @@ func on_sync(q_sync: Dictionary) -> void:
 		elif _open_seen.has(qid):
 			_proclaim(q, st, "chronicle")
 	_open_seen = still
+
+
+## The journal of whoever took a quest of the density director's closes with it, as a Chronicle quest's does by QuestDirector.sync.
+func _journal_closes(q: Dictionary, state: String) -> void:
+	var s: Dictionary = q.get("surfaces", {})
+	var line := String(s.get("giver_moot", "")) if state == "moot" else String(q.get("moot_cause", ""))
+	session.quest_log.record_transition_for_subscribers(String(q["quest_id"]), state, int(session.chronicle.call(&"get_tick")),
+		String(q.get("moot_cause", "")) if state == "moot" else "Nobody came in time.", line, [], false)
+
+
+## `slot` ended quest `qid` by a way of his own (ValleyPleas): it is proclaimed in the words of what he did.
+func answered(qid: String, title: String, settlement_id: int, words: String) -> void:
+	if session == null or _seen_closed.has(qid):
+		return
+	_seen_closed[qid] = true
+	var tick := int(session.chronicle.call(&"get_tick"))
+	proclamations.push_front({"quest_id": qid, "kind": "resolved", "source": "pleas", "title": title, "tick": tick, "settlement_id": settlement_id,
+		"date": _ChronicleFormat.format_calendar_tick(tick), "text": PleaBook.word("answered", {"place": session.settlement_name(settlement_id), "title": title, "text": words})})
+	if proclamations.size() > MAX_PROCLAMATIONS:
+		proclamations.resize(MAX_PROCLAMATIONS)
 
 
 func _proclaim(q: Dictionary, state: String, source: String) -> void:
@@ -170,10 +198,13 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 		return out
 	var sid := settlement_id if settlement_id != 0 else int(session.active_settlement_id)
 	for q: Dictionary in session.quest_director.get_quests_by_state("active"):
-		out.append(_notice(q, "chronicle", not session.quest_log.get_entry(slot, String(q.quest_id)).is_empty(), sid))
+		if _his_to_end(slot, q):
+			out.append(_notice(q, "chronicle", not session.quest_log.get_entry(slot, String(q.quest_id)).is_empty(), sid))
 	if density != null:
 		var acc: Dictionary = (density.get_slot_state(slot).get("accepted_quests", {}) as Dictionary) if _density_joined.has(slot) else {}
 		for q: Dictionary in density.beat_engine.get_quests_by_state("active"):
+			if not _his_to_end(slot, q):
+				continue
 			out.append(_notice(q, "m5", acc.has(String(q.quest_id)), sid))
 	for q3: Dictionary in errand_book().open_for(slot):
 		var n3 := _notice(q3, "errand", bool(q3.accepted), sid)
@@ -186,6 +217,15 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 			return int(a.days_remaining) < int(b.days_remaining)
 		return String(a.quest_id) < String(b.quest_id))
 	return out
+
+
+## A notice is only for what he can end: somebody stands here he can do the deed with (PleaBook.offered), and he has not ended it
+## already (his side of it is done; the matter itself may go on without him).
+func _his_to_end(slot: int, q: Dictionary) -> bool:
+	if not PleaBook.offered(q, 0 if AwayTown.is_away(session) else AwayTown.home_of(session)):
+		return false
+	var e: Dictionary = session.quest_log.get_entry(slot, String(q.get("quest_id", "")))
+	return PleaBook.planted_nobody or e.is_empty() or String(e.get("status", "")) == "active"
 
 
 func _notice(q: Dictionary, source: String, accepted: bool, sid: int) -> Dictionary:

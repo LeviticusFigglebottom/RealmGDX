@@ -73,6 +73,8 @@ var kind_cooldown_days: int = 3
 var settlement_kind_cooldown_days: int = 10
 var template_repeat_window_days: int = 30
 var max_dark_share: float = 0.55
+## The situation kinds that may be spawned; empty: every core kind. The walked valley names those it has people for (PleaBook).
+var kinds_allowed: Array[String] = []
 var director_bypass: bool = false  # ONLY set true for Gate Q3 negative control!
 
 # Valley settlements & world stress
@@ -183,7 +185,8 @@ func setup_default_valley() -> void:
 
 
 ## Read-only bridge importing live Chronicle settlements, notables, and stress metrics (SIM_CONTRACT §17).
-func sync_valley_from_chronicle(chronicle: Object, max_settlements: int = 5) -> Dictionary:
+## `first_id`: the settlement that is always among them (where the player lives), whatever its row.
+func sync_valley_from_chronicle(chronicle: Object, max_settlements: int = 5, first_id: int = 0) -> Dictionary:
 	if chronicle == null or not chronicle.has_method("get_settlements"):
 		return {"ok": false, "error": "invalid Chronicle object"}
 	if max_settlements <= 0:
@@ -191,7 +194,11 @@ func sync_valley_from_chronicle(chronicle: Object, max_settlements: int = 5) -> 
 	var live_setls: Variant = chronicle.get_settlements()
 	if not (live_setls is Array) or (live_setls as Array).is_empty():
 		return {"ok": false, "error": "Chronicle returned 0 settlements"}
-	var live_arr: Array = live_setls
+	var live_arr: Array = (live_setls as Array).duplicate()
+	for i in live_arr.size() if first_id != 0 else 0:
+		if live_arr[i] is Dictionary and int((live_arr[i] as Dictionary).get("id", 0)) == first_id:
+			live_arr.push_front(live_arr.pop_at(i))
+			break
 	var new_settlements: Dictionary = {}
 	var new_notables_by_id: Dictionary = {}
 	var new_notables_by_setl: Dictionary = {}
@@ -642,6 +649,13 @@ func resolve_quest_moot(quest_id: String, solver_label: String, cause_summary: S
 		return res
 	_sync_moot_or_fail_to_slots(quest_id, "moot", String(res["branch_hash"]))
 	return res
+
+
+## Which town and which goods the words of a quest about late wagons name (drawn as M5BeatEngine draws them for its words).
+func load_of(q: Dictionary) -> Dictionary:
+	var sid := int(q.get("situation_id", 0))
+	var sub := _Rng.draw_int_range(world_seed, sid, _Rng.STREAM_QST_DETECT, int(q.get("materialized_tick", 0)), 0, 0, 1)
+	return {"origin": beat_engine._pick_other_settlement(_build_world_context().get("settlement_names", {}), int(q.get("settlement_id", 0)), sid), "good": beat_engine.drawn_good(sid, sub)}
 
 
 func get_slot_state(player_slot: int) -> Dictionary:
@@ -1791,6 +1805,8 @@ func _pick_kind_for_spawn(settlement_id: int, active_qs: Array[Dictionary], day:
 	var weights: Array = []
 	for k: String in _Catalog.CORE_12_SITUATION_KINDS:
 		if not director_bypass and _is_kind_on_cooldown(settlement_id, k, day):
+			continue
+		if not kinds_allowed.is_empty() and not (k in kinds_allowed):
 			continue
 		var w := 1.0
 		for skey: String in STRESS_KIND_BOOSTS.keys():
