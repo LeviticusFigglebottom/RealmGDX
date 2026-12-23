@@ -530,6 +530,11 @@
    "collections": []
   },
   {
+   "id": "audio.voices",
+   "match": "audio/voices.json",
+   "collections": []
+  },
+  {
    "id": "biomes._index",
    "match": "biomes/_index.json",
    "collections": [
@@ -1893,6 +1898,11 @@
   {
    "id": "music.instruments",
    "match": "music/instruments.json",
+   "collections": []
+  },
+  {
+   "id": "music.lands",
+   "match": "music/lands.json",
    "collections": []
   },
   {
