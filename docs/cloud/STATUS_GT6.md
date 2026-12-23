@@ -1,12 +1,12 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 05:34 UTC (running: 035826_dungeons test_db_bosses_e2e, 035826_dungeons test_combat_blow_order, 035826_dungeons test_wide_bodies -- --plant=narrow; 217 suites waiting)
+Heartbeat: 2026-12-23 05:35 UTC (running: 035826_dungeons test_wide_bodies -- --plant=narrow, 052011_dungeons boss_bow_bot --fixed-fps 60 -- --why=1 --only=borrowed_supper --from=L0R00 --cap=45, 052011_dungeons boss_bow_bot --fixed-fps 60 -- --why=1 --only=widows_light --from=L0R03 --cap=120; 214 suites waiting)
 
 ## Now
 | request | branch | commit | state |
 |---|---|---|---|
-| 051757_people | claude/prod-people-2 | ea7fd928 | 5/6 done, 1 red |
-| 035826_dungeons | claude/prod-wide-bodies | 5eed965a | 5/8 done, 0 red |
+| 051757_people | claude/prod-people-2 | ea7fd928 | 6/6 done, 2 red |
+| 035826_dungeons | claude/prod-wide-bodies | 5eed965a | 7/8 done, 0 red |
 | 024748_lead-one_c | claude/cloud-z-one | ad69750d | 0/200 done, 0 red |
 | 052011_dungeons | claude/prod-bow-probe | 49da8971 | 0/4 done, 0 red |
 | 052001_dungeons | claude/prod-bow-probe | 49da8971 | 0/12 done, 0 red |
