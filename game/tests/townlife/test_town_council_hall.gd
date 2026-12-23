@@ -153,11 +153,14 @@ func _run() -> void:
 	var kpr: String = D.prompt()
 	await D.press(&"interact")
 	await D.frames(2)
-	var item := _c().next_item()
+	# What is before the council: a motion already put (a quarrel of the town puts its own), else the town's next item.
+	var table: Array = ch._motions(v).map(func(m: Dictionary) -> String: return String(m["title"]))
+	if table.is_empty() and _c().next_item() != "":
+		table = [TownCouncilHall._title(_c().next_item())]
 	var said := str(ch.last_card)
 	var no_ear := v.interact_candidates().filter(func(c: Dictionary) -> bool: return String(c["id"]) in ["council:listen", "council:speak"])
-	_gate("CH4", kpr.begins_with("[@interact] ") and ch.card_open() and item != "" and said.contains(_c().sits_when()) and said.contains(TownCouncilHall._title(item)) and no_ear.is_empty(),
-		"the keeper says when it sits next and what is on the table", "'%s' -> %s" % [kpr, ch.last_text])
+	_gate("CH4", kpr.begins_with("[@interact] ") and ch.card_open() and not table.is_empty() and said.contains(_c().sits_when()) and table.all(func(t: String) -> bool: return said.contains(t)) and no_ear.is_empty(),
+		"the keeper says when it sits next and what is on the table", "'%s' -> %s" % [kpr, ch.last_text + " " + str(table)])
 	await D.click("leave")
 
 	# ---- out again
