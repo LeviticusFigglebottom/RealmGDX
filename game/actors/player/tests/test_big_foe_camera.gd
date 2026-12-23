@@ -9,17 +9,21 @@ extends SceneTree
 ##   BC3  before a man the view is what it was: boom, shoulder and turn unchanged
 ##   BC4  a wall behind him: the lens comes in as always and never stands in the wall
 ##   BC5  when he is gone, or down, the lens goes back
-## godot --headless --path game --script res://actors/player/tests/test_big_foe_camera.gd [-- --table]
+##   BC6  a giant's head: locked on him the view steps back and tilts up, and it is out of the picture in at most one look of
+##        five; planted: with the lens of a man's size it is out far more often
+## godot --headless --path game --script res://actors/player/tests/test_big_foe_camera.gd [-- --table | only=ogre,dire_boar]
 
 const DT := 1.0 / 60.0
 const NEAR_ONE_IN := 8
-const GIANT_M := 3.6                      # taller than this nobody at his feet has his head in the picture; not hidden is all that is asked
+const GIANT_M := 3.6                      # taller than this one at his feet sees his head only when locked on him (BC6)
+const UP_OUT_ONE_IN := 5
 const HERO_BONES: Array[StringName] = [&"head", &"torso", &"hips", &"upper_arm_l", &"upper_arm_r"]
 
 var _fails := 0
 var _n := 0
 var _row := {}
 var _table := false
+var _only: PackedStringArray = []
 
 
 func _ok(id: String, good: bool, what: String) -> void:
@@ -33,6 +37,9 @@ func _initialize() -> void:
 		print("FAIL watchdog")
 		quit(2))
 	_table = "--table" in OS.get_cmdline_user_args()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("only="):
+			_only = arg.trim_prefix("only=").split(",")
 	_run.call_deferred()
 
 
@@ -95,9 +102,16 @@ func _settle(pc: PlayerController, yaw: float, pitch: float, frames: int, small:
 		pc.update_camera(DT)
 
 
+## Where a point stands in the picture: -1 to 1 across and up.
+func _where(pc: PlayerController, p: Vector3) -> Vector2:
+	var l := pc.cam.global_transform.affine_inverse() * p
+	var k := tan(deg_to_rad(pc.cam.fov) * 0.5) * maxf(-l.z, 0.01)
+	return Vector2(l.x / (k * 16.0 / 9.0), l.y / k).snappedf(0.01)
+
+
 ## Every wind-up of one figure from one spot. {looks, hidden, out, worst}
 func _look(pc: PlayerController, f: Figure, height: float, radius: float, feet: Vector3, small := false) -> Dictionary:
-	var out := {looks = 0, hidden = 0, near = 0, near_out = 0, winds = 0, flicker = 0, out = 0, worst = ""}
+	var out := {looks = 0, hidden = 0, near = 0, near_out = 0, up_out = 0, winds = 0, flicker = 0, out = 0, worst = ""}
 	var strokes: Array[String] = []
 	var stroked := f.mo.clips.has("great_sweep")
 	var asked: Array = VaultWardenBody.STROKES + ["feint"] if stroked else ["rear", "rear2", "rear_2h", "rear2_2h"]
@@ -148,8 +162,9 @@ func _look(pc: PlayerController, f: Figure, height: float, radius: float, feet: 
 							looks_n += 1
 							out.near_out += int(off and gap < 1.0)
 							out.out += int(off and gap >= 1.0)
+							out.up_out += int(off and mode == "locked" and what == "head")
 							if (hid or off) and (out.worst as String).length() < 150:
-								out.worst += "%s %s %s %.1f side %d %s at %.1f m; " % [mode, clip, what, t, int(side), "hidden" if hid else "outside", gap]
+								out.worst += "%s %s %s %.1f side %d %s at %.1f m; " % [mode, clip, what, t, int(side), "hidden" if hid else "outside " + str(_where(pc, p)), gap]
 						var is_head := what in ["head", "visor"]
 						var lost := looks_n > 0 and gone_for == looks_n
 						out.winds += int(not is_head and looks_n > 0)
@@ -187,9 +202,15 @@ func _run() -> void:
 	var seen := 0
 	var planted := 0
 	var planted_near := 0
+	var giants := 0
+	var up_out := 0
+	var up_was := 0
+	var up_bad: Array[String] = []
 	for indoors: bool in [false, true]:
 		pc.enter_interior(InteriorView.new() if indoors else null)
 		for id: String in figs:
+			if not _only.is_empty() and not id in _only:
+				continue
 			var st := MonsterLook.stature(id)
 			for k: float in ([1.0] if id.begins_with("vault_warden") else [1.0, 1.35]):
 				var f := Figure.new(id, k)
@@ -203,13 +224,21 @@ func _run() -> void:
 				var giant := h > GIANT_M
 				var good := int(got.hidden) == 0 and int(got.near) * NEAR_ONE_IN <= int(got.winds) and (giant or int(got.out) == 0 and int(got.near_out) * NEAR_ONE_IN <= int(got.looks))
 				if _table or not good or id.begins_with("vault_warden"):
-					_ok("BC1", good, "%s x%.2f (%s), %.2f m, %s: hidden %d (chest to chest %d of %d winds-up), outside %d (chest to chest %d) of %d %s" % [id, k, figs[id], h, "hall" if indoors else "open", got.hidden, got.near, got.winds, got.out, got.near_out, got.looks, got.worst])
+					_ok("BC1", good, "%s x%.2f (%s), %.2f m, %s: hidden %d (chest to chest %d of %d winds-up), outside %d (chest to chest %d), the head of the one he is locked on %d, of %d %s" % [id, k, figs[id], h, "hall" if indoors else "open", got.hidden, got.near, got.winds, got.out, got.near_out, got.up_out, got.looks, got.worst])
 				var was := _look(pc, f, h, r, feet, true)
 				planted += int(int(was.hidden) > 0)
+				if giant:
+					giants += 1
+					up_out += int(got.up_out)
+					up_was += int(was.up_out)
+					if int(got.up_out) * UP_OUT_ONE_IN > int(got.looks):
+						up_bad.append("%s x%.2f %d of %d" % [id, k, got.up_out, got.looks])
 				planted_near += int(int(was.near) * NEAR_ONE_IN > int(was.winds))
 				if id == "vault_warden" or _table:
 					_ok("BC2", int(was.hidden) + int(was.near) > 0 or _table, "planted, the lens of a man's size, %s: hidden %d of %d" % [id, was.hidden, was.looks])
-	_ok("BC1", seen >= 20, "%d big figures looked at in all" % seen)
+	if giants > 0 or _only.is_empty():
+		_ok("BC6", giants > 0 and up_bad.is_empty() and up_was > up_out * 2, "%d giants, locked: the head outside %d times, with the lens of a man's size %d times; too often: %s" % [giants, up_out, up_was, str(up_bad)])
+	_ok("BC1", seen >= 20 or not _only.is_empty(), "%d big figures looked at in all" % seen)
 	_ok("BC2", planted + planted_near > seen / 4, "planted: the head or the arm hidden from a sword's length in %d, the arm chest to chest in %d, of %d" % [planted, planted_near, seen])
 	# ---------------------------------------------------------------- a man
 	pc.enter_interior(null)

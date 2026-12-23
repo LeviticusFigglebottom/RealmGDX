@@ -120,9 +120,9 @@ const FAR_M := 9.0               # a big foe that is awake to him is kept beside
 const GROUP_M := 4.8             # foes this near the hero are part of the picture
 
 
-## How much bigger than a man a foe is, for the lens: 0 (a man, or less) to 1.
+## How much bigger than a man a foe is, for the lens: 0 (a man, or less) to 1 (a head taller, or as broad as a bear).
 static func bigness(row: Dictionary) -> float:
-	return clampf(maxf((float(row.get("height", 1.7)) - 1.95) / 0.5, (float(row.get("radius", 0.35)) - 0.5) / 0.4), 0.0, 1.0)
+	return clampf(maxf((float(row.get("height", 1.7)) - 1.95) / 0.25, (float(row.get("radius", 0.35)) - 0.5) / 0.4), 0.0, 1.0)
 
 
 ## The nearest foe within arm's length before him, from him, flat; ZERO: none.
