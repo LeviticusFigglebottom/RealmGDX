@@ -270,3 +270,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 14:45 UTC: GT3 takes 1223_144250_worldgen (e98dd742).
 - 2026-12-23 14:46 UTC: GT3 takes 1223_144359_worldgen (d2c1757f).
 - 2026-12-23 14:47 UTC: GT3 takes 1223_144415_motion (c6dbda70).
+- 2026-12-23 14:57 UTC: **prod-motion-stand c6dbda70 (144415_motion, first of all): test_at_ease 736 of 736 and most suites green; two reds, both from 8d7edeeb: the weapon touches the shield in three crossing blows (test_weapon_fit), and test_ride_pose finds him unseated and with no sword in hand on horseback (test_saddle_fight is green).** Base 818bd4e4 is green in the first.
