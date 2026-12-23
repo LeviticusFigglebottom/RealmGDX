@@ -1213,7 +1213,7 @@ func _build_flora_collision(buckets: Dictionary) -> void:
 					shapes[skey] = bs
 				var o := b.create_shape_owner(b)
 				b.shape_owner_add_shape(o, shapes[skey] as BoxShape3D)
-				b.shape_owner_set_transform(o, Transform3D(rot, xf * (bl[k][0] as Vector3)))
+				b.shape_owner_set_transform(o, Transform3D(rot * Bank.lie_of(bl[k]), xf * (bl[k][0] as Vector3)))
 				n += 0 if wood else 1
 	stats["flora_col_boxes"] = n
 

@@ -135,6 +135,22 @@ static func wood_boxes(v: String, arr: Array, bl: Array) -> Array:
 	return out
 
 
+## The bole over the walkers' post and the thick boughs, as boxes along them for shots alone: [middle, size, false, how it lies].
+static func stout_boxes(stout: Array) -> Array:
+	var out: Array = []
+	for w: Array in stout:
+		var a: Vector3 = w[0]
+		var b: Vector3 = w[1]
+		if b.y < CLEAR_M or a.distance_to(b) < 0.2:
+			continue
+		if a.y < CLEAR_M - 0.1:
+			a = a.lerp(b, (CLEAR_M - 0.1 - a.y) / (b.y - a.y))
+		var up := (b - a).normalized()
+		var side := up.cross(Vector3.BACK if absf(up.z) < 0.9 else Vector3.RIGHT).normalized()
+		out.append([(a + b) * 0.5, Vector3(float(w[2]) * 2.0, a.distance_to(b), float(w[2]) * 2.0), false, Basis(side, up, side.cross(up))])
+	return out
+
+
 ## The wood of a mesh between two heights, seen from above.
 static func _girth(arr: Array, y0: float, y1: float) -> Rect2:
 	var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
