@@ -241,7 +241,13 @@ func _build_palette() -> void:
 		var sn: Array = snow.get("hex", ["#eef0f4"])
 		pal.set_pixel(C_SNOW, s, _lin(String(sn[0]), tone))
 		var sk: Dictionary = e.get("skin", {})
-		pal.set_pixel(C_SNOW_HOW, s, Color(maxf(float(snow.get("least", 0.0)), (1.05 if bool(wear.get("winter", false)) else WORN_SNOW) if worn != "" and id == worn and not snow.is_empty() else 0.0), float(snow.get("most", 1.0)), float(sk.get("wet", 0.0)), float(sk.get("scars", 0.0))))
+		var least := float(snow.get("least", 0.0))
+		var most := float(snow.get("most", 1.0))
+		if worn != "" and id == worn and not snow.is_empty():
+			# Deep winter covers the wood's floor as well: `most` counts as much as `least`, for in a frozen world the snowline lies under the valley.
+			least = maxf(least, WHITE_SNOW if bool(wear.get("winter", false)) else WORN_SNOW)
+			most = maxf(most, WHITE_SNOW if bool(wear.get("winter", false)) else 0.0)
+		pal.set_pixel(C_SNOW_HOW, s, Color(least, most, float(sk.get("wet", 0.0)), float(sk.get("scars", 0.0))))
 		pal.set_pixel(C_SKIN, s, Color(float(sk.get("grass", 1.0)), float(sk.get("ripples", 0.0)), float(sk.get("cracks", 0.0)), float(sk.get("ice", 0.0))))
 		var layered := String(st.get("mode", "hash")) == "layers"
 		pal.set_pixel(C_BEDS, s, Color(float(st.get("tilt", 0.07 if layered else 0.03)), float(st.get("warp_m", 2.2 if layered else 0.8)),
@@ -285,6 +291,7 @@ func belorgard_weight(x: float, z: float) -> float:
 ## 1 on Belorgard's own ground, 0 from 160 m past its edge: the open farmland that a land's own mist and thin snow are not made for.
 const OPEN_FOG := 0.0009
 const WORN_SNOW := 0.7
+const WHITE_SNOW := 1.2                # no drift thin enough to show the ground, under trees either
 
 func belorgard_ground(x: float, z: float) -> float:
 	return 1.0 - smoothstep(0.0, 160.0, maxf(absf(x), absf(z)) - RegionDesign.HALF_B)
@@ -333,7 +340,9 @@ func texel_at(x: float, z: float) -> Array:
 	# Clumps: patches of one biome's ground reaching into the other's, some `clump_wavelength_m` across.
 	var cl := float(blend.get("clump_wavelength_m", 26.0))
 	var cn := VLB._vnoise(x / cl + 1.7, z / cl - 3.1, seed_val + 7011) * 0.75 + VLB._vnoise(x / (cl * 0.3), z / (cl * 0.3), seed_val + 7013) * 0.25
-	var bump := minf(1.0, t * 4.0)
+	# (A clump leans to one land of the two, whichever leads there: leaning to the lesser one, it changed sides where the two
+	# are even, and the ground jumped by twice the clump in one step along the middle of every border.)
+	var bump := minf(1.0, t * 4.0) * (1.0 if a < b else -1.0)
 	var tt := clampf(0.5 + (t - 0.5) * float(blend.get("sharpen", 1.35)) + (cn - 0.5) * float(blend.get("clump_gain", 0.85)) * bump, 0.0, 1.0)
 	if b == a:
 		tt = 0.0

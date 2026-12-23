@@ -20,14 +20,19 @@ const ALLOWED_SWAY := [0.0, 0.35, 0.4, 0.5, 0.95, 1.0]
 # barn stands now (111, 9) and (120, 12), and three birches and six oaks in the trough west of the stone bridge that was filled to the road's level.
 # Then the wild places got clearings and lanes to the road (ValleySight): 546 plants fewer; without them it is 11634 again. Then no
 # shrub stood in a tree's foot any more: 3 fewer.
-const BEL_DIGEST := "7f492a19a507ede5/11085"
+# It was 7f492a19a507ede5/11085: read on nature's branch before the natural slopes were under it; joined with them 178 plants more find a hold
+# (43b1a745af026ff2/11263). Then the slopes' last cures came in (ground number 3: stands, the watering place, the mill race): the same number
+# of plants, some of them a little otherwise on the mended ground.
+const BEL_DIGEST := "646e12a82cf9529d/11263"
 ## The woods the game plants there now (RegionFlora.choose_home, fine flora): which tree stands where, no meshes. BEL_DIGEST above
 ## guards the voxel plants, which only REALM_FINE_FLORA=0 still draws (before-and-after pictures); it goes when that does.
 ## It was 4533 plants: the same clearings took 192, the trees' feet 4, and 1948 came with the slopes, where each kind now climbs
 ## as steep as it can (biome_flora.json `climbs`; REALM_CLIMB=0 leaves them out: 4337).
 ## Then hawthorn and briar went off the slopes, for what grows where feet and arrows go may not be thorns: 225 fewer; and the oaks and
 ## beeches of a wood's edge are kinds of their own (`rim`): the same trees in the same places by other names.
-const LIVE_DIGEST := "95c874e9e4693f04/6060"
+## It was 95c874e9e4693f04/6060, read before the natural slopes were under it (see above): 184 plants more
+## (829c40999256fe37/6244); then the same number again on the ground of number 3.
+const LIVE_DIGEST := "f01f36db5515c65d/6244"
 
 var fails := 0
 
@@ -145,7 +150,7 @@ func _climates(ow: VoxelOverworld) -> void:
 			var v := key.get_slice("|", 2)
 			kinds[v] = int(kinds.get(v, 0)) + (buckets[key] as Array).size()
 			for xf: Transform3D in buckets[key]:
-				at[Vector2i(int(floor((xf.origin.x + 256.0) / VoxelOverworld.SCATTER_M)), int(floor((xf.origin.z + 256.0) / VoxelOverworld.SCATTER_M)))] = true
+				at[Vector2i(int(floor((xf.origin.x + 256.0) / VoxelOverworld.SCATTER_M)), int(floor((xf.origin.z + 256.0) / VoxelOverworld.SCATTER_M)))] = Vector2(xf.origin.x, xf.origin.z)
 				what[Vector2i(int(floor((xf.origin.x + 256.0) / VoxelOverworld.SCATTER_M)), int(floor((xf.origin.z + 256.0) / VoxelOverworld.SCATTER_M)))] = v
 		return [at, kinds, what]
 	var mild: Array = stand.call("", "")
@@ -178,13 +183,19 @@ func _climates(ow: VoxelOverworld) -> void:
 			for g1: Vector2i in then:             # or it stands there as another plant now, with another foot
 				if now.has(g1) and (got[2] as Dictionary)[g1] != (mild[2] as Dictionary)[g1]:
 					gone_at[g1] = true
+			var stepped := [0]
 			var stray: Array = other.filter(func(at: Vector2i) -> bool:
 				for i0 in range(-1, 2):
 					for j0 in range(-1, 2):
 						if gone_at.has(at + Vector2i(i0, j0)):
 							return false
+				# or on a step, which a tree may straddle and the shrub that would stand there in the temperate land may not; or so near
+				# a wall as a shrub may stand and a tree may not
+				if not ow.field.is_flat(now[at].x, now[at].y, 1.5, 1.5) or not ow._clear_of_keepouts(now[at].x, now[at].y, 3.5):
+					stepped[0] += 1
+					return false
 				return true)
-			_ok(now.size() < then.size() and stray.is_empty(), "A2 %s: every plant stands where the temperate one does (%d of %d), or where a tree made way (%d; %d elsewhere)" % [land, now.size(), then.size(), other.size(), stray.size()])
+			_ok(now.size() < then.size() and stray.is_empty(), "A2 %s: every plant stands where the temperate one does (%d of %d), or where a tree made way (%d), or a tree on a step, a shrub by a wall (%d); %d elsewhere %s" % [land, now.size(), then.size(), other.size() - stray.size() - int(stepped[0]), stepped[0], stray.size(), stray.map(func(at: Vector2i) -> String: return "%s %s" % [now[at], (got[2] as Dictionary)[at]])])
 		else:
 			_ok(now == then, "A2 %s: every plant stands where the temperate one does (%d of %d, %d elsewhere)" % [land, now.size(), then.size(), other.size()])
 		print("     %s %s; also temperate: %s" % [land, got[1], left])

@@ -222,6 +222,10 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	sites[-1]["over_road"] = true
 	decks.append({"rect": Rect2(-69.5, 27.5, 5.25, 5.5), "y": wl + 0.6})
 	decks.append({"rect": Rect2(-64.5, 29.375, 8.5, 1.75), "y": wl + 0.6})
+	# The bed stays deep until it is clear of the deck's open corner: where it bends up under the boards, who climbs it in plate has them
+	# over his head and gets no further (test_out_of_the_water, (-64.4, 31.9)).
+	if landscape.land_rev >= F.SLOPES_REV:
+		extra_pads.append([Vector2(-64.125, 31.75), 0.0, F.Mat.GRAVEL, wl - 1.9, Vector2(1.125, 1.25), 1.25])
 	# The watermill stands on a stone quay at the pond's west shore, its wheel in a race between the quay and the dam.
 	var mill_y := snappedf(maxf(landscape.sample_height(MILL_POS.x, MILL_POS.y), wl + 1.0), 0.25)
 	_structure("watermill", "watermill", MILL_POS, 0, 15, Vector2.ZERO)
