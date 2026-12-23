@@ -105,8 +105,9 @@ func refresh() -> void:
 		_sig = sig
 		_rebuild(slot, p, rows)
 	var hour := float(posmod(ValleyOrientation.visible_minute(hamlet.host), 1440)) / 60.0
+	var hide := hamlet.raid.on_now(slot)            # robbers at the door: everybody is indoors
 	for f: Folk in folk:
-		_plan(f, phase_at(hour, f.age))
+		_plan(f, "in" if hide else phase_at(hour, f.age))
 
 
 func _rebuild(slot: int, p: Dictionary, rows: Array) -> void:

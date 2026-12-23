@@ -32,6 +32,11 @@ func undo_faults() -> void:
 	pass
 
 
+## The world setup's own choices, before the journey is begun.
+func set_up(_menu: Node) -> void:
+	pass
+
+
 func ok(gate: String, label: String, good: bool, bad: bool, detail := "") -> void:
 	if good and not bad:
 		passed += 1
@@ -106,6 +111,7 @@ func _main() -> void:
 		launcher.set(kv[0], kv[1])
 	root.add_child(launcher)
 	await frames(6)
+	set_up(launcher.get("menu_node") as Node)
 	var nj: Dictionary = (launcher.get("menu_node") as Node).call(&"launch_new_world")
 	if not await wait_valley(400.0):
 		ok("START", "New Journey reaches the valley", false, false, str(nj))
