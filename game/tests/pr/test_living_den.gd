@@ -103,6 +103,7 @@ func _go() -> void:
 	var at := pl.pos_of(v, DEN)
 	await LJ.walk_to(self, v, at, 1.4)
 	await _frames(10)
+	var ev1 := int(ch.call(&"event_count"))
 	var tries := 0
 	var said := ""
 	while not pl.wn.is_cleared(ns) and tries < 12:
@@ -117,7 +118,9 @@ func _go() -> void:
 	await _frames(30)
 	var gone := pl.history_den(v)
 	var left := _asked(v)
-	u.check(pl.wn.is_cleared(ns) and int(gone.get("beasts", 0)) == 0 and _threat(ch, sid).is_empty() and left.is_empty(), "LD03 the den he emptied is empty in the history, and the notice is answered", [tries, said, ns, gone, left])
+	var told := (ch.call(&"events_since", ev1, 0.0, false) as Array).filter(func(e: Dictionary) -> bool: return int(e.get("place", 0)) == sid).map(func(e: Dictionary) -> String: return String(e.get("text", "")))
+	print("the history's word on it: ", told)
+	u.check(pl.wn.is_cleared(ns) and int(gone.get("beasts", 0)) == 0 and _threat(ch, sid).is_empty() and left.is_empty() and not told.any(func(t: String) -> bool: return t.contains("nobody")), "LD03 the den he emptied is empty in the history, and the notice is answered", [tries, said, ns, gone, left])
 	# LD04
 	await LJ.press(self, v, &"quick_save")
 	await _frames(6)

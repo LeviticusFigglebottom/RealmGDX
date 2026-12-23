@@ -126,7 +126,10 @@ func _run() -> void:
 	# ---- morning: open; buy bread
 	if TownLife.hour_of(v) < 7.05:                              # first light may come a minute before the shutters go up
 		ValleyLawLife.pass_minutes(v, 10)
-		await process_frame
+	for _d in 3:                                                # nor does every shop open on a day of rest
+		if not tl.is_open_now(v, shop):
+			ValleyLawLife.pass_minutes(v, 1440)
+			await process_frame
 	await _go(v, shop)
 	_gate("TJ6", tl.is_open_now(v, shop) and LJ.prompt(v).contains(String(TownCatalog.kind("general_shop")["words"]["verb"])), "at first light the shop is open", LJ.prompt(v))
 	await D.press(&"interact")

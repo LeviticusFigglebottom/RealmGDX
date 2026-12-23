@@ -191,7 +191,12 @@ var _news_day := -1
 var _news_today := 0
 
 
+## Whether this journey's Chronicle lives. It says so itself (New Journey hands the living models to the Chronicle alone,
+## so the session's own rules never named them, and no news reached anybody); the rules speak for a library without the word.
 func _living() -> bool:
+	var ch: Variant = session.get(&"chronicle") if session != null else null
+	if ch is Object and is_instance_valid(ch) and (ch as Object).has_method(&"is_living"):
+		return bool((ch as Object).call(&"is_living"))
 	var ov := _JourneyKnobs.overrides_of(session)
 	return String(ov.get("politics.model", "")) == "living" or String(ov.get("economy.model", "")) == "living"
 

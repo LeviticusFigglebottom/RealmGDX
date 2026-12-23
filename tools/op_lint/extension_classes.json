@@ -958,6 +958,13 @@
      }
     },
     {
+     "arguments": [],
+     "name": "is_living",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
      "arguments": [
       {
        "name": "actor_id",
