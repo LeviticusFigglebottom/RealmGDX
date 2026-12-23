@@ -6,7 +6,7 @@
 - **KL1: 1637 of 1672 places are right, 35 wrong.** The test prints twelve of them, and all twelve are one corner: the player's home chest and the Flagon's door beside each other. Before the chest the door takes the key six times, also when the door is 143 to 151 degrees behind his look; before the door it is Marta (3), nobody (2) and the chest (1).
 - **KL3 is red by the test's own loot, not by the rule:** it hands `_spawn_loot_drop` a drop without an `id`, and valley_combat_encounters.gd:3371 reads `id` (the one SCRIPT ERROR of the run). So nothing lies there: the drop comes back `{}`, and "looked at, they have it" cannot be. The KL3 row before it is green only because there was nothing at his elbow. Give the drop an `id`.
 
-**test_n_needs_e2e 15 of 16: NE07, "a room at the Flagon: the night passes"; no time passed at all (tick 2876220 before and after, 9 in the morning).** **Green on the trunk 5db69a54.** The branch left the trunk at aaf29368, which is older than 5db69a54; the suite runs there too, to tell whether the branch brought it or only lacks what the trunk has mended since.
+**test_n_needs_e2e 15 of 16: NE07, "a room at the Flagon: the night passes"; no time passed at all (tick 2876220 before and after, 9 in the morning).** **Green on the trunk 5db69a54.** **It is not this branch's: red in the same way on aaf29368, where the branch left the trunk, and green on 5db69a54. Merging the trunk mends it.**
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
