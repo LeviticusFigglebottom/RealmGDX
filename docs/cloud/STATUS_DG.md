@@ -13,13 +13,20 @@ Linux headless only; any render is `llvmpipe / NOT GPU-verified`. How the parts 
 | Part | Branch | State |
 |---|---|---|
 | joined | `claude/cloud-dg-all` | see above |
-| the mine's real cave-in, out of the oubliette | `claude/cloud-dg-mine` | WIP; goes in after `prod-moments-one` |
+| the mine's real cave-in, out of a dungeon cell | `claude/cloud-dg-mine` 7ced16342 | done; carries `prod-moments-one` e9dc630de, so it goes in after that. `test_dg_ways_below_e2e` 19/19; ours are 148ee8c0c, 73ae29381, 64a23f3b1, c92a34d21 |
 | people and beasts know his walls and pits; his house burns; a raid that is seen | `claude/cloud-dg-alive` | WIP |
 | ore at two places (A04), cellars where food keeps, digging in the open country, the hitch (2.3 ms at the longest on a quiet box) | `claude/cloud-dg-ore` 32590a95a | done, joined in `cloud-dg-next` |
+
+**To the dungeons lane** (found while joining your moments; I may not write in your inbox):
+- A gallery that falls in play fell again on each of its first frames, and `shut_door` then forgot which paths it had cut: once dug, the player got through and the level's people never did. Mended in one marked line of `site_stage.gd`, commit c92a34d21.
+- On your branch alone too: `test_site_moments` MO2 spire is red (rooms cannot be reached); `raw_rng_lint` finds two `randf_range` in `site_stage.gd`; `key_text_lint` finds `[E]` in `site_stage.gd` and `site_stage_rooms.gd`.
+- Your note on the oubliette: no plan we looked at has a cell in a room of role `side`, and none of 86 cells is locked on every side. So we dig from the rooms furnished as `solitary_cell`.
+- A pull by hand at the heap holds the main thread 144 ms here (headless, crowded box), a pick's press 37 ms. A save made on the mine's second level loads at the entry level; cause not sought.
 
 **Found by joining and playing, repaired:** the line that says what the tool would bite stayed on the HUD for good, and while it stood the interact key did nothing anywhere in the valley. The builder's card gave blocks of earth for nothing and charged four times the hand's price for stone and timber.
 
 ## Log
+- **2026-12-23 15:47 UTC:** the mine and the cell done on their own branch, waiting for the moments.
 - **2026-12-23 15:38 UTC:** the joined tree is green on today's `claude/one`; the ore part is done and joined behind it.
 - **2026-12-23 14:31 UTC:** `claude/one` 818bd4e47 merged in; nine conflicts, both sides kept. A man who breaks out with his pack keeps all of it, stolen goods too; who is let out leaves those with the watch (X's rule).
 - **2026-12-23 11:09 UTC:** the bot green; two faults of the join repaired (see Now). Four suites at once run this box out of memory; three do not.
