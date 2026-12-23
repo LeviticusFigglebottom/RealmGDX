@@ -257,7 +257,7 @@ func _learn(slot: int, live: DbBossLive) -> String:
 			continue
 		vw.teleport_player(lv.player_actor, at[pid] as Vector3)
 		await _frames(3)
-		var prompt := lv.site_dungeon_prompt()
+		var prompt := lv.hud.prompt_text() if lv.hud.is_prompt_visible() else ""      # what the player reads, not what the scene knows
 		lv.action_context_interact()
 		await _frames(2)
 		print("     %s: \"%s\"" % [prompt, live.lines.back() if not live.lines.is_empty() else ""])
@@ -463,7 +463,7 @@ func _end_site(e: Dictionary) -> void:
 	var coin0 := DbBossEnd.purse(lv.session, lv.local_slot)
 	vw.teleport_player(lv.player_actor, pts[pid] as Vector3)
 	await _frames(3)
-	var prompt := lv.site_dungeon_prompt()
+	var prompt := lv.hud.prompt_text() if lv.hud.is_prompt_visible() else ""      # what the player reads, not what the scene knows
 	lv.action_context_interact()
 	await _frames(3)
 	var save := SiteDungeonSave.of(lv.session)

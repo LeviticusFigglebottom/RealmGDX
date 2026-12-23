@@ -53,7 +53,8 @@ static func text() -> Dictionary:
 static func own_body(rows: Array, plan: Dictionary, D: Dictionary = {}, known_species: Variant = null) -> Array:
 	var pk := boss_pack(plan)
 	var body := String(pick(plan, D).get("body", "")) if not pk.is_empty() else ""
-	if body == "" or not (known_species if known_species != null else species_ids()).has(body):
+	var known: Dictionary = known_species if known_species is Dictionary else species_ids()      # (workers run this: typed, op_lint)
+	if body == "" or not known.has(body):
 		return rows
 	var id := "%s#0" % SiteDungeonSave.pack_key(pk)
 	var out: Array = []

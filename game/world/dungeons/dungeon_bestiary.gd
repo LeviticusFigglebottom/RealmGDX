@@ -933,9 +933,20 @@ static func _loot_text(rec: Dictionary, loot: Dictionary) -> String:
 	for it: Variant in loot.get("items", []):
 		if it is ItemModel:
 			bits.append((it as ItemModel).display_name if (it as ItemModel).display_name != "" else String((it as ItemModel).base_id).replace("_", " "))
-	if bits.is_empty():
-		return "The %s falls. It carried nothing of worth." % String(rec.display_name).to_lower()
-	return "The %s falls. You take: %s." % [String(rec.display_name).to_lower(), ", ".join(bits)]
+	# cloud DB: the same thing several times over is said once with its number, and a lord by his name as it is written
+	var said: Array[String] = []
+	for b: String in bits:
+		if not said.has(b):
+			said.append(b)
+	for i in said.size():
+		var n := bits.count(said[i])
+		if n > 1:
+			said[i] = "%d × %s" % [n, said[i]]
+	var nm := String(rec.display_name)
+	var who := nm if rec.has("db_boss") and nm != nm.to_lower() else "The " + nm.to_lower()
+	if said.is_empty():
+		return "%s falls. It carried nothing of worth." % who
+	return "%s falls. You take: %s." % [who.left(1).to_upper() + who.substr(1), ", ".join(said)]
 
 
 # ------------------------------------------------------------------ tick
