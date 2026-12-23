@@ -21,3 +21,4 @@ SUMMARY: 10/11 PASS, 1 FAIL (104676 ms)
 
 ## Notes
 - test_valley_combat_encounters does not exist at e7513099 (GT3's finding): not run.
+- test_ws8_dungeon_occupants W3 (no live web cells) is not this branch's: red on a62d002e too (GT3, RES 024748_lead-one).
