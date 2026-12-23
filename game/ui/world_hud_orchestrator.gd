@@ -5114,7 +5114,7 @@ func ensure_cartography_sim() -> CartographySim:
 		var pid := (0x41 << 56) | (player_slot + 1)
 		cartography_sim.join_slot(player_slot, pid, "Surveyor_%d" % player_slot, 180, cult)
 		var start_g := _resolve_player_grid_coords()
-		cartography_sim.explore_step(player_slot, start_g.x, start_g.y, {"vantage": "valley"})
+		cartography_sim.explore_step(player_slot, start_g.x, start_g.y, {"vantage": "valley", "quiet": true})
 		var p_name := _last_place_name if _last_place_name != "" else "Valley Hamlet"
 		cartography_sim.place_pin(player_slot, start_g.x, start_g.y, "shelter", "%s Camp" % p_name, "Arrival beacon")
 		var watch_x := clampi(start_g.x + 4, 2, CartographySim.GRID_W - 3)

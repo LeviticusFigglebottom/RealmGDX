@@ -124,6 +124,17 @@ func _press(id: String) -> bool:
 	return ok
 
 
+## Where he and `cid` stand, whom he has met and all E could take there: for the failing row's sake.
+func _where_he_is(cid: String) -> String:
+	var me := v.player_actor.global_position
+	var a := life.candidate_body(cid)
+	var ids: Array = []
+	for t: Dictionary in v.interact_candidates():
+		ids.append("%s %.1f/%.1f" % [str(t.get("id", "?")), me.distance_to(t.get("pos", me)), float(t.get("reach", 0.0))])
+	return "met %s; he %s, %s %s; E could take: %s" % [ValleyFirstHour.of(v).met, me.snappedf(0.1), cid,
+		"nobody" if a == null else str(a.global_position.snappedf(0.1)), ", ".join(ids)]
+
+
 ## Walks (step) up to whoever waits as `cid` (or follows as `cid`) and presses E; true when E opened `want_id`'s card.
 func _go_and_e(cid: String, want_prefix: String) -> bool:
 	for _try in 4:
@@ -131,11 +142,15 @@ func _go_and_e(cid: String, want_prefix: String) -> bool:
 		if a == null:
 			return false
 		await LJ.walk_to(self, v, a.global_position, 1.2)          # step
+		var began := Time.get_ticks_msec()             # he stops before them: in the first hour words come a moment later
 		await _frames(2)
+		while String(v.interact_target().get("id", "")) != want_prefix + cid and Time.get_ticks_msec() - began < 1500:
+			await process_frame
 		if String(v.interact_target().get("id", "")) == want_prefix + cid:
 			break
 	if String(v.interact_target().get("id", "")) != want_prefix + cid:
 		print("  (E would use %s near %s)" % [str(v.interact_target().get("id", "nothing")), cid])
+		print("  (%s)" % _where_he_is(cid))
 		return false
 	await _key(KEY_E)
 	await _frames(4)
@@ -177,7 +192,6 @@ func _first_timer(cid: String) -> Dictionary:
 
 func _run() -> void:
 	var base_orphans := _orphans()
-	ValleyFirstHour.planted_no_pacing = true      # every companion's card is judged here; who may speak first is test_z_one_on_the_way's
 	var j: Dictionary = await LJ.begin(self, "fix_companions")
 	v = j.get("v")
 	if not bool(j.get("ok", false)):
