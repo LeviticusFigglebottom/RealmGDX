@@ -239,14 +239,18 @@ func _run() -> void:
 	await _end(j, base)
 
 
+## Trespass in Alden's house alone, by the night's mark HomeVisits.wake sets with each one: the test's straight walk there
+## goes through other people's homes, whose sleepers wake too.
 func _trespasses() -> int:
-	return v.session.deeds.log.filter(func(d: Dictionary) -> bool: return String(d.get("kind", "")) == "Trespass").size()
+	var all := v.session.deeds.log.filter(func(d: Dictionary) -> bool: return String(d.get("kind", "")) == "Trespass").size()
+	return all if (TownLifeLog.of(v.session).part(v.local_slot, HomeVisits.PART).get("woken", {}) as Dictionary).has(SITE) else 0
 
 
 ## In by the door's card and out by the doorway; how many deeds it made.
 func _visit() -> int:
-	var n := _trespasses()
 	await _go_door()
+	await _frames(40)
+	var n := _trespasses()
 	await _use()
 	await _card("home_visit")
 	await _frames(60)
