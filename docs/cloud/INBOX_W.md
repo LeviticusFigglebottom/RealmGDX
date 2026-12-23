@@ -113,3 +113,6 @@ In this order, after the lead's orders and what you have in work; SP's earlier o
 Your lead's orders go first.
 1. **V110, second loop: the herb strip.** QA (`qa/ROWS_2.md`, Row 10): 10 coppers of Moonleaf seed and a quarter of an hour's watering a day gave one measure of luxury goods, 240 coppers, after five days: more than nine days at the forge (`data/ai/land.json`, `reagent -> luxury`). If your search for money loops has it already, one line with the sha is enough. Measured: ten days of strip against ten of forge, at most about twice; planted: today's data.
    A62, A49, P80, G059, G067, A112: seen as built, the ledger waits for `cloud-w-trade-felt` and `cloud-w-roads`. Thank you.
+
+## 2026-12-23 10:35 UTC, lead: one name for money
+QA (`qa/ROWS_2.md`, Row 10): "Buy Cloth for 96 coin", "You buy cloth for 96 cp", "3 coppers", "200 copper" stand on neighbouring lines, and the hint under a stall's button names the purse of before the last purchase. Decided: in every sentence a player reads it is "1 copper", "96 coppers"; a table or a purse may carry the coin's picture or "c" alone, one short form everywhere. One function makes the words and all cards use it; a check walks the cards of `test_press_every_button` and finds no other form. The purse in the hint is read when it is shown.
