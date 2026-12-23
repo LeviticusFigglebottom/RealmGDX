@@ -121,8 +121,8 @@
   {
    "name": "horse_throws",
    "kind": "sfx",
-   "seconds": 1.4,
-   "prompt": "A horse rears, screams and comes down on her forefeet, no music",
+   "seconds": 1.0,
+   "prompt": "A horse bunches, screams and flings her rider off, saddle leather wrenched, no music",
    "category": "actor",
    "ext": "ogg",
    "generator": "tools/audio_synth/deed_sounds.py"
@@ -320,7 +320,7 @@
    "name": "hand_peg_1",
    "kind": "sfx",
    "seconds": 0.35,
-   "prompt": "A wooden peg is pushed home in a board, no music",
+   "prompt": "A thing is hung on a wooden peg and knocks the board, no music",
    "category": "dungeon",
    "ext": "ogg",
    "generator": "tools/audio_synth/deed_sounds.py"
@@ -329,7 +329,25 @@
    "name": "hand_peg_2",
    "kind": "sfx",
    "seconds": 0.35,
-   "prompt": "A wooden peg is pushed home in a board, no music",
+   "prompt": "A thing is hung on a wooden peg and knocks the board, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "hand_pipe",
+   "kind": "sfx",
+   "seconds": 1.6,
+   "prompt": "One great organ pipe speaks, made to be pitched from 0.6 to 1.7, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "hand_glass",
+   "kind": "sfx",
+   "seconds": 1.2,
+   "prompt": "A drinking glass rings, made to be pitched from 0.6 to 1.7, no music",
    "category": "dungeon",
    "ext": "ogg",
    "generator": "tools/audio_synth/deed_sounds.py"

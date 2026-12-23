@@ -5,7 +5,7 @@
 ## Asset inventory
 
 - Existing `sounds.json`: **146** entries (137 base cues after `_1`/`_2` variant folding): music 4, amb 20, loop 15, sfx 107
-- On-disk audio files (`--assets`): **1426** (missing: 0, orphan: 0)
+- On-disk audio files (`--assets`): **1428** (missing: 0, orphan: 0)
 - Requested `sound_requests.json`: **0** sounds — ; by priority: P1=0, P2=0, P3=0
 - Requested by category: 
 
