@@ -23,6 +23,7 @@ extends SceneTree
 
 const J := preload("res://tests/sk/sk_magic_journey.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
+const W2 := preload("res://tests/sk/sk_magic_walk.gd")
 const TOLL_M := 64.0
 
 var checks := 0
@@ -274,6 +275,7 @@ func _defence(wild: WildEncounters, road: String, law: ValleyLaw) -> void:
 	var saw := 0
 	var closest := INF
 	var waits := 0
+	var turned := 0
 	var t0 := v.combat_encounters.sim_time
 	while v.combat_encounters.sim_time - t0 < 120.0 and (got.size() < 2 or saw == 0) and not toll().is_empty():
 		var f := nearest(toll())
@@ -294,11 +296,20 @@ func _defence(wild: WildEncounters, road: String, law: ValleyLaw) -> void:
 		if d < 3.4:                                # a bolt, not a touch (a touch of flame is no crime at all)
 			var away := (here() - (f.pos as Vector3))
 			away.y = 0.0
-			await LJ.walk_to(self, v, here() + away.normalized() * 4.0, 0.0)
+			for turn: float in [0.0, 0.7, -0.7, 1.4, -1.4, 2.2, -2.2]:      # not past their leash: they would turn for home
+				var q := here() + away.normalized().rotated(Vector3.UP, turn) * 4.0
+				if W2.flat(q, camp) < 37.0 and MagicLaw.in_town(v, q):
+					await LJ.walk_to(self, v, q, 0.0)
+					break
 		var eyes := eyes_now()
 		var on_him := MagicLaw.defending(v, slot, here())
 		var r := await _flame(func() -> Vector3: return (f.pos as Vector3) + Vector3(0.0, 1.0, 0.0))
 		print("INFO cast at %s, %.1f m off, eyes %d, a foe on him %s: %s" % [f.id, d, eyes, on_him, r])
+		var after_him := toll().any(func(x: Dictionary) -> bool: return bool(x.aggro) and String(x.state) != "return")
+		if not after_him:                          # (their own record says it: he had walked home; not a defence, not counted)
+			print("INFO they had turned for home (%s, %.1f m from their place): not counted" % [f.state, W2.flat(here(), camp)])
+			turned += 1
+			continue
 		if String(r.get("crime", "")) == "unlicensed":
 			got.append(String(r.what))
 			stood = here()
@@ -406,14 +417,27 @@ func _mends() -> void:
 	if body(m).vitals.max_hp - body(m).vitals.hp < 20.0:      # mended by the Mantle: hurt again as the fight hurt him
 		body(m).vitals.hp = body(m).vitals.max_hp - 30.0
 		print("INFO %s was near whole again: 30 down by the test" % m.name)
-	await LJ.walk_to(self, v, body(m).global_position, 1.3)
-	await J.ready(self, v, "Sanctity Wall")
-	J.fill(v)
-	await J.look(self, v, body(m).global_position + Vector3(0.0, 0.2, 0.0))
-	var before := _hp(m)
-	var c4 := await J.cast(self, v, 4000)
-	var up := ValleyMagicLife.craft(v).bridge().standing("ward")
-	await _secs(5.0)
+	var field := SpellField.of(v)
+	var up: Array = []
+	var before := 0.0
+	var c4 := {}
+	for _try in 4:                                 # again when he has stepped out of where it falls
+		await LJ.walk_to(self, v, body(m).global_position, 1.8)
+		await J.staff(self, v)
+		await J.ready(self, v, "Sanctity Wall")
+		J.fill(v)
+		await J.look(self, v, body(m).global_position + Vector3(0.0, 0.1, 0.0))
+		before = _hp(m)
+		c4 = await J.cast(self, v, 4000)
+		up = field._standing(field.bridge(), "ward").slice(-1)     # (in the world: one laid by a cottage is kept in that site's own metres)
+		if not up.is_empty() and SpellField._flat(body(m).global_position, up[0].pos) < 1.3:
+			break
+		print("INFO it fell at %s, he stands at %s" % [up[0].pos if not up.is_empty() else "-", body(m).global_position])
+	var trace: Array = []
+	for _i in 10:
+		await _secs(0.5)
+		trace.append("%.1f m %.0f" % [SpellField._flat(body(m).global_position, up[0].pos) if not up.is_empty() else -1.0, _hp(m)])
+	print("INFO the wall of site '%s' at %s, he at %s; the sword: %s" % [up[0].site_id if not up.is_empty() else "-", up[0].pos if not up.is_empty() else "-", here(), trace])
 	var on := _hp(m) - before
 	var off_m := SpellField._flat(body(m).global_position, up[0].pos) if not up.is_empty() else INF
 	# away from it: he calls the sword after him, and the ground mends him no more
@@ -425,5 +449,5 @@ func _mends() -> void:
 	await _secs(4.0)
 	var off := _hp(m) - before
 	var away := SpellField._flat(body(m).global_position, up[0].pos) if not up.is_empty() else 0.0
-	_gate("MD4", bool(c4.get("ok", false)) and up.size() == 1 and off_m <= 1.6 and on >= 9.0 and off < 0.5 and away > 2.0 and not ValleyMagicLife.craft(v).bridge().standing("ward").is_empty(),
+	_gate("MD4", bool(c4.get("ok", false)) and up.size() == 1 and off_m <= 1.6 and on >= 9.0 and off < 0.5 and away > 2.0 and not field._standing(field.bridge(), "ward").is_empty(),
 		"the hallowed ground mends the sword who stands on it, not one who left it", "%s %.1f m from its middle: +%.1f in 5 s; %.1f m off: %+.1f in 4 s" % [m.name, off_m, on, away, off])

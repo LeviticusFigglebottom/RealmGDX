@@ -138,6 +138,11 @@ func _cast(b: WildBestiary, r: Dictionary, spell: String, lo: float, hi: float) 
 		await _stand(b, r, (lo + hi) * 0.5, tried)
 		J.fill(v)
 		await J.look(self, v, b.cell_to_world(r.cell) + Vector3(0.0, b._height_of(r) * 0.55, 0.0))
+		if v.player_ctrl.is_locked() and v.player_ctrl.lock.target_id != String(r.id):
+			await J.press(self, &"lock_on")
+		if not v.player_ctrl.is_locked():          # he keeps it before him, as a player fights
+			await J.press(self, &"lock_on")
+			await J.frames(self, 6)
 		hits.clear()
 		await J.cast(self, v, 4000)
 		var end := Time.get_ticks_msec() + 2500
@@ -146,7 +151,10 @@ func _cast(b: WildBestiary, r: Dictionary, spell: String, lo: float, hi: float) 
 				if String(h.target_id) == String(r.id) and String(h.source) in [SpellField.SRC_HIT, SpellField.SRC_SPREAD]:
 					return h
 			await process_frame
-		print("INFO %s missed %s at %.1f m (%s)" % [spell, r.id, W.flat(b.cell_to_world(r.cell), here()), field.last])
+		var shot := v._solve_shot(34.0, 0.0, 0.4)
+		print("INFO %s missed %s at %.1f m (%s); locked %s, it stands %s (%s, r %.2f h %.2f), aim %s from %s, bolt met %s" % [spell, r.id, W.flat(b.cell_to_world(r.cell), here()), field.last.form,
+			v.player_ctrl.lock.target_id, b.cell_to_world(r.cell), (r.ai as MonsterAI).state, float(r.radius), b._height_of(r), shot["aim_point"], shot["muzzle"],
+			(v.last_projectile_fired.get("projectile") as RangedArrowProjectile).last_hit_info.get("position", "-") if is_instance_valid(v.last_projectile_fired.get("projectile")) else "-"])
 	return {}
 
 
@@ -241,7 +249,8 @@ func _flame(b: WildBestiary) -> void:
 func _frost(b: WildBestiary) -> void:
 	var r := _near(b)
 	_alone(b, r)
-	await _secs(b, 5.5)                            # what burns on it has burnt out
+	_whole(r)
+	await _secs(b, 5.5)                            # what burns on it burns out
 	_whole(r)
 	var h := await _cast(b, r, "Frost Fan", 1.8, 3.2)
 	var chilled := field.has_status(String(r.id), "chilled")
@@ -255,6 +264,7 @@ func _rot(b: WildBestiary) -> void:
 	_whole(r)
 	_alone(b, r)
 	var bare := await _cast(b, r, "Flame", 7.0, 12.0)
+	_whole(r)
 	await _secs(b, 5.5)
 	_whole(r)
 	var rot := await _cast(b, r, "Rot Dart", 6.0, 12.0)
