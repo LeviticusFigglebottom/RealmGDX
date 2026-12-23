@@ -241,6 +241,7 @@ func _rebuild_subsystems(seed_val: int) -> void:
 	_register_session_subsystems()
 	DungeonBarrowSave.register(self)  # WS8b: the barrow's occupants (DUNG), applied when ValleyWorld mounts the barrow
 	OrientationLine.register(self)  # prod-quest: the orientation questline "The Road In" (PLYR, per slot)
+	RegionLay.register(self)  # what the country was laid from, kept with the save (TRVL "region_lay")
 	SiteDungeonSave.register(self)  # site dungeons: per-site + per-slot state (DUNG "site_dungeons")
 	_bind_theme_exchange()  # B5: the rebuilt market follows the theme's exchange rule
 	site_dungeon_roster = {}
@@ -3795,11 +3796,11 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		if _session.weather_sim != null:
 			out["weather_state"] = _session.weather_sim.export_state_dict(true)
 		if _session.m9_world != null and not _session.m9_world.active_slots().is_empty():
-			out["m9_world_json"] = _session.m9_world.save_json()
+			out["m9_world_json"] = RealmRng.json_text(_session.m9_world.to_dict(true))
 		if _session.m9_spell_bridge != null:
-			out["m9_bridge_json"] = RealmRng.canonical_json(_session.m9_spell_bridge.export_state_dict())
+			out["m9_bridge_json"] = RealmRng.json_text(_session.m9_spell_bridge.export_state_dict())
 		if _session.livelihoods != null and not _session.livelihoods.slot_ids().is_empty():
-			out["livelihoods_json"] = RealmRng.canonical_json(_session.livelihoods.export_state_dict())
+			out["livelihoods_json"] = RealmRng.json_text(_session.livelihoods.export_state_dict())
 		if _session.maritime_sim != null:
 			out["maritime_state"] = _session.maritime_sim.export_state_dict(true)
 		elif not _session._staged_maritime_state.is_empty():

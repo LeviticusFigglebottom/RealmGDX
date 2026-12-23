@@ -1905,6 +1905,47 @@ func nudge_target(id: String, delta: Vector3) -> void:
 		actor.global_position = p
 
 
+## Thrown off his feet by something he cannot stand against (a couched lance at the gallop): down for `secs`, or for good if
+## the blow has killed him, and `metres` along `way`, short of a wall. False: he keeps his feet (a beast, a straw man, one
+## taller than THROWN_MAX_M): he reels.
+const THROWN_MAX_M := 2.2
+const THROWN_REEL_S := 1.2
+func throw_down(id: String, way: Vector3, metres: float, secs := 2.9) -> bool:
+	var t: Dictionary = _targets_by_id.get(id, {})
+	if t.is_empty() or String(t.get("kind", "")) == "dummy" or String(t.get("state", "")) in ["yielded", "parted"]:
+		return false
+	var standing := bool(t.get("alive", false))
+	if t.get("actor", null) == null or float(t.get("height", 1.7)) > THROWN_MAX_M:
+		if standing:
+			_stagger_target(t, THROWN_REEL_S)
+		return false
+	if standing:
+		_stagger_target(t, secs)
+	t["thrown_left"] = metres
+	t["thrown_way"] = Vector3(way.x, 0.0, way.z).normalized()
+	return true
+
+
+func _tick_thrown(f: Dictionary, dt: float) -> void:
+	var left := float(f.get("thrown_left", 0.0))
+	if left <= 0.0:
+		return
+	var way: Vector3 = f["thrown_way"]
+	var go := minf(left, maxf(left, 0.25) * 8.0 * dt)
+	var p: Vector3 = f["pos"]
+	var chest := p + Vector3(0.0, 0.8, 0.0)
+	if is_inside_tree() and HitSweeper.world_blocks(get_world_3d().direct_space_state, chest, chest + way * (go + 0.5)):
+		f["thrown_left"] = 0.0
+		return
+	f["thrown_left"] = left - go
+	p += way * go
+	p.y = _ground_y(p.x, p.z, p.y)
+	f["pos"] = p
+	var actor := f.get("actor", null) as EncounterActor
+	if actor != null and is_instance_valid(actor):
+		actor.global_position = p
+
+
 ## P3: a riposte ends the opening it punished: the target stops reeling within `left` seconds.
 func cut_stagger(id: String, left: float) -> void:
 	var t: Dictionary = _targets_by_id.get(id, {})
@@ -1952,6 +1993,7 @@ func tick_encounters(
 
 	# 2. Step Humanoid Fighters (Ser Aldric + 3 Watchtower Bandits) with <= 95 m culling
 	for f: Dictionary in _fighters:
+		_tick_thrown(f, safe_dt)
 		if not bool(f["alive"]):
 			_tick_corpse(f, safe_dt)
 			continue

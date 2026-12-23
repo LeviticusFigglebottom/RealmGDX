@@ -122,12 +122,15 @@ func build() -> void:
 			var h: Vector3i = d.hinge
 			for j in range(0, int(d.w) + 1):
 				_mark(&"g", Vector2i(h.x, h.z - j), 1, false)
+				_leaf.append(Vector2i(h.x, h.z - j))
 	# 3. Stairs.
 	if fl.has(&"u"):
 		_stairs()
 	_rescan(&"g", Rect2i(gx0, gz0, gw, gd))
 	if fl.has(&"u"):
 		_rescan(&"u", Rect2i(gx0, gz0, gw, gd))
+	if plan.interior.has("clear"):
+		_keep_open(int(plan.interior["clear"]))
 	for f: StringName in fl:
 		_baseline(f)
 	# 4. Furniture.
@@ -301,6 +304,12 @@ func _count(seen: PackedByteArray, r: Rect2i) -> int:
 
 func _baseline(f: StringName) -> void:
 	var seen := _reach(f, fl[f].walk)
+	if f == &"g" and plan.interior.has("way"):
+		var cov := _wide(fl.g.walk, int(plan.interior["way"]))
+		for i in (fl.g.targets as Array).size():
+			var kd: StringName = fl.g.kinds[i]
+			if (kd == &"hearth" or kd == &"stair_foot" or kd == &"door_front") and (fl.g.targets[i] as Array).any(func(p: Vector2i) -> bool: return _served(cov, p)):
+				_wide_need.append(fl.g.targets[i])
 	for k: String in fl[f].rooms:
 		fl[f].base[k] = _count(seen, fl[f].rooms[k])
 
@@ -327,6 +336,145 @@ func _ok(f: StringName, cells: Array, extra_targets: Array = []) -> bool:
 		# 0.75 m2 of capsule centres in a room, 0.5 m2 in an outshot store) where the room has it to give.
 		var need := maxi(int(b * KEEP_ROOM), mini(128 if k == "lean" else 192, int(b * 0.6)))
 		if b > 0 and _count(seen, F.rooms[k]) < need:
+			return false
+	if f == &"g" and plan.interior.has("way"):
+		return _wide_ok(walk, extra_targets if _bed_now else [])
+	return true
+
+
+## The main room's open floor (region houses: plan.interior "clear"): the largest square up to n voxels a side with floor under
+## it and nothing on it, nearest the hearth. No piece is set there; what goes in goes round it, against the walls.
+func _keep_open(n: int) -> void:
+	var F: Dictionary = fl.g
+	var r: Rect2i = (F.rooms.main as Rect2i).intersection(Rect2i(gx0, gz0, gw, gd))
+	var free: PackedByteArray = F.walk
+	var full: PackedByteArray = F.occ
+	var pre := _sums(func(i: int) -> int: return 1 if free[i] == 1 and full[i] != 1 else 0)
+	var to := Vector2(r.get_center())
+	for k in (F.kinds as Array).size():
+		var kd: StringName = F.kinds[k]
+		if kd == &"hearth":
+			to = Vector2(F.targets[k][0])
+	while n >= 24:
+		var best := Vector2i(-1, -1)
+		var bd := INF
+		for z in range(r.position.y, r.end.y - n + 1):
+			for x in range(r.position.x, r.end.x - n + 1):
+				if _sum(pre, x, z, n) == n * n:
+					var dd := (Vector2(x, z) + Vector2(n, n) * 0.5).distance_to(to)
+					if dd < bd:
+						bd = dd
+						best = Vector2i(x, z)
+		if best.x >= 0 or bd < INF:
+			for z2 in n:
+				for x2 in n:
+					_mark(&"g", best + Vector2i(x2, z2), 2, false)
+			c.anchors[&"open_floor"] = [Rect2i(best, Vector2i(n, n))]
+			notes.append("open floor %d at %s" % [n, best])
+			return
+		n -= 2
+	notes.append("open floor: none")
+
+
+func _has_square(pre: PackedInt32Array, n: int) -> bool:
+	var r: Rect2i = (fl.g.rooms.main as Rect2i).intersection(Rect2i(gx0, gz0, gw, gd))
+	for z in range(r.position.y, r.end.y - n + 1):
+		for x in range(r.position.x, r.end.x - n + 1):
+			if _sum(pre, x, z, n) == n * n:
+				return true
+	return false
+
+
+func _sums(on: Callable) -> PackedInt32Array:
+	var pre := PackedInt32Array()
+	pre.resize((gw + 1) * (gd + 1))
+	for z in gd:
+		var row := 0
+		for x in gw:
+			row += int(on.call(z * gw + x))
+			pre[(z + 1) * (gw + 1) + x + 1] = pre[z * (gw + 1) + x + 1] + row
+	return pre
+
+
+## The sum over an n x n square whose first cell is world column (x, z).
+func _sum(pre: PackedInt32Array, x: int, z: int, n: int) -> int:
+	var a := x - gx0
+	var b := z - gz0
+	return pre[(b + n) * (gw + 1) + a + n] - pre[b * (gw + 1) + a + n] - pre[(b + n) * (gw + 1) + a] + pre[b * (gw + 1) + a]
+
+
+## The floor a square of `w` voxels can be walked over from the front door: the ways that wide. 1 where such a square covers.
+func _wide(walk0: PackedByteArray, w: int) -> PackedByteArray:
+	var walk := walk0.duplicate()
+	for lf: Vector2i in _leaf:
+		for e in 2:
+			if _in(lf + Vector2i(e, 0)):
+				walk[_i(lf + Vector2i(e, 0))] = 0
+	var pre := _sums(func(i: int) -> int: return walk[i])
+	var out := PackedByteArray()
+	out.resize(gw * gd)
+	var seen := PackedByteArray()
+	seen.resize(gw * gd)
+	var s: Vector2i = fl.g.seed
+	var q := PackedInt32Array()
+	var bd := 1 << 30
+	var at := -1
+	for dz in range(-w - 6, 7):
+		for dx in range(-w - 6, 7):
+			var p := s + Vector2i(dx, dz)
+			if p.x < gx0 or p.y < gz0 or p.x + w > gx0 + gw or p.y + w > gz0 + gd or _sum(pre, p.x, p.y, w) != w * w:
+				continue
+			var d2 := absi(2 * dx + w) + absi(2 * dz + w)
+			if d2 < bd:
+				bd = d2
+				at = _i(p)
+	if at < 0:
+		return out
+	q.append(at)
+	seen[at] = 1
+	var h := 0
+	while h < q.size():
+		var i := q[h]
+		h += 1
+		var x := i % gw
+		var z := i / gw
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var xx := x + d.x
+			var zz := z + d.y
+			if xx < 0 or zz < 0 or xx + w > gw or zz + w > gd or seen[zz * gw + xx] == 1 or _sum(pre, xx + gx0, zz + gz0, w) != w * w:
+				continue
+			seen[zz * gw + xx] = 1
+			q.append(zz * gw + xx)
+	# what the squares cover: a running count down and across
+	for z2 in gd:
+		for x2 in gw:
+			if seen[z2 * gw + x2] == 1:
+				for e in w:
+					out[z2 * gw + x2 + e] = 1
+	for x3 in gw:
+		var left := 0
+		if x3 == 0:
+			_col = out.duplicate()
+		for z3 in gd:
+			if _col[z3 * gw + x3] == 1:
+				left = w
+			if left > 0:
+				out[z3 * gw + x3] = 1
+				left -= 1
+	return out
+
+
+var _bed_now := false
+var _leaf: Array[Vector2i] = []      # where the open door's leaf stands: hung after the furniture, a wall to a way
+var _col := PackedByteArray()
+var _wide_need: Array = []           # targets that had a wide way before any furniture
+
+
+## Do the hearth, the stair foot and the beds of the main room keep a way `way` wide from the door?
+func _wide_ok(walk: PackedByteArray, more: Array) -> bool:
+	var cov := _wide(walk, int(plan.interior["way"]))
+	for alts: Array in _wide_need + more:
+		if not alts.any(func(p: Vector2i) -> bool: return _served(cov, p)):
 			return false
 	return true
 
@@ -698,7 +846,14 @@ func _stair_score(s: Dictionary) -> float:
 						break
 		if hit:
 			crossed += 1
-	return (g + u * 1.2) * (1.0 + (0.15 if float(s.t) == 5 else 0.0) + (0.1 if float(s.W) >= 12 else 0.0)) / (1.0 + 0.03 * crossed)
+	var room := 1.0
+	if plan.interior.has("clear"):
+		# A region house keeps its open floor: a flight that would stand in it is a last resort.
+		var need := int(plan.interior["clear"])
+		var occ: PackedByteArray = fl.g.occ
+		if not _has_square(_sums(func(i: int) -> int: return 1 if walk[i] == 1 and occ[i] != 1 else 0), need):
+			room = 0.3
+	return room * (g + u * 1.2) * (1.0 + (0.15 if float(s.t) == 5 else 0.0) + (0.1 if float(s.W) >= 12 else 0.0)) / (1.0 + 0.03 * crossed)
 
 
 func _build_stair(s: Dictionary, G: int, U: int) -> void:
@@ -816,6 +971,8 @@ func _furnish() -> void:
 			_table_group(&"g", &"main", rich, poor)
 	if notes[-1] == "table g: no place":
 		_table_group(&"g", &"main", rich, true, true)   # a small table for two, then
+	if plan.interior.has("clear") and notes[-1].begins_with("table g: no place"):
+		_wall_table_any(&"g", &"main", poor)             # the open floor is kept: the table goes to a wall
 	# Storage and washing by the beds.
 	_wall(sleep_f, sleep_room, 14, 10, 11, _chest, &"chest", _far_from_door(sleep_f))
 	if not poor:
@@ -1014,8 +1171,11 @@ func _wall(f: StringName, room: StringName, w: int, dep: int, h: int, draw: Call
 		# A piece no higher than a step is walked over (a rug, a low crate), but nobody walks over a bed:
 		# a straw pallet (3 high) laid across the way to 2062's double bed left that bed's use point on it.
 		var blocks := h > STEP or String(kind).begins_with("bed")
+		_bed_now = String(kind).begins_with("bed") and room == &"main"
 		if not _ok(f, cells if blocks else [], [cd[5]]):
 			continue
+		if _bed_now:
+			_wide_need.append(cd[5])
 		var o: Vector2i = cd[1]
 		var a: Vector2i = cd[2]
 		var d: Vector2i = cd[3]
@@ -1297,8 +1457,12 @@ func _lights(two: bool) -> void:
 						if vol.get_voxel(x + dx, y, z) == 0:
 							vol.set_voxel(x + dx, y, z, c._timber(x + dx, y, z, false))
 			kit.lantern(Vector3i(x, yb - 1, _table_top.z), maxi(1, yb - 1 - (G + 32) - 7))
-			kit.herbs(Vector3i(x, yb - 1, c.z0 + 4), 3)
-			kit.garlic(Vector3i(x + 1, yb - 1, c.z1 - 4))
+			if plan.interior.has("way"):              # region houses: low things hang over the table, never over a way
+				kit.herbs(Vector3i(x, yb - 1, _table_top.z - 5), 1)
+				kit.garlic(Vector3i(x + 1, yb - 1, _table_top.z + 4))
+			else:
+				kit.herbs(Vector3i(x, yb - 1, c.z0 + 4), 3)
+				kit.garlic(Vector3i(x + 1, yb - 1, c.z1 - 4))
 
 
 # ---------- pieces (local frame: o front-left-bottom, a along, d toward the wall, k up) ----------
