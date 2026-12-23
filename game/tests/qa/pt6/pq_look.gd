@@ -90,6 +90,7 @@ func _run() -> void:
 			"part": part = kv[1]
 			"preset": preset = kv[1]
 	DirAccess.make_dir_recursive_absolute(out)
+	root.scaling_3d_scale = 0.6            # the software renderer's time; page and HUD stay sharp
 	p = PT.new(self, "pq_look")
 	var tmp := OS.get_user_data_dir().path_join("look_" + part)
 	DirAccess.make_dir_recursive_absolute(tmp)
