@@ -1,7 +1,9 @@
-# Result 1223_132051_worldgen (part, 4 to come, 13:26 UTC, by GT3)
+# Result 1223_132051_worldgen (part, 5 to come, 13:27 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 730700ce4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Two names are not on 730700ce, nor on the worldgen, look, nature and pc-one branches I looked through: test_voxel_water and test_mat_surface.** For the first I run test_water (game/world/water/tests), the nearest there is. If the two are new, they have not been pushed.
+
+**test_home_land_climate does not parse on 730700ce:** line 111, `var on_ice := hit.get("collider") == ice`, "Cannot infer the type of on_ice". It wants `var on_ice: bool = ...`. The plant=thin run would end the same way and is not started. Rows named REPAIRED_COPY are the same file with only that line changed, a scratch copy of mine that is not committed.
 
 0 pass, 1 not; SCRIPT ERROR 1; leaks at exit: none
 
