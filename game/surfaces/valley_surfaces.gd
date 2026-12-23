@@ -312,6 +312,52 @@ func sell_price(good: StringName, market_id: StringName = &"") -> int:
 ## Cloud SK: what `player_slot` pays a unit: the board's price (with the council's relief) x the slot's trade perk,
 ## never under the board's floor (MIN_PRICE_MULT_BP of the base) nor over the board's price.
 func buy_price_for(player_slot: int, good: StringName, market_id: StringName = &"") -> int:
+	var unit := _own_buy_price(player_slot, good, market_id)
+	var bp := deal_at_counter(player_slot, "buy") if market_id == &"" else BP
+	if bp == BP:
+		return unit
+	# Never within a tenth of what the stalls pay him for it: talk makes no coin by itself.
+	@warning_ignore("integer_division")
+	var least := (sell_price_for(player_slot, good) * 11 + 9) / 10
+	return maxi(1, maxi(mini(unit, least), roundi(float(unit) * bp / BP)))
+
+
+## Cloud W (ValleyHaggle): the counter each slot stands at, {slot: [keeper, day]}; not saved (the stall's card sets it).
+var counters: Dictionary = {}
+
+
+func stand_at_counter(player_slot: int, keeper: int, day: int) -> void:
+	counters[player_slot] = [keeper, day]
+
+
+## What slot and keeper struck today: {day, side ("buy" | "sell"), bp}; {} when nothing, or on another day.
+func deal_with(player_slot: int, keeper: int, day: int) -> Dictionary:
+	if not _players.has(player_slot):
+		return {}
+	var d: Dictionary = (_players[player_slot].get("deals", {}) as Dictionary).get(str(keeper), {})
+	return d if int(d.get("day", -1)) == day else {}
+
+
+func strike_deal(player_slot: int, keeper: int, day: int, side: String, bp: int) -> void:
+	if not _players.has(player_slot):
+		return
+	var all: Dictionary = _players[player_slot].get("deals", {})
+	for k: Variant in all.keys():      # a deal is for its day
+		if int((all[k] as Dictionary).get("day", -1)) != day:
+			all.erase(k)
+	all[str(keeper)] = {"day": day, "side": side, "bp": bp}
+	_players[player_slot]["deals"] = all
+
+
+func deal_at_counter(player_slot: int, side: String) -> int:
+	var c: Array = counters.get(player_slot, [])
+	if c.is_empty():
+		return BP
+	var d := deal_with(player_slot, int(c[0]), int(c[1]))
+	return int(d.get("bp", BP)) if String(d.get("side", "")) == side else BP
+
+
+func _own_buy_price(player_slot: int, good: StringName, market_id: StringName) -> int:
 	var unit := buy_price(good, market_id)
 	if skill_book == null or not skill_book.has_slot(player_slot):
 		return unit
@@ -326,12 +372,14 @@ func buy_price_for(player_slot: int, good: StringName, market_id: StringName = &
 ## tenths of what the same slot would pay for it (no loop of buying and selling can make coin from the one purse).
 func sell_price_for(player_slot: int, good: StringName, market_id: StringName = &"") -> int:
 	var unit := sell_price(good, market_id)
-	if skill_book == null or not skill_book.has_slot(player_slot):
+	var m := skill_book.fx(player_slot, "trade.sell_mult") if skill_book != null and skill_book.has_slot(player_slot) else 1.0
+	if market_id == &"":
+		m *= float(deal_at_counter(player_slot, "sell")) / BP
+	if m == 1.0:
 		return unit
-	var m := skill_book.fx(player_slot, "trade.sell_mult")
-	if m <= 1.0:
-		return unit
-	return maxi(unit, mini(roundi(float(unit) * m), (buy_price_for(player_slot, good, market_id) * 9) / 10))
+	if m < 1.0:
+		return maxi(1, roundi(float(unit) * m))
+	return maxi(unit, mini(roundi(float(unit) * m), (_own_buy_price(player_slot, good, market_id) * 9) / 10))
 
 
 ## What a stall whose board stands at `mult_bp` for `good` would pay `player_slot`: sell_price_for's rule for a market that
@@ -1008,6 +1056,7 @@ func slot_to_dict(player_slot: int) -> Dictionary:
 		"map_discovered": disc_out,
 		"map_pins": pins_out,
 		"journal": journal_out,
+		"deals": (p.get("deals", {}) as Dictionary).duplicate(true),
 		"slot_meta": {
 			"joined": int(row.get("joined", 0)),
 			"focus_province": int(row.get("focus_province", 0)),
@@ -1277,6 +1326,7 @@ func restore_slot_from_dict(slot_i: int, pd: Dictionary) -> void:
 		map_discovered = disc,
 		map_pins = pins,
 		journal = journal,
+		deals = _read_deals(pd.get("deals", {})),
 	}
 
 	var nst: Dictionary = needs.call(&"ensure_slot", slot_i)
@@ -1291,6 +1341,16 @@ func restore_slot_from_dict(slot_i: int, pd: Dictionary) -> void:
 		nst["shiver_cooldown"] = float(nd.get("shiver_cooldown", 0.0))
 		nst["shiver_count"] = int(nd.get("shiver_count", 0))
 		nst["last_bark"] = String(nd.get("last_bark", ""))
+
+
+static func _read_deals(raw: Variant) -> Dictionary:
+	var out := {}
+	for k: Variant in (raw as Dictionary if raw is Dictionary else {}):
+		var d: Variant = (raw as Dictionary)[k]
+		if d is Dictionary and String((d as Dictionary).get("side", "")) in ["buy", "sell"]:
+			out[str(k)] = {"day": int((d as Dictionary).get("day", -1)), "side": String((d as Dictionary)["side"]),
+				"bp": clampi(int((d as Dictionary).get("bp", BP)), 5000, 15000)}
+	return out
 
 
 # ---------- deterministic hashing & replay ----------

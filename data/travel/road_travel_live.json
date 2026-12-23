@@ -71,6 +71,18 @@
     "grain_dear_at_bp": 25000, "grain_dear": "\"I know what I am asking for grain,\" says %s. \"There is next to none in the town, and folk are going without.\"", "sells_max": 5,
     "deals_in": "Deals in %s."
   },
+  "haggle": {
+    "doc": "Cloud W: haggling at a stall (game/scenes/valley/valley_haggle.gd; the rules are data/dialogue/attitudes.json haggle). offers: shares (bp) of the board's price the player can name; for his own goods the same share the other way round (nine tenths of what the keeper would ask is a ninth more for you). floor_min_bp / floor_max_bp bound the lowest a keeper takes; sour_bp is what one who broke off asks for the day; sell_most_bp is the most he pays over the board. A dealt price never falls to within a tenth of what the stalls pay (ValleySurfaces.buy_price_for).",
+    "offers": [9000, 8000, 7000, 5000], "floor_min_bp": 8000, "floor_max_bp": 9600, "sour_bp": 10500, "sell_most_bp": 11500,
+    "row": "Haggle with %s", "row_hint": "Once a day: prices down, or the pay for your goods up.",
+    "row_done": "%s and you have settled for today.", "row_sour": "%s will not bargain with you again today.",
+    "title": "Haggling with %s", "ask_buy": "%s asks %s for %s.", "ask_sell": "%s gives %s for your %s.",
+    "turn_buy": "Talk the prices down", "turn_sell": "Talk up the pay for your goods",
+    "offer_buy": "Offer %s", "offer_sell": "Ask for %s", "take": "Agree to %s", "leave": "Leave it at that",
+    "patience": ["There is no patience left.", "One more word is all you will get.", "There is time to talk.", "Nobody here is in a hurry."],
+    "deal_buy": "For today everything here is %s in the hundred cheaper to you.", "deal_sell": "For today your goods fetch %s in the hundred more here.",
+    "plain": {"haggle.open": "\"What will it be?\"", "haggle.insult": "\"Is that a joke?\"", "haggle.lowball": "\"Too low. Try again.\"", "haggle.counter": "\"Meet me halfway.\"", "haggle.accept": "\"Done.\"", "haggle.walkout": "\"We are done here.\""}
+  },
   "words": {
     "trip_offer": "Take the road to {to} ({km} km, {hours} h)",
     "trip_offer_hint": "The clock runs {hours} hours on; road risk {risk}%. News waits at the other end.",
