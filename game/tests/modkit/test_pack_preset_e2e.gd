@@ -3,7 +3,8 @@ extends SceneTree
 ## journey begins in it from the Title by real key events (themes/tests/camp_drive.gd).
 ##   S1  without the mod New Journey shows the game's six
 ##   S2  with it the seventh stands beside them, with its own name and line, and is chosen and begun by arrows and Enter
-##   S3  the world is the preset's: its own rules and those it inherits, in the new journey and after F5 and Continue
+##   S3  the world is the preset's: its own rules and those it inherits, in the new journey and after F5 and F9 (Continue is
+##       S7's: every valley with a pack on is built cold and holds gigabytes, so this suite opens two, not three)
 ##   S4  the game's own six are as they were; a pack cannot change one of them (planted: refused with words)
 ##   S5  broken presets (planted: unreadable, a rule that does not exist, a value out of its list, no name, a missing
 ##       parent) are not offered, the page says of each what is wrong, and the seven that are right can still be begun
@@ -129,15 +130,13 @@ func _go() -> void:
 	await d.shut()
 	await d.tap(KEY_F5)
 	await d.frames(30)
-	await d.tap(KEY_ESCAPE)
-	await d.until(func() -> bool: return d.v.pause_menu.visible, 5.0)
-	await d.press_named(d.v.pause_menu, "MainMenuButton")
-	await d.until(func() -> bool: return not (d.launcher.active_world is LivingValley), 60.0)
+	d.v.session.game_session.config_overrides = {}
 	_forget_rules()
-	var back := await d.continue_journey()
-	u.check(back, "S3: Continue brings it back")
-	if back:
-		_has_rules("S3: Continue", doc)
+	await d.tap(KEY_F9)
+	await d.until(func() -> bool: return not d.v.session.game_session.config_overrides.is_empty(), 90.0)
+	await d.frames(20)
+	_has_rules("S3: F5 and F9", doc)
+	var back := false
 	d.launcher.return_to_menu()
 	await d.frames(4)
 	await _close()

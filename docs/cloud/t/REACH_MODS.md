@@ -120,4 +120,4 @@ a mod's kind is planned anew from what is there, so with the mod off that place 
 offered while the page is first drawn under the default setting; choosing the setting draws it anew.
 
 **To photograph:** New Journey with the seventh card (1080p and 2560x1080), and the same page with a broken preset's line;
-the peat cutting's mouth and first room with `REALM_REGION=1`, seed 1 (the slot and place are printed by the test).
+the peat cutting's mouth and first room with `REALM_REGION=1`, seed 1 (slot 2, the abandoned mine at about (-600, -670), "The Quiet Diggings").
