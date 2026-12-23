@@ -7158,6 +7158,24 @@
       "live": true,
       "staged": true,
       "reach": "chronicle"
+    },
+    {
+      "key": "politics.war_levy_floor_share",
+      "type": "float",
+      "default": 0.0,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "A ruler's war: the share of a realm's people a declared war calls out at the least, between 40 and 120 hands. 0: at least 40, whatever its size.",
+      "range": [
+        0.0,
+        0.3
+      ],
+      "live": true,
+      "staged": true,
+      "reach": "chronicle"
     }
   ],
   "rng_streams": [

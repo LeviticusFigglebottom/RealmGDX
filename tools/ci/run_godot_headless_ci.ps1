@@ -458,7 +458,13 @@ $godotSuites = @(
     # Cloud U war (AUDIT_2 #1): a declared war from New Journey: price, march, battle, terms; win, stay, lose; F5/F9 (about 8 min).
     # Cloud U war: the decree desk and the realm battle chain onto the command bus once each, in any order (seconds).
     @{ Name = "test_sink_chain"; Script = "res://tests/war/test_sink_chain.gd" },
-    @{ Name = "test_war_campaign_journey"; Script = "res://tests/war/test_war_campaign_journey.gd" },
+    @{ Name = "test_war_march"; Script = "res://tests/war/test_war_march.gd" },
+    @{ Name = "test_war_stay"; Script = "res://tests/war/test_war_stay.gd" },
+    @{ Name = "test_war_recall"; Script = "res://tests/war/test_war_recall.gd" },
+    @{ Name = "test_war_lose"; Script = "res://tests/war/test_war_lose.gd" },
+    @{ Name = "test_war_walls"; Script = "res://tests/war/test_war_walls.gd" },
+    @{ Name = "test_siege_host"; Script = "res://tests/war/test_siege_host.gd" },
+    @{ Name = "test_siege_town"; Script = "res://tests/war/test_siege_town.gd" },
     # Cloud U: Rule a Realm offers three crowns of the living world: the picker (5 seeds), the menu, a journey each.
     @{ Name = "test_three_crowns"; Script = "res://tests/war/test_three_crowns.gd" },
     # Cloud CT: town life, pure (catalogue, plan, hours, crises, the restock loop, prices in the band, acts, save; planted faults).

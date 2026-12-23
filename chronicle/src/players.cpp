@@ -661,6 +661,7 @@ void resolve_directive_params(World& w, const Knobs& k) {
     P.war_tribute = fx_clamp(k.fixed(KnobId::politics_war_tribute_share, F(1, 10)), 0, F(3, 10));
     P.war_answer_max = std::clamp<i32>(fx_floor(k.fixed(KnobId::politics_war_answer_max, fx_from_int(2))), 0, 6);
     P.war_siege_days = std::clamp<i32>(fx_floor(k.fixed(KnobId::politics_war_siege_days, fx_from_int(6))), 1, 360);
+    P.war_floor = fx_clamp(k.fixed(KnobId::politics_war_levy_floor_share, 0), 0, F(3, 10));
     P.war_fear = fx_clamp(k.fixed(KnobId::politics_war_answer_fear, F(3, 2)), FX_ONE, fx_from_int(10));
 }
 
@@ -1533,17 +1534,29 @@ EntityId cede_town(const World& w, EntityId loser, EntityId winner) {
 }
 } // namespace
 
+// The fewest hands a declared war calls out: 40, or politics.war_levy_floor_share of the realm's people up to
+// kLevyFloorMost (townsfolk with bills, not a trained host: a great realm's own levy is larger).
+static constexpr i64 kLevyFloorLeast = 40, kLevyFloorMost = 120;
+static i64 war_levy_floor(const World& w, u32 people) {
+    return std::clamp<i64>(fxl_floor(fxl_mul(fxl_from_int(people), w.P.war_floor)), kLevyFloorLeast, kLevyFloorMost);
+}
+
+static i64 plain_levy(const World& w, EntityId fid) {
+    const fx levy = fx_add(F(6, 10), fx_mul(F(4, 10), w.faction(fid).cohesion));
+    return fxl_floor(fxl_mul(fxl_from_int(w.realm_population(fid) * 25 / 1000), levy));
+}
+
 i64 war_levy_estimate(const World& w, EntityId fid, bool defend) {
     if (!faction_alive_u(w, fid)) return 0;
     const Faction& f = w.faction(fid);
     if (party_alive_u(w, f.army)) return 0;
     const u32 pop = w.realm_population(fid);
-    const fx levy = fx_add(F(6, 10), fx_mul(F(4, 10), f.cohesion));
-    i64 troops = fxl_floor(fxl_mul(fxl_from_int(pop * 25 / 1000), levy));
+    i64 troops = plain_levy(w, fid);
     const i64 afford = fxl_floor(f.treasury) / 2;
     if (troops > afford && !defend) troops = afford;            // a realm attacked calls out every hand, paid or not
-    if (troops < 40) troops = 40;                               // the townsfolk are called out, paid or not
-    return troops > 0 ? troops : 0;
+    const i64 least = war_levy_floor(w, pop);
+    if (troops < least) troops = least;                         // the townsfolk are called out, paid or not
+    return troops;
 }
 
 i64 war_upkeep_day(const World& w, EntityId fid) {
@@ -1699,6 +1712,14 @@ i64 war_power(const World& w, EntityId fid) {
     return party_alive_u(w, a) ? (i64)w.party(a).troops : war_levy_estimate(w, fid, true);
 }
 
+// What `fid` sends to a neighbour's side: its host, or its levy at the plain 40; townsfolk called out by
+// politics.war_levy_floor_share hold their own walls and march for nobody else's.
+i64 war_answer_men(const World& w, EntityId fid) {
+    if (!faction_alive_u(w, fid)) return 0;
+    if (party_alive_u(w, w.faction(fid).army)) return war_power(w, fid);
+    return std::max<i64>(kLevyFloorLeast, plain_levy(w, fid));
+}
+
 // Who would stand beside `enemy` if `fid` marches on it: realms bordering either, at peace with everyone, bound by no
 // pact to `fid` and with no warm feeling for its ruler, that `fid` outweighs by politics.war_answer_fear. An enemy that
 // is not itself outweighed so needs no help and gets none. The strongest come first, then the lowest id. No draw.
@@ -1747,7 +1768,7 @@ void war_answer(World& w, Tick t) {
         const EntityId host = w.faction(enemy).army;
         if (w.party(host).flags & PTF_IN_BUBBLE) continue;
         for (EntityId x : war_answerers(w, d.faction, enemy)) {
-            const i64 men = war_power(w, x);
+            const i64 men = war_answer_men(w, x);
             if (men <= 0) continue;
             w.faction(x).treasury -= fxl_from_int(men * 2);
             Party& p = w.party(host);
