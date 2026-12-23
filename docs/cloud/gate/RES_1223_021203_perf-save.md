@@ -1,4 +1,4 @@
-# Result 1223_021203_perf-save (part, 02:51 UTC, by GT3; 13 of 16)
+# Result 1223_021203_perf-save (part, 02:54 UTC, by GT3; 15 of 16)
 - branch: claude/prod-perf-savecopy @ 66e1645d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 3 other jobs beside; SCRIPT ERROR 0
 
 | suite | verdict | seconds | peak GB |
@@ -16,6 +16,8 @@
 | test_m9_magic_combat_integrated | PASS | 18 | 0.3 |
 | test_shipyards_armada_integrated | PASS | 18 | 0.4 |
 | test_maritime_shipping_integrated | PASS | 24 | 0.4 |
+| test_journey_card | PASS | 145 | 2.9 |
+| test_continue_there | PASS | 147 | 2.8 |
 
 test_quests_integrated:
 ```
@@ -33,3 +35,4 @@ SUMMARY 3 FAILED
 
 ## Notes
 - test_quests_integrated M4-Q2 is old: claude/one 53349156 and claude/prod-worldgen2 05c7bd30 have the same single red (the pinned hash 0x70b775e428ccd866 of old_empire seed 1). Nothing of this branch.
+- test_home_land: the known red of the candidate line since f19a6d39 (watering place, mill road, switchback cut into old journeys; RES_1222_231347_dungeons.md), repaired on claude/prod-dungeon-ends 9c2107a4. The branch begins at 1a3250cd, before that repair.

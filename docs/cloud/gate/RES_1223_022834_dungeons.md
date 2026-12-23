@@ -1,4 +1,4 @@
-# Result 1223_022834_dungeons (part, 02:50 UTC)
+# Result 1223_022834_dungeons (part, 02:57 UTC)
 - branch: claude/prod-vault-heap @ 7275c47b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 6 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 491 objects in 1 runs
 

@@ -1,5 +1,26 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 02:58 UTC, the first QA session: the playtest's candidate, `9685a4aa0`, with the horse on `d21acc66c`: YES, it may go out.**
+
+No crash, no lost save, 0 SCRIPT ERROR in any run; seed 1, country off, headless, by keys. The road can be walked to its end without a dead stop.
+
+**The three worst things, the first hour counted double:**
+1. **The road's first errand takes a third of the purse without a word.** In seed 1 a measure of grain costs **48 coppers** (3 in seed 11), and the road asks him to buy one. The stall says only "Buy a measure of grain", "At the market's price today."; the price comes after the click: 150 -> 102. **Wanted before the build:** the price on the button (`valley_deeds_presenter.gd`, `open_stall`). Why seed 1 begins in a dearth is worth a look too.
+2. **F9 takes 40 seconds** (40.4 and 42.1 s with nothing else running, 4 cloud cores; a New Journey took 46 s). He dies, loads, and waits as long as for a new world. The number on the PC decides how bad it is; please measure it.
+3. **Theft in plain sight costs nothing that evening.** "Put that back! I saw you!", "Guards! GUARDS!", and nobody comes for four to five hours of play; 22 coppers late that night, 42 next morning. The burnt granary gets no word at all.
+
+| Point | Result |
+| --- | --- |
+| 1. First-timer, two days | Both to the end of the road, in 11 to 12 minutes of real time by a driver that knows the way. A night at the Flagon's door now counts, health 63 holds over F5/F9 below ground. In a third run a passer-by stood at the door and E began a talk instead of the room |
+| 2. Chaos-maker, stress | To his end, a night and two arrests; 5,274,000 mixer calls lived through |
+| 3. Fighter | Hollowbone to the hero's room, 8 of 8 foes: guarding, 100 -> 14 health, never down; dodging, down once and up again. The crag's three outlaws 100 -> 63 and 100 -> 83. Aldric's lessons all count, the heavy blow by Mouse 5 and by the held button. Tense and fair |
+| 4. Published journeys | Both fixtures and one of my own: Continue, up, down, save, load, all right. One of `d001a62ba` too |
+| 5. The Vault | Five seals, the altar, the Warden, the alcove, home. The Warden falls to the same button pressed four times, no parry needed: the dullest fight in the build |
+| 6. The horse | The river is cured: ridden in at (-62, 24) she came out on the town's side. Whistled for from over the river she stops on the near bank instead of in the water, and comes at the next call. Past 160 m he is told she cannot hear |
+
+The ten repair tests of playtest 2 pass (7 and 3).
+**Small:** she stops 8 m before the arch even from its front, he walks the rest. **Not reached:** the yard at night (my own run came to nothing), F5 in the Vault, anything of looks, sound or frame rate. The horse was the only thing played on `d21acc66c`.
+
 **2026-12-23 02:48 UTC, the second QA session: the seven players on the one tree (`cloud-z-one` 29a9e3fd2, one commit short of its river repair): all to their ends, no crash, 0 SCRIPT ERROR.** First-timer, explorer, fighter and trader 21 to 25 h, lord to his peace and the night after, chaos-maker 1 h (theft, fire, arrest), rider. One run each. `claude/one` 533491564 holds the same game but for the river and two texts.
 - **Better than the batch:** Marta's welcome counts after a night at the door, the clock keeps its minutes over F9, the outlaw's weapon is the outlaw's, the lookout names the places it shows.
 - **Still there:** grain and fire +1087; the march leaves the sky an hour behind (61 minutes at the first blow); after each outlaw killed "Ketil knows your face"; the barrow's foes at QA's fighter on seed 11 (ten rounds, 0 swings, although `fix-foes-come` is in: he stands 8 m from them with walls between).
