@@ -4,7 +4,8 @@
     python3 tools/gauges/fun.py                          two players, two worlds, two seeds, two game days each (long: see results)
     python3 tools/gauges/fun.py --who goal --presets dark_age --seeds 5 --days 1
     python3 tools/gauges/fun.py --read out/fun/*.jsonl    count journals already played
-    python3 tools/gauges/fun.py --self-test               the planted faults: a notice that repeats, a stretch with nothing
+    python3 tools/gauges/fun.py --self-test               the planted faults, played: a notice that repeats, a stretch with nothing (Godot)
+    python3 tools/gauges/fun.py --self-test-count         a journal written by hand whose counts are known, and three faults planted in it (no Godot; CI)
 
 The players are game/tests/gauges/fun_play.gd, over QA's hands and eyes (fun_qa_lib.gd, fun_eyes.gd). Godot is $GODOT, or
 `godot` on the path. Exit 1 when a journey has a fault (FAULTS below); the table is printed either way.
@@ -221,7 +222,7 @@ class Journey:
             mid = [r for r in self.rows if p0 <= r["p"] <= p1]
             doing = collections.Counter()
             for a, b, cls, _m, _x, _y in self.spans:
-                if cls in PLAY and mid and mid[0]["t"] <= b <= mid[-1]["t"]:
+                if cls in PLAY and mid and mid[0]["t"] < b <= mid[-1]["t"]:
                     doing[cls] += b - a
             self.gaps.append({"s": p1 - p0, "p": p0, "g0": g0, "g1": g1, "awake": g1 - g0 - slept, "ends": what, "doing": doing})
         self.empty = max(self.gaps, key=lambda x: x["s"])
@@ -368,6 +369,91 @@ def self_test(out):
     return ok
 
 
+def hand_journal(plant=""):
+    """Twenty minutes of play written by hand: one new thing a minute, and of each measure a number known beforehand."""
+    rows, t = [], 0.0
+
+    def ev(k, at=None, **d):
+        rows.append({"k": k, "t": round(t if at is None else at, 1), "g": int((t if at is None else at) * 60 / HOUR_S), **d})
+
+    def span(cls, s, m=0.0):
+        nonlocal t
+        g0 = int(t * 60 / HOUR_S)
+        t += s
+        ev("span", cls=cls, s=s, m=m, g0=g0)
+
+    def two(a, b, title="a card"):
+        ev("offer", kind="card", title=title, opts=[{"id": a, "text": a, "on": True}, {"id": b, "text": b, "on": True}, {"id": "leave", "text": "Leave", "on": True}])
+
+    ev("head", who="hand", preset="paper", seed=1)
+    ev("begin", clock="d1 15:00")
+    for i in range(20):
+        if i == 1 and plant != "no_choice":
+            two("wares", "topic:people", "only questions")                     # one kind of asking: no choice
+            two("help", "refuse")
+        if i == 2:
+            ev("outcome", card="a card", id="help", label="Help", changed=True, clock=0, said="")
+        if i == 3:
+            ev("notice", text="Goal: go on", ch="toast", since_key=9.0)        # the goal line's own step: no surprise
+            ev("goal", text="Go on")
+        if i == 4:
+            ev("purse", by=-5, now=10)
+            ev("gain", what="items", id="bread", by=1)                         # bought: no reward
+        if i == 5:
+            ev("notice", text="A bell rings.", ch="toast", since_key=30.0)
+        if i == 6:
+            ev("purse", by=7, now=17)
+        if i == 7:
+            ev("danger", name="Wolf", m=9, aggro=True)
+        if i == 8:
+            ev("defeat", plan="")
+            ev("goal", t + 30, text="Get up and go on")
+        if i == 15:
+            ev("defeat", plan="")                                              # nothing after it
+        if i in (9, 10):
+            ev("line", who="A", text="Best harvest I can remember.", via="heard")
+        if i in (11, 12):
+            ev("offer", kind="board", title=f"board {i}", opts=[{"id": f"accept:{i}", "text": "Take: Bread for " + ("Ann" if i == 11 else "Bob"), "on": True}])
+        if plant == "repeat" and i < 5:
+            ev("notice", text="The planted crier says the same thing again.", ch="again", since_key=1.0)
+        if not (plant == "empty" and 15 < i < 19):
+            ev("prompt", text=f"[E] thing {i}")
+        span("walking", 30.0, 90.0)
+        span("reading", 12.0)
+        span("acting", 6.0)
+        span("waiting", 12.0)
+        span("helped", 5.0)                                                    # no play: in no minute
+    ev("end", errors=0)
+    rows.sort(key=lambda r: r["t"])
+    return rows
+
+
+def self_test_count(out):
+    """The counting by itself: known numbers must come out, and each planted fault must be named and no other."""
+    ok = True
+    for plant, words in {"": "", "repeat": "the same notice 5 times", "empty": "nothing new for 4.0 minutes of play (3.5 h of the clock), from day 2 04:00", "no_choice": "no real choice"}.items():
+        path = os.path.join(out, f"hand_{plant or 'clean'}.jsonl")
+        with open(path, "w", encoding="utf-8") as f:
+            f.writelines(json.dumps(r) + "\n" for r in hand_journal(plant))
+        j = Journey(path)
+        faults = j.faults()
+        good = len(faults) == (1 if plant else 0) and all(words in f for f in faults)
+        if plant == "":
+            got = {"play": round(j.play), "first choice": round(j.first["first choice"][0]), "words": j.first["first choice"][2], "told": round(j.first["first choice that told"][0]),
+                   "danger": round(j.first["first danger"][0]), "reward": round(j.first["first reward"][0]), "surprise": j.first["first surprise"][2], "empty": round(j.empty["s"]),
+                   "walking": round(j.secs["walking"]), "reading": round(j.secs["reading"]), "acting": round(j.secs["acting"]), "waiting": round(j.secs["waiting"]), "helped": round(j.secs["helped"]),
+                   "lines repeated": j.repeated_lines, "errands": j.errand_n, "errands repeated": j.repeated_errands, "falls": [f[1] for f in j.failures], "notices": j.notices}
+            want = {"play": 1200, "first choice": 60, "words": "a card", "told": 120, "danger": 420, "reward": 360, "surprise": "A bell rings.", "empty": 60,
+                    "walking": 600, "reading": 240, "acting": 120, "waiting": 240, "helped": 100, "lines repeated": 1, "errands": 2, "errands repeated": 1, "falls": [True, False], "notices": 2}
+            for k in want:
+                if got[k] != want[k]:
+                    good = False
+                    print(f"MISS {k}: counted {got[k]}, written {want[k]}")
+        ok &= good
+        print(f"{'OK  ' if good else 'MISS'} by hand: {plant or 'nothing planted'} -> {faults or 'no fault named'}")
+    return ok
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--who", default="goal,wander")
@@ -379,8 +465,12 @@ def main():
     a.add_argument("--out", default=os.path.join(tempfile.gettempdir(), "fun_gauge"))
     a.add_argument("--read", nargs="*")
     a.add_argument("--self-test", action="store_true")
+    a.add_argument("--self-test-count", action="store_true")
     o = a.parse_args()
     os.makedirs(o.out, exist_ok=True)
+    if o.self_test_count:
+        with tempfile.TemporaryDirectory(prefix="fun_hand_") as d:
+            return 0 if self_test_count(d) else 1
     if o.self_test:
         return 0 if self_test(o.out) else 1
     if o.read:
