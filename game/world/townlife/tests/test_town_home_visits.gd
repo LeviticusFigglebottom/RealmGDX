@@ -27,6 +27,7 @@ static func _twice(homes: Dictionary) -> Array:
 
 func _initialize() -> void:
 	_gate("HV1", HomeVisits.state_of([["fields", false], ["homes", false]]) == "home" and HomeVisits.state_of([["homes", true], ["patrol", false]]) == "asleep"
+		and HomeVisits.state_of([["homes", true]], false) == "resting" and HomeVisits.is_night(23.0) and HomeVisits.is_night(3.0) and not HomeVisits.is_night(15.5)
 		and HomeVisits.state_of([["market", false]]) == "out" and HomeVisits.state_of([["homes", true]]) != "home", "who is in follows the residents' day")
 	var homes: Dictionary = HomeVisits.doc()["homes"]
 	var rows: Array = (DataRoot.load_json("ai/belorgard_residents.json") as Dictionary).get("residents", []) as Array

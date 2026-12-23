@@ -435,6 +435,9 @@ $godotSuites = @(
     @{ Name = "test_fix_defeat"; Script = "res://tests/life/test_fix_defeat.gd" },
     # Cloud CT: beaten out in the country he wakes on the ground there, not under it (about 3 min).
     @{ Name = "test_region_defeat_wake"; Script = "res://tests/life/test_region_defeat_wake.gd" },
+    # Cloud CT, P50: the ordinary homes: who is in, the words (pure); knocked at, walked into and looked at from New Journey (about 4 min).
+    @{ Name = "test_town_home_visits"; Script = "res://world/townlife/tests/test_town_home_visits.gd" },
+    @{ Name = "test_town_home_journey"; Script = "res://tests/townlife/test_town_home_journey.gd" },
     # Cloud X defeat frame: the lost hours behind the card: the same hash as in one call, no frame over 0.1 s, and a second
     # blow, a save, a load and leaving in the middle (about 2 min).
     @{ Name = "test_defeat_frame"; Script = "res://tests/life/test_defeat_frame.gd" },
@@ -736,6 +739,7 @@ if ($Profile -eq "full") {
         # Cloud CT towns (INBOX 11:05 ET): from New Journey with the country on (the suite sets REALM_REGION=1 and two rules), two towns and a village of other cultures by player commands: own keepers, told apart, quiet arrival, sleep, next day, quick save/load (about 12 min).
         @{ Name = "test_town_towns_journey"; Script = "res://tests/townlife/test_town_towns_journey.gd" },
         # Cloud CT: three towns of three peoples, a day each: every house of a trade has its keeper, its words and one thing to do (long: --timeout 5400).
+        @{ Name = "test_town_home_country"; Script = "res://tests/townlife/test_town_home_country.gd" },
         @{ Name = "test_town_every_house"; Script = "res://tests/townlife/test_town_every_house.gd" },
         # Cloud CT days: a stranger lives three days in a country town by player commands; day 3 has what day 1 had not (about 15 to 25 minutes: run it with --timeout 2400).
         @{ Name = "test_town_three_days"; Script = "res://tests/townlife/test_town_three_days.gd" },

@@ -143,3 +143,14 @@ whatever the trade or the rarity draw says (`TownModel.built_for`).
    potter, glassblower, cooper, goldsmith, churchyard, lighthouse.
 
 Towns come from Belorgard and the region's settlement records (`REALM_REGION=1`), nothing else.
+
+## 8. The ordinary homes (P50, `game/world/townlife/home_visits.gd`)
+
+Belorgard's four lived-in cottages and every ordinary house of the country's towns answer the interact key.
+- **Who is in** comes from the residents' day (Belorgard) or the settlement's cast and hours (`SettlementDoors.open_for`).
+  By night, on people asleep, going in is a Trespass, once a night; by day a sleeper lets one in.
+- **What stands inside** in Belorgard follows `towns/homes.json` (wealth, trades, natures; checked against the residents'
+  file) and is grown by CottageInterior; `ValleyWorld.home_inside(site)` gives the door and the pieces. The outside of a
+  house never follows it. The country's houses are shared shapes: of them only their wealth and household are told.
+- **Words** are `towns/home_words.json`. A line about a piece that does not stand in that house fails the journey test.
+Another house: a row in both files, and its people's `home` in `data/ai/belorgard_residents.json`.

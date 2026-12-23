@@ -17,6 +17,7 @@ extends SceneTree
 ## Scaffolding: he is moved from door to door by the driver's run; the clock is moved to the night by ValleyOrientation.
 
 const TD := preload("res://tests/townlife/town_drive.gd")
+const LJ := preload("res://tests/life/life_journey.gd")
 
 var checks := 0
 var fails := 0
@@ -68,7 +69,7 @@ func _visit(site: String, h: Dictionary) -> Dictionary:
 	var people := hv.household(v, site)
 	var said := String((hv.last_card.get("facts", [{"v": ""}]) as Array)[0]["v"])
 	var st := hv.home_state(v, site)
-	var in_words: String = HomeVisits.word({"home": "sub_home", "out": "sub_out", "asleep": "sub_night"}[st])
+	var in_words: String = HomeVisits.word({"home": "sub_home", "out": "sub_out", "asleep": "sub_night", "resting": "sub_resting"}[st])
 	_gate("HO1 " + site, pr.contains(name) and hv.card_open() and not people.is_empty() and people.all(func(p: Dictionary) -> bool: return said.contains(String(p["name"])))
 		and String(hv.last_card["subtitle"]) == in_words, "'%s'; %s; %s" % [pr, in_words, said])
 	var falls := v.world.fall_net.respawns
@@ -83,7 +84,8 @@ func _visit(site: String, h: Dictionary) -> Dictionary:
 	var dumb: Array = []
 	for i in (h["looks"] as Array).size():
 		var lk: Dictionary = h["looks"][i]
-		if HomeVisits.look_text(site, String(lk["kind"])) == "" or (out["words"] as Dictionary).has(lk["kind"]):
+		var kind := HomeVisits.plain_kind(String(lk["kind"]))
+		if HomeVisits.look_text(site, kind) == "" or (out["words"] as Dictionary).has(kind):
 			continue
 		v.world.teleport_player(v.player_actor, (lk["pos"] as Vector3) + Vector3(0, 0.1, 0))
 		await D.frames(6)
@@ -91,17 +93,22 @@ func _visit(site: String, h: Dictionary) -> Dictionary:
 		await D.press(&"interact")
 		await D.frames(2)
 		if hv.last_text == "":
-			dumb.append("%s: '%s'" % [lk["kind"], D.prompt()])
+			dumb.append("%s: '%s' at %s, inside %s" % [kind, D.prompt(), str((lk["pos"] as Vector3) - (h["door"] as Vector3)), hv.inside_of(v, v.player_actor.global_position)])
 			continue
-		out["words"][lk["kind"]] = hv.last_text
-		own += int(((HomeVisits.doc()["homes"][site] as Dictionary)["looks"] as Dictionary).has(lk["kind"]))
-	_gate("HO3 " + site, dumb.is_empty() and (out["words"] as Dictionary).size() >= 3 and own >= 2, "%d pieces answer, %d of them this house's own" % [(out["words"] as Dictionary).size(), own],
-		"%s; silent %s" % [str((out["words"] as Dictionary).keys()), str(dumb)])
+		out["words"][kind] = hv.last_text
+		own += int(((HomeVisits.doc()["homes"][site] as Dictionary)["looks"] as Dictionary).has(kind))
+	var stands: Array = (h["looks"] as Array).map(func(lk: Dictionary) -> String: return HomeVisits.plain_kind(String(lk["kind"])))
+	var dead: Array = ((HomeVisits.doc()["homes"][site] as Dictionary)["looks"] as Dictionary).keys().filter(func(k: String) -> bool: return not stands.has(k))
+	_gate("HO3 " + site, dead.is_empty() and dumb.is_empty() and (out["words"] as Dictionary).size() >= 3 and own >= 2, "%d pieces answer, %d of them this house's own" % [(out["words"] as Dictionary).size(), own],
+		"%s; silent %s; words for what is not there %s" % [str((out["words"] as Dictionary).keys()), str(dumb), str(dead)])
 	v.world.teleport_player(v.player_actor, (h["door"] as Vector3) - (h["out"] as Vector3) * 0.6 + Vector3(0, 0.1, 0))
 	await D.frames(6)
+	LJ.face(v, (h["door"] as Vector3) + (h["out"] as Vector3) * 3.0)
+	await D.frames(3)
+	var pr_out: String = D.prompt()
 	await D.press(&"interact")
 	await D.frames(20)
-	_gate("HO4 " + site, hv.inside_of(v, v.player_actor.global_position) == "", "the key at the doorway sets him outside")
+	_gate("HO4 " + site, hv.inside_of(v, v.player_actor.global_position) == "", "the key at the doorway sets him outside", pr_out)
 	return out
 
 
@@ -131,7 +138,7 @@ func _run() -> void:
 			said[t] = site
 	for je: Dictionary in v.session.surfaces.player_state(v.local_slot).get("journal", []):
 		journal_n += int(String(je.get("title", "")).begins_with(HomeVisits.word("known_title").get_slice("{", 0)))
-	_gate("HO5", journal_n >= mini(3, hs.size()), "the journal tells of %d houses" % journal_n)
+	_gate("HO5", journal_n >= mini(3, hs.size()), "the journal tells of %d houses" % journal_n, "refused: '%s'; %s" % [hv.last_refusal, str((v.session.surfaces.player_state(v.local_slot).get("journal", []) as Array).map(func(e: Dictionary) -> String: return String(e.get("title", "?"))).slice(-6))])
 	_gate("HO6", said.size() >= hs.size() * 3 and same.is_empty(), "%d different things seen; no house's own words in another" % said.size(), str(same))
 	# ---- the night
 	var day_deeds := _trespasses() - before

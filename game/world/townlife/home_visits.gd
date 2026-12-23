@@ -28,12 +28,16 @@ const LOOK_REACH_M := 1.5
 const OUT_REACH_M := 1.0
 const STEP_IN_M := 0.75        # CottageInterior keeps 15 voxels inside the front door clear
 const STEP_OUT_M := 1.5
+const ANNEX_M := 2.6           # a wing or lean-to stands out this far past the house (cottage_n keeps its anvil in one)
+const OUT_BIAS_DEG := 120.0    # at the doorway the way out comes before a barrel or the pegs beside it
+const NEAR_BIAS_DEG := 90.0    # of two pieces side by side the one he stands at answers
 const FLOOR_H_M := 1.6         # a piece on the other floor is not looked at from this one
 
 static var _doc: Dictionary = {}
 
 var last_card: Dictionary = {}
 var last_text := ""
+var last_refusal := ""         # why the journal did not take an entry ("" when it did)
 var _card: InteractionCardPresenter = null
 var _site := ""
 var _lv: Node = null
@@ -56,14 +60,21 @@ static func word(key: String, v: Dictionary = {}) -> String:
 	return TownModel.fill(String((doc().get("words", {}) as Dictionary).get(key, "")), v)
 
 
+## A piece's kind as the words know it: every sort of bed is a bed (`same`).
+static func plain_kind(kind: String) -> String:
+	return String((doc().get("same", {}) as Dictionary).get(kind, kind))
+
+
 ## The words for piece `kind` in the home `site`: its own there, else the piece's anywhere, "" for a piece with none.
 static func look_text(site: String, kind: String) -> String:
+	var k := plain_kind(kind)
 	var own: Dictionary = ((doc().get("homes", {}) as Dictionary).get(site, {}) as Dictionary).get("looks", {}) as Dictionary
-	return String(own.get(kind, (doc().get("looks", {}) as Dictionary).get(kind, "")))
+	return String(own.get(k, (doc().get("looks", {}) as Dictionary).get(k, "")))
 
 
-## "home" (somebody is in and awake), "asleep" (everybody who is in sleeps) or "out", from the residents' `[zone, asleep]`.
-static func state_of(people: Array) -> String:
+## "home" (somebody is in and awake), "asleep" (everybody who is in sleeps, by night), "resting" (the same by day: the baker
+## who was up at three) or "out", from the residents' `[zone, asleep]`.
+static func state_of(people: Array, night := true) -> String:
 	var sleeping := false
 	for p: Array in people:
 		if String(p[0]) != "homes":
@@ -71,7 +82,7 @@ static func state_of(people: Array) -> String:
 		if not bool(p[1]):
 			return "home"
 		sleeping = true
-	return "asleep" if sleeping else "out"
+	return ("asleep" if night else "resting") if sleeping else "out"
 
 
 # ------------------------------------------------------------------ the world's homes and their people
@@ -118,7 +129,13 @@ func household(lv: Node, site: String) -> Array:
 
 
 func home_state(lv: Node, site: String) -> String:
-	return state_of(household(lv, site).map(func(p: Dictionary) -> Array: return [p["zone"], p["asleep"]]))
+	return state_of(household(lv, site).map(func(p: Dictionary) -> Array: return [p["zone"], p["asleep"]]), is_night(TownLife.hour_of(lv)))
+
+
+## The hours in which a stranger in the house is a trespasser (SettlementDoors' own night, the country's).
+static func is_night(hour: float) -> bool:
+	var c := SettlementDoors.cfg()
+	return hour < float(c.get("day_from", 6)) or hour >= float(c.get("night_from", 21))
 
 
 func vars_of(lv: Node, site: String) -> Dictionary:
@@ -132,7 +149,7 @@ func vars_of(lv: Node, site: String) -> Dictionary:
 		"owner": String(names[0]) if not names.is_empty() else "", "people": ", ".join(PackedStringArray(names)), "sleeper": sleeper}
 
 
-## The home whose walls `p` stands within, "" for none.
+## The home whose walls `p` stands within, "" for none: past its door and in the house's box, or by one of its pieces (an annex).
 func inside_of(lv: Node, p: Vector3) -> String:
 	var hs := homes(lv)
 	for site: String in hs.keys():
@@ -140,8 +157,14 @@ func inside_of(lv: Node, p: Vector3) -> String:
 		var d := p - (h["door"] as Vector3)
 		var c: Vector2 = h["centre"]
 		var half: Vector2 = h["half"]
+		if absf(p.x - c.x) > half.x + ANNEX_M * 2.0 or absf(p.z - c.y) > half.y + ANNEX_M * 2.0:
+			continue
 		if d.dot(h["out"] as Vector3) < -0.2 and absf(p.x - c.x) < half.x + 1.0 and absf(p.z - c.y) < half.y + 1.0:
 			return site
+		for lk: Dictionary in h["looks"]:
+			var lp: Vector3 = lk["pos"]
+			if Vector2(lp.x - p.x, lp.z - p.z).length() < 1.0 and absf(lp.y - p.y) < FLOOR_H_M:
+				return site
 	return ""
 
 
@@ -163,10 +186,11 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	for i in looks.size():
 		var lp: Vector3 = looks[i]["pos"]
 		if absf(lp.y - pos.y) < FLOOR_H_M and Vector2(lp.x - pos.x, lp.z - pos.z).length() <= LOOK_REACH_M and look_text(here, String(looks[i]["kind"])) != "":
-			out.append({"id": "%s%s:%d" % [ID_LOOK, here, i], "pos": Vector3(lp.x, pos.y, lp.z), "reach": LOOK_REACH_M, "fixed": true})
+			out.append({"id": "%s%s:%d" % [ID_LOOK, here, i], "pos": Vector3(lp.x, pos.y, lp.z), "reach": LOOK_REACH_M, "fixed": true,
+				"bias_deg": NEAR_BIAS_DEG * (1.0 - Vector2(lp.x - pos.x, lp.z - pos.z).length() / LOOK_REACH_M)})
 	var dp := (h["door"] as Vector3) - (h["out"] as Vector3) * 0.3
 	if Vector2(dp.x - pos.x, dp.z - pos.z).length() <= OUT_REACH_M:
-		out.append({"id": ID_OUT + here, "pos": Vector3(dp.x, pos.y, dp.z), "reach": OUT_REACH_M, "fixed": true})
+		out.append({"id": ID_OUT + here, "pos": Vector3(dp.x, pos.y, dp.z), "reach": OUT_REACH_M, "fixed": true, "bias_deg": OUT_BIAS_DEG})
 	return out
 
 
@@ -175,7 +199,7 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 	if id.begins_with(ID_KNOCK):
 		return word("prompt_knock", vars_of(lv, id.trim_prefix(ID_KNOCK)))
 	if id.begins_with(ID_LOOK):
-		var kind := String(_look_of(lv, id).get("kind", ""))
+		var kind := plain_kind(String(_look_of(lv, id).get("kind", "")))
 		return word("prompt_look", {"piece": String((doc().get("pieces", {}) as Dictionary).get(kind, kind.replace("_", " ")))})
 	if id.begins_with(ID_TOWN):
 		return word("prompt_knock", _town_vars(lv, town_house(lv, id.trim_prefix(ID_TOWN))))
@@ -190,7 +214,7 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	if id.begins_with(ID_KNOCK):
 		knock(lv, id.trim_prefix(ID_KNOCK))
 	elif id.begins_with(ID_LOOK):
-		look(lv, id.trim_prefix(ID_LOOK).get_slice(":", 0), String(_look_of(lv, id).get("kind", "")))
+		look(lv, id.trim_prefix(ID_LOOK).get_slice(":", 0), plain_kind(String(_look_of(lv, id).get("kind", ""))))
 	elif id.begins_with(ID_OUT):
 		step(lv, id.trim_prefix(ID_OUT), false)
 	elif id.begins_with(ID_TOWN):
@@ -223,12 +247,12 @@ func knock(lv: Node, site: String) -> Dictionary:
 	_site = site
 	var st := home_state(lv, site)
 	var v := vars_of(lv, site)
-	var body := word("nobody" if st == "out" else "night", v)
+	var body := word({"home": "", "out": "nobody", "asleep": "night", "resting": "resting"}[st], v)
 	if st == "home":
 		var greets: Array = ((doc().get("homes", {}) as Dictionary)[site] as Dictionary).get("greet", []) as Array
 		body = String(greets[posmod(TownLife.today(lv), greets.size())]) if not greets.is_empty() else ""
-	var key: String = {"home": "go_in", "out": "go_in_empty", "asleep": "go_in_night"}[st]
-	last_card = {"title": word("title", v), "subtitle": word({"home": "sub_home", "out": "sub_out", "asleep": "sub_night"}[st]), "body": body,
+	var key: String = {"home": "go_in", "out": "go_in_empty", "asleep": "go_in_night", "resting": "go_in_resting"}[st]
+	last_card = {"title": word("title", v), "subtitle": word({"home": "sub_home", "out": "sub_out", "asleep": "sub_night", "resting": "sub_resting"}[st]), "body": body,
 		"facts": [{"k": word("fact_people"), "v": String(v["people"])}], "show_hints": true, "realm_material": "manuscript",
 		"choices": [{"id": "go_in", "text": word(key), "enabled": true, "hint": word(key + "_hint")}, {"id": "leave", "text": word("leave"), "enabled": true, "hint": ""}]}
 	return _present(lv)
@@ -353,7 +377,7 @@ func _town_candidates(lv: Node, pos: Vector3) -> Array:
 			if far <= DOOR_REACH_M:
 				out.append({"id": ID_TOWN + bid, "pos": Vector3(at.x, pos.y, at.z), "reach": DOOR_REACH_M, "fixed": true})
 		elif far <= OUT_REACH_M * 0.7:
-			out.append({"id": ID_TOWN_OUT + bid, "pos": Vector3(at.x, pos.y, at.z), "reach": OUT_REACH_M, "fixed": true})
+			out.append({"id": ID_TOWN_OUT + bid, "pos": Vector3(at.x, pos.y, at.z), "reach": OUT_REACH_M, "fixed": true, "bias_deg": OUT_BIAS_DEG})
 		elif deep < 3.0 and absf(rel.dot(Vector3(o.z, 0.0, -o.x))) < 2.0:
 			var mid := (dr["door"] as Vector3) - o * 1.8
 			out.append({"id": ID_ROUND + bid, "pos": Vector3(mid.x, pos.y, mid.z), "reach": 2.4, "fixed": true})
@@ -435,7 +459,8 @@ func look(lv: Node, site: String, kind: String) -> String:
 			var v := vars_of(lv, site)
 			var sf: Variant = (lv.get(&"session") as Object).get(&"surfaces")
 			if sf is Object and sf != null:
-				(sf as Object).call(&"submit", int(lv.get(&"local_slot")), &"add_journal", {"kind": &"rumour", "title": word("known_title", v), "body": word("known", v)})
+				last_refusal = String((sf as Object).call(&"submit", int(lv.get(&"local_slot")), &"add_journal", {"kind": &"rumour", "title": word("known_title", v), "body": word("known", v)}))
+				(sf as Object).call(&"flush")
 	return last_text
 
 
