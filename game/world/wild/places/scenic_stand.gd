@@ -100,8 +100,8 @@ func tend(eyes: Array[Vector3], night: float) -> void:
 			_start(r)
 		elif d > DROP_M and _up.has(id):
 			_drop(id)
-		elif _up.has(id) and not _busy.has(id) and not bool(r["sure"]) and _is_built_ground(r["mid"]):
-			_start(r)                                 # shaped on the plan's heights: now the ground itself is in, and it may lie a step off
+		elif d < BUILD_M and _up.has(id) and not _busy.has(id) and _ground_moved(r):
+			_start(r)                                 # shaped on the plan's heights: now the ground itself is in, and it lies a step off
 	for id: String in _busy.keys():
 		var b: Dictionary = _busy[id]
 		if WorkerThreadPool.is_task_completed(int(b["task"])):
@@ -111,11 +111,10 @@ func tend(eyes: Array[Vector3], night: float) -> void:
 			break                                     # one a call
 
 
-## Has the ground there been laid (or is it still only the plan's answer)?
-func _is_built_ground(at: Vector3) -> bool:
-	if not is_instance_valid(world) or not world.has_method(&"terrain_field_at"):
-		return true
-	return world.call(&"terrain_field_at", at.x, at.z) != null
+## Does the ground lie elsewhere than when the form was shaped (then it was still the plan's answer)?
+func _ground_moved(r: Dictionary) -> bool:
+	var m: Vector3 = r["mid"]
+	return is_instance_valid(world) and absf(float(world.call(&"ground_y_at", m.x, m.z)) - m.y) > 0.03
 
 
 func _start(r: Dictionary) -> void:
@@ -131,7 +130,6 @@ func _start(r: Dictionary) -> void:
 			g[j * Forms.GRID + i] = (float(world.call(&"ground_y_at", mid.x + q.x, mid.z + q.z)) - y0) if is_instance_valid(world) else 0.0
 	var out: Array = [{}]
 	r["mid"] = Vector3(mid.x, y0, mid.z)
-	r["sure"] = _is_built_ground(mid)
 	var task := WorkerThreadPool.add_task(_shape.bind(form, int(r["key"]), g, out), false, "scenic form")
 	_busy[String(r["id"])] = {"task": task, "row": r, "out": out}
 

@@ -27,8 +27,6 @@ class Slope extends RefCounted:
 	var laid := true                 # false: only the plan's heights, half a metre off
 	func ground_y_at(x: float, z: float) -> float:
 		return 40.0 + x * k + z * k * 0.5 - (0.0 if laid else 0.5)
-	func terrain_field_at(_x: float, _z: float) -> Variant:
-		return self if laid else null
 
 
 class Hill extends WildCountry.CountryTerrain:
@@ -236,7 +234,7 @@ func _run() -> void:
 	var hill := Hill.new()
 	if WildCountry.steepest(hill, Vector2(0, 0), Vector2(80, 0)) < 0.5 or WildCountry.steepest(hill, Vector2(0, 0), Vector2(0, 80)) > 0.05:
 		off.append("the steepest of the way is misread")
-	if WildCountry.in_view(hill, Vector2(-20, 0), Vector2(80, 0), 200.0, 3.0) != true or WildCountry.in_view(hill, Vector2(20, 0), Vector2(90, 0), 200.0, 2.0) != false:
+	if not WildCountry.in_view(hill, Vector2(20, 0), Vector2(-60, 0), 200.0, 2.0) or WildCountry.in_view(hill, Vector2(20, 0), Vector2(90, 0), 200.0, 2.0):
 		off.append("what the land hides is misread")
 	_gate("SF7", off.is_empty(), "its open side to the road; the way up from it is measured", str(off))
 	print("test_wild_scenic_forms: %d/%d passed" % [checks - fails, checks])

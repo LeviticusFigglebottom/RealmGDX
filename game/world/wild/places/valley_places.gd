@@ -196,6 +196,40 @@ func layout(landscape: Object, s: ValleySession) -> Dictionary:
 	return {"places": places, "nests": nests}
 
 
+## The country's places of this design, the scenic ones among them: pure of the seed, the design and the valley's own places (no
+## lair, no loaded page), kept for the design they were asked for, so that the woods know them before the first tree is sown.
+static var _country_kept: Dictionary = {}
+
+static func _country_places(p_wp: WildPlaces, t: WildCountry.RegionTerrain, world_seed: int, valley_rows: Array) -> Array:
+	var id := t.d.get_instance_id()
+	if int(_country_kept.get("design", 0)) != id or int(_country_kept.get("seed", 0)) != world_seed:
+		var t0 := Time.get_ticks_usec()
+		var c := WildCountry.new(p_wp)
+		# The kinds that stand in the valley on this seed whatever happens (not the Chronicle's new battles: those come and go
+		# with the years, and a country place must not move for them).
+		var list := c.plan(world_seed, t, valley_rows.filter(func(r: Dictionary) -> bool: return String(r.get("source", "")) in ["anchor", "native"]))
+		var n := WildCountryNests.new(c)
+		var dens := n.plan(world_seed, t, list)              # where the dens would lie if no beast had its lair yet: they keep their room
+		c.add_scenic(world_seed, t, list, dens, float(n.rules.get("place_clear_m", 260.0)))
+		_country_kept = {"design": id, "seed": world_seed, "list": list, "ms": float(Time.get_ticks_usec() - t0) / 1000.0}
+	return (_country_kept["list"] as Array).duplicate(true)
+
+
+## ValleyWorld, before the country's woods are sown: their ground is kept from the first block on, on a load as well.
+static func hold_country(landscape: Object, region: Object, hamlets: Array, s: ValleySession, world: Object) -> void:
+	var woods: Object = region.get(&"places") as Object if region != null else null
+	if s == null or not is_instance_valid(woods) or not woods.has_method(&"hold"):
+		return
+	var vp := ValleyPlaces.new()
+	var lay := vp.layout(landscape, s)
+	var list := _country_places(vp.wp, WildCountry.RegionTerrain.new(region.get(&"design"), hamlets), int(s.world_seed), lay["places"])
+	var st := ScenicStand.new()
+	st.setup(world, list, int(s.world_seed), false)
+	var held := st.ground_held()
+	st.free()
+	woods.call(&"hold", held[0], held[1])
+
+
 ## REALM_REGION=1: the country's own places, once a world (they hang on the seed and the region's design only).
 func _plan_country(lv: Node) -> void:
 	var w := _world(lv)
@@ -211,11 +245,10 @@ func _plan_country(lv: Node) -> void:
 	_country_key = key
 	var t := WildCountry.RegionTerrain.new(region.get(&"design"), w.get(&"hamlet_places") if w.get(&"hamlet_places") is Array else [],
 		w.get(&"wild_monsters") as Object)
-	# The kinds that stand in the valley on this seed whatever happens (not the Chronicle's new battles: those come and go
-	# with the years, and a country place must not move for them).
-	country_list = wc.plan(_seed(lv), t, plan_list.filter(func(r: Dictionary) -> bool: return String(r.get("source", "")) in ["anchor", "native"]))
+	var bare := WildCountry.RegionTerrain.new(region.get(&"design"), t.hamlet_places)
+	country_list = _country_places(wp, bare, _seed(lv), plan_list)
 	country_nests = wcn.plan(_seed(lv), t, country_list)
-	wc.add_scenic(_seed(lv), t, country_list, country_nests, float(wcn.rules.get("place_clear_m", 260.0)))
+	wc.stats["ms"] = float(_country_kept.get("ms", 0.0))
 	wn.set_country(country_nests)
 	_stand_scenic(lv, w, region)
 	country_ms = float(wc.stats.get("ms", 0.0)) + float(wcn.stats.get("ms", 0.0))
@@ -229,10 +262,6 @@ func _stand_scenic(lv: Node, w: Object, region: Object) -> void:
 	scenic.name = "ScenicPlaces"
 	lv.add_child(scenic)
 	scenic.setup(w, country_list, _seed(lv), bool(w.get(&"build_visuals_enabled")) and StandIns.shown())
-	var woods: Object = region.get(&"places") as Object
-	if is_instance_valid(woods) and woods.has_method(&"hold"):
-		var held := scenic.ground_held()
-		woods.call(&"hold", held[0], held[1])
 
 
 func _tend_scenic(lv: Node) -> void:

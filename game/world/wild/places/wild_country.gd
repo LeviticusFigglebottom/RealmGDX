@@ -448,9 +448,10 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array, de
 				var row := _row(poi, q, "scenic", {"yaw": road_yaw(roads_v, Vector2(q.x, q.z)), "road": road_point(roads_v, Vector2(q.x, q.z))})
 				if ScenicStand.seen_m(poi) > 0.0:
 					var rough := unevenness(t, Vector2(q.x, q.z), ScenicStand.radius_of(poi), LEVEL_M)
-					if rough >= LEVEL_M or not in_view(t, Vector2(q.x, q.z), row["road"], ScenicStand.seen_m(poi), ScenicStand.tall_m(poi)) or steepest(t, Vector2(q.x, q.z), row["road"]) > RIDE_SLOPE:
-						if rough < steep_s:
-							steep_s = rough
+					var climb := steepest(t, Vector2(q.x, q.z), row["road"])
+					if rough >= LEVEL_M or climb > RIDE_SLOPE or not in_view(t, Vector2(q.x, q.z), row["road"], ScenicStand.seen_m(poi), ScenicStand.tall_m(poi)):
+						if rough + climb * 4.0 < steep_s:
+							steep_s = rough + climb * 4.0
 							steep = row
 						continue
 				steep = {}
@@ -472,17 +473,17 @@ static func in_view(t: CountryTerrain, at: Vector2, road: Vector2, far: float, t
 
 
 const LEVEL_M := 1.4             # a form stands on ground no rougher than this from edge to edge, where there is such
-const RIDE_SLOPE := 0.52          # metres up a metre, over four: a horse refuses 36 degrees (data/ai/mounts.json max_climb_deg), and the ground has steps
+const RIDE_SLOPE := 0.42          # metres up a metre, over two: a horse refuses 36 degrees over her own length (data/ai/mounts.json max_climb_deg), and the ground has steps
 
 
-## The steepest of the straight way from `a` to `b`, metres of height a metre, over 4 m at a time; not beyond 200 m.
+## The steepest of the straight way from `a` to `b`, metres of height a metre, over 2 m at a time; not beyond 200 m.
 static func steepest(t: CountryTerrain, a: Vector2, b: Vector2) -> float:
-	var n := mini(int(a.distance_to(b) / 4.0), 50)
+	var n := mini(int(a.distance_to(b) / 2.0), 100)
 	var worst := 0.0
 	var h0 := t.height(a.x, a.y)
 	for i in n:
-		var p := a.move_toward(b, 4.0 * float(i + 1))
+		var p := a.move_toward(b, 2.0 * float(i + 1))
 		var h := t.height(p.x, p.y)
-		worst = maxf(worst, absf(h - h0) / 4.0)
+		worst = maxf(worst, absf(h - h0) / 2.0)
 		h0 = h
 	return worst
