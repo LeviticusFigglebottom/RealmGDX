@@ -1,4 +1,4 @@
-# Result 1223_104526_dungeons (part, 1 to come, 11:24 UTC, by GT8)
+# Result 1223_104526_dungeons (final, 11:33 UTC, by GT8)
 - branch: claude/prod-light@93747f90; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | again_test_barrow_end | 1 | 153 | 0 | 1 |
 | carried_light | 0 | 107 | 0 | 1 |
 | carried_light_plant_eternal | 1 | 100 | 0 | 1 |
+| data_tools | 1 | 1190 | 0 | 0 |
 | dungeon_watch | 0 | 295 | 0 | 1 |
 | dungeon_watch_plant_still | 1 | 278 | 0 | 1 |
 | light_here | 0 | 45 | 0 | 0 |
@@ -80,6 +81,55 @@ SUMMARY test_carried_light: 7 passed, 0 failed
   [FAIL] CL4 a new candle: 100 of 100, the candle used false; then none: the lantern is his still and dark
   [FAIL] CL7 100 of 100 left, and as many in the save
 SUMMARY test_carried_light: 4 passed, 3 failed
+```
+
+**data_tools** (rc=1, 1190 s)
+```
+15 passed in 1.51s
+28 passed in 0.74s
+321 passed in 2.84s
+39 passed in 0.47s
+19 passed in 0.38s
+25 passed in 0.20s
+21 passed in 0.23s
+3 passed in 0.06s
+48 passed, 1 skipped in 9.82s
+17 passed in 0.22s
+23 passed, 1 skipped in 5.61s
+50 passed in 28.59s
+18 passed in 0.15s
+19 passed in 0.28s
+20 passed in 0.36s
+10 passed in 0.05s
+30 passed in 113.00s (0:01:53)
+11 passed in 1.09s
+19 passed in 0.08s
+5 passed in 0.04s
+14 passed in 0.30s
+18 passed in 114.81s (0:01:54)
+22 passed in 0.55s
+27 passed in 12.13s
+15 passed in 0.21s
+14 passed in 0.45s
+14 passed in 0.53s
+12 passed in 8.23s
+407 passed in 49.67s
+11 passed in 0.10s
+14 passed in 18.49s
+11 passed in 0.11s
+24 passed in 15.09s
+78 passed in 22.77s
+54 passed in 5.90s
+31 passed in 6.84s
+16 passed in 3.07s
+128 passed in 1.64s
+1 failed, 175 passed in 205.80s (0:03:25)
+-- FAIL: mod_lint tests (206 s)
+8 passed in 0.14s
+3 passed in 0.03s
+11 passed in 2.56s
+5 passed in 0.73s
+== summary (98/99 passed, 1190 s, reports in /tmp/data_tools_ci.5oyIu5)
 ```
 
 **dungeon_watch** (rc=0, 295 s)
