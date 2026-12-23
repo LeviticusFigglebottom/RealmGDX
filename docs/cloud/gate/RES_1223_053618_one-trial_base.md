@@ -1,6 +1,6 @@
-# Result 1223_053618_one-trial_base (part, 1 to come, by GT6)
+# Result 1223_053618_one-trial_base (final, by GT6)
 - branch: claude/one (feeder claude/cloud-z-one) @ ad69750d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly unless said
-- **1 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leaks at exit: test_ws8b_valley_barrow
+- **2 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 0; leaks at exit: test_ws8b_valley_barrow, test_road_life_journey
 
 The reds of 1223_053618_one-trial, each run on ad69750d alone (the one tree before the playtest line was joined).
 
@@ -10,6 +10,7 @@ The reds of 1223_053618_one-trial, each run on ad69750d alone (the one tree befo
 | test_wave7_dungeon_reliquary | **FAIL** rc=1 | 38 | 0 |
 | test_dungeon_puzzles_integrated | **FAIL** rc=1 | 2 | 0 |
 | test_db_boss_duels | **FAIL** rc=1 | 541 | 0 |
+| test_road_life_journey | pass | 361 | 0 |
 
 **test_wave7_dungeon_reliquary** (rc=1, 38 s)
 ```

@@ -1,18 +1,16 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 06:58 UTC (running: 053618_one-trial_base test_road_life_journey, 063423_dungeons test_site_moments -- --only=crypt --plant=stiff, 063423_dungeons test_site_moments -- --only=ruin_hideout --plant=deaf, 063423_dungeons test_site_moments -- --only=barrow; 238 suites waiting)
+Heartbeat: 2026-12-23 06:59 UTC (running: 063423_dungeons test_site_moments -- --only=smugglers_cove, 063208_dungeons run_db_bots -- --mode=full --kinds=mine,barrow --sizes=den,hold --skills=looker,steady --setting=wayfarer --seeds=21; 24 suites waiting)
 
 ## Now
 | request | branch | commit | state |
 |---|---|---|---|
 | 051757_people | claude/prod-people-2 | ea7fd928 | 6/6 done, 2 red |
 | 035826_dungeons | claude/prod-wide-bodies | 5eed965a | 8/8 done, 1 red |
-| 024748_lead-one_c | claude/cloud-z-one | ad69750d | 0/200 done, 0 red |
 | 052011_dungeons | claude/prod-bow-probe | 49da8971 | 4/4 done, 0 red |
-| 052001_dungeons | claude/prod-bow-probe | 49da8971 | 0/12 done, 0 red |
 | 053618_one-trial | claude/pc-one-trial | 6578bc11 | 40/40 done, 11 red |
 | 054125_people | claude/people-bearing | 66df3d8f | 1/7 done, 0 red |
-| 053618_one-trial_base | claude/one (feeder claude/cloud-z-one) | ad69750d | 4/5 done, 3 red |
+| 053618_one-trial_base | claude/one (feeder claude/cloud-z-one) | ad69750d | 5/5 done, 3 red |
 | 054554_dungeons | claude/prod-wide-bodies | c9b28ceb | 0/12 done, 0 red |
 | 054644_dungeons | claude/prod-moments | 3565a8fc | 4/4 done, 4 red |
 | 053618_one-trial_s4b | claude/trial-s4b | 427dbe9d | 4/4 done, 0 red |
@@ -21,7 +19,7 @@ Heartbeat: 2026-12-23 06:58 UTC (running: 053618_one-trial_base test_road_life_j
 | 062433_dungeons | claude/prod-moments | 6676012c | 4/4 done, 4 red |
 | 063208_dungeons | claude/prod-looker | c99b5ec2 | 0/6 done, 0 red |
 | 063217_dungeons | claude/prod-looker | c99b5ec2 | 0/1 done, 0 red |
-| 063423_dungeons | claude/prod-moments | 1a8cc440 | 7/11 done, 2 red |
+| 063423_dungeons | claude/prod-moments | 1a8cc440 | 10/11 done, 4 red |
 | 064420_people | claude/people-bearing | bfe4d3ff | 13/13 done, 1 red |
 
 ## Log
@@ -35,3 +33,4 @@ Heartbeat: 2026-12-23 06:58 UTC (running: 053618_one-trial_base test_road_life_j
 - 2026-12-23 06:34 UTC: GT6 takes 063208_dungeons.
 - 2026-12-23 06:34 UTC: GT6 takes 063423_dungeons.
 - 2026-12-23 06:46 UTC: GT6 takes 064420_people.
+- 2026-12-23 06:58 UTC: INBOX 02:10 ET read. GT7: the core rows of 024748_lead-one (second half) are yours, none begun here. GT8: 052001 (none begun here), 052006, 051943, 051948, 051952, 051957 are yours; GT6 keeps 054554, 063208, 063217, 063423. The people requests 041112, 041204, 041618, 044109 are superseded by 064420_people (claude/people-bearing bfe4d3ff); their RES files are GT4's and still being written, so the line stands here: GT4 may stop them. 053618_one-trial is answered (40 rows; short summary on top).
