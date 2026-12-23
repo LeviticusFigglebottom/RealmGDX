@@ -509,21 +509,39 @@ func readout_parts(slot: int) -> PackedStringArray:
 	if not active():
 		return out
 	var st := _state(slot)
+	for id: String in felt(st):
+		out.append(String(FELT_WORD[id]))
+	out.append_array(PackedStringArray(felt_sicknesses(st)))
+	return out
+
+
+const FELT_WORD := {"famished": "Famished", "hungry": "Hungry", "parched": "Parched", "thirsty": "Thirsty", "exhausted": "Exhausted", "weary": "Weary"}
+
+
+## Which needs are felt in a FullNeedsDiseaseSim state, as ids (the HUD's line above and the character page say them).
+static func felt(st: Dictionary) -> Array[String]:
+	var out: Array[String] = []
 	var hunger := float(st.get("hunger", 0.0))
 	var thirst := float(st.get("thirst", 0.0))
 	var fatigue := float(st.get("fatigue", 0.0))
 	if hunger >= 70.0:
-		out.append("Famished")
+		out.append("famished")
 	elif hunger >= 45.0:
-		out.append("Hungry")
+		out.append("hungry")
 	if thirst >= 70.0:
-		out.append("Parched")
+		out.append("parched")
 	elif thirst >= 45.0:
-		out.append("Thirsty")
+		out.append("thirsty")
 	if fatigue >= 75.0:
-		out.append("Exhausted")
+		out.append("exhausted")
 	elif fatigue >= 50.0:
-		out.append("Weary")
+		out.append("weary")
+	return out
+
+
+## The names of the sicknesses he can tell he has.
+static func felt_sicknesses(st: Dictionary) -> Array[String]:
+	var out: Array[String] = []
 	for did: String in _shown_diseases(st):
 		out.append(String(FullNeedsDiseaseSim.DISEASES[did]["name"]))
 	return out
