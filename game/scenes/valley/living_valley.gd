@@ -3845,6 +3845,12 @@ func _mount_combat_stack() -> void:
 		combat_encounters.enemy_attack_resolved.connect(_on_enemy_attack_resolved)
 
 
+## What a resident says in passing of the town: its quarrel (cloud MQ), else its troubles (ValleyDeeds.town_bark).
+func _town_line(key: String, max_chars: int) -> String:
+	var quarrel := ValleyMatters.town_bark(self, key, max_chars)
+	return quarrel if quarrel != "" else session.deeds.town_bark(local_slot, key, max_chars)
+
+
 ## AI track. `session_config.ai_stack = false` leaves the valley without residents, traffic and wildlife.
 func _ai_stack_enabled() -> bool:
 	return bool(session_config.get("ai_stack", true))
@@ -3872,11 +3878,7 @@ func _mount_ai_stack(force_visuals: bool = false) -> void:
 	})
 	# Cloud P: the residents' barks name the town's troubles (ValleyDeeds.town_bark through TownTalk).
 	if ai_director.residents != null and session != null and session.deeds != null:
-		var dl: ValleyDeeds = session.deeds
-		var sl := local_slot
-		ai_director.residents.town_line_fn = func(key: String, max_chars: int) -> String:
-			var mb := ValleyMatters.town_bark(self, key, max_chars)  # cloud MQ: the town's quarrel, in passing
-			return mb if mb != "" else dl.town_bark(sl, key, max_chars)
+		ai_director.residents.town_line_fn = _town_line
 	# Cloud X voice: the residents and road people speak through the session's LineMemory (no line twice in a day),
 	# by the weather.
 	if ai_director.gate != null and session != null:
