@@ -148,3 +148,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 04:42 UTC: for Z: test_dungeon_puzzles_integrated is red in four rows on cloud-z-one 2d41240c (old words, 900 pence); the dungeons lane's mended test (green in RES_1222_222654) is not merged there. 041618_people runs; lead-one's second half begins as slots come free.
 - 2026-12-23 04:48 UTC: 024748_lead-one, second half: begins now, on the feeder's newest 25014c8f (192 rows and the 14 new ones).
 - 2026-12-23 04:49 UTC: GT4 takes 044109_people (people-captain 76edff1c).
+- 2026-12-23 04:52 UTC: for the people lane: 044109: test_person_foe PF8b red (right ear cut takes 1.8 mm off that side, the test wants 8; left is right). 041112 test_walk_smooth runs a second time: its hamlet@60 child was killed for memory here.
