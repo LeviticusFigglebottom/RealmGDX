@@ -257,7 +257,16 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 			# At the player's height, as the valley's other doors (_flat_at): a planner's door height is its lot's, not
 			# the ground the player stands on.
 			out.append({"id": ID_PREFIX + String(b["bid"]), "pos": Vector3(bp.x, pos.y, bp.z), "reach": reach, "fixed": true, "bias_deg": float(TownCatalog.top().get("door_bias_deg", 15.0))})
+	for hn: String in handlers.keys():
+		if (handlers[hn] as Object).has_method(&"candidates"):
+			out.append_array((handlers[hn] as Object).call(&"candidates", self, lv, pos) as Array)
 	return out
+
+
+## The part whose own thing `t` is (its id starts with the part's name), null for a business.
+func _part_of_target(t: Dictionary) -> Object:
+	var h: Object = handlers.get(String(t.get("id", "")).get_slice(":", 0), null)
+	return h if h != null and h.has_method(&"candidates") else null
 
 
 ## Each part's handler that lives on the frame (bells, a bank's due loans, a business's takings) has `tick(tl, lv, dt)`.
@@ -269,6 +278,8 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
+	if _part_of_target(t) != null:
+		return String(_part_of_target(t).call(&"prompt", self, lv))
 	var b := _biz_of_target(lv, t)
 	if b.is_empty():
 		return ""
@@ -277,6 +288,8 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	if _part_of_target(t) != null:
+		return bool(_part_of_target(t).call(&"use", self, lv))
 	var b := _biz_of_target(lv, t)
 	if b.is_empty():
 		return false

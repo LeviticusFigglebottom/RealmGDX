@@ -216,6 +216,9 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	out = ValleyRumours.talk_decorate(self, out, npc)  # cloud U part 4: a trader sells the valley's map and a book
 	out = ValleyStories.talk_decorate(self, out, npc)  # cloud MQ: "Anyone need a hand?" at the innkeeper (the first hour's way in)
 	out = ValleyFamily.of(host).decorate_talk(self, out, npc, opening)  # lane N family: the Court row, the household, remembrance
+	var tl := _town_life()
+	if tl != null:
+		out = (tl.get(&"handlers") as Dictionary)["duty"].decorate_talk(tl, host, out, _resident_key(npc))  # cloud PR: who gives one that serves his day's work
 	return ValleyNeeds.of(host).decorate_talk(self, out, npc)  # lane N (QA audit 2): Matron Edyth dresses the hurt from her talk
 
 
@@ -331,7 +334,30 @@ func _maud_trade(slot: int) -> void:
 		m.open_stable_card(slot)
 
 
+func _town_life() -> Object:
+	var vl := ValleyLife.of(host)
+	return vl.provider("townlife") if vl != null else null
+
+
+## A row of the day's work (TownDuty): the answer, and the talk stays open.
+func _duty_choice(choice: String) -> Dictionary:
+	var npc := talking
+	var tl := _town_life()
+	if tl == null or npc == 0:
+		return {}
+	var a: Array = (tl.get(&"handlers") as Dictionary)["duty"].answer(tl, host, choice)
+	var lines: Array = []
+	for t: String in a[0]:
+		lines.append({"who": npc, "text": t, "kind": "duty"})
+	var pid := _player_person()
+	var svc := _service()
+	var c: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
+	return {"npc": npc, "player": pid, "speaker": _giver_name(npc), "lines": lines, "menu": svc.call(&"_menu", pid, npc, c, sess), "closed": false, "outcome": String(a[1])}
+
+
 func _scene_choice(choice: String) -> Dictionary:
+	if choice.begins_with(TownDuty.PREFIX): return _duty_choice(choice)  # cloud PR: the day's work of one who serves
 	if choice == "topic:rumours" or choice.begins_with("rumours:"): return ValleyRumours.talk_choice(self, choice)  # cloud U part 4: tellers and a trader's map
 	if choice.begins_with("family:"): return ValleyFamily.of(host).talk_choice(self, choice)  # lane N family: courting rows
 	if choice.begins_with("needs:"): return ValleyNeeds.of(host).talk_choice(self, choice)  # lane N (QA audit 2): the healer's rows

@@ -384,6 +384,9 @@ func place_duty(place: Dictionary) -> String:
 	var vl := ValleyLife.of(host) if host != null else null
 	var shop := TownOwn.start_shop(vl.provider("townlife"), host) if vl != null else {}      # a merchant's own (cloud PR)
 	var mine := TownModel.fill(String((LineT.data().get("offer_takeover", {}) as Dictionary).get("shop", "")), {"name": String(shop["name"]), "keeper": String(shop.get("keeper", ""))}) + " " if not shop.is_empty() else ""
+	var serves := TownDuty.place_words(host) if host != null else ""       # who gives him his day's work (cloud PR)
+	if serves != "":
+		return _resolve_tokens(serves)
 	return mine + _resolve_tokens(String(hints.get(String(place.get("group", "")), hints.get("default", ""))))
 
 
