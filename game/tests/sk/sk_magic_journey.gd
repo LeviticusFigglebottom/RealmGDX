@@ -229,3 +229,32 @@ static func click(tree: SceneTree, v: LivingValley, id: String) -> bool:
 			await frames(tree, 3)
 			return true
 	return false
+
+
+## Finds the one who teaches the schools wherever the day has them, walks up, talks by the interact key and asks for a
+## lesson by the talk's own row. The hour moves on by halves until they are out of doors. True when the card is open.
+static func ask_tutor(tree: SceneTree, v: LivingValley) -> bool:
+	var ml := ValleyMagicLife.of(v)
+	var talk := ValleyTalk.of(v)
+	ml.close_card()
+	var key := String(ValleyMagicLife.tutor_of(v).get("key", ""))
+	for _i in 60:
+		var a := talk._residents().agent(key)
+		if a != null and a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]:
+			await LJ.walk_to(tree, v, a.pos, 1.1)
+			a = talk._residents().agent(key)
+			LJ.face(v, a.pos)
+			await frames(tree, 2)
+			await press(tree, &"interact")
+			if talk.is_open() and talk.talking_key == key:
+				for b: Button in talk.panel.choice_buttons():
+					if String(b.get_meta(&"choice_id", "")) == ValleyMagicLife.ASK:
+						b.pressed.emit()
+						await frames(tree, 4)
+						return ml.card() != null
+			if talk.is_open():
+				talk.close()
+				await frames(tree, 2)
+		ValleyLawLife.pass_minutes(v, 30)
+		await frames(tree, 6)
+	return false

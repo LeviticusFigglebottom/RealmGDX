@@ -18,7 +18,7 @@
    "prompt": "Sit at the wise-woman's writing table",
    "title": "The Writing Table",
    "subtitle": "By the wise-woman's bench",
-   "body": "Ink, a goose quill and a stack of scraped vellum. She lets anyone with a staff and a clean pair of hands copy from her pages."
+   "body": "Ink, a goose quill and a stack of scraped vellum. She lets anyone with a staff and a clean pair of hands copy the shapes from her pages. The schools she keeps in her head: those you ask for."
   },
   "shrine": {
    "vigil": "Keep a vigil for {name}",
@@ -29,6 +29,54 @@
    "title": "Stained Pages",
    "subtitle": "Behind the Sunken Flagon",
    "body": "A bundle of pages tied with gut, soft at the edges and smelling of wet leaves. Nobody will say whose they were. The town hangs charms against what is in them."
+  }
+ },
+ "tutor": {
+  "ask": "Would you teach me one of the schools?",
+  "subtitle": "A lesson in the schools",
+  "teaches": "Who teaches the schools",
+  "none": "nobody in town, now",
+  "at": "{name}, {where}",
+  "where": {"well": "by the well", "homes": "at the cottage door", "shrine": "at the shrine", "market": "in the market", "walking": "about the lanes", "indoors": "indoors just now; try by day"},
+  "regard": "How you stand",
+  "owed": "Lessons owed to you",
+  "bands": ["Not well", "A stranger still", "In good favour", "A friend"],
+  "says": [
+   "\"You've made yourself talked about, and not kindly. I'll teach you, since I'd sooner you knew what you were holding. But you'll pay for my patience.\"",
+   "\"Sit, then. A school isn't a trick, it's a way of listening. Coin first; my knees are old and the draught gets in.\"",
+   "\"Ah, it's you. Move the cat. We'll take it slowly and do it right, and I'll not charge you what I'd charge the road.\"",
+   "\"I was hoping you'd ask. Half of what the others pay, and only because you'd be offended by nothing.\""
+  ],
+  "favour": "Hand over {count} bunches of herbs for the shelf",
+  "favour_hint": "It is worth one lesson, and it will be remembered.",
+  "favour_short": "You carry {have} of {count}. They grow in the glade and along the wood's edge.",
+  "favour_done": "{name} sorts them by smell. \"That's the winter's coughs seen to. I owe you a lesson.\"",
+  "owed_cost": "Paid with a favour, {time}.",
+  "learned": "{name} makes you do it until you stop thinking about it. You know {school} now.",
+  "refuse": {
+   "dislike": "\"No. I don't put fire in a hand I wouldn't shake. Mend what you've done here, then ask me.\"",
+   "wanted": "\"The watch is asking after you. Settle that at the assize. I'll not have it said I armed you.\"",
+   "rot_today": "\"I can smell it on you. That stuff and mine don't share a pair of hands. Come back tomorrow, washed.\"",
+   "regard": "\"Not that one, not yet. It breaks walls, and I hardly know you. Do me a good turn first.\"",
+   "favour_wait": "\"The shelf is full, bless you. Ask me again in a few days.\""
+  }
+ },
+ "tome": {
+  "subtitle": "A book of the craft",
+  "teaches": "It teaches",
+  "asks": "It asks",
+  "read": "Read it through",
+  "read_hint": "It takes {time}. The book is still yours after.",
+  "close": "Close the book",
+  "learned": "You read it twice and try it once. You know {name} now.",
+  "known": "You have this already. Somebody else might not.",
+  "level": "The words are plain and the sense is not. You need more practice: {skill} {level}.",
+  "fight": "Not with somebody trying to kill you.",
+  "below": "Too dark down here to read more than the title.",
+  "pages": {
+   "tome_earth": "\"Conjured stone is a loan from the earth, repaid in sand. Never build a house of it. Do build a wall of it, between a fire and a granary.\" The margins are full of somebody's sums.",
+   "tome_sigil": "\"Draw it where they will walk, not where they stand. Then go and stand somewhere else.\" Every sigil in the book has been carefully crossed through, so that it cannot go off.",
+   "tome_mantle": "\"The body is a poor house but it has a door. Learn to keep the door.\" A pledge ticket is still pinned inside the cover."
   }
  },
  "learn": {

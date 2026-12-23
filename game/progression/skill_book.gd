@@ -38,6 +38,7 @@ var effect_keys: Dictionary = {}           # key -> {op: add|mul, min, max, cons
 var words: Dictionary = {}                 # theme words: {attributes, skills, perks, lines}
 var rate_mult := 1.0                       # setting: how fast skills rise (progression.skill_speed)
 var cap_mult := 1.0                        # setting: how far the learning limit reaches (progression.limit_scale)
+var pace_mult := 1.0                       # setting: how far apart the perk tiers stand (player.perk_pace; 2 = twice as far)
 var loaded := false
 var load_error := ""
 
@@ -152,10 +153,11 @@ func _load_words(theme_words: Variant) -> Dictionary:
 	return out
 
 
-## Settings: {skill_speed (0.25..4), limit_scale (0.5..1.5)}.
+## Settings: {skill_speed (0.25..4: player.skill_rate), limit_scale (0.5..1.5), perk_pace (0.5..2: player.perk_pace)}.
 func configure(opts: Dictionary) -> void:
 	rate_mult = clampf(float(opts.get("skill_speed", rate_mult)), 0.25, 4.0)
 	cap_mult = clampf(float(opts.get("limit_scale", cap_mult)), 0.5, 1.5)
+	pace_mult = clampf(float(opts.get("perk_pace", pace_mult)), 0.5, 2.0)
 
 
 func _r(path: String, fallback: Variant) -> Variant:
@@ -167,8 +169,9 @@ func _r(path: String, fallback: Variant) -> Variant:
 	return cur
 
 
+## Levels between two perk tiers, under the journey's perk pace. A choice already made stays made when it changes.
 func tier_step() -> int:
-	return int(_r("tier_step", 25))
+	return maxi(1, int(round(float(_r("tier_step", 25)) * pace_mult)))
 
 
 func tier_count() -> int:

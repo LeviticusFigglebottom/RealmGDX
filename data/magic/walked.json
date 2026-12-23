@@ -52,8 +52,8 @@
  },
  "skill_of": {"heat": "elements", "cold": "elements", "charge": "elements", "water": "mysteries", "earth": "mysteries", "rot": "mysteries", "sanctity": "mysteries"},
  "schools": {
-  "cold": {"at": "table", "level": 3, "price_cp": 40, "minutes": 60},
-  "earth": {"at": "table", "level": 3, "price_cp": 40, "minutes": 60},
+  "cold": {"at": "tutor", "level": 3, "price_cp": 40, "minutes": 60},
+  "earth": {"at": "tutor", "level": 3, "price_cp": 50, "minutes": 60, "regard": 60},
   "sanctity": {"at": "shrine", "level": 5, "price_cp": 25, "minutes": 120},
   "rot": {"at": "alley", "level": 5, "price_cp": 60, "minutes": 30}
  },
@@ -63,6 +63,19 @@
   "rune": {"at": "table", "level": 6, "price_cp": 35, "minutes": 60},
   "wave": {"at": "table", "level": 8, "price_cp": 40, "minutes": 60},
   "aura": {"at": "table", "level": 10, "price_cp": 50, "minutes": 60}
+ },
+ "tutor": {
+  "doc": "The person who teaches schools (at: tutor), asked in talk wherever the day has them. people: resident keys, the first one alive teaches. regard is that person's opinion of the learner, -1000..1000: below refuse_below nobody is taught; pace [[from, price mult]..] is what a lesson costs at that regard, the last row reached; a school's own `regard` is the least it is taught at. favour: goods in hand taken once in favour_days for `gives` lessons owed (paid with no coin) and a warmer regard.",
+  "people": ["edyth_barrow", "odile_vane"],
+  "refuse_below": -120,
+  "pace": [[-120, 1.5], [0, 1.0], [150, 0.75], [300, 0.5]],
+  "favour": {"flora": "herbs", "count": 6, "regard": 80, "gives": 1, "days": 3}
+ },
+ "tomes": {
+  "doc": "Books a school or a shape is read out of (game/items/data/items.json things, use: read). level: the practice it asks, lower than a teacher's; minutes: the reading. The book stays: it can be sold, lent or read by another. Where they lie: game/items/data/sources.json (market, chests, hoards) and what a story pays with.",
+  "tome_earth": {"kind": "schools", "id": "earth", "level": 1, "minutes": 180},
+  "tome_sigil": {"kind": "forms", "id": "rune", "level": 3, "minutes": 150},
+  "tome_mantle": {"kind": "forms", "id": "aura", "level": 4, "minutes": 180}
  },
  "law": {
   "doc": "What the town makes of a cast (game/magic/magic_law.gd). harmful_schools hurt in any shape but the mild ones; feared_schools count as harmful in every shape. magnitude is the deed's: the watch asks 10 + 20 x it (dialogue_service.gd arrest_fine), so 25 without a licence and 40, the law's highest petty fine, for a forbidden spell.",

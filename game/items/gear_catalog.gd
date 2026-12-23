@@ -199,7 +199,7 @@ static func quickable(it: ItemModel) -> bool:
 	return kind(it) in [&"weapon", &"shield", &"food", &"potion"] or use_of(it) != ""
 
 
-## "eat" | "drink" | "bind" | "whet" | "" (nothing to do with it by itself)
+## "eat" | "drink" | "bind" | "whet" | "read" | "" (nothing to do with it by itself)
 static func use_of(it: ItemModel) -> String:
 	if it == null:
 		return ""
