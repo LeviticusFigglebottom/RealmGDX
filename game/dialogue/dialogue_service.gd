@@ -531,6 +531,8 @@ func _topic_rumours(player_id: int, npc: int, c: Dictionary, sess: Dictionary, l
 			continue
 		if agent == npc and Judge.is_harmful(E.DEED_KINDS[int(ev.deed_kind)]):
 			continue
+		if npc in [agent, _actor(ev, E.R_TARGET)] and E.EVENT_KINDS[int(ev.kind)] in [&"AmbitionFulfilled", &"AmbitionThwarted"]:
+			continue                       # their own affair: said under "about yourself"
 		if (int(ev.flags) & E.E_SECRET) and E.pole(t, &"loyal") >= 40:
 			continue
 		var cc := c.duplicate(true)
@@ -649,7 +651,13 @@ func _topic_self(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:
 			visible = true
 	if visible:
 		_line(lines, npc, _say(c, "quirk.self", _seed(npc, "self_quirk"), player_id, {"quirk_tics": false}), "topic")
-	var amb: bool = grammar.pole_value(c, "ambitious") >= 30
+	var last := PeopleAmbitions.lately(store, npc)
+	if not last.is_empty() and grammar.has_symbol("self.ambition_done"):
+		c.fact = Ctx.fact(store, npc, store.info_row(npc, int(last.id)), player_id, grammar)
+		_line(lines, npc, _say(c, "self.ambition_done" if E.EVENT_KINDS[int(last.kind)] == &"AmbitionFulfilled" else "self.ambition_lost",
+			_seed(npc, "self_amb", int(last.id)), player_id, {"quirk_tics": false}), "topic", "pleased" if E.EVENT_KINDS[int(last.kind)] == &"AmbitionFulfilled" else "weary")
+		return
+	var amb: bool = grammar.pole_value(c, "ambitious") >= 30 or not PeopleAmbitions.of(store, npc).is_empty()
 	_line(lines, npc, _say(c, "self.ambition" if amb else "self.content", _seed(npc, "self_amb"), player_id, {"quirk_tics": false}), "topic")
 
 
@@ -761,7 +769,8 @@ func _situation_ctx(sit: Dictionary, npc: int) -> Dictionary:
 	if int(sit.due) > 0:
 		days = maxi((int(sit.due) - int(store.tick)) / 1440, 0)
 	var w0 := int(sit.wanting[0])
-	return {"kind": kind, "subject": store.first_name(subj) if subj != 0 else (store.first_name(w0) + "'s wagons" if kind == "caravan_missing" else "the matter"),
+	var want := PeopleAmbitions.want(store, String(store.token(int(sit.get("subkind", 0)))), subj, true) if kind == "ambition_blocked" else ""
+	return {"kind": kind, "want": want, "subject": store.first_name(subj) if subj != 0 else (store.first_name(w0) + "'s wagons" if kind == "caravan_missing" else "the matter"),
 		"place": String(place.get("name", "the road")), "urgency": float(sit.urgency) / 65536.0, "days_left": days,
 		"due_day": "the %dth" % (days + 3), "stakes": float(sit.stakes) / 65536.0, "giver_lies": false, "twist": "none",
 		"reward": "20 crowns", "giver": store.first_name(w0) if w0 != 0 else "the reeve", "giver_place": "tavern",

@@ -232,6 +232,21 @@
       {"t": "Someone stands between me and {speaker.ambition.target}. Not forever.", "tags": ["menacing", "scheming"], "when": ["has:speaker.ambition_flags:blocked"]},
       "I'm working towards {speaker.ambition.target}."
     ],
+    "self.ambition_done": [
+      {"t": "I wanted {fact.want_own}, and I have it. I keep going back to look.", "tags": ["warm", "merry"], "when": ["fact.subkind != marry_above", "fact.subkind != avenge_wrong"]},
+      {"t": "It's mine. {fact.want_own|cap}. Say something nice about it.", "tags": ["boastful"], "when": ["fact.subkind != marry_above", "fact.subkind != avenge_wrong"]},
+      {"t": "Do you know, I got what I was after. Nobody tells you what to do on the morning after.", "tags": ["whimsy"], "when": ["fact.subkind != marry_above"]},
+      {"t": "Years, it took me. I'd do it again, only quicker.", "tags": ["folksy"]},
+      {"t": "{fact.target} said yes. To me. I've stopped asking why.", "tags": ["romantic"], "when": ["fact.subkind == marry_above"]},
+      {"t": "{fact.target} has answered for it. I thought I'd feel more. I sleep better, though.", "tags": ["dark"], "when": ["fact.subkind == avenge_wrong"]}
+    ],
+    "self.ambition_lost": [
+      {"t": "I've put {fact.want_own} out of my head. Mostly out of it.", "tags": ["gloomy"]},
+      {"t": "I wanted something, and it isn't to be. The bread still wants baking.", "tags": ["weary", "folksy"]},
+      {"t": "Ask {fact.target} about it. I'm done asking {fact.target} about it.", "tags": ["cold"], "when": ["fact.target_id != 0"]},
+      {"t": "It's all right. No, it isn't. But it will be all right by spring.", "tags": ["nervous", "warm"]},
+      {"t": "I was that close. You don't get closer than that without having it.", "tags": ["boastful"]}
+    ],
     "self.content": [
       {"t": "Want? A warm bed and a full pot. I've both. What else is there?", "tags": ["content", "folksy"]},
       {"t": "I don't want much. That's the secret.", "tags": ["humble"]},
