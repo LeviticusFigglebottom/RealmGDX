@@ -1443,12 +1443,13 @@
         "hard": {"speed_mps": 16, "dmg": 1.4, "poise": 11}
       },
       "fire": {
-        "doc": "Lamp oil with a rag alight in its neck: it breaks where it lands and burns there. `hurt` every `every_s` to whoever stands in it, the thrower and his own too; `rain_rate`: how much faster it burns out in the rain; `ops`: what it does to straw, silk and timber (MatterSim).",
+        "doc": "Lamp oil with a rag alight in its neck: it breaks where it lands and burns there. `hurt` every `every_s` to whoever stands in it, the thrower and his own too; `rain_rate`, `downpour_rate`: how much faster it burns out in the lightest rain and in the hardest; `ops`: what it does to straw, silk and timber (MatterSim).",
         "radius_m": 1.2,
         "burn_s": 6.0,
         "every_s": 0.5,
         "hurt": 5,
         "rain_rate": 2.0,
+        "downpour_rate": 3.0,
         "ops": [
           {"op": "paint", "material": "lamp_oil", "radius_cells": 5},
           {"op": "add_heat", "radius_cells": 6, "degrees": 400}

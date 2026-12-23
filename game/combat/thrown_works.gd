@@ -5,7 +5,8 @@ extends Node3D
 ##           they are out of it (the foes' own side of it: ValleyCombatEncounters and DungeonBestiary `entangle`, `net_left`).
 ##           Then it lies there and is the thrower's to take up again. In a miss it lies where it fell.
 ##   fire    it breaks, is used up, and burns there: whoever stands in it is hurt, foe, friend and thrower; straw, silk and
-##           timber take fire by MatterSim's own rules, blamed on him. Water has none of it, rain is quicker done with it.
+##           timber take fire by MatterSim's own rules, blamed on him. Water has none of it, and what of a pool lies over the
+##           water's edge does not burn; rain on it beats it low, steams and is quicker done with it, the harder the sooner.
 ## A child of the valley (LivingValley.thrown_works), in the group every missile asks what it meets (projectile_targets).
 
 const MAX_FIRES := 6
@@ -13,7 +14,7 @@ const FLAMES := 11
 
 var host: Node = null                 # LivingValley
 var nets: Array[Dictionary] = []      # {heap, on: [{foes, id, node, pos}], t}
-var fires: Array[Dictionary] = []     # {at, r, left, acc, spec, slot, open_sky, node, flames, light}
+var fires: Array[Dictionary] = []     # {at, r, left, whole, acc, spec, slot, open_sky, rain, low, node, flames, light, steam}
 var _heaps := {}                      # projectile id -> the heap it is in the ledger until it lies somewhere
 var _told := {}
 
@@ -194,8 +195,7 @@ func _break(info: Dictionary) -> void:
 	var hit: Vector3 = info.position
 	var at := _floor(hit + (info.normal as Vector3) * 0.15)
 	_sound(&"clink_glass", hit)
-	var w: ValleyWorld = host.get(&"world")
-	var wy := w.query_water_y(at) if w != null and is_instance_valid(w) else -INF
+	var wy := _water(at)
 	if wy > at.y + 0.02:
 		_look("water", Vector3(at.x, wy, at.z))
 		_say(Throwing.line(name, "wet"))
@@ -213,21 +213,29 @@ func _break(info: Dictionary) -> void:
 		_free(fires[0].node)
 		fires.remove_at(0)
 	var f := {"at": at, "r": float(spec.get("radius_m", 1.2)), "left": float(spec.get("burn_s", 6.0)), "acc": float(spec.get("every_s", 0.5)) * 0.5,
-		"spec": spec, "slot": slot, "open_sky": not bool(host.get(&"_in_dungeon")) and _under_sky(at)}
+		"spec": spec, "slot": slot, "open_sky": not bool(host.get(&"_in_dungeon")) and _overhead(at).is_empty(), "rain": 0.0, "low": 0.0}
 	_kindle(f)
 	fires.append(f)
 
 
-func raining() -> bool:
+## How hard it rains, 0..1, by the weather the needs read (LivingValley._process, ValleyNeeds); 0 when it does not.
+func rain() -> float:
 	var s: ValleySession = host.get(&"session")
-	return s != null and s.weather_sim != null and String(s.weather_sim.weather_state) in ["rain", "storm"]
+	if s == null or s.weather_sim == null or not (String(s.weather_sim.weather_state) in ["rain", "storm"]):
+		return 0.0
+	return clampf(float(s.weather_sim.precipitation_bps) / 10000.0, 0.01, 1.0)
 
 
 func _tick_fires(dt: float) -> void:
 	for i in range(fires.size() - 1, -1, -1):
 		var f := fires[i]
 		var spec: Dictionary = f.spec
-		f.left = float(f.left) - dt * (float(spec.get("rain_rate", 2.0)) if bool(f.open_sky) and raining() else 1.0)
+		var wet := rain() if bool(f.open_sky) else 0.0
+		if wet > 0.0 and float(f.rain) <= 0.0:
+			_sound(&"matter_quench_steam", f.at)
+		f.rain = wet
+		f.low = move_toward(float(f.low), 1.0 if wet > 0.0 else 0.0, dt * 3.0)
+		f.left = float(f.left) - dt * (lerpf(float(spec.get("rain_rate", 2.0)), float(spec.get("downpour_rate", 3.0)), wet) if wet > 0.0 else 1.0)
 		if float(f.left) <= 0.0:
 			_free(f.node)
 			fires.remove_at(i)
@@ -242,7 +250,8 @@ func _tick_fires(dt: float) -> void:
 
 func _in(f: Dictionary, feet: Vector3, radius: float) -> bool:
 	var at: Vector3 = f.at
-	return Vector2(feet.x - at.x, feet.z - at.z).length() <= float(f.r) + radius and feet.y > at.y - 0.6 and feet.y < at.y + 0.9
+	return Vector2(feet.x - at.x, feet.z - at.z).length() <= float(f.r) + radius and feet.y > at.y - 0.6 and feet.y < at.y + 0.9 \
+			and _water(feet) <= feet.y + 0.02
 
 
 func _scorch(f: Dictionary, hurt: float) -> void:
@@ -283,7 +292,14 @@ func _kindle(f: Dictionary) -> void:
 		var fl := VoxelFlame.new()
 		fl.field = field
 		fl.size = 1.5 - 0.8 * r / float(f.r)
-		fl.position = Vector3(cos(a) * r, 0.0, sin(a) * r)
+		var spot := (f.at as Vector3) + Vector3(cos(a) * r, 0.0, sin(a) * r)
+		var ground := _ray(spot + Vector3(0.0, 0.5, 0.0), spot - Vector3(0.0, 1.0, 0.0))
+		if not ground.is_empty():
+			spot.y = (ground.position as Vector3).y
+		if _water(spot) > spot.y + 0.02:             # this much of the oil is on water
+			fl.free()
+			continue
+		fl.position = spot - (f.at as Vector3)
 		node.add_child(fl)
 		flames.append(fl)
 	var li := OmniLight3D.new()
@@ -293,20 +309,59 @@ func _kindle(f: Dictionary) -> void:
 	li.shadow_enabled = false
 	li.position = Vector3(0.0, 0.7, 0.0)
 	node.add_child(li)
+	var steam := _steam(float(f.r))
+	node.add_child(steam)
+	f.left = float(f.left) * float(flames.size()) / FLAMES
 	f["node"] = node
 	f["flames"] = flames
 	f["light"] = li
+	f["steam"] = steam
 	f["whole"] = float(f.left)
 	_flicker(f)
 
 
-## It dies from the rim inward, and its light with it.
+## What rises from it while rain falls into it: pale cubes.
+static func _steam(r: float) -> GPUParticles3D:
+	var p := GPUParticles3D.new()
+	p.name = "Steam"
+	p.amount = 26
+	p.lifetime = 1.3
+	p.emitting = false
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.visibility_aabb = AABB(Vector3(-2.0, -0.5, -2.0), Vector3(4.0, 4.0, 4.0))
+	var cube := BoxMesh.new()
+	cube.size = Vector3.ONE * 0.05
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.72, 0.74, 0.77)
+	m.roughness = 1.0
+	cube.material = m
+	p.draw_pass_1 = cube
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(r * 0.7, 0.05, r * 0.7)
+	pm.direction = Vector3.UP
+	pm.spread = 16.0
+	pm.initial_velocity_min = 0.6
+	pm.initial_velocity_max = 1.3
+	pm.gravity = Vector3(0.0, 0.2, 0.0)
+	pm.scale_min = 0.5
+	pm.scale_max = 1.3
+	p.process_material = pm
+	return p
+
+
+## It dies from the rim inward, and its light with it; under rain it burns low and steams.
 func _flicker(f: Dictionary) -> void:
 	var u := clampf(float(f.left) / maxf(float(f.whole) * 0.45, 0.1), 0.0, 1.0)
 	var flames: Array = f.flames
 	for i in flames.size():
-		(flames[i] as VoxelFlame).visible = float(i) < u * flames.size()
-	(f.light as OmniLight3D).light_energy = (1.7 + 0.35 * sin(float(f.left) * 23.0) + 0.2 * sin(float(f.left) * 9.0)) * u
+		var fl := flames[i] as VoxelFlame
+		fl.visible = float(i) < u * flames.size()
+		var k := Vector3.ONE * lerpf(1.0, 0.62, float(f.low))
+		if fl.scale != k:
+			fl.scale = k
+	(f.steam as GPUParticles3D).emitting = float(f.rain) > 0.0
+	(f.light as OmniLight3D).light_energy = (1.7 + 0.35 * sin(float(f.left) * 23.0) + 0.2 * sin(float(f.left) * 9.0)) * u * lerpf(1.0, 0.6, float(f.low))
 
 
 # ------------------------------------------------------------------ the ground, the sky, the ear
@@ -335,8 +390,15 @@ func _floor(p: Vector3) -> Vector3:
 	return hit.position if not hit.is_empty() else p
 
 
-func _under_sky(p: Vector3) -> bool:
-	return _ray(p + Vector3(0.0, 0.3, 0.0), p + Vector3(0.0, 24.0, 0.0)).is_empty()
+## What keeps the rain off that place; {} under the open sky. (Leaves do not: shots pass them, _ray does too.)
+func _overhead(p: Vector3) -> Dictionary:
+	return _ray(p + Vector3(0.0, 0.3, 0.0), p + Vector3(0.0, 24.0, 0.0))
+
+
+## How high the water stands at that place; -INF where there is none.
+func _water(p: Vector3) -> float:
+	var w: ValleyWorld = host.get(&"world")
+	return w.query_water_y(p) if w != null and is_instance_valid(w) else -INF
 
 
 func _gear() -> ValleyGear:

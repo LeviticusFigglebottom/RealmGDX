@@ -5,7 +5,7 @@ extends SceneTree
 ##   NF3  he is open to blows in it, and a blow lets him out sooner; NF4 one just freed is not netted again at once
 ##   NF5  then it lies by him and is the thrower's again; NF6 a miss lies where it fell; NF7 a chief is slowed, not held
 ##   NF8  a flask is used up, the next comes to hand; it burns who stands in it, for some seconds and no longer
-##   NF9  the thrower too, never to death; NF10 half as long in rain, not at all on water; NF11 his own side by the journey's share
+##   NF9  the thrower too, never to death; NF10 half as long in rain and low, not at all on water, less at its edge; NF11 his own side by the journey's share
 ##   NF12 a cottage's matter has the fire, under his name
 ##   NF13 in the barrow: a net holds a goblin and fetches the spider down; a boss is slowed; fire hurts, and burns fallen bones
 ##   NF14 a net on the ground and the flasks in the pack are there after a save and a load
@@ -349,19 +349,75 @@ func _flasks(g: PlayerGear) -> void:
 	u.check(v.hp >= 50.0, "NF9 planted, a step out of it: nothing", v.hp)
 	works.clear()
 
-	# NF10 rain and water
+	# NF10 rain and water. The weather is set as the game sets it; a roof over the pool is the plant.
 	var last := {}
-	for sky: String in ["clear", "rain"]:
-		lv.session.weather_sim.weather_state = sky
-		works.register_projectile_hit({"variant": "oil_flask", "position": lv.player_actor.global_position + Vector3(0.0, 0.1, 4.0), "normal": Vector3.UP, "dir": Vector3.DOWN})
+	var by_him := lv.player_actor.global_position
+	var open := Vector3.INF
+	var above: Array = []
+	for i in 24:
+		var c := by_him + Vector3(sin(i * 0.9), 0.0, cos(i * 0.9)) * (4.0 + i * 0.5)
+		c.y = lv.world.ground_y_at(c.x, c.z)
+		c = works._floor(c + Vector3(0.0, 1.0, 0.0))
+		var over := works._overhead(c)
+		above.append(String((over.collider as Node).name) if not over.is_empty() else "-")
+		if over.is_empty() and works._water(c) < c.y:
+			open = c
+			break
+	var old := by_him + Vector3(0.0, 0.1, 4.0)
+	var old_over := works._overhead(works._floor(old))
+	print("NF10 the spot of before: %s, ground %.2f, over it %s" % [old, lv.world.ground_y_at(old.x, old.z), "nothing" if old_over.is_empty() else "%s at %s" % [(old_over.collider as Node).name, old_over.position]])
+	u.check(open != Vector3.INF, "NF10 a place under the open sky", above)
+	var roof := StaticBody3D.new()
+	var slab := CollisionShape3D.new()
+	slab.shape = BoxShape3D.new()
+	(slab.shape as BoxShape3D).size = Vector3(5.0, 0.2, 5.0)
+	roof.add_child(slab)
+	for how: String in ["clear", "rain", "roof"]:
+		lv.session.set_weather_mode("clear" if how == "clear" else "rain")
+		if how == "roof":
+			lv.world.add_child(roof)
+			roof.global_position = open + Vector3(0.0, 4.0, 0.0)
+			await _settle(2)
+		works.register_projectile_hit({"variant": "oil_flask", "position": open + Vector3(0.0, 0.05, 0.0), "normal": Vector3.UP, "dir": Vector3.DOWN})
 		var n := 0
+		var seen := {}
 		while not works.fires.is_empty() and n < 600:
-			lv.session.weather_sim.weather_state = sky
 			await process_frame
 			n += 1
-		last[sky] = n / 60.0
-	lv.session.weather_sim.weather_state = "clear"
-	u.check(float(last["clear"]) > 5.0 and float(last["rain"]) < float(last["clear"]) * 0.7, "NF10 rain has it out sooner", last)
+			if n == 60 and not works.fires.is_empty():
+				var f0: Dictionary = works.fires[0]
+				seen = {"open": f0.open_sky, "rain": f0.rain, "tall": (f0.flames[0] as Node3D).scale.y, "light": (f0.light as OmniLight3D).light_energy, "steam": (f0.steam as GPUParticles3D).emitting}
+		last[how] = {"s": n / 60.0, "at_1s": seen, "state": lv.session.weather_sim.weather_state, "bps": lv.session.weather_sim.precipitation_bps}
+	roof.free()
+	lv.session.set_weather_mode("clear")
+	u.check(last.clear.s > 5.0 and last.rain.s < last.clear.s * 0.7, "NF10 rain has it out sooner", last)
+	u.check(bool(last.rain.at_1s.get("steam", false)) and float(last.rain.at_1s.get("tall", 1.0)) < 0.7 and float(last.clear.at_1s.get("tall", 0.0)) > 0.99, "NF10 and it is seen: low flames and steam", last)
+	u.check(last.roof.s > last.clear.s * 0.95 and not bool(last.roof.at_1s.get("steam", true)), "NF10 planted, a roof over it: the rain does nothing", last.roof)
+	# half over the water's edge
+	var shore := Vector3.INF
+	for x in range(-240, 241):
+		for z in range(-240, 241):
+			if shore != Vector3.INF:
+				break
+			var c := Vector3(x * 0.5, 0.0, z * 0.5)
+			c.y = lv.world.ground_y_at(c.x, c.z)
+			if works._water(c) > -100.0:
+				continue
+			for e: Vector3 in [Vector3(0.8, 0.0, 0.0), Vector3(0.0, 0.0, 0.8)]:
+				var q := c + e
+				q.y = lv.world.ground_y_at(q.x, q.z)
+				var wy2 := works._water(q)
+				if is_finite(wy2) and wy2 > q.y + 0.05 and absf(q.y - c.y) < 0.4:
+					shore = c
+	if u.check(shore != Vector3.INF, "NF10 there is a water's edge", shore):
+		lv.world.teleport_player(lv.player_actor, shore + Vector3(0.0, 0.5, 0.0))
+		await _settle(20)
+		works.register_projectile_hit({"variant": "oil_flask", "position": shore + Vector3(0.0, 0.05, 0.0), "normal": Vector3.UP, "dir": Vector3.DOWN})
+		var there: Array = []
+		if not works.fires.is_empty():
+			there = [(works.fires[0].flames as Array).size(), works.fires[0].whole]
+		u.check(there.size() == 2 and int(there[0]) > 0 and int(there[0]) < ThrownWorks.FLAMES and float(there[1]) < 5.9, "NF10 what lies over the water does not burn, and it is over sooner", there)
+		works.clear()
 	var wet := Vector3.INF
 	for x in range(-120, 121, 4):
 		for z in range(-120, 121, 4):
