@@ -421,6 +421,7 @@ const RING_CELL := 8.0
 const RING_N := 256
 const RING_STEP := 4.0        # the bands of colour go by it
 const RING_SKIRT_M := 24.0
+const RING_TREE_Y := 165.0           # the mountains round the country are wooded up to about here, and bare rock above
 const RING_COLS: Array[String] = ["#4c6a28", "#456226", "#3c5624", "#344c28", "#3a4a30", "#56584c", "#6e6a62", "#86827a", "#a8a49c", "#d0d0cc"]
 
 
@@ -487,9 +488,7 @@ func _start_far_rows() -> void:
 			var pale := clampf((maxf(absf(x), absf(z)) - haze_from) / 1100.0, 0.0, 0.62)
 			var c0 := _ring_colour(step, (x + 1024.0) / RING_CELL - 0.5, (z + 1024.0) / RING_CELL - 0.5, cols, haze, 0.0 if is_instance_valid(lk) else pale)
 			if is_instance_valid(lk):
-				# Cover for the ground shader (voxel_terrain's far_cover: forest, dry, rock, moss): woods in great stands, thinner uphill.
-				var stand := ValleyLandscapeBuilder._vnoise(x * 0.006 + 5.0, z * 0.006 - 3.0, 907)
-				c0 = Color(clampf((stand - 0.35) * 1.6 - maxf(float(step) * RING_STEP - 90.0, 0.0) * 0.01, 0.0, 0.8), 0.25, 0.15, 0.0)
+				c0 = _ring_told(L, x, z, float(step) * RING_STEP)
 			tc[i] = c0
 		gone[j] = no
 		tops[j] = tc,
@@ -604,6 +603,16 @@ static func _far_quads(rows: Array, tops: Array, gone: Array, n: int, cell: floa
 	arrays[Mesh.ARRAY_TEX_UV] = uv
 	arrays[Mesh.ARRAY_INDEX] = ix
 	return arrays
+
+
+## What a cell of the ring is told to the ground shader (voxel_terrain's far_cover: forest, dry, rock, moss): the land's own woods
+## in great stands up to the tree line, bare rock above it. The snow on top is the look's, by each land's own line.
+static func _ring_told(L: ValleyLandscapeBuilder, x: float, z: float, y: float) -> Color:
+	var wood := clampf(float(L.sample_biome(x, z)["forest_weight"]), 0.0, 1.0)
+	var stand := ValleyLandscapeBuilder._vnoise(x * 0.006 + 5.0, z * 0.006 - 3.0, 907)
+	var line := RING_TREE_Y + (ValleyLandscapeBuilder._vnoise(x * 0.011 - 8.0, z * 0.011 + 2.0, 911) - 0.5) * 70.0
+	var over := smoothstep(line - 25.0, line + 35.0, y)
+	return Color(clampf(wood * 0.6 + (stand - 0.45) * 1.4 * smoothstep(0.05, 0.3, wood), 0.0, 0.9) * (1.0 - over), 0.25, 0.1 + 0.9 * over, 0.0)
 
 
 ## The light at a corner of the ring, from the corners round it.
