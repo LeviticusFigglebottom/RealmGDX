@@ -173,8 +173,8 @@ func _own_lands() -> void:
 			if own4.size() < 3 or not own4.any(func(k: String) -> bool: return (data["far"] as Dictionary).has(k)):
 				out2.append("%s %s" % [id4, own4])
 		return out2
-	var asked := ["pine_upland", "mixed_forest", "lakeland", "blossom_vale", "taiga", "crystal_barrens", "obsidian_fields", "blighted_land", "jungle"]
-	_ok((poor.call(asked) as Array).is_empty(), "N13 nine lands have three small plants of their own each, one seen from afar: %s" % [poor.call(asked)])
+	var asked := ["temperate_meadow", "mixed_forest", "deepwood", "lakeland", "birch_hills", "taiga", "pine_upland", "highland_moor", "chalk_downs", "alpine", "jungle", "olive_terraces", "blighted_land", "blossom_vale", "glacier", "crystal_barrens", "obsidian_fields", "fungal_forest", "witchwood"]
+	_ok((poor.call(asked) as Array).is_empty(), "N13 %d lands have three small plants of their own each, one seen from afar: %s" % [asked.size(), poor.call(asked)])
 	for id5: String in ["desert_dunes", "steppe"]:
 		(homes.get("cowberry", {}) as Dictionary)[id5] = true
 	_ok((poor.call(asked) as Array).size() == 1, "N13 ... with the cowberry in other lands too the check names %s" % [poor.call(asked)])
