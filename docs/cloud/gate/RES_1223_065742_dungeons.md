@@ -1,6 +1,8 @@
-# Result 1223_065742_dungeons (final, 07:26 UTC, by GT8)
+# Result 1223_065742_dungeons (final, 07:27 UTC, by GT8)
 - branch: claude/prod-moments @ bcb95cc6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **1 exit 0, 2 not 0, 0 to come**
+
+crypt: mended, and its plant is caught (MO10 red as asked). **smugglers_cove: MO7 is still red**, on c390e468's mend too. Not a matter of load, read from the code (not tried): in `SiteStage._set_tide` the water field is written only when `step != _step`. `roundi(k * TIDE_STEPS)` already reaches the last step while k is a little under 1, so the new last call at `_tide >= 1.0` changes nothing, and the level that rose stays at 38.6 while the loaded one is set at k = 1 and stands at 38.8. The call at the end would have to write the field whatever `_step` says.
 
 | suite | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
