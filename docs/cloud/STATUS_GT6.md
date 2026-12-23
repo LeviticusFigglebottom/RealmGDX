@@ -10,7 +10,7 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 **Branches.** Only one of its own: `claude/cloud-gt6-runner` @ 4a8ea596c, finished: the scripts of this runner in `tools/ci/cloud_runner/`, with a README on how to begin. Everything else GT6 holds are the RES files on the hub, pushed after every suite.
 
 **Finished today, the ones that matter now**
-- `1223_155637_one-playtest3_d`: core rows 344 to 381 of the playtest tree (frozen at 5ab9c11b): 32 of 38 green. New against the trunk only two drawing budgets (inn, hamlet). Nothing stands against the playtest.
+- `1223_155637_one-playtest3_d`: core rows 344 to 381 of the playtest tree at c6f5dee3 and 5ab9c11b: 32 of 38 green, new against the trunk only two drawing budgets (inn, hamlet). **5ab9c11b is not offered to the owner (lead, 14:32 ET: gaps between arm and torso, a bow held across the aim; no headless suite of these rows sees such things); a new sha comes in the INBOX. The rows stay valid but for rig, weapons and aim; no whole round anew.**
 - `1223_164719_leaf4`, `1223_170411_leaf5` (prod-weapons-leaf ae1fa473): all green, shut doors hold in all 25 kinds.
 - `1223_142744_look-compass` (d0804383): 21 of 21. `1223_163757_people`, `1223_171147_people`: all green.
 - `1223_174337_warden16`, `1223_181538_warden18` (0560c1f5): green but for what stands under "open faults".
@@ -39,7 +39,7 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - Before calling something broken read the row's own words and run the base. GT6 was wrong twice today about the companions (see the log at 15:50 and after).
 - The trunk is claude/one 5db69a54; reds of the playtest tree are compared with 818bd4e4.
 
-**Waits for:** nothing and nobody.
+**Waits for:** the new sha of the playtest tree, from the lead, in `INBOX_GT6.md`.
 
 ## Now (of the first session, until 07:41 UTC; for the present see the HANDOFF above and the end of the log)
 | request | branch | commit | state |
@@ -104,3 +104,4 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - 2026-12-23 18:58 UTC: **playtest rows 344 to 381: 37 of 38 through. New against the trunk 818bd4e4 are only the drawing budgets of the inn (363) and the hamlet (365); the valley (364) is further over than the trunk. Old, on the trunk too: 357 (HM2), 369 (the test's wording), 374 (a theft in the Flagon is never known).** The reds run once more alone on the frozen 5ab9c11b.
 - 2026-12-23 19:10 UTC: **playtest rows 344 to 381 FINAL (RES_1223_155637_one-playtest3_d.md): 32 of 38 green; the six reds came again alone on 5ab9c11b. New against the trunk only the drawing budgets of the inn and the hamlet. Nothing stands against the playtest.** Next: slopesB3, 190737_people, 185811_key-looks.
 - 2026-12-23 19:22 UTC: lead's word on the usage limit read: HANDOFF written, the runner's scripts are on claude/cloud-gt6-runner; every answer is pushed after each suite. Going on.
+- 2026-12-23 19:33 UTC: read: the playtest is thawed. GT6's rows 344 to 381 were finished before. **192502_people (897084165): `room_mark.gd:148` tests a null match with `typeof(m) != TYPE_NIL`, which is true for a null object; the houses' mark is empty and four suites are red by it. Mend: `m != null`.**
