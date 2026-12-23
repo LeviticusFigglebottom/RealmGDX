@@ -67,8 +67,8 @@
       "body": "{doubter} has a heap of pebbles sorted into rows. 'The hunters brought in three hundred strips' worth this moon. {zealot} gave out five hundred at the spirit stone. I counted. So either two hundred strips fell from the sky, or they came from somewhere with a door-hide.' A shrug. 'I'd love it to be the sky. The sky doesn't bother me. Lies do. Sit up with me tonight on the stone path and we'll see what walks up it.'",
       "journal": "Watch the spirit stone path all night with {doubter}.",
       "choices": {
-        "watch": {"text": "Watch the path all night.", "hint": "A long cold night. What you noticed at the bag helps."},
-        "boy": {"text": "Pay the weir-keeper's boy to watch instead.", "hint": "A warm fur for you and worse odds. Boys fall asleep."}
+        "watch": {"text": "Watch the path all night.", "hint": "A long cold night. What you noticed at the bag helps.", "result": "\"Bring a fur,\" says {doubter}. \"And something to eat. And if you're going to talk, don't.\""},
+        "boy": {"text": "Pay the weir-keeper's boy to watch instead.", "hint": "A warm fur for you and worse odds. Boys fall asleep.", "result": "The boy looks at the shells, and at the hill, and yawns. \"All night,\" he says. \"Course I will.\""}
       }
     },
     "f5": {
@@ -174,6 +174,8 @@
       "later": "A year on, the spirit stone has a hide roof and a great drum. Meat is cheap. Hungry days are kept, and the names of those who don't keep them are called out on the dancing ground. {cleric} sweeps the old stone and says nothing, very loudly.",
       "after": {"title": "Good Meat",
         "body": "{farmer} has a haunch under each arm. \"Fed. All four of mine, every day. I'd kiss the dreamer's feet, and I have.\" A lower voice. \"My eldest fell asleep at the second drumming. They called the name out on the dancing ground. Nine winters old.\" The meat is shifted, carefully. \"It's good meat. I want you to know I know it's good meat.\""},
+      "town": {"0": "Seed cake, every day! And you knelt first, they say. My knees are killing me. Don't repeat that.", "1": "Hungry day tomorrow. You'll keep it, won't you? They lift the flap and look."},
+      "mark": {"prop": "waycairn", "prompt": "Look at the stones by the spirit stone", "title": "Not Seen at the Chanting", "look": "A row of stones, one for each who slept through the chanting, set out where all can see. The last is a very small stone. Somebody has tried to push it into the grass."},
       "effects": {
         "5": {"title": "The dreamer's rule", "text": "Go hungry on the seventh day. Speak your wrongs at the fire. Meat for all who keep the rule."},
         "6": {"text": "Barefoot came the meat to {home}, and barefoot came the law."}
@@ -185,6 +187,8 @@
       "later": "A year on, the quarry hollow is empty but for a ring of burned-down fat lamps that somebody keeps relighting. Meat is dear. The winter store has a watcher now. Nobody in {home} says the dreamer's name aloud. The children know it anyway.",
       "after": {"title": "What They Sing",
         "body": "{cleric} is picking torn door-hide out of the ditch by the spirit stone. \"I asked for the crowd to go home. One should be careful.\" A scrap is looked at, and tucked away. \"They sing in the pit now. Not only {zealot}. All of them. At first the watcher asked me for moss to put in his ears. Yesterday he asked me for the words.\""},
+      "town": {"0": "You called the hunters on {zealot}. My hut went over that night. I'm not sure which I mind more.", "1": "You can hear them singing in the pit when the wind's right. It's rather good. That's what's wrong with it."},
+      "mark": {"prop": "rubble", "prompt": "Look at the broken poles", "title": "Somebody's Hut", "look": "Broken hut poles, raked into a heap, and among the splinters a ring of tallow lights. The hunters clear them every morning. They are lit again. The fat in some is still soft."},
       "effects": {"6": {"text": "Riots at {home}. They bound the dreamer with thongs, and the dreamer went singing."}}
     },
     "absorbed": {
@@ -193,6 +197,8 @@
       "later": "A year on, meat is still given at the spirit stone, under {cleric}'s eye, on the old days, in the old words. {zealot} sits at the back now, barefoot and very quiet. Some say the bag is not as full as it was. Some say it never was.",
       "after": {"title": "The Broom",
         "body": "{zealot} is sweeping round the spirit stone, barefoot, badly. \"They gave me a birch broom. And a log to sit on. There's broth when the sun's high.\" The sweeping stops. \"People touch the stone now, and not my arm. I sleep right through the night.\" Bare toes curl in the grass. \"Nobody has asked me for a sign in seven sleeps. I keep reaching for one. Like a tooth that's gone.\""},
+      "town": {"0": "There's seed cake at the spirit stone on the old days, with the old words. Tastes the same. I was hoping it would.", "1": "That was neat, giving the dreamer to {cleric}. Nobody shouted. I'd come out specially."},
+      "mark": {"prop": "basket", "prompt": "Look in the basket", "title": "Three Cakes", "look": "The willow basket, with clean moss and three cakes in it, and four pebbles in a row beside: given today, four. {cleric} counts. It is the first time anybody has seen the bottom."},
       "effects": {"5": {"text": "The old drum and the new meat, and one bag on the spirit stone at {home}."}}
     },
     "opened": {
@@ -201,6 +207,8 @@
       "later": "A year on, nobody at {home} went hungry that winter, and {realm} have a price on you for it. People share their fire with you and watch the door-hide. {merchant} has new lashings and a long memory.",
       "after": {"title": "A New Knot",
         "body": "{merchant} is tying a knot the size of a fist. \"Forty bundles. Eleven of them were seed, for the thaw. Nobody shouted about the seed, did they? It isn't a good word to shout.\" The cord is pulled tight. \"They'll have eaten well. When the snow goes they'll ask me what they're to sow, and I shall give them your name. I've given it to everyone else.\""},
+      "town": {"0": "I didn't see who pulled the drying racks over. I was standing right behind you at the time.", "1": "Seed cake for next to nothing! My gran says to eat slowly. She remembers what comes after."},
+      "mark": {"prop": "palisade", "prompt": "Look at the old fence", "title": "Made Good", "look": "The fence that stood round the drying racks, propped on its side. There is a shoulder-shaped dent in the hazel, and somebody has drawn round it in ochre, with antlers on top. It's about your height."},
       "effects": {"5": {"text": "Who broke the winter store door? Nobody at {home} saw. Everybody ate."}}
     },
     "fraud": {
@@ -209,6 +217,8 @@
       "later": "A year on, {home} remembers the winter after. The store stayed shut, meat stayed dear, and three small cairns were raised before spring. {doubter} was right, and nobody gives thanks for it. At the spirit stone somebody still leaves an empty bag, just in case.",
       "after": {"title": "Right",
         "body": "{doubter} is alone at the spring, where there used to be company. \"I was right.\" It doesn't sound like winning. \"I went down the back path this morning to say so. They had a pot on, with a belt in it. A belt.\" The water runs. \"Every word we told them was true. I keep going back over it, looking for the mistake.\""},
+      "town": {"0": "You told us the truth. I know you did, I was there. I'd just as soon you didn't come to our fire.", "1": "How many shells is a cake today? No, don't. You've told us enough things."},
+      "mark": {"prop": "basket", "prompt": "Look in the basket", "title": "Just in Case", "look": "An empty willow basket. The moss in it is fresh since you were last here. Somebody comes every day to see, then."},
       "effects": {"5": {"text": "The dreamer of {home} was a cheat, they say. Or was made one. The meat stopped either way."}}
     },
     "martyred": {
@@ -217,6 +227,8 @@
       "later": "A year on, there is a spirit lodge where the stone stood, built by hands that had nothing to give but work. Meat is shared cheap there on the dreamer's day. {cleric} beats the drum in it, because somebody must. Nobody asks any more whether the sign was real. The dead settle that kind of question.",
       "after": {"title": "Two Hundred Lights",
         "body": "There are two hundred tallow lights round the spirit stone, and {cleric} is trying to put some of them out before the grass goes. \"They've cut up the robe for keepsakes. There's enough of that robe about by now to cover a mammoth.\" A pinched wick. \"A woman asked was I there at the end. I said no. She kissed my hand for being modest.\" One light is left burning. \"I'll have to drum for it. The worst is, I'll drum it well.\""},
+      "town": {"0": "I've got a bit of the dreamer's cloak. Do you want to see? My sister's got a bit too. It's not the same fur.", "1": "I said the dreams were lies, once. Out loud. You didn't hear me. All right?"},
+      "mark": {"prop": "altar", "prompt": "Look at the tallow lights", "title": "Two Hundred Lights", "look": "Two hundred tallow lights on one slab, and a heap of gifts nobody will ever use: a comb, a carrying-cradle, a pair of foot-wraps. The wraps are new. The dreamer never wore any."},
       "effects": {"4": {"text": "They laid {zealot} down barefoot, and the meat came anyway."}}
     },
     "starved": {
@@ -224,7 +236,9 @@
       "text": "Nobody opens anything. Nobody blesses anything. The crowd goes home, and so do you.",
       "later": "A year on, {home} remembers a winter of thin broth and small cairns. {merchant} traded the store away in spring, at a very good rate. The bag at the spirit stone is empty, and nobody remembers who left it there.",
       "after": {"title": "Nettles",
-        "body": "{farmer} is boiling something on the dancing ground, where the firewood is anyone's. \"Nettles. You get used to them.\" A stick goes round the pot. \"I'm not here to shame you. You did nothing. So did I. So did {merchant}, with the flap tied and forty bundles behind it.\" The smallest child looks at you without much interest. \"That's what I can't get over. How easy it was.\""}
+        "body": "{farmer} is boiling something on the dancing ground, where the firewood is anyone's. \"Nettles. You get used to them.\" A stick goes round the pot. \"I'm not here to shame you. You did nothing. So did I. So did {merchant}, with the flap tied and forty bundles behind it.\" The smallest child looks at you without much interest. \"That's what I can't get over. How easy it was.\""},
+      "town": {"0": "It's water, with a root shown to it. I'm not blaming. We all went home.", "1": "The drying racks are full. You can smell them when the wind's that way. So we let the flap down."},
+      "mark": {"prop": "sack", "prompt": "Look at the empty sack", "title": "For Those With Shells", "look": "An empty sack, hung on the fence by the racks for a sign, with a row of shells drawn on it: that many. Low down, about as high as a child can reach, there is a small red hand."}
     }
   },
   "adapt": {

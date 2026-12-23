@@ -301,6 +301,8 @@ func _call_pair(lv: Node) -> void:
 		return
 	var hearing := hearing_now(lv)
 	var h := _hour(lv)
+	if not (hearing and t.involved(_slot(lv))) and not OneVoice.may(lv, "matters"):      # his own great line has him today
+		return
 	if hearing:
 		if int(t.cur.get("heard_at_hall", -1)) == t.day:
 			return
@@ -513,6 +515,7 @@ func _heard(lv: Node, t: TownMatters) -> void:
 	else:
 		t.cur["talked_day"] = t.day
 	t.cur["heard"] = int(t.cur["heard"]) + 1
+	t.came[str(_slot(lv))] = t.day
 	log.append({"day": t.day, "what": "hearing" if _hearing else "heard", "id": String(t.cur["id"])})
 	var s := _session(lv)
 	if s.quest_log != null:
@@ -546,8 +549,8 @@ func _send_runner(lv: Node) -> void:
 	if t == null or res == null or not _free(lv) or not _ctx.is_empty():
 		return
 	var n := t.next_news(_slot(lv))
-	if n.is_empty() or _hour(lv) < 7.0 or _hour(lv) >= 21.0:
-		return
+	if n.is_empty() or _hour(lv) < 7.0 or _hour(lv) >= 21.0 or (String(n["kind"]) != "sits" and not OneVoice.may(lv, "matters")):
+		return                                        # the day of a sitting cannot wait; the rest of the news can
 	var m := TownMatters.matter(String(n["id"]))
 	var sides: Array = TownMatters.sides_of(String(n["id"])).map(func(k: String) -> String: return String((m[k] as Dictionary)["key"])) if not m.is_empty() else []
 	var me := _player(lv)
@@ -600,6 +603,8 @@ func _tick_runner(lv: Node, dt: float) -> void:
 		if not _run_called and res.gate != null:
 			_run_called = res.gate.say(a.speaker, TownMatters.word(_run_words), {"exchange": true, "speaker_pos": a.pos, "listener_pos": (lv.get(&"player_actor") as Node3D).global_position,
 				"head_node": a.rig if (a.drawn and a.rig != null) else null, "head_height": a.rig.height if a.rig != null else 1.7})
+			if _run_called:
+				t.came[str(_slot(lv))] = t.day
 		if _run_t > RUN_WAIT_S and _ctx.is_empty():
 			_end_run(lv)                     # he would not listen: he tries again later, and the third time calls it out
 			_run_cool = COOL_S
@@ -694,6 +699,7 @@ func use_interact_target(lv: Node, c: Dictionary) -> bool:
 				t.told(_slot(lv), int(al.get("row", -1)), String(al.get("side", "a")))
 				log.append({"day": t.day, "what": "after", "id": String(n["id"]), "yours": bool(al.get("yours", false))})
 			t.news_told(_slot(lv))
+			t.came[str(_slot(lv))] = t.day
 			_run_tries = 0
 			log.append({"day": t.day, "what": "news", "id": String(n["id"]), "of": String(n["kind"])})
 		"after":
@@ -928,7 +934,7 @@ static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening: bool
 	var slot := _slot(lv)
 	if t == null or key == "":
 		return out
-	if opening:
+	if opening and not OneVoice.spoken(out):
 		var al := t.after_line(slot, key)
 		if not al.is_empty():
 			t.told(slot, int(al["row"]), String(al["side"]))

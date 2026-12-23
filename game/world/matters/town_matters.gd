@@ -30,6 +30,7 @@ var named: Dictionary = {}         # {slot: [store event ids somebody of the tow
 var seat := ""                    # who has the guild seat (a resident's key), until `seat_until`
 var seat_until := -1
 var news: Dictionary = {}         # {slot: [{kind: "sits"|"ends", id, day, row}]}: what somebody still has to come and tell him
+var came := {}                    # {slot: the last day a quarrel or a runner of the town's came to him of itself} (OneVoice)
 var past: Array = []              # newest last: {id, day, won, said, worked, told: {slot: [sides]}, text}
 ## Tests only: true is the town as it was, saying nothing (the planted silence of the thirty days).
 static var planted_silent := false
@@ -369,6 +370,10 @@ func add_word(slot: int, title: String, text: String) -> void:
 	(news[str(slot)] as Array).append({"kind": "word", "id": "", "day": maxi(day, 0), "won": "", "title": title, "text": text})
 
 
+func came_day(slot: int) -> int:
+	return int(came.get(str(slot), -1))
+
+
 func news_told(slot: int) -> void:
 	(news.get(str(slot), []) as Array).pop_front()
 
@@ -497,7 +502,7 @@ func on_leave_slot(_slot: int) -> void:
 
 
 func save_shared_dict() -> Dictionary:
-	return {"schema_version": SCHEMA_VERSION, "day": day, "seed": str(seed_v), "cur": cur.duplicate(true), "rest_until": rest_until, "count": count, "past": past.duplicate(true), "news": news.duplicate(true), "seat": seat, "seat_until": seat_until, "named": _as_text(named)}
+	return {"schema_version": SCHEMA_VERSION, "day": day, "seed": str(seed_v), "cur": cur.duplicate(true), "rest_until": rest_until, "count": count, "past": past.duplicate(true), "news": news.duplicate(true), "seat": seat, "seat_until": seat_until, "named": _as_text(named), "came": came.duplicate()}
 
 
 func load_shared_dict(d_in: Variant) -> Dictionary:
@@ -518,6 +523,9 @@ func load_shared_dict(d_in: Variant) -> Dictionary:
 	for k: Variant in (d_in as Dictionary).get("named", {}):
 		named[String(k)] = ((d_in as Dictionary)["named"][k] as Array).map(func(x: Variant) -> int: return String(x).to_int())
 	seat_until = int(d.get("seat_until", -1))
+	came = {}
+	for k: Variant in (d.get("came", {}) as Dictionary if d.get("came") is Dictionary else {}).keys():
+		came[String(k)] = int(d["came"][k])
 	news = {}
 	for k: Variant in (d.get("news", {}) as Dictionary if d.get("news") is Dictionary else {}).keys():
 		news[String(k)] = ((d["news"] as Dictionary)[k] as Array).filter(func(n: Variant) -> bool: return n is Dictionary and (String((n as Dictionary).get("kind", "")) == "word" or not matter(String((n as Dictionary).get("id", ""))).is_empty()))

@@ -112,7 +112,7 @@
       "journal": "Find the way down through the painted dark with {scholar}.",
       "choices": {
         "read": {"text": "Read the old paintings and find the way.",
-                 "hint": "Everything you heard up top helps. Fail, and you are lost in the dark."},
+                 "hint": "Everything you heard up top helps. Fail, and you are lost in the dark.", "check": {"won": "The third mark is a hand, pointing down and to the left. So you go down and to the left. The air gets warmer, which is how you know.", "lost": "You read them right. You are nearly sure you did. Then the wall under your hand isn't there any more, and neither is the cord."}},
         "breath": {"text": "Follow the breathing.", "hint": "Quick and sure, but it will hear you coming.",
                    "result": "You follow it down. It stops breathing when you get close, which is worse."}
       }
@@ -187,6 +187,8 @@
       "later": "A year on, the barrow is a green mound with a log beside it. Children are told not to sit there, so they do. The ground is cold in winter now, the way ground should be.",
       "after": {"title": "Cold Ground",
         "body": "{gravedigger} is sitting on the mound, eating dried fish. \"Ground's cold. First time in my life the ground here's been cold.\" A scrap goes to a crow. \"I keep listening for the singing. It stopped the third night. I'd got to like it.\" A long chew. \"I've raised a cairn for {elder}, up in the good corner. Nothing under it. But somebody ought to have a stone to be missed at.\""},
+      "town": {"0": "I keep going to ask {elder} things. I got as far as the hut flap today.", "1": "You were down there with {elder} at the end. Was it dark? No. Tell me it wasn't."},
+      "mark": {"prop": "waycairn", "prompt": "Look at the stones on the mound", "title": "Went Down Singing", "look": "A heap of stones on the fresh earth, one from every hearth in the camp. The flat one on top has {elder}'s sign on it, and an open mouth, singing. The ground is cold under your hand."},
       "effects": {"5": {"text": "They sang {elder} down the barrow steps, and shut the dark in after."}}
     },
     "bargained": {
@@ -195,6 +197,8 @@
       "later": "The hunting after was the best in memory, and the season after that. Nobody in {home} gives thanks aloud. Somebody leaves a bowl at the steps each night, and each morning it is clean. In a lifetime, someone will have to go down. {home} has stopped asking who.",
       "after": {"title": "The Shoots Are Up",
         "body": "{elder} will not quite meet your eye. \"Shoots are up. Seven sleeps. I only pushed the seeds in to give my hands something to do.\" They are knee high and very green. \"I ate one. Best thing I ever tasted, and I went and was sick behind the hut.\" The old hands fold. \"You did what they did. I'm not blaming. I'd only like to know who goes next. I'd like it not to be a child.\""},
+      "town": {"0": "It was my turn to put the bowl out last night. I didn't look. You don't look.", "1": "Isn't there a lot of food? Everybody says so. And then they stop talking."},
+      "mark": {"prop": "waster", "prompt": "Look at the bowl by the arch", "title": "Clean by Morning", "look": "Seed cake, a fish, a good piece of marrow bone, set out on a skin as if for a guest. Yesterday's bowl is beside it. It has been licked clean, and it has been put back very neatly."},
       "effects": {
         "5": {"text": "At {home} they leave a bowl at the barrow steps every night. The herds have never been fatter."},
         "6": {"text": "Meat by the fire and a bowl on the stair; {home} eats well and does not ask where."}
@@ -206,6 +210,8 @@
       "later": "A year on, the barrow is a black hole that does not breathe. {gravedigger} raised a cairn for {scholar} with nothing under it, and for once a grave stays empty the way it should. Some nights that still feels like losing.",
       "after": {"title": "A Bundle of Things",
         "body": "{gravedigger} has a bundle. \"{scholar}'s things. No kin, so they came to me. Everything comes to me.\" Ochre sticks, one good mitten, a long knotted cord. \"I had the last knots read to me. They're about you. 'I asked for someone brave, or someone who could fake it. I don't believe this one knows the difference.'\" The bundle is tied up again, gently. \"I can't put that under a cairn. You have it.\""},
+      "town": {"0": "You could smell the barrow burning from here. Three days. {scholar} still had my best scraper.", "1": "The bottom step's dry. First time in my life. It cost enough."},
+      "mark": {"prop": "rubble", "prompt": "Look at the burned arch", "title": "Black to the Top Step", "look": "Black to the top step, and it doesn't breathe. Somebody has stood a shell of ochre among the stones, with a leaf tied over it, so it won't dry out."},
       "effects": {
         "5": {"text": "The barrow at {home} burned for three days. They say the story-keeper is still down there, reading."},
         "6": {"text": "{scholar} read the last wall by the light of the burning."}
@@ -217,6 +223,8 @@
       "later": "A year on, {home} has new hide roofs, dear meat, and a watch at the steps paid double. Twice something came up. Twice it was put back. The third time, the watch says, it asked for {miner} by name.",
       "after": {"title": "The Tenth Load",
         "body": "{miner} has new boots and has not slept. \"Nine loads of black flint. Nine! In seven sleeps!\" Too loud. Then not loud at all. \"My cousin went down for the tenth, and came up by himself in the morning. Says he's well. Says it ever so nicely. He never said a nice thing in his life.\" The boots shift. \"You stood down there. You felt it breathe. Tell me that was the wind.\""},
+      "town": {"0": "The bright stone's coming up by the basketload, and a cake costs more than it did. You explain it. You opened it.", "1": "The ones who watch the cave get a double share. I asked one what for. He asked if I'd seen the weather."},
+      "mark": {"prop": "works_scaffold", "prompt": "Look at the ropes", "title": "The Tenth Rope", "look": "Nine ropes, coiled and hung up. The tenth goes down over the edge into the warm dark. It is moving a little, side to side. There is no wind."},
       "effects": {"6": {"text": "Black flint out of the barrow at {home}. They pay the step-watch double, and nobody says why."}}
     },
     "forgotten": {
@@ -225,6 +233,8 @@
       "later": "A year on, every door-hide in {home} is lashed twice and nobody says why. Children dare each other to touch the hill's mouth. The bottom step of {stair} is wet every morning. Something down there counts the days. Nobody up here does.",
       "after": {"title": "Four Steps",
         "body": "{scholar} sees you coming and stops drawing in the dirt. \"I've stopped. You'll be glad. Everyone's very glad.\" The ochre has been scrubbed off, nearly. \"It's four steps now. The wet. It was one, when I first asked you.\" A nod, quite polite. \"I'm not angry. I only count them. Somebody ought to know the number.\""},
+      "town": {"0": "We don't talk about the barrow. You of all people know that.", "1": "I've hung a second hide over the flap. It's for the draught."},
+      "mark": {"prop": "palisade", "prompt": "Look at the stakes", "title": "Strokes of Ash", "look": "Stakes across the arch, and strokes of ash beside them in a careful hand. One, two, three, four. Then a fifth, lower down, wet, and not in ash."},
       "effects": {"2": {"text": "Don't ask about the barrow at {home}. They'll only tell you to lash your door-hide."}}
     }
   },

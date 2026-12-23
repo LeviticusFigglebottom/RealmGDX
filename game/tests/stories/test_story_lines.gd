@@ -12,6 +12,8 @@ extends SceneTree
 
 const WANT: Array[String] = ["war", "crown", "below", "faith", "guilds", "wild", "past"]
 
+const MARK := {"at": "flagon", "off": [3, 0], "prop": "crate", "prompt": "Look", "title": "A", "look": "a"}
+
 var checks := 0
 var fails := 0
 
@@ -35,13 +37,13 @@ static func good_line() -> Dictionary:
 		st["s%d" % i] = {"act": 1 + i / 4, "at": "green", "who": "a", "title": "T%d" % i, "body": "{a} at {home}", "journal": "go to {a}",
 			"choices": [{"id": "on", "text": "On", "next": "s%d" % (i + 1) if i < 8 else "end:one"}]}
 	(st["s1"]["choices"] as Array).append({"id": "no", "text": "No", "next": "end:refused"})
-	(st["s2"]["choices"] as Array).append({"id": "dice", "text": "Dice", "check": {"base": 0.5, "win": "s9", "lose": "s3"}})
+	(st["s2"]["choices"] as Array).append({"id": "dice", "text": "Dice", "check": {"base": 0.5, "win": "s9", "lose": "s3", "won": "w", "lost": "l"}})
 	st["s9"] = {"act": 2, "at": "yard", "who": "b", "title": "Nine", "body": "{b}", "journal": "j",
 		"choices": [{"id": "two", "text": "Two", "next": "end:two"}, {"id": "three", "text": "Three", "next": "end:three"}],
 		"clock": {"days": 3, "next": "s8", "text": "late"}}
 	return {"schema": StoryEngine.LINE_SCHEMA, "id": "fixture_good", "title": "Fixture", "summary": "s", "start": "s1", "orphan": "one",
 		"roles": {"a": {"rule": "elder"}, "b": {"rule": "soldier"}},
-		"stages": st, "endings": {"one": {"title": "One", "text": "1", "after": {"at": "flagon", "who": "a", "title": "A", "body": "a"}}, "two": {"title": "Two", "text": "2", "after": {"at": "flagon", "who": "a", "title": "A", "body": "a"}}, "three": {"title": "Three", "text": "3", "after": {"at": "flagon", "who": "a", "title": "A", "body": "a"}}},
+		"stages": st, "endings": {"one": {"title": "One", "text": "1", "after": {"at": "flagon", "who": "a", "title": "A", "body": "a"}, "town": ["a"], "mark": MARK}, "two": {"title": "Two", "text": "2", "after": {"at": "flagon", "who": "a", "title": "A", "body": "a"}, "town": ["a"], "mark": MARK}, "three": {"title": "Three", "text": "3", "after": {"at": "flagon", "who": "a", "title": "A", "body": "a"}, "town": ["a"], "mark": MARK}},
 		"adapt": [{"when": "dead:b", "goto": "s8"}]}
 
 
@@ -103,6 +105,10 @@ func _run() -> void:
 		d["stages"]["s7"]["choices"][0]["effects"] = [{"do": "teleport"}], "unknown effect teleport")
 	_caught("SL4k", "an ending nobody speaks of a week later", func(d: Dictionary) -> void:
 		(d["endings"]["two"] as Dictionary).erase("after"), "after")
+	_caught("SL4m", "dice that do not say which way they fell", func(d: Dictionary) -> void:
+		((d["stages"]["s2"]["choices"][1] as Dictionary)["check"] as Dictionary).erase("lost"), "the dice say nothing")
+	_caught("SL4n", "a way to go along where there is nothing to wait for", func(d: Dictionary) -> void:
+		d["stages"]["s4"]["along"] = {"text": "Go", "note": "n"}, "nothing to wait for")
 	_caught("SL4j", "a dead-end stage", func(d: Dictionary) -> void:
 		d["stages"]["s9"]["choices"] = [{"id": "loop", "text": "Loop", "next": "s9"}]
 		(d["stages"]["s9"] as Dictionary).erase("clock")

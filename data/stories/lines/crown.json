@@ -105,7 +105,8 @@
          "hint": "You go home clean. Home is where {hand} is waiting.",
          "result": "\"Nobody's just anything this year,\" {claimant} says. \"Safe road.\"",
          "next": "cage"}
-      ]
+      ],
+      "along": {"text": "Take the hill path.", "note": "You sleep under a hedge, and wake with a sheep looking at you. Somebody has seen you coming since the first gate."}
     },
     "cage": {
       "act": 2, "at": "cottage", "who": "hand", "wait_days": 1,
@@ -156,7 +157,8 @@
       ],
       "clock": {"days": 5, "next": "hour",
                 "text": "{hand} found the claimant's letters while you dithered. The guard has been doubled.",
-                "effects": []}
+                "effects": []},
+      "along": {"text": "Go up and wait with their people.", "note": "They feed you before they feed themselves, and don't take their eyes off you while you eat."}
     },
     "raid": {
       "act": 2, "at": "terraces", "who": "farmer", "wait_days": 1,
@@ -239,7 +241,7 @@
         {"id": "doorway", "text": "Stand in the doorway yourself.",
          "hint": "{king} walks out alive, if {claimant} keeps faith and the men obey. If not, both sides draw and the realm splits.",
          "result": "You put your back to the door and your face to {claimant}'s people.",
-         "check": {"base": 0.25, "vars": {"promise": 0.3, "town": 0.15, "lords": 0.1}, "win": "last", "lose": "end:torn"}},
+         "check": {"base": 0.25, "vars": {"promise": 0.3, "town": 0.15, "lords": 0.1}, "win": "last", "lose": "end:torn", "won": "Nobody moves. Then {claimant} laughs, once, and puts the knife away. \"Walk {king} out, then. Go on. Before I change my mind.\"", "lost": "Somebody at the back throws the first stone. After that, nobody is listening to anybody."}},
         {"id": "guard", "text": "Run to the hall. Shout for the guard.",
          "hint": "The rising dies in the lane. {hand} gets the excuse of a lifetime.",
          "result": "You run with the key still in your fist. Behind you, {claimant} says your name once, like a verdict.",
@@ -248,7 +250,8 @@
          "hint": "Sixty copper for a quiet hall. {king} wakes up a prisoner, alive. The free companies taught you the price.",
          "result": "The guard captain counts it, yawns theatrically, and goes to check a horse.",
          "next": "last", "cost": 60, "hidden": true, "needs": {"var": {"past": "sellsword"}}, "set": {"promise": 1}}
-      ]
+      ],
+      "along": {"text": "Lie up with the rest till the night.", "note": "Two days in a barn, whispering. Somebody has brought a drum, and has to be asked, more than once, why."}
     },
     "hour": {
       "act": 3, "at": "yard", "who": "hand", "wait_days": 1,
@@ -283,7 +286,7 @@
         {"id": "council", "text": "\"Give it to a council. Keep the hat.\"",
          "hint": "{king} must sign the realm away. Lords at the table and the town's word make it likelier; fail and nothing changes.",
          "result": "{king} reaches for the pen, then stops, then reaches again.",
-         "check": {"base": 0.3, "vars": {"town": 0.15, "lords": 0.2, "council": 0.15, "promise": 0.1}, "win": "end:council", "lose": "end:old_king"}},
+         "check": {"base": 0.3, "vars": {"town": 0.15, "lords": 0.2, "council": 0.15, "promise": 0.1}, "win": "end:council", "lose": "end:old_king", "won": "The pen moves. It takes {king} three tries to spell \"relinquish\". {steward} would have helped, but is crying.", "lost": "{king} puts the pen down, quite gently. \"No. I'm sorry. I thought I could.\""}},
         {"id": "shrine", "text": "\"Swear it at the wayside shrine, all of you.\"",
          "hint": "An oath there binds the lords to the council. A pilgrim knows how to ask; breaking it costs any of them dearly.",
          "result": "At dawn, five lords and a ruler kneel at the shrine in the drizzle. Nobody dares be first to stand.",
@@ -302,6 +305,8 @@
       "later": "A year on, the terraces are half sown and {raiders} riders water their horses at the stone bridge in daylight. {king} still writes letters. {claimant} still waits in the hills, and the waiting grows teeth.",
       "after": {"at": "flagon", "who": "farmer", "title": "The Same Riders",
         "body": "{farmer} has a bandage and no cows. \"They came back. Watered their horses first. Very civil.\" A long drink. \"I heard you told {king} to keep the chair. Kind soul, {king}. Sent me a letter about the cows.\" The letter comes out, folded small. \"It's a good letter. I can't milk it.\""},
+      "town": ["Heard you told {king} to keep the chair. Kind of you. Kind of {king}. The riders send their thanks.", "Flour's up again. It's the terraces. You can't grind what's been burned."],
+      "mark": {"at": "bridge", "off": [2.8, 0.0], "prop": "pail", "prompt": "Look at the pail on the bridge", "title": "For Our Guests", "look": "Somebody has left a pail of water on the bridge for the riders' horses, and painted a crown on it. Under the crown, neatly: FOR OUR GUESTS. It is empty. They have been and gone."},
       "effects": [
         {"do": "mark", "key": "crown.ruler", "value": "kept"},
         {"do": "mood", "by": 2},
@@ -317,6 +322,8 @@
       "later": "A year on, the riders are gone: {claimant} burned two of {raiders}' villages to make the point. The terraces are sown. Nobody in {home} says the old ruler's name aloud, and a candle is left at the hall's back door every month by someone.",
       "after": {"at": "hall", "who": "claimant", "title": "A Scrubbed Floor",
         "body": "{claimant} has had the hall floor scrubbed twice, and stands where the stain was. \"You haven't asked me for anything. Everyone else has.\" A ring turns on a finger; it is a size too large. \"I said I'd be better at this than {king}. I am. Four hangings signed before breakfast, and not one letter.\" Quieter: \"People ask who held the door. I say I don't recall. You're welcome.\""},
+      "town": ["They say the back door of the hall was held open that night. Held, mind. Not broken. You didn't hear who?", "Flour's down a little, I'll give {claimant} that. My mother still won't walk past the hall."],
+      "mark": {"at": "hall", "off": [2.8, 0.0], "prop": "stool", "prompt": "Look at the stool by the back door", "title": "Nobody's Candle", "look": "A stool by the hall's back door, and a stub of candle on it, in a cup, out of the wind. No name. The guard says he doesn't know who lights it. There is wax on his thumb."},
       "effects": [
         {"do": "mark", "key": "crown.ruler", "value": "claimant"},
         {"do": "kill", "on": "king"},
@@ -335,6 +342,8 @@
       "later": "A year on, no hen goes missing in {realm}. Bread costs the same every week. The cage still stands on the green, empty mostly, and children walk around it. The Flagon's porch is very quiet; songs got some people listed.",
       "after": {"at": "green", "who": "elder", "title": "Lovely Weather",
         "body": "{elder} takes the long way round the cage. \"Seven days, and nobody's lost so much as a hen. I ought to be pleased.\" The stick taps a bar. \"The singer at the Flagon was asked in to explain a verse. Still explaining it, I suppose.\" A look at you, then at the hall windows. \"Lovely weather. If anyone asks, that's all I said.\""},
+      "town": ["You stood with {hand}, didn't you? No, no. Very wise. Lovely cage.", "Bread's cheaper, and I've not lost a hen. I sleep badly, that's all. Don't write that down."],
+      "mark": {"at": "green", "off": [2.8, 0.0], "prop": "gibbet", "prompt": "Look at the cage", "title": "Room at the Bottom", "look": "The cage hangs open, with clean straw in it. There is a list nailed to the post. {hand} writes very evenly, and has left a good hand's width at the bottom."},
       "effects": [
         {"do": "mark", "key": "crown.ruler", "value": "hand"},
         {"do": "mood", "by": -10},
@@ -352,6 +361,8 @@
       "later": "A year on, nothing is quick and little is cruel. The council took four months to pay for riders, and then the riders came. {elder} complains about the minutes on the Flagon bench, and has read every one.",
       "after": {"at": "flagon", "who": "elder", "title": "The First Minutes",
         "body": "{elder} has the council's first minutes, eleven pages, and has corrected them. \"Seven days they sat. Four on who sits where. Two on the riders. On the last one {claimant} and {steward} agreed about something, and it frightened them so badly they went home.\" The paper is folded with care. \"I've outlived quicker governments. Never a duller one. Keep it dull, I say.\""},
+      "town": ["Five of them now, and they put it all on paper. I can't read it. I like knowing it's there.", "You got {king} to sign? Well. Nobody's been hanged and nobody's been quick. I could get used to it."],
+      "mark": {"at": "hall", "off": [2.8, 0.0], "prop": "tax_notice", "prompt": "Read the council's minutes", "title": "Eleven Pages", "look": "The minutes of the council of five, nailed up for all to see. Eleven pages. Somebody has corrected the spelling, and written at the foot of the last one: IS THAT ALL? Somebody else has written: YES."},
       "effects": [
         {"do": "mark", "key": "crown.ruler", "value": "council"},
         {"do": "mood", "by": 6},
@@ -370,6 +381,8 @@
       "later": "A year on, {realm} is two realms that both claim the name. The roads have tolls on both ends. {raiders} raids whichever half looks weaker that week. The green has a new grave every month and nobody agrees whose side the dead were on.",
       "after": {"at": "highroad", "who": "farmer", "title": "Two Poles",
         "body": "There are two toll poles on the highroad now, forty paces apart, each with its own banner. {farmer} has paid both. \"First lot asked was I for the true crown. Second lot asked was I for the true crown. I said yes. I was right twice.\" The cart is half empty. \"My sister's boy stands at that pole. Mine stands at this one. They wave, when nobody's looking.\""},
+      "town": ["Which crown are you for? Don't say. I don't want to have to know.", "It's two tolls to the east farms now. The flour pays both, and then we pay the flour."],
+      "mark": {"at": "highroad", "off": [2.7, 0.7], "prop": "patrol_barrier", "prompt": "Look at the toll pole", "title": "For the True Crown", "look": "A toll pole, painted in fresh colours. FOR THE TRUE CROWN, it says. You can see the other one from here. It says that too, and the paint is from the same pot."},
       "effects": [
         {"do": "mark", "key": "crown.ruler", "value": "torn"},
         {"do": "mood", "by": -12},
@@ -385,6 +398,8 @@
       "later": "A year on, the hall has a new seat and the same old riders. People ask what you did in the troubles. You tell them, and it sounds like a story about weather.",
       "after": {"at": "flagon", "who": "elder", "title": "Settled Elsewhere",
         "body": "\"So that's that,\" says {elder}. \"Old chair, new backside. We had it from a salt pedlar.\" A shrug. \"All those words you carried up and down the hill, and it was settled behind a door by whoever was standing nearest. Don't take it hard. I took a petition round for eleven years once. The ruler it was for had been dead for six.\""},
+      "town": ["New ruler, I hear. Nobody asked me either.", "You carried a lot of paper up that hill, didn't you? What was in it?"],
+      "mark": {"at": "hall", "off": [2.8, 0.0], "prop": "banner_grey", "prompt": "Look at the new banner", "title": "Still Creased", "look": "A new banner by the hall door. It still has the fold lines in it. The old one has been cut up for dusters, which is thrifty."},
       "effects": [
         {"do": "mark", "key": "crown.ruler", "value": "passed"},
         {"do": "mood", "by": -2}

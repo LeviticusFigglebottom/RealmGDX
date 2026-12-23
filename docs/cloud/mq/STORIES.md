@@ -30,7 +30,9 @@ songs; each slot's section its runs). Tests: `game/tests/stories/`.
    before this rule has no quiet hour.
    Asked again while that lead stands untouched, she names another, each once before the first comes round (`ask_again`); nothing
    is refused by it, and the one left aside goes off the map.
-6. **Waits and clocks.** `wait_days` holds a meeting back (a march, a week in camp). A `clock` moves the story on
+6. **Waits and clocks.** `wait_days` holds a meeting back (a march, a week in camp). A waiting stage may have an `along`
+   (`{text, note}`): the card that names it then offers to go with them; the days pass behind the loading card, they feed him,
+   and he stands before the one he is to meet (`ValleyStories.go_along`). A `clock` moves the story on
    without the player after so many days, to a worse stage, never to a dead end: failure goes on.
 7. **The living world answers.** Every day each run checks its cast: a dead cast person is recast by the same rule
    (journal note "X is dead. Y stands where they stood.") unless the line's `adapt` says otherwise or the role is
@@ -132,6 +134,17 @@ exiled if alive; refused with the Chronicle's reason - `dead`, `rules`, `player`
 role fell back to a story figure; `ValleyStories.last_seat` keeps the answer). "The Crown"'s `crowned` ending kills
 the king, then crowns the claimant it names.
 
+A `check` says which way it fell there and then: `won` and `lost` (words), or the choice has a `result`; the validator
+refuses silent dice. A meeting that is due holds the goal line before the guided road's errand (`ValleyStories.due_goal`).
+
+## One strong thing at a time
+
+The lines, the town's matters and the roads' threads all come to him of themselves. `OneVoice` (`game/world/stories/one_voice.gd`)
+keeps them from coming at once to a man in a great line: a day of his line's is his line's (`StoryEngine.story_day`); on
+another day while a line is open one of the other two; without a line each bounds itself. A sitting he is involved in does
+not wait. One greeting holds one of the three. What is held back comes another day; nothing is lost but a quarrel whose
+day passes.
+
 ## Writing
 
 Short, spoken, each voice distinct. Humour where it fits, dark where it fits. Every big choice has an honest
@@ -168,11 +181,18 @@ the fish weir for the mill, the drying racks for the granary.
 
 ## A week later, and a year later
 
-An ending has two echoes the player meets without looking for them (`StoryEngine._step_after`):
+An ending has four echoes the player meets without looking for them (`StoryEngine._step_after`):
 
 - **`after`** (every ending has one; the validator refuses a line without): `AFTER_DAYS` (7) after the ending, one of
   the cast who lives with it waits at an anchor with a few words, for `AFTER_LASTS_DAYS` (21). The map has a mark
   ("X has a word for you"), it is told once, and it is never on the goal line. A speaker who has died has none. Saved
   in the run as `after` (`waiting`, `met`, `passed`); a save from before this rule passes over what is long ended.
+- **`town`** (every ending; the validator refuses one without): what townspeople say of it in their own talk, from the day
+  after for `TOWN_DAYS` (12): one line a day, each once (`StoryEngine.town_line`, `town_told`; saved in the run as `town_n`,
+  `town_day`). Nobody speaks of himself, and nobody speaks of one who has died since as if he lived; a role whose death
+  made the ending is listed under `gone`. Say a price only where the ending has a `price` effect of that sign.
+- **`mark`** (every ending): a thing left to be seen, for good: `{at: anchor, off: [x, z] metres, prop: an AiVoxelModels model,
+  prompt, title, look}`. One a line, the last ending's, for everybody (from the shared record of endings). The interact key looks
+  at it after anybody who stands there. `tests/stories/test_story_marks.gd -- find` prints an `off` on open ground.
 - **`later`**: `LATER_DAYS` (360) after, the words go round as a rumour in the journal and a notice. (Until
   2026-12-22 they were written and checked, and shown nowhere.)

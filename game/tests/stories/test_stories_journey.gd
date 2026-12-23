@@ -109,6 +109,16 @@ func _run() -> void:
 	var hunter := String(((e.run_of(0, "past")["cast"] as Dictionary)["hunter"] as Dictionary).get("name", ""))
 	_gate("SJ3", String(q.get("status", "")) == "active" and String(q.get("objective", "")).contains(hunter) and String(q.get("objective", "")).contains("green"),
 		"the line is in the journal: who, where, why", q.get("objective", ""))
+	var road := ValleyOrientation.of(v)
+	var on_road := road.choose("begin")                  # the guided road is on, with its own errand
+	await _frames(70)
+	var due_goal := v.hud.goal_text()
+	ValleyStories.planted_no_way = true
+	await _frames(70)
+	var road_goal := v.hud.goal_text()
+	ValleyStories.planted_no_way = false
+	await _frames(70)
+	_gate("SJ3b", on_road and due_goal.contains(hunter) and road_goal == road.goal_line() and not road_goal.contains(hunter) and v.hud.goal_text() == due_goal, "the goal line names the meeting that is due, before the guided road's errand; planted: without it the road's stands", [due_goal, road_goal])
 
 	# ---- SJ4 the collector
 	var purse0 := ValleyManor.of(s).purse_of(0)
@@ -208,6 +218,33 @@ func _run() -> void:
 	var den := ValleyStories.next_words({"kind": "site", "name": "the den in the hills"}, {"kind": "person", "name": "Hab Stonecutter"}, "the quarry road", ", tomorrow")
 	var man := ValleyStories.next_words({"kind": "person", "name": "Hab Stonecutter"}, {"kind": "person", "name": "Hab Stonecutter"}, "the mill", "")
 	_gate("SJ10", den.begins_with("Next is Hab Stonecutter. The quarry road, tomorrow.") and man.contains("Look for me"), "a place does not talk: the next meeting is told, not said by the den", [den, man])
+
+	# ---- SJ11 he goes along with a line's people: the days pass, he is fed, and stands before the one he is to meet
+	e.runs(0).erase("war")
+	var cast := e.cast_line(ValleyStories.snapshot(s), "war")
+	e.runs(0)["war"] = {"line": "war", "state": "active", "stage": "camp", "cast": cast, "vars": {}, "started": e.day - 9, "stage_day": e.day - 5, "clock_due": -1,
+		"history": [], "ending": "", "notes": [], "world": e._watch_state(ValleyStories.snapshot(s), cast), "seen": e.day}
+	if not StoryEngine.hour_in("day", e.hour()):
+		ValleyOrientation.pass_minutes(v, e.minutes_to_hours(e.stage_of(e.run_of(0, "war"))) + 10)
+		vs.sync(v)
+	await _talk(v, "yard")
+	var here := v.player_actor.global_position
+	var d0 := e.day
+	LJ.press_card(v, "drill")
+	await _frames(4)
+	var ways := LJ.card_ids(v)
+	LJ.press_card(v, "story:along")
+	for _i in 6000:
+		await process_frame
+		if not ValleyPassage.is_running(v):
+			break
+	await _frames(90)
+	var sergeant := String(cast["sergeant"]["name"])
+	var full: Dictionary = ValleyNeeds.of(v)._state(0)
+	_gate("SJ11", "story:along" in ways and "close" in ways and e.day == d0 + 3 and LJ.prompt(v).contains(sergeant) and here.distance_to(v.player_actor.global_position) > 15.0
+		and v.hud.goal_text().contains(sergeant), "he falls in with the column: three days on he stands before the sergeant, and nobody went by the Flagon", [ways, d0, e.day, LJ.prompt(v), v.hud.goal_text(), str(full).left(300)])
+	var once := vs.choose(v, "story:along")
+	_gate("SJ11p", not bool(once.get("ok", true)) and e.day == d0 + 3, "planted: the same words without the card pass no time", once)
 	_end(j)
 
 

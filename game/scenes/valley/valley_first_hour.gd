@@ -3,7 +3,8 @@ extends Node
 ## Cloud Z, QA audit 1 item 7: the first hour of a journey. One goal on screen, and one pacing gate for the notices
 ## that are not the player's business this minute (data/ui/first_hour.json; test_z_first_hour.gd).
 ##
-## The goal line: ValleyHUD.set_goal with the step the player is on: the guided road's current objective
+## The goal line: ValleyHUD.set_goal with the step the player is on: the meeting of a great line he has taken up, once its day
+## and hour have come (ValleyStories.due_goal: somebody stands there and waits), else the guided road's current objective
 ## (ValleyOrientation.goal_line), else the pinned quest's, else the first active quest's, else hud.goal.free.
 ##
 ## The gate: everything that reaches the screen is counted here (the feedback line through ValleyHUD.shown_hook, the
@@ -443,11 +444,11 @@ func _release() -> void:
 			return
 
 
-## The goal line: the guided road's step, else the pinned or first active quest, else what anyone can do in town.
+## The goal line: a great line's meeting that is due, else the guided road's step, else the pinned or first active quest, else what anyone can do in town.
 func goal() -> String:
-	var g := ""
+	var g := ValleyStories.due_goal(host)
 	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation
-	if o != null:
+	if g == "" and o != null:
 		g = o.goal_line()
 	var s: Variant = host.get(&"session")
 	var ql: Variant = (s as Object).get(&"quest_log") if s != null else null

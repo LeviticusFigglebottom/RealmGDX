@@ -31,6 +31,8 @@
     "told": "{who} is looking for you: {where}.",
     "subtitle": "{title} - seven sleeps on"
   },
+  "along_hint_one": "You go with them and are there after the next sleep. They feed you.",
+  "along_hint": "You go with them and are there in {days} sleeps. They feed you. The camp gets on without you.",
   "lead_told": "{who} is asking for you: {where}.",
   "due_told": "{title}: {who} is waiting for you now: {where}.",
   "proclaim_title": "By the camp's word",
