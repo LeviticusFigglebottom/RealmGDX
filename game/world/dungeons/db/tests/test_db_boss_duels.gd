@@ -243,11 +243,18 @@ func _run() -> void:
 		if p.is_empty():
 			lost.append("%s:no_plan" % String(def.id))
 			continue
-		var out: Array = [{}]
-		var lv := int(DbBossBook.boss_pack(p).get("level", 0))
-		jobs.append({def = def, plan = p, tier = tr, out = out, task = WorkerThreadPool.add_task(func() -> void:
-			out[0] = open_level(p, lv))})
-	for job: Dictionary in jobs:
+		jobs.append({def = def, plan = p, tier = tr, out = [{}], task = -1})
+	for ji in jobs.size():
+		# the workers prepare this level and the next: all 25 at once held more than 3 GB
+		for k in range(ji, mini(ji + 2, jobs.size())):
+			var next: Dictionary = jobs[k]
+			if int(next.task) < 0:
+				var out: Array = next.out
+				var p: Dictionary = next.plan
+				var lv := int(DbBossBook.boss_pack(p).get("level", 0))
+				next.task = WorkerThreadPool.add_task(func() -> void:
+					out[0] = open_level(p, lv))
+		var job: Dictionary = jobs[ji]
 		WorkerThreadPool.wait_for_task_completion(int(job.task))
 		var def: Dictionary = job.def
 		n += 1
@@ -275,7 +282,7 @@ func _run() -> void:
 			if not gazes_fair(gz):
 				stares.append("%s:%s" % [String(def.id), str(gz)])
 		var b := duel(world, job.plan, "stranger", cfg, int(D.get("seed", 7)), job.out)
-		job.out = []
+		jobs[ji] = {task = 0}                      # the level goes with its duels
 		print("| %s | %s | %d | %s | %s | %s | %d/%d | %s | %s | %d | %s %.0f s, boss %d%% |" % [String(def.id), String(DbBossBook.boss_pack(job.plan).species), int(job.tier),
 			cells[0], cells[1], cells[2], int(best_r.phase) + 1, int(best_r.phases), " ".join(PackedStringArray((best_r.sigs as Dictionary).keys())),
 			" ".join(PackedStringArray((best_r.rooms as Dictionary).keys())), int(best_r.ends), String(b.ended), float(b.seconds), int(100.0 * float(b.hp))])

@@ -47,6 +47,20 @@ class FakeSurfaces:
 		return int(coin[s])
 
 
+class SlaySession:
+	extends RefCounted
+	var slain: Array = []
+	func submit_sim_command(_slot: int, op: StringName, args: Dictionary) -> Dictionary:
+		if op == &"site_dungeon_progress" and String(args.action) == "slay":
+			slain.append(String(args.arg))
+		return {"ok": true}
+
+
+class SlayWorld:
+	extends Node3D
+	var session := SlaySession.new()
+
+
 class FakeGame:
 	extends RefCounted
 	var subs := {}
@@ -394,6 +408,33 @@ func _initialize() -> void:
 		(planted_feints[want] as Callable).call(DbBossBook.def_of("barrow_king", d4))
 		caught_f += int(DbBossBook.lint(d4, T, SP, KINDS, PENDING).any(func(x: String) -> bool: return x.contains(want)))
 	_ok(caught_f == planted_feints.size(), "BU14 planted false strokes caught: %d of %d" % [caught_f, planted_feints.size()])
+	# ---------------------------------------------------------------- BU16
+	var b16 := {site_id = "bu16", kind = "barrow", tier = 2, seed = 5, occupants = {packs = [{level = 0, room = "R9", species = "draugr", role = "boss", count = [1, 1], escort = [2, 2]}]}}
+	var bkey := SiteDungeonSave.pack_key(DbBossBook.boss_pack(b16))
+	var rows16: Array = []
+	for i in 3:
+		rows16.append({id = "%s#%d" % [bkey, i], pack_key = bkey, species = "draugr", role = "boss", room_id = "R9", cell = Vector3i.ZERO, yaw = 0.0})
+	var figure16 := String(DbBossBook.pick(b16).get("body", ""))
+	var own16 := DbBossBook.own_body(rows16, b16, {}, {figure16: true, "draugr": true})
+	var none16 := DbBossBook.own_body(rows16, b16, {}, {"draugr": true})
+	_ok(figure16 == "boss_barrow_king" and String(own16[0].species) == figure16 and String(own16[1].species) == "draugr" and String(own16[0].pack_key) == bkey
+			and String(rows16[0].species) == "draugr" and String(none16[0].species) == "draugr",
+		"BU16 the boss stands in the body his row names (%s), his household in theirs, the pack's key as it was; a body that is not there yet leaves the borrowed one" % figure16)
+	var wd16 := SlayWorld.new()
+	var vsd := ValleySiteDungeons.new(wd16)
+	var bodies16: Dictionary = ValleySiteDungeons.field_roster(own16, []).pack_bodies
+	vsd.slots[3] = {site_id = "bu16", plan = b16, pack_bodies = bodies16}
+	for i: int in [1, 2]:
+		vsd._on_site_hit({defeated = true, target_id = "site_%s#%d" % [bkey, i], target_kind = "draugr", slot = 0}, 3)
+	var early16: int = wd16.session.slain.size()
+	vsd._on_site_hit({defeated = true, target_id = "site_%s#0" % bkey, target_kind = figure16, slot = 0}, 3)
+	_ok(early16 == 0 and wd16.session.slain == [bkey], "BU16 his household falling is not his end (%d slain by it); his own fall is, whatever body he wears (%s)" % [early16, str(wd16.session.slain)])
+	vsd.world = null
+	vsd.slots.clear()
+	wd16.free()
+	var shared16: Dictionary = D.duplicate(true)
+	DbBossBook.def_of("bone_lich", shared16)["body"] = "boss_barrow_king"
+	_ok(DbBossBook.lint(shared16, T, SP, KINDS, PENDING).any(func(x: String) -> bool: return x.contains("body_not_its_own")), "BU16 planted: two bosses in one body are named")
 	var planted_reads := {
 		"no_parry_read": func(b: Dictionary, _x: Dictionary) -> void:
 			for ph: Dictionary in b.phases:

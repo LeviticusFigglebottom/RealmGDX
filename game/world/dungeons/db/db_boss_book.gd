@@ -47,6 +47,25 @@ static func text() -> Dictionary:
 	return _text
 
 
+## The boss's own body: `rows` (SiteDungeonOccupants.plan's, one a body) with the boss of `plan` standing in the figure its
+## row names (`body`, a species id), its escort in their own. The plan, its pack and the pack's key stay as the save knows
+## them. A row without `body`, or with one the species do not hold yet, leaves the plan's borrowed one.
+static func own_body(rows: Array, plan: Dictionary, D: Dictionary = {}, known_species: Variant = null) -> Array:
+	var pk := boss_pack(plan)
+	var body := String(pick(plan, D).get("body", "")) if not pk.is_empty() else ""
+	if body == "" or not (known_species if known_species != null else species_ids()).has(body):
+		return rows
+	var id := "%s#0" % SiteDungeonSave.pack_key(pk)
+	var out: Array = []
+	for r_v: Variant in rows:
+		var r: Dictionary = r_v
+		if String(r.get("id", "")) == id:
+			r = r.duplicate()
+			r["species"] = body
+		out.append(r)
+	return out
+
+
 static func def_of(id: String, D: Dictionary = {}) -> Dictionary:
 	for b: Variant in (D if not D.is_empty() else data()).get("bosses", []):
 		if b is Dictionary and String((b as Dictionary).get("id", "")) == id:
@@ -252,6 +271,8 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 			if not species.is_empty() and not species.has(String(sp)):
 				errs.append("%s:unknown_body:%s" % [id, String(sp)])
 		var hp_k := float(b.get("hp_k", 1.0))
+		if b.has("body") and String(b.body) != "boss_" + id:
+			errs.append("%s:body_not_its_own:%s" % [id, String(b.body)])      # nobody shares one
 		if hp_k < 1.0 or hp_k > float(R.get("hp_k_max", 4.0)):
 			errs.append("%s:hp_k_out_of_band" % id)
 		var ph: Array = b.get("phases", [])

@@ -105,6 +105,7 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 	var reach: Dictionary = walk.get("reach", {})
 	# cloud DB: the journey's delve setting sizes the packs (and the party that goes down together); {} as before
 	var occ := SiteDungeonOccupants.plan(DelveNumbers.packs_for(plan, delve, int(delve.get("players", 1))) if not delve.is_empty() else plan, level, built, reach)
+	occ["occupants"] = DbBossBook.own_body(occ.get("occupants", []), plan)   # cloud DB: a boss with a figure of his own
 	var fielded := field_roster(occ.get("occupants", []), slain)
 	var best_seed := (int(plan.get("seed", 1)) * 31 + level) & 0x7fffffff
 	var best_pre := DungeonBestiary.plan_data(built, reach, best_seed, fielded.roster) if not (fielded.roster as Array).is_empty() else {}
@@ -598,6 +599,8 @@ func _on_site_hit(hit: Dictionary, slot: int) -> void:
 		p[1] = int(p[1]) - 1
 		if tid == "site_%s#0" % String(p[0]) and _is_boss_pack(st.plan, String(p[0])):
 			p[1] = 0           # cloud DB: the boss itself fell: its pack is slain though its held escort still stands
+		if int(p[1]) == 0 and _is_boss_pack(st.plan, String(p[0])) and tid.begins_with("site_") and not tid.ends_with("#0"):
+			return             # cloud DB: the last of his household fell and he still stands: the pack is not slain
 		if int(p[1]) == 0:
 			var session: Object = world.get(&"session")
 			if session != null and session.has_method(&"submit_sim_command"):
