@@ -190,6 +190,7 @@ var land_grounds: Dictionary = {}       # land -> [soak, snow, ice, pass, tick] 
 var land_turn_tick: int = 0             # when the land he came into brings its own weather (0: it is here)
 var dry_spell: bool = false              # the history has a drought on this country (Chronicle): hardly a shower till it ends
 var dry_since: int = 0                  # the tick it was first felt here
+var sky_days: Dictionary = {}            # day -> [land, hours of rain, hours of snow]: what fell where he was, the last weeks (the fields)
 var knob_consequences: float = 1.0      # weather.consequences: how hard the weather acts (0 = it is only seen)
 
 var _biome_catalog: Dictionary = {}     # biome_id -> parsed immutable profile Dictionary
@@ -1261,13 +1262,52 @@ func _ground_of(bid: String) -> void:
 		_prime_ground_for(bid, _season_at_block(from / 360))
 	var b0 := from / 360
 	var states := land_states(bid, b0, current_tick / 360)
+	_unseen = true
 	for i in states.size():
 		weather_state = _dried(states[i])
 		_step_ground(maxi(from, (b0 + i) * 360), mini(current_tick, (b0 + i + 1) * 360))
+	_unseen = false
 	biome_id = keep[0]
 	weather_state = keep[1]
 	surface_precipitation_blocked = keep[2]
 	ground_river_bps = river
+
+
+const SKY_DAYS_KEPT := 40
+var _unseen := false                     # the ground of a land nobody is in is being reckoned
+
+
+func _note_fall(d: int, frozen: bool) -> void:
+	var row: Array = sky_days.get(d, [surface_land(), 0, 0]) as Array
+	if String(row[0]) != surface_land():        # he was in two lands that day: it is told of the one he is in now
+		row = [surface_land(), 0, 0]
+	row[2 if frozen else 1] = int(row[2 if frozen else 1]) + 1
+	sky_days[d] = row
+	if sky_days.size() > SKY_DAYS_KEPT:
+		sky_days.erase(sky_days.keys().min())
+
+
+## What the sky did to the fields of land `bid` in each of the `n` days before today, oldest first: {rain 0..1 (half a day
+## of it is a full watering), frost}. Where he was, what truly fell; elsewhere, the land's own weather.
+@warning_ignore("integer_division")
+func field_days(bid: String, n: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for d in range(maxi(0, day - n), day):
+		var wet := 0
+		var white := 0
+		var row: Array = sky_days.get(d, []) as Array
+		if row.is_empty() and bid == surface_land():
+			pass                                 # he was here and nothing fell
+		elif not row.is_empty() and String(row[0]) == bid:
+			wet = int(row[1])
+			white = int(row[2])
+		else:
+			for st: String in land_states(bid, d * 4, d * 4 + 3):
+				var s1 := _dried(st)
+				wet += 6 if s1 in ["rain", "storm"] else 0
+				white += 6 if s1 in ["snow", "blizzard"] else 0
+		out.append({"rain": clampf(float(wet) / 12.0, 0.0, 1.0), "frost": white > 0})
+	return out
 
 
 ## The front he brought gives way to the land's own weather, at land_turn_tick. Returns that tick (the ground is stepped to it).
@@ -1315,6 +1355,8 @@ func _step_ground(from_tick: int, to_tick: int) -> void:
 	for h in range(h0 + 1, h1 + 1):
 		var t_dc := (day_dc + night_dc) / 2 + ((day_dc - night_dc) / 2 * cos_milli(posmod((posmod(h, 24) - 15) * 15, 360))) / 1000 \
 			+ int(tel["temp_dc"])
+		if falls > 1000 and not _unseen:
+			_note_fall((h * TICKS_PER_HOUR - 1) / TICKS_PER_DAY, frozen_fall)
 		var melted := 0
 		if frozen_fall:
 			t_dc = mini(t_dc, -15)
@@ -2303,6 +2345,11 @@ func export_state_dict(include_checksum: bool = true) -> Dictionary:
 		body["land_id"] = land_id
 	if not land_grounds.is_empty():
 		body["land_grounds"] = land_grounds.duplicate(true)
+	if not sky_days.is_empty():
+		var rows := {}
+		for sd: int in sky_days:
+			rows[str(sd)] = (sky_days[sd] as Array).duplicate()
+		body["sky_days"] = rows
 	if dry_spell:
 		body["dry_spell"] = true
 		body["dry_since"] = dry_since
@@ -2390,6 +2437,13 @@ func import_state_dict(snap: Variant, require_checksum: bool = true) -> Dictiona
 	ground_pass_bps = clampi(int(d.get("ground_pass_bps", 0)), 0, BPS_SCALE)
 	ground_river_bps = clampi(int(d.get("ground_river_bps", 0)), 0, BPS_SCALE)
 	dry_spell = bool(d.get("dry_spell", false))
+	sky_days.clear()
+	if d.get("sky_days") is Dictionary:
+		for sk: Variant in (d["sky_days"] as Dictionary):
+			var sr: Variant = (d["sky_days"] as Dictionary)[sk]
+			if String(sk).is_valid_int() and sr is Array and (sr as Array).size() == 3 and (sr as Array)[0] is String and (sr as Array)[1] is int \
+					and (sr as Array)[2] is int and sky_days.size() < SKY_DAYS_KEPT:
+				sky_days[int(String(sk))] = [String((sr as Array)[0]), clampi(int((sr as Array)[1]), 0, 24), clampi(int((sr as Array)[2]), 0, 24)]
 	dry_since = clampi(int(d.get("dry_since", 0)), 0, current_tick) if dry_spell else 0
 	land_id = String(d.get("land_id", "" if surface_precipitation_blocked else biome_id))
 	if land_id != "" and not has_biome(land_id):

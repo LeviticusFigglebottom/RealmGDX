@@ -114,8 +114,9 @@ func _story() -> void:
 	Input.action_press(&"move_forward")
 	Input.action_press(&"sprint")
 	var from := v.player_actor.global_position
-	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < 25000 and Vector2(v.player_actor.global_position.x - from.x, v.player_actor.global_position.z - from.z).length() < 56.0:
+	var steps := 0
+	while steps < 60 * 20 and Vector2(v.player_actor.global_position.x - from.x, v.player_actor.global_position.z - from.z).length() < 56.0:
+		steps += 1
 		await physics_frame
 	Input.action_release(&"move_forward")
 	Input.action_release(&"sprint")
