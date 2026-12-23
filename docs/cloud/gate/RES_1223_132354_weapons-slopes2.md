@@ -2,6 +2,58 @@
 - branch: claude/prod-slopes-keep @ 5f029402; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 1 pass, 1 red; SCRIPT ERROR 0
 
+**The first word, test_another_ground: red in one row.** Whole output:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+ok   the old journey is opened inside the running new one
+ok   10487 places are held outside the world, 7744 of them the same at every opening
+FAIL and the same when it is opened inside another journey: 369 differ
+     /PlayerController~1._tp_pivot_pos  (-50.75, 8.122025, 135.75), by itself (-50.75, 8.222, 135.75)
+     /PlayerController~1/PlayerCamera~1:here  (-50.75, 8.122025, 135.75), by itself (-50.75, 8.222, 135.75)
+     /PlayerController~1/PlayerCamera~1/Camera3D~1:here  (-50.7502, 8.241988, 136.2402), by itself (-52.60816, 8.714105, 136.5188)
+     /AiDirector~1.nav.boxes[71][c]  (13.08751, 0.0, -8.437011), by itself (23.46356, 0.0, 30.24754)
+     /AiDirector~1.nav.boxes[71][ax]  (0.416401, 0.0, 0.909181), by itself (-0.640184, 0.0, -0.768221)
+     /AiDirector~1.nav.boxes[71][az]  (-0.909181, 0.0, 0.416401), by itself (0.768221, 0.0, -0.640184)
+     /AiDirector~1.nav.boxes[72][c]  (-11.05727, 0.0, 12.47755), by itself (20.77478, 0.0, 27.02102)
+     /AiDirector~1.nav.boxes[73][c]  (23.46356, 0.0, 30.24754), by itself (18.08601, 0.0, 23.79449)
+     /AiDirector~1.nav.boxes[74][c]  (20.77478, 0.0, 27.02102), by itself (13.08751, 0.0, -8.437011)
+     /AiDirector~1.nav.boxes[74][ax]  (-0.640184, 0.0, -0.768221), by itself (0.416401, 0.0, 0.909181)
+     /AiDirector~1.nav.boxes[74][az]  (0.768221, 0.0, -0.640184), by itself (-0.909181, 0.0, 0.416401)
+     /AiDirector~1.nav.boxes[75][c]  (18.08601, 0.0, 23.79449), by itself (-11.05727, 0.0, 12.47755)
+     /AiDirector~1.nav._corners[284]  (13.99423, 0.0, -11.89073), by itself (22.70974, 0.0, 33.65813)
+     /AiDirector~1.nav._corners[285]  (9.880181, 0.0, -10.00652), by itself (26.95416, 0.0, 30.12111)
+     /AiDirector~1.nav._corners[286]  (16.29484, 0.0, -6.867505), by itself (19.97295, 0.0, 30.37398)
+     /AiDirector~1.nav._corners[287]  (12.1808, 0.0, -4.983291), by itself (24.21737, 0.0, 26.83696)
+     /AiDirector~1.nav._corners[288]  (-10.62731, 0.0, 14.57014), by itself (20.02097, 0.0, 30.4316)
+     /AiDirector~1.nav._corners[289]  (-8.925777, 0.0, 12.6208), by itself (24.26539, 0.0, 26.89458)
+     /AiDirector~1.nav._corners[290]  (-13.18877, 0.0, 12.33431), by itself (17.28418, 0.0, 27.14745)
+     /AiDirector~1.nav._corners[291]  (-11.48723, 0.0, 10.38497), by itself (21.5286, 0.0, 23.61043)
+     /AiDirector~1.nav._corners[292]  (22.70974, 0.0, 33.65813), by itself (17.33219, 0.0, 27.20507)
+     /AiDirector~1.nav._corners[293]  (26.95416, 0.0, 30.12111), by itself (21.57662, 0.0, 23.66805)
+     /AiDirector~1.nav._corners[294]  (19.97295, 0.0, 30.37398), by itself (14.5954, 0.0, 23.92092)
+     /AiDirector~1.nav._corners[295]  (24.21737, 0.0, 26.83696), by itself (18.83983, 0.0, 20.38391)
+     /AiDirector~1.nav._corners[296]  (20.02097, 0.0, 30.4316), by itself (13.99423, 0.0, -11.89073)
+     /AiDirector~1.nav._corners[297]  (24.26539, 0.0, 26.89458), by itself (9.880181, 0.0, -10.00652)
+     /AiDirector~1.nav._corners[298]  (17.28418, 0.0, 27.14745), by itself (16.29484, 0.0, -6.867505)
+     /AiDirector~1.nav._corners[299]  (21.5286, 0.0, 23.61043), by itself (12.1808, 0.0, -4.983291)
+     /AiDirector~1.nav._corners[300]  (17.33219, 0.0, 27.20507), by itself (-10.62731, 0.0, 14.57014)
+     /AiDirector~1.nav._corners[301]  (21.57662, 0.0, 23.66805), by itself (-8.925777, 0.0, 12.6208)
+     /AiDirector~1.nav._corners[302]  (14.5954, 0.0, 23.92092), by itself (-13.18877, 0.0, 12.33431)
+     /AiDirector~1.nav._corners[303]  (18.83983, 0.0, 20.38391), by itself (-11.48723, 0.0, 10.38497)
+     /AiDirector~1.nav._open[255]  (13.99423, 0.0, -11.89073), by itself (22.70974, 0.0, 33.65813)
+     /AiDirector~1.nav._open[256]  (9.880181, 0.0, -10.00652), by itself (26.95416, 0.0, 30.12111)
+     /AiDirector~1.nav._open[257]  (16.29484, 0.0, -6.867505), by itself (19.97295, 0.0, 30.37398)
+     /AiDirector~1.nav._open[258]  (12.1808, 0.0, -4.983291), by itself (24.21737, 0.0, 26.83696)
+     /AiDirector~1.nav._open[259]  (-10.62731, 0.0, 14.57014), by itself (20.02097, 0.0, 30.4316)
+     /AiDirector~1.nav._open[260]  (-8.925777, 0.0, 12.6208), by itself (24.26539, 0.0, 26.89458)
+     /AiDirector~1.nav._open[261]  (-13.18877, 0.0, 12.33431), by itself (17.28418, 0.0, 27.14745)
+     /AiDirector~1.nav._open[262]  (-11.48723, 0.0, 10.38497), by itself (21.5286, 0.0, 23.61043)
+ok   planted: the stable where the other ground had it is found
+SUMMARY 1 FAILED
+WARNING: 610 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_grounded_props | - | PASS | 93 | 3.2 | 0 | 122 | 5f029402 |
