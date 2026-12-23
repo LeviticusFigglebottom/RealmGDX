@@ -1103,6 +1103,7 @@ func _busy(for_march := false) -> bool:
 ## Played minutes a journey has before envoys and orders reach him: first he learns who he is (cloud PR; a ruler's realm
 ## may be at war the day he wakes to his life).
 const ARRIVE_MIN := 15
+const ASKED_FOR := ["stands", "envoys"]      # what he asks for himself at the table opens at any minute
 
 
 func _just_arrived() -> bool:
@@ -1116,9 +1117,12 @@ func _just_arrived() -> bool:
 
 ## The first card nobody is bringing on foot (WarMessenger): it opens by itself, one at a time.
 func _show_next() -> void:
-	if _queue.is_empty() or _busy() or _just_arrived():
+	if _queue.is_empty() or _busy():
 		return
+	var early := _just_arrived()
 	for i in _queue.size():
+		if early and not String(_queue[i].kind) in ASKED_FOR:
+			continue
 		if messenger != null and messenger.brings(_queue[i]):
 			continue
 		var q: Dictionary = _queue[i]

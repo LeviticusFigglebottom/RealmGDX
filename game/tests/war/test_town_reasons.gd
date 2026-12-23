@@ -20,8 +20,8 @@ func _initialize() -> void:
 		var ch: Object = ClassDB.instantiate("Chronicle")
 		ch.call(&"set_threads", 2)
 		ch.call(&"create_with", DataRoot.preset_path("old_empire"), sd, DataRoot.schema_path(), {"politics.model": "living", "economy.model": "living"})
-		for _y in 3:
-			ch.call(&"run_years", 7)
+		for years: int in [100, 7, 7, 7, 7]:          # the realm's founding first: its first towns have few troubles and no wars
+			ch.call(&"run_years", years)
 			for t: Dictionary in ch.call(&"get_settlements"):
 				for r: Dictionary in TownReasons.rows(ch, int(t.id), told):
 					told += 1

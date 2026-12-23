@@ -529,7 +529,8 @@ func _journey_field() -> void:
 	var h := await _fight()
 	await _frames(60)
 	st = _st()
-	_ok("STAND", "he stands in the line of a true field; the Chronicle's own hosts take the losses", bool(h.get("ok", false)) and int(h.get("ours", 0)) != 0 and int(st.battles) == 1 and int(st.marks) >= 2, "%s | marks %d" % [str(h).left(500), int(st.marks)])
+	# While he served his days the enemy may have come to the town's walls: then the drum calls to a sally, as in BATTLE above.
+	_ok("STAND", "he stands in the line of a true field, or of a sally; the Chronicle's own hosts take a field's losses", bool(h.get("ok", false)) and (int(h.get("ours", 0)) != 0 or String(h.get("why", "")) == "service_sally") and int(st.battles) == 1 and int(st.marks) >= 2, "%s | marks %d" % [str(h).left(500), int(st.marks)])
 	_ok("STAND", "and is paid for it, or told the pay is late", _card_text().contains("The serjeant pays on the drumhead: ") and (p.purse() > coin0 or _card_text().contains("You were carried off it senseless")) or bool(st.late), "purse %d -> %d; %s" % [coin0, p.purse(), _card_text().left(400)])
 	await _click("go_on")
 

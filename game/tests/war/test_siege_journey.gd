@@ -221,7 +221,9 @@ func _after(gate: String, town: int, taken: bool) -> void:
 		if String(r.get("theme_id", "")) == "grain":
 			chron = int(r.get("shop_buy_cp", 0))
 	var now := int(v.session.surfaces.buy_price(&"grain"))
-	_ok(gate, "AFTER: bread is dearer than the Chronicle's own price for days", now > chron and ValleySiege.after_severity(v.session, town) > 0.1, "grain %d, Chronicle %d, shortage %.2f" % [now, chron, ValleySiege.after_severity(v.session, town)])
+	# A famine town's bread can already stand at the most a stall may ask: a siege cannot make it dearer than that.
+	var most := int(ValleySurfaces.BASE_PRICES[&"grain"]) * ValleySurfaces.MAX_PRICE_MULT_BP / ValleySurfaces.BP
+	_ok(gate, "AFTER: bread is dearer than the Chronicle's own price for days (or at the most a stall may ask)", (now > chron or now == most) and ValleySiege.after_severity(v.session, town) > 0.1, "grain %d, Chronicle %d, shortage %.2f" % [now, chron, ValleySiege.after_severity(v.session, town)])
 	_ok(gate, "AFTER: the works lie in ruins, the camp is gone", _vs().props == null and _vs()._ruins != null)
 	var burnt := ValleySiege.burnt_sites(v.session, town)
 	_ok(gate, "AFTER: houses stand burnt when the town is next built", burnt.size() >= (3 if taken else 0), str(burnt))

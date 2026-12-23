@@ -651,7 +651,18 @@ func _lose_a_battle(gate: String) -> bool:
 		return false
 	await _flagon("sleep")
 	await _close_cards()
-	await _hours_until(func() -> bool: return not _told("battle").is_empty(), 30)
+	var vb := ValleyBattle.of(v)
+	await _hours_until(func() -> bool: return not _told("battle").is_empty() or vb.is_active() or not vb.history.is_empty(), 30)
+	if _told("battle").is_empty() and (vb.is_active() or not vb.history.is_empty()):   # they met before his own door: he sees it, no runner
+		var t_end := Time.get_ticks_msec() + 180000
+		while vb.is_active() and Time.get_ticks_msec() < t_end:
+			await _frames(10)
+		await _frames(30)
+		var h: Dictionary = vb.history.back() if not vb.history.is_empty() else {}
+		_ok(gate, "with no setup, by the crown chosen on New Journey: the battle before his own door is lost, and the end is told there",
+			String(h.get("outcome", "")) == "theirs" and not String(h.get("text", "")).is_empty(), str(h).left(400))
+		await _close_cards()
+		return String(h.get("outcome", "")) == "theirs"
 	_ok(gate, "with no setup, by the crown chosen on New Journey: the battle is lost, and the town hears it",
 		not _told("battle").is_empty() and String(_told("battle")[0].text).contains("beaten"), str(_told("battle")))
 	if not _told("battle").is_empty():
