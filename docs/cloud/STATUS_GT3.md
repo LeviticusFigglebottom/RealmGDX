@@ -354,3 +354,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 19:01 UTC: **1223_185257_motion-shoulder 6ad0a66d: the small person's crossbow is mended (12.9 cm), but the robe putting it away is at 14.7 cm now (13.0 on f68ea6ab)**; five other suites green, a traced run follows. 1223_181729: plant=3 fails as it must (174 rows).
 - 2026-12-23 19:02 UTC: INBOX 14:01 ET read: GT3 takes the nine open suites of 1223_181003_nature (48a763c1), ahead of everything else; answer in RES_1223_181003_nature_b.md.
 - 2026-12-23 19:02 UTC: heartbeat (running: 1223_155637_one-playtest3_b test_fix_crime.on_5ab9c11b, 1223_155637_one-playtest3_b test_crime_seen.on_5ab9c11b, 1223_155637_one-playtest3_b test_w_watch_comes.on_5ab9c11b, 1223_182700_motion-swim test_at_ease; 101 waiting)
+- 2026-12-23 19:16 UTC: GT3 takes 1223_191548_creatures (999af14f).
