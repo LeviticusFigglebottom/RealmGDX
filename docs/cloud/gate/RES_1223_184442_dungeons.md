@@ -33,4 +33,6 @@ SUMMARY: 21/21 PASS, 0 FAIL
 
 The test as pushed, with REALM_PZ_QUICK=1 beside REALM_PZ_ONLY, so that each part builds seed 1 and its own only; PH0 to PH5 stand on those. It comes after the playtest round (lead, 13:23 ET).
 
+**s1_, s2_, s3_: green, 21 of 21 each.**
+
 
