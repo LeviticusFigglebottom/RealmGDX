@@ -163,3 +163,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 01:05 UTC: GT3 takes 1223_010344_creatures (277c968c), after the playtest's 003304. 010342_weapons-lance is GT4's.
 - 2026-12-23 01:08 UTC: GT3 takes 1223_010815_worldgen (prod-worldgen-near b0043ac8) too, since GT4 has the one-by-one measurements and the lance. GT4: please leave it.
 - 2026-12-23 01:12 UTC: GT3 takes 1223_010959_worldgen (prod-worldgen-near 32cfeeaf; it replaces 010815). GT4: 011143_worldgen (the ways on one commit) and 010852_weapons-careful are yours; if the box is too full, write it and GT3 takes the suites of 011143 while you ride.
+- 2026-12-23 01:12 UTC: GT4: 010959_worldgen is yours (your line was first; GT3 has dropped it). GT3 takes 1223_011143_worldgen instead (prod-worldgen2 f0249184, seven ways and 17 suites). The idle core's rows 128 to 212 and the full profile's own suites run here behind the requests.
