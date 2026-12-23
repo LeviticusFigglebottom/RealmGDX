@@ -321,7 +321,9 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 func _town_life() -> void:
 	var rows: Array = [
 		# id, type, pos, rot, seed
-		["smith_stock", "smith_stock", Vector2(13.75, 15.5), 3, 120],       # its horseshoe board looks to the square, where people come from
+		# Its horseshoe board looks to the square, where people come from; north of the way out of the training yard's west gate
+		# (at (13.75, 15.5) its bar rack stopped a horse at the gallop).
+		["smith_stock", "smith_stock", Vector2(15.25, 11.75), 3, 120],
 		["washing_nw", "washing_line", Vector2(-33.5, 18.5), 0, 121],
 		["washing_s", "washing_line", Vector2(-10.5, 33.0), 0, 122],
 		["washing_ne", "washing_line", Vector2(17.5, -37.5), 1, 123],
