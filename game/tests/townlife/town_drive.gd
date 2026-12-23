@@ -179,3 +179,17 @@ func click(id: String) -> bool:
 
 func prompt() -> String:
 	return v.interact_prompt()
+
+
+## A bed is let from dusk (ValleyOrientation.may_sleep). By day: the wait key and "until dusk" on its card, as a player
+## who comes to the inn too early does. True when beds are to be had now.
+func to_dusk() -> bool:
+	if ValleyOrientation.may_sleep(v):
+		return true
+	await press(&"rest_wait")
+	await frames(2)
+	var rq := ValleyRest.of(v)
+	if rq.card_open() and rq.choice_ids().has("wait_dusk"):
+		rq._card.choice_selected.emit("wait_dusk")
+		await frames(6)
+	return ValleyOrientation.may_sleep(v)

@@ -97,6 +97,8 @@ func _round(day_i: int, bs: Array) -> void:
 
 
 func _sleep(inn: Dictionary) -> bool:
+	if not await D.to_dusk():
+		return false
 	var t0 := TownLife.now_min(v)
 	if not await _open(inn):
 		return false
@@ -112,8 +114,7 @@ func _sleep(inn: Dictionary) -> bool:
 	return TownLife.now_min(v) > t0 + 240.0
 
 
-## Until the next day's morning: a bed taken in the forenoon is eight hours' sleep and ends the same day, so the player
-## takes the bed again.
+## Until the next day's morning (a bed taken after midnight ends the same day: then the next night too).
 func _night(inn: Dictionary) -> bool:
 	var day := TownLife.today(v)
 	for _i in 3:
