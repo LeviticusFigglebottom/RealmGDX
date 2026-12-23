@@ -6,7 +6,7 @@
 ### Branches (nothing force-pushed, no `chronicle/` change, no DLL)
 | Branch | Sha | State |
 | --- | --- | --- |
-| **`claude/cloud-y-join`** | `497622e8ffe0ec67de46abc114005135f87a0bd5` | **the one tree of Y, in work, NOT READY.** Contains every Y branch but gauge2, `cloud-n-living` ccfb2f81 and `cloud-z-next5` 7d84b0aa1. **Not yet: the new trunk `claude/one` 5db69a54 and next5's later 466 commits** |
+| **`claude/cloud-y-join`** | `d3403174a642a4593b13ecfca5c98b905ed5cc89` | **the one tree of Y, in work, NOT READY.** It holds `cloud-z-next5` ad56426c and with it the trunk `claude/one` 5db69a54, `cloud-n-living`, and every Y branch but gauge2. Lints all clean on it (theme, op, data, input, saves, fork, reach); 2,645 scripts load but for one, mended after |
 | `claude/cloud-y-gauge2` | `2e3bf3da5` and later | in work: G137, the quiet of the roads; three seeds being walked again. On `cloud-y-next` 0737763d's line |
 | `cloud-y-next` ab302078e, `-tip`, `-hunt2`, `-stone2`, `-lands3`, `-enter`, `-scenic2`, `-evenings`, `-villains-hear`, `-one` | - | part branches, contained in `-join`; do not merge them singly |
 
@@ -31,7 +31,7 @@
 - **Not walked:** the nine lands' places on the final planner (an earlier planner: 32 of 35 for alpine, redrock, necropolis); cactus scrub, laurel forest and olive terraces cannot be asked for in New Journey (T: `biomes.enabled` knows only `data/biomes`). No frame of anything on a GPU.
 
 ### Next, in order
-1. Merge `claude/one` 5db69a54 (then next5 as Z names it) into `cloud-y-join`; toolchain once; `test_every_script_loads`; since the scenic places hold ground against plants: `test_home_land`, `test_region_sweep`, `test_z_belorgard_fit`, `test_out_of_the_water`. Do not bake. Done when green.
+1. **Merged (20:00 UTC):** trunk and next5 ad56426c, ten files settled: N's keeping of a horse and WE's breeds both count; WE's sight in fog also shortens how far a scenic place is made out; whose game it is stands on the hunting card. Running now on it, two at a time: `test_home_land`, `test_region_sweep`, `test_z_belorgard_fit`, `test_out_of_the_water`, then Y's journeys, and the 20 light suites. Not baked. Done when green.
 2. Merge `cloud-y-gauge2`; `test_wild_country_encounters`, `test_road_quiet`, `test_z_e_rule`, `test_wild_encounters_journey`. Done when green, or the lead has the numbers and decides.
 3. Run the rest of the table on that sha and `data_tools_ci.sh`; then say READY here with the sha.
 After that: frames by the PC (`SCENIC.md`, `PLACES.md`, `HUNT.md`, `ENTERING.md` have the lists); places far from a road (up to 440 m where a land is all cliffs) want something that leads there, a word in town or a cairn by the road.
