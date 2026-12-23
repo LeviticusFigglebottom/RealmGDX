@@ -1497,7 +1497,9 @@ func _on_map_travel_requested(target_site_id: int) -> void:
 	var idx := hamlet_index_for(target_site_id)
 	if idx >= 0 and idx != _hamlet_idx:
 		if hud_orchestrator != null:
+			_ck("")
 			hud_orchestrator.close_screens()
+			_ck("close_screens")
 		_travel_to_hamlet(idx)
 	elif target_site_id >= 9900:
 		if hud_orchestrator != null:
@@ -1701,19 +1703,32 @@ func _bind_lock_on_and_aim_hud() -> void:
 func _process(dt: float) -> void:
 	if not _ready_done or session == null or world == null:
 		return
+	_ckm(1702)
 	if _in_dungeon:
+		_ckm(1703)
 		site_dungeon_room_tick(dt)
+		_ckm(1704)
 		site_dungeon_trap_tick()
+	_ckm(1705)
 	_dungeon_ahead_tick(dt)
+	_ckm(1706)
 	_sync_form_vfx(dt)
+	_ckm(1707)
 	if player_actor != null and is_instance_valid(player_actor):
+		_ckm(1708)
 		var sst: Dictionary = session.swim.state_of(local_slot)
+		_ckm(1709)
 		var hearth_w := ValleyGround.on_ground(world, ValleyWorld.SWIM_HEARTH_VOX)   # B1 readers: on the ground, not at GROUND_Y
+		_ckm(1710)
 		var near_h := (not _in_dungeon) and player_actor.global_position.distance_to(hearth_w) < 4.5
+		_ckm(1711)
 		var amb_temp := 8.0 if _in_dungeon else (float(session.weather_sim.ambient_temp_dc) / 10.0 if session.weather_sim != null else 10.0)
+		_ckm(1712)
 		var rain_lvl := 0.0
+		_ckm(1713)
 		if (not _in_dungeon) and session.weather_sim != null and (session.weather_sim.weather_state in ["rain", "storm"]):
 			rain_lvl = clampf(float(session.weather_sim.precipitation_bps) / 10000.0, 0.0, 1.0)
+		_ckm(1715)
 		session.needs.tick_slot(local_slot, dt, {
 			in_water = bool(sst.get("in_water", false)),
 			submersion = float(sst.get("submersion", 0.0)),
@@ -1722,6 +1737,7 @@ func _process(dt: float) -> void:
 			near_hearth = near_h,
 			hearth_strength = 1.5 if near_h else 0.0,
 		})
+		_ckm(1723)
 		if session.player_needs_mode == FullNeedsDiseaseSim.MODE_FULL and session.livelihoods != null:
 			session.livelihoods.needs_disease.tick_hours(local_slot, dt / 60.0, {
 				"in_water": bool(sst.get("in_water", false)),
@@ -1729,6 +1745,7 @@ func _process(dt: float) -> void:
 				"ambient_temp_c": amb_temp,
 				"near_hearth": near_h,
 			})
+		_ckm(1730)
 		if near_h != _last_near_hearth:
 			_last_near_hearth = near_h
 			if hud_orchestrator != null:
@@ -1738,54 +1755,108 @@ func _process(dt: float) -> void:
 					near_h,
 					true
 				)
+	_ckm(1739)
 	world.pump_streamer(1, 2000)
+	_ckm(1740)
 	_look_t += dt
+	_ckm(1741)
 	if _look_t > 2.0 and not _in_dungeon and world.region != null and world.region.look != null and player_actor != null and is_instance_valid(player_actor):
+		_ckm(1742)
 		_look_t = 0.0                      # cloud L looks: re-apply sky, weather and sound when the biome blend moves
+		_ckm(1743)
 		if world.region.look.viewer_key(player_actor.global_position) != _look_key or (_weather_carry != null and _weather_carry.pending != ""):
 			apply_live_weather_to_scene()
+	_ckm(1745)
 	if not _in_dungeon and road_encounters != null and is_instance_valid(road_encounters) and road_encounters.auto_tick_enabled:
+		_ckm(1746)
 		road_encounters.tick_encounters(dt)
 
+	_ckm(1748)
 	_tick_live_combat(dt)
+	_ckm(1749)
 	ValleyWarBand.of(self).frame(dt)  # P5 war band: the band's bodies, orders and fights (game/combat/warband)
+	_ckm(1750)
 	if ai_director != null and is_instance_valid(ai_director):
+		_ckm(1751)
 		ai_director.tick(dt, _in_dungeon)
+	_ckm(1752)
 	if not _in_dungeon:
+		_ckm(1753)
 		_deeds_presenter().tick(dt)
+	_ckm(1754)
 	ValleyOrientation.of(self).tick(dt)  # prod-quest: the orientation questline (card, journal, events)
+	_ckm(1755)
 	_sync_district_banner(false)
 
 	# Advance host AutosaveManager timer & flush any pending autosave cleanly at tick boundary.
+	_ckm(1758)
 	if autosave_manager != null and enable_autosave and not is_automated_mode() and session.game_session != null:
+		_ckm(1759)
 		var combat_busy := (player_actor != null and is_instance_valid(player_actor) \
 			and player_actor.fsm != null and player_actor.fsm.is_attack()) \
 			or (combat_encounters != null and is_instance_valid(combat_encounters) and combat_encounters.is_player_in_combat(local_slot)) \
 			or (_wild_foes() != null and _wild_foes().is_player_in_combat(local_slot))
+		_ckm(1763)
 		autosave_manager.set_slot_blocked(local_slot, AutosaveManager.BLOCK_COMBAT, combat_busy)
+		_ckm(1764)
 		autosave_manager.tick_timer(dt, session.game_session)
+		_ckm(1765)
 		if autosave_manager.has_pending() and autosave_manager.can_trigger_now() and not _save_may_wait():
 			autosave_manager.flush_pending(session.game_session, {
 				"label": "%s (Autosave)" % session.settlement_name(),
 				"background": autosave_behind_play,
 			})
 
+	_ckm(1771)
 	_hud_accum += dt
+	_ckm(1772)
 	if _hud_accum >= 0.25:
+		_ckm(1773)
 		_hud_accum = 0.0
+		_ckm(1774)
 		_refresh_hud_if_dirty()
+		_ckm(1775)
 		if hud_orchestrator != null and session.chronicle != null:
+			var _t_cal := Time.get_ticks_usec()
 			hud_orchestrator.update_calendar_from_chronicle(
 				session.chronicle,
 				dungeon_place_name() if _in_dungeon else session.settlement_name(),
 				_current_calendar_weather_extra()
 			)
+			_ck2("calendar", _t_cal)
+			var _t_mus := Time.get_ticks_usec()
 			hud_orchestrator.update_music_context(_build_valley_music_context(), 0.25)
+			_ck2("music context", _t_mus)
 			if hud_orchestrator.acoustics_director != null and is_instance_valid(hud_orchestrator.acoustics_director):
 				var was_m := AudioServer.is_bus_mute(0)
+				var _t_acousticstick := Time.get_ticks_usec()
 				hud_orchestrator.acoustics_director.tick(0.25)
+				_ck2("acoustics tick", _t_acousticstick)
 				if was_m or DisplayServer.get_name() == "headless":
 					AudioServer.set_bus_mute(0, true)
+	_ckend()
+
+
+var _ck_rows: Array = []
+var _ck_t := 0
+var _ck_l := 0
+
+func _ckm(line: int) -> void:
+	var n := Time.get_ticks_usec()
+	if _ck_l > 0:
+		_ck_rows.append([n - _ck_t, _ck_l])
+	_ck_l = line
+	_ck_t = Time.get_ticks_usec()
+
+func _ckend() -> void:
+	_ckm(0)
+	var sum := 0
+	for r: Array in _ck_rows:
+		sum += int(r[0])
+	if sum > 30000:
+		_ck_rows.sort_custom(func(x: Array, y: Array) -> bool: return int(x[0]) > int(y[0]))
+		print("CLOCK valley _process %.1f ms; statement at line: ms %s" % [sum / 1000.0, _ck_rows.slice(0, 4).map(func(r: Array) -> String: return "%d: %.1f" % [r[1], r[0] / 1000.0])])
+	_ck_rows.clear()
 
 
 func toggle_camera_view() -> void:
@@ -2604,6 +2675,14 @@ func site_dungeon_room_tick(dt: float) -> String:
 	return rid
 
 
+static var _ck_at := 0
+static func _ck(what: String) -> void:
+	var now := Time.get_ticks_usec()
+	if what != "" and now - _ck_at > 1000:
+		print("STEP %s %.1f ms" % [what, (now - _ck_at) / 1000.0])
+	_ck_at = Time.get_ticks_usec()
+
+
 func _travel_to_hamlet(next_idx: int) -> void:
 	# PLACES.md: with the region on every hamlet of the roster is a place of this one world; one that is not (no open
 	# ground there) is not gone to at all, rather than built as a world of its own.
@@ -2611,27 +2690,36 @@ func _travel_to_hamlet(next_idx: int) -> void:
 		if hud != null:
 			hud.show_toast("No road leads there.")
 		return
+	_ck("")
 	_hamlet_idx = clampi(next_idx, 0, session.valley_map.hamlets.size() - 1)
 	var h: Dictionary = session.valley_map.hamlets[_hamlet_idx]
 	session.active_settlement_id = int(h["settlement_id"])
 	var arrival_items := session.arrive_at_settlement(local_slot, session.active_settlement_id)
+	_ck("arrive_at_settlement")
 	session.sync_place()      # sync_all stood still for 2 s here; the other places follow from the next frame, a few at a time
+	_ck("sync_place")
 	if living_clock is LivingClock:
 		(living_clock as LivingClock).refresh_quests()
+		_ck("refresh_quests")
 	# b1 safety: in the paged country a hamlet is a place, not a world of its own. Going there is an arrival (the
 	# world holds the player until the ground is live); only a hamlet outside the open country rebuilds the world.
 	if world != null and world.region != null and world.hamlet_in_country(_hamlet_idx) and player_actor != null and is_instance_valid(player_actor):
 		if _in_dungeon:
 			action_toggle_dungeon(true)
 		world.arrive(player_actor, world.hamlet_arrival(_hamlet_idx))
+		_ck("world.arrive")
 		_refresh_orchestrator_context()
+		_ck("orchestrator_context")
 	else:
 		_rebuild_world_for_hamlet(_hamlet_idx)
 	if not arrival_items.is_empty():
 		_show_active_arrival_digest(arrival_items, String(h["name"]), String(h.get("culture", "hearthfolk")))
+		_ck("arrival_digest")
 	if hud != null:
 		hud.show_toast("You reach %s." % String(h["name"]))
+		_ck("toast")
 	request_valley_autosave(AutosaveManager.TRIGGER_TRAVEL, "Travelled to %s" % String(h["name"]), true)
+	_ck("autosave")
 
 
 func action_cycle_hamlet() -> void:
@@ -4916,3 +5004,9 @@ func overhaul_probe_close(screen_id: String) -> void:
 		"talk":
 			ValleyTalk.of(self).close()
 	sync_modal_input_state(true)
+
+
+static func _ck2(what: String, t: int) -> void:
+	var ms := (Time.get_ticks_usec() - t) / 1000.0
+	if ms > 8.0:
+		print("CLOCK   %s %.1f ms" % [what, ms])

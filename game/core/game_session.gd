@@ -485,7 +485,7 @@ func _collect_game_plan() -> Array:
 			var sub: Object = _subsystems[sub_name]
 			if sub != null and sub.has_method(&"save_chunk_tag") and String(sub.call(&"save_chunk_tag")) == "PLYR":
 				if sub.has_method(&"to_dict"):
-					slot_obj[sub_name] = sub.call(&"to_dict", s)
+					slot_obj[sub_name] = _ckd(sub, &"to_dict", [s])
 		plyr_sections.append([s, slot_obj])
 	if not plyr_sections.is_empty():
 		chunks.append({"tag": "PLYR", "slots": plyr_sections})
@@ -516,7 +516,7 @@ func _collect_game_plan() -> Array:
 				var sub: Object = entry["sub"]
 				var stag := String(sub.call(&"save_section_tag")) if sub.has_method(&"save_section_tag") else String(entry["name"]).to_upper().substr(0, 4)
 				if sub.has_method(&"to_dict"):
-					bsecs.append([stag, sub.call(&"to_dict")])
+					bsecs.append([stag, _ckd(sub, &"to_dict", [])])
 			if not bsecs.is_empty():
 				chunks.append({"tag": tag, "tags": bsecs})
 		elif scope == "slot" or scope == "mixed":
@@ -526,7 +526,7 @@ func _collect_game_plan() -> Array:
 				for entry: Dictionary in subs:
 					var sub: Object = entry["sub"]
 					if sub.has_method(&"save_shared_dict"):
-						shared_obj[String(entry["name"])] = sub.call(&"save_shared_dict")
+						shared_obj[String(entry["name"])] = _ckd(sub, &"save_shared_dict", [])
 				if not shared_obj.is_empty():
 					secs.append([SaveGame.SHARED_SECTION, shared_obj])
 			for s: int in slot_list:
@@ -534,7 +534,7 @@ func _collect_game_plan() -> Array:
 				for entry: Dictionary in subs:
 					var sub: Object = entry["sub"]
 					if sub.has_method(&"to_dict"):
-						sobj[String(entry["name"])] = sub.call(&"to_dict", s)
+						sobj[String(entry["name"])] = _ckd(sub, &"to_dict", [s])
 				if not sobj.is_empty():
 					secs.append([s, sobj])
 			if not secs.is_empty():
@@ -544,7 +544,7 @@ func _collect_game_plan() -> Array:
 			for entry: Dictionary in subs:
 				var sub: Object = entry["sub"]
 				if sub.has_method(&"to_dict"):
-					wobj[String(entry["name"])] = sub.call(&"to_dict")
+					wobj[String(entry["name"])] = _ckd(sub, &"to_dict", [])
 			if not wobj.is_empty():
 				chunks.append({"tag": tag, "json": wobj})
 
@@ -734,9 +734,13 @@ func save_to_file(path: String, opts: Dictionary = {}) -> Dictionary:
 ## returns is a copy (with `own`), so write_taken can make and write the file on a worker while play goes on.
 func take_for_save(chron_tmp: String, opts: Dictionary = {}, own: bool = false) -> Dictionary:
 	RealmRng.hold_encoding = own                # their JSON-safe forms too are made by whoever writes it
+	_ckd_rows.clear()
+	var c0 := Time.get_ticks_usec()
 	var plan := _collect_game_plan()
 	RealmRng.hold_encoding = false
+	var c1 := Time.get_ticks_usec()
 	var taken := {"ok": true, "plan": plan.duplicate(true) if own else plan}
+	var c2 := Time.get_ticks_usec()
 	var header := {
 		"game_build": GAME_BUILD,
 		"player_slot_count": _slot_count_for_save(),
@@ -749,6 +753,8 @@ func take_for_save(chron_tmp: String, opts: Dictionary = {}, own: bool = false) 
 		header["wallclock_unix"] = int(opts["wallclock_unix"])
 	if is_chronicle_ready():
 		var took := SaveGame.take_chronicle(chron_tmp, chronicle)
+		_ckd_rows.sort_custom(func(x: Array, y: Array) -> bool: return int(x[0]) > int(y[0]))
+		print("CLOCK save copy: subsystems %.1f ms, second copy %.1f ms, chronicle %.1f ms (%d bytes); dearest %s" % [(c1 - c0) / 1000.0, (c2 - c1) / 1000.0, (Time.get_ticks_usec() - c2) / 1000.0, (took.get("bytes", PackedByteArray()) as PackedByteArray).size(), _ckd_rows.slice(0, 8).map(func(r: Array) -> String: return "%s %.1f" % [r[1], r[0] / 1000.0])])
 		if not bool(took["ok"]):
 			return took
 		taken["chronicle"] = took["bytes"]
@@ -892,3 +898,12 @@ func _load_from_file(path: String, opts: Dictionary = {}) -> Dictionary:
 	bus.slots = slots
 	notice_feed = staged_feed
 	return res
+
+
+var _ckd_rows: Array = []
+
+func _ckd(sub: Object, what: StringName, args: Array) -> Variant:
+	var t := Time.get_ticks_usec()
+	var r: Variant = sub.callv(what, args)
+	_ckd_rows.append([Time.get_ticks_usec() - t, (sub.get_script() as Script).resource_path.get_file()])
+	return r

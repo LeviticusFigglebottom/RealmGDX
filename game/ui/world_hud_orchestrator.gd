@@ -1234,7 +1234,10 @@ func update_music_context(music_ctx: Dictionary, delta: float = 0.0) -> Dictiona
 		return {"ok": false, "error": "music_director unavailable"}
 	if _music_manual_override:
 		return {"ok": true, "changed": false, "state": music_director.current_state(), "manual_override": true}
-	return music_director.evaluate_context(music_ctx, delta)
+	var _t_ev := Time.get_ticks_usec()
+	var _r_ev: Dictionary = music_director.evaluate_context(music_ctx, delta)
+	_ck2("music evaluate: %s" % str(_r_ev).left(200), _t_ev)
+	return _r_ev
 
 
 func set_music_mood(mood: StringName, fade_sec: float = -1.0, reason: String = "scene_context", lock_manual: bool = false) -> Dictionary:
@@ -1416,7 +1419,9 @@ func update_calendar_from_tick(tick: int, place_name: String = "", extra: Dictio
 	_last_calendar_extra = extra.duplicate(true)
 	var snap: Dictionary = calendar_hud.update_from_tick(tick, place_name, extra)
 	if show_atlas_pill:
+		var _t_at := Time.get_ticks_usec()
 		_sync_atlas_pill_if_changed()
+		_ck2("atlas pill", _t_at)
 	if show_season_calendar_hud and calendar_season_hud != null and is_instance_valid(calendar_season_hud):
 		sync_season_calendar_hud(false, tick)
 	_layout_hud()
@@ -1427,12 +1432,16 @@ func update_calendar_from_chronicle(chronicle: Object, place_name: String = "", 
 	_ensure_built()
 	_last_place_name = place_name
 	_last_calendar_extra = extra.duplicate(true)
+	var _t_calendar_hud := Time.get_ticks_usec()
 	var snap: Dictionary = calendar_hud.update_from_chronicle(chronicle, place_name, extra)
+	_ck2("calendar_hud", _t_calendar_hud)
 	if show_atlas_pill:
 		_sync_atlas_pill_if_changed()
 	if show_season_calendar_hud and calendar_season_hud != null and is_instance_valid(calendar_season_hud):
 		var ctick := int(chronicle.call(&"get_tick")) if (chronicle != null and chronicle.has_method(&"get_tick")) else _current_tick_for_sims()
+		var _t_seasoncalendar := Time.get_ticks_usec()
 		sync_season_calendar_hud(false, ctick)
+		_ck2("season calendar", _t_seasoncalendar)
 	_layout_hud()
 	return snap
 
@@ -7157,3 +7166,9 @@ func _cmd_l10n(args: Array[String], _c: DevConsole) -> Dictionary:
 			"state_hash": dig,
 		},
 	}
+
+
+static func _ck2(what: String, t: int) -> void:
+	var ms := (Time.get_ticks_usec() - t) / 1000.0
+	if ms > 8.0:
+		print("CLOCK   %s %.1f ms" % [what, ms])
