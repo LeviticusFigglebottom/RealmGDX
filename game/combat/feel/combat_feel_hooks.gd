@@ -15,6 +15,7 @@ extends RefCounted
 ## Per player slot: one hooks object per local player (the host owns it); no singletons, no RNG.
 
 const MAX_LOG := 512
+const WARD_M := 5.0                   # a wind-up this near is against him
 
 var host: Node = null                 # LivingValley (duck-typed: player_actor, player_ctrl, combat_feedback_vfx, audio_bridge, hud, aim_hud, _hitstop_t)
 var slot := 0
@@ -156,6 +157,9 @@ func on_enemy_windup(row: Dictionary) -> void:
 	var heavy := bool(row.get("heavy", false))
 	var tell := _tell_for(row)
 	_play(tell, at)
+	var pa: Variant = _prop("player_actor")
+	if pa is RigActor and is_instance_valid(pa) and (pa as RigActor).anim != null and at.distance_squared_to((pa as RigActor).global_position) < WARD_M * WARD_M:
+		(pa as RigActor).anim.ward(clampf(float(row.get("windup_sec", 0.0)), 0.5, 2.5) + 0.2)      # his free hand goes up
 	_note({"ev": "enemy_windup", "id": String(row.get("id", "")), "heavy": heavy, "windup_s": float(row.get("windup_sec", 0.0)),
 		"audio": _cues(tell)})
 

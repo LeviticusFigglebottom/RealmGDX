@@ -129,6 +129,7 @@ var _grip_r := false
 var haft_out := 0.0      # metres a couched lance is run forward through the hand, which then holds it by the butt (RigActor._pose, SaddleFight)
 var slide_l := 0.0       # 0..1: the forward hand slid down the haft toward the rear one (RigActor._pose, a swing key's `slide_l`)
 var fists := false       # bare hands on guard: closed (RigActor._pose)
+var half_closed := false  # one hand armed, on guard: the free one's fingers are bent
 
 
 func build(d: Dictionary, mat: Material, glow: Material) -> void:
@@ -616,6 +617,8 @@ func _hands_step() -> void:
 	if _soft and _full:
 		right = &"bow" if right == &"open" else right       # the loosest of the closed hands
 		left = &"bow" if left == &"open" else left
+	elif half_closed and _full and left == &"open":
+		left = &"easy"
 	if fists:
 		right = &"thin" if main == null else right
 		left = &"thin" if off == null else left

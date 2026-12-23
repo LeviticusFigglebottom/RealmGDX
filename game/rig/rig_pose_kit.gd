@@ -380,10 +380,18 @@ static func travel(side: int, from: Dictionary, to: Dictionary, via: Vector3, w:
 	var ub := _hang(upper, axis)
 	var fb := _hang((dir * d - upper * UPPER).normalized(), hand.x)
 	var out := {rolls: roll}
-	var near := smoothstep(0.0, 0.08, w)      # it leaves the one as its joints are turned; the other end is solved as this is
+	# It leaves the one as its joints are turned; the other end is solved as this is. A bone's direction is the curve's from the
+	# first tick; only its roll about itself goes over, or the hand would hang back and then catch up with its curve.
+	var near := smoothstep(0.0, 0.5, w)
+	var was := Basis.IDENTITY
+	var parent := Basis.IDENTITY
 	for i in 3:
-		var turned: Basis = [ub, ub.inverse() * fb, fb.inverse() * hand][i]
-		out[keys[i]] = _deg(_of_deg(from.get(keys[i], Vector3.ZERO)).slerp(turned.orthonormalized(), near).get_euler())
+		was = (was * _of_deg(from.get(keys[i], Vector3.ZERO))).orthonormalized()
+		var now: Basis = ([ub, fb, hand][i] as Basis).orthonormalized()
+		if i < 2 and was.y.dot(now.y) > -0.99:
+			now = (Basis(Quaternion(was.y, now.y)) * was).orthonormalized().slerp(now, near)
+		out[keys[i]] = _deg((parent.inverse() * now).orthonormalized().get_euler())
+		parent = now
 	return out
 
 

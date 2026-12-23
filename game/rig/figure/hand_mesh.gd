@@ -36,11 +36,12 @@ const SHAPES := {
 	&"haft_thrust": {handle = {hx = 0.0175, hy = 0.0205}, thrust = true, right_only = true},
 	&"draw": {},
 	&"cast": {},
+	&"easy": {left_only = true},       # half closed: the free hand by a weapon held in one (the figure's left only; both in first person)
 }
-## For first person only, beside SHAPES: the glove's cuff and a hand half closed.
-const VIEW_SHAPES: Array[StringName] = [&"cuff", &"easy"]
+## For first person only, beside SHAPES: the glove's cuff.
+const VIEW_SHAPES: Array[StringName] = [&"cuff"]
 ## The two that everybody has at any distance; the rest are in the near mesh only and stand in as one of these.
-const FAR := {&"open": &"open", &"cast": &"open", &"draw": &"grip", &"grip": &"grip", &"haft": &"grip", &"thin": &"grip", &"bow": &"grip",
+const FAR := {&"open": &"open", &"cast": &"open", &"easy": &"open", &"draw": &"grip", &"grip": &"grip", &"haft": &"grip", &"thin": &"grip", &"bow": &"grip",
 	&"grip_thrust": &"grip", &"haft_thrust": &"grip"}
 
 ## Fingers from the first to the little one: place across the palm, knuckle's distance from the wrist, the three

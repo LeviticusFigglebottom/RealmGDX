@@ -156,7 +156,7 @@ func _handed(a: Array, bones: PackedInt32Array, far: bool, every := false) -> Ar
 		var hand := FigureOps.bone_index(StringName("hand" + side))
 		if bones.has(hand):
 			for shape: StringName in HandMesh.SHAPES:
-				if side == "_l" and bool((HandMesh.SHAPES[shape] as Dictionary).get("right_only", false)):
+				if bool((HandMesh.SHAPES[shape] as Dictionary).get("right_only" if side == "_l" else "left_only", false)):
 					continue
 				if not far or every or str(HandMesh.FAR[shape]) == str(shape):
 					a = _join(a, hand_arrays(shape, side == "_r", far), FigureOps.bone_index(StringName("hand%s_%s" % [side, shape])), Vector3.ZERO)

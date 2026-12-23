@@ -118,6 +118,12 @@ var land_t := 0.0
 var land_k := 0.0
 var block_w := 0.0
 var ready_w := 1.0            # 0 weapon carried (rest) .. 1 on guard (ready), smoothed
+## One hand armed and nothing in the other: the free hand is half closed before the chest, moves with the breath, and goes up
+## before the face for as long as a foe's blow is on its way (ward()).
+const LONE: Array[StringName] = [&"blade_1h", &"dagger", &"sling"]
+var free_hand := true         # there is nothing in it (RigActor._pose)
+var ward_w := 0.0
+var _ward_t := 0.0
 var attack_w := 0.0           # 1 while a swing clip plays: the stance's body turn makes way for the clip's
 var yield_w := 0.0
 var stance_w := {}            # stance -> weight (smoothed over the switch time)
@@ -695,6 +701,9 @@ func _stance_spec(ws: StringName) -> Dictionary:
 		rest = rest.duplicate()
 		rest["r"] = RigStances.hanging_r()
 	var sp := RigPoseKit.mix(rest, RigStances.stance_spec(ws, &"ready"), ready_w)
+	if ward_w > 0.0 and sp.has("l"):
+		sp = sp.duplicate()
+		sp["l"] = RigPoseKit.mix({l = sp["l"]}, _hand_spec(&"ward"), ward_w)["l"]
 	if _to_haft() and rest.has("l") and not sp.has("l"):
 		sp = sp.duplicate()                      # on its way to the haft it still hangs: let go now, it would swing off with his stride
 		sp["l"] = rest["l"]
@@ -705,6 +714,30 @@ func _stance_spec(ws: StringName) -> Dictionary:
 	if block_w > 0.0:
 		sp = RigPoseKit.mix(sp, _block_spec(ws), block_w)
 	return sp
+
+
+static var _hand_specs := {}
+
+
+static func _hand_spec(what: StringName) -> Dictionary:
+	if not _hand_specs.has(what):
+		_hand_specs[what] = RigPoseKit.canon(RigStances.L_WARD if what == &"ward" else RigStances.L_BALANCE)
+	return _hand_specs[what]
+
+
+## A foe winds up against him: for `s` seconds.
+func ward(s: float) -> void:
+	_ward_t = maxf(_ward_t, s)
+
+
+## How far he stands on guard with a free hand.
+func lone_w() -> float:
+	return ready_w * (1.0 - block_w) * (1.0 - attack_w) if free_hand and _last_weapon_stance in LONE else 0.0
+
+
+## Whether the free hand is half closed: on guard, warding or striking with one hand alone.
+func lone_hand() -> bool:
+	return free_hand and _last_weapon_stance in LONE and maxf(ready_w, maxf(block_w, attack_w)) > 0.5
 
 
 func _to_haft() -> bool:
@@ -767,6 +800,9 @@ func _stance(p: Dictionary, dt: float) -> void:
 		_ws_xfrom = _last.duplicate() if dt > 0.0 else {}
 		_ws_xfade = 1.0 if (dt > 0.0 and not _ws_xfrom.is_empty()) else 0.0
 		_last_weapon_stance = ws
+	_ward_t = maxf(0.0, _ward_t - dt)
+	var warded := 1.0 if _ward_t > 0.0 and ready and free_hand and ws in LONE and not attacking and not blocking else 0.0
+	ward_w = _settle(lerpf(ward_w, warded, 1.0 - exp(-(16.0 if warded > 0.0 else 7.0) * dt) if dt > 0.0 else 1.0), warded)
 	var spec := _stance_spec(ws)
 	_stance_arms = {}
 	for side: String in ["r", "l"]:
@@ -779,7 +815,7 @@ func _stance(p: Dictionary, dt: float) -> void:
 	# Solving costs two arm solves; a fighter standing in a settled stance reuses the last one.
 	if ws == &"bow_draw":
 		_bow_update(dt)
-	var key := "%s|%s|%s|%s|%s|%s|%s|%s" % [_to_haft(), ws, ready_w, block_w, _bow_key() if ws == &"bow_draw" else "", buckler, low_w, str(_side_w) if not _side_w.is_empty() else ""]
+	var key := "%s|%s|%s|%s|%s|%s|%s|%s|%s" % [ward_w, _to_haft(), ws, ready_w, block_w, _bow_key() if ws == &"bow_draw" else "", buckler, low_w, str(_side_w) if not _side_w.is_empty() else ""]
 	if key != _stance_key:
 		_stance_key = key
 		_stance_solved = RigPoseKit.pose(spec)
@@ -814,6 +850,12 @@ func _stance(p: Dictionary, dt: float) -> void:
 			pass
 		else:
 			_add(p, b, v * body_w)
+	var lone := lone_w() * free_w * (1.0 - sit_w)
+	if lone > 0.0:                           # it is alive: it moves with the breath and a slower drift of its own
+		var br := sin(t * style.t(&"breath_rate", 1.6) - 0.5)
+		var drift := sin(t * 0.83 + 1.1)
+		_add(p, &"upper_arm_l", Vector3(-1.6 * br - 1.2 * drift, 0.0, 1.0 * drift) * lone)
+		_add(p, &"lower_arm_l", Vector3(-2.6 * br + 1.8 * drift, 0.0, 0.0) * lone)
 	# What the hands do with the gear (VoxelRig.set_pose): x = the left hand on a two-handed haft, y = the
 	# bow's draw. Always present under a weapon stance, so a free hand stays free.
 	# z = how far up the haft the main hand holds it (voxels, from the stance; a swing takes its own grip).
@@ -1245,6 +1287,10 @@ func _aim_low(sp: Dictionary) -> Dictionary:
 func _key_spec(name: StringName) -> Dictionary:
 	var sp := _key_spec_flat(name)
 	if not (_last_weapon_stance in TWO_HAND_STANCES):
+		if free_hand and not sp.has("l") and _last_weapon_stance in LONE:
+			var on := String(name).ends_with("_mid") or String(name).ends_with("_end")
+			sp = sp.duplicate()
+			sp["l"] = (_hand_spec(&"balance") if on else RigStances.stance_spec(_last_weapon_stance, &"ready"))["l"]
 		return sp
 	# A two-handed heavy has a wind-up (and an end) of its own: over the head, or low behind a back turned to the foe
 	# (RigStances.HEAVY_KEYS). A blow that is held goes there as it is held.

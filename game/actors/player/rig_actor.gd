@@ -1173,6 +1173,8 @@ func _pose(pose: Dictionary) -> void:
 	# The pose carries gear_ik: VoxelRig closes the left hand on a two-handed haft and the right on a bowstring.
 	anim.shooter = StringName(GearHolds.model(weapon)) if weapon != null and GearHolds.model(weapon) in ["crossbow", "sling"] else &""
 	rig.fists = anim.weapon_stance == &"fists" and maxf(anim.ready_w, maxf(anim.block_w, anim.attack_w)) > 0.5
+	anim.free_hand = rig.held(&"weapon_l") == null
+	rig.half_closed = anim.lone_hand()
 	rig.slide_l = anim.slide_l
 	rig.haft_out = saddle.haft_out() if saddle != null else 0.0
 	rig.slack((1.0 - anim.ready_w) * (1.0 - anim.block_w) * (1.0 - anim.attack_w))
