@@ -209,6 +209,8 @@
       "later": "A year later timber is dear and bread is dearer; the springs run clear and the mill turns fat and slow. Half of {home} says you saved the valley. The other half says you starved it.",
       "after": {"at": "terraces", "who": "farmer", "title": "Not Speaking to You",
         "body": "{farmer} keeps hoeing. \"Third sowing. It won't come to much.\" The hoe hits a stone. \"My youngest went up to hear the wolves. Came back with eyes like plates. I haven't seen that child so happy since the thin years started.\" Nothing for a while but the hoe. \"So I'm not speaking to you. I just thought somebody should tell you that as well.\""},
+      "town": ["I've nothing against trees. I'd just like them shorter, and made of wheat.", "Did you hear the wolves? My little one was up at the window till midnight. Bread's dear, but still."],
+      "mark": {"at": "deepwood", "off": [1.4, 2.4], "prop": "crate", "prompt": "Look at the stakes", "title": "Pulled Up Neatly", "look": "{farmer}'s stakes, all of them, pulled up and stacked at the trail head as neat as firewood. Winter's coming, and not one has been burned. There is a cheese on top."},
       "effects": [
         {"do": "price", "by": 1000},
         {"do": "mood", "by": -2},
@@ -225,6 +227,8 @@
       "later": "A year later {home} is fat and loud. Three years later the first spring on the slope runs dry, then the second. The mill wheel turns slower every summer. Nobody can say exactly when it started.",
       "after": {"at": "deepwood", "who": "speaker", "title": "Two Hundred and Six",
         "body": "{speaker} is sitting on a fresh stump, counting rings. \"Two hundred and six. This one was here before {home} was.\" A thumb on the sap. \"I went round the springs this morning. Forty-one, all running. They don't know yet.\" The thumb is wiped on a sleeve. \"It takes a while to reach the water. Years, maybe. Come up and look at them now and then. I'd want to have seen it, if I were you.\""},
+      "town": ["Timber money in every purse, and flour's cheap. You did right by us. I mean that.", "The woodfolk used to bring cheese down on a market day. I kept a place for them. Silly."],
+      "mark": {"at": "deepwood", "off": [1.4, 2.4], "prop": "wagon_body", "prompt": "Look at the timber wagon", "title": "Two Hundred and Six", "look": "A timber wagon waiting for a wheel. On the butt of the biggest log somebody has counted the rings, with a tick of charcoal for every tenth. A birdsnest is still in the branches, with a wagtail sitting on it."},
       "effects": [
         {"do": "price", "by": -1000},
         {"do": "mood", "by": 8},
@@ -241,6 +245,8 @@
       "later": "A year later the Green Day is the town's favourite feast, mostly for the beer. The post at the trail head has been argued over, kicked, and repainted. Nobody has broken it. The springs run.",
       "after": {"at": "deepwood", "who": "farmer", "title": "Is That a Tree or a Bush?",
         "body": "{farmer} and a woodcutter are arguing at the post, and both turn on you. \"Is that a tree or a bush? If it's a bush it doesn't count.\" It is a very large bush. \"One down, two in, it says. It doesn't say how big a two.\" A sapling is waved. \"Seven days we've had this rule, and I've been up here for six of them. I've never talked so much to woodfolk in my life.\" The thought seems to arrive late. \"They've good cheese.\""},
+      "town": ["One down, two in. I've planted six. My back says you're a monster.", "It's dearer, done your way. It's fair, though. I've been trying to be angry about it all day."],
+      "mark": {"at": "deepwood", "off": [1.4, 2.4], "prop": "tax_notice", "prompt": "Read the rules on the post", "title": "In Another Hand", "look": "ONE TREE DOWN, TWO IN. And under it, in a dozen hands: WHAT IS A TREE. TALLER THAN A MAN. WHICH MAN. NOT GILES. Then, neatly, in charcoal: TALLER THAN GILES. Two signatures. It's law now."},
       "effects": [
         {"do": "mood", "by": 6},
         {"do": "price", "by": 300},
@@ -257,6 +263,8 @@
       "later": "A year later the mill is a ruin the children dare each other into. Flour comes in by cart from the next valley, dear. The slope above it is bare and gullied, and every hard rain, people look up.",
       "after": {"at": "mill", "who": "farmer", "title": "Only Rain",
         "body": "The mill wheel lies in the mud with a duck on it. {farmer} is digging for anything with a handle. \"Found the miller's good chair. Found somebody's sheep.\" The spade goes in. \"I set those stakes up on the slope myself. One by one. You can see from here where they were. I can't stop looking up.\" Another spadeful. \"It's only rain, they say. It's only rain.\""},
+      "town": ["That was my flour that went down the river. And my cousin's kitchen.", "It's dear because it comes by cart. It comes by cart because the mill's in the river. You were up there, weren't you?"],
+      "mark": {"at": "mill", "off": [2.8, 0.0], "prop": "cart_wheel_broken", "prompt": "Look at the mill wheel", "title": "The Third Bucket", "look": "The mill wheel, on its side in the mud. A duck has laid in the third bucket. The miller comes down every day to look at the wheel, and goes home again so as not to disturb her."},
       "effects": [
         {"do": "mood", "by": -10},
         {"do": "price", "by": 1500},
@@ -272,6 +280,8 @@
       "later": "A year later the slope is cut a little, carefully, by your say-so. {stag} has been seen twice, once at the edge of the green. Children ask you if you talk to it. You tell them the truth: no. It talks to you.",
       "after": {"at": "deepwood", "who": "buyer", "title": "One Log",
         "body": "{buyer} has walked all the way up here in the good boots. \"One log. I'm asking for one log. I have it in writing that I may ask.\" The writing is produced. \"Everyone says, go and see the warden. The farmer says it. The woodfolk say it. My own drivers say it, and they take their hats off.\" A puzzled look, almost respectful. \"What in the world happened to you up there? You look just the same. Nearly.\""},
+      "town": ["My uncle wants to cut one beam, and he's scared to ask you. He's got his hat off ready and everything.", "Does it talk to you, that stag? No. You're right. It's not my business. Wood's dear, that's all."],
+      "mark": {"at": "deepwood", "off": [1.4, 2.4], "prop": "crate", "prompt": "Look at the petitions", "title": "For the Warden", "look": "A box of letters to the warden, with a stone on top. MAY I, begins the first. MUST I, begins the next. The last is an acorn, wrapped in clean paper, with no note at all."},
       "effects": [
         {"do": "mark", "key": "wild.warden", "value": "you"},
         {"do": "renown", "by": 3},
@@ -287,6 +297,8 @@
       "later": "A year later the deepwood has taken the first street. {speaker} was seen on the old green, counting saplings, not smiling, not sad.",
       "after": {"at": "deepwood", "who": "speaker", "title": "Acorns",
         "body": "{speaker} has a pocket full of acorns and is not planting them. \"No need. Jays do it.\" A look down the trail toward {home}, where there is no smoke. \"I wanted them off the slope. I never said off the earth.\" A fox crosses the path, in no hurry. \"Somebody down there used to leave milk out for me. I never asked the name.\""},
+      "town": ["There's an ash tree in my kitchen. I thought I'd tell someone.", "There was a fox on the green at noon. It looked at me as if I was late."],
+      "mark": {"at": "green", "off": [-2.8, 0.0], "prop": "fairy_ring", "prompt": "Look at the saplings", "title": "Knee High", "look": "Saplings on the green, knee high, in rows too straight for luck. Somebody has put a stick by each. On one of the sticks hangs a milk jug, washed."},
       "effects": [
         {"do": "mark", "key": "wild.reclaimed", "value": true},
         {"do": "song", "text": "The town went down and the wood came in, and the green grew green the way it had been."}

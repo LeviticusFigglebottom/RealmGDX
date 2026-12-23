@@ -145,6 +145,8 @@
       "later": "A year on, nobody remembers the stranger. {tie} still leaves a shell by your fire every trading day, long after the debt is paid.",
       "after": {"title": "That's One",
         "body": "{tie} puts one shell on the log between you, squarely, like a game piece. \"That's one.\" A grin, a bit shaky. \"I went by the crossing this morning and nobody was on it. I stood there like a fool, looking at nobody.\" The shell is pushed a thumb closer. \"I'll be at this until next winter. You could tell me to stop.\" And then, quickly: \"Don't.\""},
+      "town": {"0": "Somebody's paid off a great big debt, I heard. Can't think who. You look lighter.", "1": "{tie}'s been hauling extra wood. Won't say what for. Whistles, though."},
+      "mark": {"prop": "bench", "prompt": "Look at the notches in the log", "title": "Counting Up", "look": "A row of small notches in the end of the log seat, one for every shell {tie} has paid you back. There is a longer row marked out in charcoal, for the ones to come. It goes right round."},
       "effects": {"2": {"text": "Someone at {home} paid off an old debt nobody knew they had."}}
     },
     "named": {
@@ -153,6 +155,8 @@
       "later": "A year on, children at {home} play a game where one of them says a secret name and the others have to guess the true one. Your old name has become a joke you are in on.",
       "after": {"title": "I've Put In a Dog",
         "body": "{elder} is holding forth at the spring, telling your story wrong. \"And then there were six of them, with axes...\" A wink at you. \"It was a bit dull, the way you told it. I've put in a dog.\" The children want to know what the dog was called. {elder} looks round at you, all innocence. \"Go on. They've got both your names now. You may as well give them the dog's.\""},
+      "town": {"0": "Which name do you want? I can do either. I've been practising the other one.", "1": "My youngest has told the whole camp her secret name. It's Mud. That's your doing."},
+      "mark": {"prop": "stool", "prompt": "Look at the ash drawing", "title": "Both Names", "look": "The children have been at the flat stone with ash. There is you, with a very large head, and both your signs, one of them the right way round. Beside you stands a dog that never existed, twice your size."},
       "effects": {
         "3": {"text": "The one with two names, who said them both on the dancing ground at {home}."},
         "5": {"title": "Trading day", "text": "Heard on the dancing ground at {home}: {you} gave their old name freely, and the judging fire finds nothing to answer."}
@@ -164,6 +168,8 @@
       "later": "A year on, {reeve} still sends for you now and then, for small favours. You always go.",
       "after": {"title": "A Small Thing",
         "body": "{reeve} is glad to see you. That is the trouble. \"A small thing. There's a family behind on their share, and they'd open the flap to you.\" A hand rests on the belt pouch; it was already shut. \"I wouldn't ask, only we understand each other. I do like that, don't you? Having somebody one needn't explain things to.\""},
+      "town": {"0": "You and {reeve} are very friendly these days. That's nice. Is it nice?", "1": "Did that stranger ever find who they were after? Funny. Nobody told me."},
+      "mark": {"prop": "waycairn", "prompt": "Look at the little heap of stones", "title": "Nobody", "look": "A small heap of stones by the trail, where you put a name in the ground. There is a fresh flower on it. Three people know what's under here. You can't decide which of them would be worst."},
       "effects": {"1": {"text": "{reeve} has someone at {home} on a short thong, they say."}}
     },
     "betrayed": {
@@ -172,6 +178,8 @@
       "later": "A year on, {tie}'s girl works at the fish weir. She is polite to you. She has been told her parent went south with the reindeer.",
       "after": {"title": "The Empty Hut",
         "body": "{elder} is clearing out {tie}'s hut, because nobody else would. \"There was a cake by the hearth. One bite out of it.\" A fur is folded, and folded again. \"And this. It has your sign on.\" A small bundle, and in it a bone whistle, badly carved, with a good deal of trouble taken. \"For your name-day, I'd say. That's not for a moon yet.\" {elder} doesn't look up. \"Take it, will you? I don't want it at my fire.\""},
+      "town": {"0": "{tie} went south after the reindeer, the girl says. I said yes. What else do you say?", "1": "You walked out over that crossing with {tie}, and you walked back. I was setting snares. I'm only saying I saw."},
+      "mark": {"prop": "bedroll", "prompt": "Look at the bundle", "title": "For the South", "look": "A small bundle by the crossing, tied with a girl's hair-string: a neck-wrap, a heel of dried meat. She must think it's cold in the south. It has been rained on. Nobody has the heart to move it."},
       "effects": {"4": {"text": "The crossing at {home}, where one walked over and one came back."}}
     },
     "answered": {
@@ -179,7 +187,9 @@
       "text": "You stand at the judging fire while {reeve} unties the cord and tells it aloud. A heavy share to give, a season of sideways looks, a debt worked off with your own hands. It is the first time in years you have slept without listening for the door-hide.",
       "later": "A year on, people say you are the most honest soul at {home}, mostly as a joke, and you let them.",
       "after": {"title": "Half Done",
-        "body": "{reeve} has your cord out, with half its knots undone. \"Fourteen days' work owed, seven done. I've had people do less and complain more.\" The cord is put down. \"I told yours out loud to the whole camp. I've been thinking since what mine would say.\" A long silence, for a watch-elder. \"The spring path wants clearing tomorrow. There's meat if you're early. I'd be glad of the company, as it happens.\""}
+        "body": "{reeve} has your cord out, with half its knots undone. \"Fourteen days' work owed, seven done. I've had people do less and complain more.\" The cord is put down. \"I told yours out loud to the whole camp. I've been thinking since what mine would say.\" A long silence, for a watch-elder. \"The spring path wants clearing tomorrow. There's meat if you're early. I'd be glad of the company, as it happens.\""},
+      "town": {"0": "I was at the fire when {reeve} told it out. I'd have died. You just stood there.", "1": "That's a decent bit of fence you've put up. What was it you'd done, again?"},
+      "mark": {"prop": "waster", "prompt": "Look at the carrying cord", "title": "Your Knot", "look": "The cord that hauls the water, with your knot in it. It holds. Somebody has rubbed a little ochre into it, the way people here do with good work, so they can find who did it."}
     },
     "gone": {
       "title": "Gone again",
@@ -187,6 +197,8 @@
       "later": "A year on, there is a story at the long hearth about the one who vanished. It is not a true story. It is a good one.",
       "after": {"title": "Foot-Wraps",
         "body": "{tie} is on the south trail with a bundle, out of breath. \"Everyone said you'd gone by the river. I said the south trail, because I know you.\" The bundle is dried meat, and foot-wraps. \"I'm not asking you back. I'm only not having you go with wet feet.\" You both look at the trail for a while. \"They've got you fighting six men, at the long hearth. You'd like it. You win.\""},
+      "town": {"0": "I thought you'd gone! It's a much better story if you've gone.", "1": "You're meant to have fought six men. Couldn't you stay away till it's settled down?"},
+      "mark": {"prop": "waycairn", "prompt": "Look at the trail stone", "title": "Here Stood", "look": "Somebody has scratched your old sign on the trail stone, and under it six men lying down, and a seventh running. You have been given a very long spear, and very good hair."},
       "effects": {"1": {"text": "The one who came to {home} with someone else's debt, and walked out with it."}}
     },
     "unsaid": {
@@ -194,7 +206,9 @@
       "text": "{tie} is dead, and the truth about the debt went with them. {hunter} hears of it, shrugs, and leaves the camp: there is nobody left to collect from who would know what they owe.",
       "later": "A year on, you still sometimes catch yourself turning to tell {tie} something.",
       "after": {"title": "Twenty Winters",
-        "body": "{elder} has set a tallow light out for {tie}, and has let it burn down. \"That stranger asked me where the cairn was, before going. Stood by it a good while, hood back.\" A hand brushes the ash away. \"Did {tie} ever tell you what it was about? No. Nor me. It was on the tip of my tongue to ask for twenty winters.\" The wick is pinched out. \"Ask people things, {you}. That's all I've got for you. Ask them.\""}
+        "body": "{elder} has set a tallow light out for {tie}, and has let it burn down. \"That stranger asked me where the cairn was, before going. Stood by it a good while, hood back.\" A hand brushes the ash away. \"Did {tie} ever tell you what it was about? No. Nor me. It was on the tip of my tongue to ask for twenty winters.\" The wick is pinched out. \"Ask people things, {you}. That's all I've got for you. Ask them.\""},
+      "town": {"0": "I'm sorry about {tie}. There was something you were meant to be told, you know. It kept being tomorrow.", "1": "That stranger stood at the cairn with no hood on. You don't expect manners."},
+      "mark": {"prop": "stool", "prompt": "Look at the tallow light", "title": "Burned Down", "look": "A log by the hut, and a tallow light for {tie}, burned down to the shell. There is a second one next to it, new, not lit. {elder} has left an ember in moss. That one is for you to light."}
     }
   },
   "adapt": {

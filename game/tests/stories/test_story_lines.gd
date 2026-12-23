@@ -12,6 +12,8 @@ extends SceneTree
 
 const WANT: Array[String] = ["war", "crown", "below", "faith", "guilds", "wild", "past"]
 
+const MARK := {"at": "flagon", "off": [3, 0], "prop": "crate", "prompt": "Look", "title": "A", "look": "a"}
+
 var checks := 0
 var fails := 0
 
@@ -41,7 +43,7 @@ static func good_line() -> Dictionary:
 		"clock": {"days": 3, "next": "s8", "text": "late"}}
 	return {"schema": StoryEngine.LINE_SCHEMA, "id": "fixture_good", "title": "Fixture", "summary": "s", "start": "s1", "orphan": "one",
 		"roles": {"a": {"rule": "elder"}, "b": {"rule": "soldier"}},
-		"stages": st, "endings": {"one": {"title": "One", "text": "1", "after": {"at": "flagon", "who": "a", "title": "A", "body": "a"}}, "two": {"title": "Two", "text": "2", "after": {"at": "flagon", "who": "a", "title": "A", "body": "a"}}, "three": {"title": "Three", "text": "3", "after": {"at": "flagon", "who": "a", "title": "A", "body": "a"}}},
+		"stages": st, "endings": {"one": {"title": "One", "text": "1", "after": {"at": "flagon", "who": "a", "title": "A", "body": "a"}, "town": ["a"], "mark": MARK}, "two": {"title": "Two", "text": "2", "after": {"at": "flagon", "who": "a", "title": "A", "body": "a"}, "town": ["a"], "mark": MARK}, "three": {"title": "Three", "text": "3", "after": {"at": "flagon", "who": "a", "title": "A", "body": "a"}, "town": ["a"], "mark": MARK}},
 		"adapt": [{"when": "dead:b", "goto": "s8"}]}
 
 

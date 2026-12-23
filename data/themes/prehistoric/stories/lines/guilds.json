@@ -191,6 +191,8 @@
       "later": "A year later the back paths are safe and nobody on them can afford a new hide. The Ring sets the worth of meat, flint and cord. {pip} works for the Ring now, carrying tally sticks.",
       "after": {"title": "One Share",
         "body": "{smith} has a torch over the door and nobody at it. \"You can see right down the path now. You can see there's nobody on it.\" The tally stick hangs beside the flap. \"One share. That's what we asked for, isn't it? One share. It's the size of two.\" A shrug. \"Nobody's kicked my hut in, mind. I'm grateful. There's a notch on the stick says I'm grateful.\""},
+      "town": {"0": "Lights by the back huts, look. Lovely and bright. I can see exactly what I can't have.", "1": "One lot to give to instead of two. It comes to a bit more than the two did."},
+      "mark": {"prop": "patrol_lantern_pole", "prompt": "Look at the new light", "title": "By Kind Permission", "look": "A good fat-lamp on a pole, with the Flint Ring's sign on it, burning over empty huts. Under the sign hangs a string of shells, to show what it cost. They're your neighbours' shells."},
       "effects": {
         "4": {"text": "{master} cleaned the back paths. Everybody's paying for the scrubbing."},
         "5": {"text": "Torches on the path and a thong on the door, and a strip of meat costs a shell more."}
@@ -202,6 +204,8 @@
       "later": "A year later meat is cheap, the watch drinks free, and a weaver who said no is still missing. {boss} sends flowers to the widows. Everybody says how kind.",
       "after": {"title": "Your Usual Log",
         "body": "{boss} has a proper seat now, with a bear hide on it. \"Sit! You never have to ask which log again.\" Somebody brings meat that nobody asked for. \"See that hut with the flap tied down? The weaver said no to me, on the very first day. Said it ever so bravely.\" A fond sigh. \"I sent flowers. My mother says it's the little things. You look thin. Eat.\""},
+      "town": {"0": "Everything's cheap. Nobody asks where from. You weren't going to ask, were you?", "1": "The basket-weaver's gone to live with a cousin, they say. Left the reeds. Left the broth on."},
+      "mark": {"prop": "planter", "prompt": "Look at the flowers", "title": "Such a Pity", "look": "Flowers by a shut hut, very fresh. Somebody went a long way for them. The flap has been laced down tight. You look at the knots for a while. They were tied from outside."},
       "effects": {
         "4": {"text": "Pay the day after new moon, and nothing burns."},
         "5": {"text": "Cheap is the meat and cheap is the mash, and dear is the neck that is late with the stash."}
@@ -213,6 +217,8 @@
       "later": "A year later {you} is a name said quietly on the back paths. The watch keeps a price on you it never collects. Somebody you broke is saving up. You can tell by how politely they nod.",
       "after": {"title": "The Third Day of the Moon",
         "body": "{pip} falls in beside you, not too near. \"Your shells are in the hollow tree, where you said. I counted them. I didn't take any.\" A pause, with sums in it. \"The other little ones used to say, watch out, the Knife's coming. Now they say, watch out, and it's you they mean.\" Small cold eyes, very level. \"I told them you had hold of my wrist once and it wasn't that bad. They said that was before.\""},
+      "town": {"0": "My share's in. It's all there. You needn't count it. You can count it.", "1": "My lad wants to be you when he's grown. I've told him you carry wood."},
+      "mark": {"prop": "crate", "prompt": "Look at your box", "title": "The Third Night", "look": "Your box, and nobody within twenty paces of it. The shells are strung in threes, very straight. Somebody who had none has put in a child's bead bracelet. They'd like it back, says {pip}. If you please."},
       "effects": {"6": {"text": "The Flint Ring and the Knife both pay {you} now."}}
     },
     "justice": {
@@ -221,6 +227,8 @@
       "later": "A year later the watch is harder and quicker to throw people off the falls. The back paths are quieter and much less friendly. Children are told: steal, and you end at the falls, like {boss}.",
       "after": {"title": "The Clean Fur",
         "body": "{pip} is sitting by the trail with both hands in plain sight. \"There's a mother. We all thought that was a joke.\" A nod toward the falls, not a look. \"She goes when the sun's high, with a clean fur. In case he's cold, she says.\" Small fingers are counted, all ten. \"They took a boy off our path for a fish, yesterday. The chief said to use the same rock. Everyone knows the way now.\""},
+      "town": {"0": "They're putting people out quicker now. It was {boss} first, and we all cheered. I cheered.", "1": "The watch won't take a gift any more. They won't take an excuse, either. My neighbour had a good one."},
+      "mark": {"prop": "palisade", "prompt": "Look at the outcasts' post", "title": "A Clean Wrap", "look": "A clean neck-wrap, tied round the post with a careful knot. Somebody has worn a path to it already. The thongs have been hung up dry, for next time."},
       "effects": {
         "6": {"title": "By the chief's judgement", "text": "{boss} is sent off the falls for theft and killing. {reeve} is put in the pit for selling the watch. Let {home} take note."}
       }
@@ -231,6 +239,8 @@
       "later": "A year later the back paths keep a common basket and choose their own collector, who is honest and very boring. Prices are down. {smith} has a new hide flap, with two good thongs.",
       "after": {"title": "The Common Basket",
         "body": "{smith} is looking at a basket as though it might bite. \"They chose me to hold it. I said I'd sooner have the Knife back.\" It rattles; it is not full. \"One wants a roof out of it. One wants a boat. We sat till the moon went over who brings wood for the fire we were sitting at.\" The beginnings of a grin. \"Nobody hit anybody, though. I kept waiting for it.\""},
+      "town": {"0": "I put my own shells in the box. Nobody came to the hut for them. I stood there feeling daft.", "1": "It all costs less, the Knife's gone, and we argue every night till the fire's out. It's wonderful."},
+      "mark": {"prop": "crate", "prompt": "Look at the lid of the common box", "title": "Owed To", "look": "Pictures scratched on the lid, for what the box owes: a hut roof, two pairs of foot-wraps, a talker (scratched out), a talker (put back). Last, a small flame, and {smith}'s sign: paid."},
       "effects": {"5": {"text": "One pouch, one hand, and one by one we said no, and the Knife took the south trail and the shares fell low."}}
     }
   },

@@ -238,6 +238,8 @@
       "later": "A year on, the south trail berry grounds are picked again and a trader from {enemy} swaps salt at the spring. Spears at the long hearth still argue whether you saved the clan or gave the meadows away. Nobody who was on that trail argues.",
       "after": {"title": "The Drum on a Peg",
         "body": "{sergeant} has hung the war drum on a peg. \"Seven nights of peace. I've slept in a warm hut for all of them, and sat up shouting for most.\" A bowl is pushed your way. \"The young ones ask me did we win. I tell them to count the places at the fire.\" You both count. Four are empty. \"It could have been the lot. I know whose doing it is that it wasn't. I'll say so once, and never again. Thank you.\""},
+      "town": {"0": "My lad's home. He eats standing up. They say you spoke for the peace in there, so. Thank you.", "1": "There are packs on the south trail again, and everything costs fewer shells. I'd forgotten what that was like."},
+      "mark": {"prop": "waster", "prompt": "Look at the spear ground", "title": "Beans", "look": "Somebody has filled the band's big bowl with earth and planted it. A broken spear holds up the shoots. Two have been stolen already, and a shell left to say sorry."},
       "effects": {
         "6": {"title": "Peace with {enemy}", "text": "By the hand of {ruler}: peace with {enemy}. The war band is sent home. Let the south trail be walked."},
         "7": {"text": "Lay down the spear, the meadow's gone, / {you} said it plain at the fire till dawn."}
@@ -249,6 +251,8 @@
       "later": "A year on, {enemy} send hides they can spare each autumn and {foe} still leaves you a skin of honey at midwinter with no word. The war leaders call it luck. Forty families on the other side of the stakes call it something else.",
       "after": {"title": "A Short Count",
         "body": "{captain} is counting our dead on one hand, and has stopped at the thumb. \"A sledge-hauler. Kicked by his own ox.\" The other hand is checked, in case. \"I had a plan for those stakes. Ladders. It would have cost me two hundred, and they'd have sung about me.\" A dry look. \"I've told {ruler} that you don't listen and can't be relied on. I've also asked for forty more of you.\""},
+      "town": {"0": "Not one hut burned, they say. You just called out to them? Is that allowed?", "1": "My sister had the ash mixed for her face. She's washed the bowl out again. That's you, that is."},
+      "mark": {"prop": "siege_ladder", "prompt": "Look at the climbing pole", "title": "Never Used", "look": "One of the war leader's climbing poles, notched and brand new. It has never touched a wall of stakes. A jay sits on the third notch, very pleased with it."},
       "effects": {
         "5": {"title": "A hill-camp yielded", "text": "{enemy}'s hill-camp has yielded to the spears of {realm} without a burning. The war band comes home."},
         "6": {"text": "Forty walked and one gap swung, / no fire that night, no grieving sung."}
@@ -260,6 +264,8 @@
       "later": "A year on, {home}'s trading ground is full of good hides and better amber at bad-luck prices, and nobody asks where it came from. Some of the band drink themselves to sleep every night. {enemy} have a new name for {realm}, and it will outlast everyone in this story.",
       "after": {"title": "The Shell Cup",
         "body": "{recruit} has a carved shell cup, and it isn't from here. \"It was by a hearth. The broth was still warm.\" It is filled, and emptied. \"I keep thinking they'll want it back.\" Somebody starts a tune; {recruit} gets up for it, and sits down again. \"You were there. What did we do at the second row of huts? I remember the first one. I remember the third.\""},
+      "town": {"0": "There are furs at the spring for next to nothing. Good furs. I took one. I haven't slept under it.", "1": "You were there, weren't you? No. Don't tell me. My boy won't, either."},
+      "mark": {"prop": "basket_goods", "prompt": "Look in the basket", "title": "Next to Nothing", "look": "Bone spoons, a good fur, half a string of beads. So few shells for it that it feels like stealing. At the bottom there is one small foot-wrap. Nobody is asking anything for that."},
       "effects": {
         "6": {"text": "They say {enemy}'s hill-camp burned three days after it fell, and {realm}'s war band came home with loaded sledges."},
         "7": {"text": "We filled their ditch, we pulled their stake, / and what came after, ask the lake."}
@@ -271,6 +277,8 @@
       "later": "A year on, {enemy}'s painted poles stand at the chief's fire and every hearth sends them meat it never agreed to. The rack post still has {sergeant}'s notches in it. Children count them for a game.",
       "after": {"title": "The Water Carrier",
         "body": "One of {enemy}'s spears is drinking at the spring. {sergeant} waits a turn behind him with a skin, like anybody. \"They asked what I did, and I said I carry water. So now I carry water.\" The skin fills. \"That one's homesick. His gran keeps geese. I'd like very much to hate him, and he will keep holding the skin for me.\""},
+      "town": {"0": "Their spears give shells for their meat. I'd sooner they stole it. Then I'd know where I was.", "1": "Everything costs more with their share on top. I gave it. You gave it. That's how it goes, isn't it."},
+      "mark": {"prop": "banner_red", "prompt": "Look at the painted hide", "title": "The Old Pegs", "look": "The other clan's hide by the lodge flap. They used the old pegs. One corner has come loose, and it flaps. Three people have offered to see to it, and then not seen to it."},
       "effects": {
         "3": {"text": "{home} fell to {enemy} after the meat ran out."},
         "4": {"text": "Fifteen days if we eat the dogs, / and then the stakes, and then the fogs."}
@@ -282,6 +290,8 @@
       "later": "A year on, there is a price on you among {realm} and a quiet hut for you among {enemy}, neither of them home. The long hearth has a song about you. It does not use your name, and everybody knows it.",
       "after": {"title": "What You Were Worth",
         "body": "{foe} has come to the crossing alone, in a plain cloak. \"I thought one of us should say it to you. It worked. Nine of mine are alive who wouldn't have been.\" No hand is held out. \"My people asked, would I have you at my fire? I said I'd sooner have a hole in my boot.\" A glance back at the far bank. \"I used what you sold me. I'd use it again. I just can't seem to like either of us for it.\""},
+      "town": {"0": "Somebody sold us, they say. You got home all right, I see.", "1": "I'd rather you didn't drink from that bowl. It's nothing. I'd just rather."},
+      "mark": {"prop": "old_spears", "prompt": "Look at the spears", "title": "The Empty Place", "look": "The spears of those who didn't come home, each with a sign cut in the shaft. In the middle somebody has left a gap, wide enough for one more. It isn't out of respect. It's yours."},
       "effects": {
         "4": {"text": "Somebody in {realm}'s war band sold the hour of the rush. They say it was one of the leaders of ten."},
         "5": {"text": "Who sold the hour, who sold the stake? / Ask the one who came home late."}
@@ -293,6 +303,8 @@
       "later": "A year on, the band that came home does not share a fire with you. {recruit} might, if {recruit} lived. The speaking stone still has your mark, weathered to a guess.",
       "after": {"title": "Scratched Wrong",
         "body": "{recruit} finds you, which means anybody could. \"Don't run. I'm not here.\" Dried meat, in an old foot-wrap. \"They scratched your sign on the speaking stone. They got it wrong. I didn't say anything.\" A look back down the trail. \"When they called the band together, the war leader waited after your name. The way you do when somebody's only late.\" The bundle is pushed at you. \"I'd have come, if you'd asked. I've been trying to work out if I'm angry that you didn't.\""},
+      "town": {"0": "I know you. You're on the post. It doesn't look like you, if that's any help.", "1": "My girl didn't run. I'm not saying anything. I'm only telling you that she didn't."},
+      "mark": {"prop": "wanted_post", "prompt": "Look at the outcasts' post", "title": "Drawn Wrong", "look": "Your sign, drawn the wrong way round, and a face that could be anybody's. Underneath, in charcoal, somebody has drawn a spoon, and an empty hand."},
       "effects": {
         "3": {"text": "A spear of the {home} war band ran, and {sergeant} let it be known."}
       }
@@ -303,6 +315,8 @@
       "later": "A year on, {home} has fewer young men and women than it should, and nothing trades cheap any more. The south trail is a trail nobody walks alone. The go-between's talking stick still leans unused at the chief's fire.",
       "after": {"title": "The Next Lot",
         "body": "There is a new line of young ones on the spear ground, and {sergeant} is teaching them to stand. \"Left. Your other left.\" Aside, to you: \"See that one? I had the father in my last lot. Same ears.\" The line sways. \"I used to learn the names on the first day. Now I give it seven sleeps. It saves on names.\" A bark, and the whole line jumps. \"Lovely. Again.\""},
+      "town": {"0": "They've called up the flint-knapper's two. You were in the lodge when the peace went down. What did it look like?", "1": "Don't ask me why it costs that many shells. It's the war. Everything's the war."},
+      "mark": {"prop": "basket", "prompt": "Look in the basket", "title": "For the Next Lot", "look": "Foot-wraps, in a basket, for the next lot. They have been mended more than once. There is a sign burned into the best pair, scratched out, and another beside it, scratched out."},
       "effects": {
         "3": {"text": "The drum is beaten again against {enemy}. Every hearth sends one spear."},
         "4": {"text": "They beat the drum, they beat it twice, / the third time nobody counted the price."}
@@ -313,7 +327,9 @@
       "text": "Word comes by runner: {realm} and {enemy} have made peace, somewhere far from you, by people who never saw the south trail. The band goes home. Nobody asks what you thought.",
       "later": "A year on, the peace holds, more or less. Old spears at the long hearth tell the war as if they ended it. You were there; you know who ended it. Some elder, with a talking stick.",
       "after": {"title": "To the Feast",
-        "body": "{sergeant} has the peace-hide the runner brought, and is sitting on it, because the ground is wet. \"Made at some camp halfway between. Took them an afternoon, the runner says. There was a feast.\" It is not a very big hide. \"I wanted you to hear it from somebody who'd stood on that trail.\" A bowl is raised, at nobody much. \"To the feast.\""}
+        "body": "{sergeant} has the peace-hide the runner brought, and is sitting on it, because the ground is wet. \"Made at some camp halfway between. Took them an afternoon, the runner says. There was a feast.\" It is not a very big hide. \"I wanted you to hear it from somebody who'd stood on that trail.\" A bowl is raised, at nobody much. \"To the feast.\""},
+      "town": {"0": "It's peace! Somebody pressed a hand on something. Were you in that? No? Nor me.", "1": "All that drilling, and two old talkers ended it. I'd have sent the talkers first."},
+      "mark": {"prop": "bedroll", "prompt": "Look at the packed bundle", "title": "Packed and Tied", "look": "The band's bowls and furs, rolled and tied for a walk that isn't happening. Nobody wants to be the one to untie them. A dog has started on the thongs."}
     }
   },
   "adapt": {

@@ -26,6 +26,7 @@ var cur: Dictionary = {}          # {id, began, decide, lean, talked_day, heard,
 var rest_until := -1
 var count := 0                    # matters begun so far (which talk, which matter next)
 var news: Dictionary = {}         # {slot: [{kind: "sits"|"ends", id, day, row}]}: what somebody still has to come and tell him
+var came := {}                    # {slot: the last day a quarrel or a runner of the town's came to him of itself} (OneVoice)
 var past: Array = []              # newest last: {id, day, won, said, worked, told: {slot: [sides]}, text}
 ## Tests only: true is the town as it was, saying nothing (the planted silence of the thirty days).
 static var planted_silent := false
@@ -322,6 +323,10 @@ func seeker(slot: int, n: Dictionary) -> String:
 	return ""
 
 
+func came_day(slot: int) -> int:
+	return int(came.get(str(slot), -1))
+
+
 func news_told(slot: int) -> void:
 	(news.get(str(slot), []) as Array).pop_front()
 
@@ -430,7 +435,7 @@ func on_leave_slot(_slot: int) -> void:
 
 
 func save_shared_dict() -> Dictionary:
-	return {"schema_version": SCHEMA_VERSION, "day": day, "seed": str(seed_v), "cur": cur.duplicate(true), "rest_until": rest_until, "count": count, "past": past.duplicate(true), "news": news.duplicate(true)}
+	return {"schema_version": SCHEMA_VERSION, "day": day, "seed": str(seed_v), "cur": cur.duplicate(true), "rest_until": rest_until, "count": count, "past": past.duplicate(true), "news": news.duplicate(true), "came": came.duplicate()}
 
 
 func load_shared_dict(d_in: Variant) -> Dictionary:
@@ -446,6 +451,9 @@ func load_shared_dict(d_in: Variant) -> Dictionary:
 	rest_until = int(d.get("rest_until", -1))
 	count = int(d.get("count", 0))
 	past = (d.get("past", []) as Array).filter(func(p: Variant) -> bool: return p is Dictionary and not matter(String((p as Dictionary).get("id", ""))).is_empty())
+	came = {}
+	for k: Variant in (d.get("came", {}) as Dictionary if d.get("came") is Dictionary else {}).keys():
+		came[String(k)] = int(d["came"][k])
 	news = {}
 	for k: Variant in (d.get("news", {}) as Dictionary if d.get("news") is Dictionary else {}).keys():
 		news[String(k)] = ((d["news"] as Dictionary)[k] as Array).filter(func(n: Variant) -> bool: return n is Dictionary and not matter(String((n as Dictionary).get("id", ""))).is_empty())

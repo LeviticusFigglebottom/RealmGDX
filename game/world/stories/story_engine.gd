@@ -38,6 +38,7 @@ const TICKS_PER_DAY := 1440
 const MAX_ACTIVE := 3            # lines a slot may carry at once (never a crowd of leads)
 const AFTER_DAYS := 7            # a week after an ending somebody who lives with it has a word for the player ("after")
 const AFTER_LASTS_DAYS := 21     # and is there for three weeks; then the moment has passed
+const TOWN_DAYS := 12            # so long after an ending the town has a word about it in its own talk (one a day, each once)
 const LATER_DAYS := 360          # a year after an ending its "later" words are heard as talk
 const LEAD_GAP_DAYS := 2         # after a lead is taken up or turned down the next waits this long
 const MAX_HISTORY := 40          # choices kept per run
@@ -170,7 +171,7 @@ static func lines() -> Dictionary:
 # ------------------------------------------------------------------ theme words (docs/cloud/mq/STORIES.md "Theme words")
 
 ## Fields of a line whose strings are words (shown text); everything else in a line is structure and never re-worded.
-const WORD_FIELDS: Array[String] = ["title", "summary", "label", "prompt", "body", "journal", "text", "hint", "result", "later", "note"]
+const WORD_FIELDS: Array[String] = ["title", "summary", "label", "prompt", "body", "journal", "text", "hint", "result", "later", "note", "town", "look", "prop"]
 
 static var _words_theme := ""
 static var _cache_lock := Mutex.new()      # words(), lines(), reload(): a worker may ask for a word while the main thread does
@@ -444,6 +445,18 @@ static func validate_line(def: Dictionary) -> Array[String]:
 			if String(af.get(k, "")) == "":
 				errs.append("%s: ending %s after has no %s" % [id, en, k])
 			check_text.call("ending %s after" % en, String(af.get(k, "")))
+		var says: Array = e.get("town", []) if e.get("town") is Array else []
+		if says.is_empty() or says.any(func(x: Variant) -> bool: return not (x is String) or String(x) == "" or String(x).length() > 140):
+			errs.append("%s: ending %s has no town words of 140 letters at most (what people say of it)" % [id, en])
+		for x: Variant in says:
+			check_text.call("ending %s town" % en, String(x))
+		var mk: Dictionary = e.get("mark", {})
+		if not anc.has(String(mk.get("at", ""))) or not (mk.get("off") is Array) or (mk["off"] as Array).size() != 2 or String(mk.get("prop", "")) == "":
+			errs.append("%s: ending %s leaves no mark with a known at, an off and a prop (something to see)" % [id, en])
+		for k: String in ["prompt", "title", "look"]:
+			if String(mk.get(k, "")) == "":
+				errs.append("%s: ending %s mark has no %s" % [id, en, k])
+			check_text.call("ending %s mark" % en, String(mk.get(k, "")))
 		check_effects.call("ending %s" % en, e.get("effects", []))
 	for a_v: Variant in def.get("adapt", []):
 		var a: Dictionary = a_v
@@ -860,6 +873,94 @@ func meet_after(s: int, line_id: String) -> bool:
 		return false
 	run["after"] = "met"
 	return true
+
+
+# ------------------------------------------------------------------ what the town makes of it
+
+## What somebody of the town says to slot `s` today about a line that has ended: from the day after, for TOWN_DAYS, one line
+## a day, each once. `speaker` never speaks of himself, and nobody speaks of one who has died since as if he lived.
+## {line, n, text} or {}; town_told() keeps that it was said.
+func town_line(s: int, snap: Dictionary, speaker := "") -> Dictionary:
+	var best := {}
+	var newest := -1
+	for lid: String in runs(s).keys():
+		var run: Dictionary = runs(s)[lid]
+		if int(run.get("town_day", -1)) == day:
+			return {}
+		var ended := int(run.get("ended", day))
+		if String(run.get("state", "")) != "done" or day - ended < 1 or day - ended > TOWN_DAYS or ended <= newest:
+			continue
+		var en: Dictionary = (line(lid).get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
+		var says: Array = en.get("town", [])
+		for n in range(int(run.get("town_n", 0)), says.size()):
+			var text := fmt(s, run, String(says[n]))
+			if (speaker != "" and text.contains(speaker)) or not _still_so(snap, run, en, String(says[n])):
+				continue
+			best = {"line": lid, "n": n, "text": text}
+			newest = ended
+			break
+	return best
+
+
+func town_told(s: int, t: Dictionary) -> void:
+	var run := run_of(s, String(t.get("line", "")))
+	if not run.is_empty():
+		run["town_n"] = int(t["n"]) + 1
+		run["town_day"] = day
+
+
+## Does everybody `text` names still live, but for those the ending itself killed?
+static func _still_so(snap: Dictionary, run: Dictionary, en: Dictionary, text: String) -> bool:
+	var dead := {}
+	for ef: Dictionary in en.get("effects", []):
+		if String(ef.get("do", "")) == "kill":
+			dead[String(ef.get("on", ""))] = true
+	for r: Variant in en.get("gone", []):               # the ending came of their death
+		dead[String(r)] = true
+	for r: String in _placeholders(text):
+		var who: Dictionary = (run.get("cast", {}) as Dictionary).get(r, {})
+		if String(who.get("kind", "")) == "person" and not dead.has(r) and not StoryCast.alive(snap, int(who.get("ref", 0))):
+			return false
+	return true
+
+
+## What the endings have left to be seen, for good: [{line, ending, at, off, prop, prompt, title, look}], the last ending of
+## each line (from the shared record, so it stands for everybody and through a save).
+func marks_left() -> Array:
+	var out: Array = []
+	var seen := {}
+	for e: Dictionary in endings:
+		var lid := String(e["line"])
+		var mk: Dictionary = ((line(lid).get("endings", {}) as Dictionary).get(String(e["ending"]), {}) as Dictionary).get("mark", {})
+		if seen.has(lid) or mk.is_empty():
+			continue
+		seen[lid] = true
+		var a := {"home": String(names.get("home", "")), "realm": String(names.get("realm", "")), "you": String(_slot(int(e.get("slot", 0))).get("you", "")) if slots.has(int(e.get("slot", 0))) else ""}
+		if a["you"] == "":
+			a["you"] = word("you")
+		a.merge(line(lid).get("args", {}), true)
+		a.merge(e.get("names", {}), true)
+		var m := {"line": lid, "ending": String(e["ending"]), "at": String(mk["at"]), "off": mk["off"], "prop": String(mk["prop"])}
+		for k: String in ["prompt", "title", "look"]:
+			m[k] = begin_well(String(mk[k]), a).format(a)
+		out.append(m)
+	return out
+
+
+## Has a great line slot `s` today: taken up, spoken or ended today, its next meeting due today, or a word about its end?
+## (OneVoice: on such a day the town's quarrels and the roads leave him alone.)
+func story_day(s: int) -> bool:
+	for run: Dictionary in runs(s).values():
+		var h: Array = run.get("history", [])
+		match String(run.get("state", "")):
+			"active":
+				if int(run.get("started", -1)) == day or (not h.is_empty() and int(h[-1][0]) == day) \
+						or int(run.get("stage_day", -1)) + int(stage_of(run).get("wait_days", 0)) == day:
+					return true
+			"done":
+				if int(run.get("ended", -1)) == day or (int(run.get("ended", -1)) + AFTER_DAYS == day and String(run.get("after", "")) in ["waiting", "met"]):
+					return true
+	return false
 
 
 ## Ensures a slot exists (the provider calls it for the local slot before the first advance).
@@ -1395,7 +1496,7 @@ func to_dict(slot_i: int = -1) -> Dictionary:
 		"quiet_until": int(sl.get("quiet_until", -1)), "asked": bool(sl.get("asked", false))}, false)
 
 
-const _RUN_INTS: Array[String] = ["started", "stage_day", "clock_due", "ended", "seen"]
+const _RUN_INTS: Array[String] = ["started", "stage_day", "clock_due", "ended", "seen", "town_n", "town_day"]
 
 
 func from_dict(slot_v: Variant, d_in: Variant = null) -> Dictionary:

@@ -238,6 +238,8 @@
       "later": "A year later the lanes are safe and nobody in them can afford a new coat. The guild sets the price of bread, nails and rope. {pip} works for the guild now, carrying a ledger.",
       "after": {"at": "cottage", "who": "smith", "title": "One Rent",
         "body": "{smith} has a lamp over the door and no customers. \"You can see right down the lane now. You can see there's nobody in it.\" The dues paper is nailed up beside the hinge. \"One rent. That's what we asked for, isn't it? One rent. It's the size of two.\" A shrug. \"Nobody's kicked my door in, mind. I'm grateful. It says there that I'm grateful.\""},
+      "town": ["Lamps in the lane, look. Lovely and bright. I can see exactly what I can't afford.", "One lot to pay instead of two. It comes to a bit more than the two did."],
+      "mark": {"at": "cottage", "off": [2.8, 0.0], "prop": "patrol_lantern_pole", "prompt": "Look at the new lamp", "title": "By Kind Permission", "look": "A good iron lamp with the guild's mark on it, burning over an empty lane. A little plate says who paid for it. It says: YOU DID."},
       "effects": [
         {"do": "price", "by": 1200},
         {"do": "mood", "by": 3},
@@ -253,6 +255,8 @@
       "later": "A year later bread is cheap, the watch drinks free, and a weaver who said no is still missing. {boss} sends flowers to the widows. Everybody says how kind.",
       "after": {"at": "flagon", "who": "boss", "title": "Your Usual Stool",
         "body": "{boss} has a chair now, with arms. \"Sit! You never have to ask which stool again.\" Somebody brings bread that nobody ordered. \"See that shop with the shutters up? The weaver said no to me, on the very first day. Said it ever so bravely.\" A fond sigh. \"I sent flowers to the house. My mother says it's the little things. You look thin. Eat.\""},
+      "town": ["Everything's cheap. Nobody asks where from. You weren't going to ask, were you?", "The weaver's gone to live with a cousin, they say. Left the loom. Left the dinner."],
+      "mark": {"at": "cottage", "off": [2.8, 0.0], "prop": "planter", "prompt": "Look at the flowers", "title": "With Sympathy", "look": "Flowers by a shut door, very fresh, very dear. WITH SYMPATHY, says the card. The shutters have been nailed up. You look at the nails for a while. They were put in from outside."},
       "effects": [
         {"do": "price", "by": -1500},
         {"do": "mood", "by": -10},
@@ -268,6 +272,8 @@
       "later": "A year later {you} is a name said quietly in the lanes. The watch keeps a bounty on you it never collects. Somebody you broke is saving up. You can tell by how politely they nod.",
       "after": {"at": "fountain", "who": "pip", "title": "The Third of the Month",
         "body": "{pip} falls in beside you, not too near. \"Your money's in the wall, where you said. I counted it. I didn't take any.\" A pause, with sums in it. \"The other kids used to say, watch out, the Knife's coming. Now they say, watch out, and it's you they mean.\" Small cold eyes, very level. \"I told them you had hold of my wrist once and it wasn't that bad. They said that was before.\""},
+      "town": ["My dues are in. It's all there. You needn't count it. You can count it.", "My lad wants to be you when he's grown. I've told him you're a carter."],
+      "mark": {"at": "cottage", "off": [2.8, 0.0], "prop": "guild_strongbox", "prompt": "Look at your box", "title": "The Third of the Month", "look": "Your box, and nobody within twenty paces of it. The money is stacked in threes, very straight. Somebody who had no coin has put in a wedding ring, and a note with the date they'd like it back."},
       "effects": [
         {"do": "mark", "key": "guilds.boss", "value": "you"},
         {"do": "mark", "key": "guilds.grudge", "value": "boss"},
@@ -284,6 +290,8 @@
       "later": "A year later the watch is harder and faster to hang. The lanes are quieter and much less friendly. Children are told: steal, and you end at the crossroads, like {boss}.",
       "after": {"at": "highroad", "who": "pip", "title": "The Clean Scarf",
         "body": "{pip} is sitting on the verge with both hands in plain sight. \"There's a mother. We all thought that was a joke.\" A nod toward the crossroads, not a look. \"She comes at noon with a clean scarf. She has to borrow a ladder.\" Small fingers are counted, all ten. \"They took a boy off our lane for a loaf, yesterday. The lord said to use the same rope. It's paid for.\""},
+      "town": ["They're hanging quicker now. It was {boss} first, and we all cheered. I cheered.", "The watch won't take a bribe any more. They won't take an excuse, either. My neighbour had a good one."],
+      "mark": {"at": "highroad", "off": [0.7, 2.7], "prop": "gibbet", "prompt": "Look at the gallows", "title": "A Clean Scarf", "look": "A clean scarf, tied round the post with a careful knot. The ladder is still there, and nobody will say whose it is. The rope has been put away dry, for next time."},
       "effects": [
         {"do": "kill", "on": "boss"},
         {"do": "deed", "kind": "IMPRISON", "on": "reeve"},
@@ -300,6 +308,8 @@
       "later": "A year later the lanes keep a common box and elect their own collector, who is honest and very boring. Prices are down. {smith} has a new door, with two good hinges.",
       "after": {"at": "cottage", "who": "smith", "title": "The Common Box",
         "body": "{smith} is looking at a wooden box as though it might bite. \"They voted me to hold it. I said I'd sooner have the Knife back.\" It rattles; it is not full. \"One wants a roof out of it. One wants a lawyer. We sat till midnight over who pays for the candle we were sitting by.\" The beginnings of a grin. \"Nobody hit anybody, though. I kept waiting for it.\""},
+      "town": ["I put my own money in the box. Nobody came to the door for it. I stood there feeling daft.", "Prices are down, the Knife's gone, and we argue every night till the candle's out. It's wonderful."],
+      "mark": {"at": "cottage", "off": [2.8, 0.0], "prop": "crate", "prompt": "Read the lid of the common box", "title": "Owed To", "look": "OWED TO THE BOX, says a list on the lid: one roof, two pairs of boots, a lawyer (crossed out), a lawyer (put back). At the bottom, in square letters: ONE CANDLE. PAID. {smith}."},
       "effects": [
         {"do": "mood", "by": 12},
         {"do": "price", "by": -800},

@@ -217,6 +217,8 @@
       "later": "A year on, the barrow is a green mound with a bench beside it. Children are told not to sit there, so they do. The ground is cold in winter now, the way ground should be.",
       "after": {"at": "barrow", "who": "gravedigger", "title": "Cold Ground",
         "body": "{gravedigger} is sitting on the mound, eating lunch. \"Ground's cold. First time in my life the ground here's been cold.\" A crust goes to a crow. \"I keep listening for the singing. It stopped the third night. I'd got to like it.\" A long chew. \"I've dug one for {elder}, up in the good corner. Nothing to put in it. But somebody ought to have a stone with a name on.\""},
+      "town": ["I keep going to ask {elder} things. I got as far as the door today.", "You were down there with {elder} at the end. Was it dark? No. Tell me it wasn't."],
+      "mark": {"at": "barrow", "off": [-2.7, -0.7], "prop": "waycairn", "prompt": "Look at the stones on the mound", "title": "Went Down Singing", "look": "A heap of stones on the fresh earth, one from every door in the lane. The flat one on top has been scratched with a nail: {elder}. WENT DOWN SINGING. The ground is cold under your hand."},
       "effects": [
         {"do": "mark", "key": "below.deep", "value": "sealed"},
         {"do": "deed", "kind": "CONSECRATE", "on": "elder"},
@@ -232,6 +234,8 @@
       "later": "The harvest after was the best in memory, and the one after that. Nobody in {home} gives thanks aloud. Somebody leaves a plate at the stair each night, and each morning it is clean. In a lifetime, someone will have to go down. {home} has stopped asking who.",
       "after": {"at": "green", "who": "elder", "title": "The Beans Are Up",
         "body": "{elder} will not quite meet your eye. \"Beans are up. Seven days. I only planted them to give my hands something to do.\" They are knee high and very green. \"I ate one. Best thing I ever tasted, and I went and was sick behind the wall.\" The old hands fold. \"You did what they did. I'm not blaming. I'd only like to know who goes next. I'd like it not to be a child.\""},
+      "town": ["It was my turn to put the plate out last night. I didn't look. You don't look.", "Isn't bread cheap? Everybody says so. And then they stop talking."],
+      "mark": {"at": "barrow", "off": [-2.7, -0.7], "prop": "basket", "prompt": "Look at the plate by the arch", "title": "Clean by Morning", "look": "Bread, an onion, a good piece of cheese, set out on a cloth as if for a guest. Yesterday's plate is beside it. It has been licked clean, and it has been put back very neatly."},
       "effects": [
         {"do": "mark", "key": "below.deep", "value": "bargained"},
         {"do": "mark", "key": "below.debt", "value": "due"},
@@ -248,6 +252,8 @@
       "later": "A year on, the barrow is a black hole that does not breathe. {gravedigger} dug a grave for {scholar} with nothing in it, and for once a grave stays empty the way it should. Some nights that still feels like losing.",
       "after": {"at": "cottage", "who": "gravedigger", "title": "A Box of Things",
         "body": "{gravedigger} has a box. \"{scholar}'s things. No kin, so they came to me. Everything comes to me.\" Ink bottles, one good glove, a stack of pages. \"Last page is about you. 'I asked for someone brave, or someone who could fake it. I don't believe this one knows the difference.'\" The lid goes back on, gently. \"I can't put that in the ground. You have it.\""},
+      "town": ["You could smell the barrow burning from here. Three days. {scholar} still had my ladder.", "The bottom step's dry. First time in my life. It cost enough."],
+      "mark": {"at": "barrow", "off": [-2.7, -0.7], "prop": "rubble", "prompt": "Look at the burned arch", "title": "Black to the Top Step", "look": "Black to the top step, and it doesn't breathe. Somebody has stood a bottle of ink among the stones, with the stopper in, so it won't dry out."},
       "effects": [
         {"do": "mark", "key": "below.deep", "value": "burned"},
         {"do": "kill", "on": "scholar"},
@@ -264,6 +270,8 @@
       "later": "A year on, {home} has new roofs, dear bread, and a watch at the stair paid double. Twice something came up. Twice it was put back. The third time, the watch says, it asked for {miner} by name.",
       "after": {"at": "barrow", "who": "miner", "title": "The Tenth Barrow",
         "body": "{miner} has new boots and has not slept. \"Nine barrows of silver. Nine! In a week!\" Too loud. Then not loud at all. \"My cousin went down for the tenth, and came up by himself in the morning. Says he's well. Says it ever so nicely. He never said a nice thing in his life.\" The boots shift. \"You stood down there. You felt it breathe. Tell me that was the wind.\""},
+      "town": ["Silver coming down the lane by the barrowload, and a loaf costs more than it did. You explain it. You opened it.", "The stair-watch are on double pay. I asked one what for. He asked if I'd seen the weather."],
+      "mark": {"at": "barrow", "off": [-2.7, -0.7], "prop": "works_scaffold", "prompt": "Look at the winch", "title": "The Tenth Rope", "look": "Nine ropes, coiled and labelled. The tenth goes down over the edge into the warm dark. It is moving a little, side to side. There is no wind."},
       "effects": [
         {"do": "mark", "key": "below.deep", "value": "opened"},
         {"do": "mark", "key": "below.seam", "value": "open"},
@@ -280,6 +288,8 @@
       "later": "A year on, every door in {home} has two bolts and nobody says why. Children dare each other to touch the arch. The bottom step of {stair} is wet every morning. Something down there counts the days. Nobody up here does.",
       "after": {"at": "fountain", "who": "scholar", "title": "Four Steps",
         "body": "{scholar} sees you coming and shuts the book. \"I've stopped. You'll be glad. Everyone's very glad.\" The ink has been scrubbed off, nearly. \"It's four steps now. The wet. It was one, when I first asked you.\" A nod, quite polite. \"I'm not angry. I only count them. Somebody ought to know the number.\""},
+      "town": ["We don't talk about the barrow. You of all people know that.", "I've put a second bolt on. It's for the draught."],
+      "mark": {"at": "barrow", "off": [-2.7, -0.7], "prop": "patrol_barrier", "prompt": "Look at the boards", "title": "Strokes of Chalk", "look": "Boards across the arch, and strokes of chalk beside them in a careful hand. One, two, three, four. Then a fifth, lower down, wet, and not in chalk."},
       "effects": [
         {"do": "mark", "key": "below.deep", "value": "left"},
         {"do": "mood", "by": -2},

@@ -17,6 +17,8 @@ const NAME := "stories"
 const ASK_ID := "stories:ask"
 const ID_PREFIX := "stories:"
 const REACH_M := 2.6
+const MARK_REACH_M := 2.4
+const MARK_LAST_DEG := 40.0       # a thing to look at gives way to anybody who stands there to be spoken to (InteractPick score)
 const POLL_S := 1.0
 ## DeedKind (chronicle/src/core_tokens.h): the names a line's "deed" effect may use.
 const DK := {"KILL": 1, "WOUND": 2, "ASSAULT": 3, "THEFT": 4, "ARSON": 5, "VANDALISM": 6, "RESCUE": 8, "HEAL": 9, "GIFT": 10,
@@ -233,7 +235,7 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 		if state == "lead":
 			lead_point = where
 			var tkey := "lead:%s:%d" % [line_id, int(e.run_of(slot, line_id).get("started", 0))]
-			if not _told.has(tkey):
+			if not _told.has(tkey) and (e.active_count(slot) == 0 or not e.story_day(slot)):      # not over a meeting of the line he is in
 				_told[tkey] = true
 				ValleyFirstHour.tell(lv, StoryEngine.word("lead_told", {"who": String(j["who"]), "where": String(j["where"])}), "story")
 		elif goal != "" and goal.begins_with(String(j["title"]) + ":"):
@@ -278,6 +280,33 @@ func _wayfind_after(lv: Node, e: StoryEngine, slot: int, line_id: String, title:
 	if not _told.has(tkey):
 		_told[tkey] = true
 		ValleyFirstHour.tell(lv, StoryEngine.word("after.told", {"who": who, "where": StoryEngine.word("anchors.%s.name" % String(af.get("at", "")))}), "story")
+
+
+## The goal line's words for the local slot when a great line it has taken up has its meeting now, "" when none has: the
+## pinned line's first, else the one that has waited longest. It goes before the guided road's errand, which keeps
+## (ValleyFirstHour.goal): somebody stands there and waits, and may not wait long.
+static func due_goal(lv: Node) -> String:
+	var e := _engine(lv)
+	if e == null or planted_no_way or AwayTown.is_away(lv):
+		return ""
+	var slot := int(lv.get(&"local_slot"))
+	var ql: Variant = (lv.get(&"session") as Object).get(&"quest_log")
+	if not e.slots.has(slot) or not (ql is PlayerQuestLog) or not (ql as PlayerQuestLog).has_slot(slot):
+		return ""
+	var pin := (ql as PlayerQuestLog).get_pinned_quest_id(slot)
+	var acc: Dictionary = ((ql as PlayerQuestLog).ensure_slot(slot) as Dictionary).get("accepted", {})
+	var best := ""
+	var since := 1 << 30
+	for lid: String in e.runs(slot).keys():
+		var run: Dictionary = e.runs(slot)[lid]
+		var q: Dictionary = acc.get("story:" + lid, {})
+		if String(run.get("state", "")) != "active" or not e.ready(run) or String(q.get("status", "")) != "active":
+			continue
+		var day_due := -1 if "story:" + lid == pin else int(run.get("stage_day", 0)) + int(e.stage_of(run).get("wait_days", 0))
+		if day_due < since:
+			since = day_due
+			best = String(q.get("objective", ""))
+	return best
 
 
 # ------------------------------------------------------------------ where they are met
@@ -326,10 +355,36 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 			continue
 		out.append({"id": "%s%s" % [ID_PREFIX, String(s["line"]) if String(s["line"]) != "" else "singer"], "line": String(s["line"]),
 			"after": bool(s.get("after", false)), "singer": bool(s.get("singer", false)), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true})
+	for m: Dictionary in marks(lv):
+		var at: Vector3 = m["pos"]
+		if Vector2(at.x - pos.x, at.z - pos.z).length() <= MARK_REACH_M:
+			out.append({"id": "%smark:%s" % [ID_PREFIX, m["line"]], "line": m["line"], "mark": true, "pos": Vector3(at.x, pos.y, at.z), "reach": MARK_REACH_M,
+				"fixed": true, "bias_deg": -MARK_LAST_DEG})
 	return out
 
 
+## What the ended lines have left to be seen in the home town (StoryEngine.marks_left), each beside its anchor.
+func marks(lv: Node) -> Array:
+	var e := _engine(lv)
+	if e == null or AwayTown.is_away(lv):
+		return []
+	var out := e.marks_left()
+	for m: Dictionary in out:
+		var a := anchor_pos(String(m["at"]))
+		m["pos"] = Vector3(a.x + float(m["off"][0]), 0.0, a.z + float(m["off"][1]))
+	return out
+
+
+func _mark_of(lv: Node, line_id: String) -> Dictionary:
+	for m: Dictionary in marks(lv):
+		if String(m["line"]) == line_id:
+			return m
+	return {}
+
+
 func interact_prompt(lv: Node, t: Dictionary) -> String:
+	if bool(t.get("mark", false)):
+		return StoryEngine.word("prompt_custom", {"text": String(_mark_of(lv, String(t["line"])).get("prompt", ""))})
 	if bool(t.get("singer", false)):
 		return StoryEngine.word("singer.prompt")
 	var e := _engine(lv)
@@ -353,6 +408,8 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	sync(lv)
 	if bool(t.get("singer", false)):
 		_ctx = {"singer": true}
+	elif bool(t.get("mark", false)):
+		_ctx = {"line": String(t["line"]), "mark": true}
 	else:
 		var line_id := String(t.get("line", ""))
 		if line_id == "":
@@ -393,6 +450,10 @@ func card_spec(lv: Node) -> Dictionary:
 	var line_id := String(_ctx.get("line", ""))
 	var run := e.run_of(slot, line_id)
 	var def := StoryEngine.line(line_id)
+	if bool(_ctx.get("mark", false)):
+		var mk := _mark_of(lv, line_id)
+		return {"title": String(mk.get("title", "")), "subtitle": String(def.get("title", "")), "body": String(mk.get("look", "")),
+			"choices": [_choice("close", StoryEngine.word("leave"))], "show_hints": true}
 	if bool(_ctx.get("after", false)) and not run.is_empty():
 		var af := StoryEngine.after_of(run)
 		return {"title": e.fmt(slot, run, String(af.get("title", ""))), "subtitle": StoryEngine.word("after.subtitle", {"title": String(def.get("title", ""))}),
@@ -539,11 +600,30 @@ static func _keeps_the_flagon(talk: Object) -> bool:
 
 
 ## ValleyTalk._decorate hook: the innkeeper can be asked "Anyone need a hand?" (before farewell).
-static func talk_decorate(talk: Object, out: Dictionary, _npc: int) -> Dictionary:
+## Before it, when a talk opens: one line of what the town makes of a great line that has ended (StoryEngine.town_line).
+static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening := false) -> Dictionary:
+	if opening and not bool(out.get("closed", false)) and not OneVoice.spoken(out):
+		_town_says(talk, out, npc)
 	if bool(out.get("closed", false)) or not _keeps_the_flagon(talk):
 		return out
 	out["menu"] = _with_ask(out.get("menu", []))
 	return out
+
+
+## Puts the town's word on an ended line, if it has one today, into the opening of this talk; the engine keeps that it was said.
+static func _town_says(talk: Object, out: Dictionary, npc: int) -> void:
+	var lv := talk.get(&"host") as LivingValley if talk != null else null
+	var e := _engine(lv) if lv != null else null
+	if e == null or AwayTown.is_away(lv):
+		return
+	var slot := int(lv.local_slot)
+	var t := e.town_line(slot, snapshot(lv.session), String(out.get("speaker", "")))
+	if t.is_empty():
+		return
+	e.town_told(slot, t)
+	var lines: Array = out.get("lines", [])
+	lines.append({"who": npc, "text": String(t["text"]), "kind": "stories"})
+	out["lines"] = lines
 
 
 ## ValleyTalk._scene_choice hook: "stories:ask" ends the first hour's quiet for this slot and the innkeeper names who
@@ -865,6 +945,9 @@ func _sync_bodies(lv: Node) -> void:
 	var sig := ""
 	for s: Dictionary in sp:
 		sig += "%s:%s:%s|" % [String(s["line"]), String(s["at"]), String((s.get("who", {}) as Dictionary).get("name", ""))]
+	var left := marks(lv)
+	for m: Dictionary in left:
+		sig += "%s:%s|" % [m["line"], m["ending"]]
 	if sig == _body_sig and _bodies != null and is_instance_valid(_bodies):
 		return
 	_body_sig = sig
@@ -891,3 +974,8 @@ func _sync_bodies(lv: Node) -> void:
 			si.person("story_" + String(s["line"]), look, at, yaw, StringName(String(spec.get("pose", "idle_look"))), StringName(String(spec.get("holds", ""))))
 		else:
 			si.person("story_singer", {"role": &"commoner", "wealth": &"poor"}, at, yaw, &"idle_look", &"lute")
+	for m: Dictionary in left:
+		var model := String(m["prop"])
+		var lift := float((AiVoxelModels.model(model).get("origin", [0, 0, 0]) as Array)[1]) * AiVoxelModels.voxel_m(AiVoxelModels.model(model))   # a thing made to be held stands on the ground here
+		var at := StandIns.low_ground(world, m["pos"], 0.4)
+		si.prop(model, at + Vector3(0.0, lift, 0.0), StandIns.yaw_to(at, anchor_pos(String(m["at"]))))

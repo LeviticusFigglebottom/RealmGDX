@@ -224,6 +224,8 @@
       "later": "A year on, the shrine has a roof and a bell. Bread is cheap. Fast days are kept, and the names of those who don't keep them are read out on the green. {cleric} sweeps the old steps and says nothing, very loudly.",
       "after": {"at": "shrine", "who": "farmer", "title": "Good Bread",
         "body": "{farmer} has a loaf under each arm. \"Fed. All four of mine, every day. I'd kiss the saint's feet, and I have.\" A lower voice. \"My eldest fell asleep at second prayers. They read the name out on the green. Nine years old.\" The loaves are shifted, carefully. \"It's good bread. I want you to know I know it's good bread.\""},
+      "town": ["Bread, every day! And you knelt first, they say. My knees are killing me. Don't repeat that.", "Fast day tomorrow. You'll keep it, won't you? They look in at the windows."],
+      "mark": {"at": "shrine", "off": [2.8, 0.0], "prop": "tax_notice", "prompt": "Read the names", "title": "Not Seen at Prayers", "look": "A board of those who missed second prayers. It is written very fairly, in order of age. The last name is a child's, and somebody has tried to rub it out with a wet thumb."},
       "effects": [
         {"do": "mark", "key": "faith.church", "value": "new"},
         {"do": "price", "by": -500},
@@ -240,6 +242,8 @@
       "later": "A year on, the quarry hollow is empty but for a ring of burned-down candles that somebody keeps relighting. Bread is dear. The granary has a guard now. Nobody in {home} says the saint's name aloud. The children know it anyway.",
       "after": {"at": "shrine", "who": "cleric", "title": "What They Sing",
         "body": "{cleric} is picking bits of shutter out of the shrine's ditch. \"I prayed for the crowd to go home. One should be careful.\" A splinter is looked at, and pocketed. \"They sing in the cells now. Not only {zealot}. All of them. Last week the gaoler asked me for wool to put in his ears. Yesterday he asked me for the words.\""},
+      "town": ["You called the guard on {zealot}. My shutters went that night. I'm not sure which I mind more.", "You can hear them singing in the cells when the wind's right. It's rather good. That's what's wrong with it."],
+      "mark": {"at": "shrine", "off": [2.8, 0.0], "prop": "rubble", "prompt": "Look at the broken shutters", "title": "Somebody's Shutters", "look": "Broken shutters, raked into a heap, and among the splinters a ring of candle ends. The guard clears them every morning. They are lit again. The wax on some is still soft."},
       "effects": [
         {"do": "mark", "key": "faith.church", "value": "broken"},
         {"do": "deed", "kind": "IMPRISON", "on": "zealot"},
@@ -256,6 +260,8 @@
       "later": "A year on, bread is still given at the shrine, under {cleric}'s eye, on the old days, in the old words. {zealot} sits at the back now, barefoot and very quiet. Some say the basket is not as full as it was. Some say it never was.",
       "after": {"at": "shrine", "who": "zealot", "title": "The Broom",
         "body": "{zealot} is sweeping the shrine steps, barefoot, badly. \"They gave me a broom. And a stool. There's soup at noon.\" The sweeping stops. \"People touch the altar now, and not my sleeve. I sleep right through the night.\" Bare toes curl on the stone. \"Nobody has asked me for a miracle in seven days. I keep reaching for one. Like a tooth that's gone.\""},
+      "town": ["There's bread at the shrine on the old days, with the old words. Tastes the same. I was hoping it would.", "That was neat, giving the saint to {cleric}. Nobody shouted. I'd come out specially."],
+      "mark": {"at": "shrine", "off": [2.8, 0.0], "prop": "basket", "prompt": "Look in the basket", "title": "Three Loaves", "look": "The willow basket, with a clean cloth and three loaves in it, and a slip of paper: GIVEN TODAY, FOUR. LEFT, THREE. {cleric} counts. It is the first time anybody has seen the bottom."},
       "effects": [
         {"do": "mark", "key": "faith.church", "value": "old"},
         {"do": "deed", "kind": "MEDIATE", "on": "cleric"},
@@ -271,6 +277,8 @@
       "later": "A year on, nobody in {home} went hungry that winter, and {realm} has a price on your head for it. People buy you drinks and watch the door. {merchant} has new locks and a long memory.",
       "after": {"at": "granary", "who": "merchant", "title": "A New Lock",
         "body": "{merchant} is fitting a lock the size of a loaf. \"Forty sacks. Eleven of them were seed, for spring. Nobody shouted about the seed, did they? It isn't a good word to shout.\" A nail goes in. \"They'll have eaten well. When the thaw comes they'll ask me what they're to plant, and I shall give them your name. I've given it to everyone else.\""},
+      "town": ["I didn't see who broke the granary door. I was standing right behind you at the time.", "Bread for next to nothing! My gran says to eat slowly. She remembers what comes after."],
+      "mark": {"at": "granary", "off": [2.7, 0.7], "prop": "palisade", "prompt": "Look at the old door", "title": "Made Good", "look": "The old granary door, propped against the wall. There is a shoulder-shaped dent in the oak, and somebody has drawn round it in chalk, with a crown on top. It's about your height."},
       "effects": [
         {"do": "mark", "key": "faith.granary", "value": "opened"},
         {"do": "deed", "kind": "THEFT", "on": "merchant"},
@@ -286,6 +294,8 @@
       "later": "A year on, {home} remembers the winter after. The granary stayed shut, bread stayed dear, and three small graves were dug before spring. {doubter} was right, and nobody gives thanks for it. At the shrine somebody still leaves an empty basket, just in case.",
       "after": {"at": "fountain", "who": "doubter", "title": "Right",
         "body": "{doubter} is alone at the fountain, where there used to be company. \"I was right.\" It doesn't sound like winning. \"I went down the back lane this morning to say so. They had a pot on, with a belt in it. A belt.\" The water runs. \"Every word we told them was true. I keep going back over it, looking for the mistake.\""},
+      "town": ["You told us the truth. I know you did, I was there. I'd just as soon you didn't come to supper.", "What's a loaf today? No, don't. You've told us enough things."],
+      "mark": {"at": "shrine", "off": [2.8, 0.0], "prop": "basket", "prompt": "Look in the basket", "title": "Just in Case", "look": "An empty willow basket. The cloth in it has been washed and folded since you were last here. Somebody comes every day to see, then."},
       "effects": [
         {"do": "mark", "key": "faith.saint", "value": "fraud"},
         {"do": "deed", "kind": "ACCUSE", "on": "zealot"},
@@ -301,6 +311,8 @@
       "later": "A year on, there is a chapel where the shrine stood, built by hands that had nothing to give but work. Bread is sold cheap there on the saint's day. {cleric} preaches in it, because somebody must. Nobody asks any more whether the miracle was real. Martyrs settle that kind of question.",
       "after": {"at": "shrine", "who": "cleric", "title": "Two Hundred Candles",
         "body": "There are two hundred candles at the shrine, and {cleric} is trying to put some of them out before the roof goes. \"They've cut up the robe for keepsakes. There's enough of that robe about by now to dress a regiment.\" A pinched wick. \"A woman asked was I there at the end. I said no. She kissed my hand for being modest.\" One candle is left burning. \"I'll have to preach it. The worst is, I'll preach it well.\""},
+      "town": ["I've got a bit of the robe. Do you want to see? My sister's got a bit too. It's not the same colour.", "I called the saint a fraud, once. Out loud. You didn't hear me. All right?"],
+      "mark": {"at": "shrine", "off": [2.8, 0.0], "prop": "altar", "prompt": "Look at the candles", "title": "Two Hundred Candles", "look": "Two hundred candles on one slab, and a heap of gifts nobody will ever use: a comb, a cradle, a pair of shoes. The shoes are new. The saint never wore any."},
       "effects": [
         {"do": "mark", "key": "faith.church", "value": "martyr"},
         {"do": "mood", "by": 2},
@@ -315,6 +327,8 @@
       "later": "A year on, {home} remembers a winter of thin soup and small graves. {merchant} sold the grain in spring, at a very good price. The basket at the shrine is empty, and nobody remembers who left it there.",
       "after": {"at": "green", "who": "farmer", "title": "Nettles",
         "body": "{farmer} is boiling something on the green, where the firewood is anyone's. \"Nettles. You get used to them.\" A spoon goes round the pot. \"I'm not here to shame you. You did nothing. So did I. So did {merchant}, with the door shut and forty sacks behind it.\" The smallest child looks at you without much interest. \"That's what I can't get over. How easy it was.\""},
+      "town": ["It's water, with a turnip shown to it. I'm not blaming. We all went home.", "The granary's full. You can smell it when the wind's that way. So we shut the window."],
+      "mark": {"at": "granary", "off": [2.7, 0.7], "prop": "sack", "prompt": "Look at the sack on the door", "title": "At the Spring Price", "look": "An empty sack, hung on the granary door for a sign. FULL, it says. Then, in another hand, the price. Then, scratched low down, about as high as a child can reach: PLEASE."},
       "effects": [
         {"do": "mark", "key": "faith.church", "value": "none"},
         {"do": "price", "by": 500},

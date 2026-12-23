@@ -169,7 +169,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	if at_home(lv, st):
 		_lapse(lv, st)
 		_tellers(lv, st)
-		if OnwardThreads.may_begin(st, ValleyPlaces.today(lv), _seed(lv)) and _quiet_now(lv):
+		if OnwardThreads.may_begin(st, ValleyPlaces.today(lv), _seed(lv)) and _quiet_now(lv) and OneVoice.may(lv, "onward"):
 			_begin(lv, st)
 		_watch(lv, st)
 	_sync_bodies(lv, st)
@@ -361,6 +361,8 @@ func _watch(lv: Node, st: Dictionary) -> void:
 		if _quiet_now(lv):
 			_set_down(lv, id, run)
 		return
+	if offer and not OneVoice.may(lv, "onward"):             # his own great line has him today: the thing by the road can wait
+		return
 	if not bool(_places(lv).sees(lv, at + Vector3(0.0, 0.6, 0.0), OnwardThreads.pacing("sight_m", 26.0))["seen"]):
 		return
 	run[key] = 1
@@ -368,6 +370,7 @@ func _watch(lv: Node, st: Dictionary) -> void:
 	WildEncounterLog.of(_session(lv)).hold(_slot(lv), OnwardThreads.pacing("quiet_s", 120.0))
 	_toast(lv, WildPlaces.cap(WildPlaces.fill(String(OnwardThreads.at_hour(OnwardThreads.node_of(id, run, false), night(lv)).get("sign", "")), v)))
 	if offer:
+		st["sign_day"] = ValleyPlaces.today(lv)
 		_pin(lv, at, WildPlaces.fill(OnwardThreads.word("pin_start"), v))
 
 
@@ -422,7 +425,7 @@ func _free_town_spot(lv: Node) -> String:
 static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening: bool) -> Dictionary:
 	var lv: Node = talk.get(&"host") as Node
 	var self_o := ValleyLife.of(lv).provider(PROVIDER) as ValleyOnward if lv != null and opening else null
-	if self_o == null or bool(out.get("closed", false)):
+	if self_o == null or bool(out.get("closed", false)) or OneVoice.spoken(out):
 		return out
 	var t := self_o.town_line(lv)
 	if t != "":

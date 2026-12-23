@@ -684,6 +684,8 @@ func quick_save_load() -> bool:
 
 func step(action: String, result := "") -> void:
 	steps += 1
+	if v != null and is_instance_valid(v) and v.session != null:
+		note_came()
 	var p := pos() if v != null and v.player_actor != null else Vector3.ZERO
 	print("  STEP %d [%s %d MB] (%d,%d) %s => %s | goal '%s' | prompt '%s'" % [steps, clock_str() if v != null and v.session != null else "-", OS.get_static_memory_usage() / 1048576, roundi(p.x), roundi(p.z),
 		action, result, goal() if v != null else "", prompt() if v != null else ""])
@@ -710,7 +712,7 @@ func lost_here(stage: String, missing: String) -> void:
 
 # ------------------------------------------------------------------ playing a line
 
-var _seen_prompts := {}
+var came_days := {}                                    # day -> which systems came to him of themselves (noted at every step)
 
 
 ## The open card's subtitle names the line ("The War - act 2"); a lead's card too.
@@ -855,32 +857,125 @@ func play_line(line_id: String, title: String, want: Array, avoid: Array, max_it
 	return {"ending": journal_state(line_id), "iterations": steps, "walks": walks, "sleeps": sleeps, "asks": asks, "meetings": meetings, "days": day() - d0, "saved": saved}
 
 
-## A week after an ending: passes the nights until the map says "X has a word for you (title)", walks there, hears it and
-## goes. Returns the words on the card ("" when nobody came in twelve nights).
-func hear_after(title: String) -> String:
+# ------------------------------------------------------------------ living on after it
+
+## Lives `days` days on in the same journey after an ending, by keys: greets whoever is about on the green, morning and
+## afternoon; the second day goes and looks at what the ending left (nobody sends him: he passes its place); the third
+## listens to the singer; goes to the one who "has a word for you" when the map says so; sleeps at the Flagon. Every word he
+## is told is printed (LIVED) and returned: {said: [{day, who, kind, text}], mark, after, song}.
+func live_on(title: String, mark: Dictionary, days := 10) -> Dictionary:
 	want_span = ""
-	for _n in 16:
-		for p: Dictionary in pins():
-			var lbl := String(p["label"])
-			if not lbl.ends_with("has a word for you (" + title + ")"):
-				continue
-			var at := Vector3(float(p["x"]), 0.0, float(p["z"]))
-			var who := lbl.get_slice(" has a word", 0)
+	var out := {"said": [], "mark": "", "after": "", "song": ""}
+	var d0 := day()
+	while day() - d0 < days:
+		var today := day()
+		await _hour_to(9.0)
+		if day() - d0 >= 1 and out["mark"] == "" and not mark.is_empty():
+			out["mark"] = await _look_at(mark["pos"], String(mark["prompt"]))
+			_lived("sees", String(mark["prompt"]), String(out["mark"]))
+		if day() - d0 >= 2 and out["song"] == "":
+			out["song"] = await _look_at(ValleyStories.anchor_pos("singer"), "singer")
+			_lived("the singer", "", String(out["song"]))
+		if out["after"] == "":
+			out["after"] = await _hear_after_now(title)
+		for _k in 2:
+			for l: Dictionary in await greet():
+				l["day"] = day() - d0
+				(out["said"] as Array).append(l)
+			await _hour_to(15.0)
+		if day() == today:
+			await sleep_flagon("(lives on, day %d after the ending)" % (day() - d0))
+		if day() == today:                             # the wait key landed before midnight
 			await close_all()
-			await go(at, 2.2)
-			var pr := await find_prompt(at, who)
-			step("walk to %s" % lbl, "HUD prompt '%s'" % pr)
-			if not pr.contains(who):
-				return ""
-			await key(KEY_E)
-			await frames(8)
-			var said := card_line() if card_open() else ""
-			step("E on '%s'" % pr, said)
-			await press_card("close")
-			await close_all()
-			return said
-		await sleep_flagon("(a week after the ending)")
-	lost_here("after", "nobody had a word about it")
+			await wait_key()
+	return out
+
+
+func _lived(who: String, what: String, text: String) -> void:
+	print("  LIVED %s %s %s: %s" % [clock_str(), who, what, text.replace("\n", " ")])
+
+
+## Which of the three systems that come of themselves (OneVoice) came to him today, for the grading.
+func note_came() -> void:
+	came_days[day()] = ["stories", "matters", "onward"].filter(func(w: String) -> bool: return OneVoice.came(v, w))
+
+
+## The wait key until the clock says `to` or later today.
+func _hour_to(to: float) -> void:
+	for _i in 12:
+		var h := float(posmod(chron(), 1440)) / 60.0
+		if h >= to - 0.2:
+			return
+		await close_all()
+		await key(KEY_N)
+		await frames(8)
+		if await _press_rest(["wait_hour"]) == "":
+			return
+
+
+## Walks to a thing, looks for the prompt that names it, E, reads the card, "Go". "" when there was none.
+func _look_at(at: Vector3, words: String) -> String:
+	await close_all()
+	await go(at, 1.6)
+	var pr := await find_prompt(at, words)
+	step("walk to look: %s" % words, "HUD prompt '%s'" % pr)
+	if not pr.contains(words):
+		return ""
+	await key(KEY_E)
+	await frames(8)
+	var said := card_line() if card_open() else ""
+	await press_card("close")
+	await close_all()
+	return said
+
+
+## Greets one of the townspeople he sees out of doors (not the last six again). What was said beyond the greeting:
+## [{who, kind, text}] of the lines the three systems added.
+var _greeted: Array = []
+
+
+func greet() -> Array:
+	var best := 60.0
+	var who := ""
+	for a: ValleyResidents.Agent in v.ai_director.residents.agents:
+		if not (a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]) or a.age == "child" or a.key in _greeted.slice(-6) \
+				or a.pos.distance_to(FlagonDoor.of(v).entry()["door"]) < 9.0:
+			continue
+		var d := _flat(a.pos, pos())
+		if d < best:
+			best = d
+			who = a.key
+	if who == "":
+		return []
+	_greeted.append(who)
+	var out: Array = []
+	for _try in 2:                                        # he may have walked on meanwhile
+		await go(v.ai_director.residents.agent(who).pos, 1.6)
+		look_at(v.ai_director.residents.agent(who).pos)
+		await frames(4)
+		if prompt().contains("Talk") or prompt().contains("Hear"):
+			break
+	if prompt().contains("Talk") or prompt().contains("Hear"):
+		await key(KEY_E)
+		await frames(6)
+		var talk := ValleyTalk.of(v)
+		for l: Dictionary in talk.last_response.get("lines", []) if talk.is_open() else []:
+			if String(l.get("kind", "")) in ["stories", "onward", "matters"]:
+				out.append({"who": who, "kind": String(l["kind"]), "text": String(l["text"])})
+				_lived(who, "(%s)" % l["kind"], String(l["text"]))
+	await close_all()
+	return out
+
+
+## If the map says "X has a word for you (title)": goes there, hears it. The words on the card, or "".
+func _hear_after_now(title: String) -> String:
+	for p: Dictionary in pins():
+		var lbl := String(p["label"])
+		if not lbl.ends_with("has a word for you (" + title + ")"):
+			continue
+		var said := await _look_at(Vector3(float(p["x"]), 0.0, float(p["z"])), lbl.get_slice(" has a word", 0))
+		_lived(lbl.get_slice(" has a word", 0), "(a week on)", said)
+		return said
 	return ""
 
 
@@ -924,7 +1019,11 @@ func read_target_for(title: String) -> Dictionary:
 	if not mine.is_empty():
 		var row: Dictionary = mine[0]
 		row["why"] = "only the map pin '%s' (the goal line says '%s')" % [String(row["label"]), g.left(80)]
-		lost_here("pin only", "the goal line does not name the next meeting of %s; only the map pin does" % title)
+		var who_when := String(row["label"]).trim_suffix("(" + title + ")")
+		if who_when.contains(", "):                       # not yet: the pin says when, and the road may keep the goal line
+			lost_here("pin only", "the goal line does not name the next meeting of %s; only the map pin does" % title)
+		else:
+			lost_here("due, pin only", "%s is due and the goal line says something else" % title)
 		return row
 	# a lead of our line first, else any lead (its card will be turned down)
 	for r: Dictionary in leads:
