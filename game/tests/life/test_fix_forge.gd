@@ -340,6 +340,7 @@ func _run() -> void:
 
 	# ---- FF7: planted fault, the bound let through
 	ValleySkillLessons.planted_off = true
+	await _frames(30)      # the words on the screen change with it; the key works only what stood there
 	var planted: Array = []
 	for _i in 2:
 		planted.append(await _forge_press())
