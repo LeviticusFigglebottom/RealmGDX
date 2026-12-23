@@ -190,7 +190,8 @@ One file is rejected (the rest of the pack still loads) when:
 One row is rejected (the rest of the file still loads) when it loses its id, lacks a key its registry
 requires, tries to remove a row that cannot be removed, or names something that is not there: an errand for a good no
 market sells, a reward hoard or spell nobody made, a hoard with an unknown item, a piece of the second setting's work, a
-place or an offer for a good that setting has not. The report says which name and lists what there is:
+place or an offer for a good that setting has not, an errand of a kind there is not, a people or a land listed without its
+own file. The report says which name and lists what there is:
 
 ```
 pack:my_pack  quests/errands.json errands  horn: there is no good 'unicorn' (goal.good); there are: grain, meat_fish, ...
@@ -249,9 +250,17 @@ Every step is a JSON file in your pack's `data/` folder; no step needs code. The
 2. `data/biomes/_index.json`: `{ "biomes": [ { "id": "<id>", "name": "...", "family": "temperate", "rollout": "v1",
    "overlay": false, "layer": "surface" } ] }` (a new row; rows of the index cannot be removed).
 
+3. How the ground looks and what grows on it (each a map `{ "biomes": { "<id>": { ... } } }`; copy the row of the game's
+   land most like yours): `data/themes/fantasy/lands/biome_looks.json` (the ground's colours, strata, water, air),
+   `biome_flora.json` (trees, bushes, rocks) and `ground_plants.json` (grass, flowers, heather) in the same folder,
+   `data/world/region_country.json` (how wooded, rocky, dry, rough). A table you leave out is filled from the first
+   land in your `placement.adjacency.prefers` that has a row, and the log says so.
+4. `data/world/region_names.json`, the same shape with a list of names: what the banner calls its stretches of country.
+   Without a list the banner says the land's own `name`.
+
 Where it shows: the biome registry, New Journey's **Biomes** rules (`biomes.enabled`, `biomes.weights`), and the
-country around the arrival town when the region is on. The world history (the Chronicle) is generated from the
-game's own biomes; your biome is planned into the country by the region planner.
+country around the arrival town when the region is on. The world history (the Chronicle) knows your biome when the
+realm is drawn by the second hand (`world.generator` = `v2`); the classic one plans its history on the game's own.
 
 ### 8.2 A culture
 
@@ -262,9 +271,22 @@ game's own biomes; your biome is planned into the country by the region planner.
 3. `data/themes/fantasy/cultures/<id>.json`: its words (`culture` = the id, `display` {name, adjective, plural,
    homeland, language}, `names`, `holidays` text, ...).
 
-Where it shows: the origin list of New Journey's settlement picker, the settlement planner (a hamlet in one of its
-`top_biomes` that the world history does not name takes it), the opening's holiday. Settlements the world history
-founds keep the game's cultures.
+Where it shows: the origin list of New Journey's settlement picker, the opening's holiday, and the world history, which
+founds towns of your people:
+
+- with `world.generator` = `v2` they are drawn like the game's peoples, by `seeding` (home biomes, tolerated and avoided
+  families, `default_weight`), for one of the `culture.count` homelands. `culture.enabled` and `culture.weights` take
+  your id; a preset of your pack (8.7) can set them, for example `"culture.weights": { "<id>": 8 }`;
+- the classic generator knows no lands' likings, only `culture.count` seats (5): the peoples of the mods that are on
+  take the last ones, in the order of their ids.
+
+Their towns are met only in the wide country (section 8's table). There the families have the names of your `names`
+rules, the clothes of `dress` and the houses of `architecture`. What your files leave out is filled in the plain way of
+the game's first people, and the log says which people lacks what.
+
+A journey keeps the peoples it was begun with. Turn your pack off and the journey still opens: the towns, their names
+and their people stay, in plain clothes and houses, and the player is told which mod is off. Turning a pack on later
+adds nobody to a journey that is under way. No number the game gives its own cultures ever moves.
 
 ### 8.3 A building
 
@@ -280,11 +302,21 @@ founds keep the game's cultures.
 ### 8.4 A quest (an errand)
 
 `data/quests/errands.json`: `{ "errands": [ { "id", "title", "offer", "objective", "done_line", "days",
-"settlement" (optional valley hamlet key), "goal": { "good": "<market good>", "count": n },
+"settlement" (optional valley hamlet key), "goal": { ... },
 "reward": { "pay": n, "hoard": "<loot hoard id>", "spell": "<spell id>" } } ] }`. `id`, `title`, `objective`,
 `goal` and `reward` are required. The errand is posted on the arrival town's notice board; the player takes it
-into the journal, buys or brings the goods, and hands them in at the board for the reward. Market goods:
-`grain`, `meat_fish`, `timber`, `stone`, `iron`, `tools_weapons`, `cloth`, `luxury`.
+into the journal, does it, and hands it in at the board for the reward. The goal is of one of four kinds, and of no other:
+
+| `kind` | It needs | It is done when |
+|---|---|---|
+| `bring` (or no `kind`) | `good`, `count` | the goods are in the player's pack; the board takes them. Goods: `grain`, `meat_fish`, `timber`, `stone`, `iron`, `tools_weapons`, `cloth`, `luxury` |
+| `word` | `to`: a townsman's key (`data/ai/belorgard_residents.json`, e.g. `orin_forge`); `say`: what they answer | the player has spoken to them since taking it |
+| `look` | `place`: `wayshrine`, `standing_stones`, `waterfall_grotto` or `bandit_camp`, the places that stand in every valley | the player has found the place, now or before |
+| `clear` | `den`: `deepwood_wolf_den` or `alder_boar_wallow` (`data/surfacing/wild_nests.json`) | the den is empty, whoever emptied it |
+
+Any other kind, a kind that lacks what it needs, or a townsman, place or den that is not there is refused, by `mod_lint`
+and by the game. Killing a named person, or carrying a thing to someone, is not a goal: nothing in the game would see it done.
+The board's card shows five notices, so do not post more than a few at once.
 
 **Let it pay.** The player buys the goods. At the base price one load costs: grain 12, meat_fish 16, timber 12, stone 16,
 iron 28, tools_weapons 48, cloth 24, luxury 80; a market that is short of them asks several times that (two timber were
@@ -361,6 +393,15 @@ keep the row's shape), and rows of the same id beside it:
 | `blueprints/<id>.json` | rooms of its own (optional; a purpose without one is dressed by the game's rules) |
 
 The kit's is `peat_cutting`. Dungeons of a kind stand in the wide country (`REALM_REGION=1` until it is the default).
+
+### 8.10 What stays closed, and what to do instead
+
+- **The game's own menu words** (`l10n/`). They are read by two loaders as whole files, before any pack, and a language is
+  checked against the English file key by key; a pack's half table would have to be merged, checked and offered as a
+  language in Settings. Words of the world (goods, notices, talk, settlement and quest texts) are in
+  `data/themes/<theme>/...` and are open.
+- **The rules' defaults** (`config/schema.json`). The compiled world history reads that file itself and refuses one that
+  does not match it. Other defaults for a new journey are a preset (8.7): a card of its own in New Journey, with any rule set.
 
 ## 9. Conflicts, refusals and load order in practice
 
