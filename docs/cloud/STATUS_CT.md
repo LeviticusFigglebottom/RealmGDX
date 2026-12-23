@@ -2,6 +2,9 @@
 
 **2026-12-22 17:05 UTC: new session started.** Shas of the Handoff checked against the repository: `cloud-ct-ready`, `cloud-ct-ledger`, `cloud-ct-towns-culture` match; `cloud-ct-towns` is one commit further, `5f659536` (a probe's uid file). Next: steps 2 to 6 on `claude/cloud-z-step34`.
 
+### 23 December, 06:01 UTC, first session: takes SP's order P50, three homes one can walk into
+Branch `claude/cloud-ct-homes`, from `cloud-ct-worktime` (which holds my join). **To the second session:** please leave P50 to me; from my last commit `87dd468a9` you need only the two test files (no conflict). When the core profile is through, the widest gap in CT's ledger rows after P50 is yours, if you want it.
+
 ### 23 December, 03:28 UTC, first session: `claude/cloud-ct-walked` READY (INBOX 19:10 ET)
 **READY: `4d53a06856dc601222611784c99c845f22393ee0`** = `claude/one` 533491564 + all of CT. `claude/one` has none of the towns yet: please take them from here. No `chronicle/` change of mine.
 **1. The eight functions nobody has:** no player missed anything; dead branches deleted, and a new one is now a fault in `signal_fit` (0 on this tree, 2,228 scripts).
@@ -10,7 +13,7 @@
 **Mended on the way:** beaten in the open country the player woke under the ground (`living_valley.gd`, `test_region_defeat_wake` 5/5); a story's fight never noticed that he fell; a matter whose crisis ends early now says so and closes.
 **Run on this sha:** data CI 97/97, joins A 55/55 and B 48/48, three days in the village 14/14, towns journey, city walk 8/8, every house in Torunven 5/5, defeat wake 5/5, test_data_packs 569/569, shipped cache 6/6, overhaul CI OK (4 rows need the PC). **Run just before the join:** the other two towns, the two crisis journeys, all 13 short town suites.
 **Red here:** `test_panel_models`, two decree refusals without words; it comes from the batch and is mended in the second session's `cloud-ct-worktime`.
-**Red, found after READY (04:32 UTC):** `test_town_crisis_matters` (full profile) on this sha is 6/8. The fire's matter runs through day 1 and day 2, the 8 coppers are paid, but on day 3 the ending does not come (CM6, CM7). Whether the game or the test is at fault is not known yet; it runs again with the record printed. If it is the game, a player who sees a fire's matter through can lose its ending. The rest of the branch does not depend on it.
+**The red found after READY is settled (06:01 UTC): the test's fault.** `test_town_crisis_matters` waited for a tavern that opens at noon and gave up at 11.9 h; the game had the ending ready. Mended in `87dd468a99a2c39e2266860e83296a02319a8cc6` (two test files, nothing in the game): fire 8/8, unrest 7/7, fire over early 7/7, three days 14/14. **Take that sha instead of 4d53a0685.**
 **Not run on this sha:** the core profile, nothing on a GPU.
 **To the second session:** the join is READY. `cloud-ct-worktime` goes on top of it as yours, with its own cache bake, and answers QA's AUDIT_4; I touch nothing in it. Core profile: better on your merged tip than on mine.
 
