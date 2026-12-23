@@ -35,6 +35,9 @@ const FENCE_H := 90.0
 # live ground; and a page's far trees by 256 m quad instead of by block.
 const FAR_CELL := 8.0               # far-ground cells
 const FAR_SINK := 1.5               # a far cell's top stays this far under the lowest design ground it covers
+const FAR_KIND := 20.0               # UV.y of far ground whose cover the ground shader lays itself (voxel_terrain.gdshader)
+const FAR_RISE_MAX := 90.0           # added to it: how far the corner stands under the true ground; it rises there while no block is shown
+const FAR_CV := 25.0 / 16.0 / 0.35   # a bend read over 4 m as RegionPageField reads it over 5 m, 1 = a full hollow
 const FAR_WOOD := "#2c4420"         # a wood from far off
 const FAR_WATER := "#3c5f78"
 const FAR_ROAD := "#7c6c50"
@@ -267,6 +270,7 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 	water_flow = Water.flow_of(design)
 	if visuals and look != null:          # cloud L looks: the pages' own ground and water materials
 		_page_mat = look.page_material(overworld.terrain_material())
+		_shown_start()
 		_water_mat = look.water_material(_water_mat)
 	for hx in VoxelOverworld.RING_COLS:
 		_ring_cols.append(Color(hx).srgb_to_linear())
@@ -1727,11 +1731,11 @@ func _start_far_ground() -> void:
 		var da := a.length_squared()
 		var db := b.length_squared()
 		return da < db if da != db else (a.y < b.y if a.y != b.y else a.x < b.x))
-	var mat := overworld.material()
+	var mat: Material = _page_mat if is_instance_valid(_page_mat) else overworld.material()
 	for p: Vector2i in order:
 		_far_todo.append([p, mat])
 	_far_dispatch()
-	_home_far_task = WorkerThreadPool.add_task(_home_far_ground.bind(mat), false, "Belorgard's far ground")
+	_home_far_task = WorkerThreadPool.add_task(_home_far_ground.bind(overworld.material()), false, "Belorgard's far ground")
 
 
 ## The river through Belorgard's own upper channel, which is a dry bed in its frozen cells: one water mesh from its
@@ -1748,6 +1752,8 @@ func _far_ground_task(p: Vector2i, slot: Dictionary, mat: Material) -> void:
 	var t0 := Time.get_ticks_usec()
 	var arrays := far_ground_arrays(design, p, _ring_cols, look)
 	var mi := _mesh_node(arrays, mat, "FarGround_%d_%d" % [p.x, p.y], Vector3.ZERO)
+	if is_instance_valid(look):
+		mi.extra_cull_margin = FAR_RISE_MAX
 	slot["verts"] = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
 	slot["ms"] = (Time.get_ticks_usec() - t0) / 1000.0
 	slot["node"] = mi
@@ -1801,6 +1807,21 @@ static func _far_quad(v: PackedVector3Array, nr: PackedVector3Array, x0: float, 
 	var n := Vector3((y00 + y01 - y10 - y11) * 0.5, FAR_CELL, (y00 + y10 - y01 - y11) * 0.5).normalized()
 	v.append_array(PackedVector3Array([Vector3(x0, y00, z0), Vector3(x1, y10, z0), Vector3(x1, y11, z1), Vector3(x0, y01, z1)]))
 	nr.append_array(PackedVector3Array([n, n, n, n]))
+
+
+## The ground's own lean at node (a, b) of the page's lattice, over the half cells on both sides.
+static func _far_normal(hs: PackedFloat64Array, S: int, a: int, b: int) -> Vector3:
+	return Vector3(hs[b * S + a - 1] - hs[b * S + a + 1], FAR_CELL, hs[(b - 1) * S + a] - hs[(b + 1) * S + a]).normalized()
+
+
+## The colour at corner (i, j): the mean of the cells that meet there and have one (both pages at a border read the same four).
+static func _far_corner_colour(col: PackedColorArray, W: int, i: int, j: int) -> Color:
+	var sum := Color(0, 0, 0, 0)
+	for cj in range(maxi(j - 1, 0), mini(j + 1, W)):
+		for ci in range(maxi(i - 1, 0), mini(i + 1, W)):
+			if col[cj * W + ci].a > 0.0:
+				sum += col[cj * W + ci]
+	return sum / maxf(sum.a, 1.0)
 
 
 ## As far_ground_arrays, from Belorgard's frozen cells: FAR_CELL cells under the lowest ground each covers, and a skirt round the
@@ -1864,6 +1885,9 @@ static func home_far_arrays(b: ValleyLandscapeBuilder, cols: PackedColorArray) -
 				nr.append_array(PackedVector3Array([up, up, up, up]))
 			for b0 in range(v.size() - 4 * (skirt.size() + 1), v.size(), 4):
 				cl.append_array(PackedColorArray([c2, c2, c2, c2]))
+				if b0 == v.size() - 4 * (skirt.size() + 1):
+					for k in 4:
+						cl[b0 + k] = _far_corner_colour(col, K, i + (1 if k == 1 or k == 2 else 0), j + (k >> 1))
 				uv.append_array(PackedVector2Array([kind, kind, kind, kind]))
 				ix.append_array(PackedInt32Array([b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3]))
 	var arrays: Array = []
@@ -1923,6 +1947,7 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 	top.resize(W * W)
 	var col := PackedColorArray()
 	col.resize(W * W)
+	col.fill(Color(0, 0, 0, 0))                                # no alpha: a cell without a colour of its own
 	var wood := Color(FAR_WOOD).srgb_to_linear()
 	var water := Color(FAR_WATER).srgb_to_linear()
 	var road := Color(FAR_ROAD).srgb_to_linear()
@@ -1950,6 +1975,12 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 					pad_lo[pj * W + pi] = minf(pad_lo[pj * W + pi], d.site_pads[pd + 3] - 0.5)
 	var nv := PackedFloat64Array()
 	nv.resize(RegionDesign.O_N)
+	var told := PackedVector3Array()                           # with a look: hollow -1..1, water's level (or NO_WATER), road 0..1
+	told.resize(W * W)
+	told.fill(Vector3.INF)
+	var floor_of := PackedFloat64Array()                       # what a road or a site's pad holds the ground down to, or INF
+	floor_of.resize(W * W)
+	floor_of.fill(INF)
 	for j in W:
 		for i in W:
 			var cx := x00 + (float(i) + 0.5) * FAR_CELL
@@ -1966,8 +1997,6 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 				for a in 3:
 					lo = minf(lo, hs[(j * 2 + b) * S + i * 2 + a])
 			var mid := hs[(j * 2 + 1) * S + i * 2 + 1]
-			var inside := i >= 1 and i <= K and j >= 1 and j <= K
-			# Colour only for the page's own cells; a neighbour's cell is here for its height alone.
 			var road_d := 99.0
 			var bed := 0.0
 			var capped := pad_lo[j * W + i] < lo
@@ -1987,12 +2016,19 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 			# A site's pad levels the field's cells to its own height (RegionSites, PADS.md), into a slope if need be.
 			lo = minf(lo, pad_lo[j * W + i])
 			top[j * W + i] = lo - FAR_SINK if capped else INF
-			if not inside:
-				continue
 			var c := VoxelOverworld._ring_colour(int(round(mid / VoxelOverworld.RING_STEP)), (cx + 1024.0) / 8.0 - 0.5, (cz + 1024.0) / 8.0 - 0.5, cols, haze, 0.0)
+			if is_instance_valid(look):
+				# What the page's own cells are told by (RegionPageField._page_material): the ground shader lays the cover from it.
+				var rn := j * 2 * S + S + i * 2 + 1
+				var hol := ((hs[rn - 1] + hs[rn + 1] + hs[rn - S] + hs[rn + S]) * 0.25 - mid) * FAR_CV
+				col[j * W + i] = Color(clampf(nv[RegionDesign.O_FOREST], 0.0, 1.0), clampf(nv[RegionDesign.O_DRY], 0.0, 1.0),
+					clampf(nv[RegionDesign.O_ROCK], 0.0, 1.0), clampf(nv[RegionDesign.O_MOSS], 0.0, 1.0))
+				var over_road := clampf((half_c - road_d) / FAR_CELL, 0.0, 1.0) * (0.9 if nv[RegionDesign.O_KIND] < 1.5 else 0.6)
+				told[j * W + i] = Vector3(clampf(hol, -1.0, 1.0), nv[RegionDesign.O_WATER], over_road)
+				var pad := pad_lo[j * W + i] + 0.5
+				floor_of[j * W + i] = minf(pad, bed) if road_d < half_c else pad
+				continue
 			c = c.lerp(wood, clampf(nv[RegionDesign.O_FOREST], 0.0, 1.0) * 0.85)
-			if is_instance_valid(look):       # cloud L looks: the biomes' hue at distance
-				c = look.far_tint(c, cx, cz, mid, mid > 140.0)
 			if road_d < half_c:
 				c = c.lerp(road, clampf((half_c - road_d) / FAR_CELL, 0.0, 1.0) * (0.9 if nv[RegionDesign.O_KIND] < 1.5 else 0.6))
 			var edge := nv[RegionDesign.O_EDGE]
@@ -2026,6 +2062,7 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 	var uv := PackedVector2Array()
 	var ix := PackedInt32Array()
 	var kind := Vector2(0, 2)
+	var uv2 := PackedVector2Array()
 	for j in range(1, K + 1):
 		for i in range(1, K + 1):
 			if is_nan(top[j * W + i]):
@@ -2033,10 +2070,33 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 			var x0 := x00 + float(i) * FAR_CELL
 			var z0 := z00 + float(j) * FAR_CELL
 			_far_quad(v, nr, x0, z0, cy[j * W + i], cy[j * W + i + 1], cy[(j + 1) * W + i + 1], cy[(j + 1) * W + i])
-			var c2 := col[j * W + i]
 			var b0 := v.size() - 4
-			cl.append_array(PackedColorArray([c2, c2, c2, c2]))
-			uv.append_array(PackedVector2Array([kind, kind, kind, kind]))
+			# Light and colour run on from cell to cell: with one of each to a cell a hill was a quilt of squares.
+			for k in 4:
+				var ci := i + (1 if k == 1 or k == 2 else 0)
+				var cj := j + (k >> 1)
+				nr[b0 + k] = _far_normal(hs, S, ci * 2, cj * 2)
+				if not is_instance_valid(look):
+					cl.append(_far_corner_colour(col, W, ci, cj))
+					uv.append(kind)
+					continue
+				var sc := Color(0, 0, 0, 0)
+				var st := Vector3.ZERO
+				var n := 0.0
+				var ground := hs[cj * 2 * S + ci * 2]
+				var level := RegionDesign.NO_WATER
+				var rise := ground                       # the ground as it lies there once its block is in
+				for q: int in [(cj - 1) * W + ci - 1, (cj - 1) * W + ci, cj * W + ci - 1, cj * W + ci]:
+					rise = minf(rise, floor_of[q])
+					if told[q].is_finite():
+						sc += col[q]
+						st += told[q]
+						level = maxf(level, told[q].y)
+						n += 1.0
+				cl.append(sc / n)
+				rise = maxf(rise, level) - v[b0 + k].y
+				uv.append(Vector2(st.x / n, FAR_KIND + clampf(rise, 0.0, FAR_RISE_MAX)))
+				uv2.append(Vector2(clampf(level - ground, -4.0, 4.0), st.z / n))
 			ix.append_array(PackedInt32Array([b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3]))
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
@@ -2044,6 +2104,8 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 	arrays[Mesh.ARRAY_NORMAL] = nr
 	arrays[Mesh.ARRAY_COLOR] = cl
 	arrays[Mesh.ARRAY_TEX_UV] = uv
+	if not uv2.is_empty():
+		arrays[Mesh.ARRAY_TEX_UV2] = uv2
 	arrays[Mesh.ARRAY_INDEX] = ix
 	return arrays
 
@@ -2570,6 +2632,36 @@ func _step_deck_body(b: Block, bg: Dictionary) -> void:
 	b.bodies.append(body)
 
 
+## Which blocks are shown, for the ground shader: past them the far ground rises from under the live ground to its own true
+## height, with its lakes at their level and its trees on it. One texel a block; Belorgard's square is always shown.
+var _shown_img: Image = null
+var _shown_tex: ImageTexture = null
+var _shown_rect := Rect2()
+
+func _shown_start() -> void:
+	_shown_rect = RegionGrid.page_rect(Vector2i.ZERO)
+	for p: Vector2i in open_pages:
+		_shown_rect = _shown_rect.merge(RegionGrid.page_rect(p))
+	_shown_img = Image.create_empty(int(_shown_rect.size.x / RegionGrid.BLOCK_M), int(_shown_rect.size.y / RegionGrid.BLOCK_M), false, Image.FORMAT_R8)
+	_shown_img.fill_rect(Rect2i(_shown_at(RegionGrid.page_rect(Vector2i.ZERO)), Vector2i.ONE * int(RegionGrid.PAGE_M / RegionGrid.BLOCK_M)), Color(1, 1, 1))
+	_shown_tex = ImageTexture.create_from_image(_shown_img)
+	_page_mat.set_shader_parameter(&"shown_map", _shown_tex)
+	_page_mat.set_shader_parameter(&"shown_rect", Vector3(_shown_rect.position.x, _shown_rect.position.y, RegionGrid.BLOCK_M))
+
+
+func _shown_at(r: Rect2) -> Vector2i:
+	return Vector2i(((r.position - _shown_rect.position) / RegionGrid.BLOCK_M).round())
+
+
+func _note_shown(b: Block, on: bool) -> void:
+	if _shown_tex == null:
+		return
+	var t0 := Time.get_ticks_usec()            # on the main thread, once as a block comes or goes, never by the frame
+	_shown_img.set_pixelv(_shown_at(b.rect), Color(1, 1, 1) if on else Color(0, 0, 0))
+	_shown_tex.update(_shown_img)
+	_note_step("_note_shown", Time.get_ticks_usec() - t0)
+
+
 func _step_show(b: Block) -> void:
 	b.root = b.out["root"]
 	add_child(b.root)
@@ -2598,6 +2690,8 @@ func _step_show_kids(b: Block, from: int) -> void:
 			break
 	if k < kids.size():
 		b.steps.push_front(_step_show_kids.bind(b, k))
+	else:
+		_note_shown(b, true)
 
 
 func _plan_free(b: Block) -> void:
@@ -2615,6 +2709,7 @@ func _plan_free(b: Block) -> void:
 
 
 func _step_hide(b: Block) -> void:
+	_note_shown(b, false)
 	for vname: String in b.trees:
 		overworld.remove_shadow_trees(vname, b.trees[vname])
 	if overworld.field_nodes != null:
