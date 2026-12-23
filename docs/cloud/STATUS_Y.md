@@ -250,3 +250,8 @@ As in session 4 (below in the log); besides: a merge with `one` needs `cloud_lin
 need in `rec` is there today: `kind` (`Theft`, `Arson`), `subkind`, `slot`, `victim`, `witnesses`, `identified`, `event`, `pos`; please keep those names. Missing: **`coin`**, which
   `steal_from_stall` writes into the record only after it was told. If the word reaches the captain later (`cloud-w-watch`), a second signal at that moment would let a chief hear of
   it when the town does. The villains' side is begun on `claude/cloud-y-villains-hear`.
+- **2026-12-23 ~06:35 UTC (session 6):** SP's five orders read. **V35: done** in session 4, `test_wild_places_change` 10/10 by clicks and keys, in `claude/cloud-y-country` `0e5656d7` (contained in `cloud-y-one`): den, wallow and grotto
+  change pack, purse, health or who comes at you, kept after F9. Begun, one worktree each: **A05** the hunt with bow and body (`claude/cloud-y-hunt`), **A96** the carved stone and **G143** a dark place that this world's
+  own law or war put there (`claude/cloud-y-stone`). G137 (a gauge of minutes between two things) is next; the count tool has most of it. In work since before: the evenings, the villains who hear of a theft.
+  **Scenic forms, live:** 24 forms on `claude/cloud-y-scenic2`; tried in the running country by keys on foot, in the saddle, by night and after F9 (`test_wild_scenic_stand`): on foot, by night and after a load every one tried so far holds; in the
+  saddle some approaches are still refused, being mended. The woods now leave a gap from the road to each form. Not READY.
