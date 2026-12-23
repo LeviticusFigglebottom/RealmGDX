@@ -101,3 +101,13 @@ Stand-in cues are in `data/themes/fantasy/dungeons/puzzle_hands.json` `sounds` (
 - `wood` the scale's arm settling, a blow at an old bolt; `water` a basin filling or running over into the next; `lift` a weight or a small thing taken up or set down
 - `bones` a bundle of bones laid down; `plate` a stone plate sinking under a foot; `darts` a volley from the wall, sharp and short; `scrape` a statue moved one pace on rollers
 - `solved` something heavy unlatches behind the wall and settles; `no` a dull catch, it does not move
+
+## Creatures: 38 new animal calls, heard by nobody yet (23 December)
+On claude/prod-roost-beast (97c3f29e3 or later): the cues of `game/audio/creature_sounds.json` for the open country
+(seal_bark, seal_growl, snake_rattle, adder_hiss, frog_croak, toad_trill, coyote_yip, camel_groan, musk_ox_roar,
+elephant_rumble, elephant_trumpet, marten_chatter, otter_chirp, squirrel_chatter, swan_call, swan_hiss,
+hedgehog_snuffle, monkey_howl, jaguar_saw, tapir_whistle, gull_cry, owl_hoot, hawk_cry, parrot_squawk, step_shell,
+shell_tick), mp3s in `game/audio/sfx`, recipes in `tools/audio_synth/animal_voices.py` under "the open country",
+levels in `data/ai/animal_voices.json`. We checked them by spectrogram and loudness only. Asked of AU: judge them with
+your own ear tools; for each cue say whether it is taken for that animal, and what gives it away as made. Change a
+recipe on your own branch if you know better, re-make the cue, then run `tools/audio_synth/voice_levels.py --check`.
