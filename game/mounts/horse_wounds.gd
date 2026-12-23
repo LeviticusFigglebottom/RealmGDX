@@ -18,6 +18,7 @@ const NEAR_M := 3.2               # further from her middle than this nothing is
 var hp := 1.0
 var ward := 0.0                   # what her barding keeps off (MountGear)
 var bad_bites := 0                # taken since she was badly hurt
+var by_teeth := false             # what she flinches from just now is a bite
 var _hb: HorseBody
 
 
@@ -77,7 +78,9 @@ func bite(damage: float, push: Vector3, point: Vector3) -> float:
 	hp -= lost
 	if badly():
 		bad_bites += 1
+	by_teeth = true                    # (her voice asks: a bite has a cry of its own)
 	_hb.struck(push, badly())
+	by_teeth = false
 	bitten.emit(lost, push, point)
 	return lost
 
