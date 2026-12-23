@@ -88,6 +88,9 @@ func _ensure_built() -> void:
 	_scroll = ScrollContainer.new()
 	_scroll.name = "BodyScroll"
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# The bar's room is always kept: text that wrapped to one line more beside the bar called it in, without it fitted and
+	# sent it away, without end, and the message queue ran full (the writing table: E on it ended the game).
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slot.add_child(_scroll)
@@ -143,6 +146,7 @@ func _ensure_built() -> void:
 	_choice_scroll = ScrollContainer.new()
 	_choice_scroll.name = "ChoiceScroll"
 	_choice_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_choice_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	_choice_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_choice_scroll.follow_focus = true
 	slot.add_child(_choice_scroll)
