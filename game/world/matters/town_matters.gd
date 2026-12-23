@@ -170,7 +170,7 @@ var _counted: Array[int] = []
 
 
 func _end(won: String) -> Dictionary:
-	var row := {"id": String(cur["id"]), "day": day, "won": won, "heard": int(cur["heard"]), "said": (cur["said"] as Dictionary).duplicate(), "worked": (cur["worked"] as Dictionary).duplicate(),
+	var row := {"id": String(cur["id"]), "day": day, "won": won, "heard": int(cur["heard"]) + int(bool(cur.get("told", false))), "said": (cur["said"] as Dictionary).duplicate(), "worked": (cur["worked"] as Dictionary).duplicate(),
 		"told": {}, "text": String(((matter(String(cur["id"])).get("ends", {}) as Dictionary).get(won, {}) as Dictionary).get("text", ""))}
 	past.append(row)
 	if past.size() > rule("kept"):
@@ -270,6 +270,14 @@ func would_sign(key: String, s: String) -> bool:
 	if m.is_empty() or key in [String((m["a"] as Dictionary)["key"]), String((m["b"] as Dictionary)["key"])]:
 		return false
 	return RealmRng.draw_chance(seed_v, RealmRng.hash_string(key) & 0x7fffffff, RealmRng.STREAM_QST_COMPLICATION, int(cur["began"]), 0, 0.5) == (s == "a")
+
+
+## Whom resident `key` holds with in the matter that is on ("a" or "b"; the two themselves with themselves).
+func holds_with(key: String) -> String:
+	for s: String in SIDES:
+		if String((matter(String(cur["id"]))[s] as Dictionary)["key"]) == key:
+			return s
+	return "a" if would_sign(key, "a") else "b"
 
 
 # ------------------------------------------------------------------ word brought to him
@@ -372,7 +380,7 @@ static func validate(d: Dictionary) -> Array[String]:
 			for k: String in ["a", "b", "a_you", "b_you"]:
 				if String(((m.get("after", {}) as Dictionary).get(s, {}) as Dictionary).get(k, "")) == "":
 					errs.append("%s: nobody speaks of it after %s won (%s)" % [id, s, k])
-		for t: Variant in m.get("talk", []):
+		for t: Variant in (m.get("talk", []) as Array) + ([m["hearing"]] if m.has("hearing") else []):
 			for l: Array in t:
 				var who := String((m.get(String(l[0]), {}) as Dictionary).get("name", ""))
 				if who == "" or ("%s: %s" % [who, l[1]]).length() > 48:

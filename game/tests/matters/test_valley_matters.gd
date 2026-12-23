@@ -13,6 +13,7 @@ extends SceneTree
 ##   VM9  a week later both sides speak of it in their own talk or at their stall, with him in it; once
 ##   VM10 the council's matter: a motion lies before the realm's council; the paper: names asked in the town's own talk
 ##   VM11 the evening before the vote he is told of the hearing, both stand at the hall's door, he may speak there
+##   VM13 (before VM10's paper) away from the square's places they quarrel near him; the town's talk names who and what
 ##   VM12 the names turned the vote: the same council without them votes the other way or by fewer
 ##   godot --headless --path game --script res://tests/matters/test_valley_matters.gd              # VM1-VM8
 ##   godot --headless --path game --script res://tests/matters/test_valley_matters_2.gd            # VM9-VM12
@@ -285,8 +286,32 @@ func _run_two() -> void:
 	for e: Dictionary in t.advance({"seed": 11, "day": _day(), "bands": {}, "situations": [], "motions": {}, "closed": {}, "can_table": ["lower_tariff"]}):
 		if e.has("began"):
 			vm._began(v.session, t, c)
-	t.cur["heard"] = 1
 	var mid_id := String(t.cur.get("motion", ""))
+
+	# VM13
+	LJ.stand(v, Vector3(6.0, 0.0, 9.0))                     # by the well side of the green, away from the square's places
+	vm._cool = 0.0
+	var near := await _until(func() -> bool: return String(vm.state()["phase"]) == "linger", 150.0)
+	var at2: Array = vm.state()["spot"]
+	var off := Vector2(6.0, 9.0).distance_to((at2[0] + at2[1]) * 0.5) if at2.size() == 2 else -1.0
+	vm._let_go(v)
+	var open_line := ""
+	var folk := ""
+	for a: ValleyResidents.Agent in res.agents:
+		if folk != "" or not (a.key in ["rowan_ash", "odile_vane", "edyth_barrow", "marta_quillfeather"]):
+			continue
+		talk.talking_key = a.key
+		if talk.talk_to(talk._person_for({"key": a.key, "name": a.speaker, "role": String(a.person.get("role", "")), "age": a.age})).is_empty():
+			continue
+		for l: Dictionary in talk.last_response.get("lines", []):
+			if String(l.get("kind", "")) == "matters":
+				open_line = String(l["text"])
+		talk.choose("matters:folk")
+		var fl: Array = talk.last_response.get("lines", [])
+		folk = String((fl[0] as Dictionary)["text"]) if not fl.is_empty() else ""
+		talk.close()
+	_ok("VM13", near and off > 0.0 and off < 9.0 and open_line.contains("Vela and Torwald") and folk.contains("toll") and folk.contains("I hold with"), "they have it out near where he is; anyone he asks says who, over what, and whom they side with", ["%.1f m" % off, open_line, folk])
+	t.cur["heard"] = 1
 	var lean0 := c.ledger().leaning(fid, mid_id)
 	var side := "a" if lean0.x <= lean0.y else "b"          # he takes up the side that would lose
 	var took: Dictionary = vm.act(v, "work:" + side)

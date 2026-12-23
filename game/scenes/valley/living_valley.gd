@@ -3665,7 +3665,9 @@ func _mount_ai_stack(force_visuals: bool = false) -> void:
 	if ai_director.residents != null and session != null and session.deeds != null:
 		var dl: ValleyDeeds = session.deeds
 		var sl := local_slot
-		ai_director.residents.town_line_fn = func(key: String, max_chars: int) -> String: return dl.town_bark(sl, key, max_chars)
+		ai_director.residents.town_line_fn = func(key: String, max_chars: int) -> String:
+			var mb := ValleyMatters.town_bark(self, key, max_chars)  # cloud MQ: the town's quarrel, in passing
+			return mb if mb != "" else dl.town_bark(sl, key, max_chars)
 	# Cloud X voice: the residents and road people speak through the session's LineMemory (no line twice in a day),
 	# by the weather.
 	if ai_director.gate != null and session != null:

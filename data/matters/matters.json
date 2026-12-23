@@ -2,7 +2,7 @@
   "schema": "realm-matters/1",
   "doc": "What the town quarrels about (docs/cloud/mq/DRAWN_IN.md). A matter is one true thing with two sides. 'ground' is what must be true in the Chronicle or the council; 'a' and 'b' are residents (data/ai/belorgard_residents.json keys). 'talk' is what is overheard, line and answer, at most 'Name: ' + the line = 48 letters. Words may claim only what the effects do.",
   "rules": {"decide_days": 6, "rest_days": 5, "after_days": 7, "effect_days": 14, "first_day": 1, "from_hour": 9, "to_hour": 17, "kept": 12,
-    "lean": 2, "weight": {"word": [1, 2, 3], "work": 4}, "sway": {"word": [4, 8, 12], "work": 20}, "hearing_from": 17, "hearing_to": 22, "news_days": 3, "runner_not": ["guard", "tavernkeep", "noble"]},
+    "lean": 2, "weight": {"word": [1, 2, 3], "work": 4}, "sway": {"word": [4, 8, 12], "work": 20}, "hearing_from": 17, "hearing_to": 22, "news_days": 3, "hear_times": 2, "hear_gap_days": 2, "runner_not": ["guard", "tavernkeep", "noble"]},
   "words": {
     "prompt": "Put in a word with {a} and {b}",
     "subtitle": "{a} and {b}",
@@ -22,6 +22,8 @@
     "names_count": "That makes {n} of the {need} {who} needs.",
     "names_full": "That is the last name {who} needed. The council will read it.",
     "days": "It is settled in {n} days.", "tomorrow": "It is settled tomorrow.", "today": "It is settled today.",
+    "folk_open": ["{a} and {b} are at odds again. {Title}, this time.", "You'll have heard {a} and {b}. No? {Title}. You will.", "Mind {a} and {b}, they're not speaking. {Title}."],
+    "folk_row": "What is it between {a} and {b}?", "folk_holds": "I hold with {who}, myself. {when}", "folk_barks": ["{a} and {b}, at it again.", "{who} has the right of it."],
     "about_row": "What is it between you and {other}?", "side_row": "I'll speak up for you.", "side_said": "{who} nods. \"I'll not forget it.\"",
     "rumour": "{a} and {b} are at odds over {title}.",
     "fact_when": "Settled", "fact_money": "Your coin", "fact_grain": "Your grain", "fact_council": "The council",
@@ -111,6 +113,7 @@
         [["a", "I weave six days. The seventh's the toll."], ["b", "That toll walks the road at night."], ["a", "Walks it, or sits in the Flagon?"], ["b", "Come out with us once and see."]],
         [["b", "Drop the toll and I drop two men."], ["a", "Drop the men, then. I'll buy a dog."], ["b", "Bandits like dogs."], ["a", "Bandits don't come every market day."]]
       ],
+      "hearing": [["a", "Lower it, and you'll see more stalls."], ["b", "Lower it, and you'll see more thieves."], ["a", "The weavers pay for your boots, Captain."], ["b", "And my boots walk past their doors."]],
       "about": "The realm's council is to vote on the toll the stalls pay. Vela wants it lowered; everything on the stalls would cost less for a month. Torwald says the toll is what pays for men on the road. The notables of the council decide it at their next sitting. They do listen to names on a paper.",
       "work": {
         "a": {"label": "Take round Vela's paper for names", "do": "names", "need": 3, "text": "Vela rolls it up small. \"Three names. People who mean it, mind. Not Harl.\""},
@@ -133,6 +136,7 @@
         [["a", "My lads have one cloak between two."], ["b", "And I have one purse for ten taxes."], ["a", "It's your carts they walk beside."], ["b", "It's my coin they walk on."]],
         [["b", "Pay them more and for what?"], ["a", "For going out at all, some nights."], ["b", "I'm grateful. I'm still not paying."], ["a", "Say that to Lyra. She's on tonight."]]
       ],
+      "hearing": [["a", "Pay them, and they'll walk at night."], ["b", "And who pays when the traders leave?"], ["a", "Nobody leaves by a road they fear."], ["b", "You talk well for a man with a sword."]],
       "about": "The realm's council is to vote on more pay for the road-watch. Torwald says men who are paid stay, and men who stay know the road. Maelis says every coin of it comes off a trader's cart in the end. The notables of the council decide it at their next sitting. They do listen to names on a paper.",
       "work": {
         "a": {"label": "Take round Torwald's paper for names", "do": "names", "need": 3, "text": "It is a short paper. \"Three names. I'd ask them myself, but they'd say yes to the sword.\""},

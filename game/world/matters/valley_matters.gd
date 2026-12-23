@@ -18,6 +18,9 @@ const PREFIX := "matters:"
 const HOLD := {"matters": true}
 const POLL_S := 1.0
 const CALL_M := 42.0             # he is this near the square: they go there
+const NEAR_M := 9.0              # the square's own places when he is this near them
+const ASIDE_M := 6.5             # else they stop this far from him
+const TOWN_M := 45.0             # ... while he is in the town
 const LEAVE_M := 65.0            # farther than this: they give it up for now
 const FETCH_M := 260.0           # nobody is called from farther off
 const UNSEEN_M := 75.0           # farther from him than this nobody sees them walk: whoever comes from beyond is on his way already
@@ -54,6 +57,7 @@ var _pair: Array[Walker] = []            # [a, b] while they are at it
 var _spot: Array[Vector2] = []           # where a and b stand
 var _phase := ""                         # "" | gather | wait | talk | linger
 var _hearing := false
+var _moved := 0                          # how often they went after him, this time
 var _t := 0.0
 var _line := 0
 var _lines: Array = []
@@ -142,7 +146,7 @@ func sync(lv: Node) -> Array:
 	if not t.cur.is_empty() and String(t.cur["motion"]) != "" and c != null and c.sits_in_days() == 1 and int(t.cur.get("called", -1)) != today:
 		t.cur["called"] = today
 		for k in SaveGame.SHARED_SECTION:
-			if t.involved(k) or (k == _slot(lv) and int(t.cur["heard"]) > 0):
+			if t.involved(k) or (k == _slot(lv) and (int(t.cur["heard"]) > 0 or bool(t.cur.get("told", false)))):
 				t.add_news(k, "sits", String(t.cur["id"]))
 	return out
 
@@ -222,7 +226,8 @@ func hearing_now(lv: Node) -> bool:
 		and _hour(lv) >= float(TownMatters.rule("hearing_from")) and _hour(lv) < float(TownMatters.rule("hearing_to"))
 
 
-## The two places they stand: the hall's door for the hearing, else the pair of places on the square nearest to him.
+## The two places they stand: the hall's door for the hearing, else the pair of places on the square when he is beside it, else a
+## few steps from where he is: a quarrel is heard in passing, not looked for.
 func _places(lv: Node, res: ValleyResidents, hearing: bool) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	if hearing:
@@ -243,6 +248,19 @@ func _places(lv: Node, res: ValleyResidents, hearing: bool) -> Array[Vector2]:
 		if d < best:
 			best = d
 			out.assign([p, q])
+	if best > NEAR_M:
+		var me := _player(lv)
+		var town := res.places.zone_origin("market") - me
+		if town.length() > TOWN_M:
+			return []
+		for deg: float in [0.0, 50.0, -50.0, 100.0, -100.0, 150.0]:
+			var mid := me + (town.normalized() if town.length() > 1.0 else Vector2.RIGHT).rotated(deg_to_rad(deg)) * ASIDE_M
+			var side := (mid - me).normalized().orthogonal() * 0.6
+			if WalkRound.outside(mid + side).distance_to(mid + side) < 0.05 and WalkRound.outside(mid - side).distance_to(mid - side) < 0.05 \
+					and res.nav.box_index_at(mid + side, 0.4) < 0 and res.nav.box_index_at(mid - side, 0.4) < 0 \
+					and absf(res.places.ground_y(mid) - res.places.ground_y(me)) < 1.2:
+				out.assign([mid + side, mid - side])
+				break
 	return out
 
 
@@ -256,7 +274,7 @@ func _call_pair(lv: Node) -> void:
 	if hearing:
 		if int(t.cur.get("heard_at_hall", -1)) == t.day:
 			return
-	elif int(t.cur["talked_day"]) == t.day or h < float(TownMatters.rule("from_hour")) or h >= float(TownMatters.rule("to_hour")):
+	elif int(t.cur["heard"]) >= TownMatters.rule("hear_times") or (int(t.cur["talked_day"]) >= 0 and t.day < int(t.cur["talked_day"]) + TownMatters.rule("hear_gap_days")) or h < float(TownMatters.rule("from_hour")) or h >= float(TownMatters.rule("to_hour")):
 		return
 	var at := _places(lv, res, hearing)
 	if at.size() != 2 or _player(lv).distance_to((at[0] + at[1]) * 0.5) > CALL_M:
@@ -277,7 +295,8 @@ func _call_pair(lv: Node) -> void:
 	_phase = "gather"
 	_t = 0.0
 	var talks: Array = m["talk"]
-	_lines = talks[posmod(t.day, talks.size())]
+	_lines = m["hearing"] if hearing and m.has("hearing") else talks[posmod(t.count + int(t.cur["heard"]), talks.size())]
+	_moved = 0
 	_line = 0
 
 
@@ -405,6 +424,17 @@ func _tick_pair(lv: Node, dt: float) -> void:
 			if me.distance_to(mid) <= HEAR_M:
 				_phase = "talk"
 				_t = LINE_S
+			elif _t > 6.0 and _moved < 3 and not _hearing and me.distance_to(mid) > HEAR_M + 4.0:
+				var at := _places(lv, res, false)        # he has gone on: so do they, still at it
+				_moved += 1
+				_t = 0.0
+				if at.size() == 2:
+					_spot = at
+					for k in 2:
+						_pair[k].goal = at[k]
+						_pair[k].path = PackedVector2Array()
+						_pair[k].i = 0
+					_phase = "gather"
 			elif _t > WAIT_S:
 				_let_go(lv)
 				_cool = COOL_S
@@ -814,7 +844,7 @@ static func _of_talk(talk: Object) -> ValleyMatters:
 
 
 ## ValleyTalk._decorate: a word about a matter a week old; for the two of one that he has heard, "what is it between you";
-## for the rest, the paper he carries.
+## for the rest, who is at odds and whom they hold with, and the paper he carries.
 static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening: bool) -> Dictionary:
 	var vm := _of_talk(talk)
 	if vm == null or bool(out.get("closed", false)):
@@ -833,8 +863,49 @@ static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening: bool
 			lines.append({"who": npc, "text": String(al["text"]), "kind": "matters"})
 			out["lines"] = lines
 			vm.log.append({"day": t.day, "what": "after", "id": String(al["id"]), "yours": bool(al["yours"])})
+		elif not t.cur.is_empty() and not vm._folk_said.has(_folk_key(t, key)) and _side_of(t, key) == "":
+			vm._folk_said[_folk_key(t, key)] = true
+			t.cur["told"] = true
+			var says: Array = (TownMatters.data()["words"] as Dictionary)["folk_open"]
+			var ls: Array = out.get("lines", [])
+			ls.append({"who": npc, "text": String(says[posmod(key.hash(), says.size())]).format(_folk_args(t, key)), "kind": "matters"})
+			out["lines"] = ls
+			vm.log.append({"day": t.day, "what": "folk", "id": String(t.cur["id"]), "key": key})
 	out["menu"] = _with_rows(lv, out.get("menu", []), key, false)
 	return out
+
+
+var _folk_said: Dictionary = {}          # who has brought up which matter to him (once each)
+
+
+static func _folk_key(t: TownMatters, key: String) -> String:
+	return "%s:%d:%s" % [String(t.cur["id"]), int(t.cur["began"]), key]
+
+
+## "a" or "b" when `key` is one of the two, else "".
+static func _side_of(t: TownMatters, key: String) -> String:
+	for s: String in TownMatters.SIDES:
+		if String((TownMatters.matter(String(t.cur["id"]))[s] as Dictionary)["key"]) == key:
+			return s
+	return ""
+
+
+static func _folk_args(t: TownMatters, key: String) -> Dictionary:
+	var args := names(String(t.cur["id"]))
+	args["Title"] = _cap(String(args["title"]))
+	args["who"] = String((TownMatters.matter(String(t.cur["id"]))[t.holds_with(key)] as Dictionary)["name"])
+	args["when"] = when_text(t)
+	return args
+
+
+## A word in passing about the matter that is on, for the residents' own barks ("" when none is on or it is too long).
+static func town_bark(lv: Node, key: String, max_chars: int) -> String:
+	var t := _tm(lv)
+	if t == null or t.cur.is_empty() or _side_of(t, key) != "" or posmod(t.day + key.hash(), 3) != 0:
+		return ""
+	var says: Array = (TownMatters.data()["words"] as Dictionary)["folk_barks"]
+	var out := String(says[posmod(key.hash() + t.day, says.size())]).format(_folk_args(t, key))
+	return out if out.length() <= max_chars else ""
 
 
 static func _with_rows(lv: Node, menu_in: Array, key: String, about: bool) -> Array:
@@ -844,7 +915,7 @@ static func _with_rows(lv: Node, menu_in: Array, key: String, about: bool) -> Ar
 	if not t.cur.is_empty():
 		var m := TownMatters.matter(String(t.cur["id"]))
 		for s: String in TownMatters.SIDES:
-			if String((m[s] as Dictionary)["key"]) != key or (int(t.cur["heard"]) == 0 and not t.involved(slot)):
+			if String((m[s] as Dictionary)["key"]) != key:
 				continue
 			if not about:
 				rows.append({"id": PREFIX + "about", "label": TownMatters.word("about_row", {"other": (m[TownMatters.other(s)] as Dictionary)["name"]})})
@@ -853,6 +924,8 @@ static func _with_rows(lv: Node, menu_in: Array, key: String, about: bool) -> Ar
 				rows.append({"id": PREFIX + "side:" + s, "label": TownMatters.word("side_row")})
 			if work_refused(lv, s) == "":
 				rows.append({"id": PREFIX + "work:" + s, "label": String(((m["work"] as Dictionary)[s] as Dictionary)["label"])})
+		if _side_of(t, key) == "" and not about:
+			rows.append({"id": PREFIX + "folk", "label": TownMatters.word("folk_row", names(String(t.cur["id"])))})
 		var task := t.task_of(slot)
 		if task != "" and not (t.cur["worked"] as Dictionary).has(str(slot)) and not (key in t.names_on(slot)) and not (key in t.asked(slot)) \
 				and key != String((m["a"] as Dictionary)["key"]) and key != String((m["b"] as Dictionary)["key"]):
@@ -889,6 +962,8 @@ static func talk_choice(talk: Object, choice: String) -> Dictionary:
 	var text := ""
 	if what == "about":
 		text = String(m["about"]) + " " + when_text(t)
+	elif what == "folk":
+		text = String(m["about"]) + " " + TownMatters.word("folk_holds", _folk_args(t, key))
 	elif what == "name":
 		text = vm.ask_name(lv, key)
 	else:
