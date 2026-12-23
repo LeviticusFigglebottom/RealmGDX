@@ -318,7 +318,12 @@ static func _news(w: Dictionary, facts: Dictionary, v: Dictionary) -> String:
 	if float(facts.get("famine_near", 0.0)) > 0.0:
 		parts.append(WildEncounterDirector.fill(String(w.get("news_famine", "")), v))
 	if parts.is_empty():
-		parts.append(String(w.get("news_peace", "")) if float(facts.get("war", 0.0)) <= 0.0 else String(w.get("news_none", "")))
+		var key := "news_none" if float(facts.get("war", 0.0)) > 0.0 else "news_peace"
+		if float(facts.get("wild_world", 0.0)) >= 0.99:
+			key = "news_wild"                      # peace is not the news where the wild is at its worst (cloud PR)
+		elif key == "news_peace" and float(facts.get("war_elsewhere", 0.0)) > 0.0:
+			key = "news_far_war"
+		parts.append(String(w.get(key, "")))
 	return " ".join(PackedStringArray(parts))
 
 

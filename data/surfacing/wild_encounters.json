@@ -69,6 +69,8 @@
     "fight_fled": "You leave the fight behind you on {road}.",
     "news_war": "They speak of {realm} at war with {enemy}.",
     "news_peace": "They say the realms are at peace, for now.",
+    "news_far_war": "They say there is fighting, but not here, not yet.",
+    "news_wild": "They passed two farms with no smoke and no dogs. They did not stop to ask.",
     "news_famine": "They say {place} is starving.",
     "news_none": "They have no news worth the telling.",
     "night": "night",

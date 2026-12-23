@@ -261,6 +261,7 @@
       "share": "0..1, the part of the held towns this town's realm holds",
       "wars": "wars the town's realm is in",
       "wild": "0..4, monsters.pressure",
+      "dread": "true where the wild is at its worst or the dead walk",
       "undead": "0..3",
       "bandits": "0..3",
       "cults": "0..3",

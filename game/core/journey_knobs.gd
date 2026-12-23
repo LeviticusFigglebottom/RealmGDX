@@ -377,8 +377,8 @@ static func prologue_years(schema_config: Object) -> int:
 	return clampi(int(v), 0, 300)
 
 
-## A world whose rules say wars are frequent opens on one (cloud PR: "A dozen feuding lords" opened at peace in half its
-## worlds): history runs on, a month at a time and WAR_WAIT_MONTHS at most, until the realm of the first town is at war;
+## A world whose rules say wars are frequent opens on one (cloud PR: in half the seeds of "A dozen feuding lords" the
+## player's own realm was at peace): history runs on, a month at a time and WAR_WAIT_MONTHS at most, until the realm of the first town is at war;
 ## when it never is, until any two realms are. `ch` is the grown Chronicle. Returns the months waited.
 const WAR_WAIT_MONTHS := 36
 

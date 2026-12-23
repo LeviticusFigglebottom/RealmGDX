@@ -84,6 +84,7 @@ static func facts(realms: int, realm: Dictionary, held: int, ov: Dictionary) -> 
 		"realms": realms, "realms_said": NUMBERS[realms] if realms < NUMBERS.size() else "a score of", "share": snappedf(share, 0.01), "wars": int(realm.get("wars", 0)),
 		"magic": String(ov.get("magic.legality", "culture")), "climate": String(ov.get("world.climate", "temperate"))}
 	out.merge(levels(ov))
+	out["dread"] = int(out["wild"]) >= 4 or int(out["undead"]) >= 3   # theme-lint: ok (a level, not shown)
 	return out
 
 
