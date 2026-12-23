@@ -1335,7 +1335,9 @@ func _fit_low() -> bool:
 		return false
 	# (once as it begins, once more shortly before the edge is live: by then the body's own turn for the blow is all there)
 	var late := fsm.clip_t > float((style.clip(fsm.clip).active as Array)[0]) * 0.6
-	var key := "%d|%s|%s|%s" % [fsm.swing_id, fsm.clip, fsm.heavy, late]
+	# (one still held is heavy by the time it falls: measured as the blow it will be)
+	var will := fsm.heavy or fsm.hold >= ActionFSM.HOLD_T
+	var key := "%d|%s|%s|%s" % [fsm.swing_id, fsm.clip, will, late]
 	if key == _low_key:
 		return false
 	var had := anim.low_left(fsm.clip_t) + anim.strike_fit_off
@@ -1350,6 +1352,8 @@ func _fit_low() -> bool:
 	var was := fsm.state
 	var fade := anim._xfade
 	var full := anim.strike_low
+	var was_heavy := fsm.heavy
+	fsm.heavy = will
 	_edge_planning = true
 	fsm.state = ActionFSM.State.ACTIVE
 	anim._xfade = 0.0
@@ -1372,6 +1376,7 @@ func _fit_low() -> bool:
 			cut = true
 		fit.append(k)
 	fsm.state = was
+	fsm.heavy = was_heavy
 	anim._xfade = fade
 	fsm.clip_t = ct
 	_edge_planning = false
