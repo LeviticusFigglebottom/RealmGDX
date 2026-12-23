@@ -976,9 +976,8 @@ func _build_biomes() -> Dictionary:
 
 ## Overlay biomes (inputs.overlays) laid over their hosts, one ragged patch each: whether one comes is a draw against
 ## OVERLAY_P x biomes.overlay_rate cubed (none at 0, now and then a wide valley has one at 1, nearly every valley one or
-## two at 2). A patch keeps out of the basin's reach and off the bounds. A valley of the usual size has no room for a full
-## patch between the two: over 1 the patch is made to fit, up to 1 it stays away, as it did before the rule was read.
-## Returns the new count of biomes.
+## two at 2); some have a chance of their own (rules biomes.overlay_p: a desert mostly has its oasis). A patch keeps out of the
+## basin's reach and off the bounds, and is made to fit between the two. Returns the new count of biomes.
 const OVERLAY_P := 0.12
 const OVERLAY_KEY := 40                # this draw's keys in the biome stream
 
@@ -988,6 +987,7 @@ func _lay_overlays(win: PackedInt32Array, k: int, all: bool, enabled: Array, use
 		return k
 	var taken := {}                        # node -> overlay index
 	var come: Array = []
+	var own_p: Dictionary = (rules["biomes"] as Dictionary).get("overlay_p", {})
 	var clear_m := basin_half * float((rules["biomes"] as Dictionary)["basin_reach_frac"]) + 80.0
 	for oi in (_overlays as Array).size():
 		var ov: Dictionary = _overlays[oi]
@@ -995,7 +995,7 @@ func _lay_overlays(win: PackedInt32Array, k: int, all: bool, enabled: Array, use
 		if bool(ov.get("asked", false)) and rate <= 1.0:
 			continue
 		var w := clampf(float(user_w.get(id, 1.0)), 0.0, 10.0)
-		if (not all and not enabled.has(id)) or _f01(RealmRng.STREAM_WG_BIOMES, OVERLAY_KEY, oi) >= OVERLAY_P * rate * rate * rate * w:
+		if (not all and not enabled.has(id)) or _f01(RealmRng.STREAM_WG_BIOMES, OVERLAY_KEY, oi) >= float(own_p.get(id, OVERLAY_P)) * rate * rate * rate * w:
 			continue
 		var hosts: Array = ov["hosts"]
 		var host_ok := PackedByteArray()
@@ -1003,7 +1003,7 @@ func _lay_overlays(win: PackedInt32Array, k: int, all: bool, enabled: Array, use
 			host_ok.append(1 if hosts.has("*") or hosts.has(String(sel_defs[si]["id"])) else 0)
 		var want := int(ceilf(maxf(float(ov["max_share"]), 0.035) * float(n * n)))
 		var reach := sqrt(float(want) / 3.14159265) * cell
-		if rate > 1.0 and reach > (half - clear_m) * 0.34:
+		if reach > (half - clear_m) * 0.34:
 			reach = maxf((half - clear_m) * 0.34, 60.0)
 			want = int(3.14159265 * reach * reach / (cell * cell))
 		var fray := LatticeNoise.new(seed, RealmRng.STREAM_WG_BIOMES, OVERLAY_KEY + 1 + oi, half, 160.0)
