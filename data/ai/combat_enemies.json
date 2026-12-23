@@ -143,7 +143,7 @@
       "pattern": ["bow_loose"],
       "attacks": [
         {"id": "bow_loose", "windup_s": 1.0, "active_s": 0.1, "recover_s": 0.9, "token": "ranged", "projectile": true, "doc": "visible draw; the arrow is a real projectile that can be dodged sideways; recover is the reload"},
-        {"id": "kick", "windup_s": 0.5, "active_s": 0.12, "recover_s": 0.7, "token": "melee", "trigger": "a player within kick_within_m"}
+        {"id": "kick", "windup_s": 0.5, "active_s": 0.12, "recover_s": 0.7, "token": "melee", "trigger": "a player within kick_within_m"}, {"id": "stab", "windup_s": 0.55, "active_s": 0.12, "recover_s": 0.8, "token": "melee", "trigger": "his quiver is empty: he has drawn his knife"}
       ]
     },
     {

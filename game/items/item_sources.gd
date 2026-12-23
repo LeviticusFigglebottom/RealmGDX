@@ -96,6 +96,9 @@ static func shop_plan(keeper: String, place: int, week: int, seed_val: int, popu
 		var book := _find(seed_val, place, 900 + week * 997, f["of"], int(f["pct"][size_of(population)]))
 		if book != "":
 			out.append({"base": book, "opts": {}, "salt": 900})
+	for id: String in k.get("always", []):
+		if not out.any(func(o: Dictionary) -> bool: return String(o["base"]) == id):
+			out.append({"base": id, "opts": {}, "salt": 950 + (k["always"] as Array).find(id)})
 	return out
 
 
@@ -120,13 +123,13 @@ static func shots_for(weapon_id: String) -> String:
 
 
 ## All that is on a fallen fighter: what he fought with, his shield, and what his pack and body hold.
-static func foe_plan(archetype: String, tier: String, shield_kind: String, foe: int, seed_val: int, kind := "bandit") -> Array:
+static func foe_plan(archetype: String, tier: String, shield_kind: String, foe: int, seed_val: int, kind := "bandit", shots := -1) -> Array:
 	var out: Array = []
 	var wid := foe_weapon(archetype, foe, seed_val)
 	if wid != "":
 		out.append({"base": wid, "opts": {"tier": tier, "worn": float(_draw(seed_val, foe, 2, 0, 5, 60)) / 100.0, "focus": archetype == "spell_staff"}, "salt": 0})
 	if archetype == "recurve_bow":
-		out.append({"base": shots_for(wid), "opts": {"left": _draw(seed_val, foe, 6, 0, 3, 11)}, "salt": 1})      # what he had not shot yet
+		out.append({"base": shots_for(wid), "opts": {"left": shots if shots >= 0 else _draw(seed_val, foe, 6, 0, 3, 11)}, "salt": 1})      # what he had not shot yet
 	if shield_kind != "":
 		out.append({"base": String(WeaponLoadoutController.SHIELD_KIND_DEFAULT_ID.get(shield_kind, "shd.round")), "opts": {"worn": float(_draw(seed_val, foe, 3, 0, 10, 60)) / 100.0}, "salt": 2})
 	var rows: Array = (doc()["on_a_body"] as Dictionary).get(kind, [])
