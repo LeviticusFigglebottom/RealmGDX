@@ -149,9 +149,31 @@ func _climates(ow: VoxelOverworld) -> void:
 			var v := key.get_slice("|", 2)
 			kinds[v] = int(kinds.get(v, 0)) + (buckets[key] as Array).size()
 			for xf: Transform3D in buckets[key]:
-				at[xf.origin] = true
+				at[xf.origin] = ow.bank.is_tree(v)
 		return [at, kinds]
 	var mild: Array = stand.call("", "")
+	# How many low plants stand in the foot of a tree of their own land: none may.
+	var trampled := func(at: Dictionary) -> int:
+		var feet := {}
+		for q: Vector3 in at:
+			if bool(at[q]):
+				feet[Vector2i(int(floor(q.x / 2.0)), int(floor(q.z / 2.0)))] = feet.get(Vector2i(int(floor(q.x / 2.0)), int(floor(q.z / 2.0))), []) + [q]
+		var n0 := 0
+		for q: Vector3 in at:
+			if bool(at[q]):
+				continue
+			for i in 9:
+				var near: Array = feet.get(Vector2i(int(floor(q.x / 2.0)) + i % 3 - 1, int(floor(q.z / 2.0)) + i / 3 - 1), [])
+				if near.any(func(t: Vector3) -> bool: return Vector2(t.x - q.x, t.z - q.z).length() < VoxelOverworld.FOOT_M - 0.1):
+					n0 += 1
+					break
+		return n0
+	var spoilt: Dictionary = (mild[0] as Dictionary).duplicate()
+	for q0: Vector3 in mild[0]:
+		if bool(mild[0][q0]):
+			spoilt[q0 + Vector3(0.5, 0.0, 0.0)] = false
+			break
+	_ok(int(trampled.call(mild[0])) == 0 and int(trampled.call(spoilt)) == 1, "A2 no low plant in a tree's foot (%d), and one set there is found (%d)" % [trampled.call(mild[0]), trampled.call(spoilt)])
 	var table: Dictionary = data.get("home_as", {})
 	_ok(table.size() == 9 and (mild[0] as Dictionary).size() > 5000, "A2 nine lands over %d plants" % [(mild[0] as Dictionary).size()])
 	for land: String in table:
@@ -162,11 +184,13 @@ func _climates(ow: VoxelOverworld) -> void:
 		var other := (got[0] as Dictionary).keys().filter(func(at: Vector3) -> bool: return not (mild[0] as Dictionary).has(at))
 		var strange := other.filter(func(at: Vector3) -> bool: return not (mild[0] as Dictionary).keys().any(func(m: Vector3) -> bool: return Vector2(m.x - at.x, m.z - at.z).length() < VoxelOverworld.FOOT_M + 0.1))      # both are set on the 1/16 m lattice after they are drawn
 		var n := (got[0] as Dictionary).size()
-		_ok((got[0] as Dictionary) == (mild[0] as Dictionary) if not gaps else (n < (mild[0] as Dictionary).size() and strange.is_empty()), "A2 %s: every plant stands where the temperate one does (%d of %d, %d in a tree's foot)" % [land, n, (mild[0] as Dictionary).size(), other.size()])
+		var same: bool = n == (mild[0] as Dictionary).size() and other.is_empty()       # (what is a tree there may be none here)
+		_ok(same if not gaps else (n < (mild[0] as Dictionary).size() and strange.is_empty()), "A2 %s: nothing stands where the temperate land has no room (%d plants for %d; %d took the room of a tree that is not there, %d without a reason)" % [land, n, (mild[0] as Dictionary).size(), other.size() - strange.size(), strange.size()])
+		_ok(int(trampled.call(got[0])) == 0, "A2 %s: no low plant in a tree's foot (%d)" % [land, trampled.call(got[0])])
 		print("     %s %s; also temperate: %s" % [land, got[1], left])
 		for v3: String in got[1]:
 			_ok(data["variants"].has(v3) or v3 in ["pine_a", "pine_b", "birch_a", "oak_a", "oak_b", "rocks", "thicket", "deadfall"], "A2 %s is grown" % v3)
-	_ok((stand.call("savanna", "oak_a")[0] as Dictionary) != (mild[0] as Dictionary), "A2 ... and a climate that forgets the oak is caught")
+	_ok((stand.call("savanna", "oak_a")[0] as Dictionary).size() != (stand.call("savanna", "")[0] as Dictionary).size(), "A2 ... and a climate that forgets the oak is caught")
 	ow.home_flora = was
 
 

@@ -27,6 +27,13 @@ const SQUARE_C := Vector2(0.5, -7.0)
 const SQUARE_R := Vector2(20.5, 17.5)
 const TOWN_R := 62.0
 
+## How a cell is drawn and walked on (tiles_r, cell_r; the kernel writes and reads the same numbers). Ask for the one that is meant: when
+## natural ground came to bend, everything that had read "not 0" as a road took the whole land for one.
+const LIES_STEPPED := 0                  # its own height: paving, pads, water
+const LIES_WAY := 1                      # a way's smooth grade
+const LIES_BENT := 2                     # natural ground on the bend (bend_nodes)
+const LIES_BENT_ROCK := 3                # ... and bare rock, in planes
+
 # Material ids (cell byte = id * 4 + shade).
 ## COBBLE / COBBLE_Z are setts with the long side along x / z; their shade is a state (0 plain, 1 wheel line,
 ## 2 mossy, 3 sooty) that voxel_terrain.gdshader draws. FLAG and KERB use state 2 for moss.
@@ -482,7 +489,7 @@ var bent := PackedByteArray()            # (N x N) cell_bends of every cell, fro
 
 ## The bend's cell flag for a material off pads and water: 2 it slopes, 3 bare rock, 0 it keeps its steps.
 static func bend_flag(mat: int) -> int:
-	return 3 if mat == int(Mat.ROCK) else (2 if BENDS.has(mat) else 0)
+	return LIES_BENT_ROCK if mat == int(Mat.ROCK) else (LIES_BENT if BENDS.has(mat) else LIES_STEPPED)
 
 
 ## 0..1 by a node's place in the world (cells): the same on both sides of a page's border and in the kernel.
@@ -527,10 +534,10 @@ func bend_nodes_gd() -> PackedFloat32Array:
 	for j in rows:
 		for i in rows:
 			var r := cell_r(lo + i, lo + j)
-			var on := r != 0      # a road's bed pulls the ground beside it to its own level
+			var on := r != LIES_STEPPED      # a road's bed pulls the ground beside it to its own level
 			ps[i + 1] = ps[i] + (float(cell_h(lo + i, lo + j)) if on else 0.0)
 			pn[i + 1] = pn[i] + int(on)
-			pk[i + 1] = pk[i] + (1 if r == 3 else (-1000 if r == 1 else 0))     # no roughness by a road
+			pk[i + 1] = pk[i] + (1 if r == LIES_BENT_ROCK else (-1000 if r == LIES_WAY else 0))     # no roughness by a road
 		for a in BN:
 			var c := (a - 2) * BL - lo
 			rs[j * BN + a] = ps[c + BW] - ps[c - BW]
@@ -594,7 +601,7 @@ func cell_bends(ci: int, cj: int) -> bool:
 
 
 func cell_bends_gd(ci: int, cj: int) -> bool:
-	if bends.is_empty() or cell_r(ci, cj) < 2:
+	if bends.is_empty() or cell_r(ci, cj) < LIES_BENT:
 		return false
 	return bends[BN * BN + (int(floor(float(cj) / float(BL))) + 1) * BC + int(floor(float(ci) / float(BL))) + 1] == 0.0
 
@@ -616,7 +623,7 @@ func _crag(nodes: PackedFloat32Array, a: int, b: int) -> int:
 		var fz := (float(j) + 0.5) / float(BL)
 		for i in BL:
 			var r := cell_r(a * BL + i, b * BL + j)
-			if r < 2:
+			if r < LIES_BENT:
 				continue
 			var fx := (float(i) + 0.5) / float(BL)
 			all += 1
@@ -728,13 +735,13 @@ func _grade_node(ni: int, nj: int) -> float:
 	var a := ni * 2
 	var b := nj * 2
 	for k in 4:
-		if cell_r(a - 1 + (k & 1), b - 1 + (k >> 1)) != 1:
+		if cell_r(a - 1 + (k & 1), b - 1 + (k >> 1)) != LIES_WAY:
 			return NAN
 	var s := 0
 	var n := 0
 	for j in range(b - R, b + R):
 		for i in range(a - R, a + R):
-			if cell_r(i, j) == 1:
+			if cell_r(i, j) == LIES_WAY:
 				s += cell_h(i, j)
 				n += 1
 	var at := float(s) / float(n)
@@ -1171,9 +1178,9 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					if road >= 1.5 or padded:
 						rr[(lj - MARGIN) * nw + (li - MARGIN)] = bend_flag(mb >> 2)
 					elif river > 2.0 or not _under_deck(x, z):      # (the bank under the bridge's deck is no road: a metre's step stood in its bed)
-						rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1
+						rr[(lj - MARGIN) * nw + (li - MARGIN)] = LIES_WAY
 				elif _pool_shore(x, z) and h > water_level + 0.1:
-					rr[(lj - MARGIN) * nw + (li - MARGIN)] = 2      # the rock shelf before the falls and the pool's banks: worn by the water, in no steps
+					rr[(lj - MARGIN) * nw + (li - MARGIN)] = LIES_BENT      # the rock shelf before the falls and the pool's banks: worn by the water, in no steps
 	# Neighbour passes (Jacobi, so the result does not depend on which tile computes a cell).
 	for _pass in MARGIN - 1:
 		var src := hq.duplicate()

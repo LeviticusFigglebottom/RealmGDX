@@ -717,6 +717,7 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 			var vname := ""
 			var stands_as := ""             # the kind whose hold on a slope counts
 			var is_tree := false
+			var for_tree := false           # it stands in a tree's place, a low plant of a dry land too
 			# Region pages: each point's biome picks its own trees, shrubs and rocks (RegionFlora). Belorgard: none.
 			var pf: Array = page_flora.call(&"choose", x, z, gi, gj, s, b, road, clump, copse) if is_instance_valid(page_flora) else (home_flora.call(&"choose_home", x, z, gi, gj, s, b, road, clump, copse) if is_instance_valid(home_flora) else [])
 			if not pf.is_empty():
@@ -725,7 +726,8 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 				vname = pf[0]
 				is_tree = bool(pf[1])
 				stands_as = String(pf[2]) if pf.size() > 2 else vname
-				if not _clear_of_keepouts(x, z, 3.5 if is_tree else 1.5):
+				for_tree = bool(pf[3]) if pf.size() > 3 else is_tree
+				if not _clear_of_keepouts(x, z, 3.5 if for_tree else 1.5):
 					continue
 			elif roll < p_tree:
 				if not _clear_of_keepouts(x, z, 3.5):
@@ -746,7 +748,7 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 					vname = "rocks" if pk < 0.15 + rw * 0.5 else ("deadfall" if (pk > 0.86 and fw > 0.3) else "thicket")
 			if vname == "":
 				continue
-			if is_instance_valid(built_ground) and bool(built_ground.call(&"bars", x, z, is_tree)):
+			if is_instance_valid(built_ground) and bool(built_ground.call(&"bars", x, z, is_tree or for_tree)):
 				continue
 			var hr := field.height_range(x, z, 0.7, 0.7)
 			# Trees may straddle a step (the trunk foot is buried); undergrowth stands on one plateau, or a terrace
