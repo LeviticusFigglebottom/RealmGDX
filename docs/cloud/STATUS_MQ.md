@@ -54,6 +54,19 @@ sometimes hanging for good; cured (0 of 40).
   closed, so `prebuild_step` never runs): the first opening builds them. Left alone.
 - Worth a look later: 8,243 quests in a war world's quest director make 83 % of its save.
 
+## READY FOR TRIAL: `claude/cloud-mq-flagon-night` = `c43a7e108a5b1666416477560b4fbed2c2c231c7`
+
+One commit on `trial-s4b` 1a3250cd2.
+- **A night taken at the Flagon's door now counts as reaching her door, her welcome and the night.** On 1a3250cd2 I could **not** reproduce "go into the Flagon and be welcomed" the next morning: since
+  `eea633c0` the card already goes on to the market there. What was left of it, and is mended: the journal closed both steps with "The first evening went another way".
+  If QA still sees the old card on 1a3250cd2 or later, I need the way they got there.
+- **Marta.** Next day her first words were "Hold on, I know your face well enough..." to a man who had slept in her house. Now she speaks of the night, once, whatever is between them; and after a load, or in the
+  village after a talk in the Flagon, she knows whom she has spoken with (she used to find him out anew each time). Her words are in `orientation.json`, `marta_first_words`.
+- A bed elsewhere stays only a night: her welcome is passed over, not done, and she greets a stranger.
+- `test_flagon_night_counts` 5/5 (new, in CI): E at the door, "Sleep" on the card, F5 and F9 by keys, the title and Continue; planted: the call as it was. The talks are opened by the program, not by walking to her.
+- Also green on it: card height 5/5, first ten minutes 9/9, orientation line 25, never sticks 6, save and slots 11, moves on 4, live 16, Marta's room 5, flagon door 13, key as told 8; public_lint, theme_lint, op_lint, l10n clean.
+- Touched beyond `valley_orientation.gd`, because her lines are spoken there: one call each in `valley_talk.gd` and `inn_evening.gd`. `leave_question.gd` and its test are untouched.
+
 ## READY for the playtest: `claude/cloud-mq-pt3` = `e62e09efbffc746c5479b0cfaaac39edd8bce0ac`
 
 Two commits on `trial-s4b` f19a6d396 (your orders of 17:50 ET).
