@@ -19,4 +19,6 @@ SUMMARY: 19/20 PASS, 1 FAIL
 
 By hand in fifteen processes, one a REALM_PZ_ONLY word as offered. s1 and s2 are the test as pushed, so PH0 to PH5 stand in each of them. The other thirteen run PH6 only, from a copy that builds just the seed it plays (all twelve valleys take over ten minutes a process); the play itself is unchanged. test_site_dungeon_play with `--seeds 2`.
 
+op_lint: 0 open operators. **PH1 is red: three tangles of `counterweight_scales` have no way on** (s3_site_1 pz0, s9_site_2 pz0, s10_site_3 pz1, whole line below): the way found ends unsolved, each time with "-1;0" left over. PH0 and PH2 to PH5 are green, and every place of seed 2 is played to its end.
+
 
