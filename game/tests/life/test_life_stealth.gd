@@ -1,6 +1,6 @@
 extends "res://tests/life/test_fix_crime.gd"
 ## Seen or not, lived in the walked valley from New Journey (docs/cloud/x/stealth.md; ledger A28): one watchman, and the
-## player goes past him by the real keys (forward, crouch, the lantern's quick key), by day and by night. STAGED: the
+## player goes past him by the real keys (forward, crouch, the lantern's quick key), by day and by night. STAGED: a clear sky, the
 ## hour (the valley's one way of passing time), where the watchman stands and looks (a clear place outside the town), and
 ## where the player begins; the lantern is put in the pack and on the quick bar.
 ##   SL0  New Journey boots; the night watchman is somebody the witness rule knows
@@ -28,6 +28,7 @@ var _looks := 0
 func _hour(h: float) -> void:
 	await _esc()
 	ValleyLawLife.pass_minutes(v, posmod(int(h * 60.0) - posmod(tick(), 1440), 1440))
+	v.set_live_weather("clear")          # a day may have passed (SL8): in fog, crouched, nobody sees him with or without the dark
 	await _frames(70)
 
 
