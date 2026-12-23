@@ -31,6 +31,8 @@ static func make(data: CraftingData, base_id: String, ctx: Dictionary, opts: Dic
 		it = _plain("kit." + base_id.trim_prefix("kit."), String(t.get("kind", "tool")), String(t["name"]), float(t["weight_kg"]), ctx, 100)
 	if it == null:
 		return null
+	if opts.has("left"):
+		it.craft_spec["left"] = int(opts["left"])
 	if opts.has("tier"):
 		it.craft_spec["tier"] = String(opts["tier"])
 	if bool(opts.get("focus", false)):

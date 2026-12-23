@@ -13,6 +13,7 @@ const SPELLS: Array[String] = ["Flame", "Tide", "Storm"]
 var host: Node                      # LivingValley
 var slot := 0
 var gear: PlayerGear
+var arrows: ArrowStock
 var _rev := -1
 var _hand_sig := ""
 var _look_sig := ""
@@ -28,6 +29,8 @@ func bind(p_host: Node, p_slot: int) -> ValleyGear:
 	slot = p_slot
 	name = "ValleyGear"
 	gear = PlayerGear.of(host.get("session"), slot)
+	arrows = ArrowStock.new().bind(self)
+	add_child(arrows)
 	sync(false)
 	return self
 
@@ -170,6 +173,8 @@ func _process(_dt: float) -> void:
 			gear.equip(next.item_id)
 	if gear.ledger.revision != _rev:
 		sync(true, true)
+	if gear.active() and gear.in_hand() != null:
+		arrows.outfit()
 	if not _want_look.is_empty():
 		var actor: RigActor = host.get("player_actor")
 		if actor != null and is_instance_valid(actor) and WornLook.dress(actor.rig, _want_look):

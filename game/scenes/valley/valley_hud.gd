@@ -2397,10 +2397,12 @@ class _WeaponSlot extends Control:
 	var icon_key: String = ""        # a GearIcon picture; "" falls back to a drawn icon by name
 	var count: int = 0
 	var worn_out: bool = false
+	var shots: bool = false          # `count` is of arrows: told down to 0
 
 	func show_cell(c: Dictionary, p_key: String) -> void:
 		icon_key = String(c.get("icon", ""))
 		count = int(c.get("count", 0))
+		shots = bool(c.get("shots", false))
 		worn_out = bool(c.get("worn_out", false))
 		configure(String(c.get("label", "")), p_key, bool(c.get("lit", false)))
 
@@ -2431,7 +2433,7 @@ class _WeaponSlot extends Control:
 			if worn_out:
 				tint = tint * Color(1.0, 0.72, 0.62)      # and the page and the name say so in words
 			draw_texture_rect(own if own != null else _Art.tex(icon), Rect2(c - isz * 0.5, isz), false, tint)
-		if count > 1:
+		if count > 1 or shots:
 			var cfs := _Metrics.font(13.0, _s, _Metrics.FLOOR_HUD_NUMBER)
 			draw_string_outline(_font, c + Vector2(9.0, 18.0) * _s, str(count), HORIZONTAL_ALIGNMENT_LEFT, -1, cfs, 4, Color(0.05, 0.04, 0.04, 0.9))
 			draw_string(_font, c + Vector2(9.0, 18.0) * _s, str(count), HORIZONTAL_ALIGNMENT_LEFT, -1, cfs, _ink)

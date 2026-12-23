@@ -29,7 +29,7 @@ static func of_drop(p_session: ValleySession, drop: Dictionary) -> LootBody:
 	var ctx := GearMaker.context(p_session, foe, "poor")
 	ctx["place"] = "the watchtower camp"
 	b.items = ItemSources.make_all(ItemSources.foe_plan(String(drop.get("archetype", "arming_sword")), String(drop.get("material_tier", "iron")),
-		String(drop.get("shield_kind", "")), foe, p_session.world_seed), led.data, ctx)
+		String(drop.get("shield_kind", "")), foe, p_session.world_seed, "bandit", int(drop.get("shots", -1))), led.data, ctx)
 	for it: ItemModel in b.items:
 		it.owner_of_record = 0              # an outlaw's goods: nobody will ask after them
 	var year := int(ctx["year"])

@@ -31,6 +31,7 @@ const GRAVITY := 9.8
 const ARROW_LEN := 0.63                # m, nock to point of the arrow (voxel_gear_forms.json: 56.25 cm x its scale)
 const VOXEL := 1.0 / 16.0             # the gear grid; half of it is the trim grid
 const LODGE_DURATION_SEC := 18.0
+const SHAFT_LODGE_SEC := 180.0       # an arrow or bolt in the ground waits for whoever comes by for it (ArrowStock)
 const MAX_LODGED_POOL := 24
 const MAX_FLIGHT_SEC := 10.0
 const DEFAULT_COLLISION_MASK := 1 | (1 << 4)  # world voxels (layer 1) + combat hurtboxes (layer 5)
@@ -411,8 +412,9 @@ func lodge_at(
 
 	velocity = Vector3.ZERO
 	state = State.LODGED
+	in_a_body = in_a_body or (collider is Node and (collider as Node).has_meta(&"combat_target_id") and not String((collider as Node).get_meta(&"combat_target_id")).begins_with("dummy"))
 	_place_shown()
-	lodge_timer = LODGE_DURATION_SEC if variant != "spell_bolt" else 0.20
+	lodge_timer = (SHAFT_LODGE_SEC if ArrowStock.stock_of(variant) != "" else LODGE_DURATION_SEC) if variant != "spell_bolt" else 0.20
 
 	if parent_to_collider and variant != "spell_bolt" and collider is Node3D and is_inside_tree():
 		var col_node := collider as Node3D
@@ -481,7 +483,12 @@ func _sweep_targets(from: Vector3, to: Vector3) -> Dictionary:
 	return best
 
 
+## It stands in a body, not in the ground.
+var in_a_body := false
+
+
 func _lodge_on_target(sw: Dictionary) -> bool:
+	in_a_body = true
 	lodge_at(sw["position"] as Vector3, sw.get("normal", Vector3.UP) as Vector3, sw.get("node") as Object,
 		String(sw.get("impact_material", "flesh")), bool(sw.get("is_headshot", false)), String(sw.get("target_id", "")))
 	if not Throwing.ROWS.has(variant):
@@ -546,6 +553,17 @@ static func get_lodged_pool_ids() -> Array[int]:
 	for p: RangedArrowProjectile in _lodged_pool:
 		ids.append(p.projectile_id)
 	return ids
+
+
+## All that stand somewhere now.
+static func lodged() -> Array[RangedArrowProjectile]:
+	_prune_pool()
+	return _lodged_pool.duplicate()
+
+
+## Somebody pulls it out.
+func take_out() -> void:
+	_expire_and_release()
 
 
 ## Releases all pooled lodged arrows cleanly (0 orphan nodes for scene changes & tests).

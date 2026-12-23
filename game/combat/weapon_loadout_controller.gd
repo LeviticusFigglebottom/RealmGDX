@@ -563,7 +563,7 @@ static func get_moveset_profile(
 		stamina_cost = 14.0
 		reach_m = float(wrow.get("range_eff_m", 70.0))
 		base_damage = snappedf(22.0 * float(wrow.get("dmg_mult", 1.45)) * tier_mult, 0.1)
-		armor_pierce = 0.25
+		armor_pierce = float(wrow.get("ap", 0.25))
 		poise_damage = 1.15
 	elif arch == "spell_staff":
 		windup_sec = 0.26

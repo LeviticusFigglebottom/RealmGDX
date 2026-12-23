@@ -4234,6 +4234,8 @@ func _active_combat_profile() -> String:
 
 
 var _reload_s := 0.0             # ... and how long winding it takes
+var _told_shots := false         # where arrows come from
+var _shot_asked := -1            # the draw for which the quiver has been looked into
 var _reload_t := 0.0             # s until the crossbow in hand is wound again
 
 
@@ -4569,11 +4571,29 @@ func _land_melee_swing(sw: Dictionary, row: Dictionary, contact: Vector3) -> Dic
 	return dungeon_fight().land_swing(local_slot, sw, row, contact)
 
 
+## Is there an arrow (a bolt) for what he holds? `spend`: it is taken out of the quiver. He is told when there is none, and as
+## they run low.
+func _has_shot(spend: bool) -> bool:
+	var g: PlayerGear = valley_gear.gear if valley_gear != null else null
+	var n := ArrowStock.left(g)
+	if n < 0:
+		return true
+	var what := ArrowStock.feeds(g.in_hand().base_id)
+	if n == 0 or (spend and not ArrowStock.spend(g)):
+		if hud != null:
+			hud.show_toast(("You have no %s left." if _told_shots else "You have no %s left. Every smith and every market stall sells them, and those you loosed stand where they fell.") % ArrowStock.noun(what, 2))
+			_told_shots = true
+		return false
+	if spend and hud != null and n - 1 in [ArrowStock.FEW, 0]:
+		hud.show_toast("%d %s left." % [n - 1, ArrowStock.noun(what, 2)] if n > 1 else "That was your last %s." % ArrowStock.noun(what, 1))
+	return true
+
+
 ## Looses an arrow that lands under the crosshair (ballistic solve from the bow hand).
 func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "arrow") -> Dictionary:
 	if player_actor == null or weapon_loadout == null or player_projectiles_root == null:
 		return {"ok": false}
-	var clamped_draw := clampf(draw_amount, 0.25, 1.0)
+	var clamped_draw := 1.0 if GearHolds.model(_equipped_world_weapon) == "crossbow" else clampf(draw_amount, 0.25, 1.0)      # (it is wound, or it is not)
 	_set_bow_rig_draw(clamped_draw)
 	var mv := weapon_loadout.get_active_moveset()
 	var tier := String(weapon_loadout.get_active_loadout().get("material_tier", "steel"))
@@ -4605,6 +4625,8 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 		_bow_draw_t = 0.0
 		player_actor.anim.bow_draw_weight = 0.0
 		return {"ok": false, "why": "side"}
+	if not _has_shot(true):
+		return {"ok": false, "why": "no_shot"}
 	var shot := _solve_shot(speed, RangedArrowProjectile.GRAVITY)
 	var proj := RangedArrowProjectile.create_launched(
 		shot["muzzle"] as Vector3,
@@ -4622,8 +4644,9 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 	player_projectiles_root.add_child(proj)
 	_active_projectiles.append(proj)
 	var shooter := valley_gear.gear.in_hand() if valley_gear != null and valley_gear.gear != null else null
-	_reload_t = float(WeaponLoadoutController.get_weapon_entry(shooter.base_id).get("reload", 0.0)) if shooter != null else 0.0
-	_reload_s = _reload_t
+	if from_hand == "crossbow":
+		_reload_t = float(WeaponLoadoutController.get_weapon_entry(shooter.base_id if shooter != null else "wpn.ranged.crossbow").get("reload", 0.0))
+		_reload_s = _reload_t
 	# Drawn from the bow, not from the chest the shot is solved from: in first person from where the bow is seen, a
 	# little way out along that sight line (the bow in the view is drawn small and near).
 	var fp_bow := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp" and is_instance_valid(_equipped_vm_weapon)
@@ -5167,10 +5190,17 @@ func _tick_live_combat(dt: float) -> void:
 	var ranged := active_arch == "recurve_bow" or active_arch == "spell_staff"
 	var drawing := false
 	# A crossbow is wound between shots (weapons.json `reload`): the trigger does nothing until it is, and says so once.
-	_reload_t = maxf(0.0, _reload_t - dt) if active_arch == "recurve_bow" else 0.0
+	# Taken from the hand half wound it is half wound when it comes back; wound, it stays so.
+	var winds := active_arch == "recurve_bow" and GearHolds.model(_equipped_world_weapon) == "crossbow"
+	if winds:
+		_reload_t = maxf(0.0, _reload_t - dt)
 	if player_actor.anim != null:
-		player_actor.anim.wind_w = 1.0 - _reload_t / _reload_s if _reload_t > 0.0 and _reload_s > 0.0 else 0.0
-	if _reload_t > 0.0 and fsm != null and fsm.state == ActionFSM.State.WINDUP and fsm.feint():
+		player_actor.anim.wind_w = 1.0 - _reload_t / _reload_s if winds and _reload_t > 0.0 and _reload_s > 0.0 else 0.0
+	if active_arch == "recurve_bow" and fsm != null and fsm.state == ActionFSM.State.WINDUP and fsm.swing_id != _shot_asked:
+		_shot_asked = fsm.swing_id
+		if not _has_shot(false) and fsm.feint():
+			fsm.set_block(false)
+	if winds and _reload_t > 0.0 and fsm != null and fsm.state == ActionFSM.State.WINDUP and fsm.feint():
 		fsm.set_block(false)
 		if hud != null:
 			hud.show_toast("You are still winding the crossbow.")
@@ -5421,6 +5451,7 @@ func _on_combat_hit(hit_info: Dictionary) -> void:
 	var burnt := String(hit_info.get("source", "")) == "fire"      # burning oil goes on by itself: no blow of his, no wear, no shock in the hand
 	if valley_gear != null and String(hit_info.get("target_kind", "")) != "dummy" and not burnt:
 		valley_gear.on_blow_landed()
+		valley_gear.arrows.on_hit(hit_info)
 	_deeds_presenter().on_combat_hit(hit_info)
 	if burnt:
 		_hud_last_sig = ""

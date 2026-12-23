@@ -699,6 +699,7 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 		# from how far the fighter starts one.
 		"reach_m": float(spec.get("reach_m", actor.reach_m())),
 		"ranged": bool(spec.get("ranged", false)),
+		"quiver": ItemSources._draw(world_seed, foe_no, 7, 0, 9, 16),      # his arrows: when they are gone he draws his knife
 		"guard_break": bool(spec.get("guard_break", false)),
 		"move_speed": float(spec.get("move_speed", 2.8)),
 		"hostile": bool(spec.get("hostile", true)),
@@ -1256,6 +1257,7 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 		"poise_damage": 22.0 if variant == "spell_bolt" else float(hit_info["poise_damage"]) if float(hit_info.get("poise_damage", 0.0)) > 0.0 else 16.0,
 		"damage_type": String(hit_info.get("damage_type", "")),
 		"guard_break": variant == "spell_bolt",
+		"guard_k": 0.7 if variant == "bolt" else 0.28,       # a bolt goes through the boards
 		"hit_stop_ms": 50,
 		"hit_pos": hit_pos,
 		"hit_dir": hit_dir.normalized(),
@@ -1386,7 +1388,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 			guard_broken = true
 		else:
 			blocked = true
-			raw_dmg *= 0.28
+			raw_dmg *= float(params.get("guard_k", 0.28))
 			poise_dmg *= 0.55
 			if kind == "duelist" or kind == "bandit":
 				# P3: a blow on a raised shield is answered at once: swinging into a guard is punished (Ser Aldric
@@ -2438,6 +2440,8 @@ func _attack_spec(f: Dictionary) -> Dictionary:
 		"buckler_bash":
 			spec["dir"] = "thrust"
 			spec["seg"] = EncounterActor.SEG_SHIELD
+		"stab":
+			spec["dir"] = "thrust"
 		"kick":
 			spec["dir"] = "thrust"
 			spec["seg"] = EncounterActor.SEG_FOOT
@@ -2698,6 +2702,22 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					left = true
 			if left:
 				pass
+			elif is_ranged and int(f["quiver"]) <= 0:
+				# Not one arrow left: the knife, and at him.
+				if actor.is_ranged() and actor.fsm.state == ActionFSM.State.IDLE:
+					actor.take_in_hand("rondel_dagger", String(f["material_tier"]))
+					f["reach_m"] = actor.reach_m()
+					f["cooldown_t"] = 0.6
+				if String(f["attack_id"]) != "stab":
+					_brain_select_attack(f, "stab")
+				if dist > _attack_start_m(f):
+					var wait_m := 0.0 if float(f["cooldown_t"]) <= 0.0 else 2.6
+					if dist > wait_m:
+						pos += dir_p * speed * dt
+						move_speed_actual = speed
+						closing = true
+				elif float(f["cooldown_t"]) <= 0.0 and not actor.is_ranged() and not _brain_begin_windup(f, pool):
+					f["cooldown_t"] = 0.25
 			elif is_ranged:
 				var keep: Array = (beh.get("keep_m", [10.0, 22.0]) as Array).map(func(m: float) -> float: return m * float(FoeTemper.row(f).get("keep_mult", 1.0)))
 				var kick_m := float(beh.get("kick_within_m", 2.5))
@@ -2970,6 +2990,7 @@ func _sync_fighter(f: Dictionary, actor: EncounterActor, pool: CombatBrain.Token
 					_fire_marksman_arrow(f, row["pos"] as Vector3)
 				f["attack_connected"] = true
 				f["shots"] = int(f["shots"]) + 1
+				f["quiver"] = maxi(0, int(f["quiver"]) - 1)
 			elif f.get("trail") is WeaponTrailVfx:
 				(f["trail"] as WeaponTrailVfx).begin_swing()
 		elif fs != ActionFSM.State.WINDUP:
@@ -3639,6 +3660,7 @@ func _spawn_loot_drop(bandit: Dictionary) -> Dictionary:
 		"material_tier": tier,
 		"shield_kind": sh,
 		"foe_no": foe_no,
+		"shots": int(bandit.get("quiver", -1)) if bool(bandit.get("ranged", false)) else -1,
 		"name": String(bandit.get("display_name", "the fallen")),
 		"pos": pos,
 		"picked_up": false,
@@ -3652,6 +3674,7 @@ func _spawn_loot_drop(bandit: Dictionary) -> Dictionary:
 		"material_tier": tier,
 		"shield_kind": sh,
 		"foe_no": foe_no,
+		"shots": rec["shots"],
 		"name": rec["name"],
 		"pos": pos,
 	}
