@@ -1954,6 +1954,39 @@
    ]
   },
   {
+   "id": "themes.quests.board_ends",
+   "match": "themes/*/quests/board_ends.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": [
+      "way",
+      "stops"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.quests.town_work",
+   "match": "themes/*/quests/town_work.json",
+   "collections": [
+    {
+     "path": "work",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "good",
+      "unit",
+      "title",
+      "ask",
+      "done"
+     ]
+    }
+   ]
+  },
+  {
    "id": "quests.director",
    "match": "quests/director.json",
    "collections": [

@@ -258,7 +258,7 @@ static func restore_people(deeds: Object, d: Dictionary) -> String:
 
 # ------------------------------------------------------------------ ValleyQuestBoard
 
-const BOARD_FIELDS := ["proclamations", "_seen_closed", "_density_joined", "_open_seen"]
+const BOARD_FIELDS := ["proclamations", "_seen_closed", "_density_joined", "_open_seen", "town_work", "ends_state"]
 
 
 static func capture_board(board: Object) -> Dictionary:
@@ -282,6 +282,8 @@ static func restore_board(board: Object, d: Dictionary) -> String:
 	for f: String in BOARD_FIELDS:
 		if d.has(f):
 			board.set(f, decode(d[f]))
+		elif f in ["town_work", "ends_state"]:
+			board.set(f, {})                 # a save from before them: the town's work is drawn anew
 	if d.has("density"):
 		board.density = null
 		var sess: Object = board.session

@@ -30,8 +30,13 @@ var proclamations: Array = []              # newest first: {quest_id, kind, titl
 var _seen_closed: Dictionary = {}          # quest_id -> true once proclaimed
 var _density_joined: Dictionary = {}       # slot -> true
 var _open_seen: Dictionary = {}            # Chronicle quest ids open at the last on_sync
-## Errands a data pack posts on the board (ValleyErrands, data/quests/errands.json; none as shipped).
+## Errands a data pack posts on the board, and the town's own work when the world posts little (ValleyErrands).
 var errands: ValleyErrands = null
+## The town's own work as it was drawn, {day, rows} (ValleyErrands.refresh), and the taken matters' places and steps, "slot:quest
+## id" -> {at, done, mode} (BoardEnds). Both are saved with the board.
+var town_work: Dictionary = {}
+var ends_state: Dictionary = {}
+var _ends: BoardEnds = null
 
 
 func _init(p_session: Object = null) -> void:
@@ -87,9 +92,10 @@ func on_sync(q_sync: Dictionary) -> void:
 				var q2: Dictionary = density.beat_engine.get_quest(qid)
 				var st := String(q2.get("state", "active"))
 				if st != "active":
-					_proclaim(q2, st, "m5")
+					close_own(q2, st)
 		if int(density.current_tick) + TICKS_PER_DAY <= now:
 			density.current_tick = now          # a long jump (travel): the M5 clock rejoins the Chronicle's
+	errand_book().refresh()
 	for kind: String in ["newly_moot", "newly_resolved", "newly_failed"]:
 		for qid_v: Variant in q_sync.get(kind, []):
 			var q: Dictionary = session.quest_director.get_quest(String(qid_v))
@@ -106,6 +112,14 @@ func on_sync(q_sync: Dictionary) -> void:
 		elif _open_seen.has(qid):
 			_proclaim(q, st, "chronicle")
 	_open_seen = still
+
+
+## A quest of the M5 engine closed: the journals that hold it say so too, and the board (`slot`: who ended it, -1 the world).
+func close_own(q: Dictionary, state: String, line := "", slot := -1) -> void:
+	var s: Dictionary = q.get("surfaces", {})
+	session.quest_log.record_transition_for_subscribers(String(q["quest_id"]), state, int(session.chronicle.call(&"get_tick")), String(q.get("moot_cause", "")),
+		line if line != "" else String(s.get("giver_thanks" if state == "resolved" else "giver_moot", "")), [], slot >= 0, slot, "", false, String(s.get("giver_moot", "")))
+	_proclaim(q, state, "m5")
 
 
 func _proclaim(q: Dictionary, state: String, source: String) -> void:
@@ -165,10 +179,19 @@ static func clock_text(q: Dictionary) -> String:
 var roads_shut := false
 
 
-## Can the work of `q` be done from the town `sid`? With the roads shut only what is here, or a want of grain elsewhere:
-## the granary sends that on with the carters (ValleyDeeds.deliver_grain; QA AUDIT_PLAYTEST_2, fifth round).
+## Can the work of `q` be done from the town `sid`? Here: when an act of the player ends it (BoardEnds.ends). Elsewhere, with
+## the roads shut, only a want of grain: the granary sends that on with the carters (ValleyDeeds.deliver_grain; QA
+## AUDIT_PLAYTEST_2, fifth round). The beat engine's own quests are ended only here.
 func doable(q: Dictionary, sid: int) -> bool:
-	return not roads_shut or int(q.get("settlement_id", 0)) in [0, sid] or wants_grain(q)
+	if int(q.get("settlement_id", 0)) in [0, sid]:
+		return ends_book().ends(q)
+	return not BoardEnds.is_m5(q) and (not roads_shut or wants_grain(q))
+
+
+func ends_book() -> BoardEnds:
+	if _ends == null:
+		_ends = BoardEnds.new(self)
+	return _ends
 
 
 static func wants_grain(q: Dictionary) -> bool:
@@ -206,13 +229,13 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 	for q: Dictionary in session.quest_director.get_quests_by_state("active"):
 		var taken: bool = not session.quest_log.get_entry(slot, String(q.quest_id)).is_empty()
 		if taken or doable(q, sid):
-			out.append(_notice(q, "chronicle", taken, sid))
+			out.append(_with_way(_notice(q, "chronicle", taken, sid), slot, q))
 	if density != null:
 		var acc: Dictionary = (density.get_slot_state(slot).get("accepted_quests", {}) as Dictionary) if _density_joined.has(slot) else {}
 		for q: Dictionary in density.beat_engine.get_quests_by_state("active"):
 			if acc.has(String(q.quest_id)) or doable(q, sid):
-				out.append(_notice(q, "m5", acc.has(String(q.quest_id)), sid))
-	for q3: Dictionary in errand_book().open_for(slot):
+				out.append(_with_way(_notice(q, "m5", acc.has(String(q.quest_id)), sid), slot, q))
+	for q3: Dictionary in errand_book().open_for(slot, out.size()):
 		var n3 := _notice(q3, "errand", bool(q3.accepted), sid)
 		n3["ready"] = bool(q3.ready)
 		out.append(n3)
@@ -233,6 +256,16 @@ func _notice(q: Dictionary, source: String, accepted: bool, sid: int) -> Diction
 		"clock": clock_text(q), "days_remaining": int(c.get("days_remaining", 0)), "stage": String(c.get("stage", "simmer")),
 		"settlement_id": int(q.get("settlement_id", 0)), "settlement_name": String(q.get("settlement_name", "")),
 		"local": int(q.get("settlement_id", 0)) == sid, "accepted": accepted}
+
+
+## The notice says how it is done, in the words of BoardEnds.way.
+func _with_way(n: Dictionary, slot: int, q: Dictionary) -> Dictionary:
+	var w := ends_book().way(slot, q, bool(n["local"]))
+	if w != "":
+		n["offer"] = (String(n["offer"]) + " " + w).strip_edges()
+		n["objective"] = w
+	n["way"] = w
+	return n
 
 
 func errand_book() -> ValleyErrands:
@@ -257,6 +290,7 @@ func accept(slot: int, quest_id: String) -> Dictionary:
 		if bool(res.get("ok", false)):
 			var q: Dictionary = session.quest_director.get_quest(quest_id)
 			_pin(slot, "%s (%s)" % [String((q.get("surfaces", {}) as Dictionary).get("title", quest_id)), clock_text(q)], int(q.get("settlement_id", 0)), int(q.get("giver_id", 0)))
+			ends_book().begin(slot, q)
 		res["source"] = "chronicle"
 		return res
 	_ensure_density_slot(slot)
@@ -267,6 +301,7 @@ func accept(slot: int, quest_id: String) -> Dictionary:
 			# The journal is the player's quest log: an M5 quest is written there as well, with its clock.
 			session.quest_log.accept_quest(slot, q2, int(session.chronicle.call(&"get_tick")))
 			_pin(slot, "%s (%s)" % [String((q2.get("surfaces", {}) as Dictionary).get("title", quest_id)), clock_text(q2)], int(q2.get("settlement_id", 0)), int(q2.get("giver_id", 0)))
+			ends_book().begin(slot, q2)
 		r2["source"] = "m5"
 		return r2
 	return {"ok": false, "error": "no such notice", "quest_id": quest_id}
