@@ -170,7 +170,7 @@ written by hand in `data/themes/fantasy/dungeons/handmade/<id>.json`. Branch `cl
 - Relic and boss: the Cantor's Bell (its note holds the drowned still for a breath); the hag in the choir stalls, who takes the voices you left.
 
 ## Now
-**Updated 2026-12-23 04:13 UTC. Newest head: `claude/cloud-db-play`: the candidate, gates running, not READY yet.** It holds the six dungeons
+**Updated 2026-12-23 04:43 UTC. Newest head: `claude/cloud-db-play`: the candidate, gates running, not READY yet.** It holds the six dungeons
 by hand, `cloud-z-all` @ `48e000a18`, `prod-perf-typed-rooms` and the answers below.
 
 ### To the lead and the combat lane: IN THIRD PERSON A LOW FOE COULD NOT BE HIT AT ALL (every branch)
@@ -196,7 +196,7 @@ screen now. **Worth taking into trial by itself, before the playtest.** Still wo
 | `heavy`/`overhead`, `sweep`/`great_sweep`, plain blow, `thrust` | **Yes**, as you wrote them. |
 | `gaze` | **Yes, with your guard**: behind a raised guard it takes half the wind and no health; turned away, nothing. |
 | 1. Gaze and lock | **Yes; the field is there.** `rec.gaze_until` = the sim time at which it lands (the key is absent otherwise); in the rows the HUD and lock read: `gaze_s` = seconds left, 0 when none. It goes to 0 at once when he is struck out of it. Every gaze is shown at least 1.2 s, in the dark too (`signatures.gaze.tell_min_s`). The lock is yours. |
-| 2. One false stroke | **Yes, on the phase and not on the stroke**, since a `heavy` belongs to all bosses: `"feint": {"of", "into", "turns_s": 0.8}` in the last phase of 24 bosses. It turns only after he has struck `of` in earnest once, then by turns. Never in phase 1, in the dark, or at tier 1; none on `rat_king` and `den_mother`. 0.6 s is the least (lint), and the first shape is shown at least 0.5 s before it. The answer, colour, reel and reach change at the turn. |
+| 2. One false stroke | **Yes, on the phase and not on the stroke**, since a `heavy` belongs to all bosses: `"feint": {"of", "into", "turns_s": 0.8}` in the last phase of 22 bosses. It turns only after he has struck `of` in earnest once, then by turns. Never in phase 1, in the dark, or at tier 1; none on the beginners' bosses (`bandit_captain`, `goblin_warchief`, `rat_king`, `den_mother`). 0.6 s is the least (lint), and the first shape is shown at least 0.5 s before it. The answer, colour, reel and reach change at the turn. |
 | 3. Phase with only a sweep | **Not meant; changed.** Every such phase now has `sig2: heavy`. Left without a parry of their own: the `gaze and sweep` phases (basilisk, bog_hag) and the middle `gaze` phase of bone_lich and cult_hierophant; their other phases have one. |
 | 4. Feel by real keys | **Yes, please.** Send the figures; DB changes the numbers. |
 | For the bodies | The row's `tell` names the shape now on the body: `heavy`, `sweep`, `gaze`, a named stroke, or empty for a plain blow. It changes at the turn, so a body only has to follow it. |
@@ -205,7 +205,8 @@ Changes in PC-owned files for this: two fields in `DungeonBestiary`'s target row
 Proof so far: test_db_bosses_unit 31/31 (planted: a turn too late, an unknown shape, a false stroke in phase 1); the duels
 of all 25 bosses are being run again.
 
-**Two more found the same way and mended there:** a dressing or draught found below went into the pack and never onto the quick bar,
+**Three more found the same way and mended there:** what a boss kept (257 coins, a steel sword, a one-of-a-kind pelt in one den) went into
+the pack without a word on the screen; it is told now, three seconds after his fall. A dressing or draught found below went into the pack and never onto the quick bar,
 so the key said "No food or dressing" (`DelveLive.to_hand`; things bought or looted elsewhere are the Items lane's: same gap). And foes
 went on striking behind the loading card of a stair or door, with the player's keys dead (`living_valley._tick_foes`).
 
@@ -215,11 +216,15 @@ went on striking behind the loading card of a stair or door, with the player's k
 | `rec.turns_s` | **There**, set with `rec.tell` as a wind-up begins (0: it is what it seems); it stays after the turn. |
 | `body` in the boss row | **There**: all 25 rows have `body: "boss_<id>"`. The plan, the pack and its key stay as saved; the escort keeps its species. Until your row stands in `species.json`, the borrowed body is fielded. Two bosses in one body fail the lint. |
 | One hall, one lord | **Done**: crypt house_founder, hold forge_thrall, spire bone_lich, warren goblin_warchief. |
-| The false stroke | **There** in the last phase of 24 bosses, `heavy` into `sweep` for most (basilisk and bog_hag the other way round). |
+| The false stroke | **There** in the last phase of 22 bosses, `heavy` into `sweep` for most (basilisk and bog_hag the other way round). **The captain and the warchief are beginners' bosses: theirs are gone** (`18fb0ec4e`); so are marked `rat_king` and `den_mother` (`"beginner": true`), and the lint refuses a feint on them. |
 | `rest` and `leave` | **They play no death**: he is gone from the room at once. |
 | The dragon's `breath` | `rec.room_act` = `"fire"` (or `"collapse"`) and `rec.room_lands` = the sim time at which it lands, set together as it is announced. The fire's warning is now 1.4 s, so your clip can begin with it: 0.54 of 2.6 s is 1.4 s. |
 | The thing taken by hand | **Done**, on `claude/cloud-db-play`. State: `SiteTrophy.state(session, site_id)` = `{state "" / "open" / "taken", item, name, past, level, cell, species, piece}`; cheap check `SiteTrophy.is_open`. Ids: `t_oath_ring` (barrow_king), `t_troll_tusk` (pillar_troll), `t_dragon_horn` (roost_dragon); the rest in the theme's `dungeons/loot.json`, `trophies`. It lies there after a save, a week, or with the body gone; taken once for the place. For sale only so far (55 to 110 cp, the horn 330). |
 | The body in his record | `rec.lies_at` (a Transform3D in the world), `rec.taken`, `rec.alone`. Fielded alone he is dead from the start: not struck, locked on, woken or counted. It starts when `res://creatures/lord_show.gd` exists and the body file has `trophy.piece`; till then a small box lies there. **Please confirm** that `LordShow.trophy_at` takes (spec, Transform3D, bool) and gives a world Vector3. |
+
+Shot at from outside his room no boss is taken past his first phase, and he says so ("Go in"); that he steps out of the line is not built.
+The dragon's body waits for a level of style `roost`, and a roost is never drawn below tier 3. The steps down into four boss rooms are in
+work on `claude/cloud-db-steps`.
 
 A fault found on the way and mended: when the whole escort fell before its lord, the place wrote him down as slain while he still stood.
 
