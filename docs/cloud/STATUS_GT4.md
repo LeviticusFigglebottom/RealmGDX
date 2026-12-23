@@ -187,3 +187,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 06:31 UTC: **062722_viewdef: 3 of 3 green, whole table in the RES: a first-person dodge protects 0.08 to 0.13 s, a third-person one 0.25 to 0.38.** 062308_brace: test_brace breaks at its line 80 (a wolf's `role`), looked into.
 - 2026-12-23 06:34 UTC: **062308_brace: test_brace stops at its first wolf (no `role` yet); with one line it runs: goblin, boar and horse as meant, the wolf never springs, "late" still catches the boar.** 061204_temper: BRAIN-08 is red by that branch (green on 6578bc11).
 - 2026-12-23 06:38 UTC: 061153_press2 final: test_orientation_live green again; only BT1 is left (the prompt measured to the post), red on claude/prod-weapons-temper too. 063307_bossviews: barrow_king alone is sound, six parts follow.
+- 2026-12-23 06:40 UTC: **061949_guardheld final: ten of ten green**, test_guard_held whole in the RES. GT4 runs 063605_press3.
