@@ -120,3 +120,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 02:47 UTC: 022834_dungeons: way up, hero, fight, interior cut, HUD and leaving_asks green on 7275c47b; test_vault_journey runs now.
 - 2026-12-23 02:50 UTC: GT4 takes 024947_weapons-stone and 024951_weapons-breath2 (now), then 024748_lead-one, second half of the core list.
 - 2026-12-23 02:53 UTC: 022205 part B, first runs: the standing staff goes down 23 times in 1200 s with the breath, 78 times without; a second run with it clears the barrow after 26. 024951 test_valley_breath: see its RES.
+- 2026-12-23 02:53 UTC: 024951 final: test_valley_breath 9 of 9 on 2b05e7f9, BR2 and BR7 green.
