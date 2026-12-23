@@ -1344,7 +1344,8 @@ func _tick_holds(dt: float) -> void:
 					if h.body is CharacterBody3D:
 						(h.body as CharacterBody3D).velocity = Vector3.ZERO
 				continue
-			_release(h, Vector3(h.want.x, maxf(h.want.y, gy + ARRIVAL_LIFT), h.want.z), false)
+			var under := is_instance_valid(earth) and h.want.y < gy and earth.dug_at(h.want)      # lane DG: into his own cellar, not onto its roof
+			_release(h, Vector3(h.want.x, h.want.y if under else maxf(h.want.y, gy + ARRIVAL_LIFT), h.want.z), false)
 		elif h.t >= arrival_timeout_s:
 			var to := nearest_live_ground(h.at)
 			_arrival_note("the ground at %s did not come in %.0f s; %s goes to the nearest live ground" % [_FallNetT.pos_str(h.at), h.t, (h.rider if h.rider != null else h.body).name])

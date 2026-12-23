@@ -278,6 +278,7 @@
     "cellar_food_hint": "It keeps down here, however long you are gone.",
     "cellar_goods_hint": "It lies here until you fetch it.",
     "cellar_take": "Take back: %s",
+    "cellar_climb": "Climb out",
     "cellar_dig_prompt": "Dig a cellar under the house",
     "cellar_dig_title": "Under Your Own Floor",
     "cellar_dig_body": "A stair along the side, a room beside it, and the walls left standing on what they stand on.",

@@ -191,7 +191,7 @@ func _at_seam(lv: LivingValley, e: ValleyEarth, h: ValleyEarthHand, l: EarthLode
 	var s0 := h.strokes
 	# By keys: stand by the nearest ore, look at it, strike, until a measure is in the pack.
 	var tries := 0
-	while lv.session.surfaces.goods_of(0, good) == g0 and tries < 160:
+	while lv.session.surfaces.goods_of(0, good) == g0 and tries < 260:
 		tries += 1
 		var want := Vector2i(1 << 30, 0)
 		var bd := 1.0e9
@@ -227,6 +227,7 @@ func _best_order(e: ValleyEarth, start: Vector3i, minutes: int, r := 26) -> Arra
 	var y: Dictionary = ValleyEarth.data()["yields"]
 	var out: Array[Vector3i] = []
 	var gone := {}
+	var mat := {}                          # Vector3i -> what is there (the searches ask the same cells again and again)
 	var spent := 0
 	var front: Array[Vector3i] = []
 	for dz in range(-3, 4):
@@ -252,7 +253,7 @@ func _best_order(e: ValleyEarth, start: Vector3i, minutes: int, r := 26) -> Arra
 				i += 1
 				if int(cost[c]) != b:
 					continue
-				var m := EarthStrata.AIR if gone.has(c) else e.material(c)
+				var m := EarthStrata.AIR if gone.has(c) else _mat_of(e, mat, c)
 				if EarthStrata.is_ore(m) and y.has(String(EarthStrata.NAMES[m])):
 					hit = c
 					break
@@ -260,7 +261,7 @@ func _best_order(e: ValleyEarth, start: Vector3i, minutes: int, r := 26) -> Arra
 					var n := c + d
 					if absi(n.x - start.x) > r or absi(n.z - start.z) > r or start.y - n.y > 26 or n.y > start.y + 14:
 						continue
-					var mn := EarthStrata.AIR if gone.has(n) else e.material(n)
+					var mn := EarthStrata.AIR if gone.has(n) else _mat_of(e, mat, n)
 					var w := b
 					if mn != EarthStrata.AIR:
 						var nm: String = EarthStrata.NAMES[mn]
@@ -292,6 +293,12 @@ func _best_order(e: ValleyEarth, start: Vector3i, minutes: int, r := 26) -> Arra
 		if front.size() > 900:
 			front = front.slice(front.size() - 900)
 	return out
+
+
+static func _mat_of(e: ValleyEarth, mat: Dictionary, c: Vector3i) -> int:
+	if not mat.has(c):
+		mat[c] = e.material(c)
+	return mat[c]
 
 
 ## Plain ground: a passage a man can walk, a metre wide and seven cells high, straight into the stone.

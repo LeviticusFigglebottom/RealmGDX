@@ -464,13 +464,13 @@ func _play(lv: LivingValley) -> void:
 		await _stand(lv, qs.x, qs.y + 1.0)
 		var stone0 := lv.session.surfaces.goods_of(0, &"stone")
 		var n0 := e.ledger.count
-		for k in 90:
+		for k in 170:
 			if lv.session.surfaces.goods_of(0, &"stone") > stone0:
 				break
 			if h.target.is_empty() or bool(h.last.get("broken", false)) or k == 0:
 				await _look(lv, Vector3(qs.x + float(k % 3 - 1) * 0.25, e.ground_y(qs.x, qs.y), qs.y + float((k / 3) % 3 - 1) * 0.25))
 			await _strike(lv, h)
-		_ok("GOODS", "a dozen cells of stone are a measure in the pack", lv.session.surfaces.goods_of(0, &"stone") > stone0, "%d cells, parts %s" % [e.ledger.count - n0, str(h.part)])
+		_ok("GOODS", "twenty-eight cells of stone are a measure in the pack", lv.session.surfaces.goods_of(0, &"stone") > stone0, "%d cells, parts %s" % [e.ledger.count - n0, str(h.part)])
 		_ok("GOODS", "and the world's clock has moved", land.now_minutes() > t0, "%d min" % (land.now_minutes() - t0))
 
 	# BLOCK

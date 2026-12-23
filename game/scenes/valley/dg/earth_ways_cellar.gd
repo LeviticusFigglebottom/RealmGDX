@@ -350,9 +350,16 @@ func card(lv: Node, slot: int, ref: Dictionary) -> Dictionary:
 			rows.append({"id": "coin:%d" % int(v), "text": EarthWays.word("cache_put") % VoiceWords.money(int(v)), "enabled": room, "hint": EarthWays.word("cellar_goods_hint" if room else "cache_many")})
 	for c: Dictionary in _here(lv, slot, rm):
 		rows.append({"id": "take:%d" % int(c.id), "text": EarthWays.word("cellar_take") % cache.what_words(c), "enabled": true, "hint": ""})
+	if _way_up(lv, a.global_position) != a.global_position:
+		rows.append({"id": "climb", "text": EarthWays.word("cellar_climb"), "enabled": true, "hint": ""})
 	rows.append(leave)
 	return {"title": EarthWays.word("old_title_in" if is_old else "cellar_title"), "subtitle": "",
 		"body": EarthWays.word("old_body_in" if is_old and int(EarthWays.state(lv).part("old_cellar").get("taken", 0)) == 0 else "cellar_body"), "choices": rows}
+
+
+## Where he can be helped up to when no stair leads out, else where he stands.
+func _way_up(lv: Node, pos: Vector3) -> Vector3:
+	return (EarthWaysEarth.node(lv) as ValleyEarth).way_out(pos)
 
 
 func food_of(lv: Node, slot: int) -> Dictionary:
@@ -378,6 +385,9 @@ func choose(lv: Node, slot: int, ref: Dictionary, id: String) -> Dictionary:
 		return {"line": dig_spell(lv, slot, house_at(lv, slot, a.global_position))}
 	if id == "dig_old":
 		return {"line": dig_old(lv, slot), "close": true}
+	if id == "climb":
+		(EarthWaysEarth.node(lv) as ValleyEarth).climb_out(slot, _way_up(lv, a.global_position))
+		return {"line": "", "close": true}
 	if id == "search":
 		return {"line": search(lv, slot)}
 	if id == "food":

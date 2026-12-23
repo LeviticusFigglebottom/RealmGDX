@@ -2,15 +2,15 @@
   "schema": "realm-ai/1",
   "id": "earth",
   "version": 1,
-  "doc": "Lane DG, digging (docs/cloud/dg/EARTH.md). Read by game/scenes/valley/dg/valley_earth.gd and valley_earth_hand.gd. strokes: blows a cell of 0.25 m asks of a tool of power 1. minutes: the world's time a dug cell takes. yields: cells of it for one measure of the good.",
+  "doc": "Lane DG, digging (docs/cloud/dg/EARTH.md). Read by game/scenes/valley/dg/valley_earth.gd and valley_earth_hand.gd. strokes: blows a cell of 0.25 m asks of a tool of power 1. minutes: the world's time a dug cell takes. yields: cells of it for one measure of the good; both are set so that ten hours at a seam pay under twice a day of honest mixed work (166 copper) and plain ground less than one (test_dg_ore_e2e PAY). lodes: the ore bodies (EarthLode), lengths in cells, near and offset in metres.",
   "tools": {
     "spade": {"thing": "spade", "loose": 1.6, "rock": 0.0, "stamina": 5.0, "beat_s": 0.95, "price_cp": 14},
     "pick": {"thing": "quarry_pick", "loose": 0.8, "rock": 1.0, "stamina": 7.0, "beat_s": 1.1, "price_cp": 30},
     "hands": {"thing": "", "loose": 0.25, "rock": 0.0, "stamina": 3.0, "beat_s": 1.0}
   },
   "strokes": {"turf": 1.4, "earth": 1.0, "clay": 1.8, "sand": 0.8, "gravel": 1.4, "stone": 3.0, "stained": 2.8, "paled": 2.8, "red_ore": 3.6, "pale_ore": 4.0, "coal": 2.2, "set_earth": 0.8, "set_wood": 2.0, "set_stone": 3.0},
-  "minutes": {"loose": 1, "rock": 3, "pay_in": 15},
-  "yields": {"stone": ["stone", 12], "stained": ["stone", 12], "paled": ["stone", 12], "red_ore": ["iron", 4], "pale_ore": ["luxury", 5]},
+  "minutes": {"loose": 1, "rock": 8, "red_ore": 11, "pale_ore": 15, "pay_in": 15},
+  "yields": {"stone": ["stone", 28], "stained": ["stone", 28], "paled": ["stone", 28], "red_ore": ["iron", 12], "pale_ore": ["luxury", 20]},
   "lodes": [
     {"id": "iron", "ore": "red_ore", "near": "old_quarry", "offset": [16.0, -4.0], "search_m": 12.0, "half_long": 22, "half_deep": 14, "half_thick": 1.5, "sheets": 2, "gap": 7.0},
     {"id": "silver", "ore": "pale_ore", "near": "watchtower_crag", "offset": [40.0, 10.0], "search_m": 24.0, "half_long": 18, "half_deep": 12, "half_thick": 1.2, "sheets": 2, "gap": 6.0}
@@ -69,7 +69,8 @@
     "seam_out": "It is worked out. What is left would not pay for the pick.",
     "way_out": "You work a few holds into the side and climb out.",
     "way_out_prompt": "[@interact] Climb out",
-    "prompt": "{tool}: {ground}"
+    "prompt": "{tool}: {ground}",
+    "prompt_part": "{tool}: {ground} ({n} of {of})"
   },
   "ground": {"turf": "turf", "earth": "earth", "clay": "clay", "sand": "sand", "gravel": "gravel", "stone": "stone", "stained": "stained stone", "paled": "bleached stone", "red_ore": "iron ore", "pale_ore": "silver ore", "coal": "coal", "set_earth": "packed earth", "set_wood": "timber", "set_stone": "laid stone"}
 }

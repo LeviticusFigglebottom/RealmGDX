@@ -44,6 +44,7 @@ var hands := {}                         # slot -> ValleyEarthHand
 var lodes: Array[EarthLode] = []        # the ore bodies of this world, one a row of the data's `lodes`
 var _seam_key := Vector3i.ZERO          # where he stood when the seam at his feet was last looked for
 var _seam := {}
+var _floors := {}                       # Vector2i plot -> metres, _country_floor's answers
 var _way_key := []
 var _way := Vector3.INF
 
@@ -125,6 +126,7 @@ func clear() -> void:
 	lodes = []
 	_seam = {}
 	_seam_key = Vector3i.ZERO
+	_floors.clear()
 	var ad := ValleyEarthSave.adapter(_session())
 	if ad != null and ad.capture_shared == Callable(self, &"capture_shared"):
 		ad.save_shared_dict()               # what stood last is what a save made without a world writes
@@ -297,7 +299,7 @@ func interact_candidates(pos: Vector3) -> Array:
 		if _way == pos:
 			_way = Vector3.INF
 	var out := _way if _way != Vector3.INF else pos
-	return [] if out == pos else [{"id": "earth:out", "kind": "earth_out", "to": out, "pos": pos, "reach": INF, "fixed": true}]
+	return [] if out == pos else [{"id": "earth:out", "kind": "earth_out", "to": out, "pos": pos, "reach": INF, "fixed": true, "bias_deg": -20.0}]     # a cellar's own card goes first
 
 
 func climb_out(slot: int, to: Vector3) -> void:
@@ -381,6 +383,8 @@ func may_dig(slot: int, c: Vector3i) -> Dictionary:
 		return _no("too_deep")
 	if world.terrain_field_at(p.x, p.z) == null:
 		return _no("not_ready")
+	if not VLB.WORLD_BOUNDS.has_point(Vector2(p.x, p.z)) and p.y - 0.2 < _country_floor(EarthLedger.plot_of(c.x, c.z)):
+		return _no("too_deep")
 	if world.road_edge_at(p.x, p.z) < limit("road_m"):
 		return _no("road")
 	if world.river_edge_at(p.x, p.z) < limit("water_m"):
@@ -416,6 +420,15 @@ func may_dig(slot: int, c: Vector3i) -> Dictionary:
 		if at.length() < limit("town_r") or (world.region != null and not VLB.WORLD_BOUNDS.has_point(at) and world.region.design.pads_mat(p.x, p.z) >= 0):
 			return {"ok": true, "reason": word("town"), "key": "town", "deed": &"Dig", "who": ""}
 	return out
+
+
+## How deep the country can be opened: its far ground (RegionPager.far_ground_arrays) lies under every page, a step of
+## two metres and at least FAR_SINK below the lowest ground of each 8 m square, and must not show in a pit.
+func _country_floor(p: Vector2i) -> float:
+	if not _floors.has(p):
+		var hr := world.height_range_at((float(p.x) + 0.5) * EarthLedger.PLOT_M, (float(p.y) + 0.5) * EarthLedger.PLOT_M, 4.0, 4.0)
+		_floors[p] = floorf((hr.x - RegionPager.FAR_SINK) / RegionPager.FAR_STEP) * RegionPager.FAR_STEP
+	return _floors[p]
 
 
 ## Something that is not ground (a wall, a trunk, a fence, a prop) stands on or beside this cell.

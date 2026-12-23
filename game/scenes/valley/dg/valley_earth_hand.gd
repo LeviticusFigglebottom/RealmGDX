@@ -236,7 +236,9 @@ func _look() -> void:
 
 func _show_hint() -> void:
 	var nm: String = EarthStrata.NAMES.get(int(target["mat"]), "")
-	var txt := ValleyEarth.word("prompt", {"tool": String(held).capitalize(), "ground": String((ValleyEarth.data().get("ground", {}) as Dictionary).get(nm, nm))})
+	var y: Variant = (ValleyEarth.data()["yields"] as Dictionary).get(nm)
+	var txt := ValleyEarth.word("prompt" if y == null else "prompt_part", {"tool": String(held).capitalize(), "ground": String((ValleyEarth.data().get("ground", {}) as Dictionary).get(nm, nm)),
+		"n": int(part.get(nm, 0)), "of": int((y as Array)[1]) if y != null else 0})
 	if txt == _hint:
 		return
 	_hint = txt
