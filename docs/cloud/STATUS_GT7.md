@@ -33,3 +33,4 @@
 - 2026-12-23 13:45 UTC: 132446_weapons-slopes4 (5f029402e): 9 of 11 green; test_valley_mounts (the stable 8.3 m from the road, 8 allowed) and test_n_water_e2e (the lance from the saddle) red, their base runs now. next4 core: 110 green, 3 red.
 - heartbeat 2026-12-23 13:55 UTC. z-next4_core: 123 green, 3 red, 298 to go; 1223_024748_lead-one: 1 green, 0 red, 209 to go
 - 2026-12-23 14:04 UTC: INBOX 09:05 ET read: **test_valley_matter_perf alone, six times in turn (818bd4e47, 022f03905), starts as soon as the three running suites end**; nothing else until it is done.
+- heartbeat 2026-12-23 14:10 UTC. z-next4_core: 144 green, 4 red, 282 to go; 1223_024748_lead-one: 1 green, 0 red, 209 to go
