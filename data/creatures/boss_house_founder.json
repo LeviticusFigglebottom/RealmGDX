@@ -403,7 +403,7 @@
   "look": {"rim": 0.34, "glow_energy": 2.0, "hot_peak": 0.9},
   "grand": true,
   "impact": "stone",
-  "trophy": {"parts": ["chain*"], "bone": "chain", "at": [-0.893, -0.052, 0.631], "low": 0.001},
+  "trophy": {"parts": ["chain*"], "bone": "chain", "at": [-0.816, 0.034, 0.843], "low": 0.001},
   "feint": {"turn": 0.5, "end": 1.0, "hit": "strike2"},
   "stature": {"height": 2.32, "radius": 0.67, "length": 1.04, "clear": 0.0},
   "voice": {"kin": "dead", "pitch": 0.58},

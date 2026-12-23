@@ -365,7 +365,7 @@ def boss_house_founder():
     k.coats = {"risen": {}}
     k.look = {"rim": .34, "glow_energy": 2.0, "hot_peak": .9}
     k.extra.update(grand=True, impact="stone")
-    leaves(k, ["chain*"], "chain", [0, sy - 1.2, fs + 3.4])
+    leaves(k, ["chain*"], "chain", [float(v) for v in CHAIN[0]])      # the middle of its round, in its own plane: it lies flat
     k.life["points"]["weapon_l"] = {"bone": "hand_l", "at": [r(g["grip"][0]), r(g["grip"][1]), r(g["grip"][2])]}
     _clips(k)
     return k

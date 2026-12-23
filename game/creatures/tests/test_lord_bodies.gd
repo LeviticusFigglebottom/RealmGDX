@@ -59,6 +59,9 @@ func _outline(arr: Array, m: CreatureMotion, clip: String, phase: float) -> Dict
 	return out
 
 
+const NO_FEINT := ["boss_rat_king"]          # the first boss one meets (docs/prod/creatures/BOSSES.md): what it shows is what it does
+
+
 func _parry(o: Dictionary, stand: Dictionary) -> bool:
 	return float(o.top) >= float(stand.top) * 1.18
 
@@ -83,6 +86,9 @@ func _reads(id: String) -> void:
 	_ok("READ", "%s: the plain blow is neither" % id, not _parry(plain, stand) and not _no_parry(plain, stand, rear), "%.2f m high, %.2f left, %.2f right" % [plain.top, plain.left, plain.right])
 	_ok("READ", "%s: planted: the two changed about do not pass" % id, not _parry(wide, stand) and not _no_parry(rear, stand, rear))
 	var fe := sp.get("feint", {}) as Dictionary
+	if id in NO_FEINT:
+		_ok("READ", "%s: a beginner's boss does not lie to him" % id, fe.is_empty() and not (sp["clips"] as Dictionary).has("feint"))
+		return
 	_ok("READ", "%s: it breaks its habit once" % id, not fe.is_empty())
 	if fe.is_empty():
 		return
@@ -100,13 +106,15 @@ func _shows(id: String) -> void:
 	var clips := sp["clips"] as Dictionary
 	var missing := []
 	for n: String in ["stand", "walk", "run", "rear", "strike", "rear2", "strike2", "blow", "feint", "reel", "hurt", "rest", "signature", "dead"]:
-		if not clips.has(n):
+		if not clips.has(n) and not (n == "feint" and id in NO_FEINT):
 			missing.append(n)
 	_ok("SHOW", "%s: every clip of a lord" % id, missing.is_empty(), str(missing))
 	var got := []
 	for t: String in ["heavy", "sweep", "", "left_cut"]:
 		got.append([LordShow.stroke(sp, t, 0.0, "rear", 0.5, 1.0, 1.4, 0.2)[0], LordShow.stroke(sp, t, 0.0, "strike", 0.3, 0.1, 1.4, 0.2)[0]])
 	_ok("SHOW", "%s: its stroke, its clip" % id, got == [["rear", "strike"], ["rear2", "strike2"], ["blow", "blow"], ["blow", "blow"]], str(got))
+	if id in NO_FEINT:
+		return
 	# a false stroke of 1.6 s that turns 0.8 s before it lands
 	var worst := 0.0
 	var last := 0.0

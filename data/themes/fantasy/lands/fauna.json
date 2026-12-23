@@ -9,7 +9,7 @@
     "flock": {"cell_chance": 0.20, "draw_m": 220.0, "drop_m": 240.0, "max": 64, "doc": "birds in the air, circling or crossing"},
     "motes": {"cell_chance": 0.28, "draw_m": 55.0, "drop_m": 70.0, "max": 320, "doc": "insects and blowing particles near the viewer, one MultiMesh for all"}
   },
-  "pool": {"cells_per_tick": 6, "ground_y_refresh_s": 0.75, "crowd_builds_per_tick": 1},
+  "pool": {"cells_per_tick": 6, "ground_y_refresh_s": 0.75, "ground_asks_per_tick": 12, "crowd_builds_per_tick": 1},
   "keep": {"water_m": 4.0, "road_m": 3.5, "site_m": 6.0, "hamlet_m": 20.0, "belorgard_m": 8.0, "page_inset_m": 4.0},
   "time": {"day_from": 5.5, "day_to": 20.5, "dusk": [[4.5, 7.0], [18.5, 21.5]]},
   "gait_flee": {"sneak": 0.45, "walk": 0.8, "run": 1.0, "sprint": 1.35},

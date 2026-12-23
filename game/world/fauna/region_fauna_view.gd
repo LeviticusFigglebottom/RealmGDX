@@ -533,6 +533,7 @@ func _crowd(creature: String) -> CreatureCrowd:
 
 
 var _built_this_tick := 0
+var _asked_this_tick := 0              # points whose ground was asked for: all herds at once is a hitch as one comes into a land
 
 
 static func _first_clip(c: CreatureCrowd, names: Array) -> String:
@@ -544,6 +545,7 @@ static func _first_clip(c: CreatureCrowd, names: Array) -> String:
 
 func _draw(picked: Array, dt: float, pts: Array[Vector3] = []) -> void:
 	_built_this_tick = 0
+	_asked_this_tick = 0
 	for c: CreatureCrowd in _crowds.values():
 		c.begin()
 	var refresh := float(_pool.get("ground_y_refresh_s", 0.75))
@@ -601,10 +603,14 @@ func _draw(picked: Array, dt: float, pts: Array[Vector3] = []) -> void:
 		_motes.visible = mote_n > 0
 
 
-func _member_ys(g: Dictionary, refresh: float, dt: float, at: Array) -> PackedFloat32Array:
+## Empty: not known yet, its turn comes in a later tick (a herd on the move is always asked for).
+func _member_ys(g: Dictionary, refresh: float, dt: float, at: Array, now := false) -> PackedFloat32Array:
 	var id := int(g["id"])
 	var rec: Array = _ys.get(id, [])
 	if rec.is_empty() or float(rec[1]) <= 0.0:
+		if not now and _asked_this_tick >= int(_pool.get("ground_asks_per_tick", 12)):
+			return rec[0] as PackedFloat32Array if not rec.is_empty() else PackedFloat32Array()
+		_asked_this_tick += at.size()
 		var ys := PackedFloat32Array()
 		for p: Vector2 in at:
 			ys.append(_ground_at(p.x, p.y))
@@ -631,7 +637,9 @@ func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, 
 		at.append((m["p"] as Vector2) + off)
 	if moving:
 		_ys.erase(int(g["id"]))
-	var ys := _member_ys(g, refresh, dt, at)
+	var ys := _member_ys(g, refresh, dt, at, moving)
+	if ys.size() < at.size():
+		return
 	var dir := ((hs.get("to", Vector2.ZERO) as Vector2) - (hs.get("from", Vector2.ZERO) as Vector2)).normalized()
 	var mem: Array = g["m"]
 	var prints := tracks != null and float(hs.get("near", INF)) < BeastTracks.NEAR_M
@@ -727,6 +735,8 @@ func _draw_flock(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array,
 func _draw_motes(g: Dictionary, kd: Dictionary, n: int, cap: int, refresh: float, dt: float) -> int:
 	var c: Vector2 = g["c"]
 	var ys := _member_ys(g, refresh * 2.0, dt, [c])
+	if ys.is_empty():
+		return n
 	var gy := ys[0]
 	var cols: Array = kd.get("colours", [kd.get("colour", "#ffffff")]) as Array
 	var size := float(kd.get("size_m", 0.05))

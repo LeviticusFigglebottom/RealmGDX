@@ -63,6 +63,7 @@ func _run() -> void:
 	var d: RegionDesign = vw.region.design
 	var f := RegionFauna.new()
 	f.setup(d, vw.region.look, vw.region.seed_val)
+	CreatureSpec.add_dir(DataRoot.path(String(f.rules["creature_dir"])))       # the lands' own bodies, as the view adds them
 	var warns := (DataRoot.load_json("monsters/wilds.json") as Dictionary).get("warns", {}) as Dictionary
 	var lively := 0
 	for id: String in f.kinds:

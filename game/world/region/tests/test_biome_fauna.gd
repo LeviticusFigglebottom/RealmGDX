@@ -85,7 +85,7 @@ func _run() -> void:
 					continue
 				for m: Dictionary in g["m"]:
 					ground_n += 1
-					var why := _where_bad(d, m["p"] as Vector2, a)
+					var why := _where_bad(d, m["p"] as Vector2, a, FaunaLife.life(a.kinds[g["kind"]] as Dictionary).has("home"))
 					if why != "":
 						bad.append("%s at %s: %s" % [g["kind"], m["p"], why])
 	print("groups: %s; ground animals %d" % [groups, ground_n])
@@ -274,13 +274,13 @@ static func _sorted_keys(dct: Dictionary) -> Array:
 	return ks
 
 
-## Why a ground animal may not stand at p, checked here on its own terms ("" = fine).
-static func _where_bad(d: RegionDesign, p: Vector2, a: RegionFauna) -> String:
+## Why a ground animal may not stand at p, checked here on its own terms ("" = fine). `swims`: its home is the water.
+static func _where_bad(d: RegionDesign, p: Vector2, a: RegionFauna, swims := false) -> String:
 	if ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(p):
 		return "in Belorgard"
-	if (d._query_river_info(p.x, p.y) as Vector2).x < 1.0:
+	if not swims and (d._query_river_info(p.x, p.y) as Vector2).x < 1.0:
 		return "in water"
-	if d.water_at(p.x, p.y) > d.sample_height(p.x, p.y):
+	if not swims and d.water_at(p.x, p.y) > d.sample_height(p.x, p.y):
 		return "under water"
 	if (d._query_road_info(p.x, p.y) as Vector2).x < 1.0:
 		return "on a road"
