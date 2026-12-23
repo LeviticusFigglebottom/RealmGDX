@@ -105,9 +105,14 @@ No new bodies. The workshop stands in one of its people's homes (`homes`, wealth
 the wall's gate; `town_hall` council hall; `courthouse` court (one house with the council in towns, its own in cities); `gaol` gaol
 and lockup; `noble_house` manor; `market_hall`, `general_shop`, `cookshop` market hall and shop houses; `warehouse`, `wharf`,
 `shipyard` warehouse and harbour; `arena`, `theatre`, `gaming_house` theirs, the last a tavern; `temple`, `churchyard`, `hospital`
-temple and almshouse; the trades, section 4. Buildings with no kind of their own today: **toll house** (gatehouse's keeper),
-**gallows and scaffold** (courthouse's, no inside), **covered bazaar** (market hall's), **shepherd's fold**. Kinds with no form of
-their own yet: **bank vault, slum lodging, lighthouse, saltworks, quarry**: asked of CT whether each needs more than a dressed house.
+temple and almshouse; `guildhall` guildhall or moot hall; the trades (`tannery` with them), section 4.
+
+These keep the building CT's list names for them and need their people's form after batch 4: `inn`, `tavern` (most have one: town_cultures
+"swap"), `stable` (posting house, barn), `bakery`, `bathhouse`, `mill` (water or wind), `sawmill`, `charcoal_burner`, `quarry`,
+`saltworks`, `lighthouse`, `slum_lodging` (tenement, shanty).
+
+Buildings with no kind of their own today: **toll house** (the gatehouse's keeper), **gallows and scaffold** (the courthouse's, no
+inside), **covered bazaar** (the market hall's), **shepherd's fold**.
 
 ## 7. Order and size of the work
 
