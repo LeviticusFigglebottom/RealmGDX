@@ -2,6 +2,8 @@
 - branch: claude/cloud-z-trial5 @ 5bd352fb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **2 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 6
 
+**test_valley_mounts on the base: 111 of 112. The one red is PERF, a timing row that flips with load here: ridden 168.8 us (under 100 wanted), idle 10.7 us (under 10), three other jobs beside. No verdict on it.** Whatever else is red on claude/prod-slopes-keep is not in this base.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_water_e2e | 5bd352fb | pass | 358 | 3.3 | 0 |
