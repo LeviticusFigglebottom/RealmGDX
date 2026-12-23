@@ -9,7 +9,7 @@ traveller found on entering another town did not depend on his coming, and what 
 
 1. **He comes in**, on foot, in the saddle or set down by a trip. If the Chronicle has the town besieged, sick, burnt, hungry, at war
    or restless, one Situation of that is opened there. A calm town opens nothing.
-2. **Somebody calls to him** in the street, one line ("Did you see the board? Torn down again.").
+2. **Somebody calls to him** in the street, one line ("The notice is down again.").
 3. **Whoever he first talks to there** says what it is, and which keeper can tell more. The journal has it, the map a pin.
 4. **That keeper's card** has the town's matter (lane CT, `TOWNS.md` 7): two sides, the next day a choice that costs coin or
    hours, the day after how it came out. Prices, shelves and friendships in the town follow from it for six days.

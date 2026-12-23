@@ -230,19 +230,21 @@ func _call_out(lv: Node, tl: TownLife, slot: int, town: Dictionary, body: Node3D
 	var gate: AmbientBarkGate = (ai as Object).get(&"gate") as AmbientBarkGate if ai is Object and is_instance_valid(ai) else null
 	if sc == null or gate == null:
 		return
-	var best: SettlementCrowd.Agent = null
-	var best_d := rule("hear_m", 14.0)
+	var near: Array[SettlementCrowd.Agent] = []
 	for a: SettlementCrowd.Agent in sc.drawn_agents():
-		var d := a.pos.distance_to(body.global_position)
-		if d < best_d:
-			best_d = d
-			best = a
-	if best == null:
-		return
+		if a.pos.distance_to(body.global_position) < rule("hear_m", 11.5):
+			near.append(a)
+	near.sort_custom(func(a: SettlementCrowd.Agent, b: SettlementCrowd.Agent) -> bool:
+		return a.pos.distance_squared_to(body.global_position) < b.pos.distance_squared_to(body.global_position))
+	var lines: Array = _trouble(String(rec["crisis"])).get("bark", [])
 	var yaw := float(body.get(&"face_yaw")) if body.get(&"face_yaw") != null else 0.0
-	if gate.say(best.name, line_of(_trouble(String(rec["crisis"])).get("bark", []), sid, tl.today(lv)), {"speaker_pos": best.pos, "listener_pos": body.global_position,
-			"listener_forward": Vector3(sin(yaw), 0.0, cos(yaw)), "priority": AmbientBarkGate.PRIORITY_BARK, "head_node": best.rig, "head_height": best.rig.height if best.rig != null else 1.7}):
-		_tries = 0
+	for a: SettlementCrowd.Agent in near:
+		for k in lines.size():
+			var line := line_of(lines, sid, tl.today(lv) + k)
+			if a.name.length() + line.length() + 2 <= gate.max_chars and gate.say(a.name, line, {"speaker_pos": a.pos, "listener_pos": body.global_position,
+					"listener_forward": Vector3(sin(yaw), 0.0, cos(yaw)), "priority": AmbientBarkGate.PRIORITY_BARK, "head_node": a.rig, "head_height": a.rig.height if a.rig != null else 1.7}):
+				_tries = 0
+				return
 
 
 ## SettlementTalk, as a talk opens in settlement `sid`: the first person he speaks to tells him ([] when there is nothing to tell).

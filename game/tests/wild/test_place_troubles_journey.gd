@@ -73,7 +73,7 @@ func _live(e: Dictionary, inn: Dictionary, other: Dictionary) -> void:
 	et_quest = String(et.last.get("quest", ""))
 	var here := _here()
 	var called := ""
-	for _i in 20:
+	for _i in 40:
 		await D.frames(60)
 		for r: Dictionary in v.ai_director.gate.log:
 			for b: Variant in (PlaceTroubles._trouble(String(_rec().get("crisis", ""))).get("bark", []) as Array):
@@ -94,12 +94,13 @@ func _live(e: Dictionary, inn: Dictionary, other: Dictionary) -> void:
 	_gate("ET3b", not again.is_empty() and not again.any(func(s: Variant) -> bool: return said.has(s) and String(s).contains(String(who["teller"].get("name", "?")))), "the next one does not say it again")
 	await D.press(&"quick_save")
 	await D.frames(6)
-	_rec()["heard"] = false
+	_rec()["heard"] = false                # spoilt, so that only the save can put it right
+	et.last = {}
 	await _reload()
 	_bind_et()
 	await D.frames(150)
 	_gate("ET4", _here().size() == 1 and String(_here()[0]["quest_id"]) == et_quest and bool(_rec().get("heard", false)) and not bool(et.last.get("opened", false)),
-		"quick save, quick load: the one Situation, and he has been told", str(et.last))
+		"quick save, quick load: the one Situation, and he has been told", "%s %s %s" % [str(et.last), str(_rec()), str(_here().size())])
 	var c: Vector2 = (e["town"] as Dictionary)["centre"]
 	LJ.stand(v, Vector3(20.0, 0.0, 20.0), Vector3.ZERO)
 	await D.wait_ground()

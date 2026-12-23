@@ -44,7 +44,7 @@ func _run() -> void:
 			if not (String(k) in d0.catalog.CORE_12_SITUATION_KINDS):
 				bad.append("no kind " + String(k))
 		for b: Variant in (t["bark"] as Array):
-			if String(b).length() > 48:
+			if String(b).length() > 28:
 				bad.append("too long: " + String(b))
 		for l: Variant in (t["say"] as Array):
 			if not String(l).contains("{teller}") or not String(l).contains("{shop}"):
