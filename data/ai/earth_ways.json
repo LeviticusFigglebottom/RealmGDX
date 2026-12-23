@@ -87,6 +87,25 @@
     },
     "doc": "The mine's fallen passage is the dungeons lane's (blocker moment:rubble, four pulls by hand, tag `dug`). One press with a tool does the work of `pulls` of them."
   },
+  "hole": {
+    "doc": "Out of a cell underground through its wall (EarthWaysHole). A room used for one of `purposes` (SiteFurnish) has one place to dig: with a door in every way, round one of them (`round_max` voxels of 1/16 m at most, both legs); else on to a room or passage it has no way to (`on_max`). `presses` of the interact key cut it through; hands only when nothing else lets him out.",
+    "purposes": [
+      "solitary_cell"
+    ],
+    "round_max": 72,
+    "on_max": 96,
+    "presses": {
+      "pick": 3,
+      "spade": 8,
+      "spoon": 16,
+      "hands": 28
+    },
+    "sound": [
+      "step_stone_2",
+      0.6,
+      -4.0
+    ]
+  },
   "ditch": {
     "doc": "What fire and water make of dug ground. `fire_depth_m`: a hole this deep bares the ground for fire. `water_reach_m`: how far from open water a ditch still fills. `water_cells` caps the flood fill.",
     "fire_depth_m": 0.25,
@@ -272,6 +291,20 @@
     "cave_dug_part": "You get the edge under a slab and lean. Half the heap lets go.",
     "cave_prompt_pick": "Break through with your pick",
     "cave_prompt_spade": "Dig through with your spade",
+    "hole_prompt_look": "Feel along the wall",
+    "hole_prompt_pick": "Set your pick to the soft place in the wall",
+    "hole_prompt_spade": "Dig at the soft place in the wall",
+    "hole_prompt_spoon": "Scrape at the mortar with your spoon",
+    "hole_prompt_hands": "Pull at the loose stones",
+    "hole_need": "Somebody scratched days into this wall, and then gave up counting. The mortar behind them is damp and soft. A pick would go through it, or a spade.",
+    "hole_no_boss": "You lay your ear to the stone. Something large breathes on the other side, and holds its breath when you do. Not this way.",
+    "hole_no_treasure": "Behind the stone there is iron, and the stone is set in it. Whoever walled this in had a door in mind, and a key.",
+    "hole_no_lock": "The mortar gives, and behind it is dressed stone as thick as your arm is long. What lies there was meant to be come to by its door.",
+    "hole_dug_pick": "The mortar jumps out in cakes. The third stone from the floor has begun to turn.",
+    "hole_dug_spade": "You get the edge in behind a stone, and lean on it until one of you gives.",
+    "hole_dug_spoon": "A spoonful of mortar. The one who was here before you got as far as this, too.",
+    "hole_dug_hands": "Your nails go first. Then a stone does, no larger than a loaf. There is another behind it.",
+    "hole_through": "The last stones go out instead of in, and you hear them land in the passage. You could get your shoulders through that.",
     "mound_guard": "Somebody is under here. If you mean to do it, stop and mean it."
   },
   "names": {

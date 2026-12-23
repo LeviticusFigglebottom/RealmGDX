@@ -173,12 +173,13 @@ class Grid extends RefCounted:
 		for b: Dictionary in built.get("blockers", []):
 			if closed.has(String(b.id)):
 				continue
-			var lo: Vector3i = (b.lo as Vector3i) - origin
-			var hi: Vector3i = (b.hi as Vector3i) - origin
-			for y in range(maxi(lo.y, 0), mini(hi.y, sy)):
-				for z in range(maxi(lo.z, 0), mini(hi.z, sz)):
-					for x in range(maxi(lo.x, 0), mini(hi.x, sx)):
-						data[x + sx * (z + sz * y)] = 0
+			for bx: Array in b.get("boxes", [[b.lo, b.hi]]):       # lane DG: a hole that goes round a corner is more than one box
+				var lo: Vector3i = (bx[0] as Vector3i) - origin
+				var hi: Vector3i = (bx[1] as Vector3i) - origin
+				for y in range(maxi(lo.y, 0), mini(hi.y, sy)):
+					for z in range(maxi(lo.z, 0), mini(hi.z, sz)):
+						for x in range(maxi(lo.x, 0), mini(hi.x, sx)):
+							data[x + sx * (z + sz * y)] = 0
 		solid.resize(256)
 		solid.fill(0)
 		hazard.resize(256)
@@ -244,6 +245,11 @@ class Grid extends RefCounted:
 		for q: Vector3i in pts:
 			var lq := q - origin
 			_mark(Rect2i(lq.x - 24, lq.z - 24, 49, 49), lq.y - 6, lq.y + 6)
+		for b: Dictionary in built.get("blockers", []):            # lane DG: a hole leads through stone the plan has nothing near
+			for bx: Array in b.get("boxes", []):
+				var dl := (bx[0] as Vector3i) - origin
+				var dh := (bx[1] as Vector3i) - origin
+				_mark(Rect2i(dl.x - 8, dl.z - 8, dh.x - dl.x + 16, dh.z - dl.z + 16), dl.y - 6, dl.y + 8)
 		var edges: Array = []
 		if level >= 0 and plan.has("levels"):
 			edges = (plan.levels[level] as Dictionary).get("edges", [])

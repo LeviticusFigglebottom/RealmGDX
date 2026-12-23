@@ -47,6 +47,7 @@ static func press(sd: ValleySiteDungeons, slot: int, player_slot: int, pull: Cal
 			var r: Dictionary = pull.call()
 			for e: Variant in r.get("events", []):
 				(out.events as Array).append(e)
+			(out.opened as Array).append_array(r.get("opened", []) as Array)
 			if heap_of(st.built, st.cleared).is_empty():
 				break
 	else:

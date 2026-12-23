@@ -102,8 +102,10 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 		if clear_blocker(built, String(id)):
 			cleared[String(id)] = true
 	SiteMoments.lay(built, plan, level, SiteMoments.tags_of(opened))      # before the walk: what it builds is walked round
+	EarthWaysHole.lay(built, plan, level, opened, cleared)   # lane DG ways: where the wall of a cell can be dug through
 	var walk := SiteDungeonWalk.lint(built, plan, level, {keep_reach = true})
 	var reach: Dictionary = walk.get("reach", {})
+	EarthWaysHole.prove(built, reach)   # lane DG ways
 	# cloud DB: the journey's delve setting sizes the packs (and the party that goes down together); {} as before
 	var occ := SiteDungeonOccupants.plan(DelveNumbers.packs_for(plan, delve, int(delve.get("players", 1))) if not delve.is_empty() else plan, level, built, reach)
 	(occ.occupants as Array).append_array(SiteMoments.crew_rows(built, reach, slain))
@@ -247,6 +249,9 @@ static func local_off_of(sz: Vector3i) -> Vector3:
 static func clear_blocker(built: Dictionary, id: String) -> bool:
 	for b: Dictionary in built.get("blockers", []):
 		if String(b.id) == id:
+			if b.has("boxes"):             # lane DG ways: a dug hole goes round a corner
+				EarthWaysHole._cut(built, b, 1.0)
+				return true
 			if b.has("cells"):             # a heap fills only what was air
 				for c: Vector3i in b.cells:
 					(built["volume"] as VoxelVolume).set_voxel(c.x, c.y, c.z, 0)
@@ -814,7 +819,7 @@ func nearest_use(slot: int, w: Vector3) -> Dictionary:
 		if d <= LINK_REACH_M and d < bd:
 			bd = d
 			best = {kind = "link", id = String(id), pos = p}
-	return best
+	return EarthWaysHole.nearest(self, slot, w, best, bd)   # lane DG ways: the wall of a cell, id "d|<room>"
 
 
 ## True when the voxel under `w` in slot `slot` is open lava (SiteDungeonBuilder.hazard_ids).
@@ -863,6 +868,8 @@ func use_prompt(slot: int, u: Dictionary) -> String:
 		var tool_words := EarthWaysHeap.prompt(self, slot, player_slot_here())
 		if tool_words != "":
 			return tool_words
+	if String(u.kind) == "d":   # lane DG ways: the wall of a cell
+		return EarthWaysHole.prompt(self, slot, player_slot_here(), String(u.id).substr(2))
 	if String(u.kind) == "s":
 		var sp: Dictionary = SiteLive.points(slots[slot].plan, int(slots[slot].level)).get(String(u.id).substr(2), {})
 		var solved := false
@@ -950,6 +957,8 @@ func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -
 		if bl is DbBossLive and is_instance_valid(bl):
 			return (bl as DbBossLive).use(point_id.substr(2), player_slot)
 		return {ok = false, why = "no_boss", opened = [], events = [], results = []}
+	if point_id.begins_with(EarthWaysHole.POINT):   # lane DG ways: the wall of a cell
+		return EarthWaysHole.press(self, slot, player_slot, point_id.substr(2))
 	if point_id.begins_with(EarthWaysHeap.POINT):   # lane DG ways: the dungeons lane's heap, with a tool in the pack
 		var stage: Variant = (slots[slot] as Dictionary).get("stage", null)
 		var by_tool := EarthWaysHeap.press(self, slot, player_slot, Callable(stage as Object, &"use").bind(point_id.substr(2), player_slot) if stage is Object else Callable())

@@ -32,7 +32,7 @@ static func open_blockers(save: SiteDungeonSave, site_id: String, built: Diction
 			"lock": open = (st.get("locks_opened", []) as Array).has(parts[1])
 			"secret": open = (st.get("secrets_opened", []) as Array).has(parts[1])
 			"oneway": open = (st.get("oneways_opened", []) as Array).has(parts[1])
-			"moment": open = (st.get("moment", []) as Array).has("dug")
+			"moment": open = (st.get("moment", []) as Array).has("dug" if parts[1] == "rubble" else parts[1])   # lane DG: a cell's wall is its own tag, `hole:<room>`
 		if open:
 			out.append(id)
 	out.sort()

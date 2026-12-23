@@ -159,7 +159,7 @@ func _two_slots() -> bool:
 func _missing_words(more: Array) -> Array:
 	var words := EarthWays.cfg("words")
 	var out: Array = []
-	var re := RegEx.create_from_string("\"((?:cell|siege|cave|ditch|ground|dead|mound|curse|hoard|cache)_[a-z_]+)\"")
+	var re := RegEx.create_from_string("\"((?:cell|siege|cave|ditch|ground|dead|mound|curse|hoard|cache|hole)_[a-z_]+)\"")
 	for f: String in DirAccess.get_files_at("res://scenes/valley/dg"):
 		if not f.begins_with("earth_ways") or not f.ends_with(".gd"):
 			continue

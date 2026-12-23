@@ -447,12 +447,14 @@ static func _read_opt(row: Dictionary, r: Dictionary, sets: Array) -> void:
 # ------------------------------------------------------------------ the moment of a kind (SiteMoments)
 
 ## What has happened in the room of the kind's moment, for everyone: "begun:<n>" (once, whichever way it began), "dug", "lit:<n>".
+## lane DG: also "hole:<room>", which needs no beginning.
 func mark_moment(site_id: String, tag: String) -> Dictionary:
 	var numbered := (tag.begins_with("begun:") or tag.begins_with("lit:")) and tag.get_slice(":", 1).is_valid_int()
-	if site_id == "" or not (tag == "dug" or numbered):
+	var hole := tag.begins_with("hole:") and tag.length() > 5   # lane DG: "hole:<room>", the wall of a cell dug through (EarthWaysHole)
+	if site_id == "" or not (tag == "dug" or numbered or hole):
 		return _r(false, false)
 	var had := SiteMoments.begun(moment_tags(site_id))
-	if not tag.begins_with("begun:") and had < 0:
+	if not tag.begins_with("begun:") and had < 0 and not hole:
 		return _r(false, false)
 	if tag.begins_with("begun:") and had >= 0:
 		return _r(true, false)
