@@ -23,3 +23,4 @@
 - 2026-12-23 12:11 UTC: INBOX 07:11 ET read: requests on prod-slopes-keep, prod-motion-stand and prod-ui-compass go first here too; none is open now.
 - heartbeat 2026-12-23 12:20 UTC. z-next4_core: 32 green, 0 red, 391 to go; 1223_024748_lead-one: 1 green, 0 red, 209 to go
 - heartbeat 2026-12-23 12:36 UTC. z-next4_core: 55 green, 2 red, 366 to go; 1223_024748_lead-one: 1 green, 0 red, 209 to go
+- 2026-12-23 12:40 UTC: next4 moved to 818bd4e47 (tests only): the rest of the core profile runs on it; 58 green, no red left but test_pad_pages, which runs again.
