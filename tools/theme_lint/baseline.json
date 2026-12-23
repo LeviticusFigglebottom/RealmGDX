@@ -193,7 +193,6 @@
       "rule": 12
     },
     "game/ui/screens_m7/character_screen.gd": {
-      "noun": 1,
       "rule": 3
     },
     "game/ui/screens_m7/companions_property_screen.gd": {
@@ -1026,7 +1025,7 @@
       }
     }
   ],
-  "total": 13048,
+  "total": 13047,
   "terms": {
     "chronicle/gdx/src/chronicle_gd.cpp": {"rule:coin": 1, "rule:heraldry": 1, "rule:liege": 1},
     "chronicle/src/animals.cpp": {"rule:horse": 1},
@@ -1079,7 +1078,7 @@
     "game/ui/screens/onboarding_overlay.gd": {"noun:inn": 1, "palette:color(0.8, 0.86, 1.0, 1.0)": 1, "rule:anvil": 1, "rule:brass": 1, "rule:forge": 3, "rule:iron": 10, "rule:purse": 1},
     "game/ui/screens/player_screens_host.gd": {"rule:book": 2, "rule:forge": 6, "rule:guild": 1, "rule:iron": 5},
     "game/ui/screens_m7/banking_council_screen.gd": {"rule:coin": 4, "rule:counting_house": 2, "rule:letter": 1, "rule:loan": 4, "rule:noble": 1},
-    "game/ui/screens_m7/character_screen.gd": {"noun:armour": 1, "rule:guild": 2, "rule:iron": 1},
+    "game/ui/screens_m7/character_screen.gd": {"rule:guild": 2, "rule:iron": 1},
     "game/ui/screens_m7/companions_property_screen.gd": {"noun:bailiff": 1},
     "game/ui/screens_m7/crime_status_screen.gd": {"noun:bailiff": 1, "noun:goblin": 5, "noun:magistrate": 5, "rule:coin": 4, "rule:crown": 1, "rule:warrants": 1, "rule:writ": 4},
     "game/ui/settings_window.gd": {"noun:barrow": 1, "noun:crypt": 1, "noun:inn": 1, "noun:tavern": 1, "rule:books": 1, "rule:steel": 1},

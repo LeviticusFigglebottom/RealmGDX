@@ -123,7 +123,7 @@ func who_card() -> Dictionary:
 		f["trade"] = _word("role_trade", role)
 		f["origin"] = t("sheet.who.taken", {"name": hero, "role": who}) if who != "" else t("sheet.who.taken_plain", {"name": hero})
 		var tie: Variant = _journey().get("opening") if _is_lead() else null
-		if tie is Dictionary and String((tie as Dictionary).get("kind", "")) == "liege" and String((tie as Dictionary).get("partner_name", "")) != "":
+		if tie is Dictionary and String((tie as Dictionary).get("kind", "")) == "liege" and String((tie as Dictionary).get("partner_name", "")) != "":  # theme-lint: ok (the opening tie's kind token)
 			f["goal"] = t("sheet.who.answers", {"name": String((tie as Dictionary)["partner_name"])})
 	elif not c.is_empty():
 		var lp: Dictionary = c.get("lifepath", {})
@@ -334,10 +334,10 @@ func _learning(b: SkillBook) -> Dictionary:
 
 # ------------------------------------------------------------------ what he has
 
-## {coin, load_kg, cap_kg, homes: [..], companions: [..], band: [..], wages}
+## {funds, load_kg, cap_kg, homes: [..], companions: [..], band: [..], wages}
 func means_card() -> Dictionary:
-	var f := {"coin": coin(), "load_kg": 0.0, "cap_kg": ItemLedger.CARRY_CAPACITY_KG, "homes": [], "companions": [], "band": [], "wages": 0}
-	var lines: Array = [t("sheet.means.purse", {"money": _capital(VoiceWords.money(coin()))})]
+	var f := {"funds": coin(), "load_kg": 0.0, "cap_kg": ItemLedger.CARRY_CAPACITY_KG, "homes": [], "companions": [], "band": [], "wages": 0}
+	var lines: Array = [t("sheet.means.funds", {"money": _capital(VoiceWords.money(coin()))})]
 	var m9 := session.get(&"m9_world") as M9WorldState if session != null else null
 	if m9 != null and m9.item_ledger != null and m9.item_ledger.is_slot_active(player_slot):
 		f["load_kg"] = snappedf(float(m9.item_ledger.slot_state(player_slot).get("encumbrance_kg", 0.0)), 0.1)

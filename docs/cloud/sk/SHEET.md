@@ -41,7 +41,7 @@ Words are in `en_ui.json` (`sheet.*`); nouns of the theme (trades, places, the w
 | | `sick` | names of sicknesses he can tell he has | well, or needs not full |
 | `good_at_card` | `skills` | his best, up to five: `name`, `word`, `level` (of 300), `limit`, `line`. Past the third only from level 10 on | he knows nothing yet |
 | | `learning` | the skill that last rose by use: `name`, `have`, `need`, `level`, `line` | nothing has risen yet |
-| `means_card` | `coin`; `load_kg`, `cap_kg` | purse and load | |
+| `means_card` | `funds`; `load_kg`, `cap_kg` | purse and load | |
 | | `homes`, `companions`, `band`, `wages` | names; the band's pay a day | he has none |
 | `trouble_card` | `wanted`, `settle` | wanted, for what (in the lines), what would settle it | **the whole card is `{}` when nothing is wrong** |
 | | `owed` | pay owed to the band, upkeep owed on a house: `what`, `sum`, `line` | nothing is owed |

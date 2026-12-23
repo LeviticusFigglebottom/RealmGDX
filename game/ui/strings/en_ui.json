@@ -3624,7 +3624,7 @@
     "sheet.good.word.grand": "you know all there is to it",
     "sheet.good.learning": "Learning now: {skill}, {have} of {need} toward level {level}.",
     "sheet.good.learning_stuck": "Learning now: {skill}, as far as you can take it for now.",
-    "sheet.means.purse": "{money} in your purse.",
+    "sheet.means.funds": "{money} in your purse.",
     "sheet.means.load": "You carry {load} of the {cap} kilos you can bear.",
     "sheet.means.overloaded": "You carry {load} kilos, more than the {cap} you can bear.",
     "sheet.means.home": "{label} is yours.",
