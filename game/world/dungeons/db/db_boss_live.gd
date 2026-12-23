@@ -144,6 +144,7 @@ func _take_body() -> void:
 	rec["db_boss"] = String(card.id)
 	rec["guard_k"] = float((DbBossBook.rules().get("body_band", {}) as Dictionary).get("guard_k", 1.0))
 	rec["taken_k"] = _taken_k
+	rec["opens"] = _open_for
 	base_windup = float(rec.windup_s)
 	# the escort waits in the walls until a phase calls it out (at most adds_max of them), or, when none does, until the
 	# boss's first later phase that leaves the room alone: every boss is met alone first, so his tells can be learnt
@@ -178,6 +179,43 @@ func _quiet_escort() -> void:
 		ai.species_data = ai.species_data.duplicate(true)
 		var st: Dictionary = ai.species_data["stats"]
 		st["damage"] = minf(float(st.get("damage", 12.0)), float(low.damage) * float(E.get("damage", 1.0)) * float(a.get("dmg_k", 1.0)))
+
+
+## Shot at from where no way leads: a door barred from his own side is his to open. True when one opened makes a way.
+func _open_for(rec: Dictionary, hero: Vector3) -> bool:
+	var sess := _session()
+	if sess == null or best.paths == null or not sess.has_method(&"submit_sim_command"):
+		return false
+	var mps: Dictionary = built.get("mission_points", {})
+	for id: String in best.paths.shut.keys():
+		if not id.begins_with("oneway:"):
+			continue
+		var from := String((mps.get(id, {}) as Dictionary).get("from_room", ""))
+		var at := _from_point(id)
+		if from == "" or not at.is_finite():
+			continue
+		var there := best.paths.way(Vector3(rec.cell), best.world_to_cell(at))
+		if there.is_empty() or best.cell_to_world(there[-1]).distance_to(at) > 2.0:
+			continue                                 # not on its open side, or no way to it
+		var box: Array = best.paths.shut[id]
+		best.paths.open_door(id)
+		var pts := best.paths.way(Vector3(rec.cell), hero)
+		if pts.is_empty() or pts[-1].distance_to(hero) * S > 2.0:
+			best.paths.shut_door(id, box[0], box[1])
+			continue
+		sess.call(&"submit_sim_command", int((best._rows[0] as Dictionary).get("slot", 0)) if not best._rows.is_empty() else 0, &"site_dungeon_progress",
+			{site_id = site_id, action = "open_oneway", arg = id.trim_prefix("oneway:")})
+		sd.sync_blockers(slot)
+		_say(DbBossBook.line(card, "unbars"))
+		_cue(fight.phase, "unbars")
+		return true
+	return false
+
+
+## Where whoever opens point `id` stands, in the world.
+func _from_point(id: String) -> Vector3:
+	var mp: Dictionary = (built.get("mission_points", {}) as Dictionary).get(id, {})
+	return sd._stand_world(slot, mp.pos as Vector3i) if mp.get("pos") is Vector3i else Vector3.INF
 
 
 func boss_rec() -> Dictionary:

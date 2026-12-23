@@ -44,6 +44,7 @@
    "ward": "A ward rises about {name}."
   },
   "gaze_hit": "You met its eyes. Your limbs turn to lead.",
+    "unbars": "Somewhere below a bar is thrown back. {name} is coming for you.",
     "gaze_held": "You bowed your head behind your guard. The gaze took your breath and no more.",
     "gaze_miss": "You kept your eyes off it, and the gaze found nothing.",
   "who": "a survivor",

@@ -380,6 +380,8 @@ func _go_round(rec: Dictionary, rows: Array) -> bool:
 		rec["still_t"] = sim_time
 	var held := sim_time - float(rec.get("still_t", sim_time)) > STILL_S and me.distance_to(hero) * S > float(rec.radius) + PLAYER_RADIUS_M + float(rec.reach_m)
 	var walled := wall_between(me, hero)
+	if _from_archer(rec, hw, hero, walled):
+		return true
 	if held and not walled and me.distance_to(hero) * S <= (short - 3.0) * S + FROM_HERE_M and not _token_held_by_other(rec, rows):
 		# something low keeps it a hand's breadth out of its reach: it strikes from where it is
 		var ai0: MonsterAI = rec.ai
@@ -407,6 +409,67 @@ func _go_round(rec: Dictionary, rows: Array) -> bool:
 		_face(rec, hw)
 		return wall_between(me, hero)
 	return true
+
+
+## Cloud DB: shot at by somebody no way leads to (a window, a gap, water, a shut gate). Whoever has a door of his own to
+## open opens it and comes (rec.opens, a boss's: DbBossLive._open_for); whoever has none leaves the archer's sight, waits
+## there, and comes again when there is a way. Arrows hurt as they always do. True when this step went to that.
+const SHOT_S := 4.0              # so long after a hit he counts as shot at
+const COVER_S := 10.0            # and so long after the last hit he stays out of sight
+const COVER_FAR := 320.0         # cells: how far he goes for it
+const COVER_TRIES := 40
+
+func _from_archer(rec: Dictionary, hw: Vector3, hero: Vector3, walled: bool) -> bool:
+	var shot := float(rec.get("shot_t", -INF))
+	var cover: Dictionary = rec.get("cover", {})
+	if cover.is_empty() and sim_time - shot > SHOT_S:
+		return false
+	var w := _way_to(rec, hero)
+	if bool(w.get("later", false)):
+		return not cover.is_empty()
+	if bool(w.whole) or (not cover.is_empty() and sim_time - shot > COVER_S):
+		rec.erase("cover")
+		return false
+	if cover.is_empty():
+		var opens: Variant = rec.get("opens", null)
+		if opens is Callable and (opens as Callable).is_valid() and bool((opens as Callable).call(rec, hero)):
+			rec.erase("way")                     # there is a way now
+			return false
+		if walled:
+			return false                         # he is out of the line as he stands
+		cover = _cover_from(Vector3(rec.cell), hero)
+		if cover.is_empty():
+			return false
+		rec["cover"] = cover
+	if not _along(rec, cover, AI_WALK_MPS * maxf(float(rec.pace), 1.0) * HURRY):
+		if not walled:
+			rec.erase("cover")                   # (the archer has moved: another place)
+			return false
+		_face(rec, hw)
+	return true
+
+
+## The nearest place a body at `me` can walk to that nobody at `hero` sees: the way there, {} when there is none.
+func _cover_from(me: Vector3, hero: Vector3) -> Dictionary:
+	var near: Array = []
+	for i: int in paths.graph.get_point_ids():
+		var at := paths.graph.get_point_position(i)
+		var d := at.distance_to(me)
+		if d < COVER_FAR:
+			near.append([d, i])
+	near.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]) or (float(a[0]) == float(b[0]) and int(a[1]) < int(b[1])))
+	var tried := 0
+	for n: Array in near:
+		var at := paths.graph.get_point_position(int(n[1]))
+		if not wall_between(at, hero):
+			continue
+		tried += 1
+		if tried > COVER_TRIES:
+			break
+		var pts := paths.way(me, at)
+		if not pts.is_empty() and pts[-1].distance_to(at) < 2.0:
+			return {way = pts, i = 0, t = sim_time}
+	return {}
 
 
 const LOOK_UP_S := 0.35
@@ -998,6 +1061,8 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 			arow["active"] = true
 			arow["alive"] = true
 			arow["hp"] = maxf(1.0, float(arow.get("hp", 1.0)))
+	if source != "melee" and source != "room" and source != "matter":
+		rec["shot_t"] = sim_time                       # cloud DB: struck from afar (_from_archer)
 	var tk: Variant = rec.get("taken_k", null)        # cloud DB: a boss's ward and known weakness (DbBossLive._taken_k)
 	if tk is Callable and (tk as Callable).is_valid():
 		raw *= float((tk as Callable).call(rec, dtype, slot))
