@@ -3520,6 +3520,7 @@ func action_context_interact() -> void:
 	if player_actor == null or world == null or player_actor.is_down():     # (the HUD shows no prompt then)
 		return
 	var pos := player_actor.global_position
+	var seen := hud.prompt_text() if hud != null and hud.is_prompt_visible() else ""      # what stood on the screen when he pressed
 	if hud != null:
 		hud.ask_prompt_now()               # the words asked anew in the moment of the key
 	if _in_dungeon:
@@ -3545,6 +3546,8 @@ func action_context_interact() -> void:
 		&"rest":
 			ValleyRest.of(self).ask_inn()  # lane N time (QA audit 1 item 8): the room is asked for on a card, by night only
 		&"forge":
+			if hud != null and seen != String(u["words"]):
+				return                 # it takes six hours at once: never before its words were seen (at the edge of reach they come up only now)
 			action_forge_shift()   # lane X: once a day, takes its hours, says why when refused
 
 

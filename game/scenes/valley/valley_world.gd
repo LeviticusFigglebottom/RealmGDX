@@ -458,7 +458,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		# The view from under the river: its murk, the shafts of light, silt drifting by the eye.
 		var under := Underwater.new()
 		under.name = "UnderwaterView"
-		under.water_height = query_water_y
+		under.river_height = query_water_y
 		under.river = true
 		if region != null and region.look != null:
 			under.river_look = region.look.dress_water
