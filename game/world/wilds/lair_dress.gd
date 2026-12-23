@@ -91,7 +91,7 @@ static func lay_out(world: Object, at: Vector3, creature: String, p_seed: int, c
 		var q := cur.next_range(0.45, 0.9) * r
 		a = way + PI * 0.6 + (0.0 if cur.next_f01() < 0.5 else 1.9) + (a - PI) * 0.22      # most of them by the carcasses
 		_lay(out, world, at, Vector2(cos(a), sin(a)) * q, cur.next_range(0.0, TAU), cur.next_range(0.2, 0.55), cur.next_range(0.08, 0.15), color_of("bone").darkened(cur.next_range(0.0, 0.35)))
-	var hide := _hide_of(creature, coat)
+	var hide := hide_of(creature, coat)
 	while out.size() < PIECES:                                      # shed scales, flat, and its own colour
 		var a := cur.next_range(0.0, TAU)
 		var q := cur.next_range(0.1, 1.0) * r
@@ -103,7 +103,7 @@ static func lay_out(world: Object, at: Vector3, creature: String, p_seed: int, c
 
 
 ## The colour of its hide in the coat it wears.
-static func _hide_of(creature: String, coat: int) -> Color:
+static func hide_of(creature: String, coat: int) -> Color:
 	var spec := CreatureLibrary.spec_of(creature)
 	var own := (spec.get("colors", {}) as Dictionary).duplicate()
 	var coats := spec.get("coats", {}) as Dictionary

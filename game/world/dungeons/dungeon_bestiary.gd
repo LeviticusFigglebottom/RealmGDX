@@ -78,6 +78,7 @@ var world_seed: int = 1
 var remains: MonsterRemains = null       # what the ones without a body leave where they died
 var presence: MonsterPresence = null     # dust, shake and leaves, made when first there is somebody to feel them
 var world_base := Vector3.ZERO          # world position of the dungeon root (ValleyWorld.DUNGEON_WORLD_OFFSET)
+var _ledge: Dictionary = {}              # a roost's sleeping ledge (RoostBeast.ledge_of); {}: this level is no roost
 var _walls: VoxelVolume = null          # the level's stone, for what stands between two bodies (wall_between)
 var local_off := Vector3.ZERO           # volume-local voxel -> root-local voxel offset (dungeon_built.local_off)
 var visuals_built := false
@@ -176,7 +177,9 @@ func setup(built: Dictionary, reach: Dictionary, p_seed: int, p_world_base: Vect
 	add_to_group(PROJECTILE_GROUP)
 	var pal := MonsterPalette.new(monster_data.palette_groups)
 	_build_arenas(built, pal)
+	_ledge = RoostBeast.ledge_of(built)
 	_spawn_occupants()
+	_put_to_bed(built)
 	_vol = null
 	if build_visuals:
 		_build_visuals(pal)
@@ -566,7 +569,10 @@ func _spawn_occupants() -> void:
 		led[sid] = true
 		var aged: Array = ["", 1.0]
 		if not st.is_empty() and not IMPACT_MATERIAL.has(sid):
-			aged = MonsterLook.age(figure, absi(world_seed) / 7 + int(o.uid) * 5, leads, _headroom(o.cell as Vector3i) - 0.15)
+			var roof := _headroom(o.cell as Vector3i) - 0.15
+			if not _ledge.is_empty() and leads and RoostBeast.sleeps_high(figure):
+				roof = minf(roof, float(st.get("height", 0.0)) * 1.05)      # an ancient one is longer than its ledge
+			aged = MonsterLook.age(figure, absi(world_seed) / 7 + int(o.uid) * 5, leads, roof)
 		var size_k := float(aged[1])
 		var resolved := monster_data.resolve_species(sid) if monster_data != null and monster_data.loaded else {}
 		var ai := MonsterAI.new(world_seed, int(o.uid), resolved, monster_data)
@@ -639,6 +645,108 @@ func _spawn_occupants() -> void:
 		occupants.append(rec)
 
 
+## The lord of a roost sleeps on its ledge (RoostBeast); its place among the rules is where it will come down.
+func _put_to_bed(built: Dictionary) -> void:
+	if _ledge.is_empty() or _vol == null:
+		return
+	for rec: Dictionary in occupants:
+		if not bool(rec.leads) or not RoostBeast.sleeps_high(String(rec.figure)):
+			continue
+		var to := _landing([], float(rec.radius))
+		if to.x < 0.0:
+			return
+		rec.cell = to
+		rec.home = to
+		(rec.ai as MonsterAI).cell_pos = to
+		var lies := RoostBeast.bed(_ledge, _vol, String(rec.figure), float(rec.size_k))
+		rec["bed"] = lies.at
+		rec["abed"] = true
+		rec["leap_t"] = -1.0
+		rec.yaw = float(lies.yaw)
+		rec["doing"] = "rest"
+		_ledge["marks"] = RoostBeast.marks(built, _ledge, to, LairDress.hide_of(String(rec.figure), int(rec.coat)), world_seed, local_off)
+		return
+
+
+## Where it comes down: the first of its places that is clear of every one of `about` (world), else the clearest.
+func _landing(about: Array[Vector3], girth: float) -> Vector3:
+	var best := Vector3(-1.0, -1.0, -1.0)
+	var room := -1.0
+	for p: Vector3 in RoostBeast.landings(_ledge):
+		var c := p
+		c.y = _floor_near(p)
+		if paths != null and paths.graph.get_point_count() > 0:
+			c = paths.graph.get_point_position(paths.graph.get_closest_point(c))
+		var s := _stand_at(c)
+		if s.x < 0 or Vector2(c.x - p.x, c.z - p.z).length() * S > 3.0:
+			continue
+		var near := INF
+		for a: Vector3 in about:
+			near = minf(near, cell_to_world(Vector3(s)).distance_to(a))
+		if near >= girth + RoostBeast.CLEAR_M:
+			return Vector3(s)
+		if near > room:
+			room = near
+			best = Vector3(s)
+	return best
+
+
+## The height a body stands at in this column, the lowest there is.
+func _floor_near(p: Vector3) -> float:
+	var ys: PackedInt32Array = _stand_cols.get(Vector2i(roundi(p.x), roundi(p.z)), PackedInt32Array())
+	var y := INF
+	for v: int in ys:
+		y = minf(y, float(v))
+	return y if is_finite(y) else p.y
+
+
+## Up on its ledge, or on the way down from it: no blade reaches it and it takes no step.
+func _aloft(rec: Dictionary) -> bool:
+	return bool(rec.get("abed", false)) or float(rec.get("leap_t", -1.0)) >= 0.0
+
+
+## The cells it is at while it is aloft.
+func _perch(rec: Dictionary) -> Vector3:
+	if bool(rec.abed):
+		return rec.bed
+	return RoostBeast.on_the_way(rec.bed, Vector3(rec.cell), clampf(float(rec.leap_t) / RoostBeast.LEAP_S, 0.0, 1.0))
+
+
+func _leap(rec: Dictionary, rows: Array) -> void:
+	var about: Array[Vector3] = []
+	for row: Dictionary in rows:
+		var actor := row.get("actor") as RigActor
+		if actor != null and is_instance_valid(actor):
+			about.append(actor.global_position)
+	var to := _landing(about, float(rec.radius))
+	if to.x >= 0.0:
+		rec.cell = to
+		(rec.ai as MonsterAI).cell_pos = to
+	rec.abed = false
+	rec.leap_t = 0.0
+	_face(rec, _nearest_pos(rec, rows))
+
+
+## It is down: the ground feels it, and (if nobody has struck it yet) it shows him what it is.
+func _land(rec: Dictionary) -> void:
+	rec.leap_t = -1.0
+	var ears: Array = []
+	for row: Dictionary in _rows:
+		var who := row.get("actor") as Node3D
+		if who != null and is_instance_valid(who):
+			ears.append(who)
+	if presence != null:
+		presence.come_down(cell_to_world(rec.cell), _height_of(rec), ears)
+	if not bool(rec.alive) or int(rec.hurt_by_slot) >= 0 or bool(rec.get("met", false)):
+		return
+	var shows := MonsterLook.clips(String(rec.figure))
+	if shows.has("signature"):
+		rec.met = true
+		rec.seen_t = 0.0
+		rec.seen_clip = "signature"
+		rec.seen_s = float((shows["signature"] as Dictionary).get("cycle_s", NOTICE_S))
+
+
 ## Metres from the middle of a long body to its jaws, of what its figure states; 0 for one about as long as it is wide.
 static func _front_of(st: Dictionary, size_k: float) -> float:
 	var l := float(st.get("length", 0.0)) * size_k
@@ -702,8 +810,8 @@ func _apply_tuning(rec: Dictionary, ai: MonsterAI) -> void:
 
 
 ## How near this player may come before the body notices him.
-func wake_radius(_rec: Dictionary, _row: Dictionary) -> float:
-	return WAKE_M
+func wake_radius(rec: Dictionary, _row: Dictionary) -> float:
+	return RoostBeast.WAKES_M if bool(rec.get("abed", false)) else WAKE_M
 
 
 ## A species' looks as [name, outfits, coat, two-handed], or none.
@@ -841,6 +949,8 @@ func _build_visuals(pal: MonsterPalette) -> void:
 		_matter_mm.multimesh = mm2
 		_matter_mm.visibility_range_end = draw_range
 		add_child(_matter_mm)
+	if _ledge.has("marks"):
+		add_child(RoostBeast.dress(_ledge.marks as Array))
 	visuals_built = true
 	_sync_visuals(0.0)
 	_refresh_matter_visual()
@@ -875,6 +985,7 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 			"valid": bool(rec.alive) and not lurking,
 			"fallen": not bool(rec.alive),
 			"lurking": lurking,
+			"leaping": float(rec.get("leap_t", -1.0)) >= 0.0,
 			"telegraph_valid": bool(rec.alive) and winding,
 			"kind": String(rec.species),
 			"name": String(rec.display_name),
@@ -907,7 +1018,7 @@ static func telegraph_shown(row: Dictionary) -> bool:
 
 func _height_of(rec: Dictionary) -> float:
 	if float(rec.get("height_m", 0.0)) > 0.0:
-		return float(rec.height_m)
+		return float(rec.height_m) * (0.4 if bool(rec.get("abed", false)) else 1.0)      # (it lies)
 	return float(_rig_height.get(rec.species, 1.2))
 
 
@@ -947,7 +1058,7 @@ func apply_player_melee_hit(_origin: Vector3, forward: Vector3, moveset: Diction
 	var best: Dictionary = {}
 	var best_d := INF
 	for rec: Dictionary in occupants:
-		if not bool(rec.alive):
+		if not bool(rec.alive) or _aloft(rec):
 			continue
 		var tp := cell_to_world(rec.cell)
 		var to := Vector3(tp.x - attacker_pos.x, 0.0, tp.z - attacker_pos.z)
@@ -1149,6 +1260,10 @@ func tick_combat(dt: float, rows: Array, frozen := false) -> Dictionary:
 			if float(rec.reel_t) <= 0.0:
 				rec.reel_kind = ""
 				rec.poise = rec.max_poise
+		if float(rec.get("leap_t", -1.0)) >= 0.0:
+			rec.leap_t = float(rec.leap_t) + dt
+			if float(rec.leap_t) >= RoostBeast.LEAP_S:
+				_land(rec)
 		if float(rec.attack_t) >= 0.0:
 			rec.attack_t += dt
 			if float(rec.attack_t) > 0.35:
@@ -1228,7 +1343,7 @@ func _keep_apart() -> void:
 func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -> bool:
 	if not bool(rec.alive):
 		return false
-	if float(rec.hold_t) > 0.0 or float(rec.rise_anim_t) >= 0.0 or float(rec.reel_t) > 0.0:
+	if float(rec.hold_t) > 0.0 or float(rec.rise_anim_t) >= 0.0 or float(rec.reel_t) > 0.0 or float(rec.get("leap_t", -1.0)) >= 0.0:
 		return false
 	if String(rec.special) != "":
 		_resolve_special(rec, rows, out)    # its wind-up has run: the spit flies, or it drops
@@ -1273,13 +1388,18 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 			and MonsterLook.clips(String(rec.figure)).has("notice"):
 		rec.seen_t = 0.0                  # it stops, and lets him know it has seen him
 		var shows := MonsterLook.clips(String(rec.figure))
-		var first := not bool(rec.get("met", false)) and shows.has("signature")      # the first time, as only its kind does
-		rec.met = true
+		var high := bool(rec.get("abed", false))                                     # up on its ledge it only lifts its head
+		var first := not high and not bool(rec.get("met", false)) and shows.has("signature")      # the first time, as only its kind does
+		rec.met = not high
 		rec.seen_clip = "signature" if first else "notice"
 		rec.seen_s = float((shows["signature"] as Dictionary).get("cycle_s", NOTICE_S)) if first else NOTICE_S
 	rec.awake = true
 	if float(rec.seen_t) >= 0.0:
-		_face(rec, _nearest_pos(rec, rows))
+		if not bool(rec.get("abed", false)):
+			_face(rec, _nearest_pos(rec, rows))
+		return false
+	if bool(rec.get("abed", false)):
+		_leap(rec, rows)
 		return false
 	# (no spitting through a wall: who has one before him goes round it first)
 	var walled := not bool(rec.get("lurk", false)) and wall_between(Vector3(rec.cell), world_to_cell(_nearest_pos(rec, rows)))
@@ -2221,7 +2341,7 @@ func _fall_to_fire(rec: Dictionary, slot: int) -> void:
 
 ## Where the rules have the body (arrows and bolts are tested against this).
 func _body_pos(rec: Dictionary) -> Vector3:
-	var p := cell_to_world(rec.cell)
+	var p := cell_to_world(_perch(rec) if _aloft(rec) else Vector3(rec.cell))
 	if bool(rec.get("lurk", false)) and bool(rec.alive):
 		p.y += LURK_UP_M
 	return p
@@ -2391,6 +2511,10 @@ func restore_state(d: Dictionary) -> String:
 			ai.state = &"idle"
 		if not moved:
 			_restore_awareness(rec, o)
+		if rec.has("bed"):                       # it is up there again if nothing had woken it
+			rec.leap_t = -1.0
+			rec.abed = bool(rec.alive) and not bool(rec.awake) and ai.hp >= ai.max_hp and Vector3(rec.cell).distance_to(Vector3(rec.home)) < 1.5
+			rec["met"] = not bool(rec.abed)
 	var ar: Dictionary = {} if moved else d.get("arenas", {})     # the webs and straw lie in other places now
 	for rid: Variant in ar.keys():
 		var a: Dictionary = arenas.get(String(rid), {})
@@ -2837,7 +2961,7 @@ func _sync_crowds(dt: float) -> void:
 		var crowd: CreatureCrowd = _crowds.get(key, null)
 		if crowd == null:
 			continue
-		var pos := (Vector3(rec.cell) + local_off) * S
+		var pos := ((_perch(rec) if _aloft(rec) else Vector3(rec.cell)) + local_off) * S
 		if not rec.has("play"):
 			rec.play = CreatureCrowd.Play.new()
 			(rec.play as CreatureCrowd.Play).phase = fposmod(float(rec.uid) * 0.37, 1.0)
@@ -2889,6 +3013,8 @@ func _sync_crowds(dt: float) -> void:
 			else:
 				clip = "rear"
 				phase = clampf((w - float(rec.hold_t)) / maxf(w - OccupantBody.STRIKE_S, 0.05), 0.0, 1.0)
+		elif float(rec.get("leap_t", -1.0)) >= 0.0:
+			clip = "fly"
 		elif lurking:
 			clip = "lurk"
 		elif float(rec.attack_t) >= 0.0:
@@ -2937,6 +3063,7 @@ func _sync_crowds(dt: float) -> void:
 		rec.lunged = lunge if lunge > 0.0 else lerpf(float(rec.get("lunged", 0.0)), 0.0, 1.0 - exp(-dt * 7.0))
 		at += Vector3(sin(float(rec.drawn_yaw)), 0.0, cos(float(rec.drawn_yaw))) * float(rec.lunged)
 		rec["drawn"] = world_base + at
+		rec["clip"] = clip
 		crowd.advance(play, clip, dt, metres, 0.05 if clip == "strike" else 0.1)
 		if phase >= 0.0:
 			play.phase = phase

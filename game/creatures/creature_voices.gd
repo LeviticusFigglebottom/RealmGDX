@@ -112,6 +112,10 @@ func watch_fighters(rows: Array) -> void:
 		if aggro and not bool(r.get("aggro", false)) and sp.has("notice") and now - float(_last_kind.get(kind + "/notice", -1000.0)) > NOTICE_GAP_S:
 			_say(id, kind, sp, "notice", p, p.distance_to(_ear), "fight")
 		r["aggro"] = aggro
+		var leaping := bool(row.get("leaping", false))
+		if bool(r.get("leaping", false)) and not leaping:       # it has come down from its ledge
+			_due.append({"t": now, "id": id, "species": kind, "p": row.get("pos", Vector3.ZERO), "h": float(row.get("height", 3.0)), "much": 1.0})
+		r["leaping"] = leaping
 		_fight_voice(id, kind, sp, r, String(row.get("state", "")), not bool(row.get("fallen", false)), float(row.get("hp", 0.0)), p)
 
 

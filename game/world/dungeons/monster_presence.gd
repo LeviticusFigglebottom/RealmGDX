@@ -110,6 +110,12 @@ func _thud(at: Vector3, much: float, h: float, ears: Array, felt := true) -> voi
 		_grain(at + out * h * _rng.randf_range(0.03, 0.09) + Vector3.UP * 0.04, (out * _rng.randf_range(0.5, 1.8) + Vector3.UP * _rng.randf_range(0.4, 1.4)) * (0.6 + much * 1.6), 0.8 + 0.5 * much, _rng.randf_range(0.03, 0.07) * (0.7 + much * 2.2), LairDress.color_of("dust"), at.y, false)
 
 
+## A great one has come down on its feet from above.
+func come_down(at: Vector3, h: float, ears: Array) -> void:
+	_thud(at, 1.0, h, ears)
+	_cloud(at, 1.0, h)
+
+
 ## The cloud a whole body strikes out of the ground: it rolls out on every side as wide as the body is great, and thins.
 func _cloud(at: Vector3, much: float, h: float) -> void:
 	var tint := LairDress.color_of("dust").lerp(Color("#b9ad98"), 0.55)
