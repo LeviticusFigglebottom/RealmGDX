@@ -101,6 +101,12 @@
         800
       ]
     },
+    "taiga": {
+      "temperature_c": [
+        -13,
+        3
+      ]
+    },
     "tundra": {
       "temperature_c": [
         -22,
