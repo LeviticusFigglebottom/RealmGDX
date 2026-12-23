@@ -53,6 +53,15 @@
  "setting_word": "({name})",
  "prompt_reading": "{signs}: {size}; {danger}",
  "rumour": "They say {site} is {size}, and {danger_plain}.",
+ "rumour_weak": {
+  "crush": "Old hands take a mace or a hammer there: what walks below breaks sooner than it bleeds.",
+  "pierce": "Old hands take a spear or a bow there: a point goes in where an edge slides off.",
+  "cut": "Old hands take a good edge there: what is below parts sooner than it breaks.",
+  "heat": "Old hands take fire there: what is below fears a burning brand.",
+  "cold": "Old hands swear by the cold there: what is below slows and cracks in a frost.",
+  "charge": "Old hands say a storm's touch undoes what is below.",
+  "sanctity": "Old hands ask a blessing before they go there: what is below cannot bear one."
+ },
  "rumour_site": "{name}, the {poi} by {near},",
  "danger_plain": [
   "nothing a careful soul need fear",

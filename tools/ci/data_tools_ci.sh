@@ -41,6 +41,7 @@
 #  (21) op_lint tests + check           script operators whose first run races between worker threads (engine a661dfdbc)
 #  (21) signal_fit tests + check        handlers, callbacks and calls by name that do not fit what calls them
 #  (21) audio_bus_lint tests + check   the mixer's buses are made in one place, never without the audio lock
+#  (21) copy_write_lint tests + check   no write through a cast to a packed array: it fills a copy
 #  (21) datalint tests + data check     cross-area rules over data/ (S003/S004 keys come from data/packs/registries.json)
 #  (22) mod_lint tests + example packs  pack resolver twin, hostile fixtures; example_pack and heathland_kit lint clean (--strict)
 #                                       and the Python/GDScript parity fixture is current
@@ -333,6 +334,8 @@ gate "signal_fit check (handlers fit their signals)"              $PY -I -B tool
 gate "audio_synth kit tests"                                        pytest_suite tools/audio_synth/tests
 gate "audio_bus_lint tests"                                         pytest_suite tools/audio_bus_lint/tests
 gate "audio_bus_lint check (buses only under the audio lock)"       $PY -I -B tools/audio_bus_lint/audio_bus_lint.py
+gate "copy_write_lint tests"                                      pytest_suite tools/copy_write_lint/tests
+gate "copy_write_lint check (no write lost in a cast)"            $PY -I -B tools/copy_write_lint/copy_write_lint.py
 gate "datalint tests"                                             pytest_suite tools/datalint/tests
 gate "datalint data (baseline)"                                   $PY -I -B tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json --no-info --json "$OUT/datalint.json"
 gate "mod_lint tests"                                             pytest_suite tools/mod_lint/tests
