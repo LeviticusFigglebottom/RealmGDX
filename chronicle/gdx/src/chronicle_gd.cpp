@@ -192,6 +192,7 @@ Array Chronicle::get_settlements() const {
         d["food_security"] = fxd(s.food_security); d["prosperity"] = fxd(s.prosperity); d["unrest"] = fxd(s.unrest);
         d["founding_reason"] = (int64_t)s.founding_reason; d["caravans"] = (int64_t)s.caravans;
         d["walls"] = (int64_t)s.walls; d["garrison"] = (int64_t)s.garrison;
+        d["road_danger"] = fxd(chr::outlaw_danger(w, s));      // 0..1, what the carters reckon with (§20.11)
         out.push_back(d);
     }
     return out;
