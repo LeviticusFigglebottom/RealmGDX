@@ -1,4 +1,4 @@
-# Result 1223_134704_dungeons (part, 1 to come, 16:17 UTC, by GT8)
+# Result 1223_134704_dungeons (part, 1 to come, 16:27 UTC, by GT8)
 - branch: claude/prod-moments-one@e9dc630d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -169,5 +169,7 @@ SUMMARY test_site_moments: 5 passed, 0 failed
 Run on claude/prod-moments-one e9dc630d, as the text asks (the header names another branch). One process a kind, `--seeds=2`.
 
 **spire MO2: one of the two holds is still shut** (hold 1: level 2, the key and the boss out of reach by link K02, as at 22059f03); hold 0 is mended. mine and siege_tunnel, red before, are green (11 of 11 each); so are ice_cavern and lava_depth. spire on the newer 7ebcd06d runs next (RES_1223_142639).
+
+insect_hive, fey_hollow, lair and cult_shrine green too. In all: 19 of 20 kinds green, spire red.
 
 
