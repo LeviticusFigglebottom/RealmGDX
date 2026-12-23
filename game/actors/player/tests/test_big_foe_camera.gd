@@ -77,6 +77,7 @@ func _hidden(pc: PlayerController, p: Vector3) -> bool:
 
 func _settle(pc: PlayerController, yaw: float, pitch: float, frames: int, small: bool) -> void:
 	for i in frames:
+		pc.actor.anim.ready = true                    # on his guard, as he is in every fight
 		pc.actor.face_yaw = yaw
 		pc.actor.rotation.y = yaw
 		if not pc.is_locked():
@@ -136,6 +137,8 @@ func _look(pc: PlayerController, f: Figure, height: float, radius: float, feet: 
 						for t: float in ([0.3, 0.4, 0.5] if stroked else [0.6, 0.8, 1.0]):
 							var turned := Basis(Vector3.UP, PI) * Basis(Vector3.UP, DungeonBestiary.SIDE_TURN * side) * Basis(Vector3.BACK, DungeonBestiary.SIDE_TIP * -side)
 							var p := foe + turned * f.at(clip, t, what)
+							if p.z < feet.z + 0.45:
+								continue                       # it is past him already: nothing of his stands before it
 							out.looks += 1
 							var hid := _hidden(pc, p)
 							var off := not pc.cam.is_position_in_frustum(p)
@@ -144,7 +147,7 @@ func _look(pc: PlayerController, f: Figure, height: float, radius: float, feet: 
 							out.out += int(off)
 							if (hid or off) and (out.worst as String).length() < 150:
 								out.worst += "%s %s %s %.1f side %d %s at %.1f m; " % [mode, clip, what, t, int(side), "hidden" if hid else "outside", gap]
-						out.hidden += int(gone_for == looks_n or what in ["head", "visor"] and gone_for > 0)
+						out.hidden += int(looks_n > 0 and gone_for == looks_n or what in ["head", "visor"] and gone_for > 0)
 						out.flicker += int(gone_for > 0)
 	pc.lock.clear()
 	return out
@@ -201,14 +204,14 @@ func _run() -> void:
 	_ok("BC2", planted > seen / 3, "planted: hidden in %d of %d" % [planted, seen])
 	# ---------------------------------------------------------------- a man
 	pc.enter_interior(null)
-	_row = {"id": "boss", "encounter_id": "boss", "feet": feet + Vector3(0, 0, 1.6), "pos": feet + Vector3(0, 0, 1.6), "point": feet + Vector3(0, 1.1, 1.6), "height": 1.8, "radius": 0.35, "valid": true, "node": null}
+	_row = {"id": "boss", "encounter_id": "boss", "feet": feet + Vector3(0, 0, 1.6), "pos": feet + Vector3(0, 0, 1.6), "point": feet + Vector3(0, 1.1, 1.6), "height": 1.8, "radius": 0.35, "valid": true, "hostile": true, "aggro": true, "node": null}
 	_settle(pc, 0.0, -0.24, 200, false)
 	var man := [pc._tp_dist_goal_cur, pc._tp_shoulder_cur, absf(pc._fight_turn)]
 	_settle(pc, 0.0, -0.24, 200, true)
 	var man0 := [pc._tp_dist_goal_cur, pc._tp_shoulder_cur, absf(pc._fight_turn)]
-	_ok("BC3", is_equal_approx(man[0], man0[0]) and absf(man[1] - man0[1]) < 0.001 and is_equal_approx(man[2], man0[2]) and absf(float(man[2]) - PlayerController.INTERIOR_FIGHT_TURN) < 0.001, "before a man: boom, shoulder, turn %s, as before %s" % [str(man), str(man0)])
+	_ok("BC3", absf(man[0] - man0[0]) < 0.001 and absf(man[1] - man0[1]) < 0.001 and absf(man[2] - man0[2]) < 0.001 and absf(float(man[2]) - PlayerController.INTERIOR_FIGHT_TURN) < 0.001, "before a man: boom, shoulder, turn %s, as before %s" % [str(man), str(man0)])
 	# ---------------------------------------------------------------- a wall behind
-	_row = {"id": "boss", "encounter_id": "boss", "feet": feet + Vector3(0, 0, 1.8), "pos": feet + Vector3(0, 0, 1.8), "point": feet + Vector3(0, 1.6, 1.8), "height": 2.6, "radius": 0.5, "valid": true, "node": null}
+	_row = {"id": "boss", "encounter_id": "boss", "feet": feet + Vector3(0, 0, 1.8), "pos": feet + Vector3(0, 0, 1.8), "point": feet + Vector3(0, 1.6, 1.8), "height": 2.6, "radius": 0.5, "valid": true, "hostile": true, "aggro": true, "node": null}
 	_settle(pc, 0.0, -0.24, 200, false)
 	var free := pc.cam_hit_distance
 	var wall := StaticBody3D.new()

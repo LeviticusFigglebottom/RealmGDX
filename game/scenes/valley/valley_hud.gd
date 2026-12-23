@@ -847,7 +847,7 @@ func update_state(state: Dictionary) -> void:
 ## lines) and the panel stays up for the longer of the two; nothing is erased unread.
 const TOAST_READ_S := 1.0
 const TOAST_STACK := 3
-const TOAST_LINES := 12                  # nothing said in a fight is cut (three warnings of a boss at the largest letters)
+const TOAST_LINES := 16                  # nothing said in a fight is cut (three warnings of a boss at the largest letters)
 ## Tests only (test_z_long_play LP7, the planted fault): true replaces an unread toast, as before cloud Z.
 static var planted_no_stack := false
 var toasts_shown := 0

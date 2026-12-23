@@ -1357,12 +1357,12 @@ var _open_hold := 0.0
 ## and it stands high enough to see over the hero, locked or not, in a hall or in the open. By his size, for every foe alike
 ## (InteriorView.bigness: 0 a man, 1 half as tall again or as broad as a bear); a wall behind pulls it in as always.
 const BIG_BACK_K := 1.35                  # the boom, this many times as long
-const BIG_SHOULDER_M := 1.05
-const BIG_TURN := 0.42                    # rad (the free view), and the locked view's angle off the line ...
-const BIG_LOCK_ANGLE := 0.58
-const BIG_LENS_Y := 2.55                  # m over his feet: at this height nothing above his own chest hides behind him
-const BIG_RISE_MAX := 1.0                 # ... but the arm's foot never rises more than this (he looks up: the view is his)
-const BIG_RATE := 1.6                     # per second, 0 to 1
+static var BIG_SHOULDER_M := 1.05
+static var BIG_TURN := 0.42                    # rad (the free view), and the locked view's angle off the line ...
+static var BIG_LOCK_ANGLE := 0.58
+static var BIG_LENS_Y := 2.55                  # m over his feet: at this height nothing above his own chest hides behind him
+static var BIG_RISE_MAX := 1.0                 # ... but the arm's foot never rises more than this (he looks up: the view is his)
+static var BIG_RATE := 1.6                     # per second, 0 to 1
 var _big := 0.0
 var _big_want := 0.0
 var regard := {}                          # one who is no foe (any more) but is to be seen past the hero: a row like a lock's
