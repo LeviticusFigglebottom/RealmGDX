@@ -147,6 +147,8 @@ func _survey() -> Dictionary:
 			v.player_actor.global_position = at
 			for yaw: float in [0.0, PI]:
 				v.player_actor.face_yaw = yaw
+				v.player_actor.rotation.y = v.player_actor.face_yaw
+				v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 				for c: Dictionary in v.interact_candidates():
 					var w := v.pick_words(c)
 					if w != "":

@@ -123,6 +123,8 @@ func _run() -> void:
 	for d: float in [2.0, 2.4, 1.6, 2.8]:
 		v.world.teleport_player(v.player_actor, (e["door"] as Vector3) + (e["out_dir"] as Vector3) * d + Vector3(0.0, 0.1, 0.0))
 		v.player_actor.face_yaw = atan2((e["out_dir"] as Vector3).x, (e["out_dir"] as Vector3).z)
+		v.player_actor.rotation.y = v.player_actor.face_yaw
+		v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 		await _frames(20)
 		said = v.hud.prompt_text()
 		if said.to_lower().contains("rest at the tavern"):

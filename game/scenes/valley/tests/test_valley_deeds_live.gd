@@ -30,6 +30,8 @@ func _stand(lv: LivingValley, x: float, z: float, at: Vector3) -> void:
 	lv.world.teleport_player(lv.player_actor, Vector3(x, y, z))
 	lv.player_actor.velocity = Vector3.ZERO
 	lv.player_actor.face_yaw = atan2(at.x - x, at.z - z)
+	lv.player_actor.rotation.y = lv.player_actor.face_yaw
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 
 
 func _press(lv: LivingValley, id: String) -> bool:

@@ -355,6 +355,8 @@ func _talk(lv: LivingValley) -> void:
 		var y := float(lv.world.landscape.ground_y_at(at.x, at.z)) + 0.1
 		lv.world.teleport_player(lv.player_actor, Vector3(at.x, y, at.z))
 		lv.player_actor.face_yaw = atan2(a.pos.x - at.x, a.pos.z - at.z)
+		lv.player_actor.rotation.y = lv.player_actor.face_yaw
+		lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 		await _settle(1)
 		await _pad(JOY_BUTTON_X)
 		if talk.is_open():
