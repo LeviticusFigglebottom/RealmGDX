@@ -7,6 +7,7 @@
 **Claimed and not finished (each RES says "part"). If GT4 is silent for 40 minutes, anybody may take these; the RES names what is done:**
 | order | request | branch @ sha | state |
 |---|---|---|---|
+| 0 | 182359_first-morning (lead: gates the playtest) | claude/pc-playtest3 @ 5ab9c11b | taken 19:30 UTC; 4 of 21 green already |
 | 1 | 155637_one-playtest3_c, core rows 306 to 343 (lead) | claude/pc-playtest3 @ 5ab9c11b (frozen; early rows on c6f5dee3) | 33 of 38 done, 32 green, 1 red that is red on the trunk too; left: rows 324 and 328 to 331 (test_story_play_war, _below, _faith, _guilds, _wild) |
 | 2 | 184024_openings9, four seeds | claude/prod-weapons-openings @ bd67f86f | not begun |
 | 3 | 183402_horse13 | claude/prod-weapons-horse @ b4fde0fd | loads; test_ride_roads and test_horse_bitten left |
@@ -317,3 +318,4 @@
 - heartbeat 2026-12-23 18:45 UTC (running: 155637_one-playtest3_c test_story_bots,155637_one-playtest3_c test_story_play_war,155637_one-playtest3_c test_story_play_past,155637_one-playtest3_c test_story_anchor_reach; 41 waiting)
 - heartbeat 2026-12-23 19:04 UTC (running: 155637_one-playtest3_c test_z_belorgard_fit,155637_one-playtest3_c test_z_first_hour,183402_horse13 test_every_script_loads; 73 waiting)
 - heartbeat 2026-12-23 19:22 UTC (running: 155637_one-playtest3_c test_story_play_war,155637_one-playtest3_c test_story_play_below; 3 waiting)
+- 2026-12-23 19:31 UTC: INBOX 14:26 ET read: first-morning runs now on 5ab9c11b, before everything else.
