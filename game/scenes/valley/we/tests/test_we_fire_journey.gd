@@ -1,6 +1,6 @@
 extends "res://tests/life/test_fix_crime.gd"
-## Cloud WE, weather and fire from New Journey, by keys and card buttons (docs/cloud/we/fire.md). The weather is set the
-## way the pause menu's weather page sets it (LivingValley.set_live_weather); walking is LifeJourney's step walk.
+## Cloud WE, weather and fire from New Journey, by keys and card buttons (docs/cloud/we/fire.md). The weather is held
+## by hand (LivingValley.set_live_weather); walking is LifeJourney's step walk.
 ##   WF1  storm: the granary's card says before he tries that the thatch is wet; pressed all the same, it smokes and
 ##        goes out: the granary stands, the Chronicle is told nothing, nobody is charged with arson.
 ##        PLANTED: with the weather's consequences off the same card says nothing of the wet
@@ -92,7 +92,7 @@ func _wet_granary() -> void:
 
 ## Draws by the attack key until the bow is nearly full, with the lens on `at`.
 func _draw(at: Vector3) -> void:
-	v.player_ctrl.captured_override = true if "captured_override" in v.player_ctrl else false
+	v.player_ctrl.force_captured_input_for_test = true
 	Input.parse_input_event(LJ.action_event(&"attack", true))
 	for _i in 90:
 		var eye: Vector3 = v.player_ctrl.cam.global_position

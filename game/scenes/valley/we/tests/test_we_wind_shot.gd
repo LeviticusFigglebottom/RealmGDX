@@ -90,4 +90,4 @@ func _euler(a: Vector3, hz: float) -> float:
 	while p.z > -30.0:
 		v += a / hz
 		p += v / hz
-	return p.x - v.x * ((-30.0 - p.z) / v.z) * -1.0
+	return p.x + v.x * ((-30.0 - p.z) / v.z)
