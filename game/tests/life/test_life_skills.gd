@@ -322,6 +322,8 @@ func _run() -> void:
 	await LJ.walk_to(self, v, v.world.smithy_pos, 4.5)
 	await LJ.press(self, v, &"interact")
 	await _frames(4)
+	LJ.take_shift(v)
+	await _frames(4)
 	var moved := refused_same_day and TradeSkills.level_of(eco.ledger(), slot, "craft") > craft1
 	var log_n := sl.toast_log.size()
 	await LJ.press(self, v, &"quick_load")
