@@ -255,7 +255,7 @@ func talk_round(n: int, max_s: float) -> void:
 				await p.walk_keys(c.pos, 1.6, 6.0)
 				p.look_at(c.pos)
 		await p.frames(3)
-		if String(v.interact_target().get("kind", "")) != "talk":
+		if String(v.interact_target().get("kind", "")) != "talk" or not p.hud_prompt().containsn("talk"):     # E does what the words say
 			p.log_row("wanted to speak with " + String(best.name), "E would use: " + str(v.interact_target().get("id", "")) + " " + p.hud_prompt())
 			continue
 		await p.key("E")
@@ -404,7 +404,6 @@ func _watch_hp() -> void:
 ## A night outside the walls: the Flagon's bench until 20:00, then the wood's road until 23:30, then a bed.
 func night_out() -> void:
 	await _wait_dusk()
-	await talk_round(3, 40.0)               # whoever is in the street at dusk
 	for _k in 4:
 		if posmod(p.tick(), 1440) >= 19 * 60 + 45:
 			break
@@ -593,6 +592,7 @@ func _run() -> void:
 			break
 		await _wait_dusk()
 	talked.clear()
+	await p.go(Vector3(0, 0, -8), 3.0)          # away from the Flagon's door, where E would take him in
 	await talk_round(4, day_s * 0.4)
 	probe("evening")
 	day_mark(4)
