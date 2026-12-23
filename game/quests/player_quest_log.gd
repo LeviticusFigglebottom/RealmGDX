@@ -16,6 +16,9 @@ var _slots: Dictionary = {}              # player_slot: int -> Dictionary
 var notice_feed: _NoticeFeed = null      # Optional per-slot NoticeFeed sink
 
 
+## Cloud Z (test_z_long_play, P soak band S8): rumours kept per slot, newest first out of the save.
+const RUMORS_KEEP := 300
+
 func attach_notice_feed(feed: _NoticeFeed) -> void:
 	notice_feed = feed
 
@@ -83,6 +86,13 @@ func allocate_seq(player_slot: int, floor_seq: int = 0) -> int:
 		cur = floor_seq + 1
 	st["next_seq"] = cur + 1
 	return cur
+
+
+## Rewords an active quest's objective (the hour has changed what it asks). Nothing is told again.
+func set_objective(player_slot: int, quest_id: String, objective: String) -> void:
+	var accepted: Dictionary = (_slots.get(player_slot, {}) as Dictionary).get("accepted", {})
+	if objective != "" and accepted.has(quest_id) and String((accepted[quest_id] as Dictionary).get("status", "")) == "active":
+		(accepted[quest_id] as Dictionary)["objective"] = objective
 
 
 func accept_quest(player_slot: int, quest: Dictionary, tick: int) -> bool:
@@ -353,6 +363,8 @@ func record_rumor(player_slot: int, rumor: Dictionary) -> bool:
 		"tick": int(rumor.get("tick", 0)),
 		"text": String(rumor.get("text", "")),
 	})
+	if list.size() > RUMORS_KEEP:       # cloud Z: the newest only (the save grew with every rumour heard)
+		st["discovered_rumors"] = list.slice(list.size() - RUMORS_KEEP)
 	return true
 
 

@@ -16,16 +16,17 @@ extends RefCounted
 ## Bake: tools/ci/shipped_cache_check.sh --write (fresh user dir, REALM_BAKE_SHIPPED=<dir>, every loader copies what
 ## it wrote). REALM_NO_SHIPPED_CACHE=1 turns the lookup off.
 
-const CONTENT_VERSION := 2
+const CONTENT_VERSION := 3
 const DIR := "res://shipped_cache"
 const MANIFEST := "manifest.json"
 ## The data folders the field, craft and dungeon generators read (their JSON is hashed into every name).
 const DATA_DIRS := ["biomes", "cultures", "structures", "world", "themes", "magic"]
-## Folders under DATA_DIRS that no shipped generator reads, so adding or tuning them does not rename every cache:
-## the site dungeons are built on demand, never shipped; the region pages' data (cloud L lands/pois) is region-only,
-## the outlying settlements' rules plan the country only, and the region is off in the default New Journey the caches are baked for. If the region is ever on in the baked
-## journey, take its folder out of this list and rebake.
-const DATA_SKIP := ["themes/fantasy/dungeons", "themes/fantasy/lands", "world/settlement_rules.json"]   # theme-lint: ok (folders left out of the cache key, not theme content read)
+## Folders and files under DATA_DIRS that no shipped generator reads (the site dungeons are built on demand, never
+## shipped; the outlying settlements' rules plan the country, and Belorgard's field and prefabs never see them; the
+## town's talk is presentation lines only, cloud P; the region pages' data (cloud L lands/pois) is region-only, and the
+## region is off in the default New Journey the caches are baked for: if it is ever on there, take its folder out and rebake).
+const THEMES_DIR := "themes"
+const DATA_SKIP := ["themes/fantasy/dungeons", "themes/fantasy/lands", "world/settlement_rules.json", "themes/fantasy/dialogue/town.json"]   # theme-lint: ok (folders and files left out of the cache key, not theme content read)
 
 static var _data_key := ""
 static var _data_key_dir := ""
@@ -95,6 +96,11 @@ static func _collect(abs_dir: String, rel: String, out: Array[String]) -> void:
 			out.append(rel.path_join(f))
 	for sub: String in d.get_directories():
 		if DATA_SKIP.has(rel.path_join(sub)):
+			continue
+		# Only the default theme's folder is part of the key: the shipped generators read the default theme, and
+		# another theme's documents reach the key through DataPacks.content_key() when that theme is active. So a
+		# second theme added to data/themes/ leaves the default journey's shipped caches valid (B5).
+		if rel == THEMES_DIR and sub != ThemeData.DEFAULT_ID:
 			continue
 		_collect(abs_dir.path_join(sub), rel.path_join(sub), out)
 

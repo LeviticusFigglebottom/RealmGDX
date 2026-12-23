@@ -141,6 +141,14 @@ var _status_toast_panel: PanelContainer
 var _status_toast_lbl: Label
 var _status_toast_timer: float = 0.0
 
+## Cloud Z first hour: the goal line, top left (HudLayout STORY_CARD): the step the player is on, in one line
+## (ValleyFirstHour writes it). Hidden with the rest of the HUD while a window or a talk is up.
+var _goal_panel: PanelContainer
+var _goal_lbl: Label
+var _goal_text := ""
+## Called with each new line the feedback line shows (ValleyFirstHour counts what reaches the screen).
+var shown_hook: Callable = Callable()
+
 var _crosshair: _Crosshair
 var _crosshair_style: StringName = CROSSHAIR_NONE
 var _side_mark: _SideMark
@@ -290,9 +298,36 @@ func is_prompt_visible() -> bool:
 	return _prompt_panel != null and _prompt_panel.visible
 
 
-## The prompt as it was given, key marker included (for example "[E] Talk to Marta").
+## The prompt as it was given, action marker included (for example "[@interact] Talk to Marta").
 func prompt_text() -> String:
 	return _prompt_text
+
+
+## True when the prompt up now is another system's own (show_prompt: lane N's family, the war band, horses...), not
+## the scene's pick: the interact key is that system's then (LivingValley.action_context_interact leaves it alone).
+func prompt_is_manual() -> bool:
+	return _manual_prompt_active and _prompt_text != ""
+## The goal line's words ("" when there is none).
+func goal_text() -> String:
+	return _goal_text
+
+
+func is_goal_visible() -> bool:
+	return _goal_panel != null and _goal_panel.is_visible_in_tree() and _goal_text != ""
+
+
+func set_goal(text: String) -> void:
+	var t := text.strip_edges()
+	if t == _goal_text or _goal_lbl == null:
+		return
+	_goal_text = t
+	_goal_lbl.text = t
+	var font := _goal_lbl.get_theme_font(&"font")
+	var fs := _goal_lbl.get_theme_font_size(&"font_size")
+	var w := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x if font != null else 360.0
+	_goal_lbl.custom_minimum_size = Vector2(clampf(ceilf(w) + 2.0, 60.0, 380.0), 0.0)
+	_goal_panel.reset_size()
+	_sync_ambient_visibility()
 
 
 func is_location_banner_visible() -> bool:
@@ -328,6 +363,8 @@ func _sync_ambient_visibility() -> void:
 		_location_banner.visible = (not hide_talk) and (not _almanac_open) and (_location_timer > 0.0) and not target_on and not _vitals_in_combat
 	if _status_toast_panel != null:
 		_status_toast_panel.visible = (not hide_talk) and (_status_toast_timer > 0.0)
+	if _goal_panel != null:
+		_goal_panel.visible = (not hide_talk) and _goal_text != ""
 	if _crosshair != null:
 		_crosshair.visible = (not hide_talk) and _crosshair_style != CROSSHAIR_NONE
 	if _side_mark != null:
@@ -391,7 +428,9 @@ func clear_prompt() -> void:
 	_apply_prompt("")
 
 
-## Splits "[E] Talk to Marta" into the key cap and the words.
+var _prompt_epoch := 0
+
+## Splits "[@interact] Talk to Marta" into the key cap (the key or pad button bound now) and the words.
 func _apply_prompt(raw: String) -> void:
 	_prompt_text = raw.strip_edges()
 	if _prompt_lbl != null:
@@ -402,9 +441,16 @@ func _apply_prompt(raw: String) -> void:
 			if close > 1:
 				# The marker names an action ("[E]" is interact, "[@call_horse]" any action): the cap shows the key
 				# the player has bound to it, never the marker's letter.
-				key = _KeyCapKit.marker_cap(words.substr(1, close - 1), _KeyCapKit.pad_connected())
+				var mk := words.substr(1, close - 1).strip_edges()
+				key = _KeyCapKit.marker_cap(mk, _KeyCapKit.pad_connected(active_slot))
+				if key == mk and mk.begins_with("@"):      # unbound: a readable "(unbound: Interact)", never the id
+					key = InputPrompt.key_for(StringName(mk.substr(1)), active_slot)
+				InputPrompt.watch(StringName(mk.substr(1)) if mk.begins_with("@") else _KeyCapKit.LEGACY_MARKERS.get(mk, &"interact"))
+				# A mouse button is said in words: this HUD's cap draws no mouse ("@mouse_right").
+				key = String(_KeyCapKit.MOUSE_WORDS.get(key, key))
 				words = words.substr(close + 1).strip_edges()
-		_prompt_lbl.text = words
+		_prompt_lbl.text = InputPrompt.fill(words)   # a marker later in the words ("press [@jump] to...") too
+		_prompt_epoch = InputPrompt.epoch()
 		_prompt_lbl.tooltip_text = _prompt_text
 		_prompt_key.set_key(key)
 		_prompt_key.visible = key != ""
@@ -795,11 +841,44 @@ func update_state(state: Dictionary) -> void:
 
 
 ## Action feedback line (save, rest, deed), bottom centre above the caption.
+## Cloud Z: toasts shown, and toasts that replaced another before it had been up TOAST_READ_S (a line nobody could
+## read: two systems speaking at once, as a night's rest and the morning's notices did; test_z_long_play LP5). A
+## toast that arrives while the last one is still unread is stacked above it (newest first, at most TOAST_STACK
+## lines) and the panel stays up for the longer of the two; nothing is erased unread.
+const TOAST_READ_S := 1.0
+const TOAST_STACK := 3
+## Tests only (test_z_long_play LP7, the planted fault): true replaces an unread toast, as before cloud Z.
+static var planted_no_stack := false
+var toasts_shown := 0
+var toasts_cut := 0
+var toasts_stacked := 0
+var toasts_cut_lines: Array[String] = []
+var _toast_dur := 0.0
+
+
 func show_toast(msg: String, duration := 3.5) -> void:
 	if _status_toast_panel == null:
 		return
-	var text := msg.strip_edges()
+	var text := InputPrompt.fill(msg.strip_edges())   # "[@interact]" in a toast reads as the key or pad button now
+	toasts_shown += 1
+	var unread := _status_toast_timer > 0.0 and _toast_dur - _status_toast_timer < TOAST_READ_S
+	if unread and text != "" and not _status_toast_lbl.text.split("\n").has(text):
+		if planted_no_stack:
+			toasts_cut += 1
+			if toasts_cut_lines.size() < 40:
+				toasts_cut_lines.append("%s  <=  %s" % [_status_toast_lbl.text.left(70), text.left(70)])
+		else:
+			toasts_stacked += 1
+			var lines := Array(_status_toast_lbl.text.split("\n"))
+			lines.push_front(text)
+			text = "\n".join(PackedStringArray(lines.slice(0, TOAST_STACK)))
+			duration = maxf(duration, _status_toast_timer)
+	elif unread and text != "" and _status_toast_lbl.text.split("\n").has(text):
+		return                                   # the same line again while it is still up
+	_toast_dur = duration
 	_status_toast_lbl.text = text
+	if shown_hook.is_valid() and msg.strip_edges() != "":
+		shown_hook.call(msg.strip_edges())
 	# Bounded wrap: the line is as wide as its words up to 520 du, then it wraps.
 	var font := _status_toast_lbl.get_theme_font(&"font")
 	var fs := _status_toast_lbl.get_theme_font_size(&"font_size")
@@ -871,8 +950,47 @@ func tick_hud_effects(dt: float) -> void:
 
 func _process(dt: float) -> void:
 	tick_hud_effects(dt)
-	_sync_compass_and_prompt_from_parent()
+	# A remap or a pad press while a prompt is up: its key cap and words follow at once (InputPrompt.epoch).
+	if _prompt_text != "" and InputPrompt.epoch() != _prompt_epoch:
+		_apply_prompt(_prompt_text)
+	_sync_heading()
+	_ask_t += dt
+	var now := _prompt_state()
+	if _ask_t >= ASK_EVERY_S or now != _ask_state or _moved_since_asked():
+		_ask_state = now
+		_sync_prompt()
 	_update_lock_marker()
+
+
+## The heading follows the lens every frame; what is in reach is asked of the world ten times a second, and at once when he has
+## gone ASK_STEP_M or turned ASK_TURN, goes below or up, falls or gets up, or a prompt set on purpose comes or goes. The key asks for itself before it acts
+## (LivingValley.action_context_interact), so the words on the screen are always those of the act. It was asked twice a frame,
+## 1.2 ms of every one at a village's square and up to 7 in the slowest.
+const ASK_EVERY_S := 0.1
+const ASK_STEP_M := 0.5
+const ASK_TURN := 0.2
+var asked := 0                         # how often the world was asked (test_key_as_told KT8)
+var _ask_t := ASK_EVERY_S
+var _ask_state := -1
+var _ask_at := Vector3.INF
+var _ask_yaw := 0.0
+
+
+func _moved_since_asked() -> bool:
+	var a: Variant = get_parent().get("player_actor") if get_parent() != null else null
+	if not (a is Node3D) or not is_instance_valid(a):
+		return false
+	var yaw: Variant = (a as Node3D).get("face_yaw")
+	return (a as Node3D).global_position.distance_squared_to(_ask_at) > ASK_STEP_M * ASK_STEP_M \
+		or (yaw is float and absf(angle_difference(float(yaw), _ask_yaw)) > ASK_TURN)
+
+
+## What changes the prompt's rule itself.
+func _prompt_state() -> int:
+	var p := get_parent()
+	var a: Variant = p.get("player_actor") if p != null else null
+	var down := a is Node3D and is_instance_valid(a) and (a as Node3D).has_method(&"is_down") and bool((a as Node3D).call(&"is_down"))
+	return int(_in_dungeon) + 2 * int(down) + 4 * int(_manual_prompt_active)
 
 
 ## Clockwise bearing in radians (0 north, PI/2 east) of something `delta` metres away.
@@ -881,6 +999,16 @@ static func compass_bearing(delta: Vector3) -> float:
 
 
 func _sync_compass_and_prompt_from_parent() -> void:
+	_sync_heading()
+	_sync_prompt()
+
+
+## The prompt as the world stands now, without waiting for the next asking.
+func ask_prompt_now() -> void:
+	_sync_prompt()
+
+
+func _sync_heading() -> void:
 	var p := get_parent()
 	if p == null or not is_instance_valid(p):
 		return
@@ -917,6 +1045,20 @@ func _sync_compass_and_prompt_from_parent() -> void:
 	if _compass_ribbon != null:
 		_compass_ribbon.set_heading(yaw, landmarks)
 
+
+func _sync_prompt() -> void:
+	_ask_t = 0.0
+	var p := get_parent()
+	if p == null or not is_instance_valid(p):
+		return
+	var actor_v: Variant = p.get("player_actor")
+	if not (actor_v is Node3D) or not is_instance_valid(actor_v):
+		return
+	var actor := actor_v as Node3D
+	asked += 1
+	_ask_at = actor.global_position
+	var yaw_v: Variant = actor.get("face_yaw")
+	_ask_yaw = float(yaw_v) if yaw_v is float else 0.0
 	# Auto proximity prompt (<= 3.0 m) when no explicit manual prompt override is set
 	if actor.has_method(&"is_down") and bool(actor.call(&"is_down")):
 		if _prompt_text != "":
@@ -941,7 +1083,9 @@ func _prompt_to_target_side(parent_scene: Node, player_pos: Vector3) -> void:
 		return
 	var at: Variant = null
 	if parent_scene.has_method(&"interact_target"):
-		var t: Variant = parent_scene.call(&"interact_target")
+		var t: Variant = parent_scene.get(&"last_interact_target")       # the one the words were just made from
+		if t == null:
+			t = parent_scene.call(&"interact_target")
 		if t is Dictionary and not (t as Dictionary).is_empty():
 			at = (t as Dictionary).get("pos")
 	if at == null:
@@ -955,15 +1099,13 @@ func _prompt_to_target_side(parent_scene: Node, player_pos: Vector3) -> void:
 
 
 func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -> String:
-	# Scenes, round seven: where the player stands, the prompt is the key's own pick (InteractPick). When the pick has
-	# nothing, the key falls back to the scene's old portal/tavern/smithy uses, and so does the prompt below (the
-	# Flagon door's rest offer among them). The pick reads the player's own place, so another spot asks the old rule.
+	# Where the player stands, the prompt is the scene's own rule for the key (LivingValley.key_use: its pick, else its
+	# old Flagon/smithy/barrow uses), and nothing else: no words here means E does nothing (QA audit 1 item 3). Another
+	# spot (tools, tests asking about a place) is answered from the nearest things below.
 	if parent_scene.has_method(&"interact_prompt"):
 		var actor_v: Variant = parent_scene.get("player_actor")
 		if actor_v is Node3D and is_instance_valid(actor_v) and (actor_v as Node3D).global_position.distance_to(player_pos) < 0.05:
-			var picked := String(parent_scene.call(&"interact_prompt"))
-			if picked != "":
-				return picked
+			return String(parent_scene.call(&"interact_prompt"))
 	var flagon_txt := FlagonDoor.prompt_for(parent_scene, player_pos)  # WS2: the Flagon's door
 	if flagon_txt != "":
 		return flagon_txt
@@ -995,7 +1137,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_st.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = "[E] Use %s" % String(near_st.get("short_label", "Station"))
+					best_txt = "[@interact] Use %s" % String(near_st.get("short_label", "Station"))
 
 		var enc_v: Variant = parent_scene.get("road_encounters")
 		if enc_v != null and is_instance_valid(enc_v) and enc_v.has_method(&"find_nearest_encounter"):
@@ -1004,7 +1146,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_enc.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = "[E] Speak with %s" % String(near_enc.get("short_label", "Traveller"))
+					best_txt = "[@interact] Speak with %s" % String(near_enc.get("short_label", "Traveller"))
 
 		var wild_v: Variant = parent_scene.get("wilderness_sites")
 		if wild_v != null and is_instance_valid(wild_v) and wild_v.has_method(&"find_nearest_site"):
@@ -1013,7 +1155,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_w.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = "[E] Inspect %s" % String(near_w.get("short_label", "Landmark"))
+					best_txt = "[@interact] Inspect %s" % String(near_w.get("short_label", "Landmark"))
 
 		var ws_v: Variant = parent_scene.get("pillar_hub")
 		if ws_v != null and is_instance_valid(ws_v) and ws_v.has_method(&"find_nearest_waystone"):
@@ -1022,14 +1164,24 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_ws.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = "[E] Inspect %s" % String(near_ws.get("short_label", "Notice-Post"))
+					best_txt = "[@interact] Inspect %s" % String(near_ws.get("short_label", "Notice-Post"))
 
-	# The old Flagon, smithy and barrow uses: the scene's own table, the one the key acts by.
+	# The old Flagon/smithy/barrow uses: the scene's own table (LivingValley.legacy_use), the one the key acts by.
 	if parent_scene.has_method(&"legacy_use"):
 		var lu: Dictionary = parent_scene.call(&"legacy_use", player_pos)
 		if not lu.is_empty() and float(lu["distance_m"]) <= best_d:
 			best_txt = String(lu["words"])
 	return best_txt
+
+
+## The forge's words once the day's shift is worked (ValleySkillLessons "shift"): E still answers there, with why.
+static func _smithy_prompt(scene: Object, txt: String) -> String:
+	var s: Variant = scene.get(&"session") if scene != null else null
+	var bl := ValleySkillLessons.of(s as Object) if s is ValleySession else null
+	if bl == null:
+		return txt
+	var chk := bl.bound_check(int(scene.get(&"local_slot")), "shift")
+	return txt if bool(chk["ok"]) else "%s: worked today, again after dawn (%s)" % [txt, String(chk["at"])]
 
 
 ## Where a legacy anchor's act really happens. "smithy_yard" was a point on the green 4 m south of its centre with
@@ -1293,6 +1445,19 @@ func _build_hud() -> void:
 	_status_toast_lbl.max_lines_visible = 3
 	srow.add_child(_status_toast_lbl)
 
+	# 8b. The goal line, top left under the captions: the step the player is on (ValleyFirstHour)
+	_goal_panel = PanelContainer.new()
+	_goal_panel.name = "GoalLine"
+	_goal_panel.visible = false
+	_holder(_Layout.STORY_CARD).add_child(_goal_panel)
+	_pin(_goal_panel, 0.0, 0.0, Vector2.ZERO)
+	_goal_lbl = _hud_label(15, _Art.FONT_BODY, _Metrics.FLOOR_BODY)
+	_goal_lbl.name = "GoalWords"
+	_goal_lbl.set_meta(&"hud_font_full_scale", true)
+	_goal_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_goal_lbl.max_lines_visible = 2
+	_goal_panel.add_child(_goal_lbl)
+
 	# 9. Crosshair (screen centre) and lock-on marker (projected); both hidden until the camera track asks
 	_crosshair = _Crosshair.new()
 	_crosshair.name = "Crosshair"
@@ -1322,6 +1487,7 @@ func _build_hud() -> void:
 	_Layout.tag(_weapon_box, _Layout.WEAPONS)
 	_Layout.tag(_prompt_panel, _Layout.PROMPT)
 	_Layout.tag(_status_toast_panel, _Layout.FEEDBACK)
+	_Layout.tag(_goal_panel, _Layout.STORY_CARD)
 
 
 func _apply_skins() -> void:
@@ -1335,7 +1501,7 @@ func _apply_skins() -> void:
 	_hud_skin_id = "dark" if dark else "neutral"
 	_market_skin_id = "dark" if dark else _culture_id
 	for lbl: Label in [_location_title_lbl, _location_sub_lbl, _target_name_lbl, _target_sub_lbl, _condition_lbl,
-			_weapon_lbl, _prompt_lbl, _status_toast_lbl]:
+			_weapon_lbl, _prompt_lbl, _status_toast_lbl, _goal_lbl]:
 		if lbl == null:
 			continue
 		var sc := full if bool(lbl.get_meta(&"hud_font_full_scale", false)) else s
@@ -1351,6 +1517,7 @@ func _apply_skins() -> void:
 	_target_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 10, 30, 12)}))
 	_prompt_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 9, 30, 9)}))
 	_status_toast_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 9, 30, 9)}))
+	_goal_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(22, 7, 22, 7)}))
 	_compass_ribbon.apply(s, ink, gilt)
 	_crest.set_art_scale(0.9 * s)
 	for b: _VitalBar in [_health_bar, _stamina_bar, _focus_bar, _target_hp_bar]:
@@ -1448,6 +1615,7 @@ func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in
 		cond_parts.append("Chilled")
 	elif float(nst.get("wetness", 0.0)) >= 45.0:
 		cond_parts.append("Soaked")
+	cond_parts.append_array(ValleyNeeds.hud_parts(get_parent(), active_slot))  # lane N needs: hungry, thirsty, weary, fever
 
 	var in_combat := false
 	var sprinting := false
@@ -1721,11 +1889,11 @@ func _refresh_map_modal(session: ValleySession) -> void:
 		var pb := session.price_board(session.active_settlement_id)
 		var mlines: PackedStringArray = []
 		for r: Dictionary in pb.get("goods", []).slice(0, 5):
-			mlines.append("• %s — Buy %d cp / Sell %d cp (%s)" % [
+			mlines.append("• %s — buy at %s, sell at %s (%s)" % [
 				String(r["label"]),
-				int(r["shop_buy_cp"]),
-				int(r["shop_sell_cp"]),
-				String(r["band"]).capitalize(),
+				VoiceWords.money(int(r["shop_buy_cp"])),
+				VoiceWords.money(int(r["shop_sell_cp"])),
+				String(r["band"]),
 			])
 		_map_market_lbl.text = "\n".join(mlines) if not mlines.is_empty() else "Market prices unavailable."
 
@@ -1766,25 +1934,50 @@ func _draw_valley_map() -> void:
 	var font := ThemeDB.fallback_font
 	_map_canvas.draw_string(font, Vector2(14, 24), "", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.96, 0.86, 0.62))
 
+	# Colour is never the only sign (CONTROLS_WORDS.md): a hamlet in trouble carries a cross and says why, a dungeon
+	# is a diamond where other places are squares, a caravan a triangle.
 	for h: Dictionary in vm.hamlets:
 		var pt: Vector2 = to_px.call(h["pos_m"])
-		var fam := bool(h["famine"])
-		var burn := bool(h["burned_granary"])
-		var col := Color(0.92, 0.28, 0.22) if (fam or burn) else Color(0.38, 0.78, 0.44)
-		_map_canvas.draw_circle(pt, 11.0, col)
+		var hm := map_hamlet_mark(h)
+		_map_canvas.draw_circle(pt, 11.0, hm["color"])
 		_map_canvas.draw_circle(pt, 11.0, Color(0.96, 0.90, 0.74), false, 2.0)
+		if String(hm["shape"]) == "cross":
+			var ink := Color(0.98, 0.95, 0.86)
+			_map_canvas.draw_line(pt + Vector2(-5, -5), pt + Vector2(5, 5), ink, 2.5)
+			_map_canvas.draw_line(pt + Vector2(5, -5), pt + Vector2(-5, 5), ink, 2.5)
 		var lbl := "%s (%s)" % [String(h["name"]), String(h["biome"]).replace("_", " ").capitalize()]
+		if String(hm["word"]) != "":
+			lbl += " · " + String(hm["word"])
 		_map_canvas.draw_string(font, pt + Vector2(-58, -16), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.96, 0.94, 0.86))
 
 	for z: Dictionary in vm.zones:
 		var pt: Vector2 = to_px.call(z["pos_m"])
-		var zcol := Color(0.66, 0.42, 0.88) if String(z["kind"]) == "dungeon" else Color(0.28, 0.76, 0.62)
-		_map_canvas.draw_rect(Rect2(pt - Vector2(8, 8), Vector2(16, 16)), zcol)
+		var zm := map_zone_mark(z)
+		if String(zm["shape"]) == "diamond":
+			_map_canvas.draw_colored_polygon(PackedVector2Array([pt + Vector2(0, -10), pt + Vector2(10, 0), pt + Vector2(0, 10), pt + Vector2(-10, 0)]), zm["color"])
+		else:
+			_map_canvas.draw_rect(Rect2(pt - Vector2(8, 8), Vector2(16, 16)), zm["color"])
 		_map_canvas.draw_string(font, pt + Vector2(-48, 22), String(z["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.84, 0.88, 0.96))
 
 	for c: Dictionary in vm.active_road_caravans(8):
 		var pt: Vector2 = to_px.call(c["pos_m"])
-		_map_canvas.draw_circle(pt, 5.5, Color(0.98, 0.82, 0.26))
+		_map_canvas.draw_colored_polygon(PackedVector2Array([pt + Vector2(0, -6.5), pt + Vector2(6, 5), pt + Vector2(-6, 5)]), Color(0.98, 0.82, 0.26))
+
+
+## A hamlet's mark on the valley map: {color, shape ("ring" | "cross"), word ("" | why it is in trouble)}.
+static func map_hamlet_mark(h: Dictionary) -> Dictionary:
+	var fam := bool(h.get("famine", false))
+	var burn := bool(h.get("burned_granary", false))
+	if fam or burn:
+		return {"color": Color(0.92, 0.28, 0.22), "shape": "cross", "word": "famine" if fam else "granary burned"}
+	return {"color": Color(0.38, 0.78, 0.44), "shape": "ring", "word": ""}
+
+
+## A zone's mark on the valley map: {color, shape ("diamond" for a dungeon | "square")}.
+static func map_zone_mark(z: Dictionary) -> Dictionary:
+	if String(z.get("kind", "")) == "dungeon":
+		return {"color": Color(0.66, 0.42, 0.88), "shape": "diamond"}
+	return {"color": Color(0.28, 0.76, 0.62), "shape": "square"}
 
 
 

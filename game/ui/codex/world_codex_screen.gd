@@ -84,6 +84,7 @@ func _init(p_model: WorldCodexModel = null, p_slot: int = 0, p_skin: String = "h
 
 func _ready() -> void:
 	_ensure_ui()
+	resized.connect(_fit_emblem)
 	apply_skin(active_skin_id, active_text_scale, active_viewport_h)
 	if model != null:
 		refresh_all()
@@ -118,6 +119,19 @@ func set_viewer_slot(p_slot: int) -> void:
 	viewer_slot = p_slot
 	if _ui_built and model != null:
 		refresh_all()
+
+
+## The woodcut plate gives way on a short canvas (UI scale 2.0, larger text), so the page's foot stays on the page
+## (CONTROLS_WORDS.md): on a codex shorter than SHORT_CANVAS_H, never over 30% of its height.
+const SHORT_CANVAS_H := 700.0
+
+
+func _fit_emblem() -> void:
+	if _emblem_tex == null or compact_inset_mode or size.y < 1.0:
+		return
+	var h := 268.0 if size.y >= SHORT_CANVAS_H else clampf(size.y * 0.3, 118.0, 268.0)
+	if not is_equal_approx(_emblem_tex.custom_minimum_size.y, h):
+		_emblem_tex.custom_minimum_size = Vector2(0, h)
 
 
 func apply_skin(p_skin_id: String, p_text_scale: float = 0.86, p_viewport_h: int = 900) -> Dictionary:
@@ -717,6 +731,7 @@ func _refresh_filter_pills() -> void:
 		_style_word(b, filter_mode == mode_id)
 		b.pressed.connect(func() -> void: set_filter_mode(mode_id), CONNECT_DEFERRED)
 		_filter_pills_box.add_child(b)
+	_chain_pills(_filter_pills_box)
 
 
 func _refresh_sub_pills() -> void:
@@ -736,6 +751,19 @@ func _refresh_sub_pills() -> void:
 			rollout_filter = ""
 			set_sub_filter(key), CONNECT_DEFERRED)
 		_sub_pills_box.add_child(b)
+	_chain_pills(_sub_pills_box)
+
+
+## Left and right walk the words of a wrapped row in reading order: by place alone the d-pad left a second line's last
+## words out of reach.
+func _chain_pills(box: HFlowContainer) -> void:
+	var n := box.get_child_count()
+	for i in n:
+		var b := box.get_child(i) as Button
+		if i > 0:
+			b.focus_neighbor_left = b.get_path_to(box.get_child(i - 1))
+		if i < n - 1:
+			b.focus_neighbor_right = b.get_path_to(box.get_child(i + 1))
 
 
 func _refresh_entries_and_detail() -> void:

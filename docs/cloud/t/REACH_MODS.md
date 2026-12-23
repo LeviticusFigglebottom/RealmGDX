@@ -1,0 +1,89 @@
+# Reach: data packs, from the mods folder to the walked world (cloud T, part `modkit`, Milestone B8)
+
+The bar is the lane's: a pack counts only where a player meets it, starting from Title, New Journey, into the world.
+This page traces that path, says what was reachable, panel-only or missing before this part, what was closed, and
+what is still missing. The worked example is `tools/mod_lint/examples/heathland_kit` (data only, no code); the proof
+is `game/tests/modkit/test_modkit_pack_e2e.gd` (33 checks, from the Mod Manager model through New Journey).
+
+## 1. The player's path
+
+| Step | What the player does | What answers | State |
+|---|---|---|---|
+| 1 | Puts the pack folder in the mods folder: `user://mods/<id>/` (or the folder `REALM_MODS_DIR` names) | `DataPacks` discovers folders; nothing loads until enabled | reachable (file system; no in-game installer) |
+| 2 | Title, the **Mods** link | `MainMenu.open_mod_manager`: the Realm Ledger with its mods page alone, over `SettingsModsSaveModel` | reachable (Stage 3 C5) |
+| 3 | Reads the list: each pack valid or not, staged, loaded, its errors; clashes between packs | `mod_pack_cards`, `mod_conflict_cards` | reachable |
+| 4 | Turns the pack on; the list is kept | `set_pack_enabled`, `write_enabled_manifest` write `enabled.json` (host only; a guest cannot) | reachable |
+| 5 | Restarts the game | packs are read once at start (`DataPacks._ensure`); the page says a restart is needed | reachable (restart is the rule, by design) |
+| 6 | New Journey: the realm's rules (advanced tier) | `WorldSetupModel` / `M6SchemaConfig`; `biomes.enabled` and `biomes.weights` accept a pack's biome ids | **was missing, closed here** (see 3.1) |
+| 7 | Into the world | `ValleySession.boot`; registries read through `DataRoot.load_json` (layered) | reachable; per kind below |
+
+## 2. The six kinds: before this part
+
+| Kind | Registry reads the pack row? | Reached the walked world? |
+|---|---|---|
+| Biome | yes: `BiomeLoader`, `RegionPlanInputs.load_biomes`, `SettlementPlanner.biome_settlement`, the spawn picker | **no**. Default valley (region off): the four hamlets and two zones are fixed in `ValleyMap.HAMLET_SLOTS` / `EXTRA_ZONES`. Region on (`REALM_REGION=1`): the planner could place it, but New Journey refused the id in `biomes.enabled` twice: `GameSession._load_schema_for_validation` listed only shipped biome files, and the Chronicle (C++ `Knobs`) checks the shipped `biomes/_index.json`. |
+| Culture | yes: `cultures/_index.json`, `cultures/<id>.json`, the theme's words | partly: the settlement picker's origin list and the opening's holiday (`JourneyStart.core_holidays`) read it; a Chronicle settlement never has it (see 4). |
+| Building | yes: `StructureRegistry.load_catalog` lists a pack type | **no**: a type no native builder owns had `builder_for` = "" (cannot plan or build) and the settlement planner used the type id as the grown model, so nothing could raise it. |
+| Quest | yes for templates and kinds (`QuestData`, `M5QuestCatalog`) | **no**: quests are the Chronicle's situations made playable; kinds are append-only and tied to code (`quest_kinds_m4`, `situation_kinds`). No row a pack can write puts a new quest on the board. |
+| Item | yes: `monsters/loot.json` items and hoards (`CraftingData`) | **no**: nothing a player does rolls a hoard a pack adds (the valley's hoards are named in code: bandit, raid). |
+| Spell | yes: `magic/spells.json` (`MagicData`, `M9SpellComposer.catalogue_spells`) | **panel only**: the World Codex lists catalogue spells; the player's spell key cycles the three fixed `ValleySpellCaster.SPELLS`. |
+
+## 3. Closed here (generic core changes, no theme branch)
+
+1. **Pack biomes in New Journey.** `GameSession` lists biome files through `DataPacks.files_at`, so a pack's biome is
+   a valid `biomes.enabled` / `biomes.weights` id. `DataPacks.chronicle_value` keeps, for the Chronicle only, the ids
+   the shipped index has (an emptied set is `all`); the full value still drives the region plan. Applied in
+   `GameSession.create_world`, `JourneyKnobs.chronicle_sets` and `M6SchemaConfig._to_chronicle_json_value`.
+   No C++ change, no rebuild.
+2. **Building types with no code.** A type row may name `"model"`: an existing type a native builder owns.
+   `StructureRegistry.model_of` / `builder_for` / `plan_for` / `lot_size_for` raise the pack type as its model
+   (the plan keeps `registry_type_id` = the pack id), and `SettlementPlanner` grows the model for a pack type in a
+   trade's work list (one line; for every shipped type `model_of` is the type itself).
+3. **Errands: quests a pack writes.** `data/quests/errands.json` ships empty; a pack adds rows (its own words, a goal:
+   a market good brought to the board, a reward: money, a loot hoard, a spell). `ValleyErrands` posts them on
+   Belorgard's notice board (`ValleyQuestBoard.notices`), takes one into the journal (`accept`) and hands it in
+   (`turn_in`; the board card offers "Hand in" when the goods are in the pack). The journal entry is the state, so
+   there is no new save field.
+4. **Items reach the inventory**: an errand's reward `hoard` is rolled into the player's ItemLedger
+   (`add_loot_hoard`, the ledger's own seeded stream).
+5. **Spells become castable**: `ValleySpellCaster.spells_of(slot)` is the three spells plus every catalogue spell the
+   slot learned from a finished errand; the spell key's cycle selects it (toast "<name> is ready.") and a cast goes
+   through `MagicSystem`'s validation like the others.
+
+## 4. After this part
+
+| Kind | Default valley (region off) | Region on (`REALM_REGION=1`) | Proof (test_modkit_pack_e2e) |
+|---|---|---|---|
+| Biome | registry, spawn picker; **not on the ground** (fixed hamlets) | New Journey's `biomes.enabled` plans the country's hamlets on it (the hub keeps Belorgard's own ground) | M2, M3 |
+| Culture | origin list, opening holiday | hamlets of its home biome that the Chronicle does not name take it (`SettlementPlanner.culture_of`) | M4 |
+| Building | **not placed** (fixed structure lists) | placed in the outlying settlements of a trade that lists it, raised as its model | M5 |
+| Quest | on Belorgard's notice board, journal, hand-in | same | M6 |
+| Item | in the inventory from the errand's reward | same | M7 |
+| Spell | learned from the errand, selected with the spell key, cast | same | M8 |
+
+M1 proves the Mod Manager turns the pack on and the restart loads it; M9 that turning it off removes all six.
+
+## 5. Still missing (honest list)
+
+- **Region off is the default**: a pack biome or building is not on the default valley's ground. When the PC lead
+  turns the region on by default, both are in the walked world with no further change.
+- **Cultures named by the Chronicle**: the Chronicle seeds `culture.count` (default 5) culture indices and the game
+  maps an index to an id through the fixed `HamletPlanAdapter.CULTURE_ORDER`; the schema's `culture.enabled` /
+  `culture.weights` options are a closed list (`config/` takes no pack overlay). A pack culture is therefore never a
+  Chronicle settlement's culture. Closing it needs the index map read from the layered registry and the knob options
+  opened to registry ids (C++ knob validation, like biomes): a later part.
+- **Errand goals** are one kind (bring a market good to the board). Visit, deliver-to-person and kill goals would use
+  the quest predicates; not done.
+- **No in-game installer**: the player copies the folder into the mods folder by hand.
+- **Rendering**: llvmpipe / NOT GPU-verified. Nothing here was seen on a GPU.
+
+## 6. What the PC must photograph
+
+1. Title, **Mods**: the heathland kit listed as valid, turned on, "restart" note (1080p and 2560x1080).
+2. Restart, New Journey, Advanced rules, Biomes: `biomes.enabled` = Ember Heath (region on: `REALM_REGION=1`).
+3. In the valley, Belorgard's notice board card: "Take on: Peat for the hearth (n days)"; after buying 2 timber at
+   the market stall, "Hand in: Peat for the hearth"; the toast with the done line.
+4. Inventory after the hand-in: the Heath Charm row.
+5. Press the spell cycle key until "Peat Spark is ready."; cast at a cottage wall (fire tracer colour, scorch).
+6. Region on: ride to an outlying heath hamlet: the heath palette (heather purple, peat brown, gorse yellow) and a
+   peat shed (the barn model) among its work buildings.

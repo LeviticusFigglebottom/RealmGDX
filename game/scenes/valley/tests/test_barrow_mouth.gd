@@ -93,7 +93,7 @@ func _run() -> void:
 	var on := func(along: float, side := 0.0) -> Vector3:
 		var p := bp + out * along + out.cross(Vector3.UP) * side
 		return Vector3(p.x, w.ground_y_at(p.x, p.z) + 0.1, p.z)
-	var want := "[E] " + String((BarrowEnd.text()["prompts"] as Dictionary)["mouth"])
+	var want := "[@interact] " + String((BarrowEnd.text()["prompts"] as Dictionary)["mouth"])
 
 	var wrong: Array[String] = []
 	for along: float in [5.5, 3.5, 1.0, -1.0, -3.0, -4.5]:

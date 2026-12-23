@@ -44,7 +44,7 @@ const HEAD_YAW_MAX := ValleyResidents.HEAD_YAW_MAX
 const DENSIFY_M := 6.0
 const JOIN_M := 4.5
 const CENTRE_JOIN_M := 14.0
-const WEALTH_LOOK: Array[StringName] = [&"poor", &"common", &"common", &"wealthy"]
+const WEALTH_LOOK: Array[StringName] = [&"poor", &"common", &"common", &"wealthy"]      # a household's standing (SettlementPeople)
 const LOOK_ROLE := {"innkeep": "innkeeper", "child": "commoner"}
 
 const PH_INDOORS := &"indoors"
@@ -840,14 +840,15 @@ func _add_node(tw: Town, p: Vector2) -> int:
 	return tw.nodes.size() - 1
 
 
+## (No `as` before a write: (x as PackedInt32Array).append() fills a copy, and the net had no edges; tools/copy_write_lint.)
 func _link(tw: Town, i: int, j: int) -> void:
 	if i == j or (tw.adj[i] as PackedInt32Array).has(j):
 		return
 	var w := tw.nodes[i].distance_to(tw.nodes[j])
-	(tw.adj[i] as PackedInt32Array).append(j)
-	(tw.wts[i] as PackedFloat32Array).append(w)
-	(tw.adj[j] as PackedInt32Array).append(i)
-	(tw.wts[j] as PackedFloat32Array).append(w)
+	tw.adj[i].append(j)
+	tw.wts[i].append(w)
+	tw.adj[j].append(i)
+	tw.wts[j].append(w)
 
 
 ## Nodes: every street vertex (long segments split at DENSIFY_M) and the centre. Edges: along each street; between
@@ -891,7 +892,7 @@ func _build_graph(tw: Town) -> void:
 		var g := Vector2i(floori(tw.nodes[i].x / cell), floori(tw.nodes[i].y / cell))
 		if not grid.has(g):
 			grid[g] = PackedInt32Array()
-		(grid[g] as PackedInt32Array).append(i)
+		grid[g].append(i)
 	for i in range(1, tw.nodes.size()):
 		var p := tw.nodes[i]
 		var g := Vector2i(floori(p.x / cell), floori(p.y / cell))
@@ -1099,6 +1100,10 @@ func _rig_id(a: Agent) -> String:
 	return "settlement:" + a.key
 
 
+func _wealth_of(a: Agent) -> StringName:
+	return WEALTH_LOOK[clampi(int(a.r.get("standing", a.town.rec.get("wealth", 1))), 0, 3)]
+
+
 func _look_person(a: Agent) -> Dictionary:
 	var rec := a.town.rec
 	var role := String(a.r.get("role", "commoner"))
@@ -1112,8 +1117,8 @@ func _look_person(a: Agent) -> Dictionary:
 		person_seed = pseed,
 		lineage_seed = (AiData.key_id(String(a.r.get("household", a.r.get("home", "")))) & 0xFFFF) + 1,
 		culture = StringName(String(rec.get("culture", "hearthfolk"))),
-		role = StringName(String(LOOK_ROLE.get(role, role))),
-		wealth = WEALTH_LOOK[clampi(int(rec.get("wealth", 1)), 0, 3)],
+		role = StringName(String(a.r.get("calling", LOOK_ROLE.get(role, role)))),
+		wealth = _wealth_of(a),
 		sex = StringName(String(a.r.get("sex", "m"))),
 		age_band = StringName(a.age),
 	}
@@ -1121,7 +1126,7 @@ func _look_person(a: Agent) -> Dictionary:
 
 func _look_ctx(a: Agent) -> Dictionary:
 	var rec := a.town.rec
-	return {culture = StringName(String(rec.get("culture", "hearthfolk"))), wealth = WEALTH_LOOK[clampi(int(rec.get("wealth", 1)), 0, 3)],
+	return {culture = StringName(String(rec.get("culture", "hearthfolk"))), wealth = _wealth_of(a),
 		variety = LookKnobs.num(_look_k(), "variety"), gore = "off"}
 
 

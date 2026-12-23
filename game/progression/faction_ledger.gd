@@ -431,11 +431,11 @@ func _init_default_world() -> void:
 		"allies": [],
 		"ethos": {"bold": 15, "kind": 10, "honest": 20, "greedy": 65, "pious": -10, "ambitious": 75, "loyal": 25, "hot": -15},
 		"councillors": [
-			{"id": 500201, "name": "Factor Maelis Coin",    "role": "syndic",       "traits": {"bold": 10, "kind": 5,   "honest": 25,  "greedy": 80,  "pious": -15, "ambitious": 80, "loyal": 30,  "hot": -25}},
-			{"id": 500202, "name": "Mastersmith Orin Forge","role": "guildmaster",  "traits": {"bold": 45, "kind": 35,  "honest": 70,  "greedy": 20,  "pious": 15,  "ambitious": 50, "loyal": 60,  "hot": 20}},
-			{"id": 500203, "name": "Mistress Vela Loom",    "role": "factor",       "traits": {"bold": 20, "kind": 50,  "honest": 40,  "greedy": 40,  "pious": 10,  "ambitious": 65, "loyal": 35,  "hot": -15}},
-			{"id": 500204, "name": "Broker Dain Copper",    "role": "broker",       "traits": {"bold": -10,"kind": -25, "honest": -40, "greedy": 90,  "pious": -30, "ambitious": 75, "loyal": -15, "hot": 10}},
-			{"id": 500205, "name": "Caravaner Tessa Road",  "role": "outfitter",    "traits": {"bold": 60, "kind": 40,  "honest": 55,  "greedy": 15,  "pious": 5,   "ambitious": 40, "loyal": 55,  "hot": -10}},
+			{"id": 500201, "name": "Factor Maelis Pryor",    "role": "syndic",       "traits": {"bold": 10, "kind": 5,   "honest": 25,  "greedy": 80,  "pious": -15, "ambitious": 80, "loyal": 30,  "hot": -25}},
+			{"id": 500202, "name": "Mastersmith Orin Hartley","role": "guildmaster",  "traits": {"bold": 45, "kind": 35,  "honest": 70,  "greedy": 20,  "pious": 15,  "ambitious": 50, "loyal": 60,  "hot": 20}},
+			{"id": 500203, "name": "Mistress Vela Ashcombe",    "role": "factor",       "traits": {"bold": 20, "kind": 50,  "honest": 40,  "greedy": 40,  "pious": 10,  "ambitious": 65, "loyal": 35,  "hot": -15}},
+			{"id": 500204, "name": "Broker Dain Holloway",    "role": "broker",       "traits": {"bold": -10,"kind": -25, "honest": -40, "greedy": 90,  "pious": -30, "ambitious": 75, "loyal": -15, "hot": 10}},
+			{"id": 500205, "name": "Caravaner Tessa Merrow",  "role": "outfitter",    "traits": {"bold": 60, "kind": 40,  "honest": 55,  "greedy": 15,  "pious": 5,   "ambitious": 40, "loyal": 55,  "hot": -10}},
 		],
 	})
 
@@ -452,7 +452,7 @@ func _init_default_world() -> void:
 			{"id": 500301, "name": "Sable Jack Harrow",     "role": "fence_boss",   "traits": {"bold": 65, "kind": -50, "honest": -75, "greedy": 90,  "pious": -55, "ambitious": 75, "loyal": -20, "hot": 35}},
 			{"id": 500302, "name": "Kestrel Nyx",           "role": "smuggler",     "traits": {"bold": 55, "kind": -20, "honest": -60, "greedy": 70,  "pious": -40, "ambitious": 55, "loyal": 10,  "hot": -15}},
 			{"id": 500303, "name": "Red Marek",             "role": "enforcer",     "traits": {"bold": 85, "kind": -80, "honest": -45, "greedy": 60,  "pious": -65, "ambitious": 45, "loyal": -10, "hot": 80}},
-			{"id": 500304, "name": "Whispering Oren",       "role": "spy",          "traits": {"bold": -15,"kind": -35, "honest": -90, "greedy": 75,  "pious": -30, "ambitious": 60, "loyal": -45, "hot": -60}},
+			{"id": 500304, "name": "Whispering Lorne",       "role": "spy",          "traits": {"bold": -15,"kind": -35, "honest": -90, "greedy": 75,  "pious": -30, "ambitious": 60, "loyal": -45, "hot": -60}},
 			{"id": 500305, "name": "Mother Cinder",         "role": "quartermaster","traits": {"bold": 40, "kind": -40, "honest": -50, "greedy": 80,  "pious": -50, "ambitious": 50, "loyal": 25,  "hot": 20}},
 		],
 	})
@@ -1490,6 +1490,24 @@ func resolve_council_vote(faction_id: String, motion_id: String, tick: int = 0) 
 	return {"ok": true, "result": result.duplicate(true)}
 
 
+## A person who holds a station in the realm by birth (the ruler, an heir, a noble or official the player steps into)
+## is known at its hall: the slot's standing, trust and deeds there are raised to what `rank_index` asks, and the
+## rank is theirs. Never lowers a rank or a number already above it. {ok, rank_index, rank_id}.
+func seat_by_station(player_slot: int, faction_id: String, rank_index: int) -> Dictionary:
+	if not has_slot(player_slot) or not factions.has(faction_id):
+		return {"ok": false, "error": "unknown slot or faction"}
+	var ri := clampi(rank_index, 0, RANK_LADDER.size() - 1)
+	var def: Dictionary = RANK_LADDER[ri]
+	var frep: Dictionary = (_slots[player_slot]["factions"] as Dictionary)[faction_id]
+	frep["standing"] = maxi(int(frep["standing"]), int(def["min_standing"]))
+	frep["trust"] = maxi(int(frep["trust"]), int(def["min_trust"]))
+	frep["positive_deeds"] = maxi(int(frep["positive_deeds"]), int(def["min_deeds"]))
+	if int(frep["rank_index"]) < ri:
+		frep["rank_index"] = ri
+		frep["rank_id"] = String(def["id"])
+	return {"ok": true, "rank_index": int(frep["rank_index"]), "rank_id": String(frep["rank_id"])}
+
+
 func get_faction_rep(player_slot: int, faction_id: String) -> Dictionary:
 	if not has_slot(player_slot) or not factions.has(faction_id):
 		return {}
@@ -1500,6 +1518,20 @@ func get_settlement_rep(player_slot: int, settlement_id: int) -> Dictionary:
 	if not has_slot(player_slot) or not (_slots[player_slot]["settlements"] as Dictionary).has(settlement_id):
 		return {}
 	return ((_slots[player_slot]["settlements"] as Dictionary)[settlement_id] as Dictionary).duplicate(true)
+
+
+## B2 (cloud X factions): an enacted policy whose effect has run its course lapses, so the council may be asked for
+## it again. Removes the motion_kind's entry from the faction's enacted policies. {ok, lapsed: Dictionary}.
+func lapse_policy(faction_id: String, motion_kind: String) -> Dictionary:
+	if not factions.has(faction_id):
+		return {"ok": false, "error": "unknown faction_id: %s" % faction_id}
+	var eps: Array = (factions[faction_id] as Dictionary)["enacted_policies"]
+	for i in eps.size():
+		var ep: Dictionary = eps[i]
+		if String(ep.get("motion_kind", "")) == motion_kind:
+			eps.remove_at(i)
+			return {"ok": true, "lapsed": ep.duplicate(true)}
+	return {"ok": false, "error": "policy_not_enacted", "motion_kind": motion_kind}
 
 
 func get_enacted_policies(faction_id: String) -> Array:

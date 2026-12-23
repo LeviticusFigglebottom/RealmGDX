@@ -1,0 +1,285 @@
+{
+ "format": "realm-out-of-play/1",
+ "version": 1,
+ "doc": "What a player cannot meet in the walked world, in one list (CT ledger work, docs/cloud/ct/LEDGER.md). Each entry here disappears from the Realm Ledger, the hub, world prompts and New Journey's knobs. Nothing is deleted: the code and its tests stay, a save that holds the state still loads and keeps it, and an entry comes back by taking it off this list. 'joined_into' names the town business that now carries a sim's best rules (data/themes/<theme>/towns/kinds/<kind>.json). Realm houses and pillars with a copy in the walked world (the atlas, the deeds card, herb beds, the quarry, the road watch, the Flagon's peddler and skald, the hamlet butts, the Wave 6 stations) are kept and are not on this list.",
+ "pages": {
+  "site_dungeons": "Site dungeons have mouths only in the generated country, which is off; nothing in the valley leads to them.",
+  "spells": "Spells composed here have no key that casts them in the world.",
+  "homestead": "A fourth way to keep a home; the homestead a player builds is N's, at the land agent's, with its own card.",
+  "heist": "Lockpicking and heists happen nowhere in the walked world; a thief's acts are at the businesses.",
+  "depth": "Mounts, ships and deep crafts drawn as cards; the stable, the boats and the stations are where they are met.",
+  "court": "Court politics and faith as cards; the lord's bench, the assize and the temple are where they are met.",
+  "tactics": "Bosses and set fights as cards; fights are had with the keys.",
+  "war_sea": "Naval war, shipyards and armadas: the valley has no coast.",
+  "election": "Elections: no hustings, ballot or candidate stands in the world.",
+  "institutions": "Twelve realm houses (mint, guilds, auctions...) as cards; none stands in the world. The best rules joined the town's businesses.",
+  "enterprise": "Twelve realm houses (estates, mines, brewing...) as cards; none stands in the world.",
+  "civic_martial": "Twelve realm houses (militia, tournaments, canals...) as cards; none stands in the world.",
+  "artisans": "Twelve workshops (armoury, goldsmiths, clocks...) as cards; none stands in the world.",
+  "agrarian": "Nine estate works (mills, vineyards, apiaries...) as cards; none stands in the world.",
+  "court_spectacle": "Nine court spectacles (banquets, baths, menageries...) as cards; none stands in the world.",
+  "camp": "The camp on this page is pitched only by the page; the wayside camps on the roads are where a player camps.",
+  "character": "The same as the hub's Inventory (I) and Character (K) pages, which a player opens by their keys.",
+  "codex": "The same Codex the pause menu and the title open; the ledger keeps to the journey's own pages. (Its chapters on the old realm houses still quote their tables: for the codex's owner.)"
+ },
+ "house_sims": {
+  "royal_mint": {
+   "hub": "institutions",
+   "joined_into": "money_changer"
+  },
+  "craft_guild": {
+   "hub": "institutions",
+   "joined_into": "guildhall"
+  },
+  "market_auction": {
+   "hub": "institutions",
+   "joined_into": "market_hall"
+  },
+  "plague_medicine": {
+   "hub": "institutions",
+   "joined_into": "hospital"
+  },
+  "intrigue": {
+   "hub": "institutions"
+  },
+  "noble_dynasty": {
+   "hub": "institutions"
+  },
+  "royal_assize": {
+   "hub": "institutions"
+  },
+  "arcane_academy": {
+   "hub": "institutions",
+   "joined_into": "academy"
+  },
+  "cathedral": {
+   "hub": "institutions"
+  },
+  "troupe": {
+   "hub": "institutions",
+   "joined_into": "theatre"
+  },
+  "rumour_contracts": {
+   "hub": "institutions"
+  },
+  "university": {
+   "hub": "institutions",
+   "joined_into": "academy"
+  },
+  "culinary_brewing": {
+   "hub": "enterprise",
+   "joined_into": "brewery"
+  },
+  "excavation": {
+   "hub": "enterprise"
+  },
+  "post_roads": {
+   "hub": "enterprise"
+  },
+  "festival_tourney": {
+   "hub": "enterprise",
+   "joined_into": "arena"
+  },
+  "monastic_abbey": {
+   "hub": "enterprise"
+  },
+  "library_press": {
+   "hub": "enterprise",
+   "joined_into": "library"
+  },
+  "chivalric_order": {
+   "hub": "civic_martial"
+  },
+  "siege_fortification": {
+   "hub": "civic_martial"
+  },
+  "grand_tournament": {
+   "hub": "civic_martial",
+   "joined_into": "arena"
+  },
+  "cadastral_domesday": {
+   "hub": "civic_martial"
+  },
+  "underworld_heist": {
+   "hub": "civic_martial"
+  },
+  "canal_locks": {
+   "hub": "civic_martial"
+  },
+  "caravanserai": {
+   "hub": "civic_martial"
+  },
+  "wilderness_expedition": {
+   "hub": "civic_martial"
+  },
+  "signal_relay": {
+   "hub": "civic_martial"
+  },
+  "stone_bridge": {
+   "hub": "civic_martial"
+  },
+  "shipwreck_salvage": {
+   "hub": "civic_martial"
+  },
+  "royal_armoury": {
+   "hub": "artisans"
+  },
+  "goldsmith_lapidary": {
+   "hub": "artisans"
+  },
+  "ceramics_majolica": {
+   "hub": "artisans"
+  },
+  "chandlers_perfumery": {
+   "hub": "artisans"
+  },
+  "buon_fresco": {
+   "hub": "artisans"
+  },
+  "horology_bell": {
+   "hub": "artisans"
+  },
+  "luthier_organ": {
+   "hub": "artisans"
+  },
+  "optics_lens": {
+   "hub": "artisans"
+  },
+  "papermill_vellum": {
+   "hub": "artisans"
+  },
+  "sculptor_foundry": {
+   "hub": "artisans"
+  },
+  "tannery_saddlery": {
+   "hub": "artisans"
+  },
+  "wheelwright_carriage": {
+   "hub": "artisans"
+  },
+  "forestry_glassworks": {
+   "hub": "agrarian"
+  },
+  "hydropower_mills": {
+   "hub": "agrarian"
+  },
+  "polder_dyke": {
+   "hub": "agrarian"
+  },
+  "saltworks_fishery": {
+   "hub": "agrarian"
+  },
+  "viticulture": {
+   "hub": "agrarian"
+  },
+  "distillery_aquavitae": {
+   "hub": "agrarian"
+  },
+  "royal_apiary": {
+   "hub": "agrarian"
+  },
+  "botanical_orangery": {
+   "hub": "agrarian"
+  },
+  "royal_icehouse": {
+   "hub": "agrarian"
+  },
+  "royal_banquet": {
+   "hub": "court_spectacle"
+  },
+  "textile_sumptuary": {
+   "hub": "court_spectacle"
+  },
+  "stables_falconry": {
+   "hub": "court_spectacle"
+  },
+  "amber_coral": {
+   "hub": "court_spectacle"
+  },
+  "alpine_hospice": {
+   "hub": "court_spectacle"
+  },
+  "thermal_bathhouse": {
+   "hub": "court_spectacle",
+   "joined_into": "bathhouse"
+  },
+  "fauna_ecology": {
+   "hub": "court_spectacle"
+  },
+  "royal_menagerie": {
+   "hub": "court_spectacle"
+  },
+  "pageant_fireworks": {
+   "hub": "court_spectacle"
+  }
+ },
+ "pillar_sims": {
+  "horology": {},
+  "armoury": {},
+  "ceramics": {},
+  "papermill": {},
+  "luthiers": {},
+  "optics": {},
+  "tannery": {},
+  "wheelwright": {},
+  "chandlers": {},
+  "goldsmiths": {},
+  "sculptors": {},
+  "fresco": {},
+  "glassworks": {},
+  "textiles": {},
+  "monasteries": {},
+  "medicine": {
+   "joined_into": "hospital"
+  },
+  "mills": {},
+  "mint": {
+   "joined_into": "money_changer"
+  },
+  "saltworks": {},
+  "universities": {
+   "joined_into": "academy"
+  },
+  "cathedrals": {},
+  "judiciary": {},
+  "viticulture": {},
+  "chivalric": {},
+  "tournaments": {
+   "joined_into": "arena"
+  },
+  "cadastral": {},
+  "siege": {},
+  "banquets": {},
+  "apiaries": {},
+  "icehouses": {},
+  "distilleries": {},
+  "orangeries": {},
+  "polders": {},
+  "bathhouses": {
+   "joined_into": "bathhouse"
+  },
+  "amber": {},
+  "shipyards": {},
+  "salvage": {},
+  "troupes": {
+   "joined_into": "theatre"
+  },
+  "postroads": {},
+  "expeditions": {},
+  "menageries": {},
+  "beacons": {},
+  "caravanserais": {},
+  "canals": {},
+  "pageants": {},
+  "bridges": {},
+  "hospices": {}
+ },
+ "knobs": {
+  "settlement.seat_grandeur": "Read only by a system no player meets (docs/cloud/ct/LEDGER.md).",
+  "economy.road_decay": "Read only by a system no player meets (docs/cloud/ct/LEDGER.md).",
+  "systems.dynamic_roads": "Read only by a system no player meets (docs/cloud/ct/LEDGER.md).",
+  "systems.naval": "Read only by a system no player meets (docs/cloud/ct/LEDGER.md).",
+  "content.lock_rate": "Read only by a system no player meets (docs/cloud/ct/LEDGER.md).",
+  "monsters.named_rate": "Read only by a system no player meets (docs/cloud/ct/LEDGER.md)."
+ }
+}

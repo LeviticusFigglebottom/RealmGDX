@@ -84,22 +84,22 @@ vec3 lk_slot(int s, int ms, int face, vec3 wp) {
 vec3 look_recolour(vec3 base, int ms, vec3 wp, vec3 nrm, float kind) {
 	int face = 0;
 	vec3 ref;
-	if (nrm.y > 0.5) {
+	if (nrm.y > 0.04) {
 		int mat = ms / 4;
 		// Setts, flags, kerb and yards are built work: Belorgard's own colours everywhere.
 		if (mat == 7 || mat == 8 || mat == 17 || mat == 19 || mat == 20) {
 			return base;
 		}
 		ref = lk_pal(look_def_row, ms).rgb;
-	} else if (abs(nrm.y) < 0.5 && kind - floor(kind + 0.05) > 0.1) {
+	} else if (abs(nrm.y) <= 0.04 && kind - floor(kind + 0.05) > 0.1) {
 		ref = lk_pal(look_def_row, ms).rgb;      // a small step: its own top's colour (VoxelTerrainMesher._emit_riser, soft)
-	} else if (abs(nrm.y) < 0.5 && kind > 1.5 && kind < 2.5) {
+	} else if (abs(nrm.y) <= 0.04 && kind > 1.5 && kind < 2.5) {
 		face = 1;
 		ref = lk_pal(look_def_row, 148).rgb;
-	} else if (abs(nrm.y) < 0.5 && kind > 5.5 && kind < 6.5) {
+	} else if (abs(nrm.y) <= 0.04 && kind > 5.5 && kind < 6.5) {
 		face = 2;
 		ref = lk_pal(look_def_row, 149).rgb;
-	} else if (abs(nrm.y) < 0.5 && kind > 9.5 && kind < 10.5) {
+	} else if (abs(nrm.y) <= 0.04 && kind > 9.5 && kind < 10.5) {
 		face = 3;
 		ref = lk_pal(look_def_row, ms).rgb * 0.74;
 	} else {

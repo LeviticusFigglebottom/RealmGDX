@@ -62,7 +62,7 @@ func _run() -> void:
 		var bc: Array = ((kinds[k] as Dictionary).get("builder_cultures", {}) as Dictionary).keys()
 		bc.sort()
 		culture_of[e] = bc
-	_ok("E0", missing.is_empty() and ents.size() >= 13, "every kinds.json entrance has a recipe", str(missing))
+	_ok("E0", missing.is_empty() and ents.size() >= 25 and kinds.size() >= 25, "every kinds.json entrance has a recipe (25 kinds, cloud DB)", str(missing))
 	var styles := {}
 	for e: String in ents:
 		styles[String((ents[e] as Dictionary).style)] = true
@@ -136,6 +136,25 @@ func _run() -> void:
 		if b.is_empty() or _walk(b) != "":
 			pbad.append(k)
 	_ok("P0", pbad.is_empty(), "planner plans of every kind build a walkable entrance", str(pbad))
+	# cloud DB: dens stand smaller (entrances.json sizes): every kind with a den share builds a walkable den mouth
+	var dbad: Array = []
+	var dn := 0
+	for k: String in kk:
+		if float(((kinds[k] as Dictionary).get("sizes", {}) as Dictionary).get("den", 0.0)) <= 0.0:
+			continue
+		for fam: String in FAMILIES:
+			for s in 2:
+				var rec := SiteDungeonRecord.from_dict({site_id = "d", seed = 5501 + s * 7907, kind = k, tier = 1, family = fam})
+				rec["size"] = "den"
+				var p := SiteDungeonPlanner.plan(rec, knobs, RU, TH)
+				var b := SiteDungeonEntrance.build(p)
+				dn += 1
+				var why := "empty" if b.is_empty() else _shape_check(b)
+				if why == "":
+					why = _walk(b)
+				if why != "":
+					dbad.append("%s %s s%d: %s" % [k, fam, s, why])
+	_ok("P1", dn > 0 and dbad.is_empty(), "every kind with dens builds a smaller den mouth, walkable, door and trigger inside (%d)" % dn, str(dbad.slice(0, 40)))
 	print("SUMMARY: %d passed, %d failed (%d ms)" % [_pass, _fail, Time.get_ticks_msec() - t0])
 	quit(0 if _fail == 0 else 1)
 

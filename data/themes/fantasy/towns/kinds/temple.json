@@ -1,0 +1,143 @@
+{
+ "id": "temple",
+ "doc": "The town's house of the gods: a village chapel or a city's great temple. Candles and blessings, the infirmarian's simples, the bread dole, a night vigil for those who cannot sleep. The priest buys grain for the dole and cloth for the poor.",
+ "types": ["chapel", "temple", "cathedral", "monastery", "twin_temple", "grove_sanctuary", "ancestor_hall", "sky_altar", "stone_circle", "holy_well", "temple_citadel"],
+ "frontage": true,
+ "districts": ["temple", "noble", "market"],
+ "tier_min": "village",
+ "rarity": 0.15,
+ "needs": {},
+ "why": "{town} keeps its gods close: the bells mark the hours and the priests keep the dead's names.",
+ "words": {
+  "noun": "temple",
+  "verb": "Enter",
+  "names": ["The Chapel of {town}", "Saint {owner}'s", "The House of the Hearth-Mother", "The Temple of the Seven Lamps", "The Old Shrine of {town}", "The Bell Chapel", "{owner}'s Rest"],
+  "greet": ["\"Peace on your road. The candles are by the door.\"", "\"Mind your voice, friend. The gods are listening and so is old Maud.\"", "\"Come for the blessing, or come to sit? Both are free. The candles are not.\"", "\"We pray at dawn and dusk. Between, we sweep.\""],
+  "crisis": {
+   "siege": "\"The walls hold and so will we. We pray for the archers on the gate.\"",
+   "fire": "\"The roof timbers caught. We say the rite among the ashes, and it is no less a rite.\"",
+   "plague": "\"We have laid pallets in the nave. Burn a candle for them, and keep your distance.\"",
+   "famine": "\"The bread line runs to the gate. We give what the granary gives us, and it is not enough.\"",
+   "war": "\"We bless the swords and we bury the men who carried them. Both, every week.\"",
+   "unrest": "\"Sanctuary holds in this house, whoever is shouting in the square.\""
+  }
+ },
+ "staff": [
+  {"role": "priest", "shift": "day", "n": 1},
+  {"role": "acolyte", "shift": "day", "n": [1, 3]},
+  {"role": "infirmarian", "shift": "day", "n": [0, 1]},
+  {"role": "vigil_keeper", "shift": "night", "n": 1}
+ ],
+ "hours": {"open": 6, "close": 20},
+ "stock": [
+  {"id": "votive_candle", "words": "a votive candle", "price": 2, "qty": [20, 60], "use": {"buff": {"id": "blessed", "label": "A candle burns for you", "hours": 8}}},
+  {"id": "prayer_token", "words": "a pewter prayer token", "price": 6, "qty": [4, 12], "use": {"keep": "prayer_token"}},
+  {"id": "holy_water", "words": "a phial of blessed water", "price": 9, "qty": [3, 10], "use": {"drink": 10.0, "buff": {"id": "warded", "label": "Warded by blessed water", "hours": 12}}},
+  {"id": "willow_tonic", "words": "the infirmarian's willow-bark tonic", "price": 7, "qty": [2, 6], "use": {"cure": "willow_bark_tonic"}},
+  {"id": "dole_loaf", "words": "a dole loaf (pay what you can)", "price": 2, "qty": [4, 16], "use": {"eat": {"nutrition": 30.0}}}
+ ],
+ "buys": ["grain", "cloth"],
+ "buy_bp": 8500,
+ "till": [40, 120, 300, 700],
+ "acts": [
+  {
+   "id": "pray",
+   "label": "Kneel and pray (leave 3 copper in the box)",
+   "hint": "A quiet half hour. The gods' favour lasts the day.",
+   "cost": 3,
+   "once_per_day": true,
+   "effects": [{"buff": {"id": "blessed", "label": "Blessed at the altar", "hours": 16}}, {"friend": 1}],
+   "text": "The stone is cold under your knees and the incense thick. You rise lighter than you knelt."
+  },
+  {
+   "id": "cast_lots",
+   "label": "Cast the lots before the altar",
+   "hint": "Ask the gods a question with three bone lots. A good throw is a good omen; a bad one hangs over you.",
+   "cost": 1,
+   "once_per_day": true,
+   "chance": {"p": 0.55, "friend_bp": 20,
+    "win": [{"buff": {"id": "good_omen", "label": "A good omen: the lots fell bright", "hours": 24}}, {"fame": 1}],
+    "lose": [{"buff": {"id": "ill_omen", "label": "An ill omen: the lots fell dark", "hours": 12}}],
+    "win_text": "Three bright faces. The acolyte whistles under her breath. \"Fortune walks with you today.\"",
+    "lose_text": "Dark, dark and cracked. The priest sketches a sign over you and says nothing at all."}
+  },
+  {
+   "id": "ring_bell",
+   "label": "Ask to ring the great bell at the hour",
+   "hint": "The bellringer lets a strong arm try. Ring it true and the whole town hears your name; miss the beat and you are the joke of the tavern.",
+   "once_per_day": true,
+   "chance": {"p": 0.5, "friend_bp": 40,
+    "win": [{"fame": 3}, {"friend": 2}, {"tire": 20.0}],
+    "lose": [{"fame": -1}, {"tire": 20.0}],
+    "win_text": "The rope bites your palms and the bell sings out over the rooftops, round and true. People look up from the market.",
+    "lose_text": "The bell clanks, stops, clanks twice. Somewhere below a dog starts howling and someone laughs."}
+  },
+  {
+   "id": "vigil",
+   "label": "Keep the night vigil",
+   "hint": "From dusk to the small hours by the vigil lamp. Tiring, but the dead remember who sat with them.",
+   "once_per_day": true,
+   "open_only": false,
+   "effects": [{"tire": 120.0}, {"buff": {"id": "vigil_kept", "label": "You kept the vigil", "hours": 24}}, {"fame": 2}, {"friend": 3}],
+   "text": "The vigil keeper hands you a lamp and a stool. The candles gutter, the names are read, and the night passes."
+  },
+  {
+   "id": "alms",
+   "label": "Give alms for the poor (10 copper)",
+   "hint": "The priest's box feeds the bread line. The town remembers a generous hand.",
+   "cost": 10,
+   "once_per_day": true,
+   "effects": [{"standing": "help_poor"}, {"fame": 2}, {"friend": 4}],
+   "text": "The coins ring in the iron box. An old woman in the bread line catches your eye and nods."
+  }
+ ],
+ "thief": {
+  "id": "rob_box",
+  "label": "Pry open the alms box",
+  "hint": "Robbing the poor and the gods at once. Easy while the nave is empty; if you are seen, nobody forgets.",
+  "chance": {"p": 0.5, "friend_bp": 0, "busy_bp": -2000,
+   "win": [{"coin": 14}, {"fame": -1}],
+   "lose": [{"friend": -60}, {"law": "Theft"}, {"fame": -6}],
+   "win_text": "A handful of coppers, warm from a hundred hands. Your own hands feel dirty.",
+   "lose_text": "\"Sacrilege!\" The acolyte's shout brings the whole nave running."}
+ },
+ "lord": {
+  "id": "endow",
+  "label": "Endow a chantry in your house's name (60 copper)",
+  "hint": "A lord's gift: priests will sing for your line for a year, and the realm hears of it.",
+  "rank_min": 3,
+  "cost": 60,
+  "once_per_day": true,
+  "effects": [{"standing": "consecrate_shrine"}, {"fame": 6}, {"friend": 10}, {"buff": {"id": "blessed", "label": "Your chantry is sung", "hours": 48}}],
+  "text": "The priest writes your house's name in the great book and the choir sings it at vespers."
+ },
+ "friend": {
+  "id": "sanctuary",
+  "label": "Ask the priest for a cot in the dormitory",
+  "hint": "Only for friends of the house: a bed, a bowl, a blessing, no coin asked.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [{"eat": {"nutrition": 30.0}}, {"buff": {"id": "blessed", "label": "Blessed by the priest", "hours": 16}}, {"sleep": true}],
+  "text": "\"There is always a cot for you here.\" The bell for compline is the last thing you hear."
+ },
+ "wealth": [
+  {"price_bp": 9000, "stock_bp": 6000, "drop": ["holy_water"]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 11000, "stock_bp": 13000, "add": [{"id": "silver_icon", "words": "a little silver icon", "price": 40, "qty": [1, 3], "use": {"keep": "silver_icon", "buff": {"id": "warded", "label": "Warded by a silver icon", "hours": 72}}}]},
+  {"price_bp": 13000, "stock_bp": 15000, "add": [{"id": "silver_icon", "words": "a little silver icon", "price": 40, "qty": [2, 4], "use": {"keep": "silver_icon", "buff": {"id": "warded", "label": "Warded by a silver icon", "hours": 72}}}, {"id": "relic_touch", "words": "a touch of the saint's relic", "price": 25, "qty": [1, 4], "use": {"cure": "silverleaf_draught", "buff": {"id": "blessed", "label": "Touched by the relic", "hours": 24}}}]}
+ ],
+ "culture": {
+  "norse": {"drop": ["votive_candle"], "add": [{"id": "ancestor_mead", "words": "a horn of mead poured for the ancestors", "price": 4, "qty": [10, 30], "use": {"drink": 15.0, "buff": {"id": "blessed", "label": "The ancestors drink with you", "hours": 10}}}], "words": {"greet": ["\"Pour for the fathers, then for yourself. That is the order of it.\"", "\"The hall-gods are old and short of patience. Speak plainly.\""]}},
+  "fey": {"drop": ["prayer_token"], "add": [{"id": "grove_garland", "words": "a garland from the sacred grove", "price": 5, "qty": [4, 10], "use": {"buff": {"id": "warded", "label": "The grove's garland", "hours": 18}}}], "price_bp": 9000, "words": {"greet": ["\"Step soft. The roots are listening.\"", "\"The grove gives and the grove remembers. Leave something small.\""]}},
+  "latin": {"price_bp": 11000, "add": [{"id": "incense_cone", "words": "a cone of temple incense", "price": 5, "qty": [6, 16], "use": {"buff": {"id": "blessed", "label": "Incense rises for you", "hours": 12}}}], "words": {"greet": ["\"The rite is said in the old tongue. You need not understand it to be heard.\"", "\"Offerings to the left, petitions to the right, and no dogs.\""]}},
+  "wellfolk": {"add": [{"id": "well_cup", "words": "a cup from the holy well", "price": 3, "qty": [10, 30], "use": {"drink": 25.0, "cure": "hearth_broth_tincture"}}], "words": {"greet": ["\"Drink from the well, give thanks to the well. It has kept this town alive.\""]}}
+ },
+ "crisis": {
+  "siege": {"price_bp": 13000, "stock_bp": 6000},
+  "fire": {"stock_bp": 5000, "drop": ["holy_water"]},
+  "plague": {"price_bp": 13000, "stock_bp": 7000, "hours": {"open": 0, "close": 24}},
+  "famine": {"stock_bp": 14000, "price_bp": 8000},
+  "war": {"stock_bp": 8000},
+  "unrest": {"hours": {"open": 0, "close": 24}}
+ }
+}

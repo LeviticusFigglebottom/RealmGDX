@@ -1,0 +1,955 @@
+{
+  "id": "prehistoric",
+  "name": "Prehistoric: Age of Ochre & Mammoth",
+  "format": "realm-theme-pack/1",
+  "schema_version": 1,
+  "doc": "M10 Second-Theme Gate pack running on unchanged core engines, planners, VoxelVolume, Masonry, Chronicle, and SaveGame.",
+  "ops_module": "res://themes/prehistoric/prehistoric_ops.gd",
+  "ui_skin": {
+    "format": "realm-ui-skin/1",
+    "schema_version": 1,
+    "id": "prehistoric_ochre",
+    "display_name": "Age of Ochre & Flint",
+    "scope": "theme",
+    "register": "dark",
+    "ground": {
+      "group": "charcoal",
+      "shade_index": 0,
+      "hex": "#1e1713"
+    },
+    "ink": {
+      "group": "bone_ivory",
+      "shade_index": 0,
+      "hex": "#f2e7d0"
+    },
+    "ink_muted": {
+      "group": "hide_tanned",
+      "shade_index": 0,
+      "hex": "#d9c29e"
+    },
+    "accent": {
+      "group": "pigment_ochre",
+      "shade_index": 0,
+      "hex": "#c84624"
+    },
+    "metal": {
+      "group": "flint",
+      "shade_index": 0,
+      "hex": "#8e7b64"
+    },
+    "material": {
+      "kind": "leather",
+      "grain": "mottle",
+      "noise_opacity": 0.12
+    },
+    "frame_kind": "stitched",
+    "corner_ornament": "ochre_lash",
+    "radius": 2,
+    "margin_px": 28,
+    "upright_text": true,
+    "display_font": "res://fonts/KellySlab-Regular.ttf",
+    "body_font": "res://fonts/EBGaramond-Regular.ttf",
+    "body_font_italic": "res://fonts/EBGaramond-Italic.ttf",
+    "body_font_semibold": "res://fonts/EBGaramond-SemiBold.ttf",
+    "label_font": "res://fonts/Cinzel-Regular.ttf",
+    "motif_note": "Smoked charcoal hide ground, bone-ivory ink, red ochre rubrication, knapped flint border stitching."
+  },
+  "currency": {
+    "mode": "barter",
+    "numeraire_kind": "good_role",
+    "numeraire_role": "food",
+    "numeraire_good_index": 0,
+    "unit_singular": "bundle of smoked meat",
+    "unit_plural": "bundles of smoked meat",
+    "zero_currency_units": true
+  },
+  "goods": {
+    "format": "realm-theme-goods/1",
+    "theme": "prehistoric",
+    "items": [
+      {
+        "index": 0,
+        "core_token": "STAPLE",
+        "role": "food",
+        "id": "smoked_meat",
+        "name": "Smoked Meat",
+        "unit": "bundle",
+        "measure_singular": "meat-bundle",
+        "measure_plural": "meat-bundles",
+        "tags": [
+          "food",
+          "numeraire"
+        ]
+      },
+      {
+        "index": 1,
+        "core_token": "FARE",
+        "role": "fare",
+        "id": "river_fish",
+        "name": "Smoked Fish & Berries",
+        "unit": "basket",
+        "measure_singular": "fish-basket",
+        "measure_plural": "fish-baskets",
+        "tags": [
+          "food",
+          "fare"
+        ]
+      },
+      {
+        "index": 2,
+        "core_token": "FUEL",
+        "role": "fuel",
+        "id": "peat_charcoal",
+        "name": "Dried Peat & Hearth Charcoal",
+        "unit": "cake",
+        "measure_singular": "peat-cake",
+        "measure_plural": "peat-cakes",
+        "tags": [
+          "fuel",
+          "hearth"
+        ]
+      },
+      {
+        "index": 3,
+        "core_token": "BUILD",
+        "role": "build",
+        "id": "bone_poles",
+        "name": "Mammoth Ribs & Birch Poles",
+        "unit": "bundle",
+        "measure_singular": "rib-bundle",
+        "measure_plural": "rib-bundles",
+        "tags": [
+          "build",
+          "shelter"
+        ]
+      },
+      {
+        "index": 4,
+        "core_token": "METAL",
+        "role": "ore",
+        "id": "flint",
+        "name": "Knapped Flint Cores",
+        "unit": "core",
+        "measure_singular": "flint-core",
+        "measure_plural": "flint-cores",
+        "tags": [
+          "ore",
+          "knapping"
+        ]
+      },
+      {
+        "index": 5,
+        "core_token": "TOOL",
+        "role": "tools",
+        "id": "obsidian",
+        "name": "Obsidian Blades & Spears",
+        "unit": "blade",
+        "measure_singular": "obsidian-blade",
+        "measure_plural": "obsidian-blades",
+        "tags": [
+          "tool",
+          "military"
+        ]
+      },
+      {
+        "index": 6,
+        "core_token": "CLOTH",
+        "role": "textile",
+        "id": "mammoth_hide",
+        "name": "Cured Mammoth Hide",
+        "unit": "pelt",
+        "measure_singular": "mammoth-hide",
+        "measure_plural": "mammoth-hides",
+        "tags": [
+          "cloth",
+          "shelter"
+        ]
+      },
+      {
+        "index": 7,
+        "core_token": "LUXURY",
+        "role": "prestige",
+        "id": "amber",
+        "name": "Carved Amber Beads",
+        "unit": "strand",
+        "measure_singular": "amber-strand",
+        "measure_plural": "amber-strands",
+        "tags": [
+          "luxury",
+          "prestige"
+        ]
+      }
+    ]
+  },
+  "world_terms": {
+    "polity": "clan",
+    "polity_plural": "clans",
+    "leader": "elder",
+    "chief": "chieftain",
+    "settlement": "seasonal camp",
+    "rule_system": "clan taboo",
+    "shelter": "mammoth-bone lodge",
+    "dwelling": "winter pit-dwelling",
+    "shrine": "totem hearth-ring"
+  },
+  "polities": {
+    "format": "realm-theme-polities/1",
+    "theme": "prehistoric",
+    "config": {
+      "polity_term": "clan",
+      "leader_term": "elder",
+      "chief_term": "chieftain",
+      "government_kind": "chiefdom",
+      "migration_bias": 0.85,
+      "fission_threshold": 0.45,
+      "settlement_permanence": 0.25
+    },
+    "polity_names": [
+      "Red-Ochre Clan",
+      "Mammoth-Tusk Kin",
+      "Flint-Ridge Band",
+      "Obsidian-Ford Folk"
+    ],
+    "leader_names": [
+      "Elder Torak",
+      "Chieftain Mara",
+      "Bone-Seer Kael",
+      "Hunt-Mother Nira"
+    ],
+    "place_names": [
+      "Ochre Cliff",
+      "Mammoth Ford",
+      "Flint Hollow",
+      "Antler Ridge",
+      "Birch Basin",
+      "Peat Crossing"
+    ]
+  },
+  "policies": {
+    "format": "realm-theme-policies/1",
+    "theme": "prehistoric",
+    "rule_term": "taboo",
+    "rule_plural": "taboos",
+    "by_core_rule": {
+      "rule_hearth_sanctity": {
+        "id": "sacred_hearth_taboo",
+        "title": "Sacred Hearth Taboo",
+        "world_surface": "Red-ochre warning pole and bone rattle hung beside the central hearth stones",
+        "enforcer_role": "bone-shaman",
+        "proclamation": "Never quench the clan hearth or scatter ash in anger; the hearth-spirits remember."
+      },
+      "rule_seasonal_harvest": {
+        "id": "hunt_season_taboo",
+        "title": "Hunt-Season Taboo",
+        "world_surface": "Carved antler-stake boundary line along the calving valley",
+        "enforcer_role": "hunt-elder",
+        "proclamation": "No hunter casts obsidian at calving herds until the elder strikes the bone-drum."
+      },
+      "rule_kin_oath": {
+        "id": "blood_oath_taboo",
+        "title": "Blood-Oath Taboo",
+        "world_surface": "Twin chalk handprints stamped on the totem hearth stone",
+        "enforcer_role": "chieftain",
+        "proclamation": "Whoever breaks a hearth-oath shared in ochre walks alone beyond the totem ring."
+      }
+    }
+  },
+  "magic": {
+    "format": "realm-theme-magic/1",
+    "theme": "prehistoric",
+    "practice_name": "Shamanism",
+    "practitioner_title": "bone-shaman",
+    "resource_name": "spirit-breath",
+    "allowed_substances": [
+      "Substance.sanctity",
+      "Substance.mind"
+    ],
+    "schools": {
+      "sanctity": {
+        "school": "Bone-Drum Rite",
+        "substance": "Ancestor Sanctity",
+        "practitioner": "bone-shaman",
+        "instrument": "hollow antler drum and red-ochre rattle",
+        "base_cost": 10
+      },
+      "mind": {
+        "school": "Spirit-Smoke Trance",
+        "substance": "Dream-Sight",
+        "practitioner": "smoke-seer",
+        "instrument": "smouldering sage bundle and ochre handprint",
+        "base_cost": 12
+      }
+    },
+    "forms": {
+      "touch": {
+        "name": "Ochre Mark",
+        "verb": "daub"
+      },
+      "bolt": {
+        "name": "Drum-Pulse",
+        "verb": "strike"
+      },
+      "cone": {
+        "name": "Smoke-Breath",
+        "verb": "waft"
+      },
+      "ward": {
+        "name": "Totem Circle",
+        "verb": "bind"
+      }
+    }
+  },
+  "structures": {
+    "format": "realm-theme-structures/1",
+    "theme": "prehistoric",
+    "anchor_roles": {
+      "entrance": "mammoth_rib_archway",
+      "hearth": "ringed_hearth_stones"
+    },
+    "role_to_type": {
+      "shelter": "mammoth_bone_lodge",
+      "dwelling": "pit_dwelling",
+      "shrine": "totem_hearth_ring"
+    },
+    "types": {
+      "mammoth_bone_lodge": {
+        "role": "shelter",
+        "name": "Mammoth-Bone Lodge",
+        "blurb": "Curved mammoth-rib vaulted lodge draped in ochre-stitched mammoth hides, ringed hearth stones, and knapping pit.",
+        "lot_size": [
+          96,
+          72,
+          96
+        ],
+        "ops": [
+          {
+            "op": "ground_pad",
+            "params": {
+              "sx": 96,
+              "sz": 96,
+              "cleared_radius": 36.0,
+              "turf_role": "ground",
+              "path_role": "soil"
+            }
+          },
+          {
+            "op": "bone_lodge",
+            "params": {
+              "cx": 48,
+              "cz": 44,
+              "rx": 26,
+              "rz": 24,
+              "arch_h": 44,
+              "with_drying_rack": true
+            }
+          },
+          {
+            "op": "hearth_stones",
+            "params": {
+              "cx": 48,
+              "cz": 38,
+              "radius": 5.5,
+              "light_energy": 2.4,
+              "light_range": 7.5
+            }
+          },
+          {
+            "op": "flint_knap_pit",
+            "params": {
+              "cx": 16,
+              "cz": 74,
+              "radius": 7
+            }
+          },
+          {
+            "op": "canopy_tree",
+            "params": {
+              "x": 12,
+              "z": 14,
+              "height": 20,
+              "crown_r": 6.0,
+              "bark_role": "birch_bark",
+              "leaf_role": "foliage"
+            }
+          }
+        ]
+      },
+      "pit_dwelling": {
+        "role": "dwelling",
+        "name": "Winter Pit-Dwelling",
+        "blurb": "Semi-subterranean flint-and-rubble pit shelter with stepped entry ramp, mammoth-rib rafters, sod-and-hide roof, and sunken hearth.",
+        "lot_size": [
+          96,
+          68,
+          96
+        ],
+        "ops": [
+          {
+            "op": "ground_pad",
+            "params": {
+              "sx": 96,
+              "sz": 96,
+              "cleared_radius": 36.0,
+              "turf_role": "ground",
+              "path_role": "soil"
+            }
+          },
+          {
+            "op": "pit_dwelling_shell",
+            "params": {
+              "cx": 48,
+              "cz": 42,
+              "radius": 24,
+              "pit_depth": 6,
+              "roof_h": 44
+            }
+          },
+          {
+            "op": "hearth_stones",
+            "params": {
+              "cx": 48,
+              "cz": 36,
+              "y_offset": -6,
+              "radius": 5.0,
+              "light_energy": 2.3,
+              "light_range": 7.0
+            }
+          },
+          {
+            "op": "flint_knap_pit",
+            "params": {
+              "cx": 18,
+              "cz": 74,
+              "radius": 6
+            }
+          },
+          {
+            "op": "rock_outcrop",
+            "params": {
+              "x": 82,
+              "z": 16,
+              "radius": 5.5
+            }
+          }
+        ]
+      },
+      "totem_hearth_ring": {
+        "role": "shrine",
+        "name": "Totem Hearth-Ring",
+        "blurb": "Ceremonial megalithic standing stones, ochre-and-chalk carved clan totems, arched mammoth-rib portal, and great sacred hearth.",
+        "lot_size": [
+          104,
+          76,
+          104
+        ],
+        "ops": [
+          {
+            "op": "ground_pad",
+            "params": {
+              "sx": 104,
+              "sz": 104,
+              "cleared_radius": 42.0,
+              "turf_role": "ground",
+              "path_role": "soil"
+            }
+          },
+          {
+            "op": "totem_ring",
+            "params": {
+              "cx": 52,
+              "cz": 48,
+              "radius": 33.0,
+              "pillar_height": 34
+            }
+          },
+          {
+            "op": "hearth_stones",
+            "params": {
+              "cx": 52,
+              "cz": 46,
+              "radius": 7.0,
+              "light_energy": 3.0,
+              "light_range": 10.0
+            }
+          },
+          {
+            "op": "flint_knap_pit",
+            "params": {
+              "cx": 86,
+              "cz": 84,
+              "radius": 6
+            }
+          },
+          {
+            "op": "canopy_tree",
+            "params": {
+              "x": 14,
+              "z": 14,
+              "height": 22,
+              "crown_r": 6.5,
+              "bark_role": "birch_bark",
+              "leaf_role": "foliage"
+            }
+          }
+        ]
+      },
+      "barter_ring": {
+        "role": "market",
+        "name": "Barter Ring",
+        "blurb": "A ring of lashed birch posts capped with bone, hide awnings between them and an ochre-marked trading stone at its heart.",
+        "lot_size": [
+          96,
+          48,
+          96
+        ],
+        "ops": [
+          {
+            "op": "ground_pad",
+            "params": {
+              "sx": 96,
+              "sz": 96,
+              "cleared_radius": 40.0,
+              "turf_role": "ground",
+              "path_role": "soil"
+            }
+          },
+          {
+            "op": "post_ring",
+            "params": {
+              "cx": 48,
+              "cz": 48,
+              "radius": 30,
+              "count": 10,
+              "height": 30
+            }
+          }
+        ]
+      }
+    },
+    "data_ops": "structures/ops.json"
+  },
+  "dialogue": {
+    "format": "realm-theme-dialogue/1",
+    "theme": "prehistoric",
+    "roles": {
+      "ruler": "chieftain",
+      "official": "hearth-elder",
+      "priest": "bone-shaman",
+      "merchant": "barter-runner",
+      "artisan": "flint-knapper",
+      "guard": "spear-watcher"
+    },
+    "templates": {
+      "greeting": [
+        "Warm embers at {place}, wanderer. I am {speaker}, {role} of {polity}.",
+        "Step beneath the mammoth-rib arch at {place}; leave obsidian points facing earth.",
+        "Smoke rises clean over {place}. Did the herd tracks lead you to {polity}?",
+        "Sit beside the {shelter_term} stones, friend. {speaker} shares smoked marrow with guests.",
+        "The bone-rattle fell quiet when you crossed the ridge into {place}.",
+        "Welcome to {place}, trail-walker. {polity} packs its hides at first frost."
+      ],
+      "trade": [
+        "One bundle of {good} trades for {ratio} {numeraire} at the {place} stones today.",
+        "Lay your {good} on the flat rock; {polity} measures every barter in {numeraire}.",
+        "Sharp flint-work beats empty boast. Offer {ratio} {numeraire} and the {good} is yours.",
+        "Our knappers need {good} before the autumn trek; bring {numeraire} to swap.",
+        "No stamped trinkets here — only honest {good} weighed against {numeraire}.",
+        "River-runners hauled fresh {good} to {place}; barter is brisk beside the hearth stones."
+      ],
+      "policy": [
+        "Respect '{rule}' inside {place} — the red-ochre totem warns every hunter.",
+        "The {role} raised the antler stake for '{rule}'; break that {rule_term} and you walk outcast.",
+        "Every child of {polity} learns '{rule}' before touching a flint flake.",
+        "Spirit-smoke turned dark last night; {speaker} says someone broke '{rule}'."
+      ],
+      "rumour": [
+        "Scouts saw fresh mammoth prints east of {place}, heading toward the meltwater ford.",
+        "A rival band camped near {place} with freshly traded {good} and painted hides.",
+        "The {practitioner} daubed a new bison on the {shrine_term} stone after last night's {ritual}.",
+        "Snow arrives early this moon; {polity} talks of banking the {dwelling_term} hearth soon.",
+        "Someone knapped an obsidian blade near {place} keen enough to split aurochs horn.",
+        "Word along the river trail says {polity} ran low on {good} after the blizzard."
+      ]
+    }
+  },
+  "quests": {
+    "format": "realm-theme-quests/1",
+    "theme": "prehistoric",
+    "kinds": {
+      "shortage": {
+        "titles": [
+          "Lean Racks at {place}",
+          "Cache of {good} for {polity}",
+          "Before First Frost at {place}"
+        ],
+        "briefs": [
+          "{speaker} warns that {polity}'s racks at {place} are nearly bare of {good}; gather stock before winter migration.",
+          "Barter-runners failed to cross the meltwater with {good}; carry fresh supplies to the {place} hearth stones.",
+          "The {role} of {place} offers cured hides and {numeraire} to whoever replenishes {good} at the drying racks."
+        ],
+        "approaches": [
+          "forage or hunt fresh stock",
+          "barter with neighboring clan",
+          "lead runners across the ridge"
+        ]
+      },
+      "feud": {
+        "titles": [
+          "Broken Spear-Truce at {place}",
+          "Ochre Blood-Debt of {polity}",
+          "Disputed Hunting Ford near {place}"
+        ],
+        "briefs": [
+          "Two kin-lines inside {polity} clashed over '{rule}' at {place}; calm the {shrine_term} before spears fly.",
+          "A rival hunter crossed the antler stakes near {place}; {speaker} seeks a witness to settle the blood-oath.",
+          "Old resentment over mammoth hides splits the {place} band; broker a hearth-share before the clan splinters."
+        ],
+        "approaches": [
+          "hold bone-drum parley",
+          "offer amber-strand blood-gift",
+          "challenge the instigator to wrestling"
+        ]
+      },
+      "threat": {
+        "titles": [
+          "Cave-Bear Stalking {place}",
+          "Sabre-Cat Tracks by the {shrine_term}",
+          "Raiding Band at {place} Ford"
+        ],
+        "briefs": [
+          "A scarred cave-bear tore open the drying racks of {good} at {place}; drive it back into the high scree.",
+          "Outcast spear-throwers ambushed a barter-party hauling {good} toward {polity}; secure the trail.",
+          "Wolves circle the {shelter_term} ribs at {place} every dusk; light tall torches and scatter the pack."
+        ],
+        "approaches": [
+          "track and drive off the beast",
+          "set fire-trench around camp",
+          "parley with rival scouts"
+        ]
+      },
+      "lost_item": {
+        "titles": [
+          "The Missing Antler Totem of {place}",
+          "Stolen Ochre Mortar",
+          "Lost Carved Mammoth-Ivory Charm"
+        ],
+        "briefs": [
+          "A spirit-carved antler totem vanished from the {shrine_term} ledge at {place}; track the footprints before the next moon.",
+          "{speaker} asks you to recover an ancestral obsidian spearhead lost while hauling {good} across the ravine.",
+          "A cherished amber-bead fetish disappeared after the bone-drum rite at {place}; return it to the {practitioner}."
+        ],
+        "approaches": [
+          "follow tracks in river mud",
+          "trade meat-bundles to recover it",
+          "consult the smoke-seer at the stones"
+        ]
+      }
+    }
+  },
+  "palettes": {
+    "format": "realm-theme-palettes/1",
+    "theme": "prehistoric",
+    "groups": {
+      "ground": {
+        "hex": [
+          "#7c8642",
+          "#6e7a3a",
+          "#8a924c",
+          "#747e3e"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 10.0
+      },
+      "soil": {
+        "hex": [
+          "#8e6844",
+          "#7e5a38",
+          "#9a744e",
+          "#725232"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 6.0
+      },
+      "moss": {
+        "hex": [
+          "#566c30",
+          "#647a38"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 10.0
+      },
+      "stone_primary": {
+        "hex": [
+          "#b49e7e",
+          "#a48e6e",
+          "#c2ac8a",
+          "#9c8768"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 2.0
+      },
+      "stone_dark": {
+        "hex": [
+          "#786854",
+          "#6b5c4a",
+          "#86755e"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 2.0
+      },
+      "flint": {
+        "hex": [
+          "#343438",
+          "#434244",
+          "#27272a",
+          "#525050"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 2.0
+      },
+      "obsidian_glass": {
+        "hex": [
+          "#1c1b22",
+          "#2a2834",
+          "#3b384a"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 5.0
+      },
+      "hearth_stone": {
+        "hex": [
+          "#5e564e",
+          "#6c635a",
+          "#504942"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 2.0
+      },
+      "wood_primary": {
+        "hex": [
+          "#8c6238",
+          "#7c5630",
+          "#9c6e42"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 3.0
+      },
+      "wood_dark": {
+        "hex": [
+          "#4c3420",
+          "#3e2a18",
+          "#583d26"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 3.0
+      },
+      "birch_bark": {
+        "hex": [
+          "#d6cbb6",
+          "#c6ba9f",
+          "#dfd6c4",
+          "#5c5042"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 3.0
+      },
+      "hide_tanned": {
+        "hex": [
+          "#b87d46",
+          "#a86e3b",
+          "#c68b52",
+          "#9c6434"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 7.0
+      },
+      "hide_dark": {
+        "hex": [
+          "#744828",
+          "#643c20",
+          "#82522e"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 7.0
+      },
+      "lashing": {
+        "hex": [
+          "#d2b886",
+          "#c2a674"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 7.0
+      },
+      "fur_pelt": {
+        "hex": [
+          "#5a402c",
+          "#4c3524",
+          "#6c4e36",
+          "#7a5a40"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 7.0
+      },
+      "bone_ivory": {
+        "hex": [
+          "#ece3cf",
+          "#ded4be",
+          "#f4edd9",
+          "#d4c8ae"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 2.0
+      },
+      "jerky_meat": {
+        "hex": [
+          "#7a261c",
+          "#8e3022",
+          "#681e16"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 8.0
+      },
+      "cover_primary": {
+        "hex": [
+          "#b87d46",
+          "#a86e3b"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 7.0
+      },
+      "cover_secondary": {
+        "hex": [
+          "#744828",
+          "#643c20"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 7.0
+      },
+      "accent": {
+        "hex": [
+          "#b83820",
+          "#cc4428"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 2.0
+      },
+      "foliage": {
+        "hex": [
+          "#5e7a2e",
+          "#6e8c36",
+          "#4e6a24",
+          "#989e3c"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 1.0
+      },
+      "ash": {
+        "hex": [
+          "#46423e",
+          "#56514c"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 6.0
+      },
+      "ember": {
+        "hex": [
+          "#ff8c28",
+          "#ffae3c",
+          "#ff5c18",
+          "#ffd464"
+        ],
+        "sway": 0.0,
+        "glow": true,
+        "surface": 0.0
+      },
+      "pigment_ochre": {
+        "hex": [
+          "#b8321a",
+          "#c83c20",
+          "#a42a16"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 2.0
+      },
+      "pigment_yellow": {
+        "hex": [
+          "#d69a28",
+          "#e2a834"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 2.0
+      },
+      "pigment_charcoal": {
+        "hex": [
+          "#1c1918",
+          "#262220"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 2.0
+      },
+      "pigment_chalk": {
+        "hex": [
+          "#f2ecdf",
+          "#e6dfd0"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 2.0
+      }
+    }
+  },
+  "forbidden_fantasy_terms": [
+    "gold",
+    "coin",
+    "coins",
+    "copper",
+    "king",
+    "kingdom",
+    "knight",
+    "tavern",
+    "iron",
+    "mana",
+    "church",
+    "sword",
+    "grain",
+    "silver",
+    "crown",
+    "smithy",
+    "chapel",
+    "baron",
+    "duke",
+    "lord",
+    "castle",
+    "ale",
+    "bread",
+    "elf",
+    "mage",
+    "wizard"
+  ],
+  "description": "Bone, hide and fire at the dawn of the clans. Nothing is bought: everything is bartered."
+}

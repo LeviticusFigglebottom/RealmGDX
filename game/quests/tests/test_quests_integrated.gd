@@ -342,7 +342,10 @@ func _m4_q2_live_chronicle_and_moot(qdata: _QuestData) -> void:
 	var h0 := String(ch.state_hash())
 	var v: Object = ch.view()
 	var view_safe: bool = (v != null) and (not v.has_method("get_seed")) and (not v.has_method("world_seed"))
-	_check("M4-Q2", created and h0 == "0x5b9e0046949f886f" and view_safe,
+	# The year-0 golden of chronicle/tests/goldens/old_empire.golden. It moved from 0x5b9e0046949f886f on 2026-12-21, by two
+	# blessed commits (61344e4ce politics.model, 64f531cf1 economy.model): a new knob is part of the hashed KNOB chunk. The
+	# history did not move: event logs of every preset byte-identical before each bless (goldens/CHANGELOG.md).
+	_check("M4-Q2", created and h0 == "0x70b775e428ccd866" and view_safe,
 		"old_empire seed 1 y0 hash matches golden (%s) & ChronicleView is read-only/seed-free" % h0)
 
 	ch.run_years(8)

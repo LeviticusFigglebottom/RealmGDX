@@ -1,0 +1,49 @@
+{
+  "format": "realm-dungeon-puzzle-rules",
+  "schema_version": 1,
+  "doc": "Core rules of site dungeon puzzles (game/world/dungeons/puzzles/, docs/cloud/s/PUZZLES.md). No theme nouns: models, verbs, counts and bands only. The theme's data/themes/<theme>/dungeons/puzzles.json says which families exist, what they are called, how often each kind uses them and what skipping costs.",
+  "count_by_tier": {"1": [1, 1], "2": [1, 2], "3": [2, 3], "4": [2, 4], "5": [3, 5], "6": [4, 6]},
+  "complexity_by_tier": {"1": [1, 2], "2": [1, 3], "3": [2, 3], "4": [2, 4], "5": [3, 5], "6": [3, 5]},
+  "grade_bands": {
+    "doc": "grade = 1 + the number of thresholds the score reaches; score = shortest logic solution length x the family's grade_mul + the family's info bonus.",
+    "thresholds": [3.5, 6.0, 9.0, 12.0]
+  },
+  "rooms": {
+    "roles": ["room", "set_piece", "lever", "key", "reward", "secret"],
+    "spine_weight": 0.25,
+    "off_spine_weight": 1.0,
+    "spine_max_share": 0.34
+  },
+  "solver": {"max_states": 40000},
+  "models": {
+    "doc": "Every model the solver knows, with its logic verbs. A family of the theme names one model.",
+    "pools": ["fill", "drain", "pour", "reset"],
+    "flip_ring": ["light", "reset"],
+    "balance": ["put", "take", "reset"],
+    "beam": ["turn", "reset"],
+    "tones": ["strike", "reset"],
+    "lineage": ["swap", "reset"],
+    "seal": ["turn", "press", "reset"],
+    "lock": ["take_key", "use_key"],
+    "plates": ["step", "reset"],
+    "rings": ["turn", "reset"],
+    "levers": ["pull", "try", "reset"],
+    "pipes": ["rotate", "reset"],
+    "push": ["move", "reset"]
+  },
+  "alternatives": {
+    "doc": "The non-logic ways every model accepts when the family or the spine asks for them. force: hits needed by grade; skill: dc = dc_base + dc_per_grade x grade (DungeonMechanics lockpick: 10 + 4 x lock tier); magic: a tag the theme maps to its spells.",
+    "force_hits_base": 2,
+    "force_hits_per_grade": 1,
+    "force_noise_per_hit": 20,
+    "dc_base": 8,
+    "dc_per_grade": 3,
+    "skill_fail_noise": 25
+  },
+  "skip": {
+    "doc": "Every puzzle can be skipped at a price. A skip method may cost noise (heard by the occupants), time (ticks), damage (to the one skipping), reward_loss (share of the room's reward lost) or an item tag. At least one method of every puzzle costs no item.",
+    "price_keys": ["noise", "time", "damage", "reward_loss", "item"],
+    "effects": ["opens", "opens_reward_lost", "opens_alarm"],
+    "scale_per_grade": 0.25
+  }
+}

@@ -652,7 +652,7 @@ func sample_vista_height(x: float, z: float) -> float:
 ## Fast terrain grid lookup (matches HeightMapShape3D and visual mesh vertices cleanly).
 func sample_grid_height(x: float, z: float) -> float:
 	if is_instance_valid(voxel_field):
-		return voxel_field.height_at(x, z)
+		return voxel_field.surface_at(x, z)
 	if height_grid.is_empty():
 		return sample_height(x, z)
 	var fx := clampf((x + PLAYABLE_HALF_EXTENT) / CELL_SIZE, 0.0, float(GRID_CELLS) - 0.0001)

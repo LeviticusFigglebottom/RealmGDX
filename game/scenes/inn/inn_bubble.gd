@@ -965,7 +965,8 @@ func _take_item(cmd: GameCommand) -> void:
 		agent = cmd.actor_id, targets = [victim], place = at, magnitude = 0.6, payload = [coin, 0], witnesses = [],
 		slot = store.slot_of(cmd.actor_id), bubble_seq = 0}
 	_deed(d, "theft")
-	caption.emit("You lift %d crowns from %s." % [coin, store.first_name(victim)] if item == "purse" else "You take %d crowns of %s's takings." % [coin, store.first_name(victim)], "deed")
+	var sum := VoiceWords.money(coin * JourneyPurse.CP_PER_CROWN)   # the Person's wealth counts crowns; the purse coppers
+	caption.emit("You lift %s from %s." % [sum, store.first_name(victim)] if item == "purse" else "You take %s of %s's takings." % [sum, store.first_name(victim)], "deed")
 
 
 ## Rest until the next evening (a granted compression request). The clock then runs time.rest_compression times

@@ -100,6 +100,11 @@ static func _key_id(k: String) -> int:
 
 
 static func _rules(culture: String) -> Dictionary:
+	# B5: a theme that ships its own people's name rules (`people/names.json` `names`) names every culture's kin with them.
+	if FileAccess.file_exists(DataRoot.path(ThemeData.resolve_rel("people/names.json"))):
+		var tn: Variant = ThemeData.table("people/names.json").get("names")
+		if tn is Dictionary and not ((tn as Dictionary).get("rules", {}) as Dictionary).is_empty():
+			return tn
 	var rel := DataPacks.theme_rel("cultures/%s.json" % culture)
 	if not DataPacks.file_exists(D.root().path_join(rel)):
 		rel = DataPacks.theme_rel("cultures/hearthfolk.json")
@@ -130,7 +135,7 @@ static func generate(culture: String, rule: String, seed: int, entity: int) -> S
 		out = out.substr(0, 1).to_upper() + out.substr(1)
 		var ok := out.length() >= lo and out.length() <= hi
 		for re: RegEx in forbid:
-			ok = ok and re.search(out.to_lower()) == null
+			ok = ok and not is_instance_valid(re.search(out.to_lower()))
 		if ok:
 			break
 	return out

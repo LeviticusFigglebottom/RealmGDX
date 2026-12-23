@@ -1,0 +1,352 @@
+{
+  "schema": "realm-skill-tree/1",
+  "doc": "Lines, reserves, timing and the walls. Cloud SK part wits.",
+  "skill": {
+    "kind": "mind"
+  },
+  "sources": {
+    "battle_fought": {
+      "skill": "tactics",
+      "xp": 100,
+      "max_per_use": 200,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_wits.gd",
+      "doc": "a battle on the field closed with you in it (won counts most, then lost, then undecided; kills add): ValleyBattle.history"
+    },
+    "band_order": {
+      "skill": "tactics",
+      "xp": 3,
+      "max_per_use": 3,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_wits.gd",
+      "doc": "an order shouted to your war band while a battle is on the field; at most ten a day teach (shouting in peace teaches nothing)"
+    }
+  },
+  "effect_keys": {
+    "tactics.hold_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.3,
+      "min_step": 0.05,
+      "scopes": [
+        "band"
+      ],
+      "consumer": "game/combat/warband/valley_battle.gd",
+      "doc": "your side's line breaks only when this much more than half of it is down"
+    },
+    "tactics.break_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.25,
+      "min_step": 0.05,
+      "scopes": [
+        "band"
+      ],
+      "consumer": "game/combat/warband/valley_battle.gd",
+      "doc": "the enemy's line breaks this much sooner than at half down"
+    },
+    "tactics.slice_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 4.0,
+      "min_step": 1,
+      "scopes": [
+        "band"
+      ],
+      "consumer": "game/combat/warband/valley_battle.gd",
+      "doc": "men added to your side's line when a battle or an assault is set (no more than the host has)"
+    },
+    "tactics.spared_frac": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.5,
+      "min_step": 0.1,
+      "scopes": [
+        "band"
+      ],
+      "consumer": "game/combat/warband/valley_battle.gd",
+      "doc": "share of your side's fallen sent back to the Chronicle as wounded, not lost"
+    },
+    "tactics.ambush_s": {
+      "op": "add",
+      "min": 0.0,
+      "max": 8.0,
+      "min_step": 1.5,
+      "scopes": [
+        "band"
+      ],
+      "consumer": "game/combat/warband/valley_battle.gd",
+      "doc": "seconds the enemy line stands dressing after yours has started forward"
+    },
+    "tactics.assault_pay_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.5,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_siege.gd",
+      "doc": "the besiegers' pay for a won assault on the walls"
+    }
+  },
+  "perks": [
+    {
+      "id": "tactics_1a",
+      "tier": 1,
+      "side": "a",
+      "effects": [
+        {
+          "key": "tactics.hold_add",
+          "value": 0.1,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "tactics_1b",
+      "tier": 1,
+      "side": "b",
+      "effects": [
+        {
+          "key": "tactics.break_add",
+          "value": 0.1,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "tactics_2a",
+      "tier": 2,
+      "side": "a",
+      "effects": [
+        {
+          "key": "tactics.slice_add",
+          "value": 2,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "tactics_2b",
+      "tier": 2,
+      "side": "b",
+      "effects": [
+        {
+          "key": "tactics.ambush_s",
+          "value": 3,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "tactics_3a",
+      "tier": 3,
+      "side": "a",
+      "effects": [
+        {
+          "key": "tactics.spared_frac",
+          "value": 0.2,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "tactics_3b",
+      "tier": 3,
+      "side": "b",
+      "effects": [
+        {
+          "key": "tactics.hold_add",
+          "value": 0.1,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "tactics_4a",
+      "tier": 4,
+      "side": "a",
+      "effects": [
+        {
+          "key": "tactics.assault_pay_mult",
+          "value": 1.25,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "tactics_4b",
+      "tier": 4,
+      "side": "b",
+      "effects": [
+        {
+          "key": "tactics.ambush_s",
+          "value": 3,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "tactics_5a",
+      "tier": 5,
+      "side": "a",
+      "effects": [
+        {
+          "key": "tactics.break_add",
+          "value": 0.08,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "tactics_5b",
+      "tier": 5,
+      "side": "b",
+      "effects": [
+        {
+          "key": "tactics.slice_add",
+          "value": 2,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "tactics_6a",
+      "tier": 6,
+      "side": "a",
+      "effects": [
+        {
+          "key": "tactics.spared_frac",
+          "value": 0.2,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "tactics_6b",
+      "tier": 6,
+      "side": "b",
+      "effects": [
+        {
+          "key": "tactics.ambush_s",
+          "value": 2,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "tactics_7a",
+      "tier": 7,
+      "side": "a",
+      "effects": [
+        {
+          "key": "tactics.hold_add",
+          "value": 0.08,
+          "scope": "band"
+        },
+        {
+          "key": "tactics.spared_frac",
+          "value": 0.1,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "tactics_7b",
+      "tier": 7,
+      "side": "b",
+      "effects": [
+        {
+          "key": "tactics.break_add",
+          "value": 0.08,
+          "scope": "band"
+        },
+        {
+          "key": "tactics.slice_add",
+          "value": 1,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "tactics_8a",
+      "tier": 8,
+      "side": "a",
+      "effects": [
+        {
+          "key": "tactics.assault_pay_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "tactics_8b",
+      "tier": 8,
+      "side": "b",
+      "effects": [
+        {
+          "key": "tactics.hold_add",
+          "value": 0.07,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "tactics_9a",
+      "tier": 9,
+      "side": "a",
+      "effects": [
+        {
+          "key": "tactics.slice_add",
+          "value": 2,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "tactics_9b",
+      "tier": 9,
+      "side": "b",
+      "effects": [
+        {
+          "key": "tactics.spared_frac",
+          "value": 0.2,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "tactics_10a",
+      "tier": 10,
+      "side": "a",
+      "effects": [
+        {
+          "key": "tactics.break_add",
+          "value": 0.1,
+          "scope": "band"
+        },
+        {
+          "key": "tactics.ambush_s",
+          "value": 2,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "tactics_10b",
+      "tier": 10,
+      "side": "b",
+      "effects": [
+        {
+          "key": "tactics.hold_add",
+          "value": 0.1,
+          "scope": "band"
+        },
+        {
+          "key": "tactics.spared_frac",
+          "value": 0.1,
+          "scope": "band"
+        }
+      ]
+    }
+  ]
+}

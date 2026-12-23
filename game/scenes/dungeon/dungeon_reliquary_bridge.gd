@@ -420,7 +420,7 @@ func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool) -> bool:
 		var engaged := int(v.get("locks_engaged_count", 0))
 		var req := int(v.get("locks_required_count", 5))
 		var key_hint := preload("res://ui/kit/ui_keycap.gd").action_text(&"interact" if walking_mode else &"shove")
-		var status_s := ("EMPTY" if bool(v.get("emptied", false)) else "UNSEALED") if bool(v.get("vault_unlocked", false)) else ("%d/%d SEALS" % [engaged, req])
+		var status_s := ("Empty" if bool(v.get("emptied", false)) else "Open") if bool(v.get("vault_unlocked", false)) else ("%d/%d SEALS" % [engaged, req])
 		_prompt_label.text = "[%s] Look at the reliquary altar" % key_hint
 		prompt_words = "Study the reliquary altar · the vault stands open" if bool(v.get("vault_unlocked", false)) \
 			else "Study the reliquary altar · %d of %d seals set" % [engaged, req]
@@ -1367,7 +1367,7 @@ func _build_overlay_ui() -> void:
 	_pill_vault_status.add_child(_lbl_vault_progress)
 	hdr.add_child(_pill_vault_status)
 
-	var close_btn := _make_action_button("CLOSE [ESC]", "CloseReliquaryButton", true)
+	var close_btn := _make_action_button("Close", "CloseReliquaryButton", true)
 	close_btn.pressed.connect(func() -> void: close_puzzle_panel())
 	hdr.add_child(close_btn)
 
@@ -1596,7 +1596,7 @@ func _build_chamber3_sluice_card() -> PanelContainer:
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sp.rotation = 0.0
 	th.add_child(sp)
-	_pill_sluice_badge = _make_status_pill("680°C FIRE", Color("#3a1b16"), Color("#ffb48a"), Color("#b85838"))
+	_pill_sluice_badge = _make_status_pill("White-hot", Color("#3a1b16"), Color("#ffb48a"), Color("#b85838"))
 	th.add_child(_pill_sluice_badge)
 
 	_lbl_sluice_status = _make_label("Upper 2400 · Canal 300 · Grate 0 mm", 14, Color("#ece6d6"), _font_body_bold)
@@ -1688,7 +1688,7 @@ func _build_chamber5_acoustic_card() -> PanelContainer:
 	var th := HBoxContainer.new()
 	th.rotation = 0.0
 	vb.add_child(th)
-	th.add_child(_make_label("5 · ACOUSTIC BELL FLAGSTONES  (G-33 DEAF & COLOUR-BLIND VISUAL GLYPH KEY)", 12, Color("#d4caff"), _font_label))
+	th.add_child(_make_label("5 · The bell flagstones (each with a mark to see)", 12, Color("#d4caff"), _font_label))
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sp.rotation = 0.0
@@ -1718,7 +1718,7 @@ func _build_chamber5_acoustic_card() -> PanelContainer:
 	info_row.add_theme_constant_override(&"separation", 10)
 	info_row.rotation = 0.0
 	vb.add_child(info_row)
-	_lbl_acoustic_status = _make_label("Step the 4 engraved flagstones in G-33 sequence order:", 13, Color("#d8d2e8"), _font_body)
+	_lbl_acoustic_status = _make_label("Step on the four marked flagstones in the frieze's order:", 13, Color("#d8d2e8"), _font_body)
 	_lbl_acoustic_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info_row.add_child(_lbl_acoustic_status)
 	_lbl_acoustic_cue = _make_label("Cue: [READ FRIEZE]", 13, Color("#a2e6ff"), _font_body_bold)
@@ -1820,10 +1820,10 @@ func _refresh_overlay_ui() -> void:
 			int(fl.get("total_conserved_mm", 2700))
 		]
 	if is_instance_valid(_lbl_sluice_detail):
-		var heat_s := "98°C STEAM QUENCHED" if quenched else "680°C OIL-FIRE ACTIVE"
-		var raft_s := "Raft: LEDGE REACHED" if raft_ok else "Raft: LOW (<1400mm)"
+		var heat_s := "The grate is drowned" if quenched else "The grate burns white-hot"
+		var raft_s := "the raft reaches the ledge" if raft_ok else "the raft is too low"
 		_lbl_sluice_detail.text = "%s · %s" % [heat_s, raft_s]
-	_update_status_pill(_pill_sluice_badge, "QUENCHED" if fl_solved else ("STEAM 98°C" if quenched else "680°C FIRE"), fl_solved, not quenched)
+	_update_status_pill(_pill_sluice_badge, "QUENCHED" if fl_solved else ("Steam" if quenched else "White-hot"), fl_solved, not quenched)
 
 	# Chamber 4: Brazier-Mirror Relay
 	var bm: Dictionary = mechs.get("brazier_mirror_relay", {})
@@ -1864,7 +1864,7 @@ func _refresh_overlay_ui() -> void:
 			_restyle_panel(_acoustic_glyph_pills[i], Color("#153624") if lit_step else Color("#151926"), Color("#56e89e") if lit_step else Color("#6e60a6"))
 	if is_instance_valid(_lbl_acoustic_cue):
 		var last_c := String(ac.get("last_visual_cue", ""))
-		_lbl_acoustic_cue.text = last_c if last_c != "" else "[G-33 VISUAL GLYPH SEQUENCE ACTIVE]"
+		_lbl_acoustic_cue.text = last_c if last_c != "" else "The marks show the order"
 	_update_status_pill(_pill_acoustic_badge, "4 / 4 HARMONIC" if ac_solved else ("%d / 4 LIT" % prog), ac_solved)
 
 	# Master Reliquary Vault Chronicle Treasure Ledger
@@ -1873,7 +1873,7 @@ func _refresh_overlay_ui() -> void:
 		var relics: Array = chron.get("relics", [])
 		var total_p := int(chron.get("total_treasure_pence", 0))
 		_restyle_panel(_vault_ledger_box, Color(0.075, 0.155, 0.120, 0.97), Color("#54e89c"))
-		_lbl_vault_ledger_title.text = "✦ MASTER RELIQUARY UNSEALED — CHRONICLE DISCOVERY RECORD (%d RELICS · %d PENCE)" % [relics.size(), total_p]
+		_lbl_vault_ledger_title.text = "✦ The reliquary is open: %s, worth %s" % [VoiceWords.count(relics.size(), "relic"), VoiceWords.money(total_p)]
 		_lbl_vault_ledger_title.add_theme_color_override(&"font_color", Color("#9efcd0"))
 		_lbl_vault_ledger_body.text = String(chron.get("chronicle_summary", "All five ancient seals yielded; the iron-bound reliquary coffer swung open."))
 		if is_instance_valid(_relic_cards_grid):
@@ -1896,7 +1896,7 @@ func _refresh_overlay_ui() -> void:
 					rname.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 					rhb.add_child(rname)
 					var rtag := _make_status_pill(
-						"%s · %dp" % [String(rd.get("rarity", "relic")).to_upper(), int(rd.get("value_pence", 0))],
+						"%s · %s" % [String(rd.get("rarity", "relic")).capitalize(), VoiceWords.money(int(rd.get("value_pence", 0)))],
 						Color("#242014"), Color("#ffe086"), Color("#a88434")
 					)
 					rtag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1904,9 +1904,9 @@ func _refresh_overlay_ui() -> void:
 					_relic_cards_grid.add_child(rcard)
 	else:
 		_restyle_panel(_vault_ledger_box, Color(0.095, 0.125, 0.115, 0.95), Color("#b58c3c"))
-		_lbl_vault_ledger_title.text = "MASTER RELIQUARY SEAL — %d / %d CHAMBER LOCKS ENGAGED" % [engaged, req]
+		_lbl_vault_ledger_title.text = "The reliquary seal: %d of %d locks set" % [engaged, req]
 		_lbl_vault_ledger_title.add_theme_color_override(&"font_color", Color("#f2d688"))
-		_lbl_vault_ledger_body.text = "Solve all five mechanisms above to swing open Saint Aldric's Reliquary Coffer on the main hall altar and claim the 4-relic Chronicle hoard."
+		_lbl_vault_ledger_body.text = "Work the five mechanisms above to open Saint Aldric's coffer on the altar, and claim the four relics in it."
 		if is_instance_valid(_relic_cards_grid):
 			_relic_cards_grid.visible = false
 

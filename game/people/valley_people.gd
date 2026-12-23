@@ -21,7 +21,7 @@ const SEATED_EYE_M := 1.1
 ## A PersonStore for Belorgard at `start_tick` (a Chronicle tick: 1 tick = 1 minute). Deterministic per seed.
 static func build(seed: int, start_tick: int, knob_overrides: Dictionary = {}) -> Object:
 	var s: Object = Store.new(seed, knob_overrides)
-	var c: Dictionary = D.local(CAST)
+	var c: Dictionary = themed_cast(D.local(CAST))
 	s.set_tick(start_tick)
 	var se: Dictionary = c.settlement
 	s.settlement_id = s.add_place(E.T_SETTLEMENT, &"settlement", se.name, 0, StringName(se.key))
@@ -64,6 +64,29 @@ static func build(seed: int, start_tick: int, knob_overrides: Dictionary = {}) -
 	Sim.hourly(s)
 	s._flush_events()
 	return s
+
+
+## The cast as the active theme names it (B5; generic): the theme's `people/names.json` `cast` renames people (name,
+## first) and places (name) by key; keys it leaves out, and every theme without the file, keep the cast as it is.
+static func themed_cast(cast: Dictionary) -> Dictionary:
+	var sub := "people/names.json"
+	if not FileAccess.file_exists(DataRoot.path(ThemeData.resolve_rel(sub))):
+		return cast
+	var ren: Dictionary = ThemeData.table(sub).get("cast", {})
+	if ren.is_empty():
+		return cast
+	var c := cast.duplicate(true)
+	var pr: Dictionary = ren.get("people", {})
+	for p: Dictionary in c.get("people", []):
+		var r: Variant = pr.get(String(p.get("key", "")))
+		if r is Dictionary:
+			p["name"] = String((r as Dictionary).get("name", p.get("name", "")))
+			p["first"] = String((r as Dictionary).get("first", p.get("first", "")))
+	var pl: Dictionary = ren.get("places", {})
+	for q: Dictionary in c.get("places", []):
+		if pl.has(String(q.get("key", ""))):
+			q["name"] = String(pl[String(q["key"])])
+	return c
 
 
 ## A trader's stall is manned only while they stand at it (first look, round ten): browsing the square, drinking at the
@@ -145,9 +168,12 @@ static func stall_keeper_near(store: Object, observers: Array, at: Vector3, reac
 	for o: Dictionary in observers:
 		var id := int(o.id)
 		var ex: Dictionary = store.extra.get(id, {})
-		if not (String(ex.get("job", "")) in ["merchant", "weaver", "broker", "caravaner"]):
-			continue
-		if o.has("activity") and not is_manning(o):
+		if o.has("activity"):
+			# Audit 1 item 5 (cloud W): whoever stands behind the counter keeps it (Harl the carter keeps his stall
+			# when he is not on the road; the baker hers at noon), whatever the Chronicle calls their trade.
+			if not is_manning(o):
+				continue
+		elif not (String(ex.get("job", "")) in ["merchant", "weaver", "broker", "caravaner"]):
 			continue
 		var p: Vector3 = o.pos
 		var d := Vector2(p.x - at.x, p.z - at.z).length()

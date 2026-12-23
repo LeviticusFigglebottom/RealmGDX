@@ -1,0 +1,94 @@
+{
+  "schema": "realm-ai/1",
+  "id": "water_craft",
+  "version": 1,
+  "doc": "Lane N water (docs/cloud/n/reach/water.md): the millpond jetty's boatwright and his rowboats, the swimming rules, and the coastal passages that exist as rules only (the walked valley has no coast). Read by game/scenes/valley/n/valley_water.gd (ValleyWater) and game/depth/coastal_voyage.gd (CoastalVoyage). Prices in copper, lengths in metres, rates per second, wind in knots, durations in hours.",
+  "boatwright": {
+    "name": "Osric Wade",
+    "title": "boatwright",
+    "post_name": "Wade's Boats",
+    "open_hm": "06:00",
+    "close_hm": "20:00",
+    "doc": "Keeps the rowboats at the fishing jetty on the millpond (the jetty's landward end). He hires a skiff for a deposit he hands back when it is moored at his jetty again, or sells one outright. He trades only between open_hm and close_hm.",
+    "lines": {
+      "greet": "Wade's Boats. Pond's calm today; the river's quicker than it looks.",
+      "hire": "There's your skiff, tied at the jetty head. Bring her back to the jetty and you'll have your deposit again.",
+      "bought": "She's yours. Tie her up wherever you like; she'll be where you left her.",
+      "short": "Not enough in your purse for that, friend.",
+      "returned": "Back in one piece. Here's your deposit.",
+      "shut": "The boat shed is shut. Osric opens at six.",
+      "have_boat": "You already have a boat on the water."
+    }
+  },
+  "boats": {
+    "skiff": {
+      "name": "River Skiff",
+      "hire_cp": 6,
+      "deposit_cp": 20,
+      "price_cp": 90,
+      "max_cargo_kg": 160.0,
+      "doc": "A clinker-built two-seat rowboat (RowboatSim). Hired: the deposit is held until it is moored at the jetty; the fee is the boatwright's. Bought: owned for the journey."
+    }
+  },
+  "row": {
+    "doc": "board_reach_m: how near the boat the interact key boards it. land_reach_m: how far from the hull a bank spot may be to step out. jetty_reach_m: how near the jetty head the boat must be to tie up there. oar_turn: how hard the oars turn the boat toward the way the player steers (per radian of error). back_oar: the stroke for backing water. seat_m: the rower's seat above the boat's origin.",
+    "board_reach_m": 3.0,
+    "land_reach_m": 3.5,
+    "jetty_reach_m": 4.0,
+    "oar_turn": 0.9,
+    "back_oar": -0.6,
+    "seat_m": 0.25
+  },
+  "swim": {
+    "doc": "Swimming is SwimController's (buoyancy, diving, breath). The valley adds: swimming costs stamina (stroke_cost per second moving, tread_cost treading water); at no stamina the swimmer is warned to make for the bank. Nobody drowns: when breath runs out the swimmer is forced to the surface gasping and loses gasp_hp health (never below 1). warn_breath: below this breath under water the HUD warns.",
+    "stroke_cost": 3.0,
+    "tread_cost": 0.6,
+    "warn_breath": 35.0,
+    "gasp_hp": 8.0
+  },
+  "prompts": {
+    "post": "Hire a boat at Wade's Boats",
+    "board": "Board your boat",
+    "disembark": "Step ashore",
+    "moor": "Tie up at the jetty",
+    "no_bank": "No bank within reach. Row closer to the shore.",
+    "breath": "Your lungs burn. Swim up!",
+    "gasp": "Gasping, you fight your way to the surface.",
+    "tired": "Your arms are heavy. Make for the bank.",
+    "sunk": "Your boat has swamped. Swim for it!"
+  },
+  "card": {
+    "title": "Wade's Boats",
+    "subtitle": "Osric Wade, boatwright",
+    "hire": "Hire a skiff ({fee} copper, {deposit} deposit)",
+    "hire_hint": "Moored back at this jetty, the deposit is returned.",
+    "buy": "Buy a skiff ({price} copper)",
+    "buy_hint": "Yours for the journey; she stays where you leave her.",
+    "return": "Return the hired skiff",
+    "return_hint": "Tie her up at the jetty head first.",
+    "purse": "Your purse holds {have} copper.",
+    "leave": "Leave"
+  },
+  "coast": {
+    "doc": "Coastal passages between ports (CoastalVoyage, headless: the walked valley has no coast). A port offers its routes as travel choices; each route is legs of a bearing (degrees, 0 north, 90 east) and a distance (nautical miles). The day's wind is drawn from wind_from_weights (8 compass points) and wind_kts. A helm choice trims the sail: steady (safe), brisk, or press (fast; in a gale the hull takes strain). fare_cp is per passenger; ship_class is a SailingNavalSim class.",
+    "ship_class": "cog",
+    "wind_kts": [6.0, 26.0],
+    "gale_kts": 22.0,
+    "wind_from_weights": [3, 2, 2, 1, 1, 2, 4, 3],
+    "helm": {
+      "steady": {"label": "Sail steady", "trim": 0.70, "strain_per_gale_h": 0.0},
+      "brisk": {"label": "Sail brisk", "trim": 0.85, "strain_per_gale_h": 1.0},
+      "press": {"label": "Press on", "trim": 1.0, "strain_per_gale_h": 4.0}
+    },
+    "ports": {
+      "saltmouth": {"name": "Saltmouth", "doc": "Where the valley's river would meet the sea; not in the walked valley."},
+      "gullhaven": {"name": "Gullhaven"},
+      "cragport": {"name": "Cragport"}
+    },
+    "routes": [
+      {"id": "saltmouth_gullhaven", "from": "saltmouth", "to": "gullhaven", "fare_cp": 24, "legs": [[90.0, 18.0], [45.0, 12.0]]},
+      {"id": "gullhaven_cragport", "from": "gullhaven", "to": "cragport", "fare_cp": 30, "legs": [[0.0, 22.0], [330.0, 10.0]]},
+      {"id": "saltmouth_cragport", "from": "saltmouth", "to": "cragport", "fare_cp": 44, "legs": [[60.0, 20.0], [10.0, 26.0]]}
+    ]
+  }
+}

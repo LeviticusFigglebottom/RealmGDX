@@ -148,6 +148,11 @@ const STREAM_PLR_FARM := 0x0F02
 const STREAM_PLR_DISEASE := 0x0F03
 const STREAM_PLR_GAMBLE := 0x0F04
 
+const STREAM_TWN_LIFE := 0x1001        # cloud CT: a town's businesses (who keeps them, their names and quirks)
+const STREAM_TWN_ACT := 0x1002         # cloud CT: the outcome of a thing done at a business (a game of dice, a theft)
+const STREAM_TWN_ARENA := 0x1003       # cloud CT: arena bouts, fighters and the crowd
+const STREAM_PLR_DEFEAT := 0x1101      # what becomes of a fallen hero in the walked valley (outcome, wound, how bad)
+
 ## Exact SIM_CONTRACT §4.3 / chronicle/src/streams.h symbol table.
 const CONTRACT_STREAMS := {
 	"SYS_ApplyOrder": STREAM_SYS_APPLY_ORDER, "SYS_IdSalt": STREAM_SYS_ID_SALT, "SYS_Diag": STREAM_SYS_DIAG,
@@ -450,9 +455,67 @@ static func from_hex64(hex: Variant, strict_lowercase: bool = false) -> Dictiona
 class Held extends RefCounted:
 	var value: Dictionary
 	var tag := false
+	var then: Callable             # static: puts the copied value in its saved form (called once, where it is encoded)
+	var seal := ""                 # the key its own hash_variant is written under
+	var text := false              # saved as its canonical_json, not as itself
+
+	func open() -> void:
+		if then.is_valid():
+			then.call(value)
+			then = Callable()
+		if seal != "":
+			value[seal] = RealmRng.hash_variant(value)
+			seal = ""
 
 const HELD := "$held"
 static var hold_encoding := false
+
+
+static func holding() -> bool:
+	return hold_encoding and OS.get_thread_caller_id() == OS.get_main_thread_id()
+
+
+## `v`, which is the caller's to give away (nothing in play holds any part of it), kept to be encoded later; `then` finishes it there.
+static func hold(v: Dictionary, then := Callable()) -> Dictionary:
+	var h := Held.new()
+	h.value = v
+	h.then = then
+	return {HELD: h}
+
+
+## `body` with its own checksum (hash_variant) under `key`; while a save is taken, both are left to whoever writes it.
+## `own`: the caller made every part of `body` for this save (nothing in play holds any of it), so it is not copied again.
+static func sealed(body: Dictionary, key: String, own := false) -> Dictionary:
+	if holding():
+		var h := Held.new()
+		h.value = body if own else body.duplicate(true)
+		h.seal = key
+		return {HELD: h}
+	body[key] = hash_variant(body)
+	return body
+
+
+## decode_json_safe(v) of a state that will be encoded again as a part of a larger one; while a save is taken it stays held
+## and is encoded once, with the larger one.
+static func plain(v: Variant) -> Variant:
+	if holding() and v is Dictionary and (v as Dictionary).size() == 1 and (v as Dictionary).get(HELD) is Held:
+		var h: Held = v[HELD]
+		if h.seal == "" and not h.text:
+			var free := Held.new()
+			free.value = h.value
+			free.then = h.then
+			return {HELD: free}
+	return decode_json_safe(v)
+
+
+## canonical_json(v), made by whoever writes the save while one is taken.
+static func json_text(v: Dictionary) -> Variant:
+	if not holding():
+		return canonical_json(v)
+	var h := Held.new()
+	h.value = v.duplicate(true)
+	h.text = true
+	return {HELD: h}
 
 
 ## Recursively converts a Variant into envelope-JSON-safe form per docs/SAVES.md §2.3:
@@ -461,7 +524,7 @@ static var hold_encoding := false
 ##   - Dictionary keys are stringified and sorted lexicographically
 ##   - NaN/Inf floats are rejected when checked via encode_json_safe_checked()
 static func encode_json_safe(v: Variant, tag_all_ints: bool = false) -> Variant:
-	if hold_encoding and v is Dictionary and OS.get_thread_caller_id() == OS.get_main_thread_id():
+	if v is Dictionary and holding():
 		var h := Held.new()
 		h.value = (v as Dictionary).duplicate(true)
 		h.tag = tag_all_ints
@@ -506,7 +569,10 @@ static func _encode_safe(v: Variant, tag: bool, depth: int, err: Array) -> Varia
 		var d: Dictionary = v
 		if d.has(HELD) and d[HELD] is Held:
 			var held: Held = d[HELD]
-			var out_h: Variant = _encode_safe(held.value, held.tag, depth, err)
+			held.open()
+			if held.text:
+				return canonical_json(held.value)
+			var out_h: Variant = _encode_safe(held.value, held.tag or tag, depth, err)     # what tags every int tags its parts' too
 			if not err.is_empty():
 				return null
 			for k0: Variant in d:                 # what was put into it afterwards
@@ -660,7 +726,10 @@ static func _safe_text(v: Variant, tag: bool, depth: int, err: Array) -> String:
 		if d.has(HELD) and d[HELD] is Held:
 			if d.size() == 1:                     # nothing was put into it afterwards: straight to its words, without a second copy
 				var held: Held = d[HELD]
-				return _safe_text(held.value, held.tag, depth, err)
+				held.open()
+				if held.text:
+					return _quote_json_string(canonical_json(held.value))
+				return _safe_text(held.value, held.tag or tag, depth, err)
 			var got: Variant = _encode_safe(d, tag, depth, err)
 			return _stringify_canonical(got) if err.is_empty() else ""
 		var keys: Array[String] = []

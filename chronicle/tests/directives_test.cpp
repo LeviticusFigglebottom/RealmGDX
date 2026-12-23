@@ -1,7 +1,7 @@
 // Player directives (P5 leader verbs: OP_P_DIRECTIVE, the DIRV table, PolicyEnacted/PolicyRepealed).
 //   [1] hash neutrality: a world with no directive has no DIRV in its hash, save or delta, and its KNOB holds
 //       no staged politics.directive_* line (a non-default staged knob does enter KNOB);
-//   [2] validation: not sworn, not an officer, one active directive per realm, at peace, bad settlement,
+//   [2] validation: not sworn, not an officer, one decree of each kind per realm (raise repeals lower), at peace, bad settlement,
 //       treasury; rejections reach diagnostics as 100 + DirectiveReject;
 //   [3] effects on the same seed vs a twin without the directive: raise_taxes lifts treasury and unrest,
 //       lower_taxes lowers both; muster raises the host at once in peace and keeps it; build_wall pays and
@@ -127,8 +127,23 @@ int main() {
         check(en && en->actors[0].id == pid && en->actors[1].id == fid && en->subkind == DIR_LOWER_TAXES &&
               en->base_importance >= FXR(1, 2) && en->place == w.faction(fid).capital && (en->flags & EF_PLAYER),
               "valid.policy_enacted_event");
-        directive(ch, pid, 3, fid, DIR_RAISE_TAXES);
-        check(w.directives.size() == 1 && last_reject(w) == 100 + DR_ACTIVE, "valid.one_active_per_realm");
+        directive(ch, pid, 3, fid, DIR_LOWER_TAXES);
+        check(w.directives.size() == 1 && last_reject(w) == 100 + DR_ACTIVE, "valid.one_active_per_kind");
+        // Several measures in a season: a muster beside the tax decree; raising the taxes repeals the lowering.
+        directive(ch, pid, 4, fid, DIR_MUSTER);
+        check(w.directives.size() == 2 && w.directive_of(fid, DIR_MUSTER) && w.directive_of(fid, DIR_LOWER_TAXES),
+              "valid.two_kinds_hold_together");
+        const size_t ev_before = w.events.size();
+        directive(ch, pid, 5, fid, DIR_RAISE_TAXES);
+        bool repealed = false;
+        for (size_t i = ev_before; i < w.events.size(); ++i)
+            if (w.events[i].kind == EK_POLICY_REPEALED && w.events[i].subkind == DIR_LOWER_TAXES) repealed = true;
+        check(w.directives.size() == 2 && w.directive_of(fid, DIR_RAISE_TAXES) && !w.directive_of(fid, DIR_LOWER_TAXES) &&
+              repealed, "valid.raise_repeals_lower");
+        bool sorted = true;
+        for (size_t i = 1; i < w.directives.size(); ++i)
+            if (w.directives[i - 1].faction == w.directives[i].faction && w.directives[i - 1].kind >= w.directives[i].kind) sorted = false;
+        check(sorted, "valid.table_sorted_by_kind");
     }
     // ---------------------------------------------------------------- [3] effects vs a twin (same seed, same player)
     {
@@ -162,8 +177,13 @@ int main() {
         const EntityId pid = setup_player(ch, fid, T0);
         const World& w = ch.world();
         const bool had_army = w.faction(fid).army && (w.party(w.faction(fid).army).flags & PTF_ALIVE);
+        i64 host = 0;
+        const fxl quote = directive_cost(w, fid, DIR_MUSTER, &host), before = w.faction(fid).treasury;
         directive(ch, pid, 1, fid, DIR_MUSTER);
         const EntityId army = w.faction(fid).army;
+        check(quote > 0 && before - w.faction(fid).treasury == quote && army && (i64)w.party(army).troops == host,
+              "muster.charged_as_quoted", std::to_string(fxl_floor(quote)) + " for " + std::to_string(host) + " men");
+        check(directive_cost(w, fid, DIR_MUSTER) == 0, "muster.host_under_arms_costs_nothing_more");
         const bool up = army && (w.party(army).flags & PTF_ALIVE);
         check(!had_army && up && w.faction(fid).wars.empty(), "muster.host_raised_in_peace",
               up ? std::to_string(w.party(army).troops) + " troops" : "none");
@@ -190,7 +210,9 @@ int main() {
         for (EntityId sid : w.faction(fid).settlements) if (sid != w.faction(fid).capital && w.settlement(sid).walls < 3) { town = sid; break; }
         const u8 walls0 = town ? w.settlement(town).walls : 0;
         const fxl t0 = w.faction(fid).treasury;
+        const fxl quote = directive_cost(w, fid, DIR_BUILD_WALL);
         directive(ch, pid, 1, fid, DIR_BUILD_WALL, town);
+        check(quote > 0 && w.faction(fid).treasury == t0 - quote, "wall.charged_as_quoted", std::to_string(fxl_floor(quote)));
         check(town && w.settlement(town).walls == walls0 + 1 && w.faction(fid).treasury == t0 - w.P.dir_wall_cost,
               "wall.walls_rise_treasury_pays", std::to_string(walls0) + "->" + std::to_string(town ? w.settlement(town).walls : 0));
         const Event* en = last_event(w, EK_POLICY_ENACTED);

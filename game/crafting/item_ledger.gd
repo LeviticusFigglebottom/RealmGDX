@@ -73,6 +73,7 @@ var rng_salt_crf: int = 0
 var _slots: Dictionary = {}              # player_slot: int -> SlotState Dictionary
 var _settlement_promoted_items: Dictionary = {}  # settlement_id: int -> Array[int] (LRU oldest first)
 var command_log: Array[Dictionary] = []
+const COMMAND_LOG_KEEP := 1024
 ## Goes up whenever anything in any slot changed, so a scene can look once a frame and redraw only then.
 var revision := 0
 
@@ -109,6 +110,7 @@ static func register_command_ops() -> void:
 	CommandOps.register(&"set_quick", CommandOps.Route.SIM, ["cell"])
 	CommandOps.register(&"put_away", CommandOps.Route.SIM, ["item_id", "container_id"])
 	CommandOps.register(&"take_up", CommandOps.Route.SIM, ["item_id"])
+	SiteLootGrant.register_ops()   # cloud DB loot: add_site_find, return_keepsake (docs/cloud/db/LOOT.md)
 
 
 ## GameSession subsystem hooks (`LDGR` slot-scoped chunk).
@@ -550,6 +552,194 @@ func ensure_away(player_slot: int, container_id: String, place: Dictionary = {})
 	return true
 
 
+# ==============================================================================
+# GOODS (commodity stacks): one place for every lane's goods (cloud W ledger, docs/cloud/z/OWNERS.md)
+# ==============================================================================
+## A stack is `{id, count, freshness_state, quality_band, unit_kg}` plus, only when it applies, `stolen` (true: taken
+## from someone; an honest stall will not buy it), `fresh_tick` (the tick it was caught or picked, for freshness) and
+## `src` (which lane put it there, for the save audit). On the body stacks live in `commodities`; in a chest or a heap
+## (an AWAY container) they live in that container's `goods` and weigh nothing on the owner.
+const GOODS_OPTIONAL_KEYS: Array[String] = ["stolen", "fresh_tick", "src"]
+const GOODS_DEFAULT_UNIT_KG := 0.25
+
+
+static func goods_key(id: String, freshness: String = "fresh", quality: String = "common", stolen: bool = false) -> String:
+	return "%s|%s|%s%s" % [id, freshness, quality, "|stolen" if stolen else ""]
+
+
+static func _parse_goods_row(v: Variant) -> Dictionary:
+	if not (v is Dictionary):
+		return {}
+	var cm: Dictionary = v
+	var cnt_v: Variant = cm.get("count", 0)
+	var ukg_v: Variant = cm.get("unit_kg", GOODS_DEFAULT_UNIT_KG)
+	if not CraftingData.is_finite_number(cnt_v) or int(cnt_v) < 0 or not CraftingData.is_finite_number(ukg_v) or float(ukg_v) < 0.0:
+		return {}
+	var row := {"id": String(cm.get("id", "")), "count": int(cnt_v),
+		"freshness_state": String(cm.get("freshness_state", "fresh")),
+		"quality_band": String(cm.get("quality_band", "common")), "unit_kg": float(ukg_v)}
+	for k: String in GOODS_OPTIONAL_KEYS:
+		if cm.has(k):
+			row[k] = cm[k]
+	return row
+
+
+## The stacks of `container_id` ("" = on the body), or an empty Dictionary if there is no such place.
+func _goods_store(player_slot: int, container_id: String, make: bool) -> Variant:
+	var st := slot_state(player_slot)
+	if st.is_empty():
+		return null
+	if container_id == "":
+		return st["commodities"]
+	var conts: Dictionary = st["containers"]
+	if not conts.has(container_id):
+		return null
+	var c: Dictionary = conts[container_id]
+	if not (c.get("goods") is Dictionary):
+		if not make:
+			return {}
+		c["goods"] = {}
+	return c["goods"]
+
+
+## How many of `id` lie in `container_id` ("" = carried). stolen: -1 any, 0 honest only, 1 stolen only.
+func goods_count(player_slot: int, id: String, container_id: String = "", stolen: int = -1) -> int:
+	var store: Variant = _goods_store(player_slot, container_id, false)
+	if not (store is Dictionary):
+		return 0
+	var n := 0
+	for k: Variant in store:
+		var r: Dictionary = (store as Dictionary)[k]
+		if String(r.get("id", "")) != id:
+			continue
+		var is_st := bool(r.get("stolen", false))
+		if stolen == -1 or (stolen == 1) == is_st:
+			n += int(r.get("count", 0))
+	return n
+
+
+## Every stack in `container_id` ("" = carried), sorted by key; copies.
+func goods_rows(player_slot: int, container_id: String = "") -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var store: Variant = _goods_store(player_slot, container_id, false)
+	if not (store is Dictionary):
+		return out
+	var ks := (store as Dictionary).keys()
+	ks.sort()
+	for k: Variant in ks:
+		var r: Dictionary = (store as Dictionary)[k]
+		if int(r.get("count", 0)) > 0:
+			var c := r.duplicate(true)
+			c["key"] = String(k)
+			out.append(c)
+	return out
+
+
+## Adds `n` of `id`. opts: freshness, quality, unit_kg, stolen, fresh_tick, src. Returns the count added (0 on refusal).
+func add_goods(player_slot: int, id: String, n: int, opts: Dictionary = {}, container_id: String = "") -> int:
+	if id == "" or n <= 0 or not is_slot_active(player_slot):
+		return 0
+	var store: Variant = _goods_store(player_slot, container_id, true)
+	if not (store is Dictionary):
+		return 0
+	var stolen := bool(opts.get("stolen", false))
+	var key := goods_key(id, String(opts.get("freshness", "fresh")), String(opts.get("quality", "common")), stolen)
+	var d: Dictionary = store
+	# Dated goods (a catch, a pick) and undated ones (bought, hunted) of one kind lie in stacks of their own: the
+	# butcher's meat does not take the age of the fish it lies beside.
+	if d.get(key) is Dictionary and (d[key] as Dictionary).has("fresh_tick") != opts.has("fresh_tick"):
+		key += "|dated" if opts.has("fresh_tick") else "|undated"
+	if d.get(key) is Dictionary:
+		var r: Dictionary = d[key]
+		var old_n := int(r.get("count", 0))
+		r["count"] = old_n + n
+		if opts.has("fresh_tick"):   # a mixed stack is as old as its oldest part, weighted
+			r["fresh_tick"] = int((int(r.get("fresh_tick", opts["fresh_tick"])) * old_n + int(opts["fresh_tick"]) * n) / (old_n + n))
+	else:
+		var row := {"id": id, "count": n, "freshness_state": String(opts.get("freshness", "fresh")),
+			"quality_band": String(opts.get("quality", "common")),
+			"unit_kg": float(opts.get("unit_kg", GOODS_DEFAULT_UNIT_KG))}
+		if stolen:
+			row["stolen"] = true
+		if opts.has("fresh_tick"):
+			row["fresh_tick"] = int(opts["fresh_tick"])
+		if opts.has("src"):
+			row["src"] = String(opts["src"])
+		d[key] = row
+	_recompute_encumbrance(slot_state(player_slot))
+	revision += 1
+	return n
+
+
+## Takes up to `n` of `id` out of `container_id`, honest stacks before stolen ones unless `stolen` says otherwise
+## (-1 any, 0 honest only, 1 stolen only), oldest (lowest fresh_tick) first. Returns the rows taken (with their counts).
+func take_goods(player_slot: int, id: String, n: int, container_id: String = "", stolen: int = -1) -> Array[Dictionary]:
+	var taken: Array[Dictionary] = []
+	var store: Variant = _goods_store(player_slot, container_id, false)
+	if not (store is Dictionary) or n <= 0:
+		return taken
+	var d: Dictionary = store
+	var keys: Array = []
+	for k: Variant in d:
+		var r: Dictionary = d[k]
+		var is_st := bool(r.get("stolen", false))
+		if String(r.get("id", "")) == id and (stolen == -1 or (stolen == 1) == is_st):
+			keys.append(k)
+	keys.sort_custom(func(a: Variant, b: Variant) -> bool:
+		var ra: Dictionary = d[a]
+		var rb: Dictionary = d[b]
+		var sa := int(ra.get("stolen", false))
+		var sb := int(rb.get("stolen", false))
+		if sa != sb:
+			return sa < sb
+		var ta := int(ra.get("fresh_tick", 0))
+		var tb := int(rb.get("fresh_tick", 0))
+		if ta != tb:
+			return ta < tb
+		return String(a) < String(b))
+	var rem := n
+	for k: Variant in keys:
+		if rem <= 0:
+			break
+		var r: Dictionary = d[k]
+		var take := mini(rem, int(r.get("count", 0)))
+		if take <= 0:
+			continue
+		var part := r.duplicate(true)
+		part["count"] = take
+		taken.append(part)
+		r["count"] = int(r["count"]) - take
+		rem -= take
+		if int(r["count"]) <= 0:
+			d.erase(k)
+	if not taken.is_empty():
+		_recompute_encumbrance(slot_state(player_slot))
+		revision += 1
+	return taken
+
+
+## Puts rows taken by take_goods back somewhere (a move, a sale undone). Returns the count placed.
+func put_goods_rows(player_slot: int, rows: Array, container_id: String = "") -> int:
+	var placed := 0
+	for r_v: Variant in rows:
+		var r: Dictionary = r_v
+		var opts := {"freshness": r.get("freshness_state", "fresh"), "quality": r.get("quality_band", "common"),
+			"unit_kg": r.get("unit_kg", GOODS_DEFAULT_UNIT_KG), "stolen": r.get("stolen", false)}
+		for k: String in ["fresh_tick", "src"]:
+			if r.has(k):
+				opts[k] = r[k]
+		placed += add_goods(player_slot, String(r.get("id", "")), int(r.get("count", 0)), opts, container_id)
+	return placed
+
+
+## Moves up to `n` of `id` between the body ("") and a container, keeping every stack's marks. A move, not a copy.
+func move_goods(player_slot: int, id: String, n: int, from_container: String, to_container: String) -> int:
+	if from_container == to_container or _goods_store(player_slot, to_container, true) == null:
+		return 0
+	var rows := take_goods(player_slot, id, n, from_container)
+	return put_goods_rows(player_slot, rows, to_container)
+
+
 ## Takes an item out of the slot for good (sold, eaten, given to the world). Its worn slot and quick cell are freed.
 func remove_item(player_slot: int, item_id: int) -> ItemModel:
 	var st := slot_state(player_slot)
@@ -713,6 +903,10 @@ func submit_command(player_slot: int, kind: String, args: Dictionary = {}) -> Di
 			res = _cmd_put_away(player_slot, st, args)
 		"take_up":
 			res = _cmd_take_up(st, args)
+		"add_site_find":   # cloud DB loot: a site dungeon's meant things, coin and goods
+			res = SiteLootGrant.add_site_find(self, player_slot, st, args)
+		"return_keepsake":   # cloud DB loot: a keepsake goes home
+			res = SiteLootGrant.return_keepsake(self, player_slot, st, args)
 		_:
 			current_tick = prev_tick
 			return {"ok": false, "error": "unknown ledger command '%s'" % kind}
@@ -727,6 +921,8 @@ func submit_command(player_slot: int, kind: String, args: Dictionary = {}) -> Di
 			"tick": current_tick,
 			"kind": kind,
 		})
+		if command_log.size() > COMMAND_LOG_KEEP:   # cloud Z: saved with the ledger; the newest only in a long game
+			command_log = command_log.slice(command_log.size() - (COMMAND_LOG_KEEP >> 1))
 	else:
 		current_tick = prev_tick
 	return res
@@ -1259,6 +1455,21 @@ func _cmd_set_discovery_mode(st: Dictionary, args: Dictionary) -> Dictionary:
 	return {"ok": true, "mode": mode}
 
 
+## B2 (cloud X skills): a trade practised at a real station (a forge shift) raises its knowledge skill ("craft",
+## "cooking", "alchemy") by `gain`, but never past `teach_cap` (plain work teaches the basics; mastery comes from
+## crafting's own discoveries, which may go to 100). {ok, skill, before, after, gained}.
+func practise_trade(player_slot: int, skill_id: String, gain: float, teach_cap: float) -> Dictionary:
+	if not _slots.has(player_slot):
+		return {"ok": false, "error": "unknown player_slot"}
+	if not (skill_id in ["craft", "cooking", "alchemy"]) or not is_finite(gain) or gain < 0.0:
+		return {"ok": false, "error": "bad trade practice"}
+	var skills: Dictionary = ((_slots[player_slot] as Dictionary)["knowledge"] as Dictionary)["skills"]
+	var before := float(skills.get(skill_id, 40.0))
+	var after := maxf(before, minf(minf(100.0, teach_cap), before + gain))
+	skills[skill_id] = snappedf(after, 0.01)
+	return {"ok": true, "skill": skill_id, "before": before, "after": float(skills[skill_id]), "gained": float(skills[skill_id]) - before}
+
+
 func _record_craft_knowledge(st: Dictionary, domain: String, spec: Dictionary, prof: Dictionary, item: ItemModel) -> void:
 	var kn: Dictionary = st["knowledge"]
 	var ccounts: Dictionary = kn["craft_counts"]
@@ -1369,6 +1580,8 @@ func to_slot_save_dict(player_slot: int) -> Dictionary:
 		}
 		if c.has("place"):
 			(cont_ser[cid] as Dictionary)["place"] = (c["place"] as Dictionary).duplicate(true)
+		if c.get("goods") is Dictionary and not (c["goods"] as Dictionary).is_empty():   # written only when goods lie there
+			(cont_ser[cid] as Dictionary)["goods"] = (c["goods"] as Dictionary).duplicate(true)
 
 	var prom_ids: Array = []
 	for pid: Variant in st["promoted_item_ids"]:
@@ -1509,6 +1722,15 @@ static func _parse_slot_dict(expected_slot: int, sraw: Variant) -> Dictionary:
 		}
 		if c.get("place") is Dictionary:
 			(cont_out[String(cid)] as Dictionary)["place"] = (c["place"] as Dictionary).duplicate(true)
+		if c.get("goods") is Dictionary:
+			var g_out: Dictionary = {}
+			for gk: Variant in (c["goods"] as Dictionary):
+				var g_row := _parse_goods_row((c["goods"] as Dictionary)[gk])
+				if g_row.is_empty():
+					return {"ok": false, "slot_state": {}, "error": "malformed goods '%s' in container '%s'" % [String(gk), String(cid)]}
+				g_out[String(gk)] = g_row
+			if not g_out.is_empty():
+				(cont_out[String(cid)] as Dictionary)["goods"] = g_out
 
 	var quick_out := empty_quickbar()
 	var quick_in: Array = sd["quickbar"] if sd.get("quickbar") is Array else []
@@ -1573,6 +1795,9 @@ static func _parse_slot_dict(expected_slot: int, sraw: Variant) -> Dictionary:
 			"quality_band": String(cm.get("quality_band", "common")),
 			"unit_kg": float(ukg_v),
 		}
+		for opt_k: String in GOODS_OPTIONAL_KEYS:   # kept only when a row carries them (old rows load byte-identical)
+			if cm.has(opt_k):
+				(comms_out[String(ck)] as Dictionary)[opt_k] = cm[opt_k]
 
 	var kn_raw: Variant = sd.get("knowledge", {})
 	if not (kn_raw is Dictionary):

@@ -110,7 +110,12 @@ func _run() -> void:
 	u.check(_all(r0, 120), "FRESH: 120 cp on all six readings, and Belorgard's ledger holds the same for the player's Person", str(r0))
 
 	# ---- wanted for the granary's arson (the card), the watch takes the warrant ----
-	_stand(lv, Vector2(ValleyDeeds.GRANARY_POS.x - 5.0, ValleyDeeds.GRANARY_POS.z + 1.0))
+	for i in 40:                        # pressed when the HUD offers the granary: somebody nearer has the key first
+		_stand(lv, Vector2(ValleyDeeds.GRANARY_POS.x - 5.0 + 0.7 * float(i % 4), ValleyDeeds.GRANARY_POS.z + 1.0))
+		await _settle(2)
+		if String(lv.interact_target().get("kind", "")) == "deeds_granary":
+			break
+		await _settle(20)
 	await _settle(2)
 	lv.action_context_interact()
 	await _settle(2)
@@ -120,6 +125,10 @@ func _run() -> void:
 		burn.pressed.emit()
 	await _settle(2)
 	pres.close_card()
+	# Cloud X (QA audit 2 #4): the keeper, away at the time, no longer names an arsonist nobody saw: he is told here.
+	var fires: Array = dl.log.filter(func(d: Dictionary) -> bool: return String(d.kind) == "Arson")
+	if not fires.is_empty() and (fires[0].witnesses as Array).is_empty():
+		dl._tell("wendel_marsh", int(fires[0].event), int(fires[0].agent))
 	var hours := 0
 	while dl.arrest_goal(slot).is_empty() and hours < 48:
 		dl.advance_minutes(60)
@@ -130,7 +139,9 @@ func _run() -> void:
 		_finish(u, lv, base_orphans)
 		return
 	var cause := int(g.cause)
-	var fine: int = dl.dialogue.arrest_fine(cause)
+	# The fine the watch asks is the charge sheet's (AUDIT_1 item 9, ValleyLaw.fine_due: each charge's bounty, the
+	# watch's fine; a burnt granary the bread it cost, 160..300), as the arrest card reads it. Past a fresh purse.
+	var fine: int = int(dl.arrest_choice(slot, "open").get("fine", dl.dialogue.arrest_fine(cause)))
 	var r1 := _readings(lv)
 	u.check(_all(r1, 120), "the arson moved no coin: still 120 on every reading", str(r1))
 
@@ -153,17 +164,18 @@ func _run() -> void:
 	u.check(not bool(tried.get("paid", true)) and not (tried.lines as Array).is_empty() and _all(r2, fine - 1) and not dl.arrest_goal(slot).is_empty(),
 		"SHORT: paying anyway takes nothing, the guard says so, and the warrant stands", "%s / %s" % [str(tried.get("lines", [])), str(r2)])
 
-	# ---- FINE: a fresh 120 cp, paid at the card ----
-	_set_purse(lv, 120)
+	# ---- FINE: 120 cp over the fine, paid at the card ----
+	u.check(fine >= ValleyLaw.GRANARY_MIN_CP and fine <= ValleyLaw.GRANARY_MAX_CP, "the granary's fine is within its bounds", str(fine))
+	_set_purse(lv, fine + 120)
 	pres.open_arrest()
 	await _settle(2)
 	pay = _button(lv, "arrest:pay")
-	u.check(pay != null and not pay.disabled and pay.text == "Pay the fine (%d coppers)" % fine, "FINE: with 120 cp the card offers the fine", pay.text if pay != null else "no button")
+	u.check(pay != null and not pay.disabled and pay.text == "Pay the fine (%d coppers)" % fine, "FINE: with the fine and 120 cp the card offers the fine", pay.text if pay != null else "no button")
 	if pay != null:
 		pay.pressed.emit()
 	await _settle(2)
 	var r3 := _readings(lv)
-	u.check(_all(r3, 120 - fine), "FINE: the purse falls by F on all six readings, and the people's ledger follows", "F=%d %s" % [fine, str(r3)])
+	u.check(_all(r3, 120), "FINE: the purse falls by F on all six readings, and the people's ledger follows", "F=%d %s" % [fine, str(r3)])
 	var watch_ok := true
 	var guards: Array = []
 	for id: int in dl.store.persons.keys():
@@ -179,7 +191,7 @@ func _run() -> void:
 	u.check(judged, "FINE: a Judgement event cites the arson")
 	dl.advance_minutes(120)
 	var r3b := _readings(lv)
-	u.check(dl.arrest_goal(slot).is_empty() and _all(r3b, 120 - fine), "FINE: two hours on, nobody takes the warrant again and the purse holds", str(r3b))
+	u.check(dl.arrest_goal(slot).is_empty() and _all(r3b, 120), "FINE: two hours on, nobody takes the warrant again and the purse holds", str(r3b))
 	var journal: Array = s.surfaces.player_state(slot).get("journal", [])
 	var noted := false
 	for e: Variant in journal:
@@ -196,7 +208,7 @@ func _run() -> void:
 	for o: Dictionary in obs:
 		if String(o.key) == "vela_loom":
 			keeper_o = o
-	u.check(not keeper_o.is_empty(), "Vela Loom keeps her stall at 11:00")
+	u.check(not keeper_o.is_empty(), "Vela Ashcombe keeps her stall at 11:00")
 	if not keeper_o.is_empty():
 		var at: Vector3 = (keeper_o.pos as Vector3) + (keeper_o.facing as Vector3) * 1.0
 		var kw0 := int(dl.store.persons[int(keeper_o.id)].wealth)

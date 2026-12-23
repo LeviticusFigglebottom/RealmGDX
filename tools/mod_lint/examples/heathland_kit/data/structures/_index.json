@@ -1,0 +1,12 @@
+{
+ "registry": [
+  {
+   "id": "peat_shed",
+   "group": "rural",
+   "role": "storage",
+   "setting": "rural",
+   "rollout": "M3",
+   "dark": false
+  }
+ ]
+}

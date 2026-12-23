@@ -1,0 +1,377 @@
+{
+  "schema": "realm-skill-tree/1",
+  "doc": "Swords for one hand (and the long one held in one or two): cut, thrust, parry and answer. Cloud SK part might.",
+  "skill": {
+    "kind": "weapon"
+  },
+  "sources": {
+    "weapon_hit:blade": {
+      "skill": "blade",
+      "xp": 1.0,
+      "max_per_use": 200,
+      "hook": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "weapon_hit:",
+      "doc": "XP of a counted blow in this family (WeaponSkills.use_recorded: the anti-cheese rules hold: a post teaches little, a live foe most)"
+    },
+    "spar_won:blade": {
+      "skill": "blade",
+      "xp": 30,
+      "max_per_use": 30,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_might.gd",
+      "doc": "a won spar (the sparring partner yields) with this family in hand; at most 3 a day (sk_hooks_might)"
+    },
+    "parry:blade": {
+      "skill": "blade",
+      "xp": 4.0,
+      "max_per_use": 4.0,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_might.gd",
+      "doc": "a timed parry of a real blow with this family in hand; at most 25 a day (sk_hooks_might)"
+    }
+  },
+  "effect_keys": {
+    "blade.band_damage_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.4,
+      "min_step": 0.08,
+      "scopes": [
+        "band"
+      ],
+      "consumer": "game/combat/warband/valley_war_band.gd",
+      "token": "\".band_damage_mult\"",
+      "doc": "damage of a war band member's blow when the member fights with this family (ValleyWarBand._resolve_swing)"
+    },
+    "blade.damage_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.4,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_combat_encounters.gd",
+      "token": "\".damage_mult\"",
+      "doc": "damage of the hero's own melee blow with this family in hand (apply_player_melee_hit, any family)"
+    },
+    "blade.guard_break": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "min_step": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_combat_encounters.gd",
+      "token": "\".guard_break\"",
+      "doc": "1 = a heavy attack breaks a raised guard (as an axe's does)"
+    },
+    "blade.kill_stamina": {
+      "op": "add",
+      "min": 0.0,
+      "max": 40.0,
+      "min_step": 8.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_combat_encounters.gd",
+      "token": "\".kill_stamina\"",
+      "doc": "stamina given back when the hero's blow fells a foe"
+    },
+    "blade.riposte_through_guard": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "min_step": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_combat_encounters.gd",
+      "token": "\".riposte_through_guard\"",
+      "doc": "1 = a riposte goes past a raised shield (the guard does not take it)"
+    },
+    "blade.riposte_window_add_s": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.8,
+      "min_step": 0.2,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/combat/feel/combat_feel_hooks.gd",
+      "token": "\".riposte_window_add_s\"",
+      "doc": "seconds added to the riposte window a parry opens (and to the attacker's opening marker)"
+    },
+    "blade.shove_m": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.9,
+      "min_step": 0.2,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_combat_encounters.gd",
+      "token": "\".shove_m\"",
+      "doc": "metres a landed blow drives the foe back (nudge_target: walls still hold him)"
+    },
+    "blade.stagger_add_s": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.8,
+      "min_step": 0.2,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_combat_encounters.gd",
+      "token": "\".stagger_add_s\"",
+      "doc": "seconds added to a stagger the hero's blow causes (guard broken or poise broken)"
+    }
+  },
+  "perks": [
+    {
+      "id": "blade_1a",
+      "tier": 1,
+      "side": "a",
+      "legacy": "blade_25",
+      "effects": []
+    },
+    {
+      "id": "blade_1b",
+      "tier": 1,
+      "side": "b",
+      "effects": [
+        {
+          "key": "blade.damage_mult",
+          "value": 1.12,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_2a",
+      "tier": 2,
+      "side": "a",
+      "legacy": "blade_50",
+      "effects": []
+    },
+    {
+      "id": "blade_2b",
+      "tier": 2,
+      "side": "b",
+      "effects": [
+        {
+          "key": "blade.riposte_window_add_s",
+          "value": 0.4,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_3a",
+      "tier": 3,
+      "side": "a",
+      "legacy": "blade_75",
+      "effects": []
+    },
+    {
+      "id": "blade_3b",
+      "tier": 3,
+      "side": "b",
+      "effects": [
+        {
+          "key": "blade.stamina_mult",
+          "value": 0.88,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_4a",
+      "tier": 4,
+      "side": "a",
+      "legacy": "blade_100",
+      "effects": [
+        {
+          "key": "blade.riposte_through_guard",
+          "value": 1.0,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_4b",
+      "tier": 4,
+      "side": "b",
+      "effects": [
+        {
+          "key": "blade.kill_stamina",
+          "value": 15.0,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_5a",
+      "tier": 5,
+      "side": "a",
+      "effects": [
+        {
+          "key": "blade.reach_add_m",
+          "value": 0.15,
+          "scope": "self"
+        },
+        {
+          "key": "blade.stamina_mult",
+          "value": 0.9,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_5b",
+      "tier": 5,
+      "side": "b",
+      "effects": [
+        {
+          "key": "blade.band_damage_mult",
+          "value": 1.15,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "blade_6a",
+      "tier": 6,
+      "side": "a",
+      "effects": [
+        {
+          "key": "blade.stagger_add_s",
+          "value": 0.3,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_6b",
+      "tier": 6,
+      "side": "b",
+      "effects": [
+        {
+          "key": "blade.guard_break",
+          "value": 1.0,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_7a",
+      "tier": 7,
+      "side": "a",
+      "effects": [
+        {
+          "key": "blade.poise_mult",
+          "value": 1.2,
+          "scope": "self"
+        },
+        {
+          "key": "blade.pierce_add",
+          "value": 0.08,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_7b",
+      "tier": 7,
+      "side": "b",
+      "effects": [
+        {
+          "key": "blade.riposte_window_add_s",
+          "value": 0.3,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_8a",
+      "tier": 8,
+      "side": "a",
+      "effects": [
+        {
+          "key": "blade.damage_mult",
+          "value": 1.1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_8b",
+      "tier": 8,
+      "side": "b",
+      "effects": [
+        {
+          "key": "blade.band_damage_mult",
+          "value": 1.12,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "blade_9a",
+      "tier": 9,
+      "side": "a",
+      "effects": [
+        {
+          "key": "blade.shove_m",
+          "value": 0.4,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_9b",
+      "tier": 9,
+      "side": "b",
+      "effects": [
+        {
+          "key": "blade.stamina_mult",
+          "value": 0.85,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_10a",
+      "tier": 10,
+      "side": "a",
+      "effects": [
+        {
+          "key": "blade.damage_mult",
+          "value": 1.12,
+          "scope": "self"
+        },
+        {
+          "key": "blade.stagger_add_s",
+          "value": 0.3,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_10b",
+      "tier": 10,
+      "side": "b",
+      "effects": [
+        {
+          "key": "blade.kill_stamina",
+          "value": 20.0,
+          "scope": "self"
+        },
+        {
+          "key": "blade.band_damage_mult",
+          "value": 1.1,
+          "scope": "band"
+        }
+      ]
+    }
+  ]
+}

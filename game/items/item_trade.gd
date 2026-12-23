@@ -133,7 +133,7 @@ func buy(it: ItemModel) -> Dictionary:
 	var me := int(ledger().slot_state(slot).get("person_id", 0))
 	it.owner_of_record = me
 	it.holder_id = me
-	it.record_event("traded", ledger().current_tick, ledger().current_year, me, "you", session.recorded_name(place), "Bought for %d coin" % cost)
+	it.record_event("traded", ledger().current_tick, ledger().current_year, me, "you", session.recorded_name(place), "Bought for %s" % VoiceWords.money(cost))
 	var r := PlayerGear.of(session, slot).take_new(it)
 	if tag.has("n"):
 		(rec["sold"] as Array).append(int(tag["n"]))

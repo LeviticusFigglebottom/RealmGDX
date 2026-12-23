@@ -147,28 +147,28 @@ const TABLET_SPECS := {
 		"title": "The Builder's Mirror Axiom",
 		"subtitle": "Reliquary Prism Geometry & Vault Sightlines",
 		"inscription": "\"Fire travels straight where masonry stands proud. From the southern bronze brazier, send the beam due North, deflect East past the corner column, then bend South onto the crimson wax clasp.\"",
-		"tactical_hint": "RELIQUARY HINT (Mechanism 4): Rotate bronze mirrors in 45° steps around pillars (1,1), (4,4), (5,3) & (7,1) to melt the wax seal at (4,6). Igniting the 4 Sunken Braziers grants +15% sightline each.",
+		"tactical_hint": "The mirrors: turn each a little at a time until the brazier's light falls on the red wax. Each brazier you light lets you see further.",
 	},
 	"song_of_five_flagstones": {
 		"numeral": "II",
 		"title": "Song of the Five Flagstones",
 		"subtitle": "Acoustic Bell Cadence & Coupled Rune Gears",
 		"inscription": "\"Strike the inlaid apron bells in ascending choir, whether by ear or by carved glyph crest. On the Rune Dial turret, outer teeth drive the middle ring and middle teeth drive the inner; align Outer first, then Middle, then Inner.\"",
-		"tactical_hint": "RELIQUARY HINT (Mechanisms 1 & 5): The 3-ring Rune Dial is lower-triangular — solve Outer -> Middle -> Inner in order. Every Acoustic Flagstone carries a G-33 visual glyph so silent delvers match the cadence cleanly.",
+		"tactical_hint": "The rune dial: set the outer ring first, then the middle, then the inner. The bell stones each carry a mark, so they can be read by eye as well as by ear.",
 	},
 	"oath_of_iron_warden": {
 		"numeral": "III",
 		"title": "Oath of the Iron Warden",
 		"subtitle": "Crypt Sentinel Halberd Cadence & Poise Discipline",
 		"inscription": "\"The Sentinel opens with a High Overhead sweep that yields to a crisp Timed Parry, leaving his stone cuirass staggered for a Riposte. Beware every fourth beat: his Unblockable Heavy shatters any raised shield and must be evaded by Sidestep Dodge.\"",
-		"tactical_hint": "WARDEN DUEL HINT: Timed Parry the opening HIGH [UP-TRI] sweep -> punish with Heavy Overhead Riposte (1.75x) -> Sidestep Dodge UNBLOCKABLE HEAVY [OCTAGON!]. Mix Ironbark Tincture here for +25 Poise.",
+		"tactical_hint": "The Warden: parry his high opening sweep and strike back hard while he staggers. Step aside from the heavy blow he cannot be stopped with. An ironbark tincture from the still steadies you.",
 	},
 	"seal_of_sunken_reliquary": {
 		"numeral": "IV",
 		"title": "Seal of the Sunken Reliquary",
 		"subtitle": "Counterweight Tolerance, Cistern Quench & Relics",
-		"inscription": "\"Load the counterweight arch to exactly 150 kg within five — beyond 175 kg the iron ratchet jams fast. Open the sluice valves to float the raft at 1400 mm and drown the 680°C oil grate at 500 mm, unsealing Saint Aldric's four sacred relics.\"",
-		"tactical_hint": "RELIQUARY HINT (Mechanisms 2 & 3): Hit 150 kg (±5 kg) on the Portcullis plates without crossing 175 kg. Transfer upper cistern water to float the raft (>= 1400 mm) and steam-quench the fire grate (>= 500 mm) for what the saint kept.",
+		"inscription": "\"Load the counterweight to 150 kg, give or take five; past 175 the iron ratchet jams. Open the sluices until the raft floats at the ledge and the water drowns the burning grate, and Saint Aldric's four relics are unsealed.\"",
+		"tactical_hint": "The portcullis wants 150 kg on its plates, give or take five, and jams past 175. Let the upper cistern's water down until the raft floats at the ledge and the grate is drowned. Behind it lies what the saint kept.",
 	},
 }
 
@@ -986,7 +986,7 @@ func action_font_offer_silver_coin(slot_id: int = -1) -> Dictionary:
 	_font_pulse_timer = 1.6
 
 	var tier_label := BLESSING_TIER_NAMES[tier]
-	var cap_txt := "%d copper into the spring. %s is on you." % [SILVER_OFFERING_PENCE, tier_label.get_slice(" (", 0)]
+	var cap_txt := "You drop %s into the spring. %s is on you." % [VoiceWords.money(SILVER_OFFERING_PENCE), tier_label.get_slice(" (", 0)]
 	prof["last_receipt_text"] = cap_txt
 	var au := _play_ui_cue(&"ui_coin_clink", sid, cap_txt, "Sanctified Font")
 	_sync_all_3d_visuals()
@@ -2025,7 +2025,7 @@ func _build_overlay_ui() -> void:
 	_pill_panel_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hdr.add_child(_pill_panel_status)
 
-	var close_btn := _make_action_button("CLOSE [ESC]", "BtnAlcoveClose", false)
+	var close_btn := _make_action_button("Close", "BtnAlcoveClose", false)
 	close_btn.pressed.connect(func() -> void: close_panel())
 	hdr.add_child(close_btn)
 
@@ -2535,7 +2535,7 @@ func _present_card(prof: Dictionary, vitals: Dictionary, read: Array, sight_pct:
 				{"k": "Your blade", "v": "blessed for %d blows" % int(prof.get("anointed_strikes_remaining", 0)) if bool(prof.get("blade_anointed", false)) else "plain steel"},
 				{"k": "Blessing", "v": BLESSING_TIER_NAMES[clampi(int(prof.get("blessing_tier", 0)), 0, 3)].get_slice(" (", 0)}]
 			choices = [{"id": "drink", "text": "Drink", "hint": "It mends you"}, {"id": "anoint", "text": "Dip your blade", "hint": "The edge bites deeper for a while"},
-				{"id": "offer", "text": "Give a silver coin", "hint": "The old custom, and the saints keep count",
+				{"id": "offer", "text": "Drop a coin in the spring (%s)" % VoiceWords.money(SILVER_OFFERING_PENCE), "hint": "The old custom, and the saints keep count",
 					"enabled": int(prof.get("silver_purse_pence", 0)) >= SILVER_OFFERING_PENCE}]
 		_:
 			var sp: Dictionary = TABLET_SPECS.get(active_tablet_id, TABLET_SPECS[TABLET_ORDER[0]]) as Dictionary

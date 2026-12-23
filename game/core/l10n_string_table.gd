@@ -1127,7 +1127,8 @@ func _format_with_diagnostics(
 			"slot_id": slot_id,
 			"missing": Array(res["missing"] as PackedStringArray),
 		})
-	return String(res["text"])
+	# An action marker ("[@interact]") reads as the slot's present key or pad button (InputPrompt).
+	return InputPrompt.fill(String(res["text"]), maxi(slot_id, 0))
 
 
 func _record_missing_key(key: String, slot_id: int) -> void:
@@ -1197,4 +1198,5 @@ static func _find_bbcode_tag_end(text: String, open_idx: int) -> int:
 		inner = inner.substr(1)
 	var eq := inner.find("=")
 	var tag := (inner.substr(0, eq) if eq >= 0 else inner).strip_edges().to_lower()
-	return close_idx if BBCODE_TAGS.has(tag) else -1
+	# An action marker ("[@interact]", InputPrompt) stays whole like a tag: it becomes a key when drawn.
+	return close_idx if BBCODE_TAGS.has(tag) or (tag.begins_with("@") and tag.length() > 1) else -1

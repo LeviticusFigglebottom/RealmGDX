@@ -1,0 +1,27 @@
+{
+  "format": "realm-theme-words/1",
+  "schema_version": 1,
+  "theme": "prehistoric",
+  "doc": "The theme's words for the valley's hand-made town (ThemeData.word): each key replaces the default text where the town shows it (cards, prompts); a key left out keeps the default text.",
+  "words": {
+    "prompt.flagon_door": "Go in to the long hearth",
+    "prompt.board": "Read the speaking stone",
+    "prompt.granary": "The drying racks",
+    "prompt.stall": "Trade at the trading ground",
+    "prompt.stall_shut": "Look over the trading mat",
+    "board.title": "The Speaking Stone",
+    "board.body": "Marks are scratched one over another, the newest still pale.",
+    "board.empty": "Old marks, weathered smooth. Nobody is asking for help today.",
+    "granary.title": "The Drying Racks",
+    "granary.body": "Strips of smoked meat and fish hang row on row under the hide roof. Old Ukko keeps watch over them.",
+    "granary.burned": "Charred poles stand over a floor of ash. The smell of burnt meat hangs over the camp.",
+    "granary.deliver": "Hang your food on the racks",
+    "granary.burn": "Set the racks alight",
+    "stall.title": "%s's Trading Mat",
+    "stall.place": "The trading ground",
+    "stall.body": "%s is busy with another trader. Hides and flint lie within easy reach.",
+    "stall.buy": "Trade for a measure of food",
+    "stall.buy_hint": "Goods for goods, at today's worth.",
+    "stall.buy_offer": "Worth %s today. What you carry is worth %d."
+  }
+}

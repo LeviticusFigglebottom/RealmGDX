@@ -1,0 +1,123 @@
+{
+ "id": "stable",
+ "doc": "Livery stable and horse-yard: stalls, a hayloft, a farrier's corner and a paddock where the town's racing is argued over. Feeds, grooms and rests a traveller's beast (hiring a mount is the mounts' business, not this card's). Buys grain for fodder and timber for the stalls.",
+ "types": ["posting_house", "barn", "caravanserai", "stabbur"],
+ "frontage": true,
+ "districts": ["market", "garrison", "works"],
+ "tier_min": "village",
+ "rarity": 0.3,
+ "needs": {"trades_any": ["grain", "trade", "timber"]},
+ "why": "{town} stands where the roads cross, and every rider needs a stall and a feed.",
+ "words": {
+  "noun": "livery stable",
+  "verb": "Visit",
+  "names": ["{owner}'s Livery", "The Horseshoe Yard", "The Hay and Halter", "{owner}'s Stables", "The Painted Mare", "The Posting Yard"],
+  "greet": ["\"Watch where you step. No, the other place.\"", "\"Oats, hay, a stall and a rub-down. Your beast'll thank you, even if you won't.\"", "\"That one bites. That one kicks. That one's mine, and she does both.\"", "\"Race on the green at four. Wagers with the boy, not with me.\""],
+  "crisis": {
+   "siege": "\"They've taken the horses for the walls. And the hay for the horses. And me for the hay.\"",
+   "fire": "\"We got the horses out. The loft's ash. Fodder's dear now.\"",
+   "plague": "\"Horses don't catch it. Folk do. Leave the beast and go.\"",
+   "famine": "\"People are eating the oats. I don't blame them.\"",
+   "war": "\"Requisitioned, every one with four legs. I'm feeding the lame ones.\"",
+   "unrest": "\"Gate's locked at dark. Anyone after the horses meets the dogs.\""
+  }
+ },
+ "staff": [
+  {"role": "stablemaster", "shift": "day", "n": 1},
+  {"role": "groom", "shift": "day", "n": [1, 3]},
+  {"role": "farrier", "shift": "day", "n": [0, 1]},
+  {"role": "night ostler", "shift": "night", "n": 1}
+ ],
+ "hours": {"open": 5, "close": 22},
+ "stock": [
+  {"id": "oat_feed", "words": "a nosebag of oats for your beast", "price": 3, "qty": [10, 24], "use": {"buff": {"id": "beast_fed", "label": "Your beast is well fed", "hours": 12}}},
+  {"id": "groom_full", "words": "a full grooming: curry, brush, hooves picked", "price": 5, "qty": [4, 10], "use": {"buff": {"id": "beast_groomed", "label": "Your beast is groomed and gleaming", "hours": 24}}},
+  {"id": "stall_night", "words": "a stall for the night with straw and water", "price": 4, "qty": [4, 12], "use": {"buff": {"id": "beast_stabled", "label": "Your beast is stabled", "hours": 12}}},
+  {"id": "new_shoes", "words": "four new shoes from the farrier", "price": 12, "qty": [2, 6], "use": {"buff": {"id": "beast_shod", "label": "Freshly shod", "hours": 168}}},
+  {"id": "hay_bale", "words": "a bale of hay", "price": 15, "qty": [4, 12], "use": {"good": ["grain", 1]}},
+  {"id": "saddle_oil", "words": "a pot of neatsfoot oil for the tack", "price": 4, "qty": [3, 8], "use": {"keep": "saddle_oil"}}
+ ],
+ "buys": ["grain", "timber"],
+ "buy_bp": 9000,
+ "till": [100, 220, 450, 900],
+ "acts": [
+  {
+   "id": "race_bet",
+   "label": "Wager on the four o'clock race (5 copper)",
+   "hint": "Three nags, one green, the whole town shouting. Back the grey at two to one. Or don't.",
+   "cost": 5,
+   "chance": {"p": 0.33, "friend_bp": 0, "busy_bp": 0,
+    "win": [{"coin": 12}, {"fame": 1}],
+    "lose": [],
+    "win_text": "The grey comes up on the inside and wins by a nose. The stable boy pays out with a sniff.",
+    "lose_text": "The grey stops to eat a hedge. The chestnut wins. Everyone else knew it would."}
+  },
+  {
+   "id": "ride_the_unbroken",
+   "label": "Try to sit the unbroken colt",
+   "hint": "Nobody's stayed on Thunder for a count of ten. Do it and the stablemaster gives you a week's feed free and your name on the beam.",
+   "once_per_day": true,
+   "chance": {"p": 0.3, "friend_bp": 20,
+    "win": [{"fame": 4}, {"buff": {"id": "beast_fed", "label": "A week's feed, free", "hours": 168}}, {"friend": 4}],
+    "lose": [{"tire": 40.0}, {"fame": -1}],
+    "win_text": "...eight, nine, TEN! Thunder stops, snorts, and noses your pocket for an apple. The grooms carve your name on the beam.",
+    "lose_text": "You fly over the rail and land in the muck heap. The colt looks pleased with himself."}
+  },
+  {
+   "id": "muck_out",
+   "label": "Muck out the stalls for an hour",
+   "hint": "Honest, smelly work. A few coppers, and your own beast fed free.",
+   "once_per_day": true,
+   "effects": [{"coin": 4}, {"buff": {"id": "beast_fed", "label": "Your beast is fed, free", "hours": 12}}, {"friend": 3}, {"tire": 55.0}],
+   "text": "Fork, barrow, fork, barrow. Four copper, and your beast's nosebag filled."
+  }
+ ],
+ "thief": {
+  "id": "steal_tack",
+  "label": "Make off with a good bridle from the tack room",
+  "hint": "The tack room is round the back. The night ostler sleeps in it.",
+  "chance": {"p": 0.45, "friend_bp": 0, "busy_bp": 1000,
+   "win": [{"keep": "bridle"}],
+   "lose": [{"friend": -45}, {"law": "Theft"}, {"fame": -3}],
+   "win_text": "A silver-studded bridle over your shoulder, and out by the muck gate.",
+   "lose_text": "A pitchfork at your back. \"Horse thieves we hang. Tack thieves we just beat. Your choice.\""}
+ },
+ "lord": {
+  "id": "purveyance",
+  "label": "Claim purveyance: fodder for your horses, unpaid",
+  "hint": "A lord's ancient right to feed their beasts at the town's cost.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [{"buff": {"id": "beast_fed", "label": "Fed by purveyance", "hours": 48}}, {"till_take": 0.15}, {"friend": -10}, {"standing": "Threaten"}],
+  "text": "Your grooms load oats and hay. The stablemaster chalks it on the wall with all the others."
+ },
+ "friend": {
+  "id": "best_stall",
+  "label": "Ask for the best box stall and a hot mash",
+  "hint": "For a friend: the corner box, deep straw, bran mash with linseed.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [{"buff": {"id": "beast_stabled", "label": "The best box in the yard", "hours": 24}}, {"buff": {"id": "beast_groomed", "label": "Groomed by the master", "hours": 48}}, {"rumour": true}],
+  "text": "\"Leave it to me.\" While the mash cooks, the stablemaster tells you who rode in late last night, and from where."
+ },
+ "wealth": [
+  {"price_bp": 9000, "stock_bp": 8000, "drop": ["new_shoes", "saddle_oil"]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 12000, "stock_bp": 12000, "add": [{"id": "horse_bath", "words": "a wash and plaited mane for your beast", "price": 8, "qty": [2, 6], "use": {"buff": {"id": "beast_groomed", "label": "Washed and plaited", "hours": 48}, "fame": 1}}]},
+  {"price_bp": 14000, "stock_bp": 12000, "drop": ["hay_bale"], "add": [{"id": "barding_polish", "words": "a caparison brushed and a bridle polished", "price": 20, "qty": [1, 4], "use": {"buff": {"id": "beast_groomed", "label": "Turned out like a lord's horse", "hours": 72}, "fame": 2}}]}
+ ],
+ "culture": {
+  "steppe_riders": {"price_bp": 9000, "stock_bp": 14000, "add": [{"id": "mare_milk", "words": "a bowl of mare's milk", "price": 2, "qty": [6, 14], "use": {"drink": 40.0}}], "words": {"greet": ["\"A man without a horse is a man waiting to die. Let me see her teeth.\"", "\"Race at sundown. We bet sheep. You can bet copper.\""]}},
+  "norse": {"add": [{"id": "pony_feed", "words": "a nosebag of seaweed and oats for a hill pony", "price": 2, "qty": [8, 20], "use": {"buff": {"id": "beast_fed", "label": "Pony fed on seaweed and oats", "hours": 12}}}], "words": {"greet": ["\"Small horses, big hearts. They'll climb what yours can't.\""]}},
+  "anglo": {"words": {"greet": ["\"Stalls, straw, a farrier on Tuesdays. Race on the green every market day.\""]}},
+  "fey": {"add": [{"id": "moonmane_brush", "words": "a brushing with a moon-silver comb", "price": 10, "qty": [1, 3], "use": {"buff": {"id": "beast_groomed", "label": "A mane that shines in the dark", "hours": 72}}}]}
+ },
+ "crisis": {
+  "siege": {"price_bp": 18000, "stock_bp": 4000, "drop": ["hay_bale"]},
+  "fire": {"price_bp": 13000, "stock_bp": 5000},
+  "plague": {"hours": {"open": 7, "close": 18}},
+  "famine": {"price_bp": 16000, "stock_bp": 5000, "drop": ["hay_bale", "oat_feed"]},
+  "war": {"price_bp": 14000, "stock_bp": 5000},
+  "unrest": {"hours": {"open": 7, "close": 19}}
+ }
+}

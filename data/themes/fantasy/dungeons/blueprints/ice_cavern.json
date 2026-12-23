@@ -1,0 +1,3361 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "ice_cavern",
+ "props": {
+  "ice_icicle_curtain": {
+   "size": [
+    3.0,
+    0.4,
+    2.6
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "ice_rubble": {
+   "size": [
+    2.0,
+    1.4,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "ice_frozen_figure": {
+   "size": [
+    1.0,
+    1.0,
+    2.0
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "ice_frozen_lake": {
+   "size": [
+    6.0,
+    6.0,
+    0.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "ice_ship_hull": {
+   "size": [
+    5.0,
+    3.0,
+    3.0
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": true
+  }
+ },
+ "programme": {
+  "built_for": "meltwater under a glacier, running for a thousand winters: blue halls that groan as the ice moves, and keep what falls in",
+  "rooms": [
+   {
+    "purpose": "glacier_snout",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "frozen_lake",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "hall"
+    ]
+   },
+   {
+    "purpose": "blue_ice_hall",
+    "count": [
+     1,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "icicle_gallery",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "frozen_fall",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "room",
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "crevasse_cave",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "meltwater_pool",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "frost_pocket",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "frozen_cache",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "deep",
+    "roles": [
+     "reward"
+    ]
+   },
+   {
+    "purpose": "expedition_camp",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "key",
+     "room"
+    ]
+   },
+   {
+    "purpose": "ice_dam",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "lever"
+    ]
+   },
+   {
+    "purpose": "glacier_heart",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "boss"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "ice_tomb",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "secret"
+    ]
+   },
+   {
+    "purpose": "ice_ramp",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "crevasse_drop",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "ice_bound_ship",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "set_piece"
+    ]
+   }
+  ],
+  "near": [
+   [
+    "expedition_camp",
+    "frozen_cache"
+   ],
+   [
+    "ice_dam",
+    "meltwater_pool"
+   ],
+   [
+    "frost_pocket",
+    "blue_ice_hall"
+   ]
+  ],
+  "far": [
+   [
+    "glacier_heart",
+    "glacier_snout"
+   ],
+   [
+    "ice_tomb",
+    "glacier_snout"
+   ]
+  ],
+  "reuse": {
+   "beasts": {
+    "blue_ice_hall": "frozen_den",
+    "expedition_camp": "picked_camp"
+   }
+  }
+ },
+ "blueprints": [
+  {
+   "id": "ice_glacier_snout",
+   "kinds": [
+    "ice_cavern"
+   ],
+   "purposes": [
+    "glacier_snout"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "ice_column",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "ice_rubble",
+     "at": "wall",
+     "min_side": 11.0
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      1.0
+     ],
+     "kind": "daylight_mouth",
+     "h": 3.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "meltwater_tracks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ice_icicle_curtain"
+     ],
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "frost_folk": {
+      "add": [
+       {
+        "prop": "ice_column",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "The snout of the glacier: a blue arch, meltwater running out under it, the cold like a hand on the face."
+  },
+  {
+   "id": "ice_frozen_lake",
+   "kinds": [
+    "ice_cavern"
+   ],
+   "purposes": [
+    "frozen_lake"
+   ],
+   "roles": [
+    "hall"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     16
+    ],
+    "d": [
+     9,
+     16
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "ice_column",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "ice_column",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "ice_frozen_lake",
+     "at": [
+      0.5,
+      0.5
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "shape_under_ice"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ice_icicle_curtain"
+     ],
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "frost_folk": {
+      "add": [
+       {
+        "prop": "ice_column",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "The frozen lake: a floor of black ice you can see down into, something large and still a long way under."
+  },
+  {
+   "id": "ice_blue_ice_hall",
+   "kinds": [
+    "ice_cavern"
+   ],
+   "purposes": [
+    "blue_ice_hall"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "ice_column",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "ice_column",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "ice_icicle_curtain",
+     "at": "wall"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.1,
+      0.5
+     ],
+     "kind": "crystal",
+     "h": 1.2
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "stones_in_ice"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ice_icicle_curtain"
+     ],
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "frost_folk": {
+      "add": [
+       {
+        "prop": "ice_column",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A hall of blue ice, light from nowhere, the walls clear enough to see stones frozen in them a man's length deep."
+  },
+  {
+   "id": "ice_icicle_gallery",
+   "kinds": [
+    "ice_cavern"
+   ],
+   "purposes": [
+    "icicle_gallery"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "ice_icicle_curtain",
+     "at": "wall"
+    },
+    {
+     "prop": "ice_icicle_curtain",
+     "at": "wall"
+    },
+    {
+     "prop": "ice_rubble",
+     "at": "wall",
+     "min_side": 11.0
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "broken_icicles"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ice_icicle_curtain"
+     ],
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "frost_folk": {
+      "add": [
+       {
+        "prop": "ice_column",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A gallery hung with icicles as long as spears; a shout brings them down."
+  },
+  {
+   "id": "ice_frozen_fall",
+   "kinds": [
+    "ice_cavern"
+   ],
+   "purposes": [
+    "frozen_fall"
+   ],
+   "roles": [
+    "room",
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "ice_column",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "ice_column",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "ice_column",
+     "at": "wall",
+     "min_side": 10.0
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "frozen_spray"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ice_icicle_curtain"
+     ],
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "frost_folk": {
+      "add": [
+       {
+        "prop": "ice_column",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A waterfall frozen in mid-fall, a ladder of ice up the side of it."
+  },
+  {
+   "id": "ice_crevasse_cave",
+   "kinds": [
+    "ice_cavern"
+   ],
+   "purposes": [
+    "crevasse_cave"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "ice_rubble",
+     "at": "wall",
+     "min_side": 11.0
+    },
+    {
+     "prop": "ice_column",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "bridge_deck",
+     "at": [
+      0.5,
+      0.5
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "snow_bridge"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ice_icicle_curtain"
+     ],
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "frost_folk": {
+      "add": [
+       {
+        "prop": "ice_column",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A cave split by a crevasse, a snow bridge over it that has held so far."
+  },
+  {
+   "id": "ice_meltwater_pool",
+   "kinds": [
+    "ice_cavern"
+   ],
+   "purposes": [
+    "meltwater_pool"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "ice_column",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "pool",
+     "at": [
+      0.5,
+      0.4
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "coins_in_pool"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ice_icicle_curtain"
+     ],
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "frost_folk": {
+      "add": [
+       {
+        "prop": "ice_column",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A pool of meltwater so cold it smokes, clear to the bottom, coins on the bottom."
+  },
+  {
+   "id": "ice_frost_pocket",
+   "kinds": [
+    "ice_cavern"
+   ],
+   "purposes": [
+    "frost_pocket"
+   ],
+   "roles": [
+    "side"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "ice_column",
+     "at": "wall"
+    },
+    {
+     "prop": "ice_rubble",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "frost_flower"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "frost_feathers"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ice_icicle_curtain"
+     ],
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "frost_folk": {
+      "add": [
+       {
+        "prop": "ice_column",
+        "at": "wall"
+       },
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A pocket in the ice where the frost grows in feathers on every surface."
+  },
+  {
+   "id": "ice_frozen_cache",
+   "kinds": [
+    "ice_cavern"
+   ],
+   "purposes": [
+    "frozen_cache"
+   ],
+   "roles": [
+    "reward"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "chest",
+     "at": "wall"
+    },
+    {
+     "prop": "sack_pile",
+     "at": "wall"
+    },
+    {
+     "prop": "ice_rubble",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "frozen_sledge"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "sledge_runner"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ice_icicle_curtain"
+     ],
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "frost_folk": {
+      "add": [
+       {
+        "prop": "ice_column",
+        "at": "wall"
+       },
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A cache frozen into the wall: a sledge, a chest, a bundle of furs, to be cut out with patience."
+  },
+  {
+   "id": "ice_expedition_camp",
+   "kinds": [
+    "ice_cavern"
+   ],
+   "purposes": [
+    "expedition_camp"
+   ],
+   "roles": [
+    "key",
+    "room"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "bedroll",
+     "at": "wall"
+    },
+    {
+     "prop": "table",
+     "at": "wall"
+    },
+    {
+     "prop": "sack_pile",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "key"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "expedition_journal"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ice_icicle_curtain"
+     ],
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "frost_folk": {
+      "add": [
+       {
+        "prop": "ice_column",
+        "at": "wall"
+       },
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The expedition's last camp: a tent frozen stiff, a stove, a journal, the key to their sealed chest round the leader's neck."
+  },
+  {
+   "id": "ice_dam",
+   "kinds": [
+    "ice_cavern"
+   ],
+   "purposes": [
+    "ice_dam"
+   ],
+   "roles": [
+    "lever"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "ice_column",
+     "at": "wall"
+    },
+    {
+     "prop": "lever",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "wedge_crack"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ice_icicle_curtain"
+     ],
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "frost_folk": {
+      "add": [
+       {
+        "prop": "ice_column",
+        "at": "wall"
+       },
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A dam of ice holding back a pool; one wedge under it and a pick will let it go."
+  },
+  {
+   "id": "ice_glacier_heart",
+   "kinds": [
+    "ice_cavern"
+   ],
+   "purposes": [
+    "glacier_heart"
+   ],
+   "roles": [
+    "boss"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     18
+    ],
+    "d": [
+     13,
+     18
+    ],
+    "h": [
+     4.5,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "ice_column",
+     "at": "wall",
+     "min_side": 14.0
+    },
+    {
+     "prop": "ice_column",
+     "at": "wall",
+     "min_side": 14.0
+    },
+    {
+     "prop": "ice_frozen_figure",
+     "at": "wall",
+     "min_side": 14.0
+    },
+    {
+     "prop": "ice_rubble",
+     "at": "wall",
+     "min_side": 15.0
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "kind": "crystal",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "ice_heart"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "old_dark_ice"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ice_icicle_curtain"
+     ],
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall",
+       "min_side": 15.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "frost_folk": {
+      "add": [
+       {
+        "prop": "ice_column",
+        "at": "wall",
+        "min_side": 14.0
+       },
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall",
+        "min_side": 14.0
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 14.5
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall",
+        "min_side": 14.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 14.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall",
+       "min_side": 15.0
+      }
+     ]
+    }
+   ],
+   "doc": "The heart of the glacier: a cathedral of blue ice round a pillar of old dark ice, and what sleeps against it."
+  },
+  {
+   "id": "ice_tomb",
+   "kinds": [
+    "ice_cavern"
+   ],
+   "purposes": [
+    "ice_tomb"
+   ],
+   "roles": [
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     5,
+     8
+    ],
+    "d": [
+     8,
+     12
+    ],
+    "h": [
+     3.0,
+     3.8
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "ice_frozen_figure",
+     "at": "wall"
+    },
+    {
+     "prop": "chest",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "frozen_sword"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "figure_in_ice"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ice_icicle_curtain"
+     ],
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "frost_folk": {
+      "add": [
+       {
+        "prop": "ice_column",
+        "at": "wall"
+       },
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A tomb in the ice: a warrior of some people nobody knows, frozen standing, sword in hand."
+  },
+  {
+   "id": "ice_ramps",
+   "kinds": [
+    "ice_cavern"
+   ],
+   "purposes": [
+    "ice_ramp",
+    "crevasse_drop"
+   ],
+   "roles": [
+    "stair_up",
+    "stair_down"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "ice_column",
+     "at": "wall",
+     "min_side": 10.0
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "axe_steps"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ice_icicle_curtain"
+     ],
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "frost_folk": {
+      "add": [
+       {
+        "prop": "ice_column",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A ramp of ice between the cavern's levels, cut with steps by someone with an axe and patience."
+  },
+  {
+   "id": "ice_bound_ship",
+   "kinds": [
+    "ice_cavern"
+   ],
+   "purposes": [
+    "ice_bound_ship"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     16
+    ],
+    "d": [
+     9,
+     16
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "ice_ship_hull",
+     "at": "wall",
+     "min_side": 14.0
+    },
+    {
+     "prop": "ice_rubble",
+     "at": "wall",
+     "min_side": 11.0
+    },
+    {
+     "prop": "barrel",
+     "at": "wall",
+     "min_side": 9.5
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "ships_name"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ice_icicle_curtain"
+     ],
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "frost_folk": {
+      "add": [
+       {
+        "prop": "ice_column",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "ice_frozen_figure",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ice_rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A ship in the ice, masts and all, nowhere near the sea: the glacier carried it here from a coast it has long since left."
+  }
+ ]
+}

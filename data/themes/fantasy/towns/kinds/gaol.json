@@ -1,0 +1,433 @@
+{
+ "id": "gaol",
+ "doc": "The town's cells: a gaoler who never sleeps, turnkeys on shifts, debtors and drunks and the odd real villain. Prisoners talk, for a price.",
+ "types": [
+  "gaol",
+  "lockup",
+  "watch_house"
+ ],
+ "frontage": true,
+ "districts": [
+  "garrison",
+  "slum",
+  "market"
+ ],
+ "tier_min": "town",
+ "needs": {},
+ "why": "{town} needs somewhere to keep the folk it cannot yet hang or forgive.",
+ "words": {
+  "noun": "gaol",
+  "verb": "Visit",
+  "names": [
+   "The {town} Clink",
+   "{owner}'s Lockhouse",
+   "The Stone Jug",
+   "The Debtors' Hole",
+   "The Keys of {town}"
+  ],
+  "greet": [
+   "\"Visiting hours are whenever I say. What do you want?\"",
+   "\"Mind the drunk in cell two, he bites.\"",
+   "\"Here to see someone, or here to stay? I've a bed free.\""
+  ],
+  "crisis": {
+   "siege": "\"Cells full of spies, or folk who looked like spies. No visitors near the wall side.\"",
+   "fire": "\"We had to move them all to the yard. Nobody's escaped. Yet.\"",
+   "plague": "\"Gaol fever in the lower cells. Visit through the grate or not at all.\"",
+   "famine": "\"Bread and water's a luxury now. They're on water.\"",
+   "war": "\"Prisoners of war in the long cell. Don't talk to the tall one.\"",
+   "unrest": "\"Every cell full since the riots. The magistrate's working nights.\""
+  }
+ },
+ "staff": [
+  {
+   "role": "gaoler",
+   "shift": "always",
+   "n": 1
+  },
+  {
+   "role": "turnkey",
+   "shift": "day",
+   "n": 1
+  },
+  {
+   "role": "turnkey",
+   "shift": "night",
+   "n": 1
+  },
+  {
+   "role": "gaol cook",
+   "shift": "day",
+   "n": [
+    0,
+    1
+   ]
+  }
+ ],
+ "hours": {
+  "open": 0,
+  "close": 24
+ },
+ "stock": [
+  {
+   "id": "prison_gruel",
+   "words": "a bowl of prison gruel",
+   "price": 1,
+   "qty": [
+    6,
+    14
+   ],
+   "use": {
+    "eat": {
+     "nutrition": 15.0
+    }
+   }
+  },
+  {
+   "id": "confiscated_knife",
+   "words": "a confiscated knife, no questions",
+   "price": 12,
+   "qty": [
+    0,
+    3
+   ],
+   "use": {
+    "good": [
+     "tools_weapons",
+     0
+    ],
+    "keep": "confiscated_knife"
+   }
+  },
+  {
+   "id": "manacles",
+   "words": "a pair of old manacles",
+   "price": 18,
+   "qty": [
+    1,
+    3
+   ],
+   "use": {
+    "good": [
+     "iron",
+     0
+    ],
+    "keep": "manacles"
+   }
+  }
+ ],
+ "buys": [
+  "grain",
+  "iron"
+ ],
+ "buy_bp": 8000,
+ "till": [
+  60,
+  150,
+  300,
+  600
+ ],
+ "acts": [
+  {
+   "id": "prisoner_secret",
+   "label": "Slip the gaoler a coin to speak with a prisoner (6 copper)",
+   "hint": "The man in cell four says he knows where the toll money went. Prisoners lie, but not always.",
+   "cost": 6,
+   "once_per_day": true,
+   "open_only": false,
+   "chance": {
+    "p": 0.6,
+    "friend_bp": 30,
+    "win": [
+     {
+      "rumour": true
+     },
+     {
+      "rumour": true
+     }
+    ],
+    "lose": [
+     {
+      "toast": "The prisoner spins you a tale about a dragon and asks for your boots."
+     }
+    ],
+    "win_text": "Through the bars, a whisper: names, places, and a grudge worth knowing about.",
+    "lose_text": "He laughs and rolls over. The gaoler keeps your coin."
+   }
+  },
+  {
+   "id": "pay_bail",
+   "label": "Pay a debtor's bail (20 copper)",
+   "hint": "A cobbler is locked up for owing nineteen copper. Pay it and his family will bless your name.",
+   "cost": 20,
+   "once_per_day": true,
+   "effects": [
+    {
+     "standing": "Free"
+    },
+    {
+     "fame": 3
+    },
+    {
+     "friend": 2
+    }
+   ],
+   "text": "The cobbler blinks into the daylight. By evening his wife has told the whole street what you did."
+  },
+  {
+   "id": "night_shift",
+   "label": "Sit the night shift for the gaoler",
+   "hint": "Keep the lamp lit and the keys on your belt. Dull, unless someone tries the door.",
+   "once_per_day": true,
+   "open_only": false,
+   "chance": {
+    "p": 0.75,
+    "friend_bp": 20,
+    "win": [
+     {
+      "coin": 10
+     },
+     {
+      "tire": 240.0
+     },
+     {
+      "friend": 3
+     }
+    ],
+    "lose": [
+     {
+      "coin": 10
+     },
+     {
+      "tire": 300.0
+     },
+     {
+      "fame": 2
+     },
+     {
+      "rumour": true
+     }
+    ],
+    "win_text": "A long, quiet night of snoring and dripping water. Ten copper in the morning.",
+    "lose_text": "At the third bell someone tries the yard door. You shout, they run, and the gaoler tells everyone at breakfast."
+   }
+  }
+ ],
+ "thief": {
+  "id": "break_out",
+  "label": "Lift the keys and spring a prisoner",
+  "hint": "A friend of a friend is in cell six. Easier when the night turnkey dozes. Get caught and you take the cell yourself.",
+  "chance": {
+   "p": 0.3,
+   "friend_bp": 0,
+   "busy_bp": -1000,
+   "win": [
+    {
+     "standing": "Free"
+    },
+    {
+     "rumour": true
+    },
+    {
+     "coin": 15
+    }
+   ],
+   "lose": [
+    {
+     "friend": -60
+    },
+    {
+     "law": "Free"
+    },
+    {
+     "law": "Trespass"
+    },
+    {
+     "fame": -5
+    }
+   ],
+   "win_text": "The key turns without a squeak. Your man is over the wall by dawn, and he paid in advance.",
+   "lose_text": "The turnkey wasn't asleep. \"Well, well. Cell seven's free.\""
+  }
+ },
+ "lord": {
+  "id": "inspect_cells",
+  "label": "Inspect the cells and pardon the petty debtors",
+  "hint": "Your right as lord: open a few doors. The town loves a merciful lord; the creditors less so.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [
+   {
+    "standing": "Free"
+   },
+   {
+    "fame": 4
+   },
+   {
+    "friend": -4
+   }
+  ],
+  "text": "Three debtors and a drunk walk free in your name. The gaoler crosses them off with a sigh."
+ },
+ "friend": {
+  "id": "gaolers_tip",
+  "label": "Ask the gaoler who's been brought in this week",
+  "hint": "Friends of the gaoler hear who has been arrested before their families do.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "open_only": false,
+  "effects": [
+   {
+    "rumour": true
+   },
+   {
+    "eat": {
+     "nutrition": 20.0
+    }
+   }
+  ],
+  "text": "\"Sit, have some of my supper.\" Between mouthfuls the gaoler names names."
+ },
+ "wealth": [
+  {
+   "price_bp": 10000,
+   "stock_bp": 7000,
+   "drop": [
+    "manacles"
+   ]
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 11000,
+   "stock_bp": 11000,
+   "add": [
+    {
+     "id": "visitors_wine",
+     "words": "a cup of the gaoler's own wine",
+     "price": 5,
+     "qty": [
+      2,
+      6
+     ],
+     "use": {
+      "drink": 25.0
+     }
+    }
+   ]
+  },
+  {
+   "price_bp": 12500,
+   "stock_bp": 12000,
+   "add": [
+    {
+     "id": "visitors_wine",
+     "words": "a cup of the gaoler's own wine",
+     "price": 5,
+     "qty": [
+      2,
+      6
+     ],
+     "use": {
+      "drink": 25.0
+     }
+    },
+    {
+     "id": "private_cell_night",
+     "words": "a night in the clean cell (no questions)",
+     "price": 10,
+     "qty": [
+      1,
+      2
+     ],
+     "use": {
+      "sleep": true
+     }
+    }
+   ]
+  }
+ ],
+ "culture": {
+  "anglo": {
+   "words": {
+    "greet": [
+     "\"Debtor, drunk, or poacher? I've got all three this week.\"",
+     "\"Mind the stocks on your way in. Mind the stocks on your way out.\""
+    ]
+   }
+  },
+  "norse": {
+   "words": {
+    "greet": [
+     "\"Outlaws wait here for the thing. Most of them would rather the sea.\""
+    ]
+   },
+   "add": [
+    {
+     "id": "thrall_collar",
+     "words": "an old iron thrall-collar",
+     "price": 14,
+     "qty": [
+      0,
+      2
+     ],
+     "use": {
+      "good": [
+       "iron",
+       0
+      ],
+      "keep": "thrall_collar"
+     }
+    }
+   ]
+  },
+  "latin": {
+   "price_bp": 11000,
+   "words": {
+    "greet": [
+     "\"The carcer is no place for citizens. Are you a citizen?\""
+    ]
+   }
+  },
+  "steppe_riders": {
+   "words": {
+    "greet": [
+     "\"No walls on the steppe. We had to learn what a cell is for.\""
+    ]
+   },
+   "drop": [
+    "manacles"
+   ]
+  }
+ },
+ "crisis": {
+  "siege": {
+   "price_bp": 13000,
+   "stock_bp": 6000
+  },
+  "fire": {
+   "stock_bp": 6000
+  },
+  "plague": {
+   "drop": [
+    "prison_gruel"
+   ]
+  },
+  "famine": {
+   "price_bp": 15000,
+   "stock_bp": 5000,
+   "drop": [
+    "prison_gruel"
+   ]
+  },
+  "war": {
+   "stock_bp": 13000
+  },
+  "unrest": {
+   "price_bp": 12000
+  }
+ },
+ "rarity": 0.4
+}

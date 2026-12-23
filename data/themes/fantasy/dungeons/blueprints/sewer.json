@@ -1,0 +1,5441 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "sewer",
+ "programme": {
+  "built_for": "a city's works, to carry its water and filth to the river",
+  "rooms": [
+   {
+    "purpose": "street_grate",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "channel_junction",
+    "count": [
+     2,
+     12
+    ],
+    "zone": "any",
+    "roles": [
+     "junction"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "silt_trap",
+    "count": [
+     0,
+     6
+    ],
+    "zone": "any",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "storm_drain",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "entry",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "maintenance_room",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "entry",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "tool_store",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "entry",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "sluice_keepers_room",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "key"
+    ]
+   },
+   {
+    "purpose": "keepers_bunkroom",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "sluice_gate",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "lever"
+    ]
+   },
+   {
+    "purpose": "cistern",
+    "count": [
+     1,
+     4
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "overflow_chamber",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "outfall",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "smugglers_dock",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "smugglers_cache",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "reward"
+    ]
+   },
+   {
+    "purpose": "rat_court",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "old_crypt_breach",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "secret"
+    ]
+   },
+   {
+    "purpose": "ladder_up",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "stair_up"
+    ]
+   },
+   {
+    "purpose": "deep_drain",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "great_cistern",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "boss"
+    ],
+    "required": true
+   }
+  ],
+  "near": [
+   [
+    "maintenance_room",
+    "street_grate"
+   ],
+   [
+    "tool_store",
+    "maintenance_room"
+   ],
+   [
+    "keepers_bunkroom",
+    "sluice_keepers_room"
+   ],
+   [
+    "sluice_gate",
+    "sluice_keepers_room"
+   ],
+   [
+    "silt_trap",
+    "channel_junction"
+   ],
+   [
+    "cistern",
+    "channel_junction"
+   ],
+   [
+    "overflow_chamber",
+    "cistern"
+   ],
+   [
+    "storm_drain",
+    "street_grate"
+   ],
+   [
+    "outfall",
+    "overflow_chamber"
+   ],
+   [
+    "smugglers_cache",
+    "smugglers_dock"
+   ],
+   [
+    "smugglers_dock",
+    "outfall"
+   ],
+   [
+    "sluice_gate",
+    "great_cistern"
+   ]
+  ],
+  "far": [
+   [
+    "smugglers_cache",
+    "street_grate"
+   ],
+   [
+    "old_crypt_breach",
+    "street_grate"
+   ],
+   [
+    "outfall",
+    "street_grate"
+   ],
+   [
+    "rat_court",
+    "sluice_keepers_room"
+   ],
+   [
+    "smugglers_dock",
+    "sluice_keepers_room"
+   ]
+  ],
+  "reuse": {
+   "vermin": {
+    "great_cistern": "rat_kings_court",
+    "silt_trap": "nest",
+    "maintenance_room": "nest",
+    "channel_junction": "runs"
+   },
+   "smugglers": {
+    "maintenance_room": "stash_room",
+    "outfall": "landing",
+    "sluice_keepers_room": "lookout",
+    "smugglers_cache": "stash",
+    "channel_junction": "toll_point"
+   },
+   "cult": {
+    "old_crypt_breach": "shrine",
+    "overflow_chamber": "rite_hall"
+   },
+   "beasts": {
+    "cistern": "lair",
+    "storm_drain": "den",
+    "great_cistern": "lair"
+   }
+  }
+ },
+ "props": {
+  "channel_trough": {
+   "size": [
+    2.0,
+    8.0,
+    0.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "doc": "a brick channel sunk in the floor, knee-deep in running water"
+  },
+  "outfall_pipe": {
+   "size": [
+    2.0,
+    0.6,
+    2.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "doc": "a round brick pipe mouth in the wall, spilling into the channel"
+  },
+  "silt_bank": {
+   "size": [
+    3.0,
+    2.0,
+    0.4
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "doc": "a bank of black silt over the floor; things are half buried in it"
+  },
+  "rat_heap": {
+   "size": [
+    2.6,
+    2.2,
+    1.4
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true,
+   "doc": "a mound of gnawed refuse and stolen shine the rats have built into a throne"
+  },
+  "skiff": {
+   "size": [
+    1.0,
+    3.6,
+    0.7
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true,
+   "doc": "a flat-bottomed skiff tied up in the water"
+  },
+  "mooring_post": {
+   "size": [
+    0.4,
+    0.4,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "doc": "a timber post to tie a boat to"
+  },
+  "dock_basin": {
+   "size": [
+    4.0,
+    8.0,
+    0.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "doc": "a deep basin of slow water along one side of a chamber, boats come in by it"
+  },
+  "weir": {
+   "size": [
+    4.0,
+    0.6,
+    0.8
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true,
+   "doc": "a low brick weir the overflow spills over"
+  }
+ },
+ "blueprints": [
+  {
+   "id": "sewer_street_grate",
+   "kinds": [
+    "sewer"
+   ],
+   "purposes": [
+    "street_grate"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 3.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "ladder"
+    },
+    {
+     "at": [
+      0.3,
+      0.1
+     ],
+     "prop": "drain_grate"
+    },
+    {
+     "at": [
+      0.8,
+      0.5
+     ],
+     "prop": "channel_trough"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "outfall_pipe"
+    },
+    {
+     "at": [
+      0.08,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "crate"
+    },
+    {
+     "at": [
+      0.17,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "lantern_post"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 10.5,
+     "prop": "barrel"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.3,
+      0.05
+     ],
+     "kind": "grate_daylight",
+     "h": 4.0
+    },
+    {
+     "at": [
+      0.17,
+      0.03
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.3,
+      0.0
+     ],
+     [
+      0.3,
+      1.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.08,
+      0.06
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.4,
+     0.3
+    ],
+    [
+     0.8,
+     0.6
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.94,
+      0.06
+     ],
+     "kind": "by_pipe"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.08,
+      0.14
+     ],
+     "kind": "crate"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "kind": "chalk_mark"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "kind": "pipe_number"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.7
+       ],
+       "prop": "silt_bank"
+      },
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.8,
+     "remove": [
+      "lantern_post",
+      "candles",
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.3,
+         0.1
+        ],
+        "prop": "bones_named"
+       },
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       },
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "smugglers": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "crate_stack"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "sack_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.3
+        ],
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "idol"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "web_mass"
+       },
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "two_ladders",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.4
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "prop": "ladder"
+      }
+     ]
+    }
+   ],
+   "doc": "Under a street grate: an iron ladder down the shaft in a fall of daylight, a channel running past, a pipe mouth spilling into it."
+  },
+  {
+   "id": "sewer_junction",
+   "kinds": [
+    "sewer"
+   ],
+   "purposes": [
+    "channel_junction"
+   ],
+   "roles": [
+    "junction"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 3.0
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 3.0
+    },
+    {
+     "side": "w",
+     "at": 0.5,
+     "w": 3.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "prop": "channel_trough"
+    },
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "facing": "e",
+     "prop": "channel_trough"
+    },
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "prop": "drain_grate"
+    },
+    {
+     "at": [
+      0.0,
+      0.15
+     ],
+     "anchor": "wall:w",
+     "prop": "torch_sconce"
+    },
+    {
+     "at": [
+      0.045,
+      0.045
+     ],
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.955,
+      0.955
+     ],
+     "prop": "pillar"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      0.15
+     ],
+     "kind": "sconce",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.5
+     ],
+     [
+      1.0,
+      0.5
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.045,
+      0.045
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.2,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.15,
+      0.15
+     ],
+     "kind": "behind_pillar"
+    },
+    {
+     "at": [
+      0.85,
+      0.85
+     ],
+     "kind": "behind_pillar"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "kind": "grate"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.8
+     ],
+     "kind": "street_name"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": [
+        0.3,
+        0.3
+       ],
+       "prop": "silt_bank"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.8,
+     "remove": [
+      "lantern_post",
+      "candles",
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       },
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     },
+     "smugglers": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "lantern_post"
+       },
+       {
+        "at": [
+         0.3,
+         0.3
+        ],
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "idol"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "web_mass"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "cross",
+     "weight": 3
+    },
+    {
+     "id": "tee",
+     "weight": 2,
+     "remove": [
+      "channel_trough"
+     ],
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.5
+       ],
+       "facing": "e",
+       "prop": "channel_trough"
+      },
+      {
+       "at": [
+        0.5,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "prop": "channel_trough"
+      }
+     ]
+    },
+    {
+     "id": "vaulted",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.955,
+        0.045
+       ],
+       "min_side": 10.5,
+       "prop": "pillar"
+      },
+      {
+       "at": [
+        0.045,
+        0.955
+       ],
+       "min_side": 10.5,
+       "prop": "pillar"
+      }
+     ]
+    }
+   ],
+   "doc": "A junction chamber where channels cross under a brick dome: a grate at the crossing, the street name cut over one way."
+  },
+  {
+   "id": "sewer_cistern",
+   "kinds": [
+    "sewer"
+   ],
+   "purposes": [
+    "cistern"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     13
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.5,
+     "w": 3.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "pool"
+    },
+    {
+     "at": [
+      0.7,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "pool"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "outfall_pipe"
+    },
+    {
+     "at": [
+      1.0,
+      0.6
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "valve_wheel"
+    },
+    {
+     "at": [
+      0.955,
+      0.955
+     ],
+     "prop": "lantern_post"
+    },
+    {
+     "at": [
+      0.17,
+      0.12
+     ],
+     "min_side": 11.5,
+     "prop": "cistern_lip"
+    },
+    {
+     "at": [
+      0.5,
+      0.12
+     ],
+     "min_side": 11.5,
+     "prop": "cistern_lip"
+    },
+    {
+     "at": [
+      0.83,
+      0.12
+     ],
+     "min_side": 11.5,
+     "prop": "cistern_lip"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.955,
+      0.955
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    },
+    {
+     "at": [
+      0.5,
+      0.15
+     ],
+     "kind": "water_shimmer",
+     "h": 0.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.5,
+      0.12
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.2,
+     0.55
+    ],
+    [
+     0.8,
+     0.55
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.06,
+      0.15
+     ],
+     "kind": "in_water"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.15
+     ],
+     "kind": "cistern_floor"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "kind": "water_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.7
+       ],
+       "prop": "silt_bank"
+      },
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 1.2,
+     "remove": [
+      "lantern_post"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.3,
+         0.1
+        ],
+        "prop": "bones_named"
+       },
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       },
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "smugglers": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "crate_stack"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "sack_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.3
+        ],
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "idol"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "web_mass"
+       },
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "low_lip",
+     "weight": 3
+    },
+    {
+     "id": "stepped",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.25
+       ],
+       "facing": "n",
+       "anchor": "wall:w",
+       "prop": "stair_flight"
+      }
+     ]
+    }
+   ],
+   "doc": "A cistern: a dark pool under the far wall, a stone lip across the room holding it back where the vault is wide; a valve on the side, a walkway in front."
+  },
+  {
+   "id": "sewer_outfall",
+   "kinds": [
+    "sewer"
+   ],
+   "purposes": [
+    "outfall"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     13
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.65,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "sewer_gate"
+    },
+    {
+     "at": [
+      0.5,
+      0.45
+     ],
+     "prop": "channel_trough"
+    },
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "outfall_pipe"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "outfall_pipe"
+    },
+    {
+     "at": [
+      0.0,
+      0.4
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "walkway_rail"
+    },
+    {
+     "at": [
+      1.0,
+      0.2
+     ],
+     "anchor": "wall:e",
+     "prop": "mooring_post"
+    },
+    {
+     "at": [
+      0.25,
+      0.75
+     ],
+     "prop": "silt_bank"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.02
+     ],
+     "kind": "river_daylight",
+     "h": 3.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.03,
+      0.4
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.3,
+     0.3
+    ],
+    [
+     0.7,
+     0.3
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.94,
+      0.06
+     ],
+     "kind": "by_gate"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.25,
+      0.75
+     ],
+     "kind": "in_silt"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "gate_lock"
+    },
+    {
+     "at": [
+      0.95,
+      0.2
+     ],
+     "kind": "rope_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.7
+       ],
+       "prop": "silt_bank"
+      },
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 1.0,
+     "remove": [
+      "silt_bank"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.3,
+         0.1
+        ],
+        "prop": "bones_named"
+       },
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       },
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "smugglers": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "crate_stack"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "lantern_post"
+       },
+       {
+        "at": [
+         0.19,
+         0.0
+        ],
+        "facing": "e",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "skiff"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "idol"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "web_mass"
+       },
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "gated",
+     "weight": 3
+    },
+    {
+     "id": "gate_broken",
+     "weight": 1,
+     "remove": [
+      "sewer_gate"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    }
+   ],
+   "doc": "The outfall: the channels end in a grille at the river, daylight through the bars, pipe mouths either side; a walkway along one wall."
+  },
+  {
+   "id": "sewer_maintenance",
+   "kinds": [
+    "sewer"
+   ],
+   "purposes": [
+    "maintenance_room",
+    "tool_store"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 3.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.18,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "workbench"
+    },
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "tool_rack"
+    },
+    {
+     "at": [
+      0.0,
+      0.6
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "tool_rack"
+    },
+    {
+     "at": [
+      0.93,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "barrel"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "crate"
+    },
+    {
+     "at": [
+      1.0,
+      0.85
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "ladder"
+    },
+    {
+     "at": [
+      0.045,
+      0.9
+     ],
+     "prop": "lantern_post"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.045,
+      0.9
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.8,
+      0.05
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.6
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.94,
+      0.2
+     ],
+     "kind": "behind_barrel"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.18,
+      0.08
+     ],
+     "kind": "bench"
+    },
+    {
+     "at": [
+      0.06,
+      0.3
+     ],
+     "kind": "tools"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.18,
+      0.0
+     ],
+     "kind": "work_orders"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.7
+       ],
+       "prop": "silt_bank"
+      },
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.8,
+     "remove": [
+      "lantern_post",
+      "candles",
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.4,
+         0.15
+        ],
+        "prop": "bones_named"
+       },
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ]
+     },
+     "smugglers": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "crate_stack"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "table"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "idol"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "web_mass"
+       },
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "stocked",
+     "weight": 1,
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "crate"
+      },
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "sack_pile"
+      }
+     ]
+    }
+   ],
+   "doc": "The works' maintenance room: a bench, racks of rods and shovels, a ladder to a street hatch; work orders pinned over the bench."
+  },
+  {
+   "id": "sewer_overflow",
+   "kinds": [
+    "sewer"
+   ],
+   "purposes": [
+    "overflow_chamber",
+    "storm_drain"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     13
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 3.0
+    },
+    {
+     "side": "w",
+     "at": 0.5,
+     "w": 3.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.75,
+      0.55
+     ],
+     "prop": "channel_trough"
+    },
+    {
+     "at": [
+      0.75,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "outfall_pipe"
+    },
+    {
+     "at": [
+      0.3,
+      0.5
+     ],
+     "prop": "drain_grate"
+    },
+    {
+     "at": [
+      0.3,
+      0.75
+     ],
+     "prop": "drain_grate"
+    },
+    {
+     "at": [
+      1.0,
+      0.75
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "walkway_rail"
+    },
+    {
+     "at": [
+      0.045,
+      0.9
+     ],
+     "prop": "lantern_post"
+    },
+    {
+     "at": [
+      0.75,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "weir"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.045,
+      0.9
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    },
+    {
+     "at": [
+      0.3,
+      0.5
+     ],
+     "kind": "storm_grate_light",
+     "h": 4.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.5
+     ],
+     [
+      1.0,
+      0.5
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.75,
+      0.03
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.3,
+     0.3
+    ],
+    [
+     0.6,
+     0.6
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.9,
+      0.12
+     ],
+     "kind": "behind_weir"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.3,
+      0.75
+     ],
+     "kind": "washed_in"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.75,
+      0.0
+     ],
+     "kind": "flood_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.7
+       ],
+       "prop": "silt_bank"
+      },
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 1.5,
+     "remove": [
+      "lantern_post"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.3,
+         0.1
+        ],
+        "prop": "bones_named"
+       },
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       },
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "smugglers": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "crate_stack"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "sack_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.3
+        ],
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.3,
+         0.6
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.3,
+         0.4
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "prop": "idol"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "web_mass"
+       },
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "one_weir",
+     "weight": 3
+    },
+    {
+     "id": "storm_mouth",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.25
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "prop": "outfall_pipe"
+      },
+      {
+       "at": [
+        0.3,
+        0.3
+       ],
+       "prop": "silt_bank"
+      }
+     ]
+    }
+   ],
+   "doc": "The overflow chamber: a weir across one side, storm water pours down through a grate in the vault and over the weir into the channel."
+  },
+  {
+   "id": "sewer_silt_trap",
+   "kinds": [
+    "sewer"
+   ],
+   "purposes": [
+    "silt_trap"
+   ],
+   "roles": [
+    "side"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     8
+    ],
+    "d": [
+     6,
+     8
+    ],
+    "h": [
+     3.2,
+     4.2
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.2,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.25
+     ],
+     "prop": "silt_bank"
+    },
+    {
+     "at": [
+      0.5,
+      0.6
+     ],
+     "prop": "drain_grate"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "tool_rack"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "glow_moss",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.25,
+      0.97
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.75
+    ],
+    [
+     0.6,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.85,
+      0.15
+     ],
+     "kind": "under_silt"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.25
+     ],
+     "kind": "in_silt"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.25
+     ],
+     "kind": "drag_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.7
+       ],
+       "prop": "silt_bank"
+      },
+      {
+       "at": "wall",
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.8,
+     "remove": [
+      "lantern_post",
+      "candles",
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "egg_clutch"
+       }
+      ]
+     },
+     "smugglers": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "sack_pile"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "prop": "idol"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "web_mass"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "deep",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.55
+       ],
+       "prop": "silt_bank"
+      }
+     ],
+     "remove": [
+      "drain_grate"
+     ]
+    }
+   ],
+   "doc": "A silt trap: a side pit where the sewer drops its mud and what it carries; people lose things here."
+  },
+  {
+   "id": "sewer_smugglers_cache",
+   "kinds": [
+    "sewer"
+   ],
+   "purposes": [
+    "smugglers_cache"
+   ],
+   "roles": [
+    "reward"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     8,
+     10
+    ],
+    "d": [
+     8,
+     10
+    ],
+    "h": [
+     3.2,
+     4.5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.2,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.07,
+      0.08
+     ],
+     "prop": "crate_stack"
+    },
+    {
+     "at": [
+      0.21,
+      0.08
+     ],
+     "prop": "crate_stack"
+    },
+    {
+     "at": [
+      0.92,
+      0.08
+     ],
+     "prop": "barrel"
+    },
+    {
+     "at": [
+      0.92,
+      0.2
+     ],
+     "prop": "barrel"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "chest"
+    },
+    {
+     "at": [
+      0.0,
+      0.6
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "sack_pile"
+    },
+    {
+     "at": [
+      0.9,
+      0.7
+     ],
+     "prop": "lantern_post"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.9,
+      0.7
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.14,
+      0.08
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.4
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.3,
+      0.2
+     ],
+     "kind": "behind_crates"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.08
+     ],
+     "kind": "chest"
+    },
+    {
+     "at": [
+      0.14,
+      0.15
+     ],
+     "kind": "crates"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "tally_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.7
+       ],
+       "prop": "silt_bank"
+      },
+      {
+       "at": "wall",
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.8,
+     "remove": [
+      "lantern_post",
+      "candles",
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.3,
+         0.1
+        ],
+        "prop": "bones_named"
+       },
+       {
+        "at": "wall",
+        "prop": "bone_midden"
+       },
+       {
+        "at": "wall",
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "smugglers": {
+      "add": [
+       {
+        "at": [
+         0.4,
+         0.5
+        ],
+        "prop": "bedroll"
+       },
+       {
+        "at": [
+         1.0,
+         0.45
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "prop": "table"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "prop": "idol"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "web_mass"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "stocked",
+     "weight": 3
+    },
+    {
+     "id": "strongbox",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.7,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "prop": "strongbox"
+      }
+     ]
+    }
+   ],
+   "doc": "A smugglers' cache: crates and casks with the duty unpaid, a chest of takings against the far wall."
+  },
+  {
+   "id": "sewer_keepers_room",
+   "kinds": [
+    "sewer"
+   ],
+   "purposes": [
+    "sluice_keepers_room",
+    "keepers_bunkroom"
+   ],
+   "roles": [
+    "key",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.5,
+     "w": 3.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.15,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "desk"
+    },
+    {
+     "at": [
+      0.15,
+      0.12
+     ],
+     "prop": "chair"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "tally_board"
+    },
+    {
+     "at": [
+      0.0,
+      0.8
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "chest"
+    },
+    {
+     "at": [
+      0.86,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "hearth"
+    },
+    {
+     "at": [
+      1.0,
+      0.25
+     ],
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "cot"
+    },
+    {
+     "at": [
+      0.88,
+      0.9
+     ],
+     "min_side": 11.0,
+     "prop": "map_table"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.86,
+      0.05
+     ],
+     "kind": "hearth",
+     "h": 0.8
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "kind": "sconce",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.88,
+      0.9
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.35
+    ],
+    [
+     0.3,
+     0.55
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.94,
+      0.94
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.06,
+      0.2
+     ],
+     "kind": "key_board"
+    },
+    {
+     "at": [
+      0.07,
+      0.8
+     ],
+     "kind": "chest"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.88,
+      0.9
+     ],
+     "kind": "sluice_plan"
+    },
+    {
+     "at": [
+      0.15,
+      0.04
+     ],
+     "kind": "log_book"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [],
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.7
+       ],
+       "prop": "silt_bank"
+      },
+      {
+       "at": [
+        0.1,
+        0.92
+       ],
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.8,
+     "remove": [
+      "lantern_post",
+      "candles",
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.3,
+         0.1
+        ],
+        "prop": "bones_named"
+       },
+       {
+        "at": [
+         0.1,
+         0.92
+        ],
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": []
+     },
+     "smugglers": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "crate"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "lantern_post"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "idol"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "web_mass"
+       },
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "keeper",
+     "weight": 3
+    },
+    {
+     "id": "two_keepers",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        1.0,
+        0.5
+       ],
+       "anchor": "wall:e",
+       "min_side": 10.5,
+       "prop": "cot"
+      }
+     ],
+     "remove": [
+      "map_table"
+     ]
+    }
+   ],
+   "doc": "The sluice keepers' room: a hearth, a cot, the log book on the desk, the plan of the gates on the table, the keys on their board."
+  },
+  {
+   "id": "sewer_sluice_gate",
+   "kinds": [
+    "sewer"
+   ],
+   "purposes": [
+    "sluice_gate"
+   ],
+   "roles": [
+    "lever"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 3.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.28,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "sluice"
+    },
+    {
+     "at": [
+      0.28,
+      0.5
+     ],
+     "prop": "channel_trough"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "valve_wheel"
+    },
+    {
+     "at": [
+      0.75,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "valve_wheel"
+    },
+    {
+     "at": [
+      0.08,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "winch"
+    },
+    {
+     "at": [
+      0.0,
+      0.6
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "walkway_rail"
+    },
+    {
+     "at": [
+      0.92,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "counterweight"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      0.85
+     ],
+     "kind": "sconce",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.08,
+      0.05
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.3,
+     0.4
+    ],
+    [
+     0.7,
+     0.4
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.94,
+      0.06
+     ],
+     "kind": "by_gate"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.06
+     ],
+     "kind": "wheel_key"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.28,
+      0.0
+     ],
+     "kind": "gate_numbers"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.7
+       ],
+       "prop": "silt_bank"
+      },
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 1.0
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.6,
+         0.2
+        ],
+        "prop": "bones_named"
+       },
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ]
+     },
+     "smugglers": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "crate_stack"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "sack_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.3
+        ],
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "idol"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "web_mass"
+       },
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "wheels",
+     "weight": 3
+    },
+    {
+     "id": "seized",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.28,
+        0.12
+       ],
+       "prop": "silt_bank"
+      },
+      {
+       "at": [
+        0.9,
+        0.9
+       ],
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    }
+   ],
+   "doc": "A sluice gate room: the gate in the far wall on a winch and counterweight, two wheels to free it, the channel running out from under it."
+  },
+  {
+   "id": "sewer_great_cistern",
+   "kinds": [
+    "sewer"
+   ],
+   "purposes": [
+    "great_cistern"
+   ],
+   "roles": [
+    "boss"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     16
+    ],
+    "d": [
+     13,
+     17
+    ],
+    "h": [
+     5.5,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.5,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 3.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.06,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.7,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.94,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.35,
+      0.45
+     ],
+     "prop": "pool"
+    },
+    {
+     "at": [
+      0.65,
+      0.45
+     ],
+     "prop": "pool"
+    },
+    {
+     "at": [
+      0.5,
+      0.6
+     ],
+     "prop": "pool"
+    },
+    {
+     "at": [
+      0.5,
+      0.85
+     ],
+     "facing": "e",
+     "prop": "channel_trough"
+    },
+    {
+     "at": [
+      0.0,
+      0.25
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "outfall_pipe"
+    },
+    {
+     "at": [
+      1.0,
+      0.75
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "outfall_pipe"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "anchor": "wall:w",
+     "repeat": {
+      "along": "v",
+      "n": [
+       3,
+       4
+      ],
+      "span": 0.6
+     },
+     "min_side": 14.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "anchor": "wall:e",
+     "repeat": {
+      "along": "v",
+      "n": [
+       3,
+       4
+      ],
+      "span": 0.6
+     },
+     "min_side": 14.0,
+     "prop": "pillar"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "kind": "water_shimmer",
+     "h": 0.0
+    },
+    {
+     "at": [
+      0.5,
+      0.06
+     ],
+     "kind": "shaft_light",
+     "h": 5.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.5
+     ],
+     [
+      1.0,
+      0.5
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.03
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.94,
+      0.03
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.3,
+      0.03
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.25,
+     0.55
+    ],
+    [
+     0.75,
+     0.55
+    ],
+    [
+     0.5,
+     0.75
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.06,
+      0.1
+     ],
+     "kind": "behind_pillar"
+    },
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "kind": "under_water"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.08
+     ],
+     "kind": "ledge"
+    },
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "kind": "cistern_floor"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.25
+     ],
+     "kind": "builders_plate"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [],
+     "add": [
+      {
+       "at": [
+        0.3,
+        0.7
+       ],
+       "prop": "silt_bank"
+      },
+      {
+       "at": [
+        0.18,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "min_side": 14.5,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 1.5,
+     "remove": []
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.15
+        ],
+        "prop": "bones_named"
+       },
+       {
+        "at": [
+         0.45,
+         0.1
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": [
+         0.82,
+         0.0
+        ],
+        "anchor": "wall:n",
+        "min_side": 14.5,
+        "prop": "rat_heap"
+       },
+       {
+        "at": [
+         0.18,
+         0.0
+        ],
+        "anchor": "wall:n",
+        "min_side": 15.0,
+        "prop": "bone_midden"
+       }
+      ]
+     },
+     "smugglers": {
+      "add": [
+       {
+        "at": [
+         0.3,
+         0.3
+        ],
+        "prop": "bedroll"
+       },
+       {
+        "at": [
+         0.18,
+         0.0
+        ],
+        "anchor": "wall:n",
+        "min_side": 14.0,
+        "prop": "crate_stack"
+       },
+       {
+        "at": [
+         0.82,
+         0.0
+        ],
+        "anchor": "wall:n",
+        "min_side": 14.0,
+        "prop": "sack_pile"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": [
+         0.18,
+         0.06
+        ],
+        "min_side": 14.0,
+        "prop": "idol"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.15
+        ],
+        "prop": "bones_named"
+       },
+       {
+        "at": [
+         0.18,
+         0.0
+        ],
+        "anchor": "wall:n",
+        "min_side": 15.0,
+        "prop": "bone_midden"
+       },
+       {
+        "at": [
+         0.82,
+         0.0
+        ],
+        "anchor": "wall:n",
+        "min_side": 16.0,
+        "prop": "nest"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "colonnaded",
+     "weight": 3
+    },
+    {
+     "id": "fallen_vault",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.75,
+        0.25
+       ],
+       "prop": "silt_bank"
+      },
+      {
+       "at": [
+        0.25,
+        0.8
+       ],
+       "prop": "silt_bank"
+      },
+      {
+       "at": [
+        0.075,
+        0.5
+       ],
+       "facing": "e",
+       "min_side": 15.0,
+       "prop": "collapsed_beam"
+      }
+     ]
+    }
+   ],
+   "doc": "The great cistern: a vast vault, columns along the far wall and, where it is wide, down both sides; water standing across the floor, pipes pouring in; the one big room under the city."
+  },
+  {
+   "id": "sewer_crypt_breach",
+   "kinds": [
+    "sewer"
+   ],
+   "purposes": [
+    "old_crypt_breach"
+   ],
+   "roles": [
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     8
+    ],
+    "d": [
+     6,
+     8
+    ],
+    "h": [
+     3.2,
+     4.5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.2,
+      0.85
+     ],
+     "prop": "rubble"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "sarcophagus"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "niche_wall"
+    },
+    {
+     "at": [
+      0.8,
+      0.3
+     ],
+     "prop": "bones_named"
+    },
+    {
+     "at": [
+      0.25,
+      0.1
+     ],
+     "prop": "candles"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.25,
+      0.1
+     ],
+     "kind": "candles",
+     "h": 0.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.75
+    ],
+    [
+     0.65,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.85,
+      0.85
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.2
+     ],
+     "kind": "sarcophagus"
+    },
+    {
+     "at": [
+      0.06,
+      0.5
+     ],
+     "kind": "niche"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "older_names"
+    },
+    {
+     "at": [
+      0.2,
+      0.85
+     ],
+     "kind": "broken_brick"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.7
+       ],
+       "prop": "silt_bank"
+      },
+      {
+       "at": "wall",
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.8,
+     "remove": [
+      "lantern_post",
+      "candles",
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "egg_clutch"
+       }
+      ]
+     },
+     "smugglers": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "sack_pile"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": [
+         0.75,
+         0.6
+        ],
+        "prop": "offering_bowl"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "web_mass"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "two_tombs",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        1.0,
+        0.5
+       ],
+       "anchor": "wall:e",
+       "prop": "sarcophagus"
+      }
+     ]
+    }
+   ],
+   "doc": "Where the sewer diggers broke into an older crypt: a hole in the brick, a tomb and a wall of niches, names older than the city."
+  },
+  {
+   "id": "sewer_ladder_shaft",
+   "kinds": [
+    "sewer"
+   ],
+   "purposes": [
+    "ladder_up",
+    "deep_drain"
+   ],
+   "roles": [
+    "stair_up",
+    "stair_down"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.5,
+     "w": 3.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "ladder"
+    },
+    {
+     "at": [
+      0.8,
+      0.15
+     ],
+     "prop": "trapdoor"
+    },
+    {
+     "at": [
+      0.85,
+      0.55
+     ],
+     "prop": "channel_trough"
+    },
+    {
+     "at": [
+      0.85,
+      0.2
+     ],
+     "prop": "drain_grate"
+    },
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "winch"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.05
+     ],
+     "kind": "shaft_light",
+     "h": 4.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.5,
+      0.1
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.2,
+      0.05
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.2
+    ],
+    [
+     0.3,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.94,
+      0.94
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.8,
+      0.2
+     ],
+     "kind": "drop"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "rung_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.7
+       ],
+       "prop": "silt_bank"
+      },
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.8,
+     "remove": [
+      "lantern_post",
+      "candles",
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.3,
+         0.1
+        ],
+        "prop": "bones_named"
+       },
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       },
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "smugglers": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "crate_stack"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "sack_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.3
+        ],
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "idol"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "web_mass"
+       },
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "ladder",
+     "weight": 3
+    },
+    {
+     "id": "stair",
+     "weight": 1,
+     "remove": [
+      "ladder"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.3
+       ],
+       "facing": "n",
+       "anchor": "wall:w",
+       "prop": "stair_flight"
+      }
+     ]
+    }
+   ],
+   "doc": "A shaft between sewer levels: iron rungs up the wall, a drain grate over the drop to the deeper drains, a winch for the keepers' buckets."
+  },
+  {
+   "id": "sewer_rat_court",
+   "kinds": [
+    "sewer"
+   ],
+   "purposes": [
+    "rat_court"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.2
+    },
+    {
+     "side": "w",
+     "at": 0.4,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "chest"
+    },
+    {
+     "at": [
+      0.7,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "strongbox"
+    },
+    {
+     "at": [
+      0.5,
+      0.6
+     ],
+     "facing": "e",
+     "prop": "channel_trough"
+    },
+    {
+     "at": [
+      0.5,
+      0.06
+     ],
+     "prop": "candles"
+    },
+    {
+     "at": [
+      0.4,
+      0.15
+     ],
+     "prop": "bones_named"
+    },
+    {
+     "at": [
+      0.08,
+      0.92
+     ],
+     "min_side": 10.5,
+     "prop": "egg_clutch"
+    },
+    {
+     "at": [
+      0.86,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "rat_heap"
+    },
+    {
+     "at": [
+      0.2,
+      0.22
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.8,
+      0.22
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.12,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 12.0,
+     "prop": "bone_midden"
+    },
+    {
+     "at": [
+      0.0,
+      0.75
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 12.0,
+     "prop": "loot_pile"
+    },
+    {
+     "at": [
+      1.0,
+      0.35
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 12.0,
+     "prop": "loot_pile"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.06
+     ],
+     "kind": "stolen_candles",
+     "h": 1.2
+    },
+    {
+     "at": [
+      0.94,
+      0.9
+     ],
+     "kind": "glow_moss",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.6
+     ],
+     [
+      1.0,
+      0.6
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.2,
+      0.22
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.8,
+      0.22
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.2,
+     0.55
+    ],
+    [
+     0.8,
+     0.55
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.25,
+      0.3
+     ],
+     "kind": "behind_pillar"
+    },
+    {
+     "at": [
+      0.06,
+      0.6
+     ],
+     "kind": "burrow"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "kind": "rat_hoard"
+    },
+    {
+     "at": [
+      0.3,
+      0.1
+     ],
+     "kind": "loot"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.86,
+      0.0
+     ],
+     "kind": "crown_of_rings"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.7
+       ],
+       "prop": "silt_bank"
+      },
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.8,
+     "remove": [
+      "lantern_post",
+      "candles",
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.92,
+         0.92
+        ],
+        "min_side": 10.5,
+        "prop": "bone_pile"
+       }
+      ]
+     },
+     "smugglers": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "crate_stack"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "sack_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.3
+        ],
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "idol"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "web_mass"
+       },
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "court",
+     "weight": 3
+    },
+    {
+     "id": "drowned_court",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.75
+       ],
+       "prop": "pool"
+      }
+     ],
+     "remove": [
+      "candles"
+     ]
+    }
+   ],
+   "doc": "The rat court: a heap of gnawed refuse built into a throne in the far corner, middens and stolen shine along the walls, a channel across the floor."
+  },
+  {
+   "id": "sewer_smugglers_dock",
+   "kinds": [
+    "sewer"
+   ],
+   "purposes": [
+    "smugglers_dock"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.6,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 2.2
+    },
+    {
+     "side": "w",
+     "at": 0.15,
+     "w": 3.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.55
+     ],
+     "anchor": "wall:w",
+     "prop": "dock_basin"
+    },
+    {
+     "at": [
+      0.085,
+      0.97
+     ],
+     "prop": "mooring_post"
+    },
+    {
+     "at": [
+      0.94,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "crate_stack"
+    },
+    {
+     "at": [
+      0.83,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "crate_stack"
+    },
+    {
+     "at": [
+      0.33,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "lantern_post"
+    },
+    {
+     "at": [
+      0.0,
+      0.455
+     ],
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "skiff"
+    },
+    {
+     "at": [
+      0.0,
+      0.786
+     ],
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "skiff"
+    },
+    {
+     "at": [
+      1.0,
+      0.8
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "barrel_rack"
+    },
+    {
+     "at": [
+      0.42,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "winch"
+    },
+    {
+     "at": [
+      0.66,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "table"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.33,
+      0.03
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    },
+    {
+     "at": [
+      0.0,
+      0.15
+     ],
+     "kind": "river_daylight",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.15
+     ],
+     [
+      1.0,
+      0.5
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.94,
+      0.05
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.04,
+      0.455
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.6,
+     0.85
+    ],
+    [
+     0.6,
+     0.3
+    ],
+    [
+     0.4,
+     0.15
+    ],
+    [
+     0.8,
+     0.55
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.85,
+      0.12
+     ],
+     "kind": "behind_crates"
+    },
+    {
+     "at": [
+      0.04,
+      0.55
+     ],
+     "kind": "in_boat"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.66,
+      0.08
+     ],
+     "kind": "ledger_table"
+    },
+    {
+     "at": [
+      0.88,
+      0.12
+     ],
+     "kind": "crates"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.66,
+      0.0
+     ],
+     "kind": "manifest"
+    },
+    {
+     "at": [
+      0.085,
+      0.97
+     ],
+     "kind": "rope_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.7
+       ],
+       "prop": "silt_bank"
+      },
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 1.0,
+     "remove": [
+      "crate"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.3,
+         0.1
+        ],
+        "prop": "bones_named"
+       },
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       },
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "smugglers": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "crate_stack"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "sack_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.3
+        ],
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "idol"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "web_mass"
+       },
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "two_boats",
+     "weight": 3
+    },
+    {
+     "id": "loading",
+     "weight": 1,
+     "remove": [
+      "skiff"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.55
+       ],
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "skiff"
+      },
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "sack_pile"
+      }
+     ]
+    }
+   ],
+   "doc": "The smugglers' dock: a basin of river water along one wall where skiffs tie up, crates of contraband stacked at the far end, a winch to haul them up."
+  }
+ ]
+}
