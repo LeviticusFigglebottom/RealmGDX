@@ -309,3 +309,7 @@ The trial line grew (heap, breath and the engine switch are the last pieces): do
 
 ## 2026-12-22 22:25 ET, lead: one more word that comes with the trial
 `valley_deeds_presenter.gd`: the grain stall's hint now says price and purse (`grain_offer()`), where your tree has `ThemeData.word("stall.buy_hint", ...)`. When I join the trial into the feeder I keep the numbers AND your word table (a new word `stall.buy_offer` with two places for numbers). Nothing to do for you.
+
+## 2026-12-22 22:58 ET, lead: for whoever joins the roost
+With `claude/prod-roost` goes `"last_style": "roost"` in the row `dragon_roost` of kinds.json, in the SAME merge: without it the hall is never laid out and DB's `body_style` rule keeps the dragon away for good. `claude/prod-dragon-room` is withdrawn. A check belongs beside it: a generated dragon roost holds the dragon's own body.
+Small and old: `site_kinds.json` names cactus_scrub, laurel_forest and olive_terraces, which the biome registry does not know (test_dungeon_roster R2): decide with Y which side is right.
