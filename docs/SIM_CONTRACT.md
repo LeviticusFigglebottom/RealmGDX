@@ -1921,6 +1921,16 @@ A league called with a friend in it replaces the pact.
 `AllianceCall` `subkind` 4 (a pact offered) or 5 (a tribute asked; payload the coin), actors the realm that sends, the player's, its ruler. Open for five days (`embassies`) until `envoy_pact`, `pay_demand 19`,
 `send_home 20` or the daily lapse (`send_home` with the player's silence). A tribute sent home costs 100 of that ruler's opinion and, by a draw keyed on the embassy (a half, by Bold and Kind), brings his war.
 
+**What the history remembers** (cloud U; SPEC_LEDGER S02, S03, S04, S06; `politics.model` living only, so the goldens keep their meaning):
+- `EK_SIEGE_LAID` (105): place the town, actors {the besieging realm, the town's realm, the host}, cause the war, payload {men, tier}. The first host before a town keeps the siege; a second one helps it on.
+  `EK_SIEGE_LIFTED` (106): actors {the town's realm, the besieger, the host}, cause the laying, payload {days}, `subkind` `SiegeEnd` (`marched off 0, host gone 1, peace 2, driven off 3`). A town taken is `SettlementCaptured` alone.
+  A daily pass (`sieges_day`) lifts the siege of a host that has gone. Both are witnessed: they frighten or gladden the town, and are talked of.
+- `EK_WAR_DECLARED` without a cause of its own names one (`war_grievance`): the last town taken or sacked, rising, claim, league, siege, battle or peace between the two within 30 years, else hunger in the attacker's
+  realm within a year, else its new ruler within five. No draw; it does not change who declares war.
+- `OP_STRIKE`: the leader of a plot of 60 days and two people strikes for the seat (6 % a month by Bold and Ambitious) at `plot_odds`' strike, the odds a player has. Won: a coup (`Succession` `subkind` coup, without
+  `EF_PLAYER` when no player is in it); lost: the plot is revealed and judged. A plot with a player in it waits for the player. A player put down this way keeps his life and his place in the town, not the crown.
+- Nobles and officials without a governor's office may plot too where the seat is elected or the realm is one town, and there ambition counts for more. A plot with no land outside the capital no longer calls a rising that nobody follows.
+
 ### 20.9 Live politics cadence (staged, 2026-12-18)
 
 At the live time scale (1 game day ≈ 30 real minutes) the monthly faction/injector pass (P7) runs once every ~15 real

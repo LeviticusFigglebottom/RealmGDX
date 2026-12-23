@@ -333,6 +333,15 @@ std::string describe(const World& w, const Event& e) {
                       (long long)e.payload[0], e.payload[0] == 1 ? "" : "s");
         break;
     }
+    case EK_SIEGE_LAID:
+        std::snprintf(b, sizeof b, "SIEGE     %s lays siege to %s of %s with %lld men", realm_name(w, A(0)).c_str(), town(w, e.place).c_str(), realm_name(w, A(1)).c_str(), (long long)e.payload[0]);
+        break;
+    case EK_SIEGE_LIFTED: {
+        static const char* how[] = {"the host marches off", "nothing is left of the host", "there is peace", "the defenders drive the host off"};
+        std::snprintf(b, sizeof b, "SIEGE     the siege of %s by %s is lifted after %lld day%s: %s", town(w, e.place).c_str(), realm_name(w, A(1)).c_str(), (long long)e.payload[0],
+                      e.payload[0] == 1 ? "" : "s", e.subkind < 4 ? how[e.subkind] : how[0]);
+        break;
+    }
     case EK_PLAYER_LEFT:
         std::snprintf(b, sizeof b, "PLAYER    %s departs from %s (slot %lld)", person_name(w, A(0)).c_str(),
                       town(w, e.place).c_str(), (long long)e.payload[0]);

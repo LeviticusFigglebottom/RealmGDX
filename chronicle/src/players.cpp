@@ -1143,6 +1143,7 @@ void sentence_plotter(World& w, EntityId fid, EntityId sid, EntityId pid, EventI
 void plot_coup(World& w, const Command& c, EntityId fid, EntityId sid) {
     const Situation s = w.situation(sid);
     const EntityId seat = seat_of(w, s), org = organizer_of(s), old = w.faction(fid).leader;
+    const u16 fl = w.is_player(org) || w.is_player(old) || w.is_player(seat) ? (u16)EF_PLAYER : (u16)0;
     std::vector<EntityId> members;
     w.each_faction_living(fid, [&](const Person& p) { if ((p.flags & PF_ALIVE) && p.plot == sid) members.push_back(p.id); });
     plot_end(w, sid);
@@ -1152,16 +1153,17 @@ void plot_coup(World& w, const Command& c, EntityId fid, EntityId sid) {
     const EventId ev = w.faction(fid).last_succession;
     {
         Event& e = w.events[id_index(ev)];
-        e.subkind = SH_COUP; e.payload[0] = 2; e.flags |= EF_PLAYER;
+        e.subkind = SH_COUP; e.payload[0] = 2; e.flags |= fl;
         e.actors[3] = Actor{org, AR_AGENT};
         e.base_importance = F(8, 10);
     }
-    if (alive_person(w, old)) {
+    if (w.is_player(old)) { w.person(old).role = ROLE_NOBLE; w.person(old).plot = 0; }   // a player put down lives on in the town, without the crown
+    else if (alive_person(w, old)) {
         Person& r = w.person(old);
         r.role = ROLE_NOBLE; r.plot = 0;
         w.set_person_liege(r, 0); r.flags |= PF_OUTLAW;
         if (r.office) { const EntityId off = r.office; r.office = 0; w.appoint_governor(off, ev); }
-        EventId ex = w.emit(EK_EXILE, w.faction(fid).capital, {{old, AR_VICTIM}, {seat, AR_AGENT}}, ev, 0, FX_ONE, F(5, 10), 0, 0, EF_PLAYER, EO_PLAYER);
+        EventId ex = w.emit(EK_EXILE, w.faction(fid).capital, {{old, AR_VICTIM}, {seat, AR_AGENT}}, ev, 0, FX_ONE, F(5, 10), 0, 0, fl, fl ? (u8)EO_PLAYER : (u8)EO_CHRONICLE);
         w.witness(ex);
     }
     Faction& f = w.faction(fid);
@@ -1188,6 +1190,27 @@ void plot_coup(World& w, const Command& c, EntityId fid, EntityId sid) {
     w.witness(ev);
 }
 } // namespace
+
+// ---- a plot strikes without a player (cloud U, SPEC_LEDGER S04)
+constexpr i64 kStrikeAge = 60;             // days a plot gathers before its leader dares
+bool plot_holds_land(const World& w, const Situation& s) { return plot_has_lands(w, s); }
+bool plot_may_strike(const World& w, EntityId fid) {
+    if (!plot_realm_ok(w, fid)) return false;
+    const Situation* s = open_plot_row(w, w.faction(fid).plot, fid);
+    if (!s || !s->event || w.tick - w.event(s->event).tick < kStrikeAge * TICKS_PER_DAY) return false;
+    const EntityId lead = s->wanting[0], org = organizer_of(*s);
+    if (!alive_person(w, lead) || w.person(lead).liege != fid || w.is_player(lead) || w.is_player(org)) return false;
+    int members = 0; bool played = false;
+    w.each_faction_living(fid, [&](const Person& p) { if ((p.flags & PF_ALIVE) && p.plot == s->id) { ++members; if (p.flags & PF_PLAYER) played = true; } });
+    return !played && members >= 2;
+}
+void apply_strike(World& w, const Command& c) {
+    const EntityId fid = c.target;
+    if (!plot_may_strike(w, fid)) return;
+    const EntityId sid = w.faction(fid).plot, lead = w.situation(sid).wanting[0];
+    if ((fx)c.a[0] < plot_odds(w, lead, fid).strike) plot_coup(w, c, fid, sid);
+    else plot_reveal(w, fid, sid, 0, PRV_CRUSHED, 0, c.seq);
+}
 
 fx player_standing(const World& w, EntityId person) { return deed_standing(w, person); }
 
@@ -1708,7 +1731,7 @@ void apply_terms(World& w, const Command& c, u8 kind, EntityId fid, EntityId tow
     for (auto& s : w.settlements)                                  // the siege lines between the two are struck
         if (s.besieger && id_index(s.besieger) < w.parties.size()) {
             const EntityId o = w.party(s.besieger).owner;
-            if ((o == fid && s.owner == enemy) || (o == enemy && s.owner == fid)) { s.besieger = 0; s.siege_progress = 0; }
+            if ((o == fid && s.owner == enemy) || (o == enemy && s.owner == fid)) { siege_lifted(w, s.id, SE_PEACE); s.siege_progress = 0; }
         }
     Command pc{fid, c.seq, OP_MAKE_PEACE, 0, enemy, {(i64)ev, 0, 0, 0}, war_cause, 0, 0, 0};
     apply_command(w, pc, nullptr);
@@ -2117,6 +2140,51 @@ void war_brought(World& w, EntityId a, EntityId b, EventId ev) {
     ++w.faction_gen;
 }
 
+// ---- sieges and quarrels in the history (cloud U, SPEC_LEDGER S02 and S06)
+void siege_lifted(World& w, EntityId sid, u8 how) {
+    const EntityId host = w.settlement(sid).besieger;
+    w.settlement(sid).besieger = 0;
+    if (!host || !w.P.politics_living) return;
+    EventId laid = 0;
+    for (size_t i = w.events.size(); i-- > 0 && w.events[i].tick > w.tick - 3 * TICKS_PER_YEAR;)
+        if (w.events[i].kind == EK_SIEGE_LAID && w.events[i].place == sid) { laid = w.events[i].id; break; }
+    const Settlement& s = w.settlement(sid);
+    const EventId ev = w.emit(EK_SIEGE_LIFTED, sid, {{s.owner, AR_BENEFICIARY}, {w.party(host).owner, AR_AGENT}, {host, AR_INSTRUMENT}}, laid, 0, FX_ONE,
+                              fx_add(F(2, 10), FXR(s.tier * 10, 100)), laid ? (w.tick - w.event(laid).tick) / TICKS_PER_DAY : 0);
+    w.events.back().subkind = how;
+    w.witness(ev);
+}
+void sieges_day(World& w) {
+    if (!w.P.politics_living) return;
+    for (size_t i = 0; i < w.settlements.size(); ++i) {
+        const Settlement& s = w.settlements[i];
+        if (!s.besieger || id_index(s.besieger) >= w.parties.size()) continue;
+        const Party& a = w.party(s.besieger);
+        if ((a.flags & PTF_ALIVE) && a.goal == s.id && w.at_war(a.owner, s.owner)) continue;
+        siege_lifted(w, s.id, !(a.flags & PTF_ALIVE) ? SE_HOST_GONE : !w.at_war(a.owner, s.owner) ? SE_PEACE : SE_MARCHED_OFF);
+    }
+}
+// The nearest thing in thirty years that a holds against b: a town taken or sacked, a rising or a claim, a league, an old war; or
+// hunger at home, or a new ruler with a name to make. No draw: it names a war already decided.
+EventId war_grievance(const World& w, EntityId a, EntityId b) {
+    EventId hunger = 0, crown = 0;
+    for (size_t i = w.events.size(); i-- > 0 && w.events[i].tick > w.tick - 30 * TICKS_PER_YEAR;) {
+        const Event& e = w.events[i];
+        const EntityId x = e.actors[0].id, y = e.actors[1].id;
+        const bool both = (x == a && y == b) || (x == b && y == a);
+        switch (e.kind) {
+        case EK_SETTLEMENT_CAPTURED: case EK_SACKED: case EK_REVOLT: case EK_INHERITANCE: case EK_BATTLE: case EK_PEACE: case EK_SIEGE_LAID:
+            if (both) return e.id;
+            break;
+        case EK_ALLIANCE_CALL: if (both || (y == a && e.actors[2].id == b)) return e.id; break;
+        case EK_FAMINE: if (!hunger && w.tick - e.tick < TICKS_PER_YEAR && valid_settlement_id(w, e.place) && w.settlement(e.place).owner == a) hunger = e.id; break;
+        case EK_SUCCESSION: if (!crown && x == a && w.tick - e.tick < 5 * TICKS_PER_YEAR) crown = e.id; break;
+        default: break;
+        }
+    }
+    return hunger ? hunger : crown;
+}
+
 // Who would stand beside `enemy` if `fid` marches on it: realms bordering either, at peace with everyone, bound by no
 // pact to `fid` and with no warm feeling for its ruler, that `fid` outweighs by politics.war_answer_fear. An enemy that
 // is not itself outweighed so needs no help and gets none. The strongest come first, then the lowest id. No draw.
@@ -2215,7 +2283,7 @@ bool war_dictate(World& w, EntityId winner, EntityId loser, EventId cause) {
     e.legitimacy = fx_clamp(fx_add(e.legitimacy, kTermsLiftTown), 0, FX_ONE);
     for (auto& s : w.settlements)                                  // the lines before every town of the loser are struck
         if (s.owner == loser && s.besieger && id_index(s.besieger) < w.parties.size() && w.party(s.besieger).owner == winner) {
-            s.besieger = 0; s.siege_progress = 0;
+            siege_lifted(w, s.id, SE_PEACE); s.siege_progress = 0;
         }
     w.witness(ev);
     Command pc{winner, 0, OP_MAKE_PEACE, 0, loser, {(i64)ev, 0, 0, 0}, cause, 0, 0, 0};

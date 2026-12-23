@@ -83,9 +83,12 @@ enum EventKind : u16 {
     // Live caravan hazards (SIM_CONTRACT §20.11; only while a player is joined): subkind = CaravanHazard,
     // payload {days late, new arrival tick}, place = the settlement nearest to where it was held up.
     EK_CARAVAN_DELAYED,
+    // A siege in the history (cloud U; politics.model living): laid by actors[0] before a town of actors[1] (its war the cause), and
+    // lifted: subkind SiegeEnd, the laying its cause. A town taken needs no lifting (EK_SETTLEMENT_CAPTURED).
+    EK_SIEGE_LAID, EK_SIEGE_LIFTED,
     EK_COUNT
 };
-static_assert(EK_COLONY_JOINED == 46 && EK_DEED == 47 && EK_PLAYER_LEFT == 103 && EK_CARAVAN_DELAYED == 104, "EventKind numbering (§6.12)");
+static_assert(EK_COLONY_JOINED == 46 && EK_DEED == 47 && EK_PLAYER_LEFT == 103 && EK_CARAVAN_DELAYED == 104 && EK_SIEGE_LIFTED == 106, "EventKind numbering (§6.12)");
 // §10.1 DeedKind (u16, append-only). Kinds 35-40 have no judgement rows yet (DIALOGUE, M4).
 enum DeedKind : u16 {
     DK_NONE = 0, DK_KILL, DK_WOUND, DK_ASSAULT, DK_THEFT, DK_ARSON, DK_VANDALISM, DK_TRESPASS, DK_RESCUE, DK_HEAL,
@@ -139,6 +142,9 @@ enum Op : u16 {
     // Journaled host/system setup for tests (cloud U, Chronicle.debug_set_host_troops): target = an army, a0 = its
     // troops. Never emitted by the simulation; a save's journal replays it like debug_ignite's OP_FIRE_IGNITE.
     OP_DEBUG_HOST,
+    // A plot's own leader strikes for the crown (cloud U; politics.model living, no player among the plotters): target = the realm,
+    // a0 = the unit draw against plot_odds' strike, the odds a player has. Won: a coup; lost: the plot is crushed.
+    OP_STRIKE,
 };
 // OP_P_TAX outcomes (a1) and rejections (diagnostics reason = 300 + code). APPEND-ONLY.
 enum TaxOutcome : u8 { TAX_PAID = 0, TAX_PLEADED = 1, TAX_REFUSED = 2, TAX_OUTCOME_COUNT };
@@ -146,6 +152,8 @@ enum TaxReject : u8 { TR_OK = 0, TR_NO_ACTOR = 1, TR_BAD_REALM = 2, TR_BAD_OUTCO
 // Why a caravan was held up or lost on the road while a player is joined (EK_CARAVAN_DELAYED.subkind, and
 // EK_CARAVAN_LOST.subkind of a road loss; 0 = the classic army raid). APPEND-ONLY.
 enum CaravanHazard : u8 { CH_NONE = 0, CH_WEATHER = 1, CH_WAR = 2, CH_BANDITS = 3, CH_BEASTS = 4, CH_COUNT };
+// EK_SIEGE_LIFTED.subkind. APPEND-ONLY.
+enum SiegeEnd : u8 { SE_MARCHED_OFF = 0, SE_HOST_GONE = 1, SE_PEACE = 2, SE_DRIVEN_OFF = 3 };
 // OP_P_BATTLE phases (a1 & 15) and outcomes (a1 >> 4 & 15). APPEND-ONLY.
 // BP_SIEGE (cloud U): a day at the walls. target = the besieging host, a0 = the town, a1 = phase | outcome << 4 |
 // SiegeAct << 8 | (1 << 12 when the player stood with the town), a2 = the counts, the player's side first.

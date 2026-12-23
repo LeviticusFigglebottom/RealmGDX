@@ -17,6 +17,7 @@
 //       by treaty, costs coin and the strong neighbour's good will, and their men march in the caller's host.
 //   [12] a player's ruler is not killed by the dice of a battle he never saw.   [13] a war another ruler brings to a player's
 //       realm is held like a decree war.   [14] a league partner's call to arms: answered, refused, or left three days.
+//   [19] sieges, causes of war and coups in worlds without a player (SPEC_LEDGER S02, S04, S06).
 //   [18] embassies at his court: a tribute asked, a pact offered, silence, politics.court_initiative 0.
 //   [17] envoys: a gift, a pact, a friend's defence both ways, a broken word.
 //   [16] a realm that is losing to him does not end the war for nothing.
@@ -763,6 +764,33 @@ int main() {
             Chronicle d2(nullptr, 64); d2.load_bytes(d.save_bytes(), kSchema, err); d2.run_until(t0 + 12 * TICKS_PER_DAY, nullptr);
             check(embassies(c.world(), af).empty() && c.save_bytes() == d2.save_bytes(), "court.save_and_load_the_same");
         }
+    }
+    // ---------------------------------------------------------------- [19] the history remembers sieges, says why, and takes crowns by force
+    {
+        int laid = 0, lifted = 0, open_end = 0, wars = 0, named = 0, coups = 0, taught = 0, stale = 0, taken = 0, player_flag = 0;
+        for (u64 seed = 1; seed <= 4; ++seed) {
+            Chronicle g(nullptr, 64);
+            Knobs k; std::string err;
+            if (!k.load(kSchema, kPreset, {{"politics.model", "living"}}, err)) return 2;
+            g.create(k, seed);
+            const World& m = g.world();
+            for (int y = 10; y <= 150; y += 10) {
+                g.run_until((Tick)y * TICKS_PER_YEAR, nullptr);
+                for (auto& st : m.settlements)                      // a town said to be besieged has a host before it, or lost it today
+                    if (st.besieger && (!(m.party(st.besieger).flags & PTF_ALIVE) || m.party(st.besieger).goal != st.id) && m.tick - m.party(st.besieger).created > TICKS_PER_DAY) ++stale;
+            }
+            for (auto& ev : m.events) {
+                if (ev.kind == EK_SIEGE_LAID) { ++laid; if (ev.causes[0] && m.event(ev.causes[0]).kind == EK_WAR_DECLARED) ++named; }
+                if (ev.kind == EK_SETTLEMENT_CAPTURED) ++taken;
+                if (ev.kind == EK_SIEGE_LIFTED) { ++lifted; if (!ev.causes[0] || m.event(ev.causes[0]).kind != EK_SIEGE_LAID) ++open_end; }
+                if (ev.kind == EK_WAR_DECLARED) { ++wars; if (ev.causes[0]) ++taught; }
+                if (ev.kind == EK_SUCCESSION && ev.subkind == SH_COUP) { ++coups; if (ev.flags & EF_PLAYER) ++player_flag; }
+            }
+        }
+        check(laid > 20 && lifted > 10 && named * 10 >= laid * 9 && std::abs(laid - lifted - taken) * 5 <= laid, "history.sieges_are_told_with_their_war", n(laid) + " laid, " + n(lifted) + " lifted, " + n(taken) + " towns taken");
+        check(open_end * 20 <= lifted && stale <= 2, "history.a_siege_given_up_is_lifted", n(open_end) + " without a beginning, " + n(stale) + " stale");
+        check(wars > 20 && taught * 10 >= wars * 7, "history.most_wars_say_why", n(taught) + " of " + n(wars));
+        check(coups > 0 && player_flag == 0, "history.a_crown_is_taken_by_force", n(coups) + " in 600 years");
     }
     std::printf("war_terms: %s (%d failures)\n", g_fails ? "FAILED" : "ok", g_fails);
     return g_fails ? 1 : 0;

@@ -1129,6 +1129,7 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
     const bool live_day = day && day_of_month(t) != 0 && w.live_politics() && day_of_month(t) % w.P.live_pol_days == 0;
     // P5 World.Daily: economy, caravans, fire risk and rebuilding.
     if (day) {
+        sieges_day(w);                                        // players.cpp: sieges given up (cloud U)
         if (!w.directives.empty()) expire_directives(w, t);   // players.cpp: serial, no draw (DIRV)
         if (!w.slots.empty()) { embassies_lapse(w, t); if (day_of_month(t) == 0) court_initiative(w, t); }   // players.cpp: embassies at a player's court (cloud U)
         if (!w.slots.empty()) war_calls_lapse(w, t);          // players.cpp: a call to arms a player left unanswered (cloud U)
