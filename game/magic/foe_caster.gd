@@ -17,6 +17,7 @@ const CHEST_M := 1.1
 const HAND_UP_M := 1.35
 const HAND_OUT_M := 0.55
 const TOUCH_MAX := 4
+const BURN_META := &"spell_burn"      # on whoever burns: {s, hp_per_s}, for the save (SpellField.pack_slot)
 const BEAT_S := 0.28                  # the wind-up's sound comes again this often, higher and louder each time
 
 var archetype := ""
@@ -260,16 +261,23 @@ func _touch(school: String, target: RigActor) -> void:
 	var t: Dictionary = (rules().get("touches", {}) as Dictionary).get(school, {})
 	match String(t.get("kind", "")):
 		"burn":
-			for b: Dictionary in _touches:
-				if b.actor == target:
-					b.s = float(t.s)
-					return
-			if _touches.size() < TOUCH_MAX:
-				_touches.append({"actor": target, "s": float(t.s), "hp_per_s": float(t.hp_per_s)})
+			burn(target, float(t.s), float(t.hp_per_s))
 		"slow":
 			target.vitals.limp = maxf(target.vitals.limp, float(t.s))
 		"jolt":
 			target.vitals.stamina = maxf(0.0, target.vitals.stamina - float(t.stamina))
+
+
+func burn(target: RigActor, s: float, hp_per_s: float) -> void:
+	for b: Dictionary in _touches:
+		if b.actor == target:
+			b.s = s
+			target.set_meta(BURN_META, b)
+			return
+	if _touches.size() < TOUCH_MAX:
+		var n := {"actor": target, "s": s, "hp_per_s": hp_per_s}
+		_touches.append(n)
+		target.set_meta(BURN_META, n)
 
 
 func tick_touches(dt: float) -> void:

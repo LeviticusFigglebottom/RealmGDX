@@ -739,6 +739,10 @@ func hush_will(actor_id: int, seconds: float) -> void:
 	w["hushed_until"] = maxf(float(w.get("hushed_until", -1e9)), _will_t + seconds)
 
 
+func hush_left(actor_id: int) -> float:
+	return maxf(0.0, float(will_of(actor_id).get("hushed_until", -1e9)) - _will_t)
+
+
 func _charge_will_cost(actor_id: int, base_cost: float, substance := "") -> Dictionary:
 	var w := will_of(actor_id)
 	var cost := maxf(0.0, base_cost) * float(knobs["magic.cost_scale"])

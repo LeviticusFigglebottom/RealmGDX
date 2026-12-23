@@ -18,6 +18,7 @@ var session: Object = null
 var _slots: Dictionary = {}      # slot -> {schools: [], forms: [], rot_day, licence_until, warned}
 var _table_slot := -1            # the slot writing at a table just now (gate_book)
 var _words: Dictionary = {}
+var live: WeakRef = null              # the valley's SpellField: what a save asks of Will, a mantle, a burn (pack_slot)
 
 
 static func rules() -> Dictionary:
@@ -317,12 +318,34 @@ func on_leave_slot(slot: int) -> void:
 	_slots.erase(slot)
 
 
+## What the load brought of each player's Will and what lay on him, once (SpellField._journey): slot -> SpellField.pack_slot.
+func take_now() -> Dictionary:
+	var out := {}
+	for s: int in _slots:
+		var st: Dictionary = _slots[s]
+		if not (st.get("now", {}) as Dictionary).is_empty():
+			out[s] = st["now"]
+		st.erase("now")
+	return out
+
+
 func to_dict(slot: int = -1) -> Dictionary:
-	if slot < 0 or not _slots.has(slot):
+	if slot < 0:
 		return {}
-	var st: Dictionary = _slots[slot]
-	return {"schema_version": SCHEMA_VERSION, "schools": (st["schools"] as Array).duplicate(), "forms": (st["forms"] as Array).duplicate(),
+	var f: Object = live.get_ref() if live != null else null
+	var now: Dictionary = {}
+	if _slots.has(slot) and _slots[slot].has("now"):
+		now = (_slots[slot]["now"] as Dictionary).duplicate(true)      # loaded and not taken up yet
+	elif f != null:
+		now = f.call(&"pack_slot", slot)
+	if now.is_empty() and not _slots.has(slot):
+		return {}
+	var st := _st(slot)
+	var out := {"schema_version": SCHEMA_VERSION, "schools": (st["schools"] as Array).duplicate(), "forms": (st["forms"] as Array).duplicate(),
 		"rot_day": int(st["rot_day"]), "licence_until": int(st["licence_until"]), "casts": int(st["casts"]), "warned": bool(st["warned"])}
+	if not now.is_empty():
+		out["now"] = now
+	return out
 
 
 func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
@@ -339,6 +362,8 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 		return {"ok": false, "error": "PLYR[%d].spell_craft: bad schema" % s}
 	var st := {"schools": [], "forms": [], "rot_day": int(dd.get("rot_day", -1)), "licence_until": int(dd.get("licence_until", -1)),
 		"casts": maxi(0, int(dd.get("casts", 0))), "warned": bool(dd.get("warned", false))}
+	if dd.get("now") is Dictionary:
+		st["now"] = (dd["now"] as Dictionary).duplicate(true)
 	for kind: String in KINDS:
 		var src: Variant = dd.get(kind, [])
 		if not (src is Array):

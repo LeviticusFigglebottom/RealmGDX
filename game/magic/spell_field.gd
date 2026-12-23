@@ -36,6 +36,10 @@ var _runes_out: Array[Dictionary] = []
 var _look_t := 0.0
 var _ward_again: Dictionary = {}           # "ward:body" -> seconds until that ward touches that body again
 var _mend_t := 0.0
+var _mark := 0                             # which journey this is about (GameSession.slots, a new one with each load)
+var _barrow := 0                           # the barrow's occupants last looked over for what a save left on them
+var _due: Dictionary = {}                  # slot -> what the save says of him, until his body stands here
+var _embers := FoeCaster.new()             # burns a save left on a player: whoever lit them is not here to tend them
 
 
 static func of(lv: Node) -> SpellField:
@@ -193,6 +197,7 @@ func strike(slot: int, recipe: Dictionary, from: Vector3, to: Vector3, in_matter
 	var rule := school_rule(school)
 	if rule.is_empty() or not from.is_finite() or not to.is_finite():
 		return last
+	_journey()
 	_price(slot, rule)
 	var ctx := _ctx(slot, recipe)
 	ctx["log"] = last
@@ -211,7 +216,7 @@ func strike(slot: int, recipe: Dictionary, from: Vector3, to: Vector3, in_matter
 		"cone":
 			_cone(ctx, from, to, dir)
 		"aura":
-			_auras[slot] = {"ctx": ctx, "left": float(shape("aura").get("lasts_s", 0.0)) * float(recipe.get("lifetime_mult", 1.0)), "wait": 0.0}
+			_auras[slot] = {"ctx": ctx, "recipe": recipe, "left": float(shape("aura").get("lasts_s", 0.0)) * float(recipe.get("lifetime_mult", 1.0)), "wait": 0.0}
 		"rune", "ward":
 			if not in_matter and bridge() != null:
 				var flat := Vector3(dir.x, 0.0, dir.z)
@@ -650,6 +655,9 @@ func _write(e: Dictionary) -> void:
 	for s: String in ["chilled", "awed"]:
 		if on.has(s):
 			pace = minf(pace, float(status_rule(s).get("pace", 1.0)))
+	if not on.is_empty():
+		rec["sf_on"] = on                      # (the same dictionary, so whoever saves the body reads it as it stands: pack)
+		rec["sf_by"] = int(e.slot)
 	if pace < 1.0:
 		rec["sf_pace"] = maxf(0.05, pace)
 	if on.has("rotted"):
@@ -660,7 +668,7 @@ func _write(e: Dictionary) -> void:
 
 
 static func _clear_fields(rec: Dictionary) -> void:
-	for k: String in ["sf_pace", "sf_bare", "sf_taken", "sf_deal"]:
+	for k: String in ["sf_pace", "sf_bare", "sf_taken", "sf_deal", "sf_on", "sf_by"]:
 		rec.erase(k)
 
 
@@ -716,6 +724,149 @@ func _burn(e: Dictionary) -> void:
 	_hurt(row, int(e.slot), "heat", float(r.get("raw", 0.0)), Vector3.FORWARD, _mid(row), SRC_TICK, 0.0, false, float(r.get("pierce", 0.0)))
 
 
+# ------------------------------------------------------------------ a save and a load
+
+## What spells have left on one body, for the save of whoever owns it (whole numbers; {} for nothing): {by, guard, on:
+## {status: [ms left, ms to its next beat, thousandths of armour gone]}}. A body whose save was not taken up yet gives it back.
+static func pack(rec: Dictionary) -> Dictionary:
+	if rec.has("sf_saved"):
+		return (rec["sf_saved"] as Dictionary).duplicate(true)
+	var on: Dictionary = rec.get("sf_on", {})
+	if on.is_empty() or not bool(rec.get("alive", true)):
+		return {}
+	var out := {}
+	for s: String in on:
+		var st: Dictionary = on[s]
+		out[s] = [maxi(1, roundi(float(st.left) * 1000.0)), roundi(float(st.get("wait", 0.0)) * 1000.0), roundi(float(st.get("deep", 0.0)) * 1000.0)]
+	return {"by": int(rec.get("sf_by", 0)), "on": out}
+
+
+## Lays a saved body's statuses on it again, for as long as they had left. `rec`: its record in `host`, set down already.
+func adopt(host: Object, rec: Dictionary, saved: Dictionary) -> void:
+	_journey()
+	var row := _row(host, rec)
+	if row.is_empty() or not (saved.get("on") is Dictionary):
+		return
+	var e := {}
+	for s: Variant in saved.on:
+		var v: Variant = saved.on[s]
+		var r := status_rule(String(s))
+		if r.is_empty() or not (v is Array) or (v as Array).size() < 3 or float(v[0]) <= 0.0:
+			continue
+		if e.is_empty():
+			e = _entry(row, int(saved.get("by", 0)))
+		var st := {"left": float(v[0]) / 1000.0, "wait": clampf(float(v[1]) / 1000.0, 0.0, float(r.get("every_s", 0.0)))}
+		if String(s) == "rotted":
+			st["deep"] = clampf(float(v[2]) / 1000.0, 0.0, float(r.get("bare_max", 0.0)))
+		(e.on as Dictionary)[String(s)] = st
+		if String(s) == "frozen":                # held as fast as he was, and not to be frozen again sooner
+			host.call(&"spell_stagger", String(row.id), float(st.left))
+			e.guard = float(r.get("again_s", 0.0))
+	if not e.is_empty():
+		_write(e)
+
+
+## What spells have to do with the player of `slot` now, for SpellCraft's save: his Will and how long none comes back,
+## the mantle about him, a burn, a chill's limp. {} when there is nothing to say (Will whole, nothing on him).
+func pack_slot(slot: int) -> Dictionary:
+	if _mark != _journey_mark() or _due.has(slot):
+		return (_due.get(slot, {}) as Dictionary).duplicate(true)
+	var out := {}
+	var a := _actor(slot)
+	if a == null:
+		return out
+	var sp := _caster()
+	if sp != null and sp.will.has(a.actor_id):
+		var w := sp.will_of(a.actor_id)
+		if float(w.cur) < float(w.max) - 0.01:
+			out["will_m"] = roundi(float(w.cur) * 1000.0)
+		var hush := sp.hush_left(a.actor_id)
+		if hush > 0.0:
+			out["hush_ms"] = roundi(hush * 1000.0)
+	if _auras.has(slot):
+		var au: Dictionary = _auras[slot]
+		var rc: Dictionary = au.recipe
+		out["mantle"] = {"school": String(rc.get("substance", "")), "mods": (rc.get("modifiers", []) as Array).duplicate(), "left_ms": maxi(1, roundi(float(au.left) * 1000.0)),
+			"k_m": roundi(float(rc.get("intensity_mult", 1.0)) * 1000.0), "lasts_m": roundi(float(rc.get("lifetime_mult", 1.0)) * 1000.0)}
+	var b: Dictionary = a.get_meta(FoeCaster.BURN_META, {})
+	if float(b.get("s", 0.0)) > 0.0:
+		out["burn"] = [maxi(1, roundi(float(b.s) * 1000.0)), roundi(float(b.hp_per_s) * 1000.0)]
+	if a.vitals != null and a.vitals.limp > 0.0:
+		out["limp_ms"] = maxi(1, roundi(a.vitals.limp * 1000.0))
+	return out
+
+
+func _take_slot(slot: int, d: Dictionary) -> void:
+	var a := _actor(slot)
+	if d.has("will_m") or d.has("hush_ms"):
+		if _caster() == null and lv().has_method(&"_valley_spells"):
+			lv().call(&"_valley_spells")
+		var sp := _caster()
+		if sp != null:
+			var w := sp.will_of(a.actor_id)
+			if d.has("will_m"):
+				w["cur"] = clampf(float(d["will_m"]) / 1000.0, -float(w.max), float(w.max))
+			if float(d.get("hush_ms", 0.0)) > 0.0:
+				sp.hush_will(a.actor_id, float(d["hush_ms"]) / 1000.0)
+	var m: Variant = d.get("mantle")
+	if m is Dictionary and not school_rule(String((m as Dictionary).get("school", ""))).is_empty():
+		var rc := {"substance": String(m.school), "form": "aura", "modifiers": m.get("mods", []), "intensity_mult": float(m.get("k_m", 1000)) / 1000.0,
+			"lifetime_mult": float(m.get("lasts_m", 1000)) / 1000.0}
+		_auras[slot] = {"ctx": _ctx(slot, rc), "recipe": rc, "left": float(m.get("left_ms", 0)) / 1000.0, "wait": 0.0}
+		_show(String(m.school), "aura", a.global_position, a.global_position)
+	var b: Variant = d.get("burn")
+	if b is Array and (b as Array).size() == 2:
+		_embers.burn(a, float(b[0]) / 1000.0, float(b[1]) / 1000.0)
+	if a.vitals != null:
+		a.vitals.limp = maxf(a.vitals.limp, float(d.get("limp_ms", 0)) / 1000.0)
+
+
+func _journey_mark() -> int:
+	var host := lv()
+	var s: Variant = host.get(&"session") if host != null else null
+	var gs: Variant = (s as Object).get(&"game_session") if is_instance_valid(s) and s is Object else null
+	var ps: Variant = (gs as Object).get(&"slots") if is_instance_valid(gs) and gs is Object else null
+	return (ps as Object).get_instance_id() if is_instance_valid(ps) and ps is Object else 0
+
+
+## Another journey was loaded into this valley: nothing the last one's spells did belongs to it (its bodies' names are
+## the same, so a status left here would sit on a stranger). Then what the save says of the players and the barrow.
+func _journey() -> void:
+	var m := _journey_mark()
+	if m == 0:
+		return
+	if m != _mark:
+		_mark = m
+		for e: Dictionary in _st:
+			_clear_fields(e.rec)
+		_st.clear()
+		_flights.clear()
+		_auras.clear()
+		_ward_again.clear()
+		_embers._touches.clear()
+		_barrow = 0
+		_look_t = 0.0
+		_due = {}
+		var c := SpellCraft.of(lv().get(&"session") as Object)
+		if c != null:
+			c.live = weakref(self)
+			_due = c.take_now()
+	for slot: int in _due.keys():
+		if _actor(slot) != null:
+			var d: Dictionary = _due[slot]
+			_due.erase(slot)
+			_take_slot(slot, d)
+	var w: Variant = lv().get(&"world")
+	var b: Variant = (w as Object).get(&"dungeon_bestiary") if is_instance_valid(w) and w is Object else null
+	if is_instance_valid(b) and b is DungeonBestiary and (b as Object).get_instance_id() != _barrow:
+		_barrow = (b as Object).get_instance_id()
+		for rec: Dictionary in (b as DungeonBestiary).occupants:
+			if rec.has("sf_saved"):
+				var saved: Dictionary = rec["sf_saved"]
+				rec.erase("sf_saved")
+				adopt(b, rec, saved)
+
+
 # ------------------------------------------------------------------ the frame
 
 func _below() -> bool:
@@ -723,6 +874,7 @@ func _below() -> bool:
 
 
 func tick(dt: float) -> void:
+	_journey()
 	var br := bridge()
 	if br != null and _was_below and not _below():
 		br.drop_under()
@@ -732,6 +884,8 @@ func tick(dt: float) -> void:
 		_sync_walls([])
 		_stood = []
 		_runes_out = []
+	if not _embers._touches.is_empty():
+		_embers.tick_touches(dt)
 	if not stands and _st.is_empty() and _flights.is_empty() and _auras.is_empty():
 		return
 	if dt <= 0.0 or lv() == null:

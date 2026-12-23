@@ -2107,7 +2107,7 @@ func capture_state() -> Dictionary:
 			"risen": bool(rec.risen),
 			"bones_broken": bool(rec.bones_broken),
 			"lurk": bool(rec.lurk),
-		}.merged(_capture_awareness(rec)))
+		}.merged(_capture_awareness(rec)).merged(_capture_spells(rec)))
 	var ar := {}
 	var rids := arenas.keys()
 	rids.sort()
@@ -2145,6 +2145,12 @@ func capture_state() -> Dictionary:
 		"occupants": occ,
 		"arenas": ar,
 	}
+
+
+## Cloud SK magic: burning, chilled, rotted and the rest, as they stand on a living body; no key without any.
+static func _capture_spells(rec: Dictionary) -> Dictionary:
+	var on := SpellField.pack(rec)
+	return {} if on.is_empty() else {"spells": on}
 
 
 ## The per-slot state: what this slot killed and which hoards it took (the items themselves are in its ItemLedger).
@@ -2217,6 +2223,10 @@ func restore_state(d: Dictionary) -> String:
 		rec.rise_anim_t = -1.0
 		rec.special = ""
 		rec.special_slot = -1
+		SpellField._clear_fields(rec)
+		rec.erase("sf_saved")
+		if bool(rec.alive) and o.get("spells") is Dictionary:      # cloud SK magic: SpellField lays them on again
+			rec["sf_saved"] = (o["spells"] as Dictionary).duplicate(true)
 		if not bool(rec.alive):
 			ai.hp = 0.0
 			rec.corpse_t = 0.45 if float(rec.rise_at) >= 0.0 else CORPSE_S + 1.0

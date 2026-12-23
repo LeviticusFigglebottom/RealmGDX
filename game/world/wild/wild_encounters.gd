@@ -554,6 +554,13 @@ func _sync_live(lv: Node, log: WildEncounterLog, slot: int, now: float) -> float
 				stand[fid] = {"gone": true}
 			else:
 				stand[fid] = {"hp_m": roundi(float(f.get("hp", 0.0)) * 1000.0), "at": f.get("pos", e["pos"])}
+				var on := SpellField.pack(f)                # cloud SK magic: what spells left on him, and a caster's Will
+				if not on.is_empty():
+					stand[fid]["spells"] = on
+				var fc := FoeCaster.of(f)
+				if fc != null:
+					stand[fid]["will_m"] = roundi(fc.will * 1000.0)
+					stand[fid]["dry"] = fc.dry
 		e["stand"] = stand
 	return now
 
@@ -982,6 +989,11 @@ func _spawn_fighters(lv: Node, slot: int, e: Dictionary, rows: Array = []) -> Ar
 			(f["actor"] as EncounterActor).vitals.hp = f["hp"]
 		if casts:
 			f["caster"] = caster
+			if row.has("will_m"):
+				caster.will = clampf(float(row["will_m"]) / 1000.0, 0.0, caster.will_max)
+				caster.dry = bool(row.get("dry", false))
+		if row.get("spells") is Dictionary:
+			SpellField.of(lv).adopt(ce, f, row["spells"])
 		ids.append(fid)
 	return ids
 
