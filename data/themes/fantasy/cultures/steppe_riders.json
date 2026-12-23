@@ -865,6 +865,25 @@
   "Peace on your road, traveller.",
   "Mind the threshold. Over it, never on it."
  ],
+ "passing": [
+  "Peace on your road.",
+  "Are your herds fat?",
+  "Good grass to you.",
+  "Where is your horse?",
+  {"t": "Sun's in the saddle.", "tags": ["dawn"]},
+  {"t": "A day to see far.", "tags": ["dry", "day"]},
+  {"t": "The grass is talking.", "tags": ["dry"]},
+  {"t": "Good. The grass drinks.", "tags": ["rain"]},
+  {"t": "Turn your horse's tail to it.", "tags": ["storm"]},
+  {"t": "White grass. Hard month.", "tags": ["snow"]},
+  {"t": "Fires are lit. Come in.", "tags": ["dusk"]},
+  {"t": "Count your horses.", "tags": ["night"]},
+  {"t": "Peace. Is your horse well?", "to": "known"},
+  {"t": "You ride better now.", "to": "known"},
+  {"t": "Sit on the north side.", "to": "high"},
+  {"t": "I could ride till dark!", "tags": ["warm"]},
+  {"t": "The wind is wrong today.", "tags": ["strained"]}
+ ],
  "eras": {
   "year": [
    [

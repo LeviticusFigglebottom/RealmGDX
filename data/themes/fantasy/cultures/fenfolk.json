@@ -855,6 +855,25 @@
   "Dry enough for you?",
   "Come in before the mist does."
  ],
+ "passing": [
+  "Goeie.",
+  "Mind the planks.",
+  "Dry feet to you.",
+  {"t": "Goeie. Mist's lifting.", "tags": ["dawn"]},
+  {"t": "Dry enough for you?", "tags": ["dry"]},
+  {"t": "The dyke holds. Good day.", "tags": ["day"]},
+  {"t": "Water's up a thumb.", "tags": ["rain"]},
+  {"t": "To the dykes, or to bed.", "tags": ["storm"]},
+  {"t": "Ice by morning.", "tags": ["snow"]},
+  {"t": "In before the mist.", "tags": ["dusk"]},
+  {"t": "Stay on the boards.", "tags": ["night"]},
+  {"t": "Goeie. Clogs still dry?", "to": "known"},
+  {"t": "You again. Good.", "to": "known"},
+  {"t": "We're obliged to you.", "to": "high"},
+  "Slow is dry.",
+  {"t": "Could be worse. Goeie.", "tags": ["warm"]},
+  {"t": "Don't ask.", "tags": ["strained"]}
+ ],
  "eras": {
   "great_fire": [
    [

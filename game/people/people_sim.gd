@@ -111,6 +111,7 @@ static func nightly(s: Object) -> void:
 				cmds.append(c)
 	_sort_apply(s, cmds)
 	_fade_opinions_of_players(s, ids)
+	PeopleAmbitions.nightly(s)
 	s.forget_events()
 
 

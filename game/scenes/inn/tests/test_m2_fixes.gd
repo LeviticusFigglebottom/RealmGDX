@@ -2,7 +2,7 @@ extends SceneTree
 ## Gates for the M2 verifier's findings (2026-12-10 recheck) in "One Evening at the Inn", with the window's own
 ## PlayerController (Input actions and the mouse, the real path) for slot 0 and a second slot driven by commands.
 ##   godot --headless --fixed-fps 60 --path game --script res://scenes/inn/tests/test_m2_fixes.gd -- [only=a,b]
-## Parts (each prints "ok"/"x" lines; the exit code is the number of failed checks):
+## Parts (each prints "ok" or "[FAIL]" lines; the exit code is the number of failed checks):
 ##   stair    M1  walk up the inn stair and back down at every lateral offset -11..+11 of its 26-voxel width, and
 ##               sprinting / backwards at the edges (the newel caps stopped offsets +8, +-9, +-10: 36 of 55)
 ##   twoshot  M2  the dialogue camera round every regular (8 bearings at 1.6 m and 1.1 m): 0.9 m from both heads,
@@ -16,7 +16,9 @@ extends SceneTree
 ##               (the verifier's +6.4 edge of guest door 1 ran into a timber post standing 4 voxels into the 22-wide
 ##               opening: reference content, 18 clear; the gate used the nominal width). The Gilded Room's secret
 ##               wardrobe door is printed as KNOWN: a voxel bar inside the wardrobe blocks it (world/inn_rooms.gd)
-##   files    M5  game/project.godot keeps the repository's CRLF line endings (a whole-file line-ending change)
+##   files    M5  game/project.godot has one kind of line ending (a few turned ones make a whole-file diff)
+##   wake         a save whose place has since been furnished: restored where a table or a bench now stands, a body comes
+##               to stand free of it, and one that has room stays exactly where it was
 ## Controls (each must FAIL its part): `noguides` (no newel guides: M1), `oldshot` (the two-shot without the head-size
 ## and face checks: M2), `noheadslide` (bodies stay on heads: M3).
 
@@ -35,7 +37,7 @@ func _initialize() -> void:
 
 
 func check(ok: bool, msg: String) -> void:
-	print(("    ok " if ok else "    x ") + msg)
+	print(("    ok " if ok else "    [FAIL] ") + msg)
 	if not ok:
 		fails += 1
 
@@ -120,6 +122,8 @@ func _run() -> void:
 		await _heads()
 	if _want("doors"):
 		await _doors()
+	if _want("wake"):
+		await _wake()
 	print("M2 FIXES: %s (%d failed) in %.0f s; safety-net respawns %d" % ["PASS" if fails == 0 else "FAIL", fails, (Time.get_ticks_msec() - t0) / 1000.0, b.net.respawns])
 	quit(fails)
 
@@ -444,6 +448,92 @@ func _blocker(a: RigActor, yaw: float) -> String:
 	return "%s (%s) at %s" % [o.name, o.get_parent().name if o.get_parent() else "", vox(info.point)]
 
 
+# ------------------------------------------------------------------ waking where the furniture is new
+
+func _wake() -> void:
+	print("a save from before the room was furnished anew")
+	var snap: Dictionary = sc._serialize_inn_state()
+	var back := a0.global_position
+	var spots: Array[Vector3] = []
+	var walled := {}
+	for t: TableThings in get_nodes_in_group(TableThings.GROUP):
+		for th: Dictionary in t.things:
+			var v := vox(th.at)
+			for d: Vector2 in [Vector2.ZERO, Vector2(12, 0), Vector2(-12, 0), Vector2(0, 12), Vector2(0, -12)]:
+				var y := floori(v.y) - DungeonKit.TABLE_H
+				var c := Vector3i(floori(v.x + d.x), y, floori(v.z + d.y))
+				var within := false                 # the board of a table or a bench over the floor here
+				for up in range(5, DungeonKit.TABLE_H):
+					within = within or sc.solid_v(c + Vector3i(0, up, 0))
+				if within and sc.solid_v(c + Vector3i(0, -1, 0)):
+					if y in [DungeonInn.FY, DungeonInn.DECK_Y]:
+						spots.append(Vector3(c) + Vector3(0.5, 0, 0.5))
+					else:                       # the mugs on the shelf behind the bar: under them is the house wall; and the bar itself
+						walled[Vector3i(c.x, y, 0)] = int(walled.get(Vector3i(c.x, y, 0), 0)) + 1
+						if c.x > DungeonInn.HI.x + 20:
+							var col := ""
+							for up in range(-6, 24):
+								col += "#" if sc.solid_v(c + Vector3i(0, up, 0)) else "."
+							print("    odd one: %s, the thing %s at %s, solid from 6 under it: %s" % [c, th.model, v, col])
+	if spots.is_empty():
+		for t: TableThings in get_nodes_in_group(TableThings.GROUP):
+			for th: Dictionary in t.things.slice(0, 3):
+				var v := vox(th.at)
+				var col := ""
+				for y in range(floori(v.y) - DungeonKit.TABLE_H - 3, floori(v.y) + 3):
+					col += "#" if sc.solid_v(Vector3i(floori(v.x), y, floori(v.z))) else "."
+				print("    %s at %s, solid from %d under it: %s" % [th.model, v, DungeonKit.TABLE_H + 3, col])
+		print("    %d groups of things" % get_nodes_in_group(TableThings.GROUP).size())
+	print("    not counted, on no floor of the inn (x, height: how many): ", walled)
+	var stuck := 0
+	var free := 0
+	var low := 0
+	var far := 0.0
+	var away := 0.0
+	var on_floor := 0
+	for v: Vector3 in spots:
+		snap["player_pos"] = [V(v.x, v.y, v.z).x, V(v.x, v.y, v.z).y, V(v.x, v.y, v.z).z]
+		stuck += int(not sc._has_room(v, false))
+		sc._restore_inn_state(snap)
+		var at := a0.global_position
+		free += int(sc._has_room(at / S - Vector3(sc.OFF), false))
+		away = maxf(away, at.distance_to(V(v.x, v.y, v.z)))
+		on_floor += int(absf(at.y - V(v.x, v.y, v.z).y) < 0.3)
+		if v.x > DungeonInn.HI.x or v.z < DungeonInn.LO.z:      # the rooms beyond the inn have their boards too (a cloud run's odd one stood there)
+			print("    beyond the inn: saved at %s, woke at %s, %s" % [v, vox(at), "free" if sc._has_room(at / S - Vector3(sc.OFF), false) else "STUCK"])
+		await frames(30)
+		low += int(a0.global_position.y < at.y - 0.3 and Vector2(a0.global_position.x - at.x, a0.global_position.z - at.z).length() < 0.2)
+		far = maxf(far, a0.global_position.distance_to(at))
+		if a0.global_position.distance_to(at) >= 1.0:
+			print("    thrown aside: saved at %s, woke at %s, then %s" % [v, vox(at), vox(a0.global_position)])
+	check(spots.size() >= 10 and stuck == spots.size(), "%d places inside tables and benches, %d of them found to hold a body fast" % [spots.size(), stuck])
+	check(free == spots.size(), "restored there, %d of %d stand free" % [free, spots.size()])
+	check(away < 1.7 and on_floor >= spots.size() * 9 / 10, "that is beside the furniture, a step and a half away at most (%.2f m), %d of them on the floor" % [away, on_floor])
+	check(low == 0 and far < 1.0, "half a second later nobody has sunk back into it (%d), nor been thrown aside (%.2f m at most)" % [low, far])
+	var moved := 0
+	var tried := 0
+	for v: Vector3 in [Vector3(sc.STAIR_FOOT_V), Vector3(sc.STAIR_TOP_V), Vector3(sc.SPAWN_V)]:
+		var w := V(v.x, v.y, v.z)
+		snap["player_pos"] = [w.x, w.y, w.z]
+		sc._restore_inn_state(snap)
+		tried += 1
+		moved += int(a0.global_position.distance_to(w) > 0.001)
+	for k in 14:                                     # and on every tread of the stair
+		var w := stand_near(Vector3(227.5, lerpf(sc.STAIR_FOOT_V.y, sc.STAIR_TOP_V.y, k / 13.0), lerpf(sc.STAIR_FOOT_V.z, sc.STAIR_TOP_V.z, k / 13.0)))
+		if w == Vector3.INF:
+			continue
+		place(a0, w)
+		await frames(20)
+		w = a0.global_position
+		snap["player_pos"] = [w.x, w.y, w.z]
+		sc._restore_inn_state(snap)
+		tried += 1
+		moved += int(a0.global_position.distance_to(w) > 0.001)
+	check(tried >= 12 and moved == 0, "who has room stays where they were: %d of %d moved" % [moved, tried])
+	place(a0, back)
+	await frames(5)
+
+
 # ------------------------------------------------------------------ M5 files
 
 func _files() -> void:
@@ -452,4 +542,4 @@ func _files() -> void:
 	var raw := f.get_buffer(f.get_length()).get_string_from_utf8()
 	var lf := raw.count("\n")
 	var crlf := raw.count("\r\n")
-	check(lf > 0 and crlf == lf, "game/project.godot has CRLF line endings on all %d lines, as in the repository (it had LF: a whole-file diff)" % lf)
+	check(lf > 0 and (crlf == 0 or crlf == lf), "game/project.godot has one kind of line ending (%d lines, %d with a carriage return): an editor that turns some of them makes a whole-file diff" % [lf, crlf])

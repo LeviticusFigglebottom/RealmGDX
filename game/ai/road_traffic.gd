@@ -885,7 +885,7 @@ func tick_barks(listener_pos: Vector3, listener_forward: Vector3) -> void:
 		if not g.moving:
 			continue
 		var near := g.pos.distance_to(listener_pos) <= 4.0
-		if near and not g.near_last and not g.names.is_empty():
+		if near and not g.near_last and not g.names.is_empty() and Trouble.near(g.pos).is_empty():
 			if RealmRng.draw_chance(world_seed, g.id, RealmRng.STREAM_CNT_TEXT, int(clock.minute_of_day()), 0, 0.5):
 				var line := gate.pick_road_line(g.names[0], g.type, g.id, g.road, g.s_dir)
 				if line != "":

@@ -90,6 +90,10 @@ const WELL_LO := Vector3i(124, DungeonBuilder.FY, 398)                   # live 
 const WELL_STAND_V := Vector3(130.0, DungeonBuilder.FY, 414.0)
 const THATCH_LO := Vector3i(142, DungeonBuilder.FY, 396)                 # Tobble's dry thatch sheaves inside live MatterSim
 const YARD_WELL_LO := Vector3i(164, DungeonBuilder.FY, 272)              # exterior yard well + thatch roof visible from doorway
+const BESIDE_V := 24                            # and moved aside at most
+const OVER_HEAD_V := 25                         # what still stands at this height is a wall or a cupboard, no table
+const OUT_OF_FURNITURE_V := 24                   # voxels somebody who wakes inside furniture is lifted at most
+static var _beside: Array[Vector2i] = []
 const STRONGBOX_V := Vector3(314.5, DungeonInn.DECK_Y, 600.5)
 
 const SPELLS := [
@@ -401,6 +405,7 @@ func _build_steps() -> Array:
 	st.append(["inn.environment", _build_environment])
 	st.append(["inn.audio", _build_audio])
 	st.append(["inn.lights", func() -> void:
+		_build_laid()
 		_build_lights()
 		_light_the_way_in()])
 	st.append(["inn.dust", _build_dust])
@@ -585,6 +590,7 @@ func _generate_ready() -> bool:
 
 
 func _exit_tree() -> void:
+	Trouble.clear()
 	prepare_for_teardown()
 
 
@@ -2580,6 +2586,70 @@ func _serialize_inn_state() -> Dictionary:
 	return out
 
 
+## Puts `a` beside what stands where they are, or on top of it when there is no floor near (a save remembers the place, and the
+## room may have been furnished anew since: SCALE.md's benches and tables). 0: nobody was moved, they have room.
+func _out_of_furniture(a: RigActor) -> int:
+	var at := a.global_position / RigActor.S - Vector3(OFF)
+	if _has_room(at, a.crouched):
+		return 0
+	var beside := _floor_beside(at, a.crouched)
+	if beside != Vector3.INF:
+		a.global_position = (beside + Vector3(OFF)) * RigActor.S + Vector3(0, 0.01, 0)
+		return 1
+	for up in range(1, OUT_OF_FURNITURE_V + 1):
+		if _has_room(at + Vector3(0, up, 0), a.crouched):
+			a.global_position.y = (floorf(at.y + 0.01) + up + OFF.y) * RigActor.S + 0.01
+			return up
+	return 0
+
+
+## The nearest place on the same floor (a step up or down at most, BESIDE_V voxels away) where that body stands free and has
+## the ground under its middle, with nothing but furniture between: a wall reaches over the head. Vector3.INF when there is none.
+func _floor_beside(at: Vector3, crouched: bool) -> Vector3:
+	var foot := floori(at.y + 0.05)
+	if _beside.is_empty():                  # the nearest first
+		for dx in range(-BESIDE_V, BESIDE_V + 1):
+			for dz in range(-BESIDE_V, BESIDE_V + 1):
+				if dx * dx + dz * dz <= BESIDE_V * BESIDE_V:
+					_beside.append(Vector2i(dx, dz))
+		_beside.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.length_squared() < b.length_squared())
+	for d: Vector2i in _beside:
+		var x := floori(at.x) + d.x
+		var z := floori(at.z) + d.y
+		for dy: int in [0, 1, -1, 2, -2, 3, -3, 4, -4]:
+			var to := Vector3(x + 0.5, foot + dy, z + 0.5)
+			if not solid_v(Vector3i(x, foot + dy - 1, z)) or not _has_room(to, crouched):
+				continue
+			var steps := maxi(ceili(d.length()), 1)
+			var left := false               # out of what they woke in: a cupboard reaches over the head as well
+			var wall := false
+			for k in steps + 1:
+				var on := at.lerp(to, float(k) / steps)
+				var full := solid_v(Vector3i(floori(on.x), foot + OVER_HEAD_V, floori(on.z)))
+				wall = wall or (left and full)
+				left = left or not full
+			if not wall:
+				return to
+			break
+	return Vector3.INF
+
+
+## Whether a body with its feet at `at` (voxels) stands free: nothing in its middle, nothing round it too high to step on.
+func _has_room(at: Vector3, crouched: bool) -> bool:
+	var tall := (RigActor.CROUCH_HEIGHT if crouched else RigActor.HEIGHT) / RigActor.S
+	var r := RigActor.RADIUS / RigActor.S - 1.0
+	for x in range(floori(at.x - r), floori(at.x + r) + 1):
+		for z in range(floori(at.z - r), floori(at.z + r) + 1):
+			var gap := Vector2(maxf(absf(x + 0.5 - at.x) - 0.5, 0.0), maxf(absf(z + 0.5 - at.z) - 0.5, 0.0)).length()
+			if gap > r:
+				continue
+			var from := at.y + (0.5 if gap == 0.0 else float(RigActor.MAX_STEP))
+			for y in range(floori(from), ceili(at.y + tall)):
+				if solid_v(Vector3i(x, y, z)):
+					return false
+	return true
+
+
 func _restore_inn_state(d: Dictionary) -> Dictionary:
 	if int(d.get("schema_version", 0)) != 1:
 		return {"ok": false, "error": "unsupported inn snapshot schema_version"}
@@ -2597,6 +2667,7 @@ func _restore_inn_state(d: Dictionary) -> Dictionary:
 	var a := local_actor()
 	if a != null:
 		a.global_position = Vector3(px, py, pz)
+		_out_of_furniture(a)
 		a.velocity = Vector3.ZERO
 		var pyaw := float(d.get("player_yaw", a.rotation.y))
 		if is_finite(pyaw):

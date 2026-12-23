@@ -10,12 +10,15 @@ extends SceneTree
 ##   SC05  a mod: a data folder whose terrain or prefab data differs (one structure and one biome file changed)
 ##         gets another data key, so no field, craft or dungeon name matches a shipped file (the default inn's
 ##         lookup misses); with the shipped data the inn finds its file again
+##   SC07  the shipped inn was made by the scripts that lie here (world/room_mark.gd): red after a change without a bake
+##   SC08  a room of another generator is refused and built instead; planted: an older mark, and none
 ##   SC06  the shipped terrain meshes read back (VoxelOverworld's reader) equal the mesher's output for the shipped
 ##         field, on four tiles: the format round-trips and the file matches the field it ships with
 ##   godot --headless --path game --script res://tests/prod_perf/test_shipped_cache.gd
 
 const ShippedT := preload("res://core/shipped_cache.gd")
 const DungeonT := preload("res://scenes/dungeon/dungeon.gd")
+const RoomMarkT := preload("res://world/room_mark.gd")
 const FieldT := preload("res://world/grammar/voxel_terrain_field.gd")
 const MesherT := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const OverworldT := preload("res://world/grammar/voxel_overworld.gd")
@@ -114,9 +117,40 @@ func _run() -> void:
 		"the default inn finds its file; anything else takes the cold path; the switch turns it off",
 		"inn=%s other=%s field=%s off=%s" % [inn_hit.get_file(), miss, field_miss, off])
 	_mod_gate(cfg)
+	_room_gate(cfg)
 	_terrain_gate(files)
 	print("PROD_PERF_SHIPPED_CACHE_SUMMARY: passed=%d failed=%d total=%d" % [_passed, _failed, _passed + _failed])
 	quit(0 if _failed == 0 else 1)
+
+
+## SC07: the shipped inn was made by the generator as it lies here. SC08: a room with another mark, of another generator, is refused
+## and the room is built; planted: the file a careless copy leaves, the right name on an older room.
+func _room_gate(cfg: DungeonSceneConfig) -> void:
+	var now: String = RoomMarkT.of_sources()
+	var shipped := ShippedT.find("dungeon", DungeonT._ship_identity(cfg))
+	_gate("SC07", now != "" and now == RoomMarkT.MARK and shipped != "", "the inn that ships is of this generator",
+		"mark %s, the scripts say %s, file '%s'%s" % [RoomMarkT.MARK, now, shipped.get_file(),
+			"" if now == RoomMarkT.MARK and shipped != "" else "; STALE, rebake with tools/ci/shipped_cache_check.sh --write"])
+	var planted: String = RoomMarkT.mark_of(func(p: String) -> String:
+		return FileAccess.get_file_as_string(p) + ("\nconst PLANTED := 1\n" if p.ends_with("dungeon_inn.gd") else ""))
+	var said: String = RoomMarkT.mark_of(func(p: String) -> String:
+		return FileAccess.get_file_as_string(p) + ("\n# only a word\n" if p.ends_with("dungeon_inn.gd") else ""))
+	var cut: String = RoomMarkT.mark_of(func(p: String) -> String:
+		return FileAccess.get_file_as_string(p) + ("\nint planted = 1;\n" if p.ends_with(".cpp") else ""))
+	var ends: String = RoomMarkT.mark_of(func(p: String) -> String: return FileAccess.get_file_as_string(p).replace("\r", "").replace("\n", "\r\n"))
+	var plan := cfg.build_dungeon_plan()
+	var id: String = DungeonT._ship_identity(cfg)
+	var path := OS.get_user_data_dir().path_join("planted_room.bin")
+	var vol := DungeonBuilder.new(plan)
+	vol.volume.create(plan.size)
+	var data := vol.volume.get_data()
+	var took := {}
+	for key: String in [id, id.replace(RoomMarkT.MARK, "an older mark"), id.get_slice("|room", 0)]:
+		DungeonT._write_volume(path, key, data.size(), data.compress(FileAccess.COMPRESSION_ZSTD), {})
+		took[key] = DungeonT._read_volume(path, id, DungeonBuilder.new(plan), plan)
+	DirAccess.remove_absolute(path)
+	_gate("SC08", took.values() == [true, false, false] and planted != now and said == now and cut != now and ends == now, "a room of another generator is refused",
+		"taken %s; one line more in dungeon_inn.gd gives %s, a comment more %s; one more in the voxel library %s, other line endings %s (%d library files)" % [took.values(), planted, said, cut, ends, RoomMarkT.library_files().size()])
 
 
 ## SC05: copies the generators' data folders to user://, changes one structure and one biome file as a mod would,

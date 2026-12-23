@@ -228,7 +228,7 @@ func _guardroom() -> void:
 		for dz in range(-2, 2):
 			for dy in 3:
 				if Vector3(dx, dy * 1.4, dz + 0.5).length() < 2.8:
-					b.put(lo.x + 50 + dx, lo.y + 9 + dy, hi.z - 2 + dz, &"iron", 1 if dy < 2 else 0)
+					b.put(lo.x + 50 + dx, lo.y + DungeonKit.SEAT_H + dy, hi.z - 2 + dz, &"iron", 1 if dy < 2 else 0)
 	k.boots(Vector3i(lo.x + 40, lo.y, hi.z - 8), X, Z, false)
 	b.torch(Vector3i(lo.x + 92, lo.y + 30, lo.z), Z)
 	b.torch(Vector3i(lo.x + 4, lo.y + 30, hi.z - 1), -Z)
@@ -246,20 +246,27 @@ func _guardroom() -> void:
 	k.barrel(Vector3i(e - 84, lo.y, hi.z - 6), 4, 11)
 	# The card game, mid-hand, with room to walk round it: cards dealt, a pot of coin, mugs, dice.
 	var t := Vector3i(e - 66, lo.y, lo.z + 20)
-	k.table(t, 24, 14, 13)
-	var top := lo.y + 13
+	k.table(t, 24, 14, DungeonKit.TABLE_H)
+	var top := lo.y + DungeonKit.TABLE_H
 	for c in 4:
 		var cx := t.x + 3 + c * 5
 		for dz in 2:
 			b.put(cx, top, t.z + 3 + dz * 7, &"canvas", 0)
 			b.put(cx + 1, top, t.z + 3 + dz * 7, &"canvas", 0)
 		b.put(cx, top, t.z + 3, &"rug", 3)
-	for c in 6:
-		b.put(t.x + 11 + c % 3, top + c / 3, t.z + 7, &"gold", 2)
+	if k.lay("laid_coins", Vector3(t.x + 12, top, t.z + 7), 0.5):
+		k.lay("laid_coins", Vector3(t.x + 13.2, top, t.z + 7.8), 2.0)
+		k.lay("laid_coins", Vector3(t.x + 11.2, top, t.z + 8.1), 1.1)
+	else:
+		for c in 6:
+			b.put(t.x + 11 + c % 3, top + c / 3, t.z + 7, &"gold", 2)
 	k.mug(Vector3i(t.x + 3, top, t.z + 7))
 	k.mug(Vector3i(t.x + 20, top, t.z + 6), false)
-	b.put(t.x + 17, top, t.z + 10, &"bone", 2)
-	b.put(t.x + 18, top, t.z + 11, &"bone", 2)
+	if k.lay("laid_die", Vector3(t.x + 17.5, top, t.z + 10.5), 0.3):
+		k.lay("laid_die", Vector3(t.x + 18.3, top, t.z + 11.2), 1.0)
+	else:
+		b.put(t.x + 17, top, t.z + 10, &"bone", 2)
+		b.put(t.x + 18, top, t.z + 11, &"bone", 2)
 	k.candle(Vector3i(t.x + 12, top, t.z + 11), 3)
 	k.stool(Vector3i(t.x + 6, lo.y, t.z - 4))
 	k.stool(Vector3i(t.x + 18, lo.y, t.z + 18))

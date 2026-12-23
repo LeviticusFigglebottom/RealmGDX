@@ -173,6 +173,7 @@ func _ready() -> void:
 		t1 - t0, t2 - t1, Time.get_ticks_msec() - t2, dungeon_collision_shape_count, dungeon_backface_shape_count])
 	_build_environment()
 	_build_audio()
+	_build_laid()
 	_build_lights()
 	_build_dust()
 	vault_player_mode = _player_session()
@@ -812,12 +813,13 @@ static func _generate_builder(cfg: DungeonSceneConfig, use_cache: bool, known_ke
 	if use_cache:
 		var hit := not _Shipped.baking() and _read_volume(CACHE, key, builder, plan)
 		if not hit:
-			# P1 perf: the copy shipped in the package for the default inn (keyed by content, not scripts).
-			var shipped := _Shipped.find("dungeon", ship_id)
-			hit = shipped != "" and _read_volume(shipped, "", builder, plan)
+			# P1 perf: the copy shipped in the package for the default inn (keyed by content and the room's mark).
+			var shipped := _Shipped.find("dungeon", ship_id) if _RoomMark.current() else ""
+			hit = shipped != "" and _read_volume(shipped, ship_id, builder, plan)
 		if hit:
 			print("Dungeon: loaded from cache")
 			return builder
+	builder.anchors["laid"] = []        # this scene draws what stands on its tables itself (_build_laid)
 	builder.build()
 	if not use_cache:
 		return builder
@@ -844,12 +846,15 @@ static func _write_volume(path: String, key: String, raw_size: int, packed: Pack
 		w.close()
 
 
-## What the inn's volume is made of, without the scripts that make it: the shipped copy's key.
+## What the inn's volume is made of and the mark of what makes it (world/room_mark.gd): the shipped copy's key.
 static func _ship_identity(cfg: DungeonSceneConfig) -> String:
-	return "%d,%d,%d|%s" % [cfg.volume_size.x, cfg.volume_size.y, cfg.volume_size.z, cfg.config_fingerprint()]
+	return "%d,%d,%d|%s|room %s" % [cfg.volume_size.x, cfg.volume_size.y, cfg.volume_size.z, cfg.config_fingerprint(), _RoomMark.MARK]
 
 
-## Reads a cached volume into the builder. want_key "" takes any header (a shipped file, named by its identity).
+const _RoomMark := preload("res://world/room_mark.gd")
+
+
+## Reads a cached volume into the builder; one with another key in its head is refused.
 static func _read_volume(path: String, want_key: String, builder: DungeonBuilder, plan: DungeonPlan) -> bool:
 	if not FileAccess.file_exists(path):
 		return false
@@ -863,7 +868,7 @@ static func _read_volume(path: String, want_key: String, builder: DungeonBuilder
 	if not bool(parsed.get("ok", false)) or not (parsed.get("value") is Dictionary):
 		return false
 	var head: Dictionary = parsed["value"]
-	if want_key != "" and String(head.get("key", "")) != want_key:
+	if want_key == "" or String(head.get("key", "")) != want_key:
 		return false
 	var comp_len := int(f.get_64())
 	var raw := f.get_buffer(comp_len)
@@ -961,7 +966,8 @@ static var _gen_key_lock := Mutex.new()
 
 
 static func _generator_key_read(cfg: DungeonSceneConfig) -> String:
-	var text := "%d,%d,%d|" % [cfg.volume_size.x, cfg.volume_size.y, cfg.volume_size.z]
+	# (an exported game has no sources to read: there the mark alone tells a new version's room from an old one's)
+	var text := "%d,%d,%d|%s|" % [cfg.volume_size.x, cfg.volume_size.y, cfg.volume_size.z, _RoomMark.MARK]
 	for dir: String in ["res://world/", "res://scenes/dungeon/"]:
 		var files := Array(DirAccess.get_files_at(dir))
 		files.sort()
@@ -1503,6 +1509,13 @@ func _build_environment() -> void:
 		sky.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		sky.position = vpos(sky_anc) + Vector3(0.0, 0.05, 0.0)
 		add_child(sky)
+
+
+## Food, plates and tankards on the tables (DungeonKit.lay lists them).
+func _build_laid() -> void:
+	var t := TableThings.make(builder.anchors.get("laid", []), vpos)
+	if t != null:
+		add_child(t)
 
 
 func _build_lights() -> void:

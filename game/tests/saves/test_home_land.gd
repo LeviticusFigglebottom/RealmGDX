@@ -78,6 +78,7 @@ func _run() -> void:
 		var got: Dictionary = Lib.facts(lv)
 		print("     %s: hero %s, %.2f m over the ground" % [name, str(got["hero"]), got["hero_over"]])
 		_ok(lv.session.home_land_seed == 7 and int(got["seed"]) == 7, "%s: home land 7" % name)
+		_ok(not lv.session.own_name_forms and not PeopleNames.own_forms, "%s: its people keep the names they had" % name)
 		var spoil := "square" if OS.get_cmdline_user_args().has("plant=square") else ("cell" if OS.get_cmdline_user_args().has("plant=cell") else "")
 		var same := Lib.same_ground(lv, PackedStringArray(want["squares"]), spoil if turn == 0 else "")
 		_ok(bool(same["ok"]), "%s: its own ground but for the places repaired since: %s" % [name, same["words"]])
@@ -93,6 +94,7 @@ func _run() -> void:
 			await Lib.close(self, lv)
 			lv = await Lib.open(self, tmp, {"seed": 7})
 			_ok(Lib.facts(lv)["ground"] == home["ground"], "a new journey of seed 7: the ground of all")
+			_ok(lv.session.own_name_forms and PeopleNames.own_forms, "a new journey: names in their own form")
 			_ok(bool(lv.action_quick_load().get("ok", false)), "it loads the old journey")
 			for _i in 30:
 				await physics_frame

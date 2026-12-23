@@ -1130,6 +1130,25 @@
   "Whose son are you, then?",
   "Stamp the snow off before you come in."
  ],
+ "passing": [
+  "Hail.",
+  "Hail, stranger.",
+  "Whose kin are you?",
+  "Good wind to you.",
+  {"t": "Up before the gulls.", "tags": ["dawn"]},
+  {"t": "Fair sailing day.", "tags": ["dry", "day"]},
+  {"t": "Good water for the boats.", "tags": ["dry"]},
+  {"t": "This? This is dew.", "tags": ["rain"]},
+  {"t": "Storm's got teeth.", "tags": ["storm"]},
+  {"t": "Proper weather at last.", "tags": ["snow"]},
+  {"t": "Ale's poured by now.", "tags": ["dusk"]},
+  {"t": "Dark. Watch the quay.", "tags": ["night"]},
+  {"t": "Hail, friend. Still whole?", "to": "known"},
+  {"t": "You came back. Good.", "to": "known"},
+  {"t": "They sing of you here.", "to": "high"},
+  {"t": "Ha! Good wind to us all.", "tags": ["warm"]},
+  {"t": "Hm. Hail.", "tags": ["strained"]}
+ ],
  "eras": {
   "war": [
    [

@@ -92,6 +92,8 @@ func _legs() -> void:
 	var bare := not has(&"boot")
 	var bare_shin: bool = kind in ["kilt", "wrap_skirt"] or s.get("bare_legs", false) or (kind == "dress" and not has(&"trous"))
 	var r := minf(limb, 0.96) if bare_shin else limb        # (a bare knee must stay inside its own skirt)
+	# under a skirt cut close over the hips the thigh's head stays within it: its dark hose stood out through a light one
+	var in_skirt := 3.62 * kw - 0.45 if kind in ["dress", "robe", "wrap_skirt"] else 99.0
 	for side: int in [-1, 1]:
 		var b := "_r" if side < 0 else "_l"
 		var up := StringName("upper_leg" + b)
@@ -100,7 +102,7 @@ func _legs() -> void:
 		var x := (s.joints[up] as Vector3).x
 		var tm := m(&"trous")
 		var leg := {shade = 0.1}
-		o.loft(up, m(&"skin") if bare_shin else tm, 0, 2, [[knee - 0.55, x, 0.0, 0.95 * r, 1.05 * r], [knee - 0.2, x, 0.0, 1.17 * r, 1.29 * r], [knee + 0.5, x, 0.02, 1.22 * r, 1.34 * r], [ty - 1.2, x * 0.94, 0.0, 1.55 * r, 1.74 * r], [ty + 0.9, x * 0.8, -0.1, 1.6 * r, 1.8 * r]], leg)
+		o.loft(up, m(&"skin") if bare_shin else tm, 0, 2, [[knee - 0.55, x, 0.0, 0.95 * r, 1.05 * r], [knee - 0.2, x, 0.0, 1.17 * r, 1.29 * r], [knee + 0.5, x, 0.02, 1.22 * r, 1.34 * r], [ty - 1.2, x * 0.94, 0.0, minf(1.55 * r, in_skirt - absf(x) * 0.94), 1.74 * r], [ty + 0.9, x * 0.8, -0.1, minf(1.6 * r, in_skirt - absf(x) * 0.8), 1.8 * r]], leg)
 		var sm := m(&"skin") if bare_shin else tm
 		var shin := {shade = 0.1} if bare_shin else leg
 		o.loft(lo, sm, 0, 2, [[1.7, x, 0.0, 0.88 * r, 0.98 * r], [2.6, x, -0.02, 0.92 * r, 1.04 * r], [knee - 1.0, x, -0.16, 1.2 * r, 1.36 * r], [knee + 0.3, x, 0.0, 1.16 * r, 1.28 * r], [knee + 0.75, x, 0.02, 0.9 * r, 1.0 * r]], shin)
@@ -224,7 +226,7 @@ func _skirts() -> void:
 		skirt(m(&"over"), 2.9, 1.45, 0.4)
 	var long: float = s.get("coat_hem", 0.0)
 	if over in ["coat", "wrap_coat"] and (str(s.garb) == "tunic" or long > 0.0):
-		skirt(m(&"over"), long if long > 0.0 else knee + 0.2, 0.85 if long <= 0.0 else 1.6, 0.12 if long <= 0.0 else 0.42)
+		skirt(m(&"over"), long if long > 0.0 else knee + 0.2, 1.02 if long <= 0.0 else 1.6, 0.12 if long <= 0.0 else 0.42)
 		if over == "coat":
 			# open down the front
 			for b: StringName in [SKIRT]:
@@ -239,7 +241,7 @@ func _skirts() -> void:
 			if str(s.garb) == "kilt":
 				skirt(g, knee + 0.8, 0.7, 0.0, {pat = FigureOps.PLAID, pf = 0.62, ps = 0.2, pd = 0.05, mat2 = m(&"trim") if has(&"trim") else -1})
 			else:
-				skirt(g, knee + 0.6, 0.75)
+				skirt(g, knee + 0.6, 0.9)
 		_:
 			if not over in ["coat", "wrap_coat"] and not bool(piece("plate", false)):
 				var hem: float = piece("hem", ty - 2.1)
@@ -464,8 +466,9 @@ func _arms() -> void:
 			if int(s.tattoo) > 0:
 				o.box(lo, o.mat(&"tattoo", [Color("#2a3a4e"), Color("#22303e")], VoxelPalette.Surface.SKIN), wr + Vector3(0, 0.95, 0), Vector3(2, 0.5, 2), 0.0, {mode = FigureOps.PAINT, only = m(&"skin"), pat = FigureOps.QUILT, pf = 1.4, ps = 0.0, mat2 = m(&"skin")})
 		elif str(s.garb) == "robe" or s.wide_sleeve:
-			# a robe's sleeve opens toward the hand
-			o.loft(lo, sleeve, 0, 2, [[wrist + 0.3, x, az - 0.05, 1.3 * r, 1.34 * r], [elbow - 0.2, x - side * 0.1, az, 0.8 * r, 0.8 * r], [elbow + 0.5, x - side * 0.1, az, 0.5 * r, 0.5 * r]], op)
+			# A robe's sleeve opens toward the hand and ends at the elbow (a share of the upper arm: the board stretches it,
+			# and half a unit more stood out behind every bent arm like a board).
+			o.loft(lo, sleeve, 0, 2, [[wrist + 0.3, x, az - 0.05, 1.3 * r, 1.34 * r], [elbow - 0.2, x - side * 0.1, az, 0.8 * r, 0.8 * r], [elbow + 0.08 * maxf(tt - 1.65 - elbow, 0.2), x - side * 0.1, az, 0.62 * r, 0.62 * r]], op)
 			o.loft(lo, sleeve, 0, 2, [[wrist + 0.2, x, az - 0.05, 1.0 * r, 1.04 * r], [wrist + 0.45, x, az - 0.05, 1.0 * r, 1.04 * r]], {mode = FigureOps.PAINT, shade = 1.4})      # the dark inside it
 			o.cone(lo, int(s.mats.get(&"glove", m(&"skin"))), wr + Vector3(0, 1.2, 0), 0.44 * limb, wr + Vector3(0, 0.35 if s.mats.has(&"glove") else 0.0, 0), 0.40 * limb)
 		elif kind == "":
@@ -811,7 +814,7 @@ func _plate() -> void:
 		var ua := StringName("upper_arm" + b)
 		var la := StringName("lower_arm" + b)
 		o.cone(ua, iron, Vector3(ax - side * 0.7, tt - 1.8, az * 0.5), 1.1 * r, Vector3(ax, elbow + 0.3, az), 0.95 * r)
-		o.loft(la, iron, 0, 8, [[elbow - 0.75, ax, az, 0.85 * r, 0.9 * r], [elbow, ax, az, 1.12 * r, 1.2 * r], [elbow + 0.75, ax, az, 0.85 * r, 0.9 * r]], {shade = -0.35})                              # the couter
+		o.loft(la, iron, 0, 8, [[elbow - 0.75, ax, az, 0.85 * r, 0.9 * r], [elbow, ax, az, 1.12 * r, 1.2 * r], [elbow + 0.18 * maxf(tt - 1.65 - elbow, 0.2), ax, az, 0.85 * r, 0.9 * r]], {shade = -0.35})      # the couter
 		o.ell(la, iron, Vector3(ax, elbow - 0.05, az - 1.0), Vector3(0.5, 0.6, 0.6))
 		o.loft(la, iron, 0, 8, [[wrist + 0.8, ax, az, 0.8 * r, 0.84 * r], [elbow - 0.6, ax, az, 0.94 * r, 0.98 * r]], {})
 	_greaves()

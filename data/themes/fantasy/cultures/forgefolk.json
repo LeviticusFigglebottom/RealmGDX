@@ -844,6 +844,25 @@
   "Mind the step, it's older than your grandmother.",
   "Fire's warm, ale's cold, sit."
  ],
+ "passing": [
+  "Fire's warm.",
+  "Good iron to you.",
+  "Mind your head.",
+  "Hm. Traveller.",
+  {"t": "First heat's on.", "tags": ["dawn"]},
+  {"t": "Too bright up here.", "tags": ["dry", "day"]},
+  {"t": "Good day to be under rock.", "tags": ["dry"]},
+  {"t": "Keep that blade oiled.", "tags": ["rain"]},
+  {"t": "Listen. The hill's humming.", "tags": ["storm"]},
+  {"t": "Snow. Bank the fire.", "tags": ["snow"]},
+  {"t": "Hammers down soon.", "tags": ["dusk"]},
+  {"t": "Night shift. Mind the carts.", "tags": ["night"]},
+  {"t": "Your hands are harder.", "to": "known"},
+  {"t": "Still in one piece. Good.", "to": "known"},
+  {"t": "There's a seat by our fire.", "to": "high"},
+  {"t": "Good ore today. Good ore.", "tags": ["warm"]},
+  {"t": "Hm.", "tags": ["strained"]}
+ ],
  "eras": {
   "war": [
    [

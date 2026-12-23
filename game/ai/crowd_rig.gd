@@ -11,6 +11,7 @@ var body_mesh: MeshInstance3D:       # the drawn skin (tests count its surfaces)
 		return skins[0] if not skins.is_empty() else null
 var _casts := true
 var bearing: Variant = null          # NpcAssembler.posture_pose of who this is, once asked for
+var greeting := {}                   # {g, u, at}: the greeting he is at (Greetings)
 
 
 func bearing_of(look: NpcLook) -> Dictionary:

@@ -135,7 +135,25 @@ func place_at_seat(pos: Vector3, yaw: float, action: StringName, standing: bool,
 	_sit_down()
 
 
+## The table before his seat, for his hands and his tankard (HandRests). The room's boards may not stand yet when he is seated:
+## he looks again a few times.
+var _seek_ms := 0
+var _seeks := 0
+func _seek_table() -> void:
+	if sitting != &"sit" or mode != &"seat" or rig == null or _seeks >= 8 or Time.get_ticks_msec() < _seek_ms:
+		return
+	_seeks += 1
+	_seek_ms = Time.get_ticks_msec() + 700
+	var at := HandRests.find_table(self)
+	if at.x < INF:
+		_seeks = 8
+		if rig.rests == null:
+			rig.rests = HandRests.new(rig)
+		rig.rests.sit(person, at.x, at.y, get_tree().get_first_node_in_group(TableThings.GROUP) as TableThings, seat_action in [&"drink", &"talk"])
+
+
 func _sit_down() -> void:
+	_seeks = 0
 	mode = &"stand" if standing_post else &"seat"
 	sitting = &"" if standing_post else &"sit"
 	anim.action = &"" if seat_action in [&"watch", &""] else seat_action
@@ -181,6 +199,7 @@ func is_present() -> bool:
 
 ## What a sentence about them, or their line, says they do goes over the bench's pose; not over a walk, a fight or a fire.
 func _pose(pose: Dictionary) -> void:
+	_seek_table()
 	if mode in [&"seat", &"stand", &"talk"] and not is_down():
 		IdleManners.gesture(pose, null, rig)
 	super._pose(pose)

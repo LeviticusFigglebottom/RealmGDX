@@ -44,7 +44,8 @@ var local_vel := Vector3.ZERO # velocity in the figure's frame (+z forward): str
 var vy := 0.0
 var on_floor := true
 var crouch := false
-var sit := &""                # &"" | &"sit" | &"sit_ground"
+static var _crossed := {}
+var sit := &""                # &"" | &"sit" | &"sit_ground" | &"sit_cross" (on a mat, the legs crossed; the seat is where the body stands)
 var action := &""             # seated hand action
 var yaw_rate := 0.0           # rad/s
 var aim_pitch := 0.0          # rad, + = looking up
@@ -95,6 +96,9 @@ var last_hit_strength := 0.6  # the last hit_react strength
 # ---- riding inputs (combat-anim round two; HorseBody sets them each tick while carrying the rider) ----
 var leg_k := 1.0              # this body's legs against the board's, and its hips at rest (m): RigActor sets them
 var hips_rest := 0.5625
+const MAT_JOINT := 0.095         # and over the ground, the legs crossed before them
+const SEAT_JOINT := 0.6 / 16.0  # a sitter's hip joints over the seat (m), as in NpcAssembler.apply_posture
+var seat_m := 7.0 / 16.0       # the seat's height over the floor he sits at (docs SCALE.md: 7 voxels)
 var saddle: SaddleFight = null   # what the rider fights with there (RigActor.saddle), or null
 var ride := false             # astride a mount: the ride pose takes the seat (not `sit`: a rider is not sitting)
 var ride_gait := &"halt"      # the mount's gait: halt | walk | trot | canter | gallop | back
@@ -432,6 +436,10 @@ func evaluate(dt: float) -> Dictionary:
 			_add(p, &"upper_arm_r", Vector3(-hm * 10.0, 0.0, -hm * 16.0))
 			_add(p, &"upper_arm_l", Vector3(-hm * 10.0, 0.0, hm * 16.0))
 	_guard_body(p, dt)
+	if sit == &"sit" and not ride and not dead:
+		# a hand with nothing to do lies somewhere (HandRests); what he does with it (below) takes it from there
+		p[&"rest_r"] = Vector3(sit_w, 0, 0)
+		p[&"rest_l"] = Vector3(sit_w, 0, 0)
 	if sit != &"" and action != &"":
 		_act(p)
 	if dead:
@@ -446,6 +454,8 @@ func evaluate(dt: float) -> Dictionary:
 		# How far the body may sink onto its legs: a little, but deep in a heavy two-handed blow or a spear's lunge.
 		var deep := fsm != null and fsm.is_attack() and ((fsm.heavy and _last_weapon_stance in TWO_HAND_STANCES) or (_last_weapon_stance == &"polearm" and fsm.dir == &"thrust"))
 		p[&"plant"] = Vector3(plant_w, 0.16 if deep else 0.07, 0.0)
+	if sit == &"sit" and not ride and not dead and air_w < 0.5 and ride_w < 0.5:
+		p[&"plant"] = Vector3(maxf(plant_w, sit_w), 0.0, 0.0)
 	_last = p
 	return _to_radians(p)
 
@@ -588,8 +598,16 @@ func _base(dt: float) -> Dictionary:
 		_add(p, b, (gait[b] as Vector3) * (1.0 - sit_w))
 	# Sitting replaces the legs (the seat takes the weight).
 	if sit_w > 0.001:
-		var sp := style.pose(sit if sit != &"" else &"sit")
-		if sit != &"" and leg_k != 1.0:
+		var sp := style.pose(sit if sit != &"" else &"sit") if sit != &"sit_cross" else cross_legged()
+		if sit == &"sit_cross" and not ride:
+			sp = sp.duplicate()
+			sp[&"hips_offset"] = Vector3(0.0, (MAT_JOINT - hips_rest) / S / leg_k, 0.0)
+		elif sit == &"sit" and not ride:
+			# On a seat of seat_m the hip joints lie a hand's half over it on every body, long legs or short; the feet are then
+			# set on the floor (below), and the knees come where that puts them.
+			sp = sp.duplicate()
+			sp[&"hips_offset"] = Vector3(0.0, (seat_m + SEAT_JOINT - hips_rest) / S, (sp.get(&"hips_offset", Vector3.ZERO) as Vector3).z) / leg_k
+		elif sit != &"" and leg_k != 1.0:
 			# The hips stay where the bench is; on longer legs it is the feet that stand further out (real_hips scales both).
 			sp = sp.duplicate()
 			var seat_at: Vector3 = sp.get(&"hips_offset", Vector3.ZERO)
@@ -613,6 +631,25 @@ func _base(dt: float) -> Dictionary:
 
 
 # ---------- 2-3. stance, weapon-family upper-body split, clips, block ----------
+
+## Down on a mat with the legs crossed: thighs out to the sides and a little up, shins folded in before the seat, the knee bent
+## about its own hinge and in no other way (degrees; made once).
+static func cross_legged() -> Dictionary:
+	if _crossed.is_empty():
+		_crossed = {torso = Vector3(5, 0, 0), head = Vector3(-3, 0, 0),
+			upper_arm_r = Vector3(-28, 0, -10), lower_arm_r = Vector3(-42, 0, 0), upper_arm_l = Vector3(-28, 0, 10), lower_arm_l = Vector3(-42, 0, 0)}
+		for side: int in [-1, 1]:
+			var k := "_r" if side < 0 else "_l"
+			var thigh := Vector3(0.78 * side, 0.1, 0.62).normalized()
+			var shin := Vector3(-0.97 * side, -0.13, 0.12 if side < 0 else 0.3).normalized()      # one before the other
+			var hinge := thigh.cross(shin).normalized()
+			var up := Basis(hinge, -thigh, hinge.cross(-thigh))
+			var low := Basis(hinge, -shin, hinge.cross(-shin))
+			_crossed[StringName("upper_leg" + k)] = up.get_euler() * (180.0 / PI)
+			_crossed[StringName("lower_leg" + k)] = (up.inverse() * low).get_euler() * (180.0 / PI)
+			_crossed[StringName("foot" + k)] = Vector3(65, 0, 0)      # along the shin, or the toes stand up through a skirt
+	return _crossed
+
 
 ## The weapon stance right now as blendable targets (RigPoseKit.canon form): rest and ready by ready_w, the
 ## bow's draw, block on top by block_w. Authored in RigStances.
@@ -1868,15 +1905,26 @@ func _death(p: Dictionary, dt: float) -> void:
 
 # ---------- 6. seated hand actions (VoxelNpc's vocabulary on real arms) ----------
 
+static var _mug_arm := {}          # the arm with a mug at the mouth
+
+
 func _act(p: Dictionary) -> void:
+	if action in [&"wipe", &"strum", &"sleep"]:
+		p.erase(&"rest_r")                 # both hands are at it
+		p.erase(&"rest_l")
+	elif action == &"dice":
+		p.erase(&"rest_r")
 	match action:
 		&"drink":
 			var c := fmod(t, 9.0)
 			var lift := smoothstep(0.0, 0.9, c) * (1.0 - smoothstep(2.6, 3.4, c))
-			p[&"upper_arm_r"] = Vector3(lerpf(-30.0, -75.0, lift), lerpf(0.0, 25.0, lift), -6)
-			p[&"lower_arm_r"] = Vector3(lerpf(-55.0, -110.0, lift), 0, 0)
-			p[&"hand_r"] = Vector3(lerpf(0.0, -40.0, lift), 0, 0)
-			_add(p, &"head", Vector3(-25.0 * lift, 0, 0))
+			if _mug_arm.is_empty():
+				_mug_arm = RigPoseKit.arm(-1, {wrist = RigPoseKit.to_board(Vector3(-0.9, 5.4, 4.4)), out = Vector3(-1, 0, 0.2), pole = Vector3(-1, -0.5, 0.2)}, 0.5)
+			for b: StringName in [&"upper_arm_r", &"lower_arm_r", &"hand_r"]:
+				p[b] = _mug_arm[b]
+			p[&"rest_r"] = Vector3((1.0 - lift) * sit_w, 0, 0)      # the mug goes straight from the board to the mouth
+			p[&"cup"] = Vector3(lift, 0, 0)
+			_add(p, &"head", Vector3(-14.0 * lift, 0, 0))
 		&"wipe":
 			var w := t * 3.2
 			var hold := smoothstep(0.85, 1.0, sin(t * 0.35))
@@ -1889,6 +1937,7 @@ func _act(p: Dictionary) -> void:
 			p[&"upper_arm_r"] = Vector3(-30.0 - g * 25.0 + sin(t * 2.3) * 10.0 * g, sin(t * 2.3) * 20.0 * g, -8.0 - g * 10.0)
 			p[&"lower_arm_r"] = Vector3(-50.0 - sin(t * 3.1) * 15.0 * g, 0, 0)
 			p[&"hand_r"] = Vector3(0, sin(t * 2.3) * 25.0 * g, 0)
+			p[&"rest_r"] = Vector3((1.0 - smoothstep(0.05, 0.5, g)) * sit_w, 0, 0)
 			_add(p, &"head", Vector3(maxf(0.0, sin(t * 5.0)) * 4.0 * g, 0, 0))
 		&"strum":
 			p[&"upper_arm_r"] = Vector3(-35, 20, -6)
@@ -1990,7 +2039,7 @@ static func _to_radians(p: Dictionary) -> Dictionary:
 	var out := {}
 	for b in p:
 		var v: Vector3 = p[b]
-		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant" or b == &"feet" or b == &"step" or b == &"step_r" or b == &"step_l" or b == &"step_w":
+		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant" or b == &"feet" or b == &"step" or b == &"step_r" or b == &"step_l" or b == &"step_w" or b == &"rest_r" or b == &"rest_l" or b == &"cup":
 			out[b] = v
 		elif b == &"root_rot":
 			out[b] = v

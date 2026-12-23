@@ -420,6 +420,8 @@ func town_bark(slot: int, key: String, max_chars: int = 40) -> String:
 ## No bark is said to the slot's player twice in a game day (the session's LineMemory, pool "town"; without one, while
 ## it is among the slot's last RECENT_BARKS town barks). A passer-by with nothing new to say says nothing.
 const RECENT_BARKS := 16
+## What somebody says of the bench of justice today (ValleyCourt.talk_line, set by the walked valley): (speaker, seed, max) -> {} | {text, symbol}.
+var court_line_fn := Callable()
 
 
 func town_bark_line(slot: int, key: String, max_chars: int = 40) -> Dictionary:
@@ -431,6 +433,14 @@ func town_bark_line(slot: int, key: String, max_chars: int = 40) -> Dictionary:
 	var ms: Array = Story.live_matters(store.town_story, int(store.tick))
 	var top := String((ms[0] as Dictionary).stage) if not ms.is_empty() else ""
 	var roll := RealmRng.draw_f01(store_seed, speaker, RealmRng.STREAM_CNT_TEXT, int(store.tick), 0x70)
+	if court_line_fn.is_valid() and RealmRng.draw_f01(store_seed, speaker, RealmRng.STREAM_CNT_TEXT, int(store.tick), 0x71) < 0.4:
+		var cl: Dictionary = court_line_fn.call(speaker, int(store.tick) * 31 + speaker, max_chars)
+		var told := LineMemory.of(session) if session != null else null
+		var ck := LineMemory.key_of("court", String(cl.get("text", "")))
+		if not cl.is_empty() and (told == null or not told.heard_today(slot, ck)):
+			if told != null:
+				told.hear(slot, ck)
+			return cl
 	if roll >= float(TOWN_BARK_CHANCE.get(top, 0.15)):
 		return {}
 	var pid := person_of(slot)

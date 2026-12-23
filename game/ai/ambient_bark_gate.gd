@@ -240,6 +240,19 @@ func pick_line(speaker: String, activity: String, hour_f: float, entity_id: int)
 	return _pick_fitting(speaker, pool, entity_id, _moment(band), {})
 
 
+## A people's greeting to who passes (Greetings), out of `pool`: by the hour, the weather and the speaker's mood.
+func pick_passing(speaker: String, pool: Array, entity_id: int, hour_f: float, mood: int) -> String:
+	var tags := _moment(LineMemory.time_band(int(hour_f * 60.0)))
+	if absi(mood) > 30:
+		tags.append("warm" if mood > 0 else "strained")
+	return _pick_fitting(speaker, pool, entity_id, tags, {})
+
+
+## What is said where something terrible goes on: `kind` fight | corpse (Trouble).
+func pick_trouble_line(speaker: String, kind: String, entity_id: int) -> String:
+	return _pick_fitting(speaker, ((_doc.get("trouble", {}) as Dictionary).get(kind, []) as Array), entity_id, _moment("day"), {})
+
+
 ## A road person's line: by who they are (`group_type`) and where they are bound (`road`, and `s_dir` > 0 walking
 ## away from town: the road's far end; else the town).
 func pick_road_line(speaker: String, group_type: String, entity_id: int, road := "", s_dir := 1.0) -> String:

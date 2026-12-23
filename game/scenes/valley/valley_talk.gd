@@ -102,12 +102,30 @@ func _candidates() -> Array:
 	for a: ValleyResidents.Agent in r.agents:
 		if a.phase != ValleyResidents.PH_AT and a.phase != ValleyResidents.PH_WALK:
 			continue
+		if a.summoned and a.kept == &"":
+			continue                   # called to the bench of justice: not now
+		if a.kept == &"stocks":
+			continue                   # the stocks' card has the key there: talk (talk_to_key) or let them out
 		# A keeper at their stall deals through the stall's card (WS5: buy, and the grain the granary needs).
 		if a.activity == "stall_front" and a.phase == ValleyResidents.PH_AT:
 			continue
-		out.append({"key": a.key, "name": a.speaker, "pos": a.pos, "role": String(a.person.get("role", "")),
-			"age": a.age, "activity": a.activity})
+		out.append(_cand(a))
 	return out
+
+
+static func _cand(a: ValleyResidents.Agent) -> Dictionary:
+	return {"key": a.key, "name": a.speaker, "pos": a.pos, "role": String(a.person.get("role", "")), "age": a.age, "activity": a.activity}
+
+
+## A conversation with this very resident, chosen from another card (who is in the stocks). True when it opened.
+func talk_to_key(key: String) -> bool:
+	var r := _residents()
+	var a := r.agent(key) if r != null else null
+	var id := _person_for(_cand(a)) if a != null and not is_open() else 0
+	if id == 0:
+		return false
+	talking_key = key
+	return not talk_to(id).is_empty()
 
 
 func _person_for(cand: Dictionary) -> int:
@@ -528,7 +546,7 @@ func _hold_begin() -> bool:
 	_held_activity = a.activity
 	_held_pose = a.pose_kind
 	a.speed_now = 0.0
-	if not a.seated:
+	if not a.seated and a.kept == &"":
 		a.pose_kind = &""            # they put down the work to talk
 	return true
 
@@ -544,7 +562,7 @@ func _hold_tick(dt: float) -> void:
 	# Two players talking to one resident: the lowest slot is faced.
 	var slots := _talk_slots(r, _held_eid).keys()
 	slots.sort()
-	if int(slots[0]) != player_slot or a.seated:
+	if int(slots[0]) != player_slot or a.seated or a.kept != &"":
 		return
 	var p := _player_body()
 	if p == null:

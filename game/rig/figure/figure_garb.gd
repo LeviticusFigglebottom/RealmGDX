@@ -81,9 +81,11 @@ static func dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
 	var by: Dictionary = all.get(wealth, {})
 	_lay(row, by.get("any", {}))
 	_lay(row, by.get(out.sex, {}))
-	var work := String((all.get("trades", {}) as Dictionary).get(role, ""))
+	var trades: Dictionary = all.get("trades", {})
+	var work := String(trades.get(role, ""))
 	if work != "" and wealth == "common" and not child:
-		_lay(row, {"tint": {"tunic": work}})
+		var on: Variant = trades.get("on", "tunic")
+		_lay(row, {"tint": {String((on as Dictionary)[out.sex] if on is Dictionary else on): work}})
 	var calling := String(CALLINGS.get(role, "")) if not child else ""
 	if arms:
 		calling = "guard"
@@ -103,9 +105,19 @@ static func dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
 	# colours
 	var tint: Dictionary = row.get("tint", {})
 	var salt := 0
+	var chosen := {}
 	for r: String in tint:
 		salt += 1
-		var c := _pick(tint[r], sd, salt)
+		chosen[r] = _pick(tint[r], sd, salt)
+	# Never one cloth from head to hem: what has a choice takes another colour than the gown.
+	var gown := String(chosen.get("tunic", ""))
+	for r: String in ["hat", "trim", "sash"]:
+		var may: PackedStringArray = String(tint.get(r, "")).split("|")
+		var its := String(chosen.get(r, ""))
+		if may.size() > 1 and its == gown:
+			chosen[r] = may[(may.find(its) + 1) % may.size()]
+	for r: String in tint:
+		var c := String(chosen[r])
 		if beggar and r != "trim":
 			continue
 		if c.begins_with("="):
@@ -816,16 +828,19 @@ func _hat(gr: FigureGear, kind: String) -> void:
 				for i in 4:
 					o.ell(HEAD, [au, _named("crimson"), _named("turquoise")][i % 3], _at(sd * 2.95, 5.0 - i * 0.75, 0.9), Vector3(0.24, 0.32, 0.24))
 		"crooked_hat":
-			o.loft(HEAD, g, 0, 2, [[h + 5.4, 0, -0.3, 5.0, 4.8], [h + 5.75, 0, -0.3, 4.7, 4.5], [h + 6.3, 0, -0.35, 3.2, 3.4]], {pat = FigureOps.FOLDS, pf = 5.0, ps = 0.4, pd = 0.14})
-			o.tube(HEAD, g, [[0, h + 6.4, -0.35, 2.75], [0.15, h + 8.2, -0.7, 1.9], [0.8, h + 10.0, -1.3, 1.15], [1.9, h + 11.3, -2.0, 0.62], [3.0, h + 11.3, -2.6, 0.3], [3.5, h + 10.5, -2.8, 0.14]], {k = 0.3, pat = FigureOps.FOLDS, pf = 3.0, ps = 0.35})
+			o.loft(HEAD, g, 0, 2, [[h + 5.4, 0, -0.3, 5.0, 4.8], [h + 5.75, 0, -0.3, 4.7, 4.5], [h + 6.3, 0, -0.35, 3.2, 3.4]], {pat = FigureOps.FOLDS, pf = 4.0, ps = 0.6, pd = 0.24})
+			o.tube(HEAD, g, [[0, h + 6.4, -0.35, 2.75], [-0.25, h + 7.9, -0.7, 2.05], [0.35, h + 9.1, -1.3, 1.45], [1.6, h + 9.9, -2.0, 0.95], [2.9, h + 9.5, -2.7, 0.6], [3.7, h + 8.4, -3.0, 0.3]], {k = 0.3, pat = FigureOps.FOLDS, pf = 2.6, ps = 0.6, pd = 0.16})
 			gr._ring(t, 6.05, 6.75, 3.1, {mode = FigureOps.SHELL, thick = 0.2})
 			o.box(HEAD, _named("ochre"), _at(-1.2, 8.0, 1.2), Vector3(0.6, 0.6, 1.2), 0.0, {mode = FigureOps.PAINT, only = g, rot = Vector3(0, 0, 0.3)})
 			_feather(_named("leaf"), _named("ochre"), _at(-2.7, 6.4, 0.9), Vector3(-0.35, 1, -0.4), 2.4, 0.42)
 		"mushroom":
-			var cp := _named("crimson")
-			o.ell(HEAD, cp, _at(0, 6.4, -0.3), Vector3(4.7, 2.7, 4.7), {pat = FigureOps.DOTS, pf = 0.42, mat2 = _named("snow")})
-			o.box(HEAD, _named("cream"), _at(0, 3.6, 0), Vector3(9, 2.5, 9), 0.0, {mode = FigureOps.CUT, only = cp})
-			o.loft(HEAD, _named("cream"), 0, 2, [[h + 5.7, 0, -0.3, 3.2, 3.4], [h + 6.3, 0, -0.3, 4.3, 4.3]], {pat = FigureOps.STRIPES, pf = 1.4, ps = 0.5})
+			# a felt cap of that shape: pressed, sat on, darker at the edge, a few pale flecks of wool in it
+			o.loft(HEAD, g, 0, 2, [[h + 5.3, 0, -0.3, 4.3, 4.3], [h + 5.75, 0.05, -0.35, 4.75, 4.65], [h + 6.7, 0.15, -0.45, 4.3, 4.2], [h + 7.7, 0.3, -0.6, 3.0, 2.9], [h + 8.35, 0.4, -0.7, 1.3, 1.3]], {pat = FigureOps.FOLDS, pf = 4.0, ps = 0.55, pd = 0.2})
+			o.ell(HEAD, g, _at(1.3, 8.1, 0.9), Vector3(1.3, 0.8, 1.2), {mode = FigureOps.CUT, only = g})
+			o.box(HEAD, g, _at(0, 3.5, 0), Vector3(9, 2.0, 9), 0.0, {mode = FigureOps.CUT, only = g})
+			o.loft(HEAD, _named("bark"), 0, 2, [[h + 5.4, 0, -0.3, 3.2, 3.4], [h + 5.8, 0, -0.3, 3.9, 3.9]], {pat = FigureOps.STRIPES, pf = 1.4, ps = 0.4})
+			for p: Array in [[-2.7, 6.9, 2.4, 0.5], [1.0, 6.6, 3.9, 0.38], [3.3, 6.8, 0.6, 0.45], [-3.6, 6.4, -1.2, 0.36], [-0.6, 7.9, -2.6, 0.45]]:
+				o.ell(HEAD, _named("sand"), _at(p[0], p[1], p[2]), Vector3.ONE * float(p[3]) * 1.5, {mode = FigureOps.PAINT, only = g, shade = -0.25})
 		"leaf_hat":
 			var lf := _named("leaf")
 			o.loft(HEAD, lf, 0, 2, [[h + 5.2, 0, -0.3, 5.5, 5.5], [h + 5.5, 0, -0.3, 5.2, 5.2], [h + 6.8, 0, -0.35, 3.0, 3.0], [h + 8.9, 0, -0.4, 0.5, 0.5]], {pat = FigureOps.STRIPES, pf = 0.7, ps = 0.5, mat2 = _named("forest")})

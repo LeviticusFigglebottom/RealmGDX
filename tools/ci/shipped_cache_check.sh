@@ -21,6 +21,13 @@ to_native() {  # Godot on Windows wants a Windows path in the environment
   if command -v cygpath > /dev/null 2>&1; then cygpath -m "$1"; else echo "$1"; fi
 }
 
+if [ "${1:-}" = "--write" ]; then
+  # the room's generator first: its mark is part of the inn file's name (game/world/room_mark.gd)
+  APPDATA="$(to_native "$WORK/user")" XDG_DATA_HOME="$WORK/user" \
+    "$GODOT_BIN" --headless --path "$ROOT/game" --script res://tools/perf/mark_room.gd 2>&1 | grep -E "ROOM MARK|ERROR"
+  [ "${PIPESTATUS[0]}" -eq 0 ] || { echo "shipped_cache_check: the room's mark could not be written"; exit 1; }
+fi
+
 APPDATA="$(to_native "$WORK/user")" XDG_DATA_HOME="$WORK/user" \
   REALM_BAKE_SHIPPED="$(to_native "$OUT")" REALM_NO_FIELD_CACHE="" \
   "$GODOT_BIN" --headless --path "$ROOT/game" --script res://tools/perf/bake_shipped_cache.gd 2>&1 | grep -E "BAKE|ERROR|SCRIPT ERROR" | head -40

@@ -19,11 +19,16 @@ public:
 private:
 	bool ready = false, was_still = false;
 	float waist = 0, ring = 0, hem = 0, cz = 0, rx[3] = {}, rz[3] = {}, thigh = 0, shin = 0;
+	float at_heels = 0.0f; // 1: the skirt hangs down to where a heel meets it
 	float base_a[PANELS] = {}, base_b[PANELS] = {};
 	float at_a[PANELS] = {}, at_b[PANELS] = {}, v_a[PANELS] = {}, v_b[PANELS] = {};
 	Transform3D out[PANELS * 2];
 	Vector3 on(int panel, int level) const;
+	float kneels(const PackedVector3Array &legs, Vector3 &back) const;
 	void need(const PackedVector3Array &legs, float *a, float *b) const;
+	static const int SPOTS = 20;
+	float slack[SPOTS] = {};
+	void hug(const PackedVector3Array &legs, float *a, float *b, float *rest) const;
 
 protected:
 	static void _bind_methods();

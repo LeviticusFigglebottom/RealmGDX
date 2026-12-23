@@ -26,6 +26,22 @@ const TRADE := {
 	&"ruler": {stride = 0.92, arm = 0.65, bounce = 0.6, sway = 0.85, lean = -2.5, head = -2.0},
 	&"beggar": {stride = 0.82, arm = 0.6, lift = 0.6, sway = 1.3, lean = 4.0, head = 6.0},
 }
+## By people, over the trade: two or three quiet signs each, never one loud one. Sailors roll, desert folk go smoothly with
+## quiet arms, hill folk stride and lift their feet, riders sway. The hearthfolk are the measure and have no row.
+const FOLK := {
+	&"fjordfolk": {stride = 1.03, sway = 1.2, arm = 1.08, lean = -0.5},
+	&"wellfolk": {stride = 0.97, bounce = 0.8, arm = 0.8, lean = -1.2, head = -0.8},
+	&"fenfolk": {bounce = 0.86, arm = 0.84, lean = 1.2, head = 1.2},
+	&"canopy_kin": {stride = 0.97, bounce = 1.12, lift = 1.18, arm = 1.06},
+	&"forgefolk": {stride = 0.95, bounce = 0.88, sway = 1.2, lean = 1.2},
+	&"imperial": {bounce = 0.84, arm = 0.86, sway = 0.84, lean = -1.6, head = -1.2},
+	&"clanfolk": {stride = 1.06, lift = 1.12, arm = 1.1},
+	&"hedgefolk": {stride = 0.94, bounce = 1.1, lean = 2.2, head = 1.6},
+	&"steppe_riders": {stride = 0.96, bounce = 0.88, sway = 1.25, lean = -0.8},
+}
+## What age, trade, people, garb, mood and one's own tenth may come to together, whoever he is (lane motion). A shorter stride
+## would make the feet run at the speed that is given; a child lifts its feet as high as it likes.
+const BOUNDS := {"stride": [0.6, 9.0], "sway": [0.0, 1.5], "lift": [0.0, 1.4], "lean": [-2.5, 9.0]}
 const ADDED := [&"lean", &"head"]
 
 
@@ -40,8 +56,10 @@ static func of(look: NpcLook, person: int, mood := 0.0) -> Dictionary:
 		garb = StringName(String(look.acc(&"garb", &"tunic")))
 	var out: Dictionary = (AGE.get(age, AGE[&"adult"]) as Dictionary).duplicate()
 	_lay(out, TRADE.get(role, {}))
+	if look != null and age != &"child":
+		_lay(out, FOLK.get(StringName(String(look.recipe.get(&"culture", &""))), {}))
 	if garb in [&"robe", &"dress"]:
-		_lay(out, {stride = 0.74, lift = 0.7, arm = 0.85})       # steps the skirt has room for
+		_lay(out, {stride = 0.68, lift = 0.7, arm = 0.85})       # steps the skirt has room for
 	if mood < -10.0:
 		var k := clampf(-mood / 60.0, 0.0, 1.0)
 		_lay(out, {stride = 1.0 - 0.1 * k, bounce = 1.0 - 0.4 * k, arm = 1.0 - 0.45 * k, lean = 3.0 * k, head = 9.0 * k})
@@ -53,6 +71,9 @@ static func of(look: NpcLook, person: int, mood := 0.0) -> Dictionary:
 		var r := float(posmod(hash([person, i]), 1000)) / 999.0 - 0.5     # their own going: a tenth either way
 		out[key] = float(out[key]) + r * 2.0 if StringName(str(key)) in ADDED else float(out[key]) * (1.0 + 0.2 * r)
 		i += 1
+	for key: String in BOUNDS:
+		if key != "lift" or age != &"child":
+			out[key] = clampf(float(out[key]), float(BOUNDS[key][0]), float(BOUNDS[key][1]))
 	return out
 
 

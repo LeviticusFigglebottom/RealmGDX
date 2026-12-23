@@ -1,6 +1,6 @@
 {
  "format": "realm-garb/1",
- "doc": "How each people dresses the sculpted figures (game/rig/figure/figure_garb.gd): culture -> tint (colours by role), any (all of them), then by wealth (poor, common, wealthy, noble; m, f or any) and by calling (ruler, priest, guard, merchant), which lies over the wealth; trades: the tunic of a working person of common means, by trade. Keys: garb, over, hat, hem, tint {role: palette group or ramp below}, bands [[where, role, width, pattern, size, second role]] with where = hem cuff neck yoke front clavi overhem overfront overwrap, pats {role: [pattern, size, second role]}, extras (FigureGarb's functions), legs, feet, sash, collar, wide, rolled, mail, plume. A value with | is one of these by the person's seed; an empty one leaves the thing out; =role is that role's colour. Looks only: nothing in the simulation reads this file.",
+ "doc": "How each people dresses the sculpted figures (game/rig/figure/figure_garb.gd): culture -> tint (colours by role), any (all of them), then by wealth (poor, common, wealthy, noble; m, f or any) and by calling (ruler, priest, guard, merchant), which lies over the wealth; trades: the colours of a working person of common means, by trade, on their tunic or on the cloth that `on` names (skirt, over; or one for m and one for f). Keys: garb, over, hat, hem, tint {role: palette group or ramp below}, bands [[where, role, width, pattern, size, second role]] with where = hem cuff neck yoke front clavi overhem overfront overwrap, pats {role: [pattern, size, second role]}, extras (FigureGarb's functions), legs, feet, sash, collar, wide, rolled, mail, plume. A value with | is one of these by the person's seed; an empty one leaves the thing out; =role is that role's colour. Looks only: nothing in the simulation reads this file.",
  "ramps": {
   "snow": [
    "#f4f0e5",
@@ -151,6 +151,12 @@
    "#646e40",
    "#4a522f",
    "#333920"
+  ],
+  "dusk": [
+   "#665465",
+   "#524252",
+   "#3d313e",
+   "#2a212b"
   ]
  },
  "cultures": {
@@ -373,6 +379,21 @@
     "tunic": "madder|woad|undyed|slate|ochre",
     "trous": "bark|ash|slate",
     "trim": "cream|crimson|ochre"
+   },
+   "trades": {
+    "on": {"m": "tunic", "f": "over"},
+    "farmer": "undyed|ash|ochre|mossy",
+    "smith": "ash|bark|slate",
+    "artisan": "woad|slate|ochre|madder",
+    "baker": "cream|undyed|ochre",
+    "innkeeper": "madder|ochre|forest",
+    "healer": "cream|woad|undyed",
+    "miner": "ash|slate|bark",
+    "fisher": "woad|slate|undyed",
+    "woodcutter": "mossy|bark|forest",
+    "hunter": "forest|bark|mossy",
+    "herder": "undyed|ash|bark",
+    "bard": "madder|heather|ochre"
    },
    "any": {
     "legs": "wraps"
@@ -669,6 +690,20 @@
     "trim": "teal|indigo|saffron",
     "sash": "saffron|madder|teal"
    },
+   "trades": {
+    "farmer": "sand|undyed|cream|ochre",
+    "smith": "ash|slate|bark",
+    "artisan": "teal|sand|sky",
+    "baker": "snow|cream|sand",
+    "innkeeper": "saffron|madder|teal",
+    "healer": "snow|sky",
+    "miner": "sand|ash|slate",
+    "fisher": "sky|teal|undyed",
+    "woodcutter": "sand|mossy|ochre",
+    "hunter": "ochre|sand|mossy",
+    "herder": "undyed|sand|cream",
+    "bard": "saffron|indigo|rose"
+   },
    "any": {
     "garb": "robe",
     "wide": true,
@@ -943,6 +978,20 @@
     "trim": "snow",
     "hat": "ink"
    },
+   "trades": {
+    "farmer": "slate|ash|mossy",
+    "smith": "ink|ash",
+    "artisan": "navy|slate|cream",
+    "baker": "cream|slate",
+    "innkeeper": "navy|crimson|slate",
+    "healer": "cream|ash",
+    "miner": "ink|slate|ash",
+    "fisher": "slate|navy|ash",
+    "woodcutter": "mossy|slate|ink",
+    "hunter": "mossy|forest|slate",
+    "herder": "ash|cream|mossy",
+    "bard": "crimson|navy|heather"
+   },
    "any": {
     "collar": "closed"
    },
@@ -1143,6 +1192,21 @@
    "tint": {
     "skirt": "hibiscus|saffron|indigo|turquoise|leaf",
     "trim": "ivory|saffron|ink"
+   },
+   "trades": {
+    "on": "skirt",
+    "farmer": "leaf|undyed|saffron",
+    "smith": "bark|ink|ember",
+    "artisan": "turquoise|indigo|hibiscus",
+    "baker": "undyed|saffron",
+    "innkeeper": "hibiscus|saffron|turquoise",
+    "healer": "ivory|undyed|leaf",
+    "miner": "bark|ash",
+    "fisher": "turquoise|indigo|teal",
+    "woodcutter": "leaf|bark|forest",
+    "hunter": "leaf|forest|bark",
+    "herder": "undyed|bark|ochre",
+    "bard": "hibiscus|indigo|saffron"
    },
    "any": {
     "garb": "wrap_skirt",
@@ -1370,6 +1434,20 @@
     "trous": "ink|bark",
     "trim": "ember|copper"
    },
+   "trades": {
+    "farmer": "russet|bark|ochre",
+    "smith": "ink|ash",
+    "artisan": "russet|ember|bark",
+    "baker": "cream|undyed|russet",
+    "innkeeper": "ember|crimson|russet",
+    "healer": "cream|ash",
+    "miner": "ash|ink|slate",
+    "fisher": "slate|ash",
+    "woodcutter": "bark|mossy",
+    "hunter": "bark|mossy|russet",
+    "herder": "ash|bark|undyed",
+    "bard": "ember|crimson|ochre"
+   },
    "any": {
     "extras": [
      "broad_belt"
@@ -1582,6 +1660,20 @@
    "tint": {
     "tunic": "snow|cream|undyed|russet",
     "trim": "crimson|royal|navy"
+   },
+   "trades": {
+    "farmer": "undyed|sand|russet",
+    "smith": "bark|ash|russet",
+    "artisan": "cream|russet|ochre",
+    "baker": "snow|cream",
+    "innkeeper": "ochre|russet|rose",
+    "healer": "snow|cream|sky",
+    "miner": "ash|bark|undyed",
+    "fisher": "sky|undyed|slate",
+    "woodcutter": "mossy|bark|undyed",
+    "hunter": "mossy|russet|bark",
+    "herder": "undyed|sand|ash",
+    "bard": "sky|rose|teal|ochre"
    },
    "any": {
     "legs": "bare",
@@ -1811,6 +1903,20 @@
     "trim": "ink|crimson|forest|ochre",
     "tunic": "cream|undyed|heath"
    },
+   "trades": {
+    "farmer": "undyed|mossy|ochre",
+    "smith": "ash|bark",
+    "artisan": "cream|heath|ochre",
+    "baker": "cream|undyed",
+    "innkeeper": "ochre|heath|russet",
+    "healer": "cream|snow",
+    "miner": "ash|slate",
+    "fisher": "slate|undyed",
+    "woodcutter": "mossy|bark",
+    "hunter": "mossy|forest|heath",
+    "herder": "undyed|ash|heath",
+    "bard": "heath|heather|crimson"
+   },
    "any": {
     "legs": "argyle"
    },
@@ -1906,6 +2012,38 @@
      ],
      "hat": "bonnet",
      "plume": true
+    },
+    "f": {
+     "garb": "dress",
+     "over": "shawl",
+     "tint": {
+      "tunic": "navy|forest",
+      "over": "crimson",
+      "trim": "gold"
+     },
+     "bands": [
+      [
+       "hem",
+       "trim",
+       0.9
+      ],
+      [
+       "cuff",
+       "trim",
+       0.5
+      ],
+      [
+       "yoke",
+       "trim",
+       0
+      ]
+     ],
+     "extras": [
+      "brooch",
+      "torc",
+      "fur_shoulders"
+     ],
+     "hat": "circlet"
     }
    },
    "ruler": {
@@ -1970,10 +2108,24 @@
   },
   "hedgefolk": {
    "tint": {
-    "tunic": "plum|mossy|ochre|teal|mossy|russet|ochre|teal|rose",
+    "tunic": "dusk|mossy|ochre|teal|mossy|russet|ochre|teal|rose",
     "trous": "bark|ink",
     "trim": "ochre|plumgold|leaf",
-    "hat": "plum|mossy|russet|teal"
+    "hat": "bark|mossy|russet|ash|dusk"
+   },
+   "trades": {
+    "farmer": "mossy|ochre|leaf",
+    "smith": "bark|ash|dusk",
+    "artisan": "teal|russet|dusk",
+    "baker": "cream|ochre",
+    "innkeeper": "rose|ochre|russet",
+    "healer": "leaf|cream|mossy",
+    "miner": "ash|dusk|bark",
+    "fisher": "teal|dusk",
+    "woodcutter": "mossy|bark|leaf",
+    "hunter": "mossy|forest|bark",
+    "herder": "ochre|undyed|mossy",
+    "bard": "rose|teal|dusk"
    },
    "any": {
     "legs": "stripes",
@@ -2016,7 +2168,7 @@
     "any": {
      "over": "coat",
      "tint": {
-      "over": "plum|teal|forest",
+      "over": "dusk|teal|forest",
       "trim": "ochre"
      },
      "bands": [
@@ -2045,7 +2197,7 @@
      "over": "cloak",
      "tint": {
       "over": "forest",
-      "tunic": "plum",
+      "tunic": "dusk",
       "trim": "ochre"
      },
      "pats": {
@@ -2066,7 +2218,7 @@
     "over": "cloak",
     "tint": {
      "over": "forest",
-     "tunic": "plum",
+     "tunic": "dusk",
      "trim": "gold"
     },
     "pats": {
@@ -2127,7 +2279,7 @@
    "merchant": {
     "over": "coat",
     "tint": {
-     "over": "plum",
+     "over": "dusk",
      "trim": "ochre",
      "tunic": "cream"
     },
@@ -2151,6 +2303,21 @@
     "sash": "saffron|crimson|ember",
     "tunic": "cream",
     "trous": "bark|ink"
+   },
+   "trades": {
+    "on": "over",
+    "farmer": "bark|ochre|sand",
+    "smith": "ash|bark|ink",
+    "artisan": "navy|ochre|turquoise",
+    "baker": "sand|cream|ochre",
+    "innkeeper": "ochre|crimson|ember",
+    "healer": "cream|sand|sky",
+    "miner": "ash|bark|slate",
+    "fisher": "slate|teal|navy",
+    "woodcutter": "bark|mossy|forest",
+    "hunter": "mossy|bark|ochre",
+    "herder": "felt|bark|sand",
+    "bard": "turquoise|crimson|rose"
    },
    "any": {
     "over": "wrap_coat",

@@ -667,6 +667,25 @@
   "Have you eaten? Then eat again.",
   "Who is your mother's house?"
  ],
+ "passing": [
+  "Have you eaten?",
+  "Good climbing to you.",
+  "Whose house are you?",
+  "Mind the roots.",
+  {"t": "The birds told us.", "tags": ["dawn"]},
+  {"t": "Sun to the floor today.", "tags": ["dry", "day"]},
+  {"t": "Fruit's down. Help yourself.", "tags": ["dry"]},
+  {"t": "Warm rain. Stand in it.", "tags": ["rain"]},
+  {"t": "Come off the high ropes.", "tags": ["storm"]},
+  {"t": "Cold leaves. Strange.", "tags": ["snow"]},
+  {"t": "The frogs start now.", "tags": ["dusk"]},
+  {"t": "Walk loud. Things sleep.", "tags": ["night"]},
+  {"t": "You! Come and eat.", "to": "known"},
+  {"t": "Thinner again. Eat.", "to": "known"},
+  {"t": "My mother knows your name.", "to": "high"},
+  {"t": "Sing with us, come!", "tags": ["warm"]},
+  {"t": "Not today, friend.", "tags": ["strained"]}
+ ],
  "eras": {
   "war": [
    [

@@ -62,7 +62,9 @@ func _ring(mat: int, y0: float, y1: float, r: float, opt := {}) -> void:
 func _wrap_head(mat: int, thick: float, opt := {}, brow := 5.55, low := -0.6) -> void:
 	var op := {mode = FigureOps.SHELL, thick = thick}
 	op.merge(opt, true)
-	o.box(HEAD, mat, v(0, 3.9, -2.45), Vector3(6, 3.9 - low, 3.1), 0.0, op)       # back and sides
+	# back and sides: cut round the face from temple to jaw, not off along a line down the cheek
+	o.box(HEAD, mat, v(0, 3.9, -1.75), Vector3(6, 3.9 - low, 3.8), 0.0, op)
+	o.ell(HEAD, mat, v(0, 3.3, 3.3), Vector3(6, 3.5, 3.0), {mode = FigureOps.CUT, only = mat})
 	o.box(HEAD, mat, v(0, brow + 3.0, 0), Vector3(6, 3.0, 6), 0.0, op)             # crown
 	o.box(HEAD, mat, v(0, 0.1, 0.6), Vector3(6, 0.75, 6), 0.0, op)                 # under the chin
 

@@ -316,6 +316,7 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 		plan.append([int(sch.get("home", 21)), "home", String(r["home"])])
 		r["schedule"] = plan
 
+	PeopleNames.christen(residents, households, culture, seed, func(n: int) -> int: return ent * 131 + n)
 	var out := {"residents": residents, "households": households, "stalls": stalls, "services": services}
 	out["hash"] = _hash(out)
 	return out

@@ -1784,6 +1784,8 @@ func receive_hit(info: Dictionary) -> StringName:
 	var front := faces.dot(to_attacker) > FRONT_ARC_COS
 	var attacker: RigActor = info.get("attacker")
 	var flags := CombatDeeds.FLAG_DISHONOUR if yielded else 0
+	if not (attacker != null and attacker.has_meta(&"bout")):
+		Trouble.tell(Trouble.FIGHT, get_instance_id(), global_position)
 	if armour_turn.is_valid():
 		info.turned = clampf(float(armour_turn.call(info.get("zone", &"torso"), String(info.get("dtype", "cut")))), 0.0, 0.9)
 		info.damage = float(info.damage) * (1.0 - float(info.turned))
@@ -2013,6 +2015,7 @@ func die(push := Vector3.ZERO) -> void:
 	if downed_t < 0.0:
 		_topple(push)
 	downed_t = -1.0
+	Trouble.body(self)
 	died.emit()
 
 

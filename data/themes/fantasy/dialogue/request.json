@@ -578,7 +578,7 @@
     ]
    },
    {
-    "t": "Persuade them to sell. Persuade them gently. Then less gently.",
+    "t": "Talk {situation.subject} round. Talk gently. Then less gently.",
     "tags": [
      "menacing",
      "sly"
@@ -591,7 +591,7 @@
     ]
    },
    {
-    "t": "Find what they want more than the mill. Everyone wants something more.",
+    "t": "Find out what {situation.subject} wants more than this. Everyone wants something more.",
     "tags": [
      "scheming",
      "learned"

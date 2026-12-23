@@ -10,6 +10,7 @@ extends Node3D
 ##   si.person("chief", {role = &"guard", gear_kit = &"outlaw"}, at, yaw, &"idle_look", &"spear")
 ##   si.beast("wolf", at, yaw, "stand")
 ##   si.prop("camp_tent", at, yaw)
+##   si.meet("court"); si.takes("chief", "accused")      # they hold a council or a court (Assembly): si.assembly says who speaks
 
 const DRAW_M := 80.0            # further than this nobody is posed or shown
 const POSE_FAR_M := 30.0        # beyond this a body is posed every third frame
@@ -21,6 +22,7 @@ var _people: Dictionary = {}    # id -> {person, pos, yaw, kind, prop, rig, look
 var _beasts: Dictionary = {}    # species -> {crowd, list: [{pos, yaw, clip, coat, scale, play}]}
 var _style: RigStyle = null
 var _tick := 0
+var assembly: Assembly = null   # what those who took a place in it do with hands and eyes
 
 
 static func shown() -> bool:
@@ -50,7 +52,23 @@ func person(id: String, who: Dictionary, at: Vector3, yaw: float, kind: StringNa
 	_people[id] = {"person": p, "pos": at, "yaw": yaw, "kind": kind, "held": held, "rig": null, "look": null, "anim": null, "t": float(sd % 97) * 0.21}
 
 
+## These people decide something together from now on; whoever runs the matter tells `assembly` who has the floor.
+func meet(kind: String, seed_val := 1) -> Assembly:
+	assembly = Assembly.new(kind, seed_val)
+	return assembly
+
+
+## A person already placed takes a part in it: "speaker" | "judge" | "hearer" | "accused" | "witness" | "keeper" | "clerk".
+func takes(id: String, place: String, more := {}) -> void:
+	if assembly != null and _people.has(id):
+		if _people[id]["held"] == &"staff" and place == "judge":
+			more = more.merged({"staff": true})
+		assembly.seat(id, place, _people[id]["pos"], float(_people[id]["yaw"]), more)
+
+
 func drop_person(id: String) -> void:
+	if assembly != null:
+		assembly.leave(id)
 	var w: Dictionary = _people.get(id, {})
 	if w.is_empty():
 		return
@@ -173,6 +191,8 @@ func _process(dt: float) -> void:
 	_tick += 1
 	var pa: Variant = host.get(&"player_actor") if host != null and is_instance_valid(host) else null
 	var pp: Vector3 = (pa as Node3D).global_position if pa is Node3D and is_instance_valid(pa) else global_position
+	if assembly != null:
+		assembly.tick(dt)
 	for id: String in _people:
 		_draw_person(id, _people[id], dt, pp)
 	for sp: String in _beasts:
@@ -197,23 +217,36 @@ func _process(dt: float) -> void:
 
 
 func _draw_person(id: String, w: Dictionary, dt: float, pp: Vector3) -> void:
+	var st := assembly.stand(id) if assembly != null and assembly.seats.has(id) else {}
+	if not st.is_empty():
+		w["pos"] = st.pos
+		w["yaw"] = st.yaw
 	var d := (w["pos"] as Vector3).distance_to(pp)
 	if w["rig"] == null:
 		if d <= DRAW_M:
 			_build(id, w)
 		return
 	var rig := w["rig"] as CrowdRig
-	rig.visible = d <= DRAW_M and bool(w.get("shown", true))
+	rig.visible = d <= DRAW_M and bool(w.get("shown", true)) and not bool(st.get("gone", false))
 	w["t"] = float(w["t"]) + dt
 	w["owed"] = float(w.get("owed", 0.0)) + dt
 	if not rig.visible or (d > POSE_FAR_M and _tick % 3 != 0):
 		return
+	if not st.is_empty():
+		var an := w["anim"] as RigAnimator
+		rig.global_position = st.pos
+		rig.rotation.y = float(st.yaw)
+		an.speed = st.speed
+		an.local_vel = Vector3(0, 0, st.speed)
+		an.sit = st.sit
 	var pose: Dictionary = (w["anim"] as RigAnimator).evaluate(float(w["owed"]))
 	w["owed"] = 0.0
 	if w["look"] != null:
 		pose = NpcAssembler.apply_posture(pose, w["look"], false, 7.0)
 	ResidentPoses.apply(pose, w["kind"], float(w["t"]), rig.leg_drop_m)
-	if d < LOOK_M:                                   # whoever comes up is looked at, as far as a neck turns
+	if assembly != null and assembly.seats.has(id):
+		assembly.pose(id, pose, w["look"], rig)
+	elif d < LOOK_M:                                 # whoever comes up is looked at, as far as a neck turns
 		var to := wrapf(atan2(pp.x - (w["pos"] as Vector3).x, pp.z - (w["pos"] as Vector3).z) - float(w["yaw"]), -PI, PI)
 		if absf(rad_to_deg(to)) < TURN_DEG * 1.6:
 			w["head"] = lerpf(float(w.get("head", 0.0)), clampf(rad_to_deg(to), -TURN_DEG, TURN_DEG), minf(1.0, dt * 4.0))

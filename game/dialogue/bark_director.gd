@@ -77,6 +77,10 @@ func update(dt: float, hearers: Array, speakers: Dictionary) -> void:
 			var sp: Vector3 = speakers[sid]
 			if sp.distance_to(hp) > hearing:
 				continue
+			if not Trouble.near(sp).is_empty():      # nobody makes small talk by a fire, a fight or a corpse
+				_queue = _queue.filter(func(q: Dictionary) -> bool: return int(q.speaker) != sid or not String(q.kind) in ["idle", "quirk"])
+				_next_idle[sid] = maxf(float(_next_idle.get(sid, 0.0)), t + _jitter(sid, 6.0, 30.0))
+				continue
 			var k := "%d:%d" % [int(h.id), sid]
 			if not _seen.has(k):
 				_seen[k] = t

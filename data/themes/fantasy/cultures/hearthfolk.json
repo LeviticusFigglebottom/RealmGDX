@@ -1545,6 +1545,25 @@
   "You'll have had your supper? No? Sit down.",
   "Mornin'. Fair weather for it."
  ],
+ "passing": [
+  "Good day to you.",
+  "Well met.",
+  "Mind the ruts.",
+  {"t": "Early for it, aren't you?", "tags": ["dawn"]},
+  {"t": "Morning. Bread's out.", "tags": ["dawn"]},
+  {"t": "Fair weather for it.", "tags": ["dry"]},
+  {"t": "Good drying day.", "tags": ["dry", "day"]},
+  {"t": "Wet enough for you?", "tags": ["rain"]},
+  {"t": "Get under a roof, friend.", "tags": ["rain", "storm"]},
+  {"t": "Evening. Mind the road.", "tags": ["dusk"]},
+  {"t": "Late to be out.", "tags": ["night"]},
+  {"t": "Snow's early.", "tags": ["snow"]},
+  {"t": "There you are again.", "to": "known"},
+  {"t": "How's the road been?", "to": "known"},
+  {"t": "An honour, truly.", "to": "high"},
+  {"t": "Isn't it a day, though?", "tags": ["warm"]},
+  {"t": "Morning, if it must be.", "tags": ["strained"]}
+ ],
  "eras": {
   "war": [
    [

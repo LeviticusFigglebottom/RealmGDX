@@ -319,8 +319,17 @@ func interact_candidates(pos: Vector3) -> Array:
 			var model := String(near["model"])
 			var key := "notice_prompt" if model == "tax_notice" else ("works_prompt_scaffold" if model == "works_scaffold" else "works_prompt_rampart")
 			var line := ValleyCourt.of(host).prompt(model, local_slot()) if model in COURT_MODELS else word(key)
+			# who stands before the bench or the stocks looks at them, not at the spot on the ground one uses them from: a step past
+			# that spot it lay behind the player, and the watchman beside the stocks took the key
+			var at: Vector3 = near["pos"] if model in COURT_MODELS else near["use"]
 			out.append({"id": "lord:" + String(near["id"]), "kind": "w_lord", "ref": model,
-				"pos": Vector3((near["use"] as Vector3).x, pos.y, (near["use"] as Vector3).z), "reach": REACH_M, "fixed": true, "prompt": "[@interact] " + line})
+				"pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M + Vector2(at.x - near["use"].x, at.z - near["use"].z).length(), "fixed": true, "prompt": "[@interact] " + line})
+	for ab: Dictionary in ValleyCourt.of(host).absences():
+		var post := _post_of(String(ab["key"]))
+		if post != Vector2.INF and Vector2(post.x - pos.x, post.y - pos.z).length() <= REACH_M:
+			out.append({"id": "lord:away_" + String(ab["key"]), "kind": "w_lord", "ref": "away:" + String(ab["key"]), "pos": Vector3(post.x, pos.y, post.y),
+				"reach": REACH_M, "fixed": true, "prompt": "[@interact] " + ValleyCourt.word("away_prompt", ab)})
+			break
 	for lpos: Vector3 in levy_positions():
 		if Vector2(lpos.x - pos.x, lpos.z - pos.z).length() <= REACH_M:
 			out.append({"id": "lord:levy", "kind": "w_lord", "ref": "levy", "pos": Vector3(lpos.x, pos.y, lpos.z), "reach": REACH_M,
@@ -329,12 +338,25 @@ func interact_candidates(pos: Vector3) -> Array:
 	return out
 
 
+## Where a resident stands at their work at this hour (their schedule's place, whether they are there or not).
+func _post_of(key: String) -> Vector2:
+	var r := ValleyCourt.of(host).day.residents()
+	var a := r.agent(key) if r != null else null
+	if a == null:
+		return Vector2.INF
+	var plan := r.table.at_person(a.person, r.clock.minute_of_day(), r.clock.is_market_day())
+	var act: Dictionary = r.places.activities.get(String(plan.get("activity", "")), {})
+	var zone := String(plan.get("zone", ""))
+	var anchor := String(act.get("anchor", ""))
+	return r.places.anchor(zone, anchor, 0) if not bool(act.get("indoors", false)) and r.places.has_anchor(zone, anchor) else Vector2.INF
+
+
 func interact(t: Dictionary) -> bool:
 	return bool(open_card(String(t.get("ref", ""))).get("ok", false))
 
 
 func open_card(ref: String) -> Dictionary:
-	if ref in COURT_MODELS:
+	if ref in COURT_MODELS or ref.begins_with("away:"):
 		return ValleyCourt.of(host).open_card(ref, local_slot())
 	if state.is_empty():
 		refresh()

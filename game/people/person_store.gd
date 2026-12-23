@@ -378,8 +378,8 @@ func _evict_info(holder: int) -> void:
 func _event_valence(holder: int, ev: Dictionary) -> int:
 	var k: StringName = E.EVENT_KINDS[int(ev.kind)]
 	var base: int = {&"CaravanLost": -25, &"PriceShock": -15, &"Execution": -10, &"Birth": 30, &"Married": 30,
-		&"SituationOpened": -10, &"Judgement": 0, &"Death": -30}.get(k, 0)
-	if _actor(ev, E.R_VICTIM) == holder:
+		&"SituationOpened": -10, &"Judgement": 0, &"Death": -30, &"AmbitionFulfilled": 20, &"AmbitionThwarted": -20}.get(k, 0)
+	if _actor(ev, E.R_VICTIM) == holder or (k in [&"AmbitionFulfilled", &"AmbitionThwarted"] and _actor(ev, E.R_AGENT) == holder):
 		base *= 3
 	if k == &"Execution":
 		base += E.pole(persons[holder].traits, &"cruel") / 4

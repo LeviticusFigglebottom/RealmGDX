@@ -111,6 +111,13 @@ func _materials() -> void:
 	blush = o.mat(&"blush", [(sk[0] as Color).lerp(warm, 0.16), base.lerp(warm, 0.15 if not dark else 0.1), (sk[2] as Color).lerp(warm, 0.2 if not dark else 0.1), (sk[3] as Color).lerp(warm, 0.15 if not dark else 0.06)], SKIN)
 	var hr := _warm(FigureOps.full_ramp(f.hair))
 	var br := _warm(FigureOps.full_ramp(f.beard_ramp))
+	# Fair hair on fair skin: seen from behind, where no face tells them apart, the head looked bare. A tone and a half deeper.
+	var fair: Color = hr[1]
+	var near := clampf(Vector3(fair.r - base.r, fair.g - base.g, fair.b - base.b).length() / 0.3, 0.0, 1.0)
+	if near < 1.0 and not dark:
+		for i in hr.size():
+			var c: Color = hr[i]
+			hr[i] = Color.from_hsv(c.h, minf(1.0, c.s * (1.0 + 0.5 * (1.0 - near))), c.v * lerpf(0.72, 1.0, near), c.a)
 	if dark:
 		# White hair on dark skin is silver, not paper: a bright white beard round a dark face read as a mask (the elder)
 		hr = _silver(hr)
@@ -489,7 +496,12 @@ func _tail() -> void:
 	for i in 5:
 		var x := -0.5 + i * 0.25
 		_lock([[x * 0.6, 4.4, -3.5, 0.34], [x * 1.3, 3.2, -4.0, 0.4], [x * 1.5, 1.4, -3.9, 0.34], [x * 0.8, -0.3 + 0.3 * float(i % 2), -3.55, 0.1]], _tone(i))
-	o.ell(HEAD, _tie(), v(0, 3.85, -3.75), Vector3(1.0, 0.26, 0.72))       # the cord goes round the hair, not under it
+	# the hair is gathered to a knot, and the cord goes round the tail below it: wide and flat against the head it was a slit
+	o.ell(HEAD, hair, v(0, 4.35, -3.45), Vector3(0.95, 0.75, 0.75), {k = 0.25, pat = FigureOps.STRANDS, pf = 3.0, ps = 0.35})
+	for s: int in [-1, 1]:                 # combed back to it from the temples, under a hat too
+		for i in 4:
+			_lock([[s * 2.7, 5.2 - i * 0.85, -0.5, 0.26], [s * 2.35, 5.0 - i * 0.65, -2.4, 0.36], [s * 0.55, 4.6 - i * 0.2, -3.55, 0.3]], _tone(i * 2 + (1 if s > 0 else 0)))
+	o.ell(HEAD, _tie(), v(0, 3.3, -3.95), Vector3(1.12, 0.42, 0.82))
 
 
 ## Long hair: a curtain behind the shoulders, and locks in front of the ears.

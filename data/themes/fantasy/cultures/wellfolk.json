@@ -726,6 +726,25 @@
   "Bread and salt between us, friend.",
   "You look thirsty. That is easily fixed."
  ],
+ "passing": [
+  "Peace go with you.",
+  "Peace, traveller.",
+  "Shade and water to you.",
+  "The Spring keep you.",
+  {"t": "A cool morning to you.", "tags": ["dawn"]},
+  {"t": "Walk on the shaded side.", "tags": ["dry", "day"]},
+  {"t": "Drink before you thirst.", "tags": ["dry"]},
+  {"t": "Rain. Give thanks.", "tags": ["rain"]},
+  {"t": "Cover your face, friend.", "tags": ["storm"]},
+  {"t": "The heat is done. Rest.", "tags": ["dusk"]},
+  {"t": "Quiet stars to you.", "tags": ["night"]},
+  {"t": "Peace on your house.", "to": "known"},
+  {"t": "Friend. Have you drunk?", "to": "known"},
+  {"t": "My door is yours.", "to": "high"},
+  {"t": "White sand. I never saw it.", "tags": ["snow"]},
+  {"t": "Sweet water today, friend.", "tags": ["warm"]},
+  {"t": "Peace. If there is any.", "tags": ["strained"]}
+ ],
  "eras": {
   "war": [
    [

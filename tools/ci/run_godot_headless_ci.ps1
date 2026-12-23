@@ -222,6 +222,8 @@ $godotSuites = @(
     @{ Name = "test_arrival_truth"; Script = "res://tests/w_travel/test_arrival_truth.gd" },
     @{ Name = "test_w_lord_live"; Script = "res://tests/w_travel/test_w_lord_live.gd" },
     @{ Name = "test_w_court_live"; Script = "res://tests/w_travel/test_w_court_live.gd" },
+    @{ Name = "test_court_day"; Script = "res://tests/w_travel/test_court_day.gd" },
+    @{ Name = "test_court_day_keys"; Script = "res://tests/w_travel/test_court_day_keys.gd" },
     # Audit 1 item 5 (cloud W): the merchant's trade, played from New Journey by button, key and card clicks.
     @{ Name = "test_w_fix_trade_live"; Script = "res://tests/w_travel/test_w_fix_trade_live.gd" },
     @{ Name = "test_w_fix_luxury_live"; Script = "res://tests/w_travel/test_w_fix_luxury_live.gd" },
@@ -706,6 +708,11 @@ $godotSuites = @(
     # Lane scenes: the hamlet's resident tiers (only the nearest run the full physics tick; counts and ratios, ~1 min).
     @{ Name = "test_hamlet_resident_lod"; Script = "res://scenes/hamlet/tests/test_hamlet_resident_lod.gd" },
     @{ Name = "test_hamlet_people_names"; Script = "res://people/tests/test_hamlet_people_names.gd" },
+    @{ Name = "test_greetings"; Script = "res://people/tests/test_greetings.gd" },
+    @{ Name = "test_ambitions"; Script = "res://people/tests/test_ambitions.gd" },
+    @{ Name = "test_assembly"; Script = "res://ai/tests/test_assembly.gd" },
+    @{ Name = "test_trouble"; Script = "res://ai/tests/test_trouble.gd" },
+    @{ Name = "test_said_gestures"; Script = "res://dialogue/tests/test_said_gestures.gd" },
     # Lane scenes: the Sunken Vault puts the player's created hero (body, weapon, controller) on its floor.
     @{ Name = "test_vault_hero"; Script = "res://scenes/dungeon/tests/test_vault_hero.gd" },
     @{ Name = "test_vault_journey"; Script = "res://scenes/dungeon/tests/test_vault_journey.gd" },

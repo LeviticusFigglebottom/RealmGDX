@@ -63,6 +63,7 @@ SHEETS = [
     ("tools", "Held tools (origin = the fist, +z out of the fist)", ["hammer", "ladle", "broom", "basket", "lantern", "hoe", "scythe"]),
     ("tools_other", "Other held props the game asks for", ["tankard", "poker", "sack", "waster", "spear", "ledger", "pail", "staff"]),
     ("tools_small", "What people take out while the panel says so (SaidGestures)", ["knife_small", "carving", "flask", "cards", "candle", "morsel"]),
+    ("table_things", "What stands on a table (TableThings)", ["laid_loaf", "laid_loaf_cut", "laid_cheese", "laid_meat", "laid_plate", "laid_stew", "laid_die", "laid_coins"]),
     # Grounded props for the re-hosted mechanics (aip_stations.py, docs/slice/props/README.md).
     ("st_sparring_ring", "Captain's tilting pell and drill ring (sparring_ring station)", ["sparring_ring"]),
     ("st_strongbox_council", "Guild practice strongbox and tripwire; retinue banner and map table", ["guild_strongbox", "war_council_table"]),

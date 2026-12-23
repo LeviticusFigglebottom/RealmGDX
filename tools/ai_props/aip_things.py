@@ -17,6 +17,8 @@ PAL = {
     "turnip": ("#cbbd9f", "MATTE"), "turnip_p": ("#7b5a6a", "MATTE"), "loaf": ("#a9783f", "MATTE"), "loaf_d": ("#8a5d2c", "MATTE"),
     "sack": ("#a08f70", "CLOTH"), "sack_d": ("#84745a", "CLOTH"), "soup": ("#a4763a", "MATTE"),
     "foam": ("#d9d2bd", "MATTE"), "page": ("#cfc2a1", "CLOTH"), "red": ("#6f2a24", "CLOTH"),
+    "crust": ("#7d4f24", "MATTE"), "crumb": ("#c7a873", "MATTE"), "cheese": ("#bf9a52", "MATTE"), "rind": ("#94672c", "MATTE"),
+    "clay": ("#7f5a42", "MATTE"), "clay_d": ("#614433", "MATTE"), "roast": ("#6d3f27", "MATTE"), "roast_d": ("#4d2b1c", "MATTE"),
     "brass": ("#8f7440", "METAL"), "water": ("#3f5560", "GLASS"),
     "glow": ("#ffb84d", "MATTE", True), "glass": ("#c9a257", "GLASS"),
 }
@@ -609,11 +611,145 @@ def tools():
     return out
 
 
+# ------------------------------------------------------------------ what stands on a table (origin on the board under the middle)
+
+def table_things():
+    """Food and small things at their true size, in cells of 1/64 m: a loaf is 28 cm, a cheese 25 across, a plate 22
+    (TableThings lays them where DungeonKit.lay lists them; people lane, 2026-12-22)."""
+    out = {}
+
+    def laid():
+        t = _thing("goods")
+        t.meta["voxel_m"] = 1.0 / 64.0
+        return t
+
+    def knife(s, x, y, z):                                             # lying along z, its point away
+        s.box(x, y, z, x + 1, y, z + 5, "wood_d")
+        s.box(x, y, z + 6, x + 1, y, z + 12, "steel")
+        s.put(x + 1, y, z + 12, None)
+
+    def board(s, w, d):
+        for x in range(-w, w):
+            for z in range(-d, d):
+                if abs(x + 0.5) > w - 1 and abs(z + 0.5) > d - 1:
+                    continue
+                s.put(x, 0, z, ("wood_l", "wood")[((z + d) // 5) % 2])
+
+    def loaf(s, x0, x1, y0, cut=-99):
+        """A long loaf from x0 to x1, its ends round, slashes across the crown; from `cut` on it is sliced off."""
+        mid, half = (x0 + x1 + 1) / 2.0, (x1 - x0 + 1) / 2.0
+
+        def inside(x, y, z):
+            k = max(0.0, 1.0 - (abs(x + 0.5 - mid) / half) ** 3.2) ** 0.5
+            return y >= 0 and k > 0.05 and ((z + 0.5) / (4.7 * k)) ** 2 + ((y + 0.2) / (6.6 * (0.35 + 0.65 * k))) ** 2 <= 1.0
+        for x in range(max(x0, cut), x1 + 1):
+            for z in range(-6, 6):
+                for y in range(0, 8):
+                    if not inside(x, y, z):
+                        continue
+                    top = not inside(x, y + 1, z)
+                    rim = top or y == 0 or not inside(x, y, z - 1) or not inside(x, y, z + 1)
+                    if x == cut:
+                        m = "crust" if rim else "crumb"
+                    elif top and abs(z + 0.5) < 3 and (x + z) % 6 == 0 and x0 + 2 < x < x1 - 2:
+                        m = "crumb"
+                    else:
+                        m = "crust" if y > 3 or (y > 1 and hash3(x, y, z, 21) % 6 == 0) else ("loaf_d" if y == 0 else "loaf")
+                    s.put(x, y0 + y, z, m)
+
+    def round_(s, y, r, mat, r_in=0.0):
+        for (a, b, d) in disc_cells(r, r_in):
+            s.put(a, y, b, mat)
+
+    def plate(s):
+        round_(s, 0, 4.6, "clay_d")
+        round_(s, 1, 6.9, "clay")
+        round_(s, 2, 7.0, "clay_d", 6.0)
+
+    s = laid()                                                         # a whole loaf on its board
+    board(s, 11, 6)
+    loaf(s, -9, 8, 1)
+    out["laid_loaf"] = s
+
+    s = laid()                                                         # one that is cut: the crumb shows, two slices lie before it
+    board(s, 12, 7)
+    loaf(s, -7, 10, 1, -1)
+    for (cx, y) in ((-7, 1), (-5, 2)):
+        for x in range(-4, 5):
+            for z in range(-5, 5):
+                r = (x / 3.6) ** 2 + ((z + 0.5) / 4.7) ** 2
+                if r <= 1.0:
+                    s.put(cx + x, y, z, "crust" if r > 0.62 else "crumb")
+    out["laid_loaf_cut"] = s
+
+    s = laid()                                                         # a cheese, a wedge cut out of it and lying by, the knife beside
+    board(s, 13, 10)
+    for (a, b, d) in disc_cells(7.9):
+        if 10.0 < math.degrees(math.atan2(b + 0.5, a + 0.5)) < 58.0:
+            continue
+        for y in range(1, 6):
+            s.put(a - 4, y, b - 1, "rind" if d > 6.9 or y == 1 else ("crumb" if hash3(a, y, b, 6) % 11 == 0 else "cheese"))
+    for i in range(7):                                                 # the wedge, its point toward the cheese
+        for x in range(-(i * 2 // 5), i * 2 // 5 + 1):
+            for y in range(1, 6):
+                s.put(7 + x, y, 2 + i, "rind" if i == 6 or y == 1 else "cheese")
+    knife(s, 9, 1, -9)
+    out["laid_cheese"] = s
+
+    s = laid()                                                         # a joint of meat on its bone, with a turnip or two
+    plate(s)
+    for x in range(-6, 3):
+        for y in range(0, 5):
+            for z in range(-4, 4):
+                if ((x + 1.5) / 4.2) ** 2 + ((y + 0.2) / 4.4) ** 2 + ((z + 0.5) / 3.6) ** 2 <= 1.0:
+                    s.put(x, y + 2, z, "roast_d" if hash3(x // 2, y // 2, z // 2, 8) % 3 == 0 else "roast")
+    s.box(2, 3, -1, 6, 3, 0, "foam")
+    s.box(6, 3, -2, 7, 4, 1, "foam")
+    s.rounded(0, 2, 3, 2, 4, 5, "turnip", 1)
+    s.rounded(2, 2, -5, 4, 3, -3, "turnip", 1)
+    out["laid_meat"] = s
+
+    s = laid()                                                         # supper is over: a plate with a bone, crumbs, the knife across it
+    plate(s)
+    s.box(-4, 2, -2, 1, 2, -2, "foam")
+    s.put(-5, 2, -3, "foam")
+    s.put(-5, 2, -1, "foam")
+    s.put(2, 2, 2, "crumb")
+    s.put(-1, 2, 3, "crumb")
+    s.put(0, 2, 1, "crust")
+    knife(s, 3, 3, -5)
+    out["laid_plate"] = s
+
+    s = laid()                                                         # stew in a bowl, the spoon standing in it
+    round_(s, 0, 2.8, "clay_d")
+    round_(s, 1, 4.0, "clay")
+    round_(s, 2, 5.0, "clay")
+    round_(s, 3, 5.4, "clay", 4.4)
+    round_(s, 4, 5.4, "clay_d", 4.4)
+    round_(s, 3, 4.4, "soup")
+    for (x, z, m) in ((-2, 1, "roast"), (1, -3, "roast"), (2, 1, "turnip"), (-1, -2, "green"), (0, 2, "green_d"), (-3, -1, "turnip")):
+        s.put(x, 3, z, m)
+    s.line((1.5, 3.5, 0.5), (6.5, 8.5, 2.5), "wood_l")
+    out["laid_stew"] = s
+
+    s = laid()                                                         # a die, its pips worn to one
+    s.box(-1, 0, -1, 0, 1, 0, "foam")
+    s.put(-1, 1, -1, "seam")
+    out["laid_die"] = s
+
+    s = laid()                                                         # a small stake: two piles leaning together
+    for (x, z, n) in ((-2, -1, 4), (0, 0, 2)):
+        s.box(x, 0, z, x + 1, n - 1, z + 1, "brass")
+    out["laid_coins"] = s
+    return out
+
+
 def build():
     out = {"cart_body": cart_body(), "cart_wheel": wheel(8), "wagon_body": wagon_body(), "wagon_wheel_front": wheel(6),
            "bench": bench(), "stool": stool(), "table": table(), "crate": crate(), "basket_goods": basket_goods(),
            "barrel": barrel()}
     out.update(tools())
+    out.update(table_things())
     return out
 
 

@@ -39,6 +39,8 @@ func _go() -> void:
 	var order := ["01_arrival_fp", "02_overview", "03_bar", "04_gibbet_from_door", "05_third_person", "06_dialogue",
 		"07_pause_menu", "08_soak_shock", "09_door_burning", "12_firefighting", "10_door_open", "11_gibbet_close",
 		"13_gibbet_gore_full", "14_gibbet_gore_off"]
+	if "seats" in want:
+		await shot_seats()
 	if "tells" in want:
 		order = ["00_tells"]
 	for n in order:
@@ -68,6 +70,44 @@ func look_at_point(p: Vector3) -> void:
 	var to := p - eye
 	pc.cam_yaw = atan2(-to.x, -to.z)
 	pc.cam_pitch = atan2(to.y, Vector2(to.x, to.z).length())
+
+
+## Every regular who sits, from his side and from three quarters before him, at his seat's height: one sheet, seats.png.
+func shot_seats() -> void:
+	sc.hud.visible = false
+	pc.set_view(&"tp")
+	var cam := Camera3D.new()
+	cam.fov = 45
+	cam.near = 0.03
+	root.add_child(cam)
+	cam.make_current()
+	var cells: Array[Image] = []
+	for id: int in b.npcs:
+		var n: RigActor = b.npcs[id]
+		if not n.is_present() or n.sitting == &"":
+			continue
+		for turn: float in [-1.45, 1.45, 0.7]:
+			var mid := n.global_position + Vector3(0, 0.65, 0)
+			var way := Vector3(sin(n.rotation.y + turn), 0.22, cos(n.rotation.y + turn))
+			await physics_frame
+			var q := PhysicsRayQueryParameters3D.create(mid + way * 0.7, mid + way * 2.5, 1)
+			var wall: Dictionary = n.get_world_3d().direct_space_state.intersect_ray(q)
+			cam.global_position = mid + way * (2.3 if wall.is_empty() else maxf(0.8, mid.distance_to(wall.position) / way.length() - 0.2))
+			cam.look_at(mid)
+			for k in 20:
+				await process_frame
+			var im := root.get_viewport().get_texture().get_image()
+			im.convert(Image.FORMAT_RGB8)
+			var side := im.get_height()
+			im = im.get_region(Rect2i((im.get_width() - side) / 2, 0, side, side))
+			im.resize(480, 480, Image.INTERPOLATE_LANCZOS)
+			cells.append(im)
+	var all := Image.create(480 * 3, 480 * maxi(1, ceili(cells.size() / 3.0)), false, Image.FORMAT_RGB8)
+	for i in cells.size():
+		all.blit_rect(cells[i], Rect2i(0, 0, 480, 480), Vector2i(i % 3, i / 3) * 480)
+	all.save_png(ProjectSettings.globalize_path(OUT) + "seats.png")
+	cam.queue_free()
+	pc.cam.make_current()
 
 
 ## Regulars doing what the log says of them (SaidGestures.TELLS), each at two moments, 1.9 m away: one sheet, tells.png.
