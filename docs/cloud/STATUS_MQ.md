@@ -158,7 +158,19 @@ New: asked again, Marta names somebody else ("Anyone else?"), nothing is refused
 Suites: lines 15, theme words, engine, hours 8/8, claim, journey 13/13, bots, anchors 3/3 (before the last merge), first hour 4/4; data tools 86/86. No `chronicle/` change of mine since `cloud-mq-next`.
 **For Z:** the goal line keeps the guided road's errand through a whole great line; a story meeting that is due should win it. And `TownNav` knows no house at about (29 to 40, 11 to 21) in the merged country: its routes lead into it.
 
-## READY FOR TRIAL: the world draws him in (your order of 20:40 ET), `claude/cloud-mq-drawn-in` = `766f8afbf6bf5213c4cef14186b2806715d471d9`
+## In work now (23 December, 06:30 UTC): your two orders of the night, SP's two
+
+- **The first errand (your 00:05 ET): `claude/cloud-mq-carters` = `941e82a7`** (on drawn-in, on `claude/one`). Works by keys, `test_carters` 8/8, `test_grain_carts` 5/5; its 31 neighbours are running, so **not READY yet**.
+  Grain for another town goes into a carter's hands, at the granary's card or on the road, country open or closed. It rides on one of the carts really on the road (its card says "Your grain: 3 measures for Galoford"), takes a cart's hours, may be fallen upon once (two raiders, a real
+  fight if he is near; the guards' own luck if not; walk beside it and nobody dares). Only when it arrives does the deed count, in THAT town; the board cries it, the journal closes the errand, somebody of the town comes and tells him. Brought by his own hand to the hungry town's people (their talk) it earns most standing, walked beside it more than sent.
+  The notice names the way. Not proved: handing it over in another town by keys (the rule only; needs the country on), the fight with real blows (the test fells the two through the war band's hit).
+- **No errand that cannot be ended, and no empty board:** `claude/cloud-mq-ends`, a helper at it; the ten errands with a choice (SP's V88) follow on the same branch.
+- **The bribe and "Fidgets":** `claude/cloud-mq-bribe`, a helper at it.
+- **SP's G047, the guild seat:** `claude/cloud-mq-guild-seat`: Orin, Marta and Lyra want one chair; he can speak or work for one; the guild gives it on its day, the holder has it for forty days and prices move with it. The other townspeople no longer say they want it too: each has a want of his own. Rules 14/14; the walked half is running.
+- **Drawn-in moved on to `a28b395a`** after it was lived for four more months: the one he stood by seeks him out a week later, and nobody thanks him for what he did not do. Take that sha instead of the one below.
+- **For Z:** `test_valley_deeds_live` and `test_m_deeds_live` are red on `claude/one` because they stand at the granary without facing it; by the player's own key, facing it, its card opens.
+
+## READY FOR TRIAL: the world draws him in (your order of 20:40 ET), `claude/cloud-mq-drawn-in` = `a28b395a40aefb39ac8410de082718c60ca12583`
 
 `claude/one` 53349156 + `cloud-mq-next2` (its `chronicle/` change, OP_P_SEAT, comes with it: DLLs and goldens, as Z says for next2) + this work, which changes no `chronicle/`.
 **What a man with no rank meets now, without a marker or a list:**
