@@ -107,6 +107,8 @@ func boot_clicks(experience_id := "", seed_val := 11) -> bool:
 		await tree.process_frame
 	var spin := menu.find_child("SeedSpin", true, false)
 	if spin is SpinBox:
+		if OS.has_environment("QA_SEED"):
+			seed_val = int(OS.get_environment("QA_SEED"))
 		(spin as SpinBox).value = seed_val
 		boot_info["seed_typed"] = seed_val
 	for _i in 2:
