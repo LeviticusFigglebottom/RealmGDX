@@ -54,7 +54,7 @@ func _run() -> void:
 			"%s is down: his weapon lies there" % String(t["display_name"]), str(_said))
 	lv._on_loot_dropped({"archetype": "arming_sword", "material_tier": "steel"})
 	var own := lv.hud._status_toast_lbl.text
-	_ok("DW2", own.begins_with("You let the steel arming sword fall. Press ") and own.ends_with(" to take it up."), "the hero's own weapon is told as his, with its key", own)
+	_ok("DW2", own.begins_with("You let the steel arming sword fall. Press ") and own.get_slice("\n", 0).ends_with(" to take it up."), "the hero's own weapon is told as his, with its key", own)
 	lv.prepare_for_teardown()
 	root.remove_child(lv)
 	lv.free()
