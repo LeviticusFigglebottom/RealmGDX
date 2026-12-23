@@ -607,8 +607,10 @@ func _on_site_hit(hit: Dictionary, slot: int) -> void:
 		if int(p[1]) == 0:
 			var session: Object = world.get(&"session")
 			if session != null and session.has_method(&"submit_sim_command"):
-				session.call(&"submit_sim_command", int(hit.get("slot", 0)), &"site_dungeon_progress",
+				var sent: Variant = session.call(&"submit_sim_command", int(hit.get("slot", 0)), &"site_dungeon_progress",
 					{site_id = String(st.site_id), action = "slay", arg = String(p[0])})
+				if sent is Dictionary:
+					SiteLoot.on_hoard(world.get_parent(), int(hit.get("slot", 0)), sent as Dictionary)   # cloud DB: what the boss kept is told
 		return
 
 
