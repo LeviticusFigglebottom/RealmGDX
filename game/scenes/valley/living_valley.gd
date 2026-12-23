@@ -23,6 +23,7 @@ extends Node3D
 signal return_to_menu_requested
 
 const _DataRoot = preload("res://core/data_root.gd")
+const LandOf := preload("res://world/region/land_of.gd")
 const _ProcessPriority = preload("res://core/process_priority.gd")
 const _ValleyHUD = preload("res://scenes/valley/valley_hud.gd")
 const _ValleyPauseMenu = preload("res://scenes/valley/valley_pause_menu.gd")
@@ -322,7 +323,7 @@ func journey_state() -> Dictionary:
 	if session != null:
 		out["seed"] = session.world_seed
 		out["home_land_seed"] = session.home_land_seed
-		out["home_land"] = session.home_land
+		out["home_land"] = session.home_land if session.lands_told else "?"
 		out["preset"] = session.preset_name
 		out["theme_id"] = session.theme_id
 		out["settlement_id"] = session.active_settlement_id
@@ -975,7 +976,7 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 		target_biome = rlook.biome_at(look_at)
 		_look_key = rlook.viewer_key(look_at)
 		weather_biome = _carry_weather_biome(rlook, look_at, target_biome)
-	var snap := session.sync_weather_to_world(weather_biome, -1, true)
+	var snap := session.sync_weather_to_world(weather_biome, -1, true, rlook != null and session.lands_told)
 	if rlook != null:
 		snap = rlook.tint_snapshot(snap, look_at)
 		snap["tint_fade_s"] = _weather_carry.fade_s()
@@ -1263,7 +1264,7 @@ func _build_orchestrator_sites() -> Array:
 			"id": sid,
 			"name": String(h.get("name", "Hamlet")),
 			"kind": "settlement",
-			"biome": session.surface_biome(String(h.get("biome", "temperate_meadow"))).replace("_", " ").capitalize(),
+			"biome": LandOf.name_of(LandOf.of_settlement(session, sid)),
 			"culture": String(h.get("culture", "hearthfolk")),
 			"pos": norm_p,
 			"roads": neighbors,

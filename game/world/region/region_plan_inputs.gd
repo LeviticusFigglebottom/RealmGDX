@@ -95,7 +95,9 @@ static func load_biomes(biomes_dir := "") -> Array:
 	var own: Dictionary = DataRoot.country_registry() if biomes_dir == "" else {}
 	var listed: Array = (index as Dictionary).get("biomes", [])
 	if not DataRoot.country_on():                  # a plan asked for by hand (tests, tools): the list came without them
-		listed = listed + own.get("add", [])
+		var more: Array = own.get("add", [])
+		listed = listed.duplicate()
+		listed.append_array(more)
 	var ids: Array = []
 	for e: Variant in listed:
 		if e is Dictionary and not bool((e as Dictionary).get("overlay", false)) \
@@ -157,7 +159,7 @@ static func load_overlays(biomes_dir := "") -> Array:
 		out.append({"def": {"id": id, "habitability": float((b as Dictionary).get("habitability", 0.3)), "pois": pois},
 			"hosts": ov.get("hosts", ["*"]), "max_share": float(ov.get("max_share", 0.03)), "asked": trig != "worldgen"})
 	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
-		return String(x["def"]["id"]) < String(y["def"]["id"]) if x["asked"] == y["asked"] else not bool(x["asked"]))
+		return String(x["def"]["id"]) < String(y["def"]["id"]) if bool(x["asked"]) == bool(y["asked"]) else not bool(x["asked"]))
 	return out
 
 

@@ -8,8 +8,6 @@
     "cell_m": 64,
     "stream": "STREAM_MON_SPAWN",
     "seed": ["world seed", "cell x", "cell z"],
-    "biome": "temperate_meadow",
-    "species_from": "data/biomes/temperate_meadow.json fauna",
     "bounds_m": 225,
     "keep_out": [
       {"what": "town", "radius_m": 60, "from_landmarks": ["village_center", "market_cross", "tavern", "smithy", "training_yard", "granary", "village_well"], "doc": "inferred: 'within 60 m of town' measured from Belorgard's own landmarks in valley_landscape_builder.gd"},
