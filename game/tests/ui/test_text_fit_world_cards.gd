@@ -170,11 +170,12 @@ func _shut_card() -> void:
 func _stall() -> void:
 	var dp := v.deeds_presenter
 	var opened := false
-	for k in 12:
-		var i := k % 6
+	for i in 5:
 		ValleyTalk.of(v).close()
 		var front: Vector3 = dp.stall_front_at(i, 0.0)
-		front.y = v.player_actor.global_position.y
+		# On the square's own ground: at the height he came from (a road card's place lies lower) he stood under it, and the
+		# fall net carried him away from the stall before he could press.
+		front.y = v.world.ground_y_at(front.x, front.z)
 		v.player_actor.global_position = front
 		await h.settle(8)
 		await h.pad(JOY_BUTTON_X)
