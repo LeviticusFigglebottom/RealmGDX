@@ -237,5 +237,6 @@ As in session 4 (below in the log); besides: a merge with `one` needs `cloud_lin
      meets 12 of the 74: those 12 come next, all of them.
   3. `claude/cloud-y-evenings` (a second worktree): a meeting of its own for each of the six worlds; PR's RP4 is being looked into there.
   **For W and N, theft in plain sight: the villains want to listen to `ValleyDeeds.deed_recorded(rec)`** (it fires already for the stall theft and the granary). What they
-  need in `rec`: the kind (`Theft`, `Arson`), `slot`, `coin`, `place_key`, `witnesses`, `identified`, and the event id by which `ValleyLaw.watch_told` knows it. Please keep
-  those names; if the word reaches the captain only later, a second signal at that moment (`watch_told(slot, ev)`) would let a chief hear of it when the town does. Nothing listens yet.
+need in `rec` is there today: `kind` (`Theft`, `Arson`), `subkind`, `slot`, `victim`, `witnesses`, `identified`, `event`, `pos`; please keep those names. Missing: **`coin`**, which
+  `steal_from_stall` writes into the record only after it was told. If the word reaches the captain later (`cloud-w-watch`), a second signal at that moment would let a chief hear of
+  it when the town does. The villains' side is begun on `claude/cloud-y-villains-hear`.
