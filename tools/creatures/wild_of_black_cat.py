@@ -2,8 +2,7 @@
 its own. It walks with its hind feet in the prints of its fore, sits with its tail round its feet, washes, and stares."""
 import math
 
-from make_wild import Beast, about, bring, osc, topple, where
-from wild_of_coyote import mouth
+from make_wild import Beast, about, bring, mouth, osc, topple, where
 
 TAIL = ["tail%d" % i for i in range(6)]
 NEAR = .20                                                            # half the width of its track, voxels: it walks a rope

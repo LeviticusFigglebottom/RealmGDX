@@ -13,6 +13,7 @@ class Play extends RefCounted:
 	var fade := 0.0                  # 1 just changed .. 0 settled in `clip`
 	var fade_s := 0.2
 	var over := 0.0                  # seconds since a clip that is played once came to its end
+	var begun := false               # it has been drawn before: what it does now follows on something
 
 
 var model: CreatureModel = null
@@ -55,6 +56,7 @@ func advance(p: Play, clip: String, dt: float, metres := 0.0, fade_s := 0.2) -> 
 	var c: Dictionary = motion_clips.get(clip, {})
 	if c.is_empty():
 		return
+	p.begun = true
 	if int(c["i"]) != p.clip:
 		p.last = p.clip
 		p.last_phase = p.phase
@@ -72,6 +74,23 @@ func advance(p: Play, clip: String, dt: float, metres := 0.0, fade_s := 0.2) -> 
 			p.over = minf(p.over + dt, 60.0)
 		p.phase += dt / maxf(0.01, float(c["cycle_s"]))
 		p.phase = fposmod(p.phase, 1.0) if bool(c["loop"]) else minf(p.phase, 1.0)
+
+
+## A heavy beast goes down on its knees and gets up again (clips `kneel` and `rise`), it does not melt from standing into
+## lying: the clip to play now for the one that is wanted. One first seen while it lies, lies.
+func by_knees(p: Play, want: String) -> String:
+	if not p.begun or not has_clip("kneel") or not has_clip("rise"):
+		return want
+	var at := ""
+	for n: String in ["kneel", "rise", "rest", "sleep"]:
+		if has_clip(n) and int(motion_clips[n]["i"]) == p.clip:
+			at = n
+	if (at == "kneel" or at == "rise") and p.phase < 1.0:
+		return at
+	var low := at == "rest" or at == "sleep" or at == "kneel"
+	if want == "rest" or want == "sleep":
+		return want if low else "kneel"
+	return "rise" if low else want
 
 
 func begin() -> void:

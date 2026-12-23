@@ -48,6 +48,9 @@ func _run() -> void:
 	var rig := CreatureRig.new()
 	rig.setup("horse", [], "bramble")
 	root.add_child(rig)
+	for way: Array in [[1.1, 0.0], [-0.8, 0.0], [0.0, 0.7], [-0.8, 0.4]]:
+		var slip := _slips(rig, float(way[0]), float(way[1]))
+		_ok("BACK", "a horse at %.1f m/s, turning %.1f: its planted feet stay where they are" % way, slip < 0.2, "a foot on the ground goes %.2f m/s over it" % slip)
 	await process_frame
 	rig.queue_free()
 	await process_frame
@@ -56,6 +59,32 @@ func _run() -> void:
 	_ok("ORPHANS", "no orphan nodes", orphans == 0, "orphans=%d" % orphans)
 	print("SUMMARY %d/%d" % [_passed, _passed + _failed])
 	quit(_failed)
+
+
+## How fast (m/s) the planted feet of a walking rig go over the ground at worst, on the mean of the steps.
+static func _slips(rig: CreatureRig, speed: float, turn: float) -> float:
+	rig.speed = speed
+	rig.turn_rate = turn
+	rig.play("walk", 0.0, 0.3, true)
+	var dt := 1.0 / 60.0
+	var sum := 0.0
+	var n := 0
+	var c: CreatureMotion.Clip = rig.motion.clips["walk"]
+	rig.advance(dt)
+	for i in 180:
+		var was: Array[Vector3] = []
+		var down: Array[bool] = []
+		for li in rig.motion.legs.size():
+			was.append(rig.motion.sole_at(li))
+			down.append(fposmod(rig.clip_phase() - c.contact[li], 1.0) > c.duty * 0.1 and fposmod(rig.clip_phase() - c.contact[li], 1.0) < c.duty * 0.8)
+		rig.advance(dt)
+		for li in was.size():
+			var on := fposmod(rig.clip_phase() - c.contact[li], 1.0)
+			if down[li] and on > c.duty * 0.1 and on < c.duty * 0.8:
+				var now := rig.motion.sole_at(li).rotated(Vector3.UP, turn * dt) + Vector3(0.0, 0.0, speed * dt)
+				sum += Vector2(now.x - was[li].x, now.z - was[li].z).length() / dt
+				n += 1
+	return sum / maxf(1.0, n)
 
 
 func _outfits_of(id: String) -> Array:

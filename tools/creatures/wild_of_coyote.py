@@ -3,22 +3,10 @@ trot that leaves one line of single prints. It sings: three yips and a long one.
 mouth wide open. Not our wolf (heavy, high in the shoulder, ruffed) nor our fox (low, all brush)."""
 import math
 
-from make_wild import Beast, about, bring, osc, topple
+from make_wild import Beast, about, bring, mouth, osc, topple
 
 TAIL = ["tail%d" % i for i in range(4)]
 NEAR = .16                                                            # half the width of its trail, voxels
-
-
-def mouth(k, z, lip, low, wide, skin="coat"):
-    """What joins the jaws of an open mouth: a cheek on either side from the lip (head) to the edge of the lower jaw, and behind
-    it a dark gullet across. In the head's frame: z = (hinge, corner of the mouth), lip and low = heights, wide = half widths
-    (above, below)."""
-    m, h = (z[0] + z[1]) / 2, (z[1] - z[0]) / 2
-    k.mats["gullet"] = {"kind": "matte", "color": "gullet"}
-    k.colors.setdefault("gullet", "#35130f")
-    d = .10 * (lip - low)
-    k.tube("jowl_l", skin, None, [[wide[0], lip + d, m, .05 * wide[0] + .012, h], [wide[1], low - d, m, .05 * wide[1] + .012, h * .96]], bones=["head", "jaw"], on="head", up=[0, 0, 1])
-    k.tube("gullet", "gullet", None, [[0, lip + d, z[0] + h * .7, wide[0] * .97, h * .22], [0, low - d, z[0] + h * .7, wide[1] * .97, h * .22]], bones=["head", "jaw"], on="head", up=[0, 0, 1])
 
 
 def coyote(young=False):

@@ -5,6 +5,7 @@ extends SceneTree
 ##   3 its place: what lives by the water stands by the water; the same twice;
 ##   4 its young: only in their season, as many as the rule says, never without a grown one;
 ##   5 it stands its ground, then gives way; and what is no such kind does neither.
+##   6 a heavy beast goes down on its knees and gets up by them; one first seen lying lies; one without knees just lies.
 ## godot --headless --path game --script res://world/fauna/tests/test_fauna_life.gd
 
 var fails := 0
@@ -134,5 +135,38 @@ func _run() -> void:
 	# 5
 	_ok(FaunaLife.stands(bear, 60.0) == "" and FaunaLife.stands(bear, 12.0) == "stand" and FaunaLife.stands(bear, 3.0) == "back", "a bear stands its ground, and gives way at arm's length")
 	_ok(FaunaLife.stands(f.kinds["deer"] as Dictionary, 3.0) == "", "a deer does neither")
+	_knees()
 	print("FAUNA LIFE: %s (%d passed, %d failed)" % ["PASS" if fails == 0 else "FAILED", passed, fails])
 	quit(0 if fails == 0 else 1)
+
+
+## What a beast plays, one after the other, asked for `want` over `secs`.
+func _plays(c: CreatureCrowd, p: CreatureCrowd.Play, want: String, secs: float) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for i in int(secs * 20.0):
+		var clip := c.by_knees(p, want)
+		c.advance(p, clip, 0.05)
+		if out.is_empty() or out[-1] != clip:
+			out.append(clip)
+	return out
+
+
+func _knees() -> void:
+	var c := CreatureCrowd.make("Knees", "camel", [], 2)
+	var p := CreatureCrowd.Play.new()
+	_ok(_plays(c, p, "stand", 0.5) == PackedStringArray(["stand"]), "a camel that stands, stands")
+	var down := _plays(c, p, "sleep", 8.0)
+	_ok(down == PackedStringArray(["kneel", "sleep"]), "a camel goes down on its knees to sleep: %s" % [down])
+	var up := _plays(c, p, "graze", 8.0)
+	_ok(up == PackedStringArray(["rise", "graze"]), "a camel gets up before it feeds: %s" % [up])
+	_plays(c, p, "rest", 0.5)
+	var half := _plays(c, p, "stand", 10.0)
+	_ok(half == PackedStringArray(["kneel", "rise", "stand"]), "a camel disturbed half way ends the one before it begins the other: %s" % [half])
+	var q := CreatureCrowd.Play.new()
+	_ok(_plays(c, q, "sleep", 1.0) == PackedStringArray(["sleep"]), "a camel first seen lying lies")
+	var o := CreatureCrowd.make("NoKnees", "coyote", [], 2)
+	var r := CreatureCrowd.Play.new()
+	_plays(o, r, "stand", 0.5)
+	_ok(_plays(o, r, "sleep", 1.0) == PackedStringArray(["sleep"]), "a beast without the clips just lies down")
+	c.free()
+	o.free()

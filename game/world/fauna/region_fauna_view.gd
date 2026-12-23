@@ -670,7 +670,7 @@ func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, 
 			clip = String(FaunaLife.life(kd).get("threat", "threat"))
 			yaw = atan2(look.x - p.x, look.y - p.y)
 		elif doing == "sleep" and not wary and cr.has_clip("sleep"):
-			clip = "sleep"
+			clip = "rest" if cr.has_clip("rest") and float(m["ph"]) > 0.45 else "sleep"      # some of them only lie and chew
 		elif doing == "drink" and not wary and (cr.has_clip("drink") or cr.has_clip("graze")):
 			clip = ("drink" if cr.has_clip("drink") else "graze") if fposmod(now_t * 0.05 + float(m["ph"]), 1.0) < 0.7 else "stand"
 			yaw = atan2((g["drink"] as Vector2).x, (g["drink"] as Vector2).y) + (float(m["ph"]) - 0.5) * 0.7
@@ -688,6 +688,8 @@ func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, 
 				tracks.trail(who, p, yaw, 14, float(m["s"]), float(m["ph"]))
 		if floats and lift < 0.1 and cr.has_clip("swim"):
 			clip = "swim"
+		elif not moving:
+			clip = cr.by_knees(play, clip)
 		cr.advance(play, clip, dt, (float(kd.get("speed", 7.0)) if not slow else maxf(float(kd.get("amble", 0.0)), 0.7)) * dt if moving else 0.0, 0.25)
 		var s := float(m["s"])
 		cr.add(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(s, s, s)), Vector3(p.x, maxf(ys[i], wl if floats else -INF) + lift, p.y)), play, coat if cr == herd else 0, tint if cr == herd else Color.WHITE)
