@@ -4,18 +4,18 @@ Lane AU, helper `claude/cloud-au-voices`, 23 December 2026. Read against `aaa901
 "Done here" means: code, sound and a test are in this branch. Nobody in this lane can hear, so no row is **met** by us: a
 person's ears close it. The last column is what is left for this branch.
 
-| Order | Row | Asks | State read in the code | Proof | Left to do here |
+| Order | Row | Asks | State now | Proof | What a person's ears have to say |
 | --- | --- | --- | --- | --- | --- |
-| 1 | A66 | short culture-flavoured voice under a bark | **partly.** 36 throats babble in a small group (`people_voice.gd _someone_speaks`), one people's sound for all, a throat drawn by number whatever the person's sex or age. A bark with words (`AmbientBarkGate.say`, the inn's `bark_shown`) is silent. Seven shop and guard lines are made by formula **in the frame that asks** (`sound_bank.gd _on_material_bark_voiced`, 20 to 35 ms) | `test_people_voice` holds the old babble | voices by people, sex, age and mood, made beforehand; under every bark; the formula off the main thread |
-| 2 | A67 | layered stems by people and biome; intensity by combat, danger, festival, dark; ballads sung in taverns | **partly.** Pieces by people (10 towns) and by event (17 states), changes at beat, bar or phrase, a drum layer for the battle. Lacking: a fight is one loudness whether one wolf or five men; no hint of danger before the blow; nobody sings; other towns' inns have no player; one `wild` piece for all lands | `test_score_voice` 79, `score_in_inn` 8 | ballads by people with a sung line; players in every town's inn; fight in layers by danger; silence when hunted |
-| 3 | V32 | a bed of its own by biome, hour and season | **partly.** 37 recipes of their own, no two alike (test, planted fault), 36 change between noon and night. **Season: 15 lands barely change, 8 of them not at all** (desert, glacier, ashlands, obsidian, crystal, skyshard, necropolis, underdeep); the fungal forest has no hour in its bed and calls to speak of | `test_place_sounds.py`, `test_places_voice` 29 | season and hour as data for those lands; a gauge over 37 x 4 seasons x 4 hours |
-| 4 | G026 | a song in the inn about something that happened | **partly.** The songs' words exist (`StoryEngine.songs`, lane MQ) and are read on a card at the singer; he plays an instrumental | `valley_stories.gd:389` | the tune is a ballad with a voice; the newest song's words are shown under it, a line at a time |
-| 5 | G089 | a blow is felt (its sound) | **done here** for the sound: 12 struck materials x 3 weapons x 3 takes, weight layer, body's fall, hurt voices, arrows | `test_people_voice` (blows), `au/sheets/people` | - (hit-stop and picture: weapons) |
-| 6 | V184 | music by place and event | **done here:** home, road, dread, council, war, death and 11 more | `test_score_voice`, `docs/MUSIC.md` | - ; the lead names six by ear |
-| 7 | A64 | material to sound: step, impact, break, burn, splash | **done here:** 13 grounds x 3 weights, 12 struck, breaks, burns, 26 of 26 surface cues | `test_people_voice`, `level_audit` | - |
-| 8 | A65 | beds by day, night, weather; bells and anvil from their place; voice cap | **done here:** `places_voice`, bells with delay through the air from the belfry, tools at the hands, 24 voices by weight | `test_places_voice`, `test_people_voice`, `test_mix_desk` | - |
-| 9 | V185 | each place and event heard as itself | **done here** for what the game calls; weddings, burials and councils were heard only with made-up inputs | `HEARD.md`, `test_heard_gauge` | - |
-| 10 | G157 | sound has an owner and works | **done here** as far as numbers go | `STATUS_AU.md` | - |
+| 1 | A66 | short culture-flavoured voice under a bark | **done here.** Eleven peoples, nine throats each (three men, three women, old man, old woman, child), fifteen phrases a throat in six moods. Under every bark of the valley's gate, the inn, companions, war band and outlaws, and as small talk where people stand together. Before: one babble for all peoples, a throat by number whatever the person's sex or age, barks silent, seven lines made by formula in the frame that asked | `test_folk_voices` 38, `test_voices.py` 20, `live_voices` in the real valley; sheets `voices/peoples`, `voices/persons` | are three peoples told apart; is one of them comic; keep or cut |
+| 2 | A67 | layered stems by people and biome; intensity by combat, danger, festival, dark; ballads sung in taverns | **done here.** A ballad of every people with a voice that sings its notes on its own syllables; an evening player in every settlement's inn (before: only the Flagon); the fight in three layers by peril, at bar lines; music leaves off at its phrase when something hunts near; the wild of eight kinds of country. Dark and festival stood already (`dread`, `feast`) | `test_score_voice` 145, `test_music_synth.py`; sheets `music/7_ballads`, `8_fight_by_peril`, `9_lands` | is it a person who sings; does the third layer drive without only being loud |
+| 3 | V32 | a bed of its own by biome, hour and season | **done here.** 37 lands, each with its hours and its year, held by a gauge. Before: 15 lands barely changed with the season, 8 of them not at all | `test_every_land_has_its_hours_and_its_year` (37 lands, planted fault), `BEDS.md` (the table), sheet `places/9_year` | three lands at two hours and in two seasons |
+| 4 | G026 | a song in the inn about something that happened | **our half done.** The singer sings a ballad; the newest of the world's songs (`StoryEngine.songs`, lane MQ) are shown under his name, one a sung line, where no wall is between. In a young world there are none, and nothing is shown | `test_score_voice` (words under the voice) | QA ends one story, then stands before the singer on the green |
+| 5 | G089 | a blow is felt (its sound) | stood already: 12 struck materials x 3 weapons x 3 takes, weight layer, the fall, hurt voices, arrows | `test_people_voice` 87 | six blows in both views |
+| 6 | V184 | music by place and event | stood already: home, road, dread, council, war, death and 12 more | `test_score_voice` | the lead names six by ear |
+| 7 | A64 | material to sound: step, impact, break, burn, splash | stood already: 13 grounds x 3 weights, 12 struck, breaks, burns, 26 of 26 surface cues | `test_people_voice`, `level_audit` | steps, blows and fire on 12 materials |
+| 8 | A65 | beds by day, night, weather; bells and anvil from their place; voice cap | stood already: bells with their way through the air from the belfry, tools at the hands, 24 voices by weight | `test_places_voice` 35, `test_mix_desk` 26 | noon and night in village, wood, river |
+| 9 | V185 | each place and event heard as itself | stood already for what the game calls; weddings, burials and councils were heard only with made-up inputs | `HEARD.md`, `test_heard_gauge` | ten places and events |
+| 10 | G157 | sound has an owner and works | stood already as far as numbers go | `STATUS_AU.md` | the first hour with sound on |
 
 ## Rows of others that touch sound
 | Row | Whose | What sound has and what it lacks |
@@ -26,6 +26,11 @@ person's ears close it. The last column is what is left for this branch.
 | A59 the sick cough | N | `cough` exists; no caller for a sick resident |
 | P34 barks for guard, weather, quirk | X | any new line is voiced by itself once A66 stands |
 | A90 credits, section 5 "Audio" | T | it says no audio is bundled. True text: "Sounds and music under `game/audio` with a `generator` in their manifest are made by this repository's scripts (`tools/audio_synth`, `tools/music_synth`) and contain no recording. The older files listed in `game/audio/sounds.json` came with the reference build." |
+
+## Not built, and why
+- **Voices in a conversation.** The card of a talk stays silent: the order says never over real speech to the player, and a mutter under words he reads is a decision of its own.
+- **Laughter** keeps the old six takes of nobody in particular.
+- **The crowd loops** (ten people and more) are still one people's; at that number no syllable stands out.
 
 ## Decisions, with their reasons
 - **A voice is a throat and takes.** One file holds one throat's phrases with silence between; the game plays from a place in

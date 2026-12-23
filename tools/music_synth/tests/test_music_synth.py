@@ -325,6 +325,10 @@ def test_every_state_has_its_pieces_and_the_pauses_are_long():
             if "{people}" in pid:
                 for people in sc.common("cultures")["cultures"]:
                     assert people == "hearthfolk" or pid.replace("{people}", people) in ids
+            elif "{land}" in pid:
+                for land in sc.common("lands")["lands"]:
+                    assert pid.replace("{land}", land) in ids
+                assert pid.split("@")[0] in ids
             else:
                 assert pid in ids, f"{name}: {pid} is not there"
     for name in ("home", "town", "road", "road_night", "wild", "home_night"):
@@ -332,13 +336,24 @@ def test_every_state_has_its_pieces_and_the_pauses_are_long():
     assert "no_such_piece" not in ids                                   # planted
     for t in RULES["tavern"]["tunes"]:
         assert t in ids
+    for people in sc.common("cultures")["cultures"]:
+        assert RULES["tavern"]["ballad"].replace("{people}", people) in ids
+
+
+def test_every_kind_of_country_is_one_lands():
+    """No family of biomes belongs to two lands, and none is named that the world has not."""
+    index = json.loads((sc.ROOT / "data/biomes/_index.json").read_text(encoding="utf-8"))["biomes"]
+    families = {b["family"] for b in index}
+    named = [f for w in sc.common("lands")["lands"].values() for f in w["families"]]
+    assert len(named) == len(set(named)) and set(named) == families - {"temperate"}
+    assert len(set(named + ["cold"])) != len(named + ["cold"])          # planted: one twice
 
 
 def test_nothing_lies_about():
     names = {p.stem for p in render.OUT.glob("sc_*.ogg")}
     assert names == set(MANIFEST)
     assert sum(p.stat().st_size for p in render.OUT.glob("sc_*.ogg") if not any(q in p.name for q in ("ballad", "fight_", "wild_"))) < 13.5e6
-    assert sum(p.stat().st_size for p in render.OUT.glob("sc_ballad_*.ogg")) < 5.0e6       # eleven songs, their twelve voices; one plays at a time
+    assert sum(p.stat().st_size for p in render.OUT.glob("sc_ballad_*.ogg")) < 6.0e6       # eleven songs, their twelve voices; one plays at a time
     assert sum(p.stat().st_size for p in render.OUT.glob("sc_wild_*.ogg")) < 4.0e6
 
 

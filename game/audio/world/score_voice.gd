@@ -306,7 +306,7 @@ func _begin(id: String, at: float) -> void:
 		var on := 1.0 if layer_on(String(l), false) else 0.0
 		_layers[String(l)] = [on, on]
 	_sound_from(id, at)
-	_note({"what": "begin", "piece": id, "state": state, "reason": reason})
+	_note({"what": "begin", "piece": id, "state": state, "reason": reason, "layers": _layers.keys().filter(func(l: String) -> bool: return float((_layers[l] as Array)[1]) > 0.0)})
 	piece_began.emit(id, state, reason)
 
 
