@@ -376,3 +376,6 @@ PC batch 2 is now **9f1d60db6ae3aab247e5337bcfd6d9a9f5e86595** (`claude/pc-one-b
 
 ## 2026-12-23 06:47 ET, lead: batch 3 has one commit more
 `claude/pc-one-batch3` is now f4168316de6f903f4039c29147123b81b614cad4: 31a91c20f plus one reworded note (theme_lint green again). The suites run on 31a91c20f and count for both; not READY before I say so.
+
+## 2026-12-23 06:55 ET, lead: batch 3 is NOT ready, one red found
+`test_region_sweep` is red on the far woods joined with batch 1 (f00b14e88): static memory 1232 MB before, 1293 after, 48 allowed. Batch 3 holds that commit. **Do not take batch 3 before I say READY.** Batch 2 (9f1d60db6) has no far woods, but its own sweep is asked for too. Your next4 goes on as it is.
