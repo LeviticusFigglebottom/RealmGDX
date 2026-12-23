@@ -2,6 +2,10 @@
 
 **2026-12-22 17:05 UTC: new session started.** Shas of the Handoff checked against the repository: `cloud-ct-ready`, `cloud-ct-ledger`, `cloud-ct-towns-culture` match; `cloud-ct-towns` is one commit further, `5f659536` (a probe's uid file). Next: steps 2 to 6 on `claude/cloud-z-step34`.
 
+### 23 December, 00:10 UTC: INBOX 19:10 ET taken: `claude/cloud-ct-walked` from `cloud-z-nextfix`, started (WIP)
+**The core profile on the towns branch (`9461adc7`) is through:** 292 of 293 suites run (`test_review_spells_rebuild` still running), 15 red, none this lane's: five are repaired on Z's line (`test_ws7_economy`, `test_ws9_census_valley`, `test_n_family_e2e`, `test_pad_pages`, `test_pad_reach_all_screens`), as are `test_config_live_people`, `test_w_travel_live` and `test_walked_valley_soak`; three were the stale caches, rebaked in `86536c2e`; three miss only a millisecond budget on a loaded box (`test_valley_mounts`, `test_ai_round_three`, `test_valley_matter_perf`).
+**One to watch:** `test_ledger_as_player` crashed the engine once (signal 11 on a thread of its own, before its first check; "the caller thread can't call propagate_notification on /root" just before it) and passed three times after. Cause not found.
+
 ### 22:08 UTC: `claude/cloud-ct-signal-fit` READY (INBOX 15:55 and 16:25 ET)
 **READY: `2713d4db24feabf24bc8350640bbd09f0e295981`.** Take this one, not `994194e1f` (its codex repair left 1,587 nodes behind when the codex closed; mended here).
 On this sha: the button test run to its end, 69 windows, **684 buttons, 0 errors, no exceptions, 0 script errors**; data_tools_ci 78/78 with signal_fit (0 faults); test_journey_card and test_water_query_wired green.
