@@ -445,6 +445,7 @@
     "prefs.accessibility.subtitles": "Dialogue Subtitles",
     "prefs.accessibility.bark_captions": "Ambient Bark Captions",
     "prefs.accessibility.caption_speaker_names": "Show Speaker Names in Captions",
+    "prefs.accessibility.fight_words": "Always Say What a Lord's Blow Is",
     "prefs.accessibility.colour_blind_cues": "Colour-Blind Cues & Shapes",
     "prefs.gameplay.combat_style": "Melee Combat Style",
     "prefs.gameplay.directional_assist": "Guard Turns By Itself ({pct}%)",

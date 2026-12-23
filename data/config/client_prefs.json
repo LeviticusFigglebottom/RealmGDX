@@ -448,6 +448,15 @@
       "doc": "Prefix subtitles and bark captions with the speaker's name or role label (GAPS G-33)."
     },
     {
+      "key": "accessibility.fight_words",
+      "type": "bool",
+      "default": false,
+      "group": "accessibility",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "A dungeon lord's every blow is told in words as he raises it. Off: in full the first time, in short the second, then only after it has hurt twice running (DbBossLive)."
+    },
+    {
       "key": "accessibility.colour_blind_cues",
       "type": "enum",
       "default": "off",

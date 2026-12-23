@@ -6,6 +6,8 @@ extends SceneTree
 ##   VW3  planted: the wrong answer does not serve (a guard against the great sweep, a step back from the thrust)
 ##   VW4  every tell is long enough to read, and longer by the lit braziers
 ##   VW5  the five raised poses are told apart by where the halberd's point is
+##   VW18 a blow is told in full the first time, in short the second, then only after it has hurt twice running (or always,
+##        by the preference); VW19 whoever beat him has a free hand for the seal, and his weapon again afterwards
 ##   VW6  half his health: the shield falls; no health: he kneels, the seal is given and saved, the shield goes back up
 ##   VW8  in the fight no prompt offers E and the plates in the floor sleep; after it both are as before
 ##   VW10 to VW14  his words, what asking changes, beaten stays beaten and the plates know the seal, struck down he wakes at
@@ -135,7 +137,7 @@ func _run() -> void:
 	# ---------------------------------------------------------------- VW15: what is said under a blow is of that blow
 	var warns := func(hush: bool) -> Array:
 		wf._told.erase("great_sweep")
-		wf._told["overhead"] = true
+		wf._told["overhead"] = 2
 		_stroke(order.find("great_sweep"), "back")
 		var under_sweep := _strip()
 		wf._warned = wf._warned and hush
@@ -145,6 +147,29 @@ func _run() -> void:
 	var w2: Array = warns.call(false)
 	_ok(String(w1[0]).begins_with("No guard will hold that.") and String(w1[0]).contains("The Vault Warden turns") and String(w1[1]) == "" and String(w2[1]).begins_with("No guard"),
 		"VW15 the sweep's warning opens with what to do and is gone under the next blow; planted: left alone it stands there still (%s)" % str(w1))
+
+	# ---------------------------------------------------------------- VW18: told in full once, in short once, then left to be read
+	wf._told.clear()
+	wf._hurt_run.clear()
+	var hear := func(id: String, how: String) -> String:
+		var from := wf.lines.size()
+		_stroke(order.find(id), how)
+		return " | ".join(wf.lines.slice(from))
+	var one: String = hear.call("overhead", "side")
+	var two: String = hear.call("overhead", "side")
+	var three: String = hear.call("overhead", "side")
+	var four: String = hear.call("overhead", "stand")
+	var five: String = hear.call("overhead", "stand")
+	var six: String = hear.call("overhead", "side")
+	var seven: String = hear.call("overhead", "side")
+	_ok(one.contains("The Vault Warden raises") and two == "Meet it." and three == "" and four == "" and five == "" and six == one and seven == "",
+		"VW18 the first overhead in full (\"%s\"), the second in short (\"%s\"), then nothing; hurt by it twice running he is told again (\"%s\"), and once he has met it no more (\"%s\")" % [one, two, six, seven])
+	var pc: PlayerController = vf.fight_ctrl(0)
+	var had: Variant = pc.prefs_store.get_pref(0, "accessibility.fight_words")
+	pc.prefs_store.set_pref(0, "accessibility.fight_words", true, false)
+	var always: String = hear.call("overhead", "side")
+	pc.prefs_store.set_pref(0, "accessibility.fight_words", had, false)
+	_ok(always == one, "VW18 whoever wants the words has them every time (\"%s\")" % always)
 
 	# ---------------------------------------------------------------- VW17
 	var long := "Meet it: a blow like that can be turned. The Vault Warden raises the halberd straight up over his crest."
@@ -181,11 +206,19 @@ func _run() -> void:
 	var mid := hz.export_state_dict()
 	var victories := int(hz.get_slot_profile(0).get("warden_victories", 0))
 	_ok(not bool(hz.get_slot_profile(0).get("iron_seal_awarded", false)), "VW7 a save in mid-fight holds no seal")
+	hero.global_position = piv.global_position + ((hero.global_position - piv.global_position) * Vector3(1, 0, 1)).normalized() * 0.9
+	var close := Vector2(piv.global_position.x - hero.global_position.x, piv.global_position.z - hero.global_position.z).length()
+	var armed := hero.rig.held(&"weapon_r") != null
 	_hit_to(0.0)
 	_tick(4)
 	_ok(not wf.active and bool(hz.get_slot_profile(0).get("iron_seal_awarded", false)) and int(hz.get_slot_profile(0).warden_victories) == victories + 1, "VW6 he kneels and the seal is given")
 	var after := hz.export_state_dict()
-	_tick(60 * 42)                          # (nobody takes the seal from his hand: he holds it OFFER_S, then stands up)
+	_tick(60 * 2)
+	var gap := Vector2(piv.global_position.x - hero.global_position.x, piv.global_position.z - hero.global_position.z).length()
+	_ok(close < 1.2 and gap > 1.5, "VW6 he does not kneel on top of him: %.2f m between them as he fell, %.2f m on his knee" % [close, gap])
+	var free := hero.rig.held(&"weapon_r") == null
+	_tick(60 * 40)                          # (nobody takes the seal from his hand: he holds it OFFER_S, then stands up)
+	_ok(armed and free and hero.rig.held(&"weapon_r") != null, "VW19 the hero's hand is empty while the seal is held out to him, and armed before and after")
 	_ok(Vector2(piv.position.x, piv.position.z).length() < 0.1 and wf._shield_parent == null and absf(piv.scale.y - 1.0) < 0.02, "VW6 he walks home and takes his shield up again")
 	var refused: Dictionary = wf.begin(0)
 	_ok(wf.done == "beaten" and not bool(refused.ok) and not wf.active and (wf.words(0).choices as Array).size() == 1, "VW11 beaten he stays beaten: %s" % str(refused.get("error", "")))

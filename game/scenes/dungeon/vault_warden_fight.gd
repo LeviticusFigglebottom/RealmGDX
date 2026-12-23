@@ -122,8 +122,7 @@ func begin(p_slot: int) -> Dictionary:
 	rec.hold_t = 0.0
 	rec.reel_t = 1.1                       # the moment it takes him to step down
 	rec.reel_kind = "recover"
-	if not best.combat_hit.is_connected(on_hit):
-		best.combat_hit.connect(on_hit)
+	_listen()
 	engaged = true
 	met = true                             # he is taken on face to face, and he walks out to whoever draws off with a bow
 	finished = false
@@ -131,7 +130,7 @@ func begin(p_slot: int) -> Dictionary:
 	hz.set_plates_asleep(true)
 	swing_n = 0
 	strokes_shown = 0
-	_told.clear()
+	_hurt_run.clear()                      # (what he has been told of each blow he knows still, on a second try)
 	_cur = {}
 	_last_windup_at = -1.0
 	_striker = p_slot
@@ -247,6 +246,46 @@ const TAKE_M := 2.6
 var _offers := false
 var _offered_s := 0.0
 var _seal_light: OmniLight3D = null
+
+
+## He does not go down on top of the one who beat him: a step back first, so that the seal in his hand lies between them.
+const KNEEL_GAP_M := 1.7
+var _kneel_at := Vector3.INF           # in his plinth's space, INF: where he stands
+
+
+func _room_to_kneel(piv: Node3D, root3: Node3D) -> Vector3:
+	var a := vault.fight_actor(_striker)
+	if a == null or best == null or Vector2(piv.position.x, piv.position.z).length() < 1.0:          # (on his plinth he kneels where he is)
+		return Vector3.INF
+	var off := (piv.global_position - a.global_position) * Vector3(1.0, 0.0, 1.0)
+	if off.length() >= KNEEL_GAP_M:
+		return Vector3.INF
+	var away := off.normalized() if off.length() > 0.05 else -Vector3(sin(piv.global_rotation.y), 0.0, cos(piv.global_rotation.y))
+	for turn: float in [0.0, 0.6, -0.6, 1.2, -1.2]:
+		var to := a.global_position + away.rotated(Vector3.UP, turn) * KNEEL_GAP_M
+		var c := best._stand_at(best.world_to_cell(to))
+		if c.x >= 0 and not best.wall_between(best.world_to_cell(piv.global_position), Vector3(c)):
+			return root3.to_local(best.cell_to_world(Vector3(c)))
+	return Vector3.INF
+
+
+## Whoever beat him puts his weapon up while the seal is held out to him, and has it in hand again when it is over.
+var _hands_free := false
+
+
+func _hero_by_him() -> bool:
+	var a := vault.fight_actor(_striker) if vault != null else null
+	return a != null and not a.is_down() and a.global_position.distance_to(hz._warden_body_pivot.global_position) < TAKE_M + 1.5
+
+
+func _free_hands(on: bool) -> void:
+	if on == _hands_free or vault == null:
+		return
+	_hands_free = on
+	var a := vault.fight_actor(_striker)
+	var lo := vault.fight_loadout(_striker)
+	if a != null and lo != null and not (on and a.is_down()):
+		SceneGear.arm(a, vault.fight_ctrl(_striker), lo, on)
 
 
 func offer_words(p_slot: int) -> String:
@@ -367,6 +406,7 @@ func _finish(rec: Dictionary) -> void:
 		return
 	super._finish(rec)
 	_kneel = 0.0
+	_kneel_at = _room_to_kneel(hz._warden_body_pivot, hz._warden_root)
 	active = false
 	_over("beaten", LEFT_BEHIND_CP)
 	rec.corpse_t = 1.0e6                    # the statue is his body: no fallen draugr
@@ -613,6 +653,7 @@ static func _mix(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 func _draw(dt: float) -> void:
 	var piv: Node3D = hz._warden_body_pivot
 	var root3: Node3D = hz._warden_root
+	_free_hands(_kneel >= KNEEL_S * 0.45 and not active and _hero_by_him())
 	hz.live_posed = active or _kneel >= 0.0 or piv.position.length() > PLINTH_Y + 0.05
 	if not hz.live_posed:
 		if _posed:
@@ -636,10 +677,11 @@ func _draw(dt: float) -> void:
 		if _offered_s > OFFER_S:
 			_offers = false
 		_kneel = minf(_kneel + dt, KNEEL_S) if _offers else maxf(_kneel + dt, KNEEL_S + 2.0)     # (taken: a breath, then he stands)
-		target = piv.position                       # on one knee where he fell; then he walks home
+		target = _kneel_at if _kneel_at.is_finite() else piv.position     # on one knee, a step from him; then he walks home
 		yaw = piv.rotation.y - deg_to_rad(float(_pose.turn))
 		if _kneel > KNEEL_S + 3.0:
 			_kneel = -1.0
+			_kneel_at = Vector3.INF
 	var flat_was := Vector2(piv.position.x, piv.position.z)
 	var k := 1.0 - exp(-12.0 * dt)
 	var next := piv.position.lerp(target, k) if active else piv.position.move_toward(target, 1.6 * dt)

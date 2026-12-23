@@ -404,7 +404,7 @@ try {
             if ($bl -notmatch "chronicle=ok\b") { $bootProblems.Add("chronicle!=ok") }
             if ($bl -notmatch "realm_voxel=ok\b") { $bootProblems.Add("realm_voxel!=ok") }
             if ($bl -notmatch "input=131/131\b") { $bootProblems.Add("input!=131/131") }
-            if ($bl -notmatch "prefs=44\b") { $bootProblems.Add("prefs!=44") }
+            if ($bl -notmatch "prefs=45\b") { $bootProblems.Add("prefs!=45") }
             if ($bl -notmatch "menu=ok\b") { $bootProblems.Add("menu!=ok") }
             foreach ($w in @("valley", "hamlet", "inn", "dungeon")) {
                 if ($bl -notmatch "`"$w`":\s*true") {

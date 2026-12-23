@@ -23,7 +23,11 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+var _free := false
+
+
 func _shot(nm: String) -> void:
+	print("WARDEN SHOT %s: locked %s, pitch %.2f" % [nm, str(pc != null and pc.is_locked()), pc.cam_pitch if pc != null else 0.0])
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_jpg("%s/%s.jpg" % [_out, nm], 0.9)
 
@@ -78,6 +82,10 @@ func _run() -> void:
 		pc.set_view(v)
 		for id: String in ["overhead", "left_cut", "right_cut", "thrust", "great_sweep"]:
 			await _stroke(order.find(id), "%02d_%s_%s" % [n, v, id])
+			if v == &"tp" and id in ["overhead", "great_sweep"]:           # the same without the lock
+				_free = true
+				await _stroke(order.find(id), "%02d_%s_%s_free" % [n, v, id])
+				_free = false
 			n += 1
 	pc.set_view(&"tp")
 	var rec := wf.boss_rec()
@@ -118,13 +126,12 @@ func _run() -> void:
 	await create_timer(1.4).timeout
 	await _shot("%02d_kneels" % (n + 1))
 	pc.set_view(&"fp")                    # (over his shoulder the hero stands before the seal; his own eyes see it)
-	var knee := hz.get_warden_position()
-	knee.y -= 0.7                         # (_face looks two metres over what it is given)
+	var knee: Vector3 = wf._body.point("seal")
+	knee.y -= 2.0                         # (_face looks two metres over what it is given)
 	_face(knee)
 	await _frames(8)
 	await _shot("%02d_kneels_fp" % (n + 1))
 	pc.set_view(&"tp")
-	knee.y += 0.7
 	_face(knee)
 	await create_timer(4.0).timeout
 	await _shot("%02d_what_he_gives" % (n + 2))
@@ -172,10 +179,18 @@ func _face(p: Vector3) -> void:
 	var to := p - hero.global_position
 	hero.face_yaw = atan2(to.x, to.z)
 	hero.rotation.y = hero.face_yaw
-	pc.cam_yaw = wrapf(hero.face_yaw + PI, -PI, PI)
+	if pc.view == &"fp" or not pc.is_locked():
+		pc.cam_yaw = wrapf(hero.face_yaw + PI, -PI, PI)
 	if pc.view == &"fp":                       # a player looks him in the face
 		var eye := hero.global_position + Vector3.UP * 1.6
 		pc.cam_pitch = atan2(p.y + 2.0 - eye.y, Vector2(to.x, to.z).length())
+	elif wf != null and wf.active and not _free:          # locked on him, as most fight a boss
+		if not pc.is_locked():
+			pc.cam_pitch = PlayerController.TP_INITIAL_PITCH
+			pc.press_lock_on()
+	else:
+		pc.lock.clear()
+		pc.cam_pitch = PlayerController.TP_INITIAL_PITCH
 
 
 func _swing() -> void:

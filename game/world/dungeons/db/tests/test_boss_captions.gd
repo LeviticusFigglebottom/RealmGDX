@@ -111,6 +111,28 @@ func _run() -> void:
 					"CB1 drawn: \"%s\" on %d lines, %d px wide" % [lbl.text, lbl.get_line_count(), int(lbl.size.x)])
 			strip.queue_free()
 		vp.queue_free()
+	# CB5: the same rule of words for every lord
+	var off: Array[String] = []
+	var blows := 0
+	for id: String in cards:
+		for blow: String in (cards[id].tx as Dictionary).get("tells", {}):
+			for read: String in reads:
+				blows += 1
+				var n := Always.new()
+				n.card = cards[id]
+				var a := n._words_for(blow, read, 0)
+				var b := n._words_for(blow, read, 0)
+				var c3 := n._words_for(blow, read, 0)
+				n._hurt_run[blow] = 2
+				var d := n._words_for(blow, read, 0)
+				n._hurt_run[blow] = 0
+				var e := n._words_for(blow, read, 0)
+				n.always = true
+				var f := n._words_for(blow, read, 0)
+				if a != DbBossBook.told(cards[id], blow, read) or b == "" or b.length() > 32 or b.count(".") > 1 or c3 != "" or d != a or e != "" or f != a:
+					off.append("%s %s/%s: %s" % [id, blow, read, str([a, b, c3, d, e])])
+				n.free()
+	_ok(off.is_empty() and blows > 100, "CB5 %d blows: in full, in short, then nothing until it has hurt twice running; always when asked for: %d otherwise %s" % [blows, off.size(), str(off.slice(0, 4))])
 	var told: Array[String] = []
 	for id: String in cards:
 		for blow: String in (cards[id].tx as Dictionary).get("tells", {}):
@@ -133,3 +155,13 @@ func _run() -> void:
 	_ok(tl.get_visible_line_count() < tl.get_line_count(), "CB4 planted, three lines: %d of %d" % [tl.get_visible_line_count(), tl.get_line_count()])
 	print("BOSS CAPTIONS: %d failed" % _fails)
 	quit(_fails)
+
+
+class Always extends DbBossLive:
+	var always := false
+
+	func _names_answers(_slot: int) -> bool:
+		return false
+
+	func _always_told(_slot: int) -> bool:
+		return always
