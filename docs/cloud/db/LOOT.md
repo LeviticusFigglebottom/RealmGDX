@@ -53,6 +53,7 @@ before the kind's own), then a relic, a set piece, a book.
 | class | what | count | what it does |
 |---|---|---|---|
 | unique | named arms and armour with a maker, an age and a past, found in fitting kinds (`Sorrowmere` in a barrow, `Coalbiter` in a mine, `Rimeglass` in an ice cavern, `Wyrmbane` and `The Drowned Kings' Torc` only in a dragon's hoard) | 22 (4 boss-only) | made at noble quality, promoted to a Chronicle item; once found gone from the world (`SiteLootBook.taken`): a second site that would give it gives its alternate, or "a clean outline in the dust" |
+| relic of one place | a `uniques` row with `laid_in: <preset>`: made for one dungeon laid out by hand (HANDMADE.md), first in its boss hoard, never drawn elsewhere. It opens play by `tool` (one of the three tools' hooks, with its own `tool_line`), `feeds` (a meal feeds more, `SiteLoot.meal_k`) or `quiet` (some dwellers notice later, `DelveWits.quiet_k`) | 6 | as a unique |
 | set | 5 sets of 3 pieces (Barrow-Warden's Harness, Deepdelver's Kit, Tide-Priest's Vestments, Stalker's Hides, Vault-Keeper's Regalia) | 15 | worn together each piece past the first turns 4% more of the set's blow (cut, crush, pierce or all), capped at 10% (`PlayerGear.turned`); a piece already held is swapped for another of the set |
 | tool | grapnel, delver's dark-lantern, gaoler's key ring | 3 | new play: the key ring opens one key lock a site with no key; the grapnel opens a one-way door from its barred side (and the shortcut behind it); the lantern tells the level's unfound hidden way on arriving at a level. Never given twice |
 | lore | 12 books, each for its kinds; the text goes into the journal when found | 12 | `book_teaches`: a boss species id (barrow_wight, naga, cave_troll, lich, rat_king, magma_wyrm, hag, basilisk, frost_wyrm) for the bosses part to read; this part builds no weakness |
@@ -62,13 +63,10 @@ before the kind's own), then a relic, a set piece, a book.
 
 ## Bounds (data/dungeons/db/loot_rules.json)
 
-- Room: at most 2 meant things, 1 goods stack of at most 8, coin within the tier band (6..24 cp at tier 1 to
-  55..170 at tier 6) times room and dwellers, never past 2x the band's top.
-- Site (rooms, by tier 1..6): 2, 3, 4, 5, 6, 7 meant things; 60, 120, 220, 360, 560, 800 cp; 1 unique.
-- Boss hoard: 2 things, 1 unique, 700 cp. The grand hoard (the dragon roost's): 3 things, 2 uniques, 16 of a good,
-  2400 cp. A whole site with its hoard: 3200 cp.
-- Measured over 900 sites (25 kinds x 6 tiers x 6 seeds): 5.5 meant things and 431 cp a site on average; the
-  dragon's 2300 cp beside the richest other hoard's 608.
+Retuned by the ten-dungeon play test (docs/cloud/db/LOOT_TEN.md, `test_db_loot_ten`): ten ordinary dungeons find a
+horse's worth and never a house in town (160..604 cp of coin and market goods over 36 runs); the dragon's road never
+the manor. Room coin 3..16 cp by tier, a site's rooms 9..15 cp, a boss hoard at most 70 cp, the dragon's 400..700 cp
+(ceiling 800; a site with it 900). Room things, uniques and set caps as before.
 
 ## Code
 

@@ -32,6 +32,8 @@ func site_cards(limit: int = 32) -> Array:
 			break
 		var sid := String(id_v)
 		var plan: Dictionary = plans[sid]
+		if not SitePreset.known(session, player_slot, plan):
+			continue                      # laid out by hand, and nobody has spoken of it to him yet
 		var near: Dictionary = nears.get(sid, {})
 		var title := SiteDungeonStory.title_name(plan, near)
 		var stage := save.stage(player_slot, sid) if save != null else ""

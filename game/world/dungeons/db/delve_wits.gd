@@ -19,7 +19,7 @@ static func tune(rec: Dictionary, ai: MonsterAI, profile: Dictionary, wake_m: fl
 	if profile.is_empty():
 		return
 	var w: Dictionary = profile.get("wits", {})
-	rec.wake_m = wake_m * float(w.get("wake_mult", 1.0))
+	rec.wake_m = wake_m * float(w.get("wake_mult", 1.0)) * quiet_k(profile, String(rec.get("species", "")))
 	rec.leash_m = leash_m * float(w.get("leash_mult", 1.0))
 	rec.flank_mode = String(w.get("flank", "data"))
 	rec.call_m = float(w.get("call_m", 0.0))
@@ -33,6 +33,7 @@ static func tune(rec: Dictionary, ai: MonsterAI, profile: Dictionary, wake_m: fl
 	rec.windup_s = maxf(CombatProfiles.telegraph_min_sec(), float(rec.windup_s) * float(t.get("windup_mult", 1.0)))
 	rec.callout = bool(t.get("callout", false))
 	var dm := float((profile.get("damage", {}) as Dictionary).get("mult", 1.0))
+	rec["dmg_k"] = dm                                 # the bands of the site's tier are set before it (DelveNumbers, DbBossLive)
 	if ai != null and not is_equal_approx(dm, 1.0):
 		var sd: Dictionary = ai.species_data.duplicate()
 		var st: Dictionary = (sd.get("stats", {}) as Dictionary).duplicate()
@@ -40,6 +41,16 @@ static func tune(rec: Dictionary, ai: MonsterAI, profile: Dictionary, wake_m: fl
 		sd["stats"] = st
 		ai.species_data = sd
 	rec.delve_id = String(profile.get("id", ""))
+
+
+## The share of its own distance a body of `species` still notices a hero at, when a relic quiets it (never the boss's
+## fight: he is met, not crept past).
+static func quiet_k(profile: Dictionary, species: String) -> float:
+	var k := 1.0
+	for q: Variant in profile.get("quiet", []):
+		if q is Dictionary and ((q as Dictionary).get("species", []) as Array).has(species):
+			k = minf(k, clampf(float((q as Dictionary).get("mult", 1.0)), 0.1, 1.0))
+	return k
 
 
 static func flanks(rec: Dictionary, data_flank: bool) -> bool:
