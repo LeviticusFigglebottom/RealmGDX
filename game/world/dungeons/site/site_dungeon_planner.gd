@@ -192,6 +192,7 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 	SiteJudge.apply(p, {}, TH)   # cloud DB play judge: the kind's own boss, its moment, choice and way out (JUDGE.md)
 	_story(p, record, K, R.fork(K_STORY))
 	p.stats = stats(p)
+	SitePosts.apply(p)   # cloud DB posts: a price, a held room, a fire, what a den asks (POSTS.md)
 	p.digest = digest(p)
 	return p
 

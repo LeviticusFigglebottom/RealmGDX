@@ -18,9 +18,9 @@ const SHARED_FLAGS := ["shortcut_opened", "boss_slain", "cleared"]
 const SLOT_SETS := ["keys_taken", "secrets_found", "rewards_taken", "packs_slain"]
 const SLOT_INT_SETS := ["levels_visited"]
 ## Cloud S (puzzles, clues): sets written only when they hold something, so a save without them stays byte-equal.
-## cloud DB: delve_falls (falls the place remembers), boss_end (how its boss was settled), trophy (what its slain boss left to be taken by hand: SiteTrophy); delve_marks (supplies found,
+## cloud DB: delve_falls (falls the place remembers), boss_end (how its boss was settled), trophy (what its slain boss left to be taken by hand: SiteTrophy), posts (prices paid, rests taken, what a den asked: SitePostsSave); delve_marks (supplies found,
 ## falls of this player, DelveRecord), boss_phase (the phase a fight now on has come to: ["1"], DbBossLive._resume), boss_known (where its boss's weakness was learnt)
-const SHARED_OPT_SETS := ["puzzles_solved", "puzzles_skipped", "delve_falls", "boss_end", "trophy", "boss_phase"]
+const SHARED_OPT_SETS := ["puzzles_solved", "puzzles_skipped", "delve_falls", "boss_end", "trophy", "boss_phase", "posts"]
 const SLOT_OPT_SETS := ["clues_read", "delve_marks", "boss_known"]
 const STAGES := ["", "open", "done"]
 
