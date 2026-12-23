@@ -180,7 +180,7 @@ func _talk_kind(kinds: Array, skip := "") -> String:
 				if k == skip or (id != 0 and not kinds.has(talk()._kind_of_speaker(id))):
 					continue
 				if await _talk_to(k):
-					if kinds.has(talk()._kind_of_speaker(talk().talking)):
+					if kinds.has(talk()._kind_of_speaker(talk().talking)) and not _greet().is_empty():      # (Marta's first word is the opening's)
 						return k
 					await _end_talk()
 		await _frames(30)
