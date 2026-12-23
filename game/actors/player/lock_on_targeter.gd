@@ -120,6 +120,11 @@ static func _has_los(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector
 	return space.intersect_ray(q).is_empty()
 
 
+## As _has_los, for a shot: it goes through a shrub.
+static func _shot_reaches(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, exclude: Array[RID]) -> bool:
+	return space == null or RangedArrowProjectile.shot_ray(space, PhysicsRayQueryParameters3D.create(from, to, WORLD_MASK, exclude)).is_empty()
+
+
 ## Signed flat angle in degrees from `fwd` to the direction hero -> point (+ = to the right of `fwd`).
 static func side_angle_deg(hero: Vector3, fwd: Vector3, point: Vector3) -> float:
 	var f := _flat(fwd)
@@ -315,7 +320,7 @@ func soft_lock(tree: SceneTree, origin: Vector3, forward: Vector3, space: Physic
 		if dist < 0.5 or dist > SOFT_LOCK_RANGE_M:
 			continue
 		var ang := rad_to_deg(acos(clampf(to.normalized().dot(f), -1.0, 1.0)))
-		if ang <= best_ang and _has_los(space, origin, r["point"] as Vector3, exclude):
+		if ang <= best_ang and _shot_reaches(space, origin, r["point"] as Vector3, exclude):
 			best = r
 			best_ang = ang
 	return best

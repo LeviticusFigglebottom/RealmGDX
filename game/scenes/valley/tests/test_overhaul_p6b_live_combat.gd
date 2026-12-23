@@ -52,6 +52,20 @@ func _aim_camera_at(lv: Node, point: Vector3) -> void:
 		ctrl.update_camera(0.05)
 
 
+## A place `d` metres from `him` with nothing between them (a plant of Belorgard's own ground stood on the one fixed spot).
+func _clear_stand(lv: LivingValley, him: Vector3, d: float) -> Vector3:
+	var dsp := lv.world.get_world_3d().direct_space_state
+	for k in 16:
+		var a := float(k) * TAU / 16.0
+		var way := Vector3(sin(a), 0.0, cos(a))
+		var p := him + way * d
+		p.y = float(lv.world.landscape.ground_y_at(p.x, p.z)) + 0.2
+		if absf(p.y - him.y) < 1.6 and not HitSweeper.world_blocks(dsp, p + way * 4.0 + Vector3(0.0, 2.0, 0.0), him + Vector3(0.0, 0.55, 0.0), lv._player_shot_exclude()) \
+				and not HitSweeper.world_blocks(dsp, p + way * 0.4 + Vector3(0.0, 1.1, 0.0), him + Vector3(0.0, 0.55, 0.0), lv._player_shot_exclude()):
+			return p
+	return him + Vector3(0.0, 0.2, d)
+
+
 func _orphan_count() -> int:
 	return int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 
@@ -408,8 +422,9 @@ func _run() -> void:
 	var wolf_p: Vector3 = wolf_st["pos"] as Vector3
 	var wolf_hp_before := float(wolf_st["hp"])
 	lv.action_select_weapon_slot(3)  # Recurve Bow
-	lv.world.teleport_player(lv.player_actor, wolf_p + Vector3(0.0, 0.2, 8.0))
-	lv.player_actor.face_yaw = PI
+	var stand_wolf_p := _clear_stand(lv, wolf_p, 8.0)
+	lv.world.teleport_player(lv.player_actor, stand_wolf_p)
+	lv.player_actor.face_yaw = atan2(wolf_p.x - stand_wolf_p.x, wolf_p.z - stand_wolf_p.z)
 	lv.player_actor.aim_pitch = -0.08
 	# Shots go where the crosshair points (_solve_shot reads the controller's camera), so the lens is turned onto
 	# the wolf, not only the body; the old setup left the camera facing wherever it was and the arrow hit the ground.
@@ -434,8 +449,9 @@ func _run() -> void:
 	var wolf2_p: Vector3 = wolf2_st["pos"] as Vector3
 	var wolf2_hp_before := float(wolf2_st["hp"])
 	lv.action_select_weapon_slot(4)  # Spell Staff
-	lv.world.teleport_player(lv.player_actor, wolf2_p + Vector3(0.0, 0.2, 6.0))
-	lv.player_actor.face_yaw = PI
+	var stand_wolf2_p := _clear_stand(lv, wolf2_p, 6.0)
+	lv.world.teleport_player(lv.player_actor, stand_wolf2_p)
+	lv.player_actor.face_yaw = atan2(wolf2_p.x - stand_wolf2_p.x, wolf2_p.z - stand_wolf2_p.z)
 	lv.player_actor.aim_pitch = -0.06
 	_aim_camera_at(lv, wolf2_p + Vector3(0.0, 0.55, 0.0))
 	var bolt_fire := lv.action_cast_spell_bolt(1.0, "fire")

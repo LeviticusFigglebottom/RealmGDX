@@ -828,6 +828,8 @@ func beat(slot: int, resolve: Callable = Callable()) -> Dictionary:
 	var lessons := bool(step_def(sid).get("lessons", false))
 	var parts: Array[String] = []
 	var next_teach := ""
+	var lesson := ""
+	var note := ""
 	for c: Dictionary in checklist(slot):
 		var have := int(c.have)
 		var need := int(c.need)
@@ -836,19 +838,35 @@ func beat(slot: int, resolve: Callable = Callable()) -> Dictionary:
 		parts.append("%s %s%s" % ["✓" if have >= need else "◇", label, count])
 		if next_teach == "" and lessons and have < need:
 			next_teach = lesson_text(String(c.counter), "teach", fl)
+			lesson = String(c.counter)
+			note = label + count
 	if next_teach != "":
 		# The yard teaches on the card: the next lesson is the body, the step's own words stay in the journal.
 		body = "Ser Aldric: " + next_teach
+	# The card is small (OnboardingOverlay.TEXT_LINES): its own short words where the step has them, the line that says why he
+	# came on the first one; the yard names the lesson in its title, and one thing to do needs no checklist beside its hint.
+	var card := body if lessons else step_text(sid, "card", fl)
+	var drive := String((_slots[slot] as Dictionary).get("drive", ""))
+	if sid == "arrival" and drive == "resident":
+		card = body
+	elif sid == "arrival" and drive != "":
+		card = String((data().get("drive_lines", {}) as Dictionary).get(drive, ""))
+	if card == "":
+		card = body
 	if resolve.is_valid():
 		hint = String(resolve.call(hint))
 		body = String(resolve.call(body))
+		card = String(resolve.call(card))
 	return {
 		"quest_line": String(data().get("line_id", "the_road_in")),
 		"step_id": sid,
 		"eyebrow": step_text(sid, "eyebrow", fl),
 		"title": step_text(sid, "title", fl),
 		"body": body,
-		"checklist": "  ·  ".join(PackedStringArray(parts)),
+		"card": card,
+		"lesson": lesson,
+		"title_note": note,
+		"checklist": "" if lessons or parts.size() < 2 else "  ·  ".join(PackedStringArray(parts)),
 		"hint_resolved": "◆ " + hint,
 		"next_label": "Journal", "next_action": "journal",
 		"dismiss_label": "Hide", "dismiss_action": "hide",

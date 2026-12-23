@@ -159,7 +159,9 @@ func launch(origin: Vector3, initial_velocity: Vector3) -> void:
 ## Only what is drawn: the arrow is seen to leave from `world` (the bow) and joins its true path within JOIN_M. The
 ## path, the sweep and the hit are untouched.
 const JOIN_M := 6.0
-func show_from(world: Vector3) -> void:
+var _join_m := JOIN_M
+func show_from(world: Vector3, join_m := JOIN_M) -> void:
+	_join_m = join_m
 	_shown_p0 = global_position if is_inside_tree() else position
 	_shown_off = world - _shown_p0
 	_place_shown()
@@ -169,7 +171,7 @@ func _place_shown() -> void:
 	if _visual_root == null or _shown_off == Vector3.ZERO:
 		return
 	var here := global_position if is_inside_tree() else position
-	var left := 1.0 - smoothstep(0.0, JOIN_M, here.distance_to(_shown_p0)) if state == State.FLYING else 0.0
+	var left := 1.0 - smoothstep(0.0, _join_m, here.distance_to(_shown_p0)) if state == State.FLYING else 0.0
 	if left <= 0.0:
 		_shown_off = Vector3.ZERO
 		_visual_root.position = Vector3.ZERO
@@ -257,7 +259,7 @@ func step_ballistic(dt: float, space: PhysicsDirectSpaceState3D = null) -> bool:
 		var q := PhysicsRayQueryParameters3D.create(pos_from, pos_to, collision_mask, exclude_rids)
 		q.collide_with_areas = true
 		q.collide_with_bodies = true
-		var hit: Dictionary = space.intersect_ray(q)
+		var hit := shot_ray(space, q)
 		if not hit.is_empty():
 			var hit_pos: Vector3 = hit.get("position", pos_to)
 			var hit_norm: Vector3 = hit.get("normal", Vector3.UP)
@@ -329,7 +331,7 @@ func _after_blow(info: Dictionary) -> void:
 func _fall(from: Vector3, to: Vector3, space: PhysicsDirectSpaceState3D) -> bool:
 	if space != null and from.distance_squared_to(to) > 1e-10:
 		var q := PhysicsRayQueryParameters3D.create(from, to, 1, exclude_rids)      # the world only
-		var hit := space.intersect_ray(q)
+		var hit := shot_ray(space, q)
 		if not hit.is_empty():
 			var n: Vector3 = hit.normal
 			_bounces += 1
@@ -426,6 +428,20 @@ func lodge_at(
 	if Throwing.ROWS.has(variant):
 		_after_blow(last_hit_info)
 	return last_hit_info
+
+
+## What a shot meets on its way: the first thing that is not a shrub. A shrub's collision box is a wide block of mostly
+## air (measure_flora_shots.gd: 51 to 84 % of the shots it stopped met nothing drawn), so the bodies that hold only
+## shrubs carry SHOTS_PASS and a missile, the crosshair and the aim assist go through them. Walking and the lens do not.
+const SHOTS_PASS := &"shots_pass"
+static func shot_ray(space: PhysicsDirectSpaceState3D, q: PhysicsRayQueryParameters3D) -> Dictionary:
+	var hit := space.intersect_ray(q)
+	while not hit.is_empty() and hit["collider"] is Object and (hit["collider"] as Object).has_meta(SHOTS_PASS):
+		var past := q.exclude
+		past.append(hit["rid"] as RID)
+		q.exclude = past
+		hit = space.intersect_ray(q)
+	return hit
 
 
 ## WS8b: the nearest TARGET_GROUP body the segment passes through (with "node" added), or {}.
