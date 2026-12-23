@@ -92,6 +92,7 @@ func _run() -> void:
 	w.setup(vs)
 	w.set_sites([{site_id = String(plan.site_id), plan = plan, slot = SLOT}])
 	hero = Rig.hero(v, 0, 9001)
+	hero.set_physics_process(true)
 	sd = w.site_dungeons
 	for down: bool in [true, false]:
 		var level := 0 if down else 1

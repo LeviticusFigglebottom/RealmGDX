@@ -496,6 +496,7 @@ class _B extends RefCounted:
 			sol[i] = 1 if float(e[i][1]) <= 0.0 else 0
 		for id: String in room_ids:
 			_headroom_guard(rooms[id], d, sol)
+		_rungs()                                   # (the guard cuts rock out of low places; a rung is no rock)
 		_tick("guard")
 
 	## No standing surface near a room's floor (rubble slopes, the dais, props) under less than 32 of headroom: a
@@ -1693,15 +1694,18 @@ class _B extends RefCounted:
 		var at := -out if down else out                         # the wall that bears the rungs
 		var wx := (s.end.x - 1 if at.x > 0 else s.position.x) if at.x != 0 else c.x
 		var wz := (s.end.y - 1 if at.y > 0 else s.position.y) if at.y != 0 else c.y
-		for y in range(y0 + 4, y1, 4):
-			for q in range(-2, 3):
-				var x := wx + (q if at.x == 0 else 0)
-				var z := wz + (q if at.x != 0 else 0)
-				if y >= 0 and air(x, y, z):
-					put(x, y, z, &"iron")
 		var plane := Vector3(wx + 0.5 - at.x * 0.5, 0.0, wz + 0.5 - at.y * 0.5)      # the face of the rungs, toward him
-		ladders.append({link = id, down = down, foot = plane + Vector3(0.0, y0, 0.0), top = plane + Vector3(0.0, y1, 0.0), face = Vector3(at.x, 0.0, at.y), w = 5, rung = 0.25, shaft = s})
+		ladders.append({link = id, down = down, foot = plane + Vector3(0.0, y0, 0.0), top = plane + Vector3(0.0, y1, 0.0), face = Vector3(at.x, 0.0, at.y), w = 5, rung = 0.25, shaft = s, rows = [Vector3i(wx, y0, wz), y1, Vector3i(int(at.x == 0), 0, int(at.x != 0))]})
 		return Vector3i(c.x - out.x * 8, fy, c.y - out.y * 8)
+
+	func _rungs() -> void:
+		for l: Dictionary in ladders:
+			var foot: Vector3i = (l.rows as Array)[0]
+			var side: Vector3i = (l.rows as Array)[2]
+			for y in range(foot.y + 4, int((l.rows as Array)[1]), 4):
+				for q in range(-2, 3):
+					if y >= 0:
+						put(foot.x + side.x * q, y, foot.z + side.z * q, &"iron")
 
 	func _sinkhole(rm: Dictionary, r: Rect2i) -> Vector3i:
 		var fy := int(rm.fy)
