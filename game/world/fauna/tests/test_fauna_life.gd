@@ -143,16 +143,18 @@ func _run() -> void:
 
 ## 6 the warmth of the place, held against the planner's own table; no beast of hot lands on frozen ground
 ## 7 the day a region has a coast, something must live on it (seals and crabs wait for worldgen's great water)
+const Planner := preload("res://world/region/region_planner.gd")
+const PlanInputs := preload("res://world/region/region_plan_inputs.gd")
 const SEA_KINDS := ["seal", "crab"]
 func _warmth() -> void:
 	var coasts: Array[String] = []
-	for def: Dictionary in RegionPlanInputs.build(1, [])["biomes"]:
+	for def: Dictionary in PlanInputs.build(1, [])["biomes"]:
 		if String(def.get("coast", "any")) == "required":
 			coasts.append(String(def["id"]))
 	_ok(coasts.size() >= 3, "lands that need a coast: %s" % [coasts])
 	for climate: String in ["frozen", "warm"]:
-		var inputs := RegionPlanInputs.build(4, [], 0, {"world.climate": climate})
-		var pl := RegionPlanner.new()
+		var inputs := PlanInputs.build(4, [], 0, {"world.climate": climate})
+		var pl := Planner.new()
 		var plan: Dictionary = pl.run(inputs)
 		var w := RegionWarmth.new(plan)
 		var off := 0.0

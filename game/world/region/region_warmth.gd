@@ -5,12 +5,14 @@ extends RefCounted
 ## not the warmth; this makes it again from them, so an old plan has it too. Pure in the plan; may be asked on a worker.
 ## test_fauna_life holds it against the planner's own table.
 
+const Planner := preload("res://world/region/region_planner.gd")
+
 var mean_c := 9.0
 var spread := 1.0
 var axis := "north_south"
 var half := 1.0
 var _rc := {}
-var _noise: RegionPlanner.LatticeNoise = null
+var _noise: Planner.LatticeNoise = null
 var _base := 40.0
 var _scale := 6.0
 var _lapse := 6.5
@@ -34,7 +36,7 @@ func _init(plan: Dictionary) -> void:
 	_lapse = float(_rc["lapse_c_per_km"])
 	_grad = float(_rc["gradient_c"])
 	_noise_c = float(_rc["noise_c"])
-	_noise = RegionPlanner.LatticeNoise.new(int(plan["seed"]), RealmRng.STREAM_WG_CLIMATE, 1, half, 700.0)
+	_noise = Planner.LatticeNoise.new(int(plan["seed"]), RealmRng.STREAM_WG_CLIMATE, 1, half, 700.0)
 	var sy: PackedFloat32Array = (plan["river"] as Dictionary)["surface_y"]
 	_river_y = float(sy[sy.size() - 1])
 	var e: Dictionary = plan["elevation"]
