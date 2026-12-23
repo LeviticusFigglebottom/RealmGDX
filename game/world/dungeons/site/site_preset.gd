@@ -64,13 +64,18 @@ static func of(p: Dictionary) -> Dictionary:
 	return doc(id) if id != "" else {}
 
 
+## A plan may carry its author's words itself (`words`: DbBarrow, which has no document).
+static func _words_of(p: Dictionary) -> Dictionary:
+	return p.get("words", of(p).get("words", {}))
+
+
 static func word(p: Dictionary, key: String) -> String:
-	var w: Variant = (of(p).get("words", {}) as Dictionary).get(key, "")
+	var w: Variant = _words_of(p).get(key, "")
 	return String(w) if w is String else ""
 
 
 static func words(p: Dictionary, key: String) -> Array:
-	var w: Variant = (of(p).get("words", {}) as Dictionary).get(key, [])
+	var w: Variant = _words_of(p).get(key, [])
 	return w as Array if w is Array else []
 
 

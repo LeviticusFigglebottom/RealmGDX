@@ -1,0 +1,27 @@
+{
+ "format": "realm-dungeon-home-site-text",
+ "schema_version": 1,
+ "theme": "fantasy",
+ "doc": "Cloud DB: the words and tints of the one dungeon every journey has (docs/cloud/db/HOME_SITE.md; data/dungeons/db/home_site.json). `words`: what the site dungeons' story layer says of it, by the keys SitePreset.word reads. `tints`: the plain shapes drawn for its things.",
+ "words": {
+  "name": "the Hollowbone Barrow",
+  "short": "A long barrow under the hamlet's own green, older than anything built on it.",
+  "title": "The King under the Green",
+  "notice": "The barrow by the green stands open. Whoever goes down should know that the dead there still keep a hall.",
+  "journal_open": "There is a hall at the bottom of {name}, and somebody still sits in it.",
+  "journal_done": "The hall under the green is quiet.",
+  "journal_boss_slain": "The old king under the green has fallen in his own hall.",
+  "journal_cleared": "Nothing walks in {name} any more.",
+  "journal_secret_found": "Somebody hid their share in {name} and did not come back for it.",
+  "journal_looted": "Took what somebody hid in {name}."
+ },
+ "lines": {
+  "stand_back": "The dead along the walls draw back. He will have you to himself first."
+ },
+ "tints": {
+  "seat": "#5b5a55",
+  "seat_dark": "#3a3936",
+  "bundle": "#7c6647",
+  "bundle_cord": "#2f2a22"
+ }
+}

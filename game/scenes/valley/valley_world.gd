@@ -168,6 +168,7 @@ var _caravan_root: Node3D
 var _dungeon_root: Node3D
 ## Region on: the site dungeon levels standing in roster slots (WIRING.md items 5-6); null until a slot asks.
 var site_dungeons: ValleySiteDungeons = null
+var barrow: DbBarrow = null                    # cloud DB: slot 0 as the site dungeons' boss, loot and save see it
 const SITE_LEVEL_BUDGET_US := 1500
 var _sim_time := 0.0
 
@@ -282,6 +283,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	dungeon_built.clear()
 	dungeon_walk_report.clear()
 	dungeon_bestiary = null
+	barrow = null
 	dungeon_view = null
 	dungeon_water_field = null
 	foliage_stats.clear()
@@ -1807,6 +1809,7 @@ func _build_embedded_dungeon() -> void:
 	dungeon_built = _dungeon_pre[1]
 	var d_walk: Dictionary = _dungeon_pre[2]
 	var d_pre_best: Dictionary = _dungeon_pre[3] if _dungeon_pre.size() > 3 else {}
+	var d_found: Dictionary = _dungeon_pre[4] if _dungeon_pre.size() > 4 and dungeon_spec.is_empty() else {}
 	_dungeon_pre = []
 	var d_reach: Dictionary = d_walk.get("reach", {})
 	d_walk.erase("reach")
@@ -1825,8 +1828,11 @@ func _build_embedded_dungeon() -> void:
 	dungeon_bestiary = DungeonBestiary.new()
 	_dungeon_root.add_child(dungeon_bestiary)
 	dungeon_bestiary.pre_planned = d_pre_best
+	barrow = DbBarrow.new(self)
+	dungeon_bestiary.guests = barrow.guests(d_found, d_seed, d_pre_best.get("monster_data", null))   # cloud DB: the king, beside the faction
 	dungeon_bestiary.setup(dungeon_built, d_reach, d_seed, DUNGEON_WORLD_OFFSET, d_off, build_visuals_enabled)
 	DungeonBarrowSave.bind(session, dungeon_bestiary)  # WS8b: a loaded (or carried-over) faction state
+	barrow.stand(_dungeon_root, dungeon_bestiary, dungeon_built, d_off, d_seed, build_visuals_enabled)
 	LoadTrace.add("dungeon.bestiary", lt)
 	lt = Time.get_ticks_usec()
 
@@ -1947,7 +1953,7 @@ func _start_dungeon_prefetch() -> void:
 	var d_theme := StringName(dungeon_spec.get("grammar_theme", dz.get("dungeon_theme", &"reliquary")))
 	var d_biome := StringName(dungeon_spec.get("grammar_biome", &"lakeland"))
 	var d_pack: Array = dungeon_spec.get("pack", [])       # tools only, like the rest of dungeon_spec
-	var out: Array = [null, {}, {}, {}]
+	var out: Array = [null, {}, {}, {}, {}]
 	_dungeon_pre = out
 	var mesh_out: Array = [[], null]
 	_dungeon_pre_mesh = mesh_out
@@ -1980,6 +1986,7 @@ func _start_dungeon_prefetch() -> void:
 		# P1 perf (round six): the bestiary's data, stand columns and occupant plan here too (were 400-1000 ms of
 		# dungeon.bestiary on the main thread at Continue); DungeonBestiary.setup takes them as pre_planned.
 		out[3] = DungeonBestiary.plan_data(built, (out[2] as Dictionary).get("reach", {}), d_seed)
+		out[4] = DbBarrow.survey(built, (out[2] as Dictionary).get("reach", {}), ((out[3] as Dictionary)["layout"] as Dictionary).get("occupants", []))
 		WorkerThreadPool.wait_for_task_completion(geo),
 		true, "valley dungeon prefetch")
 
