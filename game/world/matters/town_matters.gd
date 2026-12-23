@@ -21,7 +21,7 @@ const SUB_NAME := "matters"
 const SCHEMA_VERSION := 1
 const DATA_PATH := "matters/matters.json"
 const SIDES: Array[String] = ["a", "b"]
-const SEAT_ID := "guild_seat"
+const SEAT_ID := "guild_seat"        # theme-lint: ok (the matter's id in the data and in saves)
 const OLD_IDS := {"trades_seat": SEAT_ID}      # what a matter was called in older saves
 
 static var _data: Dictionary = {}

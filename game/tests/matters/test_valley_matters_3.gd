@@ -16,6 +16,7 @@ extends "res://tests/matters/test_valley_matters.gd"
 ##   VM27  the herald cries a host on the road: two people with opposite stakes have it out, once; he tells one he sees it the
 ##         same way, and a week later that one seeks him out; saved in the middle
 ##   VM28  a messenger of the realm's is on the road to him: nobody of the town runs up until he has been heard
+##   VM37 (before VM28) two have had it out before him today: no runner of the town's comes besides
 ##   godot --headless --path game --script res://tests/matters/test_valley_matters_3.gd
 
 
@@ -304,7 +305,15 @@ func _run_three() -> void:
 	# VM28
 	t.past = [{"id": "cheap_grain", "day": _day(), "won": "a", "heard": 1, "said": {str(slot): "a"}, "worked": {}, "told": {}, "text": "The farmers held out."}]
 	t.add_news(slot, "ends", "cheap_grain", "a")
-	t.came = {}                                               # as on another day: nobody of the town has come to him yet
+	t.came = {str(slot): t.day}                               # two have had it out before him today: no runner besides
+	vm._run_cool = 0.0
+	var second := await _until(func() -> bool: return String(vm.state()["runner"]) != "", 20.0)
+	OneVoice.planted_crowd = true
+	var crowd := ValleyMatters._may_come(v, t)
+	OneVoice.planted_crowd = false
+	var may_today := ValleyMatters._may_come(v, t)
+	t.came = {}
+	_ok("VM37", not second and crowd and not may_today and ValleyMatters._may_come(v, t), "the town comes to him once a day, by two at odds or by a runner (planted: without the rule it would come again)", [second, crowd, may_today, vm.state()])
 	var camp := ValleyWarCampaign.of(v)
 	camp.auto_tick = false                                    # where the messenger is built he would walk; here only his word counts
 	(camp.slot_state(slot))["word"] = {"text": "The field is ours.", "since": int(v.session.chronicle.call(&"get_tick"))}

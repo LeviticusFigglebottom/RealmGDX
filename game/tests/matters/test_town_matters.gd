@@ -138,8 +138,8 @@ func _initialize() -> void:
 	var log3: Array = []
 	var held3: Array = []
 	for dd in range(100, 100 + 7 + TownMatters.rule("seat_days") + 9):
-		for e: Dictionary in g3.advance(snap3.call(dd)):
-			log3.append([dd, e.keys()[0]])
+		for e3: Dictionary in g3.advance(snap3.call(dd)):
+			log3.append([dd, e3.keys()[0]])
 		if held3.is_empty() or held3[-1][1] != g3.seat:
 			held3.append([dd, g3.seat])
 	var ended3 := 107 + TownMatters.rule("seat_days")
@@ -156,9 +156,9 @@ func _initialize() -> void:
 	# TM20
 	var old := {"schema_version": 1, "day": 120, "seed": "11", "rest_until": 90, "count": 2, "past": [], "news": {}}
 	var first_form := old.merged({"cur": {"id": "guild_seat", "began": 118, "decide": 124, "lean": 0, "talked_day": -1, "heard": 1, "said": {"0": "b"}, "worked": {}, "names": {}, "motion": ""}, "seat": "", "seat_until": 110,
-		"named": {"0": ["77"]}, "came": {"0": 119}})
+		"named": {"0": ["77"]}, "came": {"0": 119}}, true)
 	var second_form := old.merged({"cur": {"id": "tariff", "began": 118, "decide": 124, "lean": 0, "talked_day": -1, "heard": 1, "said": {}, "worked": {}, "names": {}, "motion": "m1"}, "seat": {"key": "lyra_fenwick", "since": 110, "until": 152},
-		"past": [{"id": "trades_seat", "began": 104, "day": 110, "won": "c", "heard": 1, "said": {"0": "c"}, "worked": {}, "told": {}, "text": ""}], "news": {"0": [{"kind": "ends", "id": "trades_seat", "day": 119, "won": "c"}, {"kind": "word", "id": "", "day": 119, "won": "", "title": "x", "text": "y"}]}})
+		"past": [{"id": "trades_seat", "began": 104, "day": 110, "won": "c", "heard": 1, "said": {"0": "c"}, "worked": {}, "told": {}, "text": ""}], "news": {"0": [{"kind": "ends", "id": "trades_seat", "day": 119, "won": "c"}, {"kind": "word", "id": "", "day": 119, "won": "", "title": "x", "text": "y"}]}}, true)
 	var o1 := TownMatters.new()
 	var o2 := TownMatters.new()
 	var l1 := o1.load_shared_dict(JSON.parse_string(JSON.stringify(first_form)))
