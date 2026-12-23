@@ -1,6 +1,6 @@
 extends RefCounted
 ## FROM QA: a copy of game/tests/qa/qa_play_lib.gd of origin/claude/cloud-qa-one 982fd4b3f, for the fun gauge (fun_eyes.gd).
-## Two changes: every Time.get_ticks_msec() reads _now(), the game's own seconds (the gauge runs with --fixed-fps, faster
+## Changes: the walk gives up by seconds and not by frames; every Time.get_ticks_msec() reads _now(), the game's own seconds (the gauge runs with --fixed-fps, faster
 ## than a clock on the wall), and observe() is called by the gauge each frame.
 ## QA play audit (cloud QA play 1): a player's hands and eyes over the real walked valley, shared by the three
 ## player drivers (qa_play_firsttimer.gd, qa_play_explorer.gd, qa_play_fighter.gd). Not a test: preload it.
@@ -628,8 +628,7 @@ func walk_keys(to: Vector3, stop := 1.5, max_s := 60.0, sprint := false) -> floa
 	var still := 0
 	var left := 999.0
 	var best := INF
-	var best_frame := 0
-	var nframe := 0
+	var best_at := _now()
 	while true:
 		var p := v.player_actor.global_position
 		left = Vector2(to.x - p.x, to.z - p.z).length()
@@ -641,15 +640,14 @@ func walk_keys(to: Vector3, stop := 1.5, max_s := 60.0, sprint := false) -> floa
 		look_at(to)
 		await tree.physics_frame
 		observe()
-		nframe += 1
 		if left < best - 0.5:
 			best = left
-			best_frame = nframe
-		elif nframe - best_frame > 240:
+			best_at = _now()
+		elif _now() - best_at > 4000:
 			break                      # four seconds without getting closer: up against a wall, a fence, a crowd
 		if p.distance_to(last_p) < 0.002:
 			still += 1
-			if still > 120:
+			if still > int(2.0 / maxf(tree.root.get_process_delta_time(), 0.001)):
 				break
 		else:
 			still = 0

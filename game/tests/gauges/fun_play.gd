@@ -8,9 +8,10 @@ extends SceneTree
 ##         the mark on his map. Marta's inn at night.
 ## wander  says "I know these roads", never opens the journal, walks to one place after another (town first, then the
 ##         valley) and presses E on every prompt he has not tried; on a card he takes a choice he has not taken before.
+## Both are honest men: no theft, bribe or raid; a fine is paid, a cell sat out.
 ## Neither draws from chance: a pick is hash(seed, how many picks before).
-## plant=repeat shows him one and the same notice every eight seconds for ten minutes; plant=empty stands him in an empty field for an hour of
-## the game's clock with the notices and prompts shut. Both are faults the gauge must name.
+## plant=repeat shows him one and the same notice every eight seconds for ten minutes; plant=empty walks him up and down a field
+## for ten minutes of play with nothing on the screen. Both are faults the gauge must name.
 
 const EYES := preload("res://tests/gauges/fun_eyes.gd")
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
@@ -19,13 +20,15 @@ const TOWN := [Vector3(-8.5, 0, 6.5), Vector3(-6, 0, -18), Vector3(6.5, 0, -20.5
 	Vector3(21.75, 0, 18), Vector3(31, 0, 12), Vector3(29, 0, -11.75), Vector3(0, 0, -40), Vector3(-40, 0, -5), Vector3(45, 0, 20), Vector3(10, 0, 30)]
 const VALLEY := [Vector3(-51, 0, 0), Vector3(-95, 0, 15), Vector3(-147, 0, 48), Vector3(-140, 0, 98), Vector3(-68, 0, 148), Vector3(-31, 0, 143),
 	Vector3(44, 0, 91), Vector3(116, 0, 132), Vector3(133, 0, 135), Vector3(132, 0, 95), Vector3(117, 0, 47), Vector3(97, 0, -15), Vector3(-70, 0, -150), Vector3(16, 0, -144)]
-const NOT_A_CHOICE := ["leave", "close", "cancel", "farewell", "back", "later", "no"]
+const NOT_A_CHOICE := ["leave", "close", "cancel", "farewell", "back", "later", "no", "sleep", "wait"]     # bed has its own time
+const CRIMES := ["steal", "lift", "pick", "rob", "raid", "resist", "bribe", "threaten", "burn", "fire", "attack", "kill"]      # neither of the two is a rogue
 
 var p: EYES
 var opt := {"who": "goal", "preset": "old_empire", "seed": "11", "days": "2", "out": "", "plant": "", "max_s": "5400"}
 var picks := 0
 var taken := {}
 var tries := {}
+var bouts := 0
 var met := {}
 var spot_i := 0
 
@@ -187,7 +190,7 @@ func use() -> void:
 	var ans: bool = p.v._is_any_modal_open() or str(p._st) != s0 or p.toasts.size() > n0 or p.v._in_dungeon != place
 	p.ev("used", {"prompt": pr, "answered": ans})
 	await p.wait_frames(20)
-	await cards(4)
+	await cards(3)
 	await p.close_all()
 	await p.wait_frames(10)
 
@@ -219,10 +222,14 @@ func cards(depth: int) -> void:
 
 ## Which button: never the way out; one not taken before if there is one.
 func choose_on(c: Dictionary) -> String:
+	for x: Dictionary in c.choices:
+		if String(x.get("id", "")) in ["wait_out", "arrest:pay"] and bool(x.get("enabled", true)):
+			return String(x["id"])                 # in the lock-up he sits it out; a fine he pays
 	var open_: Array = []
 	for x: Dictionary in c.choices:
 		var id := String(x.get("id", ""))
-		if bool(x.get("enabled", true)) and not NOT_A_CHOICE.any(func(w: String) -> bool: return id == w or id.begins_with(w + "_")):
+		if bool(x.get("enabled", true)) and not NOT_A_CHOICE.any(func(w: String) -> bool: return id == w or id.begins_with(w + "_")) \
+				and not CRIMES.any(func(w: String) -> bool: return id.contains(w)):
 			open_.append(id)
 	var fresh := open_.filter(func(id: String) -> bool: return not taken.has(String(c.title) + id))
 	if fresh.is_empty():
@@ -240,7 +247,11 @@ func talk(pn: DialoguePanel) -> void:
 	for n in 3:
 		if not is_instance_valid(pn) or not pn.visible or pn._menu.is_empty():
 			break
-		var ids: Array = pn._menu.map(func(m: Dictionary) -> String: return String(m.id)).filter(func(id: String) -> bool: return id != "farewell" and not said.has(id) and not id.begins_with("attitude:threaten"))
+		var ids: Array = pn._menu.map(func(m: Dictionary) -> String: return String(m.id)).filter(func(id: String) -> bool: return id != "farewell" and not said.has(id) and not CRIMES.any(func(w: String) -> bool: return id.contains(w)))
+		if ids.has("arrest:pay"):
+			ids = ["arrest:pay"]
+		elif ids.has("arrest:jail"):
+			ids = ["arrest:jail"]
 		if ids.is_empty():
 			break
 		var want := ""
@@ -272,8 +283,6 @@ func talk(pn: DialoguePanel) -> void:
 
 ## The notice board: every notice read; the goal's man takes the first that can be taken.
 func board() -> void:
-	for n: Dictionary in p.v.session.quest_board.notices(p.v.local_slot):
-		p.ev("board", {"title": n.title, "local": n.local, "source": n.source, "id": n.quest_id})
 	var bs := root.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree() and not b.disabled and b.text.strip_edges() != "")
 	p._offer("board", "the notice board", bs.map(func(b: Button) -> Dictionary: return {"id": String(b.name) + b.text, "text": b.text.replace("\n", " ")}))
 	await p.read(p.panel_words(root))
@@ -460,6 +469,8 @@ func trouble() -> bool:
 ## To a place with open eyes: a fresh prompt on the way is used.
 func stroll(to: Vector3, stop := 2.0) -> void:
 	p.stop_on_prompt = true
+	if not p.doing.begins_with("goal"):
+		p.doing = "walking to (%d,%d)" % [roundi(to.x), roundi(to.z)]
 	for _i in 6:
 		if done() or p.v._in_dungeon or night():
 			break
@@ -527,6 +538,7 @@ func goal_step() -> void:
 				await inn()
 		"rest":
 			await sleep_now()
+			await p.pass_s(1.5)
 			if step() == "rest" and p.v.atmosphere_rig.get_hour() < 21.0 and p.v.atmosphere_rig.get_hour() > 7.0:
 				await stroll(TOWN[pick(TOWN.size())])
 		"errand":
@@ -608,13 +620,24 @@ func lessons() -> void:
 			break
 		var at: Dictionary = p.v.combat_encounters.get_target_status("duelist_ser_aldric")
 		await p.go(at.get("pos", Vector3(34, 0, 16)), 1.8)
+		for near: float in [1.8, 1.4, 1.1]:             # up to him until the words name him
+			at = p.v.combat_encounters.get_target_status("duelist_ser_aldric")
+			await p.walk_keys(at.get("pos", Vector3(34, 0, 16)), near, 3.0)
+			p.look_at(at.get("pos", Vector3(34, 0, 16)))
+			await p.wait_frames(12)
+			if p.hud_prompt().contains("Aldric") or p.hud_prompt().containsn("spar"):
+				break
+		p.ev("to_aldric", {"hud": p.hud_prompt(), "m": snappedf(p.v.player_actor.global_position.distance_to(at.pos), 0.1)})
 		await use()
-		if bout % 2 == 1:
+		await p.pass_s(0.5)
+		bouts += 1
+		if bouts % 3 == 2:
 			for _k in 3:
 				p.look_at(p.v.combat_encounters.get_target_status("duelist_ser_aldric").pos)
 				await hold(0.8)
-		var r: Dictionary = await p.duel("guard" if bout % 2 == 0 else "parry", 45.0, "Ser Aldric (start)", 14.0)
+		var r: Dictionary = await p.duel("guard" if bouts % 2 == 1 else "parry", 45.0, "Ser Aldric (start)", 14.0)
 		p.ev("fight", {"downed": r.downed, "hp0": r.hp0, "hp1": r.hp1, "kills": r.kills, "secs": r.secs, "spar": true})
+		p.ev("lessons", {"done": ValleyOrientation.of(p.v).line().state(0).get("progress", {})})
 		await up()
 	await p.go(Vector3(26.5, 0, 13.4), 0.5)
 	for want: String in ["recurve_bow", "spell_staff"]:
@@ -629,6 +652,7 @@ func lessons() -> void:
 			await aim(Vector3(31.4, 3.85, 13.3))
 			await hold(1.3)
 			await p.wait_frames(80)
+	p.ev("lessons", {"done": ValleyOrientation.of(p.v).line().state(0).get("progress", {})})
 	for _k in 6:
 		if p.v._active_archetype().contains("sword"):
 			break

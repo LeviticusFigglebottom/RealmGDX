@@ -323,9 +323,17 @@ func settle() -> void:
 	await wait_frames(8)
 
 
+## `n` sixtieths of a second of the game, whatever the frame rate of the run (at least one frame).
 func wait_frames(n: int) -> void:
-	for _i in n:
+	var end := sim_s + float(n) / 60.0 - 0.001
+	await tree.process_frame
+	while sim_s < end:
 		await tree.process_frame
+
+
+## QA's frames() are sixtieths too.
+func frames(n: int) -> void:
+	await wait_frames(n)
 
 
 # ------------------------------------------------------------------ feet
