@@ -1682,7 +1682,7 @@ func _spawn_local_player() -> void:
 	# The hero is the villagers' body at the villagers' size (scale 1.0), dressed in voxels (GearLayers).
 	# P5: the character the player made (journey.creator; today's soldier hero without one).
 	_ensure_gear()
-	var hero_desc: Dictionary = valley_gear.spawn_desc(CreatorJourney.hero_desc(session_config, local_slot, session))
+	var hero_desc: Dictionary = BodyMarks.spawn_desc(self, valley_gear.spawn_desc(CreatorJourney.hero_desc(session_config, local_slot, session)))
 	player_actor = RigWorld.spawn_actor(world, spawn_w, PI, mat, glow, hero_desc, &"", 1001 + local_slot)
 	# cloud SK magic: a new body counts its swings from one. The numbers kept from the body before a load would read its
 	# first shot or spell as one already loosed, and swallow it (test_sk_magic_core MC7b).
@@ -5263,6 +5263,7 @@ func _show_combat_sides(rows: Array, ranged: bool) -> void:
 
 func _on_combat_hit(hit_info: Dictionary) -> void:
 	last_combat_hit = hit_info.duplicate(true)
+	BodyMarks.on_blow(self, hit_info)
 	# cloud SK magic: the second and later bodies of one spell do not wear the staff again, and what burns on in a
 	# body is no blow of the hero's: no wear, no freeze, no kick (a death by it is still his).
 	var sk_src := String(hit_info.get("source", "melee"))

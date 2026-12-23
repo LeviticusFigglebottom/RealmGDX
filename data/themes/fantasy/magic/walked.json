@@ -4,6 +4,9 @@
  "theme": "fantasy",
  "doc": "What the walked valley says about learning and writing spells (data/magic/walked.json).",
  "coin": "coppers",
+ "marks": {
+  "washed": "The soot comes off your hands and goes away with the water."
+ },
  "foes": {
   "tell": {
    "heat": "{name} breathes on a coal that is not there, and it brightens.",

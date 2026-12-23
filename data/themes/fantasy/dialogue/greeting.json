@@ -59,6 +59,9 @@
       {"t": "I am {speaker.name}, {speaker.role|noun} of {place.settlement}. State your business.", "tags": ["formal"]},
       {"t": "Oh, hello! Are you lost? Everybody's a little lost.", "tags": ["whimsy", "warm"]},
       {"t": "You've come at an odd hour, {listener.address}. The dark does strange things to travellers.", "tags": ["dark"], "when": ["place.time in [night, small_hours]"]},
+      {"t": "That hand of yours has gone grey. Keep it off my sleeve.", "tags": ["cold", "nervous"], "w": 4, "when": ["listener.morph.rot"]},
+      {"t": "Black veins and grey fingers. I know what does that, {listener.address}, and it isn't frost.", "tags": ["dark", "learned"], "w": 4, "when": ["listener.morph.rot"]},
+      {"t": "There is a light on you, {listener.address}. It is a long time since I saw it on anyone.", "tags": ["pious", "warm"], "w": 30, "when": ["listener.morph.glow", "speaker.role == role.priest"]},
       "Hello, stranger.", "Good day to you, traveller."
     ],
     "greet.again": [
@@ -72,6 +75,8 @@
       {"t": "Come back to spend more coin? Good, good.", "tags": ["greedy"]},
       {"t": "The gods keep bringing you to my door. I wonder what they mean by it.", "tags": ["pious"]},
       {"t": "Hello again, {listener.address}. Still alive, I see. (?That's something, these days.?)", "tags": ["dark", "folksy"]},
+      {"t": "You again. And that grey hand with you.", "tags": ["cold", "nervous"], "w": 4, "when": ["listener.morph.rot"]},
+      {"t": "Peace, {listener.address}. The light has not left you, I see. Nor should it.", "tags": ["pious", "warm"], "w": 20, "when": ["listener.morph.glow", "speaker.role == role.priest"]},
       "Hello again.", "Back, are you?"
     ],
     "greet.long_absence": [
