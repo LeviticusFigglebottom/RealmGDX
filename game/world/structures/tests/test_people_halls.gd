@@ -154,6 +154,23 @@ static func walk(v: VoxelVolume, from: Vector3, to: Vector3, taken: Array, wall:
 	return got
 
 
+## The least clear width through the front door's wall, voxels: the widest gap of each row across it, wherever in the row it lies
+## (HouseRoom.measure looks only from the door's middle, and passes over a row whose middle is shut).
+static func door_width(v: VoxelVolume, front: Array) -> int:
+	var least := 99
+	for z in range(int(front[2]) - 6, int(front[2]) + 1):
+		var most := 0
+		var run := 0
+		for x in range(int(front[0]) - 20, int(front[0]) + 21):
+			var free := true
+			for y in range(int(front[1]) + STEP, int(front[1]) + TALL):
+				free = free and v.get_voxel(x, y, z) == 0
+			run = run + 1 if free else 0
+			most = maxi(most, run)
+		least = mini(least, most)
+	return least
+
+
 ## What stands in the 1.4 m from the door to player_listen, or "".
 static func way_fault(v: VoxelVolume, rows: Array, front: Array) -> String:
 	var p := at(v, named(rows, "player_listen"))
@@ -215,7 +232,8 @@ func _run() -> void:
 		_ok((Halls.raise(t, 101, {"wealth": 2})["vol"] as VoxelVolume).get_data() == v.get_data(), "%s: the same seed, the same hall" % t)
 		await process_frame
 		var room := HouseRoom.measure(v, meta, solid)
-		_ok(int(room.get("door", 0)) >= 24, "%s: door %.2f m clear" % [t, float(room.get("door", 0)) / 16.0])
+		var wide := mini(int(room.get("door", 0)), door_width(v, meta["front_door"]))
+		_ok(wide >= 24, "%s: door %.2f m clear" % [t, float(wide) / 16.0])
 		_ok(int(room.get("step", 99)) <= STEP, "%s: no step over 0.25 m on the way in (%d)" % [t, int(room.get("step", 99))])
 		var council: Array = meta["places"]["council"]
 		var court: Array = meta["places"]["court"]
@@ -227,7 +245,8 @@ func _run() -> void:
 			_ok(way_fault(v, rows, meta["front_door"]) == "", "%s, %s: 1.4 m from the door to the player's place %s" % [t, kind, way_fault(v, rows, meta["front_door"])])
 			var taken := bodies(rows).map(func(r: Dictionary) -> Vector3: return at(v, r))
 			var rail: Array = [at(v, named(rows, "rail_1")).z, 12.0, at(v, named(rows, "fire")).x] if kind == "court" else []
-			var w := walk(v, at(v, named(rows, "player_listen")), at(v, named(rows, "player_step_in")), taken, rail)
+			var shut_side := taken + [at(v, named(court, "side_way"))]           # somebody stands in the side door: it is the front one that counts
+			var w := walk(v, at(v, named(rows, "player_listen")), at(v, named(rows, "player_step_in")), shut_side, rail)
 			_ok(w["out"], "%s, %s: from outside to where the player listens, all places taken" % [t, kind])
 			_ok(float(w["near"]) < 3.0, "%s, %s: and on to where he steps in (%.1f)" % [t, kind, w["near"]])
 			if kind == "court":
@@ -245,11 +264,18 @@ func _run() -> void:
 		var whole := v2.get_data()
 		var y := int(fd[1])
 		v2.fill_box(Vector3i(int(fd[0]) - 72, y, int(fd[2]) - 12), Vector3i(int(fd[0]) + 72, y + 7, int(fd[2]) - 9), 5)
-		var w2 := walk(v2, at(v2, named(co, "player_listen")), at(v2, named(co, "player_step_in")), [], [])
-		_ok(way_fault(v2, co, fd) != "" and not w2["out"], "planted: a bench across the way in is caught")
+		var side: Array = [at(v2, named(first["meta"]["places"]["court"], "side_way"))]
+		var w2 := walk(v2, at(v2, named(co, "player_listen")), at(v2, named(co, "player_step_in")), side, [])
+		_ok(way_fault(v2, co, fd) != "", "planted: a bench across the way in is caught (%s)" % way_fault(v2, co, fd))
+		_ok(not w2["out"], "planted: and nobody comes in past it")
 		v2.set_data(whole)
 		v2.fill_box(Vector3i(int(fd[0]) - 16, y, int(fd[2]) - 3), Vector3i(int(fd[0]) + 1, y + 40, int(fd[2])), 5)
-		_ok(int(HouseRoom.measure(v2, first["meta"], solid).get("door", 0)) < 15, "planted: a narrow door is caught")
+		_ok(door_width(v2, fd) < 15, "planted: a door half shut from one side is caught (%d)" % door_width(v2, fd))
+		v2.set_data(whole)
+		for s: int in [-1, 1]:
+			v2.fill_box(Vector3i(int(fd[0]) + mini(s * 6, s * 16), y, int(fd[2]) - 3), Vector3i(int(fd[0]) + maxi(s * 6, s * 16), y + 40, int(fd[2])), 5)
+		var slim := HouseRoom.measure(v2, first["meta"], solid)
+		_ok(door_width(v2, fd) < 15 and int(slim.get("door", 99)) < 15, "planted: a door narrow from both sides is caught (%d, HouseRoom %d)" % [door_width(v2, fd), int(slim.get("door", 99))])
 		v2.set_data(whole)
 		var e1 := at(v2, named(co, "hearer_3"))
 		v2.fill_box(Vector3i(int(e1.x) - 5, y - 12, int(e1.z) - 5), Vector3i(int(e1.x) + 5, y - 1, int(e1.z) + 5), 0)

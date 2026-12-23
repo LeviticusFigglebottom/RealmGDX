@@ -107,6 +107,14 @@ func limb(a: Vector3, b: Vector3, r0: float, r1: float, g: StringName, i := 0) -
 					bl(int(round(p.x - sqrt(q))), y, z, int(round(p.x + sqrt(q))), y, z, g, i)
 
 
+## A squared timber, 2 * half + 1 thick, leaning from `a` to `b` in steps of two.
+func knee(a: Vector3, b: Vector3, half: int, g: StringName, i := 0) -> void:
+	var n := maxi(int(ceil(maxf(absf(b.x - a.x), maxf(absf(b.y - a.y), absf(b.z - a.z)))) / 2.0), 1)
+	for k in n + 1:
+		var p := Vector3i(a.lerp(b, float(k) / float(n)).round())
+		bl(p.x - half, p.y - half, p.z - half, p.x + half, p.y + half, p.z + half, g, i)
+
+
 ## A part of the ring round the floor's middle, at angle `a` from the head's side, `s` to its left or right.
 func arc(a: float, s: int, half: float, r0: float, r1: float, y0: int, y1: int, g: StringName, i: int, ragged := 0.0) -> void:
 	for z in range(-50, 51):
@@ -116,6 +124,17 @@ func arc(a: float, s: int, half: float, r0: float, r1: float, y0: int, y1: int, 
 			var torn := chance(x / 3, z / 3, 31) * ragged
 			if r >= r0 + torn and r <= r1 - torn and off <= half - torn:
 				bl(x, y0, z, x, y1, z, g, i)
+
+
+## A timber let flush into a wall's face, three voxels high: a colour, no relief. Along x or along z, the other the same at both ends.
+func strut(a: Vector3i, b: Vector3i, bow := 0.0) -> void:
+	var n := maxi(absi(b.x - a.x), maxi(absi(b.y - a.y), absi(b.z - a.z)))
+	for k in n + 1:
+		var t := float(k) / float(maxi(n, 1))
+		var q := Vector3(a).lerp(Vector3(b), t)
+		var y := int(round(q.y + bow * sin(t * PI)))
+		var ex := 1 if a.x != b.x else 0
+		bl(int(round(q.x)) - ex, y - 1, int(round(q.z)) - 1 + ex, int(round(q.x)) + ex, y + 1, int(round(q.z)) + 1 - ex, &"doak", 1)
 
 
 func disc(x: int, z: int, r: float, y0: int, y1: int, g: StringName, i := 0) -> void:
@@ -138,18 +157,22 @@ func _fire(y: int) -> void:
 	limb(Vector3(2, y + 1, 4), Vector3(0, y + 3, -1), 0.7, 0.7, &"char", 1)
 
 
-## Field stone laid along x (face at z `v`) or along z (face at x `v`), its faces out to the side `out`.
+## Field stone laid along x (face at z `v`) or along z (face at x `v`), flush in its mortar; one in eight stands out to the side `out`.
 func rubble(along_x: bool, u0: int, u1: int, v: int, out: int, y0: int, y1: int, key: int) -> void:
+	if along_x:
+		bl(u0, y0, v, u1, y1, v, &"rubble", 3)
+	else:
+		bl(v, y0, u0, v, y1, u1, &"rubble", 3)
 	var y := y0
 	var row := 0
 	while y <= y1:
 		var hgt := 5 + int(chance(row, key, 3) * 4.0)
 		var u := u0 - int(chance(row, key, 7) * 10.0)
 		while u <= u1:
-			var long := 8 + int(chance(row, u + 300, key) * 10.0)
+			var long := 11 + int(chance(row, u + 300, key) * 11.0)
 			var a := maxi(u, u0)
 			var b := mini(u + long - 2, u1)
-			var e := v + out * (1 if chance(row, u + 300, key + 9) > 0.7 else 0)
+			var e := v + out * (1 if chance(row, u + 300, key + 9) > 0.96 else 0)
 			var i := int(chance(row, u + 300, key + 4) * 97.0)
 			if b >= a:
 				if along_x:
@@ -170,17 +193,17 @@ func hanging(x: int, y0: int, y1: int, v: int, half: int, g: int, edge: int) -> 
 
 
 func barrel(x: int, y: int, z: int, i: int) -> void:
-	disc(x, z, 5.0, y, y + 13, &"oak", i)
-	disc(x, z, 5.8, y + 3, y + 10, &"wood", i)
-	for q: int in [2, 11]:
-		disc(x, z, 6.0, y + q, y + q, &"iron")
+	disc(x, z, 5.4, y, y + 13, &"wood", i)
+	for q: int in [2, 6, 11]:
+		disc(x, z, 5.4, y + q, y + q, IRON)
+	disc(x, z, 4.4, y + 13, y + 13, &"oak", 0)
 
 
 func chest(x: int, y: int, z: int, hx: int, hz: int) -> void:
 	bl(x - hx, y, z - hz, x + hx, y + 8, z + hz, &"oak", 0)
 	bl(x - hx, y + 9, z - hz + 1, x + hx, y + 10, z + hz - 1, &"oak", 1)
 	for s: int in [-1, 1]:
-		bl(x + s * (hx - 2), y, z - hz, x + s * (hx - 2), y + 10, z + hz, &"iron", 0)
+		bl(x + s * (hx - 2), y, z - hz, x + s * (hx - 2), y + 10, z + hz, IRON, 0)
 
 
 # ------------------------------------------------------------------ hearthfolk: the moot hall
@@ -189,6 +212,7 @@ const WALL_IN := 73                     # the hall's walls, from the middle of i
 const WALL_OUT := 77
 const PLATE := 92                       # their head
 const RIDGE := 178
+const CEILING := 136                    # boards on the collar beams, the smoke's hole in them
 const BAYS: Array[int] = [-76, -52, -28, 4, 28, 52, 76]
 
 func _council_hearthfolk() -> void:
@@ -214,20 +238,21 @@ func _council_hearthfolk() -> void:
 ## The foot: walls of field stone opened by three arches a side; under the hall oak posts, a pier under the fire, a market's leavings.
 func _undercroft() -> void:
 	bl(-77, -8, -77, 77, -2, 77, &"dirt", 1)
-	for z in range(-77, 78, 11):
-		for x in range(-77, 78, 11):
-			bl(x, -1, z, mini(x + 10, 77), -1, mini(z + 10, 77), &"cobble", int(chance(x, z, 41) * 4.0))
+	for z in range(-77, 78, 17):
+		for x in range(-77, 78, 17):
+			bl(x, -1, z, mini(x + 16, 77), -1, mini(z + 16, 77), &"cobble", int(chance(x, z, 41) * 4.0))
 	for s: int in [-1, 1]:
-		bl(-77, -8, s * 67, 77, 36, s * 76, &"found", 1)
-		bl(s * 67, -8, -77, s * 76, 36, 77, &"found", 1)
+		bl(-77, -8, s * 72, 77, 36, s * 76, &"found", 1)
+		bl(s * 72, -8, -77, s * 76, 36, 77, &"found", 1)
 		rubble(true, -78, 78, s * 77, s, -8, 36, 50 + s)
 		rubble(false, -78, 78, s * 77, s, -8, 36, 60 + s)
-		rubble(true, -66, 66, s * 66, -s, -1, 36, 70 + s)
-		rubble(false, -66, 66, s * 66, -s, -1, 36, 80 + s)
+		for y0 in range(0, 37, 9):                                         # within, limewashed once: plain broad courses
+			bl(-71, y0, s * 71, 71, mini(y0 + 8, 36), s * 71, &"found", y0 / 9)
+			bl(s * 71, y0, -71, s * 71, mini(y0 + 8, 36), 71, &"found", y0 / 9)
 	for mid: int in [-46, 0, 46]:                                       # the arches, a ring of long stones round each
 		for u in range(-22, 23):
 			for y in range(0, 38):
-				var q := Vector2(u, maxi(y - 15, 0)).length()
+				var q := Vector2(absi(u) / 2 * 2 + 0.5, maxi(y / 2 * 2 - 14, 0)).length()
 				if q > 21.5 or absi(u) > 21:
 					continue
 				for s2: int in [-1, 1]:
@@ -236,8 +261,8 @@ func _undercroft() -> void:
 						cut(65 if s2 > 0 else -79, y, mid + u, 79 if s2 > 0 else -65, y, mid + u)
 					else:
 						var stone_i := int(rad_to_deg(atan2(float(maxi(y - 15, 0)), float(u))) / 15.0) if y > 15 else y / 6
-						bl(mid + u, y, s2 * 66, mid + u, y, s2 * 78, &"ashlar", stone_i % 3)
-						bl(s2 * 66, y, mid + u, s2 * 78, y, mid + u, &"ashlar", stone_i % 3)
+						bl(mid + u, y, s2 * 75, mid + u, y, s2 * 77, &"ashlar", stone_i % 3)
+						bl(s2 * 75, y, mid + u, s2 * 77, y, mid + u, &"ashlar", stone_i % 3)
 	bl(-11, -8, -11, 11, 37, 11, &"found", 0)                            # what carries the fire
 	for s3: int in [-1, 1]:
 		rubble(true, -12, 12, s3 * 12, s3, -1, 37, 90 + s3)
@@ -247,11 +272,9 @@ func _undercroft() -> void:
 			bl(px - 5, -2, pz - 5, px + 5, 2, pz + 5, &"stone", px + pz)
 			bl(px - 3, 3, pz - 3, px + 3, 36, pz + 3, &"oak", 0)
 			for s4: int in [-1, 1]:
-				limb(Vector3(px, 23, pz), Vector3(px + s4 * 13, 35, pz), 1.6, 1.6, &"oak", 1)
-				limb(Vector3(px, 23, pz), Vector3(px, 35, pz + s4 * 13), 1.6, 1.6, &"oak", 1)
-	for k: int in [0, 1, 2, 3]:
+				knee(Vector3(px, 23, pz), Vector3(px + s4 * 13, 35, pz), 1, &"oak", 1)
+	for k: int in [0, 1, 2]:
 		barrel(-56 + (k % 2) * 13, 0, -56 + (k / 2) * 13, k)
-	barrel(-56, 14, -56, 2)
 	for q2 in 5:                                                          # sacks against the back
 		bl(20 + q2 * 9, 0, -62, 27 + q2 * 9, 9 + q2 % 2, -53, &"canvas", q2)
 	bl(24, 10, -61, 32, 17, -54, &"canvas", 1)
@@ -273,15 +296,13 @@ func _hall_floor() -> void:
 			var i := int(chance(x, z + 200, 3) * 3.0)
 			bl(x, 42, maxi(z, -76), mini(x + 6, 76), fl - 1, mini(z + long - 1, 76), &"plank", i)
 			z += long
-	for z2 in range(-46, 73):                                             # trodden pale from the door to the fire and round it
-		for x2 in range(-46, 47):
-			var r := Vector2(x2, z2).length()
-			var line := absf(float(x2)) < 8.0 + chance(x2 / 5, z2 / 7, 5) * 4.0 and z2 > 0
-			if line or (r < 30.0 + chance(x2 / 6, z2 / 6, 6) * 3.0):
-				if posmod(x2 + 76, 7) != 6:
-					bl(x2, fl - 1, z2, x2, fl - 1, z2, &"freshoak", posmod((x2 + 76) / 7, 2))
-			elif r >= 45.0 and r <= 46.0:
-				bl(x2, fl - 1, z2, x2, fl - 1, z2, &"doak", 0)
+	for b in 22:                                                          # trodden pale, board by board: from the door to the fire and round it
+		for q in 16:
+			var x2 := -76 + b * 7
+			var z2 := -46 + q * 8
+			var r := Vector2(x2 + 3, z2 + 4).length()
+			if r < 34.0 + chance(b, q, 6) * 5.0 or (absi(x2 + 3) < 9 + int(chance(b, q, 5) * 4.0) and z2 > 0):
+				bl(x2, fl - 1, z2, x2 + 6, fl - 1, mini(z2 + 7, 75), &"freshoak", b % 2)
 	disc(0, 0, 11.5, fl - 6, fl - 1, &"stone", 2)                         # the hearth's flag
 
 
@@ -294,34 +315,34 @@ func _light(x: int, y: int, z: int, half: int, hgt: int, axis: int, box_too: boo
 			var bar := u == 0 or v == hgt * 2 / 3
 			var g: StringName = &"doak" if edge or bar else &"pane"
 			var i := 0 if edge or bar else posmod((u + 40) / 4 + v / 5, 2)
-			for k in range(-4, 3 if edge else (1 if bar else 0)):
-				if not edge and not bar and k < -1:
-					cut(x + (u if axis == 0 else s * k), y + v, z + (s * k if axis == 0 else u), x + (u if axis == 0 else s * k), y + v, z + (s * k if axis == 0 else u))
-				elif axis == 0:
-					bl(x + u, y + v, z + s * k, x + u, y + v, z + s * k, g, i)
+			for k: int in [-3, -2, -1]:                                          # flush with the plaster outside, a niche within
+				var px := x + (u if axis == 0 else s * k)
+				var pz := z + (s * k if axis == 0 else u)
+				if edge or k == -1:
+					bl(px, y + v, pz, px, y + v, pz, g, i)
 				else:
-					bl(x + s * k, y + v, z + u, x + s * k, y + v, z + u, g, i)
+					cut(px, y + v, pz, px, y + v, pz)
 	if not box_too:
 		return
 	for e: int in [-1, 1]:
 		var a := e * (half + 2)
 		var b := e * (half + 7)
 		for q: Vector3i in [Vector3i(0, hgt - 1, 0), Vector3i(3, 4, 1), Vector3i(hgt - 5, hgt - 4, 1)]:
-			var o := 2 + q.z
-			var gg: StringName = &"dpaint" if q.z == 0 else &"iron"
+			var o := 0
+			var gg: StringName = &"dpaint" if q.z == 0 else IRON
 			if axis == 0:
 				bl(x + a, y + q.x, z + s * o, x + b, y + q.y, z + s * o, gg, 0)
 			else:
 				bl(x + s * o, y + q.x, z + a, x + s * o, y + q.y, z + b, gg, 0)
 	for u2 in range(-half - 1, half + 2):
-		var tall := 1 + int(chance(u2, x + y, z + 40) * 3.0)
-		for dep in range(2, 7):
+		var tall := 2 + int(chance(u2, x + y, z + 40) * 3.0)
+		for dep in range(0, 5):
 			var fx2 := x + (u2 if axis == 0 else s * dep)
 			var fz2 := z + (s * dep if axis == 0 else u2)
 			bl(fx2, y - 6, fz2, fx2, y - 3, fz2, &"oak", 1)
-			if dep > 2 and dep < 6:
-				bl(fx2, y - 2, fz2, fx2, y - 2, fz2, &"leaf", 0)
-				if dep % 2 == 1 and posmod(u2 + dep, 2) == 0:
+			if dep > 0 and dep < 4:
+				bl(fx2, y - 2, fz2, fx2, y - 2, fz2, &"moss", 1)
+				if dep % 2 == 1 and posmod(u2 + dep, 4) == 0:
 					bl(fx2, y - 1, fz2, fx2, y - 2 + tall, fz2, &"leaf", 1)
 					bl(fx2, y - 1 + tall, fz2, fx2, y - 1 + tall, fz2, &"flower", int(chance(u2 / 4, x, z + 44) * 4.0))
 
@@ -330,28 +351,29 @@ func _hall_walls() -> void:
 	for s: int in [-1, 1]:
 		bl(-WALL_OUT + 2, fl - 2, s * WALL_IN, WALL_OUT - 2, PLATE, s * (WALL_IN + 2), &"plast", 0)
 		bl(s * WALL_IN, fl - 2, -WALL_OUT + 2, s * (WALL_IN + 2), PLATE, WALL_OUT - 2, &"plast", 0)
-		for y: Vector3i in [Vector3i(fl - 7, fl, 0), Vector3i(fl + 13, fl + 15, 1), Vector3i(PLATE - 4, PLATE, 0)]:      # sill, rail, plate
+		for y: Vector3i in [Vector3i(fl - 7, fl - 1, 0), Vector3i(fl + 13, fl + 15, 1), Vector3i(PLATE - 4, PLATE, 0)]:      # sill, rail, plate
 			var o := 2 if y.x == fl - 7 else 0
-			var skin := WALL_OUT - 1 if y.x == fl - 7 else WALL_IN - (0 if y.x == fl + 13 else 1)
-			bl(-WALL_OUT - o, y.x, s * skin, WALL_OUT + o, y.y, s * (WALL_OUT + o), &"doak", y.z)
-			bl(s * skin, y.x, -WALL_OUT - o, s * (WALL_OUT + o), y.y, WALL_OUT + o, &"doak", y.z)
+			var skin := WALL_OUT - 1 if y.x == fl - 7 else WALL_IN
+			var face := WALL_IN + 2 if y.x == fl + 13 else WALL_OUT + o
+			bl(-face, y.x, s * skin, face, y.y, s * face, &"doak", y.z)
+			bl(s * skin, y.x, -face, s * face, y.y, face, &"doak", y.z)
 		for z: int in BAYS:
-			bl(s * (WALL_IN - 1), fl, z - 2, s * WALL_OUT, PLATE, z + 2, &"doak", 0)
+			bl(s * WALL_IN, fl, z - 2, s * (WALL_OUT if absi(z) == 76 else WALL_IN + 2), PLATE, z + 2, &"doak", 0)
 		for x: int in [-76, -46, -18, 18, 46, 76]:
-			bl(x - 2, fl, s * (WALL_IN - 1), x + 2, PLATE, s * WALL_OUT, &"doak", 0)
+			bl(x - 2, fl, s * WALL_IN, x + 2, PLATE, s * (WALL_OUT if absi(x) == 76 else WALL_IN + 2), &"doak", 0)
 		for b in BAYS.size() - 1:                                         # curved braces in the panels under the rail and over it
 			for k in 11:
 				var bow := int(3.0 * sin(float(k) / 10.0 * PI))
-				bl(s * (WALL_IN + 3), fl + 1 + k, BAYS[b] + 2 + k + bow, s * WALL_OUT, fl + 3 + k, BAYS[b] + 4 + k + bow, &"doak", 1)
-				bl(s * (WALL_IN + 3), fl + 1 + k, BAYS[b + 1] - 2 - k - bow, s * WALL_OUT, fl + 3 + k, BAYS[b + 1] - 4 - k - bow, &"doak", 1)
+				bl(s * (WALL_IN + 2), fl + 1 + k, BAYS[b] + 2 + k + bow, s * (WALL_IN + 2), fl + 3 + k, BAYS[b] + 4 + k + bow, &"doak", 1)
+				bl(s * (WALL_IN + 2), fl + 1 + k, BAYS[b + 1] - 2 - k - bow, s * (WALL_IN + 2), fl + 3 + k, BAYS[b + 1] - 4 - k - bow, &"doak", 1)
 	for z2: int in [-40, -12, 16, 40]:
-		_light(WALL_IN + 3, fl + 18, z2, 7, 20, 1, true)
+		_light(WALL_IN + 3, fl + 18, z2, 6, 18, 1, true)
 		if z2 != 16:
-			_light(-WALL_IN - 3, fl + 18, z2, 7, 20, 1, z2 != 40)
+			_light(-WALL_IN - 3, fl + 18, z2, 6, 18, 1, z2 != 40)
 	for x2: int in [-32, 32]:
-		_light(x2, fl + 18, WALL_IN + 3, 7, 20, 0, x2 > 0)
-		_light(x2, fl + 18, -WALL_IN - 3, 7, 20, 0, true)
-	_light(61, fl + 18, WALL_IN + 3, 6, 20, 0, false)
+		_light(x2, fl + 18, WALL_IN + 3, 6, 18, 0, x2 > 0)
+		_light(x2, fl + 18, -WALL_IN - 3, 6, 18, 0, true)
+	_light(61, fl + 18, WALL_IN + 3, 6, 18, 0, false)
 	# the side door: planks painted green, folded back outside
 	cut(-WALL_OUT - 2, fl, SIDE_Z - 10, -WALL_IN + 1, fl + 33, SIDE_Z + 10)
 	bl(-WALL_OUT - 1, fl + 34, SIDE_Z - 12, -WALL_IN + 1, fl + 36, SIDE_Z + 12, &"doak", 1)
@@ -360,12 +382,21 @@ func _hall_walls() -> void:
 	bl(-WALL_OUT - 2, fl - 2, SIDE_Z - 10, -WALL_IN + 1, fl - 1, SIDE_Z + 10, &"plank", 2)
 
 
-## The roof's upper side over (x, z) from the middle: steep, flicked out at the eaves, half hipped at both ends, sagged with age.
+## The roof's upper side over (x, z) from the middle: steep, flicked out at the eaves, half hipped at both ends, sagged with age. It
+## falls in courses four voxels deep, as thatch is laid (and a course a voxel deep would double the hall's triangles).
 func _roof(x: int, z: int) -> int:
-	var ax := float(absi(x))
-	var main := float(RIDGE) - ax + maxf(ax - 66.0, 0.0) * 0.35 - 2.4 * (1.0 - pow(float(z) / 87.0, 2.0)) * (1.0 - ax / 110.0)
-	var hip := 145.0 + 1.35 * float(87 - absi(z))
-	return int(round(minf(main, hip)))
+	return _slope(absi(x) / 4 * 4 + 2, (87 - absi(z)) / 4 * 4 + 1, 2.4 * (1.0 - pow(float(z) / 87.0, 2.0)))
+
+
+## The straw's lower side, in broad steps as the battens lie: never less than five under the upper.
+func _under(x: int, z: int) -> int:
+	var y := _slope(mini(absi(x) / 8 * 8 + 7, 88), maxi((87 - absi(z)) / 8 * 8, 0), 2.4) - 5
+	return mini(y, CEILING) if absi(z) < WALL_IN else y
+
+
+func _slope(ax: int, inward: int, sag: float) -> int:
+	var main := float(RIDGE - ax) + maxf(float(ax) - 66.0, 0.0) * 0.35 - sag * (1.0 - float(ax) / 110.0)
+	return int(round(minf(main, 145.0 + 1.35 * float(inward))))
 
 
 func _thatch() -> void:
@@ -376,67 +407,60 @@ func _thatch() -> void:
 			var down := 87 - absi(z) if hip else 88 - absi(x)
 			var u := x if hip else z
 			var row := down / 8
-			var cell := int(floor(float(u + row * 5) / 9.0))
+			var cell := int(floor(float(u + row * 5) / 14.0))
 			var c := chance(cell, row, 21 + signi(z if hip else x))
 			var g: StringName = &"thatch"
 			var i := int(c * 4.0)
-			if row <= 3 and chance(cell / 2, row / 2, 25 + signi(x)) > 0.76 and c > 0.3:
-				g = &"moss"                                                 # soft and green where the wet runs
-				i = int(c * 3.0)
+			if row <= 2 and chance(cell / 3, row / 2, 25 + signi(x)) > 0.78 and c > 0.38:
+				g = &"turf"                                                 # grown soft where the wet runs
+				i = 1 if c < 0.65 else 0
 			elif not hip and x > 0 and z > -52 and z < -24 and row >= 3 and row <= 7:
 				g = &"freshthatch"                                           # mended after a fire
 				i = 1 + int(c * 3.0)
-			var lip := 1 if posmod(down, 8) < 3 else 0
-			var thick := 9 if down > 3 else 6 + down
-			bl(x, top - thick + 2, z, x, top + lip, z, g, i)
-			bl(x, top - thick, z, x, top - thick + 1, z, &"soot", 1)
-	for z2 in range(-62, 63):                                             # the ridge, sewn down with split hazel
-		for x2 in range(-13, 14):
-			var edge := 10 + absi(posmod(z2, 12) - 6) / 2
-			if absi(x2) > edge:
-				continue
-			var y := _roof(x2, z2) + 2
-			var sewn := absi(x2) == 7 or posmod(z2 + absi(x2), 12) == 0
-			bl(x2, y - 2, z2, x2, y + (1 if sewn else 0), z2, &"ligger" if sewn else &"ridge", 0 if sewn else posmod(int(floor(float(z2) / 14.0)), 2))
+			var low := _under(x, z)
+			bl(x, low + 1, z, x, top, z, g, i)
+			var within := absi(z) < WALL_IN and absi(x) < WALL_IN                 # blackened where the smoke hangs
+			if low == CEILING and within:
+				bl(x, low, z, x, low, z, &"oak", posmod(x + 73, 14) / 7 + 1)
+			else:
+				bl(x, low, z, x, clampi(low + 7, low, maxi(top - 5, low)) if within else low, z, &"soot", 1)
+	for z2 in range(-60, 61):                                             # the ridge, a thick saddle sewn down with split hazel
+		for x2 in range(-11, 12):
+			var y := _roof(x2, z2)
+			var sewn := absi(x2) == 8 or posmod(z2 + 60, 12) == 0
+			bl(x2, y, z2, x2, y + 2, z2, &"ligger" if sewn else &"ridge", 0 if sewn else posmod((z2 + 60) / 12, 2))
 
 
-## Gables, trusses, purlins and rafters.
+## Gables, trusses and purlins.
 func _hall_frame() -> void:
 	for s: int in [-1, 1]:
 		for x in range(-73, 74):
-			var up := _roof(x, s * 75) - 8
+			var up := _under(x, s * 75) - 1
 			if up > PLATE:
 				bl(x, PLATE, s * WALL_IN, x, up, s * (WALL_IN + 2), &"plast", 0)
-				bl(x, up - 3, s * WALL_IN, x, up, s * WALL_OUT, &"doak", 1)
+				bl(x, up - 3, s * WALL_IN, x, up, s * (WALL_IN + 2), &"doak", 1)
 				for y: int in [PLATE + 32, PLATE + 58]:
 					if up > y + 2:
-						bl(x, y, s * WALL_IN, x, y + 2, s * WALL_OUT, &"doak", 0)
+						bl(x, y, s * WALL_IN, x, y + 2, s * (WALL_IN + 2), &"doak", 0)
 		for px: int in [-58, -40, -25, 25, 40, 58]:
-			bl(px - 1, PLATE, s * WALL_IN, px + 1, _roof(px, s * 75) - 8, s * WALL_OUT, &"doak", 0)
-		bl(-1, PLATE + 32, s * WALL_IN, 1, _roof(0, s * 75) - 8, s * WALL_OUT, &"doak", 0)
-		for q: int in [-1, 1]:
-			for k in 24:
-				var bow := int(4.0 * sin(float(k) / 23.0 * PI))
-				bl(q * (2 + k), PLATE + 57 - k - bow, s * (WALL_IN + 3), q * (4 + k), PLATE + 59 - k - bow, s * WALL_OUT, &"doak", 1)
-				if k < 14:
-					bl(q * (57 - k), PLATE + 1 + k, s * (WALL_IN + 3), q * (55 - k), PLATE + 3 + k, s * WALL_OUT, &"doak", 1)
+			bl(px - 1, PLATE, s * WALL_IN, px + 1, _under(px, s * 75) - 1, s * (WALL_IN + 2), &"doak", 0)
+		bl(-1, PLATE + 32, s * WALL_IN, 1, _under(0, s * 75) - 1, s * (WALL_IN + 2), &"doak", 0)
 		_gable_light(s)
+	for z0 in range(-75, 76):                                              # the wall closed up to the straw
+		for q0: int in [-1, 1]:
+			bl(q0 * WALL_IN, PLATE, z0, q0 * (WALL_IN + 2), maxi(_under(WALL_IN + 1, z0) - 1, PLATE), z0, &"doak", 1)
 	for z: int in [-28, 28]:                                               # two trusses, clear of the fire
 		bl(-WALL_IN, PLATE - 2, z - 3, WALL_IN, PLATE + 4, z + 3, &"doak", 0)
-		bl(-3, PLATE + 5, z - 3, 3, _roof(0, z) - 8, z + 3, &"doak", 1)
+		bl(-3, PLATE + 5, z - 3, 3, _under(0, z) - 1, z + 3, &"doak", 1)
 		bl(-38, PLATE + 38, z - 2, 38, PLATE + 42, z + 2, &"doak", 1)
 		for q2: int in [-1, 1]:
-			limb(Vector3(q2 * 72, fl + 26, z), Vector3(q2 * 50, PLATE - 1, z), 2.0, 2.0, &"doak", 0)
-			limb(Vector3(q2 * 3, PLATE + 14, z), Vector3(q2 * 24, PLATE + 37, z), 2.0, 2.0, &"doak", 0)
-	for z2: int in [-66, -52, -40, -28, -16, 16, 28, 40, 52, 66]:          # rafters under the straw, blackened
-		for x2 in range(-72, 73):
-			var y2 := _roof(x2, z2) - 9
-			bl(x2, y2 - 3, z2 - 1, x2, y2, z2 + 1, &"doak", 1)
-	for a: int in [26, 52]:
+			knee(Vector3(q2 * 72, fl + 26, z), Vector3(q2 * 50, PLATE - 1, z), 2, &"doak", 0)
+			knee(Vector3(q2 * 3, PLATE + 14, z), Vector3(q2 * 24, PLATE + 37, z), 1, &"doak", 0)
+	for a: int in [38]:                                                    # the purlins, on the collars' ends
 		for q3: int in [-1, 1]:
 			for z3 in range(-73, 74):
-				var y3 := _roof(q3 * a, z3) - 11
-				bl(q3 * a - 1, y3 - 4, z3, q3 * a + 1, y3, z3, &"doak", 0)
+				var y3 := _under(q3 * (a + 2), z3) - 1
+				bl(q3 * a - 1, y3 - 5, z3, q3 * a + 1, y3 + 4, z3, &"doak", 0)
 
 
 func _gable_light(s: int) -> void:
@@ -452,8 +476,8 @@ func _gable_light(s: int) -> void:
 				for q: int in [-1, 1]:
 					bl(x + q * (4 - narrow), PLATE + 6 + y, s * 74, x + q * 3, PLATE + 6 + y, s * 76, &"doak", 0)
 		for q2: int in [-1, 1]:
-			bl(x + q2 * 4, PLATE + 5, s * WALL_IN, x + q2 * 5, PLATE + 8 + hgt, s * WALL_OUT, &"doak", 0)
-		bl(x - 5, PLATE + 7 + hgt, s * WALL_IN, x + 5, PLATE + 9 + hgt, s * WALL_OUT, &"doak", 0)
+			bl(x + q2 * 4, PLATE + 5, s * WALL_IN, x + q2 * 5, PLATE + 8 + hgt, s * (WALL_IN + 2), &"doak", 0)
+		bl(x - 5, PLATE + 7 + hgt, s * WALL_IN, x + 5, PLATE + 9 + hgt, s * (WALL_IN + 2), &"doak", 0)
 	bl(-25, PLATE + 2, s * WALL_IN, 25, PLATE + 5, s * (WALL_OUT + 1), &"doak", 1)
 
 
@@ -464,18 +488,18 @@ func _louvre() -> void:
 		for x in range(-10, 11):
 			if absi(x) >= 9 or absi(z) >= 13:
 				var post_here := absi(x) >= 9 and absi(z) >= 13
-				var from := _roof(10, 0) - 11
+				var from := _under(10, 0) - 1
 				bl(x, from, z, x, RIDGE + 4, z, &"doak", 1)
 				if post_here or posmod(z, 13) == 0 and absi(x) >= 9:
 					bl(x, RIDGE + 4, z, x, RIDGE + 21, z, &"doak", 0)
 				else:
-					for q in range(RIDGE + 7, RIDGE + 20, 4):                    # slats
+					for q in range(RIDGE + 9, RIDGE + 20, 6):                    # slats
 						bl(x, q, z, x, q, z, &"goak", 1)
 	for k in 16:
-		var y := RIDGE + 20 + k
+		var y := RIDGE + 20 + k / 2 * 2
 		for s: int in [-1, 1]:
-			for z2 in range(-18, 19, 6):
-				bl(s * (15 - k), y - 1, z2, s * (15 - k), y + 1, mini(z2 + 5, 18), &"shingle", int(chance(k / 4, z2, 33 + s) * 4.0))
+			for z2 in range(-18, 19, 12):
+				bl(s * (15 - k), y - 1, z2, s * (15 - k), y + 1, mini(z2 + 11, 18), &"shingle", int(chance(k / 4, z2, 33 + s) * 4.0))
 		if k < 14:
 			for e: int in [-13, 13]:
 				bl(-(13 - k), y, e, 13 - k, y, e, &"goak", 0)
@@ -499,18 +523,18 @@ func _bell_tower() -> void:
 			bl(tx + s2 * (hw - 3), y, tz + hw - 11 + long, tx + s2 * (hw + 1 + o), y + 5, tz + hw + 1, &"ashlar", posmod(y / 6 + 1, 3))
 	bl(tx - hw - 3, fl + 5, tz - hw - 1, tx + hw + 3, fl + 8, tz + hw + 3, &"doak", 0)
 	var top := 158
-	bl(tx - hw + 1, fl + 9, tz - hw + 1, tx + hw - 1, top, tz + hw - 1, &"plast", 1)
+	bl(tx - hw, fl + 9, tz - hw, tx + hw, top, tz + hw, &"plast", 1)            # its frame flush with the plaster
 	for y2: int in [fl + 9, 86, 122, top - 4]:
 		bl(tx - hw, y2, tz - hw, tx + hw, y2 + 3, tz + hw, &"doak", 1)
 	for a: int in [-1, 0, 1]:
 		for s3: int in [-1, 1]:
 			bl(tx + a * (hw - 2) - 2, fl + 9, tz + s3 * (hw - 2), tx + a * (hw - 2) + 2, top, tz + s3 * hw, &"doak", 0)
 			bl(tx + s3 * (hw - 2), fl + 9, tz + a * (hw - 2) - 2, tx + s3 * hw, top, tz + a * (hw - 2) + 2, &"doak", 0)
-	for f: Vector2i in [Vector2i(56, 86), Vector2i(125, top - 4)]:           # crossed braces, low and high
+	for f: Vector2i in [Vector2i(125, top - 4)]:                          # braces under the open stage
 		for s4: int in [-1, 1]:
 			for q: int in [-1, 1]:
-				limb(Vector3(tx + q * 3, f.x, tz + s4 * (hw - 1)), Vector3(tx + q * (hw - 3), f.y, tz + s4 * (hw - 1)), 1.0, 1.0, &"doak", 1)
-				limb(Vector3(tx + s4 * (hw - 1), f.x, tz + q * 3), Vector3(tx + s4 * (hw - 1), f.y, tz + q * (hw - 3)), 1.0, 1.0, &"doak", 1)
+				strut(Vector3i(tx + q * 3, f.x, tz + s4 * (hw - 1)), Vector3i(tx + q * (hw - 3), f.y, tz + s4 * (hw - 1)))
+				strut(Vector3i(tx + s4 * (hw - 1), f.x, tz + q * 3), Vector3i(tx + s4 * (hw - 1), f.y, tz + q * (hw - 3)))
 	for q2: int in [-1, 1]:                                                 # slits that light its ladder
 		for face: int in [0, 1]:
 			var ux := tx + q2 * 9 if face == 0 else tx - hw
@@ -529,10 +553,10 @@ func _bell_tower() -> void:
 	for x in range(tx - 7, tx + 7, 4):
 		bl(x, 0, tz + hw + 2, x + 2, 30, tz + hw + 4, &"plank", x)
 	for y3: int in [6, 23]:
-		bl(tx - 7, y3, tz + hw + 5, tx + 5, y3 + 1, tz + hw + 5, &"iron")
+		bl(tx - 7, y3, tz + hw + 5, tx + 5, y3 + 1, tz + hw + 5, IRON)
 	# the open stage, jettied
-	for k in 5:
-		bl(tx - hw - k, top + k, tz - hw - k, tx + hw + k, top + k, tz + hw + k, &"doak", k % 2)
+	for k: int in [0, 4]:
+		bl(tx - hw - k, top + k / 4 * 2, tz - hw - k, tx + hw + k, top + 1 + k / 4 * 3, tz + hw + k, &"doak", k / 4)
 	var fy := top + 5
 	var out := hw + 4
 	bl(tx - out, fy, tz - out, tx + out, fy + 1, tz + out, &"plank", 0)
@@ -541,11 +565,11 @@ func _bell_tower() -> void:
 			bl(tx + sx * out, fy + 2, tz + sz * out, tx + sx * (out - 4), fy + 38, tz + sz * (out - 4), &"doak", 0)
 			for ax: int in [0, 1]:
 				var from := Vector3(tx + sx * (out - 2), fy + 26, tz + sz * (out - 2))
-				limb(from, from + (Vector3(-sx * 10, 11, 0) if ax == 0 else Vector3(0, 11, -sz * 10)), 1.3, 1.3, &"doak", 1)
+				strut(Vector3i(from), Vector3i(from) + (Vector3i(-sx * 10, 11, 0) if ax == 0 else Vector3i(0, 11, -sz * 10)))
 	for s5: int in [-1, 1]:
-		for b in range(-out + 5, out - 5, 5):
-			bl(tx + b, fy + 2, tz + s5 * out, tx + b + 3, fy + 11, tz + s5 * (out - 1), &"goak", int(chance(b, s5, 61) * 3.0))
-			bl(tx + s5 * out, fy + 2, tz + b, tx + s5 * (out - 1), fy + 11, tz + b + 3, &"goak", int(chance(b, s5, 62) * 3.0))
+		for b in range(-out + 5, out - 5, 10):
+			bl(tx + b, fy + 2, tz + s5 * out, tx + mini(b + 9, out - 4), fy + 11, tz + s5 * (out - 1), &"goak", int(chance(b, s5, 61) * 3.0))
+			bl(tx + s5 * out, fy + 2, tz + b, tx + s5 * (out - 1), fy + 11, tz + mini(b + 9, out - 4), &"goak", int(chance(b, s5, 62) * 3.0))
 		bl(tx - out, fy + 12, tz + s5 * (out + 1), tx + out, fy + 13, tz + s5 * (out - 2), &"doak", 1)
 		bl(tx + s5 * (out + 1), fy + 12, tz - out, tx + s5 * (out - 2), fy + 13, tz + out, &"doak", 1)
 		bl(tx - out, fy + 36, tz + s5 * (out + 1), tx + out, fy + 39, tz + s5 * (out - 4), &"doak", 0)
@@ -555,9 +579,9 @@ func _bell_tower() -> void:
 		var r := 11.5 if y4 < 2 else (10.0 if y4 < 4 else 8.6 - float(y4 - 4) * 0.16 - (2.4 if y4 > 15 else 0.0))
 		disc(tx, tz, r, fy + 16 + y4, fy + 16 + y4, &"ridge", 0 if y4 < 3 or y4 == 13 else 1)
 	cut(tx - 5, fy + 16, tz - 5, tx + 5, fy + 20, tz + 5)
-	bl(tx - 1, fy + 33, tz - 1, tx + 1, fy + 36, tz + 1, &"iron")
-	disc(tx, tz, 2.0, fy + 13, fy + 16, &"iron")
-	bl(tx, fy + 16, tz, tx, fy + 34, tz, &"iron")
+	bl(tx - 1, fy + 33, tz - 1, tx + 1, fy + 36, tz + 1, IRON)
+	disc(tx, tz, 2.0, fy + 13, fy + 16, IRON)
+	bl(tx, fy + 16, tz, tx, fy + 34, tz, IRON)
 	# the cap: broad at the foot, then steep
 	var y5 := fy + 40
 	var wide := out + 6
@@ -565,12 +589,11 @@ func _bell_tower() -> void:
 		for x6 in range(-wide, wide + 1):
 			var far := maxi(absi(x6), absi(z6))
 			var t := func(q: int) -> int: return y5 - 3 + int(round(maxf(float(wide - q) * 0.75, 0.0) + pow(maxf(float(24 - q), 0.0) / 24.0, 1.15) * 32.0))
-			var hi: int = t.call(far)
-			var lo: int = mini(t.call(far + 1), hi) - 4
+			var hi: int = t.call(far / 3 * 3)
 			var along := x6 if absi(z6) >= absi(x6) else z6
 			var row := (hi - y5 + 3) / 5
-			bl(tx + x6, lo, tz + z6, tx + x6, hi, tz + z6, &"shingle", int(chance(int(floor(float(along + row * 3) / 6.0)), row, 71 + signi(x6 + z6)) * 4.0))
-	bl(tx - 1, y5 + 40, tz - 1, tx + 1, 250, tz + 1, &"iron")
+			bl(tx + x6, y5 - 4, tz + z6, tx + x6, hi, tz + z6, &"shingle", int(chance(int(floor(float(along + row * 5) / 11.0)), row, 71 + signi(x6 + z6)) * 4.0))
+	bl(tx - 1, y5 + 40, tz - 1, tx + 1, 250, tz + 1, IRON)
 	disc(tx, tz, 2.6, 244, 246, &"ochre", 1)
 
 
@@ -581,7 +604,8 @@ func _hand_rail(a: Vector3i, b: Vector3i, every: int) -> void:
 		var x := int(p.x)
 		var z := int(p.z)
 		bl(x, int(p.y) + 14, z, x, int(p.y) + 16, z, &"doak", 0)
-		bl(x, int(p.y) + 6, z, x, int(p.y) + 7, z, &"doak", 1)
+		if a.y == b.y:                                                      # a second bar on the level only
+			bl(x, int(p.y) + 6, z, x, int(p.y) + 7, z, &"doak", 1)
 		if k % every == 0 or k == n:
 			bl(x - 1, int(p.y) - 5, z - 1, x + 1, int(p.y) + 17, z + 1, &"doak", 0)
 
@@ -592,9 +616,9 @@ func _front_stair() -> void:
 		for z: int in [82, 111]:
 			bl(x - 4, -3, z - 4, x + 4, 2, z + 4, &"stone", x + z)
 			bl(x - 2, 3, z - 2, x + 2, fl - 5, z + 2, &"oak", 0)
-	for z2: int in [82, 111]:
+	for z2: int in [111]:                                                       # knees on the street side only
 		for v: Array in [[-40, 1], [-12, -1], [-12, 1], [14, -1]]:
-			limb(Vector3(int(v[0]), 27, z2), Vector3(int(v[0]) + int(v[1]) * 11, fl - 6, z2), 1.5, 1.5, &"oak", 1)
+			knee(Vector3(int(v[0]), 27, z2), Vector3(int(v[0]) + int(v[1]) * 11, fl - 6, z2), 1, &"oak", 1)
 	bl(-44, fl - 6, 78, 18, fl - 3, 115, &"doak", 0)
 	for x2 in range(-44, 18, 6):
 		bl(x2, fl - 2, 78, mini(x2 + 4, 18), fl - 1, 116, &"plank", int(chance(x2, 3, 91) * 3.0))
@@ -603,10 +627,16 @@ func _front_stair() -> void:
 		var y := fl - 4 * (i + 1)
 		var x3 := 19 + i * 6
 		bl(x3, -8, 78, x3 + 5, y - 3, 107, &"found", 1)
+		bl(x3, -8, 108, x3 + 5, y - 1, 108, &"found", 0)
 		for q in 3:
-			bl(x3 - 1, y - 2, 78 + q * 10, x3 + 5, y - 1, mini(87 + q * 10, 107), &"stone", int(chance(i, q, 93) * 4.0))
+			bl(x3, y - 2, 78 + q * 10, x3 + 5, y - 1, mini(87 + q * 10, 107), &"stone", int(chance(i, q, 93) * 4.0))
 		bl(x3, y - 1, 88, x3 + 5, y - 1, 94, &"ashlar", 0)                        # trodden light down the middle
-		rubble(true, x3, x3 + 5, 108, 1, -8, y - 1, 130 + i)
+	for c3 in 5:                                                               # its cheek: long stones, course over course
+		for q4 in 4:
+			var sx3 := 19 + q4 * 17 + (c3 % 2) * 8
+			var y6 := mini(-8 + c3 * 10 + 8, fl - 4 * ((mini(sx3 + 15, 78) - 19) / 6 + 1) - 2)
+			if y6 > -8 + c3 * 10 + 2:
+				bl(sx3, -8 + c3 * 10, 108, mini(sx3 + 15, 78), y6, 108, &"found", 2 if (c3 + q4) % 3 else 1)
 	bl(79, -8, 78, 84, -1, 108, &"stone", 2)
 	for u in range(-9, 10):                                                    # a cat's way under the stair
 		for v2 in range(0, 21):
@@ -626,36 +656,38 @@ func _front_stair() -> void:
 	_flame(0, fl - 8, 118)
 	for s: int in [-32, 11]:                                                   # evergreens in tubs
 		disc(s, 109, 3.6, fl, fl + 5, &"oak", 1)
-		disc(s, 109, 3.9, fl + 3, fl + 3, &"iron")
-		for q2 in 12:
-			disc(s, 109, 4.6 * sqrt(1.0 - pow(float(q2) / 12.0, 2.0)) + 0.4, fl + 6 + q2, fl + 6 + q2, &"leaf", 0 if q2 % 3 else 2)
+		disc(s, 109, 3.9, fl + 3, fl + 3, IRON)
+		for q2 in 9:
+			disc(s, 109, 4.0 * sqrt(1.0 - pow(float(q2 / 3 * 3) / 9.0, 2.0)) + 0.4, fl + 6 + q2, fl + 6 + q2, &"moss", 0 if q2 % 3 else 1)
 	# a pent roof over the door on two knees, a lantern on its iron
 	for s2: int in [-1, 1]:
-		limb(Vector3(s2 * 19, fl + 30, 78), Vector3(s2 * 19, fl + 44, 92), 1.6, 1.6, &"doak", 0)
+		knee(Vector3(s2 * 19, fl + 30, 78), Vector3(s2 * 19, fl + 44, 92), 1, &"doak", 0)
 		bl(s2 * 18, fl + 28, 78, s2 * 20, fl + 47, 79, &"doak", 0)
 	bl(-22, fl + 44, 91, 22, fl + 46, 93, &"doak", 0)
-	shingles(cx - 25, cx + 25, fz + 78, fl + 56, fz + 97, fl + 46)
-	bl(-25, fl + 56, 78, 25, fl + 58, 79, &"doak", 0)
-	limb(Vector3(24, fl + 36, 78), Vector3(24, fl + 37, 88), 0.8, 0.8, &"iron")
+	for k3 in 7:                                                                 # seven rows of riven oak
+		for q3 in 9:
+			var o3 := 3 if k3 % 2 == 1 and q3 > 0 else 0
+			bl(-26 + q3 * 6 - o3, fl + 52 - k3, 78 + k3 * 3, -21 + q3 * 6, fl + 54 - k3, 80 + k3 * 3, &"shingle", int(chance(q3, k3, 94) * 4.0))
+	bl(-26, fl + 55, 78, 27, fl + 56, 79, &"doak", 0)
+	bl(24, fl + 37, 75, 24, fl + 38, 88, IRON)
 	bl(22, fl + 25, 86, 26, fl + 32, 90, &"pane", 0)
-	bl(21, fl + 33, 85, 27, fl + 34, 91, &"iron")
-	bl(21, fl + 24, 85, 27, fl + 24, 91, &"iron")
-	bl(24, fl + 34, 88, 24, fl + 37, 88, &"iron")
+	bl(21, fl + 33, 85, 27, fl + 34, 91, IRON)
+	bl(21, fl + 24, 85, 27, fl + 24, 91, IRON)
+	bl(24, fl + 34, 88, 24, fl + 37, 88, IRON)
 	# the bell's rope down the tower to who calls the town together
 	bl(-42, fl + 22, 92, -42, 162, 92, &"rope", 0)
 	bl(-43, fl + 15, 91, -41, fl + 22, 93, &"rug", 0)
 	for y4: int in [fl + 28, 100, 140]:
-		bl(-44, y4, 91, -42, y4 + 1, 93, &"iron")
+		bl(-44, y4, 91, -42, y4 + 1, 93, IRON)
 
 
-## The hearth's flame, the sign of their hall: gold in a madder field.
+## The hearth's flame, the sign of their hall: three tongues of gold, the middle one leaning, over a bar for the hearthstone.
 func _flame(x: int, y: int, z: int) -> void:
-	var half: Array[int] = [5, 5, 4, 4, 5, 5, 4, 4, 3, 2, 2, 1, 1, 0]
-	for k in half.size():
-		var lean := 1 if k > 8 else 0
-		bl(x - half[k] + lean, y + k, z, x + half[k] + lean, y + k, z, &"ochre", 1)
-		if k > 3 and k < 9:
-			bl(x - (8 - k) / 2, y + k, z, x + (8 - k) / 2, y + k, z, &"rpaint", 2)
+	var rows: Array[String] = ["###########", "...........", "...#####...", "..#######..", ".####.####.", ".###...###.", "###.....###", "##...#..###", "#...##...##", "#...###..#.", "....###..#.", ".....##....", ".....###...", "......##...", ".......#..."]
+	for k in rows.size():
+		for q in rows[k].length():
+			if rows[k][q] == "#":
+				bl(x - 5 + q, y + k, z, x - 5 + q, y + k, z, &"ochre", 1)
 
 
 ## Down from the side door, along the wall: by it one is led away.
@@ -716,8 +748,8 @@ func _hall_things() -> void:
 	for k in 3:
 		bl(-36 + k * 4, fl + 5, -63, -35 + k * 4, fl + 7, -63, &"ochre", 1)
 	for k2 in 15:
-		disc(58, -67, 2.6 + absf(float(k2) - 6.0) * 0.32, fl + k2 * 2, fl + 1 + k2 * 2, &"hay", 1 if k2 < 11 else 3)
-	disc(58, -67, 3.6, fl + 11, fl + 13, &"rug", 0)
+		disc(60, -68, 2.2 + absf(float(k2) - 6.0) * 0.24, fl + k2 * 2, fl + 1 + k2 * 2, &"hay", 1 if k2 < 11 else 3)
+	disc(60, -68, 2.9, fl + 11, fl + 13, &"rug", 0)
 	# the right wall: the town's books and rolls, year by year
 	for z2: int in [-26, 2]:
 		var z3 := z2 + 24
@@ -731,20 +763,22 @@ func _hall_things() -> void:
 			while at < z3 - 3:
 				var kind := int(chance(at, shelf2, 97) * 5.0)
 				var g: Array = [[&"rug", 0], [&"rug", 1], [&"belt", 0], [&"linen", 1], [&"dpaint", 1]][kind]
-				bl(68, fl + shelf2, at, 71, fl + shelf2 + (3 if kind == 3 else 4 + at % 2), at + 1, g[0], int(g[1]))
-				at += 2 if chance(at, shelf2, 98) < 0.85 else 4
+				bl(68, fl + shelf2, at, 71, fl + shelf2 + (3 if kind == 3 else 4 + at % 2), at + 2, g[0], int(g[1]))
+				at += 3 if chance(at, shelf2, 98) < 0.85 else 5
 	# the left wall: cloaks on their pegs, a staff left behind; a cask and mugs for afterwards by the door
 	for q in 5:
 		var z4 := -62 + q * 6
-		bl(-72, fl + 27, z4, -70, fl + 28, z4, &"iron")
+		bl(-72, fl + 27, z4, -70, fl + 28, z4, IRON)
 		if q != 3:
 			var cloak: Array = [[&"rug", 1], [&"dpaint", 1], [&"belt", 0], [], [&"rpaint", 0]][q]
 			bl(-72, fl + 10, z4 - 2, -71, fl + 26, z4 + 2, cloak[0], cloak[1])
 			bl(-70, fl + 14, z4 - 1, -70, fl + 25, z4 + 1, cloak[0], cloak[1])
 	bl(-72, fl + 28, -65, -72, fl + 30, -35, &"oak", 0)
 	limb(Vector3(-67, fl, -31), Vector3(-71, fl + 27, -31), 0.7, 0.7, &"freshoak")
-	barrel(-66, fl + 2, 62, 1)
-	bl(-71, fl, 57, -61, fl + 1, 67, &"oak", 0)
+	disc(-68, 62, 4.3, fl + 2, fl + 13, &"wood", 1)
+	for q9: int in [4, 11]:
+		disc(-68, 62, 4.3, fl + q9, fl + q9, IRON)
+	bl(-72, fl, 58, -64, fl + 1, 66, &"oak", 0)
 	bl(-72, fl + 24, 54, -68, fl + 24, 70, &"oak", 1)
 	for m in 4:
 		bl(-71, fl + 25, 55 + m * 4, -69, fl + 27, 57 + m * 4, &"pot", m % 2)
@@ -754,25 +788,25 @@ func _hall_things() -> void:
 	# from the beams: two lanterns, the cloths of the four quarters
 	for z6: int in [-28, 28]:
 		for s3: int in [-1, 1]:
-			bl(s3 * 30, fl + 40, z6, s3 * 30, PLATE - 2, z6, &"iron")
-			bl(s3 * 28, fl + 33, z6 - 2, s3 * 32, fl + 39, z6 + 2, &"pane", 0)
-			bl(s3 * 27, fl + 40, z6 - 3, s3 * 33, fl + 40, z6 + 3, &"iron")
-			bl(s3 * 27, fl + 32, z6 - 3, s3 * 33, fl + 32, z6 + 3, &"iron")
+			bl(s3 * 30, fl + 40, z6, s3 * 30, PLATE - 2, z6, IRON)
+			bl(s3 * 29, fl + 35, z6 - 1, s3 * 31, fl + 39, z6 + 1, &"pane", 0)
+			bl(s3 * 28, fl + 40, z6 - 2, s3 * 32, fl + 40, z6 + 2, IRON)
+			bl(s3 * 28, fl + 34, z6 - 2, s3 * 32, fl + 34, z6 + 2, IRON)
 			var o := 4 * signi(z6)
 			bl(s3 * 10, fl + 53, z6 - o, s3 * 22, PLATE + 41, z6 - o, &"rug", (1 if s3 > 0 else 0) if z6 < 0 else 2)
 			bl(s3 * 10, fl + 53, z6 - o, s3 * 22, fl + 55, z6 - o, &"rug", 2 if z6 < 0 else 0)
 			bl(s3 * 9, PLATE + 41, z6 - o, s3 * 23, PLATE + 42, z6, &"doak", 0)
 	# outside, to the right: a bench to wait on against the arches' pier, a cart's wheel to mend, a trough
-	bl(80, 0, -10, 81, 6, 10, &"oak", 0)
-	bl(80, 7, -14, 88, 8, 14, &"plank", 1)
-	bl(86, 0, -10, 87, 6, 10, &"oak", 0)
+	bl(80, 0, 4, 81, 6, 24, &"oak", 0)
+	bl(80, 7, 0, 88, 8, 28, &"plank", 1)
+	bl(86, 0, 4, 87, 6, 24, &"oak", 0)
 	for a2 in 40:
 		var th := TAU * float(a2) / 40.0
-		bl(80, 13 + int(round(sin(th) * 12.0)), -46 + int(round(cos(th) * 12.0)), 82, 14 + int(round(sin(th) * 12.0)), -45 + int(round(cos(th) * 12.0)), &"oak", 0)
+		bl(80, 13 + int(round(sin(th) * 12.0)), -23 + int(round(cos(th) * 12.0)), 82, 14 + int(round(sin(th) * 12.0)), -22 + int(round(cos(th) * 12.0)), &"oak", 0)
 	for a3 in 4:
 		var th2 := PI * float(a3) / 4.0
-		limb(Vector3(81, 13.0 - sin(th2) * 11.0, -46.0 - cos(th2) * 11.0), Vector3(81, 13.0 + sin(th2) * 11.0, -46.0 + cos(th2) * 11.0), 0.7, 0.7, &"wood")
-	bl(79, 11, -48, 83, 15, -44, &"iron")
+		limb(Vector3(81, 13.0 - sin(th2) * 11.0, -23.0 - cos(th2) * 11.0), Vector3(81, 13.0 + sin(th2) * 11.0, -23.0 + cos(th2) * 11.0), 0.7, 0.7, &"wood")
+	bl(79, 11, -25, 83, 15, -21, IRON)
 
 
 # ------------------------------------------------------------------ steppe riders: the khan's pavilion
@@ -835,7 +869,7 @@ func _ground() -> void:
 			var e := _edge(x, z)
 			if e <= 1.0:
 				bl(x, -6, z, x, -1, z, &"dirt", 1)
-			if e <= -2.0:                                                      # felt underfoot, laid in lengths
+			if e <= -4.5:                                                      # felt underfoot, laid in lengths
 				bl(x, 0, z, x, 0, z, &"daub", int(chance(int(floor(float(x) / 24.0)), int(floor(float(z) / 40.0)), 11) * 3.0))
 	_carpet(0, 50, 17, 23, 0, 1)                                               # carpets over it, from the way in to the step
 	_carpet(-46, 0, 18, 32, 1, 2)
@@ -868,8 +902,8 @@ func _carpet(x: int, z: int, hx: int, hz: int, g: int, edge: int) -> void:
 				i = edge
 			else:
 				var u := posmod(dz + 8, 16) - 8
-				var q := absi(u) + absi(dx)
-				if q == 7 or q == 6:
+				var q := absi(u) / 2 * 2 + absi(dx) / 2 * 2                       # knots two wide
+				if q == 6:
 					i = 3 - g - edge
 				elif q < 4:
 					i = edge
@@ -884,7 +918,19 @@ func _pavilion() -> void:
 	_tent_h.resize(nx * nz)
 	for iz in nz:
 		for ix in nx:
-			_tent_h[ix + nx * iz] = int(round(_tent_top(ix + x0, iz + z0))) if _edge(ix + x0, iz + z0) <= 7.0 else -1
+			var bx := float(ix / 2 * 2 + x0) + 0.5                              # in squares of two, two high: cloth enough, a third of the triangles
+			var bz := float(iz / 2 * 2 + z0) + 0.5
+			_tent_h[ix + nx * iz] = int(round(_tent_top(bx, bz) * 0.5)) * 2 if _edge(bx, bz) <= 7.0 else -1
+	var lower := PackedInt32Array()                                            # its lower side in squares of eight, seen only from the shade
+	lower.resize((nx / 8 + 1) * (nz / 8 + 1))
+	for qz in nz / 8 + 1:
+		for qx in nx / 8 + 1:
+			var least := 999
+			for jz2 in range(maxi(qz * 8 - 1, 0), mini(qz * 8 + 9, nz)):
+				for jx2 in range(maxi(qx * 8 - 1, 0), mini(qx * 8 + 9, nx)):
+					if _tent_h[jx2 + nx * jz2] >= 0:
+						least = mini(least, _tent_h[jx2 + nx * jz2])
+			lower[qx + (nx / 8 + 1) * qz] = least
 	for iz2 in nz:
 		for ix2 in nx:
 			var top := _tent_h[ix2 + nx * iz2]
@@ -893,12 +939,8 @@ func _pavilion() -> void:
 			var x := ix2 + x0
 			var z := iz2 + z0
 			var e := _edge(x, z)
-			var low := top
-			for n: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				var jx := ix2 + n.x
-				var jz := iz2 + n.y
-				if jx >= 0 and jz >= 0 and jx < nx and jz < nz and _tent_h[jx + nx * jz] >= 0:
-					low = mini(low, _tent_h[jx + nx * jz])
+			var low := lower[ix2 / 8 + (nx / 8 + 1) * (iz2 / 8)]
+			var e4 := _edge(float(absi(x) / 4 * 4 + 2), float(absi(z + 7) / 4 * 4 + 2) - 7.5)       # walls and hem turn their corners in posts a hand wide
 			# which mast this length of cloth hangs from, and which length it is
 			var near := 0
 			var far := INF
@@ -925,22 +967,19 @@ func _pavilion() -> void:
 					g = &"rug"
 					i = 2
 			bl(x, low - 1, z, x, top, z, g, i)
-			if e > 6.0 and not (z > 70 and absi(x) < 30) and not (x < -80 and absi(z - SIDE_Z) < 14):       # the hem, cut in tongues
-				var tongue := int(4.0 * sqrt(maxf(1.0 - pow((fposmod(round_at, 14.0) - 7.0) / 7.0, 2.0), 0.0)))
-				bl(x, top - 3 - tongue, z, x, top - 1, z, &"rug", 1 if posmod(int(floor(round_at / 14.0)), 2) == 0 else 2)
-			if e > -3.0 and e <= 0.0:                                             # the walls, in lengths, a hide skirt at the foot
+			if e4 > 5.0 and not (z > 70 and absi(x) < 30) and not (x < -80 and absi(z - SIDE_Z) < 14):       # the hem, cut in tongues
+				var tongue := int(4.0 * sqrt(maxf(1.0 - pow((fposmod(floor(round_at / 3.0) * 3.0, 14.0) - 7.0) / 7.0, 2.0), 0.0)))
+				bl(x, top - 3 - tongue, z, x, low - 1, z, &"rug", 1 if posmod(int(floor(round_at / 14.0)), 2) == 0 else 2)
+			if e4 > -4.0 and e4 <= 0.0:                                             # the walls, in lengths, a hide skirt at the foot
 				var panel := int(floor(round_at / 22.0))
-				var fold := posmod(int(floor(round_at)), 11) < 3
-				if e > -1.0 and not fold:
-					continue
-				bl(x, -4, z, x, top - 1, z, &"canvas", [1, 0, 1, 2][posmod(panel, 4)])
+				bl(x, -4, z, x, low - 1, z, &"canvas", [1, 0, 1, 2][posmod(panel, 4)])
 				bl(x, -2, z, x, 7, z, &"belt", posmod(panel, 2))
 				bl(x, 8, z, x, 8, z, &"rope", 0)
 				bl(x, 31, z, x, 32, z, &"rug", 1)
 				var du := absf(fposmod(round_at, 22.0) - 11.0)
 				for y in range(13, 28):
 					var q2 := du + absf(float(y) - 20.0)
-					if q2 <= 7.0:
+					if q2 <= 7.0 and posmod(panel, 2) == 0:
 						bl(x, y, z, x, y, z, &"rug", 0 if q2 > 3.0 else 2)
 
 
@@ -969,13 +1008,15 @@ func _crown() -> void:
 		limb(Vector3(s * 5, CROWN + 3, -11), Vector3(s * 5, CROWN + 10, -11), 0.8, 0.8, &"wood")
 
 
-## A horse's tail bound under a ring, thinning to its end, stirred to one side.
-func _horse_tail(x: int, y: int, z: int, long: int, r: float, g: StringName, i := 0) -> void:
-	disc(x, z, r * 0.8, y, y + 1, &"rpaint", 0)
-	for k in long:
-		var t := float(k) / float(long)
-		var wide := r * (0.62 + 0.9 * t - 1.35 * t * t)
-		disc(x + int(t * t * 3.0), z, maxf(wide, 0.9), y - 1 - k, y - 1 - k, g, i)
+## A horse's tail bound under a ring: strands side by side, each its own length, the middle ones longest.
+func _horse_tail(x: int, y: int, z: int, long: int, half: int, g: StringName, i := 0) -> void:
+	disc(x, z, 3.4, y, y + 1, &"rpaint", 0)
+	bl(x - half + 1, y - 5, z - 2, x + half - 1, y - 1, z + 2, g, i)
+	for q in range(-half, half + 1, 3):
+		var len := int(float(long) * (1.0 - 0.45 * pow(float(q + 1) / float(half + 1), 2.0)) - chance(q, x, z + y) * 7.0)
+		var thick := 3 if absi(q + 1) < half - 1 else 2
+		bl(x + q, y - len * 3 / 5, z - thick, x + mini(q + 2, half), y - 4, z + thick, g, i + posmod((q + half) / 3, 2))
+		bl(x + q, y - len, z - thick + 1, x + mini(q + 2, half), y - len * 3 / 5, z + thick - 2, g, i + posmod((q + half) / 3, 2))
 
 
 func _masts() -> void:
@@ -985,10 +1026,12 @@ func _masts() -> void:
 		var z := int(m.z)
 		var tip := int(m.y) + (18 if k < 2 else 30)
 		disc(x, z, 5.4, 0, 2, &"stone", 1)
-		limb(Vector3(x, 0, z), Vector3(x, tip, z), 2.9, 1.8, &"rpaint", 0)
+		bl(x - 3, 0, z - 3, x + 3, 40, z + 3, &"rpaint", 0)
+		bl(x - 2, 41, z - 2, x + 2, tip, z + 2, &"rpaint", 0)
 		for y in range(12, int(m.y) - 8, 22):                                       # bound with rope, ringed with gold
-			disc(x, z, 3.7, y, y + 2, &"rope", 0)
-			disc(x, z, 3.5, y + 8, y + 9, &"ochre", 1)
+			var o := 3 if y < 41 else 2
+			bl(x - o - 1, y, z - o - 1, x + o + 1, y + 2, z + o + 1, &"rope", 0)
+			bl(x - o, y + 8, z - o, x + o, y + 9, z + o, &"ochre", 1)
 		disc(x, z, 4.6, int(m.y) - 1, int(m.y) + 2, &"rope", 1)
 		disc(x, z, 2.8, tip, tip + 2, &"ochre", 1)
 		bl(x, tip + 3, z, x, tip + 8, z, &"ochre", 0)
@@ -997,7 +1040,7 @@ func _masts() -> void:
 				var up := tip - 2 - q / 5 + int(round(1.6 * sin(float(q) * 0.42)))
 				bl(x + 2 + q, up - 6 + q / 4, z, x + 2 + q, up - q / 6, z, &"rug", 1 if q < 14 else 2)
 		else:
-			_horse_tail(x, tip - 2, z, 22, 5.0, &"linen", 1)
+			_horse_tail(x, tip - 2, z, 26, 5, &"linen", 1)
 	# guy ropes from the eaves to their pegs
 	for s: int in [-1, 1]:
 		for v: Array in [[Vector3(90, EAVE - 1, -44), Vector3(110, 0, -52)], [Vector3(91, EAVE - 1, -12), Vector3(111, 0, -12)], [Vector3(90, EAVE - 1, 46), Vector3(110, 0, 54)],
@@ -1007,7 +1050,7 @@ func _masts() -> void:
 			a.x *= float(s)
 			b.x *= float(s)
 			limb(a, b, 0.4, 0.4, &"rope", 0)
-			limb(b + Vector3(0, -4, 0), b + Vector3(signf(b.x - a.x) * 1.0, 5, 0), 0.9, 0.9, &"wood", 0)
+			bl(int(b.x) - 1, -4, int(b.z) - 1, int(b.x) + 1, 5, int(b.z) + 1, &"wood", 0)
 
 
 ## The way in, the side way, and four eyes where the cloth is rolled up from its lattice for light.
@@ -1037,16 +1080,16 @@ func _openings() -> void:
 		cut(wx - 4, 14, v.y - 10, wx + 4, 32, v.y + 10)
 		for u in range(-10, 11):
 			for y2 in range(14, 33):
-				if posmod(u + y2, 8) == 0:
+				if posmod(u + y2, 10) < 2:
 					bl(wx - v.x * 2, y2, v.y + u, wx - v.x * 2, y2, v.y + u, &"rpaint", 2)
-				if posmod(u - y2, 8) == 0:
+				if posmod(u - y2, 10) < 2:
 					bl(wx - v.x, y2, v.y + u, wx - v.x, y2, v.y + u, &"rpaint", 0)
 		for edge: int in [-11, 11]:
 			bl(wx - v.x * 3, 12, v.y + edge, wx, 34, v.y + edge, &"wood", 1)
 		bl(wx - v.x * 3, 12, v.y - 11, wx, 13, v.y + 11, &"wood", 1)
-		limb(Vector3(wx, 33, v.y - 11), Vector3(wx, 33, v.y + 11), 1.9, 1.9, &"canvas", 1)
+		bl(wx - 2, 32, v.y - 12, wx + 2, 35, v.y + 12, &"canvas", 1)
 		for t: int in [-6, 6]:
-			bl(wx - 2, 31, v.y + t, wx + 2, 35, v.y + t, &"rope", 1)
+			bl(wx - 2, 32, v.y + t, wx + 2, 35, v.y + t + 1, &"rope", 1)
 
 
 ## The cloth before the door on two painted poles.
@@ -1055,7 +1098,7 @@ func _awning() -> void:
 		var t := float(z - 74) / 34.0
 		for x in range(-30, 31):
 			var q := absf(float(x)) / 30.0
-			var y := int(round(46.0 - 3.0 * t - 6.0 * sin(t * PI) * 0.6 - 5.0 * q * q * (0.4 + t * 0.6)))
+			var y := int(round((46.0 - 3.0 * t - 3.6 * sin(t * PI) - 5.0 * q * q * (0.4 + t * 0.6)) * 0.5)) * 2
 			var g := 0 if absi(x) > 26 or z > 104 else -1
 			if g == 0:
 				bl(x, y - 1, z, x, y, z, &"rug", 0)
@@ -1064,7 +1107,7 @@ func _awning() -> void:
 			if z == 108:
 				bl(x, y - 3 - (2 if posmod(x + 30, 10) in [3, 4, 5, 6] else 0), z, x, y - 2, z, &"rug", 2)
 	for s: int in [-1, 1]:
-		limb(Vector3(s * 25, -3, 106), Vector3(s * 25, 48, 106), 1.8, 1.5, &"rpaint", 0)
+		bl(s * 24, -3, 105, s * 26, 48, 107, &"rpaint", 0)
 		for y2: int in [10, 26]:
 			disc(s * 25, 106, 2.6, y2, y2 + 1, &"ochre", 1)
 		disc(s * 25, 106, 2.4, 47, 50, &"ochre", 0)
@@ -1097,22 +1140,20 @@ func _forecourt() -> void:
 			var x3 := s2 * 52
 			var z3 := 92 + k * 16
 			var tip := 92 + int(chance(k, s2, 54) * 7.0) - k * 5
-			for c in 6:
-				var th2 := TAU * float(c) / 6.0
-				bl(x3 + int(cos(th2) * 4.0) - 1, -3, z3 + int(sin(th2) * 4.0) - 1, x3 + int(cos(th2) * 4.0) + 1, 2 + c % 2, z3 + int(sin(th2) * 4.0) + 1, &"stone", c)
-			limb(Vector3(x3, -4, z3), Vector3(x3, tip, z3), 1.5, 1.1, &"wood", 0)
+			bl(x3 - 4, -3, z3 - 3, x3 + 1, 3, z3 + 4, &"stone", k)
+			bl(x3 + 2, -3, z3 - 4, x3 + 5, 1, z3 + 2, &"stone", k + 1)
+			bl(x3 - 1, -4, z3 - 1, x3 + 1, tip, z3 + 1, &"wood", 0)
 			for y: int in [20, 44]:
 				disc(x3, z3, 2.2, y, y + 2, &"rpaint", 0)
-			_horse_tail(x3, tip - 6, z3, 30, 4.4, [&"char", &"belt", &"char", &"linen"][k], [0, 0, 1, 1][k])
-			disc(x3, z3, 2.4, tip - 1, tip, &"ochre", 1)                              # a bronze flame between two horns
-			bl(x3, tip + 1, z3, x3, tip + 9, z3, &"ochre", 0)
-			for q2: int in [-1, 1]:
-				bl(x3 + q2, tip + 1, z3, x3 + q2 * 3, tip + 1, z3, &"ochre", 1)
-				bl(x3 + q2 * 3, tip + 1, z3, x3 + q2 * 3, tip + 5, z3, &"ochre", 1)
+			_horse_tail(x3, tip - 5, z3, 42, 4, [&"char", &"belt", &"char", &"linen"][k], [0, 0, 1, 1][k])
+			disc(x3, z3, 2.4, tip - 1, tip, &"ochre", 1)                              # a bronze leaf on it
+			for q2 in 9:
+				var leaf: int = [0, 1, 2, 2, 2, 1, 1, 0, 0][q2]
+				bl(x3 - leaf, tip + 1 + q2, z3, x3 + leaf, tip + 1 + q2, z3, &"ochre", 0)
 	# to the right a rail for the guests' saddles
 	for x4: int in [64, 92]:
-		limb(Vector3(x4, -4, 112), Vector3(x4, 17, 112), 1.4, 1.4, &"wood", 0)
-	limb(Vector3(61, 17, 112), Vector3(95, 17, 112), 1.4, 1.4, &"wood", 1)
+		bl(x4 - 1, -4, 111, x4 + 1, 16, 113, &"wood", 0)
+	bl(60, 16, 111, 96, 18, 113, &"wood", 1)
 	_guest_saddle(71, 19, 112, 0)
 	_guest_saddle(85, 19, 112, 1)
 
@@ -1126,7 +1167,7 @@ func _guest_saddle(x: int, y: int, z: int, i: int) -> void:
 	bl(x + 4, y + 1, z - 2, x + 5, y + 4, z + 2, &"rpaint", 0)
 	for s: int in [-1, 1]:
 		bl(x, y - 9, z + s * 5, x, y, z + s * 5, &"belt", 1)
-		bl(x - 1, y - 11, z + s * 5, x + 1, y - 9, z + s * 5, &"iron")
+		bl(x - 1, y - 11, z + s * 5, x + 1, y - 9, z + s * 5, IRON)
 
 
 func _khan_things() -> void:
@@ -1154,9 +1195,9 @@ func _khan_things() -> void:
 			n += 1
 	# behind the khan, before his mast: the great hanging on its beam, a ram's skull over it
 	for sx: int in [-1, 1]:
-		limb(Vector3(sx * 27, 0, -66), Vector3(sx * 27, 52, -66), 1.7, 1.5, &"rpaint", 0)
+		bl(sx * 27 - 1, 0, -67, sx * 27 + 1, 52, -65, &"rpaint", 0)
 		disc(sx * 27, -66, 2.6, 52, 54, &"ochre", 1)
-	limb(Vector3(-30, 49, -66), Vector3(30, 49, -66), 1.4, 1.4, &"rpaint", 2)
+	bl(-31, 48, -67, 31, 50, -65, &"rpaint", 2)
 	bl(-23, 14, -66, 23, 49, -66, &"rug", 2)
 	bl(-21, 16, -65, 21, 47, -65, &"rug", 1)
 	bl(-18, 19, -64, 18, 44, -64, &"rug", 0)
@@ -1185,8 +1226,8 @@ func _khan_things() -> void:
 		limb(Vector3(int(r2[0]), int(r2[1]) + 1, -66), Vector3(int(r2[0]), int(r2[1]) + 1, -66), 2.0, 2.0, &"rug", posmod(int(r2[2]) + 2, 3))
 	# left: the tallies, knotted cords on a rail, a cord a year
 	for z2: int in [-58, -26]:
-		limb(Vector3(-74, 0, z2), Vector3(-74, 32, z2), 1.3, 1.2, &"wood", 0)
-	limb(Vector3(-74, 31, -60), Vector3(-74, 31, -24), 1.2, 1.2, &"wood", 2)
+		bl(-75, 0, z2 - 1, -73, 32, z2 + 1, &"wood", 0)
+	bl(-75, 30, -61, -73, 32, -23, &"wood", 2)
 	for k3 in 13:
 		var z3 := -55 + k3 * 2 + k3 / 5
 		var low := 7 + int(chance(k3, 3, 55) * 12.0)
@@ -1196,7 +1237,7 @@ func _khan_things() -> void:
 			bl(-75, low + 2 + k4 * 5 + k3 % 3, z3, -73, low + 3 + k4 * 5 + k3 % 3, z3, &"rug" if k3 % 3 else &"rope", hue)
 	# right: first milk in its skin on three legs, bowls on a low board
 	for v: Vector2 in [Vector2(-6, 5), Vector2(6, 5), Vector2(0, -7)]:
-		limb(Vector3(76 + v.x, 0, -46 + v.y), Vector3(76 - v.x * 0.1, 39, -46 - v.y * 0.1), 1.1, 1.0, &"wood", 0)
+		knee(Vector3(76 + v.x, 0, -46 + v.y), Vector3(76 - v.x * 0.1, 39, -46 - v.y * 0.1), 1, &"wood", 0)
 	for y3 in range(13, 31):
 		disc(76, -46, 5.6 * sqrt(maxf(1.0 - pow(absf(float(y3) - 19.0) / 12.0, 2.0), 0.04)), y3, y3, &"belt", 0 if y3 < 28 else 1)
 	bl(76, 30, -46, 76, 38, -46, &"rope", 0)
@@ -1205,23 +1246,23 @@ func _khan_things() -> void:
 	for b: Vector2i in [Vector2i(73, -23), Vector2i(79, -20), Vector2i(74, -17)]:
 		disc(b.x, b.y, 1.9, 7, 8, &"linen", 0)
 	# along the walls: a saddle on its rail, shields taken and given, a drum
-	limb(Vector3(80, 0, 14), Vector3(80, 15, 14), 1.3, 1.3, &"wood", 0)
-	limb(Vector3(80, 0, 34), Vector3(80, 15, 34), 1.3, 1.3, &"wood", 0)
-	limb(Vector3(80, 15, 12), Vector3(80, 15, 36), 1.3, 1.3, &"wood", 0)
+	bl(79, 0, 13, 81, 15, 15, &"wood", 0)
+	bl(79, 0, 33, 81, 15, 35, &"wood", 0)
+	bl(79, 14, 11, 81, 16, 37, &"wood", 0)
 	bl(75, 9, 19, 85, 17, 29, &"rug", 1)
 	bl(76, 18, 19, 84, 19, 29, &"belt", 0)
 	bl(78, 20, 18, 82, 24, 19, &"rpaint", 0)
 	bl(78, 20, 28, 82, 22, 29, &"rpaint", 0)
-	disc(-78, 56, 8.0, 1, 12, &"rpaint", 1)
-	disc(-78, 56, 8.4, 11, 12, &"rope", 0)
-	disc(-78, 56, 7.4, 13, 13, &"linen", 0)
-	limb(Vector3(-83, 14, 53), Vector3(-74, 14, 58), 0.6, 0.6, &"wood", 2)
+	disc(-75, 52, 8.0, 1, 12, &"rpaint", 1)
+	disc(-75, 52, 8.4, 11, 12, &"rope", 0)
+	disc(-75, 52, 7.4, 13, 13, &"linen", 0)
+	limb(Vector3(-80, 14, 49), Vector3(-71, 14, 54), 0.6, 0.6, &"wood", 2)
 	chest(76, 1, 58, 5, 9)
 	bl(71, 12, 51, 81, 14, 65, &"rug", 2)
 	# lamps of horn on the masts and at the way in
 	for s4: int in [-1, 1]:
-		limb(Vector3(s4 * 70, 40, -6), Vector3(s4 * 60, 42, -6), 0.8, 0.8, &"iron")
-		bl(s4 * 60, 38, -6, s4 * 60, 41, -6, &"iron")
-		bl(s4 * 58, 32, -8, s4 * 62, 37, -4, &"pane", 0)
-		bl(s4 * 57, 38, -9, s4 * 63, 38, -3, &"iron")
-		bl(s4 * 57, 31, -9, s4 * 63, 31, -3, &"iron")
+		limb(Vector3(s4 * 71, 40, -4), Vector3(s4 * 71, 42, 6), 0.8, 0.8, IRON)      # over the masts' own strip, not over the floor
+		bl(s4 * 71, 38, 6, s4 * 71, 41, 6, IRON)
+		bl(s4 * 70, 33, 5, s4 * 72, 37, 7, &"pane", 0)
+		bl(s4 * 69, 38, 4, s4 * 73, 38, 8, IRON)
+		bl(s4 * 69, 32, 4, s4 * 73, 32, 8, IRON)
