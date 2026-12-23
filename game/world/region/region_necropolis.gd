@@ -15,6 +15,7 @@ const MIN_CELLS := 90                  # a smaller patch is only grass (0.036 sq
 const NODE_M := 10.0                   # the way is sought on this one
 const STEP_M := 6.0
 const WIDTH_M := 4.0
+const MIN_GRAVES := 30                 # with less room than this for them a plain is left to the grass
 const CLEAR_M := 3.0
 const WAY_MIN_M := 110.0
 const WAY_MAX_M := 420.0
@@ -23,6 +24,8 @@ const ROW_STEEP := 0.22
 const ENT := 7600                      # RealmRng entity of its draws
 const STREAM := 0x010B                 # RealmRng.STREAM_WG_POI
 const Poi := preload("res://world/pois/setpieces/poi_setpiece_plan.gd")
+const GraveProps := preload("res://world/structures/grave_props.gd")
+const PLOT_M := 48.0                   # its stones are sites of this size, each built with the block that holds it
 
 
 static func _d(s: int, key: int, n: int) -> float:
@@ -40,6 +43,64 @@ static func plan_into(design: RegionDesign) -> void:
 			if not f.is_empty():
 				out.append(f)
 	design.necropolis = out
+
+
+## The stones of all fields as sites (RegionSites' format; pieces of GraveProps), a plot of ground each. They change no ground: no
+## pads, and only what stands wide keeps the plants off, the grass comes up between the graves.
+static func sites_of(design: RegionDesign) -> Array:
+	var out: Array = []
+	for no in design.necropolis.size():
+		var f: Dictionary = design.necropolis[no]
+		var plots := {}                        # plot -> [parts, circles]
+		var put := func(kind: String, p: Vector2, yaw: float, y: float, wide: float) -> void:
+			var k := Vector2i((p / PLOT_M).floor())
+			if not plots.has(k):
+				plots[k] = [[], []]
+			var parts: Array = plots[k][0]
+			parts.append({"id": "necropolis_%d_%d_%d_%d" % [no, k.x, k.y, parts.size()], "kind": "prop", "type": kind, "pos": p, "rot": 0, "yaw": yaw, "seed": 1, "y": y})
+			if wide > 0.0:
+				(plots[k][1] as Array).append(Vector3(p.x, p.y, wide))
+		var st: Dictionary = f["stela"]
+		put.call("stela_great", st["pos"], st["yaw"], _low(design, st["pos"], 1.6) + 0.1, 2.8)
+		for t: Dictionary in f["tombs"]:
+			put.call("tomb_%d" % int(float(t["broken"]) > 0.65), t["pos"], t["yaw"], design.sample_height(t["pos"].x, t["pos"].y), 3.8)
+		for b: Dictionary in f["barrows"]:
+			var way: PackedVector2Array = f["way"]["pts"]                     # its door looks to the way
+			var near := way[0]
+			for q in way:
+				if q.distance_to(b["pos"]) < near.distance_to(b["pos"]):
+					near = q
+			var to: Vector2 = near - (b["pos"] as Vector2)
+			put.call("barrow_%d" % GraveProps.BARROW_R.find(b["r"]), b["pos"], atan2(to.x, to.y), _low(design, b["pos"], float(b["r"])) + 0.35, float(b["r"]) + 0.2)
+		for sn: Dictionary in f["stones"]:
+			put.call("menhir_%d" % clampi(int((float(sn["height"]) - 4.0) / 0.7), 0, 2), sn["pos"], sn["yaw"], _low(design, sn["pos"], 0.8) + 0.1, 1.1)
+		for ri in (f["rows"] as Array).size():
+			var r: Dictionary = f["rows"][ri]
+			for k2 in int(r["n"]):
+				var draw := no * 65536 + ri * 64 + k2
+				if _d(design.seed_val, 20, draw) < 0.13:
+					continue                       # a gap: gone, or never filled
+				var p2: Vector2 = (r["pos"] as Vector2) + (r["dir"] as Vector2) * float(r["length"]) * ((float(k2) + 0.5) / float(r["n"]) - 0.5)
+				var face: Vector2 = r["face"]
+				put.call("grave_%d" % mini(int(_d(design.seed_val, 21, draw) * 8.0), 7), p2, atan2(face.x, face.y) + 0.2 * (_d(design.seed_val, 22, draw) - 0.5), design.sample_height(p2.x, p2.y), 0.0)
+		var keys: Array = plots.keys()
+		keys.sort()
+		for k3: Vector2i in keys:
+			var c := (Vector2(k3) + Vector2(0.5, 0.5)) * PLOT_M
+			var half := Vector2(PLOT_M, PLOT_M) * 0.5
+			out.append({"id": "necropolis_%d_%d_%d" % [no, k3.x, k3.y], "kind": "necropolis", "pos": c, "rot": 0, "seed": design.seed_val, "y": design.sample_height(c.x, c.y), "half": half, "local_half": half,
+				"parts": plots[k3][0], "hedge": PackedVector2Array(), "posts": PackedVector2Array(), "gate": c, "door": c, "track": PackedVector2Array(), "keep_rects": [], "keep_clear": plots[k3][1],
+				"pads": PackedFloat64Array(), "road": "", "biome": BIOME, "extras": {}})
+	return out
+
+
+## The lowest ground within `r` of p.
+static func _low(design: RegionDesign, p: Vector2, r: float) -> float:
+	var y := design.sample_height(p.x, p.y)
+	for k in 8:
+		var q := p + Vector2.from_angle(TAU * float(k) / 8.0) * r
+		y = minf(y, design.sample_height(q.x, q.y))
+	return y
 
 
 ## Metres from the edge of a field's way, negative on it.
@@ -90,6 +151,8 @@ static func _free(design: RegionDesign, segs: Dictionary, p: Vector2, r: float, 
 	if Poi._road_dist(segs, p) < r + 5.0:
 		return false
 	for st: Dictionary in design.sites:
+		if String(st.get("kind", "")) == "necropolis":
+			continue                           # its own stones
 		var half: Vector2 = st.get("half", Vector2(8, 8))
 		if p.distance_to(st["pos"]) < half.length() + r + 4.0:
 			return false
@@ -100,7 +163,6 @@ static func _free(design: RegionDesign, segs: Dictionary, p: Vector2, r: float, 
 
 
 static func _field(design: RegionDesign, cells: Array, segs: Dictionary, no: int) -> Dictionary:
-	var s := design.seed_val
 	var inside := {}
 	for c: Vector2i in cells:
 		inside[c] = true
@@ -119,26 +181,35 @@ static func _field(design: RegionDesign, cells: Array, segs: Dictionary, no: int
 	for c3 in deep:
 		tops.append([design.sample_height(c3.x * CELL_M, c3.y * CELL_M), c3])
 	tops.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) > float(b[0]) or (float(a[0]) == float(b[0]) and (a[1] as Vector2i) < (b[1] as Vector2i)))
-	var way := PackedVector2Array()
-	var stela := Vector2.ZERO
-	var tried := 0
+	var best := {}                             # the seat from which most graves find room, of a few far apart
+	var most := MIN_GRAVES - 1
+	var tried: Array[Vector2] = []
 	for t: Array in tops:
 		var at := Vector2(t[1]) * CELL_M
-		if not _free(design, segs, at, 5.0, ROW_STEEP):
+		if tried.any(func(q: Vector2) -> bool: return q.distance_to(at) < 110.0) or not _free(design, segs, at, 5.0, ROW_STEEP):
 			continue
-		tried += 1
-		way = _way(design, inside, rim, segs, at)
+		tried.append(at)
+		var way := _way(design, inside, rim, segs, at)
 		if way.size() > 3:
-			stela = at
+			var f := _layout(design, inside, tops, segs, no, way, at)
+			var n := 0
+			for rw: Dictionary in f["rows"]:
+				n += int(rw["n"])
+			if n > most and (f["barrows"] as Array).size() >= 3 and not (f["tombs"] as Array).is_empty():
+				most = n
+				best = f
+		if tried.size() >= 5 or most >= 110:
 			break
-		if tried >= 12:
-			return {}
-	if way.size() <= 3:
-		return {}
+	return best
+
+
+## What stands along one way: the field, whole.
+static func _layout(design: RegionDesign, inside: Dictionary, tops: Array, segs: Dictionary, no: int, way: PackedVector2Array, stela: Vector2) -> Dictionary:
+	var s := design.seed_val
 	var f := {"way": {"pts": way, "width": WIDTH_M}}
 	var last := way[way.size() - 1]
 	var into := (last - way[way.size() - 3]).normalized()
-	f["stela"] = {"pos": stela, "yaw": atan2(-into.x, -into.y), "height": 7.0 + 2.5 * _d(s, 1, no)}
+	f["stela"] = {"pos": stela, "yaw": atan2(-into.x, -into.y), "height": 8.6}
 	var taken: Array[Vector3] = [Vector3(stela.x, stela.y, 6.0)]          # circles: x, z, radius
 	var clear := func(p: Vector2, r: float) -> bool:
 		for q in taken:
@@ -157,7 +228,7 @@ static func _field(design: RegionDesign, cells: Array, segs: Dictionary, no: int
 			var side := -1.0 if _d(s, 3, no * 64 + k * 16 + t2) < 0.5 else 1.0
 			var nrm := Vector2(-tg.y, tg.x) * side
 			var p := way[i] + nrm * (9.5 + 3.0 * _d(s, 4, no * 64 + k * 16 + t2))
-			if here.call(p) and clear.call(p, 5.0) and way_m(f, p) > 5.5 and _free(design, segs, p, 4.5, ROW_STEEP):
+			if here.call(p) and clear.call(p, 5.0) and way_m(f, p) > 5.5 and _free(design, segs, p, 4.5, 0.09):
 				tombs.append({"pos": p, "yaw": atan2(-nrm.x, -nrm.y), "broken": 0.35 + 0.6 * _d(s, 5, no * 64 + k)})
 				taken.append(Vector3(p.x, p.y, 6.0))
 				break
@@ -171,10 +242,10 @@ static func _field(design: RegionDesign, cells: Array, segs: Dictionary, no: int
 		var i2 := clampi(int(pow(_d(s, 6, no * 256 + k2), 0.75) * float(way.size())), 1, way.size() - 2)
 		var tg2 := (way[i2 + 1] - way[i2 - 1]).normalized()
 		var side2 := -1.0 if _d(s, 7, no * 256 + k2) < 0.5 else 1.0
-		var r2 := 4.5 + 4.5 * _d(s, 8, no * 256 + k2)
+		var r2: float = GraveProps.BARROW_R[clampi(int(3.0 * pow(_d(s, 8, no * 256 + k2), 1.4)), 0, 2)]
 		var p2 := way[i2] + Vector2(-tg2.y, tg2.x) * side2 * (r2 + 12.0 + 48.0 * _d(s, 9, no * 256 + k2)) + tg2 * 10.0 * (_d(s, 10, no * 256 + k2) - 0.5)
-		if here.call(p2) and clear.call(p2, r2 + 2.5) and way_m(f, p2) > r2 + 3.0 and _free(design, segs, p2, r2, 0.2):
-			barrows.append({"pos": p2, "r": r2, "h": r2 * (0.3 + 0.1 * _d(s, 11, no * 256 + k2))})
+		if here.call(p2) and clear.call(p2, r2 + 2.5) and way_m(f, p2) > r2 + 3.0 and _free(design, segs, p2, r2, 0.11):
+			barrows.append({"pos": p2, "r": r2, "h": r2 * 0.35})
 			taken.append(Vector3(p2.x, p2.y, r2 + 1.0))
 	f["barrows"] = barrows
 	# ---- rows of graves beside the way, broken off where the ground or something else stops them
@@ -212,7 +283,7 @@ static func _field(design: RegionDesign, cells: Array, segs: Dictionary, no: int
 		for st: Dictionary in stones:
 			far = far and p3.distance_to(st["pos"]) > 90.0
 		if far and clear.call(p3, 3.0) and _free(design, segs, p3, 3.0, 0.3) and _is_top(design, p3):
-			stones.append({"pos": p3, "yaw": TAU * _d(s, 16, no * 8 + stones.size()), "height": 4.0 + 2.5 * _d(s, 17, no * 8 + stones.size())})
+			stones.append({"pos": p3, "yaw": TAU * _d(s, 16, no * 8 + stones.size()), "height": 4.0 + 2.1 * _d(s, 17, no * 8 + stones.size())})
 			taken.append(Vector3(p3.x, p3.y, 3.0))
 	f["stones"] = stones
 	var box := Rect2(stela, Vector2.ZERO)
@@ -252,7 +323,7 @@ static func _way(design: RegionDesign, inside: Dictionary, rim: Array[Vector2i],
 		var e := Vector2(c) * CELL_M
 		var d := e.distance_to(stela)
 		if d >= WAY_MIN_M and d <= WAY_MAX_M:
-			goal[Vector2i((e / NODE_M).round())] = minf(Poi._road_dist(segs, e), 150.0) * 1.5 + absf(d - 220.0) * 0.4
+			goal[Vector2i((e / NODE_M).round())] = minf(Poi._road_dist(segs, e), 150.0) * 1.5 + maxf(240.0 - d, 0.0) * 1.8
 	if goal.is_empty():
 		return PackedVector2Array()
 	var start := Vector2i((stela / NODE_M).round())

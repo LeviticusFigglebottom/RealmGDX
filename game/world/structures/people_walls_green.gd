@@ -35,6 +35,10 @@ func beam(a: Vector3, b: Vector3, r: float, g: StringName, i := 0, r1 := -1.0) -
 		var t := float(k) / float(n)
 		var c := Vector3i(a.lerp(b, t).round())
 		var q := (r if r1 < 0.0 else lerpf(r, r1, t)) + 0.35
+		if q < 2.3:                                                   # thin ones are square: flat sides, few triangles
+			var o := 0 if q < 1.3 else 1
+			bar(c.x - o, c.y - o, c.z - o, c.x + maxi(o, 1), c.y + maxi(o, 1), c.z + maxi(o, 1), g, i)
+			continue
 		var m := int(q)
 		for u in range(-m, m + 1):
 			var s := int(sqrt(q * q - float(u * u)))
@@ -54,12 +58,28 @@ func bough(pts: Array, r0: float, r1: float, g: StringName, i := 0) -> void:
 
 
 func ball(x: float, y: float, z: float, rx: float, ry: float, rz: float, g: StringName, i := 0) -> void:
-	for dy in range(-int(ry), int(ry) + 1):
-		for dz in range(-int(rz), int(rz) + 1):
-			var q := 1.0 - pow(float(dy) / (ry + 0.35), 2.0) - pow(float(dz) / (rz + 0.35), 2.0)
-			if q > 0.0:
-				var s := int(sqrt(q) * (rx + 0.35))
-				bar(int(x) - s, int(y) + dy, int(z) + dz, int(x) + s, int(y) + dy, int(z) + dz, g, i)
+	if g == &"leaf" and minf(rx, rz) >= 5.0:                          # leaf grows in tufts two thick
+		var at := Vector3i(int(x) / 2 * 2, int(y) / 2 * 2, int(z) / 2 * 2)
+		for dy in range(-int(ry * 0.5) - 1, int(ry * 0.5) + 1):
+			for dz in range(-int(rz * 0.5) - 1, int(rz * 0.5) + 1):
+				var q := 1.0 - pow(float(dy * 2 + 1) / (ry + 0.6), 2.0) - pow(float(dz * 2 + 1) / (rz + 0.6), 2.0)
+				if q > 0.0:
+					var s := int(sqrt(q) * (rx + 0.6) * 0.5 + 0.5) * 2
+					bar(at.x - s, at.y + dy * 2, at.z + dz * 2, at.x + s - 1, at.y + dy * 2 + 1, at.z + dz * 2 + 1, g, i)
+		return
+	for dy2 in range(-int(ry), int(ry) + 1):
+		for dz2 in range(-int(rz), int(rz) + 1):
+			var q2 := 1.0 - pow(float(dy2) / (ry + 0.35), 2.0) - pow(float(dz2) / (rz + 0.35), 2.0)
+			if q2 > 0.0:
+				var s2 := int(sqrt(q2) * (rx + 0.35))
+				bar(int(x) - s2, int(y) + dy2, int(z) + dz2, int(x) + s2, int(y) + dy2, int(z) + dz2, g, i)
+
+
+## A round of one shade, solid.
+func slab(x: int, z: int, y0: int, y1: int, r: float, g: StringName, i := 0) -> void:
+	for dz in range(-int(r), int(r) + 1):
+		var s := int(sqrt(r * r - float(dz * dz)))
+		bar(x - s, y0, z + dz, x + s, y1, z + dz, g, i)
 
 
 ## A disc standing upright, its face to the road.
@@ -71,16 +91,17 @@ func disc(x: int, y: int, z0: int, z1: int, r0: float, r1: float, g: StringName,
 				bar(x + dx, y + dy, z0, x + dx, y + dy, z1, g, i)
 
 
-## Woven withies along x: before one stake, behind the next; the same from either side.
-func wattle(x0: int, x1: int, z: int, y0: int, y1: int, g := &"daub") -> void:
-	for y in range(y0, y1, 3):
-		var row := (y - y0) / 3
+## Woven withies along x: before one stake, behind the next. out: the side the weave shows on.
+func wattle(x0: int, x1: int, z: int, y0: int, y1: int, out := 1) -> void:
+	for y in range(y0, y1, 4):
+		var row := (y - y0) / 4
 		for x in range(x0 - posmod(x0, 16), x1 + 1, 16):
 			var i := int(VoxelVolume.hash3(row, x / 64, 6) * 97.0)
-			var top := mini(y + 2, y1 - 1)
-			bar(maxi(x, x0), y, z, mini(x + 15, x1), top, z + 1, g, i)
-			var o := z + 2 if posmod(x / 16 + row, 2) == 0 else z - 1
-			bar(maxi(x + 2, x0), y, o, mini(x + 13, x1), top, o, g, i)
+			var top := mini(y + 3, y1 - 1)
+			bar(maxi(x, x0), y, z, mini(x + 15, x1), top, z + 1, &"daub", i)
+			if posmod(x / 16 + row, 2) == 0:
+				var o := z + 2 if out > 0 else z - 1
+				bar(maxi(x + 2, x0), y, o, mini(x + 13, x1), top, o, &"daub", i)
 
 
 ## The same round a drum, n stakes in it.
@@ -91,10 +112,10 @@ func wattle_round(x: int, z: int, r: float, y0: int, y1: int, n: int, g := &"dau
 			if q > r + 1.2 or q < r - 2.4:
 				continue
 			var s := int((atan2(float(iz - z), float(ix - x)) + PI) / TAU * float(n) * 0.999)
-			for y in range(y0, y1, 3):
-				var row := (y - y0) / 3
+			for y in range(y0, y1, 4):
+				var row := (y - y0) / 4
 				if q <= r + float(posmod(s + row, 2)) * 1.2:
-					bar(ix, y, iz, ix, mini(y + 2, y1 - 1), iz, g, int(VoxelVolume.hash3(row, s / 4, 6) * 97.0))
+					bar(ix, y, iz, ix, mini(y + 3, y1 - 1), iz, g, int(VoxelVolume.hash3(row, s / 4, 6) * 97.0))
 
 
 # ------------------------------------------------------------------ fenfolk
@@ -112,8 +133,9 @@ func _reeds_over(x: int, z: int, hx: int, hz: int, eave: int, rise: int, turn :=
 			if e < 0.0:
 				continue
 			var row := int(e / 4.0)
-			var top := eave + int(float(rise) * pow(e / m, 1.35)) + (1 if posmod(int(e), 4) == 3 else 0)
-			var low := eave + int(float(rise) * pow(maxf(e - 1.0, 0.0) / m, 1.35)) - 1
+			e = float(int(e) / 2 * 2)                                   # laid two thick; flat under, over the watchman's head
+			var top := eave + int(float(rise) * pow(minf((e + 1.0) / m, 1.0), 1.35))
+			var low := mini(eave + int(float(rise) * pow(maxf(e - 1.0, 0.0) / m, 1.35)) - 1, eave + 3)
 			var along := (atan2(float(iz), float(ix)) + PI) * 3.0 if turn else (float(ix + 99) if hx - absi(ix) > hz - absi(iz) else float(iz + 99)) / 9.0
 			bar(x + ix, mini(top - 5, low), z + iz, x + ix, top, z + iz, &"reedthatch", int(VoxelVolume.hash3(row, int(along), 5) * 97.0))
 	var half := maxi(hx - hz, 0) + 3
@@ -189,13 +211,13 @@ func _dyke(x0: int, x1: int, c: int) -> void:
 		if z < c - 26:
 			up = 11 - (c - 26 - z) * 2
 		elif z > c + 8:
-			up = 11 - (z - c - 8) * 11 / 24
+			up = 11 - (z - c - 8) * 11 / 48 * 2
 		if up < 0:
 			continue
 		bar(x0, -8, z, x1, up - 1, z, &"mud", 1)
 		var g: StringName = &"turf" if z < c + 14 else &"mud"
 		for x in range(x0 - posmod(x0, 16), x1 + 1, 16):
-			bar(maxi(x, x0), up - 1, z, mini(x + 15, x1), up + (1 if VoxelVolume.hash3(x, z / 5, 3) > 0.7 else 0), z, g, int(VoxelVolume.hash3(x, z / 5, 8) * 97.0))
+			bar(maxi(x, x0), up - 1, z, mini(x + 15, x1), up, z, g, int(VoxelVolume.hash3(x, z / 5, 8) * 97.0))
 	for x2 in range(x0 - posmod(x0, 16) + 4, x1, 16):
 		beam(Vector3(x2, -8, c + 25), Vector3(x2 + 1, 9 + posmod(x2 / 16, 3), c + 25), 1.2, &"doak", x2 / 16)
 	for k in 3:
@@ -260,13 +282,13 @@ func _heron(x: int, y: int, z: int, s: int) -> void:
 
 
 func _tower_fenfolk() -> void:
-	drum(cx, cz, -8, 4, 0.0, 34.0, &"mud")
-	drum(cx, cz, 5, 7, 0.0, 30.0, &"turf")
+	slab(cx, cz, -8, 4, 34.0, &"mud")
+	slab(cx, cz, 5, 7, 30.0, &"turf")
 	wattle_round(cx, cz, 20.0, 4, 46, 12)
-	drum(cx, cz, 43, 45, 0.0, 18.0, &"doak")
+	slab(cx, cz, 43, 45, 18.0, &"doak")
 	var y := 106
-	for k in 8:                                                      # sixteen piles, each leaning past its neighbour
-		var a := TAU * (float(k) + 0.5) / 8.0
+	for k in 6:                                                      # twelve piles, each leaning past its neighbour
+		var a := TAU * (float(k) + 0.5) / 6.0
 		for s: int in [-1, 1]:
 			var b := a + float(s) * 1.95
 			var r0 := 41.0 if s > 0 else 38.0
@@ -381,14 +403,15 @@ func _shut_fenfolk() -> void:
 func _breach_fenfolk() -> void:
 	_broken = true
 	_wall_fenfolk()
-	breach(40, &"mud", 7)
+	breach(40, &"mud", 5)
 	for k in 5:                                                       # boards thrown over the mud by those who came in
 		var x := cx - 17 + k * 8
 		var z0 := 34 - k * 3
 		for z in range(z0, 94 + k * 2):
 			var bx := x + k - 5 + (z - z0) * (k - 1) / 60
-			var by := 10 - (z - z0) * 7 / 60
-			bar(bx, by - 2, z, bx + 5, by, z, &"plank", k)
+			var by := 8 - (z - z0) * 6 / 60
+			bar(bx, 0, z, bx + 5, by - 2, z, &"mud", k)
+			bar(bx, by - 1, z, bx + 5, by, z, &"plank", k)
 	_reeds_over(103, 72, 17, 14, 0, 22)                                # a roof come down whole
 	_pile(Vector3(24, 6, 46), Vector3(8, 14, 94), 2.6, 1)               # and piles drawn
 	_pile(Vector3(20, 3, 60), Vector3(34, 5, 99), 2.6, 2)
@@ -458,31 +481,34 @@ func _hedge_bank(x0: int, x1: int, c: int) -> void:
 	for x in range(x0 - posmod(x0, 16), x1 + 1, 16):
 		for z in range(c - 28, c - 7, 7):
 			bar(maxi(x, x0), BANK - 2, z, mini(x + 15, x1), BANK - 1, mini(z + 6, c - 8), &"turf", int(VoxelVolume.hash3(x, z, 8) * 2.99))
-	wattle(x0, x1, c - 31, 0, BANK)
+	wattle(x0, x1, c - 31, 0, BANK, -1)
 	for x2 in range(x0 - posmod(x0, 16) + 8, x1 + 1, 16):
 		bar(x2, -6, c - 32, x2 + 1, BANK + 2, c - 31, &"goak", x2 / 16)
 	for z2 in range(c - 8, c + 27):
-		var up := 7 - maxi(z2 - c - 17, 0) * 7 / 9
+		var up := 7 - maxi(z2 - c - 17, 0) / 3 * 2
 		bar(x0, -8, z2, x1, up - 1, z2, &"dirt", 1)
 		for x3 in range(x0 - posmod(x0, 16), x1 + 1, 16):
-			bar(maxi(x3, x0), up, z2, mini(x3 + 15, x1), up, z2, &"turf", int(VoxelVolume.hash3(x3, z2 / 4, 9) * 3.99))
+			bar(maxi(x3, x0), up - 1, z2, mini(x3 + 15, x1), up, z2, &"turf", int(VoxelVolume.hash3(x3, z2 / 4, 9) * 3.99))
 
 
 ## A crown clipped like an old hat: a brim, a crooked point fallen to the side s.
 func _hat_tree(x: int, z: int, y0: int, r: float, rise: int, bend: float) -> void:
-	for k in rise:
+	for k in range(0, rise, 2):
 		var t := float(k) / float(rise)
 		var tier := posmod(k, 11)
 		var q := r * (0.62 * pow(1.0 - t, 0.85) + 0.38 * exp(-t * 11.0)) + (1.4 if tier < 9 else 0.0)
 		if k < 4:
-			q -= float(4 - k) * 1.8
+			q -= float(4 - k) * 1.2
 		q = maxf(q, 2.0)
 		var off := bend * pow(t, 2.4)
-		for dz in range(-int(q), int(q) + 1):
-			var s := int(sqrt(maxf(q * q - float(dz * dz), 0.0)))
-			bar(x + int(off) - s, y0 + k, z + dz, x + int(off) + s, y0 + k, z + dz, &"leaf", [0, 1, 3, 1, 4, 3, 1][mini(k / 11, 6)] if tier < 9 else 0)
-	var tip := Vector3(x + bend, y0 + rise - 1, z)
-	bough([tip, tip + Vector3(signf(bend) * 7, 1, 0), tip + Vector3(signf(bend) * 11, -4, 0)], 2.2, 1.2, &"leaf", 1)
+		var ox := x + int(off) / 2 * 2
+		for dz in range(-int(q * 0.5) - 1, int(q * 0.5) + 1):
+			if absf(float(dz * 2 + 1)) > q:
+				continue
+			var s := int(sqrt(q * q - float((dz * 2 + 1) * (dz * 2 + 1))) * 0.5 + 0.5) * 2
+			bar(ox - s, y0 + k, z + dz * 2, ox + s - 1, y0 + k + 1, z + dz * 2 + 1, &"leaf", [0, 1, 3, 1, 4, 3, 1][mini(k / 11, 6)] if tier < 9 else 0)
+	var tip := Vector3(x + int(bend * 0.88) / 2 * 2, y0 + rise - 2, z)
+	bough([tip, tip + Vector3(signf(bend) * 8, 2, 0), tip + Vector3(signf(bend) * 11, -4, 0)], 2.2, 1.2, &"leaf", 1)
 
 
 func _cushion(x: float, y: float, z: float, r: float, i: int) -> void:
@@ -538,6 +564,7 @@ func _wall_hedgefolk() -> void:
 		if VoxelVolume.hash3(sd % 89, 4, 51) > 0.5:                      # on every other run a mark against ill luck
 			_hex(72, 28, c + 22, 7)
 			beam(Vector3(72, -6, c + 19), Vector3(72, 40, c + 19), 1.4, &"goak", 0)
+	clear(cx - 7, BANK, c - 28, cx + 7, BANK + 34, c - 19)
 	watch = [[cx, BANK, c - 23]]
 	door = [cx, 1, c + 16, 12, 30]
 
@@ -636,10 +663,11 @@ func _gate_hedgefolk() -> void:
 	bar(45, 56, c + 40, 55, 57, c + 50, &"goak", 1)
 	for k3 in 4:
 		bar(45 + k3, 68 + k3, c + 40 + k3, 55 - k3, 68 + k3, c + 50 - k3, &"goak", 1)
-	drum(w - 32, c + 44, -6, 13, 0.0, 9.0, &"logwall")
-	drum(w - 32, c + 44, 13, 14, 0.0, 8.0, &"freshoak")
+	slab(w - 32, c + 44, -6, 13, 9.0, &"logwall")
+	slab(w - 32, c + 44, 13, 14, 8.0, &"freshoak")
 	_pumpkin(w - 32, 22, c + 44, 9)
 	_pumpkin(w - 15, 5, c + 45, 6)
+	clear(15, BANK, c - 28, 29, BANK + 34, c - 19)
 	watch = [[22, BANK, c - 23], [cx, 86, c - 14]]
 	door = [cx, 1, c + 28, 44, 56]
 
@@ -678,7 +706,7 @@ func _tower_hedgefolk() -> void:
 	var s := 1.0 if VoxelVolume.hash3(sd % 89, 3, 52) > 0.5 else -1.0
 	var top := 108
 	var mid := func(y: float) -> float: return s * 6.0 * sin(y * 0.045)       # the bole's own crook
-	for y in range(-8, top - 3, 2):
+	for y in range(-8, top - 4, 4):
 		var ox := float(mid.call(float(y)))
 		var r := 21.0 + 15.0 * exp(-maxf(float(y), 0.0) / 13.0) + 7.0 * exp(float(y - top) / 14.0)
 		var m := int(r) + 6
@@ -691,12 +719,12 @@ func _tower_hedgefolk() -> void:
 				var a := v.angle() + float(y) * 0.006 * s
 				var rib := sin(a * 7.0 + sin(float(y) * 0.05) * 0.6)
 				if q <= r + rib * (1.8 + 4.0 * exp(-maxf(float(y), 0.0) / 9.0)):
-					bar(x, y, z, x, y + 1, z, &"bark" if rib < 0.25 else &"pinebark", int((a + PI) * 7.0 / TAU + 0.25) if rib >= 0.25 else 1)
+					bar(x, y, z, x, y + 3, z, &"bark" if rib < 0.25 else &"pinebark", int((a + PI) * 7.0 / TAU + 0.25) if rib >= 0.25 else 1)
 	# the floor in its crown, a woven breast, boughs that hold the hat
 	for x2 in range(cx - 33, cx + 33, 7):
 		var e := int(sqrt(maxf(33.0 * 33.0 - pow(maxf(absf(float(x2 - cx)), absf(float(x2 + 5 - cx))), 2.0), 0.0)))
 		bar(x2, top - 2, cz - e, x2 + 5, top - 1, cz + e, &"plank", x2)
-	drum(cx, cz, top - 5, top - 3, 0.0, 29.0, &"doak")
+	slab(cx, cz, top - 5, top - 3, 29.0, &"doak")
 	wattle_round(cx, cz, 31.0, top, top + 14, 14)
 	for k in 7:
 		var a2 := TAU * (float(k) + 0.35) / 7.0
@@ -707,19 +735,19 @@ func _tower_hedgefolk() -> void:
 	# the hat: a wide brim gone wavy, a tall crown, its point fallen over
 	var y0 := top + 32
 	var rise := 80
-	for k2 in rise:
+	for k2 in range(0, rise, 2):
 		var t := float(k2) / float(rise)
 		var r2 := 28.0 * pow(1.0 - t, 0.9) + 18.0 * exp(-t * 13.0) + 1.5
 		var off := s * 27.0 * pow(t, 2.6) + s * 3.0 * sin(t * 9.0)
 		for z2 in range(-int(r2) - 1, int(r2) + 2):
 			for x3 in range(-int(r2) - 1, int(r2) + 2):
 				var q2 := Vector2(x3, z2).length()
-				if q2 > r2 or q2 < r2 - 6.5 - 8.0 * exp(-t * 13.0):
+				if q2 > r2:
 					continue
 				var a3 := atan2(float(z2), float(x3)) + PI
 				var wave := int(2.6 * sin(a3 * 3.0) * maxf(q2 - 28.0, 0.0) / 18.0)
 				var row := k2 / 5
-				bar(cx + int(off) + x3, y0 + k2 + wave - 1, cz + z2, cx + int(off) + x3, y0 + k2 + wave, cz + z2, &"shingle", int(VoxelVolume.hash3(int(a3 * (3.5 - t * 1.6) + float(row % 2) * 0.5), row, 9) * 97.0))
+				bar(cx + int(off) + x3, y0 + k2 + wave - (1 if k2 > 0 else 0), cz + z2, cx + int(off) + x3, y0 + k2 + wave + 1, cz + z2, &"shingle", int(VoxelVolume.hash3(int(a3 * (3.5 - t * 1.6) + float(row % 2) * 0.5), row, 9) * 97.0))
 	for k3 in 4:                                                            # its band
 		var r3 := 28.0 * pow(1.0 - 0.2, 0.9) + 3.6
 		drum(cx + int(s * 3.4), cz, y0 + 15 + k3, y0 + 15 + k3, r3 - 5.0, r3, &"rpaint")
@@ -748,7 +776,7 @@ func _tower_hedgefolk() -> void:
 func _breach_hedgefolk() -> void:
 	_broken = true
 	_wall_hedgefolk()
-	breach(34, &"ash", 7)
+	breach(34, &"ash", 6)
 	# the fire ate outwards from the gap: black, then the living hedge again
 	var black: Array = pal.groups[&"char"]
 	for y in range(0, 100):

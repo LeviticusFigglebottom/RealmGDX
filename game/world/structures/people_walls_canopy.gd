@@ -10,89 +10,107 @@ const PIECES := {
 	&"wall_imperial": Vector3i(128, 100, 40), &"gate_imperial": Vector3i(128, 176, 112), &"tower_imperial": Vector3i(84, 168, 84), &"shut_imperial": Vector3i(128, 176, 112), &"breach_imperial": Vector3i(128, 100, 96),
 }
 const CANES := [[&"ligger", 0], [&"hay", 2], [&"freshoak", 2], [&"straw", 0], [&"ligger", 0], [&"turf", 2], [&"hay", 3]]
-const LEAF_BY_LIGHT := [2, 0, 1, 3, 4]      # the leaf group's shades, dark to light
 
 
 # ------------------------------------------------------------------ strokes of the canopy kin
 
-## A living limb, grooved like bark, thinner toward its end.
+## A living limb, thinner toward its end, its bark in long strips. Hewn in cells of 2 to 4 voxels where it is stout: the mesh
+## joins faces along a layer, and none that stands in a corner's shade, so a fine round costs far more than it shows.
 func limb(a: Vector3, b: Vector3, r0: float, r1: float, i := 0, g := &"trunk") -> void:
+	var big := maxf(r0, r1)
+	var c := 4 if big > 5.0 else (3 if big > 2.9 else (2 if big > 2.1 else 1))
+	if g != &"trunk":
+		c = 2 if big > 3.9 else 1
 	var n := maxi(int(ceil(a.distance_to(b) / 1.5)), 1)
 	for k in n + 1:
 		var t := float(k) / float(n)
 		var p := a.lerp(b, t)
+		if c > 1:                                                      # moved a whole cell at a time: long clean strips, few steps
+			p = Vector3(round(p.x / float(c)) * float(c), round(p.y / float(c)) * float(c), round(p.z / float(c)) * float(c))
 		var r := lerpf(r0, r1, t)
-		var m := int(ceil(r)) + 1
-		for dz in range(-m, m + 1):
-			for dx in range(-m, m + 1):
-				var x := int(round(p.x)) + dx
-				var z := int(round(p.z)) + dz
-				if x < 0 or z < 0 or x >= w or z >= d:
+		for zc in range(int(floor((p.z - r) / float(c))), int(floor((p.z + r) / float(c))) + 1):
+			for xc in range(int(floor((p.x - r) / float(c))), int(floor((p.x + r) / float(c))) + 1):
+				var dx := (float(xc) + 0.5) * float(c) - 0.5 - p.x
+				var dz := (float(zc) + 0.5) * float(c) - 0.5 - p.z
+				var up := r * r + 0.3 - dx * dx - dz * dz
+				if up < 0.0 or xc < 0 or zc < 0 or xc * c >= w or zc * c >= d:
 					continue
-				var rib := posmod(int((atan2(float(dz), float(dx)) + PI) * 1.75), 2)
-				var up := r * r - float(dx * dx + dz * dz) + (r * 0.9 if rib == 1 else 0.3)
-				if up < 0.0:
-					continue
-				var half := int(sqrt(up))
-				mass(x, int(p.y) - half, z, x, mini(int(p.y) + half, h - 1), z, g, i + rib)
+				var half := int(ceil(sqrt(up) / float(c))) * c if c > 1 and up > 1.0 else int(sqrt(up))
+				var strip := posmod(int((atan2(dz, dx) + PI) * 0.64 + 0.5), 2)
+				mass(xc * c, int(p.y) - half, zc * c, xc * c + c - 1, mini(int(p.y) + half - (1 if c > 1 else 0), h - 1), zc * c + c - 1, g, i + strip)
 
 
 ## The fins a forest tree stands on.
 func fins(x: int, z: int, n: int, reach: int, high: int, i: int, turn := 0.3) -> void:
 	for k in n:
 		var a := turn + TAU * float(k) / float(n)
-		for s in reach + 1:
+		for s in range(0, reach + 1, 2):
 			var t := 1.0 - float(s) / float(reach + 1)
-			var px := int(round(float(x) + cos(a) * float(s)))
-			var pz := int(round(float(z) + sin(a) * float(s)))
-			if px < 1 or pz < 1 or px > w - 2 or pz > d - 2:
+			var px := int(round(float(x) + cos(a) * float(s))) / 4 * 4
+			var pz := int(round(float(z) + sin(a) * float(s))) / 4 * 4
+			if px < 0 or pz < 0 or px > w - 4 or pz > d - 4:
 				continue
-			mass(px - 1, -8, pz - 1, px + 1, int(float(high) * pow(t, 1.7)), pz + 1, &"trunk", i + k)
+			if not filled(px, int(float(high) * pow(t, 1.7)), pz):
+				mass(px, -8, pz, px + 3, int(float(high) * pow(t, 1.7)), pz + 3, &"trunk", i)
 
 
-## A cushion of leaves, flat beneath, light above, in sprays of one shade. Its pattern comes round every 128 voxels and does not
-## know the seed, so that a crown cut by the end of a run goes on in the next.
+## A cushion of leaves in sprays 4 voxels wide, light above. What lies in its shade is moss, which does not sway: leaves that do are
+## never joined in the mesh, and a whole crown of them costs more than the wall under it. Its pattern comes round every 128 voxels
+## and does not know the seed, so that a crown cut by the end of a run goes on in the next.
 func leaves(c: Vector3i, r: Vector3, dying := false) -> void:
-	for z in range(maxi((c.z - int(r.z) - 2) / 2, 0), mini((c.z + int(r.z) + 2) / 2, (d - 1) / 2) + 1):
-		for x in range(maxi((c.x - int(r.x) - 2) / 2, 0), mini((c.x + int(r.x) + 2) / 2, (w - 1) / 2) + 1):
-			var cell := Vector2i(posmod(x, 64) / 2, z / 2)
-			var lump := VoxelVolume.hash3(cell.x, cell.y, 31)
-			var q := pow((float(x * 2 - c.x) + 0.5) / r.x, 2.0) + pow((float(z * 2 - c.z) + 0.5) / r.z, 2.0) + (lump - 0.5) * 0.22
+	for z in range(maxi((c.z - int(r.z) - 2) / 4, 0), mini((c.z + int(r.z) + 2) / 4, (d - 1) / 4) + 1):
+		for x in range(maxi((c.x - int(r.x) - 2) / 4, 0), mini((c.x + int(r.x) + 2) / 4, (w - 1) / 4) + 1):
+			var lump := VoxelVolume.hash3(posmod(x, 32), z, 31)
+			var q := pow((float(x * 4 - c.x) + 1.5) / r.x, 2.0) + pow((float(z * 4 - c.z) + 1.5) / r.z, 2.0) + (lump - 0.5) * 0.14
 			if q >= 1.0:
 				continue
 			var s := sqrt(1.0 - maxf(q, 0.0))
-			var y1 := c.y + int(r.y * s + (lump - 0.5) * 5.0)
-			var y0 := c.y - int(r.y * 0.45 * s + VoxelVolume.hash3(cell.x, cell.y, 32) * 4.0)
-			var y := y0
-			while y <= y1:
-				var to := mini((int(floor(float(y) / 4.0)) + 1) * 4 - 1, y1)
-				var lit := float(y - c.y) / r.y * 1.9 + 1.4 + VoxelVolume.hash3(cell.x, y / 4, cell.y + 40) * 1.7
-				mass(x * 2, y, z * 2, x * 2 + 1, to, z * 2 + 1, &"autumn" if dying else &"leaf", ([2, 2, 0, 0, 1] if dying else LEAF_BY_LIGHT)[clampi(int(lit), 0, 4)])
-				y = to + 1
+			var y1 := (c.y + int(r.y * s + (lump - 0.5) * 3.0)) / 2 * 2 + 1
+			var y0 := mini((c.y - int(r.y * 0.45 * s)) / 3 * 3, y1 - 3)
+			var bright := VoxelVolume.hash3(posmod(x, 32), 7, z)
+			if dying:
+				mass(x * 4, y0, z * 4, x * 4 + 3, y1, z * 4 + 3, &"autumn", [2, 0, 0, 1][int(bright * 3.99)])
+				continue
+			mass(x * 4, y0, z * 4, x * 4 + 3, y1, z * 4 + 3, &"moss", 0 if s < 0.45 else 1)
+			mass(x * 4, y0, z * 4, x * 4 + 3, mini(y0 + 3, y1), z * 4 + 3, &"moss", 0)
+			if s > 0.4 and bright > 0.45:                                   # the sprays the sun is on
+				mass(x * 4, y1 - 1, z * 4, x * 4 + 3, y1, z * 4 + 3, &"leaf", 1 if bright < 0.65 else (3 if bright < 0.9 else 4))
+			else:
+				mass(x * 4, y1 - 1, z * 4, x * 4 + 3, y1, z * 4 + 3, &"moss", 2 if s > 0.4 else 1)
 
 
-## One cane, 3 by 3, its knots darker, cut aslant.
-func cane(x: int, z: int, y0: int, y1: int, k: int) -> void:
-	var c: Array = CANES[int(VoxelVolume.hash3(k, 11, sd % 17) * 6.99)]
-	mass(x, y0, z, x + 2, y1 - 2, z + 2, c[0], c[1])
-	mass(x, y1 - 1, z, x + 1, y1, z + 2, c[0], c[1])
-	for y in range(int(VoxelVolume.hash3(k, 12, 5) * 14.0), y1 - 3, 15):
-		mass(x, y, z, x + 2, y, z + 2, &"reedthatch", 3)
+## A screen of canes along x (or along z), shoulder to shoulder, every other one set forward (toward `out`), a mat behind them;
+## its top ragged, cut aslant, the canes' knots darker.
+func screen(a0: int, a1: int, at: int, top: int, along_z := false, out := 1, rough := 6.0) -> void:
+	_slab(a0, a1, at - out * 2, at - out, -8, top - 9, along_z, &"reedthatch", 1)
+	for a in range(a0, a1 + 1, 4):
+		var k := a / 4
+		var c: Array = CANES[int(VoxelVolume.hash3(k, 11, sd % 17) * 6.99)]
+		var y1 := top - int(VoxelVolume.hash3(a, 13, sd % 11) * rough)
+		var face := at + out * (2 if k % 2 == 0 else 1)
+		var end := mini(a + 3, a1)
+		_slab(a, end, at, face, -8, y1 - 2, along_z, c[0], c[1])
+		_slab(a, mini(a + 1, end), at, face, y1 - 1, y1, along_z, c[0], c[1])
+		for y in range(int(VoxelVolume.hash3(k, 12, 5) * 20.0), y1 - 3, 22):
+			_slab(a, end, face, face, y, y, along_z, &"reedthatch", 3)
 
 
-## A screen of canes along x, a mat behind them, its top ragged.
-func screen(x0: int, x1: int, z: int, top: int) -> void:
-	mass(x0, -8, z - 2, x1, top - 9, z - 1, &"reedthatch", 1)
-	for x in range(x0, x1 - 1, 4):
-		cane(x, z, -8, top - int(VoxelVolume.hash3(x, 13, sd % 11) * 6.0), x / 4)
+## A block `a0..a1` long and `b0..b1` deep, along x or along z.
+func _slab(a0: int, a1: int, b0: int, b1: int, y0: int, y1: int, along_z: bool, g: StringName, i: int) -> void:
+	if along_z:
+		mass(mini(b0, b1), y0, a0, maxi(b0, b1), y1, a1, g, i)
+	else:
+		mass(a0, y0, mini(b0, b1), a1, y1, maxi(b0, b1), g, i)
 
 
 ## A rope wound round a trunk.
 func bind(x: int, z: int, r: float, y0: int, y1: int, g := &"rope", i := 0) -> void:
 	for dz in range(-int(r) - 1, int(r) + 2):
-		var wide := r * r - float(dz * dz)
+		var at := float(posmod(dz + 30, 3) - 1)                          # in steps of three
+		var wide := r * r - pow(float(dz) - at, 2.0)
 		if wide >= 0.0:
-			mass(x - int(sqrt(wide)), y0, z + dz, x + int(sqrt(wide)), y1, z + dz, g, i)
+			var half := int(sqrt(wide)) / 2 * 2
+			mass(x - half, y0, z + dz, x + half, y1, z + dz, g, i)
 
 
 ## The roof like a boat, its ridge along x: sagging in the middle, up in a horn at both ends.
@@ -100,23 +118,28 @@ func boat_roof(x: int, z: int, long: int, half: int, eave: int, low: int, lift: 
 	var top := func(u: float, dz: int) -> float:
 		var wide := float(half) * (0.84 + 0.16 * absf(u))
 		return lerpf(float(low) + float(lift) * pow(absf(u), 2.1), float(eave) + 8.0 * u * u, pow(minf(float(absi(dz)) / wide, 1.0), 0.82))
+	var wide_b := 7 if long > 35 else 6
 	for ix in range(x - long, x + long + 1):
-		var u := float(ix - x) / float(long)
+		var bundle := int(round(float(ix - x) / float(wide_b)))
+		var u := clampf(float(bundle * wide_b) / float(long), -1.0, 1.0)
+		var inner := u - signf(u) * minf(float(wide_b) / float(long), absf(u))       # the bundle next to it toward the middle: no gap between them
 		var wide2 := int(float(half) * (0.84 + 0.16 * absf(u)))
 		for dz in range(-wide2, wide2 + 1):
-			var y1 := int(round(float(top.call(u, dz))))
-			var y0 := mini(y1 - 3, int(round(float(top.call(u, absi(dz) + 1)))))
-			var row := absi(dz) / 5
-			mass(ix, y0, z + dz, ix, y1 - (1 if posmod(absi(dz), 5) == 0 else 0), z + dz, &"straw" if row % 3 != 2 else &"reedthatch", int(VoxelVolume.hash3((ix + row * 3) / 6, row, sd % 9) * 2.99) + 1)
+			var lay := absi(dz) / 4 * 4                                   # laid in courses four deep
+			var y1 := int(round(float(top.call(u, lay))))
+			var y0 := mini(mini(y1 - 3, int(round(float(top.call(u, lay + 4))))), int(round(float(top.call(inner, lay)))) - 1)
+			var row := absi(dz) / 8
+			mass(ix, y0, z + dz, ix, y1, z + dz, &"straw" if row % 3 != 2 else &"reedthatch", int(VoxelVolume.hash3((bundle + row) / 2, row, sd % 9) * 2.99) + 1)
 		var r := int(round(float(top.call(u, 0))))
-		mass(ix, r - 1, z - 2, ix, r + 2, z + 2, &"doak", 0)
+		if absi(ix - x) < long - 4:
+			mass(ix, mini(r - 1, int(round(float(top.call(inner, 0))))), z - 2, ix, r + 2, z + 2, &"doak", 0)
 	for s: int in [-1, 1]:
-		var tip := Vector3(x + s * long, low + lift, z)              # the horns, white, bent up
-		limb(tip - Vector3(s * 5, 6, 0), tip + Vector3(s * 3, 5, 0), 2.6, 2.0, 0, &"whitewash")
-		limb(tip + Vector3(s * 3, 5, 0), tip + Vector3(s * 4, 5 + horn, 0), 2.0, 1.0, 0, &"whitewash")
+		var tip := Vector3(x + s * long, low + lift + 1, z)          # the horns, white, bent up
+		limb(tip - Vector3(s * 6, 7, 0), tip + Vector3(s * 3, 5, 0), 3.9, 2.2, 0, &"whitewash")
+		limb(tip + Vector3(s * 3, 5, 0), tip + Vector3(s * 4, 5 + horn, 0), 2.2, 1.0, 0, &"whitewash")
 		var gx := x + s * (long * 3 / 4)                              # a painted gable set back under it
 		for dz2 in range(-half + 5, half - 4):
-			var g1 := int(float(top.call(0.75, dz2))) - 3
+			var g1 := int(float(top.call(0.62, absi(dz2) / 4 * 4 + 4))) - 2
 			for y in range(eave + 1, g1 + 1):
 				shade(gx, y, z + dz2, &"rug", [0, 2, 1][posmod(absi(dz2) + y, 12) / 4])
 
@@ -176,7 +199,7 @@ func lantern(x: int, y: int, z: int) -> void:
 ## The row of trees and what is lashed between them; `house` is the roofed platform in the middle two's forks.
 func _row(house: bool) -> void:
 	for j: int in [0, w]:                                          # the crowns stand over the joints of the runs: half here, half there
-		leaves(Vector3i(j, 99, 36), Vector3(33, 15, 28))
+		leaves(Vector3i(j, 99, 36), Vector3(32, 14, 26))
 		leaves(Vector3i(j - 13, 109, 32), Vector3(18, 10, 18))
 		leaves(Vector3i(j + 13, 109, 32), Vector3(18, 10, 18))
 		leaves(Vector3i(j, 116, 40), Vector3(17, 9, 16))
@@ -190,35 +213,31 @@ func _row(house: bool) -> void:
 	for x: int in [16, 48, 80, 112]:
 		var i := x / 16
 		var lean := (-1.0 if x < cx else 1.0)
-		fins(x, 36, 6, 14, 24, i, 0.52)
+		for a: float in [0.25, 0.75]:                                   # its fins toward the field
+			fins(x, 36, 1, 16, 24, i, PI * a)
 		if x in [16, 112]:                                          # these bear the crowns
-			limb(Vector3(x, -6, 36), Vector3(x + lean * 2, 66, 36), 6.6, 5.4, i)
-			limb(Vector3(x + lean * 2, 64, 36), Vector3(x + lean * 12, 96, 30), 4.6, 3.0, i)
-			limb(Vector3(x + lean * 2, 64, 36), Vector3(x - lean * 4, 94, 44), 3.8, 2.4, i)
-			limb(Vector3(x + lean * 2, 70, 36), Vector3(x + lean * 1, 94, 22), 3.2, 2.0, i)
+			limb(Vector3(x, -6, 36), Vector3(x + lean * 2, 66, 36), 5.8, 5.2, i)
+			limb(Vector3(x + lean * 2, 64, 36), Vector3(x + lean * 13, 96, 30), 3.8, 2.8, i)
+			limb(Vector3(x + lean * 2, 64, 36), Vector3(x - lean * 6, 94, 44), 3.0, 2.2, i)
 		else:                                                       # these the house, in their forks
-			limb(Vector3(x, -6, 36), Vector3(x, 44, 36), 6.4, 5.8, i)
+			limb(Vector3(x, -6, 36), Vector3(x, 44, 36), 5.8, 5.2, i)
 			if house:
 				for z: int in [13, 50]:
 					limb(Vector3(x, 40, 36), Vector3(x + lean * 7, 60, z), 4.0, 2.8, i)
-					limb(Vector3(x + lean * 7, 60, z), Vector3(x + lean * 8, 86, z), 2.8, 2.2, i)
+					mass(x + int(lean) * 8 - 2, 57, z - 2, x + int(lean) * 8 + 2, 86, z + 2, &"trunk", i)
 		for y2: int in [15, 41]:
-			bind(x, 36, 8.0, y2, y2 + 4)
-	# the walk of the rope-makers: boards on cords, slack between tree and tree
-	for x2 in range(0, w, 4):
-		var slack := int(round(1.5 - 1.5 * cos(TAU * float(x2 + 2 - 16) / 32.0)))
-		mass(x2, 49 - slack, 10, x2 + 3, 50 - slack, 31, &"plank", int(VoxelVolume.hash3(x2, 3, 3) * 97.0))
-	for x5 in w:                                                    # and the hand rope along it
-		var sag := int(round(1.5 - 1.5 * cos(TAU * float(x5 - 16) / 32.0)))
-		mass(x5, 61 - sag, 10, x5, 62 - sag, 10, &"rope", 0)
+			bind(x, 36, 9.4, y2, y2 + 3)
+	for x2 in range(0, w, 16):                                      # the walk behind, and the rope along it
+		mass(x2, 48, 10, x2 + 15, 50, 31, &"plank", int(VoxelVolume.hash3(x2, 3, 3) * 97.0))
+	mass(0, 62, 10, w - 1, 62, 10, &"rope", 0)
 	for x3 in range(0, w, 16):
 		if posmod(x3, 32) == 16:
 			mass(x3 - 1, 46, 10, x3 + 1, 64, 11, &"trunk", 1)
 			limb(Vector3(x3, 26, 32), Vector3(x3, 47, 13), 2.0, 1.6, 1)
 	if not house:
 		return
-	for x4 in range(37, 91, 6):                                    # the floor, out over the face
-		mass(x4, 48, 8, mini(x4 + 5, 91), 50, 54, &"plank", int(VoxelVolume.hash3(x4, 4, 3) * 97.0))
+	for x4 in range(37, 91, 9):                                    # the floor, out over the face
+		mass(x4, 48, 8, mini(x4 + 8, 91), 50, 54, &"plank", int(VoxelVolume.hash3(x4, 4, 3) * 97.0))
 	mass(36, 45, 50, 92, 47, 52, &"doak", 0)
 	mass(36, 45, 11, 92, 47, 13, &"doak", 0)
 	breast(37, 91, 53, 51, 15)
@@ -245,26 +264,33 @@ func _tower_canopy() -> void:
 	fins(cx, cz, 8, 54, 70, 1, 0.2)                                  # its fins stand out through the ring of canes
 	limb(Vector3(cx, -6, cz), Vector3(cx - 3, 80, cz), 14.0, 10.5, 0)
 	limb(Vector3(cx - 3, 80, cz), Vector3(cx + 1, 182, cz - 1), 10.5, 7.5, 0)
-	for k in 7:
-		var a := TAU * float(k) / 7.0 + 0.5
+	for k in 5:
+		var a := TAU * float(k) / 5.0 + 0.5
 		limb(Vector3(cx + 1, 172 + (k % 3) * 5, cz - 1), Vector3(cx + cos(a) * 33.0, 203, cz + sin(a) * 31.0), 4.6, 2.4, k)
 	leaves(Vector3i(cx, 204, cz), Vector3(50, 12, 48))
 	leaves(Vector3i(cx - 20, 213, cz + 8), Vector3(26, 9, 26))
 	leaves(Vector3i(cx + 18, 216, cz - 6), Vector3(28, 11, 26))
-	# a ring of canes about its foot, open to the town
-	for k2 in 62:
-		var a2 := TAU * float(k2) / 62.0
-		if absf(angle_difference(a2, -PI / 2.0)) < 0.34:
-			continue
-		var p := Vector2(cx + cos(a2) * 41.0, cz + sin(a2) * 41.0)
-		var p2 := Vector2(cx + cos(a2) * 39.0, cz + sin(a2) * 39.0)
-		mass(int(p2.x) - 2, -8, int(p2.y) - 2, int(p2.x) + 2, 52, int(p2.y) + 2, &"reedthatch", 1)
-		cane(int(p.x) - 1, int(p.y) - 1, -8, 67 - int(VoxelVolume.hash3(k2, 14, sd % 7) * 13.0), k2)
-		for y2: int in [42]:
-			mass(int(round(cx + cos(a2) * 43.0)) - 2, y2, int(round(cz + sin(a2) * 43.0)) - 2, int(round(cx + cos(a2) * 43.0)) + 2, y2 + 2, int(round(cz + sin(a2) * 43.0)) + 2, &"freshoak", 1)
+	# a ring of canes about its foot, rammed full of earth
+	for zc in range(0, d / 4):
+		for xc in range(0, w / 4):
+			var v := Vector2(float(xc * 4) + 1.5 - float(cx), float(zc * 4) + 1.5 - float(cz))
+			if v.length() > 43.0:
+				continue
+			if v.length() < 38.5:
+				mass(xc * 4, -8, zc * 4, xc * 4 + 3, 48, zc * 4 + 3, &"dirt", 1)
+				continue
+			var k2 := xc * 3 + zc * 7
+			var c: Array = CANES[int(VoxelVolume.hash3(k2, 11, sd % 17) * 6.99)]
+			var y1 := 67 - int(VoxelVolume.hash3(k2, 14, sd % 7) * 13.0)
+			mass(xc * 4, -8, zc * 4, xc * 4 + 3, y1, zc * 4 + 3, c[0], c[1])
+			for y3 in range(4 + int(VoxelVolume.hash3(k2, 12, 5) * 14.0), y1 - 3, 21):
+				mass(xc * 4, y3, zc * 4, xc * 4 + 3, y3, zc * 4 + 3, &"reedthatch", 3)
+			if v.length() > 40.0:                                         # the hoop that holds them
+				var o := v.normalized() * 2.0
+				mass(xc * 4 + int(round(o.x)), 42, zc * 4 + int(round(o.y)), xc * 4 + 3 + int(round(o.x)), 44, zc * 4 + 3 + int(round(o.y)), &"freshoak", 1)
 	# the floor half way up, on its braces
-	for k3 in 8:
-		var a3 := TAU * float(k3) / 8.0 + 0.39
+	for k3 in 6:
+		var a3 := TAU * float(k3) / 6.0 + 0.52
 		limb(Vector3(cx + cos(a3) * 9.0, 58, cz + sin(a3) * 9.0), Vector3(cx + cos(a3) * 35.0, y - 3, cz + sin(a3) * 35.0), 3.0, 2.4, k3)
 	for iz in range(-39, 40):
 		var wide := int(sqrt(39.5 * 39.5 - float(iz * iz)))
@@ -283,7 +309,8 @@ func _tower_canopy() -> void:
 		mass(cx - 40, y + 34, cz + sx * 23 - 2, cx + 40, y + 36, cz + sx * 23 + 2, &"doak", 0)
 		mass(cx + sx * 27 - 2, y + 34, cz - 30, cx + sx * 27 + 2, y + 36, cz + 30, &"doak", 1)
 	boat_roof(cx, cz, 48, 36, y + 35, y + 50, 32, 10)
-	ladder(cx, cz - 40, 0, y)
+	mass(cx - 8, y - 1, cz - 47, cx + 8, y, cz - 38, &"plank", 2)
+	ladder(cx, cz - 47, 0, y)
 	# the log drum the watch beats, and a light
 	mass(cx - 22, y + 24, cz + 30, cx - 22, y + 34, cz + 30, &"rope", 0)
 	mass(cx + 2, y + 24, cz + 30, cx + 2, y + 34, cz + 30, &"rope", 0)
@@ -301,8 +328,8 @@ func _gate_canopy() -> void:
 	var fl := 114
 	for s: int in [-1, 1]:
 		var x := cx + s * 47
-		leaves(Vector3i(cx + s * 57, 130, cz), Vector3(28, 15, 42))
-		leaves(Vector3i(cx + s * 66, 147, cz - 6), Vector3(19, 13, 28))
+		leaves(Vector3i(cx + s * 57, 130, cz), Vector3(28, 14, 34))
+		leaves(Vector3i(cx + s * 66, 147, cz - 6), Vector3(19, 12, 24))
 		leaves(Vector3i(cx + s * 60, 139, cz + 24), Vector3(18, 9, 16))
 		fins(x, cz, 8, 19, 36, 2 + s, 0.2)
 		limb(Vector3(x, -6, cz), Vector3(x + s * 2, 74, cz), 11.5, 9.0, 1 + s)
@@ -315,7 +342,7 @@ func _gate_canopy() -> void:
 		limb(Vector3(cx + s * 16, 102, zb), Vector3(cx - s * 24, 107, zb), 6.6, 4.0, 1 + s)
 		for z: int in [cz - 24, cz + 22]:                              # the house's own posts, out of the same boughs
 			limb(Vector3(cx + s * 38, 88, cz), Vector3(cx + s * 30, 112, z), 4.0, 3.2, s)
-			limb(Vector3(cx + s * 30, 112, z), Vector3(cx + s * 30, 150, z), 3.0, 2.4, s)
+			mass(cx + s * 30 - 2, 108, z - 2, cx + s * 30 + 2, 150, z + 2, &"trunk", s + 1)
 		bind(x, cz, 13.4, 52, 57)
 		bind(x, cz, 13.4, 14, 18)
 		_carved_post(cx + s * 33, cz + 7, 84)

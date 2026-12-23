@@ -565,11 +565,38 @@ func _bank_up(z: int, foot0: int, top0: int, top1: int, foot1: int, up: int) -> 
 	return up if z <= top1 else up * (foot1 + 1 - z) / (foot1 + 1 - top1)
 
 
+## Three camps by the seed, so that a long wall never tells its joints: the felt over the joint is the same in all.
 func _wall_steppe() -> void:
 	_sods(func(_x: int, z: int) -> int: return _bank_up(z, 24, 30, 68, 92, 14))
-	var ground := func(_x: int) -> int: return 12
-	_screen(112, 128 + 22, 42, 14, 60, ground, true)
-	_screen(73, 82, 42, 14, 62, ground)
+	_screen(112, 128 + 22, 42, 14, 60, _bank_foot, true)
+	match 0 if _stormed else posmod(sd, 3):
+		0: _camp_wagons()
+		1: _camp_bales()
+		2: _camp_cart()
+	door = [cx, 1, 70, 12, 30]
+
+
+func _bank_foot(_x: int) -> int:
+	return 12
+
+
+## A boarded stand behind the felt, for one who watches.
+func _stand(x0: int) -> void:
+	for x: int in [x0 + 2, x0 + 19]:
+		for z: int in [23, 36]:
+			mass(x, -2, z, x + 1, 33, z + 1, &"oak", 0)
+		mass(x, 31, 23, x + 1, 32, 37, &"oak", 1)
+	for x2 in range(x0 + 1, x0 + 22, 5):
+		mass(x2, 33, 22, x2 + 4, 34, 38, &"plank", x2)
+	mass(x0, 33, 28, x0 + 21, 33, 30, &"oak", 0)
+	for y in range(4, 32, 6):
+		mass(x0 + 3, y, 23, x0 + 20, y, 23, &"oak", 1)
+	watch = [[x0 + 13, 35, 30]]
+
+
+## A tilt wagon and a round on its cart, the poles thick over them.
+func _camp_wagons() -> void:
+	_screen(73, 82, 42, 14, 62, _bank_foot)
 	_wagon(47, 14, 48, 26)
 	_ger_cart(98, 14, 48, 18, 21, 15)
 	for k in 3:
@@ -581,18 +608,64 @@ func _wall_steppe() -> void:
 		_standard(52, 34, 6, 134, "flag", 0)
 		_standard(77, 46, 6, 118, "tail", 1)
 		_standard(97, 28, 6, 124, "flag", 1)
-	# a boarded stand behind the felt
-	for x: int in [2, 19]:
-		for z: int in [23, 36]:
-			mass(x, -2, z, x + 1, 33, z + 1, &"oak", 0)
-		mass(x, 31, 23, x + 1, 32, 37, &"oak", 1)
-	for x2 in range(1, 22, 5):
-		mass(x2, 33, 22, x2 + 4, 34, 38, &"plank", x2)
-	mass(0, 33, 28, 21, 33, 30, &"oak", 0)
-	for y in range(4, 32, 6):
-		mass(3, y, 23, 20, y, 23, &"oak", 1)
-	watch = [[13, 35, 30]]
-	door = [cx, 1, 70, 12, 30]
+	_stand(0)
+
+
+## A round on the left; the rest shut with bales of wool, hides drying over them.
+func _camp_bales() -> void:
+	_ger_cart(40, 14, 48, 18, 21, 15)
+	var tops := [27, 40, 29, 38, 27]                                  # the rows' heights along the bank
+	for k in 5:
+		var x0 := 58 + k * 11
+		_bale(x0, 13, 40, 10, 27, 17 + k % 2, k)
+		if int(tops[k]) > 30:
+			_bale(x0 - 2, 28, 42, 13, int(tops[k]), 13, k + 1)
+	_bale(74, 13, 61, 14, 22, 9, 2)                                    # one rolled down before them
+	for x in range(80, 91):                                          # a hide thrown over
+		mass(x, 28, 39, x, 29, 57, &"belt", 0)
+		mass(x, 19 + absi(x - 85) / 2, 57, x, 28, 58, &"belt", 0)
+	# the rack: two pairs of poles and a bar, three hides on it
+	for x2: int in [64, 106]:
+		for s: int in [-1, 1]:
+			_limb(Vector3(x2, 8, 34 + s * 5), Vector3(x2, 70, 34 - s), 1.2, 1.0, &"wood", 1)
+	mass(60, 65, 34, 110, 66, 35, &"wood", 2)
+	for h3: Array in [[73, 26, 0], [86, 20, 1], [98, 24, 0]]:
+		for dy in int(h3[1]) + 1:                                          # broad at the shoulders, a leg at each corner
+			var half := 5 if dy > 3 and dy < int(h3[1]) - 4 else 6
+			mass(int(h3[0]) - half, 67 - dy, 36, int(h3[0]) + half, 67 - dy, 36, &"belt" if int(h3[2]) == 0 else &"daub", int(h3[2]))
+		clear(int(h3[0]) - 2, 67 - int(h3[1]), 36, int(h3[0]) + 2, 69 - int(h3[1]), 36)
+	_standard(61, 32, 6, 122, "white")
+	_standard(101, 28, 6, 106, "flag", 0)
+	_stand(0)
+
+
+## Wool or felt roped up: one shade, two ropes round it.
+func _bale(x0: int, y0: int, z0: int, long: int, y1: int, deep: int, i: int) -> void:
+	mass(x0, y0, z0, x0 + long, y1 - 1, z0 + deep, &"linen" if i % 3 != 1 else &"daub", i)
+	mass(x0 + 1, y1, z0 + 1, x0 + long - 1, y1, z0 + deep - 1, &"linen" if i % 3 != 1 else &"daub", i)
+	for x: int in [x0 + 2, x0 + long - 3]:
+		mass(x, y0, z0 - 1, x + 1, y1 + 1, z0 + deep + 1, &"rope", 1)
+
+
+## A low cart tipped on its tail, its shafts in the air; felt on lances, low where the watchman looks out over it, no pole there.
+func _camp_cart() -> void:
+	for x in range(26, 65):
+		var y := 27 + int(floor(float(x - 45) * 0.42))
+		mass(x, y, 37, x, y + 2, 59, &"plank", (x - 26) / 7)
+		for z: int in [36, 59]:
+			mass(x, y, z, x, y + 7, z + 1, &"oak" if posmod(x - 26, 12) < 2 else &"plank", 1)
+	mass(44, 25, 33, 46, 28, 63, &"oak", 0)
+	for s: int in [-1, 1]:
+		_disc_wheel(45, 26, 48 + s * 15, 12)
+		_limb(Vector3(58, 33, 48 + s * 9), Vector3(82, 78, 48 + s * 7), 1.7, 1.2, &"wood", 0)
+	mass(76, 68, 39, 77, 69, 57, &"wood", 1)                           # the yoke still lashed across them
+	_screen(66, 88, 42, 14, 62, _bank_foot)
+	_screen(88, 112, 42, 14, 50, _bank_foot)
+	_shield(77, 38, 44, 6, 0)
+	_standard(24, 34, 6, 118, "white")
+	_standard(36, 30, 6, 136, "tail")
+	_standard(61, 34, 6, 124, "flag", 1)
+	_stand(88)
 
 
 func _tower_steppe() -> void:

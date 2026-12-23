@@ -137,6 +137,7 @@ static func plan(design: RegionDesign) -> void:
 		_ease_ways(design, _gate_ways(design, gates))
 		design.index_site_pads()
 	Necropolis.plan_into(design)
+	design.sites.append_array(Necropolis.sites_of(design))
 
 
 const GATE_FLAT_M := 2.5               # to either side of a gate the way lies level with its floor

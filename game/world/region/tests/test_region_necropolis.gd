@@ -7,6 +7,10 @@ extends SceneTree
 const Necropolis := preload("res://world/region/region_necropolis.gd")
 const Poi := preload("res://world/pois/setpieces/poi_setpiece_plan.gd")
 
+## The land of the biome tour's dark group (tools/biome_tour.gd), where the pictures are taken.
+const LAND := {"biomes.enabled": ["temperate_meadow", "deepwood", "witchwood", "fen", "highland_moor", "pine_upland", "necropolis_plain", "blighted_land"],
+	"biomes.target_count": 7, "biomes.climate_fidelity": 0.0, "biomes.overlay_rate": 4.0, "biomes.weights": {"blighted_land": 10.0}}
+
 var fails := 0
 
 
@@ -57,7 +61,7 @@ func _run() -> void:
 		var bel := ValleyLandscapeBuilder.new()
 		bel.prepare(seed_v)
 		var d := RegionDesign.new()
-		d.setup(bel, seed_v)
+		d.setup(bel, seed_v, RegionDesign.make_plan(seed_v, [], 0, LAND))
 		var t0 := Time.get_ticks_usec()
 		Necropolis.plan_into(d)
 		var ms := (Time.get_ticks_usec() - t0) / 1000.0

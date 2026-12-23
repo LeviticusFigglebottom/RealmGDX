@@ -26,7 +26,7 @@ static func rise(vol: VoxelVolume, at: Vector3i, out_dir: Vector2i, fy: int, gro
 	var sz := vol.get_size()
 	var on := ground
 	var most := 0
-	for q in range(40, -9, -1):
+	for q in range(56, -9, -1):
 		var p := Vector2i(at.x, at.z) + out_dir * q
 		var y := fy + 2 if q > 0 else fy + STEP
 		var hit := ground
@@ -104,13 +104,13 @@ static func measure(vol: VoxelVolume, meta: Dictionary, solid: PackedByteArray) 
 		if wd > 0:
 			door = wd if door == 0 else mini(door, wd)
 	var body := _cover(open, size2, start, 9)
+	var yard := _cover(air, size2, start, 9)
 	var clear := 0
 	for n in range(80, 8, -2):
-		if _largest(open, body, size2, n):
+		if _largest(open, yard, size2, n):        # an inn's rooms are reached over its court
 			clear = n
 			break
 	var court := clear
-	var yard := _cover(air, size2, start, 9)
 	for n2 in range(80, clear, -4):
 		if _largest(air, yard, size2, n2):
 			court = n2

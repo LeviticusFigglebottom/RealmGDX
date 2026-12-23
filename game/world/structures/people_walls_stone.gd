@@ -43,13 +43,15 @@ func _dyke(y0: int, y1: int, face: Callable, way_z: int, salt: int, mend := -1) 
 	while y <= y1:
 		var hgt := 4 + int(_r(row, 3, salt) * 3.0)
 		var z := int(face.call(y))
+		if way_z < 0:                                              # the town's side is pointed flush: a groove costs the mesh dear
+			mass(0, y, z, w - 1, mini(y + hgt - 1, y1), z + 4, &"drystone", 3)
 		var x := -int(_r(row, 7, salt) * 14.0)
 		while x < w:
 			var long := 9 + int(_r(row, x + 300, salt + 1) * 14.0)
-			var out := z + (way_z if _r(row, x + 300, salt + 2) > 0.7 else 0)
+			var out := z + (way_z if _r(row, x + 300, salt + 2) > (0.7 if way_z > 0 else 0.9) else 0)
 			var s := _dry(_r(row, x + 300, salt + 3))
 			if mend >= 0 and y > 22 and absf(float(x + long / 2 - mend)) < float(y - 16) * 0.42:
-				s = [&"ashlar", int(_r(row, x, salt) * 2.0)]
+				s = [&"pebble", int(_r(row, x, salt) * 2.0)]
 			bit(x, y, mini(z - way_z, out), x + long - 2, mini(y + hgt - 2, y1), maxi(z - way_z, out), s[0], s[1])
 			x += long
 		y += hgt
@@ -70,20 +72,22 @@ func _hang(x: int) -> int:
 	return 77 + int(20.0 * (1.0 - u) * (1.0 - u))
 
 
-## A family's own stone, its plaid tied round it.
-func _family_stone(x: int, z: int, y0: int, y1: int, half: int, colour: int, ring := true) -> void:
+## A family's own stone, rough and leaning a little, its plaid tied round it.
+func _family_stone(x: int, z: int, y0: int, y1: int, half: int, colour: int) -> void:
+	var yb := y1 - 27
 	for y in range(y0, y1 + 1):
 		var t := float(y - y0) / float(y1 - y0)
-		var hx := half - int(t * 2.6)
+		var cell := y / 7
+		var l := x - half + int(t * 4.0) + int(_r(cell, 2, x) * 2.0) + maxi(0, (y - y1 + 14) * 3 / 5)
+		var rr := x + half + int(t * 2.0) - int(_r(cell, 3, x) * 2.0) - maxi(0, (y - y1 + 4))
 		var hz := 5 - int(t * 1.8)
-		var o := int(t * 3.0)
-		var left := maxi(0, (y - y1 + 11) * 5 / 6)
-		bit(x - hx + o + left, y, z - hz, x + hx + o, y, z + hz, &"stone" if ring else &"found", 1)
-	var yb := y1 - 22
-	bit(x - half, yb, z - 6, x + half + 2, yb + 4, z + 6, &"rug", colour)
-	bit(x - half, yb + 2, z - 6, x + half + 2, yb + 2, z + 6, &"linen", 1)
-	bit(x + 1, yb - 11, z + 5, x + 4, yb, z + 6, &"rug", colour)
-	bit(x - 3, yb - 7, z + 5, x - 1, yb, z + 6, &"rug", colour)
+		bit(l, y, z - hz, rr, y, z + hz, &"stone", 1)
+		if y >= yb and y < yb + 5:                                       # one voxel proud of the stone: a cloth, not a collar
+			var g := &"linen" if y == yb + 2 else &"rug"
+			bit(l - 1, y, z - hz - 1, rr + 1, y, z + hz + 1, g, 1 if y == yb + 2 else colour)
+	bit(x + 1, yb - 12, z + 5, x + 4, yb, z + 5, &"rug", colour)          # its ends hanging
+	bit(x - 3, yb - 8, z + 5, x - 1, yb, z + 5, &"rug", colour)
+	bit(x + 1, yb - 10, z + 5, x + 4, yb - 10, z + 5, &"linen", 1)
 
 
 func _wall_clanfolk() -> void:
@@ -147,13 +151,13 @@ func _wall_clanfolk() -> void:
 
 
 ## A small broch: round, drawn in like a bell, solid to its floor; the wall head climbs once round it from `low` to `high`,
-## beginning at the angle `from`, turning by `turn`, with slabs on edge all the way.
-func _small_broch(x: int, z: int, r0: float, r1: float, floor_y: int, low: int, high: int, from: float, turn: int, thick: float, salt: int) -> void:
+## beginning at the angle `start`, turning by `turn`, with slabs on edge all the way.
+func _small_broch(x: int, z: int, r0: float, r1: float, floor_y: int, low: int, high: int, start: float, turn: int, thick: float, salt: int) -> void:
 	var y := -8
 	var row := 0
 	var radius := func(yy: int) -> float: return r0 - (r0 - r1) * pow(clampf(float(yy) / float(low), 0.0, 1.0), 0.62)
 	var head := func(a: float) -> int:
-		var u := fposmod((a - from) * float(turn), TAU) / TAU
+		var u := fposmod((a - start) * float(turn), TAU) / TAU
 		return low + int(floor(u * 22.0) / 22.0 * float(high - low))
 	while y <= high:
 		var hgt := 4 + int(_r(row, 3, salt) * 3.0)
@@ -192,7 +196,7 @@ func _small_broch(x: int, z: int, r0: float, r1: float, floor_y: int, low: int, 
 				continue
 			var y1: int = head.call((float(k) + 0.5) / 22.0 * TAU - PI)
 			var s2 := _dry(_r(k, 9, salt + 7))
-			bit(ix2, y1 - 2, iz2, ix2, y1 + 5 + int(_r(k, 11, salt) * 8.0), iz2, s2[0], s2[1])
+			bit(ix2, y1 - 2, iz2, ix2, y1 + 3 + int(_r(k, 11, salt) * 6.0), iz2, s2[0], s2[1])
 	for iz3 in range(int(z - rt), int(z + rt) + 1):                # flags on its floor
 		for ix3 in range(int(x - rt), int(x + rt) + 1):
 			if Vector2(ix3 - x, iz3 - z).length() < rt - thick:
@@ -206,7 +210,7 @@ func _voids(x: int, z0: int, z1: int, y0: int, n: int) -> void:
 
 
 func _tower_clanfolk() -> void:
-	_small_broch(cx, cz, 46.0, 30.0, 92, 105, 139, -PI * 0.38, -1, 8.0, 71)
+	_small_broch(cx, cz, 46.0, 30.0, 92, 104, 142, PI * 0.28, -1, 8.0, 71)
 	_voids(cx, cz + 28, d - 1, 40, 4)
 	# the low door, on the town's side, under a three-cornered stone
 	cut(cx - 8, 1, 0, cx + 8, 30, 16)
@@ -216,7 +220,7 @@ func _tower_clanfolk() -> void:
 	mass(cx - 8, 7, 12, cx + 8, 9, 12, &"doak", 0)
 	mass(cx - 8, 22, 12, cx + 8, 24, 12, &"doak", 0)
 	# the stone of the family that keeps it, at the head of the climb
-	_family_stone(cx + 9, cz + 25, 124, 172, 7, sd)
+	_family_stone(cx + 13, cz + 22, 90, 174, 7, sd)
 	watch = [[cx, 93, cz]]
 	door = [cx, 1, cz + 46, 12, 30]
 
@@ -249,40 +253,45 @@ func _rag_cairn(x: int, z: int) -> void:
 func _boar_horn(x: int, y: int, z: int) -> void:
 	for k in 4:
 		bit(x - 9 + k * 2, y + k * 4, z - 9 + k * 2, x + 9 - k * 2, y + k * 4 + 3, z + 9 - k * 2, &"drystone", k)
-	rod(Vector3(x, y + 12, z), Vector3(x, y + 56, z), 2.0, &"ochre")
-	for r: int in [22, 38, 52]:
-		bit(x - 3, y + r, z - 3, x + 3, y + r + 2, z + 3, &"iron")
-	rod(Vector3(x, y + 56, z), Vector3(x, y + 66, z + 5), 2.8, &"ochre")
-	rod(Vector3(x, y + 66, z + 5), Vector3(x, y + 66, z + 15), 4.4, &"ochre")              # the head
-	rod(Vector3(x, y + 67, z + 15), Vector3(x, y + 71, z + 27), 2.6, &"ochre")             # its snout, and the jaw let down
-	rod(Vector3(x, y + 62, z + 13), Vector3(x, y + 60, z + 24), 1.6, &"ochre")
-	bit(x - 1, y + 63, z + 14, x + 1, y + 64, z + 23, &"rpaint", 0)
+	_cast(Vector3(x, y + 12, z), Vector3(x, y + 54, z), 2.0, 0)
+	for r: int in [22, 38, 50]:
+		_cast(Vector3(x, y + r, z), Vector3(x, y + r + 1, z), 3.0, 2)
+	_cast(Vector3(x, y + 54, z), Vector3(x, y + 64, z + 4), 2.8, 0)
+	_cast(Vector3(x, y + 64, z + 4), Vector3(x, y + 65, z + 14), 4.4, 0)        # the head
+	_cast(Vector3(x, y + 66, z + 14), Vector3(x, y + 69, z + 27), 2.8, 0)       # its long snout, the jaw let down
+	_cast(Vector3(x, y + 69, z + 27), Vector3(x, y + 70, z + 28), 3.2, 2)
+	_cast(Vector3(x, y + 61, z + 12), Vector3(x, y + 58, z + 23), 1.7, 0)
+	bit(x - 1, y + 62, z + 14, x + 1, y + 63, z + 22, &"rpaint", 0)
 	for s: int in [-1, 1]:
-		rod(Vector3(x + s * 3, y + 69, z + 6), Vector3(x + s * 7, y + 77, z - 1), 1.4, &"ochre")  # ears
-		bit(mini(x + s * 4, x + s * 5), y + 68, z + 12, maxi(x + s * 4, x + s * 5), y + 69, z + 13, &"rpaint", 1)
-		rod(Vector3(x + s * 3, y + 62, z + 20), Vector3(x + s * 4, y + 69, z + 22), 0.9, &"linen")   # tusks
-	for q in 6:                                                         # the crest
-		bit(x, y + 56 + q * 3, z - 6 + q, x, y + 62 + q * 3 - q / 3, z + 1 + q * 2, &"rpaint", q)
+		_cast(Vector3(x + s * 3, y + 68, z + 5), Vector3(x + s * 5, y + 71, z - 3), 1.4, 2)     # ears laid back
+		bit(mini(x + s * 4, x + s * 5), y + 66, z + 12, maxi(x + s * 4, x + s * 5), y + 67, z + 13, &"rpaint", 1)
+		bit(x + s * 3, y + 60, z + 21, x + s * 3, y + 69, z + 22, &"linen", 0)                    # tusks
+	for q in 7:                                                          # the bristles down its neck
+		bit(x, y + 46 + q * 3, z - 7 + q, x, y + 52 + q * 3, z + 1 + q, &"rpaint", q)
+
+
+## A rod of one shade of bronze.
+func _cast(a: Vector3, b: Vector3, r: float, i: int) -> void:
+	var n := int(ceil(a.distance_to(b))) + 1
+	var e := int(ceil(r))
+	for k in n + 1:
+		var p := a.lerp(b, float(k) / float(n))
+		var px := int(round(p.x))
+		var py := int(round(p.y))
+		var pz := int(round(p.z))
+		for y in range(-e, e + 1):
+			for z in range(-e, e + 1):
+				var q := r * r + 0.8 - float(y * y + z * z)
+				if q >= 0.0:
+					var hx := int(sqrt(q))
+					bit(px - hx, py + y, pz + z, px + hx, py + y, pz + z, &"hay", i)
 
 
 func _gate_clanfolk() -> void:
 	# the passage: long, straight-sided, roofed with great slabs
 	mass(44, -8, 14, w - 45, 65, 82, &"drystone", 3)
-	for s: int in [-1, 1]:                                         # its sides, coursed
-		var y := -8
-		var row := 0
-		while y < 65:
-			var z := 14 - int(_r(row, 2, 91) * 10.0)
-			while z < 83:
-				var long := 10 + int(_r(row, z + 50, 92) * 12.0)
-				var st := _dry(_r(row, z + 50, 93 + s))
-				var xs := cx + s * 29 - (1 if s < 0 else 0)
-				bit(xs, y, maxi(z, 12), xs, mini(y + 3, 64), mini(z + long - 2, 83), st[0], st[1])
-				z += long
-			y += 5
-			row += 1
-	_small_broch(27, 46, 27.0, 19.0, 100, 113, 137, PI * 0.35, 1, 6.0, 101)
-	_small_broch(w - 28, 46, 27.0, 20.0, 80, 93, 109, PI * 0.65, -1, 6.0, 111)
+	_small_broch(27, 46, 27.0, 19.0, 100, 110, 142, PI * 0.35, 1, 6.0, 101)
+	_small_broch(w - 28, 46, 27.0, 20.0, 80, 91, 113, PI * 0.65, -1, 6.0, 111)
 	var z2 := 11
 	for k in 5:
 		var deep := 13 + int(_r(k, 1, 95) * 3.0)
@@ -312,10 +321,24 @@ func _gate_clanfolk() -> void:
 			if (q < 13.0 and int(q) % 4 == 0) or (q2 < 6.5 and int(q2) % 4 == 1):
 				for iz in range(94, 80, -1):
 					if filled(ix, iy, iz):
-						shade(ix, iy, iz, &"linen", 1)
+						shade(ix, iy, iz, &"pebble", 2)
 						break
 	_boar_horn(cx + 2, 78, 62)
 	way(0, d - 1, &"stone", false)
+	for s4: int in [-1, 1]:                                         # its sides, coursed
+		var xs := cx - 29 if s4 < 0 else cx + 28
+		cut(xs, 0, 14, xs, 64, 76)
+		var y := 0
+		var row := 0
+		while y < 65:
+			var z := 14 - int(_r(row, 2, 91) * 10.0)
+			while z < 76:
+				var long := 10 + int(_r(row, z + 50, 92) * 12.0)
+				var st := _dry(_r(row, z + 50, 93 + s4))
+				bit(xs, y, maxi(z, 14), xs, mini(y + 3, 64), mini(z + long - 2, 76), st[0], st[1])
+				z += long
+			y += 5
+			row += 1
 	for s3: int in [-1, 1]:                                         # the slots the hurdles are drawn into
 		cut(cx - 58 if s3 < 0 else cx + 28, 1, 42, cx - 29 if s3 < 0 else cx + 57, 62, 51)
 		bit(cx - 32 if s3 < 0 else cx + 28, 60, 39, cx - 29 if s3 < 0 else cx + 31, 65, 54, &"oak", 0)
@@ -353,6 +376,7 @@ func _shut_clanfolk() -> void:
 
 func _breach_clanfolk() -> void:
 	_wall_clanfolk()
+	cut(cx - 36, 84, 26, cx + 40, h - 1, 42)                       # the coping goes first
 	breach(24, &"drystone", 10)
 	# the fallen coping lies about, and the hurdle they tried to stop it with
 	for k in 7:
@@ -360,9 +384,9 @@ func _breach_clanfolk() -> void:
 		var z := 54 + k * 5
 		bit(x, 0, z, x + 12 - k % 3 * 2, 5 + k % 3, z + 6, DRY[k][0], DRY[k][1])
 	for k2 in 5:
-		rod(Vector3(cx + 33 + k2 * 5, 2, 40 + k2), Vector3(cx + 27 + k2 * 5, 36 - k2 * 3, 30 + k2), 1.3, &"oak")
+		rod(Vector3(cx + 33 + k2 * 5, 2, 66 + k2), Vector3(cx + 32 + k2 * 5, 35 - k2 * 2, 49), 1.3, &"oak")
 	for k3 in 4:
-		rod(Vector3(cx + 32, 8 + k3 * 5, 39 - k3), Vector3(cx + 54, 5 + k3 * 5, 43 - k3), 1.1, &"shingle")
+		rod(Vector3(cx + 31, 8 + k3 * 6, 64 - k3 * 3), Vector3(cx + 56, 6 + k3 * 6, 67 - k3 * 3), 1.4, &"shingle")
 
 
 # ------------------------------------------------------------------ forgefolk
@@ -474,7 +498,7 @@ func _wall_forgefolk() -> void:
 	var fo := func(y: int) -> int: return _anvil(y, 84, 50, 42, 53)
 	for y in range(-8, 85):
 		var zf: int = fo.call(y)
-		mass(0, y, 7 if y < 70 else 38, w - 1, y, zf - 1, &"basalt", 0)
+		mass(0, y, 6 if y < 70 else 37, w - 1, y, zf - 1, &"basalt", 0)
 		for x in w:
 			var b := _fit(x, y, 21, 31, 5)
 			if b >= 0:
@@ -486,7 +510,6 @@ func _wall_forgefolk() -> void:
 		mass(x2, 69, 5, x2 + 14, 70, 36, &"slab", x2 / 16)
 	for x3: int in [-12, 52, 116]:
 		bit(x3, 85, 36, x3 + 56, 90, 55, &"slab", 1)
-		bit(x3 + 1, 91, 38, x3 + 55, 91, 53, &"slab", 0)
 	for x4: int in [48, 112]:
 		cut(x4 - 3, 78, 30, x4 + 3, 91, d - 1)
 	var up := int(_r(sd % 17, 3, 3) * 5.0)
@@ -525,11 +548,23 @@ func _hollow(x: int, z: int, hx: int, hz: int, y: int, y1: int, c: int) -> void:
 			bit(x - xe, y - 1, z + iz, x + xe, y - 1, z + iz, &"slab", (iz + 40) / 13)
 
 
+## A course of great slabs along the head of that breast.
+func _coping(x: int, z: int, hx: int, hz: int, y: int, c: int) -> void:
+	for iz in range(-hz, hz + 1):
+		for ix in range(-hx, hx + 1):
+			var in_lot := absi(ix) + absi(iz) <= hx + hz - c
+			var over := absi(ix) <= hx - 8 and absi(iz) <= hz - 8 and absi(ix) + absi(iz) <= hx + hz - c - 11
+			var a := (atan2(float(iz), float(ix)) + PI) / TAU * 12.0
+			if in_lot and not over and fposmod(a, 1.0) > 0.03:
+				bit(x + ix, y, z + iz, x + ix, y + 3, z + iz, &"slab", int(a) % 3)
+
+
 func _tower_forgefolk() -> void:
 	# a furnace eight-sided, cut like the wall
 	var f := func(y: int) -> int: return _anvil(y, 108, 43, 34, 44)
 	_fitted(cx, cz, -8, 118, f, 0, 0.586, 21, 29, 21)
 	_hollow(cx, cz, 37, 37, 106, 120, 22)
+	_coping(cx, cz, 45, 45, 119, 26)
 	for y: int in [34, 60]:                                             # iron hoops
 		var q := int(f.call(y)) + 2
 		for iz in range(-q, q + 1):
@@ -594,6 +629,7 @@ func _gate_forgefolk() -> void:
 	for x: int in [27, w - 28]:                                      # two anvils
 		_fitted(x, 52, -8, 110, f, 8, 0.3, 21, 27, 31 + x)
 		_hollow(x, 52, 20, 28, 97, 112, 6)
+		_coping(x, 52, 27, 35, 111, 8)
 		for y in range(-6, 111):
 			var hz := int(f.call(y)) + 8
 			for o: int in [-9, 9]:

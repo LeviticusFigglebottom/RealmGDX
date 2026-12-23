@@ -13,6 +13,7 @@ const PEN_STRUCTURES: Array[String] = ["tavern_hall"]
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const Fine := preload("res://world/nature/fine_flora.gd")
 const FineMesh := preload("res://world/nature/fine_mesh.gd")
+const GraveProps := preload("res://world/structures/grave_props.gd")
 
 var pal: VoxelPalette
 var _cache := {}
@@ -646,7 +647,7 @@ func build_prop(kind: String, seed_v: int = 1) -> Dictionary:
 		"smith_stock": out = _smith_stock(seed_v)
 		"water_trough": out = _water_trough(seed_v)
 		"chicken_coop": out = _chicken_coop(seed_v)
-		_: out = CultureProps.build(self, kind, seed_v) if CultureProps.has(kind) else HarbourProps.build(self, kind, seed_v) if HarbourProps.has(kind) else _campfire(seed_v)
+		_: out = CultureProps.build(self, kind, seed_v) if CultureProps.has(kind) else HarbourProps.build(self, kind, seed_v) if HarbourProps.has(kind) else GraveProps.build(self, kind, seed_v) if GraveProps.has(kind) else _campfire(seed_v)
 	return out
 
 

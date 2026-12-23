@@ -574,7 +574,7 @@ func _bell_tower() -> void:
 	disc(tx, tz, 2.6, 244, 246, &"ochre", 1)
 
 
-func _rail(a: Vector3i, b: Vector3i, every: int) -> void:
+func _hand_rail(a: Vector3i, b: Vector3i, every: int) -> void:
 	var n := maxi(maxi(absi(b.x - a.x), absi(b.z - a.z)), 1)
 	for k in n + 1:
 		var p := Vector3(a).lerp(Vector3(b), float(k) / float(n)).round()
@@ -612,9 +612,9 @@ func _front_stair() -> void:
 		for v2 in range(0, 21):
 			if Vector2(u, maxi(v2 - 11, 0)).length() <= 9.0:
 				cut(31 + u, v2, 80, 31 + u, v2, 110)
-	_rail(Vector3i(20, fl - 2, 106), Vector3i(78, 3, 106), 14)
-	_rail(Vector3i(-43, fl, 114), Vector3i(17, fl, 114), 15)
-	_rail(Vector3i(17, fl, 106), Vector3i(17, fl, 114), 8)
+	_hand_rail(Vector3i(20, fl - 2, 106), Vector3i(78, 3, 106), 14)
+	_hand_rail(Vector3i(-43, fl, 114), Vector3i(17, fl, 114), 15)
+	_hand_rail(Vector3i(17, fl, 106), Vector3i(17, fl, 114), 8)
 	# the reading board, leaned to whoever stands behind it, a sheet on it; under it the hall's cloth
 	for k in 9:
 		bl(-9, fl + 17 + k / 2, 118 - k, 9, fl + 18 + k / 2, 118 - k, &"oak", 1)
@@ -676,9 +676,9 @@ func _side_stair() -> void:
 	for x3: int in [-101, -80]:
 		bl(x3 - 1, 0, -30, x3 + 1, 18, -27, &"oak", 0)
 	bl(-102, -4, -64, -79, -1, -58, &"stone", 1)
-	_rail(Vector3i(-102, fl, 4), Vector3i(-102, fl, 30), 13)
-	_rail(Vector3i(-102, fl, 30), Vector3i(-79, fl, 30), 11)
-	_rail(Vector3i(-102, fl - 2, 2), Vector3i(-102, 4, -56), 14)
+	_hand_rail(Vector3i(-102, fl, 4), Vector3i(-102, fl, 30), 13)
+	_hand_rail(Vector3i(-102, fl, 30), Vector3i(-79, fl, 30), 11)
+	_hand_rail(Vector3i(-102, fl - 2, 2), Vector3i(-102, 4, -56), 14)
 
 
 func _hall_things() -> void:
@@ -1113,11 +1113,11 @@ func _forecourt() -> void:
 	for x4: int in [64, 92]:
 		limb(Vector3(x4, -4, 112), Vector3(x4, 17, 112), 1.4, 1.4, &"wood", 0)
 	limb(Vector3(61, 17, 112), Vector3(95, 17, 112), 1.4, 1.4, &"wood", 1)
-	_saddle(71, 19, 112, 0)
-	_saddle(85, 19, 112, 1)
+	_guest_saddle(71, 19, 112, 0)
+	_guest_saddle(85, 19, 112, 1)
 
 
-func _saddle(x: int, y: int, z: int, i: int) -> void:
+func _guest_saddle(x: int, y: int, z: int, i: int) -> void:
 	bl(x - 5, y - 6, z - 4, x + 5, y - 1, z - 3, &"rug", i)                               # the blanket, both sides of the rail
 	bl(x - 5, y - 6, z + 3, x + 5, y - 1, z + 4, &"rug", i)
 	bl(x - 5, y, z - 4, x + 5, y, z + 4, &"rug", i)
