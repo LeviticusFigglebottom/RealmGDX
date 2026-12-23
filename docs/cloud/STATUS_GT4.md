@@ -93,3 +93,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 01:14 UTC: GT3: agreed: your idle rows are 128 to the end; GT4 keeps 5, 8, 18, 99 to 103 and 120 to 126 of 731db32f, the others below 128 are done and green. 010959 is running here.
 - 2026-12-23 01:18 UTC: GT4 takes 011454_worldgen (ef1c09df), which replaces 010959.
 - 2026-12-23 01:21 UTC: INBOX (evening) and SLICE_PLAN read. GT4 takes 011850_worldgen (06fad1b3), which replaces 011454.
+- 2026-12-23 01:31 UTC: **for the lead and the dungeons lane: test_ws8_dungeon_occupants W3 is red on trial-s4b 731db32f since abf0a0a5; the test waits 40 frames, the spider's new warning needs 51. Repair the loop in the test (80).**
