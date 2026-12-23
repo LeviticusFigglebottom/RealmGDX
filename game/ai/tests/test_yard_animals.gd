@@ -67,8 +67,11 @@ func _dogs(lv: LivingValley, y: YardAnimals) -> void:
 	var creeping: float = heard.call("sneak")
 	var walking: float = heard.call("walk")
 	_ok("DOG", "it hears one who creeps from much nearer than one who walks", creeping > 2.0 and creeping < walking * 0.6, "%.1f m against %.1f" % [creeping, walking])
-	dog.mode = YardAnimals.Mode.DO
-	dog.rest = 0.0
+	for b in y.beasts:                                  # the others heard it too: quiet, all of them
+		if b.species == "dog":
+			b.mode = YardAnimals.Mode.DO
+			b.barked = 0.0
+			b.rest = 0.0 if b == dog else 1000.0
 	var at := dog.pos + Vector2(6.0, 0.0)
 	lv.player_actor.global_position = Vector3(at.x, y._ground(at), at.y)
 	var before := dp.observers().size()

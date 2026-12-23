@@ -530,7 +530,7 @@ func _alarm(b: Beast, dt: float, d: float, who: Vector2, gait: String) -> bool:
 	b.goal = who
 	var stop := float(al["stops_m"])
 	var to := b.pos + (who - b.pos).normalized() * minf(0.6, d)
-	if d > stop and _in_pen(b, to) and to.distance_to(b.home) <= b.radius and (nav == null or nav.is_clear(b.pos, to)) and b.barked < BARK_WAKES_S * 0.5:
+	if d > stop + 0.1 and _in_pen(b, to) and to.distance_to(b.home) <= b.radius and (nav == null or nav.is_clear(b.pos, to)) and b.barked < BARK_WAKES_S * 0.5:
 		_step(b, dt, float(b.habit.get("run_mps", 2.0)), String(b.habit.get("run_clip", "run")), stop)
 		return true
 	_turn(b, who - b.pos, dt)

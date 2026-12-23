@@ -78,8 +78,8 @@ def elephant(young=False):
         rows.sort()
         bone = lambda a: ("ear_" if a > -6 else "sail_") + n           # noqa: E731,B023
         fr = {"at": [m * 5.6 * h, 2.0 * h, -1.2 * h], "rot": [0, -26 * m, 0], "lopsided": True}
-        k.on("ear" + n, "coat", None, "head", [(a * eh, (t + b) / 2 * eh, (.30 + .016 * (17.6 + a)) * eh, (t - b) / 2 * eh, {"bone": bone(a)}) for a, t, b in rows], **fr)
-        k.on("earfold" + n, "coat", None, "head", [(a * eh, (t - .75) * eh, .62 * eh, .85 * eh, {"bone": bone(a), "x": r(m * .55 * eh)}) for a, t, b in reversed(e[1:9])], c=.3 * eh, **fr)
+        k.on("ear" + n, "coat", "", "head", [(a * eh, (t + b) / 2 * eh, (.30 + .016 * (17.6 + a)) * eh, (t - b) / 2 * eh, {"bone": bone(a)}) for a, t, b in rows], **fr)
+        k.on("earfold" + n, "coat", "", "head", [(a * eh, (t - .75) * eh, .62 * eh, .85 * eh, {"bone": bone(a), "x": r(m * .55 * eh)}) for a, t, b in reversed(e[1:9])], c=.3 * eh, **fr)
     k.eye([5.15 * h, .9 * h, 4.3 * h], .60 * h, .46 * h, .5 * h, glint=9)
     k.paint.pop()
     if not young:
