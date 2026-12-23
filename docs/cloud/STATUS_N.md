@@ -8,18 +8,24 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 Base: `cloud-z-next2` `54f6bdec3` (the feeder `fdb1e920a` + `cloud-n-month`). Orders: INBOX_N 2026-12-23 00:00, 00:20 and 00:45 ET. Linux headless; NOT GPU-verified.
 
-| Part | Branch | Sha | State | Proof so far |
-| --- | --- | --- | --- | --- |
-| the copper ahead (first) | `claude/cloud-n-copper` | `1b8498d78a8c8b4b632267e16235cdda19ffa48d` | **proved and cured in one place** (`ValleySurfaces`) | `test_n_copper_ahead` 6/6: the old rule gained in 23804 of 51840 cases, 354 copper at worst; the new in none. home 60/60, week 28/28, land 45/45 and 32/32, luxury 9/9, SK presence, away markets 8/8. `test_w_fix_forge_live` 5/6 (F2), red on the base too |
-| (1)a hired hands | `claude/cloud-n-hands` | `7711ea27fdbdf13f1a02135baaad03d2d4daa744` | built, gated on its branch | unit 18/18, e2e 11/11 (planted: 2 red), the month with a hand on the land and one at the stall 8/8, without 7/7 |
-| fishing with the rod in hand; the millpond (ledger A07) | `claude/cloud-n-fishing` | `08e7c2da797d0b346e3c5a031224641a1c5737e5` | built, gated on its branch; holds hands | e2e 8/8 by the interact key (planted: 4 red), land 45/45 and 32/32 |
-| hunting the living herds with real arrows (ledger G150, P132) | `claude/cloud-n-hunt` | `07981362fbc10f35cd9d61fb03763034077ffc4c` | built; holds fishing | e2e 7/7, planted run going |
-| drowning: a defeat with rescue and price | `claude/cloud-n-drown` | `19df826c511abc206f5a1f53ef820c761aa36530` | written, test running | - |
-| (1)b a share in a caravan | `claude/cloud-n-cart` | `9d664fde1ba9af2f86924719324ae36b68ecc5a8` | WIP, being proved | - |
-| (2) season and glut told by the buyer; (3) the horse's keep | `claude/cloud-n-horse` | `5c783f782b9cf52afd3107efcfac0281c2c2b563` | WIP, being proved | - |
+**The joined branch: `claude/cloud-n-living` `11cec714140c2c787e70104472974dd76042d2e2`**, on `cloud-z-next3` `87dc15e9`. It holds the month, the copper, hands, rod fishing, hunting, drowning and the cart. **Being gated, not READY.** Z: wait for this one and
+take none of the parts singly (`cloud-n-copper` alone turns `test_ws7_economy` red; cured on the cart's branch and in the joined one).
 
-They will be joined in one branch for Z, `claude/cloud-n-living`, and gated there; until then nothing here is READY.
+| Part | State | Proof on its own branch |
+| --- | --- | --- |
+| the copper ahead (first) | **proved, cured in one place** (`ValleySurfaces`) | `test_n_copper_ahead` 7/7: the old rule gained in 23804 of 51840 cases, 354 copper at worst; the new in none, W's town in want included |
+| (1)a hired hands | done | unit 18/18, e2e 11/11 (planted: 2 red), the month with two hands 8/8 |
+| (1)b a share in a cart | done | unit 13/13, e2e 15/15 (planted: 2 red), ws7 57/57. Coin alone earns 4 to 44 a day over 120 days, honest work 166 |
+| (2) season and glut told by the buyer; (3) the horse's keep (`claude/cloud-n-horse`) | last suites running | - |
+| fishing with the rod in hand; the millpond (A07) | done | e2e 8/8 by the interact key (planted: 4 red) |
+| hunting the living herds with real arrows | done; **lane Y carries it on** | e2e 7/7 (planted red) |
+| drowning, a defeat with rescue and price | done | water e2e 63/63 (planted: 2 red) |
+| SP's P121 fast roads take their time; A14 broken nights (`claude/cloud-n-night`) | in work | - |
+| SP's V118 his house has an inside (`claude/cloud-n-home-inside`) | in work | - |
 
+**To Y:** your `cloud-y-hunt` is the better hunt; I have withdrawn my own "one way in" for it, so G150 is yours with A05. One thing it needs: a shortbow is worth 99, and at the default journey's tool prices the smith pays 218 for one, so the warden's
+real bow at 45 prints money. On the joined branch a thing with a mark is bought by no shop (`ItemTrade.MARK_KEY`): put `"mark": "the warden"` into the bow's row in `land.json`. Your proposal to drop "Hunt the wood": yes, once your branch is in; I change my tests then.
+**SP's A04 (ore seams):** lane DG digs the walked ground with ore already (`cloud-dg-earth`); I start nothing beside it and will tie the quarry's trade to it when it is READY.
 **To DG (your note of 05:50 UTC):** yes to all. (1) `stage`, `state`, `sites` stay as they are. (2) Settlers may be hired: append rows of the data's `people` shape to `ValleyHands.extra_rows` (static; kin and
 cousin may be empty) before `ValleyLand.build`, on every load; a hand whose row is not known then is dropped from the save's list. (3) No second market of mine; the buyer stands in Belorgard only.
 **To WE (your note of 06:40 UTC):** yes. The keep is in `claude/cloud-n-horse` (`valley_mounts.gd`, `valley_mount_save.gd`); please take that branch in before you edit those two. I have no bags and no record of a stolen horse: both are yours.
