@@ -62,6 +62,7 @@ var last_line := ""
 var last_result: Dictionary = {}
 var restored_echo: Dictionary = {}
 var day_runs := 0
+var hunt: ValleyHunt = null             # the valley's own beasts, hunted (valley_hunt.gd)
 
 var _written_bp: Dictionary = {}     # good -> the multiplier this node last wrote to the market
 var _card: InteractionCardPresenter = null
@@ -135,6 +136,7 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		visuals = p_visuals
 		for row_v: Variant in (data().get("places", []) as Array):
 			_place(row_v as Dictionary)
+		hunt = ValleyHunt.make(self)
 	_bind_clock()
 	_bind_surfaces()
 	if shared.is_empty():
@@ -221,6 +223,17 @@ func _place(row: Dictionary) -> void:
 		_stand_keeper(id, pos, row.get("keeper", {}) as Dictionary)
 
 
+## The holder of the bodies that stand at the land's places.
+func keepers() -> StandIns:
+	if _keepers == null or not is_instance_valid(_keepers):
+		_keepers = StandIns.new()
+		_keepers.name = "LandKeepers"
+		_keepers.host = host
+		add_child(_keepers)
+		_keeper_ids.clear()
+	return _keepers
+
+
 var _keepers: StandIns = null
 var _keeper_ids: Array[String] = []
 
@@ -228,12 +241,7 @@ var _keeper_ids: Array[String] = []
 func _stand_keeper(id: String, pos: Vector3, k: Dictionary) -> void:
 	if k.is_empty() or not StandIns.shown():
 		return
-	if _keepers == null or not is_instance_valid(_keepers):
-		_keepers = StandIns.new()
-		_keepers.name = "LandKeepers"
-		_keepers.host = host
-		add_child(_keepers)
-		_keeper_ids.clear()
+	keepers()
 	var off: Array = k.get("at", [0.0, -1.2])
 	var at := StandIns.low_ground(world, pos + Vector3(float(off[0]), 0.0, float(off[1])))
 	_keepers.person(id, k.get("look", {}), at, StandIns.yaw_to(at, pos + Vector3(0.0, 0.0, 0.6)), &"idle_look", StringName(String(k.get("holds", ""))))
@@ -297,7 +305,7 @@ func _new_shared() -> Dictionary:
 
 static func _new_slot() -> Dictionary:
 	return {"rent_until": -1, "hens": 0, "goats": 0, "fed_day": -1, "eggs": 0, "milk": 0,
-		"caught": 0, "dug": 0, "hunted": 0, "harvested": 0, "sold": {}}
+		"caught": 0, "dug": 0, "hunted": 0, "harvested": 0, "scraps": 0, "sold": {}}
 
 
 func _ensure_slot(slot: int) -> Dictionary:
@@ -982,6 +990,12 @@ func interact(t: Dictionary) -> bool:
 	var id := String(t.get("ref", ""))
 	if not places.has(id):
 		return false
+	if id.begins_with(ValleyHunt.PREFIX):
+		last_result = hunt.dress(_slot(), id)
+		last_line = String(last_result["line"])
+		_toast(last_line)
+		worked.emit(_slot(), "dress", last_result)
+		return true
 	open_card(_slot(), id)
 	return true
 

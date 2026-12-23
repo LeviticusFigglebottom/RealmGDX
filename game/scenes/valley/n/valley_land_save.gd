@@ -119,6 +119,8 @@ static func make_slot(rec: Dictionary) -> Dictionary:
 	if not tools.is_empty():
 		out["tools"] = tools    # only an old save's tools not yet in the ledger
 	out["sold"] = _int_map(rec.get("sold", {}))
+	if int(rec.get("scraps", 0)) > 0:
+		out["scraps"] = int(rec["scraps"])     # dressed meat that does not fill a measure yet
 	return out
 
 
@@ -133,6 +135,7 @@ static func read_slot(d: Dictionary) -> Dictionary:
 	if not tools.is_empty():
 		out["tools"] = tools    # an old save's tools: ValleyLand._migrate_old_tools makes them things in the pack
 	out["sold"] = _int_map(d.get("sold", {}))
+	out["scraps"] = int(d.get("scraps", 0))
 	return out
 
 
@@ -143,6 +146,8 @@ static func make_shared(sh: Dictionary) -> Dictionary:
 	var out := {"schema_version": SCHEMA_VERSION, "day": int(sh.get("day", 0)), "stock": stock,
 		"glut": _int_map(sh.get("glut", {})), "base_bp": _int_map(sh.get("base_bp", {}))}
 	_put_towns(out, sh)
+	if not (sh.get("culled", {}) as Dictionary).is_empty():
+		out["culled"] = _int_map(sh["culled"])         # beasts killed, and the day their herd is whole again (ValleyHunt)
 	return out
 
 
@@ -167,13 +172,15 @@ static func read_shared(d: Dictionary) -> Dictionary:
 	var out := {"day": int(d.get("day", 0)), "stock": stock, "glut": _int_map(d.get("glut", {})), "base_bp": _int_map(d.get("base_bp", {}))}
 	if d.get("glut_away") is Dictionary:
 		_put_towns(out, d)
+	if d.get("culled") is Dictionary:
+		out["culled"] = _int_map(d["culled"])
 	return out
 
 
 static func validate_slot(d: Dictionary) -> String:
 	if int(d.get("schema_version", -1)) != SCHEMA_VERSION:
 		return "unsupported schema_version"
-	for k: String in SLOT_INTS:
+	for k: String in SLOT_INTS + ["scraps"]:
 		if d.has(k) and not _whole(d[k]):
 			return "%s must be a whole number" % k
 	for m: String in ["tools", "sold"]:
@@ -191,7 +198,7 @@ static func validate_shared(d: Dictionary) -> String:
 		return "unsupported schema_version"
 	if not _whole(d.get("day", 0)):
 		return "day must be a whole number"
-	for m: String in ["stock", "glut", "base_bp"]:
+	for m: String in ["stock", "glut", "base_bp", "culled"]:
 		if d.has(m):
 			if not (d[m] is Dictionary):
 				return "%s must be a Dictionary" % m

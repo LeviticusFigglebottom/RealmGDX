@@ -46,6 +46,15 @@
     "hunt_min": 120, "hunt_stamina": 35, "stock_max": 3, "regen_per_day": 1, "hit_chance": 0.55, "meat": [1, 2],
     "night_mult": 0.5, "doc": "Two hours in the wood with a bow: a deer brings 1-2 of meat while the wood has game; every kill takes one, and the wood gets one back a day."
   },
+  "stalk": {
+    "unseen_mult": 2.0, "wary_mult": 1.3, "bleed_s": 24.0, "bleed_hp_s": 1.4, "noise_m": 14.0, "reach_m": 2.4, "gone_days": 24, "parts_per_measure": 3,
+    "beasts": {
+      "deer": {"name": "deer", "model": "deer", "hp": 36, "r": 0.42, "tall": 1.25, "meat": [6, 9], "dress_min": 40, "game": true},
+      "boar": {"name": "boar", "model": "boar", "hp": 52, "r": 0.42, "tall": 0.85, "meat": [6, 9], "dress_min": 40, "game": true},
+      "rabbit": {"name": "rabbit", "model": "rabbit", "hp": 5, "r": 0.24, "tall": 0.4, "meat": [1, 1], "dress_min": 10, "game": false}
+    },
+    "doc": "Hunting the valley's own beasts (ValleyHunt; the beasts and how they take fright are data/ai/wildlife.json). hp against a shot's damage (an arrow about 22), times unseen_mult while the beast grazes, wary_mult while it only has its head up. A beast that is hurt runs, loses bleed_hp_s a second for bleed_s seconds and falls where its flight ends. meat: parts by the beast, parts_per_measure to one of the market's measures; the rest is kept. gone_days: so long the herd is short of it. game: it comes off the hunting ground's stock too."
+  },
   "pen": {
     "hen_cp": 15, "goat_cp": 60, "max_hens": 4, "max_goats": 2, "feed_grain": 1, "fodder_cp": 3, "keep_days": 3,
     "egg_per_hen": 1, "milk_per_goat": 1, "per_measure": 4, "good": "meat_fish", "feed_min": 15, "collect_min": 15,
@@ -90,6 +99,11 @@
     "fish_thin": "The fish are wary here today.",
     "quarry_need_pick": "The foreman sells picks to anyone who will work the face.",
     "quarry_out": "The loose stone is all taken. The face wants a day or two of weather before it gives more.",
+    "stalk_hit": "The %s is hard hit. Follow it.",
+    "stalk_down": "The %s is down.",
+    "stalk_dress": "Dress the %s",
+    "stalk_dressed": "You dress the %s and pack %d of meat.",
+    "stalk_scraps": "You dress the %s. It is little more than a mouthful; you keep it by.",
     "hunt_need_bow": "The warden sells a bow to anyone who will hunt with care.",
     "hunt_none": "You stalk the wood for two hours. The deer are always one thicket ahead.",
     "hunt_out": "The wood is quiet. The deer have moved off; leave it be a while.",
