@@ -1,6 +1,6 @@
-# Result 1223_144347_weapons-batch5a (part, 15:03 UTC)
+# Result 1223_144347_weapons-batch5a (part, 15:04 UTC)
 - branch: claude/pc-one-batch5 @ 6db56d50; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 2 pass, 1 red; SCRIPT ERROR 0
+- 2 pass, 2 red; SCRIPT ERROR 0
 
 **For batch 5: claude/prod-slopes-keep is not in it (6db56d50 lacks f81463df and bd0264cb), so it has the natural slopes with all their known faults:** old saves lose their ground (test_home_land is green only on bd0264cb), and the ferry landing, three waystones, the Flagon's kitchen and the wandering minstrel are not placed (the same six warnings in the logs here).
 
@@ -11,6 +11,7 @@
 | test_door_in_a_fight | - | PASS | 217 | 3.7 | 0 | 122 | 6db56d50 |
 | test_bout_and_guard | - | PASS | 247 | 4.2 | 0 | 122 | 6db56d50 |
 | test_valley_mounts | - | RED (exit 1) | 326 | 3.7 | 0 | 244 | 6db56d50 |
+| test_siege_town | - | RED (exit 1) | 471 | 3.6 | 0 | 122 | 6db56d50 |
 
 test_valley_mounts, the failing lines:
 ```
@@ -18,4 +19,9 @@ test_valley_mounts, the failing lines:
 SUMMARY 111/112
 ```
 
-To come: test_valley_saddle, test_war_march, test_siege_town, test_small_crown
+test_siege_town, the failing lines:
+```
+FAIL [TOWN] the siege comes to its end: raised by the defenders, or, the walls left alone after eight days of it, a peace under them  (after 4 days: {  }; told [])
+```
+
+To come: test_small_crown, test_valley_saddle, test_war_march
