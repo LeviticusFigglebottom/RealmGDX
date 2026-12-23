@@ -14,6 +14,7 @@ extends "res://tests/life/test_fix_crime.gd"
 ##   LP7  the hooded man buys all of it and sells picks
 ##   LP8  the same evening another purse is tried before eyes: charged by the law, with its witnesses
 ##   LP9  days later the box is full and locked again; broken open by day before the square: charged
+##   LP11 working at locks leaves the player who he is: the bus still takes his commands (it had made him another)
 ##   LP10 PLANTED FAULT: with the crouch and the dark ignored the same lift at the same place has a witness
 ##   CR12 zero script errors, zero orphan nodes
 ##   godot --headless --path game --script res://tests/life/test_life_lock_purse.gd
@@ -189,6 +190,8 @@ func _live() -> void:
 	await _let_go(got.a)
 	_gate("LP3", "today" in twice and shut, "the same person twice in a day is refused", twice)
 
+	var me := v.session.game_session.slots.person_of(slot)
+
 	# ---- LP8: seen, the same evening ----
 	var seen := await _one(false, tried)
 	var r8: Dictionary = seen.get("rec", {})
@@ -298,6 +301,9 @@ func _live() -> void:
 	_gate("LP7", n7 >= 3 and paid > 0 and _stolen() == 0 and sells and ValleyThiefLife.picks_left(v) == p7 + 2, "the hooded man buys all of it and sells picks",
 		"%d things for %d; picks %d -> %d: %s" % [n7, paid, p7, ValleyThiefLife.picks_left(v), ValleyLawLife.of(v).last_line])
 	await _esc()
+
+	var room := v.session.surfaces.submit(slot, &"add_journal", {kind = &"deed", title = "", body = "after the lock"})
+	_gate("LP11", v.session.game_session.slots.person_of(slot) == me and room == "", "the locks leave the player who he is", "person %d, was %d; '%s'" % [v.session.game_session.slots.person_of(slot), me, room])
 
 	# ---- LP9: the box broken before the watchman ----
 	await _hour(12.0)

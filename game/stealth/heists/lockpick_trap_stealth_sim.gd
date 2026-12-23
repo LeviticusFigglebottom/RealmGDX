@@ -799,7 +799,11 @@ func register_slot(slot_id: int, config: Dictionary = {}) -> Dictionary:
 	}
 	_slots[slot_id] = rec
 
-	if _player_slots != null:
+	# A slot somebody plays keeps its person: joining it again as burglar 90000 took the player's place from him, and
+	# every command of the bus after it (a room, a sale) was refused.
+	if _player_slots != null and _player_slots.is_active(slot_id):
+		rec["person_id"] = _player_slots.person_of(slot_id)
+	elif _player_slots != null:
 		_player_slots.join(int(rec["person_id"]), current_tick, slot_id)
 
 	# Ensure every existing guard initializes an isolated alert row for this slot.
