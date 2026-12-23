@@ -197,6 +197,8 @@ func _run() -> void:
 	# ---- every business in Belorgard: walk there, open it, use it once
 	var used: Array = []
 	var tried: Array = []
+	# The journey opens on market day in the new worlds: its three visiting traders are test_town_market_day's.
+	mine = mine.filter(func(b: Dictionary) -> bool: return not (TownVisitors.cfg()["order"] as Array).has(String(b["kind"])))
 	for b: Dictionary in mine:
 		await _go(v, b)
 		tried.append(String(b["kind"]))

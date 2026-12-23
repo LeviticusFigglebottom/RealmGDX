@@ -28,6 +28,9 @@ extends RefCounted
 ##                a coin); a refusal raises the town's unrest (politics.tax_refuse_unrest) and lowers the ruler's and
 ##                officers' opinion of the slot's person (politics.tax_refuse_opinion). The result card and notice
 ##                name the treasury and unrest change, read back from the Chronicle (`chronicle` in tithe_act's result).
+## Cloud U laws (docs/cloud/u/LAWS.md): the collector comes and the bridge asks a toll only where the realm's laws say
+## so (RealmLawBook: `tithes`, `tolls`), each at the ruler's own temper: piety moves the tithe's rate, greed the toll.
+## Where no toll stands there is no warden. The law is named on the notice, the card and in the reasons.
 ## The bodies are RealmArrivalsView's (game/world/realm/realm_arrivals_view.gd): this object only says who is where.
 ## Strictly per player slot (dues, arrears, tolls); shared state (the visit, the refugees) is one per session. No
 ## player singleton; no randf: names and picks are RealmRng counter draws keyed by world seed, realm and day.
@@ -150,6 +153,24 @@ func reset() -> void:
 	last_tick = -1
 
 
+# ------------------------------------------------------------------ the realm's laws
+
+func _book() -> RealmLawBook:
+	return RealmLawBook.of(session)
+
+
+## Whether the realm's law `tag` stands in the walked town (a bare host without a law book keeps the old custom).
+func _stands(tag: String) -> bool:
+	var b := _book()
+	return b == null or b.stands(tag)
+
+
+## The law `tag` as it stands: {name, reason, scale_bp...}; {} without one.
+func _law(tag: String) -> Dictionary:
+	var b := _book()
+	return b.law(tag) if b != null else {}
+
+
 # ------------------------------------------------------------------ the clock
 
 ## Journey start (ValleyClockHooks.mount) or a test: the first collector is due the next morning; the toll is told.
@@ -182,6 +203,8 @@ func resume() -> Dictionary:
 		var sh := _slots_here()
 		var q0 := toll_quote(sh[0] if not sh.is_empty() else 0)
 		toll_last = {"realm": int(q0.realm), "amount": int(q0.amount)}
+	if _book() != null:
+		_book().apply()                            # the laws hold again; nothing is cried
 	last_tick = now
 	return {"ok": true, "resumed": true}
 
@@ -209,6 +232,8 @@ func on_day() -> Dictionary:
 ## The hour: the visit opens (the collector is on the road) and closes (unpaid dues become arrears); refugees leave.
 func step(now: int) -> Dictionary:
 	last_tick = now
+	if _book() != null:
+		_book().check(now)
 	var out := {"opened": false, "closed": false, "refugees_left": 0}
 	if not visit.is_empty():
 		if not bool(visit.get("open", false)) and not bool(visit.get("closed", false)) and now >= int(visit.arrive_tick):
@@ -251,7 +276,7 @@ func is_visit_day(day: int) -> bool:
 
 
 func _schedule(day: int) -> void:
-	if not is_visit_day(day) or int(visit.get("day", -1)) == day:
+	if not is_visit_day(day) or int(visit.get("day", -1)) == day or not _stands(RealmLaws.TITHES):
 		return
 	var tc: Dictionary = _texts().get("tithe", {})
 	var arrive := day * TICKS_PER_DAY + int(tc.get("arrive_minute", 540))
@@ -286,6 +311,8 @@ func _new_visit(day: int, arrive: int, leave: int) -> Dictionary:
 	var r: Dictionary = w.realms[rid]
 	var pol := _policy(rid)
 	var base_bp := clampi(int(round(float(pol.get("tax_rate", 0.02)) * float(BP))), 0, 5000)
+	var law := _law(RealmLaws.TITHES)
+	var law_bp := base_bp * (int(law.get("scale_bp", BP)) - BP) / BP      # the ruler's piety, on the realm's own rate
 	var wars := int(r.get("wars", 0))
 	var war_bp := wars * maxi(0, RealmKnobs.i(session, RealmKnobs.TITHE_WAR_BP))
 	var enemies: Array = []
@@ -295,8 +322,9 @@ func _new_visit(day: int, arrive: int, leave: int) -> Dictionary:
 	var road := _road_towards(w, sid, int(r.get("capital", 0)))
 	return {"day": day, "realm": rid, "realm_name": String(r.get("name", "the realm")), "settlement": sid,
 		"collector": String(off.name), "collector_id": int(off.id), "collector_role": String(off.role),
-		"road": road, "arrive_tick": arrive, "leave_tick": leave, "base_bp": base_bp, "war_bp": war_bp,
-		"rate_bp": clampi(base_bp + war_bp, 0, 5000), "wars": wars, "enemies": enemies,
+		"road": road, "arrive_tick": arrive, "leave_tick": leave, "base_bp": base_bp, "law_bp": law_bp, "war_bp": war_bp,
+		"law": String(law.get("name", "")), "law_reason": String(law.get("reason", "")),
+		"rate_bp": clampi(base_bp + law_bp + war_bp, 0, 5000), "wars": wars, "enemies": enemies,
 		"treasury": float(pol.get("treasury", r.get("treasury", 0.0))), "ruler": String(r.get("leader_name", "")),
 		"open": false, "closed": false}
 
@@ -404,13 +432,15 @@ func tithe_card(slot: int) -> Dictionary:
 	var war := int(visit.wars) > 0
 	var facts: Array[Dictionary] = [
 		{"k": "Realm", "v": String(visit.realm_name)},
-		{"k": "Rate", "v": "%s%s" % [_pct(int(visit.rate_bp)), (" (%s + %s war)" % [_pct(int(visit.base_bp)), _pct(int(visit.war_bp))]) if war else ""]},
+		{"k": "Rate", "v": "%s%s" % [_pct(int(visit.rate_bp)), (" (%s + %s war)" % [_pct(int(visit.base_bp) + int(visit.get("law_bp", 0))), _pct(int(visit.war_bp))]) if war else ""]},
 		{"k": "Assessed on", "v": "purse %d cp + holdings %d cp (%s of %d cp in deeds)" % [int(due.purse), int(due.holdings),
 			_pct(int((_texts().get("tithe", {}) as Dictionary).get("holdings_share_bp", 1000))), int(due.holdings_value)]},
 		{"k": "Tax", "v": "%d cp" % int(due.tax)},
 	]
 	if int(due.arrears) > 0:
 		facts.append({"k": "Arrears", "v": "%d cp + %d cp surcharge" % [int(due.arrears), int(due.arrears_with) - int(due.arrears)]})
+	if String(visit.get("law_reason", "")) != "":
+		facts.append({"k": _line("law_fact"), "v": _fill(_line("law_fact_v"), {"law": String(visit.law), "reason": String(visit.law_reason)})})
 	if int(due.relief) > 0:
 		facts.append({"k": "Relief", "v": "-%d cp" % int(due.relief)})
 	facts.append({"k": "Owed now", "v": "%d cp" % int(due.amount)})
@@ -431,7 +461,8 @@ func tithe_card(slot: int) -> Dictionary:
 				String(visit.realm_name), _pct(relief_bp)] if relief_bp > 0 else "Relief is for the realm's own (Initiate and above)",
 				"enabled": not done and not bool(due.pleaded) and int(due.amount) > 0},
 			{"id": "refuse", "text": "Refuse", "hint": "The debt stays on the roll with a surcharge; the realm and the square remember", "enabled": not done and int(due.amount) > 0},
-			{"id": "leave", "text": "Step away", "hint": "He stays until evening", "enabled": true},
+			{"id": "leave", "text": _line("collector_silent"), "hint": _line("collector_silent_hint"), "enabled": true} if not done and int(due.amount) > 0 \
+				else {"id": "leave", "text": "Step away", "hint": "He stays until evening", "enabled": true},
 		],
 		"show_hints": true,
 		"realm_material": "manuscript",
@@ -682,7 +713,8 @@ func _relief_bp(rank_index: int) -> int:
 func _visit_vars(extra: Dictionary = {}) -> Dictionary:
 	var v := {"realm": String(visit.get("realm_name", "the realm")), "collector": String(visit.get("collector", "the collector")),
 		"road": _road_name(String(visit.get("road", ""))), "rate": _share(int(visit.get("rate_bp", 0))),
-		"base_rate": _pct(int(visit.get("base_bp", 0))).trim_suffix("%"), "war_rate": _pct(int(visit.get("war_bp", 0))).trim_suffix("%"),
+		"law": String(visit.get("law", "")) if String(visit.get("law", "")) != "" else _line("law_unnamed"),
+		"base_rate": _pct(int(visit.get("base_bp", 0)) + int(visit.get("law_bp", 0))).trim_suffix("%"), "war_rate": _pct(int(visit.get("war_bp", 0))).trim_suffix("%"),
 		"enemies": _join(visit.get("enemies", []) as Array), "war_note": ""}
 	v.merge(extra, true)
 	return v
@@ -702,10 +734,15 @@ func toll_quote(slot: int) -> Dictionary:
 	var sid := _valley_sid()
 	var rid := int((w.setl.get(sid, {}) as Dictionary).get("owner", 0))
 	var out := {"realm": rid, "amount": 0, "base": 0, "pressure_bp": 0, "war_bp": 0, "why": "", "waived": false, "waive": "",
-		"keeper": keeper_name(), "bridge": _bridge_name()}
+		"stands": _stands("tolls"), "law": "", "law_bp": 0, "keeper": keeper_name(), "bridge": _bridge_name()}
 	if rid == 0 or not w.realms.has(rid):
 		return out
 	var r: Dictionary = w.realms[rid]
+	if not bool(out.stands):
+		out["realm_name"] = String(r.get("name", "the realm"))
+		return out                                 # no such law here: the bridge is free and nobody keeps it
+	var law := _law("tolls")
+	var law_bp := int(law.get("scale_bp", BP)) - BP       # the ruler's greed
 	var tc: Dictionary = _texts().get("toll", {})
 	var pol := _policy(rid)
 	var treasury := float(pol.get("treasury", r.get("treasury", 0.0)))
@@ -716,17 +753,20 @@ func toll_quote(slot: int) -> Dictionary:
 	var wars := int(r.get("wars", 0))
 	var war_bp := wars * int(tc.get("war_bp", 5000))
 	var base := maxi(0, RealmKnobs.i(session, RealmKnobs.TOLL_BASE_CP))
-	var amount := clampi(int(round(float(base) * float(BP + pressure_bp + war_bp) / float(BP))), 0, maxi(0, RealmKnobs.i(session, RealmKnobs.TOLL_MAX_CP)))
+	var amount := clampi(int(round(float(base) * float(BP + pressure_bp + war_bp + law_bp) / float(BP))), 0, maxi(0, RealmKnobs.i(session, RealmKnobs.TOLL_MAX_CP)))
 	var enemies: Array = []
 	for e_v: Variant in Array(r.get("enemies", PackedInt64Array())):
 		enemies.append(String((w.realms.get(int(e_v), {}) as Dictionary).get("name", "the enemy")))
 	var rname := String(r.get("name", "the realm"))
 	var parts: Array = [_sub(_line("toll_why_base"), {"base": base})]
+	if law_bp != 0:
+		parts.append(_sub(_line("toll_why_more" if law_bp > 0 else "toll_why_less"), {"ruler": String(r.get("leader_name", "")), "greed": _pct(absi(law_bp))}))
 	if pressure_bp > 0:
 		parts.append(_sub(_line("toll_why_treasury"), {"realm": rname, "treasury": _num(int(round(treasury))), "pop": _num(pop), "pressure": _pct(pressure_bp)}))
 	if war_bp > 0:
 		parts.append(_sub(_line("toll_why_war"), {"enemies": _join(enemies), "war": _pct(war_bp)}))
-	out.merge({"realm_name": rname, "amount": amount, "base": base, "pressure_bp": pressure_bp, "war_bp": war_bp,
+	out.merge({"law": String(law.get("name", "")) if not law.is_empty() else _line("law_unnamed"), "law_bp": law_bp, "law_reason": String(law.get("reason", "")),
+		"realm_name": rname, "amount": amount, "base": base, "pressure_bp": pressure_bp, "war_bp": war_bp,
 		"treasury": treasury, "pop": pop, "wars": wars, "enemies": enemies, "why": "; ".join(PackedStringArray(parts))}, true)
 	var waive := _waiver(slot, rid, rname)
 	out["waived"] = waive != ""
@@ -762,32 +802,115 @@ func pass_toll(slot: int) -> Dictionary:
 	if int(st.get("toll_day", -1)) == day:
 		return {"ok": false, "outcome": "passed_today"}
 	var q := toll_quote(slot)
-	if int(q.realm) == 0:
-		return {"ok": false, "outcome": "no_realm"}
+	if int(q.realm) == 0 or not bool(q.stands):
+		return {"ok": false, "outcome": "no_realm" if int(q.realm) == 0 else "no_law"}
 	st["toll_day"] = day
-	var vars := {"keeper": String(q.keeper), "bridge": String(q.bridge), "amount": int(q.amount), "realm": String(q.realm_name),
+	var due := toll_due(slot, q)                   # today's, and what was written against the slot before
+	var vars := {"law": String(q.law), "keeper": String(q.keeper), "bridge": String(q.bridge), "amount": due, "realm": String(q.realm_name),
 		"why": String(q.why), "waive": String(q.waive)}
 	var outcome := "paid"
 	var text := ""
 	if bool(q.waived):
 		outcome = "waived"
 		text = _fill(_line("toll_waived"), vars)
-	elif int(q.amount) <= 0:
+	elif due <= 0:
 		outcome = "free"
-	elif maxi(0, _purse(slot)) >= int(q.amount) and _purse_move(slot, -int(q.amount)):
+	elif maxi(0, _purse(slot)) >= due and _purse_move(slot, -due):
 		text = _fill(_line("toll_paid"), vars)
-		st["toll_total"] = int(st.get("toll_total", 0)) + int(q.amount)
+		st["toll_total"] = int(st.get("toll_total", 0)) + due
+		st["toll_owed"] = 0
 	else:
 		outcome = "owed"
-		st["toll_owed"] = int(st.get("toll_owed", 0)) + int(q.amount)
+		st["toll_owed"] = due
 		text = _fill(_line("toll_short"), vars)
 	if text != "":
 		_ms_bump.clear()
 		_notify(slot, "event.Toll", text, now, 0.5)
 		_journal(slot, "toll_%d" % day, text, now)
 		_poll(now)
-	_log("toll_" + outcome, text, now, {"slot": slot, "amount": int(q.amount)})
-	return {"ok": true, "outcome": outcome, "amount": int(q.amount), "text": text, "quote": q}
+	_log("toll_" + outcome, text, now, {"slot": slot, "amount": due})
+	return {"ok": true, "outcome": outcome, "amount": due, "text": text, "quote": q}
+
+
+## What the warden asks of `slot` now: today's toll and what is owed from refusals and empty purses (0: waved through).
+func toll_due(slot: int, q: Dictionary = {}) -> int:
+	if q.is_empty():
+		q = toll_quote(slot)
+	if bool(q.waived) or not bool(q.stands) or int(q.realm) == 0:
+		return 0
+	return int(q.amount) + int(_st(slot).get("toll_owed", 0))
+
+
+## Whether the warden has a question for `slot` today.
+func toll_asks(slot: int) -> bool:
+	var now := _now()
+	return now >= 0 and int(_st(slot).get("toll_day", -1)) != now / TICKS_PER_DAY and toll_due(slot) > 0
+
+
+## G075: the slot refuses the toll, by word or (`walked`) by walking on without one. It crosses; the sum stays owed, the
+## realm's ledger has the deed (a graver one the second time), the square talks. {ok, outcome, amount, text, deed_kind}.
+func refuse_toll(slot: int, walked := false) -> Dictionary:
+	if not toll_asks(slot):
+		return {"ok": false, "outcome": "not_asked"}
+	var now := _now()
+	var st := _st(slot)
+	var q := toll_quote(slot)
+	var due := toll_due(slot, q)
+	var n := int(st.get("toll_refusals", 0))
+	st["toll_day"] = now / TICKS_PER_DAY
+	st["toll_owed"] = due
+	st["toll_refusals"] = n + 1
+	var tc: Dictionary = _texts().get("toll", {})
+	var kind := String(tc.get("refuse_deed_again" if n > 0 else "refuse_deed", "Trespass"))
+	var deed := _deed_in(int(q.realm), slot, kind, float(tc.get("refuse_deed_magnitude", 0.4)))
+	var vars := {"law": String(q.law), "keeper": String(q.keeper), "amount": due, "realm": String(q.realm_name), "player": _player_name(slot)}
+	var text := _fill(_line("toll_walked" if walked else "toll_refused"), vars)
+	_ms_bump.clear()
+	_notify(slot, "event.Toll", text, now, 0.6)
+	_journal(slot, "toll_refused_%d" % (now / TICKS_PER_DAY), text, now)
+	for s2: int in _slots_here():
+		if s2 != slot:
+			_rumour(s2, "toll_refused_%d_%d" % [now / TICKS_PER_DAY, slot], _fill(_rumour_line("toll_refused"), vars), now)
+	_log("toll_refused", text, now, {"slot": slot, "amount": due, "deed": kind, "walked": walked})
+	_poll(now)
+	return {"ok": true, "outcome": "refused", "amount": due, "text": text, "deed": deed, "deed_kind": kind}
+
+
+## The warden's question (InteractionCard spec): yes, no, or an empty purse.
+func toll_ask_card(slot: int) -> Dictionary:
+	var spec := toll_card(slot)
+	var q := toll_quote(slot)
+	var due := toll_due(slot, q)
+	var owed := due - int(q.amount)
+	var vars := {"law": String(q.law), "keeper": String(q.keeper), "amount": due, "owed": owed, "realm": String(q.realm_name),
+		"reason": String(q.get("law_reason", "")), "have": maxi(0, _purse(slot))}
+	spec["body"] = _fill(_line("toll_ask_owed" if owed > 0 else "toll_ask"), vars)
+	spec["choices"] = [
+		{"id": "pay", "text": _fill(_line("toll_pay"), vars), "hint": _fill(_line("toll_pay_hint"), vars), "enabled": int(vars.have) >= due},
+		{"id": "refuse", "text": _line("toll_refuse"), "hint": _fill(_line("toll_refuse_hint"), vars), "enabled": true},
+		{"id": "leave", "text": _line("toll_back"), "hint": _line("toll_back_hint"), "enabled": true}]
+	if int(vars.have) < due:
+		(spec["choices"] as Array).insert(1, {"id": "owe", "text": _line("toll_owe"), "hint": _line("toll_owe_hint"), "enabled": true})
+	spec["show_hints"] = true
+	return spec
+
+
+## Whether the collector still wants an answer of `slot` on this visit.
+func tithe_asks(slot: int) -> bool:
+	if not collector_here():
+		return false
+	var due := assess(slot)
+	return String(due.get("outcome", "")) == "" and int(due.get("amount", 0)) > 0
+
+
+## The slot walked off from the collector's question: a refusal, and it is told so.
+func tithe_walked(slot: int) -> Dictionary:
+	if not tithe_asks(slot):
+		return {"ok": false}
+	var r := tithe_act(slot, "refuse")
+	if bool(r.get("ok", false)):
+		r["text"] = _fill(_line("collector_walked"), _visit_vars()) + " " + String(r.text)
+	return r
 
 
 ## The toll told to every slot in the town at journey start, and again when its amount changes.
@@ -799,7 +922,13 @@ func _tell_toll(now: int, arrival: bool) -> int:
 			continue
 		if not arrival and int(toll_last.get("realm", 0)) == int(q.realm) and int(toll_last.get("amount", -1)) == int(q.amount):
 			continue
-		var vars := {"keeper": String(q.keeper), "bridge": String(q.bridge), "amount": int(q.amount), "realm": String(q.realm_name),
+		if not bool(q.stands):
+			# No toll by law: said only to a town that had one.
+			if not arrival and int(toll_last.get("amount", 0)) > 0:
+				_notify(slot, "event.Toll", _book().line("toll_lifted", "", {"bridge": String(q.bridge), "realm": String(q.realm_name)}), now, 0.45)
+				n += 1
+			continue
+		var vars := {"law": String(q.law), "keeper": String(q.keeper), "bridge": String(q.bridge), "amount": int(q.amount), "realm": String(q.realm_name),
 			"why": String(q.why), "waive": String(q.waive)}
 		var text := _fill(_line("toll_arrival_waived" if bool(q.waived) else "toll_arrival"), vars)
 		_notify(slot, "event.Toll", text, now, 0.45)
@@ -816,8 +945,12 @@ func _tell_toll(now: int, arrival: bool) -> int:
 func market_line(slot: int) -> String:
 	var q := toll_quote(slot)
 	var parts: Array = []
-	if int(q.get("realm", 0)) != 0:
-		parts.append(_fill(_line("toll_quote"), {"amount": int(q.amount), "why": String(q.why)}))
+	var b := _book()
+	if b != null and not b.market_fact().is_empty():
+		var mf := b.market_fact()
+		parts.append(_fill(_line("law_market"), {"law": b.line("stall_fact", b.market_law()), "what": String(mf.v).left(1).to_lower() + String(mf.v).substr(1)}))
+	if int(q.get("realm", 0)) != 0 and bool(q.stands):
+		parts.append(_fill(_line("toll_quote"), {"law": String(q.law), "amount": int(q.amount), "why": String(q.why)}))
 	var groups := refugees.filter(func(g: Dictionary) -> bool: return not bool(g.get("left", false)))
 	if not groups.is_empty():
 		var places: Array = []
@@ -948,7 +1081,7 @@ func walkers(now: int = -1) -> Array:
 		gi += 1
 	var sid := _valley_sid()
 	var w := _world()
-	if int((w.setl.get(sid, {}) as Dictionary).get("owner", 0)) != 0:
+	if int((w.setl.get(sid, {}) as Dictionary).get("owner", 0)) != 0 and _stands("tolls"):
 		out.append({"id": "toll_keeper", "role": "toll_keeper", "name": keeper_name(), "road": TOLL_ROAD, "phase": "stay",
 			"stand": Vector2.INF, "seed": (sid & 0xFFFFFF) + 31, "sex": "m"})
 	return out
@@ -972,8 +1105,11 @@ func toll_answer(slot: int) -> String:
 		return ""
 	var vars := {"realm": String(q.realm_name), "base": int(q.base), "bridge": String(q.bridge), "amount": int(q.amount), "waive": String(q.waive),
 		"treasury": _num(int(round(float(q.treasury)))), "pop": _num(int(q.pop)), "pressure": _share(int(q.pressure_bp)),
-		"enemies": _join(q.enemies as Array), "war": _share(int(q.war_bp))}
+		"enemies": _join(q.enemies as Array), "war": _share(int(q.war_bp)),
+		"law": String(q.law), "law_part": _share(absi(int(q.law_bp)))}
 	var said: Array[String] = [_fill(_line("toll_told"), vars)]
+	if int(q.law_bp) != 0:
+		said.append(_fill(_line("toll_told_law_more" if int(q.law_bp) > 0 else "toll_told_law_less"), vars))
 	if int(q.pressure_bp) > 0:
 		said.append(_fill(_line("toll_told_treasury"), vars))
 	if int(q.war_bp) > 0:
@@ -989,6 +1125,10 @@ func toll_card(slot: int) -> Dictionary:
 	var q := toll_quote(slot)
 	var st := _st(slot)
 	var facts: Array[Dictionary] = [{"k": "Toll", "v": "%d cp" % int(q.amount)}, {"k": "Base", "v": "%d cp" % int(q.base)}]
+	if String(q.get("law_reason", "")) != "":
+		facts.append({"k": _line("law_fact"), "v": _fill(_line("law_fact_v"), {"law": String(q.law), "reason": String(q.law_reason)})})
+	if int(q.law_bp) != 0:
+		facts.append({"k": _line("law_ruler"), "v": "%s%s" % ["+" if int(q.law_bp) > 0 else "-", _pct(absi(int(q.law_bp)))]})
 	if int(q.pressure_bp) > 0:
 		facts.append({"k": "Treasury", "v": "%s crowns for %s souls: +%s" % [_num(int(round(float(q.get("treasury", 0.0))))), _num(int(q.get("pop", 0))), _pct(int(q.pressure_bp))]})
 	if int(q.war_bp) > 0:
@@ -998,9 +1138,9 @@ func toll_card(slot: int) -> Dictionary:
 	if int(st.get("toll_owed", 0)) > 0:
 		facts.append({"k": "Owed", "v": "%d cp" % int(st.toll_owed)})
 	return {"title": String(q.keeper), "subtitle": "%s · %s" % [String(q.bridge).capitalize(), String(q.get("realm_name", ""))],
-		"body": _fill(_line("toll_arrival_waived" if bool(q.waived) else "toll_arrival"), {"keeper": String(q.keeper),
+		"body": _fill(_line("toll_arrival_waived" if bool(q.waived) else "toll_arrival"), {"law": String(q.law), "keeper": String(q.keeper),
 			"bridge": String(q.bridge), "amount": int(q.amount), "realm": String(q.get("realm_name", "")), "why": String(q.why), "waive": String(q.waive)}),
-		"facts": facts, "choices": [{"id": "why", "text": _fill(_line("toll_ask"), {"keeper": String(q.keeper), "amount": int(q.amount)}), "enabled": int(q.realm) != 0},
+		"facts": facts, "choices": [{"id": "why", "text": _fill(_line("toll_ask_why"), {"keeper": String(q.keeper), "amount": int(q.amount)}), "enabled": int(q.realm) != 0},
 			{"id": "leave", "text": "Nod and go on", "enabled": true}], "show_hints": false, "realm_material": "forge_iron"}
 
 
@@ -1100,8 +1240,12 @@ func _faction_key(rid: int) -> String:
 
 
 func _deed(slot: int, kind: String, magnitude: float) -> Dictionary:
+	return _deed_in(int(visit.get("realm", 0)), slot, kind, magnitude)
+
+
+func _deed_in(rid: int, slot: int, kind: String, magnitude: float) -> Dictionary:
 	var prog: Variant = session.get(&"progression")
-	var fid := _faction_key(int(visit.get("realm", 0)))
+	var fid := _faction_key(rid)
 	if not (prog is ProgressionWorld) or fid == "":
 		return {}
 	var sid := _valley_sid()

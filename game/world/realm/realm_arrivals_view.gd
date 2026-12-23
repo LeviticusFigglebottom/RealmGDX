@@ -8,6 +8,11 @@ extends Node3D
 ## It also gives the interact rule its candidates (speak with the collector: pay / plead / refuse on the shared
 ## interaction card; a refugee's story; the warden's toll and its reasons) and charges the bridge toll when the
 ## local player crosses the bridge (RealmCollectors.pass_toll, once a game day per slot).
+## G075 (cloud U laws): both of them STOP the player. The warden steps into the road when the player comes to the bridge
+## owing a toll; the collector, once he has stood by the board, crosses the square to a player who owes. The card holds
+## the player until he answers; walking off without an answer is a refusal (RealmCollectors.refuse_toll, tithe_walked),
+## said out loud; at the bridge, turning back the way he came is no crossing and nothing is asked. While he asks, the
+## warden or the collector is solid, and he stops FRONT_M short of the player: no body goes through another.
 ## Per valley; the local slot is the valley's `local_slot`. Movement is presentation (real time); who is where and
 ## what is owed is RealmCollectors'. No RNG.
 
@@ -16,6 +21,12 @@ const WALK_SPEED := 1.4
 const REFRESH_S := 0.5
 const TALK_REACH_M := 3.2
 const DRAW_M := 180.0
+const KEEPER_SEES_M := 6.5       # the warden's post to a player who comes up to the bridge
+const FRONT_M := 1.7             # how near he stands to ask
+const WALK_OFF_M := 4.5          # this far from him without an answer is walking off
+const SEEK_M := 45.0             # the collector crosses the square to a player this near his post
+const SEEK_SPEED := 2.4
+const BODY_R := 0.32
 ## A walker whose stay began less than this many game minutes ago walks in from the road; later, it is placed.
 const WALK_IN_WINDOW_MIN := 90
 
@@ -37,8 +48,16 @@ class Walker extends RefCounted:
 	var walk_from := 0            # path_i when `walk` set out
 	var stand_yaw := NAN
 	var pose_accum := 0.0
+	var pace := WALK_SPEED
+	var away := false             # off his post, on his way to the player or standing before him
+	var repath := 0.0
+	var solid: StaticBody3D = null
 
 
+## The question put to the local player now: {id (walker), role, from (his place when asked, x z), opened}; {} none.
+var ask: Dictionary = {}
+var asks: Array = []             # tests: {role, at_tick} each time a player was stopped
+var _asked_visit := -1           # the visit day the collector has already come across for
 var host: Node = null
 var walkers: Dictionary = {}          # id -> Walker
 var spawned_total := 0
@@ -149,9 +168,12 @@ func tick(dt: float) -> void:
 		_refresh_t = REFRESH_S
 		_sync(rc)
 	var pp: Variant = _player_pos()
+	if pp != null:
+		_seek_player(rc, pp as Vector3, dt)
 	for w: Walker in walkers.values():
 		_move(w, dt)
 		_draw(w, dt, pp)
+		_solidify(w, pp)
 	for id: String in walkers.keys():
 		var w2: Walker = walkers[id]
 		if w2.leaving and w2.path_i >= w2.path.size():
@@ -159,6 +181,7 @@ func tick(dt: float) -> void:
 			walkers.erase(id)
 	if pp != null:
 		_check_toll(rc, pp as Vector3)
+		_check_ask(rc, pp as Vector3)
 
 
 ## Brings the walkers in line with RealmCollectors.walkers(): new ones spawn, leavers turn round, the gone vanish.
@@ -249,6 +272,10 @@ func _road_in(road_id: String) -> PackedVector2Array:
 func _leave(w: Walker) -> void:
 	w.leaving = true
 	w.at_stand = false
+	w.away = false
+	w.pace = WALK_SPEED
+	if String(ask.get("id", "")) == w.id:
+		ask = {}
 	w.walk = null
 	var road_path := _road_in(String(w.spec.get("road", "")))
 	if road_path.size() < 2 or String(w.spec.role) == "toll_keeper":
@@ -269,17 +296,21 @@ func _move(w: Walker, dt: float) -> void:
 	w.t += dt
 	w.walking = false
 	if w.path_i >= w.path.size():
-		if not w.leaving and not w.at_stand:
+		if not w.leaving and not w.at_stand and not w.away:
 			w.at_stand = true
 			w.stand_yaw = _face_yaw(w.spec, Vector2(w.pos.x, w.pos.z))
-		if not is_nan(w.stand_yaw) and w.at_stand:
+		if w.away:
+			var me: Variant = _player_pos()
+			if me != null:
+				w.yaw = PathWalk.turn(w.yaw, atan2((me as Vector3).x - w.pos.x, (me as Vector3).z - w.pos.z), dt, 8.0)
+		elif not is_nan(w.stand_yaw) and w.at_stand:
 			w.yaw = PathWalk.turn(w.yaw, w.stand_yaw, dt, 4.0)
 		return
 	if w.walk == null:
 		w.walk = PathWalk.new()
 		w.walk.start(w.path.slice(w.path_i), Vector2(w.pos.x, w.pos.z))
 		w.walk_from = w.path_i
-	var going := w.walk.step(dt, WALK_SPEED)
+	var going := w.walk.step(dt, w.pace)
 	w.path_i = mini(w.walk_from + w.walk.next, w.path.size()) if going else w.path.size()
 	w.walking = going
 	if w.walk.dir != Vector2.ZERO:
@@ -399,6 +430,9 @@ func _drop_rig(w: Walker) -> void:
 	var rigs := _rigs()
 	if rigs != null:
 		rigs.forget("realm:" + w.id)
+	if w.solid != null and is_instance_valid(w.solid):
+		w.solid.queue_free()
+	w.solid = null
 	if w.rig != null and is_instance_valid(w.rig):
 		if w.rig.get_parent() != null:
 			w.rig.get_parent().remove_child(w.rig)
@@ -430,14 +464,156 @@ func _keeper_stand() -> Vector2:
 	return keeper_stand
 
 
-## The local player on the bridge: the toll (once a game day; RealmCollectors keeps the count per slot).
+## The local player at the bridge (the warden's post or the deck): once a game day the warden waves him over, or stops him
+## and asks (RealmCollectors keeps the count per slot).
 func _check_toll(rc: RealmCollectors, pp: Vector3) -> void:
-	var on := Vector2(pp.x, pp.z).distance_to(ValleyLandscapeBuilder.BRIDGE_CENTER) <= ValleyLandscapeBuilder.BRIDGE_HALF_LEN
+	var here := Vector2(pp.x, pp.z)
+	var post := _keeper_stand()
+	var on := here.distance_to(ValleyLandscapeBuilder.BRIDGE_CENTER) <= ValleyLandscapeBuilder.BRIDGE_HALF_LEN \
+		or (post != Vector2.INF and here.distance_to(post) <= KEEPER_SEES_M)
 	if on and not _toll_inside:
-		var res := rc.pass_toll(local_slot())
-		if bool(res.get("ok", false)) and String(res.get("text", "")) != "":
-			_toast(String(res.text))
+		if rc.toll_asks(local_slot()):
+			if not ask.is_empty() or _busy() or not walkers.has("toll_keeper"):
+				return                                # another matter is in hand: he asks when it is done
+			_stop("toll_keeper", here, rc._line("toll_hold"))
+		else:
+			var res := rc.pass_toll(local_slot())
+			if bool(res.get("ok", false)) and String(res.get("text", "")) != "":
+				_toast(String(res.text))
 	_toll_inside = on
+
+
+# ------------------------------------------------------------------ the stop
+
+func _busy() -> bool:
+	if host == null or (host.has_method(&"_is_any_modal_open") and bool(host.call(&"_is_any_modal_open"))) or bool(host.get(&"_in_dungeon")):
+		return true
+	var a := host.get(&"player_actor") as RigActor
+	var ce: Variant = host.get(&"combat_encounters")
+	return (a != null and a.is_down()) or (ce is Object and is_instance_valid(ce) and (ce as Object).has_method(&"is_player_in_combat")
+		and bool((ce as Object).call(&"is_player_in_combat", local_slot())))
+
+
+## Walker `id` stops the player standing at `here`: he steps in front of him and his question is on the card.
+func _stop(id: String, here: Vector2, _said := "") -> void:
+	var w: Walker = walkers.get(id, null)
+	if w == null:
+		return
+	var at := Vector2(w.pos.x, w.pos.z)
+	ask = {"id": id, "role": String(w.spec.role), "from": here}
+	asks.append({"role": String(w.spec.role), "at_tick": int(_session().get(&"chronicle").call(&"get_tick"))})
+	# In front of him: at the bridge between him and the far bank, else on the side he comes from.
+	var toward := at - here
+	if String(w.spec.role) == "toll_keeper":
+		var c := ValleyLandscapeBuilder.BRIDGE_CENTER
+		var ahead := c - here if here.distance_to(c) > 4.0 else at - here
+		toward = ahead
+	if toward.length() < 0.05:
+		toward = Vector2(0.0, 1.0)
+	_go(w, here + toward.normalized() * FRONT_M, 3.4)
+	interact(id)
+
+
+func _go(w: Walker, to: Vector2, pace: float) -> void:
+	w.away = true
+	w.at_stand = false
+	w.pace = pace
+	w.path = PackedVector2Array([to])
+	w.path_i = 0
+	w.walk = null
+
+
+func _go_back(w: Walker) -> void:
+	w.away = false
+	w.at_stand = false
+	w.pace = WALK_SPEED
+	var stand := _stand_of(w.spec)
+	var nav := _nav()
+	w.path = nav.find_path(Vector2(w.pos.x, w.pos.z), stand) if nav != null and String(w.spec.role) == "collector" else PackedVector2Array([stand])
+	w.path_i = 0
+	w.walk = null
+
+
+## The collector crosses the square to a player who owes and has not been asked on this visit.
+func _seek_player(rc: RealmCollectors, pp: Vector3, dt: float) -> void:
+	var day := int(rc.visit.get("day", -1))
+	if _asked_visit == day or not ask.is_empty() or not rc.collector_here():
+		return
+	var w: Walker = walkers.get("collector:%d" % day, null)
+	if w == null or w.leaving or not (w.at_stand or w.away):
+		return
+	var here := Vector2(pp.x, pp.z)
+	if here.distance_to(RealmCollectors.COLLECTOR_STAND) > SEEK_M or _busy() or not rc.tithe_asks(local_slot()):
+		if w.away:
+			_go_back(w)
+		return
+	var at := Vector2(w.pos.x, w.pos.z)
+	if at.distance_to(here) <= FRONT_M + 0.9:
+		_asked_visit = day
+		_stop(w.id, here)
+		return
+	w.repath -= dt
+	if not w.away or w.repath <= 0.0:
+		if not w.away:
+			_toast(rc._fill(rc._line("collector_hold"), rc._visit_vars()))
+		w.repath = 1.0
+		var nav := _nav()
+		var path := nav.find_path(at, here) if nav != null else PackedVector2Array([here])
+		_go(w, here, SEEK_SPEED)
+		if not path.is_empty():
+			w.path = path
+
+
+## The question stands until it is answered: walked away from, it is a refusal; at the bridge, going back is not.
+func _check_ask(rc: RealmCollectors, pp: Vector3) -> void:
+	if ask.is_empty():
+		return
+	var w: Walker = walkers.get(String(ask.id), null)
+	var toll := String(ask.role) == "toll_keeper"
+	if w == null or not (rc.toll_asks(local_slot()) if toll else rc.tithe_asks(local_slot())):
+		ask = {}
+		if w != null and not w.leaving:
+			_go_back(w)
+		return
+	var here := Vector2(pp.x, pp.z)
+	if here.distance_to(ask.from as Vector2) < WALK_OFF_M:
+		return
+	if toll and here.distance_to(ValleyLandscapeBuilder.BRIDGE_CENTER) > (ask.from as Vector2).distance_to(ValleyLandscapeBuilder.BRIDGE_CENTER) + 2.0 \
+			and (here - ValleyLandscapeBuilder.BRIDGE_CENTER).dot((ask.from as Vector2) - ValleyLandscapeBuilder.BRIDGE_CENTER) > 0.0:
+		ask = {}                                      # he turned back: no crossing, no toll, and he may be asked again
+		_go_back(w)
+		_toll_inside = false
+		return
+	if _card != null and is_instance_valid(_card) and _card.is_open():
+		_card.dismiss()
+	var res := rc.refuse_toll(local_slot(), true) if toll else rc.tithe_walked(local_slot())
+	_toast(String(res.get("text", "")))
+
+
+## While he asks he is a body like any other: the player goes round him, not through him.
+func _solidify(w: Walker, pp: Variant) -> void:
+	var want := String(ask.get("id", "-")) == w.id
+	if want and w.solid == null:
+		w.solid = StaticBody3D.new()
+		w.solid.name = "Solid_" + w.id.replace(":", "_")
+		w.solid.collision_layer = 1
+		w.solid.collision_mask = 0
+		var cs := CollisionShape3D.new()
+		var cap := CapsuleShape3D.new()
+		cap.radius = BODY_R
+		cap.height = 1.8
+		cs.shape = cap
+		cs.position = Vector3(0.0, 0.9, 0.0)
+		w.solid.add_child(cs)
+		add_child(w.solid)
+	elif not want and w.solid != null:
+		w.solid.queue_free()
+		w.solid = null
+	if w.solid != null:
+		w.solid.position = w.pos
+		# He never stands into somebody: the body is only there while there is room for both.
+		var near := pp != null and Vector2((pp as Vector3).x - w.pos.x, (pp as Vector3).z - w.pos.z).length() < BODY_R * 2.0
+		w.solid.process_mode = Node.PROCESS_MODE_DISABLED if near else Node.PROCESS_MODE_INHERIT
 
 
 # ------------------------------------------------------------------ talk (the interact rule)
@@ -492,7 +668,7 @@ func card_spec(walker_id: String, notice: Dictionary = {}) -> Dictionary:
 		"collector":
 			spec = rc.tithe_card(local_slot())
 		"toll_keeper":
-			spec = rc.toll_card(local_slot())
+			spec = rc.toll_ask_card(local_slot()) if String(ask.get("id", "")) == walker_id and rc.toll_asks(local_slot()) else rc.toll_card(local_slot())
 		_:
 			spec = rc.refugee_card(w.spec)
 	if not notice.is_empty():
@@ -505,6 +681,10 @@ func _on_card_choice(choice_id: String) -> void:
 	var rc := collectors()
 	if w != null and rc != null and choice_id == "why" and String(w.spec.role) == "toll_keeper":
 		_card.present(card_spec(_card_ref, {"title": String(w.spec.get("name", "")), "text": rc.toll_answer(local_slot())}))
+		return
+	if w != null and rc != null and String(w.spec.role) == "toll_keeper" and choice_id in ["pay", "owe", "refuse"]:
+		_card.dismiss()
+		_toast(String((rc.refuse_toll(local_slot()) if choice_id == "refuse" else rc.pass_toll(local_slot())).get("text", "")))
 		return
 	if w == null or rc == null or choice_id == "leave" or String(w.spec.role) != "collector":
 		_card.dismiss()

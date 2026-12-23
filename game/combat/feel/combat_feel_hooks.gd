@@ -129,7 +129,7 @@ func on_player_hit(hit_info: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 	var yaw_sign := float(ctx.get("swing_side", 0.0))
 	_apply_camera(float(feel.kick_deg), float(feel.kick_deg) * 0.45 * yaw_sign, float(feel.shake), float(feel.fov_punch))
 	_spawn_vfx(feel, at, tid, ctx.get("swing_dir", dir) as Vector3)
-	_play(feel.audio, at)
+	_play(feel.audio, at, {"material": ev.material, "family": arch, "heavy": ev.heavy, "kind": kind, "weight": ev.weight} if source != "spell_bolt" else {})
 	if float(feel.knock_m) > 0.0 and tid != "" and not bool(ev.kill):
 		_knock(tid, dir, float(feel.knock_m))
 	if bool(ev.riposte):
@@ -223,7 +223,8 @@ func on_enemy_blow(event_info: Dictionary, at: Vector3, shield_material := "meta
 	if counter:
 		_show_word(String(event_info.get("attacker_name", "")), -1.0,
 			String((CombatImpactFeel.doc().get("words", {}) as Dictionary).get("counter", "Caught mid-swing!")))
-	_play(feel.audio, at)
+	_play(feel.audio, at, {"material": ev.material, "family": "blade", "heavy": ev.heavy, "kind": kind, "weight": weight,
+		"foe": attacker + " " + String(event_info.get("species", "")), "on_hero": kind == "hit_taken"} if kind != "parry" else {})
 	_note({"ev": "enemy_blow", "attacker": attacker, "result": res, "kind": kind, "weight": weight, "counter": counter,
 		"damage": float(event_info.get("damage_applied", event_info.get("damage", 0.0))),
 		"hitstop_ms": roundi(float(feel.hitstop_s) * 1000.0), "kick_deg": feel.kick_deg, "shake": feel.shake,
@@ -404,14 +405,22 @@ func _toward_camera(at: Vector3) -> Vector3:
 	return Vector3.UP
 
 
-func _play(layers: Array, at: Vector3) -> void:
+## `blow`: what was struck and with what (WorldAudioBridge.blow), so that it can be heard as that; {} for a whoosh or a tell.
+func _play(layers: Array, at: Vector3, blow := {}) -> void:
 	var ab: Variant = _prop("audio_bridge")
 	if ab == null or not is_instance_valid(ab) or layers.is_empty() or not ab.has_method(&"play_layer"):
 		return
 	var was_m := AudioServer.is_bus_mute(0)
+	var i := 0
 	for l_v: Variant in layers:
 		var l: Dictionary = l_v
+		if not blow.is_empty():
+			blow["layer"] = i
+			ab.set(&"blow", blow)
 		ab.call(&"play_layer", StringName(String(l.get("cue", ""))), at, slot, float(l.get("pitch", 1.0)), float(l.get("vol_db", 0.0)))
+		i += 1
+	if not blow.is_empty():
+		ab.set(&"blow", {})
 	if was_m or DisplayServer.get_name() == "headless":
 		AudioServer.set_bus_mute(0, true)
 

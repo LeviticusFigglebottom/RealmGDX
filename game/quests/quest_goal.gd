@@ -1,0 +1,217 @@
+extends RefCounted
+## Where the tracked quest leads now: the one answer the compass, the sign in the world and the map all draw.
+##   tracked(lv, slot)  the quest the goal line speaks of: the one pinned in the journal, else the guided road's step,
+##                      else the first open quest. {} when there is none.
+##   goal(lv, slot)     {key, title, pos (world), person, way} or {} when that quest has no one place now (ask around,
+##                      wait for an answer, a matter in a town nobody can walk to): no mark is better than a false one.
+##                      `person`: pos is a living body and moves with it. `way`: "" the place itself, "out" the way up
+##                      out of the dungeon the hero is in, when the goal is above ground.
+##   pin(lv, slot)      the player's own mark from the map, or {}.
+## Read from the world when asked, nothing is kept: a load, a new tracked quest or a finished step show at once.
+## Per player slot; no singletons.
+
+const LineT := preload("res://quests/orientation/orientation_line.gd")
+const STORY_PREFIX := "story:"
+const CAPTAIN := "bandit_cleaver"
+
+
+static func _log(lv: Node) -> PlayerQuestLog:
+	var s: Variant = lv.get(&"session")
+	return (s as Object).get(&"quest_log") as PlayerQuestLog if s is Object else null
+
+
+static func _line(lv: Node) -> OrientationLine:
+	var o := lv.get_node_or_null(ValleyOrientation.NODE_NAME) as ValleyOrientation
+	return o.line() if o != null else null
+
+
+static func tracked(lv: Node, slot: int) -> Dictionary:
+	var ql := _log(lv)
+	if ql == null or not ql.has_slot(slot):
+		return {}
+	var e := ql.get_entry(slot, ql.get_pinned_quest_id(slot))
+	if String(e.get("status", "")) == "active":
+		return e
+	var l := _line(lv)
+	if l != null and l.is_active(slot):
+		e = ql.get_entry(slot, LineT.QUEST_PREFIX + l.current_step_id(slot))
+		if not e.is_empty():
+			return e
+	for q: Dictionary in ql.get_entries(slot, "active"):
+		return q
+	return {}
+
+
+static func goal(lv: Node, slot: int) -> Dictionary:
+	var e := tracked(lv, slot)
+	var w: Variant = lv.get(&"world")
+	var hero: Variant = lv.get(&"player_actor")
+	if e.is_empty() or not is_instance_valid(w) or not is_instance_valid(hero):
+		return {}
+	var at := place(lv, slot, e)
+	if at.is_empty():
+		return {}
+	var p: Vector3 = at["pos"]
+	var out := {"key": String(e["quest_id"]), "title": String(e.get("title", "")), "pos": p, "person": bool(at.get("person", false)),
+		"tall": float(at.get("tall", 0.0)), "way": ""}
+	return _from_here(w as ValleyWorld, hero as Node3D, out)
+
+
+## A place that asks for him while he follows nothing (ValleyStories: a lead's first meeting).
+static func lead(lv: Node, at: Vector3) -> Dictionary:
+	var w: Variant = lv.get(&"world")
+	var hero: Variant = lv.get(&"player_actor")
+	if not is_instance_valid(w) or not is_instance_valid(hero):
+		return {}
+	var p: Dictionary = _at(w as ValleyWorld, at)
+	return _from_here(w as ValleyWorld, hero as Node3D, {"key": "lead", "title": "", "pos": p["pos"], "person": false, "tall": 0.0, "way": ""})
+
+
+## Below ground, or in another level than the goal's, the mark is the way out.
+static func _from_here(w: ValleyWorld, hero: Node3D, out: Dictionary) -> Dictionary:
+	var level := ValleyWorld.dungeon_slot_at(hero.global_position)
+	if level >= 0 and ValleyWorld.dungeon_slot_at(out["pos"]) != level:
+		out["pos"] = w.dungeon_entry(level).origin
+		out["person"] = false
+		out["way"] = "out"
+	return out
+
+
+## The place a journal entry names, {pos, person?}, or {}.
+static func place(lv: Node, slot: int, e: Dictionary) -> Dictionary:
+	var qid := String(e.get("quest_id", ""))
+	var s: Object = lv.get(&"session")
+	var w := lv.get(&"world") as ValleyWorld
+	if qid.begins_with(LineT.QUEST_PREFIX):
+		return _step_place(lv, slot, qid.trim_prefix(LineT.QUEST_PREFIX))
+	if qid.begins_with(STORY_PREFIX):
+		var se := StoryEngine.of(s)
+		for m: Dictionary in (se.meetings(slot) if se != null else []):
+			if String(m["line"]) == qid.trim_prefix(STORY_PREFIX) and String(m["at"]) != "":
+				return _at(w, ValleyStories.anchor_pos(String(m["at"])))
+		return {}
+	var sid := int(e.get("settlement_id", 0))
+	if sid != 0 and s.get(&"valley_map") != null and sid != int((s.get(&"valley_map") as ValleyMap).hub_settlement_id()):
+		var q := _quest(s, qid)
+		var t := SettlementReasons.target(s, sid, int(q.get("giver_id", 0)))       # {} when the country is not walked
+		return _at(w, t["pos"]) if not t.is_empty() else {}
+	if ValleyErrands.is_errand_quest(qid):
+		var board: Variant = s.get(&"quest_board")
+		var errands: ValleyErrands = (board as Object).call(&"errand_book") if board is Object else null      # theme-lint: ok (a method's name)
+		if errands != null and not errands.goal_met(slot, qid.trim_prefix(ValleyErrands.ERRAND_PREFIX)):
+			return _stall(lv)
+		return _at(w, ValleyDeeds.NOTICE_BOARD_POS)
+	match String(e.get("situation_kind", "")):
+		"shortage":
+			return _at(w, ValleyDeeds.GRANARY_POS)
+		"threat":
+			return _foe(lv, [CAPTAIN])
+	return _resident(lv, String(e.get("giver_name", "")))
+
+
+static func _quest(s: Object, qid: String) -> Dictionary:
+	var qd: Variant = s.get(&"quest_director")
+	var q: Dictionary = (qd as Object).call(&"get_quest", qid) if qd is Object else {}
+	var board: Variant = s.get(&"quest_board")
+	var dens: Variant = (board as Object).get(&"density") if board is Object else null
+	if q.is_empty() and dens is Object:
+		q = ((dens as Object).get(&"beat_engine") as Object).call(&"get_quest", qid)
+	return q
+
+
+## The guided day: each step's own place, and where a step has several, the one that is still to do.
+static func _step_place(lv: Node, slot: int, sid: String) -> Dictionary:
+	var w := lv.get(&"world") as ValleyWorld
+	var l := _line(lv)
+	match String(LineT.step_def(sid).get("place", "")):
+		"flagon":
+			var d := FlagonDoor.of(lv).entry()
+			if d.get("door") is Vector3:
+				return _at(w, d["door"])
+		"market":
+			if l != null and l.count(slot, sid, "bought") < 1:
+				var st := _stall(lv)
+				if not st.is_empty():
+					return st
+			return _at(w, ValleyDeeds.NOTICE_BOARD_POS)
+		"yard":
+			var al := _foe(lv, [ValleyOrientation.DUELIST_ID])
+			if not al.is_empty():
+				return al
+		"crag":
+			var f := _foe(lv, ValleyOrientation.CRAG_OUTLAWS)
+			return f if not f.is_empty() else _at(w, w.watchtower_pos)
+		"stable":
+			var m: Object = ValleyMounts.of(lv)
+			if m != null:
+				return _at(w, m.call(&"stable_anchor"))
+		"barrow":                             # theme-lint: ok (a place id of orientation.json)
+			return _at(w, w.barrow_pos)
+	return _at(w, l.place_pos(String(LineT.step_def(sid).get("place", "")))) if l != null else {}
+
+
+## A fixed place, on its ground.
+static func _at(w: ValleyWorld, p: Vector3) -> Dictionary:
+	if not p.is_finite():
+		return {}
+	return {"pos": p if not is_zero_approx(p.y) else Vector3(p.x, w.ground_y_at(p.x, p.z), p.z)}
+
+
+## The nearest of these fighters still on his feet and there.
+static func _foe(lv: Node, ids: Array) -> Dictionary:
+	var ce: Variant = lv.get(&"combat_encounters")
+	if not is_instance_valid(ce):
+		return {}
+	var hero := (lv.get(&"player_actor") as Node3D).global_position
+	var best := {}
+	for id: String in ids:
+		var t: Dictionary = (ce as Object).call(&"get_target_status", id)
+		if t.is_empty() or not bool(t["alive"]) or not bool(t["present"]):
+			continue
+		if best.is_empty() or hero.distance_squared_to(t["pos"]) < hero.distance_squared_to(best["pos"]):
+			best = {"pos": t["pos"], "person": true, "tall": float(t["figure_m"])}
+	return best
+
+
+static func _residents(lv: Node) -> ValleyResidents:
+	var ai: Variant = lv.get(&"ai_director")
+	return (ai as Object).get(&"residents") as ValleyResidents if is_instance_valid(ai) else null
+
+
+## Someone of the town by the name the quest gives; {} when he is out of the valley or nobody the town knows.
+static func _resident(lv: Node, nm: String) -> Dictionary:
+	var r := _residents(lv)
+	if r == null or nm.strip_edges() == "":
+		return {}
+	for a: ValleyResidents.Agent in r.agents:
+		if a.speaker == nm and a.phase != ValleyResidents.PH_AWAY:
+			return {"pos": a.pos, "person": true, "tall": (a.rig.height if a.rig != null else 1.7) * (0.74 if a.seated else 1.0)}
+	return {}
+
+
+## The front of the market stall nearest to him.
+static func _stall(lv: Node) -> Dictionary:
+	var r := _residents(lv)
+	var places: Variant = r.get(&"places") if r != null else null
+	if not (places is Object) or not bool((places as Object).call(&"has_anchor", "market", "stall_front")):
+		return {}
+	var hero := (lv.get(&"player_actor") as Node3D).global_position
+	var best := Vector3.INF
+	for i in int((places as Object).call(&"anchor_count", "market", "stall_front")):
+		var f: Vector2 = (places as Object).call(&"anchor", "market", "stall_front", i)
+		var p := Vector3(f.x, 0.0, f.y)
+		if Vector2(p.x - hero.x, p.z - hero.z).length_squared() < Vector2(best.x - hero.x, best.z - hero.z).length_squared():
+			best = p
+	return _at(lv.get(&"world") as ValleyWorld, best)
+
+
+static func pin(lv: Node, slot: int) -> Dictionary:
+	var s: Variant = lv.get(&"session")
+	var mk := MapKnowledge.of(s as Object) if s is Object else null
+	if mk == null or not mk.has_slot(slot) or (mk.slot(slot)["pins"] as Array).is_empty():
+		return {}
+	var hero: Variant = lv.get(&"player_actor")
+	if is_instance_valid(hero) and ValleyWorld.in_dungeon((hero as Node3D).global_position):
+		return {}
+	var row: Dictionary = (mk.slot(slot)["pins"] as Array).back()
+	return {"id": int(row["id"]), "title": String(row["label"]), "pos": _at(lv.get(&"world") as ValleyWorld, Vector3(float(row["pos"][0]), 0.0, float(row["pos"][1])))["pos"]}

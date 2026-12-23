@@ -500,6 +500,31 @@
    ]
   },
   {
+   "id": "audio.fires",
+   "match": "audio/fires.json",
+   "collections": []
+  },
+  {
+   "id": "audio.mix",
+   "match": "audio/mix.json",
+   "collections": []
+  },
+  {
+   "id": "audio.people",
+   "match": "audio/people.json",
+   "collections": []
+  },
+  {
+   "id": "audio.places",
+   "match": "audio/places.json",
+   "collections": []
+  },
+  {
+   "id": "audio.score",
+   "match": "audio/score.json",
+   "collections": []
+  },
+  {
    "id": "audio.sound_requests",
    "match": "audio/sound_requests.json",
    "collections": []
@@ -1858,6 +1883,31 @@
   {
    "id": "monsters.wilds",
    "match": "monsters/wilds.json",
+   "collections": []
+  },
+  {
+   "id": "music.cultures",
+   "match": "music/cultures.json",
+   "collections": []
+  },
+  {
+   "id": "music.instruments",
+   "match": "music/instruments.json",
+   "collections": []
+  },
+  {
+   "id": "music.motifs",
+   "match": "music/motifs.json",
+   "collections": []
+  },
+  {
+   "id": "music.plan",
+   "match": "music/plan.json",
+   "collections": []
+  },
+  {
+   "id": "music.scores",
+   "match": "music/scores/*.json",
    "collections": []
   },
   {
@@ -3506,6 +3556,21 @@
    ]
   },
   {
+   "id": "politics.realm_laws",
+   "match": "politics/realm_laws.json",
+   "collections": [
+    {
+     "path": "laws",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "likes"
+     ]
+    }
+   ]
+  },
+  {
    "id": "politics.election_campaigns",
    "match": "politics/election_campaigns.json",
    "collections": [
@@ -3939,6 +4004,11 @@
   {
    "id": "themes.realm.decree_words",
    "match": "themes/*/realm/decree_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.law_words",
+   "match": "themes/*/realm/law_words.json",
    "collections": []
   },
   {

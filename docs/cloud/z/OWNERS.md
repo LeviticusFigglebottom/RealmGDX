@@ -32,6 +32,7 @@ and who answers the interact key) and `game/tests/z/test_z_long_play.gd` (30 day
 | New systems in the first hour | **`ValleyFirstHour.may_meet`** and `data/ui/first_hour.json`; what was met is saved in the guided road's own state (`met`) | Every system that reads the key gives its name to `ValleyKeyGate.yields`; life providers are named in the data | One before Marta's welcome, then one in ten minutes (`test_z_one_on_the_way`) |
 | Practice in the town (S12: the pell, the practice lock, the ring, a day with the drill-master) | the hours and the day's bound are **`ValleySkillLessons`** (`practise`, `bound_take`, paid by `ValleySkillsLife`); what a post teaches is **`WeaponSkills`** (a training dummy's limits), the rest **`SkillBook.use`** | the stations' own simulators only play the scene | Done |
 | Who waits at the muster | **`WarBand.offers`**: the card and the hiring read the same man | - | Done |
+| The map: the interface lane's drawn chart (PC) and U's sheet of what he knows | **The chart** (`ui/map/chart_canvas.gd`, the map key) is the one map; **`MapKnowledge`** is the one store of what he knows, and the chart reads it | U's `known_land_page.gd` drew on the same page; it is in the tree but not bound | Open: what U's sheet has and the chart lacks (his own pins and notes, how he knows a road) is for the lead to take over |
 | Notices | **`ValleyFirstHour.tell`** paces them: one new system in ten minutes at first, one paced notice on arriving in a town (CT) | - | Done |
 
 ## One purse

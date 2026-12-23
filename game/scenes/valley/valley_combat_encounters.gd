@@ -3500,6 +3500,7 @@ func get_target_status(target_id: String) -> Dictionary:
 		"last_damage": float(t.get("last_damage", 0.0)),
 		"spar_active": bool(t.get("spar_active", false)),
 		"height": float(t.get("height", 1.6)),
+		"figure_m": (t["actor"] as EncounterActor).figure_height if is_instance_valid(t.get("actor")) and t["actor"] is EncounterActor else float(t.get("height", 1.6)),      # his body's own height
 		"target_slot": int(t.get("target_slot", -1)),
 		"present": bool(t.get("present", true)),
 	}
@@ -3644,7 +3645,8 @@ func wolf_hunger() -> float:
 	if _wolf_hunger <= 0.0 and is_inside_tree():
 		_wolf_hunger = 1.0 + 0.2 * float(maxi(0, int(TownWorld.levels(preload("res://core/journey_knobs.gd").of_node(self))["wild"]) - 1))
 		for w: Dictionary in _wolves:
-			w["attack_damage"] = float(w["attack_damage"]) * _wolf_hunger
+			if w.has("attack_damage"):                    # a wolf that has not struck yet may not carry one
+				w["attack_damage"] = float(w["attack_damage"]) * _wolf_hunger
 			if w.has("base_damage"):                      # what each strike is reckoned from (_brain_init)
 				w["base_damage"] = float(w["base_damage"]) * _wolf_hunger
 	return maxf(1.0, _wolf_hunger)

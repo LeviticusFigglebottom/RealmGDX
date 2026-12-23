@@ -27,6 +27,7 @@ extends "res://scenes/dungeon/dungeon.gd"
 const BubbleT := preload("res://scenes/inn/inn_bubble.gd")
 const ViewT := preload("res://scenes/inn/inn_matter_view.gd")
 const HudT := preload("res://scenes/inn/inn_hud.gd")
+const InnCompass := preload("res://scenes/inn/inn_compass.gd")
 const MenuT := preload("res://scenes/inn/pause_menu.gd")
 const PrefsT := preload("res://scenes/inn/player_prefs.gd")
 const ProcessPriorityT := preload("res://core/process_priority.gd")
@@ -2720,6 +2721,7 @@ func _process(delta: float) -> void:
 		elif activity_open or tales_open:
 			_enforce_activity_modal_hud_suppression()
 		# Station prompts ("Read the bounty notices") come from InnHud.update_from in player words (P4 ui).
+		InnCompass.tick(self, vpos(DOORWAY_V))
 	if world_hud != null and bubble != null and bubble.store != null:
 		var cur_tick := int(bubble.store.tick)
 		if cur_tick != _last_calendar_tick:
