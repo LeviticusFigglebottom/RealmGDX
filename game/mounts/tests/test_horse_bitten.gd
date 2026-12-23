@@ -287,10 +287,10 @@ func _run() -> void:
 		await _meet(true)
 		await _ticks(30)
 		var f := hb.forward()
-		var side := Vector3(f.z, 0.0, -f.x)
+		var beside := Vector3(f.z, 0.0, -f.x)
 		var body := StaticBody3D.new()
 		body.collision_layer = 1
-		for w: Array in ([] if place == "open" else [[f * 2.3, 12.0]] if place != "a corner" else [[f * 2.3, 12.0], [side * 1.6, 8.0]]):
+		for w: Array in ([] if place == "open" else [[f * 2.3, 12.0]] if place != "a corner" else [[f * 2.3, 12.0], [beside * 1.6, 8.0]]):
 			var cs := CollisionShape3D.new()
 			var bx := BoxShape3D.new()
 			bx.size = Vector3(float(w[1]), 3.0, 0.3)
