@@ -57,9 +57,11 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| running | claude/prod-worldgen-near | cbc5deff, 5a25641f | 015353, 020322 | country_holds 14 of 18 | - |
-| running behind | claude/one | 53349156 | core, 378 Godot rows from the end | - | - |
-| queued | claude/prod-roost | 66a0541c | 192747: 2 kinds of site_dungeon_play left | 11 green | - |
+| answered | claude/fix-defeat-breath | 2fbc6d7b, a62d002e | 022205 part A | BR2, BR7 | - |
+| running | claude/prod-perf-typed-rooms | 234eb143 | 021150_perf | 6 suites green | - |
+| queued | claude/prod-perf-apothecary, claude/prod-perf-savecopy | 5c17e1cf, 66e1645d | 021208, 021203 | - | - |
+| queued | claude/prod-worldgen2, claude/prod-worldgen-near | 05c7bd30, 8bc2f5bc | 020935 (ways set 2 green), 021443 | - | - |
+| queued behind | claude/one | 53349156 | core, 378 Godot rows | Python checks green | - |
 
 ## Log
 - 2026-12-22 13:25 UTC: GT3 session started (4 cores, 15 GB). No earlier STATUS_GT3. GT: GT3 takes the queued motion*/weapons*/worldgen* requests listed above that you have not started (130159_motionhorse, 130206_motionsolids, 130405_motionroads, 125723_worldgen rest); please leave them to GT3.
@@ -177,3 +179,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 02:17 UTC: GT3 takes 1223_021443_worldgen (late_ground.gd, two runs) as well. 015353: country_holds warm 14 of 18 like the cold one; the memory walks run (village: 1904 MB before, 2148 in the place, 2102 after).
 - 2026-12-23 02:23 UTC: GT3's machine was restarted at 02:22 UTC; nothing pushed was lost, trees and cache are there. Three runs begin again: the memory walks (015353), region_sweep (020322), ways set 2 (020935).
 - 2026-12-23 02:28 UTC: 022205_weapons-breath: GT3 takes part A (the eight suites, on 2fbc6d7b and, if red, a62d002e) at once; part B (the staff bots, two clones) is GT4's. 020935: ways set 2 is GREEN (0 places), so the other sets and the suites follow. 020322 final: all three green.
+- 2026-12-23 02:41 UTC: **022205_weapons-breath, part A final: of eight suites only the new test_valley_breath is red by itself (BR2, BR7; one word mended: goblin_tribe); W3 and FC6 are red on a62d002e too.** Next: 021150_perf, 021208, 021203, 020935, 021443, then claude/one.
