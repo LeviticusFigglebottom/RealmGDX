@@ -1239,19 +1239,40 @@ func _earth(pose: Dictionary) -> void:
 	var out := minf(smoothstep(EARTH_FREE, 1.0, u), _earth_out.y + EARTH_PULL * maxf(0.0, u - _earth_out.x))
 	var rolled := weapon.transform
 	weapon.transform = _earth_lay.interpolate_with(rolled, out)
-	var now := RigAnimator._lerp_pose(_earth_pose, pose, out)
-	rig.set_pose(now)
+	var now := _over_ground(RigAnimator._lerp_pose(_earth_pose, pose, out))
 	var step := EARTH_SPEED * maxf(0.0, u - _earth_out.x) * (float(c.length) - a1)
 	for i in 8:
 		if out <= _earth_out.y + 0.001 or _steel_y() - _earth_y <= step:
 			break
 		out = lerpf(_earth_out.y, out, 0.6)
-		now = RigAnimator._lerp_pose(_earth_pose, pose, out)
 		weapon.transform = _earth_lay.interpolate_with(rolled, out)
-		rig.set_pose(now)
+		now = _over_ground(RigAnimator._lerp_pose(_earth_pose, pose, out))
 	_earth_y = _steel_y()
 	anim._last = RigAnimator._lerp_pose(_earth_last, anim._last, out)
 	_earth_out = Vector2(u, out)
+
+
+## The arms go from the one pose to the other by angles, and half way the long haft would swing half a metre through the
+## earth: he straightens his back by just so much that the steel stays out of it. Poses him, and returns the pose.
+const BACK_UP := 0.8
+func _over_ground(p: Dictionary) -> Dictionary:
+	rig.set_pose(p)
+	if _steel_y() >= -EARTH_IN_M:
+		return p
+	var bent: Vector3 = p.get(&"torso", Vector3.ZERO)
+	var lo := 0.0
+	var hi := BACK_UP
+	for i in 8:
+		var mid := (lo + hi) * 0.5
+		p[&"torso"] = bent - Vector3(mid, 0.0, 0.0)
+		rig.set_pose(p)
+		if _steel_y() < -EARTH_IN_M:
+			lo = mid
+		else:
+			hi = mid
+	p[&"torso"] = bent - Vector3(hi, 0.0, 0.0)
+	rig.set_pose(p)
+	return p
 
 
 func _steel_y() -> float:
