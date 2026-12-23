@@ -53,7 +53,7 @@
     "lose_text": "The grey stops to eat a hedge. The chestnut wins. Everyone else knew it would."}
   },
   {
-   "id": "ride_the_unbroken",
+   "id": "ride_the_unbroken", "minutes": 15,
    "label": "Try to sit the unbroken colt",
    "hint": "Nobody's stayed on Thunder for a count of ten. Do it and the stablemaster gives you a week's feed free and your name on the beam.",
    "once_per_day": true,
@@ -64,7 +64,7 @@
     "lose_text": "You fly over the rail and land in the muck heap. The colt looks pleased with himself."}
   },
   {
-   "id": "muck_out",
+   "id": "muck_out", "minutes": 60,
    "label": "Muck out the stalls for an hour",
    "hint": "Honest, smelly work. A few coppers, and your own beast fed free.",
    "once_per_day": true,
@@ -110,7 +110,17 @@
   "steppe_riders": {"price_bp": 9000, "stock_bp": 14000, "add": [{"id": "mare_milk", "words": "a bowl of mare's milk", "price": 2, "qty": [6, 14], "use": {"drink": 40.0}}], "words": {"greet": ["\"A man without a horse is a man waiting to die. Let me see her teeth.\"", "\"Race at sundown. We bet sheep. You can bet copper.\""]}},
   "norse": {"add": [{"id": "pony_feed", "words": "a nosebag of seaweed and oats for a hill pony", "price": 2, "qty": [8, 20], "use": {"buff": {"id": "beast_fed", "label": "Pony fed on seaweed and oats", "hours": 12}}}], "words": {"greet": ["\"Small horses, big hearts. They'll climb what yours can't.\""]}},
   "anglo": {"words": {"greet": ["\"Stalls, straw, a farrier on Tuesdays. Race on the green every market day.\""]}},
-  "fey": {"add": [{"id": "moonmane_brush", "words": "a brushing with a moon-silver comb", "price": 10, "qty": [1, 3], "use": {"buff": {"id": "beast_groomed", "label": "A mane that shines in the dark", "hours": 72}}}]}
+  "fey": {"add": [{"id": "moonmane_brush", "words": "a brushing with a moon-silver comb", "price": 10, "qty": [1, 3], "use": {"buff": {"id": "beast_groomed", "label": "A mane that shines in the dark", "hours": 72}}}]},
+  "hearthfolk": {"price_bp": 9500, "stock_bp": 11000, "add": [{"id": "carrot_bunch", "words": "a bunch of carrots for your beast", "price": 1, "qty": [8, 20], "use": {"buff": {"id": "beast_fed", "label": "A carrot-fed and happy beast", "hours": 6}}}], "words": {"greet": ["\"Lovely old thing, isn't she? Carrots are a copper, and she'll love you for it.\""]}},
+  "fjordfolk": {"price_bp": 10000, "stock_bp": 9500, "add": [{"id": "turf_byre", "words": "a stall in the turf byre, warm as a house", "price": 4, "qty": [4, 12], "use": {"buff": {"id": "beast_stabled", "label": "Stabled in the turf byre", "hours": 12}}}], "words": {"greet": ["\"The hill ponies sleep in the byre under the turf. Yours can share. They'll sort out who's in charge.\""]}},
+  "imperial": {"price_bp": 11500, "stock_bp": 11000, "add": [{"id": "stable_brand", "words": "your beast entered in the stable register and brand-marked", "price": 3, "qty": [6, 14], "use": {"keep": "stable_token"}}], "words": {"greet": ["\"The beast's name, the rider's name, the date by the City's year. Then I'll find you a stall.\""]}},
+  "clanfolk": {"price_bp": 9500, "stock_bp": 9000, "add": [{"id": "garron_feed", "words": "a nosebag of oats and heather for a garron", "price": 2, "qty": [8, 20], "use": {"buff": {"id": "beast_fed", "label": "A garron's nosebag", "hours": 12}}}], "words": {"greet": ["\"A garron will carry a stag off the hill and you home after the Gathering. Mind the one that kicks.\""]}},
+  "fenfolk": {"price_bp": 9500, "stock_bp": 10500, "add": [{"id": "punt_hire", "words": "a punt and pole for the day", "price": 6, "qty": [2, 6], "use": {"buff": {"id": "punt_hired", "label": "A punt for the day", "hours": 12}}}], "words": {"greet": ["\"Horses sink out here. Take a punt instead. Pole on the left, and mind the eels.\""]}},
+  "wellfolk": {"price_bp": 10500, "stock_bp": 10500, "add": [{"id": "well_water_fodder", "words": "water and fodder for your camel or horse", "price": 4, "qty": [6, 16], "use": {"buff": {"id": "beast_fed", "label": "Watered at the caravan well", "hours": 24}}}], "words": {"greet": ["\"Water the beast before yourself; that is the law of the wells. Then come and sit.\""]}},
+  "canopy_kin": {"price_bp": 9500, "stock_bp": 9000, "drop": ["new_shoes", "hay_bale"], "add": [{"id": "canoe_hire", "words": "a dugout canoe and paddle for the day", "price": 6, "qty": [2, 6], "use": {"buff": {"id": "canoe_hired", "label": "A canoe for the day", "hours": 12}}}], "words": {"greet": ["\"Horses hate the mangroves. Leave yours in the pen and take a canoe.\""]}},
+  "hedgefolk": {"price_bp": 10500, "stock_bp": 9500, "drop": ["new_shoes"], "add": [{"id": "copper_shoes", "words": "four copper shoes, fixed with wooden pegs", "price": 16, "qty": [1, 4], "use": {"buff": {"id": "beast_shod", "label": "Shod in copper", "hours": 120}}}], "words": {"greet": ["\"No iron on the hooves, not in this lane. Copper shoes. Softer, and the hill-folk don't mind them.\""]}},
+  "forgefolk": {"price_bp": 10500, "stock_bp": 9000, "add": [{"id": "marked_shoes", "words": "four shoes, each stamped with the farrier's mark", "price": 14, "qty": [2, 6], "use": {"buff": {"id": "beast_shod", "label": "Marked shoes, forged true", "hours": 240}}}], "words": {"greet": ["\"Every shoe carries the maker's mark. Throw one, bring it back, and I'll know it.\""]}},
+  "goblin_warren": {"price_bp": 9000, "stock_bp": 6000, "drop": ["groom_full"], "add": [{"id": "scrap_bucket", "words": "a bucket of scraps for your beast, or your wolf, or whatever that is", "price": 2, "qty": [6, 16], "use": {"buff": {"id": "beast_fed", "label": "Fed on scraps", "hours": 8}}}], "words": {"greet": ["\"Nice beast. Very nice. Shame if it walked off. Stall's four copper, guarding it's two more.\""]}}
  },
  "crisis": {
   "siege": {"price_bp": 18000, "stock_bp": 4000, "drop": ["hay_bale"]},

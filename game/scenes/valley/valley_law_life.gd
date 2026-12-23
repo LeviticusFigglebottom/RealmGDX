@@ -445,7 +445,8 @@ func _check_release(lv: Node, force := false) -> void:
 	for g: Variant in (r.get("held_inv", {}) as Dictionary).keys():
 		n += int(r.held_inv[g])
 	if n == 0:
-		_say(lv, "The guard unlocks the gate. \"Time served. Off you go.\"")
+		_say(lv, "The guard unlocks the gate. \"Time served. Off you go.\"" if int(r.get("items_kept", 0)) == 0
+			else "The guard unlocks the gate. \"Time served. What you stole stays here. Off you go.\"")
 	else:
 		_say(lv, "The guard unlocks the gate. \"Time served. Here's your things.\" %s back in your pack." % VoiceWords.count(n, "thing"))
 

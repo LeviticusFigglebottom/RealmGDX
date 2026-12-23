@@ -1801,14 +1801,17 @@ func _blp_talk_hud() -> void:
 	panel.bind_input(input_binder, local_slot)
 	add_child(panel)
 	panel.choice_selected.connect(func(npc: int, choice: String) -> void:
+		if choice == ValleyStories.ASK_ID:          # cloud MQ: "Anyone need a hand?" of the innkeeper in her own house
+			panel.show_response(_with_room(ValleyStories.inn_answer(self, npc)))
+			return
 		if choice.begins_with(FlagonRoom.ASK):
 			_room_choice(choice)
-		else:
-			send(&"dialogue_choice", {"npc": npc, "choice": choice}))
+			return
+		send(&"dialogue_choice", {"npc": npc, "choice": choice}))
 	bubble.dialogue_response.connect(func(pid: int, resp: Dictionary) -> void:
 		if pid == int(p.person):
 			talk_npc = int(resp.get("npc", talk_npc))
-			panel.show_response(_with_room(resp)))
+			panel.show_response(_with_room(ValleyStories.inn_decorate(self, resp))))
 	hud = HudT.new()
 	hud.scene = self
 	add_child(hud)
@@ -3248,6 +3251,9 @@ var _marta_resp: Dictionary = {}
 func _with_room(resp: Dictionary) -> Dictionary:
 	if bool(resp.get("closed", false)) or not is_interior() or int(resp.get("npc", 0)) != int(bubble.store.person_by_key(&"marta")):
 		return resp
+	var v: Variant = FlagonDoor.launcher_of(self).get(&"_parked_valley") if FlagonDoor.launcher_of(self) != null else null
+	if v is LivingValley and is_instance_valid(v):
+		resp = ValleyOrientation.marta_opens(v, resp, bubble.store)
 	_marta_resp = resp
 	var out := resp.duplicate(false)
 	out["menu"] = FlagonRoom.with_row(resp.get("menu", []))

@@ -63,7 +63,7 @@
     "lose_text": "Number seventeen. A fishwife whoops and carries off a birdcage."}
   },
   {
-   "id": "spot_the_fake",
+   "id": "spot_the_fake", "minutes": 30,
    "label": "Help the pawnbroker sort fakes from the real thing",
    "hint": "A tray of rings: brass, silver, gilt and the odd true gold. Bite, weigh, scratch. A finder's fee for each fake you catch; a scolding for the gold you call brass.",
    "once_per_day": true,
