@@ -25,6 +25,8 @@ One release build in which a player, from New Journey and by his own keys, meets
 | 14 | **Modular** | Themes, presets, cultures, biomes, dungeons and quests are data; one small world of the second theme can be walked and one mod changes it | T |
 | 15 | **Sound, screens, saves, speed** | Music and sound by place and event; every page at 16:9 and 21:9 and by pad; every published save opens; no hitch at a door | AU, T, perf, lead |
 
+**Details that belong to row 7 and are easily forgotten:** a net and a flask with their real bodies and effects; Storm's bright core at two metres in first person; the pommel below the fist in first person; Aldric's poise against a second heavy blow; leaves that stir where a shot goes through; a fall flat on the back, for foes and for the hero.
+
 **Finished**, for each row, is all six: reached by keys in the release build; holds under save and load; judged by the lead on real frames; its test has a planted fault that is caught; QA grades it B or better; it is fun.
 
 ## 2. The critical path
@@ -104,7 +106,7 @@ If a lane finds something intended that stands neither in section 1 nor here, it
 ## 6. Where it stands
 | Stage | State, 2026-12-22 evening |
 |---|---|
-| S0 | in its last merges |
+| S0 | shrubs in; horse in its suites; the barrow proved in the cloud and next; then the Flagon's night, the Vault's hole, pictures, build |
 | S1 | QA said yes to the batch; W's join stands with two conflicts against the newest trial |
 | S3 | memory: steps 1 to 3 written, unproved |
 | S4, S5 | see the STATUS files |
