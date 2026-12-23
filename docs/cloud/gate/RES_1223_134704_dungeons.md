@@ -1,4 +1,4 @@
-# Result 1223_134704_dungeons (part, 7 to come, 16:07 UTC, by GT8)
+# Result 1223_134704_dungeons (part, 5 to come, 16:10 UTC, by GT8)
 - branch: claude/prod-moments-one@e9dc630d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -10,11 +10,13 @@
 | moments_delve_hold | 0 | 115 | 0 | 0 |
 | moments_haunted_manor | 0 | 148 | 0 | 0 |
 | moments_ice_cavern | 0 | 167 | 0 | 0 |
+| moments_lava_depth | 0 | 205 | 0 | 0 |
 | moments_mine | 0 | 171 | 0 | 0 |
 | moments_ruin_hideout | 0 | 135 | 0 | 0 |
 | moments_sewer | 0 | 165 | 0 | 0 |
 | moments_siege_tunnel | 0 | 163 | 0 | 0 |
 | moments_smugglers_cove | 0 | 207 | 0 | 0 |
+| moments_spire | 1 | 102 | 0 | 0 |
 | moments_vault_library | 0 | 127 | 0 | 0 |
 | moments_warren | 0 | 165 | 0 | 0 |
 
@@ -67,6 +69,13 @@ SUMMARY test_site_moments: 5 passed, 0 failed
 SUMMARY test_site_moments: 4 passed, 0 failed
 ```
 
+**moments_lava_depth** (rc=0, 205 s)
+```
+  [PASS] MO2 lava_depth: staged in 6 of 6 levels, new faults of the walk [], no room in []
+  [PASS] MO30 lava_depth: nothing of it stands on a stair or before a door []; planted, one that does is found: true
+SUMMARY test_site_moments: 4 passed, 0 failed
+```
+
 **moments_mine** (rc=0, 171 s)
 ```
   [PASS] MO2 mine: staged in 6 of 6 levels, new faults of the walk [], no room in []
@@ -102,6 +111,13 @@ SUMMARY test_site_moments: 11 passed, 0 failed
   [PASS] MO2 smugglers_cove: staged in 5 of 6 levels, new faults of the walk [], no room in ["den 0 (chasm (414, 72, 414))"]
   [PASS] MO30 smugglers_cove: nothing of it stands on a stair or before a door []; planted, one that does is found: true
 SUMMARY test_site_moments: 5 passed, 0 failed
+```
+
+**moments_spire** (rc=1, 102 s)
+```
+  [FAIL] MO2 spire: staged in 6 of 6 levels, new faults of the walk ["hold 1: UNREACHABLE_ROOM:L2R00", "hold 1: UNREACHABLE_ROOM:L2R01", "hold 1: UNREACHABLE_ROOM:L2R02", "hold 1: UNREACHABLE_HERO_ROOM:(484, 24, 584)", "hold 1: UNREACHABLE_LINK:K02@(115, 48, 660)", "hold 1: UNREACHABLE_LINK:K03@(484, 24, 584)", "hold 1: UNREACHABLE_POINT:boss@(484, 26, 584)", "hold 1: UNREACHABLE_POINT:key:lock0@(81, 24, 444)", "hold 1: UNREACHABLE_POINT:lock:lock0@(367, 24, 593)", "hold 1: UNREACHABLE_POINT:mech:m_shortcut@(484, 24, 584)", "hold 1: UNREACHABLE_POINT:reward:1@(484, 24, 584)", "hold 1: STAIR_FOOT_UNREACHABLE:K02:spiral_up", "hold 1: STAIR_TOP_UNREACHABLE:K02:spiral_up"], no room in []
+  [PASS] MO30 spire: nothing of it stands on a stair or before a door []; planted, one that does is found: true
+SUMMARY test_site_moments: 3 passed, 1 failed
 ```
 
 **moments_vault_library** (rc=0, 127 s)
