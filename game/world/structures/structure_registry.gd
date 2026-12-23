@@ -239,7 +239,7 @@ static func load_catalog(data_dir := "") -> Dictionary:
 	return catalog.duplicate(true)
 
 
-## Returns true if `type_id` is one of the exact 132 canonical catalog structure IDs.
+## Returns true if `type_id` is one of the exact 133 canonical catalog structure IDs.
 static func has_type(type_id: StringName) -> bool:
 	_ensure_dispatch()
 	var sn := _norm_id(type_id)
@@ -320,7 +320,7 @@ static func lot_size_for(type_id: StringName, facing: Vector3i = Vector3i(0, 0, 
 
 
 ## Verifies exact 1-to-1 bijection between `data/structures/_index.json`, `data/structures/types/*.json`,
-## and all 9 native builders (`132/132` implemented, `0` missing, `0` orphans, `0` duplicate ownerships,
+## and all 9 native builders (`133/133` implemented, `0` missing, `0` orphans, `0` duplicate ownerships,
 ## exact `dark:true` parity).
 static func verify_catalog_coverage(data_dir := "") -> Dictionary:
 	_ensure_dispatch()

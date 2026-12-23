@@ -165,6 +165,7 @@ var input_enabled := true:
 		input_enabled = on
 		if not on:
 			_swing_t = _swing_s          # a page is open (the tree may stand still from this frame on): no turn is left over
+var muted_actions: Dictionary = {}    # lane DG: actions another pair of hands has now (ValleyWorks while the tools are out): not read here
 var camera_override := false      # tools place the camera themselves
 var cameras := true               # false: a headless input source (no camera / viewmodel)
 var hosted := false               # a host calls poll() in its fixed order; else _physics_process does
@@ -371,7 +372,7 @@ func _setup_cameras() -> void:
 	set_view(&"fp")
 
 
-## Ensures all 132 canonical actions from data/input/actions.json exist in Godot's InputMap (idempotent, fast).
+## Ensures all 133 canonical actions from data/input/actions.json exist in Godot's InputMap (idempotent, fast).
 ## Does not clobber already-registered custom bindings unless `force_apply` is true.
 static func _ensure_actions(binder: InputBinder = null, p_slot: int = -1, force_apply: bool = false) -> void:
 	if not force_apply:
@@ -910,7 +911,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _pressed(a: StringName) -> bool:
-	return input_enabled and InputMap.has_action(a) and Input.is_action_pressed(a)
+	return input_enabled and InputMap.has_action(a) and not muted_actions.has(a) and Input.is_action_pressed(a)
 
 
 func _strength(a: StringName) -> float:

@@ -1616,6 +1616,18 @@
       "allow_toggle": false,
       "remappable": true,
       "doc": "Take the spade or the pick from the pack into the hands (again: the other tool, then away). With a tool in hand Attack digs and Block puts earth back (lane DG, ValleyEarthHand)."
+    },
+    {
+      "id": "build_mode",
+      "label": "Build",
+      "group": "world",
+      "context": "world",
+      "default_keys": ["KEY_BRACKETRIGHT"],
+      "gamepad": "JOY_BUTTON_LEFT_SHOULDER+JOY_BUTTON_RIGHT_STICK",
+      "mode": "press",
+      "allow_toggle": false,
+      "remappable": true,
+      "doc": "With a mallet and a saw in the pack: choose a piece to build (a wall, a door, a roof, a hearth, a bed, a fence); pressed again, the tools go away. While they are out, attack or interact sets the piece, stance_cycle turns it, swap_weapon takes the next piece and shove takes one down (scenes/valley/dg/valley_works.gd)."
     }
   ]
 }

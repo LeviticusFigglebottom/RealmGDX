@@ -156,14 +156,20 @@ func _awake() -> bool:
 	var c := _ctrl()
 	if a == null or c == null or not c.input_enabled or a.is_down() or a.dead or a.is_riding() or a.is_swimming:
 		return false
-	return earth.world != null and not ValleyWorld.in_dungeon(a.global_position)
+	return earth.world != null and _hands_free() and not ValleyWorld.in_dungeon(a.global_position)
+
+
+## His hands are not wanted elsewhere: at the oars, in the lock-up, building.
+func _hands_free() -> bool:
+	var by: Variant = _host().get("hands_stowed_by")
+	return not (by is Dictionary) or (by as Dictionary).is_empty()
 
 
 func _physics_process(_dt: float) -> void:
 	if held == &"":
 		return
 	if not _awake():
-		if _actor() == null or _actor().is_riding() or _actor().is_swimming or ValleyWorld.in_dungeon(_actor().global_position):
+		if _actor() == null or not _hands_free() or _actor().is_riding() or _actor().is_swimming or ValleyWorld.in_dungeon(_actor().global_position):
 			hold(&"")
 		return
 	if not has(held):
