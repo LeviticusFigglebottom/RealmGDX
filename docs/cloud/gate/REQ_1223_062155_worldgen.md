@@ -1,0 +1,5 @@
+# Request 1223_062155_worldgen
+- lane: worldgen
+- branch: claude/prod-worldgen-near
+- commit: f108f742f454ab13b3fe85f412c8d16899010d1f
+- suites: this replaces 1223_053021 (its unfinished rows need not run): test_country_holds twice, first with an empty private user folder, then warm in the same one; then test_region_far, test_town_variants, test_region_safety, test_settlement_build, test_finished_houses, test_region_sites, test_region_sweep, data_tools. When there is room, MEMORY, one job at a time and nothing else heavy beside it, three rounds in turn 8 1 3, 8 1 3, 8 1 3, each with its own empty user folder: REALM_REGION=1 --script res://world/region/tools/late_ground.gd -- seed=0 'set=biomes.enabled=["temperate_meadow","mixed_forest","pine_upland","lakeland","birch_hills","deepwood"]' at=-72,858 at=287,-610 growers=1 held=<8|1|3> --saves-root=<own> --prefs-dir=<own> ; for each run please give the lines beginning 'G round', 'G    let', 'G    whole' and 'G    static', and the process's peak RSS (/usr/bin/time -v).
