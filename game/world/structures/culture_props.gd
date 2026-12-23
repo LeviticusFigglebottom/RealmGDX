@@ -119,16 +119,17 @@ static func build(craft: RefCounted, kind: String, sd: int) -> Dictionary:
 			for c: Array in [[-40, -30], [40, -30], [-40, 30], [40, 30]]:
 				p.box(&"oak", c[0], 0, c[1], int(c[0]) + 1, 62 if int(c[1]) < 0 else 54, int(c[1]) + 1)
 			# One cloth slung between the four posts, its hems drawn in between them, sewn of strips.
-			var spot := func(u: float, v: float) -> Vector3:
+			# A corner is asked for by its number: worked out in two ways it differs in the last bit, and the sky shines through the seam.
+			var spot := func(ci: int, cj: int) -> Vector3:
+				var u := float(ci) / 8.0 - 1.0
+				var v := float(cj) / 6.0 - 1.0
 				var y5 := 58.5 - 9.0 * (1.0 - u * u) * (1.0 - v * v) - 4.0 * v
 				return Vector3(0.5 + 40.0 * u * (1.0 - 0.07 * (1.0 - v * v)), y5, 0.5 + 30.0 * v * (1.0 - 0.09 * (1.0 - u * u)))
 			for i in 16:
 				for j in 12:
-					var u0 := float(i) / 8.0 - 1.0
-					var v0 := float(j) / 6.0 - 1.0
-					p.cloth(&"canvas" if posmod(i / 2, 2) == 0 else &"tunic", 0, PackedVector3Array([spot.call(u0, v0), spot.call(u0 + 0.125, v0),
-						spot.call(u0 + 0.125, v0 + 1.0 / 6.0), spot.call(u0, v0 + 1.0 / 6.0)]))
-			for c2: Array in [[-1.0, -1.0], [1.0, -1.0], [-1.0, 1.0], [1.0, 1.0]]:           # tied to its post
+					p.cloth(&"canvas" if posmod(i / 2, 2) == 0 else &"tunic", 0, PackedVector3Array([spot.call(i, j), spot.call(i + 1, j),
+						spot.call(i + 1, j + 1), spot.call(i, j + 1)]))
+			for c2: Array in [[0, 0], [16, 0], [0, 12], [16, 12]]:           # tied to its post
 				var top: Vector3 = spot.call(c2[0], c2[1])
-				p.cord(&"rope", PackedVector3Array([top, Vector3(top.x, 61.0 if float(c2[1]) < 0.0 else 53.0, top.z)]), 0.5)
+				p.cord(&"rope", PackedVector3Array([top, Vector3(top.x, 61.0 if int(c2[1]) == 0 else 53.0, top.z)]), 0.5)
 	return craft.call("_finish", p)

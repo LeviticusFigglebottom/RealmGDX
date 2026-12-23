@@ -576,9 +576,13 @@ func _window_boxes(vol: VoxelVolume, meta: Dictionary) -> Array:
 	var data := vol.get_data()
 	var layer := sz.x * sz.z
 	var wood: Array = pal.groups[&"plank"]
-	var bed: Array = [pal.groups[&"dirt"][1]] + wood
+	var bed: Array = [pal.groups[&"dirt"][1]]
+	bed.append_array(wood)
+	var leaves: Array = pal.groups[&"leaf"]
+	var grown: Array = (pal.groups[&"flower"] as Array).duplicate()
+	grown.append_array(leaves)
 	var at := {}
-	for id: int in pal.groups[&"flower"] + pal.groups[&"leaf"]:
+	for id: int in grown:
 		var i := data.find(id)
 		while i >= 0:
 			if i >= layer * 2 and int(data[i - layer]) in bed and int(data[i - layer * 2]) in wood:
@@ -589,7 +593,7 @@ func _window_boxes(vol: VoxelVolume, meta: Dictionary) -> Array:
 	for i2: int in keys:
 		var c := Vector3i(i2 % sz.x, i2 / layer, (i2 % layer) / sz.x)
 		vol.set_voxel(c.x, c.y, c.z, 0)
-		if c.y + 1 < sz.y and int(data[i2 + layer]) in pal.groups[&"leaf"]:
+		if c.y + 1 < sz.y and int(data[i2 + layer]) in leaves:
 			vol.set_voxel(c.x, c.y + 1, c.z, 0)
 		var h := VoxelVolume.hash3(c.x, c.y, c.z)
 		var kinds: Array = [["daisy", "violet"], ["buttercup", "violet"], ["marigold", "daisy"]][int(VoxelVolume.hash3(sz.x, c.y / 24, sz.z) * 2.99)]
