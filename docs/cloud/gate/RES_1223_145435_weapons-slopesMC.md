@@ -1,15 +1,22 @@
-# Result 1223_145435_weapons-slopesMC (part, 5 to come, by GT6)
+# Result 1223_145435_weapons-slopesMC (part, 4 to come, by GT6)
 - branch: claude/prod-slopes-keep @ e8a77e75; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 2 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 3 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **test_shipped_cache: SC04, SC05, SC07 red for one reason, the shipped inn is stale** (dungeon_152559f9...bin is not what its scripts make today; `tools/ci/shipped_cache_check.sh --write`, then commit). The terrain and the field (SC01, SC02, SC06) are right. **The same three are red on claude/pc-one-batch5 6db56d50 itself, merged in just before, so the stale inn came with batch 5, not with the slopes.** Batch 5 has SC06 red besides (its shipped terrain meshes are not what the mesher makes for its field); on the slopes branch that one is right.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_region_pages | e8a77e75 | **FAIL** rc=1 | 488 | 3.6 | 0 |
 | test_region_readers | e8a77e75 | pass | 124 | 3.0 | 0 |
 | test_region_callers | e8a77e75 | pass | 129 | 3.1 | 0 |
 | test_shipped_cache | e8a77e75 | **FAIL** rc=1 | 52 | 2.3 | 0 |
 | test_shipped_cache (base_batch5) | 6db56d50 | **FAIL** rc=1 | 52 | 2.4 | 0 |
+
+**test_region_pages** @ e8a77e75 (rc=1, 488 s)
+```
+FAIL Belorgard's shipped field cache is the one named with the region on and off (true), and its cells equal the field built fresh (268bc68b7cbdfc01; shipped -; read this run: on false, off false, user:voxel_field_7aabfbe3337b9d417ca6141a.bin and user:voxel_field_7aabfbe3337b9d417ca6141a.bin)
+REGION PAGES: 1 FAILED
+```
 
 **test_shipped_cache** @ e8a77e75 (rc=1, 52 s)
 ```
