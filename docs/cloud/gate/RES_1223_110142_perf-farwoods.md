@@ -30,3 +30,6 @@ REGION SWEEP: 1 FAILED
 FAIL static memory is back where it began: 1232 MB before, 1758 MB at the peak of the sweep, 1293 MB after
 REGION SWEEP: 1 FAILED
 ```
+
+## Notes
+- **test_region_sweep's red is not the far woods': batch 1 alone (5bd352fbf) has it too: 1232 MB before, 1758 at the peak, 1293 after (+61, the limit is 48).** f00b14e8 twice: 1232 / 1766 / 1293 and 1232 / 1763 / 1293. The perf parent 62a8cd73 is green: 1088 / 1559 / 1131 (+43). All blocks and nodes are let go in every run. Batch 2, batch 3 and claude/one follow in 1223_114906_perf-sweep-batch3.
