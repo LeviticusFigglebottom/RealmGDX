@@ -205,6 +205,14 @@ void apply_league(World& w, const Command& c) {
     w.witness(ev);
 }
 
+// economy.model=living: a household that is gone, moved or died out, frees a roof, and one that lost its own to a fire
+// takes it: `ruined` counts the roofs still wanted. Before, 200 old ruins kept 26 households at half work for decades,
+// and the town starved among them. The ruins themselves stay as they are (sites.cpp).
+static void roof_freed(World& w, EntityId sid) {
+    Settlement& s = w.settlement(sid);
+    if (w.P.economy_living && s.ruined && !s.fire_active) s.ruined--;
+}
+
 void apply_command(World& w, const Command& c, const i64* ext) {
     if (c.op == OP_LEAGUE) { apply_league(w, c); return; }
     if (c.op == OP_DEBUG_HOST) {                                  // test setup only (Chronicle.debug_set_host_troops)
@@ -278,6 +286,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
             auto& v = w.settlement(sid).households;
             auto it = std::lower_bound(v.begin(), v.end(), hid);
             if (it != v.end() && *it == hid) v.erase(it);
+            roof_freed(w, sid);
         }
         const u8 new_trade = (u8)((c.a[3] >> 8) & 0xFF);
         bool retrade = false;
@@ -300,6 +309,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         auto& v = w.settlement(h.settlement).households;
         auto it = std::lower_bound(v.begin(), v.end(), h.id);
         if (it != v.end() && *it == h.id) v.erase(it);
+        roof_freed(w, h.settlement);
         Settlement& d = w.settlement(dest);
         h.settlement = dest; h.household_slot = d.next_household_slot++;
         w.on_household_migrated(h.id, c.issuer, dest);
