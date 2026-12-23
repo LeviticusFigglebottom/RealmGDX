@@ -43,6 +43,8 @@ class Voice:
 	var span := 0.0
 	var gain_top := -200.0              # loudest gain without the file's own level: tells silent from quiet
 	var was_on := false
+	var near := INF                     # its distances in this scene
+	var far := 0.0
 	var reached := true                 # a placed one: ever within its max_distance
 
 
@@ -314,8 +316,8 @@ func _watch(v: Voice, dt: float, at: Vector3) -> void:
 	if v.kind == 1:
 		var p := n as AudioStreamPlayer3D
 		var d := p.global_position.distance_to(at)
-		if not v.row.has("dist"):
-			v.row["dist"] = snappedf(d, 0.1)
+		v.near = minf(v.near, d)
+		v.far = maxf(v.far, d)
 		v.reached = v.reached or p.max_distance <= 0.0 or d < p.max_distance or gain <= SILENT_DB
 		gain = falloff_db(p, d) if gain > SILENT_DB else -200.0
 	elif gain <= SILENT_DB:
@@ -337,6 +339,8 @@ func _begin(v: Voice, s: AudioStream) -> void:
 	v.sum = 0.0
 	v.span = 0.0
 	v.reached = v.kind != 1
+	v.near = INF
+	v.far = 0.0
 	v.last_pos = 0.0
 	var len_s := s.get_length() if s != null else 0.0
 	var pitch: float = v.node.get(&"pitch_scale")
@@ -367,7 +371,7 @@ func _name_of(s: AudioStream, n: Node) -> String:
 			for k: String in (b as SoundBank)._stream_cache:
 				if (b as SoundBank)._stream_cache[k]["stream"] == s:
 					return k.get_slice(":", 1)
-	return "(%s)" % n.name if not String(n.name).begins_with("@") else "(%s of %s)" % [n.get_class(), n.get_parent().name]
+	return "(%s)" % (n.name if not String(n.name).begins_with("@") else n.get_parent().name)
 
 
 func _end(v: Voice, how: String) -> void:
@@ -382,11 +386,18 @@ func _end(v: Voice, how: String) -> void:
 	r["top"] = snappedf(v.top, 0.1)
 	r["level"] = snappedf(linear_to_db(sqrt(v.sum / v.span)), 0.1) if v.span > 0.0 and v.sum > 0.0 else -200.0
 	r["heard"] = _verdict(v)
+	_distances(r, v)
 	if how == "stolen":
 		r["left"] = snappedf(v.ends - v.age, 0.01) if v.ends < INF else -1.0
 		_stolen.append(r)
 	rows.append(r)
 	_write(r)
+
+
+static func _distances(r: Dictionary, v: Voice) -> void:
+	if v.near < INF:
+		r["near"] = snappedf(v.near, 0.1)
+		r["far"] = snappedf(v.far, 0.1)
 
 
 static func _verdict(v: Voice) -> String:
@@ -541,7 +552,11 @@ func sum_up() -> Dictionary:
 			r["top"] = v.top
 			r["level"] = linear_to_db(sqrt(v.sum / v.span)) if v.sum > 0.0 else -200.0
 			r["heard"] = _verdict(v)
+			_distances(r, v)
 			all.append(r)
+			v.reached = v.kind != 1
+			v.near = INF
+			v.far = 0.0
 			v.sum = 0.0                                          # a loop that runs on is told anew in the next scene
 			v.span = 0.0
 			v.top = -200.0
@@ -555,9 +570,9 @@ func sum_up() -> Dictionary:
 		c["n"] += 1
 		c["s"] = float(c["s"]) + float(r["s"])
 		c["_e"] = float(c["_e"]) + pow(10.0, float(r["level"]) / 10.0) * float(r["s"])
-		if r.has("dist"):
-			c["near"] = minf(c["near"], r["dist"])
-			c["far"] = maxf(c["far"], r["dist"])
+		if r.has("near"):
+			c["near"] = minf(c["near"], r["near"])
+			c["far"] = maxf(c["far"], r["far"])
 		by[key] = c
 		if r["heard"] == "heard" and not bool(r["loop"]):
 			starts += 1

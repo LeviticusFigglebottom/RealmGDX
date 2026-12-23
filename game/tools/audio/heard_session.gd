@@ -21,8 +21,7 @@ const LJ := preload("res://tests/life/life_journey.gd")
 var g: HeardGauge
 var p: QP
 var v: LivingValley
-const RECORDER := "res://tools/audio/world_recorder.gd"
-var rec: RefCounted
+var rec: WorldRecorder
 var rec_marks: Array = []
 var args := {"rec": "0", "scen": "day", "out": "user://heard", "seed": "11"}
 
@@ -40,9 +39,9 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(args["out"])
 	var scen: String = args["scen"]
 	g = HeardGauge.mount(self, String(args["out"]).path_join("heard_%s.jsonl" % scen))
-	if args["rec"] == "1" and ResourceLoader.exists(RECORDER):
-		rec = (load(RECORDER) as GDScript).new()
-		rec.call(&"start", 20.0)
+	if args["rec"] == "1":
+		rec = WorldRecorder.new()
+		rec.start(20.0)
 		process_frame.connect(_rec_frame)
 	if scen in ["beds", "menu", "housefire"]:
 		await call("_" + scen)
@@ -69,23 +68,23 @@ func _run() -> void:
 
 
 func _rec_frame() -> void:
-	rec.call(&"pump")
+	rec.pump()
 	var now := [g.scene, g.place]
 	if rec_marks.is_empty() or rec_marks[-1]["scene"] != now[0] or rec_marks[-1]["place"] != now[1]:
-		rec_marks.append({"scene": now[0], "place": now[1], "at_s": snappedf((rec.get(&"frames") as PackedVector2Array).size() / AudioServer.get_mix_rate(), 0.1)})
+		rec_marks.append({"scene": now[0], "place": now[1], "at_s": snappedf(rec.frames.size() / AudioServer.get_mix_rate(), 0.1)})
 
 
 func _rec_save(scen: String) -> void:
 	if rec == null:
 		return
 	process_frame.disconnect(_rec_frame)
-	var pcm: PackedVector2Array = rec.call(&"stop")
+	var pcm: PackedVector2Array = rec.stop()
 	var base := String(args["out"]).path_join("heard_" + scen)
-	var err: Error = rec.call(&"save_wav", pcm, base + ".wav")
+	var err: Error = WorldRecorder.save_wav(pcm, base + ".wav")
 	var f := FileAccess.open(base + "_scenes.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify(rec_marks, " "))
 	f.close()
-	print("HEARD recorded %.0f s, lost %d frames, error %d" % [pcm.size() / AudioServer.get_mix_rate(), rec.get(&"lost"), err])
+	print("HEARD recorded %.0f s, lost %d frames, error %d" % [pcm.size() / AudioServer.get_mix_rate(), rec.lost, err])
 
 
 ## What a window would have and headless leaves out.
