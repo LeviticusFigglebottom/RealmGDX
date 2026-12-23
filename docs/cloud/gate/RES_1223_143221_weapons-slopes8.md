@@ -2,6 +2,8 @@
 - branch: claude/prod-slopes-keep @ bd0264cb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 3 pass, 1 red; SCRIPT ERROR 0
 
+**test_home_land is green on bd0264cb: an old journey keeps its own ground and its 35 houses, saved again too.** The six rows that were red on 9037f89c and batch 3 (1223_113127_lead-batch3a) are all green. test_kept_ground and test_valley_ground are green as well; test_another_ground has one red row left, four places of 10487.
+
 **test_another_ground on bd0264cb: 4 places differ now, 369 on 5f029402.** The four, as printed:
 ```
      /FlagonDoor~1/FlagonLamp~1/OmniLight3D~1:here  (-23.0, 7.3125, -16.9925), by itself (0.0, 0.0, 0.0)
