@@ -38,6 +38,7 @@ const DUNGEON_WORLD_OFFSET := Vector3(8192.0, 0.0, 0.0)
 const DUNGEON_SLOT_M := 512.0
 const DUNGEON_WORLD_OFFSET_V1 := Vector3(1400.0, 0.0, 0.0)   # where player records of schema 1 have the barrow
 const PLANTS_FAR_M := 24.0              # a body moved farther than this waits for the plants round it to stand
+const HOUSES_WAIT_S := 90.0             # ... and this long for the houses of a place (a first visit may have to grow them)
 const PLANTS_WAIT_S := 6.0              # ... but no longer than this once its ground is live
 const ARRIVAL_LIFT := 0.05
 const SWIM_COVE_RECT := Rect2i(92, 608, 168, 120)
@@ -1166,7 +1167,7 @@ func arrive(body: Node3D, world_p: Vector3, from_net := false) -> Dictionary:
 		p = nearest_ground(world_p)
 		corrected = true
 		_arrival_note("%s was bound for %s, where there is no ground; set down at %s instead" % [body.name, _FallNetT.pos_str(world_p), _FallNetT.pos_str(p)])
-	if in_dungeon(p) or (ground_live_at(p.x, p.z) and (from_net or body.global_position.distance_to(p) < PLANTS_FAR_M or plants_stand(p))):
+	if in_dungeon(p) or (ground_live_at(p.x, p.z) and (from_net or body.global_position.distance_to(p) < PLANTS_FAR_M or (plants_stand(p) and houses_stand(p)))):
 		_set_down(body, mount, p, from_net)
 		if corrected:
 			arrival_released.emit(body, p, true)
@@ -1193,6 +1194,11 @@ func plants_stand(p: Vector3) -> bool:
 		return false
 	var ff: FloraField = overworld.field_nodes if overworld != null else null
 	return ff == null or not ff.is_inside_tree() or ff.stands_at(p)
+
+
+## True when the places round `p` stand whole, as far as they can be told from their silhouettes (RegionPager.houses_stand).
+func houses_stand(p: Vector3) -> bool:
+	return region == null or in_dungeon(p) or region.houses_stand(p)
 
 
 ## True while `body` (or the mount under it) waits for its ground.
@@ -1309,7 +1315,7 @@ func _tick_holds(dt: float) -> void:
 		var gy := ground_y_at(h.at.x, h.at.z)
 		if _ground_live_round(h.at.x, h.at.z):
 			h.t_ground += dt
-			if not h.net and h.t_ground < PLANTS_WAIT_S and (h.t < 0.1 or not plants_stand(h.at)):
+			if not h.net and ((h.t_ground < PLANTS_WAIT_S and (h.t < 0.1 or not plants_stand(h.at))) or (h.t_ground < HOUSES_WAIT_S and not houses_stand(h.at))):
 				if h.rider == null:                    # pinned on until the plants in view stand
 					h.body.global_position = h.at
 					if h.body is CharacterBody3D:

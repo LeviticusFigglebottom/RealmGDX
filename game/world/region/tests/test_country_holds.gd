@@ -7,6 +7,7 @@ extends SceneTree
 ##   C4 a house let go leaves its door, chimney and lamps, and comes back the same; a burnt one comes back burnt;
 ##   C5 a ride at a gallop to the largest place: in every frame each site is whole or shows its silhouette, and never both;
 ##      how far off each was when it turned whole (planted: slow reading brings that nearer);
+##   C7 one set down in the middle of the place is held until it stands whole (planted: just before, houses_stand says no);
 ##   C6 the place left again: the houses go, and a third visit holds no more than the first.
 ## godot --headless --path game --script res://world/region/tests/test_country_holds.gd [-- cold=1]
 ## cold=1 first empties the disk cache of finished houses (minutes: every house of the country is grown).
@@ -227,6 +228,24 @@ func _run() -> void:
 		_ok(int(r2["bad"]) == 0 and int(r2["held_most"]) <= held1 + 4, "C6 the second visit holds %d houses at most, the first %d" % [r2["held_most"], held1])
 	_ok(int(mem[0][0]) <= near and int(mem[1][0]) <= near, "C6 home again, %d and %d houses are held (near home: %d); static memory %d and %d MB" % [mem[0][0], mem[1][0], near, mem[0][1], mem[1][1]])
 	_ok(int(mem[1][1]) <= int(mem[0][1]) + 24, "C6 it does not grow from one visit to the next")
+	# C7: as after a quick load, from far off into the middle of the place.
+	at[0] = home
+	await _wait(rg, func() -> bool: return largest.state != RegionPager.LIVE, 120000)
+	var body := CharacterBody3D.new()
+	vw.add_child(body)
+	body.global_position = Vector3(0, vw.ground_y_at(0, 0) + 1.0, 0)
+	var open := town
+	open.y = vw.ground_y_at(town.x, town.z) + 1.0
+	rg.focus_fn = func() -> Array[Vector3]: return ([at[0]] as Array[Vector3]) + vw.held_points()
+	_ok(not rg.houses_stand(open), "C7 planted: before the arrival nothing stands there, and houses_stand says so")
+	var t7 := Time.get_ticks_msec()
+	var held := bool(vw.arrive(body, open).get("held", false))
+	await _wait(rg, func() -> bool: return not vw.is_held(body), 120000)
+	_ok(held and not vw.is_held(body) and largest.state == RegionPager.LIVE and rg.houses_stand(open),
+		"C7 set down in %s after %.1f s, and it stands whole" % [largest.st["id"], (Time.get_ticks_msec() - t7) / 1000.0])
+	body.queue_free()
+	at[0] = home
+	await _wait(rg, func() -> bool: return rg.sites_kit.held() <= near, 120000)
 	rg.sites_kit.grow_delay_ms = 4000
 	var r3 := await _ride(rg, at, home, town)
 	var late: float = (r3["whole"] as Dictionary).get(String(largest.st["id"]), 0.0)

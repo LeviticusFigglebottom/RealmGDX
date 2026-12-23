@@ -23,6 +23,8 @@ const FIELD_M := 560.0              # a page's field is started inside this dist
 const FIELD_DROP_M := 700.0
 const _CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
 var frame_budget_us := 1000         # all the pager's main-thread work a frame (STREAMING.md); one step may overrun it
+const HELD_BUDGET_US := 12000        # ... but this much while an arrival is held: the card is up and nobody sees the frames
+const HOUSES_WHOLE_M := 140.0        # houses_stand: nearer than this a place stands whole, further off as its silhouette
 var upload_budget_bytes := 4 << 20  # buffers handed to the rendering server a frame (_step_upload)
 const SHAPES_PER_BODY := 32         # flora boxes a body: a body enters the physics space in one step, at about 10 us a box
 const JOBS := 2                     # block tasks in flight
@@ -565,7 +567,7 @@ func _process(_dt: float) -> void:
 	_dispatch_uploads()
 	_free_unhung()
 	frame_us = Time.get_ticks_usec() - t0
-	if frame_us > frame_budget_us:
+	if frame_us > (frame_budget_us if _first.is_empty() else HELD_BUDGET_US):
 		var ov: Dictionary = stats["over"]
 		ov["frames"] = int(ov["frames"]) + 1
 		if frame_us / 1000.0 > float(ov["worst_ms"]):
@@ -780,8 +782,9 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 func _run_steps(t0: int) -> void:
 	var ran := 0
 	var held := _held_to_front()
+	var budget := frame_budget_us if _first.is_empty() else HELD_BUDGET_US
 	while true:
-		if ran > 0 and Time.get_ticks_usec() - t0 > frame_budget_us:
+		if ran > 0 and Time.get_ticks_usec() - t0 > budget:
 			return
 		if not held and not _misc_steps.is_empty() and not _must_wait(_misc_steps[0]) and (ran == 0 or not _misc_steps[0].get_method() in _LAST):
 			var ms := Time.get_ticks_usec()
@@ -1358,7 +1361,7 @@ func _far_step() -> void:
 			_far_key = key
 			var f := _far_work
 			_far_task = WorkerThreadPool.add_task(func() -> void:
-				if f != null:
+				if is_instance_valid(f):
 					sites_kit.far_add(f, key), false, "region far kind")
 			return
 	if _far_todo.is_empty():
@@ -1440,6 +1443,21 @@ func site_prefabs_ready() -> bool:
 		for key: String in run.keys:
 			if int(_key_state.get(key, 0)) != 3:
 				return false
+	return true
+
+
+## True when what stands of the places round `p` is whole for one who looks about there: every site within HOUSES_WHOLE_M
+## live, every other as far as blocks reach live or a silhouette. An arrival is held, and the card stays up, until then.
+func houses_stand(p: Vector3) -> bool:
+	if not visuals:
+		return true
+	var here: Array[Vector3] = [p]
+	for run in site_runs:
+		if run.state == LIVE:
+			continue
+		var d := _distance(run.rect, here)
+		if d <= HOUSES_WHOLE_M or (d <= load_m and not far_sites.has(run.block.page.id)):
+			return false
 	return true
 
 
