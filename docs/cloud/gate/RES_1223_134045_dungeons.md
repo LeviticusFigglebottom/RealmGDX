@@ -1,4 +1,4 @@
-# Result 1223_134045_dungeons (part, 1 to come, 14:05 UTC, by GT8)
+# Result 1223_134045_dungeons (final, 14:30 UTC, by GT8)
 - branch: claude/prod-content@41313160; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | op_lint | 1 | 89 | 0 | 0 |
 | test_site_content | 1 | 175 | 0 | 0 |
 | test_site_dungeon_plan | 0 | 367 | 0 | 0 |
+| test_site_kept | 124 | 1800 | 0 | 0 |
 
 All 129 rows whole: `RES_1223_134045_dungeons_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
@@ -46,6 +47,19 @@ SUMMARY test_site_content: 1 passed, 2 failed
 **test_site_dungeon_plan** (rc=0, 367 s)
 ```
 SUMMARY: 109/109 PASS, 0 FAIL
+```
+
+**test_site_kept** (rc=124, 1800 s)
+```
+(tail)
+         [7] _run (res://world/dungeons/tests/test_site_kept.gd:42)
+  [PASS] KE2 75 plans, the largest 9642 letters in the save; not the same: []
+  [PASS] KE6 rev 1: 270 levels, 0 with a fault: 
+  [PASS] KE3 rev 1: the mine is that of that playtest: true (today's would be another: true); the barrow never entered is today's: true
+  [PASS] KE3 it mounts; 5 of 5 rooms stand where they stood; the walk finds []
+  [PASS] KE3 lock lock0 is open, the chest of L0R03 empty, of the pack of 2 that fell nobody stands again (5 stand, 5 due); open: ["lock:lock0"]
+  [PASS] KE4 the save has the plan (3214 letters), and it is the one he gets
+  [PASS] KE5 the catacomb entered today is the same under another planner: true
 ```
 
 test_site_dungeon_mission does not exist on this commit; no other suite has that name.
