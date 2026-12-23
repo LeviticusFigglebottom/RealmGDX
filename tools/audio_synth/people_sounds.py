@@ -482,6 +482,50 @@ def surface(cue: str, rng: Rng) -> np.ndarray:
 SURFACE = ["impact_stone", "land_dirt", "impact_dirt", "step_mud", "land_mud", "impact_mud", "step_metal", "land_metal", "step_glass", "land_glass", "clink_glass", "step_cloth", "land_cloth", "land_grass", "rustle_leaf"]
 
 
+def swimmer(what: str, rng: Rng) -> np.ndarray:
+    """A body and the water: he goes in (`splash`), his head goes under (`submerge`), he comes up or out (`surface`)."""
+    if what == "splash":
+        out = blank(1.5)
+        put(out, thud(95, 42, 0.26, rng, 1.3, 0.1), 0.0, 0.55)
+        put(out, burst(0.16, 350, 5200, 0.035, rng, 0.004), 0.0, 0.8)            # the skin of the water breaks
+        put(out, swell(0.75, 500, 6500, 0.22, rng, "pink"), 0.05, 0.75)          # the crown goes up
+        put(out, bubbles(0.8, 34, 170, 900, rng), 0.09, 0.6)                     # the hole closes
+        put(out, grains(0.95, 46, 1400, 6000, 0.005, rng), 0.36, 0.38)           # the drops come down
+        return out
+    if what == "submerge":
+        out = blank(1.4)
+        put(out, swell(0.4, 300, 2600, 0.3, rng, "pink"), 0.0, 0.7)
+        put(out, bubbles(1.15, 46, 110, 620, rng), 0.12, 1.0)
+        return lowpass(out, 1500)
+    out = blank(1.3)
+    put(out, swell(0.34, 400, 6200, 0.35, rng, "pink"), 0.0, 0.9)                # it runs off him
+    put(out, bubbles(0.5, 14, 260, 1200, rng), 0.04, 0.45)
+    put(out, grains(0.9, 38, 1200, 5200, 0.006, rng, 1.6), 0.18, 0.5)
+    return out
+
+
+def bones(what: str, rng: Rng) -> np.ndarray:
+    """Dry bones hung on each other: struck, they clack once and rattle; `fall`: they come apart on the floor."""
+    end = what == "fall"
+    out = blank(1.7 if end else 0.7)
+
+    def bone(size: float) -> np.ndarray:
+        f = rng.uniform(620, 980) / size
+        return modes(0.09, [f, f * 2.3, f * 3.9, f * 5.7], [0.022 * size, 0.014, 0.009, 0.005], rng, [1.0, 0.75, 0.5, 0.3], 0.05)
+
+    put(out, bone(1.5), 0.0, 1.0)
+    put(out, burst(0.012, 1500, 9000, 0.002, rng), 0.0, 0.5)
+    t, gap = 0.03, 0.03
+    for i in range(16 if end else 7):
+        put(out, bone(rng.uniform(0.6, 1.5)), t, rng.uniform(0.3, 0.8) * (0.96 if end else 0.8) ** i)
+        gap *= rng.uniform(1.0, 1.2) if end else rng.uniform(1.0, 1.25)
+        t += gap * rng.uniform(0.6, 1.3)
+    if end:                                                                      # the skull rolls out last
+        for at, a in ((1.02, 0.5), (1.17, 0.32), (1.27, 0.2), (1.34, 0.12)):
+            put(out, bone(1.9), at, a)
+    return out
+
+
 # ------------------------------------------------------------------ doors
 
 IRON = [1180.0, 2240.0, 3370.0, 5100.0]
@@ -924,6 +968,12 @@ def cues() -> list[dict]:
         out.append({"name": c, "make": ["surface", c], "lufs": {"step": -27.0, "land": -21.0, "clin": -23.0, "rust": -29.0}.get(c[:4], -19.0), "prompt": f"The surface's own cue: {c.replace('_', ' ')}", "category": "surface",
                     "covers": [f"surface:{c}"], "kind": "sfx", "peak": -2.0, "q": 3.0, "i": 0})
 
+    # What the game asks for by an old name and had no file: made by ProceduralFoley in the frame that asked, 13 to 24 ms each.
+    for base, n, mk, l, p in (("water_splash", 3, ["swimmer", "splash"], -19.0, "Somebody goes into the water"), ("water_submerge", 2, ["swimmer", "submerge"], -23.0, "His head goes under"),
+                              ("water_surface", 3, ["swimmer", "surface"], -22.0, "He comes up out of the water"), ("actor_skeleton_hurt", 3, ["bones", "struck"], -20.0, "A skeleton is struck: a clack and a rattle"),
+                              ("actor_skeleton_death", 2, ["bones", "fall"], -19.0, "A skeleton comes apart on the floor")):
+        add(base, n, mk, l, p, "combat" if mk[0] == "bones" else "surface", [f"cue:{base}"], peak=-2.0)
+
     for d, n, l in (("open", 4, -25), ("shut", 4, -21), ("locked", 3, -23), ("gate_open", 2, -20), ("gate_shut", 2, -17), ("hatch_open", 3, -22), ("hatch_shut", 3, -19), ("grate", 3, -21), ("flap", 3, -28), ("knock", 3, -22)):
         add(f"pe_door_{d}", n, ["door", d], float(l), f"A door: {d.replace('_', ' ')}", "door", [f"door:{d}"])
 
@@ -984,7 +1034,7 @@ def make(c: dict) -> np.ndarray:
             put(x, lowpass(shout(rng, hz * 0.85, tr, rng.uniform(0.7, 1.6)), rng.uniform(1500, 4200)), rng.uniform(0, 0.7), rng.uniform(0.2, 0.7))
         x *= np.minimum(1, (2.4 - np.arange(x.size) / SR) / 0.5)
     else:
-        x = {"step": step, "gear": gear, "struck": struck, "arrow": arrow, "weight_layer": weight_layer, "fall": fall, "door": door, "tool": tool, "bell": bell, "horn": horn, "drum": drum, "alarm": alarm, "breaking": breaking, "burning": burning, "surface": surface}[fn](*a, rng)
+        x = {"step": step, "gear": gear, "struck": struck, "arrow": arrow, "weight_layer": weight_layer, "fall": fall, "door": door, "tool": tool, "bell": bell, "horn": horn, "drum": drum, "alarm": alarm, "breaking": breaking, "burning": burning, "surface": surface, "swimmer": swimmer, "bones": bones}[fn](*a, rng)
     return finish(x, c, True)
 
 

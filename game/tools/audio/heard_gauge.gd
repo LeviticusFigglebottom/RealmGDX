@@ -470,7 +470,8 @@ func _look_at_banks() -> void:
 			for k: String in bank._stream_cache:
 				if not (rec["keys"] as Array).has(k):
 					(rec["keys"] as Array).append(k)
-					if bank.is_warm() and not bool(rec.get("warming", false)):
+					var lent := (bank._stream_cache[k] as Dictionary).get("lent", false) == true      # read by a thread, handed over
+					if bank.is_warm() and not bool(rec.get("warming", false)) and not lent:
 						_cold[k] = int(_cold.get(k, 0)) + 1
 			rec["cache"] = bank._stream_cache.size()
 		rec["warming"] = not bank.is_warm()

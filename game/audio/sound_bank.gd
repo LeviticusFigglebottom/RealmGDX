@@ -351,7 +351,7 @@ func variants_of(cue: StringName) -> Array[StringName]:
 ## A sound that somebody else's thread has read already: play_3d finds it as if it had read it itself.
 func take_stream(cue: StringName, stream: AudioStream, path: String) -> void:
 	if stream != null and not _stream_cache.has("disk:%s" % cue):
-		_stream_cache["disk:%s" % cue] = {"stream": stream, "source": "disk", "path": path, "kind": String((_entries.get(cue, {}) as Dictionary).get("kind", "sfx"))}
+		_stream_cache["disk:%s" % cue] = {"stream": stream, "source": "disk", "path": path, "kind": String((_entries.get(cue, {}) as Dictionary).get("kind", "sfx")), "lent": true}
 
 
 func _register_entry(raw: Dictionary, manifest_tag: String) -> void:
@@ -567,7 +567,7 @@ func warm() -> void:
 
 ## A layer that reads its own files on a worker (WorldSound's) hands them over: play_3d then never reads them itself.
 func lend(cue: StringName, stream: AudioStream, path: String, kind := "sfx") -> void:
-	_stream_cache["disk:%s" % String(cue)] = {"stream": stream, "source": "disk", "path": path, "kind": kind}
+	_stream_cache["disk:%s" % String(cue)] = {"stream": stream, "source": "disk", "path": path, "kind": kind, "lent": true}
 
 
 ## Stops the pool's player `index` if it still plays `stream` (its place was asked for by something that matters more).

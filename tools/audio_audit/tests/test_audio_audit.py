@@ -22,7 +22,7 @@ SIBLINGS = {      # manifest beside sounds.json: its cues
     "creature_sounds.json": 86,     # creatures
     "moment_sounds.json": 28,       # AU, for the dungeon kinds' moments
     "place_sounds.json": 314,       # AU places
-    "people_sounds.json": 689,      # cloud AU people
+    "people_sounds.json": 702,      # cloud AU people
     "score_sounds.json": 33,        # cloud AU, music: 32 pieces and the war's drums
 }
 

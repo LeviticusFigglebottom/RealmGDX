@@ -6226,6 +6226,175 @@
    "generator": "tools/audio_synth/people_sounds.py"
   },
   {
+   "name": "water_splash_1",
+   "kind": "sfx",
+   "seconds": 1.21,
+   "prompt": "Somebody goes into the water, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "cue:water_splash"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "water_splash_2",
+   "kind": "sfx",
+   "seconds": 1.24,
+   "prompt": "Somebody goes into the water, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "cue:water_splash"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "water_splash_3",
+   "kind": "sfx",
+   "seconds": 1.24,
+   "prompt": "Somebody goes into the water, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "cue:water_splash"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "water_submerge_1",
+   "kind": "sfx",
+   "seconds": 1.14,
+   "prompt": "His head goes under, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "cue:water_submerge"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "water_submerge_2",
+   "kind": "sfx",
+   "seconds": 1.14,
+   "prompt": "His head goes under, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "cue:water_submerge"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "water_surface_1",
+   "kind": "sfx",
+   "seconds": 1.0,
+   "prompt": "He comes up out of the water, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "cue:water_surface"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "water_surface_2",
+   "kind": "sfx",
+   "seconds": 0.99,
+   "prompt": "He comes up out of the water, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "cue:water_surface"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "water_surface_3",
+   "kind": "sfx",
+   "seconds": 0.95,
+   "prompt": "He comes up out of the water, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "cue:water_surface"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "actor_skeleton_hurt_1",
+   "kind": "sfx",
+   "seconds": 0.33,
+   "prompt": "A skeleton is struck: a clack and a rattle, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "cue:actor_skeleton_hurt"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "actor_skeleton_hurt_2",
+   "kind": "sfx",
+   "seconds": 0.34,
+   "prompt": "A skeleton is struck: a clack and a rattle, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "cue:actor_skeleton_hurt"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "actor_skeleton_hurt_3",
+   "kind": "sfx",
+   "seconds": 0.44,
+   "prompt": "A skeleton is struck: a clack and a rattle, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "cue:actor_skeleton_hurt"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "actor_skeleton_death_1",
+   "kind": "sfx",
+   "seconds": 1.44,
+   "prompt": "A skeleton comes apart on the floor, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "cue:actor_skeleton_death"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "actor_skeleton_death_2",
+   "kind": "sfx",
+   "seconds": 1.44,
+   "prompt": "A skeleton comes apart on the floor, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "cue:actor_skeleton_death"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
    "name": "pe_door_open_1",
    "kind": "sfx",
    "seconds": 0.96,

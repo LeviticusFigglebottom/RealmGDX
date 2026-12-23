@@ -294,7 +294,8 @@ func _ride() -> void:
 	_clock(10.0)
 	var m := ValleyMounts.of(v)
 	m.grant_horse(0, "bramble", "earned")
-	await _at(Vector3(-40, 0, 30), 1.0)
+	print("HEARD ride: saddled %s" % str(m.choose(0, "saddle").get("ok", false)))     # she stood in her stall: the whistle does not fetch her from there
+	await _at(m.stable_anchor() + Vector3(-6.0, 0.0, 12.0), 1.0)
 	g.mark("ride", "called, and mounted")
 	await p.key("H")
 	await p.idle(8.0)

@@ -61,6 +61,7 @@ func _run() -> void:
 			a.append(ms(t))
 			b += bytes_of(i["stream"])
 		_row("read cold, %s (never warmed)" % list, a, b)
+	bank.add_manifest("res://audio/people_sounds.json")       # as WorldSound's people take it in
 	# Every cue the bridge can ask for by a surface, the water or a body, that has no file.
 	var made: Array[float] = []
 	var mb := 0
