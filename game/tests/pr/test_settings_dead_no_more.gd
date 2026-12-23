@@ -45,9 +45,9 @@ func _go() -> void:
 	var sc := M6SchemaConfig.new()
 	sc.load_all()
 	sc.region_view = 0
-	var before := [sc.is_offered("world.river_density"), sc.is_offered("world.lake_density"), sc.is_offered("world.rainfall")]
+	var before := [sc.needs_met("world.river_density"), sc.needs_met("world.lake_density"), sc.needs_met("world.rainfall")]   # OutOfPlay's knob_needs: the row waits
 	var set_r: Variant = sc.call(&"set_knob", "world.generator", "v2")
-	var after := [sc.is_offered("world.river_density"), sc.is_offered("world.lake_density"), sc.is_offered("world.rainfall")]
+	var after := [sc.needs_met("world.river_density"), sc.needs_met("world.lake_density"), sc.needs_met("world.rainfall")]   # OutOfPlay's knob_needs: the row waits
 	u.check(before == [false, false, true] and after == [true, true, true], "DS02 rivers and lakes are offered with the map that has them", [before, after, set_r])
 	# Colonies are founded by free towns alone, and a world with realms has none: a history moved by it only in Frontier.
 	sc.apply_preset("old_empire")
