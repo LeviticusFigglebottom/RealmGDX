@@ -131,10 +131,10 @@ func _surface_off(vw: ValleyWorld) -> void:
 		"inside +-24 m the surface is the ground's own material")
 	# Past +-24 m the old lookup read the edge column (of an empty volume); now the ground where the foot is.
 	var hz := _road_z(vw, 120.0, -18.0, 30.0)
-	var hw := _foot(vw, 120.0, hz)
+	var hw := _foot(vw, 120.0, hz + 1.0)           # in the wheel track: tufts of grass stand on the crown between the ruts
 	var s_hw := ValleyGround.surface_at(vw, hw)
 	_ok(is_finite(hz) and (s_hw == S.SOIL or s_hw == S.STONE),
-		"the east highroad at (120, %.2f): %s (mat %d), not turf" % [hz, _sname(s_hw), vw.ground_mat_at(120.0, hz)])
+		"the east highroad at (120, %.2f): %s (mat %d), not turf" % [hz, _sname(s_hw), vw.ground_mat_at(120.0, hz + 1.0)])
 	var meadow := _foot(vw, 200.0, 150.0)
 	var s_m := ValleyGround.surface_at(vw, meadow)
 	_ok(s_m == S.GRASS, "meadow at (200, 150): %s (mat %d)" % [_sname(s_m), vw.ground_mat_at(200.0, 150.0)])
@@ -451,8 +451,9 @@ func _ride(vw: ValleyWorld, a: Vector2, b: Vector2) -> void:
 
 ## Integration's herds on Belorgard, seed 1, through the same 300 ticks, measured on unmodified integration 5c7e1292
 ## (creatures stood animals on level ground -> e35c0161a4bb0dc7; updated to dde65441bdbb1b43 on 6453f306+ after
-## wildlife/region-terrain updates; same 116 animals and 54 bolts).
-const HERDS_OFF_DIGEST := "dde65441bdbb1b43"
+## wildlife/region-terrain updates; to 89e8423529ea5e08 when Belorgard's ground by the falls and the barrow road was bent;
+## same 116 animals and 54 bolts).
+const HERDS_OFF_DIGEST := "89e8423529ea5e08"
 
 
 static func _herds_digest(w: WildlifeHerds) -> String:

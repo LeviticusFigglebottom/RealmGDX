@@ -332,6 +332,11 @@ func dress_plants(m: ShaderMaterial) -> void:
 	m.set_shader_parameter(&"snowy", any)
 
 
+## Gives another material the country's colours (the view from under the water).
+func dress_water(m: ShaderMaterial) -> void:
+	_set_common(m)
+
+
 # ------------------------------------------------------------------ CPU mirror (pictures, tests, far ground)
 
 func _pc(row: int, col: int) -> Color:
@@ -375,6 +380,27 @@ func _slot_top(s: int, ms: int, x: float, y: float, z: float, mottle := true) ->
 		c = c.lerp(_pc(s, C_SNOW) * (0.94 + 0.06 * float(3 - ms % 4) / 3.0), f)
 		c.a = 1.0
 	return c
+
+
+## How much snow lies on a top cell of `ms` (material * 4 + shade) at a point, 0..1, as the ground draws it: for whoever
+## leaves a print in it. Main thread or a worker; a few texel reads.
+func snow_at(x: float, y: float, z: float, ms: int) -> float:
+	var g := Vector2((x - map_origin.x) / map_cell - 0.5, (z - map_origin.y) / map_cell - 0.5)
+	var i0 := int(floor(g.x))
+	var j0 := int(floor(g.y))
+	var fx := g.x - float(i0)
+	var fz := g.y - float(j0)
+	var sn := VLB._vnoise(x / 7.0, z / 7.0, 919)
+	var out := 0.0
+	for c4 in 4:
+		var tx := _texel(i0 + (c4 & 1), j0 + (c4 >> 1))
+		var wgt := (fx if (c4 & 1) else 1.0 - fx) * (fz if (c4 >> 1) else 1.0 - fz) * (1.0 - float(tx[3]))
+		for side in 2:
+			var s := int(tx[side])
+			if _pc(s, ms).a > 1.5 and _pc(s, C_PARAM_B).a > 0.5:
+				var pa := _pc(s, C_PARAM_A)
+				out += wgt * (float(tx[2]) if side == 1 else 1.0 - float(tx[2])) * smoothstep(pa.r - pa.g, pa.r + pa.g, y + (sn - 0.5) * pa.g)
+	return clampf(out, 0.0, 1.0)
 
 
 ## The mottle at a point, 0..1: a warped swell `scale` across with a finer octave, so patches have ragged, organic

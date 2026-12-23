@@ -602,7 +602,7 @@ func _air(out: Dictionary, c: Vector2i, fld: F, subs: Array, pieces: Array) -> v
 		if String(it2["kind"]) == "pool" and int(floor(pp.x / CELL)) == c.x and int(floor(pp.y / CELL)) == c.y:
 			for f in 4:
 				var fu := NatureDesign.h2(int(it2["key"]), f, seed_val + 9700)
-				_put(out, "fly_fish", pp.x, fld.height_at(pp.x, pp.y) + 0.062, pp.y, 0.0, lerpf(0.7, 1.3, fu), 1.0, Color(NatureDesign.h2(int(it2["key"]), f, 5), 0.0, lerpf(0.8, 1.9, NatureDesign.h2(int(it2["key"]), f, 9))), fu)
+				_put(out, "fly_fish", pp.x, fld.surface_at(pp.x, pp.y) + 0.062, pp.y, 0.0, lerpf(0.7, 1.3, fu), 1.0, Color(NatureDesign.h2(int(it2["key"]), f, 5), 0.0, lerpf(0.8, 1.9, NatureDesign.h2(int(it2["key"]), f, 9))), fu)
 	var mx := ox + 4.0
 	var mz := oz + 4.0
 	if under and _nature.stand(mx, mz) > 0.3:
@@ -612,7 +612,7 @@ func _air(out: Dictionary, c: Vector2i, fld: F, subs: Array, pieces: Array) -> v
 			if hu < (0.75 if gap else 0.30):
 				var hx := ox + NatureDesign.h2(c.x * 3 + h, c.y, seed_val + 9751) * CELL
 				var hz := oz + NatureDesign.h2(c.x * 3 + h, c.y, seed_val + 9752) * CELL
-				_put(out, SHAFT, hx, fld.height_at(hx, hz), hz, 0.0, 1.0, 1.0, Color(lerpf(0.5, 1.9, NatureDesign.h2(c.x * 3 + h, c.y, seed_val + 9753)), lerpf(8.0, 13.0, hu), lerpf(0.45, 1.0, NatureDesign.h2(c.x * 3 + h, c.y, seed_val + 9754))), hu)
+				_put(out, SHAFT, hx, fld.surface_at(hx, hz), hz, 0.0, 1.0, 1.0, Color(lerpf(0.5, 1.9, NatureDesign.h2(c.x * 3 + h, c.y, seed_val + 9753)), lerpf(8.0, 13.0, hu), lerpf(0.45, 1.0, NatureDesign.h2(c.x * 3 + h, c.y, seed_val + 9754))), hu)
 	for k in FLIERS.size():
 		var e: Array = air.get(FLIERS[k].substr(4), [])
 		var want := (float(e[1] if under else e[0]) * (1.0 + 1.6 * glade)) if e.size() > 1 else 0.0
@@ -627,7 +627,7 @@ func _air(out: Dictionary, c: Vector2i, fld: F, subs: Array, pieces: Array) -> v
 			var z := oz + NatureDesign.h2(c.x, c.y, s + 1) * CELL
 			var u := NatureDesign.h2(c.x, c.y, s + 2)
 			var form: Array = AIR_FORM[k]
-			_put(out, FLIERS[k], x, fld.height_at(x, z), z, 0.0, lerpf(0.8, 1.25, u), lerpf(0.8, 1.25, u),
+			_put(out, FLIERS[k], x, fld.surface_at(x, z), z, 0.0, lerpf(0.8, 1.25, u), lerpf(0.8, 1.25, u),
 				Color(NatureDesign.h2(c.x, c.y, s + 3), lerpf(float(form[0]), float(form[1]), NatureDesign.h2(c.x, c.y, s + 4)), float(form[2])), u)
 
 
@@ -647,6 +647,8 @@ func _lips(out: Dictionary, c: Vector2i, fld: F, rects: Array, circles: Array, b
 				var drop := h - fld.cell_h(ci + d.x, cj + d.y)
 				if drop < LIP or drop > 24:
 					continue
+				if fld.cell_bends(ci, cj):
+					break                                  # it slopes: nothing hangs from it
 				if NatureDesign.h2(ci + c.x * 32 + d.x * 7, cj + c.y * 32 + d.y * 5, seed_val + 9601) > 0.62:
 					continue
 				var mb := fld.cell_m(ci, cj)
@@ -670,7 +672,7 @@ func _lips(out: Dictionary, c: Vector2i, fld: F, rects: Array, circles: Array, b
 				if drop >= 3 and u < 0.10:
 					var fx := x + float(d.x) * 0.3
 					var fz := z + float(d.y) * 0.3
-					_put(out, "fern", fx, fld.height_at(fx, fz), fz, u * 60.0, lerpf(0.7, 1.1, u * 10.0), lerpf(0.7, 1.1, u * 10.0), tint, u)
+					_put(out, "fern", fx, fld.surface_at(fx, fz), fz, u * 60.0, lerpf(0.7, 1.1, u * 10.0), lerpf(0.7, 1.1, u * 10.0), tint, u)
 
 
 ## Per style: least and most height over the ground, how far it strays (m).
@@ -781,7 +783,8 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			var mb := fld.cell_m(int(floor((x - fld.x0) * F.INV_CELL)), int(floor((z - fld.z0) * F.INV_CELL)))
 			var mat := mb >> 2
 			var road := fld.road_edge_at(x, z)
-			if road < 0.25 and (mat != F.Mat.VERGE or ring == "mid"):
+			# (Turf laid over a road's bed, as beside the stone bridge, bears grass like any other.)
+			if road < 0.25 and (mat != F.Mat.VERGE or ring == "mid") and not (road < -0.3 and (mat == F.Mat.LUSH or mat == F.Mat.MEADOW or mat == F.Mat.DRY)):
 				continue
 			var river := fld.river_edge_at(x, z)
 			var hab := habitat(mat, river)
@@ -908,9 +911,9 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			if not ok or (not bare.is_empty() and NaturePlaces.in_bare(bare, x, z)):
 				continue
 			# The foot stands on the lowest ground under it; over a real step the plant keeps back and small.
-			var hr := fld.height_range(x, z, 0.14, 0.14)
+			var hr := fld.surface_range(x, z, 0.14, 0.14)
 			if hr.y - hr.x > 0.3:
-				hr.x = fld.height_at(x, z)                  # on a terrace's lip it leans out over the edge
+				hr.x = fld.surface_at(x, z)                 # on a terrace's lip it leans out over the edge
 				if ring == "mid" and hr.y - hr.x > 0.2:
 					continue
 			var tints: Dictionary = sub[3]

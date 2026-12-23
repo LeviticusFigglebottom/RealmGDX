@@ -332,7 +332,7 @@ func _country(vw: ValleyWorld, rg: RegionPager) -> void:
 						if f.road_edge_at(x, z) < 0.24 and not (kind.begins_with("grass") and f.mat_at(x, z) == VoxelTerrainField.Mat.VERGE):
 							bad_road += 1
 						# (A foot on a cell's very edge may read as the next cell's once stored in 32 bits: a few in ten thousand.)
-						if absf(b[o + 7] + 0.012 - f.height_at(x, z)) > 0.30:
+						if absf(b[o + 7] + 0.012 - f.surface_at(x, z)) > 0.30:
 							bad_air += 1
 						for rc: Rect2 in ko[0]:
 							if rc.has_point(Vector2(x, z)):

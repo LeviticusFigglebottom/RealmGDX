@@ -34,7 +34,6 @@ const FENCE_H := 90.0
 # The far country (docs/slice/b1/PLAN_WORLD.md section 6): one mesh a page from the design, always drawn, under the
 # live ground; and a page's far trees by 256 m quad instead of by block.
 const FAR_CELL := 8.0               # far-ground cells
-const FAR_STEP := 2.0               # ... and their terraces
 const FAR_SINK := 1.5               # a far cell's top stays this far under the lowest design ground it covers
 const FAR_WOOD := "#2c4420"         # a wood from far off
 const FAR_WATER := "#3c5f78"
@@ -174,6 +173,7 @@ var _ring_cols := PackedColorArray()
 var _far_jobs: Array = []             # far-ground pages still at work: [task id, {node}]
 var far_ground := {}                  # Vector2i -> MeshInstance3D: every open page's far ground, once built
 var far_stats := {"verts": 0, "ms": 0.0, "pages": 0}
+var _town_ways: Array = []            # _ways_in_towns: made with the design, then only read (on workers)
 var _far_boxes := {}                  # tree variant -> AABB of its far mesh (read on workers)
 var _quads: Array[Quad] = []
 var _quad_busy: Quad = null
@@ -212,6 +212,7 @@ func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}
 	design = RegionDesign.new()
 	design.settlement_facts = p_settle.get("facts", {})      # cloud F, SETTLEMENTS.md: the journey's Chronicle facts
 	design.settlement_knobs = p_settle.get("knobs", {})      # and settlement.* settings
+	design.variant_of = p_settle.get("variant_of", Callable())      # houses burnt since (TownMarks)
 	design.set_meta(&"poi_knobs", p_settle.get("poi_knobs", {}))   # cloud L pois: world.poi_density, content.*
 	design.set_meta(&"poi_events", p_settle.get("poi_events", []))  # cloud L pois: Chronicle events with a place (POIS.md)
 	design.set_meta(&"poi_sites", p_settle.get("poi_sites", []))    # cloud L pois: Chronicle get_sites rows (POIS.md)
@@ -219,6 +220,7 @@ func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}
 	look = RegionBiomeLook.new()        # cloud L looks: palette now, ground map on workers
 	look.start(design)
 	open_pages = design.open_pages()
+	_town_ways = _ways_in_towns()
 	roadside = RegionRoadside.new()
 	roadside.setup(design, seed_val, p_settle.get("roadside", {}))
 	if Bank.Fine.on():
@@ -247,6 +249,7 @@ func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}
 	LoadTrace.wait_group(grp)
 	for k in strips.size():
 		bel.voxel_field.border[strips[k]] = out[k]
+	bel.voxel_field.make_bends()
 	stats["prepare_ms"] = (Time.get_ticks_usec() - t0) / 1000
 
 
@@ -313,7 +316,7 @@ func page_field(x: float, z: float) -> RegionPageField:
 ## deck counts as ground.
 func ground_y(x: float, z: float) -> float:
 	var f := page_field(x, z)
-	var y := f.height_at(x, z) if is_instance_valid(f) else design.sample_height(x, z)
+	var y := f.surface_at(x, z) if is_instance_valid(f) else design.sample_height(x, z)
 	return maxf(y, design.deck_y_at(x, z))
 
 
@@ -334,7 +337,7 @@ func water_y(x: float, z: float) -> float:
 	var w := f.water_at(x, z) if f != null else design.water_at(x, z)
 	if w < -999.0:
 		return -INF
-	return w if (f.height_at(x, z) if f != null else design.sample_height(x, z)) < w - 0.08 else -INF
+	return w if (f.surface_at(x, z) if f != null else design.sample_height(x, z)) < w - 0.08 else -INF
 
 
 func is_walkable(x: float, z: float) -> bool:
@@ -343,7 +346,7 @@ func is_walkable(x: float, z: float) -> bool:
 		return false
 	if design.deck_y_at(x, z) > -INF:
 		return true
-	if f.height_at(x, z) < f.water_at(x, z) - 0.85:
+	if f.surface_at(x, z) < f.water_at(x, z) - 0.85:
 		return false
 	var hr := f.height_range(x, z, 0.5, 0.5)
 	return hr.y - hr.x <= 1.0
@@ -386,6 +389,14 @@ func collision_live(x: float, z: float) -> bool:
 	for run in site_runs:
 		if run.state != LIVE and run.rect.has_point(Vector2(x, z)):
 			return false
+	# A bridge's deck comes with the block its middle stands in: over the water of the next one there is nothing to stand on till then.
+	for bg: Dictionary in design.bridges:
+		var rel := Vector2(x, z) - (bg["pos"] as Vector2)
+		var bd: Vector2 = bg["dir"]
+		if absf(rel.dot(bd)) <= float(bg["half_len"]) + 0.5 and absf(rel.cross(bd)) <= float(bg["half_width"]):
+			var mid := block_at((bg["pos"] as Vector2).x, (bg["pos"] as Vector2).y)
+			if mid == null or mid.state != LIVE:
+				return false
 	return true
 
 
@@ -858,7 +869,7 @@ func _block_task(b: Block) -> void:
 	t = Time.get_ticks_usec()
 	_roadside(b, root)
 	if is_instance_valid(places):
-		var pr := places.build_block(b.rect, func(x: float, z: float) -> float: return f.height_at(x, z), visuals,
+		var pr := places.build_block(b.rect, func(x: float, z: float) -> float: return f.surface_at(x, z), visuals,
 			overworld.tree_material() if visuals else null, overworld.glow_material() if visuals else null, _pool_mat)
 		if not pr.is_empty():
 			for pk: Node3D in pr["kids"]:
@@ -980,7 +991,7 @@ func _roadside(b: Block, root: Node3D) -> void:
 	if not is_instance_valid(roadside):
 		return
 	var f := b.page.field
-	var res := roadside.build_block(b.rect, func(x: float, z: float) -> float: return f.height_at(x, z), visuals,
+	var res := roadside.build_block(b.rect, func(x: float, z: float) -> float: return f.surface_at(x, z), visuals,
 		overworld.material() if visuals else null, overworld.glow_material() if visuals else null)
 	if res.is_empty():
 		return
@@ -1137,7 +1148,11 @@ func _step_site_read(key: String, si: int) -> void:
 ## site of the page is live), and one MultiMesh of chimney smoke for the page (VoxelOverworld._build_smoke's puffs).
 func _far_sites_task(p: Vector2i, sts: Array, bidx: PackedInt32Array, mat: ShaderMaterial, smoke_mat: ShaderMaterial, slot: Dictionary) -> void:
 	var t0 := Time.get_ticks_usec()
-	var arrays := sites_kit.far_arrays(sts, bidx)
+	var turf := PackedColorArray()
+	for st: Dictionary in sts:
+		var c: Vector2 = st["pos"]
+		turf.append(far_colour(c.x, c.y, float(st["y"]), _ring_cols, look))
+	var arrays := sites_kit.far_arrays(sts, bidx, turf)
 	slot["verts"] = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
 	if int(slot["verts"]) > 0:
 		var mi := _mesh_node(arrays, mat, "FarSites_%d_%d" % [p.x, p.y], Vector3.ZERO)
@@ -1300,7 +1315,9 @@ func _assign_sites() -> void:
 
 
 func _field_dict(f: RegionPageField) -> Dictionary:
-	return {"tiles_h": f.tiles_h, "tiles_r": f.tiles_r, "tiles_m": f.tiles_m, "border": f.border, "x0": f.x0, "z0": f.z0, "lip": f.lip}
+	var d := f.kernel_dict()
+	d["lip"] = f.lip
+	return d
 
 
 func _mesh_node(arrays: Array, mat: Material, node_name: String, origin: Vector3, ups: Variant = null) -> MeshInstance3D:
@@ -1414,9 +1431,9 @@ func _water_mesh(f: RegionPageField, tiles: Array[int], root: Node3D, ups: Array
 	root.add_child(mi)
 
 
-## The plan's bridges whose middle lies in this block: a plank deck on trestles with a kerb each side. The road's bed
+## The plan's bridges whose middle lies in this block: planks on stone piers, railed (RegionBridge). The road's bed
 ## meets the deck at both abutments and the river runs under it (the terrain is never raised across the channel).
-## Plain work until the hamlet lane brings craft to the pages; the deck's collision is a box (_step_deck_body).
+## Its collision is a box for the deck and one a rail (_step_deck_body).
 func _bridge_decks(b: Block, root: Node3D) -> void:
 	for bg: Dictionary in _decks_of(b):
 		var p: Vector2 = bg["pos"]
@@ -1426,17 +1443,8 @@ func _bridge_decks(b: Block, root: Node3D) -> void:
 		var top := float(bg["deck_y"])
 		var node := Node3D.new()
 		node.name = "Bridge_%s" % String(bg["id"])
-		node.transform = Transform3D(Basis(Vector3(d.x, 0.0, d.y), Vector3.UP, Vector3(-d.y, 0.0, d.x)), Vector3(p.x, top, p.y))
-		var parts: Array = [[Vector3(0.0, -0.1875, 0.0), Vector3(hl * 2.0, 0.375, hw * 2.0), Color("#6b5236")],
-			[Vector3(0.0, 0.1875, hw - 0.125), Vector3(hl * 2.0, 0.375, 0.25), Color("#5a4630")],
-			[Vector3(0.0, 0.1875, -hw + 0.125), Vector3(hl * 2.0, 0.375, 0.25), Color("#5a4630")]]
-		var drop := top - float(bg["water_y"]) + 2.5
-		var n_piers := maxi(int(hl * 2.0 / 6.0), 1)
-		for k in range(1, n_piers):
-			var px := -hl + float(k) * hl * 2.0 / float(n_piers)
-			for side: float in [-1.0, 1.0]:
-				parts.append([Vector3(px, -0.375 - drop * 0.5, side * (hw - 0.5)), Vector3(0.5, drop, 0.5), Color("#4a3a28")])
-			parts.append([Vector3(px, -0.5625, 0.0), Vector3(0.375, 0.375, hw * 2.0), Color("#4a3a28")])
+		node.transform = Transform3D(Basis(Vector3(d.x, 0.0, d.y), Vector3.UP, Vector3(-d.y, 0.0, d.x)), Vector3(p.x, top + 0.03, p.y))            # over the road's cells, which run on under the planks
+		var parts := RegionBridge.parts(String(bg["id"]), hl, hw, top - float(bg["water_y"]) + 2.5)
 		if merge_bridges:
 			var mi2 := MeshInstance3D.new()
 			mi2.name = "Deck"
@@ -1449,7 +1457,7 @@ func _bridge_decks(b: Block, root: Node3D) -> void:
 			bm.size = part[1]
 			var mi := MeshInstance3D.new()
 			mi.mesh = bm
-			mi.position = part[0]
+			mi.transform = Transform3D(part[3] if part.size() > 3 else Basis.IDENTITY, part[0] as Vector3)
 			var sm := StandardMaterial3D.new()
 			sm.albedo_color = part[2]
 			sm.roughness = 0.9
@@ -1475,9 +1483,10 @@ static func bridge_mesh(parts: Array) -> ArrayMesh:
 		var pi: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 		var base := v.size()
 		var off: Vector3 = part[0]
+		var turn: Basis = part[3] if part.size() > 3 else Basis.IDENTITY
 		for k in pv.size():
-			v.append(pv[k] + off)
-			n.append(pn[k])
+			v.append(turn * pv[k] + off)
+			n.append(turn * pn[k])
 			c.append(part[2] as Color)
 		for k2 in pi.size():
 			ix.append(base + pi[k2])
@@ -1536,14 +1545,151 @@ const NODES := 257                    # collision nodes per block side (0.5 m)
 
 func _collision_heights(f: RegionPageField, at: Vector2i) -> PackedFloat32Array:
 	if is_instance_valid(f.native):
-		return f.native.call(&"node_heights", _field_dict(f), at.x * 256, at.y * 256, NODES, NODES, 2.0)
+		var col: PackedFloat32Array = f.native.call(&"node_heights", _field_dict(f), at.x * 256, at.y * 256, NODES, NODES, 2.0)
+		_grade_ways(col, f, at)
+		return col
 	var out := PackedFloat32Array()
 	out.resize(NODES * NODES)
 	for j in NODES:
 		for i in NODES:
 			out[j * NODES + i] = f.node_height(at.x * 256 + i, at.y * 256 + j) * 2.0
+	_grade_ways(out, f, at)
 	return out
 
+
+const WAY_R := 3                      # nodes either way: the 3 m over which the mesher grades a way (GRADE_R)
+
+## A road and a street are drawn as a slope (VoxelTerrainMesher._road_grade); the ground under a hoof or a wheel is the same slope,
+## not the quarter-metre steps of the cells: every node on a way takes the mean of the way's nodes round it.
+func _grade_ways(col: PackedFloat32Array, f: RegionPageField, at: Vector2i) -> void:
+	var g0 := at * 256                 # the block's first node; a node is the corner of four cells, two cells apart
+	var tiles: int = F.TILES
+	var near := false                  # most blocks have no way: their tiles say so at once
+	for tj in range(maxi((g0.y * 2 - 8) >> 8, 0), mini((g0.y * 2 + 520) >> 8, tiles - 1) + 1):
+		for ti in range(maxi((g0.x * 2 - 8) >> 8, 0), mini((g0.x * 2 + 520) >> 8, tiles - 1) + 1):
+			var flags: PackedByteArray = f.tiles_r[tj * tiles + ti]
+			if flags.find(1) >= 0:
+				near = true
+	if not near:
+		return
+	var w := NODES + WAY_R * 2
+	var on := PackedByteArray()        # 1: all four cells of the node are way
+	on.resize(w * w)
+	var any := false
+	for j in w:
+		for i in w:
+			var ci := (g0.x + i - WAY_R) * 2
+			var cj := (g0.y + j - WAY_R) * 2
+			if f.cell_r(ci, cj) != 0 and f.cell_r(ci - 1, cj - 1) != 0 and f.cell_r(ci, cj - 1) != 0 and f.cell_r(ci - 1, cj) != 0:
+				on[j * w + i] = 1
+				any = true
+	if not any:
+		return
+	var raw := col.duplicate()
+	var k := on.find(1)
+	while k >= 0:
+		var j := int(float(k) / float(w)) - WAY_R      # no whole-number / or % on a worker (briefs: the engine race)
+		var i := posmod(k, w) - WAY_R
+		if i >= 0 and j >= 0 and i < NODES and j < NODES:
+			var own := raw[j * NODES + i]
+			var sum := 0.0
+			var n := 0.0
+			for dj in range(-WAY_R, WAY_R + 1):
+				for di in range(-WAY_R, WAY_R + 1):
+					if on[k + dj * w + di] == 0:
+						continue
+					var m := (0.5 if absi(di) == WAY_R else 1.0) * (0.5 if absi(dj) == WAY_R else 1.0)
+					var x := i + di
+					var y := j + dj
+					sum += m * (raw[y * NODES + x] if x >= 0 and y >= 0 and x < NODES and y < NODES else f.node_height(g0.x + x, g0.y + y) * 2.0)
+					n += m
+			var v := sum / n
+			if absf(v - own) <= 1.5:       # three cells, as the mesher's GRADE_TOLERANCE (these heights are doubled)
+				col[j * NODES + i] = v
+		k = on.find(1, k + 1)
+
+
+## What would reach into a road, a town's main street or its gate at a rider's height: the scatter keeps a thing's middle 2.2 m from
+## the road's edge, but a fallen trunk, a bank of thorns or a pine's low skirt is six metres across and a great crown seventeen.
+## Taken out of the buckets themselves, near and far trees alike, once every plant of the block is in them (the wood's, the
+## towns', the set pieces'), and judged as it will stand: FloraField.pose turns and sizes it. Belorgard's own scatter is not touched.
+func _off_the_way(buckets: Dictionary, gen: VoxelOverworld, r: Rect2) -> void:
+	var fine := Bank.Fine.on()
+	var ways: Array = _town_ways.filter(func(w: Array) -> bool: return (w[0] as Rect2).intersects(r))
+	for key: String in buckets:
+		var vname := key.get_slice("|", 2)
+		var bl: Array = overworld.bank.boxes_for(vname)
+		var is_tree := overworld.bank.is_tree(vname)
+		var sc: float = Bank.TREE_SCALE if is_tree else 1.0
+		var mids := PackedVector3Array()                    # the boxes that may hang low enough: middle and half size
+		var halves := PackedVector3Array()
+		var reach := 0.0                                    # how far from its foot they come, at size 1
+		for b: Array in bl:
+			var mid: Vector3 = b[0]
+			var size: Vector3 = b[1]
+			if (mid.y - size.y * 0.5) * sc * 0.8 < RIDER_M + 2.0:      # (0.8: the smallest a plant is posed)
+				mids.append(mid)
+				halves.append(size * 0.5)
+				reach = maxf(reach, Vector2(mid.x, mid.z).length() + Vector2(size.x, size.z).length() * 0.5)
+		if mids.is_empty():
+			continue
+		var keep: Array = []
+		var list: Array = buckets[key]
+		for xf: Transform3D in list:
+			var stood := FloraField.pose(xf, is_tree) if fine else xf
+			var qs: float = stood.basis.x.length() if fine else sc
+			if _clear_of_ways(stood, qs, reach * qs, mids, halves, gen.field, ways):
+				keep.append(xf)
+		buckets[key] = keep
+
+
+func _clear_of_ways(xf: Transform3D, qs: float, reach: float, mids: PackedVector3Array, halves: PackedVector3Array, f: F, ways: Array) -> bool:
+	var foot := Vector2(xf.origin.x, xf.origin.z)
+	var near: Array = ways.filter(func(w: Array) -> bool: return SettlementPlanner.poly_dist(foot, w[1]) < float(w[2]) + reach + WAY_VERGE_M)
+	# (The field's edge is told truly only near a road: a crown's far side is asked for itself, below.)
+	if near.is_empty() and f.road_edge_at(foot.x, foot.y) > maxf(7.0, reach + WAY_VERGE_M):
+		return true
+	var turn := xf.basis.orthonormalized()
+	for k in mids.size():
+		var h: Vector3 = halves[k] * qs
+		var c: Vector3 = xf * mids[k]
+		var nx := maxi(2, ceili(h.x * 2.0 / WAY_FEEL_M))
+		var nz := maxi(2, ceili(h.z * 2.0 / WAY_FEEL_M))
+		for a in nx + 1:
+			for b in nz + 1:
+				var q: Vector3 = c + turn * Vector3(h.x * (2.0 * float(a) / float(nx) - 1.0), 0.0, h.z * (2.0 * float(b) / float(nz) - 1.0))
+				var edge: float = f.road_edge_at(q.x, q.z)
+				for w: Array in near:
+					edge = minf(edge, SettlementPlanner.poly_dist(Vector2(q.x, q.z), w[1]) - float(w[2]))
+				# over the way's own height there, not the tree's foot: a road may lie higher, and boughs may arch over it
+				if edge < WAY_VERGE_M and c.y - h.y < f.height_at(q.x, q.z) + RIDER_M:
+					return false
+	return true
+
+
+## The main streets and gates of the towns, which the field's road edge knows nothing of: [bounds, points, half width].
+func _ways_in_towns() -> Array:
+	var out: Array = []
+	var add := func(pts: PackedVector2Array, hw: float) -> void:
+		var r := Rect2(pts[0], Vector2.ZERO)
+		for p: Vector2 in pts:
+			r = r.expand(p)
+		out.append([r.grow(hw + 24.0), pts, hw])           # (24: a great crown's reach)
+	for rec: Dictionary in design.settlement_recs:
+		for st: Dictionary in rec.get("streets", []):
+			if int(st.get("level", 1)) == 0 and (st["points"] as PackedVector2Array).size() > 1:
+				add.call(st["points"], float(st["half_width"]))
+		for w: Dictionary in rec.get("walls", []):
+			if bool(w["gate"]):
+				var d: Vector2 = (w["dir"] as Vector2).normalized() * GATE_CLEAR_M
+				add.call(PackedVector2Array([(w["pos"] as Vector2) - d, (w["pos"] as Vector2) + d]), 1.5)
+	return out
+
+
+const WAY_VERGE_M := 0.3              # as near a way's edge as a bough may hang
+const WAY_FEEL_M := 1.0               # a box is felt over a way at points this far apart: no way is so narrow
+const GATE_CLEAR_M := 7.0             # in front of a gate and behind it: a cart and her horse
+const RIDER_M := 2.8                  # a rider's head over the ground, and a little
 
 ## Trees, undergrowth and their collision boxes for the block, from Belorgard's own scatter over this page's field.
 func _flora(b: Block, gen: VoxelOverworld, root: Node3D, ups: Array) -> void:
@@ -1552,7 +1698,8 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D, ups: Array) -> void:
 	SettlementDress.add_trees(design.sites, gen, buckets, b.rect)      # the settlements' own trees and shrubs
 	if is_instance_valid(places):
 		var pf := b.page.field
-		places.add_trees(buckets, b.rect, func(x: float, z: float) -> float: return pf.height_at(x, z))
+		places.add_trees(buckets, b.rect, func(x: float, z: float) -> float: return pf.surface_at(x, z))
+	_off_the_way(buckets, gen, b.rect)
 	var centre := Vector3(b.rect.get_center().x, 0.0, b.rect.get_center().y)
 	var under := Kit.Batch.new()
 	var under_n := {}                    # variant -> [Transform3D] relative to the centre (under_instanced)
@@ -1771,12 +1918,39 @@ func _home_far_ground(mat: Material) -> void:
 	_home_far_slot["node"] = _mesh_node(home_far_arrays(bel, _ring_cols), mat, "FarGround_home", Vector3.ZERO)
 
 
-## As far_ground_arrays, from Belorgard's frozen cells: FAR_CELL cells under the lowest cell each covers, a side down each
-## step, and a skirt round the border so that it meets the pages' far ground without a crack.
+## The far ground's height at the corner before cell (i, j): the lowest of the cells that meet there. A cell's surface so never
+## rises over its own top, which lies under the live ground, and neighbours meet without a side between them.
+static func far_corner(top: PackedFloat64Array, w: int, i: int, j: int) -> float:
+	var lo := INF
+	for b in range(maxi(j - 1, 0), mini(j, w - 1) + 1):
+		for a in range(maxi(i - 1, 0), mini(i, w - 1) + 1):
+			var t: float = top[b * w + a]
+			if not is_nan(t):
+				lo = minf(lo, t)
+	return lo
+
+
+## The far ground's plain colour at a place (its height band, the biomes' hue), without woods, water and roads.
+static func far_colour(x: float, z: float, h: float, cols: PackedColorArray, lk: RegionBiomeLook) -> Color:
+	var c := VoxelOverworld._ring_colour(int(round(h / VoxelOverworld.RING_STEP)), (x + 1024.0) / 8.0 - 0.5, (z + 1024.0) / 8.0 - 0.5, cols, Color(0, 0, 0), 0.0)
+	return lk.far_tint(c, x, z, h, h > 140.0) if is_instance_valid(lk) else c
+
+
+## One far cell: its four corners, one light.
+static func _far_quad(v: PackedVector3Array, nr: PackedVector3Array, x0: float, z0: float, y00: float, y10: float, y11: float, y01: float) -> void:
+	var x1 := x0 + FAR_CELL
+	var z1 := z0 + FAR_CELL
+	var n := Vector3((y00 + y01 - y10 - y11) * 0.5, FAR_CELL, (y00 + y10 - y01 - y11) * 0.5).normalized()
+	v.append_array(PackedVector3Array([Vector3(x0, y00, z0), Vector3(x1, y10, z0), Vector3(x1, y11, z1), Vector3(x0, y01, z1)]))
+	nr.append_array(PackedVector3Array([n, n, n, n]))
+
+
+## As far_ground_arrays, from Belorgard's frozen cells: FAR_CELL cells under the lowest ground each covers, and a skirt round the
+## border so that it meets the pages' far ground without a crack.
 static func home_far_arrays(b: ValleyLandscapeBuilder, cols: PackedColorArray) -> Array:
 	var f: F = b.voxel_field
 	var K := int(RegionDesign.HALF_B * 2.0 / FAR_CELL)
-	var top := PackedInt32Array()
+	var top := PackedFloat64Array()
 	top.resize(K * K)
 	var col := PackedColorArray()
 	col.resize(K * K)
@@ -1789,7 +1963,7 @@ static func home_far_arrays(b: ValleyLandscapeBuilder, cols: PackedColorArray) -
 			var cx := -RegionDesign.HALF_B + (float(i) + 0.5) * FAR_CELL
 			var cz := -RegionDesign.HALF_B + (float(j) + 0.5) * FAR_CELL
 			var hr := f.height_range(cx, cz, half_c, half_c)
-			top[j * K + i] = int(floor((hr.x - FAR_SINK) / FAR_STEP))
+			top[j * K + i] = hr.x - FAR_SINK
 			var c := VoxelOverworld._ring_colour(int(round((hr.x + hr.y) * 0.5 / VoxelOverworld.RING_STEP)), (cx + 1024.0) / 8.0 - 0.5, (cz + 1024.0) / 8.0 - 0.5, cols, Color(0, 0, 0), 0.0)
 			c = c.lerp(wood, clampf(float(b.sample_biome(cx, cz)["forest_weight"]), 0.0, 1.0) * 0.85)
 			var rd := f.road_edge_at(cx, cz)
@@ -1805,38 +1979,34 @@ static func home_far_arrays(b: ValleyLandscapeBuilder, cols: PackedColorArray) -
 	var uv := PackedVector2Array()
 	var ix := PackedInt32Array()
 	var kind := Vector2(0, 2)
-	var lean := VoxelOverworld.RING_LEAN
-	var dirs: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]
 	for j in K:
 		for i in K:
-			var y := float(top[j * K + i]) * FAR_STEP
 			var x0 := -RegionDesign.HALF_B + float(i) * FAR_CELL
 			var z0 := -RegionDesign.HALF_B + float(j) * FAR_CELL
+			var y00 := far_corner(top, K, i, j)
+			var y10 := far_corner(top, K, i + 1, j)
+			var y11 := far_corner(top, K, i + 1, j + 1)
+			var y01 := far_corner(top, K, i, j + 1)
+			var c2 := col[j * K + i]
+			_far_quad(v, nr, x0, z0, y00, y10, y11, y01)
 			var x1 := x0 + FAR_CELL
 			var z1 := z0 + FAR_CELL
-			var c2 := col[j * K + i]
-			var quads: Array = [[PackedVector3Array([Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1)]), Vector3.UP, c2]]
-			for s4 in 4:
-				var ni := i + dirs[s4].x
-				var nj := j + dirs[s4].y
-				var out := ni < 0 or nj < 0 or ni >= K or nj >= K
-				var yb := y - 16.0 if out else float(top[nj * K + ni]) * FAR_STEP      # the skirt; else the lower neighbour
-				if yb >= y:
-					continue
-				var pts: PackedVector3Array
-				match s4:
-					0: pts = PackedVector3Array([Vector3(x0, y, z0), Vector3(x0, y, z1), Vector3(x0, yb, z1), Vector3(x0, yb, z0)])
-					1: pts = PackedVector3Array([Vector3(x1, y, z1), Vector3(x1, y, z0), Vector3(x1, yb, z0), Vector3(x1, yb, z1)])
-					2: pts = PackedVector3Array([Vector3(x1, y, z0), Vector3(x0, y, z0), Vector3(x0, yb, z0), Vector3(x1, yb, z0)])
-					_: pts = PackedVector3Array([Vector3(x0, y, z1), Vector3(x1, y, z1), Vector3(x1, yb, z1), Vector3(x0, yb, z1)])
-				quads.append([pts, (Vector3.UP + Vector3(dirs[s4].x, 0, dirs[s4].y) * lean).normalized(), c2 * 0.985])
-			for q2: Array in quads:
-				var b0 := v.size()
-				v.append_array(q2[0])
-				for _k in 4:
-					nr.append(q2[1])
-					cl.append(q2[2])
-					uv.append(kind)
+			var skirt: Array[PackedVector3Array] = []             # round the border, down past the pages' own far ground
+			if i == 0:
+				skirt.append(PackedVector3Array([Vector3(x0, y00, z0), Vector3(x0, y01, z1), Vector3(x0, y01 - 16.0, z1), Vector3(x0, y00 - 16.0, z0)]))
+			if i == K - 1:
+				skirt.append(PackedVector3Array([Vector3(x1, y11, z1), Vector3(x1, y10, z0), Vector3(x1, y10 - 16.0, z0), Vector3(x1, y11 - 16.0, z1)]))
+			if j == 0:
+				skirt.append(PackedVector3Array([Vector3(x1, y10, z0), Vector3(x0, y00, z0), Vector3(x0, y00 - 16.0, z0), Vector3(x1, y10 - 16.0, z0)]))
+			if j == K - 1:
+				skirt.append(PackedVector3Array([Vector3(x0, y01, z1), Vector3(x1, y11, z1), Vector3(x1, y11 - 16.0, z1), Vector3(x0, y01 - 16.0, z1)]))
+			var up := nr[nr.size() - 1]
+			for sk in skirt:
+				v.append_array(sk)
+				nr.append_array(PackedVector3Array([up, up, up, up]))
+			for b0 in range(v.size() - 4 * (skirt.size() + 1), v.size(), 4):
+				cl.append_array(PackedColorArray([c2, c2, c2, c2]))
+				uv.append_array(PackedVector2Array([kind, kind, kind, kind]))
 				ix.append_array(PackedInt32Array([b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3]))
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
@@ -1853,12 +2023,14 @@ func far_ready() -> bool:
 	return _far_jobs.is_empty() and _far_todo.is_empty() and (not visuals or int(far_stats["pages"]) == open_pages.size())
 
 
-## One page's far ground as mesh arrays: FAR_CELL cells in FAR_STEP terraces with a side down each step, coloured
-## by height band (the far ring's own bands), woods, the river and roads. Pure: the design and the page, nothing else.
+## One page's far ground as mesh arrays: FAR_CELL cells that slope from corner to corner (far_corner), each with one light,
+## coloured by height band (the far ring's own bands), woods, the river and roads. It stood in terraces of two metres, and a
+## hillside was a stair from afar. Pure: the design and the page, nothing else.
 ##
-## Every cell's top is FAR_SINK under the lowest design ground it covers (nine samples, and the road's bed where a
-## road crosses), then rounded down to a terrace: it never stands above the ground a live block draws there, so the two
-## can be drawn together. No haze is baked in: a player can stand on this ground, so its haze is the engine's fog,
+## A corner stands FAR_SINK under the design ground at that very spot, and lower by what its cells need to stay FAR_SINK under
+## all nine samples each covers; where a road or a pad cuts into a cell its corners go under the lowest of it. So it
+## never stands above the ground a live block draws there, the two can be drawn together, and far trees stand on it: held to
+## the lowest ground of four whole cells, a steep hillside lay ten metres under its own trees. No haze is baked in: a player can stand on this ground, so its haze is the engine's fog,
 ## which is measured from each camera.
 static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArray, look: RegionBiomeLook = null) -> Array:
 	var K := int(RegionGrid.PAGE_M / FAR_CELL)
@@ -1886,10 +2058,10 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 		for j in S:
 			for i in S:
 				hs[j * S + i] = d._height(x00 + float(i) * half_c, z00 + float(j) * half_c, o)
-	# Cells (K + 2 a side: the neighbours' first cells too, for the sides at the page's edge). -9999: not far ground
+	# Cells (K + 2 a side: the neighbours' first cells too, for the sides at the page's edge). NAN: not far ground
 	# (Belorgard's square, which is always live, and beyond the open pages, where the far ring stands).
 	var W := K + 2
-	var top := PackedInt32Array()
+	var top := PackedFloat64Array()
 	top.resize(W * W)
 	var col := PackedColorArray()
 	col.resize(W * W)
@@ -1925,11 +2097,11 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 			var cx := x00 + (float(i) + 0.5) * FAR_CELL
 			var cz := z00 + (float(j) + 0.5) * FAR_CELL
 			if maxf(absf(cx), absf(cz)) < RegionDesign.HALF_B and is_instance_valid(d.bel) and is_instance_valid(d.bel.voxel_field):
-				# Belorgard's own far ground (home_far_arrays): this page draws the side down to it.
-				top[j * W + i] = int(floor((d.bel.voxel_field.height_range(cx, cz, half_c, half_c).x - FAR_SINK) / FAR_STEP))
+				# Belorgard's own far ground (home_far_arrays): this page's corners reach down to it.
+				top[j * W + i] = d.bel.voxel_field.height_range(cx, cz, half_c, half_c).x - FAR_SINK
 				continue
 			if maxf(absf(cx), absf(cz)) < RegionDesign.HALF_B or cx < ext.position.x or cz < ext.position.y or cx > ext.end.x or cz > ext.end.y:
-				top[j * W + i] = -9999
+				top[j * W + i] = NAN
 				continue
 			var lo := INF
 			for b in 3:
@@ -1940,6 +2112,7 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 			# Colour only for the page's own cells; a neighbour's cell is here for its height alone.
 			var road_d := 99.0
 			var bed := 0.0
+			var capped := pad_lo[j * W + i] < lo
 			if is_instance_valid(d.native):
 				var q: PackedFloat64Array = d.native.call(&"node_values", cx, cz)
 				for k in RegionDesign.O_N:
@@ -1952,9 +2125,10 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 			# (RegionPageField), and the bed itself runs on down across the cell.
 			if road_d < FAR_CELL * 0.75 + 6.0:
 				lo = minf(lo, bed - 2.0)
+				capped = true
 			# A site's pad levels the field's cells to its own height (RegionSites, PADS.md), into a slope if need be.
 			lo = minf(lo, pad_lo[j * W + i])
-			top[j * W + i] = int(floor((lo - FAR_SINK) / FAR_STEP))
+			top[j * W + i] = lo - FAR_SINK if capped else INF
 			if not inside:
 				continue
 			var c := VoxelOverworld._ring_colour(int(round(mid / VoxelOverworld.RING_STEP)), (cx + 1024.0) / 8.0 - 0.5, (cz + 1024.0) / 8.0 - 0.5, cols, haze, 0.0)
@@ -1967,49 +2141,45 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 			if edge < half_c:
 				c = c.lerp(water, clampf((half_c - edge) / FAR_CELL, 0.0, 1.0))
 			col[j * W + i] = c
+	# How far each cell's own plane, laid through the ground at its corners, stands over the ground between them.
+	var over := PackedFloat64Array()
+	over.resize(W * W)
+	for j in W:
+		for i in W:
+			var q := j * 2 * S + i * 2
+			var a := hs[q]
+			var b := hs[q + 2]
+			var c := hs[q + 2 * S + 2]
+			var e := hs[q + 2 * S]
+			over[j * W + i] = maxf(maxf(maxf(0.0, maxf(a + c, b + e) * 0.5 - hs[q + S + 1]), maxf((a + b) * 0.5 - hs[q + 1], (b + c) * 0.5 - hs[q + S + 2])),
+				maxf((e + c) * 0.5 - hs[q + 2 * S + 1], (a + e) * 0.5 - hs[q + S]))
+	var cy := PackedFloat64Array()                             # corner (i, j) of cell (i, j), for the page's own cells
+	cy.resize(W * W)
+	for j in range(1, W):
+		for i in range(1, W):
+			var drop := 0.0
+			for k: int in [(j - 1) * W + i - 1, (j - 1) * W + i, j * W + i - 1, j * W + i]:
+				if not is_nan(top[k]):
+					drop = maxf(drop, over[k])
+			cy[j * W + i] = minf(hs[j * 2 * S + i * 2] - FAR_SINK - drop, far_corner(top, W, i, j))
 	var v := PackedVector3Array()
 	var nr := PackedVector3Array()
 	var cl := PackedColorArray()
 	var uv := PackedVector2Array()
 	var ix := PackedInt32Array()
 	var kind := Vector2(0, 2)
-	var lean := VoxelOverworld.RING_LEAN
-	var side_n: Array[Vector3] = [(Vector3.UP + Vector3.LEFT * lean).normalized(), (Vector3.UP + Vector3.RIGHT * lean).normalized(),
-		(Vector3.UP + Vector3.FORWARD * lean).normalized(), (Vector3.UP + Vector3.BACK * lean).normalized()]
 	for j in range(1, K + 1):
 		for i in range(1, K + 1):
-			var h := top[j * W + i]
-			if h == -9999:
+			if is_nan(top[j * W + i]):
 				continue
-			var c2 := col[j * W + i]
 			var x0 := x00 + float(i) * FAR_CELL
 			var z0 := z00 + float(j) * FAR_CELL
-			var x1 := x0 + FAR_CELL
-			var z1 := z0 + FAR_CELL
-			var y := float(h) * FAR_STEP
-			var b0 := v.size()
-			v.append_array(PackedVector3Array([Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1)]))
-			nr.append_array(PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP]))
+			_far_quad(v, nr, x0, z0, cy[j * W + i], cy[j * W + i + 1], cy[(j + 1) * W + i + 1], cy[(j + 1) * W + i])
+			var c2 := col[j * W + i]
+			var b0 := v.size() - 4
 			cl.append_array(PackedColorArray([c2, c2, c2, c2]))
 			uv.append_array(PackedVector2Array([kind, kind, kind, kind]))
 			ix.append_array(PackedInt32Array([b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3]))
-			var sc := c2 * 0.985
-			for s4 in 4:
-				var nh := top[(j + (-1 if s4 == 2 else (1 if s4 == 3 else 0))) * W + i + (-1 if s4 == 0 else (1 if s4 == 1 else 0))]
-				if nh == -9999 or nh >= h:
-					continue
-				var yb := float(nh) * FAR_STEP
-				var b1 := v.size()
-				match s4:
-					0: v.append_array(PackedVector3Array([Vector3(x0, y, z0), Vector3(x0, y, z1), Vector3(x0, yb, z1), Vector3(x0, yb, z0)]))
-					1: v.append_array(PackedVector3Array([Vector3(x1, y, z1), Vector3(x1, y, z0), Vector3(x1, yb, z0), Vector3(x1, yb, z1)]))
-					2: v.append_array(PackedVector3Array([Vector3(x1, y, z0), Vector3(x0, y, z0), Vector3(x0, yb, z0), Vector3(x1, yb, z0)]))
-					3: v.append_array(PackedVector3Array([Vector3(x0, y, z1), Vector3(x1, y, z1), Vector3(x1, yb, z1), Vector3(x0, yb, z1)]))
-				var sn := side_n[s4]
-				nr.append_array(PackedVector3Array([sn, sn, sn, sn]))
-				cl.append_array(PackedColorArray([sc, sc, sc, sc]))
-				uv.append_array(PackedVector2Array([kind, kind, kind, kind]))
-				ix.append_array(PackedInt32Array([b1, b1 + 1, b1 + 2, b1, b1 + 2, b1 + 3]))
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = v
@@ -2220,7 +2390,8 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 		gen.scatter_flora(buckets, br)
 		SettlementDress.add_trees(design.sites, gen, buckets, br)
 		if is_instance_valid(places):
-			places.add_trees(buckets, br, func(x: float, z: float) -> float: return f.height_at(x, z))
+			places.add_trees(buckets, br, func(x: float, z: float) -> float: return f.surface_at(x, z))
+		_off_the_way(buckets, gen, br)
 		for key: String in buckets:
 			var vname := key.get_slice("|", 2)
 			if not overworld.bank.is_tree(vname):
@@ -2527,6 +2698,14 @@ func _step_flora_shapes(body: StaticBody3D, list: Array, from: int) -> void:
 		body.shape_owner_set_transform(o, rec[2])
 
 
+## What plant a box on a flora body is (its shape's key: variant, box, size), "" for any other shape. For tests and tools.
+func plant_of(sh: Shape3D) -> String:
+	for key: String in _shapes:
+		if _shapes[key] == sh:
+			return key
+	return ""
+
+
 func _step_add_body(b: Block, body: StaticBody3D) -> void:
 	add_child(body)
 	b.bodies.append(body)
@@ -2538,6 +2717,11 @@ func _step_deck_body(b: Block, bg: Dictionary) -> void:
 	var body := _box(Vector3(p.x, float(bg["deck_y"]) - 0.25, p.y), Vector3(float(bg["half_len"]) * 2.0, 0.5, float(bg["half_width"]) * 2.0), "Deck_%s" % String(bg["id"]))
 	body.basis = Basis(Vector3(d.x, 0.0, d.y), Vector3.UP, Vector3(-d.y, 0.0, d.x))
 	b.bodies.append(body)
+	for side: float in [-1.0, 1.0]:                      # its rails hold a rider and a horse
+		var at := p + Vector2(-d.y, d.x) * side * (float(bg["half_width"]) - 0.06)
+		var rail := _box(Vector3(at.x, float(bg["deck_y"]) + 0.55, at.y), Vector3(float(bg["half_len"]) * 2.0, 1.1, 0.16), "Rail_%s_%d" % [String(bg["id"]), int(side)])
+		rail.basis = body.basis
+		b.bodies.append(rail)
 
 
 func _step_show(b: Block) -> void:

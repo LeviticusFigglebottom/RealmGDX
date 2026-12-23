@@ -261,7 +261,7 @@ static func reachable(design: RegionDesign, max_slope := 0.42) -> Array:
 
 ## The ring's ground as it is drawn: the vista height in the ring's 4 m steps.
 static func _ring_y(design: RegionDesign, x: float, z: float) -> float:
-	return roundf(design.sample_vista_height(x, z) / VoxelOverworld.RING_STEP) * VoxelOverworld.RING_STEP
+	return design.sample_vista_height(x, z)
 
 
 func _sky(design: RegionDesign, views: int) -> void:

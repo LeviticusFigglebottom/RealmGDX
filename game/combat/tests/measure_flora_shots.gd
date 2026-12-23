@@ -1,6 +1,7 @@
 extends SceneTree
-## Do level shots die on something a player sees? For every plant and rock with collision boxes: parallel level rays at
-## 0.9 to 1.5 m, from eight sides, 5 cm apart, through its boxes and through its drawn triangles.
+## Do level shots die on something a player sees? For every plant and rock with boxes that stop a shot (a crown and a shrub
+## let it through, their wood does not): parallel level rays at
+## 0.9 to 1.5 m and, for trees, up in the crown, from eight sides, 5 cm apart, through its boxes and through its drawn triangles.
 ##   nothing   of the rays its boxes stop, the share that meets no drawn triangle at all (a shot dies in thin air)
 ##   early     how far before the first drawn triangle the box stops the rest: middle and worst tenth, m
 ## and how many of each stand within 60 m of the yard, the crag and the wolves. A measurement, not a check.
@@ -8,6 +9,7 @@ extends SceneTree
 
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
 const HEIGHTS: Array[float] = [0.9, 1.1, 1.3, 1.5]
+const CROWN: Array[float] = [3.0, 4.0, 5.0, 6.0]
 
 
 func _init() -> void:
@@ -56,7 +58,7 @@ func _run() -> void:
 		var arr := bank.arrays_of(v + "@near")
 		if arr.is_empty():
 			arr = bank.arrays_of(v)
-		var bl := bank.boxes_for(v)
+		var bl := bank.boxes_for(v).filter(func(bx: Array) -> bool: return not Bank.lets_through(bx))
 		if arr.is_empty() or bl.is_empty():
 			continue
 		var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
@@ -72,7 +74,7 @@ func _run() -> void:
 		var stopped := 0
 		var air := 0
 		var early: Array[float] = []
-		for h: float in HEIGHTS:
+		for h: float in HEIGHTS + (CROWN if bank.is_tree(v) else ([] as Array[float])):
 			for a8 in 8:
 				var way := Vector3(sin(a8 * TAU / 8.0), 0, cos(a8 * TAU / 8.0))
 				var side := way.cross(Vector3.UP)
@@ -80,9 +82,11 @@ func _run() -> void:
 					var from := side * (k * 0.05 / sc) - way * 6.0 + Vector3(0, h / sc, 0)
 					var first := INF
 					for bx: Array in bl:
-						var hit: Variant = AABB((bx[0] as Vector3) - (bx[1] as Vector3) * 0.5, bx[1]).intersects_segment(from, from + way * 12.0)
+						var lie := Transform3D(Bank.lie_of(bx), bx[0]).affine_inverse()
+						var a := lie * from
+						var hit: Variant = AABB((bx[1] as Vector3) * -0.5, bx[1]).intersects_segment(a, lie * (from + way * 12.0))
 						if hit != null:
-							first = minf(first, (hit as Vector3).distance_to(from))
+							first = minf(first, (hit as Vector3).distance_to(a))
 					if first == INF:
 						continue
 					stopped += 1
