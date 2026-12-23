@@ -52,7 +52,10 @@ float h1(float n) {
 	return fract(sin(n * 91.3458) * 47453.5453);
 }
 
+// The lattice is wrapped at 1024 cells before the sine: far out in the country a fine pattern asked it for the sine of millions,
+// which no card promises to know, and the finest grain and frayed rims went flat there.
 float h2(vec2 p) {
+	p -= 1024.0 * floor(p / 1024.0);
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
@@ -465,7 +468,7 @@ void fragment() {
 		state = 1;
 	}
 	if (region_look) {
-		alb = look_ground(alb, ms, world_pos, world_nrm, face_kind, white) * under_lip;   // region pages only (RegionBiomeLook)
+		alb = look_ground(alb, ms, world_pos, world_nrm, face_kind, px, white) * under_lip;   // region pages only (RegionBiomeLook)
 		if (far_ground) {
 			// Snow in a hill's folds sees half the sky and lies blue; without it a white mountain is one flat sheet.
 			alb *= mix(vec3(1.0), vec3(0.66, 0.79, 0.98), white * smoothstep(0.02, 0.45, UV.x) * 0.8);
