@@ -9,9 +9,11 @@ extends RefCounted
 ##                                                   `crafting.complexity` knob, simple when unset)
 ##   station_craft  {station, recipe, material, finish, step}
 ##                  simple/standard: one call makes the thing; deep: step = begin | heat | strike | stir | warm |
-##                  cool | finish (the forge's hammer loop through SimpleCraftSim forge_start/step/strike/quench,
+##                  cool | finish; {dt} seconds of it at the anvil (the forge's hammer loop through SimpleCraftSim forge_start/step/strike/quench,
 ##                  the kitchen's pot loop through cook_start/step/stir/pull, the bench's brew loop through
-##                  M9AlchemyForge.brew_alchemy in deep mode)
+##                  M9AlchemyForge.brew_alchemy in deep mode). Standard at the forge takes the same steps, played
+##                  live at the anvil (ValleyAnvil): the hammer's precision is standard's timing, and the heat the
+##                  iron was struck at is the heat it was worked at.
 ##   station_sell   {station}                        the station's buyer takes your best piece of its trade
 ##   station_buy    {station}                        the bench's keeper sells a bunch of herbs (bounded)
 ##
@@ -61,6 +63,8 @@ const SKILL_PER_CRAFT := 2
 ## on (ValleyLand.pass_time) when the piece is made.
 const WORK_MINUTES := {"forge": 120, "kitchen": 60, "bench": 90}
 const TICKS_PER_DAY := 1440
+## The most seconds one anvil step may carry: the billet and the swing are read between steps, not run by the sender.
+const ANVIL_DT_MAX_S := 30.0
 
 ## Each station: its CraftingData station and heat, the buyer, and the market good whose town price its trade
 ## follows. `domain` is the ItemLedger craft (forge_item / cook_dish / brew_potion).
@@ -140,6 +144,7 @@ const FLORA_UNIT_KG := 0.1
 const SRC_GATHER := "w_gather"
 const SRC_BENCH := "w_bench"
 
+static var planted_deaf_hammer := false   # the planted fault of test_w_forge_game_live: the piece does not hear the blows
 var mode_by_slot: Dictionary = {}       # slot -> mode chosen at a station ("" = the knob's default)
 var day_by_slot: Dictionary = {}        # slot -> day index of the counters below
 var sales_by_slot: Dictionary = {}      # slot -> {station: n sold today}
@@ -471,8 +476,8 @@ func _cmd_craft(session: Object, slot: int, a: Dictionary) -> Dictionary:
 		material_id = String((MATERIALS[station] as Array)[0]["id"])
 	if recipe_of(station, recipe_id).is_empty() or material_of(station, material_id).is_empty():
 		return {"ok": false, "error": "unknown recipe or material"}
-	if mode == "deep":
-		return _deep(session, slot, station, recipe_id, material_id, a)
+	if mode == "deep" or (mode == "standard" and station == "forge" and a.has("step")):
+		return _deep(session, slot, station, recipe_id, material_id, a, mode)
 	var need := needs(station, recipe_id, material_id)
 	var take := forge_need(session, slot, station, need)   # cloud SK: fuel saved
 	var short := shortfall(session, slot, take)
@@ -523,6 +528,8 @@ func _make(session: Object, slot: int, station: String, recipe_id: String, mater
 					"station": String(spec_s["station"])},
 				"station_present": true, "settlement": origin["settlement"], "biome": origin["biome"],
 			}
+			if hands.has("peak_c"):
+				spec["measured"] = {"peak_c": float(hands["peak_c"])}
 			if origin["culture"] != "":
 				spec["culture"] = origin["culture"]
 			res = led.submit_command(slot, "forge_item", spec)
@@ -621,7 +628,7 @@ func _finish_made(session: Object, slot: int, station: String, made: Dictionary,
 
 # ------------------------------------------------------------------ deep: the hands-on loops
 
-func _deep(session: Object, slot: int, station: String, recipe_id: String, material_id: String, a: Dictionary) -> Dictionary:
+func _deep(session: Object, slot: int, station: String, recipe_id: String, material_id: String, a: Dictionary, mode := "deep") -> Dictionary:
 	var step := String(a.get("step", "begin"))
 	var d: Dictionary = deep_by_slot.get(slot, {})
 	if step == "begin":
@@ -634,6 +641,12 @@ func _deep(session: Object, slot: int, station: String, recipe_id: String, mater
 			return {"ok": false, "error": "short", "short": short, "station": station}
 		var cost := town_cost(session, need)
 		d = {"station": station, "recipe": recipe_id, "material": material_id, "cost_cp": cost, "steps": 0}
+		var proc := process_of(station, String(a.get("process", ""))) if mode == "standard" else {}
+		if mode == "standard":
+			if proc.is_empty():
+				proc = (PROCESS_CHOICES[station] as Array)[0]
+			d["mode"] = "standard"
+			d["process"] = String(proc["id"])
 		match station:
 			"forge":
 				var cc := _cc(session, slot)
@@ -642,7 +655,7 @@ func _deep(session: Object, slot: int, station: String, recipe_id: String, mater
 				var m := material_of(station, material_id)
 				var r := recipe_of(station, recipe_id)
 				var st := cc.craft.start_forge_session(slot, {"material_id": String((m["inputs"] as Array)[0][0]), "base_id": String(r["base"]),
-					"station_id": "st.forge", "heat_source_id": "hs.charcoal", "quench_id": "q.oil", "temper_id": "t.straw",
+					"station_id": "st.forge", "heat_source_id": "hs.charcoal", "quench_id": String(proc.get("quench", "q.oil")), "temper_id": String(proc.get("temper", "t.straw")),
 					"skill": hand_of(session, slot, station), "tool_q": 0.5, "bellows": true,
 					"target_strikes": 5 + int(sk_fx(session, slot, "smithing.strikes_add"))}, _tick(session))  # cloud SK
 				if not bool(st.get("ok", false)):
@@ -682,7 +695,7 @@ func _deep(session: Object, slot: int, station: String, recipe_id: String, mater
 	var out: Dictionary
 	match station:
 		"forge":
-			out = _deep_forge(session, slot, d, step)
+			out = _deep_forge(session, slot, d, step, a)
 		"kitchen":
 			out = _deep_kitchen(session, slot, d, step)
 		_:
@@ -692,14 +705,21 @@ func _deep(session: Object, slot: int, station: String, recipe_id: String, mater
 	return out
 
 
-func _deep_forge(session: Object, slot: int, d: Dictionary, step: String) -> Dictionary:
+func _deep_forge(session: Object, slot: int, d: Dictionary, step: String, a: Dictionary) -> Dictionary:
 	var cc := _cc(session, slot)
+	var standard := String(d.get("mode", "deep")) == "standard"
+	var dt := float(a.get("dt", 6.0 if step == "heat" else 1.0))
+	if step in ["heat", "rest"] and (not is_finite(dt) or dt <= 0.0):
+		return {"ok": false, "error": "bad time"}
+	dt = minf(dt, ANVIL_DT_MAX_S)
 	match step:
 		"heat":
-			return cc.craft.step_forge(slot, 6.0, "bellows")
+			return cc.craft.step_forge(slot, dt, "bellows")
 		"rest":
-			return cc.craft.step_forge(slot, 1.0, "anvil")
+			return cc.craft.step_forge(slot, dt, "anvil")
 		"strike":
+			if standard and forge_struck(session, slot):      # so many blows and the shape is there: no washing out a miss
+				return {"ok": false, "error": "shape is there"}
 			return cc.craft.hammer_strike(slot)
 		"finish":
 			var q := cc.craft.quench_and_finish(slot)
@@ -709,11 +729,13 @@ func _deep_forge(session: Object, slot: int, d: Dictionary, step: String) -> Dic
 			# The hammer loop's precision becomes the hands that made the ledger item (40 % practice, 60 % hammer).
 			var hp := float(res_item.get("hammer_precision_score", 0.0))
 			var eff := clampf(100.0 * (0.4 * hand_of(session, slot, "forge") / 100.0 + 0.6 * hp), 0.0, 100.0)
-			var made := _make(session, slot, "forge", String(d["recipe"]), String(d["material"]), "oil", "deep", {"skill_override": eff})
+			var mode := "standard" if standard else "deep"
+			var hands := {"timing": 1.0} if planted_deaf_hammer else {"timing": hp, "peak_c": _mean_heat(res_item.get("strikes", []))} if standard else {"skill_override": eff}
+			var made := _make(session, slot, "forge", String(d["recipe"]), String(d["material"]), String(d.get("process", "oil")), mode, hands)
 			deep_by_slot.erase(slot)
 			if not bool(made.get("ok", false)):
 				return made
-			var fin := _finish_made(session, slot, "forge", made, int(d["cost_cp"]), "deep", String(d["recipe"]), String(d["material"]),
+			var fin := _finish_made(session, slot, "forge", made, int(d["cost_cp"]), mode, String(d["recipe"]), String(d["material"]),
 				{"hammer_precision_x1000": int(round(hp * 1000.0)), "strikes": int(res_item.get("total_strikes", 0))})
 			fin["finished"] = true
 			fin["hammer"] = {"precision": hp, "grades": res_item.get("grade_counts", {}), "quality_u8": int(res_item.get("quality_u8", 0))}
@@ -782,6 +804,20 @@ func _deep_bench(session: Object, slot: int, d: Dictionary, step: String) -> Dic
 	return {"ok": true, "step": step, "temp_c": float(d["temp_c"]), "in_window": float(d["temp_c"]) >= lo and float(d["temp_c"]) <= hi}
 
 
+## True once the open forge work has had its blows.
+func forge_struck(session: Object, slot: int) -> bool:
+	var t := _telemetry(session, slot)
+	return t.has("target") and int(t["strikes"]) >= int(t["target"])
+
+
+## The iron's mean heat over its blows: what it was worked at.
+static func _mean_heat(strikes: Array) -> float:
+	var sum := 0.0
+	for s: Dictionary in strikes:
+		sum += float(s.get("billet_temp_c", 0.0))
+	return sum / float(maxi(1, strikes.size()))
+
+
 ## The open loop's live numbers for the card: forge {temp, window, gauge, strikes}, kitchen {pot, doneness},
 ## bench {temp, window, good stirs}.
 func _telemetry(session: Object, slot: int) -> Dictionary:
@@ -792,7 +828,9 @@ func _telemetry(session: Object, slot: int) -> Dictionary:
 		"forge":
 			var fs := _cc(session, slot).craft.get_forge_session(slot)
 			return {"temp_c": int(round(float(fs.get("billet_temp_c", 0.0)))), "lo_c": int(fs.get("work_c_lo", 0)), "hi_c": int(fs.get("work_c_hi", 0)),
-				"gauge": snappedf(float(fs.get("gauge_pos", 0.0)), 0.01), "strikes": (fs.get("strikes", []) as Array).size(), "target": int(fs.get("target_strikes", 5))}
+				"gauge": snappedf(float(fs.get("gauge_pos", 0.0)), 0.01), "strikes": (fs.get("strikes", []) as Array).size(), "target": int(fs.get("target_strikes", 5)),
+				"billet_temp_c": float(fs.get("billet_temp_c", 25.0)), "source_max_c": float(fs.get("source_max_c", 1100.0)),
+				"optimal_c": float(fs.get("optimal_c", 1000.0)), "gauge_phase": float(fs.get("gauge_phase", 0.0)), "gauge_speed": float(fs.get("gauge_speed", 1.25))}
 		"kitchen":
 			var ks := _cc(session, slot).craft.get_cook_session(slot)
 			return {"pot_c": int(round(float(ks.get("pot_temp_c", 0.0)))), "done": snappedf(float(ks.get("doneness_progress", 0.0)), 0.01), "stirs": int(ks.get("stir_count", 0))}

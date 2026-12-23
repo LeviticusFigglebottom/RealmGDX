@@ -208,6 +208,9 @@ var turn_velocity := 0.0      # angular velocity (rad/s) of critically-damped ya
 var move_bank_rad := 0.0      # subtle lateral banking angle into turns & strafes (rad)
 var torso_lead_rad := 0.0     # subtle torso yaw lead toward target heading during turns (rad)
 var _jumped_this_air := false
+var work_pose := &""          # a ResidentPoses loop laid over the stance while he works at a place (the anvil); "" none
+var work_t := 0.0             # that loop's own time (s)
+var work_at := Vector3.INF    # what his hands work on, in the world (the iron on the anvil)
 var held_still := false       # kept on its spot without move_and_slide (a seated regular): never "in the air"
 var _peak_fall_speed := 0.0
 var _landing_dip_v := 0.0
@@ -1056,6 +1059,10 @@ func _animate(dt: float) -> void:
 	anim.landing_impact = landing_impact
 	_step_room()
 	var pose := anim.evaluate(dt)
+	if work_pose != &"":
+		var trunk := (rig.bones[&"torso"] as Node3D).global_position
+		var iron := (global_basis.orthonormalized().inverse() * (work_at - trunk)) / (rig.global_basis.get_scale().y / 16.0) if work_at.is_finite() else Vector3(-1.0, 0.0, 11.5)
+		ResidentPoses.apply(pose, work_pose, work_t, 0.5, iron)
 	if carrier != null and is_instance_valid(carrier):
 		carrier.call(&"rider_pose", pose)      # lane prod-mount: seated astride
 	_pose(pose)
