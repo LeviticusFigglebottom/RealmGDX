@@ -86,7 +86,7 @@ static func tile(f: RegionPageField, t: int, flow: WaterFlow = null) -> Array:
 	if not any:
 		return []
 	var d: RegionDesign = f.landscape as RegionDesign
-	if d == null:
+	if not is_instance_valid(d):
 		return WaterSurface.mesh(f, tops, ti * L, tj * L, L, L, flow)
 	var up := PackedFloat32Array()
 	up.resize(side * side)

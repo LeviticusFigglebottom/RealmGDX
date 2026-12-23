@@ -8,6 +8,8 @@ extends SceneTree
 ##      bank all round (no edge of the sheet hangs over lower ground); a lake and Belorgard take none of it
 ##   C  the current: as the drawn one at low water, twice as fast in flood, along the river, none out of it
 ##   D  a body in it: a swimmer goes with it, one who stands is moved only by quick water over his thighs, less by the bank
+##   H  the horse, over the same page, metre by metre by her own answer to "may I go that way": at low water there is a way over the
+##      river within a short ride of wherever he comes to it; in flood none; and from wherever she can be in it there is a way out
 ## Checks marked (fault) plant one. godot --headless --path game --script res://tests/we/test_we_water_unit.gd
 
 const RegionWater := preload("res://world/region/region_water.gd")
@@ -27,6 +29,121 @@ func _ok(id: String, cond: bool, what: String) -> void:
 	if not cond:
 		fails += 1
 	print("%s %s %s" % ["PASS" if cond else "FAIL", id, what])
+
+
+class Bank extends HorseTerrain:
+	var rg: RegionPager = null
+	var flood := false
+	func ground_y(x: float, z: float) -> float:
+		return rg.ground_y(x, z)
+	func water_y(p: Vector3) -> float:
+		return rg.water_y(p.x, p.z)
+	func current(p: Vector3) -> Vector3:
+		var c := rg.current(p.x, p.z)
+		return Vector3(c.x, 0.0, c.y)
+	func swims(p: Vector3) -> StringName:
+		return &"flood" if flood else (&"" if RegionWater.share(p.x, p.z, rg.design) > 0.0 else &"deep")
+	func on_road(_x: float, _z: float) -> bool:
+		return false
+	func inside(_x: float, _z: float) -> bool:
+		return true
+
+
+## The metres she may come to from `from`, inside `box`, by her own answer (as mounts/tests/test_horse_river.gd asks it).
+func _reach(hb: HorseBody, from: Array[Vector2i], box: Rect2, fresh: bool) -> Dictionary:
+	var seen := {}
+	for c: Vector2i in from:
+		seen[c] = true
+	var open := from.duplicate()
+	while not open.is_empty():
+		var c: Vector2i = open.pop_back()
+		hb.global_position = Vector3(c.x, hb.foot_y(c.x, c.y), c.y)
+		if fresh and _deep(hb, c) < 0.05:
+			hb._wet_at = Vector2.INF
+		for k in 8:
+			var n := c + Vector2i(roundi(sin(TAU * k / 8.0)), roundi(cos(TAU * k / 8.0)))
+			if not seen.has(n) and box.has_point(Vector2(n)) and hb._blocked_along(Vector3(n.x - c.x, 0.0, n.y - c.y).normalized(), 1.0) == &"":
+				seen[n] = true
+				open.append(n)
+	return seen
+
+
+func _deep(hb: HorseBody, c: Vector2i) -> float:
+	var g := hb.terrain.ground_y(c.x, c.y)
+	var w := hb.terrain.water_y(Vector3(c.x, g, c.y))
+	return maxf(0.0, w - g) if is_finite(w) else 0.0
+
+
+## Which bank of the river `p` is on, by its nearest stretch: +1 the side its `orthogonal` points to.
+func _side_of(d: RegionDesign, p: Vector2) -> float:
+	var best := INF
+	var out := 0.0
+	for i in d._rx.size() - 1:
+		var a := Vector2(d._rx[i], d._rz[i])
+		var b := Vector2(d._rx[i + 1], d._rz[i + 1])
+		var q := Geometry2D.get_closest_point_to_segment(p, a, b)
+		if p.distance_squared_to(q) < best:
+			best = p.distance_squared_to(q)
+			var u := (b - a) if d._rs[i] > d._rs[i + 1] else (a - b)
+			out = signf((p - q).dot(u.orthogonal()))
+	return out
+
+
+func _horse(rg: RegionPager, page: Rect2) -> void:
+	var hb := HorseBody.new()
+	get_root().add_child(hb)
+	hb.set_physics_process(false)
+	var bank := Bank.new()
+	bank.rg = rg
+	hb.terrain = bank
+	hb.mode = &"ridden"
+	var d := rg.design
+	for r: float in [0.0, 0.5, 1.0]:
+		var w := WeatherActs.river_ways(r)
+		rg.set_river(w["rise"], w["quick"], w["silt"])
+		bank.flood = WeatherActs.river_word(r) == &"flood"
+		var at := 0
+		var over := 0
+		var caught: Array[String] = []
+		for i in range(2, d._rx.size() - 2):
+			var mid := Vector2(d._rx[i], d._rz[i])
+			var box := Rect2(mid - Vector2(24.0, 24.0), Vector2(48.0, 48.0))
+			if not page.grow(-2.0).encloses(box) or i % 2 != 0:
+				continue
+			var fl := rg.water_flow.at(mid.x, mid.y).normalized()
+			var side := fl.orthogonal()
+			var land: Array[Vector2i] = []
+			for x in range(int(box.position.x) + 1, int(box.end.x)):
+				for z in range(int(box.position.y) + 1, int(box.end.y)):
+					if (Vector2(x, z) - mid).dot(side) > 10.0 and _deep(hb, Vector2i(x, z)) < 0.05 and _side_of(d, Vector2(x, z)) > 0.0:
+						land.append(Vector2i(x, z))
+			at += 1
+			hb._wet_at = Vector2.INF
+			var seen := _reach(hb, land, box, true)
+			var got := seen.keys().any(func(c: Vector2i) -> bool: return _side_of(d, Vector2(c)) < 0.0 and _deep(hb, c) < 0.05)
+			over += 1 if got else 0
+			hb._wet_at = mid
+			var out := _reach(hb, [Vector2i(mid)], box, false)
+			if not out.keys().any(func(c: Vector2i) -> bool: return absf((Vector2(c) - mid).dot(side)) > 10.0 and _deep(hb, c) < 0.05):
+				caught.append(str(mid.round()))
+		if bank.flood:
+			_ok("H", at > 3 and over == 0 and caught.is_empty(), "river at %.1f: no way in for her at %d of %d places; from the middle she comes out everywhere (caught at %s)" % [r, at - over, at, caught])
+		else:
+			_ok("H", at > 3 and over * 10 >= at * 8 and caught.is_empty(), "river at %.1f: she comes over within 24 m of %d of %d places; from the middle she comes out everywhere (caught at %s)" % [r, over, at, caught])
+	HorseBody.scramble = false
+	rg.set_river(0.0, 1.0, 0.0)
+	bank.flood = false
+	var held := 0
+	for i in range(2, d._rx.size() - 2, 4):
+		var mid := Vector2(d._rx[i], d._rz[i])
+		var box := Rect2(mid - Vector2(24.0, 24.0), Vector2(48.0, 48.0))
+		if page.grow(-2.0).encloses(box):
+			var side := rg.water_flow.at(mid.x, mid.y).normalized().orthogonal()
+			var out := _reach(hb, [Vector2i(mid)], box, false)
+			held += 0 if out.keys().any(func(c: Vector2i) -> bool: return absf((Vector2(c) - mid).dot(side)) > 10.0 and _deep(hb, c) < 0.05) else 1
+	HorseBody.scramble = true
+	_ok("H", held > 0, "(fault) a horse that does not scramble up a bank is caught in the river at %d places" % held)
+	hb.free()
 
 
 func _run() -> void:
@@ -196,6 +313,8 @@ func _picture() -> void:
 				var got := _compare(rg, f, ta[0], tops, rg.river_rise)
 				plain += int(got[0]) + int(got[4])
 			_ok("P", plain > 100, "(fault) a sheet that ends where low water did: %d gaps at its banks" % plain)
+	_horse(rg, RegionGrid.page_rect(pid))
+	rg.set_river(0.45, 2.0, 1.0)
 	# Belorgard and the lakes.
 	var still := 0
 	for lk: Dictionary in d.lakes:

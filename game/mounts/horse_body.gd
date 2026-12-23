@@ -340,6 +340,8 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	var pos := global_position
 	if dir.length_squared() > 0.01:
 		dir = dir.normalized()
+		if ridden and afloat() and (ahead or dir.dot(fwd) > -0.7):
+			dir = _around(dir, dt)           # swimming she finds herself the place where the bank lets her out
 		var along := dir.dot(fwd)
 		# Back, or the view turned round and forward pressed? The direction is the same; for forward she comes about (she
 		# crept backwards at 0.8 m/s for as long as it was held).
@@ -517,10 +519,14 @@ func _blocked_along(d: Vector3, reach: float, from_p := Vector3.INF) -> StringNa
 	var wy0 := terrain.water_y(Vector3(p.x, g0, p.z))
 	var swims := is_finite(wy0) and wy0 - g0 > MountData.rf("deep_m", 1.1)
 	if not swims and mode == &"ridden":
-		var wb := terrain.water_y(Vector3(b.x, gb, b.z))
-		if is_finite(wb) and wb - gb > MountData.rf("deep_m", 1.1):
-			balked = terrain.swims(b)
-			swims = balked == &""
+		for q: Vector3 in [Vector3(b.x, gb, b.z), Vector3(a.x, ga, a.z)]:
+			var wq := terrain.water_y(q)
+			if is_finite(wq) and wq - q.y > MountData.rf("deep_m", 1.1):
+				balked = terrain.swims(q)
+				swims = balked == &""
+				if balked in [&"wide", &"flood"]:
+					return &"water"           # (a hole just before her too: once in it she would be swimming)
+				break
 	if swims:
 		g0 = foot_y(p.x, p.z)
 		ga = foot_y(a.x, a.z)
@@ -539,7 +545,8 @@ func _blocked_along(d: Vector3, reach: float, from_p := Vector3.INF) -> StringNa
 	if _last_grade > limit or (ga - g0) / near > limit:
 		if not in_water or ga - g0 > MountData.rf("max_drop_m", 1.1):      # only the ledge before her: a wall beyond it stops her there
 			return &"slope"
-	if ga - gb > MountData.rf("max_drop_m", 1.1) or g0 - ga > MountData.rf("max_drop_m", 1.1):
+	var drop := MountData.rf("max_drop_m", 1.1) + (MountData.rf("plunge_m", 0.7) if swims else 0.0)      # the water takes her fall
+	if ga - gb > drop or g0 - ga > drop:
 		return &"drop"
 	var wy := terrain.water_y(Vector3(b.x, gb, b.z))
 	if not swims and is_finite(wy) and wy - bed > MountData.rf("deep_m", 1.1) and not (in_water and is_finite(wy0) and wy - gb <= wy0 - g0 + 0.02):

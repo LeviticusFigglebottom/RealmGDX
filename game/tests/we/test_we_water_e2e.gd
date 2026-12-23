@@ -78,10 +78,13 @@ func _depth(p: Vector3) -> float:
 
 
 ## A place on the river north of Belorgard to cross at: {mid, dir (downstream), side (across), near, far: dry ground by it}.
-func _place() -> Dictionary:
+## With `hb`: where she can go straight over by her own answer, on the ground that stands there.
+func _place(hb: HorseBody = null) -> Dictionary:
 	var d := v.world.region.design
-	for i in range(d._rx.size() - 2, 2, -1):
-		var mid := Vector2(d._rx[i], d._rz[i])
+	for half: int in range((d._rx.size() - 2) * 4, 8, -1):
+		@warning_ignore("integer_division")
+		var i := half / 4
+		var mid := Vector2(d._rx[i], d._rz[i]).lerp(Vector2(d._rx[i + 1], d._rz[i + 1]), float(half % 4) / 4.0)
 		if mid.y > -330.0 or mid.y < -600.0:
 			continue
 		var fl := v.world.region.water_flow.at(mid.x, mid.y)
@@ -94,9 +97,28 @@ func _place() -> Dictionary:
 				if h > d.water_at(mid.x, mid.y) + 0.5:
 					ends.append(Vector3(q.x + side.x * sg * 1.5, 0.0, q.y + side.y * sg * 1.5))
 					break
-		if ends.size() == 2 and fl.length() > 0.8:
+		if ends.size() == 2 and fl.length() > 0.8 and (hb == null or _straight(hb, ends[0], ends[1])):
 			return {"mid": Vector3(mid.x, 0.0, mid.y), "dir": Vector3(fl.x, 0.0, fl.y).normalized(), "side": Vector3(side.x, 0.0, side.y), "near": ends[0], "far": ends[1]}
 	return {}
+
+
+func _straight(hb: HorseBody, a: Vector3, b: Vector3) -> bool:
+	var d := (b - a).normalized()
+	var was := hb.global_position
+	var mode := hb.mode
+	hb.mode = &"ridden"
+	hb._wet_at = Vector2.INF
+	var ok := true
+	var n := int(a.distance_to(b) * 2.0)
+	for k in n:
+		var q := a + d * (float(k) * 0.5)
+		hb.global_position = Vector3(q.x, hb.foot_y(q.x, q.z), q.z)
+		if hb._blocked_along(d, 1.0) != &"":
+			ok = false
+			break
+	hb.global_position = was
+	hb.mode = mode
+	return ok
 
 
 func _set_down(p: Vector3, to: Vector3) -> void:
@@ -186,11 +208,18 @@ func _story() -> void:
 	mounts.grant_horse(0)
 	var hb := mounts.body(0)
 	await _set_down(near, far)
-	hb.place(near, atan2(on.x, on.z))
+	var ph := _place(hb)
+	_gate("WA2", not ph.is_empty(), "a place where the banks let her go straight over", str(ph))
+	if ph.is_empty():
+		return
+	var hn: Vector3 = ph["near"]
+	var hon := ((ph["far"] as Vector3) - hn).normalized()
+	await _set_down(hn, ph["far"])
+	hb.place(hn, atan2(hon.x, hon.z))
 	hb.mode = &"idle"
 	await _ticks(5)
 	var up := mounts.mount(0)
-	var rode := await _over(pl, on, OVER_S)
+	var rode := await _over(ph, hon, OVER_S)
 	_gate("WA2", bool(up["ok"]) and bool(rode["out"]) and float(rode["wet"]) > 1.1, "low water: the horse swims it under him", "%s %s refused %s" % [up, rode, hb.refusals])
 	# ---- the flood
 	mounts.dismount(0, true)
@@ -218,18 +247,18 @@ func _story() -> void:
 	s.swim.current_query = v.world.river_current
 	_gate("WA4", not (float(still["down"]) > float(low["down"]) * 1.5 + 2.0), "(fault) a flood that does not pull is caught", str(still))
 	# ---- the horse in the flood
-	await _set_down(near, far)
-	hb.place(near, atan2(on.x, on.z))
+	await _set_down(hn, ph["far"])
+	hb.place(hn, atan2(hon.x, hon.z))
 	hb.refusals = {}
 	we.said.clear()
 	mounts.mount(0)
-	var balk := await _over(pl, on, 5.0)
+	var balk := await _over(ph, hon, 5.0)
 	_gate("WA5", not bool(balk["out"]) and float(balk["wet"]) <= 1.1 and int(hb.refusals.get(&"water", 0)) > 0 and we.said.count(ValleyRoadTravel.word("river_horse_flood")) == 1,
 		"in flood she balks at the edge and he is told why, once", "%s %s %s" % [balk, hb.refusals, we.said])
-	hb.place(near, atan2(on.x, on.z))
+	hb.place(hn, atan2(hon.x, hon.z))
 	var kept: Dictionary = WeatherActs.rules()["river"]
 	WeatherActs.rules()["river"] = kept.merged({"flood": 2.0}, true)
-	var bold := await _over(pl, on, 5.0)
+	var bold := await _over(ph, hon, 5.0)
 	WeatherActs.rules()["river"] = kept
 	_gate("WA5", float(bold["wet"]) > 1.1, "(fault) a horse that is not told of the flood goes in", str(bold))
 	mounts.dismount(0, true)

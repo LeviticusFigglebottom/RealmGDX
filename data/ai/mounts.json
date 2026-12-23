@@ -17,11 +17,11 @@
     "gallop": {"speed": 9.6, "drain": 8.0, "turn": 0.72, "cam": [7.0, 1.65, 9.0], "frame": "run", "stride_m": 4.4}
   },
   "ride": {
-    "doc": "accel/brake: m/s per second; turn_accel: rad/s per second (the weight of a turn); slide: how fast the travel direction catches up the heading (1/s, lower drifts more). max_climb_deg: the steepest ground she walks up (cliffs refuse); max_drop_m: the most she steps down in one stride. wade_m: water this deep slows her to wade_speed; deep_m: water this deep she will not enter, but for a narrow river of the open country that is not in flood (weather_acts.json river), which she swims: swim_draft_m of her under water, at swim_speed, for swim_drain stamina a second. road_bonus: speed multiplier on a road bed. gallop_after_s: sprint held this long at a canter breaks into a gallop. blown_below / blown_until: at 0 stamina she is blown and will not canter or gallop again until stamina is back to blown_until.",
+    "doc": "accel/brake: m/s per second; turn_accel: rad/s per second (the weight of a turn); slide: how fast the travel direction catches up the heading (1/s, lower drifts more). max_climb_deg: the steepest ground she walks up (cliffs refuse); max_drop_m: the most she steps down in one stride. wade_m: water this deep slows her to wade_speed; deep_m: water this deep she will not enter, but for a narrow river of the open country that is not in flood (weather_acts.json river), which she swims: swim_draft_m of her under water, at swim_speed, for swim_drain stamina a second, and goes in over a bank plunge_m higher than she steps down on land. road_bonus: speed multiplier on a road bed. gallop_after_s: sprint held this long at a canter breaks into a gallop. blown_below / blown_until: at 0 stamina she is blown and will not canter or gallop again until stamina is back to blown_until.",
     "accel": 2.6, "brake": 5.5, "coast": 1.6, "rein_back": 0.8, "turn_accel": 4.0, "slide": 5.0,
     "max_climb_deg": 36.0, "max_drop_m": 1.1, "probe_m": 1.1,
     "wade_m": 0.35, "wade_speed": 1.6, "deep_m": 1.1,
-    "swim_draft_m": 1.15, "swim_speed": 1.4, "swim_drain": 4.0,
+    "swim_draft_m": 1.15, "swim_speed": 1.4, "swim_drain": 4.0, "plunge_m": 0.7,
     "road_bonus": 1.15, "gallop_after_s": 1.2,
     "stamina_max": 100.0, "blown_until": 35.0,
     "mount_reach_m": 2.4, "dismount_side_m": 1.2,
