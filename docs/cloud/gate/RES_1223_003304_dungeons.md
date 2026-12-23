@@ -8,7 +8,7 @@ ok   saved again and loaded: (the same)
 ```
 The red of 073d6f85 to d934385a is gone: 0 cells outside the stair's box, 8 of 8 steps, and every other change of an old journey's ground is one of the seven named squares.
 
-## Every run on 9c2107a4 (00:50 UTC, 5 of 16; a plant must be red)
+## Every run on 9c2107a4 (00:59 UTC, 5 of 16; a plant must be red)
 | run | verdict | seconds | what is red |
 |---|---|---|---|
 | test_barrow_mouth | PASS | 361 |  |
