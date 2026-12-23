@@ -9,7 +9,11 @@
   "kept": 16,
   "ring_m": 4.5,
   "left_days": 6,
-  "left_call_hour": 8
+  "left_call_hour": 8,
+  "within": [
+   "inn_tables",
+   "inn_bar"
+  ]
  },
  "words": {
   "prompt": "[@interact] Speak with {who}",
