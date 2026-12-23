@@ -43,6 +43,10 @@ WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for de
    at: cleanup (core/object/object.cpp:2609)
 ```
 
-**test_another_ground: green;** what f81463df lost when a journey was opened inside another one (the sellswords' camp) is mended. test_every_script_loads green. test_kept_ground was killed by the kernel for memory beside three others (rc 137, no verdict) and runs again almost alone.
+**4 of 5 green.** test_another_ground: what f81463df lost when a journey was opened inside another one (the sellswords' camp) is mended. test_kept_ground was killed for memory in a first run beside three others and is green in this one, with two beside. test_home_land and test_every_script_loads green.
+
+**test_out_of_the_water: 2 red, down from 4.** OW6 (the low ledges) is mended. Left, both in plate:
+- OW2: one place still holds him for 60 s: (-64.4, 31.9) to (-61.7, 32.6), by the ferry's jetty, he ends at (-69.2, -4.0, 31.2) against a wall, on the bottom (0 leaps). The bank there is 0.40 under the water's level at first, then 0.60 to 0.99 over it.
+- OW5: the shore refuses him for ten seconds at 5 places, 4 allowed.
 
 
