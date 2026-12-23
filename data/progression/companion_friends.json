@@ -308,8 +308,7 @@
   {
    "id": "road",
    "poles": {
-    "bold": 45,
-    "loyal": 60
+    "bold": 45
    },
    "wants": [
     "Kill:bandit"
