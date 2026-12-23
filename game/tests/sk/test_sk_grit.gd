@@ -306,7 +306,7 @@ func _run() -> void:
 	await _craft_choose(v, "make")
 	var best := sc.best_piece(v.session, slot, "forge")
 	var q: Dictionary = sc.quote(v.session, slot, "forge", best) if best != null else {}
-	# (W's ledger: `fair` is worked out from what the town's stock costs, so the town's prices are in it once already)
+	# W: a piece's fair worth has the town's prices in it already (StationCraft.town_cost), so they are not counted again.
 	var plain := maxi(1, int(round(float(q.get("fair", 0)) * float(q.get("glut_factor", 1.0)))))
 	var c2 := surf.coin_of(slot)
 	var sold := await _craft_choose(v, "sell")
