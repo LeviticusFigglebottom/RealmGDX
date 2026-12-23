@@ -53,6 +53,10 @@ func _go() -> void:
 	u.check(owned.size() == 1 and int(e.get("till", -1)) == 0 and (e.get("staff", []) as Array).size() == 1 and purse0 > 0, "MS01 he owns one shop", owned.keys())
 	var words: Dictionary = ValleyOrientation.of(v).way_words()
 	u.check(str(words).contains(String(e.get("name", "?"))), "MS02 the card names it", words)
+	ValleyOrientation.of(v).set_process(false)
+	var goal := String((v.get_node("ValleyFirstHour") as ValleyFirstHour).goal())
+	print("goal: ", goal)
+	u.check(not goal.contains("Find work"), "MS02b his goal is not to look for work", goal)
 	var tl: Object = ValleyLife.of(v).provider("townlife")
 	var part: TownOwn = tl.handlers["own"]
 	v.session.chronicle.call(&"advance_days", 15)

@@ -428,6 +428,9 @@ func goal() -> String:
 			if obj != "" and (g == "" or String(e.get("quest_id", "")) == pin):
 				g = obj
 	if g == "":
-		g = UiPanelModel.shared_strings().tr_key("hud.goal.free")
+		# A merchant has work of his own (cloud PR): his shop, not the notice board.
+		var vl := ValleyLife.of(host)
+		var shop := TownOwn.start_shop(vl.provider("townlife"), host) if vl != null else {}
+		g = UiPanelModel.shared_strings().tr_key("hud.goal.shop", {"shop": String(shop["name"])}) if not shop.is_empty() else UiPanelModel.shared_strings().tr_key("hud.goal.free")
 	var cap := int((_r("goal", {}) as Dictionary).get("max_chars", 96))
 	return g if g.length() <= cap else g.left(cap - 1).strip_edges() + "…"
