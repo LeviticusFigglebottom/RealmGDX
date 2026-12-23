@@ -229,3 +229,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 11:12 UTC: GT3 takes 1223_111111_worldgen (9d396fd3).
 - 2026-12-23 11:13 UTC: heartbeat (running: 1223_103434_lordfights test_db_boss_duels, 1223_105442_worldgen data_tools, 1223_110529_worldgen test_house_room, 1223_110547_creatures test_dungeon_space; 435 waiting)
 - 2026-12-23 11:16 UTC: GT3 takes 1223_111547_motion (20ce9623).
+- 2026-12-23 11:17 UTC: INBOX 11:17 read: 102741_motion and its core are dropped; of 111547_motion test_out_of_the_water and test_swim_pose go first.
