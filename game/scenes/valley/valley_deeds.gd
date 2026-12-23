@@ -707,6 +707,13 @@ func bandit_slain(slot: int, combat_id: String, pos: Vector3, observers: Array =
 	return rec
 
 
+## `slot`'s player emptied the den whose beasts hunt round the town (ValleyPlaces.clear_nest): the Chronicle's den is
+## empty too, and the notice that asks for help against its beasts is answered (cloud PR, chronicle/src/lairs.cpp).
+func den_cleared(slot: int) -> Dictionary:
+	ensure()
+	return _chronicle_deed(slot, "clear_lair", {}, 0)
+
+
 ## Whether the crag captain still lives in Belorgard's store (his Person; true when he has none yet).
 func captain_alive() -> bool:
 	ensure()

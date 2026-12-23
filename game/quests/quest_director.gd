@@ -1197,6 +1197,12 @@ func deed_kill_bandit_captain(chronicle: Object, player_slot: int, settlement_id
 	return submit_deed_for_slot(chronicle, player_slot, "DEED_KILL_BANDIT_CAPTAIN", params, quest_log)
 
 
+## The den that hunts round the settlement is emptied (chronicle/src/lairs.cpp): it is empty in the history too, and the
+## need that names its beasts is answered.
+func deed_clear_lair(chronicle: Object, player_slot: int, settlement_id: int, quest_log: _PlayerQuestLog = null) -> Dictionary:
+	return submit_deed_for_slot(chronicle, player_slot, "DEED_CLEAR_LAIR", {"place": settlement_id}, quest_log)
+
+
 func deed_mediate_feud(chronicle: Object, player_slot: int, settlement_id: int, sit_id: int = 0, quest_log: _PlayerQuestLog = null) -> Dictionary:
 	var params := {"place": settlement_id}
 	if sit_id != 0:

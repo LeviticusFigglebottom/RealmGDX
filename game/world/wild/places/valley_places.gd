@@ -272,6 +272,8 @@ func live_to_today(lv: Node) -> void:
 	var facts := world_facts(lv)
 	for id: String in wn.ids:
 		var ns := nest_state(lv, id)
+		if bool(wn.rec(id).get("history", false)):
+			_live_with_history(lv, id, ns, facts)
 		for ev: Dictionary in wn.advance(id, ns, d, facts):
 			if String(ev.get("kind", "")) == "resettled":
 				var line := WildPlaces.fill(String(wn.words().get("resettled", "")), {"name": String((wn.rec(id).get("words", {}) as Dictionary).get("name", id))})
@@ -280,6 +282,39 @@ func live_to_today(lv: Node) -> void:
 		_mirror_lair(lv, id, ns)
 	# looters come back: a battlefield cleared long enough ago is fresh again (WildPlaces.states_of reads it)
 	st.last_day = d
+
+
+## The living den nearest to this town in the Chronicle, {} when there is none (or the world has no dens: an older save).
+func history_den(lv: Node) -> Dictionary:
+	var s := _session(lv)
+	if s == null or s.chronicle == null:
+		return {}
+	var best := {}
+	for r_v: Variant in s.chronicle.call(&"get_sites", "lair"):
+		var r: Dictionary = r_v
+		if r.has("beasts") and int(r.get("near", 0)) == int(s.active_settlement_id) and int(r["beasts"]) > int(best.get("beasts", 0)):
+			best = r
+	return best
+
+
+## The nest that is the town's den in the history lives by it: a strong den there is a fuller nest here, and when the
+## town's men have emptied it, it is empty here, until beasts come back to it there (cloud PR).
+func _live_with_history(lv: Node, id: String, ns: Dictionary, facts: Dictionary) -> void:
+	var den := history_den(lv)
+	facts.erase("den")
+	if not den.is_empty():
+		ns["history_den"] = str(den["id"])
+		facts["den"] = int(den["beasts"])
+		return
+	if not ns.has("history_den"):
+		return                                              # no den was ever known here: the nest lives by itself
+	facts["den"] = 0
+	if String(ns["history_den"]) == "" or wn.is_cleared(ns):
+		return
+	ns["history_den"] = ""
+	clear_nest(lv, id, false)
+	var line := WildPlaces.fill(String(wn.words().get("cleared_by_town", "")), {"name": String((wn.rec(id).get("words", {}) as Dictionary).get("name", id))})
+	_rumour(lv, "wild_nest:%s:town:%d" % [id, today(lv)], line)
 
 
 func _mirror_lair(lv: Node, id: String, ns: Dictionary) -> void:
@@ -1374,8 +1409,9 @@ func _calm_pack(lv: Node) -> void:
 			ce.call(&"set_wolves_lie_low", int(nest_state(lv, id).get("paused_until", -1)) > today(lv))
 
 
-## Clears a nest: its beasts gone, its raids stopped, and LairSim's lair of the same den cleared too.
-func clear_nest(lv: Node, id: String) -> void:
+## Clears a nest: its beasts gone, its raids stopped, and LairSim's lair of the same den cleared too. The nest that is the
+## town's den in the history (wild_nests.json `history`) is emptied there as well when a player did it.
+func clear_nest(lv: Node, id: String, by_player := true) -> void:
 	var ns := nest_state(lv, id)
 	var day := today(lv)
 	wn.clear(id, ns, day)
@@ -1387,6 +1423,9 @@ func clear_nest(lv: Node, id: String) -> void:
 		var ls := s.ensure_lair_sim(_slot(lv))
 		if ls != null and ls.lairs_by_id.has(ref) and not bool((ls.lairs_by_id[ref] as Dictionary).get("cleared", false)):
 			ls.clear_lair(ref, _slot(lv))
+	if s != null and bool(wn.rec(id).get("history", false)) and s.deeds != null and by_player:
+		ns["history_den"] = ""                          # his own work: no news to him that it is empty
+		s.deeds.den_cleared(_slot(lv))
 
 
 ## The wolf den's fight: the valley's own pack (ValleyCombatEncounters) wakes and comes for the player.
