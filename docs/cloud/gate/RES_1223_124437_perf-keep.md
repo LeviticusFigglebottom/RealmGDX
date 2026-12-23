@@ -1,4 +1,4 @@
-# Result 1223_124437_perf-keep (partial, 14:12 UTC, by GT5; 11 of 13)
+# Result 1223_124437_perf-keep (partial, 14:12 UTC, by GT5; 11 of 18)
 - taken by GT5, 2026-12-23 12:46 UTC
 - branch: claude/prod-perf-keep @ c2b24555; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -16,7 +16,7 @@
 | test_valley_ground_on_batch4_cef96a0f | **red** (exit 1) | 130 | 2.0 | 0 | 0 |
 | test_settlement_actors_on_batch4_cef96a0f | **red** (exit 1) | 60 | 1.9 | 0 | 0 |
 
-Still to come: test_ways_ridden, test_region_safety
+Still to come: test_ways_ridden_set_2, test_ways_ridden_set_3, test_ways_ridden_set_4, test_ways_ridden_set_5, test_ways_ridden_set_6, test_ways_ridden, test_region_safety
 
 ### test_region_sweep: 4 lines
 ```
