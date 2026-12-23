@@ -138,6 +138,12 @@ func _run() -> void:
 	bank.play_3d(&"hit_plate", Vector3(500, 0, 0), &"SFX", 1, 0, 1.0, 0.0, 24.0, "[a clash, far off]")
 	_check(words == ["[a clash, far off]"], "a sound that is not begun still shows its words: %s" % [words])
 
+	# --- a loop out of the pool ends by itself; the shared stream goes on looping (planted: the shared one would never end)
+	var rf := bank.play_3d(&"matter_fire_spread", Vector3(-3, 0, 0), &"SFX", 1)
+	var pf := bank._pool_3d[int(rf["player_index"])]
+	_check(pf.stream != null and not bool(pf.stream.get(&"loop")) and pf.stream.get_length() > 5.0, "a fire out of the pool burns out")
+	_check(bool((rf["stream"] as AudioStream).get(&"loop")), "planted: the shared stream loops, the old rule played that one")
+
 	# --- nothing clips: eight loud tones at once, with the limiter and (planted) without it
 	var was_mute := AudioServer.is_bus_mute(0)
 	var loud: Array[AudioStreamPlayer] = []

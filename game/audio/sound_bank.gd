@@ -907,6 +907,19 @@ func _should_throttle_cue(cue: StringName) -> bool:
 	return false
 
 
+## A pooled player sounds once. Nobody holds it and so nobody can stop it: a loop begun here ran for ever, and a burning
+## house, which asks every 2.4 s, had all 32 players within 75 s (docs/cloud/au/HEARD.md, fault 1). The same data, not looped.
+func _once(info: Dictionary, stream: AudioStream) -> AudioStream:
+	if stream == null or not (String(info["kind"]) in ["loop", "amb", "music"]):
+		return stream
+	var key := "once:%d" % stream.get_instance_id()
+	if not _stream_cache.has(key):
+		var copy := stream.duplicate() as AudioStream
+		_apply_loop_mode(copy, false)
+		_stream_cache[key] = {"stream": copy, "source": info["source"], "path": info["path"], "kind": info["kind"]}
+	return _stream_cache[key]["stream"]
+
+
 ## Plays a 3D spatial sound cue from the bounded AudioStreamPlayer3D pool.
 func play_3d(
 	cue: StringName,
@@ -950,7 +963,7 @@ func play_3d(
 	_pool_3d_cues[p_idx] = cue
 	var p := _pool_3d[p_idx]
 	p.stop()
-	p.stream = stream
+	p.stream = _once(info, stream)
 	p.bus = safe_bus
 	p.volume_db = clampf(volume_db if is_finite(volume_db) else 0.0, SILENT_DB, 12.0)
 	p.pitch_scale = clampf(pitch_scale if is_finite(pitch_scale) else 1.0, 0.25, 4.0)
