@@ -418,11 +418,12 @@ const SHOT_S := 4.0              # so long after a hit he counts as shot at
 const COVER_S := 10.0            # and so long after the last hit he stays out of sight
 const COVER_FAR := 320.0         # cells: how far he goes for it
 const COVER_TRIES := 40
+static var from_afar := true     # (a test plants false: whom no way leads to him stands and is shot)
 
 func _from_archer(rec: Dictionary, hw: Vector3, hero: Vector3, walled: bool) -> bool:
 	var shot := float(rec.get("shot_t", -INF))
 	var cover: Dictionary = rec.get("cover", {})
-	if cover.is_empty() and sim_time - shot > SHOT_S:
+	if not from_afar or (cover.is_empty() and sim_time - shot > SHOT_S):
 		return false
 	var w := _way_to(rec, hero)
 	if bool(w.get("later", false)):
