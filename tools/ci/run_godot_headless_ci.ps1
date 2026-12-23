@@ -550,6 +550,8 @@ $godotSuites = @(
     # Cloud MQ: a theme's words for the lines (data/themes/<theme>/stories): real keys, valid placeholders, full coverage, no fantasy words, 6 planted faults (seconds).
     @{ Name = "test_story_theme_words"; Script = "res://tests/stories/test_story_theme_words.gd" },
     # Cloud MQ: the story engine on a real Chronicle: casting, one lead at a time, clocks, the world's answers, save (about 15 s).
+    # Cloud MQ: a fight in a great story can be fought and won, by blows (about 1 min).
+    @{ Name = "test_story_fight"; Script = "res://tests/stories/test_story_fight.gd" },
     @{ Name = "test_story_engine"; Script = "res://tests/stories/test_story_engine.gd" },
     # Cloud MQ: night scenes at night (through a save), the first hour's quiet, asking the innkeeper for work (about 15 s).
     @{ Name = "test_story_hours"; Script = "res://tests/stories/test_story_hours.gd" },
