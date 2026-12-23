@@ -1,6 +1,6 @@
-# Result 1223_155108_look-map-b (part, 16:11 UTC)
+# Result 1223_155108_look-map-b (part, 16:12 UTC)
 - branch: claude/prod-ui-compass-one @ 1565df36; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 9 pass, 2 red; SCRIPT ERROR 0
+- 10 pass, 2 red; SCRIPT ERROR 0
 
 **test_overhaul_p1_ui_detox 19 of 20: old, not this branch's.** "Vitals auto-fade cleanly (calm=0.75 -> combat=1.00 -> calm=0.75)": red with the same line on the base 6fe9ba0c (GT8, 1223_152642_look-map).
 
@@ -21,6 +21,7 @@ All else in it is green: ground, roads, cottages, names, legend, pins, save.
 | test_living_valley_integrated | --fixed-fps 60 | PASS | 278 | 3.6 | 0 | 122 | 1565df36 |
 | test_player_screens | - | PASS | 32 | 2.0 | 0 | - | 1565df36 |
 | test_playable_wave5_integrated | - | PASS | 193 | 4.1 | 0 | 122 | 1565df36 |
+| test_ten_screens_host | - | PASS | 49 | 2.1 | 0 | - | 1565df36 |
 
 test_overhaul_p1_ui_detox, the failing lines:
 ```
@@ -33,4 +34,4 @@ test_map_truth, the failing lines:
 CHECK FAIL MT1: it says first where he stands Belorgard. 20 paces west of The Smithy.
 ```
 
-To come: test_wave7_valley_stations, test_ws7_economy, test_z_first_hour, test_z_one_on_the_way, test_pad_first_hour, test_region_places, test_ten_screens_host
+To come: test_wave7_valley_stations, test_ws7_economy, test_z_first_hour, test_z_one_on_the_way, test_pad_first_hour, test_region_places
