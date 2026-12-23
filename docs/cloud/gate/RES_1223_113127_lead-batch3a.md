@@ -2,6 +2,15 @@
 - branch: claude/pc-one-batch3 @ 31a91c20; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 5 pass, 1 red; SCRIPT ERROR 0
 
+**data_tools 92 of 99 gates on 31a91c20. The seven red gates have four causes, all small:**
+
+| red gates | cause | mend |
+|---|---|---|
+| save_audit tests, save_audit mapping | `UNMAPPED entry point: game/tools/perf/slow_frames.gd::_pass (line 114, write, json-text)`: the new frame tool (a90f04da) writes a file and has no row | a row in docs/SAVES.md |
+| l10n_lint tests, l10n key_usage | 14 x K002, `hud.*` "allow-listed key is used (dynamic)". By reading: `slow_frames.gd:44` builds `"hud." + String(piece[0])`, the only such place in game/, and the lint takes it for a use of every hud text (not tried) | another prefix there; do not drop the 14 keys from the list for it |
+| theme_lint tests, theme_lint check | game/world/grammar/valley_site_plan.gd, 16 nouns for a baseline of 15: line 419 (9037f89c), `"... the shoulders of the barrow road"` is the newer of the two lines named | other words, or `# theme-lint: ok (<reason>)` |
+| fork_drift doc check | docs/FORK_DRIFT.md is not fresh: 2071 files for 2060, 181 for 180 names with more than one version, 174 for 173 real drift | write the doc anew after the batch |
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_fix_forge | - | PASS | 123 | 2.9 | 0 | 122 | 31a91c20 |
