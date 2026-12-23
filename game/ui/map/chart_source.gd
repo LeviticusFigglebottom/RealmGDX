@@ -18,6 +18,7 @@ static func read(lv: Node, slot: int, sites: Array) -> Dictionary:
 		return {}
 	var mk := MapKnowledge.of(s)
 	var out := {"ground": Ground.of(w, "country" if w.region != null else "valley"), "places": places(lv, slot, sites), "hero": {}, "goal": {}, "pins": [], "fog": fog(mk, slot)}
+	out["ground_near"] = out["ground"]
 	var hero: Variant = lv.get(&"player_actor")
 	if is_instance_valid(hero):
 		var p := (hero as Node3D).global_position
@@ -25,6 +26,8 @@ static func read(lv: Node, slot: int, sites: Array) -> Dictionary:
 		if level >= 0:
 			p = w.dungeon_entrance_world()                # below: he stands under its mouth
 		var pc: Variant = lv.get(&"player_ctrl")
+		if w.region != null and maxf(absf(p.x), absf(p.z)) < 240.0:
+			out["ground_near"] = Ground.of(w, "valley")      # at home the finer sheet
 		out["hero"] = {"at": Vector2(p.x, p.z), "yaw": float((pc as Object).get(&"cam_yaw")) if pc is Object else 0.0, "below": level >= 0}
 	var ps: Variant = lv.get(&"prefs_store")
 	if not (ps is ClientPrefsStore) or bool((ps as ClientPrefsStore).get_pref(slot, "gameplay.quest_marks")):

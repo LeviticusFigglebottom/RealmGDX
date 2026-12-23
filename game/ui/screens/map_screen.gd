@@ -31,7 +31,7 @@ const GoalMark := preload("res://ui/kit/goal_mark.gd")
 
 const ZOOM_LOCAL := &"local"
 const ZOOM_WORLD := &"world"
-const COLUMN_DU := 225.0                 # the column beside the chart: the chart has three quarters of the page
+const COLUMN_DU := 225.0                 # the column beside the chart, no wider than its words need
 const TOWN_M := 85.0                     # within so much of its green he is in the town
 
 const STRINGS := {
@@ -196,8 +196,7 @@ func _read_chart() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED and is_visible_in_tree() and _chart_source.is_valid():
-		_read_chart()
-		_render_inspector()
+		_read_chart()                  # the column beside it is written by the refresh() that opening a page ends with
 
 
 ## The hero may walk on behind the open page, and the ground may still be drying: looked at twice a second.
@@ -914,6 +913,8 @@ func _render_all() -> void:
 	_slot_lbl.text = "%d markers" % _all_map_markers.size()
 	_title_lbl.text = tr_key("ui.map.title_local") if _zoom_mode == ZOOM_LOCAL else tr_key("ui.map.title_world")
 	Page.toolbar_button(_btn_local, page_theme(), text_scale, _zoom_mode == ZOOM_LOCAL)
+	for b: Button in [_btn_local, _btn_world]:
+		b.custom_minimum_size.x = 150.0 * maxf(1.0, text_scale)
 	Page.toolbar_button(_btn_world, page_theme(), text_scale, _zoom_mode == ZOOM_WORLD)
 
 	_sync_canvas()
@@ -928,7 +929,7 @@ func _sync_canvas() -> void:
 		if String(p.get("kind", "pin")) != "waypoint" and not (_chart.has("pins") and String(p.get("kind", "")) == "pin"):
 			pins.append({"at": ((p["pos"] as Vector2) - Vector2(0.5, 0.5)) * 2000.0, "label": String(p.get("label", "")), "kind": String(p.get("kind", "pin"))})
 	_map_canvas.near = _zoom_mode == ZOOM_LOCAL
-	_map_canvas.ground = _chart.get("ground", null)
+	_map_canvas.ground = _chart.get("ground_near" if _zoom_mode == ZOOM_LOCAL else "ground", null)
 	_map_canvas.places = _chart_places()
 	_map_canvas.hero = _chart.get("hero", {})
 	_map_canvas.goal = _chart.get("goal", {})
@@ -1009,6 +1010,8 @@ func _render_inspector() -> void:
 	var shdr := Label.new()
 	shdr.theme_type_variation = "SectionLabel"
 	shdr.text = "%s %s · %s" % [badge_sym, kind_s.to_upper(), status_s.to_upper()]
+	shdr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	shdr.custom_minimum_size = Vector2(80, 0)
 	_inspector_box.add_child(shdr)
 
 	var stitle := Label.new()

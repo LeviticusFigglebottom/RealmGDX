@@ -14,7 +14,7 @@ void fragment() {
 	vec2 q = s + (vec2(vnoise(s * 46.0), vnoise(s * 46.0 + 7.0)) - 0.5) * 0.02;
 	float seen = smoothstep(0.25, 0.75, texture(fog, fog_rect.xy + q * fog_rect.zw).r);
 	float off = max(max(-s.x, s.x - 1.0), max(-s.y, s.y - 1.0));
-	float a = off > 0.0 ? 1.0 : max((1.0 - seen) * hide, smoothstep(-0.075, -0.01, off + 0.075 * (vnoise(s * 13.0) - 0.5) + 0.03 * (vnoise(s * 41.0) - 0.5)));      // the sheet runs out softly
+	float a = off > 0.0 ? 1.0 : max((1.0 - seen) * hide, smoothstep(-0.14, -0.015, off + 0.13 * (vnoise(s * 9.0) - 0.5) + 0.05 * (vnoise(s * 31.0) - 0.5)));      // the sheet runs out softly
 	// The edge of the known, a little burnt.
 	c = mix(c, vec3(0.55, 0.40, 0.24), off > 0.0 ? 0.0 : 0.35 * smoothstep(0.0, 0.5, seen) * (1.0 - smoothstep(0.5, 1.0, seen)));
 	COLOR = vec4(c, a);

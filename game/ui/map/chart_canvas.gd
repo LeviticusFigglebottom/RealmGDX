@@ -443,7 +443,7 @@ func _draw_ways_out(sheet: Rect2) -> void:
 					from = (p - (e[1] as Vector2)).normalized()
 		if best == Vector2.INF:
 			continue
-		var p0 := to_canvas(best)
+		var p0 := to_canvas(best - from * r.size.x * 0.14)      # from where the sheet still has its full ink
 		var p2: Vector2 = w["at"]
 		var p1 := p0 + from * p0.distance_to(p2) * 0.5
 		var line := PackedVector2Array()
