@@ -220,3 +220,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 11:28 UTC: **press lane, batch 3: test_valley_site_dungeon_mount with the name mended is 23 of 24: SM12 finds no locked door to stand at (no level mounted then has a key lock); see RES_1223_112601_press12.md.**
 - heartbeat 2026-12-23 11:31 UTC (running: 111854_press11 test_z_belorgard_fit; 35 waiting)
 - 2026-12-23 11:34 UTC: GT4 takes 113127_lead-batch3a before everything (all twelve rows), then 113215_press13; 112601_press12 final (one row red, SM12).
+- 2026-12-23 11:38 UTC: 111854_press11 final, z_belorgard_fit green too (575 s).
