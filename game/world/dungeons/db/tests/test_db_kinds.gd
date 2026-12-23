@@ -9,6 +9,7 @@ extends SceneTree
 ##   K3 the mouth line names the kind and the band for every band; the entrance piece of a den stands smaller than a
 ##      deep delve's, and the waymarks grow with the band
 ##   K4 each new kind plans at tiers 1-6 over 30 seeds lint clean with its own purposes in its rooms
+##   K6 no boss's hall is laid out under 4.0 m high (25 kinds, tiers 1 to 6, the hand-made ones); F7 planted: one of 3.6 m
 ## Planted faults (each check fails on bad data): F1 a band without text, F2 a kind without a_name, F3 a den plan
 ## with 5 rooms (DEN_TOO_BIG), F4 a kind no region POI maps to, F5 a faction row naming a species that does not exist.
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_kinds.gd
@@ -44,6 +45,20 @@ static func region_kinds(TH: Dictionary) -> Dictionary:
 		for k: String in w.keys():
 			if float(w[k]) > 0.0:
 				out[k] = true
+	return out
+
+
+const BOSS_H_MIN := 4.0
+
+## How high each hall of a plan is, floor to roof, in metres, where a boss's pack stands.
+static func boss_halls(p: Dictionary) -> Array:
+	var out: Array = []
+	for pk: Dictionary in (p.get("occupants", {}) as Dictionary).get("packs", []):
+		if String(pk.get("role", "")) != "boss":
+			continue
+		var r: Dictionary = ((p.levels[int(pk.level)] as Dictionary).rooms as Dictionary).get(String(pk.room), {})
+		if not r.is_empty():
+			out.append(float((r.hi as Vector3i).y - int(r.floor_y)) / 16.0)
 	return out
 
 
@@ -207,6 +222,34 @@ func _run() -> void:
 			other += int(ruled != free and free != "dragon_roost")
 	_ok("K5", int(roosts[[1, true]]) == 0 and int(roosts[[4, true]]) > 0 and other == 0, "no dragon at tier 1 (%d of 400 lava tubes; tier 4: %d), no other site's kind moved (%d)" % [int(roosts[[1, true]]), int(roosts[[4, true]]), other])
 	_ok("F6", int(roosts[[1, false]]) > 0, "planted: without the rule %d of 400 tier 1 lava tubes hold a dragon" % int(roosts[[1, false]]))
+	# K6: no boss hall under 4.0 m, wherever a boss is planned
+	var low: Array = []
+	var halls := 0
+	var least := INF
+	for k6: String in (TH.kinds as Dictionary).keys():
+		for s6 in 8:
+			for t6 in range(1, 7):
+				var p6 := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "h%d" % s6, seed = 40 + s6 * 977, kind = k6, tier = t6, biome = "mixed_forest"}), knobs, RU, TH)
+				var h6 := boss_halls(p6)
+				halls += h6.size()
+				for h: float in h6:
+					least = minf(least, h)
+					if h < BOSS_H_MIN:
+						low.append("%s t%d %.2f m" % [k6, t6, h])
+	for pid: String in SitePreset.ids():
+		var pp6 := SitePreset.plan({site_id = pid, seed = 4242, preset = pid, biome = "mixed_forest"}, knobs, RU, TH)
+		for h: float in boss_halls(pp6):
+			halls += 1
+			least = minf(least, h)
+			if h < BOSS_H_MIN:
+				low.append("%s %.2f m" % [pid, h])
+	_ok("K6", halls > 1000 and low.is_empty() and BOSS_H_MIN == float((DbBossBook.rules().get("arena", {}) as Dictionary).get("boss_h_min_m", 0.0)) and DungeonSpace.BOSS_H == int(BOSS_H_MIN * 16.0),
+		"every boss hall is at least 4.0 m high (%d halls, 25 kinds, tiers 1 to 6; the lowest %.2f m)" % [halls, least], "" if low.is_empty() else "%d low: %s" % [low.size(), str(low.slice(0, 6))])
+	var sunk: Dictionary = SiteDungeonPlanner.plan(_forced("crypt", 5, 1, "den"), knobs, RU, TH).duplicate(true)
+	for L6: Dictionary in sunk.levels:
+		for r6: Dictionary in (L6.rooms as Dictionary).values():
+			r6["hi"] = Vector3i((r6.hi as Vector3i).x, int(r6.floor_y) + 58, (r6.hi as Vector3i).z)
+	_ok("F7", boss_halls(sunk).any(func(h: float) -> bool: return h < BOSS_H_MIN), "planted: the hag's old hall of 3.6 m is caught")
 	# planted faults
 	var T2: Dictionary = T.duplicate(true)
 	(T2.sizes as Dictionary).erase("delve")

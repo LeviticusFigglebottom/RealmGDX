@@ -748,6 +748,8 @@ class Lay extends RefCounted:
 			var ch := R.ir(ceil_rng)
 			if b.size.x * b.size.y > 1:
 				ch += 8
+			if String(r.role) == "boss":
+				ch = maxi(ch, DungeonSpace.BOSS_H)      # cloud DB: a great body stands to its full height in its hall
 			var fy := int(r.floor_y)
 			ch = mini(ch, size_y - 8 - fy)
 			r.c = Vector2i(cx, cz)

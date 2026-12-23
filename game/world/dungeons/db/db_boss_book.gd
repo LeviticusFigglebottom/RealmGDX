@@ -249,6 +249,22 @@ static func arena(built: Dictionary, room_id: String, reach: Dictionary, R: Dict
 		why = "" if ok else ("narrow" if across < need * 0.999 else ("low" if h < float(A.get("boss_h_min_m", 4.0)) * 0.999 else "cluttered"))}
 
 
+## What a creature's own file says of its body in a fight, metres at size 1: "reach" {plain, heavy, sweep}, how far each of
+## its blows is drawn from its middle; "needs" {high, half}, its tallest moment and its widest to a side. {} for a body whose
+## file says nothing, and while MonsterLook has no such word (it comes with the bosses' bodies).
+static var look: Object = null            # (tests put their own in)
+
+static func of_body(what: String, creature: String) -> Dictionary:
+	var src: Object = look if look != null else (MonsterLook as Object)
+	if creature == "" or src == null:
+		return {}
+	var known := src.has_method(StringName(what))
+	if src is GDScript:
+		known = (src as GDScript).get_script_method_list().any(func(m: Dictionary) -> bool: return String(m.name) == what)
+	var v: Variant = src.call(StringName(what), creature) if known else {}
+	return v if v is Dictionary else {}
+
+
 # ------------------------------------------------------------------ lint
 
 ## Every fault in the boss data `D` and its theme text `T` (empty = sound). `species`: the monster species ids that
