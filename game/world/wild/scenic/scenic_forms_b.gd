@@ -37,6 +37,11 @@ func h_sheet(at: Callable, nu: int, nv: int, paint: Callable, side := 1.0, kind 
 			h_face(ps[a], ps[d], ps[e], cs[a], cs[d], cs[e], side, kind, lit, both)
 
 
+## A Callable's answer as the vector it is (typed: worker threads compute with it).
+func h_v(q: Vector3) -> Vector3:
+	return q
+
+
 func h_face(a: Vector3, b: Vector3, d: Vector3, ca: Color, cb: Color, cd: Color, side := 1.0, kind := STONE, lit := false, both := false) -> void:
 	var nm := (b - a).cross(d - a) * side
 	if nm.length() < 1e-7:
@@ -662,7 +667,7 @@ func _the_waltz() -> void:
 	for i in 54:                                                               # the edge he wiped it back to
 		var a := TAU * (float(i) + rr(-0.5, 0.5)) / 54.0
 		var q := rr(0.05, 0.20)
-		mass(rim.call(a, rr(1.0, 1.10)) - fr * 0.05, Vector3(q * rr(1.0, 1.5), q * 1.1, q * 1.2), "snow", 0.35, 1.0, 0.0, 1.0, LEAF)
+		mass(h_v(rim.call(a, rr(1.0, 1.10))) - fr * 0.05, Vector3(q * rr(1.0, 1.5), q * 1.1, q * 1.2), "snow", 0.35, 1.0, 0.0, 1.0, LEAF)
 	h_dancers(ce - fr * 0.62 - up * 0.98, Vector3.RIGHT, up, fr)
 	for i in 64:                                                               # breath, going up round them in a turn
 		var t := float(i) / 64.0
@@ -753,7 +758,7 @@ func _cairn_of_names() -> void:
 		course += 1
 	mass(o + Vector3(0.0, HIGH - 0.35, 0), Vector3(0.34, 0.24, 0.3), "stone", 0.3, 1.0, 0.0, 1.0, STONE)
 	_block(o + Vector3(0.02, HIGH - 0.02, 0), Vector3(0.24, 0.42, 0.18), 0.4, "stone", 0.0, 0.06)
-	mass(o + Vector3(0.20, HIGH * 0.80, 0.80), Vector3(0.27, 0.21, 0.22), "salt", 0.22, 1.25, 0.0, 1.0, STONE)                                  # the white one
+	mass(o + Vector3(0.20, HIGH * 0.80, 1.0), Vector3(0.30, 0.23, 0.25), "salt", 0.22, 1.25, 0.0, 1.0, STONE)                                  # the white one
 	_solid(o + Vector3(0, 1.2, 0), Vector3(4.6, 2.6, 4.6))
 	_solid(o + Vector3(0, 1.0, 0), Vector3(4.6, 2.2, 4.6), PI * 0.25)
 	for i in 34:                                                               # those that did not stay up, and those not laid yet
@@ -1278,7 +1283,7 @@ func _needle_bridge() -> void:
 		for i in 35:
 			var t := lerpf(-0.10, 1.10, float(i) / 34.0)
 			var ph := TAU * (float(k) / 6.0 + t * 3.0)
-			ps.append(line.call(t) + Vector3(0, 0.20 * sin(ph), 0.62 * cos(ph)))
+			ps.append(h_v(line.call(t)) + Vector3(0, 0.20 * sin(ph), 0.62 * cos(ph)))
 			rs.append(lerpf(0.26, 0.15, sin(PI * clampf(t, 0.0, 1.0))) * (1.0 if posmod(k, 2) == 0 else 0.75))
 		limb(ps, rs, "bark" if posmod(k, 3) != 0 else "dead", 6, 0.3, 0.9)
 	for side: float in [-1.0, 1.0]:                                            # rails of the thinner roots, and what ties them in
@@ -1287,7 +1292,7 @@ func _needle_bridge() -> void:
 			var rs := PackedFloat32Array()
 			for i in 25:
 				var t := lerpf(-0.06, 1.06, float(i) / 24.0)
-				ps.append(line.call(t) + Vector3(0, 0.62 + 0.55 * float(lvl) + 0.06 * sin(t * 31.0 + side), side * (0.85 + 0.12 * float(lvl))))
+				ps.append(h_v(line.call(t)) + Vector3(0, 0.62 + 0.55 * float(lvl) + 0.06 * sin(t * 31.0 + side), side * (0.85 + 0.12 * float(lvl))))
 				rs.append(0.085 if lvl == 1 else 0.05)
 			limb(ps, rs, "bark", 5, 0.3, 0.5)
 		for i in 26:
@@ -1297,7 +1302,7 @@ func _needle_bridge() -> void:
 			bough(q + Vector3(0, 0.0, side * 0.6), q2 + Vector3(0, 1.18, side * 0.97), 0.045, 0.03, "bark", 4, 0.0, 2)
 	for i in 46:                                                               # rootlets and moss under it
 		var t := rr(0.02, 0.98)
-		var q: Vector3 = line.call(t) + Vector3(0, -0.2, rr(-0.6, 0.6))
+		var q: Vector3 = h_v(line.call(t)) + Vector3(0, -0.2, rr(-0.6, 0.6))
 		if posmod(i, 2) == 0:
 			var l := rr(0.8, 3.4)
 			bough(q, q + Vector3(rr(-0.15, 0.15), -l, rr(-0.1, 0.1)), 0.035, 0.008, "bark", 3, 0.0, 2)
@@ -1306,7 +1311,7 @@ func _needle_bridge() -> void:
 			leaf(q, Vector3(rr(-0.3, 0.3), -1, 0), rr(0.5, 1.0), 0.32, Vector3(0, 0.3, 1), col("moss", r(), 0.7), col("moss", r(), 1.1), 0.7)
 	for e in 2:                                                                # the figs at its ends, holding on with everything they have
 		var s := -1.0 if e == 0 else 1.0
-		var f: Vector3 = line.call(-0.07 if e == 0 else 1.07) + Vector3(0, 0.2, 0.6)
+		var f: Vector3 = h_v(line.call(-0.07 if e == 0 else 1.07)) + Vector3(0, 0.2, 0.6)
 		limb(PackedVector3Array([f - Vector3(0, 0.8, 0), f + Vector3(-0.2 * s, 1.4, 0.2), f + Vector3(-0.8 * s, 3.2, 0.3), f + Vector3(-1.1 * s, 4.6, 0.3)]), PackedFloat32Array([0.75, 0.50, 0.38, 0.15]), "bark", 8, 0.3, 0.6)
 		for k in 4:
 			var ang := 2.4 * float(k) + 0.6
@@ -1323,7 +1328,7 @@ func _needle_bridge() -> void:
 	var wed := PackedVector3Array()                                            # the wedding's garland, on the near rail
 	for i in 25:
 		var t := lerpf(0.24, 0.76, float(i) / 24.0)
-		wed.append(line.call(t) + Vector3(0, 1.12 - 0.30 * absf(sin(t * 24.0)), 1.03))
+		wed.append(h_v(line.call(t)) + Vector3(0, 1.12 - 0.30 * absf(sin(t * 24.0)), 1.03))
 	for i in 24:
 		mass(wed[i], Vector3(0.13, 0.12, 0.10), "poppy" if posmod(i, 3) != 0 else H_GOLD, 0.3, 1.1)
 		if posmod(i, 4) == 2:
@@ -1353,7 +1358,7 @@ func _river_goes_home() -> void:
 	var notch := func(a: float) -> float: return smoothstep(0.80, 0.90, -sin(a)) * 0.34
 	h_sheet(func(u: float, w: float) -> Vector3:                               # the shaft: polished at the lip, black below
 		var a := TAU * (u if u < 1.0 else 0.0)
-		var h: float = lip.call(a) - float(notch.call(a))
+		var h: float = float(lip.call(a)) - float(notch.call(a))
 		var d := RAD * (1.0 + 0.04 * sin(a * 3.0) + 0.02 * sin(a * 9.0))
 		if w < 0.3:
 			var q := w / 0.3 * PI * 0.5
@@ -1371,7 +1376,7 @@ func _river_goes_home() -> void:
 		var back := smoothstep(0.1, -0.9, sin(a))
 		var far := lerpf(4.6, 11.5, back) + 1.2 * absf(cos(a)) + 0.5 * h_noise(cos(a) * 3.0 + 9.0, sin(a) * 3.0 + 9.0)
 		var d := lerpf(RAD + 0.40, far, w)
-		var h: float = lip.call(a) - float(notch.call(a)) * 1.0
+		var h: float = float(lip.call(a)) - float(notch.call(a)) * 1.0
 		var x := cos(a) * d
 		var step := floorf(h_noise(x * 0.5 + 30.0, sin(a) * d * 0.5 + 30.0) * 4.0) * 0.10
 		var fall := pow(1.0 - w, 0.55 if back < 0.5 else 0.25) if w < 1.0 else 0.0
