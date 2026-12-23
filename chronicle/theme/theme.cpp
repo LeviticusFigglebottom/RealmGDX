@@ -129,6 +129,7 @@ std::string describe(const World& w, const Event& e) {
     case EK_PLAGUE: std::snprintf(b, sizeof b, "PLAGUE    pestilence in the province of %s", place_name(w.province(A(0)).name_seed).c_str()); break;
     case EK_DROUGHT: std::snprintf(b, sizeof b, "DROUGHT   the fields of %s wither", place_name(w.province(A(0)).name_seed).c_str()); break;
     case EK_FAMINE: std::snprintf(b, sizeof b, "FAMINE    hunger in %s%s", town(w, e.place).c_str(), e.causes[0] ? " (after the drought/plague)" : ""); break;
+    case EK_FEAST: std::snprintf(b, sizeof b, e.subkind == FEAST_RICH ? "FEAST     %s keeps the harvest feast with full tables" : "FEAST     %s keeps the harvest feast", town(w, e.place).c_str()); break;
     case EK_DEATH: std::snprintf(b, sizeof b, "DEATH     %s (%s) dies aged %lld at %s", person_name(w, A(0)).c_str(), role_name((TagId)e.payload[1]),
                                  (long long)e.payload[0], town(w, e.place).c_str()); break;
     case EK_FELL_IN_BATTLE: std::snprintf(b, sizeof b, "FALLEN    %s (%s) falls leading the host of %s", person_name(w, A(0)).c_str(),

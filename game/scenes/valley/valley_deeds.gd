@@ -83,6 +83,7 @@ func ensure() -> Object:
 	dialogue = Svc.new(store)
 	dialogue.coin_word = VoiceWords.unit(2)
 	dialogue.price_board_fn = Callable(self, &"dialogue_prices")   # lane M: the Prices topic reads the live board
+	dialogue.feast_fn = func() -> Dictionary: return TownFeast.at(session)      # cloud PR: a feast kept or looked forward to
 	dialogue.weather_fn = func() -> String:
 		var ws: Variant = session.get(&"weather_sim") if session != null else null
 		return String((ws as Object).call(&"get_snapshot").get("weather_state", "")) if ws is Object and ws != null else ""

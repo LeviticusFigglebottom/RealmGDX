@@ -780,10 +780,36 @@ void intent_demography(Ctx& c) {
     if (t != s.tier) c.emit(OP_SET_TIER, s.id, t);
 }
 
+// ---------------------------------------------------------------- the harvest feast
+// Once a year every town that can feed itself keeps a feast (kFeastDay): a rich one where the stores are full and the
+// town does well, a plain one else. None in a famine, under siege or while the town burns. No draw: the year decides.
+void intent_feast(Ctx& c) {
+    const World& w = c.w;
+    const Settlement& s = w.settlement(c.issuer);
+    if ((s.flags & SF_FAMINE) || s.food_security < kFeastFood || s.fire_active) return;
+    if (s.besieger && (w.party(s.besieger).flags & PTF_ALIVE) && w.party(s.besieger).goal == s.id) return;
+    const bool rich = s.stock[GOOD_STAPLE] + s.stock[GOOD_FARE] >= fxl_from_int(s.population) * kFeastPlenty && s.prosperity >= F(60, 100);
+    c.emit(OP_FEAST, s.id, rich ? FEAST_RICH : FEAST_PLAIN);
+}
+
 // ---------------------------------------------------------------- appliers
 bool apply_people(World& w, const Command& c, const i64* ext) {
     (void)ext;
     switch (c.op) {
+    case OP_FEAST: {
+        // The town eats a day's food over (a rich one two and the best of its cloth and wine) and is easier for it.
+        Settlement& s = w.settlement(c.target);
+        const bool rich = c.a[0] == FEAST_RICH;
+        const fxl over = fxl_from_int(s.population) * (rich ? 2 : 1);
+        const fxl fare = fxl_min(s.stock[GOOD_FARE], over / 2);
+        s.stock[GOOD_FARE] -= fare;
+        s.stock[GOOD_STAPLE] -= fxl_min(s.stock[GOOD_STAPLE], over - fare);
+        if (rich) s.stock[GOOD_LUXURY] -= s.stock[GOOD_LUXURY] / 20;
+        s.unrest = fx_max(0, fx_sub(s.unrest, rich ? F(6, 100) : F(3, 100)));
+        w.emit(EK_FEAST, s.id, {{s.id, AR_BENEFICIARY}}, 0, 0, FX_ONE, rich ? F(12, 100) : F(5, 100), (i64)s.population);
+        w.events.back().subkind = (TagId)c.a[0];
+        return true;
+    }
     case OP_MARRY: {
         EntityId a = c.issuer, b = c.target;
         if (!alive(w, a) || !alive(w, b) || a == b) return true;

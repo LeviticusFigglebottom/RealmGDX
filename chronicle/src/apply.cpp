@@ -215,6 +215,7 @@ static void roof_freed(World& w, EntityId sid) {
 
 void apply_command(World& w, const Command& c, const i64* ext) {
     if (c.op == OP_LEAGUE) { apply_league(w, c); return; }
+    if (c.op == OP_FEAST) { apply_people(w, c, ext); return; }
     if (c.op == OP_DEBUG_HOST) {                                  // test setup only (Chronicle.debug_set_host_troops)
         if (c.target && id_type(c.target) == T_PARTY && id_index(c.target) < w.parties.size()) {
             Party& p = w.party(c.target);

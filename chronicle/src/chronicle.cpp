@@ -1175,6 +1175,11 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
             run_pass(lm, intent_lair_month, SYS_LAIR_MONTH);
         }
     }
+    if (day && w.P.economy_living && day_of_year(t) == kFeastDay) {         // the harvest feast, town by town
+        ids.clear();
+        for (auto& s : w.settlements) if (s.households.size() >= kFeastHouses) ids.push_back(s.id);
+        run_pass(ids, intent_feast, SYS_INJECTOR);
+    }
     // P6 World.WeeklySliced: notables whose slot is this hour of the week.
     // On non-monthly, non-decade days with no fires/reactions/lairs, batch hour 0 together with hours 1..K-1.
     if (!w.notable_slot_meta.empty()) {

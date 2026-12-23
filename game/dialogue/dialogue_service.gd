@@ -44,6 +44,8 @@ var coin_word := "crowns"
 var price_board_fn: Callable = Callable()
 ## The weather people see over their heads: Callable() -> String (a WeatherClimateSim state). Unset: `overrides`, else clear.
 var weather_fn: Callable = Callable()
+## () -> Dictionary: the feast the town keeps today or speaks of beforehand (TownFeast.at), the `feast` scope of a line.
+var feast_fn: Callable = Callable()
 ## The simulator's states in the words small talk asks for.
 const SKY := {"overcast": "cloudy", "thunderstorm": "storm", "blizzard": "snow", "heatwave": "heat"}
 ## Cloud SK: the skill book whose charm perks act on talk (set by the walked valley's presence hooks; null at the
@@ -120,9 +122,12 @@ func _seed(npc: int, topic: String, ev: int = 0, k: int = 0) -> int:
 func overrides_for(player_id: int) -> Dictionary:
 	var pk: Dictionary = player_knobs.get(player_id, {})
 	var sky := String(weather_fn.call()) if weather_fn.is_valid() else ""
-	if pk.is_empty() and sky == "":
+	var feast: Dictionary = feast_fn.call() if feast_fn.is_valid() else {}
+	if pk.is_empty() and sky == "" and feast.is_empty():
 		return overrides
 	var o := overrides.duplicate()
+	if not feast.is_empty():
+		o["feast"] = feast
 	if sky != "":
 		o["weather"] = String(SKY.get(sky, sky))
 	if pk.is_empty():
@@ -229,6 +234,11 @@ func _open(player_id: int, npc: int) -> Dictionary:
 				var dd := Town.player_deed(store, npc, player_id, {"reason": String(tl.reason)})
 				if int(dd.get("event", 0)) != 0:
 					mem.mark_told(npc, int(dd.event))
+	# A feast today or in the next days is on every other tongue (cloud PR; never to a face they cannot stand).
+	var feast: Dictionary = c.get("feast", {}) as Dictionary
+	if not hostile and not world_first and not feast.is_empty() and (_seed(npc, "feast_word") & 1) == 0:
+		var what := "none.%s" % String(feast.why) if String(feast.kept) == "none" else ("soon" if String(feast.near) == "soon" else String(feast.kept))
+		_line(lines, npc, _say(c, "feast.%s" % what, _seed(npc, "feast_line"), player_id, {"quirk_tics": false, "address": false}), "town")
 	# At most one deed hook (DIALOGUE §6 mention rules).
 	if not hostile:
 		var hook := _deed_hook(player_id, npc, c)

@@ -137,7 +137,11 @@ enum Op : u16 {
     // Journaled host/system setup for tests (cloud U, Chronicle.debug_set_host_troops): target = an army, a0 = its
     // troops. Never emitted by the simulation; a save's journal replays it like debug_ignite's OP_FIRE_IGNITE.
     OP_DEBUG_HOST,
+    // The yearly feast of a town (economy.model=living, sys_people.cpp intent_feast): target = the town, a0 = FeastKind.
+    OP_FEAST,
 };
+// EK_FEAST.subkind: how a town kept its harvest feast; a town that could keep none has no event that year. APPEND-ONLY.
+enum FeastKind : u8 { FEAST_PLAIN = 1, FEAST_RICH = 2 };
 // OP_P_TAX outcomes (a1) and rejections (diagnostics reason = 300 + code). APPEND-ONLY.
 enum TaxOutcome : u8 { TAX_PAID = 0, TAX_PLEADED = 1, TAX_REFUSED = 2, TAX_OUTCOME_COUNT };
 enum TaxReject : u8 { TR_OK = 0, TR_NO_ACTOR = 1, TR_BAD_REALM = 2, TR_BAD_OUTCOME = 3, TR_BAD_AMOUNT = 4, TR_BAD_SETTLEMENT = 5, TR_COUNT };
