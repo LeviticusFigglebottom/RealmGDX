@@ -1163,6 +1163,57 @@ func _pose(pose: Dictionary) -> void:
 	# A buckler is held in the fist, not strapped: the animator guards with it differently (next frame on).
 	var off := rig.held(&"weapon_l")
 	anim.buckler = off != null and String(off.get_meta(&"shield_kind", "")) == "buckler"
+	if not _edge_planning:
+		_earth(pose)
+
+
+const EARTH_IN_M := 0.03             # so far the steel goes into the ground
+const EARTH_FREE := 0.45             # held till this share of the recovery, then drawn out over the rest
+var _earth_pose := {}
+var _earth_was := {}
+
+
+## A blow led down to what lies low ends on the ground when the haft is too long for any bow (a held spear, a Dane axe): the
+## steel strikes the earth and sticks there while the blow is spent, and he draws it out as he recovers. What it met on the
+## way down it has struck. Says `earth_struck` {point} once.
+func _earth(pose: Dictionary) -> void:
+	if anim == null or anim.strike_low <= 0.0 or not fsm.is_attack() or weapon == null or fsm.state == ActionFSM.State.WINDUP:
+		_earth_pose = {}
+		_earth_was = pose
+		return
+	if _earth_pose.is_empty():
+		if _steel_y() >= -EARTH_IN_M:
+			_earth_was = pose
+			return
+		var lo := 0.0
+		var hi := 1.0
+		for i in 5:
+			var mid := (lo + hi) * 0.5
+			rig.set_pose(RigAnimator._lerp_pose(_earth_was, pose, mid))
+			if _steel_y() >= -EARTH_IN_M:
+				lo = mid
+			else:
+				hi = mid
+		_earth_pose = RigAnimator._lerp_pose(_earth_was, pose, lo)
+		rig.set_pose(_earth_pose)
+		var seg := _segment()
+		var tip: Vector3 = seg[0] if (seg[0] as Vector3).y < (seg[1] as Vector3).y else seg[1]
+		emit_anim_event(&"earth_struck", {point = tip, heavy = fsm.heavy})
+		return
+	var c := style.clip(fsm.clip)
+	var a1 := float((c.active as Array)[1])
+	var u := (fsm.clip_t - a1) / maxf(float(c.length) - a1, 0.001)
+	var out := smoothstep(EARTH_FREE, 1.0, u)
+	rig.set_pose(RigAnimator._lerp_pose(_earth_pose, pose, out))
+	while out > 0.01 and _steel_y() < -EARTH_IN_M - 0.005:      # (drawn out, never through)
+		out *= 0.7
+		rig.set_pose(RigAnimator._lerp_pose(_earth_pose, pose, out if out > 0.01 else 0.0))
+
+
+func _steel_y() -> float:
+	var seg := _segment()
+	return minf((seg[0] as Vector3).y, (seg[1] as Vector3).y) - global_position.y if seg.size() >= 2 else INF
+
 
 ## Which gear leads with one edge, either or none, which round hafts roll in the hands (a wrist cannot follow a cut through a
 ## quarter turn and more; the fingers let a round haft through) and which hammers land heavy blows with the beak: GearHolds.

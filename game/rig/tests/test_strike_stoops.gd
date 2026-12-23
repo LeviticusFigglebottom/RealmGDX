@@ -32,7 +32,7 @@ func _initialize() -> void:
 
 ## One swing at a body `tall` m high: {tip: the lowest the steel comes in the strike, gap: to a rat at arm's length, feet, path, after}
 func _swing(a: RigActor, dir: StringName, heavy: bool, tall: float, stand: float) -> Dictionary:
-	var out := {tip = INF, gap = INF, feet = INF, high = -INF, path = PackedVector3Array(), after = 0.0}
+	var out := {tip = INF, gap = INF, feet = INF, high = -INF, path = PackedVector3Array(), after = 0.0, low = INF, jump = 0.0, last = INF}
 	a.strike_height = func() -> float: return tall
 	a.vitals.reset()
 	for i in 40:
@@ -45,6 +45,11 @@ func _swing(a: RigActor, dir: StringName, heavy: bool, tall: float, stand: float
 		for f: StringName in [&"foot_l", &"foot_r"]:
 			var y := (a.rig.bones[f] as Node3D).global_position.y
 			out.feet = minf(float(out.feet), y)
+		var now := a._steel_y()
+		if a.fsm.state != ActionFSM.State.WINDUP:
+			out.low = minf(float(out.low), now)
+			out.jump = maxf(float(out.jump), absf(now - float(out.last)) if is_finite(float(out.last)) else 0.0) if a.fsm.state == ActionFSM.State.RECOVER else 0.0
+		out.last = now
 		if a.fsm.state != ActionFSM.State.ACTIVE:
 			continue
 		var seg := a.weapon_segment()
@@ -78,6 +83,7 @@ func _run() -> void:
 	var wide: Array[String] = []
 	var other: Array[String] = []
 	var bent: Array[String] = []
+	var jerk: Array[String] = []
 	var over := 0
 	for arch: String in ARCHS:
 		var mat := StandardMaterial3D.new()
@@ -101,8 +107,10 @@ func _run() -> void:
 				print("    %s: lowest %.2f m at a man, %.2f at a rat; the rat's body %.2f and %.2f m off; feet %.2f and %.2f" % [who, man.tip, rat.tip, man.gap, rat.gap, man.feet, rat.feet])
 				if float(rat.tip) > minf(float(man.tip) - 0.2, 0.55) and float(man.tip) > 0.3:
 					high.append("%s %.2f" % [who, rat.tip])
-				if float(rat.tip) < -0.03:
-					deep.append("%s %.2f" % [who, rat.tip])
+				if float(rat.low) < -0.05:
+					deep.append("%s %.2f" % [who, rat.low])
+				if float(rat.jump) > 0.2:
+					jerk.append("%s %.2f" % [who, rat.jump])
 				if absf(float(rat.feet) - float(man.feet)) > FEET_M:
 					feet.append("%s %.2f" % [who, float(rat.feet) - float(man.feet)])
 				if float(rat.gap) > TOUCH_M:
@@ -116,6 +124,7 @@ func _run() -> void:
 		a.free()
 	_ok("ST1", high.is_empty(), "%d blows go down to a rat %s" % [n, ", ".join(high)])
 	_ok("ST2", deep.is_empty() and feet.is_empty(), "none into the ground %s, the feet stay %s" % [", ".join(deep), ", ".join(feet)])
+	_ok("ST5", jerk.is_empty(), "stuck in the earth it is drawn out, never in a jump of 20 cm in a tick %s" % ", ".join(jerk))
 	_ok("ST3", wide.is_empty(), "each passes within %.0f cm of the rat itself %s" % [TOUCH_M * 100.0, ", ".join(wide)])
 	_ok("ST4", other.is_empty() and bent.is_empty(), "a blow at a man is what it was %s, and he stands up again %s" % [", ".join(other), ", ".join(bent)])
 	_ok("STP", over > n / 2, "planted: not told, %d of %d pass over the rat" % [over, n])
