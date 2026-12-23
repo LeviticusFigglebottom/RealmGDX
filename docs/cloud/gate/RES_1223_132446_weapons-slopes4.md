@@ -1,7 +1,7 @@
 # RES 1223_132446_weapons-slopes4
-- **in work, 5 to go**, GT7, 2026-12-23 13:37 UTC. claude/prod-slopes-keep 5f029402e, the named suites.
+- **in work, 2 to go**, GT7, 2026-12-23 13:39 UTC. claude/prod-slopes-keep 5f029402e, the named suites.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **4 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 4 suites.
+- **7 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 6 suites.
 
 ## Red
 - `test_valley_mounts` rc 2, 332 s, 0 SCRIPT ERROR, peak 3298 MB, 2 beside at start
@@ -18,4 +18,4 @@
     - the base pc-one-batch2 9f1d60db6: still to run
 
 ## Green (seconds)
-test_n_home_e2e 270 (orphans/leak lines), test_n_home_unit 38, test_m_council_save 46, test_w_ledger_land 232 (orphans/leak lines)
+test_n_home_e2e 270 (orphans/leak lines), test_n_home_unit 38, test_m_council_save 46, test_w_ledger_land 232 (orphans/leak lines), test_fix_companions 296 (orphans/leak lines), test_life_companions 306 (orphans/leak lines), test_save_released_formats 50
