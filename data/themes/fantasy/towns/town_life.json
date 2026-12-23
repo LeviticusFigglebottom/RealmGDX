@@ -33,11 +33,10 @@
  "frontage_roles": ["home"],
  "frontage_roles_doc": "Generated towns (the settlement planner's records) build homes in their culture's own house types (a stilt house, a naust, a hold house): when no frontage type is free, a kind that may take a frontage takes a building of one of these roles, so a shop stands in a house the planner laid. Belorgard and tests' synthetic towns carry no roles.",
  "visitors": {
-  "doc": "Traders from away on Belorgard's market day (TownVisitors): `per_market` of `order`, drawn by the week; each is a file visitors/<id>.json of a kind's shape. `at`: metres from the landmark, the first free ones are taken. Named on the town's cards and by the dusk bell from `eve_from` o'clock the day before.",
+  "doc": "Traders from away on Belorgard's market day (TownVisitors): `per_market` of `order`, drawn by the week; each is a file visitors/<id>.json of a kind's shape. `at`: metres from the middle of the market square (of its stalls' fronts), the first free ones are taken; a stall has its back to the middle. Named on the town's cards and by the dusk bell from `eve_from` o'clock the day before.",
   "order": ["pepper_pedlar", "ribbon_glass", "map_seller", "southern_fruit", "bird_whistles"],
   "per_market": 3,
-  "landmark": "market_cross",
-  "at": [[-6.5, 3.5], [0.5, 7.5], [-5.5, -5.0], [5.5, 6.0], [2.0, -7.0], [-9.5, 0.0], [9.0, 5.0], [-3.0, 10.5], [-10.0, 6.5], [7.0, -8.0], [-10.0, -7.0], [0.0, 13.5], [12.5, 1.0], [-13.5, 2.0], [0.0, -12.5]],
+  "at": [[0.0, 7.0], [6.1, -3.5], [-6.1, -3.5], [3.5, 6.1], [3.5, -6.1], [-7.0, -0.0], [6.1, 3.5], [0.0, -7.0], [-6.1, 3.5], [7.0, 0.0], [-3.5, -6.1], [-3.5, 6.1], [2.3, 8.7], [6.4, -6.4], [-8.7, -2.3], [6.4, 6.4], [2.3, -8.7], [-8.7, 2.3], [8.7, 2.3], [-2.3, -8.7], [-6.4, 6.4], [8.7, -2.3], [-6.4, -6.4], [-2.3, 8.7], [0.0, 11.0], [9.5, -5.5], [-9.5, -5.5], [5.5, 9.5], [5.5, -9.5], [-11.0, -0.0], [9.5, 5.5], [0.0, -11.0], [-9.5, 5.5], [11.0, 0.0], [-5.5, -9.5], [-5.5, 9.5]],
   "gap_m": 4.0,
   "up_from": 6,
   "down_from": 18,

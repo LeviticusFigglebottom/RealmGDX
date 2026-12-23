@@ -16,6 +16,7 @@ const NODE := "TownVisitors"
 
 var _spots: Array = []          # Vector3, the free places round the cross
 var _spots_key := ""
+var _centre := Vector3.ZERO     # the middle of the market square
 var _cache_key := ""
 var _cache: Array = []
 var _drawn := ""
@@ -88,30 +89,48 @@ func today(tl: Object, lv: Node) -> Array:
 	return on_day(tl, lv, TownLife.today(lv))
 
 
-## Where a stall can stand: the first of the data's offsets from the cross that no wall, stall or door takes, and apart
+## The fronts of the market's own stalls (the AI's place anchors), and the middle of the square they stand round.
+static func _fronts(lv: Node) -> Array:
+	var ai: Variant = lv.get(&"ai_director")
+	var places: Variant = (ai as Object).get(&"places") if ai is Object and is_instance_valid(ai) else null
+	var out: Array = []
+	if places is Object and bool((places as Object).call(&"has_anchor", "market", "stall_front")):
+		var w: Object = lv.get(&"world")
+		for i in int((places as Object).call(&"anchor_count", "market", "stall_front")):
+			var f: Vector2 = (places as Object).call(&"anchor", "market", "stall_front", i)
+			out.append(Vector3(f.x, float(w.call(&"ground_y_at", f.x, f.y)) if w != null and w.has_method(&"ground_y_at") else 0.0, f.y))
+	return out
+
+
+static func _middle(fronts: Array) -> Vector3:
+	var c := Vector3.ZERO
+	for f: Vector3 in fronts:
+		c += f / float(fronts.size())
+	return c
+
+
+## Where a stall can stand: the first of the data's offsets from the square's middle that no wall, stall or door takes, and apart
 ## from one another. The same for a journey: the town's boxes do not move.
 func spots(tl: Object, lv: Node) -> Array:
-	var w: Object = lv.get(&"world")
-	var lm: Dictionary = w.call(&"get_landmarks") as Dictionary if w != null and w.has_method(&"get_landmarks") else {}
-	var c: Variant = lm.get(String(cfg().get("landmark", "")), null)
-	if not (c is Vector3):
-		return []
 	var ai: Variant = lv.get(&"ai_director")
-	var nav: Variant = (ai as Object).get(&"nav") if ai is Object and is_instance_valid(ai) else null
-	var key := "%s:%s" % [c, nav != null]
+	if not (ai is Object) or not is_instance_valid(ai):
+		return []
+	var nav: Variant = (ai as Object).get(&"nav")
+	var key := "%d:%s" % [(ai as Object).get_instance_id(), nav != null]
 	if key == _spots_key:
 		return _spots
+	var fronts := _fronts(lv)
+	if fronts.is_empty():
+		return []
 	_spots_key = key
 	_spots = []
+	var c := _middle(fronts)
+	_centre = c
 	var taken: Array = ((tl.call(&"valley_town", lv) as Dictionary).get("places", []) as Array).map(func(p: Dictionary) -> Vector3: return p["pos"])
-	var places: Object = lv.get(&"places")
-	if places != null and places.has_method(&"has_anchor") and bool(places.call(&"has_anchor", "market", "stall_front")):
-		for i in int(places.call(&"anchor_count", "market", "stall_front")):
-			var f: Vector2 = places.call(&"anchor", "market", "stall_front", i)
-			taken.append(Vector3(f.x, 0.0, f.y))
+	taken.append_array(fronts)
 	var gap := float(cfg().get("gap_m", 4.0))
 	for o: Array in (cfg().get("at", []) as Array):
-		var p := (c as Vector3) + Vector3(float(o[0]), 0.0, float(o[1]))
+		var p := c + Vector3(float(o[0]), 0.0, float(o[1]))
 		var near := func(q: Vector3) -> bool: return Vector2(q.x - p.x, q.z - p.z).length() < gap
 		if (nav != null and int((nav as Object).call(&"box_index_at", Vector2(p.x, p.z), 1.5)) >= 0) or taken.any(near) or _spots.any(near):
 			continue
@@ -152,10 +171,10 @@ func tick(tl: Object, lv: Node, _dt: float) -> void:
 	if here.is_empty():
 		return
 	var h := StandIns.make(lv, NODE)
-	var c: Vector3 = (lv.get(&"world").call(&"get_landmarks") as Dictionary)[String(cfg()["landmark"])]
+	var c := _centre
 	for b: Dictionary in here:
 		var at := StandIns.low_ground(lv.get(&"world"), b["pos"], 0.6)
-		var out := Vector3(c.x - at.x, 0.0, c.z - at.z).normalized()      # the stall looks at the cross; its keeper behind it
+		var out := Vector3(at.x - c.x, 0.0, at.z - c.z).normalized()      # its back to the middle, the walk before it
 		var yaw := atan2(out.x, out.z)
 		var side := Vector3(out.z, 0.0, -out.x)
 		look[String(b["kind"])] = {"pos": at, "yaw": yaw}
