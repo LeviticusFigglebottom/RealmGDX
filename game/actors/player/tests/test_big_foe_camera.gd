@@ -195,6 +195,8 @@ func _run() -> void:
 		var names: Array = [worn] if worn != "" and CreatureLibrary.has(worn) else (b.get("bodies", []) as Array)
 		if String(b.id) == "vault_warden":
 			names = ["vault_warden", "vault_warden_bare"]
+		if CreatureLibrary.has("boss_%s" % b.id) and not names.has("boss_%s" % b.id):        # his own figure, also where no row names it yet
+			names = names + ["boss_%s" % b.id]
 		for n: String in names:
 			var c := DungeonBestiary.creature_of(n)
 			if CreatureLibrary.has(c):

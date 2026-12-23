@@ -16,7 +16,7 @@ extends SceneTree
 ## Run: godot --headless --path game --script res://creatures/tests/test_creatures.gd
 
 const S := 1.0 / 16.0
-const OFF_GROUND := [&"swim", &"dive", &"climb", &"cling", &"takeoff", &"swing", &"hang"]      # in the water, on a trunk, under a branch
+const OFF_GROUND := [&"swim", &"dive", &"climb", &"cling", &"takeoff", &"swing", &"hang", &"float"]      # in the water, on a trunk, under a branch
 const FLOOR_M := 0.035            # what may press into the turf: a belly, a rooting snout, a grazing muzzle
 
 var _passed := 0

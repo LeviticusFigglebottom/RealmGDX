@@ -297,7 +297,12 @@ class Mesh:
                         uv.append(quv[j])
                         bk.append((qb[j], kind))
                     ix += [(base, base + 1, base + 2), (base, base + 2, base + 3)]
-        return {"v": np.array(vs, np.float32), "n": np.array(ns, np.float32), "uv": np.array(uv, np.float32), "bk": np.array(bk, np.float32), "i": np.array(ix, int)}
+        # each face wound to its rest normal, as creature_mesh.gd does it: preview.py takes its front from its corners then
+        ix = np.array(ix, int).reshape(-1, 3)
+        rest = np.array(vs, float) + np.array([self.bones[b][2] for b, _ in bk], float) * S
+        turn = np.einsum("ij,ij->i", np.cross(rest[ix[:, 1]] - rest[ix[:, 0]], rest[ix[:, 2]] - rest[ix[:, 0]]), np.array(ns, float)[ix[:, 0]]) < 0
+        ix[turn] = ix[turn][:, ::-1]
+        return {"wound": True, "v": np.array(vs, np.float32), "n": np.array(ns, np.float32), "uv": np.array(uv, np.float32), "bk": np.array(bk, np.float32), "i": ix}
 
 
 # ---------------------------------------------------------------- paint
