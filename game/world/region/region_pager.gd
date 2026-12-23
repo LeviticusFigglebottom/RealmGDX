@@ -976,12 +976,12 @@ func _want_sites(focus: Array[Vector3]) -> void:
 		best.task = WorkerThreadPool.add_task(_site_task.bind(best, mat, glow), false, "region site")
 	if visuals:
 		_want_far_sites()
-		if _pack_task >= 0 and WorkerThreadPool.is_task_completed(_pack_task):
-			WorkerThreadPool.wait_for_task_completion(_pack_task)
-			_pack_task = -1
-		if _pack_task < 0 and Time.get_ticks_msec() - _packed_at > PACK_EVERY_MS:
-			_packed_at = Time.get_ticks_msec()
-			_pack_task = WorkerThreadPool.add_task(sites_kit.pack_idle.bind(PACK_IDLE_MS), false, "region pack surfaces")
+	if _pack_task >= 0 and WorkerThreadPool.is_task_completed(_pack_task):
+		WorkerThreadPool.wait_for_task_completion(_pack_task)
+		_pack_task = -1
+	if _pack_task < 0 and Time.get_ticks_msec() - _packed_at > PACK_EVERY_MS:
+		_packed_at = Time.get_ticks_msec()
+		_pack_task = WorkerThreadPool.add_task(sites_kit.pack_idle.bind(PACK_IDLE_MS), false, "region pack surfaces")
 
 
 ## The block's roadside (RegionRoadside.build_block): its merged props and labels under the root (shown with the
@@ -1567,7 +1567,7 @@ func _grade_ways(col: PackedFloat32Array, f: RegionPageField, at: Vector2i) -> v
 	for tj in range(maxi((g0.y * 2 - 8) >> 8, 0), mini((g0.y * 2 + 520) >> 8, tiles - 1) + 1):
 		for ti in range(maxi((g0.x * 2 - 8) >> 8, 0), mini((g0.x * 2 + 520) >> 8, tiles - 1) + 1):
 			var flags: PackedByteArray = f.tiles_r[tj * tiles + ti]
-			if flags.find(1) >= 0:
+			if flags.find(F.LIES_WAY) >= 0:
 				near = true
 	if not near:
 		return
@@ -1579,7 +1579,7 @@ func _grade_ways(col: PackedFloat32Array, f: RegionPageField, at: Vector2i) -> v
 		for i in w:
 			var ci := (g0.x + i - WAY_R) * 2
 			var cj := (g0.y + j - WAY_R) * 2
-			if f.cell_r(ci, cj) != 0 and f.cell_r(ci - 1, cj - 1) != 0 and f.cell_r(ci, cj - 1) != 0 and f.cell_r(ci - 1, cj) != 0:
+			if f.cell_r(ci, cj) == F.LIES_WAY and f.cell_r(ci - 1, cj - 1) == F.LIES_WAY and f.cell_r(ci, cj - 1) == F.LIES_WAY and f.cell_r(ci - 1, cj) == F.LIES_WAY:
 				on[j * w + i] = 1
 				any = true
 	if not any:
