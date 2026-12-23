@@ -733,6 +733,10 @@ $godotSuites = @(
     @{ Name = "test_dg_ways_siege_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_ways_siege_e2e.gd" }
     # lane DG ways: the unburied man, a mound robbed and mended, the leaning cairn, his own cache, a ditch and a trench, from New Journey (~5 min).
     @{ Name = "test_dg_ways_ground_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_ways_ground_e2e.gd" }
+    # lane DG ways: the wall of a cell underground dug through on real generated gaols: the rule (no key skipped), presses, walk and paths, save, main-thread ms (~4 min).
+    @{ Name = "test_dg_ways_below"; Script = "res://scenes/valley/dg/tests/test_dg_ways_below.gd" }
+    # lane DG ways: in the walked valley down the region's own mine: the fallen gallery with pick, spade and hands from both sides, saved and loaded; and out of a gaol's cell (~5 min).
+    @{ Name = "test_dg_ways_below_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_ways_below_e2e.gd" }
 )
 
 if ($Profile -eq "full") {

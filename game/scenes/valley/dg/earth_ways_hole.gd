@@ -14,12 +14,14 @@ extends RefCounted
 ## Kept as a tag `hole:<room>` in SiteDungeonSave's `moment` set, by their bus command. How far a hole is that is not
 ## through yet is not kept. Nobody is shut in: with no open way out of the cell, bare hands do it too, slowly.
 
+const S := 1.0 / 16.0
 const ID := "moment:hole:"
 const TAG := "hole:"
 const POINT := "d|"                      # our point ids in ValleySiteDungeons: d|<room>
 const HALF := 10                         # voxels: the hole is a tight crawl, 20 wide and 34 high (DungeonSpace.CRAWL_*)
 const HIGH := 34
 const ROOM := 10                         # clear floor before and behind it
+const RECESS := 34                       # a cell may be a cross: its wall may stand this far within its box
 const PIECE := 6                         # it is cut in pieces this long, each a little wider or higher than it need be
 const STAGES := 4                        # the wall gives way in so many goes
 
@@ -51,6 +53,7 @@ static func lay(built: Dictionary, plan: Dictionary, level: int, opened: Array, 
 		var b := _best(built, plan, level, id)
 		if not b.is_empty():
 			laid.append(b)
+	built["holes"] = laid                        # (the walk reads the ground along them, dug or not)
 	for b2: Dictionary in laid:
 		if opened.has(String(b2.id)):
 			_cut(built, b2, 1.0)
@@ -109,24 +112,23 @@ static func _best(built: Dictionary, plan: Dictionary, level: int, id: String) -
 			if foot.x < 0:
 				continue
 			var tries: Array[Dictionary] = []
+			tries.append(_bore(vol, foot, out, int(EarthWays.num("hole", "on_max")), foot, out, 0))
 			if closes:
-				for d in range(HALF + 6, HALF + 27, 4):
+				for d in range(HALF + 6, HALF + 54, 4):
 					var corner := foot + out * d
 					if not _rock(vol, foot, out, d + HALF):
 						break
 					for s: Vector3i in [side, -side] as Array[Vector3i]:
 						tries.append(_bore(vol, corner, s, int(EarthWays.num("hole", "round_max")) - d, foot, out, d))
-			else:
-				tries.append(_bore(vol, foot, out, int(EarthWays.num("hole", "on_max")), foot, out, 0))
 			for g: Dictionary in tries:
 				if g.is_empty():
 					continue
 				var to := _whose(built, plan, level, o, (g.path as Array)[-1] as Vector3i, id)
-				if to == "" or to == id or (not closes and beside.has(to)):
+				if to == "" or to == id or (beside.has(to) and not bool(g.round)):
 					continue
 				if not judged.has(to):
 					judged[to] = (0 if bool(verdict(plan, inside, id, to).ok) else 2000) + (0 if bool(verdict(plan, leaving, id, to).ok) else 1000)
-				var r := int(g.deep) + int(judged[to])
+				var r := int(g.deep) + int(judged[to]) + (0 if bool(g.round) or not closes else 400)
 				if r < rank and not _by_a_door(built, o, g):
 					rank = r
 					best = g
@@ -176,10 +178,10 @@ static func _beside(plan: Dictionary, level: int, id: String) -> Dictionary:
 ## before it, or it is a doorway.
 static func _foot(vol: VoxelVolume, base: Vector3i, out: Vector3i) -> Vector3i:
 	var side := Vector3i(absi(out.z), 0, absi(out.x))
-	var k := -ROOM - 6
+	var k := -RECESS - ROOM
 	while k <= 12 and _clear(vol, base + out * k, side):
 		k += 1
-	return base + out * k if k >= -6 and k <= 12 else Vector3i(-1, -1, -1)
+	return base + out * k if k >= -RECESS and k <= 12 else Vector3i(-1, -1, -1)
 
 
 ## The stone from `from` along `dir` is whole for `n` voxels, a hole's width and height of it.
@@ -230,7 +232,7 @@ static func _bore(vol: VoxelVolume, from: Vector3i, dir: Vector3i, most: int, fo
 	_pieces(boxes, Vector3i(from.x, fy, from.z) + dir * (HALF if turn > 0 else 0), dir, end - (HALF if turn > 0 else 0))
 	for i2 in range(0 if turn > 0 else -4, end + 9, 4):
 		path.append(from + dir * i2)
-	return {path = path, boxes = boxes, deep = end + turn}
+	return {path = path, boxes = boxes, deep = end + turn, round = turn > 0}
 
 
 static func _pieces(boxes: Array, from: Vector3i, dir: Vector3i, n: int) -> void:
@@ -462,9 +464,9 @@ static func tool(sd: ValleySiteDungeons, player_slot: int) -> String:
 	return t
 
 
-## How many presses it takes with `t`.
-static func presses(t: String) -> int:
-	return maxi(1, int((EarthWays.cfg("hole").get("presses", {}) as Dictionary).get(t if t != "" else "hands", 1)))
+## How many presses hole `b` takes with `t`.
+static func presses(b: Dictionary, t: String) -> int:
+	return maxi(2, ceili(float((EarthWays.cfg("hole").get("per_m", {}) as Dictionary).get(t if t != "" else "hands", 1.0)) * int(b.deep) * S))
 
 
 static func prompt(sd: ValleySiteDungeons, slot: int, player_slot: int, room: String) -> String:
@@ -498,7 +500,7 @@ static func press(sd: ValleySiteDungeons, slot: int, player_slot: int, room: Str
 	out.ok = true
 	out.why = ""
 	var was := float(b.get("done", 0.0))
-	var now := was + 1.0 / float(presses(t))
+	var now := was + 1.0 / float(presses(b, t))
 	b["done"] = now
 	_sound(sd, b, slot)
 	if now >= 0.999:
@@ -511,7 +513,7 @@ static func press(sd: ValleySiteDungeons, slot: int, player_slot: int, room: Str
 	if floori(now * STAGES) > floori(was * STAGES):
 		_cut(sd.state(slot).built, b, float(floori(now * STAGES)) / STAGES)
 		var o: Vector3i = (sd.state(slot).built as Dictionary).get("origin", Vector3i.ZERO)
-		sd._rebuild_chunks(slot, ValleySiteDungeons.chunks_of((b.lo as Vector3i) - o, (b.hi as Vector3i) - o))
+		remake(sd, slot, ValleySiteDungeons.chunks_of((b.lo as Vector3i) - o, (b.hi as Vector3i) - o))
 	out.text = EarthWays.word("hole_dug_%s" % (t if t != "" else "hands"))
 	return out
 
@@ -522,6 +524,101 @@ static func _cut(built: Dictionary, b: Dictionary, share: float) -> void:
 	var boxes: Array = b.boxes
 	for i in ceili(boxes.size() * share):
 		(built.volume as VoxelVolume).fill_box((boxes[i][0] as Vector3i) - o, (boxes[i][1] as Vector3i) - o - Vector3i.ONE, 0)
+
+
+# ------------------------------------------------------------------ the level made anew, without a hitch
+
+## Asks for the collision and the drawn pieces of `chunks` to be made again from the voxels: on a worker, then set down one
+## a frame (`advance`). ValleySiteDungeons._rebuild_chunks does the same at once, which costs 80 to 120 ms for a hole.
+static func remake(sd: ValleySiteDungeons, slot: int, chunks: Array) -> void:
+	var want: Dictionary = sd.state(slot).get_or_add("remake", {})
+	for c: Vector2i in chunks:
+		want[c] = true
+
+
+## ValleySiteDungeons.advance (one line), once a frame on the main thread. A job begun before the level was changed again
+## (`rebuilt`: somebody's _rebuild_chunks) is made anew.
+static func advance(sd: ValleySiteDungeons) -> void:
+	for slot: int in sd.slots:
+		var st: Dictionary = sd.slots[slot]
+		var job: Dictionary = st.get("remaking", {})
+		if not job.is_empty():
+			if int(job.task) >= 0:
+				if not WorkerThreadPool.is_task_completed(int(job.task)):
+					continue
+				WorkerThreadPool.wait_for_task_completion(int(job.task))
+				job.task = -1
+			if int(job.seq) != int(st.get("rebuilt", 0)):
+				remake(sd, slot, job.chunks as Array)
+				st["remaking"] = {}
+			elif not (job.out as Array).is_empty():
+				_set_down(sd, st, (job.out as Array).pop_front() as Array)
+			else:
+				st["remaking"] = {}
+		elif not (st.get("remake", {}) as Dictionary).is_empty():
+			var chunks: Array = (st.remake as Dictionary).keys()
+			st["remake"] = {}
+			var made: Array = []
+			var drawn := (st.node as Node).get_node_or_null(^"DungeonVisuals") != null
+			st["remaking"] = {chunks = chunks, seq = int(st.get("rebuilt", 0)), out = made,
+				task = WorkerThreadPool.add_task(EarthWaysHole._make.bind((st.built as Dictionary).volume as VoxelVolume, chunks, drawn, st.local_off as Vector3, made), true, "a hole's chunks")}
+
+
+## Whether slot `slot` still waits for chunks to be made or set down.
+static func is_remaking(sd: ValleySiteDungeons, slot: int) -> bool:
+	return not (sd.state(slot).get("remake", {}) as Dictionary).is_empty() or not (sd.state(slot).get("remaking", {}) as Dictionary).is_empty()
+
+
+## ValleySiteDungeons.unmount (one line): the worker is waited for before the level goes.
+static func let_go(st: Dictionary) -> void:
+	var job: Dictionary = st.get("remaking", {})
+	if not job.is_empty() and int(job.task) >= 0:
+		WorkerThreadPool.wait_for_task_completion(int(job.task))
+	st["remaking"] = {}
+
+
+## Worker: [["shape", chunk, faces] or ["mesh", piece, mesh], ...], the collision first. (A press on the main thread while
+## this reads changes single voxels, never the volume's size; the pieces it touches are asked for again.)
+static func _make(vol: VoxelVolume, chunks: Array, drawn: bool, off: Vector3, made: Array) -> void:
+	var sz := vol.get_size()
+	var pieces: Dictionary[Vector2i, bool] = {}
+	for c: Vector2i in chunks:
+		var at := c * ValleySiteDungeons.CHUNK
+		if at.x >= sz.x or at.y >= sz.z:
+			continue
+		made.append(["shape", c, vol.build_collision(at, Vector2i(mini(sz.x, at.x + ValleySiteDungeons.CHUNK), mini(sz.z, at.y + ValleySiteDungeons.CHUNK)), S, off)])
+		pieces[at / ValleySiteDungeons.VIS_CHUNK] = true
+	if drawn:
+		for v: Vector2i in pieces:
+			made.append(["mesh", v, ValleySiteDungeons.vis_mesh(vol, v * ValleySiteDungeons.VIS_CHUNK, off)])
+
+
+static func _set_down(sd: ValleySiteDungeons, st: Dictionary, q: Array) -> void:
+	var t := Time.get_ticks_usec()
+	var sz := ((st.built as Dictionary).volume as VoxelVolume).get_size()
+	var at: Vector2i = q[1]
+	if String(q[0]) == "shape":
+		var body := (st.node as Node).get_node(^"DungeonCollision") as StaticBody3D
+		var i := at.y * ceili(float(sz.x) / ValleySiteDungeons.CHUNK) + at.x
+		var was := body.get_node_or_null(NodePath("Chunk_%d" % i))
+		if was != null:
+			body.remove_child(was)
+			was.free()
+		if not (q[2] as PackedVector3Array).is_empty():
+			ValleySiteDungeons._as_shape(body, i, q[2] as PackedVector3Array)
+	else:
+		var vis := (st.node as Node).get_node(^"DungeonVisuals")
+		var i2 := at.y * ceili(float(sz.x) / ValleySiteDungeons.VIS_CHUNK) + at.x
+		var mi := vis.get_node_or_null(NodePath("Vis_%d" % i2)) as MeshInstance3D
+		var m: ArrayMesh = q[2]
+		if mi != null and m != null:
+			mi.mesh = m
+			ValleySiteDungeons._dress_mesh(mi, sd.world.get(&"dungeon_view"))
+		elif mi != null:
+			mi.queue_free()
+		elif m != null:
+			vis.add_child(ValleySiteDungeons._vis_node(i2, m, sd.world.get(&"dungeon_view")))
+	sd._note("hole %s" % String(q[0]), t)
 
 
 static func _sound(sd: ValleySiteDungeons, b: Dictionary, slot: int) -> void:

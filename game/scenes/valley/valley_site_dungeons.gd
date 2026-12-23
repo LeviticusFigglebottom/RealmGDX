@@ -318,6 +318,7 @@ func is_ready(slot: int, level := -1) -> bool:
 ## Main thread, once a frame: assembles what the workers have finished (nodes, collision shapes, occupants), off the
 ## tree, a step at a time until `budget_us` is spent. The level enters the tree in mount().
 func advance(budget_us: int) -> void:
+	EarthWaysHole.advance(self)   # lane DG ways: a dug hole's chunks, one a frame
 	var t0 := Time.get_ticks_usec()
 	for slot: Variant in _pending.keys():
 		for lv: Variant in (_pending[slot] as Dictionary).keys():
@@ -648,6 +649,7 @@ func bestiaries() -> Array:
 
 func unmount(slot: int) -> void:
 	var st: Dictionary = slots.get(slot, {})
+	EarthWaysHole.let_go(st)   # lane DG ways
 	var n: Variant = st.get("node", null)
 	if n is Node3D and is_instance_valid(n):
 		if (n as Node3D).get_parent() != null:
@@ -1073,12 +1075,15 @@ func sync_blockers(slot: int) -> Array:
 				(foes as DungeonBestiary).door_opened(String(id))
 			for b: Dictionary in built.blockers:
 				if String(b.id) == String(id):
+					if b.has("boxes"):   # lane DG ways: a hole is large, its chunks are made on a worker
+						EarthWaysHole.remake(self, slot, chunks_of((b.lo as Vector3i) - origin, (b.hi as Vector3i) - origin))
+						continue
 					var lo: Vector3i = (b.lo as Vector3i) - origin
 					var hi: Vector3i = (b.hi as Vector3i) - origin
 					for cz in range(floori(float(lo.z - 1) / CHUNK), floori(float(hi.z) / CHUNK) + 1):
 						for cx in range(floori(float(lo.x - 1) / CHUNK), floori(float(hi.x) / CHUNK) + 1):
 							chunks[Vector2i(maxi(cx, 0), maxi(cz, 0))] = true
-	if not done.is_empty():
+	if not chunks.is_empty():
 		_rebuild_chunks(slot, chunks.keys())
 	return done
 
@@ -1094,6 +1099,10 @@ static func chunks_of(lo: Vector3i, hi: Vector3i) -> Array:
 
 func _rebuild_chunks(slot: int, chunks: Array) -> void:
 	var st: Dictionary = slots[slot]
+	if st.has("later"):   # lane DG ways: one press that does several pulls makes the chunks once, on a worker
+		EarthWaysHole.remake(self, slot, chunks)
+		return
+	st["rebuilt"] = int(st.get("rebuilt", 0)) + 1   # lane DG ways: what a worker made before this is stale (EarthWaysHole.advance)
 	var n: Node3D = st.node
 	var body := n.get_node_or_null(^"DungeonCollision") as StaticBody3D
 	var vol: VoxelVolume = (st.built as Dictionary).volume

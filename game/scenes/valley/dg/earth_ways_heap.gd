@@ -42,6 +42,7 @@ static func press(sd: ValleySiteDungeons, slot: int, player_slot: int, pull: Cal
 		return {}
 	var n := pulls_of(t)
 	var out := {ok = true, why = "", opened = [], events = [], results = [], text = ""}
+	st["later"] = true                       # (each of their pulls makes the heap's chunks anew: once is enough)
 	if pull.is_valid():
 		for _i in n:
 			var r: Dictionary = pull.call()
@@ -56,5 +57,6 @@ static func press(sd: ValleySiteDungeons, slot: int, player_slot: int, pull: Cal
 			(out.results as Array).append(session.call(&"submit_sim_command", player_slot, &"site_dungeon_progress",
 				{site_id = String(st.site_id), action = "moment", arg = "dug"}))
 	(out.opened as Array).append_array(sd.sync_blockers(slot))
+	st.erase("later")
 	out.text = EarthWays.word("cave_dug_pick" if heap_of(st.built, st.cleared).is_empty() else "cave_dug_part")
 	return out

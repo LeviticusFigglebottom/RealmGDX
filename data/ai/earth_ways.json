@@ -88,17 +88,17 @@
     "doc": "The mine's fallen passage is the dungeons lane's (blocker moment:rubble, four pulls by hand, tag `dug`). One press with a tool does the work of `pulls` of them."
   },
   "hole": {
-    "doc": "Out of a cell underground through its wall (EarthWaysHole). A room used for one of `purposes` (SiteFurnish) has one place to dig: with a door in every way, round one of them (`round_max` voxels of 1/16 m at most, both legs); else on to a room or passage it has no way to (`on_max`). `presses` of the interact key cut it through; hands only when nothing else lets him out.",
+    "doc": "Out of a cell underground through its wall (EarthWaysHole). A room used for one of `purposes` (SiteFurnish) has one place to dig: with a door in every way, round one of them (`round_max` voxels of 1/16 m at most, both legs); else on to a room or passage it has no way to (`on_max`). `per_m`: presses of the interact key a metre takes; hands only when nothing else lets him out.",
     "purposes": [
       "solitary_cell"
     ],
-    "round_max": 72,
-    "on_max": 96,
-    "presses": {
-      "pick": 3,
-      "spade": 8,
-      "spoon": 16,
-      "hands": 28
+    "round_max": 112,
+    "on_max": 104,
+    "per_m": {
+      "pick": 1.0,
+      "spade": 2.0,
+      "spoon": 5.0,
+      "hands": 6.0
     },
     "sound": [
       "step_stone_2",
@@ -304,7 +304,7 @@
     "hole_dug_spade": "You get the edge in behind a stone, and lean on it until one of you gives.",
     "hole_dug_spoon": "A spoonful of mortar. The one who was here before you got as far as this, too.",
     "hole_dug_hands": "Your nails go first. Then a stone does, no larger than a loaf. There is another behind it.",
-    "hole_through": "The last stones go out instead of in, and you hear them land in the passage. You could get your shoulders through that.",
+    "hole_through": "The last stones go out instead of in, and you hear them land on the other side. You could get your shoulders through that.",
     "mound_guard": "Somebody is under here. If you mean to do it, stop and mean it."
   },
   "names": {

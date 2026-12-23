@@ -1,6 +1,6 @@
 # DG: the ways digging matters
 
-Code `game/scenes/valley/dg/earth_ways*.gd`, one ValleyLife provider (`earth_ways`), numbers and words `data/ai/earth_ways.json`, state `earth_ways` in TRVL (`docs/SAVES.md`). The ground is asked through `earth_ways_earth.gd` only. Suites: `test_dg_ways_unit`, `test_dg_ways_cell_e2e`, `test_dg_ways_siege_e2e`, `test_dg_ways_ground_e2e`, all in the CI list. Everything below was run headless on Linux; nothing here has been looked at on a screen.
+Code `game/scenes/valley/dg/earth_ways*.gd`, one ValleyLife provider (`earth_ways`), numbers and words `data/ai/earth_ways.json`, state `earth_ways` in TRVL (`docs/SAVES.md`). The ground is asked through `earth_ways_earth.gd` only. Suites: `test_dg_ways_unit`, `test_dg_ways_cell_e2e`, `test_dg_ways_siege_e2e`, `test_dg_ways_ground_e2e`, `test_dg_ways_below`, `test_dg_ways_below_e2e`, all in the CI list. Everything below was run headless on Linux; nothing here has been looked at on a screen.
 
 ## (a) Out of the lock-up: LIVE
 **The player:** in the lock-up, E opens the guard's card. He can keep the horn spoon from his bowl, or has a pick the watch missed. "Dig under the straw" is an hour's work; by night also "until the sky pales". A pick needs two spells, a spoon ten, so some nights. A spell may be heard (by night 18 % with a pick, 5 % with a spoon; by day 62 % and 16 %): the tool goes, six hours are added (never more than 48 to sit), half the hole is stamped in. Through, he goes under the bars, with or without his pack; the pack may ring on its peg. The hole is real ground and stays: when he is let out, after a load, for the next time. The watch finds the empty cell on its round at six: a crime of its own on the sheet, the captain has his name, and taken again he sits the hours he owed too. Two days later the floor is stone: a spoon will not cut it, a pick takes twice as long.
@@ -9,8 +9,21 @@ Code `game/scenes/valley/dg/earth_ways*.gd`, one ValleyLife provider (`earth_way
 ## (b) Under the stakes in a siege: LIVE
 **The player:** the town has no wall; the palisade is the besiegers'. By night, with a pick or a spade, E at the foot of the stakes on the town's side: spells of an hour and a half, sometimes heard (a spear through the roof, 12 health, a third falls in). Through, one of two things. *Bring the militia through:* he comes up among the tents with six of the town against three of the camp, a real fight; won, two days' relief; lost, the camp stops the hole with stone. *Fire the props:* three runs of the palisade lie down and stand in nobody's way, a day of relief once, and every later assault of that siege is three men, not five. A run falls whenever 60 % of the ground under it is gone, whoever took it.
 
-## (c) The mine's fallen passage with a tool: BUILT, NOT JOINED
-The cave-in is the dungeons lane's (`claude/prod-moments`): blocker `moment:rubble`, four pulls by hand, tag `dug`. With a pick in the pack one press does all four pulls, with a spade two. It calls their own pull and ends with their tag by their bus command; no second heap and no record of ours. **Not proved:** the join. It is tested against a heap of the shape they describe and a stand-in for their stage; their branch is not in this tree, so today there is no heap to press on.
+## (c) Underground: the mine's fallen passage, and out of a cell
+**The mine: LIVE.** The cave-in is the dungeons lane's (`SiteStage`): blocker `moment:rubble`, four pulls by hand, tag `dug`. With a pick in the pack one press clears it, with a spade two, from both sides. `EarthWaysHeap` calls their own pull as often as the tool is worth, and it ends with their tag by their bus command; no second heap and no record of ours. In the region's own mine (seed 1), by the interact key, it opens for a body, for the walk and for the ways of those who live there, and stays open after a load.
+
+**The cell: LIVE (`EarthWaysHole`).** A cell is a room that `SiteFurnish` uses as `solitary_cell`, the purpose its banner names. (No gaol the planner makes has a room of the *role* `side`; and most cells have an open doorway, some a hidden wall, hardly any a lock.) Each has at most one place to dig:
+- a cell with an open way: on through the wall to a room or passage it has no way to, about 4.5 m of stone. A second way through the gaol, for him and for whoever lives there;
+- a cell with a door in every way: round the lock, or to the nearest place there is.
+
+**How long:** about five presses with a pick, nine with a spade, 22 with the horn spoon if he still has it (`hole.per_m` a metre).
+**What it never does:** pass a key. `verdict` reads the plan's locks, hidden doors, one-way doors, rewards and boss against what stands open in the save: he may dig to where he can go already. Else the wall says so, in one of three ways (the boss, a treasure, a lock). Once that place is open by its own door, he may.
+**With no tool:** a cell he can walk out of only tells him what it would take. **Nobody was shut in before this either:** doors below never close behind anyone, a hidden wall can be searched from within, and a one-way door opens from its own side (checked over 72 plans). Were he shut in all the same, bare hands do it, 27 presses.
+
+**Where it lives:** one more blocker, `moment:hole:<room>`, laid on the level's worker before the walk; the save has the tag `hole:<room>` in the same `moment` set. A hole that is not through yet is whole again after a load.
+**What it costs:** see "Main thread" below.
+
+**Main thread:** `ValleySiteDungeons._rebuild_chunks` makes chunks at once (80 to 120 ms for a hole, the level drawn). A hole's chunks and those of a heap cleared with a tool are made on a worker and set down one a frame (MEASURED). Doors, and the heap pulled by hand, still do it at once.
 
 ## (d) A ditch: LIVE
 **Fire:** a cottage that burns is simulated in cells of 1/16 m with a yard of grass, and grass carries fire. Ground dug away in the yard is taken out of those cells (when the house wakes for the fire, and while one digs). In a real cottage's matter, a fire lit in the grass 1.5 m out burnt 582 of 648 cells of grass on the house's side; with a trench half a metre wide between them, none.

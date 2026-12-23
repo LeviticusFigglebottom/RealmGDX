@@ -245,7 +245,7 @@ class Grid extends RefCounted:
 		for q: Vector3i in pts:
 			var lq := q - origin
 			_mark(Rect2i(lq.x - 24, lq.z - 24, 49, 49), lq.y - 6, lq.y + 6)
-		for b: Dictionary in built.get("blockers", []):            # lane DG: a hole leads through stone the plan has nothing near
+		for b: Dictionary in built.get("holes", []):               # lane DG: a hole leads through stone the plan has nothing near
 			for bx: Array in b.get("boxes", []):
 				var dl := (bx[0] as Vector3i) - origin
 				var dh := (bx[1] as Vector3i) - origin
