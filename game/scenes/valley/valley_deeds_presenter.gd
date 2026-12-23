@@ -597,7 +597,11 @@ func where_you_stand(rec: Dictionary) -> String:
 	var vname: String = st.first_name(vic) if vic != 0 and st.persons.has(vic) else ""
 	var out := ""
 	var ev := int(rec.get("event", 0))
-	var victim_knows := vname != "" and ev != 0 and bool(rec.get("identified", true)) and not (st.info_row(vic, ev) as Dictionary).is_empty()
+	if ev != 0 and st.events.has(ev) and not PeopleSim._is_crime_event(st.events[ev], st):
+		last_stand = ""                    # an outlaw's fall, a blow in self-defence: the watch wants nobody for it
+		return ""
+	var dead := StringName(String(rec.get("kind", ""))) == &"Kill"      # the dead name nobody
+	var victim_knows := not dead and vname != "" and ev != 0 and bool(rec.get("identified", true)) and not (st.info_row(vic, ev) as Dictionary).is_empty()
 	if w.is_empty() and victim_knows:
 		out = "Nobody else saw you, but %s knows your face. Word will reach the watch through the town's talk." % vname
 	elif w.is_empty():
