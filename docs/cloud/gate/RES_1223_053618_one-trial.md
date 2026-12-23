@@ -10,6 +10,13 @@ Reds run on ad69750d too: RES_1223_053618_one-trial_base.md.
 - test_barrow_mouth BM1: line 96 wants `"[E] " + ...`, the tree gives `[@interact] Go down into Hollowbone Barrow` at the same six places.
 - test_ws8b_valley_barrow L0 (green on ad69750d): line 91 compares `hud.prompt_text()`, where the token is already shown as `[E] Climb back up`, with the raw `LivingValley.WAY_OUT_WORDS` = `[@interact] Climb back up`. `HUD` text and constant need the same form.
 
+**data_tools: 92 of 99 gates pass; the 7 reds are four causes:**
+1. `game/scenes/valley/barrow_end.gd:128` writes `[E] %s`: key_text_lint check, input_lint tests and voice_lint check (V06). Write `[@interact] %s`. Green on ad69750d. Same prompt as the BM1 red below: mend both together.
+2. `tools/release_pkg/HOW_TO_PLAY.txt` lacks the line `1 2 3 4             Weapon slots` that actions.json now gives: release_pkg tests. Green on ad69750d, red on trial-s4b 427dbe9d already.
+3. `themes/fantasy/dungeons/hollowbone.json` is not in mod_lint's spec: mod_lint tests. Green on ad69750d.
+4. `game/world/settlement/tests/test_street_net.gd:176` appends through a cast (`as`), so the write is lost: copy_write_lint check. **Old: red on ad69750d too.**
+   Also copy_write_lint tests (`test_the_game_is_clean`): the same line as 4.
+
 | suite | verdict | s | SCRIPT ERROR |
 |---|---|---|---|
 | op_lint | pass | 72 | 0 |
