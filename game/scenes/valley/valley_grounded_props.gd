@@ -15,7 +15,8 @@ extends Node3D
 
 const NODE_NAME := "ValleyGroundedProps"
 const S := 1.0 / 16.0
-const STEP_M := 0.25                 # VoxelTerrainField cell: ground heights come in 0.25 m steps
+const STEP_M := 0.25                 # VoxelTerrainField cell: laid ground and an old journey's come in 0.25 m steps
+const LEVEL_M := 0.1                 # natural ground bends: a rise no greater than this under a thing's foot is level. On stepped ground: none at all
 const SAMPLE_M := 0.5                # footprint sampling
 const TICK_S := 0.25
 ## Props with an open interior or spread pieces get one box per post or rail segment (boxes_of), not one box
@@ -27,7 +28,7 @@ const VERGE_M := 0.9                 # the raided cart stands this far past the 
 const PENNANT_CART := Vector3(10.0, 14.0, 17.0)    # voxels: outside the cart's front right stave (cart_escorted)
 const PENNANT_WAGON := Vector3(12.0, 14.0, 18.0)   # voxels: by the wagon's seat
 
-## The props. want: the spot asked for (m); search: how far it may move (m); face: what local +z turns toward
+## The props. want: the spot asked for (m); search: how far it may move (m), further: how far when nothing is clear so near; face: what local +z turns toward
 ## ("point" at face_at, "road" the nearest road, "anchor" a combat anchor's centre); road_min / road_max: the
 ## distance from the road's edge every footprint sample keeps (road_max only for props that belong on the verge).
 ## mech: the mechanic it opens (kind station | site | encounter, id as the legacy systems name it).
@@ -47,7 +48,7 @@ const SPECS: Array[Dictionary] = [
 	{"id": "road_patrol", "kind": "encounter", "mech": "road_patrol", "prop": "the road watch's checkpoint",
 		"want": Vector2(56.0, -10.0), "search": 14.0, "face": "road", "road_min": 0.3, "road_max": 2.0},
 	{"id": "wandering_minstrel", "kind": "encounter", "mech": "wandering_minstrel", "prop": "the minstrel's stool",
-		"want": Vector2(-36.0, 9.5), "search": 12.0, "face": "road", "road_min": 0.6, "road_max": 3.0},
+		"want": Vector2(-36.0, 9.5), "search": 12.0, "further": 24.0, "face": "road", "road_min": 0.6, "road_max": 3.0},
 	# Cloud W craft: crafting stations that had no place in the town (ValleyCraftStations opens them).
 	{"id": "flagon_kitchen", "kind": "craft", "mech": "kitchen", "prop": "the Flagon's yard kitchen",
 		"want": Vector2(-16.5, -22.0), "search": 7.0, "face": "point", "face_at": Vector2(-14.5, -14.5), "road_min": 1.0},
@@ -434,26 +435,31 @@ func _fit(spec: Dictionary, fp: Rect2, at: Vector2, yaw: float, use_l: Vector3) 
 		return {}
 	var low := 0
 	for p in pts:
-		if world.terrain_y_at(p.x, p.y) <= lo + 0.001:
+		if world.terrain_y_at(p.x, p.y) <= lo + LEVEL_M:
 			low += 1
 	var u2 := Basis(Vector3.UP, yaw) * use_l
-	# The ground under the prop's origin and its use point is the lowest: it rests there, nothing floats.
-	if world.terrain_y_at(at.x, at.y) > lo + 0.001 or world.terrain_y_at(at.x + u2.x, at.y + u2.z) > lo + 0.001:
+	# It stands at the lowest ground under it, so nothing floats, and that is the ground at its origin and its use point, to LEVEL_M.
+	if world.terrain_y_at(at.x, at.y) > lo + LEVEL_M or world.terrain_y_at(at.x + u2.x, at.y + u2.z) > lo + LEVEL_M:
 		return {}
-	return {"y": lo, "flat": hi - lo < 0.001, "low_share": float(low) / float(pts.size())}
+	return {"y": lo, "flat": hi - lo <= LEVEL_M, "most_level": float(low) / float(pts.size()) >= 0.8 or hi - lo <= LEVEL_M * 2.0}
 
 
 func _place(spec: Dictionary) -> Dictionary:
+	var rec := _place_within(spec, float(spec.get("search", 10.0)))
+	return _place_within(spec, float(spec["further"])) if rec.is_empty() and spec.has("further") else rec
+
+
+func _place_within(spec: Dictionary, reach: float) -> Dictionary:
 	var prop := String(spec["id"])
 	var fp := footprint_of(prop)
 	if fp.size == Vector2.ZERO:
 		return {}
 	var use_l := use_local(prop)
 	var want: Vector2 = spec["want"]
-	var reach := float(spec.get("search", 10.0))
 	var best: Dictionary = {}
 	# Rings of candidates outward from the wanted spot; the first fully level spot wins, else the nearest spot
-	# that is level under most of the prop (one 0.25 m step at most, under its edge).
+	# that is level under most of the prop (one 0.25 m step at most, under its edge; or a slope that rises twice LEVEL_M across it,
+	# which its foot goes into on the high side).
 	var n := int(ceil(reach / SAMPLE_M))
 	for ring in n + 1:
 		var cands: Array[Vector2] = []
@@ -471,7 +477,7 @@ func _place(spec: Dictionary) -> Dictionary:
 				continue
 			if bool(fit["flat"]):
 				return _record(spec, fp, at, yaw, fit, use_l)
-			if best.is_empty() and float(fit["low_share"]) >= 0.8:
+			if best.is_empty() and bool(fit["most_level"]):
 				best = {"at": at, "yaw": yaw, "fit": fit}
 		if not best.is_empty() and ring * SAMPLE_M >= 2.0 + (best["at"] as Vector2).distance_to(want):
 			break
@@ -601,8 +607,8 @@ func _wreck_spot(p: Dictionary, raw: Array) -> Dictionary:
 				var h := world.terrain_y_at(sp.x, sp.y)
 				lo = minf(lo, h)
 				hi = maxf(hi, h)
-			var at_low := world.terrain_y_at(c.x, c.y) <= lo + 0.001
-			if at_low and hi - lo < 0.001:
+			var at_low := world.terrain_y_at(c.x, c.y) <= lo + LEVEL_M
+			if at_low and hi - lo <= LEVEL_M:
 				best = c
 				best_lo = lo
 				found = true

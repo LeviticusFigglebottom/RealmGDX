@@ -74,7 +74,10 @@ var home_land_seed: int = HOME_LAND
 ## Which state of the home valley's ground a save was made on. Whoever changes that ground raises it by one in the same commit and
 ## names his squares in ValleySitePlan.MOVED_GROUND. A save with a lower number (none = 0: every journey released up to 2026-12-22)
 ## has who and what stood there set on the ground of today, once (ValleyWorld.settled); the next save carries this number.
-const GROUND_REV := 1
+const GROUND_REV := 2
+## The number the home valley's cells are made by, kept for the journey's whole life: begun before the natural slopes (under 2), it
+## stays on its stepped ground, to the last cell (VoxelTerrainField.land_rev). A save without the field is of the ground its ground_rev says.
+var home_land_rev: int = GROUND_REV
 var ground_rev: int = GROUND_REV               # what a save writes
 var saved_ground_rev: int = GROUND_REV         # what the save this journey was loaded from said
 var jump_in_year: int = 2
@@ -241,6 +244,7 @@ func _rebuild_subsystems(seed_val: int) -> void:
 	_register_session_subsystems()
 	DungeonBarrowSave.register(self)  # WS8b: the barrow's occupants (DUNG), applied when ValleyWorld mounts the barrow
 	OrientationLine.register(self)  # prod-quest: the orientation questline "The Road In" (PLYR, per slot)
+	RegionLay.register(self)  # what the country was laid from, kept with the save (TRVL "region_lay")
 	SiteDungeonSave.register(self)  # site dungeons: per-site + per-slot state (DUNG "site_dungeons")
 	_bind_theme_exchange()  # B5: the rebuilt market follows the theme's exchange rule
 	site_dungeon_roster = {}
@@ -557,8 +561,7 @@ func sync_weather_to_world(biome_override: String = "", tick_override: int = -1,
 	if weather_sim.biome_id != target_biome:
 		weather_sim.set_biome(target_biome, true)
 	if preserve_override and weather_override_state != "":
-		weather_sim.current_tick = maxi(0, target_tick)
-		weather_sim._sync_calendar_from_tick()
+		weather_sim.hold_to_tick(target_tick)
 		weather_sim.set_weather_override(weather_override_state)
 		return weather_sim.get_snapshot()
 	return weather_sim.advance_to_tick(target_tick)
@@ -811,6 +814,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	# Decided once, here, and then only read: the switch may have moved when the save is opened. A journey begun with the country
 	# on stands on its own seed for now, because the country's plan meets the valley's rim by it.
 	home_land_seed = int(opts.get("home_land_seed", world_seed if _DataRoot.country_on() else HOME_LAND))
+	home_land_rev = int(opts.get("home_land_rev", GROUND_REV))
 	var adopt_person := maxi(0, int(opts.get("adopt_person", 0)))
 	var bg_in: Dictionary = (opts.get("background") as Dictionary).duplicate(true) if opts.get("background") is Dictionary else {}
 
@@ -955,6 +959,9 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 			journey["experience_business"] = ""      # a shop to be handed over (TownOwn.start_shop), once, on a fresh journey only
 
 	sync_weather_to_world("", _current_chronicle_tick(), false)
+	if overrides.has("time.start_season"):  # cloud WE: the season he chose holds for the day he begins on, not for the calendar's first
+		weather_sim.apply_knobs({"time.start_season": overrides["time.start_season"]})
+	weather_sim.prime_ground()             # cloud WE: a winter start opens on its snow, a wet spring on its mud
 	var req_weather := String(opts.get("weather", "")).strip_edges().to_lower()
 	if req_weather != "" and req_weather != "auto":
 		set_weather_mode(req_weather)
@@ -1284,8 +1291,10 @@ func slot_has_mount(player_slot: int) -> bool:
 		var mad: Variant = gs_v.call(&"get_subsystem", "valley_mounts")
 		if mad != null and mad.has_method(&"to_dict"):
 			var rec: Dictionary = mad.call(&"to_dict", player_slot)
-			if not (rec.get("horses", []) as Array).is_empty():
-				return true
+			var gone := String(((rec.get("goods", {}) as Dictionary).get("theft", {}) as Dictionary).get("horse", ""))
+			for h: Variant in (rec.get("horses", []) as Array):
+				if not (h is Dictionary) or gone == "" or String((h as Dictionary).get("id", "")) != gone:       # cloud WE: a stolen one carries nobody
+					return true
 	if hub_m8 != null and hub_m8.travel != null and hub_m8.travel.slots.has(player_slot):
 		var ts: Dictionary = hub_m8.travel.slots[player_slot]
 		if int(ts.get("mounted_id", 0)) > 0 or not (ts.get("mounts", []) as Array).is_empty():
@@ -1307,7 +1316,8 @@ func _settlement_record_by_id(sid: int) -> Dictionary:
 
 
 ## Pure deterministic route forecast between `player_slot`'s current settlement and `to_settlement_id`.
-func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: String = "trot") -> Dictionary:
+## `by`: "road", "guide" (a hired man over a shut pass) or "ferry" (no mud and no snow on the water).
+func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: String = "trot", by: String = "road") -> Dictionary:
 	if chronicle == null or not game_session.is_chronicle_ready():
 		return {"ok": false, "error": "Session not booted"}
 	var from_id := int(slot_locations.get(player_slot, active_settlement_id))
@@ -1319,17 +1329,30 @@ func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: Strin
 	var to_rec := _settlement_record_by_id(to_settlement_id)
 	if to_rec.is_empty():
 		return {"ok": false, "error": "unknown destination settlement %d" % to_settlement_id}
-	var dx := float(to_rec.get("x", 0.0)) - float(from_rec.get("x", 0.0))
-	var dz := float(to_rec.get("z", 0.0)) - float(from_rec.get("z", 0.0))
-	var raw_m := sqrt(dx * dx + dz * dz)
-	var dist_km := maxf(0.5, snappedf(raw_m / 1000.0 if raw_m > 10.0 else 1.8, 0.1))
+	var dist_km := _road_km(from_id, to_settlement_id)
+	# Cloud WE: the weather on the way. A shut pass sends him round, or nowhere without a guide (ValleyWeRoads.way).
+	var way: Dictionary = {"state": &"open", "round": 0, "km": dist_km} if by == "ferry" else ValleyWeRoads.way(self, from_id, to_settlement_id, _road_km)
+	var guided: bool = by == "guide" and way["state"] == &"shut"
+	if way["state"] == &"shut" and not guided:
+		var shut_why := ValleyRoadTravel.word("pass_shut", {"to": settlement_name(to_settlement_id)})
+		return {"ok": false, "error": shut_why, "why": shut_why, "pass": "shut", "distance_km": dist_km,
+			"from_id": from_id, "to_id": to_settlement_id}
+	dist_km = snappedf(float(way["km"]), 0.1)
 	var norm_gait := gait.strip_edges().to_lower()
 	if not (norm_gait in ["walk", "trot", "gallop"]):
 		norm_gait = "trot"
 	var mounted := slot_has_mount(player_slot)
 	var gait_mult := 1.0 if norm_gait == "walk" else (1.18 if norm_gait == "trot" else 1.40)
 	var speed_kph := (4.8 if not mounted else 9.6) * gait_mult
-	var hours := maxf(1.0, snappedf(dist_km / speed_kph, 0.5))
+	var dry_hours := maxf(1.0, snappedf(dist_km / speed_kph, 0.5))
+	var pr: Dictionary = WeatherActs.rules().get("pass", {})
+	var rider := WeatherActs.MOUNT if mounted else WeatherActs.FOOT
+	var ground := 1.0 if by == "ferry" else WeatherActs.pace(self, rider)
+	if way["state"] == &"hard":
+		ground *= float(pr.get("hard_pace", 0.75))
+	elif guided:
+		ground *= float(pr.get("guide_pace", 0.5))
+	var hours := maxf(1.0, snappedf(dry_hours / maxf(ground, 0.1), 0.5))
 	var days := clampi(int(ceil(hours / 10.0)), 1, 30)
 	var ov := _JourneyKnobs.overrides_of(self)
 	var ft_mode := String(ov.get("travel.fast_travel", "roads")).strip_edges().to_lower()
@@ -1353,10 +1376,19 @@ func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: Strin
 	if cargo_cp > 0 and int(cr.get("per_cp", 0)) > 0:
 		cargo_add = minf(float(cr.get("max", 0.25)), float(cargo_cp) / float(cr["per_cp"]) * float(cr.get("add", 0.05)))
 	danger += cargo_add
+	if way["state"] == &"hard":
+		danger += float(pr.get("hard_danger", 0.06))
+	elif guided:
+		danger += float(pr.get("guide_danger", 0.1))
 	var enc_chance := clampf(danger * rate * clampf(float(days) * 0.5, 0.5, 2.0), 0.0, 0.90)
 	return {
 		"cargo_cp": cargo_cp,
 		"cargo_danger": snappedf(cargo_add, 0.01),
+		"dry_hours": dry_hours,
+		"ground": snappedf(ground, 0.01),
+		"slow_why": "" if hours <= dry_hours and int(way["round"]) == 0 else ValleyRoadTravel.slow_words(self, way, hours, dry_hours, rider),
+		"pass": "guide" if guided else String(way["state"]),
+		"round_id": int(way["round"]),
 		"ok": true,
 		"from_id": from_id,
 		"to_id": to_settlement_id,
@@ -1375,11 +1407,19 @@ func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: Strin
 	}
 
 
+## The kilometres between two towns, as the crow flies over the Chronicle's own map.
+func _road_km(a: int, b: int) -> float:
+	var ra := _settlement_record_by_id(a)
+	var rb := _settlement_record_by_id(b)
+	var raw_m := Vector2(float(rb.get("x", 0.0)) - float(ra.get("x", 0.0)), float(rb.get("z", 0.0)) - float(ra.get("z", 0.0))).length()
+	return maxf(0.5, snappedf(raw_m / 1000.0 if raw_m > 10.0 else 1.8, 0.1))
+
+
 ## Executes deterministic multi-settlement fast travel with Chronicle time compression, road encounter roll
 ## (STREAM_TRV_ENCOUNTER obeying `travel.encounter_rate`), market sync, journal entry & News-on-Arrival digest.
 func travel_to_settlement(player_slot: int, to_settlement_id: int, opts: Dictionary = {}) -> Dictionary:
 	var gait := String(opts.get("gait", "trot"))
-	var plan := plan_settlement_travel(player_slot, to_settlement_id, gait)
+	var plan := plan_settlement_travel(player_slot, to_settlement_id, gait, String(opts.get("mode", "road")))
 	if not bool(plan.get("ok", false)):
 		return plan
 	var days := int(plan["travel_days"])
@@ -2759,8 +2799,6 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 			"tick": int(chronicle.call(&"get_tick")),
 			"worldline_count": wl_events.size(),
 		})
-		if quest_board != null:
-			quest_board.on_deed(player_slot, deed_kind, sid)
 	return rec
 
 
@@ -3306,6 +3344,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 
 	if not _valley_adapter.restored_shared:
 		saved_ground_rev = 0
+		home_land_rev = 0
 		home_land_seed = world_seed      # a save from before the valley kept its own state
 	var env: Dictionary = res.get("envelope", {})
 	var hdr_after: Dictionary = env.get("header", {})
@@ -3452,7 +3491,10 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		weather_sim.world_seed = world_seed
 		sync_weather_to_world("", now_t_ld, false)
 	if not ld_ov.is_empty() and weather_sim != null and weather_sim.has_method(&"apply_knobs"):
-		weather_sim.call(&"apply_knobs", ld_ov)
+		var w_ov := ld_ov.duplicate()
+		if not _valley_adapter.restored_weather_state.is_empty():
+			w_ov.erase("time.start_season")     # cloud WE: the season a journey began in is no season to go back to on every load
+		weather_sim.call(&"apply_knobs", w_ov)
 
 	_econ_adapter.clear_staged_load()
 	_valley_adapter.clear_staged_load()
@@ -3810,6 +3852,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			"preset_name": _session.preset_name,
 			"world_seed": _session.world_seed,
 			"home_land_seed": _session.home_land_seed,
+			"home_land_rev": _session.home_land_rev,
 			"ground_rev": _session.ground_rev,
 			"jump_in_year": _session.jump_in_year,
 			"active_settlement_id": _session.active_settlement_id,
@@ -3824,11 +3867,11 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		if _session.weather_sim != null:
 			out["weather_state"] = _session.weather_sim.export_state_dict(true)
 		if _session.m9_world != null and not _session.m9_world.active_slots().is_empty():
-			out["m9_world_json"] = _session.m9_world.save_json()
+			out["m9_world_json"] = RealmRng.json_text(_session.m9_world.to_dict(true))
 		if _session.m9_spell_bridge != null:
-			out["m9_bridge_json"] = RealmRng.canonical_json(_session.m9_spell_bridge.export_state_dict())
+			out["m9_bridge_json"] = RealmRng.json_text(_session.m9_spell_bridge.export_state_dict())
 		if _session.livelihoods != null and not _session.livelihoods.slot_ids().is_empty():
-			out["livelihoods_json"] = RealmRng.canonical_json(_session.livelihoods.export_state_dict())
+			out["livelihoods_json"] = RealmRng.json_text(_session.livelihoods.export_state_dict())
 		if _session.maritime_sim != null:
 			out["maritime_state"] = _session.maritime_sim.export_state_dict(true)
 		elif not _session._staged_maritime_state.is_empty():
@@ -3889,6 +3932,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		_session.world_seed = int(vs.get("world_seed", _session.world_seed))
 		_session.home_land_seed = int(vs.get("home_land_seed", _session.world_seed))
 		_session.saved_ground_rev = int(vs.get("ground_rev", 0))
+		_session.home_land_rev = int(vs.get("home_land_rev", _session.saved_ground_rev))
 		restored_shared = true
 		_session.jump_in_year = int(vs.get("jump_in_year", _session.jump_in_year))
 		_session.active_settlement_id = int(vs.get("active_settlement_id", _session.active_settlement_id))
@@ -4060,7 +4104,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			return "TRVL.own_rules must be a Dictionary"
 		if vs.has("journey") and not (vs["journey"] is Dictionary):
 			return "TRVL.journey must be a Dictionary"
-		for nk: String in ["world_seed", "home_land_seed", "ground_rev", "jump_in_year", "active_settlement_id"]:
+		for nk: String in ["world_seed", "home_land_seed", "home_land_rev", "ground_rev", "jump_in_year", "active_settlement_id"]:
 			if vs.has(nk) and not ValleySession._is_num(vs[nk]):
 				return "TRVL.%s must be numeric" % nk
 		var st: Variant = vs.get("structure_states", {})
