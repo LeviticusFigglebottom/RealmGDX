@@ -24,6 +24,7 @@ const KIND := "hamlet"
 const OP: StringName = &"player_place"
 const VOX_PER_M := 16.0
 const TICK_S := 0.5
+const KEEP_MS := 1000
 const TICKS_PER_DAY := 1440
 const TICKS_PER_MONTH := 43200
 const ACT_FOUND := 1
@@ -70,6 +71,9 @@ var _seen_load := -1
 var _clock_ref: WeakRef = null
 var _works_ref: WeakRef = null
 var _dirty := true
+var _kept: Dictionary = {}               # the last survey (_survey_kept)
+var _kept_slot := -1
+var _kept_ms := 0
 var _rolls_before := 0                    # names thought over before the place is a place (then in the saved record)
 var _prev_sink := Callable()
 
@@ -186,6 +190,7 @@ func _wire() -> void:
 
 
 func _on_work(_slot_id: int, _rec: Dictionary) -> void:
+	_kept_slot = -1
 	_dirty = true
 
 
@@ -630,11 +635,22 @@ func _culture() -> String:
 
 # ------------------------------------------------------------------ interact
 
+## The survey as it was at most KEEP_MS ago, or since a piece was set or taken: the interact rule asks every frame, and
+## counting houses walks all their walls.
+func _survey_kept(slot: int) -> Dictionary:
+	var now := Time.get_ticks_msec()
+	if _kept_slot != slot or now - _kept_ms > KEEP_MS:
+		_kept_slot = slot
+		_kept_ms = now
+		_kept = survey(slot)
+	return _kept
+
+
 ## LivingValley.interact_candidates: a hearth of the slot's own, once a house stands by it.
 func interact_candidates(pos: Vector3) -> Array:
 	var out: Array = []
 	var slot := _slot()
-	var sv := survey(slot)
+	var sv := _survey_kept(slot)
 	if sv.is_empty() or (sv["houses"] as Array).is_empty():
 		return out
 	var at: Vector3 = sv["hearth"]
