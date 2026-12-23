@@ -1,14 +1,23 @@
 # STATUS U (cloud lead U: roads that live, rumours, the map)
 
 **2026-12-23, 10:00 UTC: new session started** (the one before stopped at about 07:25 UTC). Its six open branches (`-history`, `-envoys`, `-fame`, `-heralds`, `-presets`, `-laws`) are
-joined on Z's newest batch `cloud-z-next3` ae3aa30aa: **`claude/cloud-u-joined` 361c305e3, WIP, gates not run yet; do not merge.** `chronicle/` changed on it.
+joined on Z's newest batch `cloud-z-next3` ae3aa30aa: **`claude/cloud-u-joined`, WIP; do not merge yet.** `chronicle/` changed on it.
 
-| Now | Branch | State |
+| Now (10:25 UTC) | Branch | State |
 | --- | --- | --- |
-| the join of the six, with all gates | `claude/cloud-u-joined` | toolchain being built, then `chronicle_ci`, data tools, the war, siege, enlist, laws and news rows |
-| sky and Chronicle on the march (lead); a league and a plot by keys (QA) | on the join | next |
-| A70, the map draws what the hero knows | `claude/cloud-u-map` | next, side by side |
-| G080, a conspirator who comes to him; P13 | `claude/cloud-u-plot` | next, side by side |
+| the join of the six, with all gates | `claude/cloud-u-joined` 23ef56983 | Chronicle CI all portable gates, goldens 6/6 and 18/18 unchanged (run on cc4a535b6, `chronicle/` the same since); data tools: three reds, all repaired and their own checks green; overhaul OK; about 55 Godot rows running |
+| A70, the map draws what the hero knows | `claude/cloud-u-map` | in work |
+| G080, a conspirator who comes to him; P13 | `claude/cloud-u-plot` | in work |
+
+**Found and repaired on the join:**
+- **A save was refused after any great deed** while its news was on the road: the Chronicle's new record `NEWS` was unknown to the game's reader (`cloud-u-fame` f9b7b4e29 had it; no candidate did). `test_ruler_save` RS7, RS8.
+- **Sky and Chronicle (lead, QA ROWS_1):** the march was cured on next3. What was left: every order (a decree, a battle's result, the terms) ran the Chronicle on up to an hour and the sky never got it back,
+  so each order set them further apart, and entering the Flagon while the sky was behind cost a whole day. `LivingClock` owes those minutes now. `test_war_march` compares both clocks at the first blow, after the battle and after the terms: 27/27.
+- **For N, X, Y:** small edits in your files: `living_clock.gd` (the external move, `settle`), `valley_orientation.gd` and `flagon_door.gd` (one line each), `ValleyLawLife.pass_minutes`, `wayside_life` and `wild_encounters` go through `ValleyOrientation.pass_minutes`.
+- **A siege is not over in one morning** (QA asked to weigh it): a host in good heart is driven off only once it has been beaten back at these walls before.
+- An embassy in peace comes as a man who walks in and is heard, like the war's herald.
+
+**QA's "not played yet":** a league by keys: `test_small_crown` plays it from New Journey (called at the map table, F5/F9, the partners at the march); it runs again on the join. A plot by keys: not reached before G080 is done.
 
 **2026-12-22: session of 16:55 UTC finished its list.**
 
