@@ -8,6 +8,7 @@ extends RefCounted
 
 const View := preload("res://world/mapknow/known_land_view.gd")
 const Sheet := preload("res://world/mapknow/known_land_sheet.gd")
+const Chart := preload("res://world/mapknow/known_land_chart.gd")
 const Plan := preload("res://world/mapknow/known_land_plan.gd")
 const Words := preload("res://ui/kit/screen_words.gd")
 const UiArt := preload("res://ui/kit/ui_art.gd")
@@ -16,7 +17,7 @@ const Mat := VoxelTerrainField.Mat
 
 var lv: Node = null
 var on: Dictionary = Plan.DEFAULT_ON.duplicate()     # the toggles, the same on both pages
-var sheet: RefCounted = Sheet.new()
+var sheet: RefCounted = Sheet.new(Chart.ink_of("land", "blank"))
 var atlas_view: Control = null
 var hub_view: Control = null
 var _near_btn: Button = null
@@ -190,16 +191,16 @@ func land_colour(x: float, z: float) -> Color:
 		return Color(0, 0, 0, 0)
 	var h := w.terrain_y_at(x, z)
 	if w.river_edge_at(x, z) < 0.0 or h < w.water_level_at(x, z) - 0.05:
-		return Color("#7fa3a8")
-	var c := Color("#c3c08a")
+		return Chart.ink_of("land", "water")
+	var c := Chart.ink_of("land", "meadow")
 	match w.ground_mat_at(x, z):
-		Mat.LUSH, Mat.MOSS: c = Color("#a9b57c")
-		Mat.FOREST: c = Color("#8b9f69")
-		Mat.DRY, Mat.STUBBLE: c = Color("#d2c288")
-		Mat.DIRT, Mat.RUT, Mat.VERGE, Mat.SOIL, Mat.MUD, Mat.YARD: c = Color("#cdb185")
-		Mat.COBBLE, Mat.FLAG, Mat.COBBLE_Z, Mat.KERB: c = Color("#c9bba0")
-		Mat.ROCK, Mat.SCREE, Mat.GRAVEL: c = Color("#b3a68e")
-		Mat.SAND, Mat.SILT, Mat.WET: c = Color("#d6c898")
+		Mat.LUSH, Mat.MOSS: c = Chart.ink_of("land", "lush")
+		Mat.FOREST: c = Chart.ink_of("land", "wood")
+		Mat.DRY, Mat.STUBBLE: c = Chart.ink_of("land", "dry")
+		Mat.DIRT, Mat.RUT, Mat.VERGE, Mat.SOIL, Mat.MUD, Mat.YARD: c = Chart.ink_of("land", "earth")
+		Mat.COBBLE, Mat.FLAG, Mat.COBBLE_Z, Mat.KERB: c = Chart.ink_of("land", "paved")
+		Mat.ROCK, Mat.SCREE, Mat.GRAVEL: c = Chart.ink_of("land", "rock")
+		Mat.SAND, Mat.SILT, Mat.WET: c = Chart.ink_of("land", "sand")
 	var slope := (h - w.terrain_y_at(x + 4.0, z)) + (h - w.terrain_y_at(x, z + 4.0))
 	return c.darkened(clampf(slope * 0.07, 0.0, 0.3)) if slope > 0.0 else c.lightened(clampf(-slope * 0.05, 0.0, 0.2))
 

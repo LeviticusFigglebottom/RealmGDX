@@ -8,6 +8,7 @@ const SIDE := MapKnowledge.GRID * SUB
 
 var image: Image = null
 var texture: ImageTexture = null
+var blank := Color.WHITE            # the page's tone
 var painted := 0                    # cells painted since it was made (tests)
 var _done := PackedByteArray()
 var _queue := PackedInt32Array()
@@ -15,13 +16,14 @@ var _at := 0
 var _ground_key := 0
 
 
-func _init() -> void:
+func _init(p_blank := Color.WHITE) -> void:
+	blank = p_blank
 	reset()
 
 
 func reset() -> void:
 	image = Image.create(SIDE, SIDE, false, Image.FORMAT_RGBA8)
-	image.fill(Color(0.86, 0.79, 0.62, 0.0))
+	image.fill(Color(blank, 0.0))        # clear, in the page's own tone, so an edge has no dark rim
 	texture = ImageTexture.create_from_image(image)
 	_done = PackedByteArray()
 	_done.resize(MapKnowledge.FOG_BYTES)

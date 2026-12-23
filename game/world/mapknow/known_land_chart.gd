@@ -11,9 +11,10 @@ const UiArt := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const PICK := &"map_select_site"
 
-const COLOURS := {"rumoured": Color("#a8690c"), "true": Color("#2c6a38"), "exaggerated": Color("#b04a14"), "false": Color("#7a2018"),
-	"known": Color("#2b4c74"), "faded": Color("#7d6b50"), "danger": Color("#a31c14"), "own": Color("#5a3478")}
+const COLOURS_REL := "lands/map_sheet.json"      # the theme's inks and washes
 const ROAD_W := {"arterial": 5.5, "lane": 3.2, "trail": 1.7}
+
+static var _inks: Dictionary = {}    # "signs/true" -> Color, read once a theme
 
 var orders: Array[Dictionary] = []
 var view := Rect2(-128, -128, 256, 256)
@@ -23,6 +24,15 @@ var sheet: RefCounted = null        # known_land_sheet
 var text_scale := 1.0
 var draws := 0                      # how often it was given something new (tests)
 var words_of := Callable()          # (order) -> String for the tooltip
+
+
+## An ink of the theme's map sheet: ink("signs", "true"). The page's own ink when the theme names none.
+static func ink_of(part: String, key: String) -> Color:
+	var id := "%s/%s/%s" % [ThemeData.active_id(), part, key]
+	if not _inks.has(id):
+		var hex := String((ThemeData.table(COLOURS_REL).get(part, {}) as Dictionary).get(key, ""))
+		_inks[id] = Color(hex) if hex != "" else UiArt.ink("manuscript")
+	return _inks[id]
 
 
 func _init() -> void:
@@ -85,11 +95,11 @@ func _draw() -> void:
 			"road":
 				draw_road(self, o["pts"], String(o["klass"]), String(o["style"]), ink, paper)
 			"danger":
-				draw_glyph(self, Plan.DANGER_SHAPE, o["at"], float(o["r"]), Color(COLOURS["danger"], 0.35 + 0.55 * float(o["level"])), ink)
+				draw_glyph(self, Plan.DANGER_SHAPE, o["at"], float(o["r"]), Color(ink_of("signs", "danger"), 0.35 + 0.55 * float(o["level"])), ink)
 			"mark":
-				draw_glyph(self, String(o["shape"]), o["at"], 8.0, COLOURS.get(String(o["state"]), ink), ink)
+				draw_glyph(self, String(o["shape"]), o["at"], 8.0, ink_of("signs", String(o["state"])), ink)
 			"pin", "note":
-				draw_glyph(self, String(o["shape"]), o["at"], 8.0, COLOURS["own"], ink)
+				draw_glyph(self, String(o["shape"]), o["at"], 8.0, ink_of("signs", "own"), ink)
 			"town":
 				var w := font.get_string_size(String(o["words"]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
 				var p: Vector2 = o["at"] - Vector2(w.x * 0.5, 0.0)
@@ -108,8 +118,8 @@ func _draw() -> void:
 		draw_arc(chosen["at"], 18.0, 0.0, TAU, 28, Color(paper, 0.9), 2.0, true)
 	if spot is Vector2:
 		var c := Plan.to_page(view, size, spot)
-		draw_line(c - Vector2(9, 0), c + Vector2(9, 0), COLOURS["own"], 2.0)
-		draw_line(c - Vector2(0, 9), c + Vector2(0, 9), COLOURS["own"], 2.0)
+		draw_line(c - Vector2(9, 0), c + Vector2(9, 0), ink_of("signs", "own"), 2.0)
+		draw_line(c - Vector2(0, 9), c + Vector2(0, 9), ink_of("signs", "own"), 2.0)
 	# North, and a length to measure by.
 	var n := Vector2(24.0, 40.0)
 	draw_line(n, n - Vector2(0, 18), ink, 1.6)
@@ -140,9 +150,9 @@ static func draw_road(ci: CanvasItem, pts: PackedVector2Array, klass: String, st
 		"walked":
 			if klass == "arterial":
 				ci.draw_polyline(pts, ink, w + 2.0, true)
-				ci.draw_polyline(pts, Color("#c79a4e"), w - 1.0, true)
+				ci.draw_polyline(pts, ink_of("roads", "arterial"), w - 1.0, true)
 			else:
-				ci.draw_polyline(pts, Color("#7a4a1c") if klass == "lane" else ink, w, true)
+				ci.draw_polyline(pts, ink_of("roads", "lane") if klass == "lane" else ink, w, true)
 		"mapped":
 			ci.draw_polyline(pts, ink, w + 1.6, true)
 			ci.draw_polyline(pts, paper, maxf(w - 0.8, 0.9), true)
@@ -168,7 +178,7 @@ static func _dashes(ci: CanvasItem, pts: PackedVector2Array, c: Color, w: float,
 
 ## One sign of the map, the same in the chart, on the toggles and in the list. Each shape reads without its colour.
 static func draw_glyph(ci: CanvasItem, shape: String, p: Vector2, r: float, c: Color, ink: Color) -> void:
-	var light := Color("#f6ecd0")
+	var light := ink_of("signs", "light")
 	match shape:
 		"asking_ring":                 # hearsay: an open ring with a question in it
 			ci.draw_circle(p, r, Color(light, 0.9))

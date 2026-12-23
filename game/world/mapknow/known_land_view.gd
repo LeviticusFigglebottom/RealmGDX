@@ -134,7 +134,7 @@ func _build() -> void:
 		b.text = Words.w("screen.known_land.show_" + id)
 		b.toggle_mode = true
 		b.shape = String(TOGGLE_SHAPES.get(id, Plan.MARK_SHAPES.get(id, "")))
-		b.colour = Chart.COLOURS.get(id, UiArt.ink("manuscript"))
+		b.colour = Chart.ink_of("signs", id)
 		b.toggled.connect(_on_toggle.bind(id))
 		flow.add_child(b)
 		_toggles[id] = b
@@ -279,7 +279,7 @@ func _fill_list() -> void:
 		var b := SignButton.new()
 		b.text = String(e["words"])
 		b.shape = String(e["shape"])
-		b.colour = Chart.COLOURS.get(Plan.rank_of(e), Chart.COLOURS["own"])
+		b.colour = Chart.ink_of("signs", "own" if e["op"] in ["pin", "note"] else Plan.rank_of(e))
 		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		b.clip_text = true
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
