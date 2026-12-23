@@ -24,6 +24,10 @@ size_t dens_wanted(const World& w, i64 num, i64 den) {
     return (size_t)std::max(0, fx_round(fx_mul(FXR((i64)w.settlements.size() * num, den), w.P.lair_pressure)));
 }
 
+bool raided_within(const World& w, const Site& l, Tick t, Tick span) {
+    return !l.history.empty() && t - w.event(l.history.back()).tick <= span;
+}
+
 EntityId town_of(const World& w, const Site& l) {
     if (w.map.empty()) return 0;
     const size_t cell = (size_t)w.map.cell_of(l.cell_x, l.cell_z);
@@ -91,6 +95,8 @@ void lairs_make(World& w) {
         if (dig_den(w, w.settlements[towns[k]], r, r.range(3, 3 + keep_of(w) / 2))) ++made;
     }
 }
+
+u32 lair_hunt_bag(i32 men) { return 1 + (u32)std::max(0, men) / 16; }
 
 void lair_cull(World& w, EntityId id, u32 killed) {
     if (!lair_alive(w, id)) return;
@@ -172,12 +178,14 @@ void lairs_day(World& w, Tick t) {
             // What nobody has asked help with yet goes on the board: the town wants the den dealt with.
             if (ev && w.P.quests_density > 0) open_lair_threat(w, sid, id, ev);
         }
-        // The town's men go after it: the bigger the watch, the surer.
+        // The town's men go after a den that has raided within the year: the bigger the watch, the surer. A quiet one is
+        // let be (hunted unasked, no den ever lived beside a large town, where the player's journey begins), and one hunt
+        // thins a strong den; it does not empty it.
         const Settlement& s = w.settlement(sid);
         const i32 men = s.garrison;
         RngCursor rh(w.R, id, Stream::MON_Response, (u64)t);
-        if (men >= 3 && rh.chance(fx_min(F(12, 100), FXR(men, 250)))) {
-            const u32 kill = 1 + (u32)men / 6 + rh.below(3);
+        if (men >= 3 && raided_within(w, w.sites[i], t, TICKS_PER_YEAR) && rh.chance(fx_min(F(12, 100), FXR(men, 250)))) {
+            const u32 kill = lair_hunt_bag(men) + rh.below(3);
             lair_cull(w, id, kill);
             if (!lair_alive(w, id)) {
                 --living;

@@ -1178,6 +1178,11 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
             run_pass(lm, intent_lair_month, SYS_LAIR_MONTH);
         }
     }
+    if (day && w.P.economy_living && day_of_year(t) == 0)                   // how many turns of the year a famine has seen
+        for (auto& s : w.settlements) {
+            if (!(s.flags & SF_FAMINE)) s.flags &= ~(u32)(SF_FAMINE_YEAR | SF_FAMINE_LONG);
+            else s.flags |= (s.flags & SF_FAMINE_YEAR) ? SF_FAMINE_LONG : SF_FAMINE_YEAR;
+        }
     if (day && w.P.economy_living && day_of_year(t) == kFeastDay) {         // the harvest feast, town by town
         ids.clear();
         for (auto& s : w.settlements) if (s.households.size() >= kFeastHouses) ids.push_back(s.id);

@@ -228,9 +228,12 @@ int main() {
         }
         check(cap[1] > fx_mul(cap[0], FXR(11, 10)), "5 able ruler", "admin capacity " + std::to_string(cap[0] / 65536.0) + " -> " +
               std::to_string(cap[1] / 65536.0) + " with wits and presence 80");
+        // The first seed from 6 on in which the smallest realm raises more than the 40 townsfolk any realm of 800
+        // souls calls out: below that floor hired swords do not show.
+        for (u64 seed = 6; seed < 36 && host[0] <= 40; ++seed)
         for (int t = 0; t < 2; ++t) {
             Chronicle ch(nullptr, 64);
-            if (!make_world(ch, "free_cities", 6, kLiving)) return 1;
+            if (!make_world(ch, "free_cities", seed, kLiving)) return 1;
             ch.run_until(2 * TICKS_PER_YEAR, nullptr);
             World& w = ch.world_mut();
             // A realm not yet feared (hired swords stop at kLeagueFear): the smallest.

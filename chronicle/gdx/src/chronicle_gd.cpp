@@ -1099,6 +1099,25 @@ Array Chronicle::get_poi_events() const {
     return out;
 }
 
+Array Chronicle::get_fates(int64_t settlement_id, int64_t max_days) const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    for (const chr::FateRow& r : chr::fates_remembered(w, (chr::EntityId)settlement_id, (chr::Tick)max_days * chr::TICKS_PER_DAY)) {
+        Dictionary d;
+        d["event"] = (int64_t)r.event; d["tick"] = (int64_t)r.tick; d["days"] = (int64_t)((w.tick - r.tick) / chr::TICKS_PER_DAY);
+        d["what"] = String(r.what); d["how"] = String(r.how); d["place"] = (int64_t)r.place; d["here"] = r.place == (chr::EntityId)settlement_id;
+        d["realm"] = (int64_t)r.realm; d["realm_name"] = r.realm ? S(theme::realm_name(w, r.realm)) : String();
+        d["ruler"] = (int64_t)r.ruler; d["ruler_name"] = r.ruler ? S(theme::person_name(w, r.ruler)) : String();
+        d["ruler_is_player"] = w.is_player(r.ruler);
+        d["old_ruler"] = (int64_t)r.old_ruler; d["old_ruler_name"] = r.old_ruler ? S(theme::person_name(w, r.old_ruler)) : String();
+        d["conqueror"] = (int64_t)r.conqueror; d["conqueror_name"] = r.conqueror ? S(theme::realm_name(w, r.conqueror)) : String();
+        d["holders"] = (int64_t)r.holders; d["holders_here"] = (int64_t)r.holders_here;
+        out.push_back(d);
+    }
+    return out;
+}
+
 // ---- players (SIM_CONTRACT §20): every call journals an entry that P0 applies at the next tick ----
 chr::Tick Chronicle::next_arrival() const { return std::max<chr::Tick>(ch_->world().next_tick, ch_->world().tick + 1); }
 bool Chronicle::player_join(int64_t slot, int64_t settlement_id, int64_t adopt_person) {
@@ -1705,6 +1724,7 @@ void Chronicle::_bind_methods() {
     // Worldgen / Cloud K & L pure read-only site & positioned-event views (RECORDS.md §4).
     ClassDB::bind_method(D_METHOD("get_sites", "kind"), &Chronicle::get_sites, DEFVAL(String()));
     ClassDB::bind_method(D_METHOD("get_poi_events"), &Chronicle::get_poi_events);
+    ClassDB::bind_method(D_METHOD("get_fates", "settlement_id", "max_days"), &Chronicle::get_fates);
     // A ruler's war (DIR_DECLARE_WAR, Stage 3 cloud): the realms a declare-war directive can name.
     ClassDB::bind_method(D_METHOD("war_targets", "actor_id"), &Chronicle::war_targets);
     ClassDB::bind_method(D_METHOD("war_terms", "actor_id"), &Chronicle::war_terms);
@@ -1747,6 +1767,7 @@ Dictionary ChronicleView::get_site_descriptor(int64_t settlement_id) const { ret
 String ChronicleView::get_site_descriptor_json(int64_t settlement_id) const { return owner_.is_valid() ? owner_->get_site_descriptor_json(settlement_id) : String(); }
 Array ChronicleView::get_sites(const String& kind) const { return owner_.is_valid() ? owner_->get_sites(kind) : Array(); }
 Array ChronicleView::get_poi_events() const { return owner_.is_valid() ? owner_->get_poi_events() : Array(); }
+Array ChronicleView::get_fates(int64_t settlement_id, int64_t max_days) const { return owner_.is_valid() ? owner_->get_fates(settlement_id, max_days) : Array(); }
 
 void ChronicleView::_bind_methods() {
     ClassDB::bind_method(D_METHOD("animal", "animal_id"), &ChronicleView::animal);
@@ -1770,4 +1791,5 @@ void ChronicleView::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_site_descriptor_json", "settlement_id"), &ChronicleView::get_site_descriptor_json);
     ClassDB::bind_method(D_METHOD("get_sites", "kind"), &ChronicleView::get_sites, DEFVAL(String()));
     ClassDB::bind_method(D_METHOD("get_poi_events"), &ChronicleView::get_poi_events);
+    ClassDB::bind_method(D_METHOD("get_fates", "settlement_id", "max_days"), &ChronicleView::get_fates);
 }

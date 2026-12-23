@@ -170,7 +170,8 @@ struct Settlement {
     bool buildings_dirty = true;         // [derived] true when settle_buildings needs to run for this touched settlement
     Tick next_worker_tick = 0;           // [derived] earliest tick any member crosses age 15 or 60 (0 = unknown)
 };
-enum SettlementFlag : u32 { SF_FAMINE = 1 };
+// SF_FAMINE_YEAR, _LONG (economy.model=living): the famine has seen one turn of the year, two (Chronicle::step). APPEND-ONLY.
+enum SettlementFlag : u32 { SF_FAMINE = 1, SF_FAMINE_YEAR = 2, SF_FAMINE_LONG = 4 };
 enum FireFlag : u8 { FIRE_FOUGHT = 1, FIRE_BREAK = 2 };
 
 // §6.5 Building history row. The contract field is `history: EventId list`; M3 proposes typed rows
