@@ -26,4 +26,6 @@ With REALM_PZ_QUICK=1 beside REALM_PZ_ONLY, so that only seed 1 and the asked on
 
 **last_shift is played to the end, 19 of 19.**
 
+**s5_ is played to the end too, 23 of 23, s5_site_2 (the mine) among it.** Both green, final.
+
 
