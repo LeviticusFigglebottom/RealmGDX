@@ -46,7 +46,8 @@ static func keeper_for(goods: Array) -> String:
 
 
 ## What `keeper` ("smith" | "market") of a place shows this week: [{base, opts}]. Bigger places show more, and rarer.
-static func shop_plan(keeper: String, place: int, week: int, seed_val: int, population: int, biome := "", culture := "") -> Array:
+## `lore`: how common books that teach are (magic.lore_density; 0 = none).
+static func shop_plan(keeper: String, place: int, week: int, seed_val: int, population: int, biome := "", culture := "", lore := 1.0) -> Array:
 	var k: Dictionary = (doc()["keepers"] as Dictionary).get(keeper, {})
 	var size: Dictionary = (doc()["size"] as Dictionary)[size_of(population)]
 	var country := StartGear._country_weights(biome, culture)
@@ -59,7 +60,9 @@ static func shop_plan(keeper: String, place: int, week: int, seed_val: int, popu
 		for id: String in (k[kind] as Dictionary):
 			var row: Array = k[kind][id]
 			if int(row[1]) <= int(size["tier"]):
-				pool[id] = float(row[0]) * float(country.get(id, 1.0))
+				var w := float(row[0]) * float(country.get(id, 1.0)) * (lore if teaches(id) else 1.0)
+				if w > 0.0:
+					pool[id] = w
 		var n := maxi(1, roundi(float(k["count"][kind]) * float(size["mult"])))
 		for i in n:
 			if pool.is_empty():
@@ -73,8 +76,8 @@ static func shop_plan(keeper: String, place: int, week: int, seed_val: int, popu
 			for id: String in ids:
 				r -= maxi(1, int(float(pool[id]) * 10.0))
 				if r < 0:
-					out.append({"base": id, "opts": {}, "salt": ki * 40 + i})
-					if kind in ["food", "things"] and String(GearCatalog.thing_row(id).get("use", "")) != "read":     # one of a book, not a stack
+					out.append({"base": id, "opts": {}, "salt": ki * 40 + i, "shown": true})      # (the boards were drawn with the lore in mind)
+					if kind in ["food", "things"] and not teaches(id):     # one of a book, not a stack
 						for extra in _draw(seed_val, place, 700 + ki * 40 + week * 997, i, 1, 3):
 							out.append({"base": id, "opts": {}, "salt": ki * 40 + i})
 					else:
@@ -137,13 +140,26 @@ static func chest_plan(tier: int, who: int, seed_val: int) -> Dictionary:
 	return {"plan": plan, "coin_cp": _draw(seed_val, who, 40, 0, int(row["coin"][0]), int(row["coin"][1])), "wealth": String(row["wealth"])}
 
 
+## A book that teaches.
+static func teaches(id: String) -> bool:
+	return String(GearCatalog.thing_row(id).get("use", "")) == "read"
+
+
+## Whether a book that teaches lies where the data would put one, where such books are rarer than usual (ctx "lore").
+static func _lore_has(ctx: Dictionary, salt: int) -> bool:
+	return _draw(int(ctx.get("seed", 1)), int(ctx.get("person", 0)), 50, salt, 0, 99) < int(float(ctx.get("lore", 1.0)) * 100.0)
+
+
 static func make_all(plan: Array, data: CraftingData, ctx: Dictionary) -> Array[ItemModel]:
 	var out: Array[ItemModel] = []
 	for i in plan.size():
 		var e: Dictionary = plan[i]
 		var c := ctx.duplicate()
 		c["salt"] = int(e.get("salt", i))
-		var it := GearMaker.make(data, String(e["base"]), c, e["opts"])
+		var id := String(e["base"])
+		if teaches(id) and not bool(e.get("shown", false)) and not _lore_has(ctx, int(c["salt"])):
+			id = "books"                  # a book like any other
+		var it := GearMaker.make(data, id, c, e["opts"])
 		if it != null:
 			out.append(it)
 	return out
@@ -174,7 +190,7 @@ static func real_thing(it: ItemModel, data: CraftingData, hoard: String, ctx: Di
 	c["person"] = who
 	c["wealth"] = "rich" if pool == h["_tomb"] or pool == h["_barrow"] else "middling"
 	var what := String(pool[_draw(int(ctx.get("seed", 1)), who, 6, 0, 0, pool.size() - 1)])
-	if what == "":
+	if what == "" or (teaches(what) and not _lore_has(c, 0)):
 		return it
 	var made := GearMaker.make(data, what, c, {"worn": float(_draw(int(ctx.get("seed", 1)), who, 7, 0, 20, 65)) / 100.0})
 	if made == null:

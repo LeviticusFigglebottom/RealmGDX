@@ -50,6 +50,10 @@
  "staff": {"base_id": "wpn.blunt.staff", "tier": "iron", "price_cp": 45},
  "hint_after_casts": 5,
  "flourish_level": 20,
+ "journey": {
+  "doc": "What the journey's own rules make of learning (New Journey). price: a lesson's price by magic.prevalence; none teaches nobody. lore_price: the least and the most that magic.lore_density (0.5 = dear, 2 = cheap, 0 = no teacher, shrine or tome) multiplies it by. magic.learning_speed quickens practice and shortens lessons; magic.spellmaking tutor_only moves the writing to the teacher's card.",
+  "price": {"none": 1.0, "rare": 1.5, "common": 1.0, "everywhere": 0.7}, "lore_price": [0.6, 2.0]
+ },
  "flourishes": ["focused", "wide", "lingering", "quiet"],
  "will": {
   "doc": "What a spell asks of his Will in the walked valley: the shape's price x the school's x its flourishes' (modifiers.json cost_mult). A foe's bolt is 10 to 12 of his 32, a fan 8. A shape without a price costs what the composer reckons by the matter it moves.",

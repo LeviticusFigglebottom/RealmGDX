@@ -39,6 +39,7 @@ var words: Dictionary = {}                 # theme words: {attributes, skills, p
 var rate_mult := 1.0                       # setting: how fast skills rise (progression.skill_speed)
 var cap_mult := 1.0                        # setting: how far the learning limit reaches (progression.limit_scale)
 var pace_mult := 1.0                       # setting: how far apart the perk tiers stand (player.perk_pace; 2 = twice as far)
+var skill_mult: Dictionary = {}            # skill id -> times its rate (magic.learning_speed on the two skills of magic)
 var loaded := false
 var load_error := ""
 
@@ -350,7 +351,7 @@ func rate(slot: int, skill_id: String) -> float:
 		base *= float(_r("rate.novice_mult", 1.0))
 	var band := float(_r("rate.taper_band", 10))
 	var taper := clampf(float(room) / band, float(_r("rate.taper_floor", 0.1)), 1.0) if band > 0.0 else 1.0
-	return base * taper * rate_mult
+	return base * taper * rate_mult * float(skill_mult.get(skill_id, 1.0))
 
 
 # ------------------------------------------------------------------ learning by doing
