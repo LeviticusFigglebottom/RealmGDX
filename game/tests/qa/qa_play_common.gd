@@ -82,6 +82,8 @@ func purse() -> int:
 ## Title -> New Journey -> a way to begin -> Begin Journey, by the buttons a player clicks. `crown`
 ## (great | middling | beset, "Rule a Realm" only) clicks that realm's card once this world's realms are counted.
 func boot(experience_id: String, seed_val := 11, crown := "") -> Dictionary:
+	if experience_id == "trade" and not ValleyWorld.region_on():
+		JourneyExperiences.offer_all = true      # New Journey hides a merchant's life while the country is off (test_journey_experiences X2)
 	var tmp := OS.get_user_data_dir().path_join("qa_play_" + tag)
 	DirAccess.make_dir_recursive_absolute(tmp)
 	launcher = FD.make_launcher(tree, tmp, tag)

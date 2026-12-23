@@ -2721,7 +2721,7 @@ func _build_origin_page() -> void:
 ## VISION P2: "How you want to begin": one toggle per way to begin (data/config/experiences.json), its pitch under the
 ## row. Choosing one may set the world preset (A Land at War) and whose life you take over where you begin.
 func _build_experience_row() -> void:
-	var exps := JourneyExperiences.all()
+	var exps := JourneyExperiences.offered(JourneyPlaces.region_on())
 	if exps.is_empty():
 		return
 	_wizard_body.add_child(_label("How you want to begin", &"SectionLabel"))

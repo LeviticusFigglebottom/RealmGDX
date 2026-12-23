@@ -8,7 +8,7 @@
     {"id": "sandbox", "label": "The Open World", "pitch": "Arrive as a newcomer with no guide. Go where you like and make your own way.", "road": "sandbox", "takeover": ""},
     {"id": "ruler", "label": "Rule a Realm", "pitch": "Begin as the ruler of a realm of this world: a great one, a middling one, or one beset by a stronger neighbour.", "road": "sandbox", "takeover": "rule"},
     {"id": "servant", "label": "Serve a Household", "pitch": "Begin as one of the town's guards, clerks or hands, with a lord above you.", "road": "guided", "takeover": "serve"},
-    {"id": "trade", "label": "A Merchant's Life", "pitch": "Begin as one of the town's merchants or craftsfolk, with a trade and a purse.", "road": "sandbox", "takeover": "trade", "start_goods": {"cloth": 6, "iron": 4, "luxury": 2}},
+    {"id": "trade", "label": "A Merchant's Life", "pitch": "Begin as one of the town's merchants or craftsfolk, with a trade and a purse.", "road": "sandbox", "needs_country": true, "takeover": "trade", "start_goods": {"cloth": 6, "iron": 4, "luxury": 2}},
     {"id": "war", "label": "A Land at War", "pitch": "Arrive in a country of many small realms that are seldom at peace.", "road": "sandbox", "takeover": "", "preset": "shattered_provinces"}
   ],
   "takeover_groups": {
