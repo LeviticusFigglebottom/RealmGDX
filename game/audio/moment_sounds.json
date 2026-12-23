@@ -363,6 +363,70 @@
    "generator": "tools/audio_synth/moment_sounds.py"
   },
   {
+   "name": "orrery_wakes",
+   "kind": "sfx",
+   "seconds": 1.4,
+   "prompt": "A tall brass machine gives one long groan and lets go of its rust, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "orrery_turns",
+   "kind": "loop",
+   "seconds": 17.9,
+   "prompt": "Three great rings turn past each other, slow and heavy, a loop, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "long_because": "a loop that must not tire",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "wall_sinks",
+   "kind": "sfx",
+   "seconds": 2.5,
+   "prompt": "A slab of wall goes down into the floor and seats itself, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "ice_booms",
+   "kind": "sfx",
+   "seconds": 1.6,
+   "prompt": "The deep ringing report of lake ice, running away, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "ice_breaks",
+   "kind": "sfx",
+   "seconds": 2.4,
+   "prompt": "A crack runs toward him, plates part, black water slaps, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "fall_surges",
+   "kind": "sfx",
+   "seconds": 1.6,
+   "prompt": "A fall of fire swells and spits, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "floor_splits",
+   "kind": "sfx",
+   "seconds": 2.0,
+   "prompt": "Rock splits with a dull tear, then a low roar of heat, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
    "name": "torch_dies",
    "kind": "sfx",
    "seconds": 0.7,

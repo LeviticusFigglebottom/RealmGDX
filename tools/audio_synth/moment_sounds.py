@@ -592,7 +592,114 @@ def torch_dies(n, rng):
     return x, 0.2
 
 
-LOOPS = {"wight_open", "queen_hum", "torch_burns", "torch_gutters"}
+# ------------------------------------------------------------------ spire, ice cavern, lava depth
+
+BRASS = [(61, 0.9, 0.9), (97, 0.8, 1.0), (163, 0.6, 0.9), (241, 0.45, 0.7), (389, 0.3, 0.5), (617, 0.2, 0.35), (1010, 0.12, 0.2), (1730, 0.06, 0.1)]
+
+
+def orrery_wakes(n, rng):
+    """Great brass that has stood for an age: it sticks, gives, sticks, and the rust runs off it."""
+    x = groan((n + 0.5) / SR, [(0, 8), (0.25, 21), (0.55, 13), (1, 38)], BRASS, rng, 0.45) * ramp(n, (0, 0), (0.12, 1), (0.8, 0.9), (1, 0.2))
+    x += 0.35 * grit(n, rng, 2500, 9000, 500) * ramp(n, (0, 0.2), (0.3, 1), (0.6, 0.4), (1, 0.1)) / 0.4
+    put(x, modes(int(0.5 * SR), [(f * 1.02, d * 0.35, a) for f, d, a in BRASS], rng) * 0.22, 0.88, 1.0)
+    return x, 0.12
+
+
+def orrery_turns(n, rng):
+    """Three rings past each other: three low tones that swell at paces that do not meet, bearings under them, a soft
+    tick at uneven places. Little happens in it: it goes round for as long as he stays."""
+    t = np.arange(n) / SR
+    x = np.zeros(n)
+    for f, beat, a in ((58.0, 2.9, 1.0), (73.4, 2.1, 0.7), (97.8, 3.7, 0.5)):
+        swell = 0.7 + 0.3 * np.sin(2 * math.pi * t / beat + rng.uniform(0, 6))
+        x += a * swell * sum(np.sin(2 * math.pi * f * i * t + rng.uniform(0, 6)) / i ** 1.5 for i in (1, 2, 3, 4))
+    rub = breath(n, rng, 180, 900)
+    x = x / np.std(x) + 0.30 * rub / np.std(rub) * (0.7 + 0.3 * np.sin(2 * math.pi * t / 1.9))
+    for at in (0.9, 4.6, 6.0, 9.7, 13.2, 14.1):                         # (asked for at 6 s round: three times that, so that no tick is awaited)
+        if at * SR < n:
+            put(x, modes(int(0.12 * SR), [(820, 0.02, 1), (1490, 0.013, 0.7), (2650, 0.007, 0.4)], rng), at, rng.uniform(0.35, 0.6))
+    return x, None
+
+
+def wall_sinks(n, rng):
+    """A slab goes down into the floor and seats itself."""
+    x = np.zeros(n)
+    m = int(1.95 * SR)
+    grind = breath(m, rng, 60, 700) * np.interp(np.arange(m), np.arange(0, m + 900, 900), rng.uniform(0.35, 1.0, m // 900 + 2))
+    put(x, grind * ramp(m, (0, 0), (0.06, 1), (0.85, 0.8), (1, 0.4)) * 3.2, 0.0, 0.5)
+    put(x, 0.25 * grit(m, rng, 1200, 6000, 700) / 0.4, 0.0)
+    for at in np.sort(rng.uniform(0.15, 1.8, 7)):                      # it catches on its way
+        put(x, stone(rng.uniform(0.4, 0.9), rng), float(at), rng.uniform(0.12, 0.3))
+    put(x, stone(1.6, rng, 0.5), 1.93, 1.0)
+    roll(x, 1.98, 0.35, 9, (0.02, 0.08), 0.15, rng)
+    return x, 0.12
+
+
+def report(m: int, top: float, floor: float, fall: float, decay: float) -> np.ndarray:
+    """What a plate of ice sends along itself: the high of it arrives first, so it whistles down."""
+    u = np.arange(m) / SR
+    return np.sin(2 * math.pi * np.cumsum(floor + top * np.exp(-u / fall)) / SR) * np.exp(-u / decay) * (1 - np.exp(-u / 0.0008))
+
+
+def ice_booms(n, rng):
+    x = np.zeros(n)
+    for i in range(6):                                                  # it runs away: later, lower, duller, softer
+        m = int((0.5 + 0.12 * i) * SR)
+        y = report(m, 2600 * 0.72 ** i, 105 - 8 * i, 0.03 + 0.012 * i, 0.10 + 0.035 * i)
+        put(x, g.sos_filter(y, 40, 6000 * 0.62 ** i, order=2), 0.02 + 0.13 * i * (1 + 0.12 * i), 0.8 ** i)
+    t = np.arange(n) / SR
+    x += 0.7 * np.sin(2 * math.pi * (62 * t - 7 * t * t)) * np.exp(-t / 0.42) * (1 - np.exp(-t / 0.006))
+    return x, 0.35
+
+
+def ice_breaks(n, rng):
+    x = np.zeros(n)
+    t = 0.0
+    while t < 0.95:                                                     # toward him: nearer is louder, brighter and quicker
+        u = t / 0.95
+        m = int(0.22 * SR)
+        put(x, g.sos_filter(report(m, 900 + 2600 * u, 170 + 160 * u, 0.012, 0.05), 90, 1500 + 9000 * u, order=2), t, 0.10 + 0.55 * u ** 1.6)
+        t += rng.uniform(0.05, 0.16) * (1.1 - 0.7 * u)
+    for size, at, a in ((0.9, 0.98, 1.0), (0.6, 1.10, 0.6), (0.7, 1.27, 0.5)):
+        put(x, ice(size, rng, 0.4) + 0.8 * stone(size * 1.3, rng, 0.4), at, a)
+    put(x, 0.5 * groan(0.8, [(0, 30), (1, 11)], ICE, rng, 0.5), 1.05)     # the plates part
+    for at, a in ((1.42, 0.8), (1.78, 0.5), (2.05, 0.28)):              # and the water under them slaps
+        put(x, ps.swell(0.34, 180, 1500, 0.2, rng, "pink") + 0.8 * ps.bubbles(0.34, 12, 110, 420, rng), at, a * 0.7)
+    return x, 0.2
+
+
+def spit(rng) -> np.ndarray:
+    """A gout of what is molten: thick, so low and short, and it hisses where it lands."""
+    m = int(rng.uniform(0.09, 0.2) * SR)
+    y = report(m, rng.uniform(120, 260), rng.uniform(45, 80), 0.03, 0.05)
+    h = breath(m, rng, 1500, 7000) * ramp(m, (0, 0), (0.2, 1), (1, 0))
+    return y + 0.7 * h
+
+
+def heat(n, rng) -> np.ndarray:
+    flut = np.interp(np.arange(n), np.arange(0, n + 2600, 2600), rng.uniform(0.5, 1.0, n // 2600 + 2))
+    return breath(n, rng, 32, 260) * flut + 0.25 * breath(n, rng, 300, 1400) * flut ** 2
+
+
+def fall_surges(n, rng):
+    x = heat(n, rng) * ramp(n, (0, 0.05), (0.45, 1.0), (0.7, 0.75), (1, 0.1)) * 3.5
+    for at in np.sort(rng.uniform(0.35, 1.35, 9)):
+        put(x, spit(rng), float(at), rng.uniform(0.25, 0.8))
+    return x, 0.25
+
+
+def floor_splits(n, rng):
+    x = np.zeros(n)
+    m = int(0.55 * SR)
+    tear = groan(0.55, [(0, 45), (0.5, 120), (1, 60)], [(f * 0.8, d * 0.5, a) for f, d, a in BEAM], rng, 0.7)
+    put(x, tear * ramp(m, (0, 0.2), (0.3, 1), (1, 0.3)) + 0.5 * grit(m, rng, 400, 3200, 1500) / 0.4, 0.0, 0.8)
+    for size, at, a in ((1.4, 0.12, 0.9), (1.0, 0.31, 0.7), (0.7, 0.46, 0.45)):
+        put(x, g.sos_filter(stone(size, rng, 0.45), None, 1800, order=2), at, a)
+    x += heat(n, rng) * ramp(n, (0, 0), (0.2, 0.05), (0.5, 1.0), (0.8, 0.9), (1, 0.4)) * 3.6
+    return x, 0.3
+
+
+LOOPS = {"orrery_turns", "wight_open", "queen_hum", "torch_burns", "torch_gutters"}
 
 CUES = {
     "gallery_groan": (gallery_groan, 1.8, -20.0, "Props under load: a groan that rises, three cracks of thick timber, grit running; it ends open"),
@@ -626,6 +733,13 @@ CUES = {
     "torch_takes": (torch_takes, 1.3, -23.0, "Flint, and a torch catches"),
     "torch_burns": (torch_burns, 9.1, -30.0, "A torch burns in the hand, a loop"),
     "torch_gutters": (torch_gutters, 7.7, -33.0, "The last of a torch: it sinks and catches itself, a loop"),
+    "orrery_wakes": (orrery_wakes, 1.4, -20.0, "A tall brass machine gives one long groan and lets go of its rust"),
+    "orrery_turns": (orrery_turns, 17.9, -29.0, "Three great rings turn past each other, slow and heavy, a loop"),
+    "wall_sinks": (wall_sinks, 2.5, -20.0, "A slab of wall goes down into the floor and seats itself"),
+    "ice_booms": (ice_booms, 1.6, -19.0, "The deep ringing report of lake ice, running away"),
+    "ice_breaks": (ice_breaks, 2.4, -16.0, "A crack runs toward him, plates part, black water slaps"),
+    "fall_surges": (fall_surges, 1.6, -20.0, "A fall of fire swells and spits"),
+    "floor_splits": (floor_splits, 2.0, -16.0, "Rock splits with a dull tear, then a low roar of heat"),
     "torch_dies": (torch_dies, 0.7, -29.0, "A torch goes out"),
 }
 
@@ -649,7 +763,7 @@ def main() -> int:
     a = ap.parse_args()
     total, rows, sheet = 0, [], []
     for name, (_, s, _, what) in CUES.items():
-        rows.append({"name": name, "kind": "loop" if name in LOOPS else "sfx", "seconds": s, "prompt": what + ", no music", "category": "dungeon", "ext": "ogg", **({"long_because": "as long as the basin takes to fill (moments.json rise_s)"} if s > 10 else {}),
+        rows.append({"name": name, "kind": "loop" if name in LOOPS else "sfx", "seconds": s, "prompt": what + ", no music", "category": "dungeon", "ext": "ogg", **({"long_because": "a loop that must not tire" if name in LOOPS else "as long as the basin takes to fill (moments.json rise_s)"} if s > 10 else {}),
                      "generator": "tools/audio_synth/moment_sounds.py"})
         if a.only and name not in a.only:
             continue
