@@ -74,7 +74,7 @@ var home_land_seed: int = HOME_LAND
 ## Which state of the home valley's ground a save was made on. Whoever changes that ground raises it by one in the same commit and
 ## names his squares in ValleySitePlan.MOVED_GROUND. A save with a lower number (none = 0: every journey released up to 2026-12-22)
 ## has who and what stood there set on the ground of today, once (ValleyWorld.settled); the next save carries this number.
-const GROUND_REV := 1
+const GROUND_REV := 2
 var ground_rev: int = GROUND_REV               # what a save writes
 var saved_ground_rev: int = GROUND_REV         # what the save this journey was loaded from said
 var jump_in_year: int = 2

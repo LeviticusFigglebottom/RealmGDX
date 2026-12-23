@@ -9,6 +9,7 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 #include "res://shaders/include/clouds.gdshaderinc"
 #include "res://shaders/include/corner_shade.gdshaderinc"
 #include "res://shaders/include/region_look.gdshaderinc"
+#include "res://shaders/include/bloom_far.gdshaderinc"
 
 uniform float albedo_gain = 0.5;
 uniform float detail_near = 22.0;     // full pattern contrast inside this distance (m)
@@ -25,6 +26,7 @@ varying float v_rough;
 // Material ids: VoxelTerrainField.Mat.
 const int M_DIRT = 4;
 const int M_RUT = 5;
+const int M_VERGE = 6;
 const int M_COBBLE = 7;
 const int M_FLAG = 8;
 const int M_GRAVEL = 9;
@@ -36,6 +38,7 @@ const int M_SOIL = 14;
 const int M_STUBBLE = 15;
 const int M_MUD = 16;
 const int M_YARD = 17;
+const int M_MOSS = 18;
 const int M_COBBLE_Z = 19;
 const int M_KERB = 20;
 const int M_WET = 21;
@@ -95,6 +98,37 @@ float pieces(vec2 v, float cell, vec2 size, float chance, float seed) {
 	return (l.x >= 0.0 && l.y >= 0.0 && l.x < size.x && l.y < size.y) ? 1.0 : 0.0;
 }
 
+float vnoise3(vec3 p) {
+	float k = floor(p.y);
+	float f = p.y - k;
+	return mix(vnoise(p.xz + k * vec2(17.3, 9.1)), vnoise(p.xz + (k + 1.0) * vec2(17.3, 9.1)), f * f * (3.0 - 2.0 * f));
+}
+
+// How bare a bank is at `p` (over 0: soil shows). Patches some metres long and half a metre high; `steep` = rise over run.
+float bank_bare(vec3 p, float steep) {
+	float n = vnoise3(p * vec3(0.42, 1.45, 0.42) + 5.0) * 0.62 + vnoise3(p * vec3(1.5, 3.4, 1.5) - 3.0) * 0.38;
+	return (n - 0.5) * 1.5 + 0.62 * smoothstep(0.75, 2.1, steep) - 0.34;
+}
+
+// A bank's cover: x = material * 4 + shade, y = 1 just under the edge of a turf that hangs over bare soil.
+ivec2 bank_cover(vec3 wp, float steep, int mat, int state) {
+	vec3 p = floor(wp * 8.0 + 0.002) / 8.0;                    // ragged by the voxel, never a drawn line
+	// Where the ground eases off its own cover comes back, tuft by tuft; needles and litter lie on steeper ground than that.
+	float own = vnoise3(p * vec3(0.9, 1.6, 0.9) + 23.0) * 0.6 + vnoise3(p * vec3(2.9, 4.0, 2.9) - 7.0) * 0.4;
+	if (smoothstep(mat == 3 ? 0.22 : 0.4, mat == 3 ? 0.95 : 0.7, steep) < own) {
+		return ivec2(mat * 4 + state, 0);
+	}
+	float lean = mat == M_SCREE ? 0.08 : (mat == 3 ? 0.06 : 0.0);
+	float bare = bank_bare(p, steep) + lean;
+	int tone = clamp(int(vnoise3(p * vec3(0.7, 1.9, 0.7) + 11.0) * 5.0 - 0.5), 0, 3);
+	if (bare > 0.0) {
+		float above = bank_bare(p + vec3(0.0, 0.22, 0.0), steep) + lean;
+		return ivec2(M_SOIL * 4 + tone, above <= 0.0 ? 1 : 0);
+	}
+	int turf = (mat == 3 || mat == M_SOIL || mat == M_SCREE) ? 0 : mat;
+	return ivec2(turf * 4 + tone, 0);
+}
+
 // Weathered bedrock (region pages): slabs of no two alike, parted by crooked cracks two voxels wide, the odd one
 // split again. Returns (crack 0..1, slab tone -1..1, slab hash). Never a course or a row: bare hills read as paving.
 vec3 bedrock(vec2 v) {
@@ -140,16 +174,35 @@ void fragment() {
 	int mat = ms / 4;
 	int state = ms - mat * 4;
 	float fade = 1.0 - smoothstep(detail_near, detail_far, -VERTEX.z);
-	if (region_look) {
-		alb = look_recolour(alb, ms, world_pos, world_nrm, face_kind);   // region pages only (RegionBiomeLook)
+	float px = length(fwidth(world_pos.xz));
+	float under_lip = 1.0;
+	if (region_look && world_nrm.y > 0.04 && world_nrm.y < 0.965 && (mat < 4 || mat == M_VERGE || mat == M_SOIL || mat == M_MOSS || mat == M_SCREE)) {
+		// A bank's cover lies in patches along the slope. The page's cells are squares on the map, so on a steep bank each is an
+		// upright strip, and a cover chosen cell by cell hung there like a pleated curtain: here it is chosen by the place itself.
+		ivec2 bk = bank_cover(world_pos, sqrt(1.0 - world_nrm.y * world_nrm.y) / world_nrm.y, mat, state);
+		if (bk.x != ms) {
+			alb *= lk_pal(look_def_row, bk.x).rgb / max(lk_pal(look_def_row, ms).rgb, vec3(0.004));
+			ms = bk.x;
+			mat = ms / 4;
+			state = ms - mat * 4;
+		}
+		under_lip = bk.y > 0 ? 0.66 : 1.0;
 	}
-	if (region_look && abs(world_nrm.y) < 0.5 && (face_kind - floor(face_kind + 0.05) > 0.1 || (face_kind > 9.5 && face_kind < 10.5))) {
+	if (region_look) {
+		alb = look_recolour(alb, ms, world_pos, world_nrm, face_kind) * under_lip;   // region pages only (RegionBiomeLook)
+	}
+	if (world_nrm.y > 0.04) {
+		vec4 far_bloom = bloom_far(world_pos.xz, length(VERTEX), mat, px);     // the flowers past the reach of their plants
+		alb = mix(alb, far_bloom.rgb, far_bloom.a);
+	}
+	if (region_look && abs(world_nrm.y) <= 0.04 && (face_kind - floor(face_kind + 0.05) > 0.1 || (face_kind > 9.5 && face_kind < 10.5))) {
 		// Turf and soil round over their steps: the face takes most of the sky and sun its top does. A small step is a fold in
 		// the ground, not a kerb.
 		vec3 up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
 		NORMAL = normalize(mix(NORMAL, up, face_kind - floor(face_kind + 0.05) > 0.1 ? 0.78 : 0.45));
 	}
-	if (world_nrm.y > 0.5) {
+	// A stepped face stands upright; anything that leans is the bent ground itself, however steep (at 60 degrees it turned into a wall of blocks).
+	if (world_nrm.y > 0.04) {
 		vec2 v = floor(world_pos.xz * 16.0 + 0.002);
 		if (mat == M_COBBLE || mat == M_COBBLE_Z) {
 			vec3 s = setts(mat == M_COBBLE ? v : v.yx);
@@ -200,10 +253,28 @@ void fragment() {
 			float streak = vnoise(vec2(v.x * 0.04, v.y * 0.35) + 5.0);
 			vec3 d = alb * (0.95 + 0.10 * floor(streak * 3.0) / 2.0);
 			if (mat != M_SOIL) {
-				float stone = max(pieces(v, 9.0, vec2(2.0, 2.0), 0.20, 1.0), pieces(v + 4.0, 13.0, vec2(3.0, 2.0), 0.16, 9.0));
-				float pock = pieces(v + 2.0, 7.0, vec2(2.0, 2.0), 0.12, 23.0);
-				d = mix(d, vec3(dot(alb, vec3(0.34)) * 1.5) * vec3(1.0, 0.98, 0.93), stone * (mat == M_RUT ? 0.35 : 0.75));
-				d = mix(d, alb * 0.74, pock * (1.0 - stone));
+				// Trodden earth: dust lying pale in drifts, damp in the low of it; stones of every size worked up out of it, close
+				// together here and none there, sunk to the shoulders and as brown as the road that is ground from them.
+				float dust = vnoise(v * 0.021 + 13.0) * 0.6 + vnoise(v * 0.09 - 4.0) * 0.4;
+				d *= 0.84 + 0.32 * dust;
+				if (mat == M_RUT) {
+					d = mix(d, d * vec3(1.32, 1.30, 1.27), 0.35 + 0.65 * smoothstep(0.30, 0.62, vnoise(v * vec2(0.11, 0.13) + 31.0)));     // pressed earth, dark only where the wet stands
+				}
+				float strewn = smoothstep(0.40, 0.72, vnoise(v * 0.034 + 51.0));
+				for (int lay = 0; lay < 2; lay++) {
+					float cell = lay == 0 ? 11.0 : 5.0;
+					vec2 q = v + float(lay) * 37.0;
+					vec2 c = floor(q / cell);
+					float r = h2(c + 71.0);
+					float rad = cell * (0.14 + 0.22 * r);
+					vec2 o = (c + 0.5) * cell + (vec2(h2(c + 3.0), h2(c + 9.0)) - 0.5) * (cell - rad * 2.0);
+					vec2 l = (q - o) * vec2(1.0, 1.0 + 0.6 * h2(c + 17.0));
+					if (length(l) < rad && h2(c + 5.0) < (0.06 + 0.42 * strewn) * (mat == M_RUT ? 0.35 : 1.0)) {
+						vec3 grey = vec3(dot(alb, vec3(0.34))) * vec3(1.10, 1.03, 0.92);
+						d = mix(alb, grey, 0.35 + 0.45 * h2(c + 23.0)) * (0.92 + 0.30 * h2(c + 41.0)) * (l.y > rad - 1.3 ? 0.70 : 1.0);
+					}
+				}
+				d *= 1.0 - 0.16 * pieces(v + 2.0, 9.0, vec2(3.0, 2.0), 0.16, 23.0) * (1.0 - strewn);
 			} else {
 				// Tilled soil: ridges two voxels wide along x, every other one darker.
 				d = alb * (mod(floor(v.y / 2.0), 2.0) < 1.0 ? 1.06 : 0.86);
@@ -220,15 +291,46 @@ void fragment() {
 			alb = mix(alb, d, fade);
 		} else if (mat == M_ROCK || mat == M_WET) {
 			// Bedding: slabs with fine cracks.
-			vec3 s = region_look ? bedrock(v) : slabs(v, vec2(14.0, 9.0));
-			alb = mix(alb, mix(alb * (1.0 + s.y * 0.05), alb * 0.70, s.x), fade);
+			vec3 s = bedrock(v);
+			vec2 g2 = floor(v / 2.0);
+			float grain = 0.90 + 0.12 * vnoise(g2 * 0.42 + 6.0) + 0.05 * floor(h2(g2 + 2.0) * 3.0);     // weathered: pitted, rough to the eye at one's feet
+			float lichen = smoothstep(0.58, 0.70, vnoise(g2 * 0.075 - 17.0)) * step(0.42, vnoise(g2 * 0.46 + 29.0));
+			vec3 face = mix(alb * (1.0 + s.y * 0.05) * grain, vec3(dot(alb, vec3(0.34))) * vec3(0.98, 1.10, 0.74), lichen * (mat == M_WET ? 0.55 : 0.38));
+			// On a level face whole cracks read as laid flags: there they open and close again, and most of the rock is sound.
+			float open = mix(1.0, smoothstep(0.50, 0.68, vnoise(g2 * 0.055 + 71.0)) * 0.8, smoothstep(0.75, 0.95, world_nrm.y));
+			if (mat == M_WET) open = max(open, 0.7);      // the falls' shelf is worn along its joints
+			alb = mix(alb, mix(face, alb * 0.70, s.x * open), fade);
+			{
+				// The beds the hill is made of run on through it, level but for a slow swell: seen from afar as well.
+				float lie = world_pos.y * 0.9 + vnoise(world_pos.xz * 0.045) * 3.0;
+				alb *= 0.90 + 0.20 * vnoise(vec2(lie, 4.5)) * (1.0 - 0.5 * smoothstep(0.93, 1.0, world_nrm.y)) + 0.05 * vnoise(vec2(lie * 3.7, 9.5));
+			}
 			if (mat == M_WET) {
-				rough = 0.42;                // spray-wet: a dull sheen
-				spec = 0.38;
+				rough = 0.62;                // spray-wet: a dull sheen, not a sheet of sky
+				spec = 0.20;
 			}
 		} else if (mat == M_SAND || mat == M_SILT) {
-			float ripple = mod(floor((v.x + floor(vnoise(v * 0.05) * 6.0)) / 3.0), 2.0);
-			alb = mix(alb, alb * (0.96 + 0.07 * ripple), fade);
+			float ripple = mod(floor((v.x + floor(vnoise(v * 0.05) * 6.0)) / 3.0), 2.0) * smoothstep(0.45, 0.7, vnoise(v * 0.021 + 5.0));
+			vec3 d = alb * (0.96 + 0.07 * ripple);
+			if (mat == M_SILT) {
+				// A river's bed: mud in drifts, and round stones washed together between them.
+				float drift = vnoise(v * 0.018 + 27.0) * 0.7 + vnoise(v * 0.07 + 3.0) * 0.3;
+				d *= 0.82 + 0.36 * drift;
+				for (int lay = 0; lay < 2; lay++) {
+					float cell = lay == 0 ? 13.0 : 6.0;
+					vec2 q = v + float(lay) * 31.0;
+					vec2 c = floor(q / cell);
+					float r = h2(c + 61.0);
+					float rad = cell * (0.20 + 0.26 * r);
+					vec2 o = (c + 0.5) * cell + (vec2(h2(c + 3.0), h2(c + 9.0)) - 0.5) * (cell - rad * 2.0);
+					float l = length((q - o) * vec2(1.0, 1.0 + 0.5 * h2(c + 17.0)));
+					if (l < rad && h2(c + 5.0) < smoothstep(0.62, 0.34, drift) * 0.9 + 0.04) {
+						vec3 stone = vec3(dot(alb, vec3(0.34)) * 1.25) * mix(vec3(1.06, 1.0, 0.90), vec3(0.92, 1.0, 1.06), h2(c + 23.0));
+						d = stone * (0.72 + 0.55 * h2(c + 41.0)) * (l > rad - 1.2 ? 0.72 : 1.0);
+					}
+				}
+			}
+			alb = mix(alb, d, fade);
 		} else if (mat == M_STUBBLE) {
 			float rowz = mod(floor(v.y / 2.0), 3.0);
 			alb = mix(alb, alb * (rowz < 1.0 ? 0.80 : 1.04), fade);
@@ -242,14 +344,14 @@ void fragment() {
 			d = mix(d, alb * vec3(0.80, 0.90, 0.78), pieces(v, 11.0, vec2(3.0, 2.0), 0.16, 77.0));
 			alb = mix(alb, d, fade);
 		}
-	} else if (abs(world_nrm.y) < 0.5 && face_kind > 1.5 && face_kind < 2.1) {
+	} else if (abs(world_nrm.y) <= 0.04 && face_kind > 1.5 && face_kind < 2.1) {
 		// Rock faces: course blocks, joints every 8 voxels along the face and 4 up.
 		vec2 f = floor(vec2(world_pos.x + world_pos.z, world_pos.y) * 16.0 + 0.002);
 		float row = floor(f.y / 8.0);
 		float x = f.x + floor(h1(row) * 12.0);
 		float wide = 12.0;
 		float bed = mod(f.y, 8.0) < 1.0 ? 1.0 : 0.0;
-		if (region_look) {
+		if (region_look || !(mat == M_FLAG || mat == M_COBBLE || mat == M_COBBLE_Z || mat == M_KERB)) {
 			// A crag's face, not a wall's: beds that run on or stop, cracks far apart and at no fixed step.
 			wide = 18.0 + floor(h1(row + 5.0) * 30.0);
 			bed *= step(0.35, vnoise(vec2(f.x * 0.03, row * 3.1)));

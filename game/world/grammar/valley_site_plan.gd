@@ -59,7 +59,10 @@ const WATERING: Array = [
 	[Vector2(-76.7, 11.9), 0.7, F.Mat.DIRT, 1.35, 0.7], [Vector2(-76.1, 11.5), 0.8, F.Mat.DIRT, 0.85, 0.7],
 	[Vector2(-75.0, 9.5), 0.6, F.Mat.MUD, 0.35, 0.8], [Vector2(-75.3, 12.3), 0.5, F.Mat.GRAVEL, 0.35, 0.7], [Vector2(-74.7, 11.4), 0.8, F.Mat.MUD, 0.35, 0.8],
 	[Vector2(-75.3, 10.5), 0.9, F.Mat.MUD, 0.35, 0.8],
-	[Vector2(-76.9, 1.9), 0.5, F.Mat.ROCK, 2.35, 0.5], [Vector2(-76.1, 2.3), 0.5, F.Mat.ROCK, 1.35, 0.5],
+	[Vector2(-76.9, 1.9), 0.5, F.Mat.ROCK, 2.35, 0.5], [Vector2(-76.5, 2.1), 0.5, F.Mat.ROCK, 1.85, 0.5], [Vector2(-76.1, 2.3), 0.5, F.Mat.ROCK, 1.35, 0.5],
+	# The miller's way down to the head of the race: who swam into it came up against a sheer bank.
+	[Vector2(-87.4, 11.6), 0.8, F.Mat.DIRT, 2.85, 0.4], [Vector2(-87.2, 12.3), 0.8, F.Mat.DIRT, 2.35, 0.4], [Vector2(-86.9, 13.0), 0.8, F.Mat.DIRT, 1.85, 0.4], [Vector2(-86.6, 13.7), 0.8, F.Mat.DIRT, 1.35, 0.4],
+	[Vector2(-86.3, 14.4), 0.8, F.Mat.DIRT, 0.85, 0.4], [Vector2(-86.0, 15.2), 0.9, F.Mat.MUD, 0.35, 0.5], [Vector2(-85.9, 16.1), 0.7, F.Mat.GRAVEL, -0.4, 0.6],
 	[Vector2(-75.1, 1.7), 0.6, F.Mat.GRAVEL, 0.35, 0.7], [Vector2(-75.2, 2.6), 0.8, F.Mat.MUD, 0.35, 0.7]]
 ## What lies and grows round it: [kind, place, scale].
 const WATERING_DRESS: Array = [["rocks", Vector2(-76.0, 9.2), 0.45], ["rocks", Vector2(-75.9, 12.9), 0.5], ["rocks", Vector2(-74.1, 10.0), 0.3], ["rocks", Vector2(-77.3, 12.8), 0.35],
@@ -283,6 +286,10 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	# A rock spit at the foot of the falls, so the traveller stands dry before them.
 	extra_pads.append([FALLS_SPIT, 4.25, F.Mat.ROCK, wl + 0.65, Vector2.ZERO, 2.5])
 	extra_pads.append([FALLS_SPIT + Vector2(5.0, 1.5), 3.0, F.Mat.GRAVEL, wl + 0.65, Vector2.ZERO, 2.5])
+	# It is a shelf of the cliff's own beds: one layer lies over it, another breaks off lower toward the fall, dark with spray.
+	for sh: Array in [[Vector2(-2.6, -0.4), 1.5, F.Mat.ROCK, 0.9], [Vector2(-3.3, 1.2), 1.2, F.Mat.ROCK, 0.9], [Vector2(2.9, 2.1), 1.1, F.Mat.ROCK, 0.9],
+			[Vector2(-1.6, -3.4), 2.1, F.Mat.WET, 0.4], [Vector2(0.9, -3.0), 1.9, F.Mat.WET, 0.4], [Vector2(2.9, -2.4), 1.6, F.Mat.WET, 0.4], [Vector2(-0.2, -2.2), 1.2, F.Mat.WET, 0.65]]:
+		extra_pads.append([FALLS_SPIT + (sh[0] as Vector2), sh[1], sh[2], wl + float(sh[3]), Vector2.ZERO, 0.4])
 	# Roadside vignettes: exactly the planner's placements (yaw snapped to the voxel grid's quarter turns).
 	for pl: Dictionary in grammar.placements:
 		var t := String(pl["type"])
@@ -303,7 +310,7 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 func _town_life() -> void:
 	var rows: Array = [
 		# id, type, pos, rot, seed
-		["smith_stock", "smith_stock", Vector2(13.75, 15.5), 1, 120],
+		["smith_stock", "smith_stock", Vector2(13.75, 15.5), 3, 120],       # its horseshoe board looks to the square, where people come from
 		["washing_nw", "washing_line", Vector2(-33.5, 18.5), 0, 121],
 		["washing_s", "washing_line", Vector2(-10.5, 33.0), 0, 122],
 		["washing_ne", "washing_line", Vector2(17.5, -37.5), 1, 123],
@@ -404,6 +411,13 @@ const MOVED_GROUND: Dictionary[int, Dictionary] = {
 		Vector2i(-16, 112): "03d50cde6: the same (-1.5 to 1.5 m)",
 		Vector2i(-32, 128): "03d50cde6: the same (-1.25 to 0 m)",
 		Vector2i(-16, 128): "03d50cde6: the same, and the stair under the arch (-2.25 to 0 m)",
+	},
+	2: {
+		Vector2i(-80, -160): "eebbc7618: the slope made natural, no steps",
+		Vector2i(-80, -176): "eebbc7618: the same",
+		Vector2i(-96, -160): "eebbc7618: the same",
+		Vector2i(-16, 112): "eebbc7618: the shoulders of the barrow road",
+		Vector2i(-32, 112): "eebbc7618: the same",
 	},
 }
 const BARROW_STAIR_REV := 1            # the number the stair in the barrow's mouth came with

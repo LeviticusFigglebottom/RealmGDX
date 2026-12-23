@@ -34,7 +34,6 @@ const FENCE_H := 90.0
 # The far country (docs/slice/b1/PLAN_WORLD.md section 6): one mesh a page from the design, always drawn, under the
 # live ground; and a page's far trees by 256 m quad instead of by block.
 const FAR_CELL := 8.0               # far-ground cells
-const FAR_STEP := 2.0               # ... and their terraces
 const FAR_SINK := 1.5               # a far cell's top stays this far under the lowest design ground it covers
 const FAR_WOOD := "#2c4420"         # a wood from far off
 const FAR_WATER := "#3c5f78"
@@ -250,6 +249,7 @@ func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}
 	LoadTrace.wait_group(grp)
 	for k in strips.size():
 		bel.voxel_field.border[strips[k]] = out[k]
+	bel.voxel_field.make_bends()
 	stats["prepare_ms"] = (Time.get_ticks_usec() - t0) / 1000
 
 
@@ -315,7 +315,7 @@ func page_field(x: float, z: float) -> RegionPageField:
 ## deck counts as ground.
 func ground_y(x: float, z: float) -> float:
 	var f := page_field(x, z)
-	var y := f.height_at(x, z) if is_instance_valid(f) else design.sample_height(x, z)
+	var y := f.surface_at(x, z) if is_instance_valid(f) else design.sample_height(x, z)
 	return maxf(y, design.deck_y_at(x, z))
 
 
@@ -336,7 +336,7 @@ func water_y(x: float, z: float) -> float:
 	var w := f.water_at(x, z) if f != null else design.water_at(x, z)
 	if w < -999.0:
 		return -INF
-	return w if (f.height_at(x, z) if f != null else design.sample_height(x, z)) < w - 0.08 else -INF
+	return w if (f.surface_at(x, z) if f != null else design.sample_height(x, z)) < w - 0.08 else -INF
 
 
 func is_walkable(x: float, z: float) -> bool:
@@ -345,7 +345,7 @@ func is_walkable(x: float, z: float) -> bool:
 		return false
 	if design.deck_y_at(x, z) > -INF:
 		return true
-	if f.height_at(x, z) < f.water_at(x, z) - 0.85:
+	if f.surface_at(x, z) < f.water_at(x, z) - 0.85:
 		return false
 	var hr := f.height_range(x, z, 0.5, 0.5)
 	return hr.y - hr.x <= 1.0
@@ -868,7 +868,7 @@ func _block_task(b: Block) -> void:
 	t = Time.get_ticks_usec()
 	_roadside(b, root)
 	if is_instance_valid(places):
-		var pr := places.build_block(b.rect, func(x: float, z: float) -> float: return f.height_at(x, z), visuals,
+		var pr := places.build_block(b.rect, func(x: float, z: float) -> float: return f.surface_at(x, z), visuals,
 			overworld.tree_material() if visuals else null, overworld.glow_material() if visuals else null, _pool_mat)
 		if not pr.is_empty():
 			for pk: Node3D in pr["kids"]:
@@ -990,7 +990,7 @@ func _roadside(b: Block, root: Node3D) -> void:
 	if not is_instance_valid(roadside):
 		return
 	var f := b.page.field
-	var res := roadside.build_block(b.rect, func(x: float, z: float) -> float: return f.height_at(x, z), visuals,
+	var res := roadside.build_block(b.rect, func(x: float, z: float) -> float: return f.surface_at(x, z), visuals,
 		overworld.material() if visuals else null, overworld.glow_material() if visuals else null)
 	if res.is_empty():
 		return
@@ -1147,7 +1147,11 @@ func _step_site_read(key: String, si: int) -> void:
 ## site of the page is live), and one MultiMesh of chimney smoke for the page (VoxelOverworld._build_smoke's puffs).
 func _far_sites_task(p: Vector2i, sts: Array, bidx: PackedInt32Array, mat: ShaderMaterial, smoke_mat: ShaderMaterial, slot: Dictionary) -> void:
 	var t0 := Time.get_ticks_usec()
-	var arrays := sites_kit.far_arrays(sts, bidx)
+	var turf := PackedColorArray()
+	for st: Dictionary in sts:
+		var c: Vector2 = st["pos"]
+		turf.append(far_colour(c.x, c.y, float(st["y"]), _ring_cols, look))
+	var arrays := sites_kit.far_arrays(sts, bidx, turf)
 	slot["verts"] = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
 	if int(slot["verts"]) > 0:
 		var mi := _mesh_node(arrays, mat, "FarSites_%d_%d" % [p.x, p.y], Vector3.ZERO)
@@ -1310,7 +1314,9 @@ func _assign_sites() -> void:
 
 
 func _field_dict(f: RegionPageField) -> Dictionary:
-	return {"tiles_h": f.tiles_h, "tiles_r": f.tiles_r, "tiles_m": f.tiles_m, "border": f.border, "x0": f.x0, "z0": f.z0, "lip": f.lip}
+	var d := f.kernel_dict()
+	d["lip"] = f.lip
+	return d
 
 
 func _mesh_node(arrays: Array, mat: Material, node_name: String, origin: Vector3, ups: Variant = null) -> MeshInstance3D:
@@ -1691,7 +1697,7 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D, ups: Array) -> void:
 	SettlementDress.add_trees(design.sites, gen, buckets, b.rect)      # the settlements' own trees and shrubs
 	if is_instance_valid(places):
 		var pf := b.page.field
-		places.add_trees(buckets, b.rect, func(x: float, z: float) -> float: return pf.height_at(x, z))
+		places.add_trees(buckets, b.rect, func(x: float, z: float) -> float: return pf.surface_at(x, z))
 	_off_the_way(buckets, gen, b.rect)
 	var centre := Vector3(b.rect.get_center().x, 0.0, b.rect.get_center().y)
 	var under := Kit.Batch.new()
@@ -1911,12 +1917,39 @@ func _home_far_ground(mat: Material) -> void:
 	_home_far_slot["node"] = _mesh_node(home_far_arrays(bel, _ring_cols), mat, "FarGround_home", Vector3.ZERO)
 
 
-## As far_ground_arrays, from Belorgard's frozen cells: FAR_CELL cells under the lowest cell each covers, a side down each
-## step, and a skirt round the border so that it meets the pages' far ground without a crack.
+## The far ground's height at the corner before cell (i, j): the lowest of the cells that meet there. A cell's surface so never
+## rises over its own top, which lies under the live ground, and neighbours meet without a side between them.
+static func far_corner(top: PackedFloat64Array, w: int, i: int, j: int) -> float:
+	var lo := INF
+	for b in range(maxi(j - 1, 0), mini(j, w - 1) + 1):
+		for a in range(maxi(i - 1, 0), mini(i, w - 1) + 1):
+			var t: float = top[b * w + a]
+			if not is_nan(t):
+				lo = minf(lo, t)
+	return lo
+
+
+## The far ground's plain colour at a place (its height band, the biomes' hue), without woods, water and roads.
+static func far_colour(x: float, z: float, h: float, cols: PackedColorArray, lk: RegionBiomeLook) -> Color:
+	var c := VoxelOverworld._ring_colour(int(round(h / VoxelOverworld.RING_STEP)), (x + 1024.0) / 8.0 - 0.5, (z + 1024.0) / 8.0 - 0.5, cols, Color(0, 0, 0), 0.0)
+	return lk.far_tint(c, x, z, h, h > 140.0) if is_instance_valid(lk) else c
+
+
+## One far cell: its four corners, one light.
+static func _far_quad(v: PackedVector3Array, nr: PackedVector3Array, x0: float, z0: float, y00: float, y10: float, y11: float, y01: float) -> void:
+	var x1 := x0 + FAR_CELL
+	var z1 := z0 + FAR_CELL
+	var n := Vector3((y00 + y01 - y10 - y11) * 0.5, FAR_CELL, (y00 + y10 - y01 - y11) * 0.5).normalized()
+	v.append_array(PackedVector3Array([Vector3(x0, y00, z0), Vector3(x1, y10, z0), Vector3(x1, y11, z1), Vector3(x0, y01, z1)]))
+	nr.append_array(PackedVector3Array([n, n, n, n]))
+
+
+## As far_ground_arrays, from Belorgard's frozen cells: FAR_CELL cells under the lowest ground each covers, and a skirt round the
+## border so that it meets the pages' far ground without a crack.
 static func home_far_arrays(b: ValleyLandscapeBuilder, cols: PackedColorArray) -> Array:
 	var f: F = b.voxel_field
 	var K := int(RegionDesign.HALF_B * 2.0 / FAR_CELL)
-	var top := PackedInt32Array()
+	var top := PackedFloat64Array()
 	top.resize(K * K)
 	var col := PackedColorArray()
 	col.resize(K * K)
@@ -1929,7 +1962,7 @@ static func home_far_arrays(b: ValleyLandscapeBuilder, cols: PackedColorArray) -
 			var cx := -RegionDesign.HALF_B + (float(i) + 0.5) * FAR_CELL
 			var cz := -RegionDesign.HALF_B + (float(j) + 0.5) * FAR_CELL
 			var hr := f.height_range(cx, cz, half_c, half_c)
-			top[j * K + i] = int(floor((hr.x - FAR_SINK) / FAR_STEP))
+			top[j * K + i] = hr.x - FAR_SINK
 			var c := VoxelOverworld._ring_colour(int(round((hr.x + hr.y) * 0.5 / VoxelOverworld.RING_STEP)), (cx + 1024.0) / 8.0 - 0.5, (cz + 1024.0) / 8.0 - 0.5, cols, Color(0, 0, 0), 0.0)
 			c = c.lerp(wood, clampf(float(b.sample_biome(cx, cz)["forest_weight"]), 0.0, 1.0) * 0.85)
 			var rd := f.road_edge_at(cx, cz)
@@ -1945,38 +1978,34 @@ static func home_far_arrays(b: ValleyLandscapeBuilder, cols: PackedColorArray) -
 	var uv := PackedVector2Array()
 	var ix := PackedInt32Array()
 	var kind := Vector2(0, 2)
-	var lean := VoxelOverworld.RING_LEAN
-	var dirs: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]
 	for j in K:
 		for i in K:
-			var y := float(top[j * K + i]) * FAR_STEP
 			var x0 := -RegionDesign.HALF_B + float(i) * FAR_CELL
 			var z0 := -RegionDesign.HALF_B + float(j) * FAR_CELL
+			var y00 := far_corner(top, K, i, j)
+			var y10 := far_corner(top, K, i + 1, j)
+			var y11 := far_corner(top, K, i + 1, j + 1)
+			var y01 := far_corner(top, K, i, j + 1)
+			var c2 := col[j * K + i]
+			_far_quad(v, nr, x0, z0, y00, y10, y11, y01)
 			var x1 := x0 + FAR_CELL
 			var z1 := z0 + FAR_CELL
-			var c2 := col[j * K + i]
-			var quads: Array = [[PackedVector3Array([Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1)]), Vector3.UP, c2]]
-			for s4 in 4:
-				var ni := i + dirs[s4].x
-				var nj := j + dirs[s4].y
-				var out := ni < 0 or nj < 0 or ni >= K or nj >= K
-				var yb := y - 16.0 if out else float(top[nj * K + ni]) * FAR_STEP      # the skirt; else the lower neighbour
-				if yb >= y:
-					continue
-				var pts: PackedVector3Array
-				match s4:
-					0: pts = PackedVector3Array([Vector3(x0, y, z0), Vector3(x0, y, z1), Vector3(x0, yb, z1), Vector3(x0, yb, z0)])
-					1: pts = PackedVector3Array([Vector3(x1, y, z1), Vector3(x1, y, z0), Vector3(x1, yb, z0), Vector3(x1, yb, z1)])
-					2: pts = PackedVector3Array([Vector3(x1, y, z0), Vector3(x0, y, z0), Vector3(x0, yb, z0), Vector3(x1, yb, z0)])
-					_: pts = PackedVector3Array([Vector3(x0, y, z1), Vector3(x1, y, z1), Vector3(x1, yb, z1), Vector3(x0, yb, z1)])
-				quads.append([pts, (Vector3.UP + Vector3(dirs[s4].x, 0, dirs[s4].y) * lean).normalized(), c2 * 0.985])
-			for q2: Array in quads:
-				var b0 := v.size()
-				v.append_array(q2[0])
-				for _k in 4:
-					nr.append(q2[1])
-					cl.append(q2[2])
-					uv.append(kind)
+			var skirt: Array[PackedVector3Array] = []             # round the border, down past the pages' own far ground
+			if i == 0:
+				skirt.append(PackedVector3Array([Vector3(x0, y00, z0), Vector3(x0, y01, z1), Vector3(x0, y01 - 16.0, z1), Vector3(x0, y00 - 16.0, z0)]))
+			if i == K - 1:
+				skirt.append(PackedVector3Array([Vector3(x1, y11, z1), Vector3(x1, y10, z0), Vector3(x1, y10 - 16.0, z0), Vector3(x1, y11 - 16.0, z1)]))
+			if j == 0:
+				skirt.append(PackedVector3Array([Vector3(x1, y10, z0), Vector3(x0, y00, z0), Vector3(x0, y00 - 16.0, z0), Vector3(x1, y10 - 16.0, z0)]))
+			if j == K - 1:
+				skirt.append(PackedVector3Array([Vector3(x0, y01, z1), Vector3(x1, y11, z1), Vector3(x1, y11 - 16.0, z1), Vector3(x0, y01 - 16.0, z1)]))
+			var up := nr[nr.size() - 1]
+			for sk in skirt:
+				v.append_array(sk)
+				nr.append_array(PackedVector3Array([up, up, up, up]))
+			for b0 in range(v.size() - 4 * (skirt.size() + 1), v.size(), 4):
+				cl.append_array(PackedColorArray([c2, c2, c2, c2]))
+				uv.append_array(PackedVector2Array([kind, kind, kind, kind]))
 				ix.append_array(PackedInt32Array([b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3]))
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
@@ -1993,12 +2022,14 @@ func far_ready() -> bool:
 	return _far_jobs.is_empty() and _far_todo.is_empty() and (not visuals or int(far_stats["pages"]) == open_pages.size())
 
 
-## One page's far ground as mesh arrays: FAR_CELL cells in FAR_STEP terraces with a side down each step, coloured
-## by height band (the far ring's own bands), woods, the river and roads. Pure: the design and the page, nothing else.
+## One page's far ground as mesh arrays: FAR_CELL cells that slope from corner to corner (far_corner), each with one light,
+## coloured by height band (the far ring's own bands), woods, the river and roads. It stood in terraces of two metres, and a
+## hillside was a stair from afar. Pure: the design and the page, nothing else.
 ##
-## Every cell's top is FAR_SINK under the lowest design ground it covers (nine samples, and the road's bed where a
-## road crosses), then rounded down to a terrace: it never stands above the ground a live block draws there, so the two
-## can be drawn together. No haze is baked in: a player can stand on this ground, so its haze is the engine's fog,
+## A corner stands FAR_SINK under the design ground at that very spot, and lower by what its cells need to stay FAR_SINK under
+## all nine samples each covers; where a road or a pad cuts into a cell its corners go under the lowest of it. So it
+## never stands above the ground a live block draws there, the two can be drawn together, and far trees stand on it: held to
+## the lowest ground of four whole cells, a steep hillside lay ten metres under its own trees. No haze is baked in: a player can stand on this ground, so its haze is the engine's fog,
 ## which is measured from each camera.
 static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArray, look: RegionBiomeLook = null) -> Array:
 	var K := int(RegionGrid.PAGE_M / FAR_CELL)
@@ -2026,10 +2057,10 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 		for j in S:
 			for i in S:
 				hs[j * S + i] = d._height(x00 + float(i) * half_c, z00 + float(j) * half_c, o)
-	# Cells (K + 2 a side: the neighbours' first cells too, for the sides at the page's edge). -9999: not far ground
+	# Cells (K + 2 a side: the neighbours' first cells too, for the sides at the page's edge). NAN: not far ground
 	# (Belorgard's square, which is always live, and beyond the open pages, where the far ring stands).
 	var W := K + 2
-	var top := PackedInt32Array()
+	var top := PackedFloat64Array()
 	top.resize(W * W)
 	var col := PackedColorArray()
 	col.resize(W * W)
@@ -2065,11 +2096,11 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 			var cx := x00 + (float(i) + 0.5) * FAR_CELL
 			var cz := z00 + (float(j) + 0.5) * FAR_CELL
 			if maxf(absf(cx), absf(cz)) < RegionDesign.HALF_B and is_instance_valid(d.bel) and is_instance_valid(d.bel.voxel_field):
-				# Belorgard's own far ground (home_far_arrays): this page draws the side down to it.
-				top[j * W + i] = int(floor((d.bel.voxel_field.height_range(cx, cz, half_c, half_c).x - FAR_SINK) / FAR_STEP))
+				# Belorgard's own far ground (home_far_arrays): this page's corners reach down to it.
+				top[j * W + i] = d.bel.voxel_field.height_range(cx, cz, half_c, half_c).x - FAR_SINK
 				continue
 			if maxf(absf(cx), absf(cz)) < RegionDesign.HALF_B or cx < ext.position.x or cz < ext.position.y or cx > ext.end.x or cz > ext.end.y:
-				top[j * W + i] = -9999
+				top[j * W + i] = NAN
 				continue
 			var lo := INF
 			for b in 3:
@@ -2080,6 +2111,7 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 			# Colour only for the page's own cells; a neighbour's cell is here for its height alone.
 			var road_d := 99.0
 			var bed := 0.0
+			var capped := pad_lo[j * W + i] < lo
 			if is_instance_valid(d.native):
 				var q: PackedFloat64Array = d.native.call(&"node_values", cx, cz)
 				for k in RegionDesign.O_N:
@@ -2092,9 +2124,10 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 			# (RegionPageField), and the bed itself runs on down across the cell.
 			if road_d < FAR_CELL * 0.75 + 6.0:
 				lo = minf(lo, bed - 2.0)
+				capped = true
 			# A site's pad levels the field's cells to its own height (RegionSites, PADS.md), into a slope if need be.
 			lo = minf(lo, pad_lo[j * W + i])
-			top[j * W + i] = int(floor((lo - FAR_SINK) / FAR_STEP))
+			top[j * W + i] = lo - FAR_SINK if capped else INF
 			if not inside:
 				continue
 			var c := VoxelOverworld._ring_colour(int(round(mid / VoxelOverworld.RING_STEP)), (cx + 1024.0) / 8.0 - 0.5, (cz + 1024.0) / 8.0 - 0.5, cols, haze, 0.0)
@@ -2107,49 +2140,45 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 			if edge < half_c:
 				c = c.lerp(water, clampf((half_c - edge) / FAR_CELL, 0.0, 1.0))
 			col[j * W + i] = c
+	# How far each cell's own plane, laid through the ground at its corners, stands over the ground between them.
+	var over := PackedFloat64Array()
+	over.resize(W * W)
+	for j in W:
+		for i in W:
+			var q := j * 2 * S + i * 2
+			var a := hs[q]
+			var b := hs[q + 2]
+			var c := hs[q + 2 * S + 2]
+			var e := hs[q + 2 * S]
+			over[j * W + i] = maxf(maxf(maxf(0.0, maxf(a + c, b + e) * 0.5 - hs[q + S + 1]), maxf((a + b) * 0.5 - hs[q + 1], (b + c) * 0.5 - hs[q + S + 2])),
+				maxf((e + c) * 0.5 - hs[q + 2 * S + 1], (a + e) * 0.5 - hs[q + S]))
+	var cy := PackedFloat64Array()                             # corner (i, j) of cell (i, j), for the page's own cells
+	cy.resize(W * W)
+	for j in range(1, W):
+		for i in range(1, W):
+			var drop := 0.0
+			for k: int in [(j - 1) * W + i - 1, (j - 1) * W + i, j * W + i - 1, j * W + i]:
+				if not is_nan(top[k]):
+					drop = maxf(drop, over[k])
+			cy[j * W + i] = minf(hs[j * 2 * S + i * 2] - FAR_SINK - drop, far_corner(top, W, i, j))
 	var v := PackedVector3Array()
 	var nr := PackedVector3Array()
 	var cl := PackedColorArray()
 	var uv := PackedVector2Array()
 	var ix := PackedInt32Array()
 	var kind := Vector2(0, 2)
-	var lean := VoxelOverworld.RING_LEAN
-	var side_n: Array[Vector3] = [(Vector3.UP + Vector3.LEFT * lean).normalized(), (Vector3.UP + Vector3.RIGHT * lean).normalized(),
-		(Vector3.UP + Vector3.FORWARD * lean).normalized(), (Vector3.UP + Vector3.BACK * lean).normalized()]
 	for j in range(1, K + 1):
 		for i in range(1, K + 1):
-			var h := top[j * W + i]
-			if h == -9999:
+			if is_nan(top[j * W + i]):
 				continue
-			var c2 := col[j * W + i]
 			var x0 := x00 + float(i) * FAR_CELL
 			var z0 := z00 + float(j) * FAR_CELL
-			var x1 := x0 + FAR_CELL
-			var z1 := z0 + FAR_CELL
-			var y := float(h) * FAR_STEP
-			var b0 := v.size()
-			v.append_array(PackedVector3Array([Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1)]))
-			nr.append_array(PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP]))
+			_far_quad(v, nr, x0, z0, cy[j * W + i], cy[j * W + i + 1], cy[(j + 1) * W + i + 1], cy[(j + 1) * W + i])
+			var c2 := col[j * W + i]
+			var b0 := v.size() - 4
 			cl.append_array(PackedColorArray([c2, c2, c2, c2]))
 			uv.append_array(PackedVector2Array([kind, kind, kind, kind]))
 			ix.append_array(PackedInt32Array([b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3]))
-			var sc := c2 * 0.985
-			for s4 in 4:
-				var nh := top[(j + (-1 if s4 == 2 else (1 if s4 == 3 else 0))) * W + i + (-1 if s4 == 0 else (1 if s4 == 1 else 0))]
-				if nh == -9999 or nh >= h:
-					continue
-				var yb := float(nh) * FAR_STEP
-				var b1 := v.size()
-				match s4:
-					0: v.append_array(PackedVector3Array([Vector3(x0, y, z0), Vector3(x0, y, z1), Vector3(x0, yb, z1), Vector3(x0, yb, z0)]))
-					1: v.append_array(PackedVector3Array([Vector3(x1, y, z1), Vector3(x1, y, z0), Vector3(x1, yb, z0), Vector3(x1, yb, z1)]))
-					2: v.append_array(PackedVector3Array([Vector3(x1, y, z0), Vector3(x0, y, z0), Vector3(x0, yb, z0), Vector3(x1, yb, z0)]))
-					3: v.append_array(PackedVector3Array([Vector3(x0, y, z1), Vector3(x1, y, z1), Vector3(x1, yb, z1), Vector3(x0, yb, z1)]))
-				var sn := side_n[s4]
-				nr.append_array(PackedVector3Array([sn, sn, sn, sn]))
-				cl.append_array(PackedColorArray([sc, sc, sc, sc]))
-				uv.append_array(PackedVector2Array([kind, kind, kind, kind]))
-				ix.append_array(PackedInt32Array([b1, b1 + 1, b1 + 2, b1, b1 + 2, b1 + 3]))
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = v
@@ -2360,7 +2389,7 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 		gen.scatter_flora(buckets, br)
 		SettlementDress.add_trees(design.sites, gen, buckets, br)
 		if is_instance_valid(places):
-			places.add_trees(buckets, br, func(x: float, z: float) -> float: return f.height_at(x, z))
+			places.add_trees(buckets, br, func(x: float, z: float) -> float: return f.surface_at(x, z))
 		_off_the_way(buckets, gen, br)
 		for key: String in buckets:
 			var vname := key.get_slice("|", 2)
