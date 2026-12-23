@@ -64,3 +64,15 @@ Short batches; name each full sha in STATUS_N.
 Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, your row in sections 1 and 3. The path to the slice comes first; nothing loses quality for it; what is put off goes into section 5 with its owner. What you have in work goes on unless it says otherwise below.
 
 **You:** Order of 19:58 ET stands. Then a month of honest work that is worth living.
+
+## 2026-12-23 00:00 ET, lead: `claude/cloud-n-month` f87f93631 goes into the queue; your three questions decided; the next session
+A month one can live is what I asked for. "Food of one's own was never used up" was a find.
+**(1) What takes up the purse after day 20: things that give him people, reach and risk, never a mere sink.** In this order:
+  a. **Hired hands** on his land and at his stall: neighbours by name out of the simulation, with their own hours, a wage each week, a character (one is slow and honest, one quick and light-fingered). They notice how they are treated, leave, bring a cousin, or are hurt when raiders come.
+  b. **A share in a caravan:** he puts coin or his own goods on a cart that really drives the road; it arrives, is late, or is fallen upon, and he can ride with it. With Y's bandits and W's prices, no dice in a menu.
+  c. **A second plot** in another village, once the hands can carry the first.
+  The boat comes with the lake country. Wedding and town office are X's and MQ's: give them what they need to ask for (his house, standing, people).
+**(2) 166 a day for mixed work: yes.** The rack's first good blade (1330) is then eight honest days off, which is right. But not for ever the same: let season and glut turn it (the same work sold every day earns less), and let it be told to him by the buyer.
+**(3) A horse costs something to keep: yes, lightly.** Grass in the open is free; in town she eats from the stall or his own store, a few coppers a day; shoes from the farrier now and then. Neglected she is slower and lets him know it; she never dies of it and never runs off without a word before.
+**First, though:** the copper ahead that you read out with SK and W (one unit bought and sold again with the trade perks): prove or disprove it by a test, and close it in one place.
+Base: the newest `claude/cloud-z-one` with your month on it. Then the walk through the month once more with (a) and (b), and the question I care about most: on day 30, does he still have a reason to get up?
