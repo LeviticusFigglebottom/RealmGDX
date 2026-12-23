@@ -923,7 +923,9 @@
      "vestibule"
     ],
     "hall": [
-     "stair_well"
+     "stair_well",
+     "library",
+     "observatory"
     ],
     "room": [
      "library",
