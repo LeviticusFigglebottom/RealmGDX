@@ -113,6 +113,16 @@ func boot_clicks(experience_id := "", seed_val := 11) -> bool:
 		boot_info["seed_typed"] = seed_val
 	for _i in 2:
 		await tree.process_frame
+	if OS.has_environment("QA_PRESET"):                 # the world's card, as a click on it
+		var card := menu.find_child("RealmCard_" + OS.get_environment("QA_PRESET"), true, false)
+		var cb := card.find_child("Choose", true, false) as Button if card != null else null
+		if cb == null:
+			print("QA BOOT FAILED: no world card %s" % OS.get_environment("QA_PRESET"))
+			return false
+		cb.pressed.emit()
+		for _i in 3:
+			await tree.process_frame
+		boot_info["preset"] = String(menu.get(&"schema_config").active_preset_id)
 	if experience_id != "":
 		var eb := menu.find_child("Experience_" + experience_id, true, false) as Button
 		boot_info["experience_button"] = eb != null
