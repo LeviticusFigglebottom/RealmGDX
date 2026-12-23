@@ -84,6 +84,7 @@ var _q := -1.0
 var _rk := 1.0                                # REACH of the preset in force
 var _nature: NatureDesign = null
 var _basin := "temperate_meadow"
+var _climate := false                 # Belorgard has another climate's ground: its colours come from the look's table too
 var bloom: BloomMap = null                      # the flowers beyond the reach of the plants, in the tint of the ground
 var _build_task := -1
 var _built := {}
@@ -101,6 +102,9 @@ func setup(p_overworld: VoxelOverworld, p_region: RegionPager, p_seed: int, basi
 	seed_val = p_seed
 	flora_k = k
 	_basin = basin
+	if &"home_land" in p_overworld and String(p_overworld.get(&"home_land")) != "":
+		_basin = String(p_overworld.get(&"home_land"))          # another climate lies on Belorgard
+		_climate = true
 	_nature = NatureDesign.new(p_seed)
 	var raw: Variant = ThemeData.load_json(REL)
 	_data = raw if raw is Dictionary else {}
@@ -220,7 +224,7 @@ func _process(dt: float) -> void:
 	if not is_visible_in_tree():
 		return
 	if bloom != null and overworld != null:
-		bloom.tick(dt, [overworld.terrain_material(), region.get(&"_page_mat") if is_instance_valid(region) else null])
+		bloom.tick(dt, [(overworld.call(&"home_ground_material") if overworld.has_method(&"home_ground_material") else overworld.terrain_material()), region.get(&"_page_mat") if is_instance_valid(region) else null])
 	var focus: Array[Vector3] = focus_fn.call() if focus_fn.is_valid() else ([] as Array[Vector3])
 	if focus.is_empty():
 		return
@@ -713,7 +717,9 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 	var n := int(ceil(CELL / step))
 	step = CELL / float(n)
 	var design: RegionDesign = region.design if is_instance_valid(region) else null
-	var look: RegionBiomeLook = region.look if is_instance_valid(region) and not home else null
+	var look: RegionBiomeLook = region.look if is_instance_valid(region) and (not home or _climate) else null
+	if home and _climate and look == null and overworld.has_method(&"home_look"):
+		look = overworld.call(&"home_look")              # the country is closed: Belorgard's climate has a table of its own
 	var ringed := 1 if ring == "near" else (2 if ring == "mid" else 3)
 	var graves: Array = Burial.fields(design, rect.grow(4.0)) if not home else []
 	var subs: Array = []                               # per 2 m square: [habitats of its biome, height wave, path, tints by material]
@@ -798,7 +804,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			if hab == "wheat" or hab == "crop":
 				if ring != "mid" or roll > 0.93:
 					continue
-				kind = hab
+				kind = String(((_data.get("fields", {}) as Dictionary).get(_basin, {}) as Dictionary).get(hab, hab)) if home else hab
 			elif ring == "mid":
 				var list: Array = hb2[hab]
 				# Each plant grows in drifts of its own; where drifts meet they mingle.

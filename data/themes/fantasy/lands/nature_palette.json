@@ -35,6 +35,8 @@
   "hartstongue": ["#2c5a28", "#6aa048"],
   "fen_lamp": ["#6a7a4c", "#e8b45c", "#b4702c", "#ffe2a0"],
   "flints": ["#ece8dc", "#cfcabb", "#2e2e32", "#4a4a50"],
+  "stubble": ["#7a6438", "#c8ac70"],
+  "millet": ["#7a7c34", "#b8a848", "#8a4c24", "#d08a3c"],
   "cowberry": ["#2f5a2a", "#5f8f3c", "#c4281e"],
   "goldenrod": ["#4f6a2c", "#86963c", "#dca01c", "#f8d850"],
   "cones": ["#4a3222", "#8a6440", "#b88a58"],

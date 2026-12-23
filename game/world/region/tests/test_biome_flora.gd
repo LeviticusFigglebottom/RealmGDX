@@ -113,6 +113,7 @@ func _run() -> void:
 	live.build_valley(null, 0, {"region": false, "build_visuals": false, "build_dungeon": false, "build_nav": false})
 	var ld := bel_digest(live.overworld, false)
 	_ok(ld == LIVE_DIGEST, "A the woods the game plants in Belorgard unchanged (%s, expected %s)" % [ld, LIVE_DIGEST])
+	_climates(live.overworld)
 	live.free()
 	if not OS.get_cmdline_user_args().has("skip_b=1"):
 		_variants()
@@ -120,6 +121,43 @@ func _run() -> void:
 	_transitions(vw)
 	print("FAILS %d" % fails)
 	quit(1 if fails > 0 else 0)
+
+
+## Another climate on Belorgard (biome_flora.json `home_as`): every plant where the temperate one stands, by another name.
+func _climates(ow: VoxelOverworld) -> void:
+	var data: Dictionary = FloraSet.new().data
+	var was: RefCounted = ow.home_flora
+	var stand := func(land: String, forget: String) -> Array:
+		var ch: RefCounted = RegionFloraT.new(null, data, ow.world_seed, land)
+		ch.set(&"flora_k", ow.flora_k)
+		if forget != "":
+			var as2: Dictionary = (ch.get(&"_home_as") as Dictionary).duplicate()
+			as2.erase(forget)
+			as2["*tree"] = [""]
+			ch.set(&"_home_as", as2)
+		ow.home_flora = ch
+		var buckets := {}
+		ow._scatter_flora(buckets, Rect2i(0, 0, int(512.0 / VoxelOverworld.SCATTER_M), int(512.0 / VoxelOverworld.SCATTER_M)), Rect2(-253.0, -253.0, 506.0, 506.0))
+		var at := {}
+		var kinds := {}
+		for key: String in buckets:
+			var v := key.get_slice("|", 2)
+			kinds[v] = int(kinds.get(v, 0)) + (buckets[key] as Array).size()
+			for xf: Transform3D in buckets[key]:
+				at[xf.origin] = true
+		return [at, kinds]
+	var mild: Array = stand.call("", "")
+	var table: Dictionary = data.get("home_as", {})
+	_ok(table.size() == 7 and (mild[0] as Dictionary).size() > 5000, "A2 seven lands over %d plants" % [(mild[0] as Dictionary).size()])
+	for land: String in table:
+		var got: Array = stand.call(land, "")
+		var left: Array = (got[1] as Dictionary).keys().filter(func(k: String) -> bool: return (mild[1] as Dictionary).has(k) and k != "deadfall" and k != "reed_clump")
+		_ok((got[0] as Dictionary) == (mild[0] as Dictionary), "A2 %s: every plant stands where the temperate one does (%d of %d)" % [land, (got[0] as Dictionary).size(), (mild[0] as Dictionary).size()])
+		print("     %s %s; also temperate: %s" % [land, got[1], left])
+		for v3: String in got[1]:
+			_ok(data["variants"].has(v3) or v3 in ["pine_a", "pine_b", "birch_a", "oak_a", "oak_b", "rocks", "thicket", "deadfall"], "A2 %s is grown" % v3)
+	_ok((stand.call("savanna", "oak_a")[0] as Dictionary) != (mild[0] as Dictionary), "A2 ... and a climate that forgets the oak is caught")
+	ow.home_flora = was
 
 
 static func arrays_hash(arr: Array) -> String:

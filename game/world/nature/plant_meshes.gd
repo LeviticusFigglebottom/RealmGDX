@@ -222,7 +222,7 @@ const KINDS := {"hang": 611, "hang_wood": 613,
 	"lily": 56, "cotton": 57, "deadstalk": 58, "pebbles": 59, "sprout": 60, "saltwort": 61, "succulent": 62, "papyrus": 63, "sea_lavender": 64,
 	"marram": 65, "sage": 66, "prickly_pear": 67, "paintbrush": 68, "fireweed": 69, "gentian": 70, "saxifrage": 71, "dwarf_willow": 72, "reindeer_moss": 73, "frost_flower": 74, "feather_grass": 75, "red_grass": 76, "harebell": 77, "bog_asphodel": 78, "bilberry": 79, "flag_iris": 80, "sky_bell": 81, "asphodel": 82, "hartstongue": 83, "fen_lamp": 84, "flints": 85,
 	# the plants only one land has
-	"cowberry": 86, "goldenrod": 87, "cones": 88, "ramsons": 89, "acorns": 90, "shelf_log": 91, "meadowsweet": 92, "water_mint": 93, "shells": 94, "peony": 95, "grape_bell": 96, "petal_drift": 97, "cloudberry": 98, "horsetail": 99, "labrador_tea": 100, "antler": 101, "glass_grass": 102, "moonwort": 103, "shard_bloom": 104, "ember_moss": 105, "iron_fern": 106, "ash_lily": 107, "rot_bell": 108, "puffsore": 109, "hanged_sun": 110, "heliconia": 111, "pitcher": 112, "taro": 113, "snow_lichen": 114, "frozen_reed": 115,
+	"stubble": 116, "millet": 117, "cowberry": 86, "goldenrod": 87, "cones": 88, "ramsons": 89, "acorns": 90, "shelf_log": 91, "meadowsweet": 92, "water_mint": 93, "shells": 94, "peony": 95, "grape_bell": 96, "petal_drift": 97, "cloudberry": 98, "horsetail": 99, "labrador_tea": 100, "antler": 101, "glass_grass": 102, "moonwort": 103, "shard_bloom": 104, "ember_moss": 105, "iron_fern": 106, "ash_lily": 107, "rot_bell": 108, "puffsore": 109, "hanged_sun": 110, "heliconia": 111, "pitcher": 112, "taro": 113, "snow_lichen": 114, "frozen_reed": 115,
 }
 
 
@@ -804,6 +804,23 @@ func _make(kind: String) -> void:
 				var p := _spot(0.10)
 				var s := rr(0.7, 1.35)
 				cap(p, 0.150 * s, 0.026 * s, 0.050 * s, lin(hx("fen_lamp", 0)), lin(hx("fen_lamp", 1)), lin(hx("fen_lamp", 2)), lin(hx("fen_lamp", 3)), GLOW)
+		"stubble":                                          # cut straw in tufts: what stands out of the snow on a field
+			for i in 14:
+				var p := _spot(0.25)
+				stem(p, p + Vector3(rr(-0.03, 0.03), rr(0.14, 0.24), rr(-0.03, 0.03)), 0.007, 0.006, pc(kind, 0), pc(kind, 1), 3, 0.05)
+		"millet":                                           # man-high canes with heavy red heads
+			for i in 6:
+				var p := _spot(0.24)
+				var a := r() * TAU
+				var h := rr(1.05, 1.35)
+				var top := p + Vector3(cos(a) * 0.10, h, sin(a) * 0.10)
+				stem(p, top, 0.010, 0.007, pc(kind, 0), pc(kind, 1), 3, 0.6)
+				for k in 3:
+					var b := a + 2.4 * float(k)
+					blade(p.lerp(top, 0.25 + 0.18 * float(k)), b, 0.22, 0.045, 0.30, pc(kind, 0), pc(kind, 1), 0.6)
+				for k in 6:
+					var b := 2.4 * float(k)
+					leaf(top - Vector3(0, 0.030 * float(k), 0), Vector3(cos(b) * 0.6, 0.7, sin(b) * 0.6), 0.075, 0.034, 0.4, pc(kind, 2), pc(kind, 3), LEAF, 0.7)
 		"cowberry":                                         # a low glossy mat, red berries in bunches: what the grouse come for
 			for i in 9:
 				var p := _spot(0.20)
@@ -856,9 +873,9 @@ func _make(kind: String) -> void:
 			stem(way * 0.05 + Vector3(0, 0.07, 0), way * 0.16 + Vector3(-0.06, 0.20, 0.06), 0.020, 0.008, pc(kind, 0), pc(kind, 1), 4, 0.0)
 			for i in 6:
 				var s := 1.0 if posmod(i, 2) == 0 else -1.0
-				var q := way * (-0.27 + 0.10 * float(i)) + Vector3(-way.z, 0, way.x) * 0.040 * s + Vector3(0, rr(0.05, 0.10), 0)
+				var q := way * (-0.27 + 0.10 * float(i)) + Vector3(-way.z, 0, way.x) * 0.046 * s + Vector3(0, rr(0.045, 0.075), 0)
 				for k in 3:
-					leaf(q, Vector3(-way.z * s, 0.10, way.x * s) + way * (float(k) - 1.0) * 0.8, rr(0.055, 0.080), 0.060, 0.1, pc(kind, 2), pc(kind, 3), FLAT, 0.0)
+					leaf(q, Vector3(-way.z * s, 0.12, way.x * s) + way * (float(k) - 1.0) * 0.8, rr(0.085, 0.115), 0.085, 0.1, pc(kind, 2), pc(kind, 3), FLAT, 0.0)
 		"meadowsweet":                                      # cream froth on red stems along the water, to the hip
 			_stalks(3, 0.13, 0.66, 0.96, func(t: Vector3, a: float, _h: float) -> void:
 				for k in 8:
