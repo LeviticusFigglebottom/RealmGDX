@@ -88,7 +88,7 @@ static func make_form(id: String, key: int, ground := PackedFloat32Array(), leve
 		var made := ScenicPieces.make(id, key, func(x: float, z: float) -> float: return height_in(ground, x, z), level)
 		made.merge({"kit": true, "lights": [] as Array[Dictionary], "beasts": [] as Array[Dictionary], "spot": f["spot"], "radius": f["radius"]})
 		return made
-	var m: RefCounted = (load("res://world/wild/places/scenic_forms_b.gd") as GDScript).new()
+	var m: RefCounted = (load("res://world/wild/places/scenic_forms_c.gd") as GDScript).new()
 	m.set(&"sd", key)
 	m.set(&"lod", level)
 	m.set(&"grid", ground)

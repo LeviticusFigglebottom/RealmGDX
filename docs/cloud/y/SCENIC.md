@@ -1,9 +1,9 @@
 # Scenic places and their stories, by biome (cloud Y, INBOX_Y 2026-12-22 evening, SLICE_PLAN row 3)
 
-74 places, two for each of the 37 biomes, each with a title, a sight, a tale, two acts of its own and a form. No two share a
+80 places, two for each of the 40 lands (the 37 of `data/biomes` and the three of `data/world/region_biomes`), each with a title, a sight, a tale, two acts of its own and a form. No two share a
 line, a tale, a form or an outcome (`test_wild_scenic` SC1).
 
-- **Words**: `tools/scenic/places_a.txt`, `places_b.txt`; `build_scenic.py` writes `data/surfacing/scenic.json` from them (`--check` in SC5).
+- **Words**: `tools/scenic/places_a.txt`, `places_b.txt`, `places_c.txt`; `build_scenic.py` writes `data/surfacing/scenic.json` from them (`--check` in SC5).
 - **Where**: only with the country on (`REALM_REGION=1`). `WildCountry.add_scenic` sets both places of each biome the country has
   once, on that biome's own ground, last of all, so that the roads' rhythm and the dens stay exactly as they were. They
   lie off the roads: a detour. A country shows only the biomes it has.
@@ -67,6 +67,21 @@ Either kit is stood up by `scenic_stand.gd`. To look at them: `scenic_studio.gd`
 Sounds wanted (AU): shirts beating, the swing's rope, glass knocking on glass, crows at the wedding; later bells (`bell_field`), the blowhole's note, the
 booming dune, frogs that begin one by one.
 
+## The three lands of `data/world/region_biomes` (2026-12-23)
+
+`scenic_forms_c.gd`: pointing_arm, long_race (cactus scrub); fog_harp, forty_parasols (laurel cloudwood); runaway_wheel, noon_awning (olive terraces).
+
+| Place | What carries it | What moves |
+| --- | --- | --- |
+| `pointing_arm` | a fluted cactus 10 m tall, one arm level and lashed to a pole, nine lidded wells, a tenth with a sweep | a wren |
+| `long_race` | a striped awning over three benches, two lanes, two tortoises 31 years into it | the awning's hem |
+| `fog_harp` | a harp frame 9 m tall, forty beaded strings, seven jars | bearded moss, wisps |
+| `forty_parasols` | forty open umbrellas round a small stone | - |
+| `runaway_wheel` | five terraces with one gap through them all, a millstone a hand from a blue door | olives, a cat |
+| `noon_awning` | a square canvas on four poles, an old hollow olive, the ring nine villages wore | the canvas |
+
+Pictures: `scenic/forms_lands3.jpg`, `forms_lands3_dusk.jpg` (llvmpipe / NOT GPU-verified, on a bare floor).
+
 ## The table: each place in one line
 
 Seventeen of the first 74 were too near to something we have or to each other, and were written anew on 2026-12-23: a second lone
@@ -92,6 +107,8 @@ building: another outline, another act. `make_doc.py --check` fails when two are
 | blighted_land | **the house where it is four o'clock** `clock_house` | a single clean lit window | The table is laid for five. The bread is still soft. The clock on the wall says four, and has said so for thirty years. | a family of five's | *clock*: quiet dead; *bread*: pinch of grave dust, an ill omen | haunted_manor (2) |
 | blossom_vale | **the weir of petals** `petal_weir` | a pink line across a brook | The stream brings down the whole valley's blossom and leaves it at one old weir, knee deep, pink and white, turning very slowly. | girls', and now the old's | *ask*: a small wish; *clear*: care, spoken of | fishing_weir (1) |
 | blossom_vale | **the table under the trees** `long_table` | a long white cloth under blossom, with candles by day | A long table stands among the apple trees, laid for thirteen, with wine poured. There are twelve chairs taken by nobody, and one pulled out. | the thirteenth guest's | *eat*: rest, fey luck; *spoon*: dead man's purse and ring, an ill omen | - |
+| cactus_scrub | **the cactus that points** `pointing_arm` | a green giant with one arm out, like a signpost | A cactus four times your height has one arm held straight out, and tied to a pole. Nine dry wells lie round it in a curve. The arm points at the tenth. | a well digger's | *draw*: water, deep roots; *untie*: coil of vine rope, an ill omen | - |
+| cactus_scrub | **the long race** `long_race` | a striped awning and empty benches, and nothing that runs | Two lanes marked with white stones, a ribbon at one end, and three benches under a striped awning. The runners are both on the course. They are tortoises. | the holders of two old bets | *bet*: patience, for 2 copper; *stakes*: outlaws' spoil, an ill omen | - |
 | chalk_downs | **the mirror pond** `dew_mirror` | a piece of sky lying on a hilltop | On top of the bare hill, where no water should be, lies a round pond as flat as a coin. There is more sky in it than overhead. | the shepherds' | *drink*: rest, water; *mend*: care, spoken of | waterhole (1) |
 | chalk_downs | **the moon on the down** `down_moon` | the moon, resting on the ridge | A white ball stands on the top of the ridge, twice as high as a man, so round that you took it for the moon coming up. | two villages' | *lime*: care, spoken of, the downs' favour; *push*: light feet, a risk | - |
 | coastal_cliffs | **the cliff that sings** `organ_cave` | puffs of spray out of the turf | There is a hole in the turf, no wider than a bucket, a long way from the edge. The sea breathes in it. When the swell is right it holds a note. | a wrecker's | *sing*: storm sense; *lower*: salvage from the hold, a risk | sinkhole (1) |
@@ -116,6 +133,8 @@ building: another outline, another act. `make_doc.py --check` fails when two are
 | karst | **the shop on a rope** `basket_shop` | a stone needle with trees for hair and a rope down its face | A basket hangs from a rope at the foot of a stone needle. The rope goes up, and up, into the leaves at the top. There is a slate with prices. | a man's who wished to be alone | *buy*: pot of honey, for 3 copper; *letter*: road news | - |
 | lakeland | **the house that was a boat** `upside_down_boat` | a black hull, keel up, with a chimney | A boat lies keel up on the bank, with a door cut in its side and a chimney through its bottom. A line of washing goes from it to a willow. | a man's who was told he would drown | *fire*: rest; *row*: humble heart | shipwreck (1) |
 | lakeland | **the bay of glass balls** `glass_shore` | a bay that glints in three colours | The whole of the little bay is full of glass balls, green and blue and amber, thousands of them, knocking together as the water breathes. | a glass blower's, and his daughter's | *hold*: far dream; *keep*: river pearl, fair meeting | - |
+| laurel_forest | **the harp that drinks the cloud** `fog_harp` | a grey harp frame on a foggy ridge, dripping | A harp as tall as a house stands in the fog on the ridge. Every string runs with water, and at its foot seven jars are filling, each with its own note. | a harper's who was fined | *drink*: water, clear head; *string*: coil of vine rope, an ill omen | sc:bell_field (1) |
+| laurel_forest | **the forty umbrellas** `forty_parasols` | a crowd of coloured domes on a black forest floor | Red, yellow and blue, they stand open in the moss under the black trees, forty of them, handles in the ground. There is one small stone in the middle. | an umbrella mender's | *borrow*: wayfarer's grace; *right*: care, spoken of | n:mushroom_ring (1) |
 | mangrove | **the trees that beat like a heart** `lamp_trees` | three trees that blink together | By day these are three trees standing in brown water on their toes. By night every leaf on them goes on and off at once. | the boatmen's | *beat*: rest, patience; *crab*: string of fish, a risk | - |
 | mangrove | **the grandmother on stilts** `stilt_shrine` | a doll's house on long legs, with washing-line colours | A house for a doll stands on four tall legs in the creek. There is rice in it, still steaming, and a saucer for the crocodile. | the first to build on legs | *feed*: guest right, for 2 copper; *saucer*: care, spoken of, safe passage | stilt_village_ruin (1) |
 | mixed_forest | **the school of stumps** `stump_school` | rows of stumps, facing one | Eleven stumps stand in three rows before one taller one. There is a slate on each, and moss on the slates. | eleven pupils' | *teach*: care, spoken of, humble heart; *read*: the way to 1 more | n:stump_ring (2) |
@@ -126,6 +145,8 @@ building: another outline, another act. `make_doc.py --check` fails when two are
 | oasis | **the tree hung with knots** `palm_of_debts` | a palm with coloured rain hanging from it | Hundreds of cords hang from one old palm, each with knots in it. The camel men will not walk under it without counting. | everyone who owes | *untie*: fair meeting, for 6 copper; *tie*: clear head | - |
 | obsidian_fields | **the golden hair** `combed_gold` | yellow hair blowing along black rock | Something lies along the black rock in the lee of every edge, yellow as straw and as fine as hair. It stirs when you breathe. | a bride's who could not sit down | *gather*: black glass blade, a hurt; *comb*: glass chime | glass_garden (1) |
 | obsidian_fields | **the warm crack** `ember_nursery` | an orange seam with flower pots round it | In all this black glass there is one crack where the light is orange, and round it, in a ring, somebody has set flower pots. | a woman's who has seen more springs than anyone | *plant*: rest, deep roots; *coal*: bag of charcoal, warm bones | lava_tube (1) |
+| olive_terraces | **the wheel that ran away** `runaway_wheel` | the same notch in every terrace wall, and a white cube below | Every wall on the hillside has the same gap in it, one under the other, all the way down. At the bottom a millstone taller than you stands on its edge, a hand from somebody's door. | a bride's with pins in her mouth | *door*: careful step; *wall*: care, spoken of | windmill (1) |
+| olive_terraces | **the tax collector's shade** `noon_awning` | a square sail over an old silver tree | A white sail stands on four poles over one old olive tree, and round the tree the ground is worn in a ring. There is a pillow on the bench. | nine villages' | *lie*: rest; *strike*: fair meeting | - |
 | pine_upland | **the bank of acorns** `acorn_bank` | a silver trunk that looks as though it had been knitted | A dead pine stands silver in the sun, and from the root to the broken top it is set with acorns, each knocked into a hole of its own. | savers' | *deposit*: patience; *withdraw*: black feather, a risk | giant_tree (1) |
 | pine_upland | **the sawmill with no saw** `echo_saw` | a mill wheel turning beside a silent shed | There is a mill wheel on a cold stream, and it is turning. In the shed there is no saw. There is only one long, clean plank, on the bench. | a sawyer's partner's | *stop*: quiet dead; *grease*: care, spoken of | windmill (2) |
 | redrock_canyon | **the wall of hands** `hand_wall` | a rust-coloured overhang that seems to be waving | Under the overhang the red rock is covered with hands, white and black and yellow, hundreds of them, the lowest no higher than your knee. | somebody's who came back forty times | *press*: ancestors' nod; *find*: rest, humble heart | cliff_dwellings (1) |
@@ -173,6 +194,8 @@ building: another outline, another act. `make_doc.py --check` fails when two are
 | sc:clock_house | A leaning farmhouse with violet veins in its walls, one clean lit window: a laid table, five chairs, a steaming loaf, a clock with a still pendulum; grey dust thick everywhere else |
 | sc:petal_weir | A low mossy timber weir in a clear brook, a slow raft of pink and white petals a hand deep behind it, cherry boughs meeting overhead, petals still falling, a duck's wake through them |
 | sc:long_table | A 6 m trestle table in white cloth under old blossoming apple trees, thirteen places, mismatched silver and wooden cups, candles burning in daylight, one chair pulled out, no footprints in the petals |
+| sc:pointing_arm | A ribbed green column cactus 10.5 m tall with three arms raised and one level arm 4 m long lashed to a propped pole, pink and yellow flowers on its crowns, a curve of nine small stone well heads with plank lids and notched sticks, a tenth with a sweep and bucket, blue agaves on pale ground |
+| sc:long_race | Two lanes 14 m long edged with white pebbles on pale ground, a red ribbon between two painted posts at one end, a tortoise with a red number eleven steps from it and one with a blue number asleep among flowers, a red and white awning over three stepped benches, a slate of odds, a jar of stakes on a stool, flat prickly pears |
 | sc:dew_mirror | A perfect 12 m disc of still water on a bare chalk ridge, white rim, short turf, the sky doubled in it, three sheep at the edge, nothing else to the horizon |
 | sc:down_moon | A perfect ball of limewashed chalk 3.4 m across on the crown of a bare green ridge, faint rings where old coats have flaked, a groove of worn turf leading away on either side, a lime bucket and a long brush, wedges under it |
 | sc:organ_cave | A bucket-wide blowhole in clifftop turf ringed with pink thrift, spray puffing out with each swell, the grass combed flat around it, a line of sea light below |
@@ -197,6 +220,8 @@ building: another outline, another act. `make_doc.py --check` fails when two are
 | sc:basket_shop | A limestone needle 13 m tall and hardly 3 m thick, streaked grey and rust with ferns in its cracks, a green mop of trees on its head, a rope and pulley at the rim, a wide wicker basket at the foot beside a chalked slate, a bell on a string |
 | sc:upside_down_boat | A tarred clinker hull 7 m long upturned on a reedy bank, a round-topped door, a crooked iron chimney, geraniums in a bailer, washing to a willow, mirror lake behind |
 | sc:glass_shore | A pebble cove 12 m wide heaped with hollow glass balls from fist to head size in sea green, cobalt and amber, piled at the back and thinning to the waterline, each with a hard glint and a coloured shade, one wrapped in old net, a small hut's smoke across the water |
+| sc:fog_harp | A harp frame 8.8 m tall of three grey laurel trunks on a mossy ridge, forty pale strings beaded with drops, bearded moss blowing from its neck, a hollowed log along the slanting foot leading to seven clay jars that grow in size, a stone basin brim full, tree ferns round it |
+| sc:forty_parasols | Forty open umbrellas of oiled cloth in red, yellow, blue, plum and cream, waist high to head high, standing by their handles in deep moss in three loose rings round a small grey stone with an open umbrella carved on it, a gap in the rings towards the path, four blown over, ferns and fallen red camellias |
 | sc:lamp_trees | Three great mangroves on arched stilt roots over still brown water, fireflies in every leaf pulsing in perfect time after dark, doubled in the channel, a boat-pole worn smooth *Best: night.* |
 | sc:stilt_shrine | A gable-roofed doll-size shrine on four 3 m bamboo legs over green water, a thin ladder, steaming rice in a coconut shell, a clay figure smoking a pipe, faded ribbons, a broad saucer on a lower step |
 | sc:stump_school | A sunny forest clearing with eleven low mossy oak stumps in rows facing a tall one, slates with ghost chalk marks, an iron bell in a branch, ferns coming up between |
@@ -207,6 +232,8 @@ building: another outline, another act. `make_doc.py --check` fails when two are
 | sc:palm_of_debts | A huge leaning date palm with hundreds of coloured knotted cords hanging from its crown like rain, one red silk one, a ladder of pegs, tiled bench round the trunk, white doves |
 | sc:combed_gold | Drifts of hair-thin golden volcanic glass up to a metre deep, combed by the wind into long parallel strands against jagged black glass, tufts streaming from every spike, a wooden comb and one torn glove on a ledge |
 | sc:ember_nursery | A glowing orange fissure as long as a man in mirror-black glass, twenty clay pots round it from bare earth to full bloom to withered, red light under the petals, heat shimmer |
+| sc:runaway_wheel | Five dry-stone terraces stepping up a hillside with silver olives on them, all five walls broken by one straight gap 1.6 m wide with the stones lying where they fell, a grey millstone 2.1 m across standing on edge at the foot, its rut behind it, one hand from the blue door of a small whitewashed house with a tiled roof |
+| sc:noon_awning | A very old hollow olive with a trunk like wrung cloth and a round whitewashed bench about it, a square white canvas 5 m wide on four long poles beside it, a ring of bare red earth worn round the tree, a folding desk with an open ledger, a pen and an ink pot, a blue pillow, nine pairs of sandals in a row |
 | sc:acorn_bank | A barkless silver pine trunk 9 m tall and 1.2 m through, covered in thousands of brown acorns fitted flush in rows like studs, a tarnished brass plate at eye level, chips and old cups heaped round its foot |
 | sc:echo_saw | A small shingled mill over a clear granite stream, turning wheel, an empty saw bench with one flawless pale plank on it, two hats on two pegs, sawdust gone to moss, pine light through gaps |
 | sc:hand_wall | A leaning red sandstone wall 9 m long and 4 m high under an overhang, crowded with some three hundred stencilled handprints in white, charcoal and ochre, small ones low and large ones high, clay bowls of dried paint on a ledge, warm bounced light |
