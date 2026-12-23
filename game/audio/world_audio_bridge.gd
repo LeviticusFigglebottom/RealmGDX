@@ -259,6 +259,11 @@ static var _biome_index_loaded: bool = false
 var sound_bank: SoundBank = null
 var auto_tick: bool = true
 var bridge_seed: int = 0
+## cloud AU: PeopleVoice while it is mounted (game/audio/world/people_voice.gd). It is asked first for a step or a blow;
+## without it, or when it has no answer, the cue plays as it always did.
+var people: Node = null
+## CombatFeelHooks: the blow whose layers it is about to play ({material, family, heavy, kind, foe, on_hero}); {} = none.
+var blow: Dictionary = {}
 
 var _owns_sound_bank: bool = false
 var _prefs: ClientPrefsStore = null
@@ -283,6 +288,7 @@ var _caption_callbacks: Dictionary = {}         # slot (int) -> Array[Callable]
 var _caption_strips: Array[CaptionStrip] = []
 var _caption_signal_connected: bool = false
 var _current_biome_id: String = ""
+var _places_sound := false                 # give_way_to_places()
 
 # Underwater low-pass filter handles added to AudioServer (removed cleanly on surface / detach_all)
 var _submerge_fx: Dictionary = {}               # bus_name (StringName) -> AudioEffectLowPassFilter
@@ -370,6 +376,14 @@ func _next_pitch(tag: String, slot: int, base_pitch: float = 1.0, jitter: float 
 	var u := RealmRng.draw_f01(bridge_seed, slot, RealmRng.STREAM_CNT_TEXT, RealmRng.hash_string(tag), n)
 	var p := base_pitch + (u * 2.0 - 1.0) * jitter
 	return clampf(p, 0.4, 2.5)
+
+
+func _play_people(cue: StringName, pos: Vector3, slot: int, pitch: float, vol_db: float, ctx: Dictionary) -> Dictionary:
+	if people != null and is_instance_valid(people):
+		var got: Dictionary = people.call(&"answer", cue, pos, slot, pitch, vol_db, ctx)
+		if not got.is_empty():
+			return got
+	return _ensure_sound_bank().play_3d(cue, pos, SoundBank.BUS_SFX, bridge_seed, slot, pitch, vol_db)
 
 
 func _record_bridge_event(category: StringName, receipt: Dictionary, extra: Dictionary = {}) -> Dictionary:
@@ -613,14 +627,14 @@ func _on_actor_noise(kind: StringName, at: Vector3, iid: int) -> void:
 	if kind == &"block":
 		var cue := _block_cue_for_actor(actor, rec)
 		var p := _next_pitch("block", slot, 1.0, 0.05)
-		var r := bank.play_3d(cue, pos, SoundBank.BUS_SFX, bridge_seed, slot, p, 0.0)
+		var r := _play_people(cue, pos, slot, p, 0.0, {"material": "wood" if cue == &"impact_wood" else "metal", "family": actor.last_hit.get("family", ""), "kind": "block"})
 		_record_bridge_event(&"block", r, {"actor_id": actor.actor_id, "kind": kind})
 		return
 
 	if kind == &"guard_break":
 		var cue := _block_cue_for_actor(actor, rec)
 		var p := _next_pitch("guard_break", slot, 0.80, 0.03)
-		var r := bank.play_3d(cue, pos, SoundBank.BUS_SFX, bridge_seed, slot, p, 2.0)
+		var r := _play_people(cue, pos, slot, p, 2.0, {"material": "wood" if cue == &"impact_wood" else "metal", "family": actor.last_hit.get("family", ""), "kind": "guard_break", "heavy": true})
 		_record_bridge_event(&"guard_break", r, {"actor_id": actor.actor_id, "kind": kind})
 		return
 
@@ -640,7 +654,7 @@ func _on_actor_noise(kind: StringName, at: Vector3, iid: int) -> void:
 		var surf := _resolve_actor_surface(actor, rec, pos)
 		var cue := _surface_cue(surf, &"step")
 		var p := _next_pitch("jump", slot, 1.08, 0.04)
-		var r := bank.play_3d(cue, pos, SoundBank.BUS_SFX, bridge_seed, slot, p, -3.0)
+		var r := _play_people(cue, pos, slot, p, -3.0, {"actor": actor, "action": "jump"})
 		_record_bridge_event(&"jump", r, {"actor_id": actor.actor_id, "surface": surf})
 		return
 
@@ -648,7 +662,7 @@ func _on_actor_noise(kind: StringName, at: Vector3, iid: int) -> void:
 		var surf := _resolve_actor_surface(actor, rec, pos)
 		var cue := _surface_cue(surf, &"land")
 		var p := _next_pitch("land", slot, 0.98, 0.04)
-		var r := bank.play_3d(cue, pos, SoundBank.BUS_SFX, bridge_seed, slot, p, -1.0)
+		var r := _play_people(cue, pos, slot, p, -1.0, {"actor": actor, "action": "land"})
 		_record_bridge_event(&"land", r, {"actor_id": actor.actor_id, "surface": surf})
 		return
 
@@ -661,7 +675,8 @@ func _on_actor_noise(kind: StringName, at: Vector3, iid: int) -> void:
 		var armour_mat := _resolve_actor_armour_material(actor, rec, hit_info)
 		var hit_cue := armour_hit_cue(armour_mat)
 		var p_hit := _next_pitch("hit:" + armour_mat, slot, 0.95 if bool(hit_info.get("heavy", false)) else 1.0, 0.05)
-		var r_hit := bank.play_3d(hit_cue, hit_pos, SoundBank.BUS_SFX, bridge_seed, slot, p_hit, 1.0 if bool(hit_info.get("heavy", false)) else 0.0)
+		var r_hit := _play_people(hit_cue, hit_pos, slot, p_hit, 1.0 if bool(hit_info.get("heavy", false)) else 0.0,
+			{"material": armour_mat, "family": hit_info.get("family", ""), "heavy": bool(hit_info.get("heavy", false)), "on_hero": actor.is_player()})
 		_record_bridge_event(&"hit", r_hit, {
 			"actor_id": actor.actor_id,
 			"armour_material": armour_mat,
@@ -708,7 +723,7 @@ func _on_actor_hit_dealt(info: Dictionary, iid: int) -> void:
 	elif result == &"hit" or result == &"downed" or result == &"killed":
 		var armour_mat := String(info.get("armour_material", "flesh"))
 		var cue := armour_hit_cue(armour_mat)
-		var r := bank.play_3d(cue, pos, SoundBank.BUS_SFX, bridge_seed, slot, _next_pitch("hit_dealt", slot), 0.0)
+		var r := _play_people(cue, pos, slot, _next_pitch("hit_dealt", slot), 0.0, {"material": armour_mat, "family": attacker.family, "heavy": bool(info.get("heavy", false))})
 		_record_bridge_event(&"hit", r, {"actor_id": attacker.actor_id, "armour_material": armour_mat})
 
 
@@ -764,7 +779,7 @@ func play_layer(cue: StringName, pos: Vector3, slot: int = -1, pitch: float = 1.
 	var bank := _ensure_sound_bank()
 	var eff_slot := _active_slot if slot < 0 else slot
 	var p := _next_pitch("layer:" + String(cue), eff_slot, pitch, 0.03)
-	var r := bank.play_3d(cue, pos, SoundBank.BUS_SFX, bridge_seed, eff_slot, p, vol_db)
+	var r := bank.play_3d(cue, pos, SoundBank.BUS_SFX, bridge_seed, eff_slot, p, vol_db) if blow.is_empty() else _play_people(cue, pos, eff_slot, p, vol_db, blow)
 	return _record_bridge_event(&"layer", r, {"cue": cue, "pitch": p})
 
 
@@ -800,7 +815,7 @@ func on_combat_hit(
 	var bank := _ensure_sound_bank()
 	var eff_slot := _active_slot if slot < 0 else slot
 	var cue := armour_hit_cue(armour_material)
-	var r := bank.play_3d(cue, pos, SoundBank.BUS_SFX, bridge_seed, eff_slot, _next_pitch("hit:" + armour_material, eff_slot))
+	var r := _play_people(cue, pos, eff_slot, _next_pitch("hit:" + armour_material, eff_slot), 0.0, {"material": armour_material})
 	var out := _record_bridge_event(&"hit", r, {"armour_material": armour_material})
 	if body_type.strip_edges() != "":
 		var hcue := body_cue(body_type, "hurt")
@@ -839,7 +854,7 @@ func on_combat_block(
 	var base_p := 0.80 if guard_break else 1.0
 	var p := _next_pitch("block:" + mat, eff_slot, base_p, 0.04)
 	var vol_db := 2.0 if guard_break else 0.0
-	var r := bank.play_3d(cue, pos, SoundBank.BUS_SFX, bridge_seed, eff_slot, p, vol_db)
+	var r := _play_people(cue, pos, eff_slot, p, vol_db, {"material": mat, "kind": "guard_break" if guard_break else "block"})
 	var cat := &"guard_break" if guard_break else &"block"
 	return _record_bridge_event(cat, r, {"shield_material": mat, "actor_id": actor_id, "pitch": p})
 
@@ -902,7 +917,7 @@ func on_footstep(actor: RigActor, surface_override: int = -1, action: StringName
 	elif action == &"land":
 		vol_db = -1.0
 	var p := _next_pitch("foot:" + String(cue), slot, 1.0, 0.05)
-	var r := bank.play_3d(cue, pos, SoundBank.BUS_SFX, bridge_seed, slot, p, vol_db)
+	var r := _play_people(cue, pos, slot, p, vol_db, {"actor": actor, "action": String(action)})
 	return _record_bridge_event(&"footstep" if action == &"step" else &"land", r, {
 		"actor_id": actor.actor_id,
 		"surface": surf,
@@ -1317,7 +1332,8 @@ func _on_matter_fire_started(fire: Dictionary, watch: MatterWatch) -> void:
 	var agent := int(fire.get("agent", 0))
 	var slot := _slot_for_actor_id(agent)
 	var fkey := "%d:%d" % [watch.get_instance_id(), int(fire.get("id", 0))]
-	_active_fires[fkey] = {"pos": pos, "acc": 0.0, "slot": slot}
+	var c := watch.region.cell_of(pos) if watch.region != null else Vector3i.ZERO
+	_active_fires[fkey] = {"pos": pos, "acc": 0.0, "slot": slot, "stuff": _matter_ctx("burn", watch, {"from": c - Vector3i.ONE * 5, "to": c + Vector3i.ONE * 5}).get("stuff", "")}
 	on_fire_event(&"ignite", pos, slot)
 
 
@@ -1333,16 +1349,21 @@ func _on_matter_fire_out(fire: Dictionary, watch: MatterWatch) -> void:
 
 func _on_matter_building_damaged(bname: StringName, footprint: Dictionary, watch: MatterWatch) -> void:
 	var pos := _box_centre_world(watch, footprint)
-	var bank := _ensure_sound_bank()
-	var r := bank.play_3d(&"impact_wood", pos, SoundBank.BUS_SFX, bridge_seed, _active_slot, _next_pitch("bldg_dmg", _active_slot, 0.85), 0.5)
+	var r := _play_people(&"impact_wood", pos, _active_slot, _next_pitch("bldg_dmg", _active_slot, 0.85), 0.5, _matter_ctx("break", watch, footprint))
 	_record_bridge_event(&"matter_damage", r, {"name": bname})
 
 
 func _on_matter_route_opened(oname: StringName, opening: Dictionary, watch: MatterWatch) -> void:
 	var pos := _box_centre_world(watch, opening)
-	var bank := _ensure_sound_bank()
-	var r := bank.play_3d(&"impact_wood", pos, SoundBank.BUS_SFX, bridge_seed, _active_slot, _next_pitch("route_open", _active_slot, 0.92), 0.0)
+	var r := _play_people(&"impact_wood", pos, _active_slot, _next_pitch("route_open", _active_slot, 0.92), 0.0, _matter_ctx("break", watch, opening))
 	_record_bridge_event(&"matter_opening", r, {"name": oname})
+
+
+## What a box of matter is made of, for PeopleVoice (nothing is looked up where it does not stand).
+func _matter_ctx(what: String, watch: MatterWatch, box: Dictionary) -> Dictionary:
+	if people == null or not is_instance_valid(people) or not (box.get("from") is Vector3i and box.get("to") is Vector3i):
+		return {"what": what}
+	return {"what": what, "stuff": PeopleEars.stuff_in(watch.region, box["from"], box["to"], ((people.get(&"cfg") as Dictionary).get("stuff", {}) as Dictionary).get(what, {}))}
 
 
 static func _box_centre_world(watch: MatterWatch, box: Dictionary) -> Vector3:
@@ -1354,14 +1375,14 @@ static func _box_centre_world(watch: MatterWatch, box: Dictionary) -> Vector3:
 
 
 ## Direct MatterSim fire/reaction trigger (`ignite`, `spread`, `douse`, `freeze`, `arc`, `corrode`, `ward`).
-func on_fire_event(kind: StringName, pos: Vector3, slot: int = -1) -> Dictionary:
+func on_fire_event(kind: StringName, pos: Vector3, slot: int = -1, stuff := "") -> Dictionary:
 	var bank := _ensure_sound_bank()
 	var eff_slot := _active_slot if slot < 0 else slot
 	var norm_kind := StringName(String(kind).strip_edges().to_lower())
 	var cue: StringName = FIRE_EVENT_CUES.get(norm_kind, &"matter_ignite")
 	var safe_pos := pos if pos.is_finite() else Vector3.ZERO
 	var p := _next_pitch("matter:" + String(norm_kind), eff_slot, 1.0, 0.05)
-	var r := bank.play_3d(cue, safe_pos, SoundBank.BUS_SFX, bridge_seed, eff_slot, p, 0.0)
+	var r := _play_people(cue, safe_pos, eff_slot, p, 0.0, {"what": "burn", "stuff": stuff}) if stuff != "" and cue == &"matter_fire_spread" else bank.play_3d(cue, safe_pos, SoundBank.BUS_SFX, bridge_seed, eff_slot, p, 0.0)
 	return _record_bridge_event(&"matter_fire", r, {"kind": norm_kind})
 
 
@@ -1374,9 +1395,19 @@ func attach_material_audio(ma: MaterialAudio) -> bool:
 		return false
 	var bank := _ensure_sound_bank()
 	bank.bridge_material_audio(ma)
+	bank.body_fn = body_at
 	if not (ma in _material_audios):
 		_material_audios.append(ma)
 	return true
+
+
+## The chest of slot `slot`'s own body, null when none is attached.
+func body_at(slot: int) -> Variant:
+	for rec: Dictionary in _actors.values():
+		var a: Variant = rec.get("actor")
+		if is_instance_valid(a) and (a as RigActor).is_inside_tree() and (a as RigActor).is_player() and (a as RigActor).slot == slot:
+			return (a as RigActor).global_position + Vector3.UP
+	return null
 
 
 func detach_material_audio(ma: MaterialAudio) -> void:
@@ -1391,15 +1422,23 @@ func detach_material_audio(ma: MaterialAudio) -> void:
 # 6. Outdoor & Underground Biome Ambience Crossfade
 # ==============================================================================
 
+## While the world's own places sound (WorldSound's layer), the one bed a family has gives way: the biome is still
+## remembered and reported, and the bed sounds again from the next call after the layer has gone.
+func give_way_to_places(yes: bool) -> void:
+	if yes and not _places_sound and is_instance_valid(sound_bank):
+		sound_bank.set_ambience(&"", 1.5, bridge_seed, _active_slot, SoundBank.DEFAULT_AMBIENCE_DB)
+	_places_sound = yes
+
+
 ## Resolves a biome id (from data/biomes/_index.json), biome family, or amb_* cue name
 ## and smoothly crossfades SoundBank's Ambience bed.
 func set_biome_ambience(biome_id: String, fade_sec: float = 2.0, volume_db: float = -6.0) -> Dictionary:
 	var bank := _ensure_sound_bank()
 	var clean := biome_id.strip_edges().to_lower()
 	_current_biome_id = clean
-	if clean == "":
+	if clean == "" or _places_sound:
 		var r_off := bank.set_ambience(&"", fade_sec, bridge_seed, _active_slot, volume_db)
-		return _record_bridge_event(&"biome_ambience", r_off, {"biome_id": ""})
+		return _record_bridge_event(&"biome_ambience", r_off, {"biome_id": clean})
 	var cue := resolve_biome_ambience_cue(clean)
 	var r := bank.set_ambience(cue, fade_sec, bridge_seed, _active_slot, volume_db)
 	return _record_bridge_event(&"biome_ambience", r, {"biome_id": clean, "ambience_cue": cue})
@@ -1617,7 +1656,7 @@ func tick(delta: float) -> void:
 		fd["acc"] = float(fd["acc"]) + delta
 		if float(fd["acc"]) >= FIRE_SPREAD_INTERVAL_S:
 			fd["acc"] = fmod(float(fd["acc"]), FIRE_SPREAD_INTERVAL_S)
-			on_fire_event(&"spread", fd["pos"] as Vector3, int(fd["slot"]))
+			on_fire_event(&"spread", fd["pos"] as Vector3, int(fd["slot"]), String(fd.get("stuff", "")))
 
 
 # ==============================================================================

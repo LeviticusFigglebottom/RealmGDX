@@ -512,6 +512,10 @@ folders) to a chunk.
 | `game/scenes/inn/player_prefs.gd` | `none:client-prefs` | - | MULTIPLAYER_READY rule 10 |
 | `game/combat/feel/tools/fight_log.gd` | `none:tooling` | - | P3 fight log text and JSON summary under the out folder; temp saves and prefs, never the player's |
 | `game/world/dungeons/db/delve_bot_run.gd` | `none:tooling` | - | proof bots: writes the results section of docs/cloud/db/BOTS.md; never player state |
+| `game/tools/audio/closed_eyes.gd` | `none:tooling` | - | lane AU: the recorded mix and its list of seconds under the out= folder; temp saves and prefs, never the player's |
+| `game/tools/audio/dump_loops.gd` | `none:tooling` | - | lane AU: decoded loops for the joint gauge, under the out folder; never player state |
+| `game/tools/audio/heard_gauge.gd` | `none:tooling` | - | lane AU: one JSON line a sound that a session plays, to the path given; never player state |
+| `game/tools/audio/heard_session.gd` | `none:tooling` | - | lane AU: the scenes' marks and recordings under the out folder; temp saves and prefs, never the player's |
 | `game/world/dungeons/db/tools/run_db_bots.gd` | `none:tooling` | - | proof bots, measured run: one JSON line a run to the --out file; never player state |
 | `game/world/dungeons/tools/write_blueprint_sums.gd` | `none:tooling` | - | writes the shipped room blueprints' proofs (theme data), run by a developer; never player state |
 | `game/people/creator/tools/capture_creator_game.gd` | `none:tooling` | - | P5 creator evidence: the capture log beside its frames; saves and prefs go to the folders given |
