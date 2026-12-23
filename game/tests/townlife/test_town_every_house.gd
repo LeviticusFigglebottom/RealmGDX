@@ -185,6 +185,7 @@ func _town(tag: String, rec: Dictionary) -> void:
 	var met: Dictionary = {}
 	var wrong: Array = []
 	var did: Dictionary = {}
+	var rests: Dictionary = {}                    # met on its rest day: the walk may end on the morning after
 	var lap := 0
 	while did.size() < bs.size() and lap < 80 and TownLife.now_min(v) < until:
 		for b: Dictionary in bs:
@@ -192,6 +193,8 @@ func _town(tag: String, rec: Dictionary) -> void:
 			if did.has(bid) or (met.has(bid) and not tl.is_open_now(v, b)):
 				continue
 			var why := await _open(b)
+			if bool(TownModel.hours_of(b, tl.crises_at(v, String(b["sid"])), tl.rhythm_at(v, String(b["sid"]))).get("shut", false)):
+				rests[bid] = true
 			if not met.has(bid):
 				met[bid] = true
 				if why != "":
@@ -220,7 +223,9 @@ func _town(tag: String, rec: Dictionary) -> void:
 		if did.has(String(b["bid"])):
 			continue
 		var h := TownModel.hours_of(b, tl.crises_at(v, String(b["sid"])), tl.rhythm_at(v, String(b["sid"])))
-		shut.append("%s %02d-%02d%s" % [b["kind"], int(h.get("open", 0)), int(h.get("close", 24)), " rest day" if bool(h.get("shut", false)) else ""])
+		shut.append("%s %02d-%02d%s" % [b["kind"], int(h.get("open", 0)), int(h.get("close", 24)), " rest day" if bool(h.get("shut", false)) or rests.has(String(b["bid"])) else ""])
+		if rests.has(String(b["bid"])):
+			continue
 		if tl.is_open_now(v, b) or (int(h.get("open", 0)) < 20 and not bool(h.get("shut", false)) and int(h.get("open", 0)) != int(h.get("close", 0))):
 			unsaid.append(String(b["name"]))
 	_gate("EH%s3" % tag, done == did.size() and done >= (bs.size() * 3) / 4, "%s: one thing done at each of %d doors open that day" % [nm, done], "of %d" % bs.size())
