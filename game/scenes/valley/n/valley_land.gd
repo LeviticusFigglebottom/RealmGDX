@@ -974,6 +974,10 @@ func _apply_market() -> void:
 		var eff := glutted_bp(b, int(glut.get(String(g), 0)), band)
 		mult[g] = eff
 		_written_bp[g] = eff
+		var left := day_stock_left(String(g))
+		if left >= 0 and mk.get("stock") is Dictionary:
+			var stock: Dictionary = mk["stock"]
+			stock[g] = mini(int(stock.get(g, 0)), left)
 	shared["base_bp"] = base
 	mk["price_mult_bp"] = mult
 
@@ -1027,7 +1031,10 @@ func _on_surface_command(rec: Dictionary) -> void:
 			glut.erase(g)
 		_apply_market()
 		return
-	glut[g] = glut_after_sale(before, qty, step_of(m, "glut_step_bp", g, 300), step_of(m, "glut_max_bp", g, 3000))
+	if in_want(g):      # a hungry town pays its price for the first measures only
+		glut[g] = glut_after_sale(before, qty, int(m.get("short_glut_step_bp", 1500)), int(m.get("short_glut_max_bp", 8000)))
+	else:
+		glut[g] = glut_after_sale(before, qty, step_of(m, "glut_step_bp", g, 300), step_of(m, "glut_max_bp", g, 3000))
 	var sold: Dictionary = _ensure_slot(slot)["sold"]
 	sold[g] = int(sold.get(g, 0)) + qty
 	_apply_market()     # a sold fish leaves the ledger through the purse (ValleyPurse.reconcile: the oldest first)
@@ -1038,6 +1045,21 @@ func _on_surface_command(rec: Dictionary) -> void:
 
 func glut_bp(good: StringName) -> int:
 	return int((shared.get("glut", {}) as Dictionary).get(String(good), 0))
+
+
+## Is the town in want of `g`: does the Chronicle's own board ask market.short_at_bp of its base price or more? Asked of the
+## day_stock_goods alone (grain): cloth or luxury may stand that high in any good year.
+func in_want(g: String) -> bool:
+	return g in (cfg("market").get("day_stock_goods", []) as Array) and int((shared.get("base_bp", {}) as Dictionary).get(g, BP)) >= int(cfg("market").get("short_at_bp", 15000))
+
+
+## How many more of `g` the stalls sell today (market.day_stock_goods: until its dearth is full); -1: no such bound.
+func day_stock_left(g: String) -> int:
+	var m := cfg("market")
+	if in_want(g) or not (g in (m.get("day_stock_goods", []) as Array)):
+		return -1
+	var dearth := maxi(0, -int((shared.get("glut", {}) as Dictionary).get(g, 0)))
+	return maxi(0, step_of(m, "dearth_max_bp", g, 3000) - dearth) / maxi(1, step_of(m, "dearth_step_bp", g, 300))
 
 
 ## Cloud W (AUDIT_2 #3): the glut (negative: dearth) the player left on `good` in town `sid`: the market he stands in

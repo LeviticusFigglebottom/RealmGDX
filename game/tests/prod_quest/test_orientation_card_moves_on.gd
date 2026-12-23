@@ -49,6 +49,10 @@ func _run() -> void:
 	await _frames(60)
 	var fresh := l.to_dict(slot)
 	var first := l.current_step_id(slot)
+	# He comes at three in the afternoon, and beds are let from evening (ValleyOrientation.SLEEP_FROM_HOUR): a rest at three
+	# ended at eleven at night, which no player can have.
+	ValleyOrientation.pass_minutes(v, maxi(0, 20 * 60 - ValleyOrientation.visible_minute(v) % 1440))
+	await _frames(10)
 	v.action_rest_tavern()
 	await _frames(60)
 	var card := String(v.hud_orchestrator.onboarding_overlay.get_current_beat(slot).get("title", ""))
