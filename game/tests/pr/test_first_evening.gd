@@ -8,6 +8,7 @@ extends SceneTree
 ##   FE05 a loaded journey is not given the first day's refugees again
 ##   FE07 a notice whose trouble has struck says so, instead of days that run backwards
 ##   FE08 in the feuding land the war is his own realm's in the journey itself, at the minute he arrives
+##   FE09 a chosen way to begin has the same sentence on its own card; the road greets by night as by night
 ##   FE06 planted fault: with the old hand-over (no rules told) the Dark Age's wolves and nights are The Old Empire's
 ##
 ##   godot --headless --path game --script res://tests/pr/test_first_evening.gd   (exit = failures)
@@ -60,7 +61,11 @@ func _go() -> void:
 				ce = n
 		var wolf0 := float(ce._wolves[0]["attack_damage"])
 		var hunger := ce.wolf_hunger()
-		got[p] = {"card": String(o.road_offer().get("body", "")), "seen": o.world_seen(), "first": lines.map(func(l: Dictionary) -> String: return "%s: %s" % [l.get("kind", ""), l.get("text", "")]),
+		var had: Variant = v.session.journey.get("experience", {})
+		v.session.journey["experience"] = {"id": "sandbox", "road": "sandbox"}
+		var chosen := String(o.way_words().get("body", ""))
+		v.session.journey["experience"] = had
+		got[p] = {"card": String(o.road_offer().get("body", "")), "seen": o.world_seen(), "chosen": chosen, "first": lines.map(func(l: Dictionary) -> String: return "%s: %s" % [l.get("kind", ""), l.get("text", "")]),
 			"refugees": rc.refugees.map(func(g: Dictionary) -> String: return "%s from %s" % [", ".join(PackedStringArray(g["names"])), g["place"]]), "hunger": hunger, "wolf": [wolf0, float(ce._wolves[0]["attack_damage"])],
 			"day": WildEncounters.rate_of(v.session), "world": st.settlement_info.get("world", {}), "date": String(v.session.chronicle.call(&"get_date"))}
 		var ch: Object = v.session.chronicle
@@ -96,4 +101,11 @@ func _go() -> void:
 	u.check(now == "1 day left; it is coming to the boil" and after == "it has struck once already; 3 days before the next", "FE07 a blow that fell is said", [now, after])
 	u.check(not RegEx.create_from_string("(?i)plenty for|everyone's buying|best harvest").search(str(oe["first"]) + str(sp["first"])), "FE02b a good season does not come first", [oe["first"], sp["first"]])
 	u.check(int(sp["world"].get("wars", 0)) > 0 and int(oe["world"].get("wars", 0)) == 0, "FE08 the war is his own", [sp["date"], sp["world"], oe["world"]])
+	var rl := RoadLife.new()
+	var by := {}
+	for n: float in [0.0, 1.0]:
+		rl._facts = {"night": n}
+		by[n] = range(4).map(func(i: int) -> String: return rl._greet_line({"id": i}))
+	u.check(WORLDS.all(func(p: String) -> bool: return String(got[p]["chosen"]).contains(got[p]["seen"])) and str(by[0.0]).contains("Morning") and not str(by[1.0]).contains("Morning"),
+		"FE09 a chosen way says it too; no good morning by night", [da["chosen"], by])
 	quit(u.finish())
