@@ -1,9 +1,9 @@
-# Result 1223_111111_worldgen (part, 7 to come, 11:50 UTC, by GT3)
+# Result 1223_111111_worldgen (part, 5 to come, 12:06 UTC, by GT3)
 - branch: claude/prod-worldgen-lands @ 9d396fd33; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 Huge was suspended for three urgent runs (1223_112238 and its two) and ran into its time limit asleep: it runs again.
 
-0 pass, 5 not; SCRIPT ERROR 0; leaks at exit: none
+0 pass, 6 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -12,6 +12,7 @@ Huge was suspended for three urgent runs (1223_112238 and its two) and ran into 
 | test_region_lands_seeds_40_small | **red** | 294 | - | 4 |
 | test_region_lands_seeds_40_tiny | **red** | 217 | - | 4 |
 | test_region_plan | **red** | 102 | 1.9 | 3 |
+| test_region_plan.run2 | **red** | 85 | 1.9 | 0 |
 
 test_region_lands_seeds_40_large:
 ```
@@ -50,6 +51,13 @@ SUMMARY 5 FAILED (200 worlds)
 ```
 
 test_region_plan:
+```
+  [FAIL] [RGN-D3] golden digest seed1_default (Linux-measured) -- expected 0b16e02d83d4bcc0e6c169ef22365fd51783602ffd5577e1ddd4592f2bd0adef got fadcdd973f750a582bb1ad560936152ab0ffe24f135fa78d050b633fe7829f19
+  [FAIL] [RGN-D3] golden digest seed7_default (Linux-measured) -- expected 101ba0990fd39ec33041838590467d382d80f7e243f99a96d839f99005a33b0e got d5f7ba8acea06a03a8e00509073d48a175b1766d9b3aae7a4588fbcb4a7984c8
+  [FAIL] [RGN-D3] golden digest seed424242_tiny_cold (Linux-measured) -- expected 11388b112afe50820efcb299062e47679d7fcdc1e4e248ffaaeef47c967276df got 63d186f1753ab1d006cb10ae8214ed45c8427e69395ae999d50d17097e28c1e1
+```
+
+test_region_plan.run2:
 ```
   [FAIL] [RGN-D3] golden digest seed1_default (Linux-measured) -- expected 0b16e02d83d4bcc0e6c169ef22365fd51783602ffd5577e1ddd4592f2bd0adef got fadcdd973f750a582bb1ad560936152ab0ffe24f135fa78d050b633fe7829f19
   [FAIL] [RGN-D3] golden digest seed7_default (Linux-measured) -- expected 101ba0990fd39ec33041838590467d382d80f7e243f99a96d839f99005a33b0e got d5f7ba8acea06a03a8e00509073d48a175b1766d9b3aae7a4588fbcb4a7984c8
