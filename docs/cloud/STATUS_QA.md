@@ -1,5 +1,9 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 05:05 UTC, the third QA session, 2d92b4e3f: (b) YES, second opinion.** Two Ironman journeys on seed 1: a file each, both live. The second one closed as the game would close a fallen one (HARNESS: no death in play does it): only its own file goes into the archive; the first one's is the same to the byte and opens by Continue. 1 run, 0 SCRIPT ERROR.
+**The guide 2d92b4e3f, tried again:** F1 has no "Next spell" any more; = eats his bread (health 40 -> 44); the rack sells, a sabre 600, a greatsword 1640, so "many times" holds. **Two small things left, neither stops a build:** the guide names bows and staves at the rack, and this evening (seed 1) it had neither among 23 pieces; and "choose your settlement", "the village you chose": there is only Belorgard. Z was not tried with a companion.
+**Still open for the notes:** the buttons "Prehistoric" and "Steampunk" lead to the same Belorgard, and "Bread for Fenarfell" cannot be done. One sentence each would do.
+
 **2026-12-23 05:01 UTC, the first QA session, on `claude/trial-s4b` 2d92b4e3f, the short form:**
 - **(d) YES.** A second journey on seed 1 (`-2`), into the Flagon at the door by keys, out (by the harness), F5, Save and leave, Continue: his own grain, purse, place and quest. The first journey's files did not change by a byte.
 - **(b) so far YES:** an Ironman journey and a second one on the same seed both live, each in its own folder, both on the Load page. Death is being played.
