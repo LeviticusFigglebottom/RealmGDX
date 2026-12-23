@@ -178,23 +178,6 @@ func _run() -> void:
 	_ok("HB2", shied > 0.02 and hb.wounds.pace() < 1.0, "she shies %.0f degrees and has %.0f %% of her pace" % [rad_to_deg(shied), hb.wounds.pace() * 100.0])
 
 	_ok("HB12", is_finite(deepest) and deepest > 0.75, "springing at her no wolf's middle comes nearer to the line of her back than %.2f m (his nose is 0.92 m before it)" % deepest)
-	for spared: bool in [true, false]:
-		var bs := BeastStriker.new()
-		bs.begin({"id": "lunge", "windup_s": 0.6, "active_s": 0.3, "damage": 10.0})
-		while bs.state() != ActionFSM.State.ACTIVE:
-			bs.tick(1.0 / 60.0)
-		var across := Vector3(hb.forward().z, 0.0, -hb.forward().x)
-		var hp1 := hb.wounds.hp
-		var ends := -1.0
-		for k in 20:
-			var wp := hb.global_position + across * (2.2 - 0.11 * k) + Vector3.UP * 0.55
-			var got1 := bs.sweep(wp, atan2(-across.x, -across.z), [a], {a: true} if spared else {}, "wolf", null)
-			if not got1.is_empty():
-				ends = 2.2 - 0.11 * k
-				_ok("HB12", String((got1[0] as Dictionary)["result"]) == ("mount_spared" if spared else "mount"), "%s: %s" % ["spared" if spared else "not spared", (got1[0] as Dictionary)["result"]])
-				break
-		_ok("HB12", ends > 0.75 and (hb.wounds.hp < hp1) == not spared, "%s, his spring ends %.2f m from her middle, she lost %.0f" % ["spared" if spared else "not spared", ends, hp1 - hb.wounds.hp])
-
 	var i3 := 0
 	while int(thrown[0]) == 0 and i3 < 3600:
 		await physics_frame
@@ -311,6 +294,25 @@ func _run() -> void:
 	var ahead := [mid + hb.forward() * 2.6 + Vector3.UP * 0.6, mid + hb.forward() * 2.3 + Vector3.UP * 0.6]
 	var side := [mid + Vector3(-0.9, 1.1, 0.0), mid + Vector3(-0.4, 1.1, 0.0)]
 	_ok("HBP", not hb.wounds.met(over, over, 0.16).is_finite() and not hb.wounds.met(ahead, ahead, 0.16).is_finite() and hb.wounds.met(side, side, 0.16).is_finite(), "over her and before her: nothing; at her flank: her")
+	# the same spring by itself, with him in her saddle: she is bitten, or he only comes up against her
+	await _meet(true)
+	_ok("HB12", a.carrier == hb, "he sits on her")
+	for spared: bool in [true, false]:
+		var bs := BeastStriker.new()
+		bs.begin({"id": "lunge", "windup_s": 0.6, "active_s": 0.3, "damage": 10.0})
+		while bs.state() != ActionFSM.State.ACTIVE:
+			bs.tick(1.0 / 60.0)
+		var across := Vector3(hb.forward().z, 0.0, -hb.forward().x)
+		var hp1 := hb.wounds.hp
+		var ends := -1.0
+		for k in 20:
+			var wp := hb.global_position + across * (2.2 - 0.11 * k) + Vector3.UP * 0.55
+			var got1 := bs.sweep(wp, atan2(-across.x, -across.z), [a], {a: true} if spared else {}, "wolf", null)
+			if not got1.is_empty():
+				ends = 2.2 - 0.11 * k
+				_ok("HB12", String((got1[0] as Dictionary)["result"]) == ("mount_spared" if spared else "mount"), "%s: %s" % ["spared" if spared else "not spared", (got1[0] as Dictionary)["result"]])
+				break
+		_ok("HB12", ends > 0.75 and (hb.wounds.hp < hp1) == not spared, "%s, his spring ends %.2f m from her middle, she lost %.0f" % ["spared" if spared else "not spared", ends, hp1 - hb.wounds.hp])
 	# she is gone after the throw, wherever it was: in the open, a fence before her nose, a corner of two
 	for place: String in ["open", "a fence at her nose", "a corner"]:
 		await _meet(true)
