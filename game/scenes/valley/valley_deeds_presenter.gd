@@ -84,7 +84,20 @@ func observers() -> Array:
 	return People.observers_from_residents(dl.ensure(), _residents())
 
 
+## How high above their feet the hands and chest of somebody at work are (m).
+const BODY_M := 1.2
+## Tests only (test_crime_notice, the planted fault): true looks for the feet alone, as before.
+var planted_feet_only := false
+
+
+## Whether an eye at `from` sees somebody standing at `to` (their feet, as `_player_pos` gives them): their chest over
+## a counter, or their feet. A ray to the feet alone stops at the counter the thief leans over, so the folk across the
+## square, and the keeper himself, looked straight at him and saw nothing.
 func _los(from: Vector3, to: Vector3) -> bool:
+	return (not planted_feet_only and _clear(from, to + Vector3(0.0, BODY_M, 0.0))) or _clear(from, to)
+
+
+func _clear(from: Vector3, to: Vector3) -> bool:
 	if not is_inside_tree():
 		return true
 	var w := get_viewport().find_world_3d() if get_viewport() != null else null

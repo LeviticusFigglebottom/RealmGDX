@@ -407,7 +407,7 @@ func watch_blaze(slot: int, dt: float, player_pos: Vector3, observers: Array, lo
 		var p: Vector3 = o.get("pos", Vector3.INF)
 		if id == 0 or id == pid or not bool(o.get("awake", true)) or p.distance_to(chest) > BLAZE_SEEN_M:
 			continue
-		if los.is_valid() and not bool(los.call(p, chest)):
+		if los.is_valid() and not bool(los.call(p, player_pos)):
 			continue
 		saw.append(id)
 	if saw.is_empty():
