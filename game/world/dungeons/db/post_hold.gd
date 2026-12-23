@@ -28,6 +28,11 @@ static func wake(best: DungeonBestiary, rec: Dictionary, row: Dictionary, base: 
 	if bool(rec.get("unaware", false)) or (rec.has("post") and not bool(rec.awake)):
 		if behind(best, rec, row):
 			return minf(base, float((A.get("behind_m", {}) as Dictionary).get(gait(row), 2.2)))
+		if rec.has("post") and bool((rec.post as Dictionary).bow):      # it watches the open floor before it as far as it shoots, however wide the hall
+			var far := float((SitePosts.rules("held").get("shot_m", [3.0, 13.0]) as Array)[1])
+			var at: Vector3 = (row.actor as RigActor).global_position
+			if base < far and at.distance_to(best.cell_to_world(rec.cell as Vector3)) <= far and not best.wall_between(Vector3(rec.cell), best.world_to_cell(at)):
+				return far
 	return base
 
 

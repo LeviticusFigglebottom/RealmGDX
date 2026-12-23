@@ -90,7 +90,7 @@ static func manifest(plan: Dictionary, world_seed: int, cat: SiteLootCatalog) ->
 			if cls == "unique":
 				uniq_left -= 1
 		if got == 0 and bool(rw.get("priced", false)) and things_left > 0:      # every draw came to a thing already dealt
-			for cls: String in ["set", "relic", "lore"]:
+			for cls: String in ["set", "relic", "lore", "tool", "unique", "chart"]:
 				var f := _choose(cat.candidates(cls, kind, tier, occ, bld), used, world_seed, eid, K_ROOM + ri * 16 + 8)
 				if not f.is_empty():
 					f["cls"] = cls
