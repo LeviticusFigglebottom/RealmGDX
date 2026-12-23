@@ -651,17 +651,19 @@ func _stamina(dt: float) -> void:
 const FLOOR_UP := 0.8
 func _floor_y(x: float, z: float) -> float:
 	var y := terrain.ground_y(x, z)
-	if not is_inside_tree():
+	if _boards == null:
 		return y
-	var space := get_world_3d().direct_space_state
-	if space == null:
-		return y
-	if not _near_built(space, Vector3(x, y, z)):
-		return y
-	var hit := _cast(space, Vector3(x, y + FLOOR_UP, z), Vector3(x, y + 0.05, z))
+	var hit := _cast(_boards, Vector3(x, y + FLOOR_UP, z), Vector3(x, y + 0.05, z))
 	if not hit.is_empty() and (hit["normal"] as Vector3).y > 0.7:
 		return float((hit["position"] as Vector3).y)
 	return y
+
+
+## Asked once for all her feet, with her middle at `p`: _floor_y feels for boards only where there may be any.
+var _boards: PhysicsDirectSpaceState3D = null
+func _feel(p: Vector3) -> void:
+	var space := get_world_3d().direct_space_state if is_inside_tree() else null
+	_boards = space if space != null and _near_built(space, Vector3(p.x, terrain.ground_y(p.x, p.z), p.z)) else null
 
 
 func _cast(space: PhysicsDirectSpaceState3D, a: Vector3, b: Vector3) -> Dictionary:
@@ -709,6 +711,7 @@ var _hind_y := 0.0
 
 
 func _stand_y(p: Vector3) -> float:
+	_feel(p)
 	var f := forward()
 	_fore_y = _pair_y(p + f * FORE, f)
 	_hind_y = _pair_y(p - f * HIND, f)
@@ -735,6 +738,7 @@ func _hooves(dt: float, cam: Camera3D) -> void:
 	if cam != null and cam.global_position.distance_squared_to(global_position) > HOOF_NEAR_M * HOOF_NEAR_M:
 		rig.under.fill(0.0)
 		return
+	_feel(global_position)
 	var k := S * m.size
 	for i in m.legs.size():
 		var at: Vector3 = m.legs[i].rest + m.foot[i]        # where the foot was in the last pose
