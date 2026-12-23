@@ -1565,6 +1565,13 @@
    }
   ],
   "town.bark.siege.here": [
+   "Did you hear the engines?",
+   "Another stone over the wall.",
+   "How many are they now?",
+   "Nobody goes out by the gate.",
+   "Water by the walls, quickly!",
+   "Listen. Digging.",
+   "They were singing last night.",
    "Keep off the walls!",
    {
     "t": "They're still out there.",

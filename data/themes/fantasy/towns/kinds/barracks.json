@@ -177,7 +177,7 @@
  ],
  "acts": [
   {
-   "id": "drill",
+   "id": "drill", "minutes": 360,
    "label": "Enlist for a day's drill",
    "hint": "March, wheel, present spears, run the wall twice. Hard work, a day's pay, and legs like iron for a while.",
    "once_per_day": true,
@@ -238,7 +238,7 @@
    }
   },
   {
-   "id": "sparring",
+   "id": "sparring", "minutes": 45,
    "label": "Spar a bout with the watch's best (blunted blades)",
    "hint": "A ring of chalk, wooden swords, a bet among the onlookers. Bruises either way.",
    "once_per_day": true,
@@ -298,7 +298,7 @@
   }
  },
  "lord": {
-  "id": "call_out_watch",
+  "id": "call_out_watch", "minutes": 60,
   "label": "Call out the watch and review the garrison",
   "hint": "Your right as lord: the whole watch turned out in the yard, and its pay chest opened for your audit.",
   "rank_min": 3,

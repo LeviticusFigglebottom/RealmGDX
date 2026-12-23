@@ -1,0 +1,374 @@
+# biome / id / title / prompt / line / tale / who / form / act | text | hint | effect | result   (blank line between places)
+alpine
+bell_field
+the field of bells
+Walk in among the hanging bells
+Forty cowbells hang from a wire between two larches, each a different size. There is not a cow in sight.
+When the slide of the long winter took the herd, the herdsman climbed back every spring and hung up one bell for each cow he found. He has been dead for years. Somebody still hangs them.
+nobody; the wind, trying one bell and then another
+Two bent larches 9 m apart on a flower slope, a slack wire between them, forty bronze bells from thimble to bucket size, each swinging on its own time; gentians below, a grey peak behind
+ring | Ring the smallest one | They say it was a calf. | b:light_feet,1 | It has a voice like a wet glass. Far below, somebody's living herd answers.
+hang | Straighten the wire and hang the fallen ones | An hour of cold fingers. Those who pass hear a slope that rings true. | t:6 | Three bells go back up. When you let go of the wire the whole field speaks at once.
+
+alpine
+chamois_stair
+the chamois stair
+Climb the ledges to the salt lick
+Ledges go up the cliff like a stair for something with four small feet. The rock at the top is licked as smooth as a bowl.
+The hunters of three valleys swore off this ledge after the year of no snow. The oath is cut in the rock, with a hoof print for a seal.
+a chamois, chewing, unimpressed
+A pale limestone cliff with eight narrow grass ledges in a zigzag, a hollow of polished white rock salt at the top, hoof-worn edges, swallows under it
+sit | Climb to the lick and sit still | They come if you are dull enough. | h:0.3 | An old doe steps over your boot to get at the salt. You breathe when she has gone.
+chip | Chip off a piece of the salt | It is the herd's, and the ledge is narrow. | i:salt,8;r:0.3,0.1,A ledge gives way under your knee and the stairs hit you one after another. | A lump the size of a fist. The ledge below you is empty now, and stays empty.
+
+archipelago
+tide_chapel
+the chapel the sea keeps
+Go down to the drowned doorway
+A chapel no bigger than a boat stands on a rock that is dry for part of the day. Weed hangs from the lintel like a curtain.
+The hermit who built it was asked why he built it so low. He said that a door which is always open is no door at all.
+nobody; a crab on the altar step
+A white stone cell 3 m across on a black rock in turquoise shallows, a stepping causeway of flat stones, green weed on the lower half in a clean line, a brass cross gone the colour of the sea
+bail | Bail out the floor and light the lamp | Whoever rows by will see it. | t:4 | You throw out forty hatfuls. The lamp takes at the third try, and the wet walls hold the light.
+shell | Take a pearl shell from the altar step | People leave them for the drowned. | i:drowned_pearl,12;b:ill_omen,1 | It is lighter than it should be. Behind you the tide says something in the doorway.
+
+archipelago
+puffin_parliament
+the puffin parliament
+Lie down at the edge of the burrows
+The turf on top of the stack is full of holes, and beside each hole stands a small bird in a black coat, looking as if you were late.
+The islanders say that every fisherman who drowns owing money is given a burrow and a beak, and has to catch his debt back in sand eels.
+some four hundred puffins, in session
+A green-capped sea stack, turf riddled with burrows, hundreds of puffins with orange beaks turning their heads together, thrift in pink cushions, surf far below
+listen | Lie in the thrift and listen | They growl like old doors. It is hard to stay sad. | h:0.35 | One walks up your leg, inspects your belt, and files a complaint.
+eggs | Feel in a burrow for an egg | They have beaks, and there is a long way down. | i:eggs,5;r:0.35,0.08,Something at the end of the burrow has you by the thumb and means to keep it. | Warm, and dirty white. The whole session falls silent and looks at you.
+
+ashlands
+glass_footprints
+the footprints in the ash
+Set your foot beside the prints
+Two sets of footprints cross a sheet of grey stone that was once hot mud. One is large. One is small. Half way across, the small ones stop.
+There is no body and never was one. Look closely where the small prints end: from there on the large ones are deeper.
+nobody; a crow walking its own line of prints
+A flat sheet of pale grey tuff 14 m long among black cinders, two lines of bare footprints pressed 4 cm deep, the larger line deeper in its second half, low sun raking across them
+walk | Walk beside them to the end | It takes less than a minute. | b:humble_heart,1 | At the end of the stone the big prints go on, deep and even, towards the good land. He got there.
+sweep | Sweep the ash out of them | So that the next one can see it too. | t:8 | You go down the line on your knees. By the last one you know that she limped.
+
+ashlands
+sulphur_garden
+the yellow garden
+Step between the steaming vents
+Little chimneys of yellow crystal hiss and spit in a hollow. Nothing here is alive, and all of it looks like flowers.
+A potter's widow used to bring flowers to his grave, until the mountain covered it. The spring after, these grew. She said it was like him to be so late, and to overdo it.
+nobody; steam, coming and going
+A warm black hollow with thirty small sulphur chimneys and crusts shaped like asters and coral, lemon to orange, thin steam lit from beneath, one real clay pot half buried
+warm | Warm your back at a vent | Best with your eyes shut. | b:warm_bones,1 | It smells of eggs and it is wonderful.
+break | Break off a yellow crust | Smiths and healers both pay for it. The crust is thin. | i:charcoal,6;r:0.35,0.12,Your heel goes through the crust into something that was only waiting to be steam. | It comes away in one piece, still hot, wrapped around a black heart of coal.
+
+badlands
+listening_heads
+the listening heads
+Stand where the stone heads look
+Rain has cut the clay into a crowd. Eleven striped heads on thin necks lean towards one empty patch of ground.
+The bone hunters will not camp on the patch. They say that the heads were not always looking there, and that each year one more has turned.
+nobody. Eleven of them
+Eleven hoodoos 4 to 7 m tall in bands of rose, cream and ash green, dark caprocks like hats, all leaning towards a bare circle 5 m wide, cracks in the clay running to the same point
+speak | Stand on the patch and tell them something | Something true. They have come all this way. | b:true_answer,2 | You had meant to say something clever. What you do say you have never told anybody. A little clay runs down one long neck.
+knock | Push over the smallest | It looks loose, and there may be something under the hat. | i:beast_bone,20;b:ill_omen,1 | It goes down with a sigh. In the neck there is a bone, as if it had swallowed it. The other ten are still looking.
+
+badlands
+giants_cradle
+the ribs in the hillside
+Climb in between the ribs
+A row of ribs taller than a house arches out of the striped bank. Inside, out of the wind, a small one lies curled up, also stone.
+Scholars came with crates and ropes, and saw how the two were lying, and went home to argue about something else.
+a hawk's nest in the third rib
+Eight brown fossil ribs 5 m high curving out of a cream and red clay bank, a second skeleton no longer than a cart curled inside them, soft dust floor, a hawk's nest of white sticks
+shelter | Lie down between the ribs for a while | It is the only shade for miles. | h:0.5 | The wind goes over the top. You sleep as you have not slept since you were small.
+dig | Dig out a tooth to sell | There are plenty. One will be missed by nobody who can say so. | i:giant_tooth,25;b:ill_omen,2 | It takes an hour, and comes out as long as your hand. The wind finds its way in, just where you were working.
+
+birch_hills
+answering_hollow
+the hollow that answers
+Call out into the hollow
+White trunks stand round a bowl in the hill as if in church. Whatever you say comes back a breath later, and a little kinder.
+Two sisters farmed either side and had not spoken in thirty years. One evening each called in her cows, and heard the other's voice say her own words. They were seen eating plums by the wall.
+nobody. Nobody, says the hollow
+A round grassy hollow 40 m across, a double ring of slender white birches with black eyes in the bark, gold leaves drifting in the still middle, a low wall with a gap across it
+call | Call your own name | See who answers. | b:clear_head,2 | It comes back in your voice, only it sounds pleased to see you.
+insult | Shout the worst word you know | You are alone, after all. | b:light_feet,1 | The word goes out, thinks better of it, and comes back as something about breakfast.
+
+birch_hills
+letter_trees
+the trees with letters on
+Read what is cut in the bark
+Names, hearts and dates are cut in the white bark, as high as a man can reach. The oldest have grown so wide that they can hardly be read.
+The young men who were called to the border cut their names here on the way. The ones who came back cut a line under theirs. You can count.
+a woodpecker, adding a remark
+Nine old birches in a row along a rise, bark crowded with stretched dark letters and hearts, some names underlined, a rusty knife left in a fork, yellow leaves on moss
+under | Find the names without a line, and read them out | Fifty-two of them. It takes as long as it takes. | b:quiet_dead,2 | By the end you have a voice like a clerk. It is quieter than when you began.
+carve | Cut your own name | The knife is there. It is what one does. | b:fair_meeting,2 | You make a poor job of the second letter. You leave room under it.
+
+blighted_land
+last_garden
+the one green garden
+Lean over the garden wall
+Beyond the wall everything is the colour of a bruise. Within it are beans, and marigolds, and a cat asleep on a spade.
+She was told to leave when the well turned. She said that she had just put the beans in. She waters them with her own washing-up, and says a word to each. It should not work.
+an old woman with a can, if you are quiet
+A dry-stone square 8 m wide holding bright beans, marigolds and one apple tree, ash-violet soil up to the wall's very foot, a crooked hut, a striped cat
+water | Carry her water from the clean spring | An hour, both ways, with a yoke. | t:7 | She counts the buckets aloud. At the last she says "Well, now", and gives a whole one to the marigolds.
+beans | Ask her for a handful of beans | They grew where nothing grows. | c:2;b:deep_roots,2 | She makes you hold out both hands. "Don't boil them," she says. "Put them in somewhere that needs it."
+
+blighted_land
+clock_house
+the house where it is four o'clock
+Look in at the kitchen window
+The table is laid for five. The bread is still soft. The clock on the wall says four, and has said so for thirty years.
+The blight came up through the floor between one tick and the next. The neighbours say that it was so quick, it has not noticed yet.
+a kettle, just about to boil
+A leaning farmhouse with violet veins in its walls, one clean lit window: a laid table, five chairs, a steaming loaf, a clock with a still pendulum; grey dust thick everywhere else
+clock | Reach in and set the pendulum going | It is not your house. It might be a kindness. | b:quiet_dead,3 | Tick, it says. Then the bread is dust, and the chairs, and the whole house lets out its breath. It is ten past four.
+bread | Take the loaf | It smells like bread. It smells exactly like bread. | i:grave_dust,14;b:ill_omen,2 | It weighs nothing. In your bag it turns out to be something else. Five chairs scrape.
+
+blossom_vale
+petal_weir
+the weir of petals
+Wade in where the petals gather
+The stream brings down the whole valley's blossom and leaves it at one old weir, knee deep, pink and white, turning very slowly.
+Girls used to say a name and step in, and whichever way the petals turned was the answer. Now it is mostly the old who come. They do not say what they ask.
+a duck, entirely covered in petals
+A low mossy timber weir in a clear brook, a slow raft of pink and white petals a hand deep behind it, cherry boughs meeting overhead, petals still falling, a duck's wake through them
+ask | Say a name and step in | The water is cold and does not lie much. | b:small_wish,2 | The petals think about it. Then they turn, all of them, towards you.
+clear | Clear the sluice so that it can go on | The mill below wants the water. | t:5 | It goes over all at once, like a bride falling downstairs. Below, a wheel starts to grumble.
+
+blossom_vale
+long_table
+the table under the trees
+Sit down in the empty place
+A long table stands among the apple trees, laid for thirteen, with wine poured. There are twelve chairs taken by nobody, and one pulled out.
+Those who sat down hungry have got up full, and an hour older. There is a tale of one who sat down greedy. The tellers never agree on what he got up as, only that he had more legs.
+nobody. The wine is still moving in the glasses
+A 6 m trestle table in white cloth under old blossoming apple trees, thirteen places, mismatched silver and wooden cups, candles burning in daylight, one chair pulled out, no footprints in the petals
+eat | Eat what is before you, and no more | Say thank you. To everyone. | h:0.6;b:fey_luck,1 | The bread tastes of the best day you ever had. When you say thank you, twelve chairs creak.
+spoon | Put a silver spoon in your sleeve | There are so many. | i:victim_belongings,30;b:ill_omen,3 | It goes in easily. Somebody laughs, quite kindly, as one laughs at a child near a fire.
+
+chalk_downs
+dew_mirror
+the mirror pond
+Kneel at the edge of the pond
+On top of the bare hill, where no water should be, lies a round pond as flat as a coin. There is more sky in it than overhead.
+The shepherds puddled it with clay and straw, and never fill it. It fills itself from the mist at night. It has been dry once, and nobody will tell you in which year.
+three sheep, drinking the clouds
+A perfect 12 m disc of still water on a bare chalk ridge, white rim, short turf, the sky doubled in it, three sheep at the edge, nothing else to the horizon
+drink | Drink as the sheep do | On your hands and knees. | h:0.2;D:1 | It tastes of grass and nothing at all. You have a wet nose, and so do they.
+mend | Tread fresh clay into the cracked rim | Half an hour, barefoot. | t:9 | It squeezes up cold between your toes. The sheep watch as if it were about time.
+
+chalk_downs
+white_hand
+the white hand
+Lay your palm in the great palm
+A hand is cut into the turf, forty paces from wrist to fingertip, with the chalk showing white. It is held up as if to say stop. Or good morning.
+Every village keeps one finger clean. The thumb belonged to a village that is not there any more. Somebody keeps it clean.
+a lark, going up out of the ring finger
+A 40 m open hand cut through green turf to bright chalk on a steep slope, crisp edges but for one blurred finger, wooden pegs, seen whole only from across the valley
+scour | Scour a yard of the thumb | There is a scraper under the gorse. | t:10;b:downs_claim,1 | White dust to your elbows. From across the valley you could cover what you did with one grain of rice. It is clean, though.
+stone | Prise a flint out of the wrist | Good flint, the size of a loaf. | i:stone_dust,9;b:ill_omen,1 | It leaves a hole, right where one would feel for a pulse.
+
+coastal_cliffs
+organ_cave
+the cliff that sings
+Put your ear to the blowhole
+There is a hole in the turf, no wider than a bucket, a long way from the edge. The sea breathes in it. When the swell is right it holds a note.
+A wrecker heard it one night and took it for the voice of a ship's boy he had drowned. He went down to see. The note has been a little lower ever since.
+gulls, who have heard it before
+A bucket-wide blowhole in clifftop turf ringed with pink thrift, spray puffing out with each swell, the grass combed flat around it, a line of sea light below
+sing | Find its note and sing with it | It is lower than you think. | b:storm_sense,2 | You are a little flat. It waits for you. Then for one breath there is one voice, and it goes down to the bottom of the world.
+lower | Let down a hook on a line | The sea stores things down there. | i:shipwreck_salvage,12;r:0.3,0.1,The sea coughs. The hook comes back up a good deal faster than it went down. | Weed, weed, a boot, and then something in a tarred cloth.
+
+coastal_cliffs
+widows_benches
+the bench at the end of the land
+Sit down on the worn place
+A stone bench faces the open sea. There are three hollows worn in the seat, side by side, and the one in the middle is a child's.
+They sat here every evening for a ship. It did come in, in the end, eleven years late and with a different name. The bench was empty that night for the first time, and they were all late for supper.
+nobody. The left-hand place is dry
+A grey stone bench 2 m long at a cliff's edge, three smooth hollows in the seat, sea pinks in the cracks, initials cut in the back, sunset straight ahead over open water
+wait | Sit and watch the sea until something comes | Something always does. | h:0.3;b:safe_harbour,1 | A sail, then a gull, then a sail that was a gull. By the time you get up you have forgiven somebody.
+coin | Leave a copper in the child's place | It is what sailors do. | c:1;b:fair_meeting,2 | There are eight there already, all green. You put yours down beside the smallest.
+
+crystal_barrens
+rose_window
+the window with no church
+Stand in the coloured light
+A thin pane of rose crystal stands upright in the bare rock, twice your height. The sun comes through it and lies on the ground in pieces.
+Travellers of four faiths have knelt in that light and each has seen his own saint. A tinker saw a very good frying pan. He is thought to have been the honest one.
+nobody; colours, moving an inch a minute
+A translucent rose and blue crystal sheet 4 m tall and a hand thick, fractured into petals, standing alone on grey rock, its coloured caustics spread over 8 m of ground
+stand | Stand where the red falls | It is warm. The blue is not. | b:warm_bones,2 | For as long as the sun allows, you have a red heart that anyone could see.
+flake | Snap off a petal | It would fetch a month's bread. | i:crystal_core,30;r:0.4,0.1,It breaks along a line of its own choosing, and the line includes your hand. | It rings as it breaks, and the ring does not stop until you are out of sight.
+
+crystal_barrens
+tuning_field
+the tuning field
+Tap the first of the spires
+Spires no taller than a child stand in rows. Each hums on its own, too low to hear. You feel them in your back teeth.
+A deaf bell founder lived here for the last nine years of her life. She came every day with a small hammer. She said that it was the only place where people did not have to shout.
+nobody; a small hammer on a flat stone
+Sixty knee-high blue and rose crystal spires in loose rows on grey rock, faint glow pulsing in turn down each row, a small iron hammer on a flat stone, dust jumping in ring patterns
+play | Take up the hammer and play a row | Softly. They carry. | b:glass_chime,2 | It is a tune by the time you reach the end. You did not make it up. It was in the order in which they stood.
+sleep | Lie down between the rows | They say it is good for bones. | h:0.5 | Your teeth buzz, then your ribs, then nothing does. When you sit up, a pain has gone that you had stopped noticing.
+
+deepwood
+drowned_light
+the well of light
+Step into the light
+One oak has fallen out of the roof of the forest, and through the hole comes the sun, all of it, in one piece. Every flower for a mile has moved here.
+The charcoal burners hold their weddings in it. They have to be quick. In spring it lasts for as long as it takes to say yes twice.
+a hundred butterflies, and dust, both going up
+A single hard shaft of sun 6 m wide in near-black mossy forest, a riot of foxgloves and grasses inside the bright circle only, motes and butterflies, a fallen giant's root plate at the edge
+stand | Stand in it with your face up | The rest of the forest can wait. | h:0.4;b:deep_roots,1 | You had forgotten how warm it is to be seen.
+seed | Plant an acorn in the bright place | Somebody has to close the roof again. | t:14 | You push it in with your thumb. In three hundred years nobody will be able to stand here. You feel oddly rich.
+
+deepwood
+moss_king
+the sleeper under the moss
+Look the sleeper in the face
+What seems a green bank has a nose. It has a brow, and a hand with a birch growing between the fingers. It is stone, surely. It is very well made.
+The foresters step round the hand. They say that he lay down to listen to something and told them to wake him if it stopped. None of them knows what it was. So they keep quiet.
+a wren, nesting in his ear
+A reclining giant 12 m long under a coat of deep moss, features just readable, ferns for eyebrows, a birch between stone fingers, one shoulder rising out of the ground like a hill
+whisper | Whisper into the ear with no wren in it | It should be news. | b:ancestors_nod,2 | You tell him about the last town, and the price of bread. A long time after, a leaf blows out from under his nose.
+beard | Cut a sod of the moss for your wounds | It is the best moss there is. | h:0.35;b:ill_omen,1 | Cool, and thick as a rug. Underneath, the cheek is not quite as cold as stone ought to be.
+
+desert_dunes
+singing_slope
+the dune that booms
+Slide down the great dune
+This dune has a sound in it. Step on the crest and the whole hill hums under you like a ship's rope.
+An army slept at its foot. In the night the wind rose, and the hill played the march of the other side. In the morning there was only one army in the desert, going home by two roads.
+nobody; a beetle, walking up for the third time
+A clean 30 m crescent dune, razor crest, steep lee face in fine ripples with one long slide mark, sand smoking off the top, violet shade on one side
+slide | Sit down and slide | You are quite alone. Nobody will know. | b:light_feet,2 | It roars like a bull the whole way, and so do you.
+still | Lie on the crest at dusk and listen | It cools, and tells you things. | R:1;hr:dusk | The hum runs off along the ridges and comes back changed by what it met.
+
+desert_dunes
+door_in_sand
+the door in the sand
+Knock on the door
+A door stands upright on the open sand, frame and all, painted blue. There is no wall. The paint is fresh.
+Behind it was a house, and round the house a street, and the dune took all of it but this. The daughter comes from two days away, every year, to paint it. She knocks before she begins.
+nobody, on either side
+A blue painted door in a carved frame standing alone on rippled sand, brass knocker, worn sill, a pot of dried paint and a brush in its shade, endless dunes behind
+knock | Knock, wait, and go through | It is good manners. | b:guest_right,3 | On the other side is exactly the same sand. You wipe your feet all the same, and something in the wind lets you be.
+sill | Dig under the sill | People hide things there, in houses. | i:kurgan_gold,30;b:ill_omen,1 | A brass ring in a rag, tied for a child's finger. The door, which was shut, is ajar.
+
+fen
+lantern_row
+the lanterns nobody lights
+Follow the row of posts
+Eleven posts go out across the black water with a lantern on each. They are lit. The oil dried up in them in your grandmother's time.
+A ferryman lit them each night for the one who was late. Then he was late himself. The fen has had to do it, and does it as well as it can, in green.
+a bittern, somewhere, like a man blowing over a jug
+Eleven leaning tarred posts in a curve over still black water, an iron lantern on each with a small green flame that has no wick, mist at knee height, rotten planks between them
+trim | Clean the glass of the first lantern | With your sleeve. It has been a while. | t:6;b:fair_meeting,1 | Under the grime the green goes gold. One after another, all down the row, they stand up straighter.
+follow | Go out along them to the last | The planks are not what they were. | i:tomb_amulet,25;r:0.45,0.1,The seventh plank is not there. The water is a good deal deeper than it looks and tastes of a thousand years. | At the end is a boat with nobody in it, and on the seat something left as a fare.
+
+fen
+butter_hole
+the bog's larder
+Feel about in the cold black water
+Pegs with twine on them stand all round a small deep pool. People keep butter here. Some of the pegs are very old.
+Bog butter lasts for ever. There is a family that takes out what the great-great-grandmother put in, one spoon at each christening. It is horrible. They would not miss it for the world.
+a frog, minding the shop
+A round inky pool 3 m wide in ochre sphagnum, twenty short pegs with tarred twine running down into it, a wooden ladle on a post, cotton grass in white tufts
+put | Sink a copper on a string, for whoever comes | It is a kind of bank. | c:1;b:patience,2 | You tie the knot and let it go. It goes down for a surprisingly long time.
+pull | Pull up somebody else's twine | It is heavy, and it is not yours. | i:wax_comb,10;b:ill_omen,1 | A keg, wax-sealed, with a hand print in the lid. The frog has gone to tell someone.
+
+fungal_forest
+breathing_ring
+the ring that breathes
+Breathe when the ring breathes
+Seven caps as wide as cartwheels rise and sink together, slowly, with a sigh of blue dust. After a minute you are doing it too.
+The mushroom folk bring their quarrels here. They stand in the ring until all are breathing alike. After that, they say, it is hard to remember which of them was angry.
+seven big mushrooms, or one
+A ring of seven teal caps 2 m wide on pale stems, lamellae glowing faintly, all swelling and settling in one slow rhythm, blue motes puffing out on the outbreath, soft dark loam
+breathe | Stay for a hundred breaths | Count, if you can. | h:0.5;b:patience,1 | You get to thirty. Much later somebody is still counting, and it is not you.
+dust | Gather the blue dust in a cloth | Hold your breath. | i:moth_dust,8;r:0.4,0.08,You did not hold your breath. For a while everyone you have ever met is very small and wants to shake your hand. | The cloth glows in your bag like a stolen evening.
+
+fungal_forest
+post_office
+the stump where it knows things
+Put your hand on the pale threads
+White threads thin as hair run into this stump from every side, and across the path, and up into the trees. They twitch when you come near.
+Whatever is stepped on at one end of the wood is known at this end, before the foot comes down again. The mushroom folk call it the aunt.
+the aunt
+A broad dead stump furred with glowing white mycelium, threads fanning 10 m across black soil like roots of light, small pulses running inwards along them, tiny orange cups on the rim
+ask | Ask it who is on the road | Lay your palm flat. It tickles. | R:2 | Little cold steps run up your wrist, and all at once you know where people have been putting their feet.
+tell | Tell it that you mean no harm | It will be all over the forest by nightfall. | b:safe_passage,2 | A pulse goes out from your hand in every direction. Far off, something that had been following you sits down.
+
+glacier
+blue_nave
+the blue hall in the ice
+Go in under the blue
+The ice has opened in one long arch, and the light inside is the colour that other blues are copied from. It creaks like a ship.
+Pilgrims cut a bench in the wall, so long ago that the glacier has carried it half a mile. The place where they sat to look at the mountain now looks at the sea.
+nobody; a drip, counting
+A smooth meltwater arch 5 m high and 20 m deep in glowing blue ice, scalloped walls with bubbles in lines, a carved bench tilted by the ice's movement, one clear drip
+sit | Sit on the pilgrims' bench | Keep your cloak under you. | b:frost_ward,3 | You sit where they sat, half a mile further on. It is a long time since anyone has gone so far by doing so little.
+hum | Hum, and wait | The ice hums back. It is also what holds up the roof. | b:far_dream,1;r:0.25,0.12,The roof answers with a piece of itself. | It takes your one note away down the hall and brings back a chord.
+
+glacier
+the_waltz
+the dancers in the ice
+Clear the snow off the ice
+There are two of them, an arm's length down and clear as in glass. He has one hand at her back. Her skirt is still swinging.
+They went out to dance on the ice for a bet. It took them so gently that the fiddler played on to the end of the tune. Each year they are a little nearer to the valley. There is a grave ready, and it is a wide one.
+two, for the moment
+A snow-swept window of clear ice 3 m across, two figures frozen in mid-turn a metre below, a red skirt fanned out, hair loose, faint bubbles in a spiral, blue dark beneath
+tune | Whistle them something in three-time | Nobody else has. | b:fair_meeting,3 | You whistle it through, and once again. It is only the light that moved. It was only the light.
+brooch | Chop down for her brooch | It is gold, and she is not using it. | i:kurgan_gold,40;b:ill_omen,3;H:0.06 | You stop when you see that his hand has always been between the brooch and you.
+
+highland_moor
+cairn_of_names
+the cairn that grows
+Add a stone to the cairn
+Everyone who passes adds a stone, and so the cairn is as high as a house, though there is no house for miles, and hardly anyone passes.
+In the great mist a pedlar walked round it all night, one hand on the stones, telling them what he had to sell. He went home and gave up selling. He said that he had never had such good customers.
+the wind, going through its pockets
+A rough cone of grey stones 5 m high on a bare heather ridge, one white stone near the top, a dark handhold worn round it at waist height, mist lying below
+add | Find a good one and carry it up | From the bottom of the hill, or it does not count. | t:5;b:careful_step,2 | You set it where it wants to go. The whole heap gives a click, like a tongue.
+take | Take the white stone from near the top | Everyone's eye goes to it. | i:tribal_token,30;b:ill_omen,2 | There is a name on the underside. The mist, which was down in the valley, is not.
+
+highland_moor
+two_crofts
+the wall between two hearths
+Look into the empty croft
+Two crofts stand back to back and share a chimney. One has been empty for a lifetime. Its hearth is warm.
+Two brothers built them, and fell out over a ram. Neither would be the one to let the shared fire go out. One died. The other still gets up at four, and says it is for his own porridge.
+smoke, from the one chimney
+Two low turf-roofed stone crofts joined at one squat chimney, one kept and one roofless, both hearths back to back with embers in each, purple heather to the door, a ram's skull on the lintel
+peat | Put a peat on the empty side | Through the hole. He will hear. | t:4;b:guest_right,2 | It catches. Beyond the wall a spoon stops against a pot, and after a while goes on.
+warm | Warm your hands and say nothing | It is what the hearth is for. | h:0.35 | You both sit there, with a wall between you, as they did. It is very good company.
+
+jungle
+ladder_tree
+the tree with three weathers
+Climb into the branches
+At the foot it is evening and dripping. Half way up it is noon and full of wings. From the top comes a wind that smells of the sea.
+A boy went up at eight years old and came down at nineteen, speaking parrot. He said he had been on his way to the top. He did not say if he got there. He was very brown.
+monkeys on the second floor
+An emergent kapok 45 m high with buttress roots like walls, three distinct belts of light, epiphyte gardens, orchids and lianas as ladders, macaws crossing the middle
+first | Climb to where the wings are | The lianas hold. Most of them. | b:far_sight,1;r:0.3,0.1,That was not a liana. It was as surprised as you were. | You put your head up through a green floor into a room full of birds, all of them talking about you.
+root | Sleep in the folds of the root | Dry, and as deep as a cupboard. | h:0.5 | The rain comes down on every floor but yours.
+
+jungle
+frog_choir
+the pool of small bells
+Sit on the bank and wait for the first voice
+The pool in the old carved basin is green with leaves, and each leaf has a frog on it the size of a thumbnail, bright as a boiled sweet.
+Priests used to begin the rains by striking a gong here. The rains have come for four hundred years without a priest. The frogs learned the gong.
+frogs: red ones, blue ones, and one of gold
+A square basin of carved mossy stone 5 m wide swallowed by roots, giant lily pads, dozens of tiny jewel-coloured frogs, a cracked stone serpent spouting a thread of water
+hush | Wait until they have all begun | They stop if you move. Do not scratch. | b:patience,2;h:0.2 | One. Then six. Then the whole sky's worth, and at the end of it, exactly on the beat, the rain.
+gold | Pick up the golden one | It sits quite still. That is not a good sign. | i:venom_sac,10;H:0.1 | It lets you. Your fingers go numb, then your elbow. In the leaf it leaves a bead of something worth a good deal to the wrong people.

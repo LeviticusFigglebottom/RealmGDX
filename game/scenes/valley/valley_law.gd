@@ -408,7 +408,7 @@ func watch_blaze(slot: int, dt: float, player_pos: Vector3, observers: Array, lo
 		var p: Vector3 = o.get("pos", Vector3.INF)
 		if id == 0 or id == pid or not bool(o.get("awake", true)) or p.distance_to(chest) > BLAZE_SEEN_M:
 			continue
-		if los.is_valid() and not bool(los.call(p, chest)):
+		if los.is_valid() and not bool(los.call(p, player_pos)):
 			continue
 		saw.append(id)
 	if saw.is_empty():
@@ -645,6 +645,8 @@ static func _crime_word(kind: String, subtype: String = "") -> String:
 		return "resisting the watch"
 	if subtype == BREAK_SUBKIND:
 		return EarthWays.word("cell_crime")   # lane DG ways
+	if subtype == ValleyService.DEED_SUBKIND:
+		return ServiceTerms.words("charge")
 	match kind:
 		"Theft", "Pickpocket":
 			return "theft"
@@ -658,6 +660,14 @@ static func _crime_word(kind: String, subtype: String = "") -> String:
 			return "damage to property"
 		"Fine":
 			return "an unpaid fine"
+		"Bribe":
+			return "offering a bribe"
+		"Threaten":
+			return "making threats"
+		"Poach":
+			return "poaching"
+		"LockPicked":
+			return "picking a lock"
 	return kind.to_lower()
 
 
@@ -714,17 +724,37 @@ func charge_known_live(slot: int) -> int:
 		return 0
 	var first := not _known_sig.has(slot)
 	_known_sig[slot] = sig
-	var had := {}
-	for ch: Dictionary in open_charges(slot):
-		had[int(ch.ev)] = true
 	var n := charge_known(slot)
-	if n > 0 and not first:
+	if not first:
 		for ch: Dictionary in open_charges(slot):
-			if not had.has(int(ch.ev)):
+			if int(ch.ev) != 0 and not planted_no_word and not watch_told(int(ch.ev)) and not _called(slot, int(ch.ev)):
 				if not _hue.has(slot):
 					_hue[slot] = []
 				(_hue[slot] as Array).append({"guard": ValleyDeeds.WATCH_CAPTAIN_KEY, "ev": int(ch.ev), "teller": _teller_of(int(ch.ev))})
 	return n
+
+
+static var planted_no_word := false          # tests only (test_w_watch_comes): nobody carries it, as before
+
+
+## Has anybody of the watch heard of crime `ev`? A theft a bystander saw with no guard within HUE_M was charged there and then,
+## but told to nobody, and the hour's look passed it by because it stood on the sheet: "Guards!", and nobody came until the
+## night's report (QA, 2026-12-23). So the hour asks this of every open charge, and whoever saw it carries it to the captain.
+func watch_told(ev: int) -> bool:
+	var s: Object = store()
+	if s == null or not s.events.has(ev):
+		return true          # nothing there to tell
+	for id: int in s.persons.keys():
+		if s.token(int(s.persons[id].role)) == &"role.guard" and not (s.info_row(id, ev) as Dictionary).is_empty():
+			return true
+	return false
+
+
+func _called(slot: int, ev: int) -> bool:
+	for h: Dictionary in _hue.get(slot, []):
+		if int(h.ev) == ev:
+			return true
+	return false
 
 
 ## Who carries crime `ev` to the watch: its victim if they know of it, else the first of the town who does.
@@ -750,7 +780,7 @@ static func _remembered_by_others(s: Object, ev: int) -> bool:
 	var ids: Array = s.persons.keys()
 	ids.sort()
 	for id: int in ids:
-		if id == agent or s.is_player(id):
+		if id == agent or s.is_player(id) or PeopleSim.is_bought(e, id):
 			continue
 		if not (s.info_row(id, ev) as Dictionary).is_empty():
 			return true
@@ -1057,7 +1087,8 @@ func charge_break(slot: int, pos: Vector3) -> int:
 	return added
 
 
-## Lets the slot out when the time is served (or `force`): the held goods and wares come back. {} when not due.
+## Lets the slot out when the time is served (or `force`): the held goods and his own wares come back; what bears the
+## stolen mark stays with the watch, for whoever lost it (QA audit 3: given back, theft paid). {} when not due.
 func release(slot: int, force := false) -> Dictionary:
 	var st := _st(slot)
 	var sn: Dictionary = st["sentence"]
@@ -1073,9 +1104,16 @@ func release(slot: int, force := false) -> Dictionary:
 		if pv is ValleyPurse:
 			(pv as ValleyPurse).reconcile(slot)
 	var back := 0
+	var kept := 0
+	var own: Array = []
+	for r: Variant in (sn.get("held_goods", []) as Array):
+		if r is Dictionary and bool((r as Dictionary).get("stolen", false)) and not bool(sn.get("broke_out", false)):   # lane DG ways: who takes his pack off the peg takes all of it
+			kept += int((r as Dictionary).get("count", 0))
+		else:
+			own.append(r)
 	var led := ledger(slot)
 	if led != null:
-		back = led.put_goods_rows(slot, sn.get("held_goods", []) as Array)
+		back = led.put_goods_rows(slot, own)
 	var stp: Object = store()
 	var d := deeds()
 	var pid := int(d.call(&"person_of", slot)) if d != null else 0
@@ -1086,8 +1124,9 @@ func release(slot: int, force := false) -> Dictionary:
 	st["served_h"] = int(st["served_h"]) + int(sn.get("hours", 0))
 	st["sentence"] = {}
 	if not bool(sn.get("broke_out", false)):   # lane DG ways
-		_journal(slot, "Let out", "You served your time and the watch let you out. They gave back what they held.")
-	return {"ok": true, "held_inv": held_inv.duplicate(), "items_back": back, "hours": int(sn.get("hours", 0))}
+		_journal(slot, "Let out", "You served your time and the watch let you out. " + ("They gave back what they held." if kept == 0
+			else "They gave back what was yours and kept what was stolen."))
+	return {"ok": true, "held_inv": held_inv.duplicate(), "items_back": back, "items_kept": kept, "hours": int(sn.get("hours", 0))}
 
 
 ## A save from before cloud W kept the watch's hold as UnderworldSim item dictionaries (`held_items`): each becomes
@@ -1269,6 +1308,27 @@ func launder_start(slot: int) -> Dictionary:
 		led.put_goods_rows(slot, taken)
 	reconcile(slot)
 	return r
+
+
+## What he asks to take the mark off the next stolen ware in the pack, and how long he needs: {fee, minutes}; {} with
+## nothing to give him.
+func launder_quote(slot: int) -> Dictionary:
+	var c := cc(slot)
+	var goods := stolen_goods(slot)
+	if c == null or goods.is_empty():
+		return {}
+	var q: Dictionary = c.underworld.quote_fence_value(slot, SYNDICATE, int(goods[0].base_value_cp), float(goods[0].notoriety))
+	return {"fee": int(q["launder_fee_cp"]), "minutes": int(q["launder_cooldown_ticks"])} if bool(q.get("ok", false)) else {}
+
+
+## The wares the fence is working on for the slot: {working, ready}.
+func launder_jobs(slot: int) -> Dictionary:
+	var out := {"working": 0, "ready": 0}
+	var c := cc(slot)
+	for j: Dictionary in ((c.underworld.launder_jobs_by_slot.get(slot, {}) as Dictionary).values() if c != null else []):
+		if String(j.get("syndicate_id", "")) == SYNDICATE:
+			out["ready" if now_tick() >= int(j["ready_tick"]) else "working"] += 1
+	return out
 
 
 ## Collects every good the fence has finished with: it comes back into the pack as honest wares (the mark is gone).

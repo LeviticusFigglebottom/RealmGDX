@@ -558,12 +558,10 @@ func _handle_progression(cmd: GameCommand) -> Dictionary:
 	var prog := prog_v as ProgressionWorld
 	_reconcile_slot_purse(cmd.slot)
 	prog.current_tick = _current_tick()
-	# Enforce live JourneyKnobs on upkeep & companion cap before executing
+	# Enforce live JourneyKnobs on upkeep before executing (the companion cap: ValleySession, at the start and at a load)
 	var ov: Dictionary = _journey_overrides()
 	if ov.has("player.property_upkeep"):
 		prog.property_deeds.configure_upkeep(float(ov["player.property_upkeep"]))
-	if ov.has("player.companion_cap") and prog.companion_party.has_method(&"configure_cap"):
-		prog.companion_party.call(&"configure_cap", int(ov["player.companion_cap"]))
 	if not prog.has_slot(cmd.slot):
 		prog.on_join_slot(cmd.slot, cmd.actor_id, prog.current_tick)
 	var res: Dictionary = prog.execute_command(cmd)

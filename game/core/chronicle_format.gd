@@ -52,7 +52,7 @@ const CLI_TAGS: Array[String] = [
 	"PEACE", "ANNEX", "CROWN", "EXILE", "DEATH", "COURT", "NUDGE", "BIRTH", "EVENT",  # theme-lint: ok (compiled chronicle tokens)
 	"FALL", "PLOT", "PACT", "FIRE", "SACK", "RAID", "RISE", "DEED", "FEUD", "DEBT",
 	"WAR", "ORE",
-	"SETTLERS", "HEARTH", "HELP",   # a player's place (SIM_CONTRACT 20.13)
+	"SETTLERS", "HEARTH", "HELP",   # a player's place (SIM_CONTRACT 20.14)
 ]
 
 ## Player-facing tag labels ("CROWN" -> "Crown") are theme data: data/themes/<theme>/chronicle/tags.json, read

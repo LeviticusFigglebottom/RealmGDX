@@ -41,7 +41,7 @@
  "till": [40, 120, 300, 700],
  "acts": [
   {
-   "id": "pray",
+   "id": "pray", "minutes": 30,
    "label": "Kneel and pray (leave 3 copper in the box)",
    "hint": "A quiet half hour. The gods' favour lasts the day.",
    "cost": 3,
@@ -62,7 +62,7 @@
     "lose_text": "Dark, dark and cracked. The priest sketches a sign over you and says nothing at all."}
   },
   {
-   "id": "ring_bell",
+   "id": "ring_bell", "minutes": 15,
    "label": "Ask to ring the great bell at the hour",
    "hint": "The bellringer lets a strong arm try. Ring it true and the whole town hears your name; miss the beat and you are the joke of the tavern.",
    "once_per_day": true,
@@ -73,7 +73,7 @@
     "lose_text": "The bell clanks, stops, clanks twice. Somewhere below a dog starts howling and someone laughs."}
   },
   {
-   "id": "vigil",
+   "id": "vigil", "from_hour": 18, "until_hour": 2,
    "label": "Keep the night vigil",
    "hint": "From dusk to the small hours by the vigil lamp. Tiring, but the dead remember who sat with them.",
    "once_per_day": true,
@@ -82,7 +82,7 @@
    "text": "The vigil keeper hands you a lamp and a stool. The candles gutter, the names are read, and the night passes."
   },
   {
-   "id": "alms",
+   "id": "alms", "minutes": 5,
    "label": "Give alms for the poor (10 copper)",
    "hint": "The priest's box feeds the bread line. The town remembers a generous hand.",
    "cost": 10,
@@ -112,7 +112,7 @@
   "text": "The priest writes your house's name in the great book and the choir sings it at vespers."
  },
  "friend": {
-  "id": "sanctuary",
+  "id": "sanctuary", "minutes": 60,
   "label": "Ask the priest for a cot in the dormitory",
   "hint": "Only for friends of the house: a bed, a bowl, a blessing, no coin asked.",
   "min_friend": 50,
@@ -130,7 +130,17 @@
   "norse": {"drop": ["votive_candle"], "add": [{"id": "ancestor_mead", "words": "a horn of mead poured for the ancestors", "price": 4, "qty": [10, 30], "use": {"drink": 15.0, "buff": {"id": "blessed", "label": "The ancestors drink with you", "hours": 10}}}], "words": {"greet": ["\"Pour for the fathers, then for yourself. That is the order of it.\"", "\"The hall-gods are old and short of patience. Speak plainly.\""]}},
   "fey": {"drop": ["prayer_token"], "add": [{"id": "grove_garland", "words": "a garland from the sacred grove", "price": 5, "qty": [4, 10], "use": {"buff": {"id": "warded", "label": "The grove's garland", "hours": 18}}}], "price_bp": 9000, "words": {"greet": ["\"Step soft. The roots are listening.\"", "\"The grove gives and the grove remembers. Leave something small.\""]}},
   "latin": {"price_bp": 11000, "add": [{"id": "incense_cone", "words": "a cone of temple incense", "price": 5, "qty": [6, 16], "use": {"buff": {"id": "blessed", "label": "Incense rises for you", "hours": 12}}}], "words": {"greet": ["\"The rite is said in the old tongue. You need not understand it to be heard.\"", "\"Offerings to the left, petitions to the right, and no dogs.\""]}},
-  "wellfolk": {"add": [{"id": "well_cup", "words": "a cup from the holy well", "price": 3, "qty": [10, 30], "use": {"drink": 25.0, "cure": "hearth_broth_tincture"}}], "words": {"greet": ["\"Drink from the well, give thanks to the well. It has kept this town alive.\""]}}
+  "wellfolk": {"price_bp": 9500, "stock_bp": 10500, "add": [{"id": "well_cup", "words": "a cup from the holy well", "price": 3, "qty": [10, 30], "use": {"drink": 25.0, "cure": "hearth_broth_tincture"}}], "words": {"greet": ["\"Drink from the well, give thanks to the well. It has kept this town alive.\""]}},
+  "hearthfolk": {"price_bp": 9500, "stock_bp": 11000, "add": [{"id": "corn_dolly", "words": "a corn dolly from the harvest home", "price": 3, "qty": [6, 16], "use": {"buff": {"id": "blessed", "label": "A corn dolly for the year's luck", "hours": 24}}}], "words": {"greet": ["\"The Hearth Mother keeps the fire lit. Leave a little bread for her, and take a little for yourself.\""]}},
+  "fjordfolk": {"price_bp": 10000, "stock_bp": 9500, "drop": ["votive_candle"], "add": [{"id": "barrow_porridge", "words": "a bowl of porridge to set out at the barrows", "price": 3, "qty": [10, 30], "use": {"buff": {"id": "blessed", "label": "The barrow-dead are fed", "hours": 12}}}], "words": {"greet": ["\"At Winternights we feed the barrows. Any night will do, though. The dead remember who brought porridge.\""]}},
+  "imperial": {"price_bp": 11000, "stock_bp": 11000, "add": [{"id": "founders_lamp", "words": "a lamp lit before the shrine of the City's founders", "price": 4, "qty": [10, 30], "use": {"buff": {"id": "blessed", "label": "A lamp burns before the founders", "hours": 12}}}], "words": {"greet": ["\"Petition the founders in proper form. The scribe will write it for you, for the fee posted.\""]}},
+  "clanfolk": {"price_bp": 9500, "stock_bp": 9000, "add": [{"id": "cairn_stone", "words": "a stone to add to the clan cairn", "price": 1, "qty": [10, 40], "use": {"buff": {"id": "blessed", "label": "Your stone is on the cairn", "hours": 24}}}], "words": {"greet": ["\"Add a stone to the cairn for your dead. We remember everyone's, even our enemies'.\""]}},
+  "fenfolk": {"price_bp": 9500, "stock_bp": 10500, "add": [{"id": "vigil_candle", "words": "a candle in a jar for the Flood Vigil", "price": 3, "qty": [10, 30], "use": {"buff": {"id": "warded", "label": "A vigil candle against the flood", "hours": 12}}}], "words": {"greet": ["\"We keep vigil on the dike when the water's high. Light a candle in a jar; open flames blow out.\""]}},
+  "steppe_riders": {"price_bp": 10000, "stock_bp": 8500, "add": [{"id": "blue_rag", "words": "a blue rag to tie on the hilltop cairn", "price": 1, "qty": [10, 40], "use": {"buff": {"id": "blessed", "label": "A blue rag for the Sky", "hours": 24}}}], "words": {"greet": ["\"Under the Sky every rider is small. Tie your rag on the cairn and ride on lighter.\""]}},
+  "canopy_kin": {"price_bp": 9500, "stock_bp": 9000, "add": [{"id": "ancestor_flowers", "words": "a string of flowers for the ancestor house", "price": 2, "qty": [10, 30], "use": {"buff": {"id": "blessed", "label": "Flowers for those who went before", "hours": 12}}}], "words": {"greet": ["\"Lay the flowers at the ancestor house. Don't say their names. They know who they are.\""]}},
+  "hedgefolk": {"price_bp": 9500, "stock_bp": 9500, "drop": ["prayer_token"], "add": [{"id": "hex_mark", "words": "a hex-mark chalked over your door", "price": 4, "qty": [6, 16], "use": {"buff": {"id": "warded", "label": "A hex-mark over your door", "hours": 24}}}], "words": {"greet": ["\"A mark over the lintel keeps what's outside outside. Most of what's outside.\""]}},
+  "forgefolk": {"price_bp": 10500, "stock_bp": 9000, "add": [{"id": "pillar_name", "words": "a dead kinsman's name cut into the name pillar", "price": 12, "qty": [1, 4], "use": {"buff": {"id": "blessed", "label": "A name kept on the pillar", "hours": 48}}}], "words": {"greet": ["\"Their names are cut in stone so no one forgets. Pay the carver; the ancestors will see it done.\""]}},
+  "goblin_warren": {"price_bp": 8500, "stock_bp": 6000, "add": [{"id": "boss_blessing", "words": "a blessing from the priest (the boss's cousin)", "price": 2, "qty": [4, 20], "use": {"buff": {"id": "blessed", "label": "Blessed, more or less", "hours": 6}}}], "words": {"greet": ["\"Come in, come in! Nobody ever comes in. Sit anywhere, all the pews are empty.\""]}}
  },
  "crisis": {
   "siege": {"price_bp": 13000, "stock_bp": 6000},

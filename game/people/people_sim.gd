@@ -199,6 +199,16 @@ static func _actor(ev: Dictionary, role: int) -> int:
 	return 0
 
 
+## `who` took coin to see nothing (a Bribe that was taken: its payload holds the coin): they neither act on it nor tell it.
+## (QA: the sergeant pocketed ten coppers and fined the player for the bribe next morning.) Whoever else saw it may.
+static func is_bought(ev: Dictionary, who: int) -> bool:
+	if ev.is_empty() or int(ev.kind) != E.event_kind(&"Deed") or E.DEED_KINDS[int(ev.deed_kind)] != &"Bribe":
+		return false
+	var pay: Variant = ev.get("payload", [])
+	return pay is Array and not (pay as Array).is_empty() and int((pay as Array)[0]) > 0 \
+		and (ev.get("actors", []) as Array).any(func(a: Array) -> bool: return int(a[0]) == who and int(a[1]) != E.R_AGENT and int(a[1]) != E.R_WITNESS)
+
+
 static func _is_crime_event(ev: Dictionary, s: Object = null) -> bool:
 	if ev.is_empty() or int(ev.kind) != E.event_kind(&"Deed"):
 		return false
@@ -408,6 +418,8 @@ static func _tell_intent(s: Object, sp: int, members: Array, base_pm: int) -> Di
 		var agent := _actor(ev, E.R_AGENT)
 		if agent == sp and Judge.is_harmful(E.DEED_KINDS[int(ev.deed_kind)]):
 			continue                                   # nobody spreads their own crime
+		if is_bought(ev, sp):
+			continue
 		if agent == listener:
 			continue                                   # nor tells the culprit about it
 		if (int(ev.flags) & E.E_SECRET) and E.pole(t, &"loyal") >= 40:
@@ -457,7 +469,7 @@ static func _guard_intent(s: Object, g: int) -> Dictionary:
 		if int(r.confidence) < ARREST_CONFIDENCE:
 			continue
 		var ev: Dictionary = s.events.get(int(r.event), {})
-		if not _is_crime_event(ev, s):
+		if not _is_crime_event(ev, s) or is_bought(ev, g):
 			continue
 		if s.handled.has("%d:%d" % [g, int(r.event)]) or _warrant_holder(s, int(r.event)) != 0:
 			continue                                   # one warrant per crime, however many guards heard of it
