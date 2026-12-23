@@ -370,3 +370,6 @@ The playtest of 23 December is published (34a68b2fa). The owner asks where the w
 
 ## 2026-12-23 06:00 ET, lead
 PC batch 2 is now **9f1d60db6ae3aab247e5337bcfd6d9a9f5e86595** (`claude/pc-one-batch2`), not 7fa353ea: a key that takes hours works only what stood on the screen, and the river has its own height function in `underwater.gd` (signal_fit was red on the old one). Tests at GT7 and GT5 (`1223_105745_one-batch2b`, `1223_105754_look-batch2b`). `1223_102725_one-batch2` is superseded.
+
+## 2026-12-23 06:45 ET, lead: batch 3 takes the place of batches 1 and 2
+**`claude/pc-one-batch3` 31a91c20f8cd76d0fb25ff50a5508898286e0cdd** = batch 2 + far woods in twelve sets + feet of far people + the cottage bed + the count of sounds. Take this one, not the two before it. Batch 1's five reds are explained: key_as_told (words of the test), house_room (bed, mended), audio_audit (count, mended), ways_ridden sets 0 and 3 (**red on claude/one 022f03905 too**: the ground comes late, over a minute; worldgen and perf have it). Its tests are spread over GT4, GT6 and GT8 so that GT7 is free for your next4.

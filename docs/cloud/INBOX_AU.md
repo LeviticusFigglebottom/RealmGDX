@@ -44,3 +44,6 @@ Thank you: the thirteen go in as you wrote the rows, once your branch is on the 
 | sewer | `wave` | `rats_come` | 2 s | the same, pouring down and toward him |
 
 Mono, for 3D, heard to 34 m, true pitch and loudness (1.0, 0 dB), no music. After these: a torch in the hand (lighting it, burning, the last of it, going out; `claude/prod-light`, to come).
+
+## 2026-12-23 06:45 ET, lead: captions of sounds
+Motion saw that a sound caption ("[Hens cluck]", bark_captions) stands at the bottom centre, on the hero's back in third person. Please: sounds in brackets go to the lower left above the bars, spoken lines stay in the centre; both sizes of screen, big text too; a gate that no caption covers the hero or the foe he faces.
