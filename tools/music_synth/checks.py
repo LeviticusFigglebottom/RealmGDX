@@ -21,7 +21,7 @@ LEADING = ("tune", "second")
 
 
 def midi_of(name: str) -> int:
-    return sc.NAMES[name[0]] + {"b": -1, "#": 1}.get(name[1:-1], 0) + 12 * (int(name[-1]) + 1)
+    return sc.NAMES[name[0].upper()] + {"b": -1, "#": 1}.get(name[1:-1], 0) + 12 * (int(name[-1]) + 1)
 
 
 def by_player(p: sc.Piece) -> dict[str, list]:
