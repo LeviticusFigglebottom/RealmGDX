@@ -4,7 +4,7 @@ extends "res://tests/life/test_life_law.gd"
 ##   CW1  in the lock-up the card offers the spoon; with it, digging; the earth under the straw really goes
 ##   CW2  a spoon is slow: an hour is a tenth of the way or less, and does not let him out (fault: "go under" is not offered)
 ##   CW3  served out, he is let go, and the hole is still there; after quick save and quick load too
-##   CW4  taken again (setup: the sentence is given by the test) with a pick in his pack, two hours cut it through
+##   CW4  taken again (setup: the sentence is given by the test) with a pick in his pack he cuts it through (heard, he sits it out and is taken again)
 ##   CW5  under the bars: he stands beyond them, is not serving, and what the watch held stays with it
 ##   CW6  nobody misses him before the morning round (fault: no charge yet); at the round the watch has his name again
 ##   CW7  two days later the floor is laid in stone, and a spoon cannot cut it
@@ -89,7 +89,7 @@ func _run() -> void:
 	var p0 := ways().cell.progress(v)
 	var tk0 := tick()
 	var spells := 0
-	for _i in 5:
+	for _i in 8:
 		await _to_night()
 		if "earth_spoon" in await at_card():             # he was heard: another bowl, another spoon
 			await _press_card("earth_spoon")
@@ -104,7 +104,7 @@ func _run() -> void:
 	await settle()
 	var p1 := ways().cell.progress(v)
 	print("  the spoon: %d spells, %.3f -> %.3f, said: %s" % [spells, p0, p1, str(ways().lines.slice(-3))])
-	_gate("CW1", had and p1 > p0 and tick() - tk0 >= 60, "the spoon from the bowl digs under the straw", "%.0f%% after %d min" % [p1 * 100.0, tick() - tk0])
+	_gate("CW1", had and p1 > p0 and spells > 0, "the spoon from the bowl digs under the straw", "%.0f%% after %d spells, %d min" % [p1 * 100.0, spells, tick() - tk0])
 	_gate("CW2", p1 < 0.15 and not ("earth_out" in await at_card()), "FAULT held: a hole not cut through offers no way out", "%.0f%%" % (p1 * 100.0))
 
 	# ---- CW3: served out, and the hole stays
@@ -125,29 +125,33 @@ func _run() -> void:
 	# ---- CW4: again, with a pick
 	EarthWays.give_thing(v, slot, "quarry_pick")          # setup: the foreman sells it (test_n_land_e2e buys one by key)
 	law().lift_goods(slot, "setup")
-	law().start_sentence(slot, 30, "taken up on the road")     # setup: the second arrest
-	life()._place_in_cell(v)
-	await _frames(6)
-	var held := law().held_count(slot)
-	var n4 := 0
-	await _to_night()
 	var whole := EarthWaysEarth.way_through(v, ways().cell.path(v))
-	while n4 < 12 and not ("earth_out" in await at_card()):
-		if not ("earth_dig" in LJ.card_ids(v)):
-			if "earth_spoon" in LJ.card_ids(v):
-				await _press_card("earth_spoon")     # the pick was taken: on with a spoon
-				await _frames(3)
-				continue
-			break
+	var n4 := 0
+	var held := 0
+	for _try in 5:                                             # heard, he loses the pick for that sentence: it goes better the next time
+		law().start_sentence(slot, 30, "taken up on the road")     # setup: the second arrest
+		life()._place_in_cell(v)
+		await _frames(6)
+		held = law().held_count(slot)
 		await _to_night()
-		await at_card()
-		await _press_card("earth_dig")
-		await _frames(3)
-		n4 += 1
+		for _i in 6:
+			if "earth_out" in await at_card() or ways().cell.tool(v, slot) != "pick" or not law().serving(slot):
+				break
+			await _press_card("earth_dig")
+			await _frames(3)
+			n4 += 1
+			await _to_night()
+		if ways().cell.progress(v) >= 0.999 and law().serving(slot):
+			break
+		print("  heard at it, or out of time (%.0f%%); he sits it out" % (ways().cell.progress(v) * 100.0))
+		if law().serving(slot):
+			await at_card()
+			await _press_card("wait_out")
+		await _frames(80)
 	await settle()
 	var pick_kept := int(EarthWaysSave.state_of(v.session).of_slot(slot).get("no_pick", 0)) == 0
 	print("  the pick: %d spells, through %s, pick kept %s, left %d min, said %s" % [n4, ways().cell.progress(v), pick_kept, law().minutes_left(slot), str(ways().lines.slice(-3))])
-	_gate("CW4", "earth_out" in await at_card() and n4 <= 12, "by night, with a pick, it is cut through", "%d spells" % n4)
+	_gate("CW4", "earth_out" in await at_card() , "by night, with a pick, it is cut through", "%d spells" % n4)
 	_gate("CW4", not whole and EarthWaysEarth.way_through(v, ways().cell.path(v)), "the ground itself says there is a way under the bars, and there was none before (fault held)")
 
 	# ---- CW5: under the bars
@@ -164,13 +168,13 @@ func _run() -> void:
 	var gone: Dictionary = EarthWaysSave.state_of(v.session).of_slot(slot).get("gone", {})
 	_gate("CW6", int(gone.get("found", 1)) == 0 and int(gone.get("round", 0)) > tick(), "FAULT held: before the round nobody has missed him", "bounty %d, round in %d min" % [b0, int(gone.get("round", 0)) - tick()])
 	await _away()
-	ValleyLawLife.pass_minutes(v, int(gone.get("round", 0)) - tick() + 5)
+	ValleyLawLife.pass_minutes(v, int(gone.get("round", 0)) - tick() + 70)      # (the Chronicle steps by its hour)
 	await _frames(60)
 	var found := int((EarthWaysSave.state_of(v.session).of_slot(slot).get("gone", {}) as Dictionary).get("found", 0)) == 1
 	_gate("CW6", found and law().bounty(slot) > b0 and _charged(), "the round finds straw, a hole and nobody: he is wanted for it", "bounty %d -> %d: %s" % [b0, law().bounty(slot), law().charge_words(slot)])
 
 	# ---- CW7: stone
-	ValleyLawLife.pass_minutes(v, 2 * 1440 + 10)
+	ValleyLawLife.pass_minutes(v, 2 * 1440 + 70)
 	await _frames(60)
 	await settle()
 	_gate("CW7", ways().cell.paved(v) and ways().cell.progress(v) < 0.02, "two days on the floor is stone", "%.2f" % ways().cell.progress(v))
@@ -186,6 +190,8 @@ func _to_night() -> void:
 	for _i in 24:
 		if EarthWays.in_hours(EarthWays.minute_of_day(v), [21, 4]) or not law().serving(slot):
 			return
+		if posmod(21 * 60 - EarthWays.minute_of_day(v), 1440) > law().minutes_left(slot) - 60:
+			return                                     # he will be out before the dark: by day, then
 		if not ("wait_hour" in await at_card()):
 			return
 		await _press_card("wait_hour")

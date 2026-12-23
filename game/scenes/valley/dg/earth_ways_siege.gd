@@ -264,6 +264,8 @@ func tick(lv: Node, slot: int, ew: EarthWays) -> void:
 	var s: Object = lv.get(&"session")
 	if rec(s).is_empty() or EarthWaysEarth.node(lv) == null:
 		return
-	if ew.ditch.moved_near(run_at(lv, sap_run()).at as Vector3, 20.0, &"siege") or int(rec(s).get("down", 0)) != 0:
+	if ew.ditch.moved_near(run_at(lv, sap_run()).at as Vector3, 20.0, &"siege"):
 		if _fall(lv, slot):
 			ew.say(lv, EarthWays.word("siege_fallen_self"), slot)
+	elif int(rec(s).get("down", 0)) != 0:
+		_lay_down(lv, int(rec(s).down))           # (the camp was built anew after a load)

@@ -10,6 +10,8 @@ const COIN := 31
 var _hoard := Vector3.INF
 var _world := 0
 var _props: Node3D = null
+var _hole_key: Array = []
+var _hole_seen := Vector3.INF
 
 
 static func num(key: String) -> float:
@@ -48,6 +50,10 @@ func _cache_pos(c: Dictionary) -> Vector3:
 	return EarthWaysEarth.centre_of(Vector3i(int(c.x), int(c.y), int(c.z)))
 
 
+func ew_changes(lv: Node) -> int:
+	return EarthWays.of(lv).ditch.changes() + EarthWays.state(lv).load_seq * 1000000
+
+
 ## The hole the player stands at (before him, or at his feet): its deepest point near by, or INF.
 func hole_at(lv: Node, pos: Vector3) -> Vector3:
 	if EarthWaysEarth.node(lv) == null:
@@ -81,7 +87,11 @@ func candidates(lv: Node, pos: Vector3) -> Array:
 	if h.is_finite() and Vector2(h.x - pos.x, h.z - pos.z).length() <= num("reach_m"):
 		out.append({"ref": "hoard", "pos": Vector3(h.x, pos.y, h.z), "reach": num("reach_m"), "words": EarthWays.word("hoard_prompt")})
 	if out.is_empty() and not _others_ground(lv, pos):
-		var at := hole_at(lv, pos)
+		var k := [Vector2i(floori(pos.x * 4.0), floori(pos.z * 4.0)), ew_changes(lv)]      # asked every frame: looked at again when he or the ground has moved
+		if k != _hole_key:
+			_hole_key = k
+			_hole_seen = hole_at(lv, pos)
+		var at := _hole_seen
 		if at.is_finite():
 			out.append({"ref": "hole", "pos": at, "reach": num("own_reach_m") + 0.3, "words": EarthWays.word("cache_prompt"), "at": at, "bias_deg": -InteractPick.PRIORITY_DEG})
 	return out
