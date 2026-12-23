@@ -379,8 +379,9 @@ func pass_time(entry_minute: int, elapsed_min: int) -> Dictionary:
 	var target := t_restored + maxi(0, elapsed_min)
 	if entry_minute >= 0:
 		var sky := day_start + entry_minute
-		if sky < t_restored:
-			sky += 1440            # the sky passed midnight before the Chronicle's next hourly step
+		if sky < t_restored - 720:
+			sky += 1440            # the sky passed midnight before the Chronicle's next hourly step (lane N: the nearer
+			                       # way round; a Chronicle a minute ahead of the sky lost him a day)
 		target = maxi(target, sky + maxi(0, elapsed_min))
 	var clock: Variant = host.get("living_clock")
 	var lc: LivingClock = clock as LivingClock if clock is LivingClock and is_instance_valid(clock) else null

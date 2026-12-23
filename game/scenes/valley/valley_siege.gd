@@ -820,8 +820,7 @@ func _sneak(slot: int) -> Dictionary:
 		ss["sneaks_caught"] = int(ss.get("sneaks_caught", 0)) + 1
 		res["line"] = words("sneak_caught")
 	if clock is LivingClock and is_instance_valid(clock):
-		(clock as LivingClock).advance_minutes(60 * int(sd.get("hours", 4) if through else sd.get("caught_hours", 8)))
-		(clock as LivingClock).flush_jobs()
+		ValleyOrientation.pass_minutes(host, 60 * int(sd.get("hours", 4) if through else sd.get("caught_hours", 8)))  # lane N: the sky too
 	(s as Object).call(&"sync_all")
 	_say(String(res.line), slot == local_slot())
 	return res
