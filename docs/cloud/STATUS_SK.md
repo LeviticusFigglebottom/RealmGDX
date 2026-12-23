@@ -2,6 +2,19 @@
 
 **2026-12-23 00:10 UTC: new session started** (carries on from the magic Handoff; INBOX 19:10 ET: magic onto `claude/cloud-z-nextfix` as `claude/cloud-sk-magic-next`).
 
+## Now (2026-12-23, session 3): magic on Z's batch
+
+| Part | Branch | State |
+| --- | --- | --- |
+| magic on `cloud-z-nextfix` 5eba9717, one merge for Z | `claude/cloud-sk-magic-next` | **WIP**: merged (six conflicts), all SK and magic suites and `test_z_first_hour` running on it |
+| 3. statuses saved and loaded | in the same branch | written; `test_sk_magic_saves`: road part green (rot, water, earth on a foe, a caster's Will; the hero's Will, hush, mantle, burn), barrow part running |
+| 2. `test_life_law`: thefts nobody saw | `claude/cloud-sk-magic-law-next` | measuring |
+| 4. the five missing live proofs | `claude/cloud-sk-magic-proofs-next` | in work |
+| 5. a caster's ten hours against a fighter's | `claude/cloud-sk-magic-balance-next` | in work |
+
+**A fault found and fixed on the way:** after a quick load, what spells had left on the bodies of the journey left behind stayed on
+the new bodies with the same names. **For Z, base, not touched:** a quick save keeps no health of the hero: F5 then F9 heals him whole.
+
 ## Handoff, magic (2026-12-22 22:05 UTC; read this first)
 
 **READY: `claude/cloud-sk-magic-all` @ `088f86b096aa71f0d3bb2bcbf1dba6ab4b1696d3`** (base: `cloud-z-step34` 42ccc890 + `cloud-sk-all` d187dcf9, so it
