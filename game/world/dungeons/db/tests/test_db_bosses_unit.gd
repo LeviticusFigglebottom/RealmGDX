@@ -420,6 +420,23 @@ func _initialize() -> void:
 	_ok(figure16 == "boss_barrow_king" and String(own16[0].species) == figure16 and String(own16[1].species) == "draugr" and String(own16[0].pack_key) == bkey
 			and String(rows16[0].species) == "draugr" and String(none16[0].species) == "draugr",
 		"BU16 the boss stands in the body his row names (%s), his household in theirs, the pack's key as it was; a body that is not there yet leaves the borrowed one" % figure16)
+	# a body that wants a great room: only in one that holds it, whatever layout makes the room; the reason stands by the numbers
+	var r16 := b16.duplicate(true)
+	r16.kind = "dragon_roost"
+	r16.occupants.packs[0].species = "bone_dragon"
+	var rk16 := SiteDungeonSave.pack_key(DbBossBook.boss_pack(r16))
+	var beast16 := String(DbBossBook.pick(r16).get("body", ""))
+	var stands := func(across: int, high: int, E: Dictionary) -> bool:
+		var got: Array = DbBossBook.own_body([{id = "%s#0" % rk16, species = "bone_dragon", room_id = "R9"}], r16, E, {beast16: true},
+			{"R9": {lo = Vector3i(8, 20, 8), hi = Vector3i(8 + across * 16, 24 + high * 16, 8 + across * 16), floor_y = 24}})
+		return String(got[0].species) == beast16
+	var unasked16: Dictionary = D.duplicate(true)
+	(DbBossBook.def_of("roost_dragon", unasked16) as Dictionary).erase("body_room")
+	_ok(beast16 == "boss_roost_dragon" and not stands.call(14, 5, {}) and not stands.call(34, 5, {}) and not stands.call(14, 18, {}) and stands.call(34, 18, {}),
+		"BU16 the dragon's own body stands in a room of 34 m with 18 m of air, not in one of 14 m, nor under 5 m")
+	_ok(stands.call(14, 5, unasked16), "BU16 planted: without its body_room it would stand in the 14 m room")
+	(DbBossBook.def_of("roost_dragon", unasked16) as Dictionary)["body_room"] = {"across_m": 30.0, "high_m": 17.5}
+	_ok(DbBossBook.lint(unasked16, T, SP, KINDS, PENDING).any(func(x: String) -> bool: return x.contains("body_room_without")), "BU16 planted: a room asked for without its reason is named")
 	var wd16 := SlayWorld.new()
 	var vsd := ValleySiteDungeons.new(wd16)
 	var bodies16: Dictionary = ValleySiteDungeons.field_roster(own16, []).pack_bodies

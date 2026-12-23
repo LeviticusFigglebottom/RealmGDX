@@ -133,7 +133,9 @@ first five bosses felled a reader who dodged, and one stroke could take 78 healt
 ## Bodies
 
 A row's `body` (`boss_<id>`) is the figure the PC makes for it; until that species exists the plan's borrowed body stands
-in (`DbBossBook.own_body`), and that is an existing species of `data/monsters/species.json` (lint-checked). Missing for a proper look: no
+in (`DbBossBook.own_body`), and that is an existing species of `data/monsters/species.json` (lint-checked). A row's
+`body_room` {across_m, high_m, why} is the least room that figure stands in: in a smaller one the borrowed body stands
+(the dragon waits for the roost of 34 m and 18 m of air). Missing for a proper look: no
 dragon body is fielded by today's kinds (the new `dragon_roost` should list `bone_dragon`, `frost_wyrm`, `magma_wyrm`,
 `sand_wyrm`, `hearth_drake` as its boss bodies); no survivor or record prop (points only, see below).
 

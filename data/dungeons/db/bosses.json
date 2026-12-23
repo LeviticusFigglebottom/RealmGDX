@@ -348,7 +348,7 @@
    "endings": [{"id": "her_price", "kind": "bargain", "needs_known": false, "cost_cp": 40, "forfeit_reward": false, "result": "gone"}]
   },
   {
-   "id": "roost_dragon", "body": "boss_roost_dragon", "sim_archetype": "ashwing_wyrm", "kinds": ["dragon_roost"], "factions": [], "bodies": ["bone_dragon", "frost_wyrm", "magma_wyrm", "sand_wyrm", "hearth_drake", "canyon_wyvern", "prism_drake", "river_drake"], "any_body": true,
+   "id": "roost_dragon", "body": "boss_roost_dragon", "body_room": {"across_m": 30.0, "high_m": 17.5, "why": "It walks 13.6 m high and strikes up to 17.5 m, 22.6 m from snout to tail; in the 14 m rooms of 4 to 5 m the layouts give every other boss it stood in the rock (measured 2026-12-22). In a smaller room the pack's own body stands instead."}, "sim_archetype": "ashwing_wyrm", "kinds": ["dragon_roost"], "factions": [], "bodies": ["bone_dragon", "frost_wyrm", "magma_wyrm", "sand_wyrm", "hearth_drake", "canyon_wyvern", "prism_drake", "river_drake"], "any_body": true,
    "named": true, "region": true, "hp_k": 4.0, "poise": 140,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "sig2": "heavy", "room": []},

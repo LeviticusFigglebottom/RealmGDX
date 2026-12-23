@@ -49,10 +49,12 @@ static func text() -> Dictionary:
 
 ## The boss's own body: `rows` (SiteDungeonOccupants.plan's, one a body) with the boss of `plan` standing in the figure its
 ## row names (`body`, a species id), its escort in their own. The plan, its pack and the pack's key stay as the save knows
-## them. A row without `body`, or with one the species do not hold yet, leaves the plan's borrowed one.
-static func own_body(rows: Array, plan: Dictionary, D: Dictionary = {}, known_species: Variant = null) -> Array:
+## them. A row without `body`, or with one the species do not hold yet, leaves the plan's borrowed one; so does a room (of
+## `rooms`, the built level's) smaller than the row's `body_room` asks: no layout stands a body in the rock.
+static func own_body(rows: Array, plan: Dictionary, D: Dictionary = {}, known_species: Variant = null, rooms: Dictionary = {}) -> Array:
 	var pk := boss_pack(plan)
-	var body := String(pick(plan, D).get("body", "")) if not pk.is_empty() else ""
+	var def: Dictionary = pick(plan, D) if not pk.is_empty() else {}
+	var body := String(def.get("body", ""))
 	var known: Dictionary = known_species if known_species is Dictionary else species_ids()      # (workers run this: typed, op_lint)
 	if body == "" or not known.has(body):
 		return rows
@@ -60,11 +62,26 @@ static func own_body(rows: Array, plan: Dictionary, D: Dictionary = {}, known_sp
 	var out: Array = []
 	for r_v: Variant in rows:
 		var r: Dictionary = r_v
-		if String(r.get("id", "")) == id:
+		if String(r.get("id", "")) == id and has_room(def, rooms.get(String(r.get("room_id", "")), {})):
 			r = r.duplicate()
 			r["species"] = body
 		out.append(r)
 	return out
+
+
+## Whether a room of a built level ({lo, hi, floor_y}) holds the own body of the boss `def`: its `body_room`, metres across
+## at the narrowest and high over the floor. A row without one goes anywhere; a room nobody can measure holds no such body.
+static func has_room(def: Dictionary, room: Dictionary) -> bool:
+	var need: Dictionary = def.get("body_room", {})
+	if need.is_empty():
+		return true
+	if not (room.has("lo") and room.has("hi")):
+		return false
+	var lo: Vector3i = room.lo
+	var hi: Vector3i = room.hi
+	var across: float = float(mini(hi.x - lo.x, hi.z - lo.z)) / 16.0
+	var high: float = float(hi.y - int(room.get("floor_y", lo.y))) / 16.0
+	return across >= float(need.get("across_m", 0.0)) and high >= float(need.get("high_m", 0.0))
 
 
 static func def_of(id: String, D: Dictionary = {}) -> Dictionary:
@@ -274,6 +291,9 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 		var hp_k := float(b.get("hp_k", 1.0))
 		if b.has("body") and String(b.body) != "boss_" + id:
 			errs.append("%s:body_not_its_own:%s" % [id, String(b.body)])      # nobody shares one
+		if b.has("body_room") and (float((b.body_room as Dictionary).get("across_m", 0.0)) <= 0.0 or float((b.body_room as Dictionary).get("high_m", 0.0)) <= 0.0
+				or String((b.body_room as Dictionary).get("why", "")) == ""):
+			errs.append("%s:body_room_without_measure_or_reason" % id)
 		if hp_k < 1.0 or hp_k > float(R.get("hp_k_max", 4.0)):
 			errs.append("%s:hp_k_out_of_band" % id)
 		var ph: Array = b.get("phases", [])
