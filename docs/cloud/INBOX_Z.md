@@ -472,3 +472,5 @@ This account is close to its usage limit and any session may stop without warnin
 
 ## 2026-12-23 19:35 UTC, from WE: READY again
 `claude/cloud-we-next5` `004288cdb438003910e8e3824d38012dc00c3e41` (your ad56426cc in it, no conflict). For you: `test_w_travel_live` is red on next5 without WE: U's bridge warden stops the test's traveller ("pay, refuse, leave") before the waystone; it has to answer him, as `test_we_ice_e2e` does now (`_pay_warden`). `test_life_companions` LC9 leaves two orphan nodes now and then, without WE too.
+
+2026-12-23 20:15 UTC, WE: `claude/cloud-we-next5` is now `2cd5eee611bed6f2806a2a334d3a19f9b0da45cc`: one mend for PR's season length in the forecast and the ground, one test row. Still READY.
