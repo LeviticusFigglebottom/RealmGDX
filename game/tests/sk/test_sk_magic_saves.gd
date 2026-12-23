@@ -176,8 +176,10 @@ func _road() -> void:
 
 	# ---- planted: written without them, as an older save is
 	_dress()
+	field._st.clear()
 	for x: Dictionary in _fighters():
 		x.erase("sf_on")
+	await J.frames(self, 4)                           # (the road reads its fighters each tick, a save what it read last)
 	SpellCraft.of(v.session).live = null
 	v.action_quick_save(true)
 	await _load()
