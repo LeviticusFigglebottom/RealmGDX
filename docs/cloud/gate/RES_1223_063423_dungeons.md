@@ -1,6 +1,6 @@
-# Result 1223_063423_dungeons (part, 5 to come, by GT6)
+# Result 1223_063423_dungeons (part, 4 to come, by GT6)
 - branch: claude/prod-moments @ 1a8cc440; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly unless said
-- **5 pass, 1 red, 5 to come**; SCRIPT ERROR lines: 2; leaks at exit: none
+- **5 pass, 2 red, 4 to come**; SCRIPT ERROR lines: 2; leaks at exit: none
 
 crypt: SCRIPT ERROR twice, `append_array` given a Dictionary, at //world/dungeons/site/site_moments.gd:658; MO10 gets -nan from it. Whole outputs below.
 
@@ -12,6 +12,7 @@ crypt: SCRIPT ERROR twice, `append_array` given a Dictionary, at //world/dungeon
 | test_site_moments -- --only=warren | pass | 114 | 0 |
 | test_site_moments -- --only=beast_nest | pass | 106 | 0 |
 | test_site_moments -- --only=sewer | pass | 108 | 0 |
+| test_site_moments -- --only=catacomb --plant=deaf | **FAIL** rc=1 | 86 | 0 |
 
 **test_site_moments -- --only=crypt** (rc=1, 136 s)
 ```
@@ -22,6 +23,12 @@ SCRIPT ERROR: Invalid type in function 'append_array' in base 'Array'. Cannot co
   [FAIL] MO10 10 heads; off him by -nan and, when he has moved, -nan; at the end off the door by -nan
   [FAIL] MO10 loaded again they still look at the door (1.99)
 SUMMARY test_site_moments: 2 passed, 2 failed
+```
+
+**test_site_moments -- --only=catacomb --plant=deaf** (rc=1, 86 s)
+```
+  [FAIL] MO9 13 of 13 fires out, the farthest after 3.6 s, the nearest after 5.0 s; 0 of 3 near ones come; ["warn", "dark", "over"]
+SUMMARY test_site_moments: 3 passed, 1 failed
 ```
 
 ## whole output: test_site_moments -- --only=catacomb
@@ -168,5 +175,15 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
   [PASS] MO11 sewer: 1 in the room and 2 near; 3 called, 3 of them came nearer; 0 boards over: true; 0 stood in them
   [PASS] MO11 sewer: loaded again it does not begin a second time
 SUMMARY test_site_moments: 4 passed, 0 failed
+```
+
+## whole output: test_site_moments -- --only=catacomb --plant=deaf
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+  [PASS] MO1 9 kinds with a stage []
+  [PASS] MO2 catacomb: staged in 6 of 6 levels, new faults of the walk [], no room in []
+  [FAIL] MO9 13 of 13 fires out, the farthest after 3.6 s, the nearest after 5.0 s; 0 of 3 near ones come; ["warn", "dark", "over"]
+  [PASS] MO9 "The wicks take. The dark steps back."; after a load 5 of 13 burn, 3 places left to light; all within reach: true
+SUMMARY test_site_moments: 3 passed, 1 failed
 ```
 
