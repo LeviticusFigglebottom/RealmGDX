@@ -1,10 +1,12 @@
-# Result 1223_125205_look-compass (part, 4 to come, 13:16 UTC, by GT8)
+# Result 1223_125205_look-compass (part, 1 to come, 13:19 UTC, by GT8)
 - branch: claude/prod-ui-compass@c09edd67; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
+| BASE_test_flagon_first_minute | 1 | 93 | 0 | 1 |
 | BASE_test_hud_layout | 0 | 74 | 0 | 0 |
 | BASE_test_onboarding_card_height | 1 | 7 | 0 | 0 |
+| alone_test_overhaul_p6b_live_combat | 0 | 232 | 0 | 2 |
 | compass_goal_mended_copy | 1 | 0 | 1 | 0 |
 | compass_goal_mended_copy2 | 1 | 134 | 0 | 1 |
 | test_cartography_integrated | 0 | 48 | 0 | 0 |
@@ -31,7 +33,23 @@
 | test_valley_polish | 1 | 490 | 0 | 10 |
 | test_voice_slips | 0 | 192 | 0 | 1 |
 | test_your_place | 0 | 347 | 0 | 1 |
+| test_z_e_rule | 0 | 278 | 0 | 1 |
 | test_z_first_hour | 0 | 213 | 0 | 1 |
+
+**BASE_test_flagon_first_minute** (rc=1, 93 s)
+```
+  [FAIL] [FF01] the valley's quiet HUD in the inn -- vitals 0.35 weapons 1.00 words 0 spell bar 0.00
+FLAGON_FIRST_MINUTE_SUMMARY: passed=6 failed=1
+(tail)
+Dungeon: loaded from cache
+InnEvening: region collision for 36 of 56 chunks near the spawn and the regulars in 97 ms; the rest in the background
+Critters: 14 rats, 9 bug haunts, 10 webs, 74 moth lights, 2 roosts, 7 fly clouds
+InnEvening: ready in 16549 ms { &"generate": 397, &"region": 5539, &"world_mesh": 1985, &"set": 2667, &"people": 5961, &"total": 16549 }
+  [PASS] [FF06] built behind play, the room is dressed the same -- built true in 17065 ms; chair voxels left before the fire 0, soot on the jambs 432, flames in the firebox 1, world HUD { "eb.onboarding": 8.515, "eb.calendar_toasts": 2.526, "eb.screens_host": 4.455, "eb.dev_console": 1.804, "eb.pill
+FLAGON_FIRST_MINUTE_SUMMARY: passed=6 failed=1
+WARNING: 146 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
 
 **BASE_test_hud_layout** (rc=0, 74 s)
 ```
@@ -50,6 +68,11 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
   [PASS] CH4 :: the journal keeps the full words -- []
   [PASS] CH5 :: planted: the full words are 328 -- 
 ONBOARDING CARD HEIGHT: FAIL (5 checks, 1 failed)
+```
+
+**alone_test_overhaul_p6b_live_combat** (rc=0, 232 s)
+```
+PHASE6B_LIVE_COMBAT_SUMMARY: passed=10 failed=0 total=10
 ```
 
 **compass_goal_mended_copy** (rc=1, 0 s)
@@ -250,6 +273,11 @@ PASS VS6 0 SCRIPT ERRORs
 
 **test_your_place** (rc=0, 347 s)
 ```
+```
+
+**test_z_e_rule** (rc=0, 278 s)
+```
+Z E RULE: 8/8 passed
 ```
 
 **test_z_first_hour** (rc=0, 213 s)
