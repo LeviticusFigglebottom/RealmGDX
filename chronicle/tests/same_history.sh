@@ -23,7 +23,7 @@ fail=0; war=0; plot=0; n=0
 end() { grep "^year=$Y " "$1" | awk '{print $3}'; }
 one() {  # preset seed
   local d="$T/$1_$2" p="--preset ../data/config/presets/$1.json --seed $2 --years $Y --hash --quiet $LIV"; mkdir -p "$d"
-  $CLI $p --threads 1 --players $PLY --save-at $Y:"$d/a.sav" > "$d/a.txt" 2>&1
+  $CLI $p --summary --threads 1 --players $PLY --save-at $Y:"$d/a.sav" > "$d/a.txt" 2>&1
   $CLI $p --threads 8 --players $PLY --save-at $Y:"$d/b.sav" > "$d/b.txt" 2>&1
   $CLI $p --threads 2 --players "$T/other.txt" > "$d/o.txt" 2>&1
   $CLI --preset ../data/config/presets/$1.json --seed $2 --years 6 --quiet --open $LIV --threads 2 --players "$SAVED_WITH" --save-at 6:"$d/k.sav" > "$d/k.txt" 2>&1
@@ -47,5 +47,9 @@ for p in ../data/config/presets/*.json; do for s in 1 3; do
   if [ -z "$bad" ]; then echo "PASS [$name seed $s] $a (saved with ${k#open: })"; else echo "FAIL [$name seed $s] $a:$bad"; fail=1; fi
 done; done
 (( war >= 3 && plot >= 3 )) && echo "PASS [saves in mid-war $war, in mid-plot $plot of $n]" || { echo "FAIL [saves in mid-war $war, in mid-plot $plot of $n: want 3 of each]"; fail=1; }
+# Governments (politics.government_mix) are part of what is saved: the free cities are free cities, the old empire is one crown.
+free=$(cat "$T"/free_cities_*/a.txt | grep -cE '^  the (Free City|Republic) of ')
+crown=$(cat "$T"/old_empire_*/a.txt | grep -cE '^  the Empire of ')
+(( free >= 4 && crown >= 1 )) && echo "PASS [governments: $free free cities and republics in free_cities, $crown empires in old_empire]" || { echo "FAIL [governments: $free / $crown]"; fail=1; }
 [ $fail = 0 ] && echo "same_history: ok" || echo "same_history: FAIL"
 exit $fail

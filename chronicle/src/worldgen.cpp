@@ -21,6 +21,16 @@ void resolve_params(World& w, const Knobs& k, u64 seed) {
     // classic + auto stays bit-exact with its goldens.
     P.politics_v2 = P.gen_v2 || k.option(KnobId::politics_model, "auto") == "living";
     P.politics_living = k.option(KnobId::politics_model, "auto") == "living";
+    {   // politics.government_mix for the classic map under living politics (v2 reads it with the world data).
+        static const char* kGov[5] = {"monarchy", "council", "theocracy", "free_city", "chiefdom"};
+        const json::Value& gm = k.raw(KnobId::politics_government_mix);
+        for (int g = 0; g < 5; ++g) {
+            const json::Value* v = gm.type == json::Value::Obj ? gm.get(kGov[g]) : nullptr;
+            bool ok = v && v->type == json::Value::Num;
+            const fx share = ok ? parse_decimal_fx(v->s, ok) : 0;
+            P.gov_mix[g] = ok ? fx_max(0, share) : (g == 0 ? FX_ONE : 0);
+        }
+    }
     P.economy_living = k.option(KnobId::economy_model, "auto") == "living";
     P.wilderness = k.fixed(KnobId::world_wilderness_share, FXR(35, 100));
     fx n_fx = fx_mul(fx_mul(area, FXR(5, 2)), k.fixed(KnobId::settlement_density, FX_ONE)); // ~2.5/km^2
@@ -371,6 +381,21 @@ void generate_world(World& w) {
     else tier_w = {fxl_from_int(40), fxl_from_int(36), fxl_from_int(18), fxl_from_int(6)};
     static const u32 pop_lo[4] = {60, 160, 520, 1600}, pop_hi[4] = {140, 480, 1400, 4200};
     u32 max_tier = (u32)fx_floor(P.max_tier);
+    // living: this world's ordinary yield of each good (the same formulas as below, over every site; no draw), which the
+    // opening shares of hands are measured against: a world poor in ore sends more of its people down the mines.
+    fx ordinary[NUM_GOODS] = {FX_ONE, FX_ONE, FX_ONE, FX_ONE, FX_ONE, FX_ONE, FX_ONE, FX_ONE};
+    if (P.economy_living && N) {
+        fxl sum[NUM_RES] = {};
+        for (u32 i = 0; i < N; ++i) for (int k = 0; k < NUM_RES; ++k) sum[k] += sres[i][(size_t)k];
+        fx m[NUM_RES];
+        for (int k = 0; k < NUM_RES; ++k) m[k] = fx_narrow(sum[k] / (fxl)N);
+        ordinary[GOOD_STAPLE] = fx_add(F(4, 10), fx_mul(F(9, 10), m[RES_FERTILITY]));
+        ordinary[GOOD_FARE] = fx_add(fx_add(F(3, 10), fx_mul(F(8, 10), m[RES_PASTURE])), fx_mul(F(4, 10), m[RES_WATER]));
+        ordinary[GOOD_FUEL] = fx_add(F(3, 10), fx_mul(F(9, 10), m[RES_FOREST]));
+        ordinary[GOOD_BUILD] = fx_add(F(3, 10), fx_mul(F(9, 10), m[RES_STONE]));
+        ordinary[GOOD_METAL] = fx_add(F(15, 100), fx_mul(F(15, 10), m[RES_ORE]));
+        ordinary[GOOD_CLOTH] = fx_add(F(6, 10), fx_mul(F(5, 10), m[RES_PASTURE]));
+    }
     for (u32 i = 0; i < N; ++i) {
         Settlement& s = w.settlements[i];
         const fx* res = sres[i].data();
@@ -433,12 +458,25 @@ void generate_world(World& w) {
                              fxl_mul(fxl_from_int(6), s.yield[GOOD_FUEL]), fxl_mul(fxl_from_int(5), s.yield[GOOD_BUILD]),
                              fxl_mul(fxl_from_int(7), s.yield[GOOD_METAL]), fxl_from_int(4), fxl_mul(fxl_from_int(4), s.yield[GOOD_CLOTH]),
                              fxl_from_int(1 + (i32)tier)};
+        // living: a realm that has stood for generations already works at what it uses. The old shares put 63 hands in a
+        // hundred on grain (2.3 times what is eaten) and made a sixth of the iron, so within two years every town had
+        // used up its opening stores of all but grain and stood at the price ceiling. These shares (in a thousand) are
+        // use over output at an ordinary yield, with a fifth to a half over for war, waste and trade, the mines' share growing where
+        // ore is thin; a town whose land gives more or less of a good than ordinary has more or fewer hands in it.
+        static const i32 hands[NUM_GOODS] = {500, 240, 95, 36, 65, 32, 58, 34};
+        if (P.economy_living) for (int g = 0; g < NUM_GOODS; ++g) {
+            fx f = fx_div(s.yield[g], ordinary[g]);
+            // Food does not travel in bulk (a cart feeds a hamlet for a day): poor land takes more hands to the plough.
+            if (g == GOOD_STAPLE && f < FX_ONE) f = fx_div(FX_ONE, fx_max(F(1, 4), f));
+            gw[g] = fxl_mul(fxl_from_int(hands[g]), f);
+            if (g == GOOD_METAL) gw[g] = fxl_mul(gw[g], fx_clamp(fx_div(F(36, 100), ordinary[g]), FX_ONE, fx_from_int(3)));
+        }
         if (P.gen_v2) {
             // v2: poor land takes more hands, not fewer. A field or flock that yields under 1 draws households in
             // inverse proportion (52 / yield), so a cold or dry town lives on its land with few crafts, instead of
             // starting short of food and starving down over the centuries (docs/WORLD_VITALITY.md, run F).
-            if (s.yield[GOOD_STAPLE] < FX_ONE) gw[GOOD_STAPLE] = fxl_div(fxl_from_int(52), fx_max(F(1, 4), s.yield[GOOD_STAPLE]));
-            if (s.yield[GOOD_FARE] < FX_ONE) gw[GOOD_FARE] = fxl_div(fxl_from_int(14), fx_max(F(1, 4), s.yield[GOOD_FARE]));
+            if (s.yield[GOOD_STAPLE] < FX_ONE) gw[GOOD_STAPLE] = fxl_div(fxl_from_int(P.economy_living ? hands[GOOD_STAPLE] : 52), fx_max(F(1, 4), s.yield[GOOD_STAPLE]));
+            if (s.yield[GOOD_FARE] < FX_ONE) gw[GOOD_FARE] = fxl_div(fxl_from_int(P.economy_living ? hands[GOOD_FARE] : 14), fx_max(F(1, 4), s.yield[GOOD_FARE]));
         }
         u32 made = 0;
         while (made < pop) {
@@ -464,6 +502,14 @@ void generate_world(World& w) {
         }
         w.rebuild_settlement_cache(s);
         for (int g = 0; g < NUM_GOODS; ++g) s.land[g] = s.workers[g] * 13 / 10 + (g >= GOOD_TOOL && g != GOOD_CLOTH ? 4 : 8);
+        // living: the fields that fed the old shares are still there to be broken by later generations.
+        if (P.economy_living) { u32 all = 0; for (int g = 0; g < NUM_GOODS; ++g) all += s.workers[g]; s.land[GOOD_STAPLE] = std::max(s.land[GOOD_STAPLE], all * 8 / 10 + 8);
+            // world.wilderness_share: what is left wild round a town is neither ploughed, grazed nor cut (0.35 is ordinary).
+            if (P.wilderness != FXR(35, 100)) {
+                const fx open = fx_clamp(fx_add(fx_sub(FX_ONE, P.wilderness), FXR(35, 100)), F(1, 4), F(135, 100));
+                for (int g : {(int)GOOD_STAPLE, (int)GOOD_FARE, (int)GOOD_FUEL}) s.land[g] = (u32)fx_floor(fx_mul(fx_from_int((i32)s.land[g]), open)) + 4;
+            }
+        }
         fxl pl = fxl_from_int(s.population);
         static const i32 days[NUM_GOODS] = {90, 30, 6, 5, 1, 1, 1, 0};
         for (int g = 0; g < NUM_GOODS; ++g) {
@@ -620,6 +666,7 @@ void generate_world(World& w) {
         for (i32 r = 0; r < NR; ++r) if (w.province_hops[p][rseed[(size_t)r]] < bestd) { bestd = w.province_hops[p][rseed[(size_t)r]]; br = r; }
         owner[p] = br;
     }
+    auto realm_towns = [&](size_t r) { u32 n = 0; for (u32 p = 0; p < NP; ++p) if (owner[p] == (i32)r) n += (u32)w.provinces[p].settlements.size(); return n; };
     for (i32 r = 0; r < NR; ++r) {
         Faction f; f.id = make_id(T_FACTION, (u64)r + 1); f.flags = FF_ALIVE; f.kind = FK_REALM;
         RngCursor rr(w.R, f.id, Stream::WG_Factions, 0);
@@ -636,6 +683,17 @@ void generate_world(World& w) {
             int pick = 0;
             while (pick < 4 && u >= w.wd.gov_w[pick]) { u = fx_sub(u, w.wd.gov_w[pick]); ++pick; }
             f.government = (TagId)(GOV_MONARCHY + pick);
+        } else if (P.politics_living && realm_towns((size_t)r) * 2 < N) {
+            // living, on the classic map: the same draw, the last of this cursor (nothing after it moves). A crown keeps the
+            // classic marks 1 and 2; a realm that holds half the towns or more is one crown's work whatever the mix says.
+            // Cities, councils and temples choose their heads, as the free towns that rise later do (OP_UPRISING).
+            fx tot = 0;
+            for (fx g : P.gov_mix) tot = fx_add(tot, g);
+            fx u = fx_mul(rr.unit(), fx_max(1, tot));
+            int pick = 0;
+            while (pick < 4 && u >= P.gov_mix[pick]) { u = fx_sub(u, P.gov_mix[pick]); ++pick; }
+            if (pick) f.government = (TagId)(GOV_MONARCHY + pick);
+            if (pick >= 1 && pick <= 3) f.succession_law = SUCC_ELECTIVE;
         }
         w.factions.push_back(f);
     }
