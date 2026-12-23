@@ -36,7 +36,6 @@ varying float leafy;
 varying flat vec3 corner;              // one corner's COLOR, for corner_shade
 varying float cleared;                       // 0 a whole leaf .. 1 none
 varying vec4 snow_on;                        // the snow a face carries: its colour, how much
-varying flat float snow_far;                 // 1: a side of a far tree, which stands for many boughs
 varying flat float hold;                     // how far a leaf holds out: gone where `cleared` is over it
 
 #include "res://shaders/canopy_cut.gdshaderinc"
@@ -156,15 +155,13 @@ void vertex() {
 		cc *= 0.86 + 0.28 * h1;
 	}
 	snow_on = vec4(0.0);
-	snow_far = 0.0;
 	if (snowy && region_look) {
 		// Snow lies on what looks up: most boughs where the ground is white, a leaf here and there where it is patchy, less in under the crown.
 		vec4 sn = snow_here(org);
 		if (sn.a > 0.01) {
 			float up_k = smoothstep(0.05, 0.55, normalize(mat3(MODEL_MATRIX) * NORMAL).y);
-			bool own = dot(UV2, UV2) > 1e-6;               // a far tree's sides are no single leaves
+			bool own = dot(UV2, UV2) > 1e-6;               // a far crown's mass is no single leaf
 			float held = leafy > 0.5 && own ? smoothstep(hold - 0.15, hold + 0.05, sn.a * 0.92) * smoothstep(0.15, 0.65, openness) : sn.a * (own ? 0.8 : 0.58);
-			snow_far = leafy > 0.5 && !own ? 1.0 : 0.0;
 			snow_on = vec4(sn.rgb * 0.96, up_k * held);
 		}
 	}
@@ -185,14 +182,7 @@ void fragment() {
 		// From below a bough is dark: snow only on the side that looks up.
 		vec3 face = normalize(cross(dFdx(world_pos), dFdy(world_pos)));
 		face *= sign(dot(face, CAMERA_POSITION_WORLD - world_pos));
-		float lies = snow_on.a;
-		if (snow_far > 0.5) {
-			// White boughs and dark gaps, as many of each as on the near tree; one tone only where a bough is under a pixel.
-			vec3 cell = floor(world_pos * vec3(1.7, 2.8, 1.7));
-			float bough = step(fract(sin(dot(cell, vec3(12.9898, 78.233, 37.719))) * 43758.5453), lies);
-			lies = mix(bough, lies, smoothstep(0.16, 0.42, length(fwidth(world_pos))));
-		}
-		shade_c = mix(shade_c, snow_on.rgb, lies * smoothstep(-0.02, 0.22, face.y));
+		shade_c = mix(shade_c, snow_on.rgb, snow_on.a * smoothstep(-0.02, 0.22, face.y));
 	}
 	ALBEDO = shade_c * albedo_gain;
 	ROUGHNESS = kind > 1.5 && kind < 2.5 ? 0.82 : 0.92;

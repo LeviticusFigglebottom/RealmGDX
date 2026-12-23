@@ -605,23 +605,31 @@ func _spire() -> void:
 	roots(5, girth * 2.2, girth, girth * 1.6, "bark", 0.5)
 	stream(200)
 	if lod == FAR:
-		const RINGS := 5
+		const RINGS := 6
+		const SIDES := 8                                     # every other one a bough's tip, the ones between drawn in
 		for i in RINGS:
 			var t := float(i) / float(RINGS)
 			var y0 := lerpf(bole - 0.1, h, t)
-			var pk := Vector3(0, minf(lerpf(bole, h, t + 1.55 / float(RINGS)), h + 0.1), 0)
-			var q := w * pow(1.0 - t, taper) * 0.86 + 0.08
-			for s in 6:
-				var a1 := TAU * (float(s) + 0.5 * float(posmod(i, 2))) / 6.0
-				var a2 := a1 + TAU / 6.0
-				var lo1 := Vector3(cos(a1) * q, y0 - 0.12 * droop * q * rr(0.6, 1.4), sin(a1) * q)
-				var lo2 := Vector3(cos(a2) * q, y0 - 0.12 * droop * q * rr(0.6, 1.4), sin(a2) * q)
-				var nm := Vector3(cos((a1 + a2) * 0.5), 0.55, sin((a1 + a2) * 0.5)).normalized()
+			var pk := Vector3(0, minf(lerpf(bole, h, t + 1.6 / float(RINGS)), h + 0.1), 0)
+			var q := w * pow(1.0 - t, taper) * 0.94 + 0.10
+			var rim: Array[Vector3] = []
+			var turn_f := r() * TAU
+			for s in SIDES:
+				var a1 := turn_f + TAU * (float(s) + rr(-0.2, 0.2)) / float(SIDES)
+				var tip_f := posmod(s, 2) == 0
+				var q1 := q * (rr(0.92, 1.12) if tip_f else rr(0.62, 0.74))
+				rim.append(Vector3(cos(a1) * q1, y0 - (0.16 * droop * q * rr(0.7, 1.4) if tip_f else -0.10 * q), sin(a1) * q1))
+			for s in SIDES:
+				var lo1 := rim[s]
+				var lo2 := rim[(s + 1) % SIDES]
+				var m := (lo1 + lo2) * 0.5
+				var nm := Vector3(m.x, 0.0, m.z).normalized()
+				nm = Vector3(nm.x, 0.55, nm.z).normalized()
 				var h2 := r()
 				var cc := col("snow", h2, 1.0) if h2 < snow * 0.8 else col("needle", h2, 0.95)
-				cc.a = 0.9
-				var lo := Color(cc.r * 0.8, cc.g * 0.8, cc.b * 0.8, 0.8)
-				tri(lo1, pk, lo2, nm, lo, cc, lo, Vector3(0.2, 0.1, 0.2), LEAF, Vector2.ZERO, true)
+				var hi := Color(cc.r * 0.62, cc.g * 0.62, cc.b * 0.62, 0.30)      # in under the whorl above: dark, and no snow
+				cc.a = 0.85
+				tri(lo1, pk, lo2, nm, cc, hi, cc, Vector3(0.2, 0.1, 0.2), LEAF, Vector2(m.x, m.z), true)
 		return
 	for i in tiers:
 		var t := float(i) / float(tiers)
