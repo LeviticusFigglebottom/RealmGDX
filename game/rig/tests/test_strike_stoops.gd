@@ -4,6 +4,7 @@ extends SceneTree
 ## RigActor.strike_height when the swing begins.
 ##   ST1  at a rat the steel comes far lower than at a man, with every weapon and from every side
 ##   ST2  it does not go into the ground, and the feet stay on it
+##   ST5  where the haft is too long for any bow the blow ends in the ground, and is drawn out of it
 ##   ST3  the steel really passes the rat: within TOUCH_M of its body as it is, without MeleeContact's help
 ##   ST4  at a man nothing is changed (but his breath, 3 cm); and he stands up again after it
 ##   STP  planted: a body that is not told how low it lies strikes over the rat
@@ -32,7 +33,7 @@ func _initialize() -> void:
 
 ## One swing at a body `tall` m high: {tip: the lowest the steel comes in the strike, gap: to a rat at arm's length, feet, path, after}
 func _swing(a: RigActor, dir: StringName, heavy: bool, tall: float, stand: float) -> Dictionary:
-	var out := {tip = INF, gap = INF, feet = INF, high = -INF, path = PackedVector3Array(), after = 0.0, low = INF, jump = 0.0, last = INF}
+	var out := {tip = INF, gap = INF, feet = INF, high = -INF, path = PackedVector3Array(), after = 0.0, low = INF, jump = 0.0, last = INF, stuck = 0}
 	a.strike_height = func() -> float: return tall
 	a.vitals.reset()
 	for i in 40:
@@ -48,7 +49,9 @@ func _swing(a: RigActor, dir: StringName, heavy: bool, tall: float, stand: float
 		var now := a._steel_y()
 		if a.fsm.state != ActionFSM.State.WINDUP:
 			out.low = minf(float(out.low), now)
-			out.jump = maxf(float(out.jump), absf(now - float(out.last)) if is_finite(float(out.last)) else 0.0) if a.fsm.state == ActionFSM.State.RECOVER else 0.0
+			if not a._earth_pose.is_empty():
+				out.stuck = int(out.stuck) + 1
+				out.jump = maxf(float(out.jump), absf(now - float(out.last)))
 		out.last = now
 		if a.fsm.state != ActionFSM.State.ACTIVE:
 			continue
@@ -84,6 +87,7 @@ func _run() -> void:
 	var other: Array[String] = []
 	var bent: Array[String] = []
 	var jerk: Array[String] = []
+	var sticks: Array[String] = []
 	var over := 0
 	for arch: String in ARCHS:
 		var mat := StandardMaterial3D.new()
@@ -109,6 +113,10 @@ func _run() -> void:
 					high.append("%s %.2f" % [who, rat.tip])
 				if float(rat.low) < -0.05:
 					deep.append("%s %.2f" % [who, rat.low])
+				if int(rat.stuck) > 0:
+					sticks.append(who)
+				if int(man.stuck) > 0:
+					jerk.append("%s sticks at a man" % who)
 				if float(rat.jump) > 0.2:
 					jerk.append("%s %.2f" % [who, rat.jump])
 				if absf(float(rat.feet) - float(man.feet)) > FEET_M:
@@ -124,7 +132,7 @@ func _run() -> void:
 		a.free()
 	_ok("ST1", high.is_empty(), "%d blows go down to a rat %s" % [n, ", ".join(high)])
 	_ok("ST2", deep.is_empty() and feet.is_empty(), "none into the ground %s, the feet stay %s" % [", ".join(deep), ", ".join(feet)])
-	_ok("ST5", jerk.is_empty(), "stuck in the earth it is drawn out, never in a jump of 20 cm in a tick %s" % ", ".join(jerk))
+	_ok("ST5", jerk.is_empty() and not sticks.is_empty(), "%s stick in the ground, and are drawn out, never in a jump of 20 cm in a tick %s" % [", ".join(sticks), ", ".join(jerk)])
 	_ok("ST3", wide.is_empty(), "each passes within %.0f cm of the rat itself %s" % [TOUCH_M * 100.0, ", ".join(wide)])
 	_ok("ST4", other.is_empty() and bent.is_empty(), "a blow at a man is what it was %s, and he stands up again %s" % [", ".join(other), ", ".join(bent)])
 	_ok("STP", over > n / 2, "planted: not told, %d of %d pass over the rat" % [over, n])

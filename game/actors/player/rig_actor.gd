@@ -1169,41 +1169,55 @@ func _pose(pose: Dictionary) -> void:
 
 const EARTH_IN_M := 0.03             # so far the steel goes into the ground
 const EARTH_FREE := 0.45             # held till this share of the recovery, then drawn out over the rest
-var _earth_pose := {}
+var _earth_pose := {}                # how he stood when it stuck; empty: it does not stick
 var _earth_was := {}
+var _earth_on := false               # the steel was on the ground in the last live tick
 
 
-## A blow led down to what lies low ends on the ground when the haft is too long for any bow (a held spear, a Dane axe): the
-## steel strikes the earth and sticks there while the blow is spent, and he draws it out as he recovers. What it met on the
-## way down it has struck. Says `earth_struck` {point} once.
+## A blow led down to what lies low, with a haft too long for any bow (a held spear, a Dane axe): he bows as far as the steel
+## stays on the ground, so it skims along it and still meets what lies there. Is it on the ground when the blow is spent, it
+## sticks for a moment and he draws it out as he recovers. Says `earth_struck` {point} once, as it sticks.
 func _earth(pose: Dictionary) -> void:
-	if anim == null or anim.strike_low <= 0.0 or not fsm.is_attack() or weapon == null or fsm.state == ActionFSM.State.WINDUP:
+	if anim == null or anim.strike_low <= 0.0 or not fsm.is_attack() or weapon == null:
 		_earth_pose = {}
-		_earth_was = pose
+		_earth_was = {}
+		_earth_on = false
 		return
-	if _earth_pose.is_empty():
-		if _steel_y() >= -EARTH_IN_M:
-			_earth_was = pose
-			return
+	var on := _steel_y() < -EARTH_IN_M
+	if on:
 		var lo := 0.0
 		var hi := 1.0
-		for i in 5:
+		for i in 6:
 			var mid := (lo + hi) * 0.5
-			rig.set_pose(RigAnimator._lerp_pose(_earth_was, pose, mid))
+			anim.strike_cut = mid
+			rig.set_pose(anim.evaluate(0.0))
 			if _steel_y() >= -EARTH_IN_M:
 				lo = mid
 			else:
 				hi = mid
-		_earth_pose = RigAnimator._lerp_pose(_earth_was, pose, lo)
+		anim.strike_cut = lo
+		pose = anim.evaluate(0.0)
+		anim.strike_cut = 1.0
+		rig.set_pose(pose)
+	if fsm.state != ActionFSM.State.RECOVER:
+		_earth_pose = {}
+		_earth_was = pose
+		if fsm.state == ActionFSM.State.ACTIVE:
+			_earth_on = on
+		return
+	if _earth_on:                                    # the blow is spent, and the steel is in the ground
+		_earth_on = false
+		_earth_pose = _earth_was
 		rig.set_pose(_earth_pose)
 		var seg := _segment()
 		var tip: Vector3 = seg[0] if (seg[0] as Vector3).y < (seg[1] as Vector3).y else seg[1]
 		emit_anim_event(&"earth_struck", {point = tip, heavy = fsm.heavy})
 		return
+	if _earth_pose.is_empty():
+		return
 	var c := style.clip(fsm.clip)
 	var a1 := float((c.active as Array)[1])
-	var u := (fsm.clip_t - a1) / maxf(float(c.length) - a1, 0.001)
-	var out := smoothstep(EARTH_FREE, 1.0, u)
+	var out := smoothstep(EARTH_FREE, 1.0, (fsm.clip_t - a1) / maxf(float(c.length) - a1, 0.001))
 	rig.set_pose(RigAnimator._lerp_pose(_earth_pose, pose, out))
 	while out > 0.01 and _steel_y() < -EARTH_IN_M - 0.005:      # (drawn out, never through)
 		out *= 0.7
