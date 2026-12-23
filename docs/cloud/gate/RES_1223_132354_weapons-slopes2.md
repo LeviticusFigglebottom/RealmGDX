@@ -54,6 +54,11 @@ WARNING: 610 ObjectDB instances were leaked at exit (run with `--verbose` for de
    at: cleanup (core/object/object.cpp:2609)
 ```
 
+**test_out_of_the_water: the same five rows red as on batch 3 (31a91c20), to the coordinate; batch 1 (5bd352fb) has none of them** (1223_124307_weapons-slopes-base).
+- Two of the five are one place: in plate he sinks to the bed near (-69.5, -4.27, 28.6) and stays there. OW7 (from (-76, 22) toward (-54, 43)): "the edge lies 0.60 over the water, within his reach and yet refused"; OW2 HELD from (-64.4, 31.9), 60 s, ends at (-69.17, -4.0, 29.21), "the bank over the water ... -0.40 0.60 0.60 0.71 0.75": a step of a metre at once, from 0.40 under to 0.60 over.
+- OW5 in plate: 5 places refuse him for ten seconds (4 allowed). OW6: he stands dry on a low ledge and no further at 1 place, in cloth and in plate (0 allowed).
+- In cloth nobody is held.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_grounded_props | - | PASS | 93 | 3.2 | 0 | 122 | 5f029402 |
