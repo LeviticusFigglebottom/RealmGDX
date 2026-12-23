@@ -463,7 +463,7 @@ func thrown_rests(heap: String, at: Vector3, turn: Basis, stuck: bool) -> void:
 		gear.drop(it.item_id, place)
 
 
-## After a load: what lies where the ground has changed since is laid on the ground there is now (ValleyWorld.settled_at_barrow).
+## After a load: what lies where the ground has changed since is laid on the ground there is now (ValleyWorld.settled).
 func settle_heaps(settled: Callable) -> void:
 	if gear == null:
 		return

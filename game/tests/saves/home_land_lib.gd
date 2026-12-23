@@ -24,10 +24,26 @@ static func close(tree: SceneTree, lv: LivingValley) -> void:
 		await tree.process_frame
 
 
-## Is an old journey's ground still the one whose digest is `was`? One thing is dug into it that it did not have: the stair in
-## the barrow's mouth. So the ground is made once more without that stair, which must be `was` to the last cell, and the two
-## may differ nowhere outside the box the stair's own pads cut. `spoil`: a cell a metre outside the box is changed (the plant).
-static func same_ground(lv: LivingValley, was: String, spoil := false) -> Dictionary:
+## A field's ground in squares of 16 m, a hash of each (height and material of its 64 x 64 cells), row by row.
+static func squares(f: VoxelTerrainField) -> PackedStringArray:
+	var out := PackedStringArray()
+	for sq in 1024:
+		var t := (sq / 128) * VoxelField.TILES + (sq % 32) / 4
+		var from := ((sq / 32) % 4) * 64 * VoxelField.TILE + (sq % 4) * 64
+		var ctx := HashingContext.new()
+		ctx.start(HashingContext.HASH_MD5)
+		for j in 64:
+			ctx.update((f.tiles_h[t] as PackedInt32Array).slice(from + j * VoxelField.TILE, from + j * VoxelField.TILE + 64).to_byte_array())
+			ctx.update((f.tiles_m[t] as PackedByteArray).slice(from + j * VoxelField.TILE, from + j * VoxelField.TILE + 64))
+		out.append(ctx.finish().hex_encode().substr(0, 8))
+	return out
+
+
+## Is an old journey's ground still its own? Its squares are `was`, to the last cell, but for those ValleySitePlan.MOVED_GROUND
+## names, and each of those did change. In them the barrow's stair is held closer: the ground is made once more without it, and
+## the two differ nowhere outside the box the stair's own pads cut. `spoil` changes a cell: "square" in a square that is not
+## named, "cell" a metre outside the stair's box.
+static func same_ground(lv: LivingValley, was: PackedStringArray, spoil := "") -> Dictionary:
 	var ls := lv.world.landscape
 	var now := ls.voxel_field
 	var stair := ls.site_plan.barrow_stair_pads()
@@ -35,8 +51,9 @@ static func same_ground(lv: LivingValley, was: String, spoil := false) -> Dictio
 	bare.build(ls, ls.seed_val, ls.site_plan.pads().filter(func(p: Array) -> bool: return not stair.has(p)))
 	var box: Rect2 = ls.site_plan.barrow_cut()
 	var cell := VoxelField.CELL
-	if spoil:
-		var at := Vector2i(floori((box.position.x - 1.0 - now.x0) / cell), floori((box.position.y - now.z0) / cell))
+	if spoil != "":
+		var off := Vector2(100.0, -100.0) if spoil == "square" else Vector2(-1.0, 0.0)
+		var at := Vector2i(floori((box.position.x + off.x - now.x0) / cell), floori((box.position.y + off.y - now.z0) / cell))
 		var tile := (at.y >> 8) * VoxelField.TILES + (at.x >> 8)
 		var h: PackedInt32Array = now.tiles_h[tile]
 		h[(at.y & 255) * VoxelField.TILE + (at.x & 255)] += 1
@@ -57,10 +74,25 @@ static func same_ground(lv: LivingValley, was: String, spoil := false) -> Dictio
 				outside.append(p)
 	var steps := 0
 	for p: Array in stair:
-		var m: Vector2 = p[0]
+		var m: Vector2 = (p[0] as Vector2) - Vector2(0.0, (p[4] as Vector2).y)      # where a pad begins: the next one, lower, takes its second half
 		steps += 1 if absf(now.height_at(m.x, m.y) - float(p[3])) < 0.01 else 0
-	return {"ok": bare.digest() == was and outside.is_empty() and steps == stair.size(), "words": "without the stair %s (was %s), %d cells cut in %s, %d changed outside it %s, %d of %d steps" % [
-		bare.digest(), was, cut, str(box), outside.size(), str(outside.slice(0, 4)), steps, stair.size()]}
+	var strange: Array[Vector2i] = []
+	var named := {}
+	for rev: int in ls.site_plan.MOVED_GROUND:
+		named.merge(ls.site_plan.MOVED_GROUND[rev])
+	var moved := 0
+	var is_now := squares(now)
+	for sq in 1024:
+		var low := Vector2i(int(now.x0) + (sq % 32) * 16, int(now.z0) + (sq / 32) * 16)
+		if is_now[sq] == was[sq]:
+			continue
+		if named.has(low):
+			moved += 1
+		else:
+			strange.append(low)
+	return {"ok": strange.is_empty() and moved == named.size() and outside.is_empty() and cut > 0 and steps == stair.size(),
+		"words": "%d of %d named squares changed, others changed: %s; the stair: %d cells cut in %s, %d changed outside it %s, %d of %d steps" % [
+		moved, named.size(), str(strange), cut, str(box), outside.size(), str(outside.slice(0, 4)), steps, stair.size()]}
 
 
 ## The ground, the plots with their houses, and where the hero stands above that ground.

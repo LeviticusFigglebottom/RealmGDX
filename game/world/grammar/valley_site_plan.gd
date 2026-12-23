@@ -389,14 +389,43 @@ static func barrow_stair_pads() -> Array:
 	return out
 
 
-## The ground those pads cut (x, z in m).
+## Where the ground is no longer what an earlier journey was played on, by the number (ValleySession.GROUND_REV) it changed with:
+## squares of 16 m by their low corner (x, z in m), and why. Whoever changes Belorgard's ground raises that number by one and adds
+## his squares under it: a load sets right who stood there (ValleyWorld.settled), looking only at numbers newer than the save's, and
+## test_home_land.gd holds the old ground to the last cell everywhere else. Differences in height are new less old.
+const MOVED_GROUND: Dictionary[int, Dictionary] = {
+	1: {
+		Vector2i(-80, 0): "03d50cde6, 247dcdadd: the watering place under the bridge (-2.75 to 1.0 m)",
+		Vector2i(-96, 0): "03d50cde6, 247dcdadd: the mill road's level bend, the path down from it (-0.5 to 1.5 m)",
+		Vector2i(-96, 16): "03d50cde6: the bank beside the bend, moved off the road's bed (0 to 4.0 m)",
+		Vector2i(-32, 112): "03d50cde6: the watchtower's switchback, no steeper than a cart climbs (-1.5 to 1.0 m)",
+		Vector2i(-16, 112): "03d50cde6: the same (-1.5 to 1.5 m)",
+		Vector2i(-32, 128): "03d50cde6: the same (-1.25 to 0 m)",
+		Vector2i(-16, 128): "03d50cde6: the same, and the stair in the barrow's mouth (-2.25 to 0 m)",
+	},
+}
+const BARROW_STAIR_REV := 1            # the number the stair in the barrow's mouth came with
+
+
+## Has the ground at (x, z) changed since a save that says `since`?
+static func ground_moved(x: float, z: float, since: int) -> bool:
+	var low := Vector2i(floori(x / 16.0) * 16, floori(z / 16.0) * 16)
+	for rev: int in MOVED_GROUND:
+		if rev > since and MOVED_GROUND[rev].has(low):
+			return true
+	return false
+
+
+## The ground those pads cut (x, z in m): VoxelTerrainField measures a pad on half-metre squares, by their middles.
 static func barrow_cut() -> Rect2:
 	var pads_v := barrow_stair_pads()
 	var first: Array = pads_v[0]
 	var box := Rect2((first[0] as Vector2) - (first[4] as Vector2), (first[4] as Vector2) * 2.0)
 	for p: Array in pads_v:
 		box = box.merge(Rect2((p[0] as Vector2) - (p[4] as Vector2), (p[4] as Vector2) * 2.0))
-	return box
+	var lo := ((box.position - Vector2(0.25, 0.25)) * 2.0).ceil() * 0.5
+	var hi := ((box.end + Vector2(0.25, 0.25)) * 2.0).floor() * 0.5
+	return Rect2(lo, hi - lo)
 
 
 ## VoxelTerrainField pads: [centre, radius, material or -1, height or NAN, half extents or ZERO, apron (m)].

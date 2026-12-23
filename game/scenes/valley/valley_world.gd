@@ -1484,9 +1484,9 @@ func restore_place(d: Dictionary, host_hamlet_idx: int) -> Dictionary:
 	if region == null:
 		var inside := _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(pos.x, pos.z))
 		var ok := (built_hamlet_idx == 0 and host_hamlet_idx == 0 and inside) if country else saved_idx == host_hamlet_idx
-		return {"ok": ok, "pos": settled_at_barrow(pos) if ok else pos, "in_dungeon": false, "why": "" if ok else "the record is of another place"}
+		return {"ok": ok, "pos": settled(pos) if ok else pos, "in_dungeon": false, "why": "" if ok else "the record is of another place"}
 	if country or saved_idx == built_hamlet_idx:
-		return {"ok": true, "pos": settled_at_barrow(pos), "in_dungeon": false, "why": ""}
+		return {"ok": true, "pos": settled(pos), "in_dungeon": false, "why": ""}
 	var at := hamlet_arrival(saved_idx)      # an old record from another hamlet's own valley: that hamlet's place here
 	if at == Vector3.INF:
 		return {"ok": false, "pos": pos, "in_dungeon": false, "why": "that hamlet is not in the open country"}
@@ -2015,10 +2015,66 @@ func settled_at_barrow(pos: Vector3) -> Vector3:
 	var over := pos.y - _SitePlanT.BARROW_FLOOR_Y
 	if along > 0.5 or along < -6.0 or absf(across) > 2.4 or over > 4.5 or over < -3.0:
 		return pos
-	if absf(across) <= BARROW_WAY_HALF and absf(pos.y - ground_y_at(pos.x, pos.z)) < 0.2:
+	if absf(across) <= BARROW_WAY_HALF and absf(pos.y - barrow_tread_y(along)) < 0.2:
 		return pos
-	var p := barrow_pos + out * maxf(along, -4.8) + side * clampf(across, -BARROW_WAY_HALF, BARROW_WAY_HALF)
-	return Vector3(p.x, ground_y_at(p.x, p.z) + 0.05, p.z)
+	along = maxf(along, -4.8)
+	var p := barrow_pos + out * along + side * clampf(across, -BARROW_WAY_HALF, BARROW_WAY_HALF)
+	return Vector3(p.x, barrow_tread_y(along) + 0.02, p.z)
+
+
+## Where a load sets down who or what was saved at `pos`: there, unless the ground has changed since (ValleySitePlan.MOVED_GROUND)
+## and he would be in the earth or hang in the air. Then the nearest place to stand, two metres off at most. A swimmer swims on.
+## Only for a save from an older ground (ValleySession.GROUND_REV).
+func settled(pos: Vector3) -> Vector3:
+	if not from_older_ground() or landscape == null or in_dungeon(pos):
+		return pos
+	if in_barrow_before_stair(pos):
+		return settled_at_barrow(pos)
+	if not ground_moved_since(pos.x, pos.z):
+		return pos
+	var g := landscape.voxel_field.height_at(pos.x, pos.z)
+	if pos.y < g - 0.25:
+		if g < water_level - 0.85:
+			return Vector3(pos.x, g + 0.05, pos.z)       # the bed has risen under a swimmer
+	elif pos.y <= g + 0.35 or (g < water_level and pos.y < water_level + 0.1) or _held_up(pos):
+		return pos
+	for r: float in [0.0, 0.5, 1.0, 1.5, 1.9]:
+		for k in (1 if r == 0.0 else 12):
+			var p := pos + Vector3(cos(TAU * k / 12.0), 0.0, sin(TAU * k / 12.0)) * r
+			p.y = landscape.voxel_field.height_at(p.x, p.z)
+			if is_walkable(p):
+				return p + Vector3.UP * 0.05
+	return Vector3(pos.x, g + 0.05, pos.z)
+
+
+## `pos` is a place in the barrow's mouth from before its stair was dug.
+func in_barrow_before_stair(pos: Vector3) -> bool:
+	return session != null and session.saved_ground_rev < _SitePlanT.BARROW_STAIR_REV and settled_at_barrow(pos) != pos
+
+
+func from_older_ground() -> bool:
+	return session != null and session.saved_ground_rev < ValleySession.GROUND_REV
+
+
+func ground_moved_since(x: float, z: float) -> bool:
+	return session != null and _SitePlanT.ground_moved(x, z, session.saved_ground_rev)
+
+
+## Something other than the ground carries what stands at `pos`: the bridge, a jetty, a wall, a rock.
+func _held_up(pos: Vector3) -> bool:
+	if absf(landscape.ground_y_at(pos.x, pos.z) - pos.y) < 0.35:
+		return true
+	var ray := PhysicsRayQueryParameters3D.create(pos + Vector3.UP * 0.3, pos + Vector3.DOWN * 0.35, 1)
+	return not get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+## The floor in the barrow's mouth, `along` metres out from the arch's middle (less than nothing: behind it, down the
+## stair). The stones lie on the ground's steps and up to a step over them, so the ground's own height is not the floor.
+static func barrow_tread_y(along: float) -> float:
+	var stone := _SitePlanT.BARROW_FLOOR_Y + 0.0625                 # one voxel of VoxelCraft._barrow_stair
+	if along > -0.25:
+		return stone
+	return stone - 0.25 * float(mini(floori((-along - 0.25) * 2.0), _SitePlanT.BARROW_STEPS - 1) + 1)
 
 
 ## How far `pos` is from the line down the middle of the barrow's passage, from under its arch to the foot of the stair;
