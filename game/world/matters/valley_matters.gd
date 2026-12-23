@@ -426,7 +426,7 @@ func _tick_pair(lv: Node, dt: float) -> void:
 	if res == null or t == null or t.cur.is_empty() or not _held(res, _pair[0]) or not _held(res, _pair[1]) or me.distance_to(mid) > LEAVE_M \
 			or (_hearing and not hearing_now(lv) and _ctx.is_empty()) or (_now(lv) - _since > STALE_MIN and _ctx.is_empty()):
 		_let_go(lv, "off: held %s %s, %.0f m, %d min" % [_held(res, _pair[0]) if res != null else false, _held(res, _pair[1]) if res != null else false, me.distance_to(mid), _now(lv) - _since])  # the watch or the bucket crew took one of them, he walked off, or the night is over
-		_cool = COOL_S
+		_cool = COOL_S if _now(lv) - _since <= STALE_MIN else 0.0     # a night between: today is a new day
 		return
 	_t += dt
 	var there := 0

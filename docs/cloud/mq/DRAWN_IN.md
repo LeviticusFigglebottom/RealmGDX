@@ -75,6 +75,20 @@ One small engine, `TownMatters` (GameSession subsystem, saved, no draw but `Real
 **Bounds.** One matter at a time in the town and one resting after it (five days); an exchange at most once a day; nothing in the first evening; the stories, the villains and the road keep their own places.
 A side's work moves only what is real (the granary, the purse, the council's votes, `ValleyDeeds.record`, standing); where the world does not move, the words do not say it does.
 
+**As built** (`game/world/matters/town_matters.gd` the rules, `valley_matters.gd` the half he sees, `data/matters/matters.json` every word and number):
+
+| Step | How it is met | Bounds |
+| --- | --- | --- |
+| Heard | the two leave their day, walk to within a few steps of him (or to the square's own places when he is beside them) and speak | from his second day, 9 to 17 o'clock, at most twice a matter and two days apart; they go home after half a minute, and never stand through a wait or a night |
+| Asked | whoever he talks to names both, what it is over and whom they hold with (the same person holds with the same side all the matter long); a line in passing now and then | brought up once a person; afterwards only if he asks |
+| Joined | the interact key beside them: what it is about, a word for either, a work for either | one word a matter, one side's work; the other's is shut |
+| The paper | names asked in the town's own talk; each signs only for the side he holds with | three names, then the councillors lean that way |
+| The hearing | the evening before the council's vote both stand at the hall's door; he may speak there, a councillor votes there | 17 to 22 o'clock |
+| Fetched | somebody of the town runs up to him with the day of the sitting, and with the outcome | only if he put himself in (the sitting also if he only heard of it); three tries, then it is called out as a notice |
+| Named | both sides a week later, in their talk, or at their stall by the interact key | once each |
+
+The sixth matter is the grain for the war (Torwald / Edyth), when the realm is at war. The lord's messenger is U's (`claude/cloud-u-messenger`).
+
 ## 4. Proof
 
 A man with no rank lives thirty days in each of two presets by keys and never opens a quest page: what he heard, what he could have joined, what came of it. Planted: the engine silent. Then QA plays it blind.
