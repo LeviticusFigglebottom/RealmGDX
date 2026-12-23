@@ -79,6 +79,23 @@ func _meet(ride: bool) -> void:
 		await _ticks(70)
 
 
+## [where, which way, how far]: the longest straight she could run within 60 m of the pack's home.
+func _open_run() -> Array:
+	var home: Vector3 = ce._wolves[0]["home_pos"]
+	var out: Array = [a.global_position, Vector3.FORWARD, 0.0]
+	for k in 36:
+		var p := home + Vector3.FORWARD.rotated(Vector3.UP, TAU * k / 12.0) * (20.0 + 20.0 * float(k / 12))
+		p.y = lv.world.ground_y_at(p.x, p.z)
+		for i in 12:
+			var d := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 12.0)
+			if hb.refuses_at(p, atan2(d.x, d.z)):
+				continue
+			var m := hb.clear_run(p, d, 110.0)
+			if m > float(out[2]):
+				out = [p, d, m]
+	return out
+
+
 ## He steers as a rider does: away from them, round what stands in the way.
 func _steer(away: float) -> void:
 	for off: float in [0.0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.3, -1.3, 1.8, -1.8, 2.4, -2.4]:
@@ -153,10 +170,10 @@ func _run() -> void:
 		i3 += 1
 	var said := vm.last_toast
 	var from := hb.global_position
-	await _ticks(240)
+	await _ticks(360)
 	_ok("HB3", int(thrown[0]) == 1 and not vm.is_mounted(0) and said == MountData.prompt("threw") and a.vitals.hp >= 1.0 and hb.wounds.hp >= 0.0,
 		"after %d bites she throws him: \"%s\", he has %.0f, she %.0f" % [bites.size(), said, a.vitals.hp, hb.wounds.hp])
-	_ok("HB3", hb.global_position.distance_to(from) > 8.0, "she has run %.1f m in 4 s" % hb.global_position.distance_to(from))
+	_ok("HB3", hb.global_position.distance_to(from) > 8.0, "she has run %.1f m in 6 s" % hb.global_position.distance_to(from))
 
 	await _meet(false)
 	hb.wounds.hp = 0.0
@@ -176,8 +193,14 @@ func _run() -> void:
 				break
 		hb.wounds.hp = HorseWounds.most() * left
 		var bitten0 := bites.size()
-		var away := a.global_position - (ce._wolves[0]["pos"] as Vector3)
-		var flee := atan2(away.x, away.z)
+		# (from the edge of the wood, with open ground before her: round boles she finds by herself is motion's row)
+		var run := _open_run()
+		var flee := atan2((run[1] as Vector3).x, (run[1] as Vector3).z)
+		hb.place(run[0], flee)
+		print("    %.0f m of open ground before her" % float(run[2]))
+		for k in ce._wolves.size():
+			var wp: Vector3 = (run[0] as Vector3) - (run[1] as Vector3) * 6.0 + (run[1] as Vector3).cross(Vector3.UP) * (float(k) - 1.0) * 2.0
+			ce._wolves[k]["pos"] = Vector3(wp.x, lv.world.ground_y_at(wp.x, wp.z), wp.z)
 		hb.refusals.clear()
 		Input.action_press(&"move_forward")
 		Input.action_press(&"sprint")

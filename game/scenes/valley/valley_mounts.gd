@@ -752,12 +752,19 @@ func _throw_rider(slot: int, hb: HorseBody, push: Vector3) -> void:
 	if a != null and a.vitals != null:
 		a.vitals.hp = maxf(1.0, a.vitals.hp - MountGear.rule("fall_hp", 10.0))
 	hb.wounds.bad_bites = 0
-	var way := Vector3(push.x, 0.0, push.z).normalized() * HorseWounds.rf("bolt_m", 28.0)
-	for turn: float in [0.0, 0.7, -0.7, 1.4, -1.4]:
-		var to := hb.global_position + way.rotated(Vector3.UP, turn)
-		if terrain.inside(to.x, to.z):
-			hb.call_to(Vector3(to.x, terrain.ground_y(to.x, to.z), to.z))
-			break
+	# Away from the bite, and where there is a way to run: a bole at her nose is no flight.
+	var way := Vector3(push.x, 0.0, push.z).normalized()
+	var far := HorseWounds.rf("bolt_m", 28.0)
+	var best := way
+	var best_v := -INF
+	for turn: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.2, -2.2]:
+		var d := way.rotated(Vector3.UP, turn)
+		var v := hb.clear_run(hb.global_position, d, far) - absf(turn) * 3.0
+		if v > best_v:
+			best_v = v
+			best = d
+	var to := hb.global_position + best * far
+	hb.call_to(Vector3(to.x, terrain.ground_y(to.x, to.z), to.z))
 	_toast(MountData.prompt("threw"))
 	thrown.emit(slot, hb.horse_id)
 

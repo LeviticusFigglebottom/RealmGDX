@@ -289,6 +289,18 @@ func refuses_at(p: Vector3, yaw: float, end := false) -> bool:
 	return not get_world_3d().direct_space_state.intersect_shape(_room, 1).is_empty()
 
 
+## How far she could run from `from_p` along `dir` before something stops her (m, to `most`).
+func clear_run(from_p: Vector3, dir: Vector3, most: float) -> float:
+	var gone := 0.0
+	while gone < most:
+		var p := from_p + dir * gone
+		p.y = terrain.ground_y(p.x, p.z)
+		if _blocked_along(dir, 1.0, p) != &"":
+			return gone
+		gone += 1.5
+	return most
+
+
 func _fan(dir: Vector3, dt: float) -> Vector3:
 	# Around what she refuses: the first of a fan of headings whose ground she would take, keeping to the side she
 	# chose until the way to the caller has been clear for a moment (so she rounds a corner instead of dithering).
