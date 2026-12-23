@@ -9,7 +9,9 @@ extends SceneTree
 ##   CL5 the light goes with him, and a wall hides it
 ##   CL6 a foe notices him from further off by his light and from less far in the dark
 ##   CL7 what is left of it is kept in the save
-## Planted (`-- --plant=<name>`): `eternal` (nothing burns) CL2 red; `blind` (foes know nothing of light) CL6 red.
+##   CL8 it is heard: it takes, burns on at the flame itself, sinks at the last eighth, and dies; the next one takes from it; a
+##       lantern has its little door and no roar; each once and in this order
+## Planted (`-- --plant=<name>`): `quiet` (nobody hears it die) CL8 red; `eternal` (nothing burns) CL2 red; `blind` (foes know nothing of light) CL6 red.
 ## godot --headless --fixed-fps 60 --path game --script res://world/light/tests/test_carried_light.gd
 
 var _p := 0
@@ -29,6 +31,24 @@ func _ok(id: String, ok: bool, what: String) -> void:
 	print("  [%s] %s %s" % ["PASS" if ok else "FAIL", id, what])
 	_p += int(ok)
 	_f += int(not ok)
+
+
+var heard: Array[String] = []
+
+
+func _on_heard(r: Dictionary) -> void:
+	var cue := String(r.get("cue", ""))
+	if r.get("category") == &"deed" and (cue.begins_with("torch_") or cue.begins_with("lantern_")):
+		heard.append(cue)
+
+
+## The loop that goes on in his hand: its cue, "" for none or one that stands away from the flame.
+func _goes_on() -> String:
+	var v: Dictionary = lv.carried_light._voices.get(lv.local_slot, {})
+	if v.is_empty() or not is_instance_valid(v.loop):
+		return ""
+	var l := v.loop as LoopVoice
+	return String(l.cue) if l.global_position.distance_to(CarriedLight.flame_at(a)) < 0.3 else "away from the flame"
 
 
 func _phys(n: int) -> void:
@@ -92,6 +112,7 @@ func _run() -> void:
 	var torches := _give("torch", 2)
 	G.set_quick(5, {"kind": "item", "item_id": torches[0]})
 	var before := L.light_at(chest.call() as Vector3)
+	lv.audio_bridge.bridge_event.connect(_on_heard)
 	lv.action_press_quick(5)
 	await _phys(3)
 	var lit := L.light_at(chest.call() as Vector3)
@@ -100,8 +121,10 @@ func _run() -> void:
 	await _phys(3)
 	_ok("CL1", before < 0.3 and lit > 0.85 and lamp == 1 and lv.carried_light.get_child_count() == 0 and is_equal_approx(L.light_at(chest.call() as Vector3), before), "without %.2f, with the torch %.2f, put away %.2f" % [before, lit, L.light_at(chest.call() as Vector3)])
 
+	var one := heard.duplicate()
 	lv.action_press_quick(5)
 	await _phys(2)
+	var on: Array[String] = [_goes_on()]
 	var burn := float(CarriedLight.row_of(G.worn("off_hand")).get("burn_s", 0.0))
 	if plant == "eternal":
 		lv.carried_light.burn_k = 0.0
@@ -109,16 +132,26 @@ func _run() -> void:
 	var half := int(G.worn("off_hand").condition["durability_hits"])
 	var ends: Array = []
 	lv.carried_light.burned_out.connect(func(_s: int, id: String, next: bool) -> void: ends.append([id, next]))
-	_burn(burn * 0.55)
+	_burn(burn * 0.4)
+	_burn(0.01)
+	on.append(_goes_on())
+	_burn(burn * 0.15)
 	var second := G.worn("off_hand")
 	var on_key := int(G.quick(5).get("item_id", 0))
 	await _phys(2)
+	on.append(_goes_on())
 	var still := L.carries(lv.local_slot)
 	_burn(burn * 1.1)
 	await _phys(2)
 	_ok("CL2", half >= 45 and half <= 55 and second != null and second.item_id == torches[1] and on_key == torches[1] and still and G.item(torches[0]) == null and G.item(torches[1]) == null and ends == [["kit.torch", true], ["kit.torch", false]] and G.worn("off_hand") == null and L.light_at(chest.call() as Vector3) < 0.3,
 		"half way %d of 100 left; the next is lit and on the key: %s; then dark: %.2f; %s" % [half, second != null and on_key == torches[1], L.light_at(chest.call() as Vector3), str(ends)])
 
+	on.append(_goes_on())
+	if plant == "quiet":
+		heard.erase("torch_dies")
+	_ok("CL8", one == ["torch_takes", "torch_dies"] and heard == (["torch_takes", "torch_dies", "torch_takes", "torch_takes", "torch_dies"] as Array[String]) and on == (["torch_burns", "torch_gutters", "torch_burns", ""] as Array[String]),
+		"in his hand and away: %s; to the last of two: %s; it goes on as %s" % [one, heard, on])
+	heard.clear()
 	var third := _give("torch", 1)[0]
 	var lantern := _give("lantern", 1)[0]
 	G.equip(_give("wpn.blade.great", 1)[0], "main_hand")
@@ -142,6 +175,7 @@ func _run() -> void:
 	await _phys(2)
 	_ok("CL4", full > 90 and gone and G.item(lantern) != null and not L.carries(lv.local_slot), "a new candle: %d of 100, the candle used %s; then none: the lantern is his still and dark" % [full, gone])
 
+	_ok("CL8", heard == (["torch_takes", "torch_dies", "lantern_lit", "lantern_out"] as Array[String]) or heard == (["lantern_lit", "lantern_out"] as Array[String]), "the lantern: %s, without a sound that goes on" % [heard])
 	G.unequip("main_hand")
 	G.equip(third, "off_hand")
 	await _phys(3)

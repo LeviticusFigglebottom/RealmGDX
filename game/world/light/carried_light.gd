@@ -18,6 +18,8 @@ var _lamps: Dictionary = {}                 # slot -> OmniLight3D
 var _spent: Dictionary = {}                 # item id -> seconds burned since its last hit of wear
 var _t := 0.0
 var burn_k := 1.0                           # how fast it burns (tests plant 0)
+const TAKES_FROM_S := 0.3                   # what burns so soon after a journey begins burnt before
+var _voices: Dictionary = {}                # slot -> {kind, item, going: "burns" | "gutters", loop: LoopVoice or null}
 var _held_out := {}                         # slot -> true: he has been told that both his hands are full
 
 
@@ -111,7 +113,47 @@ func step(a: RigActor, gear: PlayerGear, here: LightHere, dt: float) -> void:
 	lamp.omni_range = reach * 1.7 * low
 	lamp.light_energy = float(row.get("energy", 2.4)) * low * (1.0 + 0.08 * sin(_t * 9.3 + a.slot) + 0.05 * sin(_t * 17.9))
 	lamp.global_position = at
+	_sound(a.slot, lamp, it, row, low < 1.0)
 	_burn(a.slot, gear, it, row, dt)
+
+
+## What is heard of it (data/audio/deeds.json `light.*`): it takes, a torch burns on and at the last sinks and spits, it goes
+## out. The loop hangs at the flame itself. One that burnt already when he came (a load) does not take again.
+func _sound(slot: int, lamp: Node3D, it: ItemModel, row: Dictionary, low: bool) -> void:
+	var kind := "torch" if String(row.get("fuel", "")) == "" else "lantern"
+	var v: Dictionary = _voices.get(slot, {})
+	if v.is_empty() or int(v.item) != it.item_id:
+		if _t > TAKES_FROM_S:
+			_deed("light.lit." + kind, lamp.global_position, slot)
+		if not v.is_empty() and String(v.kind) != kind:
+			_hush(v)
+			v = {}
+		v = {"kind": kind, "item": it.item_id, "going": String(v.get("going", "")), "loop": v.get("loop")}
+		_voices[slot] = v
+	var going := "gutters" if low else "burns"
+	if String(v.going) != going:
+		_hush(v)
+		v.going = going
+		var b := _bridge()
+		v.loop = b.deed_loop("light.%s.%s" % [going, kind], lamp) if b != null else null
+
+
+func _hush(v: Dictionary) -> void:
+	if is_instance_valid(v.get("loop")):
+		(v.loop as LoopVoice).reparent(host if is_instance_valid(host) and host.is_inside_tree() else self)      # (the lamp goes now; it fades over its 40 ms)
+		(v.loop as LoopVoice).leave()
+	v["loop"] = null
+
+
+func _bridge() -> WorldAudioBridge:
+	var b: Variant = host.get(&"audio_bridge") if is_instance_valid(host) else null
+	return b as WorldAudioBridge if b is WorldAudioBridge and is_instance_valid(b) else null
+
+
+func _deed(when: String, at: Vector3, slot: int) -> void:
+	var b := _bridge()
+	if b != null:
+		b.deed(when, at, slot)
 
 
 func _full_hands(slot: int, gear: PlayerGear, dark: bool) -> void:
@@ -189,6 +231,11 @@ func _use_up(slot: int, gear: PlayerGear, it: ItemModel) -> void:
 func _out(slot: int, here: LightHere) -> void:
 	here.put_out(slot)
 	var lamp: Variant = _lamps.get(slot, null)
+	if _voices.has(slot):
+		_hush(_voices[slot])
+		if lamp is OmniLight3D and is_instance_valid(lamp):
+			_deed("light.out." + String(_voices[slot].kind), (lamp as OmniLight3D).global_position, slot)
+		_voices.erase(slot)
 	if lamp is OmniLight3D and is_instance_valid(lamp):
 		(lamp as OmniLight3D).queue_free()
 	_lamps.erase(slot)
