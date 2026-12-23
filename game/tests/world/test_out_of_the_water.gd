@@ -27,7 +27,7 @@ const PLACES: Array[Vector2] = [
 ]
 const PLATE_KG := 45.0
 const FEET_M := 1.07
-const VAIN_MOST: Array[int] = [5, 4]     # places whose nearest shore keeps him in the water for ten seconds (cloth, plate); each is printed
+const VAIN_MOST: Array[int] = [4, 3]     # places whose nearest shore keeps him in the water for ten seconds (cloth, plate); each is printed
 const LOW_MOST: Array[int] = [0, 0]      # places where he stands dry on a low ledge or dyke and gets no further that way; printed too
 const DRY_M := 0.2                   # so far over the water his feet are dry for good
 const MOST_S := 60.0
@@ -58,6 +58,11 @@ func _wait(n: int) -> void:
 
 func _wet() -> bool:
 	return _a.in_water or _a.is_swimming
+
+
+## On his way up onto an edge, by his hands or with a jump.
+func _rises() -> bool:
+	return _a.leaping() or _a.climbing()
 
 
 ## The nearest shore, the way a man in the water looks for it: dry ground that goes on (a dyke in the mill's race has water behind it
@@ -121,11 +126,11 @@ func _go(to: Vector2, level: float, over := OVER_M, most := MOST_S) -> Dictionar
 			Input.action_release(&"jump")
 		await physics_frame
 		i += 1
-		if _a.leaping() and not was:
+		if _rises() and not was:
 			leaps += 1
-		if was and not _a.leaping() and most < MOST_S:     # up on a dyke a metre wide he lets go of the stick
+		if was and not _rises() and most < MOST_S:     # up on a dyke a metre wide he lets go of the stick
 			break
-		was = _a.leaping()
+		was = _rises()
 		dry = dry + 1 if not _wet() and _a.is_on_floor() and _a.get_floor_normal().y > 0.72 and _a.global_position.y > level + over else 0
 		aloft = aloft + 1 if not _wet() and _a.global_position.y > level + DRY_M else 0
 		if aloft > 60 and _a.global_position.y > level + over:      # up a slope too steep to stand on, and he does not slide back
@@ -133,7 +138,7 @@ func _go(to: Vector2, level: float, over := OVER_M, most := MOST_S) -> Dictionar
 		if dry > (6 if most < MOST_S else 15) or (most < MOST_S and d.length() < 0.3):
 			break
 	Input.action_release(&"jump")
-	while _a.leaping():
+	while _rises():
 		await physics_frame
 	Input.action_release(&"move_forward")
 	await _wait(25 if most < MOST_S else 90)      # let go of, he may slide back into it
@@ -226,6 +231,7 @@ func _walls(kg: float) -> Array:
 			if with and not bars:
 				break
 			_a.leap_out = with
+			_a.climb_out = with
 			_lv.world.teleport_player(_a, Vector3(w[0].x, level - FEET_M, w[0].y))
 			_lv.session.swim.set_armour_mass(_lv.local_slot, kg)
 			await _wait(10)
@@ -237,9 +243,10 @@ func _walls(kg: float) -> Array:
 				held[0 if with else 1] += 1
 				bars = true
 			if with != (bool(r.out)) or "verbose=1" in OS.get_cmdline_user_args():
-				print("     wall at (%.1f, %.1f) way %.2f,%.2f, %.2f over the water, %.0f kg, %s the jump: %s after %.1f s at %s, %d leaps" % [w[1].x, w[1].y, (w[1] - w[0]).normalized().x, (w[1] - w[0]).normalized().y,
+				print("     wall at (%.1f, %.1f) way %.2f,%.2f, %.2f over the water, %.0f kg, %s hands and jump: %s after %.1f s at %s, %d leaps" % [w[1].x, w[1].y, (w[1] - w[0]).normalized().x, (w[1] - w[0]).normalized().y,
 					_lv.world.ground_y_at(w[1].x, w[1].y) - level, kg, "with" if with else "without", "out" if r.out else "held", r.s, (r.at as Vector3).snappedf(0.01), r.leaps])
 	_a.leap_out = true
+	_a.climb_out = true
 	return [walls.size(), held[1], held[0], leaps]
 
 
@@ -377,8 +384,8 @@ func _run() -> void:
 	_a = _lv.player_actor
 	for kg: float in [0.0, PLATE_KG]:
 		var w := await _walls(kg)
-		_ok("OW4", w[1] >= (5 if kg == 0.0 else 2), "planted, %.0f kg, without the jump: %d of %d upright banks hold him" % [kg, w[1], w[0]])
-		_ok("OW4", w[2] == 0 and (w[3] == w[1] if kg == 0.0 else w[3] >= 1), "the same %d with the jump, %.0f kg: %d hold him, he leaps %d" % [w[1], kg, w[2], w[3]])
+		_ok("OW4", w[1] >= (5 if kg == 0.0 else 2), "planted, %.0f kg, without hands or jump: %d of %d upright banks hold him" % [kg, w[1], w[0]])
+		_ok("OW4", w[2] == 0 and (w[3] == w[1] if kg == 0.0 else w[3] >= 1), "the same %d with them, %.0f kg: %d hold him, he goes up %d" % [w[1], kg, w[2], w[3]])
 	if "only=walls" in OS.get_cmdline_user_args():
 		print("OUT OF THE WATER: %s" % ("PASS" if _fails == 0 else "%d FAILED" % _fails))
 		quit(_fails)

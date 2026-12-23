@@ -34,7 +34,7 @@ const UPPER := 4.4
 const LOWER := 3.9
 const FIST := RigPhysique.FIST               # wrist joint to fist centre (VoxelRig.FIST_DROP)
 const UNSLANT := Basis(Vector3(1, 0, 0), Vector3(0, 0.96638998, -0.25708055), Vector3(0, 0.25708055, 0.96638998))   # about x by -VoxelGear.GRIP_SLANT
-const MAX_PROTRACT := 1.4                    # how far a shoulder may roll toward a far target (voxels; test_shoulder_attach)
+const MAX_PROTRACT := 1.0                    # how far a shoulder may leave its socket, rolled on purpose or toward a far target (voxels; test_shoulder_attach)
 ## How far a gripping hand may bend from its forearm (degrees): folding toward the palm or its back, and sideways
 ## toward the thumb or the little finger (the lead's limits 80 and 35, on every tick; the springs and blends between
 ## solved poses need a margin). arm() swings the elbow about the shoulder-wrist line, no further from the authored pole
@@ -76,8 +76,9 @@ static func to_board(p: Vector3) -> Vector3:
 ## target form of the spec ({fist, fwd, up, pole, out}).
 static func arm(side: int, spec: Dictionary, max_protract := MAX_PROTRACT) -> Dictionary:
 	var sfx := "_r" if side < 0 else "_l"
-	var roll: Vector3 = spec.get("shoulder", Vector3.ZERO)
-	var s0 := Vector3(SHOULDER.x * float(side), SHOULDER.y, SHOULDER.z) + roll
+	var roll: Vector3 = (spec.get("shoulder", Vector3.ZERO) as Vector3).limit_length(MAX_PROTRACT)
+	var socket := Vector3(SHOULDER.x * float(side), SHOULDER.y, SHOULDER.z)
+	var s0 := socket + roll
 	var wrist: Vector3
 	var hand := Basis.IDENTITY
 	var has_hand := spec.has("fist")
@@ -100,7 +101,7 @@ static func arm(side: int, spec: Dictionary, max_protract := MAX_PROTRACT) -> Di
 	var shift := Vector3.ZERO
 	var excess := to.length() - total * 0.985
 	if excess > 0.0:
-		shift = to.normalized() * minf(excess, max_protract)
+		shift = (roll + to.normalized() * minf(excess, max_protract)).limit_length(maxf(max_protract, roll.length())) - roll
 	var sh := s0 + shift
 	to = wrist - sh
 	var miss := maxf(0.0, to.length() - total)

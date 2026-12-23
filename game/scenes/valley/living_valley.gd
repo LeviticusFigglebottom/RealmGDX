@@ -312,7 +312,7 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 ## The journey as realm travel carries it (WS1): seed, preset, overrides, start settlement, background, the OPENING
 ## preset for the inn, and the theme. The launcher merges this into every hop so no realm boots seed 1 by default.
 func journey_state() -> Dictionary:
-	ValleyPassage.finish(self)             # a defeat's hours are whole before anything is carried on
+	settle_fall()             # a defeat's hours are whole before anything is carried on
 	var out := {
 		"seed": valley_seed,
 		"preset": String(session_config.get("preset", "old_empire")),
@@ -365,7 +365,7 @@ func _register_hero_name() -> void:
 func export_travel_snapshot(path: String) -> Dictionary:
 	if session == null or session.chronicle == null:
 		return {"ok": false, "error": "session not booted"}
-	ValleyPassage.finish(self)
+	settle_fall()
 	var summary := session.last_voxel_state_summary.duplicate(true)
 	if road_encounters != null and is_instance_valid(road_encounters):
 		summary["road_encounters_state"] = road_encounters.export_state_dict()
@@ -1685,6 +1685,18 @@ func _resolve_valley_surface(actor: RigActor, at: Vector3) -> int:
 	return ValleyGround.surface_at(world, at)
 
 
+## Rough enough to climb (RigActor.rough_wall): the ground's own crags, where the ground behind the face is higher than the
+## hand; and whatever its builder marks so (meta `rough_wall`). Never a house, never the valley's unseen border.
+const ROUGH_META := &"rough_wall"
+func _rough_wall(at: Vector3, n: Vector3, col: Object) -> bool:
+	if col != null and col.has_meta(ROUGH_META):
+		return bool(col.get_meta(ROUGH_META))
+	if _in_dungeon or world == null:
+		return false
+	var behind := at - Vector3(n.x, 0.0, n.z).normalized() * 0.4
+	return world.ground_y_at(behind.x, behind.z) > at.y - 0.05
+
+
 func _spawn_local_player() -> void:
 	if player_ctrl != null and is_instance_valid(player_ctrl):
 		player_ctrl.queue_free()
@@ -1729,6 +1741,8 @@ func _spawn_local_player() -> void:
 	player_ctrl.host_owns_weapon_swap = true
 	player_ctrl.cam_pitch = PlayerController.TP_INITIAL_PITCH
 	player_ctrl.set_view(_starting_view())
+	if RockFace.in_valley:
+		player_actor.rough_wall = Callable(self, &"_rough_wall")
 	_bind_lock_on_and_aim_hud()
 	if player_ctrl.cam != null and player_ctrl.cam.is_inside_tree():
 		player_ctrl.cam.make_current()
@@ -1768,6 +1782,8 @@ func _plan_defeat() -> void:
 	var traits: Dictionary = (attacker as RigActor).traits if attacker is RigActor else {}
 	var vk := StringName(_down_info.get("victor_kind", &"bandit"))
 	defeat_plan = _ValleyDefeat.resolve(vk, traits, ov, maxi(coin, 0), hash([valley_seed, local_slot, _defeat_seq]))
+	if StringName(_down_info.get("cause", &"")) == &"drown":
+		defeat_plan = _ValleyDefeat.by_water(defeat_plan, maxi(coin, 0))
 	_down_info = {}
 
 
@@ -1789,6 +1805,15 @@ func _wake_from_defeat() -> void:
 		return
 	ValleyOrientation.pass_minutes(self, minutes)
 	_rise_from_defeat(plan)
+
+
+## Nothing is written while he lies there: the fall is told to its end first (its price, its hours, where he wakes), so no
+## save made in those seconds gives him back what it costs.
+func settle_fall() -> void:
+	if player_actor != null and is_instance_valid(player_actor) and player_actor.is_down() and not player_actor.dead and not _bout_lost \
+			and session != null and not ValleyPassage.is_running(self):
+		_wake_from_defeat()
+	ValleyPassage.finish(self)
 
 
 func _rise_from_defeat(plan: Dictionary) -> void:
@@ -1838,7 +1863,13 @@ func _wake_clear_of_foes() -> void:
 		var delve := not (last_defeat.get("delve", {}) as Dictionary).is_empty()
 		if delve:
 			woke = "site_mouth"
-		if String(last_defeat.get("outcome", "")) in ["rescued", "debt"] and not delve:
+		if bool(last_defeat.get("water", false)) and not delve:
+			to = ValleyWater.of(self).nearest_bank(p)      # the water gives him back on the nearest bank
+			woke = "bank"
+			if not to.is_finite():
+				to = town
+				woke = "town"
+		elif String(last_defeat.get("outcome", "")) in ["rescued", "debt"] and not delve:
 			to = town
 			woke = "town"
 		elif not foe_at.is_empty():
@@ -1867,6 +1898,8 @@ func _wake_clear_of_foes() -> void:
 	if combat_encounters != null and is_instance_valid(combat_encounters):
 		combat_encounters.stand_down()
 	_revive_grace_t = DEFEAT_WAKE_GRACE_S
+	if bool(last_defeat.get("water", false)):      # he comes to where he was laid down: the first key he moves by gets him up
+		player_actor.command(&"sit", {"pose": &"sit_ground"})
 	last_defeat["woke"] = woke
 	last_defeat["woke_at"] = player_actor.global_position
 
@@ -2567,6 +2600,8 @@ func request_valley_autosave(trigger: String, label: String = "", flush_now: boo
 func flush_valley_autosave(label: String = "", opts: Dictionary = {}) -> Dictionary:
 	if autosave_manager == null or session == null or session.game_session == null or not enable_autosave or is_automated_mode():
 		return {"ok": false, "saved": false, "reason": "disabled"}
+	if player_actor != null and is_instance_valid(player_actor) and player_actor.is_down():
+		settle_fall()
 	var fl_opts := opts.duplicate(true)
 	fl_opts["background"] = bool(opts.get("background", autosave_behind_play))
 	if label != "":
@@ -3673,7 +3708,7 @@ func action_quick_save(quiet := false) -> Dictionary:
 		if hud != null:
 			hud.show_toast("This journey keeps itself: there is no quick save in Ironman.")
 		return err_res
-	ValleyPassage.finish(self)             # a defeat's hours are whole before they are written
+	settle_fall()             # a defeat's hours are whole before they are written
 	var save_summary := session.last_voxel_state_summary.duplicate(true)
 	if road_encounters != null and is_instance_valid(road_encounters):
 		save_summary["road_encounters_state"] = road_encounters.export_state_dict()
@@ -4627,6 +4662,8 @@ func _warm_spell_looks() -> void:
 
 ## The sound of each stage of a form (SpellFormVfx.staged), through the audio bridge's spell cues.
 func _on_spell_staged(school: String, form: String, stage: String, pos: Vector3) -> void:
+	if school == "heat" and stage == "impact":
+		ClimbLine.fire_at(get_tree(), pos, 0.6)          # a hanging rope takes light
 	if audio_bridge == null or not is_instance_valid(audio_bridge) or stage == "end":
 		return
 	var was_m := AudioServer.is_bus_mute(0)

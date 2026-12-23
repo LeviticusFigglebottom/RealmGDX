@@ -175,8 +175,9 @@ const SWINGS := {
 		&"thrust_wind": {fist = [0.84, 1.05, 0.36], blade = Vector3(-0.17, 0.05, -0.98), fore = Vector3(0.40, -0.42, 0.81)},
 		&"thrust_mid": {fist = [0.62, 0.74, 0.74], blade = Vector3(-0.17, 0.05, -0.98), fore = Vector3(0.40, -0.42, 0.81)},
 		&"thrust_end": {fist = [0.55, 0.655, 1.15], blade = Vector3(-0.17, 0.05, -0.98), fore = Vector3(0.40, -0.42, 0.81)},
-		&"shove_wind": {fist = [0.86, 1.00, 0.50], blade = Vector3(-0.10, 0.80, -0.60), fore = FORE},
-		&"shove_hit": {fist = [0.74, 0.86, 0.85], blade = Vector3(-0.10, 0.85, -0.52), fore = FORE},
+		# (the off arm shoves: this hand goes back with the shoulder and stays down)
+		&"shove_wind": {fist = [0.86, 0.98, 0.52], blade = Vector3(-0.26, 0.72, -0.64), fore = FORE},
+		&"shove_hit": {fist = [0.95, 1.10, 0.44], blade = Vector3(0.05, 0.86, -0.50), fore = FORE},
 	},
 	&"two": {
 		&"right_wind": {fist = [0.90, 0.30, 0.50], blade = Vector3(0.50, 0.80, 0.34), fore = Vector3(0.50, -0.70, 0.50)},
@@ -278,6 +279,7 @@ const OFF := {
 		ready = {fist = [0.16, 1.45, 0.80], up = Vector3(0.45, 0.85, -0.25), elbow = Vector3(-0.35, -0.42, 0.84)},
 		block = {fist = [0.16, 1.40, 0.80], up = Vector3(0.45, 0.85, -0.25), elbow = Vector3(-0.35, -0.52, 0.78)},
 		cast = {fist = [0.27, 0.80, 0.80], up = Vector3(0.25, 0.45, -0.86), elbow = Vector3(-0.30, -0.75, 0.60)},
+		push = {fist = [0.42, 0.66, 0.98], up = Vector3(0.10, 0.55, -0.83), elbow = Vector3(-0.38, -0.55, 0.74)},      # the open hand on his chest
 	},
 	# Held: canted nearly flat across the lower third, the limbs out to both sides, an arrow laid on it.
 	# Drawn: canted, the upper limb to the upper right, the arrow from the lower right to the aim point.
@@ -449,6 +451,20 @@ static func board(kind: StringName, state: StringName, side := &"") -> Dictionar
 		return {centre = at(r.centre), turn = Vector3(r.pitch, r.yaw, r.roll)}
 	var c: Array = r.centre
 	return {centre = at([float(c[0]) + float(g[0]), float(c[1]) + float(g[1]), c[2]]), turn = Vector3(float(r.pitch) + float(g[3]), float(r.yaw) + float(g[4]), float(r.roll) + float(g[2]))}
+
+
+## The shield in a shove, `e` = RigCombatMotion.shove_env (drawn in, driven out): off the lower left into the middle of the
+## view and away from the eye, square to the man it lands on.
+static func board_shove(kind: StringName, e: Vector2) -> Dictionary:
+	var r: Dictionary = (SHIELDS.get(kind, SHIELDS[&"heater_shield"]) as Dictionary).ready
+	var c: Array = r.centre
+	var tall := maxf(float(c[1]) - 1.2, 0.0)        # (a tower's middle stands lower: its top edge comes as high as a heater's)
+	var home := {centre = at(c), turn = Vector3(r.pitch, r.yaw, r.roll)}
+	var back := {centre = at([float(c[0]) - 0.02, float(c[1]) + 0.08, float(c[2]) - 0.06]), turn = Vector3(-10.0, 12.0, 6.0)}
+	var out := {centre = at([0.42, 0.69 + tall * 0.6, float(c[2]) + 0.26]), turn = Vector3(2.0, 0.0, 0.0)}
+	var from: Vector3 = (home.centre as Vector3).lerp(back.centre, e.x)
+	var turned: Vector3 = (home.turn as Vector3).lerp(back.turn, e.x)
+	return {centre = from.lerp(out.centre, e.y), turn = turned.lerp(out.turn, e.y)}
 
 
 ## The turn of a shield whose back looks at the eye.

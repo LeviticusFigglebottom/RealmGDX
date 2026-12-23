@@ -701,6 +701,7 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 	var kept := WalkRound.of(bd)._clear_of(Vector2((bd["pos"] as Vector3).x, (bd["pos"] as Vector3).z), Vector2(pos.x, pos.z), dt) if WalkRound.on else Vector2(pos.x, pos.z)
 	pos = Vector3(kept.x, pos.y, kept.y)
 	pos.y = PathWalk.climb((bd["pos"] as Vector3).y, _ground(pos.x, pos.z, pos.y), moved, dt)
+	pos = actor.afloat(pos, dt)
 	bd["pos"] = pos
 	bd["yaw"] = yaw
 	bd["state"] = state
@@ -1115,6 +1116,9 @@ func _spawn_body(slot: int, m: Dictionary, at: Vector3, yaw: float) -> void:
 	var actor := EncounterActor.new()
 	actor.name = "WarBand_%d_%s" % [slot, String(m["id"])]
 	actor.encounter_id = String(m["id"])
+	var w: Variant = host.get(&"world") if host != null else null
+	if w is ValleyWorld:
+		actor.water_at = (w as ValleyWorld).query_water_y
 	add_child(actor)
 	actor.setup_fighter(NpcAssembler.build_rig_desc(look), _style, String(m["archetype"]), String(m["tier"]), String(m["shield"]),
 		AiData.key_id("warband:%d:%s" % [slot, String(m["id"])]))

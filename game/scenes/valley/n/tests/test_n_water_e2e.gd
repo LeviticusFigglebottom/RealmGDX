@@ -26,6 +26,7 @@ extends SceneTree
 const SCENE_LAUNCHER := "res://scenes/launcher.tscn"
 const YARD_GATE_Z := 16.0          # the training yard's west gate (its fence is open there), seed 1
 
+var _hurt := 1.0
 var _passed := 0
 var _failed := 0
 var _root_dir := ""
@@ -299,14 +300,16 @@ func _water(lv: LivingValley) -> void:
 	var hp0 := a.vitals.hp
 	Input.action_press(&"crouch")
 	t = 0.0
-	while t < 14.0 and vw.gasps == 0:
-		await _seconds(0.25)
-		t += 0.25
+	while t < 14.0 and a.vitals.hp > hp0 - 20.0:
+		await _seconds(0.1)
+		t += 0.1
 	Input.action_release(&"crouch")
-	await _seconds(1.0)
-	_ok("SWIM", "held under, the swimmer is warned and then forced up gasping", vw.gasps == 1 and vw.toast_log.has(ValleyWater.prompt("breath"))
+	Input.action_press(&"jump")
+	await _seconds(1.5)
+	Input.action_release(&"jump")
+	_ok("SWIM", "held under, the swimmer is warned, and comes up gasping when he lets go", vw.gasps == 1 and vw.toast_log.has(ValleyWater.prompt("breath"))
 		and vw.toast_log.find(ValleyWater.prompt("breath")) < vw.toast_log.rfind(ValleyWater.prompt("gasp")), "gasps=%d toasts=%s" % [vw.gasps, str(vw.toast_log)])
-	_ok("SWIM", "nobody drowns: a little health lost, never below 1", a.vitals.hp >= 1.0 and a.vitals.hp < hp0 + 0.01 and not a.dead and not bool(sess.swim.state_of(slot).get("head_under", true)), "hp %.1f -> %.1f" % [hp0, a.vitals.hp])
+	_ok("SWIM", "without breath his health runs, and stops when he is up", a.vitals.hp > 1.0 and a.vitals.hp < hp0 - 15.0 and not a.is_down() and not bool(sess.swim.state_of(slot).get("head_under", true)), "hp %.1f -> %.1f" % [hp0, a.vitals.hp])
 	# Swim back to the bank and walk out.
 	Input.action_press(&"move_forward")
 	t = 0.0
@@ -318,8 +321,10 @@ func _water(lv: LivingValley) -> void:
 	_release_keys()
 	await _seconds(0.5)
 	_ok("SWIM", "swimming back, the player walks out of the water", not bool(sess.swim.state_of(slot).get("in_water", true)), str(a.global_position))
+	await _drowns(lv, vw, a, slot)
 
 	# SAVE -> Continue: the boat lies where she was left, the hire is kept.
+	lv.player_ctrl.set_view(&"fp")
 	lv = await _save_and_continue()
 	_ok("SAVE", "the valley comes back", lv != null)
 	if lv == null:
@@ -327,6 +332,14 @@ func _water(lv: LivingValley) -> void:
 	vw = ValleyWater.of(lv)
 	rb = vw.rowboats()
 	var p_back: Vector3 = rb.state_of_boat(bid)["pos"] if rb.has_boat(bid) else Vector3.INF
+	var now: RigActor = lv.player_actor
+	_ok("SAVE", "a load does not heal him", absf(now.vitals.hp / now.vitals.max_hp - _hurt) < 0.08, "%.2f, saved at %.2f" % [now.vitals.hp / now.vitals.max_hp, _hurt])
+	_ok("SAVE", "who looked through his own eyes does so again", lv.player_ctrl.view == &"fp", String(lv.player_ctrl.view))
+	lv.player_ctrl.set_view(&"tp")
+	now.drown()
+	var falls := ((lv.session.journey as Dictionary).get("defeats", []) as Array).size()
+	lv.action_quick_save(true)
+	_ok("SAVE", "a save made as he goes down has the fall in it", not now.is_down() and ((lv.session.journey as Dictionary).get("defeats", []) as Array).size() == falls + 1)
 	_ok("SAVE", "the boat lies where she was left", p_back.is_finite() and Vector2(p_back.x - p_left.x, p_back.z - p_left.z).length() < 0.1, "%s vs %s" % [str(p_back), str(p_left)])
 	_ok("SAVE", "the hire and its deposit are kept", vw.hires.has(slot) and int((vw.hires[slot] as Dictionary)["boat_id"]) == bid
 		and int((vw.hires[slot] as Dictionary)["deposit_cp"]) == int(sk["deposit_cp"]), str(vw.hires))
@@ -527,10 +540,12 @@ func _saddle(lv: LivingValley) -> void:
 		_ok("SADDLE", "and the steel is in him", _touch < 0.30, "%.2f m from his body" % _touch)
 	await _seconds(1.0)
 	# GEARSAVE.
+	var eyes := lv.player_ctrl.view
 	lv = await _save_and_continue()
 	if lv == null:
 		return
 	vs = ValleySaddle.find(lv)
+	_ok("GEARSAVE", "and who looked over his own shoulder does that again", lv.player_ctrl.view == eyes, "%s, saved %s" % [lv.player_ctrl.view, eyes])
 	_ok("GEARSAVE", "Continue keeps the war saddle fitted and the barding bought", vs != null and vs.can_fight(slot) and vs.owns_item(slot, "mail_barding"),
 		str(vs.capture_slot(slot)) if vs != null else "")
 
@@ -672,3 +687,42 @@ func _finish(base_orphans: int) -> void:
 	_ok("ORPHANS", "teardown leaves no orphan nodes", leaked <= 0, "orphans=%d" % leaked)
 	print("N_WATER_E2E_SUMMARY: passed=%d failed=%d" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
+
+
+## Held down to the end by the key: downed, a rescue, a price, and on his feet on dry land; the journey remembers it.
+func _drowns(lv: LivingValley, vw: ValleyWater, a: RigActor, slot: int) -> void:
+	var sess := lv.session
+	var at := Vector2(-82.0, 34.0)
+	a.global_position = Vector3(at.x, lv.world.query_water_y(Vector3(at.x, 0.0, at.y)) - 1.1, at.y)
+	a.velocity = Vector3.ZERO
+	sess.surfaces.credit_coin(slot, 200)
+	await _seconds(0.5)
+	var purse := int(sess.surfaces.coin_of(slot))
+	Input.action_press(&"crouch")
+	var t := 0.0
+	while t < 16.0 and not a.is_down():
+		await _seconds(0.25)
+		t += 0.25
+	Input.action_release(&"crouch")
+	var went_down := a.global_position
+	_ok("DROWN", "held under to the end he is downed, not dead", a.is_down() and not a.dead, "after %.1f s" % t)
+	t = 0.0
+	while t < 25.0 and a.is_down():
+		await _seconds(0.25)
+		t += 0.25
+	await _seconds(1.0)
+	var d: Dictionary = lv.last_defeat
+	_ok("DROWN", "he wakes to a rescue told as what it was", bool(d.get("water", false)) and not a.is_down() and a.vitals.hp > 0.0, str(d))
+	var fell_to_bank := Vector2(a.global_position.x - went_down.x, a.global_position.z - went_down.z).length()
+	_ok("DROWN", "on the bank by the place, as the words say, not in the town", String(d.get("woke", "")) == "bank" and fell_to_bank < 60.0, "%s, %.0f m from where he went down" % [d.get("woke", ""), fell_to_bank])
+	_ok("DROWN", "he sits on the ground there, his hands empty", a.sitting == &"sit_ground" and a.rig.stowed, "%s, put away %s" % [a.sitting, a.rig.stowed])
+	await _seconds(1.0)
+	Input.action_press(&"move_forward")
+	await _seconds(0.5)
+	Input.action_release(&"move_forward")
+	_ok("DROWN", "and walking gets him up", a.sitting == &"", String(a.sitting))
+	_ok("DROWN", "on dry land", not bool(sess.swim.state_of(slot).get("in_water", true)), str(a.global_position))
+	_ok("DROWN", "at a price: coin or health, and hours", int(d.get("hours", 0)) > 0 and (int(sess.surfaces.coin_of(slot)) < purse or float(d.get("hp", 1.0)) < 0.2), "%d -> %d" % [purse, int(sess.surfaces.coin_of(slot))])
+	a.vitals.hp = a.vitals.max_hp * 0.42
+	_hurt = a.vitals.hp / a.vitals.max_hp
+	_ok("DROWN", "and the journey remembers it", ((sess.journey as Dictionary).get("defeats", []) as Array).size() > 0)

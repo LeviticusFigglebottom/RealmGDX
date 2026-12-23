@@ -63,6 +63,7 @@ const _L_READY := {wrist = Vector3(6.4, 2.5, 2.8), out = Vector3(1.0, 0.05, 0.10
 # The free hand on guard: low and easy by the left hip, a little forward (it used to float out at the belt).
 const _L_GUARD := {wrist = Vector3(6.0, 2.6, 2.0), out = Vector3(1.0, 0.0, 0.1), pole = Vector3(0.3, -0.3, -1.0)}
 const _L_SHIELD_UP := {wrist = Vector3(4.0, 4.4, 4.2), out = Vector3(0.1, 0.0, 1.0), pole = Vector3(1.0, -0.5, 0.3), shoulder = Vector3(0.0, -0.3, 1.4)}
+const _L_SHOVE_IN := {wrist = Vector3(4.2, 4.0, 3.2), out = Vector3(0.1, 0.0, 1.0), pole = Vector3(1.0, -0.5, 0.0), shoulder = Vector3(0.0, 0.0, 0.0)}
 const _TWO_HAND := Vector3(1.0, 0.0, 0.0)
 const _STAFF_PLANTED := Vector3(0.0, 0.0, 2.5)
 ## Sword and shield (the owner's direction, 12-17): out of the fight the sword hangs from a straight arm, point down and
@@ -503,9 +504,9 @@ const ATTACKS := {
 	&"blade_thrust_end": {grip = "thrust", hips_offset = Vector3(0, -0.2, 1.4), torso = Vector3(5, -4, 0), head = Vector3(-3, 3, 0),
 		r = {fist = Vector3(-4.0, 5.2, 7.0), fwd = Vector3(0.30, 0.04, 0.95), up = Vector3(0.04, 1.00, -0.05), pole = Vector3(-0.80, -0.50, -0.30)}},
 	# Shove: the left forearm (and whatever is strapped to it) drives forward, face on.
-	&"blade_shove_wind": {torso = Vector3(0, 18, 0), head = Vector3(0, -15, 0), r = _R_LOW_GUARD, l = _L_SHIELD_UP},
+	&"blade_shove_wind": {torso = Vector3(0, 18, 0), head = Vector3(0, -15, 0), r = _R_LOW_GUARD, l = _L_SHOVE_IN},
 	&"blade_shove_hit": {torso = Vector3(8, -12, 0), head = Vector3(0, 10, 0), r = _R_LOW_GUARD,
-		l = {wrist = Vector3(3.8, 4.8, 5.6), out = Vector3(0.1, 0.0, 1.0), pole = Vector3(1.0, -0.5, 0.3), shoulder = Vector3(0.0, -0.3, 1.5)}},
+		l = {wrist = Vector3(3.0, 5.6, 7.4), out = Vector3(0.1, 0.0, 1.0), pole = Vector3(1.0, -0.5, 0.3), shoulder = Vector3(0.0, -0.1, 1.0)}},
 	# The staff is swung in one hand whatever the direction asked: drawn back upright, then thrown forward.
 	&"staff_wind": {torso = Vector3(0, -20, 0), head = Vector3(0, 16, 0),
 		r = {fist = Vector3(-7.4, 4.6, 1.6), fwd = Vector3(0.0, 0.98, -0.2), up = Vector3(0.0, 0.0, -1.0)}},

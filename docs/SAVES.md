@@ -618,7 +618,7 @@ folders) to a chunk.
 | `spikes/world/tools/matter_ab.gd` | `none:tooling` | - | |
 | `spikes/world/tools/perf_common.gd` | `none:tooling` | - | |
 | `spikes/world/tools/world_parity.gd` | `none:tooling` | - | |
-| `game/scenes/valley/n/valley_water_save.gd` | `TRVL` | mixed | lane N water adapter `n_water` (typed canonical JSON, no `var_to_bytes`): per slot `hire` (the skiff hired at Wade's Boats: `boat_id`, `deposit_cp`, `{}` for none) and `gear` (the horse gear bought, `owned` ids, and the `fitted` set by gear slot); live capture `ValleyWater.capture_slot` / `ValleySaddle.capture_slot`, applied after the world is ready. The boats themselves save in the livelihoods state (`RowboatSim`, `valley_state`) |
+| `game/scenes/valley/n/valley_water_save.gd` | `TRVL` | mixed | lane N water adapter `n_water` (typed canonical JSON, no `var_to_bytes`): per slot `hire` (the skiff hired at Wade's Boats: `boat_id`, `deposit_cp`, `{}` for none) and `gear` (the horse gear bought, `owned` ids, and the `fitted` set by gear slot) and `body` (`hp_pm`, `wind_pm`: thousandths of his most; `view`: 1 first person, 0 over the shoulder; `hang`: which way the rock wall is that he hangs on, thousandths of a turn, absent if none); live capture `ValleyWater.capture_slot` / `ValleySaddle.capture_slot`, applied after the world is ready. The boats themselves save in the livelihoods state (`RowboatSim`, `valley_state`) |
 <!-- save-audit:map:end -->
 
 **CI line** for `tools/ci/data_tools_ci.sh`. It is not added here, because that file is outside this job.

@@ -613,6 +613,11 @@ func set_shown(on: bool) -> void:
 		anchor.visible = on
 
 
+## The next time it is seen the weapon comes up from where it is carried (after swimming: RigActor.hands_wet).
+func draw_again() -> void:
+	_out_t = 0.0
+
+
 func set_visible_mode(on: bool) -> void:
 	set_shown(on)
 
@@ -890,16 +895,22 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 	var main_shape := HandMesh.shape_for(weapon)
 	var busy := player != null and player.get("fsm") != null and off == &"empty" and (player.fsm as ActionFSM).is_attack()
 	var casts := busy and fp_kit == &"staff"
+	var shoving := Vector2.ZERO
+	if player != null and player.get("fsm") != null and (player.fsm as ActionFSM).state == ActionFSM.State.SHOVE and fp_kit not in [&"two_hand", &"polearm"]:
+		shoving = RigCombatMotion.shove_env(player.style.clip((player.fsm as ActionFSM).clip), (player.fsm as ActionFSM).clip_t)
 	if fp_kit == &"fists" or (weapon == null and shield != null):
 		main_shape = &"thin"             # a closed fist (beside a shield too: it struck with an open palm)
 	_set_hand("_l", &"bow" if off == &"bow" else main_shape if off == &"" else HandMesh.shape_for(shield) if shield != null
-		else &"thin" if _ride_cur > 0.5 else &"cast" if casts else main_shape if fp_kit == &"fists" else &"easy")
+		else &"thin" if _ride_cur > 0.5 else &"cast" if casts or shoving.y > 0.05 else main_shape if fp_kit == &"fists" else &"easy")
 	_set_hand("_r", (&"draw" if draw > 0.02 else &"easy") if fp_kit == &"bow" else main_shape)
 	if off != &"" and arm_l.visible:
 		var row := off if off == &"bow" else &"empty"
 		var lt := ViewStances.off(row, &"cast" if casts else state)
 		if fp_kit == &"fists":
 			lt = _left_fist(_hook if not _hook.is_empty() else _kit_pose(state))
+		if row == &"empty" and shield == null and shoving != Vector2.ZERO:
+			lt = _mix_off(lt, ViewStances.off(row, &"push"), shoving.y)
+			_cur_l = lt.duplicate()
 		if off == &"bow" and loosed >= 0.0 and draw <= 0.0:
 			# the arm stays out for a moment after the arrow, then the bow sinks
 			lt = _mix_off(lt, ViewStances.off(&"bow", &"drawn"), 1.0 - smoothstep(0.34, 0.68, loosed))
@@ -927,7 +938,7 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		arm_l.transform = Transform3D(hand, lgrip - hand * (arm_l.get_node("Socket") as Node3D).position)
 		_point_sleeve(arm_l, arm_l.position + ly)
 		if shield != null:
-			_place_board(&"swing" if exact else state, bob_off * Vector3(-1.0, 1.0, 1.0) + sway_offset * 0.6 + recoil_offset + _off_counter(off) + Vector3(0.0, -0.6 * (1.0 - smoothstep(0.0, 1.0, _out_t)), 0.0), dt)
+			_place_board(&"shove" if shoving != Vector2.ZERO else &"swing" if exact else state, bob_off * Vector3(-1.0, 1.0, 1.0) + sway_offset * 0.6 + recoil_offset + _off_counter(off) + Vector3(0.0, -0.6 * (1.0 - smoothstep(0.0, 1.0, _out_t)), 0.0), dt, shoving)
 
 	var string_w := 0.0
 	var on_string := Transform3D.IDENTITY
@@ -1065,6 +1076,9 @@ func view_sway() -> Vector3:
 		return _cam_kick
 	var fsm: ActionFSM = player.fsm
 	var out := _cam_kick
+	if fsm.state == ActionFSM.State.SHOVE and fsm.clip != &"":
+		var sv := RigCombatMotion.shove_env(player.style.clip(fsm.clip), fsm.clip_t)
+		out += Vector3(0.8 * sv.x - 1.8 * sv.y, 1.0 * sv.x - 0.8 * sv.y, 0.0) * (PI / 180.0)
 	if fsm.is_attack() and fsm.clip != &"" and fp_kit != &"bow":
 		var c: Dictionary = player.style.clip(fsm.clip)
 		var e := RigCombatMotion.envelopes(c, fsm.clip_t, fsm.heavy)
@@ -1417,9 +1431,10 @@ func _place(arm: Node3D, grip: Vector3, blade: Vector3, shoulder: Vector3, lead 
 
 
 ## Puts the left arm so that the shield stands where ViewStances has it: the board decides, the arm behind it follows.
-func _place_board(state: StringName, shake: Vector3, dt: float) -> void:
-	var to := ViewStances.board(StringName(String(shield.get_meta(&"model", shield.get_meta(&"shield_kind", "")))), state, _guard_side())
-	var k := 1.0 if dt <= 0.0 or _board.is_empty() else 1.0 - exp(-13.0 * dt)
+func _place_board(state: StringName, shake: Vector3, dt: float, shoving := Vector2.ZERO) -> void:
+	var kind := StringName(String(shield.get_meta(&"model", shield.get_meta(&"shield_kind", ""))))
+	var to := ViewStances.board_shove(kind, shoving) if state == &"shove" else ViewStances.board(kind, state, _guard_side())
+	var k := 1.0 if dt <= 0.0 or _board.is_empty() else 1.0 - exp(-(40.0 if state == &"shove" else 13.0) * dt)
 	_board = to if _board.is_empty() else {centre = (_board.centre as Vector3).lerp(to.centre, k), turn = (_board.turn as Vector3).lerp(to.turn, k)}
 	var bas := ViewStances.board_basis(_board.turn) * Basis.from_euler(Vector3(-recoil_rot.x, recoil_rot.y, 0.0) * 0.5)
 	var mark := shield.get_node_or_null("ShieldCenter") as Node3D
