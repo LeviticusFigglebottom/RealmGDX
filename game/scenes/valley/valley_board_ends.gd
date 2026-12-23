@@ -168,7 +168,7 @@ func start_fight(lv: Node, ctx: Dictionary, stop: Dictionary) -> void:
 	var at := player.global_position + Vector3(sin(yaw), 0.0, cos(yaw)) * 2.4
 	at.y = float(lv.get(&"world").landscape.ground_y_at(at.x, at.z))
 	var fid := "board_ends_%s" % String(ctx["qid"])
-	var fr: Dictionary = enc.call(&"spawn_battle_fighter", {"id": fid, "display_name": String(stop["title"]), "kind": "duelist", "faction": "matter", "role": &"bandit",
+	var fr: Dictionary = enc.call(&"spawn_battle_fighter", {"id": fid, "display_name": String(stop["title"]), "kind": "chief", "faction": "matter", "role": &"bandit",
 		"gear_kit": &"outlaw", "archetype": "falchion", "material_tier": "iron", "shield_kind": "", "armor_type": "leather", "armor_dr": 0.1,  # theme-lint: ok (combat spec keys and material tier ids)
 		"impact_material": "flesh", "hp": FIGHT_HP, "poise": 30.0, "attack_damage": FIGHT_DAMAGE, "attack_poise": 12.0, "windup_sec": 0.55, "active_sec": 0.15,
 		"recover_sec": 0.55, "guard_break": false, "move_speed": 3.0, "hostile": true, "pos": at, "patrol_points": [at],

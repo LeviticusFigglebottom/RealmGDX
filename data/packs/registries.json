@@ -342,13 +342,7 @@
   {
    "id": "carters",
    "match": "carters/carters.json",
-   "collections": [
-    {
-     "path": "words",
-     "kind": "map",
-     "required": []
-    }
-   ]
+   "collections": []
   },
   {
    "id": "matters",

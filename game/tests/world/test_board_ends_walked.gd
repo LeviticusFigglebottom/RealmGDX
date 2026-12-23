@@ -175,7 +175,6 @@ func _camp(bd: ValleyQuestBoard) -> void:
 			v.action_perform_melee_swing(false)
 			swings += 1
 		await _frames(24)
-	print("  their leader: ", v.combat_encounters.get_target_status(fid))
 	_ok("BW4", w == "" and fid != "" and swings > 1 and String(v.session.quest_log.get_entry(0, qid).get("status", "")) == "completed", "the leader of the band falls and the threat is over",
 		[w, swings, v.session.quest_log.get_entry(0, qid).get("outcome_note", "")])
 

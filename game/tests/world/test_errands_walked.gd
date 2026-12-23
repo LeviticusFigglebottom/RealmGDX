@@ -96,7 +96,7 @@ func _run() -> void:
 		if day < 2:
 			var today := p.day()
 			for t in 6:
-				if p.day() > today and posmod(p.chron(), 1440) > 7 * 60:
+				if p.day() > today and posmod(p.chron(), 1440) >= 6 * 60:
 					break
 				await p.sleep_flagon("the night of day %d" % today)
 	_ok("EW1", taken.size() == 3 and p.day() <= 3, "three errands of three people in three days, by keys", [days, p.keys_used])
