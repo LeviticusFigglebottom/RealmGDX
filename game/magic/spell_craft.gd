@@ -68,7 +68,7 @@ func word(section: String, id: String, fill: Dictionary = {}) -> String:
 func _st(slot: int) -> Dictionary:
 	if not _slots.has(slot):
 		_slots[slot] = {"schools": [], "forms": [], "rot_day": -1, "licence_until": -1, "casts": 0, "warned": false,
-			"owed": 0, "favour_day": -1}
+			"owed": 0, "favour_day": -1, "pouch": {}}
 	return _slots[slot]
 
 
@@ -417,6 +417,83 @@ func write(slot: int, school: String, form: String, mods: Array = []) -> Diction
 	return out
 
 
+# ------------------------------------------------------------------ the reagent pouch
+
+static func pouch_rules() -> Dictionary:
+	return rules().get("pouch", {})
+
+
+## How many written spells of `school` the slot's pouch still feeds.
+func pouch(slot: int, school: String) -> int:
+	return int((_st(slot)["pouch"] as Dictionary).get(school, 0))
+
+
+## Measures of a school's stuff the slot carries in his pack.
+func pouch_stuff(slot: int, school: String) -> int:
+	var f: Dictionary = (pouch_rules().get("from", {}) as Dictionary).get(school, {})
+	if f.has("goods"):
+		return int((session.get(&"surfaces") as Object).call(&"goods_of", slot, StringName(String(f["goods"]))))
+	return StationCraft.flora_count(session, slot, String(f["flora"])) if f.has("flora") else 0
+
+
+## Whether a measure of a school's stuff may go into the pouch now: {ok, reason ("" | "level" | "full" | "lacks" | "not_here"),
+## have, now, skill, level}.
+func check_pouch(slot: int, school: String) -> Dictionary:
+	var r := pouch_rules()
+	var p := practice(slot, "schools", school)
+	var out := {"ok": false, "reason": "", "have": pouch_stuff(slot, school), "now": pouch(slot, school), "skill": String(p["skill"]), "level": int(r.get("level", 0))}
+	if not (r.get("from", {}) as Dictionary).has(school) or not knows(slot, "schools", school):
+		out["reason"] = "not_here"
+	elif int(p["level"]) < int(out["level"]):
+		out["reason"] = "level"
+	elif int(out["now"]) + int(r.get("casts", 0)) > int(r.get("most", 0)):
+		out["reason"] = "full"
+	elif int(out["have"]) < 1:
+		out["reason"] = "lacks"
+	else:
+		out["ok"] = true
+	return out
+
+
+func fill_pouch(slot: int, school: String) -> Dictionary:
+	var c := check_pouch(slot, school)
+	if not bool(c["ok"]):
+		return c
+	var f: Dictionary = pouch_rules()["from"][school]
+	if f.has("goods"):
+		(session.get(&"surfaces") as Object).call(&"credit_goods", slot, StringName(String(f["goods"])), -1)
+	else:
+		StationCraft.take_flora(session, slot, String(f["flora"]), 1)
+	(_st(slot)["pouch"] as Dictionary)[school] = int(c["now"]) + int(pouch_rules()["casts"])
+	c["now"] = pouch(slot, school)
+	return c
+
+
+## The written recipe as it leaves this hand now: fed from the pouch (a copy, stronger and longer lasting, "fed": true), or
+## itself when the pouch holds nothing for it. The book's own page is never changed. spend_pouch counts it once it is cast.
+func fed(slot: int, recipe: Dictionary) -> Dictionary:
+	if pouch(slot, String(recipe.get("substance", ""))) <= 0:
+		return recipe
+	var out := recipe.duplicate(true)
+	out["intensity_mult"] = float(recipe.get("intensity_mult", 1.0)) * float(pouch_rules().get("strength", 1.0))
+	out["lifetime_mult"] = float(recipe.get("lifetime_mult", 1.0)) * float(pouch_rules().get("lasts", 1.0))
+	out["fed"] = true
+	return out
+
+
+## A fed spell has left the hand: true when it took the last of its stuff.
+func spend_pouch(slot: int, recipe: Dictionary) -> bool:
+	if not bool(recipe.get("fed", false)):
+		return false
+	var pch: Dictionary = _st(slot)["pouch"]
+	var sc := String(recipe.get("substance", ""))
+	pch[sc] = maxi(0, int(pch.get(sc, 0)) - 1)
+	if int(pch[sc]) > 0:
+		return false
+	pch.erase(sc)
+	return true
+
+
 # ------------------------------------------------------------------ a staff
 
 func staff_price() -> int:
@@ -534,6 +611,8 @@ func to_dict(slot: int = -1) -> Dictionary:
 	if int(st["owed"]) > 0 or int(st["favour_day"]) >= 0:      # only once a favour was done: older saves keep their bytes
 		out["owed"] = int(st["owed"])
 		out["favour_day"] = int(st["favour_day"])
+	if not (st["pouch"] as Dictionary).is_empty():
+		out["pouch"] = (st["pouch"] as Dictionary).duplicate()
 	if not now.is_empty():
 		out["now"] = now
 	return out
@@ -553,7 +632,11 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 		return {"ok": false, "error": "PLYR[%d].spell_craft: bad schema" % s}
 	var st := {"schools": [], "forms": [], "rot_day": int(dd.get("rot_day", -1)), "licence_until": int(dd.get("licence_until", -1)),
 		"casts": maxi(0, int(dd.get("casts", 0))), "warned": bool(dd.get("warned", false)),
-		"owed": clampi(int(dd.get("owed", 0)), 0, 9), "favour_day": int(dd.get("favour_day", -1))}
+		"owed": clampi(int(dd.get("owed", 0)), 0, 9), "favour_day": int(dd.get("favour_day", -1)), "pouch": {}}
+	if dd.get("pouch") is Dictionary:
+		for sc: Variant in dd["pouch"]:
+			if (pouch_rules().get("from", {}) as Dictionary).has(String(sc)) and int(dd["pouch"][sc]) > 0:
+				(st["pouch"] as Dictionary)[String(sc)] = mini(int(dd["pouch"][sc]), int(pouch_rules().get("most", 0)))
 	if dd.get("now") is Dictionary:
 		st["now"] = (dd["now"] as Dictionary).duplicate(true)
 	for kind: String in KINDS:

@@ -431,6 +431,8 @@ $godotSuites = @(
     @{ Name = "test_sk_magic_places"; Script = "res://tests/sk/test_sk_magic_places.gd" },
     # Cloud SK magic, foes: the rules, bodies and the bone lich without a valley; then a hedge-caster met on the road, live.
     @{ Name = "test_sk_magic_foes_keys"; Script = "res://tests/sk/test_sk_magic_foes_keys.gd" },
+    # Cloud SK magic, spec G117: the reagent pouch filled at the writing table and what it does to written spells (minutes).
+    @{ Name = "test_sk_magic_pouch"; Script = "res://tests/sk/test_sk_magic_pouch.gd" },
     # Cloud SK magic, spec G125: New Journey's rules of magic reach teachers, books, prices and practice (no valley); then the cards, live.
     @{ Name = "test_sk_magic_knobs"; Script = "res://tests/sk/test_sk_magic_knobs.gd" },
     @{ Name = "test_sk_magic_knobs_live"; Script = "res://tests/sk/test_sk_magic_knobs_live.gd" },

@@ -123,6 +123,8 @@ static func left_hand(lv: Node, slot: int, recipe: Dictionary, from: Vector3, to
 	if ml != null:
 		ml.last_law = judged
 	SpellField.of(lv).strike(slot, recipe, from, to, bool(res.get("matter", false)))
+	if c.spend_pouch(slot, recipe) and ml != null:
+		ml._say(lv, _pw(c, "spent", {"stuff": pouch_stuff_name(c, String(recipe["substance"])).to_lower()}))
 	if String(judged["what"]) in ["warned", "charged"]:
 		return                              # the town has spoken over this one: the hint waits for the next cast
 	if c.note_cast(slot) and _magic_on(lv):
@@ -134,6 +136,47 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	SpellField.of(lv).tick(dt)
 	MagicLaw.tick(lv, dt)
 	BodyMarks.of(lv).tick(lv, dt)
+
+
+## A written spell as it leaves the hand: with what the reagent pouch adds (SpellCraft.fed).
+static func feed(lv: Node, slot: int, recipe: Dictionary) -> Dictionary:
+	var c := craft(lv)
+	return c.fed(slot, recipe) if c != null else recipe
+
+
+static func _pw(c: SpellCraft, id: String, fill: Dictionary = {}) -> String:
+	return c.word("pouch", id, fill)
+
+
+static func pouch_stuff_name(c: SpellCraft, school: String) -> String:
+	return String(((c.words().get("pouch", {}) as Dictionary).get("stuff", {}) as Dictionary).get(school, ""))
+
+
+static func _pouch_line(c: SpellCraft, slot: int) -> String:
+	var out := PackedStringArray()
+	for id: String in c.known(slot, "schools"):
+		if c.pouch(slot, id) > 0:
+			out.append("%s %d" % [school_name(id), c.pouch(slot, id)])
+	return ", ".join(out) if not out.is_empty() else _pw(c, "empty")
+
+
+## The pouch's card: each school he knows, its stuff, how much he carries and what the pouch holds of it.
+func _open_pouch(lv: Node) -> void:
+	var c := craft(lv)
+	var slot := int(lv.get(&"local_slot"))
+	var b := LoreSk.book(c.session)
+	var choices: Array = []
+	for id: String in c.known(slot, "schools"):
+		var r := c.check_pouch(slot, id)
+		if String(r["reason"]) == "not_here":
+			continue
+		var hint := _pw(c, "hint", {"have": r["have"], "casts": int(SpellCraft.pouch_rules()["casts"]), "now": r["now"]})
+		if not bool(r["ok"]):
+			hint += " " + _pw(c, String(r["reason"]), {"skill": b.word("skills", String(r["skill"])) if b != null else String(r["skill"]), "level": r["level"]})
+		choices.append({"id": "pouch:" + id, "text": _pw(c, "row", {"stuff": pouch_stuff_name(c, id), "name": school_name(id)}), "enabled": bool(r["ok"]), "hint": hint})
+	choices.append({"id": "back", "text": c.word("back", ""), "enabled": true, "hint": ""})
+	_present(lv, "pouch", {"title": _pw(c, "menu"), "subtitle": "", "body": _pw(c, "menu_hint"), "choices": choices,
+		"facts": [{"k": _pw(c, "holds"), "v": _pouch_line(c, slot)}]})
 
 
 static func plain_recipe(school: String, form: String) -> Dictionary:
@@ -489,6 +532,8 @@ func open_place(lv: Node) -> void:
 		var alone := not c.by_tutor_only()
 		choices.append({"id": "write", "text": c.word("write", ""), "enabled": alone and not full,
 			"hint": _tw(c, "write_with", {"who": tutor_line(lv, c)}) if not alone else (refusal(c, {"reason": "book_full"}) if full else _cost(c, w))})
+		if not c.bridge().spellbook_of(slot).is_empty():       # (nobody is told of powders before he has a spell to feed)
+			choices.append({"id": "pouch", "text": _pw(c, "menu"), "enabled": true, "hint": _pw(c, "menu_hint")})
 		choices.append({"id": "law", "text": c.word("law", "ask"), "enabled": true, "hint": MagicLaw.summary(c)})
 	for t: Dictionary in c.taught_at(_place):
 		var kind := String(t["kind"])
@@ -586,6 +631,12 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 			open_place(lv)
 		"law":
 			_open_law(lv)
+		"pouch":
+			if part.size() > 1:
+				var f := c.fill_pouch(slot, part[1])
+				if bool(f["ok"]):
+					_say(lv, _pw(c, "filled", {"stuff": pouch_stuff_name(c, part[1]), "now": f["now"], "name": school_name(part[1])}))
+			_open_pouch(lv)
 		"school":
 			_school = part[1]
 			_open_step(lv, "form")

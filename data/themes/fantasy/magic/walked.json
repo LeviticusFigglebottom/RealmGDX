@@ -212,5 +212,27 @@
   "unknown_form": "You have not learned that shape.",
   "flourish": "Flourishes come with practice: {level}.",
   "needs_table": "Spells are written at a writing table. There is one by the wise-woman's bench."
+ },
+ "pouch": {
+  "menu": "Fill the reagent pouch",
+  "menu_hint": "A measure of the right stuff makes the next written spells of a school hit harder and last longer.",
+  "holds": "Your pouch",
+  "empty": "empty",
+  "row": "{stuff} for {name}",
+  "hint": "You carry {have}. One measure feeds {casts} written spells. The pouch holds {now} for it.",
+  "full": "There is room for no more of it.",
+  "lacks": "You carry none.",
+  "level": "You need more practice first: {skill} {level}.",
+  "filled": "{stuff}, ground small and folded in paper: {now} written spells of {name} will take it.",
+  "spent": "The last of the {stuff} is gone from your pouch.",
+  "stuff": {
+   "heat": "Charred pine",
+   "cold": "River pebble",
+   "charge": "Iron filings",
+   "water": "Crushed mint",
+   "earth": "Rock dust",
+   "rot": "Black mushroom",
+   "sanctity": "Altar linen"
+  }
  }
 }
