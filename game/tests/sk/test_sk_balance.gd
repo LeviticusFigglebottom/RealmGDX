@@ -7,13 +7,15 @@ extends SceneTree
 ##   BL1  the same fight twice is the same fight
 ##   BL2  nobody is useless: each build wins its single fights; both sides win nearly all of theirs
 ##   BL3  the caster's ground: a man in mail and the dead cost him less blood than they cost a fighter
-##   BL4  the fighter's ground: three at once fall to him sooner, and the caster comes out of it with his Will gone
+##   BL4  the fighter's ground: three at once fall to him sooner, the caster comes out of it with his Will gone, and a day of
+##        three fights costs the fighter less
 ##   BL5  neither is better: over the same fights the blood lost and the fights won lie close together
 ##   BL6  no school is always right and none is useless: no caster is the quickest everywhere, none needs too long for one man
 ##   BL7  what must cost, costs: Rot bites its own hand every cast; a mending touch is no cheaper than a bolt
 ##   BL8  planted: with the walked prices taken away the caster leaves the same three with Will in hand, and BL4 sees it
 ## Planted faults: SK_BALANCE="fault=<paths in data/magic/walked.json, comma between>" takes those rules out before the run:
-## will fails BL4, BL7 and BL8 (nothing left to take away), bodies.schools.rot.bite_hp BL7, bodies.schools.earth.hurt BL2.
+## will fails BL7 and BL8 (nothing left to take away), bodies.schools.rot.bite_hp BL7, bodies.schools.earth.hurt BL6; with a value
+## it sets the rule: @@F1@@, @@F2@@.
 ## The wide sweep, by argument: SK_BALANCE="hours=0,1,3,6,10;seeds=4;out=<file>" (builds=, fights=, from=, sees=, feet=,
 ## practice=live, walked=<another walked.json>, set=<path>:<value>|..., hear=1, serve=<directory of jobs>): one JSON line a
 ## fight, no gates; an hour and more. The tables of the document are these.
@@ -23,12 +25,12 @@ const Rig := preload("res://tests/sk/sk_duel_rig.gd")
 
 ## [build, fight, how many seeds]
 const CARD := [
-	["sword", "one", 2], ["sword", "three", 2], ["sword", "mail", 2], ["sword", "bones", 1],
-	["axe", "one", 2], ["axe", "three", 2], ["axe", "mail", 2], ["axe", "bones", 1],
-	["mace", "one", 2], ["mace", "three", 2], ["mace", "mail", 2], ["mace", "bones", 1],
-	["flame", "one", 2], ["flame", "three", 2], ["flame", "mail", 2], ["flame", "bones", 1],
-	["storm", "one", 2], ["storm", "three", 2], ["storm", "mail", 2], ["storm", "bones", 1],
-	["stone", "one", 2], ["stone", "three", 1], ["stone", "mail", 2], ["stone", "bones", 1],
+	["sword", "one", 1], ["sword", "three", 1], ["sword", "mail", 1], ["sword", "bones", 1], ["sword", "day", 1],
+	["axe", "one", 1], ["axe", "three", 1], ["axe", "mail", 1], ["axe", "bones", 1], ["axe", "day", 1],
+	["mace", "one", 1], ["mace", "three", 1], ["mace", "mail", 1], ["mace", "bones", 1], ["mace", "day", 1],
+	["flame", "one", 1], ["flame", "three", 1], ["flame", "mail", 1], ["flame", "bones", 1], ["flame", "day", 1],
+	["storm", "one", 1], ["storm", "three", 1], ["storm", "mail", 1], ["storm", "bones", 1], ["storm", "day", 1],
+	["stone", "one", 1], ["stone", "three", 1], ["stone", "mail", 1], ["stone", "bones", 1],
 	["frost", "one", 1], ["frost", "mail", 1], ["tide", "one", 1], ["tide", "mail", 1],
 	["rot", "one", 1], ["rot", "mail", 1], ["sanctity", "one", 1], ["sanctity", "mail", 1], ["sanctity", "bones", 1],
 ]
@@ -89,12 +91,15 @@ static func _mean(rows: Array, key: String) -> float:
 
 
 func _gates() -> void:
-	for path: String in String(opt.get("fault", "")).split(",", false):
+	for rule: String in String(opt.get("fault", "")).split(",", false):
 		var d := SpellCraft.rules()
-		var parts := path.split(".")
+		var parts := rule.get_slice(":", 0).split(".")
 		for i in parts.size() - 1:
 			d = d.get(parts[i], {})
-		print("planted fault: %s taken out (%s)" % [path, d.erase(parts[-1])])
+		var there := d.erase(parts[-1])
+		if rule.contains(":"):
+			d[parts[-1]] = str_to_var(rule.get_slice(":", 1))
+		print("planted fault: %s (the rule was there: %s)" % [rule, there])
 	var got: Array[Dictionary] = []
 	var lives := {}
 	var last := ""
@@ -124,7 +129,7 @@ func _gates() -> void:
 		if not alone.all(func(r: Dictionary) -> bool: return bool(r.win)):
 			weak.append(b)
 	var side := func(fighter: bool, fights: Array) -> Array: return got.filter(func(r: Dictionary) -> bool: return bool(r.fighter) == fighter and r.f in fights)
-	var every := ["one", "three", "mail", "bones"]
+	var every := ["one", "three", "mail", "bones", "day"]
 	var won := [_mean(side.call(true, every), "win"), _mean(side.call(false, every), "win")]
 	_gate("BL2", weak.is_empty() and won[0] >= 0.85 and won[1] >= 0.85, "nobody is useless", "single fights lost by %s; fighters won %.0f%%, casters %.0f%%" % [weak, won[0] * 100.0, won[1] * 100.0])
 
@@ -135,17 +140,19 @@ func _gates() -> void:
 
 	var ft := side.call(true, ["three"]) as Array
 	var ct := side.call(false, ["three"]) as Array
-	_gate("BL4", _mean(ft, "t") < 0.75 * _mean(ct, "t") and _mean(ct, "will") < 0.0, "three at once are the fighter's ground",
-		"%.0f s against %.0f s; the casters' Will at the end %.2f of the pool" % [_mean(ft, "t"), _mean(ct, "t"), _mean(ct, "will")])
+	var fd := side.call(true, ["day"]) as Array
+	var cd := side.call(false, ["day"]) as Array
+	_gate("BL4", _mean(ft, "t") < 0.75 * _mean(ct, "t") and _mean(ct, "will") < 0.0 and _mean(fd, "lost") < _mean(cd, "lost"), "three at once, and a day of fights, are the fighter's ground",
+		"three: %.0f s against %.0f s, the casters' Will at the end %.2f of the pool; a day: blood %.0f against %.0f" % [_mean(ft, "t"), _mean(ct, "t"), _mean(ct, "will"), _mean(fd, "lost"), _mean(cd, "lost")])
 
-	# (the same four fights for three of each side: the four schools met by one man only are BL6's)
+	# (the same fights for three of each side: the four schools met by one man only are BL6's)
 	var three := ["flame", "storm", "stone"]
 	var ca := got.filter(func(r: Dictionary) -> bool: return r.b in three)
 	var fa := side.call(true, every) as Array
 	var by := func(rows: Array) -> float: return every.reduce(func(s: float, f: String) -> float: return s + _mean(rows.filter(func(r: Dictionary) -> bool: return r.f == f), "lost") / every.size(), 0.0)
 	var lf: float = by.call(fa)
 	var lc: float = by.call(ca)
-	_gate("BL5", absf(lf - lc) <= 14.0 and absf(_mean(fa, "win") - _mean(ca, "win")) <= 0.15, "neither is better over the same fights",
+	_gate("BL5", absf(lf - lc) <= 12.0 and absf(_mean(fa, "win") - _mean(ca, "win")) <= 0.15, "neither is better over the same fights",
 		"blood lost a fight: fighters %.0f, casters %.0f; won %.0f%% and %.0f%%" % [lf, lc, _mean(fa, "win") * 100.0, _mean(ca, "win") * 100.0])
 
 	var firsts := {}
