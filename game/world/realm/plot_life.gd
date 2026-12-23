@@ -367,6 +367,7 @@ static func reasons(leader: Dictionary, st: Dictionary) -> Array[String]:
 			line = W("why.event", v)
 		if not out.has(line) and out.size() < 2:
 			out.append(line)
+			v["leader"] = String(v.leader).get_slice(" ", 0)      # named in full once
 	var names: Array[String] = ["bold", "kind", "honest", "greedy", "pious", "ambitious", "", "hot"]      # core_tokens.h Trait
 	var tr: Array = Array(leader.get("traits", []))
 	var best := -1
