@@ -74,6 +74,9 @@ var gear_drain := 1.0                # lane N water: the gear's multiplier on th
 var gear_turn := 1.0                 # lane N water: the gear's multiplier on how fast she turns
 var rider_speed := 1.0               # cloud SK: the rider's riding.speed_mult (ValleyMounts sets it while ridden)
 var rider_drain := 1.0               # cloud SK: the rider's riding.drain_mult on what a gait costs her
+var keep_speed := 1.0                # lane N: hungry or badly shod she is slower (ValleyHorseKeep.effect)
+var keep_drain := 1.0
+var uneasy := false                  # lane N: hungry: she paws more than she rests
 var gait := &"halt"
 var sprint_t := 0.0
 var on_road := false
@@ -336,7 +339,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 				g = &"gallop" if sprint_t >= MountData.rf("gallop_after_s", 1.2) else &"canter"
 			else:
 				sprint_t = 0.0
-			want = MountData.gait_speed(g) * gear_speed * rider_speed
+			want = MountData.gait_speed(g) * gear_speed * rider_speed * keep_speed
 			if absf(err) > 1.3:
 				want = minf(want, MountData.gait_speed(&"trot"))     # a hard turn is taken gathered, not flat out
 			want_rate = clampf(err * 2.5, -max_turn, max_turn)
@@ -405,7 +408,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 func _stamina(dt: float) -> void:
 	var g := MountData.gait(gait)
 	var drain := float(g.get("drain", 0.0))
-	drain *= gear_drain * rider_drain if drain > 0.0 else 1.0
+	drain *= gear_drain * rider_drain * keep_drain if drain > 0.0 else 1.0
 	stamina = clampf(stamina - drain * dt, 0.0, MountData.rf("stamina_max", 100.0))
 	if stamina <= 0.0:
 		blown = true
@@ -576,6 +579,8 @@ func _idle(dt: float, cam: Camera3D) -> void:
 		elif mode == &"idle" and idle_t > 6.0 and near > 2.5 and r < 0.5:
 			next = "graze"
 			_idle_left = 7.0 + r * 10.0
+		elif uneasy and near < 14.0 and r > 0.55:
+			next = "paw"
 		elif r > 0.9:
 			next = "shake"
 		elif r > 0.6:
