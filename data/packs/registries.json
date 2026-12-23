@@ -3965,6 +3965,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.anyone",
+   "match": "themes/*/towns/anyone.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.duty",
    "match": "themes/*/towns/duty.json",
    "collections": []
