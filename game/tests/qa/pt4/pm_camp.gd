@@ -67,7 +67,7 @@ func use(id: String, max_n := 4) -> void:
 	while n < max_n and d.card() != null:
 		var pick := ""
 		for c: String in d.choice_ids():
-			if c.ends_with("(shut)") or c == "end:hang" or c in ["close", "leave", ""] or done_works.has(id + c) or c.begins_with("sleep") or c.begins_with("dusk"):
+			if c.ends_with("(shut)") or c == "end:hang" or c in ["close", "leave", ""] or (done_works.has(id + c) and c != "gather") or c.begins_with("sleep") or c.begins_with("dusk"):
 				continue
 			pick = c
 			break
@@ -75,6 +75,8 @@ func use(id: String, max_n := 4) -> void:
 			break
 		done_works[id + pick] = true
 		n += 1
+		if pick == "gather" and n > 3:
+			break
 		var ok := await d.pick(pick)
 		await d.frames(20)
 		say("   chose %s ok=%s -> %s | pack %s | goal '%s'" % [pick, str(ok), card_words().left(500), pack(), d.v.hud.goal_text()])
@@ -142,10 +144,10 @@ func _go() -> void:
 	for day in days:
 		say("=== day %d, goal '%s', pack %s, people about %d" % [day + 1, d.v.hud.goal_text(), pack(), d.v.ai_director.residents.agents.filter(func(ag: ValleyResidents.Agent) -> bool: return ag.phase == ValleyResidents.PH_AT).size()])
 		for s: Dictionary in sites():
-			if bool(s.get("on", false)):
+			if bool(s.get("on", false)) and not (day > 0 and String(s["id"]) in ["totem_ring", "barter_ring"] and day != 2):
 				await use(String(s.get("id", s.get("ref", ""))))
 		await folk(6 if day == 0 else 4)
-		if day == 0:
+		if day == 0 and OS.get_cmdline_user_args().has("edges=1"):
 			await edges()
 		if not ValleyOrientation.may_sleep(d.v):
 			await d.at_site("long_hearth", ["dusk"])
