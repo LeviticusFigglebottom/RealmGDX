@@ -105,7 +105,7 @@ def check(sid):
     keep &= ~np.isin(b, [i for i, n in enumerate(names) if n.startswith("sway") or n.endswith("bone") or i in mo.legb])
     allow = .035 * max(1.0, spec["stature"]["height"] / 1.4) * 1.6
     for c, d in spec["clips"].items():
-        if c == "fly" or (c == "dead" and spec.get("sinks")):
+        if c == "fly" or spec.get("afloat") or (c == "dead" and spec.get("sinks")):
             continue
         worst = (0, "")
         for ph in [i / 12 for i in range(13)]:

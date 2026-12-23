@@ -16,6 +16,7 @@ extends SceneTree
 ## Run: godot --headless --path game --script res://creatures/tests/test_creatures.gd
 
 const S := 1.0 / 16.0
+const OFF_GROUND := [&"swim", &"dive", &"climb", &"cling", &"takeoff", &"swing", &"hang", &"float"]      # in the water, on a trunk, under a branch
 const FLOOR_M := 0.035            # what may press into the turf: a belly, a rooting snout, a grazing muzzle
 
 var _passed := 0
@@ -47,6 +48,11 @@ func _run() -> void:
 	var rig := CreatureRig.new()
 	rig.setup("horse", [], "bramble")
 	root.add_child(rig)
+	for way: Array in [[1.1, 0.0], [-0.8, 0.0], [0.0, 0.7], [-0.8, 0.4]]:
+		var slip := _slips(rig, float(way[0]), float(way[1]))
+		_ok("BACK", "a horse at %.1f m/s, turning %.1f: its planted feet stay where they are" % way, slip < 0.2, "a foot on the ground goes %.2f m/s over it" % slip)
+	var wrong := _slips(rig, 0.8, 0.0, -0.8)              # planted: feet that walk on while the horse goes back
+	_ok("BACK", "feet stepping the wrong way are seen", wrong > 1.0, "%.2f m/s" % wrong)
 	await process_frame
 	rig.queue_free()
 	await process_frame
@@ -55,6 +61,32 @@ func _run() -> void:
 	_ok("ORPHANS", "no orphan nodes", orphans == 0, "orphans=%d" % orphans)
 	print("SUMMARY %d/%d" % [_passed, _passed + _failed])
 	quit(_failed)
+
+
+## How fast (m/s) the planted feet of a walking rig go over the ground at worst, on the mean of the steps.
+static func _slips(rig: CreatureRig, speed: float, turn: float, goes := INF) -> float:
+	rig.speed = speed
+	rig.turn_rate = turn
+	rig.play("walk", 0.0, 0.3, true)
+	var dt := 1.0 / 60.0
+	var sum := 0.0
+	var n := 0
+	var c: CreatureMotion.Clip = rig.motion.clips["walk"]
+	rig.advance(dt)
+	for i in 180:
+		var was: Array[Vector3] = []
+		var down: Array[bool] = []
+		for li in rig.motion.legs.size():
+			was.append(rig.motion.sole_at(li))
+			down.append(fposmod(rig.clip_phase() - c.contact[li], 1.0) > c.duty * 0.1 and fposmod(rig.clip_phase() - c.contact[li], 1.0) < c.duty * 0.8)
+		rig.advance(dt)
+		for li in was.size():
+			var on := fposmod(rig.clip_phase() - c.contact[li], 1.0)
+			if down[li] and on > c.duty * 0.1 and on < c.duty * 0.8:
+				var now := rig.motion.sole_at(li).rotated(Vector3.UP, turn * dt) + Vector3(0.0, 0.0, (speed if goes == INF else goes) * dt)
+				sum += Vector2(now.x - was[li].x, now.z - was[li].z).length() / dt
+				n += 1
+	return sum / maxf(1.0, n)
 
 
 func _outfits_of(id: String) -> Array:
@@ -106,7 +138,7 @@ func _mirror(key: String, cm: CreatureMesh, spec: Dictionary) -> void:
 	var off := 0.0
 	for b in cm.bones:
 		var n := String(b["name"])
-		if CreatureSpec.other(n) != n:
+		if CreatureSpec.other(n) != n and cm.bone_index.has(CreatureSpec.other(n)):      # a hand that opens may have no fellow
 			off = maxf(off, (b["at"] as Vector3).distance_to((cm.bones[int(cm.bone_index[CreatureSpec.other(n)])]["at"] as Vector3) * Vector3(-1, 1, 1)))
 	# The middle of the body is as wide to the left as to the right.
 	var lop := 0.0
@@ -197,7 +229,11 @@ func _plant(id: String, m: CreatureMotion) -> void:
 				m.solve()
 				var p := m.sole_at(li)
 				sunk = maxf(sunk, -p.y)
-				var want := (m.legs[li].rest + m.foot[li]) * S * m.size
+				var l := m.legs[li]
+				var want := (l.rest + m.foot[li]) * S * m.size
+				if m.attach > 0.0:                      # a foot that hangs is sent to a place on the body (_solve_leg)
+					var px := m.xf[l.parent] if l.parent >= 0 else Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * m.size), Vector3.ZERO)
+					want = want.lerp(px.origin + px.basis * (l.hip + (l.rest - m._rest_hip(l)) + m.foot[li]) * S, m.attach)
 				short = maxf(short, p.distance_to(want))
 				var s := fposmod(ph - c.contact[li], 1.0)
 				if s < c.duty * 0.94:
@@ -205,7 +241,8 @@ func _plant(id: String, m: CreatureMotion) -> void:
 					lo = minf(lo, along)
 					hi = maxf(hi, along)
 			worst = maxf(worst, hi - lo)
-		_ok("PLANT", "%s %s: a planted foot does not slide" % [id, c.name], worst < 0.02, "slides %.1f mm in a %.2f m stance, sinks %.1f mm" % [worst * 1000.0, c.stride * c.duty, sunk * 1000.0])
+		if not OFF_GROUND.has(c.name):
+			_ok("PLANT", "%s %s: a planted foot does not slide" % [id, c.name], worst < 0.02, "slides %.1f mm in a %.2f m stance, sinks %.1f mm" % [worst * 1000.0, c.stride * c.duty, sunk * 1000.0])
 		_ok("REACH", "%s %s: every foot gets where it is sent" % [id, c.name], short < 0.03, "short by %.1f mm" % (short * 1000.0))
 
 
@@ -248,7 +285,7 @@ func _floor(id: String, spec: Dictionary, m: CreatureMotion) -> void:
 	var from := 12 if bool(spec.get("hovers", false)) else 6      # one that flew has till its end to come down
 	var hangs := ""
 	for c in m.clip_list:
-		if c.name in [&"fly", &"glide"] or (sinks and c.name == "dead"):
+		if c.name in ([&"fly", &"glide"] + OFF_GROUND) or (sinks and c.name == "dead") or bool(spec.get("afloat", false)):      # in the air, in the water, on a trunk; `afloat`: y 0 is the water's face
 			continue
 		var lo := INF
 		var at := 0
@@ -261,7 +298,7 @@ func _floor(id: String, spec: Dictionary, m: CreatureMotion) -> void:
 			for v in vs.size():
 				if aloft and c.name == "dead" and i >= from and not held.has(v) and not worn.has(v):
 					touch = minf(touch, _drawn_y(m, vs[v], bi[v * 4], cu, v))
-				if m.leg_bone[bi[v * 4]] == 1 or held.has(v) or (monster and (m.names[bi[v * 4]].begins_with("sway") or m.names[bi[v * 4]].ends_with("bone"))):
+				if m.leg_bone[bi[v * 4]] == 1 or held.has(v) or (monster and (m.names[bi[v * 4]].begins_with("sway") or m.names[bi[v * 4]].begins_with("thread") or m.names[bi[v * 4]].ends_with("bone"))):
 					continue
 				var y := _drawn_y(m, vs[v], bi[v * 4], cu, v) + (crush if lies and worn.has(v) else 0.0)
 				if y < lo:
@@ -280,8 +317,10 @@ func _floor(id: String, spec: Dictionary, m: CreatureMotion) -> void:
 ## The pieces not every look has: what a coat cuts out whole.
 static func _some_wear(spec: Dictionary) -> Dictionary:
 	var out := {}
-	for c: Variant in (spec.get("coats", {}) as Dictionary).values():
-		for q: Dictionary in ((c as Dictionary).get("paint", []) as Array):
+	for n: String in (spec.get("coats", {}) as Dictionary):
+		if n in ["taken", "alone"]:                       # what is left of a lord is no look (LordShow)
+			continue
+		for q: Dictionary in ((spec["coats"][n] as Dictionary).get("paint", []) as Array):
 			if q.get("mode", "") == "cut" and q.size() == 2:
 				for p: Dictionary in (spec.get("parts", []) as Array):
 					for g: String in (q["parts"] as Array):

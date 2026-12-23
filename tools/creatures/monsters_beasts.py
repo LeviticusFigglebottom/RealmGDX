@@ -288,13 +288,6 @@ def croc(sid, doc, colors, coats, **kw):
 
 
 @monster
-def crocodile():
-    return croc("crocodile", "A crocodile of the slow channels: five metres of patience, plated down the back, teeth outside its lips, a pale belly.",
-                {"coat": "#5b6140", "deep": "#363b27", "light": "#b7ae85", "points": "#42472f", "scale": "#2c301f", "scute": "#454a31", "eye": "#c9a83a", "eye_lit": "#0e0e08", "skin": "#33372a", "inner": "#454a31", "tooth": "#d9d0b0"},
-                {"river": {}, "old": {"colors": {"coat": "#4c4d3e", "scute": "#3a3b30", "deep": "#2b2c22"}}}, size=1.15)
-
-
-@monster
 def swamp_croc():
     return croc("swamp_croc", "A swamp crocodile: broad-snouted, mud-black, weed growing along its plates.",
                 {"coat": "#3f3a2e", "deep": "#24211a", "light": "#8d8263", "points": "#2c281f", "scale": "#191711", "scute": "#4f5a30", "eye": "#d9782c", "eye_lit": "#0e0a06", "skin": "#24211a", "inner": "#2c281f", "tooth": "#c9bd92"},

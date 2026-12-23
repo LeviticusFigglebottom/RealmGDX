@@ -10,6 +10,8 @@ extends "res://tools/visual_audit/route_perf.gd"
 var _max := 12
 var _only: PackedStringArray = []
 var _notice := false
+var _knobs := {}                       # set=<knob>=<value>: a world made otherwise (set=world.climate=hot)
+var _seed := 0                         # seed=<n>: a world other than the one the launcher offers
 var _stage: PackedStringArray = []
 
 
@@ -20,6 +22,8 @@ func _run() -> void:
 		match k:
 			"max": _max = int(v)
 			"only": _only = v.split(",", false)
+			"seed": _seed = int(v)
+			"set": _knobs[v.get_slice("=", 0)] = v.substr(v.find("=") + 1)
 			"notice": _notice = v == "1"
 			"stage": _stage = v.split(",", false)
 	DirAccess.make_dir_recursive_absolute(_out)
@@ -31,6 +35,12 @@ func _run() -> void:
 	var menu := _menu()
 	menu.call("start_new_game_flow", 1)
 	await _seconds(1.0)
+	if _seed > 0:
+		menu.call("set_world_seed", _seed)
+	for kn: String in _knobs:
+		var raw := String(_knobs[kn])
+		var val: Variant = str_to_var(raw) if raw.is_valid_float() or raw.begins_with("{") else raw
+		print("wild_frames: %s = %s: %s" % [kn, val, (menu.get("schema_config") as M6SchemaConfig).set_knob(kn, val)])
 	menu.call("launch_new_world")
 	await _wait_for(func() -> bool: return _valley() != null, 120.0)
 	await _seconds(8.0)
@@ -63,6 +73,9 @@ func _run() -> void:
 	cam.fov = 55.0
 	GraphicsQuality.see_far(cam)
 	root.add_child(cam)
+	if await _film(lv, world, wm, rider, cam):
+		quit()
+		return
 	# Every lair of the region, nearest the middle first, one a species.
 	var cell := float((wm._doc as Dictionary)["cell_m"])
 	var n := int(ceil(world.region.design.half / cell))
@@ -103,6 +116,11 @@ func _run() -> void:
 		print("wild_frames: ", JSON.stringify(row))
 	_write("wilds.json", {"gpu": RenderingServer.get_video_adapter_name(), "lairs": plans.size(), "tally": tally, "rows": rows})
 	quit()
+
+
+## A film of its own in the place of the lairs (hunt_film.gd); true when there was one.
+func _film(_lv: Node, _world: ValleyWorld, _wm: WildMonsters, _rider: RigActor, _cam: Camera3D) -> bool:
+	return false
 
 
 func _wait_for(what: Callable, secs: float) -> bool:

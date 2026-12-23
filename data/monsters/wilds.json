@@ -24,6 +24,14 @@
   "rare": [{"species": "tyrant_guard", "lair": "bandit_camp", "share": 0.05, "n": [4, 5]}],
   "rare_doc": "A share of all lairs, whatever the biome: a tyrant abroad with his household.",
   "wake_m": {"tiny": 8, "small": 11, "medium": 15, "large": 15, "huge": 20, "colossal": 26},
+  "warns": {
+    "brown_bear": {"warn_m": 16, "near_m": 7, "patience_s": 9, "bluffs": 1, "stops_m": 2.8, "charge_mps": 4.6, "shows": {"warn": "threat", "held": "threat", "charge": "charge", "back": "walk"}},
+    "wolf": {"warn_m": 18, "near_m": 8, "patience_s": 6, "bluffs": 1, "stops_m": 3.0, "charge_mps": 5.5, "shows": {"warn": "alert", "held": "prowl", "charge": "run", "back": "walk"}},
+    "wild_boar": {"warn_m": 12, "near_m": 5.5, "patience_s": 6, "bluffs": 1, "stops_m": 2.2, "charge_mps": 5.2, "shows": {"warn": "threat", "held": "threat", "charge": "charge", "back": "walk"}},
+    "cave_bear": {"warn_m": 17, "near_m": 7.5, "patience_s": 8, "bluffs": 1, "stops_m": 3.0, "charge_mps": 5.0, "shows": {"warn": "rear", "held": "notice", "charge": "run", "back": "walk"}},
+    "dire_boar": {"warn_m": 14, "near_m": 6, "patience_s": 5, "bluffs": 1, "stops_m": 2.6, "charge_mps": 5.6, "shows": {"warn": "notice", "held": "feed", "charge": "run", "back": "walk"}}
+  },
+  "warns_doc": "Beasts that let a man know before they fight (WildBestiary): who comes within warn_m sees `shows.warn`; who comes nearer than near_m, stays longer than patience_s or runs close by is charged `bluffs` times, stopping stops_m short; who then still does not go is fought. Backing off ends it at any point before that.",
   "water_lairs": ["channel", "lake", "loch", "creek", "tidal_creek", "spring_pool", "cave_river", "drowned_village", "floodgate", "bog_pool", "shipwreck", "skerry"],
   "water_doc": "These lie by water: the spot is looked for within water_m of a bank.",
   "water_m": [2.0, 14.0],

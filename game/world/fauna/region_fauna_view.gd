@@ -20,6 +20,22 @@ void fragment() {
 	ROUGHNESS = 1.0;
 }
 """
+## Sand in the wind: a hair of it, see-through, that begins and ends in nothing.
+const STREAK_SHADER := """
+shader_type spatial;
+render_mode cull_disabled, shadows_disabled, depth_draw_never, specular_disabled;
+varying float along;
+void vertex() {
+	along = VERTEX.z * 2.0;
+}
+void fragment() {
+	ALBEDO = COLOR.rgb;
+	ALPHA = COLOR.a * (1.0 - along * along) * smoothstep(0.4, 1.6, -VERTEX.z);
+	ROUGHNESS = 1.0;
+}
+"""
+const STREAK_THIN := 0.28       # its thickness: a share of `size_m`
+const STREAK_A := 0.34          # and how much of what lies behind it a hair of sand hides at its middle
 const IDLE_A := ["graze", "root", "peck", "sniff", "stand", "perch", "sit"]
 const IDLE_B := ["stand", "perch", "sit", "alert"]
 const ALERT := ["alert", "stand", "perch", "sit"]
@@ -52,6 +68,9 @@ var _crowds := {}                      # creature -> CreatureCrowd
 var _crowd_shadow := {}                # creature -> casts a shadow
 var _motes: MultiMeshInstance3D = null
 var _mote_buf := PackedFloat32Array()
+var _streaks: MultiMeshInstance3D = null      # the motes that are streaks: thin, see-through, faded at both ends
+var _streak_buf := PackedFloat32Array()
+var _streak_n := 0
 var _task := -1
 var _batch: Array = []
 var _batch_out := {}
@@ -66,6 +85,10 @@ var _near_age := 0.0
 var _near_when := ""                    # and the phase of the day and the weather of that moment
 var _pool := {}
 var _creature_dir := ""
+var hunt: BeastHunt = null             # the hunter's side: who is struck, who lies dead, what the herds remember
+var tracks: BeastTracks = null          # what their feet leave behind (none without a `soil_fn`)
+var near_ground: Array = []            # the ground groups drawn this frame
+var hour := 12.0
 
 
 func setup(p_fauna: RegionFauna, opts: Dictionary = {}) -> void:
@@ -90,6 +113,10 @@ func setup(p_fauna: RegionFauna, opts: Dictionary = {}) -> void:
 		var cr := String(kd.get("creature", ""))
 		if cr != "":
 			want[cr] = true
+			var kid := String((FaunaLife.life(kd).get("young", {}) as Dictionary).get("creature", ""))
+			if kid != "":
+				want[kid] = true
+				_crowd_shadow[kid] = bool(kd.get("shadow", false))
 			_crowd_shadow[cr] = bool(_crowd_shadow.get(cr, false)) or bool(kd.get("shadow", false))
 	var list: Array = []
 	var ks: Array = want.keys()
@@ -103,25 +130,12 @@ func setup(p_fauna: RegionFauna, opts: Dictionary = {}) -> void:
 			var m := CreatureLibrary.get_model(String(e[0]), e[1])
 			if is_instance_valid(m):
 				m.crowd_mesh(), true, "region fauna creatures")      # its mesh, coats and clip texture too
-	_motes = MultiMeshInstance3D.new()
-	_motes.name = "Motes"
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	var box := BoxMesh.new()
-	box.size = Vector3.ONE
-	var mat := ShaderMaterial.new()
-	var sh := Shader.new()
-	sh.code = MOTE_SHADER
-	mat.shader = sh
-	box.material = mat
-	mm.mesh = box
-	mm.instance_count = int((fauna.classes.get("motes", {}) as Dictionary).get("max", 320))
-	mm.visible_instance_count = 0
-	_motes.multimesh = mm
-	_motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_motes.visible = false
-	add_child(_motes)
+	_motes = _mote_mesh("Motes", MOTE_SHADER)
+	_streaks = _mote_mesh("Streaks", STREAK_SHADER)
+	if (opts.get("soil_fn", Callable()) as Callable).is_valid():
+		tracks = BeastTracks.new()
+		tracks.setup(ground_fn, opts["soil_fn"] as Callable)
+		add_child(tracks)
 
 
 func teardown() -> void:
@@ -142,6 +156,44 @@ func teardown() -> void:
 		remove_child(c)
 		c.free()
 	_motes = null
+	_streaks = null
+
+
+func _mote_mesh(called: String, code: String) -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	var box := BoxMesh.new()
+	box.size = Vector3.ONE
+	var mat := ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = code
+	mat.shader = sh
+	box.material = mat
+	mm.mesh = box
+	mm.instance_count = int((fauna.classes.get("motes", {}) as Dictionary).get("max", 320))
+	mm.visible_instance_count = 0
+	var mi := MultiMeshInstance3D.new()
+	mi.name = called
+	mi.multimesh = mm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visible = false
+	add_child(mi)
+	return mi
+
+
+static func _show_motes(mi: MultiMeshInstance3D, buf: PackedFloat32Array, n: int) -> void:
+	var mm := mi.multimesh
+	mm.visible_instance_count = 0
+	mi.visible = n > 0
+	if n <= 0:
+		return
+	mm.buffer = buf
+	mm.visible_instance_count = n
+	var box := AABB(Vector3(buf[3], buf[7], buf[11]), Vector3.ZERO)
+	for i in range(1, n):
+		box = box.expand(Vector3(buf[i * 16 + 3], buf[i * 16 + 7], buf[i * 16 + 11]))
+	mi.custom_aabb = box.grow(1.0)
 
 
 func _exit_tree() -> void:
@@ -166,7 +218,8 @@ func tick(dt: float, viewers: Array) -> void:
 			pts.append((v as Dictionary)["pos"] as Vector3)
 			gaits.append(String((v as Dictionary).get("gait", "run")))
 	if hour_fn.is_valid():
-		phase = fauna.phase_at(float(hour_fn.call()))
+		hour = float(hour_fn.call())
+		phase = fauna.phase_at(hour)
 	_weather_wait -= dt
 	if _weather_wait <= 0.0 and weather_fn.is_valid():
 		_weather_wait = 1.0
@@ -179,8 +232,13 @@ func tick(dt: float, viewers: Array) -> void:
 	var picked := _pick(pts, dt)
 	var t2 := Time.get_ticks_usec()
 	drawn = []
+	near_ground.clear()
+	if hunt != null:
+		hunt.tick(dt)
 	for e: Array in picked:
 		var g: Dictionary = e[1]
+		if String(g["cls"]) == "ground":
+			near_ground.append(g)
 		drawn.append({"id": int(g["id"]), "cls": String(g["cls"]), "kind": String(g["kind"]), "n": (g["m"] as Array).size(), "d": float(e[0])})
 	_behave(picked, pts, gaits, dt)
 	var t3 := Time.get_ticks_usec()
@@ -189,7 +247,7 @@ func tick(dt: float, viewers: Array) -> void:
 			WorkerThreadPool.wait_for_task_completion(_warm)
 			_warm = -1
 			_models_ready = true
-		_draw(picked, dt)
+		_draw(picked, dt, pts)
 	var t4 := Time.get_ticks_usec()
 	var ms := float(t4 - t0) / 1000.0
 	if ms > tick_ms_max:
@@ -304,7 +362,7 @@ func _near_groups(pts: Array[Vector3], dt: float) -> Array:
 	_near = []
 	for k: int in _cells:
 		for g: Dictionary in (_cells[k] as Array):
-			if not fauna.group_shows(g, phase, weather):
+			if not fauna.group_shows(g, phase, weather) or (hunt != null and String(g["cls"]) == "ground" and not _plays.has(int(g["id"])) and hunt.keeps_away(g)):
 				continue
 			var cd: Dictionary = fauna.classes.get(String(g["cls"]), {}) as Dictionary
 			var far := maxf(float(cd.get("draw_m", 120.0)), float(cd.get("drop_m", 140.0))) + LIST_MARGIN_M
@@ -377,8 +435,9 @@ func _behave(picked: Array, pts: Array[Vector3], gaits: Array[String], dt: float
 			continue
 		var id := int(g["id"])
 		var kd: Dictionary = fauna.kinds[String(g["kind"])]
-		if not _herds.has(id):
-			_herds[id] = {"off": Vector2.ZERO, "from": Vector2.ZERO, "to": Vector2.ZERO, "moving": false, "t": 0.0, "n": 0, "wary": false, "look": Vector2.ZERO}
+		var first := not _herds.has(id)
+		if first:
+			_herds[id] = {"fear": hunt.fear(g["c"] as Vector2) if hunt != null else 1.0, "off": Vector2.ZERO, "from": Vector2.ZERO, "to": Vector2.ZERO, "moving": false, "t": 0.0, "n": 0, "wary": false, "look": Vector2.ZERO}
 		var hs: Dictionary = _herds[id]
 		var c: Vector2 = (g["c"] as Vector2) + (hs["off"] as Vector2)
 		var near := INF
@@ -387,26 +446,42 @@ func _behave(picked: Array, pts: Array[Vector3], gaits: Array[String], dt: float
 		for i in pts.size():
 			var q := Vector2(pts[i].x, pts[i].z)
 			var d := q.distance_to(c)
-			var r := float(kd.get("flee_m", 16.0)) * float(gf.get(gaits[i], 1.0))
+			var r := float(kd.get("flee_m", 16.0)) * float(gf.get(gaits[i], 1.0)) * float(hs["fear"])
 			if d - r < near - radius:
 				near = d
 				radius = r
 				near_p = q
+		hs["near"] = near
+		if hunt != null and BeastHunt.foe_of(kd) != "" and hunt.approach(g, kd, near):
+			hs["wary"] = true                          # one of them has gone to face him; the young keep still and look
+			hs["look"] = near_p
+			continue
+		if String(hs.get("doing", "")) == "sleep":
+			radius *= 0.4                              # asleep: one gets much nearer
 		hs["wary"] = near <= radius * 1.6
+		var ground := FaunaLife.stands(kd, near)
+		hs["threat"] = ground == "stand"
 		hs["look"] = near_p
 		if bool(hs["moving"]):
 			var from: Vector2 = hs["from"]
 			var to: Vector2 = hs["to"]
 			var span := maxf(from.distance_to(to), 0.01)
-			hs["t"] = float(hs["t"]) + dt * float(kd.get("speed", 7.0)) / span
+			if bool(hs.get("slow", false)) and near <= radius and ground != "stand":
+				_bolt(g, hs, kd, near_p)                   # on its way to the water, and somebody comes
+				continue
+			hs["t"] = float(hs["t"]) + dt * (maxf(float(kd.get("amble", 0.0)), 0.7) if bool(hs.get("slow", false)) else float(kd.get("speed", 7.0))) / span
 			if float(hs["t"]) >= 1.0:
 				hs["t"] = 1.0
 				hs["moving"] = false
 				hs["off"] = to
+				if not bool(hs.get("slow", false)):
+					hs["calm_at"] = now_t + FaunaLife.CALM_S
 			else:
 				hs["off"] = from.lerp(to, float(hs["t"]))
-		elif near <= radius:
+		elif near <= radius and ground != "stand":
 			_bolt(g, hs, kd, near_p)
+		elif kd.has("life"):
+			FaunaLife.step(g, hs, kd, hour, now_t, first)
 
 
 ## Sends a group off away from `from`: a seeded distance and swerve, turned along the edge until every member may
@@ -425,7 +500,7 @@ func _bolt(g: Dictionary, hs: Dictionary, kd: Dictionary, from: Vector2) -> void
 		var off: Vector2 = (hs["off"] as Vector2) + away * dist
 		var ok := true
 		for m: Dictionary in g["m"]:
-			if not fauna.place_ok((m["p"] as Vector2) + off):
+			if not (fauna.place_ok((m["p"] as Vector2) + off) if not g.has("water") else fauna.air_ok((m["p"] as Vector2) + off) and FaunaLife.to_water(fauna, (m["p"] as Vector2) + off) < 6.0):
 				ok = false
 				break
 		if ok:
@@ -433,8 +508,45 @@ func _bolt(g: Dictionary, hs: Dictionary, kd: Dictionary, from: Vector2) -> void
 			hs["to"] = off
 			hs["t"] = 0.0
 			hs["moving"] = true
+			hs["slow"] = false
 			return
 		away = away.rotated(0.6 if (tries & 1) == 0 else -1.2 * float(tries))
+
+
+# ------------------------------------------------------------------ for the hunt (BeastHunt)
+
+func herd_state(id: int) -> Dictionary:
+	return _herds.get(id, {}) as Dictionary
+
+
+## Where a member at `p` stands: the ground, or the water's face for one that swims.
+func stand_y(g: Dictionary, p: Vector2) -> float:
+	var y := _ground_at(p.x, p.y)
+	var wl := float(g.get("water", -INF))
+	return wl if wl > y + 0.12 else y
+
+
+## Sends a herd off at once, whatever it was about.
+func startle(g: Dictionary, from: Vector2) -> void:
+	var hs := herd_state(int(g["id"]))
+	if hs.is_empty() or (bool(hs["moving"]) and not bool(hs.get("slow", false))):
+		return
+	hs["wary"] = true
+	hs["look"] = from
+	_bolt(g, hs, fauna.kinds[String(g["kind"])], from)
+
+
+## The herds near by are asked again who they are and how shy (a kill has changed it).
+func forget_near() -> void:
+	_near_at.clear()
+	for g: Dictionary in near_ground:
+		var hs := herd_state(int(g["id"]))
+		if not hs.is_empty() and hunt != null:
+			hs["fear"] = hunt.fear(g["c"] as Vector2)
+
+
+func crowd_of(creature: String) -> CreatureCrowd:
+	return _crowd(creature)
 
 
 # ------------------------------------------------------------------ drawing
@@ -461,6 +573,7 @@ func _crowd(creature: String) -> CreatureCrowd:
 
 
 var _built_this_tick := 0
+var _asked_this_tick := 0              # points whose ground was asked for: all herds at once is a hitch as one comes into a land
 
 
 static func _first_clip(c: CreatureCrowd, names: Array) -> String:
@@ -470,8 +583,10 @@ static func _first_clip(c: CreatureCrowd, names: Array) -> String:
 	return ""
 
 
-func _draw(picked: Array, dt: float) -> void:
+func _draw(picked: Array, dt: float, pts: Array[Vector3] = []) -> void:
 	_built_this_tick = 0
+	_asked_this_tick = 0
+	_drawn = picked
 	for c: CreatureCrowd in _crowds.values():
 		c.begin()
 	var refresh := float(_pool.get("ground_y_refresh_s", 0.75))
@@ -479,7 +594,8 @@ func _draw(picked: Array, dt: float) -> void:
 	var mote_cap := _motes.multimesh.instance_count if _motes != null else 0
 	if _mote_buf.size() != mote_cap * 16:
 		_mote_buf.resize(mote_cap * 16)
-	var box := AABB()
+		_streak_buf.resize(mote_cap * 16)
+	_streak_n = 0
 	for e: Array in picked:
 		var g: Dictionary = e[1]
 		var id := int(g["id"])
@@ -508,27 +624,25 @@ func _draw(picked: Array, dt: float) -> void:
 			_draw_herd(g, kd, cr, plays, coat, tint, refresh, dt)
 		else:
 			_draw_flock(g, kd, cr, plays, coat, tint, dt)
+	if hunt != null:
+		hunt.draw_fallen(pts, dt)
+	if tracks != null:
+		tracks.tick(dt)
 	for c2: CreatureCrowd in _crowds.values():
 		c2.finish()
 	if _motes != null:
-		var mm := _motes.multimesh
-		if mote_n > 0:
-			mm.visible_instance_count = 0
-			mm.buffer = _mote_buf
-			mm.visible_instance_count = mote_n
-			for i in mote_n:
-				var o := Vector3(_mote_buf[i * 16 + 3], _mote_buf[i * 16 + 7], _mote_buf[i * 16 + 11])
-				box = AABB(o, Vector3.ZERO) if i == 0 else box.expand(o)
-			_motes.custom_aabb = box.grow(1.0)
-		else:
-			mm.visible_instance_count = 0
-		_motes.visible = mote_n > 0
+		_show_motes(_motes, _mote_buf, mote_n)
+		_show_motes(_streaks, _streak_buf, _streak_n)
 
 
-func _member_ys(g: Dictionary, refresh: float, dt: float, at: Array) -> PackedFloat32Array:
+## Empty: not known yet, its turn comes in a later tick (a herd on the move is always asked for).
+func _member_ys(g: Dictionary, refresh: float, dt: float, at: Array, now := false) -> PackedFloat32Array:
 	var id := int(g["id"])
 	var rec: Array = _ys.get(id, [])
 	if rec.is_empty() or float(rec[1]) <= 0.0:
+		if not now and _asked_this_tick >= int(_pool.get("ground_asks_per_tick", 12)):
+			return rec[0] as PackedFloat32Array if not rec.is_empty() else PackedFloat32Array()
+		_asked_this_tick += at.size()
 		var ys := PackedFloat32Array()
 		for p: Vector2 in at:
 			ys.append(_ground_at(p.x, p.y))
@@ -539,6 +653,27 @@ func _member_ys(g: Dictionary, refresh: float, dt: float, at: Array) -> PackedFl
 	return rec[0] as PackedFloat32Array
 
 
+## What stands and flies near `ear` as it was last drawn, for the voices: [id, body, pos, clip, runs].
+const HEARD_M := 190.0
+var _drawn: Array = []
+func heard(ear: Vector3) -> Array:
+	var out: Array = []
+	for e: Array in _drawn:
+		var g: Dictionary = e[1]
+		if String(g["cls"]) == "motes" or (g["c"] as Vector2).distance_to(Vector2(ear.x, ear.z)) > HEARD_M:
+			continue
+		var kd: Dictionary = fauna.kinds[String(g["kind"])]
+		var body := String(kd.get("creature", ""))
+		var young := String((FaunaLife.life(kd).get("young", {}) as Dictionary).get("creature", body))
+		var mem: Array = g["m"]
+		for i in mem.size():
+			var m: Dictionary = mem[i]
+			var kid := bool(m.get("kid", false))
+			if m.has("at") and not (hunt != null and hunt.is_out(int(g["id"]), i, kid)):
+				out.append([(int(g["id"]) * 64 + i) ^ 0x46415541, young if kid else body, m["at"], String(m.get("clip", "")), bool(m.get("runs", false))])
+	return out
+
+
 func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, coat: int, tint: Color, refresh: float, dt: float) -> void:
 	var hs: Dictionary = _herds.get(int(g["id"]), {})
 	var off: Vector2 = hs.get("off", Vector2.ZERO)
@@ -546,34 +681,76 @@ func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, 
 	var wary := bool(hs.get("wary", false))
 	var look: Vector2 = hs.get("look", Vector2.ZERO)
 	var bird := bool(kd.get("bird", false))
+	var doing := String(hs.get("doing", ""))
+	var slow := bool(hs.get("slow", false))
+	var kids := _crowd(String((FaunaLife.life(kd).get("young", {}) as Dictionary).get("creature", ""))) if int(g.get("kids", 0)) > 0 and FaunaLife.young_now(kd) else null
+	var wl := float(g.get("water", -INF))
 	var at: Array = []
 	for m: Dictionary in g["m"]:
 		at.append((m["p"] as Vector2) + off)
 	if moving:
 		_ys.erase(int(g["id"]))
-	var ys := _member_ys(g, refresh, dt, at)
+	var ys := _member_ys(g, refresh, dt, at, moving)
+	if ys.size() < at.size():
+		return
 	var dir := ((hs.get("to", Vector2.ZERO) as Vector2) - (hs.get("from", Vector2.ZERO) as Vector2)).normalized()
 	var mem: Array = g["m"]
+	var prints := tracks != null and float(hs.get("near", INF)) < BeastTracks.NEAR_M
+	var came := prints and not hs.has("came")        # the way they came by, before anybody saw them
+	if came:
+		hs["came"] = true
 	for i in mem.size():
 		var m: Dictionary = mem[i]
 		var p: Vector2 = at[i]
 		var play: CreatureCrowd.Play = plays[i]
+		if hunt != null and hunt.is_out(int(g["id"]), i, bool(m.get("kid", false))):
+			continue
+		var herd := cr
+		if bool(m.get("kid", false)):
+			if kids == null:
+				m.erase("at")
+				continue
+			cr = kids
 		var clip := ""
+		var floats := wl > ys[i] + 0.12
 		var yaw := float(m["yaw"])
 		var lift := 0.0
 		if moving:
-			clip = "fly" if bird and cr.has_clip("fly") else _first_clip(cr, MOVE)
+			clip = "walk" if slow and cr.has_clip("walk") else ("fly" if bird and cr.has_clip("fly") else _first_clip(cr, MOVE))
 			yaw = atan2(dir.x, dir.y)
-			if bird:
+			if bird and not slow:
 				lift = sin(clampf(float(hs["t"]), 0.0, 1.0) * PI) * 5.0
+		elif bool(hs.get("threat", false)) and cr.has_clip(String(FaunaLife.life(kd).get("threat", "threat"))):
+			clip = String(FaunaLife.life(kd).get("threat", "threat"))
+			yaw = atan2(look.x - p.x, look.y - p.y)
+		elif doing == "sleep" and not wary and cr.has_clip("sleep"):
+			clip = "rest" if cr.has_clip("rest") and float(m["ph"]) > 0.45 else "sleep"      # some of them only lie and chew
+		elif doing == "drink" and not wary and (cr.has_clip("drink") or cr.has_clip("graze")):
+			clip = ("drink" if cr.has_clip("drink") else "graze") if fposmod(now_t * 0.05 + float(m["ph"]), 1.0) < 0.7 else "stand"
+			yaw = atan2((g["drink"] as Vector2).x, (g["drink"] as Vector2).y) + (float(m["ph"]) - 0.5) * 0.7
 		elif wary:
 			clip = _first_clip(cr, ALERT)
 			yaw = atan2(look.x - p.x, look.y - p.y)
 		else:
 			clip = _first_clip(cr, IDLE_A if fposmod(now_t * 0.06 + float(m["ph"]), 1.0) < 0.65 else IDLE_B)
-		cr.advance(play, clip, dt, float(kd.get("speed", 7.0)) * dt if moving else 0.0, 0.25)
+		m["face"] = yaw
+		m["runs"] = moving and not slow
+		if prints and lift <= 0.0 and not floats and (moving or (came and i < 3)):
+			var who := String((FaunaLife.life(kd)["young"] as Dictionary)["creature"]) if bool(m.get("kid", false)) else String(kd.get("creature", ""))
+			if moving:
+				tracks.walk(who, m, p, float(m["s"]), hunt != null and hunt.bleeds(int(g["id"]), i))
+			else:
+				tracks.trail(who, p, yaw, 14, float(m["s"]), float(m["ph"]))
+		if floats and lift < 0.1 and cr.has_clip("swim"):
+			clip = "swim"
+		elif not moving:
+			clip = cr.by_knees(play, clip)
+		m["clip"] = clip
+		m["at"] = Vector3(p.x, maxf(ys[i], wl if floats else -INF) + lift, p.y)
+		cr.advance(play, clip, dt, (float(kd.get("speed", 7.0)) if not slow else maxf(float(kd.get("amble", 0.0)), 0.7)) * dt if moving else 0.0, 0.25)
 		var s := float(m["s"])
-		cr.add(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(s, s, s)), Vector3(p.x, ys[i] + lift, p.y)), play, coat, tint)
+		cr.add(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(s, s, s)), Vector3(p.x, maxf(ys[i], wl if floats else -INF) + lift, p.y)), play, coat if cr == herd else 0, tint if cr == herd else Color.WHITE)
+		cr = herd
 
 
 func _draw_flock(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, coat: int, tint: Color, dt: float) -> void:
@@ -607,6 +784,8 @@ func _draw_flock(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array,
 			gy = sky[clampi(int(((p - c).dot(d) + reach * 0.5) / RegionFauna.FLOOR_STEP_M + 0.5), 0, sky.size() - 1)]
 		var y := gy + float(m["alt"]) + sin(now_t * 0.5 + float(m["ph"]) * TAU) * 1.2
 		var play: CreatureCrowd.Play = plays[i]
+		m["clip"] = clip
+		m["at"] = Vector3(p.x, y, p.y)
 		cr.advance(play, clip, dt, 0.0, 0.3)
 		var s := float(m["s"])
 		var bank := -0.35 * (0.0 if cross else (1.0 if (int(g["id"]) & 1) == 0 else -1.0))
@@ -617,6 +796,8 @@ func _draw_flock(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array,
 func _draw_motes(g: Dictionary, kd: Dictionary, n: int, cap: int, refresh: float, dt: float) -> int:
 	var c: Vector2 = g["c"]
 	var ys := _member_ys(g, refresh * 2.0, dt, [c])
+	if ys.is_empty():
+		return n
 	var gy := ys[0]
 	var cols: Array = kd.get("colours", [kd.get("colour", "#ffffff")]) as Array
 	var size := float(kd.get("size_m", 0.05))
@@ -632,7 +813,7 @@ func _draw_motes(g: Dictionary, kd: Dictionary, n: int, cap: int, refresh: float
 	var wd := wind.normalized() if wind.length() > 0.01 else Vector2(cos(float(g["dir"])), sin(float(g["dir"])))
 	var wside := Vector2(-wd.y, wd.x)
 	for m: Dictionary in g["m"]:
-		if n >= cap:
+		if n + _streak_n >= cap:
 			break
 		var ph := float(m["ph"])
 		var o: Vector2 = m["o"]
@@ -660,38 +841,44 @@ func _draw_motes(g: Dictionary, kd: Dictionary, n: int, cap: int, refresh: float
 		basis = basis.scaled_local(Vector3(sz, sz, sz * stretch)) if stretch > 1.0 else basis.scaled_local(Vector3(sz, sz, sz))
 		var col := Color(String(cols[clampi(int(m["col"]), 0, cols.size() - 1)]))
 		var a := glow
+		if glow <= 0.0:
+			col = col.srgb_to_linear()         # the buffer is read as light, not as paint: without this sand is almost white
+		if streak:
+			basis = Basis(Vector3.UP, atan2(wd.x, wd.y)).scaled_local(Vector3(sz * STREAK_THIN, sz * STREAK_THIN, sz * stretch))
+			_set_mote(_streak_buf, _streak_n, Transform3D(basis, Vector3(p.x, y, p.y)), Color(col, STREAK_A))
+			_streak_n += 1
+			continue
 		if blink > 0.0:
 			a = glow * (0.08 + 0.92 * pow(maxf(0.0, sin(now_t * 1.7 + ph * TAU * 3.0)), 6.0))
 			col = col * (0.35 + 0.65 * a / maxf(glow, 0.001))
-		var k := n * 16
-		_mote_buf[k + 0] = basis.x.x
-		_mote_buf[k + 1] = basis.y.x
-		_mote_buf[k + 2] = basis.z.x
-		_mote_buf[k + 3] = p.x
-		_mote_buf[k + 4] = basis.x.y
-		_mote_buf[k + 5] = basis.y.y
-		_mote_buf[k + 6] = basis.z.y
-		_mote_buf[k + 7] = y
-		_mote_buf[k + 8] = basis.x.z
-		_mote_buf[k + 9] = basis.y.z
-		_mote_buf[k + 10] = basis.z.z
-		_mote_buf[k + 11] = p.y
-		_mote_buf[k + 12] = col.r
-		_mote_buf[k + 13] = col.g
-		_mote_buf[k + 14] = col.b
-		_mote_buf[k + 15] = a
+		_set_mote(_mote_buf, n, Transform3D(basis, Vector3(p.x, y, p.y)), Color(col, a))
 		n += 1
 	return n
 
 
-## Draw calls this view adds this frame (shadow passes aside): one per creature crowd on screen, one for the motes.
+## A packed array goes to a function as itself, not as a copy.
+static func _set_mote(buf: PackedFloat32Array, i: int, at: Transform3D, col: Color) -> void:
+	var k := i * 16
+	for row in 3:
+		buf[k + row * 4] = at.basis.x[row]
+		buf[k + row * 4 + 1] = at.basis.y[row]
+		buf[k + row * 4 + 2] = at.basis.z[row]
+		buf[k + row * 4 + 3] = at.origin[row]
+	buf[k + 12] = col.r
+	buf[k + 13] = col.g
+	buf[k + 14] = col.b
+	buf[k + 15] = col.a
+
+
+## Draw calls this view adds this frame (shadow passes aside): one per creature crowd on screen, one for the motes, one for blown sand.
 func drawn_mesh_count() -> int:
 	var n := 0
 	for c: CreatureCrowd in _crowds.values():
 		if c.visible:
 			n += 1
-	if _motes != null and _motes.visible:
-		n += 1
+	for mi: MultiMeshInstance3D in [_motes, _streaks]:
+		if mi != null and mi.visible:
+			n += 1
 	return n
 
 

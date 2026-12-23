@@ -6,6 +6,8 @@ extends SceneTree
 ##   SHY     a hen gives way to somebody who walks at her; a cow does not walk into him
 ##   GREET   a dog runs up to somebody who comes quietly, stops short of him, and goes home after
 ##   NIGHT   at 23:00 they lie down to sleep
+##   DOG     by night a dog barks at a stranger's step, wakes who sleeps near it and makes a witness of them; one who creeps
+##           is heard from much nearer, and without the dog (planted) nobody is at the window
 ##   DRAWS   one draw a species
 ##   ORPHANS none after the valley is freed
 ## Run: godot --headless --path game --script res://ai/tests/test_yard_animals.gd
@@ -37,6 +39,58 @@ func _first(y: YardAnimals, species: String) -> YardAnimals.Beast:
 
 func _at(p: Vector2, gait: String) -> Array:
 	return [{"pos": Vector3(p.x, 0.0, p.y), "gait": gait}]
+
+
+func _dogs(lv: LivingValley, y: YardAnimals) -> void:
+	var dp := lv._deeds_presenter()
+	var dl := dp._deeds() as ValleyDeeds
+	dl.ensure()
+	var best: YardAnimals.Beast = null
+	var up: Array = []
+	for b in y.beasts:                                  # the dog with the most sleepers round it
+		if b.species == "dog":
+			var r := ValleyPeople.observers_woken(dl.store, lv.ai_director.residents, b.pos, dp.WOKEN_M, 9)
+			if best == null or r.size() > up.size():
+				best = b
+				up = r
+	_ok("DOG", "people sleep round a dog of the town", not up.is_empty(), "%d within %.0f m" % [up.size(), dp.WOKEN_M])
+	var dog := best
+	var heard := func(gait: String) -> float:
+		for d10 in range(300, 10, -5):
+			dog.mode = YardAnimals.Mode.DO
+			dog.rest = 0.0
+			dog.left = 100.0
+			y.tick(0.1, _at(dog.pos + Vector2(d10 * 0.1, 0.0), gait))
+			if dog.mode == YardAnimals.Mode.ALARM:
+				return d10 * 0.1
+		return 0.0
+	var creeping: float = heard.call("sneak")
+	var walking: float = heard.call("walk")
+	_ok("DOG", "it hears one who creeps from much nearer than one who walks", creeping > 2.0 and creeping < walking * 0.6, "%.1f m against %.1f" % [creeping, walking])
+	for b in y.beasts:                                  # the others heard it too: quiet, all of them
+		if b.species == "dog":
+			b.mode = YardAnimals.Mode.DO
+			b.barked = 0.0
+			b.rest = 0.0 if b == dog else 1000.0
+	var at := dog.pos + Vector2(6.0, 0.0)
+	lv.player_actor.global_position = Vector3(at.x, y._ground(at), at.y)
+	var before := dp.observers().size()
+	var barks := 0
+	for i in 60:
+		y.tick(0.1, _at(at, "walk"))
+		barks += 1 if dog.clip == "bark" else 0
+	var after := dp.observers()
+	_ok("DOG", "it barks, and somebody is at the window for it", barks > 15 and after.size() > before and String((after.back() as Dictionary).activity) == "woken", "%d barking ticks, %d eyes before, %d now" % [barks, before, after.size()])
+	var w: Dictionary = after.back()
+	var saw := CrimeWitness.witnesses(dl.store, -1, 0, (w.pos as Vector3) + (w.facing as Vector3) * 6.0, [w], Callable(), "lenient")
+	_ok("DOG", "and sees what is done before the house", saw == [int(w.id)], str(saw))
+	var mode := dog.mode                                # planted: the same step with the dog gone
+	dog.mode = YardAnimals.Mode.DO
+	_ok("DOG", "with no dog barking nobody is woken", dp.observers().size() == before, "%d eyes" % dp.observers().size())
+	dog.mode = mode
+	for i in 400:
+		y.tick(0.1, _at(at, "walk"))
+	_ok("DOG", "it tires of one who only stands there", dog.mode != YardAnimals.Mode.ALARM, "mode %d" % dog.mode)
 
 
 func _run() -> void:
@@ -189,6 +243,7 @@ func _run() -> void:
 	for b in y.beasts:
 		asleep += 1 if b.clip == String(b.habit["sleep"]) else 0
 	_ok("NIGHT", "at 23:00 they lie down", asleep == y.beasts.size(), "%d of %d" % [asleep, y.beasts.size()])
+	_dogs(lv, y)
 	var kinds := {}
 	for b in y.beasts:
 		kinds[b.species] = true
