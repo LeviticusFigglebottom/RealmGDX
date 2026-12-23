@@ -270,6 +270,13 @@
    {
     "t": "#world.ways#",
     "w": 2
+   },
+   {
+    "t": "#world.far_war#",
+    "when": [
+     "world.far_a"
+    ],
+    "w": 3
    }
   ],
   "+town.bark.quiet": [
@@ -328,6 +335,13 @@
      "world.rule == vast"
     ],
     "w": 4
+   },
+   {
+    "t": "Any word of the fighting?",
+    "when": [
+     "world.far_a"
+    ],
+    "w": 4
    }
   ],
   "world.hold.shaky": [
@@ -354,6 +368,13 @@
    },
    {
     "t": "You picked a time to come. #world.fear#"
+   },
+   {
+    "t": "Come to get away from the war? #world.far_war#",
+    "when": [
+     "world.far_a"
+    ],
+    "w": 3
    }
   ],
   "world.rule_any": [
@@ -471,6 +492,12 @@
     ],
     "w": 8
    }
+  ],
+  "world.far_war": [
+   "{world.far_a} and {world.far_b} are at each other's throats. It isn't our war. It wasn't last time, at first.",
+   "There's fighting between {world.far_a} and {world.far_b}. We count our grain and keep quiet.",
+   "{world.far_a} is at war with {world.far_b}. Their deserters will be ours to feed.",
+   "Every rider asks which side we're on, {world.far_a} or {world.far_b}. We say good day."
   ]
  }
 }

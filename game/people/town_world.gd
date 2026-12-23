@@ -48,7 +48,7 @@ static func refresh(store: Object, session: Object, row: Dictionary) -> Dictiona
 		if int(r.get("id", 0)) == owner:
 			realm = r
 	var policy: Dictionary = ch.call(&"get_realm_policy", owner) if owner != 0 and ch != null and ch.has_method(&"get_realm_policy") else {}
-	var w := facts(realms.size(), realm, held, JK.overrides_of(session))
+	var w := facts(realms.size(), realm, held, JK.overrides_of(session), realms)
 	var si: Dictionary = (store.settlement_info as Dictionary).duplicate(true)
 	for k: String in ["safety", "prosperity", "food_security", "unrest", "garrison", "walls"]:
 		if row.has(k):
@@ -68,7 +68,7 @@ static func refresh(store: Object, session: Object, row: Dictionary) -> Dictiona
 	return w
 
 
-static func facts(realms: int, realm: Dictionary, held: int, ov: Dictionary) -> Dictionary:
+static func facts(realms: int, realm: Dictionary, held: int, ov: Dictionary, all: Array = []) -> Dictionary:
 	var share := float(realm.get("settlements", 0)) / maxf(1.0, float(held))
 	var gov := String(realm.get("government", "monarchy"))
 	var rule := "crown"
@@ -84,7 +84,17 @@ static func facts(realms: int, realm: Dictionary, held: int, ov: Dictionary) -> 
 		"realms": realms, "realms_said": NUMBERS[realms] if realms < NUMBERS.size() else "a score of", "share": snappedf(share, 0.01), "wars": int(realm.get("wars", 0)),
 		"magic": String(ov.get("magic.legality", "culture")), "climate": String(ov.get("world.climate", "temperate"))}
 	out.merge(levels(ov))
-	out["dread"] = int(out["wild"]) >= 4 or int(out["undead"]) >= 3   # theme-lint: ok (a level, not shown)
+	if int(out["wars"]) == 0:                                      # others' war: the largest realm in one, and its foe
+		var a := {}
+		for r: Dictionary in all:
+			if int(r.get("wars", 0)) > 0 and (a.is_empty() or int(r["settlements"]) > int(a["settlements"])):
+				a = r
+		for r: Dictionary in all:
+			if not a.is_empty() and Array(a.get("at_war_with", [])).has(int(r.get("id", 0))):
+				out["far_a"] = String(a["name"])
+				out["far_b"] = String(r["name"])
+				break
+	out["dread"] = int(out["wild"]) >= 4 or int(out["undead"]) >= 3 or int(out["bandits"]) >= 3 or int(out["wars"]) > 0 or out.has("far_a")   # theme-lint: ok (a level, not shown)
 	return out
 
 

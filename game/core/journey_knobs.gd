@@ -378,9 +378,19 @@ static func prologue_years(schema_config: Object) -> int:
 
 
 ## A world whose rules say wars are frequent opens on one (cloud PR: in half the seeds of "A dozen feuding lords" the
-## player's own realm was at peace): history runs on, a month at a time and WAR_WAIT_MONTHS at most, until the realm of the first town is at war;
+## player's own realm was at peace): history runs on, a month at a time and WAR_WAIT_MONTHS at most, until the realm of the town New Journey begins in is at war;
 ## when it never is, until any two realms are. `ch` is the grown Chronicle. Returns the months waited.
 const WAR_WAIT_MONTHS := 36
+
+
+## The realm of the town a new journey begins in unless the player picks another: the largest (SpawnPicker's roster order).
+static func first_town_owner(ch: Object) -> int:
+	var best := {}
+	for t: Variant in ch.call(&"get_settlements"):
+		if t is Dictionary and (best.is_empty() or int((t as Dictionary).get("population", 0)) > int(best.get("population", 0))
+				or (int((t as Dictionary).get("population", 0)) == int(best.get("population", 0)) and int((t as Dictionary)["id"]) < int(best["id"]))):
+			best = t
+	return int(best.get("owner", 0))
 
 
 static func wait_for_war(ch: Object, schema_config: Object) -> int:
@@ -388,8 +398,7 @@ static func wait_for_war(ch: Object, schema_config: Object) -> int:
 		return 0
 	var any := -1
 	for m in WAR_WAIT_MONTHS + 1:
-		var st: Array = ch.call(&"get_settlements")
-		var owner := int((st[0] as Dictionary).get("owner", 0)) if not st.is_empty() else 0
+		var owner := first_town_owner(ch)
 		for r: Variant in ch.call(&"get_realms"):
 			if not (r is Dictionary) or int((r as Dictionary).get("wars", 0)) <= 0 or not bool((r as Dictionary).get("alive", false)):
 				continue

@@ -719,6 +719,8 @@ func _topic_ruler(player_id: int, npc: int, c: Dictionary, lines: Array) -> void
 		second = "world.hold.shaky"
 	elif int(w.get("wars", 0)) > 0:
 		second = "politics.war"
+	elif String(w.get("far_a", "")) != "":
+		second = "world.far_war"
 	elif not (c.place.policies as Array).is_empty():
 		second = "politics.policy"
 	elif String(w.get("rule", "")) != "none":
