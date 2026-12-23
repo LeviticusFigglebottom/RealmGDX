@@ -1,4 +1,4 @@
-# Result 1223_111111_worldgen (part, 4 to come, 12:10 UTC, by GT3)
+# Result 1223_111111_worldgen (part, 3 to come, 12:11 UTC, by GT3)
 - branch: claude/prod-worldgen-lands @ 9d396fd33; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 Huge was suspended for three urgent runs (1223_112238 and its two) and ran into its time limit asleep: it runs again.
@@ -11,10 +11,11 @@ seed424242_tiny_cold 63d186f1753ab1d006cb10ae8214ed45c8427e69395ae999d50d17097e2
 
 **test_region_sites, one row, a time:** with prefabs slowed by 6 s the arrival off the site was set down after 8758 ms (its block live at 8738 ms) where the usual hold was 3476 ms; four or five jobs ran beside it. The first run gives no verdict on that row; a second follows.
 
-0 pass, 7 not; SCRIPT ERROR 0; leaks at exit: none
+0 pass, 8 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_region_lands_seeds_200_medium | **red** | 378 | - | 0 |
 | test_region_lands_seeds_40_large | **red** | 305 | - | 4 |
 | test_region_lands_seeds_40_medium | **red** | 336 | - | 4 |
 | test_region_lands_seeds_40_small | **red** | 294 | - | 4 |
@@ -22,6 +23,13 @@ seed424242_tiny_cold 63d186f1753ab1d006cb10ae8214ed45c8427e69395ae999d50d17097e2
 | test_region_plan | **red** | 102 | 1.9 | 3 |
 | test_region_plan.run2 | **red** | 85 | 1.9 | 0 |
 | test_region_sites | **red** | 266 | 2.8 | 1 |
+
+test_region_lands_seeds_200_medium:
+```
+FAIL the smallest land's whole piece is 0.07 km2 (redrock_canyon in medium hot seed 53)
+FAIL a strange land is a place in its country: 0.52 of it at most (ashlands in medium warm seed 98)
+SUMMARY 2 FAILED (600 worlds)
+```
 
 test_region_lands_seeds_40_large:
 ```
@@ -77,6 +85,47 @@ test_region_sites:
 ```
 FAIL with every prefab growth 6000 ms slower, the arrival off the site is set down when its block is live (8758 ms, the block 8738 ms; the usual hold 3476 ms), long before the site (46519 ms): no wait on any building
 REGION SITES: 1 FAILED
+```
+
+test_region_lands_seeds_200_medium, all L, T, W, Q and S lines:
+```
+L medium  temperate lands 7 to 11, mean 8.6; 191 different sets in 200; smallest whole piece 0.10 km2; in every one: ["temperate_meadow"] (705 ms a world)
+L         { "alpine": 71, "deepwood": 78, "fen": 38, "fungal_forest": 70, "highland_moor": 176, "karst": 136, "mixed_forest": 122, "temperate_meadow": 200, "witchwood": 53, "pine_upland": 183, "birch_hills": 148, "steppe": 110, "blossom_vale": 42, "chalk_downs": 52, "crystal_barrens": 38, "necropolis_plain": 48, "ashlands": 37, "taiga": 61, "badlands": 27, "skyshard_reach": 26, "oasis": 3, "obsidian_fields": 4, "lakeland": 1, "redrock_canyon": 1 }
+L medium  warm      lands 8 to 11, mean 8.7; 162 different sets in 200; smallest whole piece 0.09 km2; in every one: ["temperate_meadow"] (591 ms a world)
+L         { "blossom_vale": 87, "crystal_barrens": 53, "deepwood": 33, "fungal_forest": 95, "jungle": 11, "karst": 197, "laurel_forest": 132, "olive_terraces": 187, "temperate_meadow": 200, "ashlands": 84, "badlands": 85, "chalk_downs": 37, "redrock_canyon": 87, "savanna": 144, "steppe": 144, "necropolis_plain": 23, "obsidian_fields": 23, "oasis": 24, "cactus_scrub": 49, "mixed_forest": 13, "skyshard_reach": 26, "desert_dunes": 6, "pine_upland": 3, "lakeland": 2 }
+L medium  hot       lands 5 to 11, mean 8.4; 131 different sets in 200; smallest whole piece 0.07 km2; in every one: ["savanna", "temperate_meadow"] (412 ms a world)
+L         { "ashlands": 58, "jungle": 107, "karst": 166, "laurel_forest": 98, "olive_terraces": 149, "savanna": 200, "temperate_meadow": 200, "crystal_barrens": 49, "badlands": 92, "cactus_scrub": 154, "desert_dunes": 112, "redrock_canyon": 124, "obsidian_fields": 76, "oasis": 59, "skyshard_reach": 26, "fungal_forest": 4 }
+T alpine             temperate 71  warm 0  hot 0
+T ashlands           temperate 37  warm 84  hot 58
+T badlands           temperate 27  warm 85  hot 92
+T birch_hills        temperate 148  warm 0  hot 0
+T blossom_vale       temperate 42  warm 87  hot 0
+T cactus_scrub       temperate 0  warm 49  hot 154
+T chalk_downs        temperate 52  warm 37  hot 0
+T crystal_barrens    temperate 38  warm 53  hot 49
+T deepwood           temperate 78  warm 33  hot 0
+T desert_dunes       temperate 0  warm 6  hot 112
+T fen                temperate 38  warm 0  hot 0
+T fungal_forest      temperate 70  warm 95  hot 4
+T glacier            temperate 0  warm 0  hot 0
+T highland_moor      temperate 176  warm 0  hot 0
+T jungle             temperate 0  warm 11  hot 107
+T karst              temperate 136  warm 197  hot 166
+T lakeland           temperate 1  warm 2  hot 0
+T laurel_forest      temperate 0  warm 132  hot 98
+T mixed_forest       temperate 122  warm 13  hot 0
+T necropolis_plain   temperate 48  warm 23  hot 0
+T obsidian_fields    temperate 4  warm 23  hot 76
+T olive_terraces     temperate 0  warm 187  hot 149
+T pine_upland        temperate 183  warm 3  hot 0
+T redrock_canyon     temperate 1  warm 87  hot 124
+T savanna            temperate 0  warm 144  hot 200
+T steppe             temperate 110  warm 144  hot 0
+T taiga              temperate 61  warm 0  hot 0
+T temperate_meadow   temperate 200  warm 200  hot 200
+T tundra             temperate 0  warm 0  hot 0
+T witchwood          temperate 53  warm 0  hot 0
+W worlds with a wet side [all, fen, lakeland]: { "temperate": [114, 38, 1], "warm": [85, 0, 2], "hot": [48, 0, 0] }
 ```
 
 test_region_lands_seeds_40_large, all L, T, W, Q and S lines:
