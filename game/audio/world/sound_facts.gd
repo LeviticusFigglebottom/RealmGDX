@@ -1,0 +1,213 @@
+class_name SoundFacts
+extends RefCounted
+## What a listener's place is, for every layer of the world's sound (WorldSound): where, when, what weather, how closed
+## in, how dangerous. Read from the live valley a few times a second; the layers read these fields and nothing else of
+## the game, so that a test can set them by hand. One of these a player slot.
+
+const OPEN := &"open"
+const TOWN := &"town"
+const INSIDE := &"inside"
+const DUNGEON := &"dungeon"
+const RAY_M := 14.0
+const TOWN_EDGE_M := 40.0             # a settlement is heard this far outside its radius
+
+var slot := 0
+var pos := Vector3.ZERO
+var speed := 0.0                      # m/s on the ground
+var biome := "temperate_meadow"
+var woods := 0.35                     # 0..1 trees round him
+var hour := 12.0
+var day := 0
+var market_day := false
+var night := 0.0                      # 0 by day, 1 in full night (dusk and dawn between)
+var season := "spring"
+var weather := "clear"                # WeatherClimateSim's nine states
+var rain := 0.0                       # 0..1 falling now, snow as well
+var wind := 0.2                       # 0..1 (1 at 35 knots)
+var lightning := 0.0                  # 0..1
+var temp_c := 12.0
+var roof := 0.0                       # 0 open sky .. 1 closed over
+var walls := 0.0                      # 0..1 of the horizon stands within RAY_M
+var room_m := RAY_M                   # mean free way to the walls and the roof
+var place := OPEN
+var town := ""                        # the settlement's key when in or near one
+var town_people := 0                  # how many live there
+var town_near := 0.0                  # 0 out of hearing .. 1 inside
+var dungeon_kind := ""                # the site level's kind (themes' moods), "barrow" for Hollowbone
+var dungeon_level := 0
+var in_water := false
+var head_under := false
+var in_fight := false
+var danger := 0.0                     # 0..1 what hunts near him, fight or no fight
+var siege := false
+var hearth := false                   # a fire near him
+var paused := false
+
+var _dirs: Array[Vector3] = []
+var _free: PackedFloat32Array = []
+var _ray := 0
+var _was := Vector3.INF
+
+
+func _init(p_slot := 0) -> void:
+	slot = p_slot
+	for k in 3:                                       # up, and two slanted, count as roof
+		_dirs.append([Vector3.UP, Vector3(0.45, 0.9, 0.1).normalized(), Vector3(-0.4, 0.9, -0.25).normalized()][k])
+	for k in 8:
+		_dirs.append(Vector3(cos(TAU * k / 8.0), 0.12, sin(TAU * k / 8.0)).normalized())
+	_free.resize(_dirs.size())
+	_free.fill(RAY_M)
+
+
+static func night_of(h: float) -> float:
+	var x := fposmod(h, 24.0)
+	if x < 12.0:
+		return 1.0 - smoothstep(4.5, 6.5, x)
+	return smoothstep(19.0, 21.5, x)
+
+
+## Reads the live valley (LivingValley, duck typed). `dt` is the time since the last call. Looks up, never makes.
+func read(lv: Node, dt: float) -> void:
+	var actor := lv.get(&"player_actor") as Node3D
+	if actor == null or not is_instance_valid(actor) or not actor.is_inside_tree():
+		return
+	pos = actor.global_position
+	speed = Vector2(pos.x - _was.x, pos.z - _was.z).length() / maxf(dt, 0.001) if _was.is_finite() else 0.0
+	if speed > 40.0:                                  # set down elsewhere, not walked: every ray is stale
+		speed = 0.0
+		_free.fill(RAY_M)
+		for k in _dirs.size():
+			_cast(actor)
+	_was = pos
+	paused = lv.is_inside_tree() and lv.get_tree().paused
+	in_water = bool(actor.get(&"in_water"))
+	var below := bool(lv.get(&"_in_dungeon"))
+	_read_time_and_sky(lv, below)
+	for k in 3:
+		_cast(actor)
+	_measure()
+	_read_place(lv, below)
+	_read_danger(lv, below)
+
+
+func _read_time_and_sky(lv: Node, below: bool) -> void:
+	var ai: Variant = lv.get(&"ai_director")
+	if ai is Object and is_instance_valid(ai) and (ai as Object).get(&"clock") != null:
+		var clk := (ai as Object).get(&"clock") as ValleyClock
+		hour = fposmod(clk.hour_f(), 24.0)
+		day = clk.day()
+		market_day = clk.is_market_day()
+	night = night_of(hour)
+	var world := lv.get(&"world") as Object
+	var region: Object = world.get(&"region") if world != null else null
+	biome = String(world.get(&"biome_id")) if world != null else biome
+	if below:
+		biome = "underdeep"
+	elif region != null:
+		var look: Object = region.get(&"look")
+		if look != null:
+			biome = String(look.call(&"biome_at", pos))
+		if region.get(&"design") != null:
+			woods = float((region.get(&"design") as Object).call(&"woods", pos.x, pos.z))
+	var ws := lv.get(&"weather_sim") as WeatherClimateSim
+	if ws == null:
+		return
+	season = ws.season.to_lower()
+	weather = "clear" if below else ws.weather_state
+	rain = 0.0 if below else clampf(ws.precipitation_bps / 10000.0, 0.0, 1.0)
+	wind = 0.0 if below else clampf(ws.wind_speed_dkts / 350.0, 0.0, 1.0)
+	lightning = 0.0 if below else clampf(ws.lightning_risk_bps / 10000.0, 0.0, 1.0)
+	temp_c = ws.ambient_temp_dc / 10.0
+
+
+## One ray against the world's bodies (layer 1): the way that is free in that direction.
+func _cast(actor: Node3D) -> void:
+	_ray = (_ray + 1) % _dirs.size()
+	var space := actor.get_world_3d().direct_space_state
+	if space == null:
+		return
+	var from := pos + Vector3.UP * 1.5
+	var q := PhysicsRayQueryParameters3D.create(from, from + _dirs[_ray] * RAY_M, 1)
+	if actor is CollisionObject3D:
+		q.exclude = [(actor as CollisionObject3D).get_rid()]
+	var hit := space.intersect_ray(q)
+	_free[_ray] = from.distance_to(hit["position"]) if not hit.is_empty() else RAY_M
+
+
+func _measure() -> void:
+	var up := 0.0
+	var round_ := 0.0
+	var sum := 0.0
+	for k in _dirs.size():
+		var closed := 1.0 if _free[k] < RAY_M - 0.05 else 0.0
+		if k < 3:
+			up += closed / 3.0
+		else:
+			round_ += closed / 8.0
+		sum += _free[k]
+	roof = up
+	walls = round_
+	room_m = sum / _dirs.size()
+
+
+func _read_place(lv: Node, below: bool) -> void:
+	dungeon_kind = ""
+	dungeon_level = 0
+	town = ""
+	town_near = 0.0
+	town_people = 0
+	hearth = bool(lv.get(&"_last_near_hearth"))
+	if below:
+		place = DUNGEON
+		dungeon_kind = "barrow"
+		var slot_here := int(lv.call(&"site_dungeon_slot_here"))
+		if slot_here >= 0:
+			var st: Dictionary = ((lv.get(&"world") as Object).get(&"site_dungeons") as Object).call(&"state", slot_here)
+			dungeon_kind = String((st.get("built", {}) as Dictionary).get("kind", "barrow"))
+			dungeon_level = int(st.get("level", 0))
+		return
+	_read_town(lv)
+	place = INSIDE if roof > 0.6 and walls > 0.7 else (TOWN if town_near > 0.75 else OPEN)
+
+
+func _read_town(lv: Node) -> void:
+	var world := lv.get(&"world") as Object
+	var anchors: Dictionary = world.get(&"anchors") if world != null and world.get(&"anchors") is Dictionary else {}
+	if anchors.has("green_centre"):                   # the start village
+		var c: Vector3 = world.call(&"world_pos", Vector3(anchors["green_centre"]))
+		_hear_town("home", Vector2(c.x, c.z), 55.0, 48)
+	var crowd := SettlementTalk.crowd_of(lv)
+	if crowd == null:
+		return
+	for tw: SettlementCrowd.Town in crowd.towns:
+		if tw.live:
+			var at: Vector2 = tw.rec.get("pos", Vector2.INF)
+			if at.is_finite():
+				_hear_town(String(tw.rec.get("id", tw.idx)), at, float(tw.rec.get("radius", 60.0)), (tw.cast.get("residents", []) as Array).size())
+
+
+func _hear_town(key: String, at: Vector2, radius: float, people: int) -> void:
+	var near := 1.0 - clampf((at.distance_to(Vector2(pos.x, pos.z)) - radius) / TOWN_EDGE_M, 0.0, 1.0)
+	if near > town_near:
+		town_near = near
+		town = key
+		town_people = people
+
+
+func _read_danger(lv: Node, below: bool) -> void:
+	var enc := lv.get(&"combat_encounters") as Object
+	in_fight = enc != null and is_instance_valid(enc) and bool(enc.call(&"is_player_in_combat", slot))
+	if not below:
+		var wild: Variant = lv.call(&"_wild_foes")
+		if wild is Object and is_instance_valid(wild):
+			in_fight = in_fight or bool((wild as Object).call(&"is_player_in_combat", slot))
+	var sg := lv.get_node_or_null(^"ValleySiege")
+	siege = sg != null and bool(sg.call(&"is_besieged"))
+	danger = 1.0 if in_fight else maxf(danger - 0.02, 0.0)      # it takes a while till the birds sing again
+
+
+## What it was read as, for the gauge and the tests.
+func row() -> Dictionary:
+	return {"slot": slot, "pos": [snappedf(pos.x, 0.1), snappedf(pos.y, 0.1), snappedf(pos.z, 0.1)], "place": String(place), "biome": biome, "hour": snappedf(hour, 0.01),
+		"season": season, "weather": weather, "rain": snappedf(rain, 0.01), "wind": snappedf(wind, 0.01), "roof": snappedf(roof, 0.01), "walls": snappedf(walls, 0.01),
+		"room_m": snappedf(room_m, 0.1), "town": town, "town_near": snappedf(town_near, 0.01), "dungeon": dungeon_kind, "fight": in_fight, "danger": snappedf(danger, 0.01), "siege": siege}

@@ -1,0 +1,78 @@
+class_name WorldSound
+extends Node
+## The world's own sound: reads where the listener is (SoundFacts) and gives it to the layers, each a file of its own:
+##   places  game/audio/world/places_voice.gd   beds, wind, water, birds, weather, rooms and their echo
+##   people  game/audio/world/people_voice.gd   steps, doors, tools, crowds, bells, horns, blows
+##   score   game/audio/world/score_voice.gd    the music
+##   mix     game/audio/world/mix_desk.gd       who gives way to whom; it is called last
+## A layer is a Node with `setup(ws: WorldSound)` and `tick(dt: float, f: SoundFacts)` (every frame; `f` is new
+## FACTS_HZ times a second). LivingValley mounts this after its SoundBank. A layer may not be there: it is left out.
+##
+## In play it is on; headless it is off, since nobody listens, unless REALM_WORLD_SOUND=1 (the gauge and the tests).
+
+const FACTS_HZ := 5.0
+const LAYERS := {
+	&"places": "res://audio/world/places_voice.gd",
+	&"people": "res://audio/world/people_voice.gd",
+	&"score": "res://audio/world/score_voice.gd",
+	&"mix": "res://audio/world/mix_desk.gd",
+}
+
+var host: Node = null                  # LivingValley; null in a test that sets `facts` itself
+var bank: SoundBank = null
+var bridge: WorldAudioBridge = null
+var seed_val := 1
+var facts := SoundFacts.new(0)
+var layers: Dictionary = {}            # StringName -> Node
+var _wait := 0.0
+
+
+static func on() -> bool:
+	var env := OS.get_environment("REALM_WORLD_SOUND")
+	return env == "1" or (env != "0" and DisplayServer.get_name() != "headless")
+
+
+static func of(p_host: Node) -> WorldSound:
+	return p_host.get_node_or_null(^"WorldSound") as WorldSound if p_host != null and is_instance_valid(p_host) else null
+
+
+## Makes it under `p_host` (or answers the one that is there; null when switched off). `only`: these layers and no other.
+static func mount(p_host: Node, p_bank: SoundBank, p_bridge: WorldAudioBridge, p_seed: int, slot := 0, only: Array[StringName] = []) -> WorldSound:
+	var ws := of(p_host)
+	if ws != null or not on():
+		return ws
+	ws = WorldSound.new()
+	ws.name = "WorldSound"
+	ws.host = p_host
+	ws.bank = p_bank
+	ws.bridge = p_bridge
+	ws.seed_val = p_seed
+	ws.facts = SoundFacts.new(slot)
+	p_host.add_child(ws)
+	for key: StringName in LAYERS:
+		if (only.is_empty() or only.has(key)) and ResourceLoader.exists(LAYERS[key]):
+			var layer := (load(LAYERS[key]) as GDScript).new() as Node
+			layer.name = String(key)
+			ws.add_child(layer)
+			ws.layers[key] = layer
+			layer.call(&"setup", ws)
+	return ws
+
+
+func layer(key: StringName) -> Node:
+	return layers.get(key, null) as Node
+
+
+func _process(dt: float) -> void:
+	step(dt)
+
+
+## One frame (tests call it with their own dt).
+func step(dt: float) -> void:
+	_wait -= dt
+	if _wait <= 0.0:
+		_wait = 1.0 / FACTS_HZ
+		if host != null and host.get(&"player_actor") != null:
+			facts.read(host, 1.0 / FACTS_HZ)
+	for key: StringName in layers:
+		(layers[key] as Node).call(&"tick", dt, facts)

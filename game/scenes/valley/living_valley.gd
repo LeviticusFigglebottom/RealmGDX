@@ -1089,6 +1089,7 @@ func _mount_audio_stack() -> void:
 
 	var init_biome := String(world.biome_id) if world != null else "temperate_meadow"
 	audio_bridge.set_biome_ambience(init_biome, 0.0 if is_automated_mode() else 1.5, SoundBank.DEFAULT_AMBIENCE_DB)
+	WorldSound.mount(self, sound_bank, audio_bridge, valley_seed, local_slot)  # cloud AU: places, people, music, mix (game/audio/world)
 
 
 func _mount_autosave() -> void:

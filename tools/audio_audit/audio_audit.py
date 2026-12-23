@@ -482,9 +482,13 @@ def scan_existing_assets(sounds_doc: dict, assets_dir: str, rep: Report, extra_d
             if not isinstance(prompt, str) or not prompt.strip():
                 rep.err("E04", name, f"{doc_name}: prompt must be a non-empty string")
             extra_names[name] = doc_name
-            rel_expected = f"{KIND_FOLDER[kind]}/{name}.mp3"
+            ext = entry.get("ext", "mp3")          # "ogg" where a loop must have no gap: an MP3's encoder pads its ends
+            if ext not in ("mp3", "ogg"):
+                rep.err("E04", name, f"{doc_name}: invalid ext {ext!r}")
+                continue
+            rel_expected = f"{KIND_FOLDER[kind]}/{name}.{ext}"
             expected_files.add(rel_expected)
-            if not os.path.isfile(os.path.join(assets_dir, KIND_FOLDER[kind], f"{name}.mp3")):
+            if not os.path.isfile(os.path.join(assets_dir, KIND_FOLDER[kind], f"{name}.{ext}")):
                 missing_assets.append(rel_expected)
                 rep.err("E01", name, f"missing on-disk audio asset: {rel_expected} ({doc_name})")
 

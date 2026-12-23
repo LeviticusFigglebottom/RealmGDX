@@ -318,6 +318,21 @@ func load_manifests(sounds_json_path: String = DEFAULT_SOUNDS_JSON, requests_rel
 	}
 
 
+## Takes in a manifest that lies beside sounds.json (place_sounds.json, people_sounds.json ...): same schema, its kinds,
+## variants and covers are known from then on. The pinned catalogue of sounds.json is not touched. Before warm().
+func add_manifest(path: String) -> int:
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	if not (doc is Dictionary and (doc as Dictionary).get("sounds") is Array):
+		return 0
+	var before := _entries.size()
+	for item: Variant in ((doc as Dictionary)["sounds"] as Array):
+		if item is Dictionary:
+			_register_entry(item as Dictionary, path.get_file())
+	for bk: Variant in _variants:
+		(_variants[bk] as Array).sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	return _entries.size() - before
+
+
 func _register_entry(raw: Dictionary, manifest_tag: String) -> void:
 	var name_str := String(raw.get("name", "")).strip_edges().to_lower()
 	if name_str == "":
@@ -333,7 +348,7 @@ func _register_entry(raw: Dictionary, manifest_tag: String) -> void:
 
 	if manifest_tag == "sounds.json":
 		_existing_order.append(sname)
-	else:
+	elif manifest_tag == "sound_requests.json":
 		_request_order.append(sname)
 
 	# Variant folding matching DungeonAudio & audio_audit.py (step_stone_1..3 -> base step_stone)

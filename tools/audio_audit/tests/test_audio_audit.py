@@ -16,6 +16,10 @@ import pytest
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOL = os.path.dirname(HERE)
 REPO = os.path.dirname(os.path.dirname(TOOL))
+SIBLINGS = {      # manifest beside sounds.json: its cues
+    "mount_sounds.json": 20,        # prod-mount-b
+    "creature_sounds.json": 86,     # creatures
+}
 
 _spec = importlib.util.spec_from_file_location("audio_audit_under_test", os.path.join(TOOL, "audio_audit.py"))
 aa = importlib.util.module_from_spec(_spec)
@@ -349,8 +353,8 @@ def test_real_repo_passes_strict(tmp_path):
     assert payload["summary"]["errors"] == 0
     assert payload["summary"]["warnings"] == 0
     assert payload["summary"]["existing_sounds"] == 146
-    # sounds.json's 146 plus the siblings on disk: mount_sounds.json (20, prod-mount-b), creature_sounds.json (86, creatures)
-    assert payload["summary"]["extra_sounds"] == 20 + 86
+    # sounds.json's 146 plus the siblings on disk; each lane pins its own number in SIBLINGS
+    assert payload["summary"]["extra_sounds"] == sum(SIBLINGS.values())
     assert payload["summary"]["existing_on_disk"] == 146 + payload["summary"]["extra_sounds"]
     assert payload["summary"]["missing_assets"] == 0
     assert payload["summary"]["orphan_assets"] == 0
@@ -373,8 +377,8 @@ def test_real_repo_without_requests_reports_existing_gaps(tmp_path):
     assert payload["summary"]["errors"] == 0
     assert payload["summary"]["warnings"] == 0
     assert payload["summary"]["existing_sounds"] == 146
-    # sounds.json's 146 plus the siblings on disk: mount_sounds.json (20, prod-mount-b), creature_sounds.json (86, creatures)
-    assert payload["summary"]["extra_sounds"] == 20 + 86
+    # sounds.json's 146 plus the siblings on disk; each lane pins its own number in SIBLINGS
+    assert payload["summary"]["extra_sounds"] == sum(SIBLINGS.values())
     assert payload["summary"]["existing_on_disk"] == 146 + payload["summary"]["extra_sounds"]
     assert payload["summary"]["requested_sounds"] == 0
     assert payload["coverage"]["weapon_phases"]["uncovered"] == 0
@@ -389,6 +393,13 @@ def test_real_repo_without_requests_reports_existing_gaps(tmp_path):
 
 
 # --------------------------------------------------------------------------- negative tests
+def test_each_sibling_manifest_has_its_pinned_number():
+    folder = os.path.join(REPO, "game", "audio")
+    have = {f: len(json.load(open(os.path.join(folder, f), encoding="utf-8"))["sounds"])
+            for f in os.listdir(folder) if f.endswith("_sounds.json")}
+    assert have == SIBLINGS
+
+
 def test_duplicate_name_in_requests_fails_e02(tmp_path):
     paths, _, req = make_fixture(tmp_path)
     req["sounds"].append(copy.deepcopy(req["sounds"][0]))

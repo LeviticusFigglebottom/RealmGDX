@@ -330,6 +330,7 @@ gate "op_lint tests"                                              pytest_suite t
 gate "op_lint check (no open operators in worker code)"           $PY -I -B tools/op_lint/op_lint.py
 gate "signal_fit tests"                                           pytest_suite tools/signal_fit/tests
 gate "signal_fit check (handlers fit their signals)"              $PY -I -B tools/signal_fit/signal_fit.py
+gate "audio_synth kit tests"                                        pytest_suite tools/audio_synth/tests
 gate "audio_bus_lint tests"                                         pytest_suite tools/audio_bus_lint/tests
 gate "audio_bus_lint check (buses only under the audio lock)"       $PY -I -B tools/audio_bus_lint/audio_bus_lint.py
 gate "datalint tests"                                             pytest_suite tools/datalint/tests
