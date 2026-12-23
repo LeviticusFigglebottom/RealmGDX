@@ -197,6 +197,7 @@ Array Chronicle::get_settlements() const {
         d["siege_progress"] = bool(d["besieged"]) ? (double)s.siege_progress / (double)chr::FX_ONE : 0.0;
         d["walls"] = (int64_t)s.walls; d["garrison"] = (int64_t)s.garrison;
         d["plague"] = chr::id_index(s.province) < w.provinces.size() && w.province(s.province).plague_until > w.tick;
+        d["road_danger"] = fxd(chr::outlaw_danger(w, s));      // 0..1, what the carters reckon with (§20.11)
         out.push_back(d);
     }
     return out;
