@@ -134,6 +134,7 @@ int main() {
         check(marched == 0, "floor.the_townsfolk_march_for_nobody_else");
     }
     // ---------------------------------------------------------------- [1] both hosts, held to dawn
+    const std::vector<u8> peace = ch.save_bytes();            // the evening before the decree, for [12]
     const Tick t_decl = w.tick;
     directive(ch, pid, fid, DIR_DECLARE_WAR, town);
     check(w.at_war(fid, enemy) && directive_war(w, fid, enemy), "declare.war_and_decree");
@@ -457,6 +458,26 @@ int main() {
             g3.load_bytes(eve2, kSchema, err);
             g2.run_until(m.tick + TICKS_PER_DAY, nullptr); g3.run_until(m.tick, nullptr); g3.run_until(m.tick + TICKS_PER_DAY, nullptr); g.run_until(m.tick + TICKS_PER_DAY, nullptr);
             check(g2.save_bytes() == g3.save_bytes() && g2.save_bytes() == g.save_bytes(), "league.save_and_load_the_same");
+        }
+    }
+    // ---------------------------------------------------------------- [12] a player's ruler does not die in a battle he never saw
+    {
+        Chronicle b(nullptr, 64); std::string err;
+        check(b.load_bytes(peace, kSchema, err), "commander.load", err);
+        World& m = b.world_mut();
+        m.person(pid).traits[T_BOLD] = 90; m.person(pid).birth_tick = m.tick - 30 * TICKS_PER_YEAR;   // the kind of ruler who rides in front
+        directive(b, pid, fid, DIR_DECLARE_WAR, town);
+        b.run_until(m.tick + 2, nullptr);
+        const EntityId ours = m.faction(fid).army, theirs = m.faction(enemy).army;
+        check(ours && theirs, "commander.both_hosts_stand");
+        if (ours && theirs) {
+            check(m.party(ours).leader != pid, "commander.an_officer_leads_the_host_of_a_player");
+            m.party(ours).leader = pid;                              // a host from an older save
+            const EntityId foe = m.party(theirs).leader;
+            Command c{ours, 0, OP_BATTLE, 0, theirs, {FX_ONE, FX_ONE, 0, 0}, 0, 0, 0, 0};       // both leaders draw the worst lot
+            apply_command(m, c, nullptr);
+            check((m.person(pid).flags & PF_ALIVE) && m.faction(fid).leader == pid, "commander.the_dice_do_not_kill_a_player");
+            check(!foe || !(m.person(foe).flags & PF_ALIVE), "commander.the_other_side's_captain_may_fall");
         }
     }
     std::printf("war_terms: %s (%d failures)\n", g_fails ? "FAILED" : "ok", g_fails);
