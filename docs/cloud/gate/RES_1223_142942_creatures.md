@@ -1,10 +1,20 @@
-# Result 1223_142942_creatures (part, 9 to come, 14:31 UTC, by GT3)
+# Result 1223_142942_creatures (part, 9 to come, 14:33 UTC, by GT3)
 - branch: claude/prod-roost-beast @ a9c881235; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-3 pass, 0 not; SCRIPT ERROR 0; leaks at exit: none
+**test_fauna_life 1972 of 1974:** the new warmth rows, "the warmth is the planner's own, 0.101 C off at most", where under 0.05 is wanted, in the frozen and in the warm world alike (one figure in both: a steady offset, not chance). The antelope has its body. A second run follows.
+
+3 pass, 1 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_beast_tracks | PASS | 2 | 0 | 3 |
 | test_beast_warns | PASS | 27 | 1.9 | 3 |
+| test_fauna_life | **red** | 121 | 2.6 | 2 |
 | test_hero_framing | PASS | 2 | 0 | 3 |
+
+test_fauna_life:
+```
+FAIL frozen: the warmth is the planner's own, 0.101 C off at most
+FAIL warm: the warmth is the planner's own, 0.101 C off at most
+FAUNA LIFE: FAILED (1972 passed, 2 failed)
+```
