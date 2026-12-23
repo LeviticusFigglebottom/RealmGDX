@@ -10,6 +10,8 @@ extends SceneTree
 ##        nothing (hour, purse, goods, windows, above or below ground)
 ##   KT6  the smithy and the barrow still answer where their words stand; below, the words for the way up stand at the stair and E takes it;
 ##        ten metres on there are no words and E does nothing
+##   KT7  standing still, the HUD asks the world ten times a second at most, not every frame
+##   KT8  the key asks anew before it acts, so the words are never those of a moment ago
 ##   godot --headless --path game --script res://scenes/valley/tests/test_key_as_told.gd   (exit = failures)
 
 var _p := 0
@@ -208,6 +210,25 @@ func _run() -> void:
 	await _key(KEY_E)
 	_ok("KT6b", w6.contains("Hollowbone Barrow") and below and w8 == "" and stayed and w7.ends_with("Climb back up") and not lv._in_dungeon,
 		"the stair goes down where it says so; below, the words for the way up stand at its foot and E takes it, and far from it there are none and E does nothing", "'%s' | '%s' | '%s', stayed %s" % [w6, w8, w7, stayed])
+
+	# The world is asked ten times a second, not every frame; the key asks for itself first.
+	await _clear()
+	await _stand(door + out * 2.4, door)
+	await create_timer(0.3).timeout
+	var n0 := lv.hud.asked
+	var f0 := Engine.get_process_frames()
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 2000:
+		await process_frame
+	var spent := (Time.get_ticks_msec() - t0) / 1000.0
+	var n1 := lv.hud.asked - n0
+	_ok("KT7", n1 >= 1 and n1 <= int(spent * 10.0) + 4 and _words().ends_with("Rest at the Tavern"), "standing still he costs ten askings a second at most, and the words stay",
+		"%d in %d frames, %.1f s, '%s'" % [n1, Engine.get_process_frames() - f0, spent, _words()])
+	lv.hud._apply_prompt("[E] Words of a moment ago")
+	lv.hud._ask_t = 0.0                    # no asking is due: only the key can set it right
+	lv.action_context_interact()
+	_ok("KT8", lv.hud.prompt_text().ends_with("Rest at the Tavern"), "the key asks the world itself before it acts: the words are those of the act", "'%s'" % lv.hud.prompt_text())
+	await _clear()
 
 	lv.prepare_for_teardown()
 	root.remove_child(lv)
