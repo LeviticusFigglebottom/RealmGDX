@@ -17,7 +17,7 @@ ValleyWaystoneStones: no clear ground for waystone_cathedral near (-92.0, 18.0)
 ValleyWaystoneStones: no clear ground for waystone_wayfarer near (-56.0, 4.0)
 ValleyWaystoneStones: no clear ground for waystone_physick near (100.0, 12.0)
 ```
-**Added 13:22 UTC: two more are missing, `flagon_kitchen` near (-16.5, -22.0) and `wandering_minstrel` near (-36.0, 9.5) (ValleyGroundedProps), and in the old save of test_home_land `hunters_blind` too.** 5bd352fb (batch 1) has none of these warnings, batch 4 (aaf29368, cef96a0f) still has all six.
+**Added 13:16 UTC: two more are missing, `flagon_kitchen` near (-16.5, -22.0) and `wandering_minstrel` near (-36.0, 9.5) (ValleyGroundedProps), and in the old save of test_home_land `hunters_blind` too.** 5bd352fb (batch 1) has none of these warnings, batch 4 (aaf29368, cef96a0f) still has all six.
 What is not placed cannot be used: no ferry, and those three stones are missing for travel. **test_z_belorgard_fit is red for this reason, in FIT7 only:** its planted row wants the spot at the ferry (-56.5, 27.5), where the ferry and the water compete for the key; on press11 `w_travel` still has `ferry_landing (-57.3, 28.9)`, here only the counting house. The rule that turns the spots down was not looked into beyond that; the ground there is the slopes' new one.
 
 **data_tools 92 of 99 gates on 31a91c20. The seven red gates have four causes, all small:**
