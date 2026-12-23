@@ -9,7 +9,7 @@ what, in which order, and why it sounds as long as it does. Mono, for the world,
 Two are played at a pitch the game works out, so that they end when the thing ends:
   tree_goes    made GOES_S long; the fall of a tree takes about 1.1 * sqrt(height) s, so pitch = GOES_S / that. A taller
                tree is then heard lower and slower, as it is.
-  tree_crash   1.25 for a sapling of 5 m to 0.8 for a tree of 20 m.
+  tree_crash   sqrt(10 / height): 1.41 for one of 5 m, 0.71 for one of 20 m; its second landing falls on the tree's own then.
 """
 from __future__ import annotations
 
@@ -96,25 +96,25 @@ def tree_goes(n, rng):
 
 def tree_crash(n, rng):
     """It comes down: the boughs strike first and break (a rush of cracks inside a fifth of a second), then the bole, whose
-    weight is the lowest sound of the deed; it jumps once on its boughs and lies down again half a second later; twigs and
+    weight is the lowest sound of the deed; it jumps once on its boughs and lies down again a quarter of a second later; twigs and
     leaves settle after it."""
     x = np.zeros(n)
     t = np.arange(n) / SR
     for _ in range(24):
         put(x, crack(rng.uniform(0.05, 0.6), rng), 0.22 * rng.uniform() ** 1.2, rng.uniform(0.12, 0.42))
     boom = np.sin(2 * math.pi * np.cumsum(33 + 46 * np.exp(-t / 0.07)) / SR) * np.exp(-t / 0.24) * (1 - np.exp(-t / 0.004))
-    b = int(0.07 * SR)
+    b = int(0.03 * SR)
     x[b:] += 1.25 * boom[:n - b]
-    put(x, tone(int(0.5 * SR), BOLE, rng, 0.8, 1.6), 0.07, 0.8)
+    put(x, tone(int(0.5 * SR), BOLE, rng, 0.8, 1.6), 0.03, 0.8)
     earth = g.sos_filter(g.colored_noise(n, "brown", rng), 50, 900, order=2)
     x += 0.5 * earth / np.max(np.abs(earth)) * np.exp(-t / 0.2) * (1 - np.exp(-t / 0.02))
-    at = 0.56 + rng.uniform(-0.03, 0.05)                               # the second landing
+    at = 0.31                                                          # the second landing, 0.28 s after the first at 10 m
     put(x, boom[: int(0.5 * SR)], at, 0.42)
-    put(x, tone(int(0.4 * SR), BOLE, rng, 0.9, 1.2), at, 0.3)
+    put(x, tone(int(0.4 * SR), BOLE, rng, 0.9, 1.2), at, 0.4)
     for _ in range(26):
         v = rng.uniform() ** 1.5
         put(x, crack(rng.uniform(0.02, 0.3), rng), at + 1.3 * v, 0.2 * (1 - 0.8 * v) * rng.uniform(0.3, 1))
-    env = np.interp(t, [0, 0.05, 0.3, 0.55, 0.62, 1.0, n / SR], [0, 1, 0.55, 0.35, 0.6, 0.25, 0])
+    env = np.interp(t, [0, 0.05, 0.2, 0.3, 0.37, 0.9, n / SR], [0, 1, 0.55, 0.4, 0.65, 0.25, 0])
     return x + leaves(n, rng, env) * 0.16, 0.5
 
 
@@ -172,17 +172,15 @@ def horse_bitten(n, rng):
 
 
 def horse_throws(n, rng):
-    """She rears and throws him: a grunt as the hindquarters take her weight, the scream at the top, saddle leather and
-    girth wrenched, and her forefeet strike the ground again, one after the other."""
+    """She throws him off and is away at once: a grunt as she bunches, the scream as she flings herself round, girth and
+    saddle leather wrenched, bit and buckle. No hoof is in it (her feet are the gait's own, HorseVoice) and no fall: he
+    strikes the ground at a time of his own (rider_thrown)."""
     x = np.zeros(n)
-    put(x, av._grunt(rng, 92, 0.26, 0.6), 0.0, 0.5)
-    put(x, squeal(rng, 0.82, 620, 1300, 470, 0.42), 0.14, 1.0)
-    put(x, ps.stick_slip(0.42, [(0, 45), (0.5, 120), (1, 60)], [420, 860, 1430], [0.006], rng), 0.18, 0.28)
-    for f in (0.22, 0.31):
-        put(x, ps.modes(0.12, [rng.uniform(2300, 3100), rng.uniform(3900, 5200)], [0.03, 0.015], rng), f, 0.07)      # bit and buckle
-    for at, a in ((1.08, 0.9), (1.17, 0.75)):
-        put(x, ps.thud(125, 52, 0.17, rng, 1.7, 0.35), at, a)
-        put(x, ps.burst(0.1, 300, 2600, 0.025, rng, 0.002, "pink"), at, 0.3)
+    put(x, av._grunt(rng, 92, 0.24, 0.6), 0.0, 0.6)
+    put(x, squeal(rng, 0.82, 620, 1300, 470, 0.42), 0.1, 1.0)
+    put(x, ps.stick_slip(0.42, [(0, 45), (0.5, 120), (1, 60)], [420, 860, 1430], [0.006], rng), 0.12, 0.3)
+    for f in (0.16, 0.25, 0.4):
+        put(x, ps.modes(0.12, [rng.uniform(2300, 3100), rng.uniform(3900, 5200)], [0.03, 0.015], rng), f, 0.08)
     return x, 0.1
 
 
@@ -354,13 +352,38 @@ def hand_key(n, rng):
 
 
 def hand_peg(n, rng):
-    """A wooden peg is pushed home in a board: it rubs, sticks, and goes in with a hollow knock."""
+    """A thing is hung on a wooden peg, or lifted off it: it rubs along the peg, catches, and knocks the board behind, which
+    is hollow."""
     x = np.zeros(n)
     m = int(0.15 * SR)
     put(x, groan((m + 0.5) / SR, [(0, 90), (1, 190)], [(f * 2.6, d * 0.5, a) for f, d, a in BEAM], rng, 0.4)[:m] * ramp(m, (0, 0.2), (1, 1)), 0.0, 0.3)
     put(x, ps.modes(0.2, [rng.uniform(370, 430), 910, 1620, 2700], [0.032, 0.02, 0.011, 0.006], rng), 0.15, 0.9)
     put(x, ps.thud(180, 110, 0.06, rng, 1.4, 0.1), 0.15, 0.45)
     return x, 0.06
+
+
+def hand_pipe(n, rng):
+    """A great organ pipe that speaks once: the wind chiffs at its lip, the tone stands in a tenth of a second and falls as
+    the wind goes. Stopped, so its odd partials are strong. The game pitches it from 0.6 to 1.7, as it does the bell: made at
+    294 Hz it stays between 176 and 500 Hz, its partials under 5 kHz."""
+    t = np.arange(n) / SR
+    f = 294 * (1 + 0.003 * np.sin(2 * math.pi * 4.6 * t)) * (1 - 0.012 * np.clip((t - 1.1) / 0.5, 0, 1) ** 2)
+    p = 2 * math.pi * np.cumsum(f) / SR
+    tone_ = sum(a * np.sin(i * p + 0.4 * i) * (1 - np.exp(-t / (0.035 + 0.05 / i))) for i, a in ((1, 1.0), (2, 0.22), (3, 0.42), (4, 0.1), (5, 0.18), (7, 0.08), (9, 0.04)))
+    wind = breath(n, rng, 250, 2600)
+    chiff = breath(n, rng, 700, 3800) * np.exp(-t / 0.035)
+    return tone_ * ramp(n, (0, 1), (0.6, 0.9), (1, 0)) + 0.35 * wind * ramp(n, (0, 1), (0.7, 0.8), (1, 0.2)) + 0.9 * chiff, 0.3
+
+
+def hand_glass(n, rng):
+    """A drinking glass struck at the rim. Pitched as the bell is, 0.6 to 1.7: thin, its first tone at 1050 Hz, dying by
+    itself inside a second."""
+    x = ps.modes(n / SR, [1050, 2440, 4310, 6550], [0.34, 0.2, 0.1, 0.05], rng, [1.0, 0.5, 0.28, 0.12], 0.003)
+    y = np.zeros(n)
+    put(y, x, 0.0, 1.0)
+    put(y, ps.modes(n / SR, [1053.5, 2447], [0.32, 0.18], rng, [0.4, 0.2], 0.0), 0.0, 0.4)                    # not quite round: it beats
+    put(y, ps.burst(0.01, 2500, 9000, 0.0015, rng), 0.0, 0.18)
+    return y, 0.2
 
 
 def hand_needle(n, rng):
@@ -476,7 +499,7 @@ CUES = {
     "tree_trim": (tree_trim, 2.3, -19.0, "matter", "Four strokes and a length of a lying trunk drops off and rolls once"),
     **several("bite_hide", 2, (bite_hide, 0.32, -19.0, "combat", "Teeth close on a horse's hide and are torn off it")),
     **several("horse_bitten", 2, (horse_bitten, 0.8, -17.0, "actor", "A bitten horse squeals short and blows")),
-    "horse_throws": (horse_throws, 1.4, -15.0, "actor", "A horse rears, screams and comes down on her forefeet"),
+    "horse_throws": (horse_throws, 1.0, -15.0, "actor", "A horse bunches, screams and flings her rider off, saddle leather wrenched"),
     "rider_thrown": (rider_thrown, 0.6, -17.0, "actor", "A man in his gear is thrown on the ground and loses his breath"),
     "horse_bolts": (horse_bolts, 1.3, -18.0, "actor", "A frightened horse runs: three hard breaths and a cry"),
     **several("shove_board", 2, (shove_board, 0.45, -16.0, "combat", "A shield's face is driven against a man")),
@@ -489,7 +512,9 @@ CUES = {
     **several("hand_wheel", 2, (hand_wheel, 1.0, -21.0, "dungeon", "An iron wheel is turned, five teeth of its pawl go by")),
     **several("hand_lever", 2, (hand_lever, 0.75, -19.0, "dungeon", "An iron lever is thrown over and strikes its rest")),
     "hand_key": (hand_key, 0.55, -25.0, "dungeon", "A key is taken from its nail"),
-    **several("hand_peg", 2, (hand_peg, 0.35, -22.0, "dungeon", "A wooden peg is pushed home in a board")),
+    **several("hand_peg", 2, (hand_peg, 0.35, -22.0, "dungeon", "A thing is hung on a wooden peg and knocks the board")),
+    "hand_pipe": (hand_pipe, 1.6, -20.0, "dungeon", "One great organ pipe speaks, made to be pitched from 0.6 to 1.7"),
+    "hand_glass": (hand_glass, 1.2, -24.0, "dungeon", "A drinking glass rings, made to be pitched from 0.6 to 1.7"),
     "hand_needle": (hand_needle, 0.8, -26.0, "dungeon", "A brass hand climbs seven teeth and stays"),
     **several("hand_strain", 2, (hand_strain, 0.6, -17.0, "dungeon", "A blow at an old bolt, rust runs down")),
     **several("rung_wood", 4, (rung_wood, 0.34, -26.0, "actor", "A hand and a sole on a wooden rung")),
