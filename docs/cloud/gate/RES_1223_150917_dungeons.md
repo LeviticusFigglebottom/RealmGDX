@@ -1,4 +1,4 @@
-# Result 1223_150917_dungeons (part, 3 to come, 17:25 UTC, by GT8)
+# Result 1223_150917_dungeons (final, 17:28 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@8ecc7f9d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -32,6 +32,9 @@
 | near_things | 0 | 64 | 0 | 0 |
 | near_things_plant_tube | 1 | 71 | 0 | 0 |
 | op_lint | 0 | 82 | 0 | 0 |
+| play_2seeds_a | 0 | 435 | 0 | 0 |
+| play_2seeds_b | 0 | 388 | 0 | 0 |
+| test_db_bots | 0 | 571 | 0 | 0 |
 | test_site_presets | 0 | 315 | 0 | 0 |
 | test_site_puzzles | 0 | 109 | 0 | 0 |
 | test_tight_camera | 0 | 65 | 0 | 0 |
@@ -281,6 +284,21 @@ SUMMARY: 3/4 PASS, 1 FAIL
 
 **op_lint** (rc=0, 82 s)
 ```
+```
+
+**play_2seeds_a** (rc=0, 435 s)
+```
+SUMMARY: 15/15 PASS, 0 FAIL
+```
+
+**play_2seeds_b** (rc=0, 388 s)
+```
+SUMMARY: 14/14 PASS, 0 FAIL
+```
+
+**test_db_bots** (rc=0, 571 s)
+```
+SUMMARY: 21/21 PASS, 0 FAIL (531379 ms)
 ```
 
 **test_site_presets** (rc=0, 315 s)
