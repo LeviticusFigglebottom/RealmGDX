@@ -20,6 +20,7 @@ var slot := 1
 var frames_below := 0
 var last_progress := 0
 var _doing := ""
+var _let_be: Dictionary = {}       # foe id -> frames_below until which he leaves it (he cannot get at it)
 var out := {fights = 0, falls = 0, killed_by = [], found = [], no_words = 0, step_fallbacks = 0, lost_s = 0.0, prompts = {}, puzzles_seen = 0, secrets = 0,
 	drinks = 0, swings = 0, guards = 0, way_out = false, out_by_mouth = false, moment = "", toasts = 0, ended = ""}
 
@@ -390,7 +391,7 @@ func _use(id: String, kind: String) -> void:
 
 func _near_foe(r: float) -> bool:
 	for f: Dictionary in p.foes():
-		if bool(f.get("aggro", false)) and (f.pos as Vector3).distance_to(_me()) < r:
+		if bool(f.get("aggro", false)) and (f.pos as Vector3).distance_to(_me()) < r and frames_below >= int(_let_be.get(String(f.id), 0)):
 			return true
 	return false
 
@@ -419,6 +420,7 @@ func _fight() -> bool:
 	var guard := false
 	var quiet := 0
 	var start := frames_below
+	var swings0 := int(out.swings)
 	var last_foe := ""
 	var tried_drink := 0
 	var near_best := INF
@@ -430,7 +432,7 @@ func _fight() -> bool:
 		var td := INF
 		var threat := {}
 		for f: Dictionary in p.foes():
-			if not bool(f.get("aggro", false)):
+			if not bool(f.get("aggro", false)) or frames_below < int(_let_be.get(String(f.id), 0)):
 				continue
 			var d := (f.feet as Vector3).distance_to(a.global_position)
 			if d < td:
@@ -509,6 +511,7 @@ func _fight() -> bool:
 				var g := bot._key_of(tgt.feet as Vector3)
 				if not (fl.dist as Dictionary).has(g):
 					out["out_of_reach"] = int(out.get("out_of_reach", 0)) + 1
+					_let_be[String(tgt.id)] = frames_below + 1800
 					break                                   # nobody he can get at: on with the place
 				var path: Array = bot._path_to(fl, g)
 				for i in range(3, mini(path.size(), 13), 3):
@@ -528,6 +531,10 @@ func _fight() -> bool:
 			await _step(10)
 	Input.action_release(&"move_forward")
 	Input.action_release(&"block")
+	if int(out.swings) == swings0 and frames_below - start > 300:      # five seconds without a blow: he lets them be
+		for f: Dictionary in p.foes():
+			if (f.pos as Vector3).distance_to(_me()) < 14.0:
+				_let_be[String(f.id)] = frames_below + 1800
 	if a.downed_t >= 0.0 or int(p.v.get(&"_defeat_seq")) != defeats:
 		out.falls = int(out.falls) + 1
 		(out.killed_by as Array).append(last_foe)

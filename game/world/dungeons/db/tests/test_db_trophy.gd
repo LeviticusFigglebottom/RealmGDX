@@ -61,6 +61,7 @@ func _live(w: DelveBotWorld) -> DbBossLive:
 
 func _strike_down(live: DbBossLive) -> Dictionary:
 	var rec := live.boss_rec()
+	live.met = true                       # whoever strikes him down has stood in his room (from outside he is not felled: DD7)
 	for _i in 200:
 		if not bool(rec.alive):
 			break
