@@ -177,7 +177,7 @@ static func from_record(rec: Dictionary, chron: Dictionary = {}) -> Dictionary:
 		"crises": crises, "buildings": bs, "places": [], "centre": rec.get("pos", Vector2.ZERO) if rec.get("pos", null) is Vector2 else Vector2.ZERO}
 
 
-## Why `town` has no `kid` ("" when it may have one): "tier", "wealth", "trade", "fact:<f>", "rare", "unknown". The
+## Why `town` has no `kid` ("" when it may have one): "tier", "house" (it needs its own, and none stands), "wealth", "trade", "fact:<f>", "rare", "unknown". The
 ## same order as TownModel.may_have, for the report and for tests.
 static func why_not(seed: int, town: Dictionary, kid: String) -> String:
 	var k := TownCatalog.kind(kid)
@@ -187,6 +187,8 @@ static func why_not(seed: int, town: Dictionary, kid: String) -> String:
 		return "tier"
 	if TownModel.built_for(town, kid):
 		return ""
+	if not bool(k.get("frontage", true)) and not TownModel._has_house(town, kid):
+		return "house"
 	var nd: Dictionary = k.get("needs", {}) as Dictionary
 	if int(town.get("wealth", 1)) < int(nd.get("wealth_min", 0)):
 		return "wealth"

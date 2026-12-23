@@ -76,7 +76,50 @@ static func plan_town(seed: int, town: Dictionary) -> Array:
 			used_b[String(pick.get("id", ""))] = true
 			out.append(_make(seed, town, kid, out.size(), String(pick.get("id", "")), pick.get("pos", Vector3.ZERO)))
 			have[kid] = true
+	if bool(town.get("own_people", false)):
+		_keep_the_rest(seed, town, bs, used_b, have, out)
 	return out
+
+
+## Whether a building of any of the kind's types stands in `town`: a kind that takes no shop front needs one.
+static func _has_house(town: Dictionary, id: String) -> bool:
+	var types: Array = TownCatalog.kind(id).get("types", []) as Array
+	for b: Dictionary in (town.get("buildings", []) as Array):
+		if String(b.get("type", "")) in types:
+			return true
+	return false
+
+
+## No house of a trade stands dark in a generated town (INBOX 19:10 ET item 2), whatever the tier's cap: each workplace
+## still free goes to a kind the town has not yet, else to a second of a kind it has (`second_houses`: kinds with no
+## record of their own per town), by its type. What is left has a type no kind names.
+static func _keep_the_rest(seed: int, town: Dictionary, bs: Array, used_b: Dictionary, have: Dictionary, out: Array) -> void:
+	var top := TownCatalog.top()
+	var roles: Array = top.get("work_roles", []) as Array
+	var seconds: Array = top.get("second_houses", []) as Array
+	var ti := TownCatalog.tier_index(String(town.get("tier", "village")))
+	var count: Dictionary = {}
+	for b_v: Variant in bs:
+		var b: Dictionary = b_v
+		if used_b.has(String(b.get("id", ""))) or not (String(b.get("role", "")) in roles):
+			continue
+		var pick := ""
+		for want_new: bool in [true, false]:
+			for kid: String in TownCatalog.kind_ids():
+				if pick != "" or have.has(kid) == want_new or (not want_new and not (kid in seconds)):
+					continue
+				var types: Array = TownCatalog.kind(kid).get("types", []) as Array
+				# Too small a place for the trade, unless the house was raised for it (the kind's first-named type).
+				if want_new and ti < TownCatalog.tier_index(String(TownCatalog.kind(kid).get("tier_min", "hamlet"))) and String(b.get("type", "")) != String(types[0]):
+					continue
+				if String(b.get("type", "")) in types:
+					pick = kid
+		if pick == "":
+			continue
+		used_b[String(b.get("id", ""))] = true
+		count[pick] = int(count.get(pick, 1 if have.has(pick) else 0)) + 1
+		have[pick] = true
+		out.append(_make(seed, town, pick, out.size(), String(b.get("id", "")), b.get("pos", Vector3.ZERO), int(count[pick]), out))
 
 
 ## Allowed kinds beyond the cap: the always-kinds first, the rest by their place in kinds_order plus a seeded lot per
@@ -164,6 +207,8 @@ static func may_have(seed: int, town: Dictionary, id: String) -> bool:
 		return false
 	if built_for(town, id):
 		return true
+	if not bool(k.get("frontage", true)) and not _has_house(town, id):
+		return false
 	var nd: Dictionary = k.get("needs", {}) as Dictionary
 	if int(town.get("wealth", 1)) < int(nd.get("wealth_min", 0)):
 		return false
@@ -191,10 +236,12 @@ static func may_have(seed: int, town: Dictionary, id: String) -> bool:
 	return true
 
 
-static func _make(seed: int, town: Dictionary, kid: String, index: int, building_id: String, pos: Variant) -> Dictionary:
+## The business of kind `kid` in a building. `nth` 2 and up: the town's second house of that trade, with its own id, people
+## and a name none of `others` has.
+static func _make(seed: int, town: Dictionary, kid: String, index: int, building_id: String, pos: Variant, nth := 1, others: Array = []) -> Dictionary:
 	var k := TownCatalog.kind(kid)
 	var ent := int(town.get("entity", 0))
-	var key := TownCatalog.kind_ids().find(kid) + 1
+	var key := TownCatalog.kind_ids().find(kid) + 1 + (nth - 1) * 1000
 	var names := _names_pool()
 	var fam := String(RealmRng.pick_from(names[1], seed, ent, RealmRng.STREAM_TWN_LIFE, key, 0))
 	# A generated town's own people (`own_people`): the folk the settlement's cast puts in this building keep it, by
@@ -231,8 +278,14 @@ static func _make(seed: int, town: Dictionary, kid: String, index: int, building
 	var forms: Array = (k.get("words", {}) as Dictionary).get("names", ["{owner}"]) as Array
 	var form := String(RealmRng.pick_from(forms, seed, ent, RealmRng.STREAM_TWN_LIFE, key, 3))
 	var nm := fill(form, {"owner": fam, "town": String(town.get("name", ""))})
+	if nth > 1:
+		var first := maxi(0, forms.find(form))
+		for i in forms.size():
+			nm = fill(String(forms[(first + i) % forms.size()]), {"owner": fam, "town": String(town.get("name", ""))})
+			if not others.any(func(o: Dictionary) -> bool: return String(o["name"]) == nm):
+				break
 	var why := fill(String(k.get("why", "")), {"town": String(town.get("name", ""))})
-	return {"bid": "%s:%s" % [String(town.get("sid", "")), kid], "kind": kid, "sid": String(town.get("sid", "")), "index": index,
+	return {"bid": "%s:%s" % [String(town.get("sid", "")), kid] + (":%d" % nth if nth > 1 else ""), "kind": kid, "sid": String(town.get("sid", "")), "index": index,
 		"name": nm, "keeper": keeper, "staff": staff, "wealth": clampi(int(town.get("wealth", 1)), 0, 3),
 		"culture": String(town.get("culture", "")), "family": String(town.get("family", "")), "building_id": building_id,
 		"pos": pos if pos is Vector3 else Vector3.ZERO, "why": why, "town": String(town.get("name", ""))}

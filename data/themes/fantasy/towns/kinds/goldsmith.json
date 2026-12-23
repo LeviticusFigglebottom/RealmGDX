@@ -1,0 +1,342 @@
+{
+ "id": "goldsmith",
+ "doc": "A barred window, a small fire and a loupe: the finest work in town is done in its smallest shop.",
+ "types": [
+  "goldsmith"
+ ],
+ "frontage": false,
+ "tier_min": "town",
+ "rarity": 0.0,
+ "needs": {},
+ "why": "What {town} saves, it wears, and it was made here.",
+ "words": {
+  "noun": "goldsmith's shop",
+  "verb": "Ring at",
+  "names": [
+   "{owner}'s Loupe",
+   "The Barred Window",
+   "The Small Fire",
+   "The Bright Shaving"
+  ],
+  "greet": [
+   "\"Hands where I can admire them, please.\"",
+   "\"I sweep the floor twice a day. You would too, with my floor.\"",
+   "\"For a sweetheart, a saint or a debt? They're priced differently.\""
+  ],
+  "crisis": {
+   "siege": "\"I'm buying. People find they would rather have bread.\"",
+   "famine": "\"A ring for a loaf. I don't like it either.\"",
+   "fire": "\"It doesn't burn. It runs. I've dug it out of ash before.\"",
+   "plague": "\"They bring me the rings. I boil them first.\"",
+   "war": "\"Buried, mostly. Not mine. Everybody's.\"",
+   "unrest": "\"The bars are new. The other bars are behind them.\""
+  }
+ },
+ "staff": [
+  {
+   "role": "goldsmith",
+   "shift": "day",
+   "n": 1
+  },
+  {
+   "role": "apprentice",
+   "shift": "day",
+   "n": [
+    1,
+    2
+   ]
+  }
+ ],
+ "hours": {
+  "open": 9,
+  "close": 17
+ },
+ "stock": [
+  {
+   "id": "plain_ring",
+   "words": "a plain silver ring",
+   "price": 28,
+   "qty": [
+    1,
+    5
+   ],
+   "use": {
+    "good": [
+     "luxury",
+     1
+    ]
+   }
+  },
+  {
+   "id": "name_token",
+   "words": "a token stamped with your name",
+   "price": 9,
+   "qty": [
+    2,
+    6
+   ],
+   "use": {
+    "keep": "name_token"
+   }
+  },
+  {
+   "id": "clasp",
+   "words": "a cloak clasp shaped like two hands",
+   "price": 22,
+   "qty": [
+    1,
+    4
+   ],
+   "use": {
+    "good": [
+     "luxury",
+     1
+    ]
+   }
+  },
+  {
+   "id": "saint_medal",
+   "words": "a saint's medal on a cord",
+   "price": 12,
+   "qty": [
+    2,
+    7
+   ],
+   "use": {
+    "buff": {
+     "id": "blessed",
+     "label": "A medal at the neck",
+     "hours": 48
+    }
+   }
+  }
+ ],
+ "buys": [
+  "luxury",
+  "iron"
+ ],
+ "buy_bp": 9000,
+ "till": [
+  220,
+  480,
+  950,
+  1800
+ ],
+ "acts": [
+  {
+   "id": "true_or_gilt",
+   "label": "Tell the gold from the gilt (4 copper)",
+   "hint": "Five rings on black cloth. One of them is worth the other four, and the shop.",
+   "cost": 4,
+   "chance": {
+    "p": 0.33,
+    "win": [
+     {
+      "coin": 13
+     },
+     {
+      "fame": 1
+     }
+    ],
+    "lose": [],
+    "win_text": "You breathe on each. One does not mind. \"Well,\" says the goldsmith. \"Well!\"",
+    "lose_text": "\"Brass. Very good brass. My father wore it for a week before he knew.\""
+   }
+  },
+  {
+   "id": "sweep_shop",
+   "label": "Sweep the shop, and turn out your pockets after",
+   "hint": "What is in the dustpan is worth more than the broom, you, and the lane.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.7,
+    "friend_bp": 20,
+    "win": [
+     {
+      "coin": 11
+     },
+     {
+      "friend": 5
+     }
+    ],
+    "lose": [
+     {
+      "coin": 4
+     }
+    ],
+    "win_text": "The goldsmith burns the sweepings in a dish. A bead of gold the size of a lentil. \"Honest hands.\"",
+    "lose_text": "\"There was more yesterday,\" says the goldsmith, and lets it hang there."
+   }
+  },
+  {
+   "id": "set_stone",
+   "label": "Set a stone under the glass",
+   "hint": "It is the size of a flea. It has six edges, and it would like to be anywhere else.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.35,
+    "win": [
+     {
+      "coin": 16
+     },
+     {
+      "friend": 4
+     },
+     {
+      "fame": 2
+     }
+    ],
+    "lose": [
+     {
+      "coin": -3
+     },
+     {
+      "friend": -1
+     }
+    ],
+    "win_text": "The claws close. It winks at you, once, and stays.",
+    "lose_text": "It pings off the wall. The whole shop gets down on its hands and knees."
+   }
+  }
+ ],
+ "thief": {
+  "id": "palm_ring",
+  "label": "Try on a ring and forget to take it off",
+  "hint": "The apprentice blinks. That is all you have.",
+  "chance": {
+   "p": 0.28,
+   "friend_bp": 0,
+   "busy_bp": 1200,
+   "win": [
+    {
+     "good": [
+      "luxury",
+      1
+     ]
+    }
+   ],
+   "lose": [
+    {
+     "friend": -50
+    },
+    {
+     "law": "Theft"
+    },
+    {
+     "fame": -3
+    }
+   ],
+   "win_text": "It fits. That is the worst of it.",
+   "lose_text": "\"It suits you,\" says the goldsmith. The door has locked itself."
+  }
+ },
+ "lord": {
+  "id": "seal_ring",
+  "label": "Order your seal cut, on account",
+  "hint": "The account is a long one.",
+  "effects": [
+   {
+    "good": [
+     "luxury",
+     1
+    ]
+   },
+   {
+    "till_take": 0.1
+   },
+   {
+    "friend": -10
+   },
+   {
+    "standing": "Threaten"
+   }
+  ],
+  "text": "It goes in the book under your other seals, and is not blotted.",
+  "rank_min": 3,
+  "once_per_day": true
+ },
+ "friend": {
+  "id": "back_drawer",
+  "label": "Ask what is in the back drawer",
+  "hint": "Pledges nobody came for.",
+  "effects": [
+   {
+    "good": [
+     "luxury",
+     1
+    ]
+   },
+   {
+    "rumour": true
+   }
+  ],
+  "text": "\"She said she would be back by the feast. That was eleven feasts ago. You have it.\"",
+  "min_friend": 50,
+  "once_per_day": true
+ },
+ "wealth": [
+  {
+   "price_bp": 9000,
+   "stock_bp": 7500,
+   "add": []
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 11500,
+   "stock_bp": 11500
+  },
+  {
+   "price_bp": 13000,
+   "stock_bp": 12500,
+   "add": [
+    {
+     "id": "reliquary",
+     "words": "a little silver house for a saint's tooth",
+     "price": 140,
+     "qty": [
+      1,
+      2
+     ],
+     "use": {
+      "good": [
+       "luxury",
+       4
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "culture": {},
+ "crisis": {
+  "siege": {
+   "price_bp": 15000,
+   "stock_bp": 5000
+  },
+  "famine": {
+   "price_bp": 11000
+  },
+  "fire": {
+   "stock_bp": 5000
+  },
+  "plague": {
+   "hours": {
+    "open": 9,
+    "close": 14
+   }
+  },
+  "war": {
+   "price_bp": 12500,
+   "stock_bp": 7000
+  },
+  "unrest": {
+   "hours": {
+    "open": 9,
+    "close": 15
+   }
+  }
+ }
+}

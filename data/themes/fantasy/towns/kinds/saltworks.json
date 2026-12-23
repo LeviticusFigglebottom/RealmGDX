@@ -1,0 +1,330 @@
+{
+ "id": "saltworks",
+ "doc": "Shallow pans, slow fires and white hands: the sea or the spring goes in, and what keeps a winter's meat comes out.",
+ "types": [
+  "salt_works"
+ ],
+ "frontage": false,
+ "tier_min": "hamlet",
+ "rarity": 0.0,
+ "needs": {},
+ "why": "No meat keeps through the winter in {town} without what is made here.",
+ "words": {
+  "noun": "saltworks",
+  "verb": "Go into",
+  "names": [
+   "The White Pans",
+   "{owner}'s Pans",
+   "The Slow Fire"
+  ],
+  "greet": [
+   "\"Lick your lips. That's an hour's work, that is.\"",
+   "\"The meat you eat in the cold moon starts here.\"",
+   "\"Don't stir it. Everybody wants to stir it.\""
+  ],
+  "crisis": {
+   "siege": "\"Salt we have. It's something to put it on we lack.\"",
+   "famine": "\"Nobody salts what they haven't got.\"",
+   "fire": "\"My fires are the only ones in town that are where they should be.\"",
+   "plague": "\"They're scrubbing doorsteps with it. It can't hurt.\"",
+   "war": "\"The army eats out of barrels, and barrels eat salt.\"",
+   "unrest": "\"Tax man's not been round. Even he isn't that brave.\""
+  }
+ },
+ "staff": [
+  {
+   "role": "salter",
+   "shift": "day",
+   "n": 1
+  },
+  {
+   "role": "raker",
+   "shift": "day",
+   "n": [
+    1,
+    2
+   ]
+  }
+ ],
+ "hours": {
+  "open": 5,
+  "close": 18
+ },
+ "stock": [
+  {
+   "id": "salt_bag",
+   "words": "a bag of grey salt",
+   "price": 4,
+   "qty": [
+    6,
+    16
+   ],
+   "use": {
+    "keep": "salt"
+   }
+  },
+  {
+   "id": "salt_pork",
+   "words": "a side of salted meat",
+   "price": 12,
+   "qty": [
+    3,
+    9
+   ],
+   "use": {
+    "good": [
+     "meat_fish",
+     1
+    ]
+   }
+  },
+  {
+   "id": "white_salt",
+   "words": "a jar of white salt, first skimming",
+   "price": 14,
+   "qty": [
+    1,
+    5
+   ],
+   "use": {
+    "good": [
+     "luxury",
+     1
+    ]
+   }
+  },
+  {
+   "id": "brine_egg",
+   "words": "an egg boiled in the pan",
+   "price": 1,
+   "qty": [
+    6,
+    14
+   ],
+   "use": {
+    "eat": {
+     "nutrition": 15.0
+    }
+   }
+  }
+ ],
+ "buys": [
+  "meat_fish",
+  "timber"
+ ],
+ "buy_bp": 9000,
+ "till": [
+  80,
+  170,
+  330,
+  600
+ ],
+ "acts": [
+  {
+   "id": "rake_pans",
+   "label": "Rake the pans",
+   "hint": "Long strokes, never touching the bottom. It looks easy from the wall.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.65,
+    "friend_bp": 20,
+    "win": [
+     {
+      "coin": 9
+     },
+     {
+      "friend": 4
+     },
+     {
+      "tire": 50.0
+     }
+    ],
+    "lose": [
+     {
+      "coin": 3
+     },
+     {
+      "tire": 50.0
+     }
+    ],
+    "win_text": "It comes up in a clean white line. \"Look at that. You've drawn the tide.\"",
+    "lose_text": "Grey. You touched the bottom. \"Cattle will lick it,\" says the salter, kindly."
+   }
+  },
+  {
+   "id": "taste_brine",
+   "label": "Guess the brine by taste (2 copper)",
+   "hint": "Is it ready? A salter knows by the tongue. So could you, once.",
+   "cost": 2,
+   "chance": {
+    "p": 0.4,
+    "win": [
+     {
+      "coin": 7
+     },
+     {
+      "fame": 1
+     }
+    ],
+    "lose": [
+     {
+      "tire": 10.0
+     }
+    ],
+    "win_text": "\"An hour yet.\" An hour later the salter nods, and pays.",
+    "lose_text": "You say it is ready. It is not ready. You drink a great deal of water."
+   }
+  },
+  {
+   "id": "salt_ring",
+   "label": "Walk the salt ring for luck",
+   "hint": "Three times round the oldest pan, the way the sun goes. Fishers do it before the winter boats.",
+   "cost": 1,
+   "once_per_day": true,
+   "effects": [
+    {
+     "buff": {
+      "id": "road_blessed",
+      "label": "Salted for luck",
+      "hours": 24
+     }
+    },
+    {
+     "friend": 1
+    }
+   ],
+   "text": "Three times round. A pinch goes over each shoulder, and one in your purse."
+  }
+ ],
+ "thief": {
+  "id": "fill_pockets",
+  "label": "Fill your pockets with the first skimming",
+  "hint": "White on white. Who would see?",
+  "chance": {
+   "p": 0.5,
+   "friend_bp": 0,
+   "busy_bp": 1200,
+   "win": [
+    {
+     "good": [
+      "luxury",
+      1
+     ]
+    }
+   ],
+   "lose": [
+    {
+     "friend": -50
+    },
+    {
+     "law": "Theft"
+    },
+    {
+     "fame": -3
+    }
+   ],
+   "win_text": "Your pockets crunch all the way to the gate.",
+   "lose_text": "White footprints. All the way to you."
+  }
+ },
+ "lord": {
+  "id": "salt_tax",
+  "label": "Collect the salt tax",
+  "hint": "Everybody hates it. Everybody needs salt.",
+  "effects": [
+   {
+    "till_take": 0.35
+   },
+   {
+    "friend": -14
+   },
+   {
+    "standing": "Threaten"
+   }
+  ],
+  "text": "The salter pays in silence, and the rakers stop raking to watch you count.",
+  "rank_min": 3,
+  "once_per_day": true
+ },
+ "friend": {
+  "id": "flower_of_salt",
+  "label": "Ask for the flower of the pan",
+  "hint": "The thin crust that forms at dawn when there is no wind.",
+  "effects": [
+   {
+    "good": [
+     "luxury",
+     1
+    ]
+   }
+  ],
+  "text": "\"There's a spoonful a day. This is today's.\"",
+  "min_friend": 50,
+  "once_per_day": true
+ },
+ "wealth": [
+  {
+   "price_bp": 9000,
+   "stock_bp": 7500,
+   "add": []
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 11500,
+   "stock_bp": 11500
+  },
+  {
+   "price_bp": 13000,
+   "stock_bp": 12500,
+   "add": [
+    {
+     "id": "rose_salt",
+     "words": "a box of rose-red salt from the old spring",
+     "price": 30,
+     "qty": [
+      1,
+      3
+     ],
+     "use": {
+      "good": [
+       "luxury",
+       2
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "culture": {},
+ "crisis": {
+  "siege": {
+   "price_bp": 15000,
+   "stock_bp": 5000
+  },
+  "famine": {
+   "price_bp": 11000
+  },
+  "fire": {
+   "stock_bp": 5000
+  },
+  "plague": {
+   "hours": {
+    "open": 9,
+    "close": 14
+   }
+  },
+  "war": {
+   "price_bp": 12500,
+   "stock_bp": 7000
+  },
+  "unrest": {
+   "hours": {
+    "open": 9,
+    "close": 15
+   }
+  }
+ }
+}

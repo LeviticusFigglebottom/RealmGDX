@@ -1,0 +1,317 @@
+{
+ "id": "potter",
+ "doc": "A wheel, a shelf of drying bowls and a kiln that decides for itself.",
+ "types": [
+  "pottery",
+  "kiln_works"
+ ],
+ "frontage": false,
+ "tier_min": "hamlet",
+ "rarity": 0.0,
+ "needs": {},
+ "why": "Everybody in {town} eats from something, and it was made here.",
+ "words": {
+  "noun": "pottery",
+  "verb": "Step into",
+  "names": [
+   "{owner}'s Wheel",
+   "The Red Kiln",
+   "The Thumbprint",
+   "The Cracked Jug"
+  ],
+  "greet": [
+   "\"Don't touch the top shelf. It's still making up its mind.\"",
+   "\"I make them all the same. The fire makes them different.\"",
+   "\"Sit. Put your foot on the wheel. Everybody wants to, so let's get it over with.\""
+  ],
+  "crisis": {
+   "siege": "\"Fire pots. They want them thin, so that they break.\"",
+   "famine": "\"Bowls I have. It's a poor joke, isn't it?\"",
+   "fire": "\"My kiln's the one fire in town nobody minds.\"",
+   "plague": "\"One cup each, and smash it after. I've never been so busy, or liked it less.\"",
+   "war": "\"Clay's cheap. Hands are gone.\"",
+   "unrest": "\"They throw them. I should be flattered.\""
+  }
+ },
+ "staff": [
+  {
+   "role": "potter",
+   "shift": "day",
+   "n": 1
+  },
+  {
+   "role": "kiln boy",
+   "shift": "day",
+   "n": [
+    0,
+    2
+   ]
+  }
+ ],
+ "hours": {
+  "open": 7,
+  "close": 18
+ },
+ "stock": [
+  {
+   "id": "plain_bowl",
+   "words": "a plain bowl",
+   "price": 2,
+   "qty": [
+    8,
+    20
+   ],
+   "use": {
+    "keep": "bowl"
+   }
+  },
+  {
+   "id": "lidded_jar",
+   "words": "a lidded jar that seals",
+   "price": 5,
+   "qty": [
+    4,
+    12
+   ],
+   "use": {
+    "keep": "jar"
+   }
+  },
+  {
+   "id": "clay_whistle",
+   "words": "a clay whistle shaped like a wren",
+   "price": 3,
+   "qty": [
+    2,
+    8
+   ],
+   "use": {
+    "keep": "whistle"
+   }
+  },
+  {
+   "id": "glazed_jug",
+   "words": "a jug glazed blue-green",
+   "price": 11,
+   "qty": [
+    2,
+    6
+   ],
+   "use": {
+    "good": [
+     "luxury",
+     1
+    ]
+   }
+  }
+ ],
+ "buys": [
+  "timber",
+  "grain"
+ ],
+ "buy_bp": 9000,
+ "till": [
+  50,
+  110,
+  220,
+  400
+ ],
+ "acts": [
+  {
+   "id": "throw_pot",
+   "label": "Throw a pot on the wheel (2 copper for the clay)",
+   "hint": "It rises under your hands like something waking up. Then it notices you.",
+   "cost": 2,
+   "once_per_day": true,
+   "chance": {
+    "p": 0.4,
+    "friend_bp": 20,
+    "win": [
+     {
+      "keep": "own_pot"
+     },
+     {
+      "friend": 3
+     },
+     {
+      "fame": 1
+     }
+    ],
+    "lose": [
+     {
+      "friend": 1
+     }
+    ],
+    "win_text": "It stands. It leans a little, like you. \"That's a pot,\" says the potter. \"I'd drink from it.\"",
+    "lose_text": "It folds, slowly, with great dignity, over your wrists."
+   }
+  },
+  {
+   "id": "open_kiln",
+   "label": "Bet on the kiln's opening (4 copper)",
+   "hint": "Forty pots went in. How many will come out whole? Nearest guess takes the bowl.",
+   "cost": 4,
+   "once_per_day": true,
+   "chance": {
+    "p": 0.35,
+    "win": [
+     {
+      "coin": 15
+     }
+    ],
+    "lose": [],
+    "win_text": "\"Thirty-one.\" You said thirty-one. There is a groan from everybody who said thirty.",
+    "lose_text": "A ping, from inside. Then another. Your guess goes with them."
+   }
+  },
+  {
+   "id": "tread_clay",
+   "label": "Tread the clay",
+   "hint": "Feet, cold clay, and an hour of going nowhere.",
+   "once_per_day": true,
+   "effects": [
+    {
+     "tire": 45.0
+    },
+    {
+     "coin": 7
+    },
+    {
+     "friend": 3
+    }
+   ],
+   "text": "Smooth as butter by the end, and so are your heels."
+  }
+ ],
+ "thief": {
+  "id": "palm_whistle",
+  "label": "Palm the little wren",
+  "hint": "It is very small. So is the crime.",
+  "chance": {
+   "p": 0.55,
+   "friend_bp": 0,
+   "busy_bp": 1200,
+   "win": [
+    {
+     "keep": "whistle"
+    }
+   ],
+   "lose": [
+    {
+     "friend": -50
+    },
+    {
+     "law": "Theft"
+    },
+    {
+     "fame": -3
+    }
+   ],
+   "win_text": "It sings in your pocket when you walk. You learn to walk differently.",
+   "lose_text": "It sings in your pocket when you turn to go."
+  }
+ },
+ "lord": {
+  "id": "tile_levy",
+  "label": "Order tiles for the hall",
+  "hint": "At your price, which is none.",
+  "effects": [
+   {
+    "good": [
+     "stone",
+     1
+    ]
+   },
+   {
+    "friend": -8
+   },
+   {
+    "standing": "Threaten"
+   }
+  ],
+  "text": "\"They'll be ready when the kiln says.\" It is as near as a potter comes to refusing.",
+  "rank_min": 3,
+  "once_per_day": true
+ },
+ "friend": {
+  "id": "second_shelf",
+  "label": "Look along the shelf of seconds",
+  "hint": "The ones that came out wrong in the right way.",
+  "effects": [
+   {
+    "good": [
+     "luxury",
+     1
+    ]
+   }
+  ],
+  "text": "The glaze has run into a shape like a coastline. \"I couldn't do that again if I tried. Take it.\"",
+  "min_friend": 50,
+  "once_per_day": true
+ },
+ "wealth": [
+  {
+   "price_bp": 9000,
+   "stock_bp": 7500,
+   "add": []
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 11500,
+   "stock_bp": 11500
+  },
+  {
+   "price_bp": 13000,
+   "stock_bp": 12500,
+   "add": [
+    {
+     "id": "feast_platter",
+     "words": "a platter big enough for a boar",
+     "price": 28,
+     "qty": [
+      1,
+      3
+     ],
+     "use": {
+      "good": [
+       "luxury",
+       2
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "culture": {},
+ "crisis": {
+  "siege": {
+   "price_bp": 15000,
+   "stock_bp": 5000
+  },
+  "famine": {
+   "price_bp": 11000
+  },
+  "fire": {
+   "stock_bp": 5000
+  },
+  "plague": {
+   "hours": {
+    "open": 9,
+    "close": 14
+   }
+  },
+  "war": {
+   "price_bp": 12500,
+   "stock_bp": 7000
+  },
+  "unrest": {
+   "hours": {
+    "open": 9,
+    "close": 15
+   }
+  }
+ }
+}
