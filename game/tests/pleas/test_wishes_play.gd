@@ -1,18 +1,18 @@
 extends SceneTree
 ## Cloud MQ, spec G047, by keys and clicks from New Journey (docs/cloud/mq/WISHES.md): one wish of the town's own people that
-## somebody stops, through both ways and the word a week later. Arranged is one number: Wendel's saving for the far field stands at
-## 780 of 1000, as it would after a season; that Ser Aldric stops it, and when, is the people's own nights.
+## somebody stops, through both ways and the word a week later. Arranged is one row: Garren's hope of the captain's post stands
+## at 800 of 1000 and has not moved for four days, as after a season; that Torwald stops it, and when, is the people's own nights.
 ##   WP1  after some nights at the Flagon the board has it; "Take on" writes it in the journal; the goal line names who and where
-##   WP2  he goes where the pin is, finds Wendel at his work, E, asks what it is about; the pin moves on to Ser Aldric; he too
-##        is found at his work and says why not
-##   WP3  F5; the one way (tell Wendel to let it be), its price in his purse; F9: it is as it was; the other way (the corner)
+##   WP2  he goes where the pin is, finds Garren on his rounds, E, asks what it is about; the pin moves on to Torwald; he
+##        too is found on his rounds and says why not
+##   WP3  F5; the one way (tell Garren that Torwald stays), its price in his purse; F9: it is as it was; the other way (two captains)
 ##   WP4  a week later the map says who has a word for him; he goes, E, and it is said on greeting
 ##   WP5  0 SCRIPT ERROR
-##   godot --headless --path game --script res://tests/pleas/test_wishes_play.gd      (exit = failures; about ten minutes)
+##   godot --headless --path game --script res://tests/pleas/test_wishes_play.gd      (exit = failures; about twelve minutes)
 
 const SP := preload("res://tests/stories/story_play_lib.gd")
 const E := preload("res://people/people_enums.gd")
-const TITLE := "The Far Field"
+const TITLE := "The Captain's Post"
 
 var _failed := 0
 var _checks := 0
@@ -61,6 +61,7 @@ func _pin(words: String) -> Dictionary:
 ## To the pin that has `words`; there he sees them at their work and walks up; E. What is said on greeting, "" when they were not met.
 func _find(words: String, who: String) -> String:
 	for tries in 6:
+		await p.idle(2.0)                                       # he has just woken, or come out: the map as it is now
 		var q := _pin(words)
 		if q.is_empty():
 			return ""
@@ -73,9 +74,12 @@ func _find(words: String, who: String) -> String:
 			if a == null:
 				break
 			if p.pos().distance_to(a.pos) > 2.2:
+				if p.pos().distance_to(a.pos) > 7.0:
+					await p.go(a.pos, 2.0)
 				await p.walk_keys(a.pos, 1.5, 8.0)
 			p.look_at(a.pos)
 			await p.frames(4)
+			print("  sees %s %s at %.1f m, prompt '%s'" % [who, a.phase, p.pos().distance_to(a.pos), p.prompt()])
 			if p.prompt().contains(who):
 				await p.key(KEY_E)
 				await p.frames(12)
@@ -85,6 +89,9 @@ func _find(words: String, who: String) -> String:
 					return said
 				await p.close_all()
 		p.step("looked for %s at the pin '%s'" % [who, q["label"]], "not about; goal: %s" % p.goal())
+		for x: ValleyResidents.Agent in p.v.ai_director.residents.agents:
+			if x.speaker.contains(who):
+				print("  %s is %s, %s in %s at %s (%.0f m), kept '%s', summoned %s" % [who, x.phase, x.activity, x.zone, x.pos, x.pos.distance_to(p.pos()), x.kept, x.summoned])
 		await p.sleep_flagon("(%s is not about)" % who)
 	return ""
 
@@ -105,8 +112,8 @@ func _click(starts: String) -> String:
 func _run() -> void:
 	await p.close_all()
 	var st: Object = p.v.session.deeds.ensure()
-	var wendel := int(st.person_by_key(&"wendel_marsh"))
-	st.persons[wendel]["ambitions"][0].merge({"template": int(PeopleAmbitions.cfg()["templates"]["far_field"]["n"]), "target": int(st.person_by_key(&"ser_aldric")), "progress": 780, "since": st.tick, "moved": st.tick, "cause": 0, "sit": 0}, true)
+	var garren := int(st.person_by_key(&"garren_pike"))
+	st.persons[garren]["ambitions"][0].merge({"template": int(PeopleAmbitions.cfg()["templates"]["captains_post"]["n"]), "target": int(st.person_by_key(&"torwald_reed")), "progress": 800, "since": st.tick, "moved": st.tick - 4 * 1440, "cause": 0, "sit": 0}, true)
 	var first: int = p.day()
 	var offer := ""
 	for night in 14:
@@ -125,27 +132,27 @@ func _run() -> void:
 		await p.close_all()
 		await p.sleep_flagon("(night %d)" % night)
 	await p.idle(1.5)
-	_ok("WP1", qid != "" and p.day() - first >= 6 and _status() == "active" and offer.contains("Wendel") and not _pin("Wendel").is_empty(), "the board has it on day %d, and he takes it" % p.day(), [offer, p.goal(), _pin("Wendel")])
+	_ok("WP1", qid != "" and p.day() - first >= 2 and _status() == "active" and offer.contains("Garren") and not _pin("Garren").is_empty(), "the board has it on day %d, and he takes it" % p.day(), [offer, p.goal(), _pin("Garren")])
 	if qid == "":
 		return
-	await _find("Wendel", "Wendel")
+	await _find("Garren", "Garren")
 	var a: String = await _click("What is it between you")
 	await p.close_all()
 	await p.idle(1.5)
-	var moved: bool = not _pin("Aldric").is_empty() and p.v.session.quest_log.get_entry(p.v.local_slot, qid)["objective"].contains("Aldric")
-	await _find("Aldric", "Aldric")
+	var moved: bool = not _pin("Torwald").is_empty() and p.v.session.quest_log.get_entry(p.v.local_slot, qid)["objective"].contains("Torwald")
+	await _find("Torwald", "Torwald")
 	var b: String = await _click("What is it between you")
 	await p.close_all()
 	await p.idle(1.5)
-	_ok("WP2", a.contains("thistles") and moved and b.contains("Thistle"), "both are found at their work by the pins, and say their side", [a, b])
+	_ok("WP2", a.contains("boots") and moved and b.contains("good chair"), "both are found at their work by the pins, and say their side", [a, b])
 
 	await p.key(KEY_F5)
 	await p.frames(20)
 	var money: int = p.purse()
-	# the one way: nobody's pin says so, but he knows Wendel by now
-	var one := await _up_to("Wendel")
+	# the one way: nobody's pin says so, but he knows Garren by now
+	var one := await _up_to("Garren")
 	await _click("What is it between you")
-	var let := await _click("let the field be")
+	var let := await _click("is staying")
 	await p.close_all()
 	await p.idle(1.5)
 	var after_one := [_status(), p.purse() - money, _ends()]
@@ -154,23 +161,23 @@ func _run() -> void:
 	p.v = p.launcher.get(&"active_world")
 	await p.idle(1.5)
 	var back := [_status(), p.purse() - money, _ends()]
-	await _find("Aldric", "Aldric")
+	await _find("Torwald", "Torwald")
 	await _click("What is it between you")
-	var corner := await _click("keep its corner")
+	var nights := await _click("Two captains")
 	await p.close_all()
 	await p.idle(1.5)
 	var after_two := [_status(), _ends()]
-	_ok("WP3", one and let != "" and after_one == ["completed", 16, ["AmbitionThwarted"]] and back == ["active", 0, []] and corner.contains("Ten paces") and after_two == ["completed", ["AmbitionFulfilled"]],
-		"both ways, each with its price", [let, after_one, back, corner, after_two])
+	_ok("WP3", one and let != "" and after_one == ["completed", 18, ["AmbitionThwarted"]] and back == ["active", 0, []] and nights.contains("Captain by night") and after_two == ["completed", ["AmbitionFulfilled"]],
+		"both ways, each with its price", [let, after_one, back, nights, after_two])
 
 	var said := ""
 	var ended: int = p.day()
 	for night in 14:
 		if not _pin("has a word for you").is_empty():
-			said = await _find("has a word for you", "Wendel")
+			said = await _find("has a word for you", "Torwald")
 			break
 		await p.sleep_flagon("(a week on)")
-	_ok("WP4", said.contains("Ten paces, Aldric said") and p.day() - ended >= 6, "a week later Wendel says what came of it, on greeting", [ended, p.day(), said])
+	_ok("WP4", said.contains("I slept. The whole night.") and p.day() - ended >= 6, "a week later Torwald says what came of it, on greeting", [ended, p.day(), said])
 	await p.close_all()
 
 
@@ -197,6 +204,6 @@ func _up_to(who: String) -> bool:
 ## How the wish ended by the people's own events.
 func _ends() -> Array:
 	var st: Object = p.v.session.deeds.ensure()
-	var w := int(st.person_by_key(&"wendel_marsh"))
+	var w := int(st.person_by_key(&"garren_pike"))
 	return st.events.values().filter(func(e: Dictionary) -> bool: return E.EVENT_KINDS[int(e["kind"])] in [&"AmbitionFulfilled", &"AmbitionThwarted"] and int(e["actors"][0][0]) == w) \
 		.map(func(e: Dictionary) -> String: return String(E.EVENT_KINDS[int(e["kind"])]))

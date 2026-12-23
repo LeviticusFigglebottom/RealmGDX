@@ -283,7 +283,7 @@ func _way_there(lv: Node, s: ValleySession, slot: int, run: Dictionary, day: int
 		who = String(run["people"][String(a["who"])]["name"])
 		at = after_spot(lv, run, a)
 		words = PleaBook.word("pin_after", {"who": who, "title": run["title"]})
-		if not bool(run.get("told", 0)) and (not run.has("wish") or OneVoice.may(lv, "matters")):
+		if not bool(run.get("told", 0)) and (not run.has("wish") or (bool(run["people"][String(a["who"])]["out"]) and OneVoice.may(lv, "matters"))):
 			run["told"] = 1
 			ValleyFirstHour.tell(lv, PleaBook.word("after_told", {"who": who, "where": PleaBook.where_of(run["people"][String(a["who"])]) if run.has("wish") else StoryEngine.word("anchors.%s.name" % String(a["at"]))}), "story")
 	var m := mk.mark_of(slot, id)
