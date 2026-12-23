@@ -540,9 +540,11 @@ func _siege_step(slot: int, w: Dictionary, war: Dictionary) -> void:
 		if _told(slot, k) and (shut < 0 or _now() - shut < TERMS_AGAIN_H * 60):
 			continue
 		(slot_state(slot)["told"] as Dictionary).erase("siege_shut|%d" % int(t.id))
+		var again := _told(slot, k)      # (a card closed without a word is asked again after a day; the news itself is told once)
 		_mark(slot, k)
 		var vars := _vars(w, war)
-		_tell(slot, "siege", words("siege_ours" if ours else "siege_theirs") % [String(vars.realm if ours else vars.enemy), String(t.name)])
+		if not again:
+			_tell(slot, "siege", words("siege_ours" if ours else "siege_theirs") % [String(vars.realm if ours else vars.enemy), String(t.name)])
 		if int(t.id) != int(s.get(&"active_settlement_id")):
 			_offer_ride(slot, war, int(t.id), String(t.name), ours)
 
