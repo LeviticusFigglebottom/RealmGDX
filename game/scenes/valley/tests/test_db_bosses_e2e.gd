@@ -464,6 +464,10 @@ func _end_site(e: Dictionary) -> void:
 	vw.teleport_player(lv.player_actor, pts[pid] as Vector3)
 	await _frames(3)
 	var prompt := lv.site_dungeon_prompt()
+	if prompt == "":
+		var h := lv.player_actor.global_position
+		print("     no prompt: he is at %s, %.2f m from the point (slot %d, hp %.0f, held %s, finished %s, points %s), boss at %s" % [h, h.distance_to(pts[pid] as Vector3), lv.site_dungeon_slot_here(),
+			lv.player_actor.vitals.hp, vw.is_held(lv.player_actor), live.finished, str(live.use_points()), str(live.best.cell_to_world(live.boss_rec().cell)) if not live.boss_rec().is_empty() else "none"])
 	lv.action_context_interact()
 	await _frames(3)
 	var save := SiteDungeonSave.of(lv.session)

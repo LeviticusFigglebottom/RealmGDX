@@ -12,8 +12,11 @@ extends RefCounted
 
 const SET := "trophy"
 const S := 1.0 / 16.0
+const ALONE := "alone:"          # a mark in a level's list of slain packs, never saved
 const CLEAR_VOX := 28.0          # so far from another point the key means only this one (halved, then dropped, in a cramped hall)
 const NONE := {state = "", item = "", name = "", past = "", level = -1, cell = Vector3i.ZERO, species = "", piece = ""}
+
+static var show_path := "res://creatures/lord_show.gd"   # the figures' lane's; tests set a stand-in
 
 
 # ------------------------------------------------------------------ reading
@@ -50,7 +53,7 @@ static func state(session: Object, site_id: String, plan: Dictionary = {}, near:
 		plan = (roster.get("plans_by_site_id", {}) as Dictionary).get(site_id, {})
 		near = (roster.get("near_by_site_id", {}) as Dictionary).get(site_id, {})
 	var cr := SiteLootCatalog.get_default().row("trophies", String(row.item))
-	var species := String(DbBossBook.boss_pack(plan).get("species", ""))
+	var species := figure_of(plan)
 	return {state = "taken" if bool(row.taken) else "open", item = String(row.item), level = int(row.level), cell = row.cell,
 		name = String(cr.get("name", row.item)).replace("{boss}", boss_name(plan, near)), past = String(cr.get("past", "")),
 		species = species, piece = String(body_row(species).get("piece", ""))}
@@ -67,6 +70,12 @@ static func words(key: String, t: Dictionary) -> String:
 
 
 # ------------------------------------------------------------------ which thing, and where
+
+## The figure the boss of `plan` wears: his row's own `body`, else his species'.
+static func figure_of(plan: Dictionary) -> String:
+	var own := String(DbBossBook.pick(plan).get("body", ""))
+	return own if own != "" else String(DbBossBook.boss_pack(plan).get("species", ""))
+
 
 ## The body file's own row {item, piece} ({} when it names none).
 static func body_row(figure: String) -> Dictionary:
@@ -85,10 +94,46 @@ static func body_point(figure: String) -> Vector3:
 	return Vector3(float(at[0]), float(at[1]), float(at[2])) * S if at.size() == 3 else Vector3.ZERO
 
 
+## Where the thing is of a body `figure` that lies at `lies_at` (`alone`: only the thing lies there), in the world: the
+## figures' own answer (LordShow.trophy_at) once their class is in the tree, else the body file's point as it stood.
+static func lies(figure: String, lies_at: Transform3D, alone: bool) -> Vector3:
+	var show := _show_script()
+	if show != null and not body_row(figure).is_empty():
+		for m: Dictionary in show.get_script_method_list():
+			if String(m.name) == "trophy_at" and (m.args as Array).size() == 3:
+				var v: Variant = show.call(&"trophy_at", CreatureLibrary.spec_of(figure), lies_at if int(m.args[1].type) in [TYPE_NIL, TYPE_TRANSFORM3D] else (lies_at.origin as Variant), alone)
+				if v is Vector3 and (v as Vector3).is_finite():
+					return v
+	return lies_at.origin if alone else lies_at * (body_point(figure) * Vector3(1.0, 0.0, 1.0))
+
+
+static func _show_script() -> Script:
+	return load(show_path) as Script if ResourceLoader.exists(show_path) else null
+
+
+## `slain` (the packs a level leaves out) with the mark that fields the boss's body, dead, for his thing alone to be
+## shown by his figure: only while it is open and only for a body whose figure draws it (main thread; DbBossLive._field_alone).
+static func with_alone(slain: Array, save: SiteDungeonSave, site_id: String, plan: Dictionary) -> Array:
+	var row := parse(_tags(save, site_id))
+	if not row.is_empty() and not bool(row.taken) and String(body_row(figure_of(plan)).get("piece", "")) != "" and ResourceLoader.exists(show_path):
+		slain.append(ALONE + SiteDungeonSave.pack_key(DbBossBook.boss_pack(plan)))
+	return slain
+
+
+## Is occupant row `r` left out of a level whose packs `slain` are down (every body of them but one that `with_alone` marks)?
+static func left_out(r: Dictionary, slain: Array) -> bool:
+	var key := String(r.get("pack_key", ""))
+	return slain.has(key) and not is_alone(r, slain)
+
+
+static func is_alone(r: Dictionary, slain: Array) -> bool:
+	return bool(r.get("boss", false)) and slain.has(ALONE + String(r.get("pack_key", "")))
+
+
 ## The catalogue id of what boss `boss_id` of `plan` leaves.
 static func item_for(plan: Dictionary, boss_id: String) -> String:
 	var rows := SiteLootCatalog.get_default().section("trophies")
-	var own := String(body_row(String(DbBossBook.boss_pack(plan).get("species", ""))).get("item", ""))
+	var own := String(body_row(figure_of(plan)).get("item", ""))
 	if rows.get(own) is Dictionary:
 		return own
 	var any := ""

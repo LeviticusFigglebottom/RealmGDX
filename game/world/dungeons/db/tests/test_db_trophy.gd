@@ -11,6 +11,9 @@ extends SceneTree
 ##   TR6 a boss who goes his way (an ending without a body) or is buried with his hoard leaves none; one felled by an
 ##       ending does
 ##   TR7 the drawing side's one state: "" , open, taken
+##   TR8 a body whose figure draws the thing (a stand-in for LordShow): on it, `lies_at` and `taken` are kept; built anew he
+##       is fielded dead and `alone`: he cannot be struck, wake, rise or count, his escort is not there, and the key's point
+##       is where the figure says the thing is
 ## Planted faults: TF1 a taken mark that is lost lets it be taken twice; TF2 a save that forgets the row loses it; TF3 a
 ## point that hangs on the body is gone with the body; TF4 a damaged row lies nowhere and breaks nothing.
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_trophy.gd
@@ -86,10 +89,15 @@ func _end(w: DelveBotWorld) -> void:
 
 func _run() -> void:
 	_knobs = DungeonRoster.resolve_knobs({})
+	if OS.get_cmdline_user_args().has("--only=alone"):
+		await _alone()
+		quit(0 if _failed == 0 else 1)
+		return
 	_catalogue()
 	for id: String in ["barrow_king", "pillar_troll", "roost_dragon"]:
 		await _boss(id)
 	await _endings()
+	await _alone()
 	print("test_db_trophy: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
 
@@ -236,3 +244,72 @@ func _endings() -> void:
 		_ok(st == ("open" if want == "slain" else ""), "TR6 %s ends \"%s\" (%s): trophy \"%s\"" % [_live(w).card.id, eid, want, st])
 		_end(w)
 		await process_frame
+
+
+const SHOW := """extends RefCounted
+static func trophy_at(_spec: Dictionary, at: Transform3D, alone: bool) -> Vector3:
+	return at * (Vector3(0.6, 0.0, 0.0) if alone else Vector3(0.0, 0.0, 1.0))
+"""
+
+
+func _alone() -> void:
+	var plan: Dictionary = Duels.plan_for(_def("pillar_troll"), 3, _knobs)
+	plan.site_id = "trophy_alone"
+	var sid := String(plan.site_id)
+	DbBossBook.boss_pack(plan)["count"] = [3, 3]
+	var fig := SiteTrophy.figure_of(plan)
+	var spec := CreatureLibrary.spec_of(fig)
+	var had: Variant = spec.get("trophy", null)
+	spec["trophy"] = {"item": "t_troll_tusk", "piece": "tusk"}
+	var path := OS.get_user_data_dir().path_join("lord_show_stand_in.gd")
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(SHOW)
+	f.close()
+	var own := SiteTrophy.show_path
+	SiteTrophy.show_path = path
+	var lv := int(DbBossBook.boss_pack(plan).level)
+	var vs := DelveBotRun.boot("")
+	var w := _world(vs, plan)
+	w.mount(SLOT, lv)
+	var live := _live(w)
+	var n0 := live.best.occupants.size()
+	var rec := _strike_down(live)
+	live.step()
+	live._process(0.0)
+	var at: Vector3 = live.use_points().get("trophy", Vector3.INF)
+	_ok(rec.get("lies_at") is Transform3D and rec.get("alone") == false and rec.get("taken") == false and at.distance_to((rec.lies_at as Transform3D) * Vector3(0.0, 0.0, 1.0)) < 2.0
+		and live.get_node_or_null(^"SiteTrophy") == null, "TR8 the slain body carries lies_at, and the figure draws the thing (no stand-in)")
+	w.site_dungeons.clear()
+	w.mount(SLOT, lv)
+	live = _live(w)
+	var best: DungeonBestiary = w.site_dungeons.state(SLOT).bestiary
+	var dead := best.find("site_%s#0" % SiteDungeonSave.pack_key(DbBossBook.boss_pack(plan))) if best != null else {}
+	_ok(not dead.is_empty() and n0 > 1 and best.occupants.size() == 1 and bool(dead.get("alone", false)) and not bool(dead.alive) and (w.site_dungeons.state(SLOT).pack_bodies as Dictionary).values().all(func(p: Array) -> bool: return p.is_empty()),
+		"TR8 built anew: he alone of %d is fielded (%d), dead, and no pack waits for his death" % [n0, best.occupants.size()])
+	if dead.is_empty():
+		SiteTrophy.show_path = own
+		return
+	var kills := best.kills_by_slot.duplicate()
+	var bag := _items(vs).size()
+	var hit := best.apply_player_melee_hit(at, Vector3.FORWARD, {base_damage = 500.0, reach_m = 3.0, damage_type = "crush"}, best.cell_to_world(dead.cell) + Vector3(0.0, 0.0, 0.5), 0)
+	for _i in 60:
+		best.tick_combat(0.1, [])
+	var p2: Vector3 = live.use_points().get("trophy", Vector3.INF)
+	_ok(not bool(hit.hit) and not bool(dead.alive) and best.wake_dormant() == 0 and not best.get_lock_on_candidates().any(func(r: Dictionary) -> bool: return bool(r.valid)) and best.alive_count() == 0 and best.kills_by_slot == kills and _items(vs).size() == bag and live.fight == null,
+		"TR8 he cannot be struck, locked on, woken or counted, nor does he rise (hit %s, alive %s of %d, locks %d, kills %s)" % [hit.hit, dead.alive, best.alive_count(), best.get_lock_on_candidates().filter(func(r: Dictionary) -> bool: return bool(r.valid)).size(), str(best.kills_by_slot)])
+	_ok(p2.distance_to((dead.lies_at as Transform3D) * Vector3(0.6, 0.0, 0.0)) < 0.05 and p2.distance_to(at) < 0.05, "TR8 the key's point is where the figure shows the thing")
+	var p := _press(w, p2)
+	live._process(0.0)
+	_ok(bool(p.res.get("ok", false)) and bool(dead.taken) and _items(vs, "trophy").size() == 1, "TR8 taken: rec.taken is set and the thing is in the pack")
+	w.site_dungeons.clear()
+	w.mount(SLOT, lv)
+	var b3: Variant = w.site_dungeons.state(SLOT).get("bestiary", null)
+	_ok(b3 == null or not is_instance_valid(b3) or (b3 as DungeonBestiary).occupants.is_empty(), "TR8 after that nobody is fielded for it")
+	SiteTrophy.show_path = own
+	if had == null:
+		spec.erase("trophy")
+	else:
+		spec["trophy"] = had
+	DirAccess.remove_absolute(path)
+	_end(w)
+	await process_frame

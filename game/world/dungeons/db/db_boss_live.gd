@@ -66,6 +66,7 @@ var _burn_acc := 0.0
 var _burn_at := -1.0
 var reach: Dictionary = {}            # the boss's level: the cells a player can stand on (its trophy lies on one)
 var _trophy_seen: Node3D = null       # the plain stand-in of a trophy nobody draws yet
+var _trophy_rec: Dictionary = {}      # the body it is on, until it is taken
 var _adds_called := false             # some phase of his calls the escort by name (else his second phase does)
 
 
@@ -100,6 +101,7 @@ static func make(p_sd: ValleySiteDungeons, p_slot: int, prep: Dictionary, site: 
 	if n.level == int(c.level):
 		n.reach = prep.get("reach", {})
 	n._show_trophy()
+	n._field_alone(bestiary)
 	if n.level == int(c.level) and bestiary != null and not settled:
 		n.best = bestiary
 		n.arena_check = DbBossBook.arena(n.built, String(c.room), prep.get("reach", {}))
@@ -210,9 +212,13 @@ func _ready() -> void:
 
 
 func _process(_dt: float) -> void:
-	if _trophy_seen != null and not SiteTrophy.is_open(_session(), site_id):   # taken, by whoever took it
-		_trophy_seen.queue_free()
-		_trophy_seen = null
+	if (_trophy_seen != null or not _trophy_rec.is_empty()) and not SiteTrophy.is_open(_session(), site_id):   # taken, by whoever took it
+		if _trophy_seen != null:
+			_trophy_seen.queue_free()
+			_trophy_seen = null
+		if not _trophy_rec.is_empty():
+			_trophy_rec["taken"] = true      # the figure is drawn without it (LordShow)
+			_trophy_rec = {}
 	step()
 
 
@@ -378,14 +384,33 @@ func _leave_trophy() -> void:
 	var session := _session()
 	if rec.is_empty() or session == null:
 		return
-	var off := SiteTrophy.body_point(String(rec.get("figure", rec.species)))
-	var w := best.cell_to_world(rec.cell) + Vector3(off.x, 0.0, off.z).rotated(Vector3.UP, float(rec.yaw))
+	rec["lies_at"] = Transform3D(Basis(Vector3.UP, float(rec.yaw)), best.cell_to_world(rec.cell))
+	rec["alone"] = false
+	rec["taken"] = false
+	var w := SiteTrophy.lies(String(rec.get("figure", rec.species)), rec.lies_at as Transform3D, false)
 	var c := SiteTrophy.spot(reach, _abs_cell(w), built.get("origin", Vector3i.ZERO) as Vector3i, _others())
 	var r: Variant = session.call(&"submit_sim_command", maxi(0, int(rec.get("hurt_by_slot", 0))), &"site_dungeon_progress",
 		{site_id = site_id, action = "trophy_lay", arg = SiteTrophy.lay_arg(level, c, SiteTrophy.item_for(plan, String(card.id)))})
 	if r is Dictionary and bool((r as Dictionary).get("ok", false)):
+		_trophy_rec = rec
 		_show_trophy()
 		_say(SiteTrophy.words("trophy_left", SiteTrophy.state(session, site_id, plan, near)))
+
+
+## The place built again after he was slain: SiteTrophy.with_alone had his body fielded so that his figure can show the
+## thing without him. It is dead from the start: it neither fights, wakes, rises, drops a hoard nor counts as a kill.
+func _field_alone(bestiary: DungeonBestiary) -> void:
+	var rec := bestiary.find("site_%s#0" % String(card.pack_key)) if bestiary != null and fight == null and points.has("trophy") else {}
+	if rec.is_empty():
+		return
+	var at := sd._stand_world(slot, points["trophy"].cell as Vector3i)
+	var xf := Transform3D(Basis(Vector3.UP, float(rec.yaw)), at)
+	var off := SiteTrophy.lies(String(rec.get("figure", rec.species)), xf, true) - at
+	xf.origin -= Vector3(off.x, 0.0, off.z)          # so the thing itself is at the point
+	rec.merge({alive = false, awake = false, lurk = false, hold_t = 0.0, corpse_t = 2.0, rise_at = -1.0, bones_broken = true,
+		loot_rolled = true, cell = bestiary.world_to_cell(at), alone = true, taken = false, lies_at = xf}, true)
+	(rec.ai as MonsterAI).hp = 0.0
+	_trophy_rec = rec
 
 
 func _abs_cell(w: Vector3) -> Vector3i:
