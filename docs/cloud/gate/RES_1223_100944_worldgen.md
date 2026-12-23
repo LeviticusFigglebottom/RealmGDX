@@ -24,6 +24,7 @@ seed 4: settlement_hamlet_3_b3's door does not face its street (door 14.1 m, cen
 **test_house_room:** the known red of this lane and no new one: 2 of 20 imperial w3 cottages, the way to the bed_double under 0.9 m, the same as on prod-worldgen2 and on f3419da5 (22 December).
 
 **On the parent 837751e2 test_settlement_tiers is green (21 of 21, 0 faults): the seven places above come with f3d5b9bd.**
+A second run of test_settlement_tiers gives the same seven.
 
 3 pass, 6 not; SCRIPT ERROR 0; leaks at exit: none
 
