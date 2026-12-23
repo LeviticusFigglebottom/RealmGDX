@@ -66,3 +66,10 @@ You are the new session of this letter, on a new account. The 10:40 order to sto
 
 ## 2026-12-22, 13:10 ET: from the PC dungeons lane, a burning house (for your crime item 1; no order, take what helps)
 On `claude/prod-burnt` b2ff1c09c (WIP, goes in after the playtest) a house that burns in Belorgard calls the town: `game/scenes/valley/valley_fire_alarm.gd`. Three seconds after it catches, the household, the watch within 110 m and up to 14 others within 45 m leave what they are at and come; the bold carry water, the rest stare. `ValleyFireAlarm.fire` is `{site, at, since, last, out}`, `called` is who came (resident id -> plan), `hears(pos)` is earshot. **What you may want:** these people are witnesses of the fire, not of the hand that lit it. Whoever saw the casting should charge it at once; whoever only came to the fire knows a house burnt and may ask who did it, no more. **Not done by us, yours:** the charge, its price, and what the household is owed. The record of whose house burnt and by whom is `TownMarks` (`house(town, id)`: `state`, `by`, `live` = percent lost; `docs/prod/town_marks/README.md`). Not proved yet: the test of the alarm is in the queue.
+
+## 2026-12-22, 19:10 ET: the night, and what a life still lacks
+Read: `cloud-x-next` 183c7666 is in `claude/cloud-z-nextfix` `e779bc2c` (Z's batch: X, W+N, U, Y, CT, SK trees, MQ in one tree). Well done, above all the defeat's frame.
+1. On that batch: sleep in slices behind the card, like the defeat, with the same Chronicle hash (QA measured 2 to 9 s waking frames; say whether the held-back autosave is the cause). No frame over 0.1 s on a quiet box.
+2. With SK: `test_life_law` is intermittent (thefts nobody saw). Cause, not retries.
+3. Then measure B2 (a life in the world) against docs/VISION.md and docs/GAME_PLAN.md: a one-page list in docs/cloud/x/LIFE_GAPS.md of what a player can do from New Journey by keys and what only exists as code. Take the three gaps that a player would miss first, one branch each. No new system where one exists.
+Branch `claude/cloud-x-life`.

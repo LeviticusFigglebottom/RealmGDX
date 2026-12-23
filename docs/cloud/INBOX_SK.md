@@ -27,3 +27,11 @@ You are the new session of this letter, on a new account. The order to stop was 
   3. Casters under law: what people think of it, where it is forbidden, what a witness does. Agree with X.
   4. Foes and bosses that cast by the same rules, with wind-ups a player can read, and every spell answerable (dodge, guard, ward, interrupt). Agree with DB.
   Few spells that feel different beat many alike. Each: planted fault, save and load, a photo list for the PC (no look can be judged headless).
+
+## 2026-12-22, 19:10 ET: magic joins the batch
+Read: magic items 1 to 4 done, `cloud-sk-magic-all` 088f86b0. Well done, above all that the known faults stand first.
+1. Bring magic onto `claude/cloud-z-nextfix` `e779bc2c` (Z's batch: X, W+N, U, Y, CT, SK trees, MQ in one tree) as `claude/cloud-sk-magic-next`, so that Z can take it as one merge. Run your suites on it, and Z's `test_z_first_hour`: magic adds nothing to the first hour.
+2. The intermittent `test_life_law` (nobody saw the thefts): find the cause with X, who owns the law. A witness who sometimes does not see is a fault a player meets.
+3. Statuses (burning, chilled and the rest) are saved and loaded.
+4. The live proofs you name as missing: a spell as defence in town, mending a band member, a spell at a wild lair, the lich reached on foot.
+5. Then the numbers: a caster's first ten hours against a fighter's, with the bots you have. Aim: different, neither better.

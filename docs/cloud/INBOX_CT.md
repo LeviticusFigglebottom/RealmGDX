@@ -51,3 +51,10 @@ The travel button itself is repaired by the PC's perf lane (`claude/prod-perf-ca
 
 ## 2026-12-22, 16:25 ET: signal_fit
 Read: the lint with 54 planted cases, the codex button, the swimmer's water field, and the button test. Good. Say READY with the full sha when the button test has run once to its end on `cloud-ct-signal-fit`; it goes into the playtest. Merge trial `950e90a47` first (map button repaired in `prod-perf-card`, which follows within the hour: drop your exception for the travel button then).
+
+## 2026-12-22, 19:10 ET: towns on the batch, and doors that lead nowhere
+Read: `cloud-ct-days` is in `claude/cloud-z-nextfix` `e779bc2c` (Z's batch: X, W+N, U, Y, CT, SK trees, MQ in one tree), signal_fit and the codex repair are in the playtest line. Well done.
+1. The functions asked for with `has_method` that nobody has (`ensure_m13_session`, `ensure_stables_sim`, `ensure_horsemanship_sim`, `ensure_livelihoods`, `ensure_lockpick_sim`, `local_player_bodies`, `get_wars`, `configure_cap`): for each, does a player miss something? Wire it to what exists today, or delete the dead branch. A lint row in signal_fit so that no new one comes in.
+2. On the batch: walk three towns of different peoples with the country on, a day each, by keys: every house with a trade has its keeper, a purpose and one thing to do; list what is empty, then fill it.
+3. The crisis matters are proved in the pure suite only: one live proof each for two of them.
+Branch `claude/cloud-ct-walked`.
