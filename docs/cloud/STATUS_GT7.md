@@ -43,3 +43,4 @@
 - 2026-12-23 14:43 UTC: **test_esc_takes_the_top ET5 explained: Y's new guard in the pause menu (is_dialogue_open) stands before the one the planted menu is deaf to, so the plant no longer bites. The game is right; two ways to mend the test in RES_z-next4_core.md.**
 - 2026-12-23 14:56 UTC: GT7 takes 1223_145409_weapons-slopesMA and 145422_weapons-slopesMB (prod-slopes-keep e8a77e759), ahead of the core. next4/trunk core: 153 green, 5 red.
 - heartbeat 2026-12-23 14:58 UTC. 1223_145422_weapons-slopesMB: 0 green, 0 red, 8 to go; 1223_145409_weapons-slopesMA: 0 green, 0 red, 6 to go; z-next4_core: 155 green, 6 red, 266 to go
+- heartbeat 2026-12-23 15:14 UTC. 1223_150748_weapons-slopesMD: 0 green, 0 red, 9 to go; 1223_145422_weapons-slopesMB: 3 green, 0 red, 5 to go; 1223_145409_weapons-slopesMA: 3 green, 0 red, 3 to go; z-next4_core: 156 green, 6 red, 265 to go
