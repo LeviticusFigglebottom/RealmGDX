@@ -87,7 +87,7 @@ func _no_act(s: ValleySession, bd: ValleyQuestBoard, n: Dictionary) -> String:
 	if String(q.get("situation_kind", "")) == "shortage":
 		if bool(n["local"]):
 			return ""                                    # the granary's card: give your grain
-		return "" if bd.sends().any(func(w: Dictionary) -> bool: return int(w["settlement_id"]) == int(n["settlement_id"])) else "the granary sends nothing there"
+		return "" if bd.far_wants().any(func(w: Dictionary) -> bool: return int(w["settlement_id"]) == int(n["settlement_id"])) else "the carters take nothing there"
 	for m: Dictionary in bd.ends_book().open(0):
 		if String(m["qid"]) != qid:
 			continue

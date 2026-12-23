@@ -241,9 +241,7 @@ func open_granary() -> Dictionary:
 		{"id": "deliver", "text": ThemeData.word("granary.deliver", "Give your grain to the granary"), "enabled": grain > 0,
 			"hint": ("You carry %s of grain." % VoiceWords.count(grain, "measure") if grain > 0 else "You carry no grain. The market sells it by the measure.") + need_txt},
 	]
-	for w: Dictionary in (_board() as ValleyQuestBoard).sends().slice(0, 2):     # the roads are shut to him, not to the carters
-		choices.append({"id": "send:%d" % int(w["settlement_id"]), "text": ThemeData.word("granary.send", "Send your grain to {place} with the carters").format({"place": w["name"]}), "enabled": grain > 0,
-			"hint": ("You carry %s of grain. " % VoiceWords.count(grain, "measure") if grain > 0 else "You carry no grain. ") + "%s would lift the shortage there." % VoiceWords.count(int(w["measures"]), "measure")})
+	choices.append_array(ValleyCarters.choices(valley, player_slot))          # grain another town wants: the carters take it
 	choices.append_array([
 		{"id": "burn", "text": ThemeData.word("granary.burn", "Set the thatch alight"), "enabled": not burned,
 			"hint": "Fire is a deed. Whoever sees it will remember it, and so will the price of bread."},
@@ -416,9 +414,8 @@ func _on_choice(id: String) -> void:
 				_done(dl.deliver_grain(player_slot, pos, observers()))
 			elif id.begins_with("send:"):
 				close_card()
-				for w: Dictionary in (_board() as ValleyQuestBoard).sends():
-					if int(w["settlement_id"]) == int(id.trim_prefix("send:")):
-						_done(dl.deliver_grain(player_slot, pos, observers(), -1, false, int(w["settlement_id"]), String(w["name"])))
+				var sent := ValleyCarters.send(valley, player_slot, int(id.trim_prefix("send:")))
+				_toast(String(sent.get("text", sent.get("error", ""))))
 		"board":
 			if id.begins_with("accept:"):
 				var res: Dictionary = _board().accept(player_slot, id.trim_prefix("accept:"))

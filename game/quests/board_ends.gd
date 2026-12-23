@@ -144,7 +144,9 @@ func way(slot: int, q: Dictionary, here: bool) -> String:
 	var ways: Dictionary = cfg().get("ways", {})
 	var k := _kind(q)
 	if k == "shortage":
-		return "" if is_m5(q) else String(ways.get("grain_here" if here else "grain_away", ""))
+		if is_m5(q):
+			return ""
+		return String(ways.get("grain_here", "")) if here else ValleyCarters.way_words(bool(board.roads_shut))
 	if not here or not ends(q):
 		return ""
 	var mode := threat_mode(q) if k == "threat" else ""

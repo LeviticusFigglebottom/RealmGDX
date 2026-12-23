@@ -189,7 +189,6 @@
  },
  "ways": {
   "grain_here": "Buy grain at the market and give it at the tithe granary.",
-  "grain_away": "Buy grain at the market and take it to the tithe granary. The carters carry it on.",
   "captain": "Kill {captain}, who leads the outlaws at the watchtower crag, south of the town.",
   "den": "Clear the wolf den at the end of the deepwood trail, down to the last wolf."
  },

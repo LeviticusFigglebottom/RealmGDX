@@ -16,14 +16,28 @@ songs; each slot's section its runs). Tests: `game/tests/stories/`.
    scene, the choices with their costs and odds, "Put this business aside" and "Not now".
 3. **The journal** (J screen, Active): the quest `story:<line>`, objective "Title: who, where. why", one note per
    stage; settled with the ending's title and text; moot when put aside.
-4. **Waits and clocks.** `wait_days` holds a meeting back (a march, a week in camp). A `clock` moves the story on
+4. **The hour.** A stage may keep `hours` (a span of `stories.json` `hours`: `dawn` 5-8, `morning` 7-12, `day`
+   8-18, `noon` 11-14, `dusk` 17.5-21, `night` 21-5, `midnight` 23-2, game hours on the Chronicle's clock). Outside
+   them the person is not at the anchor and there is no prompt; the card's When row and the journal say it ("the
+   mill, after dark"). Every stage whose words are set at night, dawn, dusk or noon keeps the matching span; waits
+   and clocks count days as before (a clock of 4 days gives four nights).
+5. **The first hour** (AUDIT1_ORDERS item 7). For `FIRST_HOUR_MIN` = 2880 game minutes from a slot's first day in
+   the stories (one real hour at the default 30-minute day) no lead is offered except a line whose `lead` says
+   `"first_hour": true` (only "Your own past"), so nothing of the other lines speaks (no notice, rumour,
+   proclamation, song or pin), until the player asks: "Anyone need a hand?" at the innkeeper (ValleyTalk row
+   `stories:ask`, `StoryEngine.ask`) ends the quiet and offers a lead at once (past `LEAD_GAP_DAYS`, never past
+   `MAX_ACTIVE`); the innkeeper names who and where. The slot's `quiet_until` and `asked` are saved; a save from
+   before this rule has no quiet hour.
+   Asked again while that lead stands untouched, she names another, each once before the first comes round (`ask_again`); nothing
+   is refused by it, and the one left aside goes off the map.
+6. **Waits and clocks.** `wait_days` holds a meeting back (a march, a week in camp). A `clock` moves the story on
    without the player after so many days, to a worse stage, never to a dead end: failure goes on.
-5. **The living world answers.** Every day each run checks its cast: a dead cast person is recast by the same rule
+7. **The living world answers.** Every day each run checks its cast: a dead cast person is recast by the same rule
    (journal note "X is dead. Y stands where they stood.") unless the line's `adapt` says otherwise or the role is
    `no_recast`, in which case the line ends in its `orphan` ending. `town_fallen` (the valley's town ruined or taken),
    `war` / `peace` (with the cast `enemy_realm`), `ruler_changed` (the realm's leader changed) fire the line's
    `adapt` rule if it has one (`goto` a stage, `end` in an ending, a `note`, `effects`).
-6. **Endings change the world** for good: shared `marks` (`"<line>.ending"` is set automatically), the town's mood
+8. **Endings change the world** for good: shared `marks` (`"<line>.ending"` is set automatically), the town's mood
    term (TownPressure "story", within +-30), the market's price term (+-25%), songs sung at the Flagon's porch,
    and the Chronicle (deeds, a death, trait nudges, R's plot desk).
 
@@ -35,7 +49,7 @@ songs; each slot's section its runs). Tests: `game/tests/stories/`.
   "id": "crown",
   "title": "The Crown",
   "summary": "one line for the doc",
-  "lead": {"priority": 20},
+  "lead": {"priority": 20, "first_hour": false},
   "requires": [],
   "material": "forge_iron",
   "orphan": "<an ending id used when a no_recast role dies>",
@@ -48,7 +62,7 @@ songs; each slot's section its runs). Tests: `game/tests/stories/`.
   "start": "s1",
   "stages": {
     "s1": {
-      "act": 1, "at": "flagon", "who": "king", "wait_days": 0, "prompt": "optional custom HUD words",
+      "act": 1, "at": "flagon", "who": "king", "wait_days": 0, "hours": "night", "prompt": "optional custom HUD words",
       "title": "...", "body": "... {king} ... {home} ...", "journal": "why you are going there",
       "choices": [
         {"id": "yes", "text": "...", "hint": "...", "result": "what happens, said once", "next": "s2",
@@ -63,7 +77,9 @@ songs; each slot's section its runs). Tests: `game/tests/stories/`.
     }
   },
   "endings": {
-    "crowned": {"title": "...", "text": "...", "later": "what a year later looks like", "effects": [ ... ]}
+    "crowned": {"title": "...", "text": "...", "later": "what a year later looks like",
+                "after": {"at": "hall", "who": "claimant", "title": "...", "body": "a week later, one of the cast has a word for you"},
+                "effects": [ ... ]}
   },
   "adapt": [
     {"when": "dead:claimant", "goto": "s7"},
@@ -78,7 +94,8 @@ Rules the validator (`StoryEngine.validate_line`, run by `tests/stories/test_sto
 3 or more endings besides `refused`/`left`; the start stage offers `end:refused`; every choice has exactly one of
 `next`/`check`/`fight` (or `stay`); every target exists; every stage reachable from the start and able to reach an
 ending; every ending reachable; every `who` a role; every `at` an anchor in `stories.json`; every `{placeholder}` a
-role, an `args` key or one of `home realm you days cost`; effects of known kinds naming known roles.
+role, an `args` key or one of `home realm you days cost`; effects of known kinds naming known roles; `hours` a span of `stories.json` `hours` with from, to and words; a
+`first_hour` lead true/false and its first stage keeping no hours.
 
 Every run's vars start with `past` (sellsword, pilgrim, hedge_witch, smuggler, nobody or ""), `tie` (kin, debt_owed,
 debt_due, rival, mentor, heirloom, liege, counsel) and `family` from the character creator: a `hidden` choice with
@@ -109,7 +126,11 @@ Carried out by the provider: `purse` `{by}`, `deed` `{kind: ACCUSE|BRIBE|GIFT|BE
 MEDIATE|INFORM|THREATEN|LIE|DESECRATE|CONSECRATE|RECRUIT|ESCORT|SPARED|YIELD|POISON|ARSON|THEFT|ASSAULT|..., on: role}`,
 `kill` `{on: role}` (the Chronicle person dies: DEED_KILL_BANDIT_CAPTAIN; a ruler's death brings a real succession),
 `nudge` `{on: role, trait: bold|kind|honest|greedy|pious|ambitious|loyal, by}`, `bounty` `{by, crime}`, `rumour`
-`{text}`, `notice` `{text}`, `proclaim` `{text, title}`, `pin` `{at: anchor, label}`, `plot` `{act: start|join|revolt}`.
+`{text}`, `notice` `{text}`, `proclaim` `{text, title}`, `pin` `{at: anchor, label}`, `plot` `{act: start|join|revolt}`, `crown` `{on: role}` (the
+Chronicle's succession by claim, SIM_CONTRACT §20.13: the named claimant takes their realm's seat, the old ruler
+exiled if alive; refused with the Chronicle's reason - `dead`, `rules`, `player`, `not_sworn` - or `figure` when the
+role fell back to a story figure; `ValleyStories.last_seat` keeps the answer). "The Crown"'s `crowned` ending kills
+the king, then crowns the claimant it names.
 
 ## Writing
 
@@ -117,3 +138,41 @@ Short, spoken, each voice distinct. Humour where it fits, dark where it fits. Ev
 reason on both sides and a cost you can see coming if you look (put it in the `hint`). Results come back later:
 in faces (the cast's words), prices, ruins and songs. No good/evil meter; no lecture. A line can always be
 refused at the start and put aside later.
+
+## Theme words (`data/themes/<theme>/stories/`)
+
+A theme other than the default re-words the lines without touching their structure. `StoryEngine.themed(base, sub)`
+(called once per file when `words()` / `lines()` load; the caches drop when `ThemeData.active_id()` changes) reads
+`data/themes/<active>/stories/stories.json` and `.../stories/lines/<id>.json` and lays their words over the base with
+`StoryEngine.over_words`. A theme with no such file: the base as it is. The default theme never reads one.
+
+- **Keyed like the base, words only.** A line file holds `title`, `summary`, `args` words, `roles.<id>.label`, and per
+  stage `prompt` / `title` / `body` / `journal`, `choices.<choice id>.{text, hint, result}`, `clock.text`, and
+  `effects.<index>.{text, title}` (rumour, notice, proclaim, song); `endings.<id>.{title, text, later, after: {title, body}, effects}`;
+  `adapt.<when>.note`. Choices are keyed by `id`, adapt rules by `when`, effects by their index in the base list.
+- **Only words move.** In a line, only strings under the word fields (`StoryEngine.WORD_FIELDS`) and under `args` are
+  taken; `next`, `check`, `needs`, `cost`, odds, effects' kinds and numbers, roles' rules, anchors' places always stay
+  the base's, whatever the theme file says. A word the theme leaves out stays the base's.
+- **stories.json**: any shared word, `anchors.<id>.name`, `site_names`, and whole `figures` lists (same length).
+- **Placeholders are ids.** `{king}`, `{home}`, `{realm}` are role and argument ids; a theme keeps them and changes
+  only the role's `label`.
+- **Checked** by `game/tests/stories/test_story_theme_words.gd` for every theme that ships `stories/`: every key names a
+  real word of its base, the themed lines pass `validate_line`, every word of every line is covered, no fantasy-only
+  word (the theme's `forbidden_fantasy_terms` and a list in the test), the engine serves it and returns to the base.
+
+The prehistoric theme ("Age of Ochre & Mammoth") words all seven lines: a raid-war between clans and a hill-fort
+palisade; the chief's staff, a rival claimant and the chief's hard hunter; an old thing in the deepest cave; a
+barefoot dreamer and a hungry camp; the Flint Ring and the Knife at the trading ground; the wood against the axe and
+the first fields; the name you had before the clan took you in. Shells for coin, the long hearth for the Flagon,
+the fish weir for the mill, the drying racks for the granary.
+
+## A week later, and a year later
+
+An ending has two echoes the player meets without looking for them (`StoryEngine._step_after`):
+
+- **`after`** (every ending has one; the validator refuses a line without): `AFTER_DAYS` (7) after the ending, one of
+  the cast who lives with it waits at an anchor with a few words, for `AFTER_LASTS_DAYS` (21). The map has a mark
+  ("X has a word for you"), it is told once, and it is never on the goal line. A speaker who has died has none. Saved
+  in the run as `after` (`waiting`, `met`, `passed`); a save from before this rule passes over what is long ended.
+- **`later`**: `LATER_DAYS` (360) after, the words go round as a rumour in the journal and a notice. (Until
+  2026-12-22 they were written and checked, and shown nowhere.)

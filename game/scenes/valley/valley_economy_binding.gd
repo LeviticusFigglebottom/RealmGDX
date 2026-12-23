@@ -669,6 +669,9 @@ func _present_card(notice: Dictionary) -> void:
 		{"k": "Due", "v": ChronicleFormat.capitalize_first(String(p.get("eta_text", ""))) if String(p.get("eta_text", "")) != "" else "No word"},
 		{"k": "Carter", "v": String(carters[0]) if not carters.is_empty() else "a weathered carter"},
 	]
+	for l: Dictionary in GrainCarts.of(session).on_cart(_card_tid, _slot()):       # cloud MQ: his own sacks ride on it
+		facts.append({"k": GrainCarts.word("load_fact"), "v": GrainCarts.word("load_fact_v", ValleyCarters._args(l))})
+	var gives: Array[Dictionary] = ValleyCarters.choices(host, _slot()) if String(p["status"]) != "raided" and session.deeds.pack_grain(_slot()) > 0 else ([] as Array[Dictionary])
 	var escorting := not caravans.escort_of(_slot()).is_empty()
 	var raided := String(p["status"]) == "raided"
 	_card.present({
@@ -684,7 +687,7 @@ func _present_card(notice: Dictionary) -> void:
 			{"id": "escort", "text": "Walk with them", "hint": "Keep beside the cart for a stretch of road; the carters pay for the company", "enabled": not raided and not escorting},
 			{"id": "raid", "text": "Fall on the cart", "hint": "Take what it carries. The guards will fight, and the road will remember", "enabled": not raided},
 			{"id": "leave", "text": "Let them pass", "hint": "", "enabled": true},
-		],
+		] + gives,
 		"show_hints": true,
 		"realm_material": "forge_iron",
 	})
@@ -704,6 +707,10 @@ func _on_card_choice(choice_id: String) -> void:
 			out = caravans.begin_escort(slot, _card_tid)
 		"raid":
 			out = caravans.raid(slot, _card_tid)
+		_ when choice_id.begins_with("send:"):
+			var sent := ValleyCarters.send(host, slot, int(choice_id.trim_prefix("send:")), _card_tid)
+			_present_card({"title": GrainCarts.word("load_fact"), "text": String(sent.get("text", sent.get("error", "")))})
+			return
 		_:
 			_card.dismiss()
 			return
