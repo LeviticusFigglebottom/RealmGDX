@@ -8,8 +8,11 @@ extends SceneTree
 ##   size      the page is set in the player's text size (the hamlet, the inn's tables and the Vault stood at 1.0 for all)
 ##   B         puts it away
 ##   HUD       the place's prompt, vitals and plate stand inside the middle frame and clear of each other
+##   leave?    the pause menu's question before play is lost: whole on the screen, its answers by pad, the focus after Stay
 ##   PF        planted: a card at another text size is seen; two plates over each other are seen
 ##   godot --headless --path game --script res://tests/ui/test_every_place_page.gd   (exit = failures)
+##   PLACE_ONLY="the atlas,the hub / map" and PLACE_TEXT="1.75" walk only those pages and that row (a look at one fault: the
+##   count of pages then stays red, on purpose)
 ## The four places are four suites (this one is the valley; _hamlet, _inn and _vault extend it): together they need more
 ## memory than one process may hold here.
 
@@ -80,6 +83,8 @@ func _standing() -> Array[Control]:
 func _walk_all(world: Node, list: Dictionary, shut_all: Callable) -> void:
 	for row: Dictionary in [{"text": 1.0, "canvas": Vector2i(1600, 900), "pad": true}, {"text": 1.0, "canvas": Vector2i(2100, 900), "pad": false},
 			{"text": 1.75, "canvas": Vector2i(AccessibilityLive.smallest_canvas(1.75)), "pad": true}]:
+		if OS.get_environment("PLACE_TEXT") != "" and not is_equal_approx(float(OS.get_environment("PLACE_TEXT")), float(row["text"])):
+			continue
 		h.TEXT_MAX = float(row["text"])
 		h.CANVAS = row["canvas"]
 		h.vp.size = h.CANVAS
@@ -88,7 +93,10 @@ func _walk_all(world: Node, list: Dictionary, shut_all: Callable) -> void:
 		_set_text(world, h.TEXT_MAX)
 		await h.settle(40 if place != "valley" else 6)
 		await _hud(world)
+		var only := OS.get_environment("PLACE_ONLY").split(",", false)
 		for what: String in list:
+			if not only.is_empty() and not only.has(what):
+				continue
 			await _page(what, list[what], shut_all)
 
 
@@ -147,6 +155,8 @@ func _page(what: String, how: Array, shut_all: Callable) -> void:
 		var un: Array = r["unreachable"]
 		h.ok(r["start"] != null and un.is_empty(), "%s: %d things on it, all reached by the d-pad%s" % [tag, (r["interactive"] as Array).size(),
 			" MISSED " + String(r["unreachable_names"]) if not un.is_empty() else ""])
+	if what == "the pause menu":
+		await _leave_question(page, tag)
 	await h.pad(JOY_BUTTON_B)
 	await h.settle(4)
 	if what.contains("talk") and page.is_visible_in_tree():
@@ -156,6 +166,42 @@ func _page(what: String, how: Array, shut_all: Callable) -> void:
 	shut_all.call()
 	paused = false
 	await h.settle(4)
+
+
+## A journey with twenty minutes of play not saved yet: what the menu's "leave?" asks about.
+class Unsaved extends RefCounted:
+	func unsaved_play_s() -> float:
+		return 1200.0
+
+
+## "Return to title" with play not saved: the question in the place of the buttons stands whole on the screen, the pad
+## reaches its three answers, and Stay gives the focus back (it was 180 below a 900 screen, and Stay left it nowhere).
+func _leave_question(page: Control, tag: String) -> void:
+	var q: LeaveQuestion = null
+	for n: Node in page.find_children("*", "VBoxContainer", true, false):
+		if n is LeaveQuestion:
+			q = n as LeaveQuestion
+	if q == null:
+		return
+	var list := q.get_parent() as Control
+	var view := list.get_child(0) as Control
+	var from := h.vp.gui_get_focus_owner()
+	h.ok(q.ask(Unsaved.new(), view, Callable()) and q.is_asking(), tag + " / leave?: it asks")
+	await h.fit("the pause menu / leave?", page)
+	h.ok(Rect2(Vector2.ZERO, Vector2(h.CANVAS)).encloses(page.get_global_rect()), "%s / leave?: whole on the screen %s" % [tag, str(page.get_global_rect())])
+	if pad_too:
+		var r: Dictionary = await Host.Reach.reach(page, h.vp, EXEMPT)
+		h.ok((r["interactive"] as Array).size() == 3 and (r["unreachable"] as Array).is_empty(), "%s / leave?: %d answers, all reached by the d-pad" % [tag, (r["interactive"] as Array).size()])
+	if place == "valley" and h.TEXT_MAX == 1.0 and h.CANVAS.x == 1600:
+		var column := list.get_parent().get_parent()
+		q.reparent(column, false)
+		await h.settle(4)
+		h.ok(not Rect2(Vector2.ZERO, Vector2(h.CANVAS)).encloses(page.get_global_rect()), "PF2 planted: the question under the buttons' list, as it was, is seen to run off the screen %s" % str(page.get_global_rect()))
+		q.reparent(list, false)
+		await h.settle(4)
+	q.stay_btn.pressed.emit()
+	await h.settle(2)
+	h.ok(not q.is_asking() and h.vp.gui_get_focus_owner() == from, "%s / leave?: Stay gives the buttons and the focus back" % tag)
 
 
 # ------------------------------------------------------------------ the HUD of a place
@@ -241,6 +287,39 @@ func _valley() -> void:
 			v.hud.close_all_overlays()
 		v.sync_modal_input_state(true)
 	await _walk_all(v, list, shut)
+	await _row_links()
+
+
+## Two buttons side by side a few du under a long one (the map's charted places): right from the first is the second.
+func _row_links() -> void:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override(&"separation", 5)
+	h.vp.add_child(box)
+	box.position = Vector2(100, 100)
+	box.size = Vector2(317, 0)
+	var row := preload("res://ui/kit/word_row.gd").new()
+	row.separation = 6
+	var made: Array[Button] = []
+	for i in 3:
+		var b := Button.new()
+		b.text = ["A long name of a charted place", "Left", "Right"][i]
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		(box if i == 0 else row).add_child(b)
+		made.append(b)
+	box.add_child(row)
+	await h.settle(4)
+	var got: Array[Control] = []
+	for planted: bool in [false, true]:
+		if planted:
+			made[1].focus_neighbor_right = NodePath()
+		made[1].grab_focus()
+		await h.settle(2)
+		Host.Reach.push_pad(h.vp, JOY_BUTTON_DPAD_RIGHT)
+		got.append(h.vp.gui_get_focus_owner())
+	h.ok(got[0] == made[2], "a row's buttons: right leads to the one beside it")
+	h.ok(got[1] != made[2], "PF3 planted: without the row's own link the long button above takes it")
+	box.queue_free()
+	await h.settle(2)
 
 
 func _hamlet() -> void:

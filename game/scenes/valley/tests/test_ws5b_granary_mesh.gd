@@ -8,6 +8,7 @@ extends SceneTree
 ##     and no main-thread slice of the patch is over 33 ms.
 ##   - RELIEF: grain given the next morning: the granary is redrawn with the "scorched" recipe.
 ##   - HIDE: the API ws6b uses (a town building drawn by MatterSim) hides a cottage and puts it back exactly.
+##   - LET GO: a patch in flight when its town goes away leaves no body behind; PLANTED: without cancel_all it does.
 ##   - LOAD: a new ValleyWorld built on the same session (as Continue builds it) draws the damaged granary at once.
 ## Exit code = failures. Run: godot --headless --path game --script res://scenes/valley/tests/test_ws5b_granary_mesh.gd
 
@@ -190,8 +191,26 @@ func _run() -> void:
 	_ok("LOAD: a valley built on a session whose granary was scorched has it scorched at once (voxels and collision)",
 		String(loaded.hash) == String(scorched.col) and CraftCellPatch.site_state(w2.overworld, "granary") == "replaced"
 		and String(lres.get("voxel_hash", "")) == String(recipe2.hash), "%d tris" % int(loaded.tris))
-	w2.queue_free()
-	await process_frame
-	await process_frame
+	# LET GO: started, its body built off the tree, not yet swapped in, and the town goes.
+	var lost := {}
+	for planted: bool in [false, true]:
+		var town: ValleyWorld = w2
+		if planted:
+			town = ValleyWorld.new()
+			root.add_child(town)
+			town.build_valley(sess, 0, {build_visuals = false, enable_streamer = false, build_dungeon = false})
+		var was := Node.get_orphan_node_ids()
+		var going := CraftCellPatch.restore_site(town.overworld, "cottage_nw")
+		while going.stage < 3:
+			going.poll()
+			OS.delay_msec(1)
+		CraftCellPatch.planted_let_go = planted
+		town.queue_free()
+		await process_frame
+		await process_frame
+		CraftCellPatch.planted_let_go = false
+		lost[planted] = Node.get_orphan_node_ids().filter(func(id: int) -> bool: return not was.has(id) and instance_from_id(id) is StaticBody3D).size()
+		going.cancel()
+	_ok("LET GO: a patch in flight leaves no body behind when its town goes; planted, it does", int(lost[false]) == 0 and int(lost[true]) == 1, str(lost))
 	print("SUMMARY %d/%d" % [_passed, _passed + _failed])
 	quit(_failed)

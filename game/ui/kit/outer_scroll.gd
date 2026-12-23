@@ -26,7 +26,13 @@ func _exit_tree() -> void:
 
 func _on_focus(c: Control) -> void:
 	if c != null and is_ancestor_of(c):
-		show_control.call_deferred(c)
+		_after_inner.call_deferred(c)
+
+
+## The inner list is told of the focus after this scroll (a child enters the tree later) and moves its rows at the end of
+## the frame: asked before that, this one brought the row's old place into view, and the row stood out of sight.
+func _after_inner(c_v: Variant) -> void:
+	show_control.call_deferred(c_v)
 
 
 ## Scrolls so that `c` is in view: the whole list it stands in when that fits, else `c` itself.
