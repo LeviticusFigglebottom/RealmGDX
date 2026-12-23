@@ -283,6 +283,9 @@ func _cards(lv: LivingValley) -> void:
 			break
 		await _pad(JOY_BUTTON_DPAD_DOWN)
 	u.check(_focus() != null and String(_focus().get_meta(&"choice_id", "")) == "steal", "stall: the d-pad reaches the theft", _fname())
+	# Whether somebody looks just then hangs on where the townsfolk stand (test_crime_seen, test_fix_crime judge that); this
+	# suite needs the watch's card, so here the theft is seen.
+	dl.store.knobs["player.crime_witnesses"] = "omniscient"
 	var thefts_before := s.deeds.log.filter(func(r): return String(r.kind) == "Theft").size()
 	await _pad(JOY_BUTTON_A)
 	await _settle(2)

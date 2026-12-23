@@ -121,6 +121,14 @@ func world_state() -> Dictionary:
 ## What the Chronicle and the road's log hold, in words: only printed, when two worlds that should be the same are not.
 func told() -> Dictionary:
 	var out := {"wild": JSON.stringify(WildEncounterLog.of(v.session).to_dict(v.local_slot), "", true)}
+	var ch: Object = v.session.chronicle
+	for f: StringName in [&"players", &"get_realms", &"get_settlements", &"get_provinces", &"get_parties", &"get_summary", &"event_count", &"hash_line"]:
+		out[String(f)] = str(ch.call(f))
+	for n: Variant in ch.call(&"get_notables", 0):
+		out["person " + str((n as Dictionary).get("id", 0))] = str(n)
+	for sl: Dictionary in ch.call(&"players"):
+		for o: Variant in ch.call(&"events_since", 0, 0.0, false).slice(-1):
+			out["last"] = str(o)
 	var ev: Array = v.session.chronicle.call(&"events_since", 0, 0.0, false)
 	for e: Variant in ev.slice(-120):
 		out["event " + str((e as Dictionary).get("id", 0))] = "%s | %s" % [str((e as Dictionary).get("tick", "")), str((e as Dictionary).get("text", ""))]
@@ -130,7 +138,16 @@ func told() -> Dictionary:
 func _print_apart(a: Dictionary, b: Dictionary) -> void:
 	for k: String in a.keys() + b.keys().filter(func(x: Variant) -> bool: return not a.has(x)):
 		if a.get(k) != b.get(k):
-			print("    APART %s\n      card: %s\n      call: %s" % [k, str(a.get(k, "-")), str(b.get(k, "-"))])
+			_print_cut(k, str(a.get(k, "-")), str(b.get(k, "-")))
+
+
+## The two texts from a little before where they part.
+func _print_cut(k: String, a: String, b: String) -> void:
+	var i := 0
+	while i < mini(a.length(), b.length()) and a[i] == b[i]:
+		i += 1
+	i = maxi(0, i - 160)
+	print("    APART %s\n      card: ...%s\n      call: ...%s" % [k, a.substr(i, 420), b.substr(i, 420)])
 
 
 ## The save's sections by name, hashed, once every system has looked at the new hour.
