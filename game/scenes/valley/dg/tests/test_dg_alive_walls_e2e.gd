@@ -6,10 +6,12 @@ extends "res://scenes/valley/dg/tests/dg_alive_base.gd"
 ##   DOOR     sent into it they go in at the door, which opens before them and shuts after
 ##   AGAIN    a wall set across a walk under way, and a wall taken down: the way is asked again
 ##   STAND    a wall put round somebody who stands: he comes out of it
+##   SHUT     walled in with no door he calls to be let out, says so when spoken to, and goes when a wall falls
 ##   FOES     footmen reach a man inside by the door; a shut door stops a beast, and it does not hang in the wall
 ##   BEASTS   a deer that bolts, hens in the yard
 ##   HORSE    she comes round the house to who calls her
 ##   PIT      a dug pit: walked round; whoever stands where it is dug climbs out, on the ground all the while
+##   CART     a ditch dug through an arterial road: its cart is never over it (planted: RoadBreaks.off)
 ##   HITCH    what it costs the main thread
 ##   SAVE     after save, title and Continue the walls and the pit still stand in their way
 ## The fault: HandBars.on = false (as it was). A body is inside when its middle is within 0.16 m of a piece's own solid box.
@@ -27,6 +29,7 @@ func suite_name() -> String:
 
 func undo_faults() -> void:
 	HandBars.on = true
+	RoadBreaks.off = false
 	ValleyWorks.planted = &""
 	ValleyEarth.planted = &""
 
@@ -58,10 +61,12 @@ func play() -> void:
 	await _door()
 	_again()
 	_stand_in_it()
+	_shut_in()
 	await _foes()
 	_beasts()
 	await _horse()
 	_pit()
+	_cart()
 	_hitch()
 	await _save()
 
@@ -213,6 +218,63 @@ func _stand_in_it() -> void:
 			out[on] = on
 	HandBars.on = true
 	ok("STAND", "a wall comes up where somebody stands: he steps out of it, and stays out", not bool(out[true]), not bool(out[false]))
+
+
+## Four bays round a resident, no door.
+func _shut_in() -> void:
+	var a := _folk(1)[0]
+	var mid := _c(-3.0, 1.0)
+	a.pos = ai.places.ground(mid)
+	a.put = a.pos
+	a.base = mid
+	a.aside = StepAside.new()
+	a.seat_id = ""
+	a.act = {}
+	a.row = []
+	a.walk = null
+	a.phase = ValleyResidents.PH_AT
+	a.final_phase = ValleyResidents.PH_AT
+	a.target = mid
+	var ids: Array[int] = []
+	for side: Array in [[Vector3(-3.0, 0.0, 0.0), 2], [Vector3(-3.0, 0.0, 2.0), 0], [Vector3(-4.0, 0.0, 1.0), 3], [Vector3(-2.0, 0.0, 1.0), 1]]:
+		if ids.size() == 3:
+			ok("SHUT", "with one side open he is not shut in", not HandBars.shut_in(mid), HandBars.shut_in(_c(2.0, 2.0)), "%s" % str(ids))
+		ids.append(put("wall_stone", o + (side[0] as Vector3), int(side[1])))
+	var goal := _c(-3.0, 9.0)
+	ai.residents._route(a, goal)
+	a.final_phase = ValleyResidents.PH_INDOORS                     # his evening: bound for home
+	for _k in 200:
+		ai.residents._tick_agent(a, DT)
+	var gate := ai.residents.gate
+	var had := gate.log.size()
+	gate.now_s += 60.0
+	OS.delay_msec(30)
+	for _k in 40:
+		ai.residents.tick_barks(DT, a.pos + Vector3(0.0, 0.0, 4.0), Vector3(0, 0, -1))
+		OS.delay_msec(1)
+	var calls: Array = ValleyWorks.cfg()["words"]["shut_call"]
+	var said := func(from: int) -> bool: return gate.log.slice(from).any(func(r: Dictionary) -> bool: return String(r["speaker"]) == a.speaker and calls.has(r["text"]))
+	ok("SHUT", "walled in with no door he stays there and calls to be let out", not ids.has(0) and a.phase == ValleyResidents.PH_AT and Vector2(a.pos.x, a.pos.z).distance_to(mid) < 1.0 and said.call(had),
+		a.phase == ValleyResidents.PH_INDOORS, "phase %s, shut in %s: %s" % [a.phase, a.shut_in, str(gate.log.slice(had).map(func(r: Dictionary) -> String: return String(r["text"])))])
+	# spoken to
+	var talk := ValleyTalk.of(lv)
+	var npc := talk._person_for({"key": a.key, "name": a.speaker, "pos": a.pos, "role": String(a.person.get("role", "")), "age": a.age, "activity": a.activity})
+	var words: Array = ValleyWorks.cfg()["words"]["shut_talk"]
+	var tells := func() -> bool:
+		var resp := {"npc": npc, "lines": []}
+		talk._shut_in_line(resp, npc)
+		return (resp["lines"] as Array).any(func(l: Dictionary) -> bool: return words.has(l["text"]))
+	var told: bool = tells.call()
+	# a wall falls
+	w.take_down(slot, ids[1])
+	var told2: bool = tells.call()
+	ok("SHUT", "spoken to, that is what he says; with a wall down he does not", npc != 0 and told and not told2, told == told2)
+	for _k in 600:
+		ai.residents._tick_agent(a, DT)
+	ok("SHUT", "and he goes home", a.phase == ValleyResidents.PH_INDOORS and Vector2(a.base.x, a.base.y).distance_to(goal) < 1.0, a.base.distance_to(mid) < 1.0, "%.1f m from where he was bound" % a.base.distance_to(goal))
+	for id in ids:
+		if not w.piece(slot, id).is_empty():
+			w.take_down(slot, id)
 
 
 # ------------------------------------------------------------------ those who fight
@@ -422,6 +484,69 @@ func _pit() -> void:
 		got[on] = [n, far]
 	HandBars.on = true
 	ok("PIT", "a pit in the way is walked round", int(got[true][0]) == 0 and int(got[true][1]) == 3, int(got[false][0]) == 0, "%d ticks over it (without: %d)" % [got[true][0], got[false][0]])
+
+
+## Where the cart is or its team, over ground that was dug away.
+func _over_a_hole(g: RoadTraffic.Group, e: ValleyEarth) -> bool:
+	var f := Vector2(sin(g.yaw), cos(g.yaw))
+	for back: float in [0.0, 1.0, 2.1, 3.2]:
+		for u: float in [-0.7, 0.0, 0.7]:
+			var q := Vector2(g.pos.x, g.pos.z) - f * back + Vector2(f.y, -f.x) * u
+			if e.dug_depth(q.x, q.y) > 0.5:
+				return true
+	return false
+
+
+func _cart() -> void:
+	var tr := ai.traffic
+	var e := ValleyEarth.of(lv)
+	var g: RoadTraffic.Group = null
+	for x: RoadTraffic.Group in tr.groups:
+		if x.is_cart and (g == null or x.road == "north_quarry_road"):
+			g = x
+	if g == null:
+		ok("CART", "there is a cart on the roads", false, false)
+		return
+	g.moving_rank = -1.0
+	var r: Dictionary = tr.roads[g.road]
+	var s := (float(r["s0"]) + float(r["s1"])) * 0.5
+	var rp := tr.road_point(g.road, s)
+	var d: Vector2 = rp["d"]
+	var cells: Array[Vector3i] = []
+	for i in range(-3, 3):
+		for j in range(-14, 14):
+			var q := (rp["p"] as Vector2) + d * (float(i) * 0.25) + Vector2(-d.y, d.x) * (float(j) * 0.25)
+			var c := Vector3i(floori(q.x * 4.0), 0, floori(q.y * 4.0))
+			for y in 4:
+				c.y = e.ledger.base_top(c.x, c.z) - 1 - y
+				if not cells.has(c):
+					cells.append(c)
+	e.dig(-1, cells, &"spade")                       # as EarthWays digs: no guard is asked
+	e._tell_walkers(-1)
+	var got := {}
+	for off: bool in [false, true]:
+		RoadBreaks.off = off
+		var span := float(r["s1"]) - float(r["s0"])
+		tr._place(g, 0.0, [])
+		var u := (g.s - float(r["s0"])) if g.s_dir > 0.0 else span * 2.0 - (g.s - float(r["s0"]))
+		g.s_offset += u - (s - 25.0 - float(r["s0"]))
+		g.held = 0.0
+		g.turning = false
+		g.turned = 0
+		g.lat = NAN
+		var n := 0
+		var held := false
+		var far := 0.0
+		for _k in 1000:
+			g.drawn = true
+			tr.tick(DT, [])
+			n += int(_over_a_hole(g, e))
+			held = held or g.held > 0.0
+			far = maxf(far, g.s - s)
+		got[off] = [n, held, far]
+	RoadBreaks.off = false
+	ok("CART", "a ditch through its road does not have the cart: it goes round, or stands before it", int(got[false][0]) == 0 and (bool(got[false][1]) or float(got[false][2]) > 6.0), int(got[true][0]) == 0,
+		"%d ticks over it (without: %d); stood %s, %.0f m past; %s, read in %d us" % [got[false][0], got[true][0], got[false][1], got[false][2], str(tr.breaks.by_road.get(g.road, [])), tr.breaks.last_us])
 
 
 ## Measured on this thread's own time (AiDirector.thread_busy_usec: without the wait for a core, which other runs hold).

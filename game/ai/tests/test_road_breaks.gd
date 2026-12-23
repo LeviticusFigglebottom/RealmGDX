@@ -27,6 +27,7 @@ var _failed := 0
 var field := Field.new()
 var tr: RoadTraffic = null
 var clock: ValleyClock = null
+var seen := true
 
 
 func _initialize() -> void:
@@ -102,6 +103,7 @@ func _ride(g: RoadTraffic.Group, secs: float) -> Dictionary:
 	var out := {"over": 0, "far": -INF, "near": INF, "beside": 0.0, "jump": 0.0}
 	var was := g.pos
 	for _i in int(secs / DT):
+		g.drawn = seen                         # in somebody's sight: it goes, it is not set down
 		tr.tick(DT, [])
 		out["over"] = int(out["over"]) + int(_over_a_pit(g))
 		out["far"] = maxf(float(out["far"]), g.s)
@@ -110,6 +112,23 @@ func _ride(g: RoadTraffic.Group, secs: float) -> Dictionary:
 		out["jump"] = maxf(float(out["jump"]), Vector2(g.pos.x - was.x, g.pos.z - was.z).length())
 		was = g.pos
 	return out
+
+
+## The planted fault of "not flung": the same cart with nobody to see it is set where it belongs at once.
+func _flung(g: RoadTraffic.Group, ditch: Rect2) -> float:
+	_dig(ditch, false)
+	_set_at(g, 95.0)
+	_ride(g, 1.0)
+	var feet := Rect2(g.s + 1.5, -20.0, 1.5, 40.0)
+	_dig(feet)
+	seen = false
+	var j := float(_ride(g, 3.0)["jump"])
+	seen = true
+	_dig(feet, false)
+	_dig(ditch)
+	_set_at(g, 150.0)
+	_ride(g, 1.0)
+	return j
 
 
 func _run() -> void:
@@ -126,7 +145,6 @@ func _run() -> void:
 	if g == null:
 		quit(1)
 		return
-	g.drawn = true
 	_set_at(g, 80.0)
 	var free := _ride(g, 40.0)
 	_ok("with nothing dug it goes on", float(free["far"]) > 110.0 and tr.breaks.by_road.is_empty(), float(free["beside"]) > 1.0, str(free))
@@ -141,11 +159,12 @@ func _run() -> void:
 	var straight := _ride(g, 60.0)
 	RoadBreaks.off = false
 	_ok("a short ditch is gone round, no wheel over it", int(round_["over"]) == 0 and float(round_["far"]) > 135.0 and float(round_["beside"]) > 3.0, int(straight["over"]) == 0, "%s; as it was %s" % [str(round_), str(straight)])
-	_ok("and it is not flung there", float(round_["jump"]) < 0.25, float(straight["jump"]) > 0.25, "%.2f m a step" % float(round_["jump"]))
-	_ok("it takes its lane again after it", absf(g.pos.z) < 0.7, false, "%.2f" % g.pos.z)
+	var lane_z := absf(g.pos.z)
+	_ok("and it is not flung there", float(round_["jump"]) < 0.25, _flung(g, ditch) < 0.25, "%.2f m a step" % float(round_["jump"]))
+	_ok("it takes its lane again after it", lane_z < 0.7, float(round_["beside"]) < 0.7, "%.2f" % lane_z)
 	_set_at(g, 145.0, -1.0)
 	var home := _ride(g, 60.0)
-	_ok("and so on the way home", int(home["over"]) == 0 and float(home["near"]) < 100.0, false, str(home))
+	_ok("and so on the way home", int(home["over"]) == 0 and float(home["near"]) < 100.0 and float(home["beside"]) > 3.0, float(straight["beside"]) > 3.0, str(home))
 
 	# a ditch from river to river: it stands off, says so, turns back
 	_dig(ditch, false)
@@ -160,7 +179,7 @@ func _run() -> void:
 	tr.tick_barks(g.pos + Vector3(-3, 0, 0), Vector3(1, 0, 0))
 	_ok("the carter says why, once", g.told and held.size() == 1, RoadBreaks.words(0) == "", str(gate.log))
 	var back := _ride(g, 60.0)
-	_ok("then turns back, and is never over it", g.turned == 1 and g.s < 100.0 and g.s_dir < 0.0 and int(back["over"]) == 0, false, "s %.0f, %s" % [g.s, str(back)])
+	_ok("then turns back, and is never over it", g.turned == 1 and g.s < 100.0 and g.s_dir < 0.0 and int(back["over"]) == 0 and float(back["jump"]) < 0.25, float(wait["far"]) < 100.0, "s %.0f, %s" % [g.s, str(back)])
 
 	# dug before its feet
 	_dig(long, false)
@@ -169,10 +188,10 @@ func _run() -> void:
 	var near := Rect2(g.s + 1.5, -20.0, 1.5, 40.0)
 	_dig(near)
 	var shy := _ride(g, 12.0)
-	_ok("a hole dug at its feet does not have it: it backs away", int(shy["over"]) == 0 and near.position.x - g.s > 5.0, near.position.x - g.s < 2.0, "%.1f m off, %s" % [near.position.x - g.s, str(shy)])
+	_ok("a hole dug at its feet does not have it: it backs away", int(shy["over"]) == 0 and near.position.x - g.s > 5.0 and float(shy["jump"]) < 0.25, near.position.x - g.s < 2.0, "%.1f m off, %s" % [near.position.x - g.s, str(shy)])
 	_dig(near, false)
 	var on := _ride(g, 30.0)
-	_ok("filled in, it goes on", float(on["far"]) > near.end.x + 5.0, false, str(on))
+	_ok("filled in, it goes on", float(on["far"]) > near.end.x + 5.0, float(shy["far"]) > near.end.x, str(on))
 
 	# over water there is no way round
 	_dig(ditch)
