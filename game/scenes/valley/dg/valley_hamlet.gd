@@ -1,7 +1,7 @@
 class_name ValleyHamlet
 extends Node3D
 ## Lane DG hamlet (docs/cloud/dg/HAMLET.md): three buildings and a hearth of the player's make a place with a name.
-## The place is no system of its own: naming it founds a settlement of the Chronicle (SIM_CONTRACT 20.13, OP_P_PLACE),
+## The place is no system of its own: naming it founds a settlement of the Chronicle (SIM_CONTRACT 20.14, OP_P_PLACE),
 ## and the Chronicle feeds, taxes, robs, helps and remembers it as it does every town, and decides which household comes
 ## or goes, one at a time, and why. This node is the valley's side:
 ##   COUNTS   what stands round a hearth: ValleyWorks' closed and roofed groups and lane N's finished house (read only),

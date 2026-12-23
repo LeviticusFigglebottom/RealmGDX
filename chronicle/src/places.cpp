@@ -1,4 +1,4 @@
-// A player's place (SIM_CONTRACT §20.13, OP_P_PLACE): houses and a hearth a player raised become an ordinary settlement.
+// A player's place (SIM_CONTRACT §20.14, OP_P_PLACE): houses and a hearth a player raised become an ordinary settlement.
 //
 // FOUND appends one Settlement (tier 0, empty, sworn to the realm of the nearest town), its Site and a Place row
 // (PLCE). From then on every system treats it as any other town: the economy feeds and prices it, the realm taxes it

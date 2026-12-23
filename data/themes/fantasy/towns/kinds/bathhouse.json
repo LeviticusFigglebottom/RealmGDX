@@ -42,7 +42,7 @@
  "till": [60, 150, 320, 650],
  "acts": [
   {
-   "id": "steam_room",
+   "id": "steam_room", "minutes": 45,
    "label": "Sit in the steam and listen",
    "hint": "Half the town's business is done here with no clothes on. Keep your ears open.",
    "cost": 4,
@@ -62,7 +62,7 @@
     "lose_text": "The cold hits like a hammer and you are out before five, blue and swearing. The old men are delighted."}
   },
   {
-   "id": "wrestle",
+   "id": "wrestle", "minutes": 30,
    "label": "Wrestle in the oil yard (5 copper wager)",
    "hint": "Oiled bodies, a sand ring, a regular named Big Wat. Throw him and win the pot; get thrown and wash the sand out.",
    "cost": 5,
@@ -74,7 +74,7 @@
     "lose_text": "There is a blur of oil and elbow and then a lot of sky. Big Wat helps you up, very kindly."}
   },
   {
-   "id": "full_round",
+   "id": "full_round", "minutes": 90,
    "label": "Take the rooms in order: warm, hot, then the cold plunge",
    "hint": "The old way and the slow one. The warm room opens you, the hot room sweats the road out, the plunge closes you up. Done in order it mends aches and wounds alike.",
    "cost": 7,
@@ -86,7 +86,7 @@
     "lose_text": "The hot room is packed elbow to elbow and you give up on it early. The plunge after the warm room alone is simply cold. Clean, at least."}
   },
   {
-   "id": "skip_warm",
+   "id": "skip_warm", "minutes": 30,
    "label": "Go straight into the hot room",
    "hint": "Skip the warm room and save the time and the coin. Some can take the heat all at once; some faint on the bench.",
    "cost": 3,
@@ -98,7 +98,7 @@
     "lose_text": "The heat hits you all at once. You wake on the cool tiles with a scrubber fanning you with a towel and the bench of regulars much amused."}
   },
   {
-   "id": "stoke",
+   "id": "stoke", "minutes": 60,
    "label": "Stoke the boiler for the bathkeeper",
    "hint": "An hour feeding oak into the furnace for a wage. Let in the cold spring as you go; overfire it and the hot room scalds.",
    "once_per_day": true,
@@ -120,7 +120,7 @@
    "lose_text": "A wet hand closes on your wrist. \"That's my coat.\" The bathkeeper sends for the watch."}
  },
  "lord": {
-  "id": "private_hour",
+  "id": "private_hour", "minutes": 60,
   "label": "Have the baths cleared for your private hour",
   "hint": "A lord's privilege: the hot room to yourself. The regulars wait outside and grumble.",
   "rank_min": 3,
@@ -129,7 +129,7 @@
   "text": "The bathers are shooed out dripping. The water is fresh and the stoker builds the fire high just for you."
  },
  "friend": {
-  "id": "back_room",
+  "id": "back_room", "minutes": 60,
   "label": "Ask for the keeper's own tub",
   "hint": "For regulars: the copper tub by the stove, fresh water, and the keeper's latest news.",
   "min_friend": 50,

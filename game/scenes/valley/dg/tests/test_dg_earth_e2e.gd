@@ -403,21 +403,23 @@ func _play(lv: LivingValley) -> void:
 	var y_was := lv.world.natural_y_at(dp.x, dp.y)
 	await _look(lv, Vector3(pm.x, y_was + 1.4, pm.y))
 	await _wait_until(func() -> bool: return not lv.player_actor.fsm.is_busy(), 5.0)
-	for _step in 60:                        # step by step, as one goes down into a hole: at a stride he is over a metre's pit before he falls
+	for _step in 90:                        # step by step, as one goes down into a hole: at a stride he is over a metre's pit before he falls
 		var b := lv.player_actor.global_position
-		if Vector2(b.x, b.z).distance_to(pm) < 0.1:
+		var left := Vector2(b.x, b.z).distance_to(pm)
+		if left < 0.1 or b.y < y_was - 0.15:      # to its middle: he is 0.7 m wide, and a little off it he rests on the rim
 			break
+		lv.player_ctrl.cam_yaw = atan2(b.x - pm.x, b.z - pm.y)
 		for pressed: bool in [true, false]:
 			var fwd := InputEventAction.new()
 			fwd.action = &"move_forward"
 			fwd.pressed = pressed
 			fwd.strength = float(pressed)
 			Input.parse_input_event(fwd)
-			await _frames(3)
+			await _frames(3 if left > 0.6 else 1)
 	var down := await _wait_until(func() -> bool:
 		var b := lv.player_actor.global_position
 		return b.y < y_was - 0.15 and absf(b.x - dp.x) < 0.6 and absf(b.z - dp.y) < 0.6, 4.0)
-	_ok("GROUND", "he walks down into it", down, "%.2f m, %s off its middle" % [lv.player_actor.global_position.y - y_was, Vector2(lv.player_actor.global_position.x, lv.player_actor.global_position.z) - dp])
+	_ok("GROUND", "he walks down into it", down, "%.2f m (its floor %.2f), %s off its middle" % [lv.player_actor.global_position.y - y_was, e.ground_y(dp.x, dp.y) - y_was, Vector2(lv.player_actor.global_position.x, lv.player_actor.global_position.z) - pm])
 
 	# LAW
 	await _stand(lv, at.x, at.y)
