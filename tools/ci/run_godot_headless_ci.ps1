@@ -419,6 +419,9 @@ $godotSuites = @(
     # Cloud X defeat frame: the lost hours behind the card: the same hash as in one call, no frame over 0.1 s, and a second
     # blow, a save, a load and leaving in the middle (about 2 min).
     @{ Name = "test_defeat_frame"; Script = "res://tests/life/test_defeat_frame.gd" },
+    # Cloud X sleep frame: a sleep and a long wait behind the card: the same world and save as in one call, the sleep's save read a
+    # part a frame, no frame over 0.1 s, and a save, a load and leaving in the middle (about 5 min; 10 on a shared box).
+    @{ Name = "test_sleep_frame"; Script = "res://tests/life/test_sleep_frame.gd" },
     # Cloud X voice item 3: no two living people of Belorgard share a first name; names spelled as data/names/canon.json (about 1.5 min).
     @{ Name = "test_voice_names"; Script = "res://tests/voice/test_voice_names.gd" },
     # Audit 2 item 9 (cloud X): what the screen shows for "[@interact]", doubled articles, raw Chronicle lines and dates, strangers missed (about 3 min).

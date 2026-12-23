@@ -254,7 +254,7 @@ func advance_minutes(minutes: int) -> Dictionary:
 	return _advance(minutes)
 
 
-# A long move taken a step at a time (begin_passage): {from, target, at, usec, to (where it came), told (the signals sent)}.
+# A long move taken a step at a time (begin_passage): {from, target, at, usec, to (where it came), told (the listeners told, until all are)}.
 var _passage := {}
 
 
@@ -264,7 +264,7 @@ func begin_passage(minutes: int) -> bool:
 		return false
 	finish_passage()
 	var t := _tick()
-	_passage = {"from": t, "target": t + minutes, "at": t, "to": t, "usec": 0, "told": 0}
+	_passage = {"from": t, "target": t + minutes, "at": t, "to": t, "usec": 0, "told": []}
 	return true
 
 
@@ -272,7 +272,7 @@ func passing() -> bool:
 	return not _passage.is_empty()
 
 
-## One step of the passage: one Chronicle hour, then (the whole move made) a signal, then one refresh job. True when
+## One step of the passage: one Chronicle hour, then (the whole move made) one listener of its signals, then one refresh job. True when
 ## the passage is done. The Chronicle gives the same state_hash however the ticks are cut, and the listeners hear one
 ## move from the first tick to the last, so the end is the end of advance_minutes + flush_jobs.
 func step_passage() -> bool:
@@ -288,9 +288,8 @@ func step_passage() -> bool:
 			_passage["to"] = _tick()
 			_moved(int(_passage["from"]), to - int(_passage["from"]), int(_passage["usec"]))
 		return false
-	if int(_passage["told"]) < 2:
-		_passage["told"] = int(_passage["told"]) + 1
-		_tell(int(_passage["from"]), int(_passage["to"]), int(_passage["told"]))
+	if _passage.has("told"):
+		_tell_next(int(_passage["from"]), int(_passage["to"]))
 		return false
 	if not _jobs.is_empty():
 		_run_job(_jobs.pop_front())
@@ -344,6 +343,23 @@ func _advance(minutes: int) -> Dictionary:
 
 static func _days_between(from_t: int, to_t: int) -> int:
 	return int(floor(float(to_t) / TICKS_PER_DAY)) - int(floor(float(from_t) / TICKS_PER_DAY))
+
+
+## The same signals, one listener a step, in the order they are called in.
+func _tell_next(from_t: int, to_t: int) -> void:
+	var days := _days_between(from_t, to_t)
+	var rows: Array = chronicle_advanced.get_connections().map(func(c: Dictionary) -> Array: return [c["callable"], [from_t, to_t, days]])
+	if days > 0:
+		var day := int(floor(float(to_t) / TICKS_PER_DAY)) * TICKS_PER_DAY
+		rows.append_array(day_rolled.get_connections().map(func(c: Dictionary) -> Array: return [c["callable"], [day, days]]))
+	var told: Array = _passage["told"]
+	for row: Array in rows:
+		if row in told:
+			continue
+		told.append(row)
+		(row[0] as Callable).callv(row[1])
+		return
+	_passage.erase("told")
 
 
 ## The move's signals: 1 chronicle_advanced, 2 day_rolled (when a midnight was crossed).

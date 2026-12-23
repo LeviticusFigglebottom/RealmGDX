@@ -464,8 +464,6 @@ func _collect_game_chunks() -> Array:
 	return encode_game_plan(_collect_game_plan())
 
 
-## P1 perf: what the game layer puts in a save, as plain values: {tag, json: Dictionary} or {tag, slots | tags: [[key,
-## Dictionary]]}. Taking it needs the main thread (every subsystem's to_dict); writing it as JSON (encode_game_plan) does not.
 ## Cloud X: a save read ahead a part at a time while nothing moves (ValleyPassage, the tree paused behind the card): the
 ## parts read so far by key, null when nobody reads ahead. The next take_for_save(own) uses them up.
 var _ahead: Variant = null
@@ -505,6 +503,8 @@ func _read_part(sub: Object, method: StringName, args: Array = []) -> Variant:
 	return part
 
 
+## P1 perf: what the game layer puts in a save, as plain values: {tag, json: Dictionary} or {tag, slots | tags: [[key,
+## Dictionary]]}. Taking it needs the main thread (every subsystem's to_dict); writing it as JSON (encode_game_plan) does not.
 func _collect_game_plan() -> Array:
 	var chunks: Array = []
 	var slot_list: Array[int] = []

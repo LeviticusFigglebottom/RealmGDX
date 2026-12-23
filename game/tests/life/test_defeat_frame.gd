@@ -46,8 +46,8 @@ const HOURS := 4
 const REPEATS := 3
 ## Real seconds of play before two saves are compared: some systems look at the day once a second (ValleyVillains).
 const LOOK_S := 2.5
-## Save sections that count real seconds (the wet and cold of the body, a bark's timer, a patrol's step), not the clock.
-const REAL_TIME := ["/needs", "/valley_people", "/valley_player", "/valley_surfaces", "/valley_state"]
+## Save sections that count real seconds (the wet and cold of the body, a bark's timer, a patrol's step, who walks the roads), not the clock.
+const REAL_TIME := ["/needs", "/valley_people", "/valley_player", "/valley_surfaces", "/valley_state", "/wild_encounters"]
 
 var checks := 0
 var fails := 0
@@ -147,6 +147,9 @@ func _fall() -> void:
 	v.last_defeat = {}
 	v.player_actor._down()
 	await _frames(3)
+	# Both runs fall on the same minute: the sky runs on real seconds, and hours counted from a minute later are another
+	# world (the Chronicle asked for 241 minutes has begun the next hour's work, asked for 240 it has not).
+	ValleyOrientation.sky_to_chronicle(v)
 	v._downed_t = 2.6
 
 
