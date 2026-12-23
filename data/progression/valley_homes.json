@@ -22,7 +22,7 @@
   "stash_step": 10,
   "money_word": "coppers",
   "words": {
-    "country_label": "the old {family} house",
+    "country_label": "{family} House",
     "prompt_sale": "[@interact] For sale: {label}, {price|money}",
     "prompt_home": "[@interact] Your home: {label}",
     "prompt_locked": "[@interact] {label} (locked)",

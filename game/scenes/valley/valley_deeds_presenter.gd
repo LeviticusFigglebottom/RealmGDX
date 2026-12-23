@@ -960,7 +960,8 @@ func tick(dt: float) -> void:
 	if pos != Vector3.INF and pid != 0 and dl.barks != null:
 		var speakers := {}
 		for o: Dictionary in observers():
-			speakers[int(o.id)] = o.pos
+			if int(o.id) > 0:
+				speakers[int(o.id)] = o.pos
 		dl.barks.update(dt, [{"id": pid, "pos": pos}], speakers)
 		while not dl.barks.log.is_empty():
 			var l: Dictionary = dl.barks.log.pop_front()

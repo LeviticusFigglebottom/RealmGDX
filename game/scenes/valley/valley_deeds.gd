@@ -573,6 +573,8 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 ## ValleyLawTowns) and saw the deed (`wit`), or on a `crime` keeps that town's watch, is entered in it; their rows and the
 ## returned witnesses (8 at most) carry the id they have from then on.
 static func enter_guests(observers: Array, wit: Array, crime: bool) -> Array:
+	if not observers.any(func(o: Dictionary) -> bool: return int(o.get("id", 0)) < 0):
+		return wit
 	var out := wit.slice(0, 8)
 	for o: Dictionary in observers:
 		var id := int(o.get("id", 0))
@@ -966,11 +968,11 @@ func arrest_choice(slot: int, choice: String) -> Dictionary:
 			fine = maxi(1, law.fine_due(slot, sheet))
 	var sheet_fine := fine
 	dialogue.arrest_fine_fn = (func(_p: int, _c: int) -> int: return sheet_fine) if not sheet.is_empty() else Callable()
-	var own_name := String(store.settlement_info.get("name", ""))
-	if law != null and law.here_sid() != 0:
-		store.settlement_info["name"] = law.here_name()          # "we don't draw steel in ...": his own town
+	var own: Dictionary = store.settlement_info
+	if law != null and law.here_sid() != 0:                      # "we don't draw steel in ...": the guard's own town, and its law
+		store.settlement_info = own.merged({"name": law.here_name(), "ruler": "the law of %s" % law.here_name()}, true)
 	var r: Dictionary = dialogue.choose(pid, int(g.guard), "open" if choice == "open" else "arrest:" + choice)
-	store.settlement_info["name"] = own_name
+	store.settlement_info = own
 	dialogue.arrest_fine_fn = Callable()
 	store.advance_ticks(0)
 	var after := reconcile_purse(slot)

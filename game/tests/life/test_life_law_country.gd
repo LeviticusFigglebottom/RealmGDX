@@ -230,8 +230,15 @@ func _town(rec: Dictionary) -> void:
 	await c.save_load()
 	var kept: bool = c.law().serving(_slot()) and int(c.law().sentence(_slot()).release_tick) == rel and int(c.law().sentence(_slot()).sid) == sid \
 		and ValleyLawLife._flat(c.v.player_actor.global_position, c.life().places(c.v).cell) <= ValleyLawLife.CELL_R + 0.5
-	await c.D.press(&"interact")
-	await c.D.frames(3)
+	var words := ""
+	for _t in 8:              # the ground may still be coming in under him after the load: he presses again
+		await c.D.wait_ground()
+		words += " / '%s' %s" % [c.v.interact_prompt(), str(c.D.card_ids())]
+		await c.D.press(&"interact")
+		await c.D.frames(3)
+		if "wait_out" in c.D.card_ids():
+			break
+		await c.seconds(1.0)
 	var out: bool = await c.D.click("wait_out")
 	for _i in 600:
 		if not c.law().serving(_slot()):
@@ -239,7 +246,7 @@ func _town(rec: Dictionary) -> void:
 		await c.D.frames(1)
 	await c.seconds(0.5)
 	c.gate("LC8", kept and out and not c.law().serving(_slot()) and c.tick() >= rel and ValleyLawLife._flat(c.v.player_actor.global_position, pl.cell_door) < 4.0
-		and c.law().charges_here(_slot()).is_empty(), "the sentence holds through F9 and ends at the door of the same lock-up", "kept %s, out %s, %s" % [str(kept), str(out), c.life().last_line])
+		and c.law().charges_here(_slot()).is_empty(), "the sentence holds through F9 and ends at the door of the same lock-up", "kept %s, out %s, %s%s" % [str(kept), str(out), c.life().last_line, words])
 	# ---- the court
 	await c.pass_to_hour(9.5)
 	var more := await _charged(rec)

@@ -190,7 +190,9 @@ func duty(sid: int, what: String) -> Dictionary:
 	return TownDuties.at(tl, _valley(), sid, what) if tl != null else {"ok": false}
 
 
-## The people who do `what` in `tw`: those who work in its house, else whoever keeps it.
+## The people who do `what` in `tw`: those who work in its house, else whoever keeps it. A house raised without hands (a tower
+## nobody of the town works in): the watch comes from the next house of the duty's list that has some, and the court has
+## the keeper its card names, who is never met in the street.
 func duty_people(tw: SettlementCrowd.Town, what: String) -> Array:
 	var d := duty(int(tw.rec["settlement_id"]), what)
 	if not bool(d.get("ok", false)):
@@ -200,7 +202,14 @@ func duty_people(tw: SettlementCrowd.Town, what: String) -> Array:
 	if out.is_empty():
 		var k := keeper_of(tw, String(d["building_id"]), String(d["keeper"]))
 		if not k.is_empty():
-			out = [k]
+			return [k]
+		if what != "watch":
+			return [{"id": "%s_keeper_%s" % [tw.rec["id"], d["building_id"]], "name": String(d["keeper"]), "role": "official"}] if String(d["keeper"]) != "" else []
+		var houses := _townlife().businesses(_valley()).filter(func(b: Dictionary) -> bool: return String(b["sid"]) == "s%d" % int(tw.rec["settlement_id"]))
+		for kind: String in (TownDuties.row_of(what)["kinds"] as Array):
+			for b: Dictionary in houses:
+				if String(b["kind"]) == kind and out.is_empty():
+					out = all.filter(func(r: Dictionary) -> bool: return String(r.get("work", "")) == String(b.get("building_id", "")) and String(r.get("age_band", "")) != "child")
 	return out
 
 
