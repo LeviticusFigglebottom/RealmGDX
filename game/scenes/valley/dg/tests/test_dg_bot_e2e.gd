@@ -46,9 +46,16 @@ func _open(land: ValleyLand, id: String) -> bool:
 		await _key(KEY_E)
 		if land.card_open() and land._card_place == id:
 			return true
-		if land.card_open():
-			await _key(KEY_ESCAPE)
+		_met(id)
+		await _key(KEY_ESCAPE)
 	return false
+
+
+## What the interact key found there, for the log.
+func _met(what: String) -> void:
+	var t: Dictionary = lv.interact_target()
+	print("  [%s] %.1f h, target %s '%s', hands stowed by '%s', input %s" % [what, ValleyLand.of(lv)._hour(), str(t.get("kind", "-")), str(t.get("id", t.get("ref", ""))),
+		str(lv.hands_stowed_by), str(lv.player_ctrl.input_enabled)])
 
 
 ## One blow at a cell: looks, waits for breath, strikes with the mouse.
@@ -156,14 +163,24 @@ var _rests := 0
 
 func _hut() -> void:
 	var s := lv.session.surfaces
-	await _stand(ValleyCraftStations.anchor_of(lv, "forge"))
-	await _key(KEY_E)
+	var had := w.has_tool(slot)
 	var cs := ValleyCraftStations.of(lv)
+	var forge: Vector3 = ValleyCraftStations.anchor_of(lv, "forge")
+	for d: Vector3 in [Vector3.ZERO, Vector3(-0.6, 0, 0), Vector3(0, 0, 0.8), Vector3(0.6, 0, 0), Vector3(0, 0, -0.8)]:
+		await _stand(forge + d)
+		await _key(KEY_E)
+		if cs.is_open() and cs.open_station == "forge":
+			break
+		_met("forge")
+		await _key(KEY_ESCAPE)
 	if cs.is_open():
 		cs.card.choice_selected.emit("works_tool")
 		await _frames(2)
 		cs.close()
 		await _frames(2)
+	_ok("HUT", "he has a mallet and a saw of the smith", w.has_tool(slot), had, w.last_toast)
+	if not w.has_tool(slot):
+		return
 	s.credit_goods(slot, &"timber", 40)
 	w._reconcile(slot)
 	var o := _find_ground()
@@ -236,7 +253,11 @@ func _season() -> void:
 	e.ledger.set_cell(one, what)
 	_ok("SEASON", "a season later, and through a save, his diggings are as he left them", there, shut, "%d days, %s to %s" % [land._day() - d0, s0, land.season()])
 	var kept := JSON.stringify(w.works(slot)) == pieces and w.buildings(slot).size() == 1
-	var roof: Dictionary = w.here(slot).filter(func(q: Dictionary) -> bool: return String(q["kind"]) == "roof")[0]
+	var roofs := w.here(slot).filter(func(q: Dictionary) -> bool: return String(q["kind"]) == "roof")
+	if roofs.is_empty():
+		_ok("SEASON", "and so is the hut", false, false, "no hut stands")
+		return
+	var roof: Dictionary = roofs[0]
 	w._all(slot).erase(roof)                                       # the fault: a span of its roof gone
 	var open_roof := w.buildings(slot).size() == 1
 	w._all(slot).append(roof)
