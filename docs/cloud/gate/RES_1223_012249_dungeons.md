@@ -30,3 +30,4 @@ SUMMARY test_vault_way_up: 5 passed, 2 failed
 ```
 - From (343, 8, 353) only 408 cells can be reached, all between (343, 6, 349) and (363, 13, 370): a pocket of 20 by 21 cells under the hole. If the test's rule for a step is the player's, whoever falls there is shut in; if the rule is too strict (a step he can climb or jump), it is the test. The test's own body has not tried it.
 - That the hero hops off the arch at 353E goes "down" in all four hands and views, everything else "out", as VW0 wants.
+- The test's rule is not a strict one: `RISE := 8`, so a neighbouring cell may lie 8 cells higher or lower, with room for a body. Under that rule too he gets no further than the 408 cells. So take it for a real pocket until the body has been seen to leave it.
