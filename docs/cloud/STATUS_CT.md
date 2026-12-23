@@ -7,7 +7,7 @@ Neither earlier CT session has pushed since 07:31 UTC, so I took the lane over. 
 
 | Part | Branch | State |
 | --- | --- | --- |
-| All of CT in one tree: homes and trade rooms (P50, V45), market day (A110), givers (G136), blessings (A48), on `cloud-z-next3` ae3aa30a | `claude/cloud-ct-joined` 618b387b2 | WIP: gates running, then onto next4, caches baked, READY |
+| All of CT in one tree: homes and trade rooms (P50, V45), market day (A110), givers (G136), blessings (A48), on `cloud-z-next4` bda6215b, caches baked | `claude/cloud-ct-joined` a3f8f9db4 | WIP: the gates run on this sha, then READY |
 | A business of one's own (A40, V109) | same | works, see below |
 | The stray sign in names (lead, 10:35) | same | mended, see below |
 | An election day in the square (A51, G159) | `claude/cloud-ct-election` | in work |
@@ -17,7 +17,7 @@ Neither earlier CT session has pushed since 07:31 UTC, so I took the lane over. 
 **Names (lead's order of 10:35 UTC):** the sign is taken out in the one place that builds names (`HamletPeople.generate`) and out of the names an older save holds (`PersonStore.load_snapshot`). `test_hamlet_people_names` 14/14 over all eleven peoples: 339 rules, 72 of them carry the sign, no name shows it. The Chronicle builds no names from these rules, so there is nothing to change there. Names an older save copied into other books (a journal line, a contract) are not touched.
 **A business of one's own:** three faults found by reading: a stall founded on the last day of a week paid a whole week the next morning; a founded shop was a prompt in the empty square; market day's traders could stand on its place. Now its table and goods stand there, whoever is hired stands behind it in its hours, the first week counts its days, the place is kept free. New `test_town_own_week` 12/12 from New Journey by keys (the savings are put in his purse): 400 coppers for a cookshop, one hand hired, about 77 a week left, paid for in six weeks; quick save and load. For the PC: at x -12, z -19, by the market cross, facing -x.
 **Data CI on the join:** 97 of 99; both reds mended and run again alone (the blessings file was in no registry; a function name made op_lint follow the wrong script).
-**Run so far:** 16 short town suites, blessing live 12/12. The other journeys are running.
+**Run before the merge of next4, all green, by keys from New Journey:** homes 22/22, trade rooms 33/33, market day 12/12, givers 15/15, blessing 12/12, own business 12/12, work time 11/11, town life journey 20/20, and 16 short town suites. Two journeys were red first, by their own fault: the homes' one knocked at the smithy (which has a room since V45), the givers' one told the word it carried to somebody met on the way.
 
 ### 23 December, 07:20 UTC, first session: homes (P50) and trade rooms (V45) work; last checks before READY
 Branch `claude/cloud-ct-trade` (from `cloud-ct-worktime` 409b0077, so it holds everything of CT). From a default New Journey, by the interact key:
