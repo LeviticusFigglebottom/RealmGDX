@@ -111,7 +111,7 @@ SUMMARY: 8 passed, 0 failed
 
 ## Carried on by the new GT6 session, 2026-12-23 10:00 UTC
 - branch: claude/prod-wide-bodies @ c9b28ceb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 3 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 4 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **The plant `deaf` is caught: WB6 is red ("he went as 12 cells, now as 12, and comes to 6.9 m of the way out").** Red here is what was asked for. WB5 in the parts barrow..cult_shrine and insect_hive..ruin_hideout is red only because of the split (no wide body is fielded there). `stood` follows.
 
@@ -120,6 +120,7 @@ SUMMARY: 8 passed, 0 failed
 | test_wide_bodies -- --seeds=2 --plant=deaf --only=barrow,beast_nest,catacomb,cave,crypt,cult_shrine | c9b28ceb | **FAIL** rc=1 | 688 | 2.3 | 0 |
 | test_wide_bodies -- --seeds=2 --plant=deaf --only=delve_hold,dragon_roost,fey_hollow,flooded_depth,haunted_manor,ice_cavern | c9b28ceb | **FAIL** rc=1 | 961 | 2.3 | 0 |
 | test_wide_bodies -- --seeds=2 --plant=deaf --only=insect_hive,lair,lava_depth,mine,oubliette,ruin_hideout | c9b28ceb | **FAIL** rc=1 | 756 | 2.3 | 0 |
+| test_wide_bodies -- --seeds=2 --plant=deaf --only=sewer,siege_tunnel,smugglers_cove,spire,sunken_temple,vault_library,warren | c9b28ceb | **FAIL** rc=1 | 981 | 2.5 | 0 |
 
 **test_wide_bodies -- --seeds=2 --plant=deaf --only=barrow,beast_nest,catacomb,cave,crypt,cult_shrine** @ c9b28ceb (rc=1, 688 s)
 ```
@@ -175,4 +176,22 @@ test_wide_bodies -- --seeds=2 --plant=deaf --only=insect_hive,lair,lava_depth,mi
   [FAIL] WB5 277 bodies fielded, 0 wide ones, 0 stand too near a wall and are not named []
   [FAIL] WB6 a door narrower than he is opens: he went as 12 cells, now as 12, and comes to 6.9 m of the way out
   [PASS] WB6 49 doors opened before 184 wide bodies, 0 told apart anew, 0 kept in by their width []
+```
+
+**test_wide_bodies -- --seeds=2 --plant=deaf --only=sewer,siege_tunnel,smugglers_cove,spire,sunken_temple,vault_library,warren** @ c9b28ceb (rc=1, 981 s)
+```
+  [FAIL] WB6 a door narrower than he is opens: he went as 12 cells, now as 12, and comes to 6.9 m of the way out
+SUMMARY: 7 passed, 1 failed
+```
+
+test_wide_bodies -- --seeds=2 --plant=deaf --only=sewer,siege_tunnel,smugglers_cove,spire,sunken_temple,vault_library,warren @ c9b28ceb, lines asked for:
+```
+  [PASS] WB1 103 figures in 5 widths, [] without a radius
+  [PASS] WB1 a boss of 1.13 m asks for 12 cells
+  [PASS] WB2 51 walks: 0 species shut in, 0 no more to the door
+  [PASS] WB3 408 pushes against the walls, 0 ended too near []
+  [PASS] WB4 353 put in tight places, 0 stayed there []
+  [PASS] WB5 356 bodies fielded, 22 wide ones, 0 stand too near a wall and are not named []
+  [FAIL] WB6 a door narrower than he is opens: he went as 12 cells, now as 12, and comes to 6.9 m of the way out
+  [PASS] WB6 54 doors opened before 274 wide bodies, 0 told apart anew, 0 kept in by their width []
 ```
