@@ -74,6 +74,10 @@ func _mount(id: String) -> Dictionary:
 	(roster.plans_by_site_id as Dictionary)[sid] = plan
 	sd._drain(slot)
 	sd.unmount(slot)
+	var kept := SiteDungeonSave.of(lv.session)      # the one before was slain in this very save
+	kept.shared.clear()
+	kept.slots.clear()
+	kept.after.clear()
 	var level := int(DbBossBook.boss_pack(plan).get("level", 0))
 	sd.prefetch(slot, level)
 	sd._drain(slot)
@@ -139,6 +143,7 @@ func _shoot(id: String, from_room: String, st: Dictionary, at: Vector3) -> void:
 	var last_hp := ai.hp
 	var hits := 0
 	var last_hit_t := 0.0
+	var ends := {}
 	while t < cap and bool(rec.alive):
 		await physics_frame
 		t += 1.0 / 60.0
@@ -168,6 +173,12 @@ func _shoot(id: String, from_room: String, st: Dictionary, at: Vector3) -> void:
 		in_sight += 1
 		shots += 1
 		var v := AimSolver.launch_velocity(eye, chest, SPEED, RangedArrowProjectile.GRAVITY)
-		lv.add_child(RangedArrowProjectile.create_launched(eye, v, "arrow", "steel", DAMAGE, -1.0, a.actor_id))
-	print("BOW ROW %s from %s (%.1f m): %s after %.0f s, health %.0f %%, %d shots, %d told (last at %.0f s), in sight %d of %d looks, engaged %s, he went %.1f m from his place, came within 3 m at %.0f s, nearest %.1f m, struck the archer %d times" % [
-		id, from_room, at.distance_to(best.cell_to_world(home)), "DEAD" if not bool(rec.alive) else "alive", t, 100.0 * ai.hp / maxf(ai.max_hp, 1.0), shots, hits, last_hit_t, in_sight, looks, live.engaged, farthest, came, nearest, struck])
+		var arrow := RangedArrowProjectile.create_launched(eye, v, "arrow", "steel", DAMAGE, -1.0, a.actor_id)
+		for rid: RID in lv._player_shot_exclude():
+			arrow.exclude_rids.append(rid)
+		arrow.impacted.connect(func(h: Dictionary) -> void:
+			var k := "%.0f m from the archer" % (h.get("position", eye) as Vector3).distance_to(eye) if String(h.get("target_id", "")) != live.boss_id else "HIM"
+			ends[k] = int(ends.get(k, 0)) + 1)
+		lv.add_child(arrow)
+	print("BOW ROW %s from %s (%.1f m): %s after %.0f s, health %.0f %%, %d shots, %d told (last at %.0f s), in sight %d of %d looks, engaged %s, he went %.1f m from his place, came within 3 m at %.0f s, nearest %.1f m, struck the archer %d times, arrows ended %s" % [
+		id, from_room, at.distance_to(best.cell_to_world(home)), "DEAD" if not bool(rec.alive) else "alive", t, 100.0 * ai.hp / maxf(ai.max_hp, 1.0), shots, hits, last_hit_t, in_sight, looks, live.engaged, farthest, came, nearest, struck, ends])
