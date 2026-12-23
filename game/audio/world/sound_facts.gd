@@ -11,7 +11,7 @@ const DUNGEON := &"dungeon"
 const RAY_M := 14.0
 const NEAR_FIRE_M := 40.0
 const HUNTED_M := 45.0               # a beast's lair with something alive in it, this near: the birds know
-const CROWNS := &"FloraCollision"      # VoxelOverworld's trees and shrubs: their boxes are leaves to the ear, no roof and no wall
+const CROWNS := "Flora_"               # bodies of trees and shrubs (VoxelOverworld and RegionPager name them so): leaves to the ear, no roof, no wall
 const TOWN_EDGE_M := 40.0             # a settlement is heard this far outside its radius
 
 var slot := 0
@@ -163,8 +163,7 @@ func _cast(actor: Node3D) -> void:
 
 
 static func _is_crown(body: Variant) -> bool:
-	var n := body as Node
-	return n != null and n.get_parent() != null and n.get_parent().name == CROWNS
+	return body is Node and String((body as Node).name).begins_with(CROWNS)
 
 
 func _measure() -> void:

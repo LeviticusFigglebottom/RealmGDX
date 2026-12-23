@@ -281,8 +281,18 @@ func _siege() -> void:
 	_clock(9.0)
 	var sg := ValleySiege.of(v)
 	await _at(_green(), 1.0)
+	var laid: Dictionary = sg.force()
+	for day in 60:                                     # the world lives on until an enemy's host is about
+		if bool(laid.get("ok", false)):
+			break
+		for _h in 24:
+			(v.living_clock as LivingClock).advance_minutes(60)
+			(v.living_clock as LivingClock).flush_jobs()
+			await process_frame
+		laid = sg.force()
+	_clock(9.0)
+	print("HEARD siege force: %s" % str(laid))
 	g.mark("siege", "it begins, on the green")
-	print("HEARD siege force: %s" % str(sg.force()))
 	await p.idle(40.0)
 	await _at(sg.lines_pos(), 2.0)
 	await _stay("siege", "before the besiegers' lines", 30.0)
