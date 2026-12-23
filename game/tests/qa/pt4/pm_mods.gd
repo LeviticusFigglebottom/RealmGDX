@@ -78,9 +78,10 @@ func tap(k: Key) -> void:
 func click(owner: Node, words: Array) -> String:
 	for b: Button in owner.find_children("*", "Button", true, false):
 		if b.is_visible_in_tree() and not b.disabled and words.any(func(w: String) -> bool: return b.text.containsn(w)):
+			var t := b.text
 			b.pressed.emit()
 			await fr(4)
-			return b.text
+			return t
 	return ""
 
 
@@ -143,23 +144,35 @@ func play(la: RealmLauncher, menu: Node) -> void:
 	if way != "":
 		(menu.find_child("Experience_" + way, true, false) as Button).pressed.emit()
 		await fr(4)
-	if phase == "play":
+	if phase == "play" and arg("rules") != "":
 		# the world's rules page (Advanced), read for the biome
 		var adv := menu.find_child("AdvancedWorldRulesButton", true, false) as Button
 		if adv != null and adv.is_visible_in_tree():
 			adv.pressed.emit()
 			await fr(6)
-			for b: Button in root.find_children("*", "Button", true, false):
-				if b.is_visible_in_tree() and b.toggle_mode or b.is_visible_in_tree() and b.text.containsn("biome"):
-					pass
-			print("[m] Advanced opens: %s" % read(menu).left(1500))
-			for w: String in ["Biomes", "Land", "People", "Cultures", "Settlement"]:
-				var hit := await click(menu, [w])
-				print("[m] Advanced, click '%s' -> '%s': words of the pack: %s" % [w, hit, str(hits())])
-			adv = menu.find_child("AdvancedWorldRulesButton", true, false) as Button
-			if adv != null and adv.is_visible_in_tree():
-				adv.pressed.emit()
-				await fr(4)
+			for ob: OptionButton in root.find_children("*", "OptionButton", true, false):
+				for i in ob.item_count:
+					if ob.is_visible_in_tree() and ob.get_item_text(i).containsn("biome"):
+						ob.select(i)
+						ob.item_selected.emit(i)
+						await fr(8)
+						print("[m] Advanced, subject '%s': pack's words %s; the page %s" % [ob.get_item_text(i), str(hits()), read(menu.find_child("AdvancedWorldRulesPanel", true, false)).left(1800)])
+						break
+			var done := ""
+			for b2: Button in root.find_children("*", "Button", true, false):
+				if b2.is_visible_in_tree() and b2.text == "Done":
+					done = b2.text
+					b2.pressed.emit()
+					break
+			await fr(6)
+			print("[m] Advanced shut by '%s'" % done)
+		var nx := menu.find_child("WizardNextButton", true, false) as Button
+		if nx != null and nx.is_visible_in_tree() and not nx.disabled:
+			nx.pressed.emit()
+			await fr(60)
+			print("[m] the next page (who you are, where): words %s; %s" % [str(hits()), read(menu).left(1500)])
+			(menu.find_child("WizardBackButton", true, false) as Button).pressed.emit()
+			await fr(10)
 	var qb := menu.find_child("WizardQuickBeginButton", true, false) as Button
 	print("[m] begin button there: %s" % str(qb != null and qb.is_visible_in_tree()))
 	qb.pressed.emit()
@@ -232,26 +245,49 @@ func play(la: RealmLauncher, menu: Node) -> void:
 		await p.close_all()
 
 
+## Two timber, as the errand asks: every manned stall, that afternoon; then the next morning (HARNESS: the night) and on through
+## the day, standing about. Prints who stands where and what each sells.
 func buy_timber() -> void:
-	for o: Dictionary in p.v._deeds_presenter().observers():
-		if ValleyPeople.stall_keeper_near(p.v.session.deeds.ensure(), [o], o.pos, 1.0) == 0:
-			continue
-		await p.go(o.pos, 1.8)
-		if not p.hud_prompt().containsn("trade"):
-			continue
-		await p.key("E")
-		await p.idle(0.6)
-		print("[m] the stall: %s" % str(p.card_ids()))
-		var n := 0
-		for _i in 2:
-			if p.card_ids().has("buy:timber") and await p.press_card("buy:timber"):
-				n += 1
+	var n := 0
+	for round_n in 7:
+		var asked := {}
+		for _k in 6:
+			var best := {}
+			var bd := 120.0
+			for o: Dictionary in p.v._deeds_presenter().observers():
+				if asked.has(int(o.id)) or ValleyPeople.stall_keeper_near(p.v.session.deeds.ensure(), [o], o.pos, 1.0) == 0:
+					continue
+				var dd := p.v.player_actor.global_position.distance_to(o.pos)
+				if dd < bd:
+					bd = dd
+					best = o
+			if best.is_empty():
+				break
+			asked[int(best.id)] = true
+			await p.go(best.pos, 1.8)
+			if not p.hud_prompt().containsn("trade"):
+				continue
+			await p.key("E")
 			await p.idle(0.6)
-			if p.card_ids().is_empty():
-				await p.key("E")
-				await p.idle(0.6)
-		print("[m] timber bought %d" % n)
-		await p.close_all()
-		print("[m] goods %s purse %d" % [JSON.stringify(p.items()), p.purse()])
-		if n > 0:
-			return
+			var ids := p.card_ids()
+			print("[m] %s keeper %d at (%d,%d): %s" % [p.clock_str(), int(best.id), roundi(best.pos.x), roundi(best.pos.z), str(ids)])
+			for _i in 3:
+				if n < 2 and p.card_ids().has("buy:timber"):
+					var ok := await p.press_card("buy:timber")
+					n += int(ok)
+					print("[m] bought timber: %s; purse %d; %s" % [str(ok), p.purse(), p.card_text().left(200)])
+					await p.idle(0.6)
+					if p.card_ids().is_empty():
+						await p.key("E")
+						await p.idle(0.6)
+			await p.close_all()
+			if n >= 2:
+				return
+		if round_n == 0:
+			ValleyOrientation.sleep_until_morning(p.v)      # HARNESS
+			await p.idle(3.0)
+			while p.v.atmosphere_rig.get_hour() < 8.6:
+				await p.idle(1.5)
+		else:
+			await p.idle(100.0)                             # eighty minutes of the game's day
+	print("[m] nobody sold him timber until %s" % p.clock_str())
