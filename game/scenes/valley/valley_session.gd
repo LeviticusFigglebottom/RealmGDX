@@ -691,6 +691,7 @@ func _register_session_subsystems() -> void:
 	RealmWatch.register(self)  # lane M: the realm watch's levy roll and heralds (NOTB, valley_realm_watch)
 	WarBandSave.register(self)  # P5 war band: the slot's band (TRVL, valley_warband)
 	ValleySiege.register(self)  # a Chronicle siege of the walked town (TRVL, valley_siege)
+	EarthWaysSave.register(self)  # lane DG ways: what became of holes, graves and caches (TRVL, earth_ways)
 	ValleyCourt.register(self)  # W lord play: the town's court (CRIM, valley_court)
 	ValleyRankVerbs.register(self)  # P5: rank verbs in the valley (PLYR, rank_verbs)
 	SkillBook.of(self)  # cloud SK: skill trees (PLYR, skill_book)

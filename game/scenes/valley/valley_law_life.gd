@@ -225,13 +225,17 @@ func open_cell(lv: Node) -> Dictionary:
 	var held_n := lw.held_count(slot)
 	for g: Variant in held.keys():
 		held_n += int(held[g])
-	return _present(lv, "cell", {"title": "The Lock-up", "subtitle": "The road watch's checkpoint",
+	var spec := {"title": "The Lock-up", "subtitle": "The road watch's checkpoint",
 		"body": "Stout posts and a barred gate. A guard leans on the checkpoint rail, in no hurry. You were %s." % String(sn.get("reason", "locked up")),
 		"facts": [{"k": "Time left", "v": _hours(left)}, {"k": "Held by the watch", "v": "%s from your pack" % VoiceWords.count(held_n, "thing")}],
 		"choices": [
 			{"id": "wait_hour", "text": "Wait an hour", "enabled": left > 0, "hint": "The day goes on outside the bars."},
 			{"id": "wait_out", "text": "Sit out the rest (%s)" % _hours(left), "enabled": left > 0, "hint": "Sleep on the straw until the guard unlocks the gate."},
-		]})
+		]}
+	var ew := EarthWays.of(lv)   # lane DG ways: the hole under the straw
+	if ew != null:
+		ew.cell.dress(lv, spec)
+	return _present(lv, "cell", spec)
 
 
 func open_court(lv: Node) -> Dictionary:
@@ -336,6 +340,9 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 	close_card()
 	match kind:
 		"cell":
+			var ew := EarthWays.of(lv)   # lane DG ways: the hole under the straw
+			if ew != null and ew.cell.choose(lv, id):
+				return
 			var lm := lw.minutes_left(slot)
 			pass_minutes(lv, 60 if id == "wait_hour" else int(ceil(float(lm) / 60.0)) * 60)
 			if id == "wait_hour" and lw.serving(slot) and lw.minutes_left(slot) > 0:
@@ -463,7 +470,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		var a: Variant = lv.get(&"player_actor")
 		var pl := places(lv)
 		if a is Node3D and not pl.is_empty() and _flat((a as Node3D).global_position, pl.cell) > CELL_R:
-			_place_in_cell(lv)     # the gate is locked (escaping is a follow-up)
+			_place_in_cell(lv)     # the gate is locked (the way out is under it: EarthWaysCell)
 		if lw.minutes_left(slot) <= 0:
 			_check_release(lv)
 	_draw(lv, dt)

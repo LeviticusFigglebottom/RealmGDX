@@ -81,6 +81,7 @@ const COIN_WORD := "coppers"
 ## Resisting the watch (AUDIT_1 item 9): an Assault deed on the guard with this subkind, and the guard's blow.
 const RESIST_SUBKIND := "resist_arrest"
 const RESIST_BLOW_HP := 15
+const BREAK_SUBKIND := "lockup_break"      # lane DG ways: out of the lock-up by a hole under its bars
 
 var session: Object:
 	get:
@@ -642,6 +643,8 @@ func charge_words(slot: int, charges: Array = []) -> String:
 static func _crime_word(kind: String, subtype: String = "") -> String:
 	if subtype == RESIST_SUBKIND:
 		return "resisting the watch"
+	if subtype == BREAK_SUBKIND:
+		return EarthWays.word("cell_crime")   # lane DG ways
 	match kind:
 		"Theft", "Pickpocket":
 			return "theft"
@@ -1011,6 +1014,49 @@ func held_count(slot: int) -> int:
 	return n
 
 
+# lane DG ways: the lock-up broken out of (EarthWaysCell)
+
+## Whether the watch holds anything of the slot's.
+func held_any(slot: int) -> bool:
+	return serving(slot) and (held_count(slot) > 0 or not ((_st(slot)["sentence"] as Dictionary).get("held_inv", {}) as Dictionary).is_empty())
+
+
+## `h` hours more to sit, never past `max_left` hours from now.
+func add_hours(slot: int, h: int, max_left: int) -> void:
+	if serving(slot) and h > 0:
+		var sn: Dictionary = _st(slot)["sentence"]
+		sn["release_tick"] = clampi(int(sn.release_tick) + h * 60, now_tick(), now_tick() + max_left * 60)
+
+
+## Out under the bars: the sentence ends unserved; without `pack` what the watch holds stays with the watch.
+func break_out(slot: int, pack: bool) -> Dictionary:
+	if not serving(slot):
+		return {}
+	var sn: Dictionary = _st(slot)["sentence"]
+	if not pack:
+		sn["held_inv"] = {}
+		sn["held_goods"] = []
+	sn["hours"] = 0
+	sn["broke_out"] = true
+	return release(slot, true)
+
+
+## The round finds the cell empty: a crime of its own on the sheet, and the watch captain has the name.
+func charge_break(slot: int, pos: Vector3) -> int:
+	var d := deeds()
+	if d == null:
+		return -1
+	var rec: Dictionary = d.call(&"record", slot, &"LockPicked", {"pos": pos, "observers": [], "magnitude": 1.0, "subkind": BREAK_SUBKIND, "place_key": "market"})
+	var ev := int(rec.get("event", 0))
+	if ev == 0:
+		return -1
+	var added := post_bounty(slot, ev)
+	if not _hue.has(slot):
+		_hue[slot] = []
+	(_hue[slot] as Array).append({"guard": ValleyDeeds.WATCH_CAPTAIN_KEY, "ev": ev, "teller": int(store().person_by_key(StringName(ValleyDeeds.WATCH_CAPTAIN_KEY)))})
+	return added
+
+
 ## Lets the slot out when the time is served (or `force`): the held goods and wares come back. {} when not due.
 func release(slot: int, force := false) -> Dictionary:
 	var st := _st(slot)
@@ -1039,7 +1085,8 @@ func release(slot: int, force := false) -> Dictionary:
 		stp._touch("persons", pid)
 	st["served_h"] = int(st["served_h"]) + int(sn.get("hours", 0))
 	st["sentence"] = {}
-	_journal(slot, "Let out", "You served your time and the watch let you out. They gave back what they held.")
+	if not bool(sn.get("broke_out", false)):   # lane DG ways
+		_journal(slot, "Let out", "You served your time and the watch let you out. They gave back what they held.")
 	return {"ok": true, "held_inv": held_inv.duplicate(), "items_back": back, "hours": int(sn.get("hours", 0))}
 
 

@@ -824,10 +824,20 @@ func trap_underfoot(slot: int, w: Vector3) -> Dictionary:
 	return {}
 
 
+## The slot of the player who walks this world on this machine (lane DG ways).
+func player_slot_here() -> int:
+	var v: Variant = world.get_parent().get(&"local_slot") if world != null and world.get_parent() != null else null
+	return int(v) if v != null else 0
+
+
 ## The words for `use` (the interact prompt).
 func use_prompt(slot: int, u: Dictionary) -> String:
 	if u.is_empty():
 		return ""
+	if String(u.kind) == "m":   # lane DG ways: the dungeons lane's heap (SiteStage), with a pick or a spade in the pack
+		var tool_words := EarthWaysHeap.prompt(self, slot, player_slot_here())
+		if tool_words != "":
+			return tool_words
 	if String(u.kind) == "s":
 		var sp: Dictionary = SiteLive.points(slots[slot].plan, int(slots[slot].level)).get(String(u.id).substr(2), {})
 		var solved := false
@@ -913,6 +923,11 @@ func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -
 		if bl is DbBossLive and is_instance_valid(bl):
 			return (bl as DbBossLive).use(point_id.substr(2), player_slot)
 		return {ok = false, why = "no_boss", opened = [], events = [], results = []}
+	if point_id.begins_with(EarthWaysHeap.POINT):   # lane DG ways: the dungeons lane's heap, with a tool in the pack
+		var stage: Variant = (slots[slot] as Dictionary).get("stage", null)
+		var by_tool := EarthWaysHeap.press(self, slot, player_slot, Callable(stage as Object, &"use").bind(point_id.substr(2), player_slot) if stage is Object else Callable())
+		if not by_tool.is_empty():
+			return by_tool
 	if point_id.begins_with("s|"):
 		# the interact key alone: the first press looks; on a puzzle with a force way, each later press is one
 		# strike at it (noise) until it gives. Its other verbs need the puzzle panel (REACH.md, for the PC UI lane).

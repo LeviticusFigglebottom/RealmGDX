@@ -1638,6 +1638,12 @@ func _physics_process(dt: float) -> void:
 
 ## Unified water surface query across the entire Valley River, Millpond & Flooded Reliquary dungeon!
 func query_water_y(w_pos: Vector3) -> float:
+	var dw := EarthWaysDitch.water_y(self, w_pos.x, w_pos.z)   # lane DG ways: a ditch the river has found
+	return dw if dw > -INF and not in_dungeon(w_pos) else natural_water_y(w_pos)
+
+
+## `query_water_y` as the world was made, without the water in dug ground.
+func natural_water_y(w_pos: Vector3) -> float:
 	if not w_pos.is_finite():
 		return -INF
 	if in_dungeon(w_pos):
