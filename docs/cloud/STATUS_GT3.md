@@ -193,3 +193,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 04:11 UTC: GT3 takes 1223_040810_dungeons (f657733e, four mount runs; they stand for the mount row of 035826 too). 1223_041106_people is left to GT4, or to me when lead-one's half is done.
 - 2026-12-23 04:16 UTC: GT3 takes 1223_041240_dungeons (81b38113, the bow bot) and 1223_041236_people (7626952d); 041106, 041112 and 041204 are GT4's.
 - 2026-12-23 04:20 UTC: GT3 takes 1223_041742_dungeons (2f8e59a1). 1223_041618_people (replaces 041106) is GT4's.
+- 2026-12-23 04:24 UTC: 040635 and 040810 stopped by the lane's word and answered; GT3 takes 1223_042320_dungeons (776037e0, four mount runs).
