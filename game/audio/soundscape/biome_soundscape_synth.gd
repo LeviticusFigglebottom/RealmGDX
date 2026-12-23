@@ -407,7 +407,8 @@ func resolve_layer_stream(
 	p_seed: int = DEFAULT_SEED,
 	prefer_procedural: bool = false,
 	override_dir: String = "",
-	allow_studio_aliases: bool = false
+	allow_studio_aliases: bool = false,
+	recorded_only: bool = false
 ) -> Dictionary:
 	var norm := StringName(String(layer_id).strip_edges().to_lower())
 	if not is_valid_layer(norm):
@@ -470,6 +471,8 @@ func resolve_layer_stream(
 			"cached": true,
 		}
 
+	if recorded_only:                  # nobody would hear a made loop (150 to 400 ms of the caller's frame): no stream
+		return {"ok": false, "layer": norm, "source": "procedural", "path": "", "stream": null, "cached": false}
 	var wav := synthesize_layer(norm, p_seed, DEFAULT_LOOP_SEC)
 	_stream_cache[proc_key] = {"stream": wav, "source": "procedural", "path": "", "layer": norm}
 	return {
@@ -1114,7 +1117,7 @@ static func _add_frog_croak(
 		var f0 := lerpf(f0_start, f0_end, u) * (1.0 + 0.08 * sin(TWO_PI * 26.0 * dt))
 		phase += f0 * inv_sr
 		if phase >= 1.0:
-			phase -= floor(phase)
+			phase -= floorf(phase)
 		var pulse := (2.0 * phase - 1.0) * 0.70 + sin(TWO_PI * phase) * 0.30
 		var v3 := pulse - ic2
 		var v1 := a11 * ic1 + a12 * v3

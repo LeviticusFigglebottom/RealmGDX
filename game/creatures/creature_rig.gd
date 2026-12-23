@@ -134,7 +134,7 @@ func set_phase(p: float) -> void:
 
 ## A clip that plays once has ended.
 func done() -> bool:
-	return _cur == null or (not _cur.loop and _cur_phase >= 1.0)
+	return not is_instance_valid(_cur) or (not _cur.loop and _cur_phase >= 1.0)
 
 
 func _rnd() -> float:

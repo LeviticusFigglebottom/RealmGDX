@@ -58,7 +58,7 @@ var debug := {}
 
 func _init(npc_look: NpcLook, palette: VoxelPalette = null) -> void:
 	look = npc_look
-	pal = palette if palette != null else VillagerPalette.shared()
+	pal = palette if is_instance_valid(palette) else VillagerPalette.shared()
 	for i in RigParts.BONES.size():
 		_bone_idx[RigParts.BONES[i]] = i + 1
 
@@ -141,7 +141,7 @@ func _g(role: StringName) -> Array:
 
 
 func _has(role: StringName) -> bool:
-	return look.slots.has(role) and look.slots[role] != &""
+	return look.slots.has(role) and str(look.slots[role]) != ""
 
 
 func _skin(i: int) -> int:
@@ -305,7 +305,7 @@ func _torso(garb: StringName) -> void:
 	var belt_on := _has(&"belt")
 	var belt := _g(&"belt") if belt_on else tunic
 	var b := AABB(Vector3(1, ty, 1), Vector3(tw, torso_h, 6))
-	var smock: bool = look.acc(&"over", &"") == &"smock"
+	var smock: bool = str(look.acc(&"over", &"")) == "smock"
 	for y in range(ty, ty + torso_h):
 		for z in range(1, 7):
 			for x in range(1, tw + 1):
@@ -326,7 +326,7 @@ func _torso(garb: StringName) -> void:
 				elif smock and z == 6 and (y == tt - 3 or y == tt - 4) and posmod(x, 2) == 0:
 					id = _c(tunic, 2)
 				_put(x, y, z, id, layer)
-	if bare_chest and look.recipe.get("sex", &"m") == &"f":
+	if bare_chest and str(look.recipe.get("sex", &"m")) == "f":
 		# a wrap band across the chest (canopy kin, wrap_skirt cultures)
 		var w := _g(&"trous")
 		for y in range(tt - 5, tt - 2):
@@ -346,7 +346,7 @@ func _torso(garb: StringName) -> void:
 		_put(cx, ty + 2, 6, _c(buckle, 0), L_ACC)
 	if bare_chest:
 		return
-	if look.acc(&"collar", &"open") == &"open":
+	if str(look.acc(&"collar", &"open")) == "open":
 		for p in [Vector2i(cx - 1, tt - 1), Vector2i(cx, tt - 1), Vector2i(cx + 1, tt - 1), Vector2i(cx, tt - 2), Vector2i(cx - 1, tt), Vector2i(cx, tt), Vector2i(cx + 1, tt)]:
 			_put(p.x, p.y, 6, _skin(1), L_SKIN)
 		for p in [Vector2i(cx - 2, tt - 1), Vector2i(cx + 2, tt - 1), Vector2i(cx - 1, tt - 2), Vector2i(cx + 1, tt - 2), Vector2i(cx, tt - 3)]:
@@ -434,7 +434,7 @@ func _arms() -> void:
 		sleeve_role = &"over"
 	var bare_arm := not _has(&"tunic") and sleeve_role == &"tunic"
 	var tunic := _g(sleeve_role) if not bare_arm else _g(&"skin")
-	var rolled: bool = look.acc(&"sleeves", &"long") == &"rolled"
+	var rolled: bool = str(look.acc(&"sleeves", &"long")) == "rolled"
 	var cuff_y := mini(elbow, wrist + 2) if rolled else wrist        # rolled sleeve keeps upper arm clothed
 	for x0: int in [0, tw]:
 		var b := AABB(Vector3(x0, ty + 2, 2), Vector3(2, tt - ty - 2, 4))
@@ -675,7 +675,7 @@ func _wrap_coat(g: Array) -> void:
 func _sash(s: Array) -> void:
 	for z in range(1, 7):
 		for x in range(1, tw + 1):
-			for y in [ty + 1, ty + 2]:
+			for y: int in [ty + 1, ty + 2]:
 				if _at(x, y, z) != 0 and (z == 1 or z == 6 or x <= 2 or x >= tw - 1):
 					_put(x, y, z, _c(s, 0 if y == ty + 2 else 1), L_CLOTH, &"hips")
 	# the knot's tail hangs at the left hip front, with the left leg
@@ -911,7 +911,7 @@ func _face(hair: Array, xl: int, xr: int) -> void:
 		if look.acc(&"beard_rings", false):
 			_put(cx, h0 - 1, 8, _c(_g(&"accent"), 0), L_ACC, &"head")
 	# chin
-	match look.feature(&"chin", &"plain"):
+	match StringName(str(look.feature(&"chin", &"plain"))):
 		&"cleft":
 			if beard in [&"", &"stubble", &"moustache"]:
 				_put(cx, h0, 6, _skin(3), L_SKIN)
@@ -1191,13 +1191,13 @@ func _wounds() -> void:
 			_put(1, wrist - 2, 4, _c(st, 0), L_ACC, &"hand_r")
 	if look.feature(&"frostbite", false):
 		for z in range(2, 6):
-			for x in [0, 1, tw, tw + 1]:
+			for x: int in [0, 1, tw, tw + 1]:
 				if _at(x, ty + 2, z) != 0:
 					_put(x, ty + 2, z, _c(_g(&"tar"), 0), L_SKIN)
 	if look.acc(&"soot", false):
 		var soot := _c(pal.groups[&"tar"], 0)
 		for z in range(2, 6):
-			for x in [0, 1, tw, tw + 1]:
+			for x: int in [0, 1, tw, tw + 1]:
 				if _layer_at(x, ty + 3, z) == L_SKIN and posmod(x + z, 2) == 0:
 					_put(x, ty + 3, z, soot, L_SKIN)
 		# Put cheek smudge only on unclaimed skin (never overwrites brand/scar or exec mask).
@@ -1273,8 +1273,8 @@ func _items() -> void:
 			var sg: Array = pal.groups[&"canvas"] if back_kind == &"sack" else pal.groups[&"straw"]
 			for y in range(ty + 3, tt):
 				for x in range(2, tw):
-					for z in [bz, bz - 1]:
-						if back_kind == &"creel" and z == bz - 1 and posmod(y, 2) == 0:
+					for z: int in [bz, bz - 1]:
+						if str(back_kind) == "creel" and z == bz - 1 and float(posmod(y, 2)) == 0:
 							_put(x, y, z, _c(sg, 2), L_ACC, &"torso")
 							continue
 						_put(x, y, z, _c(sg, 1 if posmod(x + y, 3) else 2), L_ACC, &"torso")

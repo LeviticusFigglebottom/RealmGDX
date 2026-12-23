@@ -47,6 +47,7 @@ var feel: CombatFeelHooks = null
 var combat_feedback_vfx: CombatFeedbackVfx = null
 var interior_view: InteriorView = null
 var _view_on: PlayerController = null
+var _hero: RigActor = null              # whose parry and strike ask this fight
 var audio_bridge: WorldAudioBridge = null
 var hud: Node = null
 var aim_hud: Node = null
@@ -98,8 +99,25 @@ func _mount_feel() -> void:
 	# Round eleven: the vault's hero had no lock-on in the vault (his targeter knew of no foes there): the bones are its
 	# candidates, as the valley's dungeon foes are the valley hero's.
 	if c.lock != null:
-		c.lock.add_provider(func(slot: int) -> Array: return bestiary.get_lock_on_candidates(slot) if bestiary != null else [])
+		c.lock.add_provider(_bones_to_lock)
 	_view_on = c
+
+
+func _bones_to_lock(slot: int) -> Array:
+	return bestiary.get_lock_on_candidates(slot) if is_instance_valid(bestiary) else []
+
+
+## The hero may outlive this fight: what it gave him goes with it. (Named methods, not lambdas: LockOnTargeter.add_provider.)
+func _exit_tree() -> void:
+	if is_instance_valid(_view_on) and _view_on.lock != null:
+		_view_on.lock.remove_provider(_bones_to_lock)
+	_view_on = null
+	if not is_instance_valid(_hero):
+		return
+	if _hero.parry_judge == Callable(_parry_open):
+		_hero.parry_judge = Callable()
+	if _hero.strike_host == Callable(_hero_strikes):
+		_hero.strike_host = Callable()
 
 
 ## Builds the bones on the vault's hall. `dungeon` is the Sunken Vault scene (dungeon.gd).
@@ -151,8 +169,17 @@ func _tune(hero: RigActor) -> void:
 		return
 	CombatProfiles.bind(hero.fsm, key, &"fp" if fight_profile(sl) == "fp" else &"tp")
 	if not hero.parry_judge.is_valid():
-		hero.parry_judge = func() -> bool: return hero._block_t <= CombatProfiles.parry_window_sec(CombatProfiles.held_key(fight_archetype(sl),
-				String(fight_loadout(sl).get_active_moveset().get("weapon_id", ""))), fight_profile(sl), hero.stance)
+		hero.parry_judge = _parry_open
+		_hero = hero
+
+
+func _parry_open() -> bool:
+	var sl := int(dungeon.get(&"local_slot"))
+	var lo := fight_loadout(sl)
+	if not is_instance_valid(_hero) or lo == null:
+		return false
+	return _hero._block_t <= CombatProfiles.parry_window_sec(CombatProfiles.held_key(fight_archetype(sl),
+			String(lo.get_active_moveset().get("weapon_id", ""))), fight_profile(sl), _hero.stance)
 
 
 ## The hero's strike ticks go to DungeonFight (as the valley's do). Bows and staves do not strike.
@@ -160,11 +187,15 @@ func _bind_strike() -> void:
 	var hero: Variant = dungeon.get(&"vault_hero")
 	if not (hero is RigActor) or not is_instance_valid(hero):
 		return
+	_hero = hero as RigActor
+	_hero.strike_host = _hero_strikes
+
+
+func _hero_strikes(a: RigActor, t0: float, t1: float, a1: float) -> void:
 	var sl := int(dungeon.get(&"local_slot"))
-	(hero as RigActor).strike_host = func(a: RigActor, t0: float, t1: float, a1: float) -> void:
-		if String(fight_archetype(sl)) in ["recurve_bow", "spell_staff"]:
-			return
-		fight.on_strike(sl, a, t0, t1, a1)
+	if String(fight_archetype(sl)) in ["recurve_bow", "spell_staff"]:
+		return
+	fight.on_strike(sl, a, t0, t1, a1)
 
 
 # ------------------------------------------------------------------ DungeonFight host (the vault's)

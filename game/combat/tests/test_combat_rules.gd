@@ -42,6 +42,11 @@ func _data() -> void:
 
 
 func _damage() -> void:
+	var pts := {}
+	for id: String in ["wpn.blade.thin", "wpn.blade.arming", "wpn.blade.great", "wpn.short.stiletto", "wpn.polearm.spear", "wpn.blunt.maul"]:
+		pts[id] = WeaponLoadoutController.point_mult(id)
+	check(is_equal_approx(pts["wpn.blade.thin"], 2.1) and pts.values().filter(func(v: float) -> bool: return is_equal_approx(v, 1.0)).size() == 5,
+		"a thrust with a rapier is worth its point, not its edge; no other weapon's thrust changes %s" % [pts])
 	var a := {family = &"blade", dir = &"right", heavy = false, stance = &"press", style = &"simple", is_player = false}
 	var base := float(CombatRules.damage(a, &"torso", false, false, 1.0, null).amount)
 	var head := float(CombatRules.damage(a, &"head", false, false, 1.0, null).amount)
@@ -72,8 +77,12 @@ func _damage() -> void:
 func _guard() -> void:
 	var s := CombatRules.block_cost(20.0, &"blade", &"guard", &"simple")
 	var d := CombatRules.block_cost(20.0, &"blade", &"guard", &"directional")
-	check(float(s.cost) > float(d.cost) and float(s.pass_frac) > float(d.pass_frac), "simple blocks cost more and chip through (%.1f/%.2f vs %.1f/%.2f)" % [s.cost, s.pass_frac, d.cost, d.pass_frac])
-	check(is_equal_approx(float(d.pass_frac), 1.0 - 0.7), "directional pass-through = 1 - block_eff (arming sword 0.7)")
+	check(float(s.cost) > float(d.cost) and is_equal_approx(float(s.pass_frac), float(d.pass_frac)), "simple blocks cost more wind and let no more through (%.1f/%.2f vs %.1f/%.2f)" % [s.cost, s.pass_frac, d.cost, d.pass_frac])
+	check(is_equal_approx(float(d.pass_frac), 1.0 - 0.75), "directional pass-through = 1 - block_eff (arming sword 0.75)")
+	for id: String in ["wpn.blade.great", "wpn.heavy.great_axe", "wpn.polearm.halberd", "wpn.polearm.glaive"]:
+		var w := CombatRules.block_cost(20.0, &"heavy", &"guard", &"simple", CombatData.weapon(id))
+		var sh := CombatRules.block_cost(20.0, &"heavy", &"guard", &"simple", WeaponLoadoutController.get_shield_entry("shd.buckler"))
+		check(float(w.pass_frac) >= 0.18 and float(w.pass_frac) <= 0.27 and float(w.cost) > float(sh.cost), "%s in two hands lets about a quarter through (%.2f) and costs more wind than a buckler (%.1f, %.1f)" % [id, w.pass_frac, w.cost, sh.cost])
 	check(is_equal_approx(CombatRules.parry_window(&"blade", &"guard"), 0.18) and is_equal_approx(CombatRules.parry_window(&"blade", &"press"), 0.08), "parry windows guard 0.18 / press 0.08")
 	check(is_equal_approx(CombatRules.read_delay(0.5, 0.0, 0.0), 0.28) and CombatRules.read_delay(1.0, 1.0, 0.0) < CombatRules.read_delay(0.0, 0.0, 1.0), "NPC read delay 0.38 - 0.2 skill, Calm faster, Hot slower")
 	check(bool(CombatData.family_heavy(&"heavy").get("guard_break", false)) and not bool(CombatData.family_heavy(&"blade").get("guard_break", false)), "only the heavy family's heavies break guards")

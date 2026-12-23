@@ -23,7 +23,7 @@ const META := &"journey_overrides"
 ## RigActor.config keys taken from the journey. combat.permadeath is not one of them: the save policy (ironman) is
 ## live, but the valley has no death screen yet, so a killed player would be stranded (README "What remains").
 const COMBAT_KEYS: Array[String] = ["combat.difficulty", "combat.hit_stop", "combat.directional_assist", "combat.defeat_outcomes",
-	"combat.wounds", "combat.npc_mercy", "combat.friendly_fire"]
+	"combat.wounds", "combat.npc_mercy", "combat.friendly_fire", "combat.helmet_vision"]
 
 ## Player-scope knobs offered by New Journey and the per-slot client pref each one sets (ClientPrefsStore.from_dict).
 ## camera.default is the view the journey begins in: set (the player changed the row) it becomes the slot's Settings >
@@ -90,18 +90,18 @@ static var _preset_cache: Dictionary = {}
 ## The journey's validated world overrides held by `holder`: a ValleySession (its GameSession's config_overrides), a
 ## GameSession, or any object with a `session` that is one of those. {} when there are none.
 static func overrides_of(holder: Object) -> Dictionary:
-	if holder == null or not is_instance_valid(holder):
+	if not is_instance_valid(holder):
 		return {}
 	var ov: Variant = holder.get(&"config_overrides")
 	if ov is Dictionary:
 		return ov as Dictionary
 	var gs: Variant = holder.get(&"game_session")
-	if gs is Object and gs != null:
+	if gs is Object and is_instance_valid(gs):
 		var gov: Variant = (gs as Object).get(&"config_overrides")
 		if gov is Dictionary:
 			return gov as Dictionary
 	var sess: Variant = holder.get(&"session")
-	if sess is Object and sess != null and sess != holder:
+	if sess is Object and is_instance_valid(sess) and (sess as Object).get_instance_id() != holder.get_instance_id():
 		return overrides_of(sess as Object)
 	return {}
 

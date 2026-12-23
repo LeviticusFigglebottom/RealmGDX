@@ -39,6 +39,7 @@ const STRINGS := {
 	"ui.map.uncharted": "Uncharted — travel, ask for rumours, or buy a chart.",
 	"ui.map.no_alerts": "The roads are quiet; no word from this place.",
 	"ui.map.err_same_place": "You are already here.",
+	"ui.map.btn_no_road": "No road leads there",
 	"ui.map.err_unreachable": "No open road or ferry route to this place.",
 }
 
@@ -946,9 +947,10 @@ func _render_inspector() -> void:
 	var travel_btn := Button.new()
 	travel_btn.name = "TravelHereButton"
 	travel_btn.theme_type_variation = "PrimaryButton"
-	travel_btn.text = "You are here" if is_here else tr_key("ui.map.btn_travel")
 	var no_road := "" if is_here else String(site.get("no_road", ""))     # why nobody can set out for it, in the world's words
-	travel_btn.disabled = is_here or no_road != ""
+	var no_way := not is_here and not bool(site.get("reachable", true))
+	travel_btn.text = "You are here" if is_here else tr_key("ui.map.btn_no_road" if no_way else "ui.map.btn_travel")
+	travel_btn.disabled = is_here or no_way or no_road != ""
 	travel_btn.pressed.connect(func() -> void: request_travel_to_selected())
 	act_row.add_child(travel_btn)
 	if no_road != "":

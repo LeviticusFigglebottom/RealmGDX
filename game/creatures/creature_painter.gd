@@ -135,7 +135,7 @@ static func _cover(o: Dictionary, p: Vector3, n: Vector3, dith: float, t := Vect
 	var k := 1.0
 	var r: Array = o["r"]
 	for i in 3:
-		if r[i] == null:
+		if typeof(r[i]) == TYPE_NIL:
 			continue
 		var span: Vector2 = r[i]
 		var v := absf(p.x) if (i == 0 and bool(o["ax"])) else p[i]
