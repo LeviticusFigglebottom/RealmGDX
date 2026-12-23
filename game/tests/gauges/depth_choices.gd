@@ -6,8 +6,8 @@ extends SceneTree
 ## It judges nothing. One JSON line a run goes to `out=`.
 ##
 ##   gd --headless --fixed-fps 60 --path game --script res://tests/gauges/depth_choices.gd -- out=/tmp/x.jsonl
-##      [start=sandbox] [seed=11] [purse=2000] [only=regex of point ids] [depth=3] [fam=2] [alike=2] [days=7] [undo=1]
-##      [variants=1] [host=1] [siege=1]
+##      [start=sandbox] [crown=great] [seed=11] [purse=2000] [only=regex of point ids] [depth=3] [fam=2] [alike=2] [days=7] [undo=1]
+##      [variants=1] [host=1] [siege=1] [part=1/2] [skip=file] [whats=calm,night,no coin,wanted,siege,fire] [spans=0,7,28]
 ##
 ## undo=1 is the planted fault: every choice is taken back (the start is restored) before the world is looked at.
 
@@ -20,13 +20,15 @@ const PAGES: Array[StringName] = [&"open_character", &"open_companions", &"open_
 const BATTLE_FRAMES := 5400
 const PACE := 70                  # frames between two presses: what looks once a second (skills, laws) sees each act
 
-var opt := {"out": "", "start": "sandbox", "seed": "11", "purse": "2000", "only": "", "depth": "3", "fam": "2", "alike": "2", "days": "7", "undo": "0", "variants": "0", "siege": "0", "host": "0", "mask": ""}
+var opt := {"out": "", "start": "sandbox", "crown": "", "seed": "11", "purse": "2000", "only": "", "depth": "3", "fam": "2", "alike": "2", "days": "7", "undo": "0", "variants": "0", "siege": "0", "host": "0", "part": "1/1", "skip": "", "whats": "calm,night,no coin,wanted,siege,fire", "spans": "0,7,28", "mask": ""}
+var skip: Array = []              # what an earlier, stopped run has already written
 var mask: RegEx = null            # rows that are no part of the world (depth.py's MASK): a choice that changes only these gets no week
 var chrome := {}                  # the tabs every page of the hub carries
 var p: QP
 var v: LivingValley
 var out: FileAccess
 var base_path := ""
+var base_stations := {}          # the stations' own state at the start, see _restore
 var base_tick := 0
 var base_hamlet := 0
 var base_snap := {}
@@ -42,6 +44,9 @@ func _init() -> void:
 		if a.contains("="):
 			opt[a.get_slice("=", 0)] = a.substr(a.find("=") + 1)
 	mask = RegEx.create_from_string(String(opt.mask) if String(opt.mask) != "" else "$^")
+	if String(opt.skip) != "":
+		var had: Variant = JSON.parse_string(FileAccess.get_file_as_string(String(opt.skip)))
+		skip = had if had is Array else []
 	_run.call_deferred()
 
 
@@ -57,6 +62,10 @@ static func nav(id: String) -> bool:
 	return NAV.has(id) or id.ends_with("_leave") or id.ends_with(":leave") or id == "page:Close" or id == "page:Leave"
 
 
+func stage(words: String) -> void:
+	print("DEPTH %s, %d s, %.0f MB" % [words, (Time.get_ticks_msec() - t_start) / 1000, OS.get_static_memory_usage() / 1048576.0])
+
+
 func write(row: Dictionary) -> void:
 	out.store_line(JSON.stringify(row))
 	out.flush()
@@ -70,23 +79,24 @@ func save_as(name: String) -> String:
 	if not bool(r.get("ok", false)) or DirAccess.copy_absolute(v.quick_save_path(), to) != OK:
 		push_error("depth: the start could not be saved")
 		quit(2)
+	base_stations = JSON.parse_string(JSON.stringify(v.activity_stations.export_state_dict()))
 	return to
 
 
 ## The quick load without raising the same town again (that alone takes half a minute). When the choice took the player to
 ## another town or below ground, the whole quick load runs. The save it gives back is checked against the start's.
-func restore(path: String) -> void:
+func restore(path: String, anew := false) -> void:
 	var t0 := Time.get_ticks_msec()
-	await _restore(path)
+	await _restore(path, anew)
 	spent.restore += Time.get_ticks_msec() - t0
 
 
-func _restore(path: String) -> void:
+func _restore(path: String, anew: bool) -> void:
 	await p.close_all()
 	if launcher_left():
 		await boot()
 	var same_place := int(v._hamlet_idx) == base_hamlet and not bool(v._in_dungeon)
-	if not same_place:
+	if anew or not same_place:
 		DirAccess.copy_absolute(path, v.quick_save_path())
 		v.action_quick_load(true)
 	else:
@@ -110,6 +120,12 @@ func _restore(path: String) -> void:
 		ValleyEconomyBinding.of(v).after_world_ready()
 		v._bind_hud_orchestrator()
 		v._refresh_orchestrator_context()
+	# The game does not take the stations' state back from a save (23 December 2026: ValleyActivityStations.import_state_dict
+	# answers "decode_failed: bare JSON integer ... exceeds 2^53-1", the loader has decoded it before). Without this line
+	# what was practised at the sparring ring before would count as the doing of the next choice.
+	if not bool(v.activity_stations.import_state_dict(base_stations.duplicate(true)).get("ok", false)):
+		push_error("depth: the stations could not be put back")
+		quit(2)
 	restores += 1
 
 
@@ -124,9 +140,9 @@ func boot() -> void:
 			await process_frame
 	var points := p.points if p != null else {}
 	p = QP.new(self, "depth_" + String(opt.start))
-	var info: Dictionary = await p.boot(String(opt.start), int(opt.seed))
-	if not bool(info.get("ok", false)):
-		push_error("depth: New Journey did not reach the valley")
+	var info: Dictionary = await p.boot(String(opt.start), int(opt.seed), String(opt.crown))
+	if not bool(info.get("ok", false)) or not bool(info.get("experience_button", false)) or (String(opt.crown) != "" and not bool(info.get("crown_chosen", false))):
+		push_error("depth: New Journey has no way to begin called '%s %s', or did not reach the valley" % [String(opt.start), String(opt.crown)])
 		quit(2)
 	p.points = points
 	v = p.v
@@ -363,7 +379,8 @@ func open_point(id: String) -> bool:
 
 
 static func family(id: String) -> String:
-	return id.get_slice(":", 0) if id.contains(":") and not id.begins_with("page:") and not id.begins_with("act:") else id
+	# With its colon: "buy" opens a shop's shelves, "buy:0 loaf" takes from them.
+	return id.get_slice(":", 0) + ":" if id.contains(":") and not id.begins_with("page:") and not id.begins_with("act:") else id
 
 
 ## The acts of a card that this point has not shown before; none: the same moment again (a shop with one loaf fewer).
@@ -420,10 +437,11 @@ func walk(id: String, path: Array) -> bool:
 
 func explore(id: String) -> void:
 	await restore(base_path)
-	if restores % 20 == 0:
-		restore_checked += 1
-		if not diff(base_snap, snap()).is_empty():
-			restore_bad += 1
+	restore_checked += 1                  # after every point: nothing of it may be left for the next
+	var stays := diff(base_snap, snap())
+	if not stays.is_empty():
+		restore_bad += 1
+		print("DEPTH restore before %s left %d rows: %s" % [id, stays.size(), str(stays.keys().slice(0, 5))])
 	if not await open_point(id):
 		write({"kind": "point", "point": id, "prompt": prompt_of(id), "reached": false})
 		return
@@ -445,8 +463,15 @@ func explore(id: String) -> void:
 		var m: Dictionary = queue.pop_front()
 		for c: String in to_try(m.offers):
 			var path: Array = (m.path as Array) + [c]
-			await restore(base_path)
-			var ok := await walk(id, path)
+			var ok := false
+			for n in 3:                   # what moves (a cart, a walker) may be out of reach: the last time the town is raised anew
+				await restore(base_path, n == 2)
+				if n == 2 and not diff(base_snap, snap()).is_empty():
+					print("DEPTH the town raised anew for %s is not the start" % id)
+					break
+				ok = await walk(id, path)
+				if ok:
+					break
 			var res := {"kind": "choice", "point": id, "at": m.path, "moment": m.moment, "title": m.title, "choice": c, "pressed": ok}
 			if not ok:
 				write(res)
@@ -492,7 +517,7 @@ func prompt_of(id: String) -> String:
 func sweep(ids: Array) -> Dictionary:
 	var o := {}
 	for id: String in ids:
-		if id.begins_with("page:"):
+		if id.begins_with("page:") or id == "door:flagon":      # that door leads out of the town: nothing after it would open
 			continue
 		var on: Array = []
 		if await open_point(id) and not launcher_left():
@@ -526,14 +551,14 @@ func disrupt(what: String) -> bool:
 		"fire":
 			if not bool(s.chronicle.call(&"debug_ignite", s.active_settlement_id, 255, 0)):
 				return false
-			ValleyLawLife.pass_minutes(v, 120)
+			ValleyLawLife.pass_minutes(v, 1440)          # read a day later: two hours later the stalls close anyway
 	await p.frames(30)
 	return true
 
 
 ## Lives on, day by day, until another realm's host is in the field (a siege needs one). Returns the days, -1 for none.
 func wait_for_host() -> int:
-	for d in 400:
+	for d in 90:
 		var home := 0
 		for st: Dictionary in v.session.chronicle.call(&"get_settlements"):
 			if int(st.id) == v.session.active_settlement_id:
@@ -541,14 +566,19 @@ func wait_for_host() -> int:
 		for party: Dictionary in v.session.chronicle.call(&"get_parties"):
 			if String(party.get("kind", "")) == "army" and int(party.get("owner", 0)) != home:
 				return d
+		if d % 10 == 0:
+			print("DEPTH waiting for a host, day %d, %d s, %d parties" % [d, (Time.get_ticks_msec() - t_start) / 1000, (v.session.chronicle.call(&"get_parties") as Array).size()])
 		ValleyLawLife.pass_minutes(v, 1440)
 		await p.frames(1)
 	return -1
 
 
 func variants(ids: Array) -> void:
-	for what: String in ["calm", "night", "no coin", "wanted", "siege", "fire"]:
-		for days: int in [0, 7, 28]:
+	for what: String in String(opt.whats).split(","):
+		for span: String in String(opt.spans).split(","):
+			var days := int(span)
+			if skip.has("%s %d" % [what, days]):
+				continue
 			await restore(base_path)
 			if not await disrupt(what):
 				write({"kind": "disrupt", "what": what, "days": days, "ok": false})
@@ -560,6 +590,7 @@ func variants(ids: Array) -> void:
 				ValleyLawLife.pass_minutes(v, 13 * 60)
 			await p.close_all()
 			write({"kind": "disrupt", "what": what, "days": days, "ok": true, "besieged": ValleySiege.of(v).is_besieged(), "offers": await sweep(ids)})
+			stage("%s, %d days" % [what, days])
 
 
 ## Many points are one card with another face (three carts, fourteen talkers): the first `alike` of each are walked.
@@ -609,7 +640,8 @@ func _run() -> void:
 	await p.survey()
 	await p.frames(30)
 	if String(opt.host) == "1" or String(opt.siege) == "1":
-		write({"kind": "note", "text": "days lived until a host was in the field: %d" % await wait_for_host()})
+		var lived := await wait_for_host()
+		write({"kind": "note", "text": "days lived until a host was in the field: %d" % lived if lived >= 0 else "no host was in the field in 90 days"})
 	if String(opt.siege) == "1":
 		if not await disrupt("siege"):
 			write({"kind": "note", "text": "no host in the field could lay the siege"})
@@ -619,25 +651,38 @@ func _run() -> void:
 		else:
 			var at := ValleySiege.of(v).lines_pos()
 			p.points = {"side:siege": {"id": "side:siege", "kind": "side", "prompt": "Siege lines", "stand": at, "at": at, "yaw": 0.0, "d": 0.0}}
+	stage("the start")
 	base_path = save_as("depth_start_" + String(opt.start))
+	stage("saved")
 	base_hamlet = int(v._hamlet_idx)
 	await restore(base_path)
+	stage("restored")
 	base_tick = p.tick()
 	base_snap = snap()
+	stage("compared, %d rows" % base_snap.size())
+	var parts := {}
+	for k: String in base_snap:
+		var head := "/".join(k.split("/").slice(0, 2))
+		parts[head] = int(parts.get(head, 0)) + 1
+	var big: Array = parts.keys()
+	big.sort_custom(func(a: String, b: String) -> bool: return int(parts[a]) > int(parts[b]))
+	print("DEPTH most rows: ", ", ".join(big.slice(0, 6).map(func(k: String) -> String: return "%s %d" % [k, int(parts[k])])))
 	await restore(base_path)
 	var again := diff(base_snap, snap())
 	# Two runs that do nothing, and a third that only idles two more seconds elsewhere in town: what differs in the
 	# third is time spent standing about, not a choice.
-	var idle: Array = []
+	var idle: Array = [{}, {}, {}]                # the first week, then what the others have otherwise: a world at war is a GB a copy
 	for i in 3:
 		await restore(base_path)
 		if i == 2:
 			LJ.stand(v, Vector3(2.0, 0.0, -10.0))
 			await p.frames(120)
 		await run_on(int(opt.days))
-		idle.append(snap())
+		idle[i] = snap() if i == 0 else diff(idle[0], snap())
+		stage("an idle week")
 	write({"kind": "noise", "start": opt.start, "seed": int(opt.seed), "tick": base_tick, "paths": base_snap.size(), "restore": again,
-		"same": diff(idle[0], idle[1]), "idle": diff(idle[0], idle[2]), "booted_ms": Time.get_ticks_msec() - t_start})
+		"same": idle[1], "idle": idle[2], "booted_ms": Time.get_ticks_msec() - t_start})
+	idle.clear()
 	await learn_chrome()
 	var ids: Array = p.points.keys()
 	if String(opt.siege) != "1":
@@ -645,6 +690,7 @@ func _run() -> void:
 		for a: StringName in PAGES:
 			ids.append("page:" + String(a))
 	ids.sort()
+	var every := ids
 	if String(opt.only) != "":
 		var re := RegEx.create_from_string(String(opt.only))
 		ids = ids.filter(func(x: String) -> bool: return re.search(x) != null)
@@ -653,6 +699,15 @@ func _run() -> void:
 	if String(opt.variants) == "1":
 		await variants(ids)
 	else:
+		# part=k/n: every n-th point from the k-th. The whole list is written too, so that depth.py sees a point no part walked.
+		write({"kind": "ids", "all": ids, "alike": every.filter(func(x: String) -> bool: return not ids.has(x)) if String(opt.only) == "" else []})
+		var part_n := maxi(1, int(String(opt.part).get_slice("/", 1)))
+		var part_k := int(String(opt.part).get_slice("/", 0)) - 1
+		var all := ids
+		ids = []
+		for i in all.size():
+			if i % part_n == part_k and not skip.has(String(all[i])):
+				ids.append(all[i])
 		for id: String in ids:
 			if id == "door:flagon":           # another scene: the town is not there to compare
 				write({"kind": "point", "point": id, "prompt": prompt_of(id), "reached": false, "why": "leads to another scene"})
