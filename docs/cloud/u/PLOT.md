@@ -41,14 +41,17 @@ a plot at the start: 4, 7, 18, 23, 32, 37.
    - Closing the card is "give me time", then "no". Not heard for three hours: comes again another day, three times at most.
 2. **Somebody to win.** The likeliest yes for the least danger stands by the notice board by day. Go there, talk: plainly, or with
    half the purse in the hand (50 to 500), at the odds on the card. A no may go straight to the ruler.
+   At the map table asking anybody (persuading, a gift, a claimant) takes an hour, one try a person a day, and nobody from 23 to 6.
 3. **After dark**, by the wayfarers' stone, up to three of them wait, the leader first: tonight, one more first, I am out, or the watch.
    A leader strikes on the player's word with a tenth of a chance (the bold less, the timid more), else asks for more people. (The
    night's bell applies: where curfew stands the guard may stop who walks there.)
 4. **The blow** falls two hours after midnight. **Won:** one of the plot brings the news, a sum from the treasury and the new ruler's
    thanks (fame 0.3, regard 400). **Lost,** or found out on any other day while the player is sworn: the watch comes, and the
    Chronicle's sentence is carried out on the one who walks:
-   - prison: the year passes, half the purse is gone;
-   - banishment: outlawed, half the purse, the price on the watch's sheet as a bounty;
+   - prison: the sentence is a year; half of what he owns is taken and buys it down to two days in the watch's lock-up, with the
+     guard's own card (wait an hour, sit out the rest) and release. The Chronicle frees his person when the guard does (`served`);
+   - banishment: half of what he owns, walked out onto the road, outlawed, and the price stands on the one wanted record: the watch
+     knows him when he comes back, and the assize hears whoever gives themselves up;
    - the gallows: the person is dead in the Chronicle. Defeat is never death in the walked game (`combat.permadeath` off), so the
      player wakes by the road as somebody new: no name, no friends, no office. With "Ironman saves" and an heir, the heir goes on.
 5. **Given up:** the leader hangs or is driven out by the ruler's temper; next day somebody brings the reward (50 to 200 times ten
@@ -64,6 +67,13 @@ A plot comes to a player once; then 30 days' rest. Never over a card, in a fight
 herald, messenger or host waiting, on the march, or with the drum beaten; five quiet seconds first. Four people to win at most. At
 most four bodies. The Chronicle is read once an hour of its clock. One draw of its own (POL_Plot, by slot, plot and day).
 
+## QA of 2026-12-23, 12:20 UTC
+
+1. "Thrown into the prison for a year", and he stood free on the green: every sentence, also one earned at the map table, now ends in
+   the watch's card and happens (above; `test_plot_cell`).
+2. The whole court asked in ten minutes: an hour each, one try a person a day. The odds are the Chronicle's as before.
+3. "Plots against you" opened on the blow with no plot: the page says there is none and offers nothing else.
+
 ## Where P13 stopped, and what was changed
 
 `start` (standing 2, so a noble or official taken over in New Journey), win the court, `strike`. It stopped at the last step for
@@ -74,7 +84,7 @@ cannot start one at all: he must first have a name (deeds) or an office. The odd
 
 ## chronicle/
 
-`OP_P_PLOT` only, or a player's membership; no player, no change. Appended: `PlotAction hear` 10, `PlotReject not_ready` 16,
+`OP_P_PLOT` only, or a player's membership; no player, no change. Appended: `PlotAction hear` 10 and `served` 11, `PlotReject not_ready` 16 and `not_held` 17,
 `PlotReveal ruler` 4. New rules: a member's word, `leader_dares`, `acclaimed`, a coup's thanks, an informer's enemies, a ruler's
 `expose`. `OP_STRIKE` comes also with a player among the members (never when he leads). `plot_leak` was moved into a function (same
 draw, same order). Reads: more of `plot_state`, `plot_people`. SIM_CONTRACT 20.12. Goldens 6/6 and 18/18 as they were.
@@ -83,8 +93,9 @@ draw, same order). Reads: more of `plot_state`, `plot_people`. SIM_CONTRACT 20.1
 
 New: `game/world/realm/plot_thread.gd` (rules, state), `plot_life.gd` (bodies, cards), `data/themes/fantasy/realm/plot_words.json`.
 Changed: `plot_desk.gd`, `town_reasons.gd`; one line each in `game/scenes/valley/valley_session.gd` (register) and `valley_life.gd`
-(provider), `game/core/shipped_cache.gd` (the words file is no part of the caches' key), `game/ui/strings/en_ui.json` (3 strings).
-Bodies walk by `WarMessenger`'s way in and `RoadLifeView`; that file is not changed.
+(provider), `valley_activity_stations.gd` (`_exec_plot`, `_living_valley`, the ruler's page in the card), `war_messenger.gd` (`afoot`, `_next`), `game/core/shipped_cache.gd` (the words file is no part of the caches' key), `game/ui/strings/en_ui.json` (`plot.*`).
+Bodies walk in by `WarMessenger`'s way and are drawn by `RoadLifeView`. One messenger at a time, both ways round
+(`WarMessenger.afoot`, `ValleyMatters.runner_out`, `PlotLife.afoot`).
 
 State: GameSession subsystem `plot_thread` (PLYR), `docs/SAVES.md`.
 
@@ -99,7 +110,8 @@ RESULTS
 - Another player's plot in the same realm (co-op) shares the Chronicle's rules but nobody speaks for it.
 - The town's own people do not know the plotters: a member who lives in the walked town comes as a body of their own, not as the
   resident of that name.
-- A year in prison passes at once; there is no cell to sit in for it.
+- A banished player's person stays outlawed and sworn to nobody in the Chronicle, also after the price is paid at the assize: nothing
+  there takes an outlaw back.
 
 ## Missing bodies
 
