@@ -252,6 +252,9 @@ std::string describe(const World& w, const Event& e) {
     case EK_THREAT_ESCALATED:
         std::snprintf(b, sizeof b, "THREAT    raiders strike %s (strike %lld)", town(w, e.place).c_str(), (long long)e.payload[0]);
         break;
+    case EK_MONSTER_RAID:
+        std::snprintf(b, sizeof b, "RAID      beasts out of the wild fall on %s", town(w, e.place).c_str());
+        break;
     case EK_CARAVAN_RECOVERED:
         std::snprintf(b, sizeof b, "CARAVAN   a missing caravan reaches %s", town(w, e.place).c_str());
         break;

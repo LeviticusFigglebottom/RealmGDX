@@ -246,6 +246,7 @@ enum DeedSubkind : TagId {
     DS_MEDIATE_FEUD = 6,
     DS_SETTLE_DEBT = 7,
     DS_RESCUE_MISSING = 8,
+    DS_CLEAR_LAIR = 9,                   // DK_KILL: the den that hunts round `place` is emptied (targets[0] = its site, or 0)
     DS_COUNT
 };
 // Named M4 Deed action identifiers for two-phase Deed submission helpers.

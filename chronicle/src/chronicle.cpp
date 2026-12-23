@@ -1,3 +1,4 @@
+#include "lairs.h"
 #include "chronicle.h"
 #include <algorithm>
 #include "knobs.h"
@@ -1165,6 +1166,7 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
             }
             run_pass(slice, intent_situation_detect, SYS_SITUATION_DETECT);
         }
+        lairs_day(w, t);                                      // lairs.cpp: serial, over the SR_LAIR rows of w.sites
         // Lairs (§19.1 item 20, §8.2 P5): monthly growth/raid pass, sliced so a lair runs on the day of
         // the month mix64(site_id) % 30. No lair rows exist until the monster tables land (WG_Lairs), so
         // the list is empty and the pass costs nothing (no pass index is used).

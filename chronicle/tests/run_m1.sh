@@ -109,6 +109,11 @@ bash tests/rise.sh > $OUT/m1_rise.txt; rirc=$?
 cat $OUT/m1_rise.txt
 (( rirc == 0 )) || fail "rise"
 
+echo "== (4k) lairs (tests/lairs.sh): dens grow, breed out, raid a town, are hunted and cleared; the guard against a standstill"
+bash tests/lairs.sh > $OUT/m1_lairs.txt; larc=$?
+cat $OUT/m1_lairs.txt
+(( larc == 0 )) || fail "lairs"
+
 echo "== (4j) world sites (tests/world_sites.sh): read-only POI/dungeon view, no wet sites, a dungeon in every v2 world, planted faults"
 bash tests/world_sites.sh > $OUT/m1_world_sites.txt; wsrc=$?
 tail -6 $OUT/m1_world_sites.txt

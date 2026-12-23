@@ -106,6 +106,13 @@ build/linux/rise_test: tests/rise_test.cpp $(LIB_LOBJ) $(HDR)
 rise_test: build/linux/rise_test
 .PHONY: rise_test
 
+# Lairs that live, and the guard against a standstill (src/lairs.cpp; tests/lairs.sh)
+build/linux/lairs_test: tests/lairs_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/lairs_test.cpp $(LIB_LOBJ) -o $@ -pthread
+lairs_test: build/linux/lairs_test
+.PHONY: lairs_test
+
 # Live caravan hazards (economy.caravan_*, staged): no player = no change, delays/raids with a player, save/load (tests/caravan_delay.sh)
 build/linux/caravan_delay_test: tests/caravan_delay_test.cpp $(LIB_LOBJ) $(HDR)
 	@mkdir -p build/linux
