@@ -250,6 +250,7 @@ func _live() -> void:
 	_ok(not Input.is_action_pressed(&"cast_bolt"), "R5 LB going down casts nothing yet")
 	_btn(JOY_BUTTON_LEFT_SHOULDER, false)
 	_ok(await _seen_down(&"cast_bolt"), "R5 a tap of LB casts (on the release)")
+	await _tap_delay(r)
 	await _frames(4)
 	_ok(not Input.is_action_pressed(&"cast_bolt"), "R5 the tapped cast lets go by itself")
 	_btn(JOY_BUTTON_BACK, true)
@@ -272,6 +273,33 @@ func _live() -> void:
 	_ok(not cast, "R5 LB held long and let go alone casts nothing")
 	await _frames(1)
 	_ok(hint != null and not bool(hint.get("visible")), "R5 the layer card goes with the modifier")
+
+
+## R7 (L-266): what a tap costs beyond the player's own finger. The act comes in the very frame the button is let go, and
+## it stands long enough for a physics tick to see it at any frame rate (planted: a hold counted in frames alone).
+func _tap_delay(r: Node) -> void:
+	await _frames(6)
+	var most := 0
+	for hold_ms: int in [0, 60, 120]:
+		_btn(JOY_BUTTON_LEFT_SHOULDER, true)
+		var t0 := Time.get_ticks_msec()
+		await process_frame
+		while Time.get_ticks_msec() - t0 < hold_ms:
+			await process_frame
+		_btn(JOY_BUTTON_LEFT_SHOULDER, false)
+		var f0 := Engine.get_process_frames()
+		while not Input.is_action_pressed(&"cast_bolt") and Engine.get_process_frames() - f0 < 10:
+			await process_frame
+		most = maxi(most, Engine.get_process_frames() - f0)
+		await _frames(8)
+	_ok(most <= 1, "R7 the tap acts in the frame that hears the release (%d frames later at most, for holds of 0, 60 and 120 ms)" % most)
+	r.call(&"_fire", &"cast_bolt")
+	var row: Array = (r.get("_pending") as Array).back()
+	_ok(int(row[2]) - Engine.get_physics_frames() >= 2, "R7 a tapped act stays down over two physics ticks, however fast the frames are")
+	row[1] = 0                                   # planted: the frames are over, as they are in 12 ms at 240 a second
+	r.call(&"_process", 0.0)
+	_ok(not (r.get("_pending") as Array).is_empty(), "R7 planted: with its frames gone and no tick passed it is still held")
+	await _frames(8)
 
 
 # ------------------------------------------------------------------ R6
