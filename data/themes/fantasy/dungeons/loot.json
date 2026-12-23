@@ -200,7 +200,7 @@
  },
  "text": {
   "trophy_left": "One thing is left to be taken from the body by hand: {item}.",
-  "trophy_prompt": "[E] Take {item}",
+  "trophy_prompt": "[@interact] Take {item}",
   "trophy_took": "You take {item}. {past}",
   "trophy_gone": "It has been taken already.",
   "trophy_refused": "You cannot carry it now. It will still lie here.",
