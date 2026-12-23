@@ -1324,7 +1324,7 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 		reactor = arena.get("reactor", null)
 		rec.ai_steps = 0
 		sensed = true
-	var venom := {}                         # slot -> what it had in its blood before this step (_blow: a bite that misses adds none)
+	var venom := {}                         # slot -> what he had in his blood before this step (a bite that misses adds none)
 	for vs: int in ai.debuffs_by_slot:
 		venom[vs] = int((ai.debuffs_by_slot[vs] as Dictionary).get("venom", 0))
 	rec["venom_was"] = venom
@@ -1335,7 +1335,6 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	else:
 		_walk(rec, before, wanted)
 	ai.cell_pos = Vector3(rec.cell)        # MonsterAI keeps dungeon cells between steps
-	_apply_venom(ai, rows)
 	var st := String(res.get("state", "idle"))
 	_at_bay(rec, rows, st)
 	if st == "telegraph":
@@ -1354,6 +1353,7 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 		if Vector2(to.x, to.z).length() > 0.5:
 			rec.yaw = atan2(to.x, to.z)
 	_consume_events(rec, rows, out, reactor, a_off)
+	_apply_venom(ai, rows)                 # (after the blow is judged: _consume_events takes back what a miss left)
 	return sensed
 
 
@@ -2102,8 +2102,9 @@ func _show_drops(dt: float) -> void:
 				add_child(show)
 				_drop_shows[String(rec.id)] = show
 			show.show_at((at + local_off) * S, grown, float(rec.yaw), dt)
-		elif show != null and show.visible:
-			show.away()
+		elif show != null:
+			_drop_shows.erase(String(rec.id))
+			show.queue_free()
 
 
 func _add_lair_box(arena: Dictionary, box: Array) -> void:

@@ -7,6 +7,7 @@ extends SceneTree
 ##       hero's side and its blow lands through RigActor.receive_hit.
 ##   S5  An awake spider spits silk (`web_shot`) at a quarry beyond biting range: the quarry is snared (MonsterAI's
 ##       +35 %), after the spit's readable wind-up.
+##   S5b A bite he stepped away from leaves no venom and costs nothing; one that lands leaves its venom.
 ##   S7  Two spiders of one room do not drop together: each stirs, seen and heard, DROP_WARN_S before it may let go, and
 ##       the second waits DROP_NEXT_S or for the death of the first. Plant (`-- plant=together`): the first is forgotten.
 ##   S6  The faction draws in no more than 6 calls; no orphans.
@@ -187,6 +188,8 @@ func _run() -> void:
 	# ---------------------------------------------------------------- S4b she lands where he stood when she let go
 	var fell: Array[String] = []
 	var fair := true
+	var shows := 0
+	var left := 0
 	for off: float in [0.4, 1.6]:              # still within her blow, and out of it
 		var b4b := Rig.bestiary(holder, main)
 		var sq: Dictionary = Rig.first(b4b, "giant_spider")
@@ -203,8 +206,11 @@ func _run() -> void:
 				moved = true
 				var away := (stood - b4b.cell_to_world(sq.cell)) * Vector3(1, 0, 1)
 				hero.global_position = stood + away.normalized() * off
-			elif moved and String(sq.special) == "":
+			shows = maxi(shows, b4b.get_children().filter(func(n: Node) -> bool: return n is DropWarning).size())
+			if moved and String(sq.special) == "":
 				break
+		b4b.tick_combat(0.1, Rig.rows(hero))
+		left += b4b.get_children().filter(func(n: Node) -> bool: return n is DropWarning and not n.is_queued_for_deletion()).size()
 		var landed := Vector2(b4b.cell_to_world(sq.cell).x - stood.x, b4b.cell_to_world(sq.cell).z - stood.z).length()
 		fair = fair and moved and not bool(sq.lurk) and landed < 1.6 and (hero.hp < hq) == (off < 1.0)
 		fell.append("he %.1f m from the place: she lands %.2f m from it, health %.0f to %.0f" % [off, landed, hq, hero.hp])
@@ -212,41 +218,75 @@ func _run() -> void:
 		holder.remove_child(b4b)
 		b4b.free()
 	_ok("S4b", fair, "She lands where he stood when she let go: one step away saves him, half a step does not", "; ".join(fell))
+	_ok("S4c", shows == 1 and left == 0, "Her shadow is there while she comes, and gone when she has landed", "at most %d at once, %d left over" % [shows, left])
 
-	# ---------------------------------------------------------------- S5b a bite and a spit that miss do nothing
-	for what: String in ["bite", "spit"]:
+	# ---------------------------------------------------------------- S5b a bite that misses leaves no venom, one that lands does
+	for lands: bool in [false, true]:
 		var bm := Rig.bestiary(holder, main)
 		var sm: Dictionary = Rig.first(bm, "giant_spider")
 		Rig.freeze_others(bm, [String(sm.id)])
 		sm.lurk = false
-		sm.web_cool_t = 1e9 if what == "bite" else 0.0
-		var by := bm.cell_to_world(Vector3(Rig.stand_at_range(main.reach, Vector3i(sm.cell), 0.9 if what == "bite" else 4.0, 1.8 if what == "bite" else 8.0, 1.3 if what == "bite" else 5.0)))
+		sm.web_cool_t = 1e9
+		var by := bm.cell_to_world(Vector3(Rig.stand_at_range(main.reach, Vector3i(sm.cell), 0.9, 1.8, 1.3)))
 		hero.global_position = by
-		hero.hp = hero.vitals.max_hp if hero.vitals != null else hero.hp
+		hero.vitals.reset()
+		hero.hp = hero.vitals.max_hp
 		var hm := hero.hp
 		var tried := false
-		var snare := 0
-		for _i in 60:
+		var results: Array[String] = []
+		var note := func(ev: Dictionary) -> void: results.append("%s %.1f" % [ev.get("result", "?"), float(ev.get("hp_lost", 0.0))])
+		bm.enemy_attack_resolved.connect(note)
+		var poisoned := 0
+		for _i in 90:
 			bm.tick_combat(0.1, Rig.rows(hero))
 			hero.fsm.hitstop = 0.0
-			var on := String(sm.special) == "web_shot" if what == "spit" else (sm.ai as MonsterAI).state == &"telegraph"
-			if on and not tried:
+			if (sm.ai as MonsterAI).state == &"telegraph" and not tried:
 				tried = true
-				var from := (by - bm.cell_to_world(sm.cell)) * Vector3(1, 0, 1)
-				hero.global_position = by + (from.normalized() * 2.5 if what == "bite" else from.normalized().rotated(Vector3.UP, PI / 2.0) * 1.5)
-			elif tried and not on:
+				if not lands:
+					hero.global_position = by + ((by - bm.cell_to_world(sm.cell)) * Vector3(1, 0, 1)).normalized() * 2.5
+			for deb: Dictionary in (sm.ai as MonsterAI).debuffs_by_slot.values():
+				poisoned = maxi(poisoned, int(deb.get("venom", 0)))
+			if not results.is_empty():
 				break
-		for _i in 8 if what == "bite" else 1:
-			sm.hold_t = 1e9 if what == "bite" else float(sm.hold_t)
+		var after := hero.hp
+		sm.hold_t = 1e9
+		for _i in 8:
 			bm.tick_combat(0.1, Rig.rows(hero))
 			hero.fsm.hitstop = 0.0
-		for deb: Dictionary in (sm.ai as MonsterAI).debuffs_by_slot.values():
-			snare = maxi(snare, maxi(int(deb.get("snared", 0)), int(deb.get("venom", 0))))
-		_ok("S5b", tried and snare == 0 and hero.hp >= hm, "A %s he stepped away from leaves no venom and no snare" % what,
-			"tried %s, health %.1f to %.1f, steps left of venom or snare %d" % [tried, hm, hero.hp, snare])
+		_ok("S5b", results.size() == 1 and (poisoned > 0) == lands and (hero.hp < hm) == lands and results[0].begins_with("hit") == lands,
+			"A bite that %s" % ("lands leaves venom" if lands else "misses leaves none and costs nothing"),
+			"%s; venom %d steps, health %.1f to %.1f, a while later %.1f" % [results, poisoned, hm, after, hero.hp])
 		bm.prepare_for_teardown()
 		holder.remove_child(bm)
 		bm.free()
+
+	# ---------------------------------------------------------------- S5c silk he stepped aside from
+	for aside: bool in [false, true]:
+		var bs := Rig.bestiary(holder, main)
+		var ss: Dictionary = Rig.first(bs, "giant_spider")
+		Rig.freeze_others(bs, [String(ss.id)])
+		ss.lurk = false
+		ss.web_cool_t = 0.0
+		var stood5 := bs.cell_to_world(Vector3(Rig.stand_at_range(main.reach, Vector3i(ss.cell), 4.0, 8.0, 5.0)))
+		hero.global_position = stood5
+		var aimed := false
+		var snare := 0
+		for _i in 60:
+			bs.tick_combat(0.1, Rig.rows(hero))
+			hero.fsm.hitstop = 0.0
+			var on := String(ss.special) == "web_shot"
+			if on and not aimed:
+				aimed = true
+				if aside:
+					hero.global_position = stood5 + ((stood5 - bs.cell_to_world(ss.cell)) * Vector3(1, 0, 1)).normalized().rotated(Vector3.UP, PI / 2.0) * 1.5
+			elif aimed and not on:
+				break
+		for deb: Dictionary in (ss.ai as MonsterAI).debuffs_by_slot.values():
+			snare = maxi(snare, int(deb.get("snared", 0)))
+		_ok("S5c", aimed and (snare == 0) == aside, "Silk %s" % ("he stepped aside from does not catch him" if aside else "he stood still for catches him"), "aimed %s, %d steps of snare" % [aimed, snare])
+		bs.prepare_for_teardown()
+		holder.remove_child(bs)
+		bs.free()
 
 	# ---------------------------------------------------------------- S5 the spider's web-spit
 	var b5 := Rig.bestiary(holder, main)
