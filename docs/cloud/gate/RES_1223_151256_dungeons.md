@@ -1,4 +1,4 @@
-# Result 1223_151256_dungeons (final, 15:56 UTC, by GT8)
+# Result 1223_151256_dungeons (final, 15:57 UTC, by GT8)
 - branch: claude/prod-light@01cdee56; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -56,5 +56,7 @@ SUMMARY: 22/22 PASS, 0 FAIL
 ```
 
 `test_growth_by_kind` 3 of 3; `--plant=same`: GK2 and GK3 red as asked.
+
+All green: carried light 7, plan 109, presets 65, mount 22, op_lint 0 open operators.
 
 
