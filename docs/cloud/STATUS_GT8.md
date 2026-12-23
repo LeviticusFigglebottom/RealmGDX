@@ -40,3 +40,4 @@
 - heartbeat 2026-12-23 18:19 UTC: running m2.build_a m2.build_b m2.data_tools m2.play_2seeds_a; 25 parts waiting
 - heartbeat 2026-12-23 18:35 UTC: running ho.data_tools pt.404_test_settlement_doors pt.405_test_settlement_actors pt.406_test_street_net; 43 parts waiting
 - heartbeat 2026-12-23 18:53 UTC: running pt.393_test_draw_call_count_on_5ab9c11b pt.418_test_db_boss_duels; 41 parts waiting
+- heartbeat 2026-12-23 19:10 UTC: running h8.byhand_s7_ k5.byhand_s5_ k5.byhand_s6_ pt.418_BASE_818bd4e4_test_db_boss_duels; 52 parts waiting
