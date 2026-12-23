@@ -10,6 +10,9 @@ extends SceneTree
 ##        nothing (hour, purse, goods, windows, above or below ground)
 ##   KT6  the smithy and the barrow still answer where their words stand; below, the words for the way up stand at the stair and E takes it;
 ##        ten metres on there are no words and E does nothing
+##   KT7  standing still, the HUD asks the world ten times a second at most, not every frame
+##   KT8  the key asks anew before it acts, so the words are never those of a moment ago
+##   KT9  a fighter who walks into reach of a hero standing still has his words within a tenth of a second, and loses them so
 ##   godot --headless --path game --script res://scenes/valley/tests/test_key_as_told.gd   (exit = failures)
 
 var _p := 0
@@ -99,6 +102,53 @@ func _choose(id: String) -> bool:
 	b.pressed.emit()
 	await _settle(3)
 	return true
+
+
+## A fighter walks up to a hero who stands still, and off again: his words come and go with him, a tenth of a second behind at most
+## (and the frame or two in which it is asked and seen).
+func _foe_walks_by() -> void:
+	var ce := lv.combat_encounters
+	lv.ai_director.set_hour(11.0)
+	var al: Dictionary = ce._targets_by_id["duelist_ser_aldric"]
+	for _i in 120:
+		if bool(al.get("present", false)):
+			break
+		await _settle(1)
+	var post: Vector3 = al["home_pos"]
+	var out := Vector3.ZERO
+	for k in 12:                           # a side of him where nothing else has words
+		var d := Vector3(sin(TAU * k / 12.0), 0.0, cos(TAU * k / 12.0))
+		await _stand(post + d * 6.0, post)
+		if _words() == "":
+			out = d
+			break
+	var me := lv.player_actor.global_position
+	var from := -out                       # he comes from in front of the hero
+	var late := {}
+	var longest := 0
+	for way: String in ["in", "out"]:
+		var crossed := -1
+		var t0 := Time.get_ticks_msec()
+		var last := t0
+		while Time.get_ticks_msec() - t0 < 4000:
+			var now := Time.get_ticks_msec()
+			longest = maxi(longest, now - last)
+			last = now
+			var gone := clampf((now - t0) / 1000.0, 0.0, 1.0) * 3.0
+			var want := me + from * (5.0 - gone if way == "in" else 2.0 + gone)
+			var at: Vector3 = al["pos"]
+			ce.nudge_target("duelist_ser_aldric", Vector3(want.x - at.x, 0.0, want.z - at.z))
+			var near := not ce.get_nearest_interactable(lv.player_actor.global_position, lv.interact_forward(), 3.2).is_empty()
+			if crossed < 0 and near == (way == "in"):
+				crossed = now
+			await process_frame
+			if crossed >= 0 and _words().contains("Ser Aldric") == (way == "in"):
+				late[way] = Time.get_ticks_msec() - crossed
+				break
+	var still := Vector2(lv.player_actor.global_position.x - me.x, lv.player_actor.global_position.z - me.z).length()
+	_ok("KT9", out != Vector3.ZERO and late.size() == 2 and still < 0.3 and int(late.get("in", 9999)) <= 100 + 2 * longest and int(late.get("out", 9999)) <= 100 + 2 * longest,
+		"a fighter who walks into reach of a hero standing still has his words within a tenth of a second, and loses them so when he leaves",
+		"ms late %s, longest frame %d ms, hero moved %.2f m, on his post %s" % [late, longest, still, al.get("present")])
 
 
 func _run() -> void:
@@ -218,6 +268,26 @@ func _run() -> void:
 	await _key(KEY_E)
 	_ok("KT6b", w6.contains("Hollowbone Barrow") and below and w8 == "" and stayed and w7.ends_with("Climb back up") and not lv._in_dungeon,
 		"the stair goes down where it says so; below, the words for the way up stand at its foot and E takes it, and far from it there are none and E does nothing", "'%s' | '%s' | '%s', stayed %s" % [w6, w8, w7, stayed])
+
+	# The world is asked ten times a second, not every frame; the key asks for itself first.
+	await _clear()
+	await _stand(door + out * 2.4, door)
+	await create_timer(0.3).timeout
+	var n0 := lv.hud.asked
+	var f0 := Engine.get_process_frames()
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 2000:
+		await process_frame
+	var spent := (Time.get_ticks_msec() - t0) / 1000.0
+	var n1 := lv.hud.asked - n0
+	_ok("KT7", n1 >= 1 and n1 <= int(spent * 10.0) + 4 and _words().ends_with("Rest at the tavern"), "standing still he costs ten askings a second at most, and the words stay",
+		"%d in %d frames, %.1f s, '%s'" % [n1, Engine.get_process_frames() - f0, spent, _words()])
+	lv.hud._apply_prompt("[E] Words of a moment ago")
+	lv.hud._ask_t = 0.0                    # no asking is due: only the key can set it right
+	lv.action_context_interact()
+	_ok("KT8", lv.hud.prompt_text().ends_with("Rest at the tavern"), "the key asks the world itself before it acts: the words are those of the act", "'%s'" % lv.hud.prompt_text())
+	await _clear()
+	await _foe_walks_by()
 
 	lv.prepare_for_teardown()
 	root.remove_child(lv)

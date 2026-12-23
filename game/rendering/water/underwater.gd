@@ -3,12 +3,16 @@ extends Node3D
 ## Switches the view to underwater when the camera dips below a water surface: the full-screen
 ## underwater pass (shaders/underwater.gdshader), drifting silt around the eye, and no above-water
 ## haze. Reads the same body values as the surface material, so above and below agree.
-## Works anywhere: it only needs water_height(x, z) for the column the camera is in.
+## Works anywhere: it only needs water_height(x, z) for the column the camera is in (a river takes river_height, by the point).
 
 var water_height: Callable          # world (x, z) -> surface y, or -INF
+var river_height: Callable          # the same for a river: world point -> surface y, or -INF
 var surface_material: ShaderMaterial
 var environment: Environment
 var hide_when_under: Array[Node3D] = []   # above-water things (dust motes) that vanish under water
+
+var river := false                        # the outdoor rivers' water (voxel_water.gdshader), not the lake's
+var river_look: Callable                  # (ShaderMaterial): gives the pass the country's water colours
 
 var _quad: MeshInstance3D
 var _mat: ShaderMaterial
@@ -35,14 +39,18 @@ func _ready() -> void:
 	if surface_material:
 		for k in [&"absorption", &"scatter_color", &"clarity"]:
 			_mat.set_shader_parameter(k, surface_material.get_shader_parameter(k))
+	if river:
+		_mat.set_shader_parameter(&"river", true)
+		if river_look.is_valid():
+			river_look.call(_mat)
 
 
 func _process(_delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
-	if cam == null or not water_height.is_valid():
+	if cam == null or not (river_height if river else water_height).is_valid():
 		return
 	var p := cam.global_position
-	var h: float = water_height.call(p.x, p.z)
+	var h: float = river_height.call(p) if river else water_height.call(p.x, p.z)
 	var near_surface := h > -INF and p.y < h + 0.25
 	_quad.visible = near_surface
 	_quad.global_position = p - cam.global_basis.z * 0.5
@@ -55,6 +63,8 @@ func _process(_delta: float) -> void:
 		_under = under
 		for n in hide_when_under:
 			n.visible = not under
+		if environment == null:
+			environment = get_viewport().find_world_3d().environment
 		if environment:
 			if under:
 				_fog_was = environment.fog_enabled

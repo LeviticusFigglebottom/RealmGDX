@@ -379,7 +379,8 @@ func _run() -> void:
 	for w3: Dictionary in rp.get("walls", []):
 		types[String(w3["type"])] = true
 	_ok(String(rp.get("tier", "")) == "town" and String(rp.get("net", "")) == "radial", "a plan's tier and layout are obeyed (%s, %s)" % [rp.get("tier", "-"), rp.get("net", "-")])
-	_ok(types.has("curtain_wall") and types.has("gatehouse"), "a plan's curtain wall is raised with its gatehouses (%s)" % str(types.keys()))
+	var own: Dictionary = SettlementCity.culture_rules(SettlementPlanner.rules(), "imperial").get("wall_swap", {})      # a people's own wall
+	_ok(types.has(String(own.get("curtain_wall", "curtain_wall"))) and types.has(String(own.get("gatehouse", "gatehouse"))) and not (own.is_empty() and types.is_empty()), "a plan's curtain wall is raised with its gatehouses (%s)" % str(types.keys()))
 	_ok(ds_ids == ["market", "craft", "temple"], "a plan's districts are the ones anchored (%s)" % str(ds_ids))
 	_ok(_sound(dp, "plan") == 0, "the plan's town is sound")
 	var cult := {}

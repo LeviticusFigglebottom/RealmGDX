@@ -13,7 +13,7 @@ extends SceneTree
 
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
 const WAIT_MS := 330000
-const SEEDS: Array[int] = [1, 2, 5]
+const SEEDS: Array[int] = [1, 2, 3, 5]
 
 var fails := 0
 var passes := 0
@@ -142,6 +142,16 @@ func _plan(sd: int) -> void:
 		else:
 			print("     %s: mouth %s slot %d kind %s allowed %s piece %s y %.2f ground %.2f" % [e["id"], e["mouth"], int(e["slot"]), st.get("kind"), allowed,
 				part.get("type"), float(e["y"]), d.sample_height((e["mouth"] as Vector2).x, (e["mouth"] as Vector2).y)])
+	var across := RegionSites.across_roads(d)
+	_ok(across.is_empty(), "seed %d: N0 every mouth stands beside its road, none in it %s" % [sd, "; ".join(across)])
+	var cliffs := d.road_cliffs()
+	_ok(cliffs.is_empty(), "seed %d: N0 no road has a cliff in it %s" % [sd, "; ".join(cliffs)])
+	var beds: PackedFloat64Array = d.road_beds[d.road_ids[0]]
+	var was := beds.duplicate()
+	beds[1] = beds[0] + 5.75                             # as the junction at (-760, 0) stood until 2026-12-22
+	d.road_beds[d.road_ids[0]] = beds
+	_ok(not d.road_cliffs().is_empty(), "seed %d: N0 and one put in is caught" % sd)
+	d.road_beds[d.road_ids[0]] = was
 	_ok(good == specs.size() and d.entrances.size() == specs.size(),
 		"seed %d: N0 %d of %d dungeon sites have exactly one mouth, on its own pads (allowed), level with them, its piece the one entrance_piece chooses" % [sd, good, specs.size()])
 
