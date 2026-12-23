@@ -1,8 +1,9 @@
-# Result 1223_113102_dungeons (part, 4 to come, 17:54 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 3 to come, 17:57 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
+| BASE_build_beast_nest | 0 | 73 | 0 | 0 |
 | BASE_test_db_bots | 0 | 613 | 0 | 0 |
 | BASE_test_db_kinds | 0 | 84 | 0 | 0 |
 | BASE_test_s_site_dungeon_reach | 0 | 185 | 0 | 1 |
@@ -46,6 +47,11 @@
 | test_valley_site_dungeon_mount | 0 | 269 | 0 | 3 |
 
 All 27 rows whole: `RES_1223_113102_dungeons_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
+
+**BASE_build_beast_nest** (rc=0, 73 s)
+```
+SUMMARY: 4/4 PASS, 0 FAIL
+```
 
 **BASE_test_db_bots** (rc=0, 613 s)
 ```
