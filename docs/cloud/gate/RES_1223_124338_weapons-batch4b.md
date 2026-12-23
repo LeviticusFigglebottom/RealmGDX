@@ -5,6 +5,8 @@
 **test_db_boss_duels: only DD1, the known old red:** ["barrow_king/dodge:fell boss 32%", "house_founder/guard:fell boss 4%", "grey_lady/dodge:fell boss 6%", "grey_lady/guard:fell boss 11%"]
 On 6578bc11 five fights were lost (1223_095739_netflask).
 
+**test_n_water_e2e 54 of 60: the six SADDLE rows are not batch 4's.** GT5 has the same six red on 9f1d60db, batch 2 (RES_1223_114855_motionbase). The charge row says "run-up 0.0 m", so no lance is couched; riding by, the swing hits (38 to 45 damage) and only the last part of the rows (`lance`) is missing.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_db_boss_duels | - | RED (exit 1) | 560 | 4.2 | 0 | - | cef96a0f |
