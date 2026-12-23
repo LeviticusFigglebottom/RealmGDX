@@ -1,0 +1,21 @@
+{
+  "doc": "Buildings whose room was a metre and a half between the counter and the wall: how many bays (a metre each) more a settlement's own has along its front and in depth (game/world/structures/door_fit.gd).",
+  "roomier": {
+    "smithy": [1, 1],
+    "trading_post": [1, 1],
+    "bakery": [1, 1],
+    "toll_house": [1, 1],
+    "brewery": [1, 1],
+    "armourer": [1, 1],
+    "apothecary": [1, 1],
+    "warehouse": [1, 1],
+    "courthouse": [1, 1],
+    "barracks": [1, 1],
+    "manor_house": [1, 1],
+    "fishery": [1, 1],
+    "sawmill": [1, 1],
+    "charcoal_camp": [1, 1],
+    "fortified_manor": [1, 1],
+    "granary": [1, 1]
+  }
+}

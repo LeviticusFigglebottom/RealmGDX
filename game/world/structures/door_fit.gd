@@ -12,16 +12,13 @@ const DEEP := 14                 # as far in as an open leaf stands
 
 ## Kinds whose room was a metre and a half between the counter and the wall: bays (a metre each) more along the front and in
 ## depth, for a settlement's own. The furniture keeps to its walls, so the floor in the middle grows.
-const ROOMIER := {
-	&"smithy": Vector2i(1, 1), &"trading_post": Vector2i(1, 1), &"bakery": Vector2i(1, 1), &"toll_house": Vector2i(1, 1), &"brewery": Vector2i(1, 1), &"armourer": Vector2i(1, 1),
-	&"apothecary": Vector2i(1, 1), &"warehouse": Vector2i(1, 1), &"courthouse": Vector2i(1, 1), &"barracks": Vector2i(1, 1), &"manor_house": Vector2i(1, 1), &"fishery": Vector2i(1, 1),
-	&"sawmill": Vector2i(1, 1), &"charcoal_camp": Vector2i(1, 1), &"fortified_manor": Vector2i(1, 1), &"granary": Vector2i(1, 1),
-}
+static var ROOMIER: Dictionary = (ThemeData.load_json("structures/roomier.json") as Dictionary)["roomier"]
 
 
 ## A plan (what the builders' plan_for gave) with its room, and the lot for it.
 static func roomy(plan: Dictionary, kind: StringName) -> void:
-	var more: Vector2i = ROOMIER.get(kind, Vector2i.ZERO)
+	var bays: Array = ROOMIER.get(String(kind), [0, 0])
+	var more := Vector2i(int(bays[0]), int(bays[1]))
 	if more != Vector2i.ZERO:
 		plan["roomier"] = more
 		plan["lot_size"] = (plan["lot_size"] as Vector3i) + Vector3i(more.x, 0, more.y) * 16

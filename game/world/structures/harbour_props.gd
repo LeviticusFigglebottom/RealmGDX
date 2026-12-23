@@ -8,21 +8,13 @@ extends RefCounted
 ##   harbour_crane                    a treadwheel crane, its jib out over the water
 ##   boat_<skiff|fisher|cog|longship|punt>[_sail]   afloat: y 0 the waterline, bow to +z; _sail with her sail set
 
+const IRON := &"iron"                  # theme-lint: ok, the name of a group in the palette the theme brings
 const PIECES := ["quay_stone", "quay_ashlar", "quay_log", "quay_wattle", "jetty_run", "jetty_head", "mole_run", "mole_head", "harbour_crane"]
 ## Each hull: length, half beam, sheer above the water amidships, how much it rises at stem and stern, draught, how full its ends
 ## are (0 sharp both ends, 1 a broad stern), strakes, mast height (0 none), sail width, colours of hull, strake and sail.
-const BOATS := {
-	"skiff": {"l": 3.9, "b": 0.72, "s": 0.42, "rise": [0.22, 0.12], "d": 0.2, "stern": 0.75, "strakes": 4, "mast": 0.0, "sail": 0.0,
-		"hull": ["#6d4f33", "#7a5a3b", "#604429"], "top": ["#3f5a56", "#48655f"], "cloth": ["#cfc3a2"]},
-	"punt": {"l": 5.2, "b": 0.6, "s": 0.32, "rise": [0.18, 0.18], "d": 0.12, "stern": 1.0, "strakes": 3, "mast": 0.0, "sail": 0.0,
-		"hull": ["#4c3c2a", "#574631", "#403223"], "top": ["#574631", "#4c3c2a"], "cloth": ["#cfc3a2"]},
-	"fisher": {"l": 7.6, "b": 1.25, "s": 0.78, "rise": [0.6, 0.35], "d": 0.55, "stern": 0.6, "strakes": 6, "mast": 6.0, "sail": 3.3,
-		"hull": ["#5d4329", "#6a4d31", "#523a23"], "top": ["#7d3426", "#8a3c2c"], "cloth": ["#a4532f", "#97492a", "#ad5c37"]},
-	"cog": {"l": 14.5, "b": 2.6, "s": 1.9, "rise": [1.25, 1.1], "d": 1.1, "stern": 0.7, "strakes": 9, "mast": 12.0, "sail": 7.6,
-		"hull": ["#54402b", "#614b33", "#493724"], "top": ["#2f4a5c", "#38566a"], "cloth": ["#d9cfb2", "#cfc4a5", "#e0d7bd"]},
-	"longship": {"l": 16.5, "b": 1.75, "s": 0.95, "rise": [1.9, 1.7], "d": 0.6, "stern": 0.0, "strakes": 7, "mast": 9.0, "sail": 7.0,
-		"hull": ["#4a3825", "#56422c", "#3e2f1f"], "top": ["#2d2a28", "#383431"], "cloth": ["#d8cdb0", "#8f2f26"]},
-}
+static var BOATS: Dictionary = (ThemeData.load_json("structures/boats.json") as Dictionary)["boats"]
+static var LIGHT: Dictionary = (ThemeData.load_json("structures/boats.json") as Dictionary)["light"]
+static var GEAR: Dictionary = (ThemeData.load_json("structures/boats.json") as Dictionary)["gear"]
 
 
 static func has(kind: String) -> bool:
@@ -97,19 +89,19 @@ static func _quay(craft: RefCounted, what: String, sd: int) -> Dictionary:
 		while y3 < -7:
 			var x4 := -X - (0 if row % 2 == 0 else 11)
 			while x4 < X:
-				var w := 20 + int(p.r(row * 40 + x4 + 200) * 6.0)
-				p.fill(p.one(face, int(p.r(row * 91 + x4) * 97.0)), maxi(x4, -X), y3, 25, mini(x4 + w - 2, X - 1), mini(y3 + high - 2, -8), 30 + (1 if p.r(row * 7 + x4) > 0.7 else 0))
+				var w := 20 + int(float(p.r(row * 40 + x4 + 200)) * 6.0)
+				p.fill(p.one(face, int(float(p.r(row * 91 + x4)) * 97.0)), maxi(x4, -X), y3, 25, mini(x4 + w - 2, X - 1), mini(y3 + high - 2, -8), 30 + (1 if float(p.r(row * 7 + x4)) > 0.7 else 0))
 				x4 += w
 			y3 += high
 			row += 1
 		p.slab(&"dstone", -X, -3, -40, X - 1, -2, 22, 1)
 		var z4 := -40
 		while z4 < 20:                           # worn flags, broken joints
-			var deep := 10 + int(p.r(z4 + 400) * 5.0)
-			var x8 := -X - int(p.r(z4 + 77) * 12.0)
+			var deep := 10 + int(float(p.r(z4 + 400)) * 5.0)
+			var x8 := -X - int(float(p.r(z4 + 77)) * 12.0)
 			while x8 < X:
-				var wide := 11 + int(p.r(x8 * 3 + z4) * 12.0)
-				p.fill(p.one(&"cobble" if what == "stone" else face, int(p.r(x8 + z4 * 9) * 97.0)), maxi(x8, -X), -1, z4, mini(x8 + wide - 2, X - 1), -1, mini(z4 + deep - 2, 19))
+				var wide := 11 + int(float(p.r(x8 * 3 + z4)) * 12.0)
+				p.fill(p.one(&"cobble" if what == "stone" else face, int(float(p.r(x8 + z4 * 9)) * 97.0)), maxi(x8, -X), -1, z4, mini(x8 + wide - 2, X - 1), -1, mini(z4 + deep - 2, 19))
 				x8 += wide
 			z4 += deep
 		for x5 in range(-X, X, 24):              # the coping, one stone out over the face
@@ -134,7 +126,7 @@ static func _quay(craft: RefCounted, what: String, sd: int) -> Dictionary:
 
 static func _boards(p: Variant, x0: int, x1: int, z0: int, z1: int) -> void:
 	for x in range(x0, x1 + 1, 5):
-		p.fill(p.one(&"plank", int(p.r(x + 300) * 31.0)), x, -3, z0, mini(x + 3, x1), -1, z1 - int(p.r(x) * 2.0))
+		p.fill(p.one(&"plank", int(float(p.r(x + 300)) * 31.0)), x, -3, z0, mini(x + 3, x1), -1, z1 - int(float(p.r(x)) * 2.0))
 		p.fill(p.one(&"oak", 0), mini(x + 4, x1), -3, z0, mini(x + 4, x1), -2, z1 - 2)
 
 
@@ -143,8 +135,8 @@ static func _jetty(craft: RefCounted, head: bool, sd: int) -> Dictionary:
 	var hl := 40 if head else 64
 	var p: Variant = _pen(craft, hw * 2 + 14, 58, hl * 2 + 12, 100, sd)
 	for z in range(-hl, hl, 5):
-		var short := int(p.r(z + 77) * 3.0)
-		p.fill(p.one(&"plank", int(p.r(z + 5) * 31.0)), -hw + short, -3, z, hw - int(p.r(z + 9) * 3.0), -1, mini(z + 3, hl - 1))
+		var short := int(float(p.r(z + 77)) * 3.0)
+		p.fill(p.one(&"plank", int(float(p.r(z + 5)) * 31.0)), -hw + short, -3, z, hw - int(float(p.r(z + 9)) * 3.0), -1, mini(z + 3, hl - 1))
 	for x: int in [-hw + 4, 0, hw - 6]:
 		_b(p, &"oak", x, -7, -hl, x + 2, -4, hl - 1)
 	var rows: Array = [-30, 30] if head else [-52, -10, 32]
@@ -153,7 +145,7 @@ static func _jetty(craft: RefCounted, head: bool, sd: int) -> Dictionary:
 		_b(p, &"oak", -hw, -11, z1, hw, -8, z1 + 3)
 		for side: int in [-1, 1]:
 			var x1 := side * (hw - 2)
-			var top := (12 + int(p.r(z1 * side) * 6.0)) if head or zi % 2 == 0 else -1
+			var top := (12 + int(float(p.r(z1 * side)) * 6.0)) if head or zi % 2 == 0 else -1
 			p.pole(&"trunk", Vector3(x1 + side * 3, -100, z1 + 1.5), Vector3(x1, top, z1 + 1.5), 3.6, 3.2)
 			if top > 0:
 				_d(p, &"rope", x1, z1 + 1, 4, 6, 4.8)
@@ -162,11 +154,11 @@ static func _jetty(craft: RefCounted, head: bool, sd: int) -> Dictionary:
 		_b(p, &"oak", -hw + 2, 0, hl - 6, -hw + 4, 44, hl - 4)
 		_b(p, &"oak", -hw + 2, 43, hl - 6, -hw + 12, 44, hl - 4)
 		_b(p, &"lamp", -hw + 8, 35, hl - 7, -hw + 12, 40, hl - 3)
-		_b(p, &"iron", -hw + 7, 41, hl - 8, -hw + 13, 41, hl - 2)
-		p.light(int(p.cx) - hw + 10, 37 + int(p.gy), int(p.cz) + hl - 5, Color(1.0, 0.78, 0.46), 1.8, 8.0)
+		_b(p, IRON, -hw + 7, 41, hl - 8, -hw + 13, 41, hl - 2)
+		p.light(int(p.cx) - hw + 10, 37 + int(p.gy), int(p.cz) + hl - 5, Color(String(LIGHT["lantern"])), 1.8, 8.0)
 		_d(p, &"plank", hw - 9, -22, 0, 13, 4.8)
-		_d(p, &"iron", hw - 9, -22, 3, 3, 5.2)
-		_d(p, &"iron", hw - 9, -22, 10, 10, 5.2)
+		_d(p, IRON, hw - 9, -22, 3, 3, 5.2)
+		_d(p, IRON, hw - 9, -22, 10, 10, 5.2)
 		_b(p, &"plank", hw - 16, 0, -10, hw - 6, 8, 0)
 	return _done(craft, p)
 
@@ -176,7 +168,7 @@ static func _mole(craft: RefCounted, sd: int) -> Dictionary:
 	var p: Variant = _pen(craft, 130, 24, 64, 8, sd)
 	for x in range(-64, 64, 16):
 		for z: Array in [[-26, -10], [-9, 7], [8, 24]]:
-			p.fill(p.one(&"stone", int(p.r(x * 3 + int(z[0])) * 53.0)), x, -4, z[0], mini(x + 14, 63), -1, z[1])
+			p.fill(p.one(&"stone", int(float(p.r(x * 3 + int(z[0]))) * 53.0)), x, -4, z[0], mini(x + 14, 63), -1, z[1])
 	p.slab(&"dstone", -64, -5, -26, 63, -4, 24, 2)
 	p.slab(&"stone", -64, 0, 17, 63, 11, 25, 6)
 	for x2 in range(-64, 64, 22):
@@ -220,7 +212,7 @@ static func _heap(craft: RefCounted, pf: Dictionary, sd: int, half_x: float, rou
 
 
 ## A stone: a box with its edges and corners struck off, no two alike.
-static func _boulder(m: RefCounted, ce: Vector3, half: Vector3, turn: Basis, role: String, h: float) -> void:
+static func _boulder(m: FineMesh, ce: Vector3, half: Vector3, turn: Basis, role: String, h: float) -> void:
 	var cut := 0.22 + 0.16 * h
 	var at := func(sx: float, sy: float, sz: float, ax: int) -> Vector3:
 		var q := Vector3(sx, sy, sz) * half
@@ -264,7 +256,7 @@ static func _boulder(m: RefCounted, ce: Vector3, half: Vector3, turn: Basis, rol
 
 
 ## A fine mesh as one more surface of a voxel prefab, and as faces of its collision (VoxelCraft._add_poles' way).
-static func _join(pf: Dictionary, m: RefCounted, col: PackedVector3Array) -> Dictionary:
+static func _join(pf: Dictionary, m: FineMesh, col: PackedVector3Array) -> Dictionary:
 	var arr: Array = m.result()["arrays"]
 	var mesh: ArrayMesh = pf["mesh"]
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
@@ -283,17 +275,17 @@ static func _mole_head(craft: RefCounted, sd: int) -> Dictionary:
 		p.disc(p.one(&"stone", int(ring[1])), 0, 0, -4, -1, float(ring[0]))
 	p.disc(p.one(&"stone", 2), 0, 0, 0, 6, 26.0)
 	for y in range(7, 96, 7):                   # the beacon: a drum of coursed stone, drawing in
-		p.disc(p.one(&"stone", int(p.r(y) * 41.0)), 0, 0, y, y + 6, 19.0 - float(y) * 0.05 + (0.6 if (y / 7) % 2 == 0 else 0.0))
+		p.disc(p.one(&"stone", int(float(p.r(y)) * 41.0)), 0, 0, y, y + 6, 19.0 - float(y) * 0.05 + (0.6 if (y / 7) % 2 == 0 else 0.0))
 	p.disc(p.one(&"ashlar", 0), 0, 0, 96, 101, 19.0)
 	_b(p, &"oak", -5, 7, 17, 5, 34, 20)
-	_b(p, &"iron", -6, 30, 20, 6, 31, 20)
+	_b(p, IRON, -6, 30, 20, 6, 31, 20)
 	for q: Array in [[-13, -13], [13, -13], [-13, 13], [13, 13]]:
 		_b(p, &"oak", int(q[0]) - 1, 102, int(q[1]) - 1, int(q[0]) + 1, 128, int(q[1]) + 1)
 	for k in 8:                                 # a small roof of slates over the fire
 		_b(p, &"dstone", -19 + k * 2, 129 + k * 2, -19 + k * 2, 19 - k * 2, 130 + k * 2, 19 - k * 2)
-	_d(p, &"iron", 0, 0, 102, 108, 9.0)
+	_d(p, IRON, 0, 0, 102, 108, 9.0)
 	_d(p, &"lamp", 0, 0, 109, 113, 6.0)
-	p.light(int(p.cx), 114 + int(p.gy), int(p.cz), Color(1.0, 0.66, 0.34), 3.4, 22.0)
+	p.light(int(p.cx), 114 + int(p.gy), int(p.cz), Color(String(LIGHT["beacon"])), 3.4, 22.0)
 	return _heap(craft, _done(craft, p), sd, 0.0, 2.7)
 
 
@@ -352,7 +344,7 @@ static func _at(h: Dictionary, t: float, w: float, side: float) -> Vector3:
 	return Vector3(side * x, top + (bot - top) * lerpf(sin(a), w, 0.35), (t - 0.5) * float(h["l"]))
 
 
-static func _quad(m: RefCounted, a: Vector3, b: Vector3, c: Vector3, d: Vector3, out: Vector3, col: Color, both := false, kind := FineMesh.WOOD) -> void:
+static func _quad(m: FineMesh, a: Vector3, b: Vector3, c: Vector3, d: Vector3, out: Vector3, col: Color, both := false, kind := FineMesh.WOOD) -> void:
 	var nm := (b - a).cross(d - a) + (d - c).cross(b - c)
 	if nm.length() < 1e-9:
 		return
@@ -364,7 +356,7 @@ static func _quad(m: RefCounted, a: Vector3, b: Vector3, c: Vector3, d: Vector3,
 	m.tri(a, c, d, nm, col, col, col, Vector3.ZERO, kind, Vector2(mid.x, mid.z), both)
 
 
-static func _beam_box(m: RefCounted, lo: Vector3, hi: Vector3, col: Color) -> void:
+static func _beam_box(m: FineMesh, lo: Vector3, hi: Vector3, col: Color) -> void:
 	var p := func(i: int) -> Vector3: return Vector3(hi.x if i & 1 else lo.x, hi.y if i & 2 else lo.y, hi.z if i & 4 else lo.z)
 	for f: Array in [[0, 1, 3, 2, Vector3(0, 0, -1)], [4, 5, 7, 6, Vector3(0, 0, 1)], [0, 1, 5, 4, Vector3(0, -1, 0)], [2, 3, 7, 6, Vector3(0, 1, 0)], [0, 2, 6, 4, Vector3(-1, 0, 0)], [1, 3, 7, 5, Vector3(1, 0, 0)]]:
 		_quad(m, p.call(f[0]), p.call(f[1]), p.call(f[2]), p.call(f[3]), f[4], col)
@@ -374,7 +366,10 @@ static func _boat(what: String, sailing: bool, sd: int) -> Dictionary:
 	var h: Dictionary = BOATS[what]
 	var m := FineMesh.new()
 	m.sd = sd
-	m.set_groups({"hull": h["hull"], "top": h["top"], "cloth": h["cloth"], "spar": ["#7b6245", "#6c553b"], "rope": ["#8e7a52", "#7d6a45"], "deck": ["#8a7150", "#7d6546", "#967c59"], "iron": ["#3b3a3a"], "straw": ["#a48d5b"], "red": ["#8f2f26"], "pale": ["#cfc3a2"]})
+	var groups: Dictionary = (GEAR as Dictionary).duplicate()
+	for part: String in ["hull", "top", "cloth"]:
+		groups[part] = h[part]
+	m.set_groups(groups)
 	var ns := 18
 	var nk := int(h["strakes"])
 	var lap := 0.022 + float(h["b"]) * 0.006
@@ -478,7 +473,7 @@ static func _boat(what: String, sailing: bool, sd: int) -> Dictionary:
 			var t7 := 0.2 + float(i7 / 2) * 0.1
 			var s7 := -1.0 if i7 % 2 == 0 else 1.0
 			var c7 := _at(h, t7, 0.06, s7) + Vector3(s7 * 0.1, 0.02, 0)
-			_disc(m, c7, 0.4, Vector3(s7, 0, 0), m.col("red" if (i7 / 2) % 2 == 0 else "pale", 0.0), m.col("iron", 0.0))
+			_disc(m, c7, 0.4, Vector3(s7, 0, 0), m.col("red" if (i7 / 2) % 2 == 0 else "pale", 0.0), m.col(IRON, 0.0))
 	if what == "fisher":
 		_beam_box(m, Vector3(-0.5, deck_y, -1.9), Vector3(0.35, deck_y + 0.3, -1.2), m.col("rope", 0.0, 0.8))
 		_disc(m, Vector3(0.5, deck_y + 0.02, 1.6), 0.3, Vector3.UP, m.col("rope", 0.6), m.col("straw", 0.0))
@@ -537,7 +532,7 @@ static func _width_at(h: Dictionary, t: float, y: float) -> float:
 	return _at(h, t, lo, 1.0).x
 
 
-static func _castle(m: RefCounted, h: Dictionary, t0: float, t1: float, y: float) -> void:
+static func _castle(m: FineMesh, h: Dictionary, t0: float, t1: float, y: float) -> void:
 	var n := 5
 	for i in n:
 		var a := lerpf(t0, t1, float(i) / n)
@@ -558,7 +553,7 @@ static func _castle(m: RefCounted, h: Dictionary, t0: float, t1: float, y: float
 		_quad(m, Vector3(-xe, y - 0.25, ze), Vector3(xe, y - 0.25, ze), Vector3(xe, y + 0.6, ze), Vector3(-xe, y + 0.6, ze), Vector3(0, 0, e[1]), m.col("top", 0.1), true)
 
 
-static func _disc(m: RefCounted, c: Vector3, r: float, nrm: Vector3, col: Color, boss: Color) -> void:
+static func _disc(m: FineMesh, c: Vector3, r: float, nrm: Vector3, col: Color, boss: Color) -> void:
 	var s := nrm.cross(Vector3.UP if absf(nrm.y) < 0.9 else Vector3.RIGHT).normalized()
 	var u := nrm.cross(s).normalized()
 	for ring: Array in [[r, 0.0, col], [r * 0.28, 0.05, boss]]:
@@ -570,7 +565,7 @@ static func _disc(m: RefCounted, c: Vector3, r: float, nrm: Vector3, col: Color,
 
 
 ## A square sail full of wind: it bellies forward, wider at its foot, in cloths sewn side by side.
-static func _sail(m: RefCounted, what: String, hw: float, y1: float, y0: float, z: float, sd: int) -> void:
+static func _sail(m: FineMesh, what: String, hw: float, y1: float, y0: float, z: float, sd: int) -> void:
 	var nx := 12
 	var ny := 7
 	var at := func(i: int, j: int) -> Vector3:

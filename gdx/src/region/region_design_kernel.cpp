@@ -44,8 +44,8 @@ constexpr int NC = 9, NL = 14, NP = NC + NL * 2, LAKE_N = 5;
 // RegionDesign's LF_* and K_*.
 enum { LF_MESA, LF_CANYON, LF_DUNE, LF_CRAG, LF_TOR, LF_HOLLOW, LF_HUMMOCK, LF_POOL, LF_CONE, LF_LAVA, LF_TERRACE, LF_CLIFF, LF_BENCH, LF_MIRE };
 enum { K_WIND_X, K_WIND_Z, K_ROAD0, K_ROAD1, K_RIV0, K_RIV1, K_POOL_DEPTH, K_POOL_RIM, K_POOL_CELL, K_CONE_CHANCE,
-	K_CRATER, K_CRATER_DEPTH, K_MESA_CAP, K_MESA_BUTTE, K_DUNE_SLIP, K_CANYON_FLOOR, K_TOR, K_LF_ON, K_POOL_MAX,
-	K_MIRE_CELL, K_MIRE_DEPTH, K_MIRE_ISLE, K_MIRE_MAX, K_CANYON_WALL, K_MESA_LEDGE, K_RISE0, K_RISE1, K_RISE_KEEP, K_N };
+	K_CRATER, K_CRATER_DEPTH, K_MESA_CAP, K_MESA_BUTTE, K_DUNE_LEE, K_CANYON_FLOOR, K_TOR, K_LF_ON, K_POOL_MAX,
+	K_MIRE_CELL, K_MIRE_DEPTH, K_MIRE_ISLE, K_MIRE_MAX, K_CANYON_WALL, K_MESA_LEDGE, K_RISE0, K_RISE1, K_RISE_KEEP, K_DUNE_BACK, K_N };
 
 } // namespace
 
@@ -328,14 +328,21 @@ double RegionDesignKernel::lf_shape(int q, double x, double z, double a, double 
 			return -a * (1.0 - ss(fl, fl + K[K_CANYON_WALL], r)) * deep;
 		}
 		case LF_DUNE: {
-			double u = (x * K[K_WIND_X] + z * K[K_WIND_Z]) * f + (fb(x * 0.0041 + 3.0, z * 0.0041 - 6.0, 2, 433) - 0.5) * 3.0;
-			double fr = u - std::floor(u);
-			double sl = K[K_DUNE_SLIP];
-			double p = 0.0;
-			if (fr < sl) p = ss(0.0, sl, fr);
-			else p = 1.0 - ss(sl, 1.0, fr);
-			double m = 0.35 + 0.65 * vnoise(x * 0.013 - 4.4, z * 0.013 + 1.7, seed + 437);
-			return a * m * p;
+			// RegionDesign.dune_at
+			double al = (x * K[K_WIND_X] + z * K[K_WIND_Z]) / sc;
+			double ac = z * K[K_WIND_X] - x * K[K_WIND_Z];
+			double c0 = std::floor(al);
+			double top = 0.0;
+			for (int k = 0; k < 3; k++) {
+				double ci = c0 + double(k) - 1.0;
+				double at = ci + 0.5 + 0.72 * (vnoise(ac * 0.006 + 3.0, ci * 0.45 - 6.0, seed + 433) - 0.5);
+				double m = 0.35 + 0.65 * vnoise(ac * 0.013 - 4.4, ci * 3.7 + 1.7, seed + 437);
+				double d = (al - at) * sc;
+				double t = d < 0.0 ? 1.0 + d * K[K_DUNE_BACK] / (a * m) : 1.0 - d * K[K_DUNE_LEE] / (a * m);
+				if (t < 0.15) t = t > -0.15 ? (t + 0.15) * (t + 0.15) / 0.6 : 0.0;
+				top = std::fmax(top, m * t);
+			}
+			return a * top;
 		}
 		case LF_CRAG: {
 			double r1 = 1.0 - std::fabs(fb(x * f + 5.5, z * f - 2.2, 4, 443) * 2.0 - 1.0);

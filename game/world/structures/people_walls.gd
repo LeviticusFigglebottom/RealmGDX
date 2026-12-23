@@ -11,6 +11,7 @@ extends CultureForms
 ##   hearthfolk   coursed field stone, over it a roofed timber gallery from end to end; round towers in tall shingle caps
 ##   fjordfolk    a turfed bank with split trunks set on it, their points against the sky; open log towers, gables crossed
 
+const IRON := &"iron"                  # theme-lint: ok, the name of a group in the palette the theme brings
 const OWN := {
 	&"wall_hearthfolk": Vector3i(128, 122, 48), &"gate_hearthfolk": Vector3i(168, 238, 112), &"tower_hearthfolk": Vector3i(96, 226, 96), &"shut_hearthfolk": Vector3i(168, 238, 112), &"breach_hearthfolk": Vector3i(128, 122, 88),
 	&"wall_fjordfolk": Vector3i(128, 116, 84), &"gate_fjordfolk": Vector3i(168, 196, 128), &"tower_fjordfolk": Vector3i(96, 218, 96), &"shut_fjordfolk": Vector3i(168, 196, 128), &"breach_fjordfolk": Vector3i(128, 116, 104),
@@ -34,7 +35,7 @@ static func pieces() -> Dictionary:
 			if not ResourceLoader.exists(path):
 				continue
 			var kit := load(path) as GDScript
-			if kit == null:
+			if not is_instance_valid(kit):
 				push_error("PeopleWalls: %s does not load" % path)
 				continue
 			var its: Dictionary = kit.get_script_constant_map()["OWN" if path == KITS[0] else "PIECES"]
@@ -113,7 +114,7 @@ func cap(x: int, z: int, r: float, y0: int, rise: float, g := &"shingle") -> voi
 	round_roof(float(x), float(z), r, 4, g, func(q: float) -> float:
 		var t := 1.0 - q / r
 		return float(y0) + rise * (t * 0.82 + t * t * 0.18), 5)
-	mass(x - 1, y0 + int(rise) - 6, z - 1, x + 1, y0 + int(rise) + 9, z + 1, &"iron")
+	mass(x - 1, y0 + int(rise) - 6, z - 1, x + 1, y0 + int(rise) + 9, z + 1, IRON)
 
 
 ## The wall drawn so far broken through at its middle: a ragged gap 3 m wide at the foot, what fell from it heaped in the way and
@@ -270,9 +271,9 @@ func _gate_hearthfolk() -> void:
 		mass(bx - 6, 85, 81, bx + 6, 86, 83, &"doak", 0)
 	way(26, 90, &"stone")
 	for s2: int in [-1, 1]:                                        # a lantern for who comes late, on an iron arm
-		rod(Vector3(cx + s2 * 33, 78, 80), Vector3(cx + s2 * 33, 80, 92), 1.0, &"iron")
+		rod(Vector3(cx + s2 * 33, 78, 80), Vector3(cx + s2 * 33, 80, 92), 1.0, IRON)
 		mass(cx + s2 * 33 - 2, 66, 89, cx + s2 * 33 + 2, 73, 93, &"pane", 1)
-		mass(cx + s2 * 33 - 3, 74, 88, cx + s2 * 33 + 3, 77, 94, &"iron")
+		mass(cx + s2 * 33 - 3, 74, 88, cx + s2 * 33 + 3, 77, 94, IRON)
 	watch = [[26, 137, 66]]
 
 
@@ -293,8 +294,8 @@ func _leaves(z: int, g: StringName) -> void:
 		if ix != cx:
 			mass(ix, 0, z, ix, crown - 1, z + 4, g, posmod(ix, 28) / 5)
 	for y: int in [10, 28, 46]:
-		mass(cx - WAY, y, z + 5, cx - 3, y + 2, z + 5, &"iron")
-		mass(cx + 3, y, z + 5, cx + WAY - 1, y + 2, z + 5, &"iron")
+		mass(cx - WAY, y, z + 5, cx - 3, y + 2, z + 5, IRON)
+		mass(cx + 3, y, z + 5, cx + WAY - 1, y + 2, z + 5, IRON)
 
 
 func _breach_hearthfolk() -> void:
@@ -368,7 +369,7 @@ func _log_tower(x: int, z: int, half: int, floor_y: int, rise: int, front: int) 
 		for dy in range(-6, 7):
 			var hx := int(sqrt(maxf(38.0 - float(dy * dy), 0.0)))
 			mass(c.x - hx, c.y + dy, mini(zf, zf - front), c.x + hx, c.y + dy, maxi(zf, zf - front), &"rpaint" if k3 == 0 else &"ochre", 0)
-		mass(c.x - 1, c.y - 1, mini(zf, zf + front), c.x + 1, c.y + 1, maxi(zf, zf + front), &"iron")
+		mass(c.x - 1, c.y - 1, mini(zf, zf + front), c.x + 1, c.y + 1, maxi(zf, zf + front), IRON)
 	# the roof: ridge along z, its boards run on past the ridge
 	var ey := floor_y + 38
 	mass(x - half - 3, ey - 2, z - half - 3, x + half + 3, ey, z + half + 3, &"doak", 1)

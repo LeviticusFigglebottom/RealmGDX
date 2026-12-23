@@ -4,15 +4,14 @@ extends RefCounted
 ##   grave_0 .. grave_7     a stele, its face to +z, leaning as the years left it; 6 broken off, 7 fallen on its back
 ##   stela_great            the great stela at the end of the way, 8.6 m, on three steps, its face to +z
 ##   menhir_0 .. menhir_2   a standing stone, 4 to 6 m, unhewn
-##   barrow_0 .. barrow_2   a turfed mound 5, 6.5 and 8.5 m in radius with a kerb of stones and a shut door of slabs to +z
+##   mound_0 .. mound_2   a turfed mound 5, 6.5 and 8.5 m in radius with a kerb of stones and a shut door of slabs to +z
 ##   tomb_0, tomb_1         a broken mausoleum 5 m wide and 6.4 deep, its door to +z
 
 const FineMesh := preload("res://world/nature/fine_mesh.gd")
 const KINDS := ["grave_0", "grave_1", "grave_2", "grave_3", "grave_4", "grave_5", "grave_6", "grave_7", "stela_great", "menhir_0", "menhir_1", "menhir_2",
-	"barrow_0", "barrow_1", "barrow_2", "tomb_0", "tomb_1"]
-const BARROW_R := [5.0, 6.5, 8.5]
-const COLS := {"stone": ["#8a8a84", "#7a7a74", "#9a9890", "#6a6a64"], "dark": ["#5c5c57", "#52524e", "#66665f"], "lichen": ["#a8a070", "#98926a"], "cut": ["#45453f"],
-	"turf": ["#4a5a3a", "#5a6a44", "#3e4c30", "#6a7450"], "earth": ["#4d4638", "#574f3f"]}
+	"mound_0", "mound_1", "mound_2", "tomb_0", "tomb_1"]
+const BARROW_R: Array[float] = [5.0, 6.5, 8.5]
+static var COLS: Dictionary = (ThemeData.load_json("structures/graves.json") as Dictionary)["colours"]
 ## A grave's outline on its face, right half from the foot up, in metres (y from the ground), then lean fore and aft and sidewise, thickness.
 const STELES := [
 	{"o": [[0.30, -0.4], [0.32, 0.72], [0.27, 0.9], [0.16, 1.02], [0.0, 1.06]], "lean": [4.0, 3.0], "t": 0.15},
@@ -46,8 +45,8 @@ static func build(_craft: RefCounted, kind: String, sd: int) -> Dictionary:
 		"menhir":
 			size = Vector3(2.0, [4.2, 5.2, 6.1][n], 1.6)
 			_menhir(m, size.y, n)
-		"barrow":
-			_barrow(m, BARROW_R[n], n)
+		"mound":
+			_mound(m, BARROW_R[n], n)
 			size = Vector3(BARROW_R[n] * 2.0, BARROW_R[n] * 0.36, BARROW_R[n] * 2.0)
 		"tomb":
 			_tomb(m, n)
@@ -63,12 +62,12 @@ static func build(_craft: RefCounted, kind: String, sd: int) -> Dictionary:
 
 
 ## A block with struck edges (HarbourProps' boulder, less rough): centre, half size, turned.
-static func _block(m: RefCounted, ce: Vector3, half: Vector3, turn: Basis, role: String, h: float) -> void:
+static func _block(m: FineMesh, ce: Vector3, half: Vector3, turn: Basis, role: String, h: float) -> void:
 	HarbourProps._boulder(m, ce, half, turn, role, h * 0.25)
 
 
 ## A slab cut to `outline` (its right half from the foot up, mirrored), `t` thick, its arris struck off, moved by `at`.
-static func _slab(m: RefCounted, outline: Array, t: float, at: Transform3D, h: float) -> void:
+static func _slab(m: FineMesh, outline: Array, t: float, at: Transform3D, h: float) -> void:
 	var ring := PackedVector2Array()
 	for p: Array in outline:
 		ring.append(Vector2(p[0], p[1]))
@@ -101,12 +100,12 @@ static func _slab(m: RefCounted, outline: Array, t: float, at: Transform3D, h: f
 
 
 ## A sunk line or panel on a slab's face: dark, a hair before the face.
-static func _cut(m: RefCounted, x0: float, y0: float, x1: float, y1: float, z: float, at: Transform3D) -> void:
+static func _cut(m: FineMesh, x0: float, y0: float, x1: float, y1: float, z: float, at: Transform3D) -> void:
 	var cc: Color = m.col("cut", 0.3)
 	HarbourProps._quad(m, at * Vector3(x0, y0, z), at * Vector3(x1, y0, z), at * Vector3(x1, y1, z), at * Vector3(x0, y1, z), at.basis.z, cc, false, FineMesh.STONE)
 
 
-static func _grave(m: RefCounted, n: int) -> void:
+static func _grave(m: FineMesh, n: int) -> void:
 	var s: Dictionary = STELES[n]
 	m.stream(n)
 	var b: Basis = Basis.from_euler(Vector3(deg_to_rad(float(s["lean"][0])), deg_to_rad(m.rr(-5.0, 5.0)), deg_to_rad(float(s["lean"][1]))))
@@ -127,7 +126,7 @@ static func _grave(m: RefCounted, n: int) -> void:
 		_block(m, Vector3(0.18, 0.05, 0.42), Vector3(0.27, 0.09, 0.2), Basis.from_euler(Vector3(0.1, 0.5, 0.12)), "stone", 0.4)
 
 
-static func _stela(m: RefCounted) -> void:
+static func _stela(m: FineMesh) -> void:
 	for k in 3:                                     # three steps of slabs, sunk and shifted
 		var half := 2.2 - 0.55 * float(k)
 		for sx: float in [-0.5, 0.5]:
@@ -158,7 +157,7 @@ static func _stela(m: RefCounted) -> void:
 
 
 ## An unhewn stone: rings of an uneven five-sided section, drawing in and turning a little to the top.
-static func _menhir(m: RefCounted, high: float, n: int) -> void:
+static func _menhir(m: FineMesh, high: float, n: int) -> void:
 	var rings := 7
 	var sides := 6
 	var pts: Array = []
@@ -193,7 +192,7 @@ static func _menhir(m: RefCounted, high: float, n: int) -> void:
 		m.tri(top, pts[rings][i3], pts[rings][(i3 + 1) % sides], Vector3.UP, cc, cc, cc, Vector3.ZERO, FineMesh.STONE, Vector2(top.x, top.z))
 
 
-static func _barrow(m: RefCounted, r: float, n: int) -> void:
+static func _mound(m: FineMesh, r: float, n: int) -> void:
 	var high := r * 0.35
 	var rings := 9
 	var sides := 28
@@ -238,7 +237,7 @@ static func _barrow(m: RefCounted, r: float, n: int) -> void:
 
 
 ## Courses of cut stone up to a broken line, a stepped plinth, a porch of two pillars, the roof fallen in.
-static func _tomb(m: RefCounted, n: int) -> void:
+static func _tomb(m: FineMesh, n: int) -> void:
 	var hw := 2.3
 	var hd := 2.9
 	for k in 2:

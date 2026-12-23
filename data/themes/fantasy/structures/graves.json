@@ -1,0 +1,11 @@
+{
+  "doc": "Colours of the stones and mounds of a burial plain (game/world/structures/grave_props.gd).",
+  "colours": {
+    "stone": ["#8a8a84", "#7a7a74", "#9a9890", "#6a6a64"],
+    "dark": ["#5c5c57", "#52524e", "#66665f"],
+    "lichen": ["#a8a070", "#98926a"],
+    "cut": ["#45453f"],
+    "turf": ["#4a5a3a", "#5a6a44", "#3e4c30", "#6a7450"],
+    "earth": ["#4d4638", "#574f3f"]
+  }
+}

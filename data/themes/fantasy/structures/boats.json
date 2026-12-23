@@ -1,0 +1,20 @@
+{
+  "doc": "The hulls a harbour builds (game/world/structures/harbour_props.gd). l length, b half beam, s sheer above the water amidships, rise how much it rises at stem and stern, d draught, stern how full its ends are (0 sharp both ends, 1 broad), strakes, mast height (0 none), sail width, in metres; hull, top and cloth are the colours of the planks, the upper strake and the sail. light: the harbour's lamps. gear: colours all of them share.",
+  "boats": {
+    "skiff": {"l": 3.9, "b": 0.72, "s": 0.42, "rise": [0.22, 0.12], "d": 0.2, "stern": 0.75, "strakes": 4, "mast": 0.0, "sail": 0.0, "hull": ["#6d4f33", "#7a5a3b", "#604429"], "top": ["#3f5a56", "#48655f"], "cloth": ["#cfc3a2"]},
+    "punt": {"l": 5.2, "b": 0.6, "s": 0.32, "rise": [0.18, 0.18], "d": 0.12, "stern": 1.0, "strakes": 3, "mast": 0.0, "sail": 0.0, "hull": ["#4c3c2a", "#574631", "#403223"], "top": ["#574631", "#4c3c2a"], "cloth": ["#cfc3a2"]},
+    "fisher": {"l": 7.6, "b": 1.25, "s": 0.78, "rise": [0.6, 0.35], "d": 0.55, "stern": 0.6, "strakes": 6, "mast": 6.0, "sail": 3.3, "hull": ["#5d4329", "#6a4d31", "#523a23"], "top": ["#7d3426", "#8a3c2c"], "cloth": ["#a4532f", "#97492a", "#ad5c37"]},
+    "cog": {"l": 14.5, "b": 2.6, "s": 1.9, "rise": [1.25, 1.1], "d": 1.1, "stern": 0.7, "strakes": 9, "mast": 12.0, "sail": 7.6, "hull": ["#54402b", "#614b33", "#493724"], "top": ["#2f4a5c", "#38566a"], "cloth": ["#d9cfb2", "#cfc4a5", "#e0d7bd"]},
+    "longship": {"l": 16.5, "b": 1.75, "s": 0.95, "rise": [1.9, 1.7], "d": 0.6, "stern": 0.0, "strakes": 7, "mast": 9.0, "sail": 7.0, "hull": ["#4a3825", "#56422c", "#3e2f1f"], "top": ["#2d2a28", "#383431"], "cloth": ["#d8cdb0", "#8f2f26"]}
+  },
+  "light": {"lantern": "#ffc775", "beacon": "#ffa857"},
+  "gear": {
+    "spar": ["#7b6245", "#6c553b"],
+    "rope": ["#8e7a52", "#7d6a45"],
+    "deck": ["#8a7150", "#7d6546", "#967c59"],
+    "iron": ["#3b3a3a"],
+    "straw": ["#a48d5b"],
+    "red": ["#8f2f26"],
+    "pale": ["#cfc3a2"]
+  }
+}

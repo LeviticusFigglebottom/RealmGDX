@@ -449,7 +449,7 @@ func _stack(x: int, z: int, y0: int, y1: int, r: int, salt: int, thin := 3) -> v
 		var lim := q * 2 - int(0.5 * float(q))
 		for iz in range(-q, q + 1):
 			var xe := mini(q, lim - absi(iz))
-			bit(x - xe, y, z + iz, x + xe, y + tall - 1, z + iz, &"iron", 0)
+			bit(x - xe, y, z + iz, x + xe, y + tall - 1, z + iz, IRON, 0)
 	iron.call(y1 - 21, 3, 1)
 	iron.call(y1 - 3, 4, 2)
 	var q2 := int(f.call(y1)) - 3
@@ -488,7 +488,7 @@ func _mouth(x: int, y: int, half: int, tall: int, ash := true) -> void:
 			else:
 				bit(x + ix2, y + iy, zf - 5, x + ix2, y + iy, zf + 1, &"slab", 1)
 	for b in range(x - half + 2, x + half, 4):
-		bit(b, y, zf - 2, b, y + tall, zf - 1, &"iron", 0)
+		bit(b, y, zf - 2, b, y + tall, zf - 1, IRON, 0)
 	if ash:
 		for k2 in 4:
 			bit(x - 10 + k2 * 2, -2, d - 10, x + 9 - k2 * 3, k2, d - 2 - k2, &"ash", k2)
@@ -518,23 +518,23 @@ func _wall_forgefolk() -> void:
 	for x5 in range(-2, w, 32):                                     # iron ribs that hold the head on the foot
 		for y2 in range(-6, 85):
 			var z: int = fo.call(y2)
-			bit(x5, y2, z - 1, x5 + 3, y2, z + 2, &"iron", 0)
+			bit(x5, y2, z - 1, x5 + 3, y2, z + 2, IRON, 0)
 		for y3 in range(4, 84, 13):
 			var z2: int = fo.call(y3)
-			bit(x5 + 1, y3, z2 + 3, x5 + 2, y3 + 1, z2 + 3, &"iron", 1)
-		bit(x5 - 1, -4, 48, x5 + 4, 5, 54, &"iron", 1)
+			bit(x5 + 1, y3, z2 + 3, x5 + 2, y3 + 1, z2 + 3, IRON, 1)
+		bit(x5 - 1, -4, 48, x5 + 4, 5, 54, IRON, 1)
 	_mouth(16, 30, 6, 15)
 	_mouth(80, 30, 5, 12, false)
 	# a cracked block plated over; a stoker's heap of coal and his shovel on the walk
 	var zp: int = _front(110, 12)
-	mass(102, 6, zp - 1, 121, 19, zp + 2, &"iron", 1)
+	mass(102, 6, zp - 1, 121, 19, zp + 2, IRON, 1)
 	for p: int in [104, 111, 118]:
-		mass(p, 8, zp + 3, p + 1, 9, zp + 3, &"iron", 0)
-		mass(p, 16, zp + 3, p + 1, 17, zp + 3, &"iron", 0)
+		mass(p, 8, zp + 3, p + 1, 9, zp + 3, IRON, 0)
+		mass(p, 16, zp + 3, p + 1, 17, zp + 3, IRON, 0)
 	for k in 4:
 		mass(74 + k, 71, 26 + k, 88 - k * 2, 73 + k * 2, 36, &"char", k)
 	rod(Vector3(92, 71, 28), Vector3(90, 90, 36), 0.9, &"oak")
-	mass(90, 71, 25, 94, 76, 27, &"iron", 0)
+	mass(90, 71, 25, 94, 76, 27, IRON, 0)
 	watch = [[48, 71, 20]]
 	door = [cx, 1, 50, 12, 30]
 
@@ -569,13 +569,13 @@ func _tower_forgefolk() -> void:
 		var q := int(f.call(y)) + 2
 		for iz in range(-q, q + 1):
 			var xe := mini(q, q * 2 - int(0.586 * float(q)) - absi(iz))
-			bit(cx - xe, y, cz + iz, cx + xe, y + 4, cz + iz, &"iron", 0)
+			bit(cx - xe, y, cz + iz, cx + xe, y + 4, cz + iz, IRON, 0)
 	for s: int in [-1, 1]:                                               # ribs on its four faces
 		for y2 in range(-6, 119):
 			var hf: int = f.call(y2)
 			for o: int in [-13, 13]:
-				bit(cx + o - 2, y2, cz + s * hf - 2, cx + o + 1, y2, cz + s * hf + 2, &"iron", 0)
-				bit(cx + s * hf - 2, y2, cz + o - 2, cx + s * hf + 2, y2, cz + o + 1, &"iron", 0)
+				bit(cx + o - 2, y2, cz + s * hf - 2, cx + o + 1, y2, cz + s * hf + 2, IRON, 0)
+				bit(cx + s * hf - 2, y2, cz + o - 2, cx + s * hf + 2, y2, cz + o + 1, IRON, 0)
 	_stack(cx - 13, cz - 11, 90, 188, 17, 23, 6)                       # its great vent, and two lesser ones leaning on it
 	_stack(cx + 14, cz - 17, 90, 152, 11, 24, 3)
 	_stack(cx - 25, cz + 15, 90, 134, 8, 25, 2)
@@ -610,7 +610,7 @@ func _name_pillar(x: int, z: int, high: int, struck: int) -> void:
 	mass(x - 9, -6, z - 9, x + 9, 4, z + 9, &"basalt", 1)
 	mass(x - 6, 5, z - 6, x + 6, high, z + 6, &"slab", 3)
 	mass(x - 8, high + 1, z - 8, x + 8, high + 5, z + 8, &"basalt", 2)
-	drum(x, z, high + 6, high + 9, 0.0, 6.0, &"iron")
+	drum(x, z, high + 6, high + 9, 0.0, 6.0, IRON)
 	drum(x, z, high + 10, high + 11, 0.0, 4.4, &"ember")
 	for k in (high - 14) / 5:
 		var y := 9 + k * 5
@@ -633,7 +633,7 @@ func _gate_forgefolk() -> void:
 		for y in range(-6, 111):
 			var hz := int(f.call(y)) + 8
 			for o: int in [-9, 9]:
-				bit(x + o - 2, y, 52 + hz - 1, x + o + 1, y, 52 + hz + 2, &"iron", 0)
+				bit(x + o - 2, y, 52 + hz - 1, x + o + 1, y, 52 + hz + 2, IRON, 0)
 	# the way between: its sides, its roof, the walk over it
 	_piled(44, cx - 29, 26, 84, -8, 65, 19, 41)
 	_piled(cx + 28, w - 45, 26, 84, -8, 65, 19, 43)
@@ -652,7 +652,7 @@ func _gate_forgefolk() -> void:
 	_stack(cx - 39, 67, 60, 180, 12, 51, 3)
 	_stack(cx + 38, 67, 60, 180, 12, 53, 3)
 	cut(cx - 32, 0, 71, cx + 31, 153, 79)                             # the slot the slab runs in
-	mass(cx - 36, 153, 60, cx + 35, 162, 80, &"iron", 0)
+	mass(cx - 36, 153, 60, cx + 35, 162, 80, IRON, 0)
 	mass(cx - 36, 163, 63, cx + 35, 165, 77, &"slab", 3)
 	for s: int in [-1, 1]:                                              # wheels and chains: the chain hangs down to where the slab stops
 		var xw := cx + s * 17
@@ -660,10 +660,10 @@ func _gate_forgefolk() -> void:
 			for iz in range(-9, 10):
 				var q := Vector2(iy, iz).length()
 				if q <= 9.0:
-					bit(xw - 2, 157 + iy, 75 + iz, xw + 2, 157 + iy, 75 + iz, &"iron", 1)
+					bit(xw - 2, 157 + iy, 75 + iz, xw + 2, 157 + iy, 75 + iz, IRON, 1)
 		for k in range(66, 153, 4):
-			bit(xw - 1, k, 74, xw + 1, k + 2, 75, &"iron", 1)
-			bit(xw, k + 3, 74, xw, k + 3, 75, &"iron", 1)
+			bit(xw - 1, k, 74, xw + 1, k + 2, 75, IRON, 1)
+			bit(xw, k + 3, 74, xw, k + 3, 75, IRON, 1)
 	# on the wall behind it the hold's fire sign: bare while the gate is shut, so the road knows it from afar
 	for iy2 in range(0, 40):
 		var hw := 0
@@ -683,7 +683,7 @@ func _gate_forgefolk() -> void:
 			var hh := 7 - y4 / 30
 			mass(xp - hh, y4, 91 - hh, xp + hh, y4, 91 + hh, &"slab", 3 if s2 < 0 else 1)
 		mass(xp - 8, 58, 83, xp + 8, 65, 99, &"basalt", 2)
-		mass(xp - 8, 22, 83, xp + 8, 25, 99, &"iron", 0)
+		mass(xp - 8, 22, 83, xp + 8, 25, 99, IRON, 0)
 	mass(32, 66, 81, w - 33, 82, 100, &"slab", 3)
 	mass(29, 83, 80, w - 30, 87, 102, &"basalt", 2)
 	for x3 in range(40, w - 44, 11):                                    # maker's marks, one to a craft
@@ -706,13 +706,13 @@ func _gate_forgefolk() -> void:
 
 ## One slab of iron, ribbed and riveted, let go from its frame.
 func _shut_forgefolk() -> void:
-	mass(cx - 31, 0, 73, cx + 30, 66, 76, &"iron", 0)
+	mass(cx - 31, 0, 73, cx + 30, 66, 76, IRON, 0)
 	for y: int in [0, 21, 42, 62]:
-		mass(cx - 31, y, 72, cx + 30, y + 4, 77, &"iron", 1)
+		mass(cx - 31, y, 72, cx + 30, y + 4, 77, IRON, 1)
 		for x in range(cx - 27, cx + 29, 9):
 			mass(x, y + 1, 78, x + 1, y + 2, 78, &"slab", 0)
 	for x2: int in [cx - 31, cx - 2, cx + 27]:
-		mass(x2, 0, 72, x2 + 3, 66, 77, &"iron", 1)
+		mass(x2, 0, 72, x2 + 3, 66, 77, IRON, 1)
 	for s: int in [-1, 1]:                                               # the hammer, inlaid each side of the middle rib
 		var xh := cx + s * 16
 		mass(xh - 1, 26, 77, xh + 1, 36, 77, &"ochre", 0)
@@ -735,5 +735,5 @@ func _breach_forgefolk() -> void:
 		var x := cx - 48 + int(_r(k2, 3, 131) * 22.0)
 		var z := 54 + int(_r(k2, 4, 131) * 34.0)
 		bit(x, 0, z, x + 3 + k2 % 3, 5 + k2 % 4, z + 4, &"ember" if k2 % 3 == 0 else &"char", k2)
-	rod(Vector3(cx - 36, 0, 52), Vector3(cx - 33, 30, 60), 1.8, &"iron")      # ribs torn loose
-	rod(Vector3(cx - 33, 30, 60), Vector3(cx - 30, 40, 72), 1.8, &"iron")
+	rod(Vector3(cx - 36, 0, 52), Vector3(cx - 33, 30, 60), 1.8, IRON)      # ribs torn loose
+	rod(Vector3(cx - 33, 30, 60), Vector3(cx - 30, 40, 72), 1.8, IRON)

@@ -66,8 +66,8 @@ enum { LF_MESA, LF_CANYON, LF_DUNE, LF_CRAG, LF_TOR, LF_HOLLOW, LF_HUMMOCK, LF_P
 const LF_NAMES: Array[String] = ["mesa", "canyon", "dune", "crag", "tor", "hollow", "hummock", "pool", "cone", "lava", "terrace", "cliff", "bench", "mire"]
 ## The landforms' global numbers (`_lfk`), from landforms.json.
 enum { K_WIND_X, K_WIND_Z, K_ROAD0, K_ROAD1, K_RIV0, K_RIV1, K_POOL_DEPTH, K_POOL_RIM, K_POOL_CELL, K_CONE_CHANCE,
-	K_CRATER, K_CRATER_DEPTH, K_MESA_CAP, K_MESA_BUTTE, K_DUNE_SLIP, K_CANYON_FLOOR, K_TOR, K_LF_ON, K_POOL_MAX,
-	K_MIRE_CELL, K_MIRE_DEPTH, K_MIRE_ISLE, K_MIRE_MAX, K_CANYON_WALL, K_MESA_LEDGE, K_RISE0, K_RISE1, K_RISE_KEEP, K_N }
+	K_CRATER, K_CRATER_DEPTH, K_MESA_CAP, K_MESA_BUTTE, K_DUNE_LEE, K_CANYON_FLOOR, K_TOR, K_LF_ON, K_POOL_MAX,
+	K_MIRE_CELL, K_MIRE_DEPTH, K_MIRE_ISLE, K_MIRE_MAX, K_CANYON_WALL, K_MESA_LEDGE, K_RISE0, K_RISE1, K_RISE_KEEP, K_DUNE_BACK, K_N }
 const LAKE_N := 5                     # numbers per lake in `_lakes`: x, z, radius, level, depth
 ## What `node()` writes into its scratch array. O_LF: the landforms' relief before it fades (m); O_PA / O_PS: the
 ## pools' blended density and density x radius; O_TA / O_TS: the river terraces' strength and strength x step;
@@ -369,7 +369,8 @@ func _landform_params() -> void:
 	_lfk[K_CRATER_DEPTH] = float(shp.get("crater_depth", 0.45))
 	_lfk[K_MESA_CAP] = float(shp.get("mesa_cap", 0.53))
 	_lfk[K_MESA_BUTTE] = float(shp.get("mesa_butte", 0.67))
-	_lfk[K_DUNE_SLIP] = float(shp.get("dune_slip", 0.78))
+	_lfk[K_DUNE_BACK] = float(shp.get("dune_back", 0.2))
+	_lfk[K_DUNE_LEE] = float(shp.get("dune_lee", 0.58))
 	_lfk[K_CANYON_FLOOR] = float(shp.get("canyon_floor", 0.05))
 	_lfk[K_TOR] = float(shp.get("tor", 0.8))
 	_lfk[K_LF_ON] = 0.0
@@ -1959,6 +1960,26 @@ func _country(x: float, z: float, o: PackedFloat64Array) -> void:
 	o[O_ROUGH] = acc8
 
 
+## How high in its dune a point lies, 0 in the hollows, 1 on the highest crests: crests across the wind about `sc` metres apart,
+## none quite straight or level, each at most `a` metres high. A back of one in five to a sharp crest, then the slip face at
+## the angle at which sand rests. Distances from a crest are metres along the wind, so both slopes hold wherever crests crowd.
+func dune_at(x: float, z: float, a: float, sc: float) -> float:
+	var al := (x * _lfk[K_WIND_X] + z * _lfk[K_WIND_Z]) / sc
+	var ac := z * _lfk[K_WIND_X] - x * _lfk[K_WIND_Z]
+	var c0 := floorf(al)
+	var top := 0.0
+	for k in 3:
+		var ci := c0 + float(k) - 1.0
+		var at := ci + 0.5 + 0.72 * (_vnoise(ac * 0.006 + 3.0, ci * 0.45 - 6.0, seed_val + 433) - 0.5)
+		var m := 0.35 + 0.65 * _vnoise(ac * 0.013 - 4.4, ci * 3.7 + 1.7, seed_val + 437)
+		var d := (al - at) * sc
+		var t := 1.0 + d * _lfk[K_DUNE_BACK] / (a * m) if d < 0.0 else 1.0 - d * _lfk[K_DUNE_LEE] / (a * m)
+		if t < 0.15:
+			t = (t + 0.15) * (t + 0.15) / 0.6 if t > -0.15 else 0.0       # the foot runs out into the hollow
+		top = maxf(top, m * t)
+	return top
+
+
 ## One landform kind's relief (m) at a point, for amplitude `a` and scale `sc` (m). Pure; no fade.
 func _lf_shape(q: int, x: float, z: float, a: float, sc: float) -> float:
 	var f := 1.0 / sc
@@ -1976,18 +1997,7 @@ func _lf_shape(q: int, x: float, z: float, a: float, sc: float) -> float:
 		var deep := _ss(0.25, 0.6, _vnoise(x * f * 0.5 + 2.1, z * f * 0.5 - 7.7, seed_val + 421))
 		return -a * (1.0 - _ss(fl, fl + _lfk[K_CANYON_WALL], r)) * deep
 	if q == LF_DUNE:
-		# Long ridges across the wind: a long gentle back, a short steep slip face downwind; crests wander and rise
-		# and fall along their length.
-		var u := (x * _lfk[K_WIND_X] + z * _lfk[K_WIND_Z]) * f + (_fb(x * 0.0041 + 3.0, z * 0.0041 - 6.0, 2, 433) - 0.5) * 3.0
-		var fr := u - floorf(u)
-		var sl := _lfk[K_DUNE_SLIP]
-		var p := 0.0
-		if fr < sl:
-			p = _ss(0.0, sl, fr)
-		else:
-			p = 1.0 - _ss(sl, 1.0, fr)
-		var m := 0.35 + 0.65 * _vnoise(x * 0.013 - 4.4, z * 0.013 + 1.7, seed_val + 437)
-		return a * m * p
+		return a * dune_at(x, z, a, sc)
 	if q == LF_CRAG:
 		# Ridged noise, cubed: knife-edge aretes between hollows, a finer set of crags on them.
 		var r1 := 1.0 - absf(_fb(x * f + 5.5, z * f - 2.2, 4, 443) * 2.0 - 1.0)

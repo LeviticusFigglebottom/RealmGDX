@@ -167,44 +167,45 @@ func _badlands(d: RegionDesign) -> void:
 
 
 func _dunes(d: RegionDesign) -> void:
-	var wx := d._lfk[D.K_WIND_X]
-	var wz := d._lfk[D.K_WIND_Z]
-	var lam := 48.0
-	var good := 0
-	var lines := 6
-	var steep_down := 0.0
-	var steep_up := 0.0
-	for li in lines:
-		var p0 := Vector2(WX0 + 40.0 + float(li) * 55.0, WZ0 + 20.0)
+	var w := Vector2(d._lfk[D.K_WIND_X], d._lfk[D.K_WIND_Z])
+	var gaps := PackedFloat64Array()
+	var tops := PackedFloat64Array()
+	var lee := PackedFloat64Array()
+	var back := PackedFloat64Array()
+	var flat := 0
+	var all := 0
+	for li in 40:
+		var p0 := Vector2(-900.0 + float(li) * 47.0, -700.0 + float(li) * 31.0)
+		var last := -1.0
 		var s := PackedFloat64Array()
-		for k in 360:
-			var p := p0 + Vector2(wx, wz) * float(k)
-			s.append(Probe.node_values(d, p.x, p.y)[D.O_LF + 1])
-		var mean := 0.0
-		for v in s:
-			mean += v
-		mean /= float(s.size())
-		var best := -1.0
-		var best_lag := 0
-		var var0 := 0.0
-		for v in s:
-			var0 += (v - mean) * (v - mean)
-		for lag in range(20, 90):
-			var c := 0.0
-			for k in s.size() - lag:
-				c += (s[k] - mean) * (s[k + lag] - mean)
-			c /= var0 * float(s.size() - lag) / float(s.size())
-			if c > best:
-				best = c
-				best_lag = lag
-		if best > 0.3 and float(best_lag) > lam * 0.7 and float(best_lag) < lam * 1.4:
-			good += 1
-		for k in s.size() - 1:
-			var g := s[k + 1] - s[k]
-			steep_down = maxf(steep_down, -g)
-			steep_up = maxf(steep_up, g)
-		print("     dune line %d: ridge spacing %d m (correlation %.2f)" % [li, best_lag, best])
-	_ok(good >= lines - 1 and steep_down > steep_up * 1.8, "desert dunes: ridges repeat along the wind about every %.0f m on %d of %d lines; the slip face (steepest %.2f) is far steeper than the back (%.2f)" % [lam, good, lines, steep_down, steep_up])
+		for k in 1600:
+			var p := p0 + w * float(k) * 0.5
+			s.append(14.0 * d.dune_at(p.x, p.y, 14.0, 98.0))
+		for k2 in range(1, s.size() - 1):
+			all += 1
+			flat += int(s[k2] < 0.8)
+			if s[k2] >= s[k2 - 1] and s[k2] > s[k2 + 1] and s[k2] > 2.0:
+				tops.append(s[k2])
+				if last >= 0.0:
+					gaps.append(float(k2) * 0.5 - last)
+				last = float(k2) * 0.5
+				if k2 + 6 < s.size() and k2 > 12:
+					lee.append((s[k2 + 2] - s[k2 + 6]) / 2.0)
+					back.append((s[k2 - 2] - s[k2 - 12]) / 5.0)
+	for q: PackedFloat64Array in [gaps, tops, lee, back]:
+		q.sort()
+	var at := func(q2: PackedFloat64Array, t: float) -> float: return q2[int(t * float(q2.size() - 1))]
+	print("     dunes: %d crests, %.0f-%.0f m apart, %.1f-%.1f m high, back %.2f, slip face %.2f, hollows %.0f%%" % [tops.size(), at.call(gaps, 0.05), at.call(gaps, 0.95), at.call(tops, 0.05), at.call(tops, 0.95), at.call(back, 0.5), at.call(lee, 0.5), 100.0 * flat / all])
+	_ok(at.call(gaps, 0.05) > 65.0 and at.call(gaps, 0.95) < 150.0, "desert dunes: crests stand 65 to 150 m apart along the wind")
+	_ok(at.call(tops, 0.05) >= 4.9 and at.call(tops, 0.95) <= 14.0 and at.call(tops, 0.95) - at.call(tops, 0.05) > 4.0, "... 5 to 14 m high, no two alike")
+	_ok(absf(at.call(back, 0.5) - 0.2) < 0.02 and absf(at.call(lee, 0.5) - 0.58) < 0.03, "... a back of one in five and a slip face of thirty degrees, the crest between them sharp")
+	_ok(float(flat) / all > 0.12 and float(flat) / all < 0.5, "... with flat hollows between them")
+	var worst := 0.0                             # across the grain too: nobody meets a wall of sand
+	for i in 4000:
+		var p2 := Vector2(float(i % 80) * 13.7 - 500.0, float(i / 80) * 17.3 - 400.0)
+		var h := d.dune_at(p2.x, p2.y, 14.0, 98.0)
+		worst = maxf(worst, 14.0 * Vector2(d.dune_at(p2.x + 0.5, p2.y, 14.0, 98.0) - h, d.dune_at(p2.x, p2.y + 0.5, 14.0, 98.0) - h).length() / 0.5)
+	_ok(worst < 0.8, "... and no face steeper than %.0f degrees anywhere" % rad_to_deg(atan(worst)))
 
 
 func _alpine(d: RegionDesign) -> void:

@@ -305,11 +305,11 @@ func _gate_wellfolk() -> void:
 		mass(sx - 2, -4, 58, sx + 2, 5, 63, &"stone", 2)
 		mass(sx - 2, 60, 52, sx + 2, 63, 63, &"wood", 0)
 	# a pierced lamp on its chain
-	mass(cx - 1, 77, 76, cx, 86, 77, &"iron")
-	mass(cx - 3, 69, 74, cx + 2, 76, 79, &"iron")
+	mass(cx - 1, 77, 76, cx, 86, 77, IRON)
+	mass(cx - 3, 69, 74, cx + 2, 76, 79, IRON)
 	mass(cx - 2, 70, 73, cx + 1, 75, 80, &"pane", 0)
 	mass(cx - 4, 70, 75, cx + 3, 75, 78, &"pane", 0)
-	mass(cx - 2, 67, 75, cx + 1, 68, 78, &"iron")
+	mass(cx - 2, 67, 75, cx + 1, 68, 78, IRON)
 	_free_water()
 	# a bench in the sun for those who wait, a rug on it
 	mass(120, -4, 80, 160, 7, 93, &"daub", 0)
@@ -367,14 +367,14 @@ func _shut_wellfolk() -> void:
 				if y + 3 < _point(float(x2 - cx)) - 3 and (s < 0 or y > 38):
 					mass(x2 - 1, y, 63, x2, y + 1, 64, &"ochre", 0)
 		for y2: int in [2, 28, 55]:
-			mass(cx + (2 if s > 0 else -WAY), y2, 63, cx + (WAY - 1 if s > 0 else -3), y2 + 1, 63, &"iron")
+			mass(cx + (2 if s > 0 else -WAY), y2, 63, cx + (WAY - 1 if s > 0 else -3), y2 + 1, 63, IRON)
 	for x3 in range(cx + 5, cx + 22):
 		var q := absf(float(x3 - cx) - 13.0)
 		var up := 24 + int((8.0 - q) * 1.3)
 		mass(x3, 1, 63, x3, up, 63, &"tunic" if q > 6.0 or q > 0.0 and up < 27 else &"wood", 1)
 		if q <= 6.0:
 			mass(x3, 1, 63, x3, up - 3, 63, &"wood", 2)
-	mass(cx + 8, 14, 64, cx + 9, 17, 65, &"iron")
+	mass(cx + 8, 14, 64, cx + 9, 17, 65, IRON)
 	door = [cx, 1, 63, WAY * 2 - 6, 58]
 	shut = {"how": "swing", "hinges": [[cx - WAY, 60], [cx + WAY, 60]], "deg": 88}
 
@@ -526,7 +526,7 @@ func _tail(x: int, y: int, z: int, long: int, r: float, g: StringName, i := 0, w
 ## A slender pole and what it carries: "tail", "white" or "flag".
 func _standard(x: int, z: int, y0: int, y1: int, what: String, i := 0) -> void:
 	mass(x, y0, z, x + 1, y1, z + 1, &"wood", i)
-	mass(x, y1 + 1, z, x + 1, y1 + 4, z + 1, &"iron")
+	mass(x, y1 + 1, z, x + 1, y1 + 4, z + 1, IRON)
 	if what == "flag":                                                 # swallow-tailed, the wind in it
 		for k in range(2, 23):
 			var zz := z + int(round(1.6 * sin(float(k) / 3.4)))
@@ -554,7 +554,7 @@ func _screen(x0: int, x1: int, z: int, y0: int, y1: int, low: Callable, wrap := 
 	for e: int in [x0, x1]:
 		var ex := posmod(e, w) if wrap else e
 		mass(ex - 1, y0 - 6, z, ex, y1 + 16, z + 1, &"wood", 1)
-		mass(ex - 1, y1 + 17, z, ex, y1 + 22, z + 1, &"iron")
+		mass(ex - 1, y1 + 17, z, ex, y1 + 22, z + 1, IRON)
 
 
 func _bank_up(z: int, foot0: int, top0: int, top1: int, foot1: int, up: int) -> int:
@@ -733,7 +733,7 @@ func _tower_steppe() -> void:
 	mass(cx - 12, eave - 1, cz + 10, cx + 12, eave, cz + 12, &"oak", 0)
 	drum(cx, cz, eave + 25, eave + 31, 0.0, 4.6, &"rpaint")
 	mass(cx - 1, eave + 28, cz - 1, cx + 1, 212, cz + 1, &"wood", 0)
-	mass(cx, 213, cz, cx, 220, cz, &"iron")
+	mass(cx, 213, cz, cx, 220, cz, IRON)
 	_tail(cx - 1, 210, cz - 1, 30, 4.2, &"char")
 	for sx4: int in [-1, 1]:                                         # guys to pegs in the turf
 		for sz5: int in [-1, 1]:

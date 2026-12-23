@@ -71,7 +71,7 @@ static func sites_of(design: RegionDesign) -> Array:
 				if q.distance_to(b["pos"]) < near.distance_to(b["pos"]):
 					near = q
 			var to: Vector2 = near - (b["pos"] as Vector2)
-			put.call("barrow_%d" % GraveProps.BARROW_R.find(b["r"]), b["pos"], atan2(to.x, to.y), _low(design, b["pos"], float(b["r"])) + 0.35, float(b["r"]) + 0.2)
+			put.call("mound_%d" % GraveProps.BARROW_R.find(b["r"]), b["pos"], atan2(to.x, to.y), _low(design, b["pos"], float(b["r"])) + 0.35, float(b["r"]) + 0.2)
 		for sn: Dictionary in f["stones"]:
 			put.call("menhir_%d" % clampi(int((float(sn["height"]) - 4.0) / 0.7), 0, 2), sn["pos"], sn["yaw"], _low(design, sn["pos"], 0.8) + 0.1, 1.1)
 		for ri in (f["rows"] as Array).size():
