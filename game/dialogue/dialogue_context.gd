@@ -57,7 +57,7 @@ static func speaker(store: Object, id: int) -> Dictionary:
 		"faith": String(store.token(int(p.faith))), "culture": int(p.culture), "wealth_tier": tier,
 		"age_band": String(ex.get("age_band", "adult")), "sex": ["f", "m", "x"][clampi(int(p.sex), 0, 2)],
 		"health": health, "drunk": drunk, "employer": int(p.employer), "liege": int(p.liege),
-		"ambition": {"template": int(amb.template), "target": ""}, "ambition.target": TownMatters.ambition(String(ex.get("key", "")), String(store.token(int(p.role))), String(store.get_meta(&"guild_seat", ""))),
+		"ambition": {"template": int(amb.template), "target": ""}, "ambition.target": TownMatters.ambition(String(ex.get("key", "")), String(store.token(int(p.role))), String(store.get_meta(&"town_seat", ""))),
 		"ambition_flags": [], "household.size": 3, "household.food_days": 12,
 		"is_companion": (int(p.flags) & E.P_COMPANION) != 0, "fame": float(p.fame) / 65536.0,
 		"infamy": float(p.infamy) / 65536.0, "kin_name": kin if kin != "" else "my old mother",

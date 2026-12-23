@@ -439,8 +439,12 @@ static func apply_market(p_session: Object) -> void:
 ## What a person of the town is after, in "about yourself" (DialogueContext): the seat for its rivals, else a want of their own.
 static func ambition(key: String, role: String, p_seat := "") -> String:
 	var a: Dictionary = data().get("ambitions", {})
-	var m := matter("guild_seat")
-	for s: String in sides_of("guild_seat"):
+	var sid := ""
+	for k: String in ids():
+		if (matter(k).get("ground", {}) as Dictionary).has("seat"):
+			sid = k
+	var m := matter(sid)
+	for s: String in sides_of(sid):
 		if not m.is_empty() and String((m[s] as Dictionary)["key"]) == key:
 			return String(a.get("holder" if p_seat == key else "rivals", ""))
 	return String(a.get(key, (a.get("by_role", {}) as Dictionary).get(role, a.get("else", ""))))

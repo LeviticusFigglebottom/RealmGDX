@@ -154,7 +154,7 @@ func sync(lv: Node) -> Array:
 	var out := t.advance(snapshot(s))
 	t.call_after()
 	if s.deeds != null and s.deeds.store != null:
-		s.deeds.store.set_meta(&"guild_seat", t.seat)          # who has it says so of himself (DialogueContext)
+		s.deeds.store.set_meta(&"town_seat", t.seat)          # who has it says so of himself (DialogueContext)
 	for e: Dictionary in out:
 		if e.has("began"):
 			_began(s, t, c)
