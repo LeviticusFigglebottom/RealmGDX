@@ -147,7 +147,7 @@ func _desk() -> void:
 	_ok("DESK", "what he risks and is paid can be read", String(st.fate) == "gallows" and int(st.reward) > 0 and float(st.leak) >= 0.01, "%s %s %s" % [str(st.fate), str(st.reward), str(st.leak)])
 	var people: Array = s.chronicle.call(&"plot_people", desk.person_of(0))
 	_ok("DESK", "its people, the leader first, each with what they hold against the ruler", people.size() - int(st.members) in [0, 1] and bool(people[0].leader) and int(people[0].person) == int(st.leader)
-		and people.any(func(x: Dictionary) -> bool: return not (x.why as Array).is_empty()), "%d people, %d members, leader %d, %s" % [people.size(), int(st.members), int(st.leader), str(people).left(900)])
+		and people.all(func(x: Dictionary) -> bool: return (x.why as Array).all(func(q: Dictionary) -> bool: return int(q.weight) > 0 and String(q.text) != "")), "%d people, %d members, leader %d, %s" % [people.size(), int(st.members), int(st.leader), str(people).left(900)])
 	_ok("DESK", "why: in words, never empty", not PlotLife.reasons(people[0], st).is_empty() and not " ".join(PackedStringArray(PlotLife.reasons(people[0], st))).contains("{"), PlotLife.reasons(people[0], st))
 	_ok("DESK", "he joins", String(desk.issue(0, "join").get("outcome", "")) == "joined" and int(desk.state(0).members) == int(st.members) + 1)
 	var asked := []

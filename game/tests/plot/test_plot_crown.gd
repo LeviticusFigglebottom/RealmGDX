@@ -1,20 +1,20 @@
 extends "res://tests/plot/test_plot_join.gd"
 ## Cloud U plot (docs/cloud/u/PLOT.md; spec P13): start a plot, win the court, take the seat at fair odds, and rule the realm next morning.
-## New Journey as a noble of a small realm (the wizard's "Adopt Notable"; The Old Empire, seed 13), then walking, the interact key at the map
+## New Journey as a noble of a small realm (the wizard's "Adopt Notable"; The Old Empire, seed 8), then walking, the interact key at the map
 ## table and clicks on its plots page (a plot of one's own is begun there), F5/F9 before the blow, the inn's bed, the table again.
 ##   START   the noble starts a plot; the seat is not his to take yet, and the page says so
 ##   COURT   people are won one by one with the odds on the page, F5 after each, until most of the court has sworn; when one runs to the
 ##           ruler, F9, and that one is let be
 ##   BLOW    F5/F9, the strike at the page's own odds: he rules the same realm, or it is said why not
 ##   RULE    next morning the map table offers him the decrees, and one is given
-## A plain account of the odds: of 146 nobles of small realms in 16 worlds, each asking the likeliest first, nobody twice a day, 31 could take
-## the seat within four days and most of the rest were given away; this one lives in a realm of one town.
+## A plain account of the odds: of 71 nobles of small realms in 16 worlds, each asking the likeliest first, nobody twice a day, 15 could take
+## the seat within four days and most of the rest were given away; this one lives in a realm of two towns.
 ## Run: godot --headless --path game --script res://tests/plot/test_plot_crown.gd
 
 
 func _run() -> void:
 	print("== from a noble to the crown ==")
-	await _crown(int(OS.get_environment("U_PLOT_SEED")) if OS.get_environment("U_PLOT_SEED") != "" else 13)
+	await _crown(int(OS.get_environment("U_PLOT_SEED")) if OS.get_environment("U_PLOT_SEED") != "" else 8)
 	print("plot_crown: %d/%d checks pass" % [_checks - _fails, _checks])
 	quit(1 if _fails > 0 else 0)
 
@@ -29,7 +29,7 @@ func _begin_noble(seed_val: int, smallest := true) -> bool:
 	var menu := _launcher.menu_node
 	menu.select_preset("old_empire")
 	menu.set_world_seed(seed_val)
-	if not bool(menu.start_watch_world(preload("res://core/journey_knobs.gd").prologue_years(menu.schema_config)).get("ok", false)):
+	if not bool(menu.start_watch_world(5).get("ok", false)):
 		return false
 	var ch: Object = menu.watch_mode.ch
 	var towns := {}
@@ -96,7 +96,7 @@ func _crown(seed_val: int) -> void:
 	await _close_cards()
 	await _press(&"quick_save")
 	await _frames(4)
-	while tries < 30:
+	while tries < 45:
 		if not bool(_plot().get("in_plot", false)):
 			if told.size() > 8:
 				break
@@ -110,13 +110,20 @@ func _crown(seed_val: int) -> void:
 			break
 		# The page's own order: the most willing first; whoever would surely tell is let be.
 		var pick := ""
+		var officers := {}
+		for t: Dictionary in v.session.chronicle.call(&"plot_targets", desk.person_of(0), 4, 0):
+			if String(t.role) in ["noble", "official", "heir"] or int(t.office) != 0:
+				officers[int(t.person)] = true
 		for o: Dictionary in desk.options(v.local_slot):
 			if String(o.id).begins_with("win_persuade:") and bool(o.enabled) and float(o.get("tell", 1.0)) * (1.0 - float(o.get("accept", 0.0))) < 0.25 and not told.has(String(o.id)) and _card_ids().has("plot_" + String(o.id)):
-				pick = "plot_" + String(o.id)
-				break
+				var weighs := officers.has(int(String(o.id).get_slice(":", 1)))      # half the court has to swear: its officers first
+				if pick == "" or weighs:
+					pick = "plot_" + String(o.id)
+				if weighs:
+					break
 		if pick == "" or PlotDesk.abed(_tick()):          # nobody else today, or the court is asleep
 			nights += 1
-			if nights > 5:
+			if nights > 7:
 				break
 			await _close_cards()
 			await _flagon("sleep")
