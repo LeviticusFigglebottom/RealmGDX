@@ -196,7 +196,7 @@ func _hud(canvas: Vector2i) -> void:
 	_host.add_child(hud)
 	await _frames(3)
 	hud.show_prompt("Speak with the salt merchant")
-	hud.show_location_banner("Watchtower Crag & Sunken Barrow", "Late afternoon")
+	hud.show_location_banner("Watchtower Crag & Hollowbone Barrow", "Late afternoon")
 	hud.show_toast("The granary at Belorgard has burned.")
 	hud.set_crosshair(&"aim")
 	hud.set_lock_target(true, "Ser Aldric of the Long Road", 0.6, 0.4, "Duelist")

@@ -139,6 +139,8 @@ var discovered_saves: Array[Dictionary] = []
 var latest_valid_save: Dictionary = {}
 ## Said under Continue when the newest save was damaged (a power cut, a full disk) and an earlier one is used; "" otherwise.
 var save_notice := ""
+## The launcher's word under Continue: the last journey asked for could not be opened ("" when it could).
+var load_notice := ""
 const SAVE_FELL_BACK := "Your last save was damaged. This is the one before it."
 var credits_text_loaded: String = ""
 var credits_source_path: String = ""
@@ -2095,6 +2097,8 @@ func _refresh_title_continue_state() -> void:
 				_continue_sub_lbl.text = "%s · %s" % [lbl, MenuFormat.format_calendar_tick(tick_v)]
 			if save_notice != "":
 				_continue_sub_lbl.text += "\n" + save_notice
+			if load_notice != "":
+				_continue_sub_lbl.text += "\n" + load_notice
 		else:
 			_continue_sub_lbl.text = ""
 	if _load_btn != null:

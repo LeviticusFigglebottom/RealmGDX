@@ -453,7 +453,8 @@ func _region_on() -> void:
 	var lies := lv.player_actor.is_down()
 	lv.action_context_interact()
 	await _frames(3)
-	_ok(foes2 != null and lies and lv._in_dungeon and lv.hud.prompt_text() == "", "SM2 while he lies there the key does nothing, and the HUD shows no words (down %s, in the dungeon %s, foes %s, words '%s')" % [lies, lv._in_dungeon, foes2 != null, lv.hud.prompt_text()])
+	# (whether anybody else lives there is told, not asked: this level's one pack was put down in SM10)
+	_ok(lies and lv._in_dungeon and lv.hud.prompt_text() == "", "SM2 while he lies there the key does nothing, and the HUD shows no words (down %s, in the dungeon %s, foes %s, words '%s')" % [lies, lv._in_dungeon, foes2 != null, lv.hud.prompt_text()])
 	lv.player_actor.get_up(1.0)
 	lv._downed_t = -1.0
 	await _frames(3)
@@ -462,7 +463,7 @@ func _region_on() -> void:
 	await _frames(5)
 	await _held_out(lv)
 	await _frames(5)
-	_ok(prompt_at_entry == "" and not lv._in_dungeon and not ValleyWorld.in_dungeon(lv.player_actor.global_position),
+	_ok(prompt_at_entry == LivingValley.WAY_OUT_WORDS and not lv._in_dungeon and not ValleyWorld.in_dungeon(lv.player_actor.global_position),
 		"SM2 at the entry the key is the way out (prompt '%s', out at %s)" % [prompt_at_entry, lv.player_actor.global_position])
 	var had := _loose(vw)
 	sd.clear()
