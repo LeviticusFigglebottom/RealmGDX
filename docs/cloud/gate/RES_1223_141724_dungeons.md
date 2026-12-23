@@ -41,4 +41,6 @@ SUMMARY: 19/21 PASS, 2 FAIL
 
 op_lint: 0 open operators, from 62. test_db_judge and test_db_kinds had begun and end here; the other suites are left to 1223_145507 (ca752673), as that request says.
 
+test_db_judge green (J1b, red at 9d3e7139, is mended). **test_db_kinds: 2 of 21 red, down from 7:** K2, some caves of tier 1 have 4 rooms where the test wants 2 or 3 (their own lint now passes, since the den may have 4: test and rules disagree); K0, no size text for "den:rules".
+
 
