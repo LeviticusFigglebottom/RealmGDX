@@ -1,4 +1,4 @@
-# Result 1223_125205_look-compass (part, 4 to come, 13:13 UTC, by GT8)
+# Result 1223_125205_look-compass (part, 6 to come, 13:13 UTC, by GT8)
 - branch: claude/prod-ui-compass@c09edd67; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -27,7 +27,7 @@
 | test_ten_screens_host | 0 | 52 | 0 | 0 |
 | test_ui_safe_zone | 0 | 98 | 0 | 0 |
 | test_valley_polish | 1 | 490 | 0 | 10 |
-| test_voice_slips | 0 | 192 | 1 | 1 |
+| test_voice_slips | 0 | 192 | 0 | 1 |
 | test_your_place | 0 | 347 | 0 | 1 |
 | test_z_first_hour | 0 | 213 | 0 | 1 |
 
@@ -260,5 +260,8 @@ test_orientation_live, test_your_place, line, never_sticks, save_and_multislot a
 - **test_orientation_card_moves_on: red on the base too** (af736fff, GT6 in 1223_125825: the same four). Not the compass.
 - test_overhaul_p6b_live_combat: rc 137 is the kernel killing it for memory beside three others, no verdict; it runs again almost alone (alone_).
 - **test_hud_layout L9** (locked target bar inside the compass region) and **test_onboarding_card_height CH1** (beat 0 is 244 high) are red; both being run on af736fff (BASE_).
+- **test_hud_layout L9 is this branch's red:** green on af736fff. The target bar of a locked foe is no longer where the test wants it inside the compass region (the FAIL line below has the numbers).
+- test_onboarding_card_height CH1: red on the base too (the same 244). Not the compass.
+- test_flagon_first_minute FF01 (vitals 0.35, weapons 1.00 in the inn) and test_valley_polish INPUT are red; both being run on af736fff. The one SCRIPT ERROR once shown for test_voice_slips was the words "0 SCRIPT ERRORs" in its own report.
 
 
