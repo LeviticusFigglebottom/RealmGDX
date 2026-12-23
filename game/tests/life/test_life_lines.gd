@@ -8,6 +8,15 @@ extends SceneTree
 ## The measure: every sentence said is split off its line; one of 15 letters or more with a space counts (QA's rule);
 ## people's names are masked, so "I like Harl." and "I like Odile." are the same sentence from two mouths.
 ##
+##   LN1  fewer than one sentence in ten comes from two or more mouths
+##   LN2  planted fault: with the memory across mouths off (DialogueMemory.planted_off) the same afternoon is over the limit
+##   LN3  P34: guard idle, weather and quirk barks have twelve lines of their own or more
+##   LN4  V126: who tells a nature gives the reason: every resident has lines that hold for them, and only while they hold;
+##        no "is never", no "my the"
+##   LN5  one trade each: whoever says what they are says the same word all day, and it is their own
+##   LN6  P32: charm on the skill page moves the odds of Charm; the same try is likelier on the vain than on the honest
+##   LN7  F5, F9: what was heard today is still known
+##
 ## Run: godot --headless --path game --script res://tests/life/test_life_lines.gd
 ##      ... -- --probe      prints the measure and the worst repeaters only (the base's number was taken so)
 
@@ -163,11 +172,162 @@ func _run() -> void:
 		m["different"], m["shared"], m["share"], m7["different"], m7["shared"], m7["share"], Time.get_ticks_msec() - t0])
 	for w: Array in (m["worst"] as Array).slice(0, 60):
 		print("  %d mouths %d times | %s" % [w[0], w[1], w[2]])
-	if OS.get_cmdline_user_args().has("--probe"):
+	if OS.get_cmdline_user_args().has("--probe"):          # every line said, for reading
 		for l: Dictionary in r["said"]:
 			print("  > %s | %s | %s | %s" % [l["key"], l["asked"], l["kind"], l["text"]])
-	else:
-		_gate("LN1", float(m["share"]) < LIMIT, "under one sentence in ten from two or more mouths", "%.3f" % float(m["share"]))
+		await LJ.finish(self, j)
+		quit(0)
+		return
+	_gate("LN1", float(m["share"]) < LIMIT and int(r["people"]) >= 15 and int(m["different"]) >= 150, "one afternoon, everybody asked: under one sentence in ten from two or more mouths",
+		"%d of %d" % [m["shared"], m["different"]])
+	var svc: Object = v.session.deeds.dialogue
+	var st: Object = v.session.deeds.store
+	var slot := v.local_slot
+	var pid: int = v.session.deeds.person_of(slot)
+
+	# LN7 first, while the afternoon is fresh.
+	var before: Dictionary = (svc.call(&"memory", pid).get(&"spoken") as Dictionary).duplicate()
+	var qpath := v.quick_save_path()
+	if FileAccess.file_exists(qpath):
+		DirAccess.remove_absolute(qpath)
+	await _key(KEY_F5)
+	(svc.call(&"memory", pid).get(&"spoken") as Dictionary).clear()
+	await _key(KEY_F9)
+	for _i in 8:
+		await process_frame
+	svc = v.session.deeds.dialogue
+	st = v.session.deeds.store
+	pid = v.session.deeds.person_of(slot)
+	var after: Dictionary = svc.call(&"memory", pid).get(&"spoken")
+	_gate("LN7", before.size() > 100 and after == before, "F5, forgotten, F9: the sentences heard today are known again", "%d, %d" % [before.size(), after.size()])
+
+	# LN2: the next day, the same hours, nothing remembered across mouths.
+	ValleyLawLife.pass_minutes(v, posmod(13 * 60 - FlagonDoor.valley_minute_of_day(v), 1440))
+	await process_frame
+	DialogueMemory.planted_off = true
+	var rp := await _afternoon(v)
+	DialogueMemory.planted_off = false
+	var mp := measure(rp["said"], names)
+	_gate("LN2", float(mp["share"]) >= LIMIT, "planted fault: the memory across mouths off, and the measure is over its limit", "%d of %d = %.3f" % [mp["shared"], mp["different"], mp["share"]])
+
+	_barks(svc.get(&"grammar"))
+	_natures(svc, st, r["said"])
+	_trades(svc, st)
+	_odds(svc, st, pid, slot)
 	await LJ.finish(self, j)
 	print("LIFE LINES: %d/%d passed" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)
+
+
+func _key(kc: Key) -> void:
+	for pressed: bool in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = kc
+		ev.physical_keycode = kc
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
+		await process_frame
+		await process_frame
+
+
+## Lines a symbol can end in, by what they say; "#other#" is followed.
+func _reach(g: Object, sym: String, out: Dictionary, seen: Dictionary = {}) -> void:
+	if seen.has(sym):
+		return
+	seen[sym] = true
+	for f: Dictionary in (g.get(&"symbols") as Dictionary).get(sym, []):
+		var t := String(f["t"])
+		if t.begins_with("#") and t.ends_with("#") and t.count("#") == 2:
+			_reach(g, t.replace("#", ""), out, seen)
+		else:
+			out[t] = true
+
+
+func _barks(g: Object) -> void:
+	var n := {}
+	for sym: String in ["bark.idle.guard", "bark.weather", "bark.quirk"]:
+		var own := 0
+		for f: Dictionary in (g.get(&"symbols") as Dictionary)[sym]:
+			own += 0 if String(f["t"]).begins_with("#") else 1
+		var all := {}
+		_reach(g, sym, all)
+		n[sym] = [own, all.size()]
+	_gate("LN3", int(n["bark.idle.guard"][0]) >= 12 and int(n["bark.weather"][0]) >= 12 and int(n["bark.quirk"][1]) >= 12, "guards idle, the weather and quirks: twelve lines or more", str(n))
+
+
+func _natures(svc: Object, st: Object, said: Array) -> void:
+	var g: Object = svc.get(&"grammar")
+	var bare: Array = []
+	var told := 0
+	var ids: Array = (st.get(&"persons") as Dictionary).keys().filter(func(i: int) -> bool: return not bool(st.call(&"is_player", i)))
+	var fell: Array = []
+	for subj: int in ids:
+		var npc: int = ids[0] if ids[0] != subj else ids[1]
+		var c: Dictionary = DialogueContext.build(st, npc, 0)
+		c.subject = DialogueContext.subject(st, npc, subj)
+		if String(c.subject.pole) == "":
+			continue
+		var sym := String(svc.call(&"trait_symbol", c, subj))
+		var holds := 0
+		for f: Dictionary in (g.get(&"symbols") as Dictionary)[sym]:
+			holds += 1 if not (f["when"] as Array).is_empty() and bool(g.call(&"_all_when", f["when"], c)) else 0
+		told += 1
+		if holds < 2:
+			bare.append("%s: %d" % [c.subject.first, holds])
+		# the leaning gone, its own lines go with it
+		c.subject.poles = []
+		c.subject.quirks = []
+		c.subject.rival = ""
+		if sym.begins_with("people.known.") and bool(g.call(&"any_holds", sym, c)):
+			fell.append(c.subject.first)
+	var slips: Array = []
+	var says := 0
+	for l: Dictionary in said:
+		var t := String(l["text"])
+		says += 1 if String(l["asked"]) == "topic:people" else 0
+		if t.contains(" is never ") or t.contains("my the ") or t.contains("{") or t.contains("Brackenford"):
+			slips.append(t)
+	_gate("LN4", told >= 15 and bare.is_empty() and fell.is_empty() and slips.is_empty() and says > 0, "%d people: each nature told with its reason, only while it holds, and no slips of grammar" % told,
+		"thin=%s stay=%s slips=%s" % [bare, fell, slips])
+
+
+func _trades(svc: Object, st: Object) -> void:
+	var g: Object = svc.get(&"grammar")
+	var bad: Array = []
+	var words := {}
+	for key: String in ["marta_quillfeather", "harl_tenpenny", "vela_loom", "maelis_coin", "dain_copper", "tessa_road", "orin_forge", "torwald_reed", "rowan_ash"]:
+		var id: int = st.call(&"person_by_key", StringName(key))
+		var c: Dictionary = DialogueContext.build(st, id, 0)
+		var got := {}
+		for s in 24:
+			got[String(g.call(&"realise_text", "{speaker.trade|noun}", c, s * 7919))] = true
+		words[key] = got.keys()
+		if got.size() != 1:
+			bad.append(key)
+	_gate("LN5", bad.is_empty() and words["marta_quillfeather"] == ["Innkeeper"] and words["harl_tenpenny"] == ["Carter"], "one trade each, all day long", str(words))
+
+
+func _odds(svc: Object, st: Object, pid: int, slot: int) -> void:
+	var book := svc.get(&"skill_book") as SkillBook
+	var p := {}
+	for key: String in ["ser_aldric", "wendel_marsh"]:
+		var id: int = st.call(&"person_by_key", StringName(key))
+		var c: Dictionary = svc.call(&"_ctx", pid, id, {})
+		c.rel.opinion = 0
+		p[key] = float(svc.call(&"attitude_p", "charm", pid, id, c))
+	var skilled := {}
+	var was: SkillBook = book
+	var b := SkillBook.new()
+	b.load_data()
+	b.register_slot(slot, {"levels": {"charm": 100}})
+	var plain := SkillBook.new()
+	plain.load_data()
+	plain.register_slot(slot, {"levels": {"charm": 0}})
+	for bk: SkillBook in [plain, b]:
+		svc.set(&"skill_book", bk)
+		var id: int = st.call(&"person_by_key", &"wendel_marsh")
+		var c: Dictionary = svc.call(&"_ctx", pid, id, {})
+		skilled["skilled" if bk == b else "plain"] = float(svc.call(&"attitude_p", "charm", pid, id, c))
+	svc.set(&"skill_book", was)
+	_gate("LN6", book != null and float(skilled["skilled"]) > float(skilled["plain"]) + 0.05 and float(p["ser_aldric"]) > float(p["wendel_marsh"]) + 0.05,
+		"the odds of Charm follow the skill and the listener", "%s %s" % [skilled, p])

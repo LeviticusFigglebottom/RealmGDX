@@ -1942,7 +1942,7 @@
       {"t": "Get that sacking over the flour!", "when": ["place.weather in [rain, downpour, drizzle]"], "tags": ["curt"]},
       {"t": "Straight down my neck, that one.", "when": ["place.weather in [rain, downpour, drizzle]"], "tags": ["hot"]},
       {"t": "Gutter's gone again.", "when": ["place.weather in [rain, downpour, drizzle]"], "tags": ["weary"]},
-      {"t": "Good for the beans. Bad for me.", "when": ["place.weather in [rain, downpour, drizzle]"], "tags": ["folksy"]},
+      {"t": "Good for the beans. Bad for me.", "when": ["place.weather in [rain, downpour, drizzle]", "place.season in [spring, summer]"], "tags": ["folksy"]},
       {"t": "Bring the beasts in!", "when": ["place.weather == storm"], "tags": ["brave"]},
       {"t": "That was close. That was the hill.", "when": ["place.weather == storm"], "tags": ["nervous"]},
       {"t": "Shutters! Mind the shutters!", "when": ["place.weather == storm"], "tags": ["hot"]},

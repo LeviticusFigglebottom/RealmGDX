@@ -15,7 +15,7 @@
     "people.known.orin_forge": [
       {"t": "Orin told me my own knife was badly made. He'd made it. He gave me a new one.", "when": ["has:subject.poles:honest"], "tags": ["warm"]},
       {"t": "Orin won't sell you a cracked hinge, not even cheap. He puts it back in the fire while you're watching.", "when": ["has:subject.poles:honest"], "tags": ["honest"]},
-      {"t": "If Orin says Thursday, it's Thursday. He sat up two nights over a plough iron because he'd said Thursday.", "when": ["has:subject.poles:honest"], "tags": ["folksy"]},
+      {"t": "If Orin says it'll be done by market day, it is. He sat up two nights over a plough iron because he'd said so.", "when": ["has:subject.poles:honest"], "tags": ["folksy"]},
       {"t": "You'll hear Orin before you see him. He whistles over the anvil, and he stops when a job's gone wrong.", "when": ["has:subject.quirks:habit(whistle)"]},
       {"t": "Orin's a straight man. He wrote the weight on every bar he ever sold, and nobody had asked him to.", "when": ["has:subject.poles:honest"], "tags": ["calm"]},
       {"t": "Orin and Marta are easy with each other. He mends her pots, and she doesn't count the ale.", "when": ["has:subject.poles:loyal", "speaker.first != Marta", "speaker.first != Orin"], "tags": ["gossip"]}
@@ -182,7 +182,7 @@
       {"t": "{subject.first} promised to help with the roof, and I'm sure meant it, right up to the morning.", "when": ["has:subject.poles:fickle", "subject.age_band != child"], "tags": ["weary"]},
       {"t": "{subject.first} kicked a bucket the length of the lane, and then had to go and fetch it.", "when": ["has:subject.poles:hot"], "tags": ["folksy"]},
       {"t": "{subject.first} fell out with a gate last week. The gate's off its hinges.", "when": ["has:subject.poles:hot", "subject.age_band != child"], "tags": ["whimsy"]},
-      {"t": "The cart went over with all the eggs, and {subject.first} said, well, it's Tuesday.", "when": ["has:subject.poles:calm", "subject.age_band != child"], "tags": ["whimsy"]},
+      {"t": "The cart went over with all the eggs, and {subject.first} said, well, that's one load less to carry.", "when": ["has:subject.poles:calm", "subject.age_band != child"], "tags": ["whimsy"]},
       {"t": "{subject.first} is who you send for when two people are shouting. Sits down between them and asks about the weather.", "when": ["has:subject.poles:calm", "subject.age_band != child"], "tags": ["calm"]},
       {"t": "{subject.first} always has one eye on the dice. I've seen the washing line lost on a throw, washing and all.", "w": 2, "when": ["has:subject.quirks:vice(gambling)"], "tags": ["gossip"]},
       {"t": "{subject.first} whistles round the corner before turning it. You always know who's coming.", "w": 2, "when": ["has:subject.quirks:habit(whistle)"], "tags": ["folksy"]},

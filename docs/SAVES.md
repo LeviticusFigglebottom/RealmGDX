@@ -494,7 +494,7 @@ folders) to a chunk.
 | `game/quests/quest_director.gd` | `QDIR` | mixed | shared Chronicle situation-to-quest bindings |
 | `game/quests/m5_beat_engine.gd` | `QDIR` | mixed | multi-beat quest stage progression and resolutions |
 | `game/quests/density_director.gd` | `QDIR` | mixed | shared density director + per-slot pacing state |
-| `game/dialogue/dialogue_memory.gd` | `PLYR` | slot | keyed by player id today; becomes a slot section |
+| `game/dialogue/dialogue_memory.gd` | `PLYR` | slot | keyed by player id today; becomes a slot section; `spoken` = the sentences heard today and from whom (cloud X, optional: an older save has none and starts the day afresh) |
 | `**/matter/blame_table.gd` | `BUBL/BLAM` | world | |
 | `**/people/person_store.gd` | `BUBL/PSTR` | world | until Chronicle owns these rows (`PERS`/`INFO`/`RELN`); snapshot `meta.town` = [pressure, mood, reasons, `town_story`, `town_names`] (the last two appended by cloud P, presentation only and never hashed; a three-entry `meta.town` loads with no story); `silenced` beside `handled` (witnesses paid or frightened, never hashed; a snapshot without it loads empty). The valley's `CRIM` captures the same two fields by name |
 | `**/world/plans/building_plan.gd` | `none:plan-cache` | - | §15.4 |

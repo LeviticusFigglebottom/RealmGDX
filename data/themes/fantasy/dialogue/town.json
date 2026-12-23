@@ -1174,7 +1174,7 @@
       {"t": "Coughs, splinters, and one bee up a sleeve. I've been knitting.", "w": 3, "when": ["speaker.job == matron"]},
       {"t": "One petition this week, and it was about a duck.", "w": 3, "when": ["speaker.role in [role.noble, role.official]"]},
       {"t": "I walked the whole wall last night and met a cat.", "w": 3, "when": ["speaker.role == role.guard"]},
-      {"t": "The beans are in and the fences are up. Now we wait, which is most of farming.", "w": 3, "when": ["speaker.role == role.farmer"]},
+      {"t": "The beans are in and the fences are up. Now we wait, which is most of farming.", "w": 3, "when": ["speaker.role == role.farmer", "place.season in [spring, summer]"]},
       {"t": "Everybody's eating, so everybody's cheerful. I hear the whole town at my hatch.", "w": 3, "when": ["speaker.job == baker"]},
       {"t": "Nothing's happened since the cow got in the well house. That was good, though.", "w": 3, "when": ["speaker.age_band == child"]}
     ],
