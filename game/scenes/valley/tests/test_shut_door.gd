@@ -248,6 +248,7 @@ func _run() -> void:
 	await _reset()
 	await _put(sides[1])
 	var wolf := _foe("pack_hunter", _spot(1.0, 1.6), _spot(1.0, 3.2))
+	await _frames(10)                                      # it has him before its eyes, as one that was after him
 	lv.site_dungeon_interact()
 	var gave_up := -1.0
 	var t2 := 0.0
