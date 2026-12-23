@@ -69,8 +69,32 @@ func _run() -> void:
 		var at := words.findn(w)
 		print("[spells] the pack's page says '%s': %s" % [w, words.substr(maxi(0, at - 60), 160).replace("\n", " ") if at >= 0 else "no"])
 	var btns: Array = root.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree() and ["Flame", "Tide", "Storm"].any(func(x: String) -> bool: return b.text.containsn(x) or b.tooltip_text.containsn(x)))
+	for b: Array in [["Tide", KEY_6, 6], ["Storm", KEY_7, 7]]:        # the page's own way: look at it, press its number
+		for c: Button in btns:
+			if c.tooltip_text.begins_with(b[0]):
+				c.grab_focus()
+				c.mouse_entered.emit()
+				await p.idle(0.2)
+				p.raw_key(b[1], true)
+				await p.frames(3)
+				p.raw_key(b[1], false)
+				await p.idle(0.3)
+		print("[spells] %s laid on %d by its number: cell now %s" % [b[0], b[2], str(gear.quick(b[2])).left(80)])
 	print("[spells] buttons for a spell there: %s" % str(btns.map(func(b: Button) -> String: return b.text + "|" + b.tooltip_text.left(80))))
 	await p.close_all()
+	var arm_staff := func() -> void:
+		for _q in 14:
+			if p.v._active_archetype() == "spell_staff":
+				return
+			await p.key("Q")
+			await p.idle(0.7)
+	await arm_staff.call()
+	for k: Array in [["6", KEY_6], ["7", KEY_7]]:
+		p.raw_key(k[1], true)
+		await p.frames(3)
+		p.raw_key(k[1], false)
+		await p.idle(0.5)
+		print("[spells] with the spells laid, key %s: ready '%s', in hand %s" % [k[0], sp.element_of(0), p.v._active_archetype()])
 	var casts: Array = []
 	sp.cast_submitted.connect(func(_s: int, o: Dictionary) -> void: casts.append("%s %s %s will %.0f" % [o.get("spell", "?"), "ok" if bool(o.get("ok", false)) else "REFUSED", o.get("why", ""), float(o.get("will", -1))]))
 	var a := p.v.player_actor
@@ -86,6 +110,7 @@ func _run() -> void:
 		var at: Vector3 = w[0]["pos"]
 		await p.teleport(Vector3(at.x + 12.0, 0, at.z))
 		await p.idle(0.7)
+		await arm_staff.call()
 		casts.clear()
 		var hits: Array = []
 		var cb := func(h: Dictionary) -> void: hits.append("%s>%s %.0f" % [h.get("source", "?"), String(h.get("target_id", "?")).right(9), float(h.get("damage", 0))])
