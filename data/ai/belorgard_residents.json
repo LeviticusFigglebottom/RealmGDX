@@ -1272,7 +1272,7 @@
       },
       {
         "reason": "weather_hard",
-        "doc": "Some make for the Flagon, some stand under the eaves, the rest go home.",
+        "doc": "Some make for the Flagon, some stand under the eaves, the rest go home (a watchman off his watch too).",
         "from": "10:00",
         "to": "22:00",
         "when": [
@@ -1291,7 +1291,6 @@
           "checking_caravan"
         ],
         "not_roles": [
-          "guard",
           "child"
         ],
         "share_pm": 300,
@@ -1318,7 +1317,6 @@
           "checking_caravan"
         ],
         "not_roles": [
-          "guard",
           "child"
         ],
         "share_pm": 350,
@@ -1344,9 +1342,7 @@
           "hitching_mule",
           "checking_caravan"
         ],
-        "not_roles": [
-          "guard"
-        ],
+        "not_roles": [],
         "share_pm": 1000,
         "zone": "homes",
         "activity": "at_home"
