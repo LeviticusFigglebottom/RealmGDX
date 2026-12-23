@@ -259,6 +259,9 @@ func open_court(lv: Node) -> Dictionary:
 		var kinds: Array = charges.map(func(c: Dictionary) -> String: return "%s (%d)" % [ValleyLaw._crime_word(String(c.kind), String(c.get("subtype", ""))), int(c.bounty)])
 		facts.append({"k": "Charges", "v": ", ".join(kinds)})
 		facts.append({"k": "Witnesses", "v": "%d saw it, %d heard it said" % [saw, wit.size() - saw]})
+		var quiet := lw.silent_witnesses(slot)
+		if quiet > 0:
+			facts.append({"k": "Will not speak", "v": "%s who know%s" % [VoiceWords.count(quiet, "other"), "s" if quiet == 1 else ""]})
 		choices += [
 			{"id": "plead_guilty", "text": "Plead guilty", "enabled": true, "hint": "The court is gentler with the honest. You may be fined or sentenced."},
 			{"id": "plead_not_guilty", "text": "Plead not guilty", "enabled": true, "hint": "The witnesses are heard. If they hold, it goes harder."},
