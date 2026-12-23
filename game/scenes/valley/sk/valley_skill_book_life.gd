@@ -157,6 +157,8 @@ func hook(attr_id: String) -> Object:
 
 # ------------------------------------------------------------------ (a) the start
 
+const CRAFT_OF_ANYBODY := 40      # ItemLedger.join_player
+
 ## Seeds the slot once: the creator's attributes and skills, any levels an older save holds, then a focus point in
 ## each of the three strongest skills. Choices for tiers those levels open are left to the player (by the fire).
 func seed_start(lv: Node) -> void:
@@ -182,7 +184,11 @@ func seed_start(lv: Node) -> void:
 			opts["levels"][fam] = maxi(int(opts["levels"].get(fam, 0)), int(ws.get_skill(_slot, fam).get("level", 0)))
 	var led: ItemLedger = ValleyEconomyBinding.of(lv).ledger() if lv != null else null
 	if led != null:
-		opts["levels"]["smithing"] = maxi(int(opts["levels"].get("smithing", 0)), int(TradeSkills.level_of(led, _slot, "craft")))
+		# The hand every body starts with (ItemLedger: craft 40) is not a smith's: it made each hero a smith before anything else.
+		# Only what was practised beyond it (an older save) carries over; a life that was a smith's says so itself above.
+		var craft := int(TradeSkills.level_of(led, _slot, "craft"))
+		if craft > CRAFT_OF_ANYBODY:
+			opts["levels"]["smithing"] = maxi(int(opts["levels"].get("smithing", 0)), craft)
 	var ranked: Array = (opts["levels"] as Dictionary).keys()
 	ranked.sort_custom(func(x: Variant, y: Variant) -> bool:
 		var lx := int(opts["levels"][x])
