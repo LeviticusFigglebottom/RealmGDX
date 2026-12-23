@@ -97,7 +97,10 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 		var p := _draw(record, knobs, p_rules, theme, t)
 		if String(p.get("preset", "")) != "" or (p.get("levels", []) as Array).is_empty():
 			return p
-		var lacks := SiteContent.lacks(p, SiteContent.built_in(p)).size()
+		var have := SiteContent.built_in(p)
+		if float(knobs.get("loop_ratio", 0.3)) <= 0.0:      # who asked for no ways round gets none
+			have.erase("ways")
+		var lacks := SiteContent.lacks(p, have).size()
 		if lacks < least:
 			least = lacks
 			best = p
@@ -181,7 +184,7 @@ static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, th
 			layer = "breach"
 		var LK: Dictionary = (TH.kinds as Dictionary)[lk]
 		var ctx := {style = String(LK.style), level = i, n = int(per[i]), kind = LK, geo = RU.geometry, first = i == 0,
-			last = i == nlev - 1, rng = R.fork(K_LEVEL + i), loop_ratio = loop_ratio,
+			last = i == nlev - 1, rng = R.fork(K_LEVEL + i), loop_ratio = loop_ratio, second_way = not den and loop_ratio > 0.0,
 			variants = variant_weights(RU, LK)}
 		var over := SiteSize.layout(RU, band)
 		if not over.is_empty():
