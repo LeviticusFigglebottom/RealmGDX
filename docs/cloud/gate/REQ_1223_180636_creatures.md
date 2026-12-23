@@ -1,0 +1,5 @@
+# Request 1223_180636_creatures
+- lane: creatures
+- branch: claude/prod-roost-beast
+- commit: 2e38a2e42933446d00190eb7ef35c4808f2105c5
+- suites: test_lord_bodies test_creatures test_fauna_life test_beast_hunt test_beast_tracks test_beast_warns test_biome_fauna test_wild_monsters test_dungeon_roost test_roost_beast test_wide_bodies test_big_foe_camera test_creature_voices test_every_script_loads test_ws8b_species_hooks test_db_bosses_unit
