@@ -56,3 +56,4 @@ FAILED (1)
 
 ## Notes
 - **test_region_sweep: the natural slopes' two faults are mended here: 1220 / 1809 / 1282 MB (batch 2: 2130 at the start) and no look without ground, neither under the focus nor 250 m ahead.** Slowest block job 2.2 s (batch 1: under 0.8). What is still red is batch 1's own row, +62 MB left where 48 are allowed; two commits of batch 1 are being measured for it (RES 114906).
+- **Both reds are the base's: batch 4 (cef96a0f) fails test_valley_ground (road_ledges=1, one 0.25 m stair across a road bed) and test_settlement_actors in the same rows with the same numbers.** In test_settlement_actors the game's row holds (0 legs astray); what fails is its planted fault on seed 4: with the links taken out it finds 0 astray too, so it proves nothing there any more. It was green on 6b9b2aab, part of batch 2; batch 2 itself follows in 1223_105754_look-batch2b.
