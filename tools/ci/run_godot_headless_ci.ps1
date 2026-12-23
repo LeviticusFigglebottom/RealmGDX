@@ -433,6 +433,10 @@ $godotSuites = @(
     @{ Name = "test_sk_magic_wilds"; Script = "res://tests/sk/test_sk_magic_wilds.gd" },
     @{ Name = "test_sk_magic_lich"; Script = "res://tests/sk/test_sk_magic_lich.gd" },
     @{ Name = "test_sk_magic_seat"; Script = "res://tests/sk/test_sk_magic_seat.gd" },
+    # Cloud SK magic, weather and iron, live from New Journey: Storm and Flame at the yard's posts, dry and in rain.
+    @{ Name = "test_sk_magic_rain"; Script = "res://tests/sk/test_sk_magic_rain.gd" },
+    # Soak, then shock, in the matter simulation (no special case in the code).
+    @{ Name = "test_soak_shock"; Script = "res://magic/tests/test_soak_shock.gd" },
     # Cloud SK magic, balance: casters and fighters of the third hour against the same foes, on the game's own fight code
     # with no valley (docs/cloud/sk/MAGIC_CURVES.md; about two and a half minutes; the wide sweep is SK_BALANCE="hours=...").
     @{ Name = "test_sk_balance"; Script = "res://tests/sk/test_sk_balance.gd" },
