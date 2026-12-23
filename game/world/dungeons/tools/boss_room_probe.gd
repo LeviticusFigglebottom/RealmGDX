@@ -32,7 +32,8 @@ var vol: VoxelVolume
 var sz: Vector3i
 var cols: Dictionary = {}          # Vector2i -> PackedInt32Array
 var open: Array = []               # [lo, hi) of every door of the level: whoever stands before him has opened the way
-var jump := JUMP                   # --jump=N: a planted fault, he jumps as high as that (60: there must be safe places)
+var plant := ""
+var jump := JUMP                   # --jump=N: he jumps as high as that
 
 
 func _initialize() -> void:
@@ -49,6 +50,7 @@ func _arg(n: String, d: String) -> String:
 func _run() -> void:
 	var only := Array(_arg("only", "").split(",", false))
 	var n := int(_arg("seeds", "3"))
+	plant = _arg("plant", "")
 	jump = int(_arg("jump", str(JUMP)))
 	var rooms := 0
 	for id: String in SitePreset.ids():
@@ -256,53 +258,58 @@ func _room(label: String, p: Dictionary, body: Dictionary) -> void:
 	for c: Vector3i in hero:
 		ups += int(bool(hero[c]))
 		top = maxi(top, c.y - start.y)
-	var safe := 0
-	var sword := 0
-	var bow := 0
-	var jumped := 0
-	var hs: Dictionary = {}
-	var ex := ""
-	for q: Vector3i in hero:
-		var can := false
-		var close := {}
-		var near := Vector3i.ZERO
-		var nd := INF
-		for of: Vector2i in offs:
-			for dy in [0]:
-				var y := _stand(q.x + of.x, q.y, q.z + of.y, 60)
-				if y < 0:
-					continue
-				var b := Vector3i(q.x + of.x, y, q.z + of.y)
-				if not far.has(b):
-					continue
-				var flat := of.length()
-				if flat < nd:
-					nd = flat
-					near = b
-				var d3 := Vector2(maxf(0.0, flat - gap), b.y - q.y).length()
-				var d0 := Vector2(flat, b.y - q.y).length()
-				if (d3 <= ai or d0 <= held) and not _wall(b, q):
-					can = true
+	if plant == "ledge":               # planted fault: a place 3.5 m over his floor that nobody climbs to
+		hero[start + Vector3i(12, 56, 0)] = true
+	for turn in 2:
+		var where: Dictionary = far if turn == 0 else home
+		var name_w := "he goes by today's rules" if turn == 0 else "he went only where he has room"
+		var safe := 0
+		var sword := 0
+		var bow := 0
+		var jumped := 0
+		var hs: Dictionary = {}
+		var ex := ""
+		for q: Vector3i in hero:
+			var can := false
+			var close := {}
+			var near := Vector3i.ZERO
+			var nd := INF
+			for of: Vector2i in offs:
+				for dy in [0]:
+					var y := _stand(q.x + of.x, q.y, q.z + of.y, 60)
+					if y < 0:
+						continue
+					var b := Vector3i(q.x + of.x, y, q.z + of.y)
+					if not where.has(b):
+						continue
+					var flat := of.length()
+					if flat < nd:
+						nd = flat
+						near = b
+					var d3 := Vector2(maxf(0.0, flat - gap), b.y - q.y).length()
+					var d0 := Vector2(flat, b.y - q.y).length()
+					if (d3 <= ai or d0 <= held) and not _wall(b, q):
+						can = true
+						break
+				if can:
 					break
 			if can:
-				break
-		if can:
-			continue
-		safe += 1
-		jumped += int(bool(hero[q]))
-		close = {}
-		if nd < INF and nd * S <= SWORD_M + girth and absf(near.y - q.y) * S <= 1.8 and not _wall(near, q):
-			sword += 1
-			close = {a = 1}
-		if _shot(q, start, body):
-			bow += 1
-		if not close.is_empty() or _shot(q, start, body):
-			var key := "%+.1f m%s" % [(q.y - start.y) * S, " (jump)" if bool(hero[q]) else ""]
-			hs[key] = int(hs.get(key, 0)) + 1
-			if ex == "":
-				ex = str(q + o)
-	print("  up: %d places by a jump, the highest place of a hero %.1f m over his floor" % [ups, top * S])
-	print("  safe: of %d places of a hero %d out of his reach (%d by a jump); with a sword on him %d, with a bow %d; heights over his floor %s, one at %s" % [hero.size(), safe, jumped, sword, bow, str(hs), ex])
+				continue
+			safe += 1
+			jumped += int(bool(hero[q]))
+			close = {}
+			if nd < INF and nd * S <= SWORD_M + girth and absf(near.y - q.y) * S <= 1.8 and not _wall(near, q):
+				sword += 1
+				close = {a = 1}
+			if _shot(q, start, body):
+				bow += 1
+			if not close.is_empty() or _shot(q, start, body):
+				var key := "%+.1f m%s" % [(q.y - start.y) * S, " (jump)" if bool(hero[q]) else ""]
+				hs[key] = int(hs.get(key, 0)) + 1
+				if ex == "":
+					ex = str(q + o)
+		print("  up: %d places by a jump, the highest place of a hero %.1f m over his floor" % [ups, top * S])
+		print("  safe where %s: of %d places of a hero %d out of his reach (%d by a jump); with a sword on him %d, with a bow %d; heights over his floor %s, one at %s" % [name_w, hero.size(), safe, jumped, sword, bow, str(hs), ex])
 	# shot at from the other rooms of the level
 	var from: Dictionary = {}
 	for rid: Variant in built.rooms:
