@@ -477,7 +477,11 @@ def scan_existing_assets(sounds_doc: dict, assets_dir: str, rep: Report, extra_d
             if kind not in KIND_FOLDER:
                 rep.err("E04", name, f"{doc_name}: invalid kind {kind!r}")
                 continue
-            _check_seconds(rep, doc_name, name, kind, entry.get("seconds"))
+            why = entry.get("long_because")        # a one-shot over the bound says why in its own row, up to 30 s
+            if kind == "sfx" and isinstance(why, str) and why.strip() and _is_number(entry.get("seconds")) and entry["seconds"] <= 30.0:
+                pass
+            else:
+                _check_seconds(rep, doc_name, name, kind, entry.get("seconds"))
             prompt = entry.get("prompt")
             if not isinstance(prompt, str) or not prompt.strip():
                 rep.err("E04", name, f"{doc_name}: prompt must be a non-empty string")

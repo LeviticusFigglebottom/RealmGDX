@@ -1,0 +1,123 @@
+{
+ "_doc": "What happens in a dungeon kind's own room (moments.json); made by tools/audio_synth/moment_sounds.py, mono, heard to 34 m.",
+ "sounds": [
+  {
+   "name": "gallery_groan",
+   "kind": "sfx",
+   "seconds": 1.8,
+   "prompt": "Props under load: a groan that rises, three cracks of thick timber, grit running; it ends open, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "gallery_fall",
+   "kind": "sfx",
+   "seconds": 3.0,
+   "prompt": "A passage comes down: one blow, stones rolling out, dust settling, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "stone_drop_1",
+   "kind": "sfx",
+   "seconds": 0.7,
+   "prompt": "A head-sized stone falls on stone and bounces out, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "stone_drop_2",
+   "kind": "sfx",
+   "seconds": 0.7,
+   "prompt": "A head-sized stone falls on stone and bounces out, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "stone_drop_3",
+   "kind": "sfx",
+   "seconds": 0.7,
+   "prompt": "A head-sized stone falls on stone and bounces out, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "rubble_pull_1",
+   "kind": "sfx",
+   "seconds": 0.8,
+   "prompt": "A stone dragged out of a heap by hand, small ones after it, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "rubble_pull_2",
+   "kind": "sfx",
+   "seconds": 0.8,
+   "prompt": "A stone dragged out of a heap by hand, small ones after it, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "rubble_pull_3",
+   "kind": "sfx",
+   "seconds": 0.8,
+   "prompt": "A stone dragged out of a heap by hand, small ones after it, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "crew_lift",
+   "kind": "sfx",
+   "seconds": 1.6,
+   "prompt": "Six dead rowers lift their heads together: dry, small and close, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "crew_over",
+   "kind": "sfx",
+   "seconds": 1.5,
+   "prompt": "Bones over a plank side, a clatter on stone, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "tide_turn",
+   "kind": "sfx",
+   "seconds": 1.2,
+   "prompt": "The first water runs in under rock, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "tide_rise",
+   "kind": "sfx",
+   "seconds": 14.0,
+   "prompt": "A basin fills: it starts thin and ends broad and calm, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "long_because": "as long as the basin takes to fill (moments.json rise_s)",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hull_lift",
+   "kind": "sfx",
+   "seconds": 3.0,
+   "prompt": "An old hull comes off the sand: one long groan, then ropes and slow wood, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  }
+ ]
+}

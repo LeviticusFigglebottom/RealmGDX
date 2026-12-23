@@ -19,6 +19,7 @@ REPO = os.path.dirname(os.path.dirname(TOOL))
 SIBLINGS = {      # manifest beside sounds.json: its cues
     "mount_sounds.json": 20,        # prod-mount-b
     "creature_sounds.json": 86,     # creatures
+    "moment_sounds.json": 13,       # AU, for the dungeon kinds' moments
 }
 
 _spec = importlib.util.spec_from_file_location("audio_audit_under_test", os.path.join(TOOL, "audio_audit.py"))
@@ -398,6 +399,19 @@ def test_each_sibling_manifest_has_its_pinned_number():
     have = {f: len(json.load(open(os.path.join(folder, f), encoding="utf-8"))["sounds"])
             for f in os.listdir(folder) if f.endswith("_sounds.json")}
     assert have == SIBLINGS
+
+
+def test_a_long_one_shot_beside_the_catalogue_must_say_why(tmp_path):
+    row = {"name": "x_long", "kind": "sfx", "seconds": 14.0, "prompt": "water rises, no music", "ext": "ogg"}
+    os.makedirs(tmp_path / "sfx")
+    (tmp_path / "sfx" / "x_long.ogg").write_bytes(b"OggS")
+    (tmp_path / "sounds.json").write_text('{"sounds": []}', encoding="utf-8")
+    codes = []
+    for extra in ({}, {"long_because": "it lasts as long as the basin fills"}, {"long_because": "too long all the same", "seconds": 31.0}):
+        rep = aa.Report()
+        aa.scan_existing_assets({"sounds": []}, str(tmp_path), rep, {"x_sounds.json": {"sounds": [{**row, **extra}]}})
+        codes.append([e["code"] if isinstance(e, dict) else e[0] for e in rep.errors])
+    assert "E05" in codes[0] and "E05" not in codes[1] and "E05" in codes[2]
 
 
 def test_duplicate_name_in_requests_fails_e02(tmp_path):
