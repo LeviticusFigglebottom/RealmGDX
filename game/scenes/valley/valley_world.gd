@@ -374,7 +374,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 				var spot: Vector2 = spec["want"]
 				var wide := ValleyGroundedProps.footprint_of(String(spec["id"])).size.length()
 				built.call(&"add_thing", Transform3D(Basis.IDENTITY, Vector3(spot.x, 0.0, spot.y)), Vector2(wide, wide))
-		overworld.built = built
+		overworld.built_ground = built
 		var ow_stats := overworld.build(landscape, landscape.voxel_field, {"seed": ground_seed, "visuals": build_visuals_enabled})
 		mill_wheel = overworld.mill_wheel
 		if region != null:

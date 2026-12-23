@@ -40,7 +40,7 @@ var _shadow_focus: Array[Vector3] = []
 var _shadow_used := {}             # species -> slots written at the last refresh
 var keep_clear: Array = []          # [Vector3(x, z, radius)] circles flora and cover stay out of (vignettes, buildings)
 var kept: Array[Vector3] = []       # KeptPlaces: where his things lie in an older journey; no plant, but the grass grows
-var built: RefCounted = null         # nature/built_ground.gd: no plant in a fence, a pen, a prop's place or a field, nor within a metre of it
+var built_ground: RefCounted = null         # nature/built_ground.gd: no plant in a fence, a pen, a prop's place or a field, nor within a metre of it
 var _plant_spots := {}              # Belorgard: lattice cell (SCATTER_M) -> Vector3(x, z, half its foot) of every tree, shrub and stone
 var keep_lanes: Array = []          # [[Vector2 a, Vector2 b, half width]] lanes flora stays out of (a wild place's way from the road)
 var keep_rects: Array = []          # [Rect2] lots and yards flora and cover stay out of
@@ -746,7 +746,7 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 					vname = "rocks" if pk < 0.15 + rw * 0.5 else ("deadfall" if (pk > 0.86 and fw > 0.3) else "thicket")
 			if vname == "":
 				continue
-			if is_instance_valid(built) and bool(built.call(&"bars", x, z, is_tree)):
+			if is_instance_valid(built_ground) and bool(built_ground.call(&"bars", x, z, is_tree)):
 				continue
 			var hr := field.height_range(x, z, 0.7, 0.7)
 			# Trees may straddle a step (the trunk foot is buried); undergrowth stands on one plateau, or a terrace
@@ -1871,8 +1871,8 @@ func _build_dressing(between := Callable()) -> void:
 		elif not bool(st.get("over_road", false)):
 			var fp: Vector3 = pf["size"]
 			keep_clear.append(Vector3(pos.x, pos.y, maxf(float(st["radius"]), minf(maxf(fp.x, fp.z) * 0.4, 6.0))))
-			if is_instance_valid(built):
-				built.call(&"add_thing", xf, Vector2(fp.x, fp.z))
+			if is_instance_valid(built_ground):
+				built_ground.call(&"add_thing", xf, Vector2(fp.x, fp.z))
 		if pf.has("top") and (pf["top"] as Vector3).is_finite() and String(st["id"]) in smokers:
 			chimneys.append(xf * (pf["top"] as Vector3))
 		if visuals and pf.has("wheel") and mill_wheel == null:
