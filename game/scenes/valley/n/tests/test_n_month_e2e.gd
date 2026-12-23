@@ -1,0 +1,234 @@
+extends "res://scenes/valley/n/tests/test_n_week_e2e.gd"
+## Lane N (INBOX_N 2026-12-22 evening: "a month of honest work that is worth living"; docs/cloud/n/reach/month.md). New
+## Journey, Needs: full, 150 copper, thirty days: mornings at the mill race, afternoons at the face, in the wood or on the
+## strip by turns, the sale, a meal, a bed. What is earned goes up a ladder of wishes: the mare, a plot, a house built
+## stage by stage, a bed of one's own, a hearth and a chest, a shop, the horse's gear. The hero is placed by code (the
+## walked week is test_n_mixed_week_e2e); the cards' own choices do everything.
+##   MO01 FED       thirty days, no need at its worst
+##   MO02 HOME      before the month is out he sleeps in his own bed, in a house he built
+##   MO03 STEPS     never more than STEP_MAX_DAYS days without a wish come true while the ladder lasts
+##   MO04 BOUNDED   the last ten days' work earns no more than the first ten's by a quarter, and at least MONTH_KEEP of it
+##   MO05 SHOP      a shop of his own opened and paid something into its till
+##   MO06 ORDERS    he keeps at least three promises to neighbours who asked for something by name
+##   WK06 ERRORS    0 script errors
+## Run: godot --headless --fixed-fps 60 --path game --script res://scenes/valley/n/tests/test_n_month_e2e.gd (N_DAYS=30)
+
+const STEP_MAX_DAYS := 7
+const MONTH_KEEP := 0.4
+const LADDER_FURNISH: Array[String] = ["bed", "hearth", "chest", "shelves", "workbench"]
+
+var steps: Array = []          # [day, what, copper]
+var day_no := 0
+var hs: ValleyHomestead = null
+
+
+## The evening's round: his own counter first, then the neighbour's order, then the stalls (what a promise still needs is
+## kept back). The sum counts the order's pay.
+func sell_all() -> int:
+	var sl := v.local_slot
+	var c0 := purse()
+	if hs != null and hs.phase(sl) == "home" and not hs.business(sl).is_empty():
+		_hs("stock")
+		if _hs("collect"):
+			shop_cp += purse() - c0
+	var held := {}
+	if await open("buyer"):
+		if offered("order:take"):
+			await pick("order:take")
+		if offered("order:give"):
+			var c1 := purse()
+			if bool((await pick("order:give")).get("ok", false)):
+				orders_kept += 1
+				print("      day %d: an order kept (%d)" % [day_no, purse() - c1])
+		await leave()
+		var o: Dictionary = land.slot_state(sl).get("order", {})
+		if not o.is_empty() and int(o["taken"]) == 1:
+			held = o
+	if not held.is_empty() and land._goods(sl, StringName(String(held["good"]))) > 0:
+		for g: String in goods().keys():
+			if g != String(held["good"]) and await open("buyer"):
+				await pick("sell:" + g)
+				await leave()
+	else:
+		await super.sell_all()
+	return purse() - c0
+
+
+var orders_kept := 0
+
+
+func _step(what: String, cp: int) -> void:
+	steps.append([day_no, what, cp])
+	print("      day %d: %s (%d)" % [day_no, what, cp])
+
+
+func _have(rows: Array, id: String) -> bool:
+	return rows.any(func(c: Dictionary) -> bool: return String(c["id"]) == id and bool(c.get("enabled", true)))
+
+
+## One choice at the plot's table or the door, when it is offered; true when it went through.
+func _hs(id: String, door := false) -> bool:
+	var sl := v.local_slot
+	if not _have(hs.door_choices(sl) if door else hs.table_choices(sl), id):
+		return false
+	return bool(hs.choose(sl, id).get("ok", false))
+
+
+func _wishes() -> void:
+	var sl := v.local_slot
+	var keep := 45
+	var mo := ValleyMounts.of(v)
+	var c0 := purse()
+	if not mo.owns_horse(sl):
+		if purse() >= ValleyMounts.price_cp("bramble") + keep and bool(mo.choose(sl, "buy").get("ok", false)):
+			_step("the mare", c0 - purse())
+		return
+	match hs.phase(sl):
+		"sale":
+			if purse() >= ValleyHomestead.plot_price() + keep and _hs("buy_plot"):
+				_step("a plot of land", c0 - purse())
+		"plans":
+			if purse() >= 80 + keep and _hs("plan:plot_shopfront"):
+				_step("the plans of a shopfront", c0 - purse())
+		"building":
+			for g: String in ["stone", "timber", "iron"]:
+				_hs("carry:" + g)
+				if purse() > keep:
+					_hs("buy:" + g)
+			if purse() > keep and _hs("hire"):
+				_step("the builders for stage %d" % (hs.stage(sl) + 1), c0 - purse())
+		"home":
+			for f: String in LADDER_FURNISH:
+				for row: Dictionary in hs.door_choices(sl):
+					if String(row["id"]) == "furnish:" + f and bool(row.get("enabled", true)) and purse() > keep + 40:
+						var c1 := purse()
+						if _hs("furnish:" + f, true):
+							_step("a %s" % f, c1 - purse())
+							return
+			if hs.business(sl).is_empty():
+				if _hs("open_shop:farmstall", true):
+					_step("a produce stall of his own", 0)
+
+
+var shop_cp := 0
+var own_nights := 0
+var camps := 0
+
+
+func sleep() -> bool:
+	if hs != null and hs.phase(v.local_slot) == "home":
+		for _i in 13:
+			if ValleyOrientation.may_sleep(v):
+				break
+			ValleyRest.of(v).wait(60)
+			await _frames(2)
+		if _hs("sleep", true):
+			await _frames(6)
+			own_nights += 1
+			return true
+	elif hs != null and purse() < 25 and hs.phase(v.local_slot) in ["plans", "building"]:
+		for _i in 13:                       # a blanket on his own ground costs nothing
+			if ValleyOrientation.may_sleep(v):
+				break
+			ValleyRest.of(v).wait(60)
+			await _frames(2)
+		if _hs("camp"):
+			await _frames(6)
+			camps += 1
+			return true
+	return await super.sleep()
+
+
+var mornings: Array[String] = []
+
+
+## What stands open when he wakes (a caller at the door, a card of the town's): read and answered plainly.
+func _answer_morning() -> void:
+	for _i in 4:
+		if not v._is_any_modal_open():
+			return
+		var card: Control = v.hud_orchestrator.interaction_card
+		var ids := LJ.card_ids(v)
+		mornings.append("day %d: '%s' %s" % [day_no, String(card.call(&"title_text")) if card != null and card.has_method(&"title_text") else "", str(ids)])
+		print("      ", mornings[-1])
+		var hit := false
+		for want: String in ["leave", "later", "ok", "decline", "refuse", "listen", "no"]:
+			if ids.has(want) and LJ.press_card(v, want):
+				hit = true
+				break
+		if not hit:
+			for down: bool in [true, false]:
+				var ev := InputEventKey.new()
+				ev.keycode = KEY_ESCAPE
+				ev.physical_keycode = KEY_ESCAPE
+				ev.pressed = down
+				Input.parse_input_event(ev)
+				await _frames(2)
+		await _frames(3)
+
+
+func _run() -> void:
+	print("test_n_month_e2e: a month of honest work")
+	var days := int(OS.get_environment("N_DAYS")) if OS.get_environment("N_DAYS") != "" else 30
+	var j := await _boot("month")
+	if v == null:
+		_ok("BOOT", "New Journey reaches the valley", false)
+		quit(1)
+		return
+	hs = ValleyHomestead.of(v)
+	var worst := {"hunger": 0.0, "thirst": 0.0, "fatigue": 0.0}
+	var earned: Array[int] = []
+	await sleep()
+	for d in days:
+		day_no = d + 1
+		var c0 := purse()
+		await _answer_morning()
+		await drink()
+		var h0 := hour()
+		if not land.has_tool(v.local_slot, "rod"):
+			await trade("fishing", "buy:rod")
+		var dry := 0
+		while hour() < 11.0 and dry < 3:
+			var r := await work("fishing", "cast", 6.0)
+			if r.is_empty():
+				break
+			dry = 0 if int(r.get("caught", 0)) > 0 else dry + 1
+		await leave()
+		var what: String = ["quarry", "hunt", "farm"][d % 3]
+		await call(&"day_" + what, d)
+		_keep_grain = false
+		var h1 := hour()
+		if h1 - h0 < 0.5:
+			print("      idle day %d: modal %s, pick %s, prompt '%s', hero %s down %s, dungeon %s, foes %s, mounted %s" % [day_no, v._is_any_modal_open(), str(v.key_use().get("pick", {})), v.interact_prompt(), str(v.player_actor.global_position.round()), v.player_actor.is_down(), v._in_dungeon, ValleyRest.fight_refusal(v, v.local_slot), ValleyMounts.of(v).is_mounted(v.local_slot)])
+		var inc := await sell_all()
+		earned.append(inc)
+		await _wishes()
+		await eat()
+		await drink()
+		for k: String in worst.keys():
+			worst[k] = maxf(float(worst[k]), need(k))
+		await sleep()
+		print("  day %d %s %s: %.1f-%.1f h, earned %d, purse %d -> %d, home %s/%d, prices meat %d stone %d grain %d, glut %s, left %s" % [day_no, land.season(), what, h0, h1, inc, c0, purse(), hs.phase(v.local_slot), hs.stage(v.local_slot),
+			v.session.surfaces.sell_price(&"meat_fish"), v.session.surfaces.sell_price(&"stone"), v.session.surfaces.sell_price(&"grain"), str(land.shared.get("glut", {})), str(goods())])
+	var first := 0
+	var last := 0
+	for i in mini(10, days):
+		first += earned[i]
+		last += earned[days - 1 - i]
+	var gap := 0
+	var prev := 0
+	for s: Array in steps:
+		gap = maxi(gap, int(s[0]) - prev)
+		prev = int(s[0])
+	print("  month: earned %s, purse %d, own nights %d, camps %d, shop %d, refused %s" % [str(earned), purse(), own_nights, camps, shop_cp, " | ".join(refused)])
+	print("  steps: %s" % str(steps))
+	_ok("MO01", "fed, watered and rested all month", worst.values().all(func(x: float) -> bool: return x < NEED_WORST), str(worst))
+	_ok("MO02", "he sleeps in his own bed in a house he built", own_nights > 0, "%d nights" % own_nights)
+	_ok("MO03", "a wish comes true at least once in %d days while the ladder lasts" % STEP_MAX_DAYS, steps.size() >= 6 and gap <= STEP_MAX_DAYS, "longest wait %d days, %d steps, the last on day %d" % [gap, steps.size(), prev])
+	_ok("MO04", "the work neither dries up nor runs away", last <= first * 1.25 and last >= first * MONTH_KEEP, "first ten days %d, last ten %d" % [first, last])
+	_ok("MO05", "his own shop pays", shop_cp > 0, "%d copper" % shop_cp)
+	_ok("MO06", "neighbours ask, and most promises are kept", orders_kept >= 3, "%d kept" % orders_kept)
+	_ok("WK06", "0 script errors", trap.count == 0, "\n".join(trap.lines))
+	print("test_n_month_e2e: %d passed, %d failed" % [_passed, _failed])
+	await LJ.finish(self, j)
+	quit(_failed)

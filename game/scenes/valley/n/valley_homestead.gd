@@ -699,7 +699,7 @@ func table_choices(slot: int) -> Array:
 					"hint": word("carry_hint", {"have": carry, "want": want})})
 				var each := s.surfaces.buy_price_for(slot, StringName(g)) if s != null else 99
 				var avail := market_has(g)
-				var afford := mini(mini(want, avail), have / maxi(1, each))
+				var afford := can_buy(have, each, mini(want, avail), night_cp(s))
 				out.append({"id": "buy:" + g, "text": word("buy_good", {"good": word(g), "n": maxi(afford, 0), "cost": afford * each}),
 					"enabled": afford > 0, "hint": word("buy_good_hint", {"each": each}) if avail > 0 else word("market_out", {"good": word(g)})})
 			if int(st.get("paid_stage", -1)) != stg:
@@ -849,7 +849,7 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 			if phase(slot) != "building" or want2 <= 0:
 				return {"ok": false, "error": "nothing"}
 			var each := s.surfaces.buy_price_for(slot, StringName(arg))
-			var n2 := mini(mini(want2, market_has(arg)), _coin(slot) / maxi(1, each))
+			var n2 := can_buy(_coin(slot), each, mini(want2, market_has(arg)), night_cp(s))
 			if n2 <= 0:
 				return {"ok": false, "error": "short", "line": word("short")}
 			var g0 := _goods(slot, arg)
@@ -951,6 +951,21 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 func _add_pile(slot: int, good: String, n: int) -> void:
 	var pile: Dictionary = (state[slot] as Dictionary)["pile"]
 	pile[good] = int(pile.get(good, 0)) + n
+
+
+## What a night costs a man without a bed: the Flagon's room and a meal. The builders' buying leaves him that much.
+static func night_cp(s: ValleySession) -> int:
+	return (s.surfaces.room_rate(&"sunken_flagon") if s != null and s.surfaces != null else 0) + ValleyNeeds.MEAL_PRICE
+
+
+## How many of `most` units at `each` the site's buy button takes from `have` copper: it leaves `keep` for the night (it
+## used to take the last copper, and he slept on the road); when that leaves none, one is still to be had if he can pay it.
+static func can_buy(have: int, each: int, most: int, keep: int) -> int:
+	var e := maxi(1, each)
+	var n := maxi(0, have - keep) / e
+	if n < 1 and have >= e:
+		n = 1
+	return maxi(0, mini(most, n))
 
 
 ## Lane N time (QA audit 1 item 8): beds are for the night (ValleyOrientation.may_sleep); true without a valley.

@@ -212,7 +212,7 @@ func eat() -> void:
 	var h := n.point("hatch")
 	for _i in 2:
 		if need("hunger") < 30.0:
-			return
+			break
 		await be_at(h, h)
 		if n.card_open_kind() != "hatch":
 			await _press()

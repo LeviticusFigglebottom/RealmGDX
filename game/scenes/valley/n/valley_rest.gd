@@ -3,7 +3,7 @@ extends Node
 ## Lane N time and sleep (QA audit 1 item 8; docs/cloud/n/reach/fix_time.md). One node under LivingValley
 ## (`ValleyRest.of(valley)`, built by the lane-N hook in ValleyEconomyBinding.after_world_ready).
 ##   wait   the `rest_wait` key (N) opens a card anywhere in the walked valley out of a fight: wait an hour, or until
-##          the next of midday, dusk and first light (at most 12 hours a press). Waiting rests nobody: the needs of
+##          the next of midday, dusk and first light (at most 13 hours a press). Waiting rests nobody: the needs of
 ##          player.needs = full keep draining on the clock.
 ##   inn    the interact key at the Sunken Flagon (LivingValley.legacy_key_action &"rest") asks first: by night a room
 ##          until first light at the inn's rate; by day the rooms are not let (one sleep a night), and the card offers
@@ -13,7 +13,7 @@ extends Node
 ## Per player slot (the scene's local slot); no RNG; nothing to save (the clock and the purse save themselves).
 
 const NODE_NAME := "ValleyRest"
-const MAX_WAIT_MIN := 12 * 60
+const MAX_WAIT_MIN := 13 * 60          # from dusk (18:00) to first light (07:00): who has no bed can wait out the night
 const MIDDAY_HOUR := 12
 
 ## Planted fault for the tests: the rule as it was, blind to an open battle.
