@@ -1,4 +1,4 @@
-# Result 1223_182700_motion-swim (part, 7 to come, 19:35 UTC, by GT3)
+# Result 1223_182700_motion-swim (part, 6 to come, 19:37 UTC, by GT3)
 - branch: claude/prod-motion-swim-one @ 78f6c796c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **So far on 78f6c796: 28 of 29 suites green. test_line_climb is mended (LC3 0.092 m, 0.10 allowed), and swim_pose, climb_out, leap_out, ledge, hero_way and dodge_feet are green.**
@@ -7,7 +7,7 @@
 
 The valley suites follow behind nature's (lead, 14:01 ET) and the playtest rows.
 
-31 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+32 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -19,6 +19,7 @@ The valley suites follow behind nature's (lead, 14:01 ET) and the playtest rows.
 | test_climb_out | PASS | 221 | 0.3 | 3 |
 | test_defeat_order | PASS | 2 | 0 | 3 |
 | test_dodge_feet | PASS | 33 | 0.3 | 3 |
+| test_every_script_loads | PASS | 111 | 2.2 | 3 |
 | test_figures | PASS | 5 | 0.3 | 3 |
 | test_hand_grip | PASS | 28 | 0.3 | 3 |
 | test_hero_framing | PASS | 2 | 0 | 3 |
