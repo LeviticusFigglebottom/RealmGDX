@@ -148,11 +148,15 @@ func _climates(ow: VoxelOverworld) -> void:
 		return [at, kinds]
 	var mild: Array = stand.call("", "")
 	var table: Dictionary = data.get("home_as", {})
-	_ok(table.size() == 7 and (mild[0] as Dictionary).size() > 5000, "A2 seven lands over %d plants" % [(mild[0] as Dictionary).size()])
+	_ok(table.size() == 9 and (mild[0] as Dictionary).size() > 5000, "A2 nine lands over %d plants" % [(mild[0] as Dictionary).size()])
 	for land: String in table:
 		var got: Array = stand.call(land, "")
 		var left: Array = (got[1] as Dictionary).keys().filter(func(k: String) -> bool: return (mild[1] as Dictionary).has(k) and k != "deadfall" and k != "reed_clump")
-		_ok((got[0] as Dictionary) == (mild[0] as Dictionary), "A2 %s: every plant stands where the temperate one does (%d of %d)" % [land, (got[0] as Dictionary).size(), (mild[0] as Dictionary).size()])
+		# An open land leaves places empty; a shrub may then stand where a tree's foot was in the way.
+		var gaps: bool = (table[land] as Dictionary).values().any(func(to: Array) -> bool: return to.any(func(k: String) -> bool: return k == "" or k.begins_with(".")))
+		var other := (got[0] as Dictionary).keys().filter(func(at: Vector3) -> bool: return not (mild[0] as Dictionary).has(at)).size()
+		var n := (got[0] as Dictionary).size()
+		_ok((got[0] as Dictionary) == (mild[0] as Dictionary) if not gaps else (n < (mild[0] as Dictionary).size() and other < 40), "A2 %s: every plant stands where the temperate one does (%d of %d, %d in a tree's foot)" % [land, n, (mild[0] as Dictionary).size(), other])
 		print("     %s %s; also temperate: %s" % [land, got[1], left])
 		for v3: String in got[1]:
 			_ok(data["variants"].has(v3) or v3 in ["pine_a", "pine_b", "birch_a", "oak_a", "oak_b", "rocks", "thicket", "deadfall"], "A2 %s is grown" % v3)

@@ -835,6 +835,8 @@ func add_shadow_trees(species: String, cells: Dictionary) -> void:
 		if not _tree_hash.has(species):
 			_tree_hash[species] = {}
 		(_tree_hash[species] as Dictionary).merge(cells, true)
+		if has_meta(&"tree_stock"):         # felled trees stay felled when their page comes again (tree_stock.gd)
+			(get_meta(&"tree_stock") as Object).call(&"laid", species, cells)
 		return
 	if not _tree_shadow.has(species) and not _add_shadow_set(species):
 		return
