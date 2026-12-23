@@ -21,3 +21,6 @@ FAIL static memory is back where it began: 1220 MB before, 1809 MB at the peak o
 FAIL static memory is back where it began: 1220 MB before, 1809 MB at the peak of the sweep, 1282 MB after
 REGION SWEEP: 1 FAILED
 ```
+
+## Notes
+- **test_region_sweep: the natural slopes' two faults are mended here: 1220 / 1809 / 1282 MB (batch 2: 2130 at the start) and no look without ground, neither under the focus nor 250 m ahead.** Slowest block job 2.2 s (batch 1: under 0.8). What is still red is batch 1's own row, +62 MB left where 48 are allowed; two commits of batch 1 are being measured for it (RES 114906).
