@@ -86,33 +86,51 @@ func _run() -> void:
 	var here := p.v.player_actor.global_position
 	rooms.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return here.distance_to(x.at) < here.distance_to(y.at))
 	var t0 := Time.get_ticks_msec()
-	for rm: Dictionary in rooms:
-		if not p.v._in_dungeon:
-			p.log_row("no longer in the barrow", str(p.body_state()))
-			break
-		p.doing = "to room " + rm.id
-		var out := ""
-		for _try in 8:
-			out = await walk_way(b, rm.at)
-			if p.v.player_actor.is_down() or out == "down":
-				await after_down()
-				if not p.v._in_dungeon:
-					break
-			elif out == "fight":
-				var r := await p.duel(style, 60.0, "in the barrow (start)", 9.0)
-				if bool(r.downed):
+	var descents := 1
+	while descents <= 6 and b.alive_count() > 0:              # a defeat may set him down in the village: he goes in again
+		for rm: Dictionary in rooms:
+			if not p.v._in_dungeon:
+				p.log_row("no longer in the barrow", str(p.body_state()))
+				break
+			if b.alive_count() == 0:
+				break
+			p.doing = "to room " + rm.id
+			var out := ""
+			for _try in 8:
+				out = await walk_way(b, rm.at)
+				if p.v.player_actor.is_down() or out == "down":
 					await after_down()
 					if not p.v._in_dungeon:
 						break
-			elif out != "slow":
+				elif out == "fight":
+					var r := await p.duel(style, 60.0, "in the barrow (start)", 9.0)
+					if bool(r.downed):
+						await after_down()
+						if not p.v._in_dungeon:
+							break
+				elif out != "slow":
+					break
+			p.log_row("room %s (%s)" % [rm.id, rm.kind], "%s | %.0f s below | alive %d | %s" % [out, (Time.get_ticks_msec() - t0) / 1000.0, b.alive_count(), str(p.body_state())], "keys")
+			if p.hud_prompt() != "" and p.v._in_dungeon and not p.hud_prompt().containsn("climb") and not p.hud_prompt().containsn("leave") and not p.hud_prompt().containsn("up"):
+				var h := p.hud_prompt()
+				await p.key("E")
+				await p.frames(20)
+				p.log_row("E on '%s'" % h, "in dungeon %s panel '%s' %s" % [str(p.v._in_dungeon), p.panel(), p.card_text()], "key")
+				await p.close_all()
+		if b.alive_count() > 0:
+			if p.v._in_dungeon:
+				p.log_row("all rooms walked, %d left" % b.alive_count(), str(p.body_state()))
 				break
-		p.log_row("room %s (%s)" % [rm.id, rm.kind], "%s | %.0f s below | alive %d | %s" % [out, (Time.get_ticks_msec() - t0) / 1000.0, b.alive_count(), str(p.body_state())], "keys")
-		if p.hud_prompt() != "" and p.v._in_dungeon and not p.hud_prompt().containsn("climb") and not p.hud_prompt().containsn("leave") and not p.hud_prompt().containsn("up"):
-			var h := p.hud_prompt()
+			var up := p.clock_str()
+			await p.idle(20.0)                           # a breath, as somebody hurt takes
+			await p.go(mouth, 2.0)
 			await p.key("E")
-			await p.frames(20)
-			p.log_row("E on '%s'" % h, "in dungeon %s panel '%s' %s" % [str(p.v._in_dungeon), p.panel(), p.card_text()], "key")
-			await p.close_all()
+			await p.frames(60)
+			descents += 1
+			p.log_row("DESCENT %d (up at %s)" % [descents, up], "alive %d, %s" % [b.alive_count(), str(p.body_state())], "keys")
+			if not p.v._in_dungeon:
+				break
+			b = p.v.world.dungeon_bestiary
 	p.log_row("THE BARROW'S END", "alive %d of %d, downs %d, prompts %s, %.0f s below" % [b.alive_count(), b.occupants.size(), downs, str(seen_prompts), (Time.get_ticks_msec() - t0) / 1000.0])
 	if p.v._in_dungeon:
 		p.log_row("far from the stair: E", "HUD '%s' at %.0f m from the way in" % [p.hud_prompt(), p.v.player_actor.global_position.distance_to(p.v.world.dungeon_entrance_world())])
