@@ -6,13 +6,14 @@ extends SceneTree
 ##   TF3  grain bought at the stall is gone from the town's stock
 ##   TF4  after F5 and F9 a trade still arrives (the player's commands stay in step)
 ##   TF5  a week of trade is no flood: the town's price of what he sold stays inside the band, and above its floor
+##   TF7  the board gives his own sale as the reason, and not in the town where he sold nothing
 ##   TF6  planted: an economy that hears of no trade is caught by TF1's check
 ##   godot --headless --path game --script res://tests/w_travel/test_w_trade_felt.gd   (exit 0 = all pass)
 
 const QP := preload("res://tests/qa/qa_play_common.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 const SOLD := &"cloth"
-const MEASURES := 8
+const MEASURES := 16         # a merchant's load
 
 var p: QP
 var _passed := 0
@@ -119,7 +120,17 @@ func _run() -> void:
 	var s1 := _stock(SOLD)
 	var r1 := float(_board(ch, _town(), SOLD).get("index_ratio", 0.0))
 	var want := float(sold * ValleyTradeFlow.units_of(SOLD))
-	_ok("TF1", sold >= 3 and is_equal_approx(s1 - s0, want), "%d measures of cloth sold are in the town's own stock" % sold, "%.0f -> %.0f, wanted +%.0f; %s" % [s0, s1, want, p.v.session.trade_flow.last])
+	_ok("TF1", sold >= 12 and is_equal_approx(s1 - s0, want), "%d measures of cloth sold are in the town's own stock" % sold, "%.0f -> %.0f, wanted +%.0f; %s" % [s0, s1, want, p.v.session.trade_flow.last])
+
+	var news := ValleyEconomyNews.new(p.v.session)
+	var why := String((news.price_reasons(_town()).get(String(SOLD), {}) as Dictionary).get("cause", ""))
+	var other := 0
+	for s: Dictionary in ch.call(&"get_settlements"):
+		if int(s.id) != _town():
+			other = int(s.id)
+			break
+	var why_other := String((news.price_reasons(other).get(String(SOLD), {}) as Dictionary).get("cause", ""))
+	_ok("TF7", why.contains("you sold") and not why_other.contains("you sold"), "the board gives his own sale as the reason", "'%s'; elsewhere '%s'" % [why, why_other])
 
 	var t := int(ch.call(&"get_tick")) + 7 * 1440
 	twin.call(&"run_to_tick", t)

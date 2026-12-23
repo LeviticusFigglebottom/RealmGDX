@@ -6,8 +6,7 @@ extends RefCounted
 ## Chronicle's own player command (SIM_CONTRACT 20.2: buy, sell), in its journal like any deed: the town's stock moves,
 ## its price follows, and hunger eases where food was sold.
 ##
-## How much of the town's stock one measure is: data/ai/land.json market.chronicle_units, near a hundredth of what a town
-## of two thousand uses of that good in a month.
+## How much of the town's stock one measure is: data/ai/land.json market.chronicle_units.
 
 const OP_TRAVEL := 0            # Chronicle.submit's order: travel, buy, sell, pay, rest
 const OP_BUY := 1
@@ -16,11 +15,14 @@ const OP_SELL := 2
 const GOODS: Array[StringName] = [&"grain", &"meat_fish", &"timber", &"stone", &"iron", &"tools_weapons", &"cloth", &"luxury"]
 const SELL_MOST := 10000        # what one command may carry (players.cpp)
 const BUY_MOST := 1000
+const FELT_DAYS := 21           # how long the board names the player's trade as the reason
+const FELT_SHARE := 0.1         # of what the town wants of it: less is nobody's reason
 
 static var planted_deaf := false        # tests: the economy hears of no trade, as before
 
 var _session: WeakRef = null
 var _bound: WeakRef = null              # the surfaces it listens to (a load brings new ones)
+var _moved: Dictionary = {}             # "<settlement>|<good>" -> [units sold less units bought, day of the last]; not saved
 var last: Dictionary = {}               # the last trade sent: {slot, op, good, units, settlement, ok}
 
 
@@ -74,4 +76,25 @@ func send(slot: int, sold: bool, good: StringName, qty: int, sid: int) -> bool:
 	var units := mini(qty * units_of(good), SELL_MOST if sold else BUY_MOST)
 	var r: Dictionary = qd.call(&"submit_command_for_slot", ch, slot, OP_SELL if sold else OP_BUY, PackedInt64Array([sid, g, units, 0]), ql)
 	last = {"slot": slot, "op": "sell" if sold else "buy", "good": String(good), "units": units, "settlement": sid, "ok": bool(r.get("ok", false))}
+	if bool(last.ok):
+		var k := "%d|%s" % [sid, good]
+		_moved[k] = [int((_moved.get(k, [0, 0]) as Array)[0]) + (units if sold else -units), _day(ch)]
 	return bool(last.ok)
+
+
+static func _day(ch: Object) -> int:
+	@warning_ignore("integer_division")
+	return int(ch.call(&"get_tick")) / 1440
+
+
+## Why the price of `good` moved by `pct` percent in `sid`, when it is the player's own trade ("" when it is not).
+## `demand`: what the town wants of it (the board's row).
+func cause(sid: int, good: String, pct: float, demand: float) -> String:
+	var m: Array = _moved.get("%d|%s" % [sid, good], [])
+	var s: Object = _session.get_ref()
+	if m.is_empty() or s == null or _day(s.get(&"chronicle")) - int(m[1]) > FELT_DAYS or absf(float(m[0])) < demand * FELT_SHARE:
+		return ""
+	var words: Dictionary = ValleyLand.cfg("market").get("own_trade", {})
+	if pct < 0.0 and int(m[0]) > 0:
+		return String(words.get("sold", ""))
+	return String(words.get("bought", "")) if pct > 0.0 and int(m[0]) < 0 else ""

@@ -243,6 +243,9 @@ func price_reasons(settlement_id: int) -> Dictionary:
 			if not cause_cache.has(shock):
 				cause_cache[shock] = event_body(shock)
 			cause = cause_line(band, String(cause_cache[shock]))
+		if session.trade_flow != null and absf(pct) >= STEADY_PCT:      # cloud W: his own trade is the nearer reason
+			var own := session.trade_flow.cause(settlement_id, tid, pct, float(g.get("demand", 0.0)))
+			cause = own if own != "" else cause
 		out[tid] = {
 			"trend_pct": pct,
 			"trend_arrow": trend_arrow(pct),
