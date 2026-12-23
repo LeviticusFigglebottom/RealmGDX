@@ -138,8 +138,10 @@ SUMMARY test_site_moments: 3 passed, 0 failed
 
 Kept short as in 1223_113102: dungeon_play with `--seeds 2`, build and entrance in parts at their own seeds. "The site save suites": no suite of that name exists; test_save_released_formats and test_save_memory run in their place.
 
-**The two reds of the first part**, read from the code; both run a second time (again_*; mine MO4 is red again, the same line):
+**The two reds of the first part**, read from the code; both run a second time (again_*; mine MO4 is red again, the same line; siege_tunnel MO8 likewise):
 - mine MO4, new since 92923f95 (10 of 10 there): from within, the nearest use is a trap ("Make it safe") and never "m|dig", in any of the eight steps along the heap, so there are no pulls. The 1.5 m given to `dig` in nearest_use does not outweigh that trap here.
 - siege_tunnel MO8: the written tags are right (["begun:0"]), so the other half of the check is false: way 0 did not fall within the test's 3.0 s after the second player began it. The mine passes the same check.
+
+**First part done: 10 of the 12 kinds green;** red are mine (MO4) and siege_tunnel (MO8), as above. smugglers_cove, red for MO7 earlier, is green. Plant harsh: MO3 red as asked (its MO4 is the red that stands without a plant too).
 
 
