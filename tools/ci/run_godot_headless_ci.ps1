@@ -352,6 +352,20 @@ $godotSuites = @(
     # granary's own lights go out with its mesh (dim when scorched), a control building's unchanged.
     @{ Name = "test_ws5c_one_purse"; Script = "res://scenes/valley/tests/test_ws5c_one_purse.gd" },
     @{ Name = "test_ws5c_granary_lights"; Script = "res://scenes/valley/tests/test_ws5c_granary_lights.gd" },
+    # The body (motion): swimming and getting out, ladders and ledges, standing at ease, drawing and putting away, arms clear of gear.
+    @{ Name = "test_dodge_feet"; Script = "res://actors/player/tests/test_dodge_feet.gd" },
+    @{ Name = "test_hero_framing"; Script = "res://actors/player/tests/test_hero_framing.gd" },
+    @{ Name = "test_hero_way"; Script = "res://actors/player/tests/test_hero_way.gd" },
+    @{ Name = "test_ledge"; Script = "res://actors/player/tests/test_ledge.gd" },
+    @{ Name = "test_line_climb"; Script = "res://actors/player/tests/test_line_climb.gd" },
+    @{ Name = "test_rock_climb"; Script = "res://actors/player/tests/test_rock_climb.gd" },
+    @{ Name = "test_shove_jump"; Script = "res://actors/player/tests/test_shove_jump.gd" },
+    @{ Name = "test_swim_pose"; Script = "res://surfaces/tests/test_swim_pose.gd" },
+    @{ Name = "test_climb_out"; Script = "res://surfaces/tests/test_climb_out.gd" },
+    @{ Name = "test_leap_out"; Script = "res://surfaces/tests/test_leap_out.gd" },
+    @{ Name = "test_at_ease"; Script = "res://rig/tests/test_at_ease.gd" },
+    @{ Name = "test_skirts"; Script = "res://rig/figure/tests/test_skirts.gd" },
+    @{ Name = "test_arm_clear"; Script = "res://rig/tests/test_arm_clear.gd" },
     # prod-mount: the horse's ride on made-up ground (gaits, stamina, turn rate vs speed, slopes, water, road, calling,
     # tick cost); and in the valley: Harrow's Stable, buying with the one purse or earning her, mount/ride/dismount,
     # people and deer reacting, no fighting from the saddle, the whistle, stabling, save -> Continue, perf, orphans.
