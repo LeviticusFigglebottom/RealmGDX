@@ -130,3 +130,19 @@ goes in the same fight at the same den. One run each, so the few points between 
   coming..."). The two other runs were played before the driver asked for the card.
 - The Provinces keep their promise but for "work for any sword": in three days the board offers wolves, a quarrel and debts, and nothing for the war.
 - Slips: "Morning. If it is still morning" at 20:13 (mended since); "There's war on the wind" when it has already come.
+
+# Pass 4: everything joined, `claude/cloud-pr-all` 242358f46
+
+## The night again, with the wolves' bite by world
+
+The same trail, 20:00 to 23:30, seed 11, one run each.
+
+| | Dark Age | The Old Empire |
+|---|---|---|
+| Health lost | **54** | **32** |
+| Blows that landed, mean blow | 4, 13.6 each | 4, 8.0 each |
+| Lowest health; beaten down | 46; no | 68; no |
+| Strangers and scenes | wolves on a kill | a carter |
+
+The dark age's dark now bites: the same wolves at nearly the same minutes, each blow about 1.7 times as heavy. It still bites at one place only, the wolf den. Off it nothing
+touched him in either world.
