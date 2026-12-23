@@ -253,7 +253,9 @@ func _journey_town() -> void:
 	var moved := false
 	var acts := {}
 	var saved := false
-	while days < 8 and _vs().is_besieged() and int(_pol().get("wars", 0)) > 0:
+	# Eight days he fights; every won day undoes a day of their work, so a stout defence can hold them off for longer than that
+	# (2026-12-23: 81 in a hundred after the eighth). Then he leaves the walls to themselves, and it has to end.
+	while days < 16 and _vs().is_besieged() and int(_pol().get("wars", 0)) > 0:
 		if not await _lines():
 			break
 		if days == 0:
