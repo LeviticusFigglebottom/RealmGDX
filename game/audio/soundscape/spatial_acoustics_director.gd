@@ -179,6 +179,8 @@ var suppress_procedural_audio_in_live_play: bool = false:
 		suppress_procedural_audio_in_live_play = v
 		if v:
 			_silence_procedural_players()
+		elif _initialized and _bed_active_idx < _bed_players.size() and is_instance_valid(_bed_players[_bed_active_idx]) and _bed_players[_bed_active_idx].stream == null:
+			_switch_biome_bed(_current_bed_family)       # the bed that was not made while nobody would have heard it
 
 var _synth: BiomeSoundscapeSynth = null
 var _sound_bank: SoundBank = null
@@ -875,7 +877,8 @@ func _switch_biome_bed(bed_family: StringName) -> void:
 		soundscape_seed,
 		prefer_procedural,
 		override_asset_dir,
-		allow_studio_aliases
+		allow_studio_aliases,
+		suppress_procedural_audio_in_live_play
 	)
 	var st := res.get("stream", null) as AudioStream
 	var src := String(res.get("source", "procedural"))
@@ -906,7 +909,8 @@ func _set_overlay_target(layer_id: StringName, target_gain: float) -> void:
 				soundscape_seed,
 				prefer_procedural,
 				override_asset_dir,
-				allow_studio_aliases
+				allow_studio_aliases,
+				suppress_procedural_audio_in_live_play
 			)
 			_overlay_sources[layer_id] = String(res.get("source", "procedural"))
 			p.stream = res.get("stream", null) as AudioStream

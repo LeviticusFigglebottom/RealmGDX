@@ -86,6 +86,7 @@
     "block_cost": "blocked_damage x 0.9 x shield.stability x stance.block_stamina x mode.stamina_mult",
     "pass_through": "(1 - block_eff) + mode.chip_through",
     "weapon_block_eff": "weapons.json block_eff; two-handed weapons +0.05",
+    "weapon_stability": 1.35,
     "guard_break": {
       "when": [
         "block_cost > current stamina",

@@ -84,7 +84,7 @@ static func besieged(session: Object) -> bool:
 	var m := marks(session)
 	if m == null:
 		return false
-	var ts: Dictionary = m.call(&"town_state", _sid(session), KIND)   # signal_fit: ok TownMarks is the PC lane\'s, looked for by its class
+	var ts: Dictionary = m.call(&"town_state", _sid(session), KIND)   # signal_fit: ok TownMarks is another lane's class, looked up by name: without it marks() is null and this never runs
 	return not ts.is_empty() and String((ts.get("data", {}) as Dictionary).get("by", "")) != BY
 
 
@@ -221,11 +221,11 @@ func _mark(s: Object) -> void:
 	var data := {"by": BY, "besieger_realm": int(st.siege.get("besieger_realm", 0)), "since_tick": int(st.siege.get("since_tick", 0))} if on else {}
 	var day := int(st.siege.get("since_tick", 0)) / 1440 if on else 0
 	if on and _own(s):
-		m.call(&"set_town", _sid(s), KIND, true, day, data)   # signal_fit: ok TownMarks is the PC lane\'s, looked for by its class
+		m.call(&"set_town", _sid(s), KIND, true, day, data)   # signal_fit: ok TownMarks is another lane's class, looked up by name: without it marks() is null and this never runs
 	elif not on:
-		var ts: Dictionary = m.call(&"town_state", _sid(s), KIND)   # signal_fit: ok TownMarks is the PC lane\'s, looked for by its class
+		var ts: Dictionary = m.call(&"town_state", _sid(s), KIND)   # signal_fit: ok TownMarks is another lane's class, looked up by name: without it marks() is null and this never runs
 		if not ts.is_empty() and String((ts.get("data", {}) as Dictionary).get("by", "")) == BY:
-			m.call(&"set_town", _sid(s), KIND, false)   # signal_fit: ok TownMarks is the PC lane\'s, looked for by its class
+			m.call(&"set_town", _sid(s), KIND, false)   # signal_fit: ok TownMarks is another lane's class, looked up by name: without it marks() is null and this never runs
 
 
 func _holder() -> StandIns:

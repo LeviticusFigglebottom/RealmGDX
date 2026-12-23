@@ -11,6 +11,9 @@ extends SceneTree
 ##   WATER    shallow water slows her to a wade; deep water is refused
 ##   ROAD     a road bed adds the road bonus
 ##   CALL     called from 60 m over rolling ground she comes within call_arrive_m in under 15 s, round a cliff in the way
+##   COME     whistled from 6, 15 and 40 m, from ahead, behind and both sides, he standing or walking: no part of her comes nearer
+##            than NEAR_M to him, she ends within reach for E, looking roughly his way (come from before him: facing him), without circling; between two walls, on a
+##            bank with deep water at both sides and on a steep path she stops before him. Planted: the arrival of before runs into him
 ##   PERF     a tick costs well under 0.1 ms
 ##   BEATS    (mount-b) hoofbeats fall on the gait's own beats (walk 4, trot 2, canter 3, gallop 4 a stride), each
 ##            in the frame it is drawn in: the first beat of a stride on the swap to the `_a` frame
@@ -19,6 +22,7 @@ extends SceneTree
 ## Exit code = failures. Run: godot --headless --path game --script res://mounts/tests/test_horse_ride.gd
 
 const DT := 1.0 / 60.0
+const NEAR_M := 0.36                 # m between her side and his
 
 var _passed := 0
 var _failed := 0
@@ -31,6 +35,8 @@ class Ground extends HorseTerrain:
 		match kind:
 			"hill20":
 				return maxf(0.0, (x - 10.0) * tan(deg_to_rad(20.0)))
+			"ridge":
+				return -maxf(0.0, absf(x) - 0.7) * tan(deg_to_rad(50.0))
 			"cliff50":
 				return maxf(0.0, (x - 10.0) * tan(deg_to_rad(50.0)))
 			"drop":
@@ -43,6 +49,8 @@ class Ground extends HorseTerrain:
 		return 0.0
 
 	func water_y(p: Vector3) -> float:
+		if kind == "bank":
+			return 1.6 if absf(p.x) > 0.9 else -INF
 		if kind == "water":
 			if p.x > 10.0 and p.x < 30.0:
 				return 0.5
@@ -179,6 +187,90 @@ func _gate_solid() -> void:
 	hs.queue_free()
 
 
+## One whistle. {near: m between them at the least, reach: m to her body's line when she has come, t: s, turned: degrees between
+## his look and hers, round: how far she turned in all (turns), solid ends...}
+func _come(kind: String, from: Vector3, faces: float, walks: float, old := false, walls := false) -> Dictionary:
+	var hb := _horse(kind)
+	var him := Node3D.new()
+	root.add_child(him)
+	var bodies: Array[Node] = []
+	if walls:
+		for x: float in [-0.95, 0.95]:
+			bodies.append(_wall(Vector3(x, 0.8, 0.0), Vector3(0.2, 1.6, 30.0)))
+		await physics_frame
+		await physics_frame
+	hb.place(from, faces)
+	var got := {near = INF, t = 0.0, round = 0.0}
+	if old:
+		hb.mode = &"idle"
+	else:
+		hb.call_to(Vector3.ZERO, him)
+	var coasts := false
+	var usec := 0
+	while float(got.t) < 40.0:
+		him.global_position.z += walks * DT
+		var yaw := hb.heading
+		if old:                                              # as she came before 12-22: at his middle, and let go 3 m from it
+			var to := him.global_position - hb.global_position
+			coasts = coasts or to.length() <= 3.0
+			hb._step(Vector3.ZERO if coasts else to.normalized(), false, false, DT, true)
+		else:
+			var u := Time.get_ticks_usec()
+			hb.tick(DT)
+			usec = maxi(usec, Time.get_ticks_usec() - u)
+		got.t = float(got.t) + DT
+		got.round = float(got.round) + absf(wrapf(hb.heading - yaw, -PI, PI)) / TAU
+		got.near = minf(float(got.near), HorseComes.off(him.global_position, hb.global_position, hb.heading) - 0.3 - RigActor.RADIUS)
+		if OS.has_environment("MOUNT_TRACE") and int(float(got.t) / DT) % 20 == 0:
+			print("      t %.1f p %s yaw %.0f v %.2f off %.2f way %d %s" % [got.t, hb.global_position.snappedf(0.01), rad_to_deg(hb.heading), hb.speed, got.near, hb.comes._way.size() - hb.comes._at if hb.comes != null else -1, hb.refusal])
+		if (coasts and hb.speed < 0.01) if old else hb.mode == &"idle":
+			break
+	got.reach = ValleyMounts._reach(him.global_position, hb)
+	got.turned = absf(rad_to_deg(wrapf(hb.heading - him.rotation.y, -PI, PI)))
+	got.usec = usec
+	him.free()
+	hb.free()
+	for b in bodies:
+		b.free()
+	return got
+
+
+func _wall(at: Vector3, size: Vector3) -> StaticBody3D:
+	var b := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = size
+	cs.shape = sh
+	b.add_child(cs)
+	root.add_child(b)
+	b.global_position = at
+	return b
+
+
+func _gate_come() -> void:
+	var reach := MountData.rf("mount_reach_m", 2.4)
+	var ways := {"ahead": Vector3(0, 0, 1), "behind": Vector3(0, 0, -1), "his left": Vector3(1, 0, 0), "his right": Vector3(-1, 0, 0)}
+	var usec := 0
+	for walks: float in [0.0, RigActor.WALK]:
+		for m: float in [6.0, 15.0, 40.0]:
+			for w: String in ways:
+				if OS.has_environment("MOUNT_TRACE"):
+					print("== %.0f %s %.1f" % [m, w, walks])
+				var from: Vector3 = (ways[w] as Vector3) * m
+				var r := await _come("flat", from, atan2(-from.x, -from.z) if m > 10.0 else 1.1, walks)
+				usec = maxi(usec, int(r.usec))
+				_ok("COME", "%.0f m from %s, he %s" % [m, w, "walks on" if walks > 0.0 else "stands"], float(r.near) >= NEAR_M and float(r.reach) <= reach - 0.4 and float(r.t) < 38.0
+					and (float(r.turned) > 145.0 if w == "ahead" and walks == 0.0 else float(r.turned) < 35.0) and (float(r.t) < 10.0 or walks > 0.0 or m > 15.0) and float(r.round) < 1.8, "%.2f m between them at the least, ends %.2f m from him (E reaches %.1f), %.0f degrees off his look, %.1f turns, %.1f s" % [r.near, r.reach, reach, r.turned, r.round, r.t])
+	for c: Array in [["flat", true, "between two walls"], ["bank", false, "on a bank with deep water at both sides"], ["ridge", false, "on a ridge"]]:
+		for z: float in [12.0, -12.0]:
+			var r := await _come(c[0], Vector3(0, 0, z), PI if z > 0.0 else 0.0, 0.0, false, c[1])
+			_ok("COME", "%s, from %s: she stops before him" % [c[2], "ahead" if z > 0.0 else "behind"], float(r.near) >= NEAR_M and float(r.near) < 1.2 and float(r.reach) <= reach and float(r.t) < 20.0,
+				"%.2f m between them, E needs %.2f, %.1f s" % [r.near, r.reach, r.t])
+	var was := await _come("flat", Vector3(0, 0, 15.0), PI, 0.0, true)
+	_ok("COME", "planted: as she came before, she runs into him", float(was.near) < 0.0, "%.2f m" % was.near)
+	print("      the dearest tick of a whistle %d us" % usec)
+
+
 func _settle(hs: HorseBody, n: int) -> void:
 	for _i in n:
 		hs.tick(DT)
@@ -192,6 +284,10 @@ func _drive(hb: HorseBody, secs: float, dir: Vector3, sprint := false, collect :
 
 func _run() -> void:
 	print("== prod-mount: the horse's ride ==")
+	if OS.has_environment("COME_ONLY"):
+		await _gate_come()
+		quit(_failed)
+		return
 	var X := Vector3(1, 0, 0)
 	# ---- GAIT
 	var hb := _horse("flat")
@@ -349,7 +445,11 @@ func _run() -> void:
 		"%.1f s, %.2f m off, refusals %s" % [t, dist, str(hb.refusals)])
 	_ok("CALL", "she went round the cliff block, never up it", highest_step < 1.0, "largest rise in a tick %.2f m" % highest_step)
 
+	hb.queue_free()
+	await _gate_come()
+
 	# ---- PERF
+	hb = _horse("rolling")
 	var t0 := Time.get_ticks_usec()
 	hb.mode = &"idle"
 	for _i in 2000:

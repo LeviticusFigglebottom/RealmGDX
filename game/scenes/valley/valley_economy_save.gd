@@ -182,7 +182,7 @@ class PlayerAdapter extends RefCounted:
 	func load_shared_dict(d: Variant) -> Dictionary:
 		if not (d is Dictionary):
 			return {"ok": false, "error": "valley_player shared section is not a Dictionary"}
-		for k: String in ["road_encounters_state", "wilderness_sites_state", "activity_stations_state", "caravans_state"]:
+		for k: String in ["road_encounters_state", "wilderness_sites_state", "activity_stations_state", "caravans_state", "clock"]:
 			if (d as Dictionary).has(k) and not ((d as Dictionary)[k] is Dictionary):
 				return {"ok": false, "error": "valley_player.%s is not a Dictionary" % k}
 		_shared = (d as Dictionary).duplicate(true)
@@ -236,23 +236,6 @@ static func make_player_slot(pos: Vector3, yaw: float, hamlet_idx: int, in_dunge
 	}
 
 
-## The hero's wounds in his record (`hp_permille`, of his full health, 1..1000): a load gives back the man who was saved;
-## without it F5 and F9 healed him whole (QA, the playtest audit). A share and not points, so a perk that raises his full
-## health before or after the load changes nothing. A man down is not written: the defeat's hours end before any save.
-static func put_health(rec: Dictionary, vitals: Variant) -> void:
-	if not (vitals is Object) or float((vitals as Object).get(&"max_hp")) <= 0.0 or float((vitals as Object).get(&"hp")) <= 0.0:
-		return
-	rec["hp_permille"] = clampi(roundi(float((vitals as Object).get(&"hp")) * 1000.0 / float((vitals as Object).get(&"max_hp"))), 1, 1000)
-
-
-## Puts the record's wounds on the body; false (and a whole man) when the record has none: every older journey.
-static func take_health(rec: Dictionary, vitals: Variant) -> bool:
-	if not rec.has("hp_permille") or not (vitals is Object):
-		return false
-	(vitals as Object).set(&"hp", float((vitals as Object).get(&"max_hp")) * clampf(float(rec["hp_permille"]) / 1000.0, 0.001, 1.0))
-	return true
-
-
 ## A player record of any schema as today's (a copy; a record of today's schema comes back as it is). Schema 1 kept
 ## the dungeon at x = 1400: a position there moves to the same place in the dungeon where it stands now, in whole
 ## millimetres, so the record stays exact.
@@ -280,6 +263,19 @@ static func player_yaw(d: Dictionary) -> float:
 	return float(d.get("yaw_mrad", 0)) / 1000.0
 
 
+## What is left of him (optional `vitals`; a record without it wakes him whole, as before it): hundredths, and `down` when
+## he lay beaten. A load gives back what the save held, never more (QA AUDIT_PLAYTEST_2).
+static func make_vitals(v: Vitals, down: bool) -> Dictionary:
+	return {"hp_c": roundi(v.hp * 100.0), "stamina_c": roundi(v.stamina * 100.0), "down": down or v.hp <= 0.0}
+
+
+## Puts `d` (a record's `vitals`) into `v`. Who was saved lying beaten is up as after a fall: `up_frac` of his health.
+static func restore_vitals(d: Dictionary, v: Vitals, up_frac: float) -> void:
+	var hp := float(d.get("hp_c", v.max_hp * 100.0)) / 100.0
+	v.hp = v.max_hp * up_frac if bool(d.get("down", false)) else clampf(hp, 0.01, v.max_hp)
+	v.stamina = clampf(float(d.get("stamina_c", v.max_stamina * 100.0)) / 100.0, 0.0, v.max_stamina)
+
+
 static func _is_whole(v: Variant) -> bool:
 	return (v is int) or (v is float and is_finite(float(v)) and float(v) == floorf(float(v)))
 
@@ -295,8 +291,6 @@ static func validate_player_slot(d: Dictionary) -> String:
 		return "yaw_mrad must be a whole number"
 	if not _is_whole(d.get("hamlet_idx", 0)):
 		return "hamlet_idx must be a whole number"
-	if d.has("hp_permille") and (not _is_whole(d["hp_permille"]) or int(d["hp_permille"]) < 1 or int(d["hp_permille"]) > 1000):
-		return "hp_permille must be a whole number from 1 to 1000"
 	if d.has("in_dungeon") and not (d["in_dungeon"] is bool):
 		return "in_dungeon must be a bool"
 	if d.has("frame") and not (d["frame"] is String and String(d["frame"]) in ["valley", "country"]):
@@ -304,6 +298,10 @@ static func validate_player_slot(d: Dictionary) -> String:
 	var mouth_err := SettlementEntrances.validate_save(d.get("mouth"))    # optional (ENTRANCES.md): the mouth gone in by
 	if mouth_err != "":
 		return mouth_err
+	var vit: Variant = d.get("vitals", {})
+	if not (vit is Dictionary) or not _is_whole((vit as Dictionary).get("hp_c", 0)) or not _is_whole((vit as Dictionary).get("stamina_c", 0)) \
+			or not ((vit as Dictionary).get("down", false) is bool):
+		return "vitals must hold whole hp_c and stamina_c, and down as a bool"
 	var lo: Variant = d.get("loadout", {})
 	if not (lo is Dictionary):
 		return "loadout must be a Dictionary"

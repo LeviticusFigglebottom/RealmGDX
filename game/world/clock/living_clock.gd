@@ -206,6 +206,26 @@ func begin_journey(start_hour: float = DEFAULT_JOURNEY_START_HOUR) -> Dictionary
 	return {"ok": true, "moved": true, "tick": _known_tick, "from_tick": t0, "usec": usec}
 
 
+## The Chronicle is saved on its last whole step; the sky has run on since. Both go into the save (hundredths of a minute),
+## so that a journey saved at 18:41 comes back at 18:41 (QA AUDIT_PLAYTEST_2). {} while an authored hour holds the sky.
+func minutes_to_save() -> Dictionary:
+	if rig == null or not is_instance_valid(rig) or rig.is_clock_held():
+		return {}
+	return {"sky_c": roundi(rig.get_hour() * 6000.0), "ahead_c": roundi((_pending_minutes + maxf(0.0, rig.get_run_minutes() - _last_run_minutes)) * 100.0)}
+
+
+## Puts back what `minutes_to_save` gave, after the Chronicle was loaded. A save without it stands at the Chronicle's minute.
+func restore_minutes(d: Dictionary) -> void:
+	if rig == null or not is_instance_valid(rig) or rig.is_clock_held() or not (d.get("sky_c") is float or d.get("sky_c") is int):
+		return
+	_known_tick = _tick()
+	_event_cursor = _event_count()
+	_last_run_minutes = rig.get_run_minutes()
+	_pending_minutes = clampf(float(d.get("ahead_c", 0)) / 100.0, 0.0, float(step_minutes))
+	rig.set_hour(clampf(float(d["sky_c"]) / 6000.0, 0.0, 23.9999), false)
+	rig.acknowledge_tick(_known_tick)
+
+
 # ------------------------------------------------------------------------------ the clock
 
 ## One frame of the clock: at most ONE of (a queued refresh job, a Chronicle step). Returns what it did.
@@ -433,6 +453,13 @@ func _run_job(job: StringName) -> void:
 var _quest_places: Array[int] = []      # places whose quests the day's job has still to word
 var _quest_ctx := {}
 const QUESTS_FRAME_USEC := 4000
+
+## The quests of every place brought up to the present minute, in the day's small shares from the next frame on (a round
+## already under way begins again).
+func refresh_quests() -> void:
+	_quest_places.clear()
+	_queue(&"quests")
+
 
 ## The day's quests, a few places a frame: the realm's 700 worded at once were a frame of 2 s and more every morning.
 func _sync_quests() -> void:

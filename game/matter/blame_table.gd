@@ -71,7 +71,7 @@ func census(hist: PackedInt32Array) -> void:
 	for s: int in slots.keys():
 		var r: Dictionary = slots[s]
 		r.live_cells = hist[s] if s < hist.size() else 0
-		if r.live_cells == 0 and not r.pinned and not r.fresh:
+		if float(r.live_cells) == 0 and not bool(r.pinned) and not bool(r.fresh):
 			slots.erase(s)
 			_dirty[s] = true
 		else:
@@ -103,7 +103,7 @@ func _evict() -> int:
 	if best < 0:
 		best = FIRST            # everything pinned: steal the first (logged)
 		push_warning("BlameTable: every slot pinned; stealing slot 1")
-	if sim != null:
+	if is_instance_valid(sim):
 		sim.remap_blame(best, LOST)
 	slots.erase(best)
 	evictions += 1

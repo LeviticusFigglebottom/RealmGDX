@@ -443,49 +443,88 @@ func _saddle(lv: LivingValley) -> void:
 		await _press_interact()
 	await _frames(20)
 	_ok("SADDLE", "interact puts the rider in the saddle", vm.is_mounted(slot))
-	# Walk her out west along the gate's line, then gallop east at the straw man through the gate: a couched lance.
+	# A man stands in the lane, out before the gate (the yard's own straw man is fenced in: nobody can ride at him). Walk her out
+	# west, then gallop back at him: a couched lance.
+	var man_x := dpos.x - 12.0
+	var man := _spawn_man(lv, "lane_man", man_x, lane_z)
+	_ok("SADDLE", "a man stands in the lane", not man.is_empty())
+	dpos = man["pos"]
+	_man = man
 	Input.action_press(&"move_forward")
 	t = 0.0
-	while t < 20.0 and hb.global_position.x > dpos.x - 34.0:
+	while t < 40.0 and hb.global_position.x > dpos.x - 32.0:
 		_look(lv, Vector2(hb.global_position.x - 8.0, lane_z) - Vector2(hb.global_position.x, hb.global_position.z))
 		await _seconds(0.1)
 		t += 0.1
 	var st0 := hb.stamina
+	if OS.get_environment("N_WATER_VIEW") == "fp":
+		lv.player_ctrl.set_view(&"fp")                # the same ride seen by the rider himself
 	Input.action_press(&"sprint")
 	var charges0 := vs.charges
 	var strikes0 := vs.strikes
 	t = 0.0
 	var peak := 0.0
+	var a_touch := INF
+	var measure := func(_slot: int, _res: Dictionary) -> void:
+		var row := {"feet": _man["pos"], "radius": 0.45, "height": 1.7, "node": _man.get("actor")}
+		_touch = float(MeleeContact.blade_gap(lv.player_actor.weapon_segment(), row, MeleeContact.boxes_of(row))[0])
+	vs.struck.connect(measure)
 	while t < 20.0 and vs.strikes == strikes0:
-		_look(lv, Vector2(hb.global_position.x + 8.0, lane_z) - Vector2(hb.global_position.x, hb.global_position.z))
+		dpos = man["pos"]
+		# Past him a metre off, on his right hand.
+		var aim := Vector2(dpos.x + 3.0, dpos.z - 0.85)
+		_look(lv, aim - Vector2(hb.global_position.x, hb.global_position.z))
 		await _seconds(0.05)
 		t += 0.05
 		peak = maxf(peak, hb.speed)
 		var to := Vector2(dpos.x - hb.global_position.x, dpos.z - hb.global_position.z)
 		if _film_name == "" and to.length() < 14.0:
 			_film_at(dpos, "lance")
-		if to.length() < MountGear.rule("lance_reach_m", 3.6) + 0.2 and to.x > 0.6:
+		if to.length() < 9.0 or int(t * 20.0) % 8 == 0:
+			_trace(lv, hb, "charge")
+		if to.length() < 5.5 and to.x > 0.6:
 			Input.action_press(&"attack")
 			await _frames(2)
 			Input.action_release(&"attack")
 			await _frames(1)
 	_release_keys()
 	await _frames(4)
+	a_touch = _touch
 	print("    (charge: peak %.1f m/s, run-up %.1f m)" % [peak, float(vs.run_up.get(slot, 0.0))])
-	_ok("SADDLE", "a gallop's run-up with the spear couches a lance that strikes the straw man", vs.charges > charges0 and String(vs.last_strike.get("kind", "")) == "lance"
+	_ok("SADDLE", "a gallop's run-up with the spear couches a lance that strikes him", vs.charges > charges0 and String(vs.last_strike.get("kind", "")) == "lance"
 		and bool(vs.last_strike.get("hit", false)) and float(vs.last_strike.get("damage_mult", 0.0)) > 1.5, str(vs.last_strike))
+	_ok("SADDLE", "its point is in him when it strikes", a_touch < 0.12, "%.2f m from his body" % a_touch)
 	_ok("SADDLE", "the charge costs her stamina; the rider stays up", hb.stamina < st0 and vm.is_mounted(slot), "%.1f -> %.1f" % [st0, hb.stamina])
 	var lance_dmg := float(vs.last_strike.get("damage", 0.0))
 	# Turn her to the straw man at a walk and strike: a swing from the saddle, with the spear and with a sword.
 	await _seconds(1.5)
 	_film_at(dpos, "")
-	for arch: String in ["ash_spear", "arming_sword"]:
-		await _lend(lv, arch)
-		var hit_swing := await _cut_from_the_saddle(lv, vs, hb, dpos)
+	# For the cuts another man, on open ground: she passes him close by on either side (the smithy fills the lane by now).
+	var open := Vector2.INF
+	var near := Vector2(dpos.x, dpos.z)
+	for k in 700:
+		var at := near + Vector2.from_angle(k * 2.4) * (8.0 + sqrt(float(k)) * 2.2)
+		if absf(float(lv.world.ground_y_at(at.x - 7.0, at.y)) - float(lv.world.ground_y_at(at.x + 7.0, at.y))) < 1.2 and _in_the_lane(lv, at.x, at.y) == "":
+			open = at
+			break
+	_ok("SADDLE", "there is open ground to ride by a man on", open != Vector2.INF, "%s, he fell at %s" % [open, near])
+	if open == Vector2.INF:
+		return
+	_man = _spawn_man(lv, "field_man", open.x, open.y)
+	_lane_z = open.y
+	lv.world.teleport_player(lv.player_actor, Vector3(open.x - 9.0, float(lv.world.ground_y_at(open.x - 9.0, open.y)), open.y))
+	hb.place(Vector3(open.x - 9.0, 0.0, open.y), PI * 0.5)
+	dpos = _man["pos"]
+	await _seconds(1.0)
+	for row: Array in [["ash_spear", -1.0], ["arming_sword", -1.0], ["arming_sword", 1.0]]:
+		await _lend(lv, row[0])
+		_touch = INF
+		var hit_swing := await _cut_from_the_saddle(lv, vs, hb, dpos, row[1])
 		var held := String(vs.last_strike.get("weapon_id", ""))
-		_ok("SADDLE", "at a walk the attack key swings the %s at the straw man from the saddle" % arch, hit_swing and String(vs.last_strike.get("kind", "")) == "swing"
-			and held.begins_with("wpn.polearm." if arch == "ash_spear" else "wpn.blade.")
+		_ok("SADDLE", "riding by, the attack key strikes him with the %s, the rider's %s" % [row[0], "right" if float(row[1]) < 0.0 else "left"], hit_swing and String(vs.last_strike.get("kind", "")) == "swing"
+			and held.begins_with("wpn.polearm." if row[0] == "ash_spear" else "wpn.blade.")
 			and float(vs.last_strike.get("damage", 0.0)) > 0.0 and float(vs.last_strike.get("damage", 0.0)) < lance_dmg, str(vs.last_strike) + " lance=%.1f" % lance_dmg)
+		_ok("SADDLE", "and the steel is in him", _touch < 0.30, "%.2f m from his body" % _touch)
 	await _seconds(1.0)
 	# GEARSAVE.
 	lv = await _save_and_continue()
@@ -496,7 +535,7 @@ func _saddle(lv: LivingValley) -> void:
 		str(vs.capture_slot(slot)) if vs != null else "")
 
 
-## With a window and N_WATER_FILM=<dir>: a camera beside the straw man saves every third frame while he rides at it.
+## N_WATER_VIEW=fp: what the rider sees instead. With a window and N_WATER_FILM=<dir>: a camera beside the straw man saves every third frame while he rides at it.
 var _film: SubViewport = null
 var _film_name := ""
 var _film_n := 0
@@ -519,35 +558,94 @@ func _film_at(dpos: Vector3, name: String) -> void:
 		cam.current = true
 		process_frame.connect(func() -> void:
 			if _film_name != "" and Engine.get_process_frames() % 3 == 0:
-				_film.get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [dir, _film_name, _film_n], 0.9)
+				(root if OS.get_environment("N_WATER_VIEW") == "fp" else _film).get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [dir, _film_name, _film_n], 0.9)
 				_film_n += 1)
 	_film_name = name
 	_film_n = 0
 	_film.render_target_update_mode = SubViewport.UPDATE_ALWAYS if name != "" else SubViewport.UPDATE_DISABLED
 
 
-func _cut_from_the_saddle(lv: LivingValley, vs: ValleySaddle, hb: HorseBody, dpos: Vector3) -> bool:
+var _lane_z := 0.0
+var _man := {}                     # the man in the lane
+var _t := 0.0                     # (members: a lambda has only copies of its function's own)
+var _hit := false
+var _touch := INF                 # how far the steel was from the straw man as the last blow was told
+
+
+## Rides by the straw man with him on the rider's `side` (- right, + left) and strikes as he comes alongside; round again if she missed.
+func _cut_from_the_saddle(lv: LivingValley, vs: ValleySaddle, hb: HorseBody, dpos: Vector3, side: float) -> bool:
 	var strikes0 := vs.strikes
-	var hit := false
+	_hit = false
+	var him := Vector2(dpos.x, dpos.z)
+	_t = 0.0
 	Input.action_press(&"move_forward")
 	Input.action_press(&"crouch")      # collected: she walks
-	var t := 0.0
-	while t < 20.0 and not hit:
-		_look(lv, Vector2(dpos.x - hb.global_position.x, dpos.z - hb.global_position.z))
-		await _seconds(0.2)
-		t += 0.2
-		if _film_name == "" and hb.global_position.distance_to(dpos) < 4.5:
-			_film_at(dpos, String(lv.weapon_loadout.get_active_loadout().get("archetype", "cut")))
-		if Vector2(dpos.x - hb.global_position.x, dpos.z - hb.global_position.z).length() < 2.3:
-			Input.action_press(&"attack")
-			await _frames(2)
-			Input.action_release(&"attack")
-			await _seconds(0.7)
-			hit = bool(vs.last_strike.get("hit", false)) and vs.strikes > strikes0
+	var pass_by := false
+	while _t < 90.0 and not _hit:
+		var at := Vector2(hb.global_position.x, hb.global_position.z)
+		him = Vector2((_man["pos"] as Vector3).x, (_man["pos"] as Vector3).z)
+		var off := him - at
+		var way := off.normalized()
+		var ahead := off.dot(Vector2(sin(hb.heading), cos(hb.heading)))
+		# Out to six metres and a half from him, then to a place beside him, looked for anew at every step (with x east and z south his
+		# left hand is at (way.y, -way.x)).
+		if not pass_by:
+			pass_by = off.length() > 6.5 or (hb.refusal != &"" and off.length() > 4.0)
+			_look(lv, Vector2(him.x + (11.0 if at.x > him.x else -11.0), _lane_z) - at)       # (along the line that was found clear)
+		else:
+			_look(lv, him + Vector2(way.y, -way.x) * -side * 1.05 - at)
+			if ahead > 0.0 and off.length() < 2.4:
+				if _film_name == "":
+					_film_at(dpos, "%s_%s" % [String(lv.weapon_loadout.get_active_loadout().get("archetype", "cut")), "right" if side < 0.0 else "left"])
+				_trace(lv, hb, "cut")
+				Input.action_press(&"attack")
+				await _frames(2)
+				Input.action_release(&"attack")
+				for k in 12:
+					await _seconds(0.1)
+					_trace(lv, hb, "  ..")
+				_t += 1.2
+				_hit = bool(vs.last_strike.get("hit", false)) and vs.strikes > strikes0
+				pass_by = false
+		if int(_t * 10.0) % 10 == 0:
+			_trace(lv, hb, "pass" if pass_by else "out")
+		await _seconds(0.1)
+		_t += 0.1
 	_release_keys()
 	await _frames(4)
 	_film_at(dpos, "")
-	return hit
+	return _hit
+
+
+func _spawn_man(lv: LivingValley, id: String, x: float, z: float) -> Dictionary:
+	return lv.combat_encounters.spawn_battle_fighter({"id": id, "display_name": "", "kind": "bandit", "faction": "wild_highwaymen", "role": &"bandit", "gear_kit": &"outlaw",
+		"archetype": "falchion", "material_tier": "iron", "shield_kind": "", "armor_dr": 0.1, "impact_material": "flesh", "hp": 900.0, "poise": 900.0, "attack_damage": 0.1, "attack_poise": 0.1,
+		"windup_sec": 30.0, "active_sec": 0.15, "recover_sec": 0.6, "guard_break": false, "move_speed": 0.0, "hostile": false, "pos": lv.world.ground_point(x, z) if lv.world.has_method(&"ground_point") else Vector3(x, float(lv.world.ground_y_at(x, z)), z),
+		"patrol_points": [Vector3(x, float(lv.world.ground_y_at(x, z)), z)], "person_seed": 77, "loot_index": 0, "with_trail": false, "side": "b", "friendly": false, "brain_id": "bandit_skirmisher"})
+
+
+## What stands in the way of riding by a man at (x, z) on either side of him, seven metres each way; "" when nothing does.
+func _in_the_lane(lv: LivingValley, x: float, z: float) -> String:
+	var space := lv.get_world_3d().direct_space_state
+	for dz: float in [-1.6, -1.05, 0.0, 1.05, 1.6]:
+		var from := Vector3(x - 7.5, float(lv.world.ground_y_at(x - 7.5, z + dz)) + HorseBody.WALL_RAY_Y, z + dz)
+		var to := Vector3(x + 7.5, float(lv.world.ground_y_at(x + 7.5, z + dz)) + HorseBody.WALL_RAY_Y, z + dz)
+		for way: Array in [[from, to], [to, from]]:
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(way[0], way[1], 1))
+			if not hit.is_empty():
+				return "%s at %s" % [(hit.collider as Node).name, hit.position]
+	return ""
+
+
+## N_WATER_TRACE=1: where the man is from her (x + left, z + ahead), her speed, and what the rider's arm is doing.
+func _trace(lv: LivingValley, hb: HorseBody, what: String) -> void:
+	if OS.get_environment("N_WATER_TRACE") == "":
+		return
+	var a := lv.player_actor
+	var q := Basis(Vector3.UP, hb.heading).inverse() * ((_man["pos"] as Vector3) - hb.global_position)
+	print("    T %s at(%.1f,%.1f) him(%.2f,%.2f) v=%.1f st=%d dir=%s saddle=%s side=%s refusal=%s run=%.1f down=%.2f brace=%.2f fight=%s" % [what, hb.global_position.x, hb.global_position.z, q.x, q.z, hb.speed, a.fsm.state, a.fsm.dir, a.saddle != null,
+		a.saddle.side if a.saddle != null else &"", hb.refusal, a.saddle.run_up if a.saddle != null else 0.0, a.saddle.lance_down if a.saddle != null else 0.0, a.saddle.brace_t if a.saddle != null else 0.0,
+		str(lv.dungeon_fight().last_of(lv.local_slot)).left(170)])
 
 
 ## The spear and the sword are lent to him: the yard's rack belongs to the smith now, and his card stayed open over the whistle.

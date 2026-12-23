@@ -27,6 +27,34 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
 
 **Scale.** The forms are drawn at life size and exported 1.12 times larger (`scale` in `data/combat/voxel_gear_forms.json`).
 
+## Stage four, round six (2026-12-22)
+
+- **Fighting from the saddle** is `SaddleFight` (`game/mounts/saddle_fight.gd`), one per rider who may fight, set on `RigActor.saddle` by whoever holds the
+  rules (`ValleySaddle`: the war saddle, the stamina, what a charge is worth). Without it a rider only rides.
+  - Cuts are the body's own blows: same press, same clock, same strike host, so the damage falls when the steel is in the man (`MeleeContact`). A plain
+    press cuts to the side the foe is on. Let go too soon at a gallop, the arm waits for him (`ActionFSM.stay`).
+  - The lance comes down by itself after 12 m at the gallop and is carried level; in the last second it is brought down (20 to 22 degrees), is led onto the man in her way, and strikes when its point reaches him, if it is braced (the
+    attack key, 0.9 s). One charge strikes once: the shaft must come up before it can strike again. Slower than 4 m/s the key is a thrust. Never by a rule about distance. It is run out through the fist to the butt (`VoxelRig.haft_out`) and goes over her neck to the near side.
+  - Guard with a shield, bow, crossbow, sling and throws turn him in the saddle; a bow does not come round to his off side.
+  - While his hands are busy the stick leans her, it does not turn her to the view.
+  - The poses are `RigStances.RIDE_FIGHT`, played by `RigAnimator._ride_fight` over the seat. She answers a blow (`HorseBody.struck`) and a lance's shock (`checked`).
+  - Gate: `game/mounts/tests/test_saddle_fight.gd`. Previews: `game/tools/combat_anim/saddle_dump.gd`. Films: `saddle_film.gd`.
+- **Throwing** (`Throwing`, `LivingValley.action_throw`): with a javelin, an axe, a knife or a stone in hand and nobody within 1.55 m, a press flicks it and a held
+  press throws it hard overarm; the numbers are `movesets.json` `thrown`. It flies as itself, sticks in turf or wood (or drops), and lies there in the ledger as
+  the player's own until he takes it up. The next like it comes to hand on the same key. `game/combat/tests/test_throwing.gd`. A flask and a net are still only struck with.
+- **The sling looses a stone** and is whirled faster as it is drawn, with a whirr each turn. The crossbow looses a bolt.
+- **Arms worn are the arms fought with** (`ArmsWorn`): the hero's quick-key weapons hang on him, one at the hip and one on the back; a drawn sword leaves its
+  scabbard, cut to the section of that very blade. Gate: `game/rig/tests/test_arms_worn.gd`. Fighters lose the sculpted shield, bow case and dirk that did not match their hands.
+
+- **The lens outdoors** (`PlayerController._track_open`): on his guard, not locked, with a foe before him within 2.4 m, the lens goes over the roomier shoulder
+  and turns 0.3 rad, as it does indoors; the aim does not turn. Not in the saddle, and not for somebody he only talks to. Gate: `game/actors/player/tests/test_open_shoulder.gd`.
+- **Reach is measured, not guessed**: `profiles.json` `own_reach` holds [cut, thrust] of every weapon that is not its archetype's own, taken from its model. Before, reach was
+  worked out from `weapons.json` and was wrong by up to 0.46 m (great sword).
+- **Points**: a rapier and a stiletto lead with the thrust, as a spear does, and a rapier's thrust does its point's damage (`WeaponLoadoutController.point_mult`).
+- **Who puts the weapon away on horseback** (agreed with the motion lane): the blow decides, `VoxelRig.stowed` obeys, nobody else moves the node. `SaddleFight.wants_weapon()` says when it
+  must be in the hand (always for a shaft: a lance strikes with no blow of the FSM's), `ArmsWorn.rest()` says where it hangs.
+- `measure_weapon_reach.gd -- items=<ids>` prints how far a weapon's own model reaches beside what the table says.
+
 ## Stage four, round five (2026-12-21)
 
 **How a pose is drawn without the window.** `game/tools/combat_anim/pose_dump.gd` (headless) writes the triangles of a fighter or of

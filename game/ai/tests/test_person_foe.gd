@@ -2,7 +2,8 @@ extends SceneTree
 ## Lane creatures: human foes on the people's figures, long bodies, ages (headless, the sculptor on).
 ##   PF1 every look of every human species of people.json is cut by the sculptor, one drawn skin, a weapon in the hand
 ##   PF2 he goes through every clip a foe has without a bone gone wrong, and his blow reaches out where the crowd's lands
-##   PF3 near he is a person, far one of the crowd, further let go; nothing is left of him or his worker after
+##   PF3 near he is a person, far one of the crowd, further let go; let go in mid-cut he holds nobody up, and nothing is
+##       left of him or his worker after
 ##   PF4 a leader's look in the band is a leader's here: the names are the coats'
 ##   PF5 a long body bites from its jaws and is struck at its flank: a dragon's reach is not its belly's
 ##   PF7 he wears his own: every garment the sculptor is given has the colours his row states, his hat is his row's, a cloth
@@ -115,9 +116,28 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	_ok("PF3 near a person, far the crowd's, further let go", not far and saw and kept and crowd and q.rig == null and world.get_child_count() == nodes0)
+	# Let go in mid-cut: nobody waits for the worker, whose answer is nobody's (this wait hung the game, 22 December).
 	q.near(20.0)
+	var asked := PersonFoe.working()
+	var t0 := Time.get_ticks_usec()
 	q.free_all()
-	_ok("PF3b nothing left of him", world.get_child_count() == nodes0 and PersonFoe.make(world, "bandit", "no_such_look", 1, 5) == null)
+	var took := (Time.get_ticks_usec() - t0) / 1000.0
+	var still := PersonFoe.working()
+	t0 = Time.get_ticks_usec()
+	while PersonFoe.working() > 0 and Time.get_ticks_usec() - t0 < 30000000:
+		await process_frame
+	_ok("PF3b let go in mid-cut he holds nobody up", asked == 1 and still == 1 and PersonFoe.working() == 0, "%.3f ms; his worker went on alone for %.0f ms" % [took, (Time.get_ticks_usec() - t0) / 1000.0])
+	_ok("PF3c nothing left of him", world.get_child_count() == nodes0 and q.rig == null and q._got[0] == null and q._task < 0 and PersonFoe.make(world, "bandit", "no_such_look", 1, 5) == null)
+	# and one let go in the frame his body is ready, or asked for again after, is as good as new
+	saw = false
+	for i in 400:
+		if q.near(20.0):
+			saw = true
+			break
+		await create_timer(0.02).timeout
+	q.free_all()
+	_ok("PF3d asked for again he comes again, and goes", saw and q.rig == null and PersonFoe.working() == 0)
+	await process_frame
 	# PF5
 	var b := DungeonBestiary.new()
 	var rec := {"radius": 1.18, "front_m": DungeonBestiary._front_of(MonsterLook.stature("salamander_drake"), 1.0), "cell": Vector3.ZERO, "yaw": 0.0}

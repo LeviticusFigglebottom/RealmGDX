@@ -7,6 +7,8 @@ shader_type spatial;
 render_mode diffuse_lambert, specular_schlick_ggx;
 
 #include "res://shaders/include/clouds.gdshaderinc"
+#include "res://shaders/include/corner_shade.gdshaderinc"
+#include "res://shaders/include/region_look.gdshaderinc"
 
 uniform float albedo_gain = 0.5;
 uniform float detail_near = 22.0;     // full pattern contrast inside this distance (m)
@@ -14,7 +16,9 @@ uniform float detail_far = 70.0;      // flat tone beyond this
 
 varying vec3 world_pos;
 varying vec3 world_nrm;
-varying float mat_state;
+varying flat float mat_state;          // flat: a whole number a face. Interpolated, MSAA extrapolated it off a grazing face
+varying flat float face_kind;          // and far terraces were speckled with black and blue from other materials' rows.
+varying flat vec3 corner;              // one corner's COLOR, for corner_shade
 varying float v_spec;
 varying float v_rough;
 
@@ -91,20 +95,60 @@ float pieces(vec2 v, float cell, vec2 size, float chance, float seed) {
 	return (l.x >= 0.0 && l.y >= 0.0 && l.x < size.x && l.y < size.y) ? 1.0 : 0.0;
 }
 
+// Weathered bedrock (region pages): slabs of no two alike, parted by crooked cracks two voxels wide, the odd one
+// split again. Returns (crack 0..1, slab tone -1..1, slab hash). Never a course or a row: bare hills read as paving.
+vec3 bedrock(vec2 v) {
+	vec2 p = floor(v / 2.0) / 17.0;
+	p += (vec2(vnoise(p * 1.7 + 3.0), vnoise(p * 1.7 - 9.0)) - 0.5) * 0.9;
+	p.x *= 0.62;
+	vec2 c = floor(p);
+	float d1 = 9.0;
+	float d2 = 9.0;
+	vec2 id = vec2(0.0);
+	for (int j = -1; j <= 1; j++) {
+		for (int i = -1; i <= 1; i++) {
+			vec2 q = c + vec2(float(i), float(j));
+			vec2 o = q + vec2(h2(q + 1.3), h2(q + 8.1)) - p;
+			float d = dot(o, o);
+			if (d < d1) {
+				d2 = d1;
+				d1 = d;
+				id = q;
+			} else if (d < d2) {
+				d2 = d;
+			}
+		}
+	}
+	float gap = sqrt(d2) - sqrt(d1);
+	float hs = h2(id + 21.0);
+	return vec3(gap < 0.055 + 0.05 * hs ? 1.0 : 0.0, floor(hs * 5.0) / 2.0 - 1.0, hs);
+}
+
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_nrm = NORMAL;
 	mat_state = UV.x;
+	face_kind = UV.y;
+	corner = COLOR.rgb;
 }
 
 void fragment() {
-	vec3 alb = COLOR.rgb;
+	vec3 alb = corner_shade(COLOR.rgb, corner, 0.45, 2.2);
 	float rough = 0.94;
 	float spec = 0.22;
 	int ms = int(mat_state + 0.5);
 	int mat = ms / 4;
 	int state = ms - mat * 4;
 	float fade = 1.0 - smoothstep(detail_near, detail_far, -VERTEX.z);
+	if (region_look) {
+		alb = look_recolour(alb, ms, world_pos, world_nrm, face_kind);   // region pages only (RegionBiomeLook)
+	}
+	if (region_look && abs(world_nrm.y) < 0.5 && (face_kind - floor(face_kind + 0.05) > 0.1 || (face_kind > 9.5 && face_kind < 10.5))) {
+		// Turf and soil round over their steps: the face takes most of the sky and sun its top does. A small step is a fold in
+		// the ground, not a kerb.
+		vec3 up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+		NORMAL = normalize(mix(NORMAL, up, face_kind - floor(face_kind + 0.05) > 0.1 ? 0.78 : 0.45));
+	}
 	if (world_nrm.y > 0.5) {
 		vec2 v = floor(world_pos.xz * 16.0 + 0.002);
 		if (mat == M_COBBLE || mat == M_COBBLE_Z) {
@@ -176,7 +220,7 @@ void fragment() {
 			alb = mix(alb, d, fade);
 		} else if (mat == M_ROCK || mat == M_WET) {
 			// Bedding: slabs with fine cracks.
-			vec3 s = slabs(v, vec2(14.0, 9.0));
+			vec3 s = region_look ? bedrock(v) : slabs(v, vec2(14.0, 9.0));
 			alb = mix(alb, mix(alb * (1.0 + s.y * 0.05), alb * 0.70, s.x), fade);
 			if (mat == M_WET) {
 				rough = 0.42;                // spray-wet: a dull sheen
@@ -198,13 +242,20 @@ void fragment() {
 			d = mix(d, alb * vec3(0.80, 0.90, 0.78), pieces(v, 11.0, vec2(3.0, 2.0), 0.16, 77.0));
 			alb = mix(alb, d, fade);
 		}
-	} else if (abs(world_nrm.y) < 0.5 && UV.y > 1.5 && UV.y < 2.5) {
+	} else if (abs(world_nrm.y) < 0.5 && face_kind > 1.5 && face_kind < 2.1) {
 		// Rock faces: course blocks, joints every 8 voxels along the face and 4 up.
 		vec2 f = floor(vec2(world_pos.x + world_pos.z, world_pos.y) * 16.0 + 0.002);
 		float row = floor(f.y / 8.0);
 		float x = f.x + floor(h1(row) * 12.0);
-		float joint = (mod(f.y, 8.0) < 1.0 || mod(x, 12.0) < 1.0) ? 1.0 : 0.0;
-		float id = h2(vec2(floor(x / 12.0), row));
+		float wide = 12.0;
+		float bed = mod(f.y, 8.0) < 1.0 ? 1.0 : 0.0;
+		if (region_look) {
+			// A crag's face, not a wall's: beds that run on or stop, cracks far apart and at no fixed step.
+			wide = 18.0 + floor(h1(row + 5.0) * 30.0);
+			bed *= step(0.35, vnoise(vec2(f.x * 0.03, row * 3.1)));
+		}
+		float joint = max(bed, mod(x, wide) < 1.0 ? 1.0 : 0.0);
+		float id = h2(vec2(floor(x / wide), row));
 		alb = mix(alb, mix(alb * (0.95 + 0.1 * id), alb * 0.72, joint), fade);
 	}
 	ALBEDO = alb * albedo_gain;

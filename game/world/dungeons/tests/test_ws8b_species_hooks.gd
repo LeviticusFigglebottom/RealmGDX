@@ -7,6 +7,8 @@ extends SceneTree
 ##       hero's side and its blow lands through RigActor.receive_hit.
 ##   S5  An awake spider spits silk (`web_shot`) at a quarry beyond biting range: the quarry is snared (MonsterAI's
 ##       +35 %), after the spit's readable wind-up.
+##   S7  Two spiders of one room do not drop together: each stirs, seen and heard, DROP_WARN_S before it may let go, and
+##       the second waits DROP_NEXT_S or for the death of the first. Plant (`-- plant=together`): the first is forgotten.
 ##   S6  The faction draws in no more than 6 calls; no orphans.
 ## Run: godot --headless --path game --script res://world/dungeons/tests/test_ws8b_species_hooks.gd
 
@@ -210,6 +212,45 @@ func _run() -> void:
 		"%.1f m, event=%s snared=%d silk cells=%d" % [d5, str(not shot.is_empty()), snared, int(shot.get("placed", 0))])
 	draws.append(b5.get_draw_call_estimate())
 	b5.prepare_for_teardown()
+
+	# ---------------------------------------------------------------- S7 one at a time
+	var pair: Array = []
+	var b7: DungeonBestiary = null
+	for more in 40:                          # this barrow has one spider or two: the first number that gives it two
+		if b7 != null:
+			b7.prepare_for_teardown()
+			holder.remove_child(b7)
+			b7.free()
+		b7 = Rig.bestiary(holder, {built = main.built, reach = main.reach, seed = int(main.seed) + more})
+		if b7.occupants.filter(func(r: Dictionary) -> bool: return String(r.species) == "giant_spider").size() >= 2:
+			break
+	for rec: Dictionary in b7.occupants:
+		if String(rec.species) == "giant_spider" and (pair.is_empty() or String((pair[0] as Dictionary).room_id) == String(rec.room_id)):
+			pair.append(rec)
+	var ids := pair.map(func(r: Dictionary) -> String: return String(r.id))
+	Rig.freeze_others(b7, ids)
+	var stirred := {}
+	var let_go := {}
+	b7.stirring.connect(func(id: String, _at: Vector3) -> void: stirred[id] = b7.sim_time)
+	var together := OS.get_cmdline_user_args().has("plant=together")
+	if pair.size() >= 2:
+		var mid := (Vector3((pair[0] as Dictionary).cell) + Vector3((pair[1] as Dictionary).cell)) * 0.5
+		hero.global_position = b7.cell_to_world(Vector3(Rig.stand_at_range(main.reach, Vector3i(mid), 0.0, 5.0, 0.5)))
+	for _i in 140:
+		if together:
+			b7._dropped.clear()
+		b7.tick_combat(0.1, Rig.rows(hero))
+		hero.fsm.hitstop = 0.0
+		hero.hp = hero.vitals.max_hp if hero.vitals != null else 100.0
+		for r: Dictionary in pair:
+			if not bool(r.lurk) and not let_go.has(String(r.id)):
+				let_go[String(r.id)] = b7.sim_time
+	var warned := let_go.size() >= 2 and let_go.keys().all(func(id: String) -> bool: return stirred.has(id) and float(let_go[id]) - float(stirred[id]) >= DungeonBestiary.DROP_WARN_S - 0.01 and float(let_go[id]) - float(stirred[id]) < 3.0)
+	var times := let_go.values()
+	times.sort()
+	_ok("S7", warned and float(times[1]) - float(times[0]) >= DungeonBestiary.DROP_NEXT_S - 0.5, "Two spiders of one room come down one after the other, each after its warning",
+		"%d in the room; stirred %s, came down %s" % [pair.size(), str(stirred), str(let_go)])
+	b7.prepare_for_teardown()
 
 	# ---------------------------------------------------------------- S6
 	_ok("S6", draws.all(func(n: int) -> bool: return n > 0 and n <= 6), "The faction draws in no more than 6 calls", str(draws))

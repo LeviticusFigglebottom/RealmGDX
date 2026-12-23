@@ -40,7 +40,7 @@ static func of(session: Object, player_slot: int) -> PlayerGear:
 
 
 func active() -> bool:
-	return ledger != null and ledger.is_slot_active(slot)
+	return is_instance_valid(ledger) and ledger.is_slot_active(slot)
 
 
 func _do(op: StringName, args: Dictionary) -> Dictionary:
@@ -109,9 +109,18 @@ func stacks() -> Array[Dictionary]:
 
 
 static func stack_key(it: ItemModel) -> String:
-	if not GearCatalog.kind(it) in [&"food", &"potion", &"tool"] or it.promoted or it.custom_name != "":
+	var by_the_handful := it.base_id.begins_with("wpn.thrown.")        # javelins and knives are counted, as arrows are
+	if (not GearCatalog.kind(it) in [&"food", &"potion", &"tool"] and not by_the_handful) or it.promoted or it.custom_name != "":
 		return ""
 	return "%s|%s|%s|%s" % [it.base_id, it.display_name, GearCatalog.band(it), it.is_stolen()]
+
+
+## Another of the same make of thing in the pack (thrown weapons: the next to hand), or null.
+func next_alike(it: ItemModel) -> ItemModel:
+	for o: ItemModel in (ledger.list_items(slot) if active() else []):
+		if o.item_id != it.item_id and o.base_id == it.base_id and slot_of(o.item_id) == "" and String(o.condition.get("state", "sound")) != "broken":
+			return o
+	return null
 
 
 ## What is on in each place a new piece would take: the item to compare it with (null = nothing there).

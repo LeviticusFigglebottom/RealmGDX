@@ -1,22 +1,39 @@
 shader_type spatial;
-render_mode blend_mix, depth_draw_opaque, cull_disabled, shadows_disabled;
-// Voxel water for the overworld (VoxelOverworld._build_water): a stepped surface on the 0.5 m lattice.
-// Still water is tinted by depth in four steps and carries slow ripple lines; nothing on it is decided cell by
-// cell, so it never reads as a checkerboard. Under the falls the pool is darker and foam gathers in blobs of
-// several voxels that thin out downstream. A falling face is the river's dark water in sliding columns, a glassy
-// lip, and white only at its foot where it lands on a ledge or the pool.
-// COLOR.r = depth (0 shallow, 1 deep), COLOR.g = churn (1 on a cascade, less in a plunge pool), COLOR.b = how far
-// along a ledge (0 where the water lands). UV on a falling face = (foot height, lip height).
+render_mode blend_mix, depth_draw_always, cull_disabled, shadows_disabled, specular_schlick_ggx;
+// Water, everywhere outdoors: WaterSurface's mesh (Belorgard, the region's pages), one material a place.
+// The surface is smooth and alive: ripples carried along the current (two-phase, so they never stretch), a slow swell on
+// slack water; its colour goes from a see-through shallow to the deep with the real depth; it takes the sky by the angle it is
+// seen at, and the dark of the bank where it lies close under one. Foam is lace, not flecks: along the banks of fast water,
+// behind piers, under the wheel and below a fall, and a thin lapping line where it thins out on the shore.
+// The shore is drawn here too (COLOR.a 0): a soft skin of sand, mud and pebbles from the turf's edge down into the water,
+// dark and shining where it is wet, lit by ripples where it lies under. Clear, murky (duckweed) and icy water come from the
+// biome (region_look: the water's clarity, the snow flag), and so do the shore's colours.
+// A falling face is the river's dark water in sliding streams with a glassy lip, white at its foot.
+// No screen or depth texture is read, so it costs no extra pass.
+// Vertex data: water_surface.gd.
 
-uniform vec3 deep_color : source_color = vec3(0.045, 0.13, 0.17);
-uniform vec3 shallow_color : source_color = vec3(0.16, 0.34, 0.33);
-uniform vec3 foam_color : source_color = vec3(0.80, 0.88, 0.90);
+global uniform vec3 sky_zenith;
+global uniform vec3 sky_horizon;
+
+uniform vec3 deep_color : source_color = vec3(0.045, 0.150, 0.165);
+uniform vec3 shallow_color : source_color = vec3(0.20, 0.38, 0.32);
+uniform vec3 foam_color : source_color = vec3(0.86, 0.92, 0.93);
+uniform vec3 shore_sand : source_color = vec3(0.60, 0.50, 0.33);      // VoxelTerrainMesher's sand, gravel and mud (water_material)
+uniform vec3 shore_stone : source_color = vec3(0.46, 0.44, 0.41);
+uniform vec3 shore_mud : source_color = vec3(0.27, 0.23, 0.16);
+uniform vec3 shore_turf : source_color = vec3(0.35, 0.45, 0.18);
 uniform float gain = 0.6;
-uniform float pool_y = -1.6;        // the water level at the foot of the falls
+uniform float shore_gain = 0.5;      // voxel_terrain.gdshader's albedo_gain
+uniform float sky_gain = 0.42;       // how much of the sky the surface gives back
+uniform float clarity = 0.7;         // 0 a bog .. 1 a mountain tarn
+uniform float pool_y = -1.6;         // the water level at the foot of the falls
 uniform float fall_top_y = 10.95;    // the upper river
+
+#include "res://shaders/include/region_look.gdshaderinc"
 
 varying vec3 wpos;
 varying vec3 wnrm;
+varying vec2 flow;
 
 float h21(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -25,86 +42,300 @@ float h21(vec2 p) {
 float vnoise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
+	f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);      // no crease along the lattice: water shows every one
 	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// The same, off the lattice's own lines (a turned noise shows no rows).
+float tnoise(vec2 p) {
+	return vnoise(mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p + vec2(3.7, -1.9));
+}
+
+// Ripples drawn out along the current: each of two sizes read twice, a little up and down the stream. (Turning the pattern's own
+// axes to the current tore it wherever the current bends: from a boat it was a sheet of cracked plates.)
+float ripple(vec2 p, vec2 dir) {
+	vec2 d = dir * 0.16;
+	return (tnoise((p + d * 1.6) * 1.7) + tnoise((p - d * 1.6) * 1.7)) * 0.32 + (vnoise((p + d) * 4.3 + 4.1) + vnoise((p - d) * 4.3 + 4.1)) * 0.18;
+}
+
+// How far a point lies from the border between the two nearest of a scatter of bubbles, which breathe with `t`.
+float cell_edge(vec2 p, float t) {
+	vec2 i = floor(p);
+	float f1 = 9.0;
+	float f2 = 9.0;
+	for (int k = 0; k < 9; k++) {
+		vec2 c = i + vec2(float(k % 3 - 1), float(k / 3 - 1));
+		vec2 o = 0.5 + 0.42 * sin(t + 6.283 * vec2(h21(c), h21(c + vec2(17.3, 5.1))));
+		float d = length(c + o - p);
+		if (d < f1) {
+			f2 = f1;
+			f1 = d;
+		} else {
+			f2 = min(f2, d);
+		}
+	}
+	return f2 - f1;
+}
+
+// Foam: a net of bubbles, thin threads where there is little of it, closing up into a sheet as `amount` grows.
+float lace(vec2 p, float amount) {
+	vec2 w = p + (vec2(tnoise(p * 1.3), tnoise(p * 1.3 + 9.0)) - 0.5) * 0.5;
+	float k = clamp(amount * 1.5 - (1.0 - tnoise(p * 0.8)) * 0.9, 0.0, 1.2);
+	if (k < 0.02) {
+		return 0.0;
+	}
+	float net = 1.0 - smoothstep(k * 0.23, k * 0.42 + 0.02, cell_edge(w * 3.4, 0.0));
+	if (k > 0.35) {
+		net = max(net, (1.0 - smoothstep(k * 0.21, k * 0.38 + 0.02, cell_edge(w * 8.3 + 7.0, 1.0))) * smoothstep(0.35, 0.8, k));
+	}
+	return net * smoothstep(0.02, 0.12, k);
+}
+
+// Foam on a run of fast water: threads and patches drawn out down the stream, never a net (a net there is cracked ice).
+float threads(vec2 p, vec2 dir, float amount) {
+	vec2 d = dir * 0.20;
+	float n = (tnoise((p - d * 1.5) * 3.6) + tnoise((p - d * 0.5) * 3.6) + tnoise((p + d * 0.5) * 3.6) + tnoise((p + d * 1.5) * 3.6)) * 0.25;
+	n = mix(n, (vnoise((p - d * 0.6) * 9.0) + vnoise((p + d * 0.6) * 9.0)) * 0.5, 0.28);
+	float t = 0.74 - amount * 0.34;
+	return smoothstep(t, t + 0.09, n);
+}
+
+// Light gathered by ripples on a bed: a bright net that drifts and breathes.
+float caustic(vec2 p) {
+	vec2 w = p + (vec2(tnoise(p * 0.9 + TIME * 0.11), tnoise(p * 0.9 - TIME * 0.09 + 5.0)) - 0.5) * 0.9;
+	float e = 1.0 - smoothstep(0.0, 0.35, cell_edge(w * 1.5, TIME * 0.7));
+	return e * e * (0.4 + 0.6 * tnoise(p * 1.1));
 }
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnrm = NORMAL;
+	flow = UV2;
 }
 
 void fragment() {
-	float depth = COLOR.r;
+	vec3 sc_ = shallow_color;
+	vec3 dc_ = deep_color;
+	float clear = clarity;
+	float icy = 0.0;
+	if (region_look) {
+		vec2 more = look_water(wpos.xz, sc_, dc_);   // region water only (RegionBiomeLook)
+		clear = more.x;
+		icy = more.y;
+	}
 	float churn = COLOR.g;
-	vec3 col = mix(shallow_color, deep_color, depth);
-	float alpha = mix(0.58, 0.95, depth);
+	vec3 col = dc_;
+	float alpha = 1.0;
 	float rough = 0.30;
-	if (abs(wnrm.y) < 0.5) {
-		// A falling face. UV.x is the height it lands at, UV.y the lip it pours from. The body is the river's own
-		// dark water in columns two to four voxels wide that slide down at their own pace, a little lighter or
-		// darker than each other (never white). The lip carries a glassy lighter curl a voxel or two deep. White
-		// is only where the water lands: a band of broken foam at the foot whose ragged top boils up and down
-		// per column, and short spits of spray thrown back up the face from it.
+	float spec = 0.42;
+	vec3 glow = vec3(0.0);
+	float dist = length(VERTEX);
+	float near = 1.0 - smoothstep(25.0, 120.0, dist);
+	float lapping = 0.035 * sin(TIME * 0.8 + vnoise(wpos.xz * 0.35) * 12.0) + 0.02 * sin(TIME * 1.7 + wpos.x * 0.6 + wpos.z * 0.45);
+	if (COLOR.a < 0.5) {
+		// ---- the shore. UV.x metres over the water, UV.y how much of it covers the ground.
+		float over = UV.x;
+		float n1 = vnoise(wpos.xz * 0.9);
+		float n2 = vnoise(wpos.xz * 3.7 + 13.0);
+		vec3 sand = shore_sand;
+		vec3 stone = shore_stone;
+		vec3 mud = shore_mud;
+		vec3 turf = shore_turf;
+		if (region_look) {
+			vec3 up1 = vec3(0.0, 1.0, 0.0);
+			sand = look_recolour(lk_pal(look_def_row, 41).rgb, 41, wpos, up1, 6.0);
+			stone = look_recolour(lk_pal(look_def_row, 37).rgb, 37, wpos, up1, 2.0);
+			mud = look_recolour(lk_pal(look_def_row, 45).rgb, 45, wpos, up1, 6.0);
+			turf = look_recolour(lk_pal(look_def_row, 1).rgb, 1, wpos, up1, 10.0);
+		}
+		sand = mix(sand, stone * 0.92 + mud * 0.10, 0.38 + 0.3 * n1);          // river sand: grey grit in it
+		// A beach (COLOR.r: a lake's shore, the inside of a bend) is sand with a drift of pebbles along the wash. Any other bank
+		// is turf to the water's edge, then a strip of mud with stones in it.
+		float beach = smoothstep(0.35, 0.65, COLOR.r + (n1 - 0.5) * 0.45);
+		vec3 bank_c = mix(mud * 1.15, mud * 0.80, smoothstep(0.1, -0.5, over)) * (0.86 + 0.28 * n2);
+		vec3 sand_c = mix(sand, mud, clamp(smoothstep(-0.05, -0.7, over + (n1 - 0.5) * 0.3) * 0.8 + smoothstep(0.45, 0.75, n1) * 0.35, 0.0, 1.0)) * (0.90 + 0.20 * n2);
+		vec3 bed = mix(bank_c, sand_c, beach);
+		float drift = smoothstep(0.30, 0.62, tnoise(wpos.xz * 0.33 + 40.0)) * smoothstep(0.5, 0.15, over) * smoothstep(-1.1, -0.2, over);
+		vec2 bump = vec2(0.0);
+		float peb = 0.0;
+		if (dist < 45.0) {
+			for (int lay = 0; lay < 2; lay++) {
+				float sz = lay == 0 ? mix(0.62, 0.26, beach) : mix(0.24, 0.12, beach);
+				vec2 g = (wpos.xz + (vec2(tnoise(wpos.xz * 5.0), tnoise(wpos.xz * 5.0 + 7.0)) - 0.5) * 0.10) / sz + float(lay) * 17.0;
+				vec2 c0 = floor(g);
+				for (int k = 0; k < 4; k++) {
+					vec2 c1 = c0 + vec2(float(k & 1), float(k >> 1)) - step(fract(g), vec2(0.5));
+					float r = h21(c1 + 3.0);
+					vec2 off = (vec2(h21(c1 + 7.0), h21(c1 + 9.0)) - 0.5) * 0.5 + 0.5;
+					float turn = h21(c1 + 13.0) * 3.14;
+					vec2 d = g - c1 - off;
+					d = vec2(d.x * cos(turn) - d.y * sin(turn), (d.x * sin(turn) + d.y * cos(turn)) * (1.15 + 0.7 * r));
+					float rad = 0.22 + 0.24 * r;
+					float l = length(d);
+					float on = step(h21(c1 + 1.0), drift * (lay == 0 ? 0.65 : 0.85) + 0.02) * (1.0 - smoothstep(rad * 0.86, rad, l));
+					if (on > 0.0) {
+						// A stone, not a bead: its own grey or brown, mottled, darker round its foot, a low flat back.
+						vec3 st = mix(stone, mud * 1.6, h21(c1 + 31.0) * 0.45) * (0.62 + 0.55 * h21(c1 + 21.0)) * (0.88 + 0.24 * tnoise(wpos.xz * 22.0));
+						bed = mix(bed, st * mix(0.62, 1.0, smoothstep(rad, rad * 0.62, l)), on);
+						bump = mix(bump, d / rad * 0.26 * smoothstep(rad * 0.35, rad, l), on);
+						peb = max(peb, on);
+					}
+				}
+			}
+			bump *= 1.0 - smoothstep(20.0, 45.0, dist);
+		}
+		// The bank's own turf hangs down over the top of it.
+		float grown = smoothstep(0.0, 0.16, over - mix(0.07, 0.36, beach) + (n1 - 0.5) * mix(0.16, 0.40, beach) + (n2 - 0.5) * 0.14);
+		// Where feet go down to the water (COLOR.g) it is trodden off: earth, damp below and dry above, with a ragged edge.
+		float trod = smoothstep(0.30, 0.62, COLOR.g + (n1 - 0.5) * 0.35 + (n2 - 0.5) * 0.30);
+		vec3 earth = mix(mud * 0.90, mud * 1.10 + vec3(0.055, 0.022, 0.0), smoothstep(0.2, 1.3, over + (n1 - 0.5) * 0.6)) * (0.80 + 0.34 * n2);
+		bed = mix(bed, earth, trod * (1.0 - peb) * smoothstep(-0.1, 0.15, over));
+		bed = mix(bed, turf * (0.80 + 0.34 * n2), grown * (1.0 - peb) * (1.0 - trod));
+		col = bed;
+		float wash = lapping + 0.05;
+		float wet = 1.0 - smoothstep(wash, wash + 0.20 + 0.10 * n2, over);
+		float shine = wet * (1.0 - 0.9 * peb) * (1.0 - smoothstep(wash - 0.01, wash + 0.09, over));
+		col *= mix(1.0, 0.46, wet);
+		rough = mix(0.95, mix(mix(0.62, 0.30, shine), 0.7, peb), wet);
+		spec = mix(0.2, 0.42, wet) * (1.0 - 0.6 * peb);
+		// The last wash's edge: a thread of foam left on the sand, gone again.
+		float line = smoothstep(0.022, 0.0, abs(over - wash - 0.012 + (n2 - 0.5) * 0.03)) * step(0.0, over);
+		col = mix(col, foam_color, line * 0.5 * near * smoothstep(0.38, 0.62, tnoise(wpos.xz * 1.1 + TIME * 0.04)));
+		if (over < 0.0) {
+			col *= 1.0 + caustic(wpos.xz) * 1.3 * clear * near * smoothstep(0.0, -0.08, over);
+		}
+		vec3 nn = normalize(wnrm + vec3(bump.x, 0.0, bump.y));
+		NORMAL = normalize((VIEW_MATRIX * vec4(nn, 0.0)).xyz);
+		// Ragged where the turf takes over.
+		alpha = smoothstep(0.32, 0.62, UV.y + (n2 - 0.5) * 0.5 + (h21(floor(wpos.xz * 14.0)) - 0.5) * 0.16);
+		if (icy > 0.0) {
+			col = mix(col, vec3(0.78, 0.84, 0.88), icy * smoothstep(0.02, 0.22, over + (n1 - 0.5) * 0.2) * 0.8);
+		}
+		if (alpha < 0.02) {
+			discard;
+		}
+		ALBEDO = col * shore_gain;
+	} else if (abs(wnrm.y) < 0.5) {
+		// ---- a falling face. UV.x is the height it lands at, UV.y the lip it pours from: streams that slide down at their own
+		// pace, lighter and darker, white threads among them, a glassy curl at the lip and foam where it lands.
 		float foot_y = UV.x;
 		float lip_y = UV.y;
 		float tall = max(lip_y - foot_y, 0.25);
 		float from_foot = wpos.y - foot_y;
 		float from_lip = lip_y - wpos.y;
-		float across = floor((wpos.x + wpos.z) * 8.0);
-		float band = floor(across / 3.0);
-		float speed = 4.0 + 2.5 * h21(vec2(band, 3.0));
-		float seg = floor((wpos.y * 8.0 + TIME * speed * 8.0) / (10.0 + 14.0 * h21(vec2(band, 5.0))));
-		float tone = h21(vec2(band, seg));
-		vec3 body = mix(deep_color * 1.05, mix(deep_color, shallow_color, 0.55), floor(tone * 3.0) / 2.0);
-		// A pale thread now and then: one column in nine, a short run, never a stripe down the whole face.
-		float thread = step(0.89, h21(vec2(band, 21.0))) * step(0.55, h21(vec2(band, seg + 9.0)));
-		col = mix(body, foam_color * 0.85, thread * 0.55);
-		// The lip: the water bends over glassy and light before it falls.
-		float lip = 1.0 - step(0.19, from_lip);
-		col = mix(col, mix(shallow_color, foam_color, 0.25) * 1.25, lip * 0.85);
-		// The foot: foam in whole voxels, its top ragged by column and boiling with time.
-		float boil = floor(h21(vec2(floor(across / 2.0), floor(TIME * 4.0 + h21(vec2(band, 1.0)) * 7.0))) * 6.0) / 8.0;
-		float foam_h = clamp(tall * 0.16, 0.35, 0.9) + boil;
-		vec3 spray = vec3(0.93, 0.95, 0.95);
-		if (from_foot < foam_h) {
-			col = spray * mix(1.0, 0.86, step(0.6, h21(vec2(across, floor(wpos.y * 8.0)))));
-		} else if (from_foot < foam_h + 0.6) {
-			// Spits of spray thrown back up the face: sparse pairs of voxels.
-			float spit = step(0.8, h21(vec2(floor(across / 2.0), floor((wpos.y * 8.0 - TIME * 10.0) / 2.0))));
-			col = mix(col, spray, spit * 0.85);
-		}
-		alpha = 1.0;
+		float across = wpos.x + wpos.z;
+		float pace = 2.2 + 1.4 * vnoise(vec2(across * 0.9, 3.0));
+		float st = vnoise(vec2(across * 5.0, wpos.y * 0.9 + TIME * pace)) * 0.6 + vnoise(vec2(across * 12.0, wpos.y * 1.7 + TIME * pace * 1.3)) * 0.4;
+		col = mix(dc_ * 1.05, mix(dc_, sc_, 0.7), st);
+		float fallen = clamp(from_lip / tall, 0.0, 1.0);
+		col = mix(col, foam_color * 0.9, smoothstep(0.86 - 0.42 * fallen, 1.02 - 0.42 * fallen, st));
+		col = mix(col, mix(sc_, foam_color, 0.25) * 1.2, (1.0 - smoothstep(0.05, 0.22, from_lip)) * 0.8);
+		float boil = vnoise(vec2(across * 3.0, TIME * 2.6)) * 0.35 + vnoise(vec2(across * 8.0, TIME * 4.0)) * 0.2;
+		float foam_h = clamp(tall * 0.16, 0.08, 0.8) + boil * min(tall, 1.0);
+		col = mix(col, vec3(0.93, 0.95, 0.95), 1.0 - smoothstep(foam_h * 0.6, foam_h + 0.05, from_foot));
 		rough = 0.35;
+		ALBEDO = col * gain;
 	} else {
-		vec2 cell = floor(wpos.xz * 8.0) / 8.0;
-		// Ripple lines: contours of a slow noise field, a voxel or two wide and metres long.
-		float r = vnoise(cell * vec2(0.55, 1.6) + vec2(TIME * 0.035, TIME * 0.02)) + 0.5 * vnoise(cell * vec2(1.7, 0.6) - TIME * 0.025);
-		float line = 1.0 - smoothstep(0.0, 0.028, abs(fract(r * 3.0) - 0.5));
-		col = mix(col, col * 1.55 + vec3(0.012, 0.02, 0.02), line * mix(0.55, 0.2, churn));
-		// The plunge pool: darker where the water is driven down, foam in blobs that break up downstream.
-		float pool = smoothstep(0.15, 0.6, churn);
-		col *= mix(1.0, 0.78, pool);
-		// Foam sits on the quarter-metre lattice: rafts of several cells, never single flecks.
-		vec2 fc = floor(wpos.xz * 4.0) / 4.0;
-		float blob = vnoise(fc * 0.45 + vec2(TIME * 0.05, -TIME * 0.12)) * 0.75 + vnoise(fc * 1.1 + vec2(-TIME * 0.06, TIME * 0.14)) * 0.25;
-		// Dense only in the first metres from the foot; further out a few rafts drift off and thin away.
-		float c4 = churn * churn * churn * churn;
-		float foam = step(mix(1.02, 0.46, c4) - 0.08 * churn, blob);
-		if (churn > 0.99) {
-			// A ledge: white where the fall above lands on it (COLOR.b near 0), settling to dark fast water
-			// with a few rafts by the time it reaches the next lip.
-			float land = 1.0 - smoothstep(0.15, 0.6, COLOR.b);
-			foam = step(mix(0.78, 0.15, land), blob);
-			col = mix(deep_color * 1.1, col, 0.4);
+		// ---- the water. COLOR.r its depth, less than nothing where the shore stands over it.
+		float metres = COLOR.r * 2.7 - 0.3;
+		float bank = UV.x;
+		float sp = length(flow);
+		float run = smoothstep(0.08, 0.9, sp);
+		vec2 dir = sp > 0.03 ? flow / sp : vec2(0.8, 0.6);
+		vec2 q = wpos.xz;
+		float brim = metres + lapping * (1.0 - 0.5 * run);
+		if (brim <= 0.0) {
+			discard;
 		}
-		col = mix(col, foam_color * mix(0.80, 1.0, blob), foam * mix(0.75, 1.0, c4));
-		alpha = mix(alpha, 0.97, max(foam, pool * 0.5));
-		rough = mix(0.30, 0.6, max(foam, churn));
+		// The current, in two phases half a turn apart: each is carried on, fades out and starts again.
+		float period = 1.1;
+		float t0 = TIME / period + vnoise(q * 0.13);
+		float p0 = fract(t0);
+		float p1 = fract(t0 + 0.5);
+		float w1 = abs(p0 * 2.0 - 1.0);
+		vec2 a0 = q - flow * 0.8 * (p0 - 0.5) * period;
+		vec2 a1 = q - flow * 0.8 * (p1 - 0.5) * period + vec2(17.3, 9.1);
+		const float EP = 0.11;
+		float c0 = mix(ripple(a0, dir), ripple(a1, dir), w1);
+		vec2 grad = vec2(mix(ripple(a0 + vec2(EP, 0.0), dir), ripple(a1 + vec2(EP, 0.0), dir), w1) - c0,
+			mix(ripple(a0 + vec2(0.0, EP), dir), ripple(a1 + vec2(0.0, EP), dir), w1) - c0) / EP;
+		// Under the ripples a slow broad swell, metres long, from three sides; over them the skin of the wind, in patches.
+		float gust = smoothstep(0.35, 0.75, tnoise(q * 0.06 + vec2(TIME * 0.05, 0.0)));
+		vec2 lean = (vec2(tnoise(q * 0.21 + TIME * 0.06), tnoise(q * 0.21 + vec2(31.0, -TIME * 0.05))) - 0.5) * 2.0;
+		vec2 swell = vec2(0.80, 0.60) * cos(dot(q, vec2(0.80, 0.60)) * 0.9 + lean.x * 2.0 + TIME * 0.7) + vec2(-0.45, 0.89) * cos(dot(q, vec2(-0.45, 0.89)) * 1.4 + lean.y * 2.0 - TIME * 0.9)
+			+ vec2(0.99, -0.12) * cos(dot(q, vec2(0.99, -0.12)) * 2.3 - lean.x * 1.5 + TIME * 1.3) * 0.6;
+		vec2 fine = vec2(tnoise(q * 5.0 + vec2(TIME * 0.6, 0.0)), tnoise(q * 5.0 + vec2(9.0, TIME * 0.5))) - 0.5;
+		// Close under the eye the ripples lie down: seen from a boat they were cracked plates.
+		float close = mix(0.35, 1.0, smoothstep(1.0, 11.0, dist));
+		vec2 tilt = grad * mix(0.030, 0.085, run) * (1.0 + 1.4 * churn) * close + swell * mix(0.020, 0.016, run) + lean * 0.022
+			+ fine * (0.05 + 0.10 * gust) * (1.0 - smoothstep(12.0, 50.0, dist));
+		tilt *= mix(0.4, 1.0, near);
+		vec3 up_v = normalize((VIEW_MATRIX * vec4(normalize(vec3(-tilt.x, 1.0, -tilt.y)), 0.0)).xyz);
+		// How deep it looks: clear water shows its bed, murky water hides it within a hand.
+		float body = 1.0 - exp(-max(metres, 0.0) * mix(5.0, 1.25, clear));
+		col = mix(sc_, dc_, 1.0 - exp(-max(metres, 0.0) * mix(2.6, 0.95, clear)));
+		col *= 1.0 + (c0 - 0.5) * mix(0.15, 0.42, run) * near * close;                       // the backs and hollows of the ripples
+		float ndv = clamp(dot(up_v, VIEW), 0.0, 1.0);
+		float fres = 0.02 + 0.98 * pow(1.0 - ndv, 4.5);
+		vec3 rd = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, up_v), 0.0)).xyz;
+		vec3 sky = mix(sky_horizon, sky_zenith, sqrt(clamp(rd.y, 0.0, 1.0)));
+		// Under a bank it mirrors the bank: dark, and a little of the ground's colour.
+		float shade = mix(0.40, 1.0, smoothstep(0.2, 3.2, bank + tilt.x * 4.0));
+		glow = sky * fres * shade * sky_gain;
+		alpha = max(mix(0.05, 0.97, body), fres * 0.85);
+		alpha *= smoothstep(0.0, 0.05, brim);
+		// Foam.
+		float c4 = churn * churn;
+		float want = c4 * 1.25;
+		want = max(want, (1.0 - smoothstep(0.0, 0.10 + 0.30 * run, brim)) * mix(0.42, 0.95, run));       // along the soft shore
+		want = max(want, (1.0 - smoothstep(0.05, 0.45, bank)) * step(0.35, metres) * run * 0.9);          // along a wall
+		float foam = 0.0;
+		if (want > 0.02) {
+			float fast = smoothstep(0.35, 0.95, run);
+			if (fast < 0.99) {
+				foam = mix(lace(a0, want), lace(a1, want), w1) * (1.0 - fast);
+			}
+			if (fast > 0.01) {
+				foam += mix(threads(a0, dir, want), threads(a1, dir, want), w1) * fast;
+			}
+			foam *= smoothstep(0.10, 0.42, want);                                                   // a little foam is a faint patch, not white scratches
+			foam = max(foam, smoothstep(1.0, 1.35, want) * 0.75);
+		}
+		foam *= mix(0.45, 1.0, near);
+		// The brim itself: the thin bright edge of a lap.
+		foam = max(foam, smoothstep(0.035, 0.010, brim) * 0.5 * near);
+		if (icy > 0.0) {
+			// Shore ice on slack water: plates with dark cracks, thinning out where the current runs.
+			float cold = icy * (1.0 - smoothstep(0.25, 0.7, sp)) * (1.0 - smoothstep(1.2, 3.4, bank + (vnoise(q * 0.5) - 0.5) * 2.5));
+			float plate = smoothstep(0.42, 0.48, cold);
+			float crack = 1.0 - smoothstep(0.0, 0.05, abs(vnoise(q * 0.8 + 40.0) - 0.5));
+			col = mix(col, mix(vec3(0.62, 0.74, 0.80), vec3(0.20, 0.32, 0.38), crack * 0.7) * (0.90 + 0.12 * vnoise(q * 3.0)), plate);
+			alpha = mix(alpha, 0.95, plate);
+			glow *= mix(1.0, 0.35, plate);
+			foam *= 1.0 - plate;
+			up_v = normalize(mix(up_v, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, plate));
+		}
+		if (clear < 0.45) {
+			// Duckweed on still bog water, in rafts that gather to the banks.
+			float th = 0.56 + 0.10 * smoothstep(0.5, 3.0, bank) + 0.35 * run;
+			float weed = smoothstep(th, th + 0.03, vnoise(q * 0.55 + vec2(TIME * 0.006, 0.0)) * 0.7 + vnoise(q * 2.1) * 0.3)
+				* smoothstep(0.45, 0.3, clear);
+			col = mix(col, vec3(0.13, 0.20, 0.045) * (0.7 + 0.6 * vnoise(q * 9.0)), weed);
+			alpha = mix(alpha, 0.98, weed);
+			glow *= 1.0 - weed * 0.9;
+			rough = mix(rough, 0.9, weed);
+		}
+		col = mix(col, foam_color, foam * 0.92);
+		alpha = mix(alpha, 0.96, foam);
+		glow *= 1.0 - foam * 0.85;
+		rough = mix(mix(0.26, 0.36, run) + 0.22 * smoothstep(20.0, 90.0, dist), 0.7, foam);
+		spec = 0.32;                         // the sun on it is a scatter of glints, not one hot plate
+		NORMAL = up_v;
+		ALBEDO = col * gain;
 	}
-	ALBEDO = col * gain;
+	EMISSION = glow;
 	ALPHA = alpha;
 	ROUGHNESS = rough;
-	SPECULAR = 0.42;
+	SPECULAR = spec;
 	METALLIC = 0.0;
 }

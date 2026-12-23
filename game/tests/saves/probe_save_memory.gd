@@ -2,6 +2,7 @@ extends SceneTree
 ## Measures, does not judge: memory before and after each of N saves of one kind, then while standing still, then as the
 ## suspected holders are let go one by one.
 ##   godot --headless --path game --script res://tests/saves/probe_save_memory.gd -- kind=interval n=10 still=60 behind=1
+##   kind=sitting: six rests and three loads in one sitting; exp=war: the largest world (its save is 57 MB)
 const LIB := preload("res://tests/saves/save_memory_lib.gd")
 
 
@@ -24,9 +25,14 @@ func _run() -> void:
 	print(LIB.line("start"))
 	await create_timer(5.0).timeout
 	print(LIB.line("after 5 s"))
-	for i in int(o["n"]):
-		var r := await p.save_once(String(o["kind"]))
-		print("%.0f s " % (Time.get_ticks_msec() / 1000.0), LIB.line("%s %d ok=%s %.0f ms" % [o["kind"], i + 1, r["ok"], r["ms"]]))
+	var kinds: Array = []
+	kinds.resize(int(o["n"]))
+	kinds.fill(String(o["kind"]))
+	if String(o["kind"]) == "sitting":              # one evening: six nights' rests, then F5 and F9 three times
+		kinds = ["rest", "rest", "rest", "rest", "rest", "rest", "quickload", "quickload", "quickload"]
+	for i in kinds.size():
+		var r := await p.save_once(String(kinds[i]))
+		print("%.0f s " % (Time.get_ticks_msec() / 1000.0), LIB.line("%s %d ok=%s %.0f ms" % [kinds[i], i + 1, r["ok"], r["ms"]]))
 	var left := float(o["still"])
 	while left > 0.0:
 		await create_timer(minf(left, 30.0)).timeout
