@@ -223,7 +223,7 @@ func _stable(rec: Dictionary, full: bool) -> Dictionary:
 	await _door(rec, "stable")
 	var went: bool = await c.D.click("duty:stable")
 	await _leave()
-	var stalled := String(m.horse_state(_slot())["state"]) == "stabled" and c.purse() < p0
+	var stalled: bool = String(m.horse_state(_slot())["state"]) == "stabled" and c.purse() < p0
 	await c.save_load()
 	m = ValleyMounts.of(c.v)
 	var hs := m.horse_state(_slot())
