@@ -4451,7 +4451,10 @@ func fight_break(slot: int, row: Dictionary, wid: String, dir: StringName, heavy
 	var T: Dictionary = SiteBreak.rules().get("text", {})
 	var door := String(row.get("thing", "")) == "door"
 	var say := ""
-	if bool(res.broken):
+	if res.has("feel"):
+		T = (SiteBreak.rules().get("soft", {}) as Dictionary).get("text", {})
+		say = "" if bool(res.bites) else String(T.get("bound" if bool(res.bound) else "blunt", ""))
+	elif bool(res.broken):
 		say = String(T.get("broken_door", "")) if door else (String(T.get("found", "%s")) % res.found if String(res.found) != "" else (String(T.get("spoiled", "")) if bool(res.spoiled) else ""))
 		if combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx):
 			var back := (player_actor.global_position - at) * Vector3(1.0, 0.0, 1.0)

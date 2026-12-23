@@ -20,6 +20,7 @@ signal combat_hit(hit_info: Dictionary)
 signal enemy_attack_resolved(event_info: Dictionary)
 signal loot_rolled(drop_info: Dictionary)
 signal notice(text: String)
+signal heat_fell(at: Vector3, slot: int)       # a bolt of flame struck there
 ## Lane scenes (the Sunken Vault): dormant bones begin to stir, STIR_S before they stand. For the scene's sound.
 ## A spider on the ceiling too, DROP_WARN_S before it may let go.
 signal stirring(id: String, world_pos: Vector3)
@@ -2509,6 +2510,7 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 		if not m.is_empty():
 			res["matter"] = m
 		if String(ELEMENT_DTYPE.get(element, "")) == "heat":
+			heat_fell.emit(hit_pos, slot)
 			for b: Dictionary in occupants:
 				if not bool(b.alive) and float(b.rise_at) >= 0.0 and cell_to_world(b.cell).distance_to(hit_pos) <= BONES_REACH_M + 0.6 \
 						and not parted(Vector3(world_to_cell(hit_pos - dir * 0.25).x, b.cell.y, world_to_cell(hit_pos - dir * 0.25).z), Vector3(b.cell)):
