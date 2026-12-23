@@ -3,6 +3,7 @@ extends SceneTree
 ## rule carries a planted fault that it must catch.
 ##   godot --headless --path game --script res://audio/world/tests/test_people_voice.gd
 
+const MagicHarness := preload("res://magic/tests/harness.gd")
 const Voice := preload("res://audio/world/people_voice.gd")
 
 var _fails := 0
@@ -74,9 +75,13 @@ func _run() -> void:
 	_hosts()
 	_caps()
 	_captions()
+	_ears()
+	_matter()
 	_costs()
 	ws.host = host
 	host.free()
+	for i in 4:                                        # (the mixer lets go of what it still plays)
+		await process_frame
 	_check(bridge.people == null, "gone, the bridge is itself again")
 	bridge.free()
 	bank.free()
@@ -111,7 +116,7 @@ func _loading() -> void:
 		pv.now += 0.0
 		pv._load_some()
 		OS.delay_msec(1)
-	_check(pv.is_loaded() and pv._streams.size() > 600, "the loader's threads read %d files in %d ms" % [pv._streams.size(), Time.get_ticks_msec() - t0])
+	_check(pv.is_loaded() and pv._streams.size() > 680, "the loader's threads read %d files in %d ms" % [pv._streams.size(), Time.get_ticks_msec() - t0])
 	bank.clear_slot_logs()
 
 
@@ -136,6 +141,10 @@ func _manifest() -> void:
 	for w: String in ["edge", "blunt", "point", "fist"]:
 		for m: String in ["flesh", "cloth", "leather", "mail", "plate", "wood", "shield", "stone", "earth", "bone"]:
 			need.append("pe_hit_%s_%s" % [w, m])
+	for k: String in (c["stuff"]["break"] as Dictionary).values():
+		need.append("pe_break_" + k)
+	for k: String in (c["stuff"]["burn"] as Dictionary).values():
+		need.append("pe_burn_" + k)
 	for b: String in need:
 		if not pv.has_base(b):
 			missing.append(b)
@@ -702,6 +711,103 @@ func _captions() -> void:
 	for i in 8:
 		ways[pv.way_to(Vector3(sin(TAU * i / 8.0), 0, -cos(TAU * i / 8.0)) * 100.0)] = true
 	_check(ways.size() == 8, "eight ways, eight words")
+
+
+class _Res extends RefCounted:
+	var agents: Array[ValleyResidents.Agent] = []
+
+
+## The looking round itself, over the residents' own class: who is out, who went in, who sits at the inn; and which house
+## of a settlement's record carries the bell.
+func _ears() -> void:
+	var e := PeopleEars.new()
+	e.inn_zones = ["inn_tables"]
+	var res := _Res.new()
+	for i in 4:
+		var a := ValleyResidents.Agent.new()
+		a.eid = 10 + i
+		a.pos = Vector3(4.0 * i + 2.0, 0, 0)
+		a.phase = ValleyResidents.PH_AT
+		a.zone = "inn_tables" if i == 3 else "market"
+		res.agents.append(a)
+	res.agents[2].pos = Vector3(200, 0, 0)
+	f.pos = Vector3.ZERO
+	e._read_folk(res, null, f)
+	_check(e.folk.size() == 3 and e.folk[0] == res.agents[0] and e.folk_n == 2 and int(e.inn.get("n", 0)) == 1 and e.doors.is_empty(), "looking round: three near, nearest first, one of them at the inn")
+	res.agents[0].phase = ValleyResidents.PH_INDOORS
+	e._read_folk(res, null, f)
+	_check(e.doors.size() == 1 and bool(e.doors[0]["in"]) and e.folk.size() == 2, "one went in: a door, and he is not in the street any more")
+	e.doors.clear()
+	e._read_folk(res, null, f)
+	_check(e.doors.is_empty(), "and that is told once")
+	res.agents[0].phase = ValleyResidents.PH_WALK
+	e._read_folk(res, null, f)
+	_check(e.doors.size() == 1 and not bool(e.doors[0]["in"]) and Voice.pose_of(res.agents[0]) == "", "he comes out again, walking, his hands idle")
+	res.agents[1].pose_kind = &"hammer"
+	_check(Voice.pose_of(res.agents[1]) == "hammer", "a smith at his anvil hammers")
+	res.agents[1].talk_look = 0.4
+	_check(Voice.pose_of(res.agents[1]) == "", "and rests his hands while he talks")
+	var b: Dictionary = pv.cfg["bells"]
+	var rec := {"tier": "city", "buildings": [{"type": "moot_hall", "pos": Vector2(1, 1), "y": 2.0}, {"type": "cathedral", "pos": Vector2(9, 9), "y": 3.0}, {"type": "cottage", "pos": Vector2(5, 5), "y": 0.0}]}
+	var got := PeopleEars._belfry(rec, b, 0.0)
+	_check(got[0] == "great" and (got[1] as Vector3).x == 9.0, "a city's great bell hangs in its cathedral")
+	_check(PeopleEars._belfry({"tier": "village", "buildings": [{"type": "cottage", "pos": Vector2.ZERO}]}, b, 0.0)[0] == "", "a village of cottages has no bell")
+
+
+class _Site extends RefCounted:
+	var watch: MatterWatch
+
+
+## What breaks and burns, on a real MatterRegion: by its matter.
+func _matter() -> void:
+	_quiet()
+	var h: RefCounted = MagicHarness.new()
+	h.setup()
+	var fx: Variant = h.fx
+	var site := _Site.new()
+	site.watch = fx.watch
+	var region: MatterRegion = fx.region
+	pv.ears.sites = [site]
+	f.pos = fx.door_centre()
+	pv.tick(0.21, f)
+	var heard := {}
+	var size := region.size
+	for m: String in ["wood", "thatch", "stone", "glass", "iron", "dirt", "ice"]:
+		var a := Vector3i(size.x - 9, size.y - 9, size.z - 9)
+		region.paint_box(0, a, a + Vector3i.ONE * 6, m)
+		pv._gap.clear()
+		var had := pv.said.size()
+		site.watch.route_opened.emit(&"x", {"from": a, "to": a + Vector3i.ONE * 6})
+		heard[m] = pv.said[-1]["base"] if pv.said.size() > had else ""
+		pv.now += 5.0
+	_check(heard == {"wood": "pe_break_wood", "thatch": "pe_break_thatch", "stone": "pe_break_stone", "glass": "pe_break_glass", "iron": "pe_break_metal", "dirt": "pe_break_earth", "ice": "pe_break_ice"}, "a thing breaks as what it was: %s" % [heard])
+	var flat := heard.duplicate()
+	for m: String in flat:
+		flat[m] = "impact_wood"
+	_check(flat != heard and flat.values().count("impact_wood") == 7, "planted: one cue for all, as before, is caught")
+	_quiet()
+	h.body(1, fx.yard(1.5, 4.0), true)
+	h.cast(1, "ember_dart", {point = fx.door_centre()})
+	for i in 420:
+		h.run(1)
+		pv.tick(1.0 / 30.0, f)
+	var burns := pv.said.filter(func(r: Dictionary) -> bool: return r["cls"] == &"burn")
+	var gaps_ok := true
+	for i in range(1, burns.size()):
+		if burns[i]["key"] == burns[i - 1]["key"] and float(burns[i]["t"]) - float(burns[i - 1]["t"]) < 2.2:
+			gaps_ok = false
+	_check(burns.size() >= 2 and burns.size() <= 24 and gaps_ok and String(burns[0]["base"]) in ["pe_burn_wood", "pe_burn_coal"], "a door set alight burns as wood does, again and again: %d, %s" % [burns.size(), burns.map(func(r: Dictionary) -> String: return r["base"]).slice(0, 4)])
+	var six := {}
+	for m: String in ["wood", "thatch", "cloth", "foliage", "lamp_oil", "char"]:
+		pv._gap.clear()
+		pv._live.clear()
+		pv.now += 4.0
+		pv._begun = 0
+		pv.stuff("burn", m, f.pos)
+		six[pv.said[-1]["base"]] = true
+	_check(six.size() == 6, "six fires by what they eat: %s" % [six.keys()])
+	pv.ears.sites = []
+	f.pos = Vector3.ZERO
 
 
 func _costs() -> void:

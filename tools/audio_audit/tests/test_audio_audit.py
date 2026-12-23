@@ -10,6 +10,7 @@ import copy
 import importlib.util
 import json
 import os
+import shutil
 
 import pytest
 
@@ -19,7 +20,7 @@ REPO = os.path.dirname(os.path.dirname(TOOL))
 SIBLINGS = {      # manifest beside sounds.json: its cues
     "mount_sounds.json": 20,        # prod-mount-b
     "creature_sounds.json": 86,     # creatures
-    "people_sounds.json": 626,      # cloud AU people
+    "people_sounds.json": 689,      # cloud AU people
 }
 
 _spec = importlib.util.spec_from_file_location("audio_audit_under_test", os.path.join(TOOL, "audio_audit.py"))
@@ -390,7 +391,7 @@ def test_real_repo_without_requests_reports_existing_gaps(tmp_path):
     assert payload["coverage"]["biome_families"]["existing"] == 12
     assert payload["coverage"]["biome_families"]["uncovered"] == 0
     assert payload["coverage"]["ui_cues"]["existing"] == 7
-    assert payload["coverage"]["surfaces"]["existing"] == 11
+    assert payload["coverage"]["surfaces"]["existing"] == payload["coverage"]["surfaces"]["total"] == 26   # A64
 
 
 # --------------------------------------------------------------------------- negative tests
@@ -625,3 +626,25 @@ def test_missing_or_malformed_input_returns_exit_2(tmp_path):
         "--requests", str(paths["requests"]),
     ])
     assert rc == 2
+
+
+def test_a_surface_cue_taken_away_is_caught(tmp_path):
+    """A64: 26 of 26. Planted: one cue's row gone, then its row there but its file gone; both times 25, and it is named."""
+    audio = tmp_path / "audio"
+    shutil.copytree(os.path.join(REPO, "game", "audio"), audio, ignore=shutil.ignore_patterns("*.import", "*.gd", "*.uid", "tests"), copy_function=os.symlink)
+    man = audio / "people_sounds.json"
+    doc = json.loads(man.read_text(encoding="utf-8"))
+    man.unlink()
+
+    def surfaces(rows):
+        man.write_text(json.dumps({**doc, "sounds": rows}), encoding="utf-8")
+        out = tmp_path / "s.json"
+        aa.main(["--data", os.path.join(REPO, "data"), "--sounds", str(audio / "sounds.json"), "--assets", str(audio), "--json", str(out),
+                 "--surfaces", os.path.join(REPO, "spikes", "m4_dungeon", "surfaces", "material_audio.gd")])
+        p = json.loads(out.read_text(encoding="utf-8"))
+        return p["coverage"]["surfaces"]["existing"], p["uncovered"]["surfaces"]
+
+    assert surfaces(doc["sounds"]) == (26, [])
+    assert surfaces([s for s in doc["sounds"] if s["name"] != "step_mud"]) == (25, ["surface:step_mud"])
+    (audio / "sfx" / "clink_glass.ogg").unlink()
+    assert surfaces(doc["sounds"]) == (25, ["surface:clink_glass"])

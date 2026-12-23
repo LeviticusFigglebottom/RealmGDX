@@ -25,6 +25,7 @@ var camp := {}                        # {pos, culture} the besiegers
 var crises: Array = []                # the start town's: siege, fire, war ...
 var feast := ""
 var curfew := false
+var sites: Array = []                 # the matter sites (ValleyMatterSite: region, watch) whose fires and breakages are heard
 var load := {"weight": "common", "gear": ""}
 var near_m := 26.0
 var wide_m := 55.0
@@ -99,6 +100,8 @@ func _read_folk(res: Object, crowd: SettlementCrowd, f: SoundFacts) -> void:
 	for r: Array in rows:
 		if folk.size() < FOLK_MAX:
 			folk.append(r[1])
+		if r[3]:                                       # (who sits at the inn is the inn's murmur, not the street's)
+			continue
 		if float(r[0]) <= near_m:
 			folk_n += 1
 		if float(r[0]) <= wide_m:
@@ -128,7 +131,7 @@ func _one(a: Object, hid: bool, p: Vector3, f: SoundFacts, rows: Array) -> void:
 		doors.append({"id": id, "pos": p, "in": hid})
 	_in[id] = hid
 	if not hid:
-		rows.append([d, a, p])
+		rows.append([d, a, p, String(a.get(&"zone")) in inn_zones if a.get(&"zone") != null else false])
 
 
 ## What he carries and wears: heavy in mail, plate or under a load, light with next to nothing.
@@ -246,11 +249,11 @@ func _read_events(lv: Node, f: SoundFacts, cfg: Dictionary) -> void:
 		feast = String(rh.get("feast", ""))
 		curfew = bool(rh.get("curfew", false))
 	var sp := _obj(lv, &"_spells")
-	if sp != null and f.town == "home":
-		for st: Variant in sp.get(&"sites"):
-			var watch := _obj(st as Object, &"watch")
-			if watch != null and not (watch.get(&"fires") as Dictionary).is_empty() and not crises.has("burning"):
-				crises.append("burning")
+	sites = (sp.get(&"sites") as Array).duplicate() if sp != null else []
+	for st: Variant in sites:
+		var watch := _obj(st as Object, &"watch")
+		if watch != null and f.town == "home" and not (watch.get(&"fires") as Dictionary).is_empty() and not crises.has("burning"):
+			crises.append("burning")
 	var gs := _obj(s, &"game_session")
 	var co: ValleyCouncil = gs.call(&"get_subsystem", ValleyCouncil.SUB_NAME) as ValleyCouncil if gs != null else null
 	if co != null and life != null:
@@ -269,6 +272,31 @@ func _read_events(lv: Node, f: SoundFacts, cfg: Dictionary) -> void:
 		var b: Dictionary = vb.get(&"battle")
 		var left: Array = b.get("left", b.get("n", [0, 0]))
 		battle = {"pos": b.get("center", f.pos), "n": int(left[0]) + int(left[1]), "culture": String(vb.call(&"_culture_for", int(b.get("their_realm", 0))))}
+
+
+## What a box of a MatterRegion is made of: the name there is most of that `known` has a sound for ("" for none). Looks at a
+## few hundred cells at the most.
+static func stuff_in(region: MatterRegion, from: Vector3i, to: Vector3i, known: Dictionary) -> String:
+	if region == null or region.sim == null:
+		return ""
+	var a := from.min(to).max(Vector3i.ZERO)
+	var b := from.max(to).min(region.size - Vector3i.ONE)
+	var step := maxi(1, ceili(pow(float((b.x - a.x + 1) * (b.y - a.y + 1) * (b.z - a.z + 1)) / 300.0, 1.0 / 3.0)))
+	var n := {}
+	for y in range(a.y, b.y + 1, step):
+		for z in range(a.z, b.z + 1, step):
+			for x in range(a.x, b.x + 1, step):
+				var m: int = region.sim.get_cell(Vector3i(x, y, z))
+				if m != 0:
+					n[m] = int(n.get(m, 0)) + 1
+	var ids := n.keys()
+	ids.sort_custom(func(p: int, q: int) -> bool: return int(n[p]) > int(n[q]) or (int(n[p]) == int(n[q]) and p < q))
+	for m: int in ids:
+		var name := String(region.sim.get_material_name(m))
+		for part: String in known:
+			if name.contains(part):
+				return name
+	return ""
 
 
 ## The Chronicle's armies near the town he is in: where they are, by their way from it.

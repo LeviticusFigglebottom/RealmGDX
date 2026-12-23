@@ -82,6 +82,9 @@ func setup(p_ws: WorldSound) -> void:
 
 
 func _exit_tree() -> void:
+	for path: String in _asked:                        # what the loader still holds for us is taken, or it stays for good
+		ResourceLoader.load_threaded_get(path)
+	_asked.clear()
 	if ws != null and is_instance_valid(ws.bridge) and ws.bridge.people == self:
 		ws.bridge.people = null
 
@@ -378,6 +381,7 @@ func tick(dt: float, f: SoundFacts) -> void:
 		_host(f)
 		_ways(f)
 		_arrows()
+		_matter()
 	_feet(dt)
 	_hands(dt)
 	_wild_swing()
@@ -399,7 +403,10 @@ func _run_queue() -> void:
 
 ## WorldAudioBridge, before it plays `cue`: this layer's receipt, or {} for "play the old one". ctx: {actor, action} of a
 ## step; {material, family, heavy, kind, layer, foe} of a blow.
+## {what: "break" or "burn", region, from, to} of matter.
 func answer(cue: StringName, pos: Vector3, slot: int, pitch: float, vol_db: float, ctx: Dictionary) -> Dictionary:
+	if ctx.has("what"):
+		return _own(stuff(String(ctx["what"]), String(ctx.get("stuff", "")), pos)) if _streams.has("pe_break_wood_1") else {}
 	var layer := int(ctx.get("layer", 0))
 	var blow: Dictionary = cfg.get("blow", {})
 	if layer > 0:                                    # the weight under a blow
@@ -732,6 +739,52 @@ func _on_arrow(hit: Dictionary) -> void:
 		return
 	var at: Vector3 = hit.get("position", facts.pos)
 	strike(what_is(hit.get("collider", null) as Object, hit.get("normal", Vector3.UP), at), "ranged", at, false, facts.slot, {}, "earth")
+
+
+# ------------------------------------------------------------------ what breaks and what burns
+
+## `what` "break" or "burn" of the matter `name`, at `pos`.
+func stuff(what: String, name: String, pos: Vector3) -> Dictionary:
+	var s: Dictionary = cfg.get("stuff", {})
+	var kind := String((s.get("else", {}) as Dictionary).get(what, "wood"))
+	for part: String in (s.get(what, {}) as Dictionary):
+		if name.contains(part):
+			kind = String(s[what][part])
+			break
+	return play(StringName(what), "pe_%s_%s" % [what, kind], pos, {"key": "%d:%d" % [roundi(pos.x / 3.0), roundi(pos.z / 3.0)]})
+
+
+## The matter sites: every fire speaks again and again as long as it burns, by what it eats; a house that loses a part of
+## itself and a door that gives way are heard as what they were made of.
+func _matter() -> void:
+	var s: Dictionary = cfg.get("stuff", {})
+	for st: Variant in ears.sites:
+		if not (st is Object and is_instance_valid(st)):
+			continue
+		var watch := (st as Object).get(&"watch") as MatterWatch
+		if watch == null or watch.region == null:
+			continue
+		if not watch.has_meta(&"people_hear"):
+			var hurt := _on_broken.bind(weakref(watch))
+			watch.set_meta(&"people_hear", true)
+			watch.building_damaged.connect(hurt)
+			watch.route_opened.connect(hurt)
+		for id: Variant in watch.fires:
+			var pos: Vector3 = watch.fires[id]["pos"]
+			var key := "fire:%d:%s" % [watch.get_instance_id(), id]
+			if now < float(_bouts.get(key, 0.0)) or pos.distance_to(facts.pos) > float(_cls(&"burn").get("reach", 45.0)):
+				continue
+			_bouts[key] = now + _between("fire", s.get("again_s", [2.3, 2.9]))
+			var c := watch.region.cell_of(pos)
+			stuff("burn", PeopleEars.stuff_in(watch.region, c - Vector3i.ONE * 5, c + Vector3i.ONE * 5, s.get("burn", {})), pos)
+
+
+func _on_broken(_name: StringName, box: Dictionary, by: WeakRef) -> void:
+	var watch := by.get_ref() as MatterWatch
+	if watch == null or not (box.get("from") is Vector3i and box.get("to") is Vector3i):
+		return
+	stuff("break", PeopleEars.stuff_in(watch.region, box["from"], box["to"], (cfg.get("stuff", {}) as Dictionary).get("break", {})),
+		watch.region.cell_to_world(Vector3((box["from"] as Vector3i) + (box["to"] as Vector3i)) * 0.5))
 
 
 # ------------------------------------------------------------------ talk and crowds

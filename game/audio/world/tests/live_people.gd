@@ -32,6 +32,7 @@ func _tell(name: String, n0: int, t0: float) -> Dictionary:
 	for r: Dictionary in pv.said.slice(n0):
 		var k := "%s %s" % [r["cls"], r["base"]]
 		by[k] = int(by.get(k, 0)) + 1
+	print("PEOPLE (hour %.2f, %s)" % [pv.facts.hour, pv.facts.row()])
 	print("PEOPLE %s: %d sounds in %.0f s; %s\n   loops %s | %s; folk %d near %d; towns %d works %d hosts %d; %s" % [name, pv.said.size() - n0, pv.now - t0, by, pv._loops[0]["cue"], pv._loops[1]["cue"],
 		pv.ears.folk.size(), pv.ears.folk_n, pv.ears.towns.size(), pv.ears.works.size(), pv.ears.hosts.size(), pv.row()])
 	return by
@@ -68,7 +69,12 @@ func _run() -> void:
 	var green: Vector3 = v.world.world_pos(Vector3(v.world.anchors["green_centre"]))
 	var b := await _stay("forge, 10:00", v.world.smithy_pos + Vector3(0, 0, 4.5), 10.0, 25.0)
 	_want(int(b.get("tool pe_tool_anvil", 0)) >= 5, "the smith's hammer is heard at the forge")
-	b = await _stay("green, 11:30 to noon and past", green, 11.7, 45.0)
+	await _stay("green, before noon", green, 11.9, 6.0)
+	_hour(12.05)                                       # (headless the clock stands still between the steps of a test)
+	pv.said.clear()
+	var tn: float = pv.now
+	await p.idle(20.0)
+	b = _tell("green, at noon", 0, tn)
 	_want(b.keys().any(func(k: String) -> bool: return k.begins_with("bell")), "the noon bell")
 	pv.said.clear()
 	var t0: float = pv.now
@@ -79,6 +85,7 @@ func _run() -> void:
 	b = await _stay("green, 02:00", green, 2.0, 30.0)
 	_want(pv.said.size() < 40, "the night is quiet (%d sounds in 30 s)" % pv.said.size())
 	var crowd := SettlementTalk.crowd_of(v)
+	print("PEOPLE region %s, settlements %s" % [v.world.region != null, crowd.towns.size() if crowd != null else -1])
 	if crowd != null and not crowd.towns.is_empty():
 		var best: SettlementCrowd.Town = crowd.towns[0]
 		for tw: SettlementCrowd.Town in crowd.towns:
@@ -92,7 +99,8 @@ func _run() -> void:
 	await p.idle(2.0)
 	var sg: Object = v.get_node_or_null(^"ValleySiege")
 	if sg != null:
-		print("PEOPLE siege forced: ", sg.call(&"force"))
+		if not bool((sg.call(&"force") as Dictionary).get("ok", false)):      # no enemy host in this young world: one is told
+			sg.call(&"begin", v.session, int(v.session.active_settlement_id), 0, 3, 1, Vector2(1, 0), true)
 		pv.said.clear()
 		t0 = pv.now
 		await p.idle(40.0)

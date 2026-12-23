@@ -74,3 +74,17 @@ def test_variants_are_not_copies(base):
 def test_same_name_same_samples():
     c = CUES["pe_door_open_2"]
     assert np.array_equal(p.make(c), p.make(c))
+
+
+def test_what_breaks_and_what_burns_is_told_by_the_sound():
+    assert len(confused("pe_break_%s", p.BREAKS)) <= 2
+    assert len(confused("pe_burn_%s", p.BURNS)) <= 2
+    fault = {f"pe_break_{m}_{i}": f"pe_break_wood_{i}" for i in (1, 2, 3) for m in ("stone", "glass")}      # planted
+    assert len(confused("pe_break_%s", p.BREAKS, fault)) > 2
+
+
+def test_each_surface_cue_is_its_own():
+    xs = {c: feel(p.make(CUES[c])) for c in p.SURFACE}
+    near = [(a, b) for a in xs for b in xs if a < b and np.linalg.norm(xs[a] - xs[b]) < 3.0]
+    assert not near, near
+    assert np.linalg.norm(feel(p.make(CUES["land_mud"])) - xs["land_mud"]) < 3.0        # planted: a cue against itself is near

@@ -5407,6 +5407,825 @@
    "generator": "tools/audio_synth/people_sounds.py"
   },
   {
+   "name": "pe_break_wood_1",
+   "kind": "sfx",
+   "seconds": 1.48,
+   "prompt": "Something of wood breaks and falls, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "break:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_break_wood_2",
+   "kind": "sfx",
+   "seconds": 1.54,
+   "prompt": "Something of wood breaks and falls, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "break:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_break_wood_3",
+   "kind": "sfx",
+   "seconds": 1.14,
+   "prompt": "Something of wood breaks and falls, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "break:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_break_thatch_1",
+   "kind": "sfx",
+   "seconds": 0.89,
+   "prompt": "Something of thatch breaks and falls, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "break:thatch"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_break_thatch_2",
+   "kind": "sfx",
+   "seconds": 0.92,
+   "prompt": "Something of thatch breaks and falls, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "break:thatch"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_break_thatch_3",
+   "kind": "sfx",
+   "seconds": 0.91,
+   "prompt": "Something of thatch breaks and falls, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "break:thatch"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_break_stone_1",
+   "kind": "sfx",
+   "seconds": 1.51,
+   "prompt": "Something of stone breaks and falls, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "break:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_break_stone_2",
+   "kind": "sfx",
+   "seconds": 1.51,
+   "prompt": "Something of stone breaks and falls, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "break:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_break_stone_3",
+   "kind": "sfx",
+   "seconds": 1.51,
+   "prompt": "Something of stone breaks and falls, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "break:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_break_glass_1",
+   "kind": "sfx",
+   "seconds": 1.25,
+   "prompt": "Something of glass breaks and falls, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "break:glass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_break_glass_2",
+   "kind": "sfx",
+   "seconds": 1.26,
+   "prompt": "Something of glass breaks and falls, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "break:glass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_break_glass_3",
+   "kind": "sfx",
+   "seconds": 1.29,
+   "prompt": "Something of glass breaks and falls, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "break:glass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_break_metal_1",
+   "kind": "sfx",
+   "seconds": 1.77,
+   "prompt": "Something of metal breaks and falls, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "break:metal"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_break_metal_2",
+   "kind": "sfx",
+   "seconds": 1.77,
+   "prompt": "Something of metal breaks and falls, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "break:metal"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_break_metal_3",
+   "kind": "sfx",
+   "seconds": 1.77,
+   "prompt": "Something of metal breaks and falls, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "break:metal"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_break_earth_1",
+   "kind": "sfx",
+   "seconds": 1.47,
+   "prompt": "Something of earth breaks and falls, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "break:earth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_break_earth_2",
+   "kind": "sfx",
+   "seconds": 1.46,
+   "prompt": "Something of earth breaks and falls, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "break:earth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_break_earth_3",
+   "kind": "sfx",
+   "seconds": 1.45,
+   "prompt": "Something of earth breaks and falls, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "break:earth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_break_cloth_1",
+   "kind": "sfx",
+   "seconds": 0.66,
+   "prompt": "Something of cloth breaks and falls, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "break:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_break_cloth_2",
+   "kind": "sfx",
+   "seconds": 0.66,
+   "prompt": "Something of cloth breaks and falls, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "break:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_break_cloth_3",
+   "kind": "sfx",
+   "seconds": 0.66,
+   "prompt": "Something of cloth breaks and falls, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "break:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_break_ice_1",
+   "kind": "sfx",
+   "seconds": 0.98,
+   "prompt": "Something of ice breaks and falls, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "break:ice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_break_ice_2",
+   "kind": "sfx",
+   "seconds": 1.02,
+   "prompt": "Something of ice breaks and falls, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "break:ice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_break_ice_3",
+   "kind": "sfx",
+   "seconds": 1.04,
+   "prompt": "Something of ice breaks and falls, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "break:ice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_burn_wood_1",
+   "kind": "sfx",
+   "seconds": 3.19,
+   "prompt": "Fire eats wood, three seconds, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "burn:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_burn_wood_2",
+   "kind": "sfx",
+   "seconds": 3.2,
+   "prompt": "Fire eats wood, three seconds, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "burn:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_burn_wood_3",
+   "kind": "sfx",
+   "seconds": 3.2,
+   "prompt": "Fire eats wood, three seconds, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "burn:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_burn_wood_4",
+   "kind": "sfx",
+   "seconds": 3.2,
+   "prompt": "Fire eats wood, three seconds, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "burn:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_burn_thatch_1",
+   "kind": "sfx",
+   "seconds": 3.2,
+   "prompt": "Fire eats thatch, three seconds, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "burn:thatch"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_burn_thatch_2",
+   "kind": "sfx",
+   "seconds": 3.2,
+   "prompt": "Fire eats thatch, three seconds, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "burn:thatch"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_burn_thatch_3",
+   "kind": "sfx",
+   "seconds": 3.2,
+   "prompt": "Fire eats thatch, three seconds, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "burn:thatch"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_burn_thatch_4",
+   "kind": "sfx",
+   "seconds": 3.2,
+   "prompt": "Fire eats thatch, three seconds, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "burn:thatch"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_burn_cloth_1",
+   "kind": "sfx",
+   "seconds": 3.2,
+   "prompt": "Fire eats cloth, three seconds, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "burn:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_burn_cloth_2",
+   "kind": "sfx",
+   "seconds": 3.2,
+   "prompt": "Fire eats cloth, three seconds, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "burn:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_burn_cloth_3",
+   "kind": "sfx",
+   "seconds": 3.2,
+   "prompt": "Fire eats cloth, three seconds, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "burn:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_burn_cloth_4",
+   "kind": "sfx",
+   "seconds": 3.2,
+   "prompt": "Fire eats cloth, three seconds, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "burn:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_burn_leaf_1",
+   "kind": "sfx",
+   "seconds": 3.2,
+   "prompt": "Fire eats leaf, three seconds, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "burn:leaf"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_burn_leaf_2",
+   "kind": "sfx",
+   "seconds": 3.2,
+   "prompt": "Fire eats leaf, three seconds, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "burn:leaf"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_burn_leaf_3",
+   "kind": "sfx",
+   "seconds": 3.2,
+   "prompt": "Fire eats leaf, three seconds, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "burn:leaf"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_burn_leaf_4",
+   "kind": "sfx",
+   "seconds": 3.2,
+   "prompt": "Fire eats leaf, three seconds, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "burn:leaf"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_burn_pitch_1",
+   "kind": "sfx",
+   "seconds": 3.2,
+   "prompt": "Fire eats pitch, three seconds, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "burn:pitch"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_burn_pitch_2",
+   "kind": "sfx",
+   "seconds": 3.2,
+   "prompt": "Fire eats pitch, three seconds, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "burn:pitch"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_burn_pitch_3",
+   "kind": "sfx",
+   "seconds": 3.2,
+   "prompt": "Fire eats pitch, three seconds, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "burn:pitch"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_burn_pitch_4",
+   "kind": "sfx",
+   "seconds": 3.2,
+   "prompt": "Fire eats pitch, three seconds, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "burn:pitch"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_burn_coal_1",
+   "kind": "sfx",
+   "seconds": 3.2,
+   "prompt": "Fire eats coal, three seconds, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "burn:coal"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_burn_coal_2",
+   "kind": "sfx",
+   "seconds": 3.2,
+   "prompt": "Fire eats coal, three seconds, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "burn:coal"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_burn_coal_3",
+   "kind": "sfx",
+   "seconds": 3.19,
+   "prompt": "Fire eats coal, three seconds, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "burn:coal"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_burn_coal_4",
+   "kind": "sfx",
+   "seconds": 3.2,
+   "prompt": "Fire eats coal, three seconds, close, no music",
+   "category": "matter",
+   "priority": 2,
+   "covers": [
+    "burn:coal"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "impact_stone",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "prompt": "The surface's own cue: impact stone, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "surface:impact_stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "land_dirt",
+   "kind": "sfx",
+   "seconds": 0.17,
+   "prompt": "The surface's own cue: land dirt, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "surface:land_dirt"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "impact_dirt",
+   "kind": "sfx",
+   "seconds": 0.4,
+   "prompt": "The surface's own cue: impact dirt, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "surface:impact_dirt"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "step_mud",
+   "kind": "sfx",
+   "seconds": 0.34,
+   "prompt": "The surface's own cue: step mud, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "surface:step_mud"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "land_mud",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "prompt": "The surface's own cue: land mud, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "surface:land_mud"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "impact_mud",
+   "kind": "sfx",
+   "seconds": 0.46,
+   "prompt": "The surface's own cue: impact mud, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "surface:impact_mud"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "step_metal",
+   "kind": "sfx",
+   "seconds": 0.53,
+   "prompt": "The surface's own cue: step metal, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "surface:step_metal"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "land_metal",
+   "kind": "sfx",
+   "seconds": 0.51,
+   "prompt": "The surface's own cue: land metal, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "surface:land_metal"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "step_glass",
+   "kind": "sfx",
+   "seconds": 0.28,
+   "prompt": "The surface's own cue: step glass, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "surface:step_glass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "land_glass",
+   "kind": "sfx",
+   "seconds": 0.21,
+   "prompt": "The surface's own cue: land glass, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "surface:land_glass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "clink_glass",
+   "kind": "sfx",
+   "seconds": 0.56,
+   "prompt": "The surface's own cue: clink glass, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "surface:clink_glass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "step_cloth",
+   "kind": "sfx",
+   "seconds": 0.19,
+   "prompt": "The surface's own cue: step cloth, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "surface:step_cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "land_cloth",
+   "kind": "sfx",
+   "seconds": 0.17,
+   "prompt": "The surface's own cue: land cloth, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "surface:land_cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "land_grass",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "prompt": "The surface's own cue: land grass, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "surface:land_grass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "rustle_leaf",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "prompt": "The surface's own cue: rustle leaf, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "surface:rustle_leaf"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
    "name": "pe_door_open_1",
    "kind": "sfx",
    "seconds": 0.96,

@@ -1331,7 +1331,8 @@ func _on_matter_fire_started(fire: Dictionary, watch: MatterWatch) -> void:
 	var agent := int(fire.get("agent", 0))
 	var slot := _slot_for_actor_id(agent)
 	var fkey := "%d:%d" % [watch.get_instance_id(), int(fire.get("id", 0))]
-	_active_fires[fkey] = {"pos": pos, "acc": 0.0, "slot": slot}
+	var c := watch.region.cell_of(pos) if watch.region != null else Vector3i.ZERO
+	_active_fires[fkey] = {"pos": pos, "acc": 0.0, "slot": slot, "stuff": _matter_ctx("burn", watch, {"from": c - Vector3i.ONE * 5, "to": c + Vector3i.ONE * 5}).get("stuff", "")}
 	on_fire_event(&"ignite", pos, slot)
 
 
@@ -1347,16 +1348,21 @@ func _on_matter_fire_out(fire: Dictionary, watch: MatterWatch) -> void:
 
 func _on_matter_building_damaged(bname: StringName, footprint: Dictionary, watch: MatterWatch) -> void:
 	var pos := _box_centre_world(watch, footprint)
-	var bank := _ensure_sound_bank()
-	var r := bank.play_3d(&"impact_wood", pos, SoundBank.BUS_SFX, bridge_seed, _active_slot, _next_pitch("bldg_dmg", _active_slot, 0.85), 0.5)
+	var r := _play_people(&"impact_wood", pos, _active_slot, _next_pitch("bldg_dmg", _active_slot, 0.85), 0.5, _matter_ctx("break", watch, footprint))
 	_record_bridge_event(&"matter_damage", r, {"name": bname})
 
 
 func _on_matter_route_opened(oname: StringName, opening: Dictionary, watch: MatterWatch) -> void:
 	var pos := _box_centre_world(watch, opening)
-	var bank := _ensure_sound_bank()
-	var r := bank.play_3d(&"impact_wood", pos, SoundBank.BUS_SFX, bridge_seed, _active_slot, _next_pitch("route_open", _active_slot, 0.92), 0.0)
+	var r := _play_people(&"impact_wood", pos, _active_slot, _next_pitch("route_open", _active_slot, 0.92), 0.0, _matter_ctx("break", watch, opening))
 	_record_bridge_event(&"matter_opening", r, {"name": oname})
+
+
+## What a box of matter is made of, for PeopleVoice (nothing is looked up where it does not stand).
+func _matter_ctx(what: String, watch: MatterWatch, box: Dictionary) -> Dictionary:
+	if people == null or not is_instance_valid(people) or not (box.get("from") is Vector3i and box.get("to") is Vector3i):
+		return {"what": what}
+	return {"what": what, "stuff": PeopleEars.stuff_in(watch.region, box["from"], box["to"], ((people.get(&"cfg") as Dictionary).get("stuff", {}) as Dictionary).get(what, {}))}
 
 
 static func _box_centre_world(watch: MatterWatch, box: Dictionary) -> Vector3:
@@ -1368,14 +1374,14 @@ static func _box_centre_world(watch: MatterWatch, box: Dictionary) -> Vector3:
 
 
 ## Direct MatterSim fire/reaction trigger (`ignite`, `spread`, `douse`, `freeze`, `arc`, `corrode`, `ward`).
-func on_fire_event(kind: StringName, pos: Vector3, slot: int = -1) -> Dictionary:
+func on_fire_event(kind: StringName, pos: Vector3, slot: int = -1, stuff := "") -> Dictionary:
 	var bank := _ensure_sound_bank()
 	var eff_slot := _active_slot if slot < 0 else slot
 	var norm_kind := StringName(String(kind).strip_edges().to_lower())
 	var cue: StringName = FIRE_EVENT_CUES.get(norm_kind, &"matter_ignite")
 	var safe_pos := pos if pos.is_finite() else Vector3.ZERO
 	var p := _next_pitch("matter:" + String(norm_kind), eff_slot, 1.0, 0.05)
-	var r := bank.play_3d(cue, safe_pos, SoundBank.BUS_SFX, bridge_seed, eff_slot, p, 0.0)
+	var r := _play_people(cue, safe_pos, eff_slot, p, 0.0, {"what": "burn", "stuff": stuff}) if stuff != "" and cue == &"matter_fire_spread" else bank.play_3d(cue, safe_pos, SoundBank.BUS_SFX, bridge_seed, eff_slot, p, 0.0)
 	return _record_bridge_event(&"matter_fire", r, {"kind": norm_kind})
 
 
@@ -1631,7 +1637,7 @@ func tick(delta: float) -> void:
 		fd["acc"] = float(fd["acc"]) + delta
 		if float(fd["acc"]) >= FIRE_SPREAD_INTERVAL_S:
 			fd["acc"] = fmod(float(fd["acc"]), FIRE_SPREAD_INTERVAL_S)
-			on_fire_event(&"spread", fd["pos"] as Vector3, int(fd["slot"]))
+			on_fire_event(&"spread", fd["pos"] as Vector3, int(fd["slot"]), String(fd.get("stuff", "")))
 
 
 # ==============================================================================

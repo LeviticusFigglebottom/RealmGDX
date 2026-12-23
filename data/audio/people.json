@@ -47,6 +47,22 @@
    "gap_s": 0.07,
    "max": 4
   },
+  "break": {
+   "db": 0,
+   "unit": 4.0,
+   "reach": 80,
+   "prio": 7,
+   "gap_s": 0.4,
+   "max": 3
+  },
+  "burn": {
+   "db": -4,
+   "unit": 3.2,
+   "reach": 45,
+   "prio": 3,
+   "gap_s": 2.2,
+   "max": 3
+  },
   "door": {
    "db": -3,
    "unit": 2.6,
@@ -370,6 +386,53 @@
   "heavy_pitch": 0.92,
   "light_db": -1.5,
   "other_gap_s": 0.35
+ },
+ "stuff": {
+  "doc": "What breaks or burns, by a part of the matter's name (game/matter/data/base_materials.json, data/magic/materials.json); the first that fits. again_s: how soon a fire speaks again (each is three seconds long, one laid on the next).",
+  "again_s": [
+   2.3,
+   2.9
+  ],
+  "break": {
+   "glass": "glass",
+   "ice": "ice",
+   "frost": "ice",
+   "wood": "wood",
+   "char": "wood",
+   "thatch": "thatch",
+   "foliage": "thatch",
+   "mulch": "thatch",
+   "iron": "metal",
+   "scrap": "metal",
+   "rust": "metal",
+   "verdigris": "metal",
+   "stone": "stone",
+   "rubble": "stone",
+   "plaster": "stone",
+   "dirt": "earth",
+   "earth": "earth",
+   "sand": "earth",
+   "ash": "earth",
+   "cloth": "cloth",
+   "web": "cloth"
+  },
+  "burn": {
+   "thatch": "thatch",
+   "foliage": "leaf",
+   "mulch": "leaf",
+   "petal": "leaf",
+   "oil": "pitch",
+   "tallow": "pitch",
+   "char": "coal",
+   "ember": "coal",
+   "cloth": "cloth",
+   "web": "cloth",
+   "wood": "wood"
+  },
+  "else": {
+   "break": "wood",
+   "burn": "wood"
+  }
  },
  "miss": {
   "doc": "A swing that meets no body but a wall or the ground is heard as that. names: a part of the body's name -> what it is.",

@@ -4,7 +4,7 @@ crowds, bells, horns and drums. Everything is made here from noise, resonances a
 and nothing is read from another sound.
 
     python3 -B tools/audio_synth/people_sounds.py                 write game/audio/sfx/pe_*.ogg and people_sounds.json
-    python3 -B tools/audio_synth/people_sounds.py --only pe_step  only the cues that begin so
+    python3 -B tools/audio_synth/people_sounds.py --only pe_step pe_run  only the cues that begin so
     python3 -B tools/audio_synth/people_sounds.py --manifest      only the manifest
 
 A cue's name is pe_<group>_<what>_<n>; `n` counts its variants, which come from the name's own seed and so are the same
@@ -372,6 +372,114 @@ def fall(rng: Rng) -> np.ndarray:
         at += rng.uniform(0.11, 0.21)
     put(out, swell(0.35, 700, 3500, 0.2, rng), at - 0.1, 0.16)
     return out
+
+
+# ------------------------------------------------------------------ breaking and burning
+
+BREAKS = ["wood", "thatch", "stone", "glass", "metal", "earth", "cloth", "ice"]
+BURNS = ["wood", "thatch", "cloth", "leaf", "pitch", "coal"]
+
+
+def breaking(mat: str, rng: Rng) -> np.ndarray:
+    """A piece of a house or a thing gives way: the crack, then what falls of it."""
+    out = blank(2.2)
+    if mat == "wood":                                    # fibres first, then the beam
+        for i in range(rng.integers(4, 7)):
+            put(out, struck("wood", "point", rng), 0.05 * i + rng.uniform(0, 0.03), 0.3 + 0.12 * i)
+        put(out, stick_slip(0.3, [(0, 60), (1, 210)], [310, 690, 1240], [0.008], rng), 0.0, 0.35)
+        put(out, modes(0.5, [118, 231, 402, 760], [0.09, 0.07, 0.04, 0.02], rng), 0.3, 0.9)
+        for _ in range(5):
+            put(out, modes(0.25, [rng.uniform(260, 520), rng.uniform(700, 1300)], [0.03, 0.018], rng), rng.uniform(0.5, 1.4), rng.uniform(0.15, 0.4))
+    elif mat == "thatch":
+        put(out, swell(0.9, 900, 7500, 0.25, rng), 0, 0.7)
+        put(out, grains(1.0, 60, 1600, 7000, 0.005, rng, 1.4), 0, 0.4)
+        put(out, thud(80, 45, 0.25, rng, 1.2, 0.2), 0.55, 0.45)
+    elif mat == "stone":
+        put(out, struck("stone", "blunt", rng), 0, 0.9)
+        for i in range(12):
+            a = 0.12 + 1.5 * rng.random() ** 1.5
+            put(out, thud(rng.uniform(110, 190), 60, 0.09, rng), a, rng.uniform(0.15, 0.5) * (1 - 0.4 * a))
+            put(out, modes(0.08, [rng.uniform(700, 1500), rng.uniform(2000, 3600)], [0.012, 0.007], rng), a, rng.uniform(0.15, 0.45))
+        put(out, burst(1.4, 200, 2400, 0.4, rng, 0.05, "pink"), 0.1, 0.25)
+    elif mat == "glass":
+        put(out, burst(0.05, 2500, 13000, 0.008, rng), 0, 0.8)
+        for _ in range(34):
+            f = rng.uniform(2100, 8800)
+            put(out, modes(0.2, [f, f * 1.58, f * 2.4], [rng.uniform(0.02, 0.06), 0.02, 0.01], rng), 1.1 * rng.random() ** 2.2, rng.uniform(0.1, 0.45))
+    elif mat == "metal":
+        f = rng.uniform(160, 210)
+        put(out, stick_slip(0.4, [(0, 90), (1, 40)], [f * 2, f * 4.3, f * 7.1], [0.02], rng), 0, 0.5)
+        put(out, modes(1.4, [f, f * 2.32, f * 3.9, f * 6.1, f * 9.0], [0.35, 0.3, 0.2, 0.12, 0.06], rng), 0.36, 0.9)
+        put(out, modes(0.7, [f * 1.3, f * 3.1, f * 5.2], [0.14, 0.1, 0.06], rng), 0.75, 0.4)
+    elif mat == "earth":
+        put(out, thud(74, 34, 0.5, rng, 1.6, 0.4), 0, 0.9)
+        put(out, burst(1.2, 120, 1500, 0.35, rng, 0.03, "pink"), 0, 0.7)
+        put(out, grains(1.5, 40, 700, 3600, 0.007, rng, 1.6), 0.1, 0.35)
+    elif mat == "cloth":                                 # it tears
+        n = nsec(0.55)
+        rip = g.sos_filter(rng.standard_normal(n), 1100, 7000, order=2) * (0.3 + 0.7 * (signal.sawtooth(g.TWO_PI * np.cumsum(av._line([(0, 70), (1, 150)], np.arange(n) / n)) / SR) > 0.2))
+        put(out, norm(rip * np.sin(math.pi * np.arange(n) / n) ** 0.5), 0, 0.8)
+        put(out, burst(0.15, 200, 1400, 0.04, rng, 0.005, "pink"), 0.5, 0.4)
+    elif mat == "ice":
+        put(out, burst(0.04, 1800, 9000, 0.006, rng), 0, 0.7)
+        put(out, modes(0.7, [410, 1130, 1960, 3170, 5020], [0.05, 0.09, 0.07, 0.05, 0.03], rng, drift=0.08), 0, 0.7)
+        for _ in range(16):
+            f = rng.uniform(900, 3800)
+            put(out, modes(0.12, [f, f * 1.9], [0.02, 0.01], rng), 0.05 + 0.9 * rng.random() ** 1.7, rng.uniform(0.1, 0.4))
+    return out
+
+
+def burning(mat: str, rng: Rng) -> np.ndarray:
+    """Two and a half seconds of a fire, told by what it eats; it swells and sinks, so that one laid on the next is a fire."""
+    d = 3.2
+    n = nsec(d)
+    flicker = 0.55 + 0.45 * norm(g.sos_filter(rng.standard_normal(n), None, 7.0, order=2))
+    out = blank(d)
+    lo, hi, roar, snaps, f0, f1, gl = {"wood": (90, 520, 0.5, 26, 700, 5200, 0.006), "thatch": (260, 3600, 0.8, 90, 2600, 9500, 0.003), "cloth": (70, 700, 0.75, 6, 900, 3000, 0.005),
+                                      "leaf": (500, 6500, 0.45, 60, 1500, 8800, 0.004), "pitch": (45, 330, 1.0, 12, 350, 1500, 0.012), "coal": (60, 260, 0.35, 16, 3200, 9000, 0.0025)}[mat]
+    put(out, norm(g.sos_filter(g.colored_noise(n, "pink", rng), lo, hi, order=2) * flicker), 0, roar)
+    put(out, grains(d * 0.95, snaps, f0, f1, gl, rng), 0.02, 0.7)
+    if mat == "wood":
+        for _ in range(3):                               # a knot bursts
+            put(out, struck("wood", "point", rng), rng.uniform(0.2, d - 0.6), rng.uniform(0.3, 0.7))
+    elif mat == "leaf":                                  # sap hisses
+        for _ in range(3):
+            put(out, swell(rng.uniform(0.3, 0.7), 2800, 9500, 0.3, rng), rng.uniform(0, d - 0.8), 0.35)
+    elif mat == "pitch":
+        put(out, bubbles(d, 40, 110, 480, rng), 0, 0.5)
+    elif mat == "coal":
+        for _ in range(4):
+            f = rng.uniform(2400, 4800)
+            put(out, modes(0.2, [f, f * 1.7], [0.03, 0.02], rng), rng.uniform(0, d - 0.3), 0.3)
+    u = np.arange(n) / n
+    return out * np.minimum(1, np.minimum(u / 0.12, (1 - u) / 0.2))
+
+
+def surface(cue: str, rng: Rng) -> np.ndarray:
+    """The cue game/surfaces/material_audio.gd names for a surface, one of its own each: what is heard where this lane's
+    layer does not stand (the inn, the vault's own scene) and the game asks by the old name."""
+    act, _, what = cue.partition("_")
+    if cue == "clink_glass":
+        out = blank(0.6)
+        f = 2350 * rng.uniform(0.97, 1.03)
+        put(out, modes(0.55, [f, f * 1.61, f * 2.52, f * 3.66], [0.11, 0.08, 0.05, 0.03], rng, drift=0.01), 0, 0.8)
+        put(out, burst(0.02, 3000, 12000, 0.003, rng), 0, 0.4)
+        return out
+    if cue == "rustle_leaf":
+        out = blank(0.6)
+        put(out, swell(0.42, 1800, 9000, 0.35, rng), 0, 0.6)
+        put(out, grains(0.4, 34, 2200, 9000, 0.004, rng), 0.01, 0.45)
+        return out
+    if act == "impact":
+        out = struck("earth" if what in ("dirt", "mud") else what, "blunt", rng)
+        if what == "mud":                                # it splashes and closes again
+            put(out, bubbles(0.45, 22, 240, 1300, rng), 0.03, 0.7)
+            put(out, burst(0.3, 700, 3600, 0.07, rng, 0.006), 0.0, 0.5)
+        return out
+    return step(what, 1.0, "land" if act == "land" else "walk", rng)
+
+
+SURFACE = ["impact_stone", "land_dirt", "impact_dirt", "step_mud", "land_mud", "impact_mud", "step_metal", "land_metal", "step_glass", "land_glass", "clink_glass", "step_cloth", "land_cloth", "land_grass", "rustle_leaf"]
 
 
 # ------------------------------------------------------------------ doors
@@ -808,6 +916,14 @@ def cues() -> list[dict]:
     add("pe_weight", 4, ["weight_layer"], -20.0, "The weight behind a hard blow", "combat")
     add("pe_fall", 4, ["fall"], -21.0, "A body goes down", "combat")
 
+    for m in BREAKS:
+        add(f"pe_break_{m}", 3, ["breaking", m], -18.0, f"Something of {m} breaks and falls", "matter", [f"break:{m}"], peak=-1.5)
+    for m in BURNS:
+        add(f"pe_burn_{m}", 4, ["burning", m], -25.0, f"Fire eats {m}, three seconds", "matter", [f"burn:{m}"], peak=-3.0, q=2.5)
+    for c in SURFACE:
+        out.append({"name": c, "make": ["surface", c], "lufs": {"step": -27.0, "land": -21.0, "clin": -23.0, "rust": -29.0}.get(c[:4], -19.0), "prompt": f"The surface's own cue: {c.replace('_', ' ')}", "category": "surface",
+                    "covers": [f"surface:{c}"], "kind": "sfx", "peak": -2.0, "q": 3.0, "i": 0})
+
     for d, n, l in (("open", 4, -25), ("shut", 4, -21), ("locked", 3, -23), ("gate_open", 2, -20), ("gate_shut", 2, -17), ("hatch_open", 3, -22), ("hatch_shut", 3, -19), ("grate", 3, -21), ("flap", 3, -28), ("knock", 3, -22)):
         add(f"pe_door_{d}", n, ["door", d], float(l), f"A door: {d.replace('_', ' ')}", "door", [f"door:{d}"])
 
@@ -868,7 +984,7 @@ def make(c: dict) -> np.ndarray:
             put(x, lowpass(shout(rng, hz * 0.85, tr, rng.uniform(0.7, 1.6)), rng.uniform(1500, 4200)), rng.uniform(0, 0.7), rng.uniform(0.2, 0.7))
         x *= np.minimum(1, (2.4 - np.arange(x.size) / SR) / 0.5)
     else:
-        x = {"step": step, "gear": gear, "struck": struck, "arrow": arrow, "weight_layer": weight_layer, "fall": fall, "door": door, "tool": tool, "bell": bell, "horn": horn, "drum": drum, "alarm": alarm}[fn](*a, rng)
+        x = {"step": step, "gear": gear, "struck": struck, "arrow": arrow, "weight_layer": weight_layer, "fall": fall, "door": door, "tool": tool, "bell": bell, "horn": horn, "drum": drum, "alarm": alarm, "breaking": breaking, "burning": burning, "surface": surface}[fn](*a, rng)
     return finish(x, c, True)
 
 
@@ -909,7 +1025,7 @@ def write_manifest(rows: list[dict], seconds: dict) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--only", default="")
+    ap.add_argument("--only", nargs="*", default=[""])
     ap.add_argument("--manifest", action="store_true")
     ap.add_argument("--jobs", type=int, default=2)
     a = ap.parse_args(argv)
@@ -918,7 +1034,7 @@ def main(argv: list[str] | None = None) -> int:
     assert len(set(names)) == len(names), "a name twice"
     secs = {s["name"]: s["seconds"] for s in json.loads(MANIFEST.read_text(encoding="utf-8"))["sounds"]} if MANIFEST.exists() else {}
     if not a.manifest:
-        todo = [c for c in rows if c["name"].startswith(a.only)]
+        todo = [c for c in rows if c["name"].startswith(tuple(a.only))]
         with ProcessPoolExecutor(a.jobs) as ex:
             for i, (n, b, s) in enumerate(ex.map(one, todo, chunksize=4)):
                 secs[n] = s
