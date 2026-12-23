@@ -17,7 +17,7 @@ var e: Dictionary[int, int] = {}      # (y + 2048) << 12 | j << 6 | i -> materia
 
 ## Reads nature's columns. On a worker (as VoxelTerrainMesher.build_tile reads the field there).
 func fill() -> void:
-	if field == null:
+	if not is_instance_valid(field):
 		return
 	h.resize(W * W)
 	m.resize(W * W)

@@ -224,7 +224,7 @@ func _at_seam(lv: LivingValley, e: ValleyEarth, h: ValleyEarthHand, l: EarthLode
 
 ## The cells a digger who knows the seam would take, nearest ore first, with the waste he must break to come to it.
 ## Greedy and without the room his body wants, so nobody does better.
-func _best_order(e: ValleyEarth, start: Vector3i, minutes: int, r := 26) -> Array[Vector3i]:
+func _best_order(e: ValleyEarth, start: Vector3i, minutes: int, ore: int, r := 26) -> Array[Vector3i]:
 	var mins: Dictionary = ValleyEarth.data()["minutes"]
 	var y: Dictionary = ValleyEarth.data()["yields"]
 	var out: Array[Vector3i] = []
@@ -256,7 +256,7 @@ func _best_order(e: ValleyEarth, start: Vector3i, minutes: int, r := 26) -> Arra
 				if int(cost[c]) != b:
 					continue
 				var m := EarthStrata.AIR if gone.has(c) else _mat_of(e, mat, c)
-				if EarthStrata.is_ore(m) and y.has(String(EarthStrata.NAMES[m])):
+				if m == ore:
 					hit = c
 					break
 				for d: Vector3i in EarthMesher.DIRS:
@@ -331,12 +331,24 @@ func _pay(lv: LivingValley, e: ValleyEarth, h: ValleyEarthHand) -> void:
 			var m := _mid(ore)
 			spots[l.id] = Vector3i(floori(m.x * 4.0), e.ledger.base_top(floori(m.x * 4.0), floori(m.y * 4.0)), floori(m.y * 4.0))
 	var best_iron := 0.0
+	var worst_hour := 0.0
+	for r: Array in [["stone", "stone"], ["red_ore", "iron"], ["pale_ore", "luxury"]]:      # the very first measure, no glut yet, not a cell of waste
+		var row: Array = (ValleyEarth.data()["yields"] as Dictionary)[r[0]]
+		var mn: Dictionary = ValleyEarth.data()["minutes"]
+		var hour := float(surf.sell_price_for(0, StringName(String(r[1])))) * 60.0 / float(int(row[1]) * int(mn.get(r[0], mn["rock"])))
+		print("  PAY one measure of %s: %d cells, %.1f copper an hour (honest work %.1f)" % [r[1], row[1], hour, HONEST_CP * 60.0 / DAY_MIN])
+		worst_hour = maxf(worst_hour, hour)
+	_ok("PAY", "not even the first measure pays more than about twice honest work by the hour", worst_hour <= HONEST_CP / 10.0 * 2.1, "%.1f an hour" % worst_hour)
 	for id: String in spots:
+		for g0: StringName in [&"stone", &"iron", &"luxury"]:      # what is left of the place before is not this one's pay
+			surf.credit_goods(0, g0, -surf.goods_of(0, g0))
+		land._reconcile(0)
+		h.part = {}
 		# A journey's rest between the places: the market forgets.
 		for _k in 8:
 			land.pass_time(1440)
 		await _frames(2)
-		var order := _plain_order(e, spots[id]) if id == "plain" else _best_order(e, spots[id], DAY_MIN * DAYS)
+		var order := _plain_order(e, spots[id]) if id == "plain" else _best_order(e, spots[id], DAY_MIN * DAYS, e.lode(id).ore)
 		var days: Array[int] = []
 		var goods := {}
 		var i := 0

@@ -171,11 +171,10 @@ func _plan_way(lv: Node, b: Dictionary, way: int) -> Array[Vector3i]:
 		var s := (w - wide / 2) * side
 		return Vector3i(mid.x + u, y, mid.z + s) if along_x else Vector3i(mid.x + s, y, mid.z + u)
 	var out: Array[Vector3i] = []
-	for a in down:                                # one cell down a step, a metre wide, open above the first of them
+	for a in down:                                # one cell down a step, a metre wide, open above: a lintel would take his head
 		for w in 4:
 			var fl := top - 1 - a
-			var roof := top + 2 if a < 9 else top - 4
-			for y in range(roof - 1, fl - 1, -1):
+			for y in range(top + 1, fl - 1, -1):
 				out.append(at.call(a, w, y))
 	for a in range(0, len):
 		for w in range(0 if a >= down else 4, wide):

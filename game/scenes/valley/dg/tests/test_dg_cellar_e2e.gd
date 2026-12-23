@@ -139,6 +139,15 @@ func _keeping(e: ValleyEarth) -> void:
 	_ok("CE2", "and what lay in the cellar is as good as it went in", good("meat_fish") == f0, "%d of %d; %s" % [good("meat_fish"), f0, ways().last_line])
 
 
+## The lowest step's middle: the stair is the first twelve steps of four columns each.
+func _foot_of_stair(plan: Array[Vector3i]) -> Vector3:
+	var low := plan[0]
+	for c: Vector3i in plan.slice(0, 312):
+		if c.y < low.y:
+			low = c
+	return EarthLedger.centre(low)
+
+
 ## Level ground nobody holds, asked of the works' own rules.
 func _lot(w: ValleyWorks) -> Vector3:
 	for ring in range(24, 120, 4):
@@ -237,8 +246,12 @@ func _house(e: ValleyEarth) -> void:
 	await put(Vector3(at.x, at.y + 0.1, at.z))
 	var out := Vector3(plan[0].x * 0.25 + 0.125, o.y, plan[0].z * 0.25 + 0.125)
 	_ok("CE3", "he can go down and come up", e.open_between(v.player_actor.global_position, out, 2) and e.open_between(out, at, 2), "%s to %s" % [str(out), str(at)])
+	await walk_keys(Vector3(_foot_of_stair(plan).x, 0.0, _foot_of_stair(plan).z), 0.35, 8.0)
+	await walk_keys(out, 0.45, 12.0)
+	_ok("CE3", "and by key he walks up the stair", v.player_actor.global_position.y > o.y - 0.6, "%.2f, the floor %.2f" % [v.player_actor.global_position.y, o.y])
+	await put(Vector3(at.x, at.y + 0.1, at.z))
 	var stair := {}
-	for c: Vector3i in plan.slice(0, 200):
+	for c: Vector3i in plan.slice(0, 312):
 		if not e.solid(c):
 			stair[c] = true
 			e.ledger.set_cell(c, EarthStrata.SET_EARTH)
