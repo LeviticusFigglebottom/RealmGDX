@@ -931,6 +931,34 @@ static func glut_step(m: Dictionary, g: String, glut: int, buying: bool) -> int:
 	return mini(0, glut + buy_step) if glut < 0 else mini(glut + sell_step, step_of(m, "glut_max_bp", g, 3000))
 
 
+## As price_path for goods sold in town `sid` whose board stands at `board_bp`: with the glut the player left there
+## (ValleyShare: a load sold by the carter).
+func town_path(sid: int, good: StringName, qty: int, board_bp: int) -> PackedInt32Array:
+	return path_of(cfg("market"), String(good), board_bp, glut_bp_of_town(sid, good) if good in GLUT_GOODS else 0, qty, false, _band())
+
+
+## Sells `qty` of `good` for the player in a town he is not in, as far as `coin` goes there: {sold, sum}. The stalls of
+## that town are the fuller for it (the same glut the waystone's price word and his own next visit read).
+func sell_in_town(sid: int, good: StringName, qty: int, board_bp: int, coin: int) -> Dictionary:
+	var s := _session()
+	if s != null:
+		_glut_follow_town(s)
+	var r := ValleyShare.sale(String(good), town_path(sid, good, qty, board_bp), coin)
+	if int(r["sold"]) > 0 and good in GLUT_GOODS:
+		var here := sid == int(shared.get("glut_sid", 0))
+		var away: Dictionary = shared.get("glut_away", {})
+		var tg: Dictionary = shared["glut"] if here else away.get(str(sid), {})
+		tg[String(good)] = _glut_after(cfg("market"), String(good), int(tg.get(String(good), 0)), int(r["sold"]), false)
+		if int(tg[String(good)]) == 0:
+			tg.erase(String(good))
+		if here:
+			_apply_market()
+		else:
+			away[str(sid)] = tg
+			shared["glut_away"] = away
+	return r
+
+
 ## The good's multiplier as it stands and after each of `qty` units sold (or bought) one after another
 ## (ValleySurfaces.path_rule). Empty for a good whose price the player does not move.
 func price_path(good: StringName, qty: int, buying: bool) -> PackedInt32Array:
@@ -1106,6 +1134,8 @@ func words_for(slot: int, place_id: String) -> String:
 		"pen":
 			var rec := _ensure_slot(slot)
 			own = int(rec["hens"]) + int(rec["goats"]) > 0
+		"share":
+			own = ValleyShare.of(host).has_load(slot) and keeper_here(place_id)
 	if own and pw.has("own"):
 		return String(pw["own"])
 	if keeper_here(place_id):
@@ -1153,7 +1183,7 @@ func keeper_back_hint(place_id: String) -> String:
 ## The player's own work at the place (till, water, cast, dig, hunt, feed from his grain, collect, eat) goes on.
 static func is_trade(choice_id: String) -> bool:
 	return choice_id.begins_with("buy:") or choice_id.begins_with("sow:") or choice_id.begins_with("sell:") \
-		or choice_id.begins_with("order:") or choice_id in ["rent", "fodder"]
+		or choice_id.begins_with("order:") or choice_id.begins_with("share:") or choice_id in ["rent", "fodder"]
 
 
 var _card_keeper_was := true
@@ -1240,6 +1270,10 @@ func _on_card_choice(choice_id: String) -> void:
 	var out := choose(_card_slot, _card_place, choice_id)
 	last_result = out
 	last_line = String(out.get("line", ""))
+	if bool(out.get("close", false)):
+		_card.dismiss()
+		_toast(last_line)
+		return
 	if _card_keeper_was and not keeper_here(_card_place):   # the work ran past the keeper's hours
 		_card_keeper_was = false
 		last_line += " " + keeper_gone_line(_card_place)
@@ -1534,6 +1568,11 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 				body = keeper_gone_line(place_id)
 			elif choices.is_empty():
 				body = "You carry nothing the buyer wants."
+		"share":
+			var sh := ValleyShare.of(host).rows(slot)
+			body = String(sh["body"]) if keeper_here(place_id) else keeper_gone_line(place_id)
+			facts.append_array(sh["facts"] as Array)
+			choices.append_array(sh["choices"] as Array)
 	var here := keeper_here(place_id)
 	for c: Dictionary in choices:
 		var cid := String(c["id"])
@@ -1584,6 +1623,8 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 		return _buy(slot, choice_id.substr(4))
 	if choice_id.begins_with("order:"):
 		return _order(slot, choice_id.substr(6))
+	if choice_id.begins_with("share:"):
+		return ValleyShare.of(host).choose(slot, choice_id)
 	match choice_id:
 		"rent":
 			var fc := cfg("field")
