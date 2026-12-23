@@ -649,7 +649,7 @@ class Walk:
             return V if r is None else r
         t = self.type(fn[1])
         self.reads_back(t, name, line)
-        if name in ("call", "callv", "call_deferred"):
+        if name in ("call", "callv", "call_deferred") and tuple(fn[1][:2]) != ("id", "emit_signal"):   # that word is a signal's
             self.by_word(args)
         if isinstance(t, tuple) and t[0] in ("obj", "meta"):
             if name == "new" and t[0] == "meta":

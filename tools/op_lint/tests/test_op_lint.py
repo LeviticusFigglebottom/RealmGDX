@@ -106,6 +106,12 @@ def test_a_namesake_that_takes_other_values_is_not_meant(tmp_path):
         assert list(hits) == found, args
 
 
+def test_the_name_of_a_signal_is_no_call(tmp_path):
+    body = "signal ready_now\nfunc ready_now_(d: Dictionary) -> void:\n\td.n += 1\nfunc f() -> void:\n\t%s.call_deferred(&\"ready_now_\")"
+    assert count(tmp_path, body % "emit_signal") == 0
+    assert count(tmp_path, body % "self") == 1
+
+
 def test_the_baseline_may_only_shrink(tmp_path):
     base = tmp_path / "base.json"
     g = tmp_path / "g"
