@@ -226,6 +226,8 @@ var crown_id := CrownPicker.GREAT
 var _crowns: Dictionary = {}
 var _crowns_key := ""
 var _crowns_asked := 0            # the newest request to count them; an older one that wakes later does nothing
+var _grown_for_war := false       # the grown world's history ran on until there was a war (WarStart)
+var _war_town := 0                # and the town whose serjeant has a company to call out (0: none)
 var _crown_home := 0              # the capital the slot was placed in by its realm (0: the first place on offer)
 var _crown_box: VBoxContainer = null
 ## Where this slot's journey begins (the value `start.place` takes; JourneyPlaces).
@@ -895,6 +897,8 @@ func start_watch_world(initial_years: int = 5) -> Dictionary:
 	)
 	if not bool(res.get("ok", false)):
 		return res
+	_grown_for_war = false
+	_war_town = 0
 	if initial_years > 0:
 		watch_mode.step_years(initial_years)
 	return {
@@ -910,7 +914,7 @@ func start_watch_world(initial_years: int = 5) -> Dictionary:
 func _world_is_another() -> bool:
 	return (not M6WatchMode._is_live_chronicle(watch_mode.ch) or _slot_already_joined_in_watch()
 		or watch_mode.active_preset_id != schema_config.active_preset_id or watch_mode.active_seed != schema_config.active_seed
-		or JourneyKnobsT.watch_world_stale(watch_mode, schema_config))
+		or _grown_for_war != _wants_war() or JourneyKnobsT.watch_world_stale(watch_mode, schema_config))
 
 
 ## Grows the world New Journey asks for, once: the same world is kept until the seed, realm or rules change.
@@ -919,7 +923,16 @@ func _grow_world_if_needed() -> Dictionary:
 		return {"ok": true, "error": ""}
 	spawn_picker.reset_slots()
 	_experience_applied = ""
-	return start_watch_world(JourneyKnobsT.prologue_years(schema_config))
+	var grown := start_watch_world(JourneyKnobsT.prologue_years(schema_config))
+	if bool(grown.get("ok", false)) and _wants_war():          # "A Land at War": history runs on until there is one to join
+		_war_town = int(WarStart.seek(watch_mode)["town"])
+		_grown_for_war = true
+	return grown
+
+
+## The way to begin promises a war (experiences.json `begins`: "at_war").
+func _wants_war() -> bool:
+	return String(JourneyExperiences.find(experience_id).get("begins", "")) == "at_war"
 
 
 # --- "Rule a Realm": three realms of this world (CrownPicker) ---------------------
@@ -971,7 +984,7 @@ func _crown_words(key: String, params: Dictionary = {}) -> String:
 ## holds it there any more.
 func _begin_in(sid: int, crown: Dictionary) -> int:
 	if not crown.is_empty():
-		return int(crown["capital"])
+		return int(crown["seat"])
 	return 0 if sid == _crown_home else sid
 
 
@@ -979,7 +992,7 @@ func _begin_in(sid: int, crown: Dictionary) -> int:
 func _start_roster() -> Array[Dictionary]:
 	var roster := spawn_picker.inspect_settlements(watch_mode.ch)
 	for i in roster.size():
-		if int(roster[i]["id"]) == _crown_home:
+		if int(roster[i]["id"]) == (_crown_home if _crown_home != 0 else _war_town):
 			roster.push_front(roster.pop_at(i))
 			break
 	return roster
@@ -994,7 +1007,7 @@ func prepare_spawn_picker() -> Dictionary:
 	var crown := chosen_crown()
 	var cur_state := spawn_picker.get_slot_state(player_slot)
 	var sid := _begin_in(int(cur_state.get("settlement_id", 0)), crown)
-	_crown_home = int(crown.get("capital", 0))
+	_crown_home = int(crown.get("seat", 0))
 	var roster := _start_roster()
 	if roster.is_empty():
 		return {"ok": false, "error": "no settlements available in Chronicle world"}
@@ -3031,7 +3044,7 @@ func _rebuild_advanced_body(tab_id: String) -> void:
 			or _slot_already_joined_in_watch()
 			or watch_mode.active_preset_id != schema_config.active_preset_id
 			or watch_mode.active_seed != schema_config.active_seed
-			or JourneyKnobsT.watch_world_stale(watch_mode, schema_config))
+			or _grown_for_war != _wants_war() or JourneyKnobsT.watch_world_stale(watch_mode, schema_config))
 		if needs_boot:
 			spawn_picker.reset_slots()
 			var booted := start_watch_world(JourneyKnobsT.prologue_years(schema_config))

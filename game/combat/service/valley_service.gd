@@ -181,7 +181,11 @@ func war_of(w: Dictionary, rid: int) -> Dictionary:
 ## The banners that take men at this post: the realm of the town first, then realms at war whose host is within
 ## reach_km, nearest first, never one at war with the town's own.
 func banners() -> Array:
-	var w := _read()
+	return banners_of(_read())
+
+
+## The same at any town of a world already read (`w`: _read's, its here, sid and town set to the place).
+func banners_of(w: Dictionary) -> Array:
 	var out: Array = []
 	if w.is_empty() or int(w.here) == 0:
 		return out
@@ -359,11 +363,21 @@ func _late_news(slot: int, st: Dictionary) -> void:
 
 # ------------------------------------------------------------------ the drum
 
+## What a banner's company would be called to now: "field" (an enemy host is near its own), "lines" (its host lies before an
+## enemy town in reach), or "" (nothing).
+static func calls_to(war: Dictionary) -> String:
+	if int(war.army) == 0:
+		return ""
+	if int(war.enemy_army) != 0 and float(war.km) <= float(ServiceTerms.sub("call").get("reach_km", 8.0)):
+		return "field"
+	return "lines" if int(war.lines) != 0 and float(war.lines_km) <= float(ServiceTerms.doc().get("reach_km", 12.0)) else ""
+
+
 func _maybe_call(slot: int, st: Dictionary, war: Dictionary) -> void:
 	var c := ServiceTerms.sub("call")
-	var field := int(war.enemy_army) != 0 and float(war.km) <= float(c.get("reach_km", 8.0))
-	var lines := not field and int(war.lines) != 0 and float(war.lines_km) <= float(ServiceTerms.doc().get("reach_km", 12.0))
-	if int(war.army) == 0 or not (field or lines) or _in_dungeon():
+	var field := calls_to(war) == "field"
+	var lines := calls_to(war) == "lines"
+	if not (field or lines) or _in_dungeon():
 		return
 	var vb := _vb()
 	if vb == null or vb.is_active():

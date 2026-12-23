@@ -191,6 +191,7 @@ func _above(preset: String, sd: int, parts: Array) -> void:
 	print("REALMS | %s | %d | year %d | realms %d | no neighbour %d | ruler at home %d | at war %d | %s" % [preset, sd, int(ch.call(&"get_year")), rows.size(), alone, playable,
 		rows.filter(func(r: Dictionary) -> bool: return not (r["at_war_with"] as Array).is_empty()).size(), " | ".join(said)])
 	_add("realms", rows.size())
+	_add("a ruler who lives away", (picked["rows"] as Array).filter(func(r: Dictionary) -> bool: return bool(r["away"])).size())
 	_add("crowns", (picked["rows"] as Array).size())
 	for r: Dictionary in picked["rows"]:
 		if parts.has("war"):
@@ -209,8 +210,8 @@ static func _odds(t: Dictionary) -> float:
 
 func _crown_war(preset: String, sd: int, path: String, crown: Dictionary, hard: bool) -> void:
 	var ch := _load(path)
-	var pid := _join(ch, int(crown["capital"]), int(crown["ruler"]))
-	var targets: Array = ch.call(&"war_targets", pid)
+	var pid := _join(ch, int(crown["seat"]), int(crown["ruler"]))
+	var targets := DirectiveDesk.targets_of(ch, pid)
 	var open: Array = targets.filter(func(t: Dictionary) -> bool: return bool(t["ok"]))
 	if not hard:
 		var why := {}
@@ -294,7 +295,7 @@ func _crown_war(preset: String, sd: int, path: String, crown: Dictionary, hard: 
 ## Two years on the throne without an order: what the neighbours bring.
 func _quiet(preset: String, sd: int, path: String, crown: Dictionary) -> void:
 	var ch := _load(path)
-	var pid := _join(ch, int(crown["capital"]), int(crown["ruler"]))
+	var pid := _join(ch, int(crown["seat"]), int(crown["ruler"]))
 	var t0 := int(ch.call(&"get_tick"))
 	var had := {}
 	for war: Dictionary in ch.call(&"war_terms", pid):
@@ -370,6 +371,6 @@ func _below(preset: String, sd: int, way: String) -> void:
 	_add("%s share of days without a banner" % way, float(none_days) / QUIET_DAYS)
 
 
-## A banner whose company will be called: its host is out against another in the field, or lies before an enemy town.
+## A banner whose company would be called out now, by the serjeant's own rule.
 static func _can_fight(b: Dictionary) -> bool:
-	return int(b["army"]) != 0 and (int(b["enemy_army"]) != 0 or int(b["lines"]) != 0)
+	return ValleyService.calls_to(b) != ""

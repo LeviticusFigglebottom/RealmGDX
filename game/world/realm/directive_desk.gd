@@ -81,7 +81,7 @@ const REASONS := {
 	"not_ruler": "Only the ruler can declare war.",
 	"not_neighbour": "That realm does not border yours.",
 	"at_war": "You are already at war with them.",
-	"pacted": "A pact binds you to them; break it first by other means.",
+	"pacted": "A pact binds you to them: no war can be declared while it holds.",
 	"no_neighbour": "No realm borders yours.",
 	"cant_feed": "The treasury cannot keep another host: a second war needs a season's upkeep for every war.",
 	"terms": "They will not hear of these terms now.",
@@ -317,7 +317,7 @@ func _war_options(player_slot: int, k: Dictionary) -> Array[Dictionary]:
 	var pid := person_of(player_slot)
 	var why := "no_binding" if ch == null or not ch.has_method(&"war_targets") else ("no_slot" if pid == 0 else "")
 	if why == "":
-		var targets: Array = ch.call(&"war_targets", pid)
+		var targets := targets_of(ch, pid)
 		for t: Dictionary in targets:
 			var row := k.duplicate()
 			row["id"] = "%s:%d" % [WAR_ID, int(t.get("settlement", 0))]
@@ -337,6 +337,8 @@ func _war_options(player_slot: int, k: Dictionary) -> Array[Dictionary]:
 			if r == "cant_feed":
 				row["reason_text"] = ValleyWarCampaign.words("cant_feed") % [
 					int(t.get("feed_need", 0)), int(t.get("treasury", 0))]
+			elif r == "pacted":
+				row["reason_text"] = ValleyWarCampaign.words("pacted")
 			row["target"] = int(t.get("settlement", 0))
 			row["realm_name"] = String(t.get("realm_name", ""))
 			row["town"] = String(t.get("town", ""))
@@ -352,6 +354,18 @@ func _war_options(player_slot: int, k: Dictionary) -> Array[Dictionary]:
 	return out
 
 
+## The bordering realms a war can name (Chronicle.war_targets), each with the men it would send: the Chronicle counts the
+## levy still at home, and that is none for a realm whose host is out already (`enemy_out`): then the host is what comes.
+static func targets_of(ch: Object, pid: int) -> Array:
+	var out: Array = ch.call(&"war_targets", pid)
+	for t: Dictionary in out:
+		var host := int((ch.call(&"get_realm_policy", int(t.get("realm", 0))) as Dictionary).get("army_troops", 0))
+		if host > 0:
+			t["enemy_levy"] = host
+			t["enemy_out"] = true
+	return out
+
+
 ## The leagues a ruler may call: one row for each bordering realm that outweighs his, with those who would answer, their
 ## men and the price; or, once called, those bound to him (not enabled: it stands).
 func league_options(player_slot: int) -> Array[Dictionary]:
@@ -360,7 +374,7 @@ func league_options(player_slot: int) -> Array[Dictionary]:
 	var pid := person_of(player_slot)
 	if ch == null or pid == 0 or not ch.has_method(&"war_targets"):
 		return out
-	for t: Dictionary in ch.call(&"war_targets", pid):
+	for t: Dictionary in targets_of(ch, pid):
 		var why := String(t.get("league_reason", "not_feared"))
 		if why in ["not_feared", "not_ruler", "bad_settlement"]:
 			continue
@@ -515,7 +529,7 @@ static func _body(text: String, tick: int) -> String:
 ## The declare-war row's hint in numbers: "Price: 366 from the treasury now (183 men at 2 a man), about 1281 a week while it
 ## lasts; Corobrook calls out about 56 men. The treasury holds 25830."
 static func war_price_text(t: Dictionary) -> String:
-	var txt := ValleyWarCampaign.words("war_price") % [
+	var txt := ValleyWarCampaign.words("war_price_out" if bool(t.get("enemy_out", false)) else "war_price") % [
 		String(t.get("town", "")), int(t.get("cost_now", 0)), int(t.get("levy", 0)), int(t.get("upkeep_week", 0)),
 		String(t.get("realm_name", "their realm")), int(t.get("enemy_levy", 0)), int(t.get("treasury", 0))]
 	var answer: Array = t.get("answer", [])

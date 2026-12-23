@@ -320,12 +320,12 @@ func _declare(gate: String, strongest := false) -> Dictionary:
 	if strongest:                                # the card's own number: who calls out the most men
 		var ch0: Object = v.session.chronicle
 		var men := {}
-		for t: Dictionary in ch0.call(&"war_targets", v.session.directive_desk().person_of(v.local_slot)):
+		for t: Dictionary in DirectiveDesk.targets_of(ch0, v.session.directive_desk().person_of(v.local_slot)):
 			men["decree_declare_war:%d" % int(t.settlement)] = int(t.enemy_levy)
 		wars.sort_custom(func(a: String, b: String) -> bool: return int(men.get(a, 0)) > int(men.get(b, 0)))
 	var row: Dictionary = rows.filter(func(o: Dictionary) -> bool: return String(o.id) == String(wars[0]).trim_prefix("decree_"))[0]
 	var hint := String(row.get("hint", ""))
-	_ok(gate, "PRICE: the war row names its price in numbers before the click", hint.contains("from the treasury now") and hint.contains("a week") and hint.contains("calls out about"), hint)
+	_ok(gate, "PRICE: the war row names its price in numbers before the click", hint.contains("from the treasury now") and hint.contains("a week") and (hint.contains("calls out about") or hint.contains("in the field already")), hint)
 	var t0 := _treasury()
 	await _click(String(wars[0]))
 	var pol := _pol()
