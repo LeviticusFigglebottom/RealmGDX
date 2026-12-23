@@ -19,7 +19,21 @@ pit-house, drying racks, birch stand and the outcasts' fire by the path.
 | Barter | the ring | whole goods for whole goods at the Chronicle's worths; no coin is reachable |
 | Work, day 1 | Nira at the bone lodge | "The Bare Racks": three baskets from the weir, then **hang them for the clan or set them down before the outcasts' child** |
 | Work, day 2 | Ukko, or Nira | racks full: the outcasts' fire is dead, "small tracks" lead north (bring them home, or leave them). Child fed: raise a roof, in the camp or out by the path |
-| After | weir, birch stand | a day's catch, rack poles (repeat); Ketu's blades at the ring once he has a tent |
+| Work, day 3 | Ukko, or Nira | racks full: wolves came in by the side where the outcasts' fire used to be (**light it again, or feed them**). Child fed: the store is thin (**open the winter stones, or ask Ketu where he fished**) |
+| Work, day 4 | Nira | by the night's weather. Foul: Sana's hut is down (**two hides of yours, or the covers off the racks**). Fair: deer at the ford (**send the hunters, or keep them home**) |
+| Work, day 5 | Nira | by the store. Six baskets or more: **eat it or keep it**. Fewer: **who waits, hunters or old ones, or your own meat for all** |
+| After | weir, birch stand, racks | a day's catch while the store is under nine, rack poles every third day; a basket hung unasked at any time; Ketu's blades at the ring |
+
+**The store** (`quests/work.json` `store`, `mornings`) is one number, shown on Nira's and Ukko's cards ("On the racks: four
+baskets"). It starts at 5, holds 14. Every morning one basket is eaten, one more after a storm or snow and in winter when
+there is plenty; wolves, open racks and a feast take from it; the weir, hunters and good neighbours add to it. It
+decides what day 5 asks, whether fish are still paid for, and what Ukko, Nira, Mara and Ruk say. The weir gives two baskets
+a day in a storm, five once Ketu has shown his side of it.
+
+**What people say.** Everybody has their own line about each deed and five days of their own besides (113 rows: work, one
+another, the weather, the night before). Nothing is heard twice on one day, from anybody (`LineMemory`, pool `life`):
+talk, answers, greetings, keepers' cards and calls across the camp share it. A line that says "yesterday" or "for a day"
+waits until it is true (`hours`, `days`); `test_camp_days_e2e` reads every row for that.
 
 **Goods are the only pay** (SPEC P68, `test_camp_pay_e2e`):
 
@@ -55,7 +69,7 @@ keepers' words change, and people bring it up in talk and call it across the cam
 | `structures/town.json` | `ThemeTown` | what stands at each site of the start town (a type, `absent`, `keep`), ground, and three lists of what the town **has**: `offers`, `keys`, `systems`. A list, not a blocklist: whatever the default town gains later stays out by itself |
 | `structures/ops.json`, `theme.json` types | `ThemeOpRegistry` | the buildings, as data steps (new: cone, dome, gable, lean, arch, scatter, flame) |
 | `structures/world_sites.json` | `ThemeSites` | the places with a use, their keepers, words, `when` |
-| `quests/work.json` | `ThemeLife` | arrival, goals, works with ends, mentions, questions |
+| `quests/work.json` | `ThemeLife` | arrival, goals, works with ends, the store and the mornings, mentions, people's own days, questions |
 | `words/ui.json`, `words/town.json`, `dialogue/` | `UiStrings`, `ThemeData.word`, `TextGrammar` | whole sentences |
 | `words/terms.json` | `ThemeWording` | **names and single nouns only**, laid over drawn text |
 | `overrides/ai/*.json` | `DataPacks` theme layer | who lives here, their hours and places |
@@ -89,7 +103,8 @@ With one setting left the row is not shown.
   player here: the rumour, chronicle, ledger and codex pages are not offered.
 - New Journey's first page (presets, rules, the forecast) speaks in the default theme's words before Begin, but of no coin.
 - The country beyond the camp is off (`country: false`): no roads out, no other settlement, no dungeon.
-- Only wolves are a danger. The clan's work is five pieces; after the second day it repeats.
+- Only wolves are a danger, and only to the racks. After the fifth day the clan's work repeats; the store goes on.
+- The other half of each day's choices is proved by the rules (`test_camp_days_e2e` W8), not walked by keys.
 - The river landing by the weir is still the default town's jetty, with its lamp post.
 - On a fresh start of the game the Title's Continue line names a camp save by the record ("Belorgard", "Ciderfall"):
   no setting is chosen yet when it is drawn.
@@ -97,7 +112,13 @@ With one setting left the row is not shown.
   camp stands as laid out and nothing of the default town is in view. Grass and flowers came out flat blue and red
   there, over the default valley's own plants: to be looked at on a GPU.
 
+**New Journey under a setting with a town of its own** has no "How you want to begin" and no "Where you begin": both rows are
+drawn only when the setting's `offers` name them, so "Rule a Realm" cannot be chosen, and one chosen before is set aside
+when the setting changes. There is no other switch to lead from above on this tree (`test_camp_days_e2e` W0).
+
 **For the PC to photograph** (seed 9, Quick Begin with Prehistoric):
+0. The fire by the path (-43, 28) at 21:00 after "light it again"; the winter stones (-52, 2) at 10:00; Nira's card with
+   "On the racks".
 1. The arrival card and the first view of the camp, dusk.
 2. From the great fire at 10:00, one turn round: the eleven dwellings, the long hearth. Do they read as one place?
 3. Inside view of the long hearth from (-22, -20) at 21:00: its fire, the guest furs.

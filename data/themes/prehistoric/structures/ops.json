@@ -739,6 +739,33 @@
     {"scatter": [16, 56, 66, 76, 6, 3], "role": "stone_dark"}
    ]
   },
+  "path_fire": {
+   "doc": "The watch fire by the path: a ring of stones, a live fire, and logs to sit the night on.",
+   "params": {},
+   "steps": [
+    {"disc": [40, 40, 17, -1, -1], "role": "soil"},
+    {"ring": [40, 40, 9, 3, 0, 3], "role": "hearth_stone"},
+    {"disc": [40, 40, 8, 0, 0], "role": "ash"},
+    {"disc": [40, 40, 5, 1, 1], "role": "ember"},
+    {"line": [46, 1, 40, 40, 12, 40, 1], "role": "wood_dark"},
+    {"line": [37, 1, 45, 40, 12, 40, 1], "role": "wood_dark"},
+    {"line": [37, 1, 35, 40, 12, 40, 1], "role": "wood_dark"},
+    {"light": [40, 12, 40, 2.2, 9.0, 1.0]},
+    {"line": [62, 3, 46, 54, 3, 60, 3], "role": "wood_primary"},
+    {"line": [26, 3, 60, 17, 3, 46, 3], "role": "birch_bark"},
+    {"line": [18, 3, 32, 28, 3, 20, 3], "role": "wood_primary"}
+   ]
+  },
+  "winter_stones": {
+   "doc": "Flat stones over a pit, one great lid, moss in the joins.",
+   "params": {},
+   "steps": [
+    {"disc": [32, 32, 22, -1, 0], "role": "stone_primary"},
+    {"ring": [32, 32, 22, 5, 1, 3], "role": "hearth_stone"},
+    {"disc": [32, 32, 13, 1, 5], "role": "stone_primary"},
+    {"scatter": [12, 12, 52, 52, 16, 5], "role": "moss"}
+   ]
+  },
   "cold_ring": {
    "doc": "A ring of stones round dead ash, three fallen poles, small tracks going away.",
    "params": {},
