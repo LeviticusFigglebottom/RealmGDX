@@ -156,6 +156,8 @@ func _earn(lv: LivingValley, want: int) -> void:
 	while _coin(lv) < want and n < 80:
 		var c0 := _coin(lv)
 		await _press(&"interact")
+		load("res://tests/life/life_journey.gd").call(&"take_shift", lv)      # the smith asks first
+		await _frames(4)
 		if _coin(lv) <= c0:
 			break
 		n += 1
@@ -516,6 +518,7 @@ func _build_day(lv: LivingValley, hs: ValleyHomestead) -> void:
 # ------------------------------------------------------------------ run
 
 func _run() -> void:
+	ValleyFamily.court_at_first_sight = true      # the rule of a second day is test_life_family_home's
 	print("== lane N weave: the parts answering each other, from New Journey ==")
 	_root_dir = ProjectSettings.globalize_path("user://n_weave_e2e_%d" % OS.get_process_id())
 	_rm(_root_dir)

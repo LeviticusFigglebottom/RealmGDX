@@ -277,6 +277,7 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 	var travel_back := mode == "realm_travel" and _initial_load_path != "" and FileAccess.file_exists(_initial_load_path)
 	if int(session_config.get("home_land_seed", 0)) > 0:      # back from another scene: the ground this journey stands on
 		opts["home_land_seed"] = int(session_config["home_land_seed"])
+		opts["home_land_rev"] = int(session_config.get("home_land_rev", ValleySession.GROUND_REV))
 	if session_config.has("home_land"):
 		opts["home_land"] = String(session_config["home_land"])
 	if travel_back:
@@ -327,6 +328,7 @@ func journey_state() -> Dictionary:
 		out["seed"] = session.world_seed
 		out["home_land_seed"] = session.home_land_seed
 		out["home_land"] = session.home_land if session.lands_told else "?"
+		out["home_land_rev"] = session.home_land_rev
 		out["preset"] = session.preset_name
 		out["theme_id"] = session.theme_id
 		out["settlement_id"] = session.active_settlement_id
@@ -1947,7 +1949,9 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		df.notice.connect(func(t: String) -> void:
 			if hud != null:
 				hud.show_toast(t))
+	var we := WeWeatherLife.on(self) if df is WildBestiary else null      # under the ground there is no weather
 	var res := df.tick_combat(dt, [{
+		"scent": we.scent() if we != null else 1.0,
 		"slot": local_slot, "actor": player_actor,
 		"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0 or card_hold(), "gait": WildlifeHerds.gait_of(player_actor),
 	}], frozen)
@@ -2849,7 +2853,7 @@ func site_dungeon_prompt() -> String:
 		return world.barrow_end.prompt(player_actor.global_position) if _in_dungeon and world != null and world.barrow_end != null else ""
 	if world.site_dungeons.at_mouth(slot, player_actor.global_position):
 		return WAY_OUT_WORDS
-	return world.site_dungeons.use_prompt(slot, world.site_dungeons.nearest_use(slot, player_actor.global_position))
+	return world.site_dungeons.use_prompt(slot, world.site_dungeons.nearest_use(slot, player_actor.global_position, ValleyKeyGate.fight_on(self) != &""))
 
 
 ## Where the key is the way up: at the foot of the way he came down, and nowhere else.
@@ -2870,7 +2874,7 @@ func site_dungeon_interact() -> bool:
 	var pos := player_actor.global_position
 	if sd.at_mouth(slot, pos):
 		return false                # where the mouth set them down, the key is the way out (B1)
-	var u := sd.nearest_use(slot, pos)
+	var u := sd.nearest_use(slot, pos, ValleyKeyGate.fight_on(self) != &"")
 	if u.is_empty():
 		return false
 	if String(u.kind) == "link":
@@ -3361,7 +3365,10 @@ static func _flat_at(at: Variant, pos: Vector3) -> Vector3:
 
 ## What the interact key would use now ({} when nothing is in reach); the prompt asks the same.
 func interact_target() -> Dictionary:
-	last_interact_target = {} if player_actor == null else ValleyFirstHour.of(self).pick(_interact_pick, interact_candidates(), player_actor.global_position, interact_forward())
+	var cands := interact_candidates()
+	if ValleyKeyGate.fight_on(self) != &"":      # in a fight only what belongs to it is there to be picked (ValleyKeyGate)
+		cands = cands.filter(func(t: Dictionary) -> bool: return ValleyKeyGate.fight_keeps(self, t))
+	last_interact_target = {} if player_actor == null else ValleyFirstHour.of(self).pick(_interact_pick, cands, player_actor.global_position, interact_forward())
 	return last_interact_target
 
 
@@ -3375,7 +3382,7 @@ func interact_prompt() -> String:
 	if _in_dungeon:
 		var lying := valley_gear.candidate(player_actor.global_position) if valley_gear != null and player_actor != null else {}
 		return "[@interact] Take up %s" % String(lying["name"]) if not lying.is_empty() else site_dungeon_prompt()
-	return String(key_use().get("words", ""))
+	return ValleyThiefLife.with_steal(self, String(key_use().get("words", "")))      # cloud X stealth: "[T] Lift something" beside it
 
 
 ## The interact key's one rule above ground (QA audit 1 item 3): what E does and the words the HUD shows for it, read
@@ -3392,7 +3399,7 @@ func key_use() -> Dictionary:
 		return {"words": w, "pick": t}
 	var pos := player_actor.global_position
 	var act := legacy_key_action(pos)
-	if act != &"":
+	if act != &"" and (ValleyKeyGate.fight_on(self) == &"" or act == &"barrow" and ValleyKeyGate.fight_on(self) != &"bout"):
 		return {"words": String(legacy_use(pos).get("words", "")), "act": act}
 	return {}
 
@@ -3453,7 +3460,7 @@ func pick_words(t: Dictionary) -> String:
 		"land":  # lane N land
 			return ValleyLand.prompt_for(t)
 		"needs":  # lane N needs
-			return ValleyNeeds.prompt_of(String(t.get("ref", "")))
+			return ValleyNeeds.of(self).healer_said(ValleyNeeds.prompt_of(String(t.get("ref", ""))))
 		"theme_site":
 			var tsp := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
 			return tsp.prompt_for(t) if tsp != null else ""
@@ -3554,7 +3561,6 @@ func action_context_interact() -> void:
 	if player_actor == null or world == null or player_actor.is_down():     # (the HUD shows no prompt then)
 		return
 	var pos := player_actor.global_position
-	var seen := hud.prompt_text() if hud != null and hud.is_prompt_visible() else ""      # what stood on the screen when he pressed
 	if hud != null:
 		hud.ask_prompt_now()               # the words asked anew in the moment of the key
 	if _in_dungeon:
@@ -3580,9 +3586,20 @@ func action_context_interact() -> void:
 		&"rest":
 			ValleyRest.of(self).ask_inn()  # lane N time (QA audit 1 item 8): the room is asked for on a card, by night only
 		&"forge":
-			if hud != null and seen != String(u["words"]):
-				return                 # it takes six hours at once: never before its words were seen (at the edge of reach they come up only now)
-			action_forge_shift()   # lane X: once a day, takes its hours, says why when refused
+			action_forge_ask()     # lane X: once a day; the hours and the pay are asked on a card (SP S16)
+
+
+## E at the forge: six hours are never taken unasked. A card says the hours, the pay and when he is done; the yes is
+## action_forge_shift. Worked already today: the old toast says when again.
+func action_forge_ask() -> void:
+	var dl := session.deeds if session != null else null
+	if dl != null and ValleyRegard.keeper_manner(session, local_slot, dl.store, dl.person_by_key("orin_forge")) != "":      # SP S26
+		if hud != null:
+			hud.show_toast(ValleyRegard.keeper_line("smith", ""))
+		return
+	var life := ValleyLife.of(self).provider("skills") as ValleySkillsLife
+	if life == null or not life.ask_shift(self):
+		action_forge_shift()
 
 
 ## A shift at the smithy's forge, as the HUD's "Work at the Smithy" offers it. The session's router holds the one
@@ -3861,6 +3878,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.toggle_help()
 	elif _action_pressed(event, &"interact"):
 		action_context_interact()
+	elif _action_pressed(event, &"steal"):
+		ValleyThiefLife.of(self).steal_key(self)      # cloud X stealth
 	elif _action_pressed(event, &"swap_weapon"):
 		action_cycle_weapon_slot(1)
 	elif _action_pressed(event, &"use_quick_item"):
@@ -3936,6 +3955,12 @@ func _mount_combat_stack() -> void:
 		combat_encounters.enemy_attack_resolved.connect(_on_enemy_attack_resolved)
 
 
+## What a resident says in passing of the town: its quarrel (cloud MQ), else its troubles (ValleyDeeds.town_bark).
+func _town_line(key: String, max_chars: int) -> String:
+	var quarrel := ValleyMatters.town_bark(self, key, max_chars)
+	return quarrel if quarrel != "" else session.deeds.town_bark(local_slot, key, max_chars)
+
+
 ## AI track. `session_config.ai_stack = false` leaves the valley without residents, traffic and wildlife.
 func _ai_stack_enabled() -> bool:
 	return bool(session_config.get("ai_stack", true))
@@ -3963,9 +3988,7 @@ func _mount_ai_stack(force_visuals: bool = false) -> void:
 	})
 	# Cloud P: the residents' barks name the town's troubles (ValleyDeeds.town_bark through TownTalk).
 	if ai_director.residents != null and session != null and session.deeds != null:
-		var dl: ValleyDeeds = session.deeds
-		var sl := local_slot
-		ai_director.residents.town_line_fn = func(key: String, max_chars: int) -> String: return dl.town_bark(sl, key, max_chars)
+		ai_director.residents.town_line_fn = _town_line
 	# Cloud X voice: the residents and road people speak through the session's LineMemory (no line twice in a day),
 	# by the weather.
 	if ai_director.gate != null and session != null:
@@ -5173,7 +5196,9 @@ func _tick_live_combat(dt: float) -> void:
 			# RigActor.receive_hit, which is where his block, parry and dodge i-frames answer, where the health and
 			# stamina come off, and where he staggers or goes down. Nothing is applied a second time here.
 			last_enemy_attack_event = {}
+			var we := WeWeatherLife.on(self)
 			combat_encounters.set_player_targets([{
+				"eyes": (we.eyes() if we != null else 1.0) * ValleyStealth.share(self), "scent": we.scent() if we != null else 1.0,
 				"slot": local_slot, "actor": player_actor, "sprinting": player_actor.sprint,
 				"gait": WildlifeHerds.gait_of(player_actor),
 				"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0,

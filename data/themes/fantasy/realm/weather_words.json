@@ -1,0 +1,83 @@
+{
+  "doc": "What people say and see of the weather (cloud WE; game/scenes/valley/we/we_weather_life.gd). air: what each thing that shortens sight is called. words: the lines the player reads when it mattered ({0} = the air, {1} = names). cover: added to the hint of a deed when few would see it. signs: said in passing before a change comes, by the state that is coming; `old` only by the old, whose knees know ({when} = rough time). Name and line together must fit 48 characters. calls, goods, passed: called out when it turns. ask: the question in a talk; answers by the state that is coming, holds by the state that stays ({when}, {hours}). knee: an old one's opening. Every sign and answer is read off the weather that truly comes.",
+  "air": {"fog": "fog", "rain": "rain", "storm": "storm", "snow": "falling snow", "blizzard": "blizzard", "sandstorm": "blowing sand", "dark": "dark"},
+  "words": {
+    "hid_person": "The {0} hides you. Somebody near would have seen you on a clear day.",
+    "hid_beast": "The {0} hides you. Something near would have caught wind of you on a clear day.",
+    "hid_from": " The {0} hid you from {1}.",
+    "watch_lost": "The watchman has lost you in the {0}. He goes back to his rounds.",
+    "light_lit": "You light it. You see your way, and all can see you.",
+    "light_out": "You put out your light.",
+    "light_wet": "It will not catch in this wet. A lantern would.",
+    "light_drowned": "The rain puts your torch out.",
+    "stall_covered": "The goods are covered and tied down against the weather. {0} gone in and will be back {1}.",
+    "stall_still": " Still trading under the awning: {0}."
+  },
+  "cover": {
+    "fog": " The fog is thick: nobody sees far in it.",
+    "rain": " The rain keeps eyes down: nobody sees far in it.",
+    "storm": " Few look about in this storm, and none see far.",
+    "snow": " The snow falls thick: nobody sees far in it.",
+    "blizzard": " In this blizzard nobody sees past their own hand.",
+    "sandstorm": " In this blowing sand nobody sees far.",
+    "dark": " It is dark, and nobody sees far.",
+    "lit": " You stand in the light: anybody may see you."
+  },
+  "signs": {
+    "rain": {
+      "any": ["Swallows fly low today.", "Smell that? Rain.", "Rain {when}, I'd say.", "Rooks are going home."],
+      "old": ["My knee says rain.", "Rain {when}. Mark me."]
+    },
+    "storm": {
+      "any": ["The rooks went home early.", "Sky's stacking up.", "Cattle are restless.", "Storm {when}, I'd say."],
+      "old": ["My knee says storm.", "Storm {when}. Mark me."]
+    },
+    "fog": {
+      "any": ["The wind's dropped.", "Still air. Fog's coming.", "Fog {when}, I'd say."],
+      "old": ["No wind. Fog {when}.", "Damp in my bones. Fog."]
+    },
+    "snow": {
+      "any": ["It smells of snow.", "Ring round the sun. Snow.", "Snow {when}, I'd say."],
+      "old": ["My knee says snow.", "Snow {when}. Mark me."]
+    },
+    "blizzard": {
+      "any": ["Bring the wood in. Now.", "The sheep have bunched up.", "White wind {when}."],
+      "old": ["Worst kind of white, that.", "Blizzard {when}. Mind."]
+    },
+    "sandstorm": {"any": ["The sky's gone yellow."], "old": ["Sand {when}. Stay in."]},
+    "heatwave": {"any": ["Heat's coming. No dew."], "old": ["Great heat {when}."]},
+    "clear": {"any": ["It'll clear {when}.", "Swallows are up high."], "old": ["Knee's easy. It'll clear."]}
+  },
+  "calls": {
+    "wet": ["Children! In, it's wet!", "In with you, it's raining!", "Come in out of the wet!"],
+    "hard": ["Children! Inside, now!", "In, in! Bar the shutters!", "Leave that! Come inside!"]
+  },
+  "goods": ["Get the cover on!", "Tie it down, quick!", "Mind the cloth!"],
+  "passed": ["It's blown over.", "Out you go, it's done.", "There. That's the worst."],
+  "ask": "What will the weather do?",
+  "knee": ["My knee's ached since I woke. ", "I've buried three weather-prophets. Listen. ", "Old bones don't lie. "],
+  "answers": {
+    "clear": ["It'll clear {when}, {hours}.", "This won't last. Fair sky {when}, {hours}, if the wind keeps."],
+    "overcast": ["It'll cloud over {when}, {hours}. No worse than that, yet.", "Grey sky {when}, {hours}. Dry, though."],
+    "fog": ["The wind's dying. Fog {when}, {hours}. Keep to the road then.", "Fog {when}, {hours}. You won't see the gate from the well."],
+    "rain": ["Rain {when}, {hours}. The swallows are down low already.", "It'll rain {when}, {hours}. Get your washing in."],
+    "storm": ["Storm {when}, {hours}. The rooks have gone home. Do the same.", "There's thunder in it. Storm {when}, {hours}. Don't be under a tree."],
+    "snow": ["Snow {when}, {hours}. You can smell it.", "It'll snow {when}, {hours}. See to your boots."],
+    "blizzard": ["A white wind {when}, {hours}. People die in those. Be indoors.", "Blizzard {when}, {hours}. If you must travel, go now or not at all."],
+    "sandstorm": ["The sky's yellow at the edge. Blowing sand {when}, {hours}."],
+    "heatwave": ["Great heat {when}, {hours}. Walk early or walk late."]
+  },
+  "holds": {
+    "clear": ["Fair. And it'll stay fair for half a day at least.", "No change that I can see, not before half a day's gone. Fair."],
+    "overcast": ["Grey, and it'll stay grey. Nothing falling, not for half a day.", "It'll sit there and sulk. No rain for half a day."],
+    "fog": ["This fog's settled in. Half a day of it yet, or more."],
+    "rain": ["It's set in. Rain for half a day yet, or more.", "More of the same. Wet for half a day and maybe longer."],
+    "storm": ["It isn't done. Half a day more of this, or longer. Stay in."],
+    "snow": ["It'll go on snowing. Half a day yet, or more."],
+    "blizzard": ["It has half a day in it yet, or more. Stay by a fire."],
+    "sandstorm": ["Half a day more of it at the least. Cover your mouth."],
+    "heatwave": ["Hot, and it'll stay hot. Half a day at the least."]
+  },
+  "when": {"soon": "soon", "night": "tonight", "morning": "by morning", "noon": "by noon", "afternoon": "by afternoon", "evening": "by evening"},
+  "hours": {"one": "within the hour", "some": "in {0} hours or so", "names": ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]}
+}

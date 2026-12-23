@@ -391,6 +391,44 @@ def waycairn():
     return s
 
 
+def grave():
+    """A townsman's grave: a grassed mound with a border of field stones and a plain slab at its head, names cut in it."""
+    s = _place()
+    for x in range(-7, 7):
+        for z in range(-16, 14):
+            edge = x in (-7, 6) or z in (-16, 13)
+            s.put(x, 0, z, "stone_d" if edge and hash3(x // 2, 0, z // 2, 5) % 3 else ("moss" if hash3(x, 0, z, 6) % 3 else "earth"))
+            if -6 < x < 5 and -15 < z < 12:
+                s.put(x, 1, z, "moss" if hash3(x, 1, z, 7) % 4 else "earth")
+    s.rounded(-6, 0, -18, 5, 16, -16, "stone")
+    s.box(-5, 15, -18, 4, 17, -16, "stone")
+    s.box(-6, 0, -18, 5, 2, -16, "moss")
+    for y, x0, x1 in ((12, -3, 2), (10, -4, 3), (8, -2, 1)):
+        s.box(x0, y, -16, x1, y, -16, "stone_d")
+    return s
+
+
+def cradle():
+    """A rocking cradle: a board box with a hood on two curved rockers, a blanket turned down in it."""
+    s = _place()
+    for z in (-6, 6):
+        s.box(-5, 0, z, 4, 0, z, "wood_d")
+        s.box(-7, 1, z, 6, 1, z, "wood_d")
+        s.box(-5, 2, z, 4, 3, z, "wood_d")
+    s.box(-5, 4, -8, 4, 4, 8, "wood")
+    s.box(-6, 4, -8, -6, 9, 8, "wood_l")
+    s.box(5, 4, -8, 5, 9, 8, "wood_l")
+    s.box(-6, 4, 9, 5, 9, 9, "wood")
+    s.box(-6, 4, -9, 5, 14, -9, "wood")
+    s.box(-6, 10, -8, -6, 13, -4, "wood")
+    s.box(5, 10, -8, 5, 13, -4, "wood")
+    s.box(-6, 14, -9, 5, 14, -4, "wood_l")
+    s.box(-5, 5, -8, 4, 7, 8, "wine_d")
+    s.box(-5, 8, -2, 4, 8, 8, "wine")
+    s.box(-5, 8, -8, 4, 8, -3, "dried")
+    return s
+
+
 def gibbet():
     """A gibbet at a road's edge: a braced post on a mound, an iron cage hanging from the beam with what is left in it,
     dead grass."""
@@ -772,7 +810,7 @@ def build():
         "banner_red": _banner("red", "wine_d", CHEVRON), "banner_blue": _banner("blue", "blue_d", TOWER),
         "banner_grey": _banner("grey", "grey_d", HELM), "rubble": rubble(), "siege_ladder": siege_ladder(), "lockup": lockup(),
         "wanted_post": wanted_post(), "planter": planter(), "dice_table": dice_table(), "boat_hire": boat_hire(),
-        "waycairn": waycairn(), "gibbet": gibbet(), "altar": altar(), "barrow_mouth": barrow_mouth(),
+        "waycairn": waycairn(), "grave": grave(), "cradle": cradle(), "gibbet": gibbet(), "altar": altar(), "barrow_mouth": barrow_mouth(),
         "tower_stump": tower_stump(), "hut": hut(), "mine_mouth": mine_mouth(), "fairy_ring": fairy_ring(), "windmill": windmill(),
         "old_spears": old_spears(), "den": den(), "wallow": wallow(), "warren": warren(), "reed_hide": reed_hide(),
     }
@@ -783,6 +821,7 @@ SHEETS = [
     ("pl_camp", "Camps: tent, palisade, trebuchet, ram, rubble, ladder", ["camp_tent", "palisade", "trebuchet", "ram_shed", "rubble", "siege_ladder"]),
     ("pl_banners", "Banners: the besiegers, the realm's muster, the free company", ["banner_red", "banner_blue", "banner_grey"]),
     ("pl_town", "Town: lock-up, wanted post, planter, dice, Wade's board", ["lockup", "wanted_post", "planter", "dice_table", "boat_hire"]),
+    ("pl_lives", "The town's lives: a grave, a cradle", ["grave", "cradle"]),
     ("pl_wild_a", "Wild places: cairn, gibbet, altar, barrow, tower", ["waycairn", "gibbet", "altar", "barrow_mouth", "tower_stump"]),
     ("pl_wild_b", "Wild places: hut, mine, ring, old spears", ["hut", "mine_mouth", "fairy_ring", "old_spears", "windmill"]),
     ("pl_nests", "Nests and grounds: den, wallow, warren, reeds", ["den", "wallow", "warren", "reed_hide"]),

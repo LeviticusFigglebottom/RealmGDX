@@ -24,6 +24,14 @@ var town_reasons: Array = []
 ## Weak ref to a ValleySession (through its `deeds`) or a ValleyDeeds, whose `store` (a PersonStore, or null before
 ## the people are built) carries `town_reasons`; when bound it wins over `town_reasons`.
 var town_source: WeakRef = null
+## Cloud WE: what the weather asks of the town (town_acts reasons "weather_wet", "weather_hard"; WeWeatherLife sets it
+## when the weather turns and only then). People answer one after another within SKY_SPREAD_MIN minutes of the turn.
+const SKY_SPREAD_MIN := 6
+## A town in these throes acts on them before the weather.
+const BEFORE_SKY := ["siege_shut", "siege", "fire"]
+var _sky: Array = []
+var _sky_was: Array = []
+var _sky_at := -1                # the minute of the day it turned, -1 once everybody has answered
 var _town_rules: Array = []
 var _ruin_lot := ""
 var _rows: Dictionary = {}       # row key -> data row
@@ -91,6 +99,28 @@ func _init(p_world_seed: int = 1, with_jitter: bool = true) -> void:
 			})
 
 
+## The weather turned at `minute` of the day: `reasons` hold from now. `at_once`: as if it had long been so.
+func sky_turned(reasons: Array, minute: int, at_once := false) -> void:
+	_sky_was = reasons if at_once else _sky
+	_sky = reasons
+	_sky_at = -1 if at_once else minute
+
+
+func sky_hard() -> bool:
+	return "weather_hard" in _sky
+
+
+## What the weather asks of this person now: the last weather's until they have taken in the turn.
+func _sky_for(person: Dictionary, minute: int) -> Array:
+	if _sky_at < 0:
+		return _sky
+	var since := posmod(minute - _sky_at, 1440)
+	if since > SKY_SPREAD_MIN:
+		_sky_at = -1
+		return _sky
+	return _sky if since >= posmod(AiData.key_id(String(person.get("key", ""))), SKY_SPREAD_MIN) else _sky_was
+
+
 func row_keys() -> Array:
 	return _rows.keys()
 
@@ -151,27 +181,60 @@ func at_person(person: Dictionary, minute: int, market_day: bool = false) -> Dic
 	if not absent.is_empty() and absent.has(String(person.get("key", ""))):
 		return {"zone": "crossroads", "activity": "road_traffic", "source": "absent",
 			"brain_state": String(absent[String(person["key"])]), "brain_zone": ""}
+	var other := _lives_plan(person, minute, market_day)
+	if not other.is_empty():
+		return other
 	var res := at(String(person["row_key"]), minute, market_day, int(person.get("shift_min", 0)))
 	if _town_rules.is_empty():
 		return res
 	var reasons := current_town_reasons()
+	var sky := _sky_for(person, minute)
+	if not sky.is_empty():
+		var first := reasons.filter(func(r: Variant) -> bool: return String(r) in BEFORE_SKY)
+		# In hard weather nothing else calls people out of doors (a time of plenty filled the square in a storm).
+		reasons = first + sky + ([] if "weather_hard" in sky else reasons.filter(func(r: Variant) -> bool: return not String(r) in BEFORE_SKY))
 	if reasons.is_empty():
 		return res
 	return _town_act(person, res, reasons, posmod(minute - int(person.get("shift_min", 0)), 1440))
 
 
+## The town's births and deaths (TownLives.plan): a post whose keeper died stands empty, the bereaved stand at the
+## graveside, a new parent keeps to the house and somebody minds the post. {} on any other day.
+func _lives_plan(person: Dictionary, minute: int, market_day: bool) -> Dictionary:
+	var st := _town_store()
+	if st == null or (st.get(&"lives") as Dictionary).is_empty():
+		return {}
+	var out := TownLives.plan(st.get(&"lives"), String(person.get("key", "")), int(st.get(&"tick")) / 1440, minute)
+	if String(out.get("source", "")) == "lives:burial" and "siege" in current_town_reasons():
+		return {}                                 # nobody walks out to the shrine past a host
+	if not out.has("as"):
+		return out
+	var res := at(String(out["as"]), minute, market_day, int(person.get("shift_min", 0)))
+	var work: Array = (TownLives.cfg()["stand_in"] as Dictionary)["work"]
+	if not (String(res.get("activity", "")) in work):
+		return {}
+	res["source"] = "lives:minds"
+	return res
+
+
+## The people's store of the bound town (AiDirector), null when none is bound or it is not built yet.
+func _town_store() -> Object:
+	var src: Variant = town_source.get_ref() if town_source != null else null
+	if src is Object and is_instance_valid(src):
+		var dd: Variant = (src as Object).get(&"deeds")      # a ValleySession: its ValleyDeeds
+		if dd is Object and is_instance_valid(dd):
+			src = dd
+		var st: Variant = (src as Object).get(&"store")
+		if st is Object and is_instance_valid(st):
+			return st as Object
+	return null
+
+
 ## The town's reason tokens now: the bound source's store if there is one, else `town_reasons`.
 func current_town_reasons() -> Array:
 	if town_source != null:
-		var src: Variant = town_source.get_ref()
-		if src is Object and is_instance_valid(src):
-			var dd: Variant = (src as Object).get(&"deeds")      # a ValleySession: its ValleyDeeds
-			if dd is Object and is_instance_valid(dd):
-				src = dd
-			var st: Variant = (src as Object).get(&"store")
-			if st is Object and is_instance_valid(st):
-				return (st as Object).get(&"town_reasons") as Array
-		return []
+		var st := _town_store()
+		return st.get(&"town_reasons") as Array if st != null else []
 	return town_reasons
 
 
@@ -190,6 +253,8 @@ func _town_act(person: Dictionary, res: Dictionary, reasons: Array, m: int) -> D
 				continue
 			if String(person.get("role", "")) in (rule.get("not_roles", []) as Array):
 				continue
+			if rule.has("who") and not String(person.get("key", "")) in (rule["who"] as Array):
+				continue
 			if not AiData.in_window(m, AiData.parse_hm(String(rule["from"])), AiData.parse_hm(String(rule["to"]))):
 				continue
 			var roll := RealmRng.draw_int_range(world_seed, AiData.key_id(String(person.get("key", ""))),
@@ -200,6 +265,7 @@ func _town_act(person: Dictionary, res: Dictionary, reasons: Array, m: int) -> D
 			out["zone"] = String(rule["zone"])
 			out["activity"] = String(rule["activity"])
 			out["source"] = "town:" + reason
+			out["was"] = act
 			if bool(rule.get("at_ruin", false)):
 				out["lot"] = _ruin_lot
 			return out

@@ -19,6 +19,7 @@ const GIVER_KEYS := ["rowan_ash", "torwald_reed", "ser_aldric"]
 ## Quirks a generated resident may carry: visible ones with a tic line of their own, so the first meeting shows it.
 const GEN_QUIRKS := ["whistles", "hums_while_working", "curious", "whittles", "counts_everything", "fears_dark"]
 const GEN_ROLES := {"guard": "role.guard", "baker": "role.artisan", "commoner": "role.laborer", "merchant": "role.merchant"}
+const WEATHER_ASK := "weather:ask"
 const ACCEPT_LABEL := "I'll take it on."
 
 var host: Node = null
@@ -61,7 +62,22 @@ func _service() -> Object:
 	if d == null:
 		return null
 	d.ensure()
+	var we := WeWeatherLife.on(host)                 # one mapping of this sky (WE); without it, the weather sim's word
+	var sky := we.talk_weather() if we != null else String(WEATHER_WORDS.get(_weather_state(), _weather_state()))
+	d.dialogue.overrides["weather"] = sky          # what they say of the weather is about this sky
+	d.barks.overrides["weather"] = sky
+	d.dialogue.overrides["building_role"] = "street"      # out of doors: only those who trade are asked how trade is
 	return d.dialogue
+
+
+## The weather sim's states in the dialogue grammar's words (the rest are the same).
+const WEATHER_WORDS := {"overcast": "cloudy", "blizzard": "snow", "heatwave": "heat", "sandstorm": "wind"}
+
+
+func _weather_state() -> String:
+	var s := _session()
+	var w: Variant = s.get(&"weather_sim") if s != null else null
+	return String((w as Object).get(&"weather_state")) if w is Object and is_instance_valid(w) else "clear"
 
 
 ## The player's Person in Belorgard's people: the one WS2's OPENING tied to the town (joined with the background's
@@ -93,12 +109,26 @@ func _candidates() -> Array:
 	for a: ValleyResidents.Agent in r.agents:
 		if a.phase != ValleyResidents.PH_AT and a.phase != ValleyResidents.PH_WALK:
 			continue
+		if a.summoned:
+			continue                   # led by the watch, or out on business nobody is to see: not now
 		# A keeper at their stall deals through the stall's card (WS5: buy, and the grain the granary needs).
 		if a.activity == "stall_front" and a.phase == ValleyResidents.PH_AT:
 			continue
-		out.append({"key": a.key, "name": a.speaker, "pos": a.pos, "role": String(a.person.get("role", "")),
+		out.append({"key": a.key, "name": a.speaker, "pos": _stands_at(a), "role": String(a.person.get("role", "")),
 			"age": a.age, "activity": a.activity})
 	return out
+
+
+## Where he is to be spoken to: where his body stands. Ser Aldric in the yard is the encounters' duelist, and a bout moves
+## him: measured to his post he could not be spoken to from beside him.
+func _stands_at(a: ValleyResidents.Agent) -> Vector3:
+	if a.phase == ValleyResidents.PH_AT and bool(a.act.get("duelist", false)):      # (with or without a screen)
+		var ce: Variant = host.get(&"combat_encounters") if host != null else null
+		if ce is ValleyCombatEncounters and is_instance_valid(ce):
+			var st := (ce as ValleyCombatEncounters).get_target_status("duelist_ser_aldric")
+			if bool(st.get("present", false)) and st.get("pos", null) is Vector3:
+				return st.pos
+	return a.pos
 
 
 func _person_for(cand: Dictionary) -> int:
@@ -220,11 +250,14 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		out["menu"] = menu
 	if _ask.has(npc):
 		out["menu"] = _ask_rows(out.get("menu", []), npc)
+	out = _weather_row(out)                       # cloud WE: a plain question about the weather
 	out = SiteLoot.talk_decorate(self, out, npc)  # cloud DB loot: a keepsake's owner asks for it back
 	out = ValleyOnward.talk_decorate(self, out, npc, opening)  # cloud Y: what the town says of a thread on the road
 	out = ValleyRumours.talk_decorate(self, out, npc)  # cloud U part 4: a trader sells the valley's map and a book
 	out = ValleyStories.talk_decorate(self, out, npc)  # cloud MQ: "Anyone need a hand?" at the innkeeper (the first hour's way in)
+	out = ValleyMatters.talk_decorate(self, out, npc, opening)  # cloud MQ: the town's quarrel, the paper for names, a week later
 	out = ValleyFamily.of(host).decorate_talk(self, out, npc, opening)  # lane N family: the Court row, the household, remembrance
+	out = ValleyLivesLife.talk_decorate(self, out, npc, opening)  # cloud X lives: the dead, the new born, the heir's first word
 	return ValleyNeeds.of(host).decorate_talk(self, out, npc)  # lane N (QA audit 2): Matron Edyth dresses the hurt from her talk
 
 
@@ -409,14 +442,15 @@ func _hook_lines(resp: Dictionary, npc: int, n: Dictionary) -> void:
 	if not has_hook:
 		var c: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
 		c.listener.address = svc.call(&"_address", c, npc)
-		var t: String = svc.get(&"grammar").call(&"realise", "request.hook", c, svc.call(&"_seed", npc, "hook", 0), {"quirk_tics": false})
+		var t: String = svc.get(&"grammar").call(&"realise", "request.hook", c, svc.call(&"_seed", npc, "hook", 0), {"quirk_tics": false, "memory": svc.call(&"memory", pid)})
 		if t.strip_edges() != "":
 			lines.append({"who": npc, "text": t, "kind": "hook"})
 	var where := String(n.get("settlement_name", ""))
-	var clock := String(n.get("clock", ""))
-	var work := "It's on the board as \"%s\"%s." % [String(n.title), (" in " + where) if where != "" and not bool(n.get("local", false)) else ""]
-	if clock != "":
-		work += " " + clock.substr(0, 1).to_upper() + clock.substr(1) + ("" if clock.ends_with(".") else ".")
+	var days := int(n.get("days_remaining", 0))
+	var cb: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+	cb["board"] = {"title": String(n.title), "where": (" in " + where) if where != "" and not bool(n.get("local", false)) else "",
+		"left": "" if String(n.get("clock", "")) == "" else ("less than a day left" if days <= 0 else ("a day left" if days == 1 else VoiceWords.count(days, "day") + " left"))}
+	var work := String(svc.get(&"grammar").call(&"realise", "request.board", cb, svc.call(&"_seed", npc, "board", 0), {"transforms": false, "memory": svc.call(&"memory", pid)}))
 	lines.append({"who": npc, "text": work, "kind": "request"})
 	resp["lines"] = lines
 
@@ -453,6 +487,38 @@ func _maud_choice(choice: String) -> Dictionary:
 		"outcome": "earned" if bool(ans.get("earned", false)) else ""}
 
 
+## Cloud WE: "What will the weather do?" stands beside small talk; whoever is asked says what truly comes, and roughly
+## when (WeWeatherLife.answer). The old say it with a knee.
+func _weather_row(resp: Dictionary) -> Dictionary:
+	var we := WeWeatherLife.on(host)
+	var menu: Array = (resp.get("menu", []) as Array).duplicate()
+	var at := -1
+	for i in menu.size():
+		if String((menu[i] as Dictionary).get("id", "")) == "topic:smalltalk":
+			at = i + 1
+	if we == null or at < 0 or WeatherActs.sim_of(host) == null:
+		return resp
+	menu.insert(at, {"id": WEATHER_ASK, "label": String(WeWeatherLife.doc().get("ask", ""))})
+	resp["menu"] = menu
+	return resp
+
+
+func _weather_choice() -> Dictionary:
+	var we := WeWeatherLife.on(host)
+	var svc := _service()
+	if we == null or svc == null:
+		return {}
+	var npc := talking
+	var pid := _player_person()
+	var r := _residents()
+	var a := r.agent(_resident_key(npc)) if r != null else null
+	var c: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
+	return {"npc": npc, "player": pid, "speaker": _giver_name(npc), "closed": false, "outcome": "",
+		"lines": [{"who": npc, "text": we.answer(npc, a != null and a.age == "elder"), "kind": "topic"}],
+		"menu": svc.call(&"_menu", pid, npc, c, sess)}
+
+
 func _maud_trade(slot: int) -> void:
 	close()
 	var m := _mounts()
@@ -462,8 +528,10 @@ func _maud_trade(slot: int) -> void:
 
 func _scene_choice(choice: String) -> Dictionary:
 	if choice == "topic:rumours" or choice.begins_with("rumours:"): return ValleyRumours.talk_choice(self, choice)  # cloud U part 4: tellers and a trader's map
+	if choice == WEATHER_ASK: return _weather_choice()  # cloud WE
 	if choice.begins_with("family:"): return ValleyFamily.of(host).talk_choice(self, choice)  # lane N family: courting rows
 	if choice.begins_with("needs:"): return ValleyNeeds.of(host).talk_choice(self, choice)  # lane N (QA audit 2): the healer's rows
+	if choice.begins_with(ValleyMatters.PREFIX): return ValleyMatters.talk_choice(self, choice)  # cloud MQ: the town's quarrel
 	if choice == "stories:ask": return ValleyStories.talk_choice(self, choice)  # cloud MQ: asking for work ends the first hour's quiet
 	if choice.begins_with(SiteLoot.MENU_PREFIX): return SiteLoot.talk_choice(self, choice)  # cloud DB loot: a keepsake goes home
 	if choice.begins_with("maud:") and _is_maud(talking):

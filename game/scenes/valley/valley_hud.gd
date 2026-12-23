@@ -156,6 +156,7 @@ var shown_hook: Callable = Callable()
 var _crosshair: _Crosshair
 var _crosshair_style: StringName = CROSSHAIR_NONE
 var _side_mark: _SideMark
+var _seen_eye: SeenEye              # cloud X stealth: nobody sees him, somebody half notices, seen
 var _lock_marker: _ArtPiece
 var _lock_active: bool = false
 var _lock_world: Vector3 = Vector3.ZERO
@@ -373,6 +374,8 @@ func _sync_ambient_visibility() -> void:
 		_crosshair.visible = (not hide_talk) and _crosshair_style != CROSSHAIR_NONE
 	if _side_mark != null:
 		_side_mark.visible = (not hide_talk) and _side_mark.on
+	if _seen_eye != null:
+		_seen_eye.visible = (not hide_talk) and _seen_eye.state >= 0
 	if _lock_marker != null:
 		_lock_marker.visible = (not hide_talk) and _lock_active
 	if toast_bar != null:
@@ -420,6 +423,18 @@ func poll_notices(now_ms: int = -1) -> int:
 func show_arrival_digest(items: Array, settlement_name: String, settlement_culture: String) -> void:
 	if toast_bar != null and not external_orchestrator_active:
 		toast_bar.show_arrival_digest(items, settlement_name, settlement_culture)
+
+
+## Cloud X stealth: the eye over the feedback line. `state` CrimeWitness.UNSEEN, HALF_SEEN or SEEN; -1 puts it away.
+func show_eye(state: int) -> void:
+	if _seen_eye != null and _seen_eye.state != state:
+		_seen_eye.state = state
+		_sync_ambient_visibility()
+
+
+## The eye as it is drawn now: -1 when it is not on the screen.
+func eye_shown() -> int:
+	return _seen_eye.state if _seen_eye != null and _seen_eye.is_visible_in_tree() else -1
 
 
 func show_prompt(prompt: String) -> void:
@@ -1470,6 +1485,10 @@ func _build_hud() -> void:
 	_crosshair.visible = false
 	_root.add_child(_crosshair)
 	_pin(_crosshair, 0.5, 0.5, Vector2.ZERO)
+	_seen_eye = SeenEye.new()
+	_seen_eye.visible = false
+	_holder(_Layout.EYE).add_child(_seen_eye)
+	_pin(_seen_eye, 0.5, 0.5, Vector2.ZERO)
 	_side_mark = _SideMark.new()
 	_side_mark.name = "CombatSides"
 	_side_mark.visible = false
@@ -1494,6 +1513,7 @@ func _build_hud() -> void:
 	_Layout.tag(_prompt_panel, _Layout.PROMPT)
 	_Layout.tag(_status_toast_panel, _Layout.FEEDBACK)
 	_Layout.tag(_goal_panel, _Layout.STORY_CARD)
+	_Layout.tag(_seen_eye, _Layout.EYE)
 
 
 func _apply_skins() -> void:
@@ -1535,6 +1555,7 @@ func _apply_skins() -> void:
 	_prompt_key.apply(full, ink)
 	_crosshair.apply(s)
 	_side_mark.apply(s)
+	_seen_eye.apply(s)
 
 
 ## The one place that writes a position: the HUD frame follows the canvas (safe rect, 16:9 on wide screens).

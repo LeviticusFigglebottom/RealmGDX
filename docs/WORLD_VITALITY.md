@@ -1071,9 +1071,10 @@ misses). Before = the first year run, after = with this section's fixes (year fo
   ceiling (3.9-4.0) every day of the year, with stone the only good that moves (1.2 to 4.0, the fire's rebuilding).
   The market screen's prices follow (`ValleySurfaces` multipliers at their clamps). For the Chronicle lane: imports
   into a hamlet the player lives in, or the valley anchored to a settlement with a market.
-- **Still open: no births, no deaths.** The walked town is a fixed cast of 15 (`valley_cast.json`): nobody is born,
-  nobody dies but by the player's hand, all year, while the Chronicle's hamlet lives its own demography. The town news
-  now carries the Chronicle's births and deaths as talk, but the people themselves never change. A design gap (P6).
+- **Closed (V129, cloud X, docs/cloud/x/lives.md): births and deaths.** The walked town was a fixed cast of 15
+  (`valley_cast.json`): nobody was born and nobody died but by the player's hand, while the Chronicle's hamlet lived
+  its own demography. The Chronicle's toll by age, hunger and plague now falls on the walked people by their own ages
+  (`TownLives`), an heir takes the empty post within days, and children are born. `test_lives_rules` holds the band.
 - **Still open: memory grows about 16-19 MB a year** (static memory 310 to 326 MB quiet, 313 to 332 MB with the
   player, 48-55 KB a day, linear). None of the saves measured grows at that rate; not yet attributed (the Chronicle's
   event history, the quest director's closed quests and the notice feed's waiting news per place are the candidates).

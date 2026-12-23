@@ -82,6 +82,9 @@ const LandOf := preload("res://world/region/land_of.gd")
 ## names his squares in ValleySitePlan.MOVED_GROUND. A save with a lower number (none = 0: every journey released up to 2026-12-22)
 ## has who and what stood there set on the ground of today, once (ValleyWorld.settled); the next save carries this number.
 const GROUND_REV := 2
+## The number the home valley's cells are made by, kept for the journey's whole life: begun before the natural slopes (under 2), it
+## stays on its stepped ground, to the last cell (VoxelTerrainField.land_rev). A save without the field is of the ground its ground_rev says.
+var home_land_rev: int = GROUND_REV
 var ground_rev: int = GROUND_REV               # what a save writes
 var saved_ground_rev: int = GROUND_REV         # what the save this journey was loaded from said
 var jump_in_year: int = 2
@@ -574,8 +577,7 @@ func sync_weather_to_world(biome_override: String = "", tick_override: int = -1,
 	if weather_sim.biome_id != target_biome:
 		weather_sim.set_biome(target_biome, true)
 	if preserve_override and weather_override_state != "":
-		weather_sim.current_tick = maxi(0, target_tick)
-		weather_sim._sync_calendar_from_tick()
+		weather_sim.hold_to_tick(target_tick)
 		weather_sim.set_weather_override(weather_override_state)
 		return weather_sim.get_snapshot()
 	return weather_sim.advance_to_tick(target_tick)
@@ -729,6 +731,7 @@ func _register_session_subsystems() -> void:
 	RealmCollectors.register(self)  # lane M: tax collector, bridge toll, refugees in person (NOTB, realm_collectors)
 	VillagesLog.register(self)  # cloud Y: what each slot did in the towns away from home (PLYR, villages)
 	VillainRoll.register(self)  # cloud Y: villains with a life, shared and per-slot grudges (LAIR, villains)
+	TownMatters.register(self)  # cloud MQ: what the town quarrels about, shared (LAIR, matters)
 	StoryEngine.register(self)  # cloud MQ: the great stories, shared marks and per-slot runs (LAIR, stories)
 	ValleyExtendedSave.register(self)  # Wave 6: VOXD, RSCH, KEYF, BUBL/STLH, GATH, LAIR & extended PLYR
 	WildEncounterLog.register(self)  # cloud Y: encounters on the road, per slot (PLYR, wild_encounters)
@@ -826,6 +829,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	# Decided once, here, and then only read: the switch may have moved when the save is opened. A journey begun with the country
 	# on stands on its own seed for now, because the country's plan meets the valley's rim by it.
 	home_land_seed = int(opts.get("home_land_seed", world_seed if _DataRoot.country_on() else HOME_LAND))
+	home_land_rev = int(opts.get("home_land_rev", GROUND_REV))
 	var land_word := String(opts.get("home_land", HomeLandT.begin(preset_name, own_rules, overrides, world_seed)))
 	lands_told = land_word != "?"          # "?": on the road in a journey from before the word
 	home_land = HomeLandT.known(land_word)
@@ -968,6 +972,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		journey["experience_goods"] = _give_experience_goods(int(join_slots[0]) if not join_slots.is_empty() else 0, String(journey["experience"].get("id", "")))
 
 	sync_weather_to_world("", _current_chronicle_tick(), false)
+	weather_sim.prime_ground()             # cloud WE: a winter start opens on its snow, a wet spring on its mud
 	var req_weather := String(opts.get("weather", "")).strip_edges().to_lower()
 	if req_weather != "" and req_weather != "auto":
 		set_weather_mode(req_weather)
@@ -2507,6 +2512,7 @@ func _sync_market_prices_from_chronicle(settlement_id: int) -> void:
 		var st_units := clampi(int(round(float(gd.get("stock", 40.0)) / 50.0)), 4, 250)
 		surfaces.market.stock[tid] = st_units
 	ValleySiege.apply_market(self)  # a siege of the walked town: dearer food, thinner stock, a shut stall
+	TownMatters.apply_market(self)  # cloud MQ: how the town's last quarrels ended, in its prices
 	ValleyStories.apply_market(self)  # cloud MQ: what the great stories' endings left in the town's prices
 	DbBossRegion.apply_market(self, settlement_id)   # cloud DB: a dragon over the town: dearer food (bounded)
 
@@ -3308,6 +3314,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 
 	if not _valley_adapter.restored_shared:
 		saved_ground_rev = 0
+		home_land_rev = 0
 		home_land_seed = world_seed      # a save from before the valley kept its own state
 		home_land = ""
 		lands_told = false
@@ -3814,6 +3821,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			"preset_name": _session.preset_name,
 			"world_seed": _session.world_seed,
 			"home_land_seed": _session.home_land_seed,
+			"home_land_rev": _session.home_land_rev,
 			"ground_rev": _session.ground_rev,
 			"jump_in_year": _session.jump_in_year,
 			"active_settlement_id": _session.active_settlement_id,
@@ -3897,6 +3905,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		_session.home_land = HomeLandT.known(String(vs.get("home_land", "")))
 		_session.lands_told = vs.has("home_land")
 		_session.saved_ground_rev = int(vs.get("ground_rev", 0))
+		_session.home_land_rev = int(vs.get("home_land_rev", _session.saved_ground_rev))
 		restored_shared = true
 		_session.jump_in_year = int(vs.get("jump_in_year", _session.jump_in_year))
 		_session.active_settlement_id = int(vs.get("active_settlement_id", _session.active_settlement_id))
@@ -4070,7 +4079,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			return "TRVL.own_rules must be a Dictionary"
 		if vs.has("journey") and not (vs["journey"] is Dictionary):
 			return "TRVL.journey must be a Dictionary"
-		for nk: String in ["world_seed", "home_land_seed", "ground_rev", "jump_in_year", "active_settlement_id"]:
+		for nk: String in ["world_seed", "home_land_seed", "home_land_rev", "ground_rev", "jump_in_year", "active_settlement_id"]:
 			if vs.has(nk) and not ValleySession._is_num(vs[nk]):
 				return "TRVL.%s must be numeric" % nk
 		var st: Variant = vs.get("structure_states", {})

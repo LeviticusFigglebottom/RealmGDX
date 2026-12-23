@@ -130,6 +130,14 @@ func _actor(slot: int) -> RigActor:
 
 # ------------------------------------------------------------------ building
 
+var _stale := false                   # the ground under it is another (ValleyWorld.ground_is_another)
+
+
+func _on_ground() -> void:
+	_stale = true
+	build.call_deferred(world, visuals)
+
+
 ## Places the land's places on `p_world` (idempotent per world), wires the save capture, the clock and the market
 ## listener, and puts back what the last load restored.
 func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
@@ -140,8 +148,11 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	if ad != null:
 		ad.capture_slot = Callable(self, &"capture_slot")
 		ad.capture_shared = Callable(self, &"capture_shared")
-	if p_world != world or places.is_empty():
+	if not p_world.ground_is_another.is_connected(_on_ground):
+		p_world.ground_is_another.connect(_on_ground)
+	if p_world != world or places.is_empty() or _stale:
 		_clear()
+		_stale = false
 		world = p_world
 		visuals = p_visuals
 		for row_v: Variant in (data().get("places", []) as Array):
@@ -580,6 +591,12 @@ func order_word(key: String, o: Dictionary, more: Dictionary = {}) -> String:
 		"when": String(w["today"]) if left <= 0 else (String(w["tomorrow"]) if left == 1 else String(w["days"]).format({"n": left}))}
 	args.merge(more, true)
 	return String(w.get(key, key)).format(args)
+
+
+## The resident key of whoever waits for `slot`'s order now, "" when nobody does (TownLives spares them).
+func order_giver(slot: int) -> String:
+	var o: Dictionary = _ensure_slot(slot).get("order", {})
+	return "" if o.is_empty() else String(ValleyOrders.kind(String(o["id"])).get("who", ""))
 
 
 ## The order's lines on the buyer's card: {body, fact, choices}; {} when nobody wants anything.

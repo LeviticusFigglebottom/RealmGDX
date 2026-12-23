@@ -384,6 +384,38 @@ static func _clear_of(rec: Dictionary, p: Vector2, r: float) -> bool:
 	return true
 
 
+## How the keeper of a stall or a shop of the country meets a man whom his own town's watch holds a warrant for
+## (ValleyRegard.keeper_manner, the one rule, by his nature): {manner: "refuse" | "dear" | "warn" | "", line}. `who`: his row
+## in the cast. The watch, the court and the lock-up serve everybody.
+func manner(tw: SettlementCrowd.Town, who: Dictionary, smith := false) -> Dictionary:
+	var s: Object = _valley().get(&"session")
+	var slot := int(_valley().get(&"local_slot"))
+	if tw == null or who.is_empty() or not ValleyLaw.of(s).refuses_rest(slot) or is_watch(tw, who):
+		return {"manner": "", "line": ""}
+	var store := _store()
+	var id := enrol(store, tw, who)
+	var m := ValleyRegard.keeper_manner(s, slot, store, id)
+	return {"manner": m, "line": ValleyRegard.keeper_line("smith" if smith and m == "refuse" else m, String(store.call(&"first_name", id))) if m != "" else ""}
+
+
+func seller_manner(pt: Dictionary) -> Dictionary:
+	var tw := town(int((pt["rec"] as Dictionary).get("settlement_id", 0)))
+	var key := String((pt["stall"] as Dictionary).get("seller", ""))
+	for r: Dictionary in (tw.cast["residents"] if tw != null else []):
+		if String(r["id"]) == key:
+			return manner(tw, r)
+	return {"manner": "", "line": ""}
+
+
+## The same at a business's card; "" in the home valley, whose own keepers and smith see to it.
+func shop_manner(b: Dictionary) -> Dictionary:
+	var sid := String(b["sid"])
+	var tw := town(sid.trim_prefix("s").to_int()) if sid.begins_with("s") else null
+	if tw == null or String(b["kind"]) in ["courthouse", "gaol"]:
+		return {"manner": "", "line": ""}
+	return manner(tw, keeper_of(tw, String(b.get("building_id", "")), String(b.get("keeper", ""))), String(b["kind"]) == "smith")
+
+
 # ------------------------------------------------------------------ the deeds done there
 
 func _presenter() -> ValleyDeedsPresenter:

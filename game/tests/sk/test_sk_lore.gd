@@ -370,6 +370,8 @@ func _run() -> void:
 	await LJ.walk_to(self, v, forge, 4.5)
 	var p_shift := homes.purse_of(slot)
 	await _use(v)                             # the day's one forge shift (audit 1 item 4: a shift takes its hours)
+	LJ.take_shift(v)                          # the smith asks first
+	await _frames(4)
 	var shifts := 1 if homes.purse_of(slot) > p_shift else 0
 	# The purse is topped up once to the house's price, a furnishing set and a margin (said in the header): one shift a
 	# day cannot earn 200 on the first day, and a week of shifts and nights is out of this test's time.

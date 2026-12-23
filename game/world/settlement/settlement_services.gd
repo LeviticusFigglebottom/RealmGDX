@@ -349,6 +349,11 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 	var rec: Dictionary = pt["rec"]
 	var mid := open_market(sf, rec, _chronicle())
 	var m := sf.market_of(mid)
+	var ll := ValleyLawLife.of(host) if host is LivingValley else null
+	var meets: Dictionary = ll.towns_of(host).seller_manner(pt) if ll != null else {"manner": "", "line": ""}      # a warrant shuts doors here too (SP S26)
+	sf.risk_bp.erase(slot)
+	if String(meets["manner"]) == "dear":
+		sf.risk_bp[slot] = int((ValleyRegard.data().get("keepers", {}) as Dictionary).get("dear_bp", 15000))
 	var goods := tradable((pt["stall"] as Dictionary).get("goods", []), rec)
 	var choices: Array = []
 	for g: String in goods:
@@ -370,14 +375,16 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 			"enabled": int(m.merchant_coin) >= sp, "hint": word("sell_hint") % sf.goods_of(slot, gk)})
 	if host != null and host.get(&"valley_gear") is ValleyGear:
 		choices.push_front({"id": "wares", "text": word("wares"), "enabled": true, "hint": word("wares_hint")})
+	if String(meets["manner"]) == "refuse":
+		choices.clear()
 	var seller := String(pt.get("seller", ""))
-	if seller != "" and ValleyLawLife.of(host) != null:      # cloud X roles: a deed the town's own people see and its watch answers
+	if seller != "" and ll != null:      # cloud X roles: a deed the town's own people see and its watch answers
 		choices.append({"id": "steal", "text": word("steal") % seller.get_slice(" ", 0), "enabled": true, "hint": word("steal_hint")})
 	choices.append({"id": "leave", "text": word("leave_stall"), "enabled": true, "hint": ""})
 	_card_ctx = {"kind": "stall", "pt": pt}
 	_ensure_card()
 	var res := _card.present(_with_material({"title": (word("stall_title") % seller.get_slice(" ", 0)) if seller != "" else word("stall_title_anon"),
-		"subtitle": place_name(rec), "body": word("stall_body") % place_name(rec),
+		"subtitle": place_name(rec), "body": word("stall_body") % place_name(rec) if String(meets["line"]) == "" else String(meets["line"]),
 		"facts": [{"k": word("fact_purse"), "v": word("money") % sf.coin_of(slot)}, {"k": word("fact_stall_purse"), "v": word("money") % int(m.merchant_coin)}],
 		"notice": notice, "choices": choices, "show_hints": true}))
 	_sync_modal()
@@ -500,5 +507,7 @@ func _sync_modal() -> void:
 
 
 func _on_dismissed() -> void:
+	if _session() != null and _session().get(&"surfaces") != null:
+		(_session().get(&"surfaces") as ValleySurfaces).risk_bp.erase(_slot())
 	_card_ctx = {}
 	_sync_modal()

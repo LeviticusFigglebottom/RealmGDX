@@ -1,0 +1,255 @@
+class_name WeatherActs
+extends RefCounted
+## What the weather does to the world (cloud WE; GAPS G-49, docs/cloud/we/REACH.md). The one place where a rule asks:
+## every answer is read off the live WeatherClimateSim, the same one that draws the sky and plays the sound, so what
+## the player sees and hears is what acts. Pure reads; no RNG; nothing kept here (the sim saves its own ground).
+##
+## `ws` is the sim, or anything that carries one (ValleySession, LivingValley); null or no sim = a mild clear day.
+## The knob weather.consequences scales every effect (0 = none). Numbers: data/world/weather_acts.json.
+
+const DATA_REL := "world/weather_acts.json"
+const PERSON := &"person"
+const BEAST := &"beast"
+const FOOT := &"foot"
+const HORSE := &"horse"      # theme-lint: ok (a traveller's kind, the row of weather_acts.json)
+const CART := &"cart"        # theme-lint: ok (a traveller's kind, the row of weather_acts.json)
+const HOST := &"host"
+
+static var _rules := {}
+
+
+static func rules() -> Dictionary:
+	if _rules.is_empty():
+		var raw: Variant = DataRoot.load_json(DATA_REL)
+		_rules = raw as Dictionary if raw is Dictionary else {}
+	return _rules
+
+
+## The live sim behind `from` (itself, or its `weather_sim`, or its session's), or null.
+static func sim_of(from: Variant) -> WeatherClimateSim:
+	if from is WeatherClimateSim:
+		return from as WeatherClimateSim
+	if not (from is Object) or not is_instance_valid(from):
+		return null
+	var ses: Variant = (from as Object).get(&"session")
+	if ses is Object and is_instance_valid(ses):
+		return sim_of(ses)
+	var ws: Variant = (from as Object).get(&"weather_sim")
+	return ws as WeatherClimateSim if ws is WeatherClimateSim else null
+
+
+## How hard the weather acts here: the knob, 0 under the ground or with the weather off.
+static func strength(from: Variant) -> float:
+	var ws := sim_of(from)
+	if ws == null or not ws.systems_weather_enabled or ws.surface_precipitation_blocked:
+		return 0.0
+	return ws.knob_consequences
+
+
+## `loss` (0..1) taken from a whole, at this strength: 1.0 = nothing lost.
+static func _keep(loss: float, k: float) -> float:
+	return clampf(1.0 - loss * k, 0.0, 2.0)
+
+
+static func state(from: Variant) -> String:
+	var ws := sim_of(from)
+	return ws.weather_state if ws != null else "clear"
+
+
+## Rain falling now, 0..1 (snow is not rain).
+static func rain01(from: Variant) -> float:
+	var ws := sim_of(from)
+	if ws == null or not (ws.weather_state in ["rain", "storm"]) or ws.surface_precipitation_blocked:
+		return 0.0
+	return clampf(float(ws.precipitation_bps) / 10000.0, 0.0, 1.0)
+
+
+## The wind as it blows over the land, metres a second (flat; x east, z south).
+static func wind_ms(from: Variant) -> Vector3:
+	var ws := sim_of(from)
+	if ws == null or ws.surface_precipitation_blocked:
+		return Vector3.ZERO
+	return Vector3(float(ws.wind_vec_x_milli), 0.0, float(ws.wind_vec_z_milli)) / 1000.0
+
+
+# ------------------------------------------------------------------ sight
+
+## How dark it is at a minute of the day: 0 by day, 1 in full night.
+static func dark01(minute: float) -> float:
+	var h := fposmod(minute, 1440.0) / 60.0
+	if h >= 12.0:
+		return smoothstep(19.0, 21.0, h)
+	return 1.0 - smoothstep(4.5, 6.5, h)
+
+
+## The share of its sight an eye keeps now. `minute` of the day (< 0: do not count the dark); `lit`: what it looks at
+## stands in light (a torch in his hand, a lantern, a window), so the dark hides nothing.
+static func sight(from: Variant, minute := -1.0, who: StringName = PERSON, lit := false) -> float:
+	var k := strength(from)
+	if k <= 0.0:
+		return 1.0
+	var r := rules()
+	var row: Dictionary = (r.get("sight", {}) as Dictionary).get(state(from), {})
+	var f := _keep(1.0 - float(row.get(String(who), 1.0)), k)
+	if minute >= 0.0 and not lit:
+		f *= _keep((1.0 - float((r.get("dark", {}) as Dictionary).get(String(who), 1.0))) * dark01(minute), k)
+	return clampf(f, float(r.get("sight_floor", 0.25)), 1.0)
+
+
+## What shortens a person's sight most now: "fog", "rain", "storm", "snow", "blizzard", "sandstorm", "dark" or "".
+static func sight_why(from: Variant, minute := -1.0) -> StringName:
+	var by_air := 1.0 - sight(from, -1.0)
+	var by_dark := 1.0 - sight(from, minute) / maxf(0.01, sight(from, -1.0)) if minute >= 0.0 else 0.0
+	if maxf(by_air, by_dark) < 0.12:
+		return &""
+	return StringName(state(from)) if by_air >= by_dark else &"dark"
+
+
+## How far a beast's nose reaches now, against a dry still day.
+static func nose(from: Variant) -> float:
+	var v := float((rules().get("nose", {}) as Dictionary).get(state(from), 1.0))
+	return maxf(0.2, 1.0 + (v - 1.0) * strength(from))
+
+
+## How well a beast finds somebody now: the better of its eyes and its nose, never better than on a clear still day.
+static func beast_finds(from: Variant, minute := -1.0, lit := false) -> float:
+	return clampf(maxf(sight(from, minute, BEAST, lit), nose(from)), 0.0, 1.0)
+
+
+## However thick the weather, one already after somebody does not lose him nearer than this ("foe_loses",
+## "beast_loses", "watch_loses"): `clear_m` shortened by `share`, held at that.
+static func loses_at(clear_m: float, share: float, key: String) -> float:
+	return minf(clear_m, maxf(clear_m * share, float((rules().get("keep_m", {}) as Dictionary).get(key, clear_m))))
+
+
+# ------------------------------------------------------------------ people out of doors
+
+## What the weather asks of whoever is out of doors: &"" (nothing), &"wet" (the idle go in), &"hard" (whoever has no
+## need to be out goes in).
+static func shelter(from: Variant) -> StringName:
+	return StringName(String((rules().get("shelter", {}) as Dictionary).get(state(from), ""))) if strength(from) > 0.0 else &""
+
+
+## So dark by day that lamps are lit.
+static func gloom(from: Variant) -> bool:
+	return strength(from) > 0.0 and state(from) in (rules().get("gloom", []) as Array)
+
+
+## The hour the lamps go by: the clock's, or lamp-lighting time in a gloom by day.
+static func lamp_hour(from: Variant, hour: float) -> float:
+	return 18.5 if hour > 5.8 and hour < 18.5 and gloom(from) else hour
+
+
+## Hours until nobody need shelter any more: 0 when it is fair now, -1 when it holds for the next `hours`.
+static func fair_in_h(from: Variant, hours := 24) -> float:
+	if shelter(from) == &"":
+		return 0.0
+	var by: Dictionary = rules().get("shelter", {})
+	for t: Dictionary in sim_of(from).peek_turns(ceili(float(hours) / 6.0)):
+		if String(by.get(String(t["state"]), "")) == "":
+			return float(t["in_ticks"]) / 60.0
+	return -1.0
+
+
+# ------------------------------------------------------------------ arrows and fire
+
+## The sideways acceleration (m/s2) the wind gives an arrow in flight.
+static func arrow_push(from: Variant) -> Vector3:
+	return wind_ms(from) * float(rules().get("arrow_push", 0.0)) * strength(from)
+
+
+## The share of an open flame's heat the falling wet takes now, 0..1 (nothing under a roof: the caller knows).
+static func damp01(from: Variant) -> float:
+	return clampf(float((rules().get("damp", {}) as Dictionary).get(state(from), 0.0)) * strength(from), 0.0, 0.95)
+
+
+## How far (m) and which way sparks fly from a burning roof now; ZERO in still air. Rain drowns them.
+static func ember_reach(from: Variant) -> Vector3:
+	var c: Dictionary = rules().get("carry", {})
+	var w := wind_ms(from)
+	var v := w.length()
+	var lo := float(c.get("from_ms", 4.0))
+	if v <= lo:
+		return Vector3.ZERO
+	var share := clampf((v - lo) / maxf(0.1, float(c.get("full_ms", 14.0)) - lo), 0.0, 1.0)
+	return w / v * share * float(c.get("reach_m", 14.0)) * minf(1.0, strength(from)) * (1.0 - damp01(from))
+
+
+## The chance in an hour that lightning strikes something dry near by.
+static func lightning_chance_h(from: Variant) -> float:
+	var ws := sim_of(from)
+	if ws == null or ws.weather_state != "storm":
+		return 0.0
+	return clampf(float(rules().get("lightning_h", 0.0)) * strength(ws), 0.0, 1.0)
+
+
+# ------------------------------------------------------------------ the ground
+
+## Mud on an unpaved way, 0..1 (0 until the ground is properly wet; frozen ground is hard).
+static func mud01(from: Variant) -> float:
+	var ws := sim_of(from)
+	if ws == null or strength(ws) <= 0.0 or ws.ground_ice_bps > 4000:
+		return 0.0
+	var lo := float(rules().get("mud_from", 0.25))
+	return clampf((float(ws.ground_soak_bps) / 10000.0 - lo) / maxf(0.01, 1.0 - lo), 0.0, 1.0)
+
+
+## Lying snow, 0..1.
+static func snow01(from: Variant) -> float:
+	var ws := sim_of(from)
+	return clampf(float(ws.ground_snow_bps) / 10000.0, 0.0, 1.0) if ws != null else 0.0
+
+
+## The share of his pace a traveller keeps on a way (`paved` or not): FOOT, HORSE, CART, HOST.
+static func pace(from: Variant, who: StringName = FOOT, paved := false) -> float:
+	var k := strength(from)
+	if k <= 0.0:
+		return 1.0
+	var p: Dictionary = rules().get("pace", {})
+	var loss := maxf(mud01(from) * float((p.get("mud", {}) as Dictionary).get(String(who), 0.0)),
+		snow01(from) * float((p.get("snow", {}) as Dictionary).get(String(who), 0.0)))
+	if paved:
+		loss *= float(p.get("paved_share", 0.2))
+	return maxf(float(p.get("floor", 0.4)), _keep(loss, k))
+
+
+## What slows him most: "mud", "snow" or "".
+static func pace_why(from: Variant, who: StringName = FOOT) -> StringName:
+	if pace(from, who) > 0.95:
+		return &""
+	var p: Dictionary = rules().get("pace", {})
+	return &"mud" if mud01(from) * float((p["mud"] as Dictionary).get(String(who), 0.0)) \
+		>= snow01(from) * float((p["snow"] as Dictionary).get(String(who), 0.0)) else &"snow"
+
+
+## The way over a mountain pass now: "open", "hard" or "shut".
+static func pass_state(from: Variant) -> StringName:
+	var ws := sim_of(from)
+	if ws == null or strength(ws) <= 0.0:
+		return &"open"
+	var p: Dictionary = rules().get("pass", {})
+	var s := float(ws.ground_pass_bps) / 10000.0 * minf(1.0, strength(ws))
+	if s >= float(p.get("shut", 0.65)):
+		return &"shut"
+	return &"hard" if s >= float(p.get("hard", 0.35)) else &"open"
+
+
+## Whether the ice on still water bears `who`: "man", "horse" or "cart".
+static func ice_bears(from: Variant, who: StringName = &"man") -> bool:
+	var ws := sim_of(from)
+	if ws == null or strength(ws) <= 0.0:
+		return false
+	return float(ws.ground_ice_bps) / 10000.0 >= float((rules().get("ice", {}) as Dictionary).get(String(who), 2.0))
+
+
+# ------------------------------------------------------------------ what is coming
+
+## The next change of the weather within `hours`: {state, in_hours}, or {} when it holds.
+static func coming(from: Variant, hours := 12) -> Dictionary:
+	var ws := sim_of(from)
+	if ws == null:
+		return {}
+	for t: Dictionary in ws.peek_turns(ceili(float(hours) / 6.0)):
+		if String(t["state"]) != ws.weather_state and int(t["in_ticks"]) <= hours * 60:
+			return {"state": String(t["state"]), "in_hours": float(t["in_ticks"]) / 60.0}
+	return {}

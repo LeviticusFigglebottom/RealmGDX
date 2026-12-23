@@ -177,10 +177,13 @@ func say(speaker: String, text: String, opts: Dictionary = {}) -> bool:
 	var busy := visible_count() > 0 or now_s < _current_until_s
 	if priority <= PRIORITY_BARK:
 		# Ambient lines never interrupt, and wait their gap after the last caption has left.
-		if busy or now_s < _last_caption_end_s + gap_after_caption_s:
+		# "exchange": a line of a talk between two people (cloud MQ, ValleyMatters): the answer follows the line it answers,
+		# without the gap and the speaker's rest; it still never interrupts.
+		var talk := bool(opts.get("exchange", false))
+		if busy or (not talk and now_s < _last_caption_end_s + gap_after_caption_s):
 			dropped += 1
 			return false
-		if now_s < float(_speaker_last.get(sp, -1000.0)) + speaker_cooldown_s:
+		if not talk and now_s < float(_speaker_last.get(sp, -1000.0)) + speaker_cooldown_s:
 			dropped += 1
 			return false
 		var lid := String(opts.get("line_id", line))

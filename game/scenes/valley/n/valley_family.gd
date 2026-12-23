@@ -486,7 +486,31 @@ func is_spouse(slot: int, npc: int) -> bool:
 	return npc != 0 and int((state(slot).get("spouse", {}) as Dictionary).get("npc_id", 0)) == npc
 
 
-## Whether `npc` may be courted by `slot`: {"ok", "why"}. Grown, not wed to another, not set against the player,
+## Whether `npc` is of `slot`'s own blood or house by the family record: the wife or husband of any who had this road
+## before (the heir's parent, or further back), a child, a sister or brother, the townsfolk's own kin. An heir plays on in the
+## slot's one Person, so the record of the living spouse alone does not say it.
+func is_kin(slot: int, npc: int) -> bool:
+	var store: Object = _store()
+	var pid := _player_person(slot)
+	if store == null or pid == 0 or npc == 0:
+		return false
+	if _npc_key(npc).begins_with("family_%d_" % slot) or int(store.call(&"bonds", npc, pid)) & E.B_KIN:
+		return true
+	var st := state(slot)
+	for h_v: Variant in (st.get("lineage_history", []) as Array):
+		if int((h_v as Dictionary).get("spouse_id", 0)) == npc:
+			return true
+	var people: Dictionary = store.get(&"persons")
+	var them: Dictionary = people.get(npc, {})
+	var me: Dictionary = people.get(pid, {})
+	var mine := int(me.get("parent", 0))
+	if int(them.get("parent", 0)) == pid or mine == npc or (mine != 0 and int(them.get("parent", 0)) == mine):
+		return true
+	# A journey saved after a succession, before the record kept the spouse: still written as this Person's, who has none.
+	return int(st.get("generation", 1)) > 1 and (st.get("spouse", {}) as Dictionary).is_empty() and int(them.get("spouse", 0)) == pid
+
+
+## Whether `npc` may be courted by `slot`: {"ok", "why"}. No kin (is_kin), grown, not wed to another, not set against the player,
 ## and the player not already wed.
 func court_status(slot: int, npc: int) -> Dictionary:
 	var store: Object = _store()
@@ -495,6 +519,8 @@ func court_status(slot: int, npc: int) -> Dictionary:
 		return {"ok": false, "why": "none"}
 	if not (state(slot).get("spouse", {}) as Dictionary).is_empty():
 		return {"ok": false, "why": "wed"}
+	if is_kin(slot, npc):
+		return {"ok": false, "why": "kin"}
 	var c: Dictionary = sec("court")
 	var key := _npc_key(npc)
 	if key in (c.get("skip_keys", []) as Array) or key.begins_with("family_"):
@@ -561,6 +587,19 @@ func _ensure_suitor(slot: int, npc: int) -> Dictionary:
 	return live.duplicate(true)
 
 
+## Tests only: "Court" stands in the first talk, as before (the family's own journeys, which are not about this).
+static var court_at_first_sight := false
+
+
+## QA audit 6: courting stood in every first talk. It is offered from another day on, or once it has begun.
+func acquainted(talk: ResidentTalk, npc: int) -> bool:
+	if court_at_first_sight or not _suitor(talk.player_slot, npc).is_empty():
+		return true
+	var d: Variant = talk.call(&"_service") if talk.has_method(&"_service") else null
+	var m: Object = (d as Object).call(&"memory", _player_person(talk.player_slot)) if d is Object else null
+	return m != null and bool(m.call(&"met_before", npc, int(m.get(&"last_talk").get(npc, 0))))
+
+
 ## ValleyTalk._decorate's hook: the "Court" row (or the spouse's "Our family"), and one remembrance line per resident
 ## after a succession. Returns `resp` changed in place.
 func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool) -> Dictionary:
@@ -577,7 +616,7 @@ func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool
 	var first := _first(npc)
 	if is_spouse(slot, npc):
 		row = {"id": "family:household", "label": word("household_row")}
-	elif not AwayTown.is_away(host) and court_status(slot, npc)["ok"]:   # cloud Y: he courts where he can wed
+	elif not AwayTown.is_away(host) and court_status(slot, npc)["ok"] and acquainted(talk, npc):   # cloud Y: he courts where he can wed
 		row = {"id": "family:court", "label": word("court_row") % first}
 	if row.is_empty():
 		return resp
@@ -877,6 +916,15 @@ func hand_on(slot: int, cause: String) -> Dictionary:
 		names[pid] = {"name": heir_full, "first": String(st.get("given_name", ""))}
 		(store.get(&"persons") as Dictionary)[pid]["spouse"] = 0
 		(store.get(&"persons") as Dictionary)[pid]["parent"] = parent_id
+		# The one they were married to is the heir's other parent: kin to this Person now, wed to the one who has gone before.
+		var other := int((before.get("spouse", {}) as Dictionary).get("npc_id", 0))
+		if (store.get(&"persons") as Dictionary).has(other):
+			(store.get(&"persons") as Dictionary)[other]["spouse"] = parent_id
+			prow["spouse"] = other
+			for pair: Array in [[other, pid], [pid, other]]:
+				var rl: Dictionary = store.call(&"rel", pair[0], pair[1])
+				store.call(&"set_rel", pair[0], pair[1], int(rl.get("opinion", 0)), int(rl.get("familiarity", 0)), (int(rl.get("bonds", 0)) & ~E.B_SPOUSE) | E.B_KIN)
+			store.call(&"_touch", "persons", other)
 		store.call(&"_touch", "persons", pid)
 	_notice(slot, "event.Remembrance", word("notice_remember") % [parent, heir_full])
 	_toast(word("toast_heir") % [heir_full, parent])

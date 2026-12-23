@@ -324,6 +324,25 @@
    ]
   },
   {
+   "id": "matters",
+   "match": "matters/matters.json",
+   "collections": [
+    {
+     "path": "matters",
+     "kind": "map",
+     "required": [
+      "ground",
+      "a",
+      "b",
+      "talk",
+      "work",
+      "ends",
+      "after"
+     ]
+    }
+   ]
+  },
+  {
    "id": "themes.cultures.culture",
    "match": "themes/*/cultures/*.json",
    "underscore": "exclude",
@@ -2408,6 +2427,11 @@
    "collections": []
   },
   {
+   "id": "themes.dialogue.people",
+   "match": "themes/*/dialogue/people.json",
+   "collections": []
+  },
+  {
    "id": "themes.dialogue.quirks",
    "match": "themes/*/dialogue/quirks.json",
    "collections": []
@@ -3380,8 +3404,33 @@
    "collections": []
   },
   {
+   "id": "progression.night_live",
+   "match": "progression/night_live.json",
+   "collections": []
+  },
+  {
    "id": "progression.lord_works_live",
    "match": "progression/lord_works_live.json",
+   "collections": []
+  },
+  {
+   "id": "world.stealth",
+   "match": "world/stealth.json",
+   "collections": []
+  },
+  {
+   "id": "world.weather_acts",
+   "match": "world/weather_acts.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.stealth_words",
+   "match": "themes/*/realm/stealth_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.weather_words",
+   "match": "themes/*/realm/weather_words.json",
    "collections": []
   },
   {
@@ -3589,6 +3638,23 @@
      "required": [
       "pet_id",
       "sim_kind"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ai.town_lives",
+   "match": "ai/town_lives.json",
+   "collections": [
+    {
+     "path": "relations",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "sex",
+      "age",
+      "word"
      ]
     }
    ]

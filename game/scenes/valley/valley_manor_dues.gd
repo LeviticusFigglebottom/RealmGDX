@@ -31,7 +31,7 @@ static func tenants(m: ValleyManor, eid: int) -> Array:
 	var ids: Array = []
 	var me: int = m.session.deeds.person_of(int((m.sim.estates[eid] as Dictionary)["owner_slot"]))
 	for p: Variant in st.persons:
-		if int(p) != me and String((st.extra.get(int(p), {}) as Dictionary).get("key", "")) != "":
+		if int(p) != me and not st.is_visitor(int(p)) and String((st.extra.get(int(p), {}) as Dictionary).get("key", "")) != "":
 			ids.append(int(p))
 	ids.sort()
 	var out: Array = []

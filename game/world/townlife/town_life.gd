@@ -243,6 +243,12 @@ func rhythm_at(lv: Node, sid: String) -> Dictionary:
 	return {}
 
 
+## How this business's keeper meets a man his town's watch holds a warrant for (ValleyLawTowns.shop_manner).
+func manner_of(lv: Node, b: Dictionary) -> String:
+	var ll := ValleyLawLife.of(lv) if lv is LivingValley else null
+	return String(ll.towns_of(lv).shop_manner(b)["manner"]) if ll != null else ""
+
+
 func banned(st: Dictionary) -> bool:
 	return int(st.get("friend", 0)) < int((TownCatalog.top().get("friend", {}) as Dictionary).get("banned_below", -40))
 
@@ -360,12 +366,13 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 	if extra != "":
 		body = extra + ("\n\n" + body if body != "" else "")
 	var money := money_of(s, slot)
-	if open and not banned(st):
+	var refuses := manner_of(lv, b) == "refuse"           # cloud X roles: he serves nobody the watch is asking for (his line: TownDuties)
+	if open and not banned(st) and not refuses:
 		if not TownModel.rows_of(b, crises).is_empty():
 			choices.append({"id": "buy", "text": TownCatalog.word("buy"), "enabled": true, "hint": TownCatalog.word("buy_hint")})
 		if not (TownCatalog.kind(String(b["kind"])).get("buys", []) as Array).is_empty():
 			choices.append({"id": "sell", "text": TownCatalog.word("sell"), "enabled": true, "hint": TownCatalog.word("sell_hint")})
-	if not banned(st):
+	if not banned(st) and not refuses:
 		var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money, "crises": crises, "no_bed": no_bed(lv), "minute": _minute(lv)}
 		for e: Dictionary in TownModel.acts_for(b, ctx):
 			var a: Dictionary = e["act"]

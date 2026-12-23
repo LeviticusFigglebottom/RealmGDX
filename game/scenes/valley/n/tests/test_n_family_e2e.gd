@@ -202,6 +202,7 @@ static func _has_row(resp: Dictionary, id: String) -> bool:
 
 
 func _run() -> void:
+	ValleyFamily.court_at_first_sight = true      # the rule of a second day is test_life_family_home's
 	print("== lane N family: courtship, the heir, pets, dice and the barrel from New Journey ==")
 	_root_dir = ProjectSettings.globalize_path("user://n_family_e2e_%d" % OS.get_process_id())
 	_rm(_root_dir)
@@ -283,6 +284,8 @@ func _gate_court(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 			break
 		_stand(lv, smithy + Vector3(0.5, 0, 0.5))
 		await _press(&"interact")
+		load("res://tests/life/life_journey.gd").call(&"take_shift", lv)      # the smith asks first
+		await _frames(4)
 	# A shift is once a day since AUDIT_1 item 4 (test_fix_forge): the first is worked by the key; the rest of what the
 	# purse needs stands for further days of work and is credited by code (not reached), as the forge is not what this
 	# test checks.

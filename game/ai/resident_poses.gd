@@ -155,6 +155,14 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			_plus(p, &"head", Vector3(2.0 * sin(t * 0.9), 32.0 * sin(t * 0.33), 0.0))
 			_plus(p, &"torso", Vector3(0.0, 8.0 * sin(t * 0.33), 2.0 * sin(t * 0.5)))
 			_plus(p, &"upper_arm_l", Vector3(-8.0, 0.0, 6.0))
+		&"mourn":
+			# Head bowed, the hands one over the other; a slow breath, a look at the ground and back.
+			_put(p, &"upper_arm_r", Vector3(-20.0, 0.0, 4.0))
+			_put(p, &"lower_arm_r", Vector3(-46.0, 0.0, 0.0))
+			_put(p, &"upper_arm_l", Vector3(-20.0, 0.0, -4.0))
+			_put(p, &"lower_arm_l", Vector3(-46.0, 0.0, 0.0))
+			_plus(p, &"torso", Vector3(3.0 + 1.0 * sin(t * 1.1), 0.0, 0.0))
+			_plus(p, &"head", Vector3(24.0 + 5.0 * sin(t * 0.31), 6.0 * sin(t * 0.23), 0.0))
 		&"hawk":
 			# Calls the square: an open-hand beckon every 4 s, the other hand on the counter.
 			var u := fposmod(t, 4.0) / 4.0
@@ -346,4 +354,4 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 static func is_known(kind: StringName) -> bool:
 	return kind in [&"hammer", &"anvil", &"quench", &"stoke", &"sweep", &"sit_drink", &"sit_talk", &"stand_drink", &"sit_give", &"carry",
 		&"idle_look", &"hawk", &"pack", &"kneel", &"tend", &"hoe", &"drill", &"guard", &"guard_talk", &"patrol", &"lantern", &"talk",
-		&"tally", &"shoulder", &"sack", &"staff", &"run_play", &"sit", &"warm_hands", &"crouch_fire", &"lean_rest", &""]
+		&"tally", &"shoulder", &"sack", &"staff", &"run_play", &"sit", &"warm_hands", &"crouch_fire", &"lean_rest", &"mourn", &""]

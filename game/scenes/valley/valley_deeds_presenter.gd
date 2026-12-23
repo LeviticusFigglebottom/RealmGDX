@@ -78,15 +78,20 @@ func _residents() -> Object:
 	return d.get(&"residents")
 
 
-func observers() -> Array:
+## The drawn residents as witnesses, each with the share of their sight the weather and the dark leave them (cloud WE:
+## WeWeatherLife.eyes). `by_fire`: the deed lights itself (a thatch set alight), so the dark hides nothing.
+## Cloud X stealth: his own body counts in the same share (ValleyStealth.mark_rows: crouched, creeping, running).
+## `upright`: what is done now is done standing, whatever he did a moment ago (a chest broken open).
+func observers(by_fire := false, upright := false) -> Array:
 	var dl := _deeds()
 	if dl == null:
 		return []
+	dl.know_night_watch(_residents())
 	var out: Array = People.observers_from_residents(dl.ensure(), _residents())
 	var life := ValleyLawLife.of(valley)
 	if life != null:
 		out.append_array(life.towns_of(valley).observers(dl.ensure()))        # in a town of the country: its own people
-	return out
+	return ValleyStealth.mark_rows(valley, out, by_fire, upright)
 
 
 ## The body of resident `key`, Belorgard's or a country town's (null when nowhere about).
@@ -147,7 +152,10 @@ func _ensure_card() -> void:
 	_card.choice_selected.connect(_on_choice)
 	_card.dismissed.connect(func() -> void:
 		_card_kind = ""
-		_session().surfaces.counters.erase(player_slot))      # a struck deal is good at that counter only
+		var s := _session()
+		if s != null and s.surfaces != null:
+			s.surfaces.counters.erase(player_slot)          # a struck deal is good at that counter only
+			s.surfaces.risk_bp.erase(player_slot))
 
 
 func close_card() -> void:
@@ -227,6 +235,9 @@ func stall_line_now(m: int) -> String:
 		var gone := (rw as RealmWatch).levied_keepers()      # AUDIT_2 R3-L8: a levied keeper's stall says so
 		if not gone.is_empty():
 			return "Nobody minds the stall. %s %s with the levy." % [" and ".join(PackedStringArray(gone)), "marches" if gone.size() == 1 else "march"]
+	var we := WeWeatherLife.on(valley)
+	if stalls_kept_at(m) and we != null and we.shut_stall_line() != "":
+		return we.shut_stall_line()                          # cloud WE: covered and tied down against the storm
 	return stall_line_at(m)
 
 
@@ -261,6 +272,7 @@ func open_granary() -> Dictionary:
 	var burned := bool(st.get("granary_burned", false))
 	var grain: int = dl.pack_grain(player_slot)
 	var body := ThemeData.word("granary.body", "Sheaves of the valley's tithe lie stacked to the rafters under dry thatch. Old Wendel Marsh keeps the key.")
+	body = TownLives.renamed(dl.store.lives if dl.store != null else {}, "wendel_marsh", body)
 	if AwayTown.is_away(valley):   # cloud Y: another town's granary has its own keeper
 		body = "Sheaves of the tithe of %s lie stacked to the rafters under dry thatch." % s.settlement_name()
 	if burned:
@@ -277,7 +289,7 @@ func open_granary() -> Dictionary:
 		{"id": "deliver", "text": ThemeData.word("granary.deliver", "Give your grain to the granary"), "enabled": grain > 0,
 			"hint": ("You carry %s of grain." % VoiceWords.count(grain, "measure") if grain > 0 else "You carry no grain. The market sells it by the measure.") + need_txt},
 		{"id": "burn", "text": ThemeData.word("granary.burn", "Set the thatch alight"), "enabled": not burned,
-			"hint": "Fire is a deed. Whoever sees it will remember it, and so will the price of bread."},
+			"hint": "Fire is a deed. Whoever sees it will remember it, and so will the price of bread." + WeWeatherLife.cover_hint(valley, true)},
 	]
 	_card_kind = "granary"
 	_ensure_card()
@@ -330,6 +342,10 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 	var line := stall_goods(keeper)
 	var sf: ValleySurfaces = s.surfaces
 	sf.stand_at_counter(player_slot, keeper, _haggle_day())
+	var manner := ValleyRegard.keeper_manner(s, player_slot, dl.store, keeper)      # a warrant shuts doors (SP S26)
+	sf.risk_bp.erase(player_slot)
+	if manner == "dear":
+		sf.risk_bp[player_slot] = int((ValleyRegard.data().get("keepers", {}) as Dictionary).get("dear_bp", 15000))
 	var choices: Array = [
 		{"id": "buy_grain", "text": ThemeData.word("stall.buy", "Buy a measure of grain"), "enabled": true, "hint": grain_offer()},
 	]
@@ -361,7 +377,7 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 	if not barter:
 		choices.append(_haggle_row(keeper))
 	choices.append({"id": "steal", "text": "Lift something while %s looks away" % dl.store.first_name(keeper), "enabled": true,
-		"hint": "Theft is a deed. Eyes in the square may be on you."})
+		"hint": "Theft is a deed. Eyes in the square may be on you." + WeWeatherLife.cover_hint(valley)})
 	# Silencing a witness (law.md): the one you robbed works behind this counter, so the word with them starts here.
 	var hush: Dictionary = ValleyLaw.of(s).silence_stake(player_slot, keeper) if ValleyLaw.of(s) != null else {}
 	if not hush.is_empty():
@@ -374,6 +390,8 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 		choices.append({"id": "offer_goods", "text": "Offer %s the goods in your pack" % dl.store.first_name(keeper), "enabled": true,
 			"hint": "An honest stall buys clean goods. Stolen wares are known by their marks."})
 	choices.append_array(ValleyRumours.stall_choices(valley))   # cloud U: the valley's map, as the innkeeper sells it
+	if manner == "refuse":      # nothing is sold or bought over this counter; a hand or a word may still cross it
+		choices = choices.filter(func(c: Dictionary) -> bool: return String(c["id"]) in ["steal", "word"])
 	var deals: Array = []
 	for g2: String in line:
 		deals.append(ValleySurfaces.display_name(StringName(g2)).to_lower())
@@ -387,7 +405,8 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 		{"k": SettlementServices.word("fact_stall_purse"), "v": SettlementServices.word("money") % int(sf.market.merchant_coin)}]
 	var spec := {"title": ThemeData.word("stall.title", "%s's Stall") % dl.store.first_name(keeper), "subtitle": ThemeData.word("stall.place", "The market square"),
 		"body": ThemeData.word("stall.body", "%s is busy with another customer. Coin and wares sit within easy reach.") % nm
-			+ "\n" + String(stall_cfg().get("deals_in", "Deals in %s.")) % ", ".join(deals) + dearth,
+			+ "\n" + String(stall_cfg().get("deals_in", "Deals in %s.")) % ", ".join(deals) + dearth
+			if manner == "" else ValleyRegard.keeper_line(manner, dl.store.first_name(keeper)) + ("" if manner == "refuse" else dearth),
 		"facts": facts, "choices": choices, "show_hints": true, "realm_material": "forge_iron"}
 	if not notice.is_empty():
 		spec["notice"] = notice
@@ -473,7 +492,7 @@ func _on_choice(id: String) -> void:
 		"granary":
 			if id == "burn":
 				close_card()
-				_done(dl.burn_granary(player_slot, pos, observers(), _los))
+				_done(dl.burn_granary(player_slot, pos, observers(true), _los))
 			elif id == "deliver":
 				close_card()
 				_done(dl.deliver_grain(player_slot, pos, observers()))
@@ -796,6 +815,9 @@ func where_you_stand(rec: Dictionary) -> String:
 	else:
 		out = "%s saw you" % st.first_name(int(w[0])) + (", and %s" % VoiceWords.count(w.size() - 1, "other") if w.size() > 1 else "") + "."
 		out += _cry_words(rec)
+	var we := WeWeatherLife.on(valley)
+	if we != null:
+		out += we.hid_line(rec.get("weather_hid", []), st, String(rec.get("kind", "")) == "Arson")   # cloud WE: whom the weather kept from seeing it
 	last_stand = out
 	return out
 
@@ -909,9 +931,9 @@ func on_matter_deed(d: Dictionary) -> Dictionary:
 	var near_granary := Vector2(at.x, at.z).distance_to(Vector2(ValleyDeeds.GRANARY_POS.x, ValleyDeeds.GRANARY_POS.z)) <= GRANARY_REACH_M
 	var rec: Dictionary
 	if kind_name == "Arson" and near_granary:
-		rec = dl.burn_granary(player_slot, at, observers(), _los)
+		rec = dl.burn_granary(player_slot, at, observers(true), _los)
 	elif kind_name in ["Arson", "Vandalism", "Extinguish", "Assault", "Wound", "IllegalCasting"]:
-		rec = dl.record(player_slot, StringName(kind_name), {"pos": at, "observers": observers(), "los": _los,
+		rec = dl.record(player_slot, StringName(kind_name), {"pos": at, "observers": observers(kind_name == "Arson"), "los": _los,
 			"magnitude": clampf(float(d.get("magnitude", 1.0)), 0.1, 2.0), "subkind": String(d.get("subkind", "")),
 			"victim_key": "wendel_marsh" if near_granary else "", "place_key": "granary" if near_granary else "market"})
 	else:
@@ -973,7 +995,10 @@ func tick(dt: float) -> void:
 		pursuit.release(_residents())
 	else:
 		pursuit.crowd = SettlementTalk.crowd_of(valley)
-		pursuit.tick(dt, dl, _residents(), pos)
+		var we := WeWeatherLife.on(valley)
+		if bool(pursuit.tick(dt, dl, _residents(), pos, (we.eyes() if we != null else 1.0) * ValleyStealth.share(valley)).get("lost", false)):
+			var in_what := we.air() if we != null else ""
+			_toast(we.word("watch_lost").format([in_what]) if in_what != "" else ValleyStealth.word("watch_lost"))        # cloud WE: fog, rain or the dark took you out of his sight
 	_resist_grace = maxf(0.0, _resist_grace - dt)
 	_tick_acc += dt
 	if _tick_acc < 0.5:

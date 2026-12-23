@@ -333,6 +333,14 @@ func sell_price(good: StringName, market_id: StringName = &"", k := 0) -> int:
 ## Cloud SK: what `player_slot` pays a unit: the board's price (with the council's relief) x the slot's trade perk,
 ## never under the board's floor (MIN_PRICE_MULT_BP of the base) nor over the board's price.
 func buy_price_for(player_slot: int, good: StringName, market_id: StringName = &"", k := 0) -> int:
+	return (_deal_price(player_slot, good, market_id, k) * int(risk_bp.get(player_slot, BP)) + BP - 1) / BP
+
+
+## Cloud X (SP S26): what a keeper adds for selling to a wanted man ({slot: basis points}), while his card is open. Not saved.
+var risk_bp: Dictionary = {}
+
+
+func _deal_price(player_slot: int, good: StringName, market_id: StringName, k: int) -> int:
 	var unit := _my_buy(player_slot, good, buy_price(good, market_id, k))
 	var bp := deal_at_counter(player_slot, "buy") if market_id == &"" else BP
 	if bp == BP:

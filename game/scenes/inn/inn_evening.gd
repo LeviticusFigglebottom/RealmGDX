@@ -1722,6 +1722,8 @@ func _blp_join_body() -> void:
 	var pv: Variant = kv.get(&"_parked_valley") if kv != null else null
 	if pv is LivingValley and is_instance_valid(pv):
 		ValleyRegard.mark((pv as LivingValley).session, local_slot, bubble.store, int(p.person))
+		if bubble.arrival_director != null and ValleyOpening.of(pv as LivingValley).partner_of(local_slot) != 0:
+			bubble.arrival_director.tie_is_elsewhere(local_slot)
 	var a: RigActor = p.actor
 	a.rotation.y = OLD_SPAWN_YAW if control_oldspawn else SPAWN_YAW
 	a.face_yaw = a.rotation.y
@@ -3142,6 +3144,10 @@ func _sync_interior_clock() -> void:
 	if bubble == null or bubble.store == null:
 		return
 	if is_interior():
+		var town := String(interior_entry.get("place", ""))
+		if town != "":                                   # the room stands in the journey's town: nobody in it is of Brackenford
+			bubble.dialogue.overrides["settlement"] = town
+			bubble.barks.overrides["settlement"] = town
 		var want := int(interior_entry.get("minute", -1))
 		if want >= 0:
 			var delta := posmod(want - posmod(int(bubble.store.tick), 1440), 1440)

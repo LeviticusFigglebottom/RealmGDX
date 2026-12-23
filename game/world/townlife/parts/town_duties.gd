@@ -86,7 +86,7 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 	var t := tl as TownLife
 	if _in_valley(biz) or not t.is_open_now(lv, biz):
 		return []
-	var barred := t.banned(st)
+	var barred := t.banned(st) or t.manner_of(lv, biz) == "refuse"
 	var out: Array = []
 	var v := t.vars_of(lv, biz)
 	for r: Dictionary in rows():
@@ -95,6 +95,16 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 			v.merge(_horse_words(lv, r), true)
 			out.append({"id": "%s:%s" % [PART, String(r["id"])], "text": TownModel.fill(String(r["row" + led_out]), v), "enabled": true, "hint": TownModel.fill(String(r["hint" + led_out]), v)})
 	return out
+
+
+## What the keeper says to a man the watch is asking for, over his greeting.
+func extra_body(_tl: Object, lv: Node, biz: Dictionary, _st: Dictionary) -> String:
+	return String(ValleyLawLife.of(lv).towns_of(lv).shop_manner(biz)["line"]) if lv is LivingValley else ""
+
+
+## And what the risk costs him where it is taken for coin.
+func price_bp(tl: Object, lv: Node, biz: Dictionary) -> int:
+	return int((ValleyRegard.data().get("keepers", {}) as Dictionary).get("dear_bp", 15000)) - 10000 if (tl as TownLife).manner_of(lv, biz) == "dear" else 0
 
 
 static func _horse_words(lv: Node, r: Dictionary) -> Dictionary:

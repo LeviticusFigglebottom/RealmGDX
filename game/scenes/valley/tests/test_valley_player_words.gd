@@ -117,6 +117,8 @@ func _run() -> void:
 	var shifts0 := int(lv.session.surfaces.player_state(lv.local_slot).get("shifts_worked", 0))
 	lv.action_context_interact()
 	await physics_frame
+	load("res://tests/life/life_journey.gd").call(&"take_shift", lv)      # the smith asks first
+	await physics_frame
 	var shifts1 := int(lv.session.surfaces.player_state(lv.local_slot).get("shifts_worked", 0))
 	shown.append(["smithy", _toast(lv) if shifts1 == shifts0 + 1 else ""])
 	TestArms.give(lv)

@@ -9,6 +9,8 @@ extends SceneTree
 ##   LC2  PLANTED FAULT: with its people blind, a theft from a stall is charged to nobody there and then
 ##   LC3  a theft from a stall or a shop, seen by its own people, is charged, and the sheet says where
 ##   LC4  the village's own watch comes, and the arrest card is that village's
+##   LC4b until then the village's keepers meet him by their nature (SP S26, the one rule): shut, half as dear again, or a warning;
+##        the cards are opened where he stands, the watch being seconds away. PLANTED FAULT: keepers who do not look serve as before
 ##   LC5  paid: the purse is lighter by the fine, the sheet is clean and the warrant closed
 ##   in the town:
 ##   LC6  the next theft is charged there; F5 and F9 keep the sheet, the place and the warrant
@@ -179,6 +181,19 @@ func _village(rec: Dictionary) -> void:
 			str(knows.map(func(id: int) -> String: return st.display_name(id)))])
 	if here.is_empty():
 		return
+	for _i in 120:
+		if c.law().refuses_rest(_slot()):
+			break
+		await c.D.frames(2)
+	var met := _keepers(rec)
+	ValleyRegard.planted_blind = true
+	var blind := _keepers(rec)
+	ValleyRegard.planted_blind = false
+	var fit := func(k: Dictionary) -> bool:
+		return (k.manner == "refuse") != bool(k.buys) and (k.manner == "") == (String(k.line) == "") and (k.manner != "dear" or absf(float(k.price) / float(k.plain) - 1.5) < 0.2)
+	c.gate("LC4b", met.size() >= 4 and met.all(func(k: Dictionary) -> bool: return k.manner != "" and fit.call(k)) and met.any(func(k: Dictionary) -> bool: return k.manner == "refuse")
+		and blind.all(func(k: Dictionary) -> bool: return k.manner == "" and bool(k.buys)), "wanted, each keeper answers by his nature; planted: nobody looks, all serve",
+		str(met.map(func(k: Dictionary) -> String: return "%s %s %s/%s" % [k.name, k.manner, k.price, k.plain])))
 	var came := await _arrested()
 	var g: Dictionary = v.session.deeds.arrest_goal(_slot())
 	var text: String = c.card_text()
@@ -194,8 +209,48 @@ func _village(rec: Dictionary) -> void:
 		v._deeds_presenter().open_arrest()
 	var paid: bool = await c.D.click("arrest:pay")
 	await c.D.frames(6)
-	c.gate("LC5", paid and c.purse() < p0 and p0 - c.purse() <= maxi(due, 1) and c.law().charges_here(_slot()).is_empty() and (v.session.deeds.arrest_goal(_slot()) as Dictionary).is_empty(),
+	var after := _keepers(rec)
+	c.gate("LC5", after.all(func(k: Dictionary) -> bool: return k.manner == "" and bool(k.buys)) and paid and c.purse() < p0 and p0 - c.purse() <= maxi(due, 1) and c.law().charges_here(_slot()).is_empty() and (v.session.deeds.arrest_goal(_slot()) as Dictionary).is_empty(),
 		"the fine is paid and the matter closed", "%d -> %d, asked %d" % [p0, c.purse(), due])
+
+
+## Every keeper of the town behind an open counter now, as his card has it: {name, manner, line, buys, price, plain (the same with
+## nobody looking)}. The watch's own houses and the court left out.
+func _keepers(rec: Dictionary) -> Array:
+	var v: LivingValley = c.v
+	var tl: TownLife = c.tl()
+	var towns: ValleyLawTowns = c.life().towns_of(v)
+	var tw := towns.town(int(rec["settlement_id"]))
+	var out: Array = []
+	var was := ValleyRegard.planted_blind
+	for b: Dictionary in tl.businesses(v):
+		var who := ValleyLawTowns.keeper_of(tw, String(b.get("building_id", "")), String(b["keeper"]))
+		if String(b["sid"]) != "s%d" % int(rec["settlement_id"]) or not tl.is_open_now(v, b) or who.is_empty() or towns.is_watch(tw, who) \
+				or String(b["kind"]) in ["courthouse", "gaol"] or TownModel.rows_of(b, []).is_empty() or tl.banned(tl.state_of(v, b)):
+			continue
+		var m := towns.shop_manner(b)
+		tl.open_card(v, b)
+		var row: Dictionary = TownModel.rows_of(b, [])[0]
+		var price := tl.row_price(v, b, row, [], 0, [])
+		var buys := "buy" in c.D.card_ids()
+		tl.put_down()
+		ValleyRegard.planted_blind = true
+		var plain := tl.row_price(v, b, row, [], 0, [])
+		ValleyRegard.planted_blind = was
+		out.append({"name": b["name"], "manner": m["manner"], "line": m["line"], "buys": buys, "price": price, "plain": plain})
+	var svc := SettlementServices.of(v)
+	for pt: Dictionary in SettlementServices.points_of(SettlementServices.design_of(v), SettlementServices.kit_of(v)):
+		if String(pt["kind"]) != "stall" or int((pt["rec"] as Dictionary)["settlement_id"]) != int(rec["settlement_id"]) or not (pt["stall"] as Dictionary).has("piece"):
+			continue
+		var ms := towns.seller_manner(pt)
+		svc.open_stall_card(pt)
+		var good := StringName(String(SettlementServices.tradable((pt["stall"] as Dictionary).get("goods", []), rec)[0]))
+		var asked := v.session.surfaces.buy_price_for(_slot(), good, SettlementServices.market_id(rec))
+		var sells := Array(c.D.card_ids()).any(func(id: String) -> bool: return id.begins_with("buy:"))
+		svc.close_card()
+		out.append({"name": "stall of " + String(pt["seller"]), "manner": ms["manner"], "line": ms["line"], "buys": sells, "price": asked * 10,
+			"plain": v.session.surfaces.buy_price_for(_slot(), good, SettlementServices.market_id(rec)) * 10})
+	return out
 
 
 func _town(rec: Dictionary) -> void:

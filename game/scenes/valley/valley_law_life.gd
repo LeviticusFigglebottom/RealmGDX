@@ -303,6 +303,7 @@ func open_court(lv: Node) -> Dictionary:
 			{"id": "plead_guilty", "text": "Plead guilty", "enabled": true, "hint": "The court is gentler with the honest. You may be fined or sentenced."},
 			{"id": "plead_not_guilty", "text": "Plead not guilty", "enabled": true, "hint": "The witnesses are heard. If they hold, it goes harder."},
 		]
+	choices.append_array(ValleyNightLife.of(lv).court_choices(lv))      # somebody he saw in the night (cloud X night)
 	return _present(lv, "court", {"title": "The Assize", "subtitle": "%s's court" % lw.here_name(), "body": body, "facts": facts,
 		"choices": choices, "realm_material": "manuscript"})
 
@@ -356,6 +357,9 @@ func open_fence(lv: Node) -> Dictionary:
 			"hint": "In it nobody farther than an arm's length knows your face. Two crimes wear it out."})
 	else:
 		choices.append_array(_disguise_rows(lw, slot))
+	var pk := ValleyThiefLife.pick_offer(lv, slot)      # cloud X stealth: picks for the locks of others
+	if not pk.is_empty():
+		choices.append(pk)
 	if job.is_empty():
 		choices.append({"id": "take_job", "text": "Ask for work", "enabled": true, "hint": "The Nightmarket Cutpurses pay for quiet errands."})
 	elif String(job.get("stage", "")) == "delivered":
@@ -399,6 +403,9 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 				_say(lv, pl)
 				open_verdict(lv, "The clerk's roll", pl, false)
 				return
+			if id == "report_night":
+				open_verdict(lv, "The clerk's roll", ValleyNightLife.of(lv).report_at_court(lv), false)
+				return
 			var r := lw.stand_trial(slot, id == "plead_guilty")
 			_say(lv, String(r.get("line", "")))
 			var held := bool(r.get("ok", false)) and lw.serving(slot)
@@ -437,6 +444,8 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 					r2 = lw.put_on_disguise(slot)
 				"take_off":
 					r2 = lw.take_off_disguise(slot)
+				"buy_picks":
+					r2 = ValleyThiefLife.buy_picks(lv, slot)
 				"take_job":
 					r2 = lw.take_job(slot)
 				"collect_job":
@@ -539,7 +548,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		var pr: Object = lv.call(&"_deeds_presenter") if lv.has_method(&"_deeds_presenter") else null
 		var body: Variant = lv.get(&"player_actor")
 		if pr != null and body is Node3D:
-			var saw := lw.watch_blaze(slot, TICK_S, (body as Node3D).global_position, pr.call(&"observers"), Callable(pr, &"_los"))
+			var saw := lw.watch_blaze(slot, TICK_S, (body as Node3D).global_position, pr.call(&"observers", true), Callable(pr, &"_los"))
 			if not saw.is_empty():
 				_say(lv, "%s sees you by the light of the fire and cries out. The watch has your name." % String(lw.store().call(&"first_name", int(saw[0]))))
 	lw.decay(slot)                 # first: a crime that comes out after days away does not wear off for the days before it did

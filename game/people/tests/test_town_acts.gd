@@ -38,7 +38,8 @@ const ORDER := ["siege", "famine", "fire", "ruins", "hunger", "plenty"]
 const TOKENS := ["siege", "famine", "fire", "ruins", "war", "hunger", "unrest", "want", "plenty"]
 ## Reason tokens the valley adds to TownPressure's (not loosened: each is a real token with its own source).
 ## ValleySiegeLook.SHUT_TOKEN: lane N item 26, while a siege shuts the market (the keepers stay in).
-const VALLEY_TOKENS := [ValleySiegeLook.SHUT_TOKEN]
+## weather_wet, weather_hard: cloud WE, the sky's own tokens (ResidentScheduleTable.sky_turned, set by WeWeatherLife).
+const VALLEY_TOKENS := [ValleySiegeLook.SHUT_TOKEN, "weather_wet", "weather_hard"]
 
 var u: Object
 

@@ -601,6 +601,27 @@ func member_died(slot: int, member_id: String) -> Dictionary:
 	return r
 
 
+## Cloud X: how often this member went down since the last morning (six o'clock). `tick` < 0 (no Chronicle): as counted.
+static func falls_today(m: Dictionary, tick: int) -> int:
+	return int(m.get("falls", 0)) if tick < 0 or int(m.get("fall_day", -1)) == fall_day(tick) else 0
+
+
+static func fall_day(tick: int) -> int:
+	return floori(float(tick - 360) / 1440.0)
+
+
+## One fall more on that day's count; returns the count.
+func count_fall(slot: int, member_id: String, tick: int) -> int:
+	var m := member(slot, member_id)
+	if m.is_empty():
+		return 0
+	var n := falls_today(m, tick) + 1
+	m["falls"] = n
+	if tick >= 0:
+		m["fall_day"] = fall_day(tick)
+	return n
+
+
 ## A member knocked down (not dead): also an ally_downed shock.
 func member_downed(slot: int, member_id: String) -> Dictionary:
 	var m := member(slot, member_id)
@@ -688,7 +709,7 @@ static func validate(d: Dictionary) -> String:
 				return "member %s: %s must be a whole number" % [id, k]
 		if int(m["max_hp_x10"]) <= 0:
 			return "member %s: max_hp must be positive" % id
-		for k: String in ["wage_cp", "owed_cp", "unpaid_days"]:
+		for k: String in ["wage_cp", "owed_cp", "unpaid_days", "falls"]:
 			if m.has(k) and (not (m[k] is int or (m[k] is float and float(m[k]) == floorf(float(m[k])))) or int(m[k]) < 0):
 				return "member %s: %s must be a whole number >= 0" % [id, k]
 	var pa: Variant = d.get("paid_ahead_cp", 0)
@@ -743,6 +764,9 @@ func slot_from_dict(slot: int, d: Dictionary) -> Dictionary:
 		r["kills"] = int(r.get("kills", 0))
 		r["alive"] = bool(r.get("alive", true))
 		r["down"] = bool(r.get("down", false))
+		if r.has("falls"):
+			r["falls"] = int(r["falls"])
+			r["fall_day"] = int(r.get("fall_day", -1))
 		if String(r.get("source", "")) == SellswordContract.SOURCE:
 			r["wage_cp"] = int(r.get("wage_cp", 0))
 			r["owed_cp"] = int(r.get("owed_cp", 0))

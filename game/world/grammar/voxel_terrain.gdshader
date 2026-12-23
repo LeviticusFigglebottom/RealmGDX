@@ -329,6 +329,12 @@ void vertex() {
 	corner = COLOR.rgb;
 }
 
+// The beds the hill is made of run on through it, level but for a slow swell: seen from afar as well.
+float hill_beds(vec3 p, float up) {
+	float lie = p.y * 0.9 + vnoise(p.xz * 0.045) * 3.0;
+	return 0.90 + 0.20 * vnoise(vec2(lie, 4.5)) * (1.0 - 0.5 * smoothstep(0.93, 1.0, up)) + 0.05 * vnoise(vec2(lie * 3.7, 9.5));
+}
+
 void fragment() {
 	vec3 alb = corner_shade(COLOR.rgb, corner, 0.45, 2.2);
 	float rough = 0.94;
@@ -429,6 +435,11 @@ void fragment() {
 			vec3 stone = alb * (1.0 + s.y * 0.06);
 			vec3 joint = state == 2 ? mix(alb * 0.5, vec3(0.105, 0.19, 0.045), 0.8) : alb * 0.56;
 			alb = mix(alb * 0.95, mix(stone, joint, s.x), fade);
+		} else if (fade <= 0.0) {
+			// Too far for any pattern below to show: nothing of it is worked out but the beds of a hill's rock.
+			if (mat == M_ROCK || mat == M_WET) alb *= hill_beds(world_pos, world_nrm.y);
+			rough = mat == M_RUT ? 0.84 : (mat == M_WET ? 0.62 : rough);
+			spec = mat == M_WET ? 0.20 : spec;
 		} else if (mat == M_KERB) {
 			// Kerb blocks: one cell wide (the mesher's cell is the block), a joint every half metre.
 			vec2 l = v - floor(v / 8.0) * 8.0;
@@ -487,11 +498,7 @@ void fragment() {
 			float open = mix(1.0, smoothstep(0.50, 0.68, vnoise(g2 * 0.055 + 71.0)) * 0.8, smoothstep(0.75, 0.95, world_nrm.y));
 			if (mat == M_WET) open = max(open, 0.7);      // the falls' shelf is worn along its joints
 			alb = mix(alb, mix(face, alb * 0.70, s.x * open), fade);
-			{
-				// The beds the hill is made of run on through it, level but for a slow swell: seen from afar as well.
-				float lie = world_pos.y * 0.9 + vnoise(world_pos.xz * 0.045) * 3.0;
-				alb *= 0.90 + 0.20 * vnoise(vec2(lie, 4.5)) * (1.0 - 0.5 * smoothstep(0.93, 1.0, world_nrm.y)) + 0.05 * vnoise(vec2(lie * 3.7, 9.5));
-			}
+			alb *= hill_beds(world_pos, world_nrm.y);
 			if (mat == M_WET) {
 				rough = 0.62;                // spray-wet: a dull sheen, not a sheet of sky
 				spec = 0.20;
@@ -556,7 +563,7 @@ void fragment() {
 				}
 			}
 		}
-	} else if (abs(world_nrm.y) <= 0.04 && face_kind > 1.5 && face_kind < 2.1) {
+	} else if (fade > 0.0 && abs(world_nrm.y) <= 0.04 && face_kind > 1.5 && face_kind < 2.1) {
 		// Rock faces: course blocks, joints every 8 voxels along the face and 4 up.
 		vec2 f = floor(vec2(world_pos.x + world_pos.z, world_pos.y) * 16.0 + 0.002);
 		float row = floor(f.y / 8.0);
