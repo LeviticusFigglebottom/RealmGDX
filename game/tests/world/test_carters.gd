@@ -61,9 +61,9 @@ func _run() -> void:
 	var now: Array = titles.call()
 	var feud := {"settlement_id": 1, "situation_kind": "feud", "good_theme_id": "grain"}      # planted: work in a town he cannot get to
 	var far := bd.doable(feud, v.session.active_settlement_id)
-	bd.roads_shut = false
+	PleaBook.planted_nobody = true
 	var planted := bd.doable(feud, v.session.active_settlement_id)
-	bd.roads_shut = true
+	PleaBook.planted_nobody = false
 	var wants := bd.far_wants()
 	_ok("CA1", shut and not now.is_empty() and now.size() == wants.size() and not far and planted and bd.notices(slot).any(func(n: Dictionary) -> bool: return String(n["offer"]).contains("carters")), "only what can be done from here is posted, and its words name the way", [now, far, planted, wants])
 	if wants.is_empty():

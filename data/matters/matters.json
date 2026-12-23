@@ -44,10 +44,6 @@
     "runner_close": "Thank {who}",
     "deed_side": "spoke for {who} over {title}"
   },
-  "left": {
-    "doc": "An errand he took and left, told by the runner when it closed without him (ValleyQuestBoard._left): who, and what came of it. {event} is the Chronicle's own sentence.",
-    "title": "{title}", "moot": "\"You had '{title}' in hand. It's settled, and not by you. {event}{said}\"", "failed": "\"'{title}', that was yours. The time ran out on it. {event}\""
-  },
   "ballads": {
     "doc": "The Flagon's singer, one song a season, on the biggest event of the year before it (ValleyStories.season_song). {event} is the Chronicle's own sentence, with its real names. By what happened; 'any' for the rest.",
     "title": "The song this season",

@@ -329,6 +329,36 @@
    "collections": []
   },
   {
+   "id": "pleas",
+   "match": "pleas/pleas.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": [
+      "money",
+      "people",
+      "first",
+      "goal",
+      "says",
+      "ways",
+      "ends"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.pleas",
+   "match": "themes/*/pleas/pleas.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
    "id": "matters",
    "match": "matters/matters.json",
    "collections": [
@@ -1968,20 +1998,6 @@
       "objective",
       "goal",
       "reward"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "themes.quests.board_ends",
-   "match": "themes/*/quests/board_ends.json",
-   "collections": [
-    {
-     "path": "kinds",
-     "kind": "map",
-     "required": [
-      "way",
-      "stops"
      ]
     }
    ]

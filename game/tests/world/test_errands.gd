@@ -1,5 +1,5 @@
 extends SceneTree
-## The residents' errands (data/quests/errands.json, ValleyErrands; docs/cloud/mq/ENDS.md): the rules, no scene. The walked half,
+## The residents' errands (data/quests/errands.json, ValleyErrands; docs/cloud/mq/GENERATED.md): the rules, no scene. The walked half,
 ## by keys, is test_errands_walked.gd.
 ##   ER1  ten errands of ten residents, each sound: two ways with ends of their own, everybody in it lives in the town, no name
 ##        left unfilled; planted: an errand with one way, one with a stranger, one whose sequel says nothing, are caught

@@ -1,7 +1,7 @@
 class_name ValleyErrands
 extends RefCounted
 ## Errands: small authored quests that data packs post on the notice board (docs/MODDING.md, B8 modding kit), and the
-## town's own work (cloud MQ, docs/cloud/mq/ENDS.md).
+## town's own work (cloud MQ, docs/cloud/mq/GENERATED.md).
 ##
 ## A pack's rows live in data/quests/errands.json, read through DataRoot (so the layered loader adds them). A row
 ## carries its own words (the pack's), a goal (a market good brought to the board) and a reward (money, a

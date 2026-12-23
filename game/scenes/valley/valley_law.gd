@@ -760,7 +760,7 @@ static func _remembered_by_others(s: Object, ev: int) -> bool:
 	var ids: Array = s.persons.keys()
 	ids.sort()
 	for id: int in ids:
-		if id == agent or s.is_player(id):
+		if id == agent or s.is_player(id) or Judge.took_bribe(s, id, e):
 			continue
 		if not (s.info_row(id, ev) as Dictionary).is_empty():
 			return true

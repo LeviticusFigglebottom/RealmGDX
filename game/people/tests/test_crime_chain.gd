@@ -11,6 +11,7 @@ extends SceneTree
 ## 5. The guard's conversation is the arrest flow; "resist" -> the Bubble's fight -> Defeat Deed (law) ->
 ##    a Situation (missing_person/jailed or debt) whose causes are [defeat, theft]. A second run pays the fine.
 ## 6. The whole chain is deterministic (same state hash twice) and survives snapshot + deltas.
+## 7. A guard who took a bribe neither arrests for it nor tells it.
 
 const Seed := preload("res://people/inn_seed.gd")
 const E := preload("res://people/people_enums.gd")
@@ -29,7 +30,32 @@ func _init() -> void:
 	u.check(a.delta_ok, "snapshot + per-hour deltas reproduce the live state hash", "")
 	var c := _run(u, false, "pay")
 	u.check(c.hash != a.hash, "the pay branch diverges from the resist branch", "")
+	# 7. Who took coin to see nothing neither arrests for the bribe nor tells it (QA: the sergeant kept ten coppers and
+	#    fined the player next morning); PLANTED: with no coin taken the same deed is a crime he acts on.
+	var paid := _bribe(10)
+	var refused := _bribe(0)
+	u.check(paid.holders == 1 and not paid.goal, "7. a guard who took the coin keeps his word", paid)
+	u.check(refused.goal, "7. PLANTED: a guard who took nothing does act on it", refused)
 	quit(u.finish())
+
+
+func _bribe(coin: int) -> Dictionary:
+	var s = Seed.build()
+	var player: int = s.player_join(0, "Aaron Wayfarer", {"location": s.venue, "look_phrase": "a red hood and muddy boots"})
+	var guard: int = s.person_by_key(&"rusk")
+	s.submit_deed({"kind": "Bribe", "agent": player, "targets": [guard], "place": s.venue, "magnitude": 0.3, "payload": [coin, 0],
+		"witnesses": [guard], "attribution": 0, "slot": 0})
+	var goal := false
+	for _h in 20:
+		s.advance_to(s.tick + 60)
+		var gl: Dictionary = s.goals.get(guard, {})        # (the scene has a theft of its own that he may act on)
+		goal = goal or int(gl.get("target", 0)) == player
+	var holders := 0
+	for id: int in s.persons:
+		for r: Dictionary in s.info_of(id):
+			if int(s.event(int(r.event)).get("deed_kind", -1)) == E.deed_kind(&"Bribe") and id != player:
+				holders += 1
+	return {"goal": goal, "holders": holders}
 
 
 func _run(u: Variant, verbose: bool, branch: String) -> Dictionary:

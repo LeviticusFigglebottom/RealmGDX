@@ -1,5 +1,5 @@
 extends SceneTree
-## The lead's measure: three different errands reached by keys in three days (docs/cloud/mq/ENDS.md). A player from the title's
+## The lead's measure: three different errands reached by keys in three days (docs/cloud/mq/GENERATED.md). A player from the title's
 ## New Journey (tests/stories/story_play_lib.gd: W and Shift, E, clicks on rows; no teleport): each day he walks up to somebody
 ## out of doors, reads what they say first, asks, takes it, and passes the night.
 ##   EW1  three days, three errands of three people, each taken in talk and written in the journal
