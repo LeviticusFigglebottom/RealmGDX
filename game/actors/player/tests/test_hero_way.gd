@@ -8,6 +8,7 @@ extends SceneTree
 ##   HW5  behind his shield and against a locked foe his way is his own
 ##   HW6  no jerk: his heading never turns faster than TURN in a tick
 ##   HW7  planted: without the rule he still stands at the post
+##   HW8  a stair a lane wide and a slope of 25 degrees are walked straight up; planted (a stair taken for a wall) he leaves it
 ##   godot --headless --path game --script res://actors/player/tests/test_hero_way.gd
 
 const DT := 1.0 / 60.0
@@ -38,6 +39,13 @@ func _solid(shape: Shape3D, at: Vector3) -> void:
 	b.add_child(s)
 	_root3.add_child(b)
 	b.global_position = at
+
+
+func _box_of(size: Vector3) -> StaticBody3D:
+	var x := BoxShape3D.new()
+	x.size = size
+	_solid(x, Vector3.ZERO)
+	return _root3.get_child(_root3.get_child_count() - 1) as StaticBody3D
 
 
 func _box(lo: Vector3, hi: Vector3) -> void:
@@ -108,6 +116,7 @@ func _run() -> void:
 				_box(at - Vector3(0.12, 0, 0.12), at + Vector3(0.12, 2.0, 0.12))
 			"a person":
 				other = _man(at + Vector3.UP * 0.02, -1)
+				a.anim.ready = false
 			_:
 				_round(0.35, at)
 		await physics_frame
@@ -156,7 +165,33 @@ func _run() -> void:
 		var r := await _go(a, 3.0)
 		_ok("HW5", absf(a._way.bend) < 0.001 and float(r.side) < 0.3, "%s: %.2f m aside" % [what, r.side])
 		a.queue_free()
+	var f := _ground()
+	var foe := _man(Vector3(_x, 0.02, 3.5), -1)
+	f.anim.ready = true
+	await physics_frame
+	var rf := await _go(f, 3.0)
+	_ok("HW5", float(rf.side) < 0.1 and f.global_position.z < 3.5, "his weapon up, he walks up to somebody, not round them: %.2f m aside" % rf.side)
+	f.queue_free()
+	foe.queue_free()
 	_ok("HW6", worst < TURN, "his way turns %.3f rad in a tick at most" % worst)
+	for what: String in ["stair", "slope", "planted"]:
+		HeroWay.stairs = what != "planted"
+		var a := _ground()
+		if what == "slope":
+			var q := _box_of(Vector3(3.0, 0.4, 7.0))
+			q.rotation.x = -deg_to_rad(25.0)
+			q.global_position = Vector3(_x, 0.0, 4.2)
+		else:
+			for i in 6:
+				_box(Vector3(_x - 0.35, 0.0, 2.0 + 0.3 * i), Vector3(_x + 1.1, 0.25 * (i + 1), 6.0))
+		await physics_frame
+		var r := await _go(a, 2.9)
+		if what == "planted":
+			_ok("HW8", float(r.side) > 0.15, "planted, a stair is a wall: %.2f m aside" % r.side)
+		else:
+			_ok("HW8", float(r.side) < 0.05 and a.global_position.y > 1.0, "a %s: %.2f m aside, %.2f m up" % [what, r.side, a.global_position.y])
+		a.queue_free()
+	HeroWay.stairs = true
 	HeroWay.on = false
 	var p := _ground()
 	_box(Vector3(_x - 0.12, 0, 3.4), Vector3(_x + 0.12, 2, 3.6))

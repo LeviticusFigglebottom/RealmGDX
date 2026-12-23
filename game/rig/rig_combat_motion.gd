@@ -148,6 +148,19 @@ static func attack_body(c: Dictionary, ct: float, dir: StringName, heavy: bool, 
 	return body_pose(v, legs_w, tr)
 
 
+## A shove's (coil, drive), each 0..1: drawn in behind the shield, driven out as it goes live, held on the man a moment, home.
+static func shove_env(c: Dictionary, ct: float) -> Vector2:
+	var w := maxf(float(c.get("windup", 0.16)), 0.0001)
+	var a1 := float((c.get("active", [w, w + 0.12]) as Array)[1])
+	var out := smoothstep(w * 0.85, w * 0.85 + 0.09, ct)
+	return Vector2(smoothstep(0.0, w * 0.8, ct) * (1.0 - out), out * (1.0 - smoothstep(a1 + 0.05, maxf(float(c.get("length", 0.55)), a1 + 0.1), ct)))
+
+
+## The body behind a shove: it sinks and turns in behind the arm, then goes through it from the back foot (body_pose's terms).
+static func shove_body(e: Vector2, legs_w: float) -> Dictionary:
+	return body_pose({yaw = 10.0 * e.x - 8.0 * e.y, pitch = 5.0 * e.x + 15.0 * e.y, y = -0.9 * e.x - 0.7 * e.y, z = -0.8 * e.x + 1.9 * e.y, lunge = 10.0 * e.y}, legs_w)
+
+
 ## Turns {yaw, pitch, roll, x, y, z, lunge} into bone offsets: the hips turn and lean, the head keeps on the target,
 ## the thighs turn back so the feet stay pointing where they stood, the knees take the drop and the front leg the lunge.
 static func body_pose(v: Dictionary, legs_w: float, tremble := Vector3.ZERO) -> Dictionary:

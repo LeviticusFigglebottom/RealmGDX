@@ -8,11 +8,11 @@ extends RefCounted
 const OFF := 6.0 / 16.0           # m his middle is from the rungs
 const REACH := 0.42               # m from the place he would stand on it, at which he takes it
 const TAKE_S := 0.46              # s until he hangs on it with all four
-const UP := {&"ladder": 0.75, &"rope": 0.5}
-const DOWN := {&"ladder": 0.95, &"rope": 0.7}
+const UP := {&"ladder": 0.75, &"rope": 0.5, &"rock": 0.42}
+const DOWN := {&"ladder": 0.95, &"rope": 0.7, &"rock": 0.5}
 const SLIDES := 2.4               # m/s with crouch
-const WIND := {&"ladder": 1.6, &"rope": 6.0}      # a metre up
-const HOLD_WIND := {&"ladder": 0.0, &"rope": 1.2}  # a second
+const WIND := {&"ladder": 1.6, &"rope": 6.0, &"rock": 8.0}      # a metre up
+const HOLD_WIND := {&"ladder": 0.0, &"rope": 1.2, &"rock": 1.6}  # a second
 const TOP_GAP := 0.95             # m under a ladder's top his soles stop when there is no floor to get onto
 const SWING := 0.36               # share of a limb's turn it is off its rung
 const AGAIN_S := 0.6
@@ -27,6 +27,8 @@ var stride := 0.25                # m a limb goes at once: whole rungs
 var over := false                 # he came onto it from the floor above
 var goes := 0.0                   # m/s now
 var kg := 0.0
+var slips := 0.0                  # s his hands have been slipping (a rock, no wind left)
+const SLIPS_S := 1.1
 
 
 ## The line `a` would take now, going `want` (flat), or null. In the air he catches one he is at without being asked.
@@ -117,8 +119,11 @@ func step(push: float, slide: bool, winded: bool, dt: float) -> StringName:
 		v = push * float(DOWN[line.kind])
 	elif winded and line.kind == &"rope":
 		v = -0.5                                     # his hands slip
+	slips = slips + dt if winded and line.kind == &"rock" else 0.0
+	if slips > SLIPS_S:
+		return &"fell"
 	goes = lerpf(goes, v, 1.0 - exp(-12.0 * dt)) * held()
-	if v == 0.0 and absf(goes) < 0.12:               # at rest every limb is on its rung
+	if v == 0.0 and absf(goes) < 0.12 and line.kind != &"rock":               # at rest every limb is on its rung
 		goes = 0.0
 		var u := fposmod(s / stride, 0.5)
 		s = move_toward(s, s + ((0.5 + SWING) * 0.5 - u) * stride, 0.35 * dt)

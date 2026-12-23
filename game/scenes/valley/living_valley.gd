@@ -1659,6 +1659,18 @@ func _resolve_valley_surface(actor: RigActor, at: Vector3) -> int:
 	return ValleyGround.surface_at(world, at)
 
 
+## Rough enough to climb (RigActor.rough_wall): the ground's own crags, where the ground behind the face is higher than the
+## hand; and whatever its builder marks so (meta `rough_wall`). Never a house, never the valley's unseen border.
+const ROUGH_META := &"rough_wall"
+func _rough_wall(at: Vector3, n: Vector3, col: Object) -> bool:
+	if col != null and col.has_meta(ROUGH_META):
+		return bool(col.get_meta(ROUGH_META))
+	if _in_dungeon or world == null:
+		return false
+	var behind := at - Vector3(n.x, 0.0, n.z).normalized() * 0.4
+	return world.ground_y_at(behind.x, behind.z) > at.y - 0.05
+
+
 func _spawn_local_player() -> void:
 	if player_ctrl != null and is_instance_valid(player_ctrl):
 		player_ctrl.queue_free()
@@ -1703,6 +1715,8 @@ func _spawn_local_player() -> void:
 	player_ctrl.host_owns_weapon_swap = true
 	player_ctrl.cam_pitch = PlayerController.TP_INITIAL_PITCH
 	player_ctrl.set_view(_starting_view())
+	if RockFace.in_valley:
+		player_actor.rough_wall = Callable(self, &"_rough_wall")
 	_bind_lock_on_and_aim_hud()
 	if player_ctrl.cam != null and player_ctrl.cam.is_inside_tree():
 		player_ctrl.cam.make_current()
@@ -4579,6 +4593,8 @@ func _warm_spell_looks() -> void:
 
 ## The sound of each stage of a form (SpellFormVfx.staged), through the audio bridge's spell cues.
 func _on_spell_staged(school: String, form: String, stage: String, pos: Vector3) -> void:
+	if school == "heat" and stage == "impact":
+		ClimbLine.fire_at(get_tree(), pos, 0.6)          # a hanging rope takes light
 	if audio_bridge == null or not is_instance_valid(audio_bridge) or stage == "end":
 		return
 	var was_m := AudioServer.is_bus_mute(0)

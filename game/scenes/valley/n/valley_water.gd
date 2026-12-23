@@ -878,15 +878,29 @@ func capture_slot(slot: int) -> Dictionary:
 ## How he is, for the save: a load must not heal him (nor give him back the breath he drowns for: that is in the swim state).
 func capture_body(slot: int) -> Dictionary:
 	var a := _actor(slot)
+	var out := {}
+	var pc := _eyes(slot)
+	if pc != null:
+		out["view"] = 1 if pc.view == &"fp" else 0
 	if a == null or a.vitals == null or a.is_down():
-		return {}
-	return {"hp_pm": clampi(roundi(a.vitals.hp / maxf(a.vitals.max_hp, 1.0) * 1000.0), 1, 1000),
-		"wind_pm": clampi(roundi(a.vitals.stamina / maxf(a.vitals.max_stamina, 1.0) * 1000.0), 0, 1000)}
+		return out
+	out.merge({"hp_pm": clampi(roundi(a.vitals.hp / maxf(a.vitals.max_hp, 1.0) * 1000.0), 1, 1000),
+		"wind_pm": clampi(roundi(a.vitals.stamina / maxf(a.vitals.max_stamina, 1.0) * 1000.0), 0, 1000)})
+	return out
+
+
+## The camera that is this player's own (null for anybody else's).
+func _eyes(slot: int) -> PlayerController:
+	var pc: Variant = host.get(&"player_ctrl") if host != null and is_instance_valid(host) else null
+	return pc as PlayerController if pc is PlayerController and (pc as PlayerController).actor == _actor(slot) else null
 
 
 func restore_body(slot: int, d: Dictionary) -> void:
 	var a := _actor(slot)
-	if a == null or a.vitals == null or d.is_empty():
+	var pc := _eyes(slot)
+	if pc != null and d.has("view"):             # he saw through his own eyes: so he does again
+		pc.set_view(&"fp" if int(d["view"]) == 1 else &"tp")
+	if a == null or a.vitals == null or not d.has("hp_pm"):
 		return
 	a.vitals.hp = a.vitals.max_hp * float(d.get("hp_pm", 1000)) / 1000.0
 	a.vitals.stamina = a.vitals.max_stamina * float(d.get("wind_pm", 1000)) / 1000.0

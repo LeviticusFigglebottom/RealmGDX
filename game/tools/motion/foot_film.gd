@@ -14,6 +14,7 @@ const CLIPS := {
 	shove = [1.2, 3, [[&"shove", 10, 13]]],
 	walk = [2.0, 5, [[&"move_forward", 0, 999]]],
 	sit = [4.0, 8, [[&"sit", 10, 13], [&"sit", 140, 143]]],
+	rock = [12.0, 12, [[&"move_forward", 0, 420], [&"move_forward", 540, 999], [&"jump", 30, 33], [&"move_left", 440, 520]]],     # at a crag (_find_crag)
 }
 const RUN_M := 13.0
 var _lv: Variant
@@ -25,6 +26,8 @@ var _gear := "sword"
 var _eyes: PackedStringArray = ["side", "tp", "fp"]
 var _start := Vector3.ZERO
 var _way := Vector3(0, 0, 1)
+var _crag := Vector3.INF
+var _crag_way := Vector3.ZERO
 
 
 func _initialize() -> void:
@@ -42,6 +45,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	AudioServer.set_bus_mute(0, true)
+	RockFace.in_valley = _only.contains("rock")
 	DirAccess.make_dir_recursive_absolute(_out)
 	root.size = Vector2i(1280, 720)
 	_lv = (load("res://scenes/valley/living_valley.tscn") as PackedScene).instantiate()
@@ -74,6 +78,27 @@ func _run() -> void:
 			if _only == "" or clip in _only.split("+"):
 				await _clip(clip, eye)
 	quit()
+
+
+## The nearest crag he can climb: level ground before it, a face of 2.4 to 6 m, ground on it to stand on.
+func _find_crag() -> void:
+	var w: Variant = _lv.world
+	var best := INF
+	for x in range(-230, 230):
+		for z in range(-230, 230):
+			var g: float = w.ground_y_at(x, z)
+			for way: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+				var up: float = w.ground_y_at(x + way.x, z + way.y) - g
+				if up < 2.4 or up > 6.0 or absf(w.ground_y_at(x + way.x * 2.2, z + way.y * 2.2) - g - up) > 0.5:
+					continue
+				if absf(w.ground_y_at(x - way.x * 2.0, z - way.y * 2.0) - g) > 0.6 or absf(w.ground_y_at(x + way.y * 1.5, z - way.x * 1.5) - g) > 0.6:
+					continue
+				if is_finite(w.query_water_y(Vector3(x, g, z))) or absf(Vector2(x, z).length() * 0.02 - up * 0.5) >= best:
+					continue
+				best = absf(Vector2(x, z).length() * 0.02 - up * 0.5)
+				_crag = Vector3(x - way.x * 0.6, g + 0.05, z - way.y * 0.6)
+				_crag_way = Vector3(way.x, 0.0, way.y)
+	print("FOOT: the crag at %s toward %s" % [_crag, _crag_way])
 
 
 ## The most level straight way near where he arrives, with room for him and for a camera beside him.
@@ -115,6 +140,14 @@ func _press(act: StringName, on: bool) -> void:
 
 func _clip(clip: String, eye: String) -> void:
 	var row: Array = CLIPS[clip]
+	var keep := [_start, _way]
+	if clip == "rock":
+		if _crag == Vector3.INF:
+			_find_crag()
+		if _crag == Vector3.INF:
+			return
+		_start = _crag
+		_way = _crag_way
 	_lv.world.teleport_player(_a, _start)
 	_a.vitals.stamina = _a.vitals.max_stamina
 	var snap: Dictionary = (_lv.session.sync_weather_to_world(String(_lv.world.biome_id), -1, true) as Dictionary).duplicate(true)
@@ -155,5 +188,7 @@ func _clip(clip: String, eye: String) -> void:
 	if cam != null:
 		cam.queue_free()
 		_pc.cam.make_current()
+	_start = keep[0]
+	_way = keep[1]
 	for i in 30:
 		await process_frame

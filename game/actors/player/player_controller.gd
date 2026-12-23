@@ -104,6 +104,7 @@ const TP_PROFILES := {
 	&"aim": {"pivot": 1.62, "distance": 2.4, "shoulder": 0.80, "fov_add": -8.0, "look_above": 0.0},   # over the shoulder: bow and helm left of the mark
 	&"tight": {"pivot": 1.30, "distance": 4.0, "shoulder": 0.0, "fov_add": 4.0, "look_above": 0.04},
 }
+const CROUCH_CAM_M := 0.32         # crouched, the lens over his shoulder goes down with him
 const YIELD_HOLD := 1.0
 const BOB_AMP_Y := 0.032
 const BOB_AMP_X := 0.018
@@ -1671,7 +1672,7 @@ func update_camera(dt: float = -1.0) -> void:
 		cam.position = shake_off
 		# combat-anim: the view takes part in the blow (ViewModel.view_sway: into the cut, the overhead's dip, kicks).
 		cam.rotation = kick_rot + (vm.view_sway() if vm != null and vm.visible and not motion_reduction else Vector3.ZERO)
-		if actor.climbing() and not motion_reduction:      # over the edge he looks at his hands; the pull rocks him
+		if not actor.climb.is_empty() and not motion_reduction:      # over the edge he looks at his hands; the pull rocks him
 			var u := float(actor.climb.t) / float(actor.climb.dur)
 			var big := smoothstep(0.35, 0.9, float(actor.climb.rise))
 			cam.rotation += Vector3(-0.30 * smoothstep(0.2, 0.5, u) * (1.0 - smoothstep(0.62, 0.95, u)), 0.0, 0.035 * sin(u * TAU) * (1.0 - u)) * big
@@ -1733,6 +1734,7 @@ func update_camera(dt: float = -1.0) -> void:
 	_swim_cam = float(afloat) if snap else move_toward(_swim_cam, float(afloat), eff_dt / SWIM_CAM_S)
 	var wet := smoothstep(0.0, 1.0, _swim_cam)
 	want_dist = maxf(want_dist - SWIM_CAM_NEARER * wet, minf(want_dist, 2.0))
+	want_pivot_h -= CROUCH_CAM_M * actor.anim.crouch_w * (1.0 - wet)
 	want_pivot_h *= body_scale
 	want_dist *= body_scale
 	want_shoulder *= body_scale

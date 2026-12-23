@@ -181,8 +181,8 @@ static func _default() -> RigStyle:
 					[(tm[1] + tm[2]) * 0.5, StringName(pre + "mid")], [tm[2], StringName(pre + "end")],
 					[tm[3], StringName("%s_ready" % f)]]}
 		c[StringName("%s_shove" % f)] = {mask = &"upper", loop = false, windup = 0.16, active = [0.18, 0.3], length = 0.55,
-			keys = [[0.0, StringName("%s_ready" % f)], [0.16, StringName("%s_shove_wind" % f)],
-				[0.28, StringName("%s_shove_hit" % f)], [0.55, StringName("%s_ready" % f)]]}
+			keys = [[0.0, StringName("%s_ready" % f)], [0.14, StringName("%s_shove_wind" % f)],
+				[0.24, StringName("%s_shove_hit" % f)], [0.55, StringName("%s_ready" % f)]]}
 	c[&"stagger"] = {mask = &"full", loop = false, length = 0.85, fade = 0.12,
 		keys = [[0.0, &"stagger_a"], [0.2, &"stagger_a"], [0.48, &"stagger_b"], [0.66, &"stagger_b"], [0.85, &"stagger_c"]]}
 	c[&"knockdown"] = {mask = &"full", loop = false, length = 1.4, fade = 0.12,

@@ -9,6 +9,7 @@ extends SceneTree
 ##   LC7  a rope cut over his head drops him, one cut below him keeps him; burning it parts it in its time; its state is kept
 ##   LC8  in the air beside it (a save loaded there) he has it again without a key
 ##   LC9  a floor closed over the ladder keeps him under it
+##   LC11 the hero's own blade cuts it, a spell of fire beside it lights it
 ##   LC10 planted: without the rule he stands before the ladder
 ##   godot --headless --path game --script res://actors/player/tests/test_line_climb.gd
 
@@ -125,7 +126,7 @@ func _run() -> void:
 	await _go(b, 3.5, east)
 	var high := b.global_position.y
 	await _go(b, 0.6, Vector3.ZERO)
-	_ok("LC5", b.on_line != null and high > 1.0 and absf(b.global_position.y - high) < 0.2, "he hangs there with the stick let go (%.2f, %.2f)" % [high, b.global_position.y])
+	_ok("LC5", b.on_line != null and high > 1.0 and absf(b.global_position.y - high) < 0.31, "he hangs there (his feet settle on the next rung) with the stick let go (%.2f, %.2f)" % [high, b.global_position.y])
 	b.want_crouch = true
 	await _go(b, 0.4, Vector3.ZERO)
 	b.want_crouch = false
@@ -184,5 +185,18 @@ func _run() -> void:
 	await _go(e, 3.0, east)
 	LineClimb.on = true
 	_ok("LC10", e.global_position.y < 0.2, "planted, without the rule he is at %.2f" % e.global_position.y)
+	var hung := _yard(6.0, &"rope")
+	var k := _man(Vector3(_at - 1.05, 0.02, 0))
+	k.anim.ready = true
+	await _go(k, 0.6, Vector3.ZERO)
+	k.command(&"attack_press", {"dir": &"right"})
+	k.command(&"attack_release", {})
+	await _go(k, 0.9, Vector3.ZERO)
+	_ok("LC11", hung.hangs_from > 0.4 and hung.hangs_from < 2.2, "a cut across it parts it at %.2f m" % hung.hangs_from)
+	k.queue_free()
+	hung = _yard(6.0, &"rope")
+	var took_fire := ClimbLine.fire_at(self, hung.at(3.0, 0.3), 0.6)
+	var far := ClimbLine.fire_at(self, hung.at(3.0, 2.0), 0.6)
+	_ok("LC11", took_fire == 1 and far == 0 and hung.burns(), "fire beside it lights it, fire 2 m off does not")
 	print("LINE CLIMB: %s (%d of %d)" % ["PASS" if _fails == 0 else "FAIL", _n - _fails, _n])
 	quit(_fails)

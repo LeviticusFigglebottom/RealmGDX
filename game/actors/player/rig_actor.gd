@@ -612,7 +612,9 @@ func _move(dt: float) -> void:
 	var want := way * move_speed * busy_slow
 	if is_swimming:
 		want *= float(athletic_mods.get("swim_mult", 1.0))  # cloud SK: the stroke
-		want *= lerpf(1.0, STROKE_PLATE, smoothstep(15.0, 40.0, float(_swim_info.get("armour_mass_kg", 0.0))))      # (on the bed as well)
+		# In plate he is slow in the water, on the deep bed as well; where his head is out and he has ground, his legs push him ashore.
+		if not is_on_floor() or bool(_swim_info.get("head_under", false)):
+			want *= lerpf(1.0, STROKE_PLATE, smoothstep(15.0, 40.0, float(_swim_info.get("armour_mass_kg", 0.0))))
 	# Dodge: a quick hop along the chosen direction, decaying.
 	if fsm.state == ActionFSM.State.DODGE:
 		want = _dodge_v * (1.0 - clampf(fsm.state_t / 0.42, 0.0, 1.0)) * 1.6
@@ -724,6 +726,8 @@ func _move(dt: float) -> void:
 		_seek_edge(before, want, jumps, dt)
 	if climb_ledges and slot >= 0 and not climbing():
 		_seek_ledge(want, jumps)
+		if rough_wall.is_valid() and not climbing():
+			_seek_rock(want, jumps)
 	_line_wait = maxf(0.0, _line_wait - dt)
 	if slot >= 0 and _line_wait <= 0.0 and not climbing():
 		_seek_line()
@@ -849,6 +853,54 @@ func _seek_line() -> void:
 	l.line.taken.emit(self)
 
 
+## Which wall can be climbed by its own roughness: (point, normal, collider) -> bool, set by the host (none: no wall).
+var rough_wall := Callable()
+var _rock_look := 0                    # ticks until the edge over him is looked for again
+
+
+## Against a rough wall too high for a ledge, jump takes hold of it, on the ground or at the top of a jump.
+func _seek_rock(want: Vector3, jumps: bool) -> void:
+	var flat := Vector3(want.x, 0.0, want.z)
+	if in_water or crouched or yielded or is_down() or saddle != null or _line_wait > 0.0 or flat.length() < 0.1 or vitals.stamina < ROCK_WIND_MIN \
+			or fsm.is_attack() or fsm.state in [ActionFSM.State.BLOCK, ActionFSM.State.DODGE, ActionFSM.State.HITSTUN, ActionFSM.State.STAGGER]:
+		return
+	if not jumps and not (not is_on_floor() and _jumped_this_air and velocity.y < LEDGE_CATCH_V):
+		return
+	take_rock(flat.normalized())
+
+
+## Takes hold of the rough wall that way, if there is one at the reach of his arms. Also for a load made on the wall.
+const ROCK_WIND_MIN := 12.0
+const ROCK_STEEP := 0.45               # a wall that leans back more than this is a slope: hands do not reach it
+func take_rock(dir: Vector3) -> bool:
+	if not rough_wall.is_valid() or climbing():
+		return false
+	var space := get_world_3d().direct_space_state
+	var first := {}
+	for up: float in [1.0, 1.5]:
+		var at := global_position + Vector3.UP * up
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at, at + dir * (RADIUS + 0.45 + 0.5 * (up - 1.0)), 1, [get_rid()]))
+		if hit.is_empty() or (hit.normal as Vector3).y > ROCK_STEEP or not bool(rough_wall.call(hit.position, hit.normal, hit.collider)):
+			return false
+		if first.is_empty():
+			first = hit
+	var n := Vector3((first.normal as Vector3).x, 0.0, (first.normal as Vector3).z)
+	if n.length() < 0.2 or n.normalized().dot(-dir) < 0.5:
+		return false
+	var l := LineClimb.new()
+	l.line = RockFace.on_wall(get_parent(), self, first.position, first.normal)
+	l.from = global_position
+	l.s = 0.1
+	l.stride = 0.3
+	l.kg = swim_controller.armour_of(SwimController.actor_key(slot, actor_id)) if swim_controller != null else 0.0
+	on_line = l
+	_rock_look = 0
+	velocity = Vector3.ZERO
+	knock = Vector3.ZERO
+	noise.emit(&"land", global_position)
+	return true
+
+
 func _line_step(dt: float) -> void:
 	var l := on_line
 	var jumps := want_jump
@@ -873,6 +925,21 @@ func _line_step(dt: float) -> void:
 		return
 	var was := l.s
 	var ended := l.step(push, want_crouch, vitals.is_winded(), dt)
+	var rock := l.line as RockFace
+	if rock != null:
+		var side := move_dir.dot(rock.global_basis.x)
+		side = side if absf(side) > 0.3 and not vitals.is_winded() else 0.0
+		if not rock.follow(l.s, Vector2(side * RockFace.SIDE / (1.0 + minf(l.kg, 60.0) / 90.0), l.goes), dt):
+			l.s = was                             # no more of it above him: he hangs where he is
+			l.goes = minf(l.goes, 0.0)
+		vitals.spend(minf(vitals.stamina, absf(rock.goes_side) * dt * 5.0 * (1.0 + l.kg / 45.0)))
+		_rock_look -= 1
+		if push > 0.0 and l.held() >= 1.0 and _rock_look <= 0:
+			_rock_look = 5
+			if not SwimController.edge_over(self, -out, -INF, RADIUS).is_empty():
+				ended = &"top"
+		elif push < 0.0 and l.held() >= 1.0 and test_move(global_transform, Vector3.DOWN * 0.12):
+			ended = &"foot"
 	vitals.spend(minf(vitals.stamina, (maxf(l.s - was, 0.0) * float(LineClimb.WIND[l.line.kind]) + float(LineClimb.HOLD_WIND[l.line.kind]) * dt) * (1.0 + l.kg / 45.0)))
 	var to := l.where()
 	if l.held() < 1.0:
@@ -881,6 +948,9 @@ func _line_step(dt: float) -> void:
 		move_and_collide(to - global_position)
 		if global_position.distance_to(to) > 0.05:       # something is in his way: he stays where he is
 			l.s = clampf(l.line.of(global_position).x, l.lowest(), l.highest())
+			if rock != null:
+				rock.goes_side = 0.0
+				rock.global_position += rock.global_basis.x * rock.of(global_position).y
 			l.goes = 0.0
 	rotation.y = lerp_angle(rotation.y, l.faces(), 1.0 - exp(-12.0 * dt))
 	turn_velocity = 0.0
@@ -906,6 +976,8 @@ func _leave_line(how: StringName) -> void:
 	_line_wait = LineClimb.AGAIN_S if how in [&"let_go", &"fell"] else 0.2
 	if is_instance_valid(c):
 		c.left.emit(self, how)
+		if c is RockFace:
+			get_tree().create_timer(LINE_FADE_S + 0.1, false, true).timeout.connect(c.queue_free)
 
 
 ## A roll goes over the floor, not through it: whatever of him is lowest (sole, knee, seat, shoulder, hand) lies on it.
@@ -925,11 +997,15 @@ func _roll_on_floor() -> void:
 func _hands_on_line(l: LineClimb, w: float) -> void:
 	var c := l.line
 	var across := c.global_basis.x
+	var rock := c as RockFace
 	for side: StringName in [&"_l", &"_r"]:
 		var turn := 0.5 if side == &"_l" else 0.0
 		var sgn := -1.0 if side == &"_l" else 1.0          # (he faces it: his left is at its -x)
 		var aside := sgn * clampf(c.wide * 0.5 - 0.07, 0.0, 0.2) if c.kind != &"rope" else 0.0
 		var on := c.at(l.s + l.hold(turn, 1.08), 0.03 + 0.07 * l.lifted(turn), aside)
+		if rock != null:
+			var i := 1 if side == &"_l" else 0
+			on = rock.holds[i] + c.global_basis.z * (0.035 + 0.07 * rock.off(i))
 		var upper := rig.bones[StringName("upper_arm" + side)] as Node3D
 		var hand := rig.bones[StringName("hand" + side)] as Node3D
 		var now := hand.global_transform * Vector3(0.0, -2.0 * S, 0.0)
@@ -1461,10 +1537,16 @@ func _animate(dt: float) -> void:
 	if on_line != null:
 		var sc := maxf(rig.scale.y, 0.01)
 		anim.line_goes = on_line.goes
+		anim.line_lean = (on_line.line as RockFace).lean if on_line.line is RockFace else 0.0
 		anim.line_sway = sin(on_line.s / on_line.stride * TAU)
 		for i in 2:                                  # the right foot goes with the left hand
 			var turn := 0.5 if i == 0 else 0.0
 			anim.line_soles[i] = Vector3((LineClimb.OFF - 0.13 - 0.06 * on_line.lifted(turn)) / sc, on_line.hold(turn, 0.12) / sc, -6.0)
+			var rock := on_line.line as RockFace
+			if rock != null:
+				var hold := rock.holds[2 + i] - global_position
+				anim.line_soles[i] = Vector3((hold.dot(-rock.global_basis.z) - 0.13 - 0.08 * rock.off(2 + i)) / sc, (hold.y - 0.04) / sc, 14.0)
+				anim.line_sway = clampf((rock.holds[2].y - rock.holds[3].y) * 4.0, -1.0, 1.0)
 	anim.climb = float(climb.t) / float(climb.dur) if not climb.is_empty() else -1.0
 	if not climb.is_empty():
 		var edge: Vector3 = climb.edge
@@ -2010,6 +2092,28 @@ func _fam_geom() -> Dictionary:
 	return WeaponKit.FAMILY.get(family if family != &"" else &"fist")
 
 
+## An edge that goes through a hanging rope parts it there (ClimbLine.cut); a burning torch sets it alight.
+const ROPE_NEAR := 0.10
+func _cut_ropes() -> void:
+	if weapon == null or not is_inside_tree():
+		return
+	var torch := String(weapon.get_meta(&"archetype", "")).contains("torch")
+	if not torch and String(CombatData.weapon_damage(family, String(CombatData.move(family, fsm.dir).get("uses", "swing")))[0]) != "cut":
+		return
+	var seg := _segment()
+	var prev: Array = _seg_prev if not _seg_prev.is_empty() else seg
+	for n in get_tree().get_nodes_in_group(ClimbLine.GROUP):
+		var c := n as ClimbLine
+		if c == null or c.kind != &"rope" or (on_line != null and on_line.line == c):
+			continue
+		var s := c.crossed(prev, seg, ROPE_NEAR)
+		if s >= 0.0:
+			if torch:
+				c.burn(s)
+			else:
+				c.cut(s)
+
+
 func _combat(_dt: float) -> void:
 	var space := get_world_3d().direct_space_state
 	if fsm.is_attack() and fsm.clip != &"" and fsm.hitstop <= 0.0:
@@ -2026,6 +2130,7 @@ func _combat(_dt: float) -> void:
 				_sweep_legacy_tick(space)
 			if strike_host.is_valid() and fsm.hitstop <= 0.0:
 				strike_host.call(self, t0, t1, a1)
+			_cut_ropes()
 	elif fsm.state == ActionFSM.State.SHOVE and fsm.is_active():
 		var sh := CombatData.shove()
 		var chest := global_transform * Vector3(0, 1.0, float(sh.get("reach", 0.55)))

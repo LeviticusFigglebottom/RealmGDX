@@ -75,6 +75,32 @@ func burn(s: float) -> bool:
 	return true
 
 
+## Where on it (m up) something that swept from segment `a` to segment `b` this tick went through it within `near`; -1 for not.
+func crossed(a: Array, b: Array, near: float) -> float:
+	var foot := at(hangs_from)
+	var top := at(high)
+	for k in 5:
+		var from := (a[0] as Vector3).lerp(b[0], k * 0.25)
+		var to := (a[1] as Vector3).lerp(b[1], k * 0.25)
+		var p := Geometry3D.get_closest_points_between_segments(from, to, foot, top)
+		if p[0].distance_to(p[1]) < near:
+			return of(p[1]).x
+	return -1.0
+
+
+## Fire at a place (a spell that lands, a brand): every rope within `r` of it takes light there.
+static func fire_at(tree: SceneTree, p: Vector3, r: float) -> int:
+	var n := 0
+	for node in tree.get_nodes_in_group(GROUP):
+		var c := node as ClimbLine
+		if c == null or c.kind != &"rope":
+			continue
+		var l := c.of(p)
+		if l.x > c.hangs_from - r and l.x < c.high + r and Vector2(l.y, l.z).length() < r:
+			n += int(c.burn(clampf(l.x, c.hangs_from + 0.05, c.high - 0.05)))
+	return n
+
+
 func burns() -> bool:
 	return _burning >= 0.0
 

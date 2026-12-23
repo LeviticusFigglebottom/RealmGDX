@@ -202,6 +202,7 @@ var _mclip_mirror := false    # the clip is authored from her left side; from he
 ## places the foot (pose key `step`: x metres forward, y metres off the ground, z metres the back foot drags up).
 const STEP_LIGHT_M := 0.36
 const STEP_HEAVY_M := 0.52
+const SHOVE_STEP_M := 0.34        # the front foot goes with the shield
 const STEP_OUT_S := 0.15         # seconds the foot is in the air going out (a heavy 1.4 times)
 const STEP_BACK_S := 0.24
 const STEP_LIFT_M := 0.07
@@ -438,6 +439,7 @@ func evaluate(dt: float) -> Dictionary:
 	if yield_w > 0.001:
 		_blend_into(p, style.pose(&"yield"), yield_w, false)
 	_stance(p, dt)
+	_air_arms(p)
 	_clip_layer(p, dt)
 	if _mclip != &"":
 		_mount_layer(p, dt)
@@ -889,6 +891,14 @@ func _clip_layer(p: Dictionary, dt: float) -> void:
 				if fsm.is_attack():
 					_attack_body(p, c, dt)
 					stepping = _step_target(c)
+				elif fsm.state == ActionFSM.State.SHOVE:
+					var sv := RigCombatMotion.shove_env(c, fsm.clip_t)
+					var sb := RigCombatMotion.shove_body(sv, (1.0 - gait_w) * (1.0 - crouch_w) * (1.0 - sit_w))
+					for b in sb:
+						_add(p, b, (sb[b] as Vector3) * (S if b == &"hips_offset" else 1.0))
+					if fsm.clip_t > 0.05 and fsm.clip_t < float((c.active as Array)[1]) + 0.05:
+						_step_m = SHOVE_STEP_M
+						stepping = 1.0
 	if _xfade > 0.0:
 		_xfade = maxf(0.0, _xfade - dt / 0.09)
 		var k := _xfade * _xfade
@@ -1048,6 +1058,21 @@ func _tele_hold(c: Dictionary) -> float:
 	var w := maxf(float(c.get("windup", 0.2)), 0.001)
 	var r := TELE_REACH_HEAVY if telegraph_heavy else TELE_REACH_LIGHT
 	return clampf((fsm.clip_t / w - r) / (1.0 - TELE_TRIGGER - r), 0.0, 1.0)
+
+
+## Off the ground the arms are not held as he stood: they swing up with the jump, whatever is in them, and come out to the
+## sides for balance as he falls. (A two-handed haft and a drawn bow stay where both hands have them.)
+func _air_arms(p: Dictionary) -> void:
+	if air_w < 0.01 or ride_w > 0.01 or swim_w > 0.01 or line_w > 0.01 or (fsm != null and (fsm.is_busy() or fsm.state == ActionFSM.State.BLOCK)):
+		return
+	var both := _last_weapon_stance in TWO_HAND_STANCES or _last_weapon_stance == &"bow_draw"
+	var falls := clampf(0.5 - vy / 4.0, 0.0, 1.0)
+	var w := air_w * (0.35 if both else 1.0)
+	_add(p, &"torso", Vector3(lerpf(7.0, -3.0, falls), 0.0, 0.0) * air_w)
+	_add(p, &"head", Vector3(lerpf(-6.0, 9.0, falls), 0.0, 0.0) * air_w)       # (his eyes stay on where he comes down)
+	_add(p, &"upper_arm_r", Vector3(lerpf(-26.0, -6.0, falls), 0.0, lerpf(-8.0, -26.0, falls)) * w)
+	if not both:
+		_add(p, &"upper_arm_l", Vector3(lerpf(-20.0, -4.0, falls), 0.0, lerpf(6.0, 20.0, falls)) * w)
 
 
 ## A third-person roll or a first-person step (RigCombatMotion.dodge_body) instead of the old hop clip.
@@ -1915,6 +1940,7 @@ func _arms_ashore(p: Dictionary, stroke: Dictionary, dt: float) -> void:
 var line_w := 0.0
 var line_goes := 0.0                   # m/s up it
 var line_sway := 0.0
+var line_lean := 0.0                   # degrees the wall leans away from him (a crag's face)
 var line_soles: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]      # right, left: ahead, up, degrees
 const LINE_RAISE := 0.10
 
@@ -1924,7 +1950,7 @@ func _line_layer(p: Dictionary) -> void:
 	p[&"hips_offset"] = had.lerp(Vector3(0.025 * line_sway, LINE_RAISE, -0.03), line_w)
 	p[&"hips_abs"] = Vector3.ONE
 	var looks := clampf(line_goes * 30.0, -26.0, 22.0)
-	_blend_into(p, {torso = Vector3(9.0, 5.0 * line_sway, 2.0 * line_sway), head = Vector3(-9.0 - looks, -4.0 * line_sway, 0.0), hips = Vector3.ZERO}, line_w, false)
+	_blend_into(p, {torso = Vector3(9.0 + line_lean, 5.0 * line_sway, 2.0 * line_sway), head = Vector3(-9.0 - looks - 0.7 * line_lean, -4.0 * line_sway, 0.0), hips = Vector3.ZERO}, line_w, false)
 	_climb_soles[0] = Vector3(line_w, 0.0, 1.0)
 	_climb_soles[1] = line_soles[0]
 	_climb_soles[2] = line_soles[1]

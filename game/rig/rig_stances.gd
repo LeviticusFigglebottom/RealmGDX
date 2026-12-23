@@ -42,24 +42,6 @@ const _R_CARRY_UP := {fist = Vector3(-6.80, 2.20, 3.80), fwd = Vector3(-0.25, 0.
 ## Round eleven (the lead: at ease the free fist sat on the hip, akimbo, like a mannequin): the free arm hangs nearly
 ## straight (elbow about 145 degrees), the hand by the thigh a little forward. It was wrist (6.0, 2.2, 1.2), forearm level.
 const _L_HANG := {wrist = Vector3(6.4, 1.2, 2.0), out = Vector3(1.0, 0.0, 0.0)}
-## Round eleven: the lone one-hander's free hand on guard, up and forward before the left breast, warding (as the dagger's).
-const _L_WARD := {wrist = Vector3(4.8, 5.2, 5.6), out = Vector3(0.6, 0.2, 0.8), pole = Vector3(0.6, -0.8, -0.3)}
-## The same ward lower, before the left hip (the trunk is hardly turned: at the dagger's height the hand crossed the face
-## from the front-left in the wind-ups, test_windup_pose_face).
-## Round twelve (the lead: it lay flat on the chest like a hand on the heart): forward of the chest by about 20 cm, the
-## forearm reaching out and the hand angled open toward the foe, at the old height (higher, at 4.6, it crossed the face
-## from the front, face 86/98; was wrist 5.6, 3.6, 4.6).
-## Round thirteen (the lead: if it cannot go higher without crossing the face, bring it forward and left of the centre
-## line, palm toward the foe): the hand out before the chest just left of his centre line, the forearm rising to it and
-## the back of the hand turned to him, so the open palm faces the foe. (Was wrist (5.2, 3.6, 6.2), out (0.8, 0.3, 0.5).)
-## Round fourteen (the lead: palm out, fingers up): nearer the body so the forearm can rise steeply from an elbow low by the
-## hip, the back of the hand turned to him.
-## Round fifteen: palm out and fingers up is a hand bent back at the wrist (`cock`, RigPoseKit), the back of the hand up
-## before the bend; the forearm rises only about 15 degrees before the belly (aim offline: an upright forearm puts the
-## elbow into the hip).
-## Stage four, round five (the lead: the hand still lay against the chest): out before him by 14 cm more and a little wider, the
-## elbow opened, so that daylight shows between hand and breast from the foe's side and from the lens behind him.
-const _L_WARD_LOW := {wrist = Vector3(6.6, 2.9, 6.4), out = Vector3(0.0, 1.0, 0.0), cock = 68.0, pole = Vector3(0.50, -1.0, 0.10)}
 ## Round eleven (the lead: the lone sword's fist sat on the hip at the ready): the fist forward of the right hip, the elbow
 ## in by the side, the point out at the foe's belly, a little down.
 ## Round thirteen (the lead: from the front the blade angled down and out to his right): the point turned in at the foe's
@@ -71,9 +53,13 @@ const _L_WARD_LOW := {wrist = Vector3(6.6, 2.9, 6.4), out = Vector3(0.0, 1.0, 0.
 ## Stage four (from the lock-on camera he stood square with straight legs, a man holding a stick): the trunk is bladed 14
 ## degrees further over staggered feet; the fist and the point stay where they were in the world (tools/combat_anim/turn_key.py).
 const _R_POINT_FWD := {fist = Vector3(-0.73, 1.77, 5.48), fwd = Vector3(0.49, 0.26, 0.84), up = Vector3(-0.40, 0.91, -0.06), pole = Vector3(-0.46, -1.00, -0.19)}
+## 23 December (the lead, from behind him in the Vault: the open palm before him in every frame says "stop"): the free hand
+## is at the ready low before the left hip, the elbow bent, palm in, as far forward as the thigh. It wards no more.
+const _L_READY := {wrist = Vector3(6.6, 2.3, 3.8), out = Vector3(1.0, 0.05, 0.10), pole = Vector3(0.35, -0.5, -1.0)}
 # The free hand on guard: low and easy by the left hip, a little forward (it used to float out at the belt).
 const _L_GUARD := {wrist = Vector3(6.0, 2.6, 2.0), out = Vector3(1.0, 0.0, 0.1), pole = Vector3(0.3, -0.3, -1.0)}
 const _L_SHIELD_UP := {wrist = Vector3(4.0, 4.4, 4.2), out = Vector3(0.1, 0.0, 1.0), pole = Vector3(1.0, -0.5, 0.3), shoulder = Vector3(0.0, -0.3, 1.4)}
+const _L_SHOVE_IN := {wrist = Vector3(4.2, 4.0, 3.2), out = Vector3(0.1, 0.0, 1.0), pole = Vector3(1.0, -0.5, 0.0), shoulder = Vector3(0.0, 0.0, 0.0)}
 const _TWO_HAND := Vector3(1.0, 0.0, 0.0)
 const _STAFF_PLANTED := Vector3(0.0, 0.0, 2.5)
 ## Sword and shield (the owner's direction, 12-17): out of the fight the sword hangs from a straight arm, point down and
@@ -120,7 +106,7 @@ const STANCES := {
 		# Round eleven: carried low at the side as the sword behind a board (_R_CARRY_UP held the fist on the hip).
 		rest = {r = _R_SWORD_SIDE, l = _L_HANG},
 		ready = {hips = Vector3(0, -14, 0), torso = Vector3(0, -8, 0), head = Vector3(0, 22, 0), hips_offset = Vector3(0, -0.4, -0.3), feet = _FEET_LONE,
-			r = _R_POINT_FWD, l = _L_WARD_LOW},
+			r = _R_POINT_FWD, l = _L_READY},
 		# A hanging parry: the blade crosses in front of the face, point high to the left.
 		block = {torso = Vector3(0, 10, 0), head = Vector3(0, -10, 0), feet = _FEET_LONE,
 			r = {fist = Vector3(-3.2, 6.0, 6.3), fwd = Vector3(0.80, 0.56, 0.22), up = Vector3(-0.20, 0.59, -0.78), pole = Vector3(-1.00, -0.10, -0.20)}, l = _L_GUARD},
@@ -217,7 +203,7 @@ const STANCES := {
 			# Round twelve (the lead: from the front the blade was foreshortened to a dot): about 30 degrees right of the foe
 			# and 20 up, so its length shows (probe_facing: weapon yaw was +5).
 			r = {fist = Vector3(-7.80, 2.40, 3.00), fwd = Vector3(0.05, 0.35, 0.94), up = Vector3(-0.20, 0.92, -0.33), pole = Vector3(-0.60, -0.60, -0.50)},
-			l = _L_WARD},
+			l = _L_READY},
 		block = {torso = Vector3(0, 10, 0), head = Vector3(0, -10, 0), feet = _FEET_LONE,
 			r = {fist = Vector3(-3.6, 6.0, 6.2), fwd = Vector3(0.82, 0.52, 0.22), up = Vector3(-0.15, 0.58, -0.80), pole = Vector3(-1.00, -0.10, -0.20)}, l = _L_GUARD},
 	},
@@ -263,7 +249,7 @@ const STANCES := {
 		rest = {r = _R_CARRY_SLING, l = _L_HANG},
 		ready = {hips = Vector3(0, -24, 0), torso = Vector3(2, -10, 0), head = Vector3(0, 34, 0), hips_offset = Vector3(0, -0.4, -0.2), feet = _FEET_LONE,
 			r = {fist = Vector3(-6.60, 2.60, 2.60), fwd = Vector3(0.10, 0.99, 0.10), up = Vector3(-0.20, 0.12, -0.97), pole = Vector3(-0.70, -0.60, -0.60)},
-			l = _L_WARD_LOW},
+			l = _L_READY},
 		block = {torso = Vector3(6, 4, 0), feet = _FEET_LONE,
 			r = {fist = Vector3(-5.60, 4.60, 4.40), fwd = Vector3(0.10, 0.99, 0.10), up = Vector3(-0.30, 0.13, -0.95), pole = Vector3(-0.80, -0.80, -0.20)}, l = _L_GUARD},
 		drawn = {hips = Vector3(0, -30, 0), torso = Vector3(-6, -14, 0), head = Vector3(4, 44, 0), hips_offset = Vector3(0, -0.4, -0.4), feet = _FEET_LONE,
@@ -509,9 +495,9 @@ const ATTACKS := {
 	&"blade_thrust_end": {grip = "thrust", hips_offset = Vector3(0, -0.2, 1.4), torso = Vector3(5, -4, 0), head = Vector3(-3, 3, 0),
 		r = {fist = Vector3(-4.0, 5.2, 7.0), fwd = Vector3(0.30, 0.04, 0.95), up = Vector3(0.04, 1.00, -0.05), pole = Vector3(-0.80, -0.50, -0.30)}},
 	# Shove: the left forearm (and whatever is strapped to it) drives forward, face on.
-	&"blade_shove_wind": {torso = Vector3(0, 18, 0), head = Vector3(0, -15, 0), r = _R_LOW_GUARD, l = _L_SHIELD_UP},
+	&"blade_shove_wind": {torso = Vector3(0, 18, 0), head = Vector3(0, -15, 0), r = _R_LOW_GUARD, l = _L_SHOVE_IN},
 	&"blade_shove_hit": {torso = Vector3(8, -12, 0), head = Vector3(0, 10, 0), r = _R_LOW_GUARD,
-		l = {wrist = Vector3(3.8, 4.8, 5.6), out = Vector3(0.1, 0.0, 1.0), pole = Vector3(1.0, -0.5, 0.3), shoulder = Vector3(0.0, -0.3, 1.5)}},
+		l = {wrist = Vector3(3.0, 5.6, 7.4), out = Vector3(0.1, 0.0, 1.0), pole = Vector3(1.0, -0.5, 0.3), shoulder = Vector3(0.0, -0.1, 1.0)}},
 	# The staff is swung in one hand whatever the direction asked: drawn back upright, then thrown forward.
 	&"staff_wind": {torso = Vector3(0, -20, 0), head = Vector3(0, 16, 0),
 		r = {fist = Vector3(-7.4, 4.6, 1.6), fwd = Vector3(0.0, 0.98, -0.2), up = Vector3(0.0, 0.0, -1.0)}},

@@ -324,6 +324,7 @@ func _water(lv: LivingValley) -> void:
 	await _drowns(lv, vw, a, slot)
 
 	# SAVE -> Continue: the boat lies where she was left, the hire is kept.
+	lv.player_ctrl.set_view(&"fp")
 	lv = await _save_and_continue()
 	_ok("SAVE", "the valley comes back", lv != null)
 	if lv == null:
@@ -333,6 +334,8 @@ func _water(lv: LivingValley) -> void:
 	var p_back: Vector3 = rb.state_of_boat(bid)["pos"] if rb.has_boat(bid) else Vector3.INF
 	var now: RigActor = lv.player_actor
 	_ok("SAVE", "a load does not heal him", absf(now.vitals.hp / now.vitals.max_hp - _hurt) < 0.08, "%.2f, saved at %.2f" % [now.vitals.hp / now.vitals.max_hp, _hurt])
+	_ok("SAVE", "who looked through his own eyes does so again", lv.player_ctrl.view == &"fp", String(lv.player_ctrl.view))
+	lv.player_ctrl.set_view(&"tp")
 	now.drown()
 	var falls := ((lv.session.journey as Dictionary).get("defeats", []) as Array).size()
 	lv.action_quick_save(true)
@@ -537,10 +540,12 @@ func _saddle(lv: LivingValley) -> void:
 		_ok("SADDLE", "and the steel is in him", _touch < 0.30, "%.2f m from his body" % _touch)
 	await _seconds(1.0)
 	# GEARSAVE.
+	var eyes := lv.player_ctrl.view
 	lv = await _save_and_continue()
 	if lv == null:
 		return
 	vs = ValleySaddle.find(lv)
+	_ok("GEARSAVE", "and who looked over his own shoulder does that again", lv.player_ctrl.view == eyes, "%s, saved %s" % [lv.player_ctrl.view, eyes])
 	_ok("GEARSAVE", "Continue keeps the war saddle fitted and the barding bought", vs != null and vs.can_fight(slot) and vs.owns_item(slot, "mail_barding"),
 		str(vs.capture_slot(slot)) if vs != null else "")
 

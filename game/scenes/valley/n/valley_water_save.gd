@@ -3,7 +3,7 @@ extends RefCounted
 ## Lane N water: what the boats and the horse's gear keep with the journey that the sims do not (docs/SAVES.md row
 ## `n_water`). A GameSession subsystem adapter in the TRVL chunk, mixed scope like `valley_mounts`. Per player slot:
 ## `hire` (the skiff hired from the boatwright: its boat id and the deposit he holds, {} for none) and `gear` (the
-## horse gear bought and the set fitted) and `body` (his health and his wind, thousandths of the most; {} is whole). The boats themselves (where they lie, afloat or moored, who is aboard)
+## horse gear bought and the set fitted) and `body` (his health and his wind, thousandths of the most, {} is whole; `view` 1 when he looked through his own eyes). The boats themselves (where they lie, afloat or moored, who is aboard)
 ## save with the livelihoods state (RowboatSim, valley_state). Whole numbers only, so Continue gives back the same
 ## bytes. The live capture is ValleyWater.capture_slot / ValleySaddle.capture_slot; a load stages what it read until
 ## the valley's world is ready (ValleyWater.build, ValleySaddle.build).
@@ -111,7 +111,7 @@ static func validate(d: Dictionary) -> String:
 	if not (b is Dictionary):
 		return "body must be a Dictionary"
 	for k: String in (b as Dictionary):
-		if not (k in ["hp_pm", "wind_pm"]) or not _whole((b as Dictionary)[k]) or int((b as Dictionary)[k]) < 0 or int((b as Dictionary)[k]) > 1000:
+		if not (k in ["hp_pm", "wind_pm", "view"]) or not _whole((b as Dictionary)[k]) or int((b as Dictionary)[k]) < 0 or int((b as Dictionary)[k]) > 1000:
 			return "body.%s must be a whole number of thousandths" % k
 	return ""
 

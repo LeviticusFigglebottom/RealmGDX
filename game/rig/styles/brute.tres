@@ -733,7 +733,7 @@ clips = {
 },
 &"blade_shove": {
 &"active": [0.2016, 0.336],
-&"keys": [[0.0, &"blade_ready"], [0.17920000000000003, &"blade_shove_wind"], [0.31360000000000005, &"blade_shove_hit"], [0.6160000000000001, &"blade_ready"]],
+&"keys": [[0.0, &"blade_ready"], [0.15680000000000002, &"blade_shove_wind"], [0.2688, &"blade_shove_hit"], [0.6160000000000001, &"blade_ready"]],
 &"length": 0.6160000000000001,
 &"loop": false,
 &"mask": &"upper",
@@ -793,7 +793,7 @@ clips = {
 },
 &"heavy_shove": {
 &"active": [0.2016, 0.336],
-&"keys": [[0.0, &"heavy_ready"], [0.17920000000000003, &"heavy_shove_wind"], [0.31360000000000005, &"heavy_shove_hit"], [0.6160000000000001, &"heavy_ready"]],
+&"keys": [[0.0, &"heavy_ready"], [0.15680000000000002, &"heavy_shove_wind"], [0.2688, &"heavy_shove_hit"], [0.6160000000000001, &"heavy_ready"]],
 &"length": 0.6160000000000001,
 &"loop": false,
 &"mask": &"upper",
