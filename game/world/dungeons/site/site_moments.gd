@@ -315,6 +315,36 @@ static func heap(built: Dictionary, n: int) -> Dictionary:
 
 # ------------------------------------------------------------------ room for a piece
 
+## A body and a bit, in voxels: so much stays free before every stair and door.
+const WAY := 12
+
+## The stair or door this box stands on or closer than WAY before ("" none): nothing of a moment may.
+static func on_a_way(built: Dictionary, lo: Vector3i, hi: Vector3i) -> String:
+	var o: Vector3i = built.get("origin", Vector3i.ZERO)
+	for st: Dictionary in built.get("stair_links", []):       # its whole flight or winding, not its two ends only
+		var foot := (st.foot as Vector3i) - o
+		var top := (st.top as Vector3i) - o
+		var sl := foot.min(top)
+		var sh := foot.max(top) + Vector3i(1, 24, 1)
+		if st.has("lo") and st.has("hi"):
+			sl = sl.min((st.lo as Vector3i) - o)
+			sh = sh.max((st.hi as Vector3i) - o)
+		if _near(sl, sh, lo, hi):
+			return "stair %s" % String(st.id)
+	for d: Dictionary in built.get("doors", []):
+		var b := (d.base as Vector3i) - o
+		var n: Vector3i = d.n
+		var half := ceili(float(d.w) * 0.5)
+		var r := Vector3i(half if n.x == 0 else 0, 0, half if n.z == 0 else 0)
+		if _near(b - r, b + r + Vector3i(1, int(d.h), 1), lo, hi):
+			return "door %s" % String(d.id)
+	return ""
+
+
+static func _near(a: Vector3i, b: Vector3i, lo: Vector3i, hi: Vector3i) -> bool:
+	return a.x < hi.x + WAY and b.x > lo.x - WAY and a.z < hi.z + WAY and b.z > lo.z - WAY and a.y < hi.y and b.y > lo.y
+
+
 ## Whether something one uses (a chest, a lever, a clue, a stair) stands in this box.
 static func _in_use(built: Dictionary, plan: Dictionary, level: int, lo: Vector3i, hi: Vector3i) -> bool:
 	var o: Vector3i = built.get("origin", Vector3i.ZERO)
@@ -329,14 +359,8 @@ static func _in_use(built: Dictionary, plan: Dictionary, level: int, lo: Vector3
 	var sps := SiteLive.points(plan, level)
 	for id3: String in sps:
 		at.append(((sps[id3] as Dictionary).pos as Vector3i) - o)
-	for st: Dictionary in built.get("stair_links", []):
-		at.append((st.foot as Vector3i) - o)
-		at.append((st.top as Vector3i) - o)
-		if st.has("lo") and st.has("hi"):                 # its whole flight, not its two ends only
-			var sl := (st.lo as Vector3i) - o
-			var sh := (st.hi as Vector3i) - o
-			if sl.x < hi.x + 4 and sh.x > lo.x - 4 and sl.z < hi.z + 4 and sh.z > lo.z - 4 and sl.y < hi.y and sh.y > lo.y:
-				return true
+	if on_a_way(built, lo, hi) != "":
+		return true
 	for p: Vector3i in at:
 		if p.x >= lo.x - 10 and p.x < hi.x + 10 and p.z >= lo.z - 10 and p.z < hi.z + 10 and p.y >= lo.y - 4 and p.y < hi.y + 8:
 			return true

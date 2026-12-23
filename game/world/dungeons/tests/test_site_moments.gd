@@ -12,6 +12,7 @@ extends SceneTree
 ##   MO7 saved in the middle and loaded into a new session: the heap lies there and can be cleared, the crew is up, the
 ##       water stands; a save without a moment has no row and is the same to the byte
 ##   MO8 begun by another player, it happens here too, once
+##   MO30 nothing of a moment stands on a way: a body's width stays free on every stair and before every door
 ##   MO9 the dark: every fire of the room goes out, the farthest first; two of the near ones are called; a hand lights a
 ##       cluster again and it burns after a load, the others stay out
 ##   MO10 the watchers: the heads follow him round the room, then all look at the door that leads on, also after a load
@@ -119,6 +120,8 @@ func _levels() -> void:
 		var staged := 0
 		var bad: Array[String] = []
 		var bare: Array[String] = []
+		var on_ways: Array[String] = []
+		var found := false                            # planted: a box put on this level's own stair or door is found
 		for size: String in ["den", "hold", "delve"]:
 			for s in _seeds:
 				var p := _plan(kind, size, s)
@@ -136,12 +139,23 @@ func _levels() -> void:
 					bare.append("%s %d (%s %s)" % [size, s, rm.get("shape", ""), str((rm.hi as Vector3i) - (rm.lo as Vector3i)) if rm.has("hi") else ""])
 				else:
 					staged += 1
+					if m.has("lo") and not m.has("cracks"):   # a crack in the floor is walked over
+						var way := SiteMoments.on_a_way(b, m.lo, m.hi)
+						if way != "":
+							on_ways.append("%s %d: %s" % [size, s, way])
+					for st: Dictionary in b.get("stair_links", []):
+						var f := (st.foot as Vector3i) - (b.origin as Vector3i)
+						found = found or SiteMoments.on_a_way(b, f - Vector3i(3, 0, 3), f + Vector3i(3, 20, 3)) != ""
+					for d: Dictionary in b.get("doors", []):
+						var g := (d.base as Vector3i) - (b.origin as Vector3i)
+						found = found or SiteMoments.on_a_way(b, g - Vector3i(3, 0, 3), g + Vector3i(3, 20, 3)) != ""
 					if not _plans.has(kind) or size == "hold" and s == 0:
 						_plans[kind] = p
 				for v: Variant in now.violations:
 					if not (was.violations as Array).has(v) and not String(v).begins_with("HEADROOM_LOW"):
 						bad.append("%s %d: %s" % [size, s, v])
 		_ok("MO2", staged > 0 and staged * 2 >= n and bad.is_empty(), "%s: staged in %d of %d levels, new faults of the walk %s, no room in %s" % [kind, staged, n, str(bad), str(bare)])
+		_ok("MO30", on_ways.is_empty() and found, "%s: nothing of it stands on a stair or before a door %s; planted, one that does is found: %s" % [kind, str(on_ways), found])
 
 
 # ------------------------------------------------------------------ a small world
@@ -332,11 +346,18 @@ func _mine(plan: Dictionary) -> void:
 	# another player began it, elsewhere in the same place
 	var vs4 := DelveBotRun.boot("")
 	var o := _place(vs4, plan)
-	_step_clear(o, o.stage, 0, (o.stage as SiteStage)._way_at(0))
-	vs4.record_site_dungeon_progress(1, String(plan.site_id), "moment", "begun:0", {})
+	var free := 0                                    # a way nobody stands in: it does not fall on a beast either
+	for i in ((o.stage as SiteStage).m.ways as Array).size():
+		_step_clear(o, o.stage, i, (o.stage as SiteStage)._way_at(i))
+		await _frames(2)
+		if (o.stage as SiteStage)._who_in(i) == "":
+			free = i
+			break
+	var other := "begun:%d" % (free + 1)
+	vs4.record_site_dungeon_progress(1, String(plan.site_id), "moment", "begun:%d" % free, {})
 	var falls := await _until(o.stage, "fall", 3.0)
-	vs4.record_site_dungeon_progress(1, String(plan.site_id), "moment", "begun:1", {})
-	_ok("MO8", falls and _save(vs4).moment_tags(String(plan.site_id)) == ["begun:0"], "begun by the second player: it falls here too (%s, in it '%s'), and only once: %s" % [falls, (o.stage as SiteStage)._who_in(0), str(_save(vs4).moment_tags(String(plan.site_id)))])
+	vs4.record_site_dungeon_progress(1, String(plan.site_id), "moment", other, {})
+	_ok("MO8", falls and _save(vs4).moment_tags(String(plan.site_id)) == ["begun:%d" % free], "begun by the second player: it falls here too (%s, in it '%s'), and only once: %s" % [falls, (o.stage as SiteStage)._who_in(free), str(_save(vs4).moment_tags(String(plan.site_id)))])
 	await _end(o)
 
 
