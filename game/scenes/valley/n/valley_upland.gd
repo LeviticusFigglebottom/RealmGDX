@@ -155,6 +155,8 @@ static func _plunder(rec: Dictionary, bp: int) -> Dictionary:
 ## sell: Callable(n, purse) -> {sold, sum}}. Returns events [word key, args], in the order they happened.
 static func live(rec: Dictionary, env: Dictionary) -> Array:
 	var out: Array = []
+	if int(rec["bought"]) == 0:
+		return out
 	rec["n"] = int(rec["n"]) + 1
 	rec["away"] = int(rec["away"]) + 1
 	for g: Variant in (rec["gone"] as Dictionary).keys():

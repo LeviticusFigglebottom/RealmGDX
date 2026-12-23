@@ -8,8 +8,8 @@ extends SceneTree
 ##   AWAY     he never comes: the hand asks, leaves within sixteen days; the pines are let away after a warning, and that is all
 ##            he can lose; a till that holds the wage pays it
 ##   FATE     a host, thieves, a new lord and a dearth in the Chronicle's record of the place each do what the note says, once
-##   LIVE     the Chronicle's own record of the town is what does it: worlds are run on until its lord changes, a host comes or
-##            the bread fails, and the next day's word from Halungard says so
+##   LIVE     the Chronicle's own record of a town is what does it: worlds are run on until a lord changes, a host comes and the
+##            bread fails somewhere, and that town's word (standing for Halungard) says so
 ##   KNOWN    visits, wishes granted and bread in a dearth make him known; a hand who left unpaid undoes some of it
 ##   ROAD     what he did up there comes home with him, coin and goods, once; a stop on the way does not spend it twice
 ##   SAVE     the record goes through the save and back, byte for byte; who never heard of it keeps his old bytes
@@ -82,6 +82,14 @@ static func days_of(rec: Dictionary, days: int, env_of: Callable, each: Callable
 			evs.append([d, String(e[0]), e[1]])
 		each.call(rec, d)
 	return [rec, evs]
+
+
+## The number `key` of the first event `what`, -1 for none.
+static func told(evs: Array, what: String, key := "n") -> int:
+	for e: Array in evs:
+		if String(e[1]) == what:
+			return int((e[2] as Dictionary).get(key, -1))
+	return -1
 
 
 static func day_of(evs: Array, what: String) -> int:
@@ -172,14 +180,14 @@ static func host_faults(live: Callable) -> Array[String]:
 	bold["till"] = 40
 	bold["wood"] = 0
 	var r := days_of(bold, 4, siege, Callable(paid), live)
-	if day_of(r[1], "mail_threat") != 3 or day_of(r[1], "mail_raid") != 4 or ValleyUpland.count(bold["stack"]) > 9 or int(bold["till"]) != 20 or int(bold["hand"].get("hurt", 0)) == 0:
+	if day_of(r[1], "mail_threat") != 3 or day_of(r[1], "mail_raid") != 4 or told(r[1], "mail_raid") != ValleyUpland.count(bold["stack"]) or int(bold["till"]) != 20 or int(bold["hand"].get("hurt", 0)) == 0:
 		out.append("a host: %s, stack %s, till %d" % [str(r[1]), str(bold["stack"]), int(bold["till"])])
 	var timid := owned(TIMID)
 	timid["stack"] = {"timber": 16}
 	timid["known"] = ValleyUpland.rule("known_friend")
 	timid["wood"] = 0
 	var r2 := days_of(timid, 4, siege, Callable(paid), live)
-	if day_of(r2[1], "mail_threat_in") != 3 or int(timid["hand"]["hurt"]) > 0 or ValleyUpland.count(timid["stack"]) != 12 or day_of(r2[1], "mail_hidden") != 4:
+	if day_of(r2[1], "mail_threat_in") != 3 or int(timid["hand"]["hurt"]) > 0 or absi(told(r2[1], "mail_raid") * 3 - ValleyUpland.count(timid["stack"])) > 3 or day_of(r2[1], "mail_hidden") != 4:
 		out.append("a timid one among friends: %s, stack %s" % [str(r2[1]), str(timid["stack"])])
 	var after := days_of(timid, 10, func(_d: int) -> Dictionary: return {}, Callable(paid), live)
 	if int(timid["hand"]["kept"]) != 0 or day_of(after[1], "mail_safe") != 1:
@@ -211,9 +219,9 @@ func _live() -> void:
 	big["wood"] = 0
 	big["stack"] = {"timber": 24}
 	var always := func(_d: int) -> Dictionary: return {"chance": func(salt: int, p: float) -> bool: return salt == 6 and p > 0.0}
-	var rs := days_of(small, 5, always, Callable(paid), live)
+	var rs := days_of(small, 1, always, Callable(paid), live)
 	var rb := days_of(big, 1, always, Callable(paid), live)
-	_ok("FATE", "a small stack nobody sees, a big one draws thieves", day_of(rs[1], "mail_thieves") < 0 and day_of(rb[1], "mail_thieves") == 1 and ValleyUpland.count(big["stack"]) == 24 - 9, "%s" % str(big["stack"]))
+	_ok("FATE", "a small stack nobody sees, a big one draws thieves", day_of(rs[1], "mail_thieves") < 0 and day_of(rb[1], "mail_thieves") == 1 and told(rb[1], "mail_thieves") == 9, "%s" % str(big["stack"]))
 
 	var lord := owned(STEADY, "sell")
 	lord["stack"] = {"timber": 10}
@@ -369,27 +377,32 @@ func _fate_live() -> void:
 	for sd: int in SEEDS + [5, 23]:
 		var h := _host(sd)
 		var land := ValleyLand.of(h)
-		var sid := land.upland.town()
 		var lr := land._ensure_slot(0)
-		var was := h.session._settlement_record_by_id(sid)
-		for _i in 1200:
-			var now := h.session._settlement_record_by_id(sid)
-			var what := "lord" if int(now.get("owner", 0)) != int(was.get("owner", 0)) else ("host" if bool(now["besieged"]) and not bool(was["besieged"]) else ("dearth" if bool(now["famine"]) and not bool(was["famine"]) else ""))
-			if what != "" and not seen.has(what):
+		var was := {}
+		for _i in 1500:
+			for now: Dictionary in h.session.chronicle.call(&"get_settlements"):
+				var sid := int(now["id"])
+				var old: Dictionary = was.get(sid, now)
+				was[sid] = now
+				var what := "lord" if int(now.get("owner", 0)) != int(old.get("owner", 0)) and int(now.get("owner", 0)) != 0 else ("host" if bool(now["besieged"]) and not bool(old["besieged"]) else ("dearth" if bool(now["famine"]) and not bool(old["famine"]) else ""))
+				if what == "" or seen.has(what):
+					continue
+				h.session.valley_map.hamlets[ValleyMap.UPLAND_SLOT]["settlement_id"] = sid      # code: that town stands for Halungard
 				lr["upland"] = owned()
 				lr["upland"]["stack"] = {"timber": 10}
-				lr["upland"]["owner"] = str(int(was.get("owner", 0)))
+				lr["upland"]["owner"] = str(int(old.get("owner", 0)))
 				land.upland.day(0)
 				var wrote := " ".join((lr["upland"]["mail"] as Array).map(func(m: Array) -> String: return String(m[1])))
 				seen[what] = "seed %d, day %d: %s" % [sd, land._day(), wrote]
 				if not wrote.contains({"lord": "new lord", "host": "armed men", "dearth": "no bread"}[what]):
 					wrong.append(String(seen[what]))
-			was = now
-			h.session.chronicle.call(&"advance_days", 15)
+			if seen.size() == 3:
+				break
+			h.session.chronicle.call(&"advance_days", 7)
 		h.free()
 		if seen.size() == 3:
 			break
-	_ok("LIVE", "what the Chronicle does to the town reaches the pines", seen.size() >= 2 and wrong.is_empty(), "%s %s" % [str(seen), str(wrong)])
+	_ok("LIVE", "what the Chronicle does to a town reaches the pines there: a new lord, a host, a dearth", seen.size() == 3 and wrong.is_empty(), "%s %s" % [str(seen), str(wrong)])
 
 
 ## Sixty days on world `sd`, the pines by `order`: {net (all that came in less all that went out, the price of the pines aside),

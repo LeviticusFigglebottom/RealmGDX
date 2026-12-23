@@ -98,7 +98,7 @@ func _folk() -> Array:
 	return out
 
 
-## This week's three who want work: grown, no elder, of three houses, none who left him lately.
+## This week's three who want work: grown, no elder, of three houses and three given names, none who left him lately.
 func _seekers() -> Array:
 	var gone: Dictionary = (ctx["rec"] as Dictionary)["gone"]
 	var rows: Array = []
@@ -113,7 +113,7 @@ func _seekers() -> Array:
 	for x: Array in rows:
 		var hh := int((x[2] as Dictionary)["household_id"])
 		var w2 := _who(x[2]) if not houses.has(hh) and out.size() < 3 else {}
-		if not w2.is_empty() and String(w2["name"]) != String(ctx["reeve"]):
+		if not w2.is_empty() and String(w2["name"]) != String(ctx["reeve"]) and not out.any(func(o: Dictionary) -> bool: return String(o["first"]) == String(w2["first"])):
 			houses[hh] = true
 			out.append(w2)
 	return out
