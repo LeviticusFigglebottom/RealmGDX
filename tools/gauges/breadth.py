@@ -227,8 +227,9 @@ def table_quests(by, presets, on):
         w = "country on" if mode else "country off"
         i = {p: by[(p, mode)]["info"] for p in presets}
         pr.append(f"| posted on the board in 30 days, {w} | " + " | ".join(str(i[p]["quests_posted"]) for p in presets) + " |")
-        pr.append(f"| of these, about a town he can go to | " + " | ".join(str(i[p]["quests_reached"]) for p in presets) + " |")
-        pr.append(f"| shown to him about a town he cannot go to | " + " | ".join(str(i[p]["quests_shown_too_far"]) for p in presets) + " |")
+        pr.append(f"| of these, posted by the beat engine (m5), {w} | " + " | ".join(str(i[p]["quests_from"].get("m5", 0)) for p in presets) + " |")
+        pr.append("| of these, about a town he can go to | " + " | ".join(str(i[p]["quests_reached"]) for p in presets) + " |")
+        pr.append("| shown to him about a town he cannot go to | " + " | ".join(str(i[p]["quests_shown_too_far"]) for p in presets) + " |")
     pr.append("| day each great line is offered (he declines each) | " + " | ".join(
         ", ".join(f"{k} {n}" for k, n in sorted(by[(p, 0)]["info"].get("line_days", {}).items(), key=lambda x: x[1])) for p in presets) + " |")
     return pr
