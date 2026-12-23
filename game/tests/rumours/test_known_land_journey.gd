@@ -68,6 +68,12 @@ func _send(action: StringName, kind: String = "InputEventKey", at := Vector2.ZER
 
 
 func _click(at: Vector2) -> void:
+	root.notification(Node.NOTIFICATION_VP_MOUSE_ENTER)      # headless has no pointer: say it is over the window, then move it,
+	var over := InputEventMouseMotion.new()             # for a button takes a press only with the pointer on it
+	over.position = at
+	over.global_position = at
+	root.push_input(over, true)
+	await _frames(1)
 	await _send(&"map_select_site", "InputEventMouseButton", at)
 
 

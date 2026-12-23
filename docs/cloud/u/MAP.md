@@ -117,5 +117,16 @@ grows), RJ9 (the map screen's world pins carry the marks), RJ10 (quick save / qu
 
 `test_known_land` (model): KL1 blank unseen land, KL2 road classes and strokes, KL3 a shape a state and no truth given
 away, KL4 each toggle, KL5 hit test, KL6 the picture; PF1..PF4 planted faults. `test_known_land_journey` (New Journey,
-real key, mouse and pad events): the RESULTS row. `test_map_stall` MS7 / MS7b: the copied map's error, put right by
+real key, mouse and pad events): KJ1 the map key, KJ2 the cost, KJ3 toggles by pad, keys and mouse, KJ4 hearsay in doubt
+in Marta's words, KJ5 gone there and settled, KJ6 a pin and a note, KJ7 F5 / F9, KJ8 the hub's page; KF1..KF3 planted
+faults. `test_map_stall` MS7 / MS7b: the copied map's error, put right by
 standing there; an innkeeper's has none.
+
+## Not done
+
+- The two sheets keep their own pins: a pin on "The wide country" is the atlas's, not `MapKnowledge`'s, and that sheet
+  still shows its two starting pins and the player's square by the hamlet's number.
+- Quest places and the waypoint are still only on the hub's "Whole valley" page (`_map_world_pins`).
+- The toggles are not saved. A pad player sets a pin or note where they stand and in the standing words: there is no
+  pointer on bare ground and no on-screen letters.
+- `MapKnowledge` is in metres round Belorgard. With the region off, another town walked on the same ground shares it.

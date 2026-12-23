@@ -160,8 +160,8 @@ func _build() -> void:
 	left.add_child(chart)
 	var flow := HFlowContainer.new()
 	flow.name = "MapToggles"
-	flow.add_theme_constant_override(&"h_separation", 5)
-	flow.add_theme_constant_override(&"v_separation", 4)
+	flow.add_theme_constant_override(&"h_separation", 4)      # nearer along the row than down it: the arrows and the
+	flow.add_theme_constant_override(&"v_separation", 9)      # pad go to the nearest, and "right" must mean the next one
 	left.add_child(flow)
 	for id: String in Plan.TOGGLES:
 		var b := SignButton.new()
