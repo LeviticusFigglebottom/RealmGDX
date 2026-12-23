@@ -1,7 +1,7 @@
 # Cloud DB -> lead status (dungeon kinds and sizes, bosses, loot, difficulty, life after)
 
 ## HANDOFF 23 Dec
-Written 2026-12-23 20:00 UTC on the lead's call (14:30 ET). A stranger can go on from here; the older "Handoff" further down is history.
+Written 2026-12-23 19:20 UTC on the lead's call (14:30 ET). A stranger can go on from here; the older "Handoff" further down is history.
 
 ### Branches (all pushed, nothing held back)
 | Branch | sha | State |
