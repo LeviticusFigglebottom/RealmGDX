@@ -6,8 +6,8 @@
 
 ## The red rows and their verdicts (each runs once more alone after the last row)
 - **Row 357, test_health_and_minute, HM2: old, the trunk has it with the same numbers** ([900, 960, 960, 1141.0] on 818bd4e4 too). After F9 the sky is back at the saved 18:41 (HM1 green), but the Chronicle's own clock stands at 15:00, where the journey began, not at 18:00.
-- **Row 363, test_ws9_census_inn: NEW in this build, green on 818bd4e4.** The inn is over its drawing budget: estimate_in_play 176, trunk 160 (170 allowed), materials 17, trunk 15 (15 allowed).
-- **Row 364, test_ws9_census_valley: red on the trunk too, but this build is further over**: start view 66 (trunk 51, 35 allowed), worst heading 81 (67, 48), geometry 72 (59, 49), mesh surfaces 73 (60, 50).
+- **Row 363, test_ws9_census_inn: NEW in this build, green on 818bd4e4.** The inn is over its drawing budget: estimate_in_play 176, trunk 160 (170 allowed), materials 17, trunk 15 (15 allowed). In the census the inn has gained two meshes, each with a material of its own and a shadow (geometry 129 to 131).
+- **Row 364, test_ws9_census_valley: red on the trunk too, but this build is further over**: start view 66 (trunk 51, 35 allowed), worst heading 81 (67, 48), geometry 72 (59, 49), mesh surfaces 73 (60, 50). Thirteen meshes more than on the trunk, each with a material of its own (materials 6 to 19), ten of them cast a shadow: one shared material, or one mesh, would take back most of it.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
