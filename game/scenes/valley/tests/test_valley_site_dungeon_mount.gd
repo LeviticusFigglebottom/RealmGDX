@@ -364,6 +364,8 @@ func _region_on() -> void:
 		# Seed 1 cuts no pool into a mounted level: lay one (a made-up basin over slot 1's entry room) through the same
 		# water_of -> build_water_field -> query_water_y path the mount uses.
 		wet_slot = slot
+		if not sd.state(slot).has("built"):      # its level is still being built ahead
+			vw.ensure_dungeon(slot)
 		var wb: Dictionary = sd.state(slot).built
 		var bo0: Vector3i = wb.get("origin", Vector3i.ZERO)
 		var ec := sd.world_cell(slot, vw.dungeon_entry(slot).origin)
