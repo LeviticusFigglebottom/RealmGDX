@@ -1597,7 +1597,7 @@ func is_severe_weather(st: String = "") -> bool:
 
 func get_snapshot() -> Dictionary:
 	var meta := get_biome_meta(biome_id)
-	return {
+	return WeOpenSky.with_mist(self, {
 		"world_seed": world_seed,
 		"climate_epoch_id": climate_epoch_id,
 		"tick": current_tick,
@@ -1630,7 +1630,7 @@ func get_snapshot() -> Dictionary:
 		"dune_drift_rate_bps": dune_drift_rate_bps,
 		"light_tint": String(meta["light_tint"]),
 		"sky_tint": String(meta["sky_tint"]),
-	}
+	})
 
 
 ## Formats a telemetry dictionary ready for `CalendarHud.update_from_tick(tick, place_name, extra)`.
@@ -1638,10 +1638,11 @@ func to_calendar_extra() -> Dictionary:
 	var temp_whole := ambient_temp_dc / 10
 	var temp_frac := absi(ambient_temp_dc % 10)
 	var sign_s := "-" if (ambient_temp_dc < 0 and temp_whole == 0) else ""
-	var label := "%s · %s%d.%d°C" % [String(_STATE_DISPLAY_LABELS.get(weather_state, weather_state.capitalize())), sign_s, temp_whole, temp_frac]
+	var shown := WeOpenSky.shown_state(self)
+	var label := "%s · %s%d.%d°C" % [String(_STATE_DISPLAY_LABELS.get(shown, shown.capitalize())), sign_s, temp_whole, temp_frac]
 	return {
 		"weather": label,
-		"weather_state": weather_state,
+		"weather_state": shown,
 		"season": season,
 	}
 

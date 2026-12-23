@@ -1,0 +1,422 @@
+class_name ValleyOpenSky
+extends RefCounted
+## Cloud WE: the open country's sky on whoever walks or rides it (docs/cloud/we/sky.md); a ValleyLife provider, only with
+## the country on (REALM_REGION=1). WeOpenSky says how hard; this one knows where he stands, tells him and does it.
+##   HEAT      the sun gathers in him by the hour, his work and his clothes (NeedsSim `heat`); shade, water, dawn and dusk
+##             take it off. He gets his wind back slower, his horse spends hers faster. It never harms.
+##   LIGHTNING in a storm it seeks what stands highest: on an open height, or under a lone tree, the air hums first and the
+##             horse shies; going down, or crouching clear of trees, sends the bolt into the hill beside him. It hurts and
+##             staggers and always leaves him standing. The bolts' minutes are the seed's: a load brings the same one.
+##   GALE      against a full gale he and his horse go slower (ValleyWeRoads takes it into their pace).
+##   SIGNS     the name and weather of the land he comes into, once; what stands over the land ahead (WeLandCap draws
+##             it); what is coming, as the land shows it: all read off the sim that will bring it.
+## Nothing here is saved but the heat, which is NeedsSim's.
+
+const NAME := "open_sky"
+const READ_S := 0.25
+const SLOW_S := 1.0
+const QUIET_S := 9.0                 # so long after one sign the next waits: they are read, not rattled off
+const LATE_MIN := 20                 # a bolt whose minute the clock leapt over by more than this fell while he slept
+
+var said: Array[String] = []         # what he was told (tests)
+var heat_load := 0.0
+var shade := false
+var stand := {}                      # WeOpenSky.standing where he is
+var trees := PackedFloat32Array()    # how far each tree within 20 m stands
+var danger: StringName = &""
+var pending := {}                    # the bolt that is coming: {at, warned, left, spot}
+var strikes: Array[Dictionary] = []  # {at, hit, where} of this sitting (tests)
+var ahead := {}                      # {land, m, at, state} of the land he goes toward, when its weather can be seen
+var cap: WeLandCap = null
+
+var _acc := 0.0
+var _slow := SLOW_S
+var _quiet := 0.0
+var _done := -1                      # the last bolt that fell
+var _told := {}                      # sign -> when it was told (a day, or a turn of the weather)
+var _land := ""
+var _against := 1.0
+var _over := {}                      # land -> its weather in this turn (to reckon it runs days of its weather)
+var _over_turn := -1
+
+
+# ------------------------------------------------------------------ what others ask
+
+static func of(host: Object) -> ValleyOpenSky:
+	var vl := ValleyLife.of(host as Node) if host is Node and is_instance_valid(host) else null
+	return vl.provider(NAME) as ValleyOpenSky if vl != null else null
+
+
+## NeedsSim's heat_load for the player now.
+static func load_of(host: Object) -> float:
+	var o := of(host)
+	return o.heat_load if o != null else 0.0
+
+
+## The air (C) as his thirst has it.
+static func thirst_c(host: Object, air: float) -> float:
+	var o := of(host)
+	return WeOpenSky.thirst_c(air, o.shade, o.heat_load) if o != null else air
+
+
+## The share of his pace a gale leaves somebody going `way` (1.0 where the country is off).
+static func gale_of(host: Object, way: Vector3) -> float:
+	if _design(host) == null:
+		return 1.0
+	var g := WeOpenSky.gale_pace(host, way)
+	var o := of(host)
+	if o != null:
+		o._against = g
+	return g
+
+
+static func _design(host: Object) -> RegionDesign:
+	var w: Variant = host.get(&"world") if host != null and is_instance_valid(host) else null
+	var r: Variant = (w as Object).get(&"region") if w is Object and is_instance_valid(w) else null
+	return (r as Object).get(&"design") as RegionDesign if r is Object and is_instance_valid(r) else null
+
+
+static func word(key: String) -> String:
+	return String((WeWeatherLife.doc().get("country", {}) as Dictionary).get(key, ""))
+
+
+static func _row(key: String) -> Dictionary:
+	return (WeWeatherLife.doc().get("country", {}) as Dictionary).get(key, {})
+
+
+## A land's own name, as said in a sentence ("the highland moor").
+static func land_name(ws: WeatherClimateSim, bid: String) -> String:
+	return String(ws.get_biome_meta(bid).get("name", bid.replace("_", " "))).to_lower()
+
+
+## What a traveller says who is asked about the weather: what truly comes here, and what lies over the land ahead of him
+## or, when it is the same there, nothing more.
+static func traveller_says(host: Object, who: int) -> String:
+	var we := WeWeatherLife.on(host)
+	if we == null:
+		return ""
+	var out := we.answer(who)
+	var o := of(host)
+	if o != null and not o.ahead.is_empty():
+		out += " " + word("says_ahead").format([land_name(WeatherActs.sim_of(host), String(o.ahead["land"])), String(_row("sky").get(String(o.ahead["state"]), ""))])
+	return out
+
+
+# ------------------------------------------------------------------ the valley's tick
+
+func on_loaded(_lv: Node) -> void:
+	pending = {}
+	_done = -1
+	_land = ""
+	_told.clear()
+	_over.clear()
+	_quiet = 0.0
+	_acc = READ_S
+	_slow = SLOW_S
+
+
+func on_valley_tick(lv: Node, dt: float) -> void:
+	_quiet = maxf(0.0, _quiet - dt)
+	if not pending.is_empty() and bool(pending["warned"]):
+		pending["left"] = float(pending["left"]) - dt
+	_acc += dt
+	_slow += dt
+	if _acc < READ_S:
+		return
+	_acc = 0.0
+	var a := lv.get(&"player_actor") as RigActor
+	var s := lv.get(&"session") as ValleySession
+	var design := _design(lv)
+	if design == null or a == null or not is_instance_valid(a) or not a.is_inside_tree() or s == null or s.weather_sim == null:
+		_rest(a)
+		return
+	if bool(lv.get(&"_in_dungeon")):
+		_rest(a)
+		return
+	var w := lv.get(&"world") as ValleyWorld
+	var open := w.hamlet_containing(a.global_position) < 0
+	if _slow >= SLOW_S:
+		_slow = 0.0
+		_look_round(lv, w, a)
+		_heat(lv, s, a)
+		_signs(lv, s, w, a, design, open)
+	_storm(lv, s, w, a, open)
+
+
+func _rest(a: RigActor) -> void:
+	heat_load = 0.0
+	pending = {}
+	danger = &""
+	if a != null and is_instance_valid(a):
+		a.heat_wind = 1.0
+
+
+func _hour(lv: Node) -> float:
+	return float(posmod(ValleyOrientation.visible_minute(lv), 1440)) / 60.0
+
+
+## The trees by him, the ground round him, and whether anything stands between him and the sun.
+func _look_round(lv: Node, w: ValleyWorld, a: RigActor) -> void:
+	var p := a.global_position
+	trees = trees_near(w, p, 20.0)
+	stand = WeOpenSky.standing(Callable(w, &"terrain_y_at"), p)
+	shade = ValleyWeRoads.of(lv)._roofed(a) or WeOpenSky.ground_shades(Callable(w, &"terrain_y_at"), p, _hour(lv))
+	for d in trees:
+		shade = shade or d <= 3.5
+
+
+## How far (m) each tree within `reach` stands, nearest first.
+static func trees_near(w: ValleyWorld, p: Vector3, reach: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	var v := w.overworld as VoxelOverworld if w != null and is_instance_valid(w.overworld) else null
+	if v == null:
+		return out
+	var cell := VoxelOverworld.SHADOW_CELL_M
+	for nm: String in v._tree_hash:
+		var cells: Dictionary = v._tree_hash[nm]
+		for cz in range(floori((p.z - reach) / cell), floori((p.z + reach) / cell) + 1):
+			for cx in range(floori((p.x - reach) / cell), floori((p.x + reach) / cell) + 1):
+				for tx: Transform3D in cells.get(Vector2i(cx, cz), []):
+					var d := Vector2(tx.origin.x - p.x, tx.origin.z - p.z).length()
+					if d <= reach:
+						out.append(d)
+	out.sort()
+	return out
+
+
+func _hud_say(lv: Node, text: String) -> void:
+	if text == "":
+		return
+	said.append(text)
+	if said.size() > 48:
+		said.pop_front()
+	var h: Variant = lv.get(&"hud")
+	if h is Object and is_instance_valid(h) and (h as Object).has_method(&"show_toast"):
+		(h as Object).call(&"show_toast", text)
+
+
+## A sign, once for each `when` (a day, a turn of the weather); none on the heels of another. True when it was told.
+func _sign(lv: Node, key: String, when: int, text: String) -> bool:
+	if text == "" or _quiet > 0.0 or int(_told.get(key, -1)) == when:
+		return false
+	_told[key] = when
+	_quiet = QUIET_S
+	_hud_say(lv, text)
+	return true
+
+
+# ------------------------------------------------------------------ heat
+
+func _heat(lv: Node, s: ValleySession, a: RigActor) -> void:
+	var slot := int(lv.get(&"local_slot"))
+	var hb := a.carrier as HorseBody
+	var way := hb.velocity() if hb != null else a.velocity
+	var work := &"idle"
+	if hb != null:
+		work = &"walk" if hb.speed > 1.0 else &"idle"
+	elif a.fsm != null and a.fsm.is_attack() or a.sprint and Vector2(way.x, way.z).length() > 2.0:
+		work = &"hard"
+	elif Vector2(way.x, way.z).length() > 0.4:
+		work = &"walk"
+	var hour := _hour(lv)
+	var water := bool(s.swim.state_of(slot).get("in_water", false)) if s.swim != null else false
+	var off := s.needs.mode == NeedsSim.MODE_OFF
+	heat_load = 0.0 if off else WeOpenSky.heat_load(s, {"hour": hour, "shade": shade, "water": water, "work": work,
+		"insulation": ValleyWeRoads.insulation_of(lv, slot)})
+	var heat := float(s.needs.state_of(slot).get("heat", 0.0))
+	a.heat_wind = 1.0 if off else WeOpenSky.wind_kept(heat)
+	if hb != null:
+		hb.air_drain = 1.0 if off else WeOpenSky.horse_drain(s, hour, shade, hb.water_depth > 0.2)
+	@warning_ignore("integer_division")
+	var day := ValleyOrientation.visible_minute(lv) / 1440
+	var h := WeOpenSky.rules("heat")
+	if heat >= float(h.get("heavy", 70.0)):
+		_sign(lv, "heat_heavy", day, word("heat_heavy_ride" if hb != null else "heat_heavy"))
+	elif heat >= float(h.get("felt", 35.0)) and heat_load * 100.0 >= heat:
+		_sign(lv, "heat_felt", day, word("heat_felt"))
+
+
+## The word beside his bars while the heat is on him ("" when it is not).
+static func hud_word(needs_state: Dictionary) -> String:
+	var heat := float(needs_state.get("heat", 0.0))
+	var h := WeOpenSky.rules("heat")
+	if heat < float(h.get("felt", 35.0)):
+		return ""
+	return word("hud_heavy" if heat >= float(h.get("heavy", 70.0)) else "hud_hot")
+
+
+# ------------------------------------------------------------------ lightning
+
+func _storm(lv: Node, s: ValleySession, w: ValleyWorld, a: RigActor, open: bool) -> void:
+	var chance := WeOpenSky.strike_chance(s)
+	var now := ValleyOrientation.visible_minute(lv)
+	if chance <= 0.0:
+		pending = {}
+		danger = &""
+		return
+	var hb := a.carrier as HorseBody
+	danger = &"" if not open or a.is_down() or ValleyWeRoads.of(lv)._roofed(a) \
+		else WeOpenSky.danger(stand, trees, a.crouched, hb != null)
+	if not pending.is_empty() and absi(int(pending["at"]) - now) > LATE_MIN:
+		pending = {}                                    # the clock leapt: that one fell while he slept
+	if pending.is_empty():
+		var lead := int(WeOpenSky.rules("storm").get("warn_min", 8))
+		for m: int in [now, now + lead]:
+			var at := WeOpenSky.strike_at(s.world_seed, m, chance)
+			if at >= now and at - now <= lead and at != _done:
+				pending = {"at": at, "warned": false, "left": 0.0, "spot": a.global_position}
+				break
+	if pending.is_empty():
+		return
+	var warned := bool(pending["warned"])
+	if danger != &"":
+		pending["spot"] = a.global_position
+		if not warned:
+			pending["warned"] = true
+			pending["left"] = float(WeOpenSky.rules("storm").get("warn_s", 6.0))
+			_warn(lv, a, hb)
+		elif not bool(pending.get("in", true)):         # he went back up: he hears it again, and has a moment
+			pending["left"] = maxf(float(pending["left"]), 3.0)
+			_warn(lv, a, hb)
+		pending["in"] = true
+	elif warned and bool(pending.get("in", true)):
+		pending["in"] = false
+		_hud_say(lv, word("hum_gone"))
+	if now >= int(pending["at"]) and (danger == &"" or float(pending["left"]) <= 0.0):
+		_fall(lv, w, a, hb)
+
+
+func _warn(lv: Node, a: RigActor, hb: HorseBody) -> void:
+	_hud_say(lv, word(("hum_tree" if danger == &"tree" else "hum") + ("_ride" if hb != null else "")))
+	var ab: Variant = lv.get(&"audio_bridge")
+	if ab is WorldAudioBridge and is_instance_valid(ab):
+		(ab as WorldAudioBridge).play_layer(&"matter_electric_arc", a.global_position + Vector3(0.0, 2.2, 0.0), int(lv.get(&"local_slot")), 1.7, -10.0)
+	if hb != null:
+		_shy(hb, true)
+
+
+## The horse shies: a swerve from where it comes from and, at the hum, her own cry.
+func _shy(hb: HorseBody, cry: bool) -> void:
+	hb.shy(1.0 if (int(pending.get("at", 0)) & 1) == 0 else -1.0)
+	var voice := hb.get_node_or_null(^"Voice") as HorseVoice
+	if cry and voice != null:
+		voice.alarm()
+
+
+func _fall(lv: Node, w: ValleyWorld, a: RigActor, hb: HorseBody) -> void:
+	var at := int(pending["at"])
+	var hit := danger != &""
+	var spot: Vector3 = a.global_position if hit else _beside(w, a.global_position, pending["spot"], bool(pending["warned"]), at)
+	if not hit:
+		spot.y = w.terrain_y_at(spot.x, spot.z)
+	ValleyWeatherFire.of(lv)._bolt(spot + Vector3(0.0, 1.8 if hit else 0.3, 0.0))
+	if hb != null:
+		_shy(hb, false)
+	_done = at
+	var dmg := 0.0
+	if hit:
+		dmg = WeOpenSky.strike_harm(a.vitals.hp, a.vitals.max_hp)
+		var push := a.global_transform.basis.z * -1.0
+		a.receive_hit({"attacker": null, "attacker_id": 0, "target": a, "target_id": a.actor_id, "zone": &"torso", "bone": &"", "point": spot + Vector3(0.0, 1.4, 0.0),
+			"from": spot + Vector3(0.0, 40.0, 0.0), "dir": Vector3.DOWN, "push": push, "swing": &"overhead", "heavy": true, "family": &"", "kind": &"shove", "style": &"simple",
+			"stance": &"", "from_back": false, "damage": dmg, "dtype": "shock", "knock": 0.6, "poise": 30.0})
+		_hud_say(lv, word("struck"))
+	elif bool(pending["warned"]):
+		_hud_say(lv, word("missed"))
+	strikes.append({"at": at, "hit": hit, "where": spot, "harm": dmg})
+	pending = {}
+
+
+## Where the bolt goes that does not find him: the height he left when he is well off it, else the highest ground about.
+func _beside(w: ValleyWorld, me: Vector3, left: Vector3, warned: bool, at: int) -> Vector3:
+	var near: Array = WeOpenSky.rules("storm").get("near_m", [18.0, 60.0])
+	if warned and Vector2(left.x - me.x, left.z - me.z).length() >= float(near[0]) * 0.6:
+		return left
+	var best := me + Vector3(float(near[0]), 0.0, 0.0)
+	var top := -INF
+	for r: float in [float(near[0]), (float(near[0]) + float(near[1])) * 0.5, float(near[1])]:
+		for i in 12:
+			var ang := TAU * (float(i) + float(at % 7) / 7.0) / 12.0
+			var p := me + Vector3(sin(ang), 0.0, cos(ang)) * r
+			var y := w.terrain_y_at(p.x, p.z)
+			if y > top and w.hamlet_containing(p) < 0:
+				top = y
+				best = p
+	return best
+
+
+# ------------------------------------------------------------------ signs
+
+@warning_ignore("integer_division")
+func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: RegionDesign, open: bool) -> void:
+	var ws := s.weather_sim
+	if WeatherActs.strength(ws) <= 0.0 or not open:
+		_show_cap(lv, {})
+		return
+	var now := ValleyOrientation.visible_minute(lv)
+	var day := now / 1440
+	var turn := now / 360
+	var hour := float(posmod(now, 1440)) / 60.0
+	# The land he has come into, once a day for each.
+	var land := ws.surface_land()
+	if land != _land:
+		_land = land
+		var st := WeatherActs.state(ws)
+		_sign(lv, "land:" + land, day, word("enter").format([String(ws.get_biome_meta(land).get("name", land)), String(_row("sky").get(st, st))]))
+	# What stands over the land he goes toward.
+	var hb := a.carrier as HorseBody
+	var way := hb.velocity() if hb != null else a.velocity
+	if Vector2(way.x, way.z).length() < 0.5:
+		way = hb.forward() if hb != null else Vector3(sin(a.face_yaw), 0.0, cos(a.face_yaw))
+	var p := a.global_position
+	var next := WeOpenSky.land_ahead(Callable(design, &"biome_at"), p, way, design.biome_at(p.x, p.z))
+	var over := ""
+	if not next.is_empty():
+		var key := "%s %s" % [next["land"], WeatherActs.state(ws)]
+		@warning_ignore("integer_division")
+		var ws_turn := ws.current_tick / 360
+		if _over_turn != ws_turn:
+			_over_turn = ws_turn
+			_over.clear()
+		if not _over.has(key):
+			_over[key] = WeOpenSky.seen_over(ws, String(next["land"]))
+		over = String(_over[key])
+	ahead = {}
+	if over != "":
+		ahead = next
+		ahead["state"] = over
+		_sign(lv, "ahead:%s:%s" % [ahead["land"], over], turn, String(_row("ahead").get(over, "")).format([land_name(ws, String(ahead["land"]))]))
+	_show_cap(lv, ahead)
+	# What is coming here, as the land shows it.
+	var c := WeatherActs.coming(ws, int(WeOpenSky.rules("signs").get("coming_h", 6)))
+	if not c.is_empty():
+		_sign(lv, "coming:" + String(c["state"]), (now + roundi(float(c["in_hours"]) * 60.0)) / 60,
+			String(_row("coming").get(String(c["state"]), "")).format([WeWeatherLife.when_word(float(posmod(now, 1440)), float(c["in_hours"]))]))
+	elif hour >= 17.0 and WeOpenSky.mist_ahead(ws):
+		_sign(lv, "mist", day, word("mist_evening"))
+	elif hour >= 5.0 and hour < 10.0 and noon_heat(ws) >= float((WeatherActs.rules().get("hard", {}) as Dictionary).get("heat_c", [27.0, 38.0])[0]) + 3.0:
+		_sign(lv, "heat_morning", day, word("heat_morning"))
+	if _against < 0.88:
+		_sign(lv, "gale", turn, word("gale_ride" if hb != null else "gale"))
+
+
+## The warmth (C) the middle of this day has in this land under this sky.
+static func noon_heat(ws: WeatherClimateSim) -> float:
+	var t := float(ws.get_biome_seasonal_profile(ws.surface_land(), ws.season_index)["mean_day_temp_dc"]) / 10.0
+	return maxf(t, 36.0) if ws.weather_state == "heatwave" else t
+
+
+## The cloud, mist or dark line over the land ahead, drawn far off (none headless).
+func _show_cap(lv: Node, row: Dictionary) -> void:
+	if row.is_empty():
+		if cap != null and is_instance_valid(cap):
+			cap.put(Vector3.ZERO, "")
+		return
+	if cap == null or not is_instance_valid(cap):
+		cap = WeLandCap.new()
+		cap.name = "WeLandCap"
+		lv.add_child(cap)
+	var at: Vector3 = row["at"]
+	var design := _design(lv)
+	at.y = design.sample_height(at.x, at.z) if design != null else 0.0
+	cap.put(at, String(row["state"]))

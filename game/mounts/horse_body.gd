@@ -74,6 +74,7 @@ var gear_drain := 1.0                # lane N water: the gear's multiplier on th
 var gear_turn := 1.0                 # lane N water: the gear's multiplier on how fast she turns
 var rider_speed := 1.0               # cloud SK: the rider's riding.speed_mult (ValleyMounts sets it while ridden)
 var ground_pace := 1.0               # cloud WE: the share of her pace mud or lying snow leaves her (ValleyWeRoads sets it)
+var air_drain := 1.0                 # cloud WE: what a gait costs her more in the heat (ValleyOpenSky sets it)
 var rider_drain := 1.0               # cloud SK: the rider's riding.drain_mult on what a gait costs her
 var breed_speed := 1.0               # cloud WE: her breed (HorseStock.breed; 1.0 for the plain riding horse)
 var breed_drain := 1.0
@@ -418,7 +419,7 @@ func _stamina(dt: float) -> void:
 	var g := MountData.gait(gait)
 	var drain := float(g.get("drain", 0.0))
 	if drain > 0.0:
-		drain *= gear_drain * rider_drain
+		drain *= gear_drain * rider_drain * air_drain
 		if breed_drain != 1.0 or laden > 0.0:
 			drain *= breed_drain * (1.0 + HorseStock.rule("bags", "laden_drain", 0.25) * laden)
 	stamina = clampf(stamina - drain * dt, 0.0, MountData.rf("stamina_max", 100.0))
@@ -641,6 +642,15 @@ func struck(push: Vector3, hard: bool) -> void:
 	if rig != null:
 		rig.jolt(Vector3(-22.0 if hard else -12.0, way * (16.0 if hard else 8.0), -way * (70.0 if hard else 38.0)))
 	flinched.emit(hard)
+
+
+## Cloud WE: she shies at the sky (thunder, the air humming before a bolt): ears back, a short swerve to `way` (-1, 1), a
+## little way lost, no jolt that could cost a rider his seat.
+func shy(way: float) -> void:
+	_shy_t = FLINCH_S
+	_shy_yaw = signf(way) * 0.3
+	speed *= 0.92
+	_settled = false
 
 
 ## Whoever rode her last, or owns her: she watches for him.
