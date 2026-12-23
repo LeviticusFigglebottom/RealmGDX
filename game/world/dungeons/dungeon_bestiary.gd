@@ -338,6 +338,17 @@ func _knows_of(rec: Dictionary, row: Dictionary, hero_w: Vector3) -> bool:
 ## the level, for LOSE_S on end. As long as it knows where he is, it notes the place (_search goes there).
 const LOSE_S := 5.0
 
+## A lord's phase begins (`n` 0, 1, 2): he shows it (his clip `signature`, whole, in `takes_s`, whoever strikes him meanwhile)
+## and wears that phase's face from then on, if his body has one for it (coats `second`, `third`).
+func show_phase(rec: Dictionary, n: int, takes_s := 2.6) -> void:
+	rec["face"] = n
+	if MonsterLook.clips(String(rec.figure)).has("signature"):
+		rec["seen_clip"] = "signature"
+		rec["seen_s"] = takes_s
+		rec["seen_whole"] = true
+		rec["seen_t"] = 0.0
+
+
 func _lost_him(rec: Dictionary, rows: Array) -> bool:
 	var q := _nearest_quarry(rec, rows)
 	if q.is_empty() or bool(rec.get("lurk", false)) or paths.graph.get_point_count() == 0:
@@ -1270,7 +1281,7 @@ func tick_combat(dt: float, rows: Array, frozen := false) -> Dictionary:
 				rec.attack_t = -1.0
 		if float(rec.seen_t) >= 0.0:
 			rec.seen_t += dt
-			if float(rec.seen_t) > float(rec.get("seen_s", NOTICE_S)) or int(rec.hurt_by_slot) >= 0:
+			if float(rec.seen_t) > float(rec.get("seen_s", NOTICE_S)) or (int(rec.hurt_by_slot) >= 0 and not bool(rec.get("seen_whole", false))):
 				rec.seen_t = -1.0
 		if float(rec.hurt_t) >= 0.0:
 			rec.hurt_t += dt
@@ -3041,6 +3052,8 @@ func _sync_crowds(dt: float) -> void:
 		elif float(rec.seen_t) >= 0.0:
 			clip = String(rec.get("seen_clip", "notice"))
 			phase = clampf(float(rec.seen_t) / float(rec.get("seen_s", NOTICE_S)), 0.0, 1.0)
+		elif String(rec.get("shows", "")) != "" and crowd.has_clip(String(rec.shows)):      # it warns him, in its own way (WildBestiary)
+			clip = String(rec.shows)
 		elif metres > 0.0015:
 			clip = "run" if kit and float(rec.gait_mps) > RUN_MPS and crowd.has_clip("run") else "walk"
 		elif kit and not bool(rec.awake):
@@ -3100,7 +3113,7 @@ func _sync_crowds(dt: float) -> void:
 		var solid := 1.0 - _ghost(rec, world_base + at, dt)
 		if lord:
 			rec["lies_at"] = Transform3D(basis, at)
-			rec.coat = LordShow.coat(shows, int(rec.coat), bool(rec.get("taken", false)), bool(rec.get("alone", false)))
+			rec.coat = LordShow.coat(shows, LordShow.face(shows, int(rec.coat), int(rec.get("face", 0))), bool(rec.get("taken", false)), bool(rec.get("alone", false)))
 		crowd.add(Transform3D(basis, at), play, int(rec.coat) if kit else int(_crowd_coat.get(key, 0)), Color(Color.WHITE, solid))
 	for sid: String in _crowds:
 		(_crowds[sid] as CreatureCrowd).finish()

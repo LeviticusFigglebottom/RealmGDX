@@ -158,6 +158,39 @@
         "packs follow armies"
       ]
     },
+    "wild_boar": {
+      "archetype": "great_beast",
+      "tone": {
+        "whimsy": 0.5,
+        "dread": 0.3
+      },
+      "tier": 1,
+      "hooks": [],
+      "loot": [],
+      "tells": [
+        "rooted-up turf in long strips",
+        "a smell of musk",
+        "broken fences round turnip fields"
+      ],
+      "marks": [
+        "scar",
+        "torn_ear",
+        "missing_eye"
+      ],
+      "palette": [
+        "boarbristle",
+        "tusk"
+      ],
+      "sim_responses": [
+        "crop_raiders"
+      ],
+      "habitat": {},
+      "lairs": [],
+      "night_only": false,
+      "family": "beast",
+      "doc": "A boar of the open woods. It lives with the herds (data/themes/fantasy/lands/fauna.json) and becomes a foe only when it is cornered or has young; what it is worth is hunting's to say (ForageHunt).",
+      "fielded_by": "fauna"
+    },
     "dire_boar": {
       "archetype": "great_beast",
       "tone": {
@@ -219,6 +252,54 @@
       "night_only": false,
       "new_species": true,
       "family": "beast"
+    },
+    "brown_bear": {
+      "archetype": "great_beast",
+      "tone": {
+        "whimsy": 0.3,
+        "dread": 0.4
+      },
+      "hooks": [
+        {
+          "kind": "enraged_by",
+          "field": "heat",
+          "doc": "fire near its cave makes it charge, not flee"
+        },
+        {
+          "kind": "hibernates",
+          "season": "winter"
+        }
+      ],
+      "extra_behaviours": [
+        "hibernate"
+      ],
+      "loot": [],
+      "tells": [
+        "a log turned over, and nothing left under it",
+        "a tree with its bark rubbed off at a man's height"
+      ],
+      "marks": [
+        "scar",
+        "torn_ear",
+        "missing_eye"
+      ],
+      "palette": [
+        "bearbrown"
+      ],
+      "sim_responses": [
+        "winter_hunger",
+        "spring_waking",
+        "deforestation_displace"
+      ],
+      "family": "beast",
+      "habitat": {},
+      "lairs": [],
+      "night_only": false,
+      "biome_hook_text": [
+        "hibernates in winter; enraged by fire"
+      ],
+      "doc": "A bear of the open woods. It lives with the herds (data/themes/fantasy/lands/fauna.json) and becomes a foe only when it is cornered or has cubs; what it is worth is hunting's to say (ForageHunt).",
+      "fielded_by": "fauna"
     },
     "cave_bear": {
       "archetype": "great_beast",
@@ -7119,6 +7200,70 @@
       "tells": [
         "candle wax in the shape of a face",
         "one voice in three tones, behind a door"
+      ],
+      "marks": [
+        "scar",
+        "torn_ear",
+        "missing_eye"
+      ],
+      "palette": [
+        "bone",
+        "dcloth",
+        "ghostlight",
+        "gold"
+      ],
+      "sim_responses": [],
+      "habitat": {},
+      "lairs": [],
+      "night_only": false,
+      "biome_hook_text": []
+    },
+    "boss_flood_spirit": {
+      "archetype": "elemental",
+      "tone": {
+        "whimsy": 0.1,
+        "dread": 0.8
+      },
+      "family": "spirit",
+      "fielded_by": "dungeons",
+      "doc": "A lord of a hall, one body for one boss (data/dungeons/db/bosses.json `body`, data/creatures/boss_flood_spirit.json). Lives in no land: only a dungeon's plan fields it.",
+      "hooks": [],
+      "loot": [],
+      "tells": [
+        "a tide line on the wall, higher than a man can reach",
+        "one shoe, one oar, one bell, all of them wet"
+      ],
+      "marks": [
+        "scar",
+        "torn_ear",
+        "missing_eye"
+      ],
+      "palette": [
+        "bone",
+        "dcloth",
+        "ghostlight",
+        "gold"
+      ],
+      "sim_responses": [],
+      "habitat": {},
+      "lairs": [],
+      "night_only": false,
+      "biome_hook_text": []
+    },
+    "boss_grey_lady": {
+      "archetype": "haunting",
+      "tone": {
+        "whimsy": 0.1,
+        "dread": 0.8
+      },
+      "family": "spirit",
+      "fielded_by": "dungeons",
+      "doc": "A lord of a hall, one body for one boss (data/dungeons/db/bosses.json `body`, data/creatures/boss_grey_lady.json). Lives in no land: only a dungeon's plan fields it.",
+      "hooks": [],
+      "loot": [],
+      "tells": [
+        "dried flowers laid down in pairs",
+        "a wet hem's trail that goes in, and does not come out"
       ],
       "marks": [
         "scar",

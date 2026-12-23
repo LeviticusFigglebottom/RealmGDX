@@ -12,10 +12,10 @@ def tapir(young=False):
     y0 = 11 * (lg - 1)
     Y = lambda y: y + y0                                              # noqa: E731
     Z = lambda z: z * ln                                              # noqa: E731
-    k.colors.update({"coat": "#40352e", "deep": "#241e1b", "light": "#665648", "ash": "#8d7f70", "points": "#2a2320", "skin": "#4c3d38", "hoof": "#1a1614", "rim": "#cfc6b2", "inner": "#5c4a42", "eye": "#0f0a08", "stripe": "#cbb68f", "maw": "#5e302c"})
+    k.colors.update({"coat": "#40352e", "deep": "#241e1b", "light": "#665648", "ash": "#8d7f70", "points": "#2a2320", "skin": "#4c3d38", "hoof": "#1a1614", "rim": "#cfc6b2", "inner": "#5c4a42", "eye": "#0f0a08", "stripe": "#cbb68f", "maw": "#5e302c", "tongue": "#85544e"})
     if young:
         k.colors.update({"coat": "#5e4632", "deep": "#3a2b20", "light": "#7c6046", "points": "#44342a"})
-    k.mats.update({"leg": {"kind": "coat", "color": "points"}, "mane": {"kind": "hair", "color": "deep"}, "ear": {"kind": "coat", "color": "coat"}, "skin": {"kind": "matte", "color": "skin"}, "hoof": {"kind": "matte", "color": "hoof"}, "maw": {"kind": "matte", "color": "maw"}})
+    k.mats.update({"leg": {"kind": "coat", "color": "points"}, "mane": {"kind": "hair", "color": "deep"}, "ear": {"kind": "coat", "color": "coat"}, "skin": {"kind": "matte", "color": "skin"}, "hoof": {"kind": "matte", "color": "hoof"}, "maw": {"kind": "matte", "color": "maw"}, "tongue": {"kind": "matte", "color": "tongue"}})
     HD = (Y(12.0), Z(8.4) + 4.4)
     T = [(Y(11.6), Z(-11.0)), (Y(10.6), Z(-11.0) - 1.0)]
     k.frame4([(Y(10.3), Z(-7.2)), (Y(10.1), Z(-3.6)), (Y(10.0), 0), (Y(10.2), Z(3.6)), (Y(10.5), Z(6.6))], [(Y(11.0), Z(8.4) + .6), (Y(11.6), Z(8.4) + 2.4)], HD, (-1.1 * hs, .8 * hs), (1.15 * hs, 1.75 * hs, -.2 * hs), T)
@@ -27,8 +27,9 @@ def tapir(young=False):
                              (Y(9.8), Z(4.0), 3.8 * f, 4.6 * f, "rib", {"top": .8}), (Y(10.3), Z(6.8), 3.2 * f, 4.15 * f, "chest", {"top": .76}), (Y(10.8), Z(8.6), 2.4 * f, 3.4 * f, "chest", {"top": .76})], c=1.35)
     k.path("neck", "coat", [(Y(10.6), Z(7.0), 2.9 * f, 4.0 * f, "chest", {"top": .72}), (Y(11.2), Z(8.4) + 1.0, 2.5 * f, 3.4 * f, "neck1", {"top": .66}), (Y(11.7), Z(8.4) + 2.8, 2.1 * h, 2.8 * h, "neck2", {"top": .66}), (HD[0], HD[1] + .2, 1.65 * h, 2.05 * h, "head", {"top": .72})], c=.8, caps=[False, False])
     k.on("head", "coat", "head", None, [(-1.2 * h, .2 * h, 1.35 * h, 1.75 * h), (.2 * h, .4 * h, 1.7 * h, 2.0 * h), (1.8 * h, .15 * h, 1.55 * h, 1.7 * h), (A(3.4) * h, -.35 * h, 1.1 * h, 1.25 * h), (A(4.7) * h, -.75 * h, .82 * h, .86 * h), (A(5.2) * h, -.85 * h, .55 * h, .6 * h)], at=[0, *HD], c=.55 * h, dir=-18)
-    k.on("chin", "coat", "jaw", "head", [(.5 * h, -1.5 * h, 1.1 * h, .55 * h), (A(3.0) * h, -1.65 * h, .8 * h, .4 * h), (A(4.7) * h, -1.72 * h, .5 * h, .26 * h)])
-    k.on("mouth", "maw", "head", "head", [(1.6 * h, -1.22 * h, .8 * h, .12), (A(4.6) * h, -1.45 * h, .5 * h, .1)])
+    k.on("chin", "coat", "jaw", "head", [(.5 * h, -1.5 * h, 1.1 * h, .62 * h), (1.9 * h, -1.68 * h, .95 * h, .60 * h), (2.8 * h, -1.72 * h, .74 * h, .52 * h), (3.25 * h, -1.66 * h, .5 * h, .36 * h)])
+    k.on("mouth", "maw", "head", "head", [(1.6 * h, -1.22 * h, .8 * h, .12), (3.2 * h, -1.32 * h, .5 * h, .1)])
+    k.on("tongue", "tongue", "jaw", "head", [(.8 * h, -1.12 * h, .5 * h, .14 * h), (2.4 * h, -1.16 * h, .46 * h, .13 * h), (2.95 * h, -1.22 * h, .3 * h, .1 * h)])
     k.tube("trunk", "coat", None, [[0, .05 * h, A(3.6) * h, .92 * h, .95 * h], [0, -.25 * h, A(4.8) * h, .78 * h, .76 * h], [0, -.66 * h, A(5.7) * h, .66 * h, .62 * h], [0, -1.12 * h, A(6.2) * h, .60 * h, .52 * h], [0, -1.62 * h, A(6.42) * h, .54 * h, .42 * h]], bones=["head", "trunk0", "trunk0", "trunk1", "trunk1"], on="head")
     k.on("ear_l", "ear", "ear_l", "head", [(-.3 * h, 0, .55 * h, .24 * h), (.7 * h, 0, .72 * h, .22 * h), (1.45 * h, 0, .40 * h, .14 * h)], at=[1.15 * h, 1.7 * h, -.2 * h], dir=98, rot=[0, 0, -24], c=.18 * h)
     k.eye([1.52 * h, .45 * h, 1.6 * h], .20 * h, .20 * h, .14 * h, glint=9)
@@ -99,7 +100,7 @@ def motion(k, young, lg):
         hop = {n: [0, 1.6, 0, 20] for n in ("fore_l", "fore_r", "hind_l", "hind_r")}
         k.clips["play"] = {"cycle_s": 1.7, "keys": [{"t": 0}, {"t": .15, "pose": {"body": [6, 0, 0, 0, -1.4, 0], "neck1": [10, 0, 0], "trunk0": [-20, 0, 0]}}, {"t": .30, "pose": {"body": [-9, 8, 5, 0, 1.6, 0], "neck1": [-10, 16, 0], "head": [-8, 10, 10], "trunk0": [-40, 0, 0], "trunk1": [-30, 0, 0]}, "feet": hop}, {"t": .45, "pose": {"body": [5, 4, 0, 0, -1.2, 0], "neck1": [8, 0, 0]}}, {"t": .64, "pose": {"body": [9, -8, -5, 0, 1.3, 0], "hind": [8, 0, 0], "neck1": [4, -16, 0], "head": [0, -10, -10], "trunk0": [20, 0, 0]}, "feet": hop}, {"t": .80, "pose": {"body": [4, 0, 0, 0, -1.0, 0], "neck1": [8, 0, 0]}}, {"t": 1}]}
     topple(k, {"body": [0, 0, 82, 0, -5, 0], "rib": [2, -2, 0], "chest": [3, -3, 0], "neck1": [6, -11, 0], "neck2": [4, -10, 0], "head": [6, -6, 4], "jaw": [7, 0, 0], "trunk0": [10, -8, 0], "trunk1": [14, -10, 0], "loin": [-3, 0, 0]},
-           {"fore_l": [-.1, .6, 1.4, 30], "fore_r": [.1, .6, .2, 30], "hind_l": [-.1, .6, -.4, 30], "hind_r": [.1, .6, -1.6, 30]}, 1.1 if not young else .75, sink=-2.6)
+           {"fore_l": [-.1, .6, 1.4, 30], "fore_r": [.1, 1.9, .2, 30], "hind_l": [-.1, .6, -.4, 30], "hind_r": [.1, 1.9, -1.6, 30]}, 1.1 if not young else .75, sink=-2.6)
     k.track = {"prints": {"fore": ["...##...", "...##...", ".#.##.#.", "##.##.##", "##.##.##", ".######.", "..####..", "..####.."], "hind": ["...##...", "...##...", "##.##.##", "##.##.##", "##.##.##", ".######.", "..####.."]}, "cell_m": .018 if not young else .009, "stride_m": 1.0 if not young else .45, "gauge_m": .30 if not young else .13,
                "order": "the hind foot over the print of the fore, so that four toes show under three", "doc": "Three blunt toes and a fourth that only the mud remembers; the path under it is as old as the forest and leads to water."}
 

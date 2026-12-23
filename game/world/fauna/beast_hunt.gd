@@ -19,12 +19,18 @@ const BLEEDS_UNDER := 0.6         # of its life: under this it goes on bleeding 
 const BLEED_S := 14.0             # ... all of what it has left in this many seconds
 const WARY_K := 1.0
 const UNAWARE_K := 1.85           # ForageHunt.WEAPON_PROFILES: a clean stalk with the bow
+const NET_M := 0.9                # how wide a casting net falls, when its own data does not say
+const SOW_K := 1.45               # one with young warns from this much further off
+const LEAVE_M := 14.0             # past where it warned, and it is one of its herd again
+const FALL_S := 1.6               # the fight's body lies down in this, then the carcass takes its place
 const LAND_CELLS := 4             # a land of the herd's memory: this many fauna cells (48 m) a side
 
 var view: RegionFaunaView = null
 var herds: WildlifeHerds = null
 var store_fn := Callable()        # () -> ForageHunt (the session's; made when first asked for)
 var day_fn := Callable()          # () -> int
+var wild_fn := Callable()         # () -> WildMonsters, who fields a beast that stands and fights
+var _out := {}                    # herd id -> {b: WildBestiary, i, kind, dead_t, hits}: beasts that left their herd to face him
 var on_kill := Callable()         # (row: Dictionary) -> void, for whoever counts such things
 var _store: ForageHunt = null
 var _hurt := {}                   # beast key -> {hp, max, n, bleeds, slot}
@@ -79,6 +85,17 @@ static func key_of(gid: int, i: int) -> String:
 	return "%d:%d" % [gid, i]
 
 
+## Whether member `i` of a herd is not there to be drawn or met: dead, or facing somebody (its young stay where they are).
+func is_out(gid: int, i: int, kid := false) -> bool:
+	if _out.has(gid) and not kid:
+		return true
+	return _store != null and not _store.fallen.is_empty() and _store.is_fallen(key_of(gid, i), day())
+
+
+func bleeds(gid: int, i: int) -> bool:
+	return not _hurt.is_empty() and bool((_hurt.get(key_of(gid, i), {}) as Dictionary).get("bleeds", false))
+
+
 func is_fallen(key: String) -> bool:
 	return _store != null and _store.is_fallen(key, day())
 
@@ -103,7 +120,7 @@ func beasts_near(a: Vector3, b: Vector3, grow := 3.0) -> Array:
 			for i in mem.size():
 				var m: Dictionary = mem[i]
 				var p := (m["p"] as Vector2) + off
-				if Geometry2D.get_closest_point_to_segment(p, a2, b2).distance_to(p) > grow or is_fallen(key_of(int(g["id"]), i)):
+				if Geometry2D.get_closest_point_to_segment(p, a2, b2).distance_to(p) > grow or is_out(int(g["id"]), i, bool(m.get("kid", false))):
 					continue
 				var s := float(m["s"]) * (0.5 if bool(m.get("kid", false)) else 1.0)
 				out.append({"key": key_of(int(g["id"]), i), "kind": kind, "at": Vector3(p.x, view.stand_y(g, p), p.y), "face": float(m.get("face", m["yaw"])),
@@ -153,6 +170,8 @@ static func _meets(b: Dictionary, from: Vector3, seg: Vector3, n: float) -> Dict
 func register_projectile_hit(info: Dictionary) -> Dictionary:
 	var at: Vector3 = info.get("position", Vector3.ZERO)
 	var tid := String(info.get("target_id", ""))
+	if String(info.get("variant", "")) == "casting_net":
+		return cast_net(at, float(((Throwing.row("casting_net").get("net", {})) as Dictionary).get("spread_m", NET_M)), int(info.get("attacker_slot", 0)))
 	if tid.begins_with("beast:"):
 		for b: Dictionary in beasts_near(at, at, 4.0):
 			if "beast:" + String(b.key) == tid:
@@ -203,11 +222,136 @@ func strike(b: Dictionary, damage: float, dir: Vector3, slot: int, how: String) 
 		h.bleeds = true
 	if down:
 		_fall(b, h)
+	elif b.has("g") and _stands(b) and _face_him(b.g, view.fauna.kinds[String(b.kind)], int(b.i), dealt, slot):
+		_hurt.erase(b.key)                # it does not run from this
+		return {"hit": true, "target_id": "beast:" + String(b.key), "damage": dealt, "defeated": false, "species": String(b.kind), "clean": false}
 	if b.has("g") and view != null:
 		view.startle(b.g, from)
 	elif b.has("w") and herds != null:
 		herds.scare(b.w, from)
 	return {"hit": true, "target_id": "beast:" + String(b.key), "damage": dealt, "defeated": down, "species": String(b.kind), "clean": down and int(h.n) == 1 and not bool(h.fire)}
+
+
+# ------------------------------------------------------------------ the net
+
+## A net comes down at `at`: what is small enough under it is caught, alive; a big one throws it off and is gone.
+func cast_net(at: Vector3, spread: float, slot: int) -> Dictionary:
+	var best := {}
+	var bd := INF
+	for b: Dictionary in beasts_near(at, at, spread + 1.0):
+		var d := Vector2((b.at as Vector3).x - at.x, (b.at as Vector3).z - at.z).length()
+		if d < spread + (b.size as Vector2).x * 0.3 and absf((b.at as Vector3).y - at.y) < 1.5 and d < bd:
+			bd = d
+			best = b
+	if best.is_empty():
+		return {"hit": false, "target_id": "", "damage": 0.0}
+	var res := {"hit": true, "netted": false, "target_id": "beast:" + String(best.key), "damage": 0.0, "species": String(best.kind)}
+	var st := store()
+	if bool(profile(String(best.kind)).get("net", false)) and st != null:
+		var row := {"kind": String(best.kind), "game": String(ForageHunt.GAME_OF_KIND.get(String(best.kind), String(best.kind))), "alive": true,
+			"yaw": float(best.face), "s": float(best.s), "day": day(), "slot": slot, "land": land_of(best.at), "creature": _creature(best)}
+		st.beast_down(String(best.key), best.at, row)
+		if best.has("w") and herds != null:
+			herds.take_away(best.w)
+		res.netted = true
+	if best.has("g") and view != null:
+		view.startle(best.g, Vector2(at.x, at.z))
+	elif best.has("w") and herds != null:
+		herds.scare(best.w, Vector2(at.x, at.z))
+	return res
+
+
+# ------------------------------------------------------------------ those that stand and fight
+
+static func foe_of(kd: Dictionary) -> String:
+	return String((kd.get("life", {}) as Dictionary).get("foe", ""))
+
+
+func _wild() -> WildMonsters:
+	var w: Variant = wild_fn.call() if wild_fn.is_valid() else null
+	return w as WildMonsters if w is WildMonsters and is_instance_valid(w) else null
+
+
+func _stands(b: Dictionary) -> bool:
+	return view != null and foe_of(view.fauna.kinds[String(b.kind)]) != "" and float(b.s) > 0.6 and not _out.has(int((b.g as Dictionary)["id"]))
+
+
+## Asked by the view for a herd of a kind that fights when somebody is `near` metres from it. True: it has gone to face him,
+## and the herd stays where it is.
+func approach(g: Dictionary, kd: Dictionary, near: float) -> bool:
+	if _out.has(int(g["id"])):
+		return true
+	var w := _wild()
+	if w == null or bool(view.herd_state(int(g["id"])).get("moving", false)):
+		return false
+	var rule := w.warning_of(foe_of(kd))
+	if near > float(rule.get("warn_m", 0.0)) * (SOW_K if int(g.get("kids", 0)) > 0 and FaunaLife.young_now(kd) else 1.0) + 2.0:
+		return false
+	for i in (g["m"] as Array).size():
+		if not bool(((g["m"] as Array)[i] as Dictionary).get("kid", false)) and not is_fallen(key_of(int(g["id"]), i)):
+			return _face_him(g, kd, i, 0.0, -1)
+	return false
+
+
+## Member `i` becomes a foe of the open country: the same body on the same spot, with the rules all foes have. `hurt` by
+## `slot` already, it does not warn.
+func _face_him(g: Dictionary, kd: Dictionary, i: int, hurt: float, slot: int) -> bool:
+	var w := _wild()
+	if w == null:
+		return false
+	var m: Dictionary = (g["m"] as Array)[i]
+	var p := (m["p"] as Vector2) + (view.herd_state(int(g["id"])).get("off", Vector2.ZERO) as Vector2)
+	var b := w.raise_at(foe_of(kd), 1, Vector3(p.x, view.stand_y(g, p), p.y), int(g["id"]) * 64 + i + 1)
+	if b == null or b.occupants.is_empty():
+		return false
+	if int(g.get("kids", 0)) > 0 and FaunaLife.young_now(kd) and not b.warn.is_empty():
+		b.warn = b.warn.duplicate()
+		b.warn["warn_m"] = float(b.warn["warn_m"]) * SOW_K
+		b.warn["patience_s"] = float(b.warn["patience_s"]) * 0.6
+	b.stand_as(Vector3(p.x, view.stand_y(g, p), p.y), float(m.get("face", m["yaw"])), float(m["s"]))
+	_out[int(g["id"])] = {"b": b, "g": g, "i": i, "kind": String(g["kind"]), "dead_t": 0.0, "hits": 0}
+	b.combat_hit.connect(func(_h: Dictionary) -> void:
+		if _out.has(int(g["id"])):
+			_out[int(g["id"])].hits += 1)
+	if hurt > 0.0:
+		b.hurt_before(hurt, slot)
+		_out[int(g["id"])].hits = 1
+	return true
+
+
+## Those out of their herds: back again when nobody is near, or dead and then a carcass like any other.
+func _tick_out(dt: float) -> void:
+	for gid: int in _out.keys():
+		var o: Dictionary = _out[gid]
+		if not is_instance_valid(o.b):
+			_out.erase(gid)               # its lair was let go: nobody is near
+			continue
+		var b := o.b as WildBestiary
+		var rec: Dictionary = b.occupants[0]
+		if not bool(rec.alive):
+			o.dead_t = float(o.dead_t) + dt
+			if float(o.dead_t) < FALL_S:
+				continue
+			var st := store()
+			if st != null:
+				var at := b.cell_to_world(rec.cell)
+				var life := float(profile(String(o.kind)).hp)
+				var row := {"kind": String(o.kind), "game": String(ForageHunt.GAME_OF_KIND.get(String(o.kind), String(o.kind))), "yaw": float(rec.yaw), "day": day(),
+					"wounds": maxi(1, int(o.hits) - int(life / 30.0)), "creature": String(rec.figure), "s": float(rec.size_k), "slot": maxi(0, int(rec.hurt_by_slot)), "land": land_of(at)}
+				row["id"] = st.beast_down(key_of(gid, int(o.i)), at, row)
+				(st.down[int(row.id)] as Dictionary)["seen"] = true
+				if on_kill.is_valid():
+					on_kill.call(row)
+			_let_go(gid, b)
+		elif b.mood == "" and b.lone_s > 1.0:
+			_let_go(gid, b)
+
+
+func _let_go(gid: int, b: WildBestiary) -> void:
+	_out.erase(gid)
+	var w := _wild()
+	if w != null:
+		w.send_away(b)
 
 
 ## The wounded lose what they have left, a share a second, wherever the herd has run to. Called with the frame's time.
@@ -218,6 +362,8 @@ func tick(dt: float) -> void:
 		if store(false) != null and _tidy_day != day():
 			_tidy_day = day()
 			_store.tidy(_tidy_day)
+	if not _out.is_empty():
+		_tick_out(dt)
 	if _hurt.is_empty():
 		return
 	for key: String in _hurt.keys():
@@ -333,12 +479,14 @@ func draw_fallen(pts: Array[Vector3], dt: float) -> void:
 				cr.advance(play, "dead", 60.0, 0.0, 0.0)          # it lay there already
 			r["seen"] = true
 		var b := Basis(Vector3.UP, float(r.yaw))
-		if cr.has_clip("dead"):
+		if bool(r.get("alive", false)):                           # under the net: it keeps low and watches
+			cr.advance(play, "sit" if cr.has_clip("sit") else ("alert" if cr.has_clip("alert") else "stand"), dt, 0.0, 0.1)
+		elif cr.has_clip("dead"):
 			cr.advance(play, "dead", dt, 0.0, 0.1)
 		else:                                                     # a bird of the older sort: on its side
 			cr.advance(play, "perch" if cr.has_clip("perch") else "stand", 0.0, 0.0, 0.0)
 			b = b * Basis(Vector3.BACK, PI * 0.5)
-		cr.add(Transform3D(b.scaled(Vector3.ONE * float(r.s)), at + (Vector3(0.0, 0.08, 0.0) if not cr.has_clip("dead") else Vector3.ZERO)), play, 0,
+		cr.add(Transform3D(b.scaled(Vector3.ONE * float(r.s)), at + (Vector3(0.0, 0.08, 0.0) if not cr.has_clip("dead") and not bool(r.get("alive", false)) else Vector3.ZERO)), play, 0,
 			Color(0.72, 0.6, 0.56) if bool(r.dressed) else Color.WHITE)
 
 
@@ -351,7 +499,7 @@ func candidates(pos: Vector3) -> Array:
 		var r: Dictionary = _store.down[id]
 		var at: Vector3 = r.pos
 		if not bool(r.dressed) and absf(at.y - pos.y) < 2.5 and Vector2(at.x - pos.x, at.z - pos.z).length() < DRESS_M:
-			out.append({"id": "beast:%d" % id, "kind": "beast_down", "ref": id, "name": name_of(String(r.kind)), "pos": Vector3(at.x, pos.y, at.z), "reach": DRESS_M, "fixed": true})
+			out.append({"id": "beast:%d" % id, "kind": "beast_down", "ref": id, "name": name_of(String(r.kind)), "alive": bool(r.get("alive", false)), "pos": Vector3(at.x, pos.y, at.z), "reach": DRESS_M, "fixed": true})
 	return out
 
 
@@ -376,6 +524,8 @@ func dress(id: int, slot: int, session: ValleySession, pos: Vector3) -> Dictiona
 	if session != null:
 		bag.take_purse(slot)
 	var text := "You dress the %s: %s." % [name_of(String(res.kind)), ", ".join(words)]
+	if bool(res.get("alive", false)):
+		text = "You take the %s out of the net, alive." % name_of(String(res.kind))
 	if String(res.hide) == "torn":
 		text += " The hide is cut to pieces."
 	elif String(res.hide) == "burnt":

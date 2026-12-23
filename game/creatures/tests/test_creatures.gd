@@ -16,6 +16,7 @@ extends SceneTree
 ## Run: godot --headless --path game --script res://creatures/tests/test_creatures.gd
 
 const S := 1.0 / 16.0
+const OFF_GROUND := [&"swim", &"dive", &"climb", &"cling", &"takeoff", &"swing", &"hang"]      # in the water, on a trunk, under a branch
 const FLOOR_M := 0.035            # what may press into the turf: a belly, a rooting snout, a grazing muzzle
 
 var _passed := 0
@@ -197,7 +198,12 @@ func _plant(id: String, m: CreatureMotion) -> void:
 				m.solve()
 				var p := m.sole_at(li)
 				sunk = maxf(sunk, -p.y)
-				var want := (m.legs[li].rest + m.foot[li]) * S * m.size
+				var l := m.legs[li]
+				var to := l.rest + m.foot[li]
+				if m.attach > 0.0:                      # a foot that hangs is sent to a place on the body (_solve_leg)
+					var px := m.xf[l.parent] if l.parent >= 0 else Transform3D.IDENTITY
+					to = to.lerp(px * (l.hip + (l.rest - m._rest_hip(l)) + m.foot[li]), m.attach)
+				var want := to * S * m.size
 				short = maxf(short, p.distance_to(want))
 				var s := fposmod(ph - c.contact[li], 1.0)
 				if s < c.duty * 0.94:
@@ -205,7 +211,8 @@ func _plant(id: String, m: CreatureMotion) -> void:
 					lo = minf(lo, along)
 					hi = maxf(hi, along)
 			worst = maxf(worst, hi - lo)
-		_ok("PLANT", "%s %s: a planted foot does not slide" % [id, c.name], worst < 0.02, "slides %.1f mm in a %.2f m stance, sinks %.1f mm" % [worst * 1000.0, c.stride * c.duty, sunk * 1000.0])
+		if not OFF_GROUND.has(c.name):
+			_ok("PLANT", "%s %s: a planted foot does not slide" % [id, c.name], worst < 0.02, "slides %.1f mm in a %.2f m stance, sinks %.1f mm" % [worst * 1000.0, c.stride * c.duty, sunk * 1000.0])
 		_ok("REACH", "%s %s: every foot gets where it is sent" % [id, c.name], short < 0.03, "short by %.1f mm" % (short * 1000.0))
 
 
@@ -248,7 +255,7 @@ func _floor(id: String, spec: Dictionary, m: CreatureMotion) -> void:
 	var from := 12 if bool(spec.get("hovers", false)) else 6      # one that flew has till its end to come down
 	var hangs := ""
 	for c in m.clip_list:
-		if c.name in [&"fly", &"glide", &"swim", &"dive", &"climb", &"cling", &"takeoff"] or (sinks and c.name == "dead"):      # in the air, in the water, on a trunk
+		if c.name in ([&"fly", &"glide"] + OFF_GROUND) or (sinks and c.name == "dead"):      # in the air, in the water, on a trunk
 			continue
 		var lo := INF
 		var at := 0

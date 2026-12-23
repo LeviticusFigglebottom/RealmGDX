@@ -255,10 +255,10 @@ def topple(k, down, limp, seconds, kneel=None, sink=-1.5):
     kneel = kneel or {"body": [4, 0, 12, 0, sink, 0], "neck1": [16, 0, 0], "head": [8, 0, 0]}
     jolt = dict(down, body=[b[0], b[1], b[2] - 5, *b[3:]])
     k.once("dead", [(0,), (.30, kneel), (.62, down, limp), (.73, jolt, limp), (.86, down, limp), (1, down, limp)], seconds)
-    k.clips["dead"]["keys"][1]["attach"] = .5
     for q in k.clips["dead"]["keys"][2:]:
         q["attach"] = 1
         q["lies"] = True
+    k.clips["dead"]["_down"] = 2                                      # from this key on it lies: settle() lifts none of them
     k.lies.append("dead")
 
 
@@ -308,8 +308,26 @@ def clear_tail(k, clips=None, to=-.004):
                     pose[bones[j + 1]] = [r(o[0] - sg * turned, 2)] + o[1:]
 
 
+def reach(mo, name, n=48):
+    """How far, m, a foot stays from where the clip sends it, at worst. `attach` counts as in the game (creature_motion.gd, the
+    legs): a foot that hangs is sent to a point of its body, not to one of the ground."""
+    import pymodel as pm
+    np = pm.np
+    out = (0.0, "", 0.0)
+    for i in range(n):
+        M = mo.pose(name, i / n) / mo.size
+        _r, _o, foot, _p, att = mo._gather(name, i / n)
+        for j, q in enumerate(mo.legs):
+            x, P = M[q["ids"][-1]], M[q["p"]]
+            hang = P[:, 3] * 16 + P[:, :3] @ (q["hip"] + q["sole"] + sum(q["segs"]) + foot[j])
+            want = (q["rest"] + foot[j]) * (1 - att) + hang * att
+            d = float(np.linalg.norm(x[:, 3] * 16 + x[:, :3] @ q["sole"] - want)) / 16 * mo.size
+            out = max(out, (d, q["name"], i / n))
+    return out
+
+
 def measure(spec, loose=()):
-    """[(clip, what is wrong)] by the rules of test_creatures: PLANT, REACH, FLOOR."""
+    """[(clip, what is wrong)] by the rules of test_creatures: PLANT, REACH, FLOOR (and the end of a fall)."""
     import pymodel as pm
     np = pm.np
     mo = pm.Motion(spec)
@@ -319,6 +337,10 @@ def measure(spec, loose=()):
     bad, note = [], {}
     for name, c in spec["clips"].items():
         lg = c.get("legs")
+        if lg and c.get("stride") and c.get("attach"):
+            d, leg, ph = reach(mo, name)
+            if d > REACH_M:
+                bad.append((name, "%s falls %.0f mm short at %.2f" % (leg, d * 1000, ph)))
         if lg and c.get("stride") and not c.get("attach"):
             worst = short = 0.0
             for j, q in enumerate(mo.legs):
@@ -340,6 +362,13 @@ def measure(spec, loose=()):
         if name in loose:
             continue
         lo, lg_lo, hi = 9.0, 9.0, 0.0
+        if name == "dead":                                            # from half way on something of it bears on the ground
+            for i in range(12, 25):
+                M = mo.pose(name, i / 24)[bone]
+                up = float((np.einsum("nj,nj->n", M[:, 1, :3], m["v"]) + M[:, 1, 3]).min())
+                if up > max(.06, .05 * spec["stature"]["height"]):
+                    bad.append((name, "hangs %.0f mm up at %.2f" % (up * 1000, i / 24)))
+                    break
         for i in range(13):
             M = mo.pose(name, i / 12)[bone]
             y = np.einsum("nj,nj->n", M[:, 1, :3], m["v"]) + M[:, 1, 3]
@@ -431,6 +460,7 @@ def settle(spec, loose=()):
                 g["tuck"], g["lift"], c["pose"]["body"] = tk, lf, by
             continue
         ks = c.get("keys")
+        down = c.pop("_down", 99)
         if ks:
             for q in ks:
                 if q.get("attach", c.get("attach", 0)) < .5:
@@ -467,6 +497,9 @@ def settle(spec, loose=()):
                 d = (-low - lim * .9) * unit
                 if ks:
                     j = max([0] + [j for j in range(len(ks) - 1) if ks[j]["t"] <= ph])
+                    if j < down <= j + 1:                             # what digs on the way down is the legs giving too soon
+                        todo[j] = max(todo.get(j, 0), d)
+                        continue
                     for q in {j, min(j + 1, len(ks) - 1)}:
                         if abs(ks[q]["t"] - ph) < .75 * max(.02, ks[min(j + 1, len(ks) - 1)]["t"] - ks[j]["t"]):
                             todo[q] = max(todo.get(q, 0), d)

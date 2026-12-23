@@ -286,6 +286,7 @@ func _raise(id: int, pl: Dictionary) -> bool:
 			rec.alive = false
 			rec.corpse_t = CORPSE_GONE_S
 			rec.loot_rolled = true
+	b.warn = (_doc.get("warns", {}) as Dictionary).get(b.species, {}) as Dictionary
 	lairs[id] = b
 	return true
 
@@ -307,6 +308,13 @@ func raise_at(species: String, n: int, at: Vector3, key := 0) -> WildBestiary:
 	if not _raise(id, {"species": species, "lair": "road", "at": Vector2(at.x, at.z), "n": clampi(n, 1, 8), "size": String(res.get("size", "medium")), "night_only": false, "id": id}):
 		return null
 	return lairs[id] as WildBestiary
+
+
+## How a species warns before it fights (monsters/wilds.json `warns`), {} for one that does not.
+func warning_of(species: String) -> Dictionary:
+	if _doc.is_empty():
+		_doc = DataRoot.load_json("monsters/wilds.json") as Dictionary
+	return (_doc.get("warns", {}) as Dictionary).get(species, {}) as Dictionary
 
 
 func send_away(b: WildBestiary) -> void:

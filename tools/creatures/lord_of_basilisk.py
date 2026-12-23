@@ -413,6 +413,31 @@ def _clips(k):
     k.once("dead", [(0, s0, f0), (1, {"body": [0, 0, 8, 0, -6, 0]}, f0)], 1.4)
 
 
+def _in_reach(mo, pose, feet_, part=.994):
+    """No foot is asked for more than its leg has: else the whole body is dragged down after it."""
+    mo.spec["clips"]["_"] = {"keys": [{"t": t, "pose": pose, "feet": feet_, "attach": 0} for t in (0, 1)]}
+    rot, off, foot, pit, _ = mo._gather("_", 0)
+    X = {}
+    for i in range(len(mo.bones)):
+        if i not in mo.legb:
+            R, o, p = pm.euler(rot[i]), mo.loc[i] + off[i], mo.par[i]
+            X[i] = (X[p][0] @ R, X[p][1] + X[p][0] @ o) if p >= 0 else (R, o)
+    for j, q in enumerate(mo.legs):
+        R, o = X[q["p"]]
+        h = o + R @ q["hip"]
+        fix = q["rest"] - pm.rot_axis(q["axis"], pit[j]) @ q["sole"]
+        to, most = fix + foot[j] - h, q["dist"][0] * part
+        if np.linalg.norm(to) <= most:
+            continue
+        if foot[j][1] > .5 or abs(to[1]) > most * .98:             # in the air: nearer altogether
+            to = to * most / np.linalg.norm(to)
+        else:
+            flat_ = np.array([to[0], 0, to[2]])
+            to = np.array([0, to[1], 0]) + flat_ / np.linalg.norm(flat_) * math.sqrt(most ** 2 - to[1] ** 2)
+        f = list(feet_.get(q["name"], [])) + [0] * 4
+        feet_[q["name"]] = [r(v, 2) for v in to + h - fix] + [f[3]]
+
+
 def _settle(k):
     """Every moment held to the ground: no foot is asked for more than its leg has, no belly or chin or tail is in the floor, and a
     tail that is no weapon just then lies on it, joint by joint."""
@@ -427,33 +452,10 @@ def _settle(k):
     def low(M, w):
         return float((np.einsum("nj,nj->n", M[g.b[w]][:, 1, :3], g.v[w]) + M[g.b[w]][:, 1, 3]).min()) * 16
 
-    def in_reach(pose, feet_):
-        P.M(pose, feet_)
-        rot, off, foot, pit, _ = mo._gather("_", 0)
-        X = {}
-        for i in range(len(mo.bones)):
-            if i not in mo.legb:
-                R, o, p = pm.euler(rot[i]), mo.loc[i] + off[i], mo.par[i]
-                X[i] = (X[p][0] @ R, X[p][1] + X[p][0] @ o) if p >= 0 else (R, o)
-        for j, q in enumerate(mo.legs):
-            R, o = X[q["p"]]
-            h = o + R @ q["hip"]
-            fix = q["rest"] - pm.rot_axis(q["axis"], pit[j]) @ q["sole"]
-            to, most = fix + foot[j] - h, q["dist"][0] * .994
-            if np.linalg.norm(to) <= most:
-                continue
-            if foot[j][1] > .5 or abs(to[1]) > most * .98:             # in the air: nearer altogether
-                to = to * most / np.linalg.norm(to)
-            else:
-                flat_ = np.array([to[0], 0, to[2]])
-                to = np.array([0, to[1], 0]) + flat_ / np.linalg.norm(flat_) * math.sqrt(most ** 2 - to[1] ** 2)
-            f = list(feet_.get(q["name"], [])) + [0] * 4
-            feet_[q["name"]] = [r(v, 2) for v in to + h - fix] + [f[3]]
-
     def mend(name, q, t):
         pose, feet_ = q.setdefault("pose", {}), q.setdefault("feet", {})
         for _ in range(4):
-            in_reach(pose, feet_)
+            _in_reach(mo, pose, feet_)
             y = low(P.M(pose, feet_), firm)
             if y > -.15:
                 break
@@ -546,7 +548,9 @@ def _flat_down(clip, A):
             if b in pose:
                 pose[b][1], pose[b][2] = r(pose[b][1] * y, 2), r(pose[b][2] * z, 2)
         pose["body"] = (list(pose["body"]) + [0] * 6)[:6]
-        pose["body"][4] = r(pose["body"][4] - (low(q, "body") - max(was, -.01)) * 16 / A.size, 2)
+        for _ in range(4):
+            _in_reach(A.mo, pose, q["feet"], .985)
+            pose["body"][4] = r(pose["body"][4] - (low(q, "body") - max(was, .03)) * 16 / A.size, 2)          # the game rounds the belly out some 5 cm lower than these corners
         for _ in range(40):                                            # the neck gives until head and chin lie on the floor and not in it
             if low(q, "neck1", "neck2", "head", "jaw") > -.02:
                 break

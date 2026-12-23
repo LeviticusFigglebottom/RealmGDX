@@ -42,6 +42,12 @@ static func stroke(spec: Dictionary, tell: String, turns_s: float, clip: String,
 	return [clip, phase]
 
 
+## The coat for the `n`th phase of his fight (0, 1, 2), for a body that has coats `second` and `third`.
+static func face(spec: Dictionary, now: int, n: int) -> int:
+	var i := (spec.get("coats", {}) as Dictionary).keys().find(["", "second", "third"][clampi(n, 0, 2)])
+	return i if n > 0 and i >= 0 else now
+
+
 ## The coat of a lord's body: whole, without what was taken from it, or only that.
 static func coat(spec: Dictionary, now: int, taken: bool, alone: bool) -> int:
 	if not taken and not alone:

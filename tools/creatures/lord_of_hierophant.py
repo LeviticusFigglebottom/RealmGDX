@@ -12,7 +12,7 @@ H = 38.0
 FIRST, SECOND, THIRD = 120, 240, 0                                   # how far the mask is turned when that face looks ahead
 MASK_JOINTS = ("mask", "lids", "wick_mask")
 HOME = (FIRST, SECOND, 360)                                          # the face each of the three masks wears, and how far its lids stand open there
-LIDS = (0, 0, .2)
+LIDS = (0, 0, .38)
 STAFF, BACK = 41.5, .395                                              # how long, and how much of it stands under the fist
 
 
@@ -440,7 +440,7 @@ def _clips(k):
     shut = {"pose": mix({"body": [0, 0, 0, 0, .3, 0], "chest": [0, 0, 0], "head": [6, 0, 0]}, flat_), "feet": {"leg_l": [-.2, 0, .3], "leg_r": [.2, 0, -.2]}, "R": (-5.6, L_REACH + 1.4, 8.4), "blade": ((.01, .999, .03), (0, -.03, .999))}
     look = {"pose": mix({"body": [5, 0, 0, 0, -.6, 1.6], "spine": [6, 0, 0], "chest": [10, 0, 0], "neck": [10, 0, 0], "head": [-28, 0, 0], "sway_halo": [-10, 0, 0, 0, 1.6, 0]}, fist("l", -.05)), "feet": {"leg_l": [.3, 0, .8], "leg_r": [-.3, 0, -.6]}, "R": (-10.6, L_REACH + 1.5, 7.5), "blade": ((-.06, .995, .06), (0, -.06, .998)), "L": (9.5, 23.0, 9.0), "palm": ((-.98, .1, .2), (.1, .99, 0)), "mask": 360, "open": 1}
     look1 = more(look, {"body": [2, 0, 0, 0, 0, .6], "neck": [5, 0, 0], "head": [-6, 0, 0]})
-    P.once("gaze", [s0, dict(on_mask(shut, 24), t=.16, open=0), dict(on_mask(shut, 24), t=.24, open=0), dict(on_mask(shut, 100), t=.50, mask=360, open=0), dict(on_mask(shut, 100), t=.60, mask=360, open=0), dict(look, t=.72), dict(look1, t=.84), dict(look1, t=.88), dict(on_mask(more(stand, {}), 74), t=.94, mask=360, open=.2), dict(on_mask(more(stand, {}), 56), t=1, mask=back)], 2.7)
+    P.once("gaze", [s0, dict(on_mask(shut, 24), t=.16, open=0), dict(on_mask(shut, 24), t=.24, open=0), dict(on_mask(shut, 100), t=.50, mask=360, open=0), dict(on_mask(shut, 100), t=.60, mask=360, open=0), dict(look, t=.72), dict(look1, t=.84), dict(look1, t=.86), dict(on_mask(more(stand, {}), 84), t=.91, mask=(378, 342, 360), open=(.3, .3, .38)), dict(on_mask(more(stand, {}), 70), t=.955, mask=(430, 290, 360), open=(0, 0, .38)), dict(on_mask(more(stand, {}), 56), t=1, mask=back)], 2.7)
     # the plain one: the staff drawn back along him, and thrust
     cock = on_staff({"pose": {"body": [-1, -24, 0, 0, -.8, -1.4], "chest": [0, -20, 0], "head": [-2, 42, 0]}, "feet": {"leg_l": [.3, 0, 2.6], "leg_r": [-.4, 0, -2.6]}, "R": (-7.5, 22.5, -5.0), "blade": ((.14, -.03, .99), (0, -.99, -.03))}, 11.0)
     jab = on_staff({"pose": {"body": [9, -8, 0, 0, -2.0, 3.4], "chest": [10, -6, 0], "head": [-16, 14, 0]}, "feet": {"leg_l": [.4, 0, 5.6], "leg_r": [-.4, 0, -1.6]}, "R": (-4.4, 21.0, 11.0), "blade": ((.07, -.05, .996), (0, -.996, -.05))}, 6.5)
@@ -494,9 +494,9 @@ def _pooled(k, P):
             tip, roll = p["body"][0], p["body"][2]
             s = 0.0
             for _ in range(5):
-                p["sway"] = [r(-tip * .9 + 8), 0, r(-roll * .9), 0, r(s * .38, 2), -1.6]
-                p["sway1"] = [6, 0, 0, 0, r(s * .36, 2), -1.5]
-                p["sway2"] = [10, 0, 0, 0, r(s * .26, 2), -1.3]
+                p["sway"] = [r(-tip * .9 + 8), 0, r(-roll * .9), 0, r(s * .54, 2), -1.2]
+                p["sway1"] = [6, 0, 0, 0, r(s * .36, 2), -3.2]
+                p["sway2"] = [10, 0, 0, 0, r(s * .10, 2), -1.5]
                 M = P.M(p, q.get("feet"), q.get("attach", 0))
                 low = float((np.einsum("nj,nj->n", M[b][:, 1, :3], v) + M[b][:, 1, 3]).min()) * 16
                 s += -low - .15

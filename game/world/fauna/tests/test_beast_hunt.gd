@@ -206,6 +206,8 @@ func _world() -> void:
 		if hunt.keeps_away({"c": c, "u": i3 / 200.0}):
 			thin += 1
 	_ok(thin == 0 and hunt.fear(c) == 1.0, "and come back when it has been quiet")
+	await _faces_him(view, hunt, fh, fauna, d)
+	_net(view, hunt, fh, fauna, d)
 	# 7 the cost
 	fh.tidy(80)
 	hunt._hurt.clear()
@@ -223,6 +225,116 @@ func _world() -> void:
 	vw.queue_free()
 	for f4 in 10:
 		await process_frame
+
+
+class FlatWorld extends Node3D:
+	var region: Variant = null
+	var d: RegionDesign = null
+	func ground_y_at(x: float, z: float) -> float:
+		return d.sample_height(x, z)
+	func is_walkable(_p: Vector3) -> bool:
+		return true
+
+
+static func _one(fauna: RegionFauna, d: RegionDesign, kinds: Array, kids := 0) -> Dictionary:
+	var c0 := fauna.cell_at(-d.half, -d.half)
+	var c1 := fauna.cell_at(d.half, d.half)
+	for cz in range(c0.y, c1.y + 1):
+		for cx in range(c0.x, c1.x + 1):
+			for g: Dictionary in fauna.cell_plan(Vector2i(cx, cz)):
+				if String(g["cls"]) == "ground" and String(g["kind"]) in kinds and fauna.group_shows(g, "day", "clear") and int(g.get("kids", 0)) >= kids:
+					return g
+	return {}
+
+
+## 8 a bear does not run: it goes to face him in the same place, its herd shows one fewer, he backs off and it is one of the
+## herd again; killed in the fight it lies there to be dressed.
+func _faces_him(view: RegionFaunaView, hunt: BeastHunt, fh: ForageHunt, fauna: RegionFauna, d: RegionDesign) -> void:
+	var g := _one(fauna, d, ["brown_bear"])
+	_ok(not g.is_empty(), "a bear lives in this land")
+	if g.is_empty():
+		return
+	var w := FlatWorld.new()
+	w.d = d
+	root.add_child(w)
+	var wild := WildMonsters.new()
+	root.add_child(wild)
+	wild.setup(w, {"visuals": false})
+	hunt.wild_fn = func() -> Object: return wild
+	var hero := RigActor.new()
+	root.add_child(hero)
+	var c: Vector2 = g["c"]
+	var gid := int(g["id"])
+	var go := func(secs: float, off: float) -> void:
+		var at := Vector3(c.x + off, d.sample_height(c.x + off, c.y), c.y)
+		hero.global_position = at
+		for i in int(secs * 30.0):
+			view.tick(1.0 / 30.0, [{"pos": at, "gait": "walk"}])
+			for b: WildBestiary in wild.all():
+				b.tick_combat(1.0 / 30.0, [{"slot": 0, "actor": hero, "untouchable": false, "gait": "walk"}], false)
+	go.call(1.0, 60.0)
+	_ok(hunt._out.is_empty() and wild.all().is_empty(), "from sixty metres it is a bear of the woods")
+	go.call(1.0, 14.0)
+	_ok(hunt._out.has(gid) and wild.all().size() == 1, "at fourteen it turns to him")
+	if not hunt._out.has(gid):
+		return
+	var b := hunt._out[gid].b as WildBestiary
+	var rec: Dictionary = b.occupants[0]
+	var off0: Vector2 = view.herd_state(gid).get("off", Vector2.ZERO)
+	var was: Vector2 = (g["m"][int(hunt._out[gid].i)]["p"] as Vector2) + off0
+	var now := b.cell_to_world(rec.cell)
+	_ok(Vector2(now.x, now.z).distance_to(was) < 0.5 and String(rec.figure) == "brown_bear" and b.mood == "warn", "the same body on the same spot, and it warns (%.2f m, %s)" % [Vector2(now.x, now.z).distance_to(was), b.mood])
+	_ok(hunt.is_out(gid, 0) and hunt.beasts_near(now, now, 2.0).is_empty(), "there are not two of it")
+	go.call(6.0, 60.0)
+	_ok(hunt._out.is_empty() and wild.all().is_empty() and not hunt.is_out(gid, 0), "he goes, and it is one of its own again")
+	go.call(1.0, 14.0)
+	if not hunt._out.has(gid):
+		_ok(false, "it turns to him again")
+		return
+	b = hunt._out[gid].b as WildBestiary
+	var before := fh.down.size()
+	var hits := 0
+	while bool(b.occupants[0].alive) and hits < 40:
+		b._damage_occupant(b.occupants[0], 30.0, "slash", 0, Vector3.RIGHT, 0, "melee")
+		hits += 1
+	_ok(hits > 2 and b.mood != "", "it takes %d blows" % hits)
+	go.call(3.0, 14.0)
+	_ok(fh.down.size() == before + 1 and String(fh.down.values()[-1].kind) == "brown_bear" and hunt._out.is_empty() and wild.all().is_empty(), "dead, it lies there as any hunted beast does")
+	_ok(hunt.is_out(gid, 0), "and is gone from the land")
+	hunt.wild_fn = Callable()
+	hero.queue_free()
+	wild.teardown()
+	wild.queue_free()
+	w.queue_free()
+	await process_frame
+
+
+## 9 the net: a small one is caught alive and taken along, a deer throws it off, a net beside them catches nothing.
+func _net(view: RegionFaunaView, hunt: BeastHunt, fh: ForageHunt, fauna: RegionFauna, d: RegionDesign) -> void:
+	for kinds: Array in [["hare", "rabbit", "squirrel", "gamebird"], ["deer", "red_deer"]]:
+		var g := _one(fauna, d, kinds)
+		if g.is_empty():
+			_ok(false, "%s in this land" % [kinds])
+			continue
+		var c: Vector2 = g["c"]
+		for i in 20:
+			view.tick(1.0 / 30.0, [{"pos": Vector3(c.x + 50.0, 0.0, c.y), "gait": "sneak"}])
+		var got := hunt.beasts_near(Vector3(c.x, 0, c.y), Vector3(c.x, 0, c.y), 3.0)
+		if got.is_empty():
+			_ok(false, "%s near" % [kinds])
+			continue
+		var b: Dictionary = got[0]
+		var small := kinds.has("hare")
+		var n := fh.down.size()
+		var miss := hunt.register_projectile_hit({"position": (b.at as Vector3) + Vector3(0, 0, 25), "variant": "casting_net"})
+		_ok(not bool(miss.hit) and fh.down.size() == n, "a net that comes down beside them catches nothing")
+		var r := hunt.register_projectile_hit({"position": b.at, "variant": "casting_net"})
+		_ok(bool(r.hit) and bool(r.netted) == small and fh.down.size() == n + int(small), "%s: %s" % [b.kind, "caught" if small else "throws it off"])
+		if small and bool(r.netted):
+			var id: int = fh.down.keys()[-1]
+			_ok(bool(ForageHunt.from_dict(JSON.parse_string(JSON.stringify(fh.to_dict())), SgData.new()).kernel.down[id].alive), "alive, in the save too")
+			var t := hunt.dress(id, 0, null, b.at)
+			_ok(bool(t.ok) and String((t.drops as Array)[0].item_id) == "live.catch" and not fh.down.has(id), "taken along: %s" % t.text)
 
 
 ## The first herd of three deer or more that shows by day.

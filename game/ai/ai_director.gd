@@ -140,7 +140,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		rf.setup(des as RegionDesign, rlook as RegionBiomeLook, world_seed)
 		region_fauna = RegionFaunaView.new()
 		add_child(region_fauna)
-		region_fauna.setup(rf, {"visuals": visuals, "ground_fn": Callable(world, &"ground_y_at"),
+		region_fauna.setup(rf, {"visuals": visuals, "soil_fn": _soil_for_prints, "ground_fn": Callable(world, &"ground_y_at"),
 			"hour_fn": func() -> float: return clock.hour_f() if clock != null else 12.0, "weather_fn": _fauna_weather})
 	if bool(opts.get("ai_residents", true)):
 		residents = ValleyResidents.new()
@@ -168,6 +168,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		hunt = BeastHunt.new()
 		add_child(hunt)
 		var h_ses: Variant = valley.get(&"session") if valley != null else null
+		hunt.wild_fn = func() -> Object: return wild if wild != null and is_instance_valid(wild) else null
 		hunt.setup(region_fauna, wildlife, BeastHunt.store_of.bind(h_ses), func() -> int: return clock.day() if clock != null else 0)
 	if des is RegionDesign and wildlife != null and bool(opts.get("ai_monsters", true)):
 		var m_opts := common.duplicate()
@@ -198,6 +199,29 @@ var _season_wait := 0.0
 
 
 ## The weather the region fauna shows in: the live sim's state and wind (one sim per world today).
+## What a beast's foot leaves at (x, z), and the colour the ground is drawn in there: [BeastTracks.On, Color].
+func _soil_for_prints(x: float, z: float) -> Array:
+	var vw := world as ValleyWorld
+	if vw == null or vw.region == null or vw.region.look == null:
+		return [BeastTracks.On.NONE, Color.WHITE]
+	var mat := vw.ground_mat_at(x, z)
+	var y := vw.ground_y_at(x, z)
+	var look := vw.region.look
+	var on := BeastTracks.On.NONE
+	if look.has_method(&"snow_at") and float(look.call(&"snow_at", x, y, z, mat * 4)) > 0.5:
+		on = BeastTracks.On.SNOW
+	elif mat == VoxelTerrainField.Mat.MUD or mat == VoxelTerrainField.Mat.SILT:
+		on = BeastTracks.On.MUD
+	elif mat == VoxelTerrainField.Mat.SAND:
+		on = BeastTracks.On.SAND
+	elif mat in [VoxelTerrainField.Mat.DIRT, VoxelTerrainField.Mat.SOIL, VoxelTerrainField.Mat.RUT] and String(_fauna_weather().get("state", "")) in ["rain", "storm"]:
+		on = BeastTracks.On.MUD
+	if on == BeastTracks.On.NONE:
+		return [on, Color.WHITE]
+	var c := look.ground_colour(x, y, z, mat * 4 + 1)
+	return [on, Color(c.r * VoxelOverworld.ALBEDO_GAIN, c.g * VoxelOverworld.ALBEDO_GAIN, c.b * VoxelOverworld.ALBEDO_GAIN)]
+
+
 func _fauna_weather() -> Dictionary:
 	var ses: Variant = valley.get(&"session") if valley != null and is_instance_valid(valley) else null
 	var ws: Variant = (ses as Object).get(&"weather_sim") if ses is Object and is_instance_valid(ses) else null

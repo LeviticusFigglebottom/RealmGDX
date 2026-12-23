@@ -67,6 +67,7 @@ var _near_when := ""                    # and the phase of the day and the weath
 var _pool := {}
 var _creature_dir := ""
 var hunt: BeastHunt = null             # the hunter's side: who is struck, who lies dead, what the herds remember
+var tracks: BeastTracks = null          # what their feet leave behind (none without a `soil_fn`)
 var near_ground: Array = []            # the ground groups drawn this frame
 var hour := 12.0
 
@@ -112,6 +113,10 @@ func setup(p_fauna: RegionFauna, opts: Dictionary = {}) -> void:
 				m.crowd_mesh(), true, "region fauna creatures")      # its mesh, coats and clip texture too
 	_motes = MultiMeshInstance3D.new()
 	_motes.name = "Motes"
+	if (opts.get("soil_fn", Callable()) as Callable).is_valid():
+		tracks = BeastTracks.new()
+		tracks.setup(ground_fn, opts["soil_fn"] as Callable)
+		add_child(tracks)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
@@ -406,6 +411,11 @@ func _behave(picked: Array, pts: Array[Vector3], gaits: Array[String], dt: float
 				near = d
 				radius = r
 				near_p = q
+		hs["near"] = near
+		if hunt != null and BeastHunt.foe_of(kd) != "" and hunt.approach(g, kd, near):
+			hs["wary"] = true                          # one of them has gone to face him; the young keep still and look
+			hs["look"] = near_p
+			continue
 		if String(hs.get("doing", "")) == "sleep":
 			radius *= 0.4                              # asleep: one gets much nearer
 		hs["wary"] = near <= radius * 1.6
@@ -572,6 +582,8 @@ func _draw(picked: Array, dt: float, pts: Array[Vector3] = []) -> void:
 			_draw_flock(g, kd, cr, plays, coat, tint, dt)
 	if hunt != null:
 		hunt.draw_fallen(pts, dt)
+	if tracks != null:
+		tracks.tick(dt)
 	for c2: CreatureCrowd in _crowds.values():
 		c2.finish()
 	if _motes != null:
@@ -622,11 +634,15 @@ func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, 
 	var ys := _member_ys(g, refresh, dt, at)
 	var dir := ((hs.get("to", Vector2.ZERO) as Vector2) - (hs.get("from", Vector2.ZERO) as Vector2)).normalized()
 	var mem: Array = g["m"]
+	var prints := tracks != null and float(hs.get("near", INF)) < BeastTracks.NEAR_M
+	var came := prints and not hs.has("came")        # the way they came by, before anybody saw them
+	if came:
+		hs["came"] = true
 	for i in mem.size():
 		var m: Dictionary = mem[i]
 		var p: Vector2 = at[i]
 		var play: CreatureCrowd.Play = plays[i]
-		if hunt != null and hunt.is_fallen(BeastHunt.key_of(int(g["id"]), i)):
+		if hunt != null and hunt.is_out(int(g["id"]), i, bool(m.get("kid", false))):
 			continue
 		var herd := cr
 		if bool(m.get("kid", false)):
@@ -656,6 +672,12 @@ func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, 
 		else:
 			clip = _first_clip(cr, IDLE_A if fposmod(now_t * 0.06 + float(m["ph"]), 1.0) < 0.65 else IDLE_B)
 		m["face"] = yaw
+		if prints and lift <= 0.0 and not floats and (moving or (came and i < 3)):
+			var who := String((FaunaLife.life(kd)["young"] as Dictionary)["creature"]) if bool(m.get("kid", false)) else String(kd.get("creature", ""))
+			if moving:
+				tracks.walk(who, m, p, float(m["s"]), hunt != null and hunt.bleeds(int(g["id"]), i))
+			else:
+				tracks.trail(who, p, yaw, 14, float(m["s"]), float(m["ph"]))
 		if floats and lift < 0.1 and cr.has_clip("swim"):
 			clip = "swim"
 		cr.advance(play, clip, dt, (float(kd.get("speed", 7.0)) if not slow else maxf(float(kd.get("amble", 0.0)), 0.7)) * dt if moving else 0.0, 0.25)

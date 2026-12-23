@@ -2990,7 +2990,7 @@ func interact_prompt() -> String:
 		"gear_heap":
 			return "[E] Take up %s" % String(t.get("name", "your things"))
 		"beast_down":
-			return "[E] Dress the %s" % String(t.get("name", "beast"))
+			return ("[E] Take the %s alive" if bool(t.get("alive", false)) else "[E] Dress the %s") % String(t.get("name", "beast"))
 		"home_chest":
 			return "[E] Open your chest"
 		"deeds_board":

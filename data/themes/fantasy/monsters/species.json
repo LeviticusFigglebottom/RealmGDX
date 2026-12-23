@@ -24,6 +24,15 @@
     "They won't touch a grave that's had the words said over it."
    ]
   },
+  "wild_boar": {
+   "name": "Wild Boar",
+   "plural": "Wild Boars",
+   "collective": "sounder",
+   "blurb": "The ridge of hair goes up before the head goes down.",
+   "rumours": [
+    "Striped piglets by the oak ride. Where they are, she is."
+   ]
+  },
   "dire_boar": {
    "name": "Dire Boar",
    "plural": "Dire Boars",
@@ -32,6 +41,15 @@
    "rumours": [
     "The boars have rooted up half of {settlement}'s fields.",
     "There's to be a boar hunt at {settlement}; the lord's paying in ale."
+   ]
+  },
+  "brown_bear": {
+   "name": "Brown Bear",
+   "plural": "Brown Bears",
+   "collective": "sloth",
+   "blurb": "Stands up to look at you. Back away now, slowly.",
+   "rumours": [
+    "A sow with two cubs by the berry slope. Give her the road."
    ]
   },
   "cave_bear": {
@@ -1180,6 +1198,24 @@
    "blurb": "Three faces, and he turns the one you deserve.",
    "rumours": [
     "They sing down there to a mask with three faces. Leave it be."
+   ]
+  },
+  "boss_flood_spirit": {
+   "name": "Flood Spirit",
+   "plural": "Flood Spirits",
+   "collective": "hall",
+   "blurb": "The river came in one night, and it kept what it took.",
+   "rumours": [
+    "Low water, and still you hear a bell under it. Whatever the flood took is ringing it."
+   ]
+  },
+  "boss_grey_lady": {
+   "name": "Grey Lady",
+   "plural": "Grey Ladys",
+   "collective": "hall",
+   "blurb": "Dressed for a wedding that nobody came to.",
+   "rumours": [
+    "She still wears the wreath. Do not take her hand, and if she lifts the veil, look at your boots."
    ]
   },
   "boss_roost_dragon": {

@@ -61,7 +61,7 @@ goes into the pack as ever.
 | 6 | cult_hierophant | a mask with three faces, turned for each phase | the third face looks at you, and the staff comes down: the hand on the mask does not let go | the mask falls and lies on its last face; under it a very plain old one |
 | 6 | gaoler (person) | a ring of keys as a flail, a cell door on his back | the keys go up, and he turns and swings the door: the keys do not ring | he falls on the door, and the keys slide away over the floor |
 | 7 | ember_wyrm | a crust that cracks open as it rages | the head rises, and it rolls its flank over: the cracks open on that side | the crust closes over it, grey, from the tail to the eyes |
-| 7 | basilisk | the stone men it made stand about it; its eyelids open one after the other | the tail goes out wide, but the second lid stays shut; then it rears and the bite comes down from above | the eyes turn to stone themselves |
+| 7 | basilisk | the stone men it made stand about it; its eyes are blank and white, and the lids open one after the other only when it is about to gaze | the tail goes out wide, but the beak gapes red (in the true sweep it is shut hard); then it rears and the bite comes down from above | the eyes turn to stone themselves |
 | 7 | rime_wight | a crown frozen into the brow; long arms of ice | an arm goes up, breaks, and the stump sweeps: a crack runs down the arm | the ice falls off, and a small dead king is left with a crown too large for him |
 | 8 | grey_lady | a wedding dress that hangs in still water, one bare hand without its ring | she looks up, and the bare hand strikes: the dress stops floating | the dress sinks down, empty, over an outstretched hand |
 | 8 | rat_king | one crown, nine rats, the tails one knot | beginner's boss: none | the knot comes undone; one rat runs off with the crown |
@@ -95,11 +95,13 @@ Every pose keeps under the lowest roof of its halls: troll 4.1 m, roost 18 m, th
 | naga_oracle | 3.1 / 3.8 | the gem out of her crown |
 | basilisk | 2.3 / 3.9 | one stone eye, the left |
 | cult_hierophant | 3.0 / 3.9 | the mask, where it rolled to |
+| flood_spirit | 2.6 / 3.8 | the bell |
+| grey_lady | 2.9 / 3.8 | the wreath of dry flowers |
 
 ## Open
 
-- The hierophant's face goes with the phase: bone `mask`, ry + 120 in the second and + 240 in the third, but never in `gaze`, `feint`,
-  `signature` and `dead`, which turn it themselves. Nothing in the game does that yet.
+- The hierophant's face goes with the phase: the coats `second` and `third` are the same man with another face to the front, and
+  `DungeonBestiary.show_phase` turns it with the clip `signature`; the host has to call it (DB).
 - LOOK AWAY for a player who is locked on, agreed with weapons and not built yet: the lock lets go when the wind-up begins and
   comes back after the gaze; a guard raised towards the boss counts as looking away, at the cost of half one's wind.
 - The thing taken from the body: the creatures lane makes it and says where it lies, DB the rule and the save.

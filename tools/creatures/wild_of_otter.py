@@ -118,7 +118,7 @@ def motion(k, young, ln, lg, hs, H, F):
     # in the water: y = 0 is the water line; a flat head, a wet back, the end of the rudder
     hang = {n: [0, .9 * lg, (-.7 if n[0] == "h" else -.3), 0] for n in ("fore_l", "fore_r", "hind_l", "hind_r")}
     sink = -(k.at["body"][1] + .62)
-    k.gait("swim", .62 * k_size(k), .55, .42, 1.0, {"fore_l": 0, "hind_r": .1, "fore_r": .5, "hind_l": .6}, {"body": [-4, 0, 0, 0, sink, 0], "neck1": [-12, 0, 0], "neck2": [-6, 0, 0], "head": [20, 0, 0], "tail0": [14, 0, 0], "tail1": [8, 0, 0], "tail2": [4, 0, 0]},
+    k.gait("swim", .46 * k_size(k), .41, .42, 1.0 if not young else .55, {"fore_l": 0, "hind_r": .1, "fore_r": .5, "hind_l": .6}, {"body": [-4, 0, 0, 0, sink, 0], "neck1": [-12, 0, 0], "neck2": [-6, 0, 0], "head": [20, 0, 0], "tail0": [14, 0, 0], "tail1": [8, 0, 0], "tail2": [4, 0, 0]},
            [osc("body", "y", .14, .1, 2), osc("chest", "ry", 4), osc("hind", "ry", -8), osc("neck1", "ry", -4), osc("head", "ry", 3, .1), osc("loin", "rx", 3, .1, 2), osc("tail0", "ry", 12, .15), osc("tail1", "ry", 14, .3), osc("tail2", "ry", 16, .45), osc("tail3", "ry", 16, .6)], tuck=50, feet=hang)
     k.clips["swim"]["attach"] = 1
     k.under["swim"] = True
