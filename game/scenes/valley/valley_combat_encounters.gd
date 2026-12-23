@@ -2314,6 +2314,8 @@ func set_duelist_present(on: bool) -> bool:
 			f["state"] = "idle"
 			if actor != null and is_instance_valid(actor):
 				actor.place(f["pos"] as Vector3, float(f["yaw"]))
+				if not bool(f.get("spar_active", false)):
+					actor.at_peace(true, true)           # he comes to the yard with his blade in its scabbard
 	return want and visuals_built
 
 
@@ -2591,7 +2593,10 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	actor.move_speed_now = move_speed_actual
 	actor.anim.shield_raised = bool(f.get("blocking", false))
 	# The drill master is on his guard only while a bout is on; before and after it blade and shield hang.
-	actor.anim.ready = kind != "duelist" or bool(f["spar_active"])
+	if kind == "duelist" or bool(f.get("at_ease", false)):
+		actor.at_peace(not bool(f["spar_active"]) and not (kind != "duelist" and bool(f["aggro"])))
+	else:
+		actor.anim.ready = true
 	actor.overlay = _fighter_overlay(f)
 	# Lane M battle perf: a soldier not swinging, struck or staggered is posed every other tick (alternating), as the
 	# war band's walking members are; the skipped tick's time goes into the next one.
