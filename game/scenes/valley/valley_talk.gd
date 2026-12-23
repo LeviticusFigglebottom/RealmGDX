@@ -92,9 +92,21 @@ func _candidates() -> Array:
 		# A keeper at their stall deals through the stall's card (WS5: buy, and the grain the granary needs).
 		if a.activity == "stall_front" and a.phase == ValleyResidents.PH_AT:
 			continue
-		out.append({"key": a.key, "name": a.speaker, "pos": a.pos, "role": String(a.person.get("role", "")),
+		out.append({"key": a.key, "name": a.speaker, "pos": _stands_at(a), "role": String(a.person.get("role", "")),
 			"age": a.age, "activity": a.activity})
 	return out
+
+
+## Where he is to be spoken to: where his body stands. Ser Aldric in the yard is the encounters' duelist, and a bout moves
+## him: measured to his post he could not be spoken to from beside him.
+func _stands_at(a: ValleyResidents.Agent) -> Vector3:
+	if a.phase == ValleyResidents.PH_AT and bool(a.act.get("duelist", false)):      # (with or without a screen)
+		var ce: Variant = host.get(&"combat_encounters") if host != null else null
+		if ce is ValleyCombatEncounters and is_instance_valid(ce):
+			var st := (ce as ValleyCombatEncounters).get_target_status("duelist_ser_aldric")
+			if bool(st.get("present", false)) and st.get("pos", null) is Vector3:
+				return st.pos
+	return a.pos
 
 
 func _person_for(cand: Dictionary) -> int:
@@ -211,7 +223,10 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		menu.insert(at, {"id": "hook:accept", "label": ACCEPT_LABEL})
 		out["menu"] = menu
 	out = SiteLoot.talk_decorate(self, out, npc)  # cloud DB loot: a keepsake's owner asks for it back
+	out = ValleyOnward.talk_decorate(self, out, npc, opening)  # cloud Y: what the town says of a thread on the road
 	out = ValleyRumours.talk_decorate(self, out, npc)  # cloud U part 4: a trader sells the valley's map and a book
+	out = ValleyStories.talk_decorate(self, out, npc)  # cloud MQ: "Anyone need a hand?" at the innkeeper (the first hour's way in)
+	out = ValleyMatters.talk_decorate(self, out, npc, opening)  # cloud MQ: the town's quarrel, the paper for names, a week later
 	out = ValleyFamily.of(host).decorate_talk(self, out, npc, opening)  # lane N family: the Court row, the household, remembrance
 	return ValleyNeeds.of(host).decorate_talk(self, out, npc)  # lane N (QA audit 2): Matron Edyth dresses the hurt from her talk
 
@@ -223,7 +238,7 @@ func _consequence_line(resp: Dictionary, npc: int) -> void:
 	var d := _deeds()
 	if d == null:
 		return
-	var knows := not d.fact_about_player(player_slot, npc).is_empty()
+	var knows := ValleyDeedConsequences.knows_newest(_session(), player_slot, npc)
 	var t := ValleyDeedConsequences.talk_line(_session(), player_slot, knows)
 	if t == "":
 		return
@@ -243,7 +258,7 @@ func _speaker_rig(npc: int) -> VoxelRig:
 func _is_giver(npc: int) -> bool:
 	var st := _store()
 	var key := String((st.get(&"extra") as Dictionary).get(npc, {}).get("key", ""))
-	if key in GIVER_KEYS:
+	if AwayTown.post_of(key) in GIVER_KEYS:
 		return true
 	var svc := _service()
 	return svc != null and not (svc.call(&"_wanted_situation", npc) as Dictionary).is_empty()
@@ -327,6 +342,8 @@ func _scene_choice(choice: String) -> Dictionary:
 	if choice == "topic:rumours" or choice.begins_with("rumours:"): return ValleyRumours.talk_choice(self, choice)  # cloud U part 4: tellers and a trader's map
 	if choice.begins_with("family:"): return ValleyFamily.of(host).talk_choice(self, choice)  # lane N family: courting rows
 	if choice.begins_with("needs:"): return ValleyNeeds.of(host).talk_choice(self, choice)  # lane N (QA audit 2): the healer's rows
+	if choice.begins_with(ValleyMatters.PREFIX): return ValleyMatters.talk_choice(self, choice)  # cloud MQ: the town's quarrel
+	if choice == "stories:ask": return ValleyStories.talk_choice(self, choice)  # cloud MQ: asking for work ends the first hour's quiet
 	if choice.begins_with(SiteLoot.MENU_PREFIX): return SiteLoot.talk_choice(self, choice)  # cloud DB loot: a keepsake goes home
 	if choice.begins_with("maud:") and _is_maud(talking):
 		return _maud_choice(choice)

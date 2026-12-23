@@ -5,7 +5,7 @@ extends RefCounted
 ## Loads creature-specific palette groups from `data/monsters/palette.json` (`MonsterData.palette_groups`)
 ## and appends canonical shared/human-scale groups.
 
-enum Surface { MATTE, LEAF, STONE, WOOD, METAL, GLASS, SOIL, CLOTH, SKIN, MUD, GRASS, HANG, SEEP }
+enum Surface { MATTE, LEAF, STONE, WOOD, METAL, GLASS, SOIL, CLOTH, SKIN, MUD, GRASS, HANG, SEEP, PANE }
 
 const SURFACE_BY_NAME := {
 	"MATTE": Surface.MATTE,

@@ -979,7 +979,7 @@ func prefab(part: Dictionary) -> Dictionary:
 		job._grow(0)
 		out = job.built[0]
 	var on_disk: Array = out.get("surfaces", [])
-	out.erase("surfaces")                    # held once, in _surfs, where they can be put away
+	out.erase("surfaces")                    # held once, in _zipped, where they can be put away
 	if not on_disk.is_empty():
 		out["mesh"] = null                    # nothing goes to the card and nothing is read back; nobody draws it by itself (_mesh_of makes one)
 		if not drop_meshes:

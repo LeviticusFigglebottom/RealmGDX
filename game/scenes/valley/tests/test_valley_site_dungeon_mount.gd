@@ -350,6 +350,16 @@ func _region_on() -> void:
 		sd._drain(lslot)
 		sd.step_ms.clear()
 		var used := sd.nearest_use(lslot, lv.player_actor.global_position)
+		var spots: Dictionary = (sd.state(lslot).built as Dictionary).get("mission_points", {})
+		var quiet := 0
+		var offered := 0
+		for pid: String in spots:
+			var pw := sd._stand_world(lslot, (spots[pid] as Dictionary).pos as Vector3i)
+			offered += int(String(sd.nearest_use(lslot, pw).get("kind", "")) == "point")
+			var in_fight := sd.nearest_use(lslot, pw, true)
+			quiet += int(String(in_fight.get("kind", "")) in ["", "b", "link"] or ValleyKeyGate.fight_keeps_point(String(in_fight.id), spots.get(String(in_fight.id), {})))
+		_ok(quiet == spots.size() and offered > 0 and String(sd.nearest_use(lslot, lv.player_actor.global_position, true).get("kind", "")) == "link",
+			"SM12 in a fight the level offers only doors, gates and ways (%d places, %d offer something in peace), and the stair" % [quiet, offered])
 		var tc := Time.get_ticks_usec()
 		var took := lv.site_dungeon_interact()
 		var call_ms := (Time.get_ticks_usec() - tc) / 1000.0

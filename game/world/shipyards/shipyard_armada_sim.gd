@@ -427,16 +427,6 @@ func sync_from_chronicle(chronicle: Object) -> Dictionary:
 	# Establish deterministic naval war between Crown rids[0] and Rival rids[1] (while rids[2] remains NEUTRAL!)
 	warring_pairs.clear()
 	warring_pairs[_war_pair_key(rids[0], rids[1])] = true
-	if chronicle.has_method(&"get_wars"):
-		var raw_w: Variant = chronicle.call(&"get_wars")
-		if raw_w is Array:
-			for wv: Variant in (raw_w as Array):
-				if wv is Dictionary:
-					var ra := int((wv as Dictionary).get("attacker", (wv as Dictionary).get("realm_a", 0)))
-					var rb := int((wv as Dictionary).get("defender", (wv as Dictionary).get("realm_b", 0)))
-					if ra > 0 and rb > 0 and ra != rb and ra != rids[2] and rb != rids[2]:
-						warring_pairs[_war_pair_key(ra, rb)] = true
-
 	chronicle_bound = true
 	_rebuild_dockyards()
 	return {
