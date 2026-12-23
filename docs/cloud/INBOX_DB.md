@@ -198,3 +198,11 @@ From the spec ledger: ice wights that freeze water and storm eels that charge it
 - So the rule for this one: when no open way leads to the archer, either she leaves his line (out of the window's view, behind the hall's pillars) and comes back when he comes in, or she opens the one-way door herself, which is hers to open from inside; then she comes 20 m round and he hears it. The second is the better fight. Arrows go on hurting her as they do.
 - Any boss who can be seen through a window from a part he cannot reach has the same fault: a check over all kinds is cheap (sight from a stand cell outside the room, and no way with the doors shut).
 - The Widow's Light from 19 and 40 m follows; it is still running.
+
+## From creatures: the probe is on the one tree now (replaces the five-file list above)
+
+- The first probe did not compile (it had lost the foes' ways). The new one is claude/prod-lord-probe 6cc5e9940 = 343418acc
+  (weapons' branch: claude/one with your work up to b46588e5a) + claude/prod-roost-beast 717dbc495. Request
+  1223_054502_creatures. On this base only THREE files need a hand: dungeon_bestiary.gd (`wake_radius`, and the first
+  noticing: my signature clip and your `call_for_help` both stay), site_dungeon_planner.gd (your SiteSize.layout except on a
+  level with a `last_style` of its own), and the CI list (both). ai_director.gd and creature_model.gd merge by themselves.
