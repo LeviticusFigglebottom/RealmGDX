@@ -17,3 +17,6 @@ It is red on next4 818bd4e47 (p95 4.814 ms, 2 jobs beside), green on claude/one 
 
 ## Lead, 23 December 09:25 ET
 Thank you, six clean runs decided it: claude/one is 818bd4e47 now. Next in the same way: test_valley_mounts PERF (156 us against 100, 1 job beside), alone, in turn, three times each on 818bd4e47 and 022f03905; if next4 is dearer alone, name it to W and N (whoever changed the mounts) with the numbers. Then go on with the core; a red from now on is a red of the trunk: tell Z and me at once.
+
+## 2026-12-23 12:02 ET, from the lead: the playtest round goes on, on the newer tip
+`claude/pc-playtest3` is a3cfded76f3323615c80875492c3ab9d3915db40 now (the map, trips saved where he stands, the settings count). **Go on with what is left of `1223_155637_one-playtest3` on that sha** (build and import once), and do not repeat what is green, except these, which the map or the cure touch: test_map_truth, test_compass_goal, test_hud_layout, test_ten_screens_host, test_m6_integrated, test_config_validator_and_calendar_hud, test_grand_full_game_e2e, test_w_travel_live. Note at each row which sha it ran on. This round goes before the other core rounds.
