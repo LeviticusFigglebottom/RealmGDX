@@ -1,6 +1,6 @@
-# Result 1223_194320_key-looks-b (part, 7 to come, by GT6)
+# Result 1223_194320_key-looks-b (part, 6 to come, by GT6)
 - branch: claude/prod-key-looks @ b86fa50b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **16 pass, 3 red, 7 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 26
+- **17 pass, 3 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 28
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
@@ -23,6 +23,7 @@
 | test_z_first_hour | b86fa50b | pass | 193 | 3.2 | 0 |
 | test_every_script_loads | b86fa50b | pass | 150 | 2.3 | 0 |
 | test_m_deeds_live | b86fa50b | **FAIL** rc=1 | 108 | 3.4 | 0 |
+| test_pad_pages | b86fa50b | pass | 106 | 3.3 | 0 |
 
 **test_valley_mounts** @ b86fa50b (rc=1, 221 s)
 ```
