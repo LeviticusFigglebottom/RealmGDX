@@ -1,4 +1,4 @@
-# Result 1223_100944_worldgen (part, 6 to come, 10:33 UTC, by GT3)
+# Result 1223_100944_worldgen (part, 5 to come, 10:34 UTC, by GT3)
 - branch: claude/prod-worldgen-forms @ f3d5b9bd8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **data_tools: 94 gates pass, 5 fail, all of them by files this commit adds or touches:**
@@ -8,11 +8,12 @@
 
 **test_region_plan:** only the three RGN-D3 digests are red, and the branch has left the expected values empty; the new ones stand below, not blessed here.
 
-1 pass, 2 not; SCRIPT ERROR 0; leaks at exit: none
+2 pass, 2 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | data_tools | **red** | 1015 | 2.1 | 3 |
+| test_culture_forms | PASS | 49 | 1.9 | 3 |
 | test_region_lay | PASS | 96 | 1.9 | 2 |
 | test_region_plan | **red** | 58 | 1.9 | 3 |
 
