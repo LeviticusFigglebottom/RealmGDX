@@ -62,11 +62,11 @@
  "bosses": [
   {
    "id": "barrow_king", "body": "boss_barrow_king", "sim_archetype": "barrow_wight", "kinds": ["barrow", "catacomb", "crypt"], "factions": ["restless_dead"], "bodies": ["barrow_wight", "draugr", "mummy", "kurgan_guardian"],
-   "named": true, "opens": {"missed_add_s": 0.6, "heavy_add_s": 0.35}, "hp_k": 3.0, "poise": 70,
+   "named": true, "opens": {"missed_add_s": 0.6, "heavy_add_s": 0.35}, "hp_k": 2.9, "poise": 70,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
     {"at": 0.66, "windup_k": 0.92, "damage_k": 1.15, "sig": "sweep", "sig2": "heavy", "room": ["adds"]},
-    {"at": 0.33, "windup_k": 0.85, "damage_k": 1.3, "sig": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["dark"]}
+    {"at": 0.33, "windup_k": 0.88, "damage_k": 1.15, "sig": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["dark"]}
    ],
    "weakness": {"dtype": "heat", "open": true, "from": ["record", "survivor"]},
    "endings": [{"id": "rest", "kind": "rest", "needs_known": true, "forfeit_reward": true, "result": "gone"}]
@@ -108,7 +108,7 @@
    ],
    "named": true,
    "sim_archetype": "barrow_wight",
-   "opens": {"missed_add_s": 0.4, "heavy_add_s": 0.3}, "hp_k": 3.04,
+   "opens": {"missed_add_s": 0.5, "heavy_add_s": 0.3}, "hp_k": 3.04,
    "poise": 65,
    "phases": [
     {

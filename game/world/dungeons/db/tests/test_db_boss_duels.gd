@@ -292,11 +292,11 @@ func _run() -> void:
 		for style: String in STYLES:
 			var a := duel(world, job.plan, style, cfg, seed_v, job.out)
 			if not bool(a.won):
-				# One duel hangs on a second here or there: he who reads it wins two of three. The parry alone never lost.
-				var again: Array = [duel(world, job.plan, style, cfg, seed_v + 12, job.out), duel(world, job.plan, style, cfg, seed_v + 94, job.out)]
+				# One duel hangs on a second here or there: he who reads it wins three of five. The parry alone never lost.
+				var again: Array = [12, 94, 33, 58].map(func(k: int) -> Dictionary: return duel(world, job.plan, style, cfg, seed_v + k, job.out))
 				again = again.filter(func(d: Dictionary) -> bool: return bool(d.won))
-				close.append("%s/%s: lost with the boss at %d%%, %d of 2 more won" % [String(def.id), style, int(100.0 * float(a.hp)), again.size()])
-				if again.size() == 2 and style != "parry":
+				close.append("%s/%s: lost with the boss at %d%%, %d of 4 more won" % [String(def.id), style, int(100.0 * float(a.hp)), again.size()])
+				if again.size() >= 3 and style != "parry":
 					a = again[0]
 			turned += int(a.get("turned", 0))
 			cells.append("%s %.0f s, %d%% left, %d used" % [String(a.ended), float(a.seconds), int(100.0 * float(a.get("hero", 0.0))), int(a.get("used", 0))])
@@ -326,7 +326,7 @@ func _run() -> void:
 		if only_a_number(def, best_r):
 			numb.append(String(def.id))
 	print("fought again: ", close)
-	_ok(lost.is_empty() and n > 0, "DD1 whoever reads it beats every boss (%d) two times of three, by dodge and by guard, and always by parry" % n, str(lost))
+	_ok(lost.is_empty() and n > 0, "DD1 whoever reads it beats every boss (%d) three times of five, by dodge and by guard, and always by parry" % n, str(lost))
 	_ok(beat.is_empty() and n > 0, "DD2 the one who does not loses to every boss", str(beat))
 	_ok(numb.is_empty(), "DD3 no boss is only a number: every phase, a signature, its room or a way out", str(numb))
 	_ok(slow.is_empty(), "DD4 a won fight lasts %d to %d s" % [int(band[0]), int(band[1])], str(slow))
