@@ -73,7 +73,8 @@ static func bias_of(culture: String) -> Dictionary:
 # ------------------------------------------------------------------ which laws stand
 
 ## The laws of `realm` = {id, name, government, culture, ruler_id, ruler, traits: [8 ints, Chronicle order]} in world
-## `seed_v`: [{tag, own: bool}] in the order they are read out, custom first.
+## `seed_v`: [{tag, own: bool}] in the order they are read out, custom first. `realm.without`: laws nobody could feel in this
+## journey (RealmLawBook._unfelt), never drawn.
 static func pick(seed_v: int, realm: Dictionary) -> Array:
 	var d := doc()
 	var ts: Array = d.get("laws", [])
@@ -88,6 +89,8 @@ static func pick(seed_v: int, realm: Dictionary) -> Array:
 	for i in ts.size():
 		var t: Dictionary = ts[i]
 		var tag := String(t.id)
+		if tag in (realm.get("without", []) as Array):
+			continue
 		var b := float(bias.get(tag, 1.0))
 		var w := b * b * float(gov.get(tag, 1.0)) * float(t.get("base", 1.0))
 		if b < float(cnt.get("bias_floor", 0.05)) or w <= 0.0:
@@ -128,7 +131,7 @@ static func liked_by(seed_v: int, realm: Dictionary, d: Dictionary = {}) -> Arra
 		var t: Dictionary = t_v
 		var tag := String(t.id)
 		var b := float(bias.get(tag, 1.0))
-		if b < float(cnt.get("bias_floor", 0.05)):
+		if b < float(cnt.get("bias_floor", 0.05)) or tag in (realm.get("without", []) as Array):
 			continue
 		var j := RealmRng.draw_float_range(seed_v, int(realm.get("ruler_id", 0)), RealmRng.STREAM_POL_POLICY, DRAW_OWN, _tag_key(tag), -1.0, 1.0)
 		out.append([liking(t, realm.get("traits", [])) + float(cnt.get("bias_pull", 0.06)) * log(b) + float(cnt.get("jitter", 0.02)) * j, tag])

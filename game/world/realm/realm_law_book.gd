@@ -116,7 +116,8 @@ func _read() -> void:
 		_cache = {}
 		_cache_key = ""
 		return
-	var key := "%d:%d:%d:%s" % [ch.get_instance_id(), _now() / 60, int(session.get(&"active_settlement_id")), str(pins)]
+	var without := _unfelt()
+	var key := "%d:%d:%d:%s:%s" % [ch.get_instance_id(), _now() / 60, int(session.get(&"active_settlement_id")), str(pins), str(without)]
 	if key == _cache_key:
 		return
 	var traits := {}
@@ -130,9 +131,15 @@ func _read() -> void:
 			continue
 		var id := int(r.get("id", 0))
 		rows[id] = {"id": id, "name": String(r.get("name", "")), "government": String(r.get("government", "")), "culture": people_of(r),
-			"ruler_id": int(r.get("leader", 0)), "ruler": String(r.get("leader_name", "")), "traits": traits.get(int(r.get("leader", 0)), [])}
+			"ruler_id": int(r.get("leader", 0)), "ruler": String(r.get("leader_name", "")), "traits": traits.get(int(r.get("leader", 0)), []), "without": without}
 	_cache = {"rows": rows, "home": home_realm(), "laws": {}}
 	_cache_key = key
+
+
+## Laws with nothing to touch in this journey: the well is drawn from only where thirst is played (`player.needs` full), so a
+## price on its water would be read at the board and never met.
+func _unfelt() -> Array:
+	return [] if String(session.get(&"player_needs_mode")) == String(FullNeedsDiseaseSim.MODE_FULL) else ["water_rights"]
 
 
 ## The laws of realm `rid` (RealmLaws.of), [] for no realm.

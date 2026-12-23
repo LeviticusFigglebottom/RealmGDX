@@ -9,7 +9,7 @@ extends SceneTree
 ##   godot --headless --path game --script res://tests/laws/test_realm_law_book.gd
 
 const SEED := 11
-const REIGN_SEEDS := [7, 1]        # worlds whose first throne falls empty within a generation
+const REIGN_SEEDS := [7, 1, 3, 5]        # worlds whose first throne falls empty within a generation; more than two since the well's law is not drawn where nobody thirsts (2026-12-23)
 const MAX_YEARS := 30
 
 var _checks := 0

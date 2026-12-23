@@ -145,6 +145,9 @@ func _read() -> void:
 	p._press_on(p.card(), "leave")
 	await _frames(6)
 	_ok("READ", "and away", not p.card_open() and not v._is_any_modal_open())
+	# Planted fault: without WorldHudOrchestrator.interaction_card_chosen_from the page of the second reading closes at once.
+	_ok("READ", "and read again", await _board() and _life().card_kind() == "page", str(p.read_card()).left(200))
+	await p.close_all()
 
 
 # ------------------------------------------------------------------ PAYS
@@ -316,6 +319,9 @@ func _curfew() -> void:
 # ------------------------------------------------------------------ WELL
 
 func _well() -> void:
+	_ok("WELL", "where nobody thirsts no realm sells its water", not _b().stands("water_rights"))
+	v.session.player_needs_mode = FullNeedsDiseaseSim.MODE_FULL
+	print("[SETUP] hunger and thirst are played (player.needs full)")
 	_need("water_rights")
 	var pt: Dictionary = (ValleyNeeds.of(v)._points as Dictionary).get("well", {})
 	if not _ok("WELL", "the town has a well", not pt.is_empty()):
