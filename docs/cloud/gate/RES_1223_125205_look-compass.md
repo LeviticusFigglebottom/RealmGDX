@@ -1,4 +1,4 @@
-# Result 1223_125205_look-compass (part, 19 to come, 13:03 UTC, by GT8)
+# Result 1223_125205_look-compass (part, 18 to come, 13:03 UTC, by GT8)
 - branch: claude/prod-ui-compass@c09edd67; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -12,6 +12,7 @@
 | test_orientation_never_sticks | 0 | 33 | 0 | 0 |
 | test_orientation_save_and_multislot | 0 | 65 | 0 | 1 |
 | test_qa_first_hour_and_save_fuzz_bot | 0 | 42 | 0 | 0 |
+| test_your_place | 0 | 347 | 0 | 1 |
 
 **compass_goal_mended_copy** (rc=1, 0 s)
 ```
@@ -83,10 +84,21 @@ ok   [FUZZ_3_DEED] SaveGame.validate_file passed Format-3 CRC/TLV/END_ verificat
 ok   [FUZZ_4_FINAL] SaveGame.validate_file passed Format-3 CRC/TLV/END_ verification
 ```
 
+**test_your_place** (rc=0, 347 s)
+```
+```
+
 **test_compass_goal does not load:** "There is already a variable named "over" declared in this scope" at line 406 (the first is at 254). Nothing of it runs on c09edd67. To have a verdict all the same, GT8 runs a copy in which only the second one is renamed (`overs`, lines 406, 410, 413, 414): the row compass_goal_mended_copy. The branch itself is untouched.
 
 Behind it stands a second one, at line 408: `Goal.call(&"_resident", ...)` on the script itself ("Cannot call non-static function "call()" on the class"). Written `Goal._resident(v, a.speaker)` in the copy: row compass_goal_mended_copy2. (compass_goal_mended_copy has only the first mend and does not load.)
 
 **test_orientation_card_moves_on: 4 of 4 red** on c09edd67 (OM1 to OM4: the card does not move on). Whether the base has it: GT6 runs it on af736fff (1223_125825).
+
+**The mended copy loads and runs: 33 of 39 checks green, 6 red.**
+- **CG2:** when Ser Aldric is moved, the mark does not go with him (it moved 0 degrees; 12.55 off at worst). No window is involved in this one.
+- **CG16:** no resident with a rig was found ("0.00 m and one of 0.00 m"), nor a height for Aldric, so the banner's height was not measured at all. Headless may be the reason; not traced.
+- **CG15, four sizes:** banner, lock mark and talk are 1080 to 3960 px off, almost the same at every size. That smells of a window that is not really resized without a display: the number only, no verdict; please look on the PC.
+
+test_orientation_live, test_your_place, line, never_sticks, save_and_multislot and the save fuzz bot are green.
 
 
