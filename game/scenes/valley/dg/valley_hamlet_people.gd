@@ -30,6 +30,8 @@ class Folk extends RefCounted:
 	var anim: RigAnimator = null
 	var look: NpcLook = null
 	var held := false
+	var eid := 0                 # their number among those who fight a fire (ValleySpellCaster.residents)
+	var water := ""              # what the fire has them do: "", fetch, throw, flee
 	var pose_accum := 0.0
 
 const REFRESH_S := 1.0
@@ -78,6 +80,7 @@ func tick(dt: float) -> void:
 	var me: Variant = hamlet.host.get(&"player_actor")
 	var eye := (me as Node3D).global_position if me is Node3D and is_instance_valid(me) else Vector3.INF
 	var talk_key := ValleyTalk.of(hamlet.host).talking_key if not folk.is_empty() else ""
+	_fire_crew()
 	for f: Folk in folk:
 		f.held = f.key == talk_key
 		_move(f, dt, eye)
@@ -334,8 +337,49 @@ static func _clear(a: Vector2, b: Vector2, h: Dictionary) -> bool:
 	return lo >= hi
 
 
+## When a house burns near them, the settlers answer it as the town's people do: the same brain (FireResponse, one a
+## site) says who fetches, who throws and who runs, and they walk where it walks them.
+func _fire_crew() -> void:
+	var fire: ValleyWorksFire = ValleyWorks.of(hamlet.host).fire if not folk.is_empty() else null
+	var c := fire.caster if fire != null and is_instance_valid(fire.caster) else null
+	var burning := false
+	if c != null:
+		for s: ValleyMatterSite in c.sites:
+			burning = burning or not s.watch.fires.is_empty()
+	for f: Folk in folk:
+		if not burning:
+			if f.water != "":
+				f.water = ""
+				f.phase = ""                     # and back to what the hour asks
+				f.walk = null
+				refresh.call_deferred()
+			continue
+		if f.eid == 0:
+			f.eid = (1 << 41) + (f.seed_v & 0xFFFFFFF)
+		var st := c.resident_state(f.eid)
+		if st.is_empty():
+			for s2: ValleyMatterSite in c.sites:
+				if not s2.watch.fires.is_empty() and s2.xf.origin.distance_to(f.pos) < ValleySpellCaster.RESIDENT_REACH_M:
+					c.add_resident(f.eid, f.pos, {"bold": 0 if f.age == "child" else (40 if f.age == "elder" else 65)})
+					break
+			continue
+		f.water = String(st["kind"]) if StringName(st["state"]) != &"idle" else ""
+		if f.water == "":
+			c.set_resident_position(f.eid, f.pos)
+			continue
+		f.walk = null
+		f.target = Vector2((st["pos"] as Vector3).x, (st["pos"] as Vector3).z)
+
+
 func _move(f: Folk, dt: float, eye: Vector3) -> void:
 	f.t += dt
+	if f.water != "":
+		var here := Vector2(f.pos.x, f.pos.z)
+		var to := HandBars.slide(here, here.move_toward(f.target, 3.2 * dt), dt)
+		if to.distance_to(here) > 0.001:
+			f.yaw = PathWalk.turn(f.yaw, atan2(to.x - here.x, to.y - here.y), dt)
+		f.pos = _on_ground(to)
+		return
 	if f.held:
 		if eye != Vector3.INF:
 			f.yaw = PathWalk.turn(f.yaw, atan2(eye.x - f.pos.x, eye.z - f.pos.z), dt, 5.0)
@@ -359,7 +403,7 @@ func _move(f: Folk, dt: float, eye: Vector3) -> void:
 
 ## Out of doors: not asleep, or still on the way in.
 func out_of_doors(f: Folk) -> bool:
-	return f.phase != "in" or f.walk != null
+	return f.phase != "in" or f.walk != null or f.water != ""
 
 
 # ------------------------------------------------------------------ talk (ValleyTalk)

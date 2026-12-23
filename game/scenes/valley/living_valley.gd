@@ -4735,6 +4735,7 @@ func _valley_spells() -> ValleySpellCaster:
 		_fire_crew.bind(_spells, ai_director.residents)
 		_fire_crew.thrown.connect(func(from: Vector3, to: Vector3) -> void:
 			spell_form_vfx().play("water", "cone", from, from + (to - from).limit_length(4.0), {}))
+	ValleyWorks.of(self).fire.bind(_spells)      # lane DG: what a player raised burns as a cottage does
 	_spells.spell_selected.connect(func(_ps: int, _i: int, spell_name: String) -> void:
 		if hud != null:
 			hud.show_toast("%s is ready." % spell_name))

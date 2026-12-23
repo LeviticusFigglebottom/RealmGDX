@@ -2071,10 +2071,11 @@ sieges, fires, situations and demography then treat it as they treat every town.
 
 **Op.** `OP_P_PLACE` (appended `Op`) is a player command whose journal `ext` is `{place, action, words...}`
 (`Chronicle::submit_place`, binding `submit_place`): `found 1 {x, z, houses | hearth << 8 | fence << 16, metres to the road,
-name}`, `state 2 {houses | hearth << 8 | fence << 16, metres}`, `rename 3 {name}`, `give 4 {good, units}`. A name is at most 40
+name}`, `state 2 {houses | hearth << 8 | fence << 16, metres}`, `rename 3 {name}`, `give 4 {good, units}`, `answer 5
+{the raid's event id, permille of the loot taken back}`. A name is at most 40
 bytes of UTF-8. The Bubble counts houses, hearth, fence and road by geometry; houses leave out the founder's own. A refusal is
 logged as `{tick, slot, seq, 500 + PlaceReject}` (`no_actor 1, bad_action 2, has_place 3, too_close 4` (60 m from another
-green)`, off_map 5, water 6, no_houses 7, no_hearth 8, name 9, not_yours 10, bad_goods 11`).
+green)`, off_map 5, water 6, no_houses 7, no_hearth 8, name 9, not_yours 10, bad_goods 11, no_raid 12`).
 
 **State.** `PLCE` v1, a staged optional chunk like `DIRV`: absent, unsaved and unhashed while empty. One row a founded place:
 founder, slot, name, houses, hearth, fence, road, and who came from where and why. The place's roads (to the three nearest older
@@ -2095,5 +2096,10 @@ the place, key = tick ^ "PLCE" << 32.
 **Events (appended).** `EK_PLACE_FOUNDED 105`, `EK_HOUSEHOLD_CAME` and `EK_HOUSEHOLD_LEFT` (subkind = `PlaceReason`, first cause = what
 drove them, payload = heads, people there now), `EK_PLACE_RAIDED` (subkind = `CaravanHazard`, payload = food lost, dead),
 `EK_PLACE_HELPED` (payload = food, regard).
+
+**A raid answered (2026-12-23, appended).** While a raid of the place is less than a day old the founder may meet the robbers in the
+Bubble, and `answer` says once how it went: that share of the food in the raid's payload goes back into the store, safety rises by
+up to 0.25 and unrest falls by up to 0.10. `EK_PLACE_HELD 110` (first cause = the raid, payload = food kept, permille) tells it and
+is what makes the raid answered, so `PLCE` stays v1. Without `answer` everything is as the raid left it. The dead stay dead.
 
 **No player's place, no change:** goldens 6/6 and 18/18 as they were. Tests: `chronicle/tests/places.sh`.

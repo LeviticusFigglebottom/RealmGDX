@@ -85,9 +85,12 @@ enum EventKind : u16 {
     // founder, the settlement it came from / goes to / that helped, the place}, subkind = PlaceReason (came, left) or
     // CaravanHazard (raided), causes[0] = what drove them.
     EK_PLACE_FOUNDED, EK_HOUSEHOLD_CAME, EK_HOUSEHOLD_LEFT, EK_PLACE_RAIDED, EK_PLACE_HELPED,
+    // The founder met the robbers of his place while they were there (PLA_ANSWER): causes[0] = the raid, payload = {food
+    // kept, permille of what they had taken}.
+    EK_PLACE_HELD,
     EK_COUNT
 };
-static_assert(EK_COLONY_JOINED == 46 && EK_DEED == 47 && EK_PLAYER_LEFT == 103 && EK_CARAVAN_DELAYED == 104 && EK_PLACE_FOUNDED == 105, "EventKind numbering (§6.12)");
+static_assert(EK_COLONY_JOINED == 46 && EK_DEED == 47 && EK_PLAYER_LEFT == 103 && EK_CARAVAN_DELAYED == 104 && EK_PLACE_FOUNDED == 105 && EK_PLACE_HELD == 110, "EventKind numbering (§6.12)");
 // §10.1 DeedKind (u16, append-only). Kinds 35-40 have no judgement rows yet (DIALOGUE, M4).
 enum DeedKind : u16 {
     DK_NONE = 0, DK_KILL, DK_WOUND, DK_ASSAULT, DK_THEFT, DK_ARSON, DK_VANDALISM, DK_TRESPASS, DK_RESCUE, DK_HEAL,
@@ -149,10 +152,11 @@ enum Op : u16 {
 //   FOUND  {x, z, homes | hearth << 8 | fenced << 16, metres to the road, 5 words of name}
 //   STATE  {homes | hearth << 8 | fenced << 16, metres to the road}: what stands there now, counted in the Bubble
 //   RENAME {5 words of name}          GIVE {good, units}: into the place's store, from the slot's own pack
-enum PlaceAction : u8 { PLA_NONE = 0, PLA_FOUND = 1, PLA_STATE = 2, PLA_RENAME = 3, PLA_GIVE = 4, PLA_COUNT };
+//   ANSWER {the raid's event id, permille of the loot taken back}: once a raid, within a day of it
+enum PlaceAction : u8 { PLA_NONE = 0, PLA_FOUND = 1, PLA_STATE = 2, PLA_RENAME = 3, PLA_GIVE = 4, PLA_ANSWER = 5, PLA_COUNT };
 enum PlaceReject : u8 {
     PX_OK = 0, PX_NO_ACTOR = 1, PX_BAD_ACTION = 2, PX_HAS_PLACE = 3, PX_TOO_CLOSE = 4, PX_OFF_MAP = 5, PX_WATER = 6,
-    PX_NO_HOUSES = 7, PX_NO_HEARTH = 8, PX_NAME = 9, PX_NOT_YOURS = 10, PX_BAD_GOODS = 11, PX_COUNT
+    PX_NO_HOUSES = 7, PX_NO_HEARTH = 8, PX_NAME = 9, PX_NOT_YOURS = 10, PX_BAD_GOODS = 11, PX_NO_RAID = 12, PX_COUNT
 };
 // Why a household came to a player's place or left it (Event.subkind, Settler.reason). APPEND-ONLY.
 enum PlaceReason : u8 {

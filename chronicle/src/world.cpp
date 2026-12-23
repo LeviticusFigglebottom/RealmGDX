@@ -952,7 +952,7 @@ i8 fact_valence(const World&, const Person& p, const Event& e) {
         if (!home) return 0;
         if (e.payload[0] == SO_RESOLVED || e.payload[0] == SO_MOOT) return (i8)20;
         return (i8)-20;
-    case EK_PLACE_FOUNDED: case EK_PLACE_HELPED: return home ? (i8)30 : (i8)cl(8 + t[T_KIND] / 8);
+    case EK_PLACE_FOUNDED: case EK_PLACE_HELPED: case EK_PLACE_HELD: return home ? (i8)30 : (i8)cl(8 + t[T_KIND] / 8);
     case EK_HOUSEHOLD_CAME: return home ? (i8)15 : 0;
     case EK_HOUSEHOLD_LEFT: return home ? (i8)-12 : 0;
     case EK_PLACE_RAIDED: return home ? (i8)-45 : (i8)cl(-10 - t[T_KIND] / 8);

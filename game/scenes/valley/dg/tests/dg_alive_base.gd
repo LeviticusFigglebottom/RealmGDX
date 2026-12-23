@@ -205,11 +205,11 @@ func put(piece: String, at: Vector3, rot: int) -> int:
 
 ## A house of `n` x `n` squares with its north-west corner at `o`, a door in the south wall's first bay. True when it is
 ## one house. `inside`: hearth and bed too.
-func raise(o: Vector3, n := 2, wall := "wall", inside := false) -> bool:
+func raise(o: Vector3, n := 2, wall := "wall", inside := false, north := "") -> bool:
 	var ln := float(n) * 2.0
 	for i in n:
 		var u := 1.0 + 2.0 * float(i)
-		if put(wall, o + Vector3(u, 0, 0), 2) == 0 or put(wall, o + Vector3(0, 0, u), 3) == 0 or put(wall, o + Vector3(ln, 0, u), 1) == 0 \
+		if put(north if north != "" else wall, o + Vector3(u, 0, 0), 2) == 0 or put(wall, o + Vector3(0, 0, u), 3) == 0 or put(wall, o + Vector3(ln, 0, u), 1) == 0 \
 				or put("door" if i == 0 else wall, o + Vector3(u, 0, ln), 0) == 0:
 			return false
 	for i in n:

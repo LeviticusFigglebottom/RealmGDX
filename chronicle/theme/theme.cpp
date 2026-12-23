@@ -340,6 +340,11 @@ std::string describe(const World& w, const Event& e) {
                       e.subkind < CH_COUNT ? who[e.subkind] : who[0], town(w, e.place).c_str());
         break;
     }
+    case EK_PLACE_HELD:
+        std::snprintf(b, sizeof b, e.payload[1] >= 1000 ? "RAID      the robbers of %s are met at its doors and leave everything" : e.payload[1] > 0
+                      ? "RAID      the robbers of %s are met at its doors and leave a part of it" : "RAID      the robbers of %s get away with what they took",
+                      town(w, e.place).c_str());
+        break;
     case EK_PLACE_HELPED: std::snprintf(b, sizeof b, "HELP      %s sends carts of food to %s", town(w, A(0)).c_str(), town(w, e.place).c_str()); break;
     case EK_CARAVAN_DELAYED: {
         static const char* why[] = {"the road", "the weather", "a host at war on the road", "brigands", "beasts"};

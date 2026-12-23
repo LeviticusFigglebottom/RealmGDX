@@ -76,6 +76,9 @@ var _ghost_mat_no: StandardMaterial3D = null
 var _keep_near: Array[Vector3] = []
 var _keep_at := Vector2(INF, INF)
 var _guarded := 0
+var fire := ValleyWorksFire.new(self)
+var changes := 0                         # counts up whenever a piece comes or goes
+var _burning_looks: Dictionary = {}      # matter site id -> {piece id: true}: the matter draws these, not we
 var _door_keys: Dictionary = {}          # HandBars keys of the door bays that stand
 var _opened: Dictionary = {}             # door (HandBars key) -> true: opened by somebody who walked through, shut after them
 var _fires: Dictionary = {}              # "slot:id" -> Vector3 put into world.fire_sources
@@ -251,6 +254,9 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		_clear_nodes()
 		for s_v: Variant in ad.restored.keys():
 			apply_restored(int(s_v), ad.take_restored(int(s_v)))
+	if not fire.caught.is_connected(_on_caught):
+		fire.caught.connect(_on_caught)
+		fire.went_out.connect(_on_went_out)
 	HandBars.walk_fn = Callable(p_world, &"is_walkable")
 	for s2: Variant in state.keys():
 		_stand(int(s2))
@@ -329,6 +335,7 @@ func _stand(slot: int) -> void:
 	if world == null:
 		return
 	var recs := here(slot)
+	changes += 1
 	var keep := {}
 	for r: Dictionary in recs:
 		var k := "%d:%d" % [slot, int(r["id"])]
@@ -357,6 +364,67 @@ func _stand(slot: int) -> void:
 ## must not take the walls of the one now walked with it.
 func _bars() -> String:
 	return "works:%d:" % get_instance_id()
+
+
+## The matter site `sid` (ValleyWorksFire) draws its house from now on, or no longer.
+func hide_look(sid: String, hide: bool) -> void:
+	if hide:
+		var ids := {}
+		var first := int(sid.get_slice(":", 2))
+		for g: Array in WorksRules.clusters(here(int(sid.get_slice(":", 1)))):
+			if g.any(func(r: Dictionary) -> bool: return int(r["id"]) == first):
+				for r2: Dictionary in g:
+					ids[int(r2["id"])] = true
+		_burning_looks[sid] = ids
+	else:
+		_burning_looks.erase(sid)
+	for k: String in _views:
+		_sync_look(k)
+
+
+func _sync_look(k: String) -> void:
+	var n: Variant = (_views[k] as Dictionary)["node"]
+	if not (n is Node3D and is_instance_valid(n)):
+		return
+	var ours := true
+	for sid: String in _burning_looks:
+		if sid.get_slice(":", 1) == k.get_slice("|", 0):
+			for id: String in k.get_slice("|", 1).split(",", false):
+				ours = ours and not (_burning_looks[sid] as Dictionary).has(int(id))
+	(n as Node3D).visible = ours
+
+
+func _on_caught(slot: int, _house: int) -> void:
+	if slot == _slot():
+		_toast(word("fire_caught"))
+
+
+func _on_went_out(slot: int, lost: int) -> void:
+	var line := word("fire_out_none") if lost == 0 else word("fire_out_one") if lost == 1 else word("fire_out", {"n": lost})
+	if lost > 0 and buildings(slot).is_empty() and not here(slot).any(func(r: Dictionary) -> bool: return not ValleyWorksFire.is_stone(r)):
+		line = word("fire_out_all")
+	if slot == _slot():
+		_toast(line)
+	if lost > 0:
+		_journal(slot, word("fire_journal", {"n": lost}))
+
+
+## The fire has had this piece (ValleyWorksFire): it is gone from the records, and so from the save, with whatever roof
+## leaned on it. Nothing of it is worth keeping. The records that went.
+func burn_down(slot: int, id: int) -> Array[Dictionary]:
+	var dead: Array[Dictionary] = []
+	var r := piece(slot, id)
+	if r.is_empty():
+		return dead
+	dead.append(r)
+	_all(slot).erase(r)
+	for roof: Dictionary in WorksRules.unheld_roofs(here(slot)):
+		dead.append(roof)
+		_all(slot).erase(roof)
+	_stand(slot)
+	for d: Dictionary in dead:
+		work_removed.emit(slot, public_of(slot, d))
+	return dead
 
 
 ## Tells whoever walks without physics (HandBars: residents, foes, bands, beasts) where the piece stands: what of it is
@@ -549,6 +617,7 @@ func _poll() -> void:
 				v2["node"] = _mesh_node(res.get("mesh"), res.get("at", Vector3.ZERO))
 				(v2["out"] as Dictionary).clear()
 				redraws += 1
+				_sync_look(w2)
 		for k2: String in _views.keys():
 			if k2.begins_with("%d|" % int(slot_v)) and not want.has(k2) and int((_views[k2] as Dictionary)["task"]) < 0:
 				_free_node((_views[k2] as Dictionary)["node"])
@@ -797,6 +866,8 @@ func may_set(slot: int, rec: Dictionary) -> Dictionary:
 		if pw != "":
 			return _no(pw)
 	var recs := here(slot)
+	if fire.burning_at(slot, WorksMatter.box_of(rec).get_center()):
+		return _no("fire")
 	if not WorksRules.clash(recs, rec).is_empty():
 		return _no("yours")
 	var lv := _level_why(rec)
@@ -1372,6 +1443,7 @@ func _physics_process(dt: float) -> void:
 		return
 	_accum = 0.0
 	_doors()
+	fire.tick()
 	_guard_earth()                         # the earth may come after the works do, and anew with each valley
 	if visuals:
 		_poll()

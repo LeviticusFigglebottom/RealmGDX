@@ -270,6 +270,23 @@ int main(int argc, char** argv) {
         if (!raids.empty()) stole = raids[0]->payload[0];
         check(!raids.empty() && stole >= 100 && r.w().settlement(pl).stock[GOOD_STAPLE] < fxl_from_int(500), "raid.robbers_of_the_road_rob_it",
               raids.empty() ? "no raid" : theme::describe(r.w(), *raids[0]) + ", " + num(stole) + " of food");
+        // The founder meets them (PLA_ANSWER): half of it comes back, once, and only of a raid of this last day.
+        if (!raids.empty()) {
+            const i64 id = (i64)raids[0]->id;
+            const auto food = [&] { return r.w().settlement(pl).stock[GOOD_STAPLE] + r.w().settlement(pl).stock[GOOD_FARE]; };
+            const fxl was = food(); const fx safe = r.w().settlement(pl).safety;
+            r.act(pl, PLA_ANSWER, {id + 1, 500});
+            check(r.reject() == PX_NO_RAID && food() == was, "answer.no_such_raid");
+            if (plant("late")) r.days(3);
+            r.act(pl, PLA_ANSWER, {id, 500});
+            const auto held = r.events(EK_PLACE_HELD);
+            const i64 back = fxl_floor(food() - was);
+            check(held.size() == 1 && held[0]->causes[0] == (EventId)id && back >= stole / 2 - 1 && back <= stole / 2 + 1 && r.w().settlement(pl).safety > safe,
+                  "answer.what_they_dropped_comes_back", num(back) + " of " + num(stole) + (held.empty() ? "" : "; " + theme::describe(r.w(), *held[0])));
+            const fxl now = food();
+            r.act(pl, PLA_ANSWER, {id, 1000});
+            check(r.reject() == PX_NO_RAID && food() == now && r.events(EK_PLACE_HELD).size() == held.size(), "answer.once_a_raid");
+        }
 
         for (int liked = 0; liked < 2; ++liked) {
             Game h;

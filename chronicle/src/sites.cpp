@@ -597,7 +597,7 @@ void World::site_event(const Event& e) {
     case EK_TIER_CHANGE: case EK_FIREBREAK_CUT: case EK_FIRE_CONTAINED: case EK_BUILDING_BURNED: case EK_REBUILT: case EK_SACKED:
         physical = true; break;
     case EK_FIRE_STARTED: case EK_SETTLEMENT_CAPTURED: case EK_COLONY_FOUNDED: case EK_COLONY_JOINED:
-    case EK_PLACE_FOUNDED: case EK_PLACE_RAIDED:
+    case EK_PLACE_FOUNDED: case EK_PLACE_RAIDED: case EK_PLACE_HELD:
         physical = false; break;
     default: return;
     }
@@ -689,6 +689,7 @@ const char* event_kind_token(u16 k) {
     case EK_HOUSEHOLD_LEFT: return "household_left";
     case EK_PLACE_RAIDED: return "place_raided";
     case EK_PLACE_HELPED: return "place_helped";
+    case EK_PLACE_HELD: return "place_held";
     default: return "event";
     }
 }
