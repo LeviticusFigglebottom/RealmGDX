@@ -694,6 +694,8 @@ func _move(dt: float) -> void:
 		_step_up(before, want, dt, grounded_step)
 	if swim_controller != null and climb_out:
 		_seek_edge(before, want, jumps, dt)
+	if climb_ledges and slot >= 0 and not climbing():
+		_seek_ledge(want, jumps)
 	# Floor snapping down a voxel step: ease the visible body instead of popping,
 	# while keeping feet glued smoothly on continuous sculpted rolling slopes.
 	var dy := global_position.y - before.y
@@ -777,6 +779,7 @@ func _move(dt: float) -> void:
 const CLIMB_PUSH_S := 0.22
 const CLIMB_WET_M := 12.0            # so far from where he last was in the water its level still counts as his
 var climb_out := true               # false: only a test's planted case
+var climb_ledges := true             # he pulls himself onto a ledge on dry land (_seek_ledge)
 var climb := {}                      # {from, land, edge, dir, rise, t, dur, held}
 var _push_t := 0.0
 var _push_from := Vector3.ZERO      # where the push began, and the wall it goes against
@@ -830,7 +833,11 @@ func _seek_edge(before: Vector3, want: Vector3, jumps: bool, dt: float) -> void:
 	_push_t = 0.0
 	if e.is_empty():
 		return
-	var kg := swim_controller.armour_of(SwimController.actor_key(slot, actor_id))
+	_begin_climb(e, wall)
+
+
+func _begin_climb(e: Dictionary, wall: Vector3) -> void:
+	var kg := swim_controller.armour_of(SwimController.actor_key(slot, actor_id)) if swim_controller != null else 0.0
 	climb = e
 	climb.from = global_position
 	climb.dir = wall
@@ -843,6 +850,35 @@ func _seek_edge(before: Vector3, want: Vector3, jumps: bool, dt: float) -> void:
 	velocity = Vector3.ZERO
 	knock = Vector3.ZERO
 	noise.emit(&"land", global_position)
+
+
+## On dry land the same climb, asked for with jump: at a wall he stands before he takes its edge at once, up to CLIMB_STAND
+## over his feet; a higher one he catches in the jump, as long as he keeps going at it. What a jump clears by itself is
+## jumped, and walking against a wall is never a climb. In a blow or behind his shield his hands are not free.
+const LEDGE_LOW := 0.68              # m over his feet: no higher is a jump (JUMP_V)
+const LEDGE_CATCH_V := 1.6           # m/s upward: still faster than that he is on his way up
+
+func _seek_ledge(want: Vector3, jumps: bool) -> void:
+	var flat := Vector3(want.x, 0.0, want.z)
+	if in_water or crouched or yielded or is_down() or saddle != null or flat.length() < 0.1 or fsm.is_attack() or fsm.state in [ActionFSM.State.BLOCK, ActionFSM.State.DODGE, ActionFSM.State.HITSTUN, ActionFSM.State.STAGGER]:
+		return
+	var catching := not is_on_floor() and _jumped_this_air and velocity.y < LEDGE_CATCH_V
+	if not jumps and not catching:
+		return
+	var dir := flat.normalized()
+	var wall := Vector3.ZERO
+	for i in get_slide_collision_count():
+		var n := get_slide_collision(i).get_normal()
+		var flat_n := -Vector3(n.x, 0.0, n.z)
+		if absf(n.y) < 0.3 and flat_n.normalized().dot(dir) > 0.6:
+			wall = flat_n.normalized()
+			break
+	if wall == Vector3.ZERO:
+		return
+	var e := SwimController.edge_over(self, wall, -INF, RADIUS)
+	if e.is_empty() or float(e.rise) < (0.35 if catching else LEDGE_LOW):
+		return
+	_begin_climb(e, wall)
 
 
 ## Up along the wall first, over the edge when his feet are clear of it.
