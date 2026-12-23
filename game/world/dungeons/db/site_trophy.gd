@@ -101,7 +101,7 @@ static func lies(figure: String, lies_at: Transform3D, alone: bool) -> Vector3:
 	if show != null and not body_row(figure).is_empty():
 		for m: Dictionary in show.get_script_method_list():
 			if String(m.name) == "trophy_at" and (m.args as Array).size() == 3:
-				var v: Variant = Callable(show, &"trophy_at").call(CreatureLibrary.spec_of(figure), lies_at if int(m.args[1].type) in [TYPE_NIL, TYPE_TRANSFORM3D] else (lies_at.origin as Variant), alone)
+				var v: Variant = Callable(show, StringName(String(m.name))).call(CreatureLibrary.spec_of(figure), lies_at if int(m.args[1].type) in [TYPE_NIL, TYPE_TRANSFORM3D] else (lies_at.origin as Variant), alone)
 				if v is Vector3 and (v as Vector3).is_finite():
 					return v
 	return lies_at.origin if alone else lies_at * (body_point(figure) * Vector3(1.0, 0.0, 1.0))
