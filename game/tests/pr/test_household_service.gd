@@ -171,6 +171,8 @@ func _go() -> void:
 	var got := _purse() - p0
 	print(boss, ": ", report, " | paid ", got)
 	u.check(still == 0 and early == "" and ok and got == 12, "HS03 the round is walked, told and paid", [still, early, ok, got])
+	await _leave()                                              # paid, that talk has no more work in it: he asks anew
+	await _meet()
 	var again := await _say("duty:ask")
 	await _leave()
 	u.check(_purse() - p0 == 12 and (TownDuty.record(v)["task"] as Dictionary).is_empty() and again != "", "HS04 one wage a day", again)

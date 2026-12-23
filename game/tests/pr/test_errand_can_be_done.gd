@@ -190,6 +190,8 @@ func _go() -> void:
 			old = q
 			break
 	u.check(not old.is_empty() and not bd.notices(0).any(func(n: Dictionary) -> bool: return String(n.quest_id) == String(old.quest_id)), "ED07 a matter out of reach is no notice", old.get("quest_id"))
+	var title := String((old.get("surfaces", {}) as Dictionary).get("title", ""))
+	u.check(title != "" and bd.tidings(0, 99).any(func(t: Dictionary) -> bool: return String(t.id) == String(old.quest_id) and String(t.title) == title), "ED01 what cannot be done is news", title)
 	bd.accept(0, String(old.get("quest_id", "")))
 	u.check(bd.notices(0).any(func(n: Dictionary) -> bool: return String(n.quest_id) == String(old.get("quest_id", "")) and bool(n.accepted)), "ED07 taken long ago, it stays", old.get("quest_kind"))
 	bd.density.director_bypass = true
@@ -210,7 +212,7 @@ func _go() -> void:
 	var hook := bd.hook_quest(0, 0)
 	ids = await _open(board_at, ValleyDeeds.NOTICE_BOARD_POS)
 	print("old_empire 1: raw %s | board %s | asked %s | news %s" % [raw.map(func(q: Dictionary) -> String: return String(q.quest_kind)), ids, hook.get("title"), bd.tidings(0)])
-	u.check(not raw.is_empty() and raw.all(func(q: Dictionary) -> bool: return not ids.has("accept:" + String(q.quest_id))) and not bd.tidings(0).is_empty(), "ED01 what cannot be done is news, not work", ids)
+	u.check(raw.all(func(q: Dictionary) -> bool: return not ids.has("accept:" + String(q.quest_id))) and (raw.is_empty() or not bd.tidings(0).is_empty()), "ED01 what cannot be done is not work", ids)
 	u.check(ids == ["accept:errand_crag_captain"] and String(hook.get("quest_id", "")) == "errand_crag_captain", "ED06 nothing else to do: the captain on the crag", [ids, hook.get("quest_id")])
 	u.check(String(hook.get("clock", "x")) == "" and await _pick("accept:errand_crag_captain"), "ED06 no made-up days, and taken with the keys", hook.get("clock"))
 	ids = await _open(board_at, ValleyDeeds.NOTICE_BOARD_POS)

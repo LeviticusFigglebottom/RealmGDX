@@ -65,14 +65,16 @@ func _go() -> void:
 	u.check(int(den.get("beasts", 0)) > 0 and String(ns.get("history_den", "")) == str(den["id"]), "LD01 the den in the wood is the history's den", [den, ns])
 	print("den %s" % str(den))
 	await _prowl(u, v, pl)
-	# LD02: the days go by and nobody goes there.
+	# LD02: the days go by and nobody goes there. A den of two beasts raids in one month of a hundred, a full one in one of
+	# fourteen, so it is given up to twenty years (half of all towns with a den are raided within a year).
 	var ev0 := int(ch.call(&"event_count"))
 	var raid := {}
-	for _i in 60:
+	for _i in 720:
 		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 10 * 1440)
 		for e: Dictionary in ch.call(&"events_since", ev0, 0.0, false):
 			if String(e.get("kind_token", "")) == "monster_raid" and int(e.get("place", 0)) == sid:
 				raid = e
+		ev0 = int(ch.call(&"event_count"))
 		if not raid.is_empty():
 			break
 	v.session.sync_all()
@@ -215,6 +217,8 @@ func _shocks(u: Object, v: LivingValley) -> void:
 		c.fact = Ctx.fact(st, who, row, 0, gr)
 		said[kind] = gr.realise("rumour.body", c, 7, {"transforms": false})
 	print("told: %s" % str(said))
+	for kind: StringName in said.keys():                       # a word may stand at the head of its sentence
+		said[kind] = String(said[kind]).to_lower()
 	# The Chronicle's own: years go by until both have happened somewhere.
 	var ch: Object = v.session.chronicle
 	var n0 := int(ch.call(&"event_count"))
