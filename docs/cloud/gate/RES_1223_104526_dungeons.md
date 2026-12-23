@@ -1,8 +1,10 @@
-# Result 1223_104526_dungeons (part, 18 to come, 11:08 UTC, by GT8)
+# Result 1223_104526_dungeons (part, 8 to come, 11:11 UTC, by GT8)
 - branch: claude/prod-light@93747f90; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
+| BASE_test_barrow_end | 0 | 286 | 0 | 1 |
+| again_test_barrow_end | 1 | 153 | 0 | 1 |
 | carried_light | 0 | 107 | 0 | 1 |
 | carried_light_plant_eternal | 1 | 100 | 0 | 1 |
 | dungeon_watch | 0 | 295 | 0 | 1 |
@@ -13,8 +15,36 @@
 | test_buon_fresco_integrated | 0 | 66 | 0 | 0 |
 | test_ceramics_majolica_integrated | 0 | 24 | 0 | 0 |
 | test_chandlers_perfumery_integrated | 0 | 26 | 0 | 0 |
+| test_craft_guilds_integrated | 0 | 23 | 0 | 0 |
+| test_crafting_integrated | 1 | 2 | 0 | 0 |
 | test_goldsmith_lapidary_integrated | 0 | 69 | 0 | 0 |
+| test_horology_bells_integrated | 0 | 70 | 0 | 0 |
+| test_luthiers_pipe_organs_integrated | 0 | 70 | 0 | 0 |
+| test_optics_integrated | 0 | 70 | 0 | 0 |
+| test_papermill_vellum_integrated | 0 | 63 | 0 | 0 |
+| test_review_loot_provenance_text | 0 | 0 | 0 | 0 |
 | test_royal_armoury_integrated | 0 | 31 | 0 | 0 |
+| test_sculptor_foundry_integrated | 0 | 34 | 0 | 0 |
+
+**BASE_test_barrow_end** (rc=0, 286 s)
+```
+SUMMARY test_barrow_end: 10 passed, 0 failed
+```
+
+**again_test_barrow_end** (rc=1, 153 s)
+```
+  [FAIL] BE2 chest, stone, between, way out, 34 m from it: ["[@interact] Open the chest", "[@interact] Read the stone", "", "[@interact] Climb back up", ""]
+SUMMARY test_barrow_end: 9 passed, 1 failed
+(tail)
+  [PASS] BE8 loaded below (true), he stands 0.00 m from floor that leads to the stair
+  [PASS] BE5 after a load the chest is open (true) and there is 1 Fordkeeper
+  [PASS] BE7 a chest of 6: one out, his own in, 6; after a load 6, nothing on the floor (0 heaps)
+  [PASS] BE6 4 ways into the water, 0 without a way out []
+  [PASS] BE3 at the way out the key takes him up
+SUMMARY test_barrow_end: 9 passed, 1 failed
+WARNING: 244 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
 
 **carried_light** (rc=0, 107 s)
 ```
@@ -81,14 +111,64 @@ SUMMARY: 11/11 PASS, 0 FAIL
 === CHANDLERS, SOAPBOILERS & PERFUMERS GATE SUMMARY: 28 passed, 0 failed (19636 ms) -> PASS ===
 ```
 
+**test_craft_guilds_integrated** (rc=0, 23 s)
+```
+=== CRAFT GUILDS GATE SUMMARY: 23 passed, 0 failed (21370 ms) -> PASS ===
+```
+
+**test_crafting_integrated** (rc=1, 2 s)
+```
+  [FAIL] [C1] examples.json derivation parity: 7/7 worked examples match across heat, precision, 15 axes, essences, stats & quirks (Example C: bog iron alone, peat hearth, water quench, no temper (what a poor fen village makes): stats.light_damage 11.3 != 9.3; Example F: obsidian knife (knapped; no fire, no quench): stats.light_damage 14.4 != 11.8; Example G: bronze spearhead from copper + tin (1/8), wood fire with bellows, water quench (barely matters): stats.light_damage 25.9 != 22.5)
+INTEGRATED CRAFTING GATES: FAIL (42/43 passed, 427 ms)
+(tail)
+  [PASS] [C7] LootRoller edge cases & NaN/Inf fallback hashes deterministic & distinct
+-- Gate C8: Per-Slot (slot, seq) ID Minting, CommandOps & Format-3 SaveGame LDGR Round-Trip --
+  [PASS] [C8] Per-slot (slot, seq) item ID minting: 10/10 unique >2^53 $i64 IDs, exact (slot, seq) decoding & Slot 1 100%% independent of Slot 0 mints
+  [PASS] [C8] CommandOps & GameCommand dispatch (&'craft' + &'give_item' + registered crafting ops) verified
+  [PASS] [C8] Format-3 SaveGame LDGR direct write/validate/read round-trip bit-identical (slot0=6aeb128d1f5cb006, slot1=a5958093c9826536)
+  [PASS] [C8] GameSession Format-3 .rlmsav LDGR subsystem round-trip bit-identical across both slots
+CRAFTING_DIGEST=73461b7daa5928e4a5d65c84298a8b14f7dc15e3f7be0e6d68ac988d54c26cb3
+INTEGRATED CRAFTING GATES: FAIL (42/43 passed, 427 ms)
+```
+
 **test_goldsmith_lapidary_integrated** (rc=0, 69 s)
 ```
 === GOLDSMITHS, LAPIDARIES & HALLMARKS SUMMARY: 30 passed, 0 failed (31129 ms) -> PASS ===
 ```
 
+**test_horology_bells_integrated** (rc=0, 70 s)
+```
+=== HOROLOGY & BELL FOUNDRIES GATE SUMMARY: 26 passed, 0 failed (25500 ms) -> PASS ===
+```
+
+**test_luthiers_pipe_organs_integrated** (rc=0, 70 s)
+```
+=== LUTHIERS & CATHEDRAL PIPE-ORGANS GATE SUMMARY: 27 passed, 0 failed (25849 ms) -> PASS ===
+```
+
+**test_optics_integrated** (rc=0, 70 s)
+```
+=== OPTICS, SPYGLASSES & LIGHTHOUSES SUMMARY: 28 passed, 0 failed (27481 ms) -> PASS ===
+```
+
+**test_papermill_vellum_integrated** (rc=0, 63 s)
+```
+=== PAPERMILLS, VELLUM & BOOKBINDING GATE SUMMARY: 27 passed, 0 failed (22322 ms) -> PASS ===
+```
+
+**test_review_loot_provenance_text** (rc=0, 0 s)
+```
+RESULT: 2 passed, 0 failed
+```
+
 **test_royal_armoury_integrated** (rc=0, 31 s)
 ```
 === ROYAL ARMOURY GATE SUMMARY: 26 passed, 0 failed (26520 ms) -> PASS ===
+```
+
+**test_sculptor_foundry_integrated** (rc=0, 34 s)
+```
+=== MASTER SCULPTORS & BRONZE FOUNDRY GATE SUMMARY: 30 passed, 0 failed (25255 ms) -> PASS ===
 ```
 
 `test_site_dungeon_play` in two processes with `--seeds 2` over all 25 kinds: at its default of 8 seeds it needs some two hours here.
