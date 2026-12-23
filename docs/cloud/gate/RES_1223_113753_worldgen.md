@@ -1,4 +1,4 @@
-# Result 1223_113753_worldgen (part, 7 to come, 12:34 UTC, by GT3)
+# Result 1223_113753_worldgen (part, 6 to come, 12:35 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 5f10b7bcc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 Run on the branch's newer 5f10b7bc (1223_115723) instead of 77091d61, of which nothing had begun; test_home_land_climate stands in RES_1223_115723_worldgen.md.
@@ -6,13 +6,16 @@ Run on the branch's newer 5f10b7bc (1223_115723) instead of 77091d61, of which n
 **test_shipped_cache 3 of 7: the shipped caches are out of step with this branch's data** (SC04 to SC07: the default inn and the terrain meshes find no shipped file, and the shipped inn is not what its scripts build today). To be baked again: `tools/ci/shipped_cache_check.sh --write`. No time in it.
 **test_biome_looks 30 of 31:** the border fen -> deepwood at (444, 374) goes back by 84 % of the change on its way. A second run and one on prod-worldgen-lands 9d396fd3 follow.
 
-4 pass, 2 not; SCRIPT ERROR 0; leaks at exit: test_two_journeys
+**test_home_land: six rows red, and not by this branch.** An old journey does not keep the ground and the 35 houses it was played on. They are the same six rows, 1678 of 1792 places among them, that stand in RES_1223_113127_lead-batch3a.md; they came with 9037f89c (natural slopes), which this branch contains. New journeys and the barrow's rows are green. No second run of 20 minutes for it.
+
+4 pass, 3 not; SCRIPT ERROR 0; leaks at exit: test_two_journeys
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_biome_looks | **red** | 104 | 1.9 | 1 |
 | test_config_live_world | PASS | 31 | 2.0 | 2 |
 | test_preset_rules_reach | PASS | 65 | 2.0 | 2 |
+| test_region_far | **red** | 367 | 4.3 | 2 |
 | test_save_behind_play | PASS | 44 | 2.1 | 2 |
 | test_shipped_cache | **red** | 47 | 2.2 | 2 |
 | test_two_journeys | PASS | 458 | 3.5 | 2 |
@@ -21,6 +24,12 @@ test_biome_looks:
 ```
 FAIL border fen/deepwood: near monotone (worst step back 84 %)
 FAIL: 30 passed, 1 failed
+```
+
+test_region_far:
+```
+FAIL page (-1, 1): every far cell lies under each of the 1024 field cells it covers (the nearest comes within -0.00 m, at (-420, 572), 999 m from a road and 999 m from the river; 1.42 m under on average)
+REGION FAR: 1 FAILED (28 checks)
 ```
 
 test_shipped_cache:
