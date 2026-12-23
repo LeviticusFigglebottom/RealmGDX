@@ -4,13 +4,13 @@
 
 **The driver needs one word more on this candidate.** As it came all runs end at once with `CAREFUL did not get in`: since 073d6f857 `anchors.dungeon_portal` is only a point on the green, and the way down is `anchors.barrow_mouth` (valley_world.gd:612). In the scratch clone line 38 of pt_barrow_careful.gd reads `anchors.barrow_mouth`; nothing else is changed. `pt_barrow.gd:66` has the same old word.
 
-GT4 also added two prints (no change of what he does): `GT4 long: ...` when no blow has fallen for 15 s, and `GT4 left: ...` for every foe alive at the end; from the second own-knife run on.
+GT4 also added two prints (no change of what he does): `GT4 long: ...` when no blow has fallen for 15 s, and `GT4 left: ...` for every foe alive at the end; from the second own run on.
 
 **So far:** in every run that asked, the one foe "left" is the same: `barrow_skeleton_1` in `hero_room`, never woken (`awake` false to the end). He walks the round of the rooms and passes without waking it; every foe that came for him is dead. So "1 left" here means he got through all that met him, and the driver ended by itself. The runs own1, staff1 and sword1 ended before that print was in; there too one was left. **Only the staff that stands still does badly: 24 downs in still1.**
 
 | run | who | end | downs | by whom | bandages, food used | lowest health after a fight | longest fight | below, s | casts begun, left, broken, given up, longest without a spell | stood still |
 |---|---|---|---|---|---|---|---|---|---|---|
-| own1 | own knife | **round of the rooms ended**, 1 of 7 left | 0 | - | 0, 1 | 24 | 75.0 s | 234 | - | 1 fights to the time limit without a loss of health |
+| own1 | own (the quick start's steel sword, one bread) | **round of the rooms ended**, 1 of 7 left | 0 | - | 0, 1 | 24 | 75.0 s | 234 | - | 1 fights to the time limit without a loss of health |
 | staff1 | staff | **round of the rooms ended**, 1 of 7 left | 3 | Goblin 3 | 4, 1 | 0 | 75.2 s | 523 | 17, 18, 0, 0, 72.5 s | 4 fights to the time limit without a loss of health |
 | staff2 | staff | **round of the rooms ended**, 1 of 7 left | 0 | - | 4, 1 | 58 | 8.7 s | 77 | 15, 16, 1, 0, 2.6 s | no |
 | still1 | staff, still | **round of the rooms ended**, 2 of 7 left | 24 | Giant Spider 15, Goblin 7, Skeleton 2 | 4, 0 | 0 | 13.8 s | 392 | 5, 5, 0, 0, 13.8 s | no |
