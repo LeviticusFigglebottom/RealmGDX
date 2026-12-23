@@ -1,18 +1,21 @@
-# Result 1223_140704_worldgen (part, 16 to come, 14:14 UTC, by GT3)
+# Result 1223_140704_worldgen (part, 15 to come, 14:15 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 6c4a625e7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **theme_lint: 8 findings groups in 6 files, the same files as on 83245ec2, none new by this commit:** `nature/plant_meshes.gd` (9 "dwarf", 2 "iron", 5 colours), `nature/cave_plants.gd` 16 to 27 (9 colours), `foliage/voxel_flora_bank.gd:47` ("witch"), `grammar/valley_site_plan.gd` (one "barrow" over its baseline), `region_biome_look.gd` 186 and 249, `region_pager.gd` 3091 and 3120. land_lint is green.
 op_lint green, test_settlement_people green.
 
 **test_region_lands, medium, 40 seeds, two red rows:** the old one, tundra with 0.56 of its country (frozen, seed 22), and one that ecc5410d did not have: a warm world with only 6 lands (7 wanted; 8.4 on the mean). It came after ecc5410d, most likely with c2b7f20c, by whose rule "a world with room for every land does without one or two". The squares are written out: no pow() in the planner any more.
+**test_region_plan: only the three RGN-D3 digests differ; RGN-H1 is green again.** Values below, a second run follows.
 
-3 pass, 2 not; SCRIPT ERROR 0; leaks at exit: none
+4 pass, 3 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | land_lint | PASS | 4 | 0 | 1 |
 | op_lint | PASS | 83 | 1.2 | 0 |
+| test_land_of | PASS | 32 | 2.1 | 3 |
 | test_region_lands_seeds_40_sizes_medium | **red** | 97 | 1.9 | 2 |
+| test_region_plan | **red** | 59 | 1.9 | 3 |
 | test_settlement_people | PASS | 75 | 1.9 | 3 |
 | theme_lint | **red** | 5 | 0.0 | 2 |
 
@@ -21,6 +24,13 @@ test_region_lands_seeds_40_sizes_medium:
 FAIL medium warm: 6 lands and more where there is ground for more, 8.4 on the mean (7 and 7 wanted)
 FAIL no land takes half a country of five lands and more: 0.56 (tundra in medium frozen seed 22)
 SUMMARY 2 FAILED (200 worlds)
+```
+
+test_region_plan:
+```
+  [FAIL] [RGN-D3] golden digest seed1_default (Linux-measured) -- expected 0b16e02d83d4bcc0e6c169ef22365fd51783602ffd5577e1ddd4592f2bd0adef got 6f5ebe1bda2909479b9ddce1dd3ef402dff7f00824e124002b233b63decf8b40
+  [FAIL] [RGN-D3] golden digest seed7_default (Linux-measured) -- expected 101ba0990fd39ec33041838590467d382d80f7e243f99a96d839f99005a33b0e got b8821ecd7f58bb3c1ee67de65849d53391282c832162f8dd30707c9096d86d24
+  [FAIL] [RGN-D3] golden digest seed424242_tiny_cold (Linux-measured) -- expected 11388b112afe50820efcb299062e47679d7fcdc1e4e248ffaaeef47c967276df got 443ed622e825753ebc30599a8ae994c667de4a56815b19a7459c51871b6887a2
 ```
 
 theme_lint:
