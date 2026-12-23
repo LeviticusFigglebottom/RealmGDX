@@ -32,6 +32,23 @@ func _run() -> void:
 	_b_ground()
 	_c_forecast()
 	_d_save()
+	_e_knob_row()
+
+
+## A world knob outside the first contract must be staged, or it enters every state hash and breaks each Chronicle golden.
+func _is_staged(row: Dictionary) -> bool:
+	return bool(row.get("staged", false))
+
+
+func _e_knob_row() -> void:
+	var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DataRoot.schema_path()))
+	var row := {}
+	for k: Dictionary in doc["knobs"]:
+		if String(k["key"]) == "weather.consequences":
+			row = k
+	_ok(_is_staged(row), "E1 the knob is staged: a world that leaves it alone keeps its hash")
+	row.erase("staged")
+	_ok(not _is_staged(row), "E2 planted: the unstaged row is caught")
 
 
 func _shorter_in_fog(ws: WeatherClimateSim) -> bool:
