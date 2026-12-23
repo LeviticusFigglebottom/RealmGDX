@@ -278,6 +278,12 @@ func _meet(tag: String, prefer: Array) -> Dictionary:
 	var pv := _villages()
 	var who := String(ValleyVillages.elder(v).get("name", "?"))
 	var at := pv.post_pos(v)
+	var hs: Array = pv.rule("hours", [6, 22])
+	for _i in 200:                                  # come before the post is kept, he waits for the hour (1.25 s a minute)
+		var h := WildEncounters.hour_of(v)
+		if h >= float(hs[0]) and h < float(hs[1]):
+			break
+		await p.idle(3.0)
 	var near := await _walk_to_prompt(at, who)
 	_gate("VW3." + tag, near, "the town's own %s is met by the road, by keys" % String(ValleyVillages.entry(v).get("office", "")),
 		"%s at (%d,%d) %s, HUD '%s', body at %s" % [who, roundi(at.x), roundi(at.z), p.clock_str(), p.hud_prompt(), str(v.player_actor.global_position)])
