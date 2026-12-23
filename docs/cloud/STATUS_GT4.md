@@ -109,3 +109,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 02:17 UTC: 020701, first question answered: the seventh skeleton can be reached, fights 10 s and dies (0 of 7 left, 0 downs). GT4 takes 021443_worldgen (late_ground, alone on the box, after the playtest runs); 020935 is GT3's, struck here.
 - 2026-12-23 02:20 UTC: **for the playtest: 020934 final: he opens the hero's chest and the skeleton 6.7 m away sleeps on; it wakes only when he walks up to it, and dies.**
 - 2026-12-23 02:20 UTC: GT4 takes 021807_lead-vault at once, before everything else.
+- 2026-12-23 02:26 UTC: GT4 takes 022205_weapons-breath, right after 021807_lead-vault (running: caches baked anew, the dungeon's file differs). The rest of 014358 and 020114 is dropped, as it allows.
