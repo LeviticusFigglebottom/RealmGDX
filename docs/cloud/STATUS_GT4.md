@@ -104,3 +104,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 01:59 UTC: **for the worldgen lane: cbc5deff compiles; test_finished_houses 20 of 21: F7 is red every time because pf_store drops the tangents of a prop (`_pf_put` has no tag for a Float32 array).** See RES_1223_015353_worldgen.
 - 2026-12-23 02:04 UTC: GT4 takes 020114_weapons-wayfarer (after the first of each kind of 014358, whose runs go on three at a time) and 020025_weapons-lance2 (after them).
 - 2026-12-23 02:07 UTC: 014358_weapons-careful7, six runs in: sword and staff that gives ground come through (0 downs, but staff1: 3), the staff that stands still goes down 24 times; one skeleton in hero_room never wakes. GT4 takes 020322_worldgen (5a25641f), after the playtest.
+- 2026-12-23 02:11 UTC: GT4 takes 020701_weapons-seventh, before the rest of 014358; wayfarer 2 and 3 of 020114 are dropped for its three.
