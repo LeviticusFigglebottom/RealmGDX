@@ -1,4 +1,4 @@
-# Result 1223_155637_one-playtest3_e (part, 30 to come, 18:32 UTC, by GT8)
+# Result 1223_155637_one-playtest3_e (part, 17 to come, 18:35 UTC, by GT8)
 - branch: claude/pc-playtest3@c6f5dee3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -11,6 +11,21 @@
 | 387_test_review_empty_state_refresh | 0 | 4 | 0 | 1 |
 | 388_test_region_plan | 0 | 89 | 0 | 1 |
 | 389_test_chronicle_sites_and_poi_events | 0 | 1 | 0 | 0 |
+| 390_test_m_collectors_live | 0 | 85 | 0 | 2 |
+| 391_test_m_caravan_road | 0 | 38 | 0 | 0 |
+| 392_test_m_realm_watch | 0 | 46 | 0 | 1 |
+| 394_test_hardship_imprint | 0 | 1 | 0 | 0 |
+| 395_test_balance_telemetry | 0 | 1 | 0 | 0 |
+| 396_test_two_slot_valley_soak | 0 | 42 | 0 | 0 |
+| 397_test_four_slot_lockstep_soak | 0 | 42 | 0 | 1 |
+| 398_test_qa_first_hour_and_save_fuzz_bot | 0 | 43 | 0 | 0 |
+| 399_test_save_scale_recovery_and_migration | 0 | 5 | 0 | 0 |
+| 400_test_save_released_formats | 0 | 52 | 0 | 0 |
+| 401_test_l10n_runtime_leak_audit | 0 | 50 | 0 | 0 |
+| 402_test_settlement_start | 0 | 68 | 0 | 0 |
+| 403_test_settlement_people | 0 | 48 | 0 | 0 |
+
+All 2 rows whole: `RES_1223_155637_one-playtest3_e_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
 **382_test_review_loot_rebuild** (rc=0, 73 s)
 ```
@@ -49,6 +64,71 @@ REGION_PLAN: 76 passed, 0 failed, 41590 ms
 
 **389_test_chronicle_sites_and_poi_events** (rc=0, 1 s)
 ```
+```
+
+**390_test_m_collectors_live** (rc=0, 85 s)
+```
+COLLECTORS IN PERSON: 56 passed, 0 failed
+1 rows
+```
+
+**391_test_m_caravan_road** (rc=0, 38 s)
+```
+CARAVANS LATE OR NEVER: 7 passed, 0 failed
+```
+
+**392_test_m_realm_watch** (rc=0, 46 s)
+```
+REALM WATCH: 44 passed, 0 failed
+1 rows
+```
+
+**394_test_hardship_imprint** (rc=0, 1 s)
+```
+```
+
+**395_test_balance_telemetry** (rc=0, 1 s)
+```
+```
+
+**396_test_two_slot_valley_soak** (rc=0, 42 s)
+```
+```
+
+**397_test_four_slot_lockstep_soak** (rc=0, 42 s)
+```
+```
+
+**398_test_qa_first_hour_and_save_fuzz_bot** (rc=0, 43 s)
+```
+ok   [FUZZ_1_MARKET] SaveGame.validate_file passed Format-3 CRC/TLV/END_ verification
+ok   [FUZZ_2_QUEST] SaveGame.validate_file passed Format-3 CRC/TLV/END_ verification
+ok   [FUZZ_3_DEED] SaveGame.validate_file passed Format-3 CRC/TLV/END_ verification
+ok   [FUZZ_4_FINAL] SaveGame.validate_file passed Format-3 CRC/TLV/END_ verification
+```
+
+**399_test_save_scale_recovery_and_migration** (rc=0, 5 s)
+```
+```
+
+**400_test_save_released_formats** (rc=0, 52 s)
+```
+RELEASED_SAVE_FORMATS_SUMMARY: passed=50 failed=0
+```
+
+**401_test_l10n_runtime_leak_audit** (rc=0, 50 s)
+```
+L10N_RUNTIME_LEAK_AUDIT_SUMMARY: passed=16 failed=0 accessed_keys=270
+```
+
+**402_test_settlement_start** (rc=0, 68 s)
+```
+SUMMARY 36/36
+```
+
+**403_test_settlement_people** (rc=0, 48 s)
+```
+SUMMARY 19/19
 ```
 
 **Core rows 382 (test_review_loot_rebuild) to 419 (test_db_bosses_e2e), taken by GT8 at the lead's word of 13:23 ET.** Counted as in GT7's, GT4's and GT6's files: the list of b39e1a4d, the five lints first (306 test_wild_scenic_reach, 344 test_world_furnished_inn, 381 test_drop_words). The number stands before each name. Run as the CI script runs them, without extra flags. A red one runs once more alone, then on claude/one 818bd4e4. test_draw_call_count (393) goes last and nearly alone: it needs 5 to 6 GB.
