@@ -12,6 +12,7 @@ extends SceneTree
 ##   LR9  the heir has the key, the trade and the house, half the late keeper's opinion of the player and what they knew
 ##   LR10 hunger and plague take more, and stay inside year_max
 ##   LR11 PLANTED: heirs who never come, a toll six times over and a town that spares nobody each turn a check red
+##   LR12 a regular of the Flagon who has died in the valley does not sit at their table there
 ##   godot --headless --path game --script res://tests/life/test_lives_rules.gd
 
 const E := preload("res://people/people_enums.gd")
@@ -104,6 +105,7 @@ func _run() -> void:
 	_heir()
 	_hard_times()
 	_planted()
+	_flagon()
 	print("[lives rules] %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -268,3 +270,15 @@ func _planted() -> void:
 	TownLives.planted_no_spare = false
 	_gate("LR11", int(a["worst_empty"]) > 30 and (b["deaths"] as Array).size() > 10 and bad.any(func(t: String) -> bool: return "spared" in t),
 		"PLANTED: no heirs, a toll six times over and a town that spares nobody are all caught", "empty %d days, %d deaths, %s" % [int(a["worst_empty"]), (b["deaths"] as Array).size(), str(bad.slice(0, 2))])
+
+
+func _flagon() -> void:
+	var inn: Object = InnSeed.build()
+	var at := func() -> bool: return (InnPresenter.patrons(inn) as Array).any(func(r: Dictionary) -> bool: return inn.display_name(int(r.person)) == "Old Wendel Marsh")
+	var before: bool = at.call()
+	var jp := InnJourneyPurse.new()
+	jp.store = inn
+	jp._leave_empty(TownLives.gone_names({"empty": {}, "base": {"wendel_marsh": {"name": "Old Wendel Marsh"}}, "posts": {"wendel_marsh": {"late": "Wendel"}}}), null)
+	jp.free()
+	inn.advance_ticks(180)
+	_gate("LR12", before and not at.call(), "a regular who has died is not at the Flagon's table")
