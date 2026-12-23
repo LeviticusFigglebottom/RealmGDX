@@ -207,7 +207,8 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 		"hold_until_s": float(st.get("hold_until_s", 0.0)), "eager": float(d["pacing"].get("country_eager", 1.0)) if is_country(lv) else 1.0}
 	var place := place_info(lv, pos)
 	_track_direction(slot, place)
-	var own := WildEvening.turn(st, WildEncounterDirector.due(d, view, rate, seed, slot), WildEncounterDirector.check_p(d, rate),
+	var asked := WildEncounterDirector.due(d, view, rate, seed, slot)
+	var own := WildEvening.turn(st, asked, float(asked["p"]),
 		_JourneyKnobs.overrides_of(s), seed, log.barred(slot, _pacing()))      # the world's own meeting, while it is owed
 	var du := own
 	st["checks"] = int(st["checks"]) + 1
