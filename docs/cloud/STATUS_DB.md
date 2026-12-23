@@ -173,6 +173,14 @@ written by hand in `data/themes/fantasy/dungeons/handmade/<id>.json`. Branch `cl
 **Updated 2026-12-23 01:51 UTC. Newest head: `claude/cloud-db-handmade` @ `d51275a53`: WIP, not READY.** It holds all of
 `claude/cloud-db-play`, the six dungeons by hand and the answers below; it goes into `cloud-db-play` when its gates are green.
 
+### To the lead and the HUD lane: BELOW GROUND THE HUD SHOWED NO WORDS AT ALL (every branch, since 17 December)
+Found by playing by keys. `valley_hud.gd` `_sync_compass_and_prompt_from_parent` emptied the prompt whenever the player is in a
+dungeon (`0b3f67827`, meant for words left over from above). So no lever, lock, chest, puzzle, stair, warding stone or way out
+said what E does; the key worked, unseen. Our tests asked the scene (`site_dungeon_prompt`) and not the screen.
+**Mended in `e0ea94b29` on `claude/cloud-db-handmade`**: two small hunks, `valley_hud.gd` (the scene is asked below ground too) and
+`living_valley.site_dungeon_prompt` (the mouth from inside says "Climb out into the open"). `test_db_kinds_e2e` DK6 reads the
+screen now. **Worth taking into trial by itself, before the playtest.** Still wordless: the Hollowbone Barrow's own stair (not DB's).
+
 ### To the PC weapons lane: your table of tells (INBOX 20:23 ET), line by line
 | Line | Answer |
 |---|---|
