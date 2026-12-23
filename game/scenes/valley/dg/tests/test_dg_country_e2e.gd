@@ -52,8 +52,8 @@ func _play(lv: LivingValley) -> void:
 	if lv.world.region == null:
 		return
 	lv.enable_autosave = false
-	EarthWays.give_thing(lv, 0, "quarry_pick")
-	EarthWays.give_thing(lv, 0, "spade")
+	var got := EarthWays.give_thing(lv, 0, "quarry_pick") and EarthWays.give_thing(lv, 0, "spade")
+	_ok("PIT", "he has a pick and a spade", got and h.has(&"spade") and h.has(&"pick"))
 	var at := await _wild(lv, e)
 	_ok("PIT", "there is ground to dig out in the country", at != Vector2.INF and not ValleyEarth.VLB.WORLD_BOUNDS.has_point(at), str(at))
 	if at == Vector2.INF:
@@ -63,12 +63,14 @@ func _play(lv: LivingValley) -> void:
 	if lv.player_ctrl.view != &"fp":
 		await _tap(&"toggle_view")
 	await _tap(&"dig_tool")
+	print("  (info) in hand: '%s'; '%s'; hands %s; at %s, ground %.2f, water %.2f" % [h.held, h.last_line, str(lv.get("hands_stowed_by")), str(lv.player_actor.global_position), lv.world.ground_y_at(at.x, at.y), lv.world.query_water_y(lv.player_actor.global_position)])
 	await _look(lv, Vector3(at.x, lv.world.ground_y_at(at.x, at.y), at.y) + Vector3(0.0, 0.0, -1.0))
 	for _k in 6:
 		var hit := await _strike(lv, h)
 		if not hit:
 			print("  (info) no blow: held %s, target %s, awake %s, busy %s, stamina %.0f, card %s, modal %s, view %s" % [h.held, str(h.target), h._awake(), lv.player_actor.fsm.is_busy(), lv.player_actor.vitals.stamina,
 				lv.player_ctrl.input_enabled, lv._is_any_modal_open(), lv.player_ctrl.view])
+	_ok("PIT", "the spade stays in his hand while the ground opens", h.held == &"spade" and not lv.world.is_held(lv.player_actor), "'%s'" % h.held)
 	_ok("PIT", "the spade takes the country's ground", e.ledger.count > 0 and not h.target.is_empty(), "%d cells, last %s" % [e.ledger.count, str(h.last)])
 	await _tap(&"dig_tool")
 	await _tap(&"dig_tool")

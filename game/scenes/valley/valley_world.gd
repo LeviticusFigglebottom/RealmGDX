@@ -1648,7 +1648,7 @@ func _physics_process(dt: float) -> void:
 			if in_dungeon(at):
 				_keep_in_level(a)
 				continue
-			if region != null and at.is_finite() and ground_can_be_at(at.x, at.z) and not ground_live_at(at.x, at.z):
+			if region != null and at.is_finite() and ground_can_be_at(at.x, at.z) and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(at.x, at.z)) and not region.collision_live(at.x, at.z):   # lane DG: the block itself; a man whose own spade has a plot opening under him is not held
 				arrive(a, at)                # set down by a direct write where the ground is still to come: held, not thrown back
 				continue
 			fall_net.check(a)
