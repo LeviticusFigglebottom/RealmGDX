@@ -3606,6 +3606,16 @@
    "match": "themes/*/structures/world_sites.json",
    "collections": [
     {
+    "id": "themes.towns.homes",
+    "match": "themes/*/towns/homes.json",
+    "collections": []
+   },
+   {
+    "id": "themes.towns.home_words",
+    "match": "themes/*/towns/home_words.json",
+    "collections": []
+   },
+   {
      "path": "sites",
      "kind": "list",
      "key": "id",
