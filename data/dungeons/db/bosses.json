@@ -348,7 +348,7 @@
    "endings": [{"id": "her_price", "kind": "bargain", "needs_known": false, "cost_cp": 40, "forfeit_reward": false, "result": "gone"}]
   },
   {
-   "id": "roost_dragon", "body": "boss_roost_dragon", "sim_archetype": "ashwing_wyrm", "kinds": ["dragon_roost"], "factions": [], "bodies": ["bone_dragon", "frost_wyrm", "magma_wyrm", "sand_wyrm", "hearth_drake", "canyon_wyvern", "prism_drake", "river_drake"], "any_body": true,
+   "id": "roost_dragon", "body": "boss_roost_dragon", "body_style": "roost", "sim_archetype": "ashwing_wyrm", "kinds": ["dragon_roost"], "factions": [], "bodies": ["bone_dragon", "frost_wyrm", "magma_wyrm", "sand_wyrm", "hearth_drake", "canyon_wyvern", "prism_drake", "river_drake"], "any_body": true,
    "named": true, "region": true, "hp_k": 4.0, "poise": 140,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "sig2": "heavy", "room": []},

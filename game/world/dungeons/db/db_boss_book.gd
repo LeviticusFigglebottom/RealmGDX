@@ -52,7 +52,15 @@ static func text() -> Dictionary:
 ## them. A row without `body`, or with one the species do not hold yet, leaves the plan's borrowed one.
 static func own_body(rows: Array, plan: Dictionary, D: Dictionary = {}, known_species: Variant = null) -> Array:
 	var pk := boss_pack(plan)
-	var body := String(pick(plan, D).get("body", "")) if not pk.is_empty() else ""
+	var row: Dictionary = pick(plan, D) if not pk.is_empty() else {}
+	var body := String(row.get("body", ""))
+	# a body too great for a common hall (`body_style`: the dragon) waits for a level laid out for it
+	var fit := String(row.get("body_style", ""))
+	if fit != "":
+		var levels: Array = plan.get("levels", [])
+		var at: int = int(pk.get("level", 0))
+		if at >= levels.size() or String((levels[at] as Dictionary).get("style", "")) != fit:
+			return rows
 	var known: Dictionary = known_species if known_species is Dictionary else species_ids()      # (workers run this: typed, op_lint)
 	if body == "" or not known.has(body):
 		return rows

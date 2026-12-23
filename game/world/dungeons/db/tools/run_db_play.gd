@@ -292,7 +292,15 @@ func _walk(task: Dictionary) -> bool:
 		i = mini(i + 3, path.size())
 		var to := bot._world_of(bot._nodes[path[i - 1]])
 		if not await _keys_to(to, 0.45 if i == path.size() else 0.9):
-			return false
+			# he cut a corner: the same three steps again, one at a time; when that fails too, something stands in the way
+			var fine := true
+			for k in range(maxi(0, i - 4), i):
+				if not await _keys_to(bot._world_of(bot._nodes[path[k]]), 0.3):
+					fine = false
+					break
+			if not fine:
+				out["blocked"] = int(out.get("blocked", 0)) + 1
+				return false
 		if int(p.v.get(&"_defeat_seq")) != defeats or not p.v._in_dungeon:
 			return false
 		if _near_foe(9.0):
@@ -321,6 +329,10 @@ func _keys_to(to: Vector3, stop: float) -> bool:
 	Input.action_release(&"move_forward")
 	if not ok:
 		out.step_fallbacks = int(out.step_fallbacks) + 1
+		if int(out.step_fallbacks) <= 12:
+			var a := p.v.player_actor
+			print("PLAY_STUCK in %s at %s, wants %s (%.2f m, %.2f up), on floor %s, wall %s, busy %s, %s" % [sd.room_at(slot, _me()), _me(), to, Vector2(to.x - _me().x, to.z - _me().z).length(),
+				to.y - _me().y, str(a.is_on_floor()), str(a.is_on_wall()), str(a.fsm.is_busy()), _doing])
 	return ok
 
 
