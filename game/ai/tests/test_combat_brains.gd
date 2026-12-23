@@ -88,6 +88,8 @@ func _run() -> void:
 	for f: Dictionary in (enc.get(&"_fighters") as Array):
 		if String(f["kind"]) == "bandit":
 			bandits.append(f)
+			if f.has("quiver"):
+				f["quiver"] = 99                  # (how he fights while he has arrows; what he does without them is test_arrow_stock AQ9)
 	var prev_state: Dictionary = {}
 	var entered: Dictionary = {}
 	var windups: Array = []                # [id, attack, seconds]

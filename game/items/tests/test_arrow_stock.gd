@@ -185,14 +185,14 @@ func _run() -> void:
 	var loaf := int(GearCatalog.thing_row("kit.bread")["price_cp"])
 	_ok("AQ8", without == 0 and only_by_rule > 20 and price <= loaf * 6, "of 120 boards in hamlets %d are without arrows; planted, but for the rule %d would be; two dozen cost %d copper, a loaf %d" % [without, only_by_rule, price, loaf])
 	# the foe's archer lives by the same count
-	for few: bool in [true, false]:
+	var had := int(((ce.get(&"_targets_by_id") as Dictionary)["bandit_marksman"] as Dictionary)["quiver"])
+	for few: bool in [false, true]:                    # (the full quiver first: once he has drawn his knife he keeps it)
 		var f: Dictionary = (ce.get(&"_targets_by_id") as Dictionary)["bandit_marksman"]
 		for o: Dictionary in ce.get(&"_fighters") as Array:
 			if String(o["kind"]) == "bandit" and not is_same(o, f):
 				o["alive"] = false
 		f["rallied"] = true
 		f["hp"] = f["max_hp"]
-		var had := int(f["quiver"]) if few else 0
 		f["quiver"] = 2 if few else 24
 		f["aggro"] = true
 		var ea := f["actor"] as EncounterActor
@@ -212,8 +212,6 @@ func _run() -> void:
 			was = now
 		if few:
 			_ok("AQ9", had >= 9 and had <= 16 and loosed == 2 and stabs > 0 and ea.archetype == "rondel_dagger" and not ea.is_ranged(), "he had %d; with two he looses %d, then comes with a %s: %d stabs after %.1f s" % [had, loosed, ea.archetype, stabs, secs])
-			ea.take_in_hand("recurve_bow", "steel")
-			f["reach_m"] = 24.0
 		else:
 			_ok("AQ9", loosed >= 4 and ea.is_ranged(), "planted, a full quiver: he shoots on, %d" % loosed)
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_p, _p + _f, _f])
