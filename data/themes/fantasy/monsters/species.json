@@ -1236,6 +1236,15 @@
     "They came up tied together by the tails, and the one in the middle wore something."
    ]
   },
+  "boss_thorn_queen": {
+   "name": "Thorn Queen",
+   "plural": "Thorn Queens",
+   "collective": "hall",
+   "blurb": "She sat down to wait, and the chair grew.",
+   "rumours": [
+    "There is a chair down there with a woman asleep in it. If the red ones shut, get out of the way."
+   ]
+  },
   "boss_roost_dragon": {
    "name": "Roost Dragon",
    "plural": "Roost Dragons",

@@ -577,6 +577,7 @@ def one(sid):
 
 def main():
     check, tell = "--check" in sys.argv, "--tell" in sys.argv
+    out = next((a[6:] for a in sys.argv if a.startswith("--out=")), OUT)          # another folder than the game's, for a beast still in the making
     want = [a for a in sys.argv[1:] if not a.startswith("-")]
     sp = every()
     wrong = 0
@@ -595,7 +596,7 @@ def main():
         for n, what in bad:
             print("   WRONG %s %s: %s" % (sid, n, what))
             wrong += 1
-        path = os.path.join(OUT, sid + ".json")
+        path = os.path.join(out, sid + ".json")
         if check:
             if not os.path.exists(path) or open(path, encoding="utf8", newline="").read().replace("\r\n", "\n") != text:
                 print("   DIFFERS " + sid)

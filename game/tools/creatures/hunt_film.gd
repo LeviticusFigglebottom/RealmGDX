@@ -1,0 +1,189 @@
+extends "res://tools/creatures/wild_frames.gd"
+## The beasts of the open country as a player meets them, through his own camera: a bear's warning and the way out of it, a
+## deer brought down with the bow and dressed, and what feet leave in snow, mud and sand.
+##   REALM_REGION=1 godot --path game --script res://tools/creatures/hunt_film.gd -- out=<dir> --saves-root=<dir> --prefs-dir=<dir>
+##     [do=bear,hunt,prints]
+
+const SOILS := {1: "snow", 2: "mud", 3: "sand"}
+
+
+func _film(lv: Node, world: ValleyWorld, _wm: WildMonsters, rider: RigActor, cam: Camera3D) -> bool:
+	var what: PackedStringArray = ["bear", "hunt", "prints"]
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("do="):
+			what = a.substr(3).split(",", false)
+	var dir: AiDirector = lv.get("ai_director")
+	var view := dir.region_fauna
+	var hunt := dir.hunt
+	if view == null or hunt == null:
+		print("FILM no fauna here")
+		return true
+	var own := rider.get_viewport().get_camera_3d()
+	if what.has("bear"):
+		await _bear(lv, world, rider, view, hunt)
+	if what.has("hunt"):
+		await _hunt(lv, world, rider, view, hunt)
+	if what.has("prints"):
+		await _prints(lv, world, rider, dir, view, cam)
+	if own != null:
+		own.make_current()
+	return true
+
+
+## The nearest group of these kinds that shows by day: the plan's own group.
+func _group(view: RegionFaunaView, kinds: Array, ok := Callable()) -> Dictionary:
+	var f := view.fauna
+	var best := {}
+	var h := f.design.half
+	var c0 := f.cell_at(-h, -h)
+	var c1 := f.cell_at(h, h)
+	for cz in range(c0.y, c1.y + 1):
+		for cx in range(c0.x, c1.x + 1):
+			for g: Dictionary in f.cell_plan(Vector2i(cx, cz)):
+				if String(g["cls"]) != "ground" or not (kinds.is_empty() or String(g["kind"]) in kinds) or not f.group_shows(g, "day", "clear"):
+					continue
+				if not best.is_empty() and (g["c"] as Vector2).length() >= (best["c"] as Vector2).length():
+					continue
+				if not ok.is_valid() or bool(ok.call(g)):
+					best = g
+	return best
+
+
+func _at(view: RegionFaunaView, g: Dictionary) -> Vector2:
+	return (g["m"][0]["p"] as Vector2) + (view.herd_state(int(g["id"])).get("off", Vector2.ZERO) as Vector2)
+
+
+## He looks at that point through his own camera.
+func _look(lv: Node, rider: RigActor, to: Vector3) -> void:
+	var c := rider.get_viewport().get_camera_3d()
+	var from := c.global_position if c != null else rider.global_position + Vector3.UP * 1.6
+	var d := to - from
+	rider.set("face_yaw", atan2(d.x, d.z))
+	var pc := lv.get("player_ctrl") as Node
+	pc.set("cam_yaw", atan2(-d.x, -d.z))
+	pc.set("cam_pitch", atan2(d.y, Vector2(d.x, d.z).length()))
+
+
+func _bear(lv: Node, world: ValleyWorld, rider: RigActor, view: RegionFaunaView, hunt: BeastHunt) -> void:
+	var g := _group(view, ["brown_bear"])
+	if g.is_empty():
+		print("FILM no bear in this land")
+		return
+	var c := g["c"] as Vector2
+	_put(lv, world, rider, c + Vector2(46.0, 0.0), c)
+	print("FILM bear at %s, there %s" % [c, await _here(lv, world, rider)])
+	await _seconds(5.0)
+	c = _at(view, g)
+	_put(lv, world, rider, c + Vector2(24.0, 0.0), c)
+	await _here(lv, world, rider)
+	await _seconds(1.0)
+	_clear_cards()
+	await _save("bear_0_far")
+	c = _at(view, g)
+	_put(lv, world, rider, c + Vector2(13.0, 0.0), c)
+	for i in 14:
+		var b: WildBestiary = null
+		for o: Dictionary in hunt._out.values():
+			b = o.b as WildBestiary
+		var to := Vector3(c.x, world.ground_y_at(c.x, c.y) + 1.1, c.y)
+		if b != null and is_instance_valid(b) and not b.occupants.is_empty():
+			to = b._visual_pos(b.occupants[0]) + Vector3.UP * 1.1
+			print("FILM bear %02d mood %s, clip %s, %.1f m" % [i, b.mood, String(b.occupants[0].get("shows", "")), to.distance_to(rider.global_position)])
+		_look(lv, rider, to)
+		await _frames(2)
+		await _save("bear_1_%02d" % i)
+		await _seconds(0.45)
+	# the way out: he backs off, slowly, and looks at it all the time
+	var away := Vector2(rider.global_position.x, rider.global_position.z) - c
+	for i in 6:
+		var p := c + away.normalized() * (13.0 + 5.0 * float(i + 1))
+		_put(lv, world, rider, p, c)
+		_look(lv, rider, Vector3(c.x, world.ground_y_at(c.x, c.y) + 1.1, c.y))
+		await _seconds(1.2)
+		await _save("bear_2_%02d" % i)
+	print("FILM bear let him go: %s" % hunt._out.is_empty())
+
+
+func _hunt(lv: Node, world: ValleyWorld, rider: RigActor, view: RegionFaunaView, hunt: BeastHunt) -> void:
+	var g := _group(view, ["deer", "red_deer", "elk"], func(q: Dictionary) -> bool: return (q["m"] as Array).size() >= 2)
+	if g.is_empty():
+		print("FILM no deer")
+		return
+	lv.call("action_equip_weapon_in_slot", 1, "recurve_bow", "steel")
+	lv.call("action_select_weapon_slot", 1)
+	var c := g["c"] as Vector2
+	_put(lv, world, rider, c + Vector2(40.0, 0.0), c)
+	print("FILM %s at %s, there %s" % [g["kind"], c, await _here(lv, world, rider)])
+	await _seconds(5.0)
+	c = _at(view, g)
+	_put(lv, world, rider, c + Vector2(26.0, 0.0), c)
+	await _here(lv, world, rider)
+	await _seconds(1.0)
+	_clear_cards()
+	await _save("hunt_0")
+	for shot in 5:
+		var near := hunt.beasts_near(rider.global_position, Vector3(c.x, rider.global_position.y, c.y), 30.0)
+		if near.is_empty():
+			break
+		near.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a.at as Vector3).distance_to(rider.global_position) < (b.at as Vector3).distance_to(rider.global_position))
+		var at := near[0].at as Vector3
+		_look(lv, rider, at + Vector3.UP * 0.75)
+		await _frames(3)
+		_look(lv, rider, at + Vector3.UP * 0.75)
+		await _frames(2)
+		var r: Dictionary = lv.call("action_fire_recurve_bow", 1.0)
+		print("FILM shot %d at %s %.1f m: %s" % [shot, near[0].get("key", ""), at.distance_to(rider.global_position), r.get("ok", false)])
+		for i in 3:
+			await _seconds(0.28)
+			await _save("hunt_1_%d_%d" % [shot, i])
+		var fh := hunt.store(false)
+		if fh != null and not fh.down.is_empty():
+			break
+	await _seconds(2.0)
+	var fh2 := hunt.store(false)
+	if fh2 == null or fh2.down.is_empty():
+		print("FILM nothing fell")
+		return
+	var id: int = fh2.down.keys()[0]
+	var lies: Dictionary = fh2.down[id]
+	print("FILM fell: %s" % JSON.stringify(lies))
+	var p := Vector2((lies.pos as Vector3).x, (lies.pos as Vector3).z)
+	_put(lv, world, rider, p + Vector2(2.4, 0.6), p)
+	await _here(lv, world, rider)
+	_look(lv, rider, Vector3(p.x, world.ground_y_at(p.x, p.y) + 0.2, p.y))
+	await _seconds(0.8)
+	await _save("hunt_2_lies")
+	print("FILM dressed: %s" % JSON.stringify(hunt.dress(id, int(lv.get("local_slot")), lv.get("session"), rider.global_position)))
+	await _seconds(0.8)
+	await _save("hunt_3_dressed")
+
+
+## In each soil the land has: a herd on it is driven off, and the ground it ran over is looked at from a man's height and near.
+func _prints(lv: Node, world: ValleyWorld, rider: RigActor, dir: AiDirector, view: RegionFaunaView, cam: Camera3D) -> void:
+	for on: int in SOILS:
+		var g := _group(view, [], func(q: Dictionary) -> bool:
+			var kd: Dictionary = view.fauna.kinds[String(q["kind"])]
+			var p := q["c"] as Vector2
+			return not view.tracks.rule(String(kd.get("creature", ""))).is_empty() and int(dir._soil_for_prints(p.x, p.y)[0]) == on)
+		if g.is_empty():
+			print("FILM no herd on %s" % SOILS[on])
+			continue
+		var c := g["c"] as Vector2
+		_put(lv, world, rider, c + Vector2(34.0, 0.0), c)
+		print("FILM %s: %s at %s, there %s" % [SOILS[on], g["kind"], c, await _here(lv, world, rider)])
+		await _seconds(4.0)
+		c = _at(view, g)
+		_put(lv, world, rider, c + Vector2(7.0, 0.0), c)
+		await _seconds(3.0)
+		_clear_cards()
+		var y := world.ground_y_at(c.x, c.y)
+		cam.make_current()
+		cam.global_position = Vector3(c.x + 3.4, y + 1.7, c.y + 0.6)
+		cam.look_at(Vector3(c.x - 0.6, y, c.y))
+		await _seconds(0.6)
+		await _save("prints_%s_eye" % SOILS[on])
+		cam.global_position = Vector3(c.x + 0.7, y + 0.75, c.y + 0.3)
+		cam.look_at(Vector3(c.x, y, c.y))
+		await _seconds(0.3)
+		await _save("prints_%s_near" % SOILS[on])
+		print("FILM prints down: %d" % view.tracks._n)

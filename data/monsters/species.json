@@ -7343,6 +7343,37 @@
       "night_only": false,
       "biome_hook_text": []
     },
+    "boss_thorn_queen": {
+      "archetype": "wild_guardian",
+      "tone": {
+        "whimsy": 0.1,
+        "dread": 0.8
+      },
+      "family": "fey",
+      "fielded_by": "dungeons",
+      "doc": "A lord of a hall, one body for one boss (data/dungeons/db/bosses.json `body`, data/creatures/boss_thorn_queen.json). Lives in no land: only a dungeon's plan fields it.",
+      "hooks": [],
+      "loot": [],
+      "tells": [
+        "roses in bloom where no light has been",
+        "a throne with roots instead of feet"
+      ],
+      "marks": [
+        "scar",
+        "torn_ear",
+        "missing_eye"
+      ],
+      "palette": [
+        "hagskin",
+        "dcloth",
+        "bone"
+      ],
+      "sim_responses": [],
+      "habitat": {},
+      "lairs": [],
+      "night_only": false,
+      "biome_hook_text": []
+    },
     "boss_roost_dragon": {
       "archetype": "drake",
       "tone": {

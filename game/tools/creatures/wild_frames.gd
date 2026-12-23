@@ -63,6 +63,9 @@ func _run() -> void:
 	cam.fov = 55.0
 	GraphicsQuality.see_far(cam)
 	root.add_child(cam)
+	if await _film(lv, world, wm, rider, cam):
+		quit()
+		return
 	# Every lair of the region, nearest the middle first, one a species.
 	var cell := float((wm._doc as Dictionary)["cell_m"])
 	var n := int(ceil(world.region.design.half / cell))
@@ -103,6 +106,11 @@ func _run() -> void:
 		print("wild_frames: ", JSON.stringify(row))
 	_write("wilds.json", {"gpu": RenderingServer.get_video_adapter_name(), "lairs": plans.size(), "tally": tally, "rows": rows})
 	quit()
+
+
+## A film of its own in the place of the lairs (hunt_film.gd); true when there was one.
+func _film(_lv: Node, _world: ValleyWorld, _wm: WildMonsters, _rider: RigActor, _cam: Camera3D) -> bool:
+	return false
 
 
 func _wait_for(what: Callable, secs: float) -> bool:

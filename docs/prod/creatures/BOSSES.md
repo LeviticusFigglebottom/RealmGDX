@@ -99,6 +99,7 @@ Every pose keeps under the lowest roof of its halls: troll 4.1 m, roost 18 m, th
 | grey_lady | 2.9 / 3.8 | the wreath of dry flowers |
 | house_founder | 2.4 / 3.9 | the chain with the first key |
 | rat_king | 1.5 / 2.75 | the crown |
+| thorn_queen | 3.1 / 3.8 | the white flower |
 
 ## Open
 
