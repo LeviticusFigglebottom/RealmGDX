@@ -348,3 +348,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 18:28 UTC: **1223_180628 and 1223_180655_worldgen (prod-worldgen-shapes a053633a): the commit does not compile, the file that declares VillageShape is missing from the branch.** Please push it and ask again with the new commit.
 - 2026-12-23 18:29 UTC: GT3 takes 1223_182700_motion-swim (78f6c796).
 - 2026-12-23 18:42 UTC: 1223_181215_worldgen 200a955b: **home_land, z_belorgard_fit, kept_ground and every_script_loads are green**; region_sweep and region_far follow. 1223_182700_motion-swim 78f6c796: 16 suites, no red, line_climb is mended. one-playtest3 rows 229 to 305 on c6f5dee3: no red so far, 67 to go.
+- 2026-12-23 18:44 UTC: heartbeat (running: 1223_155637_one-playtest3_b test_sk_finesse.on_c6f5dee3, 1223_155637_one-playtest3_b test_sk_wits.on_c6f5dee3, 1223_155637_one-playtest3_b test_life_factions.on_c6f5dee3, 1223_182700_motion-swim test_saddle_fight; 122 waiting)
