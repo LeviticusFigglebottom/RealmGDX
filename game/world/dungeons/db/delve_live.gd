@@ -56,6 +56,16 @@ static func skill_of(session: Object, slot: int) -> int:
 	return best
 
 
+## How the weapon in his hand wounds (cut, pierce, crush): a dagger is little to the dead and to stone. "" when he has none.
+static func arm_of(session: Object, slot: int) -> String:
+	var gear := PlayerGear.of(session, slot) if session != null else null
+	if gear == null or not gear.active():
+		return ""
+	var lo := WeaponLoadoutController.new(slot)
+	gear.sync_loadout(lo)
+	return DungeonBestiary._dtype_of(lo.get_active_moveset()) if lo.is_armed() else ""
+
+
 ## The reading of the dungeon behind `e` (a RegionDesign entrance) for the player of `lv`: {} when it has no plan.
 static func reading_at(lv: Node, e: Dictionary) -> Dictionary:
 	var world: Variant = lv.get(&"world") if lv != null else null
@@ -69,7 +79,7 @@ static func reading_at(lv: Node, e: Dictionary) -> Dictionary:
 		return {}
 	var session: Object = lv.get(&"session")
 	var prof := profile_for_world(world as Object)
-	return DelveDanger.reading(site.plan, prof, int(prof.players), skill_of(session, int(lv.get(&"local_slot"))), SiteDungeonStory.name(site.plan, site.get("near", {})))
+	return DelveDanger.reading(site.plan, prof, int(prof.players), skill_of(session, int(lv.get(&"local_slot"))), SiteDungeonStory.name(site.plan, site.get("near", {})), arm_of(session, int(lv.get(&"local_slot"))))
 
 
 ## The line under the mouth's prompt ("" when the mouth has no planned dungeon).

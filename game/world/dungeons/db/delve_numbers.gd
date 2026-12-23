@@ -190,7 +190,7 @@ const STEP_IN_S := 0.4           # from one blow to the next wind-up, beside wha
 
 ## What a pack of `n` takes from a hero who only strikes, in health: they strike by turns (the gap of the barrow's rule),
 ## each as heavy and as hard to fell as the tier's band lets it be, until the last of them is down.
-static func pack_cost(species: String, n: int, tier: int) -> float:
+static func pack_cost(species: String, n: int, tier: int, arm := "") -> float:
 	var md := DelveDanger.monsters()
 	var res := md.resolve_species(species)
 	if not bool(res.get("ok", false)) or n < 1:
@@ -201,19 +201,20 @@ static func pack_cost(species: String, n: int, tier: int) -> float:
 	var st: Dictionary = res.get("stats", {})
 	var band := _band_of(tier)
 	var venom := venom_of(res)
-	return _cost(n, minf(float(tn.get("hp", st.get("health", 60.0))), band.x) / _steel_through(res), minf(float(tn.get("damage", st.get("damage", 12.0))), maxf(band.y - venom, band.y * 0.4)) + venom,
+	return _cost(n, minf(float(tn.get("hp", st.get("health", 60.0))), band.x) / _steel_through(res, arm), minf(float(tn.get("damage", st.get("damage", 12.0))), maxf(band.y - venom, band.y * 0.4)) + venom,
 		float(tn.get("windup_s", 0.6)), float(tn.get("recover_s", 0.8)))
 
 
-## The share of a blow of common steel that gets through to them, whatever he happens to carry: the mean of the three ways it
-## wounds, none under the floor a site gives them (weapon_floor), never better than a man's.
-static func _steel_through(species: Dictionary) -> float:
+## The share of a blow of common steel that gets through to them: of the way his own weapon wounds (`arm`: cut, pierce, crush),
+## the mean of the three when nobody knows it; none under the floor a site gives them (weapon_floor), never better than a man's.
+static func _steel_through(species: Dictionary, arm := "") -> float:
 	var m: Dictionary = species.get("matter", {})
 	var low := float((SiteDungeonPlanner.rules().get("tier_rules", {}) as Dictionary).get("weapon_floor", 0.5))
 	var sum := 0.0
-	for dt: String in ["cut", "pierce", "crush"]:
-		sum += maxf(low, float((m.get("resist", {}) as Dictionary).get(dt, 1.0)) * float((m.get("weak", {}) as Dictionary).get(dt, 1.0)))
-	return clampf(sum / 3.0, low, 1.0)
+	var arms := [arm] if arm in ["cut", "pierce", "crush"] else ["cut", "pierce", "crush"]
+	for dt: String in arms:
+		sum += maxf(low, float((m.get("weak", {}) as Dictionary).get(dt, (m.get("resist", {}) as Dictionary).get(dt, 1.0))))
+	return clampf(sum / arms.size(), low, 1.0)
 
 
 static func _cost(n: int, hp: float, blow: float, windup: float, recover: float) -> float:
@@ -232,12 +233,12 @@ static func _band_of(tier: int) -> Vector2:
 
 ## How much worse than its tier the worst pack of a place is, the boss's aside (1: no worse). The tier's own measure is a full
 ## pack of what the band allows, as many as the planner gives a hall there.
-static func worst_pack(plan: Dictionary) -> float:
+static func worst_pack(plan: Dictionary, arm := "") -> float:
 	var tier := int(plan.get("tier", 1))
 	var band := _band_of(tier)
 	var full := _cost(2 + tier / 3 if tier >= 3 else 2 + tier / 2, band.x, band.y, 0.55, 0.8)
 	var worst := 0.0
 	for pk: Dictionary in (plan.get("occupants", {}) as Dictionary).get("packs", []):
 		if String(pk.get("role", "")) != "boss":
-			worst = maxf(worst, pack_cost(String(pk.get("species", "")), int((pk.get("count", [1, 1]) as Array)[1]), tier))
+			worst = maxf(worst, pack_cost(String(pk.get("species", "")), int((pk.get("count", [1, 1]) as Array)[1]), tier, arm))
 	return maxf(1.0, worst / maxf(full, 1.0))

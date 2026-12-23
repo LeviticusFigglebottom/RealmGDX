@@ -14,8 +14,8 @@ extends RefCounted
 
 
 ## {band, ratio, threat, might, size, levels, rooms, bodies, signs: [String], size_line, danger_line, line, rumour,
-## setting, setting_name}. `players` who go down together, `skill` the reader's best weapon skill level.
-static func reading(plan: Dictionary, profile: Dictionary, players := 1, skill := 0, site_name := "") -> Dictionary:
+## setting, setting_name}. `players` who go down together, `skill` the reader's best weapon skill level, `arm` how the weapon in his hand wounds.
+static func reading(plan: Dictionary, profile: Dictionary, players := 1, skill := 0, site_name := "", arm := "") -> Dictionary:
 	var D: Dictionary = DelveSettings.doc().get("danger", {})
 	var T := DelveSettings.text()
 	var levels := maxi(1, (plan.get("levels", []) as Array).size())
@@ -25,7 +25,7 @@ static func reading(plan: Dictionary, profile: Dictionary, players := 1, skill :
 	var n := clampi(players, 1, int((profile.get("party", {}) as Dictionary).get("max_players", 4)))
 	var numbers := DelveNumbers.pack_mult(profile, n) / maxf(DelveNumbers.pack_mult(profile, 1), 0.01)   # the party's growth (danger_k holds the rest)
 	var threat := (float(D.get("base", 0.5)) + float(D.get("per_danger", 2.5)) * clampf(float(plan.get("danger", 0.3)), 0.0, 1.0)) \
-		* (1.0 + float(D.get("per_level", 0.12)) * float(levels - 1)) * float(profile.get("danger_k", 1.0)) * numbers * DelveNumbers.worst_pack(plan)
+		* (1.0 + float(D.get("per_level", 0.12)) * float(levels - 1)) * float(profile.get("danger_k", 1.0)) * numbers * DelveNumbers.worst_pack(plan, arm)
 	var might := float(n) * (1.0 + clampf(float(skill) / maxf(1.0, float(D.get("skill_full", 40.0))), 0.0, 1.0))
 	var ratio := threat / maxf(might, 0.1)
 	var band := 0

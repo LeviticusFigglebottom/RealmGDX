@@ -162,7 +162,7 @@ func _run() -> void:
 	print("     names: %s" % str(said))
 	_ok(_not_named(said, own).is_empty(), "DK8 one place, one name (\"%s\"): not said by %s" % [own, _not_named(said, own)])
 	SettlementEntrances.by_plan = false
-	_ok(_not_named({toast_in = SettlementEntrances.enter_line(lv, "FALLBACK")}, own) == ["toast_in"], "planted: a toast that names the POI instead is caught (%s)" % SettlementEntrances.enter_line(lv, "FALLBACK"))
+	_ok(_not_named({toast_in = SettlementEntrances.enter_line(lv, "FALLBACK")}, own).size() == 1, "planted: a toast that names the POI instead is caught (%s)" % SettlementEntrances.enter_line(lv, "FALLBACK"))
 	SettlementEntrances.by_plan = true
 	# DK6: below ground too the HUD says what the key does: at the mouth the way out, at a thing that can be used its words
 	var way := hud_words(lv)
@@ -175,7 +175,7 @@ func _run() -> void:
 		used[lv.interact_prompt()] = hud_words(lv)
 	used.erase("")
 	print("     below ground: \"%s\"; %s" % [way, str(used)])
-	_ok(way.contains("Leave ") and not used.is_empty() and used.keys().all(func(w: Variant) -> bool: return String(used[w]) == String(w)),
+	_ok(way == LivingValley.WAY_OUT_WORDS and not used.is_empty() and used.keys().all(func(w: Variant) -> bool: return String(used[w]) == String(w)),
 		"DK6 below ground the HUD shows the key's words, at the mouth and at %d things to use" % used.size())
 	# DK7: while a stair or door holds him behind its card, the foes' clock stands still
 	var bst: DungeonBestiary = st.get("bestiary", null)

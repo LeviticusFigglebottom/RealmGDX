@@ -88,9 +88,10 @@ func _run() -> void:
 	var calm := 0
 	var least := 1.0
 	var skill := maxi(8, DelveLive.skill_of(vs, 0))      # what a New Journey's own hero has in his best weapon
-	print("  he reads it with skill %d" % skill)
+	var arm := DelveLive.arm_of(vs, 0)
+	print("  he reads it with skill %d, his weapon wounds by %s" % [skill, arm])
 	for p: Dictionary in plans:
-		var r := DelveDanger.reading(p, prof, 1, skill, "")
+		var r := DelveDanger.reading(p, prof, 1, skill, "", arm)
 		var got := first(world, p, cfg)
 		if got.is_empty() or bool(got.boss):
 			continue                              # (a boss is no first room: who reads nothing loses to every one, test_db_boss_duels)
@@ -102,18 +103,18 @@ func _run() -> void:
 		if int(r.band) == 0 and bool(got.fell):
 			fell.append("%s: %s" % [p.site_id, str(got.who)])
 	_ok("FR2", fell.is_empty() and fought >= 35 and calm >= 20, "%d first fights by one who only strikes, %d of them called well within his strength: those he survives (at worst %d%% left)" % [fought, calm, roundi(100.0 * least)], fell if not fell.is_empty() else "")
-	# FR3 / FF2: the hive with five spiders in every hall
+	# FR3 / FF2: the hive with five of the dead host in every hall
 	var bad: Dictionary = plan_of("insect_hive", SEEDS[1]).duplicate(true)
 	bad.site_id = "fr_bad"
 	for pk: Dictionary in bad.occupants.packs:
 		if String(pk.role) != "boss":
-			pk.species = "giant_spider"
+			pk.species = "skeleton_host"
 			pk.count = [5, 5]
 	var fair: Dictionary = plan_of("insect_hive", SEEDS[1])
-	var rb := DelveDanger.reading(bad, prof, 1, skill, "")
-	var rf := DelveDanger.reading(fair, prof, 1, skill, "")
+	var rb := DelveDanger.reading(bad, prof, 1, skill, "", arm)
+	var rf := DelveDanger.reading(fair, prof, 1, skill, "", arm)
 	var g := first(world, bad, cfg)
-	_ok("FR3", int(rb.band) > int(rf.band), "five spiders in a hall are read: \"%s\" (as it is: \"%s\")" % [rb.danger_line, rf.danger_line])
+	_ok("FR3", int(rb.band) > int(rf.band), "five of the dead host in a hall are read: \"%s\" (as it is: \"%s\")" % [rb.danger_line, rf.danger_line])
 	_ok("FF2", bool(g.get("fell", false)), "planted: and they fell him", g)
 	world.release()
 	root.remove_child(world)
