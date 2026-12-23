@@ -21,7 +21,9 @@ signal pin_added(player_slot: int, pin: Dictionary)
 ## He sets his one pin on the land (`at`: world x, z), or takes it away.
 signal land_pinned(player_slot: int, at: Vector2, label: String)
 signal land_unpinned(player_slot: int)
-signal atlas_asked()                    # the sheet of survey, own marks and sky, until its last part has a place here
+signal land_surveyed(player_slot: int)   # he looks about him: what he sees goes on the chart
+signal land_marked(player_slot: int, kind: String)
+signal land_unmarked(player_slot: int, id: int)
 
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
@@ -29,6 +31,7 @@ const FormatLib := preload("res://core/chronicle_format.gd")
 const Canvas := preload("res://ui/map/chart_canvas.gd")
 const GoalMark := preload("res://ui/kit/goal_mark.gd")
 
+const MARK_KINDS: Array[String] = ["danger", "harvest", "shelter", "cache", "errand"]      # chart_source.gd's
 const ZOOM_LOCAL := &"local"
 const ZOOM_WORLD := &"world"
 const COLUMN_DU := 225.0                 # the column beside the chart, no wider than its words need
@@ -94,7 +97,7 @@ var _slot_lbl: Label
 var _title_lbl: Label
 var _btn_local: Button
 var _btn_world: Button
-var _btn_atlas: Button
+var _sky_lbl: Label
 var _error_panel: PanelContainer
 var _error_lbl: Label
 var _canvas_panel: PanelContainer
@@ -201,10 +204,11 @@ func _keep_where_true() -> void:
 	if here == "" or _inspector_box == null or not is_visible_in_tree():
 		return
 	var l := _inspector_box.find_child("WhereYouStand", true, false) as Label
-	if l == null:
+	if l == null or _survey_shape() != _inspector_box.get_meta(&"survey", []):
 		_render_inspector()
-	elif l.text != here:
-		l.text = here
+		return
+	l.text = here
+	_say_survey()
 
 
 func _notification(what: int) -> void:
@@ -827,15 +831,14 @@ func _ensure_ui() -> void:
 	_btn_world.custom_minimum_size = Vector2(150, 0)
 	_btn_world.pressed.connect(set_zoom_mode.bind(ZOOM_WORLD))
 	zoom_row.add_child(_btn_world)
-	var gap := Control.new()
-	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	zoom_row.add_child(gap)
-	_btn_atlas = Button.new()
-	_btn_atlas.name = "AtlasButton"
-	_btn_atlas.text = _words("btn_atlas")
-	_btn_atlas.visible = false
-	_btn_atlas.pressed.connect(func() -> void: atlas_asked.emit())
-	zoom_row.add_child(_btn_atlas)
+	_sky_lbl = Label.new()
+	_sky_lbl.name = "SkyLine"
+	_sky_lbl.theme_type_variation = "SubtitleLabel"
+	_sky_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_sky_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_sky_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_sky_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	zoom_row.add_child(_sky_lbl)
 
 	_error_panel = PanelContainer.new()
 	_error_panel.name = "ErrorBanner"
@@ -939,9 +942,9 @@ func _render_all() -> void:
 func _sync_canvas() -> void:
 	var th := page_theme()
 	var pins: Array[Dictionary] = []
-	pins.assign(_chart.get("pins", []))
+	pins.assign(_chart.get("pins", []) + _chart.get("marks", []))
 	for p: Dictionary in get_manual_pins() + _world_pins:
-		if String(p.get("kind", "pin")) != "waypoint" and not (_chart.has("pins") and String(p.get("kind", "")) == "pin"):
+		if String(p.get("kind", "pin")) != "waypoint" and not (_chart.has("pins") and String(p.get("kind", "")) in ["pin", "note"]):
 			pins.append({"at": ((p["pos"] as Vector2) - Vector2(0.5, 0.5)) * 2000.0, "label": String(p.get("label", "")), "kind": String(p.get("kind", "pin"))})
 	_map_canvas.near = _zoom_mode == ZOOM_LOCAL
 	_map_canvas.ground = _chart.get("ground_near" if _zoom_mode == ZOOM_LOCAL else "ground", null)
@@ -973,7 +976,7 @@ func _sync_legend() -> void:
 	_legend_box.set_meta(&"kinds", kinds)
 	_clear_box(_legend_box)
 	var u := Page.Metrics.font(16, text_scale, 14) / 16.0
-	for k: String in ["hero", "goal", "pin", "town", "dungeon", "landmark", "hint", "off"]:
+	for k: String in ["hero", "goal", "pin", "mark", "town", "dungeon", "landmark", "hint", "off"]:
 		if not kinds.has(k):
 			continue
 		var row := HBoxContainer.new()
@@ -995,10 +998,20 @@ func _draw_legend_sign(ci: Control, k: String, u: float) -> void:
 
 
 func _render_inspector() -> void:
+	var held := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	var held_name := held.name if held != null and _inspector_box.is_ancestor_of(held) else &""
 	_clear_box(_inspector_box)
+	_write_inspector()
+	if held_name != &"":                          # the pad stays where it was
+		var again := _inspector_box.find_child(held_name, true, false) as Button
+		if again != null and not again.disabled:
+			again.grab_focus.call_deferred()
+
+
+func _write_inspector() -> void:
 	_inspector_panel.custom_minimum_size.x = COLUMN_DU * lerpf(1.0, text_scale, 0.6)
-	_btn_atlas.visible = _chart_source.is_valid()
 	_say_where()
+	_offer_survey()
 
 	if _inspector_box.get_child_count() > 0:
 		_inspector_box.add_child(HSeparator.new())
@@ -1153,6 +1166,99 @@ func _say_where() -> void:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(80, 0)
 	_inspector_box.add_child(l)
+
+
+func _said(node_name: String, small := true) -> Label:
+	var l := Label.new()
+	l.name = node_name
+	if small:
+		l.theme_type_variation = "SubtitleLabel"
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(80, 0)
+	_inspector_box.add_child(l)
+	return l
+
+
+## What the column is written for: with another set of marks, or down in a barrow, it is written anew.
+func _survey_shape() -> Array:
+	var ids: Array = [_chart.has("sight")]
+	for m: Dictionary in _chart.get("marks", []):
+		ids.append(m["id"])
+	return ids
+
+
+## Under the words of where he stands: how far he sees, a look about him, and his own marks.
+func _offer_survey() -> void:
+	_inspector_box.set_meta(&"survey", _survey_shape())
+	if not _chart.has("marks"):
+		_sky_lbl.text = ""
+		return
+	if _chart.has("sight"):
+		_said("SightWords")
+		var look := Button.new()
+		look.name = "SurveyButton"
+		look.pressed.connect(func() -> void:
+			land_surveyed.emit(player_slot)
+			_read_chart())
+		_inspector_box.add_child(look)
+	_said("SeenWords")
+	_say_survey()
+	if _chart.has("sight"):
+		var head := _said("MarksHead")
+		head.theme_type_variation = "SectionLabel"
+		head.text = _words("marks")
+		var row := HFlowContainer.new()
+		row.name = "MarkKinds"
+		row.add_theme_constant_override("h_separation", 4)
+		row.add_theme_constant_override("v_separation", 4)
+		_inspector_box.add_child(row)
+		for k: String in MARK_KINDS:
+			var b := Button.new()
+			b.name = "Mark_" + k
+			b.text = _words("mark." + k)
+			b.pressed.connect(func() -> void:
+				land_marked.emit(player_slot, k)
+				_read_chart())
+			row.add_child(b)
+	var u := Page.Metrics.font(16, text_scale, 14) / 16.0
+	for m: Dictionary in _chart["marks"]:
+		var line := HBoxContainer.new()
+		line.name = "MarkRow_%d" % int(m["id"])
+		var sign := Control.new()
+		sign.custom_minimum_size = Vector2(24, 24) * u
+		sign.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		sign.draw.connect(func() -> void: _map_canvas.draw_sign(sign, "mark", sign.size * 0.5, 15.0 * u, m))
+		line.add_child(sign)
+		var l := Label.new()
+		l.text = String(m["label"])
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		line.add_child(l)
+		var off := Button.new()
+		off.name = "Unmark_%d" % int(m["id"])
+		off.text = _words("btn_unmark")
+		off.pressed.connect(func() -> void:
+			land_unmarked.emit(player_slot, int(m["id"]))
+			_read_chart())
+		line.add_child(off)
+		_inspector_box.add_child(line)
+
+
+## The words of sight, chart and sky, kept true while the page is open.
+func _say_survey() -> void:
+	_sky_lbl.text = String(_chart.get("sky", ""))
+	var seen := _inspector_box.find_child("SeenWords", true, false) as Label
+	if seen == null:
+		return
+	seen.text = _words("seen").format({"pct": int(_chart["seen_pct"])})
+	if int(_chart["hearsay"]) > 0:
+		seen.text += " " + _words("hearsay").format({"places": VoiceWords.count(int(_chart["hearsay"]), "place")})
+	if _chart.has("sight"):
+		var s: Dictionary = _chart["sight"]
+		(_inspector_box.find_child("SightWords", true, false) as Label).text = _words("sight_thick" if bool(s["thick"]) else "sight").format({"far": VoiceWords.count(roundi(float(s["m"]) / 10.0) * 10, "pace")})
+		var look := _inspector_box.find_child("SurveyButton", true, false) as Button
+		look.disabled = int(s["fresh"]) == 0
+		look.text = _words("btn_surveyed" if look.disabled else "btn_survey")
 
 
 func where_words() -> String:

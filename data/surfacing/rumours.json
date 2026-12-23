@@ -171,6 +171,7 @@
     "high_above_m": 10.0,
     "radius_base_m": 90.0,
     "radius_per_m": 6.0,
+    "survey_m": 60.0,
     "radius_max_m": 260.0,
     "toast": "From up here you can see far across the valley.",
     "cell_m": 32.0

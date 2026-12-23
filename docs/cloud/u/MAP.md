@@ -11,7 +11,7 @@ PC's UI lane draws it; `snapshot(slot, filters)` is the view it reads.
 | Fog | a bit grid of 16 m cells, 128 x 128 over -1024..1024 m (the map screen's chart frame, -1000..1000) | walking (36 m round the player every half second), high places (90 m + 6 m per metre above the square, at most 260 m), a bought map (40 m band along every road), a signpost (the band along its roads), the tales (24 m round each place named) |
 | Roads | id -> {klass: arterial / lane / trail, how: walked / told / sign / map, tick} | walking on one (within 5 m), a rumour that lies along one (told), a signpost, a bought map. Walked is never downgraded. |
 | Marks | id -> {kind: rumour / sign / map / tales, pos, words (the teller's), source, truth (what was meant), state: rumoured / true / exaggerated / false / faded / known, tick, resolved_tick} | `ValleyRumours.tell` (rumoured), arriving (true / exaggerated / false, reworded), fading (faded), a signpost / map / tales (known) |
-| Notes, pins | the player's own: `note(slot, pos, text)`, `pin(slot, pos, label)`, `unpin(slot, id)` | API ready; no UI calls it yet (the PC lane's map screen would) |
+| Notes, pins | the player's own: `note(slot, pos, text)`, `pin(slot, pos, label)`, `unpin(slot, id)` | the map page: a pin on the chart, and marks of five kinds where he stands (`note(..., kind)`) |
 | Danger | one word per 64 m square: {pos, level 0..1, tick heard, words, source}; its worth now is `level x 0.5^(age / 3 days)`, pruned below 0.1 | a rumour of outlaws, villains, beasts or a haunt (claimed level), what the player saw (`hear_event`), and what was found on arrival |
 
 The API is the PLAN's: `MapKnowledge.of(lv)`, `reveal(slot, pos, radius_m)`, `reveal_line`, `know_road`,

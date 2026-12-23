@@ -1,10 +1,13 @@
 extends RefCounted
 ## What the map page shows of the walked valley for one player slot, read from the world when asked:
-## {ground (chart_ground.gd), places (chart_canvas.gd rows), hero, goal, pins, fog (Texture2D)}.
+## {ground (chart_ground.gd), places (chart_canvas.gd rows), hero, goal, pins, marks, fog (Texture2D), sight, seen_pct,
+## hearsay, sky}.
 
 const Ground := preload("res://ui/map/chart_ground.gd")
 const QuestGoal := preload("res://quests/quest_goal.gd")
 const LANDMARK_ID0 := 8001
+const MARK_KINDS: Array[String] = ["danger", "harvest", "shelter", "cache", "errand"]      # his own marks
+const MARK_APART_M := 8.0                # the same mark nearer than this is the same mark
 
 
 static func words(key: String) -> String:
@@ -40,7 +43,92 @@ static func read(lv: Node, slot: int, sites: Array) -> Dictionary:
 	var pin := QuestGoal.pin(lv, slot)
 	if not pin.is_empty():
 		out["pins"] = [{"id": pin["id"], "at": Vector2(pin["pos"].x, pin["pos"].z), "label": String(pin["title"]), "kind": "waypoint"}]
+	out["marks"] = []
+	for n: Dictionary in mk.slot(slot)["notes"]:
+		out["marks"].append({"id": int(n["id"]), "at": Vector2(float(n["pos"][0]), float(n["pos"][1])), "label": String(n["text"]), "kind": "mark", "sign": String(n.get("kind", ""))})
+	if not (out["hero"] as Dictionary).is_empty() and not bool(out["hero"]["below"]):
+		out["sight"] = sight(lv, mk, slot, out["hero"]["at"])
+	out["seen_pct"] = seen_pct(mk, slot, out["ground"].get(&"rect"))
+	out["hearsay"] = mk.open_marks(slot)
+	out["sky"] = sky_words(lv, w)
 	return out
+
+
+## How far he sees from where he stands: farther from a height, less far in thick weather. `fresh`: ground in it that his
+## chart does not have yet.
+static func sight(lv: Node, mk: MapKnowledge, slot: int, at: Vector2) -> Dictionary:
+	var h := ValleyRumours._ground_y(lv, at.x, at.y) - ValleyRumours._ground_y(lv, 0.0, 0.0)
+	var o: Variant = lv.get(&"hud_orchestrator")
+	var air := float(CartographySim.WEATHER_VISIBILITY_BPS.get(o._current_weather_state_for_sims(), 10000) if o != null else 10000) / 10000.0
+	var m := ValleyRumours.lookout_m(lv, ValleyRumours.view_m(h)) * air
+	return {"m": m, "thick": air < 0.9, "fresh": mk.unseen(slot, Vector3(at.x, 0.0, at.y), m)}
+
+
+## He stops and looks about him: all he sees from here is on his chart.
+static func survey(lv: Node, slot: int) -> int:
+	var hero: Variant = lv.get(&"player_actor")
+	if not is_instance_valid(hero) or ValleyWorld.dungeon_slot_at((hero as Node3D).global_position) >= 0:
+		return 0
+	var mk := MapKnowledge.of(lv.get(&"session"))
+	var p := (hero as Node3D).global_position
+	return mk.reveal(slot, p, float(sight(lv, mk, slot, Vector2(p.x, p.z))["m"]))
+
+
+## How much of the sheet he has seen, in hundredths; counted again only when he has seen more.
+static func seen_pct(mk: MapKnowledge, slot: int, rect: Rect2) -> int:
+	var key := StringName("chart_seen_%d" % slot)
+	var want := [mk.revealed_cells(slot), rect]
+	if mk.has_meta(key) and mk.get_meta(key)[0] == want:
+		return mk.get_meta(key)[1]
+	var n := 0
+	var all := 0
+	var half := MapKnowledge.CELL_M * 0.5
+	var z := rect.position.y + half
+	while z < rect.end.y:
+		var x := rect.position.x + half
+		while x < rect.end.x:
+			all += 1
+			n += int(mk.is_revealed(slot, x, z))
+			x += MapKnowledge.CELL_M
+		z += MapKnowledge.CELL_M
+	var pct := clampi(roundi(100.0 * n / maxi(1, all)), int(n > 0), 100 if n == all else 99)
+	mk.set_meta(key, [want, pct])
+	return pct
+
+
+## The sky in one line: the moon and the weather, the stars on a clear night, an omen when there is one, the tide where
+## there is a sea.
+static func sky_words(lv: Node, w: ValleyWorld) -> String:
+	var o: Variant = lv.get(&"hud_orchestrator")
+	if o == null:
+		return ""
+	var sim: AstronomyOmensSim = o.ensure_astronomy_sim()
+	var eph := sim.get_current_ephemeris()
+	var moon := String(eph.get("lunar_phase", "full_moon")).replace("_", " ")
+	if not moon.contains("moon"):
+		moon += " moon"
+	var sky := String(eph.get("weather", "clear"))
+	var said: Array[String] = [words("sky").format({"moon": moon.left(1).to_upper() + moon.substr(1), "sky": words("sky." + sky)})]
+	if bool(eph.get("sky_clear_for_stargazing", false)):
+		var stars: Array[String] = []
+		for z: Variant in eph.get("zenith_constellations", []):
+			var nm := sim.get_constellation_cultural_name(String(z), o._current_culture_for_sims())
+			if nm != "":
+				stars.append(nm)
+		if not stars.is_empty():
+			said.append(words("sky_stars").format({"stars": ", ".join(stars)}))
+	var ev: Dictionary = eph.get("events", {})
+	for k: String in ["blood_moon", "solar_eclipse", "comet_passage"]:
+		if bool(ev.get("is_" + k, false)):
+			said.append(words("sky." + k).format({"name": String(ev.get("comet_name", ""))}))
+	if has_sea(w):
+		said.append(words("tide." + ("low" if bool((eph.get("tide", {}) as Dictionary).get("shallow_bar_passable", false)) else "high")))
+	return " ".join(said)
+
+
+static func has_sea(w: ValleyWorld) -> bool:
+	var g: Variant = w.region.design.get(&"great_water") if w.region != null and w.region.design != null else null
+	return g is Dictionary and String((g as Dictionary).get("kind", "")) == "sea"
 
 
 ## The settlements and dungeons of the page's own list where they truly lie, and Belorgard's landmarks. A place he has
@@ -101,6 +189,23 @@ static func set_pin(lv: Node, slot: int, at: Vector2, label: String) -> void:
 	var mk := MapKnowledge.of(lv.get(&"session"))
 	clear_pin(lv, slot)
 	mk.pin(slot, Vector3(at.x, 0.0, at.y), label)
+
+
+## His mark of this kind where he stands; the same mark on the same spot is laid once.
+static func set_mark(lv: Node, slot: int, kind: String) -> void:
+	var hero: Variant = lv.get(&"player_actor")
+	if not (kind in MARK_KINDS) or not is_instance_valid(hero):
+		return
+	var mk := MapKnowledge.of(lv.get(&"session"))
+	var p := (hero as Node3D).global_position
+	for n: Dictionary in (mk.slot(slot)["notes"] as Array).duplicate():
+		if String(n.get("kind", "")) == kind and Vector2(float(n["pos"][0]) - p.x, float(n["pos"][1]) - p.z).length() < MARK_APART_M:
+			mk.unpin(slot, int(n["id"]))
+	mk.note(slot, p, words("mark." + kind), ValleyRumours._tick(lv), kind)
+
+
+static func clear_mark(lv: Node, slot: int, id: int) -> void:
+	MapKnowledge.of(lv.get(&"session")).unpin(slot, id)
 
 
 static func clear_pin(lv: Node, slot: int) -> void:

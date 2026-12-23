@@ -506,7 +506,7 @@ func tick(dt: float) -> void:
 		return
 	_goal_t = GOAL_EVERY_S
 	_watch_arrival()
-	h.set_goal_on_card(_card_tells_goal())
+	h.set_goal_on_card(_card_tells_goal() or ValleyKeyGate.fight_on(host) == &"boss")
 	var g := goal()
 	if g != h.goal_text():
 		_learn(g)

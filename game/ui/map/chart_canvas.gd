@@ -204,6 +204,8 @@ func _lay_out() -> Array[Dictionary]:
 		var pp := to_canvas(p["at"])
 		if sheet.has_point(pp):
 			want.append({"what": "pin", "at": pp, "h": 20.0 * k, "text": String(p.get("label", "")), "id": 0, "rank": -1 if String(p.get("kind", "")) == "waypoint" else 4})
+			if String(p.get("kind", "")) == "mark":
+				(want[-1] as Dictionary).merge({"what": "mark", "h": 16.0 * k, "sign": String(p.get("sign", ""))}, true)
 	for p: Dictionary in places:
 		var at := to_canvas(p["at"])
 		var off := not sheet_rect().has_point(p["at"])
@@ -373,6 +375,9 @@ func draw_sign(ci: CanvasItem, what: String, at: Vector2, h: float, w := {}) -> 
 			if q != null:
 				var fpx := _px(15.0, 13.0)
 				_write(ci, q, at + Vector2(-q.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1, fpx).x * 0.5, fpx * 0.35), "?", fpx, Color(INK, 0.75))
+		"mark":
+			var kind := String(w.get("sign", ""))
+			GoalMark.place(ci, kind if GoalMark.SIGNS.has(kind) else "errand", at + Vector2(0, h * 0.42), h, Ground.colour("sign"))
 		"pin":
 			GoalMark.pin(ci, at, h, Ground.colour("sign"))
 		"goal":

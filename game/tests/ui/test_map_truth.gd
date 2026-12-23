@@ -1,7 +1,9 @@
 extends SceneTree
 ## The map tells the truth (owner's playtest, 12-23: "the visible map looked bad"). A guided journey begun through the
 ## real launcher, the page opened by the map's own key; what the page draws is held against the ground itself.
-##   MT11 the old sheet of survey and sky speaks of the ground in the chart's words, and of no sea
+##   MT11 survey, own marks and sky stand on this page and there is no second sheet to open: a look about him draws what
+##        he sees and no more, a mark lies where he stands until he lifts it, the sky's line is the sky's own and speaks of
+##        no sea; the marks outlast a save too (MT8)
 ##   MT1  the map's key opens this page and no other; it says first where he stands
 ##   MT2  water, land, roads and houses: sampled points of the sheet against the world
 ##   MT3  he, the goal and the Flagon stand on the chart at their true places; the goal in the compass's own shape
@@ -275,14 +277,44 @@ func _go() -> void:
 	# MT11
 	host.open_screen(&"map")
 	await _frames(3)
-	(host.map_screen.find_child("AtlasButton", true, false) as Button).pressed.emit()
-	await _frames(6)
-	var sheet := v.hud_orchestrator.atlas_overlay
-	var said := sheet.find_child("SurveyCoordsLabel", true, false) as Label
-	var tide := sheet.find_child("TideStateLabel", true, false) as Label
-	u.check(v.hud_orchestrator.is_atlas_open() and said.text == host.map_screen.where_words() and said.text != "", "MT11: the sheet of survey and sky says the chart's words of where he stands", said.text)
-	u.check(not tide.is_visible_in_tree(), "MT11: and nothing of a sea in a valley that has none", tide.text)
-	v.hud_orchestrator.close_atlas()
+	var mp := host.map_screen
+	var button := func(n: String) -> Button: return mp.find_child(n, true, false) as Button
+	var land := MapKnowledge.of(v.session)
+	var foot := v.player_actor.global_position
+	var sight := Source.sight(v, land, 0, Vector2(foot.x, foot.z))
+	var far := float(sight["m"])
+	var spot := func(r: float) -> Vector3: return foot + Vector3(cos(0.7), 0.0, sin(0.7)) * r
+	var before := land.revealed_cells(0)
+	u.check(button.call("AtlasButton") == null and not v.hud_orchestrator.is_atlas_open(), "MT11: no button leads to a second sheet")
+	u.check(int(sight["fresh"]) > 0 and not (button.call("SurveyButton") as Button).disabled, "MT11: there is something new to see from here", sight)
+	(button.call("SurveyButton") as Button).pressed.emit()
+	await _frames(4)
+	u.check(land.revealed_cells(0) - before == int(sight["fresh"]) and land.is_revealed(0, (spot.call(far - 24.0) as Vector3).x, (spot.call(far - 24.0) as Vector3).z),
+		"MT11: a look about him draws what he sees from here (%d m)" % roundi(far), [before, land.revealed_cells(0)])
+	u.check((button.call("SurveyButton") as Button).disabled, "MT11: and then there is nothing new to see")
+	var pct := Source.seen_pct(land, 0, (mp.get(&"_chart") as Dictionary)["ground"].get(&"rect"))
+	u.check((mp.find_child("SeenWords", true, false) as Label).text.contains("%d%%" % pct) and pct > 0, "MT11: the share he has seen is said", pct)
+	for kind: String in ["danger", "shelter", "danger"]:
+		(button.call("Mark_" + kind) as Button).pressed.emit()
+		await _frames(3)
+	var laid: Array = land.slot(0)["notes"]
+	u.check(laid.size() == 2 and laid.all(func(n: Dictionary) -> bool: return Vector2(float(n["pos"][0]) - foot.x, float(n["pos"][1]) - foot.z).length() < 1.5),
+		"MT11: two kinds of mark where he stands, the same one laid once", laid)
+	var on_chart: Array = (mp.get(&"_map_canvas") as Control).call(&"layout").filter(func(w: Dictionary) -> bool: return w["what"] == "mark")
+	u.check(on_chart.size() == 2 and mp.find_child("LegendBox", true, false).get_child_count() > 0, "MT11: both on the chart", on_chart)
+	for n: Dictionary in laid.duplicate():
+		if n["kind"] == "danger":
+			(button.call("Unmark_%d" % int(n["id"])) as Button).pressed.emit()
+	await _frames(3)
+	u.check((land.slot(0)["notes"] as Array).size() == 1 and String(land.slot(0)["notes"][0]["kind"]) == "shelter", "MT11: one lifted, the other stays", land.slot(0)["notes"])
+	var sky := (mp.find_child("SkyLine", true, false) as Label).text
+	var eph := v.hud_orchestrator.astronomy_sim.get_current_ephemeris()
+	u.check(sky.to_lower().begins_with(String(eph["lunar_phase"]).replace("_", " ")) and not sky.contains("tide") and not sky.contains("screen."), "MT11: the sky in one line, and nothing of a sea in a valley that has none", sky)
+	var texts := []
+	for l: Label in mp.find_children("*", "Label", true, false):
+		texts.append(l.text)
+	u.check(not texts.any(func(t: String) -> bool: return t.contains("screen.map")), "MT11: every word of the page is written", texts)
+	host.close()
 	await _frames(3)
 
 	# MT8: and so does Continue, from the title
@@ -304,6 +336,7 @@ func _go() -> void:
 	await _press(&"open_map")
 	await _frames(40)
 	u.check(host.map_screen.is_visible_in_tree() and not _row(host.map_screen.get(&"_map_canvas"), "pin").is_empty(), "MT8: and the map shows it")
+	u.check(not _row(host.map_screen.get(&"_map_canvas"), "mark").is_empty() and String(MapKnowledge.of(v.session).slot(0)["notes"][0].get("kind", "")) == "shelter", "MT8: his mark is there too, of its own kind", MapKnowledge.of(v.session).slot(0)["notes"])
 	launcher.queue_free()
 	await _frames(5)
 	quit(u.finish())
