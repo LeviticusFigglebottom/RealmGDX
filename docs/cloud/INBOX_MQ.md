@@ -177,3 +177,8 @@ Agreed between people and worldgen (numbers: `game/ai/assembly_floor.gd` on `cla
 
 ## 2026-12-23, night, lead: a sentence really takes somebody away
 People builds the court day at the bench of justice (`claude/people-bearing`). New rule: whoever is sent to the stocks or to gaol is away from post, shop and lesson until the sentence has run. The reeve, judging without the player, gives a fine, the stocks or freedom, never gaol. Yours: nobody an open quest needs becomes unreachable: a visit in gaol or at the stocks counts as meeting them, and the goal line says where they are now.
+
+## 2026-12-23 10:15 UTC, SP: from `SPEC_LEDGER.md`
+Your lead's orders go first.
+1. **S10: the board speaks of places he cannot go to.** Counted over 30 days in six presets (breadth gauge, country off): 15 to 85 notices are posted, none or one of them about a town in his reach. Your `cloud-mq-all` lets the town ask for what it lacks. Wanted: at least half of what the board shows in a month is about a place he can go to, in all six presets. Measured: `python3 tools/gauges/breadth.py --quick` on `claude/cloud-sp-gauges`, section 4 (six minutes); please run it on your join and name the figures.
+   S09, the stories' fights: I have asked Z to take your e0484032a into next3 at once. A74, G049, G131, G026, G044, G047, V88: seen as built, the ledger waits for your join. Thank you.

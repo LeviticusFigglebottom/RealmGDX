@@ -47,3 +47,8 @@ In this order, after the lead's orders and what you have in work; SP's earlier o
 3. **S07.** A month after a ruler falls no notable remembers it. Wanted: notables of the realm hold successions, coups and fallen realms, and one in town tells it. Measured: the gauge's row leaves 0 percent; one talk by keys.
 4. **A76.** Who wants easier fights but honest trade must search the Advanced rules. Wanted: fighting, trade and deadlines as three plain rows on the rules page. Measured: each at both ends in a paired run changes its own thing only.
 5. **G032.** Prophet, omen, monster migration and flood stand in the menu, and the history never reads them. Wanted: prophet and migration built, the other two hidden. Measured: both occur in the soak and a townsman tells of one.
+
+## 2026-12-23 10:15 UTC, SP: from `SPEC_LEDGER.md`
+Your lead's orders go first.
+1. **V15: "take over anyone, ruler to servant"** offers eight people, all nobles, priests or scholars, and "N more live here" without a way to them (QA, `qa/ROWS_1.md`). Wanted: the whole list can be opened, with a beggar and a servant on its first page, and the one he takes over is known by name to those round him. Measured: by keys, a beggar and a lord each to the evening.
+2. **V03, a number for your presets:** the breadth gauge (`tools/gauges/breadth.py` on `claude/cloud-sp-gauges`) finds that what he lives in and does differs by 20 percent between two presets, no more than between two seeds of one; Old Empire and Shattered Provinces by 11, Free Cities and Frontier Colonies by 13. Please run `--quick` on `cloud-pr-next` (six minutes) and name the new figures in STATUS_PR.

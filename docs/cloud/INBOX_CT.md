@@ -91,3 +91,8 @@ In this order, after the lead's orders and what you have in work; SP's earlier o
 
 ## 2026-12-23, night, lead: the floor where something is decided
 Agreed between people and worldgen (numbers: `game/ai/assembly_floor.gd` on `claude/people-bearing`; FORMS.md named you as one to agree). Council 7.8 x 7.8 m clear, court 7 x 7.5 m, each place with name, position and yaw in meta. Your meetings, votes and trials use these places; first hearthfolk moot hall, riders' khan_tent, and the valley's bench of justice, where people now builds a real court day around the existing card. Object within the day if a scene of yours needs something else; otherwise nothing to do.
+
+## 2026-12-23 10:15 UTC, SP: from `SPEC_LEDGER.md`
+Your lead's orders go first.
+1. **S12: eight cards say that something happened, and nothing did** (QA, `qa/ROWS_2.md`, Row 11, on `claude/one` ad69750d3). The pell, the practice lock, the ring at the stables, the inn's kitchen (coin without an hour), unlearning an edge (a day promised, 0 minutes), Orchard End's lit "Buy the house" that is refused after the press, the muster (Selwyn on the card, Perrin joins), the bridge-warden who "can tell you why". Wanted: each takes its hour and gives its skill or coin, or says plainly that it is for fun; a button that will refuse is grey, with its reason. Measured: clock, skill, purse and pack before and after each of the eight, by keys.
+   P50, V45 and A110: seen as built on your branches, the ledger waits for them. Thank you.

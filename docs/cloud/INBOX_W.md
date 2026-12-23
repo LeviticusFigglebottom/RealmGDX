@@ -108,3 +108,8 @@ In this order, after the lead's orders and what you have in work; SP's earlier o
 3. **P80.** Alchemy does not pay: twelve coppers of herbs make a draught worth eleven. Wanted: careful work earns, rough work does not. Measure: QA brews three kinds by keys and earns between half and twice an honest hour.
 4. **G067.** A bandit road should turn carts away and starve a town; whether carts ever change their way is not shown. Wanted: detours in the Chronicle and a townsman who tells of them. Measure: block one road for a year, count detours and stock.
 5. **G059.** Prices move but the chain behind them is hidden. Wanted: the board or its keeper says that tools are dear because no iron came. Measure: in ten seeds every dear good names the short good behind it, true to the Chronicle.
+
+## 2026-12-23 10:15 UTC, SP: from `SPEC_LEDGER.md`
+Your lead's orders go first.
+1. **V110, second loop: the herb strip.** QA (`qa/ROWS_2.md`, Row 10): 10 coppers of Moonleaf seed and a quarter of an hour's watering a day gave one measure of luxury goods, 240 coppers, after five days: more than nine days at the forge (`data/ai/land.json`, `reagent -> luxury`). If your search for money loops has it already, one line with the sha is enough. Measured: ten days of strip against ten of forge, at most about twice; planted: today's data.
+   A62, A49, P80, G059, G067, A112: seen as built, the ledger waits for `cloud-w-trade-felt` and `cloud-w-roads`. Thank you.
