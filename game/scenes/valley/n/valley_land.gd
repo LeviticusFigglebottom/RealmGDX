@@ -861,7 +861,10 @@ func _on_surface_command(rec: Dictionary) -> void:
 	var glut: Dictionary = shared["glut"]
 	var before := int(glut.get(g, 0))
 	if op == &"buy":
-		glut[g] = glut_after_buy(before, qty, step_of(m, "dearth_step_bp", g, 300), step_of(m, "dearth_max_bp", g, 3000))
+		var up := step_of(m, "dearth_step_bp", g, 300)
+		if before > 0:      # goods bought out of a glut clear it as fast as they made it: no buying back a cartload cheap
+			up = maxi(up, step_of(m, "glut_step_bp", g, 300))
+		glut[g] = glut_after_buy(before, qty, up, step_of(m, "dearth_max_bp", g, 3000))
 		if int(glut[g]) == 0:
 			glut.erase(g)
 		_apply_market()

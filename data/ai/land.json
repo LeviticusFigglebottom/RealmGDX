@@ -57,7 +57,7 @@
     "doc": "Lane N weave: eating from your own goods through the land's eat path (the livelihoods' eat op, which player.needs = full takes off hunger): a measure of grain at the field, eggs, milk or meat at the pen."
   },
   "market": {
-    "glut_step_bp": 300, "glut_max_bp": 5000, "glut_keep_per_day": 0.8, "glut_ease_min_bp": 150, "decay_per_day": 0.5, "notice_at_bp": 1200, "purse_mean_cp": 2000, "purse_step_cp": 160,
+    "glut_step_bp": 500, "glut_max_bp": 5000, "glut_keep_per_day": 0.8, "glut_ease_min_bp": 150, "decay_per_day": 0.5, "notice_at_bp": 1200, "purse_mean_cp": 2000, "purse_step_cp": 160,
     "glut_step_bp_by_good": {"luxury": 1500},
     "glut_max_bp_by_good": {"luxury": 6000},
     "glut_keep_per_day_by_good": {"luxury": 0.5},

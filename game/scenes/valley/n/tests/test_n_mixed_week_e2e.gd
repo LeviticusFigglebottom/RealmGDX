@@ -16,10 +16,12 @@ extends "res://scenes/valley/n/tests/test_n_week_e2e.gd"
 
 const MIXED_MAX_CP := 230.0
 const WISH_CP := 60          # a war saddle, a caparison (40), a night's round
-const STICK_FRAMES := 150
+const STICK_FRAMES := 60
 
 var by_key_m := 0.0
 var by_step_m := 0.0
+var _walk_frames := 0
+var stuck_at: Array[String] = []
 var met: Array[String] = []
 var unit_seen := {}          # good -> the prices a unit fetched, in order
 var horse_day := -1
@@ -51,18 +53,20 @@ func _answer() -> void:
 		await _frames(3)
 
 
-func be_at(p: Vector3, to: Vector3) -> void:
-	var stop := 0.5
+## Holds the move key toward `p` until within `stop` metres, or until the body sticks. True when it got there.
+func _walk(p: Vector2, stop: float) -> bool:
 	var best := INF
 	var since := 0
 	var last := v.player_actor.global_position
 	Input.action_press(&"move_forward")
-	for _i in 60 * 90:
+	var there := false
+	for _i in 60 * 120:
 		var at := v.player_actor.global_position
 		by_key_m += Vector2(at.x - last.x, at.z - last.z).length()
 		last = at
-		var left := Vector2(p.x - at.x, p.z - at.z).length()
+		var left := Vector2(p.x - at.x, p.y - at.z).length()
 		if left <= stop:
+			there = true
 			break
 		if v._is_any_modal_open():
 			Input.action_release(&"move_forward")
@@ -76,17 +80,44 @@ func be_at(p: Vector3, to: Vector3) -> void:
 			if since > STICK_FRAMES:
 				break
 		if v.player_ctrl != null:
-			v.player_ctrl.cam_yaw = atan2(-(p.x - at.x), -(p.z - at.z))
+			v.player_ctrl.cam_yaw = atan2(-(p.x - at.x), -(p.y - at.z))
+		_walk_frames += 1
 		await physics_frame
 	Input.action_release(&"move_forward")
-	await _frames(2)
-	var a2 := v.player_actor.global_position
-	var rest_m := Vector2(p.x - a2.x, p.z - a2.z).length()
-	if rest_m > stop + 0.3:
+	return there
+
+
+## Walks to `p` by the move key, round the houses by the way the townspeople themselves go (WalkRound.nav), and faces `to`.
+func be_at(p: Vector3, to: Vector3) -> void:
+	var at := v.player_actor.global_position
+	var way := PackedVector2Array([Vector2(p.x, p.z)])
+	if WalkRound.nav() != null:
+		way = WalkRound.nav().find_path(Vector2(at.x, at.z), Vector2(p.x, p.z))
+	for i in way.size():
+		var stop := 0.5 if i == way.size() - 1 else 0.8
+		if await _walk(way[i], stop):
+			continue
+		var a2 := v.player_actor.global_position
+		var off := Vector2(way[i].x - a2.x, way[i].y - a2.z)
+		# Stuck: a step to either side by the same key, as a player feels his way round a post; then on.
+		var free := false
+		for side: float in [1.0, -1.0]:
+			var s2 := Vector2(a2.x, a2.z) + off.normalized().orthogonal() * side * 3.0
+			await _walk(s2, 0.6)
+			if await _walk(way[i], stop):
+				free = true
+				break
+		if free:
+			continue
+		var a3 := v.player_actor.global_position
+		var rest_m := Vector2(way[i].x - a3.x, way[i].y - a3.z).length()
 		by_step_m += rest_m
-		await LJ.walk_to(self, v, p, 0.0)
+		stuck_at.append("%s->%s" % [str(Vector2(a3.x, a3.z).round()), str(way[i].round())])
+		await LJ.walk_to(self, v, Vector3(way[i].x, 0.0, way[i].y), 0.0)
 	LJ.face(v, to)
 	await _frames(3)
+	if OS.get_environment("N_TRACE") != "":
+		print("    [%.0f s] %.1f h at %s, %d frames, key %.0f m, step %.0f m, hp %.0f, prompt '%s', met %d, stuck %s" % [Time.get_ticks_msec() / 1000.0, hour(), str(p.round()), _walk_frames, by_key_m, by_step_m, v.player_actor.vitals.hp, v.interact_prompt(), met.size(), str(stuck_at)])
 
 
 func sell_all() -> int:
