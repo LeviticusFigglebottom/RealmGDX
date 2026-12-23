@@ -1,4 +1,4 @@
-# Result 1223_123238_worldgen (part, 5 to come, 12:51 UTC, by GT3)
+# Result 1223_123238_worldgen (part, 4 to come, 12:53 UTC, by GT3)
 - branch: claude/prod-worldgen-land @ 83245ec2c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_land_of cannot end on 83245ec2, by a fault of the test: line 53 calls `create_with(..., PackedStringArray())`, and the fourth argument is a Dictionary (`{}`; map_layers_check.gd:20 has it right).** The SCRIPT ERROR ends `_run`, nothing calls quit, and the run stands for ever; I stopped all three after 8 to 10 minutes (shown as red below, rc -15). Its first 16 rows are green; the atlas, the roads and the talk were not reached. (plant=word is caught before line 53, plant=atlas is not reached.)
@@ -8,10 +8,25 @@ Rows named REPAIRED_COPY are the same file with only that argument changed to `{
 
 **test_player_words 10 of 11: PW3, 81 words on the title's pages, those printed are all on the settings' controls page:** builders' words in the actions' descriptions ("PlayerController ACTIONS", "QuickBar, PlayerGear.press", "ValleyWarBand", "Slot 1") which the player reads there. By its place this is not this branch's; a second run and one on 5f10b7bc follow. The valley's pages (PW4) and the codex are clean.
 
-4 pass, 6 not; SCRIPT ERROR 3; leaks at exit: test_home_land_climate, test_player_words
+**data_tools: 94 gates pass, 7 fail, five causes, all small:**
+
+| red gates | cause | by |
+|---|---|---|
+| signal_fit check | `test_land_of.gd:53`: value 4 of create_with is a PackedStringArray for a Dictionary, the fault above: this gate finds it in a minute | 83245ec2 |
+| theme_lint tests and check | plant_meshes.gd (9 times "dwarf", 5 colours), cave_plants.gd, voxel_flora_bank.gd, region_pager.gd 3091 and 3120, region_biome_look.gd 182 and 237 (colours), valley_site_plan.gd (one noun over its baseline) | older: none of these files changes between 5f10b7bc and 83245ec2 |
+| audio_audit tests | the test counts 20 + 86 sounds, the tree has 107; the audit itself has 0 errors | a merge |
+| mod_lint tests and parity | expected.json is stale: `python3 tools/mod_lint/tests/gen_expected.py` | a merge |
+| fork_drift doc | docs/FORK_DRIFT.md is not fresh (2081 files for 2060) | a merge |
+
+save_audit and l10n_lint, red on the lead's batch 3, are green here.
+
+**test_home_land_climate PASS (360 s).**
+
+4 pass, 7 not; SCRIPT ERROR 3; leaks at exit: test_home_land_climate, test_player_words
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| data_tools | **red** | 895 | 2.1 | 3 |
 | test_config_live_world | PASS | 30 | 2.0 | 3 |
 | test_home_land_climate | PASS | 360 | 3.3 | 3 |
 | test_land_of | **red** | 627 | 2.1 | 2 |
@@ -22,6 +37,32 @@ Rows named REPAIRED_COPY are the same file with only that argument changed to `{
 | test_land_of_plant_word | **red** | 587 | 2.1 | 2 |
 | test_player_words | **red** | 160 | 3.2 | 2 |
 | test_preset_rules_reach | PASS | 57 | 2.0 | 3 |
+
+data_tools:
+```
+-- FAIL: fork_drift doc check (--no-git) (6 s)
+=================================== FAILURES ===================================
+FAILED tools/audio_audit/tests/test_audio_audit.py::test_real_repo_passes_strict
+FAILED tools/audio_audit/tests/test_audio_audit.py::test_real_repo_without_requests_reports_existing_gaps
+-- FAIL: audio_audit tests (1 s)
+=================================== FAILURES ===================================
+FAILED tools/theme_lint/tests/test_theme_lint.py::test_repo_baseline_holds - ...
+-- FAIL: theme_lint tests (12 s)
+-- FAIL: theme_lint check (no new hardcoded theme nouns/palettes) (4 s)
+signal_fit: FAIL. The head of tools/signal_fit/signal_fit.py says what it asks.
+-- FAIL: signal_fit check (handlers fit their signals) (67 s)
+=================================== FAILURES ===================================
+FAILED tools/mod_lint/tests/test_mod_lint.py::test_expected_fixture_is_current
+-- FAIL: mod_lint tests (155 s)
+-- FAIL: mod_lint parity fixture --check (0 s)
+FAILED: fork_drift doc check (--no-git)
+FAILED: audio_audit tests
+FAILED: theme_lint tests
+FAILED: theme_lint check (no new hardcoded theme nouns/palettes)
+FAILED: signal_fit check (handlers fit their signals)
+FAILED: mod_lint tests
+FAILED: mod_lint parity fixture --check
+```
 
 test_land_of:
 ```
