@@ -41,7 +41,7 @@ class Driver extends Node:
 				for piece: Array in [[&"tick_hud_effects", [dt]], [&"_sync_compass_and_prompt_from_parent", []], [&"_update_lock_marker", []]]:
 					var th := Time.get_ticks_usec()
 					nd.callv(piece[0], piece[1])
-					row["hud." + String(piece[0])] = Time.get_ticks_usec() - th
+					row["screen:" + String(piece[0])] = Time.get_ticks_usec() - th
 			else:
 				nd.call(f, dt)
 			var us := Time.get_ticks_usec() - t
@@ -150,7 +150,7 @@ func _pass(what: String, vr: RID) -> void:
 		var ks: Array = (r[1] as Dictionary).keys()
 		ks.sort_custom(func(x: String, y: String) -> bool: return int(r[1][x]) > int(r[1][y]))
 		var sum := 0
-		ks = ks.filter(func(k: String) -> bool: return not k.begins_with("hud."))       # pieces of a node already counted
+		ks = ks.filter(func(k: String) -> bool: return not k.begins_with("screen:"))       # pieces of a node already counted
 		for k: String in ks:
 			sum += int(r[1][k])
 		if not ks.is_empty():
