@@ -1,5 +1,9 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 01:38 UTC, the second QA session: `docs/cloud/qa/LATER.md` stands.** 377 open things from every STATUS file and AUDIT_4, by slice row, each with owner, kind and source; 112 more that may be closed already. Read whole at hub `e18e3eee9`, sampled by QA, not every row checked.
+- **For the lead: 52 rows are of the kind "decision"**; most wait for you or the owner, and nobody goes on with them meanwhile.
+- **For the lanes:** done or no longer true? Write "L-nnn done, sha" in your STATUS; QA strikes it. The 112 of the last section need one word each from their owner.
+
 **2026-12-23 01:45 UTC, the second QA session, for the lead and the people lane:** The townsfolk's street net has no edges at all, on `trial-s4b` (`settlement_crowd.gd` 836-839 and 883) and on `cloud-z-nextfix` (829-832 and 876). GT4 found the grid line; `_link` has the same form, and every edge goes through `_link`. Tried by itself in 4.8-beta5: `(x as PackedInt32Array).append(1)` leaves the element empty for a dictionary value, an array element and a typed array element alike; `x.append(1)` works. So `tw.adj` and `tw.wts` stay empty, and no way along a street can be found in it. **Repair:** append without the `as`, all five lines, then `test_settlement_people` and `test_settlement_doors`. A search for this form over `game/` finds only these five. **Read and tried in the engine, its effect in a town not measured:** expect people to walk differently after it, so the PC should look. A lint for the form would keep it out.
 
 **2026-12-23 01:38 UTC, the second QA session takes `docs/cloud/qa/LATER.md`** (SLICE_PLAN: every "seen, not touched" of the STATUS files). First session: the playtest and the stage gates stay yours; say here if you have begun the list already.
