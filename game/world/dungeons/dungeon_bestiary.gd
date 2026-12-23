@@ -1507,13 +1507,17 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 			any = true
 	if any and bool(rec.awake) and paths != null and _lost_him(rec, rows):
 		any = false
+	var quarry := _nearest_quarry(rec, rows).get("actor") as RigActor if light_here != null and any else null
+	if quarry != null and bool(rec.awake) and LightTemper.forgets(self, rec, quarry):
+		any = false                       # what goes to the light has lost him in the dark
 	if not any:
 		if bool(rec.awake) and rec.has("last_hero") and paths != null:
 			rec["hunt"] = {way = paths.way(Vector3(rec.cell), rec.last_hero, _wide(rec)), i = 0, back = false, look = 0.0}
 			rec["astray"] = false
 		rec.awake = false
 		rec["lost_t"] = -1.0
-		_search(rec)
+		if not LightTemper.seeks(self, rec):
+			_search(rec)
 		return false
 	rec["hunt"] = {}
 	if not bool(rec.awake) and not IMPACT_MATERIAL.has(String(rec.species)) and float(rec.seen_t) < 0.0 and int(rec.hurt_by_slot) < 0 \
@@ -1538,6 +1542,8 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	# (no spitting through a wall: who has one before him goes round it first)
 	var walled := not bool(rec.get("lurk", false)) and wall_between(Vector3(rec.cell), world_to_cell(_nearest_pos(rec, rows)))
 	if not walled and _begin_special(rec, rows):
+		return false
+	if quarry != null and LightTemper.shuns(self, rec, quarry):
 		return false
 	if _go_round(rec, rows):
 		return false

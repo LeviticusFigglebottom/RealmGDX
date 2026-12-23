@@ -1263,6 +1263,15 @@
     "They never found the last king of the ice. The crown froze, and he froze under it."
    ]
   },
+  "boss_hive_queen": {
+   "name": "Hive Queen",
+   "plural": "Hive Queens",
+   "collective": "hall",
+   "blurb": "She has not walked in years. She is carried.",
+   "rumours": [
+    "When the hum stops, get out from under her."
+   ]
+  },
   "boss_roost_dragon": {
    "name": "Roost Dragon",
    "plural": "Roost Dragons",

@@ -7443,6 +7443,45 @@
       "night_only": false,
       "biome_hook_text": []
     },
+    "boss_hive_queen": {
+      "archetype": "hive",
+      "tone": {
+        "whimsy": 0.1,
+        "dread": 0.8
+      },
+      "family": "beast",
+      "fielded_by": "dungeons",
+      "doc": "A lord of a hall, one body for one boss (data/dungeons/db/bosses.json `body`, data/creatures/boss_hive_queen.json). Lives in no land: only a dungeon's plan fields it.",
+      "hooks": [],
+      "loot": [],
+      "tells": [
+        "wax on the walls at the height of a man's chest, and warm",
+        "sleepers hung in rows, legs locked, none of them dead"
+      ],
+      "marks": [
+        "scar",
+        "torn_ear",
+        "missing_eye"
+      ],
+      "palette": [
+        "waspyellow",
+        "waspblack",
+        "waxcomb"
+      ],
+      "sim_responses": [],
+      "habitat": {},
+      "lairs": [],
+      "night_only": false,
+      "biome_hook_text": [],
+      "body": {
+        "plan": "serpentine",
+        "grid": [
+          14,
+          14,
+          200
+        ]
+      }
+    },
     "boss_roost_dragon": {
       "archetype": "drake",
       "tone": {

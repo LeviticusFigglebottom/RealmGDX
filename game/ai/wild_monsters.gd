@@ -281,6 +281,7 @@ func _raise(id: int, pl: Dictionary) -> bool:
 	b.lair = String(pl.lair)
 	b.night_only = bool(pl.night_only)
 	b.wake_m = float((_doc["wake_m"] as Dictionary).get(String(pl.size), 15.0))
+	b.light_here = world.get(&"light_here") as LightHere       # (a torch in the night: some are drawn, some keep off)
 	add_child(b)
 	b.setup_wild(world, "%d" % id, bodies, c, absi(world_seed * 31 + id) & 0x7fffffff, visuals, _data())
 	for rec: Dictionary in b.occupants:

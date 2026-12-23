@@ -220,6 +220,8 @@ class Kit:
             d["sinks"] = True
         if getattr(self, "hovers", False):
             d["hovers"] = True
+        if getattr(self, "afloat", False):
+            d["afloat"] = True                       # y 0 is the water's face: nothing of it is measured against a floor
         d["clips"] = self.clips
         return d
 

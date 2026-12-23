@@ -254,7 +254,7 @@ func _floor(id: String, spec: Dictionary, m: CreatureMotion) -> void:
 	var from := 12 if bool(spec.get("hovers", false)) else 6      # one that flew has till its end to come down
 	var hangs := ""
 	for c in m.clip_list:
-		if c.name in ([&"fly", &"glide"] + OFF_GROUND) or (sinks and c.name == "dead"):      # in the air, in the water, on a trunk
+		if c.name in ([&"fly", &"glide"] + OFF_GROUND) or (sinks and c.name == "dead") or bool(spec.get("afloat", false)):      # in the air, in the water, on a trunk; `afloat`: y 0 is the water's face
 			continue
 		var lo := INF
 		var at := 0

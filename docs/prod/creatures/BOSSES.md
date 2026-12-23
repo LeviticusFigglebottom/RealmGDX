@@ -102,6 +102,7 @@ Every pose keeps under the lowest roof of its halls: troll 4.1 m, roost 18 m, th
 | thorn_queen | 3.1 / 3.8 | the white flower |
 | ember_wyrm | 2.3 / 3.6 | the last ember, where it rolled to |
 | rime_wight | 2.8 / 3.8 | the crown |
+| hive_queen | 2.7 / 3.8 | a sealed cell of old wax, a silver ring in it |
 
 ## Open
 
