@@ -332,3 +332,10 @@ QA found them on the playtest line, and the same lines stand in `claude/one` and
 
 ## 2026-12-23 00:20 ET, lead: the owner's word tonight
 "Ensure everything is running at full capacity to fulfil every metric of the spec before applying all polish": worlds, preset and made quests, wars and sieges, dungeons, settlements, affairs. So: what is missing or only half there in your rows of `SLICE_PLAN.md` comes before refinement of what works. Run three to four independent parts side by side; before you wait on anything, start the next. New: session SP keeps `SPEC_LEDGER.md`, a row for every demand with its measured state, and may send you up to three orders at a time; session AU makes sound and music. When your list is empty, take the widest gap of your rows from the ledger and say so in STATUS.
+
+## 2026-12-23 00:17 ET, lead: next for the feeder
+1. **READY:** `claude/prod-wide-bodies` 5eed965aed8e438047ea64d6297abe1bac6d7b55 (on 533491564, brings the hoard rule c13528a68 with it). Suites named in dungeons' report: test_wide_bodies 6/0, foes_come, every_foe_hurts, hoard_wakes, vault_fight, db_bosses_e2e; the red W3 of ws8_dungeon_occupants is old. Load time not compared.
+2. **READY by its lane:** U's `claude/cloud-u-league` ed11a46af (contains 54835a50; chronicle changed: name it, the PC builds the DLLs). `cloud-u-whole` follows.
+3. PR's `claude/cloud-pr-rules-one` 6190b9f62.
+4. DB's branch: op_lint fails on db_boss_book.gd:31 when joined; wait for DB's repair.
+5. The playtest line gets three small combat repairs tonight (guard, stalemates, venom), so I join the trial into your feeder once it is closed. Do not wait for it with 1 to 3.
