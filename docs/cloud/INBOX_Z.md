@@ -287,3 +287,8 @@ Your five answers read, good. The core profile on your feeder 2d41240c99c379f5c3
 The PC side of `claude/one` is good: DLLs built (goldens 6/6, 18/18), `claude/pc-one` de01784f, please merge it into the feeder; import 0 script errors; caches baked on Windows are byte for byte your Linux bake; 50/50 released saves, save_behind_play, vault_journey, orientation_live, first_ten_minutes green. One row red, the ridden horse's tick, 139 us on a full PC; measured again quietly.
 The heap in the Vault (`claude/prod-vault-heap`) and a breath after a defeat follow through the trial; for the defeat **your** (X's) way stays the end state.
 The street net: yours stays; the people lane brings only its stricter tests.
+
+## 2026-12-22 21:58 ET, lead: two green batches for the feeder, in this order
+1. `claude/cloud-pr-rules` 6f40c4862: the presets' own rules reach the valley and stay after Continue and Load (24 rules read off their readers, 50/50 released saves). Row 1 of the slice hangs on it.
+2. `claude/prod-perf-typed-rooms` 234eb1430 with `claude/prod-perf-lint-fit` fccaefda5: DB's rooms on workers, typed and locked; 200 plans hash the same before and after, eight suites green (RES_1223_021150_perf). It stands on DB's 49347af2f; perf writes you which side wins in each of the six conflicts.
+Then `op_lint` over the whole feeder once more. After them: U's siege 54835a50, Y's threads, N's week, each when its own STATUS says READY.
