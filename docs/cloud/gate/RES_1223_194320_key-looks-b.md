@@ -1,6 +1,6 @@
-# Result 1223_194320_key-looks-b (part, 8 to come, by GT6)
+# Result 1223_194320_key-looks-b (part, 7 to come, by GT6)
 - branch: claude/prod-key-looks @ b86fa50b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **16 pass, 2 red, 8 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 24
+- **16 pass, 3 red, 7 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 26
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
@@ -22,6 +22,7 @@
 | test_input_prompt_words | b86fa50b | pass | 106 | 3.1 | 0 |
 | test_z_first_hour | b86fa50b | pass | 193 | 3.2 | 0 |
 | test_every_script_loads | b86fa50b | pass | 150 | 2.3 | 0 |
+| test_m_deeds_live | b86fa50b | **FAIL** rc=1 | 108 | 3.4 | 0 |
 
 **test_valley_mounts** @ b86fa50b (rc=1, 221 s)
 ```
@@ -32,4 +33,11 @@ SUMMARY 111/112
 **test_z_audit2** @ b86fa50b (rc=1, 239 s)
 ```
 FAIL ZA3 on the Flagon's step the words are the door's own  [6 of 45 other: ["0.9/0.5/0.6 \'[@interact] Open your chest\'", "0.9/1.0/0.6 \'[@interact] Open your chest\'", "1.3/0.5/0.6 \'[@interact] Open your chest\'", "1.3/1.0/0.6 \'[@interact] Open your chest\'", "1.7/0.5/0.6 \'[@interact] Open your chest\'", "1.7/1.0/0.6 \'[@interact] Open your chest\'"]]
+```
+
+**test_m_deeds_live** @ b86fa50b (rc=1, 108 s)
+```
+CHECK FAIL WORLDLINE (F8): the arson with the price before, after and today Nothing you have done has reached beyond its moment yet. The valley's story is still its own.
+CHECK FAIL WORLDLINE (F8): the arson links to the shortage and the map's badges 
+TEST m_deeds_live FAIL (28 checks, 2 failed)
 ```
