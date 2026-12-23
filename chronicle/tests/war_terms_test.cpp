@@ -748,6 +748,10 @@ int main() {
             const i32 op0 = x.opinion(x.person(x.faction(e.from).leader), ap);
             directive(a, ap, af, DIR_PAY_DEMAND, t);
             check(x.faction(af).treasury == 0 && embassies(x, af).empty() && !x.at_war(af, e.from) && x.opinion(x.person(x.faction(e.from).leader), ap) > op0, "court.a_tribute_paid_buys_peace", n(e.coin) + " coin");
+            x.set_opinion(x.person(x.faction(e.from).leader), ap, 249);
+            const bool cold = directive_check(x, ap, af, DIR_ENVOY_PACT, t) == DR_COLD;
+            x.set_opinion(x.person(x.faction(e.from).leader), ap, 250);
+            check(cold && directive_check(x, ap, af, DIR_ENVOY_PACT, t) == DR_OK, "court.a_great_court_is_harder_to_win");
             World& y = b.world_mut();
             directive(b, ap, af, DIR_SEND_HOME, t);
             check(embassies(y, af).empty() && y.opinion(y.person(y.faction(e.from).leader), ap) < op0, "court.sent_home_is_a_grievance", y.at_war(af, e.from) ? "and war" : "no war this time");

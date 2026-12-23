@@ -72,7 +72,8 @@ func _journey() -> void:
 		await _click("envoy_gift:")
 		await _wait_card("envoys")
 		months += 1
-	_ok("PACT", "gifts enough, and the court will swear", bool(_court(int(k.realm)).pact_ok), "%d months, %s" % [months, str(_court(int(k.realm)))])
+	_ok("PACT", "no court swears before its ruler thinks as well of him as it asks; gifts enough, and it will", bool(_court(int(k.realm)).pact_ok) and int(_court(int(k.realm)).opinion) >= int(k.wants)
+		and (months > 0 or int(k.wants) <= 120), "%d months, %s" % [months, str(_court(int(k.realm)))])
 	await _click("envoy_pact:")
 	text = await _wait_card("envoys")
 	_ok("PACT", "sworn by the click; the card has the way out of it", bool(_court(int(k.realm)).pact) and text.contains("Break the pact"), text.left(300))

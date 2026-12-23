@@ -1946,7 +1946,7 @@ Envoy envoy_check(const World& w, EntityId fid, EntityId other, u8 kind) {
     r.wants = kPactWants + (outweighs(w, other, fid) ? kPactGreat : 0);
     if (w.pacted(fid, other)) { r.why = DR_PACTED; return r; }
     if (sent && !sent->demand) return r;                         // they offered it themselves
-    if (r.opinion < kPactWants) r.why = DR_COLD;
+    if (r.opinion < r.wants) r.why = DR_COLD;
     return r;
 }
 // An embassy goes home without what it came for: an offer refused cools, a tribute refused is a grievance, and a bold ruler makes war of it.
