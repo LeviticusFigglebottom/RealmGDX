@@ -71,7 +71,7 @@ func _duties(v: LivingValley) -> void:
 	var sid := int((s.valley_map.hamlets[idx] as Dictionary)["settlement_id"])
 	# by day, so that the house is open
 	for _i in 30:
-		var h := posmod(int(s.chronicle.call(&"get_tick")), 1440) / 60
+		var h := posmod(ValleyOrientation.visible_minute(v), 1440) / 60
 		if h >= 8 and h < 15:
 			break
 		v.living_clock.call(&"advance_minutes", 60)
@@ -92,16 +92,17 @@ func _duties(v: LivingValley) -> void:
 	var p0 := s.purse.coin(slot)
 	_click(v, "buy")
 	await _frames(3)
-	var t0 := int(s.chronicle.call(&"get_tick"))
+	var t0 := ValleyOrientation.visible_minute(v)      # the walked clock: the Chronicle may still be coming after it
 	_click(v, "make")
 	await _frames(6)
 	var made := sc.last_by_slot.get(slot, {}) as Dictionary
 	_click(v, "sell")
 	await _frames(4)
+	var took := ValleyOrientation.visible_minute(v) - t0
 	var there: Dictionary = (sc.buyers.get(str(sid), {}) as Dictionary).get("forge", {})
 	var home: Dictionary = (sc.buyers.get(str(home_sid), {}) as Dictionary).get("forge", {})
-	_gate("TD4", int(made.get("item_id", 0)) != 0 and int(there.get("spent_cp", 0)) > 0 and home.is_empty() and int(s.chronicle.call(&"get_tick")) - t0 >= 60,
-		"a knife made and sold there, in that town's books", "purse %d -> %d, there %s, home %s, took %d min" % [p0, s.purse.coin(slot), str(there), str(home), int(s.chronicle.call(&"get_tick")) - t0])
+	_gate("TD4", int(made.get("item_id", 0)) != 0 and int(there.get("spent_cp", 0)) > 0 and home.is_empty() and took >= 110 and took <= 130,
+		"a knife made and sold there, in that town's books", "purse %d -> %d, there %s, home %s, took %d min" % [p0, s.purse.coin(slot), str(there), str(home), took])
 	cs.close()
 	var r := TownDuties.row_of("forge")
 	var kinds: Array = r["kinds"]
