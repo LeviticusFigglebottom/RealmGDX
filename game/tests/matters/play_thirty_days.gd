@@ -136,7 +136,7 @@ func _greet() -> void:
 		await p.frames(6)
 		for l: Dictionary in ValleyTalk.of(p.v).last_response.get("lines", []) if ValleyTalk.of(p.v).is_open() else []:
 			if String(l.get("kind", "")) == "matters":
-				_note("%s says: %s" % [_next, l["text"]])
+				_note("%s says: %s" % [ValleyTalk.of(p.v).talking_key, l["text"]])      # whoever the key fell to, not whom he walked to
 		await p.close_all()
 
 

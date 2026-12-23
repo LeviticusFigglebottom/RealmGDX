@@ -622,7 +622,7 @@ func _call_pair(lv: Node) -> void:
 	_since = _now(lv)
 	_t = 0.0
 	var talks: Array = m["talk"]
-	_lines = m["hearing"] if hearing and m.has("hearing") else talks[posmod(t.count + int(it["heard"]), talks.size())]
+	_lines = m["hearing"] if hearing and m.has("hearing") else talks[posmod(t.seed_v + t.count + int(it["heard"]), talks.size())]
 	_moved = 0
 	_line = 0
 
@@ -735,7 +735,7 @@ func _tick_pair(lv: Node, dt: float) -> void:
 			or (_hearing != hearing_now(lv) and not (_of_ev and not _hearing) and _phase in ["gather", "wait"] and _ctx.is_empty()) \
 			or (_hearing and not hearing_now(lv) and _ctx.is_empty()) or (_now(lv) - _since > STALE_MIN and _ctx.is_empty()):
 		_let_go(lv, "off: held %s, %.0f m, %d min" % [held, me.distance_to(mid), _now(lv) - _since])  # the watch or the bucket crew took one of them, he walked off, or the night is over
-		_cool = COOL_S if _now(lv) - _since <= STALE_MIN else 0.0     # a night between: today is a new day
+		_cool = COOL_S if _now(lv) - _since <= STALE_MIN and not hearing_now(lv) else 0.0     # a night between: today is a new day; and tonight's hearing waits for nothing
 		return
 	_t += dt
 	var there := 0

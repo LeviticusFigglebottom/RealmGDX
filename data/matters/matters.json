@@ -495,7 +495,7 @@
     },
     "usurper": {
       "title": "the claim on the ruler's chair",
-      "pull": 0.8,
+      "pull": 0.3,
       "ground": {"usurper": true},
       "a": {"key": "dain_copper", "name": "Dain", "want": "Dain would welcome a new ruler."},
       "b": {"key": "rowan_ash", "name": "Rowan", "want": "Rowan is afraid of what it costs a town."},
