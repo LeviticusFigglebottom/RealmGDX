@@ -47,7 +47,7 @@ See STATUS_N for the last run.
 ## 4. The outlying markets (`test_n_away_markets`)
 
 - Their purses and shelves never came back. Each day that passes, the purse moves by 8% of its first sum and each good by a
-  quarter of its first count, from below or above (`settlement_rules.json` `services.purse_back_bp`, `stock_back_bp`;
+  quarter of its first count, from below or above (`settlement_rules.json` `services.funds_back_bp`, `stock_back_bp`;
   `ValleySurfaces.refill_market`). That is Belorgard's own share, 160 of 2000.
 - **Found on the way:** the journey's save wrote the outlying markets and inns and its loader never read them
   (`ValleySession._EconSaveAdapter.load_shared_dict`), so each Continue filled every purse and shelf. One reader now,

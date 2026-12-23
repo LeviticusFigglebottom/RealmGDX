@@ -269,7 +269,7 @@ static func open_market(surfaces: ValleySurfaces, rec: Dictionary, chronicle: Ob
 	surfaces.open_market(mid, place_name(rec), mult, stock, int(coins[clampi(int(rec.get("wealth", 1)), 0, coins.size() - 1)]))
 	if chronicle != null and chronicle.has_method(&"get_tick"):
 		surfaces.refill_market(mid, int(chronicle.call(&"get_tick")) / 1440, int(coins[clampi(int(rec.get("wealth", 1)), 0, coins.size() - 1)]), stock,
-			int(cf.get("purse_back_bp", 800)), int(cf.get("stock_back_bp", 2500)))
+			int(cf.get("funds_back_bp", 800)), int(cf.get("stock_back_bp", 2500)))
 	return mid
 
 
