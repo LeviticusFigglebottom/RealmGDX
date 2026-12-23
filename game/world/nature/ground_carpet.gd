@@ -906,6 +906,9 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			if kind.begins_with("grass") or kind.begins_with("tall"):
 				if hab == "forest" or hab == "bare" or hab == "shore" or hab == "rock":
 					tint = tint.lerp(Plants.pc("mould", 0), 0.55)       # green over brown leaf mould, not brown grass
+				# No sward is of one green: whole reaches run to straw or to sap, and tuft beside tuft (data `spread`).
+				var dryer := float(g.get("spread", 0.16)) * ((float(sub[5]) - 0.5) * 1.6 + (float(sub[1]) - 0.5) * 0.7 + (NatureDesign.h2(gi, gj, sal + 10) - 0.5) * 0.9)
+				tint = Color(tint.r * (1.0 + dryer * 1.1), tint.g * (1.0 + dryer * 0.2), tint.b * (1.0 - dryer * 0.7))
 			if hab == "forest":                                      # the floor of a shut stand lies in deep shade
 				var dim := lerpf(1.0, 0.62, float(sub[7]))
 				tint = Color(tint.r * dim, tint.g * dim, tint.b * dim)
