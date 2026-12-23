@@ -1,6 +1,6 @@
 # The animal calls of the open country, judged
 
-For the creatures lane, 2026-12-23. The files: `claude/prod-roost-beast` 9ed0ead78. Mended: `claude/cloud-au-creatures` ed84ec33d, on top of it.
+For the creatures lane, 2026-12-23. The files: `claude/prod-roost-beast` 9ed0ead78. Mended: `claude/cloud-au-creatures` e690ff051, on top of it.
 **Nobody has listened.** Judged by pitch, pulses, length and spectrum against what I know of the animal; there was no recording to compare with. "Fits" means only: nothing measured speaks against it. The ear decides.
 
 **What gave most of them away:** the echo baked into the file. It is a comb's, and it held the last pitch: after a chirp or a hoot a thin tone stood still for 0.25 to more than 1 s. No animal does that, and out of doors the game adds the place's own echo. Taken down in 18 files; the tail from -14 to -32 dB is now 30 to 300 ms.
@@ -31,3 +31,5 @@ For the creatures lane, 2026-12-23. The files: `claude/prod-roost-beast` 9ed0ead
 | step_shell, shell_tick | dry ticks at 4 to 6 kHz | fits | not told from a beetle by ear, nor need they be |
 
 Levels: `voice_levels.py` run after it, `--check` agrees. Before and after: `sheets/animals_again.ogg`.
+
+On the way: `test_audio_audit` was red on `claude/prod-roost-beast` (the pinned count of creature sounds stood at 86, there are 125); the pin is raised on the same branch. `voice_levels.py` writes the whole table in a long form: only the twelve numbers were taken over, so the lane may want to mend the writer.
