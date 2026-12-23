@@ -683,7 +683,7 @@ func talk_choice(talk: ResidentTalk, choice: String) -> Dictionary:
 		var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
 		return _resp(talk, npc, [], svc.call(&"_menu", pid, npc, c, sess))
 	if arg == "household":
-		return _resp(talk, npc, [household_line(slot)], _household_menu(slot))
+		return _resp(talk, npc, [household_line(slot), ValleyUpbringing.heir_line(_session(), slot, String(heir_of(slot).get("given_name", "")))], _household_menu(slot))
 	if arg.begins_with("heir:"):
 		var r := submit(slot, &"family_designate_heir", {"heir_id": arg.trim_prefix("heir:")})
 		last_result = r
