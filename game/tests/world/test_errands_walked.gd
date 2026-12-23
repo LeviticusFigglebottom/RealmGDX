@@ -88,6 +88,9 @@ func _end(r: Dictionary, log: Array) -> bool:
 	var stops: Array = [[r["ways"][0]["at"], "say:%s:%s" % [id, r["ways"][0]["id"]]]]
 	if r.has("step") and not bool((p.v.session.quest_board.asked_state.get("0:" + id, {}) as Dictionary).get("step", false)):
 		stops.push_front([r["step"]["at"], "say:%s:step" % id])
+	if stops.any(func(s: Array) -> bool: return String(s[0]) == ValleyErrandTalk.HOSTESS):
+		log.append("she is behind her bar by day, and this player does not go in")
+		return false
 	for s: Array in stops:
 		var met := await _greet(String(s[0])) != ""
 		var said := await _click(ValleyErrandTalk.PREFIX + String(s[1])) if met else ""
