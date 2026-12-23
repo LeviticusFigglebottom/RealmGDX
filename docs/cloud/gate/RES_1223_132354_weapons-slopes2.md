@@ -2,6 +2,8 @@
 - branch: claude/prod-slopes-keep @ 5f029402; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 5 pass, 5 red; SCRIPT ERROR 0
 
+**Final on 5f029402: five of eight green (kept_ground, z_belorgard_fit, grounded_props, waystone_stones, review_props_travel). Red: another_ground (mostly order), out_of_the_water (the five rows of batch 3), every_place_stands (works_rampart, tax_notice, stocks float on some grounds). Newer commits of the branch are asked in 1223_143221_weapons-slopes8.**
+
 **test_another_ground: red in one row, "369 differ", and by what it prints most of that is order, not place.** `AiDirector.nav.boxes[71]` to `[75]` hold the same five centres in both openings, only in another order; the rows of `_corners` and `_open` printed below follow from those boxes. The test compares by index; compared as a set these would fall away. Apart from them only the camera is printed (its pivot 0.10 m lower, `_tp_pivot_pos`). It prints 40 of the 369, the others were not seen. Whole output:
 ```
 Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
@@ -70,7 +72,26 @@ WARNING: 610 ObjectDB instances were leaked at exit (run with `--verbose` for de
 | 2 | works_rampart |
 | 1, 918273, 1075298205, 3 | nothing |
 
-The planted row is green (10 words heard). The other eleven grounds run in two halves, local copies of the test with the list split (every_place_stands_lands_10_to_14 and _15_to_19; each tries the rolled and the old ground too).
+The other grounds, run in two halves (local copies of the test with the list split). There too every finder finds its place and the ferry has its landing; what floats:
+
+| home land | ground | floats |
+|---|---|---|
+| 99 | 2 | nothing |
+| 512 | 2 | tax_notice, works_rampart, stocks |
+| 7001 | 2 | tax_notice, works_rampart, stocks |
+| 20261223 | 2 | nothing |
+| 31337 | 2 | tax_notice, works_rampart |
+| 1933379175 | 2 | works_rampart |
+| 1 | 1 | nothing |
+| 4242424 | 2 | nothing |
+| 88888888 | 2 | tax_notice, works_rampart, stocks |
+| 123456789 | 2 | tax_notice, works_rampart |
+| 987654321 | 2 | nothing |
+| 2000000011 | 2 | tax_notice, works_rampart |
+| 719970635 | 2 | tax_notice, works_rampart |
+| 1 | 1 | nothing |
+
+(The first of a half without a number in the list is the rolled one; "ground 1" is the ground from before the natural slopes: nothing floats on it.) The planted row is green in both halves.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
