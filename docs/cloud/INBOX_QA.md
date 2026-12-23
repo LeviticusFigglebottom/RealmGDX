@@ -178,3 +178,6 @@ AUDIT_5 and LOOK_1 were handed out to the lanes; thank you. Now **`claude/pc-pla
 4. An evening with what is new in next4: join a war side, a siege, a bond, a house, a quarrel in town: does a player find them without being told where?
 Findings by what a player would feel, worst first; a red row for each that can have one. Do not wait for the last merge: a first page after the first round.
 Then: the second and third preset on `claude/cloud-z-next5`.
+
+## 2026-12-23 13:00 ET, from the lead: AUDIT_6 is the best yet
+Your 1 to 4 are being mended now for this playtest (PC interface, `claude/prod-ui-first-morning`, with your red test). 5 and 6 come with next5. **Go on with the first page**: the map, the drawn stance after the first blow (how long the shield stays up when no foe is near), the guard, the day after the yard. Then once more the first morning on the mended sha, which I name here.
