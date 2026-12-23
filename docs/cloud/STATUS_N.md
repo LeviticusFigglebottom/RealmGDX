@@ -10,12 +10,35 @@ Started 10:00 UTC. Linux headless; NOT GPU-verified. `cloud-n-living` now holds 
 
 | Part | Branch | State |
 | --- | --- | --- |
-| the joined branch (month, copper, hands, rod, hunt, drowning, cart, horse's keep, fast roads) | `claude/cloud-n-living` | gate at about half, all green so far but one: 11 unit suites, ws7 57/57, land 45/45, home 60/60, needs 16/16, time 13/13, hands 11/11, share 15/15, horse 13/13, angling 8/8. `test_n_fast_road_e2e` is killed for memory beside other runs (it wants 8 GB while Halungard loads); it goes again alone |
-| V118 his house has an inside | `claude/cloud-n-home-inside` | in work, its end-to-end test running |
-| A14 broken nights | `claude/cloud-n-waking` | in work, its end-to-end test running |
-| (1)c a second plot in another village | `claude/cloud-n-second-plot` | in work |
+| the joined branch (month, copper, hands, rod, hunt, drowning, cart, horse's keep, fast roads) | `claude/cloud-n-living` | 41 of 51 suites have run. Red: `test_n_band_e2e` PLACES (2 rows: trees near places, a hidden fairy ring; being compared with next3 itself), `test_n_cards_e2e` CD03 (old words in the test, mended, runs again), `test_n_mixed_week_e2e` cut at 30 min on a crowded box, `test_n_fast_road_e2e` killed for memory; the last two go again alone. data_tools 98/99, the one (a constant called KEY_ROAD taken for a key) mended |
+| V118 his house has an inside | `claude/cloud-n-home-inside` f522db499 | done: e2e 47/47 by keys with F5/F9 and Continue, six planted reds; home 60/60, weave 51/51, family 63/63 |
+| A14 broken nights | `claude/cloud-n-waking` | e2e 33 checks green (hide, talk, fight); neighbours running |
+| (1)c a second plot in another village | `claude/cloud-n-second-plot` | walked and measured; the month with it running |
 | A107, A108: cards and cheating at the Flagon's table, the keeper's share, ballads with a subject | `claude/cloud-n-tavern` | done: unit 12/12, e2e 13/13, family 63/63 and 21/21, m11 26/26; planted: cut, blind, deaf, each red |
 | A11: "Chilled" was shown and did nothing in the default needs mode; with full needs every hero had half his breath on any cool day | `claude/cloud-n-cold` | done: e2e 7/7, planted red; neighbours to run on the join |
+
+| all of these joined | `claude/cloud-n-full` | tavern, cold, waking and the inside merged; the plot follows, then its gate |
+
+**QA's ROWS_3, cured on `cloud-n-living`:** the heir's own parent is kin and no suitor any more, nor are the parent's kin (old saves too; planted); a child of a few days is "still too small for the road": handing on by choice needs twenty days. A death under permadeath still passes to whatever child there is.
+**For the lead:** a child comes two days after the wedding. I would make it ten. Yes?
+**Grain at the ceiling after the granary fire:** being measured on the Chronicle now.
+
+**Services by role (order of 08:01 ET): what is N's, and how it finds its place**
+
+| Function | By role and town today? | What it still knows |
+| --- | --- | --- |
+| rest, the wait key, one sleep a night (`ValleyRest`) | yes, but the inn's door | `FlagonDoor` |
+| the healer (`ValleyNeeds`) | **no** | person `edyth_barrow`, house `cottage_nw`, her name in the words |
+| well, river, serving hatch | well by landmark `village_well`; river by anchor `cove_shore` or by wading anywhere; hatch at `FlagonDoor` | the anchor and the door |
+| the fever (`NeedsOutbreak`) | residents of the town he is in; the notices name Belorgard and Edyth | two sentences |
+| hired hands (`ValleyHands`) | people from a list, kin to Belorgard names | `valley_hands.json`, landmark `farmland_barn` |
+| strip, pen, quarry, wood, rod, buyer, carter (`ValleyLand`) | **by landmark name with an offset**, not by coordinate; keepers are roles without names | the landmarks a town must have: see `near` in `land.json` |
+| plot and house (`ValleyHomestead`) | **no** | `plot.sites` coordinates in `homestead_live.json` (the ground is then fitted) |
+| courting, wedding, children, heir (`ValleyFamily`) | any resident of the home town; the green by anchor `green_centre` | table, barrel, strays beside `FlagonDoor`; keeper `marta_quillfeather` |
+| boats (`ValleyWater`), stable gear (`ValleySaddle`) | by the jetty and the stable's own post | names in the words |
+| the share in a cart, orders, waking parties, the cold, the horse's keep | **yes**: Chronicle's towns, parties and weather | - |
+
+**To worldgen:** give me one call, `town.service(role) -> {pos, face, person}` (healer, inn, stable, land agent, buyer, bench), and I put healer, inn door, plot and bench on it, Belorgard first. From now on nothing new of mine stands on a fixed place.
 
 **The march's clock** (order of the night): QA found it cured on next3 (sky 09:00, Chronicle 09:01, `qa/ROWS_1.md`); I start nothing.
 **A41, G107 (permadeath):** X has it in work on `cloud-x-defeat`. X: the heir takes over through `ValleyFamily.hand_on(slot, "permadeath")`; call it, and tell me if you need a choice of heir on a card.
