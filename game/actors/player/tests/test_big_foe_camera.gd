@@ -14,6 +14,7 @@ extends SceneTree
 ##   BC7  the hero himself stands in the picture (head and hips), to one side of the middle and not at its very edge, the lens
 ##        no further off the line than 45 degrees, locked and free, at a sword's length, at 5 m and at 8 m, open and hall;
 ##        planted: with a shoulder of 4.5 m he is out of it
+##   BC8  unlocked, breast to breast: as he winds up the lens slides out a little, over a third of a second, and comes back after
 ## godot --headless --path game --script res://actors/player/tests/test_big_foe_camera.gd [-- --table | only=ogre,dire_boar]
 
 const DT := 1.0 / 60.0
@@ -116,7 +117,7 @@ func _where(pc: PlayerController, p: Vector3) -> Vector2:
 func _hero_seen(pc: PlayerController, feet: Vector3, gap: float, locked: bool) -> String:
 	var foe := feet + Vector3(0.0, 0.0, gap)
 	_row = {"id": "boss", "encounter_id": "boss", "pos": foe, "feet": foe, "point": foe + Vector3(0.0, 1.4, 0.0), "height": 2.4, "radius": 0.5,
-		"valid": true, "state": "windup", "kind": "boss", "name": "boss", "hostile": true, "aggro": true, "node": null}
+		"valid": true, "state": "stalk", "kind": "boss", "name": "boss", "hostile": true, "aggro": true, "node": null}
 	pc.lock.clear()
 	if locked:
 		pc.lock.target_id = "boss"
@@ -277,6 +278,16 @@ func _run() -> void:
 	PlayerController.BIG_SHOULDER_M = 4.5
 	_ok("BC7", _hero_seen(pc, feet, 5.0, true).begins_with("WRONG"), "planted: a shoulder of 4.5 m is told")
 	PlayerController.BIG_SHOULDER_M = shoulder
+	_hero_seen(pc, feet, 1.4, false)
+	var calm := absf(pc._fight_turn)
+	_row["state"] = "windup"
+	_settle(pc, 0.0, PlayerController.TP_INITIAL_PITCH, 12, false)
+	var early := absf(pc._fight_turn)
+	_settle(pc, 0.0, PlayerController.TP_INITIAL_PITCH, 40, false)
+	var drawn := absf(pc._fight_turn)
+	_row["state"] = "recover"
+	_settle(pc, 0.0, PlayerController.TP_INITIAL_PITCH, 60, false)
+	_ok("BC8", absf(drawn - calm - PlayerController.BIG_SLIDE) < 0.01 and early < drawn - 0.05 and absf(absf(pc._fight_turn) - calm) < 0.01, "%.2f rad, %.2f after a fifth of a second, %.2f drawn back, %.2f after the blow" % [calm, early, drawn, absf(pc._fight_turn)])
 	pc.lock.clear()
 	# ---------------------------------------------------------------- a man
 	pc.enter_interior(null)
