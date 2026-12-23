@@ -193,3 +193,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 06:50 UTC: 1223_063919_breaks superseded, 1223_064628_breaks2 taken; test_site_break runs next.
 - 2026-12-23 06:55 UTC: 060855_warden final: answers 12/12, duels red only in DD1 for barrow_king and grey_lady (not the Warden).
 - 2026-12-23 07:00 UTC: 063605_press3: BT1's cause: the mend asks hidden_as_duelist, which is never true headless (visuals_built); one-line proposal in the RES, being run on 97d8421d.
+- 2026-12-23 07:04 UTC: 065637_press4: BT1 red as pushed, GREEN with one line changed (in the RES): ask act.duelist, not hidden_as_duelist.
