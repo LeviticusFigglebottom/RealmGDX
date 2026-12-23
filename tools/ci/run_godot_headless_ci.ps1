@@ -506,6 +506,8 @@ $godotSuites = @(
     @{ Name = "test_db_bosses_unit"; Script = "res://world/dungeons/db/tests/test_db_bosses_unit.gd" },
     # Cloud DB play item 3: every boss beaten by a reader who parries, one who dodges and one who guards, and lost by a stranger who reads nothing (~6 min).
     @{ Name = "test_db_boss_duels"; Script = "res://world/dungeons/db/tests/test_db_boss_duels.gd" },
+    # Combat row 6: what each kind of blow of every boss costs one who stands, guards, parries, dodges, walks back or turns away, and the time to see it.
+    @{ Name = "test_db_boss_answers"; Script = "res://world/dungeons/db/tests/test_db_boss_answers.gd" },
     # Cloud DB: a low body (rat, leech, drake, crocodile) can be struck in third person by every weapon; planted: without the stoop none is.
     @{ Name = "test_db_low_foes"; Script = "res://world/dungeons/db/tests/test_db_low_foes.gd" },
     @{ Name = "test_db_bosses_e2e"; Script = "res://scenes/valley/tests/test_db_bosses_e2e.gd" },
