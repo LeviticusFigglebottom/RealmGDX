@@ -12,6 +12,8 @@
 | 4 | on | town:fjordfolk whole: true | 695 (695) | 2229 (2749) | 2440 (2749) | 2438 (2749) | 310 |
 | 5 | on | city:imperial whole: true | 695 (695) | 2349 (3073) | 2534 (3073) | 2502 (3073) | 372 |
 
+Run 6 (pf_read_bench) had nothing to read: "finished houses on disk: 0", although the five runs before it used the same user folder; so this commit wrote none there.
+
 The runs ended themselves (exit 137 is the tool's own way out after its last line); none hit the 700 MB guard. Memory 16 GB, 4 cores, the shells may use 13.4 GB; at most two other jobs beside. The user folder was empty before run 1 and shared by all six.
 
 The six measurements, one after the other, one user folder for all (4 cores; the shells may use 13.4 GB of 15; at most two other test jobs beside):
