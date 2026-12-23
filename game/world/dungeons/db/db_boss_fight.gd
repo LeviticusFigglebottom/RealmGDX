@@ -102,7 +102,7 @@ func shape(id: String) -> Dictionary:
 		st = (R.get("signatures", {}) as Dictionary).get(id, {})
 	var gb := bool(st.get("guard_break", false))
 	return {sig = "" if named or st.is_empty() else id, stroke = id if named else "",
-		deal_k = float(phase_row().get("damage_k", 1.0)) * float(st.get("damage_k", 1.0)),
+		deal_k = minf(float(phase_row().get("damage_k", 1.0)) * float(st.get("damage_k", 1.0)), float((R.get("body_band", {}) as Dictionary).get("deal_k_max", 9.0))),
 		guard_break = gb, gaze = not named and id == "gaze", read = String(st.get("read", "dodge" if gb else "")),
 		parry_reel_k = float(st.get("parry_reel_k", 1.0)), cone_deg = float(st.get("cone_deg", 0.0)),
 		reach_add_m = float(st.get("reach_add_m", 0.0)), commit_s = float(st.get("commit_s", 0.45)),

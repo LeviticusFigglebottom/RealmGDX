@@ -243,6 +243,7 @@ func step() -> void:
 		rec.hold_t = maxf(0.05, float(w.s) - (now - float(rec.windup_at)))
 		rec.windup_s = float(w.s)
 		_shape(rec, w)
+		rec["turns_s"] = float(w.turns_s)      # a false stroke is one from the start: its sign shows (0: it is what it seems)
 		rec["blow_yaw"] = float(rec.yaw)
 		if String(w.stroke) != "":
 			if not _told.has(w.stroke):
@@ -413,6 +414,8 @@ func _room_tick(rec: Dictionary, now: float) -> void:
 				var lands := now + float(r.get("warn_s", 1.5))
 				for p: Vector3 in DbBossFight.spots(_centre_world(), n, r.get("ring_m", [1.5, 5.5]), _rng):
 					hazards.append({kind = a, at = p, lands = lands, until = lands + (float(r.get("last_s", 0.0)) if a == "fire" else 0.0), hit = false})
+				rec["room_act"] = a                    # what he does to the room, and the sim time at which it lands
+				rec["room_lands"] = lands
 				_say(DbBossBook.line(card, "room/%s_warn" % a))
 				_cue(fight.phase, a)
 				st.next = now + float(r.get("every_s", 8.0))
