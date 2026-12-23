@@ -427,6 +427,8 @@ class _B extends RefCounted:
 			rooms[id] = _rm(L.rooms[id])
 			var f: Dictionary = fought.get(id, {})
 			rooms[id]["clear"] = 0 if f.is_empty() else DungeonSpace.need_radius(int(f.n), bool(f.boss)) + 6
+			if bool(plan.get("snug", false)):          # laid out before rooms were as wide as a fight (SiteKept): it keeps to its walls
+				rooms[id]["clear"] = mini(int(rooms[id].clear), mini(int(rooms[id].hx), int(rooms[id].hz)) - 2)
 		edges = (L.edges as Array).duplicate()
 		edges.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a.id) < String(b.id))
 		for v: Dictionary in L.get("views", []):              # the floor a laid-out level is looked through stays bare

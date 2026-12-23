@@ -45,18 +45,45 @@ static func built_in(plan: Dictionary) -> Dictionary:
 	return {hidden = (m.get("secrets", []) as Array).size(), finds = finds, ways = ways(plan)}
 
 
-## How many stretches of the main way can be gone round (by no hidden door, and none that opens from the far side only).
+## In how many ways the main way can be gone round (by no hidden door, and none that opens from the far side only): on every
+## level the rings of rooms that hold two rooms of the main way or more, each counted by its independent loops. A storey one
+## only passes through (its stairs share one room) counts the rings about that room.
 static func ways(plan: Dictionary) -> int:
-	var spine: Array = plan.mission.get("spine", [])
+	var on := {}
+	var per := {}
+	for id: String in plan.mission.get("spine", []):
+		on[id] = true
+		per[SiteMission._lvl(id)] = int(per.get(SiteMission._lvl(id), 0)) + 1
 	var n := 0
-	var before := false
-	for i in range(1, spine.size()):
-		var a := String(spine[i - 1])
-		var b := String(spine[i])
-		var lv := SiteMission._lvl(a)
-		var here := lv == SiteMission._lvl(b) and _round(plan.levels[lv], a, b)
-		n += int(here and not before)
-		before = here
+	for lv: int in per:
+		var level: Dictionary = plan.levels[lv]
+		var next := {}
+		var rung := 0
+		for e: Dictionary in level.edges:
+			if not SHUT.has(String(e.kind)) and _round(level, String(e.a), String(e.b)):
+				(next.get_or_add(String(e.a), []) as Array).append(String(e.b))
+				(next.get_or_add(String(e.b), []) as Array).append(String(e.a))
+				rung += 1
+		var seen := {}
+		for from: String in next:
+			if seen.has(from) or rung == 0:
+				continue
+			seen[from] = true
+			var q: Array = [from]
+			var rooms := 0
+			var ends := 0
+			var mine := 0
+			while not q.is_empty():
+				var c: String = q.pop_back()
+				rooms += 1
+				mine += int(on.has(c))
+				for z: String in next[c]:
+					ends += 1
+					if not seen.has(z):
+						seen[z] = true
+						q.append(z)
+			if mine >= mini(2, int(per[lv])):
+				n += (ends >> 1) - rooms + 1
 	return n
 
 

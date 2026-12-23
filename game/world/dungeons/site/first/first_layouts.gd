@@ -760,7 +760,7 @@ class Lay extends RefCounted:
 		for o: Dictionary in laid:
 			if int(o.ei) == ei:
 				continue
-			if corridors_clash(me.path, int(me.w), String(me.a), String(me.b), o.path, int(o.w), String(o.a), String(o.b), room_rects, min_rock):
+			if SiteLayouts.corridors_clash(me.path, int(me.w), String(me.a), String(me.b), o.path, int(o.w), String(o.a), String(o.b), room_rects, min_rock):
 				return true
 		return false
 
@@ -870,7 +870,7 @@ class Lay extends RefCounted:
 		for o: Dictionary in laid:
 			if (String(o.a) == String(a.id) and String(o.b) == String(b.id)) or (String(o.a) == String(b.id) and String(o.b) == String(a.id)):
 				continue
-			if corridors_clash(pts, int(c.w), String(a.id), String(b.id), o.path, int(o.w), String(o.a), String(o.b), room_rects, min_rock):
+			if SiteLayouts.corridors_clash(pts, int(c.w), String(a.id), String(b.id), o.path, int(o.w), String(o.a), String(o.b), room_rects, min_rock):
 				return false
 		return true
 
@@ -1945,7 +1945,7 @@ static func _great_halls(L: Lay) -> void:
 		if not L.is_free(nc) or nc.y < 2 or (d == UP and nc.y < 3 and core != "cross_hall"):
 			continue
 		var id := L.add1(nc, "junction", top_f)
-		(L.room(id).tags as Array).append("gatehouse")
+		(L.room(id).tags as Array).append("gatehouse")   # theme-lint: ok (kept word for word)
 		L.link(head, id)
 		head = id
 		hc = nc

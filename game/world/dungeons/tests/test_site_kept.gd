@@ -5,9 +5,11 @@ extends SceneTree
 ##   KE2 a plan goes into a save and comes out the same, to the last value; a damaged one is not taken for a plan
 ##   KE3 a save of that playtest with a hold half done: the rooms are those of that planner, what is opened is open, what is
 ##       emptied is empty, the level mounts and he stands where he stood; a place he never entered has today's plan
+##   KE6 today's builder makes a level one can walk through of every one of those old plans
 ##   KE4 saved again and loaded: the same plan, now out of the save itself
 ##   KE5 a place entered today keeps today's plan, also under a later planner
-## Plant `-- --plant=ignore` (nobody asks the record by which planner it was made): KE3, KE4 and KE5 must go red.
+## Plant `-- --plant=ignore` (nobody asks the record by which planner it was made): KE3, KE4 and KE5 must go red;
+## `wide` (the old rooms cleared as wide as today's): KE6 red.
 ## godot --headless --path game --script res://world/dungeons/tests/test_site_kept.gd
 
 const GOLD := "res://world/dungeons/tests/first_plans.json"
@@ -37,6 +39,7 @@ func _ok(id: String, ok: bool, what: String) -> void:
 func _run() -> void:
 	_gold()
 	_packed()
+	_walked()
 	await _playtest()
 	print("SUMMARY test_site_kept: %d passed, %d failed" % [_p, _f])
 	quit(int(_f > 0))
@@ -76,6 +79,23 @@ func _packed() -> void:
 				bad.append("%s %d" % [kind, t])
 	_ok("KE2", bad.is_empty() and SiteKept.unpack("").is_empty() and SiteKept.unpack("12:AAAA").is_empty() and SiteKept.unpack("999999999999:AAAA").is_empty(),
 		"%d plans, the largest %d letters in the save; not the same: %s" % [n, most, str(bad)])
+
+
+func _walked() -> void:
+	var bad: Array[String] = []
+	var n := 0
+	for kind: String in (SiteKept.First.theme_kinds().kinds as Dictionary):
+		for t: int in [1, 2, 3, 5]:
+			for s in 2:
+				var p := SiteKept.first(SiteDungeonRecord.from_dict({site_id = "gold_%s_%d_%d" % [kind, t, s], seed = 100 + s * 7919, kind = kind, tier = t, biome = ["temperate_forest", "alpine"][s], poi = "cave"}), DungeonRoster.resolve_knobs({}))
+				if _plant == "wide":
+					p.erase("snug")
+				for lv in (p.levels as Array).size():
+					n += 1
+					var v: Array = SiteDungeonWalk.lint(SiteDungeonBuilder.build_level(p, lv), p, lv, {}).violations
+					if not v.is_empty():
+						bad.append("%s %d %d L%d %s" % [kind, t, s, lv, str(v).left(160)])
+	_ok("KE6", n > 200 and bad.is_empty(), "%d levels, %d with a fault: %s" % [n, bad.size(), "; ".join(bad.slice(0, 6))])
 
 
 # ------------------------------------------------------------------ a save of the playtest
@@ -119,7 +139,7 @@ func _loaded(shared: Variant, mine: Variant) -> ValleySession:
 func _playtest() -> void:
 	# what that build wrote for a mine half done: a lock opened, a chest emptied, a pack slain; and no word of plans
 	var rec: Dictionary = _records()[1]
-	var was := SiteKept.First.plan(rec, DungeonRoster.resolve_knobs({}))
+	var was := SiteKept.first(rec, DungeonRoster.resolve_knobs({}))
 	var m: Dictionary = was.mission
 	var lock := String((m.locks[0] as Dictionary).id) if not (m.locks as Array).is_empty() else ""
 	var chest := String((m.rewards[0] as Dictionary).room)
@@ -155,11 +175,15 @@ func _playtest() -> void:
 		var c: Vector3i = (old_built.rooms[id] as Dictionary).lo
 		stands += int((built.get("rooms", {}) as Dictionary).has(id) and ((built.rooms as Dictionary)[id] as Dictionary).lo == c)
 	var open_ids: Array = ValleySiteDungeons.open_ids(SiteDungeonSave.of(vs), "kept_1")
-	var packs := (st.get("occupants", []) as Array).filter(func(r: Dictionary) -> bool: return String(r.get("pack_key", "")) == pack)
+	var rows: Array = st.get("occupants", [])
+	var gone := rows.filter(func(r: Dictionary) -> bool: return String(r.get("pack_key", "")) == pack).size()
+	var best: DungeonBestiary = st.get("bestiary", null)
+	var stand := best.occupants.size() if best != null else 0
+	var due := rows.filter(func(r: Dictionary) -> bool: return String(r.get("species", "")) != "").size() - gone
 	var sv := SiteDungeonSave.of(vs)
 	_ok("KE3", node != null and stands == (old_built.rooms as Dictionary).size() and walk.is_empty(), "it mounts; %d of %d rooms stand where they stood; the walk finds %s" % [stands, (old_built.rooms as Dictionary).size(), str(walk)])
-	_ok("KE3", sv.is_lock_open("kept_1", lock) and (sv.site_state("kept_1").rewards_looted as Array).has(chest) and packs.is_empty() and SiteMission.room(p, chest).has("role"),
-		"lock %s is open, the chest of %s empty, the slain not there again (%d); open: %s" % [lock, chest, packs.size(), str(open_ids)])
+	_ok("KE3", sv.is_lock_open("kept_1", lock) and (sv.site_state("kept_1").rewards_looted as Array).has(chest) and gone > 0 and stand == due and SiteMission.room(p, chest).has("role"),
+		"lock %s is open, the chest of %s empty, of the pack of %d that fell nobody stands again (%d stand, %d due); open: %s" % [lock, chest, gone, stand, due, str(open_ids)])
 
 	# saved by this build, and loaded: out of the save itself
 	var vs2 := _again(vs)

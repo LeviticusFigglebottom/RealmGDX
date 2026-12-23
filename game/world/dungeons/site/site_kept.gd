@@ -48,14 +48,22 @@ static func lay(session: Object, roster: Dictionary) -> void:
 		var row: Dictionary = save.kept.get(id, {})
 		var was := unpack(String(row.get("plan", ""))) if row.has("plan") else {}
 		if was.is_empty() and int(row.get("rev", 1)) < REV and recs.has(id):
-			was = First.plan(recs[id], ((plans as Dictionary)[id] as Dictionary).get("knobs", {}))
-			was["size"] = String((plans as Dictionary)[id].get("size", "hold")) if int(was.get("tier", 1)) > 2 else "hold"   # (it knew no dens)
+			was = first(recs[id], ((plans as Dictionary)[id] as Dictionary).get("knobs", {}))
 		if not was.is_empty():
 			base.erase(id)                      # (laid over a plan that is not this place's)
 			(plans as Dictionary)[id] = was
 		(roster.get_or_add("kept", {}) as Dictionary)[id] = true
 		if not row.has("plan"):
 			save.kept[id] = {"rev": int(row.get("rev", 1)) if not was.is_empty() else REV, "plan": pack(was if not was.is_empty() else _bare(roster, id))}
+
+
+## The plan the playtest's planner makes, with the two things today's builder and rules ask of a plan: the name of its size, and
+## that its rooms are narrower than today's (`snug`).
+static func first(rec: Dictionary, knobs: Dictionary) -> Dictionary:
+	var p: Dictionary = First.plan(rec, knobs)
+	p["size"] = "hold" if int(p.tier) <= 2 else ("delve" if int(p.tier) <= 4 else "deep_delve")
+	p["snug"] = true
+	return p
 
 
 static func _bare(roster: Dictionary, id: String) -> Dictionary:
