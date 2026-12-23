@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 07:00 UTC (running: 063217_dungeons test_db_bots, 054125_people test_home_land, 054125_people test_ws3_talk; 19 suites waiting)
+Heartbeat: 2026-12-23 07:02 UTC (running: 063217_dungeons test_db_bots, 054125_people test_home_land, 054125_people test_voice_lines; 20 suites waiting)
 
 ## Now
 | request | branch | commit | state |
@@ -8,8 +8,8 @@ Heartbeat: 2026-12-23 07:00 UTC (running: 063217_dungeons test_db_bots, 054125_p
 | 051757_people | claude/prod-people-2 | ea7fd928 | 6/6 done, 2 red |
 | 035826_dungeons | claude/prod-wide-bodies | 5eed965a | 8/8 done, 1 red |
 | 052011_dungeons | claude/prod-bow-probe | 49da8971 | 4/4 done, 0 red |
-| 053618_one-trial | claude/pc-one-trial | 6578bc11 | 40/40 done, 11 red |
-| 054125_people | claude/people-bearing | 66df3d8f | 3/7 done, 0 red |
+| 053618_one-trial | claude/pc-one-trial | 6578bc11 | 40/42 done, 11 red |
+| 054125_people | claude/people-bearing | 66df3d8f | 4/7 done, 0 red |
 | 053618_one-trial_base | claude/one (feeder claude/cloud-z-one) | ad69750d | 5/5 done, 3 red |
 | 054554_dungeons | claude/prod-wide-bodies | c9b28ceb | 0/12 done, 0 red |
 | 054644_dungeons | claude/prod-moments | 3565a8fc | 4/4 done, 4 red |

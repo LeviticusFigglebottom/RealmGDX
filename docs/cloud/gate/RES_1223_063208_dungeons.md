@@ -3,6 +3,7 @@
 - **1 pass, 0 red, 5 to come**; SCRIPT ERROR lines: 0; leaks at exit: none
 
 Not pass or fail. All BOT_ROW lines stand whole in `RES_1223_063208_dungeons_rows.md`. A part is cut at 100 minutes; the rows it has are handed in.
+The quick first run is done, no SCRIPT ERROR: its rows are in. The four parts follow.
 
 | suite | verdict | s | SCRIPT ERROR |
 |---|---|---|---|

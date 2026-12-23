@@ -3,6 +3,8 @@
 - **6 pass, 5 red, 0 to come**; SCRIPT ERROR lines: 4; leaks at exit: none
 
 crypt: SCRIPT ERROR twice, `append_array` given a Dictionary, at //world/dungeons/site/site_moments.gd:658; MO10 gets -nan from it. Whole outputs below.
+**Plain: catacomb, ruin_hideout, warren, beast_nest, sewer and barrow green; crypt red (the SCRIPT ERROR above); smugglers_cove red: MO7 "loaded while it rose: it stands at 38.8", the same as in 1223_062433.**
+Plants: catacomb deaf caught (MO9), ruin_hideout deaf caught (MO11); crypt stiff says nothing yet, since MO10 is red without it for the SCRIPT ERROR.
 
 | suite | verdict | s | SCRIPT ERROR |
 |---|---|---|---|
