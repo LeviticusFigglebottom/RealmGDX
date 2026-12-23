@@ -21,6 +21,7 @@ extends SceneTree
 ## stuck at a wall or a crowd), "tp" (set down). He is SET DOWN: before the notice board, a stall or the Flagon's door when he
 ## stands more than 45 m off (the walk was done once already), and back in the market at a road walk's end by night when the
 ## hour is past. Every other metre is walked. Cards are answered by their buttons (`pressed`), as a click does.
+## He never goes into the Flagon: he asks for his bed on the step, and speaks to nobody who stands within 5 m of its door.
 ## Real time: about 20 minutes a run; 1.25 s a game minute.
 
 const QP := preload("res://tests/pr/pr_play_hands.gd")
@@ -131,6 +132,10 @@ var _foe := ""
 
 
 func _ears() -> void:
+	if v != null and p.j.get("launcher") != null and p.j.launcher.active_world != v:
+		print("BLIND LOST: he walked into another place (the inn's door) at %s" % p.clock_str())
+		quit(3)
+		return
 	if v == null or not is_instance_valid(v) or v.hud == null or v.player_actor == null or not is_instance_valid(v.player_actor):
 		return
 	while _toast_n < p.toasts.size():
@@ -316,6 +321,8 @@ func talk_round(n: int, max_s: float) -> void:
 			for c: Dictionary in ValleyTalk.of(v)._candidates():
 				if talked.has(c.key) or missed.has(c.key) or (pass_n == 0 and spoke_names.has(c.key)):
 					continue
+				if (c.pos as Vector3).distance_to(FlagonDoor.of(v).entry()["door"]) < 5.0:
+					continue                       # under the inn's door or roof: walking up to him would take us in
 				var d := _far(c.pos)
 				if d < bd:
 					bd = d
@@ -690,12 +697,12 @@ func _boot() -> bool:
 	while not ValleyOrientation.is_asking(v) and Time.get_ticks_msec() - t1 < 60000:
 		await p.frames(1)
 	if ValleyOrientation.is_asking(v):
-		await p.frames(40)
+		await p.idle(2.0)              # he reads it; the card is deaf to a key for its first moments
 		var panel: RoadChoicePanel = ValleyOrientation.of(v)._choice
 		var w: Array = []
 		_texts(panel, w, 40)
 		show("The card on my arrival", w)
-		note("act", "", "I answered: " + panel.buttons[0].get_meta(&"title", "the first answer") if panel.buttons[0].has_meta(&"title") else "I gave the first answer.")
+		note("act", "", "I gave the first answer.")
 		panel.buttons[0].pressed.emit()
 		await p.frames(20)
 	await p.frames(90)
