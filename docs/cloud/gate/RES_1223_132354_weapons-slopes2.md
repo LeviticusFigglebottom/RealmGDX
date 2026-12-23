@@ -91,7 +91,7 @@ The other grounds, run in two halves (local copies of the test with the list spl
 | 719970635 | 2 | tax_notice, works_rampart |
 | 1 | 1 | nothing |
 
-(The first of a half without a number in the list is the rolled one; "ground 1" is the ground from before the natural slopes: nothing floats on it.) The planted row is green in both halves.
+(1933379175 and 719970635 are the rolled ones; "ground 1" is the ground from before the natural slopes: nothing floats on it.) The planted row is green in both halves.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
