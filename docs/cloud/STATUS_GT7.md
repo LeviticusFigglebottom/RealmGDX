@@ -47,3 +47,4 @@
 - heartbeat 2026-12-23 15:30 UTC. 1223_150748_weapons-slopesMD: 1 green, 0 red, 8 to go; 1223_145422_weapons-slopesMB: 3 green, 0 red, 5 to go; 1223_145409_weapons-slopesMA: 4 green, 0 red, 2 to go; z-next4_core: 156 green, 6 red, 265 to go
 - heartbeat 2026-12-23 15:45 UTC. 1223_150748_weapons-slopesMD: 5 green, 2 red, 2 to go; 1223_145422_weapons-slopesMB: 7 green, 0 red, 1 to go; 1223_145409_weapons-slopesMA: 5 green, 0 red, 1 to go; z-next4_core: 156 green, 6 red, 265 to go
 - 2026-12-23 15:48 UTC: prod-slopes-keep: 145409 and 145422 (e8a77e759) 12 of 12 green so far, test_kept_ground and test_home_land among them; 150748 (dc2e9abb1): 6 green, 2 red: no clear ground for the minstrel in land 1515112798 and for the stable in land 987654321.
+- 2026-12-23 15:56 UTC: prod-slopes-keep final: 145409 6 of 6 and 145422 8 of 8 green, 150748 7 of 9 (the minstrel and the stable, see above). The trunk's core goes on, 265 rows to go.
