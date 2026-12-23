@@ -17,3 +17,4 @@
 - heartbeat 2026-12-23 12:34 UTC: running b3.test_walk_smooth ct.BASE_test_s_site_dungeon_reach ct.BASE_test_site_dungeon_plan ct.NEWER_0e2da5ad_test_db_kinds ct.NEWER_0e2da5ad_test_site_dungeon_plan; 44 parts waiting
 - heartbeat 2026-12-23 12:49 UTC: running ct.data_tools ct.test_db_bots n1.moments_ice_cavern n1.moments_mine n1.moments_siege_tunnel; 33 parts waiting
 - heartbeat 2026-12-23 13:06 UTC: running cp.test_living_valley_integrated cp.test_overhaul_p6b_live_combat cp.test_ui_safe_zone cp.test_valley_polish; 50 parts waiting
+- heartbeat 2026-12-23 13:22 UTC: running b3.walk_smooth_hamlet_alone cp.BASE_test_valley_polish hp.test_site_puzzles; 37 parts waiting
