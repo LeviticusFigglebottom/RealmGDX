@@ -11,6 +11,8 @@ extends SceneTree
 ##       what the player did
 ##   C6  the second day: after the tracks with two hides, and home with them; a tent stands that was not there, its man
 ##       is there to talk to and trades at the ring
+##   C6b the theme's own world operation (cave_paint, its code module) made what stands by the totems, and makes it anew by
+##       the player's deed: a clansman may leave a hand on the stone, and it is there afterwards
 ##   C7  quick save, quick load, and Continue from the Title bring all of it back
 ##   C8  the sweep: every text drawn since Begin (prompts, cards, toasts, goal lines, signs, captions, pages) holds no word
 ##       of the default theme (the list is read from the default theme's data), no goal line is cut short; and how many
@@ -170,6 +172,16 @@ func _go() -> void:
 	await d.until(func() -> bool: return bool(d.site("ketu_tent").get("on", false)), 5.0)
 	u.check(_flag("outcasts_home") and bool(d.site("ketu_tent").on) and not bool(d.site("cold_fire").on), "C6: a tent stands in the camp that was not there")
 	await _do("C6", "its man is there to sit down with", "ketu_tent", [])
+	var stone := d.site("hand_stone")
+	u.check((stone.get("ops_run", []) as Array).has("cave_paint") and (d.site("bone_lodge").get("ops_run", []) as Array).has("bone_lodge"), "C6b: the theme's own operations built what stands here", stone.get("ops_run"))
+	await _do("C6b", "a hand is laid on the stone", "hand_stone", ["act:press_hand"])
+	await d.until(func() -> bool: return bool(d.site("hand_stone_yours").get("on", false)), 5.0)
+	u.check(_flag("hand_on_stone") and bool(d.site("hand_stone_yours").on) and not bool(d.site("hand_stone").on)
+		and String(stone.build.voxel_hash) != String(d.site("hand_stone_yours").build.voxel_hash), "C6b: and stays there: the painted stone is another than before")
+	var bare := ThemeOpRegistry.new()
+	bare.register_pack_data_ops(ThemeTown.pack())
+	var plan1 := ThemePlannerCore.plan_building(ThemeTown.pack(), "hand_stone", 1, Vector3i(0, 0, 1), "t")
+	u.check(not bool(ThemePlannerCore.build_structure_in_volume(null, plan1, ThemeTown.pack(), bare, Vector3i.ZERO).get("ok", false)), "planted: without the theme's own module nothing can paint it")
 	await d.go_to("barter_ring")
 	await d.open_here()
 	var ids: Array = d.choice_ids().map(func(i: String) -> String: return i.get_slice(" ", 0))
@@ -213,6 +225,7 @@ func _go() -> void:
 	await d.frames(20)
 	u.check(_same(keep), "C7: F9 brings back goods, what was done and the journal", [keep, _now()])
 	u.check(bool(d.site("ketu_tent").get("on", false)) and bool(d.site("racks_hung").get("on", false)), "C7: and what stands because of it")
+	u.check(bool(d.site("hand_stone_yours").get("on", false)), "C7: the hand too")
 	await d.tap(KEY_F5)
 	await d.frames(30)
 	await d.tap(KEY_ESCAPE)

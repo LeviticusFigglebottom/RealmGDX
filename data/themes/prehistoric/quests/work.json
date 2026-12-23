@@ -361,6 +361,14 @@
    "bark": "Thin broth again."
   },
   {
+   "id": "hand",
+   "when": {
+    "has": ["hand_on_stone"]
+   },
+   "text": "I went by the stone. That is your hand by my sister's. She'd have moved over for you. She never moved over for me.",
+   "bark": "There's a new hand on the stone."
+  },
+  {
    "id": "hung_now",
    "when": {
     "has": ["racks_full"]

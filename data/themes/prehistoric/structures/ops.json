@@ -428,6 +428,18 @@
     {"scatter": [42, 24, 66, 34, 9, 3], "role": "pigment_yellow"}
    ]
   },
+  "hand_slab": {
+   "doc": "A broad low slab of pale rock, smooth in front: the clan's hands are painted on it (cave_paint, prehistoric_ops.gd).",
+   "params": {},
+   "steps": [
+    {"box": [10, 0, 14, 53, 26, 23], "role": "stone_primary"},
+    {"box": [13, 27, 15, 49, 32, 22], "role": "stone_primary"},
+    {"box": [19, 33, 16, 42, 35, 21], "role": "stone_dark"},
+    {"box": [7, 0, 11, 56, 1, 27], "role": "stone_dark"},
+    {"box": [26, 0, 28, 30, 2, 31], "role": "stone_dark"},
+    {"box": [27, 3, 29, 29, 3, 30], "role": "pigment_ochre"}
+   ]
+  },
   "speaking_stone": {
    "doc": "A tall stone everyone can read: hands, beasts and tally strokes in ochre, one over another.",
    "params": {},

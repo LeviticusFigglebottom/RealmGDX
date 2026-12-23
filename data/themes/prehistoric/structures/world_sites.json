@@ -116,6 +116,49 @@
    }
   },
   {
+   "id": "hand_stone",
+   "type": "hand_stone",
+   "offset": [-30.0, -31.0],
+   "use": "look",
+   "uses": ["acts"],
+   "name": "The Stone of Hands",
+   "prompt": "Look at the painted hands",
+   "facing": [0, 0, 1],
+   "spot": [0.0, 2.2],
+   "reach": 2.8,
+   "when": {"not": ["hand_on_stone"]},
+   "says": [
+    {
+     "when": {"has": ["done:bare_racks"]},
+     "text": "Hands, big and small, one over another, and a herd walking above them. Somebody has wetted the ochre in the hollow and set a clean reed beside it. There is one bare place, about as high as your shoulder."
+    }
+   ],
+   "acts": [
+    {
+     "id": "press_hand",
+     "when": {"has": ["done:bare_racks"]},
+     "text": "Lay your hand in the bare place, and blow the colour round it",
+     "hint": "Nobody takes a hand off this stone again.",
+     "flags": ["hand_on_stone"],
+     "line": "The colour is cold on your knuckles. When you take your hand away, it stays."
+    }
+   ],
+   "lines": {"greet": "Hands, big and small, one over another, and a herd walking above them. The ochre in the hollow is dry. This is for people who belong here, and nobody has said that you do."}
+  },
+  {
+   "id": "hand_stone_yours",
+   "type": "hand_stone_yours",
+   "offset": [-30.0, -31.0],
+   "use": "look",
+   "name": "The Stone of Hands",
+   "prompt": "Find your hand among the others",
+   "facing": [0, 0, 1],
+   "spot": [0.0, 2.2],
+   "reach": 2.8,
+   "when": {"has": ["hand_on_stone"]},
+   "lines": {"greet": "There it is, between a child's and one with a finger missing. You try your hand against it. It still fits."}
+  },
+  {
    "id": "pit_dwelling",
    "type": "pit_dwelling",
    "offset": [-6.0, 31.0],
