@@ -905,8 +905,16 @@ func _apply_lighting(hour_f: float) -> void:
 		# Region biome air (only when a snapshot carries it): a floor under the fog's density, tinted to the biome by day.
 		if _biome_fog_dens > 0.0 and not is_sub:
 			fog_on = true
-			fog_dens = maxf(fog_dens, _biome_fog_dens)
-			fog_col = fog_col.lerp(_biome_fog_col, 0.55 * (1.0 - night_t))
+			var day_t := 1.0 - night_t
+			if w_state == "clear" or w_state == "heatwave":
+				# Fair weather is the land's own: how far it lets one see and the colour its distance takes. The sky's blue mixed
+				# into every haze made one cold wall of all countries.
+				fog_dens = lerpf(maxf(fog_dens, _biome_fog_dens), _biome_fog_dens, day_t)
+				fog_col = fog_col.lerp(_biome_fog_col, 0.8 * day_t)
+				fog_aerial = lerpf(fog_aerial, 0.16, day_t)
+			else:
+				fog_dens = maxf(fog_dens, _biome_fog_dens)
+				fog_col = fog_col.lerp(_biome_fog_col, 0.55 * day_t)
 		# Scale fog subtly with visibility_m
 		var vis_scale := clampf(160.0 / float(maxi(18, vis_m)), 0.55, 1.45)
 		if fog_on and w_state != "clear":
