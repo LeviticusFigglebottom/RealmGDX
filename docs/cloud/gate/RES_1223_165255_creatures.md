@@ -1,13 +1,17 @@
-# Result 1223_165255_creatures (part, 10 to come, 17:17 UTC, by GT3)
+# Result 1223_165255_creatures (part, 10 to come, 17:18 UTC, by GT3)
 - branch: claude/prod-roost-beast @ 2a274c785; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_lord_fights is not in the tree at 2a274c78; it lives on claude/prod-lord-probe only.** I run that branch's file (642e7f5a) here as a scratch copy, uncommitted; its row is named .borrowed. If it leans on code of the probe branch that this tree lacks, I say so and give no verdict. The nine others run as asked, and test_big_foe_camera besides (this commit changes it).
 
-0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+**test_big_foe_camera (not asked, but this commit changes it) is red in six BC1 rows, 33 of 39 green: boss_den_mother x1.00 and x1.35 and boss_ember_wyrm x1.35, each in the open and in the hall, always in `rear2`, chest to chest (0.75 m), mostly from side -1 (some 0 and 1) and mostly with the free view.** None of the limbs named in `tells` (fore_l2, fore_r2, head; arm2_l, arm2_r, head) is both unhidden and in the picture at t 0.6 to 1.0. The full lines are below. It is a measure in fixed ticks, so load has no part in it; a second run follows.
+Your tree has the weapons lane's lens as of 2a836f96 (57a9f41a). Two later commits of that lane are not in it: 0f566588 (the lens stands closer behind him) and 07e01744 (breast to breast it slides out while the foe winds up). The rows fail at 0.75 m, which is what 07e01744 is about. Whether they turn green with it is not tested; the old test was green on 07e01744 with the old bodies and without `tells`.
+
+1 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_big_foe_camera | **red** | 66 | 1.9 | 2 |
+| test_lord_bodies | PASS | 48 | 1.9 | 3 |
 
 test_big_foe_camera:
 ```
