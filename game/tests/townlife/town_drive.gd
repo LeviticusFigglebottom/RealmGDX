@@ -201,4 +201,6 @@ func to_dusk() -> bool:
 	if rq.card_open() and rq.choice_ids().has("wait_dusk"):
 		rq._card.choice_selected.emit("wait_dusk")
 		await frames(6)
+	if not ValleyOrientation.may_sleep(v):
+		print("  no wait: refusal '%s', window open %s, card %s %s, %.1f h" % [rq.wait_refusal(), bool(v.call(&"_is_any_modal_open")), rq.card_open(), str(rq.choice_ids()), TownLife.hour_of(v)])
 	return ValleyOrientation.may_sleep(v)
