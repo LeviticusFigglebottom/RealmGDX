@@ -2114,7 +2114,7 @@ static func _furnish_flooded_reliquary(b: _GrammarBuilder, k: _GrammarKit, plan:
 		cx = cx,
 		cz = cz,
 		dais_half = 17 if plan.lairs.is_empty() else 69,      # BarrowHalls: an island to fight on, and ways as wide as any
-		dais_len = 17 if plan.lairs.is_empty() else 104,
+		dais_len = 17 if plan.lairs.is_empty() else 124,      # past the hero's stone (107): a body walks round behind it
 		bridge_half = 7 if plan.lairs.is_empty() else 26,
 		pad = 13 if plan.lairs.is_empty() else 28,
 		way = 9 if plan.lairs.is_empty() else 26,
@@ -2155,7 +2155,9 @@ static func _furnish_flooded_reliquary(b: _GrammarBuilder, k: _GrammarKit, plan:
 			if pc.x > lo.x + 6 and pc.x < hi.x - 6 and pc.y > lo.z + 6 and pc.y < hi.z - 6:
 				b.pillar(pc, pool_lo.y - 1, hi.y, 4, &"cstone", true)
 
-	if along_x:
+	if not plan.lairs.is_empty():
+		BarrowHalls.lay_the_hero(b, k, plan, r, Vector3i(cx, fy, cz), Vector3i(signi(cx - int(pool_rec.cx)), 0, signi(cz - int(pool_rec.cz))))
+	elif along_x:
 		b.box(Vector3i(cx - 5, fy, cz - 7), Vector3i(cx + 6, fy + 4, cz + 8), &"cstone")
 		k.chest(Vector3i(cx - 4, fy + 4, cz + 7), Vector3i(0, 0, -1), Vector3i(1, 0, 0), true)
 		k.candelabra(Vector3i(cx + 7, fy, cz - 7))
@@ -2184,6 +2186,10 @@ static func _furnish_flooded_reliquary(b: _GrammarBuilder, k: _GrammarKit, plan:
 		Vector3i(cx + 4, fy, cz + 12) if along_x else Vector3i(cx + 12, fy, cz + 4),
 		Vector3i(cx + 4, fy, cz - 12) if along_x else Vector3i(cx - 12, fy, cz + 4),
 	]
+	if r.has("bier"):                      # the Hollowbone Barrow: before the bier, looking at him
+		var toward: Vector3i = (r.bier as Dictionary).toward
+		for back: int in [26, 32, 40]:
+			rexp_cands.push_front(Vector3i(cx, fy, cz) - toward * back)
 	plan.hero_room_pos = rexp_cands[0]
 	for ep: Vector3i in rexp_cands:
 		if _clear_of_dark_anchors(plan, ep - Vector3i(5, 0, 5), ep + Vector3i(5, 26, 5), 1) and _is_hero_pos_clear(b, ep):

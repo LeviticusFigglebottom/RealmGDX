@@ -752,9 +752,7 @@ func action_alchemy_brew(recipe_id: String, slot_id: int = -1) -> Dictionary:
 				TORCH_OIL_SIGHTLINE_CAP_MILLI,
 				int(prof["sightline_bonus_milli"]) + TORCH_OIL_SIGHTLINE_STEP_MILLI
 			)
-			cap_txt = "You distil a flask of torch oil. Your light reaches %d%% further in the dark." % [
-				int(prof["sightline_bonus_milli"]) / 10,
-			]
+			cap_txt = "A flask of torch oil, enough for two braziers. The dark stands further off."
 
 		"venom_ward_antidote":
 			_ensure_slot_herb_stock(sid, ["luminous_mycelia", "crimson_bloodcap"])
@@ -770,9 +768,7 @@ func action_alchemy_brew(recipe_id: String, slot_id: int = -1) -> Dictionary:
 			prof["venom_antidotes"] = int(prof["venom_antidotes"]) + 1
 			prof["venom_ward_charges"] = int(prof["venom_ward_charges"]) + 2
 			prof["venom_ward_active"] = true
-			cap_txt = "You brew an antidote against the needle trap's venom. You carry %s." % [
-				VoiceWords.count(int(prof["venom_ward_charges"]), "dose"),
-			]
+			cap_txt = "An antidote. It will stand between you and the venom of a needle trap %d times." % int(prof["venom_ward_charges"])
 
 		"ironbark_tincture":
 			_ensure_slot_herb_stock(sid, ["frostleaf", "bog_willow_bark"])
@@ -790,9 +786,7 @@ func action_alchemy_brew(recipe_id: String, slot_id: int = -1) -> Dictionary:
 			prof["ironbark_poise_bonus_milli"] = IRONBARK_POISE_BONUS_MILLI
 			prof["ironbark_duel_beats_remaining"] = IRONBARK_DUEL_BEATS
 			warden_poise_synced = _sync_ironbark_poise_to_warden(sid)
-			cap_txt = "You mix an ironbark tincture. It will steady you against the Warden for %s." % [
-				VoiceWords.count(IRONBARK_DUEL_BEATS, "blow"),
-			]
+			cap_txt = "A tincture of ironbark. You stand firmer; it will last %d of the Warden's blows." % IRONBARK_DUEL_BEATS
 
 	var item_hex := DeterministicRng.to_hex64(item_id)
 	var minted: Array = prof["minted_alchemy_items"] as Array
@@ -907,10 +901,7 @@ func action_font_drink_spring(slot_id: int = -1) -> Dictionary:
 	_station_stats["total_spring_drinks"] = int(_station_stats["total_spring_drinks"]) + 1
 	_font_pulse_timer = 1.2
 
-	var cap_txt := "You drink from the spring. Your health goes from %d to %d, and your wind from %d to %d." % [
-		hp_before / 1000, hp_after / 1000,
-		stam_before / 1000, stam_after / 1000,
-	]
+	var cap_txt := "The spring is cold and clean. Your wounds close, and your breath comes back." if hp_after > hp_before else ("The spring is cold and clean. Your breath comes back." if stam_after > stam_before else "The spring is cold and clean. You wanted for nothing.")
 	prof["last_receipt_text"] = cap_txt
 	var fpos: Vector3 = _station_positions["sanctified_font"]
 	var au := _play_3d_cue(&"spell_sanctity_cast", fpos + Vector3(0.0, 1.0, 0.0), sid, cap_txt, "Sanctified Font")
@@ -948,7 +939,7 @@ func action_font_anoint_blade(slot_id: int = -1) -> Dictionary:
 	_station_stats["total_blade_anointings"] = int(_station_stats["total_blade_anointings"]) + 1
 	_font_pulse_timer = 1.4
 
-	var cap_txt := "You dip your blade in the blessed water. Its edge bites deeper for the next five blows."
+	var cap_txt := "You wet the blade at the spring. Its next five blows will bite deeper."
 	prof["last_receipt_text"] = cap_txt
 	var fpos: Vector3 = _station_positions["sanctified_font"]
 	var au := _play_3d_cue(&"spell_sanctity_impact", fpos + Vector3(0.0, 1.0, 0.0), sid, cap_txt, "Sanctified Font")
@@ -995,9 +986,7 @@ func action_font_offer_silver_coin(slot_id: int = -1) -> Dictionary:
 	_font_pulse_timer = 1.6
 
 	var tier_label := BLESSING_TIER_NAMES[tier]
-	var cap_txt := "You drop %s into the spring, and the saints grant you the %s. You have %s left for offerings." % [
-		VoiceWords.money(SILVER_OFFERING_PENCE), tier_label.get_slice(" (", 0), VoiceWords.money(int(prof["silver_purse_pence"]))
-	]
+	var cap_txt := "You drop %s into the spring. %s is on you." % [VoiceWords.money(SILVER_OFFERING_PENCE), tier_label.get_slice(" (", 0)]
 	prof["last_receipt_text"] = cap_txt
 	var au := _play_ui_cue(&"ui_coin_clink", sid, cap_txt, "Sanctified Font")
 	_sync_all_3d_visuals()
@@ -1059,19 +1048,13 @@ func action_decipher_tablet(tablet_id: String, slot_id: int = -1) -> Dictionary:
 			"lore_insight_bonus_milli": 150,
 		}
 
-	var cap_txt := "You read tablet %s: %s (%d of %d)%s" % [
-		String(spec["numeral"]),
-		String(spec["title"]),
-		disc.size(),
-		TABLET_ORDER.size(),
-		". You have read them all, and the vault will remember it" if scholar_just_awarded else "",
-	]
+	var cap_txt := "You make out the tablet: %s.%s" % [String(spec["title"]), " That was the last of the %d." % TABLET_ORDER.size() if scholar_just_awarded else ""]
 	prof["last_receipt_text"] = cap_txt
 
 	var lpos: Vector3 = _station_positions["crypt_lectern"]
 	var au := _play_3d_cue(&"page_turn", lpos + Vector3(0.0, 1.1, 0.0), sid, cap_txt, "Crypt Lore Lectern")
 	if scholar_just_awarded:
-		_play_ui_cue(&"ui_level_unlock", sid, "You have read all four tablets in the vault.", "Crypt Lore Lectern")
+		_play_ui_cue(&"ui_level_unlock", sid, "All the tablets are read, and you know this place as its builders did.", "Crypt Lore Lectern")
 
 	_sync_all_3d_visuals()
 	_refresh_overlay_ui()
