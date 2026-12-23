@@ -1,10 +1,11 @@
-# Result 1223_071447_dungeons (part, 7 to come, 10:15 UTC, by GT8)
+# Result 1223_071447_dungeons (part, 6 to come, 10:18 UTC, by GT8)
 - branch: claude/prod-moments-one@92923f95; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | moments_sewer | 0 | 226 | 0 | 0 |
 | test_shipped_cache | 0 | 41 | 0 | 0 |
+| test_valley_site_dungeon_mount | 0 | 262 | 0 | 3 |
 
 **moments_sewer** (rc=0, 226 s)
 ```
@@ -14,6 +15,11 @@ SUMMARY test_site_moments: 4 passed, 0 failed
 **test_shipped_cache** (rc=0, 41 s)
 ```
 PROD_PERF_SHIPPED_CACHE_SUMMARY: passed=6 failed=0 total=6
+```
+
+**test_valley_site_dungeon_mount** (rc=0, 262 s)
+```
+SUMMARY: 21/21 PASS, 0 FAIL
 ```
 
 ## Earlier session (07:35 UTC, 8 parts and the lints)
