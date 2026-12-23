@@ -131,21 +131,23 @@ func _cell(w: Vector3) -> Vector3i:
 
 ## The way over `floor_c` from here to within `near_m` of the world point `to`: waypoints in the world, [] when none.
 func way(floor_c: Dictionary, to: Vector3, near_m := 0.6) -> Array[Vector3]:
-	var out: Array[Vector3] = []
+	return _back(spread(floor_c, to, near_m), to, near_m)
+
+
+## Every cell on foot from here, each with the one before it ({} when he stands on none). `to`: stops once near it.
+func spread(floor_c: Dictionary, to := Vector3.INF, near_m := 0.6) -> Dictionary:
 	var start := _nearest_cell(floor_c, _cell(here()), 14)
 	if start.x < 0:
-		return out
-	var goal := _cell(to)
+		return {}
+	var goal := _cell(to) if to.is_finite() else Vector3i(1 << 20, 0, 0)
+	var r2 := (near_m * 16.0) * (near_m * 16.0)
 	var par := {start: start}
 	var q: Array[Vector3i] = [start]
 	var h := 0
-	var got := Vector3i(-1, -1, -1)
-	var r2 := (near_m * 16.0) * (near_m * 16.0)
 	while h < q.size():
 		var c := q[h]
 		h += 1
 		if Vector2(c.x - goal.x, c.z - goal.z).length_squared() <= r2 and absi(c.y - goal.y) <= 12:
-			got = c
 			break
 		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
 			for dy: int in [0, 1, -1, 2, -2, 3, -3, 4, -4, -5, -6]:
@@ -155,10 +157,30 @@ func way(floor_c: Dictionary, to: Vector3, near_m := 0.6) -> Array[Vector3]:
 						par[n] = c
 						q.append(n)
 					break
+	return par
+
+
+func _back(par: Dictionary, to: Vector3, near_m: float) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var goal := _cell(to)
+	var rad := int(ceilf(near_m * 16.0))
+	var got := Vector3i(-1, -1, -1)
+	var bd := INF
+	for dz in range(-rad, rad + 1):
+		for dx in range(-rad, rad + 1):
+			var d := float(dx * dx + dz * dz)
+			if d > float(rad * rad) or d >= bd:
+				continue
+			for dy in range(-12, 13):
+				var n := goal + Vector3i(dx, dy, dz)
+				if par.has(n):
+					bd = d
+					got = n
+					break
 	if got.x < 0:
 		return out
 	var cells: Array[Vector3i] = [got]
-	while cells[-1] != start:
+	while par[cells[-1]] != cells[-1]:
 		cells.append(par[cells[-1]])
 	cells.reverse()
 	for i in range(0, cells.size(), 5):
@@ -260,12 +282,13 @@ func _one_step(want: int, room: String, done: Dictionary, stop := Callable()) ->
 	var st := sd().state(slot)
 	var built: Dictionary = st.built
 	var f := floor_now()
+	var on_foot := spread(f)
 	if want >= 0:
 		for id: String in built.get("link_points", {}):
 			var t := sd().link_target(slot, id)
 			if t.is_empty() or (int(t.level) > int(st.level)) != (want > int(st.level)) or done.has("link:%d:%s" % [int(st.level), id]):
 				continue
-			var pts := way(f, sd()._stand_world(slot, built.link_points[id] as Vector3i))
+			var pts := _back(on_foot, sd()._stand_world(slot, built.link_points[id] as Vector3i), 1.2)
 			if pts.is_empty():
 				continue
 			print("INFO level %d: to the stair %s, %.0f m on foot" % [int(st.level) + 1, id, _length(pts)])
@@ -280,7 +303,7 @@ func _one_step(want: int, room: String, done: Dictionary, stop := Callable()) ->
 				how.stairs += 1
 			return true
 	elif room != "":
-		var pts := way(f, sd()._stand_world(slot, (built.rooms[room] as Dictionary).centre as Vector3i), 2.5)
+		var pts := _back(on_foot, sd()._stand_world(slot, (built.rooms[room] as Dictionary).centre as Vector3i), 2.5)
 		if not pts.is_empty():
 			print("INFO level %d: to the room %s, %.0f m on foot" % [int(st.level) + 1, room, _length(pts)])
 			await along(pts, stop)
@@ -292,7 +315,7 @@ func _one_step(want: int, room: String, done: Dictionary, stop := Callable()) ->
 	for id: String in mps:
 		if not id.split(":")[0] in ["key", "lock", "secret", "oneway"] or int(done.get("%d:%s" % [int(st.level), id], 0)) >= (3 if id.begins_with("lock") or id.begins_with("oneway") else 1):
 			continue
-		var pts := way(f, sd()._stand_world(slot, (mps[id] as Dictionary).pos as Vector3i), 1.4)
+		var pts := _back(on_foot, sd()._stand_world(slot, (mps[id] as Dictionary).pos as Vector3i), 1.4)
 		if not pts.is_empty() and (best.is_empty() or _length(pts) < _length(best)):
 			best = pts
 			best_id = id
