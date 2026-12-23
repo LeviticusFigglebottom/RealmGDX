@@ -85,14 +85,15 @@ static func biome_family(biome: String) -> String:
 	return String(_family_cache[biome])
 
 
-const TRIES := 10           # drawings of one site before the best of them is taken as it is
+const TRIES := 16           # drawings of one site before the best of them is taken as it is;
+const TRIES_SMALL := 36     # more for a small one: it has fewer rooms to lay a second way through, and a drawing costs little
 
 ## Plans one site, and draws its rooms again until it stands on the floor of content (SiteContent: what is hidden, the finds, a
 ## choice of way). Kind, people, history and size stay the same from one drawing to the next.
 static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}, theme: Dictionary = {}) -> Dictionary:
 	var best := {}
 	var least := 1 << 20
-	for t in TRIES:
+	for t in (TRIES_SMALL if int(record.get("tier", 1)) <= 2 else TRIES):
 		var p := _draw(record, knobs, p_rules, theme, t)
 		if String(p.get("preset", "")) != "" or (p.get("levels", []) as Array).is_empty():
 			return p
