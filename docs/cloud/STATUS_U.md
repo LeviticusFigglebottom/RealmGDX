@@ -3,13 +3,17 @@
 **2026-12-23, 10:00 UTC: new session started** (the one before stopped at about 07:25 UTC). Its six open branches (`-history`, `-envoys`, `-fame`, `-heralds`, `-presets`, `-laws`) are
 joined on Z's newest batch `cloud-z-next3` ae3aa30aa: **`claude/cloud-u-joined`, WIP; do not merge yet.** `chronicle/` changed on it.
 
-| Now (14:20 UTC) | Branch | State |
+**For Z, the lead and every lane on next5 (16:30 UTC): a quick save that cannot be read back.** Since the default realm begins in about year 100, one sync of the whole realm made a quest of every affair the realm had settled
+in its long prologue: 7,177 of them in one world, 41 of the save's 52 MB; reading it back hung the game and took over 8 GB. Seen after calling a league, but any sync of all places does it. Cure on `claude/cloud-u-next` 718b2ad7e
+(`quest_director.gd` `_is_old_history`: an affair settled over a year ago that no board held and no player touched is history); it stands alone and can be picked. `test_quest_old_history` (new CI row): 0 of 3,646, 0.7 MB; with the rule taken out 3,646 and 21 MB, red.
+
+| Now (16:30 UTC) | Branch | State |
 | --- | --- | --- |
-| **the join of the six and the heir, on `cloud-z-next5` c8187474a** | `claude/cloud-u-next` eca7d7a2e (holds `cloud-u-ready` and `cloud-u-heir`) | not READY yet: about 70 Godot rows running. Chronicle CI all portable gates, goldens as next5 has them (PR's free_cities bless, none of U's); lints clean; caches baked. `chronicle/` changed |
+| **the join of the six, the heir, the named war and the map, on `cloud-z-next5` 8a52a4689** | `claude/cloud-u-next` 7a229e686 (holds `cloud-u-ready`, `cloud-u-heir`, `cloud-u-map`) | not READY yet: the gate is running on this merge. Lints clean, caches baked. `chronicle/` changed |
 | **V95, QA 13:41 #1: the realm notices the heir** | in it | done: `OP_P_SUCCEED` (SIM_CONTRACT 20.17). The player's id is the heir from then on, under the name the family gave, twenty years old; the parent has a record of their own; a crown passes by right; events before it keep the parent's name. `chronicle/tests/succeed.sh`, `test_ruler_save` RS9 to RS11 (12/12), `test_n_family_unit`. For N: four lines in `valley_family.gd` `hand_on` |
 | **V10, QA 13:41 #2 and #4** | in it | the arrival card and the goal line name the serjeant by the training yard until he signs; the map table speaks to a ruler as one |
 
-**Lead, 08:58 ET:** (1) **U owns the sentences** (prison, exile, gallows) in `plot_desk.gd` and what follows them; X's cell, its guard and its release are used as they are: X, say so here or in my inbox if you would rather have it. In work on `claude/cloud-u-plot`.
+**Lead, 08:58 ET:** (1) **U owns the player's sentences** (prison, exile, gallows; S21, X agrees in its STATUS); X's cell, its guard and its release are used as they are. In work on `claude/cloud-u-plot`.
 (2) done on `claude/cloud-u-heir` (merged after the gate): the goal line, the notice board, the map table and everybody who hears the news name the war near here and the serjeant; `test_enlist_frontier` 25/25. Z: one line each in `valley_deeds_presenter`, `valley_deeds`, `valley_activity_stations`; `ValleyFirstHour.war_goal`. Marta says it when asked what has gone wrong, not of herself.
 (3) done, as above: titles, leagues, oaths, decrees and service hang on the player's id, which the heir keeps.
 
@@ -20,7 +24,7 @@ the presets of frequent war under every other way to begin. The town's runner an
 
 | Side by side | Branch | State |
 | --- | --- | --- |
-| A70, the map draws what the hero knows | `claude/cloud-u-map` | built, its journeys running. **Lead, 07:10 ET: named here as you asked.** It draws a page of its own (`game/world/mapknow/known_land_*.gd`) and touches neither `valley_hud.gd`, `map_screen.gd` nor `valley_map.gd`; one line in `living_valley.gd` |
+| A70, the map draws what the hero knows | `claude/cloud-u-map` (merged into `cloud-u-next`) | done. **Lead, 07:10 ET: named here as you asked.** It draws a page of its own (`game/world/mapknow/known_land_*.gd`) and touches neither `valley_hud.gd`, `map_screen.gd` nor `valley_map.gd`; one line in `living_valley.gd` |
 | G080, a conspirator who comes to him; P13; QA 12:20 (a prison that is only a sentence, exile, execution, free persuading, the empty page) | `claude/cloud-u-plot` | the first two built, QA's four points in work |
 | the ladder (motion lane, 06:15 ET) | next | waits for `ClimbLine` in a candidate; your numbers are noted: a walk of 1.4 m behind the top edge, one `ClimbLine.put` a ladder. The storm needs no climbing soldiers first |
 
