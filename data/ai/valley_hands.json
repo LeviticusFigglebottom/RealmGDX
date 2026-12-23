@@ -337,7 +337,7 @@
     "pay_hint_due": "A week's work, and what was laid out for seed and fodder",
     "pay_hint_early": "Up to today; it need not wait for the seventh day",
     "paid": "You count {owed} into {first}'s palm.",
-    "bonus": "Give {first} something over ({cp})",
+    "bonus": "Give {first} something over ({sum})",
     "bonus_hint": "Once a week. It is remembered.",
     "bonus_done": "{first} turns the coins over. \"That is handsome, master.\"",
     "praise": "Tell {first} it is good work",
@@ -349,7 +349,7 @@
     "keep_in_done": "\"I will not say no to that,\" says {first}, and puts the tools away.",
     "send_out": "Tell {first} to go out to work again",
     "send_out_done": "{first} looks at the road, and picks up the tools.",
-    "tend": "Send Matron Edyth to {first} ({cp})",
+    "tend": "Send Matron Edyth to {first} ({sum})",
     "tend_hint": "The wound heals in half the time",
     "tend_done": "The matron is with {first} within the hour. The wound will heal in half the time.",
     "keep_wage": "Tell {first} the wage runs on",
@@ -361,7 +361,7 @@
     "count_short": "The count is out by {n}. {first} looks at the wall.",
     "pass": "Say you may have miscounted, and look {first} in the eye",
     "pass_done": "{first} goes white, then red. \"It will not happen again.\"",
-    "dock": "Take it out of the wage ({cp})",
+    "dock": "Take it out of the wage ({sum})",
     "dock_done": "\"Have it your way,\" says {first}. The hoe goes down rather hard.",
     "send_off": "Send {first} away",
     "send_off_hint": "The wage up to today is paid ({owed})",
@@ -383,6 +383,9 @@
     "count_till": "Go over the till with {first}",
     "fact_work": "At work",
     "news_outlaws": "Men from the crag were seen looking over the fields. {name} asks whether to go out tomorrow.",
-    "news_safe": "The danger is past. {name} goes back to work."
+    "news_safe": "The danger is past. {name} goes back to work.",
+    "fact_brought": "Since the last wage",
+    "brought_land": "{n|measure} brought in",
+    "brought_stall": "{n|measure} on the counter"
   }
 }

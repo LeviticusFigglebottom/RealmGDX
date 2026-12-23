@@ -165,6 +165,9 @@ func _run() -> void:
 	for ev: String in ["due", "late", "warn", "well", "left", "left_unpaid", "cousin", "tell"]:
 		if not words.has("news_" + ev):
 			missing.append("news_" + ev)
+	for b2: String in ["brought_land", "brought_stall", "fact_land", "fact_stall", "hire_land", "hire_stall"]:
+		if not words.has(b2):
+			missing.append(b2)
 	for t: String in need.keys() + ["short", "stock"]:
 		if not words.has("did_" + t):
 			missing.append("did_" + t)
