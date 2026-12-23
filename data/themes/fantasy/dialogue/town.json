@@ -953,6 +953,9 @@
     "t": "The Lord has blessed this valley.",
     "tags": [
      "pious"
+    ],
+    "when": [
+     "!world.dread"
     ]
    },
    {
