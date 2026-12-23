@@ -210,9 +210,9 @@ func _story() -> void:
 	var named := ""
 	for _d in 45:
 		var m := posmod(ValleyOrientation.visible_minute(v), 1440)
+		we.last_word = ""              # before the clock moves: its own tick may tell the feast while the frames pass
 		ValleyOrientation.pass_minutes(v, posmod(12 * 60 - m, 1440) if m != 12 * 60 else 1440)
 		await _frames(3)
-		we.last_word = ""
 		named = ValleyWeSeasons.feast(v)
 		if named != "":
 			break
