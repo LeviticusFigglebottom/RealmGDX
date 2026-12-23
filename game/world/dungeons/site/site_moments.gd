@@ -61,6 +61,8 @@ static func lay(built: Dictionary, plan: Dictionary, level: int, tags: Array) ->
 		"dark", "kindle": _lamps(built, rm, m, tags)
 		"watchers": _figures(built, plan, level, rm, m)
 		"call": _boards(built, plan, level, rm, m)
+		"machine": _orrery(built, plan, level, rm, m)
+		"crack": _cracks(built, rm, m)
 	if not bool(m.get("ok", false)):
 		return {}
 	built["moment"] = m
@@ -330,6 +332,11 @@ static func _in_use(built: Dictionary, plan: Dictionary, level: int, lo: Vector3
 	for st: Dictionary in built.get("stair_links", []):
 		at.append((st.foot as Vector3i) - o)
 		at.append((st.top as Vector3i) - o)
+		if st.has("lo") and st.has("hi"):                 # its whole flight, not its two ends only
+			var sl := (st.lo as Vector3i) - o
+			var sh := (st.hi as Vector3i) - o
+			if sl.x < hi.x + 4 and sh.x > lo.x - 4 and sl.z < hi.z + 4 and sh.z > lo.z - 4 and sl.y < hi.y and sh.y > lo.y:
+				return true
 	for p: Vector3i in at:
 		if p.x >= lo.x - 10 and p.x < hi.x + 10 and p.z >= lo.z - 10 and p.z < hi.z + 10 and p.y >= lo.y - 4 and p.y < hi.y + 8:
 			return true
@@ -338,7 +345,7 @@ static func _in_use(built: Dictionary, plan: Dictionary, level: int, lo: Vector3
 
 ## The middle nearest to the room's own where a piece of half size `half` fits: `rim` voxels from the walls, on the room's
 ## own floor, with nothing in use on it; (-1, -1) none.
-static func _place(built: Dictionary, plan: Dictionary, level: int, lo: Vector3i, hi: Vector3i, fy: int, half: Vector2i, rim := 24) -> Vector2i:
+static func _place(built: Dictionary, plan: Dictionary, level: int, lo: Vector3i, hi: Vector3i, fy: int, half: Vector2i, rim := 24, tall := 36) -> Vector2i:
 	var c := Vector2i(floori((lo.x + hi.x) * 0.5), floori((lo.z + hi.z) * 0.5))
 	var tries: Array[Vector2i] = []
 	for dx in range(-9, 10):
@@ -351,7 +358,8 @@ static func _place(built: Dictionary, plan: Dictionary, level: int, lo: Vector3i
 		var db := (b - c).length_squared()
 		return da < db if da != db else (a.x < b.x if a.x != b.x else a.y < b.y))
 	for q2: Vector2i in tries:
-		if _on_floor(built.volume, q2, fy, half, rim) and not _in_use(built, plan, level, Vector3i(q2.x - half.x, fy, q2.y - half.y), Vector3i(q2.x + half.x, fy + 30, q2.y + half.y)):
+		if _on_floor(built.volume, q2, fy, half, rim) and not _in_use(built, plan, level, Vector3i(q2.x - half.x, fy, q2.y - half.y), Vector3i(q2.x + half.x, fy + tall, q2.y + half.y)) \
+				and (tall <= 36 or _open_above(built.volume, q2, fy, half, mini(fy + tall, hi.y))):
 			return q2
 	return Vector2i(-1, -1)
 
@@ -370,6 +378,20 @@ static func _on_floor(vol: VoxelVolume, c: Vector2i, fy: int, half: Vector2i, ri
 				floor_here = floor_here or vol.get_voxel(x, y, z) != 0
 			if not floor_here or vol.get_voxel(x, fy + 26, z) != 0:
 				bad += 1
+	return bad * 12 <= all
+
+
+## Nothing that bears a foot (a gallery, a bridge) hangs over the box below `top`; a post does not count.
+static func _open_above(vol: VoxelVolume, c: Vector2i, fy: int, half: Vector2i, top: int) -> bool:
+	var bad := 0
+	var all := 0
+	for x in range(c.x - half.x, c.x + half.x + 1, 4):
+		for z in range(c.y - half.y, c.y + half.y + 1, 4):
+			all += 1
+			for y in range(fy + 20, top):
+				if vol.get_voxel(x, y, z) != 0:
+					bad += 1
+					break
 	return bad * 12 <= all
 
 
@@ -859,6 +881,131 @@ static func _trestle(pal: VoxelPalette, sz: Vector3i) -> VoxelVolume:
 				if leg or (y == sz.y - 2 and rail):
 					v.set_voxel(x, y, z, int(beam[0]))
 	return v
+
+
+# ------------------------------------------------------------------ the machine
+
+## A great clockwork of rings on a railed plinth; `secret`: the hidden way of this level that its turning opens, "" none.
+static func _orrery(built: Dictionary, plan: Dictionary, level: int, rm: Dictionary, m: Dictionary) -> void:
+	var o: Vector3i = built.get("origin", Vector3i.ZERO)
+	var lo: Vector3i = (rm.lo as Vector3i) - o
+	var hi: Vector3i = (rm.hi as Vector3i) - o
+	var fy := int(rm.floor_y) - o.y
+	var c := _place(built, plan, level, lo, hi, fy, Vector2i(21, 21), 24, 48)
+	if c.x < 0:
+		return
+	var vol: VoxelVolume = built.volume
+	var pal: VoxelPalette = built.pal
+	var stone: Array = pal.groups[&"dflag"]
+	var brass: Array = pal.groups[&"brass"]              # theme-lint: ok (VoxelPalette group id)
+	var top := hi.y
+	_clear(built, Vector3i(c.x - 21, fy, c.y - 21), Vector3i(c.x + 21, fy + 44, c.y + 21), fy + 44)
+	var ghost: Array[Vector3i] = []
+	for x in range(-19, 20):
+		for z in range(-19, 20):
+			var r := Vector2(x, z).length()
+			if r > 18.5:
+				continue
+			for y in range(fy, fy + 14):
+				var h := y - fy
+				var rim := r > 17.0
+				var id := 0
+				if h < 3:
+					id = int(brass[0]) if rim and h == 2 else int(stone[posmod(floori(r / 5.0) + floori(atan2(float(z), float(x)) * 3.0), stone.size())])
+				elif r < 2.6 or rim and (h == 12 or posmod(roundi(atan2(float(z), float(x)) * 18.0 / PI), 3) == 0):
+					id = int(brass[posmod(h, brass.size())])
+				if id != 0:
+					vol.set_voxel(c.x + x, y, c.y + z, id)
+				elif vol.get_voxel(c.x + x, y, c.y + z) == 0:
+					vol.set_voxel(c.x + x, y, c.y + z, int(stone[0]))
+					ghost.append(Vector3i(c.x + x, y, c.y + z))
+	for y2 in range(fy + 14, fy + 26):
+		for q in 4:
+			vol.set_voxel(c.x + (q & 1), y2, c.y + (q >> 1), int(brass[0]))
+	m["ghost"] = ghost
+	m["hub"] = Vector3(c.x + 0.5, mini(fy + 28, top - 8), c.y + 0.5)
+	m["rings"] = [
+		{vol = _ring(pal, 16, 3), tilt = Vector3(0.38, 0.0, 0.0), rate = 0.35},
+		{vol = _ring(pal, 12, 2), tilt = Vector3(0.0, 0.0, -0.55), rate = -0.6},
+		{vol = _ring(pal, 7, 2), tilt = Vector3(-0.3, 0.0, 0.7), rate = 1.1}]
+	var ids: Array[String] = []
+	for id2: String in built.get("mission_points", {}):
+		if id2.begins_with("secret:"):
+			ids.append(id2.trim_prefix("secret:"))
+	ids.sort()
+	m["secret"] = ids[0] if not ids.is_empty() else ""
+	m["lo"] = Vector3i(c.x - 21, fy, c.y - 21)
+	m["hi"] = Vector3i(c.x + 21, fy + 44, c.y + 21)
+	_name_piece(built, String(m.room), Vector3i(c.x, fy, c.y + 24))
+	m["ok"] = true
+
+
+## A ring lying flat, `r` voxels wide from its middle, a globe of `globe` on it and marks round it.
+static func _ring(pal: VoxelPalette, r: int, globe: int) -> VoxelVolume:
+	var v := VoxelVolume.new()
+	var n := (r + globe) * 2 + 3
+	var mid := r + globe + 1
+	v.create(Vector3i(n, globe * 2 + 3, n))
+	pal.apply_to(v)
+	var brass: Array = pal.groups[&"brass"]              # theme-lint: ok (VoxelPalette group id)
+	var gold: Array = pal.groups[&"gold"]                # theme-lint: ok (VoxelPalette group id)
+	for x in n:
+		for z in n:
+			var d := Vector2(x - mid, z - mid).length()
+			if absf(d - r) <= 0.8:
+				var mark := posmod(roundi(atan2(float(z - mid), float(x - mid)) * 24.0 / PI), 4) == 0
+				v.set_voxel(x, globe + 1, z, int(gold[0]) if mark else int(brass[posmod(x + z, brass.size())]))
+				if mark:
+					v.set_voxel(x, globe + 2, z, int(brass[0]))
+			for y in globe * 2 + 3:
+				if Vector3(x - mid - r, y - globe - 1, z - mid).length() <= globe + 0.3:
+					v.set_voxel(x, y, z, int(gold[posmod(y, gold.size())]))
+	return v
+
+
+# ------------------------------------------------------------------ the floor that opens
+
+## From the middle of the room a jagged line to every way in: `cracks` [{cells: columns in order, y of the floor's top}].
+static func _cracks(built: Dictionary, rm: Dictionary, m: Dictionary) -> void:
+	var o: Vector3i = built.get("origin", Vector3i.ZERO)
+	var lo: Vector3i = (rm.lo as Vector3i) - o
+	var hi: Vector3i = (rm.hi as Vector3i) - o
+	var fy := int(rm.floor_y) - o.y
+	var vol: VoxelVolume = built.volume
+	var row: Dictionary = m.row
+	var pal: VoxelPalette = built.pal
+	pal.register_group(&"moment_deep", row.get("deep", []), 0.0, row.has("light"))
+	pal.register_group(&"moment_edge", row.get("edge", []))
+	pal.apply_to(vol)
+	var cracks: Array = []
+	var from := Vector2((lo.x + hi.x) * 0.5, (lo.z + hi.z) * 0.5)
+	for e: Variant in rm.exits:
+		var d := (e as Vector3i) - o
+		var to := Vector2(d.x, d.z)
+		var far := from.distance_to(to)
+		var along := (to - from).normalized()
+		var side := Vector2(-along.y, along.x)
+		var cells: Array[Vector3i] = []
+		for i in maxi(0, int(far) - 14):
+			var bend := (VoxelVolume.value_noise(i / 13.0, float(cracks.size()) * 7.0, 21) - 0.5) * 22.0 + (VoxelVolume.value_noise(i / 4.0, 3.0, 22) - 0.5) * 6.0
+			var p := from + along * i + side * bend * smoothstep(0.0, 20.0, float(i)) * smoothstep(0.0, 20.0, far - i)
+			var y := _floor_at(vol, int(p.x), int(p.y), fy)
+			if y >= 0:
+				cells.append(Vector3i(int(p.x), y, int(p.y)))
+		if cells.size() >= 40:
+			cracks.append({cells = cells, at = d})
+	m["cracks"] = cracks
+	m["lo"] = Vector3i(int(from.x) - 6, fy, int(from.y) - 6)
+	m["hi"] = Vector3i(int(from.x) + 6, fy + 20, int(from.y) + 6)
+	m["ok"] = not cracks.is_empty()
+
+
+## The first air over the floor at this column near `fy`; -1 where there is none (water, a pit, a wall).
+static func _floor_at(vol: VoxelVolume, x: int, z: int, fy: int) -> int:
+	for y in range(fy + 10, fy - 10, -1):
+		if y > 0 and vol.get_voxel(x, y, z) == 0 and vol.get_voxel(x, y - 1, z) != 0:
+			return y if vol.get_voxel(x, y + 12, z) == 0 else -1
+	return -1
 
 
 ## After the walk and the occupants' places are known, before anything is meshed: a hull is drawn and stood on by itself, its
