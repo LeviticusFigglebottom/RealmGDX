@@ -40,7 +40,7 @@ func _go() -> void:
 			seeds[0][1] = Array(a.trim_prefix("want=").split(","))
 	PleaBook.planted_nobody = "planted" in args
 	var kind := await _play(int(seeds[0][0]), seeds[0][1])
-	_ok("PP6", kind in _kinds() or args.size() > 0, "another kind than the other play's", kind)
+	_ok("PP6", kind in PleaBook.thought_up() or args.size() > 0, "it is one of the kinds the town can ask (which one is the world's: every kind is ended in test_pleas_live)", kind)
 	print("PLEAS PLAY: %d/%d passed" % [_checks - _failed, _checks])
 	quit(_failed)
 
@@ -52,10 +52,6 @@ func _which() -> int:
 ## He saves when he has spoken with the first of them.
 func _save_from() -> int:
 	return 1
-
-
-func _kinds() -> Array:
-	return ["missing_person"]
 
 
 func _status(qid: String) -> String:
