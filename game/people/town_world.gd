@@ -7,7 +7,7 @@ extends RefCounted
 ## settlement_info, where DialogueContext.world already reads them, and adds `world`, the few facts a line may ask for:
 ##
 ##   rule     none | colony | free_city | council | theocracy | chiefdom | vast (one realm holds half the towns or more)
-##            | feuding (FEUDING or more realms) | crown
+##            | feuding (FEUDING or more, none large) | crown
 ##   realms   how many realms stand      share   the part of the held towns this town's realm holds (0..1)
 ##   wars     how many wars the town's realm is in
 ##   wild     0..4, monsters.pressure    undead, bandits, cults, guilds   0..3 (off, few, normal, many)
@@ -17,9 +17,12 @@ extends RefCounted
 ## A law is named only when the world keeps it (policies: conscription, tolls, magic_ban). Pure reads; no draws.
 
 const JK := preload("res://core/journey_knobs.gd")
-const FEUDING := 7
+## This many realms and none of them near the size to end it (FEUD_SHARE of the held towns): a land of feuding lords.
+const FEUDING := 5
+const FEUD_SHARE := 0.35
 const VAST_SHARE := 0.5
 const LEVELS := {"off": 0, "none": 0, "few": 1, "rare": 1, "low": 1, "normal": 2, "medium": 2, "many": 3, "plentiful": 3, "high": 3, "very_high": 4}
+const NUMBERS := ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "a dozen or more"]
 const KINDS := ["free_city", "council", "theocracy", "chiefdom", "colony"]
 ## A tax this far over a fair ruler's (2 in 100) is one people complain of.
 const HARD_TAX := 0.025
@@ -72,9 +75,9 @@ static func facts(realms: int, realm: Dictionary, held: int, ov: Dictionary) -> 
 		rule = gov
 	elif share >= VAST_SHARE:
 		rule = "vast"
-	elif realms >= FEUDING:
+	elif realms >= FEUDING and share < FEUD_SHARE:
 		rule = "feuding"
-	return {"rule": rule, "realms": realms, "share": snappedf(share, 0.01), "wars": int(realm.get("wars", 0)),
+	return {"rule": rule, "realms": realms, "realms_said": NUMBERS[realms] if realms < NUMBERS.size() else "a score of", "share": snappedf(share, 0.01), "wars": int(realm.get("wars", 0)),
 		"wild": _level(ov, "monsters.pressure", 1), "undead": _level(ov, "monsters.undead", 2),
 		"bandits": _level(ov, "factions.bandits", 2), "cults": _level(ov, "factions.cults", 1), "guilds": _level(ov, "factions.guilds", 2),
 		"magic": String(ov.get("magic.legality", "culture")), "climate": String(ov.get("world.climate", "temperate"))}

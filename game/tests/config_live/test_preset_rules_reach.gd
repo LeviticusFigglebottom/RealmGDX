@@ -62,9 +62,9 @@ func _go() -> void:
 	u.check(float(da.pressure) > float(oe.pressure) and da.cults == "many" and da.biome == "taiga" and oe.biome != "taiga"
 		and read["shattered_provinces"].bandits == "many" and read["free_cities"].guilds == "many"
 		and is_equal_approx(read["frontier_colonies"].roads, 1.3), "PRR03 the readers obey the preset", read)
-	var mine := _boot("dark_age", {"factions.cults": "none", "player.gather_yield": 2.0, "world.climate": "cold"})
+	var mine := _boot("dark_age", {"factions.cults": "off", "player.gather_yield": 2.0, "world.climate": "cold"})
 	var mr := _read(mine)
-	u.check(mr.cults == "none" and mr.biome == "taiga" and mine.own_rules.size() == 2, "PRR04 the player's row wins and is the one kept", [mr, mine.own_rules])
+	u.check(mr.cults == "off" and mr.biome == "taiga" and mine.own_rules.size() == 2, "PRR04 the player's row wins and is the one kept", [mr, mine.own_rules])
 	var path := OS.get_user_data_dir().path_join("preset_rules_reach.rlmsav")
 	var sv := mine.save_valley(path)
 	var back := _boot("old_empire")
