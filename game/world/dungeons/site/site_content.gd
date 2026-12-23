@@ -65,6 +65,63 @@ static func bare_levels(plan: Dictionary) -> Array:
 	return out
 
 
+## Metres a way round a door may be and still be a choice, not a walk (content_floor.json `ring`).
+static func round_m() -> float:
+	return float((rules().get("ring", {}) as Dictionary).get("round_m", 80.0))
+
+
+## The longest of the shortest ways round the doors of a plan, metres from room's middle to room's middle; 0 for kinds the
+## ring rule does not speak of.
+static func longest_round(plan: Dictionary) -> float:
+	var out := 0.0
+	if String(plan.get("preset", "")) != "" or String(plan.size) == "den" \
+			or not ((rules().get("ring", {}) as Dictionary).get("kinds", []) as Array).has(String(plan.kind)):
+		return out
+	for level: Dictionary in plan.levels:
+		var at := {}
+		for id: String in level.rooms:
+			var rm: Dictionary = level.rooms[id]
+			at[id] = (SiteFurnish._v3(rm.lo) + SiteFurnish._v3(rm.hi)) * 0.5 / 16.0
+		var next := {}                   # room -> [[room, metres, edge id]]
+		for e: Dictionary in level.edges:
+			if SHUT.has(String(e.kind)):
+				continue
+			var a := String(e.a)
+			var b := String(e.b)
+			var d := (at[a] as Vector3).distance_to(at[b] as Vector3)
+			(next.get_or_add(a, []) as Array).append([b, d, String(e.id)])
+			(next.get_or_add(b, []) as Array).append([a, d, String(e.id)])
+		for e2: Dictionary in level.edges:
+			if not SHUT.has(String(e2.kind)):
+				out = maxf(out, _metres(next, String(e2.a), String(e2.b), String(e2.id)))
+	return out
+
+
+## Metres from `a` to `b` not using edge `but`; 0 when there is no such way.
+static func _metres(next: Dictionary, a: String, b: String, but: String) -> float:
+	var dist := {a: 0.0}
+	var done := {}
+	while true:
+		var c := ""
+		var best := INF
+		for id: String in dist:
+			var d0 := float(dist[id])
+			if d0 < best and not done.has(id):
+				best = d0
+				c = id
+		if c == "":
+			return 0.0
+		if c == b:
+			return best
+		done[c] = true
+		for w: Array in next.get(c, []):
+			var o := String(w[0])
+			var d := best + float(w[1])
+			if String(w[2]) != but and d < float(dist.get(o, INF)):
+				dist[o] = d
+	return 0.0
+
+
 ## In how many ways the main way can be gone round (by no hidden door, and none that opens from the far side only): on every
 ## level the rings of rooms that hold two rooms of the main way or more, each counted by its independent loops. A storey one
 ## only passes through (its stairs share one room) counts the rings about that room.

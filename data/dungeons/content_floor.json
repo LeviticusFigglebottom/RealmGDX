@@ -8,6 +8,6 @@
   "delve": {"riddles": 3, "families": 3, "hidden": 2, "finds": 3, "ways": 2, "own": 1},
   "deep_delve": {"riddles": 4, "families": 4, "hidden": 3, "finds": 5, "ways": 4, "own": 1}
  },
- "ring_doc": "Kinds in which somebody lives or keeps guard: people who walk a house every day do not build it as a tree. Each of their levels of `rooms` rooms or more has at least one ring one can walk by open ways (a servants' stair, a gallery, a drain, a fallen wall). Burrows, tombs and dens may stay trees; a tower's storeys are too small for it.",
- "ring": {"rooms": 4, "kinds": ["delve_hold", "haunted_manor", "mine", "ruin_hideout", "sewer", "siege_tunnel", "sunken_temple", "smugglers_cove", "vault_library"]}
+ "ring_doc": "Kinds in which somebody lives or keeps guard: people who walk a house every day do not build it as a tree. Each of their levels of `rooms` rooms or more has at least one ring one can walk by open ways (a servants' stair, a gallery, a drain, a fallen wall). Burrows, tombs and dens may stay trees; a tower's storeys are too small for it. `round_m`: a way round a door longer than this is a walk and no choice; of several drawings the planner takes one that keeps under it if it finds one.",
+ "ring": {"rooms": 4, "round_m": 80, "kinds": ["delve_hold", "haunted_manor", "mine", "ruin_hideout", "sewer", "siege_tunnel", "sunken_temple", "smugglers_cove", "vault_library"]}
 }
