@@ -1,4 +1,4 @@
-# Result 1223_113102_dungeons (part, 11 to come, 12:49 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 10 to come, 12:57 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -14,6 +14,7 @@
 | kept_plant_ignore | 1 | 613 | 0 | 0 |
 | kept_plant_wide | 1 | 568 | 0 | 0 |
 | op_lint | 0 | 178 | 0 | 0 |
+| test_db_bots | 1 | 1025 | 0 | 0 |
 | test_db_judge | 1 | 101 | 0 | 0 |
 | test_db_judge_live | 0 | 66 | 0 | 0 |
 | test_db_kinds | 1 | 114 | 0 | 0 |
@@ -134,6 +135,21 @@ SUMMARY test_site_kept: 7 passed, 1 failed
 
 **op_lint** (rc=0, 178 s)
 ```
+```
+
+**test_db_bots** (rc=1, 1025 s)
+```
+  [FAIL] BT5 the same sample, seed and skill play the same run -- ["minutes: 2.2 vs 2.3", "blows_taken: 22 vs 23", "blows_parried: 4 vs 3", "blows_blocked: 2 vs 3", "swings: 28 vs 31", "swing_hits: 28 vs 31"]
+SUMMARY: 20/21 PASS, 1 FAIL (970217 ms)
+(tail)
+| cave | den | 1 | expert | yes | 2.0 | 0 | 0 | 3/3 | 0 (0) | 1/5 | 0 | 1/0/0 of 1 | yes/yes | 1 + 7 | 0 |
+| cave | hold | 1 | novice | yes | 3.4 | 1 | 0 | 4/3 | 0 (0) | 16/8 | 1 | 0/0/0 of 0 | yes/yes | 1 + 10 | 0 |
+| cave | hold | 1 | steady | yes | 4.1 | 0 | 0 | 7/3 | 0 (0) | 11/10 | 1 | 1/0/0 of 1 | yes/yes | 0 + 11 | 0 |
+| cave | hold | 1 | expert | yes | 4.4 | 0 | 0 | 3/3 | 0 (0) | 11/10 | 1 | 1/0/0 of 1 | yes/yes | 0 + 11 | 0 |
+  [PASS] BT4 every run's progress is the save's own (over the CommandBus) -- []
+  [FAIL] BT5 the same sample, seed and skill play the same run -- ["minutes: 2.2 vs 2.3", "blows_taken: 22 vs 23", "blows_parried: 4 vs 3", "blows_blocked: 2 vs 3", "swings: 28 vs 31", "swing_hits: 28 vs 31"]
+  [PASS] BT6 every delve setting is a parameter the bots read (4)
+SUMMARY: 20/21 PASS, 1 FAIL (970217 ms)
 ```
 
 **test_db_judge** (rc=1, 101 s)
