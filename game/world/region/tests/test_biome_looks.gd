@@ -165,7 +165,16 @@ func _transition(lk: RegionBiomeLook) -> void:
 				turns += 1 if k0 == 0 and here != ida or here != was and here != idb else 0
 				turns += 1 if here == ida and was == idb else 0
 				was = here
-			if turns > 0:
+			# (nor where a third, winning nowhere on the line, still colours it from beside)
+			var third := 0.0
+			var ia := lk.slot_ids.find(ida)
+			var ib := lk.slot_ids.find(idb)
+			for k1 in 101:
+				var s1 := c + dir * (float(k1) * 2.0 - 100.0)
+				var w1 := d.biome_weights(s1.x, s1.y)
+				if w1.size() > maxi(ia, ib):
+					third = maxf(third, 1.0 - w1[ia] - w1[ib])
+			if turns > 0 or third > 0.2:
 				continue
 			var smooth: Array[Color] = []
 			var grain: Array[Color] = []
@@ -206,7 +215,7 @@ func _transition(lk: RegionBiomeLook) -> void:
 				var pg := Vector3(cg.r - c0.r, cg.g - c0.g, cg.b - c0.b).dot(axis) / axis.length_squared()
 				if absf(pg - proj[k]) > 0.15:
 					patch += 1
-			print("     border %s -> %s at (%.0f, %.0f): change %.3f, 10-90 %% width %d m, biggest 1 m step %.0f %%, worst step back %.0f %%, patchy metres %d" % [ida, idb, c.x, c.y, total, width, jump * 100.0, back * 100.0, patch])
+			print("     border %s -> %s at (%.0f, %.0f): change %.3f, 10-90 %% width %d m, biggest 1 m step %.0f %%, worst step back %.0f %%, patchy metres %d, a third land %.2f" % [ida, idb, c.x, c.y, total, width, jump * 100.0, back * 100.0, patch, third])
 			_ok(width >= 20, "border %s/%s: the colour changes over >= 20 m (%d m)" % [ida, idb, width])
 			_ok(jump <= 0.25, "border %s/%s: no 1 m step over 25 %% of the change (%.0f %%)" % [ida, idb, jump * 100.0])
 			_ok(back <= 0.45, "border %s/%s: near monotone (worst step back %.0f %%)" % [ida, idb, back * 100.0])

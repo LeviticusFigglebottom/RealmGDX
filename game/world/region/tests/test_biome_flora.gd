@@ -169,7 +169,17 @@ func _climates(ow: VoxelOverworld) -> void:
 			_ok(now.size() > then.size() and closed.size() < 12, "A2 %s: the forest closes in (%d plants for %d), not on the village and the pens (%d there)" % [land, now.size(), then.size(), closed.size()])
 			_ok((other + gone).any(func(at: Vector2i) -> bool: return not inside.call(at)) and gone.size() * 5 < then.size(), "A2 %s: and most of the temperate places stay (%d gone)" % [land, gone.size()])
 		elif gaps:
-			_ok(now.size() < then.size() and other.size() < 40, "A2 %s: every plant stands where the temperate one does (%d of %d, %d in a tree's foot)" % [land, now.size(), then.size(), other.size()])
+			# (a foot is 1.4 m, a place 3 m: the tree that made way was in the same place or one beside it)
+			var gone_at := {}
+			for g0: Vector2i in gone:
+				gone_at[g0] = true
+			var stray: Array = other.filter(func(at: Vector2i) -> bool:
+				for i0 in range(-1, 2):
+					for j0 in range(-1, 2):
+						if gone_at.has(at + Vector2i(i0, j0)):
+							return false
+				return true)
+			_ok(now.size() < then.size() and stray.is_empty(), "A2 %s: every plant stands where the temperate one does (%d of %d), or where a tree made way (%d; %d elsewhere)" % [land, now.size(), then.size(), other.size(), stray.size()])
 		else:
 			_ok(now == then, "A2 %s: every plant stands where the temperate one does (%d of %d, %d elsewhere)" % [land, now.size(), then.size(), other.size()])
 		print("     %s %s; also temperate: %s" % [land, got[1], left])
@@ -450,14 +460,17 @@ func _measure(design: RegionDesign, ch: RefCounted, p: Vector2, a: int, b: int) 
 	for s5 in range(-60, 61, 2):
 		if absf(float(sm[s5]) - 0.5) < absf(float(sm[mid]) - 0.5):
 			mid = s5
+	# On the middle line and one 6 m to each side, the mean of the three: one straight line can run along a tongue.
 	var sw := 0
-	var prev := -1
-	for k2 in 161:
-		var q2 := c + n * float(mid) + t * (float(k2) - 80.0)
-		var bi2 := int(ch.call(&"biome_at", q2.x, q2.y))
-		if prev >= 0 and bi2 != prev:
-			sw += 1
-		prev = bi2
+	for off: float in [-6.0, 0.0, 6.0]:
+		var prev := -1
+		for k2 in 161:
+			var q2 := c + n * (float(mid) + off) + t * (float(k2) - 80.0)
+			var bi2 := int(ch.call(&"biome_at", q2.x, q2.y))
+			if prev >= 0 and bi2 != prev:
+				sw += 1
+			prev = bi2
+	sw = int(floor(float(sw) / 3.0))
 	if first_lo - last_hi + 2 < 20:
 		var prof := []
 		for s4 in range(-60, 61, 6):
