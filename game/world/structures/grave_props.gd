@@ -182,7 +182,7 @@ static func _menhir(m: FineMesh, high: float, n: int) -> void:
 			m.stream(9000 + n * 200 + j2 * sides + i2)
 			var h: float = m.r()
 			var out := (a2 + b2) * 0.5
-			HarbourProps._quad(m, a2, b2, c2, d2, Vector3(out.x, 0.1, out.z), m.col("lichen" if h > 0.86 and j2 > 2 else "stone", h, 0.84 + 0.2 * float(j2) / rings), false, FineMesh.STONE)
+			HarbourProps._quad(m, a2, b2, c2, d2, Vector3(out.x, 0.1, out.z), m.col("lichen" if h > 0.9 and j2 > 2 else "stone", 0.45 * h, 0.86 + 0.16 * float(j2) / rings), false, FineMesh.STONE)
 	var top := Vector3.ZERO
 	for q: Vector3 in pts[rings]:
 		top += q / float(sides)
@@ -212,7 +212,11 @@ static func _mound(m: FineMesh, r: float, n: int) -> void:
 			var c2: Vector3 = at.call(j2 + 1, i2 + 1)
 			var d2: Vector3 = at.call(j2 + 1, i2)
 			m.stream(5000 + n * 1000 + j2 * 9 + i2 / 2)
-			var cc: Color = m.col("turf", m.r(), 0.94 + 0.012 * j2)
+			var mid := (a2 + c2) * 0.5                       # patches of longer and shorter grass, not a face each
+			var patch := 0.5 + 0.28 * sin(mid.x * 0.9 + n * 2.0 + 1.3 * sin(mid.z * 0.5)) + 0.22 * sin(mid.z * 1.15 - n + 1.1 * sin(mid.x * 0.62))
+			var turf0: Color = m.col("turf", 0.0)
+			var cc := turf0.lerp(m.col("turf", 0.99), patch) * (0.95 + 0.012 * j2 + m.rr(-0.02, 0.02))
+			cc.a = 1.0
 			var nrm := Vector3((a2.x + b2.x) * 0.5 / r, 0.9, (a2.z + b2.z) * 0.5 / r).normalized()
 			if j2 < rings - 1:
 				HarbourProps._quad(m, a2, b2, c2, d2, nrm, cc, false, FineMesh.STONE)

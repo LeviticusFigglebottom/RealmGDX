@@ -2247,8 +2247,18 @@ class Build:
 		SettlementPlanner._pad(cx, gname, PackedFloat64Array([p.x, p.y, 0.0, y, mat, wh.x, wh.y, 3.0]))
 		# its own way in, from the lane before its front to its heart: what stands inside faces it
 		var lane_end := float(rule.get("way", -4.0))
+		var way_half := float(rule.get("way_half_m", 2.0))
+		var steps: Array[float] = []           # how far each building stands forward of its place: a people's great hall may be twice as deep
+		for it0: Array in cp["items"]:
+			var row0: Array = it0[1]
+			var b0 := half_of(form_of(String(it0[0]["type"]), String(it0[0]["type"])), int(row0[3]) & 3)
+			var on := maxf(-lh.y + 1.0 + b0.y - float(row0[2]), 0.0)
+			steps.append(on)
+			var front := float(row0[2]) + on + b0.y
+			if absf(float(row0[1])) < b0.x + way_half and float(row0[2]) + on < lane_end and front + way_half > lane_end + 0.05:
+				lane_end = front + way_half + 0.3       # its way ends before its front
 		var way := PackedVector2Array([p + SitePlan.turn(rot, Vector2(0.0, lh.y + 1.5)), p + SitePlan.turn(rot, Vector2(0.0, lane_end))])
-		var lane := SettlementCity._lane(way, float(rule.get("way_half_m", 2.0)), 1)
+		var lane := SettlementCity._lane(way, way_half, 1)
 		lane["court"] = String(cp["id"])
 		lane["y"] = y
 		streets.append(lane)
@@ -2257,14 +2267,15 @@ class Build:
 		used[si] = [0.0, SettlementPlanner.poly_len(way)]
 		var free_was := g.taken_cells
 		g.taken_cells = {}                         # inside its own ground only its own things are in the way
-		for it: Array in cp["items"]:
+		for ii in (cp["items"] as Array).size():
+			var it: Array = cp["items"][ii]
 			var w: Dictionary = it[0]
 			var row: Array = it[1]
 			var type := String(w["type"])
 			var model := form_of(type, type)
 			var brot := (rot + int(row[3])) & 3
 			var hf := half_of(model, brot)
-			var lpos := Vector2(float(row[1]), float(row[2]))
+			var lpos := Vector2(float(row[1]), float(row[2]) + steps[ii])
 			var pos := SettlementPlanner._snap(p + SitePlan.turn(rot, lpos))
 			var face := SitePlan.turn(brot, Vector2(0, 1))
 			var fe := absf(face.x) * hf.x + absf(face.y) * hf.y

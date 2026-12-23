@@ -123,12 +123,13 @@ func _sound(d: RegionDesign, label: String) -> int:
 		for w: Dictionary in rec.get("walls", []):
 			var wd: Vector2 = w["dir"]
 			var wt := Vector2(-wd.y, wd.x)
+			var arm := 0.37 if String(w["type"]) == "wall_post" else 1.3 * float(w["sx"])      # a palisade's corner post is a clump 2.2 m wide, no run of 8 m
 			for i2 in rects.size():
 				var on := false
 				for q in range(-3, 4):
 					for q2: float in [-1.0, 0.0, 1.0]:
-						on = on or rects[i2].has_point((w["pos"] as Vector2) + wt * float(q) * 1.3 * float(w["sx"]) + wd * q2)
-				if on and SettlementCity.foot_of(bs[i2]).any(func(fr: Rect2) -> bool: return range(-3, 4).any(func(q3: int) -> bool: return fr.has_point((w["pos"] as Vector2) + wt * float(q3) * 1.3 * float(w["sx"])))):
+						on = on or rects[i2].has_point((w["pos"] as Vector2) + wt * float(q) * arm + wd * q2)
+				if on and SettlementCity.foot_of(bs[i2]).any(func(fr: Rect2) -> bool: return range(-3, 4).any(func(q3: int) -> bool: return fr.has_point((w["pos"] as Vector2) + wt * float(q3) * arm))):
 					bad += 1
 					say.call("a %s run stands on %s" % [w["type"], bs[i2]["id"]])
 	for st3: Dictionary in d.sites:

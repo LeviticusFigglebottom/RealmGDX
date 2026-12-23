@@ -540,14 +540,14 @@ func _standard(x: int, z: int, y0: int, y1: int, what: String, i := 0) -> void:
 
 
 ## Felt hung on lances from x0 to x1 (past the run's end it comes in again at the other), low in its middle.
-func _screen(x0: int, x1: int, z: int, y0: int, y1: int, low: Callable, wrap := false) -> void:
+func _screen(x0: int, x1: int, z: int, y0: int, y1: int, low: Callable, wrap := false, fold_w := 4) -> void:
 	for x in range(x0, x1 + 1):
 		var u := float(x - x0) / float(x1 - x0)
 		var ix := posmod(x, w) if wrap else x
-		var fold := 1 if posmod(x - x0, 8) < 4 else 0
+		var fold := 1 if posmod(x - x0, fold_w * 2) < fold_w else 0
 		var top := y1 - int(round(5.0 * sin(u * PI)))
 		var foot: int = low.call(ix)
-		mass(ix, foot, z + fold, ix, top, z + fold + 1, FELT, (x - x0) / 8)
+		mass(ix, foot, z + fold, ix, top, z + fold + 1, FELT, (x - x0) / (fold_w * 2))
 		mass(ix, top - 9, z + fold, ix, top - 4, z + fold + 1, &"rug", 1)
 		var tri := absi(posmod(x - x0, 10) - 5)
 		mass(ix, top - 9, z + fold, ix, top - 9 + tri, z + fold + 1, &"rug", 0)
@@ -567,8 +567,8 @@ func _bank_up(z: int, foot0: int, top0: int, top1: int, foot1: int, up: int) -> 
 
 ## Three camps by the seed, so that a long wall never tells its joints: the felt over the joint is the same in all.
 func _wall_steppe() -> void:
-	_sods(func(_x: int, z: int) -> int: return _bank_up(z, 24, 30, 68, 92, 14))
-	_screen(112, 128 + 22, 42, 14, 60, _bank_foot, true)
+	_sods(func(_x: int, z: int) -> int: return _bank_up(z, 24, 30, 68, 92, 14) & (-1 if _stormed else -2))   # sods two high: half the edges
+	_screen(112, 128 + 22, 42, 14, 60, _bank_foot, true, 4 if _stormed else 8)
 	match 0 if _stormed else posmod(sd, 3):
 		0: _camp_wagons()
 		1: _camp_bales()
@@ -627,7 +627,8 @@ func _camp_bales() -> void:
 	# the rack: two pairs of poles and a bar, three hides on it
 	for x2: int in [64, 106]:
 		for s: int in [-1, 1]:
-			_limb(Vector3(x2, 8, 34 + s * 5), Vector3(x2, 70, 34 - s), 1.2, 1.0, &"wood", 1)
+			for k2 in 7:                                                  # leaning together, a hand at a time
+				mass(x2, 6 + k2 * 9, 34 + s * (5 - k2), x2 + 1, 16 + k2 * 9, 35 + s * (5 - k2), &"wood", 1)
 	mass(60, 65, 34, 110, 66, 35, &"wood", 2)
 	for h3: Array in [[73, 26, 0], [86, 20, 1], [98, 24, 0]]:
 		for dy in int(h3[1]) + 1:                                          # broad at the shoulders, a leg at each corner
@@ -643,7 +644,7 @@ func _camp_bales() -> void:
 func _bale(x0: int, y0: int, z0: int, long: int, y1: int, deep: int, i: int) -> void:
 	mass(x0, y0, z0, x0 + long, y1 - 1, z0 + deep, &"linen" if i % 3 != 1 else &"daub", i)
 	mass(x0 + 1, y1, z0 + 1, x0 + long - 1, y1, z0 + deep - 1, &"linen" if i % 3 != 1 else &"daub", i)
-	for x: int in [x0 + 2, x0 + long - 3]:
+	for x: int in ([x0 + 2, x0 + long - 3] if y0 > 20 or long > 12 else [x0 + long / 2]):
 		mass(x, y0, z0 - 1, x + 1, y1 + 1, z0 + deep + 1, &"rope", 1)
 
 
@@ -659,8 +660,8 @@ func _camp_cart() -> void:
 		_disc_wheel(45, 26, 48 + s * 15, 12)
 		_limb(Vector3(58, 33, 48 + s * 9), Vector3(82, 78, 48 + s * 7), 1.7, 1.2, &"wood", 0)
 	mass(76, 68, 39, 77, 69, 57, &"wood", 1)                           # the yoke still lashed across them
-	_screen(66, 88, 42, 14, 62, _bank_foot)
-	_screen(88, 112, 42, 14, 50, _bank_foot)
+	_screen(66, 88, 42, 14, 62, _bank_foot, false, 8)
+	_screen(88, 112, 42, 14, 50, _bank_foot, false, 8)
 	_shield(77, 38, 44, 6, 0)
 	_standard(24, 34, 6, 118, "white")
 	_standard(36, 30, 6, 136, "tail")

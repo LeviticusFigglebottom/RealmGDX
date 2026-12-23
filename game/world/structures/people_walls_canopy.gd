@@ -18,7 +18,7 @@ const CANES := [[&"ligger", 0], [&"hay", 2], [&"freshoak", 2], [&"straw", 0], [&
 ## joins faces along a layer, and none that stands in a corner's shade, so a fine round costs far more than it shows.
 func limb(a: Vector3, b: Vector3, r0: float, r1: float, i := 0, g := &"trunk") -> void:
 	var big := maxf(r0, r1)
-	var c := 4 if big > 5.0 else (3 if big > 2.9 else (2 if big > 2.1 else 1))
+	var c := 4 if big > 2.9 else (3 if big > 2.5 else (2 if big > 2.1 else 1))
 	if g != &"trunk":
 		c = 2 if big > 3.9 else 1
 	var n := maxi(int(ceil(a.distance_to(b) / 1.5)), 1)
@@ -36,7 +36,7 @@ func limb(a: Vector3, b: Vector3, r0: float, r1: float, i := 0, g := &"trunk") -
 				if up < 0.0 or xc < 0 or zc < 0 or xc * c >= w or zc * c >= d:
 					continue
 				var half := int(ceil(sqrt(up) / float(c))) * c if c > 1 and up > 1.0 else int(sqrt(up))
-				var strip := posmod(int((atan2(dz, dx) + PI) * 0.64 + 0.5), 2)
+				var strip := posmod(int((atan2(dz, dx) + PI) * 0.64 + 0.5), 2) if maxf(absf(dx), absf(dz)) > 3.0 and big > 5.0 else 0
 				mass(xc * c, int(p.y) - half, zc * c, xc * c + c - 1, mini(int(p.y) + half - (1 if c > 1 else 0), h - 1), zc * c + c - 1, g, i + strip)
 
 
@@ -60,26 +60,26 @@ func fins(x: int, z: int, n: int, reach: int, high: int, i: int, turn := 0.3) ->
 func leaves(c: Vector3i, r: Vector3, dying := false) -> void:
 	for z in range(maxi((c.z - int(r.z) - 2) / 4, 0), mini((c.z + int(r.z) + 2) / 4, (d - 1) / 4) + 1):
 		for x in range(maxi((c.x - int(r.x) - 2) / 4, 0), mini((c.x + int(r.x) + 2) / 4, (w - 1) / 4) + 1):
-			var lump := VoxelVolume.hash3(posmod(x, 32), z, 31)
-			var q := pow((float(x * 4 - c.x) + 1.5) / r.x, 2.0) + pow((float(z * 4 - c.z) + 1.5) / r.z, 2.0) + (lump - 0.5) * 0.14
+			var lump := VoxelVolume.hash3(posmod(x, 32) / 2, z / 2, 31)
+			var q := pow((float(x * 4 - c.x) + 1.5) / r.x, 2.0) + pow((float(z * 4 - c.z) + 1.5) / r.z, 2.0) + (lump - 0.5) * 0.05
 			if q >= 1.0:
 				continue
 			var s := sqrt(1.0 - maxf(q, 0.0))
-			var y1 := (c.y + int(r.y * s + (lump - 0.5) * 3.0)) / 2 * 2 + 1
-			var y0 := mini((c.y - int(r.y * 0.45 * s)) / 3 * 3, y1 - 3)
+			var y1 := (c.y + int(r.y * s + (lump - 0.5) * 3.0)) / 3 * 3 + 2
+			var y0 := mini((c.y - int(r.y * 0.45 * s)) / 4 * 4, y1 - 3)
 			var bright := VoxelVolume.hash3(posmod(x, 32), 7, z)
 			if dying:
 				mass(x * 4, y0, z * 4, x * 4 + 3, y1, z * 4 + 3, &"autumn", [2, 0, 0, 1][int(bright * 3.99)])
 				continue
 			mass(x * 4, y0, z * 4, x * 4 + 3, y1, z * 4 + 3, &"moss", 0 if s < 0.45 else 1)
 			mass(x * 4, y0, z * 4, x * 4 + 3, mini(y0 + 3, y1), z * 4 + 3, &"moss", 0)
-			if s > 0.4 and bright > 0.45:                                   # the sprays the sun is on
-				mass(x * 4, y1 - 1, z * 4, x * 4 + 3, y1, z * 4 + 3, &"leaf", 1 if bright < 0.65 else (3 if bright < 0.9 else 4))
+			if s > 0.4 and bright > 0.8:                                   # the sprays the sun is on
+				mass(x * 4, y1, z * 4, x * 4 + 3, y1, z * 4 + 3, &"leaf", 3 if bright < 0.95 else 4)
 			else:
-				mass(x * 4, y1 - 1, z * 4, x * 4 + 3, y1, z * 4 + 3, &"moss", 2 if s > 0.4 else 1)
+				mass(x * 4, y1 - 1, z * 4, x * 4 + 3, y1, z * 4 + 3, &"moss", 2 if s > 0.4 and bright > 0.3 else 1)
 
 
-## A screen of canes along x (or along z), shoulder to shoulder, every other one set forward (toward `out`), a mat behind them;
+## A screen of canes along x (or along z), shoulder to shoulder, every fourth one set forward (toward `out`), a mat behind them;
 ## its top ragged, cut aslant, the canes' knots darker.
 func screen(a0: int, a1: int, at: int, top: int, along_z := false, out := 1, rough := 6.0) -> void:
 	_slab(a0, a1, at - out * 2, at - out, -8, top - 9, along_z, &"reedthatch", 1)
@@ -87,11 +87,11 @@ func screen(a0: int, a1: int, at: int, top: int, along_z := false, out := 1, rou
 		var k := a / 4
 		var c: Array = CANES[int(VoxelVolume.hash3(k, 11, sd % 17) * 6.99)]
 		var y1 := top - int(VoxelVolume.hash3(a, 13, sd % 11) * rough)
-		var face := at + out * (2 if k % 2 == 0 else 1)
+		var face := at + out * (2 if k % 4 == 0 else 1)
 		var end := mini(a + 3, a1)
 		_slab(a, end, at, face, -8, y1 - 2, along_z, c[0], c[1])
 		_slab(a, mini(a + 1, end), at, face, y1 - 1, y1, along_z, c[0], c[1])
-		for y in range(int(VoxelVolume.hash3(k, 12, 5) * 20.0), y1 - 3, 22):
+		for y in range(int(VoxelVolume.hash3(k, 12, 5) * 26.0), y1 - 3, 30):
 			_slab(a, end, face, face, y, y, along_z, &"reedthatch", 3)
 
 
@@ -105,12 +105,10 @@ func _slab(a0: int, a1: int, b0: int, b1: int, y0: int, y1: int, along_z: bool, 
 
 ## A rope wound round a trunk.
 func bind(x: int, z: int, r: float, y0: int, y1: int, g := &"rope", i := 0) -> void:
-	for dz in range(-int(r) - 1, int(r) + 2):
-		var at := float(posmod(dz + 30, 3) - 1)                          # in steps of three
-		var wide := r * r - pow(float(dz) - at, 2.0)
-		if wide >= 0.0:
-			var half := int(sqrt(wide)) / 2 * 2
-			mass(x - half, y0, z + dz, x + half, y1, z + dz, g, i)
+	var out := int(r)
+	var cut := 2 if out < 8 else 4
+	mass(x - out, y0, z - out + cut, x + out, y1, z + out - cut, g, i)
+	mass(x - out + cut, y0, z - out, x + out - cut, y1, z + out, g, i)
 
 
 ## The roof like a boat, its ridge along x: sagging in the middle, up in a horn at both ends.
@@ -125,11 +123,13 @@ func boat_roof(x: int, z: int, long: int, half: int, eave: int, low: int, lift: 
 		var inner := u - signf(u) * minf(float(wide_b) / float(long), absf(u))       # the bundle next to it toward the middle: no gap between them
 		var wide2 := int(float(half) * (0.84 + 0.16 * absf(u)))
 		for dz in range(-wide2, wide2 + 1):
-			var lay := absi(dz) / 4 * 4                                   # laid in courses four deep
+			var lay := absi(dz) / 5 * 5                                   # laid in courses five deep
 			var y1 := int(round(float(top.call(u, lay))))
-			var y0 := mini(mini(y1 - 3, int(round(float(top.call(u, lay + 4))))), int(round(float(top.call(inner, lay)))) - 1)
-			var row := absi(dz) / 8
-			mass(ix, y0, z + dz, ix, y1, z + dz, &"straw" if row % 3 != 2 else &"reedthatch", int(VoxelVolume.hash3((bundle + row) / 2, row, sd % 9) * 2.99) + 1)
+			var y0 := mini(mini(y1 - 3, int(round(float(top.call(u, lay + 5))))), int(round(float(top.call(inner, lay)))) - 1)
+			if absi(ix - x) <= long * 3 / 4:                               # between its gables a flat ceiling under it
+				y0 = mini(y0, eave + 3)
+			var row := absi(dz) / 10
+			mass(ix, y0, z + dz, ix, y1, z + dz, &"straw" if row % 3 != 2 else &"reedthatch", int(VoxelVolume.hash3(bundle / 3, row, sd % 9) * 2.99) + 1)
 		var r := int(round(float(top.call(u, 0))))
 		if absi(ix - x) < long - 4:
 			mass(ix, mini(r - 1, int(round(float(top.call(inner, 0))))), z - 2, ix, r + 2, z + 2, &"doak", 0)
@@ -139,9 +139,9 @@ func boat_roof(x: int, z: int, long: int, half: int, eave: int, low: int, lift: 
 		limb(tip + Vector3(s * 3, 5, 0), tip + Vector3(s * 4, 5 + horn, 0), 2.2, 1.0, 0, &"whitewash")
 		var gx := x + s * (long * 3 / 4)                              # a painted gable set back under it
 		for dz2 in range(-half + 5, half - 4):
-			var g1 := int(float(top.call(0.62, absi(dz2) / 4 * 4 + 4))) - 2
+			var g1 := int(float(top.call(0.62, absi(dz2) / 5 * 5 + 5))) - 2
 			for y in range(eave + 1, g1 + 1):
-				shade(gx, y, z + dz2, &"rug", [0, 2, 1][posmod(absi(dz2) + y, 12) / 4])
+				shade(gx, y, z + dz2, &"rug", [0, 2, 1][posmod(absi(dz2) + y, 15) / 5])
 
 
 ## A breast of matting with the kin's lozenges on it, along x (or along z).
@@ -182,7 +182,7 @@ func hung(x: int, z: int, y0: int, y1: int, k: int, bell := false) -> void:
 		mass(x - 1, y0 + 8, z - 1, x + 1, y0 + 9, z + 1, &"ochre", 1)
 		mass(x - 2, y0 + 3, z - 2, x + 2, y0 + 7, z + 2, &"ochre", 0)
 		mass(x - 3, y0 + 1, z - 3, x + 3, y0 + 2, z + 3, &"ochre", 1)
-		mass(x, y0 - 1, z, x, y0, z, &"iron", 0)
+		mass(x, y0 - 1, z, x, y0, z, IRON, 0)
 	else:
 		mass(x - 1, y0 + 7, z - 1, x + 1, y0 + 8, z + 1, &"ochre", 0)
 		mass(x - 1, y0, z - 1, x + 1, y0 + 6, z + 1, [&"rpaint", &"tunic", &"ochre"][posmod(k, 3)], 0)
@@ -202,14 +202,13 @@ func _row(house: bool) -> void:
 		leaves(Vector3i(j, 99, 36), Vector3(32, 14, 26))
 		leaves(Vector3i(j - 13, 109, 32), Vector3(18, 10, 18))
 		leaves(Vector3i(j + 13, 109, 32), Vector3(18, 10, 18))
-		leaves(Vector3i(j, 116, 40), Vector3(17, 9, 16))
+		leaves(Vector3i(j, 115, 38), Vector3(18, 9, 18))
 	screen(0, 35 if house else w - 1, 37, 67)
 	if house:
 		screen(36, 91, 37, 48)
 		screen(92, w - 1, 37, 67)
 	for y: int in [16, 42]:                                        # the canes that bind them, end to end
 		mass(0, y, 40, w - 1, y + 2, 42, &"freshoak", 1)
-		mass(0, y, 32, w - 1, y + 2, 34, &"freshoak", 1)
 	for x: int in [16, 48, 80, 112]:
 		var i := x / 16
 		var lean := (-1.0 if x < cx else 1.0)
@@ -217,36 +216,38 @@ func _row(house: bool) -> void:
 			fins(x, 36, 1, 16, 24, i, PI * a)
 		if x in [16, 112]:                                          # these bear the crowns
 			limb(Vector3(x, -6, 36), Vector3(x + lean * 2, 66, 36), 5.8, 5.2, i)
-			limb(Vector3(x + lean * 2, 64, 36), Vector3(x + lean * 13, 96, 30), 3.8, 2.8, i)
-			limb(Vector3(x + lean * 2, 64, 36), Vector3(x - lean * 6, 94, 44), 3.0, 2.2, i)
+			limb(Vector3(x + lean * 2, 64, 36), Vector3(x + lean * 12, 96, 34), 3.8, 3.0, i)
+			limb(Vector3(x + lean * 2, 64, 36), Vector3(x - lean * 6, 94, 40), 3.0, 2.6, i)
 		else:                                                       # these the house, in their forks
 			limb(Vector3(x, -6, 36), Vector3(x, 44, 36), 5.8, 5.2, i)
 			if house:
-				for z: int in [13, 50]:
-					limb(Vector3(x, 40, 36), Vector3(x + lean * 7, 60, z), 4.0, 2.8, i)
-					mass(x + int(lean) * 8 - 2, 57, z - 2, x + int(lean) * 8 + 2, 86, z + 2, &"trunk", i)
+				for z: int in [13, 46]:
+					var to := signi(z - 36)
+					for k in 2:                                          # a bough under the floor, and the post on it
+						mass(x - 2, 35 + k * 5, mini(36 + to * 4, 36 + to * (13 + k * 5)), x + 2, 44, maxi(36 + to * 4, 36 + to * (13 + k * 5)), &"trunk", i)
+					mass(x + int(lean) * 8 - 2, 45, z - 2, x + int(lean) * 8 + 2, 86, z + 2, &"trunk", i)
 		for y2: int in [15, 41]:
-			bind(x, 36, 9.4, y2, y2 + 3)
+			mass(x - 9, y2, 36, x + 9, y2 + 3, 45, &"rope", 0)
 	for x2 in range(0, w, 16):                                      # the walk behind, and the rope along it
 		mass(x2, 48, 10, x2 + 15, 50, 31, &"plank", int(VoxelVolume.hash3(x2, 3, 3) * 97.0))
 	mass(0, 62, 10, w - 1, 62, 10, &"rope", 0)
 	for x3 in range(0, w, 16):
 		if posmod(x3, 32) == 16:
-			mass(x3 - 1, 46, 10, x3 + 1, 64, 11, &"trunk", 1)
-			limb(Vector3(x3, 26, 32), Vector3(x3, 47, 13), 2.0, 1.6, 1)
+			mass(x3 - 1, 47, 10, x3 + 1, 64, 11, &"trunk", 1)
+			for k in 2:                                                  # a bracket under it
+				mass(x3 - 1, 34 + k * 7, 23 - k * 8, x3 + 1, 47, 31 - k * 8, &"trunk", 1)
 	if not house:
 		return
-	for x4 in range(37, 91, 9):                                    # the floor, out over the face
-		mass(x4, 48, 8, mini(x4 + 8, 91), 50, 54, &"plank", int(VoxelVolume.hash3(x4, 4, 3) * 97.0))
+	for x4 in range(37, 91, 18):                                    # the floor, out over the face
+		mass(x4, 48, 8, mini(x4 + 17, 91), 50, 54, &"plank", int(VoxelVolume.hash3(x4, 4, 3) * 97.0))
 	mass(36, 45, 50, 92, 47, 52, &"doak", 0)
 	mass(36, 45, 11, 92, 47, 13, &"doak", 0)
 	breast(37, 91, 53, 51, 15)
-	breast(40, 53, 36, 51, 13, true)
-	breast(40, 53, 91, 51, 13, true)
+	for x6: int in [36, 91]:
+		mass(x6, 51, 40, x6 + 1, 63, 52, &"reedthatch", 1)
+		mass(x6, 64, 40, x6 + 1, 65, 52, &"doak", 0)
 	mass(36, 84, 12, 92, 86, 14, &"doak", 0)
 	mass(36, 84, 49, 92, 86, 51, &"doak", 0)
-	mass(39, 84, 12, 41, 86, 51, &"doak", 1)
-	mass(87, 84, 12, 89, 86, 51, &"doak", 1)
 	boat_roof(cx, 32, 29, 28, 85, 99, 24, 7)
 	for k: int in [-1, 0, 1]:
 		hung(cx + k * 15, 51, 70 + absi(k) * 3, 85, k + 1)
@@ -331,11 +332,9 @@ func _gate_canopy() -> void:
 		leaves(Vector3i(cx + s * 57, 130, cz), Vector3(28, 14, 34))
 		leaves(Vector3i(cx + s * 66, 147, cz - 6), Vector3(19, 12, 24))
 		leaves(Vector3i(cx + s * 60, 139, cz + 24), Vector3(18, 9, 16))
-		fins(x, cz, 8, 19, 36, 2 + s, 0.2)
+		fins(x, cz, 6, 19, 36, 2 + s, 0.2)
 		limb(Vector3(x, -6, cz), Vector3(x + s * 2, 74, cz), 11.5, 9.0, 1 + s)
 		limb(Vector3(x + s * 2, 70, cz), Vector3(x + s * 9, 128, cz), 7.0, 4.0, 1 + s)      # one bough up into its crown
-		limb(Vector3(x + s * 4, 94, cz), Vector3(x + s * 6, 134, cz - 18), 3.6, 2.4, s)
-		limb(Vector3(x + s * 4, 94, cz), Vector3(x + s * 6, 132, cz + 18), 3.6, 2.4, s)
 		var zb := cz + s * 5                                          # and one over the way, past the other's
 		limb(Vector3(x + s, 68, cz), Vector3(cx + s * 37, 88, zb), 9.0, 8.0, 1 + s)
 		limb(Vector3(cx + s * 37, 88, zb), Vector3(cx + s * 16, 102, zb), 8.0, 6.6, 1 + s)
@@ -492,8 +491,8 @@ func _gate_imperial() -> void:
 			stone(cx - 27, y, iz, &"ashlar", iz, 8, 22)
 			stone(cx + 26, y, iz, &"ashlar", iz, 8, 22)
 	for x in range(cx - 22, cx + 22, 7):                              # the portcullis' teeth, waiting in their slot
-		mass(x, 62, 58, x + 2, _spring(x) + 1, 60, &"iron", 0)
-		mass(x + 1, 60, 59, x + 1, 61, 59, &"iron", 0)
+		mass(x, 62, 58, x + 2, _spring(x) + 1, 60, IRON, 0)
+		mass(x + 1, 60, 59, x + 1, 61, 59, IRON, 0)
 	# SALVE, in red on white over the arch: be greeted
 	mass(cx - 24, 98, 77, cx + 23, 120, 80, &"whitewash", 0)
 	mass(cx - 26, 119, 76, cx + 25, 122, 82, &"ashlar", 3)
@@ -510,8 +509,8 @@ func _gate_imperial() -> void:
 	# two lamps that are never let go out
 	for s: int in [-1, 1]:
 		var lx := cx + s * 31
-		mass(lx - 1, 40, 84, lx + 1, 42, 90, &"iron", 0)
-		mass(lx - 1, 34, 84, lx + 1, 39, 86, &"iron", 0)
+		mass(lx - 1, 40, 84, lx + 1, 42, 90, IRON, 0)
+		mass(lx - 1, 34, 84, lx + 1, 39, 86, IRON, 0)
 		mass(lx - 3, 43, 87, lx + 3, 45, 93, &"ochre", 1)
 		mass(lx - 4, 46, 86, lx + 4, 47, 94, &"ochre", 0)
 		mass(lx - 2, 48, 88, lx + 2, 50, 92, &"ember", 0)
@@ -540,11 +539,11 @@ func _shut_imperial() -> void:
 		var bar := posmod(x - cx + 26, 8)
 		mass(x, 4 if bar in [2, 3, 4, 5] else 6, 57, x, top, 59, &"oak", (x - cx + 26) / 8)
 		if bar in [3, 4]:
-			mass(x, 0, 57, x, top, 60, &"iron", 0)
+			mass(x, 0, 57, x, top, 60, IRON, 0)
 	for y in range(8, 64, 12):
 		for x2 in range(cx - 26, cx + 26):
 			if y + 2 < _spring(x2):
-				mass(x2, y, 60, x2, y + 2, 60, &"iron", 1)
+				mass(x2, y, 60, x2, y + 2, 60, IRON, 1)
 				if posmod(x2 - cx + 26, 8) in [3, 4]:
 					mass(x2, y, 61, x2, y + 2, 61, &"ochre", 0)
 	door = [cx, 1, 61, 46, 58]

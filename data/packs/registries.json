@@ -2644,6 +2644,21 @@
    ]
   },
   {
+   "id": "themes.structures.boats",
+   "match": "themes/*/structures/boats.json",
+   "collections": []
+  },
+  {
+   "id": "themes.structures.graves",
+   "match": "themes/*/structures/graves.json",
+   "collections": []
+  },
+  {
+   "id": "themes.structures.roomier",
+   "match": "themes/*/structures/roomier.json",
+   "collections": []
+  },
+  {
    "id": "themes.structures.country_bridge",
    "match": "themes/*/structures/country_bridge.json",
    "collections": []
