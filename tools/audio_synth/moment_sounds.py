@@ -448,6 +448,152 @@ def rats_come(n, rng):
 
 
 # name: (maker, seconds, LUFS, what it is)
+# ------------------------------------------------------------------ two lords (asked for by the creatures lane)
+
+def ice(size: float, rng, dur: float | None = None) -> np.ndarray:
+    """A piece of ice struck: brighter and drier than stone, its modes far apart, and it rings a little."""
+    f0 = 620.0 / max(size, 0.02) ** 0.5
+    n = int((dur or 0.07 + 0.25 * size) * SR)
+    x = modes(n, [(f0 * r * rng.uniform(0.96, 1.04), (0.012 + 0.045 * size) / r ** 0.5, a) for r, a in ((1, 0.8), (1.83, 1.0), (2.71, 0.6), (4.37, 0.4), (6.2, 0.2))], rng)
+    t = np.arange(n) / SR
+    chip = g.sos_filter(rng.standard_normal(n), 2500, 12000, order=2)
+    x += 0.5 * chip / np.std(chip) * 0.3 * np.exp(-t / 0.0025)
+    return fade(x / np.max(np.abs(x)), 0.0005, 0.02)
+
+
+ICE = [(212, 0.06, 0.7), (388, 0.05, 1.0), (655, 0.04, 0.9), (1130, 0.028, 0.7), (1870, 0.018, 0.45), (3050, 0.010, 0.3)]
+
+
+def wight_arm_breaks(n, rng):
+    """The crack runs down the arm: ticks that come faster and higher; then the dry report, and the pieces on stone."""
+    x = np.zeros(n)
+    t, gap = 0.0, 0.085
+    while t < 0.62:
+        put(x, ice(float(np.interp(t, [0, 0.62], [0.5, 0.12])), rng), t, 0.18 + 0.4 * t)
+        t += gap * rng.uniform(0.6, 1.3)
+        gap *= 0.86
+        gap = max(gap, 0.012)
+    m = int(0.35 * SR)
+    u = np.arange(m) / SR
+    report = np.sin(2 * math.pi * np.cumsum(120 + 1700 * np.exp(-u / 0.006)) / SR) * np.exp(-u / 0.045)
+    snap = g.sos_filter(rng.standard_normal(m), 500, 9000, order=2) * np.exp(-u / 0.007)
+    put(x, report + 0.8 * snap / np.max(np.abs(snap)), 0.66, 1.0)
+    for size, at, a in ((0.7, 0.93, 0.8), (0.45, 1.02, 0.55), (0.35, 1.11, 0.45)):
+        put(x, stone(size, rng, 0.3) * 0.5 + np.pad(ice(size, rng), (0, max(0, int(0.3 * SR) - ice(size, rng).size)))[: int(0.3 * SR)], at, a)
+    for _ in range(26):
+        v = rng.uniform() ** 1.6
+        put(x, ice(math.exp(rng.uniform(math.log(0.03), math.log(0.22))), rng), 0.95 + 1.0 * v, 0.4 * (1 - 0.8 * v) * rng.uniform(0.4, 1.0))
+    return x, 0.15
+
+
+def wight_open(n, rng):
+    """While he stands open: old ice under load, grating; slow, uneven, never the same strain twice."""
+    s = n / SR
+    x = np.zeros(n)
+    at = 0.0
+    while at < s:
+        d = rng.uniform(0.9, 1.9)
+        f = rng.uniform(16, 30)
+        y = groan(d, [(0, f), (0.4, f * rng.uniform(1.3, 2.0)), (1, f * rng.uniform(0.5, 0.9))], ICE, rng, 0.5)
+        put(x, y * ramp(y.size, (0, 0), (0.25, 1), (0.7, 0.8), (1, 0)), at, rng.uniform(0.5, 1.0))
+        at += d * rng.uniform(0.45, 0.8)
+    return x + 0.25 * grit(n, rng, 2500, 9000, 260), None
+
+
+def wight_mends(n, rng):
+    """Ice pushes out of ice, thick first and then thin, so it climbs; at the end the hand is set down hard."""
+    x = np.zeros(n)
+    m = int(0.84 * SR)
+    grow = groan(0.84, [(0, 34), (0.6, 95), (1, 190)], ICE, rng, 0.3)[:m]
+    thin = groan(0.84, [(0, 60), (1, 260)], [(f * 2.2, d * 0.6, a) for f, d, a in ICE], rng, 0.3)[:m]
+    put(x, grow * ramp(m, (0, 0.1), (0.3, 1), (0.8, 0.5), (1, 0.2)) + 0.7 * thin * ramp(m, (0, 0), (0.45, 0.3), (0.95, 1), (1, 0.2)), 0.0, 0.55)
+    for size, a in ((0.8, 0.6), (0.5, 0.5)):
+        put(x, stone(size, rng, 0.2), 0.86, a)
+    put(x, ice(0.5, rng, 0.16), 0.86, 0.8)
+    return x, 0.02
+
+
+def wight_creak(n, rng):
+    f = rng.uniform(14, 22)
+    y = groan(n / SR, [(0, f), (0.35, f * 1.9), (1, f * 0.6)], ICE, rng, 0.55) * ramp(n, (0, 0), (0.2, 1), (0.55, 0.5), (1, 0))
+    for _ in range(int(rng.integers(1, 4))):
+        put(y, ice(rng.uniform(0.08, 0.25), rng), rng.uniform(0.1, 0.55), rng.uniform(0.2, 0.45))
+    return y, 0.12
+
+
+def wings(n, hz: float, rng, wander: float = 0.05) -> np.ndarray:
+    """One insect: a buzz whose pitch wanders."""
+    t = np.arange(n) / SR
+    f = hz * (1 + wander * np.sin(2 * math.pi * rng.uniform(0.25, 0.8) * t + rng.uniform(0, 6)) + 0.4 * wander * np.sin(2 * math.pi * rng.uniform(1.5, 4.0) * t + rng.uniform(0, 6)))
+    p = np.cumsum(f) / SR + rng.uniform()
+    return sum(np.sin(2 * math.pi * i * p) * a for i, a in ((1, 0.8), (2, 1.0), (3, 0.55), (4, 0.4), (5, 0.2), (6, 0.12)))
+
+
+def queen_hum(n, rng):
+    """The whole hive in one tone, low, with her own under it. A loop: it is cut when her false stroke begins."""
+    t = np.arange(n) / SR
+    x = np.zeros(n)
+    for _ in range(26):
+        x += wings(n, rng.normal(118, 5) * (2 if rng.uniform() < 0.25 else 1), rng, 0.02) * rng.uniform(0.3, 1.0)
+    own = sum(np.sin(2 * math.pi * 59 * i * t + 0.3 * np.sin(2 * math.pi * 0.7 * t)) * a for i, a in ((1, 0.8), (2, 1.0), (3, 0.5), (4, 0.25)))
+    x = g.sos_filter(x / np.std(x) + 0.7 * own / np.std(own), 50, 1500, order=2)
+    return x * (0.85 + 0.15 * np.sin(2 * math.pi * t / 2.9)), None
+
+
+def queen_wings_last(n, rng):
+    """After her: single wings, fewer and fewer, each shorter than the one before; then nothing."""
+    x = np.zeros(n)
+    at, gap, long = 0.0, 0.10, 0.75
+    while at < 5.0:
+        m = int(long * rng.uniform(0.7, 1.2) * SR)
+        buzz = wings(m, rng.uniform(105, 175), rng, 0.1) * ramp(m, (0, 0), (0.08, 1), (0.6, 0.6), (1, 0))
+        put(x, g.sos_filter(buzz, 90, 3500, order=2), at, float(np.interp(at, [0, 5], [0.55, 0.22])))
+        at += gap
+        gap *= 1.34
+        long = max(0.13, long * 0.86)
+    return x, 0.2
+
+
+# ------------------------------------------------------------------ the torch in the hand (claude/prod-light)
+
+def flame(n, rng, size: float) -> np.ndarray:
+    """A flame that eats air: a low flutter; pitch that spits in it. `size` 1 a torch well alight, 0.3 the last of it."""
+    t = np.arange(n) / SR
+    flut = np.interp(np.arange(n), np.arange(0, n + 1800, 1800), rng.uniform(0.35, 1.0, n // 1800 + 2))
+    x = breath(n, rng, 70, 520) * flut * (1 + 0.25 * np.sin(2 * math.pi * 7.3 * t + rng.uniform(0, 6))) * (0.4 + 0.6 * size)
+    x += 0.35 * breath(n, rng, 900, 4500) * flut ** 2 * size
+    for _ in range(int(n / SR * (7 if size > 0.6 else 4))):
+        put(x, ps.burst(0.008, 1400, 8500, 0.0015, rng), rng.uniform(0, n / SR), rng.uniform(0.05, 0.4) * (0.5 + 0.5 * size))
+    return x
+
+
+def torch_takes(n, rng):
+    """Flint, then the pitch catches: a rush that settles into the burning."""
+    x = np.zeros(n)
+    for at in (0.0, 0.19):
+        put(x, ps.burst(0.05, 2200, 11000, 0.009, rng), at, 0.7)
+    x += flame(n, rng, 1.0) * ramp(n, (0, 0), (0.24, 0.0), (0.4, 2.2), (0.6, 1.2), (1, 0.8))
+    return x, 0.25
+
+
+def torch_burns(n, rng):
+    return flame(n, rng, 1.0), None
+
+
+def torch_gutters(n, rng):
+    """The last eighth of it: it goes down, catches itself, goes down again."""
+    dip = np.interp(np.arange(n), np.linspace(0, n, 25), rng.choice([0.12, 0.3, 0.9, 1.0], 25))
+    return flame(n, rng, 0.35) * dip, None
+
+
+def torch_dies(n, rng):
+    x = flame(n, rng, 0.4) * ramp(n, (0, 1), (0.12, 0.5), (0.3, 0.0), (1, 0))
+    x += 1.1 * breath(n, rng, 2200, 9000) * ramp(n, (0, 0), (0.1, 0.6), (0.3, 0.35), (1, 0))
+    return x, 0.2
+
+
+LOOPS = {"wight_open", "queen_hum", "torch_burns", "torch_gutters"}
+
 CUES = {
     "gallery_groan": (gallery_groan, 1.8, -20.0, "Props under load: a groan that rises, three cracks of thick timber, grit running; it ends open"),
     "gallery_fall": (gallery_fall, 3.0, -13.0, "A passage comes down: one blow, stones rolling out, dust settling"),
@@ -471,11 +617,24 @@ CUES = {
     "pack_comes": (pack_comes, 1.2, -18.0, "More than one beast, running at him"),
     "backs_move": (backs_move, 2.0, -28.0, "Hundreds of small wet bodies turn over on a ledge"),
     "rats_come": (rats_come, 2.0, -18.0, "The same bodies pour down and toward him"),
+    "wight_arm_breaks": (wight_arm_breaks, 2.1, -16.0, "A crack runs down an arm of ice, then a dry report and pieces falling on stone"),
+    "wight_open": (wight_open, 6.9, -24.0, "Old ice grating under load, a loop"),
+    "wight_mends": (wight_mends, 1.05, -18.0, "Ice pushes out of ice, thick to thin, and a hand is set down hard"),
+    **{f"wight_creak_{i}": (wight_creak, 0.8, -28.0, "Ice creaks under load as he goes") for i in (1, 2, 3, 4)},
+    "queen_hum": (queen_hum, 8.3, -24.0, "The whole hive hums in one tone, a loop"),
+    "queen_wings_last": (queen_wings_last, 5.4, -27.0, "Single wings, fewer and fewer, then nothing"),
+    "torch_takes": (torch_takes, 1.3, -23.0, "Flint, and a torch catches"),
+    "torch_burns": (torch_burns, 9.1, -30.0, "A torch burns in the hand, a loop"),
+    "torch_gutters": (torch_gutters, 7.7, -33.0, "The last of a torch: it sinks and catches itself, a loop"),
+    "torch_dies": (torch_dies, 0.7, -29.0, "A torch goes out"),
 }
 
 
 def make(name: str) -> np.ndarray:
     fn, s, loud, _ = CUES[name]
+    if name in LOOPS:
+        rng = k.rng(name, "moment")
+        return k.level(np.mean(k.loop(lambda n: g.sos_filter(fn(n, rng)[0], 28, None, order=2), s), axis=1), loud, -6.0)
     x, release = fn(int(round(s * SR)), k.rng(name, "moment"))
     x = fade(g.sos_filter(x, 28, None, order=2), 0.0015, release)
     y = k.level(np.mean(k.stereo(x), axis=1), loud, -4.6)        # mono is written 3 dB higher (au_kit.write)
@@ -486,10 +645,11 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--sheet")
+    ap.add_argument("--title", default="Moments of the dungeon kinds: catacomb, crypt, ruin hideout, warren, beast nest, sewer")
     a = ap.parse_args()
     total, rows, sheet = 0, [], []
     for name, (_, s, _, what) in CUES.items():
-        rows.append({"name": name, "kind": "sfx", "seconds": s, "prompt": what + ", no music", "category": "dungeon", "ext": "ogg", **({"long_because": "as long as the basin takes to fill (moments.json rise_s)"} if s > 10 else {}),
+        rows.append({"name": name, "kind": "loop" if name in LOOPS else "sfx", "seconds": s, "prompt": what + ", no music", "category": "dungeon", "ext": "ogg", **({"long_because": "as long as the basin takes to fill (moments.json rise_s)"} if s > 10 else {}),
                      "generator": "tools/audio_synth/moment_sounds.py"})
         if a.only and name not in a.only:
             continue
@@ -500,7 +660,7 @@ def main() -> int:
         sheet += [{"x": x, "say": f"{name}, {what}", "gap": 1.2}]
     k.manifest(ROOT / "game/audio/moment_sounds.json", "What happens in a dungeon kind's own room (moments.json); made by tools/audio_synth/moment_sounds.py, mono, heard to 34 m.", rows)
     if a.sheet and a.only:
-        print(k.sheet(sheet, a.sheet, "Moments of the dungeon kinds: catacomb, crypt, ruin hideout, warren, beast nest, sewer", "Each sound alone, in the order of the table. Asked for by the dungeons lane."))
+        print(k.sheet(sheet, a.sheet, a.title, "Each sound alone, in the order of the table."))
     elif a.sheet:
         seq = [dict(r) for r in sheet]
         by = {r["say"].split(",")[0]: r["x"] for r in sheet}
