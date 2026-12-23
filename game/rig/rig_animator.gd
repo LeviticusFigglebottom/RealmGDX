@@ -1841,7 +1841,7 @@ const REACH_S := 0.42
 var reach_t := -1.0
 var reach_back := false
 var stowed := false                # nothing in the hands: they have the reins, or swing empty
-const FILL_S := 0.32                # from empty hands to the carry, and back
+const FILL_S := 0.22                # from empty hands to the carry, and back
 var _full_w := 1.0
 var _mclip_waits := false
 

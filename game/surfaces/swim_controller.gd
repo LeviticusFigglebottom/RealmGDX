@@ -343,6 +343,7 @@ func step_actor(slot_key: int, actor: CharacterBody3D, want_xz: Vector3, vertica
 	if holds and heavy_sink > 0.0:
 		target_vy = clampf((surface_feet_y - pos.y) * BUOYANCY_K, -0.5, HAUL_V / (1.0 + float(st["armour_mass_kg"]) / 60.0))
 
+	st["rises"] = target_vy > 0.0        # the water, his strokes or his hands on a wall take him up
 	actor.velocity.y = lerpf(actor.velocity.y, target_vy, 1.0 - exp(-WATER_DRAG_Y * step_dt))
 	return st
 

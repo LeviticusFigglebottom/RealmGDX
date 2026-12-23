@@ -663,7 +663,7 @@ func _move(dt: float) -> void:
 	if is_swimming and is_down():             # nothing bears him up any more: he goes down slowly, in plate faster
 		var sinks := lerpf(LIMP_SINK, LIMP_SINK_PLATE, smoothstep(15.0, 40.0, float(swim_info.get("armour_mass_kg", 0.0))))
 		velocity.y = lerpf(vy_dry, -sinks, 1.0 - exp(-2.5 * dt))
-	elif is_swimming and _airless(swim_info) and not (want_jump or swim_vertical > 0.05):      # (he still fights his way up)
+	elif is_swimming and _airless(swim_info) and not bool(swim_info.get("rises", false)):
 		_hangs(vy_dry, dt)
 	if _leap(md, want_jump or swim_vertical > 0.5, float(swim_info.get("water_y", -INF)), dt):
 		is_swimming = false                   # in the air above all: the jump's pose, and the water does not brake it
@@ -843,7 +843,7 @@ var on_line: LineClimb = null           # the ladder or the rope he is on
 var _line_wait := 0.0
 var _line_was: LineClimb = null
 var _line_fade := 0.0                  # what is left of his hold on the one he just left
-const LINE_FADE_S := 0.32
+const LINE_FADE_S := 0.22
 
 
 func _seek_line() -> void:
