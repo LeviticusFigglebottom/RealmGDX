@@ -1105,26 +1105,31 @@ func _woodcutters(sd: int) -> Dictionary:
 
 func _fallen_tree(sd: int) -> Dictionary:
 	var p := Pen.new(pal, 256, 56, 96, sd)
-	# The trunk lies across the verge: root plate at one end, sawn rounds where carters cut a way through.
-	p.slab(&"trunk", -110, 0, -6, -20, 10, 5, 23)
-	p.box(&"plank", -20, 1, -5, -20, 9, 4)
-	p.drum(&"dirt", -116, 0, 0, 20, 12.0)
-	p.clear(-128, 0, -12, -119, 22, 12)
-	p.clear(-110, 0, -12, -104, 22, 12)
-	p.slab(&"trunk", -110, 0, -6, -105, 10, 5, 23)
-	for k in 4:
-		p.beam(&"trunk", Vector3(-116, 10, 0), Vector3(-122, 4 + k * 5, -10 + k * 7), 2)
+	# The trunk lies across the verge, round and tapering: root plate at one end, sawn rounds where carters cut a way through.
+	p.pole(&"trunk", Vector3(-112, 7.0, 0), Vector3(-66, 6.2, 0.6), 7.6, 6.6)
+	p.pole(&"trunk", Vector3(-66, 6.2, 0.6), Vector3(-20, 5.4, -0.4), 6.6, 5.9)
+	p.pole(&"plank", Vector3(-20.4, 5.4, -0.4), Vector3(-19.4, 5.4, -0.4), 5.1, 5.1)
+	p.drum(&"dirt", -115, 0, 0, 3, 11.0)
+	for k in 9:
+		var a := float(k) * TAU / 9.0 + p.r(k) * 0.5
+		var out := 9.0 + 9.0 * p.r(k + 20)
+		p.pole(&"trunk", Vector3(-111, 7, 0), Vector3(-117 - 5.0 * p.r(k + 40), maxf(7.0 + sin(a) * out, 0.5), cos(a) * out), 3.0, 0.9)
 	for k in 3:
-		p.slab(&"trunk", -6 + k * 16, 0, -6 + k * 3, 4 + k * 16, 10, 5 + k * 3, 23)
-		p.box(&"plank", -6 + k * 16, 1, -5 + k * 3, -6 + k * 16, 9, 4 + k * 3)
-		p.box(&"plank", 4 + k * 16, 1, -5 + k * 3, 4 + k * 16, 9, 4 + k * 3)
-	p.slab(&"trunk", 60, 0, 4, 110, 8, 12, 23)
-	p.beam(&"trunk", Vector3(-70, 10, 0), Vector3(-58, 26, -16), 2)
-	p.beam(&"trunk", Vector3(-50, 10, 2), Vector3(-44, 24, 18), 2)
-	p.drum(&"trunk", 30, -30, 0, 7, 7.0)
-	p.drum(&"plank", 30, -30, 8, 8, 7.0)
-	p.box(&"moss", -90, 11, -4, -60, 11, 3)
-	p.box(&"moss", -40, 11, -2, -28, 11, 4)
+		var x := -5.0 + float(k) * 16.0 + 3.0 * p.r(k + 60)
+		var z := float(k) * 4.0 - 1.0
+		var turn := (p.r(k + 64) - 0.5) * 7.0                # each lies as it rolled
+		var rr := 5.7 - float(k) * 0.25
+		p.pole(&"trunk", Vector3(x, rr - 0.6, z - turn), Vector3(x + 9.5, rr - 0.6, z + turn), rr, rr)
+		p.pole(&"plank", Vector3(x - 0.5, rr - 0.6, z - turn * 1.1), Vector3(x + 10.0, rr - 0.6, z + turn * 1.1), rr * 0.86, rr * 0.86)
+	p.pole(&"trunk", Vector3(60, 4.4, 8), Vector3(110, 3.0, 10), 5.0, 3.2)
+	p.pole(&"plank", Vector3(59.5, 4.4, 8), Vector3(60.5, 4.4, 8), 4.3, 4.3)
+	p.pole(&"trunk", Vector3(92, 4, 9), Vector3(104, 15, 20), 1.8, 0.7)
+	p.pole(&"trunk", Vector3(-70, 9, 0), Vector3(-57, 27, -16), 2.4, 0.8)
+	p.pole(&"trunk", Vector3(-50, 8, 2), Vector3(-43, 25, 18), 2.2, 0.8)
+	p.pole(&"trunk", Vector3(30, -2, -30), Vector3(30, 7.4, -30), 8.0, 6.9)
+	p.pole(&"plank", Vector3(30, 7.2, -30), Vector3(30, 8.0, -30), 6.1, 6.1)
+	for k in 7:
+		p.drum(&"moss", -96 + k * 11 + int(5.0 * p.r(k + 80)), int(4.0 * p.r(k + 90)) - 2, 11, 13 - k * 11 / 38, 2.0 + 2.0 * p.r(k + 100))
 	p.tuft(-80, 16, 5, &"fern")
 	p.tuft(-30, -16, 5, &"fern")
 	p.tuft(80, -14, 4)
