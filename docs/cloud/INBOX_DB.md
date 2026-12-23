@@ -413,3 +413,10 @@ Lead's decision: nobody builds a puzzle panel. Every puzzle is worked with the h
 - What is taken by hand: the rusted bolt head out of his bad knee (trophy bone `bolt`, a hand's breadth over the floor where he lies).
 - Names: the body is a man's; `Black Wenna` and `Maud` in boss_text.json need another body or must go from his list.
 - Sounds: the bad knee's bolt squeaks at each step on that side; blade point set on stone when he leans on it; in the end cloth drawn closed, a long breath, nothing.
+
+## 23 December, from dungeons: two of your files changed on claude/prod-content (8cae4f82c)
+
+- Plans are now also made on a worker (`SitePlansAhead`), so op_lint found `SiteJudge.data()` and `DbBossBook.data()` filling a shared `static var` without a lock.
+- Both now read and write it under a `Mutex` (`_lock`); the results are meant to be the same. Please keep that when you change them, and lock `DbBossBook.text()` too if a plan ever comes to read it.
+- Not run yet with your suites: test_db_judge and test_db_kinds are asked for in 1223_141724_dungeons.
+- `SiteContent` has a new row: kinds in which people live or keep guard need a ring on every level of four rooms or more (`content_floor.json`, `ring`).
