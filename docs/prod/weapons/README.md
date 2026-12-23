@@ -40,8 +40,12 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
   - The poses are `RigStances.RIDE_FIGHT`, played by `RigAnimator._ride_fight` over the seat. She answers a blow (`HorseBody.struck`) and a lance's shock (`checked`).
   - Gate: `game/mounts/tests/test_saddle_fight.gd`. Previews: `game/tools/combat_anim/saddle_dump.gd`. Films: `saddle_film.gd`.
 - **Throwing** (`Throwing`, `LivingValley.action_throw`): with a javelin, an axe, a knife or a stone in hand and nobody within 1.55 m, a press flicks it and a held
-  press throws it hard overarm; the numbers are `movesets.json` `thrown`. It flies as itself, sticks in turf or wood (or drops), and lies there in the ledger as
-  the player's own until he takes it up. The next like it comes to hand on the same key. `game/combat/tests/test_throwing.gd`. A flask and a net are still only struck with.
+  press throws it hard overarm; the numbers are each thing's own (`weapons.json` `dmg` and `throw`: speed, wind, poise). It flies as itself, sticks in turf or wood (or drops), and lies there in the ledger as
+  the player's own until he takes it up. The next like it comes to hand on the same key. `game/combat/tests/test_throwing.gd`, `test_thrown_each.gd`.
+- **A net and a flask** (`ThrownWorks`, `NetCords`; numbers in `weapons.json` `net` and `fire`): always thrown. The net opens as it flies, wraps up to two foes and holds them
+  (a big one shorter, a chief or a dungeon's master is only slowed); a blow on one in the net tells as on one who reels and cuts cords; one just freed throws the next one off. It lies
+  where it came down and can be taken up. The flask breaks and burns for some seconds under foe, friend and thrower alike, lights straw, silk and timber through MatterSim, is out
+  sooner in rain and does not burn on water. `game/combat/tests/test_net_flask.gd`.
 - **The sling looses a stone** and is whirled faster as it is drawn, with a whirr each turn. The crossbow looses a bolt.
 - **Arms worn are the arms fought with** (`ArmsWorn`): the hero's quick-key weapons hang on him, one at the hip and one on the back; a drawn sword leaves its
   scabbard, cut to the section of that very blade. Gate: `game/rig/tests/test_arms_worn.gd`. Fighters lose the sculpted shield, bow case and dirk that did not match their hands.

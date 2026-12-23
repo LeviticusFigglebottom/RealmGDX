@@ -7,13 +7,15 @@ extends RefCounted
 ##   turn    how it goes through the air: &"none" point first, &"over" end over end about its middle, &"tumble" a stone
 ##   sticks  what it stays standing in: a javelin in earth and wood, a blade in wood; a stone in nothing
 ##   pose    the body's keys (RigStances throw_<pose>_*): a javelin from over the shoulder, the rest from behind the ear
-## A flask and a net are thrown for what they do where they land, which nothing answers yet: they are struck with, as before.
+##   work    what it does where it lands (ThrownWorks): &"net" wraps, &"fire" breaks and burns. Always thrown, never struck with
 
 const ROWS := {
 	"javelin": {"id": "wpn.thrown.javelin", "turn": &"none", "sticks": [&"earth", &"wood"], "pose": &"javelin", "mid": 0.10},
 	"throwing_axe": {"id": "wpn.thrown.axe", "turn": &"over", "sticks": [&"wood"], "pose": &"hand", "mid": 0.14, "turn_m": 3.4},
 	"throwing_knife": {"id": "wpn.thrown.knife", "turn": &"over", "sticks": [&"wood"], "pose": &"hand", "mid": 0.06, "turn_m": 2.6},
 	"sling_stone": {"id": "wpn.thrown.rock", "turn": &"tumble", "sticks": [], "pose": &"hand", "mid": 0.03, "turn_m": 1.7},
+	"casting_net": {"id": "wpn.thrown.net", "turn": &"none", "sticks": [], "pose": &"hand", "mid": 0.0, "work": &"net"},
+	"oil_flask": {"id": "wpn.thrown.flask", "turn": &"tumble", "sticks": [], "pose": &"hand", "mid": 0.08, "turn_m": 2.4, "work": &"fire"},
 }
 const NEAR_M := 1.55             # a foe this near before him is struck with it, not thrown at: a tap, not a held throw
 const STICK_MPS := 7.0
@@ -27,6 +29,16 @@ static func model(item: Node) -> String:
 
 static func row(name: String) -> Dictionary:
 	return ROWS.get(name, {})
+
+
+static func work(name: String) -> StringName:
+	return row(name).get("work", &"")
+
+
+## What the hero is told of it (theme words, weapons.json `nouns`): "" when there is nothing to say.
+static func line(name: String, key: String) -> String:
+	var n: Dictionary = (CombatData.file("themes/fantasy/combat/weapons.json").get("nouns", {}) as Dictionary).get(weapon_id(name), {})
+	return String((n.get("lines", {}) as Dictionary).get(key, ""))
 
 
 static func weapon_id(name: String) -> String:
@@ -73,6 +85,8 @@ static func wind(name: String) -> float:
 
 ## The thing as it flies: its point along +Z, its middle at the origin, so that it turns about its own weight.
 static func flying(name: String, tier: String) -> Node3D:
+	if work(name) == &"net":
+		return NetCords.new()                     # it opens as it goes (NetCords.fly)
 	var pivot := Node3D.new()
 	var item := GearHolds.make(name, tier)
 	var tip := item.get_node_or_null("Tip") as Node3D
@@ -80,6 +94,13 @@ static func flying(name: String, tier: String) -> Node3D:
 	var turn := Basis(Quaternion(along, Vector3.BACK))
 	item.transform = Transform3D(turn, turn * (-along * float(row(name).get("mid", 0.0))))
 	pivot.add_child(item)
+	if work(name) == &"fire":
+		var rag := VoxelFlame.new()               # the rag burns in its neck
+		rag.name = "Rag"
+		rag.size = 0.3
+		rag.cubes = 6
+		item.add_child(rag)
+		rag.position = tip.position if tip != null else Vector3(0.0, 0.18, 0.0)
 	return pivot
 
 

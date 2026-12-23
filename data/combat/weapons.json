@@ -1437,6 +1437,23 @@
         "crush": 3
       },
       "ap": 0.0,
+      "throw": {
+        "wind": 1.0,
+        "soft": {"speed_mps": 11, "dmg": 1.0, "poise": 8},
+        "hard": {"speed_mps": 16, "dmg": 1.4, "poise": 11}
+      },
+      "fire": {
+        "doc": "Lamp oil with a rag alight in its neck: it breaks where it lands and burns there. `hurt` every `every_s` to whoever stands in it, the thrower and his own too; `rain_rate`: how much faster it burns out in the rain; `ops`: what it does to straw, silk and timber (MatterSim).",
+        "radius_m": 1.2,
+        "burn_s": 6.0,
+        "every_s": 0.5,
+        "hurt": 5,
+        "rain_rate": 2.0,
+        "ops": [
+          {"op": "paint", "material": "lamp_oil", "radius_cells": 5},
+          {"op": "add_heat", "radius_cells": 6, "degrees": 400}
+        ]
+      },
       "stack": 3,
       "spin": "tumble",
       "flags": [
@@ -1462,6 +1479,24 @@
       "mass_kg": 1.5,
       "dmg": {},
       "ap": 0.0,
+      "throw": {
+        "wind": 1.25,
+        "soft": {"speed_mps": 9, "dmg": 0.0, "poise": 0},
+        "hard": {"speed_mps": 13, "dmg": 0.0, "poise": 0}
+      },
+      "net": {
+        "doc": "Whoever it comes down on stands and struggles for `hold_s` (`big_s` one taller than `big_m` or as broad); each blow that finds him open cuts cords and takes `blow_frees_s` off it. A master of a hall or a band is not held: it slows him to `slow_k` for `slow_s`. One just free is wary of it for `wary_s`. `spread_m`: how far from where it lands it still reaches; `catch_m`: how far beside its way it still catches, once open.",
+        "hold_s": 3.0,
+        "big_s": 1.6,
+        "big_m": 2.4,
+        "most": 2,
+        "spread_m": 0.9,
+        "catch_m": 0.5,
+        "blow_frees_s": 1.2,
+        "wary_s": 6.0,
+        "slow_s": 2.5,
+        "slow_k": 0.5
+      },
       "stack": 1,
       "spin": "spread",
       "flags": [
@@ -1470,7 +1505,7 @@
         "recoverable"
       ],
       "value": 0.3,
-      "note": "Entangles up to 2 actors in a 1.2 m spread: no attacks, move x0.3 for 3 s or until cut free. Fishers carry them."
+      "note": "Entangles up to 2 actors in a 1.2 m spread: no steps, no attacks for 3 s or until cut free. Fishers carry them."
     }
   ]
 }

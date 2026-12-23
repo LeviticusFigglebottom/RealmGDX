@@ -298,6 +298,10 @@ var _flown := 0.0
 ## A thrown thing turns in the air by the metres it goes, so it is the same throw at any frame rate.
 func _turn_over(metres: float) -> void:
 	var r := Throwing.row(variant)
+	if _visual_root is NetCords:
+		_flown += metres
+		(_visual_root as NetCords).fly(_flown)
+		return
 	if r.is_empty() or r.get("turn") == &"none" or _visual_root == null:
 		return
 	_flown += metres
@@ -305,8 +309,19 @@ func _turn_over(metres: float) -> void:
 	_visual_root.basis = Basis(Vector3.RIGHT, a) if r.turn == &"over" else Basis(Vector3(0.6, 0.35, 0.72).normalized(), a)
 
 
+## Metres it has gone, as its turning and a net's opening go by them.
+func flown() -> float:
+	return _flown
+
+
 ## What it struck has it, or throws it off: a javelin stands in the turf, an axe in a post, the rest drops where it is.
 func _after_blow(info: Dictionary) -> void:
+	if Throwing.work(variant) != &"":
+		state = State.EXPIRED                 # the net and the flask are ThrownWorks' from here
+		_remove_from_pool(self)
+		if is_inside_tree():
+			queue_free()
+		return
 	var dir: Vector3 = info["dir"]
 	var n: Vector3 = info["normal"]
 	var met: Variant = info.get("collider")
@@ -422,6 +437,7 @@ func lodge_at(
 		"impact_material": eff_mat,
 		"is_headshot": eff_headshot,
 		"variant": variant,
+		"projectile_id": projectile_id,
 		"speed_mps": impact_speed,
 		"shooter_id": shooter_id,
 		"element": spell_element,
