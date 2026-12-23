@@ -1,9 +1,12 @@
-# Result 1223_113102_dungeons (part, 25 to come, 12:34 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 21 to come, 12:37 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | BASE_test_db_kinds | 0 | 84 | 0 | 0 |
+| BASE_test_s_site_dungeon_reach | 0 | 185 | 0 | 1 |
+| BASE_test_site_dungeon_plan | 0 | 342 | 0 | 0 |
+| NEWER_0e2da5ad_test_db_kinds | 1 | 133 | 0 | 0 |
 | content_12seeds | 1 | 224 | 0 | 0 |
 | kept | 0 | 666 | 0 | 0 |
 | kept_plant_ignore | 1 | 613 | 0 | 0 |
@@ -11,6 +14,7 @@
 | test_db_judge | 1 | 101 | 0 | 0 |
 | test_db_judge_live | 0 | 66 | 0 | 0 |
 | test_db_kinds | 1 | 114 | 0 | 0 |
+| test_db_site_after | 0 | 81 | 0 | 0 |
 | test_s_site_dungeon_reach | 1 | 125 | 0 | 1 |
 | test_site_dungeon_plan | 1 | 478 | 0 | 0 |
 | test_site_dungeon_story | 0 | 95 | 0 | 0 |
@@ -24,6 +28,28 @@ All 27 rows whole: `RES_1223_113102_dungeons_rows.md` (GT8 may push only RES_*.m
 **BASE_test_db_kinds** (rc=0, 84 s)
 ```
 SUMMARY: 21/21 PASS, 0 FAIL
+```
+
+**BASE_test_s_site_dungeon_reach** (rc=0, 185 s)
+```
+SUMMARY: 6/6 PASS, 0 FAIL
+```
+
+**BASE_test_site_dungeon_plan** (rc=0, 342 s)
+```
+SUMMARY: 109/109 PASS, 0 FAIL
+```
+
+**NEWER_0e2da5ad_test_db_kinds** (rc=1, 133 s)
+```
+  [FAIL] [K0] 25 kinds; the twelve new ones have entrance, mood, puzzles, programme, text, real species; size text clean -- 25 kinds, missing ["den:rules"]
+  [FAIL] [K2] dens at tier 1 only, 2-3 rooms on one level, no stair, lint clean; tiers read as named bands -- 97 dens, bad ["cave s1: 5 rooms 1 levels [\"DEN_TOO_BIG:5 rooms, 1 levels\"]", "cave s3: 5 rooms 1 levels [\"DEN_TOO_BIG:5 rooms, 1 levels\"]"], above tier 1 0, bands ["hold", "hold", "delve", "delve", "deep_delve", "deep_delve"]
+  [FAIL] [K4:crypt] 30 seeds x tiers 1-6 lint clean, every room of its own levels has one of its purposes -- ["DEN_TOO_BIG:6 rooms, 1 levels"]
+  [FAIL] [K4:beast_nest] 30 seeds x tiers 1-6 lint clean, every room of its own levels has one of its purposes -- ["DEN_TOO_BIG:6 rooms, 1 levels"]
+  [FAIL] [K4:oubliette] 30 seeds x tiers 1-6 lint clean, every room of its own levels has one of its purposes -- ["DEN_TOO_BIG:6 rooms, 1 levels"]
+  [FAIL] [K4:smugglers_cove] 30 seeds x tiers 1-6 lint clean, every room of its own levels has one of its purposes -- ["DEN_TOO_BIG:5 rooms, 1 levels"]
+  [FAIL] [K4:cult_shrine] 30 seeds x tiers 1-6 lint clean, every room of its own levels has one of its purposes -- ["DEN_TOO_BIG:6 rooms, 1 levels"]
+SUMMARY: 14/21 PASS, 7 FAIL
 ```
 
 **content_12seeds** (rc=1, 224 s)
@@ -93,6 +119,11 @@ test_db_judge_live: 6 passed, 0 failed
   [FAIL] [K4:smugglers_cove] 30 seeds x tiers 1-6 lint clean, every room of its own levels has one of its purposes -- ["DEN_TOO_BIG:5 rooms, 1 levels"]
   [FAIL] [K4:cult_shrine] 30 seeds x tiers 1-6 lint clean, every room of its own levels has one of its purposes -- ["DEN_TOO_BIG:6 rooms, 1 levels"]
 SUMMARY: 14/21 PASS, 7 FAIL
+```
+
+**test_db_site_after** (rc=0, 81 s)
+```
+DB_SITE_AFTER_SUMMARY: passed=36 failed=0 total=36
 ```
 
 **test_s_site_dungeon_reach** (rc=1, 125 s)
@@ -172,5 +203,7 @@ No test_site_moments and no suite named for the site save on this branch (test_s
 **test_site_dungeon_plan: 11 of 109 red.** Ten kinds have tier 1 dens of 5 or 6 rooms on one level, more than the size allows (DEN_TOO_BIG; the first bad seed of each stands below), where the test wants none in 200 seeds. **N2:** with `dungeon.loop_ratio` 0 a catacomb now has 4 loops, not 0. Likely cause, from the diff only: site_layouts adds ways round whatever the ratio says, and in a den it does so with a room more than `rooms[1]`. If the floor of ways is meant to outrank the knob, N2 must say so; the dens break their own lint. Being run for comparison: claude/one 022f03905 (BASE_) and this branch's newer 0e2da5ade (NEWER_), which draws small sites more often.
 
 **test_db_kinds: 7 of 21 red,** six of them (K2, five K4) the same too big dens; K0: size text missing for "den:rules", so the den's rule in site_rules.json and its text no longer agree. **test_s_site_dungeon_reach SR3:** 3 of 4 clues, notes and marks prompt and are read. Both being run on claude/one (BASE_) and on 0e2da5ade (NEWER_).
+
+test_db_kinds is 21 of 21 on the base: the reds are this branch's. **test_db_judge J1b** is red for the same dens.
 
 
