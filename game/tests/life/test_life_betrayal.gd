@@ -300,8 +300,8 @@ func _vesperas() -> void:
 	await _esc()
 	await _next_day(9.0)
 	var s8b := await _sign(THIEF, 2)
-	var hint := _spoken(n8, SOLDIER, ["hint"])
-	_gate("BT8", g8 == 2 and s8 and shut and s8b and "Vespera" in hint, "she turns again; sorry is not said twice; the next day Bram names her", "'%s'" % hint)
+	var hint := _spoken(0, SOLDIER, ["hint"])
+	_gate("BT8", g8 == 2 and s8 and shut and s8b and "Vespera" in hint, "she turns again; sorry is not said twice; the next day Bram names her", "gifts %d, sign %s, shut %s, second %s '%s' | %s" % [g8, s8, shut, s8b, hint, str(_heart().events)])
 
 	var p9 := purse()
 	await _hour(3.0)
@@ -327,7 +327,7 @@ func _vesperas() -> void:
 	await _press_card("join")
 	await _esc()
 	_gate("BT10", a10 != null and "met_back" in ids10 and got == want / 2 and once and again and not _cp().get_companion(slot, THIEF).is_empty(), "met again she gives back half, once; let lie, she walks with him again",
-		"%s, %d back" % [str(ids10), got])
+		"%s, %d back of %d, once %s, again %s, joined %s" % [str(ids10), got, want, once, again, not _cp().get_companion(slot, THIEF).is_empty()])
 
 	# ---- BT11: the same grudge with the signs left out ----
 	_cp().note_member(slot, THIEF, "grudge", {"n": 3})

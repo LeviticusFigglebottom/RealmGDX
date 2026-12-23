@@ -557,6 +557,9 @@ func inform(slot: int, ev: int, teller: int) -> int:
 	e.flags = (int(e.flags) & ~E.E_SECRET) | E.E_WITNESSED | E.E_PLAYER_INVOLVED
 	s._touch("events", ev)
 	s.add_info(teller, ev, 0, 230, 0, 0, 230)
+	var captain := int(s.person_by_key(StringName(ValleyDeeds.WATCH_CAPTAIN_KEY)))
+	if captain != 0:
+		s.add_info(captain, ev, 1, 220, 0, teller, 220)      # he may have heard of it before, without a name
 	for rec: Dictionary in (deeds().get(&"log") as Array):
 		if int(rec.get("event", 0)) == ev:
 			rec["identified"] = true

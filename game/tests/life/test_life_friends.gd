@@ -365,14 +365,17 @@ func _live() -> void:
 	await _frames(4)
 	var red := _one_place(_asked)
 	ValleyFriends.planted_no_post = false
-	await _hour(posmod(tick(), 1440) / 60.0 + 0.5)
+	for _i in 60:                                 # (the plant sent them walking home beside themselves)
+		if _one_place(_asked):
+			break
+		await _frames(20)
 	var back := _one_place(_asked)
 	var joined := not _cp().get_companion(slot, cid).is_empty()
 	await _open(cid)
 	await _press_card("dismiss")
 	await _frames(40)
 	_gate("FA10", again != "" and joined and back and _cp().get_companion(slot, cid).is_empty() and ValleyFriends.away_of(v).is_empty() and _told(n9, "Their post is theirs again"),
-		"asked again they come again; sent home on the card, the post is theirs", "%s joined %s" % [again, joined])
+		"asked again they come again; sent home on the card, the post is theirs", "%s joined %s, one place %s, in party %s, away %s" % [again, joined, back, not _cp().get_companion(slot, cid).is_empty(), str(ValleyFriends.away_of(v))])
 
 	# ---- FA11, FA13b ----
 	await _hour(22.5)

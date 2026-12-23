@@ -204,16 +204,16 @@
  },
  "accept": {
   "free": [
-   "You don't owe me a thing. {days} days, and glad of it. {post}",
-   "For you? For nothing. {days} days, then I'm wanted here. {post}",
-   "I'd hoped you'd ask. Keep your coppers. {days} days. {post}",
-   "I'll come, and I won't take coin from a friend. {days} days. {post}"
+   "You don't owe me a thing. {days}, and glad of it. {post}",
+   "For you? For nothing. {days}, then I'm wanted here. {post}",
+   "I'd hoped you'd ask. Keep your coppers. {days}. {post}",
+   "I'll come, and I won't take coin from a friend. {days}. {post}"
   ],
   "wage": [
-   "I'll come, if I don't lose by it. {wage} a day, the first in my hand now, and {days} days. {post}",
-   "{days} days, {wage} for each, the first before we go. That's fair to us both. {post}",
-   "I've bread to buy like anyone. {wage} a day for {days} days, one day down. {post}",
-   "Aye. {wage} a day, and I'm home again in {days} days. Pay the first now. {post}"
+   "I'll come, if I don't lose by it. {wage} a day, the first in my hand now, and {days}. {post}",
+   "{days}, {wage} for each, the first before we go. That's fair to us both. {post}",
+   "I've bread to buy like anyone. {wage} a day for {days}, one day down. {post}",
+   "Aye. {wage} a day, and I'm home again in {days}. Pay the first now. {post}"
   ]
  },
  "minded": [

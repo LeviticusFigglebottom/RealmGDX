@@ -287,7 +287,9 @@ func unsaid(lv: Node, cp: CompanionParty, slot: int, cid: String) -> int:
 	var worth := 0
 	for ev_v: Variant in (cp.heart(slot).get("saw", {}) as Dictionary).get(cid, []):
 		var ev := int(ev_v)
-		if ev in open or law.is_answered(slot, ev) or not st.events.has(ev) or law.watch_told(ev):
+		if ev in open or law.is_answered(slot, ev) or not st.events.has(ev):
+			continue
+		if PeopleSim._actor(st.events[ev], E.R_AGENT) != 0 and law.watch_told(ev):      # (the watch may know of a theft and not whose it was)
 			continue
 		if law.fine_for(ev) > worth:
 			worth = law.fine_for(ev)
