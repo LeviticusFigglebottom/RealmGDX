@@ -121,7 +121,7 @@ func setup(p_overworld: VoxelOverworld, p_region: RegionPager, p_seed: int, basi
 
 
 static func _prepare(def: Dictionary, own: Dictionary) -> Dictionary:
-	var out := {}
+	var out := {"hollows": bool(own.get("hollows", false))}      # its plants keep to the hollows, the crests are bare
 	for hab: String in def:
 		var src: Dictionary = own.get(hab, def[hab])
 		if not own.has(hab) and own.has("else") and hab in ["lush", "dry", "verge"]:
@@ -675,6 +675,13 @@ const PIECE_AIR := {"hives": {1: 7.0, 0: 1.0}, "orchard": {1: 2.0, 0: 1.5, 6: 0.
 	"glow_ring": {8: 1.8, 4: 3.0, 3: 1.0}, "standing_stones": {8: 0.7, 4: 1.2}, "burnt": {9: 1.4}, "shrine": {4: 1.0, 0: 1.0}, "old_tree": {4: 1.6, 7: 1.2, 0: 0.8}, "mushroom_ring": {4: 1.6, 5: 0.8}, "dolmen": {8: 0.6}}
 
 
+## How much grows at (x, z) in a land of dunes: all of it where the ground lies lower than round about, nothing on a crest.
+static func _hollow(design: RegionDesign, x: float, z: float) -> float:
+	const R := 16.0
+	var hs := design.design_heights(PackedFloat64Array([x, x + R, x - R, x, x]), PackedFloat64Array([z, z, z, z + R, z - R]))
+	return clampf(((hs[1] + hs[2] + hs[3] + hs[4]) * 0.25 - hs[0]) / 0.5 + 0.25, 0.02, 1.0)
+
+
 ## The plants of one cell for one ring: {kind: buffer}. `home`: the ground is Belorgard's own.
 func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dictionary:
 	var out := {}
@@ -730,7 +737,8 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			var wild := not home or (is_instance_valid(overworld.home_flora) and Vector2(sx, sz).length() > F.TOWN_R + 24.0)
 			var path := _nature.path_dist(sx, sz) if wild else 99.0
 			var glade := clampf(1.0 - _nature.glade_edge(sx, sz) / 3.0, 0.0, 1.0) if wild else 0.0
-			subs[sj * 4 + si] = [hb, wave, path, {}, {}, VLB._vnoise(sx * 0.03 - 7.0, sz * 0.03 + 9.0, s + 9003), glade, _nature.stand(sx, sz) if wild else 0.0]
+			subs[sj * 4 + si] = [hb, wave, path, {}, {}, VLB._vnoise(sx * 0.03 - 7.0, sz * 0.03 + 9.0, s + 9003), glade, _nature.stand(sx, sz) if wild else 0.0,
+				_hollow(design, sx, sz) if bool(hb.get("hollows", false)) and is_instance_valid(design) else 1.0]
 	# Round houses the geese and the goats keep the grass down, and only what thrives there flowers: a village is where a
 	# view has the most to draw already, and each kind of plant is a draw.
 	var grazed := false
@@ -773,6 +781,8 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			if home and fld.height_at(x, z) < fld.water_level + 0.04:
 				continue
 			var sub: Array = subs[mini(int((z - oz) * 0.5), 3) * 4 + mini(int((x - ox) * 0.5), 3)]
+			if float(sub[8]) < 1.0 and hab != "shore" and NatureDesign.h2(gi, gj, sal + 9) > float(sub[8]):
+				continue
 			var hb2: Dictionary = sub[0]
 			var g: Dictionary = hb2["grass"]
 			var rnd := NatureDesign.h2(gi, gj, sal + 2)

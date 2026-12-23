@@ -91,6 +91,7 @@ func _init(p_design: RegionDesign, p_data: Dictionary, p_seed := 0) -> void:
 			var at := Array(ids).find(id3)
 			if at >= 0 and is_instance_valid(design):
 				_spoils.append([at, spoil[id3]])
+				_harsh[at] = true
 				for d3: String in spoil[id3]:
 					seen[d3] = true
 		for id2: Variant in ids:
@@ -156,6 +157,7 @@ const RIM_FW := 0.55                  # woods thinner than this are an edge (dat
 var _climbs := {}
 const SPOIL_M := 45.0
 var _spoils: Array = []               # [biome index, its dead trees] of the laid biomes that sicken their neighbours' woods (data `spoils`)
+var _harsh := {}                       # ... as a set: they do not spoil each other
 const APART_M := 2.2                  # no two stems stand nearer
 const CLOSE: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1)]
 const CROSS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
@@ -218,11 +220,9 @@ func choose(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: f
 	if bi < 0 or bi >= entries.size() or entries[bi] == null:
 		return []
 	var got := _choose_of(entries[bi], bi, String(design.biome_ids[bi]), x, z, gi, gj, s, b, road, clump, copse)
-	if got.size() > 1 and bool(got[1]):
+	if got.size() > 1 and bool(got[1]) and not _harsh.has(bi):
 		for sick: Array in _spoils:
-			if int(sick[0]) == bi:
-				continue
-			# A wood that looks on a blight sickens: the nearer, the more of its trees are dead.
+			# A wood that looks on a blight sickens, one beside a desert thins to what bears drought: the nearer, the more of its trees.
 			var near := design.biome_weights(x, z)[int(sick[0])]
 			for o: Vector2i in CROSS:
 				near = maxf(near, 0.75 * design.biome_weights(x + float(o.x) * SPOIL_M, z + float(o.y) * SPOIL_M)[int(sick[0])])
