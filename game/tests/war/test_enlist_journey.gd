@@ -356,7 +356,7 @@ func _journey_serve() -> void:
 	if not _ok("DRUM", "within %d days the drum beats and a card calls him to fall in" % CAP_DAYS, await _await_drum("SERVE"), "status %s day %d" % [String(_st().status), _day()]):
 		return
 	var warn: Dictionary = _told("call_warn").back()
-	_ok("DRUM", "he was warned at least an hour before, with the hour and the place", p.tick() - int(warn.t) >= 60 and String(warn.text).contains(" km off") and String(warn.text).contains(" Be at hand at "), String(warn.text))
+	_ok("DRUM", "he was warned at least an hour before, with the hour and the place", int((_st().call as Dictionary).due) - int(warn.t) >= 60 and p.tick() >= int((_st().call as Dictionary).due) and String(warn.text).contains(" km off") and String(warn.text).contains(" Be at hand at "), String(warn.text))
 	var t := _card_text()
 	_ok("DRUM", "the card names both hosts, what is asked, and what staying away costs", t.contains("Our host") and (t.contains("Theirs") or t.contains("Before")) and t.contains("Leaving it while it fights is desertion") and t.contains("copper from your pay"), t.left(700))
 	var regard0 := _regard(int(_st().realm))
@@ -380,7 +380,9 @@ func _journey_serve() -> void:
 		return
 	var owed := int(_st().owed)
 	var coin0 := p.purse()
+	var falls0 := v._defeat_seq
 	var h := await _fight()
+	var fell := v._defeat_seq > falls0                  # brought down in it (ValleyDefeat may have taken from his purse)
 	_ok("BATTLE", "fought to its end (a sally at the siege lines, or a field the Chronicle takes)", bool(h.get("ok", false)) and (int(h.get("ours", 0)) != 0 or String(h.get("why", "")) == "service_sally"), str(h).left(500))
 	for _i in 300:
 		await _frames(1)
@@ -395,8 +397,10 @@ func _journey_serve() -> void:
 	var counted := clampi(int(tip.get("by_player", 0)) - int(tip.get("excess", 0)), 0, 3)
 	_ok("LINE", "a card reckons the day: a battle stood, and marks for it and for what WarTip counted", _sv().card_kind() == "notice" and int(st.battles) == 1
 		and int(st.marks) == 2 + (1 if String(h.outcome) == "ours" else 0) + counted, "marks %d battles %d kills %d; tip %s" % [int(st.marks), int(st.battles), int(st.kills), str(tip)])
-	_ok("PAY", "the serjeant pays on the drumhead what was owed, into the one purse, or says it is late", (int(st.owed) == 0 and p.purse() == coin0 + owed + 10 and note.contains("The serjeant pays on the drumhead: %d copper" % (owed + 10))) or (bool(st.late) and note.contains("No pay chest")),
+	_ok("PAY", "the serjeant pays on the drumhead what was owed, into the one purse, or says it is late", (int(st.owed) == 0 and (p.purse() == coin0 + owed + 10 or fell) and note.contains("The serjeant pays on the drumhead: %d copper" % (owed + 10))) or (bool(st.late) and note.contains("No pay chest")),
 		"owed before %d, purse %d -> %d, owed now %d" % [owed, coin0, p.purse(), int(st.owed)])
+	if fell:
+		_ok("LINE", "carried off it senseless is not leaving it", note.contains("You were carried off it senseless") and String(st.status) == "serving")
 	_ok("REGARD", "the realm thinks better of him for it", _regard(int(st.realm)) > regard0, "%d -> %d" % [regard0, _regard(int(st.realm))])
 	await _click("go_on")
 	var fights := 1
