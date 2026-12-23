@@ -1184,6 +1184,10 @@ var _earth_on := false               # the steel was on the ground in the last l
 ## stays on the ground, so it skims along it and still meets what lies there. Is it on the ground when the blow is spent, it
 ## sticks for a moment and he draws it out as he recovers. Says `earth_struck` {point} once, as it sticks.
 func _earth(pose: Dictionary) -> void:
+	if _earth_level != null and weapon != null:
+		if not GearHolds.rolls(weapon):               # (a round haft is laid anew every tick, _face_turn)
+			weapon.transform = _earth_level
+		_earth_level = null
 	if anim == null or anim.strike_low <= 0.0 or not fsm.is_attack() or weapon == null:
 		_earth_pose = {}
 		_earth_was = {}
@@ -1253,25 +1257,30 @@ func _earth(pose: Dictionary) -> void:
 
 
 ## The arms go from the one pose to the other by angles, and half way the long haft would swing half a metre through the
-## earth: he straightens his back by just so much that the steel stays out of it. Poses him, and returns the pose.
-const BACK_UP := 0.8
+## earth: he lets its far end up in his right hand by just so much that it stays out of it (the left goes with the haft,
+## VoxelRig gear_ik). Once it is out it does not go back in.
+const EARTH_CLEAR := 0.08
+var _earth_level: Variant = null       # how the weapon lay in his hand before it was tilted
 func _over_ground(p: Dictionary) -> Dictionary:
 	rig.set_pose(p)
-	if _steel_y() >= -EARTH_IN_M:
+	_earth_level = null
+	var least := clampf(_earth_y, -EARTH_IN_M, EARTH_CLEAR)
+	if _steel_y() >= least - 0.005:
 		return p
-	var bent: Vector3 = p.get(&"torso", Vector3.ZERO)
-	var lo := 0.0
-	var hi := BACK_UP
-	for i in 8:
-		var mid := (lo + hi) * 0.5
-		p[&"torso"] = bent - Vector3(mid, 0.0, 0.0)
+	_earth_level = weapon.transform
+	for i in 3:
+		var seg := _segment()
+		var low: Vector3 = seg[0] if (seg[0] as Vector3).y < (seg[1] as Vector3).y else seg[1]
+		var hand := weapon.global_position
+		var v := low - hand
+		var axis := v.cross(Vector3.UP)
+		if axis.length() < 0.01 or v.length() < 0.2:
+			break
+		var up := asin(clampf((global_position.y + least - hand.y) / v.length(), -1.0, 1.0)) - asin(clampf(v.y / v.length(), -1.0, 1.0))
+		weapon.global_transform = Transform3D(Basis(axis.normalized(), up) * weapon.global_transform.basis, hand)
 		rig.set_pose(p)
-		if _steel_y() < -EARTH_IN_M:
-			lo = mid
-		else:
-			hi = mid
-	p[&"torso"] = bent - Vector3(hi, 0.0, 0.0)
-	rig.set_pose(p)
+		if _steel_y() >= least - 0.005:
+			break
 	return p
 
 
