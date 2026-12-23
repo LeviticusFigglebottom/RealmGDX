@@ -1,6 +1,7 @@
 // The flowers of a meadow beyond the reach of its plants (BloomMap, game/world/nature/bloom_map.gd): a faint sprinkling of their
 // colours in the ground's own tint. bloom_map: one texel per few metres, worked out with the very drifts that place the plants near by, so
 // a red patch seen from the hill is a patch of poppies when one comes to it. rgb = colour, a = how thick they stand.
+// Three pictures one under the other: what grows on meadow, on lush and on dry ground.
 
 uniform bool bloom_on = false;
 uniform sampler2D bloom_map : source_color, filter_linear, repeat_disable;
@@ -26,7 +27,8 @@ vec4 bloom_far(vec2 wp, float dist, int mat, float px) {
 	if (!bloom_on || mat > 3 || dist < BLOOM_REACH.x) {
 		return vec4(0.0);
 	}
-	vec4 t = textureLod(bloom_map, (wp - bloom_rect.xy) / bloom_rect.z, 0.0);
+	vec2 uv = (wp - bloom_rect.xy) / bloom_rect.z;
+	vec4 t = textureLod(bloom_map, vec2(uv.x, (clamp(uv.y, 0.002, 0.998) + float(mat == 3 ? 0 : mat)) / 3.0), 0.0);
 	// Sprinkled, not painted: spots some 0.9 m across, for as long as a pixel can hold one.
 	float spots = smoothstep(0.42, 0.72, bloom_n(wp / 0.9));
 	float a = t.a * mix(spots * 2.0, 1.0, smoothstep(0.30, 0.85, px));
