@@ -7521,6 +7521,37 @@
           40
         ]
       }
+    },
+    "boss_bandit_captain": {
+      "archetype": "outlaw_band",
+      "tone": {
+        "whimsy": 0.1,
+        "dread": 0.6
+      },
+      "family": "humanoid",
+      "fielded_by": "dungeons",
+      "doc": "A lord of a hall, one body for one boss (data/dungeons/db/bosses.json `body`, data/creatures/boss_bandit_captain.json). Lives in no land: only a dungeon's plan fields it.",
+      "hooks": [],
+      "loot": [],
+      "tells": [
+        "a good chair in a hole in the ground, and a lord's coat over the back of it",
+        "one boot print deep and the next one dragged"
+      ],
+      "marks": [
+        "scar",
+        "torn_ear",
+        "missing_eye"
+      ],
+      "palette": [
+        "leather",
+        "rag",
+        "steel"
+      ],
+      "sim_responses": [],
+      "habitat": {},
+      "lairs": [],
+      "night_only": false,
+      "biome_hook_text": []
     }
   }
 }

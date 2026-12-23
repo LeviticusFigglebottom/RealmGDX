@@ -66,7 +66,7 @@ func _outline(arr: Array, m: CreatureMotion, clip: String, phase: float) -> Dict
 	return out
 
 
-const NO_FEINT := ["boss_rat_king"]          # the first boss one meets (docs/prod/creatures/BOSSES.md): what it shows is what it does
+const NO_FEINT := ["boss_rat_king", "boss_bandit_captain"]          # the first bosses one meets (docs/prod/creatures/BOSSES.md): what it shows is what it does
 
 
 func _parry(o: Dictionary, stand: Dictionary) -> bool:

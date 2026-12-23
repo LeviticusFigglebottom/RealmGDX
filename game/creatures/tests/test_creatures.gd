@@ -51,6 +51,8 @@ func _run() -> void:
 	for way: Array in [[1.1, 0.0], [-0.8, 0.0], [0.0, 0.7], [-0.8, 0.4]]:
 		var slip := _slips(rig, float(way[0]), float(way[1]))
 		_ok("BACK", "a horse at %.1f m/s, turning %.1f: its planted feet stay where they are" % way, slip < 0.2, "a foot on the ground goes %.2f m/s over it" % slip)
+	var wrong := _slips(rig, 0.8, 0.0, -0.8)              # planted: feet that walk on while the horse goes back
+	_ok("BACK", "feet stepping the wrong way are seen", wrong > 1.0, "%.2f m/s" % wrong)
 	await process_frame
 	rig.queue_free()
 	await process_frame
@@ -62,7 +64,7 @@ func _run() -> void:
 
 
 ## How fast (m/s) the planted feet of a walking rig go over the ground at worst, on the mean of the steps.
-static func _slips(rig: CreatureRig, speed: float, turn: float) -> float:
+static func _slips(rig: CreatureRig, speed: float, turn: float, goes := INF) -> float:
 	rig.speed = speed
 	rig.turn_rate = turn
 	rig.play("walk", 0.0, 0.3, true)
@@ -81,7 +83,7 @@ static func _slips(rig: CreatureRig, speed: float, turn: float) -> float:
 		for li in was.size():
 			var on := fposmod(rig.clip_phase() - c.contact[li], 1.0)
 			if down[li] and on > c.duty * 0.1 and on < c.duty * 0.8:
-				var now := rig.motion.sole_at(li).rotated(Vector3.UP, turn * dt) + Vector3(0.0, 0.0, speed * dt)
+				var now := rig.motion.sole_at(li).rotated(Vector3.UP, turn * dt) + Vector3(0.0, 0.0, (speed if goes == INF else goes) * dt)
 				sum += Vector2(now.x - was[li].x, now.z - was[li].z).length() / dt
 				n += 1
 	return sum / maxf(1.0, n)
@@ -296,7 +298,7 @@ func _floor(id: String, spec: Dictionary, m: CreatureMotion) -> void:
 			for v in vs.size():
 				if aloft and c.name == "dead" and i >= from and not held.has(v) and not worn.has(v):
 					touch = minf(touch, _drawn_y(m, vs[v], bi[v * 4], cu, v))
-				if m.leg_bone[bi[v * 4]] == 1 or held.has(v) or (monster and (m.names[bi[v * 4]].begins_with("sway") or m.names[bi[v * 4]].ends_with("bone"))):
+				if m.leg_bone[bi[v * 4]] == 1 or held.has(v) or (monster and (m.names[bi[v * 4]].begins_with("sway") or m.names[bi[v * 4]].begins_with("thread") or m.names[bi[v * 4]].ends_with("bone"))):
 					continue
 				var y := _drawn_y(m, vs[v], bi[v * 4], cu, v) + (crush if lies and worn.has(v) else 0.0)
 				if y < lo:

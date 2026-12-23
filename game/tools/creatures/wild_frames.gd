@@ -10,6 +10,7 @@ extends "res://tools/visual_audit/route_perf.gd"
 var _max := 12
 var _only: PackedStringArray = []
 var _notice := false
+var _knobs := {}                       # set=<knob>=<value>: a world made otherwise (set=world.climate=hot)
 var _seed := 0                         # seed=<n>: a world other than the one the launcher offers
 var _stage: PackedStringArray = []
 
@@ -22,6 +23,7 @@ func _run() -> void:
 			"max": _max = int(v)
 			"only": _only = v.split(",", false)
 			"seed": _seed = int(v)
+			"set": _knobs[v.get_slice("=", 0)] = v.substr(v.find("=") + 1)
 			"notice": _notice = v == "1"
 			"stage": _stage = v.split(",", false)
 	DirAccess.make_dir_recursive_absolute(_out)
@@ -35,6 +37,8 @@ func _run() -> void:
 	await _seconds(1.0)
 	if _seed > 0:
 		menu.call("set_world_seed", _seed)
+	for kn: String in _knobs:
+		print("wild_frames: %s = %s: %s" % [kn, _knobs[kn], (menu.get("schema_config") as M6SchemaConfig).set_knob(kn, _knobs[kn]).get("ok", "?")])
 	menu.call("launch_new_world")
 	await _wait_for(func() -> bool: return _valley() != null, 120.0)
 	await _seconds(8.0)

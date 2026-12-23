@@ -1280,6 +1280,15 @@
    "rumours": [
     "Cattle gone and no tracks. Leave it be."
    ]
+  },
+  "boss_bandit_captain": {
+   "name": "Bandit Captain",
+   "plural": "Bandit Captains",
+   "collective": "hall",
+   "blurb": "One ear, one good knee, and somebody else's fine coat.",
+   "rumours": [
+    "He limps. Remember that when he lifts the blade."
+   ]
   }
  }
 }

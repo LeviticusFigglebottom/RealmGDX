@@ -33,7 +33,7 @@ for kin, who in {
         "bird": "griffin:.7 roc:.45 thunderbird:.55 crow_murder:1.0", "scream": "harpy:1.0 siren:1.25", "bat": "bat_swarm:1.0", "horse": "kelpie:.8 marsh_kelpie:.95",
         "spirit": "restless_ghost:1.0 boss_grey_lady:.7 echo_spirit:1.4 shard_wraith:.75 will_o_wisp:1.8 arcane_wisp:2.0 djinn:.6", "fey": "pixie_swarm:2.0 nixie:1.4 huldra:1.3 hag:1.0 boss_bog_hag:.62 bog_hag:.85 boss_thorn_queen:.58", "wood": "leshy:.7 green_man:.5 myconid:1.1 shrieker:1.6 vine_horror:.9 scarecrow_thing:1.0 mimic:1.2 wendigo:.7",
         "stone": "crystal_golem:1.1 obsidian_golem:.75 kurgan_guardian:.85", "ooze": "ooze:1.0 kraken_spawn:.6", "insect": "giant_termite:1.3 wasp_queen:1.6 boss_hive_queen:.55 gloom_moth:1.5 ettercap:.8", "fire": "fire_elemental:1.0", "water": "flood_spirit:.8 boss_flood_spirit:.5", "wind": "wind_elemental:1.0",
-        "folk": "boss_cult_hierophant:.7 bandit:1.0 deserters:.95 grave_robbers:1.05 raiders:1.0 pirates:.95 smugglers:1.05 wreckers:.95 serpent_cult:1.0 bone_cult:.95 tyrant_guard:.85 centaur_band:.85"}.items():
+        "folk": "boss_cult_hierophant:.7 boss_bandit_captain:.85 bandit:1.0 deserters:.95 grave_robbers:1.05 raiders:1.0 pirates:.95 smugglers:1.05 wreckers:.95 serpent_cult:1.0 bone_cult:.95 tyrant_guard:.85 centaur_band:.85"}.items():
     for w in who.split():
         VOICE[w.split(":")[0]] = {"kin": kin, "pitch": float(w.split(":")[1])}
 GROUPS = ["monsters_goblins", "monsters_dead", "monsters_beasts", "monsters_wild", "monsters_made", "monsters_folk", "monsters_boss", "monsters_lords", "monsters_lords2", "monsters_lords3", "monsters_lords4"]

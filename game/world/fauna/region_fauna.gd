@@ -103,6 +103,7 @@ func group_shows(g: Dictionary, phase: String, weather: String) -> bool:
 
 # ------------------------------------------------------------------ the blend
 
+## A kind's `rare` (0..1) keeps a sign animal a sign: its share against the others of its land.
 ## The kinds a point can hold: {"ground": {kind: weight}, "flock": {...}, "motes": {...}, "density": d}.
 func mix_at(p: Vector2) -> Dictionary:
 	var out := {"ground": {}, "flock": {}, "motes": {}, "density": 0.0}
@@ -119,7 +120,7 @@ func mix_at(p: Vector2) -> Dictionary:
 			var cls := String((kinds[kind] as Dictionary).get("class", ""))
 			if out.has(cls):
 				var c: Dictionary = out[cls]
-				c[kind] = float(c.get(kind, 0.0)) + float(d[nm])
+				c[kind] = float(c.get(kind, 0.0)) + float(d[nm]) * float((kinds[kind] as Dictionary).get("rare", 1.0))
 	var ws := look.weights_at(pos)
 	var dens := 0.0
 	for id: String in ws:
@@ -133,7 +134,7 @@ func mix_at(p: Vector2) -> Dictionary:
 			var cls := String((kinds[kind] as Dictionary).get("class", ""))
 			if out.has(cls):
 				var c: Dictionary = out[cls]
-				c[kind] = float(c.get(kind, 0.0)) + float(add[kind]) * wv
+				c[kind] = float(c.get(kind, 0.0)) + float(add[kind]) * wv * float((kinds[kind] as Dictionary).get("rare", 1.0))
 	out["density"] = dens
 	return out
 

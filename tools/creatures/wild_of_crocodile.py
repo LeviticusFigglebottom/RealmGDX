@@ -99,6 +99,16 @@ def crocodile():
     return k
 
 
+def run_(rows, t):
+    """A smooth line through (t, value) that never goes past them."""
+    i = max(j for j in range(len(rows) - 1) if rows[j][0] <= t or j == 0)
+    sl = [(q[1] - p[1]) / (q[0] - p[0]) for p, q in zip(rows, rows[1:])]
+    m = [0.0] + [0.0 if x * y <= 0 else 2 * x * y / (x + y) for x, y in zip(sl, sl[1:])] + [0.0]
+    h = rows[i + 1][0] - rows[i][0]
+    u = min(1, max(0, (t - rows[i][0]) / h))
+    return (1 + 2 * u) * (1 - u) ** 2 * rows[i][1] + u * (1 - u) ** 2 * h * m[i] + u * u * (3 - 2 * u) * rows[i + 1][1] + u * u * (u - 1) * h * m[i + 1]
+
+
 def lerp3(a, b, t):
     return [x + (y - x) * t for x, y in zip(a, b)]
 
@@ -159,29 +169,32 @@ def motion(k, F, H):
     hf = {"fore_l": [1.0, 0, 10.6], "fore_r": [-1.0, 0, 9.6], "hind_l": [1.0, 0, 9.6], "hind_r": [-1.0, 0, 9.2]}
     k.once("strike", [(0, deep, wf), (.16, {**fly, "body": [-7, 0, 0, 0, -.6, -2.0], "neck1": [-12, 0, 0], "neck2": [-8, 0, 0], "jaw": [46, 0, 0]}, {**wf, "fore_l": [.8, 1.6, -.6], "fore_r": [-.8, 1.4, -1.4]}), (.36, fly, ff), (.55, hit, hf), (.72, {**hit, "body": [4, 0, 8, 0, -1.4, 9.6], "neck1": [4, 12, 0], "head": [-6, 8, 14]}, hf),
                       (.80, {**lie, "body": [2, 0, 3, 0, low + .9, 7.4], "neck1": [4, 5, 0]}, {**hf, "fore_l": [.95, 1.8, 9.0], "hind_r": [-1.0, 1.8, 6.8]}), (.90, {**lie, "body": [0, 0, 0, 0, low + .9, 3.2]}, {"fore_l": [.9, 1.8, 1.6], "fore_r": [-.95, 1.8, 5.4], "hind_l": [1.0, 1.8, 5.6], "hind_r": [-1.0, 1.8, 1.0]}), (1, lie, splay)], .50)
-    # the other blow: it looks away from you, puts its nose down and its rump up, and the tail stands over its back like a hook;
-    # then the whole length of it comes round, along the ground, and off the far side of you
-    def turned(a, b=None, up=0, ub=0):
-        """The feet, each where it would stand if the beast had turned `a` degrees to its left: the left hand and the right foot;
-        b for the other two; up and ub how high they are."""
-        o = {}
-        for n, q in splay.items():
-            J, one = F[3] if n[0] == "f" else H[3], n in ("fore_l", "hind_r")
-            w = math.radians(a if one or b is None else b)
-            c, d = math.cos(w), math.sin(w)
-            px, pz = (J[0] if n[-1] == "l" else -J[0]) + q[0], J[2] + q[2]
-            o[n] = [round(px * c + pz * d - (px - q[0]), 2), up if one else ub, round(-px * d + pz * c - (pz - q[2]), 2)]
-        return o
-    hook = {"body": [6, -22, 0, 0, -1.3, .6], "rib": [2, -6, 0], "chest": [4, -7, 0], "neck1": [8, 14, 0], "neck2": [2, 12, 0], "head": [-10, 12, 8], "jaw": [5, 0, 0], "loin": [3, -8, 0], "hind": [6, -9, 0], **tail((22, 20, 16, 12, 6, 0, -6), (-9, -11, -12, -12, -12, -10, -8))}
-    hook2 = {**hook, "body": [5, -25, 0, 0, -1.9, .4], "hind": [7, -11, 0], "tail0": [24, -11, 0], "tail1": [21, -13, 0]}
-    k.once("rear2", [(0, lie, splay), (.16, {**lie, "body": [2, -4, 0, 0, low + 1.2, .2], "neck1": [6, 3, 0]}, turned(-12, 0, 1.4, 0)), (.32, {**lie, "body": [3, -10, 0, 0, low + 1.7, .3], "neck1": [6, 8, 0], **tail((8, 6, 4, 3, 1, 0, 0), (-4, -5, -6, -6, -6, -5, -4))}, turned(-24, 0)),
-                     (.48, {**hook, "body": [5, -16, 0, 0, -1.2, .5], **tail((15, 13, 10, 8, 4, 0, -3), (-6, -8, -10, -10, -10, -9, -7))}, turned(-24, -12, 0, 1.4)), (.64, {**hook, "body": [6, -19, 0, 0, -1.2, .6]}, turned(-24)), (.80, hook, turned(-24)), (1, hook2, turned(-24))], .78)
-    half = {"body": [3, 22, -4, 0, -.7, .4], "rib": [0, 2, 0], "chest": [0, 4, 0], "neck1": [0, -6, 0], "neck2": [0, -4, 0], "head": [-4, -8, 0], "jaw": [16, 0, 0], "loin": [0, 6, 0], "hind": [2, 10, 0], **tail((7, 1, 0, 0, 0, 0, 0), (2, -5, -10, -14, -16, -16, -14))}
-    lash = {"body": [0, 74, -5, 1.0, -1.3, 1.0], "rib": [0, 6, 0], "chest": [0, 7, 0], "neck1": [-4, -14, 0], "neck2": [-2, -14, 0], "head": [-4, -14, 0], "jaw": [26, 0, 0], "loin": [0, 9, 0], "hind": [0, 13, 0], **tail((3, 0, -1, 0, 0, 0, 0), (9, 9, 8, 7, 5, 3, 0))}
-    past = {**lash, "body": [0, 80, -4, 1.0, -1.7, 1.0], "hind": [0, 14, 0], "jaw": [18, 0, 0], **tail((3, 0, 0, 0, 0, 0, 0), (12, 14, 15, 16, 16, 15, 12))}
-    k.once("strike2", [(0, hook2, turned(-24)), (.12, {**hook2, "body": [5, -12, 0, 0, -1.4, .4]}, turned(-10, -24, 1.4)), (.24, {**half, "body": [4, 8, -2, 0, -1.0, .4], **tail((14, 9, 6, 4, 2, 0, 0), (-3, -8, -12, -14, -15, -14, -12))}, turned(24, -14, 1.4, 1.0)), (.35, half, turned(50, 5, 0, 1.4)), (.45, {**half, "body": [1, 50, -5, .6, -1.0, .8], "hind": [1, 12, 0], **tail((4, 0, 0, 0, 0, 0, 0), (7, 4, 0, -4, -7, -9, -9))}, turned(50, 46, 0, 1.3)),
-                       (.55, lash, turned(50, 68)), (.72, past, turned(50, 68)), (.79, {**lie, "body": [0, 62, 0, .6, low + 1.4, .6], **tail((4, 1, 0, 0, 0, 0, 0), (9, 11, 12, 13, 13, 12, 10))}, turned(38, 68, 1.5)), (.86, {**lie, "body": [0, 40, 0, .4, low + 1.4, .4], **tail((4, 1, 0, 0, 0, 0, 0), (7, 9, 11, 12, 12, 11, 9))}, turned(14, 50, 1.4, 1.3)),
-                       (.93, {**lie, "body": [0, 17, 0, .2, low + 1.0, .2], **tail((3, 1, 0, 0, 0, 0, 0), (5, 7, 9, 10, 10, 9, 8))}, turned(0, 16, 0, 1.4)), (1, lie, splay)], .72)
+    # the other blow: the forebody bent far to its left with the head low, the tail thrown up over the back as a counterweight; then
+    # the head goes flat through all that is in front of it, left to right, and the tail whips the other way
+    def bent(s, hook, y, z, jaw, late=lambda i: None):
+        """s: how far it is bent to its left (-1: to its right); hook: how much of the tail stands; late(i): the bend of tail joint i."""
+        q = [late(i) for i in range(7)]
+        q = [s if v is None else v for v in q]
+        e = 1 - hook
+        return {"body": [2 * hook, 12 * s, -3 * s, 0, y, z], "rib": [hook, 9 * s, 0], "chest": [3 * hook, 11 * s, 0], "neck1": [8 * hook - 1 * e, 14 * s, 0], "neck2": [3 * hook - 1 * e, 14 * s, 0], "head": [-9 * hook - 5 * e, 11 * s, 9 * s], "jaw": [jaw, 0, 0],
+                "loin": [3 * hook, 3 * s, 0], "hind": [5 * hook, 5 * s, 0], **{n: [up * hook + (3 if i == 0 else 0) * e, side * v, 0] for i, (n, up, side, v) in enumerate(zip(TAIL, (23, 20, 16, 12, 6, 0, -6), (9, 11, 12, 12, 12, 10, 8), q))}}
+    k.once("rear2", [(0, lie, splay), (.24, bent(.22, .12, low + 1.5, -.2, 2), splay), (.52, bent(.72, .62, -.6, -.8, 4), splay), (.80, bent(.97, .96, .2, -1.4, 5), splay), (1, bent(1, 1, .2, -1.5, 5), splay)], .78)
+    swing = ((0, 1), (.10, 1.05), (.24, .92), (.40, .52), (.55, 0), (.68, -1.18), (.75, -1.10), (.88, -.42), (1, 0))
+    keys, n = [], 40
+    for i in range(n + 1):
+        t = i / n
+        p = bent(run_(swing, t), run_(((0, 1), (.08, 1), (.40, 0), (1, 0)), t), run_(((0, .2), (.14, .9), (.24, 1.0), (.40, .1), (.55, -.5), (.66, 0), (.76, -.6), (.90, low + 1.0), (1, low)), t), run_(((0, -1.5), (.08, -1.3), (.24, 2.4), (.40, 6.6), (.55, 8.7), (.68, 7.2), (.80, 4.6), (.90, 2.4), (1, 0)), t),
+                 run_(((0, 5), (.18, 9), (.38, 24), (.56, 24), (.70, 3), (1, 0)), t), lambda j: run_(swing, max(0, t - .012 * j)))
+        w = run_(((0, 0), (.76, 0), (1, 1)), t)                       # and into the way it stands
+        p = {q: [round(x * (1 - w) + (lie.get(q, [0] * 6) + [0] * 6)[c] * w, 2) for c, x in enumerate(v)] for q, v in p.items()}
+        feet = {}
+        for f, v in splay.items():
+            there, back = ((.06, .30), (.70, .86)) if f in ("fore_l", "hind_r") else ((.22, .44), (.84, .99))
+            u, d = [min(1, max(0, (t - x) / (y - x))) for x, y in (there, back)]
+            go, side = {"fore_l": (9.2, -2.2), "hind_r": (7.2, 0)}.get(f, (8.0, 0))          # the left hand comes down before the breast, for that shoulder goes round
+            feet[f] = [round(v[0] + side * (u * u * (3 - 2 * u) - d * d * (3 - 2 * d)), 2), round(2.0 * (math.sin(math.pi * u) + math.sin(math.pi * d)), 2), round(v[2] + go * (u * u * (3 - 2 * u) - d * d * (3 - 2 * d)), 2)]
+        keys.append({"t": round(t, 4), "pose": p, "feet": feet})
+    k.clips["strike2"] = {"once": True, "even": True, "cycle_s": .96, "keys": keys}
     k.once("hurt", [(0, lie, splay), (.35, {**lie, "body": [-4, 6, 6, 0, low + 1.4, -2.2], "chest": [0, -10, 0], "neck1": [-6, -18, 0], "neck2": [-2, -8, 0], "head": [-4, -8, -12], "jaw": [22, 0, 0], **tail((6, 2, 1, 1, 0, 0, 0), (10, 14, 14, 10, 4, 0, 0))}, splay), (1, lie, splay)], .38)
     # beaten off its guard: thrown half over, it shows its belly, claws the air with one hand, and rolls back on to its feet
     wide = {"fore_l": [1.6, 0, .6], "fore_r": splay["fore_r"], "hind_l": [1.4, 0, -.4], "hind_r": splay["hind_r"]}
