@@ -99,6 +99,70 @@ def _slab(k):
     k.tint("cutdark", .7, ["name*"], spots={"scale": .9, "min": .66, "seed": 15})
 
 
+GRIT = [(3.2, 28.0, .47), (-3.6, 31.0, .52), (.4, 34.5, .56), (4.4, 32.5, .62), (-1.6, 27.0, .66), (-4.2, 35.5, .70), (2.2, 36.5, .74)]      # where each lies down (left, ahead), and when it lets go
+
+
+def _grit(k):
+    """Earth and small stones out of the slab's lower edge. They wait inside him; they fall only when the slab will truly come down."""
+    y = k.geo["hip"] + 1.4
+    for i in range(len(GRIT)):
+        b = "sway_grit%d" % i
+        k.bone(b, [0, y, 0], "body")
+        for j in range(4):
+            a = 1.1 * i + j * math.tau / 4
+            w = (.62, .42, .52, .34)[(i + j) % 4]
+            k.block("grit%d_%d" % (i, j), ("earth", "stone", "earth", "stone")[(i + j) % 4], b, [r(math.sin(a) * (1.0 + .35 * (j % 2))), r(y + w * .62), r(math.cos(a) * 1.15)], (w, w * .62, w * .85), c=r(w * .3), rot=[0, 37 * (i + j), 0], taper=.75, lopsided=True)
+
+
+def _trickle(P):
+    """Under the lifted slab they let go of its lower edge, run on over the floor and lie where it will land; and the slab takes them with it."""
+    k = P.k
+
+    def lay(name, own, where):
+        c = k.clips[name]
+        ks = c["keys"]
+        T = sorted({round(t, 4) for t in [q["t"] for q in ks] + own})
+        T = [t for i, t in enumerate(T) if not i or t - T[i - 1] > .0008]
+        out, i = [], 0
+        for t in T:
+            while i < len(ks) - 2 and t > ks[i + 1]["t"]:
+                i += 1
+            a, b = ks[i], ks[i + 1]
+            u = min(1.0, max(0.0, (t - a["t"]) / (b["t"] - a["t"])))
+            mix_ = lambda w: {n: [lerp(x, y, u) for x, y in zip(a[w][n], b[w][n])] for n in a[w]}      # noqa: E731
+            q = {"t": t, "pose": mix_("pose"), "feet": mix_("feet")}
+            Rb, ob = P.world(q["pose"], q["feet"], None, t)["body"]
+            for g in range(len(GRIT)):
+                n = "sway_grit%d" % g
+                w = where(g, t, q)
+                q["pose"][n] = [0] * 6
+                if w is not None:                                      # they lie level, however he stands
+                    d = Rb.T @ (np.array(w, float) - ob) - (P.at[n] - P.at["body"])
+                    q["pose"][n] = [r(x, 2) for x in eulers(Rb.T, [0, 0, 0])] + [r(x, 3) for x in d]
+            out.append(q)
+        c["keys"] = out
+
+    def edge(q, x):
+        R, o = P.world(q["pose"], q["feet"], None, q["t"])["slab"]
+        return o + R @ np.array([x, -RING - .2, OUT])
+
+    def falls_(g, t, q):
+        x, z, at = GRIT[g]
+        if t < at:
+            return None
+        e = edge(q, x)
+        u = (t - at) / .20
+        if u <= 1:                                                     # down, and a little ahead
+            return [x, e[1] * (1 - u * u) + .02, lerp(e[2], e[2] + 6.0, u)]
+        v = min(1.0, (t - at - .20) / .055)                            # and it runs on, in one low hop
+        return [x, .02 + 1.6 * math.sin(math.pi * v), lerp(e[2] + 6.0, z, 1 - (1 - v) ** 2)]
+    own = []
+    for x, z, at in GRIT:
+        own += [at - .002, at] + [at + .20 * i / 4 for i in range(1, 5)] + [at + .2275, at + .255]
+    lay("rear", [t for t in own if t <= 1], falls_)
+    lay("strike", [LAND - .004, LAND + .004], lambda g, t, q: [GRIT[g][0], .02, GRIT[g][1]] if t < LAND + .003 else None)
+
+
 def _maul(k):
     """The foundation maul: a block of the first stone, bound in iron, on an ash haft; a thong at the end of it."""
     gx, gy, gz = k.geo["grip"]
@@ -154,6 +218,12 @@ def _head(k):
     k.block("jawknot", "linen", "head", [0, hy + hh * 1.34, hz - .1], (.62, .42, .58), c=.15, rot=[0, 24, 8], lopsided=True)
     for i, (dx, l) in enumerate(((.9, 1.6), (-.6, 2.3))):
         k.tube("jawend%d" % i, "linen", "head", [[dx * .3, hy + hh * 1.36, hz - .2, .30, .12], [dx * 1.4, hy + hh * 1.42, hz - .9, .34, .1], [dx * 1.9, hy + hh * 1.42 - l * .55, hz - 1.5, .26, .08]], up=[0, 1, 0], lopsided=True)
+    # what grew into him down there: a root out of the temple over the cheek into the beard, a thinner one from the ear, moss and earth in the sockets' corners
+    k.tube("rootface_a", "wood", "head", [[-hw * .96, hy + hh * .52, fz - hd * .42, .20, .20], [-hw * .97, hy + hh * .16, fz - hd * .12, .22, .20], [-hw * .80, hy - hh * .24, fz + hd * .12, .20, .18], [-hw * .74, hy - hh * .62, fz + hd * .10, .14, .13], [-hw * .46, hy - hh * .98, fz + hd * .26, .05, .05]], lopsided=True)
+    k.tube("rootface_b", "wood", "head", [[-hw * .84, hy - hh * .14, fz + hd * .06, .13, .12], [-hw * .52, hy - hh * .30, fz + hd * .16, .10, .10], [-hw * .30, hy - hh * .27, fz + hd * .24, .04, .04]], lopsided=True)
+    k.tube("rootface_c", "wood", "head", [[hw * 1.04, hy + hh * .30, hz + hd * .30, .15, .15], [hw * .98, hy - hh * .10, fz - hd * .34, .15, .14], [hw * .84, hy - hh * .55, fz - hd * .08, .05, .05]], lopsided=True)
+    k.block("facemoss", "moss", "head", [hw * .80, hy - hh * .16, fz - hd * .06], (.42, .30, .34), c=.12, rot=[10, 24, -14], lopsided=True)
+    k.block("faceearth", "earth", "head", [-hw * .74, hy + hh * .28, fz + hd * .02], (.46, .24, .30), c=.1, rot=[0, -18, 12], lopsided=True)
     # the cap
     k.slices("cap", "felt", "head", [(hy + hh * 1.16, 0, hz - .3, hw * .86, hd * .84), (hy + hh * .94, 0, hz - .22, hw * 1.12, hd * 1.08), (hy + hh * .50, 0, hz - .10, hw * 1.14, hd * 1.10)], c=hw * .4)
     k.slices("capfold", "felt", "head", [(hy + hh * .72, 0, hz - .1, hw * 1.20, hd * 1.18), (hy + hh * .40, 0, hz - .08, hw * 1.24, hd * 1.20)], c=hw * .4, two_sided=True, caps=[False, False])
@@ -227,6 +297,14 @@ def boss_house_founder():
     for i, (b, x, y, z, l) in enumerate((("lower_arm_r", -wx - .3, wyy + 1.6, wz - .8, 4.6), ("upper_arm_l", ex + .8, ey + 1.0, ez - .6, 3.4), ("chest", -3.2, cy - 1.0, -2.6, 5.2))):
         k.bone("sway_rag%d" % i, [x, y, z], b)
         k.tube("ragend%d" % i, "linen", "sway_rag%d" % i, [[x, y, z, .42, .10], [x + .15, y - l * .5, z - .2, .44, .09], [x - .1, y - l, z - .15, .30, .06]], up=[0, 0, 1], lopsided=True)
+    # earth and roots in the joints: they are what holds him together
+    for i, (b, q, sd) in enumerate((("upper_arm_l", (ex, ey, ez), 1), ("upper_arm_r", (-ex, ey, ez), -1))):
+        x, y, z = q
+        k.block("jointearth%d" % i, "earth", b, [x + sd * .55, y + .35, z - .55], (1.05, .85, .95), c=.35, rot=[12, 20 * sd, 8], lopsided=True)
+        k.tube("jointroot%d" % i, "wood", b, [[x + sd * 1.2, y + 2.6, z + .5, .20, .20], [x + sd * 1.65, y + .9, z + .8, .22, .20], [x + sd * 1.1, y - .3, z + 1.25, .06, .06]], lopsided=True)
+    for i, (b, sd) in enumerate((("hand_l", 1), ("hand_r", -1))):
+        k.block("wristearth%d" % i, "earth", b, [sd * wx, wyy - .25, wz - .3], (.86, .42, .92), c=.25, rot=[0, 15, 6 * sd], lopsided=True)
+        k.tube("handroot%d" % i, "wood", b, [[sd * (wx + .75), wyy + .1, wz - .2, .14, .14], [sd * (wx + .72), wyy - 1.0, wz + .35, .14, .13], [sd * (wx + .45), wyy - 2.0, wz + .55, .05, .05]], lopsided=True)
     # legs wound too, and boots that were good ones
     for i in range(4):
         y = ank + 2.2 + i * 1.75
@@ -246,6 +324,7 @@ def boss_house_founder():
         k.tube("rootend%d" % i, "wood", "sway_root", [[x + .4, sy + 1.0, fs + .4, .26, .26], [x, sy - l * .4, fs + 1.6 + dz * .3, .2, .2], [x + .3, sy - l * .75, fs + 1.7 + dz, .13, .13], [x - .1, sy - l, fs + 1.8 + dz, .05, .05]], lopsided=True)
     _chain(k)
     _slab(k)
+    _grit(k)
     _maul(k)
     k.armed = False
     # what the years did
@@ -253,8 +332,14 @@ def boss_house_founder():
     k.tint("deep", .45, leather, spots={"scale": 1.2, "min": .54, "seed": 5, "stretch": [1, .55, 1]})
     k.tint("light", .7, leather, n=[0, 1, .1], nmin=.25, spots={"scale": .8, "min": .40, "seed": 11})
     k.tint("light", .5, leather, spots={"scale": .9, "min": .68, "seed": 12})
+    k.tint("lime", .4, ["skull", "brow", "cheek_*", "nose", "jaw"], spots={"scale": .5, "min": .5, "seed": 47})
+    k.tint("earth", .7, ["skull", "brow"], x=[-9, -.9], spots={"scale": .6, "min": .52, "seed": 48})
     k.tint("earth_pale", .4, leather, spots={"scale": 1.6, "min": .60, "seed": 14})
     k.tint("deep", .7, ["arm_*", "neck"], spots={"scale": .5, "min": .66, "seed": 19, "stretch": [.4, 3, .4]})
+    k.tint("lime", .55, leather, n=[0, 1, .25], nmin=.1, spots={"scale": .6, "min": .50, "seed": 43})
+    k.tint("earth", .7, [n for n in leather if n not in ("skull", "brow", "cheek_*", "nose")], spots={"scale": .75, "min": .66, "seed": 44, "stretch": [1, 1.6, 1]})
+    k.tint("earth", .7, ["tip*", "open*", "rgt_*", "thumb_*"], spots={"scale": .5, "min": .54, "seed": 45})
+    k.tint("pit", .7, ["arm_*", "neck", "skull", "cheek_*", "brow", "palm_*"], spots={"scale": .32, "min": .76, "seed": 46, "stretch": [.35, 3.5, .35]})
     k.tint("coat_deep", .7, ["coat*", "tail*"], spots={"scale": 1.5, "min": .56, "seed": 3, "stretch": [1.2, .16, 1.2]})
     k.tint("coat_pale", .5, ["coat*", "tail*"], spots={"scale": 1.0, "min": .66, "seed": 8, "stretch": [1.2, .2, 1.2]})
     k.tint("coat_deep", .9, ["tail*"], y=[-9, hip - 5.5], soft=3)
@@ -475,7 +560,7 @@ class _Mason:
             c = min(1.0, max(0.0, (wr[1] - 3.6) / (MAUL + 3.2)))
             out = unit([-1.0, 0, -.25])
             z = -np.array([0, 1.0, 0]) * c + out * math.sqrt(1 - c * c)
-            y = unit(np.cross(z, np.cross([0, 0, 1.0], z)))
+            y = -unit(np.cross(z, np.cross([0, 0, 1.0], z)))      # the side of it that needs the least turn in the fist
             return np.stack([np.cross(y, z), y, z], 1), wr + out * 1.3 + z * 3.2
         z, y = unit(mode[2]), np.array(mode[3], float)
         y = unit(y - z * (y @ z))
@@ -757,7 +842,7 @@ def thin(c, turn=.3, way=.016):
     used, legs = (sorted({n for q in ks for n in q.get(w, {})}) for w in ("pose", "feet"))
     rows = [[x for n in used for x in six(q["pose"].get(n, []))] + [x for n in legs for x in (list(q["feet"].get(n, [])) + [0] * 4)[:4]] for q in ks]
     A = np.array(rows, float)
-    lim = np.array([z for _ in used for z in (turn, turn, turn, way, way, way)] + [z for _ in legs for z in (way, way, way, turn)])
+    lim = np.array([z * (10 if n.startswith("sway_grit") else 3 if n.startswith("sway") else 1) for n in used for z in (turn, turn, turn, way, way, way)] + [z for _ in legs for z in (way, way, way, turn)])
     T = np.array([q["t"] for q in ks], float)
     keep, i = [0], 0
     while i < len(ks) - 1:
@@ -968,6 +1053,7 @@ def _lies_down(k, P, stand, bed):
     rests = dict(drawn, L=("edge", 16.5, .2), R=("edge", 16.5, .2))
     P.once("dead", [dict(stand, t=0), dict(side, t=.065), dict(to_him, t=.12), dict(reads, t=.17), dict(reads, t=.25), dict(side, t=.295), dict(draws, t=.33), dict(lays, t=.385), dict(lays_, t=.395), dict(takes, t=.45), dict(holds, t=.465), dict(raises, t=.505), dict(lifted, t=.545), dict(puts, t=.62),
                     dict(sits, t=.68), dict(back, t=.76), dict(low_, t=.81, how="in"), dict(low_, t=.835), dict(drawn, t=.905), dict(rests, t=.935), dict(lain, t=.985, light=0), dict(lain, t=1, light=0)], 9.0, step=.2, near_=1.3)
+    _trickle(P)
     for c in sorted(k.clips):
         thin(k.clips[c])
     _END["dead"] = copy.deepcopy(k.clips["dead"])

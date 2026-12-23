@@ -13,7 +13,8 @@ extends RefCounted
 ## place(), drink_at() and young() are pure in (seed, cell) and run on the worker with the cell's plan, once. doing() and
 ## step() are asked only for a group that is being drawn. Nothing here keeps a list or a clock.
 
-const DRINK_M := 40.0
+const DRINK_M := 60.0
+const BY_WATER_K := 6.0                     # in a cell with water, what lives by the water is so much likelier than its weight says
 const CALM_S := 45.0                       # after a fright, before it goes about its day again
 const DEEP_M := 0.35                       # water a swimmer floats in
 

@@ -268,7 +268,7 @@ def rest_on_ground(k):
         return
     g = mk._Ground(k.spec())
     size = k.size or 1.0
-    ids = [i for i, n in enumerate(g.names) if i not in g.legs and not n.startswith(("tail", "catch"))]
+    ids = [i for i, n in enumerate(g.names) if i not in g.legs and not n.startswith(("tail", "catch", "feel"))]
     for name in k.lies:
         c = k.clips[name]
         for q in (c["keys"] if "keys" in c else [c]):
@@ -363,7 +363,7 @@ def measure(spec, loose=()):
             continue
         lo, lg_lo, hi = 9.0, 9.0, 0.0
         if name == "dead":                                            # from half way on something of it bears on the ground
-            for i in range(12, 25):
+            for i in range(24 if spec.get("hovers") else 12, 25):     # one that flew has till its end to come down
                 M = mo.pose(name, i / 24)[bone]
                 up = float((np.einsum("nj,nj->n", M[:, 1, :3], m["v"]) + M[:, 1, 3]).min())
                 if up > max(.06, .05 * spec["stature"]["height"]):
@@ -510,7 +510,7 @@ def settle(spec, loose=()):
             for q, d in todo.items():
                 p = (ks[q] if ks else c).setdefault("pose", {})
                 b = (list(p.get("body", [])) + [0] * 6)[:6]
-                b[4] = r(b[4] + d, 2)
+                b[4] = r(b[4] + d if q >= down or down == 99 else min(b[4] + d, max(0, b[4])), 2)          # a dying one is never lifted off its feet
                 p["body"] = b
     return spec
 
@@ -550,7 +550,7 @@ def one(sid):
     afloat = {n: k.clips.pop(n) for n in list(k.clips) if n in k.under}
     order = list(k.clips)
     mk.fit_gait(k)
-    k.clips = dict({n: k.clips[n] for n in order}, **afloat)
+    k.clips = dict({n: k.clips[n] for n in order}, **afloat) if "stand" not in afloat else dict(afloat, **k.clips)          # one that never lands stands first
     if "sleep" in k.clips and getattr(k, "shut", None):
         k.clips["sleep"]["pose"].update(k.shut)
     rest_on_ground(k)
