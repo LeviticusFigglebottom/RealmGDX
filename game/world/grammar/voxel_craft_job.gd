@@ -12,7 +12,8 @@ const _Shipped := preload("res://core/shipped_cache.gd")
 const CACHE_DIR := "user://cache"
 const CACHE_PREFIX := "craft_"
 const CACHE_MAGIC := 0x43524631          # "CRF1"
-const CACHE_KEEP := 480                  # files kept (other worktrees and seeds share the folder)
+const CACHE_KEEP_BYTES := 1 << 30         # the grown houses kept on disk (a country's are about 220 MB)
+const USED_EVERY_S := 86400               # a file's date is its last use, to the day
 
 var craft: Craft
 var keys: Array = []            # "kind|type|seed"
@@ -74,6 +75,8 @@ func _grow(i: int) -> void:
 	var t0 := Time.get_ticks_msec()
 	# RegionSites.prefab grows one part through a job of its own and sets _specs, not keys: the key from the part then.
 	var pf: Dictionary = _pf_lookup(String(keys[i]) if i < keys.size() else key_of(st))
+	if st.has("variant") and not pf.is_empty() and not bool(pf.get("far_tried", false)):
+		pf = {}                               # kept by one who draws it singly, without the far mesh a town asks for
 	if not pf.is_empty():
 		_hits_mutex.lock()
 		pf_hits += 1
@@ -106,6 +109,7 @@ func _grow(i: int) -> void:
 			var coarse := craft.coarse_arrays(g, halved(g, ctx))
 			if not coarse.is_empty():
 				pf["coarse"] = coarse
+			pf["far_tried"] = true
 	else:
 		pf = craft.build_prop(String(st["type"]), int(st["seed"]))
 	pf["grow_ms"] = Time.get_ticks_msec() - t0
@@ -131,7 +135,8 @@ func wait() -> void:
 			serve_growth(_grp, true)
 		LoadTrace.wait_group(_grp)
 		_grp = -1
-		_prune()
+		if pf_hits < keys.size():
+			prune()
 
 
 ## Main thread: until a growth (a task, or a group of them) is done, answers what it asks of the renderer. A variant's coarse
@@ -175,15 +180,19 @@ func _notification(what: int) -> void:
 # after the overworld has read a miss back. Not shipped: the default world's 130 prefabs come to 74 MB.
 
 const PF_MAGIC := 0x43504631             # "CPF1"
-const PF_VERSION := 2                    # 2: prefabs through the merged mesher (round ten)
+const PF_VERSION := 3                    # 2: prefabs through the merged mesher (round ten); 3: hashed, with a variant's far mesh
+const PF_HEAD := 20                      # bytes before the packed buffers: magic, version, size (8), hash
+const PF_MOST_BYTES := 1 << 28           # no house unpacks to more
 const PF_PREFIX := "craftpf_"
 const PF_SLOTS: Array[int] = [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV,
 	Mesh.ARRAY_TEX_UV2, Mesh.ARRAY_INDEX]
-const PF_META_SKIP: Array[String] = ["mesh", "vol", "surfaces", "col", "grow_ms", "pf_cached"]
+const PF_META_SKIP: Array[String] = ["mesh", "vol", "hung", "surfaces", "col", "grow_ms", "pf_cached", "coarse"]
 const NATIVE_LIBS: Array[String] = ["realm_voxel.windows.template_debug.x86_64.dll",
 	"realm_voxel.windows.template_release.x86_64.dll", "librealm_voxel.linux.template_debug.x86_64.so",
 	"librealm_voxel.linux.template_release.x86_64.so"]
 static var _native := ""
+static var _used_files := {}              # path -> true: read or written by this process (prune)
+static var _used_lock := Mutex.new()
 static var _native_lock := Mutex.new()    # every craft worker asks for it, the first ones at once
 
 
@@ -226,7 +235,23 @@ func _pf_lookup(key: String) -> Dictionary:
 	var pf := pf_read(path)
 	if not pf.is_empty():
 		pf["pf_cached"] = true
+		_note_use(path, true)
 	return pf
+
+
+## True when the finished prefab is on disk. It counts as used by this journey, so that prune leaves it.
+func pf_known(key: String) -> bool:
+	var path := _pf_path(key)
+	if path == "" or not FileAccess.file_exists(path):
+		return false
+	_note_use(path, true)
+	return true
+
+
+## Any worker: a grown prefab with its surfaces read back, kept on disk (RegionSites.store_finished).
+func pf_store(key: String, pf: Dictionary, surfs: Array, coarse: Array) -> void:
+	if _src_hash != "" and not _Shipped.baking():
+		_pf_write(_pf_path(key), key, pf, surfs, coarse)
 
 
 ## Writes, on a worker, the prefabs the overworld has just read back: [[index, surfaces], ...]. wait_pf_writes()
@@ -257,91 +282,115 @@ func wait_pf_writes() -> void:
 var _pf_task := -1
 
 
-## {} on a miss or a file that does not read back whole.
+## {} on a miss or a file that is not whole: cut short, damaged or of another version. The buffers' hash is checked before
+## anything is unpacked, so a bad file is grown anew without a word from the engine.
 static func pf_read(path: String) -> Dictionary:
-	if not FileAccess.file_exists(path):
+	var f := FileAccess.open(path, FileAccess.READ) if FileAccess.file_exists(path) else null
+	if not is_instance_valid(f) or f.get_length() < PF_HEAD or f.get_32() != PF_MAGIC or f.get_32() != PF_VERSION:
 		return {}
-	var f := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
-	if not is_instance_valid(f) or f.get_32() != PF_MAGIC or f.get_32() != PF_VERSION:
+	var size := f.get_64()
+	var sum := f.get_32()
+	var packed := f.get_buffer(f.get_length() - PF_HEAD)
+	f.close()
+	if size <= 0 or size > PF_MOST_BYTES or hash(packed) != sum:
 		return {}
-	var meta_v: Variant = JSON.parse_string(f.get_pascal_string())
+	var b := packed.decompress(size, FileAccess.COMPRESSION_ZSTD)
+	if b.size() != size:
+		return {}
+	var r := StreamPeerBuffer.new()
+	r.data_array = b
+	var meta_v: Variant = JSON.parse_string(r.get_utf8_string(r.get_u32()))
 	if not (meta_v is Dictionary):
 		return {}
 	var pf: Dictionary = _pf_decode(meta_v)
-	var nc := f.get_32()
-	var cb := f.get_buffer(nc)
-	if cb.size() != nc:
-		return {}
-	pf["col"] = cb.to_vector3_array()
-	var ns := f.get_32()
+	pf["col"] = _pf_take(r, b).to_vector3_array()
 	var surfs: Array = []
-	for s in ns:
-		var glow := f.get_8() == 1
+	var coarse: Array = [null, null]
+	for s in r.get_u32():
+		var what := r.get_u8()
 		var a: Array = []
 		a.resize(Mesh.ARRAY_MAX)
 		for slot: int in PF_SLOTS:
-			var tag := f.get_8()
-			if tag == 0:
-				continue
-			var nb := f.get_32()
-			var b := f.get_buffer(nb)
-			if b.size() != nb:
-				return {}
-			match tag:
-				3: a[slot] = b.to_vector3_array()
-				2: a[slot] = b.to_vector2_array()
-				4: a[slot] = b.to_color_array()
-				5: a[slot] = b.to_int32_array()
-				_: return {}
-		surfs.append([a, glow])
-	if f.get_32() != PF_MAGIC:
-		return {}
+			var tag := r.get_u8()
+			if tag == 3: a[slot] = _pf_take(r, b).to_vector3_array()
+			elif tag == 2: a[slot] = _pf_take(r, b).to_vector2_array()
+			elif tag == 4: a[slot] = _pf_take(r, b).to_color_array()
+			elif tag == 5: a[slot] = _pf_take(r, b).to_int32_array()
+		if (what & 2) != 0:
+			coarse[what & 1] = a
+		else:
+			surfs.append([a, (what & 1) == 1])
 	pf["surfaces"] = surfs
+	if typeof(coarse[0]) != TYPE_NIL or typeof(coarse[1]) != TYPE_NIL:
+		pf["coarse"] = coarse
 	return pf
 
 
-## Beside the final name and renamed (two processes cannot tear it).
-static func _pf_write(path: String, _key: String, pf: Dictionary, surfs: Array) -> void:
+static func _pf_take(r: StreamPeerBuffer, b: PackedByteArray) -> PackedByteArray:
+	var n := r.get_u32()
+	var at := r.get_position()
+	r.seek(at + n)
+	return b.slice(at, at + n)
+
+
+static func _pf_put(w: StreamPeerBuffer, a: Array, what: int) -> void:
+	w.put_u8(what)
+	for slot: int in PF_SLOTS:
+		var v: Variant = a[slot] if slot < a.size() else null
+		var tag := 0
+		var which: int = typeof(v)
+		if which == TYPE_PACKED_VECTOR3_ARRAY: tag = 3
+		elif which == TYPE_PACKED_VECTOR2_ARRAY: tag = 2
+		elif which == TYPE_PACKED_COLOR_ARRAY: tag = 4
+		elif which == TYPE_PACKED_INT32_ARRAY: tag = 5
+		w.put_u8(tag)
+		if tag != 0:
+			var b: PackedByteArray = v.to_byte_array()
+			w.put_u32(b.size())
+			w.put_data(b)
+
+
+## Beside the final name and renamed (two processes cannot tear it). `coarse`: a variant's far mesh, [[arrays, glow], ...].
+static func _pf_write(path: String, _key: String, pf: Dictionary, surfs: Array, coarse: Array = []) -> void:
 	var meta := {}
 	for k: String in pf:
 		if k not in PF_META_SKIP:
 			meta[k] = pf[k]
-	if not _pf_supported(meta):
+	if path == "" or not _pf_supported(meta):
 		return                        # a type this format does not keep: the prefab stays uncached
+	var w := StreamPeerBuffer.new()
+	var head := JSON.stringify(_pf_encode(meta), "", true, true).to_utf8_buffer()
+	w.put_u32(head.size())
+	w.put_data(head)
+	var cb: PackedByteArray = (pf.get("col", PackedVector3Array()) as PackedVector3Array).to_byte_array()
+	w.put_u32(cb.size())
+	w.put_data(cb)
+	w.put_u32(surfs.size() + coarse.size())
+	for sf: Array in surfs:
+		_pf_put(w, sf[0] as Array, 1 if bool(sf[1]) else 0)
+	for cf: Array in coarse:
+		_pf_put(w, cf[0] as Array, 3 if bool(cf[1]) else 2)
+	var b := w.data_array
+	var packed := b.compress(FileAccess.COMPRESSION_ZSTD)
+	DirAccess.make_dir_recursive_absolute(CACHE_DIR)
 	var tmp := "%s.%d.%d.tmp" % [path, OS.get_process_id(), OS.get_thread_caller_id()]
-	var f := FileAccess.open_compressed(tmp, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if not is_instance_valid(f):
 		return
 	f.store_32(PF_MAGIC)
 	f.store_32(PF_VERSION)
-	f.store_pascal_string(JSON.stringify(_pf_encode(meta), "", true, true))
-	var cb: PackedByteArray = (pf.get("col", PackedVector3Array()) as PackedVector3Array).to_byte_array()
-	f.store_32(cb.size())
-	f.store_buffer(cb)
-	f.store_32(surfs.size())
-	for sf: Array in surfs:
-		f.store_8(1 if bool(sf[1]) else 0)
-		var a: Array = sf[0]
-		for slot: int in PF_SLOTS:
-			var v: Variant = a[slot] if slot < a.size() else null
-			var tag := 0
-			var which: int = typeof(v)
-			if which == TYPE_PACKED_VECTOR3_ARRAY: tag = 3
-			elif which == TYPE_PACKED_VECTOR2_ARRAY: tag = 2
-			elif which == TYPE_PACKED_COLOR_ARRAY: tag = 4
-			elif which == TYPE_PACKED_INT32_ARRAY: tag = 5
-			f.store_8(tag)
-			if tag != 0:
-				var b: PackedByteArray = v.to_byte_array()
-				f.store_32(b.size())
-				f.store_buffer(b)
-	f.store_32(PF_MAGIC)
+	f.store_64(b.size())
+	f.store_32(hash(packed))
+	f.store_buffer(packed)
+	var whole := f.get_error() == OK      # a full disk
 	f.close()
 	var dir := DirAccess.open(CACHE_DIR)
 	if not is_instance_valid(dir):
 		return
-	if dir.rename(tmp.get_file(), path.get_file()) != OK:
+	if not whole or dir.rename(tmp.get_file(), path.get_file()) != OK:
 		dir.remove(tmp.get_file())
+		return
+	_note_use(path, false)
 
 
 ## A digest of a prefab as the game uses it, the same whichever path made it: grown fresh, read from the volume
@@ -565,6 +614,7 @@ func _cache_read(path: String, kind: String, style := {}) -> Dictionary:
 	vol.create(size)
 	_bind_palette(vol, meta, style)
 	vol.set_data(data)
+	_note_use(path, path.begins_with("user://"))
 	return {"vol": vol, "meta": meta}
 
 
@@ -686,15 +736,53 @@ func _cache_write(path: String, g: Dictionary) -> void:
 		dir.remove(tmp.get_file())
 
 
-func _prune() -> void:
-	var dir := DirAccess.open(CACHE_DIR)
-	if dir == null:
+## Any thread. The grown houses on disk are held to a size, not a number: those unused the longest go first, and never one
+## this process has read or written (a journey keeps its own). Half-written files older than a day go too.
+static func prune(keep_bytes := CACHE_KEEP_BYTES, at_dir := CACHE_DIR) -> int:
+	var dir := DirAccess.open(at_dir)
+	if not is_instance_valid(dir):
+		return 0
+	_used_lock.lock()
+	var mine := _used_files.duplicate()
+	_used_lock.unlock()
+	var olds: Array = []
+	var sum := 0
+	var stale := Time.get_unix_time_from_system() - USED_EVERY_S
+	for fname in dir.get_files():
+		if not (fname.begins_with(CACHE_PREFIX) or fname.begins_with(PF_PREFIX)):
+			continue
+		var path := at_dir + "/" + fname
+		var at := FileAccess.get_modified_time(path)
+		if fname.ends_with(".tmp"):
+			if at < stale:
+				dir.remove(fname)
+		elif fname.ends_with(".bin"):
+			var n := FileAccess.get_size(path)
+			sum += n
+			if not mine.has(path):
+				olds.append([at, fname, n])
+	olds.sort()
+	var gone := 0
+	for o: Array in olds:
+		if sum <= keep_bytes:
+			break
+		if dir.remove(String(o[1])) == OK:
+			sum -= int(o[2])
+			gone += 1
+	return gone
+
+
+## A file this journey uses. Its date is its last use, set again at most once a day (its first four bytes written over
+## with themselves).
+static func _note_use(path: String, touch: bool) -> void:
+	_used_lock.lock()
+	var known := _used_files.has(path)
+	_used_files[path] = true
+	_used_lock.unlock()
+	if known or not touch or Time.get_unix_time_from_system() - FileAccess.get_modified_time(path) < USED_EVERY_S:
 		return
-	for pre: String in [CACHE_PREFIX, PF_PREFIX]:       # P1 perf: the finished prefabs are kept as many
-		var olds: Array = []
-		for fname in dir.get_files():
-			if fname.begins_with(pre) and fname.ends_with(".bin"):
-				olds.append([FileAccess.get_modified_time(CACHE_DIR + "/" + fname), fname])
-		olds.sort()
-		for k in maxi(olds.size() - CACHE_KEEP, 0):
-			dir.remove(String(olds[k][1]))
+	var f := FileAccess.open(path, FileAccess.READ_WRITE)
+	if is_instance_valid(f):
+		var first := f.get_buffer(4)
+		f.seek(0)
+		f.store_buffer(first)
