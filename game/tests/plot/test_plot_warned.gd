@@ -1,6 +1,6 @@
 extends "res://tests/plot/test_plot_join.gd"
 ## Cloud U plot (docs/cloud/u/PLOT.md): a player who rules is warned, and acts; from New Journey ("Rule a Realm"), by keys, without the
-## plots page. The Old Empire, seed 37: six are sworn against its crown when the reign begins.
+## plots page. The Old Empire, seed 23: two are sworn against its crown when the reign begins.
 ##   WARN    somebody comes to the ruler: who leads, why, how many, and the odds; he acts, or has them watched and is told again
 ##   TAKE    F9; the leader is taken and judged by his word; the plot is over and he rules on
 ## Run: godot --headless --path game --script res://tests/plot/test_plot_warned.gd
@@ -15,7 +15,7 @@ func _run() -> void:
 
 func _warned() -> void:
 	p = QP.new(self, "u_plot_warned")
-	var b: Dictionary = await p.boot("ruler", int(OS.get_environment("U_PLOT_SEED")) if OS.get_environment("U_PLOT_SEED") != "" else 37, "great", "old_empire")
+	var b: Dictionary = await p.boot("ruler", int(OS.get_environment("U_PLOT_SEED")) if OS.get_environment("U_PLOT_SEED") != "" else 23, "great", "old_empire")
 	_launcher = p.launcher
 	v = p.v
 	if not _ok2("BOOT", "Rule a Realm boots", bool(b.get("ok", false)) and v != null):

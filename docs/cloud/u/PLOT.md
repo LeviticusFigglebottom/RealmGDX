@@ -15,19 +15,16 @@ Windows DLL has to be rebuilt.
 | What came after | a notice | somebody brings it; the board, the journal's rumours, and "What has gone wrong here, and why?" in a talk |
 | A noble's own plot | the seat needs standing 3, a noble one can take over has 2.0 to 2.55 | also when half of the court has sworn |
 
-**How often there is a plot at all** (the Chronicle's own rules, unchanged, `politics.model living`; year 5, the first town's realm; a
-sweep over seeds with the simulator alone):
-
-| Preset | a plot stands when the journey begins | one stands at some time in the first year |
-| --- | --- | --- |
-| The Old Empire (New Journey's own) | 6 of 40 | 8 of 40 |
-| Shattered Provinces | 1 of 40 | 2 of 40 |
-| Free Cities, Dark Age, Frontier Colonies, Daggerfall Classic | 0 of 24 each | 0 of 24 each |
+**How often there is a plot at all** (the Chronicle's own rules, untouched). On the base this branch now stands on (a hundred years before
+a journey, `history.epoch_years`), New Journey's own world made 40 times over (The Old Empire, seeds 1 to 40): the realm the journey
+begins in has a plot in **4 of 40** (seeds 4, 8, 22, 23), and one of the other realms in one more. On the older base (five years) it was 6 of 40,
+and one more or two within the first year; Shattered Provinces 1 of 40, the other four presets none of 24 each.
 
 None is made up for the player. In a content realm nobody comes, and that is right: a war, hunger, high taxes and a contested
 succession lower a realm's cohesion, and then there are plotters. Letting every noble of the player's realm plot, not only its
-governors, was tried and changed nothing (8 realms of 144 within a year, either way): it is contentment that holds them, not office. Old Empire seeds with
-a plot at the start: 4, 7, 18, 23, 32, 37.
+governors, was tried and changed nothing (8 realms of 144 within a year, either way): it is contentment that holds them, not office.
+Whether one journey in ten is enough is the lead's to say; the lever would be cohesion, not the approach. A plot whose leader had died
+or left the realm (seed 23) used to stand for ever with nobody at its head: in a player's realm another takes it up now, or it ends.
 
 ## What the player meets
 

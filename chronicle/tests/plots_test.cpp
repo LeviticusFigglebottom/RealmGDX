@@ -556,6 +556,26 @@ int main() {
             check(!plot_doom(w, pid).kind && !(w.person(pid).flags & PF_OUTLAW) && w.person(pid).liege == f, k == 0 ? "border.a_pardon_bought" : (k == 1 ? "border.a_new_ruler_forgives" : "border.the_year_is_up"));
         }
     }
+    // ---------------------------------------------------------------- [13] a plot whose leader is gone passes to another, or is over
+    for (int k = 0; k < 2; ++k) {
+        Chronicle ch(nullptr, 64);
+        if (!make_world(ch)) return 2;
+        ch.run_until(T0, nullptr);
+        World& wm = ch.world_mut(); const World& w = ch.world();
+        const EntityId f = realm_of_s1(w), lord = pick_lord(wm, f);
+        if (wm.faction(f).plot) { Command lv{wm.situation(wm.faction(f).plot).wanting[0], 0, OP_LEAVE_PLOT, 0, wm.faction(f).plot, {0, 0, 0, 0}, 0, 0, 0, 0}; apply_command(wm, lv, nullptr); }
+        Command fc{lord, 0, OP_FORM_PLOT, 0, f, {0, 0, 0, 0}, 0, 0, 0, 0};
+        apply_command(wm, fc, nullptr);
+        const EntityId sid = w.faction(f).plot;
+        EntityId other = 0;
+        w.each_faction_living(f, [&](const Person& n) { if (!other && n.office && n.id != lord && n.id != w.faction(f).leader) other = n.id; });
+        if (k == 0) wm.person(other).plot = sid;
+        join(ch, w.faction(f).capital, 0);
+        wm.person(lord).plot = 0; wm.set_person_liege(wm.person(lord), 0);
+        ch.run_until(w.tick + 2 * TICKS_PER_DAY, nullptr);
+        if (k == 0) check(w.faction(f).plot == sid && w.situation(sid).wanting[0] == other, "orphan.another_takes_it_up");
+        else check(w.faction(f).plot == 0 && w.situation(sid).state != SS_OPEN, "orphan.with_nobody_left_it_is_over");
+    }
     std::printf(g_fails ? "PLOTS: %d FAILED\n" : "PLOTS: ALL PASS\n", g_fails);
     return g_fails ? 1 : 0;
 }

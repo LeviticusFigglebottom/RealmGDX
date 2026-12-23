@@ -29,7 +29,7 @@ func _begin_noble(seed_val: int, smallest := true) -> bool:
 	var menu := _launcher.menu_node
 	menu.select_preset("old_empire")
 	menu.set_world_seed(seed_val)
-	if not bool(menu.start_watch_world(5).get("ok", false)):
+	if not bool(menu.start_watch_world(preload("res://core/journey_knobs.gd").prologue_years(menu.schema_config)).get("ok", false)):
 		return false
 	var ch: Object = menu.watch_mode.ch
 	var towns := {}

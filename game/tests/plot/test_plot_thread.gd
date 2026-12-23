@@ -3,7 +3,7 @@ extends SceneTree
 ##   RULES   bounds of the approach (no plot, no thread; grace, hours, rest, once a plot; the chance by standing), who speaks, who warns, who
 ##           is to be won, how the steps follow each other and end
 ##   SAVE    a thread's JSON round trip keeps 64-bit ids; a bad save is refused
-##   DESK    a real session (The Old Empire, seed 37): a nobody hears, joins, wins people; the leader refuses the word, then strikes on it
+##   DESK    a real session (The Old Empire, seed 23): a nobody hears, joins, wins people; the leader refuses the word, then strikes on it
 ##   GIVEN   the same (seed 4): the plot is given up: the reward, the leader's sentence, those he sold
 ## Run: godot --headless --path game --script res://tests/plot/test_plot_thread.gd
 
@@ -131,12 +131,12 @@ func _save() -> void:
 
 func _session(seed_val: int) -> ValleySession:
 	var s := ValleySession.new()
-	var r := s.boot({"preset": "old_empire", "seed": seed_val, "jump_in_year": 5, "player_slots": [0], "threads": 2, "starting_coin": 400, "config_overrides": {"politics.model": "living", "economy.model": "living"}})
+	var r := s.boot({"preset": "old_empire", "seed": seed_val, "jump_in_year": 100, "player_slots": [0], "threads": 2, "starting_coin": 400, "config_overrides": {"politics.model": "living", "economy.model": "living"}})
 	return s if bool(r.get("ok", false)) else null
 
 
 func _desk() -> void:
-	var s := _session(37)
+	var s := _session(23)
 	_ok("DESK", "a session whose realm has a plot", s != null and int(s.plot_desk().state(0).get("plot", 0)) != 0)
 	if s == null:
 		return

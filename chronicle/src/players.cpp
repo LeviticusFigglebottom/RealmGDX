@@ -1751,7 +1751,23 @@ bool plot_reveal_players(World& w, EntityId fid, EntityId sid, EventId reveal, c
     return lead_player;
 }
 
+// The plot in a player's realm whose leader has died or serves another crown: the most ambitious of its people takes it up, or, when
+// nobody is left, it is over. Only where a player is sworn, so no history without one moves.
+static void pass_on_plot(World& w, EntityId fid) {
+    if (!plot_realm_ok(w, fid) || !w.P.politics_living) return;
+    const EntityId sid = w.faction(fid).plot;
+    const Situation* s = open_plot_row(w, sid, fid);
+    if (!s || (alive_person(w, s->wanting[0]) && w.person(s->wanting[0]).liege == fid)) return;
+    EntityId next = 0;
+    w.each_faction_living(fid, [&](const Person& p) {
+        if ((p.flags & PF_ALIVE) && p.plot == sid && !(p.flags & PF_PLAYER) && (!next || p.traits[T_AMBITIOUS] > w.person(next).traits[T_AMBITIOUS])) next = p.id;
+    });
+    if (next) w.situation(sid).wanting[0] = next;
+    else plot_end(w, sid);
+}
 void release_plot_prisoners(World& w, Tick t) {
+    for (size_t k = 0; k < w.slots.size(); ++k)
+        if (alive_person(w, w.slots[k].person)) pass_on_plot(w, w.person(w.slots[k].person).liege);
     for (size_t k = 0; k < w.slots.size(); ++k) {
         const EntityId pid = w.slots[k].person;
         const PlotDoom d = plot_doom(w, pid);
