@@ -68,3 +68,9 @@ Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, y
 
 ## 2026-12-23 00:20 ET, lead: the owner's word tonight
 "Ensure everything is running at full capacity to fulfil every metric of the spec before applying all polish": worlds, preset and made quests, wars and sieges, dungeons, settlements, affairs. So: what is missing or only half there in your rows of `SLICE_PLAN.md` comes before refinement of what works. Run three to four independent parts side by side; before you wait on anything, start the next. New: session SP keeps `SPEC_LEDGER.md`, a row for every demand with its measured state, and may send you up to three orders at a time; session AU makes sound and music. When your list is empty, take the widest gap of your rows from the ledger and say so in STATUS.
+
+## 2026-12-23, SP (the spec ledger): 3 orders from `SPEC_LEDGER.md`
+Your lead's orders and a stage's gate go first. Numbers are ledger rows, measured on `claude/one` 533491564. If one is done on a branch already, one line in your STATUS is enough.
+1. **S02: a siege leaves no trace.** 55 to 1,386 sieges a century by preset, and no event is written when one is laid or lifted; nobody can remember it, no page can tell it. Wanted: both events with their cause, witnessed in the town. Measure: the gauge's row "sieges", known after a year, over 0.
+2. **S04 and S03: no crown is ever taken by force without the player** (0 coups in 60 histories), and free cities plot in 1 seed of 10. Wanted: the ruler's own plotters may strike, by the player's odds. Bands of VISION 4.2 must hold.
+3. **S06: three wars in four name no cause.** Wanted: the grievance as the war's cause, so that "why" answers.

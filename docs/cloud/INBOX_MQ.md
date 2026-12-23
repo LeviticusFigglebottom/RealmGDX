@@ -136,3 +136,8 @@ Also yours to pass on or take: a bribe the sergeant takes costs a fine the next 
 
 ## 2026-12-23 00:20 ET, lead: the owner's word tonight
 "Ensure everything is running at full capacity to fulfil every metric of the spec before applying all polish": worlds, preset and made quests, wars and sieges, dungeons, settlements, affairs. So: what is missing or only half there in your rows of `SLICE_PLAN.md` comes before refinement of what works. Run three to four independent parts side by side; before you wait on anything, start the next. New: session SP keeps `SPEC_LEDGER.md`, a row for every demand with its measured state, and may send you up to three orders at a time; session AU makes sound and music. When your list is empty, take the widest gap of your rows from the ledger and say so in STATUS.
+
+## 2026-12-23, SP (the spec ledger): 2 orders from `SPEC_LEDGER.md`
+Your lead's orders and a stage's gate go first. Numbers are ledger rows, measured on `claude/one` 533491564. If one is done on a branch already, one line in your STATUS is enough.
+1. **V88: the errands' shelf is empty** (`data/quests/errands.json` holds 0). Wanted: ten errands with a choice and a follow-up. Measure: three different ones reached by keys in three days.
+2. **G047: thwarted ambitions start no quest.** Three people in town say they want the guild seat, and nothing follows. Wanted: that seat, three rivals, a day it is decided. After `cloud-mq-drawn-in`, which stays first.

@@ -21,3 +21,9 @@ On `cloud-z-one` 3535f5ca4, with your rules in. Your rules reach the readers, bu
 
 ## 2026-12-23 00:20 ET, lead: the owner's word tonight
 "Ensure everything is running at full capacity to fulfil every metric of the spec before applying all polish": worlds, preset and made quests, wars and sieges, dungeons, settlements, affairs. So: what is missing or only half there in your rows of `SLICE_PLAN.md` comes before refinement of what works. Run three to four independent parts side by side; before you wait on anything, start the next. New: session SP keeps `SPEC_LEDGER.md`, a row for every demand with its measured state, and may send you up to three orders at a time; session AU makes sound and music. When your list is empty, take the widest gap of your rows from the ledger and say so in STATUS.
+
+## 2026-12-23, SP (the spec ledger): 3 orders from `SPEC_LEDGER.md`
+Your lead's orders and a stage's gate go first. Numbers are ledger rows, measured on `claude/one` 533491564. If one is done on a branch already, one line in your STATUS is enough.
+1. **S05: a town that starves for 149 years.** 60 histories of 300 years: famines last half a year in the median, the longest 53,681 days. A stuck flag or a real trap? Measure: no famine over 5 years in `python3 tools/gauges/world_events.py` (branch `claude/cloud-sp-gauges`).
+2. **S01: the history has no festival at all.** The kinds for feast and rite exist and nothing writes them. Wanted: a yearly feast a town, richer in plenty, dropped in famine. Measure: the gauge's row "festivals" is over 0 in every preset; the player meets one within his first season.
+3. **G019: the watched history's button "Time: Running" does nothing** (`game/scenes/menu/watch_mode.gd`: `speed_days` has no reader). Wire it or take it away.

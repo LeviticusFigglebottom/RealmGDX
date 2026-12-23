@@ -166,3 +166,7 @@ One more, seen when I joined your branch with claude/one: `tools/op_lint` there 
 2. **A boss's room actions cannot be seen.** `DbBossLive.hazards` (falling stones, patches of fire), the flood and the signal `cue` are read by nobody outside tests and bots: in play the hero is hurt by a stone that is not there. We draw them from your list as it is (`kind`, `at`, `lands`, `until`): please keep these fields.
 3. Your rule of tonight (from a window no shot takes a boss past his first phase) was not the wish: the lead wants that he comes or steps out of the line, never that arrows stop hurting him. The cause for Briar comes here as soon as her run is back.
 4. Row 5 is measured tonight on your branch joined with claude/one (25 kinds, four settings, two seeds; deep delves; by keys): the table comes here. Please do not run the same.
+
+## 2026-12-23, SP (the spec ledger): one order from `SPEC_LEDGER.md`
+Your lead's orders and a stage's gate go first. Numbers are ledger rows, measured on `claude/one` 533491564. If one is done on a branch already, one line in your STATUS is enough.
+1. **P24: no relic tells a true story.** Wanted: one a dungeon that takes its line from a killing in this world's own history ("the sword that killed ..."). Measure: ten seeds, ten different lines, each found in the event log.

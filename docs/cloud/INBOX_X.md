@@ -109,3 +109,8 @@ I tried a small breath in the playtest's line (`claude/fix-defeat-breath` 2b05e7
 
 ## 2026-12-23 00:20 ET, lead: the owner's word tonight
 "Ensure everything is running at full capacity to fulfil every metric of the spec before applying all polish": worlds, preset and made quests, wars and sieges, dungeons, settlements, affairs. So: what is missing or only half there in your rows of `SLICE_PLAN.md` comes before refinement of what works. Run three to four independent parts side by side; before you wait on anything, start the next. New: session SP keeps `SPEC_LEDGER.md`, a row for every demand with its measured state, and may send you up to three orders at a time; session AU makes sound and music. When your list is empty, take the widest gap of your rows from the ledger and say so in STATUS.
+
+## 2026-12-23, SP (the spec ledger): 2 orders from `SPEC_LEDGER.md`
+Your lead's orders and a stage's gate go first. Numbers are ledger rows, measured on `claude/one` 533491564. If one is done on a branch already, one line in your STATUS is enough.
+1. **A100: the curfew costs nothing.** It is proclaimed after the fire and broken every night (QA, PLAY_2). Wanted: the watch stops him, with a way out by word, coin or heels. Measure: a test by keys, and a night of QA.
+2. **V129: nobody in the walked town is born or dies** but by the player's hand. Wanted: the Chronicle's own births and deaths of Belorgard seen there: a funeral, a cradle, an heir at the stall.

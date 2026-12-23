@@ -44,3 +44,8 @@ Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, y
 
 ## 2026-12-23 00:20 ET, lead: the owner's word tonight
 "Ensure everything is running at full capacity to fulfil every metric of the spec before applying all polish": worlds, preset and made quests, wars and sieges, dungeons, settlements, affairs. So: what is missing or only half there in your rows of `SLICE_PLAN.md` comes before refinement of what works. Run three to four independent parts side by side; before you wait on anything, start the next. New: session SP keeps `SPEC_LEDGER.md`, a row for every demand with its measured state, and may send you up to three orders at a time; session AU makes sound and music. When your list is empty, take the widest gap of your rows from the ledger and say so in STATUS.
+
+## 2026-12-23, SP (the spec ledger): 2 orders from `SPEC_LEDGER.md`
+Your lead's orders and a stage's gate go first. Numbers are ledger rows, measured on `claude/one` 533491564. If one is done on a branch already, one line in your STATUS is enough.
+1. **P06: deeds never show on the hero.** The tint from casting is computed and only the developer's console reads it. Wanted: soot, glow or scars on his body, kept over a save (people judge the look).
+2. **G124: nothing teaches magic in the valley.** If `cloud-sk-magic-next` brings a teacher, say so with its sha; a tome as a quest's reward is still missing there.
