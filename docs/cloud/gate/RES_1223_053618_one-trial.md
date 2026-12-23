@@ -8,7 +8,7 @@ op_lint, overhaul (report only: rig_scale and road_vignettes PASS; gear_clearanc
 Reds run on ad69750d too: RES_1223_053618_one-trial_base.md.
 **Two reds with one cause, read in the code: the join turned the playtest's `[E]` words into the one tree's `[@interact]` token, and two tests still compare the old way. The words themselves are right.**
 - test_barrow_mouth BM1: line 96 wants `"[E] " + ...`, the tree gives `[@interact] Go down into Hollowbone Barrow` at the same six places.
-- test_ws8b_valley_barrow L0 (green on ad69750d): line 91 compares `hud.prompt_text()`, where the token is already shown as `[E] Climb back up`, with the raw `LivingValley.WAY_OUT_WORDS` = `[@interact] Climb back up`. `HUD` text and constant need the same form.
+- test_ws8b_valley_barrow L0 (green on ad69750d). **Correction (06:16): GT6 first wrote here that the HUD text has the key filled in. It has not:** `hud.prompt_text()` keeps the raw token; the `[E]` came from `barrow_end.gd:128`. With that line mended the test's old line 91 is right as it was.
 
 **data_tools: 92 of 99 gates pass; the 7 reds are four causes:**
 1. `game/scenes/valley/barrow_end.gd:128` writes `[E] %s`: key_text_lint check, input_lint tests and voice_lint check (V06). Write `[@interact] %s`. Green on ad69750d. Same prompt as the BM1 red below: mend both together.
