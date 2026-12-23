@@ -1563,6 +1563,7 @@ func spot_ok(w: Vector3) -> bool:
 
 const LEVEL_RING := 6                  # firm spots remembered a body ...
 const LEVEL_STEP_M := 0.75             # ... this far apart
+static var planted_guard := false      # tests only: a climber is taken for one who fell
 var level_rescues := 0                 # bodies put back into their level (tests want none from walking)
 var _firm := {}                        # body instance id -> {ring: Array[Vector3], at, slot, last_put, frames}
 
@@ -1597,6 +1598,8 @@ func _keep_in_level(a: CharacterBody3D) -> void:
 		_firm[id] = k
 	k.at = at
 	k.frames = int(k.frames) + 1
+	if a.get(&"on_line") != null and not planted_guard:
+		return                             # on a ladder: its shaft goes down out of the level, and his hands hold him
 	var ring: Array[Vector3] = k.ring
 	var why := level_out_reason(at)
 	if why == "":
