@@ -24,7 +24,7 @@ extends SceneTree
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const QP := preload("res://tests/qa/qa_play_common.gd")     # QA's driver: buttons, the town survey, walking to a use point
-const SEED := 11
+const WW := preload("res://tests/war/war_worlds.gd")
 
 var _fails := 0
 var _checks := 0
@@ -54,7 +54,14 @@ func _frames(n: int) -> void:
 
 ## Title -> New Journey -> "Rule a Realm" -> Quick Begin, by the buttons (QA's driver); then the town's use points
 ## are surveyed once (where each prompt is: a map the player would learn by walking, not a player act).
-func _boot(tag: String, crown := "", seed_val := SEED, preset := "") -> bool:
+## `seed_val` 0: the first world whose crown can do what the journey asks of it (WarWorlds): the great one wins the war it begins,
+## the beset one loses it, the middling one is at peace.
+func _boot(tag: String, crown := "", seed_val := 0, preset := "") -> bool:
+	if seed_val == 0:
+		seed_val = _world(crown, preset)
+		if seed_val == 0:
+			print("  no world of twenty has such a crown")
+			return false
 	p = QP.new(self, "u_war_" + tag)
 	var b: Dictionary = await p.boot("ruler", seed_val, crown, preset)
 	_launcher = p.launcher
@@ -65,6 +72,15 @@ func _boot(tag: String, crown := "", seed_val := SEED, preset := "") -> bool:
 	await _frames(20)
 	await p.survey("arrival")
 	return true
+
+
+func _world(crown: String, preset: String) -> int:
+	match crown:
+		"beset":
+			return WW.crown_where(preset, "beset", WW.will_lose, 4)
+		"middling":
+			return WW.crown_where(preset, "middling", func(ch: Object, r: Dictionary) -> bool: return WW.in_peace(ch, r) and not WW.targets(ch, r).is_empty())
+	return WW.crown_where(preset, "great", WW.can_win, 8)
 
 
 func _quit_journey() -> void:
@@ -355,8 +371,9 @@ func _declare(gate: String, strongest := false) -> Dictionary:
 	await _decrees_page()
 	var ids := _card_ids()
 	var wars: Array = Array(ids).filter(func(id: String) -> bool: return id.begins_with("decree_declare_war:"))
-	_ok(gate, "the map table's decrees page offers war on each bordering realm", wars.size() >= (1 if strongest else 2), str(wars.size()))
 	var rows := v.session.directive_desk().options(v.local_slot)
+	_ok(gate, "the map table's decrees page has a row of war for each bordering realm", not wars.is_empty() and wars.size() == rows.filter(func(o: Dictionary) -> bool: return String(o.id).begins_with("declare_war:")).size(), str(wars.size()))
+	wars = wars.filter(func(id: String) -> bool: return rows.any(func(o: Dictionary) -> bool: return "decree_" + String(o.id) == id and bool(o.enabled)))
 	if wars.is_empty():
 		return {}
 	if strongest:                                # the card's own number: who calls out the most men
@@ -378,8 +395,7 @@ func _declare(gate: String, strongest := false) -> Dictionary:
 	var second: Array = rows2.filter(func(o: Dictionary) -> bool: return String(o.id).begins_with("declare_war:") and String(o.id) != String(wars[0]).trim_prefix("decree_"))
 	var refused := second.filter(func(o: Dictionary) -> bool: return String(o.get("reason", "")) == "cant_feed")
 	_ok(gate, "COST: a second war is refused while the treasury cannot keep two hosts, in numbers",
-		_feed_rule_holds(second) if p.boot_info.get("preset", "old_empire") != "old_empire" else
-		((strongest and second.is_empty()) or not second.is_empty() and refused.size() == second.size() and String(refused[0].reason_text).contains("coin")),
+		_feed_rule_holds(second),
 		String(refused[0].reason_text) if not refused.is_empty() else str(second.map(func(o: Dictionary) -> String: return String(o.get("reason", "")))))
 	await _close_cards()
 	await _frames(10)

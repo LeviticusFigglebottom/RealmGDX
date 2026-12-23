@@ -43,16 +43,30 @@ static func pick(ch: Object, player_slot := 0, tell := Callable()) -> Dictionary
 	var free: Array = realms.filter(func(r: Dictionary) -> bool: return bool(r["playable"]))
 	var got := {}
 	got[GREAT] = _great(ch, free)
+	var away: Array = realms.filter(func(r: Dictionary) -> bool: return bool(r["away"]))
+	# A great crown that a neighbour outweighs is none: then the realm with the most men is offered, also when its ruler lives away from
+	# the capital (its card says so). In an empire a hundred years old that is often the empire itself.
+	if not (got[GREAT] as Dictionary).is_empty() and int(got[GREAT]["stronger"]) > 0:
+		var most := _most_men(free + away)
+		if int(most["men"]) > int(got[GREAT]["men"]):
+			got[GREAT] = most
+			_take(away, most)
 	_take(free, got[GREAT])
 	got[BESET] = _beset(free)
 	_take(free, got[BESET])
 	got[MIDDLING] = _middling(free)
 	_take(free, got[MIDDLING])
-	free.append_array(realms.filter(func(r: Dictionary) -> bool: return bool(r["away"])))
+	free.append_array(away)
 	for id: String in IDS:                       # a crown none at home can wear: a ruler who lives away from the capital
 		if (got[id] as Dictionary).is_empty():
 			got[id] = _most_men(free) if id == GREAT else (_beset(free) if id == BESET else _middling(free))
 			_take(free, got[id])
+	# Of the two the harder pressed is the beset one, whichever was found first.
+	var mid: Dictionary = got[MIDDLING]
+	var hard: Dictionary = got[BESET]
+	if not mid.is_empty() and not hard.is_empty() and int(mid["stronger"]) > 0 and float(mid["outweighed"]) > float(hard["outweighed"]) and int(mid["stronger"]) >= int(hard["stronger"]):
+		got[MIDDLING] = hard
+		got[BESET] = mid
 	var out := {"ok": true, "rows": [], "missing": {}}
 	for id: String in IDS:
 		var r: Dictionary = got[id]

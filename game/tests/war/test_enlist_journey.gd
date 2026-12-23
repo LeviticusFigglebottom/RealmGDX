@@ -25,8 +25,7 @@ extends SceneTree
 const LJ := preload("res://tests/life/life_journey.gd")
 const QP := preload("res://tests/qa/qa_play_common.gd")
 const WAR_SEED := 7                   # the town's own realm besieges an enemy town
-const FIELD_SEED := 2                 # two foreign hosts face each other 1.3 km off; the town's realm is at peace
-const PEACE_SEED := 11
+const WW := preload("res://tests/war/war_worlds.gd")
 const CAP_DAYS := 40                 # how long he waits for the drum
 
 var _fails := 0
@@ -268,7 +267,7 @@ func _enlist(gate: String, days: int) -> int:
 	await _click("terms:%d" % pick)
 	var t := _card_text()
 	_ok(gate, "TERMS: wage, bounty, roll, drum, desertion, discharge and the war are named in numbers before the click", t.contains("10 copper a day, and 10 more for a battle stood")
-		and t.contains("Sign for %d days: %d copper now" % [days, bounty]) and t.contains("every 3 days") and t.contains("fine of %d" % _sv()._desert_fine(pick, bounty, _sv()._mult())) and t.contains("2 copper a day served")
+		and t.contains("Sign for %d days: %d copper now" % [days, bounty]) and t.contains("every 3 days") and t.contains("fine of %d" % _fine(pick, 7)) and t.contains("2 copper a day served")
 		and (t.contains("At war with") or t.contains("No war now")), t.left(1200))
 	var coin0 := p.purse()
 	await _click("sign:%d:%d" % [pick, days])
@@ -364,6 +363,11 @@ func _fight() -> Dictionary:
 
 
 # ------------------------------------------------------------------ the journeys
+
+## The fine of who runs from a term of `days` in the realm's own numbers (70 for seven days; a muster law makes it more).
+func _fine(rid: int, days: int) -> int:
+	return _sv()._desert_fine(rid, _sv()._bounty(rid, days, _sv()._mult()), _sv()._mult())
+
 
 func _war_boot(tag: String, gate: String, seed_v: int) -> int:
 	var sd := OS.get_environment("U_ENLIST_SEED")
@@ -468,7 +472,7 @@ func _journey_serve() -> void:
 
 
 func _journey_field() -> void:
-	var rid := await _war_boot("field", "FIELD", FIELD_SEED)
+	var rid := await _war_boot("field", "FIELD", WW.field_of_others())
 	if rid == 0:
 		return
 	_ok("FIELD", "a foreign banner at war in reach takes him, though the town's own realm is at peace", int(_st().realm) != int(_sv()._read().here), String(_st().realm_name))
@@ -492,7 +496,7 @@ func _journey_field() -> void:
 		if _sv().card_kind() == "notice":
 			break
 	var st := _st()
-	_ok("FIELD", "he ran from the line while it fought: struck off as a deserter, told on a card with the price", String(st.status) == "deserter" and int(st.fine) == 70 and _card_text().contains("The fine is 70 copper"),
+	_ok("FIELD", "he ran from the line while it fought: struck off as a deserter, told on a card with the price", String(st.status) == "deserter" and int(st.fine) == _fine(r, 7) and _card_text().contains("The fine is %d copper" % _fine(r, 7)),
 		"%s | %s" % [str(vb.history.back()).left(300), _card_text().left(400)])
 	_ok("FIELD", "no pay: what was owed is forfeit", int(st.owed) == 0 and p.purse() == coin0)
 	_ok("FIELD", "the watch has it on its sheet as desertion and he is wanted", _wanted() and ValleyLaw.of(v.session).charge_words(v.local_slot).contains("desertion"), ValleyLaw.of(v.session).charge_words(v.local_slot))
@@ -501,7 +505,7 @@ func _journey_field() -> void:
 	var told0 := _told("call_warn").size()
 	await _to_post()
 	var t := _card_text()
-	_ok("AMEND", "at the post: the fine or the days, in numbers; no terms offered to a deserter", t.contains("Pay the deserter's fine (70 copper)") and t.contains("Go back into the ranks for") and not _buttons().any(func(x: Dictionary) -> bool: return String(x.id).begins_with("sign") or String(x.id).begins_with("terms")), t.left(500))
+	_ok("AMEND", "at the post: the fine or the days, in numbers; no terms offered to a deserter", t.contains("Pay the deserter's fine (%d copper)" % _fine(r, 7)) and t.contains("Go back into the ranks for") and not _buttons().any(func(x: Dictionary) -> bool: return String(x.id).begins_with("sign") or String(x.id).begins_with("terms")), t.left(500))
 	var left := int(st.days_left)
 	await _click("serve_on")
 	st = _st()
@@ -563,6 +567,10 @@ func _journey_fell() -> void:
 ## card after the battle, left open when he fell.
 func _stand_among_them(falls0: int) -> void:
 	var vb := ValleyBattle.of(v)
+	# SETUP: he comes to it hurt. How strong the others are is the world's to say (nine against three, in one of them), and whether a
+	# fall is told rightly must not hang on that.
+	v.player_actor.vitals.hp = minf(v.player_actor.vitals.hp, 18.0)
+	print("  [SETUP] he goes into the line hurt, hp %d" % int(v.player_actor.vitals.hp))
 	var t_end := Time.get_ticks_msec() + 240000
 	while vb.is_active() and v._defeat_seq == falls0 and Time.get_ticks_msec() < t_end:
 		var c: Vector3 = vb.battle.center + (vb.battle.dir as Vector3) * 5.0
@@ -579,7 +587,7 @@ func _stand_among_them(falls0: int) -> void:
 
 
 func _journey_peace() -> void:
-	if not _ok("PEACE", "New Journey, \"The Open World\", boots the valley", await _boot("peace", "sandbox", PEACE_SEED)):
+	if not _ok("PEACE", "New Journey, \"The Open World\", boots the valley", await _boot("peace", "sandbox", WW.town_where("", "sandbox", WW.long_quiet))):
 		return
 	var rid := await _enlist("PEACE", 7)
 	var regard0 := _regard(rid)
@@ -633,7 +641,7 @@ func _journey_peace() -> void:
 
 
 func _journey_walk() -> void:
-	if not _ok("WALK", "New Journey, \"The Open World\", boots the valley", await _boot("walk", "sandbox", PEACE_SEED)):
+	if not _ok("WALK", "New Journey, \"The Open World\", boots the valley", await _boot("walk", "sandbox", WW.town_where("", "sandbox", WW.long_quiet))):
 		return
 	var rid := await _enlist("WALK", 7)
 	await _wait(func() -> bool: return _day() - int(_st().start) >= 2, 60)
@@ -642,7 +650,7 @@ func _journey_walk() -> void:
 	var owed := int(_st().owed)
 	await _click("desert")
 	var t := _card_text()
-	_ok("WALK", "the price is named before the last click: the pay lost, the fine, the watch, the realm's memory", t.contains("the %d copper owed you is forfeit, the fine is 70 copper, the watch of the town is told" % owed) and String(_st().status) == "serving", t.left(500))
+	_ok("WALK", "the price is named before the last click: the pay lost, the fine, the watch, the realm's memory", t.contains("the %d copper owed you is forfeit, the fine is %d copper, the watch of the town is told" % [owed, _fine(rid, 7)]) and String(_st().status) == "serving", t.left(500))
 	var coin0 := p.purse()
 	await _click("desert_yes")
 	_ok("WALK", "a deserter: wanted, on the watch's sheet, the realm's regard down, no coin taken yet", String(_st().status) == "deserter" and _wanted() and not _sv().charge(v.local_slot).is_empty() and _regard(rid) < regard0 and p.purse() == coin0,
@@ -678,7 +686,7 @@ func _journey_walk() -> void:
 
 
 func _journey_absent() -> void:
-	if not _ok("ABSENT", "New Journey, \"The Open World\", boots the valley", await _boot("absent", "sandbox", PEACE_SEED)):
+	if not _ok("ABSENT", "New Journey, \"The Open World\", boots the valley", await _boot("absent", "sandbox", WW.town_where("", "sandbox", WW.long_quiet))):
 		return
 	await _enlist("ABSENT", 30)
 	var s0 := _day()

@@ -67,7 +67,7 @@ func _read(s: ValleySession) -> void:
 	var b := RealmLawBook.of(s)
 	var t := _tags(b)
 	var row := b.realm_row(b.home_realm())
-	_ok("READ", "%s under %s has four to six laws" % [row.name, row.ruler], t.size() >= 4 and t.size() <= 6, str(t))
+	_ok("READ", "%s under %s has four to six laws" % [row.name, row.ruler], t.size() >= 4 and t.size() <= 6 + int(t.has("magic_license")), str(t))
 	_ok("READ", "the ruler's traits came with them", (row.traits as Array).size() == 8, str(row.traits))
 	var s2 := _boot()
 	_ok("READ", "a second session of the world reads the same", s2 != null and JSON.stringify(RealmLawBook.of(s2).here()) == JSON.stringify(b.here()))

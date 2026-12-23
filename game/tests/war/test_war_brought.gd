@@ -85,7 +85,7 @@ func _hear_from_inn() -> Dictionary:
 
 func _journey_call() -> void:
 	print("-- CALL")
-	if not await _boot("call", "beset"):
+	if not await _boot("call", "beset", WW.crown_where("", "beset", WW.leagued)):
 		_ok("CALL", "New Journey boots the valley", false)
 		return
 	var th := _threat()
@@ -159,7 +159,7 @@ func _journey_call() -> void:
 
 func _journey_brought() -> void:
 	print("-- BROUGHT")
-	if not await _boot("brought", "beset"):
+	if not await _boot("brought", "beset", WW.crown_where("", "beset", WW.leagued)):
 		_ok("BROUGHT", "New Journey boots the valley", false)
 		return
 	var th := _threat()

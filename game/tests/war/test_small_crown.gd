@@ -15,7 +15,7 @@ func _run() -> void:
 	print("== a small crown calls a league ==")
 	var only := OS.get_environment("U_SMALL_ONLY")                               # "formed" | "called": one of the two, for a quick look
 	if only != "called":
-		await _journey_league("small_crown", SEED, "")                              # a league the realms formed before him
+		await _journey_league("small_crown", _seed_leagued(), "")                              # a league the realms formed before him
 	if only == "formed":
 		_done()
 		return
@@ -23,6 +23,11 @@ func _run() -> void:
 	await _journey_league("small_crown_call", sd, "shattered_provinces")
 	_ok("CALL", "in the second world the league was not there: it was called by the click", _called)
 	_done()
+
+
+## A world whose small realms are leagued against the great one before he comes: the beset crown is in it.
+func _seed_leagued() -> int:
+	return _seed_where("", "beset", WW.leagued, 11)
 
 
 ## The first seed whose beset crown is at peace and would have two realms or more answer his call against a neighbour. 0: none in twenty.
@@ -35,34 +40,9 @@ func _seed_to_call(preset: String, first := 1) -> int:
 		return not rows.is_empty() and String(rows[0].league_reason) == "ok" and (rows[0].league_would as Array).size() >= 2, first)
 
 
-## The first seed (`first`, then 1 to 20) whose crown `crown` fits `fits` (Chronicle, CrownPicker's row). The world is grown as
-## New Journey grows it, so a change in the history moves the seed and not the test. 0: none.
+## The first seed (`first`, then 1 to 20) whose crown `crown` fits `fits` (WarWorlds.crown_where). 0: none.
 func _seed_where(preset: String, crown: String, fits: Callable, first := 1) -> int:
-	var knobs: GDScript = load("res://core/journey_knobs.gd")
-	for sd: int in [first] + range(1, 21):
-		var m := M6SchemaConfig.new()
-		m.load_all()
-		m.apply_preset(preset)
-		m.active_seed = sd
-		m.set_knob("politics.war_levy_floor_share", 0.1)
-		var ch := _grow(m, preset, sd, knobs.prologue_years(m))
-		var war: Dictionary = knobs.wait_for_war(ch, m)
-		if int(war.tick) > 0 and int(war.tick) < int(ch.call(&"get_tick")):
-			ch = _grow(m, preset, sd, knobs.prologue_years(m))
-			ch.call(&"run_to_tick", int(war.tick))
-		for r: Dictionary in CrownPicker.pick(ch).rows:
-			if String(r.id) == crown and bool(fits.call(ch, r)):
-				print("  the world: %s, seed %d" % [preset, sd])
-				return sd
-	return 0
-
-
-func _grow(m: M6SchemaConfig, preset: String, sd: int, years: int) -> Object:
-	var ch: Object = ClassDB.instantiate("Chronicle")
-	ch.call(&"set_threads", 2)
-	ch.call(&"create_with", DataRoot.preset_path(preset), sd, DataRoot.schema_path(), m.build_chronicle_sets())
-	ch.call(&"run_years", years)
-	return ch
+	return WW.crown_where(preset, crown, fits, first)
 
 
 func _done() -> void:
