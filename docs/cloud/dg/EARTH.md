@@ -25,3 +25,6 @@ What a player does, how it works, what is proved and what is not. Code: `game/wo
 
 ## A picture
 `game/world/earth/tools/earth_picture.gd` draws a pit and a passage on a made-up page. Seen once under Xvfb (llvmpipe / NOT GPU-verified): the cut is clean and no seam shows against the whole ground. The light in the pit cannot be judged there: the bare scene is too dark throughout.
+
+## Proved on the joined branch
+`test_earth_ground` 19 of 19, `test_dg_earth_e2e` 36 of 36 (twice), and `test_dg_bot_e2e` 10 of 10: from New Journey a man buys a pick, follows a seam, sells the iron, raises a hut, sleeps in it, and finds hut and diggings as he left them after ninety days, a save and Continue. Given by code there: coin, timber, where he stands and looks.

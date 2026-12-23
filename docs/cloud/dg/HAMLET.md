@@ -23,7 +23,12 @@ No schema knob: a world where nobody founded a place never runs this code. Small
 The proposals to lanes N and PR are in their inboxes; no answer read yet.
 
 ## Proofs
-@@PROOFS@@
+| Suite | Result on the joined branch | What |
+| --- | --- | --- |
+| `chronicle/tests/places.sh` | all green, 22 of 22 planted faults caught | founding, one household at a time with a true reason, leaving, levy, raid, help, save and delta |
+| goldens | 6/6 and 18/18, unchanged | a world without such a place is the same world |
+| `test_dg_hamlet_unit` | 16 of 16 | with the builders' real records |
+| `test_dg_hamlet_e2e` | 32 of 32 | from New Journey through a season, on a stand-in for the builders' records |
 
 ## Not proved, or not there
 - No frame: how the people look, whether tools sit in their hands, the name box, the card's length.
