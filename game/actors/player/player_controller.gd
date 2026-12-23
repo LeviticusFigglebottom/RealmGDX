@@ -192,6 +192,7 @@ var _tp_pivot_h_cur := TP_PIVOT_HEIGHT
 var _tp_dist_goal_cur := TP_DISTANCE
 var _tp_fov_add_cur := 0.0
 var _tp_look_above_cur := TP_LOOK_ABOVE
+var _tp_feet_w := 1.0            # how far HeroFraming has the lens
 var _tp_clear_t := 0.0
 var _tp_tight_t := 0.0
 var _tp_aim_t := 0.0
@@ -1910,8 +1911,11 @@ func update_camera(dt: float = -1.0) -> void:
 	_cam_root.global_transform = Transform3D(cb, pivot)
 	cam.position = Vector3(0.0, 0.0, boom) + shake_off
 	cam.global_position += Vector3(0.0, _tp_lift_cur, 0.0)
-	cam.rotation = Vector3(_tp_look_above_cur, 0.0, 0.0) + kick_rot
 	cam.fov = maxf(30.0, _effective_cam_fov() - _fov_punch)
+	# Walking free, the whole man is in the frame with ground under his feet; a fight's lens frames the foe, a bow's the mark.
+	_tp_feet_w = lerpf(_tp_feet_w, 0.0 if inside or is_locked() or tp_profile == &"aim" else 1.0, kb)
+	var above := HeroFraming.look_above(_tp_look_above_cur, cb.get_euler().x, _tp_pivot_h_cur, boom, _tp_lift_cur, _effective_cam_fov(), body_scale)
+	cam.rotation = Vector3(lerpf(_tp_look_above_cur, above, _tp_feet_w * (1.0 - wet)), 0.0, 0.0) + kick_rot
 	# Round ten: seated (a rest) the lens stands before him a quarter turned, level with his head, Dark Souls style; a
 	# wall behind the lens or between is the room's cut (InteriorView), not a reason to look down on him from above.
 	if _seated_cam:
