@@ -267,7 +267,8 @@ func land_swing(slot: int, sw: Dictionary, row: Dictionary, contact: Vector3) ->
 		var bs: Dictionary = extras["backstab"]
 		var t_face := Vector3(sin(float(row.get("yaw", 0.0))), 0.0, cos(float(row.get("yaw", 0.0))))
 		var sb := short_blade_rule(_book(), slot, row, t_face.dot(dir), bs)   # cloud SK: the short-blade tree
-		swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * float(sb["mult"])
+		var bond := float(actor.skill_mods.get("backstab_mult", 1.0)) if bool(sb["backstab"]) else 1.0   # X: Vespera's bond
+		swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * float(sb["mult"]) * bond
 		last["backstab"] = bool(sb["backstab"])
 		last["finish"] = bool(sb["finish"])
 	if extras.has("point_blank"):

@@ -58,6 +58,13 @@ Struck from the candidate list, because they work (read): the heir (`n/valley_fa
 
 ## Plan 1: a loyal companion is felt
 
+**Built (`claude/cloud-x-life-bond`, `test_life_bond`).** Differences from the plan below, found in the code:
+- Approval's daily bound is on what pleases: a deed they like counts once a day of its kind, one they dislike counts every time (a thief does not get
+  the second theft free). The deed's tick decides the day, so callers without a tick (model tests) are unbound.
+- Nobody follows into the barrow, so `award_hoard_result` alone would never pay Vespera's fifth: the coin on a fallen outlaw
+  (`award_bandit_loot`, `ValleyGear.search_body`) carries it too. Coin from a dungeon chest does not.
+- The card can only be opened beside its companion, so "not felt" is read when they are down; the card names the distance in every state.
+
 - **Exists:** the perks and their numbers (above); the one place that puts mods on the body, `ValleySkillsLife.apply_felt_mods` (`valley_skills_life.gd:188`), its caps `WeaponSkills.FELT_CAPS` (`weapon_skills.gd:804`); its readers in `rig_actor.gd:403,490` and `dungeon_fight.gd:213,291`.
 - **Link:** a static `ValleyCompanionLife.bond_mods(cp, band, slot, mods)`, called after SK's `weapon_felt` (:197), also when `mods` is empty. A perk counts only while its companion is in the band, up, and within 12 m.
 
