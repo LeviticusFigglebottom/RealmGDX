@@ -324,91 +324,6 @@
    ]
   },
   {
-<<<<<<< ours
-   "id": "stories.lines",
-   "match": "stories/lines/*.json",
-   "collections": [
-    {
-     "path": "stages",
-     "kind": "map",
-     "required": []
-    },
-    {
-     "path": "endings",
-     "kind": "map",
-     "required": []
-    }
-   ]
-  },
-  {
-   "id": "stories.words",
-   "match": "stories/stories.json",
-   "collections": [
-    {
-     "path": "anchors",
-     "kind": "map",
-     "required": []
-    }
-   ]
-  },
-  {
-   "id": "themes.stories.lines",
-   "match": "themes/*/stories/lines/*.json",
-   "collections": [
-    {
-     "path": "stages",
-     "kind": "map",
-     "required": []
-    },
-    {
-     "path": "endings",
-     "kind": "map",
-     "required": []
-    }
-   ]
-  },
-  {
-   "id": "themes.stories.words",
-   "match": "themes/*/stories/stories.json",
-   "collections": [
-    {
-     "path": "anchors",
-     "kind": "map",
-     "required": []
-    }
-   ]
-  },
-  {
-||||||| base
-   "id": "stories.lines",
-   "match": "stories/lines/*.json",
-   "collections": [
-    {
-     "path": "stages",
-     "kind": "map",
-     "required": []
-    },
-    {
-     "path": "endings",
-     "kind": "map",
-     "required": []
-    }
-   ]
-  },
-  {
-   "id": "stories.words",
-   "match": "stories/stories.json",
-   "collections": [
-    {
-     "path": "anchors",
-     "kind": "map",
-     "required": []
-    }
-   ]
-  },
-  {
-=======
->>>>>>> theirs
    "id": "themes.cultures.culture",
    "match": "themes/*/cultures/*.json",
    "underscore": "exclude",
@@ -3157,7 +3072,13 @@
     {
      "path": "settings",
      "kind": "map",
-     "required": ["wits", "numbers", "damage", "tells", "supplies"]
+     "required": [
+      "wits",
+      "numbers",
+      "damage",
+      "tells",
+      "supplies"
+     ]
     }
    ]
   },
@@ -3697,361 +3618,6 @@
    "collections": []
   },
   {
-<<<<<<< ours
-   "id": "themes.towns.town_life",
-   "match": "themes/*/towns/town_life.json",
-   "collections": []
-  },
-  {
-   "id": "themes.towns.kinds",
-   "match": "themes/*/towns/kinds/*.json",
-   "collections": [
-    {
-     "path": "stock",
-     "kind": "list",
-     "key": "id",
-     "required": [
-      "id",
-      "words",
-      "price",
-      "qty"
-     ]
-    },
-    {
-     "path": "acts",
-     "kind": "list",
-     "key": "id",
-     "required": [
-      "id",
-      "label"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "themes.towns.own",
-   "match": "themes/*/towns/own.json",
-   "collections": []
-  },
-  {
-   "id": "themes.towns.rhythm",
-   "match": "themes/*/towns/rhythm.json",
-   "collections": []
-  },
-  {
-   "id": "themes.towns.sizes",
-   "match": "themes/*/towns/sizes.json",
-   "collections": []
-  },
-  {
-   "id": "themes.towns.identity",
-   "match": "themes/*/towns/identity.json",
-   "collections": []
-  },
-  {
-   "id": "themes.towns.matters",
-   "match": "themes/*/towns/matters.json",
-   "collections": [
-    {
-     "path": "matters",
-     "kind": "list",
-     "key": "id",
-     "required": [
-      "id",
-      "name",
-      "tell",
-      "step",
-      "end"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "dungeons.db.bosses",
-   "match": "dungeons/db/bosses.json",
-   "collections": []
-  },
-  {
-   "id": "themes.dungeons.boss_text",
-   "match": "themes/*/dungeons/boss_text.json",
-   "collections": []
-  },
-  {
-   "id": "dungeons.db.loot_rules",
-   "match": "dungeons/db/loot_rules.json",
-   "collections": []
-  },
-  {
-   "id": "themes.dungeons.loot",
-   "match": "themes/*/dungeons/loot.json",
-   "collections": []
-  },
-  {
-   "id": "dungeons.play_space",
-   "match": "dungeons/play_space.json",
-   "collections": []
-  },
-  {
-   "id": "dungeons.puzzle_rules",
-   "match": "dungeons/puzzle_rules.json",
-   "collections": []
-  },
-  {
-   "id": "dungeons.delve_settings",
-   "match": "dungeons/db/delve_settings.json",
-   "collections": [
-    {
-     "path": "settings",
-     "kind": "map",
-     "required": [
-      "wits",
-      "numbers",
-      "damage",
-      "tells",
-      "supplies"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "dungeons.db.after_rules",
-   "match": "dungeons/db/after_rules.json",
-   "collections": []
-  },
-  {
-   "id": "themes.dungeons.after",
-   "match": "themes/*/dungeons/after.json",
-   "collections": []
-  },
-  {
-   "id": "themes.dungeons.delve_text",
-   "match": "themes/*/dungeons/delve_text.json",
-   "collections": []
-  },
-  {
-   "id": "themes.dungeons.props",
-   "match": "themes/*/dungeons/props.json",
-   "collections": [
-    {
-     "path": "props",
-     "kind": "map",
-     "required": [
-      "size",
-      "blocks"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "themes.dungeons.blueprints",
-   "match": "themes/*/dungeons/blueprints/*.json",
-   "collections": [
-    {
-     "path": "blueprints",
-     "kind": "list",
-     "key": "id",
-     "required": [
-      "id",
-      "kinds",
-      "purposes",
-      "roles",
-      "size",
-      "entrances",
-      "props",
-      "lights",
-      "patrol",
-      "change",
-      "variants"
-     ]
-    },
-    {
-     "path": "props",
-     "kind": "map",
-     "required": [
-      "size",
-      "blocks"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "themes.dungeons.puzzles",
-   "match": "themes/*/dungeons/puzzles.json",
-   "collections": []
-  },
-  {
-   "id": "themes.dungeons.furnish_text",
-   "match": "themes/*/dungeons/furnish_text.json",
-   "collections": []
-  },
-  {
-||||||| base
-   "id": "themes.towns.town_life",
-   "match": "themes/*/towns/town_life.json",
-   "collections": []
-  },
-  {
-   "id": "themes.towns.kinds",
-   "match": "themes/*/towns/kinds/*.json",
-   "collections": [
-    {
-     "path": "stock",
-     "kind": "list",
-     "key": "id",
-     "required": [
-      "id",
-      "words",
-      "price",
-      "qty"
-     ]
-    },
-    {
-     "path": "acts",
-     "kind": "list",
-     "key": "id",
-     "required": [
-      "id",
-      "label"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "themes.towns.own",
-   "match": "themes/*/towns/own.json",
-   "collections": []
-  },
-  {
-   "id": "themes.towns.rhythm",
-   "match": "themes/*/towns/rhythm.json",
-   "collections": []
-  },
-  {
-   "id": "themes.towns.sizes",
-   "match": "themes/*/towns/sizes.json",
-   "collections": []
-  },
-  {
-   "id": "dungeons.db.bosses",
-   "match": "dungeons/db/bosses.json",
-   "collections": []
-  },
-  {
-   "id": "themes.dungeons.boss_text",
-   "match": "themes/*/dungeons/boss_text.json",
-   "collections": []
-  },
-  {
-   "id": "dungeons.db.loot_rules",
-   "match": "dungeons/db/loot_rules.json",
-   "collections": []
-  },
-  {
-   "id": "themes.dungeons.loot",
-   "match": "themes/*/dungeons/loot.json",
-   "collections": []
-  },
-  {
-   "id": "dungeons.play_space",
-   "match": "dungeons/play_space.json",
-   "collections": []
-  },
-  {
-   "id": "dungeons.puzzle_rules",
-   "match": "dungeons/puzzle_rules.json",
-   "collections": []
-  },
-  {
-   "id": "dungeons.delve_settings",
-   "match": "dungeons/db/delve_settings.json",
-   "collections": [
-    {
-     "path": "settings",
-     "kind": "map",
-     "required": [
-      "wits",
-      "numbers",
-      "damage",
-      "tells",
-      "supplies"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "dungeons.db.after_rules",
-   "match": "dungeons/db/after_rules.json",
-   "collections": []
-  },
-  {
-   "id": "themes.dungeons.after",
-   "match": "themes/*/dungeons/after.json",
-   "collections": []
-  },
-  {
-   "id": "themes.dungeons.delve_text",
-   "match": "themes/*/dungeons/delve_text.json",
-   "collections": []
-  },
-  {
-   "id": "themes.dungeons.props",
-   "match": "themes/*/dungeons/props.json",
-   "collections": [
-    {
-     "path": "props",
-     "kind": "map",
-     "required": [
-      "size",
-      "blocks"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "themes.dungeons.blueprints",
-   "match": "themes/*/dungeons/blueprints/*.json",
-   "collections": [
-    {
-     "path": "blueprints",
-     "kind": "list",
-     "key": "id",
-     "required": [
-      "id",
-      "kinds",
-      "purposes",
-      "roles",
-      "size",
-      "entrances",
-      "props",
-      "lights",
-      "patrol",
-      "change",
-      "variants"
-     ]
-    },
-    {
-     "path": "props",
-     "kind": "map",
-     "required": [
-      "size",
-      "blocks"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "themes.dungeons.puzzles",
-   "match": "themes/*/dungeons/puzzles.json",
-   "collections": []
-  },
-  {
-   "id": "themes.dungeons.furnish_text",
-   "match": "themes/*/dungeons/furnish_text.json",
-   "collections": []
-  },
-  {
-=======
->>>>>>> theirs
    "id": "themes.interiors.blueprints",
    "match": "themes/*/interiors/blueprints.json",
    "collections": [
@@ -4103,6 +3669,56 @@
      "path": "extend",
      "kind": "map",
      "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.stories.lines",
+   "match": "themes/*/stories/lines/*.json",
+   "collections": [
+    {
+     "path": "stages",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "endings",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.stories.words",
+   "match": "themes/*/stories/stories.json",
+   "collections": [
+    {
+     "path": "anchors",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.towns.identity",
+   "match": "themes/*/towns/identity.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.matters",
+   "match": "themes/*/towns/matters.json",
+   "collections": [
+    {
+     "path": "matters",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "name",
+      "tell",
+      "step",
+      "end"
+     ]
     }
    ]
   }
