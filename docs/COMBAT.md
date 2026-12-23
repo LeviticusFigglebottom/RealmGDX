@@ -143,7 +143,7 @@ All of this is in `vitals.json`.
   - At 0 the actor **staggers** for 0.6 s. One hit worth more than 60 % of max poise, or a knockdown-flagged hit on a staggered actor, causes a **knockdown** of 1.4 s.
 - **Guard**:
   - A block costs `blocked × 0.9 × shield stability × stance × mode`, and `(1 − block_eff)` of the damage passes.
-  - A **guard break** happens when the cost exceeds the stamina left, when a guard-break heavy hits a weapon block, or when a heavy-family attack hits a shield (double cost). It leaves a 0.9 s opening with the arm flung wide.
+  - A **guard break** happens when the cost exceeds the stamina left, when a guard-break heavy hits a weapon block, or when a heavy-family attack hits a shield (double cost). It leaves a 0.9 s opening with the arm flung wide. Broken while winded, he finds his feet with a quarter of his stamina: a step aside or a blow, so that no steady foe can break the same guard for ever.
 - **Parry**: the window is stance window × weapon parry × skill × Wits. A parry recoils the attacker for 0.45 s, costs nothing, and opens a 0.6 s riposte at ×1.5.
 - **Load**: armour mass / (20 + 0.3·Might) slows movement, the dodge, stamina regen and climbing.
 

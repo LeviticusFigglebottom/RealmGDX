@@ -94,6 +94,8 @@
         "heavy family vs shield: block_cost x2 (shield) and break if stamina < 25%"
       ],
       "time": 0.9,
+      "second_wind": 0.25,
+      "second_wind_doc": "A guard broken while winded: when the 0.9 s are over he is no longer winded and has this share of his stamina, enough for a step aside or a blow.",
       "visible": "weapon/shield arm flung wide, actor rocks back; metallic clang"
     },
     "back_and_flanks": "blocks only cover a 120 degree front arc (shields: cover_deg)"

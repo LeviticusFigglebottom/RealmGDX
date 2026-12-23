@@ -22,6 +22,7 @@ var poise_delay := 1.5
 var stagger_time := 0.6
 var knockdown_time := 1.4
 var knockdown_frac := 0.6
+var second_wind := 0.0        # the share of his stamina he has back when he is no longer winded (a guard broken on empty lungs)
 var winded := 0.0             # seconds left winded
 var limp := 0.0               # seconds left limping (legs hit >= 12): move x0.8
 var daze := 0.0               # seconds left dazed (head: crush or any heavy)
@@ -81,6 +82,9 @@ func tick(dt: float, regen_mult := 1.0) -> void:
 	_since_spend += dt
 	_since_poise += dt
 	winded = maxf(0.0, winded - dt)
+	if winded <= 0.0 and second_wind > 0.0:
+		stamina = maxf(stamina, second_wind * max_stamina)
+		second_wind = 0.0
 	limp = maxf(0.0, limp - dt)
 	daze = maxf(0.0, daze - dt)
 	if _since_spend >= regen_delay and winded <= 0.0:
