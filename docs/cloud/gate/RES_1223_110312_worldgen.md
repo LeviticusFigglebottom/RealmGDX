@@ -1,13 +1,14 @@
-# Result 1223_110312_worldgen (part, 4 to come, 12:06 UTC, by GT3)
+# Result 1223_110312_worldgen (part, 3 to come, 12:11 UTC, by GT3)
 - branch: claude/prod-worldgen-forms @ 58325f1f2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_people_halls: 7 red rows, all geometry (13 s, no load in it).** council_hearthfolk: something stands on the floor at (57, -62), 28 high, and the way from the door to the player's place is blocked at (-11, 25) in council and court. council_steppe: 491 loose voxels had to be trimmed, and something at (-62, -9), 30 high. **Two of the seven are the test's planted faults that it does not catch (a bench across the way in, a narrow door), so its greens on those points prove little yet.** A second run follows.
 
-0 pass, 1 not; SCRIPT ERROR 0; leaks at exit: none
+0 pass, 2 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_people_halls | **red** | 13 | 0.2 | 2 |
+| test_settlement_tiers | **red** | 357 | 2.0 | 2 |
 
 test_people_halls:
 ```
@@ -19,4 +20,9 @@ FAIL council_steppe: the floor is free something at -62, -9, 30 over
 FAIL planted: a bench across the way in is caught
 FAIL planted: a narrow door is caught
 SUMMARY 7 FAILED
+```
+
+test_settlement_tiers:
+```
+FAIL every town, city and metropolis of seeds 1 to 4 is sound (3 faults)
 ```
