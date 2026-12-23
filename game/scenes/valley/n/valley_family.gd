@@ -217,7 +217,7 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	green_pos = _ground(world.world_pos(Vector3(world.anchors.green_centre))) if world.anchors.has("green_centre") else door
 	_name_lineage(_slot())
 	if _family() != null:
-		_family().heir_ready = func(_s: int, c: Dictionary) -> bool: return is_grown(c)
+		_family().heir_ready = _heir_ready
 	_place_pets(_slot())
 	_build_visuals()
 	_day_seen = day()
@@ -304,6 +304,8 @@ func _exit_tree() -> void:
 	if _card != null and is_instance_valid(_card):
 		_card.dismiss()
 	_clear_prompt()
+	if _family() != null and _family().heir_ready == Callable(self, &"_heir_ready"):
+		_family().heir_ready = Callable()
 	var r := _residents()
 	if r != null:
 		for k: Variant in _orig_home.keys():
@@ -522,6 +524,11 @@ func grown_heir(slot: int) -> Dictionary:
 		if is_grown(c_v as Dictionary):
 			return c_v as Dictionary
 	return {}
+
+
+## FamilyHeirPetsSim.heir_ready while this valley stands.
+func _heir_ready(_slot_i: int, c: Dictionary) -> bool:
+	return is_grown(c)
 
 
 ## Whether child `c` is old enough to take up the road, by choice or after a death (`children.grown_after_days`).
