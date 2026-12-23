@@ -1,4 +1,4 @@
-# Result 1223_124437_perf-keep (partial, 13:46 UTC, by GT5; 3 of 11)
+# Result 1223_124437_perf-keep (partial, 13:46 UTC, by GT5; 4 of 11)
 - taken by GT5, 2026-12-23 12:46 UTC
 - branch: claude/prod-perf-keep @ c2b24555; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -7,8 +7,9 @@
 | test_region_sweep | **red** (exit 1) | 345 | 3.0 | 0 | 0 |
 | test_region_stream_cost | PASS | 335 | 4.4 | 0 | 0 |
 | test_way_floor | PASS | 67 | 2.8 | 0 | 0 |
+| test_town_variants | PASS | 68 | 2.2 | 0 | 0 |
 
-Still to come: test_town_variants, test_region_sites, test_valley_ground, test_settlement_actors, test_settlement_doors, test_ways_ridden, test_region_pages, test_region_safety
+Still to come: test_region_sites, test_valley_ground, test_settlement_actors, test_settlement_doors, test_ways_ridden, test_region_pages, test_region_safety
 
 ### test_region_sweep: 4 lines
 ```
