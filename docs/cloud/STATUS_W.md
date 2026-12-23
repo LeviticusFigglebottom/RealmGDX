@@ -1,5 +1,41 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
+## HANDOFF 23 Dec (19:27 UTC; kept true from here on)
+
+**Branches** (each later one holds the earlier; nothing lies unpushed):
+
+| Branch | Sha | State |
+| --- | --- | --- |
+| `claude/cloud-w-joined-table` | c3bd05fa8 | **Green, READY** for the trunk's line (on 818bd4e47; against `claude/one` 5db69a54 only `tools/theme_lint/baseline.json` conflicts). No `chronicle/` change |
+| `claude/cloud-w-roads-next5` | c3e107b4 | Green; G067, already inside Z's next5 |
+| `claude/cloud-w-joined-next5` | 96957ad74 | **In work: this is the one to carry on.** On next5 ad56426cc with the new trunk. Its 54 suites run now |
+| `claude/cloud-w-open` | 740fbf52c | Inside joined-next5; not needed |
+
+All other `cloud-w-*` branches are inside these two and need no look.
+
+**Finished:** the one ledger; the money search (V110) in three worlds; A62, A49, P80, G059, A111, A112, P146, A61, V133, A13, P79, P26, G067, G063; one name for money; services by role (`TownDuties`: forge, kitchen, still, loom, wheel, ferry, counting).
+
+**The next three steps, in order**
+1. The results of the 54 suites on `cloud-w-joined-next5`; mend, then write READY here for Z. The list: every suite in `tests/w_travel`, `tests/w_ledger` and `scenes/valley/n/tests`, then `test_valley_deeds_live`, `test_z_first_hour`, `test_town_life_journey`, `test_household_service`, `test_press_every_button`, released saves, life law.
+2. `test_n_week_e2e`: a week at the quarry does not feed a man (150 -> 77; red on next5 without W too). Stone's price or the quarry's yield, with N or PR.
+3. Prices that recover after a fire, with N (QA AUDIT_5 no. 9). N measures first; W has begun nothing. After that A63, coin's weight: only once the lead has said whether a full pack should slow a man, for now nothing carried does.
+
+**Which test proves what:** loops of money `test_w_no_money_loop` (3 minutes, run it after every change to `data/ai/land.json` market); services by role `test_w_duties_live`; debts `test_w_collector_live`; the lord's dues and the caravan's `test_w_manor_dues_live`; trade that moves the realm `test_w_trade_felt`; haggling `test_w_haggle_live`, `test_w_far_haggle_live`; food `test_w_table_live`; mending `test_w_mend_live`; trips, ferry and bank `test_w_travel_live`; the merchant's run `test_w_fix_luxury_live`.
+
+**Known red, not W's:** `test_b5_second_theme_journey` J6 and `test_n_week_e2e` WK01 by quarry (both run on next5 without W); `test_m_deeds_live` F8 (2 checks); `test_player_words` PW3. In `data_tools_ci` four sound gates (three of them for want of `scipy` on this machine), and those of next5 named below.
+**Not proved yet:** `test_w_duties_live` TD7 (the collector in another town) was red because the test let the Chronicle fall behind the clock; mended, it runs again. In Belorgard he is green. Nothing of W has been seen on a GPU.
+
+**Decisions and traps**
+- The price of a lot has one rule: `ValleySurfaces.trade_total` / `unit_mult` = `ValleyLand.unit_bp`, each unit at its own price. The season (`_in_season`) comes first, his glut after it. Do not write a second rule.
+- The smith's day purse stays 140: with 420 a master earned 600 to 995 a day.
+- A whetstone no longer makes a wreck whole; the forge does. The lead may turn that round.
+- Two parts of town life must not share a name (`TownParts`): the later takes the earlier's rows away. `TownLife.name_clashes` tells it.
+- In a test, pass days with `ValleyOrientation.pass_minutes`, not `living_clock.advance_minutes`: the Chronicle comes after the clock otherwise, and what is counted in its days runs out.
+- In the wide country the realm's collector may stop the player before a card opens: `_answer_the_official` in `test_w_travel_live`.
+- A valley test takes about 3 GB; three at once are safe on 16 GB, with four and an import one was killed. Change no tree while a test runs on it. After a merge run `tools/ci/cloud_linux_toolchain.sh`, and never commit the `.uid` and `.import` files it makes.
+
+**Waiting for:** N (prices after a fire; the quarry); X (the court's bench by role, `cloud-x-roles`); worldgen (the home village; rows `healer`, `bed`, `stable`); the PC (chronicle DLLs with G067, and the photographs listed in `docs/cloud/w/reach/craft.md`).
+
 ## READY for Z: `claude/cloud-w-joined-table` = `c3bd05fa8bf15fea8e5b5a636d09eab95ab11c1d` (15:29 UTC)
 **All of W in one branch, on `cloud-z-next4` 818bd4e47.** Take this and none of the parts. No `chronicle/`, `gdx/` or knob change: the DLLs stand. G067 is apart, on next5 (below), because it changes the Chronicle.
 - **47 suites green**, among them released saves 50/50, every script loads, the money search in three worlds, the walk of every window 7/7, first hour, first ten minutes, audit 2, life law, the second theme, the seven of ledger, N's land, week, home and needs. **Not all on the last sha:** about half ran on c0c2387a3 or e7ba7ea71, before haggling, the smiths' orders and the boat back were merged; the suites of what those touch ran after. `data_tools_ci` 99/99 on c0c2387a3; on the last sha the quick lints (theme 13047, op_lint, signal_fit, saves, input, data, fork_drift, mod parity) are clean. `overhaul_checks` OK. **Not run:** the full headless profile, anything on a GPU.
