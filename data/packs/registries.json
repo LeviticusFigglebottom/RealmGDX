@@ -4010,6 +4010,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.election",
+   "match": "themes/*/towns/election.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.rhythm",
    "match": "themes/*/towns/rhythm.json",
    "collections": []

@@ -185,3 +185,27 @@ It shows on the shrine's card and on every business's card, and as words in the 
 words; the blessing is refused, the button says so, and the temple takes no copper. The next day's takes the place of what is left. Saved in `town_life`
 (buff `day_blessing`, part `blessing`). Lint B01-B03. Proof: `test_town_blessing` (pure), `test_town_blessing_live` (one quick save, played without a prayer and with each).
 The temple's other timed words ("A candle burns for you", "Warded") are still words only.
+
+## 10. The election day (`election`, ledger rows A51 and G159)
+
+Every fourteenth day (`cycle`, `data/themes/fantasy/towns/election.json`; midweek, never a market day, its eve or the council's sitting) Belorgard chooses its
+councillor on the square. `parts/town_election.gd` (TownElection) owns the day and the hustings and nothing else:
+
+| what | owner |
+|---|---|
+| the vote, who leans to whom, a speech, a bought vote, a ballot | `ElectionCampaignSim` (session `election_sim`): one campaign of the town's seat, `held` until the count's hour; the same campaign the Ledger's page shows. Every act is its op (`election_speech`, `election_bribe`, `election_vote`, `election_stand`, `election_tally`) |
+| the chair | `FactionLedger.set_town_chair`: the winner takes one of the five places on the council of the realm that rules the town, the last of the realm's own gives way; kept through the daily refresh and a load. A player who wins is raised to Elder (`ValleyCausalRipples`, the rule from before) and the chair is theirs |
+| the promise | `ValleyCouncil.enact_pledge`: lower dues (the stalls' relief) or a paid watch (a shift's pay), at the motion's own peak, fading over its own days |
+| a bribe that is told | `ValleyCausalRipples`: a crime with the watch |
+
+- **The evening before**, from 16:00: every keeper's card, the dusk bell and the notice board name the two, what each promises and the hour.
+- **08:00 to 16:00**: a table with the clerk, and a candidate on a crate either side (`stands`: the first clear row of `at` round the cross). The two are people of the
+  town (`people`, with `stands`), away from their day's work (`ResidentScheduleTable.posted`); from 09:00 the seven who vote are on the square.
+- **By the interact key**: hear a candidate; speak for or against them (once in an election, half an hour; three pleas, the button says how many of the seven each moves; ill
+  chosen words harm); buy a vote (two at most; the honest ask more and tell sooner; told, the candidate is shamed and the watch has the player's name); vote (a rank with the
+  realm, a house or a business in town); at the table: who votes and how they lean, stand (rank Sworn, the sim's `min_stand_rank`), wait for the count.
+- **16:00**: the count, wherever the player is: a line on the HUD, the table's card and the keepers' cards say who won, by how much, and what the player's words and money did to it
+  (`TownElection.swing`: the same count without this slot). At 18:00 all is packed up.
+- Under siege or in a plague the day is put off to the next.
+
+Lint E01-E07. Proof: `test_town_election` (pure, 200 elections), `test_town_election_day` (from New Journey by player commands).
