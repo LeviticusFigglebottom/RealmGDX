@@ -1107,6 +1107,70 @@
      "return_value": {
       "type": "PackedStringArray"
      }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "slot",
+       "type": "int"
+      },
+      {
+       "name": "realm_id",
+       "type": "int"
+      },
+      {
+       "name": "claimant_id",
+       "type": "int"
+      },
+      {
+       "name": "cause_event",
+       "type": "int"
+      },
+      {
+       "name": "client_seq",
+       "type": "int"
+      }
+     ],
+     "name": "submit_seat",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "realm_id",
+       "type": "int"
+      },
+      {
+       "name": "claimant_id",
+       "type": "int"
+      }
+     ],
+     "name": "seat_check",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "since_index",
+       "type": "int"
+      }
+     ],
+     "name": "seat_rejections",
+     "return_value": {
+      "type": "Array"
+     }
     }
    ],
    "name": "Chronicle",

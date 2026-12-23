@@ -226,14 +226,14 @@ func _names(with_town: bool) -> Array:
 	return [town, foe] if with_town else [foe, town]
 
 
-func _open(slot: int, n: Array, with_town: bool, center: Vector3, dir: Vector3, on_close: Callable, text: String) -> Dictionary:
+func _open(slot: int, n: Array, with_town: bool, center: Vector3, dir: Vector3, on_battle_over: Callable, text: String) -> Dictionary:
 	var sg: Dictionary = vs.state().siege
 	var realms := [int(sg.realm), int(sg.besieger_realm)] if with_town else [int(sg.besieger_realm), int(sg.realm)]
 	center.y = vs._ground(center.x, center.z)
 	var vb := ValleyBattle.of(vs.host)
 	if not vb.is_active():
 		vb.clear_field()                      # the men of a fight just ended leave the ground
-	var r := vb.open_local(slot, {"why": "siege", "names": _names(with_town), "n": n, "realms": realms, "center": center, "dir": dir, "on_close": on_close, "open_text": text})
+	var r := vb.open_local(slot, {"why": "siege", "names": _names(with_town), "n": n, "realms": realms, "center": center, "dir": dir, "on_battle_over": on_battle_over, "open_text": text})
 	r["fight"] = bool(r.get("ok", false))
 	return r
 
