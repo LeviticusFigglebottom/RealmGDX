@@ -1,4 +1,4 @@
-# Result 1223_113102_dungeons (part, 24 to come, 12:31 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 28 to come, 12:32 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -142,5 +142,7 @@ No test_site_moments and no suite named for the site save on this branch (test_s
 **test_site_puzzles T1** (runtime under 90 s; 128.5 s here with four jobs beside on 4 cores): a clock, no verdict. Everything else in that suite is green.
 
 **test_site_dungeon_plan: 11 of 109 red.** Ten kinds have tier 1 dens of 5 or 6 rooms on one level, more than the size allows (DEN_TOO_BIG; the first bad seed of each stands below), where the test wants none in 200 seeds. **N2:** with `dungeon.loop_ratio` 0 a catacomb now has 4 loops, not 0. Likely cause, from the diff only: site_layouts adds ways round whatever the ratio says, and in a den it does so with a room more than `rooms[1]`. If the floor of ways is meant to outrank the knob, N2 must say so; the dens break their own lint. Being run for comparison: claude/one 022f03905 (BASE_) and this branch's newer 0e2da5ade (NEWER_), which draws small sites more often.
+
+**test_db_kinds: 7 of 21 red,** six of them (K2, five K4) the same too big dens; K0: size text missing for "den:rules", so the den's rule in site_rules.json and its text no longer agree. **test_s_site_dungeon_reach SR3:** 3 of 4 clues, notes and marks prompt and are read. Both being run on claude/one (BASE_) and on 0e2da5ade (NEWER_).
 
 
