@@ -572,6 +572,8 @@ $godotSuites = @(
     @{ Name = "test_villain_ears"; Script = "res://tests/wild/test_villain_ears.gd" },
     # Cloud Y part 2: a theft by keys, the messengers it brings, the answers, F5/F9, Continue (New Journey, minutes).
     @{ Name = "test_villains_hear_journey"; Script = "res://tests/wild/test_villains_hear_journey.gd" },
+    # Cloud Y (G128): a town's real trouble is opened as the player comes into it: the rules (~10 s).
+    @{ Name = "test_place_troubles"; Script = "res://tests/wild/test_place_troubles.gd" },
     # Cloud Y: the towns down the road have their own people, trade and trouble (New Journey by keys, two towns, F5/F9).
     @{ Name = "test_onward_villages"; Script = "res://tests/wild/test_onward_villages.gd" },
     # Cloud MQ: the great lines are sound (8-12 stages, 3+ endings, all reachable), with 9 planted faults (seconds).
@@ -885,6 +887,8 @@ if ($Profile -eq "full") {
         # Cloud CT: two crisis matters lived over three days (unrest the Chronicle has by itself, a fire lit in it), and one whose crisis ends half way.
         @{ Name = "test_town_crisis_matters"; Script = "res://tests/townlife/test_town_crisis_matters.gd" },
         @{ Name = "test_town_crisis_unrest"; Script = "res://tests/townlife/test_town_crisis_unrest.gd" },
+        # Cloud Y (G128): the same unrest, found on walking into the town: opened once, told by the first townsman, lived to its end (~20 min).
+        @{ Name = "test_place_troubles_journey"; Script = "res://tests/wild/test_place_troubles_journey.gd" },
         @{ Name = "test_town_crisis_over"; Script = "res://tests/townlife/test_town_crisis_over.gd" },
         @{ Name = "test_quickload_lets_go"; Script = "res://tests/townlife/test_quickload_lets_go.gd" },
         # Cloud CT join A: Royal Mint, Craft Guilds, Market Auctions, Plague Medicine, Academy + Universities rules as acts at five businesses, by player commands.
