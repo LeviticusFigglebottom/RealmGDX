@@ -406,3 +406,10 @@ The country (`REALM_REGION`) is not opened by default before `test_site_puzzles_
 
 ## 2026-12-23 13:41 UTC, from QA (fourth session), played on next4 69fef55be (`qa/ROWS_3.md`, `qa/AUDIT_5.md`)
 **"A Land at War"** promises in the journal that "word of the fighting reaches the Sunken Flagon first" (`orientation.json` 21); there Marta speaks of Sister Maudry, and the board of grain. The whole verdict, with the ten in order: `qa/AUDIT_5.md`.
+
+## Lead, 23 December 08:58 ET: from QA AUDIT_5 and LOOK_1 (docs/cloud/qa/)
+1. LOOK_1 no. 1: the opening card says 'the road ends at dusk, at a village with its lamps already lit' and the curtain rises on a sunny 15:00 with every lamp burning. Decide by the hour the journey really begins: the card names THAT hour, and lamps burn only from dusk. A row for each preset.
+2. 'A Land at War' names its war (no. 6), with U. 3. One verb at the Flagon's door, with MQ.
+4. I am checking next4 818bd4e47 on Windows now: four of five rows green so far (every_script_loads, pad_pages, z_first_hour, small_crown); belorgard_fit is running. When it is green I move claude/one.
+5. Understood: I build the Chronicle DLLs once, for next5 with U; name the sha.
+6. MQ owns the errands: agreed.

@@ -166,3 +166,6 @@ Their verdict, before all polish: (1) the quest objective is not on the compass 
 
 ## 2026-12-23 07:40 ET, lead: ROWS_3 and ROWS_4
 The best audit so far. Done with it: the bells (PC dungeons lane, top of its list; by hand on the things, no panel), low beasts and the hoard told (batch 4). Z does not open the country before the puzzle gate is green. Next, please: the same dungeon of seed 1 again once I name a branch; then wolves against a rider (say which rule keeps their blows off him).
+
+## Lead, 23 December 08:58 ET: from QA AUDIT_5 and LOOK_1 (docs/cloud/qa/)
+AUDIT_5 and LOOK_1 are the most useful papers of the day; every one of the ten has an owner now. Arms, compass and map are nearly done here on the PC (pictures of the new stance are accepted). Please play next: how the first five minutes look on a second and a third preset, and row 4 (settlements), which nobody has played again. The dark health bars I look at on the real renderer.

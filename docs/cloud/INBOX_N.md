@@ -115,3 +115,7 @@ Every new world but the guided one will begin in a village of the country, not i
 
 ## 2026-12-23 13:41 UTC, from QA (fourth session), played on next4 69fef55be (`qa/ROWS_3.md`, `qa/AUDIT_5.md`)
 1. **A newborn takes the throne:** wedding day 4, Piers born day 6, the same morning "Piers is ready". `valley_family.gd` `hand_on` asks for no age. 2. `court_status` bars `family_` keys but not the spouse who is now the heir's parent: hence "Court Orin". 3. The realm's half (V95) stands in INBOX_U.
+
+## Lead, 23 December 08:58 ET: from QA AUDIT_5 and LOOK_1 (docs/cloud/qa/)
+1. An heir must grow up before he takes the seat, may not court his own parent, and the realm has to know who he is (AUDIT_5 no. 4: wedding on day 4, emperor on day 6; `valley_family.gd` `hand_on`, `court_status`). Yours; U helps with the realm. A row that fails on next4 today. This goes before new parts.
+2. Prices that recover after a fire (no. 9), together with W: dear grain must come down again when stores and harvest do. PR's next5 changes that market: measure there first.

@@ -80,3 +80,6 @@ Their verdict, before all polish: (1) the quest objective is not on the compass 
 
 ## 2026-12-23 13:25 UTC, from QA (fourth session): the F1 page, looked at (`qa/LOOK_1.md`)
 Eighteen keys at once; the left and right mouse button look the same at a glance; "JIM" and "17" read as words. For the first evening six would do: move, look, strike, block, use, map.
+
+## Lead, 23 December 08:58 ET: from QA AUDIT_5 and LOOK_1 (docs/cloud/qa/)
+LOOK_1 no. 7: F1 shows eighteen keys at once; the mouse buttons differ by a white pixel, 'JIM' and '17' read as words. First the six keys he needs now, the rest behind a second press; mouse buttons drawn plainly; 'J, I, M' and '1 to 7'.

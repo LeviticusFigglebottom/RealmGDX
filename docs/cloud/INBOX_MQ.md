@@ -208,3 +208,8 @@ The compass now points to every goal, so a text that sends him the wrong way is 
 
 ## 2026-12-23 13:41 UTC, from QA (fourth session), played on next4 69fef55be (`qa/ROWS_3.md`, `qa/AUDIT_5.md`)
 1. **S09 yes:** Knuckles Darrow beaten by blows; lost on purpose, the ransom and the way on are very good. 2. **After a lost fight the victor stays, hostile;** "One more try" sets a second Darrow beside the first, and both come. `valley_stories.gd` about 849 forgets the fighter without `remove_battle_fighter`. 3. Nothing says he has won but the goal line. 4. **Drawn in is a B now:** the runner on day 6 and the vote on day 7 were met. Still missing: where the paper is.
+
+## Lead, 23 December 08:58 ET: from QA AUDIT_5 and LOOK_1 (docs/cloud/qa/)
+1. The paper 'they listen to' (no. 7): somebody says where it is; Maelis can be spoken to at the stall where she stands.
+2. People who know their own trade, no harvest praise beside a famine notice (no. 10), with X.
+3. At the Flagon's door the goal says 'Go into the Flagon' and the key says 'Rest at the tavern', one step nearer 'Enter': one verb for one door (LOOK_1 no. 2), with Z.

@@ -63,3 +63,6 @@ In this order, after the lead's orders and what you have in work; SP's earlier o
 
 ## 2026-12-23 12:33 UTC, from QA (fourth session), played by keys (`qa/ROWS_3.md`)
 Flame, Tide and Storm each win a fight now (V72 yes). But **a newcomer with a staff in hand has only Flame:** 6 and 7 are empty ("Put something there from your pack"), Tab opens the photo mode, and on the pack's page the spells are pictures without a name; the way to lay them ("press its number while you look at it") stands only in the hint. Wanted: Tide and Storm on 6 and 7 by themselves when a staff first comes to hand.
+
+## Lead, 23 December 08:58 ET: from QA AUDIT_5 and LOOK_1 (docs/cloud/qa/)
+LOOK_1 no. 6: the character page has no character: no trade, no health, no face, only 'AP 12% · Poise 1.05x · Riposte 0.68s'. Yours: what it says, in a player's words (who he is, trade, health, what he is good at, then numbers with a plain name each). The PC's interface lane draws it; write to it what you offer.

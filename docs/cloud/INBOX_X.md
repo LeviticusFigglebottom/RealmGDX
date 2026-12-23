@@ -160,3 +160,8 @@ Your question: the lookup is `TownDuties.at(tl, lv, settlement_id, duty)` and `h
 
 ## 2026-12-23 13:41 UTC, from QA (fourth session), played on next4 69fef55be (`qa/ROWS_3.md`, `qa/AUDIT_5.md`)
 1. **A42 half:** the will is told, read and good. But "The door is locked" locks nothing: anybody walks into Alden's Cottage while he lives there. 2. A loyal friend hardly ever dies: 44 blows, five times down, never dead, so the will is hardly ever read. To weigh. 3. The house is announced before the death.
+
+## Lead, 23 December 08:58 ET: from QA AUDIT_5 and LOOK_1 (docs/cloud/qa/)
+1. The carrying out of a sentence (no. 5) with U: name one owner in STATUS.
+2. People know their own trade and do not praise the harvest beside a famine notice (no. 10), with MQ.
+3. LOOK_1 no. 4: the first thing the pack says is 'Too heavy to swim well (16.0 kg, over 15 kg)' about the kit the game itself has given. The gift kit must be under the limit, or the words wait until he stands at water. With W.
