@@ -17,7 +17,9 @@ const TICK_S := 0.25
 const NEAR_M := 185.0            # a ground's herd is set down when the player is this near to it
 const AWAY_M := 240.0            # and let go when he is this far from the ground and from them
 const SALT := 0x48554E
+const NEAR_SIDE := 6.0           # what a spot between the ground and its town counts against it: as much as six blocked steps
 const FIRST_ID := 1 << 40        # the ids WildlifeHerds gives to herds it did not place itself
+const PURSE := "merchant_coin"    # theme-lint: ok (ValleySurfaces market field, a save key)
 const SELL := "sell:hunt"
 const ASK := "where"
 ## The spoor post and the blind tell what the warden tells: one way in, whoever is asked (ValleyEconomyBinding).
@@ -199,19 +201,24 @@ func lead(id: String, at: Vector2, to: Vector2) -> void:
 
 
 ## Today's place for them: open ground for that beast, `from_m` off the post, out of the player's sight and ears, and by
-## choice with no river, road or town between. The same on every load of the same day.
+## choice beyond the post as one comes from the nearest town (on the near side he walked into them, or his scent did, on his
+## way to the prints) and with no river, road or town between. The same on every load of the same day.
 func _pick_spot(lv: Node, w: WildlifeHerds, id: String, body: String, at: Vector2, me: Vector2, day: int) -> Vector2:
 	var h: Dictionary = doc()["herds"][body]
 	var key := RealmRng.hash_string("hunt|" + id) & 0x7FFFFFFF
 	var best := Vector2.INF
 	var best_s := INF
+	var home := Vector2.INF
+	for t: Dictionary in w.towns:
+		if not home.is_finite() or (t["c"] as Vector2).distance_to(at) < home.distance_to(at):
+			home = t["c"]
 	for k in 40:
 		var ang := RealmRng.draw_float_range(pl._seed(lv), key, ValleyPlaces.STREAM_HUNT, SALT + day, k * 2, 0.0, TAU)
 		var r := RealmRng.draw_float_range(pl._seed(lv), key, ValleyPlaces.STREAM_HUNT, SALT + day, k * 2 + 1, float(h["from_m"][0]), float(h["from_m"][1]))
 		var p := at + Vector2(sin(ang), cos(ang)) * r
 		if not w._place_ok(p, body, true) or p.distance_to(me) < float(h["unseen_m"]):
 			continue
-		var s := 0.0
+		var s := NEAR_SIDE if home.is_finite() and p.distance_to(home) < at.distance_to(home) + 10.0 else 0.0
 		for q in 6:
 			if not w._place_ok(at.lerp(p, 0.3 + 0.1 * float(q)), body, true):
 				s += 1.0
@@ -540,11 +547,11 @@ static func sell(land: ValleyLand, slot: int) -> Dictionary:
 	var late := _lately(st, day)
 	var w := worth(goods, late)
 	var s := land._session()
-	if int(s.surfaces.market.get("merchant_coin", 0)) < int(w["cp"]):
+	if int(s.surfaces.market.get(PURSE, 0)) < int(w["cp"]):
 		return {"ok": false, "line": ValleyLand.line("buyer_broke")}
 	for g: Dictionary in goods:
 		land._ledger().take_goods(slot, String(g["id"]), int(g["count"]), "", 0)
-	s.surfaces.market["merchant_coin"] = int(s.surfaces.market["merchant_coin"]) - int(w["cp"])
+	s.surfaces.market[PURSE] = int(s.surfaces.market[PURSE]) - int(w["cp"])
 	s.surfaces.credit_coin(slot, int(w["cp"]))
 	land._reconcile(slot)
 	st.hides = {"day": day, "n": roundi(late) + int(w["n"])}

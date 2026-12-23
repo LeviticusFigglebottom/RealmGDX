@@ -1,6 +1,7 @@
 {
  "format": "realm-scenic-palette/1", "schema_version": 1,
  "doc": "The shades of the scenic places' forms (game/world/wild/places/scenic_forms.gd), added to nature_palette.json's `pieces`. roles: shades drawn face by face. forms: spot, where one stands to use it (metres in the form); radius; seen, how far off it is made out; tall; bare, where no blade grows; kit: shaped by game/world/wild/scenic (its shades: `pieces`).",
+ "tracks": {"earth": "#332518", "cleave": "#130d09", "straw": "#9e8a4c", "blood": "#4c0605"},
  "forms": {
   "door_in_sand": {"spot": [0.0, 0.0, 1.5], "radius": 3.0, "seen": 90.0, "tall": 2.6},
   "one_tree": {"spot": [0.0, 0.0, 3.1], "radius": 4.0, "seen": 70.0, "tall": 1.7},
