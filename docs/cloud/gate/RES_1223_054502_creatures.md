@@ -1,4 +1,4 @@
-# Result 1223_054502_creatures (part, 05:57 UTC, by GT3; 7 of 8)
+# Result 1223_054502_creatures (final, 06:06 UTC, by GT3; 8 of 8)
 - branch: claude/prod-lord-probe @ 6cc5e994; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 3 other jobs beside; SCRIPT ERROR 0
 
 | suite | verdict | seconds | peak GB |
@@ -10,6 +10,7 @@
 | test_dungeon_roost | **red** | 30 | 1.0 |
 | test_roost_beast | PASS | 66 | 2.4 |
 | test_db_trophy | PASS | 155 | 2.5 |
+| test_db_boss_duels | **red** | 664 | 3.6 |
 
 test_lord_fights:
 ```
@@ -41,7 +42,15 @@ test_dungeon_roost:
 SUMMARY: 17/18 PASS, 1 FAIL
 ```
 
+test_db_boss_duels:
+```
+[FAIL] DD1 whoever reads it beats every boss (25), by parry, by dodge and by guard -- ["barrow_king/dodge:fell boss 27%", "gaoler/dodge:fell boss 6%", "grey_lady/dodge:fell boss 7%", "grey_lady/guard:fell boss 16%"]
+SUMMARY: 10/11 PASS, 1 FAIL
+```
+
 ## Notes
-- The commit compiles now, no SCRIPT ERROR so far; every red line stands above. test_db_boss_duels still runs.
+- The commit compiles now, no SCRIPT ERROR; every red line stands above. The four red suites run a second time now.
 - test_lord_fights 56 of 64: LF3 (the stroke shown against the reach of the blow) red for forge_thrall, den_mother, deep_serpent, naga_oracle, obsidian_warden and bog_hag; LF4 (the hall holds him) for deep_serpent and bog_hag.
 - test_creatures 978 of 985: five FLOOR rows, one MIRROR (den_mother), and BAKED: four bodies are staler than their data (deep_serpent, den_mother, goblin_warchief, naga_oracle), to be baked again.
+- test_db_boss_duels 10 of 11: DD1, four of the 25 bosses' readings fall: barrow_king by dodge (boss left at 27 %), gaoler by dodge (6 %), grey_lady by dodge (7 %) and by guard (16 %).
+- test_dungeon_roost: RO2 seed 1, the fight room L2R03 is one short, 207 < 208. The suite was green on claude/prod-roost-beast 688a75c4 (1223_034918).
