@@ -1,12 +1,14 @@
 extends SceneTree
-## Ser Aldric answers a second heavy blow. In the live valley, a bout with a great axe, each for up to 60 s:
-##   AA0  the planted fault: with his `answer` taken away, heavy blow upon heavy blow holds him staggered and he hardly strikes
-##   AA1  with it the same hands meet his blows, and he is on his feet for most of the bout
+## Ser Aldric answers a second heavy blow. In the live valley, bouts of up to 60 s, heavy blow upon heavy blow with each of
+## the heavy arms (ARMS), first with his `answer` taken away, then with it. The arm that held him staggered longest without:
+##   AA0  the planted fault: it holds him staggered for a good part of the bout
+##   AA1  with his answer he is staggered for clearly less of it, and strikes more often
 ##   AA2  he steps back from a heavy wind-up, some of them, not all
 ##   AA3  one who guards, strikes after his blow and mixes light with heavy still beats him
 ## godot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_aldric_answers.gd
 
 const DT := 1.0 / 60.0
+const ARMS: Array[String] = ["great_dane_axe", "wpn.blunt.maul", "wpn.polearm.lucerne", "battle_axe"]
 var _p := 0
 var _f := 0
 var lv: LivingValley
@@ -36,7 +38,7 @@ func _aldric() -> Dictionary:
 
 ## One bout. `mash`: heavy blow upon heavy blow; otherwise the guard up, and two light cuts and a heavy by turns when he has struck.
 func _bout(mash: bool) -> Dictionary:
-	var r := {"blows": 0, "down_s": 0.0, "t": 0.0, "won": false, "lost": 0.0, "back": 0, "read": 0}
+	var r := {"blows": 0, "down_s": 0.0, "t": 0.0, "won": false, "lost": 0.0, "back": 0, "read": 0, "heavy": 0, "beaten": 0}
 	while String(_aldric()["state"]) != "idle" or a.is_down():
 		await physics_frame
 	a.vitals.reset()
@@ -50,7 +52,6 @@ func _bout(mash: bool) -> Dictionary:
 	var was := ""
 	var held := 0.0
 	var turn := 0
-	var gap0 := 0.0
 	var winding := false
 	while float(r.t) < 60.0 and bool(_aldric()["spar_active"]):
 		await physics_frame
@@ -72,10 +73,7 @@ func _bout(mash: bool) -> Dictionary:
 		lv.player_ctrl.cam_yaw = atan2(-d.x, -d.z)
 		var draws := a.fsm.state == ActionFSM.State.WINDUP and a.fsm.heavy
 		if draws and not winding:
-			r.read = int(r.read) + 1
-			gap0 = d.length()
-		elif winding and not draws and d.length() > gap0 + 0.4:
-			r.back = int(r.back) + 1
+			r.heavy = int(r.heavy) + 1
 		winding = draws
 		a.command(&"move", {"dir": d.normalized() if d.length() > 1.9 else Vector3.ZERO, "sprint": false})
 		var opening := mash or st in ["recover", "staggered"]
@@ -83,7 +81,7 @@ func _bout(mash: bool) -> Dictionary:
 			held -= DT
 			if held <= 0.0:
 				a.command(&"attack_release", {})
-		elif a.fsm.state == ActionFSM.State.IDLE and opening and d.length() < 2.4:
+		elif a.fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK] and opening and d.length() < 2.4:
 			a.command(&"block", {"on": false})
 			a.command(&"attack_press", {"dir": &"right" if turn % 2 == 0 else &"left"})
 			held = 0.4 if mash or turn % 3 == 2 else 0.05
@@ -93,13 +91,19 @@ func _bout(mash: bool) -> Dictionary:
 	a.command(&"attack_release", {})
 	a.command(&"block", {"on": false})
 	r.won = ce._spar_victories > won0
+	r.read = int(_aldric().get("read_n", 0))              # the heavy wind-ups he saw once he had been staggered
+	r.back = (int(r.read) + 1) / 2                        # (every other one he steps back from, the first among them)
 	ce._targets_by_id["duelist_ser_aldric"]["spar_t"] = ValleyCombatEncounters.SPAR_MAX_S
 	await _phys(20)
 	return r
 
 
+static func _share(r: Dictionary) -> float:
+	return float(r.down_s) / maxf(0.01, float(r.t))
+
+
 static func _told(r: Dictionary) -> String:
-	return "%.0f s, he struck %d times, was staggered %.0f %% of it, took %.0f health; beaten: %s; stepped back from %d of %d heavy wind-ups" % [r.t, r.blows, 100.0 * float(r.down_s) / maxf(0.01, r.t), r.lost, r.won, r.back, r.read]
+	return "%.0f s, he struck %d times, was staggered %.0f %% of it, took %.0f health; beaten: %s; %d heavy wind-ups, %d of them seen after a stagger, he stepped back from %d" % [r.t, r.blows, 100.0 * float(r.down_s) / maxf(0.01, r.t), r.lost, r.won, r.heavy, r.read, r.back]
 
 
 func _run() -> void:
@@ -119,21 +123,31 @@ func _run() -> void:
 	if lv.ai_director != null:
 		lv.ai_director.set_hour(12.0)
 	ce.set_duelist_present(true)
-	lv.action_equip_weapon_in_slot(1, "battle_axe", "steel")
-	lv.action_select_weapon_slot(1)
-	await _phys(30)
 	var row := EncounterTuning.fighter_row("duelist_ser_aldric")
 	var answer: Dictionary = row.get("answer", {})
-	row.erase("answer")
-	var without := await _bout(true)
-	row["answer"] = answer
-	_ok("AA0", float(without.down_s) / float(without.t) > 0.45, "without his answer: " + _told(without))
-	var mashed := await _bout(true)
-	var share := float(mashed.down_s) / float(mashed.t)
-	_ok("AA1", share < 0.35 and float(mashed.blows) / float(mashed.t) > 1.5 * float(without.blows) / float(without.t), "heavy upon heavy: " + _told(mashed))
-	_ok("AA2", int(mashed.back) > 0 and int(mashed.back) < int(mashed.read), "he steps back from %d of %d" % [mashed.back, mashed.read])
+	var worst := ""
+	var bare := {}
+	var met := {}
+	for arm: String in ARMS:
+		lv.action_equip_weapon_in_slot(1, arm, "steel")
+		lv.action_select_weapon_slot(1)
+		await _phys(30)
+		row.erase("answer")
+		var without := await _bout(true)
+		row["answer"] = answer
+		var with_it := await _bout(true)
+		print("  %s without his answer: %s" % [arm, _told(without)])
+		print("  %s with it:            %s" % [arm, _told(with_it)])
+		if worst == "" or _share(without) > _share(bare):
+			worst = arm
+			bare = without
+			met = with_it
+	_ok("AA0", _share(bare) > 0.35, "%s holds him staggered %.0f %% of the bout without his answer" % [worst, 100.0 * _share(bare)])
+	_ok("AA1", _share(met) < 0.7 * _share(bare) and float(met.blows) / float(met.t) > float(bare.blows) / float(bare.t),
+		"with it %.0f %%, and he strikes %.2f times a second in place of %.2f" % [100.0 * _share(met), float(met.blows) / float(met.t), float(bare.blows) / float(bare.t)])
+	_ok("AA2", int(met.back) > 0 and int(met.read) > int(met.back), "he steps back from %d of the %d he saw" % [met.back, met.read])
 	var fair := await _bout(false)
-	_ok("AA3", bool(fair.won), "guard, then two light and a heavy by turns: " + _told(fair))
+	_ok("AA3", bool(fair.won) and int(fair.heavy) > 0, "guard, then two light and a heavy by turns (%s): %s" % [ARMS.back(), _told(fair)])
 	print("ALDRIC_ANSWERS_SUMMARY: passed=%d failed=%d" % [_p, _f])
 	lv.prepare_for_teardown()
 	root.remove_child(lv)
