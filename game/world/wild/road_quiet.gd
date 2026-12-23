@@ -8,6 +8,8 @@ extends RefCounted
 ## One a valley and local slot; nothing to save: after a load the first offer comes at once.
 
 const REL := "surfacing/road_quiet.json"
+const REST_M := 0.002
+const REST_FRAMES := 2
 const LEAP_M := 3.0                   # farther than this in one tick is a trip, not a walk
 
 static var planted_open := false      # tests only: every offer at every step, as it was
@@ -15,6 +17,7 @@ static var planted_open := false      # tests only: every offer at every step, a
 var rules: Dictionary = {}
 var speed := 0.0
 var _still := 0.0
+var _rest := 0                        # frames in a row without a step
 var _now := 0.0
 var _last := -INF
 var _up := ""                         # the everyday offer that has the word while he walks
@@ -36,14 +39,15 @@ func tick(at: Vector3, dt: float) -> void:
 	if _at.is_finite():
 		var m := Vector2(at.x - _at.x, at.z - _at.z).length()
 		speed = lerpf(speed, 0.0 if m > LEAP_M else m / dt, clampf(dt * 12.0, 0.0, 1.0))
-		if m > LEAP_M:
+		_rest = _rest + 1 if m < REST_M else 0
+		if m > LEAP_M or _rest >= REST_FRAMES:                  # not a step in two frames: he has stopped, whatever the average says
 			speed = 0.0
 	_at = at
 	_still = _still + dt if speed < float(rules.get("still_mps", 0.6)) else 0.0
 
 
 func standing() -> bool:
-	return speed < float(rules.get("still_mps", 0.6)) and _still >= float(rules.get("still_s", 0.25))
+	return _rest >= REST_FRAMES or (speed < float(rules.get("still_mps", 0.6)) and _still >= float(rules.get("still_s", 0.25)))
 
 
 ## The candidates that may show their words now (ValleyLife's: provider, id, pos).

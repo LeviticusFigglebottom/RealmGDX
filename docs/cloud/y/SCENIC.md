@@ -53,6 +53,8 @@ piano_field, poppy_line, post_office, puffin_parliament, rose_window, salt_widow
 sulphur_garden, the_waltz, tide_chapel, tuning_field, upside_down_boat, widows_benches, wolf_mother. Nothing of these moves yet. Known to be weak: `widows_benches` (its sea reads as a lake), `horse_poles` and `piano_field`
 (low, the harpsichord is lost from afar), `moss_king` (the face reads only in profile), `poppy_line` (ends as a rectangle). None of them stands in a land the country shows today (seeds 5 and 11), so none was tried live.
 
+Pictures: `scenic/forms_kit_1.jpg`, `forms_kit_2.jpg` (**llvmpipe / NOT GPU-verified**, on a bare floor, not in their lands).
+
 **In work** (session 5, `claude/cloud-y-forms-six`): agate_log, combed_gold, flowering_boots, hand_wall, lace_lady, red_thread. A cairn stands there until then.
 
 Code: `game/world/wild/places/scenic_forms.gd` and `scenic_forms_b.gd` (the shapes, on workers), `scenic_stand.gd` (up within 260 m, gone beyond 330 m), shades in

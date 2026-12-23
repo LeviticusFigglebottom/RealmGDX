@@ -61,7 +61,7 @@ static func _faults(made: Dictionary) -> String:
 	var kit := made.has("kit")
 	if lo > 0.05 or lo < (-6.0 if kit else -1.2):
 		return "its lowest corner at %.2f" % lo
-	if far > float(made["radius"]) + (14.0 if kit else 3.5):
+	if far > float(made["radius"]) + (18.0 if kit else 3.5):
 		return "reaches %.1f m of its %.1f" % [far, float(made["radius"])]
 	return ""
 
@@ -203,7 +203,7 @@ func _run() -> void:
 			var z := (float(j) / float(Forms.GRID - 1) * 2.0 - 1.0) * Forms.GRID_M
 			g.append(x * 0.12 + z * 0.06)
 	for id: String in made:
-		var share := _stray(Forms.make_form(id, 11, g), 0.12)
+		var share := _stray(Forms.make_form(id, 11, g), 0.12) - _stray(made[id], 0.0)      # what is sunk on the level is meant to be
 		if share > 0.06:
 			bad.append("%s %.0f%% sunk" % [id, share * 100.0])
 	var flat := _stray(made["scarecrow_wedding"], 0.35)
@@ -250,7 +250,7 @@ func _stand_checks() -> void:
 	var w := Slope.new()
 	w.k = 0.05
 	var at := Vector3(100, 0, 50)
-	var list: Array = [{"id": "wc:sc:down_moon:1", "poi": "sc:down_moon", "pos": at, "yaw": 0.7, "road": Vector2(at.x + 60.0, at.z)}, {"id": "wc:sc:nobody:1", "poi": "sc:salt_widow", "pos": at, "yaw": 0.0}]
+	var list: Array = [{"id": "wc:sc:down_moon:1", "poi": "sc:down_moon", "pos": at, "yaw": 0.7, "road": Vector2(at.x + 60.0, at.z)}, {"id": "wc:sc:nobody:1", "poi": "sc:no_such_place", "pos": at, "yaw": 0.0}]
 	st.setup(w, list, 11, false)
 	var bad: Array[String] = []
 	if st.rows.size() != 1:

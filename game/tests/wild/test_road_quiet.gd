@@ -2,7 +2,7 @@ extends SceneTree
 ## Cloud Y (SPEC_LEDGER G137): RoadQuiet, how often the road's everyday life offers itself to the key. Headless, no world, seconds.
 ##   RQ1  half an hour's walk past somebody every 25 m: an offer every two and a half minutes or so, none sooner than two
 ##        (planted: with the rule off, one at every meeting)
-##   RQ2  whoever stops by somebody has his words within half a second, however lately another spoke, and the words of all he stands by
+##   RQ2  whoever stops by somebody has his words within a tenth of a second, however lately another spoke, and the words of all he stands by
 ##   RQ3  what is not everyday is never held back, walking or running
 ##   RQ4  an offer that is up stays the same one until he has left it; a trip across the map is not a walk
 ##
@@ -86,7 +86,7 @@ func _run() -> void:
 	while q.filter(two, Vector3(x, 0, 0)).size() < 2 and waited < 3.0:
 		q.tick(Vector3(x, 0, 0), DT)
 		waited += DT
-	_gate("RQ2", passing == 0 and waited <= 0.6, "he stops: they speak", "in passing %d, after %.2f s of standing both" % [passing, waited])
+	_gate("RQ2", passing == 0 and waited <= 0.1, "he stops: they speak", "in passing %d, after %.2f s of standing both" % [passing, waited])
 
 	var lost := 0
 	var run := RoadQuiet.new()
