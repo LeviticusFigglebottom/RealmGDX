@@ -30,6 +30,14 @@ inline i64 keep_days(const World& w, int g) { return w.P.economy_living ? std::m
 // ... and how many days of the buyer's use one load brings: a month's wares, not ten days', which left a town without a
 // trade of its own empty again before the next cart.
 inline i64 load_days(const World& w) { return w.P.economy_living ? 30 : 10; }
+// economy.model=living: what the wild takes of the outlying fields (monsters.pressure over the ordinary): a
+// share that grows as the town's safety falls, and half of it behind walls. The loops back: a town made safe (its captain
+// slain, its roads guarded) loses less at once; a hungry one draws more hands to the plough, and its people move to walls.
+inline fx wild_toll(const World& w, const Settlement& s) {
+    if (w.P.wild <= 0) return 0;
+    const fx t = fx_mul(fx_mul(F(12, 100), w.P.wild), fx_max(0, fx_sub(FX_ONE, s.safety)));
+    return fx_min(F(35, 100), s.walls ? t / 2 : t);
+}
 // economy.model=living: smiths and makers of luxuries work to their town's want: at full stretch while its store of their
 // ware is under a fair one (HOLD days), slower past it, not at all from 4/3 of it, where the surplus sink begins. Before,
 // smiths melted all the iron there was into tools nobody lacked, and iron and luxuries stood at the price ceiling for
@@ -163,6 +171,7 @@ void economy_day_settlement(World& w, u32 si, Tick tick, u32 pass, Sink& out_sin
     const fx homeless = ruin == 0 ? FX_ONE : fx_sub(FX_ONE, fx_mul(F(1, 2), ruin));
     const fx sp_prod = ec.sp_prod, sp_price = ec.sp_price;
     fx eff_tool = FX_ONE, eff_lux = FX_ONE;
+    const fx toll = wild_toll(w, s);
     if (w.P.economy_living) {
         eff_tool = craft_effort(s.stock[GOOD_TOOL], fxl_mul(pop, kPerCap[GOOD_TOOL]) * (at_war ? 3 : 1), GOOD_TOOL);
         eff_lux = craft_effort(s.stock[GOOD_LUXURY], fxl_mul(pop, kPerCap[GOOD_LUXURY]) * (1 + s.tier), GOOD_LUXURY);
@@ -206,6 +215,7 @@ void economy_day_settlement(World& w, u32 si, Tick tick, u32 pass, Sink& out_sin
             st[GOOD_CLOTH] -= out / 2; st[GOOD_METAL] -= fxl_mul(out, F(3, 10));
         }
         if (out < 0) out = 0;
+        if (toll > 0 && g == GOOD_STAPLE) out -= fxl_mul(out, toll);
         st[g] += out;
     }
     // 2. Consumption.
@@ -221,6 +231,7 @@ void economy_day_settlement(World& w, u32 si, Tick tick, u32 pass, Sink& out_sin
         for (int g = GOOD_FUEL; g < NUM_GOODS; ++g) {
             fx pc = kPerCap[g];
             if (g == GOOD_LUXURY) pc = fx_mul(pc, fx_from_int(1 + s.tier));
+            if (g == GOOD_FUEL && w.P.hearth != FX_ONE) pc = fx_mul(pc, w.P.hearth);   // a cold country burns more
             if (g == GOOD_TOOL && at_war) pc = fx_mul(pc, fx_from_int(3));
             use[g] = ip * (fxl)pc;
             st[g] -= fxl_min(st[g], use[g]);
@@ -230,6 +241,7 @@ void economy_day_settlement(World& w, u32 si, Tick tick, u32 pass, Sink& out_sin
         for (int g = GOOD_FUEL; g < NUM_GOODS; ++g) {
             fx pc = kPerCap[g];
             if (g == GOOD_LUXURY) pc = fx_mul(pc, fx_from_int(1 + s.tier));
+            if (g == GOOD_FUEL && w.P.hearth != FX_ONE) pc = fx_mul(pc, w.P.hearth);   // a cold country burns more
             if (g == GOOD_TOOL && at_war) pc = fx_mul(pc, fx_from_int(3));
             use[g] = fxl_mul(pop, pc);
             st[g] -= fxl_min(st[g], use[g]);
@@ -335,6 +347,7 @@ void intent_economy(Ctx& c) {
     fx tools = fx_add(F(3, 4), fx_mul(F(1, 4), tool_ratio));
     fx homeless = fx_sub(FX_ONE, fx_mul(F(1, 2), ruin));          // burned-out households work less
     fx eff_tool = FX_ONE, eff_lux = FX_ONE;
+    const fx toll = wild_toll(w, s);
     if (w.P.economy_living) {
         eff_tool = craft_effort(s.stock[GOOD_TOOL], fxl_mul(pop, kPerCap[GOOD_TOOL]) * (at_war ? 3 : 1), GOOD_TOOL);
         eff_lux = craft_effort(s.stock[GOOD_LUXURY], fxl_mul(pop, kPerCap[GOOD_LUXURY]) * (1 + s.tier), GOOD_LUXURY);
@@ -362,6 +375,7 @@ void intent_economy(Ctx& c) {
             st[GOOD_CLOTH] -= out / 2; st[GOOD_METAL] -= fxl_mul(out, F(3, 10));
         }
         if (out < 0) out = 0;
+        if (toll > 0 && g == GOOD_STAPLE) out -= fxl_mul(out, toll);
         st[g] += out;
     }
     // 2. Consumption. Food is 1 unit per person-day, a quarter of it FARE; each covers the other.
@@ -373,6 +387,7 @@ void intent_economy(Ctx& c) {
     for (int g = GOOD_FUEL; g < NUM_GOODS; ++g) {
         fx pc = kPerCap[g];
         if (g == GOOD_LUXURY) pc = fx_mul(pc, fx_from_int(1 + s.tier));
+        if (g == GOOD_FUEL && w.P.hearth != FX_ONE) pc = fx_mul(pc, w.P.hearth);   // a cold country burns more
         if (g == GOOD_TOOL && at_war) pc = fx_mul(pc, fx_from_int(3));          // the war eats weapons
         use[g] = fxl_mul(pop, pc);
         st[g] -= fxl_min(st[g], use[g]);

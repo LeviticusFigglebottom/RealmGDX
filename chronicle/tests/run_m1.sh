@@ -120,6 +120,12 @@ tail -14 $OUT/m1_same_history.txt
 (( shrc == 0 )) || fail "same_history"
 bash tests/same_history.sh --plant > /dev/null && fail "same_history does not catch its planted fault"
 
+echo "== (4l) older saves keep every name (tests/old_names.sh); a new living world has names of its own; a planted fault"
+bash tests/old_names.sh > $OUT/m1_old_names.txt; onrc=$?
+cat $OUT/m1_old_names.txt
+(( onrc == 0 )) || fail "old_names"
+bash tests/old_names.sh --plant > /dev/null && fail "old_names does not catch its planted fault"
+
 echo "== (5) fire outcomes at default settings (3 presets x 3 seeds x 100 y)"
 bash tests/fire_stats.sh 100
 

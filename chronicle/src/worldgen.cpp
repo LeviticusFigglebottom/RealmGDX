@@ -93,6 +93,10 @@ void resolve_params(World& w, const Knobs& k, u64 seed) {
     // world.generator (worldgen lane): v2 reads the climate, hydrology and biome knobs and the biome registry.
     P.gen_v2 = k.option(KnobId::world_generator, "classic") == "v2";
     P.climate_c = k.fixed(KnobId::world_climate, fx_from_int(9));
+    P.guilds = k.fixed(KnobId::factions_guilds, FX_ONE);
+    P.wild = P.economy_living ? fx_clamp(fx_sub(k.fixed(KnobId::monsters_pressure, FXR(1, 2)), FXR(1, 2)), 0, fx_from_int(2)) : 0;
+    if (P.economy_living && !P.gen_v2)                 // (v2 grows its own woods by climate)
+        P.hearth = fx_clamp(fx_add(FX_ONE, fx_div(fx_sub(fx_from_int(9), P.climate_c), fx_from_int(26))), FXR(1, 2), fx_from_int(2));
     P.climate_spread = k.fixed(KnobId::world_climate_spread, FX_ONE);
     P.climate_axis = k.option(KnobId::world_climate_axis, "north_south");
     P.river_density = k.fixed(KnobId::world_river_density, FX_ONE);
@@ -469,6 +473,14 @@ void generate_world(World& w) {
             // Food does not travel in bulk (a cart feeds a hamlet for a day): poor land takes more hands to the plough.
             if (g == GOOD_STAPLE && f < FX_ONE) f = fx_div(FX_ONE, fx_max(F(1, 4), f));
             gw[g] = fxl_mul(fxl_from_int(hands[g]), f);
+            // What a country lives by, from its own rules: many guilds (factions.guilds) are many weavers and makers of fine
+            // wares; a country cut from the wild (world.wilderness_share over 0.35) has few hands at any craft yet, and
+            // waits for its tools, cloth and luxuries.
+            if (g == GOOD_CLOTH || g == GOOD_LUXURY) gw[g] = fxl_mul(gw[g], fx_clamp(P.guilds, F(1, 2), fx_from_int(2)));
+            if (g == GOOD_FUEL) gw[g] = fxl_mul(gw[g], fx_add(FX_ONE, fx_sub(P.hearth, FX_ONE) / 2));      // half of what the cold asks: wood stays dear
+            if (g == GOOD_STAPLE && P.guilds > FX_ONE) gw[g] = fxl_mul(gw[g], F(12, 10));      // and they must be fed
+            if (g == GOOD_TOOL || g == GOOD_CLOTH || g == GOOD_LUXURY)
+                gw[g] = fxl_mul(gw[g], fx_clamp(fx_sub(FX_ONE, fx_mul(F(14, 10), fx_sub(P.wilderness, F(35, 100)))), F(4, 10), F(12, 10)));
             // War eats three times the tools (kPerCap, sys_economy.cpp): a country that has fought for generations keeps the
             // smiths and the miners for it, by politics.war_frequency.
             if (g == GOOD_TOOL || g == GOOD_METAL) gw[g] = fxl_mul(gw[g], fx_clamp(P.war_frequency, FX_ONE, g == GOOD_TOOL ? fx_from_int(2) : F(3, 2)));
@@ -481,10 +493,22 @@ void generate_world(World& w) {
             if (s.yield[GOOD_STAPLE] < FX_ONE) gw[GOOD_STAPLE] = fxl_div(fxl_from_int(P.economy_living ? hands[GOOD_STAPLE] : 52), fx_max(F(1, 4), s.yield[GOOD_STAPLE]));
             if (s.yield[GOOD_FARE] < FX_ONE) gw[GOOD_FARE] = fxl_div(fxl_from_int(P.economy_living ? hands[GOOD_FARE] : 14), fx_max(F(1, 4), s.yield[GOOD_FARE]));
         }
-        u32 made = 0;
+        u32 made = 0, houses = 0; i32 had[NUM_GOODS] = {};
         while (made < pop) {
             RngCursor hr(w.R, s.id, Stream::WG_SiteFounding, (u64)s.next_household_slot);
             u8 good = (u8)hr.pick_weighted(gw, NUM_GOODS);
+            if (P.economy_living) {
+                // living: the trade drawn, unless the place still lacks a household its size should have in another (the
+                // one furthest short). Drawn alone, a hamlet of thirty houses had no smith, or no fisher, as often as not.
+                fxl all = 0, worst = 0; int lack = -1;
+                for (int g = 0; g < NUM_GOODS; ++g) all += gw[g];
+                for (int g = 0; g < NUM_GOODS; ++g) {
+                    const fxl want = fxl_mul(fxl_div(gw[g], fxl_max(1, all)), fxl_from_int((i32)houses + 1)) - fxl_from_int(had[g]);
+                    if (want >= FX_ONE && want > worst) { worst = want; lack = g; }
+                }
+                if (lack >= 0) good = (u8)lack;
+                ++had[good]; ++houses;
+            }
             TagId role = role_of_good(good);
             if (good == GOOD_FARE && s.founding_reason == FR_HARBOUR) role = ROLE_FISHER;
             EntityId hid = w.spawn_household(s.id, role, good);
@@ -520,7 +544,7 @@ void generate_world(World& w) {
             s.price[g] = kGoodBase[g]; s.price_smoothed[g] = kGoodBase[g];
         }
         s.stock[GOOD_TOOL] = fxl_mul(pl, F(1, 2)); s.stock[GOOD_LUXURY] = fxl_mul(pl, F(5, 100));
-        s.food_security = FX_ONE; s.prosperity = FXR(6, 10); s.safety = FXR(7, 10); s.unrest = FXR(1, 10);
+        s.food_security = FX_ONE; s.prosperity = FXR(6, 10); s.safety = fx_sub(FXR(7, 10), fx_mul(FXR(8, 100), P.wild)); s.unrest = FXR(1, 10);
         s.garrison = (u16)(s.population * 3 / 100);
         s.walls = (u8)(s.tier >= 2 ? 1 : 0);
         s.founded = -(Tick)(50 + (s.name_seed % 300)) * TICKS_PER_YEAR;
@@ -597,7 +621,7 @@ void generate_world(World& w) {
         fxl n = (fxl)pv.settlements.size();
         pv.resources[0] = fx_narrow(f / n); pv.resources[1] = fx_narrow(o / n); pv.resources[2] = fx_narrow(fi / n);
         pv.resources[3] = fx_narrow(t / n); pv.resources[4] = fx_narrow(st / n);
-        pv.danger = FXR(1, 10);
+        pv.danger = fx_add(FXR(1, 10), fx_mul(FXR(6, 100), P.wild));
     }
     for (u32 i = 0; i < N; ++i)
         for (u32 j : w.routes[i]) {
@@ -698,6 +722,7 @@ void generate_world(World& w) {
             if (pick) f.government = (TagId)(GOV_MONARCHY + pick);
             if (pick >= 1 && pick <= 3) f.succession_law = SUCC_ELECTIVE;
         }
+        if (P.politics_living && r == 0 && realm_towns(0) * 2 < N) f.flags |= FF_KINGDOM;
         w.factions.push_back(f);
     }
     for (u32 p = 0; p < NP && NR > 0; ++p) {
@@ -782,6 +807,15 @@ void generate_world(World& w) {
     for (u32 i = 0; i < N; ++i) {
         u32 n = std::min<u32>(3, w.settlements[i].tier);
         for (u32 k = 0; k < n; ++k) spawn_caravan(w, w.settlements[i].id);
+    }
+    if (P.politics_living) {
+        // Names by the world's make-up as well as its seed: from the seed alone the same Empire under the same ruler opened
+        // five presets of six. One mix over realms and people alike, so houses, parents and namesakes still agree. The name
+        // seeds are stored in the save; nothing in the simulation reads them.
+        const u64 make = mix64(((u64)N << 32) ^ ((u64)NR << 8));
+        auto renamed = [&](u32& s) { if (s) s = (u32)(mix64((u64)s ^ make) >> 32) | 1u; };
+        for (auto& f : w.factions) { renamed(f.name_seed); renamed(f.lineage_seed); renamed(f.parent_seed); }
+        for (auto& p : w.persons) { renamed(p.name_seed); renamed(p.lineage_seed); renamed(p.parent_seed); }
     }
     if (P.gen_v2) generate_roads_v2(w);                            // the `road` map layer (a view: no draws)
     for (auto& f : w.factions)

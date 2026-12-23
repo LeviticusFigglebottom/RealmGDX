@@ -259,7 +259,11 @@ struct Faction {
     EntityId origin = 0;                 // realm it seceded from
     std::vector<War> treaties;           // sorted by other (marriage pacts)
 };
-enum FactionFlag : u32 { FF_ALIVE = 1 };
+enum FactionFlag : u32 {
+    FF_ALIVE = 1,
+    FF_KINGDOM = 2,   // the opening map's first realm holds under half the towns (living politics): styled a kingdom, not
+                      // the Empire a first realm always was. Set at worldgen only, so a world from before keeps its names.
+};
 
 struct Party {
     EntityId id = 0; u32 flags = 0; Tick created = 0;
@@ -407,6 +411,9 @@ struct Params {
     // world.generator = v2 (worldgen lane): the map v2 climate and hydrology knobs.
     bool gen_v2 = false;
     fx gov_mix[5] = {FX_ONE, 0, 0, 0, 0};   // politics.government_mix (monarchy, council, theocracy, free_city, chiefdom), living politics
+    fx hearth = FX_ONE;           // economy.model=living, classic map: firewood a head by world.climate (cold 1.5, hot 0.5)
+    fx wild = 0;                  // monsters.pressure over its ordinary 0.5 (0..2), living economy: what the wild takes
+    fx guilds = FX_ONE;           // factions.guilds as a share of the ordinary (off 0, few 0.5, many 1.8), living economy
     bool economy_living = false;  // economy.model=living: surplus wears down and glutted trades move (sys_economy, sys_people)
     bool politics_v2 = false;   // living politics (uprisings, wars for a few towns, share cap in play): v2 or politics.model=living
     // politics.model=living only (not the v2 map alone, so the v2 goldens keep their meaning): the roads up for a
