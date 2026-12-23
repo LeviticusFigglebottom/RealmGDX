@@ -1545,7 +1545,8 @@ static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening: bool
 			ls.append({"who": npc, "text": String(says[posmod(nth, says.size())]).format(_folk_args(t, key)), "kind": "matters"})
 			out["lines"] = ls
 			vm.log.append({"day": t.day, "what": "folk", "id": String(t.cur["id"]), "key": key})
-	out["menu"] = _with_rows(lv, out.get("menu", []), key, false)
+	if String(out.get("outcome", "")) != "matters":      # what he may answer to an answer of ours stands already (talk_choice)
+		out["menu"] = _with_rows(lv, out.get("menu", []), key, false)
 	return out
 
 
