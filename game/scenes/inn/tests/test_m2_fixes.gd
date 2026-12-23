@@ -470,6 +470,11 @@ func _wake() -> void:
 						spots.append(Vector3(c) + Vector3(0.5, 0, 0.5))
 					else:                       # the mugs on the shelf behind the bar: under them is the house wall; and the bar itself
 						walled[Vector3i(c.x, y, 0)] = int(walled.get(Vector3i(c.x, y, 0), 0)) + 1
+						if c.x > DungeonInn.HI.x + 20:
+							var col := ""
+							for up in range(-6, 24):
+								col += "#" if sc.solid_v(c + Vector3i(0, up, 0)) else "."
+							print("    odd one: %s, the thing %s at %s, solid from 6 under it: %s" % [c, th.model, v, col])
 	if spots.is_empty():
 		for t: TableThings in get_nodes_in_group(TableThings.GROUP):
 			for th: Dictionary in t.things.slice(0, 3):
@@ -494,6 +499,8 @@ func _wake() -> void:
 		free += int(sc._has_room(at / S - Vector3(sc.OFF), false))
 		away = maxf(away, at.distance_to(V(v.x, v.y, v.z)))
 		on_floor += int(absf(at.y - V(v.x, v.y, v.z).y) < 0.3)
+		if v.x > DungeonInn.HI.x or v.z < DungeonInn.LO.z:      # the rooms beyond the inn have their boards too (a cloud run's odd one stood there)
+			print("    beyond the inn: saved at %s, woke at %s, %s" % [v, vox(at), "free" if sc._has_room(at / S - Vector3(sc.OFF), false) else "STUCK"])
 		await frames(30)
 		low += int(a0.global_position.y < at.y - 0.3 and Vector2(a0.global_position.x - at.x, a0.global_position.z - at.z).length() < 0.2)
 		far = maxf(far, a0.global_position.distance_to(at))

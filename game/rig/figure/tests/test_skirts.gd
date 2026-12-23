@@ -114,7 +114,7 @@ func _run() -> void:
 			at_hem += "%s>%s " % [(r[1] as Vector3).snapped(Vector3.ONE * 0.01), (r[2] as Vector3).snapped(Vector3.ONE * 0.01)]
 			past = maxf(past, minf(feet[2].z, feet[5].z) - r[2].z)
 		if long:
-			print("      seams, bend>hem: ", at_hem, "legs ", feet)
+			print("      seams, bend>hem: ", at_hem, "legs ", feet, " measures ", m)
 			check(wide < m[8] * 1.35 and past < 0.26, "%s: on the knees it lies along the shins, no train behind (%.2f times as wide as cut, %.2f m past the ankles; hem %.2f m, knees %.2f m, feet %.2f m from the middle)" % [w[0], wide / m[8], past, wide, maxf(absf(feet[1].x), absf(feet[4].x)), maxf(absf(feet[2].x), absf(feet[5].x))])
 		check(up < 0.01, "%s: who kneels has the hem on the ground, not standing up round them (%.3f m over the bend, seam %d)" % [w[0], up, which])
 		rig.queue_free()

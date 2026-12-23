@@ -319,8 +319,11 @@ func interact_candidates(pos: Vector3) -> Array:
 			var model := String(near["model"])
 			var key := "notice_prompt" if model == "tax_notice" else ("works_prompt_scaffold" if model == "works_scaffold" else "works_prompt_rampart")
 			var line := ValleyCourt.of(host).prompt(model, local_slot()) if model in COURT_MODELS else word(key)
+			# who stands before the bench or the stocks looks at them, not at the spot on the ground one uses them from: a step past
+			# that spot it lay behind the player, and the watchman beside the stocks took the key
+			var at: Vector3 = near["pos"] if model in COURT_MODELS else near["use"]
 			out.append({"id": "lord:" + String(near["id"]), "kind": "w_lord", "ref": model,
-				"pos": Vector3((near["use"] as Vector3).x, pos.y, (near["use"] as Vector3).z), "reach": REACH_M, "fixed": true, "prompt": "[@interact] " + line})
+				"pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M + Vector2(at.x - near["use"].x, at.z - near["use"].z).length(), "fixed": true, "prompt": "[@interact] " + line})
 	for ab: Dictionary in ValleyCourt.of(host).absences():
 		var post := _post_of(String(ab["key"]))
 		if post != Vector2.INF and Vector2(post.x - pos.x, post.y - pos.z).length() <= REACH_M:

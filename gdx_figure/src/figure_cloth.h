@@ -19,6 +19,7 @@ public:
 private:
 	bool ready = false, was_still = false;
 	float waist = 0, ring = 0, hem = 0, cz = 0, rx[3] = {}, rz[3] = {}, thigh = 0, shin = 0;
+	float at_heels = 0.0f; // 1: the skirt hangs down to where a heel meets it
 	float base_a[PANELS] = {}, base_b[PANELS] = {};
 	float at_a[PANELS] = {}, at_b[PANELS] = {}, v_a[PANELS] = {}, v_b[PANELS] = {};
 	Transform3D out[PANELS * 2];

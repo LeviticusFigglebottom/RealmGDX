@@ -397,9 +397,10 @@ func _run() -> void:
 			_gate("C3", String(ins.get("name", "")) == who and Vector2((ins.get("pos", Vector3.INF) as Vector3).x - sp.x, (ins.get("pos", Vector3.INF) as Vector3).z - sp.z).length() < 1.5,
 				"%s kneels in the stocks on the green" % who, str(ins))
 			await _stand(v, (lp.placed["stocks"]["use"] as Vector3) + Vector3(0.0, 0.0, 0.3), sp)
+			var aim := str(v.interact_target()).left(300)
 			await _press_action(&"interact")
 			var st_text := _card_text(v)
-			_gate("C3", st_text.contains(who) and st_text.contains("stocks"), "the stocks' card names who is in them", st_text.replace("\n", " | ").left(200))
+			_gate("C3", st_text.contains(who) and st_text.contains("stocks"), "the stocks' card names who is in them", "%s; the key was for %s" % [st_text.replace("\n", " | ").left(200), aim])
 			ct.close_card()
 			await _frames(2)
 			var sid := v.session.active_settlement_id
