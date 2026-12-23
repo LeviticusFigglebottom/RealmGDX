@@ -1359,6 +1359,9 @@ func _nest_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 			else:
 				var frac := float(ns.get("n", 0.0)) / maxf(1.0, float(r.get("capacity", 1)))
 				var killed := wn.take(id, ns, mini(2, int(ceil(float(ns.get("n", 0.0))))))
+				if killed == 0:                                # less than one whole beast on the books is still the last one
+					killed = 1
+					ns["n"] = 0.0
 				_heal(lv, -(0.15 + 0.25 * frac) * (SCOUTED_HURT if ready or has_boon_kind(lv, "luck") else 1.0))
 				out["killed"] = killed
 				var goods: Array = []
@@ -1370,7 +1373,7 @@ func _nest_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 				tv["killed"] = killed
 				tv["beasts_or_beast"] = String(vars["beast"]) if killed == 1 else String(vars["beasts"])
 				out["text"] = WildPlaces.fill(String(w.get("fight_card", "")), tv)
-				if wn.is_cleared(ns) or float(ns.get("n", 0.0)) < 0.5:
+				if wn.is_cleared(ns) or float(ns.get("n", 0.0)) < 1.0:
 					clear_nest(lv, id)
 					out["text"] = String(out["text"]) + " " + String(w.get("fight_clear", ""))
 					out["cleared"] = true
@@ -1597,7 +1600,9 @@ func on_encounter_outcome(lv: Node, hook: Dictionary, choice: String, outcome: D
 			if choice == "fight" and not wn.rec(ref).is_empty():
 				var ns := nest_state(lv, ref)
 				var k := maxi(1, int(outcome.get("killed", 1))) if bool(outcome.get("won", true)) else 0
-				if k > 0 and wn.take(ref, ns, k) > 0 and float(ns.get("n", 0.0)) < 0.5:
+				if k > 0:
+					wn.take(ref, ns, k)
+				if k > 0 and not wn.is_cleared(ns) and float(ns.get("n", 0.0)) < 1.0:
 					clear_nest(lv, ref)
 		"looters", "highwaymen":
 			if choice in ["fight", "rob"] and bool(outcome.get("won", true)):
