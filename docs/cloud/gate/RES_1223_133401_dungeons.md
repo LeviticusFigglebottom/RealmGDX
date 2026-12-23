@@ -1,10 +1,18 @@
-# Result 1223_133401_dungeons (part, 19 to come, 13:58 UTC, by GT8)
+# Result 1223_133401_dungeons (part, 18 to come, 14:05 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@18e7a09f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
+| byhand_s1 | 1 | 1519 | 0 | 0 |
 | byhand_s2 | 1 | 1132 | 0 | 0 |
 | op_lint | 0 | 117 | 0 | 0 |
+
+**byhand_s1** (rc=1, 1519 s)
+```
+PASS lines: 29, FAIL lines: 1
+  [FAIL] PH1 1487 tangles, every one has a way on -- ["s3_site_1 pz0 counterweight_scales: a way of 6 steps ends unsolved in 1,1,0;-1;0", "s9_site_2 pz0 counterweight_scales: a way of 11 steps ends unsolved in 1,1,1,1,0;-1;0", "s10_site_3 pz1 counterweight_scales: a way of 11 steps ends unsolved in 1,1,1,0;-1;0"]
+SUMMARY: 28/29 PASS, 1 FAIL
+```
 
 **byhand_s2** (rc=1, 1132 s)
 ```
