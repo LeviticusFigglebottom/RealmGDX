@@ -1482,7 +1482,8 @@ func _within_step(dt: float, look: bool) -> void:
 		glow_material().set_shader_parameter(&"within", row)
 
 
-## Whether an eye at `p` is in a room: something over it, and walls on three sides of four at least.
+## Whether an eye at `p` is in a room: something over it, and walls on six sides of eight at least. (Of four sides three were
+## not enough: under a tavern's eaves its wall, a cottage over the way and a post made a room of the yard.)
 func under_roof(p: Vector3) -> bool:
 	if not is_inside_tree():
 		return false
@@ -1490,9 +1491,10 @@ func under_roof(p: Vector3) -> bool:
 	if space == null or space.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + Vector3(0.0, WITHIN_UP_M, 0.0), 1)).is_empty():
 		return false
 	var walls := 0
-	for d: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+	for k in 8:
+		var d := Vector3.RIGHT.rotated(Vector3.UP, TAU * float(k) / 8.0)
 		walls += 0 if space.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + d * WITHIN_SIDE_M, 1)).is_empty() else 1
-	return walls >= 3
+	return walls >= 6
 
 
 ## Sets the lit windows for night factor `t` (0 day .. 1 night); a step under 0.02 is let be.

@@ -36,7 +36,15 @@ void fragment() {
 		float half_w = CAME / across;
 		// The came covers its true share of the pixel, so far off the leading becomes a slight dimming and never shimmers.
 		vec2 cover = clamp((half_w - d) / w + 0.5, 0.0, 1.0) * min(vec2(1.0), 2.0 * half_w / w + step(w, vec2(2.0 * half_w)));
-		float far = smoothstep(0.35, 0.9, max(w.x, w.y));
+		vec3 eye = CAMERA_POSITION_WORLD;
+		vec3 spot = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		float inside = 0.0;
+		for (int i = 0; i < 4; i++) {
+			inside = max(inside, within[i].w * step(distance(within[i].xyz, eye), 3.0));
+		}
+		inside *= 1.0 - smoothstep(11.0, 14.0, distance(spot, eye));
+		// From outside the leading is seen within a few metres; past them a window is one calm dark pane.
+		float far = smoothstep(mix(0.05, 0.35, inside), mix(0.12, 0.9, inside), max(w.x, w.y));
 		float came = mix(max(cover.x, cover.y), 4.0 * half_w, far);
 		vec2 id = floor(q);
 		float n = fract(sin(dot(id, vec2(12.9898, 78.233)) + dot(floor(at.xz * 0.5), vec2(3.1, 7.7))) * 43758.5453);
@@ -45,20 +53,13 @@ void fragment() {
 		// set a little askew and so of another brightness; the light comes up in it as the evening does.
 		float dusk = smoothstep(1.02, 1.45, energy);
 		float sky = clamp(0.35 + 0.5 * dir.y + 0.45 * (n - 0.5) * (1.0 - far), 0.0, 1.0);
-		vec3 day = mix(vec3(0.055, 0.060, 0.062), vec3(0.30, 0.37, 0.43), sky * sky) + COLOR.rgb * 0.05;
+		vec3 day = mix(vec3(0.018, 0.021, 0.024), vec3(0.17, 0.215, 0.26), sky * sky) + COLOR.rgb * 0.010;
 		// The light behind it is a candle's, not a white sheet: amber, each window's its own strength, fuller toward the sill.
 		float room = fract(sin(dot(floor(at.xz * 0.4 + 0.2) + floor(at.y * 0.4) * 7.0, vec2(41.3, 17.9))) * 9341.7);
 		vec3 candle = lit * vec3(0.86, 0.60, 0.33) * (0.62 + 0.34 * room) * (1.06 - 0.16 * fract(at.y * 0.4));
 		vec3 from_out = mix(day * tint, candle, dusk);
 		// From the room: the sky itself by day, the brightest thing there, fading with the evening; at night a black pane
 		// with the lamp caught in a few of its quarries.
-		vec3 eye = CAMERA_POSITION_WORLD;
-		vec3 spot = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
-		float inside = 0.0;
-		for (int i = 0; i < 4; i++) {
-			inside = max(inside, within[i].w * step(distance(within[i].xyz, eye), 3.0));
-		}
-		inside *= 1.0 - smoothstep(11.0, 14.0, distance(spot, eye));
 		if (inside > 0.0) {
 			float eve = clamp((energy - 1.0) / 0.6, 0.0, 1.0);
 			float high = fract(at.y * 0.5);

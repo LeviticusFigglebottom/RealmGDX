@@ -355,7 +355,12 @@ func _add_fine(p: Pen, mesh: ArrayMesh) -> void:
 			fm.tri((pts[0] - gap) * S, (pts[k - 1] - gap) * S, (pts[k] - gap) * S, -nm, under, under, under, Vector3.ZERO, CLOTH_KIND, Vector2.ZERO)
 			for q in 3:
 				fm.n[o + q] = soft
-	for pl: Array in p.plants:
+	_add_plants(p.plants, mesh, fm)
+
+
+## Plants ([kind, at in voxels of the mesh's own space, size, turn]) as one more surface of `mesh`, after what `fm` holds.
+func _add_plants(list: Array, mesh: ArrayMesh, fm: FineMesh) -> void:
+	for pl: Array in list:
 		var a: Array = PlantMeshes.build(String(pl[0]))
 		var at: Vector3 = pl[1]
 		var k2: float = pl[2]
@@ -561,10 +566,57 @@ static func _v3i(a: Variant) -> Vector3i:
 	return Vector3i(int(arr[0]), int(arr[1]), int(arr[2]))
 
 
+## The flowers of a house's window boxes, which its builder leaves as blocks: taken out of the volume, the meadow's own set in
+## their earth instead. Rows of _add_plants, in voxels of the volume. Kept in `meta`: a second finish finds no blocks.
+func _window_boxes(vol: VoxelVolume, meta: Dictionary) -> Array:
+	if meta.has("boxes"):
+		return meta["boxes"]
+	var out: Array = []
+	var sz := vol.get_size()
+	var data := vol.get_data()
+	var layer := sz.x * sz.z
+	var wood: Array = pal.groups[&"plank"]
+	var bed: Array = [pal.groups[&"dirt"][1]] + wood
+	var at := {}
+	for id: int in pal.groups[&"flower"] + pal.groups[&"leaf"]:
+		var i := data.find(id)
+		while i >= 0:
+			if i >= layer * 2 and int(data[i - layer]) in bed and int(data[i - layer * 2]) in wood:
+				at[i] = true
+			i = data.find(id, i + 1)
+	var keys := at.keys()
+	keys.sort()
+	for i2: int in keys:
+		var c := Vector3i(i2 % sz.x, i2 / layer, (i2 % layer) / sz.x)
+		vol.set_voxel(c.x, c.y, c.z, 0)
+		if c.y + 1 < sz.y and int(data[i2 + layer]) in pal.groups[&"leaf"]:
+			vol.set_voxel(c.x, c.y + 1, c.z, 0)
+		var h := VoxelVolume.hash3(c.x, c.y, c.z)
+		var kinds: Array = [["daisy", "violet"], ["buttercup", "violet"], ["marigold", "daisy"]][int(VoxelVolume.hash3(sz.x, c.y / 24, sz.z) * 2.99)]
+		match posmod(c.x + c.z, 4):
+			0: out.append([kinds[0], Vector3(c.x, c.y, c.z), 0.62 + 0.2 * h, h * TAU])
+			2: out.append([kinds[1], Vector3(c.x, c.y, c.z), 0.62 + 0.2 * h, h * TAU])
+			_:
+				if h > 0.35:
+					out.append(["clover", Vector3(c.x, c.y, c.z), 0.75, h * TAU])
+	meta["boxes"] = out
+	return out
+
+
+func _plant_boxes(out: Dictionary, boxes: Array, off: Vector3) -> void:
+	if boxes.is_empty() or not out["mesh"] is ArrayMesh:
+		return
+	var list: Array = []
+	for b: Array in boxes:
+		list.append([b[0], (b[1] as Vector3) + Vector3(0.5, 0.0, 0.5) + off / S, b[2], b[3]])
+	_add_plants(list, out["mesh"], FineMesh.new())
+
+
 ## The fast half: mesh, collision, lights, door and chimney from a grown volume.
 func finish_structure(g: Dictionary) -> Dictionary:
 	var vol: VoxelVolume = g["vol"]
 	var meta: Dictionary = g["meta"]
+	var boxes := _window_boxes(vol, meta)
 	if int(meta["m"]) == 1:
 		var lot := _v3i(meta["lot"])
 		var gy := int(meta["gy"])
@@ -585,6 +637,7 @@ func finish_structure(g: Dictionary) -> Dictionary:
 		out.merge({"mesh": mesh_of(vol, Vector2i(0, 0), Vector2i(lot.x + 4, lot.z + 4), S, off / S),
 			"col": scol,
 			"size": Vector3(lot) * S, "lights": lights, "hooks": [], "top": _chimney_top(vol, off)})
+		_plant_boxes(out, boxes, off)
 		if meta.has("door"):
 			out["door"] = Vector3(_v3i(meta["door"])) * S + off
 			if meta.has("door_n"):
@@ -601,6 +654,7 @@ func finish_structure(g: Dictionary) -> Dictionary:
 		"col": ccol,
 		"size": Vector3(hi2 - lo2 + Vector3i.ONE) * S, "lights": [{"pos": Vector3(0.0, 1.4, 0.0), "color": Color(1.0, 0.70, 0.38), "energy": 1.4, "range": 6.5}],
 		"hooks": [], "top": _chimney_top(vol, off2)}
+	_plant_boxes(out2, boxes, off2)
 	if meta.has("front_door"):
 		var fd: Array = meta["front_door"]
 		# Prefab space: the doorway's centre line on the sill, at the outer face of the front wall plane.
