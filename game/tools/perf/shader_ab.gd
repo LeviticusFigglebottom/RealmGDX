@@ -44,7 +44,10 @@ func _save(name: String) -> void:
 			ms[k].append(await _med())
 	print("AB %s: card, old %s, new %s ms" % [name, str(ms[0]), str(ms[1])])
 	if _turn and name.ends_with("b_square"):
-		await _turned()
+		if "again=1" in OS.get_cmdline_user_args():
+			await _again()
+		else:
+			await _turned()
 	Engine.time_scale = 1.0
 	paused = false
 
@@ -85,6 +88,43 @@ func _turned() -> void:
 					print("AB turned %s: old against new %s; OLD AGAINST OLD %s" % [key, _diff(first[key], second[key]), _diff(first[key], img)])
 					if str(sp[0]).begins_with("on the hill"):
 						(second[key] as Image).save_png(_out.path_join("hill_%d.png" % (((k * 3) % 8) * 45)))
+	cam.global_transform = home
+
+
+## Old and new in turn, six times, at the eye: which pixels are not the same in every pass, where they lie, and in which passes.
+## What changes among passes of ONE text is the world's own.
+func _again() -> void:
+	var cam := root.get_viewport().get_camera_3d()
+	var home := cam.global_transform
+	var seen := {}
+	for side in 6:
+		await _look([_old, _new][side % 2])
+		cam.global_transform = Transform3D(Basis.IDENTITY, home.origin)
+		for i in 20:
+			await process_frame
+		for k in 8:
+			var deg := ((k * 3) % 8) * 45
+			cam.global_transform = Transform3D(Basis(Vector3.UP, deg_to_rad(deg)), home.origin)
+			(seen.get_or_add(deg, []) as Array).append(await _picture())
+	for deg: int in seen:
+		var im: Array = seen[deg]
+		for side in range(1, 6):
+			var a: Image = im[0]
+			var b: Image = im[side]
+			var box := Rect2i()
+			var n := 0
+			for y in a.get_height():
+				for x in a.get_width():
+					var p := a.get_pixel(x, y)
+					var q := b.get_pixel(x, y)
+					if maxf(absf(p.r - q.r), maxf(absf(p.g - q.g), absf(p.b - q.b))) > 0.01:
+						box = Rect2i(x, y, 1, 1) if n == 0 else box.merge(Rect2i(x, y, 1, 1))
+						n += 1
+			print("AB again %d degrees, pass %d (%s) against pass 0 (old): %d pixels by more than 2, in %s" % [deg, side, ["old", "new"][side % 2], n, box])
+			if n > 0:
+				var g := box.grow(40).intersection(Rect2i(Vector2i.ZERO, a.get_size()))
+				a.get_region(g).save_png(_out.path_join("again_%d_0.png" % deg))
+				b.get_region(g).save_png(_out.path_join("again_%d_%d.png" % [deg, side]))
 	cam.global_transform = home
 
 
