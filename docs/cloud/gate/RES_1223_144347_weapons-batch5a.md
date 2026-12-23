@@ -6,6 +6,8 @@
 
 **test_valley_mounts 111 of 112: the stable's rail.** `STABLE :: ... rail within 8 m of the road's edge — 48.7 m out, road 9.3 m`: the same number as on batch 2 (9f1d60db); green on batch 1; mended in f81463df (`RAIL_M := 7.9`). The PERF rows are green (ridden 84.5 us).
 
+**test_valley_saddle 54 of 55: the known FIND row of batch 4** (1223_124338_weapons-batch4b, with its cause): beside the horse the stable's counter is nearer than she is, so the key opens "Harrow's Stable". It goes with the stable's place above.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_door_in_a_fight | - | PASS | 217 | 3.7 | 0 | 122 | 6db56d50 |
