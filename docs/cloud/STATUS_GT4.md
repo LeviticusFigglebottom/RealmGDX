@@ -154,3 +154,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 05:00 UTC: **045220 B: 96cc9818 is red in ST1, ST2 and ST2b as expected, green in ST3: the broken guard was the bot's own fault, no trap (corrected in RES 031154).** The spider measurement runs.
 - 2026-12-23 05:03 UTC: GT4 takes 045734_aldric.
 - 2026-12-23 05:05 UTC: GT4 takes 050244_standstill2 (next) and 050112_hit4 (replaces 045224_hit3, same branch).
+- 2026-12-23 05:05 UTC: 045342_spider: every line in the RES.
