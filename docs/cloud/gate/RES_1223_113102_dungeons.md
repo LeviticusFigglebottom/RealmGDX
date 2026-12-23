@@ -1,4 +1,4 @@
-# Result 1223_113102_dungeons (part, 8 to come, 13:42 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 8 to come, 13:43 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -388,5 +388,7 @@ test_db_kinds is 21 of 21 on the base: the reds are this branch's. **test_db_jud
 **test_db_bots BT5:** the same seed and skill did not play the same run (28 against 31 swings, 2.2 against 2.3 min). It was green on prod-moments-one 92923f95 here this morning; run again (again_test_db_bots).
 
 **data_tools 1 gate red: mod_lint tests** (the new tables were not in the pack registry). Green on the newer 0e2da5ade, see RES_1223_115310.
+
+**test_save_memory: no fault.** Run again with less beside it M2 is green, and so is the base; 44.7 MB was the loaded box.
 
 
