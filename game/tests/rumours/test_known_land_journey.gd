@@ -5,6 +5,7 @@ extends SceneTree
 ##   KJ2  closed, it does nothing: no look, no redraw, no frame work; open and nothing new, it looks but does not redraw
 ##   KJ3  every toggle, button and mark is reached by the pad's d-pad and by the arrow keys; a toggle turns by a click,
 ##        by Enter and by the pad's A, and takes its marks off the sheet
+##   KJ3c View and D-pad up, the pad's own way in
 ##   KJ4  Marta tells a rumour: the sheet has it in doubt (the asking ring), a hover says her words, a click picks it
 ##        and the page says who told it
 ##   KJ5  the player goes there: the same mark is settled, in another shape and other words
@@ -71,12 +72,17 @@ func _send(action: StringName, kind: String = "InputEventKey", at := Vector2.ZER
 
 
 func _click(at: Vector2) -> void:
-	var over := InputEventMouseMotion.new()        # a button takes a press only with the pointer on it
+	# Headless the valley's HUD turns the stretch off, which leaves a page of 2 x 2: no pointer is on it, and a button takes
+	# a press only with the pointer on it. For the click the page has the size the player sees.
+	var was := root.content_scale_mode
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	var over := InputEventMouseMotion.new()
 	over.position = at
 	over.global_position = at
 	root.push_input(over, true)
 	await _frames(1)
 	await _send(&"map_select_site", "InputEventMouseButton", at)
+	root.content_scale_mode = was
 
 
 func _type(text: String) -> void:
@@ -327,6 +333,17 @@ func _run() -> void:
 	await _open_map()
 	_gate("KJ7", off and mk.state_hash(slot) == saved and not _order(pin_key).is_empty() and settled_ok(before, _order(key)), "F5 keeps the sheet and F9 brings it back", "off %s, same %s" % [str(off), str(mk.state_hash(slot) == saved)])
 	await _close_map()
+
+	# KJ3c: the pad's own way in: View held, D-pad up.
+	for step: Array in [[JOY_BUTTON_BACK, true], [JOY_BUTTON_DPAD_UP, true], [JOY_BUTTON_DPAD_UP, false], [JOY_BUTTON_BACK, false]]:
+		var pe := InputEventJoypadButton.new()
+		pe.button_index = step[0]
+		pe.pressed = step[1]
+		Input.parse_input_event(pe)
+		await _frames(3)
+	_gate("KJ3c", v.hud_orchestrator.is_atlas_open() and view.is_visible_in_tree(), "View and D-pad up open the sheet on a pad")
+	if v.hud_orchestrator.is_atlas_open():
+		await _close_map()
 
 	# KJ8
 	await _send(&"open_inventory")
