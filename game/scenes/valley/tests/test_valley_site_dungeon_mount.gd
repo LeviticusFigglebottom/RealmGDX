@@ -383,7 +383,11 @@ func _region_on() -> void:
 		# water_of -> build_water_field -> query_water_y path the mount uses.
 		wet_slot = slot
 		vw.ensure_dungeon(slot)            # (put away while he stood in another site: keep_only)
-		var wb: Dictionary = sd.state(slot).built
+		for s2: Variant in sd.slots.keys():      # (the slot he stood in may have been given up while the stair was tried)
+			if not (sd.state(int(s2)).get("built", {}) as Dictionary).is_empty():
+				wet_slot = int(s2)
+				break
+		var wb: Dictionary = sd.state(wet_slot).built
 		var bo0: Vector3i = wb.get("origin", Vector3i.ZERO)
 		var ec := sd.world_cell(wet_slot, vw.dungeon_entry(wet_slot).origin)
 		var c := Vector3i(int(floor(ec.x)), int(floor(ec.y)), int(floor(ec.z))) + bo0

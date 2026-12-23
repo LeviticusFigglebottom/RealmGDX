@@ -74,7 +74,7 @@ var home_land_seed: int = HOME_LAND
 ## Which state of the home valley's ground a save was made on. Whoever changes that ground raises it by one in the same commit and
 ## names his squares in ValleySitePlan.MOVED_GROUND. A save with a lower number (none = 0: every journey released up to 2026-12-22)
 ## has who and what stood there set on the ground of today, once (ValleyWorld.settled); the next save carries this number.
-const GROUND_REV := 1
+const GROUND_REV := 2
 var ground_rev: int = GROUND_REV               # what a save writes
 var saved_ground_rev: int = GROUND_REV         # what the save this journey was loaded from said
 var jump_in_year: int = 2
@@ -241,6 +241,7 @@ func _rebuild_subsystems(seed_val: int) -> void:
 	_register_session_subsystems()
 	DungeonBarrowSave.register(self)  # WS8b: the barrow's occupants (DUNG), applied when ValleyWorld mounts the barrow
 	OrientationLine.register(self)  # prod-quest: the orientation questline "The Road In" (PLYR, per slot)
+	RegionLay.register(self)  # what the country was laid from, kept with the save (TRVL "region_lay")
 	SiteDungeonSave.register(self)  # site dungeons: per-site + per-slot state (DUNG "site_dungeons")
 	_bind_theme_exchange()  # B5: the rebuilt market follows the theme's exchange rule
 	site_dungeon_roster = {}
@@ -3799,11 +3800,11 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		if _session.weather_sim != null:
 			out["weather_state"] = _session.weather_sim.export_state_dict(true)
 		if _session.m9_world != null and not _session.m9_world.active_slots().is_empty():
-			out["m9_world_json"] = _session.m9_world.save_json()
+			out["m9_world_json"] = RealmRng.json_text(_session.m9_world.to_dict(true))
 		if _session.m9_spell_bridge != null:
-			out["m9_bridge_json"] = RealmRng.canonical_json(_session.m9_spell_bridge.export_state_dict())
+			out["m9_bridge_json"] = RealmRng.json_text(_session.m9_spell_bridge.export_state_dict())
 		if _session.livelihoods != null and not _session.livelihoods.slot_ids().is_empty():
-			out["livelihoods_json"] = RealmRng.canonical_json(_session.livelihoods.export_state_dict())
+			out["livelihoods_json"] = RealmRng.json_text(_session.livelihoods.export_state_dict())
 		if _session.maritime_sim != null:
 			out["maritime_state"] = _session.maritime_sim.export_state_dict(true)
 		elif not _session._staged_maritime_state.is_empty():

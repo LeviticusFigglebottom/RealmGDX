@@ -313,7 +313,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		region.name = "RegionPager"
 		region.use_native = OS.get_environment("REALM_REGION_NATIVE") != "0"
 		var rplan := RegionDesign.plan_for(session, settlement_id, world_seed_val, opts)
-		var settle_in := SettlementPlanner.journey_inputs(session, rplan)
+		var settle_in := SettlementPlanner.journey_inputs(session, rplan, RegionLay.key_of(world_seed_val, settlement_id))
 		settle_in["roadside"] = RegionRoadside.journey_facts(session, rplan, String(culture_id))   # cloud L roadside
 		region.prepare(landscape, world_seed_val, rplan, settle_in)
 		world_bounds = region.bounds()
@@ -456,6 +456,15 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	# Bind unified water query across BOTH Valley River/Millpond AND Flooded Reliquary dungeon basins!
 	if session != null and session.swim != null:
 		session.swim.water_query = query_water_y
+	if build_visuals_enabled and DisplayServer.get_name() != "headless":
+		# The view from under the river: its murk, the shafts of light, silt drifting by the eye.
+		var under := Underwater.new()
+		under.name = "UnderwaterView"
+		under.water_height = query_water_y
+		under.river = true
+		if region != null and region.look != null:
+			under.river_look = region.look.dress_water
+		add_child(under)
 
 	# 10. Initialize native MatterSim material table for live physics-to-deed arson proof.
 	_setup_matter_sim()
@@ -673,7 +682,7 @@ func terrain_field_at(x: float, z: float) -> VoxelTerrainField:
 func terrain_y_at(x: float, z: float) -> float:
 	var f := terrain_field_at(x, z)
 	if f != null:
-		return f.height_at(x, z)
+		return f.surface_at(x, z)
 	return region.design.sample_height(x, z) if region != null else ground_y_at(x, z)
 
 
