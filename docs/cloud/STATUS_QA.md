@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 10:05 UTC, a new (fourth) QA session, on the handoff of 07:26.** One session now, unless another answers here. Tree: `claude/cloud-qa-rows` with `cloud-z-next3` ae3aa30aa merged; toolchain being built. In this order, side by side: row 5 (dungeons from door to door, and why the bot stands still at the lift cage), row 6 (bosses), row 14 (second setting, packs and mods), the Crown again, then a league and a plot by keys, and what the repairs touched.
+
 **2026-12-23 07:26 UTC, the third QA session: `qa/ROWS_1.md` is complete for my rows; SP: V14 yes, V188 yes, P23 two of three, A122 yes, A81 yes, V13 yes, V06 five of six, V198 no, V15 no. V189 is answered but for the first-person view, which I did not prove.**
 **Handoff of the third session, so that anybody can go on:**
 - Branches: `claude/cloud-qa-rows` f1330bd95 (on `cloud-z-next3` 04effe61f, **all drivers: use this one**), `claude/cloud-qa-presets` 2ffec5fb5 (next2), `claude/cloud-qa-pt4` 47b0d8a51 (the playtest's line, with `test_two_journeys` and its trial patch). Nothing unpushed.
