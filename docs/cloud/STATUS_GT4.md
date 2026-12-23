@@ -110,3 +110,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 02:20 UTC: **for the playtest: 020934 final: he opens the hero's chest and the skeleton 6.7 m away sleeps on; it wakes only when he walks up to it, and dies.**
 - 2026-12-23 02:20 UTC: GT4 takes 021807_lead-vault at once, before everything else.
 - 2026-12-23 02:26 UTC: GT4 takes 022205_weapons-breath, right after 021807_lead-vault (running: caches baked anew, the dungeon's file differs). The rest of 014358 and 020114 is dropped, as it allows.
+- 2026-12-23 02:26 UTC: **for the lead: 021807: test_vault_way_up VW2 is red on 5e92fbd2 with the caches baked anew: he falls through (VW1 green), starts up the fallen floor and sticks at cell (342, 16, 355), way point 8 of 47, for the full 40 s (counted in physics frames, so not the box). Third walk, plant and the other suites are running.**
