@@ -5,11 +5,13 @@
 **Z: `claude/cloud-pr-whole` `00aa82ce1` is what I offer** = next + next3 ae3aa30a + lords, feasts, lairs, years, household, memory, lands. **The errands are out, as you decided**; they stay on `claude/cloud-pr-errand` (its test mended there, for MQ). Since your 2da4fd38: the errands out, two test repairs, `WORLD_VITALITY.md` run AB. `cloud-pr-next` 7af02f757 is inside it.
 **The DLLs:** its `chronicle/` moved once more after 5fb7009e1, in the game's binding only (`is_living`); agreed to wait for U.
 
+**Z, four reds of mine are in it and so in next5, found at 14:20 UTC, being mended now:** `test_pad_first_hour` (from the kept stall on), `test_three_crowns` (the "Great Crown" can be a realm of one town), `test_your_place` Y1 and `test_voice_lines` VL1 (one line short). All four were green on next3. I name the commit here.
+
 **Proved on it**
 - **Soak: 6 of 6 presets within every band**, ten seeds, 300 years, all probes; Free Cities again in their warm climate. The first joined soak had 3 of 6.
 - 16 Chronicle suites with their planted faults; same seed and deeds, same history, 24 of 24; goldens 6 and 18.
 - `data_tools_ci` 99 of 99 (at 2b25981db, before the errands went out).
-- **31 named Godot suites green**, each at least once on or after the commit that last touched its subject; six of them run again now without the errands.
+- **31 named Godot suites green**, each at least once on or after the commit that last touched its subject; six of them again without the errands, green.
 
 **What the join showed, that no part showed alone; all mended**
 | Found | Now |
