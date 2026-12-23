@@ -106,7 +106,7 @@ All three are in the worked example, `tools/mod_lint/examples/heathland_kit`; ho
 
 | | Where the player meets it | Before | Now | Proof |
 |---|---|---|---|---|
-| Preset (`config/presets/burnt_moors.json`) | New Journey, a seventh card after the game's six | `config/` was closed to packs | a pack may add a file there, never change one of the six; a broken one is not offered and the page says which, whose and why | `test_pack_preset_e2e` |
+| Preset (`config/presets/burnt_moors.json`) | New Journey, a seventh card after the game's six | `config/` was closed to packs | a pack may add a file there, never change one of the six; a broken one is not offered and the page says which, whose and why | `test_pack_preset_e2e`, `test_pack_preset_off_e2e` |
 | Story line (`stories/lines/last_dry_peat.json`) | asked for at the Flagon, then map pins, cards and the journal | only the game's folder was read | packs' lines are read, checked as the game's are (two stages and one ending are enough), a broken one is left out with words in the log | `test_pack_story_play` |
 | Dungeon kind (`peat_cutting`) | a mouth in the wide country, its prompt, its banner | no code change was needed | same | `test_pack_dungeon_e2e` (region on: `REALM_REGION=1`) |
 

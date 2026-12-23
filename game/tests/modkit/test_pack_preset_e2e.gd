@@ -3,14 +3,11 @@ extends SceneTree
 ## journey begins in it from the Title by real key events (themes/tests/camp_drive.gd).
 ##   S1  without the mod New Journey shows the game's six
 ##   S2  with it the seventh stands beside them, with its own name and line, and is chosen and begun by arrows and Enter
-##   S3  the world is the preset's: its own rules and those it inherits, in the new journey and after F5 and F9 (Continue is
-##       S7's: every valley with a pack on is built cold and holds gigabytes, so this suite opens two, not three)
+##   S3  the world is the preset's: its own rules and those it inherits, in the new journey and after F5 and F9
 ##   S4  the game's own six are as they were; a pack cannot change one of them (planted: refused with words)
 ##   S5  broken presets (planted: unreadable, a rule that does not exist, a value out of its list, no name, a missing
 ##       parent) are not offered, the page says of each what is wrong, and the seven that are right can still be begun
-##   S7  the pack is switched off and the journey opened again: it goes on by the rules its save kept, says that the mod is
-##       off, is begun by nobody new, and keeps the rules when it is saved and opened once more (planted: without what the
-##       save kept there are no rules to go on by)
+##   S7  the pack switched off: test_pack_preset_off_e2e.gd
 ##   S6  the preset of a mod for another setting is not offered under this one
 ##   godot --headless --path game --script res://tests/modkit/test_pack_preset_e2e.gd   (exit = failures)
 
@@ -87,13 +84,17 @@ func _close() -> void:
 	await d.frames(4)
 
 
-func _go() -> void:
-	u = U.new("pack_preset_e2e")
+func _mount(tag: String) -> void:
+	u = U.new(tag)
 	d = Drive.new(self)
 	_mods = OS.get_user_data_dir().path_join("pack_preset_mods")
 	_copy_tree(ProjectSettings.globalize_path("res://").path_join("../tools/mod_lint/examples").path_join(PACK).simplify_path(), _mods.path_join(PACK))
 	OS.set_environment("REALM_MODS_DIR", _mods)
 	OS.set_environment("REALM_NO_MODS", "")
+
+
+func _go() -> void:
+	_mount("pack_preset_e2e")
 
 	# S1
 	_next_start([])
@@ -136,38 +137,6 @@ func _go() -> void:
 	await d.until(func() -> bool: return not d.v.session.game_session.config_overrides.is_empty(), 90.0)
 	await d.frames(20)
 	_has_rules("S3: F5 and F9", doc)
-	var back := false
-	d.launcher.return_to_menu()
-	await d.frames(4)
-	await _close()
-
-	# S7
-	_next_start([])
-	u.check(_rules_of(PRESET) == str({}) and not FileAccess.file_exists(DataRoot.preset_path(PRESET)), "S7 planted: with the pack off and nothing kept there are no rules to go on by")
-	var off := await _page("preset1")
-	u.check(off == six, "S7: with the pack off nobody new begins in it", off)
-	await _close()
-	_forget_rules()
-	d.launcher = Drive.FD.make_launcher(self, OS.get_user_data_dir().path_join("camp_drive"), "preset1")
-	d.seen.clear()
-	back = await d.continue_journey()
-	u.check(back, "S7: the pack is off: Continue opens the journey")
-	if back:
-		_has_rules("S7: the pack is off: the journey", doc)
-		await d.until(func() -> bool: return _said_off() != "", 10.0)
-		u.check(_said_off().contains(String(doc.label)) and _said_off().contains("goes on"), "S7: %s" % _said_off())
-		u.check(FileAccess.file_exists(DataRoot.preset_path(PRESET)), "S7: a trip that builds the world anew finds its preset")
-		await d.shut()
-		await d.tap(KEY_F5)
-		await d.frames(30)
-		d.v.session.pack_preset = {}
-		d.v.session.game_session.config_overrides = {}
-		PackPresets._kept_paths.clear()
-		_forget_rules()
-		await d.tap(KEY_F9)
-		await d.until(func() -> bool: return not d.v.session.pack_preset.is_empty(), 90.0)
-		await d.frames(20)
-		_has_rules("S7: saved without the pack and opened again (F5, F9)", doc)
 	d.launcher.return_to_menu()
 	await d.frames(4)
 	await _close()
@@ -208,13 +177,6 @@ func _go() -> void:
 	_next_start([])
 	print("%d key presses; %.0f MB held" % [d.keys, OS.get_static_memory_usage() / 1048576.0])
 	quit(u.finish())
-
-
-func _said_off() -> String:
-	for t: String in d.seen:
-		if t.contains("which is off"):
-			return t.get_slice("\n", 0)
-	return ""
 
 
 ## The world that stands has the preset's own rules and, where it says nothing, its parent's.
