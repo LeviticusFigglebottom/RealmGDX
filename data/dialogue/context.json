@@ -281,6 +281,14 @@
       "kept": "rich | plain | none",
       "why": "hunger | siege | fire, when none is held"
     },
+    "fate": {
+      "doc": "A throne that changed hands, a realm that is gone or the plague, while somebody of the town or its realm still remembers it (game/people/town_fates.gd); only in the fate.* lines.",
+      "realm": "the realm it happened to",
+      "ruler": "who rules it now",
+      "old_ruler": "who ruled it before",
+      "conqueror": "the realm that ended it",
+      "ago": "how long since, as a person says it (a month ago)"
+    },
     "quirk": {
       "arg": "argument of the quirk being voiced, rendered via lexicon.quirk_args"
     },
