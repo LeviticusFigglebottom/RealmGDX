@@ -4,6 +4,7 @@ extends "res://tools/visual_audit/first_look.gd"
 ##   REALM_REGION=0 godot --path game --script res://world/nature/tools/crown_look.gd -- out=<dir> only=arrival,choice,yard [trees=4] [near=x,z] [foot=0] [fight=0] [ride=0]
 ##       [woods=1: only the woods from three fixed places, for old against new]
 ##       [whose=1: what draws in the lower left at the falls] [boles=1 kinds=oak_a,beech limb=old: trunks and boughs near and at 20 m, at noon and at dusk]
+##       [slopes=x,z>x,z;.. : slopes seen from a place, each at 10 and 17 h, and the frame's time there; REALM_CLIMB=0 for the slopes as they were]
 ##       [low=1] [cost=High,Low] [old=<name>,.. shaders=<dir>]   (each old shader pair: <dir>/<name>_tree.gdshader, <name>_plant.gdshader)
 ## A picture as he passes each bole. Prints "CROWN" lines: how near he and the lens came, and whether he stuck.
 
@@ -41,6 +42,9 @@ func _yard(v: LivingValley) -> void:
 		await _whose(v)
 	if _a.get("boles", "0") != "0":
 		await _boles(v)
+		return
+	if _a.has("slopes"):
+		await _slopes(v)
 		return
 	if _a.get("woods", "0") != "0":
 		await _woods(v)
@@ -400,6 +404,50 @@ func _woods(v: LivingValley) -> void:
 		print("CROWN the year stands at %s" % v.world.overworld.tree_material().get_shader_parameter(&"year"))
 		await _save("74_woods_%s" % s[0], "at %s" % cam.global_position)
 		cam.queue_free()
+
+
+## Slopes from fixed places at a walker's eye (`slopes=x,z>x,z;...`: where he stands > what he looks at), nobody in the picture; then 400
+## frames of each with the machine let run: the median of the whole frame and of the card's part.
+func _slopes(v: LivingValley) -> void:
+	v.hud_orchestrator.visible = false
+	v.player_ctrl.input_enabled = false
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	var vp := root.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp, true)
+	var cam := Camera3D.new()
+	v.add_child(cam)
+	cam.far = GraphicsQuality.VIEW_FAR_M
+	cam.fov = 60.0
+	var k := 0
+	for part: String in String(_a.slopes).split(";", false):
+		var a := part.get_slice(">", 0).split_floats(",")
+		var b := part.get_slice(">", 1).split_floats(",")
+		await _stand(v, Vector3(a[0], 0, a[1]), Vector3(b[0], 0, b[1]), 0.0, 3.0)
+		v.player_actor.visible = false
+		cam.global_position = Vector3(a[0], v.world.ground_y_at(a[0], a[1]) + 1.7, a[1])
+		cam.look_at(Vector3(b[0], v.world.ground_y_at(b[0], b[1]) + 3.0, b[1]))
+		cam.make_current()
+		for hour: float in [10.0, 17.0]:
+			v.atmosphere_rig.set_hour(hour)
+			await _seconds(2.0)
+			await _save("78_slope_%d_%02d" % [k, int(hour)], "from %s to %s" % [a, b])
+		var whole: Array[float] = []
+		var card: Array[float] = []
+		await _frames(60)
+		var t0 := Time.get_ticks_usec()
+		for i in 400:
+			await process_frame
+			var t1 := Time.get_ticks_usec()
+			whole.append((t1 - t0) / 1000.0)
+			t0 = t1
+			card.append(RenderingServer.viewport_get_measured_render_time_gpu(vp))
+		whole.sort()
+		card.sort()
+		print("CROWN slope %d: frame median %.2f ms, slowest twentieth %.2f; card median %.2f ms; %d draw calls, %d triangles" % [k, whole[200], whole[380], card[200],
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+		k += 1
+	cam.queue_free()
 
 
 ## Trunks and boughs of four kinds, from 2.5 m, from under the crown and from 20 m, at noon and at dusk.

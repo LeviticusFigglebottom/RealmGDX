@@ -25,9 +25,9 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 		elif a.begins_with("kinds="):
 			kinds = a.substr(6).split(",", false)
 	if kinds.has("home"):
-		return _home_shots() + (_mood_shots(d) if kinds.has("moods") else [])
+		return _home_shots() + (_mood_shots(d, ids) if kinds.has("moods") else [])
 	if kinds.has("pieces") or kinds.has("moods"):
-		return _piece_shots(d) if kinds.has("pieces") else _mood_shots(d)
+		return _piece_shots(d) if kinds.has("pieces") else _mood_shots(d, ids)
 	if kinds.has("sheet"):
 		return _sheet_shots(d, ids)
 	if kinds.is_empty():
@@ -114,8 +114,8 @@ func _home_shots() -> Array:
 	return out
 
 
-## The middle of the largest fey and stark patches, and a deep place in the closest wood.
-func _mood_shots(d: RegionDesign) -> Array:
+## The middle of the largest fey and stark patches (`ids`: in those biomes only), and a deep place in the closest wood.
+func _mood_shots(d: RegionDesign, ids: PackedStringArray = []) -> Array:
 	var nd := NatureDesign.new(d.seed_val)
 	var best := {}
 	var z := -d.half + 100.0
@@ -123,7 +123,7 @@ func _mood_shots(d: RegionDesign) -> Array:
 		var x := -d.half + 100.0
 		while x < d.half - 100.0:
 			var o := d.water_at(x, z) < -900.0 and d.pads_height(x, z, -999.0) == -999.0 and d._query_road_info(x, z).x > 12.0 and maxf(absf(x), absf(z)) > 330.0
-			if o and d.woods(x, z) > 0.45:
+			if o and d.woods(x, z) > 0.45 and (ids.is_empty() or ids.has(d.biome_at(x, z))):
 				for k in 2:
 					var sc := 0.0
 					for a in 6:
