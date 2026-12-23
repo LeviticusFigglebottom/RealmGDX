@@ -1,4 +1,4 @@
-# Result 1223_100209_creatures (part, 1 to come, 10:51 UTC, by GT3)
+# Result 1223_100209_creatures (final, 10:52 UTC, by GT3)
 - branch: claude/prod-lord-probe @ 09573912b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_dungeon_roost: RO2, seed 1, the fight room L2R03 is a little short of floor (205, wanted 208); it was 207 in this lane's 1223_054502.** Everything else in it passes. The run on the lane's own parent 9066083b follows (343418ac, the integration parent, does not have the test).
@@ -11,7 +11,7 @@ A second run gives the same two red rows of test_creatures.
 
 **test_dungeon_space 29 of 30: the siege tunnel's ways are one voxel too narrow in six places (47, wanted 48)**, seeds 300, 307 (four times) and 314; every other kind has its room. Seeded, no time in it. The lane's own 1911b53f runs the same suite now (1223_103330).
 
-3 pass, 5 not; SCRIPT ERROR 0; leaks at exit: none
+3 pass, 6 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -21,6 +21,7 @@ A second run gives the same two red rows of test_creatures.
 | test_dungeon_roost.on_parent_9066083bb | **red** | 35 | 0.9 | 3 |
 | test_dungeon_space | **red** | 1278 | 0.8 | 3 |
 | test_dungeon_space_siege_tunnel.on_parent_9066083bb | PASS | 58 | 0.7 | 3 |
+| test_dungeon_space_siege_tunnel.run2 | **red** | 30 | 0.5 | 3 |
 | test_lord_bodies | PASS | 6 | 0.5 | 3 |
 | test_roost_beast | PASS | 97 | 2.6 | 3 |
 
@@ -52,4 +53,10 @@ test_dungeon_space:
 ```
   [FAIL] [S:siege_tunnel] 9 levels, 49 fought rooms, all with room -- least clear: main 48, side 36, fight r 70, boss r 102; largest side 1204, build mean 2494 ms { "WAY_LOW": 6 } ["s300:WAY_LOW:L0E00:47<48@(502, 24, 838)", "s307:WAY_LOW:L0E00:47<48@(453, 24, 366)", "s307:WAY_LOW:L2E01:47<48@(705, 24, 130)", "s307:WAY_LOW:L2E03:47<48@(716, 24, 602)", "s307:WAY_LOW:L2E05:47<48@(838, 24, 501)", "s31
 SUMMARY: 29/30 PASS, 1 FAIL
+```
+
+test_dungeon_space_siege_tunnel.run2:
+```
+  [FAIL] [S:siege_tunnel] 9 levels, 49 fought rooms, all with room -- least clear: main 48, side 36, fight r 70, boss r 102; largest side 1204, build mean 2303 ms { "WAY_LOW": 6 } ["s300:WAY_LOW:L0E00:47<48@(502, 24, 838)", "s307:WAY_LOW:L0E00:47<48@(453, 24, 366)", "s307:WAY_LOW:L2E01:47<48@(705, 24, 130)", "s307:WAY_LOW:L2E03:47<48@(716, 24, 602)", "s307:WAY_LOW:L2E05:47<48@(838, 24, 501)", "s31
+SUMMARY: 5/6 PASS, 1 FAIL
 ```
