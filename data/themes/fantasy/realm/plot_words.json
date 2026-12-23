@@ -173,6 +173,14 @@
   "why.kind.ThreatEscalated": "{leader} says the roads around {place} are the bandits' now.",
   "why.kind.FeudEscalated": "{leader} says there is no justice to be had in {place}.",
   "why.kind.MissingPresumedDead": "{leader} says people vanish around {place}, and nobody looks for them.",
-  "why.kind.DebtCollected": "{leader} says in {place} the poor pay, and only the poor."
+  "why.kind.DebtCollected": "{leader} says in {place} the poor pay, and only the poor.",
+  "role.soldier": "a soldier",
+  "role.scholar": "a scholar",
+  "role.healer": "a healer",
+  "role.entertainer": "a player and singer",
+  "role.herder": "an owner of herds",
+  "role.miner": "a master of a mine",
+  "role.fisher": "a master of boats",
+  "role.laborer": "somebody the workmen listen to"
  }
 }

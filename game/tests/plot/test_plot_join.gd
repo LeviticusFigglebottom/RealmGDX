@@ -256,14 +256,18 @@ func _meeting() -> void:
 		await _close_cards()
 		return
 	_ok("BLOW", "nothing has happened yet", bool(_plot().in_plot) and String(_t().stage) == "strike", _journal_line())
-	var ruler := int(st.ruler)
+	var now := await _night(int(st.ruler))
+	print("     after the night: ruler %s -> %s, plot %d" % [str(st.ruler_name), str(now.get("ruler_name", "")), int(now.get("plot", 0))])
+	_ok("BLOW", "in the night the blow fell: the seat is taken, or the plot is crushed", int(now.get("plot", 0)) == 0, str(L.said.slice(-3)))
+	await _ending("won" if int(now.get("ruler", 0)) != int(st.ruler) and int(now.get("realm", 0)) != 0 else "lost")
+
+
+## The night of the blow, at the inn. What the plot's state is after it.
+func _night(_ruler: int) -> Dictionary:
 	await _flagon("sleep")
 	await _close_cards()
 	await _frames(20)
-	var now := _plot()
-	print("     after the night: ruler %s -> %s, plot %d" % [str(st.ruler_name), str(now.get("ruler_name", "")), int(now.get("plot", 0))])
-	_ok("BLOW", "in the night the blow fell: the seat is taken, or the plot is crushed", int(now.get("plot", 0)) == 0, str(L.said.slice(-3)))
-	await _ending("won" if int(now.get("ruler", 0)) != ruler and int(now.get("realm", 0)) != 0 else "lost")
+	return _plot()
 
 
 func _ending(how: String) -> void:

@@ -1621,6 +1621,8 @@ Dictionary Chronicle::plot_state(int64_t actor_id) const {
         const chr::Situation& s = w.situation(o.plot);
         d["formed_tick"] = (int64_t)s.created; d["formed_event"] = (int64_t)s.event;
         d["leak"] = fxd(chr::plot_leak(w, s));
+        // To the ruler it plots against the odds are its leader's (his own standing is no help to them).
+        if (f.leader == (chr::EntityId)actor_id && w.person_exists(o.leader)) d["strike"] = fxd(chr::plot_odds(w, o.leader, fid).strike);
         d["dares"] = chr::leader_dares(w, (chr::EntityId)actor_id, fid, s);
     }
     return d;

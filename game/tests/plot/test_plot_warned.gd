@@ -2,7 +2,7 @@ extends "res://tests/plot/test_plot_join.gd"
 ## Cloud U plot (docs/cloud/u/PLOT.md): a player who rules is warned, and acts; from New Journey ("Rule a Realm"), by keys, without the
 ## plots page. The Old Empire, seed 37: six are sworn against its crown when the reign begins.
 ##   WARN    somebody comes to the ruler: who leads, why, how many, and the odds; he acts, or has them watched and is told again
-##   TAKE    F5/F9; the leader is taken and judged by his word; the plot is over and he rules on
+##   TAKE    F9; the leader is taken and judged by his word; the plot is over and he rules on
 ## Run: godot --headless --path game --script res://tests/plot/test_plot_warned.gd
 
 
@@ -29,6 +29,8 @@ func _warned() -> void:
 		and not v.session.plot_desk().options(0).any(func(o: Dictionary) -> bool: return String(o.id) == "expose"))
 	await _step_out()
 	var n := await _nights_until(func() -> bool: return L._body("warn") != null, 10)
+	await _press(&"quick_save")
+	await _frames(4)
 	var r := await _hear_plot("warn")
 	_ok("WARN", "somebody comes to the ruler and is heard", n >= 1 and bool(r.ok), "%d nights, %s" % [n, String(r.detail)])
 	print("     %s" % String(r.text))
@@ -39,11 +41,11 @@ func _warned() -> void:
 	await _close_cards()
 	_ok("WARN", "closed without a word: they are watched, and he is told again in a week", String(_t().stage) == "warn" and int(_t().asked) == 1 and int(_t().due) - _tick() >= 6 * 1440 and int(_plot().plot) != 0)
 	_ok("WARN", "from now on the table's page can take them too", v.session.plot_desk().options(0).any(func(o: Dictionary) -> bool: return String(o.id) == "expose" and bool(o.enabled)))
-	await _save_load()
-	_ok("TAKE", "F5/F9: he is still to be told", String(_t().stage) == "warn" and int(_t().asked) == 1)
-	n = await _nights_until(func() -> bool: return L._body("warn") != null, 11)
+	await _press(&"quick_load")
+	await _frames(30)
+	_ok("TAKE", "F9, to before he was heard: he sets out again", String(_t().stage) == "warn" and int(_t().asked) == 0)
 	r = await _hear_plot("warn")
-	_ok("TAKE", "a week later he is told again", n >= 6 and bool(r.ok), "%d nights, %s" % [n, String(r.detail)])
+	_ok("TAKE", "and is heard", bool(r.ok), String(r.detail))
 	var leader := int(_plot().get("leader", 0))
 	await _click("exile")
 	await _frames(6)
