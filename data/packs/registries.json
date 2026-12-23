@@ -3736,6 +3736,228 @@
    "id": "surfacing.villages",
    "match": "surfacing/villages.json",
    "collections": []
+  },
+  {
+   "id": "stories.lines",
+   "match": "stories/lines/*.json",
+   "collections": [
+    {
+     "path": "stages",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "endings",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "stories.words",
+   "match": "stories/stories.json",
+   "collections": [
+    {
+     "path": "anchors",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "names.canon",
+   "match": "names/canon.json",
+   "collections": []
+  },
+  {
+   "id": "world.region_registry",
+   "match": "world/region_registry.json",
+   "collections": [
+    {
+     "path": "add",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "name",
+      "family"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "world.region_biome",
+   "match": "world/region_biomes/*.json",
+   "collections": []
+  },
+  {
+   "id": "ui.out_of_play",
+   "match": "ui/out_of_play.json",
+   "collections": []
+  },
+  {
+   "id": "progression.skill_trees.rules",
+   "match": "progression/skill_trees/rules.json",
+   "collections": [
+    {
+     "path": "attributes",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "skills"
+     ]
+    },
+    {
+     "path": "effect_keys",
+     "kind": "map",
+     "required": [
+      "op",
+      "min",
+      "max",
+      "consumer"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "progression.skill_trees.bots",
+   "match": "progression/skill_trees/bots.json",
+   "collections": [
+    {
+     "path": "paths",
+     "kind": "map",
+     "required": [
+      "lean",
+      "hours",
+      "attrs"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "progression.skill_trees.skill",
+   "match": "progression/skill_trees/*.json",
+   "collections": [
+    {
+     "path": "perks",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "tier",
+      "side"
+     ]
+    },
+    {
+     "path": "sources",
+     "kind": "map",
+     "required": [
+      "skill",
+      "xp",
+      "hook"
+     ]
+    },
+    {
+     "path": "effect_keys",
+     "kind": "map",
+     "required": [
+      "op",
+      "min",
+      "max",
+      "consumer"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.progression.skill_trees",
+   "match": "themes/*/progression/skill_trees/*.json",
+   "collections": [
+    {
+     "path": "perks",
+     "kind": "map",
+     "required": [
+      "name"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.realm.decree_words",
+   "match": "themes/*/realm/decree_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.war_words",
+   "match": "themes/*/realm/war_words.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.nature_acts",
+   "match": "surfacing/nature_acts.json",
+   "collections": []
+  },
+  {
+   "id": "themes.lands.file",
+   "match": "themes/*/lands/*.json",
+   "collections": []
+  },
+  {
+   "id": "themes.lands.fauna_creature",
+   "match": "themes/*/lands/fauna_creatures/*.json",
+   "collections": []
+  },
+  {
+   "id": "themes.lands.pois",
+   "match": "themes/*/lands/pois/*.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.town_life",
+   "match": "themes/*/towns/town_life.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.kinds",
+   "match": "themes/*/towns/kinds/*.json",
+   "collections": [
+    {
+     "path": "stock",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "words",
+      "price",
+      "qty"
+     ]
+    },
+    {
+     "path": "acts",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "label"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.towns.own",
+   "match": "themes/*/towns/own.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.rhythm",
+   "match": "themes/*/towns/rhythm.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.sizes",
+   "match": "themes/*/towns/sizes.json",
+   "collections": []
   }
  ]
 }
