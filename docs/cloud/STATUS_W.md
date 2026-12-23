@@ -12,13 +12,19 @@ so that nobody runs it twice for the join's sake: first batch 26 and second 25 s
 | `test_ai_round_three` PERF-02, `test_site_puzzles` T1, `test_valley_mounts` PERF | clocks under load; the last two are being timed alone on the one tree |
 | `test_valley_saddle`, a cut on foot misses now and then (5 of 7 runs green) | open; the test says why when it next misses |
 
-**05:45 UTC. The owner's word (00:20 ET) read.** My row is 10, the economy. Three parts side by side on `cloud-w-watch`, all WIP:
-| Part | Branch | What was missing |
+**05:58 UTC. The lead's 00:45 ET and SP's order read.** Four parts side by side, all WIP on `cloud-w-watch`:
+| Part | Branch | State |
 |---|---|---|
-| your trade feeds the realm's economy | `claude/cloud-w-trade-felt` | VISION P8, "your livelihoods feed and are fed by them": what the player sold never reached the Chronicle (named by N and QA). It has had the commands for it since M1 (`OP_P_BUY`, `OP_P_SELL`); nobody sent them. No Chronicle change |
-| no run beats honest work beyond twice | `claude/cloud-w-honest-work` | only three single runs are tested; now a search over all goods, crafts, loans and deeds |
-| a business of one's own | `claude/cloud-w-own-trade` | beside PR's merchant shop, which is not in this tree yet; nothing doubled |
+| **V133, P8: your trade moves the realm's economy** | `claude/cloud-w-trade-felt` `b309b70fe` | `test_w_trade_felt` 7/7 by keys: sixteen bolts sold in a small town short of cloth take its price from 4.07 to 1.79 of the base; a week later 1.90, against 4.03 in the same world without the sale. The Market page names him as the reason. The Chronicle had the commands (`OP_P_BUY`, `OP_P_SELL`) since M1 and nobody sent them: no Chronicle change. Neighbours are running |
+| **A61: haggling at a stall** | same branch, later commits | the rules lay unread in `dialogue/attitudes.json`; written, first run under way |
+| **V110: no run, no crime beyond twice honest work, over a week** | `claude/cloud-w-honest-work` | a search over goods, crafts, loans, theft, raids and fire; being built |
+| **SP's order (A112, P146, A111): the forge game at the anvil by E, a piece ordered from the smith** | `claude/cloud-w-forge-game` | begun |
+| a business of one's own | `claude/cloud-w-own-trade` | being built, beside PR's merchant shop |
 
+- **V110's granary fire**, the lead's first point: **cured on `cloud-w-watch`** (READY below): he pays and ends at -97, or sits 48 hours and ends at +203, about 50 a day over those four days, a third of an honest one. In play once Z takes it.
+- **V114** (goods stuck at the band's edges), measured over a year in the newcomer's town, Old Empire and Dark Age, six seeds each: **5 of 12 towns miss the band now, 1 of 12 on PR's `cloud-pr-centuries` 8353ece21** (Old Empire, seed 2: six goods at the ceiling all year). PR's branch is the cure; that seed is for PR.
+- **Towns recover** (V-row 10): the same granary burnt in nine first towns: price normal and famine over after 25 to 144 days in eight; Shattered Provinces seed 11 takes more than a year.
+- **To SP, already there:** G062, the carters name their load, where it is bound and what is dear there (`valley_caravan_parties.gd` `meet`). G058: I shall not add a ninth good before a quest needs one; "extended" should be hidden (T's page, one row).
 - **`claude/cloud-w-grain-n` 7107eac03 is READY** (the grain repair with N's `cloud-n-week` 3a50c6e1; take it when N's week comes in): 13 of 13 suites, the mixed week too (30 minutes on this box).
 - **`test_valley_mounts` PERF**, timed with nothing else running, twice each: ridden **117 and 122 us** on the one tree, **105 and 107** on the playtest line; the limit is 100 and this box is over it on both. The one tree is about an eighth dearer. For perf to judge on the PC; I looked no further.
 
