@@ -214,19 +214,19 @@ func _run() -> void:
 	var frieze := eng.inspect_acoustic_frieze(0)
 	var target_seq: Array = frieze["target_sequence"]
 	var glyph_seq: Array = frieze["visual_glyph_sequence"]
-	_check(bool(frieze["ok"]) and target_seq.size() == 4 and glyph_seq.size() == 4 and String(frieze["caption_text"]).contains("G-33"),
+	_check(bool(frieze["ok"]) and target_seq.size() == 4 and glyph_seq.size() == 4 and glyph_seq.all(func(g: Variant) -> bool: return String(frieze["caption_text"]).contains(String(g))),
 		"Acoustic bell frieze exposes full 4-glyph G-33 deaf-accessible visual sequence", str(glyph_seq))
 
 	# Step right first stone, then deliberately step WRONG stone -> triggers reset + subterranean rumble + visual warning glyph!
 	var step_ok_1 := eng.step_flagstone(0, String(target_seq[0]))
-	_check(bool(step_ok_1["matched"]) and int(step_ok_1["progress_index"]) == 1 and String(step_ok_1["visual_cue"]).contains("["),
+	_check(bool(step_ok_1["matched"]) and int(step_ok_1["progress_index"]) == 1 and String(step_ok_1["visual_cue"]).begins_with(String(glyph_seq[0]).get_slice(" ", 0)),
 		"Correct first flagstone advances harmonic progress (1/4) with explicit G-33 visual glyph cue")
 
 	var wrong_stone := String(target_seq[3])  # guaranteed != target_seq[1]
 	var step_wrong := eng.step_flagstone(0, wrong_stone)
 	_check(not bool(step_wrong["matched"]) and bool(step_wrong["reset_triggered"])
 		and int(step_wrong["progress_index"]) == 0 and int(step_wrong["reset_count"]) == 1
-		and String(step_wrong["sfx_cue"]) == "spell_earth_cast" and String(step_wrong["visual_cue"]).contains("RESET"),
+		and String(step_wrong["sfx_cue"]) == "spell_earth_cast" and String(step_wrong["visual_cue"]).begins_with(String(glyph_seq[3])) and String(step_wrong["visual_cue"]).contains("starts again"),
 		"Wrong acoustic flagstone resets sequence to 0/4, emits warning rumble & G-33 visual reset cue",
 		str(step_wrong))
 
@@ -239,17 +239,35 @@ func _run() -> void:
 			all_visual_cues_present = false
 	_check(all_visual_cues_present and bool(final_step["solved"]) and int(final_step["progress_index"]) == 4,
 		"Full 4-flagstone melody unlocks Seal #5 with G-33 visual & caption cues on every step")
+	# What a player is told holds no ids, arrows, degrees, millimetres or shouted labels ("outer->MOON(...)" stood on the altar's card).
+	var machine := RegEx.create_from_string("->|[a-z0-9]_[a-z0-9]|°|\\bmm\\b|%|#[0-9]|\\[|[A-Z]{4,}|CW\\b")
+	var said := eng.get_caption_log()
+	if OS.get_cmdline_user_args().has("plant=machine"):
+		said.append({"caption_text": "Turns outer rune drum CW (+3): outer->MOON(x)."})
+	var odd: Array = said.map(func(c: Dictionary) -> String: return String(c["caption_text"])).filter(func(t: String) -> bool: return machine.search(t) != null)
+	_check(said.size() >= 12 and odd.is_empty(), "All %d captions of the five locks are in words" % said.size(), str(odd))
 
 	# ------------------------------------------------------------------ 7. Master Reliquary Vault Unlock & Chronicle Discovery Record
 	var vault_5 := eng.get_master_vault_state()
 	var chron: Dictionary = vault_5["chronicle_record"]
 	_check(bool(vault_5["vault_unlocked"]) and int(vault_5["locks_engaged_count"]) == 5,
 		"Master Reliquary Vault Seal unlocks automatically once all 5 designated chamber locks engage")
-	_check(String(chron.get("entry_kind", "")) == "secret_vault_discovery"
-		and int(chron.get("total_treasure_pence", 0)) > 5000
-		and (chron.get("relics", []) as Array).size() == 4,
-		"Vault unlock emits deterministic Chronicle Discovery Record & 4-item relic treasure ledger",
-		"pence=%d" % int(chron.get("total_treasure_pence", 0)))
+	# The whole haul is things for the pack, no coin: each one a row of the items catalogue at that row's price.
+	var by_the_book := 0
+	var unknown: Array[String] = []
+	for relic: Dictionary in DungeonPuzzleEngine.VAULT_TREASURE_TABLE:
+		var row := GearCatalog.thing_row("kit." + String(relic["item_id"]))
+		if row.is_empty() or int(row.get("price_cp", 0)) <= 0 or int(row["price_cp"]) != int(relic["value_pence"]):
+			unknown.append(String(relic["item_id"]))
+		by_the_book += int(row.get("price_cp", 0))
+	if OS.get_cmdline_user_args().has("plant=haul"):
+		by_the_book += 1
+	var found_ids: Array = (chron.get("relics", []) as Array).map(func(x: Dictionary) -> String: return String(x.get("item_id", "")))
+	var table_ids: Array = DungeonPuzzleEngine.VAULT_TREASURE_TABLE.map(func(x: Dictionary) -> String: return String(x["item_id"]))
+	_check(String(chron.get("entry_kind", "")) == "secret_vault_discovery" and unknown.is_empty() and by_the_book > 0
+		and int(chron.get("total_treasure_pence", 0)) == by_the_book and found_ids == table_ids,
+		"The opened vault records the whole haul: %d things of the catalogue, %d pence by its prices" % [found_ids.size(), by_the_book],
+		"pence=%d, not in the catalogue at that price %s, found %s" % [int(chron.get("total_treasure_pence", 0)), str(unknown), str(found_ids)])
 
 	# ------------------------------------------------------------------ 8. 100% Verified 146-SFX Audio Cues
 	var audio_log := eng.get_audio_log()

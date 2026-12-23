@@ -58,6 +58,7 @@ var events_log: Array[Dictionary] = []
 var reactions: CombatSysReactions = null
 var ticks_per_step := 6                      # 60 Hz combat ticks per AI step (the barrow steps the AI at 10 Hz)
 var pending_reaction: Dictionary = {}        # the answer loaded into the current telegraph ({} = none)
+var cornered_steps := 0                      # AI steps it fights on at the last of its health: it had nowhere to flee
 var back_off_steps := 0                      # AI steps left keeping its distance after a parry
 
 
@@ -260,7 +261,8 @@ func step_tick(reactor: SimReactor = null, active_sim_responses: Array[String] =
 		_step_away_from_target(2.2)
 		return _tick_summary()
 
-	var low_hp_flee := hp < max_hp * (0.20 * flee_thresh_mult) and morale < 60.0 and state != &"enrage"
+	var low_hp_flee := hp < max_hp * (0.20 * flee_thresh_mult) and morale < 60.0 and state != &"enrage" and cornered_steps <= 0
+	cornered_steps = maxi(0, cornered_steps - 1)
 	if low_hp_flee:
 		_transition(&"flee")
 		_step_away_from_target(1.8)

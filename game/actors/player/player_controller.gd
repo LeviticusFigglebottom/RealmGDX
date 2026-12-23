@@ -62,7 +62,8 @@ const TP_PROBE_MASK := 1         # world collision only; actors never move the c
 const TP_PULL_MARGIN := 0.05
 const TP_MIN_BOOM := 0.30
 const TP_RECOVER_DELAY := 0.25   # seconds the path must stay clear before the boom lets out again
-const TP_HEAD_HIDE_BOOM := 0.90  # boom shorter than this: hide the hero's head and torso
+const TP_HEAD_HIDE_BOOM := 0.90  # boom shorter than this: hide the hero's head and torso ...
+const TP_HEAD_SHOW_BOOM := 1.05  # ... until it is longer than this: at one mark he came and went
 const TP_NEAR := 0.05
 const FP_NEAR := 0.03
 const TP_NEAR_GUARD := 0.12      # a sphere this big at the lens must be clear of world collision
@@ -1818,7 +1819,7 @@ func update_camera(dt: float = -1.0) -> void:
 
 	# A boom this short would fill the frame with the back of the hero's head: hide head, chest and arms, and the view
 	# is his own. The lens comes in along its arm at shoulder height; it never climbs for lack of room.
-	var hide_at := TP_HEAD_HIDE_BOOM
+	var hide_at := TP_HEAD_SHOW_BOOM if _tp_head_hidden else TP_HEAD_HIDE_BOOM
 	if inside:      # a helmet a metre from the lens is a fifth of the frame: his own view from a little further out, and no flicker
 		hide_at = INTERIOR_OWN_VIEW_OFF_M if _tp_head_hidden else INTERIOR_OWN_VIEW_M
 	var hide_head := boom < hide_at * body_scale
