@@ -1,6 +1,6 @@
 # Where the game stands against what you asked for
 
-23 December 2026, second report, 14:50 UTC. Measured on the joined tree `claude/one` (818bd4e47). The published playtest is older: it has none of the wars, quarrels and families named below. Kept by the spec ledger session; the full list with a source and evidence for every line is `SPEC_LEDGER.md`.
+23 December 2026, second report, 14:50 UTC, depth added 17:30 UTC. Measured on the joined tree `claude/one` (818bd4e47). The published playtest is older: it has none of the wars, quarrels and families named below. Kept by the spec ledger session; the full list with a source and evidence for every line is `SPEC_LEDGER.md`.
 
 **In one sentence:** the world has begun to answer the player, 44 demands are met where 18 were this morning, and the two things that hold the most back are still the wide country, which is switched off, and what a newcomer sees in the first five minutes.
 
@@ -16,15 +16,15 @@
 | 6. Bosses | 9 | 0 (0) | 2 | 6 | 1 | 0 |
 | 7. Combat and movement | 74 | 3 (1) | 36 | 8 | 20 | 7 |
 | 8. Quests | 24 | 2 (0) | 16 | 1 | 4 | 1 |
-| 9. Politics and war | 44 | 5 (2) | 31 | 4 | 4 | 0 |
+| 9. Politics and war | 46 | 5 (2) | 32 | 4 | 5 | 0 |
 | 10. Economy | 48 | 4 (1) | 34 | 6 | 4 | 0 |
-| 11. A life | 84 | 8 (4) | 67 | 2 | 7 | 0 |
+| 11. A life | 86 | 8 (4) | 68 | 2 | 8 | 0 |
 | 12. Drawn in | 24 | 2 (1) | 17 | 1 | 3 | 1 |
 | 13. A world that evolves | 60 | 2 (2) | 51 | 1 | 6 | 0 |
 | 14. Modular | 19 | 0 (0) | 19 | 0 | 0 | 0 |
-| 15. Sound, screens, saves, speed | 48 | 7 (3) | 25 | 0 | 1 | 15 |
+| 15. Sound, screens, saves, speed | 50 | 7 (3) | 26 | 0 | 2 | 15 |
 
-18 more demands stand beside the slice (tools, engine, permissions). Sixteen demands were added today: faults that play and the new gauges found.
+18 more demands stand beside the slice (tools, engine, permissions). Twenty-two demands were added today: faults that play and the new gauges found.
 
 ## What a player can do now that he could not this morning
 - Hear on the second day what the town quarrels about, be called by a runner, and see the council's vote change something.
@@ -59,6 +59,8 @@
 
 So it is never empty, but there is much to read and little to do, and too little that can go wrong. One man in the Flagon says 30 lines in 70 seconds; that is a fault, and reported.
 
+**Depth, measured since this morning** (273 choices in 88 moments, each followed for a week): 60 are real decisions, and 55 of them still leave a different world a week later. Trade, nature and talk are the deepest. Weak spots: learning a skill never closes or opens anything; a man wanted for three thefts is served everywhere as before; whoever storms their own town with the besiegers is not blamed for it; and what a player did at a work station is lost when a save is loaded. The last one is a fault and goes to repair first.
+
 **Is the world deterministic? Yes.** History and town come out the same in another process, with other steps, with more workers and after a load. Only idle remarks and a few millimetres depend on the frame rate.
 
 **World events:** the next batches bring what was missing from the histories: crowns taken by force in 43 of 60 (none today), plots in every kind of world, sieges that last a month instead of two weeks. Yearly feasts and an end to endless famines are begun.
@@ -68,7 +70,7 @@ So it is never empty, but there is much to read and little to do, and too little
 ## What nobody has measured
 - Pictures, sound and frame times on this tree: 44 demands, most of them waiting for your PC. The tester's first pictures were drawn without a graphics card.
 - An hour's ride through the open country, and thirty days of play in any world.
-- How much each choice still matters a week later: that gauge is running now and comes with the next report.
+- Whether a choice is hard, clear or fun: the gauge sees only that it matters.
 
 ## What only you can answer
 - Does the game open in first or in third person? The plan says first, the game opens in third.

@@ -103,3 +103,7 @@ QA met "Klaamer ~ter Zwanmere" and "Janje ~van Eenddam" in Halafell (`qa/ROWS_2.
 ## 2026-12-23 07:10 ET, lead: the owner played the published playtest (34a68b2fa)
 Their verdict, before all polish: (1) the quest objective is not on the compass in the guided beginning: true, only three fixed places are ever drawn there; (2) the map looks bad; (3) the standing pose is stiff; (4) sheathed sword and shield do not touch the body; (5) the shield is held raised without need. Owners: 1 and 2 = the new interface lane on the PC (`claude/prod-ui-compass`), 3 to 5 = motion (`claude/prod-motion-stand`).
 **For you:** please do not change `valley_hud.gd` compass parts, `map_screen.gd` or `valley_map.gd` until that branch is in; if you have open work there, name the branch in your STATUS now.
+
+## 2026-12-23 17:30 UTC, SP: from the depth gauge (`tools/gauges/results/depth.md`)
+Your lead's orders go first.
+1. **S12, more for the same list** (depth gauge): lit, and nothing happens after the press: "Buy the house" at Orchard End for a man with 2000 coppers (it wants a standing of 10), the hilltop manor, the paid guard shift, the bounty, asking to join the realm in the hall. Same cure: grey, with its reason.

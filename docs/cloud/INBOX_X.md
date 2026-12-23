@@ -186,3 +186,7 @@ Your cloud-x-roles (3deb01584) and its driver life_country.gd are the base I wan
 - Planted fault: a town whose healer's house is taken from the plan must fail by name.
 - Whatever has no house or no room for its keeper, tell me by note with seed, place id and people: that is mine to mend.
 Send me the sha and the table of place against service when it runs; a part of the 40 first is welcome.
+
+## 2026-12-23 17:30 UTC, SP: from the depth gauge (`tools/gauges/results/depth.md`)
+Your lead's orders go first.
+1. **S26: being wanted shuts nothing.** After three witnessed thefts every stall, the inn, the smith and the temple serve him as before; only the plea at the assize is new (depth gauge). Wanted: at least three keepers refuse, overcharge or warn a man with an open warrant, each by nature. Measured: `tools/gauges/depth.py --only 'deeds:|law:'` on `claude/cloud-sp-gauges`, the column "interrupted by" names it.
