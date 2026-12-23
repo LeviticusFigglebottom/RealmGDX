@@ -1,6 +1,6 @@
-# Result 1223_011850_worldgen (part, 01:44 UTC)
+# Result 1223_011850_worldgen (final)
 - branch: claude/prod-worldgen-near @ 06fad1b3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 4 pass, 1 red; SCRIPT ERROR 0; leaks at exit: none
+- 6 pass, 2 red; SCRIPT ERROR 0; leaks at exit: none
 
 **The commit does not compile: `region_pager.gd` declares `_far_todo` twice, line 217 (`Array[String]`, new in 32cfeeaf) and line 1965 (`[page, material]`, from f18e8891).** RegionPager fails to load, and with it every script that names it; suites that need the country then hang or fail at once. So it has been since 32cfeeaf; ef1c09df and 06fad1b3 have it too.
 - data_tools is green on it all the same, 78 of 78: none of its gates loads the scripts.
@@ -20,12 +20,21 @@ FAIL F4 kept without a far mesh: a town grows it again with one
 FINISHED HOUSES: FAIL (12/15)
 ```
 
+test_region_sweep: FAIL, ERROR and F1 lines:
+```
+FAIL static memory is back where it began: 896 MB before, 1513 MB at the peak of the sweep, 1091 MB after
+REGION SWEEP: 1 FAILED
+```
+
 | suite | verdict | seconds | peak GB | notes |
 |---|---|---|---|---|
 | data_tools | PASS | 771 | 1.0 |  |
 | test_arrival_card | PASS | 2 | 0.2 |  |
 | test_finished_houses | **FAIL** (exit 1) | 29 | 0.8 |  |
+| test_region_sites | PASS | 188 | 2.2 |  |
+| test_region_sweep | **FAIL** (exit 1) | 325 | 2.3 |  |
 | test_settlement_people | PASS | 24 | 0.6 |  |
+| test_settlement_services | PASS | 126 | 1.3 |  |
 | test_town_variants | PASS | 20 | 0.7 |  |
 
 ```
@@ -34,6 +43,6 @@ test_finished_houses
   FAIL F2 planted, a file another version: grown anew, the same house
   FAIL F4 kept without a far mesh: a town grows it again with one
   FINISHED HOUSES: FAIL (12/15)
+test_region_sweep
+  FAIL static memory is back where it began: 896 MB before, 1513 MB at the peak of the sweep, 1091 MB after
 ```
-
-To come: test_country_holds, test_country_holds:cold=1, test_region_far, test_region_safety, test_region_sites, test_region_stream_cost, test_region_sweep, test_settlement_build, test_settlement_doors, test_settlement_dress, test_settlement_services
