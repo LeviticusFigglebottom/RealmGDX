@@ -1,13 +1,25 @@
-# Result 1223_144250_worldgen (part, 6 to come, 14:50 UTC, by GT3)
+# Result 1223_144250_worldgen (part, 5 to come, 14:51 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ e98dd7428; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_town_duties is not on e98dd742 either;** the duty branch 3a37f108 has it. The run on a local merge of the two (home e40c79f5 and duty 3a37f108) is PASS, 40 villages and towns: RES_1223_143951_worldgen.md.
 
-1 pass, 2 not; SCRIPT ERROR 0; leaks at exit: none
+**test_settlement_actors: the hamlets are at work again, 37 and 8 walking samples between 07:00 and 08:00 (0 before e40c79f5).** Left is the one row about its own plant, red on the lead's batches 3 and 4 too: without the links nobody is found astray, because no walk in these two places needs one. The game's rows are all green; the plant wants a place where a link is needed.
+**test_region_lands, medium, 40 seeds: the one row left is the tundra of seed 22, as on e40c79f5** (three lands fit that world).
+**test_settlement_people PASS.**
+
+**test_region_plan: only the three RGN-D3 digests differ, and they are those of 6c4a625e to the digit: the plan has stood still for three commits** (not blessed here):
+```
+seed1_default 6f5ebe1bda2909479b9ddce1dd3ef402dff7f00824e124002b233b63decf8b40
+seed7_default b8821ecd7f58bb3c1ee67de65849d53391282c832162f8dd30707c9096d86d24
+seed424242_tiny_cold 443ed622e825753ebc30599a8ae994c667de4a56815b19a7459c51871b6887a2
+```
+
+1 pass, 3 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_region_lands_seeds_40_sizes_medium | **red** | 125 | 1.9 | 2 |
+| test_region_plan | **red** | 75 | 1.9 | 3 |
 | test_settlement_actors | **red** | 100 | 1.9 | 3 |
 | test_settlement_people | PASS | 89 | 2.0 | 3 |
 
@@ -15,6 +27,13 @@ test_region_lands_seeds_40_sizes_medium:
 ```
 FAIL no land takes half a country of five lands and more: 0.56 (tundra in medium frozen seed 22) ["crystal_barrens", "glacier", "skyshard_reach", "taiga", "tundra"] [0.09375, 0.1181640625, 0.0263671875, 0.1982421875, 0.564453125] { "lands_fit": 3, "overlays": 1 }
 SUMMARY 1 FAILED (200 worlds)
+```
+
+test_region_plan:
+```
+  [FAIL] [RGN-D3] golden digest seed1_default (Linux-measured) -- expected 0b16e02d83d4bcc0e6c169ef22365fd51783602ffd5577e1ddd4592f2bd0adef got 6f5ebe1bda2909479b9ddce1dd3ef402dff7f00824e124002b233b63decf8b40
+  [FAIL] [RGN-D3] golden digest seed7_default (Linux-measured) -- expected 101ba0990fd39ec33041838590467d382d80f7e243f99a96d839f99005a33b0e got b8821ecd7f58bb3c1ee67de65849d53391282c832162f8dd30707c9096d86d24
+  [FAIL] [RGN-D3] golden digest seed424242_tiny_cold (Linux-measured) -- expected 11388b112afe50820efcb299062e47679d7fcdc1e4e248ffaaeef47c967276df got 443ed622e825753ebc30599a8ae994c667de4a56815b19a7459c51871b6887a2
 ```
 
 test_settlement_actors:
