@@ -5,6 +5,12 @@
 
 **test_region_plan: only the three RGN-D3 digests differ,** as a new great water must change them; a second run follows for the values.
 
+**With that line the suite runs. seeds=3: five red rows, of two kinds:**
+- **"the plan is sound", four rows, is the validator's bar and not the water:** region_plan_validator.gd:186 wants 6 lands of an automatic count, and the lands' new rule gives a frozen or hot world honestly 3 to 5 (frozen medium 1: 4, frozen large 2: 4, frozen small 3: 3, hot small 3: 5). The same line stands in claude/prod-worldgen-home ab13c99e. Only tests and tools/dump_region_plan.gd use the validator, no journey is refused by it. It wants the bars of test_region_lands.
+- **frozen medium seed 1: 3 points in the water** ("3 places, no town, road, site or house in the water (3)"): of hamlets, sites, road points and houses together three lie too near the edge or in it; the row does not say which.
+
+**The plants mountain and puddle are caught by their own rows, three each** (mountain: "past the pages there is no land in it" and the water's level in the south; puddle: "strand to land on, water to swim in, to sail on"). plant=dry is running.
+
 0 pass, 8 not; SCRIPT ERROR 4; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
