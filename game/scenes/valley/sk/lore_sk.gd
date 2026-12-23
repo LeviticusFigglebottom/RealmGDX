@@ -8,10 +8,10 @@ extends RefCounted
 ## The session's skill book if the walked valley's bridge registered one, else null. `session`: a ValleySession or
 ## anything with a `game_session` (duck-typed, as SkillBook.of).
 static func book(session: Object) -> SkillBook:
-	if session == null:
+	if not is_instance_valid(session):
 		return null
 	var gs: GameSession = session.get(&"game_session") as GameSession
-	if gs == null:
+	if not is_instance_valid(gs):
 		return null
 	return gs.get_subsystem(SkillBook.SUB_NAME) as SkillBook
 

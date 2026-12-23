@@ -1448,9 +1448,9 @@
   {
    "id": "names.canon",
    "match": "names/canon.json",
-    "collections": []
-   },
-   {
+   "collections": []
+  },
+  {
    "id": "magic.walked",
    "match": "magic/walked.json",
    "collections": []
@@ -3852,6 +3852,26 @@
      "required": []
     }
    ]
+  },
+  {
+   "id": "themes.dungeons.blueprint_sums",
+   "match": "themes/*/dungeons/blueprint_sums.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.handmade",
+   "match": "themes/*/dungeons/handmade/*.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.judge",
+   "match": "themes/*/dungeons/judge.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.db.bots",
+   "match": "dungeons/db/bots.json",
+   "collections": []
   }
  ]
 }

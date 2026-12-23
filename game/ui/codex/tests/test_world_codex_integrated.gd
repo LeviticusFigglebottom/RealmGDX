@@ -79,10 +79,10 @@ func _gate_c1_live_6chapter_aggregation(model: WorldCodexModel, ch: Object) -> v
 	var biome_cnt := int(counts.get(WorldCodexModel.CHAPTER_BIOMES, 0))
 	var underdeep := model.get_entry("underdeep", WorldCodexModel.CHAPTER_BIOMES)
 	var ud_meta: Dictionary = underdeep.get("meta", {})
-	_check(biome_cnt == 37
+	_check(biome_cnt == 40
 		and bool(ud_meta.get("surface_precipitation_blocked", false))
 		and String(ud_meta.get("acoustic_family", "")) == "underdeep_cavern_drips",
-		"C1.2: Biomes & Climate chapter aggregates exact 37 live biomes from WeatherClimateSim + BiomeSoundscapeSynth",
+		"C1.2: Biomes & Climate chapter aggregates exact 40 live biomes from WeatherClimateSim + BiomeSoundscapeSynth",
 		"biomes=%d bands=%d acoustics=%d" % [
 			biome_cnt,
 			(stats.get("biomes_by_climate_band", {}) as Dictionary).size(),

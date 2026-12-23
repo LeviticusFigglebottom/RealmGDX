@@ -198,7 +198,7 @@ func _copy() -> void:
 	var before := GameSession.encode_game_plan(gs._collect_game_plan())
 	var taken := gs.take_for_save(OS.get_user_data_dir().path_join("copy.chron.tmp"), {}, true)
 	notes.d["packed"][0] = 99
-	(notes.d["words"] as PackedStringArray)[0] = "z"
+	notes.d["words"][0] = "z"
 	notes.d["deep"][0]["in"][0]["n"] = 99
 	inner["purse"][0] = 0
 	inner["of"][0] = 0

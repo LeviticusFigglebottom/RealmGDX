@@ -96,6 +96,7 @@ static func save_of(session: Object) -> SiteDungeonSave:
 ## `want_vis`, the whole-volume mesh. Touches no node and no session state.
 static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool, slain: Array = [], delve: Dictionary = {}) -> Dictionary:
 	var built := SiteDungeonBuilder.build_level(plan, level)
+	SiteLive.site(plan)   # cloud DB: the rooms' furnishing, clues and puzzles, made here on the worker, not on the frame that first asks
 	var cleared := {}
 	for id: Variant in opened:
 		if clear_blocker(built, String(id)):
@@ -129,7 +130,7 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 	var wat := water_of(built)
 	if not (wat.water_pools as Array).is_empty() or not (wat.wet as Array).is_empty():
 		wf = DungeonGrammar.build_water_field(wat, S)
-		if wf != null:
+		if is_instance_valid(wf):
 			wf.set(&"offset", off)
 			_wet_cells(wf, wat)
 			if want_vis:
@@ -156,7 +157,7 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 static func vis_mesh(vol: VoxelVolume, at: Vector2i, off: Vector3) -> ArrayMesh:
 	var sz := vol.get_size()
 	var m: ArrayMesh = vol.build_mesh_merged(at, Vector2i(mini(sz.x, at.x + VIS_CHUNK), mini(sz.z, at.y + VIS_CHUNK)), S, off)
-	return m if m != null and m.get_surface_count() > 0 else null
+	return m if is_instance_valid(m) and m.get_surface_count() > 0 else null
 
 
 ## The bestiary's roster lines for a site level's occupant rows (SiteDungeonOccupants.plan), without the packs in
@@ -208,7 +209,7 @@ static func layout_of(rows: Array, slain: Array, md: MonsterData) -> Dictionary:
 		var sid := String(r.species)
 		var display := sid.capitalize()
 		var hoard := ""
-		var res: Dictionary = md.resolve_species(sid) if md != null and md.loaded else {}
+		var res: Dictionary = md.resolve_species(sid) if is_instance_valid(md) and md.loaded else {}
 		if bool(res.get("ok", false)):
 			display = String(res.get("display_name", display))
 			hoard = DungeonOccupants._hoard_of(res)
@@ -267,6 +268,7 @@ func prefetch(slot: int, level := -1) -> bool:
 		if (jobs[lv].slain as Array) == slain:
 			return true
 		_drop_job(slot, lv)                    # packs fell since: they must not stand up again
+		jobs = _pending.get_or_add(slot, {})   # (dropping the last job lets go of the slot's list: a new one, or the job is lost)
 	var plan: Dictionary = site.plan
 	var opened := open_ids(save, String(site.site_id))
 	var want_vis := bool(world.get(&"build_visuals_enabled"))
@@ -518,6 +520,10 @@ func _as_occupants(slot: int, n: Node3D, prep: Dictionary, ctx: Dictionary) -> v
 	best.pre_planned = prep.get("best_pre", {})
 	best.delve = prep.get("delve", {})   # cloud DB: the setting's wits, damage and tells (DelveWits)
 	best.setup(prep.built, prep.reach, int(prep.best_seed), ValleyWorld.dungeon_origin(slot), prep.local_off, not (prep.get("meshes", []) as Array).is_empty(), prep.roster)
+	var here_plan: Dictionary = site_for_slot(slot).get("plan", {})
+	DelveNumbers.dweller_band(best.occupants, int(here_plan.get("tier", 1)), "site_%s#0" % SiteDungeonSave.pack_key(DbBossBook.boss_pack(here_plan)))
+	DelveNumbers.sense_floor(best.occupants)    # cloud DB: a body without sight feels who stands by it
+	DelveNumbers.weapon_floor(best.occupants)   # cloud DB: a haunting feels steel a little (site_rules weapon_floor)
 	best.combat_hit.connect(_on_site_hit.bind(slot))
 	ctx.bestiary = best
 
@@ -718,6 +724,7 @@ func banner(slot: int, room_id: String, player_slot := 0) -> Dictionary:
 	b["level"] = int(st.level)
 	b["room_id"] = room_id
 	b["kind_label"] = SiteSize.label(st.plan)          # cloud DB: the kind and its size band ("An ice cavern, a delve")
+	b["moment_line"] = SiteJudge.moment_line(st, room_id)   # cloud DB judge: the moment to tell about, once a visit
 	b["size_band"] = SiteSize.band(st.plan)
 	return b
 
@@ -832,6 +839,13 @@ func use_prompt(slot: int, u: Dictionary) -> String:
 		return (slots[slot].boss as DbBossLive).prompt(String(u.id).substr(2))   # cloud DB
 	if String(u.kind) == "link":
 		var t := link_target(slot, String(u.id))
+		if bool(t.get("way_out", false)):   # cloud DB judge: the kind's own words for its way out
+			var wp := SiteJudge.way_out_prompt(slots[slot].plan)
+			if wp != "":
+				return wp
+		var own := SitePreset.link_prompt(slots[slot].plan, String(u.id), int(slots[slot].level))
+		if own != "":
+			return own
 		return "[@interact] %s to level %d" % ["Climb" if int(t.get("level", 0)) < int(slots[slot].level) else "Go down", int(t.get("level", 0)) + 1]
 	match String(u.id).split(":", true, 1)[0]:
 		"key": return "[@interact] Take it"
@@ -857,6 +871,9 @@ static func point_steps(save: SiteDungeonSave, plan: Dictionary, built: Dictiona
 	match parts[0]:
 		"key":
 			var lock := SiteDungeonPlay._lock(plan, id)
+			var gp := SitePreset.guard_of(plan, id)          # laid out by hand: the mechanism gives it, and must be worked first
+			if gp != "" and not save.is_puzzle_solved(site_id, gp) and not save.is_lock_open(site_id, id):
+				return {ok = false, why = "the_mechanism_holds_it", steps = []}
 			if String(lock.get("kind", "key")) == "key":
 				return {ok = true, why = "already_held" if save.has_key(player_slot, site_id, id) else "", steps = [["take_key", id]]}
 			return {ok = true, why = "already_open" if save.is_lock_open(site_id, id) else "", steps = [["open_lock", id]]}
@@ -986,6 +1003,9 @@ func sync_blockers(slot: int) -> Array:
 		if clear_blocker(built, String(id)):
 			cleared[String(id)] = true
 			done.append(String(id))
+			var foes: Variant = st.get("bestiary", null)
+			if foes is DungeonBestiary and is_instance_valid(foes) and (foes as DungeonBestiary).paths != null:
+				(foes as DungeonBestiary).paths.open_door(String(id))
 			for b: Dictionary in built.blockers:
 				if String(b.id) == String(id):
 					var lo: Vector3i = (b.lo as Vector3i) - origin
@@ -1058,6 +1078,13 @@ func link_target(slot: int, link_id: String) -> Dictionary:
 	for lk: Dictionary in (st.plan as Dictionary).get("links", []):
 		if String(lk.get("id", "")) != link_id:
 			continue
+		if bool(lk.get("shortcut", false)):   # cloud DB judge: the way out after the boss (SiteJudge), from its foot only
+			var save := save_of(world.get(&"session"))
+			var ss: Dictionary = save.site_state(String(st.site_id)) if save != null else {}
+			if int(lk.get("from_level", -1)) != lv or save == null or not (int(ss.get("boss_slain", 0)) == 1 or save.boss_settled(String(st.site_id))):
+				return {}
+			return {level = int(lk.get("to_level", 0)), room = String(lk.get("to_room", "")), link = link_id,
+				point = link_id + "@to" if int(lk.get("to_level", 0)) == lv else link_id, way_out = true}
 		# the surface link (K00, from_level -1) is the mouth: the key's way out, not a stair
 		if int(lk.get("from_level", -1)) == lv and int(lk.get("to_level", -1)) >= 0:
 			return {level = int(lk.get("to_level", lv)), room = String(lk.get("to_room", "")), link = link_id}
@@ -1068,16 +1095,22 @@ func link_target(slot: int, link_id: String) -> Dictionary:
 
 ## Takes link `link_id`: slot `slot` is rebuilt at the link's other level. Returns {ok, level, at: world stand point
 ## of the same link on the new level (else its entry)}. The caller sets the body down at `at`.
-func take_link(slot: int, link_id: String) -> Dictionary:
+func take_link(slot: int, link_id: String, player_slot := 0) -> Dictionary:
 	var t := link_target(slot, link_id)
 	if t.is_empty():
 		return {ok = false, level = int((slots.get(slot, {}) as Dictionary).get("level", -1)), at = Vector3.INF}
 	var st: Dictionary = slots[slot]
+	if bool(t.get("way_out", false)):   # cloud DB judge: the way out after the boss opens for good on its first use
+		var session: Object = world.get(&"session")
+		if session != null and session.has_method(&"submit_sim_command"):
+			session.call(&"submit_sim_command", player_slot, &"site_dungeon_progress", {site_id = String(st.site_id), action = "open_shortcut", arg = ""})
 	var root: Node3D = st.root
 	var rel: Vector3 = st.rel
-	mount(slot, root, rel, int(t.level))
+	if int(t.level) != int(st.level):
+		mount(slot, root, rel, int(t.level))
 	if not slots.has(slot):
 		return {ok = false, level = -1, at = Vector3.INF}
 	var lps: Dictionary = (slots[slot].built as Dictionary).get("link_points", {})
-	var at := _stand_world(slot, lps[link_id] as Vector3i) if lps.has(link_id) else entry_world(slot)
+	var pid := String(t.get("point", link_id))
+	var at := _stand_world(slot, lps[pid] as Vector3i) if lps.has(pid) else entry_world(slot)
 	return {ok = true, level = int(slots[slot].level), at = at}

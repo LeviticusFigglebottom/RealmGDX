@@ -313,7 +313,7 @@ static func refusal_line(why: String) -> String:
 
 ## cloud SK: the bound session's skill book (null in a rig with no session: every perk then reads as none).
 func sk_book() -> SkillBook:
-	var s: Object = _session_w.get_ref() if _session_w != null else null
+	var s: Object = _session_w.get_ref() if is_instance_valid(_session_w) else null
 	return LoreSk.book(s)
 
 
@@ -345,14 +345,14 @@ static func sk_debt_floor(b: SkillBook, player_slot: int, substance: String) -> 
 ## cloud SK: Will's comeback for a slot: {rate_mult (mysteries.will_regen_mult), wait_s (3 s x
 ## mysteries.regen_wait_mult)}.
 static func sk_regen(b: SkillBook, player_slot: int) -> Dictionary:
-	if b == null or player_slot < 0:
+	if not is_instance_valid(b) or player_slot < 0:
 		return {"rate_mult": 1.0, "wait_s": 3.0}
 	return {"rate_mult": b.fx(player_slot, "mysteries.will_regen_mult"), "wait_s": 3.0 * b.fx(player_slot, "mysteries.regen_wait_mult")}
 
 
 ## cloud SK: the size of a slot's Will pool: MagicSystem's 74 x mysteries.will_pool_mult.
 static func sk_pool_max(b: SkillBook, player_slot: int) -> float:
-	return 74.0 * (b.fx(player_slot, "mysteries.will_pool_mult") if b != null and player_slot >= 0 else 1.0)
+	return 74.0 * (b.fx(player_slot, "mysteries.will_pool_mult") if is_instance_valid(b) and player_slot >= 0 else 1.0)
 
 
 # ------------------------------------------------------------------ sites
@@ -1097,14 +1097,14 @@ func _post_step(stepped: Array, results: Dictionary) -> void:
 		t = _part("watch_" + wk, t)
 		s.fire.step(STEP_DT)
 		t = _part("fire", t)
-		if m9_bridge != null:
+		if is_instance_valid(m9_bridge):
 			var trig := m9_bridge.step_site(s, knobs)
 			for ev: Dictionary in trig:
 				rune_triggered.emit(ev)
 		s.deeds.tick = s.region.tick
 		if results.has(s.site_id):
 			var v: Node = views.get(s.site_id, null)
-			if v != null and v.get_child_count() > 0 and v.get_child(0) is ValleyMatterView:
+			if is_instance_valid(v) and v.get_child_count() > 0 and v.get_child(0) is ValleyMatterView:
 				(v.get_child(0) as ValleyMatterView).queue_built(results[s.site_id])
 		_part("meshes_queued", t)
 	if crew_sync.is_valid():

@@ -58,6 +58,7 @@ class _Cx:
 	var level_r := 0.0
 	var s := 0
 	var ent := 0
+	var clutter := 1.0             # content.clutter: how much stands about
 	var k := 0
 	var sites: Array = []
 	var solid: Array = []          # [Rect2, tag]
@@ -220,7 +221,7 @@ class _Cx:
 	## 2026-12-21: "random stuff everywhere, not even oriented correctly"; it was a drawn spot and a drawn turn near the
 	## house). `sides`: which walls, in the order tried, of "back", "left", "right", "front"; beside a door it keeps its
 	## swing clear. `inside`: the yard it must stay in. True when it stands.
-	func lean(type: String, b: Dictionary, sides: Array, street_m: float, inside: Rect2 = Rect2()) -> bool:
+	func lean(type: String, b: Dictionary, sides: Array, street_m: float, inside: Rect2 = Rect2(), more := 0.0) -> bool:
 		var bp: Vector2 = b["pos"]
 		var hl := SettlementPlanner.own_half(b)
 		var fd := SettlementDress._facing(b)
@@ -239,7 +240,7 @@ class _Cx:
 			var room := (hl.y if gable else hl.x) - pl.x
 			if room < 0.0:
 				continue
-			var off := (hl.x if gable else hl.y) + pl.y + gap
+			var off := (hl.x if gable else hl.y) + pl.y + gap + more
 			var steps := int(floor(room * 2.0 / 0.75)) + 1
 			var from := int(f() * float(steps))
 			for q in steps:
@@ -437,6 +438,7 @@ static func plan_one(design: RegionDesign, rec: Dictionary, doc: Dictionary) -> 
 	pcx.level_r = cx.level_r
 	pcx.streets = rec["streets"]
 	cx.pcx = pcx
+	cx.clutter = LookKnobs.num(LookKnobs.of_design(design), "clutter")
 	var buildings: Array = rec["buildings"]
 	# ---- what already stands: footprints, the planner's props, the centre's pieces, the fields, the animals' pens.
 	for b: Dictionary in buildings:
@@ -748,7 +750,10 @@ static func _back_yard(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 		seen[c] = true
 		all += 1
 		var q := (Vector2(c) + Vector2(0.5, 0.5)) * 0.5
-		if cx.clear(Rect2(q - Vector2(0.25, 0.25), Vector2(0.5, 0.5)), 0.25, id):
+		var here := Rect2(q - Vector2(0.25, 0.25), Vector2(0.5, 0.5))
+		if SettlementCity.foot_of(b, -0.5).any(func(fr: Rect2) -> bool: return fr.intersects(here)):
+			continue                                         # the house's own corner: the fence starts where it comes out of the wall
+		if cx.clear(here, 0.25, id):
 			cells.append(q)
 		elif cells.size() > 0:
 			break                                            # what is in the way ends it: no loose piece beyond
@@ -928,14 +933,18 @@ static func _plot(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 				break
 	if role != "home":
 		var stock: Array = cx.tr.get("work_props", []) if role == "work" else ["barrels", "crates", "woodpile", "flower_tubs"]
-		var want := 3 + int(cx.f() * 2.0)
+		var want := int(roundf(float(3 + int(cx.f() * 2.0)) * cx.clutter))
 		var si := int(cx.f() * float(maxi(stock.size(), 1)))
 		for q in stock.size():
-			if cx.n_props - before >= want + (2 if role == "inn" else 0):
+			if cx.n_props - before >= want + (2 if role == "inn" and cx.clutter >= 0.5 else 0):
 				break
 			cx.lean(String(stock[(si + q) % stock.size()]), b, ["right", "left", "back", "front"], 0.6)
-		if cx.n_props == before:
+		if cx.n_props == before and cx.clutter >= 1.0:
 			cx.lean("barrels", b, ["back", "left", "right", "front"], 0.2)
+		for more: float in [0.4, 0.8, 1.3]:                  # at an angle a house's footprint is kept as upright boxes, which reach past its walls
+			for small: String in ["barrels", "crates", "woodpile"]:
+				if cx.n_props == before:
+					cx.lean(small, b, ["back", "right", "left", "front"], 0.2, Rect2(), more)
 		return
 	# ---- a home: its ring was laid in the rings pass (_ring); the yard's things inside it, or round the house.
 	var rc0: Variant = cx.rings.get(id)
@@ -943,7 +952,7 @@ static func _plot(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 	if ringed:
 		var inner := (rc0 as Rect2).grow(-0.6)
 		var plist: Array = cx.tr.get("yard_props", [])
-		var want2 := int(round(cx.span(yd.get("props", [2, 4]))))
+		var want2 := int(round(cx.span(yd.get("props", [2, 4])) * cx.clutter))
 		var s0 := 1 + int(cx.f() * float(maxi(plist.size() - 1, 1)))
 		for q2 in plist.size():
 			if cx.n_props - before >= want2:
@@ -951,16 +960,16 @@ static func _plot(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 			# The garden bed first, then the trade's things from a drawn start.
 			var type: String = String(plist[0]) if q2 == 0 else String(plist[1 + (s0 + q2 - 1) % maxi(plist.size() - 1, 1)])
 			cx.lean(type, b, ["back", "left", "right"], 0.4, inner)
-		if cx.n_props - before < 1:
+		if cx.n_props - before < 1 and cx.clutter >= 1.0:
 			cx.lean("barrels", b, ["back", "left", "right", "front"], 0.3)      # a small ring: something small by the wall
 	if not ringed:
 		var plist2: Array = cx.tr.get("yard_props", [])
 		var s1 := int(cx.f() * float(maxi(plist2.size(), 1)))
 		for q4 in plist2.size():
-			if cx.n_props - before >= 2:
+			if cx.n_props - before >= int(roundf(2.0 * cx.clutter)):
 				break
 			cx.lean(String(plist2[(s1 + q4) % plist2.size()]), b, ["back", "left", "right"], 0.5)
-		if cx.n_props - before < 1:
+		if cx.n_props - before < 1 and cx.clutter >= 1.0:       # a tidy place: a plot with little keeps little
 			cx.lean(["flower_tubs", "barrels", "crates", "bench"][s1 % 4], b, ["front", "back", "left", "right"], 0.3)
 
 
@@ -1037,7 +1046,7 @@ static func _square(cx: _Cx, summary: Dictionary) -> void:
 		return
 	var cen: Dictionary = (SettlementPlanner.rules().get("centres", {}) as Dictionary).get(String(cx.rec.get("centre", "")), {})
 	var rc0 := float(cen.get("radius", 9.0))
-	var want := int(round(cx.span(sq.get("stalls", [1, 2]))))
+	var want := int(round(cx.span(sq.get("stalls", [1, 2])) * maxf(cx.clutter, 0.5)))
 	var got := 0
 	if cx.rec.has("square"):
 		summary["stalls"] = 0
@@ -1439,7 +1448,7 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 			faces.append_array(xf * cf)
 		if not visuals or not pf.has("mesh"):
 			continue
-		if sites != null and sites.has_method(&"mesh_arrays"):
+		if is_instance_valid(sites) and sites.has_method(&"mesh_arrays"):
 			for sf: Array in sites.call(&"mesh_arrays", pf["mesh"]):      # read from the renderer once a mesh, not once a prop
 				batch.add_arrays(sf[0] as Array, xf, bool(sf[1]))
 		else:

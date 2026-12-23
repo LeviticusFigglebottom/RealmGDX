@@ -11,6 +11,11 @@ const PROPS_SUB := "dungeons/props.json"
 const BP_DIR_SUB := "dungeons/blueprints"
 ## The file of shared blueprints beside one file per kind of the theme's kinds.json.
 const SHARED_FILE := "shared"
+## The shipped blueprints' proofs: {id: proof_of()} of every blueprint that passed validate(), written by
+## tools/write_blueprint_sums.gd and held fresh by test_room_blueprints. The geometry rules take about 0.1 s a blueprint
+## (45 s for the library, on the frame a player first stood in a room): a blueprint that is, with its props and the play
+## space, exactly what was proved is not proved again. A pack's new or changed one still is.
+const SUMS_SUB := "dungeons/blueprint_sums.json"
 const SIDES := ["n", "s", "e", "w"]
 const FACINGS := ["n", "s", "e", "w", "in", "out", "door"]
 ## Tolerance (metres, and grid cells) both validators use, so float32 positions here judge as Python's floats do.
@@ -53,7 +58,8 @@ static func _load_files() -> Dictionary:
 			files[f] = v
 	var play_v: Variant = DataRoot.load_json(PLAY_REL)
 	var props_v: Variant = ThemeData.load_json(PROPS_SUB)
-	return {files = files, play = play_v if play_v is Dictionary else {}, props = (props_v as Dictionary).get("props", {}) if props_v is Dictionary else {}}
+	var sums_v: Variant = ThemeData.load_json(SUMS_SUB)
+	return {sums = (sums_v as Dictionary).get("sums", {}) if sums_v is Dictionary else {}, files = files, play = play_v if play_v is Dictionary else {}, props = (props_v as Dictionary).get("props", {}) if props_v is Dictionary else {}}
 
 
 ## Builds the library from loaded documents {files: {name: doc}, play, props} (tests plant faults through this).
@@ -64,6 +70,8 @@ static func build_library(src: Dictionary) -> Dictionary:
 	names.sort()
 	for n: Variant in names:
 		props.merge((files[n] as Dictionary).get("props", {}), true)
+	var sums: Dictionary = src.get("sums", {})
+	var play_s := JSON.stringify(src.get("play", {})) if not sums.is_empty() else ""
 	var lib := {play = src.get("play", {}), props = props, blueprints = [], by_id = {}, programmes = {}, invalid = {}, files = names}
 	for n: Variant in names:
 		var doc: Dictionary = files[n]
@@ -73,7 +81,10 @@ static func build_library(src: Dictionary) -> Dictionary:
 			if not (bp_v is Dictionary):
 				continue
 			var bp: Dictionary = bp_v
-			var errs := validate(bp, props, lib.play)
+			var proved := String(sums.get(String(bp.get("id", "")), ""))
+			var errs: Array[String] = []
+			if proved == "" or proved != proof_of(bp, props, play_s):
+				errs = validate(bp, props, lib.play)
 			if lib.by_id.has(String(bp.get("id", ""))):
 				errs.append("B01 id repeats")
 			if errs.is_empty():
@@ -82,6 +93,31 @@ static func build_library(src: Dictionary) -> Dictionary:
 			else:
 				lib.invalid[String(bp.get("id", "?"))] = errs
 	return lib
+
+
+## {id: proof} of every blueprint of the active theme that passes validate(), each proved now (the kept proofs unread).
+static func prove_all() -> Dictionary:
+	var src := _load_files()
+	src["sums"] = {}
+	var lib := build_library(src)
+	var play_s := JSON.stringify(src.get("play", {}))
+	var out := {}
+	var ids: Array = (lib.by_id as Dictionary).keys()
+	ids.sort()
+	for id: Variant in ids:
+		out[String(id)] = proof_of(lib.by_id[id], lib.props, play_s)
+	return out
+
+
+## What validate() judges of `bp`, as one digest: the blueprint, the props it places and the play space (`play_s`: its
+## JSON text).
+static func proof_of(bp: Dictionary, props: Dictionary, play_s: String) -> String:
+	var used := {}
+	if bp.get("props") is Array and bp.get("variants") is Array and bp.get("change") is Dictionary:
+		for p_v: Variant in _all_props(bp):
+			if p_v is Dictionary:
+				used[pname(p_v)] = props.get(pname(p_v), null)
+	return (JSON.stringify(bp) + JSON.stringify(used) + play_s).sha256_text().left(16)
 
 
 # ------------------------------------------------------------------ validate
@@ -169,7 +205,8 @@ static func validate(bp: Dictionary, props: Dictionary, play: Dictionary) -> Arr
 				if float(q.u) < 0.0:
 					errs.append("B07 no wall slot %s %s" % [tag, String(q.id)])
 					continue
-				if q.cx - q.fw / 2.0 < -0.001 or q.cx + q.fw / 2.0 > s.x + 0.001 or q.cz - q.fd / 2.0 < -0.001 or q.cz + q.fd / 2.0 > s.y + 0.001:
+				var o := _sides(q)
+				if o[0] < -0.001 or o[1] > s.x + 0.001 or o[2] < -0.001 or o[3] > s.y + 0.001:
 					errs.append("B07 wall %s %s" % [tag, String(q.id)])
 				if bool(q.blocks):
 					bl.append(q)
@@ -177,17 +214,18 @@ static func validate(bp: Dictionary, props: Dictionary, play: Dictionary) -> Arr
 				for j in range(i + 1, bl.size()):
 					var a: Dictionary = bl[i]
 					var b: Dictionary = bl[j]
-					if absf(a.cx - b.cx) < (a.fw + b.fw) / 2.0 - 0.02 and absf(a.cz - b.cz) < (a.fd + b.fd) / 2.0 - 0.02:
+					if absf(float(a.cx) - float(b.cx)) < (float(a.fw) + float(b.fw)) / 2.0 - 0.02 and absf(float(a.cz) - float(b.cz)) < (float(a.fd) + float(b.fd)) / 2.0 - 0.02:
 						errs.append("B07 overlap %s %s %s" % [tag, String(a.id), String(b.id)])
 			for e_v: Variant in bp.entrances:
 				var kb := keep_box(e_v, s.x, s.y, keep)
 				for q: Dictionary in bl:
-					if q.cx + q.fw / 2.0 > kb[0] + 0.001 and q.cx - q.fw / 2.0 < kb[1] - 0.001 and q.cz + q.fd / 2.0 > kb[2] + 0.001 and q.cz - q.fd / 2.0 < kb[3] - 0.001:
+					var o := _sides(q)
+					if o[1] > kb[0] + 0.001 and o[0] < kb[1] - 0.001 and o[3] > kb[2] + 0.001 and o[2] < kb[3] - 0.001:
 						errs.append("B06 %s %s" % [tag, String(q.id)])
 			if disc_r > 0.0:
 				for q: Dictionary in bl:
-					var dx := maxf(absf(q.cx - s.x / 2.0) - q.fw / 2.0, 0.0)
-					var dz := maxf(absf(q.cz - s.y / 2.0) - q.fd / 2.0, 0.0)
+					var dx := maxf(absf(float(q.cx) - s.x / 2.0) - float(q.fw) / 2.0, 0.0)
+					var dz := maxf(absf(float(q.cz) - s.y / 2.0) - float(q.fd) / 2.0, 0.0)
 					if Vector2(dx, dz).length() < disc_r - EPS:
 						errs.append("B11 %s %s in the clear disc" % [tag, String(q.id)])
 			var sq := clear_square(bl, s.x, s.y, cell)
@@ -355,7 +393,7 @@ static func _place_on_wall(pr: Dictionary, props: Dictionary, w: float, d: float
 				cx = fp.x / 2.0 if side == "w" else w - fp.x / 2.0
 			var ok := true
 			for q: Dictionary in placed:
-				if blk and bool(q.blocks) and float(q.u) >= 0.0 and absf(cx - q.cx) < (fp.x + q.fw) / 2.0 - EPS and absf(cz - q.cz) < (fp.y + q.fd) / 2.0 - EPS:
+				if blk and bool(q.blocks) and float(q.u) >= 0.0 and absf(cx - float(q.cx)) < (fp.x + float(q.fw)) / 2.0 - EPS and absf(cz - float(q.cz)) < (fp.y + float(q.fd)) / 2.0 - EPS:
 					ok = false
 					break
 			if ok and blk:
@@ -379,7 +417,7 @@ static func entrance_point(e: Dictionary, w: float, d: float, inset: float) -> V
 
 
 ## [x0, x1, z0, z1] of an entrance's keep-clear box.
-static func keep_box(e: Dictionary, w: float, d: float, keep: float) -> Array:
+static func keep_box(e: Dictionary, w: float, d: float, keep: float) -> Array[float]:
 	var p := entrance_point(e, w, d, 0.0)
 	var hw := float(e.get("w", 2.0)) / 2.0
 	match String(e.get("side", "s")):
@@ -389,16 +427,26 @@ static func keep_box(e: Dictionary, w: float, d: float, keep: float) -> Array:
 	return [w - keep, w, p.y - hw, p.y + hw]
 
 
+## [x0, x1, z0, z1] of a placed prop. Typed: several workers plan rooms at once (tools/op_lint).
+static func _sides(q: Dictionary) -> Array[float]:
+	var cx: float = q.cx
+	var cz: float = q.cz
+	var hw: float = float(q.fw) / 2.0
+	var hd: float = float(q.fd) / 2.0
+	return [cx - hw, cx + hw, cz - hd, cz + hd]
+
+
 static func _grid(bl: Array, w: float, d: float, cell: float, grow: float, walls: float) -> Dictionary:
 	var nx := maxi(1, int(floor(w / cell + 0.000001)))
 	var nz := maxi(1, int(floor(d / cell + 0.000001)))
 	var g := PackedByteArray()
 	g.resize(nx * nz)
 	for q: Dictionary in bl:
-		var x0 := int(floor((q.cx - q.fw / 2.0 - grow) / cell + EPS))
-		var x1 := int(ceil((q.cx + q.fw / 2.0 + grow) / cell - EPS))
-		var z0 := int(floor((q.cz - q.fd / 2.0 - grow) / cell + EPS))
-		var z1 := int(ceil((q.cz + q.fd / 2.0 + grow) / cell - EPS))
+		var o := _sides(q)
+		var x0 := floori((o[0] - grow) / cell + EPS)
+		var x1 := ceili((o[1] + grow) / cell - EPS)
+		var z0 := floori((o[2] - grow) / cell + EPS)
+		var z1 := ceili((o[3] + grow) / cell - EPS)
 		for z in range(maxi(0, z0), mini(nz, z1)):
 			for x in range(maxi(0, x0), mini(nx, x1)):
 				g[z * nx + x] = 1
@@ -453,7 +501,7 @@ static func walk_check(bp: Dictionary, bl: Array, w: float, d: float, cell: floa
 
 
 static func _cell_of(G: Dictionary, p: Vector2) -> Vector2i:
-	return Vector2i(clampi(int(p.x / G.cell), 0, int(G.nx) - 1), clampi(int(p.y / G.cell), 0, int(G.nz) - 1))
+	return Vector2i(clampi(int(p.x / float(G.cell)), 0, int(G.nx) - 1), clampi(int(p.y / float(G.cell)), 0, int(G.nz) - 1))
 
 
 static func _flood(G: Dictionary, start: Vector2) -> PackedByteArray:
@@ -590,14 +638,15 @@ static func realize(lib: Dictionary, choice: Dictionary, size_m: Vector2, change
 	var out := {props = [], lights = [], patrol = [], ambush = [], loot = [], cover = [], clue_spots = [], dropped = [],
 		water = 0.0, charred = false}
 	for q: Dictionary in placed:
-		var fits: bool = float(q.u) >= 0.0 and q.cx - q.fw / 2.0 >= -0.01 and q.cx + q.fw / 2.0 <= w + 0.01 and q.cz - q.fd / 2.0 >= -0.01 and q.cz + q.fd / 2.0 <= d + 0.01
+		var o := _sides(q)
+		var fits: bool = float(q.u) >= 0.0 and o[0] >= -0.01 and o[1] <= w + 0.01 and o[2] >= -0.01 and o[3] <= d + 0.01
 		if not fits:
 			out.dropped.append(String(q.id))
 			continue
 		var fac := String(q.facing)
 		if mir and (fac == "e" or fac == "w"):
 			fac = "w" if fac == "e" else "e"
-		out.props.append({id = String(q.id), x = (w - q.cx) if mir else q.cx, z = q.cz, fw = q.fw, fd = q.fd, h = q.h, facing = fac, blocks = bool(q.blocks)})
+		out.props.append({id = String(q.id), x = (w - float(q.cx)) if mir else float(q.cx), z = q.cz, fw = q.fw, fd = q.fd, h = q.h, facing = fac, blocks = bool(q.blocks)})
 	for key: String in ["lights", "ambush", "loot", "cover", "clue_spots"]:
 		for r: Dictionary in bp.get(key, []):
 			var u := float(r.at[0])

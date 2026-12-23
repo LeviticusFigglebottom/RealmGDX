@@ -528,6 +528,7 @@ func mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 	a.collision_layer = 0
 	a.collision_mask = 0
 	var hips_before := _hips_world(a)
+	var looked := a.rotation.y
 	a.command(&"sit", {"pose": &""})     # astride is not sitting (combat-anim: RigActor.is_riding, the ride pose)
 	a.carrier = hb
 	hb.rider = a
@@ -540,11 +541,12 @@ func mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 		_exec_cb[a.get_instance_id()] = cb
 		a.executed.connect(cb)
 	hb._place_rider()
-	a.begin_mount_clip(&"mount", hips_before)      # combat-anim: the climb into the saddle, not a cut
+	a.begin_mount_clip(&"mount", hips_before, looked)      # combat-anim: the climb into the saddle, not a cut
 	var ctrl: Variant = host.get("player_ctrl")
 	if ctrl is PlayerController and is_instance_valid(ctrl):
 		var pc := ctrl as PlayerController
 		_cam_saved[slot] = {"dist": pc.tp_distance, "height": pc.tp_height, "fov": pc.tp_fov_offset}
+		pc.swing_view(hb.heading)
 	mounted.emit(slot, horse_id)
 	return {"ok": true, "error": ""}
 
@@ -662,12 +664,8 @@ func _on_rider_executed(cmd: GameCommand, slot: int) -> void:
 	var op := cmd.op
 	if op == &"sit":
 		return                            # X does nothing in the saddle (RigActor ignores it); interact dismounts
-	if op == &"attack_press":
-		var vs := ValleySaddle.find(host)   # lane N water: a rider in a war saddle strikes (ValleySaddle), else refused
-		if vs != null and bool(vs.strike_from_saddle(slot, cmd.args).get("handled", false)):
-			if a.fsm.state != ActionFSM.State.IDLE and a.fsm.state != ActionFSM.State.DEAD:
-				a.fsm.call(&"_enter", ActionFSM.State.IDLE)
-			return
+	if a.saddle != null and op in [&"attack_press", &"attack_release", &"attack_retarget", &"block"]:
+		return                            # a rider in a war saddle fights up there (SaddleFight, ValleySaddle): the body has it
 	var refused := false
 	match op:
 		&"attack_press", &"shove":
@@ -684,7 +682,14 @@ func _on_rider_executed(cmd: GameCommand, slot: int) -> void:
 	combat_refusals += 1
 	combat_refused.emit(slot, op)
 	if op != &"block" or bool(cmd.args.get("on", false)):
-		_toast(MountData.prompt("fight"))
+		_toast(_refusal_line(slot))
+
+
+## Why he may not do that up there. In a riding saddle the line names the war saddle; in a war saddle it is the shove, the
+## dodge or the spell that needs the ground.
+func _refusal_line(slot: int) -> String:
+	var gear := ValleySaddle.find(host)
+	return MountData.prompt("on_foot" if gear != null and gear.can_fight(slot) else "fight")
 
 
 # ------------------------------------------------------------------ calling, stabling
@@ -703,7 +708,7 @@ func call_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 	if d > MountData.rf("call_radius_m", 160.0) * float(rider_skill(_book(), slot)["call"]):   # cloud SK: riding
 		_toast(MountData.prompt("call_far"))
 		return {"ok": false, "error": "too_far", "distance_m": d}
-	hb.call_to(a.global_position)
+	hb.call_to(a.global_position, a)
 	a.play_gesture(&"whistle")                     # combat-anim: two fingers to the lips
 	_toast(MountData.prompt("call"))
 	horse_called.emit(slot, horse_id)
@@ -799,7 +804,7 @@ func interact_target(slot: int) -> Dictionary:
 
 func _own_interact_target(slot: int) -> Dictionary:
 	var a := _actor(slot)
-	if a == null or terrain == null:
+	if a == null or terrain == null or a.is_down():
 		return {}
 	var best := {}
 	var best_d := INF
@@ -899,7 +904,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif riding.has(slot) and event.is_action_pressed(&"cast_bolt", false, true):
 		combat_refusals += 1
 		combat_refused.emit(slot, &"cast")
-		_toast(MountData.prompt("fight"))
+		_toast(_refusal_line(slot))
 		get_viewport().set_input_as_handled()
 
 
@@ -988,8 +993,12 @@ func card_choices(slot: int) -> Array:
 			out.append({"id": "stable", "text": "Stable %s" % hname, "hint": ("Maud rubs her down and feeds her" if awake else "You bed her down yourself; Maud sleeps on") if near else "Bring her to the yard first", "enabled": near})
 	if awake:
 		out.append({"id": "talk", "text": "Talk with %s" % String(MountData.master().get("name", "Maud")), "hint": "", "enabled": true})
-	if ValleySaddle.find(host) != null and owns_horse(slot):
-		out.append(ValleySaddle.find(host).stable_card_row(slot))   # lane N water: tack and gear
+	var gear := ValleySaddle.find(host)
+	if gear != null and owns_horse(slot):
+		var row := gear.stable_card_row(slot)            # lane N water: tack and gear
+		if not gear.owns_item(slot, "war_saddle"):
+			row["hint"] = MountData.line("war_saddle_hint").format({"price": int(MountGear.item("war_saddle").get("price_cp", 0))})
+		out.append(row)
 	out.append({"id": "leave", "text": "Leave", "hint": "", "enabled": true})
 	return out
 

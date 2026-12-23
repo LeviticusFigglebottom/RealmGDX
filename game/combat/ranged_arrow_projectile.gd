@@ -17,6 +17,8 @@ extends Node3D
 ##       {position, normal, collider, damage, armor_pierce, impact_material, is_headshot}
 
 signal impacted(hit_info: Dictionary)
+## A thrown weapon has come to rest (Throwing): `at` where its middle lies, `turn` how it stands or lies there.
+signal rested(at: Vector3, turn: Basis, stuck: bool)
 
 enum State {
 	READY = 0,
@@ -53,6 +55,7 @@ static var _next_projectile_id: int = 1
 var projectile_id: int = 0
 var variant: String = "arrow"          # "arrow" | "bodkin" | "fire_arrow" | "spell_bolt"
 var material_tier: String = "steel"
+var keeps := false                    # a thrown weapon somebody will want back: it says where it lies (rested) and goes
 var spell_element: String = "arcane"   # "arcane" | "fire" | "frost" | "sanctity" | "water" | "charge"
 
 var state: int = State.READY
@@ -97,6 +100,8 @@ func _init(p_variant: String = "arrow", p_tier: String = "steel", p_element: Str
 	elif variant == "fire_arrow":
 		armor_pierce = 0.05
 		base_damage = 18.0
+	elif variant == "bolt":
+		armor_pierce = 0.35
 	elif variant == "spell_bolt":
 		gravity = 1.2
 		armor_pierce = 0.25
@@ -155,7 +160,9 @@ func launch(origin: Vector3, initial_velocity: Vector3) -> void:
 ## Only what is drawn: the arrow is seen to leave from `world` (the bow) and joins its true path within JOIN_M. The
 ## path, the sweep and the hit are untouched.
 const JOIN_M := 6.0
-func show_from(world: Vector3) -> void:
+var _join_m := JOIN_M
+func show_from(world: Vector3, join_m := JOIN_M) -> void:
+	_join_m = join_m
 	_shown_p0 = global_position if is_inside_tree() else position
 	_shown_off = world - _shown_p0
 	_place_shown()
@@ -165,7 +172,7 @@ func _place_shown() -> void:
 	if _visual_root == null or _shown_off == Vector3.ZERO:
 		return
 	var here := global_position if is_inside_tree() else position
-	var left := 1.0 - smoothstep(0.0, JOIN_M, here.distance_to(_shown_p0)) if state == State.FLYING else 0.0
+	var left := 1.0 - smoothstep(0.0, _join_m, here.distance_to(_shown_p0)) if state == State.FLYING else 0.0
 	if left <= 0.0:
 		_shown_off = Vector3.ZERO
 		_visual_root.position = Vector3.ZERO
@@ -245,13 +252,15 @@ func step_ballistic(dt: float, space: PhysicsDirectSpaceState3D = null) -> bool:
 		_expect_pos = pos_to
 		_expect_vel = velocity
 
+	if _spent:
+		return _fall(pos_from, pos_to, space)
 	var sweep := _sweep_targets(pos_from, pos_to)    # WS8b: collider-less bodies on the path
 	# Swept anti-tunneling raycast from pos_from -> pos_to
 	if space != null and pos_from.distance_squared_to(pos_to) > 1e-10:
 		var q := PhysicsRayQueryParameters3D.create(pos_from, pos_to, collision_mask, exclude_rids)
 		q.collide_with_areas = true
 		q.collide_with_bodies = true
-		var hit: Dictionary = space.intersect_ray(q)
+		var hit := shot_ray(space, q)
 		if not hit.is_empty():
 			var hit_pos: Vector3 = hit.get("position", pos_to)
 			var hit_norm: Vector3 = hit.get("normal", Vector3.UP)
@@ -272,10 +281,90 @@ func step_ballistic(dt: float, space: PhysicsDirectSpaceState3D = null) -> bool:
 		position = pos_to
 	_align_to_velocity()
 	_place_shown()
+	_turn_over(pos_from.distance_to(pos_to))
 
 	if flight_time >= MAX_FLIGHT_SEC:
 		_expire_and_release()
 	return false
+
+
+var _spent := false            # it has struck: it only falls now
+var _bounces := 0
+var _flown := 0.0
+
+
+## A thrown thing turns in the air by the metres it goes, so it is the same throw at any frame rate.
+func _turn_over(metres: float) -> void:
+	var r := Throwing.row(variant)
+	if r.is_empty() or r.get("turn") == &"none" or _visual_root == null:
+		return
+	_flown += metres
+	var a := _flown / float(r.get("turn_m", 3.0)) * TAU
+	_visual_root.basis = Basis(Vector3.RIGHT, a) if r.turn == &"over" else Basis(Vector3(0.6, 0.35, 0.72).normalized(), a)
+
+
+## What it struck has it, or throws it off: a javelin stands in the turf, an axe in a post, the rest drops where it is.
+func _after_blow(info: Dictionary) -> void:
+	var dir: Vector3 = info["dir"]
+	var n: Vector3 = info["normal"]
+	var met: Variant = info.get("collider")
+	var body := met is Hurtbox or info.has("target_id") or String(info["impact_material"]) == "flesh" or (met is Node and (met as Node).has_meta(&"combat_target_id") and not String(info["impact_material"]) in ["wood", "timber"])
+	if not body and Throwing.stays(variant, String(info["impact_material"]), n, dir, float(info["speed_mps"])):
+		if _visual_root != null:
+			_visual_root.basis = Basis.IDENTITY          # point or edge first, whatever turn it was in
+		_rest(info["position"], global_basis if is_inside_tree() else basis, true)
+		return
+	_spent = true
+	state = State.FLYING
+	velocity = (dir.bounce(n) if not body else -dir + Vector3.UP * 0.6) * minf(float(info["speed_mps"]) * Throwing.BOUNCE, 3.2)
+	if body:
+		velocity.x *= 0.4
+		velocity.z *= 0.4
+	var at := (info["position"] as Vector3) + n * 0.08
+	if is_inside_tree():
+		global_position = at
+	else:
+		position = at
+	flight_time = 0.0
+	_rebase(at, velocity)
+
+
+func _fall(from: Vector3, to: Vector3, space: PhysicsDirectSpaceState3D) -> bool:
+	if space != null and from.distance_squared_to(to) > 1e-10:
+		var q := PhysicsRayQueryParameters3D.create(from, to, 1, exclude_rids)      # the world only
+		var hit := shot_ray(space, q)
+		if not hit.is_empty():
+			var n: Vector3 = hit.normal
+			_bounces += 1
+			if (n.y > 0.5 and (velocity.length() < 3.4 or _bounces > 2)) or _bounces > 5:
+				_rest((hit.position as Vector3) + n * 0.02, Basis(Vector3.UP, float(projectile_id % 7) * 0.9), false)
+				return false
+			velocity = velocity.bounce(n) * 0.35
+			if is_inside_tree():
+				global_position = (hit.position as Vector3) + n * 0.03
+			else:
+				position = (hit.position as Vector3) + n * 0.03
+			return false
+	if is_inside_tree():
+		global_position = to
+	else:
+		position = to
+	_turn_over(from.distance_to(to) * 0.8)
+	if flight_time > 6.0:
+		_rest(to, Basis.IDENTITY, false)
+	return false
+
+
+func _rest(at: Vector3, turn: Basis, stuck: bool) -> void:
+	velocity = Vector3.ZERO
+	state = State.LODGED
+	lodge_timer = LODGE_DURATION_SEC * 0.3
+	rested.emit(at, turn, stuck)
+	if keeps:
+		state = State.EXPIRED                 # whoever keeps it draws it where it lies
+		_remove_from_pool(self)
+		if is_inside_tree():
+			queue_free()
 
 
 ## Physically lodges the projectile at `hit_pos` / `hit_normal`, registers it into the bounded
@@ -337,7 +426,23 @@ func lodge_at(
 	if target_id != "":
 		last_hit_info["target_id"] = target_id
 	impacted.emit(last_hit_info)
+	if Throwing.ROWS.has(variant):
+		_after_blow(last_hit_info)
 	return last_hit_info
+
+
+## What a shot meets on its way: the first thing that is not a shrub. A shrub's collision box is a wide block of mostly
+## air (measure_flora_shots.gd: 51 to 84 % of the shots it stopped met nothing drawn), so the bodies that hold only
+## shrubs carry SHOTS_PASS and a missile, the crosshair and the aim assist go through them. Walking and the lens do not.
+const SHOTS_PASS := &"shots_pass"
+static func shot_ray(space: PhysicsDirectSpaceState3D, q: PhysicsRayQueryParameters3D) -> Dictionary:
+	var hit := space.intersect_ray(q)
+	while not hit.is_empty() and hit["collider"] is Object and (hit["collider"] as Object).has_meta(SHOTS_PASS):
+		var past := q.exclude
+		past.append(hit["rid"] as RID)
+		q.exclude = past
+		hit = space.intersect_ray(q)
+	return hit
 
 
 ## WS8b: the nearest TARGET_GROUP body the segment passes through (with "node" added), or {}.
@@ -358,7 +463,8 @@ func _sweep_targets(from: Vector3, to: Vector3) -> Dictionary:
 func _lodge_on_target(sw: Dictionary) -> bool:
 	lodge_at(sw["position"] as Vector3, sw.get("normal", Vector3.UP) as Vector3, sw.get("node") as Object,
 		String(sw.get("impact_material", "flesh")), bool(sw.get("is_headshot", false)), String(sw.get("target_id", "")))
-	lodge_timer = BODY_LODGE_SEC
+	if not Throwing.ROWS.has(variant):
+		lodge_timer = BODY_LODGE_SEC
 	_notify_targets()
 	return true
 
@@ -571,6 +677,8 @@ func _ensure_visual() -> void:
 
 	if variant == "spell_bolt":
 		_visual_root = _build_spell_bolt_visual()
+	elif Throwing.ROWS.has(variant):
+		_visual_root = Throwing.flying(variant, material_tier)
 	else:
 		_visual_root = _build_arrow_visual()
 	_visual_root.name = "MeshRoot"
@@ -584,7 +692,7 @@ func _ensure_visual() -> void:
 
 func _build_arrow_visual() -> Node3D:
 	# VoxelGear's arrow (the same one the bow nocks), shifted so its tip is near z = +0.04.
-	var arrow := WeaponMeshFactory._build_nocked_arrow_node(material_tier)
+	var arrow := WeaponMeshFactory._build_nocked_arrow_node(material_tier) if variant != "bolt" else ItemModels.build_bolt(material_tier)
 	arrow.position = Vector3(0.0, 0.0, -ARROW_LEN + 0.04)
 	if variant == "fire_arrow":
 		# The ember: pitch burning round the head, and a spark behind it.

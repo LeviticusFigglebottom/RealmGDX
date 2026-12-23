@@ -686,6 +686,15 @@ func on_combat_hit(hit: Dictionary) -> void:
 	_done(dl.bandit_slain(player_slot, String(hit.get("target_id", "")), at, observers()))
 
 
+## Cut after cut at Ser Aldric outside a bout (ValleyCombatEncounters.duelist_said): Assault, and he tells the watch himself.
+func struck_aldric() -> Dictionary:
+	var dl := _deeds()
+	if dl == null:
+		return {}
+	return dl.record(player_slot, &"Assault", {"victim_key": "ser_aldric", "pos": _player_pos(), "observers": observers(), "los": _los,
+		"magnitude": 0.8, "subkind": "yard", "report_to": ValleyDeeds.WATCH_CAPTAIN_KEY})
+
+
 # ------------------------------------------------------------------ matter and magic (WS6's deeds, downstream)
 
 ## A MatterDeeds record (SIM_CONTRACT 10.1 shape: kind int, agent, targets, place: Vector3, magnitude, slot) from

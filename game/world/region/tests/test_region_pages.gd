@@ -189,13 +189,11 @@ func _run() -> void:
 				var mp := rp[q].lerp(rp[q + 1], float(k) / 8.0)
 				if not pr.has_point(mp):
 					continue
-				# Over the skirt north of Belorgard the bed climbs to Belorgard's own border ground: its rim stands 6 m
-				# over the river there, so the stream thins out at the rim's foot (PLAN_WORLD.md, known faults).
+				# Over the skirt north of Belorgard too: the river comes in at the level of Belorgard's own bed there.
 				if maxf(absf(mp.x), absf(mp.y)) < 256.0 + design.skirt and mp.y < 0.0:
 					skirt_n += 1
-					if f.water_at(mp.x, mp.y) - f.height_at(mp.x, mp.y) < 0.1:
+					if f.water_at(mp.x, mp.y) - f.height_at(mp.x, mp.y) < 0.5:
 						skirt_dry += 1
-					continue
 				mid_n += 1
 				var dep := f.water_at(mp.x, mp.y) - f.height_at(mp.x, mp.y)
 				mid_min = minf(mid_min, dep)
@@ -249,8 +247,10 @@ func _run() -> void:
 	# ---- 3 the plan
 	_ok(pad_bad == 0 and (pad_cells > 0 or quick), "hamlet pads are level (%d of %d cells off their pad's height)" % [pad_bad, pad_cells])
 	_ok(float_bad == 0 and bank_bad == 0 and wet_cells > 0 and mid_bad == 0 and mid_n > 0, "water lies in its bed: %d wet cells, %d with no ground under the water, %d standing more than 0.5 m over a dry neighbour; along the river's middle the water is %.2f m deep at least (%d of %d places dry or under 0.5 m)" % [wet_cells, float_bad, bank_bad, mid_min, mid_bad, mid_n])
-	print("     known fault: north of Belorgard the river meets Belorgard's rim; over the skirt its middle is dry at %d of %d places" % [skirt_dry, skirt_n])
+	_ok(skirt_n > 0 and skirt_dry == 0, "north of Belorgard the river runs wet to Belorgard's border: over the skirt its middle is under 0.5 m deep at %d of %d places" % [skirt_dry, skirt_n])
+	_bel_reach(design)
 	_river_and_edge(design)
+	_wall_walk(design)
 	_other_sizes(vw.landscape)
 	_pads(vw.landscape)
 	# ---- 4 streaming
@@ -361,6 +361,8 @@ func _parity(design: RegionDesign) -> void:
 	for who: Array in [[bel, [0, 7, 18, 27, 31, 36, 39, 63]], [page, [0, 24, 32, 36, 40, 7]]]:
 		var f: F = who[0]
 		var fd := {"tiles_h": f.tiles_h, "tiles_r": f.tiles_r, "tiles_m": f.tiles_m, "border": f.border, "x0": f.x0, "z0": f.z0}
+		if f is RegionPageField:
+			fd["lip"] = (f as RegionPageField).lip
 		for tile: int in who[1]:
 			var t1 := Time.get_ticks_usec()
 			var na: Array = (n.call(&"mesh_tiles", fd, tables, PackedInt32Array([tile])) as Array)[0]
@@ -511,11 +513,139 @@ func _water_check(f: RegionPageField) -> Vector3i:
 					for di in 2:
 						hi = maxi(hi, f.cell_h((li + d.x) * 2 + di, (lj + d.y) * 2 + dj))
 				if w - float(hi) * 0.25 > 0.5:
-					bank += 1
+					if not _at_falls(f, li, lj):     # a falls' lip pours over its face (landforms): meant
+						bank += 1
 	return Vector3i(floaty, bank, wet)
 
 
+## Whether water cell (li, lj) of page field f lies at a falls' lip (within the river's half width and 8 m of it),
+## where the water stands over the gorge's dry bank by design (RegionDesign.falls, docs/cloud/l/LANDFORMS.md).
+func _at_falls(f: RegionPageField, li: int, lj: int) -> bool:
+	var p := Vector2(float(f.page.x) * RegionGrid.PAGE_M - RegionGrid.HALF + li * 0.5 + 0.25,
+		float(f.page.y) * RegionGrid.PAGE_M - RegionGrid.HALF + lj * 0.5 + 0.25)
+	for fa: Dictionary in rg.design.falls:
+		if p.distance_to(fa["pos"]) <= float(fa["half_width"]) + 8.0:
+			return true
+	return false
+
+
 # ------------------------------------------------------------------ 3 the plan
+
+## The river through Belorgard's own upper channel (RegionDesign.bel_reach): it enters at the level the region brings
+## it to the border, only falls, covers the middle of the bed all the way, and ends where Belorgard's own water
+## begins. Belorgard's cells are read here, and the digest check above says none changed.
+func _bel_reach(design: RegionDesign) -> void:
+	var r := design.bel_reach
+	if r.is_empty():
+		_ok(design._up_base == VoxelOverworld.UPPER_WATER_Y, "Belorgard has no dry upper reach: the river comes in at its own upper level")
+		return
+	var sx: PackedFloat64Array = r["x"]
+	var sz: PackedFloat64Array = r["z"]
+	var lv: PackedFloat64Array = r["level"]
+	var rises := 0
+	var shallow := 0
+	var dry := 0
+	var least := INF
+	for k in sx.size():
+		if k > 0 and lv[k] > lv[k - 1] + 0.0001:
+			rises += 1
+		var dep := lv[k] - bel.height_at(sx[k], sz[k])
+		least = minf(least, dep)
+		if dep < 0.5:
+			shallow += 1
+		if Water.reach_top(design, bel, int(floor((sx[k] - bel.x0) * 2.0)), int(floor((sz[k] - bel.z0) * 2.0))) < -999.0:
+			dry += 1
+	# Just outside the border, in the middle of the river, the page's water is at the reach's top level.
+	var o := PackedFloat64Array()
+	o.resize(D.O_N)
+	var out_x := sx[0] + (sx[0] - sx[1]) * 4.0
+	var out_z := sz[0] + (sz[0] - sz[1]) * 4.0
+	var outside := design.water_at(out_x, out_z)
+	var foot := lv[lv.size() - 1] - VoxelOverworld.UPPER_WATER_Y
+	var arrays := Water.reach(design, bel)
+	var verts := (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() if not arrays.is_empty() else 0
+	_ok(rises == 0 and shallow == 0 and dry == 0 and absf(outside - float(r["top"])) < 0.001 and foot > 0.0 and verts > 0,
+		"the river runs on through Belorgard's upper channel: %d stations from %.2f m at the border (the page's water there %.2f m) down to %.2f m, %.2f m over Belorgard's own water at the lip; %d rises, %d of them under 0.5 m deep (least %.2f m), %d dry; %d vertices" % [sx.size(), float(r["top"]), outside, lv[lv.size() - 1], foot, rises, shallow, least, dry, verts])
+
+
+## Walks to the unseen wall. The design's ground on a 2 m grid out to the wall; a place is too steep to walk where
+## its slope over 4 m is more than 0.42 (where the field cuts 1 m terraces: the measure of its `d_slope`). From
+## Belorgard, over every place that is not too steep, to wherever that leads: the wall may be reached only inside a
+## pass or a gorge (RegionDesign.pass_at), where a road or the river leaves and the wall alone ends the way.
+func _wall_walk(design: RegionDesign) -> void:
+	var lim := design.half + D.WALL_M
+	var c := 2.0
+	var n := int(lim * 2.0 / c)
+	var xs := PackedFloat64Array()
+	var zs := PackedFloat64Array()
+	var at := PackedInt32Array()
+	for j in range(-2, n + 2):
+		var z := -lim + (float(j) + 0.5) * c
+		for i in range(-2, n + 2):
+			var x := -lim + (float(i) + 0.5) * c
+			if maxf(absf(x), absf(z)) > 258.0:
+				xs.append(x)
+				zs.append(z)
+				at.append((j + 2) * (n + 4) + i + 2)
+	var hs := design.design_heights(xs, zs)
+	var w := n + 4
+	var h := PackedFloat32Array()
+	h.resize(w * w)
+	for k in at.size():
+		h[at[k]] = hs[k]
+	var open := PackedByteArray()          # 1: can be walked, 2: reached
+	open.resize(w * w)
+	for j in range(2, n + 2):
+		for i in range(2, n + 2):
+			var k := j * w + i
+			var x := -lim + (float(i - 2) + 0.5) * c
+			var z := -lim + (float(j - 2) + 0.5) * c
+			if maxf(absf(x), absf(z)) < 262.0:
+				open[k] = 1                    # Belorgard and its border: its own ground
+				continue
+			var gx := (h[k + 1] - h[k - 1]) / (2.0 * c)
+			var gz := (h[k + w] - h[k - w]) / (2.0 * c)
+			if gx * gx + gz * gz <= 0.42 * 0.42:
+				open[k] = 1
+	var queue := PackedInt32Array([(n / 2 + 2) * w + n / 2 + 2])
+	open[queue[0]] = 2
+	var head := 0
+	while head < queue.size():
+		var k := queue[head]
+		head += 1
+		for d: int in [1, -1, w, -w]:
+			if open[k + d] == 1:
+				open[k + d] = 2
+				queue.append(k + d)
+	var in_pass := 0
+	var leaks := 0
+	var first_leak := Vector2.ZERO
+	var by_gap := {}
+	for j in range(2, n + 2):
+		for i in range(2, n + 2):
+			if open[j * w + i] != 2 or (i > 2 and i < n + 1 and j > 2 and j < n + 1):
+				continue
+			var x := -lim + (float(i - 2) + 0.5) * c
+			var z := -lim + (float(j - 2) + 0.5) * c
+			if design.pass_at(x, z) > 0.0:
+				in_pass += 1
+				var best := -1
+				var bd := INF
+				for g in range(0, design._gaps.size(), 7):
+					var dd := Vector2(x, z).distance_to(Vector2(design._gaps[g], design._gaps[g + 1]))
+					if dd < bd:
+						bd = dd
+						best = g / 7
+				by_gap[best] = int(by_gap.get(best, 0)) + 1
+			else:
+				leaks += 1
+				if leaks == 1:
+					first_leak = Vector2(x, z)
+	var widths: Array[String] = []
+	for g: int in by_gap:
+		widths.append("%d m at the gap from (%.0f, %.0f)" % [int(by_gap[g]) * 2, design._gaps[g * 7], design._gaps[g * 7 + 1]])
+	_ok(leaks == 0 and in_pass > 0, "the unseen wall is reached on foot only inside a pass or gorge: of %d places walked to from Belorgard (2 m grid, %d of them the wall's own line), %d m of the wall lie outside every pass and gorge (the first at %s); inside them: %s" % [queue.size(), in_pass + leaks, leaks * 2, first_leak, ", ".join(widths)])
+
 
 func _river_and_edge(design: RegionDesign) -> void:
 	# The river's level along its course (north to south is downstream), every 2 m.
@@ -541,15 +671,23 @@ func _river_and_edge(design: RegionDesign) -> void:
 			top = maxf(top, w)
 			bottom = minf(bottom, w)
 	_ok(rises == 0 and steps > 4, "the river never rises going downstream: from %.2f m down to %.2f m in %d steps (%d rises)" % [top, bottom, steps, rises])
-	# The bounds: all round, somewhere between 80 m inside them and the unseen wall the ground climbs too steeply to
-	# walk (0.42 over 12 m: 1 m terraces), except in a pass or the river's gorge, which the wall alone closes; and it
-	# climbs as a slope, never as one wall of blocks.
+	# The bounds: all round, somewhere between the mountains' foot and the unseen wall the ground climbs too steeply to
+	# walk (0.42 over 12 m: 1 m terraces), except in a pass, the river's gorge or a blind side valley, which the wall
+	# alone closes; and it climbs as a slope, never as one wall of blocks. The foot is where the design's rise begins on
+	# the way out: by the bounds, or up to FOOT_MAX_M inside them where a shoulder stands (the plan's own slopes inside
+	# the foot do not count).
 	var half := design.half
 	var open_ways := 0
 	var n := 0
 	var in_gap := 0
 	var worst_step := 0.0
 	var climb_sum := 0.0
+	var foot_in := 0.0
+	var foot_sum := 0.0
+	var foot_n := 0
+	var o := PackedFloat64Array()
+	o.resize(D.O_N)
+	var from := -int(D.FOOT_MAX_M + 112.0)
 	for side in 4:
 		for k in range(-int(half) + 8, int(half), 16):
 			var dir := [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)][side] as Vector2
@@ -563,17 +701,27 @@ func _river_and_edge(design: RegionDesign) -> void:
 				continue
 			n += 1
 			var hs: Array[float] = []
-			for d in range(-80, int(D.WALL_M) + 13, 2):
+			var foot := -1
+			for d in range(from, int(D.WALL_M) + 13, 2):
 				var q := base + dir * float(d)
 				hs.append(design.sample_height(q.x, q.y))
+				if foot < 0:
+					design.node(q.x, q.y, o)
+					if o[D.O_RISE] > 0.0:
+						foot = hs.size() - 1
+						if absi(k) <= int(half) - 420:        # clear of the corners, where the ray runs along the next side's rise
+							foot_in = maxf(foot_in, -float(d))
+							foot_sum += -float(d)
+							foot_n += 1
+			foot = maxi(foot - 6, 0) if foot >= 0 else hs.size()
 			var steep := 0.0
-			for q in hs.size() - 6:
+			for q in range(foot, hs.size() - 6):
 				steep = maxf(steep, (hs[q + 6] - hs[q]) / 12.0)
 				worst_step = maxf(worst_step, absf(hs[q + 1] - hs[q]))
 			if steep < 0.42:
 				open_ways += 1
-			climb_sum += hs[hs.size() - 7] - hs[0]
-	_ok(open_ways * 25 <= n and worst_step < 6.0 and in_gap > 0, "the bounds are closed by a rise: at %d of %d places round them (%d more lie in a pass or gorge) the ground never gets too steep to walk before the unseen wall; mean climb to the wall %.0f m; steepest 2 m climbs %.1f m (a slope, not a wall of blocks)" % [open_ways, n, in_gap, climb_sum / float(maxi(n, 1)), worst_step])
+			climb_sum += hs[hs.size() - 7] - hs[mini(foot, hs.size() - 7)]
+	_ok(open_ways * 25 <= n and worst_step < 6.0 and in_gap > 0, "the bounds are closed by a rise: at %d of %d places round them (%d more lie in a pass, gorge or side valley) the ground never gets too steep to walk between the mountains' foot and the unseen wall; away from the corners the foot stands %.0f m inside the bounds on average and up to %.0f m; mean climb from the foot to the wall %.0f m; steepest 2 m climbs %.1f m (a slope, not a wall of blocks)" % [open_ways, n, in_gap, foot_sum / float(maxi(foot_n, 1)), foot_in, climb_sum / float(maxi(n, 1)), worst_step])
 	# Each highroad that leaves the valley climbs a pass: its bed rises past the bounds and stays rideable.
 	var passes := 0
 	var steep := 0.0

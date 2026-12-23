@@ -37,6 +37,14 @@ const JUMP_V := 3.6           # m/s: about 0.65 m (10 voxels)
 const MAX_FALL := 15.0        # m/s terminal fall speed: 0.25 m a 60 Hz tick, under the capsule radius (fall-through fix)
 const MAX_STEP := 4           # voxels climbed without jumping (smoothly)
 const AIR_STEP := 8           # voxels mantled when in the air against a ledge
+const LEAP_OVER := 1.0        # m: a jump from the water takes him onto an edge so high over it,
+const LEAP_UP := 3.2          # and so high over his feet (from the bed, or afloat)
+const LEAP_FAR: Array[float] = [0.45, 0.8]      # m ahead of him where there must be room to stand
+const LEAP_TURN: Array[float] = [0.0, 0.6, -0.6]     # rad: past goods that stand on the edge right before him
+const LEAP_SPEED := 2.2       # m/s towards it
+const LEAP_S := 2.2           # s at most
+const LEAP_BACK: Array[float] = [0.0, 0.35, 0.7, 1.1, 1.5]     # m he goes back first, from under a landing's lip
+const SCRAMBLE := 1.6         # m/s up a bank under water that is too steep to walk
 const WALK := 2.8
 const SPRINT := 5.0
 const CROUCH := 1.3
@@ -97,12 +105,21 @@ var face_yaw := 0.0           # the yaw the body turns toward (forward = +z rota
 var turn_rate := 12.0         # rad/s
 var aim_pitch := 0.0
 var sitting := &""
-var carrier: Node = null      # lane prod-mount: a mount carrying this body (HorseBody): it places the body, _move steps aside
+var carrier: Node = null:     # lane prod-mount: a mount carrying this body (HorseBody): it places the body, _move steps aside
+	set(v):
+		carrier = v
+		if v == null and saddle != null:
+			saddle.drop()
+			saddle = null
+var saddle: SaddleFight = null   # astride and allowed to fight there (whoever holds the rules sets it: ValleySaddle); null: a rider only rides
 ## Directional style against several: the side of the guard is asked for only by the one he is fighting (the locked target, else
 ## whoever struck at him first, until that one has left him alone for RIVAL_S). A raised guard meets the others' blows from in
 ## front whatever its side, for the assisted block's stamina: one weapon cannot stand on two sides at once.
 const RIVAL_S := 2.5
 const RIVAL_NEAR_M := 0.8
+## The host says whether this press throws what is in his hand (LivingValley: nobody is near enough to strike). Unset: never.
+var throw_judge: Callable = Callable()
+var throwing := -1              # the swing_id of the throw in hand; -1 none
 var rival_at := Vector3.INF     # where the locked target stands (PlayerController, every tick); not finite = nobody is locked
 var _rival_seen := ""
 var _rival_clock := -INF
@@ -112,6 +129,13 @@ var swim_vertical := 0.0      # -1 dive .. +1 surface (set via &"swim" command)
 var swim_controller: SwimController = null   # optional SwimController keyed by player_slot (no singleton)
 var is_swimming := false
 var in_water := false
+var leap_out := true          # (a test plants false: the jump from the water as it was, which the water's drag eats)
+var _leap_left := 0.0         # s left of a jump out of the water; its way and the edge's height
+var _leap_wait := 0.0
+var _leap_dir := Vector3.ZERO
+var _leap_top := 0.0
+var _leap_back := 0.0
+var _leap_from := Vector3.ZERO
 
 # ---- state ----
 var crouched := false
@@ -280,6 +304,7 @@ func set_swim_controller(sc: SwimController) -> void:
 	if sc == null:
 		is_swimming = false
 		in_water = false
+		_leap_left = 0.0
 		swim_vertical = 0.0
 		floor_snap_length = FLOOR_SNAP_LEN
 
@@ -333,6 +358,8 @@ func execute(cmd: GameCommand) -> void:
 		&"look":
 			face_yaw = float(a.get("yaw", face_yaw))
 			aim_pitch = clampf(float(a.get("pitch", aim_pitch)), -1.5, 1.5)
+			if saddle != null:
+				saddle.look(face_yaw, aim_pitch)      # (the horse says where he faces; this is where he looks)
 			if a.has("rate"):
 				turn_rate = float(a.rate)
 		&"jump":
@@ -387,6 +414,13 @@ func command(op: StringName, args := {}) -> void:
 func _press_attack(d: StringName) -> void:
 	if is_down() or yielded or sitting != &"" or _stance_switch > 0.0 or vitals.is_winded():
 		return
+	var throws := throw_judge.is_valid() and Throwing.model(weapon) != "" and bool(throw_judge.call())
+	if throws:
+		d = &"overhead"
+	elif saddle != null:
+		if saddle.press():
+			return                             # the couched lance is braced
+		d = saddle.pick_dir(d)
 	_auto_swing = d == &"auto"
 	if _auto_swing:
 		var chain := CombatData.simple_chain(_chain_family())
@@ -403,6 +437,8 @@ func _press_attack(d: StringName) -> void:
 			noise.emit(&"winded", global_position)
 			return
 	if fsm.begin_attack(d, true):
+		throwing = fsm.swing_id if throws else -1
+		fsm.patient = throws
 		vitals.spend(cost * float(skill_mods.get("stamina_mult", 1.0)))
 		_last_attack_clock = _clock
 	elif fsm.state in [ActionFSM.State.RECOVER, ActionFSM.State.ACTIVE]:
@@ -412,13 +448,16 @@ func _press_attack(d: StringName) -> void:
 ## Whose chain of simple blows the weapon in hand follows: a spear leads with the thrust (movesets.json, polearm), in
 ## both views; its timing, cost and reach stay those of the family it is armed as.
 func _chain_family() -> StringName:
-	if weapon != null and is_instance_valid(weapon) and (String(weapon.get_meta(&"archetype", "")) == "ash_spear" or GearHolds.model(weapon) == "javelin"):
+	if weapon != null and is_instance_valid(weapon) and (String(weapon.get_meta(&"archetype", "")) == "ash_spear" or GearHolds.model(weapon) in ["javelin", "rapier", "stiletto"]):
 		return &"polearm"
 	return family
 
 
 func _set_block(on: bool, d: StringName) -> void:
 	if is_down() or yielded:
+		return
+	if on and saddle != null and not saddle.has_board():
+		saddle.refused.emit(&"no_shield")    # with one hand on the reins only a shield guards
 		return
 	if on and fsm.state == ActionFSM.State.WINDUP and input_style == &"directional":
 		vitals.spend(6.0)                # feint: RMB during windup (+6 stamina)
@@ -441,7 +480,7 @@ func _set_stance(s: StringName, instant := false) -> void:
 
 
 func _shove() -> void:
-	if is_down() or yielded or vitals.is_winded():
+	if is_down() or yielded or vitals.is_winded() or saddle != null:
 		return
 	if fsm.shove():
 		vitals.spend(float(CombatData.shove().get("stamina", 14.0)))
@@ -449,7 +488,7 @@ func _shove() -> void:
 
 ## Start a dodge toward a world direction (defaults to backwards).
 func dodge(dir: Vector3) -> bool:
-	if is_down() or yielded or vitals.is_winded():
+	if is_down() or yielded or vitals.is_winded() or saddle != null:
 		return false
 	var dodge_cost := float(CombatData.dodge().get("stamina", 18.0)) * float(CombatRules.stance_mods(stance).dodge_stamina)
 	if not fsm.tuning.is_empty():
@@ -484,6 +523,8 @@ func tick(dt: float) -> void:
 	_riposte = maxf(0.0, _riposte - dt)
 	if fsm.state == ActionFSM.State.BLOCK:
 		_block_t += dt
+	if saddle != null:
+		saddle.tick(dt)
 	# Simple style: a held auto swing turns into the family's heavy direction.
 	if _auto_swing and fsm.state == ActionFSM.State.WINDUP and fsm.charging and fsm.hold >= ActionFSM.HOLD_T:
 		fsm.retarget(CombatData.simple_heavy(_chain_family()))
@@ -515,6 +556,7 @@ func tick(dt: float) -> void:
 func _move(dt: float) -> void:
 	if carrier != null and is_instance_valid(carrier):
 		carrier.call(&"carry", self, dt)      # lane prod-mount: in the saddle the horse moves the body
+		knock = Vector3.ZERO                   # (a blow does not push him about up there, nor all at once when he gets down)
 		return
 	var on_floor := is_on_floor()
 	_crouch(want_crouch and not is_down() and not is_swimming)
@@ -591,7 +633,15 @@ func _move(dt: float) -> void:
 		swim_info = swim_controller.step_actor(slot_key, self, want, swim_vertical, want_jump, dt)
 	in_water = bool(swim_info.get("in_water", false))
 	is_swimming = bool(swim_info.get("swimming", false))
-	if is_swimming:
+	if _leap(md, want_jump or swim_vertical > 0.5, float(swim_info.get("water_y", -INF)), dt):
+		is_swimming = false                   # in the air above all: the jump's pose, and the water does not brake it
+		floor_snap_length = 0.0
+		coyote_t = 0.0
+		jump_buffer_t = 0.0
+		_jumped_this_air = true
+		_peak_fall_speed = 0.0
+	elif is_swimming:
+		_scramble(md, want_jump or swim_vertical > 0.5)
 		floor_snap_length = 0.0
 		coyote_t = 0.0
 		jump_buffer_t = 0.0
@@ -632,7 +682,7 @@ func _move(dt: float) -> void:
 		# Water exit assist: step cleanly onto a low bank when swimming into shore.
 		if is_on_wall() and bool(swim_info.get("near_surface", false)):
 			_step_up(before, want, dt, true)
-	else:
+	elif not leaping():
 		# A 1-tick riser-corner graze while walking on a stair (never jumped, floor right under centre)
 		# stays a ground step rather than a mid-air mantle.
 		var grounded_step := was_floor or (not _jumped_this_air and coyote_t >= COYOTE_TIME - dt * 1.5 and absf(vy_before) < 0.25 and _floor_under_centre())
@@ -723,6 +773,91 @@ func _fall_guard(before: Vector3) -> void:
 	velocity.y = 0.0
 	fall_guards += 1
 	apply_floor_snap()
+
+
+## Out of the water with the ordinary jump: with the stick at an edge he cannot walk up, and jump pressed or held, it carries until
+## his feet are over the edge, never faster than JUMP_V. True while it lasts.
+func _leap(dir: Vector3, asked: bool, water_y: float, dt: float) -> bool:
+	if _leap_left <= 0.0:
+		_leap_wait = maxf(0.0, _leap_wait - dt)
+		if not leap_out or not asked or not in_water or _leap_wait > 0.0 or dir == Vector3.ZERO or crouched or yielded or is_down() or sitting != &"":
+			return false
+		_leap_wait = 0.1                      # (held, he looks for an edge ten times a second)
+		for turn in LEAP_TURN:
+			_leap_dir = dir.rotated(Vector3.UP, turn)
+			_leap_top = _edge_over(_leap_dir, water_y)
+			if _leap_top != INF:
+				break
+		if _leap_top == INF:
+			return false
+		_leap_left = LEAP_S
+		_leap_from = global_position
+		noise.emit(&"jump", global_position)
+	_leap_left -= dt
+	if _leap_left <= 0.0 or is_down() or (is_on_floor() and global_position.y > _leap_top - 2.0 * S):
+		_leap_left = 0.0
+		return false
+	var up := _leap_top + 1.5 * S - global_position.y
+	if _leap_back > 0.0 and up > 0.1:         # out from under the lip, then up before it, then over it
+		var gone := (_leap_from - global_position).dot(_leap_dir)
+		velocity = _leap_dir * (-LEAP_SPEED if gone < _leap_back - 0.02 else 0.0) + Vector3.UP * (JUMP_V if gone > _leap_back - 0.05 else 0.0)
+		return true
+	velocity.y = minf(JUMP_V, sqrt(2.0 * GRAVITY * up)) if up > 0.0 else maxf(velocity.y, -MAX_FALL) - GRAVITY * dt
+	velocity.x = _leap_dir.x * LEAP_SPEED
+	velocity.z = _leap_dir.z * LEAP_SPEED
+	return true
+
+
+## Under water a bank is no wall. One he could walk on land he walks (in plate his weight drove him into it, and 45 degrees held him
+## fast); a steeper one, up to about 78 degrees, he goes up with hands and feet while jump is held, until a jump takes him out or it lies dry.
+func _scramble(dir: Vector3, asked: bool) -> void:
+	if not leap_out or not (asked or is_on_floor()) or not in_water or dir == Vector3.ZERO or crouched or yielded or is_down() or sitting != &"":
+		return
+	var kc := KinematicCollision3D.new()
+	if test_move(global_transform.translated(Vector3.UP * 1.5 * S), dir * 0.2, kc):      # (not the bed he stands on)
+		var n := kc.get_normal()
+		var along := dir - n * n.dot(dir)
+		if n.y > (0.2 if asked else cos(deg_to_rad(SLOPE_MAX_ANGLE_DEG))) and along.y > 0.0:
+			velocity = along.normalized() * SCRAMBLE
+
+
+func leaping() -> bool:
+	return _leap_left > 0.0
+
+
+## The height of the lowest floor he can stand on just beyond what stops him, or INF: nothing stops him, nothing within reach, no room.
+## Under a landing's lip it is looked for from a little further back (_leap_back).
+func _edge_over(dir: Vector3, water_y: float) -> float:
+	var kc := KinematicCollision3D.new()
+	var steep := cos(deg_to_rad(SLOPE_MAX_ANGLE_DEG))
+	var here := global_transform
+	var step := Vector3.UP * (MAX_STEP * S)
+	var foot := here if test_move(here, step) else here.translated(step)       # (what he can step up needs no jump)
+	if not test_move(foot, dir * LEAP_FAR[-1], kc) or kc.get_normal().y > steep:
+		return INF
+	var reach := minf(LEAP_UP, water_y + LEAP_OVER - here.origin.y) + S
+	if reach < S:
+		return INF
+	for back in LEAP_BACK:
+		if back > 0.0 and test_move(here, -dir * back):
+			break
+		var from := here.translated(-dir * back)
+		var most := reach
+		if test_move(from, Vector3.UP * most, kc):
+			most = kc.get_travel().y              # a deck over his head
+		for h in range(MAX_STEP, int(most / S) + 1):
+			for far in LEAP_FAR:
+				var up := from.translated(Vector3.UP * (h * S))
+				if test_move(up, dir * far):
+					break
+				up.origin += dir * far
+				if not test_move(up, Vector3.DOWN * (h * S), kc) or kc.get_normal().y < steep:
+					continue
+				var top := up.origin.y + kc.get_travel().y
+				if top > water_y - 0.3 and top > here.origin.y + 2.0 * S:
+					_leap_back = back
+					return top
+	return INF
 
 
 ## Up a 1..MAX_STEP voxel ledge without jumping: if we were stopped by a wall while trying to move, try
@@ -914,6 +1049,8 @@ func _animate(dt: float) -> void:
 	anim.crouch = crouched
 	anim.sit = sitting
 	anim.ride = is_riding()
+	anim.saddle = saddle
+	anim.throwing = Throwing.row(Throwing.model(weapon)).get("pose", &"") if throwing == fsm.swing_id and fsm.is_attack() else &""
 	anim.yaw_rate = _yaw_rate if is_on_floor() else 0.0
 	anim.aim_pitch = aim_pitch
 	anim.move_bank_rad = move_bank_rad
@@ -956,12 +1093,13 @@ func is_riding() -> bool:
 
 ## Plays getting on or off a mount (RigAnimator.begin_mount) after the host has already moved the body: the hips
 ## start from `hips_world` (where they stood beside her, or sat in the saddle) and travel to their new place.
-func begin_mount_clip(kind: StringName, hips_world: Vector3) -> void:
+## `looked`: the way he faced (a body's yaw) until now; he turns with the clip, not in one frame.
+func begin_mount_clip(kind: StringName, hips_world: Vector3, looked := NAN) -> void:
 	if rig == null or anim == null:
 		return
 	var hips := rig.bones[&"hips"] as Node3D
 	var from: Vector3 = (hips.get_parent() as Node3D).global_transform.affine_inverse() * hips_world - (rig.rest[&"hips"] as Vector3)
-	anim.begin_mount(kind, from)
+	anim.begin_mount(kind, from, wrapf(looked - global_rotation.y, -PI, PI) if is_finite(looked) else 0.0)
 	# The body is at its new place already: its pose with it, or one frame shows the old pose there (lane prod-motion).
 	_animate(0.0)
 	rig._tick_posed = -1
@@ -979,6 +1117,7 @@ func _pose(pose: Dictionary) -> void:
 	anim.shooter = StringName(GearHolds.model(weapon)) if weapon != null and GearHolds.model(weapon) in ["crossbow", "sling"] else &""
 	rig.fists = anim.weapon_stance == &"fists" and maxf(anim.ready_w, maxf(anim.block_w, anim.attack_w)) > 0.5
 	rig.slide_l = anim.slide_l
+	rig.haft_out = saddle.haft_out() if saddle != null else 0.0
 	rig.set_pose(pose)
 	rig.set_thrust_grip(anim.thrust_grip)   # the weapons lane's hand side of the thrust grip (VoxelGear.grip_frame)
 	_face_turn()
@@ -998,7 +1137,7 @@ const FACE_TURN_S := 0.3
 func _face_turn() -> void:
 	if anim != null and anim.shooter == &"sling" and weapon != null:
 		# The cords hang from the hand at rest and stream round it as it is whirled: they turn, the hand does not.
-		GearHolds.stream(weapon, global_basis.orthonormalized(), anim.sling_out(), anim.t * TAU * RigAnimator.SLING_TURNS)
+		GearHolds.stream(weapon, global_basis.orthonormalized(), anim.sling_out(), anim.whirl)
 		return
 	if weapon == null or not GearHolds.rolls(weapon):
 		return
@@ -1612,6 +1751,27 @@ func stagger_for(t: float) -> void:
 	fsm.stagger(t)
 
 
+## The row (shields.json) of the shield on his arm, {} with none: what a raised guard meets the blow with.
+func arm_shield() -> Dictionary:
+	var off: Node3D = rig.held(&"weapon_l") if rig != null else null
+	if off == null or String(off.get_meta(&"shield_kind", "")) == "":
+		return {}
+	if off.get_parent() == rig.sockets.get(&"shield_back") or off.get_parent() == rig.sockets.get(&"buckler_belt"):
+		return {}                          # slung (a bow or a staff in hand)
+	return WeaponLoadoutController.get_shield_entry(String(off.get_meta(&"shield_id",
+		WeaponLoadoutController.SHIELD_KIND_DEFAULT_ID.get(String(off.get_meta(&"shield_kind")), "shd.heater"))))
+
+
+## What his raised guard catches a blow on: the shield, else the weapon in his hand by its own row; {} lets the family stand
+## for it.
+func caught_on() -> Dictionary:
+	var sh := arm_shield()
+	if not sh.is_empty() or weapon == null or not is_instance_valid(weapon):
+		return sh
+	var id := String(weapon.get_meta(&"weapon_id", WeaponLoadoutController.ARCHETYPE_DEFAULT_WEAPON_ID.get(String(weapon.get_meta(&"archetype", "")), "")))
+	return CombatData.weapon(id) if id != "" else {}
+
+
 ## Resolves a blow against this actor. Returns &"hit", &"blocked", &"guard_break", &"parried", &"dodged",
 ## &"downed", &"killed", or &"dead" (already down).
 func receive_hit(info: Dictionary) -> StringName:
@@ -1627,7 +1787,8 @@ func receive_hit(info: Dictionary) -> StringName:
 	var push: Vector3 = info.push
 	push = push.normalized() if push.length() > 0.001 else -global_transform.basis.z
 	var to_attacker := -push
-	var front := global_transform.basis.z.dot(to_attacker) > FRONT_ARC_COS
+	var faces := global_transform.basis.z if saddle == null else global_transform.basis.z.rotated(Vector3.UP, saddle.twist)   # a rider guards where he has turned to
+	var front := faces.dot(to_attacker) > FRONT_ARC_COS
 	var attacker: RigActor = info.get("attacker")
 	var flags := CombatDeeds.FLAG_DISHONOUR if yielded else 0
 	if armour_turn.is_valid():
@@ -1657,7 +1818,7 @@ func receive_hit(info: Dictionary) -> StringName:
 				emit_anim_event(&"block_impact", {result = &"parried", point = info.get("point", global_position), heavy = info.heavy})
 				hit_taken.emit(info)
 				return &"parried"
-			var bc := CombatRules.block_cost(float(info.damage), family, stance, mode)
+			var bc := CombatRules.block_cost(float(info.damage), family, stance, mode, caught_on())
 			if info.get("guard_break", false) or vitals.is_winded() or float(bc.cost) > vitals.stamina:
 				vitals.spend(float(bc.cost))
 				fsm.stagger(float((CombatData.vitals().get("guard", {}).get("guard_break", {}) as Dictionary).get("time", 0.9)))
@@ -1893,6 +2054,7 @@ func revive(at: Vector3, yaw: float) -> void:
 	swim_vertical = 0.0
 	is_swimming = false
 	in_water = false
+	_leap_left = 0.0
 	sprint_ramp = 0.0
 	sprint_blend = 0.0
 	coyote_t = 0.0

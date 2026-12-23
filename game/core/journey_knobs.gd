@@ -23,7 +23,7 @@ const META := &"journey_overrides"
 ## RigActor.config keys taken from the journey. combat.permadeath is not one of them: the save policy (ironman) is
 ## live, but the valley has no death screen yet, so a killed player would be stranded (README "What remains").
 const COMBAT_KEYS: Array[String] = ["combat.difficulty", "combat.hit_stop", "combat.directional_assist", "combat.defeat_outcomes",
-	"combat.wounds", "combat.npc_mercy", "combat.friendly_fire"]
+	"combat.wounds", "combat.npc_mercy", "combat.friendly_fire", "combat.helmet_vision"]
 
 ## Player-scope knobs offered by New Journey and the per-slot client pref each one sets (ClientPrefsStore.from_dict).
 ## camera.default is the view the journey begins in: set (the player changed the row) it becomes the slot's Settings >
@@ -79,26 +79,104 @@ const DIRECTOR_KEYS := {
 	"quests.complication_rate": "complication_rate",
 }
 
+## Rules whose reader starts from another value than the schema's default: a world that leaves them alone says them
+## outright. politics.plot_rate: the menu shows "high" (The Old Empire: will it hold?), NotablesV2Sim starts at medium.
+const SAID_OUTRIGHT: Array[String] = ["politics.plot_rate"]
+
 static var _schema_cache: Dictionary = {}
+static var _preset_cache: Dictionary = {}
 
 
 ## The journey's validated world overrides held by `holder`: a ValleySession (its GameSession's config_overrides), a
 ## GameSession, or any object with a `session` that is one of those. {} when there are none.
 static func overrides_of(holder: Object) -> Dictionary:
-	if holder == null or not is_instance_valid(holder):
+	if not is_instance_valid(holder):
 		return {}
 	var ov: Variant = holder.get(&"config_overrides")
 	if ov is Dictionary:
 		return ov as Dictionary
 	var gs: Variant = holder.get(&"game_session")
-	if gs is Object and gs != null:
+	if gs is Object and is_instance_valid(gs):
 		var gov: Variant = (gs as Object).get(&"config_overrides")
 		if gov is Dictionary:
 			return gov as Dictionary
 	var sess: Variant = holder.get(&"session")
-	if sess is Object and sess != null and sess != holder:
+	if sess is Object and is_instance_valid(sess) and (sess as Object).get_instance_id() != holder.get_instance_id():
 		return overrides_of(sess as Object)
 	return {}
+
+
+## The rules the chosen world itself brings (data/config/presets/<preset>.json with what it inherits, root first),
+## typed by the schema. The menu hands on only the rows the player changed, so without this the walked country read the
+## schema's defaults in every preset (cloud PR: Dark Age's monsters, magic, cults and roads were The Old Empire's).
+## {} for The Old Empire (the defaults are that world) and for a preset that is not there.
+static func preset_rules(preset: String) -> Dictionary:
+	if _preset_cache.has(preset):
+		return (_preset_cache[preset] as Dictionary).duplicate(true)
+	var chain: Array[Dictionary] = []
+	var seen := {}
+	var cur := preset
+	while cur != "" and cur.is_valid_filename() and not seen.has(cur) and chain.size() < 4:
+		seen[cur] = true
+		var doc: Variant = _DataRoot.load_json("config/presets/%s.json" % cur)
+		if not (doc is Dictionary):
+			break
+		chain.append(doc as Dictionary)
+		var up: Variant = (doc as Dictionary).get("inherits")
+		cur = String(up) if up is String else ""
+	var defs := _knob_defs()
+	var out := {}
+	for i in range(chain.size() - 1, -1, -1):
+		var ov: Variant = chain[i].get("overrides", {})
+		if ov is Dictionary:
+			for k: Variant in ov as Dictionary:
+				out[String(k)] = _typed(String((defs.get(String(k), {}) as Dictionary).get("type", "")), (ov as Dictionary)[k])
+	_preset_cache[preset] = out
+	return out.duplicate(true)
+
+
+## The whole rules of a journey: the chosen world's own, with the player's changed rows (`own`) over them. This is what
+## GameSession.config_overrides holds, so every live reader sees the world that was picked.
+static func world_rules(preset: String, own: Dictionary) -> Dictionary:
+	var out := preset_rules(preset)
+	for k: String in SAID_OUTRIGHT:
+		if not out.has(k) and (_knob_defs().get(k, {}) as Dictionary).has("default"):
+			out[k] = _knob_defs()[k]["default"]
+	for k: Variant in own:
+		out[k] = own[k]
+	return out
+
+
+## The rows of `ov` the player changed himself: a trip carries the whole rules (journey_state), and what the chosen world
+## brings anyway is not kept as the player's own.
+static func own_rows(preset: String, ov: Dictionary) -> Dictionary:
+	var base := world_rules(preset, {})
+	var out := {}
+	for k: Variant in ov:
+		if not (base.has(k) and RealmRng.canonical_json(base[k]) == RealmRng.canonical_json(ov[k])):
+			out[k] = ov[k]
+	return out
+
+
+## `next` with the schema's default for every rule `before` set and `next` leaves alone, so that models which keep the
+## last value they were given (apply_knobs) go back to it when another journey is loaded into the same session.
+static func with_resets(next: Dictionary, before: Dictionary) -> Dictionary:
+	var out := next.duplicate(true)
+	var defs := _knob_defs()
+	for k: Variant in before:
+		if not out.has(k) and (defs.get(String(k), {}) as Dictionary).has("default"):
+			var kd: Dictionary = defs[String(k)]
+			out[k] = _typed(String(kd.get("type", "")), kd["default"])
+	return out
+
+
+## JSON numbers are floats; whole-number rules are read as ints everywhere else.
+static func _typed(ktype: String, v: Variant) -> Variant:
+	if ktype == "int" and v is float:
+		return int(v)
+	if ktype == "int_range" and v is Array:
+		return (v as Array).map(func(x: Variant) -> int: return int(x))
+	return v.duplicate(true) if (v is Dictionary or v is Array) else v
 
 
 ## The overrides of the world scene `n` lives in: the nearest ancestor (or `n`) carrying META, or a `session`.

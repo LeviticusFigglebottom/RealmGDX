@@ -429,6 +429,11 @@ class _B extends RefCounted:
 			rooms[id]["clear"] = 0 if f.is_empty() else DungeonSpace.need_radius(int(f.n), bool(f.boss)) + 6
 		edges = (L.edges as Array).duplicate()
 		edges.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a.id) < String(b.id))
+		for v: Dictionary in L.get("views", []):              # the floor a laid-out level is looked through stays bare
+			var eye := Rect2i((v.lo as Vector3i).x, (v.lo as Vector3i).z, (v.hi as Vector3i).x - (v.lo as Vector3i).x, (v.hi as Vector3i).z - (v.lo as Vector3i).z)
+			for rid: String in ([String(v.from)] if String(v.kind) == "well" else [String(v.from), String(v.to)]):
+				if rooms.has(rid):
+					(rooms[rid].props as Array).append(eye.grow(4 if String(v.kind) == "well" else 8))
 		for id: String in room_ids:
 			_carve_room(rooms[id])
 		_tick("carve_rooms")
@@ -474,6 +479,8 @@ class _B extends RefCounted:
 		_tick("_breach_overlay")
 		_faction_overlay()
 		_tick("_faction_overlay")
+		for v: Dictionary in L.get("views", []):
+			_view(v)
 		_lights()
 		_tick("_lights")
 		_life()
@@ -769,7 +776,7 @@ class _B extends RefCounted:
 			"flooded":
 				_flood_dip(lo, hi, ax)
 			"bridge":
-				_bridge(lo, hi, ax)
+				_bridge(lo, hi, ax, int(e.get("drop", 0)))
 
 	func _carve_stair(e: Dictionary, p0: Vector3i, p1: Vector3i, ax: int, w: int, h: int, seg: int) -> void:
 		var along0 := p0.x if ax == 0 else p0.z
@@ -854,14 +861,15 @@ class _B extends RefCounted:
 				for yy in range(y - 4, y - 1):
 					liquid(x, yy, z)
 
-	func _bridge(lo: Vector3i, hi: Vector3i, ax: int) -> void:
+	func _bridge(lo: Vector3i, hi: Vector3i, ax: int, drop := 0) -> void:
 		# a deck over a drop: the rock under the middle of the run falls away, a plank deck on beams crosses it
 		var len := (hi.x - lo.x) if ax == 0 else (hi.z - lo.z)
 		if len < 28:
 			return
 		var y := lo.y
 		var m := 8
-		var a := Vector3i(lo.x + m, 2, lo.z - 6) if ax == 0 else Vector3i(lo.x - 6, 2, lo.z + m)
+		var bed := maxi(2, y - drop) if drop > 0 else 2
+		var a := Vector3i(lo.x + m, bed, lo.z - 6) if ax == 0 else Vector3i(lo.x - 6, bed, lo.z + m)
 		var b := Vector3i(hi.x - m, y, hi.z + 6) if ax == 0 else Vector3i(hi.x + 6, y, hi.z - m)
 		carve(a, b)
 		carve(Vector3i(a.x, y, a.z), Vector3i(b.x, y + HEAD + 6, b.z))
@@ -1410,7 +1418,7 @@ class _B extends RefCounted:
 		for pr: Rect2i in rm.props:
 			for k in 2:
 				for leg: Rect2i in ([legs, other][k] as Array):
-					hits[k] += int(leg.grow(-2).intersects(pr))
+					hits[k] = int(hits[k]) + int(leg.grow(-2).intersects(pr))
 		var turned := int(hits[1]) < int(hits[0])
 		if turned:
 			legs = other
@@ -1714,7 +1722,8 @@ class _B extends RefCounted:
 		var out := _wall_dir(rm, r)
 		var c := r.get_center()
 		var s := Rect2i(c.x - 6 + out.x * 3, c.y - 6 + out.y * 3, 12, 12)
-		carve(Vector3i(s.position.x, fy + HEAD, s.position.y), Vector3i(s.end.x, size.y - 1, s.end.y))
+		var sky := _sky_over(rm, s)
+		carve(Vector3i(s.position.x, fy + HEAD, s.position.y), Vector3i(s.end.x, sky, s.end.y))
 		if not rope:
 			for z in range(s.position.y, s.end.y):
 				for x in range(s.position.x, s.end.x):
@@ -1722,12 +1731,92 @@ class _B extends RefCounted:
 			for cn: Vector2i in [s.position, Vector2i(s.end.x - 1, s.position.y), Vector2i(s.position.x, s.end.y - 1), s.end - Vector2i.ONE]:
 				for y in range(fy, fy + HEAD):
 					put(cn.x, y, cn.y, &"iron")
-			for y in range(fy + HEAD, mini(size.y - 1, fy + 90)):
+			for y in range(fy + HEAD, mini(sky, fy + 90)):
 				put(c.x + out.x * 3, y, c.y + out.y * 3, &"iron")
 		else:
-			for y in range(fy + 8, mini(size.y - 1, fy + 90)):
+			for y in range(fy + 8, mini(sky, fy + 90)):
 				put(c.x + out.x * 3, y, c.y + out.y * 3, &"rope")
 		return Vector3i(c.x - out.x * 6, fy, c.y - out.y * 6)
+
+	## How high a shaft over `s` may go: the top of the level, or under the floor of a room that lies above it.
+	func _sky_over(rm: Dictionary, s: Rect2i) -> int:
+		var top := size.y - 1
+		for id: String in room_ids:
+			var o: Dictionary = rooms[id]
+			var ol: Vector3i = o.lo
+			var oh: Vector3i = o.hi
+			if ol.y > int(rm.fy) + HEAD and Rect2i(ol.x, ol.z, oh.x - ol.x, oh.z - ol.z).grow(6).intersects(s):
+				top = mini(top, ol.y - 8)
+		return maxi(top, int(rm.fy) + HEAD)
+
+	## An opening one room is seen through from another (a level laid out by hand, `L.views`). kind "well": a walled
+	## shaft in the floor of the room it is looked down from, a kerb round it and a grate in it; a way that crosses
+	## it lower down goes over on a railed plank deck. "window": a hole through the rock, a sill and bars at the wall of
+	## the room it is looked out of (its floor may fall away behind them). Bars keep bodies out (a body is 9 across),
+	## never the eye.
+	func _view(v: Dictionary) -> void:
+		if not rooms.has(String(v.from)):
+			return
+		var lo: Vector3i = v.lo
+		var hi: Vector3i = v.hi
+		var from: Dictionary = rooms[String(v.from)]
+		var fy := int(from.fy)
+		var g := trim_g if not natural else rock_g
+		var gap := 7
+		if String(v.kind) == "well":
+			carve(lo, Vector3i(hi.x, fy + 2, hi.z))
+			for y in range(lo.y, fy):                              # its walls, in the room's own stone
+				for x in range(lo.x - 1, hi.x + 1):
+					for z in range(lo.z - 1, hi.z + 1):
+						if (x < lo.x or x >= hi.x or z < lo.z or z >= hi.z) and solid(x, y, z):
+							put_id(x, y, z, wall_id(x, y, z, x + z, from.wall_g, from.wall_pat))
+			for z in range(lo.z - 3, hi.z + 3):
+				for x in range(lo.x - 3, hi.x + 3):
+					if x >= lo.x and x < hi.x and z >= lo.z and z < hi.z:
+						if posmod(x - lo.x, gap) == 0 or posmod(z - lo.z, gap) == 0:
+							put(x, fy - 1, z, &"rust")
+						continue
+					for y in range(fy, fy + 9):
+						put(x, y, z, g)
+			for cb: Dictionary in corr_boxes:
+				var clo: Vector3i = cb.lo
+				var chi: Vector3i = cb.hi
+				if clo.y >= lo.y + 4 and clo.y < fy - 30 and clo.x < hi.x and chi.x > lo.x and clo.z < hi.z and chi.z > lo.z:
+					_deck(lo, hi, clo, chi, int(cb.ax))
+			return
+		var along_x := (lo.x + hi.x) / 2 < (from.lo as Vector3i).x or (lo.x + hi.x) / 2 > (from.hi as Vector3i).x
+		carve(lo, hi)
+		var m := 0
+		if along_x:
+			m = (from.hi as Vector3i).x if (lo.x + hi.x) / 2 > int(from.c.x) else (from.lo as Vector3i).x - 2
+		else:
+			m = (from.hi as Vector3i).z if (lo.z + hi.z) / 2 > int(from.c.y) else (from.lo as Vector3i).z - 2
+		var s0 := lo.z if along_x else lo.x
+		var s1 := hi.z if along_x else hi.x
+		for y in range(lo.y, hi.y):
+			for s in range(s0, s1):
+				var sill := y < fy + 7
+				if not sill and posmod(s - s0, gap) != 0 and y != (fy + hi.y) / 2:
+					continue
+				for d in (4 if sill else 1):
+					var q := Vector3i(m + d - (1 if sill else 0), y, s) if along_x else Vector3i(s, y, m + d - (1 if sill else 0))
+					put(q.x, q.y, q.z, g if sill else &"rust")
+
+	## A plank deck with rope rails where the way [clo, chi) crosses the well [lo, hi).
+	func _deck(lo: Vector3i, hi: Vector3i, clo: Vector3i, chi: Vector3i, ax: int) -> void:
+		var x0 := maxi(lo.x, clo.x)
+		var x1 := mini(hi.x, chi.x)
+		var z0 := maxi(lo.z, clo.z)
+		var z1 := mini(hi.z, chi.z)
+		for z in range(z0, z1):
+			for x in range(x0, x1):
+				put(x, clo.y - 1, z, &"dplank")
+				put(x, clo.y - 2, z, &"dtimber")
+				var side := (z == z0 or z == z1 - 1) if ax == 0 else (x == x0 or x == x1 - 1)
+				if side:
+					put(x, clo.y + 9, z, &"rope")
+					for y in range(clo.y, clo.y + (10 if posmod(x + z, 8) == 0 else 4)):
+						put(x, y, z, &"dtimber")
 
 	func _cracked_floor(rm: Dictionary) -> Vector3i:
 		var p := spot(rm, 16, 16, HEAD, false, 30)
@@ -2052,7 +2141,7 @@ class _B extends RefCounted:
 			elif VoxelVolume.hash3(int(rm.c.x), int(rm.c.y), 9) < 0.4:
 				var p := spot(rm, 14, 14, HEAD + 6, true, 12)
 				if p != NONE:
-					carve(Vector3i(p.x + 2, int(rm.fy) + HEAD, p.z + 2), Vector3i(p.x + 12, size.y - 1, p.z + 12))
+					carve(Vector3i(p.x + 2, int(rm.fy) + HEAD, p.z + 2), Vector3i(p.x + 12, _sky_over(rm, Rect2i(p.x + 2, p.z + 2, 10, 10)), p.z + 12))
 					vol.fill_cone(Vector3(p.x + 7, p.y, p.z + 7), 10.0, 7.0, 1.5, ids(wall_g), 0.5, p.x, true)
 					(anchors.sky as Array).append(Vector3(p.x + 7, p.y, p.z + 7))
 			_wall_patches(rm, &"dcobble" if wall_g != &"dcobble" else &"drock", 3)
@@ -2172,11 +2261,12 @@ class _B extends RefCounted:
 	func _band(rm: Dictionary, y: int, g: StringName, h: int) -> void:
 		var lo: Vector3i = rm.lo
 		var hi: Vector3i = rm.hi
+		var e: Array = pal.get("_entries")
 		for yy in range(y, y + h):
 			for z in range(lo.z - 3, hi.z + 3):
 				for x in range(lo.x - 3, hi.x + 3):
-					if not solid(x, yy, z):
-						continue
+					if not solid(x, yy, z) or float(e[vol.get_voxel(x, yy, z)][1]) > 0.0:
+						continue                  # (what hangs is no wall: painted over, creepers in a doorway turned to stone)
 					if not (air(x + 1, yy, z) or air(x - 1, yy, z) or air(x, yy, z + 1) or air(x, yy, z - 1)):
 						continue
 					if g == &"srune" and posmod(x + z, 6) == 0:
@@ -3428,7 +3518,7 @@ class _B extends RefCounted:
 			if fluid == "ice" or bool(amb.get("cold", false)):
 				_frost(rm)
 			if moist > 0.5:
-				(anchors.drips as Array).append(Vector3(rm.c.x + 5, int(rm.top) - 2, rm.c.y - 3))
+				(anchors.drips as Array).append(Vector3((rm.c as Vector2i).x + 5, int(rm.top) - 2, (rm.c as Vector2i).y - 3))
 
 	func _moss_floor(rm: Dictionary, m: float) -> void:
 		var lo: Vector3i = rm.lo

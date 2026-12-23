@@ -575,7 +575,7 @@ func _assault(slot: int, defend: bool) -> Dictionary:
 	var face := dir() if defend else -dir()
 	var d := {"why": "siege_assault", "names": ["the militia of %s" % town, br] if defend else [br, "the militia of %s" % town],
 		"n": [tn, bn] if defend else [bn, tn], "realms": [int(st.siege.realm), int(st.siege.besieger_realm)] if defend else [int(st.siege.besieger_realm), int(st.siege.realm)],
-		"center": center, "dir": face, "on_close": _on_assault_closed.bind(slot, defend),
+		"center": center, "dir": face, "on_battle_over": _on_assault_closed.bind(slot, defend),
 		"open_text": "The besiegers come at the walls of %s." % town if defend else "You go at the walls of %s with the besiegers." % town}
 	var r := ValleyBattle.of(host).open_local(slot, d)
 	r["fight"] = bool(r.get("ok", false))

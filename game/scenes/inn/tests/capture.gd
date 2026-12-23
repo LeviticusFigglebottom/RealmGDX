@@ -39,6 +39,8 @@ func _go() -> void:
 	var order := ["01_arrival_fp", "02_overview", "03_bar", "04_gibbet_from_door", "05_third_person", "06_dialogue",
 		"07_pause_menu", "08_soak_shock", "09_door_burning", "12_firefighting", "10_door_open", "11_gibbet_close",
 		"13_gibbet_gore_full", "14_gibbet_gore_off"]
+	if "tells" in want:
+		order = ["00_tells"]
 	for n in order:
 		if want.is_empty() or n in want or n.substr(3) in want:
 			await call("shot_" + n.substr(3))
@@ -66,6 +68,53 @@ func look_at_point(p: Vector3) -> void:
 	var to := p - eye
 	pc.cam_yaw = atan2(-to.x, -to.z)
 	pc.cam_pitch = atan2(to.y, Vector2(to.x, to.z).length())
+
+
+## Regulars doing what the log says of them (SaidGestures.TELLS), each at two moments, 1.9 m away: one sheet, tells.png.
+func shot_tells() -> void:
+	sc.hud.visible = false
+	pc.set_view(&"tp")
+	var cam := Camera3D.new()
+	cam.fov = 50
+	cam.near = 0.03
+	root.add_child(cam)
+	cam.make_current()
+	var lines: Array = []
+	b.caption.connect(func(t: String, k: String) -> void: lines.append([t, k]))
+	var cues := ["whittle", "sip", "dice_rattle", "nibble", "count_coins", "preen", "flinch", "grip_hilt"]
+	var cells: Array[Image] = []
+	for id: int in b.npcs:
+		var n: RigActor = b.npcs[id]
+		if not n.is_present() or cues.is_empty():
+			continue
+		var cue: String = cues.pop_front()
+		lines.clear()
+		n.rig.stop_talking()
+		b.barks.tell.emit(id, cue)
+		var does: Array = lines.filter(func(l: Array) -> bool: return l[1] == "tell")
+		print("tell %s %s, at %s: %s  %s" % [b.store.first_name(id), cue, n.anim.action, SaidGestures.at_table(SaidGestures.TELLS[cue], n), does])
+		for wait: float in [0.9, 1.6]:
+			var eye: Vector3 = n.rig.eye_global()
+			var out := Vector3(sin(n.rotation.y - 0.5), 0.1, cos(n.rotation.y - 0.5))
+			cam.global_position = eye + out * 1.9
+			cam.look_at(eye - Vector3(0, 0.3, 0))
+			var until := Time.get_ticks_msec() + int(wait * 1000.0)      # a gesture runs by the clock on the wall, not by --fixed-fps
+			while Time.get_ticks_msec() < until:
+				await process_frame
+			print("    %s, right hand %s, left %s" % [n.rig.said_now(), n.rig.held(&"weapon_r"), n.rig.held(&"weapon_l")])
+			var im := root.get_viewport().get_texture().get_image()
+			im.convert(Image.FORMAT_RGB8)
+			var side := im.get_height()
+			im = im.get_region(Rect2i((im.get_width() - side) / 2, 0, side, side))
+			im.resize(480, 480, Image.INTERPOLATE_LANCZOS)
+			cells.append(im)
+	if not cells.is_empty():
+		var all := Image.create(480 * 4, 480 * ceili(cells.size() / 4.0), false, Image.FORMAT_RGB8)
+		for i in cells.size():
+			all.blit_rect(cells[i], Rect2i(0, 0, 480, 480), Vector2i(i % 4, i / 4) * 480)
+		all.save_png(ProjectSettings.globalize_path(OUT) + "tells.png")
+	cam.queue_free()
+	pc.cam.make_current()
 
 
 func save(n: String) -> void:
