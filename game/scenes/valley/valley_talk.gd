@@ -205,6 +205,8 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 			out["lines"] = lines
 		out["menu"] = _maud_menu(out.get("menu", []))
 		return out
+	if opening and _resident_key(npc) == "marta_quillfeather":
+		out = ValleyOrientation.marta_opens(host, out, _store())
 	if opening:
 		_offer.erase(npc)
 		_consequence_line(out, npc)
