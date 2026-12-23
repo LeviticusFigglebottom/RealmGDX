@@ -187,7 +187,8 @@ func _chooser(design: RegionDesign) -> RegionFloraT:
 		region = _set_script().new()
 	var key := design.get_instance_id()
 	if not _choosers.has(key):
-		_choosers[key] = RegionFloraT.new(design, region.get(&"data"), 0, String(design.get(&"home_land")) if &"home_land" in design else "")
+		var land: Variant = design.get(&"home_land")
+		_choosers[key] = RegionFloraT.new(design, region.get(&"data"), 0, str(land) if land is String else "")
 	var ch: RegionFloraT = _choosers[key]
 	_rmutex.unlock()
 	return ch

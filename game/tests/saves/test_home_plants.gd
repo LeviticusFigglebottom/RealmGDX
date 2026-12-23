@@ -12,6 +12,7 @@ const Stock := preload("res://world/nature/tree_stock.gd")
 
 var fails := 0
 var tmp := ""
+var looked := 0                  # plants the last look got through: a look that broke off proves nothing
 
 
 func _initialize() -> void:
@@ -43,6 +44,7 @@ static func plants(lv: LivingValley) -> Array:
 ## What a plant stands in or within a metre of, by the bodies in the world and by the ground's own marks: {what: [plant, ...]}.
 func _in_the_way(lv: LivingValley, all: Array) -> Dictionary:
 	var bad := {}
+	looked = 0
 	var fld: VoxelTerrainField = lv.world.landscape.voxel_field
 	var space := lv.world.get_world_3d().direct_space_state
 	var skip: Array[RID] = []
@@ -69,7 +71,7 @@ func _in_the_way(lv: LivingValley, all: Array) -> Dictionary:
 			say.call("a path", p)
 		for d: Vector2 in [Vector2.ZERO, Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
 			var c := Vector2(at.x, at.z) + d * (1.0 + foot)
-			if fld.material_at(c.x, c.y) in [F.Mat.SOIL, F.Mat.STUBBLE, F.Mat.YARD]:
+			if fld.mat_at(c.x, c.y) in [F.Mat.SOIL, F.Mat.STUBBLE, F.Mat.YARD]:
 				say.call("a field or yard", p)
 				break
 		for t: Vector3 in things:
@@ -87,6 +89,7 @@ func _in_the_way(lv: LivingValley, all: Array) -> Dictionary:
 			while up != null and up != lv.world and up != lv and up.get_parent() != null and up.get_parent() != lv.world:
 				up = up.get_parent()
 			say.call("%s/%s" % [up.name if up != null else &"", who.rstrip("0123456789@")], p)
+		looked += 1
 	return bad
 
 
@@ -96,7 +99,7 @@ func _judge(lv: LivingValley, name: String) -> Array:
 	var all := plants(lv)
 	var bad := _in_the_way(lv, all)
 	_ok(all.size() > 3000, "%s: %d plants, ground %d, places kept: %d" % [name, all.size(), lv.session.saved_ground_rev, lv.session.kept_places.size()])
-	_ok(bad.is_empty(), "%s: none in the way of anything" % name)
+	_ok(bad.is_empty() and looked == all.size(), "%s: none in the way of anything (%d looked at)" % [name, looked])
 	for what: String in bad:
 		print("     %s: %d, %s" % [what, (bad[what] as Array).size(), str((bad[what] as Array).slice(0, 4))])
 	return all
@@ -118,7 +121,9 @@ func _run() -> void:
 		f.store_buffer(FileAccess.get_file_as_bytes(DIR + old + ".rlmsav.gz").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP))
 		f.close()
 		var lv: LivingValley = await Lib.open(self, tmp, {"save_path": p})
-		_ok(lv.session.plants_rev == KeptPlaces.REV and not lv.session.kept_places.is_empty(), "%s: from before these plants, his places are kept" % old)
+		var in_valley := lv.valley_gear.gear.heaps().size() + (0 if lv._in_dungeon else 1)
+		_ok(lv.session.plants_rev == KeptPlaces.REV and lv.session.kept_places.size() >= in_valley, "%s: from before these plants, his places are kept: %d for %d (in the barrow: %s, hamlet %d, at %s)" % [old,
+			lv.session.kept_places.size(), in_valley, lv._in_dungeon, lv._hamlet_idx, lv.player_actor.global_position])
 		var all := await _judge(lv, old)
 		var got := _gathered(lv)
 		# A tree of today that would stand where he laid a thing down, yesterday.
