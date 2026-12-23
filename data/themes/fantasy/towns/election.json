@@ -27,13 +27,15 @@
    "motion": "lower_tariff",
    "short": "lower dues",
    "says": "Lower dues at the stalls. A town that trades is a town that eats.",
-   "done": "The dues are cut: goods at the stalls cost less from today."
+   "done": "The dues are cut: goods at the stalls cost less from today.",
+   "already": "The dues are low already, by the council's word."
   },
   "strong_watch": {
    "motion": "fund_watch",
    "short": "a stronger watch",
    "says": "A watch that is paid is a watch that stays awake. Give me the purse for it.",
-   "done": "The watch gets its purse: a shift on the road pays more from today."
+   "done": "The watch gets its purse: a shift on the road pays more from today.",
+   "already": "The watch is well paid already, by the council's word."
   }
  },
  "pleas": {

@@ -479,17 +479,16 @@ func sit() -> Array:
 	return out
 
 
-## A chosen councillor's promise takes effect at once (TownElection), as a passed motion of `kind` does: the same peak, the same
-## fading. `text` is told on the notice board under `title`. False when the hall knows no such motion.
-func enact_pledge(kind: String, title: String, text: String, ref: String) -> bool:
+## A chosen councillor's promise (TownElection): the effect a passed motion of `kind` has, for `days`, but no enactment of the
+## council's: a motion may still be put, and takes its place when it passes; what the council has in force is left as it is.
+## False when there is nothing to do or no such motion.
+func enact_pledge(kind: String, ref: String, days: int) -> bool:
 	var fid := town_faction()
 	var mc := motion_cfg(kind)
-	var fl := ledger()
-	if fl == null or fid == "" or mc.is_empty() or not bool(fl.enact_pledge(fid, kind, ref).get("ok", false)):
+	if fid == "" or mc.is_empty() or (strength_bp(kind) > 0 and not bool((effects[kind] as Dictionary).get("pledge", false))):
 		return false
 	effects[kind] = {"faction_id": fid, "motion_id": ref, "title": String((FactionLedger.MOTION_CATALOG[kind] as Dictionary)["title"]),
-		"enacted_day": today(), "peak_bp": clampi(int(mc.get("peak_bp", 0)), 0, BP), "days": maxi(1, int(mc.get("days", 28)))}
-	_proclaim(title, text, ref)
+		"enacted_day": today(), "peak_bp": clampi(int(mc.get("peak_bp", 0)), 0, BP), "days": maxi(1, days), "pledge": true}
 	apply_effects()
 	return true
 
@@ -628,6 +627,8 @@ func save_shared_dict() -> Dictionary:
 		var e: Dictionary = effects[k]
 		eff[String(k)] = {"faction_id": String(e["faction_id"]), "motion_id": String(e["motion_id"]), "title": String(e["title"]),
 			"enacted_day": int(e["enacted_day"]), "peak_bp": int(e["peak_bp"]), "days": int(e["days"])}
+		if bool(e.get("pledge", false)):
+			eff[String(k)]["pledge"] = true
 	return {"schema_version": SCHEMA_VERSION, "last_day_seen": last_day_seen, "effects": eff, "outcomes": outcomes.duplicate(true),
 		"outcome_seq": outcome_seq, "sittings": sittings}
 
@@ -647,6 +648,8 @@ func load_shared_dict(d: Variant) -> Dictionary:
 		effects[String(k)] = {"faction_id": String(ed.get("faction_id", "")), "motion_id": String(ed.get("motion_id", "")),
 			"title": String(ed.get("title", "")), "enacted_day": int(ed.get("enacted_day", 0)),
 			"peak_bp": clampi(int(ed.get("peak_bp", 0)), 0, BP), "days": maxi(1, int(ed.get("days", 1)))}
+		if bool(ed.get("pledge", false)):
+			effects[String(k)]["pledge"] = true
 	outcomes.clear()
 	for o: Variant in (dd["outcomes"] as Array):
 		if o is Dictionary:

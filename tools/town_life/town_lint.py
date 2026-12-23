@@ -480,8 +480,8 @@ def validate_election(d: dict, refs: dict) -> list[str]:
     if len(pledges) != 2:
         out.append(f"E03 {len(pledges)} pledges, two stand")
     for pid, p in pledges.items():
-        if pid not in platforms or p.get("motion") not in refs["council"]["motions"] or not all(p.get(k) for k in ("short", "says", "done")):
-            out.append(f"E03 {pid}: platform, motion, short, says and done")
+        if pid not in platforms or p.get("motion") not in refs["council"]["motions"] or not all(p.get(k) for k in ("short", "says", "done", "already")):
+            out.append(f"E03 {pid}: platform, motion, short, says, done and already")
     people = d.get("people", {})
     for key, p in people.items():
         t = p.get("traits", {})

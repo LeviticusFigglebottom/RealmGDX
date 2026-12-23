@@ -10,7 +10,8 @@ extends RefCounted
 ##                 until the count's hour; every act goes through its ops (submit_sim_command), so the purse, the law and the
 ##                 realm hear of it as they do from the Ledger's page
 ##   the chair     FactionLedger.set_town_chair (a player who wins is raised by ValleyCausalRipples, as before)
-##   the promise   ValleyCouncil.enact_pledge: the market's relief or the watch's pay, fading by its own days
+##   the promise   ValleyCouncil.enact_pledge: the market's relief or the watch's pay, fading until the next choosing; a motion the
+##                 council has passed goes before it
 ## Per slot in TownLifeLog part "election": {told: the last election day whose outcome this slot was told}.
 ## Nobody chooses under siege or in a plague (`stay_away`): the day is put off to the next. In another town (AwayTown) there are
 ## no hustings; a count that fell due meanwhile is held on coming home.
@@ -274,8 +275,9 @@ func _count(lv: Node, sim: ElectionCampaignSim, c: Dictionary) -> void:
 				"traits": ((doc()["people"] as Dictionary)[key] as Dictionary)["traits"]}
 		ledger.set_town_chair(int(c["settlement_id"]), who)
 	var pl: Dictionary = (doc()["pledges"] as Dictionary).get(String(win["platform_id"]), {}) as Dictionary
-	var done := String(pl.get("done", ""))
-	ValleyCouncil.of(s).enact_pledge(String(pl.get("motion", "")), _title(c, w_slot), _votes_line(c, w_slot) + " " + done, "election:%d" % int(c["town_day"]))
+	var ref := "election:%d" % int(c["town_day"])
+	c["kept"] = ValleyCouncil.of(s).enact_pledge(String(pl.get("motion", "")), ref, int((doc()["cycle"] as Dictionary).get("every_days", 14)))
+	ValleyCouncil.of(s)._proclaim(_title(c, w_slot), _votes_line(c, w_slot) + " " + _follows(c), ref)
 	var fame: Dictionary = doc().get("fame", {}) as Dictionary
 	for sk: Variant in (c["by_slot"] as Dictionary).keys():
 		var slot := int(str(sk))
@@ -361,6 +363,11 @@ static func _votes_line(c: Dictionary, slot: int) -> String:
 	return word("result_you", {"votes": v}) if w == "slot_%d" % slot else word("result", {"who": c["candidates"][w]["name"], "votes": v})
 
 
+## What follows in town: the promise carried out, or that the council has it in force already.
+static func _follows(c: Dictionary) -> String:
+	return String(_pledge(String(c["candidates"][String(c["winner_id"])]["platform_id"])).get("done" if bool(c.get("kept", true)) else "already", ""))
+
+
 ## What came of it for this slot: who won and by how much, what the slot's words and money did to it, what follows in town.
 func outcome(lv: Node, c: Dictionary) -> String:
 	var sim := _sim(lv)
@@ -375,7 +382,7 @@ func outcome(lv: Node, c: Dictionary) -> String:
 	var sp: Dictionary = sim.acts_of(c, slot).get("speech", {}) as Dictionary
 	if String(sp.get("candidate_id", "")) == w and bool(sp.get("against", false)):
 		out.append(word("how_against", {"who": _name(c, w, -1)}))
-	out.append(String(_pledge(String(c["candidates"][w]["platform_id"])).get("done", "")))
+	out.append(_follows(c))
 	return " ".join(PackedStringArray(out))
 
 

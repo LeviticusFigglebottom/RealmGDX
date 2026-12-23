@@ -339,6 +339,12 @@ func _fortnight() -> void:
 	var pay1 := council.watch_pay(100, fid)
 	var levy := String(c["candidates"][w]["platform_id"]) == "low_levy"
 	_gate("ED11", (grain1 < grain0 and pay1 == pay0) if levy else (pay1 > pay0 and grain1 == grain0), "the promise is kept: %s" % ("goods are cheaper at the stalls" if levy else "a watch's shift pays more"), "stalls %d -> %d, a shift of 100 pays %d -> %d; in force %s" % [grain0, grain1, pay0, pay1, council.effect_lines(fid)])
+	var kind := "lower_tariff" if levy else "fund_watch"
+	_gate("ED11b", _ledger().get_enacted_policies(fid).is_empty() and council.days_left(kind) == 14 and council.enact_pledge(kind, "again", 14) and bool(council.effects[kind].get("pledge", false)),
+		"a promise stands until the next choosing and is no enactment: the council may still pass its own")
+	council.effects[kind].erase("pledge")
+	_gate("ED11p", not council.enact_pledge(kind, "again", 14), "planted: over a motion the council passed, a promise does nothing")
+	council.effects[kind]["pledge"] = true
 	# ---- once
 	var pr3 := await _meet(TownElection.CLERK)
 	var only: PackedStringArray = D.card_ids()

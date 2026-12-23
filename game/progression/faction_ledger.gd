@@ -1564,18 +1564,6 @@ func get_settlement_rep(player_slot: int, settlement_id: int) -> Dictionary:
 	return ((_slots[player_slot]["settlements"] as Dictionary)[settlement_id] as Dictionary).duplicate(true)
 
 
-## A town's chosen councillor carries out what was promised (TownElection), without a motion: a fresh enactment in place of a
-## running one. {ok}.
-func enact_pledge(faction_id: String, motion_kind: String, ref: String) -> Dictionary:
-	if not factions.has(faction_id) or not MOTION_CATALOG.has(motion_kind):
-		return {"ok": false, "error": "unknown faction_id or motion_kind"}
-	lapse_policy(faction_id, motion_kind)
-	var md: Dictionary = MOTION_CATALOG[motion_kind]
-	((factions[faction_id] as Dictionary)["enacted_policies"] as Array).append({"motion_id": ref, "motion_kind": motion_kind,
-		"title": String(md["title"]), "sponsor_slot": 0, "summary": String(md["policy_summary"]), "ayes": 0, "nays": 0})
-	return {"ok": true, "title": String(md["title"])}
-
-
 ## B2 (cloud X factions): an enacted policy whose effect has run its course lapses, so the council may be asked for
 ## it again. Removes the motion_kind's entry from the faction's enacted policies. {ok, lapsed: Dictionary}.
 func lapse_policy(faction_id: String, motion_kind: String) -> Dictionary:
