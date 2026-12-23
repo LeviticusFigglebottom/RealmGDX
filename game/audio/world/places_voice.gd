@@ -340,11 +340,15 @@ func _sing(dt: float, f: SoundFacts) -> void:
 		var spec: Dictionary = (rule.calls[s.call] as PlacesRule.Row).spec
 		s.wait = 2.5 + _between(spec.get("gap", [2, 5]), _u(1))
 		_call((rule.calls[s.call] as PlacesRule.Row).cue, s.at, s.db + lerpf(-3.0, 0.0, _u(2)), s.pitch * lerpf(0.985, 1.015, _u(3)), 90.0)
+	var score := ws.layer(&"score") as ScoreVoice           # a piece is a voice of its own: fewer sing into it
+	var music := score != null and score.sounding()
 	for choir: String in ["life", "land"]:
 		var a := float(_active[choir])
 		if a <= 0.0:
 			continue
 		var want := int(PlacesRule.curve(rule.c["singers"], a)) if choir == "life" else 1
+		if music:
+			want = mini(want, int(rule.rule.get("singers_under_music", 4)))
 		if _busy(choir) >= want:
 			continue
 		_rest[choir] = float(_rest[choir]) - dt * minf(a, float(rule.rule.get("activity_max", 3.0)))
