@@ -1,7 +1,7 @@
 {
   "doc": "voice_lint baseline (tools/voice_lint/voice_lint.py): findings per file and rule. It can only go down: run `shrink` after a fix. Written by the tool; do not edit by hand.",
-  "total": 330,
-  "by_rule": {"V01": 130, "V02": 73, "V03": 8, "V04": 113, "V05": 0, "V06": 6, "V07": 0},
+  "total": 329,
+  "by_rule": {"V01": 130, "V02": 73, "V03": 8, "V04": 112, "V05": 0, "V06": 6, "V07": 0},
   "files": {
     "data/l10n/ui_en.json": {"V01": 1},
     "data/progression/rank_privileges.json": {"V04": 1},
@@ -34,7 +34,7 @@
     "game/people/opening_director.gd": {"V01": 6},
     "game/polish/accessibility_verifier.gd": {"V02": 1},
     "game/progression/companion_party.gd": {"V02": 1},
-    "game/progression/property_deeds.gd": {"V04": 2},
+    "game/progression/property_deeds.gd": {"V04": 1},
     "game/quests/emergent/rumour_contract_engine.gd": {"V04": 3},
     "game/scenes/dungeon/dungeon_alchemy_alcove.gd": {"V01": 19, "V04": 1},
     "game/scenes/dungeon/dungeon_hazards_warden.gd": {"V01": 20, "V02": 1},
@@ -115,7 +115,7 @@
     "game/people/opening_director.gd": {"V01:BRACKENFORD OPEN ROAD": 1, "V01:DUSK AT THE SUNKEN": 5},
     "game/polish/accessibility_verifier.gd": {"V02:MarketScreen": 1},
     "game/progression/companion_party.gd": {"V02:item_id": 1},
-    "game/progression/property_deeds.gd": {"V04:cp": 2},
+    "game/progression/property_deeds.gd": {"V04:cp": 1},
     "game/quests/emergent/rumour_contract_engine.gd": {"V04:cp": 3},
     "game/scenes/dungeon/dungeon_alchemy_alcove.gd": {"V01:ANOINT BLADE WITH CONSECRATED": 1, "V01:BREW VENOM-WARD ANTIDOTE": 1, "V01:BREW VENOM-WARD ANTIDOTE COUNTERS": 1, "V01:CARVED CRYPT LORE TABLETS": 2, "V01:CLICK TABLET TO DECIPHER": 1, "V01:DELVER'S BLESSING PURSE": 1, "V01:DISTILL TORCH-OIL FLASK": 1, "V01:DISTILL TORCH-OIL FLASK OIL": 1, "V01:DRINK FROM THE VAULT": 1, "V01:HP STAMINA POISE": 2, "V01:MIX IRONBARK TINCTURE": 1, "V01:MIX IRONBARK TINCTURE POISE": 1, "V01:OFFER SILVER COIN FOR": 1, "V01:SANCTIFIED RESTORATIVE FONT DELVER": 1, "V01:SUNKEN VAULT ALCHEMIST'S ALCOVE": 1, "V01:SUNKEN VAULT SANCTUARY TRIAD": 1, "V01:THE BUILDER'S MIRROR AXIOM": 1, "V04:%d coins": 1},
     "game/scenes/dungeon/dungeon_hazards_warden.gd": {"V01:BRONZE DART PRESSURE PLATE": 1, "V01:CAREFUL TENSION DISARM": 1, "V01:COMBATFEEL EXCHANGE LOG": 1, "V01:DELVER BLADE MAIL": 1, "V01:EARNED WARDEN'S IRON SEAL": 1, "V01:QUICK SLASH HEAVY OVERHEAD": 1, "V01:RESET SPARRING CHALLENGE": 2, "V01:RIPOSTE WINDOW OPEN": 1, "V01:SALVAGE BRONZE DART PARTS": 1, "V01:SUNKEN VAULT TRAP DISARM": 1, "V01:TIMED PARRY QUICK SLASH": 1, "V01:TIMED PARRY SIDESTEP DODGE": 1, "V01:VAULT GAUNTLET STATUS": 1, "V01:VAULT WARDEN CRYPT SENTINEL": 2, "V01:VAULT WARDEN DEFEATED WARDEN'S": 1, "V01:VAULT WARDEN HALBERD STONE": 1, "V01:WARDEN INTENT UP-TRI HIGH": 1, "V01:WARDEN STAGGERED RIPOSTE STRIKE": 1, "V02:G-33": 1},

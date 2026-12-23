@@ -9,6 +9,10 @@ extends SceneTree
 ##   H5 recovery: paying the arrears lifts the notice and opens the door again
 ##   H6 bounded catch-up: a long absence charges at most max_catchup_weeks
 ##   H7 the slot's state round-trips through to_dict / from_dict (PLYR section)
+##   H8 a companion's own house (LIFE_GAPS plan 3): not for sale while they live, sent away, walked out or only wounded
+##   H9 fallen loyal, the will names one slot: another is refused; the tenth is asked; then it is a house like any other
+##   H10 a save from before the house: the row comes by itself, and a holder who is already dead is settled the same way
+##   H11 an heir's succession takes an open will without the door: its weeks are reckoned all the same
 ##   godot --headless --path game --script res://tests/world/test_m_valley_homes_rules.gd
 
 const SEED := 42
@@ -60,12 +64,13 @@ func _run() -> void:
 	w.landscape.site_plan.sites = [
 		{"id": "cottage_e", "type": "cottage", "pos": Vector2(32.75, -11.75), "rot": 3, "half": Vector2(3.1, 3.5)},
 		{"id": "cottage_back_se", "type": "cottage", "pos": Vector2(37.0, 32.0), "rot": 2, "half": Vector2(3.5, 3.1)},
+		{"id": "cottage_back_ne", "type": "cottage", "pos": Vector2(33.0, -37.0), "rot": 0, "half": Vector2(3.5, 3.1)},
 	]
 	var h := ValleyHomes.of(s)
 	var n := h.ensure_houses(w)
 	var book := h.deeds_book()
 	var bid := int(h.house("cottage_e").get("bid", 0))
-	_gate("H1", n == 2 and book.properties.has(bid) and book.lot_overlaps() == 0 and h.ensure_houses(w) == 2,
+	_gate("H1", n == 3 and book.properties.has(bid) and book.lot_overlaps() == 0 and h.ensure_houses(w) == 3,
 		"the town's cottages are registered once from the site plan", "n=%d overlaps=%d" % [n, book.lot_overlaps()])
 
 	for sl: int in [0, 1]:
@@ -133,7 +138,90 @@ func _run() -> void:
 	var fr := h2.from_dict(0, JSON.parse_string(JSON.stringify(snap)))
 	_gate("H7", bool(fr.get("ok", false)) and h2.state_hash() == hash0 and not bool(h2.from_dict(0, {"schema_version": 9}).get("ok", true)),
 		"the slot's state round-trips (and a bad section is refused)")
+	_wills(s, h, w)
 	_end()
+
+
+## Alden taken on by `slot` and put at `approval` (the walked town's terms are test_life_inheritance's).
+func _alden(cp: CompanionParty, slot: int, approval: int) -> void:
+	(cp._slots[slot]["departed"] as Dictionary).erase("comp_alden")
+	cp.recruit_companion(slot, "comp_alden")
+	for m: Dictionary in cp._slots[slot]["roster"]:
+		if String(m["companion_id"]) == "comp_alden":
+			m["approval"] = approval
+
+
+## The deed roll as a save from before the row had it.
+func _forget(h: ValleyHomes, bid: int) -> void:
+	h.deeds_book().properties.erase(bid)
+
+
+func _wills(s: ValleySession, h: ValleyHomes, w: Object) -> void:
+	var cp := s.progression.companion_party
+	cp.recruit_gate = Callable()
+	var book := h.deeds_book()
+	var bid := int(h.house("cottage_back_ne")["bid"])
+	h.purse_move(0, 500 - h.purse_of(0))
+	h.purse_move(1, 500 - h.purse_of(1))
+	var seen := PackedStringArray([h.standing_at_door(0, bid)])
+	_alden(cp, 0, 90)
+	cp.dismiss_companion(0, "comp_alden")
+	h.on_companion_fallen(0, "comp_alden", 5)
+	seen.append(h.standing_at_door(0, bid))
+	(cp._slots[0]["departed"]["comp_alden"] as Dictionary)["status"] = "walked_out"
+	h.on_companion_fallen(0, "comp_alden", 5)
+	_forget(h, bid)
+	h.ensure_houses(w)
+	seen.append(h.standing_at_door(0, bid))
+	_alden(cp, 0, 90)
+	cp.knob_companion_death = false
+	var hurt := cp.resolve_companion_defeat(0, "comp_alden", 5, true)
+	cp.knob_companion_death = true
+	h.on_companion_fallen(0, "comp_alden", 5)
+	seen.append(h.standing_at_door(0, bid))
+	_gate("H8", seen == PackedStringArray(["held", "held", "held", "held"]) and not bool(hurt["died"]) and String(h.buy(0, bid).get("error", "")) == "not_for_sale"
+		and not bool(h.claim(0, bid)["ok"]), "alive, sent away, walked out or wounded, the holder keeps the house", str(seen))
+
+	cp.resolve_companion_defeat(0, "comp_alden", 5, true)
+	h.take_news(0)
+	h.on_companion_fallen(0, "comp_alden", 5)
+	var news := h.take_news(0)
+	h.on_companion_fallen(0, "comp_alden", 6)
+	var again := h.take_news(0)
+	var other := h.standing_at_door(1, bid)
+	var no := [h.claim(1, bid), h.buy(1, bid)]
+	var p0 := h.purse_of(0)
+	var yes := h.claim(0, bid)
+	h.home_state(0, bid)
+	_gate("H9", news.size() == 1 and again.is_empty() and other == "will_other" and not bool(no[0]["ok"]) and not bool(no[1]["ok"]) and h.purse_of(1) == 500
+		and bool(yes["ok"]) and h.purse_of(0) == p0 - 26 and h.standing_at_door(0, bid) == "mine" and h.standing_at_door(1, bid) == "owned"
+		and bool(h.furnish(0, bid)["ok"]) and bool(h.let_room(0, bid)["ok"]) and h.stash_move(0, bid, ValleyHomes.MONEY_KEY, 5, true)["ok"],
+		"fallen loyal: the will names one slot, the tenth is paid, the house is a home like any", "%s | %s" % [str(news), str(yes.get("text", ""))])
+
+	var got := PackedStringArray()
+	for app: int in [69, 70]:
+		book.unregister_slot(1)
+		book.register_slot(1, 500)
+		for sl: int in [0, 1]:
+			(cp._slots[sl]["departed"] as Dictionary).erase("comp_alden")
+		_forget(h, bid)
+		_alden(cp, 1, app)
+		cp.resolve_companion_defeat(1, "comp_alden", 7, true)
+		h.ensure_houses(w)
+		got.append(h.standing_at_door(1, bid))
+	_gate("H10", got == PackedStringArray(["sale", "will"]) and int((book.properties[bid] as Dictionary)["death_tick"]) == 7,
+		"an old save gains the house; a holder already dead is settled by the same rule (69: sold, 70: left)", str(got))
+
+	s.purse.reconcile(1)
+	h.purse_move(1, 500 - h.purse_of(1))
+	ValleyCausalRipples.on_heir_succession(s, 1, {}, {"ok": true, "heir_person_id": 0, "heir_full_name": "An heir", "generation": 2})
+	var mine := h.standing_at_door(1, bid)
+	h.reckon(1, h.today())
+	h.purse_move(1, 100 - h.purse_of(1))
+	_days(s, h, 1, 7)
+	_gate("H11", mine == "mine" and h.purse_of(1) == 100 - h.upkeep_of(bid), "an heir who takes the open will owes the week's upkeep too", "%s purse=%d" % [mine, h.purse_of(1)])
+	book.unregister_slot(1)
+	_gate("H11b", h.standing_at_door(0, bid) == "sale", "a house whose holder is dead goes back to the town when its owner leaves the game", h.standing_at_door(0, bid))
 
 
 func _end() -> void:
