@@ -128,7 +128,7 @@ func _strike() -> void:
 
 
 ## He runs to the house of `duty`, presses E, and its card opens: {ok, how, ids}.
-func _door(rec: Dictionary, duty: String) -> Dictionary:
+func _door(rec: Dictionary, duty: String, again := true) -> Dictionary:
 	var d: Dictionary = c.life().towns_of(c.v).duty(int(rec["settlement_id"]), duty)
 	if not bool(d.get("ok", false)):
 		return {"ok": false, "how": "no house for it"}
@@ -143,7 +143,10 @@ func _door(rec: Dictionary, duty: String) -> Dictionary:
 		if c.tl().card_open() and String(c.tl().last_card.get("title", "")).contains(String(biz["name"])):
 			if not c.tl().is_open_now(c.v, biz):
 				await c.D.click("leave")
-				return {"ok": false, "how": "%s is shut at %.1f h" % [biz["name"], c.hour()]}
+				if again:              # a rest day: he comes back in the morning
+					await c.pass_to_hour(10.0)
+					return await _door(rec, duty, false)
+				return {"ok": false, "how": "%s is shut at %.1f h, two days running" % [biz["name"], c.hour()]}
 			return {"ok": true, "how": String(biz["name"]), "ids": c.D.card_ids(), "biz": biz}
 		if "arrest:resist" in c.D.card_ids():
 			await c.D.click("arrest:resist")

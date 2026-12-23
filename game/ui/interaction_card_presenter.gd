@@ -28,6 +28,7 @@ var _orch: Object = null
 var _own_layer: CanvasLayer = null
 var _own_card: Control = null
 var _open: bool = false
+var _ids: Array[String] = []     # the choices this presenter's card has
 
 
 func _exit_tree() -> void:
@@ -68,6 +69,10 @@ func _uses_orchestrator() -> bool:
 
 ## Shows `spec` (see InteractionCard.configure_card). Calling it again while open refreshes the card in place.
 func present(spec: Dictionary) -> Dictionary:
+	_ids.clear()
+	for ch: Variant in (spec.get("choices", []) as Array):
+		if ch is Dictionary:
+			_ids.append(String((ch as Dictionary).get("id", "")))
 	if _uses_orchestrator():
 		var with_owner := spec.duplicate()
 		with_owner["owner"] = self
@@ -150,7 +155,9 @@ func _ensure_own_card() -> void:
 
 
 func _on_orch_choice(slot: int, id: String) -> void:
-	if _open and slot == player_slot and _orch.get(&"interaction_card_owner") == self:
+	# One press reaches every presenter in turn. When the answer to it opened another's card (a courthouse's row brings up the
+	# court), that one was open by the time the same press came to it, and took "go before the court" for a plea.
+	if _open and slot == player_slot and _orch.get(&"interaction_card_owner") == self and (_ids.has(id) or _ids.is_empty() or id == "leave"):
 		choice_selected.emit(id)
 
 
