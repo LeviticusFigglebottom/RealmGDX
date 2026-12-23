@@ -1,9 +1,11 @@
-# Result 1223_141409_weapons-slopes6 (part, 3 to come, 14:43 UTC, by GT8)
+# Result 1223_141409_weapons-slopes6 (part, 1 to come, 15:01 UTC, by GT8)
 - branch: claude/prod-slopes-keep@f81463df; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | test_another_ground | 1 | 365 | 0 | 1 |
+| test_every_place_stands | 0 | 1477 | 0 | 1 |
+| test_every_place_stands_b | 0 | 1600 | 0 | 1 |
 | test_n_water_e2e | 1 | 370 | 0 | 2 |
 | test_out_of_the_water | 4 | 1121 | 0 | 1 |
 | test_valley_ground | 1 | 168 | 0 | 0 |
@@ -22,6 +24,16 @@ ok   planted: the stable where the other ground had it is found
 SUMMARY 1 FAILED
 WARNING: 610 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_every_place_stands** (rc=0, 1477 s)
+```
+SUMMARY PASS
+```
+
+**test_every_place_stands_b** (rc=0, 1600 s)
+```
+SUMMARY PASS
 ```
 
 **test_n_water_e2e** (rc=1, 370 s)
@@ -81,5 +93,16 @@ The step:`    LEDGE west_bridge_mill at (-55.8, 5.5) 4->0` (road, x and z in met
 **test_another_ground: 1 red,** "and the same when it is opened inside another journey: 317 differ" (the test prints the first of them): the sellswords' camp (`ValleySellswords/SellswordCamp`, with its tent and bodies) is not there at all when the journey is opened from within another one, and `FlagonDoor/FlagonLamp` has its light at (-23.0, 7.3, -17.0) where by itself it stands at 0, 0, 0. The other check, that the places are the same at every opening, is green.
 
 **test_valley_mounts: 111 of 112.** The stable's rail is mended (STABLE green); left is PERF, ridden 159 us against 100, a clock on a loaded box: no verdict.
+
+**test_out_of_the_water: 4 red.** OW2, the one a player feels: of 54 places in plate, one holds him for 60 s through 41 leaps. OW5 (in plate 5 places, 4 allowed), OW6 (a low ledge and no further: 1 place in cloth, 1 in plate, 0 allowed). On the base 5bd352fb none of these is red there; it has one of its own, OW4 (RES_1223_124307, by another runner). Places as the test names them:
+```
+     LOW LEDGE (-73.7, -163.2) to (-73.5, -162.5), 0 kg, dry after ten seconds but no further that way: at (-72.73, -1.17, -159.58), 0.43 over the water
+  [FAIL] OW6 :: in cloth he comes to stand dry on a low ledge and no further at 1 places, 0 at most
+     LOW LEDGE (-73.7, -163.2) to (-73.5, -162.5), 45 kg, dry after ten seconds but no further that way: at (-73.54, -1.14, -159.47), 0.46 over the water
+  [FAIL] OW5 :: in plate at 5, 4 at most
+  [FAIL] OW6 :: in plate at 1, 0 at most
+     LOW LEDGE (-131.6, 240.6) to (-130.1, 240.6), 0 kg, dry after ten seconds but no further that way: at (-130.39, -1.24, 240.6), 0.36 over the water
+  [FAIL] OW2 :: 54 places in plate, 1 hold him, the longest 60.0 s, 41 leaps
+```
 
 
