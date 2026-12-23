@@ -7,6 +7,13 @@
     {"site": "cottage_back_se", "label": "Orchard End", "price": 320, "upkeep": 18, "min_standing": 10},
     {"site": "cottage_back_ne", "label": "Alden's Cottage", "price": 260, "upkeep": 14, "min_standing": 0, "holder": "comp_alden", "where": "in the back lane north-east of the crossroads"}
   ],
+  "country": {
+    "doc": "Cloud X roles: the empty houses of the country's towns (ValleyHomesCountry). How many stand empty: settlement_people.json `vacant`. price by the place's tier, times wealth_pct by its wealth (0 to 3), times the worst of crisis_pct while the town is in trouble; upkeep a week is upkeep_pct of the price.",
+    "price": {"farmstead": 90, "hamlet": 120, "village": 180, "town": 300, "city": 460, "metropolis": 560, "capital": 640},
+    "wealth_pct": [75, 100, 135, 180],
+    "crisis_pct": {"siege": 50, "war": 70, "plague": 60, "famine": 75, "fire": 80, "unrest": 85},
+    "upkeep_pct": 6
+  },
   "furnish": {"price": 30, "max_sets": 2},
   "lodger": {"base_rent": 10, "rent_per_set": 6, "min_sets": 1, "names": ["Hesk Tanner", "Ilsa Reed", "Odo Penhallow", "Mira Cobb"]},
   "inheritance_tax_percent": 10,
@@ -15,6 +22,7 @@
   "stash_step": 10,
   "money_word": "coppers",
   "words": {
+    "country_label": "the old {family} house",
     "prompt_sale": "[@interact] For sale: {label}, {price|money}",
     "prompt_home": "[@interact] Your home: {label}",
     "prompt_locked": "[@interact] {label} (locked)",

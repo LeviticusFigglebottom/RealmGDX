@@ -9,6 +9,8 @@
     "granary": "farmer", "fishery": "fisher", "sawmill": "woodcutter", "charcoal_camp": "woodcutter",
     "mine_head": "miner", "smithy": "smith", "trading_post": "trader", "tavern": "innkeep"
   },
+  "vacant": {"doc": "Houses nobody lives in, for sale (cloud X, ValleyHomesCountry): so many by tier, the last of the place's homes, as long as min_left homes are lived in.",
+    "by_tier": {"hamlet": 1, "village": 1, "town": 2, "city": 3, "metropolis": 3, "capital": 3}, "min_left": 3},
   "home_role": "commoner",
   "child_role": "child",
   "notable_job_roles": ["innkeep", "smith", "trader", "farmer", "fisher", "woodcutter", "miner", "merchant", "baker", "weaver"],

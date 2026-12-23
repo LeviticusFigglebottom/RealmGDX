@@ -30,7 +30,7 @@ static func hourly(s: Object) -> void:
 	var cmds: Array = []
 	# INTENT: schedules
 	for id: int in ids:
-		if not _npc_active(s, id):
+		if not _npc_active(s, id) or s.is_visitor(id):       # another town's people keep their own day
 			continue
 		var c := _schedule_intent(s, id, h)
 		if not c.is_empty():
@@ -40,7 +40,7 @@ static func hourly(s: Object) -> void:
 	s.town_mood = TownPressure.ease(int(s.town_mood), int(s.town_pressure) * 10)
 	# needs + mood (per person, order-free)
 	for id: int in ids:
-		if (int(s.persons[id].flags) & E.P_ALIVE) == 0:
+		if (int(s.persons[id].flags) & E.P_ALIVE) == 0 or s.is_visitor(id):
 			continue
 		_needs_and_mood(s, id)
 	# INTENT: rumour exchange at shared tables, guard decisions
@@ -87,6 +87,8 @@ static func nightly(s: Object) -> void:
 			if not keen or keeps_quiet(s, id, int(r.event)):
 				continue
 			for g: int in guards:
+				if int(s.persons[g].residence) != int(s.persons[id].residence):
+					continue                                   # each town's people tell their own watch
 				if s.info_row(g, int(r.event)).is_empty():
 					cmds.append({"op": OP_TELL, "order": OP_TELL, "issuer": id, "seq": int(r.event) & 0xFFFF, "target": g,
 						"event": int(r.event), "extra_dist": 0, "salience": 230})

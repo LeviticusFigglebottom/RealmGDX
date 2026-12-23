@@ -38,6 +38,9 @@ var session: Object = null
 ## site id -> {site, bid, label, door: Vector3, out: Vector3, side: Vector3, lot: Array}, filled by ensure_houses.
 var houses: Dictionary = {}
 var _order: Array[String] = []
+var _country_of := 0                    # the region design whose empty houses are among `houses` (ValleyHomesCountry)
+var _doors_ms := 0
+var _priced_day := {}                   # country site -> the day its price was last looked at
 ## slot -> {day0: int, weeks_done: int, homes: {bid(int): {sets, lodger, weeks_late, seized}}}
 var _slots: Dictionary = {}
 ## The reckoning's lines per slot since the last read (the walked side toasts them): slot -> Array[String].
@@ -159,35 +162,37 @@ func hub_settlement_id() -> int:
 	return maxi(1, int(session.get(&"active_settlement_id")))
 
 
-func standing_of(slot: int) -> int:
+func standing_of(slot: int, bid := 0) -> int:
 	var prog := _progression()
 	if prog == null or prog.faction_ledger == null:
 		return 0
-	return int(prog.faction_ledger.get_settlement_rep(slot, hub_settlement_id()).get("standing", 0))
+	return int(prog.faction_ledger.get_settlement_rep(slot, int(house_by_bid(bid).get("sid", hub_settlement_id()))).get("standing", 0))
 
 
 # ------------------------------------------------------------------ houses
 
 ## Reads the data rows against the valley's site plan and registers each house with PropertyDeeds (once).
-## `world` is the ValleyWorld (its landscape's site plan, voxel size S and offset). Returns the number known.
-func ensure_houses(world: Object) -> int:
+## `world` is the ValleyWorld (its landscape's site plan, voxel size S and offset). `at`: where the player is; the empty houses
+## of a country town come onto the deed roll when he is near. Returns the number known.
+func ensure_houses(world: Object, at := Vector3.INF) -> int:
 	var book := deeds_book()
 	if book == null:
 		return 0
 	if houses.is_empty() and world != null:
 		_read_sites(world)
+	_country(world, at)
 	var base := num("building_id_base", 8000000000)
 	for site: String in _order:
 		var h: Dictionary = houses[site]
 		var bid := int(h["bid"])
-		if book.properties.has(bid):
+		if book.properties.has(bid) or (h.has("sid") and not bool(h.get("near", false))):
 			continue
 		var row: Dictionary = h["row"]
 		var holder := _holder_of(String(row.get("holder", "")))
 		var res := book.register_property({
-			"building_id": bid, "settlement_id": hub_settlement_id(), "settlement_name": String(session.call(&"settlement_name")) if session.has_method(&"settlement_name") else "",
+			"building_id": bid, "settlement_id": int(h.get("sid", hub_settlement_id())), "settlement_name": town_name(bid),
 			"label": String(h["label"]), "building_type": "cottage", "lot": h["lot"], "storeys": 1,
-			"plan_seed": bid - base, "condition": "new", "deed_value": int(row.get("price", 200)),
+			"plan_seed": bid - base, "culture": String((h.get("rec", {}) as Dictionary).get("culture", "hearthfolk")), "condition": "new", "deed_value": int(row.get("price", 200)),
 			"upkeep_cp": int(row.get("upkeep", 10)), "min_standing": int(row.get("min_standing", 0)),
 			"available_for_sale": holder.is_empty(), "storage_chest_id": "home_%s" % site,
 			"npc_owner_id": int(holder.get("person_id", 0)), "npc_owner_name": String(holder.get("name", "")),
@@ -195,6 +200,57 @@ func ensure_houses(world: Object) -> int:
 		if bool(res.get("ok", false)) and not holder.is_empty():
 			_settle_old_death(h)
 	return houses.size()
+
+
+## The empty houses of the country's towns, beside the home valley's (ValleyHomesCountry): read once a design, their doorways
+## as the houses grow, and what an unsold one costs today in the town he is near.
+func _country(world: Object, at: Vector3) -> void:
+	var design := ValleyHomesCountry.design_of(world)
+	if design == null:
+		return
+	if _country_of != design.get_instance_id():
+		_country_of = design.get_instance_id()
+		var rows := ValleyHomesCountry.read(world)
+		for site: String in rows:
+			if not houses.has(site):
+				_order.append(site)
+			houses[site] = rows[site]
+	if Time.get_ticks_msec() - _doors_ms > ValleyHomesCountry.DOORS_MS:
+		_doors_ms = Time.get_ticks_msec()
+		ValleyHomesCountry.doors_again(houses, world)
+	if at == Vector3.INF:
+		return
+	for site2: String in _order:
+		var h: Dictionary = houses[site2]
+		if not h.has("sid"):
+			continue
+		h["near"] = at.distance_to(h["centre"]) <= ValleyHomesCountry.NEAR_M
+		if bool(h["near"]) and int(_priced_day.get(site2, -1)) != today():
+			_priced_day[site2] = today()
+			_ask_today(h)
+
+
+## A town in trouble sells its empty houses cheaper, a town at peace at its own price; a house somebody owns keeps the
+## price it was bought at.
+func _ask_today(h: Dictionary) -> void:
+	var crises: Variant = TownSizes.live_crises(session.get(&"chronicle") as Object, int(h["sid"]))
+	var price := ValleyHomesCountry.price_of(h, crises if crises is Array else [])
+	var row: Dictionary = h["row"]
+	row["price"] = price
+	row["upkeep"] = ValleyHomesCountry.upkeep_for(price)
+	var book := deeds_book()
+	if book.properties.has(int(h["bid"])) and owner_of(int(h["bid"])) < 0:
+		var p: Dictionary = book.properties[int(h["bid"])]
+		p["deed_value"] = price
+		p["upkeep_cp"] = int(row["upkeep"])
+
+
+## The town house `bid` stands in, by name.
+func town_name(bid: int) -> String:
+	var h := house_by_bid(bid)
+	if h.has("town"):
+		return String(h["town"])
+	return String(session.call(&"settlement_name")) if session.has_method(&"settlement_name") else ""
 
 
 ## The companion catalogue's row of a house's holder ({}: no holder).
@@ -456,7 +512,7 @@ func buy(slot: int, bid: int) -> Dictionary:
 	if not bool(res.get("ok", false)):
 		var err := String(res.get("error", ""))
 		var args := {"price": int(res.get("required_cp", deed(bid).get("deed_value", 0))), "have": int(res.get("available_cp", purse_of(slot))),
-			"need": int(res.get("required_standing", 0)), "standing": int(res.get("current_standing", standing_of(slot))), "error": err}
+			"need": int(res.get("required_standing", 0)), "standing": int(res.get("current_standing", standing_of(slot, bid))), "error": err}
 		var key := "why_" + err
 		return {"ok": false, "error": err, "text": word(key, args) if (cfg().get("words", {}) as Dictionary).has(key) else word("why_other", args)}
 	_reconcile(slot)

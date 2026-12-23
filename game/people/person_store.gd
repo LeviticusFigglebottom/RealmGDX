@@ -180,6 +180,27 @@ func place_by_key(key: StringName) -> int:
 	return 0
 
 
+## Whether `id` lives in another town than this store's own (ValleyLawTowns: whoever of a town of the country saw a crime,
+## was robbed, keeps its watch or sits in its court). They keep to their own town: no evening here, no gossip with ours.
+func is_visitor(id: int) -> bool:
+	return persons.has(id) and int((persons[id] as Dictionary).get("residence", settlement_id)) != settlement_id
+
+
+## Lets a person go for good, with all that is held of them (a visitor who knows nothing any more).
+func remove_person(id: int) -> void:
+	for t: Dictionary in [persons, names, extra, info, rels, schedule, goals]:
+		t.erase(id)
+	for k: Variant in rels:
+		(rels[k] as Dictionary).erase(id)
+	for book: Dictionary in [handled, silenced]:
+		for hk: Variant in book.keys():
+			if int(String(hk).get_slice(":", 0)) == id:
+				book.erase(hk)
+	for tb: String in ["persons", "info", "rels", "schedule", "goals"]:
+		if _dirty.has(tb):
+			(_dirty[tb] as Dictionary).erase(id)
+
+
 func person_by_key(key: StringName) -> int:
 	var keys := extra.keys()
 	keys.sort()

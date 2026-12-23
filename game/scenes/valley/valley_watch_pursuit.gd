@@ -7,6 +7,7 @@ extends RefCounted
 ## The guard's schedule is held while he walks (ValleyResidents.external_hold, the hook ws6's bucket crew uses); when
 ## the warrant is closed (a fine paid, gone quietly) or the player is no longer wanted, the hold is released and the
 ## guard is sent back to where his schedule had him. A player who is not wanted is never pursued.
+## In a town of the country the guard is one of its own (SettlementCrowd, `crowd`) and walks its streets.
 ## Per player slot; one pursuer per slot (the guard named by the warrant).
 
 const STRIDE_MPS := 2.1          # a guard on an errand: brisker than the town's 1.44 m/s walk, not a run
@@ -18,6 +19,7 @@ const REPATH_S := 1.0            # a new route at most once a second ...
 const REPATH_MOVE_M := 1.5       # ... and only when the player has moved this far from the last one's end
 
 var player_slot := 0
+var crowd: SettlementCrowd = null    # the people of the country's towns (null with the region off)
 var guard_key := ""              # the guard walking now ("" when nobody is)
 var eid := 0
 var path := PackedVector2Array()
@@ -35,15 +37,16 @@ var _prey_at := Vector2.INF
 ## Returns {pursuing, guard_key, distance}.
 func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3) -> Dictionary:
 	var g: Dictionary = deeds.arrest_goal(player_slot) if deeds != null else {}
-	if g.is_empty() or residents == null or not is_instance_valid(residents) or player_pos == Vector3.INF:
+	if g.is_empty() or (crowd == null and (residents == null or not is_instance_valid(residents))) or player_pos == Vector3.INF:
 		release(residents)
 		return {"pursuing": false}
 	var key := String(g.get("guard_key", ""))
 	if key != guard_key:
 		release(residents)
-	var a: Object = residents.call(&"agent", key)
+	var a := agent(residents, key)
 	if a == null:
 		return {"pursuing": false}
+	var townsman := a as SettlementCrowd.Agent
 	var here := Vector2((a.pos as Vector3).x, (a.pos as Vector3).z)
 	var goal := Vector2(player_pos.x, player_pos.z)
 	var dist := here.distance_to(goal)
@@ -61,12 +64,17 @@ func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3) -> D
 		arrived = true
 		pace = 0.0
 		a.speed_now = 0.0
+		if townsman != null:
+			townsman.led = Vector2.ZERO
 		a.yaw = PathWalk.turn(a.yaw, atan2(goal.x - here.x, goal.y - here.y), dt)
 		return {"pursuing": true, "guard_key": key, "distance": dist}
 	arrived = false
 	if path_i >= path.size() or (repath_t <= 0.0 and path_goal.distance_to(goal) > REPATH_MOVE_M):
-		var nav: Variant = residents.get(&"nav")
-		path = (nav as Object).call(&"find_path", here, _reach(goal)) if nav != null else PackedVector2Array([goal])
+		if townsman != null:
+			path = crowd.way(townsman.town, here, goal)
+		else:
+			var nav: Variant = residents.get(&"nav")
+			path = (nav as Object).call(&"find_path", here, _reach(goal)) if nav != null else PackedVector2Array([goal])
 		if path.is_empty():
 			path = PackedVector2Array([goal])
 		path_i = 0
@@ -74,6 +82,7 @@ func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3) -> D
 		repath_t = REPATH_S
 	pace = move_toward(pace, minf(CHASE_MPS if chasing else STRIDE_MPS, maxf(0.5, 2.0 * (dist - STOP_M + 0.3) + (prey_mps if chasing else 0.0))), 4.0 * dt)      # off the mark and up to them at a person's own ease
 	var step := pace * dt
+	var set_out := here
 	while step > 0.0 and path_i < path.size():
 		var wp := path[path_i]
 		var d := here.distance_to(wp)
@@ -90,6 +99,13 @@ func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3) -> D
 			step = 0.0
 		if here.distance_to(goal) <= STOP_M:
 			break
+	if townsman != null:
+		townsman.pos2 = here
+		townsman.base = here
+		townsman.pos = Vector3(here.x, crowd.ground_y(here.x, here.y, townsman.pos.y), here.y)
+		townsman.led = (here - set_out) / dt if dt > 0.0 else Vector2.ZERO
+		townsman.speed_now = pace
+		return {"pursuing": true, "guard_key": key, "distance": here.distance_to(goal)}
 	var places: Variant = residents.get(&"places")
 	a.pos = (places as Object).call(&"ground", here) if places != null else Vector3(here.x, (a.pos as Vector3).y, here.y)
 	a.speed_now = pace
@@ -102,14 +118,25 @@ static func _reach(goal: Vector2) -> Vector2:
 	return door if door != Vector2.INF else WalkRound.outside(goal)
 
 
+## The guard's body, Belorgard's or a country town's (null when he is nowhere near to walk).
+func agent(residents: Object, key: String) -> Object:
+	var a: Object = residents.call(&"agent", key) if residents != null and is_instance_valid(residents) else null
+	if a == null and crowd != null and is_instance_valid(crowd):
+		a = crowd.agent(key)
+	return a
+
+
 func _take(residents: Object, a: Object, key: String) -> void:
 	guard_key = key
 	eid = int(a.eid)
-	(residents.get(&"external_hold") as Dictionary)[eid] = true
 	# Out of doors and on his feet: a seated or indoor guard gets up and comes out.
 	a.phase = ValleyResidents.PH_WALK
-	a.seated = false
-	a.pose_kind = &""
+	if a is SettlementCrowd.Agent:
+		crowd.hold(key, true)
+	else:
+		(residents.get(&"external_hold") as Dictionary)[eid] = true
+		a.seated = false
+		a.pose_kind = &""
 	path = PackedVector2Array()
 	path_i = 0
 	path_goal = Vector2.INF
@@ -124,7 +151,9 @@ func _take(residents: Object, a: Object, key: String) -> void:
 func release(residents: Object) -> void:
 	if guard_key == "":
 		return
-	if residents != null and is_instance_valid(residents):
+	if crowd != null and is_instance_valid(crowd) and crowd.agent(guard_key) != null:
+		crowd.send_back(guard_key)
+	elif residents != null and is_instance_valid(residents):
 		(residents.get(&"external_hold") as Dictionary).erase(eid)
 		var a: Object = residents.call(&"agent", guard_key)
 		if a != null:

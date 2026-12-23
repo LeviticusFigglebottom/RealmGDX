@@ -1,0 +1,140 @@
+extends SceneTree
+## Cloud X roles (docs/cloud/x/roles.md): a house of one's own in a village and in a town of the country, from New Journey (seed 5, the
+## country on) by a run, E, the cards' buttons and F5/F9. The purse is filled by code; nights by the house's own bed.
+##   HC0  the journey begins; every town has one to three empty houses, nobody lives there and no trade opens there
+##   HC1  a town asks more than a village, and less while it is at war (the rule)
+##   HC2  in the village the door says "for sale" with its price; the card names the village; he buys it at that price
+##   HC3  F5 and F9 there: the house is still his, by its settlement and its house, and only once on the deed roll
+##   HC4  he sleeps in it till morning, and puts money in its chest
+##   HC5  a second house in the town; both are on the roll, and a week later the upkeep of both is paid
+##   HC6  PLANTED FAULT: a house whose people live there is not for sale (the vacancy emptied, no row is made)
+##   HC7  Belorgard's three rows are as they were
+##   godot --headless --path game --script res://tests/life/test_life_home_country.gd
+
+const LC := preload("res://tests/life/life_country.gd")
+
+var c: RefCounted = null
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	OS.set_environment("REALM_REGION", "1")
+	_run.call_deferred()
+
+
+func homes() -> ValleyHomes:
+	return ValleyHomes.of(c.v.session)
+
+
+func hl() -> ValleyHomesLife:
+	return ValleyLife.of(c.v).provider("property") as ValleyHomesLife
+
+
+func _run() -> void:
+	c = LC.new()
+	if not c.gate("HC0a", await c.boot(self, "home_country"), "New Journey with the country"):
+		quit(await c.end("LIFE HOME COUNTRY"))
+		return
+	var village: Dictionary = c.nearest(["village"])
+	var town: Dictionary = c.nearest(["town", "city"])
+	_empty_houses()
+	_prices()
+	await _village(village)
+	await _town(town)
+	var data := SettlementPeople._data(SettlementPeople.PEOPLE_REL)
+	var keep: Variant = data["vacant"]
+	data["vacant"] = {}
+	c.gate("HC6", ValleyHomesCountry.read(c.v.world).is_empty(), "planted: where every house is lived in none is for sale")
+	data["vacant"] = keep
+	var three: Array = homes().site_ids().filter(func(s: String) -> bool: return not s.contains(":"))
+	c.gate("HC7", three.size() == 3 and int(homes().deed(int(homes().house("cottage_e")["bid"])).get("deed_value", 0)) == 200, "Belorgard's rows are as they were", str(three))
+	quit(await c.end("LIFE HOME COUNTRY"))
+
+
+func _empty_houses() -> void:
+	var bad: Array = []
+	var n := 0
+	for r: Dictionary in SettlementServices.design_of(c.v).settlement_recs:
+		var sid := int(r.get("settlement_id", 0))
+		if sid == 0:
+			continue
+		var rows := TownDuties.homes_of(c.v, sid)
+		n += rows.size()
+		var lived := (r["buildings"] as Array).filter(func(b: Dictionary) -> bool: return String(b["role"]) == "home").size()
+		if rows.size() > 3 or (rows.is_empty() and lived > 3):
+			bad.append("%s (%s, %d homes): %d" % [r["name"], r.get("tier", "-"), lived, rows.size()])
+		for h: Dictionary in rows:
+			var bid := String((h["building"] as Dictionary)["id"])
+			if (SettlementServices.cast_of(r, SettlementServices.design_of(c.v).seed_val)["residents"] as Array).any(func(p: Dictionary) -> bool: return String(p["home"]) == bid) \
+					or c.tl().businesses(c.v).any(func(b: Dictionary) -> bool: return String(b.get("building_id", "")) == bid):
+				bad.append("%s: %s is not empty" % [r["name"], bid])
+		print("    %s (%s): %s" % [r["name"], r.get("tier", "-"), ", ".join(rows.map(func(h: Dictionary) -> String: return "%s %d" % [h["label"], int(h["row"]["price"])]))])
+	c.gate("HC0", n >= 4 and bad.is_empty(), "%d empty houses in the country" % n, str(bad))
+
+
+func _prices() -> void:
+	var v := {"tier": "village", "wealth": 1}
+	var t := {"tier": "town", "wealth": 1}
+	c.gate("HC1", ValleyHomesCountry.price_of(t, []) > ValleyHomesCountry.price_of(v, []) and ValleyHomesCountry.price_of(t, ["war"]) < ValleyHomesCountry.price_of(t, []),
+		"dearer in a town, cheaper in a war", "%d, %d, %d" % [ValleyHomesCountry.price_of(v, []), ValleyHomesCountry.price_of(t, []), ValleyHomesCountry.price_of(t, ["war"])])
+
+
+## Runs to the first empty house of `rec`'s town and buys it at its door: {h, price, words, ok}.
+func _buy(rec: Dictionary) -> Dictionary:
+	await c.into(rec)
+	var rows := TownDuties.homes_of(c.v, int(rec["settlement_id"]))
+	if rows.is_empty():
+		return {"ok": false}
+	var h: Dictionary = rows[0]
+	c.tl().pay(c.v, 1500)          # STAGED: the price is not earned here
+	var words: String = await c.walk_and_press(ValleyHomesLife.door_point(h), 0.4)
+	var text: String = c.card_text()
+	var price := int(homes().deed(int(h["bid"])).get("deed_value", 0))
+	var p0: int = c.purse()
+	var ok: bool = await c.D.click("home_buy")
+	await c.D.frames(3)
+	return {"h": h, "price": price, "words": words, "text": text, "paid": p0 - c.purse(), "ok": ok and homes().owner_of(int(h["bid"])) == c.v.local_slot}
+
+
+func _village(rec: Dictionary) -> void:
+	var b := await _buy(rec)
+	if not c.gate("HC2", bool(b["ok"]) and String(b["words"]).contains("For sale") and String(b["text"]).contains(SettlementServices.place_name(rec)) and int(b["paid"]) == int(b["price"]) and int(b["price"]) > 0,
+			"a house in %s bought at its door" % rec["name"], "%s | %s | paid %s of %s | %s" % [b.get("words", ""), String(b.get("text", "")).left(200), b.get("paid", 0), b.get("price", 0), hl().last_text]):
+		return
+	var bid := int(b["h"]["bid"])
+	await c.save_load()
+	var mine: Array = homes().homes_of(c.v.local_slot)
+	c.gate("HC3", mine == [bid] and int(homes().deed(bid)["settlement_id"]) == int(rec["settlement_id"]) and String(homes().deed(bid)["storage_chest_id"]).contains(String(b["h"]["site"])),
+		"his after F9", str(mine) + str(homes().deed(bid)).left(200))
+	if not ValleyOrientation.may_sleep(c.v):
+		await c.pass_to_hour(20.0)
+	var at := ValleyHomesLife.door_point(homes().house(String(b["h"]["site"])))
+	await c.walk_and_press(at, 0.4)
+	if "home_chest" in c.D.card_ids():
+		await c.D.click("home_chest")
+		await c.D.click("chest_put_money")
+		await c.D.click("chest_back")
+	var held := int(homes().stash_of(c.v.local_slot, bid).get(ValleyHomes.MONEY_KEY, 0))
+	var t0: int = c.tick()
+	var slept: bool = await c.D.click("home_rest")
+	for _i in 900:
+		if c.hour() >= 5.0 and c.hour() < 12.0:
+			break
+		await c.D.frames(1)
+	c.gate("HC4", slept and c.tick() - t0 >= 180 and c.hour() >= 5.0 and c.hour() < 12.0 and held > 0, "a night in his own bed, and money in the chest",
+		"%d min, %.1f h, %d in the chest, %s" % [c.tick() - t0, c.hour(), held, hl().last_text])
+
+
+func _town(rec: Dictionary) -> void:
+	var b := await _buy(rec)
+	var mine: Array = homes().homes_of(c.v.local_slot)
+	var weeks: int = int(homes()._st(c.v.local_slot)["weeks_done"])
+	for _d in 7:
+		await c.pass_to_hour(fposmod(c.hour() + 23.9, 24.0))
+	await c.seconds(1.0)
+	var done := int(homes()._st(c.v.local_slot)["weeks_done"])
+	var owed := 0
+	for bid: int in mine:
+		owed += int(homes().deed(bid).get("tax_arrears_cp", 0))
+	c.gate("HC5", bool(b["ok"]) and mine.size() == 2 and done > weeks and owed == 0, "a second house in %s; the week is paid for both" % rec["name"],
+		"%s weeks %d -> %d, owed %d, %s" % [str(mine), weeks, done, owed, hl().last_text])

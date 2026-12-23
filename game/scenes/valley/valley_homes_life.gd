@@ -37,7 +37,8 @@ func _homes(lv: Node) -> ValleyHomes:
 		return null
 	var h := ValleyHomes.of(s as Object)
 	if h != null:
-		h.ensure_houses(lv.get(&"world") as Object)
+		var body: Variant = lv.get(&"player_actor")
+		h.ensure_houses(lv.get(&"world") as Object, (body as Node3D).global_position if body is Node3D and is_instance_valid(body) and (body as Node3D).is_inside_tree() else Vector3.INF)
 	return h
 
 
@@ -178,12 +179,12 @@ func open_sale(lv: Node, bid: int) -> Dictionary:
 	var need := h.min_standing_of(bid)
 	if need > 0:
 		# The town's standing, not the realm's the hall's book keeps: named as such (ValleyRankVerbs.standing_words).
-		facts.append({"k": ValleyHomes.word("fact_standing", {"place": String(lv.get(&"session").call(&"settlement_name"))}),
-			"v": ValleyHomes.word("fact_standing_v", {"need": need, "have": h.standing_of(slot)})})
+		facts.append({"k": ValleyHomes.word("fact_standing", {"place": h.town_name(bid)}),
+			"v": ValleyHomes.word("fact_standing_v", {"need": need, "have": h.standing_of(slot, bid)})})
 	_card_kind = "sale"
 	_card_bid = bid
 	_ensure_card(lv)
-	return _card.present({"title": ValleyHomes.word("sale_title", {"label": label}), "subtitle": String(lv.get(&"session").call(&"settlement_name")),
+	return _card.present({"title": ValleyHomes.word("sale_title", {"label": label}), "subtitle": h.town_name(bid),
 		"body": ValleyHomes.word("sale_body"), "facts": facts, "show_hints": true, "realm_material": "manuscript",
 		"choices": [
 			{"id": "home_buy", "text": ValleyHomes.word("buy"), "enabled": true,
@@ -200,7 +201,7 @@ func open_will(lv: Node, bid: int) -> Dictionary:
 	_card_bid = bid
 	_ensure_card(lv)
 	return _card.present({"title": ValleyHomes.word("will_title", {"label": String(h.house_by_bid(bid).get("label", ""))}),
-		"subtitle": String(lv.get(&"session").call(&"settlement_name")),
+		"subtitle": h.town_name(bid),
 		"body": ValleyHomes.word("will_body", {"holder": h.holder_name(bid)}), "facts": [
 			{"k": ValleyHomes.word("fact_tenth"), "v": _money(tax)},
 			{"k": ValleyHomes.word("fact_upkeep"), "v": _money(h.upkeep_of(bid))},
@@ -252,7 +253,7 @@ func open_home(lv: Node, bid: int) -> Dictionary:
 	var greet := ValleyWeave.town_door_greeting(lv, slot, String(h.house_by_bid(bid).get("site", "")))   # the family who live here
 	if greet != "":
 		body = greet + " " + body
-	return _card.present({"title": ValleyHomes.word("home_title", {"label": label}), "subtitle": String(lv.get(&"session").call(&"settlement_name")),
+	return _card.present({"title": ValleyHomes.word("home_title", {"label": label}), "subtitle": h.town_name(bid),
 		"body": body, "facts": facts, "choices": choices, "show_hints": true, "realm_material": "manuscript"})
 
 
@@ -264,7 +265,7 @@ func open_seized(lv: Node, bid: int) -> Dictionary:
 	_card_kind = "seized"
 	_card_bid = bid
 	_ensure_card(lv)
-	return _card.present({"title": ValleyHomes.word("seized_title", {"label": label}), "subtitle": String(lv.get(&"session").call(&"settlement_name")),
+	return _card.present({"title": ValleyHomes.word("seized_title", {"label": label}), "subtitle": h.town_name(bid),
 		"body": ValleyHomes.word("seized_body", {"owed": owed}),
 		"facts": [{"k": ValleyHomes.word("fact_arrears"), "v": _money(owed)}, {"k": ValleyHomes.word("fact_stash"), "v": _stash_line(h.stash_of(slot, bid))}],
 		"choices": [
@@ -297,7 +298,7 @@ func open_chest(lv: Node, bid: int) -> Dictionary:
 	_card_kind = "chest"
 	_card_bid = bid
 	_ensure_card(lv)
-	return _card.present({"title": ValleyHomes.word("chest_title", {"label": label}), "subtitle": String(lv.get(&"session").call(&"settlement_name")),
+	return _card.present({"title": ValleyHomes.word("chest_title", {"label": label}), "subtitle": h.town_name(bid),
 		"body": ValleyHomes.word("chest_body"), "facts": [{"k": ValleyHomes.word("fact_stash"), "v": _stash_line(stash)},
 			{"k": ValleyHomes.word("fact_purse"), "v": _money(maxi(0, h.purse_of(slot)))}],
 		"choices": choices, "show_hints": true, "realm_material": "manuscript"})

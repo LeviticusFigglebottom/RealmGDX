@@ -99,6 +99,7 @@ class Agent extends RefCounted:
 	var y := 0.0
 	var t := 0.0
 	var held := false
+	var led := Vector2.ZERO             # held and walked by somebody else (the watch on an errand): how fast, m/s
 	var talk_look := NAN
 	var walk: PathWalk = null           # drawn: the walk being walked (metres, eased); null: they stand
 	var walk_key := ""                  # the route it is on ("from>to")
@@ -249,7 +250,7 @@ func tick(dt: float, viewers: Array) -> void:
 	var n := mini(SCAN_PER_FRAME, _all.size())
 	for _k in n:
 		var a: Agent = _all[_scan_i]
-		if not a.drawn and not _going.has(a):
+		if not a.drawn and not a.held and not _going.has(a):
 			_eval(a, minute, true)
 		a.dist = _dist(a, viewers)
 		last_frame["scanned"] = int(last_frame["scanned"]) + 1
@@ -368,7 +369,7 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 		if a.speed_now < 0.03:
 			a.speed_now = 0.0
 	else:
-		a.vel = Vector2.ZERO
+		a.vel = a.led
 	_ground(a)
 	a.dist = _dist(a, viewers)
 	var want := a.tier != TIER_C and (a.phase != PH_INDOORS or a.held)
@@ -1199,6 +1200,36 @@ func hold(key: String, on: bool) -> bool:
 		a.held = false
 		a.talk_look = NAN
 	return true
+
+
+## The way along the town's streets from `from` to `to` (one search; nothing is kept). Straight when the town is asleep.
+func way(tw: Town, from: Vector2, to: Vector2) -> PackedVector2Array:
+	if tw == null or not tw.live or tw.nodes.is_empty() or from.distance_to(to) < 6.0:
+		return PackedVector2Array([to])
+	var pa := _anchor(tw, "~from", from)
+	var pb := _anchor(tw, "~to", to)
+	tw.anchors.erase("~from")
+	tw.anchors.erase("~to")
+	var out := _path_between(tw, pa, pb, _search(tw, pa))
+	out.append(to)
+	return out
+
+
+## Whoever was led away from their day (`led`) walks back to it from where they stand.
+func send_back(key: String) -> void:
+	var a := agent(key)
+	if a == null or not a.held:
+		return
+	a.led = Vector2.ZERO
+	a.base = a.pos2
+	a.aside.at = Vector2.ZERO
+	a.aside.v = Vector2.ZERO
+	hold(key, false)
+	a.walk = PathWalk.new()
+	a.walk_to = int(_plan(a, clock.minute_f(), false)["entry"])
+	a.walk_key = ""
+	a.walk.start(way(a.town, a.pos2, a.spots[a.walk_to]["pt"] as Vector2), a.pos2)
+	a.phase = PH_WALK
 
 
 ## Every live resident's state at clock minute `minute` (pure: the tests compare two crowds and two hours with it).

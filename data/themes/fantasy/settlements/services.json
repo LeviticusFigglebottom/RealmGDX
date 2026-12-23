@@ -9,6 +9,8 @@
   "sell": "Sell %s for %d cp",
   "sell_hint": "You carry %d.",
   "leave_stall": "Leave the stall",
+  "steal": "Lift something while %s looks away",
+  "steal_hint": "Theft is a deed. Eyes in the square may be on you.",
   "stall_title": "%s's Stall",
   "stall_title_anon": "A Stall",
   "stall_body": "Wares laid out at %s's own prices.",

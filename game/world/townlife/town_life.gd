@@ -137,6 +137,8 @@ func region_towns(lv: Node) -> Array:
 			var cast_v: Variant = casts.get(String(r.get("id", "")), null)
 			var cast: Dictionary = cast_v if cast_v is Dictionary else SettlementPeople.cast(r, seed_val)
 			t["own_people"] = true
+			var vacant: Array = SettlementPeople.vacant_homes(r)      # cloud X roles: an empty house for sale is no shop front
+			t["buildings"] = (t["buildings"] as Array).filter(func(bl: Dictionary) -> bool: return not vacant.has(String(bl["id"])))
 			t["people"] = TownSizes.people_of(cast)
 			out.append(t)
 	return out
@@ -660,6 +662,8 @@ func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 	for a: Dictionary in applied:
 		if String(a["key"]) == "rumour" and String(a["value"]) != "":
 			text = (text + " " + String(a["value"])).strip_edges()
+	if role == "thief" and res.get("won", null) == true and int(town_of(lv, String(b["sid"])).get("settlement_id", 0)) != 0:
+		_unnoticed(lv, b, act)      # cloud X roles: the keeper was none the wiser; the street may have been
 	if role == "thief" and res.get("won", null) == false:
 		text = TownModel.fill(TownCatalog.word("caught"), vars_of(lv, b)) + " " + text
 	return {"ok": bool(res.get("ok", true)), "text": text, "won": res.get("won", null), "role": role, "applied": applied}
@@ -855,9 +859,19 @@ func _deed(lv: Node, slot: int, b: Dictionary, k: String, kind: String) -> bool:
 	var dl: Object = s.get(&"deeds")
 	if dl == null:
 		return false
+	if int(town_of(lv, String(b["sid"])).get("settlement_id", 0)) != 0:      # cloud X roles: seen and charged by that town's own people
+		return ValleyLawLife.of(lv).towns_of(lv).business_deed(b, kind, true)
 	var rec: Dictionary = dl.call(&"record", slot, StringName(kind), {"pos": b.get("pos", Vector3.ZERO), "observers": [], "magnitude": 1.0,
 		"subkind": "town_" + String(b["kind"]), "flags": 0}) as Dictionary
 	return bool(rec.get("ok", false))
+
+
+## A thief's act that came off, in a town of the country: the crime it would have been, for whoever outside saw it.
+func _unnoticed(lv: Node, b: Dictionary, act: Dictionary) -> void:
+	for e_v: Variant in ((act.get("chance", {}) as Dictionary).get("lose", []) as Array):
+		if e_v is Dictionary and (e_v as Dictionary).has("law"):
+			ValleyLawLife.of(lv).towns_of(lv).business_deed(b, String((e_v as Dictionary)["law"]), false)
+			return
 
 
 ## The rumours provider tells one through this business's keeper (a teller of the kind's `teller` kind, townsfolk by

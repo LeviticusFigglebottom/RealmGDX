@@ -1,7 +1,7 @@
 {
  "format": "realm-town-duties",
  "schema_version": 1,
- "doc": "Cloud W (lead, 2026-12-23: services by role in every town): which house of a town serves which duty. `kinds` are tried in order: the first kind the town has serves it, so a hamlet without an apothecary has its remedies brewed at the inn. TownDuties (game/world/townlife/parts/town_duties.gd) finds the house and puts the duty's row on its card; `station` is StationCraft's. {keeper} is the house's own keeper. In the home valley the stations stand in the open with prompts of their own, so no row is added there.",
+ "doc": "Cloud W (lead, 2026-12-23: services by role in every town): which house of a town serves which duty. `kinds` are tried in order: the first kind the town has serves it, so a hamlet without an apothecary has its remedies brewed at the inn. TownDuties (game/world/townlife/parts/town_duties.gd) finds the house and puts the duty's row on its card; `station` is StationCraft's. {keeper} is the house's own keeper. In the home valley the stations stand in the open with prompts of their own, so no row is added there. Cloud X (docs/cloud/x/roles.md): `watch` keeps the peace and comes for a thief, `gaol` is where the lock-up stands (a village's is its watch tower), `court` hears whoever gives themselves up, behind the house of `fence` the hooded man deals after dark, `hall` is where the realm's own are received (only a town with such a house has one); the last kinds of each list are who does it where no such house stands. `home`: the home valley's own place of that name; `opens`: whose card the row brings up.",
  "duties": [
   {"id": "forge", "kinds": ["smith", "armourer", "general_shop"], "station": "forge",
    "row": "Work at the forge", "hint": "Your own hands, {keeper}'s fire and anvil.",
@@ -11,6 +11,13 @@
    "title": "{house}", "body": "{keeper} points you to a scrubbed table, a pail of water and the end of the fire nobody is using."},
   {"id": "bench", "kinds": ["apothecary", "alchemist", "hospital", "inn", "general_shop"], "station": "bench",
    "row": "Brew at the still", "hint": "Herbs, a small still, and nobody hurrying you.",
-   "title": "{house}", "body": "{keeper} clears a worn table under the drying herbs. A small still sits ready on its pan of charcoal."}
+   "title": "{house}", "body": "{keeper} clears a worn table under the drying herbs. A small still sits ready on its pan of charcoal."},
+  {"id": "watch", "home": "cell", "kinds": ["guard_tower", "barracks", "gaol", "gatehouse", "town_hall", "courthouse", "market_hall", "inn", "tavern", "general_shop", "smith", "stable", "mill"]},
+  {"id": "gaol", "home": "cell", "kinds": ["gaol", "guard_tower", "barracks", "gatehouse", "town_hall", "courthouse", "market_hall", "inn", "tavern", "general_shop", "smith", "stable", "mill"]},
+  {"id": "court", "home": "court", "opens": "court", "kinds": ["courthouse", "guard_tower", "town_hall", "gaol", "barracks", "gatehouse", "market_hall", "temple", "inn", "tavern", "general_shop", "smith", "stable", "mill"],
+   "row": "Go before the court", "hint": "{keeper} hears whoever gives themselves up."},
+  {"id": "fence", "home": "fence", "kinds": ["tavern", "gaming_house", "slum_lodging", "inn", "pawnbroker", "general_shop"]},
+  {"id": "hall", "home": "hall", "opens": "hall", "kinds": ["town_hall", "guildhall", "noble_house"],
+   "row": "Ask for the realm's steward", "hint": "Rank, the council and its motions."}
  ]
 }

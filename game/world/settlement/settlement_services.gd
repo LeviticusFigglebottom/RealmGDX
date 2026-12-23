@@ -76,7 +76,7 @@ const WORDS_REL := "settlements/services.json"
 ## Stand-ins with the same placeholders, used only when the theme ships no settlements/services.json "text" key.
 const _NEUTRAL_WORDS := {
 	"money": "%d", "buy": "Buy %s for %d", "buy_hint": "%d left. You hold %d.", "sell": "Sell %s for %d",
-	"sell_hint": "You carry %d.", "leave_stall": "Leave", "wares": "See what hangs on the boards", "wares_hint": "Arms, clothes and things for the road, bought and sold.", "chest": "Open your chest", "chest_hint": "The house keeps it for you. What lies in it weighs nothing on the road.", "stall_title": "%s's Wares", "stall_title_anon": "Wares",
+	"sell_hint": "You carry %d.", "leave_stall": "Leave", "steal": "Lift something while %s looks away", "steal_hint": "Theft is a deed. Eyes in the square may be on you.", "wares": "See what hangs on the boards", "wares_hint": "Arms, clothes and things for the road, bought and sold.", "chest": "Open your chest", "chest_hint": "The house keeps it for you. What lies in it weighs nothing on the road.", "stall_title": "%s's Wares", "stall_title_anon": "Wares",
 	"stall_body": "Wares at %s's own prices.", "fact_purse": "You hold", "fact_stall_purse": "Seller holds",
 	"bed_title": "A Bed", "bed_body": "%s keeps a bed for travellers.", "bed_body_anon": "A bed for travellers.",
 	"fact_night": "A night", "sleep": "Sleep here", "sleep_hint": "Sleep until morning.", "not_tonight": "Not tonight",
@@ -370,8 +370,10 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 			"enabled": int(m.merchant_coin) >= sp, "hint": word("sell_hint") % sf.goods_of(slot, gk)})
 	if host != null and host.get(&"valley_gear") is ValleyGear:
 		choices.push_front({"id": "wares", "text": word("wares"), "enabled": true, "hint": word("wares_hint")})
-	choices.append({"id": "leave", "text": word("leave_stall"), "enabled": true, "hint": ""})
 	var seller := String(pt.get("seller", ""))
+	if seller != "" and ValleyLawLife.of(host) != null:      # cloud X roles: a deed the town's own people see and its watch answers
+		choices.append({"id": "steal", "text": word("steal") % seller.get_slice(" ", 0), "enabled": true, "hint": word("steal_hint")})
+	choices.append({"id": "leave", "text": word("leave_stall"), "enabled": true, "hint": ""})
 	_card_ctx = {"kind": "stall", "pt": pt}
 	_ensure_card()
 	var res := _card.present(_with_material({"title": (word("stall_title") % seller.get_slice(" ", 0)) if seller != "" else word("stall_title_anon"),
@@ -412,6 +414,10 @@ func _on_choice(id: String) -> void:
 	var pt: Dictionary = _card_ctx["pt"]
 	if id == "leave":
 		close_card()
+		return
+	if id == "steal":
+		close_card()
+		ValleyLawLife.of(host).towns_of(host).steal_from_stall(pt)
 		return
 	if id == "wares" or id == "chest":
 		close_card()
