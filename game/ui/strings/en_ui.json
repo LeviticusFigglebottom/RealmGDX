@@ -894,6 +894,7 @@
     "directive.target_hint.declare_war": "{town} borders your realm; the host follows",
     "dungeon.boss_lives": "Its master still holds the deep",
     "dungeon.boss_slain": "Its master lies fallen",
+    "dungeon.trophy_open": "What its master left behind still lies there",
     "dungeon.cleared_badge": "Cleared and quiet",
     "dungeon.depth_line": "{levels} deep, danger {tier}",
     "dungeon.near_line": "Near {place}",

@@ -32,6 +32,8 @@ func site_cards(limit: int = 32) -> Array:
 			break
 		var sid := String(id_v)
 		var plan: Dictionary = plans[sid]
+		if not SitePreset.known(session, player_slot, plan):
+			continue                      # laid out by hand, and nobody has spoken of it to him yet
 		var near: Dictionary = nears.get(sid, {})
 		var title := SiteDungeonStory.title_name(plan, near)
 		var stage := save.stage(player_slot, sid) if save != null else ""
@@ -55,6 +57,8 @@ func site_cards(limit: int = 32) -> Array:
 			"slain": (st_shared.get("packs_slain", []) as Array).size(),
 		}))
 		lines.append(t("dungeon.boss_slain") if boss_slain else t("dungeon.boss_lives"))
+		if SiteTrophy.is_open(session, sid):
+			lines.append(t("dungeon.trophy_open"))   # cloud DB: what its slain master left still lies there
 		var st := status("info", "dungeon.stage.untaken")
 		if cleared or stage == "done":
 			st = status("ready", "dungeon.cleared_badge")

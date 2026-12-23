@@ -1793,7 +1793,9 @@ func _wake_clear_of_foes() -> void:
 	if player_actor == null or world == null:
 		return
 	var woke := "where_fell"
-	if _in_dungeon:
+	if not (last_defeat.get("delve", {}) as Dictionary).is_empty():
+		woke = "delve_mouth"          # cloud DB: the fall's story set him down at the site's mouth, clear of those below
+	elif _in_dungeon:
 		action_toggle_dungeon()
 		woke = "barrow_stair"
 	else:
@@ -1910,7 +1912,7 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 	var res := df.tick_combat(dt, [{
 		"slot": local_slot, "actor": player_actor,
 		"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0 or card_hold(), "gait": WildlifeHerds.gait_of(player_actor),
-	}], frozen)
+	}], frozen or SiteDescent.is_waiting(self))     # cloud DB: behind the loading card of a stair nobody strikes him
 	if float(res.get("player_damage_applied", 0.0)) > 0.0:
 		_hud_last_sig = ""
 	if _downed_t < 0.0 and player_actor.is_down():
@@ -2795,7 +2797,7 @@ func site_dungeon_prompt() -> String:
 	if slot < 0:
 		return ""
 	if world.site_dungeons.at_mouth(slot, player_actor.global_position):
-		return ""
+		return "[E] %s" % ThemeData.word("prompt.site_way_out", "Climb out into the open")   # the key is the way out there
 	return world.site_dungeons.use_prompt(slot, world.site_dungeons.nearest_use(slot, player_actor.global_position))
 
 
@@ -2815,7 +2817,7 @@ func site_dungeon_interact() -> bool:
 	if String(u.kind) == "link":
 		var link := String(u.id)
 		SiteDescent.go(self, slot, int(sd.link_target(slot, link).get("level", -1)), String(sd.banner(slot, sd.room_at(slot, pos), local_slot).get("title", "")), func() -> void:
-			var r := sd.take_link(slot, link)
+			var r := sd.take_link(slot, link, local_slot)
 			if bool(r.ok) and (r.at as Vector3).is_finite():
 				world.teleport_player(player_actor, r.at as Vector3)
 				_site_room = ""
@@ -2845,6 +2847,7 @@ static func _site_use_line(res: Dictionary) -> String:
 	match String(res.get("why", "")):
 		"no_key": return "It is locked. The key must be somewhere below."
 		"barred_from_this_side": return "It is barred from the other side."
+		"the_mechanism_holds_it": return "It will not move. The mechanism in this room holds it."
 		"already_open": return "It already stands open."
 		"already_held": return "You already carry that key."
 		"": return "Done." if bool(res.get("ok", false)) else "Nothing happens."
@@ -2890,6 +2893,8 @@ func site_dungeon_room_tick(dt: float) -> String:
 				line = line.trim_suffix(".") + ". " + String(b.kind_label) + "."   # cloud DB: the kind and its size, once, at the way in
 		if String(b.get("after_line", "")) != "":
 			line += " " + String(b.after_line)   # cloud DB life after: what the place has become since
+		if String(b.get("moment_line", "")) != "":
+			line += " " + String(b.moment_line)   # cloud DB judge: the moment to tell about (JUDGE.md)
 		hud.show_toast(line)
 	return rid
 

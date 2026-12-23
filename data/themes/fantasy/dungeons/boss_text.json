@@ -3,7 +3,8 @@
  "schema_version": 1,
  "theme": "fantasy",
  "doc": "The words of the boss fights (data/dungeons/db/bosses.json, by boss id): names, the lines a fight says (intro, each phase, each signature wind-up and its answer once the weakness is known, the room's actions), where the weakness is learnt (rumour, book, survivor), the other ways out and what the towns say after. `cues` names the sound and the look each phase's tell wants (the PC draws and voices them; docs/cloud/db/BOSSES.md). Tokens: {name} the boss's name, {given} its given name, {body} the body the plan fielded (lower case), {place} the dungeon, {near} the town, {cost} a price. Read by game/world/dungeons/db/db_boss_book.gd; DbBossBook.lint finds every boss without its lines.",
- "generic": {
+ "generic": {"reads": {"parry": "Meet it: a blow like that can be turned.", "dodge": "No guard will hold that. Get clear.", "turn": "Turn your face away.",
+      "turned": "It was a feint!"}, 
   "title_unnamed": "the {body} of {place}",
   "known_intro": "You remember what you were told: {known}",
   "record_prompt": "[@interact] Read {what}",
@@ -43,11 +44,131 @@
    "ward": "A ward rises about {name}."
   },
   "gaze_hit": "You met its eyes. Your limbs turn to lead.",
-  "gaze_miss": "You kept your eyes off it, and the gaze found nothing.",
+  "gaze_held": "You bowed your head behind your guard. The gaze took your breath and no more.",
+    "gaze_miss": "You kept your eyes off it, and the gaze found nothing.",
   "who": "a survivor",
   "what": "a torn record"
  },
  "bosses": {
+  "house_founder": {
+   "names": [
+    "Aldous",
+    "Reynard",
+    "Isolde",
+    "Marguerite",
+    "Godfrey",
+    "Ermengarde"
+   ],
+   "epithets": [
+    "First of the House",
+    "Who Laid the Stone",
+    "the Founder"
+   ],
+   "intro": "The lid of the greatest tomb grinds aside. {name} sits up in rusted mail and looks at what you carry. \"That is ours.\"",
+   "phases": [
+    "",
+    "{name} calls the roll of the dead, and the effigies answer: their stone hands lift, and a cold light joins them.",
+    "\"Sons. Daughters. The house is robbed!\" The side vaults burst, and the family comes."
+   ],
+   "tells": {
+    "heavy": "{name} takes the long sword in both hands and lifts it to the vault.",
+    "sweep": "{name} turns from the hips, the long sword held out level: it will clear the floor."
+   },
+   "answer": {
+    "heavy": "The old mail is split under the raised arms: strike there, now.",
+    "sweep": "The turn is slow to start; be close before it comes round."
+   },
+   "cues": [
+    {
+     "sound": "stone_lid_grinding",
+     "visual": "tomb_dust_and_rust"
+    },
+    {
+     "sound": "names_in_an_empty_hall",
+     "visual": "effigy_hands_cold_light"
+    },
+    {
+     "sound": "coffins_splitting",
+     "visual": "side_vaults_burst"
+    }
+   ],
+   "weakness": {
+    "record": "The chaplain's roll has a note at the foot: \"The founder rises only for what was taken. The mail has rusted through beneath the arms. And if all is laid back upon the lid, the founder will lie down.\"",
+    "survivor": "\"We had the silver out as far as the court, and then the lid moved. My brother swung a maul and the bones went like crockery. I only had a knife. Put it back, I say. Put it all back.\"",
+    "rumour": "",
+    "known": "brittle bones that a heavy blow breaks, split mail under raised arms; and nothing is wanted but what was taken."
+   },
+   "what": "the chaplain's roll of the house's dead",
+   "who": "a grave robber with an empty sack",
+   "endings": {
+    "give_it_back": {
+     "prompt": "[E] Lay the grave-goods back on the lid",
+     "done": "You lay the house's silver on the lid, piece by piece. {name} counts it, nods once as to a servant, and lies down. The stone slides home.",
+     "talk": "Someone put the silver back under {place}. The bell there has not rung by itself since.",
+     "deed": "gave {name} back the silver of the house at {place}"
+    }
+   },
+   "slain": "{name} falls across the open tomb, and one by one the effigies turn their faces away."
+  },
+  "forge_thrall": {
+   "names": [
+    "Grumm",
+    "Old Bellows",
+    "Hobb Ironback",
+    "Durgha",
+    "Mother Slag"
+   ],
+   "epithets": [
+    "the Forge-Thrall",
+    "of the Long Chain",
+    "Who Works the Bellows"
+   ],
+   "intro": "What works the great bellows is no machine. {name} turns, dragging a chain as thick as your arm, and sees another master come with a weapon.",
+   "phases": [
+    "",
+    "{name} puts a shoulder to the bellows. The forge roars, and burning coals skip across the floor.",
+    "{name} hauls on the chain with all its weight. The pillar it is bolted to begins to give."
+   ],
+   "tells": {
+    "heavy": "{name} raises both fists, the chain swinging above them.",
+    "sweep": "{name} gathers a length of chain and leans back: it will lash the whole floor."
+   },
+   "answer": {
+    "heavy": "The iron collar holds its head down: go in under the fists.",
+    "sweep": "The chain has only so much length; be past it, or right against the hide."
+   },
+   "cues": [
+    {
+     "sound": "chain_dragging_on_stone",
+     "visual": "bellows_glow_on_hide"
+    },
+    {
+     "sound": "forge_roar",
+     "visual": "coals_across_floor"
+    },
+    {
+     "sound": "pillar_groaning",
+     "visual": "chain_taut_pillar_dust"
+    }
+   ],
+   "weakness": {
+    "record": "The forge-master's day book: \"The thrall works well while the fire is high. In the cold weeks it can scarcely stand. The collar pin is worn; I have told them, one good blow and it is loose. It has never once struck at the boy who brings its water.\"",
+    "survivor": "",
+    "rumour": "They say the makers of {place} kept something chained at the great forge, and left it there when they went. It hates the cold, and it hates the chain more.",
+    "known": "cold numbs it, the collar keeps its head low; and the pin of the chain is nearly worn through."
+   },
+   "what": "the forge-master's day book",
+   "who": "a singed goblin",
+   "endings": {
+    "strike_the_chain": {
+     "prompt": "[E] Strike the pin from the chain",
+     "done": "One blow, and the pin rings on the stones. {name} looks at the loose chain for a long time. Then it walks past you, up toward the air, and does not look back.",
+     "talk": "A great grey shape came out of {place} at dawn and went up into the hills. It harmed nobody. It was dragging a chain.",
+     "deed": "freed {name} from the forge of {place}"
+    }
+   },
+   "slain": "{name} goes down across the bellows. The forge gives one long breath and dies with it."
+  },
   "barrow_king": {
    "names": ["Hrodgar", "Eadwulf", "Osric", "Wigmund", "Aelfhere", "Beornoth"],
    "epithets": ["the Barrow-King", "the Ring-Giver", "the Oath-Keeper", "Under-Lord"],
@@ -226,7 +347,7 @@
    },
    "what": "",
    "who": "",
-   "endings": {},
+   "endings": {"leave_it_the_lake": {"prompt": "[E] Back away along the shore and leave it the lake", "done": "You step back from the water, slowly. The wake turns away into the dark, and the lake goes still. Whatever it guards, it keeps.", "talk": "Someone saw the {body} in the lake under {place} and let it be. It keeps what it has down there.", "deed": "left the {body} of {place} its lake"}},
    "slain": "The {body} slides back into the black water and does not rise."
   },
   "naga_oracle": {
@@ -234,8 +355,8 @@
    "epithets": ["the Oracle", "of the Drowned Choir", "the Coiled Voice"],
    "intro": "{name} uncoils from the altar. \"You come to ask me something. Everyone does. Few like the answer.\"",
    "phases": ["", "{name} sings, and the idols round the walls answer in a hum; a ward closes over her.", "{name} breaks the altar-basin and the drowned sea floods in."],
-   "tells": {"gaze": "{name}'s eyes go wide and gold: look away!", "sweep": "{name} draws her tail back in a slow arc."},
-   "answer": {"gaze": "Turn your back to her and wait out the song.", "sweep": "Lightning stops her heart for a moment; strike with the storm."},
+   "tells": {"heavy": "{name} rears to her full height and brings both arms down.", "gaze": "{name}'s eyes go wide and gold: look away!", "sweep": "{name} draws her tail back in a slow arc."},
+   "answer": {"heavy": "Her weight is all in the blow; turn it aside and she falls open.", "gaze": "Turn your back to her and wait out the song.", "sweep": "Lightning stops her heart for a moment; strike with the storm."},
    "cues": [{"sound": "low_choir_hum", "visual": "eyes_widen_gold"}, {"sound": "idols_answer", "visual": "ward_shimmer"}, {"sound": "basin_crack_rush", "visual": "sea_flooding_in"}],
    "weakness": {
     "record": "A temple record: \"The serpent-oracle is undone by the storm. When the sky-fire struck the temple she lay still for a night. She takes offerings: gold laid on the altar buys her silence.\"",
@@ -301,11 +422,11 @@
     "record": "\"The fire-worm's scales go dull and soft in water. We drove it off with the cistern once.\"",
     "survivor": "",
     "rumour": "Smiths say you'd need cold, a lot of it, to hurt the thing in {place}. Fire only feeds it.",
-    "known": "cold and water soften its scales."
+    "known": "cold and water soften its scales, and the old cistern above could drown the vent it lives on."
    },
    "what": "a smelter's log",
    "who": "",
-   "endings": {},
+   "endings": {"quench_the_vent": {"prompt": "[E] Break the old cistern into the vent and choke the fire", "done": "Water roars down into the vent and comes back as steam. Below, the {body}'s fire gutters. Without the vent's heat it will weaken, day by day.", "talk": "Someone flooded the vent under {place}. The {body}'s fire is going out, they say.", "deed": "choked the fire of the {body} of {place}"}},
    "slain": "The {body} cools, and darkens, and is still."
   },
   "basilisk": {
@@ -314,18 +435,18 @@
    "title": "the {body} of {place}",
    "intro": "Statues stand about the room. They were people. In the middle, the {body} turns its head toward you.",
    "phases": ["", "The {body} lowers its head and its eyes begin to kindle.", "The {body} batters the walls blind with rage, staring wildly."],
-   "tells": {"heavy": "The {body} gathers itself to lunge.", "gaze": "The {body}'s eyes kindle: turn away, now!"},
-   "answer": {"heavy": "It shuts its eyes as it lunges: that is your moment.", "gaze": "Back to it until the glow fades."},
+   "tells": {"sweep": "The {body} coils its tail back along the wall: it will lash the floor.", "heavy": "The {body} gathers itself to lunge.", "gaze": "The {body}'s eyes kindle: turn away, now!"},
+   "answer": {"sweep": "Back out of its reach; when the tail is spent its flank is yours.", "heavy": "It shuts its eyes as it lunges: that is your moment.", "gaze": "Back to it until the glow fades."},
    "cues": [{"sound": "dry_rattle", "visual": "crouch_gather"}, {"sound": "rising_whine", "visual": "eyes_kindle_green"}, {"sound": "wall_battering", "visual": "stone_dust"}],
    "weakness": {
     "record": "",
-    "survivor": "\"It shuts its eyes when it lunges. I saw it, and that's why I'm not stone. Don't look at it when the eyes glow.\"",
+    "survivor": "\"It shuts its eyes when it lunges. I saw it, and that's why I'm not stone. Don't look at it when the eyes glow. Hold a bright shield up to it, if you have the nerve.\"",
     "rumour": "",
-    "known": "it shuts its eyes as it lunges; never meet them when they glow."
+    "known": "it shuts its eyes as it lunges; never meet them when they glow. A polished shield shows it its own gaze."
    },
    "what": "",
    "who": "a half-turned man, stone to the knee",
-   "endings": {},
+   "endings": {"mirror_its_gaze": {"prompt": "[E] Raise the polished shield to its eyes", "done": "The {body} looks into the shield and sees itself. It stiffens, greys and cracks, and is stone like the men in its field.", "talk": "Someone turned the {body}'s own eyes on it under {place}. There's one more statue down there now.", "deed": "turned the {body} of {place} to stone with its own gaze"}},
    "slain": "The {body}'s eyes go dull, and the statues are only statues."
   },
   "bog_hag": {
@@ -333,8 +454,8 @@
    "epithets": ["of the Reeds", "Who Keeps the Kettle", "the Long-Lived"],
    "intro": "{name} looks up from the kettle and smiles with too many teeth. \"Come for a wish, dearie? Everyone pays.\"",
    "phases": ["", "{name} blows out the candles with one breath. \"Dark's better, dearie.\"", "{name} calls her children out of the mud."],
-   "tells": {"gaze": "{name}'s eyes catch the light like a cat's: look away!", "heavy": "{name} lifts the ladle and something in it boils."},
-   "answer": {"gaze": "Turn your back to her and let the glamour pass.", "heavy": "Fire, she fears fire: burn her as she lifts it."},
+   "tells": {"sweep": "{name} throws her cloak wide and spins, all claws.", "gaze": "{name}'s eyes catch the light like a cat's: look away!", "heavy": "{name} lifts the ladle and something in it boils."},
+   "answer": {"sweep": "Get clear of the spin; she is dizzy at the end of it.", "gaze": "Turn your back to her and let the glamour pass.", "heavy": "Fire, she fears fire: burn her as she lifts it."},
    "cues": [{"sound": "kettle_bubble", "visual": "cat_eyes"}, {"sound": "one_breath_candles", "visual": "dark_falls"}, {"sound": "mud_suck", "visual": "shapes_from_mud"}],
    "weakness": {
     "record": "",
@@ -410,8 +531,8 @@
    "epithets": ["the Grey Lady", "Who Waits", "of the Long Gallery"],
    "intro": "A woman in grey stands at the window that looks out on nothing. \"Is it you? At last? No. No, it is not you.\"",
    "phases": ["", "{name} weeps, and the candles go out one by one.", "\"Stay with me!\" The portraits on the walls step down out of their frames."],
-   "tells": {"gaze": "{name} turns her face to you: do not look at it!", "sweep": "{name} draws her grey sleeves back, wide."},
-   "answer": {"gaze": "Turn away and say nothing; she only wants to be seen.", "sweep": "A blessing scatters her; and her ring would let her go."},
+   "tells": {"heavy": "{name} lifts one long hand, slowly, to strike.", "gaze": "{name} turns her face to you: do not look at it!", "sweep": "{name} draws her grey sleeves back, wide."},
+   "answer": {"heavy": "A steady blade turns it, and she forgets for a moment why she came.", "gaze": "Turn away and say nothing; she only wants to be seen.", "sweep": "A blessing scatters her; and her ring would let her go."},
    "cues": [{"sound": "sob_breath", "visual": "face_turning"}, {"sound": "candles_one_by_one", "visual": "dark_gallery"}, {"sound": "frames_creak", "visual": "portraits_step_down"}],
    "weakness": {
     "record": "Her letters, tied in ribbon: \"My love, I wait with your ring on my finger. I will not rest until it is in your hand again.\" The last one is unanswered.",
@@ -436,12 +557,12 @@
    "weakness": {
     "record": "",
     "survivor": "",
-    "rumour": "Trappers say the cold thing in {place} goes soft by a fire. Take a torch, take two.",
-    "known": "fire melts it."
+    "rumour": "Trappers say the cold thing in {place} goes soft by a fire. Take a torch, take two. And they say it only walks because someone took the dead king's crown.",
+    "known": "fire melts it, and it walks for the crown taken from the king in the ice."
    },
    "what": "",
    "who": "",
-   "endings": {},
+   "endings": {"return_the_crown": {"prompt": "[E] Lay the frozen crown back on the dead king's brow", "done": "You set the crown back where it was taken from. The {body} stops, bows its white head, and the cold goes out of the air. Its hoard stays with its king.", "talk": "Someone gave the dead king under {place} his crown back. The cold's gone out of the cavern.", "deed": "gave the dead king of {place} his crown and his rest"}},
    "slain": "The {body} shatters like a frozen pond."
   },
   "thorn_queen": {
@@ -449,8 +570,8 @@
    "epithets": ["of the Hollow Hill", "Who Asks Riddles", "the Green Lady"],
    "intro": "Roots part like a curtain. {name} sits in a chair of living thorn. \"A guest. Will you play, or will you bleed?\"",
    "phases": ["", "{name} laughs, and her children come out of the roots.", "The light of the hollow goes out like a blown candle; only her eyes remain."],
-   "tells": {"gaze": "{name}'s eyes turn green as new leaves: look away!", "sweep": "{name} sweeps her thorn-train round."},
-   "answer": {"gaze": "Look away: she cannot take what is not given.", "sweep": "A clean cut parts the thorns; go through."},
+   "tells": {"heavy": "{name} raises a spear of living thorn above her crown.", "gaze": "{name}'s eyes turn green as new leaves: look away!", "sweep": "{name} sweeps her thorn-train round."},
+   "answer": {"heavy": "Turn the spear aside and the briars let go of her.", "gaze": "Look away: she cannot take what is not given.", "sweep": "A clean cut parts the thorns; go through."},
    "cues": [{"sound": "leaves_rustle_laugh", "visual": "eyes_green"}, {"sound": "roots_creak", "visual": "children_from_roots"}, {"sound": "candle_blown", "visual": "only_eyes_glow"}],
    "weakness": {
     "record": "A tinker's song-sheet, the last verse: \"Ask the Thorn her riddle back / what grows the more you take away? / Say 'a hole', and she will laugh / and let you go upon your way.\"",
@@ -500,6 +621,7 @@
    "who": "",
    "endings": {"spare": {"prompt": "[@interact] Offer {given} mercy", "done": "{name} lets the knife fall. \"There is no rite without the faithful.\" They go out of {place} in a silent line.", "talk": "The cult left {place}. {name} walked at the front, saying nothing.", "deed": "showed mercy to {name}"}},
    "slain": "{name} falls across the altar, and the rite is broken."
+  },
+    "vault_warden": {"title": "the Vault Warden", "intro": "The stone cracks along his shoulders. {name} steps down off his plinth and brings the halberd round.", "phases": ["", "{name} lets the great shield fall. Both hands go to the haft."], "tells": {"overhead": "{name} raises the halberd straight up over his crest.", "left_cut": "{name} draws the halberd back past his left shoulder.", "right_cut": "{name} draws the halberd back past his right shoulder.", "thrust": "{name} levels the point at your chest and sinks behind it.", "great_sweep": "{name} turns his whole back into it, the blade low and far behind him."}, "answer": {"overhead": "Step aside from it: it cannot turn once it falls.", "left_cut": "Catch it on your guard.", "right_cut": "Catch it on your guard.", "thrust": "One step off its line and it finds nothing.", "great_sweep": "No guard holds that. Get back out of its reach."}, "cues": [{"sound": "stone_grind_step", "visual": "dust_from_joints"}, {"sound": "shield_falls_on_flagstones", "visual": "visor_burns_amber"}], "weakness": {"rumour": "\"He is slow in the light, that one. Set the vault's braziers burning before you wake him, and strike while his arm is still going up.\"", "known": "he is slower where the braziers burn, and open while his arm goes up."}, "endings": {}, "slain": "{name} goes down on one knee and holds out his iron seal. The vault is yours."}
   }
- }
 }

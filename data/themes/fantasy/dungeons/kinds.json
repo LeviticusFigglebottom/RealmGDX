@@ -246,7 +246,11 @@
     "lost_heir": 1
    },
    "storeys_per_level": 1,
-   "links": "stair"
+   "links": "stair",
+   "variants": {
+    "cross_plan": 3,
+    "block": 1
+   }
   },
   "cave": {
    "origin_story": "cave",
@@ -494,7 +498,12 @@
     "haunting": 1
    },
    "storeys_per_level": 1,
-   "links": "shaft"
+   "links": "shaft",
+   "variants": {
+    "incline": 3,
+    "bent": 2,
+    "straight": 1
+   }
   },
   "ruin_hideout": {
    "origin_story": "ruin_keep",
@@ -742,7 +751,11 @@
     "stolen_relic": 2
    },
    "storeys_per_level": 1,
-   "links": "stair"
+   "links": "stair",
+   "variants": {
+    "double_ring": 3,
+    "cloister": 2
+   }
   },
   "delve_hold": {
    "origin_story": "mine",
@@ -871,7 +884,11 @@
     "beast_raids": 1
    },
    "storeys_per_level": 1,
-   "links": "stair"
+   "links": "stair",
+   "variants": {
+    "long_hall": 3,
+    "stepped": 2
+   }
   },
   "spire": {
    "origin_story": "ruin_keep",
@@ -1345,7 +1362,11 @@
     "missing_party": 2
    },
    "storeys_per_level": 1,
-   "links": "stair"
+   "links": "stair",
+   "variants": {
+    "lake": 3,
+    "offset": 1
+   }
   },
   "lava_depth": {
    "origin_story": "cave",
@@ -1466,7 +1487,11 @@
     "rare_ore": 2
    },
    "storeys_per_level": 1,
-   "links": "stair"
+   "links": "stair",
+   "variants": {
+    "long": 3,
+    "lake": 1
+   }
   },
   "lair": {
    "origin_story": "cave",
@@ -1559,11 +1584,12 @@
    },
    "mechanics": {
     "collapse_floor": 2,
-    "lever_bridge": 0
+    "water_level": 1
    },
    "traps": {
     "rockfall": 2,
-    "pit": 1
+    "pit": 1,
+    "falling_stone": 1
    },
    "rewards": {
     "hoard": 4,
@@ -1579,11 +1605,15 @@
    "merge": 0.45,
    "sizes": {
     "den": 0.35
+   },
+   "variants": {
+    "hub": 3,
+    "chain": 1
    }
   },
   "crypt": {
    "origin_story": "crypt",
-   "style": "axial",
+   "style": "compound",
    "entrance": "mausoleum_door",
    "pitch": 232,
    "room_half": [
@@ -1613,8 +1643,7 @@
    },
    "factions": {
     "house_dead": 5,
-    "restless_dead": 2,
-    "grave_robbers": 2,
+    "grave_robbers": 3,
     "cult": 1
    },
    "purposes": {
@@ -1692,14 +1721,12 @@
    },
    "mechanics": {
     "seal": 4,
-    "portcullis": 2,
-    "collapse_floor": 1
+    "lift": 2
    },
    "traps": {
     "spirit_ward": 3,
-    "dart_wall": 2,
-    "gas": 1,
-    "pit": 1
+    "gas": 2,
+    "alarm_bell": 2
    },
    "rewards": {
     "relic": 4,
@@ -1714,18 +1741,11 @@
    },
    "storeys_per_level": 1,
    "links": "stair",
-   "variants": {
-    "one_flank": 2,
-    "court_cairn": 2.5,
-    "twin_passage": 1.5,
-    "dog_leg": 1,
-    "long_barrow": 0.5
-   },
    "sizes": {
     "den": 0.3
    }
   },
-  "dragon_roost": {
+  "dragon_roost": {"tier_min": 3,
    "origin_story": "cave",
    "style": "den",
    "entrance": "roost_ledge",
@@ -1945,12 +1965,13 @@
     ]
    },
    "mechanics": {
-    "collapse_floor": 2
+    "collapse_floor": 1,
+    "lever_bridge": 1
    },
    "traps": {
-    "snare": 2,
+    "snare": 3,
     "pit": 2,
-    "rockfall": 1
+    "tripwire": 1
    },
    "rewards": {
     "cache": 3,
@@ -1965,9 +1986,8 @@
    "storeys_per_level": 1,
    "links": "drop",
    "variants": {
-    "branching": 2,
-    "fork": 2,
-    "chain": 1
+    "branching": 3,
+    "fork": 2
    },
    "sizes": {
     "den": 0.6
@@ -2091,7 +2111,7 @@
     "lost_child": 1
    },
    "storeys_per_level": 1,
-   "links": "drop",
+   "links": "shaft",
    "sizes": {
     "den": 0.35
    }
@@ -2223,8 +2243,7 @@
    "links": "shaft",
    "variants": {
     "long": 3,
-    "block": 2,
-    "nave": 1
+    "block": 1
    },
    "sizes": {
     "den": 0.4
@@ -2358,8 +2377,7 @@
    "links": "stair",
    "variants": {
     "offset": 3,
-    "long": 2,
-    "lake": 0.5
+    "long": 1
    },
    "sizes": {
     "den": 0.2
@@ -2494,8 +2512,7 @@
    "links": "stair",
    "variants": {
     "quarter": 3,
-    "cross_hall": 2,
-    "stepped": 0.5
+    "cross_hall": 2
    }
   },
   "ice_cavern": {
@@ -2629,7 +2646,6 @@
    "links": "drop",
    "variants": {
     "long": 3,
-    "lake": 2,
     "offset": 1
    },
    "sizes": {
@@ -2753,7 +2769,7 @@
     "missing_party": 1
    },
    "storeys_per_level": 1,
-   "links": "drop",
+   "links": "stair",
    "sizes": {
     "den": 0.3
    },
@@ -2889,10 +2905,9 @@
    "storeys_per_level": 1,
    "links": "stair",
    "variants": {
-    "court": 3,
+    "cruciform": 3,
     "off_centre": 2,
-    "cloister": 1,
-    "cruciform": 1
+    "court": 1
    },
    "sizes": {
     "den": 0.3
@@ -3007,10 +3022,10 @@
     "lever_bridge": 1
    },
    "traps": {
-    "rockfall": 3,
-    "tripwire": 2,
-    "pit": 1,
-    "gas": 1
+    "tripwire": 3,
+    "falling_stone": 2,
+    "rockfall": 1,
+    "pit": 1
    },
    "rewards": {
     "hoard": 3,
@@ -3024,12 +3039,10 @@
     "ancestor_blade": 1
    },
    "storeys_per_level": 1,
-   "links": "shaft",
+   "links": "stair",
    "variants": {
     "twin": 3,
-    "bent": 2,
-    "straight": 1,
-    "incline": 1
+    "straight": 1
    }
   },
   "vault_library": {
@@ -3158,8 +3171,7 @@
    "links": "stair",
    "variants": {
     "nave": 3,
-    "ring": 2,
-    "block": 1
+    "ring": 2
    }
   }
  },

@@ -1,0 +1,202 @@
+{
+ "format": "realm-site-preset",
+ "schema_version": 1,
+ "id": "borrowed_supper",
+ "doc": "The Borrowed Supper: a spiral of rooms round a feast hall you look down into from the root stair. One place is laid for somebody who has not come, and everything in the hollow is on loan. docs/cloud/db/HANDMADE.md.",
+ "kind": "fey_hollow",
+ "tier": 1,
+ "size": "den",
+ "faction": "fey_court",
+ "danger": 0.12,
+ "boss_id": "thorn_queen",
+ "era_layers": [{"era": "formed", "culture": "", "years_ago": 2400, "style": "organic"}],
+ "place": {
+  "pois": ["cave_mouth", "sinkhole", "fairy_ring", "giant_tree", "witch_hut", "mushroom_hollow"],
+  "site_tiers": [1, 2],
+  "chance": 45,
+  "reasons": ["fey_bargain", "lost_child"],
+  "why": "A hole in the ground near people who lend and borrow: the hollow under the hill has borrowed from every house in reach."
+ },
+ "story": {"reason": "fey_bargain", "reward": "relic"},
+ "levels": [
+  {
+   "name": "the hollow",
+   "size": [740, 128, 630],
+   "entry": "stair",
+   "exit": "",
+   "rooms": {
+    "stair": {
+     "at": [110, 330],
+     "half": [56, 56],
+     "floor": 56,
+     "ceil": 56,
+     "shape": "round",
+     "role": "entrance",
+     "purpose": "root_gate",
+     "label": "the root stair",
+     "features": ["fungus"]
+    },
+    "pegs": {
+     "at": [180, 110],
+     "half": [60, 56],
+     "floor": 44,
+     "ceil": 52,
+     "shape": "round",
+     "role": "key",
+     "purpose": "hob_pantry",
+     "label": "the pantry of pegs"
+    },
+    "ring": {
+     "at": [560, 150],
+     "half": [84, 84],
+     "floor": 32,
+     "ceil": 60,
+     "shape": "round",
+     "role": "room",
+     "purpose": "dancing_ring",
+     "label": "the dancing ring",
+     "features": ["fungus"]
+    },
+    "seats": {
+     "at": [560, 480],
+     "half": [84, 84],
+     "floor": 24,
+     "ceil": 60,
+     "shape": "round",
+     "role": "set_piece",
+     "purpose": "midnight_banquet",
+     "label": "the waiting table",
+     "features": ["war_table"]
+    },
+    "hall": {
+     "at": [350, 330],
+     "half": [112, 112],
+     "floor": 24,
+     "ceil": 84,
+     "shape": "round",
+     "role": "boss",
+     "purpose": "throne_under_the_hill",
+     "label": "the feast hall",
+     "features": ["fungus", "throne", "war_table"]
+    },
+    "bower": {
+     "at": [50, 110],
+     "half": [40, 40],
+     "floor": 44,
+     "ceil": 48,
+     "shape": "round",
+     "role": "secret",
+     "purpose": "mortal_bower",
+     "label": "the borrowed bed"
+    }
+   },
+   "edges": [
+    {"a": "stair", "b": "pegs", "side_a": "n", "at_a": 30, "side_b": "s", "at_b": -40, "w": 52},
+    {"a": "pegs", "b": "ring", "side_a": "e", "side_b": "w", "at_b": -40, "w": 52, "lock": {"id": "lock0", "kind": "lever", "key": "pegs"}},
+    {"a": "ring", "b": "seats", "w": 52},
+    {"a": "ring", "b": "seats", "loop": true, "w": 40, "side_a": "e", "at_a": -20, "side_b": "e", "at_b": 20, "via": [[700, 130], [700, 500]]},
+    {
+     "a": "seats",
+     "b": "hall",
+     "side_a": "w",
+     "at_a": 40,
+     "side_b": "s",
+     "at_b": -50,
+     "w": 52,
+     "lock": {"id": "lock1", "kind": "seal", "key": "seats"}
+    },
+    {"a": "hall", "b": "stair", "kind": "oneway", "from": "hall", "side_a": "w", "at_a": 90, "side_b": "s", "w": 40, "shortcut": true},
+    {"a": "pegs", "b": "bower", "w": 36, "h": 40, "secret": {"id": "sec0", "room": "bower", "tell": "draught"}}
+   ],
+   "views": [{"kind": "window", "from": "stair", "to": "hall", "lo": [160, 34, 310], "hi": [256, 96, 350]}]
+  }
+ ],
+ "links": [],
+ "mission": {
+  "boss": "hall",
+  "rewards": [{"room": "hall", "kind": "relic", "tier": 2}, {"room": "bower", "kind": "cache", "secret": true, "tier": 1}],
+  "traps": [{"room": "ring", "kind": "snare", "dc": 11}],
+  "set_pieces": ["seats"],
+  "moment": {"type": "feast", "room": "seats"},
+  "choice": "answer_the_riddle",
+  "way_out": "ring"
+ },
+ "packs": [
+  {"room": "ring", "role": "guard", "species": "hedge_goblin", "count": [1, 2]},
+  {"room": "seats", "role": "lair", "species": "pixie_swarm", "count": [1, 2]},
+  {"room": "hall", "role": "boss", "species": "huldra", "count": [1, 1], "escort": [0, 1], "escort_species": "hedge_goblin"}
+ ],
+ "puzzles": [
+  {
+   "id": "pegs",
+   "room": "pegs",
+   "family": "ancestor_bones",
+   "params": {
+    "names": ["Hob's kettle", "the miller's coat", "the widow's ring", "the priest's lantern"],
+    "culture": ""
+   },
+   "start": [1, 2, 0, 3],
+   "name": "The four pegs",
+   "intro": "Four pegs on the wall, each with a mark burned over it: a kettle steaming, a sack of flour, a black ribbon, a bell. On them hang a coat white with flour, a ring, a kettle and a lantern, and three of the four hang wrong.",
+   "solved": "Each thing hangs where its owner would look for it. The roots across the next way draw back like fingers.",
+   "clues": [
+    {
+     "slot": "owners",
+     "room": "pegs",
+     "text": "A list in a child's hand: 'Borrowed of Hob, one kettle. Of the miller, his coat. Of the widow, her ring. Of the priest, his lantern. To be given back.'"
+    },
+    {"slot": "first", "room": "stair", "text": "Cut in the stair rail: 'Put back what is ours before you sit at what is hers.'"}
+   ]
+  },
+  {
+   "id": "toast",
+   "room": "seats",
+   "family": "bell_chime",
+   "params": {"pitch": [0, 1, 2, 3], "melody": [2, 0, 3, 1]},
+   "start": [0],
+   "name": "The toast",
+   "intro": "Four chairs stand at a long table laid for five. Each has a carved back: an oak, a hare, a moon, a fish. Whoever sits hears a glass ring somewhere. The fifth place has no chair at all.",
+   "solved": "You rise from the last chair and a glass is filled at the empty place. The door of living thorn opens on the hall.",
+   "clues": [
+    {
+     "slot": "order",
+     "room": "ring",
+     "text": "Verse on a mushroom's stalk: 'First drinks the moon, for she was here first. Then the oak, who holds the roof. Then the fish, who minds nothing. Last of all the hare, who must run.'"
+    }
+   ]
+  }
+ ],
+ "secrets": {
+  "sec0": {
+   "tell": "Warm air comes through the roots here, and a smell of clean linen.",
+   "note_room": "stair",
+   "note": "A laundry mark on a scrap of sheet: 'One bed, lent by the inn, not yet slept in. Kept behind the pantry, west side.'"
+  }
+ },
+ "notes": [
+  {
+   "id": "ledger",
+   "room": "pegs",
+   "reveals": "sec0",
+   "text": "A ledger of things lent to the hollow: spoons, songs, a laugh, eleven years of somebody's life. The column headed 'returned' is empty, but for one bed that was hidden behind this wall so that it would not have to be."
+  }
+ ],
+ "words": {
+  "name": "the Borrowed Supper",
+  "title": "The Borrowed Supper",
+  "short": "A hollow under tree roots where a supper is always laid and nobody owns the plates.",
+  "entrance": "Two roots as thick as a horse lean together over a stair. Someone has swept the steps.",
+  "notice": "{near}: whoever has been taking spoons, kettles and one good bed from our houses, we know where they go. A purse for the one who brings any of it back out of the hollow.",
+  "rumours": [
+   "They lay a table under the hill near {near}, and one place is always kept. My aunt says it is for whoever is fool enough to sit.",
+   "My kettle went in the night. No lock broken, no step on the stair. It is hanging in the hollow, I would swear to it, and so is the miller's coat.",
+   "If you must go down to the Borrowed Supper, give back before you take, and drink in the right order: the moon first."
+  ],
+  "journal_open": "Things lent to the folk under the hill near {near} are never given back. A supper is laid down there with one place empty.",
+  "journal_done": "The Borrowed Supper is over. The hall under the hill is dark, and in {near} people keep finding their own spoons in the drawer.",
+  "history": ["The roots drew back to make this place, and everything in it since has been borrowed."],
+  "moment": "The table is laid for five. Four plates are dusty. The fifth is warm, and the name on the card beside it is yours.",
+  "way_out_prompt": "[E] Go up the last turn of the stair",
+  "shortcut": "A door of woven root, tied shut from the other side. It must come up from the hall below."
+ }
+}

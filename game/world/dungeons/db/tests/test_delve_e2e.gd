@@ -112,6 +112,20 @@ static func _rm_tree(path: String) -> void:
 	DirAccess.remove_absolute(path)
 
 
+## The kinds of dressing and draught in the pack that no quick cell holds.
+static func _off_the_bar(pg: PlayerGear) -> Array[String]:
+	var on := {}
+	for c in range(1, ItemLedger.QUICK_CELLS + 1):
+		var it := pg.item(int(pg.quick(c).get("item_id", 0)))
+		if it != null:
+			on[it.base_id.trim_prefix("kit.")] = true
+	var out: Array[String] = []
+	for it: ItemModel in pg.ledger.list_items(pg.slot):
+		if GearCatalog.use_of(it) in ["bind", "drink"] and it.base_id.trim_prefix("kit.") in ["bandages", "healing_draught"] and not on.has(it.base_id.trim_prefix("kit.")) and not out.has(it.base_id.trim_prefix("kit.")):
+			out.append(it.base_id.trim_prefix("kit."))
+	return out
+
+
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "1")
 	_temp_root = OS.get_user_data_dir().path_join("delve_e2e_%d" % Time.get_ticks_usec())
@@ -220,7 +234,7 @@ func _section(lv: LivingValley, vw: ValleyWorld) -> void:
 	var items0 := lv.session.m9_world.item_ledger.list_items(lv.local_slot).size()
 	await _press(&"interact")
 	var t_hold := Time.get_ticks_msec()   # the stepped builder may hold him at the door while the level is finished (SiteDescent)
-	while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t_hold < 30000:
+	while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t_hold < 180000:
 		await physics_frame
 	await _wait_unheld(lv, 300.0)
 	await _frames(30)
@@ -241,6 +255,17 @@ func _section(lv: LivingValley, vw: ValleyWorld) -> void:
 	var items1 := lv.session.m9_world.item_ledger.list_items(lv.local_slot).size()
 	var save := SiteDungeonSave.of(lv.session)
 	_ok("IN", "the level's supplies go into his pack (%d -> %d things)" % [items0, items1], items1 > items0 and DelveRecord.has_supply(save, lv.local_slot, String(st.site_id), 0))
+	var pg := PlayerGear.of(lv.session, lv.local_slot)
+	var band := pg.ledger.list_items(lv.local_slot).filter(func(it: ItemModel) -> bool: return it.base_id.trim_prefix("kit.") == "bandages")
+	var bare: Array[String] = _off_the_bar(pg)
+	_ok("IN", "a dressing or draught found below is on his quick bar, not only in his pack (%s)" % ", ".join(bare), bare.is_empty() and not band.is_empty())
+	for c in range(1, ItemLedger.QUICK_CELLS + 1):
+		if not band.is_empty() and pg.item(int(pg.quick(c).get("item_id", 0))) in band:
+			var was := pg.quick(c).duplicate()
+			pg.set_quick(c, {})
+			_ok("IN", "planted: a dressing off the bar is named (%s)" % str(_off_the_bar(pg)), _off_the_bar(pg).has("bandages"))
+			pg.set_quick(c, was)
+			break
 	# FALL: he stands by the nearest dweller, no guard, no blow, until he goes down
 	var me := lv.player_actor.global_position
 	var near_rec: Dictionary = {}

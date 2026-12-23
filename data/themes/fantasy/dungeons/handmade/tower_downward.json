@@ -1,0 +1,532 @@
+{
+ "format": "realm-site-preset",
+ "schema_version": 1,
+ "id": "tower_downward",
+ "doc": "The Tower Built Downward: a tower sunk point first. The first room looks down the open well, past a bridge, onto one lamp and a reader who does not look up. You climb down through the storeys and cross the bridge you saw from above. docs/cloud/db/HANDMADE.md.",
+ "kind": "spire",
+ "tier": 4,
+ "size": "delve",
+ "faction": "cult",
+ "danger": 0.65,
+ "boss_id": "bone_lich",
+ "era_layers": [{"era": "builder", "culture": "hedgefolk", "years_ago": 190, "style": "stack"}],
+ "place": {
+  "pois": ["ruined_tower", "necromancer_tower", "resonance_spire"],
+  "site_tiers": [2, 6],
+  "chance": 50,
+  "reasons": ["mad_mage", "lost_apprentice", "stolen_relic"],
+  "why": "A ruined tower that is not ruined: only its door ever stood above the ground."
+ },
+ "story": {"reason": "mad_mage", "reward": "relic"},
+ "levels": [
+  {
+   "name": "the well",
+   "size": [640, 280, 460],
+   "entry": "vestibule",
+   "exit": "first_turn",
+   "rooms": {
+    "vestibule": {
+     "at": [300, 160],
+     "half": [84, 116],
+     "floor": 200,
+     "ceil": 58,
+     "shape": "rect",
+     "role": "entrance",
+     "purpose": "vestibule",
+     "label": "the top that is the door",
+     "features": ["candles"]
+    },
+    "first_turn": {
+     "at": [110, 130],
+     "half": [60, 60],
+     "floor": 200,
+     "ceil": 54,
+     "shape": "rect",
+     "role": "stair_down",
+     "purpose": "spiral_down",
+     "label": "the first turn down"
+    },
+    "west": {
+     "at": [110, 214],
+     "half": [72, 72],
+     "floor": 120,
+     "ceil": 56,
+     "shape": "octagon",
+     "role": "room",
+     "purpose": "library",
+     "label": "the west gallery",
+     "features": ["bookshelves"]
+    },
+    "study": {
+     "at": [110, 372],
+     "half": [48, 42],
+     "floor": 120,
+     "ceil": 50,
+     "shape": "rect",
+     "role": "secret",
+     "purpose": "hidden_study",
+     "label": "the room between two storeys"
+    },
+    "east": {
+     "at": [490, 214],
+     "half": [72, 72],
+     "floor": 120,
+     "ceil": 56,
+     "shape": "octagon",
+     "role": "room",
+     "purpose": "observatory",
+     "label": "the east gallery",
+     "features": ["bookshelves"]
+    },
+    "ante": {
+     "at": [530, 300],
+     "half": [60, 60],
+     "floor": 24,
+     "ceil": 54,
+     "shape": "rect",
+     "role": "stair_up",
+     "purpose": "spiral_up",
+     "label": "the last turn"
+    },
+    "sanctum": {
+     "at": [300, 300],
+     "half": [116, 116],
+     "floor": 24,
+     "ceil": 72,
+     "shape": "round",
+     "role": "boss",
+     "purpose": "sanctum",
+     "label": "the reading room",
+     "features": ["ritual_circle"]
+    }
+   },
+   "edges": [
+    {"a": "vestibule", "b": "first_turn", "side_a": "w", "side_b": "e", "at_a": -30, "w": 52},
+    {"a": "west", "b": "east", "w": 48, "h": 48},
+    {"a": "west", "b": "study", "w": 36, "h": 40, "secret": {"id": "sec0", "room": "study", "tell": "odd_brick"}},
+    {"a": "ante", "b": "sanctum", "kind": "door", "w": 52, "lock": {"id": "lock2", "kind": "seal", "key": "mirrors"}}
+   ],
+   "views": [{"kind": "well", "from": "vestibule", "to": "sanctum", "lo": [256, 88, 196], "hi": [344, 200, 272]}]
+  },
+  {
+   "name": "the storey of books",
+   "size": [960, 128, 680],
+   "entry": "book_stair",
+   "exit": "",
+   "rooms": {
+    "book_stair": {
+     "at": [420, 90],
+     "half": [60, 56],
+     "floor": 40,
+     "ceil": 54,
+     "shape": "rect",
+     "role": "stair_up",
+     "purpose": "spiral_up",
+     "label": "the stair among the shelves"
+    },
+    "hub": {
+     "at": [420, 330],
+     "half": [88, 88],
+     "floor": 40,
+     "ceil": 60,
+     "shape": "round",
+     "role": "hall",
+     "purpose": "stair_well",
+     "label": "the turning hall"
+    },
+    "library": {
+     "at": [130, 330],
+     "half": [84, 84],
+     "floor": 40,
+     "ceil": 58,
+     "shape": "octagon",
+     "role": "room",
+     "purpose": "library",
+     "label": "the library",
+     "features": ["bookshelves"]
+    },
+    "pupil": {
+     "at": [130, 90],
+     "half": [72, 66],
+     "floor": 40,
+     "ceil": 54,
+     "shape": "rect",
+     "role": "key",
+     "purpose": "apprentice_room",
+     "label": "the pupil's room"
+    },
+    "lab": {
+     "at": [710, 330],
+     "half": [84, 84],
+     "floor": 40,
+     "ceil": 58,
+     "shape": "octagon",
+     "role": "room",
+     "purpose": "laboratory",
+     "label": "the workroom",
+     "features": ["alchemy"]
+    },
+    "still": {
+     "at": [888, 330],
+     "half": [40, 42],
+     "floor": 40,
+     "ceil": 50,
+     "shape": "rect",
+     "role": "secret",
+     "purpose": "hidden_study",
+     "label": "the room of failed pages"
+    },
+    "cache": {
+     "at": [710, 570],
+     "half": [52, 48],
+     "floor": 40,
+     "ceil": 50,
+     "shape": "rect",
+     "role": "reward",
+     "purpose": "arcane_cache",
+     "label": "the locked shelf"
+    },
+    "gallery_stair": {
+     "at": [420, 580],
+     "half": [60, 56],
+     "floor": 24,
+     "ceil": 54,
+     "shape": "rect",
+     "role": "stair_down",
+     "purpose": "spiral_down",
+     "label": "the stair to the west gallery"
+    }
+   },
+   "edges": [
+    {"a": "book_stair", "b": "hub", "w": 52},
+    {"a": "hub", "b": "library", "at_a": -30, "at_b": -30, "w": 52},
+    {"a": "hub", "b": "library", "loop": true, "at_a": 30, "at_b": 30, "w": 36},
+    {"a": "library", "b": "pupil", "side_a": "n", "side_b": "s", "w": 40},
+    {"a": "hub", "b": "lab", "at_a": -30, "at_b": -30, "w": 52},
+    {"a": "hub", "b": "lab", "loop": true, "at_a": 30, "at_b": 30, "w": 36},
+    {"a": "lab", "b": "still", "w": 36, "h": 40, "secret": {"id": "sec1", "room": "still", "tell": "draught"}},
+    {"a": "lab", "b": "cache", "kind": "door", "side_a": "s", "side_b": "n", "w": 40, "h": 44},
+    {"a": "hub", "b": "gallery_stair", "kind": "door", "w": 52, "lock": {"id": "lock0", "kind": "key", "key": "pupil"}}
+   ],
+   "views": []
+  },
+  {
+   "name": "the storey of stars",
+   "size": [980, 128, 660],
+   "entry": "star_stair",
+   "exit": "star_out",
+   "rooms": {
+    "star_stair": {
+     "at": [90, 330],
+     "half": [56, 60],
+     "floor": 56,
+     "ceil": 52,
+     "shape": "rect",
+     "role": "stair_up",
+     "purpose": "spiral_up",
+     "label": "the stair from the east gallery"
+    },
+    "glass": {
+     "at": [370, 110],
+     "half": [84, 80],
+     "floor": 40,
+     "ceil": 60,
+     "shape": "octagon",
+     "role": "room",
+     "purpose": "observatory",
+     "label": "the observatory of the wrong sky"
+    },
+    "beds": {
+     "at": [370, 550],
+     "half": [84, 80],
+     "floor": 40,
+     "ceil": 58,
+     "shape": "octagon",
+     "role": "room",
+     "purpose": "bedchamber",
+     "label": "the sleepers",
+     "features": ["candles"]
+    },
+    "lens": {
+     "at": [370, 330],
+     "half": [56, 56],
+     "floor": 40,
+     "ceil": 52,
+     "shape": "round",
+     "role": "reward",
+     "purpose": "arcane_cache",
+     "label": "the lens store"
+    },
+    "orrery": {
+     "at": [690, 330],
+     "half": [104, 100],
+     "floor": 40,
+     "ceil": 66,
+     "shape": "round",
+     "role": "set_piece",
+     "purpose": "orrery_hall",
+     "label": "the orrery",
+     "features": ["orrery"]
+    },
+    "star_out": {
+     "at": [900, 330],
+     "half": [56, 56],
+     "floor": 24,
+     "ceil": 54,
+     "shape": "rect",
+     "role": "stair_down",
+     "purpose": "spiral_down",
+     "label": "the stair under the stars"
+    }
+   },
+   "edges": [
+    {"a": "star_stair", "b": "glass", "side_a": "n", "side_b": "w", "w": 52},
+    {"a": "star_stair", "b": "beds", "side_a": "s", "side_b": "w", "loop": true, "w": 44},
+    {"a": "glass", "b": "lens", "kind": "door", "w": 40, "h": 44},
+    {"a": "glass", "b": "orrery", "side_a": "e", "side_b": "n", "w": 52},
+    {"a": "beds", "b": "orrery", "side_a": "e", "side_b": "s", "w": 52},
+    {"a": "orrery", "b": "star_out", "kind": "lever_gate", "w": 52, "lock": {"id": "lock1", "kind": "lever", "key": "orrery"}}
+   ],
+   "views": []
+  },
+  {
+   "name": "the storey of mirrors",
+   "size": [900, 128, 700],
+   "entry": "deep_stair",
+   "exit": "mirror_stair",
+   "rooms": {
+    "deep_stair": {
+     "at": [90, 110],
+     "half": [56, 56],
+     "floor": 56,
+     "ceil": 52,
+     "shape": "rect",
+     "role": "stair_up",
+     "purpose": "spiral_up",
+     "label": "the stair with no top"
+    },
+    "calling": {
+     "at": [340, 110],
+     "half": [88, 84],
+     "floor": 40,
+     "ceil": 60,
+     "shape": "round",
+     "role": "room",
+     "purpose": "summoning_room",
+     "label": "the calling room",
+     "features": ["ritual_circle"]
+    },
+    "closet": {"at": [340, 330], "half": [52, 48], "floor": 40, "ceil": 48, "shape": "rect", "role": "side", "purpose": "closet", "label": "the cloak room"},
+    "circle": {
+     "at": [620, 110],
+     "half": [92, 84],
+     "floor": 40,
+     "ceil": 62,
+     "shape": "octagon",
+     "role": "set_piece",
+     "purpose": "ritual_circle",
+     "label": "the circle",
+     "features": ["ritual_circle"]
+    },
+    "shut": {
+     "at": [800, 110],
+     "half": [38, 40],
+     "floor": 40,
+     "ceil": 50,
+     "shape": "rect",
+     "role": "secret",
+     "purpose": "hidden_study",
+     "label": "the shut eye"
+    },
+    "mirrors": {
+     "at": [620, 380],
+     "half": [92, 88],
+     "floor": 24,
+     "ceil": 66,
+     "shape": "octagon",
+     "role": "lever",
+     "purpose": "orrery",
+     "label": "the room of five mirrors"
+    },
+    "burnt": {
+     "at": [810, 380],
+     "half": [46, 46],
+     "floor": 24,
+     "ceil": 50,
+     "shape": "rect",
+     "role": "reward",
+     "purpose": "arcane_cache",
+     "label": "the burnt library"
+    },
+    "mirror_stair": {
+     "at": [620, 610],
+     "half": [60, 56],
+     "floor": 24,
+     "ceil": 54,
+     "shape": "rect",
+     "role": "stair_down",
+     "purpose": "spiral_down",
+     "label": "the stair to the last turn"
+    }
+   },
+   "edges": [
+    {"a": "deep_stair", "b": "calling", "w": 52},
+    {"a": "calling", "b": "closet", "kind": "door", "w": 40, "h": 44},
+    {"a": "calling", "b": "circle", "at_a": -32, "at_b": -32, "w": 52},
+    {"a": "calling", "b": "circle", "loop": true, "at_a": 32, "at_b": 32, "w": 40},
+    {"a": "circle", "b": "shut", "w": 36, "h": 40, "secret": {"id": "sec2", "room": "shut", "tell": "scratches"}},
+    {"a": "circle", "b": "mirrors", "w": 52},
+    {"a": "mirrors", "b": "burnt", "kind": "door", "w": 40, "h": 44},
+    {"a": "mirrors", "b": "mirror_stair", "w": 52}
+   ],
+   "views": []
+  }
+ ],
+ "links": [
+  {"from": "first_turn", "to": "book_stair", "kind": "stair"},
+  {"from": "gallery_stair", "to": "west", "kind": "stair"},
+  {"from": "east", "to": "star_stair", "kind": "stair"},
+  {"from": "star_out", "to": "deep_stair", "kind": "stair"},
+  {"from": "mirror_stair", "to": "ante", "kind": "stair"},
+  {"from": "sanctum", "to": "vestibule", "kind": "rope", "way_out": true}
+ ],
+ "mission": {
+  "boss": "sanctum",
+  "rewards": [
+   {"room": "sanctum", "kind": "relic", "tier": 6},
+   {"room": "cache", "kind": "relic", "tier": 3},
+   {"room": "lens", "kind": "hoard", "tier": 4},
+   {"room": "burnt", "kind": "lore", "tier": 4},
+   {"room": "study", "kind": "lore", "secret": true, "tier": 3},
+   {"room": "still", "kind": "cache", "secret": true, "tier": 3},
+   {"room": "shut", "kind": "relic", "secret": true, "tier": 4}
+  ],
+  "traps": [
+   {"room": "library", "kind": "rune_ward", "dc": 17},
+   {"room": "lab", "kind": "gas", "dc": 17},
+   {"room": "beds", "kind": "rune_ward", "dc": 18},
+   {"room": "circle", "kind": "rune_ward", "dc": 18}
+  ],
+  "set_pieces": ["orrery", "circle"],
+  "moment": {"type": "machine", "room": "orrery"},
+  "choice": "bargain",
+  "way_out": "descent"
+ },
+ "stores": {"1": [["healing_draught", 1], ["bandages", 1]], "2": [["healing_draught", 2]], "3": [["healing_draught", 2], ["bandages", 1]]},
+ "packs": [
+  {"room": "hub", "role": "guard", "species": "bone_cult", "count": [1, 2]},
+  {"room": "library", "role": "lair", "species": "restless_ghost", "count": [1, 1]},
+  {"room": "lab", "role": "guard", "species": "bone_cult", "count": [1, 2]},
+  {"room": "glass", "role": "guard", "species": "arcane_wisp", "count": [2, 2]},
+  {"room": "beds", "role": "lair", "species": "ghoul", "count": [1, 2]},
+  {"room": "orrery", "role": "guard", "species": "crystal_golem", "count": [1, 1]},
+  {"room": "calling", "role": "guard", "species": "bone_cult", "count": [1, 2]},
+  {"room": "circle", "role": "lair", "species": "shard_wraith", "count": [1, 2]},
+  {"room": "sanctum", "role": "boss", "species": "lich", "count": [1, 1], "escort": [0, 0], "escort_species": "bone_cult"}
+ ],
+ "puzzles": [
+  {
+   "id": "stars",
+   "room": "orrery",
+   "family": "star_dials",
+   "params": {"positions": 6, "links": [1, 2, -1]},
+   "start": [4, 3, 3],
+   "name": "The bridge stars",
+   "intro": "Three brass rings as wide as the room, each with one star of silver set in it. The middle ring is dragged by the outer, the inner by the middle. On the floor three small bridges are inlaid, one over the other, and no star stands over any of them.",
+   "solved": "The three stars stand over the three bridges, one under the next, and the whole floor sinks a hand's breadth. The stair below is open.",
+   "clues": [
+    {
+     "slot": "sky",
+     "room": "glass",
+     "text": "A star chart nailed to the ceiling, to be read lying down: 'In her sky the three stand in a line over the bridge, always. In ours they never have.'"
+    },
+    {"slot": "turn", "room": "east", "text": "Inked on the gallery rail: 'Outer first. Then the middle, for what the outer spoiled. The inner last.'"}
+   ]
+  },
+  {
+   "id": "beam",
+   "room": "mirrors",
+   "family": "mirror_beam",
+   "params": {"w": 5, "h": 5, "src_row": 0, "mirrors": [[2, 0], [2, 4], [3, 1], [3, 4], [1, 1]], "pillars": [[4, 1]], "recv": ["s", 1]},
+   "start": [0, 0, 0, 1, 1],
+   "name": "The five mirrors",
+   "intro": "A blade of light comes in high on the west wall, from no window you passed. Five bronze mirrors on pins stand in its way. In the south wall is a slot the width of a hand, and beyond it the dark of the well.",
+   "solved": "The light goes from glass to glass, through the slot and down the well. Far below somebody turns a page. The seal on the reading room cracks across.",
+   "clues": [
+    {
+     "slot": "slot",
+     "room": "mirrors",
+     "text": "Scratched by the slot: 'Second stone from the west. Every glass must touch it once. She will not look up for less.'"
+    },
+    {"slot": "book", "room": "closet", "text": "On a page burnt at three sides: 'To speak to her, lay light on her page. She answers nothing else.'"}
+   ]
+  }
+ ],
+ "secrets": {
+  "sec0": {
+   "tell": "One brick in this wall has a number on its back. You can read it through the gap.",
+   "note_room": "west",
+   "note": "In the margin of a floor plan: 'Between the storey of books and the storey of stars there is a room of forty paces that is on neither. South wall, west gallery.'"
+  },
+  "sec1": {
+   "tell": "Cold air, and a smell of wet paper.",
+   "note_room": "hub",
+   "note": "A pupil's timetable: 'After supper: carry her failed pages to the room behind the workroom, east side. Do not read them. I read one.'"
+  },
+  "sec2": {
+   "tell": "Fresh scrapes on the floor. Something heavy has been swung out and back, lately.",
+   "note_room": "closet",
+   "note": "A label sewn in a cloak: 'If I am not back, I am in the shut eye, east of the circle. Tell my mother it was interesting.'"
+  }
+ },
+ "notes": [
+  {
+   "id": "paces",
+   "room": "west",
+   "reveals": "sec0",
+   "text": "Paced out in ink on the floor: forty, forty, forty, and then the wall, and beyond the wall, in the same hand, forty more."
+  },
+  {
+   "id": "door",
+   "room": "vestibule",
+   "reveals": "",
+   "text": "Carved over the door on the inside: 'ISAUDE BUILT THIS TOWER FROM THE SKY DOWN. MIND THE LAST STEP. IT IS THE ONLY ONE THAT GOES UP.'"
+  },
+  {
+   "id": "pupil",
+   "room": "pupil",
+   "reveals": "sec1",
+   "text": "A pupil's diary: 'She has started the last book. She reads a page a year now, and will not turn one until she is sure. I think she is afraid of what happens when it ends.'"
+  },
+  {"id": "sleep", "room": "beds", "reveals": "", "text": "Over the beds: 'They asked to stay until she finished. She said that was fair.'"},
+  {
+   "id": "sky",
+   "room": "deep_stair",
+   "reveals": "sec2",
+   "text": "Someone has painted the ceiling here as a floor, with footprints. They go toward the circle and stop at its east wall."
+  }
+ ],
+ "words": {
+  "name": "the Tower Built Downward",
+  "title": "The Tower Built Downward",
+  "short": "A wizard's tower sunk point first. You climb down it, and at the bottom somebody is still reading.",
+  "entrance": "A tower door standing alone in the grass with no tower behind it. It opens inward, onto a drop.",
+  "notice": "{near}: a door has been found standing in a field, and it was there before the field. Three have gone in. We would like at least one of them back, and will pay for the news.",
+  "rumours": [
+   "There is a door near {near} with nothing behind it. Open it and you are at the top of a tower that goes the wrong way.",
+   "Look down the well of that tower and you will see a lamp and somebody reading. My father looked for an hour. Nobody turned the page.",
+   "The woman at the bottom of the Tower Built Downward made a bargain with her book. She can be bargained with as well, they say, if you know her name."
+  ],
+  "journal_open": "A tower near {near} has been built from its door downward, and somebody is reading at the bottom of it.",
+  "journal_done": "The Tower Built Downward has nobody left in it who reads. In {near} they have taken the door off its hinges and laid it flat, to be safe.",
+  "history": [
+   "Isaude of the hedgefolk drew this tower on a ceiling and had it built as drawn.",
+   "The storey of books holds everything written against her. She kept it all.",
+   "The storey of stars shows the sky she preferred.",
+   "The storey of mirrors was the last she built with a door."
+  ],
+  "moment": "The rings begin to turn by themselves. The floor turns with them, very slowly, and through a slit in it you see the well, the bridge you crossed, and the lamp.",
+  "way_out_prompt": "[E] Climb the warden's rope up the well",
+  "shortcut": "A rope is made fast to the kerb of the well and goes down out of sight. Someone at the bottom has the other end coiled up."
+ }
+}

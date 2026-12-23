@@ -47,6 +47,43 @@ static func text() -> Dictionary:
 	return _text
 
 
+## The boss's own body: `rows` (SiteDungeonOccupants.plan's, one a body) with the boss of `plan` standing in the figure its
+## row names (`body`, a species id), its escort in their own. The plan, its pack and the pack's key stay as the save knows
+## them. A row without `body`, or with one the species do not hold yet, leaves the plan's borrowed one.
+static func own_body(rows: Array, plan: Dictionary, D: Dictionary = {}, known_species: Variant = null) -> Array:
+	var body := body_of(plan, D, known_species)
+	if body == "":
+		return rows
+	var id := "%s#0" % SiteDungeonSave.pack_key(boss_pack(plan))
+	var out: Array = []
+	for r_v: Variant in rows:
+		var r: Dictionary = r_v
+		if String(r.get("id", "")) == id:
+			r = r.duplicate()
+			r["species"] = body
+		out.append(r)
+	return out
+
+
+## The species the boss of `plan` stands in when it is his own ("" when he wears the plan's borrowed one: his row names
+## none, the species do not hold it yet, or it is too great for this hall). The one rule for who asks what he wears.
+static func body_of(plan: Dictionary, D: Dictionary = {}, known_species: Variant = null) -> String:
+	var pk := boss_pack(plan)
+	var row: Dictionary = pick(plan, D) if not pk.is_empty() else {}
+	var body := String(row.get("body", ""))
+	var known: Dictionary = known_species if known_species is Dictionary else species_ids()      # (workers run this: typed, op_lint)
+	if body == "" or not known.has(body):
+		return ""
+	# a body too great for a common hall (`body_style`: the dragon) waits for a level laid out for it
+	var fit := String(row.get("body_style", ""))
+	if fit != "":
+		var levels: Array = plan.get("levels", [])
+		var at: int = int(pk.get("level", 0))
+		if at >= levels.size() or String((levels[at] as Dictionary).get("style", "")) != fit:
+			return ""
+	return body
+
+
 static func def_of(id: String, D: Dictionary = {}) -> Dictionary:
 	for b: Variant in (D if not D.is_empty() else data()).get("bosses", []):
 		if b is Dictionary and String((b as Dictionary).get("id", "")) == id:
@@ -154,6 +191,19 @@ static func _fill(s: String, vals: Dictionary) -> String:
 	return out
 
 
+## What a body of `health` (already x hp_k) and plain blow `damage` brings to the boss fight of a site of `site_tier`:
+## {health, damage} kept inside rules.body_band, so a rat's body is a fight and a wyrm's can be won.
+static func body_band(health: float, damage: float, site_tier: int, R: Dictionary = {}) -> Dictionary:
+	var B: Dictionary = (R if not R.is_empty() else rules()).get("body_band", {})
+	var out := {health = health, damage = damage}
+	for k: String in ["health", "damage"]:
+		var rows: Array = B.get(k, [])
+		if not rows.is_empty():
+			var row: Array = rows[clampi(site_tier, 1, rows.size()) - 1]
+			out[k] = clampf(float(out[k]), float(row[0]), float(row[1]))
+	return out
+
+
 # ------------------------------------------------------------------ fair arena
 
 ## Is the boss room of `built` a fair arena? Against data/dungeons/play_space.json (boss_clear: the clear width;
@@ -216,7 +266,19 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 			errs.append("bad_or_repeated_id:%s" % id)
 			continue
 		seen[id] = true
-		if (b.get("kinds", []) as Array).is_empty() and (b.get("factions", []) as Array).is_empty():
+		var strokes: Dictionary = b.get("strokes", {})
+		for sk: String in strokes:
+			var st: Dictionary = strokes[sk]
+			var c := float(st.get("cone_deg", 0.0))
+			if float(st.get("windup_k", 1.0)) < 0.6 or float(st.get("damage_k", 1.0)) > 2.0 or c < 0.0 or c > 360.0 or absf(float(st.get("reach_add_m", 0.0))) > 1.5:
+				errs.append("%s:stroke_%s_unfair_numbers" % [id, sk])
+			# every stroke has an answer: a guard, a step off its line, or a step out of its reach
+			if bool(st.get("guard_break", false)) and (c <= 0.0 or c > 200.0) and float(st.get("reach_add_m", 0.0)) > 0.0:
+				errs.append("%s:stroke_%s_no_answer" % [id, sk])
+			var tq: Dictionary = TB.get(id, {})
+			if String((tq.get("tells", {}) as Dictionary).get(sk, "")) == "" or String((tq.get("answer", {}) as Dictionary).get(sk, "")) == "":
+				errs.append("%s:text_no_stroke:%s" % [id, sk])
+		if String(b.get("host", "")) == "" and (b.get("kinds", []) as Array).is_empty() and (b.get("factions", []) as Array).is_empty():
 			errs.append("%s:keyed_by_nothing" % id)
 		for k: Variant in b.get("kinds", []):
 			if not kinds.is_empty() and not kinds.has(String(k)) and not pending.has(String(k)):
@@ -227,11 +289,38 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 			if not species.is_empty() and not species.has(String(sp)):
 				errs.append("%s:unknown_body:%s" % [id, String(sp)])
 		var hp_k := float(b.get("hp_k", 1.0))
+		if b.has("body") and String(b.body) != "boss_" + id:
+			errs.append("%s:body_not_its_own:%s" % [id, String(b.body)])      # nobody shares one
 		if hp_k < 1.0 or hp_k > float(R.get("hp_k_max", 4.0)):
 			errs.append("%s:hp_k_out_of_band" % id)
 		var ph: Array = b.get("phases", [])
 		if ph.size() < 2 or ph.size() > 3:
 			errs.append("%s:phases_not_2_or_3" % id)
+		var reads := {}
+		for p_v: Variant in ph:
+			for k: String in ["sig", "sig2"]:
+				var sid := String((p_v as Dictionary).get(k, "")) if p_v is Dictionary else ""
+				if sid != "":
+					reads[String((sigs.get(sid, {}) as Dictionary).get("read", ""))] = true
+					if k == "sig2" and not sigs.has(sid):
+						errs.append("%s:unknown_second_signature:%s" % [id, sid])
+			for sq: Variant in (p_v as Dictionary).get("strokes", []) if p_v is Dictionary else []:
+				reads[String((strokes.get(String(sq), {}) as Dictionary).get("read", ""))] = true
+		for want: String in ["parry", "dodge"]:
+			if not reads.has(want):
+				errs.append("%s:no_%s_read" % [id, want])
+		for i in ph.size():
+			var fe: Dictionary = (ph[i] as Dictionary).get("feint", {}) if ph[i] is Dictionary else {}
+			if fe.is_empty():
+				continue
+			var row: Dictionary = ph[i]
+			var shown: Array = [String(row.get("sig", "")), String(row.get("sig2", ""))] if (row.get("strokes", []) as Array).is_empty() else row.strokes
+			var into := String(fe.get("into", ""))
+			var gone := sigs if (row.get("strokes", []) as Array).is_empty() else strokes
+			if i == 0 or not shown.has(String(fe.get("of", ""))) or not gone.has(into) or into in ["gaze", String(fe.get("of", ""))] or String(fe.get("of", "")) == "gaze":
+				errs.append("%s:phase_%d_feint_unknown" % [id, i])
+			if float(fe.get("turns_s", 0.0)) < float((R.get("feint", {}) as Dictionary).get("turns_min_s", 0.6)):
+				errs.append("%s:phase_%d_feint_too_late" % [id, i])
 		var last := 2.0
 		for i in ph.size():
 			var p: Dictionary = ph[i] if ph[i] is Dictionary else {}
@@ -239,7 +328,10 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 			if (i == 0 and not is_equal_approx(at, 1.0)) or at >= last or at <= 0.0:
 				errs.append("%s:phase_%d_threshold" % [id, i])
 			last = at
-			if not sigs.has(String(p.get("sig", ""))):
+			for sq: Variant in p.get("strokes", []):
+				if not strokes.has(String(sq)):
+					errs.append("%s:phase_%d_unknown_stroke:%s" % [id, i, String(sq)])
+			if (p.get("strokes", []) as Array).is_empty() and not sigs.has(String(p.get("sig", ""))):
 				errs.append("%s:phase_%d_unknown_signature:%s" % [id, i, String(p.get("sig", ""))])
 			for ra: Variant in p.get("room", []):
 				if not ROOM_ACTIONS.has(String(ra)):
@@ -285,10 +377,15 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 			errs.append("%s:text_cues_count" % id)
 		for i in ph.size():
 			var sg := String((ph[i] as Dictionary).get("sig", ""))
-			if String((tx.get("tells", {}) as Dictionary).get(sg, "")) == "":
+			if not ((ph[i] as Dictionary).get("strokes", []) as Array).is_empty():
+				sg = ""
+			if sg != "" and String((tx.get("tells", {}) as Dictionary).get(sg, "")) == "":
 				errs.append("%s:text_no_tell:%s" % [id, sg])
-			if String((tx.get("answer", {}) as Dictionary).get(sg, "")) == "":
+			if sg != "" and String((tx.get("answer", {}) as Dictionary).get(sg, "")) == "":
 				errs.append("%s:text_no_answer:%s" % [id, sg])
+			var sg2 := String((ph[i] as Dictionary).get("sig2", ""))
+			if sg2 != "" and (String((tx.get("tells", {}) as Dictionary).get(sg2, "")) == "" or String((tx.get("answer", {}) as Dictionary).get(sg2, "")) == ""):
+				errs.append("%s:text_no_tell:%s" % [id, sg2])
 			if i > 0 and String((tx.get("phases", []) as Array)[i] if i < (tx.get("phases", []) as Array).size() else "") == "":
 				errs.append("%s:text_no_phase_line:%d" % [id, i])
 		if bool(b.get("named", false)) and ((tx.get("names", []) as Array).is_empty() or (tx.get("epithets", []) as Array).is_empty()):
