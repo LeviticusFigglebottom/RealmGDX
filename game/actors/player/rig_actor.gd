@@ -1046,6 +1046,7 @@ func _animate(dt: float) -> void:
 	anim.crouch = crouched
 	anim.sit = sitting
 	anim.ride = is_riding()
+	_put_away(dt)
 	anim.saddle = saddle
 	anim.throwing = Throwing.row(Throwing.model(weapon)).get("pose", &"") if throwing == fsm.swing_id and fsm.is_attack() else &""
 	anim.yaw_rate = _yaw_rate if is_on_floor() else 0.0
@@ -1088,6 +1089,59 @@ func is_riding() -> bool:
 	return carrier != null and is_instance_valid(carrier)
 
 
+## Out of a fight his weapons are put away (the owner, 23 December: "by the side/put away"): the blade in its scabbard on
+## the belt, the long thing across the back, the shield over it. The hand goes to the belt or over the shoulder for it, and
+## again when a foe comes near (CombatReadiness says `ready`). A blow or a guard asked of him meanwhile has no time for
+## that: it is simply out, on the same tick (test_relaxed_no_cost). A haft or a staff stays in his hand, upright: that is how
+## a spear is carried. A rider puts them away too, before his foot goes to the stirrup; a shaft and a lance he keeps
+## (SaddleFight.wants_weapon). `rests_arms`: only for a body somebody plays; whoever stands watch keeps his spear.
+const PUT_AWAY_AFTER_S := 6.0
+const AT_EASE_AFTER_S := 2.0         # on foot, after CombatReadiness has let go of the fight
+var rests_arms := false
+var _fought_t := INF
+var _armed_with: Node3D
+
+
+func _sheathes() -> bool:
+	if dead or is_down():
+		return false
+	if weapon != null and is_instance_valid(weapon):
+		return weapon.has_meta(&"gear_voxel")
+	var off := rig.held(&"weapon_l")
+	return off != null and off.get_meta(&"family", &"") == &"shield"
+
+
+## Does he carry it in the hand when he is at peace?
+static func carried_in_hand(item: Node3D) -> bool:
+	return String(item.get_meta(&"archetype", "")) in CombatReadiness.UPRIGHT or item.get_meta(&"archetype", "") == "spell_staff"
+
+
+func _put_away(dt: float) -> void:
+	if dead or is_down():                # what he falls with stays where it was
+		return
+	var fighting := fsm != null and (fsm.is_attack() or fsm.state == ActionFSM.State.BLOCK) or saddle != null and saddle.wants_weapon()
+	if weapon != _armed_with:            # another weapon chosen: he has it in his hand to begin with
+		if _armed_with != null:
+			_fought_t = 0.0
+		_armed_with = weapon
+	_fought_t = 0.0 if fighting else _fought_t + dt
+	var at_ease := rests_arms and not anim.ready and not is_riding() and _fought_t > AT_EASE_AFTER_S \
+		and not (weapon != null and is_instance_valid(weapon) and carried_in_hand(weapon))
+	if rests_arms and anim.ready:
+		_fought_t = minf(_fought_t, 0.0)
+	var want := _sheathes() and not fighting and (at_ease or sitting == &"sit_ground" or is_riding() and _fought_t > PUT_AWAY_AFTER_S or anim.mount_active())
+	if want != rig.stowed:
+		if fighting or dt <= 0.0 or not _sheathes():
+			rig.stowed = want and dt > 0.0
+			anim.reach_t = -1.0
+		elif anim.reach_t < 0.0:
+			anim.reach_t = 0.0
+			anim.reach_back = weapon == null or ArmsWorn.on_back(weapon)
+		elif anim.reach_t >= RigAnimator.REACH_S * 0.5:
+			rig.stowed = want
+	anim.stowed = rig.stowed
+
+
 ## Plays getting on or off a mount (RigAnimator.begin_mount) after the host has already moved the body: the hips
 ## start from `hips_world` (where they stood beside her, or sat in the saddle) and travel to their new place.
 ## `looked`: the way he faced (a body's yaw) until now; he turns with the clip, not in one frame.
@@ -1096,7 +1150,7 @@ func begin_mount_clip(kind: StringName, hips_world: Vector3, looked := NAN) -> v
 		return
 	var hips := rig.bones[&"hips"] as Node3D
 	var from: Vector3 = (hips.get_parent() as Node3D).global_transform.affine_inverse() * hips_world - (rig.rest[&"hips"] as Vector3)
-	anim.begin_mount(kind, from, wrapf(looked - global_rotation.y, -PI, PI) if is_finite(looked) else 0.0)
+	anim.begin_mount(kind, from, kind == &"mount" and _sheathes() and not rig.stowed, wrapf(looked - global_rotation.y, -PI, PI) if is_finite(looked) else 0.0)
 	# The body is at its new place already: its pose with it, or one frame shows the old pose there (lane prod-motion).
 	_animate(0.0)
 	rig._tick_posed = -1
@@ -1115,13 +1169,41 @@ func _pose(pose: Dictionary) -> void:
 	rig.fists = anim.weapon_stance == &"fists" and maxf(anim.ready_w, maxf(anim.block_w, anim.attack_w)) > 0.5
 	rig.slide_l = anim.slide_l
 	rig.haft_out = saddle.haft_out() if saddle != null else 0.0
+	rig.slack((1.0 - anim.ready_w) * (1.0 - anim.block_w) * (1.0 - anim.attack_w))
 	rig.set_pose(pose)
 	rig.set_thrust_grip(anim.thrust_grip)   # the weapons lane's hand side of the thrust grip (VoxelGear.grip_frame)
 	_face_turn()
 	_edge_roll()
+	_point_off_ground()
 	# A buckler is held in the fist, not strapped: the animator guards with it differently (next frame on).
 	var off := rig.held(&"weapon_l")
 	anim.buckler = off != null and String(off.get_meta(&"shield_kind", "")) == "buckler"
+
+## At ease with it drawn, the point stays off the ground he stands on, uphill too: the hand gives upward.
+const POINT_OFF_M := 0.11
+const STEPS_EDGE := 0.88              # steeper than this under his feet is the edge of a step, no slope
+var ground_up := Vector3.UP
+
+
+func _point_off_ground() -> void:
+	if weapon == null or not is_instance_valid(weapon) or weapon.has_meta(&"in_hand") or anim.ready_w > 0.99 or anim.attack_w > 0.01:
+		return
+	if is_inside_tree() and is_on_floor():
+		var n := get_floor_normal()
+		ground_up = ground_up.lerp(n if n.y > STEPS_EDGE else Vector3.UP, 0.15).normalized()
+	var tip := weapon.get_node_or_null(^"Tip") as Node3D
+	var hand := rig.bones[&"hand_r"] as Node3D
+	if tip == null or not weapon.is_inside_tree() or not hand.is_ancestor_of(weapon):
+		return
+	var way := tip.global_position - hand.global_position
+	var low := (tip.global_position - global_position).dot(ground_up)
+	if low >= POINT_OFF_M or way.length() < 0.2:
+		return
+	var up := asin(clampf((way.dot(ground_up) + POINT_OFF_M - low) / way.length(), -1.0, 1.0)) - asin(clampf(way.dot(ground_up) / way.length(), -1.0, 1.0))
+	var axis := way.cross(ground_up)
+	if axis.length_squared() > 1e-6:
+		hand.global_basis = Basis(axis.normalized(), up * (1.0 - anim.ready_w)) * hand.global_basis
+
 
 ## Which gear leads with one edge, either or none, which round hafts roll in the hands (a wrist cannot follow a cut through a
 ## quarter turn and more; the fingers let a round haft through) and which hammers land heavy blows with the beak: GearHolds.
@@ -1136,7 +1218,7 @@ func _face_turn() -> void:
 		# The cords hang from the hand at rest and stream round it as it is whirled: they turn, the hand does not.
 		GearHolds.stream(weapon, global_basis.orthonormalized(), anim.sling_out(), anim.whirl)
 		return
-	if weapon == null or not GearHolds.rolls(weapon):
+	if weapon == null or weapon.has_meta(&"in_hand") or not GearHolds.rolls(weapon):
 		return
 	if not weapon.has_meta(&"face_base"):
 		weapon.set_meta(&"face_base", weapon.basis)
