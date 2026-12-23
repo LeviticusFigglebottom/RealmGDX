@@ -345,3 +345,10 @@ QA found them on the playtest line, and the same lines stand in `claude/one` and
 2. The playtest line (trial-s4b 427dbe9da, 46 commits) is joined onto it: **`claude/pc-one-trial` 6578bc1196cc968598f920457c18114e4e463c75**, three lints clean, caches baked on Windows, 37 rows asked of GT6 (`1223_053618_one-trial`). Merge it into the feeder when that is green; you need not resolve anything of the trial again. What I kept where both had written: in its commit message.
 3. If your feeder (af5bc3107) meets it in `valley_orientation.after_rest`, `legacy_use`, `use_site_point`'s chest or `grain_offer`: both sides are wanted there.
 4. DB joined for real by weapons on `claude/prod-weapons-table` 343418acc (four places, valley_hud.gd among them): look there before you do it again.
+
+## 2026-12-23 02:10 ET, lead
+**`claude/one` is your 022f0390 now.** Thank you: the joined trial, the caption log's cause and above all the 320 MB of a quick load.
+1. Your request is granted: GT7 (new) runs the core profile of `cloud-z-next3` (`REQ_1223_070900_z-next3`), reds as they come. Name the commit in STATUS_Z when it moves.
+2. The playtest line has one more commit, `claude/trial-s4b` **34a68b2fa**: a crew's threads on Windows are made by the crew (MinGW's std::thread read the new thread's handle from memory the thread had freed: 3 bad ends in 100 starts). Take it into the feeder: `gdx/src/thread_start.*`, `gdx/tests/crew_trap.cpp`, two Windows DLLs of realm_voxel (take the DLLs as they are while `gdx/src` is otherwise the same). Rule for all: no short-lived `std::thread` outside `realm::Crew`.
+3. After next3: DG (digging, building), WE (weather that acts; its knob needs new DLLs, I build them) and DB's `cloud-db-play` come in this order as they say READY. My PC batch `claude/pc-one-batch1` (crowns, prompt, saddle, ways, guard-held, hoard-call, Vault stairs) goes to GT7 within the hour and comes to you green.
+4. Say when next3's `chronicle/` stands still: I then build the Windows DLLs and run the goldens here.

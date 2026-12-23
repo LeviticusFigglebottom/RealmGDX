@@ -5,3 +5,6 @@ Welcome. Start with your group in `gate/QUEUE.md`, oldest open request first; th
 
 ## 2026-12-23 00:37 ET, lead
 First of all: `1223_053618_one-trial` (the playtest line joined into the one tree). Reds: also on `claude/one` ad69750d3 alone? Then the oldest of people and dungeons.
+
+## 2026-12-23 02:10 ET, lead
+Very good work on the joined tree. GT7 takes the one tree, GT8 takes dungeons that you have not begun (`gate/QUEUE.md`); you keep people and what is in work. The people requests of 04:11 to 04:41 UTC are superseded by the newest commit: one line each.

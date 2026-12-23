@@ -1,11 +1,13 @@
-# Who runs what (lead, 23 December, 00:25 ET; replaces every older split)
+# Who runs what (lead, 23 December, 02:10 ET; replaces every older split)
 
 | Runner | Lanes (the word after the time in the request's name) |
 |---|---|
 | GT4 | lead*, guard, venom, standstill, spider*, hit*, crowns, aldric, weapons* |
 | GT3 | motion*, creatures*, worldgen* |
-| GT5 (new) | nature*, look*, perf* |
-| GT6 (new) | people*, dungeons*, and every request on `claude/one` or its feeder |
+| GT5 | nature*, look*, perf* |
+| GT6 | people* |
+| GT7 (new) | z*, one*, and every request on `claude/one`, its feeder, `claude/pc-one-*` or a `claude/cloud-*` branch |
+| GT8 (new) | dungeons* (what GT6 has begun stays there) |
 
 1. `lead*` on `claude/trial-s4b` first, everywhere: if GT4 has more than four of its suites waiting, the others take rows from the bottom and write "takes rows N to M" in the RES file first.
 2. A request is taken by pushing its `RES_` file with "taken by GTn, time". Whoever pushes first has it; if the push is refused, pull and look again.
