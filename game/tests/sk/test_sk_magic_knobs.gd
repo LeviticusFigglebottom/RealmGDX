@@ -16,7 +16,7 @@ class Stand extends Node:
 	var local_slot := 0
 
 
-const TOMES: Array[String] = ["tome_earth", "tome_sigil", "tome_mantle"]
+const TOMES: Array[String] = ["kit.tome_earth", "kit.tome_sigil", "kit.tome_mantle"]
 
 var checks := 0
 var fails := 0
@@ -63,14 +63,15 @@ func _books(w: Dictionary) -> Dictionary:
 	for place in 30:
 		for week in 52:
 			for e: Dictionary in ItemSources.shop_plan("market", place, week, 4, 900, "", "", lore):
-				out.boards += int(String(e.base) in TOMES)
+				out.boards += int("kit." + String(e.base) in TOMES)
 	var data: CraftingData = s.m9_world.item_ledger.data
 	for who in 400:
 		var ctx := GearMaker.context(s, who)
 		for it: ItemModel in ItemSources.make_all(ItemSources.chest_plan(3, who, 4)["plan"], data, ctx):
 			out.chests += int(it.base_id in TOMES)
-		var g := GearMaker.make(data, "grave_goods", ctx)
+		var g := GearMaker.make(data, "bandages", ctx)      # stands for a find of the hoard's own roll
 		if g != null:
+			g.base_id = "grave_goods"
 			g.craft_key = who + 1
 			out.graves += int(ItemSources.real_thing(g, data, "barrow_hoard", ctx).base_id in TOMES)
 	return out
