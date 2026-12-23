@@ -625,6 +625,7 @@ func _bind_realm(job: Dictionary, r_v: Variant) -> void:
 
 	var prev_motions: Variant = (factions[fid] as Dictionary).get("motions") if factions.has(fid) else null
 	var prev_enacted: Variant = (factions[fid] as Dictionary).get("enacted_policies") if factions.has(fid) else null
+	var delegate: Dictionary = (factions[fid] as Dictionary).get("delegate", {}) if factions.has(fid) else {}
 	register_faction({
 		"id": fid,
 		"name": String(r.get("name", fid)),
@@ -644,6 +645,8 @@ func _bind_realm(job: Dictionary, r_v: Variant) -> void:
 		(factions[fid] as Dictionary)["motions"] = prev_motions
 	if prev_enacted is Array:
 		(factions[fid] as Dictionary)["enacted_policies"] = prev_enacted
+	if not delegate.is_empty():
+		seat_delegate(fid, delegate)
 	(factions[fid] as Dictionary)["chronicle_wars"] = int(r.get("wars", 0))
 	(factions[fid] as Dictionary)["chronicle_alive"] = true
 	(job["faction_keys"] as Array).append(fid)
@@ -1267,6 +1270,28 @@ func table_why(faction_id: String, motion_kind: String) -> String:
 	return ""
 
 
+## The seat a town's trades hold beside the realm's own councillors (cloud MQ, the matter "guild_seat"): one voter more, kept
+## when the council is read again from the Chronicle. `row`: {id, name, role, traits, mandate: {motion_kind: score}}; the
+## mandate is what the holder promised for the seat and is added to every score of theirs. {} empties the seat.
+func seat_delegate(faction_id: String, row: Dictionary) -> bool:
+	if not factions.has(faction_id):
+		return false
+	var fac: Dictionary = factions[faction_id]
+	var was := int((fac.get("delegate", {}) as Dictionary).get("id", 0))
+	var cs: Array = (fac["councillors"] as Array).filter(func(c: Variant) -> bool: return int((c as Dictionary)["id"]) != was or was == 0)
+	fac["councillors"] = cs
+	if row.is_empty():
+		fac.erase("delegate")
+		return true
+	fac["delegate"] = row.duplicate(true)
+	cs.append(row.duplicate(true))
+	return true
+
+
+static func _mandate(cd: Dictionary, motion_kind: String) -> float:
+	return float((cd.get("mandate", {}) as Dictionary).get(motion_kind, 0))
+
+
 ## What was said or handed in before the vote: every councillor leans by `sway` (within the lobby's own bounds).
 func petition(faction_id: String, motion_id: String, sway: int) -> bool:
 	if not factions.has(faction_id):
@@ -1306,10 +1331,10 @@ func councillor_score(cd: Dictionary, mot: Dictionary, faction_id: String) -> fl
 	t += RealmRng.draw_bell(world_seed, int(cd["id"]), RealmRng.STREAM_POL_SUCCESSION, RealmRng.hash_string(String(mot["motion_id"])), 1.5, 0)
 	var sp := int(mot["sponsor_slot"])
 	var st := int(((_slots[sp]["factions"] as Dictionary)[faction_id] as Dictionary)["standing"]) if has_slot(sp) else 0
-	return t + clampf(float(st) / 80.0, -10.0, 12.0) + float(int((mot["lobby_sway"] as Dictionary).get(str(int(cd["id"])), 0)))
+	return t + _mandate(cd, String(mot["motion_kind"])) + clampf(float(st) / 80.0, -10.0, 12.0) + float(int((mot["lobby_sway"] as Dictionary).get(str(int(cd["id"])), 0)))
 
 
-func lobby_councillor(player_slot: int, faction_id: String, motion_id: String, councillor_id: int, method: String = "persuade") -> Dictionary:
+func lobby_councillor(player_slot: int, faction_id: String, motion_id: String, councillor_id: int, method: String = "persuade", against: bool = false) -> Dictionary:
 	if not has_slot(player_slot):
 		return {"ok": false, "error": "unregistered or invalid player_slot"}
 	if not factions.has(faction_id):
@@ -1351,6 +1376,8 @@ func lobby_councillor(player_slot: int, faction_id: String, motion_id: String, c
 			sway = int(round(_pole_strength(tr, "greedy") * 0.45 - _pole_strength(tr, "honest") * 0.50)) + 10
 		"appeal_honour":
 			sway = int(round(_pole_strength(tr, "honest") * 0.35 + _pole_strength(tr, "loyal") * 0.30)) + 8
+	if against:                       # the same word, asked for the other ballot
+		sway = -sway
 
 	var lmap: Dictionary = mot["lobby_sway"]
 	var ckey := str(councillor_id)
@@ -1452,7 +1479,7 @@ func resolve_council_vote(faction_id: String, motion_id: String, tick: int = 0) 
 		for tk: Variant in weights.keys():
 			trait_term += float(weights[tk]) * float(tr.get(String(tk), 0))
 		var noise := RealmRng.draw_bell(world_seed, cid, RealmRng.STREAM_POL_SUCCESSION, mhash, 1.5, 0)
-		var baseline_score := base_score + trait_term + noise
+		var baseline_score := base_score + trait_term + noise + _mandate(cd, String(mot["motion_kind"]))
 		if baseline_score >= 4.0:
 			npc_ayes_baseline += 1
 		elif baseline_score <= -4.0:

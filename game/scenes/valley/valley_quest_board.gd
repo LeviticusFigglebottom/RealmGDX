@@ -49,6 +49,7 @@ func ensure_density() -> Object:
 	if density != null or session == null or session.get(&"chronicle") == null:
 		return density
 	density = _DensityDirector.new(null, maxi(1, int(session.get(&"world_seed"))))
+	density.real_wishes_only = true         # spec G047: a thwarted wish here is a named townsman's (ValleyMatters), never drawn
 	_JourneyKnobs.apply_director(density, _JourneyKnobs.overrides_of(session))   # the journey's quest knobs (c-config)
 	density.sync_valley_from_chronicle(session.chronicle, 5, int(session.active_settlement_id))
 	if session.get(&"notice_feed") != null:

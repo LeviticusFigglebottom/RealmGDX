@@ -157,6 +157,12 @@ static func world(store: Object, overrides: Dictionary = {}) -> Dictionary:
 static func build(store: Object, speaker_id: int, player_id: int, memory: Object = null, overrides: Dictionary = {}) -> Dictionary:
 	var ctx := world(store, overrides)
 	ctx.speaker = speaker(store, speaker_id)
+	# What this one wants, by name (overrides.ambitions: resident key -> {target, line}; cloud MQ: the guild seat has three
+	# claimants, and each says so in words of their own).
+	var want: Dictionary = (overrides.get("ambitions", {}) as Dictionary).get(String((store.extra.get(speaker_id, {}) as Dictionary).get("key", "")), {})
+	if not want.is_empty() and not (ctx.speaker as Dictionary).is_empty():
+		ctx.speaker["ambition.target"] = String(want.get("target", ctx.speaker["ambition.target"]))
+		ctx.speaker["ambition_line"] = String(want.get("line", ""))
 	ctx.listener = listener(store, player_id, speaker_id)
 	ctx.rel = rel(store, speaker_id, player_id, memory)
 	ctx.conversation = {"turn": 0, "topic": "", "last_attitude": "none", "strikes": 0}

@@ -13,7 +13,6 @@ extends SceneTree
 ##   VM9  a week later both sides speak of it in their own talk or at their stall, with him in it; once
 ##   VM10 the council's matter: a motion lies before the realm's council; the paper: names asked in the town's own talk
 ##   VM11 the evening before the vote he is told of the hearing, both stand at the hall's door, he may speak there
-##   VM16 the guild seat has three rivals
 ##   VM15 (after VM9) he goes to nobody: a week later the one he stood by comes to him
 ##   VM14 (after VM9) the two do not stand about through a wait or a night
 ##   VM13 (before VM10's paper) away from the square's places they quarrel near him; the town's talk names who and what
@@ -113,9 +112,10 @@ func _run() -> void:
 	await _until(func() -> bool: return false, 12.0)
 	var quiet := t.cur.is_empty() and String(vm.state()["phase"]) == "" and vm.log.is_empty()
 	TownMatters.planted_silent = false
+	t.first_day = 1 << 30                        # the realm's own great events keep out of this half (test_valley_matters_3 has them)
 	t.rest_until = 0
 	t.day = _day() - 1
-	var began := t.advance({"seed": 11, "day": _day(), "bands": {"grain": "glut"}, "situations": [], "motions": {}, "closed": {}, "seat_empty": false, "can_table": []})
+	var began := t.advance({"seed": 11, "day": _day(), "bands": {"grain": "glut"}, "situations": [], "motions": {}, "closed": {}, "can_table": []})
 	t.cur["lean"] = -2                           # the town alone would sell to Dain
 	_ok("VM1", quiet and began.size() == 1 and String(t.cur["id"]) == "cheap_grain", "silent: nobody is called; then a matter begins", [quiet, began])
 
@@ -240,6 +240,7 @@ func _run_two() -> void:
 	var ids := PackedStringArray()
 
 	# VM9
+	t.first_day = 1 << 30                        # the realm's own great events keep out of this half (test_valley_matters_3 has them)
 	t.day = _day()
 	t.rest_until = _day() + 100
 	t.past = [{"id": "cheap_grain", "day": _day() - 1, "won": "a", "heard": 1, "said": {str(slot): "a"}, "worked": {str(slot): "a"}, "told": {}, "text": "", "sought": [str(slot)]}]
@@ -300,7 +301,7 @@ func _run_two() -> void:
 	t.day = _day() - 1
 	t.cur = {}
 	t.past = []
-	t.advance({"seed": 11, "day": _day(), "bands": {"grain": "glut"}, "situations": [], "motions": {}, "closed": {}, "seat_empty": false, "can_table": []})
+	t.advance({"seed": 11, "day": _day(), "bands": {"grain": "glut"}, "situations": [], "motions": {}, "closed": {}, "can_table": []})
 	await _to(0 if v.ai_director.clock.hour_f() < 10.0 else 1, 11.0)
 	LJ.stand(v, _sq())
 	vm._cool = 0.0
@@ -309,26 +310,6 @@ func _run_two() -> void:
 	await process_frame
 	var kinds: Array = ValleyMatters.snapshot(v.session)["situations"]
 	_ok("VM14", on and String(vm.state()["phase"]) == "" and res.external_hold.is_empty() and kinds.all(func(k: Variant) -> bool: return k is String), "he waits for the evening: they have long gone home", [on, vm.state(), res.external_hold, kinds])
-
-	# VM16: three for one seat: the card has them all, two of them have it out, and he who carries a paper is asked by the third's friends too
-	t.cur = {}
-	t.past = []
-	t.seat_until = -1
-	t.rest_until = 0
-	t.day = _day() - 1
-	t.advance({"seed": 11, "day": _day(), "bands": {}, "situations": [], "motions": {}, "closed": {}, "can_table": []})
-	vm._ctx = {"kind": "matter"}
-	vm._said = ""
-	var spec := vm.card_spec(v)
-	vm._ctx = {}
-	await _to(0 if v.ai_director.clock.hour_f() < 11.0 else 1, 11.0)
-	LJ.stand(v, _sq())
-	vm._cool = 0.0
-	var three := await _until(func() -> bool: return String(vm.state()["phase"]) == "linger", 160.0)
-	pr = LJ.prompt(v)
-	vm._let_go(v)
-	_ok("VM16", String(t.cur["id"]) == "guild_seat" and (spec["choices"] as Array).size() == 7 and String(spec["subtitle"]).contains("Orin") and String(spec["subtitle"]).contains("Marta") and String(spec["subtitle"]).contains("Lyra") and three,
-		"the guild seat: three sides on one card, two of them on the square", [spec["subtitle"], (spec["choices"] as Array).map(func(c: Dictionary) -> String: return c["id"]), vm.state(), pr])
 
 	# VM10
 	var c := ValleyCouncil.of(v.session)
@@ -339,7 +320,7 @@ func _run_two() -> void:
 	t.day = _day() - 1
 	var snap := ValleyMatters.snapshot(v.session)
 	var can: Array = snap["can_table"]
-	for e: Dictionary in t.advance({"seed": 11, "day": _day(), "bands": {}, "situations": [], "motions": {}, "closed": {}, "seat_empty": false, "can_table": ["lower_tariff"]}):
+	for e: Dictionary in t.advance({"seed": 11, "day": _day(), "bands": {}, "situations": [], "motions": {}, "closed": {}, "can_table": ["lower_tariff"]}):
 		if e.has("began"):
 			vm._began(v.session, t, c)
 	var mid_id := String(t.cur.get("motion", ""))

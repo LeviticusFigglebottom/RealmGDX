@@ -574,6 +574,8 @@ $godotSuites = @(
     @{ Name = "test_valley_habits"; Script = "res://tests/matters/test_valley_habits.gd" },
     @{ Name = "test_valley_matters"; Script = "res://tests/matters/test_valley_matters.gd" },
     @{ Name = "test_valley_matters_2"; Script = "res://tests/matters/test_valley_matters_2.gd" },
+    @{ Name = "test_valley_matters_3"; Script = "res://tests/matters/test_valley_matters_3.gd" },
+    @{ Name = "test_valley_matters_4"; Script = "res://tests/matters/test_valley_matters_4.gd" },
     # Cloud MQ: the story engine on a real Chronicle: casting, one lead at a time, clocks, the world's answers, save (about 15 s).
     # Cloud MQ: a fight in a great story can be fought and won, by blows (about 1 min).
     @{ Name = "test_story_fight"; Script = "res://tests/stories/test_story_fight.gd" },
