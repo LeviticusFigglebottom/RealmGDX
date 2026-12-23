@@ -1055,6 +1055,7 @@ func nature_api(lv: Node) -> Object:
 		return null
 	for prop: StringName in [&"places", &"nature_places"]:
 		var o: Variant = region.get(prop)
+		# signal_fit: ok the door for the PC nature lane's set pieces
 		if o is Object and is_instance_valid(o) and (o as Object).has_method(&"items_in"):
 			return o
 	return null

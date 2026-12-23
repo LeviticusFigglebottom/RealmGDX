@@ -16,6 +16,8 @@ HEAD = "class_name Thing\nextends Node\nsignal gone(slot: int, id: int, row: Dic
        "func none() -> void:\n\tpass\nfunc word(_a: String) -> void:\n\tpass\nfunc node(_a: Node) -> void:\n\tpass\nfunc all_of(..._r: Array) -> void:\n\tpass\n"
 
 FAULTS = {
+    "asked for, and called by its name": ("class A:\n\tpass\nfunc f(a: A) -> Variant:\n\treturn a.later(1) if a.has_method(&\"later\") else {}", "what stands behind it never runs"),
+    "asked for, and nothing called": ("func f(v: Variant) -> bool:\n\treturn v.has_method(\"later\")", "what stands behind it never runs"),
     "asked for, and nobody has it": ("func f(v: Variant) -> void:\n\tif v.has_method(&\"later\"):\n\t\tv.call(&\"later\", 1)", "what stands behind it never runs"),
     "the map's travel button": ("func f() -> void:\n\tgone.connect(one)", "one takes 1, is given 3"),
     "by a value of its class": ("func f(t: Thing) -> void:\n\tt.gone.connect(one)", "one takes 1, is given 3"),
@@ -57,6 +59,10 @@ SOUND = {
     "a word for a name": "func g(_x: StringName) -> void:\n\tpass\nfunc f() -> void:\n\tcall(&\"g\", \"x\")",
     "nothing for an object": "func f() -> void:\n\tcall(&\"node\", null)",
     "a child for its parent": "func f(b: Button) -> void:\n\tcall(&\"node\", b)",
+    "asked for, the engine has it": "func f(v: Variant) -> void:\n\tif v.has_method(&\"queue_free\"):\n\t\tv.call(&\"queue_free\")",
+    "asked for, our native class has it": "func f(v: Variant) -> void:\n\tif v.has_method(&\"get_realms\"):\n\t\tv.call(&\"get_realms\")",
+    "asked for, a seam that says so": "func f(v: Variant) -> bool:\n\t# signal_fit: ok a mod may bring it\n\treturn v.has_method(&\"later\")",
+    "asked for by a name worked out": "func f(v: Variant, n: StringName) -> bool:\n\treturn v.has_method(n)",
     "asked first": "class A:\n\tfunc later(_a: int) -> void:\n\t\tpass\nfunc f(v: Variant) -> void:\n\tif v.has_method(&\"later\"):\n\t\tv.call(&\"later\", 1)",
     "options set by name": "class Nav:\n\tvar on_close: Callable = Callable()\n\tfunc go() -> void:\n\t\ton_close.call()\nfunc f(o: Dictionary) -> void:\n\tvar n: Nav = Nav.new()\n\tfor k: String in o:\n\t\tn.set(k, o[k])\n"
                            "func g() -> void:\n\tf({on_close = none})\nfunc h(b: Dictionary) -> void:\n\tb[\"on_close\"].call(1, 2)",
@@ -100,6 +106,14 @@ def test_doubt_is_listed(tmp_path, name):
     body, want = DOUBTS[name]
     faults, unsure = look(tmp_path, body)
     assert faults == [] and any(want in u[1] for u in unsure), (faults, unsure)
+
+
+def test_a_function_only_a_test_has_is_nobodys(tmp_path):
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "stub.gd").write_text(
+        "extends Node\nfunc later(_a: int) -> void:\n\tpass\nfunc g(v: Variant) -> bool:\n\treturn v.has_method(&\"not_yet\")\n", encoding="utf-8")
+    faults, _unsure = look(tmp_path, "func f(v: Variant) -> void:\n\tif v.has_method(&\"later\"):\n\t\tv.call(&\"later\", 1)")
+    assert len(faults) == 1 and "only a test has it" in faults[0][1], faults
 
 
 SCENE = '[gd_scene format=3]\n[ext_resource type="Script" path="res://thing.gd" id="1"]\n[node name="T" type="Node"]\nscript = ExtResource("1")\n' \

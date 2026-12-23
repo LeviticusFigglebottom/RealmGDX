@@ -83,7 +83,7 @@ func candidates(tree: SceneTree) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if tree != null:
 		for n: Node in tree.get_nodes_in_group(GROUP):
-			if not is_instance_valid(n) or not n.has_method(&"lock_on_point"):
+			if not is_instance_valid(n) or not n.has_method(&"lock_on_point"):   # signal_fit: ok as below
 				continue
 			# signal_fit: ok the door for a node that joins GROUP; only the camera's tests do today, the rest are `providers`
 			var nid := String(n.call(&"lock_on_id")) if n.has_method(&"lock_on_id") else "node:%d" % n.get_instance_id()

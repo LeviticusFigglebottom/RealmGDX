@@ -627,6 +627,11 @@ class FitWalk(op_lint.Walk):
             return self.connects(on, args, line, lit)
         if name in ("emit", "emit_signal") and not own:
             return self.emit(on, args, line, lit, name)
+        if name == "has_method" and not own and lit is not None and not self.test and not self.in_play(lit):
+            tests = sorted({f.cls.path for f in self.w.methods.get(lit, [])})     # asked, whatever way it is called after
+            self.fit.fault(self.at(line), "asks has_method(%s), and %s: what stands behind it never runs" % (
+                lit, "only a test has it (%s)" % tests[0] if tests else "nobody has it"))
+            return None
         if name in ("call", "callv", "call_deferred") and not own:
             return self.call_by(on, args, line, lit, name)
         if name in ("set", "set_deferred") and fn[0] == "attr" and lit is not None and len(args) == 2:
@@ -779,10 +784,7 @@ class FitWalk(op_lint.Walk):
             got = self.in_play(lit)
         if not got:
             if lit in self.asked:
-                if self.test:
-                    self.note(line, "asked for with has_method, and nobody has it", lit)
-                elif not self.deaf:
-                    self.fit.fault(self.at(line), "%s(%s): asked for with has_method, and nobody has it: what stands behind it never runs" % (name, lit))
+                self.note(line, "asked for with has_method, and nobody has it", lit)     # the fault stands where it asks (look_at)
             else:
                 self.fit.fault(self.at(line), "%s(%s): no function of that name anywhere" % (name, lit))
             return
