@@ -1,8 +1,9 @@
-# Result 1223_113102_dungeons (part, 6 to come, 17:50 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 3 to come, 17:53 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
+| BASE_test_db_bots | 0 | 613 | 0 | 0 |
 | BASE_test_db_kinds | 0 | 84 | 0 | 0 |
 | BASE_test_s_site_dungeon_reach | 0 | 185 | 0 | 1 |
 | BASE_test_save_memory | 0 | 278 | 0 | 1 |
@@ -12,6 +13,7 @@
 | NEWER_0e2da5ad_test_site_dungeon_plan | 1 | 631 | 0 | 0 |
 | again_test_db_bots | 1 | 1068 | 0 | 0 |
 | again_test_save_memory | 0 | 303 | 0 | 1 |
+| build_a | 1 | 1528 | 0 | 0 |
 | build_b | 0 | 1322 | 0 | 0 |
 | content_12seeds | 1 | 224 | 0 | 0 |
 | data_tools | 1 | 1254 | 0 | 0 |
@@ -20,6 +22,7 @@
 | kept_plant_wide | 1 | 568 | 0 | 0 |
 | op_lint | 0 | 178 | 0 | 0 |
 | play_2seeds_a | 0 | 874 | 0 | 0 |
+| play_2seeds_b | 0 | 682 | 0 | 0 |
 | test_db_bots | 1 | 1025 | 0 | 0 |
 | test_db_judge | 1 | 101 | 0 | 0 |
 | test_db_judge_live | 0 | 66 | 0 | 0 |
@@ -43,6 +46,11 @@
 | test_valley_site_dungeon_mount | 0 | 269 | 0 | 3 |
 
 All 27 rows whole: `RES_1223_113102_dungeons_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
+
+**BASE_test_db_bots** (rc=0, 613 s)
+```
+SUMMARY: 21/21 PASS, 0 FAIL (554152 ms)
+```
 
 **BASE_test_db_kinds** (rc=0, 84 s)
 ```
@@ -123,6 +131,21 @@ SUMMARY: 20/21 PASS, 1 FAIL (1031421 ms)
 
 **again_test_save_memory** (rc=0, 303 s)
 ```
+```
+
+**build_a** (rc=1, 1528 s)
+```
+  [FAIL] [W:beast_nest] 4 seeds, 10 levels walk clean (styles { "den": 10 }) -- seed 8919 tier 2 L0: ["UNREACHABLE_LINK:K00@(381, 36, 416)", "STAIR_TOP_UNREACHABLE:K00:up"]
+SUMMARY: 51/52 PASS, 1 FAIL
+(tail)
+  [PASS] [X:ice_cavern] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 11000 ms (146508 cells) vs fast 2060 ms (146495 stands)
+  [PASS] [W:insect_hive] 4 seeds, 10 levels walk clean (styles { "burrow": 9, "terraced": 1 }) -- build mean 8844 ms max 15879, walk mean 3095 ms max 4666, 36.5 s wall
+  [PASS] [O:insect_hive] every pack placed reachable in its room (or the nearest standable one), deterministic -- 124 bodies, 0 spilled to a neighbouring room, 0 trimmed in tight rooms, occupants mean 1598 ms
+  [PASS] [D:insect_hive] same plan same voxel_hash, next seed differs -- 6336e16ac3e2 / 715da4e0dd3b
+  [PASS] [X:insect_hive] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 17177 ms (179471 cells) vs fast 2919 ms (179471 stands)
+levels built and walked: 130
+time 1498.3 s
+SUMMARY: 51/52 PASS, 1 FAIL
 ```
 
 **build_b** (rc=0, 1322 s)
@@ -223,6 +246,11 @@ SUMMARY test_site_kept: 7 passed, 1 failed
 **play_2seeds_a** (rc=0, 874 s)
 ```
 SUMMARY: 15/15 PASS, 0 FAIL
+```
+
+**play_2seeds_b** (rc=0, 682 s)
+```
+SUMMARY: 14/14 PASS, 0 FAIL
 ```
 
 **test_db_bots** (rc=1, 1025 s)
