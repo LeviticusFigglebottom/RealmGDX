@@ -673,7 +673,8 @@ func _choose_lands(elig: Array, elig_w: PackedFloat64Array, fidelity: float, pat
 	stats["lands_fit"] = usual             # so many usual lands this world has ground for: a dry or frozen one honestly has few
 	if all and auto and want >= usual and usual >= 6:      # room for every one of them: it does without one or two, or all such worlds were alike
 		var without := int(_f01(RealmRng.STREAM_WG_BIOMES, LANDS_KEY, 4) * (3.0 if usual >= 8 else 2.0))
-		want = maxi(mini(want, usual - without + odd), sel.size())
+		var least := 7 if float(knobs.get("climate_c", 9.0)) >= 4.0 else 5
+		want = maxi(mini(want, maxi(usual - without, mini(usual, least)) + odd), sel.size())
 	for turn in range(sel.size(), want):
 		var left := want - turn
 		var gains := {}

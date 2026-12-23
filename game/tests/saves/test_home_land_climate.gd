@@ -94,7 +94,7 @@ func _run() -> void:
 	_ok(ice is StaticBody3D and int(ow.stats.get("ice_boxes", 0)) > 0, "a frozen journey: the mill's bay is ice (%s boxes)" % (str(ow.stats.get("ice_boxes", 0)) if ow != null else "no"))
 	if ice is StaticBody3D:
 		if plant == "thin":
-			(ice as StaticBody3D).get_child(0).position.x += 40.0
+			(ice as StaticBody3D).position.x += 6.0      # the sheet lies beside the water it is drawn on
 		await physics_frame
 		await physics_frame
 		var wrong_ice := 0
