@@ -851,7 +851,8 @@ func build_block(r: Rect2, ground: Callable, visuals: bool, mat: Material, glow_
 		if pf.is_empty():
 			continue
 		if visuals:
-			batch.add_mesh(pf["mesh"], xf)
+			for sf: Array in pf["surfaces"]:
+				batch.add_arrays(sf[0] as Array, xf, bool(sf[1]))
 		faces.append_array(xf * (pf["col"] as PackedVector3Array))
 		match String(it["kind"]):
 			"milestone":
@@ -866,7 +867,8 @@ func build_block(r: Rect2, ground: Callable, visuals: bool, mat: Material, glow_
 					var hy := y + float(Props.ARM_TOP - k * Props.ARM_STEP) / 16.0 - float(arm.get("mid_y", 0.12))
 					var axf := Transform3D(Basis(Vector3.UP, atan2(-d.y, d.x)), Vector3(p.x, hy, p.y))
 					if visuals:
-						batch.add_mesh(arm["mesh"], axf)
+						for af: Array in arm["surfaces"]:
+							batch.add_arrays(af[0] as Array, axf, bool(af[1]))
 						var mid := axf * Vector3(float(Props.ARM_FROM + Props.ARM_LEN / 2) / 16.0, float(arm.get("mid_y", 0.12)), 0.0)
 						var range_m := float(_v("signposts.label_range_m", 30.0))
 						for side: float in [1.0, -1.0]:

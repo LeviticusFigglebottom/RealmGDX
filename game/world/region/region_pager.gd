@@ -1976,6 +1976,20 @@ func _bridge_decks(b: Block, root: Node3D) -> void:
 		root.add_child(node)
 
 
+## BoxMesh's own corners for a box of one metre, face pair by face pair, and its triangles: asked for on a worker, the renderer
+## answers only between the main thread's frames (test_no_read_back holds these to BoxMesh). A corner's normal: BOX_N[(k >> 3) * 2 + (k & 1)].
+const BOX_V: Array[Vector3] = [
+	Vector3(-0.5, 0.5, 0.5), Vector3(0.5, 0.5, -0.5), Vector3(0.5, 0.5, 0.5), Vector3(-0.5, 0.5, -0.5),
+	Vector3(-0.5, -0.5, 0.5), Vector3(0.5, -0.5, -0.5), Vector3(0.5, -0.5, 0.5), Vector3(-0.5, -0.5, -0.5),
+	Vector3(0.5, 0.5, 0.5), Vector3(-0.5, 0.5, -0.5), Vector3(0.5, 0.5, -0.5), Vector3(-0.5, 0.5, 0.5),
+	Vector3(0.5, -0.5, 0.5), Vector3(-0.5, -0.5, -0.5), Vector3(0.5, -0.5, -0.5), Vector3(-0.5, -0.5, 0.5),
+	Vector3(0.5, 0.5, 0.5), Vector3(-0.5, -0.5, 0.5), Vector3(-0.5, 0.5, 0.5), Vector3(0.5, -0.5, 0.5),
+	Vector3(0.5, 0.5, -0.5), Vector3(-0.5, -0.5, -0.5), Vector3(-0.5, 0.5, -0.5), Vector3(0.5, -0.5, -0.5),
+]
+const BOX_N: Array[Vector3] = [Vector3.BACK, Vector3.FORWARD, Vector3.RIGHT, Vector3.LEFT, Vector3.UP, Vector3.DOWN]
+const BOX_I: Array[int] = [0, 2, 4, 2, 6, 4, 1, 3, 5, 3, 7, 5]      # and 8 further for each next pair
+
+
 ## merge_bridges: a bridge's boxes as one mesh, each box's colour in its vertices (the material takes them as sRGB,
 ## as each box's own material took its albedo): the same faces, normals and colours, one draw call.
 static func bridge_mesh(parts: Array) -> ArrayMesh:
@@ -1984,21 +1998,17 @@ static func bridge_mesh(parts: Array) -> ArrayMesh:
 	var c := PackedColorArray()
 	var ix := PackedInt32Array()
 	for part: Array in parts:
-		var bm := BoxMesh.new()
-		bm.size = part[1]
-		var a := bm.get_mesh_arrays()
-		var pv: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-		var pn: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
-		var pi: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		var size: Vector3 = part[1]
 		var base := v.size()
 		var off: Vector3 = part[0]
 		var turn: Basis = part[3] if part.size() > 3 else Basis.IDENTITY
-		for k in pv.size():
-			v.append(turn * pv[k] + off)
-			n.append(turn * pn[k])
+		for k in BOX_V.size():
+			v.append(turn * (BOX_V[k] * size) + off)
+			n.append(turn * BOX_N[(k >> 3) * 2 + (k & 1)])
 			c.append(part[2] as Color)
-		for k2 in pi.size():
-			ix.append(base + pi[k2])
+		for pair: int in [0, 8, 16]:
+			for i in BOX_I:
+				ix.append(base + pair + i)
 	var arr: Array = []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = v

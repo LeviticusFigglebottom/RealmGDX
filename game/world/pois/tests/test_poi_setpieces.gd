@@ -307,7 +307,7 @@ func _hook_checks(vw: ValleyWorld, rg: RegionPager) -> void:
 		_ok(PoiHooks.find(d2, at + Vector3(6.0, 0.0, 0.0)).get("id", "") != String(st["id"]), "%s: and not from 6 m away" % key)
 		var pf := PoiSetpieceGrammar.prefab(st["parts"][0]["spec"])
 		var bare := PoiSetpieceGrammar.prefab(st["parts"][0]["spec"], true)       # as the region merges it: arrays, no mesh to read back
-		var read := RegionSites.new().mesh_arrays(pf["mesh"])
+		var read := preload("res://world/grammar/voxel_craft_job.gd").prefab_surfaces(pf)
 		var alike: bool = not bare.has("mesh") and not read.is_empty() and read.size() == (bare.get("surfaces", []) as Array).size()
 		for si in (read.size() if alike else 0):
 			for slot: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2, Mesh.ARRAY_INDEX]:

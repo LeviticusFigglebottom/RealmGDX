@@ -27,6 +27,7 @@ var _mutex := Mutex.new()
 ## `palette`: data's extra groups (roadside.json `palette`: group -> shades), registered on this kit's own palette.
 func _init(palette: Dictionary = {}) -> void:
 	_craft = Craft.new()
+	_craft.surfaces_only = true          # merged into its block (RegionRoadside), never drawn by itself: {surfaces: [[arrays, glows]]}
 	var ks: Array = palette.keys()
 	ks.sort()
 	for g: String in ks:

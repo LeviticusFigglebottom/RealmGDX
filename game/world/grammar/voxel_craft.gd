@@ -733,13 +733,8 @@ func coarse_arrays(g: Dictionary, half: VoxelVolume) -> Array:
 		off = Vector3(-float(lo2.x + hi2.x + 1) * 0.5, -float(int(meta["y0"])), -float(lo2.z + hi2.z + 1) * 0.5) * S
 	var hs := half.get_size()
 	var bt := Kit.Batch.new()
-	if half.has_method(&"mesh_surfaces"):
-		for hf: Array in half.call(&"mesh_surfaces", Vector2i.ZERO, Vector2i(hs.x, hs.z), S * 2.0, off / (S * 2.0), merged_on()):
-			bt.add_arrays(hf[0] as Array, Transform3D.IDENTITY, bool(hf[1]))
-	else:
-		var m := mesh_of(half, Vector2i.ZERO, Vector2i(hs.x, hs.z), S * 2.0, off / (S * 2.0))
-		if is_instance_valid(m):
-			bt.add_mesh(m, Transform3D.IDENTITY)
+	for hf: Array in half.call(&"mesh_surfaces", Vector2i.ZERO, Vector2i(hs.x, hs.z), S * 2.0, off / (S * 2.0), merged_on()):
+		bt.add_arrays(hf[0] as Array, Transform3D.IDENTITY, bool(hf[1]))
 	var out: Array = [null, null]
 	for sf: Array in RegionPager.batch_surfaces(bt, null, null):
 		out[1 if bool(sf[2]) else 0] = sf[0]

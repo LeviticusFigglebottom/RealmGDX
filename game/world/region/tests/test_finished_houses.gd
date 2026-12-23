@@ -140,7 +140,7 @@ func _props() -> void:
 	kit._src_hash = Job._sources_hash()
 	DirAccess.remove_absolute(_path(kit, p))
 	var plain := RegionSites.new()
-	var want := plain.mesh_arrays(plain.prefab(p)["mesh"])
+	var want := Job.prefab_surfaces(plain.prefab(p))
 	var got := kit.prop_surfaces(p)
 	_ok(not want.is_empty() and _off(_merged(got["arrays"]), _merged(want)) == "" and (kit._prefabs[k] as Dictionary)["mesh"] == null, "F7 a prop's surfaces make what its mesh made in a town's merged dressing, and no mesh stays")
 	_ok(kit.forget_idle_props(0) == 0 and kit.held() == 1, "F7 planted, not on disk: it stays")
