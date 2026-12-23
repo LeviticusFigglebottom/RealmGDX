@@ -14,6 +14,8 @@ seed424242_tiny_cold f6609fc728447bc7d6f7f10795549ec36e843f65d8c7d46cb2e18156b70
 **test_region_lands: tiny, small and large, 12 seeds, PASS for the first time. Medium, 40 seeds, one row left:** tundra with 0.56 of its country (frozen, seed 22; 0.5 allowed), the same place since cc6e5360. The new rule, no land more than one step of warmth from its world, holds (9 degrees at most) and catches its two planted cases.
 **Huge, 40 seeds (left over from the older requests), red rows:** huge cold: worlds differ (11 sets in 40);
 
+**test_region_sweep: red as on the branch's earlier commits and on 5f10b7bc alone** (RES_1223_125532_worldgen.md: older than this work, GT5 has it); this run had three jobs beside it.
+
 2 pass, 5 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
