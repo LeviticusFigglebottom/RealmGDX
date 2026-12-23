@@ -463,7 +463,13 @@ $godotSuites = @(
     # Cloud U enlist: the rules of serving in a realm's host and the slot's saved service (seconds); then war for one who
     # rules nothing from New Journey: the terms, the roll, the drum, the march, the line, pay, a rank; deserting, making good.
     @{ Name = "test_service_rules"; Script = "res://tests/war/test_service_rules.gd" },
-    @{ Name = "test_enlist_journey"; Script = "res://tests/war/test_enlist_journey.gd" },
+    @{ Name = "test_enlist_serve"; Script = "res://tests/war/test_enlist_serve.gd" },
+    @{ Name = "test_enlist_field"; Script = "res://tests/war/test_enlist_field.gd" },
+    @{ Name = "test_enlist_miss"; Script = "res://tests/war/test_enlist_miss.gd" },
+    @{ Name = "test_enlist_fell"; Script = "res://tests/war/test_enlist_fell.gd" },
+    @{ Name = "test_enlist_peace"; Script = "res://tests/war/test_enlist_peace.gd" },
+    @{ Name = "test_enlist_walk"; Script = "res://tests/war/test_enlist_walk.gd" },
+    @{ Name = "test_enlist_absent"; Script = "res://tests/war/test_enlist_absent.gd" },
     # Cloud CT: town life, pure (catalogue, plan, hours, crises, the restock loop, prices in the band, acts, save; planted faults).
     @{ Name = "test_town_model"; Script = "res://world/townlife/tests/test_town_model.gd" },
     # Cloud CT: each kind file of the three kind batches (stock, prices, hours, crises, every act's outcomes).

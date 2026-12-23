@@ -202,3 +202,14 @@ a small crown mostly loses the wars it begins.
   **what is open to this player now and where**: a ruler, a soldier of the host and a bystander read the same war and different roads into it.
 - **A reign never ends without a word:** whatever took the crown (a claimant, a rising, a union, a war) is told once, on a card, in the history's own words for it.
 - **Photograph:** the card at the map table on the evening of a declaration; the league's row; the host leaving with several realms' banners. **Missing:** the partners' own colours on their men; envoys as bodies.
+
+## Planted faults of the league, the card, the messenger and the reign (one copy of the game, 2026-12-23)
+
+| Fault | Caught by |
+| --- | --- |
+| The partners' coming is not told at the march | small crown LEAGUE |
+| The card leaves the league out | small crown STANDS |
+| The board has the battle before any runner | STAY: MESSENGER, and what follows it |
+| The end of a reign is marked and not shown | enlist PEACE: REIGN |
+| A player's ruler commands his host; the lot may take him | `war_terms_test` [12] (2 checks) |
+| No join, a free league, no grudge, any neighbour | `war_terms_test` [11] |
