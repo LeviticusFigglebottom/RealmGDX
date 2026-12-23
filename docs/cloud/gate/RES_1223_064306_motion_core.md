@@ -1,4 +1,4 @@
-# Result 1223_064306_motion_core (part, 07:17 UTC, by GT3; 8 of 387)
+# Result 1223_064306_motion_core (part, 07:22 UTC, by GT3; 22 of 387)
 - branch: claude/prod-motion-swim @ 382f325d, the core list; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 3 other jobs beside; SCRIPT ERROR 0
 
 | suite | verdict | seconds | peak GB |
@@ -11,6 +11,20 @@
 | test_shots_and_shrubs | PASS | 69 | 2.8 |
 | lint_player_singleton | PASS | 2 | 0.0 |
 | test_overhaul_p4_valley_world | PASS | 92 | 5.1 |
+| test_step0_core | PASS | 30 | 2.1 |
+| test_water_query_wired | PASS | 32 | 1.9 |
+| test_mod_pack_multi_layer_stress | PASS | 2 | 0.0 |
+| test_commands | PASS | 2 | 0.0 |
+| test_theme_data | PASS | 30 | 1.9 |
+| test_theme_fantasy_digest | PASS | 8 | 0.2 |
+| test_data_packs | PASS | 99 | 1.9 |
+| test_b5_second_theme_journey | PASS | 81 | 3.1 |
+| test_m10_prehistoric_session_e2e | PASS | 38 | 2.0 |
+| test_theme_data_layers_ops | PASS | 2 | 0.0 |
+| test_m10_second_theme_gate | PASS | 32 | 0.3 |
+| test_zero_raw_rng_determinism | PASS | 4 | 0.3 |
+| test_world_grammar | PASS | 30 | 1.9 |
+| test_w_ledger_barter | PASS | 153 | 3.2 |
 
 test_foes_come:
 ```
