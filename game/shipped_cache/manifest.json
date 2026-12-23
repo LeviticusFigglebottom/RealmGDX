@@ -1,5 +1,5 @@
 {
-	"bytes": 30824513,
+	"bytes": 30826076,
 	"content_version": 2,
 	"files": {
 		"craft_005931a4aa7a7447d0798157.bin": {
@@ -51,8 +51,8 @@
 			"sha256": "b5f479da3bd1c3925da4c77125065b02e6883fea97a3e09a1567c636a84a1c25"
 		},
 		"dungeon_ff2e358dbf3e4203b854bd66.bin": {
-			"bytes": 1658646,
-			"sha256": "a4f7aaf4605125d5cdc456e474bb3ef284b555049f6adf3078c72c8dce134de9"
+			"bytes": 1660209,
+			"sha256": "3e3bd9ab1ebc42948465917ba241f32bd0fe0d7ca7481431c956054507002fd9"
 		},
 		"field_6be982ed9b1cd652e7e80617.bin": {
 			"bytes": 3424314,
