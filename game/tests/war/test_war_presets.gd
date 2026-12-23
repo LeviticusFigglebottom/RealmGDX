@@ -6,7 +6,7 @@ extends "res://tests/war/test_small_crown.gd"
 ##             lives; a neighbour bound by a pact is refused in plain words; war on the other; stays; the news; the terms
 ##   FRONTIER  Frontier Colonies, the great crown: war on another colony; stays; the news; the terms
 ##   WIDE      Daggerfall Classic, the beset crown: it calls a league against the great neighbour, and they fight in his host
-##   OLD       Frontier Colonies, a crown already at war: the war is told with its age and its battles, never as news of a battle
+##   OLD       Daggerfall Classic, a crown already at war: the war is told with its age and its battles, never as news of a battle
 ##             just fought; the terms it has earned are on a card; one click ends it
 ##   BOUND     Dark Age: two realms, two rulers away from their capitals, one marriage between them: the card says no war can
 ##             be declared, and the decrees page refuses it with the reason
@@ -116,17 +116,19 @@ func _march(gate: String) -> void:
 
 func _journey_old() -> void:
 	print("-- OLD")
-	# A crown in a war it has the better of: more than a day old, and a tribute to be had.
-	var preset := "frontier_colonies"
+	# A crown in a war with battles behind it, more than two days old, that some terms would end. Which side has the better of it
+	# is the world's to say (2026-12-23: the history has coups and longer sieges now, and no great crown of these worlds is winning one).
 	var older := func(ch: Object, r: Dictionary) -> bool:
 		var ws: Array = ch.call(&"war_terms", int(r.ruler))
-		return ws.size() == 1 and int(ws[0].won) > int(ws[0].lost) and int(ch.call(&"get_tick")) - int(ws[0].since) > 2880 \
-			and (ws[0].terms as Array).any(func(t: Dictionary) -> bool: return String(t.token).contains("take_tribute") and bool(t.ok))
-	var sd := _seed_where(preset, "great", older, 4)
+		return ws.size() == 1 and int(ws[0].won) + int(ws[0].lost) > 0 and int(ch.call(&"get_tick")) - int(ws[0].since) > 2880 \
+			and (ws[0].terms as Array).any(func(t: Dictionary) -> bool: return bool(t.ok) and (String(t.token).contains("_tribute") or String(t.token).contains("white")))
+	var preset := "daggerfall_classic"
+	var crown := "beset"
+	var sd := _seed_where(preset, crown, older, 2)
 	if sd == 0:
-		preset = "daggerfall_classic"
-		sd = _seed_where(preset, "great", older)
-	if not await _boot("preset_old", "great", sd, preset):
+		crown = "great"
+		sd = _seed_where(preset, crown, older)
+	if not await _boot("preset_old", crown, sd, preset):
 		_ok("OLD", "New Journey boots the valley", false)
 		return
 	_ok("OLD", "the crown's card said it is at war", String(p.boot_info.get("crown_card", "")).contains("It is at war with"), String(p.boot_info.get("crown_card", "")))
@@ -137,9 +139,15 @@ func _journey_old() -> void:
 		and String(old[0].text).contains("%d battles won, %d lost" % [int(war.won), int(war.lost)]), "%s | %s" % [str(old), str(_told("battle"))])
 	_ok("OLD", "the terms it has earned are on a card", _wc().card_kind() == "terms", "%s %s" % [_wc().card_kind(), str(_card_ids())])
 	var t0 := _treasury()
-	await _click("terms_take_tribute:")
+	var way := ""
+	for id: String in ["terms_take_tribute:", "terms_white:", "terms_pay_tribute:"]:
+		if way == "" and Array(_card_ids()).any(func(x: Variant) -> bool: return String(x).begins_with(id)):
+			way = id
+	await _click(way)
 	await _frames(20)
-	_ok("OLD", "a click ends the war at the price the count gives", int(_pol().get("wars", 0)) == 0 and _treasury() > t0, "treasury %d -> %d" % [t0, _treasury()])
+	var moved := _treasury() - t0
+	_ok("OLD", "a click ends the war at the price the count gives", way != "" and int(_pol().get("wars", 0)) == 0 and (moved > 0 if way.contains("take") else (moved < 0 if way.contains("pay") else absi(moved) < 50)),
+		"%s treasury %d -> %d" % [way, t0, _treasury()])
 	await _quit_journey()
 
 
