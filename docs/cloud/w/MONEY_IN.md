@@ -13,6 +13,7 @@ produce buyer: 168 to 205 copper in the three worlds of the test (166 a day meas
 | Forge shift (`day_labour`) | `surfaces/valley_surfaces.gd:657`, bonus `scenes/valley/valley_skills_life.gd:331` | 24 (+12 at most, + smithing) for 6 hours | the honest day |
 | Watch shift | `scenes/valley/valley_rank_verbs.gd:375` | 18, twice that in war; one a day, 6 hours | bound |
 | Fish, stone, game, eggs sold to the produce buyer | `scenes/valley/n/valley_land.gd:1713` | the places' `regen_per_day`; the good's glut; the market's purse | the honest day |
+| A crop of the rented strip | `scenes/valley/n/valley_land.gd` `harvest` | 5 to 10 days a crop; 12 bunches of moonleaf or 5 of flax to a measure, the rest hangs over | NL12 |
 | Any good sold at a stall, the buyer or the Market page | `surfaces/valley_surfaces.gd` `trade_total`, `scenes/valley/n/valley_land.gd:836` | each unit at the price it leaves; purse 1000, +160 a day; the Chronicle's own price (`ValleyTradeFlow`) | NL1 NL2 NL4 |
 | Goods sold at a country town's stall | `world/settlement/settlement_services.gd:290` | the same glut, by town; that seller's purse (300 to 2400), refilled by 8% a day | NL3 |
 | Goods sold to a town's shop | `world/townlife/town_life.gd:533` | the shop's till; the sale gluts the town | NL7 |

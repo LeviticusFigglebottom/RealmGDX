@@ -890,6 +890,11 @@ static func glutted_bp(base: int, glut: int, band: float) -> int:
 	return clampi(int(round(float(base) * float(BP - clampi(glut, -BP, BP)) / float(BP))), lo, hi)
 
 
+## (whole measures, bunches over) in `bunches` when a measure takes `per`.
+static func measures_of(bunches: int, per: int) -> Vector2i:
+	return Vector2i(bunches / maxi(per, 1), bunches % maxi(per, 1))
+
+
 ## The glut after selling `qty` more units: step a unit, never past `max_bp`.
 static func glut_after_sale(before: int, qty: int, step_bp: int, max_bp: int) -> int:
 	return clampi(before + maxi(qty, 0) * step_bp, 0, max_bp)
@@ -1664,12 +1669,21 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 			var good := StringName(String((fc3.get("goods", {}) as Dictionary).get(tag, "grain")))
 			var cut := int(r3.get("yield", 1))
 			var per_g := maxi(1, int((fc3.get("per_measure", {}) as Dictionary).get(String(good), 1)))
-			var qty := maxi(1, int(cut / per_g))
-			_give(slot, good, qty)
+			var hung := measures_of(int((rec.get("bunches", {}) as Dictionary).get(String(good), 0)) + cut, per_g)
+			var qty := hung.x
+			if per_g > 1:      # what does not fill a measure hangs in the barn until the next harvest
+				var kept: Dictionary = rec.get_or_add("bunches", {})
+				kept[String(good)] = hung.y
+				if hung.y == 0:
+					kept.erase(String(good))
+			if qty > 0:
+				_give(slot, good, qty)
 			rec["harvested"] = int(rec["harvested"]) + qty
 			pass_time(minutes_of("harvest"))
+			if qty == 0:
+				return {"ok": true, "good": String(good), "qty": 0, "line": line("field_kept") % [cut, String(r3.get("crop_name", "")), per_g, hung.y]}
 			return {"ok": true, "good": String(good), "qty": qty,
-				"line": "You bring in %d of %s. It goes with your goods as %d %s." % [cut, String(r3.get("crop_name", "")), qty, ValleySurfaces.display_name(good)]}
+				"line": "You bring in %d of %s. It goes with your goods as %d %s." % [cut, String(r3.get("crop_name", "")), qty, ValleySurfaces.display_name(good)] + (line("field_over") % hung.y if hung.y > 0 else "")}
 		"cast":
 			return _cast(slot)
 		"eat":

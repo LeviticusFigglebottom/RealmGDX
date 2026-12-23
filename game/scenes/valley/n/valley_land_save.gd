@@ -5,7 +5,7 @@ extends RefCounted
 ## whole numbers only (no var_to_bytes), so Continue gives back the same bytes.
 ##   shared (section 255): {schema_version, day, stock {fishing, quarry, hunt}, glut {good: bp}, base_bp {good: bp}}
 ##   per slot:             {schema_version, rent_until, hens, goats, fed_day, eggs, milk, caught, dug, hunted,
-##                          harvested, sold {good: qty}, and once a neighbour has asked for something (ValleyOrders):
+##                          harvested, sold {good: qty}, bunches {good: n} while a harvest waits for the next, and once a neighbour has asked for something (ValleyOrders):
 ##                          order {id, good, qty, until, pay, taken}, order_next, order_last, orders_done, thanks {id, day}}
 ## Cloud W, one inventory: the tools (rod, pick, bow) are things in the ItemLedger and the creel is its Meat & Fish
 ## stacks with a fresh_tick, saved with the ledger (LDGR). A save from before carries `tools {rod, pick, bow}` here
@@ -120,6 +120,8 @@ static func make_slot(rec: Dictionary) -> Dictionary:
 	if not tools.is_empty():
 		out["tools"] = tools    # only an old save's tools not yet in the ledger
 	out["sold"] = _int_map(rec.get("sold", {}))
+	if not (rec.get("bunches", {}) as Dictionary).is_empty():
+		out["bunches"] = _int_map(rec["bunches"])    # a crop short of a measure, hung in the barn
 	ValleyOrders.put(out, rec)
 	return out
 
@@ -135,6 +137,8 @@ static func read_slot(d: Dictionary) -> Dictionary:
 	if not tools.is_empty():
 		out["tools"] = tools    # an old save's tools: ValleyLand._migrate_old_tools makes them things in the pack
 	out["sold"] = _int_map(d.get("sold", {}))
+	if d.has("bunches"):
+		out["bunches"] = _int_map(d["bunches"])
 	ValleyOrders.take(out, d)
 	return out
 
@@ -179,7 +183,7 @@ static func validate_slot(d: Dictionary) -> String:
 	for k: String in SLOT_INTS:
 		if d.has(k) and not _whole(d[k]):
 			return "%s must be a whole number" % k
-	for m: String in ["tools", "sold"]:
+	for m: String in ["tools", "sold", "bunches"]:
 		if d.has(m):
 			if not (d[m] is Dictionary):
 				return "%s must be a Dictionary" % m

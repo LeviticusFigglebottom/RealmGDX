@@ -24,6 +24,8 @@ extends SceneTree
 ##   NL11 CRIME  a game week of each: stall theft and the fence (in the open or hooded, one grab a day or many, the watch there
 ##               within the hour, paid or sat out), the syndicate's nightly job, caravans raided on the road, a loan never paid,
 ##               the granary burnt with grain bought before it: at most LIMIT honest weeks, with the best roguery
+##   NL12 STRIP  every crop on the rented strip, by a good hand on good soil: ten days of it against ten shifts at the forge,
+##            and an hour of its work against an honest one
 ##   NLP         planted faults, each a value loosened or a rule taken out: each must be caught by the check named
 ##   NL_SEEDS=11,42 NL_YEARS=3,8 pick worlds; NL_TALK=1 prints every row.
 ##   godot --headless --path game --script res://tests/w_travel/test_w_no_money_loop.gd
@@ -816,6 +818,29 @@ func _crimes(seed_v: int, year: int) -> Dictionary:
 
 
 ## What a deed of his own that moves the board leaves him, with a cart bought before it: {deed: [gain, the watch's price]}.
+## The strip: {best (copper in ten days), hour (copper an hour of its work), what, rows}. `per` replaces data field.per_measure.
+func _strip(per: Dictionary) -> Dictionary:
+	_fresh()
+	_go(0, home)
+	var fc := ValleyLand.cfg("field")
+	var out := {"best": 0.0, "hour": 0.0, "what": "", "rows": []}
+	for id: String in fc["seed_cp"]:
+		var c: Dictionary = FarmingFishingSim.CROPS[id]
+		var good := StringName(String(fc["goods"][c["goods_tag"]]))
+		var bunches := float(c["base_yield"]) * 1.25 * 1.24      # the best soil, no blight, a farmer of the fourth degree
+		var n := bunches / float(per.get(String(good), 1))
+		var got := n * float(sf.trade_total(SLOT, &"sell", good, maxi(1, ceili(n)))) / float(maxi(1, ceili(n)))
+		var net := got - float(fc["seed_cp"][id]) - float(fc["rent_cp"]) * float(c["growth_days"]) / float(fc["rent_days"])
+		var hours := float(int(fc["till_min"]) + int(fc["plant_min"]) + int(fc["harvest_min"]) + int(fc["water_min"]) * int(c["growth_days"])) / 60.0
+		var ten := net * 10.0 / float(c["growth_days"])
+		(out["rows"] as Array).append("%s %.1f %s %.0f, %.0f an hour" % [id, n, good, ten, net / hours])
+		out["hour"] = maxf(float(out["hour"]), net / hours)
+		if ten > float(out["best"]):
+			out["best"] = ten
+			out["what"] = id
+	return out
+
+
 func _deeds() -> Dictionary:
 	var out := {}
 	live = true
@@ -969,8 +994,14 @@ func _run() -> void:
 			"COIN: marks %.0f a day, a year's savings %.0f a day, borrowed coin earns less than it costs" % [marks["best"], bank["interest"]], [marks["what"], bank])
 		var shop := _homestead(home)
 		_ok("NL10", float(shop["best"]) <= most, "SHOP: the homestead's shop %.0f a day at best, at most %.0f" % [shop["best"], most], shop["what"])
+		var forge10 := 10.0 * float(int(ValleySurfaces.WORKPLACES[&"smithy"]["wage"]) + TradeSkills.shift_bonus_cp(20.0))
+		var strip := _strip(ValleyLand.cfg("field")["per_measure"])
+		_ok("NL12", float(strip["best"]) <= LIMIT * forge10 and float(strip["hour"]) <= LIMIT * honest / WAKE_H,
+			"STRIP: ten days of the strip bring %.0f at best (ten forge shifts %.0f), an hour of its work %.0f (an honest one %.0f)" % [strip["best"], forge10, strip["hour"], honest / WAKE_H], strip["rows"])
 		if w == worlds[0]:
 			_plants(honest)
+			var was := _strip({"luxury": 5})
+			_ok("NLP", float(was["hour"]) > LIMIT * honest / WAKE_H, "a measure of five bunches, and flax by the bolt, are caught by NL12", was["rows"])
 		var deeds := _deeds()
 		var bad: Array = []
 		for k: String in deeds:
