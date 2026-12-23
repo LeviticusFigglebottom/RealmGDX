@@ -15,6 +15,15 @@ so an old journey does not stand on its old ground to the cell. Its houses and h
 captain, the muster, the banner, the siege lines, the plot and the boats took E a moment before their words stood on the screen. Open: `test_valley_saddle` (a cut on foot misses now and then: 2 of 4 runs green),
 `test_valley_mounts` PERF (140 us under load, to be timed alone against PT), `test_out_of_the_water` OW4's planted case (4 banks hold him, 5 asked; all real checks green; baseline on PT running).
 
+**02:05 UTC, QA's burnt granary (INBOX 01:00): `claude/cloud-w-grain`**, on `cloud-z-next` 6bc04c19, WIP until its neighbours have run. `test_w_grain_run_live` plays QA's run by keys: 8/8, he ends at **-97**; the old
+market planted: +1527, 5 checks fail. A stall sells twenty measures a day at a rising price (3 to 6), half is back at dawn, the card says price and stock; a town in want (board at 1.5 of the base or more) pays its
+price for the first measures only; buying for a hungry town is not limited; trades in a row are one journal line. Not done: the notice for each measure.
+**Found on the way, for X, Z and QA**: a deed done after time was passed to a minute between two hours (a wait, a trip, a shift) was not taken in by the Chronicle until its next hour: consequences noted as none, the
+stalls at the old price. Cured in `ValleyDeeds.take_in_deed` (GR6). **For X**: a fire nobody saw still pays about +200 once (30 measures); the fine is yours.
+
+**The join, third batch**: 114 of 319 suites, one red: `test_ai_round_three` PERF-02 (known on both lines). `test_out_of_the_water` OW4's planted case is red on PT by itself too (4 of 10). `test_valley_saddle`: 5 of 7 runs green.
+The container restarted at 00:56; nothing pushed was lost.
+
 Checked, not trusted: `chronicle/` is unchanged on the playtest line since the merge base `b2389d7a`. Its `gdx/` and `gdx_figure/` did change. The join has no
 one ledger yet: `cloud-w-ledger` is in `cloud-z-next`, not in `48e000a1`. `trial-s4b` has moved to `f19a6d39` since the order; it comes in when the lead names the sha.
 
