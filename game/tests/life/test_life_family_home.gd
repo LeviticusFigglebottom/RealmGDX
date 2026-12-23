@@ -297,10 +297,12 @@ func _run() -> void:
 	var stands: bool = room.within.has(key) and here.phase == ValleyResidents.PH_AT and ValleyHouseRoom.in_house(fr, here.pos)
 	var spoke := false
 	if stands:
-		var by := here.pos + (v.player_actor.global_position - here.pos).normalized() * 0.8
-		v.world.teleport_player(v.player_actor, by + Vector3(0.0, 0.1, 0.0))
-		LJ.face(v, here.pos)
-		await _frames(6)
+		for k in 8:                    # beside them, on the floor they stand on
+			v.world.teleport_player(v.player_actor, here.pos + Vector3(0.8, 0.1, 0.0).rotated(Vector3.UP, TAU * float(k) / 8.0))
+			LJ.face(v, here.pos)
+			await _frames(6)
+			if LJ.prompt(v).contains("Talk to"):
+				break
 		await _use()
 		spoke = ValleyTalk.of(v).is_open() and ValleyTalk.of(v).talking_key == key
 		await _bye(v)

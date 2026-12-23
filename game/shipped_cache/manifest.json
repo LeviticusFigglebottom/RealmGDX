@@ -1,5 +1,5 @@
 {
-	"bytes": 31203504,
+	"bytes": 31203340,
 	"content_version": 2,
 	"files": {
 		"craft_0e55df72f43acc0cd804dbf6.bin": {
@@ -39,8 +39,8 @@
 			"sha256": "af2421ee8d2a1c1c84e21f15837456cebe6237f88518a8d4718fea279185ad14"
 		},
 		"craft_a9f9575cd31d8888e2175402.bin": {
-			"bytes": 96209,
-			"sha256": "223a5e842d2c3c5ed41024876b9847268c25bd6a091244d9697d0f5ba4d0edd7"
+			"bytes": 96182,
+			"sha256": "77c99567121a6bf051d3b0ff83212050a85e81f9e0b1132556efa30a8eff06d3"
 		},
 		"craft_b6eb1909f64d95952d549869.bin": {
 			"bytes": 100947,
@@ -51,8 +51,8 @@
 			"sha256": "d53518ebd2cf9a20af671408daa23746fdeaf0f6f73b4b9a60989c5d7668d40e"
 		},
 		"craft_be76511889343a46c2c95248.bin": {
-			"bytes": 44272,
-			"sha256": "6c2420ed9c75158bf63acca5a77c31e8d9751d43207033c48a34863287ba41f2"
+			"bytes": 44176,
+			"sha256": "cea3fc769304d5370483f461967ecc896b643d1c3f2da2d74a923da088426093"
 		},
 		"craft_c157c17a568f87ead802b601.bin": {
 			"bytes": 51712,
@@ -63,8 +63,8 @@
 			"sha256": "6e41a279561678ab75c525ea159796ca7cbee6bf9be98b46f1b317dca3936d70"
 		},
 		"craft_ce5cceb50aee7cf2bdbb0d16.bin": {
-			"bytes": 87032,
-			"sha256": "8f21d9fbfb601786457e5fbe2f580dfc2ce37069b40feea6b8839e159a5b1bb7"
+			"bytes": 86991,
+			"sha256": "258bc01db96c31eabe1aeaa6eea2ecc8c0a16f91307fc7cefc9f5b407d81ba9b"
 		},
 		"craft_e2b75c2c1a9af0847bece808.bin": {
 			"bytes": 47124,

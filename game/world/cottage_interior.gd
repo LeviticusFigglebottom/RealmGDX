@@ -215,6 +215,7 @@ func keeper(at: Vector2i, way: Vector2i) -> void:
 
 
 var _keeper_way := Vector2i.ZERO
+var _middle := {}                  # "floor:target" -> the middle of the wall piece it is the use point of
 var placed: Array = []             # the wall pieces of the ground floor in order: [kind, its use point, toward its wall]
 
 
@@ -378,6 +379,11 @@ func _looks() -> Array:
 			var row: Array = [kind, String(f), best.x, int(F.y), best.y]
 			if kind == "keeper":
 				row.append_array([_keeper_way.x, _keeper_way.y])
+			elif plan.interior.has("own"):
+				# The player uses these: which way the piece lies from its spot (two spots may be a step apart).
+				var h: Vector3 = host.anchors.hearth[0] if kind == "hearth" else Vector3.ZERO
+				var mid: Vector2i = _middle.get("%s:%d" % [f, t], Vector2i(int(h.x), int(h.z)))
+				row.append_array([mid.x - best.x, mid.y - best.y])
 			out.append(row)
 	return out
 
@@ -1158,6 +1164,7 @@ func _wall(f: StringName, room: StringName, w: int, dep: int, h: int, draw: Call
 		for q: Vector2i in cells:
 			_mark(f, q, 1, false)
 		_target(f, cd[5], kind)
+		_middle["%s:%d" % [f, (fl[f].kinds as Array).size() - 1]] = bb.get_center()
 		if f == &"g":
 			placed.append([kind, cd[5][0], d])
 		_rescan(f, bb.grow(3))

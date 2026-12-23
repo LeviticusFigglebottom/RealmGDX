@@ -185,6 +185,9 @@ static func at_home(tree: SceneTree, v: LivingValley, hs: Dictionary, what: Stri
 			return false
 		v.world.teleport_player(v.player_actor, at + Vector3(0.0, 0.1, 0.0))
 		v.player_actor.velocity = Vector3.ZERO
+		for lk: Dictionary in f["looks"]:
+			if (lk["pos"] as Vector3) == at:
+				v.player_actor.face_yaw = float(lk.get("yaw", 0.0))
 	for _i in 4:
 		await tree.physics_frame
 	var right := String(v.interact_target().get("do", "")) == what
