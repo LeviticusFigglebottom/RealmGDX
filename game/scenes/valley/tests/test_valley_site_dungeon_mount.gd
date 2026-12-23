@@ -54,6 +54,49 @@ func _run() -> void:
 	quit(0 if fails == 0 else 1)
 
 
+func _bodies(lv: LivingValley) -> Array:
+	var df := lv._dungeon_foes()
+	return df.occupants if df != null else []
+
+
+var _fell := ""
+
+
+var _seen: LivingValley = null
+
+
+func _mode() -> String:
+	for ua: String in OS.get_cmdline_user_args():
+		if ua.begins_with("sm2="):
+			return ua.substr(4)
+	return ""
+
+
+func _watch() -> void:
+	if not is_instance_valid(_seen):
+		return
+	var lv := _seen
+	if _mode() == "asleep":
+		for r9: Dictionary in _bodies(lv):
+			r9.hold_t = 1e9
+	if _fell == "" and lv.player_actor != null and lv.player_actor.is_down():
+		_fell = "frame %d at %s" % [Engine.get_physics_frames(), lv.player_actor.global_position]
+		print("     SM2X he fell: %s, in the dungeon %s" % [_fell, lv._in_dungeon])
+
+
+func _sm2(lv: LivingValley, when: String) -> void:
+	var pa := lv.player_actor
+	var pos := pa.global_position
+	var near: Array[String] = []
+	for r: Dictionary in _bodies(lv):
+		if bool(r.awake):
+			near.append("%s %.1f m, blows %d, state %s" % [r.id, lv._dungeon_foes().cell_to_world(r.cell).distance_to(pos), int(r.swing_n), (r.ai as MonsterAI).state])
+	var slot := lv.site_dungeon_slot_here()
+	print("     SM2X %s (frame %d): down %s, health %.1f of %.1f, downed_t %.2f, held %s, in_dungeon %s, slot %d, at %s, at_way_out %s, heap %s, use %s, descent %s, fell before: %s, awake: %s" % [when, Engine.get_physics_frames(),
+		pa.is_down(), pa.vitals.hp, pa.vitals.max_hp, lv._downed_t, lv.world.is_held(pa), lv._in_dungeon, slot, pos, lv.at_way_out(pos), lv.valley_gear.candidate(pos) if lv.valley_gear != null else {},
+		lv.world.site_dungeons.nearest_use(slot, pos) if slot >= 0 else {}, SiteDescent.is_waiting(lv), _fell, near])
+
+
 func _frames(n: int) -> void:
 	for _i in n:
 		await physics_frame
@@ -104,6 +147,8 @@ func _region_on() -> void:
 	print("--- region on, seed 1")
 	OS.set_environment("REALM_REGION", "1")
 	var lv := await _boot("on")
+	_seen = lv
+	physics_frame.connect(_watch)
 	var vw: ValleyWorld = lv.world
 	_ok(vw != null and vw.region != null, "SM1 the valley is up with the region on")
 	if vw == null or vw.region == null:
@@ -426,11 +471,17 @@ func _region_on() -> void:
 		"SM7 slot 0 is still the Hollowbone Barrow (same root and built dict, no site meta)")
 
 	# SM8: orphans
+	if _mode() == "down":
+		lv.player_actor._down()
+	_sm2(lv, "before the key")
 	var prompt_at_entry := lv.interact_prompt()
 	lv.action_context_interact()        # at level 0's entry the key is the way out, before any stair or point in reach
+	_sm2(lv, "right after it")
 	await _frames(5)
+	_sm2(lv, "five frames on")
 	await _held_out(lv)
 	await _frames(5)
+	_sm2(lv, "at the check")
 	_ok(prompt_at_entry == LivingValley.WAY_OUT_WORDS and not lv._in_dungeon and not ValleyWorld.in_dungeon(lv.player_actor.global_position),
 		"SM2 at the entry the key is the way out (prompt '%s', out at %s)" % [prompt_at_entry, lv.player_actor.global_position])
 	var had := _loose(vw)
