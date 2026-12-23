@@ -1,7 +1,7 @@
 extends SceneTree
 ## Cloud Y, the hunt by keys (docs/cloud/y/HUNT.md; ledger A05, G150): New Journey through the wizard by clicks; then E, the
 ## move keys, the crouch, a quick key, the mouse button and card buttons. Set by code, and said so: the hour (morning), a
-## fresh wind, one placing upwind (HJ5) and the arrow that only wounds (HJ7).
+## fresh wind, one placing upwind (HJ5), one in the lee (HJ5b) and the arrow that only wounds (HJ7).
 ##   HJ0  New Journey boots; a morning (that no herd stands yet is asked no more: the journey now wakes inside the 185 m at which
 ##        a herd is set down; that it is out of sight is HJ3's)
 ##   HJ1  the warden: a bow for his price, a real one on a quick key, and where the deer stand, on one card
@@ -9,6 +9,7 @@ extends SceneTree
 ##   HJ3  at Stag Hollow a herd of the ground's own stands out of sight; prints lead to it; E reads them without a card
 ##   HJ4  read again from beside them it is still the truth
 ##   HJ5  before the wind they lift their heads, then go, though he does not stir, and they go together (planted: with no nose they stay)
+##   HJ5b run at from the lee side they hear him; HJ6's stalk, crouched to within a shot, they do not
 ##   HJ6  by keys, crouched and against the wind, he comes within a shot; the bow, drawn and loosed, brings one down; the
 ##        ground is one short
 ##   HJ7  one hit on the run leaves a trail that ends where it lies
@@ -262,6 +263,20 @@ func _run() -> void:
 	for a: WildlifeHerds.Animal in _herd():
 		spread = maxf(spread, a.pos.distance_to(where1))
 	_gate("HJ5", stay and up and gone and where1.distance_to(where0) > 12.0 and spread < 14.0, "the wind tells them: heads up, then off (planted: with no nose they stay)", "stayed %s; %.0f m on, within %.0f m of each other's middle; %s" % [str(stay), where1.distance_to(where0), spread, h.last_line])
+	# Their ears: from the lee side, where nothing carries his scent; code sets him there, the feet are his own keys.
+	_wind()
+	await p.teleport(_at(where1 + (wind["to"] as Vector2) * 34.0))
+	await p.idle(9.0)                                     # they have settled
+	var heard0 := int(h.frights["heard"])
+	var scent0 := int(h.frights["smelled"])
+	var mid := h.where(w, G)
+	await p.walk_keys(_at(mid), 24.0, 20.0, true)
+	var early := int(h.frights["heard"]) - heard0         # at a sprint and still outside their hearing: nothing yet
+	await p.walk_keys(_at(mid), 9.0, 20.0, true)
+	await p.frames(30)
+	var ran := int(h.frights["heard"]) - heard0
+	_gate("HJ5b", early == 0 and ran >= 1 and int(h.frights["smelled"]) == scent0, "run at them from the lee and they hear him, though the wind tells nothing (HJ6: crouched he comes within a shot unheard)", "%d at 24 m, %d at the end; %s" % [early, ran, h.last_line])
+	await p.frames(60 * 8)
 	await p.go(hollow, 5.0)
 	await p.key("E")
 	await p.frames(4)
@@ -282,12 +297,15 @@ func _run() -> void:
 	var in_hand := v._active_archetype()
 	var shots := 0
 	var clean := {}
+	var heard1 := 0
 	var nearest_m := 0.0
 	while clean.is_empty() and shots < 8:
+		var heard_before := int(h.frights["heard"])
 		var a: WildlifeHerds.Animal = await _stalk()
 		if a == null:
 			break
 		nearest_m = a.pos.distance_to(_me())
+		heard1 = int(h.frights["heard"]) - heard_before
 		shots += 1
 		await _loose(a)
 		print("  shot %d with %s at %.0f m: %s" % [shots, v._active_archetype(), nearest_m, str(land.hunt.last_hit)])
@@ -300,7 +318,7 @@ func _run() -> void:
 				break
 			await p.frames(1)
 	await p.frames(40)
-	_gate("HJ6", in_hand == "recurve_bow" and not clean.is_empty() and _n() <= n0 - 0.9 and _n() > n0 - 1.6, "stalked by keys, shot with the bow in hand; the ground is one short",
+	_gate("HJ6", in_hand == "recurve_bow" and heard1 == 0 and not clean.is_empty() and _n() <= n0 - 0.9 and _n() > n0 - 1.6, "stalked by keys, shot with the bow in hand; the ground is one short",
 		"%s, %d shots, from %.0f m; %.2f -> %.2f; last hit %s" % [in_hand, shots, nearest_m, n0, _n(), str(land.hunt.last_hit)])
 
 	# One hit on the run (code looses it): the blood ends where it lies.

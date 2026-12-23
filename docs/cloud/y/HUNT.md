@@ -92,16 +92,17 @@ fall the encounter takes its body and the carcass takes its place; is there a ju
 
 ## What is proved
 
-On `f138d188f` (after it only this document), headless Linux, 0 script errors:
+On `f138d188f` (after it only this document and the journey test), headless Linux, 0 script errors:
 
 | Test | Result |
 | --- | --- |
-| `test_wild_hunt_journey` (New Journey, keys: warden, prints, wind, stalk, shot, F5/F9, dressing, buyer, a hollow hunted out) | 12/12; one arrow from 14 m; planted: no nose, no growth |
+| `test_wild_hunt_journey` (New Journey, keys: warden, prints, wind, stalk, shot, F5/F9, dressing, buyer, a hollow hunted out) | 13/13 (with HJ5b, the noise, added after that commit); one arrow from 14 m; planted: no nose, no growth |
 | `test_wild_places_journey` / `test_wild_country_nests` | 13/13 / 8/8 |
 | `test_n_hunt_e2e` / `test_ws7_economy` / `test_grounded_props` | 7/7 / 57/57 / 62/62 |
+| `test_wild_hunt` / `test_wild_nests` / `test_n_orders_e2e` | 8/8 / 12/12 / 9/9 |
 | `test_wild_places_data` / `test_n_land_unit` (before the herd's repair, which touches neither) | 14/14 / 32/32 |
 
-Set by code in the journey, and said there: the hour, a fresh west wind, one placing upwind, the arrow that only wounds.
+Set by code in the journey, and said there: the hour, a fresh west wind, one placing upwind and one in the lee, the arrow that only wounds.
 
-**Not proved:** any frame; the hunt in the country by keys (only its grounds and rules); a hunt from the saddle or with a crossbow or
-spear by keys; the noise of a gait by keys at its three distances (the wind has its planted fault, the ears only the unit test).
+**Not proved:** any frame; the hunt in the country by keys (only its grounds and rules); a hunt from the saddle, or with a crossbow or
+spear, by keys. The noise has no planted fault of its own: it is told from the wind by the lee side, and from silence by the crouch.
