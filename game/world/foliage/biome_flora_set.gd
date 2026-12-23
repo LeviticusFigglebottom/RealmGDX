@@ -141,7 +141,7 @@ func _work() -> void:
 			m.surface_set_material(m.get_surface_count() - 1, gmat)
 			m.surface_set_name(m.get_surface_count() - 1, "glow")
 		var fm: ArrayMesh = Kit.to_mesh(res["far"], mat) if res.has("far") else null
-		var bx: Array = Bank.for_shots(v, Bank.boxes_of(res["arrays"], 5) if is_tree(v) or not Fine.on() else Fine.slabs(res["arrays"])) if is_solid(v) and not (res["arrays"] as Array).is_empty() else []
+		var bx: Array = Bank.for_shots(v, Bank.boxes_of(res["arrays"], 5) if is_tree(v) or not Fine.on() else Fine.sides(res["arrays"])) if is_solid(v) and not (res["arrays"] as Array).is_empty() else []
 		_mutex.lock()
 		arrays[v] = res["arrays"]
 		meshes[v] = m

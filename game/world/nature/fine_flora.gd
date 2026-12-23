@@ -61,7 +61,7 @@ static func on() -> bool:
 	return OS.get_environment("REALM_FINE_FLORA") != "0"
 
 
-## Collision boxes of a tree from its middle mesh (what is no tree: solids(), slabs()): one post up to where a rider's head is, from its bark
+## Collision boxes of a tree from its middle mesh (what is no tree: solids(), sides()): one post up to where a rider's head is, from its bark
 ## at the hip, over the flare of its roots (they are stepped over), then its crown in slices, so a lens is kept out of the leaves.
 static func boxes(arr: Array) -> Array:
 	var bank: GDScript = load("res://world/foliage/voxel_flora_bank.gd")
@@ -163,80 +163,18 @@ static func _heart(vv: PackedVector3Array) -> Array:
 	return [[Vector3(0, high * 0.5, 0), Vector3(half * 2.0, high, half * 2.0), null, Basis.IDENTITY, true, PackedVector3Array()]]
 
 
-## The same for what is built of voxels (graves, columns, hoodoos), whose sides share no corners: each quarter of a metre is parted into
-## the heaps that stand clear of one another there, and like heaps over one another are one body.
-static func slabs(arr: Array) -> Array:
-	const H := 0.25
-	const CELL := 0.125
-	const LIKE := 0.07
+## The same for what is built of voxels (graves, columns, hoodoos), whose pieces share no corners and are full of clefts: one body made
+## of the drawn sides themselves (Bank.shape_of).
+static func sides(arr: Array) -> Array:
 	var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var ii: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
-	var by := {}                                            # slab -> [the part of each side that lies in it]
-	for t in range(0, ii.size(), 3):
-		var side := PackedVector3Array([vv[ii[t]], vv[ii[t + 1]], vv[ii[t + 2]]])
-		var y0 := minf(side[0].y, minf(side[1].y, side[2].y))
-		var y1 := maxf(side[0].y, maxf(side[1].y, side[2].y))
-		var k0 := int(floor(y0 / H + 0.001))
-		for k in range(k0, maxi(int(ceil(y1 / H - 0.001)) - 1, k0) + 1):
-			var part := side
-			if y1 - y0 > 0.001:
-				part = Geometry3D.clip_polygon(side, Plane(Vector3.UP, float(k + 1) * H + 0.0005))
-				part = Geometry3D.clip_polygon(part, Plane(Vector3.DOWN, 0.0005 - float(k) * H))
-			if part.size() > 2:
-				if not by.has(k):
-					by[k] = []
-				(by[k] as Array).append(part)
-	var ks: Array = by.keys()
-	ks.sort()
-	var made: Array = []                                    # [last slab, box, points, first slab]
-	for k: int in ks:
-		var heap := {}                                      # cell -> heap's number
-		var heaps: Array = []                               # [cells, points]
-		for part: PackedVector3Array in by[k]:
-			var r := Rect2(part[0].x, part[0].z, 0.0, 0.0)
-			for q: Vector3 in part:
-				r = r.expand(Vector2(q.x, q.z))
-			heaps.append([[], part])
-			var at := heaps.size() - 1
-			for cx in range(int(floor(r.position.x / CELL + 0.01)), int(ceil(r.end.x / CELL - 0.01)) + 1):
-				for cz in range(int(floor(r.position.y / CELL + 0.01)), int(ceil(r.end.y / CELL - 0.01)) + 1):
-					var ce := Vector2i(cx, cz)
-					var other: int = heap.get(ce, at)
-					if other != at:                         # two heaps touch: one, under the older's number
-						for moved: Vector2i in heaps[at][0]:
-							heap[moved] = other
-						(heaps[other][0] as Array).append_array(heaps[at][0])
-						heaps[other][1] = (heaps[other][1] as PackedVector3Array) + (heaps[at][1] as PackedVector3Array)
-						heaps[at] = [[], PackedVector3Array()]
-						at = other
-					if not heap.has(ce):
-						heap[ce] = at
-						(heaps[at][0] as Array).append(ce)
-		for hp: Array in heaps:
-			var on: PackedVector3Array = hp[1]
-			if on.is_empty():
-				continue
-			var box := AABB(on[0], Vector3.ZERO)
-			for q: Vector3 in on:
-				box = box.expand(q)
-			var joined := false
-			for o: Array in made:
-				var was: AABB = o[1]
-				if int(o[0]) == k - 1 and k - int(o[3]) < 6 and absf(was.position.x - box.position.x) < LIKE and absf(was.position.z - box.position.z) < LIKE and absf(was.end.x - box.end.x) < LIKE and absf(was.end.z - box.end.z) < LIKE:
-					o[0] = k
-					o[1] = was.merge(box)
-					o[2] = (o[2] as PackedVector3Array) + on
-					joined = true
-					break
-			if not joined:
-				made.append([k, box, on, k])
-	var out: Array = []
-	for o: Array in made:
-		var box: AABB = o[1]
-		if box.size.x < 0.05 or box.size.y < 0.02 or box.size.z < 0.05 or box.end.y < LOW_M:
-			continue
-		out.append([box.get_center(), box.size, null, Basis.IDENTITY, true, _hull(o[2], box)])
-	return out
+	var box := AABB(vv[ii[0]], Vector3.ZERO)
+	for i in ii:
+		box = box.expand(vv[i])
+	var on := PackedVector3Array()
+	for i in ii:
+		on.append((vv[i] - box.get_center()) / box.size)
+	return [[box.get_center(), box.size, null, Basis.IDENTITY, true, on]]
 
 
 ## The corners that make the hull of a piece, some fifty at most, as parts of its box (-0.5 .. 0.5).
@@ -244,6 +182,8 @@ static func _hull(on: PackedVector3Array, box: AABB) -> PackedVector3Array:
 	var unit := {}
 	for q: Vector3 in on:
 		unit[((q - box.get_center()) / box.size).snappedf(0.001)] = true
+	if unit.size() <= 48:
+		return PackedVector3Array(unit.keys())
 	var got := {}
 	for k in 64:                                            # ways spread evenly over the sphere
 		var y := 1.0 - (float(k) + 0.5) / 32.0

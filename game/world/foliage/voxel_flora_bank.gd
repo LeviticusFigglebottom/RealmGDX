@@ -465,6 +465,9 @@ static func corners_of(bx: Array) -> PackedVector3Array:
 
 ## The collision shape of a box of boxes_for(), `size` as it stands in the world. A round one has the corners `corners`, or eight sides,
 ## that lie on the bole as it is drawn: a square one stopped shots and shoulders a hand's breadth beside the bark. One shape either way.
+## More corners than MOST_CORNERS are no hull but the drawn sides, three to each (Fine.sides).
+const MOST_CORNERS := 64
+
 static func shape_of(size: Vector3, eight: bool, corners := PackedVector3Array()) -> Shape3D:
 	if not eight:
 		var bs := BoxShape3D.new()
@@ -473,6 +476,11 @@ static func shape_of(size: Vector3, eight: bool, corners := PackedVector3Array()
 	var pts := PackedVector3Array()
 	for q: Vector3 in corners:
 		pts.append(q * size)
+	if corners.size() > MOST_CORNERS:
+		var sides := ConcavePolygonShape3D.new()
+		sides.set_faces(pts)
+		sides.set_meta(&"size", size)
+		return sides
 	for k in (8 if corners.is_empty() else 0):
 		var a := TAU * (float(k) + 0.5) / 8.0
 		for y: float in [-0.5, 0.5]:
