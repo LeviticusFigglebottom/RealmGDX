@@ -60,7 +60,7 @@
    "text": "\"Paid in full, and on time. Would that every member were like you.\""
   },
   {
-   "id": "commission",
+   "id": "commission", "minutes": 180,
    "label": "Take a commission from the board",
    "hint": "Deliver a wagon of finished goods to a buyer across town before the bell. Do it right and you are paid like a master; botch it and the guild remembers.",
    "once_per_day": true,
@@ -71,7 +71,7 @@
     "lose_text": "A wheel comes off on the hill and a bale goes in the gutter. The clerk docks you most of the fee."}
   },
   {
-   "id": "feast",
+   "id": "feast", "minutes": 120,
    "label": "Crash the guild feast (4 copper for the cup)",
    "hint": "Roast ox, guild ale and masters with loose tongues. Talk your way to the high table or get shown the door.",
    "cost": 4,
@@ -83,7 +83,7 @@
     "lose_text": "The beadle spots you by the second course. You leave with a heel of bread and your dignity mostly intact."}
   },
   {
-   "id": "apprentice_task",
+   "id": "apprentice_task", "minutes": 360,
    "label": "Work a day's task under a master (6 copper tuition)",
    "hint": "An apprentice pays to learn and works for nothing. Three tasks done well make a journeyman, the masters say. Spoil the work and the master docks you a little goodwill.",
    "cost": 6,
@@ -95,7 +95,7 @@
     "lose_text": "You cut the mortise a finger too wide. The master sighs, takes the chisel from you and makes you sweep the shop."}
   },
   {
-   "id": "masterpiece",
+   "id": "masterpiece", "minutes": 60,
    "label": "Submit a masterpiece to the wardens (25 copper fee)",
    "hint": "The wardens look at quality, soundness and good material, and most pieces fail. Pass, and you are a master: your mark on the hall's wall and the right to keep a shop. Fail, and the fee is gone and the hall knows.",
    "cost": 25,
@@ -107,7 +107,7 @@
     "lose_text": "\"Sound enough, but the finish is a journeyman's.\" The wardens hand the piece back and keep the fee."}
   },
   {
-   "id": "outside_trade",
+   "id": "outside_trade", "minutes": 180,
    "label": "Sell your own goods in town without the guild's leave",
    "hint": "The guild holds the charter: only members trade here. Outsiders who sell anyway make a good day of it, until a warden sees them. Then it is a fine, the goods seized and the hall's long memory.",
    "once_per_day": true,
@@ -138,7 +138,7 @@
   "text": "The guildmaster signs the receipt with a very steady hand."
  },
  "friend": {
-  "id": "master_rate",
+  "id": "master_rate", "minutes": 240,
   "label": "Ask the guildmaster for a master's commission",
   "hint": "For friends of the guild: the best job on the board, before it is posted.",
   "min_friend": 50,

@@ -862,7 +862,8 @@
       "highwaymen": "toll-takers with drawn blades",
       "deserters": "deserters on the road",
       "beast_on_kill": "a beast at its kill",
-      "ghost": "something pale at the crossroads"
+      "ghost": "something pale at the crossroads",
+      "player": "you frightened them"
     },
     "distance_words": {
       "near": "a short walk",

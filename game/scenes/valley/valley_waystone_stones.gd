@@ -32,7 +32,7 @@ const STONE_SPECS: Array[Dictionary] = [
 	{"id": "waystone_guild", "kind": "waystone", "mech": "grand_guild_post", "prop": "the guild waystone (the anvil)",
 		"want": Vector2(14.0, 6.0), "search": 16.0, "face": "road", "road_min": 0.8, "road_max": 3.5},
 	{"id": "waystone_cathedral", "kind": "waystone", "mech": "civic_cathedral_board", "prop": "the abbey waystone (the arch)",
-		"want": Vector2(-92.0, 18.0), "search": 18.0, "face": "road", "road_min": 0.8, "road_max": 3.5},
+		"want": Vector2(-92.0, 18.0), "search": 32.0, "face": "road", "road_min": 0.8, "road_max": 3.5},
 	{"id": "waystone_wayfarer", "kind": "waystone", "mech": "admiralty_wayfarer_post", "prop": "the wayfarers' waystone (the star)",
 		"want": Vector2(-56.0, 4.0), "search": 16.0, "face": "road", "road_min": 0.8, "road_max": 3.5},
 	{"id": "waystone_assize", "kind": "waystone", "mech": "assize_exchequer_pillar", "prop": "the assize waystone (the scales)",
