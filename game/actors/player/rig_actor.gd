@@ -1182,7 +1182,7 @@ var _earth_on := false               # the steel was on the ground in the last l
 
 ## A blow led down to what lies low, with a haft too long for any bow (a held spear, a Dane axe): he bows as far as the steel
 ## stays on the ground, so it skims along it and still meets what lies there. Is it on the ground when the blow is spent, it
-## sticks for a moment and he draws it out as he recovers. Says `earth_struck` {point} once, as it sticks.
+## sticks for a moment and he draws it out as he recovers. Says `earth_struck` {point} once, as it sticks, and `earth_left` {point} once, as it begins to come out.
 func _earth(pose: Dictionary) -> void:
 	if _earth_level != null and weapon != null:
 		if not GearHolds.rolls(weapon):               # (a round haft is laid anew every tick, _face_turn)
@@ -1251,6 +1251,9 @@ func _earth(pose: Dictionary) -> void:
 		out = lerpf(_earth_out.y, out, 0.6)
 		weapon.transform = _earth_lay.interpolate_with(rolled, out)
 		now = _over_ground(RigAnimator._lerp_pose(_earth_pose, pose, out))
+	if out > 0.0 and _earth_out.y <= 0.0:              # the ground lets go of it
+		var seg2 := _segment()
+		emit_anim_event(&"earth_left", {point = seg2[0] if (seg2[0] as Vector3).y < (seg2[1] as Vector3).y else seg2[1]})
 	_earth_y = _steel_y()
 	anim._last = RigAnimator._lerp_pose(_earth_last, anim._last, out)
 	_earth_out = Vector2(u, out)

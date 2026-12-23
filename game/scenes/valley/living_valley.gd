@@ -4942,8 +4942,6 @@ func _on_hero_beat(kind: StringName, info: Dictionary) -> void:
 		var spec: Dictionary = ((CombatImpactFeel.doc().get("vfx", {}) as Dictionary).get("classes", {}) as Dictionary).get("dust", {})
 		if combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx):
 			combat_feedback_vfx.spawn_impact(at + Vector3.UP * 0.05, Vector3.UP, "dust", spec, 1.6 if bool(info.get("heavy", false)) else 1.0)
-		if audio_bridge != null and is_instance_valid(audio_bridge):
-			audio_bridge.play_layer(&"spell_earth_impact", at, local_slot, 1.35, -9.0)
 	if kind == &"whirl" and audio_bridge != null and is_instance_valid(audio_bridge):
 		var d := float(info.get("draw", 0.0))
 		audio_bridge.play_layer(audio_bridge.weapon_swing_cue(&"ranged"), player_actor.global_position + Vector3.UP * 1.9, local_slot, 0.75 + 0.6 * d, -8.0 + 4.0 * d)
