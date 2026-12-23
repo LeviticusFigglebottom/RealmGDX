@@ -672,6 +672,12 @@ func _spawn_one(o: Dictionary, led: Dictionary) -> void:
 	occupants.append(rec)
 
 
+## The name of the coat this body wears (data/creatures/<figure>.json), "" when it has none.
+static func _look_name(rec: Dictionary) -> String:
+	var names: Array = (CreatureLibrary.spec_of(String(rec.figure)).get("coats", {}) as Dictionary).keys()
+	return String(names[int(rec.coat)]) if int(rec.coat) < names.size() else ""
+
+
 ## Bodies that stand in a place too tight for them: [{id, species, room, wants, has}] (cells of DungeonPaths.width_of).
 var cramped: Array[Dictionary] = []
 var by_width := true                      # tests: false plants the old rule, every body as narrow as a man
