@@ -102,7 +102,7 @@ const _ASTRO_PALETTE_GROUPS := [
 
 	# Optical Glass, Scrying Water & Emissive Celestial Accents (glow = true ONLY on light cores)
 	[&"lens",         ["#8ee6ff", "#ccf5ff", "#48bfe6"],            0.0, true,  VoxelPalette.Surface.GLASS],
-	[&"pane",         ["#ffd98a", "#ffbe58", "#ffecc0"],            0.0, true,  VoxelPalette.Surface.GLASS],
+	[&"pane",         ["#ffd98a", "#ffbe58", "#ffecc0"],            0.0, true,  VoxelPalette.Surface.PANE],
 	[&"lamp",         ["#ffeb98", "#ffc456"],                       0.0, true,  VoxelPalette.Surface.GLASS],
 	[&"star_gold",    ["#fff2a6", "#ffd452", "#e8a828"],            0.0, true,  VoxelPalette.Surface.GLASS],
 	[&"star_rune",    ["#96e6ff", "#d8f8ff", "#5cc2ee"],            0.0, true,  VoxelPalette.Surface.GLASS],
