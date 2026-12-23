@@ -1,5 +1,5 @@
 # RES 1223_132446_weapons-slopes4
-- **in work, 2 to go**, GT7, 2026-12-23 13:49 UTC. claude/prod-slopes-keep 5f029402e, the named suites.
+- **in work, 1 to go**, GT7, 2026-12-23 13:51 UTC. claude/prod-slopes-keep 5f029402e, the named suites.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **9 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 8 suites.
 
@@ -7,7 +7,7 @@
 - `test_valley_mounts` rc 2, 332 s, 0 SCRIPT ERROR, peak 3298 MB, 2 beside at start
     - [FAIL] STABLE :: at Belorgard's edge (25 to 60 m from the crossroads) by a road (rail within 8 m of the road's edge) — 46.5 m out, road 8.3 m
     - [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 156.1 us, idle 7.8 us, live average 201.8 us
-    - the base pc-one-batch2 9f1d60db6: still to run
+    - the base pc-one-batch2 9f1d60db6: RED too (rc 2): [FAIL] STABLE :: at Belorgard's edge (25 to 60 m from the crossroads) by a road (rail within 8 m of the road's edge) — 48.7 m out, road 9.3 m // [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 105.7 us, idle 5.2 us, live average 164.3 us 255 s
 - `test_n_water_e2e` rc 1, 403 s, 0 SCRIPT ERROR, peak 3341 MB, 2 beside at start
     - [FAIL] SADDLE :: a gallop's run-up with the spear couches a lance that strikes him -- {  }
     - [FAIL] SADDLE :: its point is in him when it strikes -- inf m from his body
