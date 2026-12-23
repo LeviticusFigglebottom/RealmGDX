@@ -1134,6 +1134,10 @@ two turns of the year (`SF_FAMINE_LONG`). Longest famine now 1,130 days in 7,682
 
 Free Cities were soaked again with `world.climate` warm: within every band.
 
+And again without a monarchy in `politics.government_mix` (free_city 0.75, council 0.25, monarchy 0; 2026-12-23, seeds 1 to 10, 300 years,
+all probes): within every band. Realms 4 / 4.5 / 4, top realm's share 0.43 / 0.43 / 0.46, people 1.11, ceiling in the opening years 0.12;
+a small realm rose in 7 of 10 runs, over the target of a half. The 0 must be written out: a mix that leaves the monarchy out counts it as 1.
+
 **Still open.** The rise target (a small realm rises in 25 to 50 % of runs) is met by dark_age alone: frontier_colonies 2 of 10, daggerfall_classic
 1, shattered_provinces 0, free_cities 9 (7 when warm). Up to year 6 a Dark Age still has 2 of 40 unseen seeds over the opening band; a Dark Age journey begins at year 150 unless the
 player asks for less, and by then the share is about 0.05.

@@ -268,6 +268,12 @@
       "bandits": "0..3",
       "cults": "0..3",
       "guilds": "0..3",
+      "trade": "0..1, how far the land lives by trade (many guilds, no throne, many caravans)",
+      "quarrel": "open | settled, the quarrel of the town's guilds (absent without one)",
+      "quarrel_a": "the first of the two guilds, as people say it (the Weavers)",
+      "quarrel_b": "the second",
+      "quarrel_over": "what they quarrel about (the cloth contract)",
+      "quarrel_end": "how it was settled: guild_a | guild_b | peace | named | bought | unheard | alone",
       "magic": "culture | free | licensed | feared | banned",
       "climate": "frozen | cold | temperate | warm | hot"
     },
