@@ -27,3 +27,4 @@
 - heartbeat 2026-12-23 15:01 UTC: running c5.test_db_judge c5.test_db_kinds h3.test_site_closed s6.test_every_place_stands_c; 88 parts waiting
 - heartbeat 2026-12-23 15:18 UTC: running l6.growth_by_kind l6.growth_by_kind_plant_same sn.test_home_land sn.test_out_of_the_water; 105 parts waiting
 - heartbeat 2026-12-23 15:34 UTC: running cm.test_journey_card cm.test_region_places cm.test_ws7_economy cm.test_z_audit2; 122 parts waiting
+- heartbeat 2026-12-23 15:52 UTC: running l6.op_lint l6.test_carried_light l6.test_site_dungeon_plan l6.test_site_presets; 98 parts waiting
