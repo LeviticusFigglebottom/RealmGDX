@@ -1,4 +1,4 @@
-# Result 1223_113102_dungeons (part, 29 to come, 12:21 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 27 to come, 12:25 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,8 @@
 | kept_plant_ignore | 1 | 613 | 0 | 0 |
 | kept_plant_wide | 1 | 568 | 0 | 0 |
 | test_site_dungeon_story | 0 | 95 | 0 | 0 |
+| test_site_puzzles | 1 | 178 | 0 | 0 |
+| test_site_secrets | 0 | 91 | 0 | 0 |
 
 All 27 rows whole: `RES_1223_113102_dungeons_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
@@ -51,6 +53,26 @@ SUMMARY test_site_kept: 7 passed, 1 failed
 **test_site_dungeon_story** (rc=0, 95 s)
 ```
 SUMMARY: 112/112 PASS, 0 FAIL
+```
+
+**test_site_puzzles** (rc=1, 178 s)
+```
+  [FAIL] [T1] runtime under 90 s -- 128546 ms
+=== 22 passed, 1 failed ===
+(tail)
+  [PASS] [A6] reset returns the start state (no softlock)
+  [PASS] [F1] planted: an unsolvable mirror grid is rejected -- ["SOLUTION_FAILS:t_beam:logic", "UNSOLVABLE:t_beam", "LOGIC_UNSOLVABLE:t_beam"]
+  [PASS] [F2] planted: a clue behind its own puzzle is rejected (the honest one passes) -- L0R01 behind L0R02: ["CLUE_BEHIND_PUZZLE:t_seal:L0R01"]
+  [PASS] [F3] planted: a main-way puzzle without another way is rejected -- ["SPINE_NO_ALT:t_plates"]
+  [PASS] [F4] planted: a puzzle whose only skips need an item is rejected -- ["NO_SKIP:t_beam"]
+  sample: The ancestors' niches | grade 2 | room L0R06 | clue in L2R02: An inscription: 'Seorric, child of Eachann, laid beside the one who bore them.' | clue in L0R05: An inscription: 'Ciaread, child of Somhairle, laid beside the one who bore them.' | clue in L2R02: An inscription: 'Eachann, child 
+  [FAIL] [T1] runtime under 90 s -- 128546 ms
+=== 22 passed, 1 failed ===
+```
+
+**test_site_secrets** (rc=0, 91 s)
+```
+=== SITE SECRETS: 84 passed, 0 failed (38399 ms) ===
 ```
 
 No test_site_moments and no suite named for the site save on this branch (test_site_kept covers it); blueprint_lint and save_audit are gates of data_tools. test_site_dungeon_play with `--seeds 2` (8 seeds need some two hours here); build by kinds in two parts, entrance by id in three, both at their own seeds.
