@@ -200,8 +200,8 @@ def dungeons(d: dict, out: Path) -> None:
     for part in range(0, len(names), 14):
         rows = []
         for q in names[part:part + 14]:
-            y, say = _piece(d, "under:" + q, {"hour": 12.0}, "d", 8.5, 60.0)
-            rows.append({"x": _edge(y), "say": f"{q.replace('_', ' ')}, {say}", "gap": 0.4})
+            y, say = _piece(d, q, {"hour": 12.0}, "d", 8.5, 60.0)
+            rows.append({"x": _edge(y), "say": f"{q[6:].replace('_', ' ')}, {say}", "gap": 0.4})
         k.sheet(rows, out / f"{5 + part // 14}_dungeons", f"The dungeon kinds, sheet {1 + part // 14} of 2: eight seconds each", NOTE + PICKED)
 
 

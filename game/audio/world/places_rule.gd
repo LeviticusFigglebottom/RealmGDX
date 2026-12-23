@@ -130,7 +130,7 @@ func numbers_of(f: SoundFacts, shut: float, hush: float, t: float) -> PackedFloa
 func recipe(place: String) -> Dictionary:
 	if place.begins_with("under:"):
 		var ds: Dictionary = doc.get("dungeons", {})
-		return ds.get(place.substr(6), ds.get("cave", {}))
+		return ds.get(place, ds.get("under:cave", {}))
 	var bs: Dictionary = doc.get("biomes", {})
 	return bs.get(place, bs.get("temperate_meadow", {}))
 
