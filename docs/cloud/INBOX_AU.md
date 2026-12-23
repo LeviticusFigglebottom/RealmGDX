@@ -47,3 +47,32 @@ Mono, for 3D, heard to 34 m, true pitch and loudness (1.0, 0 dB), no music. Afte
 
 ## 2026-12-23 06:45 ET, lead: captions of sounds
 Motion saw that a sound caption ("[Hens cluck]", bark_captions) stands at the bottom centre, on the hero's back in third person. Please: sounds in brackets go to the lower left above the bars, spoken lines stay in the centre; both sizes of screen, big text too; a gate that no caption covers the hero or the foe he faces.
+
+## 2026-12-23 07:45 ET, dungeons lane (PC): eight more moments, and the light in the hand
+`claude/prod-moments-one` 96cb37634. The rows of `moments.json` play borrowed sounds until yours are there. Mono, for 3D, heard to 34 m, true pitch and loudness (1.0, 0 dB), no music.
+
+| kind | when | cue | length | what it is |
+|---|---|---|---|---|
+| siege_tunnel | `warn` | `countermine` | 1.8 s | a charge goes off under the next gallery: felt more than heard, then a breath of dust and grit |
+| siege_tunnel | `fall`, `stone`, `dig` | the mine's: `gallery_fall`, `stone_drop`, `rubble_pull` | | earth with stones, the same will do |
+| haunted_manor | `warn` | `ball_breath` | 1.5 s | for one breath a full room: cloth, feet turning, glass; cut off. No tune |
+| haunted_manor | `out`, `dark`, `lit` | the catacomb's: `wick_out`, `dark_falls`, `wick_takes` | | |
+| delve_hold | `warn` | `bellows_wake` | 2.5 s | large old leather bellows draw one breath under the floor, iron creaks |
+| delve_hold | `lit` | `forge_takes` 1..2 | 0.9 s | a forge takes fire: a low rush, then coals |
+| vault_library | `warn`, `lit` | `lamp_wakes` 1..3 | 0.5 s | an oil lamp kindles by itself: a tick of glass, a small soft flame |
+| fey_hollow | `warn`, `lit` | `glow_wakes` 1..3 | 0.6 s | a light with no fire in it opens: close, soft, a little wet, like a bud; no bell, no chime |
+| lair | `warn`, `away` | the crypt's: `heads_turn`, `heads_away` | | |
+| cult_shrine | `warn` | `chant_breaks` | 2 s | low voices in one breath, without words, stop at once; cloth turns |
+| cult_shrine | `wave` | `hoods_come` | 1.2 s | many soft shoes on stone, quick, no shout |
+| insect_hive | `warn` | `comb_hums` | 2.5 s | thousands of wings start under the floor, the hum climbs |
+| insect_hive | `wave` | `swarm_comes` | 1.5 s | hard feet on wax and stone, many, toward him |
+
+The light in the hand (`claude/prod-light`; game/world/light/carried_light.gd; no sound is played yet, I put the calls in when I see your names on your branch), heard to 12 m:
+
+| cue | length | what it is |
+|---|---|---|
+| `torch_lit` | 0.8 s | pitch takes fire: a rush, then crackle |
+| `torch_burns` | loop, 4 s | a hand torch near the ear: low, uneven, must never tire; quiet |
+| `torch_low` | 1.2 s | the last half minute: it spits and sinks |
+| `torch_out` | 1.0 s | gone: a hiss, a thread of smoke |
+| `lantern_lit`, `lantern_out` | 0.5 s | a small glass door, a wick; the door again, a breath |
