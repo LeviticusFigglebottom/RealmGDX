@@ -114,17 +114,26 @@ func _story() -> void:
 	Input.action_press(&"move_forward")
 	Input.action_press(&"sprint")
 	var from := v.player_actor.global_position
-	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < 25000 and Vector2(v.player_actor.global_position.x - from.x, v.player_actor.global_position.z - from.z).length() < 56.0:
+	var steps := 0
+	var stood := from
+	while steps < 60 * 40 and (v.player_actor.global_position - (b["at"] as Vector3)).dot(d.normalized()) < 56.0:
+		steps += 1
 		await physics_frame
+		if steps % 40 == 0:                   # a trunk before him: a few steps aside, as a player goes round it
+			if v.player_actor.global_position.distance_to(stood) < 0.6:
+				var side: StringName = &"move_right" if (steps / 200) % 2 == 0 else &"move_left"
+				Input.action_press(side)
+				for _k in 45:
+					await physics_frame
+				Input.action_release(side)
+			stood = v.player_actor.global_position
 	Input.action_release(&"move_forward")
 	Input.action_release(&"sprint")
 	var walked := Vector2(v.player_actor.global_position.x - from.x, v.player_actor.global_position.z - from.z).length()
-	if walked < 50.0:                         # a trunk or a bank in the way: on by the same steps a player's would go round it
-		await LJ.walk_to(self, v, b["to"], 0.0)
+	_gate("CW2", walked >= 50.0, "W carries him over the border", "%.0f m" % walked)
 	await _settle(9.0)
 	_gate("CW2", ws.surface_land() == String(b["land"]) and ws.weather_state == front and ws.land_turn_tick > ws.current_tick,
-		"he walks into the other land and the front above him holds", "%.0f m by W, %s" % [walked, _here()])
+		"he walks into the other land and the front above him holds", str(_here()))
 	var own := ws.land_state_now(String(b["land"]))
 	var coming := WeatherActs.coming(s, 6)
 	_gate("CW3", String(coming.get("state", "")) == own and own != front, "the signs tell of the land's own weather", "%s over him, %s to come" % [front, coming])

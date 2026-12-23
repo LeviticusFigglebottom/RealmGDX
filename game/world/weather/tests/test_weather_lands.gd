@@ -9,6 +9,7 @@ extends SceneTree
 ##   L7  never two hard conditions on the player at once, over every land, season, hour and state (fault: the bare loads)
 ##   L8  crossing a border costs no hitch
 ##   L9  a delve and back changes neither land nor ground
+##   L10 the fields drink what fell on them, day by day, and starve in a drought (fault: the bare word that it rains)
 ## godot --headless --path game --script res://world/weather/tests/test_weather_lands.gd
 
 const SEED := 11
@@ -41,6 +42,7 @@ func _initialize() -> void:
 	_one_hard()
 	_cost()
 	_delve()
+	_fields()
 	print("WEATHER LANDS: %d/%d passed" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)
 
@@ -238,3 +240,44 @@ func _delve() -> void:
 	ws.set_biome("highland_moor", true)
 	_gate("L9", under == "highland_moor" and g == [ws.ground_soak_bps, ws.ground_snow_bps, ws.ground_pass_bps] and ws.land_turn_tick == 0,
 		"a delve leaves the land above as it was")
+
+
+## A strip of barley under `skies`, oldest first: how far the grain has come and how wet the earth is.
+func _strip(skies: Array) -> Array:
+	var farm := FarmingFishingSim.new()
+	farm.create_plot(0, "strip")
+	farm.till_plot(0, "strip", 10)
+	farm.plant_crop(0, "strip", "barley", 10, "spring")
+	for i in skies.size():
+		farm.tick_farm_day(0, 10 + i, "spring", skies[i])
+	var plot: Dictionary = (farm.ensure_slot(0)["plots"] as Dictionary)["strip"]
+	return [float(plot["growth_progress"]), float(plot["soil_moisture"])]
+
+
+func _fields() -> void:
+	var ws := _sim("temperate_meadow", 10, 0)
+	var wet_days := 0
+	for i in 20:
+		var fell := false
+		for h in 24:
+			ws.advance_ticks(60)
+			fell = fell or ws.weather_state in ["rain", "storm"]
+		wet_days += 1 if fell else 0
+	var told := ws.field_days("temperate_meadow", 20)
+	var said := 0
+	for t: Dictionary in told:
+		said += 1 if float(t["rain"]) > 0.0 else 0
+	_gate("L10", told.size() == 20 and wet_days >= 4 and absi(said - wet_days) <= 1, "the fields are told of the days it rained", "%d of 20, told %d" % [wet_days, said])
+	var twin := WeatherClimateSim.new(1, "temperate_meadow", 0, true)
+	twin.import_state_dict(ws.export_state_dict(true), true)
+	_gate("L10", twin.field_days("temperate_meadow", 20) == told, "and a save keeps it")
+	var dry := _sim("temperate_meadow", 10, 0)
+	dry.set_dry_spell(true)
+	dry.step_day(20)
+	var good := _strip(told.slice(0, 6))
+	var poor := _strip(dry.field_days("temperate_meadow", 20).slice(0, 6))
+	_gate("L10", good[0] > poor[0] * 1.25, "a strip nobody waters grows with the rain and starves in a drought", "%s, %s" % [good, poor])
+	var bare: Array = []
+	for t: Dictionary in told:
+		bare.append({"rain": float(t["rain"]) > 0.0})
+	_gate("L10(fault)", not (float(_strip(bare.slice(0, 6))[0]) > float(poor[0]) * 1.25), "the bare word that it rains waters nothing")
