@@ -235,6 +235,7 @@ $godotSuites = @(
     @{ Name = "test_ai_round_three"; Script = "res://ai/tests/test_ai_round_three.gd" },
     # Rig, swing contact and the reference village (WS10): deterministic, about 2 min, 3 min and 1.5 min.
     @{ Name = "test_rig"; Script = "res://actors/player/tests/test_rig.gd" },
+    @{ Name = "test_view_defence"; Script = "res://combat/tests/test_view_defence.gd" },
     @{ Name = "test_swing_contact"; Script = "res://rig/tests/test_swing_contact.gd" },
     @{ Name = "test_village"; Script = "res://actors/player/tests/test_village.gd" },
     # Bow draw pose and NPC / inn-patron kits (WS10).
