@@ -587,6 +587,19 @@ func _ensure_suitor(slot: int, npc: int) -> Dictionary:
 	return live.duplicate(true)
 
 
+## Tests only: "Court" stands in the first talk, as before (the family's own journeys, which are not about this).
+static var court_at_first_sight := false
+
+
+## QA audit 6: courting stood in every first talk. It is offered from another day on, or once it has begun.
+func acquainted(talk: ResidentTalk, npc: int) -> bool:
+	if court_at_first_sight or not _suitor(talk.player_slot, npc).is_empty():
+		return true
+	var d: Variant = talk.call(&"_service") if talk.has_method(&"_service") else null
+	var m: Object = (d as Object).call(&"memory", _player_person(talk.player_slot)) if d is Object else null
+	return m != null and bool(m.call(&"met_before", npc, int(m.get(&"last_talk").get(npc, 0))))
+
+
 ## ValleyTalk._decorate's hook: the "Court" row (or the spouse's "Our family"), and one remembrance line per resident
 ## after a succession. Returns `resp` changed in place.
 func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool) -> Dictionary:
@@ -603,7 +616,7 @@ func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool
 	var first := _first(npc)
 	if is_spouse(slot, npc):
 		row = {"id": "family:household", "label": word("household_row")}
-	elif not AwayTown.is_away(host) and court_status(slot, npc)["ok"]:   # cloud Y: he courts where he can wed
+	elif not AwayTown.is_away(host) and court_status(slot, npc)["ok"] and acquainted(talk, npc):   # cloud Y: he courts where he can wed
 		row = {"id": "family:court", "label": word("court_row") % first}
 	if row.is_empty():
 		return resp

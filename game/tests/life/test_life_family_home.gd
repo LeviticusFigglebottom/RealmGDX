@@ -181,6 +181,17 @@ func _court_and_wed(v: LivingValley, slot: int) -> bool:
 	var talk := ValleyTalk.of(v)
 	var key := ""
 	var npc := 0
+	# QA audit 6: "Court ..." stood in every first talk. Today nobody met for the first time has the row; tomorrow they do.
+	var met := 0
+	var forward := 0
+	for a0: ValleyResidents.Agent in v.ai_director.residents.agents:
+		if met >= 5 or a0.age != "adult" or a0.key in ["children", "night_watch", "baker", "marta_quillfeather"] or not await _talk_to(v, a0.key):
+			continue
+		met += 1
+		forward += 1 if _has_row(talk.last_response, "family:court") else 0
+		await _bye(v)
+	_gate("FH1a", met >= 3 and forward == 0, "nobody is to be courted in the first talk", "%d met, %d with the row" % [met, forward])
+	await _night(v)
 	for a: ValleyResidents.Agent in v.ai_director.residents.agents:
 		if a.age != "adult" or a.key in ["children", "night_watch", "baker", "marta_quillfeather"] or not await _talk_to(v, a.key):
 			continue

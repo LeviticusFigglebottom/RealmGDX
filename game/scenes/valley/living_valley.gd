@@ -3569,6 +3569,11 @@ func action_context_interact() -> void:
 ## E at the forge: six hours are never taken unasked. A card says the hours, the pay and when he is done; the yes is
 ## action_forge_shift. Worked already today: the old toast says when again.
 func action_forge_ask() -> void:
+	var dl := session.deeds if session != null else null
+	if dl != null and ValleyRegard.keeper_manner(session, local_slot, dl.store, dl.person_by_key("orin_forge")) != "":      # SP S26
+		if hud != null:
+			hud.show_toast(ValleyRegard.keeper_line("smith", ""))
+		return
 	var life := ValleyLife.of(self).provider("skills") as ValleySkillsLife
 	if life == null or not life.ask_shift(self):
 		action_forge_shift()
