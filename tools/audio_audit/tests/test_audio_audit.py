@@ -10,12 +10,22 @@ import copy
 import importlib.util
 import json
 import os
+import shutil
 
 import pytest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOL = os.path.dirname(HERE)
 REPO = os.path.dirname(os.path.dirname(TOOL))
+SIBLINGS = {      # manifest beside sounds.json: its cues
+    "mount_sounds.json": 20,        # prod-mount-b
+    "creature_sounds.json": 86,     # creatures
+    "moment_sounds.json": 86,       # AU, for the dungeon kinds' moments, two lords and the torch
+    "deed_sounds.json": 56,        # AU, trees felled, a horse bitten, shoves, falls, puzzle pieces, ladders, the lantern
+    "place_sounds.json": 314,       # AU places
+    "people_sounds.json": 702,      # cloud AU people
+    "score_sounds.json": 33,        # cloud AU, music: 32 pieces and the war's drums
+}
 
 _spec = importlib.util.spec_from_file_location("audio_audit_under_test", os.path.join(TOOL, "audio_audit.py"))
 aa = importlib.util.module_from_spec(_spec)
@@ -349,8 +359,8 @@ def test_real_repo_passes_strict(tmp_path):
     assert payload["summary"]["errors"] == 0
     assert payload["summary"]["warnings"] == 0
     assert payload["summary"]["existing_sounds"] == 146
-    # sounds.json's 146 plus the siblings on disk: mount_sounds.json (20, prod-mount-b), creature_sounds.json (86, creatures)
-    assert payload["summary"]["extra_sounds"] == 20 + 86
+    # sounds.json's 146 plus the siblings on disk; each lane pins its own number in SIBLINGS
+    assert payload["summary"]["extra_sounds"] == sum(SIBLINGS.values())
     assert payload["summary"]["existing_on_disk"] == 146 + payload["summary"]["extra_sounds"]
     assert payload["summary"]["missing_assets"] == 0
     assert payload["summary"]["orphan_assets"] == 0
@@ -373,8 +383,8 @@ def test_real_repo_without_requests_reports_existing_gaps(tmp_path):
     assert payload["summary"]["errors"] == 0
     assert payload["summary"]["warnings"] == 0
     assert payload["summary"]["existing_sounds"] == 146
-    # sounds.json's 146 plus the siblings on disk: mount_sounds.json (20, prod-mount-b), creature_sounds.json (86, creatures)
-    assert payload["summary"]["extra_sounds"] == 20 + 86
+    # sounds.json's 146 plus the siblings on disk; each lane pins its own number in SIBLINGS
+    assert payload["summary"]["extra_sounds"] == sum(SIBLINGS.values())
     assert payload["summary"]["existing_on_disk"] == 146 + payload["summary"]["extra_sounds"]
     assert payload["summary"]["requested_sounds"] == 0
     assert payload["coverage"]["weapon_phases"]["uncovered"] == 0
@@ -385,10 +395,30 @@ def test_real_repo_without_requests_reports_existing_gaps(tmp_path):
     assert payload["coverage"]["biome_families"]["existing"] == 12
     assert payload["coverage"]["biome_families"]["uncovered"] == 0
     assert payload["coverage"]["ui_cues"]["existing"] == 7
-    assert payload["coverage"]["surfaces"]["existing"] == 11
+    assert payload["coverage"]["surfaces"]["existing"] == payload["coverage"]["surfaces"]["total"] == 26   # A64
 
 
 # --------------------------------------------------------------------------- negative tests
+def test_each_sibling_manifest_has_its_pinned_number():
+    folder = os.path.join(REPO, "game", "audio")
+    have = {f: len(json.load(open(os.path.join(folder, f), encoding="utf-8"))["sounds"])
+            for f in os.listdir(folder) if f.endswith("_sounds.json")}
+    assert have == SIBLINGS
+
+
+def test_a_long_one_shot_beside_the_catalogue_must_say_why(tmp_path):
+    row = {"name": "x_long", "kind": "sfx", "seconds": 14.0, "prompt": "water rises, no music", "ext": "ogg"}
+    os.makedirs(tmp_path / "sfx")
+    (tmp_path / "sfx" / "x_long.ogg").write_bytes(b"OggS")
+    (tmp_path / "sounds.json").write_text('{"sounds": []}', encoding="utf-8")
+    codes = []
+    for extra in ({}, {"long_because": "it lasts as long as the basin fills"}, {"long_because": "too long all the same", "seconds": 31.0}):
+        rep = aa.Report()
+        aa.scan_existing_assets({"sounds": []}, str(tmp_path), rep, {"x_sounds.json": {"sounds": [{**row, **extra}]}})
+        codes.append([e["code"] if isinstance(e, dict) else e[0] for e in rep.errors])
+    assert "E05" in codes[0] and "E05" not in codes[1] and "E05" in codes[2]
+
+
 def test_duplicate_name_in_requests_fails_e02(tmp_path):
     paths, _, req = make_fixture(tmp_path)
     req["sounds"].append(copy.deepcopy(req["sounds"][0]))
@@ -613,3 +643,25 @@ def test_missing_or_malformed_input_returns_exit_2(tmp_path):
         "--requests", str(paths["requests"]),
     ])
     assert rc == 2
+
+
+def test_a_surface_cue_taken_away_is_caught(tmp_path):
+    """A64: 26 of 26. Planted: one cue's row gone, then its row there but its file gone; both times 25, and it is named."""
+    audio = tmp_path / "audio"
+    shutil.copytree(os.path.join(REPO, "game", "audio"), audio, ignore=shutil.ignore_patterns("*.import", "*.gd", "*.uid", "tests"), copy_function=os.symlink)
+    man = audio / "people_sounds.json"
+    doc = json.loads(man.read_text(encoding="utf-8"))
+    man.unlink()
+
+    def surfaces(rows):
+        man.write_text(json.dumps({**doc, "sounds": rows}), encoding="utf-8")
+        out = tmp_path / "s.json"
+        aa.main(["--data", os.path.join(REPO, "data"), "--sounds", str(audio / "sounds.json"), "--assets", str(audio), "--json", str(out),
+                 "--surfaces", os.path.join(REPO, "spikes", "m4_dungeon", "surfaces", "material_audio.gd")])
+        p = json.loads(out.read_text(encoding="utf-8"))
+        return p["coverage"]["surfaces"]["existing"], p["uncovered"]["surfaces"]
+
+    assert surfaces(doc["sounds"]) == (26, [])
+    assert surfaces([s for s in doc["sounds"] if s["name"] != "step_mud"]) == (25, ["surface:step_mud"])
+    (audio / "sfx" / "clink_glass.ogg").unlink()
+    assert surfaces(doc["sounds"]) == (25, ["surface:clink_glass"])
