@@ -237,11 +237,29 @@ static func parts(world: Object, id: String, cut_m: float) -> Dictionary:
 
 ## A tree's mesh as three: the wood under y, the wood over it, and the leaves. The two cuts are closed.
 static func sawn(m: Mesh, y: float) -> Dictionary:
+	return as_meshes(sawn_arrays(m.surface_get_arrays(0), y), m.surface_get_material(0))
+
+
+## The pieces as meshes. On the main thread: a mesh is made and read there only, or the two threads wait for each other.
+static func as_meshes(parts: Dictionary, mat: Material) -> Dictionary:
+	var out := {}
+	for part: String in parts:
+		if parts[part] == null:
+			out[part] = null
+			continue
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, parts[part])
+		am.surface_set_material(0, mat)
+		out[part] = am
+	return out
+
+
+## The work of it, on numbers alone: this may be done on a worker.
+static func sawn_arrays(arr: Array, y: float) -> Dictionary:
 	var out := {}
 	var tools := {}
 	for part: String in ["stump", "trunk", "crown"]:
 		tools[part] = Soup.new()
-	var arr := m.surface_get_arrays(0)
 	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
 	var c: PackedColorArray = arr[Mesh.ARRAY_COLOR]
@@ -249,7 +267,11 @@ static func sawn(m: Mesh, y: float) -> Dictionary:
 	var w: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV2] if arr[Mesh.ARRAY_TEX_UV2] is PackedVector2Array else PackedVector2Array()
 	if w.is_empty():
 		w.resize(v.size())
-	var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
+	if ix.is_empty():                    # a piece sawn before has no list of corners
+		ix.resize(v.size())
+		for i0 in v.size():
+			ix[i0] = i0
 	var rim: PackedVector3Array = []
 	for t in range(0, ix.size(), 3):
 		var tri: Array = []
@@ -306,10 +328,7 @@ static func sawn(m: Mesh, y: float) -> Dictionary:
 		a3[Mesh.ARRAY_COLOR] = d.c
 		a3[Mesh.ARRAY_TEX_UV] = d.u
 		a3[Mesh.ARRAY_TEX_UV2] = d.w
-		var am := ArrayMesh.new()
-		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a3)
-		am.surface_set_material(0, m.surface_get_material(0))
-		out[part2] = am
+		out[part2] = a3
 	return out
 
 
