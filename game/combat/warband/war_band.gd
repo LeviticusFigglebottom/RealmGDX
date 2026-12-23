@@ -406,8 +406,8 @@ func _dismiss(slot: int, member_id: String, why: String) -> Dictionary:
 ## as the purse holds it; a wage the purse cannot pay is owed (owed_cp) and counts an unpaid day. A day with anyone
 ## unpaid costs the band's morale (wages.unpaid_morale_milli); a retainer unpaid for wages.desert_after_days days
 ## deserts (member_left "deserted"). Paying what is owed (warband_pay, the muster card) clears it and lifts morale.
-## The loop back: an unpaid band shrinks until the purse can carry it. Companions take no wage (they follow for
-## loyalty, CompanionParty). At most wages.max_days_per_settle days are settled at once (a long absence is not a
+## The loop back: an unpaid band shrinks until the purse can carry it. A companion takes no wage (they follow for
+## loyalty, CompanionParty) but one of the town asked along for a wage (ValleyFriends sets wage_cp). At most wages.max_days_per_settle days are settled at once (a long absence is not a
 ## ruin). Draws: none.
 
 static func wages_doc() -> Dictionary:
@@ -767,6 +767,9 @@ func slot_from_dict(slot: int, d: Dictionary) -> Dictionary:
 		if r.has("falls"):
 			r["falls"] = int(r["falls"])
 			r["fall_day"] = int(r.get("fall_day", -1))
+		if String(r.get("source", "")) == "companion" and r.has("wage_cp"):      # a resident asked along for a wage (ValleyFriends)
+			for k: String in ["wage_cp", "owed_cp", "unpaid_days"]:
+				r[k] = int(r.get(k, 0))
 		if String(r.get("source", "")) == SellswordContract.SOURCE:
 			r["wage_cp"] = int(r.get("wage_cp", 0))
 			r["owed_cp"] = int(r.get("owed_cp", 0))

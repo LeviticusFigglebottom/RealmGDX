@@ -451,7 +451,8 @@ func recruit_companion(player_slot: int, companion_id: String, tick: int = 0) ->
 	}
 
 
-func dismiss_companion(player_slot: int, companion_id: String, reason: String = "dismissed_by_player") -> Dictionary:
+## `status` "walked_out": they left on their own account (a betrayal) and do not come back for the asking.
+func dismiss_companion(player_slot: int, companion_id: String, reason: String = "dismissed_by_player", status: String = "dismissed") -> Dictionary:
 	if not has_slot(player_slot):
 		return {"ok": false, "error": "unregistered or invalid player_slot"}
 	var sdata: Dictionary = _slots[player_slot]
@@ -464,7 +465,7 @@ func dismiss_companion(player_slot: int, companion_id: String, reason: String = 
 			(sdata["departed"] as Dictionary)[companion_id] = {
 				"companion_id": companion_id,
 				"name": String(m["name"]),
-				"status": "dismissed",
+				"status": status if status == "walked_out" else "dismissed",
 				"final_approval": app,
 				"reason": reason,
 			}
@@ -944,8 +945,8 @@ func get_active_loyalty_perks(player_slot: int) -> Array[Dictionary]:
 		return out
 	for m_v: Variant in (_slots[player_slot]["roster"] as Array):
 		var m: Dictionary = m_v
-		if bool(m.get("loyalty_perk_active", false)):
-			var lp := perk_of(String(m["companion_id"]), m["loyalty_perk"])
+		var lp := perk_of(String(m["companion_id"]), m["loyalty_perk"])
+		if bool(m.get("loyalty_perk_active", false)) or bool(lp.get("at_once", false)):      # at_once: a carrier carries from the first day
 			lp["companion_id"] = String(m["companion_id"])
 			lp["companion_name"] = String(m["name"])
 			out.append(lp)
@@ -1073,6 +1074,96 @@ func camp_rest(player_slot: int, camp_tick: int, nudge: int = 3, ceiling: int = 
 		rested.append({"companion_id": String(m["companion_id"]), "name": String(m["name"]), "delta": to - app,
 			"approval": to, "tier": String(m["tier"])})
 	return {"ok": true, "player_slot": player_slot, "day": day, "rested": rested}
+
+
+# ---- What stands between a companion and the player (cloud X friends: ValleyFriends, ValleyCompanionHeart) ----
+
+## The slot's own notes, live: what was asked of the player, who was asked along today, who turned on him. {} until
+## something is written (`make`), so an untouched slot saves and hashes as before. Plain values only (_clean_note).
+func heart(player_slot: int, make: bool = false) -> Dictionary:
+	if not has_slot(player_slot):
+		return {}
+	var sd: Dictionary = _slots[player_slot]
+	if not sd.has("heart"):
+		if not make:
+			return {}
+		sd["heart"] = {}
+	return sd["heart"]
+
+
+## A note kept on a member under `key` ("stay" or "grudge"); {} takes it away. False when they are not in the party.
+func note_member(player_slot: int, companion_id: String, key: String, note: Dictionary) -> bool:
+	if not has_slot(player_slot) or not (key in MEMBER_NOTES):
+		return false
+	for m: Dictionary in _slots[player_slot]["roster"]:
+		if String(m["companion_id"]) == companion_id:
+			if note.is_empty():
+				m.erase(key)
+			else:
+				m[key] = note.duplicate(true)
+			return true
+	return false
+
+
+const MEMBER_NOTES: Array[String] = ["stay", "grudge"]
+
+
+## Approval moved by a word kept or broken between the two of them. Never past `ceiling`, never down to the walk-out
+## (only a deed breaks a bond: apply_deed). Returns the new approval, APPROVAL_MIN when they are not in the party.
+func move_approval(player_slot: int, companion_id: String, delta: int, ceiling: int = APPROVAL_MAX) -> int:
+	if not has_slot(player_slot):
+		return APPROVAL_MIN
+	for m: Dictionary in _slots[player_slot]["roster"]:
+		if String(m["companion_id"]) == companion_id:
+			var app := int(m["approval"])
+			var to := maxi(app + delta, BROKEN_THRESHOLD + 1) if delta < 0 else maxi(app, mini(app + delta, ceiling))
+			m["approval"] = to
+			m["tier"] = approval_tier(to)
+			m["loyalty_perk_active"] = to >= LOYAL_THRESHOLD
+			return to
+	return APPROVAL_MIN
+
+
+## One who walked out may be asked again (the player let it lie), and comes back with `approval`.
+func forgive(player_slot: int, companion_id: String, approval: int) -> bool:
+	if not has_slot(player_slot):
+		return false
+	var d: Dictionary = (_slots[player_slot]["departed"] as Dictionary).get(companion_id, {})
+	if String(d.get("status", "")) != "walked_out":
+		return false
+	d["status"] = "dismissed"
+	d["final_approval"] = clampi(approval, BROKEN_THRESHOLD + 1, APPROVAL_MAX)
+	return true
+
+
+## A copy of a note as it may be saved: short Strings, bools, whole numbers and Dictionaries or Arrays of them, three
+## deep, 64 to a level. null for anything else.
+static func _clean_note(v: Variant, depth: int = 0) -> Variant:
+	if v is bool:
+		return v
+	if _is_valid_int(v):
+		return int(v)
+	if v is String:
+		return v if (v as String).length() <= 200 else null
+	if depth >= 4:
+		return null
+	if v is Dictionary and (v as Dictionary).size() <= 64:
+		var out := {}
+		for k: Variant in (v as Dictionary):
+			var c: Variant = _clean_note((v as Dictionary)[k], depth + 1)
+			if not (k is String) or String(k).length() > 64 or c == null:
+				return null
+			out[String(k)] = c
+		return out
+	if v is Array and (v as Array).size() <= 64:
+		var arr: Array = []
+		for x: Variant in v:
+			var c2: Variant = _clean_note(x, depth + 1)
+			if c2 == null:
+				return null
+			arr.append(c2)
+		return arr
+	return null
 
 
 # ---- Deterministic Hashing via Canonical RealmRng ----
@@ -1245,6 +1336,12 @@ func _validate_and_parse_slot(slot_id: int, sd: Dictionary, cap_val: int, ref_ca
 			if not _valid_deeds_today(m["deeds_today"]):
 				return {"ok": false, "error": "invalid companion deeds_today"}
 			m["deeds_today"] = _clean_deeds_today(m["deeds_today"])
+		for nk: String in MEMBER_NOTES:
+			if m.has(nk):
+				var nv: Variant = _clean_note(m[nk])
+				if not (nv is Dictionary):
+					return {"ok": false, "error": "invalid companion %s" % nk}
+				m[nk] = nv
 		clean_roster.append(m)
 
 	var clean_dep: Dictionary = {}
@@ -1313,6 +1410,11 @@ func _validate_and_parse_slot(slot_id: int, sd: Dictionary, cap_val: int, ref_ca
 				return {"ok": false, "error": "invalid earned entry for %s" % str(ek)}
 			ce[String(ek)] = String(ev)
 		st["earned"] = ce
+	if sd.has("heart"):
+		var hv: Variant = _clean_note(sd["heart"])
+		if not (hv is Dictionary):
+			return {"ok": false, "error": "invalid companion heart notes"}
+		st["heart"] = hv
 
 	return {
 		"ok": true,

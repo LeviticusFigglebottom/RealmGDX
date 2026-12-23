@@ -76,7 +76,24 @@ static func _moving(a: RigActor) -> bool:
 
 ## The share of the usual range from which he is seen for the way he holds himself: 1.0 upright.
 static func share(valley: Object) -> float:
-	return num("body", "creep" if _moving(body_of(valley)) else "still", 0.5) if crouched(valley) else 1.0
+	if not crouched(valley):
+		return 1.0
+	return maxf(num("body", "creep" if _moving(body_of(valley)) else "still", 0.5), 1.0 if band_upright(valley) else 0.0)
+
+
+## Whether one of his own stands upright beside him (band_m): whoever sees them sees him. They go down when he does
+## (ValleyWarBand), so this holds for the moment they take to, or while they fight.
+static func band_upright(valley: Object) -> bool:
+	var wb := (valley as Node).get_node_or_null(^"ValleyWarBand") as ValleyWarBand if valley is Node else null
+	var me := body_of(valley)
+	if wb == null or me == null or bool(valley.get(&"_in_dungeon")):
+		return false
+	for bd: Dictionary in wb.bodies.values():
+		var a := bd.get("actor") as RigActor
+		if a != null and is_instance_valid(a) and not a.is_down() and not a.dead and not a.crouched \
+				and Vector2(a.global_position.x - me.global_position.x, a.global_position.z - me.global_position.z).length() <= num("body", "band_m", 6.0):
+			return true
+	return false
 
 
 ## The share of the usual range from which he is heard: less crouched, more at a run.

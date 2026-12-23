@@ -37,6 +37,7 @@ const E := preload("res://people/people_enums.gd")
 
 var host: Node = null
 var auto_tick := true
+static var planted_band_upright := false      # tests only (test_life_friends): they walk on upright while he creeps, as before
 var sim_time := 0.0
 var deeds := CombatDeeds.new()
 ## Extra leaders: slot -> RigActor (a second local or remote player). The local slot's leader is the host's player_actor.
@@ -619,6 +620,7 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 	var tgt := _pick_target(bd, spot_p, foes, lp, order, routed)
 	bd["target_id"] = String(tgt.get("id", ""))
 	var state := "form"
+	var low := false
 	var fs := actor.fsm.state
 	var attacking := actor.fsm.is_attack()
 	if routed:
@@ -681,6 +683,10 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 			sv = sv.lerp((Vector3(spot_p.x - sw.x, 0.0, spot_p.z - sw.z) / dt).limit_length(most), 1.0 - exp(-6.0 * dt))
 		bd["spot_v"] = sv
 		bd["spot_was"] = spot_p
+		# Cloud X: when he goes low they go low, once they are up with him; who is behind runs up first.
+		low = order == "follow" and lead != null and lead.crouched and not planted_band_upright and _flat(pos, lp) <= WarBandData.fight_f("crouch_with_m", 7.0)
+		if low:
+			most = minf(most, RigActor.CROUCH * WarBandData.fight_f("crouch_catch_up", 1.35))
 		var go: Vector3 = bd.get("go", Vector3.ZERO)
 		var want := Vector3.ZERO if attacking or (d < 0.35 and sv.length() < 0.25 and go.length() < 0.2) else (sv + to_s * 1.8).limit_length(most)
 		var round_it := WalkRound.of(bd)
@@ -717,6 +723,8 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 	actor.place(pos, yaw)
 	actor.targets = []                               # a member's blow is resolved by the encounter's rules, not the sweep
 	actor.move_speed_now = moved
+	actor._crouch(low)
+	actor.anim.crouch = actor.crouched
 	actor.overlay = _overlay(state)
 	var shielded := String(m["shield"]) != "" and state != "rout" and not actor.fsm.is_attack()
 	actor.anim.shield_raised = shielded and (order == "hold" or state == "engage")
@@ -900,6 +908,8 @@ func member_person(slot: int, m: Dictionary) -> int:
 		return 0
 	var key := StringName("warband:%d:%s" % [slot, String(m["id"])])
 	var pid := int(st.call(&"person_by_key", key))
+	if ValleyFriends.is_resident(String(m["id"])):         # one of the town's own is themselves
+		pid = int(m.get("person_id", 0)) if (st.get(&"persons") as Dictionary).has(int(m.get("person_id", 0))) else pid
 	if pid == 0:
 		var nm := String(m["name"])
 		pid = int(st.call(&"add_person", {"name": nm, "first": nm.split(" ")[0], "sex": "x", "role": "role.guard",
@@ -1116,7 +1126,9 @@ func _spawn_body(slot: int, m: Dictionary, at: Vector3, yaw: float) -> void:
 	if _style == null:
 		_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
 	var seed_i := int(m.get("look_seed", 0))
-	var look: NpcLook = NpcAssembler.look_for(({
+	var pr: Variant = _session().get(&"progression") if _session() != null else null
+	var own := ValleyFriends.look_in((pr as Object).get(&"companion_party") as CompanionParty if pr != null else null, String(m["id"]))
+	var look: NpcLook = NpcAssembler.look_for(own if not own.is_empty() else ({
 		"person_seed": seed_i, "lineage_seed": seed_i / 3, "culture": &"hearthfolk", "role": StringName(String(m.get("role", "guard"))),
 		"gear_kit": StringName(String(m.get("gear_kit", "watch"))), "wealth": &"common",
 		"sex": &"f" if (seed_i & 3) == 1 else &"m", "age_band": &"adult",

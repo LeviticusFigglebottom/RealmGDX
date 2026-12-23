@@ -89,10 +89,15 @@ var _joined: Dictionary = {}         # slot -> {companion_id: tick taken on}
 var _moment: Dictionary = {}         # slot -> the last moment's weather and hour tags (a change is remarked on)
 var _combat_bound: Object = null
 var _own_memory: LineMemory = null   # without a session (a scene test): a memory of this provider's own
+var friends := ValleyFriends.new()            # residents asked along (x/valley_friends.gd)
+var heart := ValleyCompanionHeart.new()      # what they ask of him, and what they hold against him (x/valley_companion_heart.gd)
+var _heart_t := 0.0
 var _asking := ""                   # the companion being asked in person now (CompanionParty.recruit_gate lets them in)
 
 
 func _init() -> void:
+	friends._life = weakref(self)
+	heart._life = weakref(self)
 	var raw: Variant = DataRoot.load_json(DATA)
 	doc = raw if raw is Dictionary else {}
 	var w: Variant = DataRoot.load_json("combat/weapons.json")
@@ -222,7 +227,7 @@ func _waiting(cp: CompanionParty, slot: int) -> Array[String]:
 		var cid := String(id_v)
 		if not cp.catalog.has(cid) or not cp.get_companion(slot, cid).is_empty():
 			continue
-		if dep.has(cid) and String((dep[cid] as Dictionary).get("status", "")) in ["walked_out", "dead"]:
+		if dep.has(cid) and String((dep[cid] as Dictionary).get("status", "")) in ["walked_out", "dead"] and heart.met(cp, slot, cid).is_empty():
 			continue
 		out.append(cid)
 	return out
@@ -266,6 +271,8 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 	var cid := String(t.get("cid", ""))
 	var nm := String((cp.catalog.get(cid, {}) as Dictionary).get("name", cid)) if cp != null else cid
 	if String(t.get("what", "")) == "ask":
+		if not heart.met(cp, _slot(lv), cid).is_empty():
+			return "[@interact] " + _line("prompts.card", "Speak with %s") % nm
 		return "[@interact] " + _line("prompts.ask", "Ask %s to join you") % nm
 	return "[@interact] " + _line("prompts.card", "Speak with %s") % nm
 
@@ -305,6 +312,11 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		_cursor += fresh.size()
 		for e: Dictionary in fresh:
 			_voice(lv, slot, e)
+	_heart_t -= dt
+	if _heart_t <= 0.0:
+		_heart_t = ValleyCompanionHeart.TICK_S
+		friends.tick(lv, cp, slot)
+		heart.tick(lv, cp, slot)
 	_reconcile_departures(lv, cp, slot)
 	_refresh_known(lv, cp, slot)
 	_tick_leaving(lv, dt)
@@ -433,7 +445,7 @@ func lessons_taken(lv: Node, slot: int) -> int:
 ## CompanionParty.recruit_gate: a companion who waits in town joins only when asked in person (try_recruit, which
 ## checks the terms and takes the price) and never by another door.
 func _gate(slot: int, cid: String) -> Dictionary:
-	if _cand_def(cid).is_empty() or (_asking == cid and slot == _slot(_lv)):
+	if (_cand_def(cid).is_empty() and not ValleyFriends.is_resident(cid)) or (_asking == cid and slot == _slot(_lv)):
 		return {"ok": true}
 	return {"ok": false, "error": "ask_in_person"}
 
@@ -613,11 +625,17 @@ func open_recruit_card(lv: Node, cid: String, notice: Dictionary = {}) -> void:
 		"enabled": bool(chk.get("ok", false))}
 	var leave := {"id": "leave", "text": _line("card.leave", "Leave"), "hint": "", "enabled": true}
 	var choices: Array = [join, leave] if bool(join["enabled"]) else [leave, join]
+	if not heart.met(cp, slot, cid).is_empty():          # they turned on him: that comes first (ValleyCompanionHeart)
+		var rows := heart.met_rows(lv, cid)
+		rows.append(leave)
+		_present(lv, {"what": "met", "cid": cid}, {"title": nm, "subtitle": sentence(String(tpl.get("quirk", ""))), "body": heart.met_greeting(lv, cid),
+			"facts": [{"k": "Purse", "v": VoiceWords.money(_purse(lv, slot))}], "notice": notice, "choices": rows, "show_hints": true, "realm_material": "manuscript"})
+		return
 	var tk: Dictionary = _cand_def(cid).get("talk", {})
 	if not tk.is_empty() and cp.terms_earned(slot, cid) == "":
 		choices.insert(0 if not bool(join["enabled"]) else 1, {"id": "hear", "text": String(tk.get("choice", "Talk")), "hint": "", "enabled": true})
 	_present(lv, {"what": "recruit", "cid": cid}, {
-		"title": nm, "subtitle": String(tpl.get("quirk", "")).capitalize(),
+		"title": nm, "subtitle": sentence(String(tpl.get("quirk", ""))),
 		"body": _line("candidates.%s.ask" % cid, ""),
 		"facts": [{"k": "Your party", "v": "%d of %d" % [cp.get_party(slot).size(), cp.companion_cap]},
 			{"k": "Terms", "v": _terms_text(cid)}, {"k": "Purse", "v": VoiceWords.money(_purse(lv, slot))}],
@@ -674,7 +692,7 @@ func open_companion_card(lv: Node, cid: String, notice: Dictionary = {}) -> void
 	var bm := _band(lv).member(slot, cid) if _band(lv) != null else {}
 	var perk: Dictionary = m.get("loyalty_perk", {})
 	var bond := "bond_locked"
-	if bool(m.get("loyalty_perk_active", false)):
+	if bool(m.get("loyalty_perk_active", false)) or bool(perk.get("at_once", false)):
 		bond = "bond_felt" if beside(ValleyWarBand.of(lv), slot, cid) else "bond_away"
 	var camp := camp_check(lv)
 	var facts: Array = [
@@ -688,6 +706,16 @@ func open_companion_card(lv: Node, cid: String, notice: Dictionary = {}) -> void
 	var falls := WarBand.falls_today(bm, int((tick_ch as Object).call(&"get_tick"))) if tick_ch != null else 0
 	if falls > 0:
 		facts.append({"k": _line("card.wounds", "Hurt"), "v": _line("card.wounds_%d" % mini(falls, 2), "")})
+	var hist: Array = m.get("reaction_history", [])
+	if not hist.is_empty():
+		var last: Dictionary = hist.back()
+		var dn := String(_line("deed_names." + cp_canon(lv, String(last["deed_kind"])), _line("deed_names.other", "what you did")))
+		var dv := int(last["delta"])
+		facts.append({"k": _line("card.last_judged", "Last judged"), "v": _line("card.judged_up" if dv > 0 else ("card.judged_down" if dv < 0 else "card.judged_even"), "%s").format({"what": dn, "n": absi(dv)})})
+	var trade_terms := friends.terms_words(lv, slot, cid)
+	if trade_terms != "":
+		facts.append({"k": ValleyFriends.word("words", "terms"), "v": trade_terms})
+	facts.append_array(heart.card_facts(m, heart.wish(party(lv), slot), ValleyFriends._day(lv)))
 	# Their first words about you wait for something you did (a deed they judged): until then there is nothing to say.
 	var seen := not (m.get("reaction_history", []) as Array).is_empty()
 	var choices: Array = [
@@ -699,7 +727,12 @@ func open_companion_card(lv: Node, cid: String, notice: Dictionary = {}) -> void
 		{"id": "dismiss", "text": _line("card.dismiss", "Part ways with %s") % String(m["name"]), "hint": "", "enabled": true},
 		{"id": "leave", "text": _line("card.leave", "Leave"), "hint": "", "enabled": true},
 	]
-	_present(lv, {"what": "companion", "cid": cid}, {"title": String(m["name"]), "subtitle": String(m.get("quirk", "")).capitalize(),
+	var own_rows := heart.card_choices(lv, slot, m)
+	var stay_row := friends.stay_choice(lv, slot, cid)
+	if not stay_row.is_empty():
+		own_rows.append(stay_row)
+	choices = own_rows + choices
+	_present(lv, {"what": "companion", "cid": cid}, {"title": String(m["name"]), "subtitle": sentence(String(m.get("quirk", ""))),
 		"body": String(m.get("last_bark", "")) if seen else _line("candidates.%s.accept" % cid, ""), "facts": facts, "notice": notice, "choices": choices, "show_hints": true,
 		"realm_material": "manuscript"})
 
@@ -912,6 +945,7 @@ func make_camp(lv: Node) -> Dictionary:
 	if not warmed.is_empty():
 		_say(lv, slot, "", "", "camp", _line("camp.nudge") % ", ".join(warmed), null)
 	last_camp = {"ok": true, "tick_before": t0, "minute_before": minute0, "banter": banter.get("banter", {}), "rest": rest, "fire": fp}
+	heart.done(lv, slot, "Camp", "")
 	last_camp["slept"] = ValleyOrientation.sleep_until_morning(lv, _camp_morning.bind(lv, last_camp))
 	return last_camp
 
@@ -1010,6 +1044,9 @@ func _on_choice(id: String) -> void:
 					open_recruit_card(lv, cid, {"title": String(r.get("name", "")), "text": String(r.get("line", ""))})
 		"companion":
 			_companion_choice(lv, cid, id)
+		"met":
+			var said := heart.met_choice(lv, cid, id)
+			open_recruit_card(lv, cid, {"title": "", "text": said})
 		"gear":
 			if id == "back":
 				open_companion_card(lv, cid)
@@ -1031,7 +1068,14 @@ func _companion_choice(lv: Node, cid: String, id: String) -> void:
 		close_card()
 		return
 	var nm := String(m["name"])
+	if id.begins_with("wish_") or id.begins_with("grudge_"):
+		var said := heart.choose(lv, slot, cid, id)
+		open_companion_card(lv, cid, {"title": nm, "text": said} if said != "" else {})
+		return
 	match id:
+		"stay":
+			friends.stay_on(lv, slot, cid)
+			open_companion_card(lv, cid)
 		"talk":
 			if not has_judged(lv, cid):         # nothing seen of how you go about things yet (audit 1 item 7): the card says so
 				open_companion_card(lv, cid)
@@ -1090,13 +1134,9 @@ func _earn_by_deed(lv: Node, cp: CompanionParty, rec: Dictionary) -> void:
 		var want: Variant = _terms(cid).get("deed", [])
 		if not (want is Array) or cp.terms_earned(slot, cid) != "":
 			continue
-		for w_v: Variant in want:
-			var w := String(w_v).split(":")
-			if w[0] == kind and (w.size() < 2 or sub.begins_with(w[1])):
-				if cp.earn_terms(slot, cid, "deed:%s:%s" % [kind, sub]):
-					var nm := String((cp.catalog.get(cid, {}) as Dictionary).get("name", cid))
-					_say(lv, slot, cid, nm, "earned", _line("candidates.%s.earned" % cid), null)
-				break
+		if ValleyCompanionHeart.deed_fits(want, kind, sub) and cp.earn_terms(slot, cid, "deed:%s:%s" % [kind, sub]):
+			var nm := String((cp.catalog.get(cid, {}) as Dictionary).get("name", cid))
+			_say(lv, slot, cid, nm, "earned", _line("candidates.%s.earned" % cid), null)
 
 
 func _bind_deeds(lv: Node) -> void:
@@ -1124,6 +1164,8 @@ func _on_deed(rec: Dictionary) -> void:
 	_earn_by_deed(lv, cp, rec)
 	if cp.get_party(slot).is_empty():
 		return
+	heart.saw(lv, slot, rec)
+	heart.done(lv, slot, String(rec.get("kind", "")), String(rec.get("subkind", "")))
 	var ck := String(rec.get("chronicle", ""))
 	if ck in CHRONICLE_JUDGED and bool(rec.get("chronicle_ok", false)):
 		return
@@ -1180,12 +1222,12 @@ static func bond_mods(cp: CompanionParty, wb: ValleyWarBand, slot: int, mods: Di
 			var dr := float(out.get("draw_mult", 1.0))
 			out["draw_mult"] = snappedf(maxf(dr, minf(dr * float(p["draw_speed_mult"]), float(caps["draw_mult_max"]))), 0.0001)
 		if p.has("stagger_resist_add"):
-			out["poise_taken_mult"] = 1.0 - float(p["stagger_resist_add"])
+			out["poise_taken_mult"] = minf(float(out.get("poise_taken_mult", 1.0)), 1.0 - float(p["stagger_resist_add"]))
 		if p.has("backstab_bonus"):
 			out["backstab_mult"] = 1.0 + float(p["backstab_bonus"])
 		for k: String in ["block_stamina_mult", "stamina_regen_mult", "loot_coin_mult"]:
-			if p.has(k):
-				out[k] = float(p[k])
+			if p.has(k):                               # two who give the same: the better of them, never both
+				out[k] = (minf if k == "block_stamina_mult" else maxf).call(float(out.get(k, 1.0)), float(p[k]))
 	return out
 
 
@@ -1218,7 +1260,13 @@ func _voice(lv: Node, slot: int, e: Dictionary) -> void:
 				if kind == "reaction" and int(e.get("delta", 0)) != 0:
 					var own := companion_line(lv, cid, nature)      # their own words for it, not heard today
 					line = own if own != "" else line
+			if kind != "reaction":                    # the bond's great turns: from their pool too, and nobody else's words today
+				var turn := String({"warning_bark": "strained", "loyalty_unlocked": "loyal", "walked_out": "broken"}[kind])
+				var pool: Variant = ((party(lv).catalog.get(cid, {}) as Dictionary).get("barks", {}) as Dictionary).get(turn, [])
+				if pool is Array and not (pool as Array).is_empty():
+					line = String(memory(lv).pick(slot, "companion.bark.%s.%s" % [voice_of(lv, cid), turn], pool, {"speaker": cid.hash()}).get("text", line))
 			_say(lv, slot, cid, nm, kind, _line("reaction_toast", "%s: \"%s\"") % [nm, line], _body_actor(lv, slot, cid), line)
+			heart.judged(lv, slot, e)
 			if kind == "warning_bark":
 				_say(lv, slot, cid, nm, "strained", _line("strained_toast") % nm, null)
 			elif kind == "loyalty_unlocked":
@@ -1261,7 +1309,9 @@ func _reconcile_departures(lv: Node, cp: CompanionParty, slot: int) -> void:
 		wb.dismiss(slot, String(bm["id"]))
 		if actor != null:
 			_leaving.append({"actor": actor, "t": LEAVE_WALK_S})
-		if st == "walked_out":
+		if String(d.get("reason", "")).begins_with("betrayed_"):
+			pass                                         # told as it was found out (ValleyCompanionHeart._turn)
+		elif st == "walked_out":
 			_say(lv, slot, cid, nm, "walked_out", _line("walked_out_toast") % nm, null)
 		elif st == "dismissed":
 			_say(lv, slot, cid, nm, "dismissed", _line("dismissed_line") % nm, actor)
@@ -1326,10 +1376,33 @@ func memory(lv: Node) -> LineMemory:
 func lines_for(cid: String, sit: String) -> Array:
 	var all: Dictionary = doc.get("lines", {})
 	var own: Dictionary = all.get(cid, all.get("_any", {}))
+	var voice := voice_of(_lv, cid)
+	if voice.begins_with(ValleyFriends.PREFIX):
+		own = ValleyFriends.sec("voices").get(voice, own)
 	var a: Array = own.get(sit, [])
 	if a.is_empty():
 		a = (all.get("_any", {}) as Dictionary).get(sit, [])
 	return a
+
+
+## A quirk as a line under a name ("capitalize" made a title of it: "Keeps A Battered Vow Book").
+static func sentence(t: String) -> String:
+	return t.left(1).to_upper() + t.substr(1)
+
+
+## Whose pool of words `cid` speaks from: their own, their trade's (a resident asked along), or anybody's. What was heard
+## is remembered by the pool, so two who share one never say the same line in a day.
+func voice_of(lv: Node, cid: String) -> String:
+	if (doc.get("lines", {}) as Dictionary).has(cid):
+		return cid
+	var cp := party(lv)
+	return String((cp.catalog.get(cid, {}) as Dictionary).get("voice", "_any")) if cp != null else "_any"
+
+
+## A deed's canonical kind ("deed.Theft"), for its name on the card.
+func cp_canon(lv: Node, deed_kind: String) -> String:
+	var cp := party(lv)
+	return cp.resolve_canonical_deed(deed_kind).replace("deed.", "") if cp != null else ""
 
 
 ## good or cruel for a deed kind (CompanionParty's judgement through a kind and honest soul); "" when neither.
@@ -1372,9 +1445,10 @@ func companion_line(lv: Node, cid: String, sit: String, quiet_when_spent := fals
 	tags.append(sit)
 	var pool := lines_for(cid, sit)
 	var ctx := {"tags": tags, "speaker": cid.hash(), "quiet_when_spent": quiet_when_spent}
-	var r := memory(lv).pick(slot, "companion.%s.%s" % [cid, sit], pool, ctx)
+	var voice := voice_of(lv, cid)
+	var r := memory(lv).pick(slot, "companion.%s.%s" % [voice, sit], pool, ctx)
 	if r.is_empty() and quiet_when_spent and sit != "road":
-		r = memory(lv).pick(slot, "companion.%s.road" % cid, lines_for(cid, "road"), ctx)   # the moment is spent: the road
+		r = memory(lv).pick(slot, "companion.%s.road" % voice, lines_for(cid, "road"), ctx)   # the moment is spent: the road
 	return String(r.get("text", ""))
 
 

@@ -1,0 +1,771 @@
+{
+ "schema_version": 1,
+ "doc": "Cloud X friends (docs/cloud/x/companions.md, ledger P17 to P19): asking a resident along (ValleyFriends), what a companion asks and how a wronged one turns (ValleyCompanionHeart). ask: line_pm is the opinion (-1000 to 1000) from which the question may be put; free_pm / free_loyal_pm the opinion from which they come for nothing (the second for the loyal); wage: coppers a day by group, shifted by greed, held in wage_min..wage_max; days they stay; away_max how many of the town may be gone at once, one of each group. fear_bold, content_ambition, honest: the trait from which that reason is theirs. people: key -> group, weapon family, who has the post meanwhile (minded: one of the other stalls takes it). keepers: posts the town never lends, with their own words. A trade's perk with at_once is felt from the first day. wishes: what a companion may ask: poles (trait and its least strength; [] anybody), deeds as in companion_life.json terms, plus Camp and Lesson. grudge: wrongs to the first sign, approval at which it shows, hours of warning after the second sign, share and cap of the purse, what mending costs. Braces: {name} {first} the speaker, {post}, {wage}, {days}, {minder}, {other} another companion, {coin}, {what}, {left}. Every pool goes through LineMemory.",
+ "ask": {
+  "line_pm": 150,
+  "free_pm": 450,
+  "free_loyal_pm": 300,
+  "loyal": 50,
+  "wage": {
+   "guard": 8,
+   "trader": 9,
+   "hand": 6
+  },
+  "wage_min": 4,
+  "wage_max": 14,
+  "days": 6,
+  "days_loyal": 3,
+  "away_max": 2,
+  "fear_bold": -30,
+  "content_ambition": -40,
+  "honest": 40,
+  "mourn_days": 10,
+  "start_min": 15,
+  "start_max": 45,
+  "home_opinion_pm": 30,
+  "unpaid_opinion_pm": -80
+ },
+ "people": {
+  "vela_loom": {
+   "group": "trader",
+   "weapon": "town_blade",
+   "minded": true
+  },
+  "dain_copper": {
+   "group": "trader",
+   "weapon": "town_blade",
+   "minded": true
+  },
+  "tessa_road": {
+   "group": "trader",
+   "weapon": "town_staff",
+   "minded": true
+  },
+  "harl_tenpenny": {
+   "group": "hand",
+   "weapon": "town_staff",
+   "post": "The mule can stand and eat for a few days. The granary hands will load without me."
+  },
+  "baker": {
+   "group": "hand",
+   "weapon": "town_blade",
+   "post": "My sister can keep the oven. She burns the crusts, but folk won't starve."
+  },
+  "garren_pike": {
+   "group": "guard",
+   "weapon": "blade",
+   "post": "The captain will walk my round. He says it does him good."
+  },
+  "lyra_fenwick": {
+   "group": "guard",
+   "weapon": "polearm",
+   "post": "The sergeant takes my watch. He owes me two."
+  },
+  "night_watch": {
+   "group": "guard",
+   "weapon": "polearm",
+   "post": "The day men can share my nights out between them."
+  }
+ },
+ "keepers": {
+  "orin_forge": [
+   "If I go, the forge goes cold, and there's no other smith nearer than two days.",
+   "Who shoes the carter's mule, then? No. I'm nailed here like everything else I make.",
+   "I'd like it. But half this town is held together with my hinges."
+  ],
+  "marta_quillfeather": [
+   "And who pours? No, love. The Flagon is a full life for one woman.",
+   "If I shut that door for a week, I'd open it to an empty house.",
+   "Ask me when I've a daughter to leave the keys with."
+  ],
+  "maelis_coin": [
+   "The factor's books don't keep themselves, and I wouldn't trust who offered.",
+   "Every bargain in this market waits on my hand. I stay where the ink is.",
+   "I go nowhere with the season's accounts open."
+  ],
+  "rowan_ash": [
+   "The rolls are mine to keep. If I'm on a road, nobody in this town is born, wed or buried properly.",
+   "I am sworn to the desk. It is less grand than it sounds, but I did swear.",
+   "There's a stack of petitions as high as my knee. I can't."
+  ],
+  "odile_vane": [
+   "There is only me at the shrine. Someone has to be here when they come in the night.",
+   "The bells are mine, and the dying. I can't leave either.",
+   "I'd be praying for you from the first mile. Better I do it here."
+  ],
+  "ser_aldric": [
+   "I hold the yard for the lord. I don't leave it for an errand, however good the company.",
+   "My oath is to this place. I can't lend it out.",
+   "The recruits would undo a year's drill in a week."
+  ],
+  "torwald_reed": [
+   "A captain doesn't walk off his watch. Not for a friend. Not for you.",
+   "If the crag comes down on us while I'm away, that's mine to answer for. No.",
+   "There are few enough of us on the watch as it is. Take me and it's a rumour."
+  ],
+  "edyth_barrow": [
+   "There's a cough in three houses. I'm needed where the beds are.",
+   "At my age I go as far as the herb rows, and I count that a journey.",
+   "No. Someone will come knocking tonight. Someone always does."
+  ],
+  "maud_harrow": [
+   "The horses won't feed themselves.",
+   "I leave when the last stall is empty, and it never is.",
+   "Not with a mare due. Ask the road for company."
+  ]
+ },
+ "refuse": {
+  "age": [
+   "Look at my hands. Those are for a porch, not a road.",
+   "I'd slow you to a crawl and die in a ditch. I'd sooner do neither.",
+   "Forty years ago I'd have been packed before you finished asking.",
+   "No. My walking days are all behind me, and there were plenty."
+  ],
+  "born": [
+   "There's a new one in the house. I'm not leaving that cradle.",
+   "Have you heard that child? Nobody in the house has slept. I can't go.",
+   "Not now. I'm wanted at home, and I want to be there.",
+   "My place is by that cradle for a while."
+  ],
+  "expect": [
+   "I've a child on the way. Ask me when it can walk.",
+   "Not with what's coming to our house this month.",
+   "There's a cradle to mend and not many days to do it in. No.",
+   "I want to be here when it comes. You'd want the same."
+  ],
+  "mourning": [
+   "We've only just buried {dead}. I can't go anywhere yet.",
+   "Not with {dead} hardly cold. Give me time.",
+   "{dead} is gone, and I still lay the table wrong. Not yet.",
+   "Ask me later. I'm not done grieving {dead}."
+  ],
+  "spouse": [
+   "And who keeps our own fire lit? Come home to me instead.",
+   "One of us on the road is enough for my heart.",
+   "I married you. I'll not follow you with a pack as well.",
+   "Somebody has to be here when you get back."
+  ],
+  "fear": [
+   "Out there? No. I lie awake with the door barred as it is.",
+   "I'm no brave soul. I'd only run, and you'd have to watch it.",
+   "I like you well enough. I like being alive better.",
+   "Things live in those woods. I'd hear every one of them."
+  ],
+  "crime": [
+   "I heard what you did. I like you, but I won't walk behind it.",
+   "Not while there's {what} at your door. I'd be ashamed to meet folk's eyes.",
+   "Set your account straight with the watch. Then ask me again.",
+   "I can't square it with myself. Not after {what}."
+  ],
+  "content": [
+   "I've all I want between here and the well. What would I go looking for?",
+   "No. I'm that rare thing, a person who likes where they are.",
+   "Roads are for folk who want something. I don't.",
+   "Thank you, but I've a chair, a window and enough. I'll keep them."
+  ],
+  "party_full": [
+   "You've a whole crowd behind you already. There's no room for me at that fire.",
+   "Four's a company. Five's a procession.",
+   "Send one of them home first. I'll not be the spare.",
+   "You lead plenty as it is. Ask me when there's a gap."
+  ],
+  "band_full": [
+   "Your band's as big as your name will carry. Somebody would have to go first.",
+   "You've more blades than you can lead now. Not me on top.",
+   "Thin your ranks and ask again.",
+   "I'd be walking at the back of a small army. No."
+  ],
+  "group": {
+   "guard": [
+    "One of the watch is out with you already. The walls can't spare two.",
+    "Not while another of us is away. Somebody has to hold a lantern here.",
+    "The captain lets go of one at a time. He was plain about it.",
+    "Bring my fellow back and then we'll talk."
+   ],
+   "trader": [
+    "There's one stall minded by a neighbour already. Two, and it's no market.",
+    "Not while another of us is off with you. Folk have to buy their bread of somebody.",
+    "One of the stalls is short a keeper as it is. Ask me when they're home.",
+    "We agreed among ourselves: one away at a time."
+   ],
+   "hand": [
+    "One pair of hands is gone already. The carts won't load themselves.",
+    "Not both of us. Who'd fetch and bake?",
+    "When the other's back. The work's stretched thin as it is.",
+    "They'd skin me if I left now, with one gone already."
+   ]
+  },
+  "away_max": [
+   "You've had enough of us out of our beds. The town's thin already.",
+   "Two posts stand empty for your sake. I won't make it three.",
+   "Bring somebody home first. We notice the gaps.",
+   "There'd be nobody left to say good morning to. No."
+  ]
+ },
+ "accept": {
+  "free": [
+   "You don't owe me a thing. {days} days, and glad of it. {post}",
+   "For you? For nothing. {days} days, then I'm wanted here. {post}",
+   "I'd hoped you'd ask. Keep your coppers. {days} days. {post}",
+   "I'll come, and I won't take coin from a friend. {days} days. {post}"
+  ],
+  "wage": [
+   "I'll come, if I don't lose by it. {wage} a day, the first in my hand now, and {days} days. {post}",
+   "{days} days, {wage} for each, the first before we go. That's fair to us both. {post}",
+   "I've bread to buy like anyone. {wage} a day for {days} days, one day down. {post}",
+   "Aye. {wage} a day, and I'm home again in {days} days. Pay the first now. {post}"
+  ]
+ },
+ "minded": [
+  "{minder} will mind my stall.",
+  "I've asked {minder} to stand at my stall.",
+  "{minder} can sell for me. I'll hear about it for a month.",
+  "My stall goes to {minder} till I'm back."
+ ],
+ "poor": [
+  "You're {short} short of the first day. Come back when you have it.",
+  "I can hear there's not enough in that purse. {short} more.",
+  "First day down, I said. You lack {short}.",
+  "Find {short} more and I'm yours."
+ ],
+ "later": [
+  "As you like. It stands till tonight.",
+  "Think it over. I'll be about.",
+  "No harm in asking. You know where I am.",
+  "Well. The offer's good for today."
+ ],
+ "went": [
+  "Right. Let me fetch my cloak.",
+  "Then we're off. Don't let me think about it too long.",
+  "Lead on. I've told them where I'm going.",
+  "Good. I'll not be the one who holds us up."
+ ],
+ "words": {
+  "ask": "Will you come along with me?",
+  "take_free": "Come along, then",
+  "take_wage": "Come along, then ({wage} now, and each day)",
+  "no": "Another time.",
+  "terms_free": "for friendship, {left}",
+  "terms_wage": "{wage} a day, {left}",
+  "left": "{days} left",
+  "left_last": "home again tomorrow",
+  "terms": "Terms",
+  "stay": "Ask {first} to stay on",
+  "stay_hint_wage": "{wage} a day, {days} more",
+  "stay_hint_free": "{days} more, for friendship",
+  "home_toast": "{name} goes home. Their post is theirs again.",
+  "last_day": "{name} goes home tomorrow. You can ask them to stay on.",
+  "unpaid": "{name} goes home unpaid, and will not forget it.",
+  "wounded_home": "{name} is hurt and goes home to mend.",
+  "gone_too": "{name} is not coming back to their post. The town will hear of it."
+ },
+ "perks": {
+  "guard": {
+   "id": "trade_guard",
+   "name": "Watchman's Shoulder",
+   "desc": "With {first} near, a blow that lands on you shakes your footing a seventh less.",
+   "stagger_resist_add": 0.15
+  },
+  "trader": {
+   "id": "trade_trader",
+   "name": "Trader's Eye",
+   "desc": "With {first} near, you find about a seventh more coin on the fallen.",
+   "loot_coin_mult": 1.15
+  },
+  "hand": {
+   "id": "trade_hand",
+   "name": "Carries Your Pack",
+   "desc": "With {first} near to carry your pack, your stamina comes back a tenth faster.",
+   "stamina_regen_mult": 1.1,
+   "at_once": true
+  }
+ },
+ "quirks": {
+  "guard": "of the watch, on leave",
+  "trader": "of the market, away from the stall",
+  "hand": "used to heavy loads"
+ },
+ "wishes": [
+  {
+   "id": "bread",
+   "poles": {
+    "kind": 40,
+    "generous": 40,
+    "pious": 50
+   },
+   "deeds": [
+    "Gift"
+   ],
+   "days": 3,
+   "title": "A measure for the granary",
+   "ask": [
+    "There are thin faces at the well. Would you put a measure of grain in the granary? For me, if not for them.",
+    "I'd rest easier if the granary had one more measure in it. Will you see to it?",
+    "Somebody will go short this month. Give a measure to the granary, would you?",
+    "Do one thing for me: a measure of grain, given and not sold."
+   ]
+  },
+  {
+   "id": "road",
+   "poles": {
+    "bold": 45,
+    "loyal": 60
+   },
+   "deeds": [
+    "Kill:bandit"
+   ],
+   "needs": "bandit",
+   "days": 3,
+   "title": "One of the crag's men",
+   "ask": [
+    "The crag's men still sit over that road. I'd like one fewer. Will you come at them with me?",
+    "I can't pass the mill road without looking up. Let's bring one of them down.",
+    "There's a score on that crag. Help me settle some of it.",
+    "One of those outlaws. That's all I ask. The road would breathe easier."
+   ]
+  },
+  {
+   "id": "fire",
+   "poles": {},
+   "deeds": [
+    "Camp"
+   ],
+   "days": 3,
+   "title": "A night by a fire",
+   "ask": [
+    "Could we sleep out one night? A fire, no walls. I miss it.",
+    "I'm weary of roofs. Make camp with us some evening soon.",
+    "One night by our own fire. I'd count it a kindness.",
+    "Before the weather turns, let's camp out once. Will you?"
+   ]
+  },
+  {
+   "id": "purse",
+   "poles": {
+    "greedy": 45,
+    "deceitful": 45
+   },
+   "deeds": [
+    "Theft",
+    "Pickpocket"
+   ],
+   "days": 3,
+   "title": "Something light-fingered",
+   "ask": [
+    "You've got honest hands, and it worries me. Lift something. Anything. Show me.",
+    "I'm bored, captain. Take a trifle off a stall and I'll sleep better.",
+    "Let's see if you can do it. One purse, or one stall. I don't mind which.",
+    "Do me a small wicked favour. Take something that isn't yours."
+   ]
+  },
+  {
+   "id": "lesson",
+   "poles": {
+    "bold": 60,
+    "ambitious": 45,
+    "hot": 40
+   },
+   "deeds": [
+    "Lesson"
+   ],
+   "days": 3,
+   "title": "An hour at the drill ring",
+   "ask": [
+    "Your guard drops when you're tired. Take a lesson at the ring. I'd feel safer beside you.",
+    "Go and see the drill-master. One lesson. I'd like us both to grow old.",
+    "I've watched you fight. Get an hour's drill, for my sake.",
+    "You could be better than you are. Pay the drill-master a visit, will you?"
+   ]
+  }
+ ],
+ "wish": {
+  "first_day": 1,
+  "gap_days": 4,
+  "open_days": 1,
+  "kept": 10,
+  "forgot": -8,
+  "from_min": 420,
+  "to_min": 1260,
+  "yes": "Tell {first} yes",
+  "no": "Tell {first} no",
+  "fact": "Asks of you",
+  "fact_open": "{title}: they wait for your answer",
+  "fact_yes": "{title}: you gave your word, {left}",
+  "asked_toast": "{name} asks something of you: {title}. Speak with them to answer.",
+  "journal": "{name} asks: {title}",
+  "kept_toast": "You kept your word to {name}.",
+  "forgot_toast": "You gave {name} your word and let it lie.",
+  "said_yes": [
+   "Good. I'll hold you to it.",
+   "Thank you. I didn't like to ask.",
+   "I'll remember you said that.",
+   "That's a weight off me."
+  ],
+  "said_no": [
+   "Fair enough. Better a plain no.",
+   "No harm. I only asked.",
+   "As you say. I'll not bring it up again.",
+   "Well, you're honest about it."
+  ],
+  "said_kept": [
+   "You did it. I wasn't sure you would.",
+   "You kept your word. That counts with me.",
+   "There. I knew I'd asked the right person.",
+   "I'll not forget that you did that."
+  ],
+  "said_forgot": [
+   "You said you would. Never mind.",
+   "I waited, you know. I won't ask twice.",
+   "So that was only talk.",
+   "I'd rather you'd said no."
+  ],
+  "said_dropped": [
+   "Forget what I asked. It'll keep.",
+   "Never mind that thing I wanted.",
+   "You've other things on your mind. Leave it.",
+   "It doesn't matter now."
+  ]
+ },
+ "grudge": {
+  "wrong_delta": -5,
+  "wrongs": 3,
+  "shows_at": -20,
+  "warn_h": 8,
+  "share": 4,
+  "take_max": 60,
+  "mend_cost": 20,
+  "mend_approval": 6,
+  "talk_approval": 8,
+  "talk_again_days": 10,
+  "meet_after_days": 2,
+  "back_share": 2,
+  "watch": {
+   "honest": 50,
+   "loyal": 60
+  },
+  "purse": {
+   "greedy": 40,
+   "loyal": 20
+  },
+  "fact": "Between you",
+  "fact_1": "They answer short, and look elsewhere",
+  "fact_2_purse": "They keep their pack tied, and watch your purse",
+  "fact_2_watch": "They pray long, and walk by the watch house",
+  "row_talk": "Have it out with {first}",
+  "row_talk_shut": "You have said you were sorry already. They want to see it.",
+  "row_gift": "Give {first} {cost}, and mean it",
+  "row_gift_shut": "Your purse does not hold {cost}.",
+  "sign_1": {
+   "purse": [
+    "I've stopped counting what I'm owed. That's not a good sign.",
+    "Funny. I used to like walking next to you.",
+    "You don't listen, do you? No. I didn't think so.",
+    "Mind how far you push me, captain. I'm not the sticking sort."
+   ],
+   "watch": [
+    "I have seen things beside you that I should have spoken of. I still might.",
+    "I don't sleep. I keep hearing what we did.",
+    "There is a watch house in every town. I find I look at the door.",
+    "I was taught to tell the truth. You make that hard."
+   ]
+  },
+  "sign_1_toast": "{name} is turning against you. Have it out, make it good, or part ways.",
+  "hint": {
+   "purse": [
+    "Watch {other}. That pack is tied for a journey, and nobody told me of one.",
+    "{other} asked me last night how heavy your purse was. I said I hadn't looked.",
+    "I'd sleep with your purse under you while {other} is in this mood.",
+    "{other} has stopped sharing the pot. Folk do that before they go."
+   ],
+   "watch": [
+    "{other} stood outside the watch house this morning. A long while.",
+    "{other} asked me whether I'd swear to what I saw. I didn't like the question.",
+    "Speak with {other}. There's something half said there, and it has your name in it.",
+    "{other} won't eat with us. That's a conscience, that is."
+   ]
+  },
+  "alone": {
+   "purse": [
+    "My pack's tied. I just like it tied.",
+    "How much have you got on you, anyway? No reason.",
+    "I'm a light sleeper. You aren't.",
+    "Nice town, this. A person could leave it in any direction."
+   ],
+   "watch": [
+    "If someone asked me what I saw, I would have to say.",
+    "I passed the watch house today. The captain nodded to me.",
+    "I mean to do right by somebody soon. I'd rather it was by you.",
+    "Tell me why I shouldn't tell them. I am asking you."
+   ]
+  },
+  "sign_2_toast": "{name} has made up their mind, or nearly. It could still be mended today.",
+  "said_talk": [
+   "Well. You said it to my face. That's something.",
+   "All right. I'll put it down. Don't make me pick it up again.",
+   "I needed to hear that. We'll see.",
+   "You could have said so weeks ago. All right."
+  ],
+  "said_gift": [
+   "I'm not for sale. But I see what you mean by it.",
+   "Hm. That says it better than you would.",
+   "That will do. For now that will do.",
+   "You didn't have to. I think that's why it helps."
+  ],
+  "mended_toast": "It is mended between you and {name}, for now.",
+  "purse_toast": "In the night {name} took {coin} from your purse and went. The pack was tied and the fire was cold.",
+  "bare_toast": "In the night {name} went. There was nothing in your purse worth taking.",
+  "watch_toast": "In the night {name} went to the captain of the watch and told what they saw: {what}. It was true. The watch asks {fine}.",
+  "journal": "{name} turned on you",
+  "told_note": "{name} is seen in the old place again. You could speak with them.",
+  "met": {
+   "purse": [
+    "Oh. You. I'd hoped you'd be longer about it.",
+    "Before you start: you had it coming.",
+    "Captain. You're looking lighter.",
+    "Go on, then. Say it."
+   ],
+   "watch": [
+    "I told them the truth. I won't be sorry for it.",
+    "You can be angry. I'd do it again.",
+    "I slept, that night. The first time in a week.",
+    "I said nothing that wasn't so."
+   ]
+  },
+  "met_row_back": "Ask for your coppers back",
+  "met_row_forgive": "Let it lie between you",
+  "met_back": [
+   "Here. Half. The rest is drunk, and it was good.",
+   "That's what's left. Don't count it in front of me.",
+   "Take it. I was only cross, in the end.",
+   "Half is more than most would give you."
+  ],
+  "met_back_toast": "{name} hands back {coin}.",
+  "met_forgive": [
+   "You're a strange one. All right.",
+   "Then I'll say it too: I'm sorry it came to that.",
+   "Clean slate? I'll not waste it.",
+   "I didn't expect that. Thank you."
+  ],
+  "met_forgive_toast": "You let it lie. {name} could be asked along again."
+ },
+ "voices": {
+  "res_guard": {
+   "joined": [
+    "No bell to answer for a few days. Feels like stealing.",
+    "I'll walk at the back. That's where trouble comes from.",
+    "If we meet the watch, let me do the talking.",
+    "New ground under my boots. About time."
+   ],
+   "good": [
+    "That's the sort of thing we never have time for on the walls.",
+    "I'll put in a word about that when I'm home.",
+    "Good. That saves somebody a bad night.",
+    "If more did that, I'd be out of work."
+   ],
+   "cruel": [
+    "I should write that down. I won't. But I should.",
+    "I've put men in the lock-up for that.",
+    "Don't do that in front of me. I mean it.",
+    "I'm on leave, not blind."
+   ],
+   "camp": [
+    "Two hours each. I've divided nights all my life.",
+    "No lantern, no whistle, no stairs. I could get used to this.",
+    "If you hear me shout, it's habit.",
+    "I've guarded worse places than this bush."
+   ],
+   "rain": [
+    "Rain on the walls, rain out here. At least here I chose it.",
+    "The spear will want oiling after this.",
+    "My cloak's the town's. Let it get wet.",
+    "Nobody robs anybody in this. I've checked."
+   ],
+   "night": [
+    "This is my hour. Walk where I walk.",
+    "I know that quiet. It's an honest one.",
+    "In town I'd be trying doors about now.",
+    "Keep off the skyline."
+   ],
+   "fight": [
+    "Anyone down? Speak up.",
+    "That's how we drill it. More or less.",
+    "I'd have rung for help. Then I remembered.",
+    "Still got my teeth. Good."
+   ],
+   "road": [
+    "I keep looking for a gate to check.",
+    "The captain said mind yourself. I said I'd mind you.",
+    "You see a town better from outside.",
+    "Quiet road. I like it and I don't trust it.",
+    {
+     "t": "You'd have made a fair watchman, you know.",
+     "tags": [
+      "warm"
+     ]
+    },
+    {
+     "t": "I'm thinking about that lock-up again. And who belongs in it.",
+     "tags": [
+      "strained"
+     ]
+    }
+   ]
+  },
+  "res_trader": {
+   "joined": [
+    "If we pass anything going cheap, we stop.",
+    "I've not been this far from a scale in years.",
+    "I packed a needle, a knife and a cheese. What did you bring?",
+    "Lead on. I'll see what the road sells."
+   ],
+   "good": [
+    "That's worth more than it cost you. It always is.",
+    "Folk buy from people like that.",
+    "That'll be round the market by evening. In a good way.",
+    "I'd put that on the credit side."
+   ],
+   "cruel": [
+    "That'll be round the market by evening too.",
+    "Bad for trade. Bad for sleep, and all.",
+    "I know what that costs the other side of the counter.",
+    "You'll pay for that. Not in coin, maybe."
+   ],
+   "camp": [
+    "No shutters to put up. My hands don't know what to do.",
+    "Sit. I'll make something of what's in the pot.",
+    "I could sell this view, if I could fold it.",
+    "I'll reckon up the day. In my head. Go to sleep."
+   ],
+   "rain": [
+    "Wool drinks this up. Keep the packs under you.",
+    "Nobody buys in the rain. Nobody sells either.",
+    "There goes the good of this hem.",
+    "I should have bought that oilcloth when it was going."
+   ],
+   "night": [
+    "I'm generally counting the till about now.",
+    "Every shadow looks like a thief. That's the trade, I suppose.",
+    "Walk nearer. I like to hear somebody.",
+    "It's dearer, being out at night. In nerves."
+   ],
+   "fight": [
+    "Is that my blood or theirs? Theirs. Good.",
+    "I've haggled harder than that. Just.",
+    "Look them over before we go. Waste not.",
+    "I would like to sit down now, please."
+   ],
+   "road": [
+    "You can tell a town by its carts. Look at the wheels.",
+    "I'd set a stall just there, by the bend.",
+    "What do they pay for salt out here, I wonder?",
+    "My feet have been better treated.",
+    {
+     "t": "You're the best bargain I've made this year.",
+     "tags": [
+      "warm"
+     ]
+    },
+    {
+     "t": "I'm starting to think I came too cheap.",
+     "tags": [
+      "strained"
+     ]
+    }
+   ]
+  },
+  "res_hand": {
+   "joined": [
+    "Give me that pack. No, the heavy one.",
+    "I've told them I'll be back. Don't make a liar of me.",
+    "I walk slow and I don't stop. You'll see.",
+    "Right you are. Which end do I lift?"
+   ],
+   "good": [
+    "That was a kind thing. I'll tell them at home.",
+    "My mother would have liked you for that.",
+    "Good. I like working for good folk.",
+    "You did that and nobody asked you to."
+   ],
+   "cruel": [
+    "I don't hold with that. I'm only saying it once.",
+    "That's somebody's bread you're trampling.",
+    "I wish I'd been looking the other way.",
+    "I carry a lot. I don't want to carry that."
+   ],
+   "camp": [
+    "I'll fetch the wood. You sit.",
+    "I sleep like a sack. Kick me if you need me.",
+    "There's always room at a fire for bread.",
+    "My back says goodnight."
+   ],
+   "rain": [
+    "It's only water. It's carrying water that's hard.",
+    "Put the dry things in the middle. I'll walk outside.",
+    "Ruts will be deep after this.",
+    "I've been wetter and paid less."
+   ],
+   "night": [
+    "I'm up before the birds, not after them.",
+    "I can't see my own feet, and they're not small.",
+    "Is that an owl? Tell me it's an owl.",
+    "Bed's a good invention."
+   ],
+   "fight": [
+    "I don't like that. I'll do it, but I don't like it.",
+    "I hit him with the end. Is that right?",
+    "Everybody standing? I can carry one.",
+    "My hands are shaking. They'll stop."
+   ],
+   "road": [
+    "That's a good road. Somebody looked after that.",
+    "I hum when I walk. Tell me if it's too much.",
+    "Give me your bundle, you're all on one side.",
+    "They'll be wondering if I've got my scarf on.",
+    {
+     "t": "I'd carry for you a good way further than we said.",
+     "tags": [
+      "warm"
+     ]
+    },
+    {
+     "t": "It's heavier every day, this. I don't mean the pack.",
+     "tags": [
+      "strained"
+     ]
+    }
+   ]
+  }
+ },
+ "barks": {
+  "loyal": [
+   "I'd stay for nothing now.",
+   "You've a friend in me, for good.",
+   "Wherever you're bound, I'm bound.",
+   "I'll speak up for you in any company."
+  ],
+  "strained": [
+   "I said I'd come. I didn't say I'd put up with this.",
+   "I think about home a good deal lately.",
+   "I don't like who I am beside you.",
+   "I keep looking back down the road."
+  ],
+  "broken": [
+   "That's enough. I know my way home.",
+   "I'm going home. Don't come by.",
+   "You're not who I thought. Good day.",
+   "No more. My own bed and my own conscience."
+  ],
+  "approve": [
+   "That was well done.",
+   "I'm glad I came for that.",
+   "Good for you.",
+   "Now that I like."
+  ],
+  "disapprove": [
+   "I didn't come for that.",
+   "I don't like it.",
+   "They'd be ashamed of me at home.",
+   "You shouldn't have."
+  ]
+ }
+}

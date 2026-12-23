@@ -266,6 +266,7 @@ static func _spare(lv: Node) -> Array:
 	var land := lv.get_node_or_null(^"ValleyLand") as ValleyLand
 	if land != null:
 		out.append(land.order_giver(slot))
+	out.append_array((lives(lv).get("away", {}) as Dictionary).keys())      # whoever walks with a player (ValleyFriends)
 	return out.filter(func(k: String) -> bool: return k != "")
 
 

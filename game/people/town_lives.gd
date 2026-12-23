@@ -585,7 +585,7 @@ static func _stand_in(st: Dictionary, key: String) -> String:
 	if key == "":
 		return ""
 	for k: Variant in (cfg()["stand_in"] as Dictionary)["keys"]:
-		if String(k) != key and not (st["empty"] as Dictionary).has(String(k)):
+		if String(k) != key and not (st["empty"] as Dictionary).has(String(k)) and not (st.get("away", {}) as Dictionary).has(String(k)):
 			return String(k)
 	return ""
 
@@ -696,6 +696,9 @@ static func plan(st: Dictionary, key: String, day: int, minute: int) -> Dictiona
 		return {}
 	if (st["empty"] as Dictionary).has(key):
 		return {"zone": "homes", "activity": "asleep", "source": "lives:empty"}
+	var gone: Dictionary = st.get("away", {})          # out on the road with a player (ValleyFriends); somebody may mind the post
+	if gone.has(key):
+		return {"zone": "homes", "activity": "asleep", "source": "lives:away"}
 	for f: Dictionary in st["funerals"]:
 		if int(f["day"]) == day and key in (f["with"] as Array) \
 				and AiData.in_window(minute, AiData.parse_hm(String(rule("gather"))), AiData.parse_hm(String(_pair("burial")[1]))):
@@ -709,6 +712,9 @@ static func plan(st: Dictionary, key: String, day: int, minute: int) -> Dictiona
 			return {"zone": "homes", "activity": "seated_home_door" if out else "asleep", "source": "lives:child"}
 		if String(b["minds"]) == key:
 			return {"as": String(b["key"])}
+	for k: String in gone:
+		if String((gone[k] as Dictionary).get("minds", "")) == key:
+			return {"as": k}
 	return {}
 
 

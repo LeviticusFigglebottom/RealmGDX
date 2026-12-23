@@ -3325,6 +3325,31 @@
    ]
   },
   {
+   "id": "progression.companion_friends",
+   "match": "progression/companion_friends.json",
+   "collections": [
+    {
+     "path": "people",
+     "kind": "map",
+     "required": [
+      "group",
+      "weapon"
+     ]
+    },
+    {
+     "path": "wishes",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "poles",
+      "deeds",
+      "ask"
+     ]
+    }
+   ]
+  },
+  {
    "id": "progression.companion_life",
    "match": "progression/companion_life.json",
    "collections": [

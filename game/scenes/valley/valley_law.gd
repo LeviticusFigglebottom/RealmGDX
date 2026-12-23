@@ -541,6 +541,33 @@ func fine_for(ev: int) -> int:
 	return clampi(int(deeds().dialogue.call(&"arrest_fine", ev)), FINE_MIN_CP, FINE_MAX_CP)
 
 
+## Cloud X friends: `teller` (a Person), who was there, goes to the captain of the watch and says who did crime `ev`. What
+## nobody had a name for has one now; it goes on the sheet like any other and the captain has it from an eyewitness.
+## Returns the bounty added, -1 when it is answered, posted already or no crime.
+func inform(slot: int, ev: int, teller: int) -> int:
+	var s: Object = store()
+	if s == null or not s.events.has(ev) or is_answered(slot, ev) or not PeopleSim._is_crime_event(s.events[ev], s):
+		return -1
+	var pid := int(deeds().call(&"person_of", slot))
+	var e: Dictionary = s.events[ev]
+	var actors: Array = e.actors
+	if not actors.any(func(a: Array) -> bool: return int(a[0]) == pid and int(a[1]) == E.R_AGENT):
+		actors.push_front([pid, E.R_AGENT])
+		e.actors = actors.slice(0, 4)
+	e.flags = (int(e.flags) & ~E.E_SECRET) | E.E_WITNESSED | E.E_PLAYER_INVOLVED
+	s._touch("events", ev)
+	s.add_info(teller, ev, 0, 230, 0, 0, 230)
+	for rec: Dictionary in (deeds().get(&"log") as Array):
+		if int(rec.get("event", 0)) == ev:
+			rec["identified"] = true
+			rec["identified_by"] = [teller]
+	var added := post_bounty(slot, ev)
+	if not _hue.has(slot):
+		_hue[slot] = []
+	(_hue[slot] as Array).append({"guard": ValleyDeeds.WATCH_CAPTAIN_KEY, "ev": ev, "teller": teller})
+	return added
+
+
 ## The most the slot can be wanted for: BOUNTY_CAP_CP for its petty crimes, and its open fires on top.
 func cap_of(slot: int) -> int:
 	return BOUNTY_CAP_CP + mini(_fires_cp(open_charges(slot)), GRANARY_MAX_CP)
