@@ -145,6 +145,9 @@ func businesses(lv: Node) -> Array:
 	var out: Array = []
 	for t: Dictionary in towns(lv):
 		out.append_array(t["businesses"] as Array)
+	var vis: Object = handlers.get("visitors", null)
+	if vis != null:                          # market day: the traders from away, on the cross
+		out.append_array(vis.call(&"today", self, lv) as Array)
 	return out
 
 

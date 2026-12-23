@@ -3687,6 +3687,32 @@
    ]
   },
   {
+   "id": "themes.towns.visitors",
+   "match": "themes/*/towns/visitors/*.json",
+   "collections": [
+    {
+     "path": "stock",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "words",
+      "price",
+      "qty"
+     ]
+    },
+    {
+     "path": "acts",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "label"
+     ]
+    }
+   ]
+  },
+  {
    "id": "themes.towns.own",
    "match": "themes/*/towns/own.json",
    "collections": []

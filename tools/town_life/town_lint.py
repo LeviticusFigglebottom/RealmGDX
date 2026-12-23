@@ -17,6 +17,8 @@ Checks the theme's `towns/town_life.json` and every `towns/kinds/<id>.json` it n
     C11 coverage: fewer working kinds than `--min-kinds` (default 0; the lane's gate asks 30)
     C12 a kind's host type is not a structure type in data/structures/_index.json
     C14 an act that says its length in words ("an hour's carrying") without `minutes` or `from_hour`/`until_hour`, or with bad ones
+    V01-V03 the traders of market day (visitors/<id>.json, a kind's shape): one file each and enough of them; no name of a
+        kind of house; nothing on their shelves that a house sells
     C15 a fun act that can be done all day and pays on average (with a friend's best odds)
     C13 a `law` effect names no deed kind (PeopleEnums.DEED_KINDS), or a `standing` effect names neither a deed kind
         nor a FactionLedger.DEED_ALIASES key
@@ -128,6 +130,29 @@ def load(root: Path) -> tuple[dict, dict]:
         if p.exists():
             kinds[kid] = json.loads(p.read_text(encoding="utf-8"))
     return top, kinds
+
+
+def load_visitors(root: Path, top: dict) -> dict:
+    """The traders who come on market day (visitors/<id>.json): a kind's shape, but no house of theirs."""
+    return {v: json.loads((root / "visitors" / f"{v}.json").read_text(encoding="utf-8")) for v in top.get("visitors", {}).get("order", [])
+            if (root / "visitors" / f"{v}.json").exists()}
+
+
+def validate_visitors(top: dict, kinds: dict, visitors: dict) -> list[str]:
+    cfg = top.get("visitors", {})
+    if not cfg:
+        return []
+    out = validate(dict(top, kinds_order=list(visitors)), visitors)
+    if len(visitors) != len(cfg.get("order", [])) or len(visitors) < cfg.get("per_market", 3):
+        out.append(f"V01 visitors: {len(visitors)} files for {len(cfg.get('order', []))} in the order, {cfg.get('per_market')} a market")
+    sold = {str(r.get(x)) for k in kinds.values() for r in k.get("stock", []) for x in ("id", "words")}
+    for vid, v in visitors.items():
+        if vid in kinds:
+            out.append(f"V02 {vid}: a visitor and a kind of house by one name")
+        for r in v.get("stock", []):
+            if str(r.get("id")) in sold or str(r.get("words")) in sold:
+                out.append(f"V03 {vid}: {r.get('id')} is sold in the town's own houses too")
+    return out
 
 
 def _check_effects(kid: str, aid: str, lst) -> list[str]:
@@ -378,6 +403,8 @@ def main(argv=None) -> int:
             print(f"C01 {p.stem}: a kind file not named in kinds_order")
             return 1
     found = validate(top, kinds, args.min_kinds, structure_types(), files) + check_deeds(kinds, deed_names())
+    visitors = load_visitors(root, top)
+    found += validate_visitors(top, kinds, visitors) + check_deeds(visitors, deed_names())
     mp = root / "matters.json"
     if mp.exists():
         found += validate_matters(json.loads(mp.read_text(encoding="utf-8")), top, kinds)
