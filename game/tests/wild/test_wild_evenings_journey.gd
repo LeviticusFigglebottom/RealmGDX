@@ -174,13 +174,15 @@ func _speak() -> PackedStringArray:
 	var e := _live()
 	var at: Vector3 = e["pos"]
 	var want := WildEncounterDirector.fill(String(D.doc()["kinds"][String(e["kind"])]["texts"]["prompt"]), e["vars"])
+	p.look_at(at)                      # after F9 he stands where he stood when he spoke with them: no need to walk round
+	await p.frames(4)
 	for k in 14:
+		if p.hud_prompt() == want:
+			break
 		var ang := float(k) * TAU / 8.0
 		await p.go(at + Vector3(cos(ang), 0.0, sin(ang)) * (1.6 if k < 8 else 3.6), 0.8, false)
 		p.look_at(at)
 		await p.frames(6)
-		if p.hud_prompt() == want:
-			break
 	await p.key("E")
 	await p.frames(6)
 	return p.card_ids()
