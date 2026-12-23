@@ -18,7 +18,7 @@ Numbers: `data/magic/walked.json` `journey`.
 
 ## Proof
 
-`test_sk_magic_knobs.gd` (the rules, by a journey's own road, no valley) and `test_sk_magic_knobs_live.gd` (the cards, by keys). 6 of 6 without the valley, and each of the five rules taken out (`SK_KNOB_FAULT=<row>`) fails its own check and no other; the live one 4 of 4 (planted: PLANT)
+`test_sk_magic_knobs.gd` (the rules, by a journey's own road, no valley) and `test_sk_magic_knobs_live.gd` (the cards, by keys). 6 of 6 without the valley, and each of the five rules taken out (`SK_KNOB_FAULT=<row>`) fails its own check and no other; the live one 4 of 4 (planted `SK_KNOB_FAULT=1`: KL1, KL2 and KL3 fail)
 
 ## Not proved
 

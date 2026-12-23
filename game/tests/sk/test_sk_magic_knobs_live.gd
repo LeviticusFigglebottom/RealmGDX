@@ -6,7 +6,7 @@ extends SceneTree
 ##   KL2  the teacher's card has the row instead, and the spell written there is in the book, for ink and half an hour
 ##   KL3  "no magic about": the table teaches nothing and names nobody, and the teacher's talk has no lesson
 ##   KL4  back at the usual rules the table writes again
-## Planted: SK_KNOB_FAULT=1 leaves the rules unset: KL1 and KL3 fail.
+## Planted: SK_KNOB_FAULT=1 leaves the rules unset: KL1 to KL3 fail.
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_magic_knobs_live.gd
 
 const J := preload("res://tests/sk/sk_magic_journey.gd")
