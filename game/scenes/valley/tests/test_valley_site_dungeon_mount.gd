@@ -58,6 +58,18 @@ func _run() -> void:
 	quit(0 if fails == 0 else 1)
 
 
+## The level's own foes come for whoever stands there while a row is tried, and a hero who falls is carried out of it: they are held.
+var _in_peace: LivingValley = null
+
+
+func _peace() -> void:
+	if not is_instance_valid(_in_peace) or _in_peace.player_actor == null:
+		return
+	var foes := _in_peace._dungeon_foes()
+	for rec: Dictionary in foes.occupants if foes != null else []:
+		rec.hold_t = 1e9
+
+
 func _frames(n: int) -> void:
 	for _i in n:
 		await physics_frame
@@ -108,6 +120,8 @@ func _region_on() -> void:
 	print("--- region on, seed 1")
 	OS.set_environment("REALM_REGION", "1")
 	var lv := await _boot("on")
+	_in_peace = lv
+	physics_frame.connect(_peace)
 	var vw: ValleyWorld = lv.world
 	_ok(vw != null and vw.region != null, "SM1 the valley is up with the region on")
 	if vw == null or vw.region == null:
@@ -434,10 +448,7 @@ func _region_on() -> void:
 		"SM7 slot 0 is still the Hollowbone Barrow (same root and built dict, no site meta)")
 
 	# SM8: orphans
-	# (The level's own foes come for him while the rows above are tried: for these two they are held, and he stands whole.)
 	var foes2 := lv._dungeon_foes()
-	for r2: Dictionary in foes2.occupants if foes2 != null else []:
-		r2.hold_t = 1e9
 	lv.player_actor.get_up(1.0)
 	lv._downed_t = -1.0
 	lv.player_actor._down()
@@ -445,7 +456,7 @@ func _region_on() -> void:
 	var lies := lv.player_actor.is_down()
 	lv.action_context_interact()
 	await _frames(3)
-	_ok(foes2 != null and lies and lv._in_dungeon and lv.hud.prompt_text() == "", "SM2 while he lies there the key does nothing, and the HUD shows no words (down %s, words '%s')" % [lies, lv.hud.prompt_text()])
+	_ok(foes2 != null and lies and lv._in_dungeon and lv.hud.prompt_text() == "", "SM2 while he lies there the key does nothing, and the HUD shows no words (down %s, in the dungeon %s, foes %s, words '%s')" % [lies, lv._in_dungeon, foes2 != null, lv.hud.prompt_text()])
 	lv.player_actor.get_up(1.0)
 	lv._downed_t = -1.0
 	await _frames(3)
