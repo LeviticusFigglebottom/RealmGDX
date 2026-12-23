@@ -16,6 +16,8 @@ Checks the theme's `towns/town_life.json` and every `towns/kinds/<id>.json` it n
     C10 fewer than two fun acts
     C11 coverage: fewer working kinds than `--min-kinds` (default 0; the lane's gate asks 30)
     C12 a kind's host type is not a structure type in data/structures/_index.json
+    C14 an act that says its length in words ("an hour's carrying") without `minutes` or `from_hour`/`until_hour`, or with bad ones
+    C15 a fun act that can be done all day and pays on average (with a friend's best odds)
     C13 a `law` effect names no deed kind (PeopleEnums.DEED_KINDS), or a `standing` effect names neither a deed kind
         nor a FactionLedger.DEED_ALIASES key
 
@@ -163,6 +165,32 @@ def _check_act(kid: str, a) -> list[str]:
     return out
 
 
+# An act that says how long it lasts in words must say it in minutes too (QA AUDIT_4: "an hour's carrying" took none).
+TIME_WORDS = re.compile(r"\b(hours?|minutes|morning|afternoon|noon rush|night (?:watch|shift|vigil)|(?:for|a) day's? (?:drill|hauling|labour|task)|till dawn|by dawn|midnight|dark hours)\b", re.I)
+
+
+def _check_time(kid: str, a: dict, repeats: bool) -> list[str]:
+    out, aid = [], a.get("id", "?")
+    sleeps = '"sleep"' in json.dumps(a)
+    has = "minutes" in a or "until_hour" in a
+    if "minutes" in a and not (isinstance(a["minutes"], int) and 0 <= a["minutes"] <= 720):
+        out.append(f"C14 {kid}: act {aid} minutes {a['minutes']} are not 0..720")
+    if ("from_hour" in a) != ("until_hour" in a) or any(h in a and not (isinstance(a[h], int) and 0 <= a[h] <= 23) for h in ("from_hour", "until_hour")):
+        out.append(f"C14 {kid}: act {aid} needs from_hour and until_hour, each 0..23")
+    m = TIME_WORDS.search(f"{a.get('label', '')} {a.get('hint', '')}")
+    if m and not has and not sleeps and not a.get("handler"):
+        out.append(f"C14 {kid}: act {aid} says '{m.group(0)}' and names no minutes")
+    c = a.get("chance")
+    if repeats and isinstance(c, dict) and not a.get("handler"):
+        # best odds: a friend of the house (100) at a busy hour
+        p = min(0.95, float(c.get("p", 0.5)) + 100 * c.get("friend_bp", 0) / 1e4 + max(0, c.get("busy_bp", 0)) / 1e4)
+        worth = lambda lst: sum(e["coin"] for e in lst if isinstance(e, dict) and "coin" in e)  # noqa: E731
+        ev = worth(a.get("effects", [])) - a.get("cost", 0) + p * worth(c.get("win", [])) + (1 - p) * worth(c.get("lose", []))
+        if ev > 0:
+            out.append(f"C15 {kid}: act {aid} can be done all day and pays {ev:+.2f} a time: once_per_day, or longer odds")
+    return out
+
+
 def _check_stock(kid: str, r) -> list[str]:
     if not isinstance(r, dict):
         return [f"C03 {kid}: a stock row is not an object"]
@@ -223,6 +251,8 @@ def validate(top: dict, kinds: dict, min_kinds: int = 0, types: set[str] | None 
         all_acts = list(acts) + [k[r] for r in ("thief", "lord", "friend") if isinstance(k.get(r), dict)]
         for a in all_acts:
             out += _check_act(kid, a)
+            if isinstance(a, dict):
+                out += _check_time(kid, a, a in acts and not a.get("once_per_day"))
             for c in (a.get("crises", []) if isinstance(a, dict) and isinstance(a.get("crises"), list) else []):
                 if c not in crises:
                     out.append(f"C09 {kid}: act {a.get('id')} crisis {c} not in crisis_order")

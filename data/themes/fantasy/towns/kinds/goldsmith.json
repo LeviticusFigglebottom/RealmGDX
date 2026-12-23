@@ -129,7 +129,7 @@
    "hint": "Five rings on black cloth. One of them is worth the other four, and the shop.",
    "cost": 4,
    "chance": {
-    "p": 0.33,
+    "p": 0.28,
     "win": [
      {
       "coin": 13
@@ -144,7 +144,7 @@
    }
   },
   {
-   "id": "sweep_shop",
+   "id": "sweep_shop", "minutes": 30,
    "label": "Sweep the shop, and turn out your pockets after",
    "hint": "What is in the dustpan is worth more than the broom, you, and the lane.",
    "once_per_day": true,
@@ -169,7 +169,7 @@
    }
   },
   {
-   "id": "set_stone",
+   "id": "set_stone", "minutes": 45,
    "label": "Set a stone under the glass",
    "hint": "It is the size of a flea. It has six edges, and it would like to be anywhere else.",
    "once_per_day": true,

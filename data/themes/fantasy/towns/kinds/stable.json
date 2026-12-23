@@ -53,7 +53,7 @@
     "lose_text": "The grey stops to eat a hedge. The chestnut wins. Everyone else knew it would."}
   },
   {
-   "id": "ride_the_unbroken",
+   "id": "ride_the_unbroken", "minutes": 15,
    "label": "Try to sit the unbroken colt",
    "hint": "Nobody's stayed on Thunder for a count of ten. Do it and the stablemaster gives you a week's feed free and your name on the beam.",
    "once_per_day": true,
@@ -64,7 +64,7 @@
     "lose_text": "You fly over the rail and land in the muck heap. The colt looks pleased with himself."}
   },
   {
-   "id": "muck_out",
+   "id": "muck_out", "minutes": 60,
    "label": "Muck out the stalls for an hour",
    "hint": "Honest, smelly work. A few coppers, and your own beast fed free.",
    "once_per_day": true,

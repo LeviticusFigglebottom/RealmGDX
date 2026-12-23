@@ -121,7 +121,7 @@
  ],
  "acts": [
   {
-   "id": "rake_pans",
+   "id": "rake_pans", "minutes": 60,
    "label": "Rake the pans",
    "hint": "Long strokes, never touching the bottom. It looks easy from the wall.",
    "once_per_day": true,
@@ -157,7 +157,7 @@
    "hint": "Is it ready? A salter knows by the tongue. So could you, once.",
    "cost": 2,
    "chance": {
-    "p": 0.4,
+    "p": 0.26,
     "win": [
      {
       "coin": 7
@@ -176,7 +176,7 @@
    }
   },
   {
-   "id": "salt_ring",
+   "id": "salt_ring", "minutes": 20,
    "label": "Walk the salt ring for luck",
    "hint": "Three times round the oldest pan, the way the sun goes. Fishers do it before the winter boats.",
    "cost": 1,

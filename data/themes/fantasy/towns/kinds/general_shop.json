@@ -34,7 +34,7 @@
  "till": [120, 260, 520, 900],
  "acts": [
   {
-   "id": "haggle",
+   "id": "haggle", "minutes": 10,
    "label": "Haggle over the price of salt",
    "hint": "A game of nerve: win and the keeper knocks a tenth off all day; push too hard and they cool.",
    "once_per_day": true,
@@ -45,7 +45,7 @@
     "lose_text": "\"That's my price.\" The keeper turns to the next customer."}
   },
   {
-   "id": "gossip",
+   "id": "gossip", "minutes": 20,
    "label": "Lean on the counter and listen",
    "hint": "The shop hears everything that comes up the road.",
    "once_per_day": true,
@@ -53,7 +53,7 @@
    "text": "The keeper lowers their voice."
   },
   {
-   "id": "odd_job",
+   "id": "odd_job", "minutes": 60,
    "label": "Ask for an odd job (an hour's carrying)",
    "hint": "Sweep, carry, stack. A few coppers and a better name.",
    "once_per_day": true,

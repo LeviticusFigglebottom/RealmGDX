@@ -126,7 +126,7 @@
  ],
  "acts": [
   {
-   "id": "watch_clamp",
+   "id": "watch_clamp", "from_hour": 18, "until_hour": 6,
    "label": "Watch the clamp through the dark hours",
    "hint": "If it breathes, stop the hole with turf. If it roars, run.",
    "once_per_day": true,
@@ -187,7 +187,7 @@
    }
   },
   {
-   "id": "smoke_tales",
+   "id": "smoke_tales", "minutes": 60,
    "label": "Sit by the vent and hear the wood talk",
    "hint": "Nobody knows the forest roads better than somebody who never leaves one spot on them.",
    "once_per_day": true,
@@ -253,7 +253,7 @@
   "once_per_day": true
  },
  "friend": {
-  "id": "warm_bed",
+  "id": "warm_bed", "from_hour": 18, "until_hour": 6,
   "label": "Ask to sleep by the warm side",
   "hint": "No softer ground in the wood, and none so well watched.",
   "effects": [

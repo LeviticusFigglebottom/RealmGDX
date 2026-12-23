@@ -41,7 +41,7 @@
  "till": [40, 120, 300, 700],
  "acts": [
   {
-   "id": "pray",
+   "id": "pray", "minutes": 30,
    "label": "Kneel and pray (leave 3 copper in the box)",
    "hint": "A quiet half hour. The gods' favour lasts the day.",
    "cost": 3,
@@ -62,7 +62,7 @@
     "lose_text": "Dark, dark and cracked. The priest sketches a sign over you and says nothing at all."}
   },
   {
-   "id": "ring_bell",
+   "id": "ring_bell", "minutes": 15,
    "label": "Ask to ring the great bell at the hour",
    "hint": "The bellringer lets a strong arm try. Ring it true and the whole town hears your name; miss the beat and you are the joke of the tavern.",
    "once_per_day": true,
@@ -73,7 +73,7 @@
     "lose_text": "The bell clanks, stops, clanks twice. Somewhere below a dog starts howling and someone laughs."}
   },
   {
-   "id": "vigil",
+   "id": "vigil", "from_hour": 18, "until_hour": 2,
    "label": "Keep the night vigil",
    "hint": "From dusk to the small hours by the vigil lamp. Tiring, but the dead remember who sat with them.",
    "once_per_day": true,
@@ -82,7 +82,7 @@
    "text": "The vigil keeper hands you a lamp and a stool. The candles gutter, the names are read, and the night passes."
   },
   {
-   "id": "alms",
+   "id": "alms", "minutes": 5,
    "label": "Give alms for the poor (10 copper)",
    "hint": "The priest's box feeds the bread line. The town remembers a generous hand.",
    "cost": 10,
@@ -112,7 +112,7 @@
   "text": "The priest writes your house's name in the great book and the choir sings it at vespers."
  },
  "friend": {
-  "id": "sanctuary",
+  "id": "sanctuary", "minutes": 60,
   "label": "Ask the priest for a cot in the dormitory",
   "hint": "Only for friends of the house: a bed, a bowl, a blessing, no coin asked.",
   "min_friend": 50,

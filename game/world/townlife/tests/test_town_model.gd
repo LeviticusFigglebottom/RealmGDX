@@ -179,6 +179,27 @@ func _run() -> void:
 		held += int(TownModel.may_have(seed, bt, "brewery"))
 		bare += int(TownModel.may_have(seed, bt_no, "brewery"))
 	_gate("TM20", held == 40 and bare == 0, "a brewery the planner raised always has its brewer; planted: the same towns without the house do not (%d, %d of 40)" % [held, bare])
+	# ---- how long an act takes: its own minutes, a night's work until its hour, a bed and a part's page nothing of their own
+	var watch_w := {"id": "w", "from_hour": 18, "until_hour": 6}
+	_gate("TM30", TownModel.minutes_of({"id": "j", "minutes": 60}, 600) == 60 and TownModel.minutes_of(watch_w, 22 * 60) == 480 and TownModel.minutes_of(watch_w, 120) == 240
+		and TownModel.minutes_of({"id": "b", "minutes": 30, "effects": [{"sleep": true}]}, 0) == 0 and TownModel.minutes_of({"id": "p", "handler": "arena"}, 0) == 0
+		and TownModel.minutes_of({"id": "q"}, 0) == int(TownCatalog.top()["act_minutes"]) and int(TownCatalog.top()["act_minutes"]) > 0, "an act takes the time it names; one that names none, the short default")
+	_gate("TM31", TownModel.in_its_hours(watch_w, 18 * 60) and TownModel.in_its_hours(watch_w, 5 * 60 + 59) and not TownModel.in_its_hours(watch_w, 6 * 60) and not TownModel.in_its_hours(watch_w, 12 * 60)
+		and TownModel.in_its_hours({"id": "j"}, 720), "a night's work begins from dusk to dawn only")
+	var gt := {"kind": "guard_tower", "bid": "x", "sid": "x"}
+	var by_day := TownModel.acts_for(gt, {"open": true, "day": 1, "done": {}, "money": 99, "minute": 720}).filter(func(e: Dictionary) -> bool: return String(e["act"]["id"]) == "night_watch")
+	var by_night := TownModel.acts_for(gt, {"open": true, "day": 1, "done": {}, "money": 99, "minute": 1200}).filter(func(e: Dictionary) -> bool: return String(e["act"]["id"]) == "night_watch")
+	_gate("TM32", String(by_day[0]["why"]) == "night" and bool(by_night[0]["enabled"]), "the night watch is not on offer at noon, and is at eight in the evening")
+	_gate("TM33", TownModel.takes_words({"minutes": 60}) == "Takes an hour." and TownModel.takes_words({"minutes": 180}) == "Takes 3 hours." and TownModel.takes_words(watch_w) == "Lasts until 06:00."
+		and TownModel.takes_words({"minutes": 10}) == "", "its button says how long", TownModel.takes_words({"minutes": 45}))
+	var twice: Array = []
+	for kid_l: String in TownCatalog.kind_ids():
+		for a_l: Dictionary in (TownCatalog.kind(kid_l).get("acts", []) as Array):
+			var btn := TownModel.priced(String(a_l["label"]), int(a_l.get("cost", 0)))
+			if int(a_l.get("cost", 0)) > 0 and (not btn.contains(str(int(a_l["cost"]))) or btn.count(" copper)") > 1):
+				twice.append(btn)
+	_gate("TM34", twice.is_empty() and TownModel.priced("Throw", 3) == "Throw (3 copper)" and TownModel.priced("Throw (3 copper a go)", 3) == "Throw (3 copper a go)"
+		and TownModel.priced("Throw (13 at a time)", 3) == "Throw (13 at a time) (3 copper)", "every button says its price, once", str(twice))
 	# ---- no workplace of a generated town stands dark, past the tier's cap too; a second house of a trade is a second business
 	var dk := {"sid": "dk", "entity": 3, "name": "Darkwell", "tier": "village", "wealth": 1, "culture": "", "family": "", "trades": ["grain"], "facts": {},
 		"own_people": true, "buildings": []}

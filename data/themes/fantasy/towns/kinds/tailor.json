@@ -52,7 +52,7 @@
     "lose_text": "\"Isn't that the old steward's coat?\" It is. The sleeve still has his gravy on it."}
   },
   {
-   "id": "needle_race",
+   "id": "needle_race", "minutes": 20,
    "label": "Race the apprentice to hem a cloak (2 copper)",
    "hint": "Thread, needle, go. Win and the apprentice sweeps the floor and you take the pot; lose and you sweep.",
    "cost": 2,
@@ -64,7 +64,7 @@
     "lose_text": "The apprentice ties off while you're still hunting for the needle you dropped. You sweep."}
   },
   {
-   "id": "pattern_book",
+   "id": "pattern_book", "minutes": 20,
    "label": "Leaf through the tailor's pattern book from the capital",
    "hint": "What the rich are wearing this year, and whose orders are in. The tailor knows every secret in a waistband.",
    "once_per_day": true,
@@ -92,7 +92,7 @@
   "text": "Bolts of your colours are cut while you watch. The tailor writes the bill on a long, long scroll."
  },
  "friend": {
-  "id": "turn_coat",
+  "id": "turn_coat", "minutes": 30,
   "label": "Ask the tailor to turn and refit your coat",
   "hint": "For a friend: your old coat taken apart, turned and resewn so it looks new.",
   "min_friend": 50,
