@@ -224,9 +224,11 @@ func _j4_talk() -> void:
 		await _frames(3)
 		await LJ.press(self, v, &"interact")
 		await _frames(3)
-		if talk.is_open():
+		# Whoever opens with business of their own (Marta on the first morning) has no small talk, and the row stands beside it.
+		if talk.is_open() and (talk.last_response.get("menu", []) as Array).any(func(m: Dictionary) -> bool: return String(m.get("id", "")) == "topic:smalltalk"):
 			opened = true
 			break
+		talk.close()
 		await _esc()
 	var ask := String(WeWeatherLife.doc()["ask"])
 	var asked := false
