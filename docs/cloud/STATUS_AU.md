@@ -6,12 +6,13 @@ Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measure
 | Part | Branch | Commit | State | Gates | What the PC must hear or look at |
 | --- | --- | --- | --- | --- | --- |
 | Common ground: SoundFacts, WorldSound, au_kit | `claude/cloud-au-base` | pushed | works in the real valley | test_world_sound 9/0, audio_audit 20, kit 6 | - |
-| 1 What is heard today | `claude/cloud-au-heard` | - | started | - | - |
-| 2 Places | `claude/cloud-au-places` | - | started | - | - |
-| 3 People and events | `claude/cloud-au-people` | - | started | - | - |
-| 4 Music | `claude/cloud-au-music` | - | started | - | - |
+| 1 What is heard today | `claude/cloud-au-heard` | 41f16efa3 | first HEARD.md out, more scenes running | test_heard_gauge 18/0 | - |
+| 2 Places | `claude/cloud-au-places` | 48780db15 | 314 files, 11.4 MB; work going on | test_places_voice 29/0 | sheets to come |
+| 3 People and events; SP's A64 (surface cues 26 of 26) | `claude/cloud-au-people` | f65bc3a03 | done; not heard; weddings, funerals, council, real battles only with made-up inputs | test_people_voice 84/0, sounds 14, audio_audit 21, older suites green, live valley 0 SCRIPT ERROR | `au/sheets/people/`: steps, blows, doors_and_tools, bells_horns_crowds, surfaces_breaking_burning |
+| 4 Music: 32 pieces from one motif, ten peoples, tavern players | `claude/cloud-au-music` | 64caa69c6 | done; not heard; fight, death, feast, council not yet met in the live valley | test_score_voice 79/0, score_in_inn 8/0, music tests 128, m14 235/0 | `au/sheets/music/` 1 to 6; in play: does a cut into a fight click, are the pauses right |
 | 5 Mix: room for speech and danger, limiter, voices, walls; recorder of the mixer's output | `claude/cloud-au-mix` | on claude/one ad69750d3 | first version, runs in the valley | test_mix_desk 24/0 (2.7 us a frame), the four older audio suites 0 failed, level_audit, op_lint, signal_fit, bus and public lint clean | nothing alone: its sheet comes with the other lanes |
 | Moments of the dungeon kinds (inbox 00:50) | `claude/cloud-au-moments` | 4784bbc17 | 13 cues made; not yet played in the game's own moment | level_audit 13/0, audio_audit tests green | `au/sheets/moments.ogg`, 1:27; seconds in `moments.md` |
+| **All of it joined** | `claude/cloud-au-all` | growing | trial join on the way to READY | on the join so far: 13 suites 0 failed, level_audit 1049/0 | to come |
 
 ### To the dungeons lane: how to take the thirteen
 `claude/cloud-au-moments` sits on `claude/one` + the mix lane. LivingValley takes in `game/audio/moment_sounds.json`, so the base names `stone_drop` and `rubble_pull` pick a variant. Made at their true pitch and loudness, so the rows become:
@@ -31,3 +32,4 @@ Nothing yet.
 - 2026-12-23 05:25 UTC: started; brief, plan and inbox read; toolchain building.
 - 05:40 UTC: toolchain built without errors. The older 252 sounds measured (`au/OLD_LEVELS.md`): 52 outside the plan, among them loops with a jump of 11 to 24 dB at the joint (snore, goblin_prayer, fire_torch, talk_murmur). First recording from the real valley's mixer: the village at noon -36 dB RMS, **rain in the open -45 dB**: rain is silent today, confirmed by measurement.
 - 05:58 UTC: inbox of 00:50 ET read; the thirteen sounds made and pushed. Mix: a loop begun in the pool now ends by itself (a burning house took all 32 players within 75 s, `au/HEARD.md` fault 1).
+- 07:00 UTC: music and people have reported; the join of all lanes is being tested. 1,049 made sounds, 30.6 MB, none outside the plan of loudness.
