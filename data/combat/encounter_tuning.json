@@ -50,7 +50,13 @@
           "attack_poise": 16.0,
           "armor_dr": 0.3,
           "move_speed": 2.8,
-          "cooldown_s": 1.0
+          "cooldown_s": 1.0,
+          "answer": {
+            "doc": "What he has learned from a blow that staggered him: for steady_s after he is on his feet again his shield is not beaten down and a blow takes only poise_mult of his footing, so the next heavy one meets his answer. Every other heavy wind-up after that he steps back from (step_back_mult of his pace) and comes in on the recovery.",
+            "steady_s": 2.6,
+            "poise_mult": 0.3,
+            "step_back_mult": 1.5
+          }
         }
       }
     },

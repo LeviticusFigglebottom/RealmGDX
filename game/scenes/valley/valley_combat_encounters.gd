@@ -1334,6 +1334,10 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	# A heavy swing in its active frames is not stopped by a light blow (hyper-armour, as for the hero).
 	if body != null and body.fsm.hyper_armour():
 		poise_dmg *= 0.3
+	# A fighter with an answer (Ser Aldric) is not beaten down twice running: back on his feet, he stands fast a while.
+	var steady := sim_time < float(target.get("steady_until", -1.0)) and String(target.get("state", "")) != "staggered"
+	if steady:
+		poise_dmg *= float(_answer_of(target).get("poise_mult", 1.0))
 	var guarded := bool(target.get("blocking", false))
 	var sk_p: Dictionary = params.get("sk", {}) if params.get("sk") is Dictionary else {}
 	var sk_stagger := float(sk_p.get("stagger_add_s", 0.0))   # cloud SK: <family>.stagger_add_s (apply_player_melee_hit)
@@ -1346,7 +1350,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 			StringName(String(target.get("last_cut", ""))), hash([tid, int(target.get("hits_taken", 0))]))
 		target["last_cut"] = String(from_side)
 	if guarded and String(target.get("state", "")) != "staggered":
-		if guard_break or poise_dmg >= 28.0:
+		if (guard_break or poise_dmg >= 28.0) and not steady:
 			_stagger_target(target, float(CombatImpactFeel.stagger_rule().get("guard_break_s", 1.0)) + sk_stagger)
 			guard_broken = true
 		else:
@@ -1813,6 +1817,22 @@ func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
 		parry_triggered.emit(ev)
 	_events.append(ev)
 	enemy_attack_resolved.emit(ev)
+
+
+## What a fighter does about a blow that staggered him (encounter_tuning.json `answer`); empty for those who learn nothing.
+func _answer_of(f: Dictionary) -> Dictionary:
+	return EncounterTuning.fighter_row(String(f.get("id", ""))).get("answer", {}) as Dictionary
+
+
+## He has been staggered in this fight and sees another heavy blow drawn back: every other one he steps back from.
+func _steps_from(f: Dictionary, hero: RigActor, dist: float) -> bool:
+	if hero == null or not is_instance_valid(hero) or int(f.get("beaten_n", 0)) == 0 or not hero.fsm.heavy or hero.fsm.state != ActionFSM.State.WINDUP:
+		f["reads"] = false
+		return false
+	if not bool(f.get("reads", false)):
+		f["reads"] = true
+		f["read_n"] = int(f.get("read_n", 0)) + 1
+	return int(f["read_n"]) % 2 == 1 and dist < 4.0
 
 
 ## Staggers an encounter enemy for `t` seconds: the record's clock, and its FSM so the body shows it and the swing in
@@ -2372,6 +2392,10 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 			f["state"] = "chase" if engaged else "idle"
 			f["state_t"] = 0.0
 			f["cooldown_t"] = maxf(float(f["cooldown_t"]), 0.5)
+			var answer := _answer_of(f)
+			if engaged and not answer.is_empty():
+				f["steady_until"] = sim_time + float(answer.get("steady_s", 0.0))
+				f["beaten_n"] = int(f.get("beaten_n", 0)) + 1
 			if actor.fsm.state in [ActionFSM.State.STAGGER, ActionFSM.State.HITSTUN]:
 				actor.fsm.revive()
 	elif state == "parted":
@@ -2512,7 +2536,12 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					var off := angle_difference(hero.rotation.y, atan2(pos.x - player_pos.x, pos.z - player_pos.z))
 					if absf(off) > _FLANK_MAX_RAD:
 						apart = -signf(off) * 0.5
-				if ready and dist <= _attack_start_m(f):
+				if _steps_from(f, hero, dist):
+					f["blocking"] = false
+					f["cooldown_t"] = 0.0
+					pos -= dir_p * speed * float(_answer_of(f).get("step_back_mult", 1.0)) * dt
+					move_speed_actual = speed
+				elif ready and dist <= _attack_start_m(f):
 					if not _brain_begin_windup(f, pool):
 						f["cooldown_t"] = 0.25
 				elif ready:
@@ -3243,6 +3272,9 @@ func start_sparring_duel() -> Dictionary:
 	duelist["hp"] = float(duelist["max_hp"])
 	duelist["poise"] = float(duelist["max_poise"])
 	duelist["spar_active"] = true
+	duelist["steady_until"] = -1.0
+	duelist["beaten_n"] = 0
+	duelist["read_n"] = 0
 	duelist["spar_t"] = 0.0
 	duelist["spar_far_t"] = 0.0
 	duelist["state"] = "chase"
