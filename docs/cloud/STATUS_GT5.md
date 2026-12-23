@@ -94,3 +94,4 @@ Not GT5's any more: the nine suites of `1223_181003_nature` (GT3). Open and uncl
 - 2026-12-23 19:35 UTC: 1223_155637_one-playtest3_f: test_n_fix_barrel_dog alone on the box: the same five rows. test_n_band_e2e's second run has jobs beside it: its reds are places, not times, and the same in every run.
 - 2026-12-23 19:41 UTC: 1223_171559_look: test_live_play_fixes_b's red is the base's: 78d49c98, now in the trunk, has 167 mesh surfaces too (120 allowed); the gorge adds 11 multimeshes (26 for 15, 560 allowed).
 - 2026-12-23 19:42 UTC: 1223_155637_one-playtest3_f: Second runs done, the same rows red. **Rows 420 to 457 are finished: 35 green; test_n_fix_barrel_dog, test_n_audit2_e2e, test_n_band_e2e red, all three on 818bd4e47 too.**
+- 2026-12-23 19:54 UTC: 1223_184320_look-ahead-c: test_m_deeds_live: the two WORLDLINE rows are the trunk's (818bd4e4, RES_1223_155503_look-trunk-b), not this branch's. All else so far is green.

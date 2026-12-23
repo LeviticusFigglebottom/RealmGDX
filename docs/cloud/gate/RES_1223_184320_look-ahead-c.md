@@ -28,3 +28,6 @@ CHECK FAIL WORLDLINE (F8): the arson with the price before, after and today Noth
 CHECK FAIL WORLDLINE (F8): the arson links to the shortage and the map's badges 
 TEST m_deeds_live FAIL (28 checks, 2 failed)
 ```
+
+## Notes
+- test_m_deeds_live: the two WORLDLINE rows are the trunk's (818bd4e4, RES_1223_155503_look-trunk-b), not this branch's. All else so far is green.
