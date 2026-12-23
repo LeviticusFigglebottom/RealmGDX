@@ -23,6 +23,7 @@ const SRC_SPREAD := "spell_spread"         # the second and later bodies of the 
 const SRC_TICK := "spell_tick"             # what burns on in a body afterwards
 var _was_below := false
 const WALL_MASK := 1                       # the world's own ground and walls
+const NEAR_M := 1.45                       # ValleyCombatEncounters.register_projectile_hit's own reach about a landing shot
 const LOOK_S := 0.1                        # how often runes and wards look about them
 
 var last: Dictionary = {}                  # the last strike: {slot, school, form, hits: [target ids], bones, leapt}
@@ -452,10 +453,18 @@ func _struck(info: Dictionary) -> Dictionary:
 	var col: Variant = info.get("collider", null)
 	if want == "" and is_instance_valid(col) and col is Node:
 		want = String((col as Node).get_meta(&"combat_target_id", ""))
-	for row: Dictionary in _rows(info.get("position", Vector3.ZERO), 1.0):
+	var at: Vector3 = info.get("position", Vector3.ZERO)
+	var best := {}
+	var bd := NEAR_M
+	for row: Dictionary in _rows(at, NEAR_M):
 		if String(row.id) == want:
 			return row
-	return {}
+		# A straw man is a piece of the world and wears no name: the encounters take the nearest body then, and so do we.
+		var d := at.distance_to((row.pos as Vector3) + Vector3(0.0, float(row.h) * 0.52, 0.0))
+		if want == "" and row.host is ValleyCombatEncounters and d < bd:
+			bd = d
+			best = row
+	return best
 
 
 ## A known bolt about to deal its projectile's damage: `info` with what water and metal on that body make of it.
