@@ -3033,6 +3033,9 @@ func _folk_pager(pages: int) -> Control:
 	at.name = "PageNumber"
 	row.add_child(at)
 	row.move_child(at, 1)
+	for side: String in ["left", "right"]:      # one row: left and right stay on it (the search went up into the cards)
+		(row.get_node("Next") as Control).set("focus_neighbor_" + side, NodePath("../Previous"))
+		(row.get_node("Previous") as Control).set("focus_neighbor_" + side, NodePath("../Next"))
 	return row
 
 
