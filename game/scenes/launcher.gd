@@ -602,6 +602,11 @@ func _set_menu_active(active: bool) -> void:
 		menu_node.set_process_unhandled_input(active)
 
 
+const SAVE_NOT_OPENED := "The saved journey could not be opened."
+## What the title says under Continue until the next journey starts ("" when nothing).
+var _title_notice := ""
+
+
 ## Shows MainMenu (mounting it on demand) and refreshes `.rlmsav` discovery.
 func enter_menu() -> Dictionary:
 	_ensure_hosts()
@@ -610,6 +615,7 @@ func enter_menu() -> Dictionary:
 	if m == null:
 		return {"ok": false, "error": "MainMenu failed to load"}
 	_set_menu_active(true)
+	m.load_notice = _title_notice
 	m.refresh_save_discovery()
 	m.show_screen(MainMenu.SCREEN_TITLE)
 	active_scene_id = SCENE_MENU
@@ -1277,6 +1283,14 @@ func start_world_from_config(session_config: Dictionary) -> Dictionary:
 	active_session_config = cfg
 
 	_world_host.add_child(world_inst)
+	var unread := String(world_inst.get("load_failed")) if _has_property(world_inst, "load_failed") else ""
+	if unread != "":                       # back to the title with a word; the save stays as it is, and nothing is written
+		_transitioning = false
+		_title_notice = SAVE_NOT_OPENED
+		return_to_menu()
+		route_error.emit("invalid_save", unread)
+		return {"ok": false, "code": "invalid_save", "error": unread, "route": route}
+	_title_notice = ""
 	if cfg.has("chronicle"):               # the world has it now; kept here and by the title it would outlive the first loaded save
 		var wm: Variant = menu_node.get(&"watch_mode") if menu_node != null and is_instance_valid(menu_node) else null
 		if wm is Object and (wm as Object).get(&"ch") == cfg["chronicle"]:
