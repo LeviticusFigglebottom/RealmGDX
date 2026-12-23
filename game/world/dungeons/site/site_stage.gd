@@ -31,6 +31,7 @@ var sounds_made: Array = []                # [when, cue, world position] (tests;
 var _poll := 0.0
 var _inside := 0.0                         # how long the player has been in the room
 var _stones: Array = []                    # [node or null, world place, lands at, landed]
+var _heap: Node3D = null                    # the fallen stones, while they are a body of their own
 var _sleepers: Array = []                  # the rowers: {body, head, riser id or "", falls: seconds or -1, from, to}
 var _lights: Array = []                    # [light, its energy]
 var _light_back := -1.0
@@ -170,7 +171,7 @@ func _comes_near() -> bool:
 		return false
 	if String(m.stage) == "collapse":
 		way = _nearest_way(p.global_position)
-		return way >= 0 and p.global_position.distance_to(_way_at(way)) >= 2.4
+		return way >= 0 and p.global_position.distance_to(_way_at(way)) >= 2.4 and not _hero_in(way)     # out from under it: the fall follows the warning
 	var a := _world(Vector3(m.lo as Vector3i))
 	var b := _world(Vector3(m.hi as Vector3i))
 	var q := p.global_position
@@ -218,19 +219,40 @@ func _nearest_way(p: Vector3) -> int:
 	return got
 
 
+func _hero_in(n: int) -> bool:
+	var w: Dictionary = (m.ways as Array)[n]
+	var lo := Vector3(w.slo as Vector3i) - Vector3.ONE * KEEP_CLEAR
+	var hi := Vector3(w.shi as Vector3i) + Vector3.ONE * KEEP_CLEAR
+	var p := _player()
+	return p != null and AABB(_world(lo), (hi - lo) * S).has_point(p.global_position + Vector3(0.0, 0.5, 0.0))
+
+
+## Another way in that may come down when a foe stands under the first and does not move; -1 none.
+func _other_way() -> int:
+	var p := _player()
+	for i in (m.ways as Array).size():
+		if i != way and p != null and p.global_position.distance_to(_way_at(i)) >= 2.4 and _way_free(i):
+			return i
+	return -1
+
+
 ## Nobody, hero, friend or foe, stands where the stones will lie.
 func _way_free(n: int) -> bool:
+	return _who_in(n) == ""
+
+
+## Whoever stands there: "hero", an occupant's id, a body's name; "" nobody.
+func _who_in(n: int) -> String:
 	var w: Dictionary = (m.ways as Array)[n]
-	var lo := Vector3(w.lo as Vector3i) - Vector3.ONE * KEEP_CLEAR
-	var hi := Vector3(w.hi as Vector3i) + Vector3.ONE * KEEP_CLEAR
+	var lo := Vector3(w.slo as Vector3i) - Vector3.ONE * KEEP_CLEAR
+	var hi := Vector3(w.shi as Vector3i) + Vector3.ONE * KEEP_CLEAR
 	var box := AABB(_world(lo), (hi - lo) * S)
-	var p := _player()
-	if p != null and box.has_point(p.global_position + Vector3(0.0, 0.5, 0.0)):
-		return false
+	if _hero_in(n):
+		return "hero"
 	if best != null and is_instance_valid(best):
 		for rec: Dictionary in best.occupants:
 			if bool(rec.alive) and box.has_point(best.cell_to_world(rec.cell as Vector3) + Vector3(0.0, 0.5, 0.0)):
-				return false
+				return String(rec.id)
 	var sh := BoxShape3D.new()
 	sh.size = box.size
 	var q := PhysicsShapeQueryParameters3D.new()
@@ -239,8 +261,8 @@ func _way_free(n: int) -> bool:
 	q.collision_mask = 0xffffffff
 	for hit: Dictionary in get_world_3d().direct_space_state.intersect_shape(q, 32):
 		if hit.collider is CharacterBody3D:
-			return false
-	return true
+			return String((hit.collider as Node).name)
+	return ""
 
 
 func _collapse_tick() -> void:
@@ -251,6 +273,9 @@ func _collapse_tick() -> void:
 		if t >= warn and _way_free(way):
 			_write("begun:%d" % way)
 			_go("run")
+		elif t >= warn + 2.0 and not _hero_in(way) and _other_way() >= 0:
+			way = _other_way()
+			t = maxf(0.0, warn - 0.8)                  # dust runs from that one now
 	elif phase == "run":
 		if not m.has("fallen"):   # lane DG: once. (Three frames long it fell again, and shut_door forgot which ways it had cut: dug free, no one of the level went through)
 			if not _way_free(way):                 # (written by another; one of ours stands there: it waits for him)
@@ -272,6 +297,7 @@ func _fall() -> void:
 		_go("done")
 		return
 	(sd.state(slot).cleared as Dictionary).erase(SiteMoments.RUBBLE)
+	b["apart"] = true                              # drawn as a body of its own: the level's chunks need not be made anew
 	_heap_changed(b)
 	if best != null and is_instance_valid(best) and best.get(&"paths") != null and (best.get(&"paths") as Object).has_method(&"shut_door"):
 		(best.get(&"paths") as Object).call(&"shut_door", SiteMoments.RUBBLE, b.lo, b.hi)
@@ -297,7 +323,35 @@ func _fall() -> void:
 
 func _heap_changed(b: Dictionary) -> void:
 	var o: Vector3i = built.get("origin", Vector3i.ZERO)
-	sd._rebuild_chunks(slot, ValleySiteDungeons.chunks_of((b.lo as Vector3i) - o, (b.hi as Vector3i) - o))
+	if not bool(b.get("apart", false)):
+		sd._rebuild_chunks(slot, ValleySiteDungeons.chunks_of((b.lo as Vector3i) - o, (b.hi as Vector3i) - o))
+		return
+	if is_instance_valid(_heap):
+		_heap.queue_free()
+	var lo: Vector3i = (b.lo as Vector3i) - o - Vector3i.ONE
+	var vol := VoxelVolume.new()
+	vol.create((b.hi as Vector3i) - o - lo + Vector3i.ONE)
+	(built.pal as VoxelPalette).apply_to(vol)
+	var cells: Array[Vector3i] = b.cells
+	var ids: PackedInt32Array = b.ids
+	var most := int(b.get("left_to", 1 << 20))
+	for i in cells.size():
+		var c := cells[i] - lo
+		if cells[i].y < most:
+			vol.set_voxel(c.x, c.y, c.z, ids[i])
+	_heap = _mesh(vol, Vector3.ZERO)
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var sh := ConcavePolygonShape3D.new()
+	var sz := vol.get_size()
+	sh.set_faces(vol.build_collision(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, Vector3.ZERO))
+	sh.backface_collision = true
+	cs.shape = sh
+	body.add_child(cs)
+	_heap.add_child(body)
+	add_child(_heap)
+	_heap.global_position = _world(Vector3(lo))
+	b["body"] = _heap
 
 
 func _stones_tick() -> void:
@@ -352,7 +406,17 @@ func _stone() -> Node3D:
 func points() -> Dictionary:
 	if String(m.stage) != "collapse" or not m.has("fallen") and int(m.begun) < 0 or bool(m.dug):
 		return {}
-	return {"dig": _way_at(way)}
+	return {"dig": _dig_at()}
+
+
+## Before the stones on the side he stands on.
+func _dig_at() -> Vector3:
+	var w: Dictionary = (m.ways as Array)[way]
+	var at := _way_at(way)
+	var p := _player()
+	if p == null or (p.global_position - at).dot(Vector3(w.out as Vector3i)) > 0.0:
+		return at
+	return at + (w.shift as Vector3)
 
 
 func prompt(_id: String) -> String:
@@ -370,7 +434,7 @@ func use(id: String, _player_slot: int) -> Dictionary:
 	var says: Array = d.get("lines", [])
 	if not says.is_empty():
 		out.text = String(says[mini(pulls - 1, says.size() - 1)])
-	var at := _way_at(way)
+	var at := _dig_at()
 	_sound("dig", at + Vector3(0.0, 0.8, 0.0))
 	_dust(at + Vector3(0.0, 0.8, 0.0), 14, 0.35)
 	if pulls >= of:
@@ -390,6 +454,7 @@ func use(id: String, _player_slot: int) -> Dictionary:
 			for c: Vector3i in b.cells:
 				if c.y >= down_to:
 					vol.set_voxel(c.x, c.y, c.z, 0)
+			b["left_to"] = ceili(down_to)
 			_heap_changed(b)
 	happened.emit("dig")
 	return out

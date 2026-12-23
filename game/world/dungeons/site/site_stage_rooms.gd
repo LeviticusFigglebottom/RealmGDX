@@ -2,10 +2,15 @@ class_name SiteStageRooms
 extends SiteStage
 ## More moments of the kinds (SiteStage), each for any kind by its row in moments.json:
 ##   dark      the fires of the room go out, the farthest first; it stays dark until somebody lights them again by hand
+##             (`flare`: for one breath they burn high first)
+##   kindle    the fires of the room burn low until he is in it, then take one after another, the nearest first; they burn
+##             on for good; `come` of those near it are called when the last has taken
 ##   watchers  stone figures along the walls turn their heads after whoever crosses; when he has gone, or they have had
 ##             enough of him, they all look at the door that leads on, and keep looking at it
 ##   call      benches go over; those of the room come at once, those near it after them, in waves
-## What is built for them: SiteMoments (_lamps, _figures, _boards).
+##   machine   a clockwork of rings starts to turn, and with it a hidden way of this level goes open; it never stops again
+##   crack     the floor opens from the middle of the room toward him, a hair at first and then a gap; what is in it stays
+## What is built for them: SiteMoments (_lamps, _figures, _boards, _orrery, _cracks).
 
 var _lamps: Array = []                     # {at (voxel), cluster}: the fires of the room
 var _out_at := PackedFloat32Array()        # when each goes out (seconds into "run")
@@ -15,20 +20,32 @@ var _crossed := 0.0
 var _boards: Array = []                    # [body, where it stood, half its width with the side it falls to]
 var _wave := 0
 var called: Array[String] = []             # whoever has been called (tests)
+var _rings: Array[Node3D] = []
+var _gaps: Array[Node3D] = []              # the pieces of the gap, from the middle of the room on
+var _hair: Array[Node3D] = []
+var _hurt := false
 
 
 func _ready_more() -> void:
 	match String(m.stage):
-		"dark": _find_lamps()
+		"dark", "kindle": _find_lamps()
 		"watchers": _set_heads()
 		"call": _set_boards()
+		"machine": _set_rings()
+		"crack":
+			if way >= 0:
+				_lay_gap()
+				_open_to(1.0, 1.0)
 
 
 func _more_tick(dt: float) -> void:
 	match String(m.stage):
 		"dark": _dark_tick()
+		"kindle": _kindle_tick()
 		"watchers": _watch_tick(dt)
 		"call": _call_tick()
+		"machine": _machine_tick(dt)
+		"crack": _crack_tick(dt)
 
 
 ## The room, in the world.
@@ -51,6 +68,11 @@ func _find_lamps() -> void:
 	_lamps = (m.lamps as Array).duplicate()
 	_k.resize(_lamps.size())
 	_k.fill(1.0)
+	if String(m.stage) == "kindle":
+		if way < 0:
+			_k.fill(float(row.get("low_k", 0.12)))
+			_burn.call_deferred()
+		return
 	if way >= 0:
 		for i in _lamps.size():
 			_k[i] = 1.0 if _lit(int((_lamps[i] as Dictionary).cluster)) else 0.0
@@ -80,7 +102,7 @@ func _burn() -> void:
 func _dark_tick() -> void:
 	if phase == "warn":
 		for i in _lamps.size():
-			_k[i] = 0.55 + 0.35 * sin(t * 31.0 + i * 2.1)
+			_k[i] = (0.55 + 0.35 * sin(t * 31.0 + i * 2.1)) if not row.has("flare") else lerpf(1.0, float(row.flare), smoothstep(0.0, 0.5, t))
 		_burn()
 		if t >= float(row.get("warn_s", 0.8)):
 			_write("begun:0")
@@ -112,6 +134,49 @@ func _dark_tick() -> void:
 				_sound("dark", _box().get_center())
 				happened.emit("dark")
 		if t >= last + float(row.get("come_s", 3.0)):
+			_call(int(row.get("come", 0)), "near")
+			_say(String(row.get("after", "")))
+			_go("done")
+			happened.emit("over")
+
+
+# ------------------------------------------------------------------ the fires that take
+
+func _kindle_tick() -> void:
+	if phase == "warn":
+		if t >= float(row.get("warn_s", 0.8)):
+			_write("begun:0")
+			_go("run")
+	elif phase == "run":
+		way = 0
+		m["begun"] = 0
+		if _out_at.is_empty():
+			var p := _player()
+			var at := p.global_position if p != null else _box().get_center()
+			var far := 0.1
+			for l: Dictionary in _lamps:
+				far = maxf(far, at.distance_to(_world(l.at as Vector3)))
+			for l2: Dictionary in _lamps:
+				_out_at.append(float(row.get("over_s", 3.0)) * at.distance_to(_world(l2.at as Vector3)) / far)
+		var low := float(row.get("low_k", 0.12))
+		var last := 0.0
+		var moving := false
+		for i in _lamps.size():
+			last = maxf(last, _out_at[i])
+			if t < _out_at[i] or _k[i] == 1.0:
+				continue
+			if _k[i] <= low and posmod(i, 2) == 0:
+				_sound("lit", _world((_lamps[i] as Dictionary).at as Vector3))
+			var a := t - _out_at[i]                               # it leaps up, and settles
+			_k[i] = 1.0 if a >= 0.9 else maxf(low + 0.01, lerpf(low, 1.5, smoothstep(0.0, 0.3, a)) - 0.5 * smoothstep(0.35, 0.9, a))
+			moving = true
+		if moving:
+			_burn()
+		if t >= last + 1.0 and not m.has("fallen"):
+			m["fallen"] = true
+			_sound("full", _box().get_center())
+			happened.emit("lit")
+		if t >= last + float(row.get("come_s", 1.5)):
 			_call(int(row.get("come", 0)), "near")
 			_say(String(row.get("after", "")))
 			_go("done")
@@ -300,6 +365,214 @@ func _all_down() -> bool:
 		if not rec.is_empty() and bool(rec.alive):
 			return false
 	return true
+
+
+# ------------------------------------------------------------------ the machine
+
+func _set_rings() -> void:
+	for r: Dictionary in m.rings:
+		var sz := (r.vol as VoxelVolume).get_size()
+		var arm := Node3D.new()
+		add_child(arm)
+		arm.position = _local(m.hub as Vector3)
+		arm.rotation = r.tilt as Vector3
+		var ring := _mesh(r.vol as VoxelVolume, -Vector3(sz) * 0.5)
+		arm.add_child(ring)
+		_rings.append(ring)
+	var body := StaticBody3D.new()                        # nobody climbs in among the rings
+	var cs := CollisionShape3D.new()
+	var sh := CylinderShape3D.new()
+	sh.radius = 18.5 * S
+	sh.height = 40.0 * S
+	cs.shape = sh
+	body.add_child(cs)
+	add_child(body)
+	body.position = _local(Vector3((m.hub as Vector3).x, float((m.lo as Vector3i).y) + 20.0, (m.hub as Vector3).z))
+
+
+## How far each ring has turned (tests).
+func turned() -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	for r: Node3D in _rings:
+		out.append(r.rotation.y)
+	return out
+
+
+func _machine_tick(dt: float) -> void:
+	var speed := 0.0
+	if phase == "warn":
+		speed = 0.25 * sin(t * 22.0)                       # it strains against its own rust
+		if t >= float(row.get("warn_s", 1.4)):
+			_write("begun:0")
+			_go("run")
+			_sound("turn", _middle())
+			happened.emit("turn")
+	elif phase == "run":
+		speed = lerpf(0.0, 2.2, smoothstep(0.0, 3.0, t)) if t < 3.0 else lerpf(2.2, 1.0, smoothstep(3.0, 7.0, t))
+		if t >= float(row.get("open_s", 5.0)) and not m.has("fallen"):
+			m["fallen"] = true
+			var mine := way < 0
+			way = 0
+			m["begun"] = 0
+			_say(String(row.get("after" if _open_way(mine) else "after_bare", "")))
+			_shake(0.3, _middle())
+			happened.emit("open")
+		if t >= 7.0:
+			_go("done")
+			happened.emit("over")
+	elif phase == "done":
+		speed = 1.0
+	for i in _rings.size():
+		_rings[i].rotation.y += float((m.rings as Array)[i].rate) * speed * dt
+
+
+## Opens the hidden way the machine is geared to. False when there is none, or it stood open.
+func _open_way(mine: bool) -> bool:
+	var id := String(m.secret)
+	if id == "" or (sd.state(slot).cleared as Dictionary).has("secret:" + id):
+		return false
+	var session: Variant = sd.world.get(&"session")
+	var v := _valley()
+	if mine and session is Object and is_instance_valid(session) and (session as Object).has_method(&"submit_sim_command"):
+		(session as Object).call(&"submit_sim_command", int(v.get(&"local_slot")) if v != null else 0, &"site_dungeon_progress", {site_id = site_id, action = "find_secret", arg = id})
+	sd.sync_blockers(slot)
+	var mp: Dictionary = (built.mission_points as Dictionary).get("secret:" + id, {})
+	if mp.has("pos"):
+		var at := _world(Vector3((mp.pos as Vector3i) - (built.get("origin", Vector3i.ZERO) as Vector3i)))
+		_sound("open", at)
+		_dust(at + Vector3(0.0, 1.0, 0.0), 40, 0.7)
+	return true
+
+
+# ------------------------------------------------------------------ the floor that opens
+
+const PIECE := 10                                       # columns of the line in one piece
+
+func _way_to_him() -> int:
+	var p := _player()
+	var got := 0
+	var bd := INF
+	for i in (m.cracks as Array).size():
+		var cells: Array = (m.cracks as Array)[i].cells
+		var d := INF
+		for k in range(0, cells.size(), 8):
+			d = minf(d, p.global_position.distance_to(_world(Vector3(cells[k] as Vector3i)))) if p != null else 0.0
+		if d < bd:
+			bd = d
+			got = i
+	return got
+
+
+## The gap of `way` in pieces: what is in it, a finger over the floor's own face, and the edges thrown up beside it.
+func _lay_gap() -> void:
+	var cells: Array = (m.cracks as Array)[clampi(way, 0, (m.cracks as Array).size() - 1)].cells
+	var pal: VoxelPalette = built.pal
+	var deep: Array = pal.groups[&"moment_deep"]
+	var edge: Array = pal.groups[&"moment_edge"]
+	for k in range(0, cells.size(), PIECE):
+		var lo := Vector3i(1 << 20, 1 << 20, 1 << 20)
+		var hi := -lo
+		for i in range(k, mini(k + PIECE, cells.size())):
+			lo = lo.min(cells[i] as Vector3i)
+			hi = hi.max(cells[i] as Vector3i)
+		lo -= Vector3i(6, 1, 6)
+		hi += Vector3i(7, 4, 7)
+		for hair: bool in [true, false]:
+			var vol := VoxelVolume.new()
+			vol.create(hi - lo)
+			pal.apply_to(vol)
+			for i2 in range(k, mini(k + PIECE, cells.size())):
+				var c := (cells[i2] as Vector3i) - lo
+				var wide := 0 if hair else 1 + int(2.0 * sin(PI * clampf((i2 + 6.0) / (cells.size() + 6.0), 0.0, 1.0)))
+				for x in range(-wide, wide + 1):
+					for z in range(-wide, wide + 1):
+						if x * x + z * z <= wide * wide + 1:
+							vol.set_voxel(c.x + x, c.y, c.z + z, int(deep[int(VoxelVolume.hash3(c.x + x, 1, c.z + z) * 0.999 * deep.size())]))
+				if not hair and VoxelVolume.hash3(cells[i2].x, 2, cells[i2].z) > 0.35:
+					for s: int in [-1, 1]:                      # slabs heaved up at its lips
+						for a in range(wide + 1, wide + 3):
+							for up in (2 if a == wide + 1 else 1):
+								var q := c + Vector3i(a * s, up, posmod(i2, 3) - 1)
+								if vol.get_voxel(q.x, c.y, q.z) == 0:
+									vol.set_voxel(q.x, q.y, q.z, int(edge[int(VoxelVolume.hash3(q.x >> 1, up, q.z >> 1) * 0.999 * edge.size())]))
+			var n := _mesh(vol, Vector3.ZERO)
+			add_child(n)
+			n.global_position = _world(Vector3(lo)) - Vector3(0.0, 0.72 * S, 0.0)
+			n.visible = false
+			(_hair if hair else _gaps).append(n)
+		if row.has("light") and posmod(k, PIECE * 3) == 0:
+			var l := OmniLight3D.new()
+			l.light_color = Color.html(String(row.light))
+			l.omni_range = 3.6
+			l.light_energy = 1.6
+			l.position = Vector3(0.4, 0.5, 0.4)
+			_gaps[_gaps.size() - 1].add_child(l)
+
+
+## Shows the hair up to share `h` of its length and the gap up to share `g`.
+func _open_to(h: float, g: float) -> void:
+	for i in _gaps.size():
+		var u := float(i) / _gaps.size()
+		_gaps[i].visible = u < g
+		_hair[i].visible = u < h and u >= g
+
+
+## How much of it is open (tests).
+func opened() -> float:
+	var n := 0
+	for g: Node3D in _gaps:
+		n += 1 if g.visible else 0
+	return float(n) / maxf(1.0, float(_gaps.size()))
+
+
+func _on_gap() -> bool:
+	var p := _player()
+	if p == null or not p.is_on_floor():
+		return false
+	var cells: Array = (m.cracks as Array)[clampi(way, 0, (m.cracks as Array).size() - 1)].cells
+	var last := int(cells.size() * opened())
+	for i in range(0, last, 3):
+		if _world(Vector3(cells[i] as Vector3i) + Vector3(0.5, 0.0, 0.5)).distance_to(p.global_position) < 0.34:
+			return true
+	return false
+
+
+func _crack_tick(dt: float) -> void:
+	var over := float(row.get("open_s", 2.4))
+	if phase == "warn":
+		if _gaps.is_empty():
+			way = _way_to_him()
+			_lay_gap()
+		_open_to(t / float(row.get("warn_s", 1.6)), 0.0)
+		if t >= float(row.get("warn_s", 1.6)):
+			_write("begun:%d" % way)
+			m["begun"] = way
+			_go("run")
+			_sound("open", _middle())
+			_shake(0.6, _middle())
+			happened.emit("crack")
+	elif phase == "run":
+		if _gaps.is_empty():                                # another's doing
+			_lay_gap()
+		_open_to(1.0, t / over)
+		if not _hurt and _on_gap():
+			_hurt = true
+			_bite(float(row.get("hurt", 8.0)))
+		if t >= over + 1.5:
+			_open_to(1.0, 1.0)
+			_call(int(row.get("come", 0)), "near")
+			_say(String(row.get("after", "")))
+			_go("done")
+			happened.emit("over")
+	elif phase == "done" and row.has("burn") and _on_gap():
+		_bite(float(row.burn) * dt)
+
+
+## It hurts; it never kills.
+func _bite(k: float) -> void:
+	var p := _player()
+	if p != null and p.vitals != null and not p.is_down():
+		p.vitals.hp = maxf(minf(p.vitals.hp, 1.0), p.vitals.hp - k)
 
 
 # ------------------------------------------------------------------ hands and eyes

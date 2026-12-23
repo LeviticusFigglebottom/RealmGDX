@@ -54,7 +54,7 @@ static func points(plan: Dictionary, level: int) -> Dictionary:
 	var out := {}
 	var sec: Dictionary = S.secrets
 	for c: Dictionary in sec.get("clues", []):
-		if int(c.level) != level or typeof(c.get("pos")) == TYPE_NIL:
+		if int(c.level) != level or not (c.get("pos") is Vector3):
 			continue
 		out["clue:" + String(c.id)] = {kind = "clue", pos = Vector3i((c.pos as Vector3).round()), room = String(c.room), text = String(c.text), ref = String(c.id)}
 	for l: Dictionary in sec.get("lore", []):

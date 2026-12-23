@@ -807,8 +807,9 @@ func nearest_use(slot: int, w: Vector3) -> Dictionary:
 	if stage != null:
 		for id: String in stage.points():
 			var d := (stage.points()[id] as Vector3).distance_to(w)
-			if d <= POINT_REACH_M and d < bd:
-				bd = d
+			var first := POINT_REACH_M if id == "dig" else 0.0          # the way out before a snare or a chest that lies beside it
+			if d <= POINT_REACH_M and d - first < bd:
+				bd = d - first
 				best = {kind = "m", id = "m|" + id, pos = stage.points()[id]}
 	var lps: Dictionary = built.get("link_points", {})
 	var lids := lps.keys()
@@ -1074,10 +1075,12 @@ func sync_blockers(slot: int) -> Array:
 			if foes is DungeonBestiary and is_instance_valid(foes):
 				(foes as DungeonBestiary).door_opened(String(id))
 			for b: Dictionary in built.blockers:
-				if String(b.id) == String(id):
-					if b.has("boxes"):   # lane DG ways: a hole is large, its chunks are made on a worker
-						EarthWaysHole.remake(self, slot, chunks_of((b.lo as Vector3i) - origin, (b.hi as Vector3i) - origin))
-						continue
+				if String(b.id) == String(id) and b.has("boxes"):   # lane DG ways: a hole is large, its chunks are made on a worker
+					EarthWaysHole.remake(self, slot, chunks_of((b.lo as Vector3i) - origin, (b.hi as Vector3i) - origin))
+				elif String(b.id) == String(id) and bool(b.get("apart", false)):      # a body of its own (SiteStage)
+					if is_instance_valid(b.get("body")):
+						(b.body as Node).queue_free()
+				elif String(b.id) == String(id):
 					var lo: Vector3i = (b.lo as Vector3i) - origin
 					var hi: Vector3i = (b.hi as Vector3i) - origin
 					for cz in range(floori(float(lo.z - 1) / CHUNK), floori(float(hi.z) / CHUNK) + 1):
@@ -1099,11 +1102,22 @@ static func chunks_of(lo: Vector3i, hi: Vector3i) -> Array:
 
 func _rebuild_chunks(slot: int, chunks: Array) -> void:
 	var st: Dictionary = slots[slot]
+	st["rebuilt"] = int(st.get("rebuilt", 0)) + 1   # lane DG ways: what a worker made before this is stale (EarthWaysHole.advance)
+	var n: Node3D = st.node
+	for b: Dictionary in (st.built as Dictionary).get("blockers", []):       # what lay there as a body of its own goes into the level now
+		if bool(b.get("apart", false)):
+			var bo: Vector3i = (st.built as Dictionary).get("origin", Vector3i.ZERO)
+			var its := chunks_of((b.lo as Vector3i) - bo, (b.hi as Vector3i) - bo)
+			if its.any(func(c: Vector2i) -> bool: return chunks.has(c)):
+				b["apart"] = false
+				if is_instance_valid(b.get("body")):
+					(b.body as Node).queue_free()
+				for c0: Vector2i in its:
+					if not chunks.has(c0):
+						chunks.append(c0)
 	if st.has("later"):   # lane DG ways: one press that does several pulls makes the chunks once, on a worker
 		EarthWaysHole.remake(self, slot, chunks)
 		return
-	st["rebuilt"] = int(st.get("rebuilt", 0)) + 1   # lane DG ways: what a worker made before this is stale (EarthWaysHole.advance)
-	var n: Node3D = st.node
 	var body := n.get_node_or_null(^"DungeonCollision") as StaticBody3D
 	var vol: VoxelVolume = (st.built as Dictionary).volume
 	var sz := vol.get_size()

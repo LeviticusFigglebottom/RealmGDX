@@ -16,6 +16,7 @@ extends RefCounted
 
 const S := 1.0 / 16.0
 const HEAD := 32
+const SPILL := 18                      # voxels the stones of a fallen passage run out into the room
 const RUBBLE := "moment:rubble"
 const PACK := "moment_crew"
 
@@ -57,9 +58,11 @@ static func lay(built: Dictionary, plan: Dictionary, level: int, tags: Array) ->
 		"collapse": _ways(built, plan, level, rm, m)
 		"crew": _ship(built, plan, level, rm, m)
 		"tide": _berth(built, plan, level, rm, m)
-		"dark": _lamps(built, rm, m, tags)
+		"dark", "kindle": _lamps(built, rm, m, tags)
 		"watchers": _figures(built, plan, level, rm, m)
 		"call": _boards(built, plan, level, rm, m)
+		"machine": _orrery(built, plan, level, rm, m)
+		"crack": _cracks(built, rm, m)
 	if not bool(m.get("ok", false)):
 		return {}
 	built["moment"] = m
@@ -110,7 +113,9 @@ static func _ways(built: Dictionary, plan: Dictionary, level: int, rm: Dictionar
 			if bl.x < b.x + 2 and bh.x > a.x - 2 and bl.z < b.z + 2 and bh.z > a.z - 2 and bl.y < b.y and bh.y > a.y:
 				shut = true
 		if not shut:
-			ways.append({cells = cells, lo = a, hi = b, at = d, out = out})
+			var way := {cells = cells, lo = a, hi = b, at = d, out = out}
+			_pile(built, plan, level, way, face, deep)
+			ways.append(way)
 	m["ways"] = ways
 	m["ok"] = not ways.is_empty()
 
@@ -156,7 +161,140 @@ static func _throat(vol: VoxelVolume, d: Vector3i, out: Vector3i, face: int, dee
 	return got
 
 
-## Fills way `n` with stones and broken props and makes it a blocker of the level (SiteDungeonPlay: open once "dug").
+## What will lie in way `w` when it has come down, worked out on the worker: boulders with dark gaps between them in the
+## passage, and a slope of them out into the room with broken props in it. Adds `heap` (the cells), `ids` (what each is),
+## `slo`/`shi` (the box of it all) and `shift` (from the middle of the passage to where one digs from the room).
+static func _pile(built: Dictionary, plan: Dictionary, level: int, w: Dictionary, face: int, deep: int) -> void:
+	var vol: VoxelVolume = built.volume
+	var pal: VoxelPalette = built.pal
+	var rock: Array = pal.groups[&"drock"]
+	var wood: Array = pal.groups[&"dtimber"]
+	var out: Vector3i = w.out
+	var lo: Vector3i = w.lo
+	var hi: Vector3i = w.hi
+	var stones := {}
+	var heap: Array[Vector3i] = []
+	var ids := PackedInt32Array()
+	for c: Vector3i in w.cells:
+		var k := absi((c.x if out.x != 0 else c.z) - face)
+		if k > 6 and k < deep - 5:
+			heap.append(c)
+			ids.append(int(rock[0]))
+			continue
+		var b := _boulder(stones, c)
+		var gap := float(b[1]) < 1.1
+		if gap and (k <= 3 or k >= deep - 2):
+			continue
+		heap.append(c)
+		ids.append(int(rock[0]) if gap else int(rock[int(float(b[2]) * 0.999 * rock.size())]))
+	# the slope into the room
+	var across := Vector3i(absi(out.z), 0, absi(out.x))
+	var a0 := lo.x if across.x != 0 else lo.z
+	var a1 := hi.x if across.x != 0 else hi.z
+	var mid := (a0 + a1) * 0.5
+	var half := (a1 - a0) * 0.5
+	var high := float(hi.y - lo.y) * 0.86
+	var from := face if (out.x + out.z) < 0 else face - 1
+	var step := out.x + out.z
+	var tall := func(k: float, a: float) -> float:
+		return high * pow(clampf(1.0 - k / SPILL, 0.0, 1.0), 0.8) - maxf(0.0, absf(a - mid) - half + 5.0) * 1.7
+	var corner_a := Vector3i(floori(a0 - 14.0), lo.y, mini(from, from - step * SPILL)) if across.x != 0 else Vector3i(mini(from, from - step * SPILL), lo.y, floori(a0 - 14.0))
+	var corner_b := Vector3i(ceili(a1 + 14.0), hi.y, maxi(from, from - step * SPILL) + 1) if across.x != 0 else Vector3i(maxi(from, from - step * SPILL) + 1, hi.y, ceili(a1 + 14.0))
+	var sz := vol.get_size()
+	w["slo"] = lo
+	w["shi"] = hi
+	w["shift"] = Vector3.ZERO
+	if not _in_use(built, plan, level, corner_a, corner_b):
+		var spill: Array[Vector3i] = []
+		var spill_ids := PackedInt32Array()
+		var where := {}
+		var ground := {}
+		for k in SPILL:
+			for a in range(floori(a0 - 14.0), ceili(a1 + 14.0)):
+				var x := a if across.x != 0 else from - step * k
+				var z := a if across.z != 0 else from - step * k
+				if x < 2 or z < 2 or x >= sz.x - 2 or z >= sz.z - 2:
+					continue
+				var fy := lo.y
+				while fy > lo.y - 5 and vol.get_voxel(x, fy - 1, z) == 0:
+					fy -= 1
+				while fy < lo.y + 5 and vol.get_voxel(x, fy, z) != 0:
+					fy += 1
+				if vol.get_voxel(x, fy, z) != 0 or vol.get_voxel(x, fy - 1, z) == 0:
+					continue
+				ground[Vector2i(x, z)] = fy
+				var most: float = tall.call(float(k), float(a))
+				for y in range(fy, mini(sz.y - 2, fy + ceili(most) + 5)):
+					if vol.get_voxel(x, y, z) != 0:
+						break
+					var c2 := Vector3i(x, y, z)
+					var b2 := _boulder(stones, c2)
+					var o: Vector3 = b2[0]
+					var lies: float = tall.call(absf((o.x if out.x != 0 else o.z) - from), o.x if across.x != 0 else o.z)
+					if o.y - fy > lies or (float(b2[1]) < 1.1 and y - fy > most - 5.0):
+						continue
+					spill.append(c2)
+					where[c2] = true
+					spill_ids.append(int(rock[int(float(b2[2]) * 0.999 * rock.size())]))
+		# three props that went with the roof: from the lintel down into the room, askew
+		for q in 3:
+			var h := VoxelVolume.hash3(lo.x + q * 7, lo.y, lo.z + q * 13)
+			var h2 := VoxelVolume.hash3(lo.x + q * 5, lo.y + 3, lo.z - q)
+			var a_top := mid + (h - 0.5) * half * 1.7
+			var a_foot := clampf(a_top + (h2 - 0.5) * 34.0, a0 - 6.0, a1 + 6.0)
+			for n in 97:
+				var f := n / 96.0
+				var kk := lerpf(1.0, SPILL - 3.0 + h * 2.0, f)
+				var yy := lo.y + lerpf(high * (0.55 + 0.4 * h2), 1.0, f)
+				var aa := lerpf(a_top, a_foot, f)
+				for e in 9:
+					var u := roundi(aa) + e % 3 - 1
+					var v := roundi(from - step * kk)
+					var c3 := Vector3i(u if across.x != 0 else v, roundi(yy) + floori(e / 3.0) - 1, u if across.z != 0 else v)
+					if where.has(c3) or not ground.has(Vector2i(c3.x, c3.z)) or c3.y < int(ground[Vector2i(c3.x, c3.z)]) or vol.get_voxel(c3.x, c3.y, c3.z) != 0:
+						continue
+					where[c3] = true
+					spill.append(c3)
+					spill_ids.append(int(wood[int(h * 0.999 * wood.size())]))
+		if spill.size() > 400:
+			heap.append_array(spill)
+			ids.append_array(spill_ids)
+			for c4: Vector3i in spill:
+				lo = Vector3i(mini(lo.x, c4.x), mini(lo.y, c4.y), mini(lo.z, c4.z))
+				hi = Vector3i(maxi(hi.x, c4.x + 1), maxi(hi.y, c4.y + 1), maxi(hi.z, c4.z + 1))
+			w["slo"] = lo
+			w["shi"] = hi
+			w["shift"] = -Vector3(out) * (deep * 0.5 + SPILL * 0.8) * S
+	w["heap"] = heap
+	w["ids"] = ids
+
+
+## The boulder a cell belongs to: [its middle, how far the cell is from the next one's, a number of its own 0..1].
+static func _boulder(stones: Dictionary, c: Vector3i) -> Array:
+	var p := Vector3(c) + Vector3(0.5, 0.5, 0.5)
+	var g := Vector3i(floori(p.x / 9.0 - 0.5), floori(p.y / 8.0 - 0.5), floori(p.z / 9.0 - 0.5))
+	var d1 := INF
+	var d2 := INF
+	var at := Vector3.ZERO
+	var own := 0.0
+	for i in 8:
+		var q := g + Vector3i(i & 1, (i >> 1) & 1, i >> 2)
+		if not stones.has(q):
+			stones[q] = [Vector3((q.x + 0.15 + 0.7 * VoxelVolume.hash3(q.x, q.y, q.z)) * 9.0, (q.y + 0.15 + 0.7 * VoxelVolume.hash3(q.z, q.x + 31, q.y)) * 8.0,
+				(q.z + 0.15 + 0.7 * VoxelVolume.hash3(q.y + 17, q.z, q.x)) * 9.0), VoxelVolume.hash3(q.x + 5, q.y + 9, q.z + 2)]
+		var st: Array = stones[q]
+		var d := p.distance_to(st[0] as Vector3)
+		if d < d1:
+			d2 = d1
+			d1 = d
+			at = st[0]
+			own = st[1]
+		elif d < d2:
+			d2 = d
+	return [at, d2 - d1, own]
+
+
+## Way `n` has come down: its stones are in the volume and a blocker of the level (SiteDungeonPlay: open once "dug").
 static func heap(built: Dictionary, n: int) -> Dictionary:
 	var m: Dictionary = built.moment
 	var ways: Array = m.ways
@@ -164,27 +302,48 @@ static func heap(built: Dictionary, n: int) -> Dictionary:
 		return {}
 	var w: Dictionary = ways[n]
 	var vol: VoxelVolume = built.volume
-	var pal: VoxelPalette = built.pal
-	var rock: Array = pal.groups[&"drock"]
-	var wood: Array = pal.groups[&"dtimber"]
-	var filled: Array[Vector3i] = []
-	for c: Vector3i in w.cells:
-		if vol.get_voxel(c.x, c.y, c.z) != 0:
-			continue
-		# stones the size of a head to a barrel: one shade each, dark seams between them, and a prop here and there
-		var g := Vector3i(floori(float(c.x) / 7.0), floori(float(c.y) / 6.0), floori(float(c.z) / 7.0))
-		var h := VoxelVolume.hash3(g.x, g.y, g.z)
-		var beam := posmod(c.x * 2 + c.y * 3 + c.z * 2, 41) < 3 and posmod(g.y, 3) == 1
-		var id := int(wood[int(h * wood.size()) % wood.size()]) if beam else int(rock[int(h * 97.0) % rock.size()])
-		vol.set_voxel(c.x, c.y, c.z, id)
-		filled.append(c)
-	var b := {id = RUBBLE, edge = "", kind = "rubble", lo = (w.lo as Vector3i) + (built.get("origin", Vector3i.ZERO) as Vector3i),
-		hi = (w.hi as Vector3i) + (built.get("origin", Vector3i.ZERO) as Vector3i), cells = filled}
+	var cells: Array[Vector3i] = w.heap
+	var ids: PackedInt32Array = w.ids
+	for i in cells.size():
+		var c := cells[i]
+		vol.set_voxel(c.x, c.y, c.z, ids[i])
+	var o: Vector3i = built.get("origin", Vector3i.ZERO)
+	var b := {id = RUBBLE, edge = "", kind = "rubble", lo = (w.slo as Vector3i) + o, hi = (w.shi as Vector3i) + o, cells = cells, ids = ids}
 	(built.blockers as Array).append(b)
 	return b
 
 
 # ------------------------------------------------------------------ room for a piece
+
+## A body and a bit, in voxels: so much stays free before every stair and door.
+const WAY := 12
+
+## The stair or door this box stands on or closer than WAY before ("" none): nothing of a moment may.
+static func on_a_way(built: Dictionary, lo: Vector3i, hi: Vector3i) -> String:
+	var o: Vector3i = built.get("origin", Vector3i.ZERO)
+	for st: Dictionary in built.get("stair_links", []):       # its whole flight or winding, not its two ends only
+		var foot := (st.foot as Vector3i) - o
+		var top := (st.top as Vector3i) - o
+		var sl := foot.min(top)
+		var sh := foot.max(top) + Vector3i(1, 24, 1)
+		if st.has("lo") and st.has("hi"):
+			sl = sl.min((st.lo as Vector3i) - o)
+			sh = sh.max((st.hi as Vector3i) - o)
+		if _near(sl, sh, lo, hi):
+			return "stair %s" % String(st.id)
+	for d: Dictionary in built.get("doors", []):
+		var b := (d.base as Vector3i) - o
+		var n: Vector3i = d.n
+		var half := ceili(float(d.w) * 0.5)
+		var r := Vector3i(half if n.x == 0 else 0, 0, half if n.z == 0 else 0)
+		if _near(b - r, b + r + Vector3i(1, int(d.h), 1), lo, hi):
+			return "door %s" % String(d.id)
+	return ""
+
+
+static func _near(a: Vector3i, b: Vector3i, lo: Vector3i, hi: Vector3i) -> bool:
+	return a.x < hi.x + WAY and b.x > lo.x - WAY and a.z < hi.z + WAY and b.z > lo.z - WAY and a.y < hi.y and b.y > lo.y
+
 
 ## Whether something one uses (a chest, a lever, a clue, a stair) stands in this box.
 static func _in_use(built: Dictionary, plan: Dictionary, level: int, lo: Vector3i, hi: Vector3i) -> bool:
@@ -200,9 +359,8 @@ static func _in_use(built: Dictionary, plan: Dictionary, level: int, lo: Vector3
 	var sps := SiteLive.points(plan, level)
 	for id3: String in sps:
 		at.append(((sps[id3] as Dictionary).pos as Vector3i) - o)
-	for st: Dictionary in built.get("stair_links", []):
-		at.append((st.foot as Vector3i) - o)
-		at.append((st.top as Vector3i) - o)
+	if on_a_way(built, lo, hi) != "":
+		return true
 	for p: Vector3i in at:
 		if p.x >= lo.x - 10 and p.x < hi.x + 10 and p.z >= lo.z - 10 and p.z < hi.z + 10 and p.y >= lo.y - 4 and p.y < hi.y + 8:
 			return true
@@ -211,7 +369,7 @@ static func _in_use(built: Dictionary, plan: Dictionary, level: int, lo: Vector3
 
 ## The middle nearest to the room's own where a piece of half size `half` fits: `rim` voxels from the walls, on the room's
 ## own floor, with nothing in use on it; (-1, -1) none.
-static func _place(built: Dictionary, plan: Dictionary, level: int, lo: Vector3i, hi: Vector3i, fy: int, half: Vector2i, rim := 24) -> Vector2i:
+static func _place(built: Dictionary, plan: Dictionary, level: int, lo: Vector3i, hi: Vector3i, fy: int, half: Vector2i, rim := 24, tall := 36) -> Vector2i:
 	var c := Vector2i(floori((lo.x + hi.x) * 0.5), floori((lo.z + hi.z) * 0.5))
 	var tries: Array[Vector2i] = []
 	for dx in range(-9, 10):
@@ -224,7 +382,8 @@ static func _place(built: Dictionary, plan: Dictionary, level: int, lo: Vector3i
 		var db := (b - c).length_squared()
 		return da < db if da != db else (a.x < b.x if a.x != b.x else a.y < b.y))
 	for q2: Vector2i in tries:
-		if _on_floor(built.volume, q2, fy, half, rim) and not _in_use(built, plan, level, Vector3i(q2.x - half.x, fy, q2.y - half.y), Vector3i(q2.x + half.x, fy + 30, q2.y + half.y)):
+		if _on_floor(built.volume, q2, fy, half, rim) and not _in_use(built, plan, level, Vector3i(q2.x - half.x, fy, q2.y - half.y), Vector3i(q2.x + half.x, fy + tall, q2.y + half.y)) \
+				and (tall <= 36 or _open_above(built.volume, q2, fy, half, mini(fy + tall, hi.y))):
 			return q2
 	return Vector2i(-1, -1)
 
@@ -243,6 +402,20 @@ static func _on_floor(vol: VoxelVolume, c: Vector2i, fy: int, half: Vector2i, ri
 				floor_here = floor_here or vol.get_voxel(x, y, z) != 0
 			if not floor_here or vol.get_voxel(x, fy + 26, z) != 0:
 				bad += 1
+	return bad * 12 <= all
+
+
+## Nothing that bears a foot (a gallery, a bridge) hangs over the box below `top`; a post does not count.
+static func _open_above(vol: VoxelVolume, c: Vector2i, fy: int, half: Vector2i, top: int) -> bool:
+	var bad := 0
+	var all := 0
+	for x in range(c.x - half.x, c.x + half.x + 1, 4):
+		for z in range(c.y - half.y, c.y + half.y + 1, 4):
+			all += 1
+			for y in range(fy + 20, top):
+				if vol.get_voxel(x, y, z) != 0:
+					bad += 1
+					break
 	return bad * 12 <= all
 
 
@@ -585,6 +758,23 @@ static func _figures(built: Dictionary, plan: Dictionary, level: int, rm: Dictio
 			_robed(vol, stone, Vector3i(c.x, fy, c.y), x_wall)
 			var yaw: float = [PI * 0.5, -PI * 0.5, 0.0, PI][side]
 			heads.append({at = Vector3(c.x + 0.5, fy + 34.0, c.y + 0.5), yaw = yaw})
+	if heads.size() < 4:                       # a cave has no wall to stand along: they stand about the floor
+		for gx in range(lo.x + 26, hi.x - 25, 34):
+			for gz in range(lo.z + 26, hi.z - 25, 34):
+				var c2 := Vector2i(gx + int(VoxelVolume.hash3(gx, 1, gz) * 14.0) - 7, gz + int(VoxelVolume.hash3(gz, 2, gx) * 14.0) - 7)
+				if heads.size() >= int((m.row as Dictionary).get("n", 10)) or VoxelVolume.hash3(gx, 3, gz) < 0.35:
+					continue
+				if ends.any(func(d2: Vector3i) -> bool: return Vector2(d2.x - c2.x, d2.z - c2.y).length() < 34.0) \
+						or heads.any(func(h2: Dictionary) -> bool: return Vector2((h2.at as Vector3).x - c2.x, (h2.at as Vector3).z - c2.y).length() < 30.0):
+					continue
+				var y := fy                            # the floor of a cave is not level
+				while y < fy + 8 and vol.get_voxel(c2.x, y, c2.y) != 0:
+					y += 1
+				if not _on_floor(vol, c2, y, Vector2i(7, 7), 9) or _in_use(built, plan, level, Vector3i(c2.x - 12, y, c2.y - 12), Vector3i(c2.x + 12, y + 44, c2.y + 12)):
+					continue
+				_clear(built, Vector3i(c2.x - 7, y, c2.y - 7), Vector3i(c2.x + 7, y + FIGURE.y, c2.y + 7), y + FIGURE.y)
+				_robed(vol, stone, Vector3i(c2.x, y, c2.y), false)
+				heads.append({at = Vector3(c2.x + 0.5, y + 34.0, c2.y + 0.5), yaw = floori(VoxelVolume.hash3(gx, 5, gz) * 4.0) * PI * 0.5})
 	if heads.size() < 4:
 		return
 	var head := VoxelVolume.new()
@@ -715,6 +905,131 @@ static func _trestle(pal: VoxelPalette, sz: Vector3i) -> VoxelVolume:
 				if leg or (y == sz.y - 2 and rail):
 					v.set_voxel(x, y, z, int(beam[0]))
 	return v
+
+
+# ------------------------------------------------------------------ the machine
+
+## A great clockwork of rings on a railed plinth; `secret`: the hidden way of this level that its turning opens, "" none.
+static func _orrery(built: Dictionary, plan: Dictionary, level: int, rm: Dictionary, m: Dictionary) -> void:
+	var o: Vector3i = built.get("origin", Vector3i.ZERO)
+	var lo: Vector3i = (rm.lo as Vector3i) - o
+	var hi: Vector3i = (rm.hi as Vector3i) - o
+	var fy := int(rm.floor_y) - o.y
+	var c := _place(built, plan, level, lo, hi, fy, Vector2i(21, 21), 24, 48)
+	if c.x < 0:
+		return
+	var vol: VoxelVolume = built.volume
+	var pal: VoxelPalette = built.pal
+	var stone: Array = pal.groups[&"dflag"]
+	var brass: Array = pal.groups[&"brass"]              # theme-lint: ok (VoxelPalette group id)
+	var top := hi.y
+	_clear(built, Vector3i(c.x - 21, fy, c.y - 21), Vector3i(c.x + 21, fy + 44, c.y + 21), fy + 44)
+	var ghost: Array[Vector3i] = []
+	for x in range(-19, 20):
+		for z in range(-19, 20):
+			var r := Vector2(x, z).length()
+			if r > 18.5:
+				continue
+			for y in range(fy, fy + 14):
+				var h := y - fy
+				var rim := r > 17.0
+				var id := 0
+				if h < 3:
+					id = int(brass[0]) if rim and h == 2 else int(stone[posmod(floori(r / 5.0) + floori(atan2(float(z), float(x)) * 3.0), stone.size())])
+				elif r < 2.6 or rim and (h == 12 or posmod(roundi(atan2(float(z), float(x)) * 18.0 / PI), 3) == 0):
+					id = int(brass[posmod(h, brass.size())])
+				if id != 0:
+					vol.set_voxel(c.x + x, y, c.y + z, id)
+				elif vol.get_voxel(c.x + x, y, c.y + z) == 0:
+					vol.set_voxel(c.x + x, y, c.y + z, int(stone[0]))
+					ghost.append(Vector3i(c.x + x, y, c.y + z))
+	for y2 in range(fy + 14, fy + 26):
+		for q in 4:
+			vol.set_voxel(c.x + (q & 1), y2, c.y + (q >> 1), int(brass[0]))
+	m["ghost"] = ghost
+	m["hub"] = Vector3(c.x + 0.5, mini(fy + 28, top - 8), c.y + 0.5)
+	m["rings"] = [
+		{vol = _ring(pal, 16, 3), tilt = Vector3(0.38, 0.0, 0.0), rate = 0.35},
+		{vol = _ring(pal, 12, 2), tilt = Vector3(0.0, 0.0, -0.55), rate = -0.6},
+		{vol = _ring(pal, 7, 2), tilt = Vector3(-0.3, 0.0, 0.7), rate = 1.1}]
+	var ids: Array[String] = []
+	for id2: String in built.get("mission_points", {}):
+		if id2.begins_with("secret:"):
+			ids.append(id2.trim_prefix("secret:"))
+	ids.sort()
+	m["secret"] = ids[0] if not ids.is_empty() else ""
+	m["lo"] = Vector3i(c.x - 21, fy, c.y - 21)
+	m["hi"] = Vector3i(c.x + 21, fy + 44, c.y + 21)
+	_name_piece(built, String(m.room), Vector3i(c.x, fy, c.y + 24))
+	m["ok"] = true
+
+
+## A ring lying flat, `r` voxels wide from its middle, a globe of `globe` on it and marks round it.
+static func _ring(pal: VoxelPalette, r: int, globe: int) -> VoxelVolume:
+	var v := VoxelVolume.new()
+	var n := (r + globe) * 2 + 3
+	var mid := r + globe + 1
+	v.create(Vector3i(n, globe * 2 + 3, n))
+	pal.apply_to(v)
+	var brass: Array = pal.groups[&"brass"]              # theme-lint: ok (VoxelPalette group id)
+	var gold: Array = pal.groups[&"gold"]                # theme-lint: ok (VoxelPalette group id)
+	for x in n:
+		for z in n:
+			var d := Vector2(x - mid, z - mid).length()
+			if absf(d - r) <= 0.8:
+				var mark := posmod(roundi(atan2(float(z - mid), float(x - mid)) * 24.0 / PI), 4) == 0
+				v.set_voxel(x, globe + 1, z, int(gold[0]) if mark else int(brass[posmod(x + z, brass.size())]))
+				if mark:
+					v.set_voxel(x, globe + 2, z, int(brass[0]))
+			for y in globe * 2 + 3:
+				if Vector3(x - mid - r, y - globe - 1, z - mid).length() <= globe + 0.3:
+					v.set_voxel(x, y, z, int(gold[posmod(y, gold.size())]))
+	return v
+
+
+# ------------------------------------------------------------------ the floor that opens
+
+## From the middle of the room a jagged line to every way in: `cracks` [{cells: columns in order, y of the floor's top}].
+static func _cracks(built: Dictionary, rm: Dictionary, m: Dictionary) -> void:
+	var o: Vector3i = built.get("origin", Vector3i.ZERO)
+	var lo: Vector3i = (rm.lo as Vector3i) - o
+	var hi: Vector3i = (rm.hi as Vector3i) - o
+	var fy := int(rm.floor_y) - o.y
+	var vol: VoxelVolume = built.volume
+	var row: Dictionary = m.row
+	var pal: VoxelPalette = built.pal
+	pal.register_group(&"moment_deep", row.get("deep", []), 0.0, row.has("light"))
+	pal.register_group(&"moment_edge", row.get("edge", []))
+	pal.apply_to(vol)
+	var cracks: Array = []
+	var from := Vector2((lo.x + hi.x) * 0.5, (lo.z + hi.z) * 0.5)
+	for e: Variant in rm.exits:
+		var d := (e as Vector3i) - o
+		var to := Vector2(d.x, d.z)
+		var far := from.distance_to(to)
+		var along := (to - from).normalized()
+		var side := Vector2(-along.y, along.x)
+		var cells: Array[Vector3i] = []
+		for i in maxi(0, int(far) - 14):
+			var bend := (VoxelVolume.value_noise(i / 13.0, float(cracks.size()) * 7.0, 21) - 0.5) * 22.0 + (VoxelVolume.value_noise(i / 4.0, 3.0, 22) - 0.5) * 6.0
+			var p := from + along * i + side * bend * smoothstep(0.0, 20.0, float(i)) * smoothstep(0.0, 20.0, far - i)
+			var y := _floor_at(vol, int(p.x), int(p.y), fy)
+			if y >= 0:
+				cells.append(Vector3i(int(p.x), y, int(p.y)))
+		if cells.size() >= 40:
+			cracks.append({cells = cells, at = d})
+	m["cracks"] = cracks
+	m["lo"] = Vector3i(int(from.x) - 6, fy, int(from.y) - 6)
+	m["hi"] = Vector3i(int(from.x) + 6, fy + 20, int(from.y) + 6)
+	m["ok"] = not cracks.is_empty()
+
+
+## The first air over the floor at this column near `fy`; -1 where there is none (water, a pit, a wall).
+static func _floor_at(vol: VoxelVolume, x: int, z: int, fy: int) -> int:
+	for y in range(fy + 10, fy - 10, -1):
+		if y > 0 and vol.get_voxel(x, y, z) == 0 and vol.get_voxel(x, y - 1, z) != 0:
+			return y if vol.get_voxel(x, y + 12, z) == 0 else -1
+	return -1
 
 
 ## After the walk and the occupants' places are known, before anything is meshed: a hull is drawn and stood on by itself, its

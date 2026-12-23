@@ -12,9 +12,13 @@ extends SceneTree
 ##   MO7 saved in the middle and loaded into a new session: the heap lies there and can be cleared, the crew is up, the
 ##       water stands; a save without a moment has no row and is the same to the byte
 ##   MO8 begun by another player, it happens here too, once
+##   MO30 nothing of a moment stands on a way: a body's width stays free on every stair and before every door
 ##   MO9 the dark: every fire of the room goes out, the farthest first; two of the near ones are called; a hand lights a
 ##       cluster again and it burns after a load, the others stay out
 ##   MO10 the watchers: the heads follow him round the room, then all look at the door that leads on, also after a load
+##   MO12 the kindling: low until he comes, then the nearest first, to the last; they burn on after a load
+##   MO13 the machine: it stands until he comes, then turns; the hidden way of its level goes open, for good; it turns after a load
+##   MO14 the crack: a hair first, then the gap, from the middle toward him; it hurts once and never kills; it lies there after a load
 ##   MO11 the call: those of the room come to him, then those near it; nobody of the level stands in what goes over
 ## Planted (`-- --plant=<name>`): `harsh` (it falls on whoever stands there) MO3 red; `forget` (the save loses the row) MO7
 ## red; `walled` (the pulls do nothing) MO4 red; `deaf` (nobody hears the call) MO11 and MO9 red; `stiff` (the heads do not
@@ -23,7 +27,9 @@ extends SceneTree
 
 const SLOT := 1
 const Rig := preload("res://world/dungeons/tests/ws8b_barrow_rig.gd")
-const KINDS := ["mine", "barrow", "smugglers_cove", "catacomb", "crypt", "ruin_hideout", "warren", "beast_nest", "sewer"]
+const KINDS := ["mine", "barrow", "smugglers_cove", "catacomb", "crypt", "ruin_hideout", "warren", "beast_nest", "sewer",
+	"siege_tunnel", "haunted_manor", "delve_hold", "vault_library", "fey_hollow", "lair", "cult_shrine", "insect_hive",
+	"spire", "ice_cavern", "lava_depth"]
 
 
 ## What SiteStage asks of the living valley.
@@ -70,11 +76,14 @@ func _run() -> void:
 	for kind: String in KINDS:
 		if (_only == "" or _only == kind) and _plans.has(kind):
 			match kind:
-				"mine": await _mine(_plans[kind])
+				"mine", "siege_tunnel": await _mine(_plans[kind])
 				"barrow": await _crew(_plans[kind])
 				"smugglers_cove": await _tide(_plans[kind])
-				"catacomb": await _dark(_plans[kind])
-				"crypt": await _watchers(_plans[kind])
+				"catacomb", "haunted_manor": await _dark(_plans[kind])
+				"delve_hold", "vault_library", "fey_hollow": await _kindle(kind, _plans[kind])
+				"spire": await _machine(_plans[kind])
+				"ice_cavern", "lava_depth": await _crack(kind, _plans[kind])
+				"crypt", "lair": await _watchers(_plans[kind])
 				_: await _called(kind, _plans[kind])
 	print("SUMMARY test_site_moments: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
@@ -89,7 +98,7 @@ func _table() -> void:
 	var kinds: Dictionary = SiteMoments.table().get("kinds", {})
 	for k: String in kinds:
 		var r: Dictionary = kinds[k]
-		if not String(r.get("stage", "")) in ["collapse", "crew", "tide", "dark", "watchers", "call"] or String(r.get("line", "")) == "" or String(r.get("after", "")) == "":
+		if not String(r.get("stage", "")) in ["collapse", "crew", "tide", "dark", "kindle", "watchers", "call", "machine", "crack"] or String(r.get("line", "")) == "" or String(r.get("after", "")) == "":
 			bad.append(k)
 		for when: String in r.get("sounds", {}):
 			if not known.has(String((r.sounds[when] as Array)[0])):
@@ -111,6 +120,8 @@ func _levels() -> void:
 		var staged := 0
 		var bad: Array[String] = []
 		var bare: Array[String] = []
+		var on_ways: Array[String] = []
+		var found := false                            # planted: a box put on this level's own stair or door is found
 		for size: String in ["den", "hold", "delve"]:
 			for s in _seeds:
 				var p := _plan(kind, size, s)
@@ -128,12 +139,23 @@ func _levels() -> void:
 					bare.append("%s %d (%s %s)" % [size, s, rm.get("shape", ""), str((rm.hi as Vector3i) - (rm.lo as Vector3i)) if rm.has("hi") else ""])
 				else:
 					staged += 1
+					if m.has("lo") and not m.has("cracks"):   # a crack in the floor is walked over
+						var way := SiteMoments.on_a_way(b, m.lo, m.hi)
+						if way != "":
+							on_ways.append("%s %d: %s" % [size, s, way])
+					for st: Dictionary in b.get("stair_links", []):
+						var f := (st.foot as Vector3i) - (b.origin as Vector3i)
+						found = found or SiteMoments.on_a_way(b, f - Vector3i(3, 0, 3), f + Vector3i(3, 20, 3)) != ""
+					for d: Dictionary in b.get("doors", []):
+						var g := (d.base as Vector3i) - (b.origin as Vector3i)
+						found = found or SiteMoments.on_a_way(b, g - Vector3i(3, 0, 3), g + Vector3i(3, 20, 3)) != ""
 					if not _plans.has(kind) or size == "hold" and s == 0:
 						_plans[kind] = p
 				for v: Variant in now.violations:
 					if not (was.violations as Array).has(v) and not String(v).begins_with("HEADROOM_LOW"):
 						bad.append("%s %d: %s" % [size, s, v])
 		_ok("MO2", staged > 0 and staged * 2 >= n and bad.is_empty(), "%s: staged in %d of %d levels, new faults of the walk %s, no room in %s" % [kind, staged, n, str(bad), str(bare)])
+		_ok("MO30", on_ways.is_empty() and found, "%s: nothing of it stands on a stair or before a door %s; planted, one that does is found: %s" % [kind, str(on_ways), found])
 
 
 # ------------------------------------------------------------------ a small world
@@ -199,6 +221,17 @@ func _stand(x: Dictionary, p: Vector3, want_m: float, clear_of: Array = []) -> V
 	return got
 
 
+## He stands in the room, out from under the stones of way `n`: 3.2 m from it, or as much more as they reach.
+func _step_clear(x: Dictionary, st: SiteStage, n: int, gate: Vector3) -> void:
+	var hero: RigActor = x.hero
+	var far := 3.2
+	while far < 8.0:
+		hero.global_position = _stand(x, gate, far)
+		if not st._hero_in(n):
+			return
+		far += 0.4
+
+
 ## Can one walk through way `n` now?
 func _passes(x: Dictionary) -> bool:
 	var st: Dictionary = (x.sd as ValleySiteDungeons).state(SLOT)
@@ -248,7 +281,7 @@ func _mine(plan: Dictionary) -> void:
 	hero.global_position = _stand(x, gate, 0.6)
 	var stood := hero.global_position.distance_to(gate)
 	var early := await _until(st, "warn", 2.0)
-	hero.global_position = _stand(x, gate, 3.2)
+	_step_clear(x, st, n0, gate)
 	var warned := await _until(st, "warn", 3.0)
 	var gate_now := st._way_at(st.way)
 	hero.global_position = gate_now + Vector3(0.0, 0.1, 0.0)           # he goes back into it in the last instant
@@ -259,12 +292,12 @@ func _mine(plan: Dictionary) -> void:
 		st._fall()
 		await _frames(3)
 	var free0 := st._way_free(st.way)
-	hero.global_position = _stand(x, gate_now, 3.4)
+	_step_clear(x, st, st.way, gate_now)
 	hero.velocity = Vector3.ZERO
 	var fell := await _until(st, "fall", 4.0) if _plant != "harsh" else true
 	await _frames(2)
 	_ok("MO3", not early and warned and not on_him and not free0 and fell and not _passes(x) and SiteMoments.begun(_save(vs).moment_tags(String(plan.site_id))) == st.way,
-		"nothing while he stands %.1f m from the door (%s); warned %s; not on him in the way (fell: %s); then it falls (%s), passable %s, written %s" % [stood, not early, warned, on_him, fell, _passes(x), str(_save(vs).moment_tags(String(plan.site_id)))])
+		"nothing while he stands %.1f m from the door (%s); warned %s; not on him in the way (fell: %s); then it falls (%s), passable %s, written %s; way %d of %d, in it '%s'" % [stood, not early, warned, on_him, fell, _passes(x), str(_save(vs).moment_tags(String(plan.site_id))), st.way, (st.m.ways as Array).size(), st._who_in(st.way)])
 	var hp0 := hero.vitals.hp
 	hero.vitals.hp = hero.vitals.max_hp
 	await _until(st, "over", 12.0)
@@ -282,13 +315,15 @@ func _mine(plan: Dictionary) -> void:
 		var X: Dictionary = z.x
 		var S_: SiteStage = X.stage
 		var way: Dictionary = (S_.m.ways as Array)[S_.way]
-		var at := S_._way_at(S_.way) + Vector3(way.out as Vector3i) * 1.4 * float(z.side) + Vector3(0.0, 0.1, 0.0)
+		var out := Vector3(way.out as Vector3i)
+		var foot := S_._way_at(S_.way) + (Vector3.ZERO if float(z.side) > 0.0 else way.shift as Vector3) + Vector3(0.0, 0.1, 0.0)     # (before the stones, on his side)
+		var at := foot + out * float(z.side) * 1.4
 		(X.hero as RigActor).global_position = at
 		var sd: ValleySiteDungeons = X.sd
 		var u := sd.nearest_use(SLOT, at)
 		for _k in 8:                                    # a trap or a chest beside the heap may be nearer: a step along it
 			if String(u.get("id", "")) != "m|dig":
-				at = S_._way_at(S_.way) + Vector3(way.out as Vector3i) * (1.4 - 0.1 * _k) * float(z.side) + Vector3(0.0, 0.1, 0.0)
+				at = foot + out * float(z.side) * (1.3 - 0.1 * _k)
 				u = sd.nearest_use(SLOT, at)
 		var said := sd.use_prompt(SLOT, u)
 		var pulls := 0
@@ -311,11 +346,18 @@ func _mine(plan: Dictionary) -> void:
 	# another player began it, elsewhere in the same place
 	var vs4 := DelveBotRun.boot("")
 	var o := _place(vs4, plan)
-	(o.hero as RigActor).global_position = _stand(o, (o.stage as SiteStage)._way_at(0), 4.0)
-	vs4.record_site_dungeon_progress(1, String(plan.site_id), "moment", "begun:0", {})
+	var free := 0                                    # a way nobody stands in: it does not fall on a beast either
+	for i in ((o.stage as SiteStage).m.ways as Array).size():
+		_step_clear(o, o.stage, i, (o.stage as SiteStage)._way_at(i))
+		await _frames(2)
+		if (o.stage as SiteStage)._who_in(i) == "":
+			free = i
+			break
+	var other := "begun:%d" % (free + 1)
+	vs4.record_site_dungeon_progress(1, String(plan.site_id), "moment", "begun:%d" % free, {})
 	var falls := await _until(o.stage, "fall", 3.0)
-	vs4.record_site_dungeon_progress(1, String(plan.site_id), "moment", "begun:1", {})
-	_ok("MO8", falls and _save(vs4).moment_tags(String(plan.site_id)) == ["begun:0"], "begun by the second player: it falls here too, and only once: %s" % str(_save(vs4).moment_tags(String(plan.site_id))))
+	vs4.record_site_dungeon_progress(1, String(plan.site_id), "moment", other, {})
+	_ok("MO8", falls and _save(vs4).moment_tags(String(plan.site_id)) == ["begun:%d" % free], "begun by the second player: it falls here too (%s, in it '%s'), and only once: %s" % [falls, (o.stage as SiteStage)._who_in(free), str(_save(vs4).moment_tags(String(plan.site_id)))])
 	await _end(o)
 
 
@@ -461,6 +503,109 @@ func _dark(plan: Dictionary) -> void:
 	for k2: float in st2.strengths():
 		burns += 1 if k2 > 0.0 else 0
 	_ok("MO9", reach_ok and said != "" and st2.phase == "done" and burns > 0 and st2.points().size() == ids.size() - 1, "\"%s\"; after a load %d of %d burn, %d places left to light; all within reach: %s" % [said, burns, st2._lamps.size(), st2.points().size(), reach_ok])
+	await _end(y)
+	await _end(x)
+
+
+func _kindle(kind: String, plan: Dictionary) -> void:
+	var vs := DelveBotRun.boot("")
+	var x := _place(vs, plan)
+	var st := x.stage as SiteStageRooms
+	if st == null:
+		_ok("MO12", false, "%s: no stage in the mounted level" % kind)
+		return
+	if _plant == "deaf":
+		st.row = st.row.duplicate()
+		st.row["come"] = 0
+		st.row["over_s"] = 0.0
+	var hero: RigActor = x.hero
+	await _frames(3)
+	var low := 0
+	for k0: float in st.strengths():
+		low += 1 if k0 < 0.3 else 0
+	hero.global_position = _stand(x, _way_in(x), 1.5)
+	var could := st._callable("near").size()
+	var first := {}
+	var t := 0.0
+	while t < 16.0 and st.phase != "done":
+		await physics_frame
+		t += 1.0 / Engine.physics_ticks_per_second
+		for i in st.strengths().size():
+			if st.strengths()[i] > 0.5 and not first.has(i):
+				first[i] = t
+	var full := 0
+	var far := 0
+	var near := 0
+	for i in st._lamps.size():
+		full += 1 if st.strengths()[i] == 1.0 else 0
+		var d := hero.global_position.distance_to(st._world((st._lamps[i] as Dictionary).at as Vector3))
+		if d > hero.global_position.distance_to(st._world((st._lamps[far] as Dictionary).at as Vector3)):
+			far = i
+		if d < hero.global_position.distance_to(st._world((st._lamps[near] as Dictionary).at as Vector3)):
+			near = i
+	var y := _place(_reload(vs), plan)
+	await _frames(3)
+	var again := 0
+	for k2: float in (y.stage as SiteStageRooms).strengths():
+		again += 1 if k2 == 1.0 else 0
+	_ok("MO12", low == st._lamps.size() and full == low and float(first.get(near, 99.0)) < float(first.get(far, -1.0)) and st.called.size() == mini(2, could) and again == full,
+		"%s: %d of %d low, then all but %d burn, the nearest after %.1f s, the farthest after %.1f s; %d of %d near ones come; %d burn after a load" % [kind, low, st._lamps.size(), st._lamps.size() - full, first.get(near, -1.0), first.get(far, -1.0), st.called.size(), could, again])
+	await _end(y)
+	await _end(x)
+
+
+func _machine(plan: Dictionary) -> void:
+	var vs := DelveBotRun.boot("")
+	var x := _place(vs, plan)
+	var st := x.stage as SiteStageRooms
+	if st == null:
+		_ok("MO13", false, "no stage in the mounted level")
+		return
+	await _frames(3)
+	var still := st.turned()
+	var id := "secret:" + String(st.m.secret)
+	var shut: bool = not (st.sd.state(SLOT).cleared as Dictionary).has(id)
+	(x.hero as RigActor).global_position = _stand(x, _way_in(x), 1.5)
+	if _plant == "stiff":
+		st.m["rings"] = (st.m.rings as Array).map(func(r: Dictionary) -> Dictionary: return {rate = 0.0, tilt = r.tilt})
+	await _until(st, "over", 14.0)
+	var by := absf(st.turned()[0] - still[0])
+	var open: bool = (st.sd.state(SLOT).cleared as Dictionary).has(id)
+	var y := _place(_reload(vs), plan)
+	var ys := y.stage as SiteStageRooms
+	await _frames(30)
+	var again := absf(ys.turned()[0])
+	var still_open: bool = (ys.sd.state(SLOT).cleared as Dictionary).has(id)
+	_ok("MO13", still[0] == 0.0 and by > 1.0 and again > 0.05 and (id == "secret:" or shut and open and still_open),
+		"the rings turn %.1f rad, after a load %.2f in half a second; the hidden way '%s' was shut %s, is open %s, after a load %s" % [by, again, id, shut, open, still_open])
+	await _end(y)
+	await _end(x)
+
+
+func _crack(kind: String, plan: Dictionary) -> void:
+	var vs := DelveBotRun.boot("")
+	var x := _place(vs, plan)
+	var st := x.stage as SiteStageRooms
+	if st == null:
+		_ok("MO14", false, "%s: no stage in the mounted level" % kind)
+		return
+	var hero: RigActor = x.hero
+	hero.global_position = _stand(x, _way_in(x), 1.5)
+	var warned := await _until(st, "warn", 6.0)
+	var before := st.opened()
+	await _until(st, "crack", 4.0)
+	await _frames(20)
+	var half := st.opened()
+	var n := st.way
+	hero.vitals.hp = 5.0
+	st._bite(50.0)
+	var lives := hero.vitals.hp > 0.0 and not hero.is_down()
+	await _until(st, "over", 8.0)
+	var y := _place(_reload(vs), plan)
+	var ys := y.stage as SiteStageRooms
+	await _frames(3)
+	_ok("MO14", warned and before == 0.0 and half > 0.0 and half < 1.0 and st.opened() == 1.0 and lives and ys.way == n and ys.opened() == 1.0,
+		"%s: a hair first (gap %.2f), then %.2f, then %.2f of %d pieces toward way %d of %d; he lives %s; after a load way %d, %.2f" % [kind, before, half, st.opened(), st._gaps.size(), n, (st.m.cracks as Array).size(), lives, ys.way, ys.opened()])
 	await _end(y)
 	await _end(x)
 
