@@ -1,6 +1,6 @@
-# Result 1223_062433_dungeons (part, 2 to come, by GT6)
+# Result 1223_062433_dungeons (part, 1 to come, by GT6)
 - branch: claude/prod-moments @ 6676012c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly unless said
-- **0 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leaks at exit: none
+- **0 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leaks at exit: none
 
 Every fault of 1223_054644 is mended, no SCRIPT ERROR. **One new red in the plain run: MO7 "loaded while it rose: it stands at 38.8".** Harsh is caught (MO3).
 
@@ -8,6 +8,7 @@ Every fault of 1223_054644 is mended, no SCRIPT ERROR. **One new red in the plai
 |---|---|---|---|
 | test_site_moments -- --plant=harsh --only=mine | **FAIL** rc=1 | 100 | 0 |
 | test_site_moments | **FAIL** rc=1 | 325 | 0 |
+| test_site_moments -- --plant=walled --only=mine | **FAIL** rc=1 | 128 | 0 |
 
 **test_site_moments -- --plant=harsh --only=mine** (rc=1, 100 s)
 ```
@@ -19,6 +20,14 @@ SUMMARY test_site_moments: 9 passed, 1 failed
 ```
   [FAIL] MO7 loaded while it rose: it stands at 38.8
 SUMMARY test_site_moments: 16 passed, 1 failed
+```
+
+**test_site_moments -- --plant=walled --only=mine** (rc=1, 128 s)
+```
+  [FAIL] MO4 from the outside: "[E] Pull the stones away", 9 pulls, open false, written ["begun:0"]
+  [FAIL] MO4 a second player from within: "[E] Pull the stones away", 9 pulls, open false, written ["begun:0"]
+  [FAIL] MO4 loaded again it is still open, and there is nothing to dig
+SUMMARY test_site_moments: 7 passed, 3 failed
 ```
 
 ## whole output: test_site_moments -- --plant=harsh --only=mine
@@ -58,5 +67,21 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
   [PASS] MO6 the water rises 0.48 m (30.8, 32.1, 38.6), the hull 0.32 m
   [FAIL] MO7 loaded while it rose: it stands at 38.8
 SUMMARY test_site_moments: 16 passed, 1 failed
+```
+
+## whole output: test_site_moments -- --plant=walled --only=mine
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+  [PASS] MO1 3 kinds with a stage []
+  [PASS] MO2 mine: staged in 6 of 6 levels, new faults of the walk [], no room in []
+  [PASS] MO7 a save in which nothing has happened has no such row
+  [PASS] MO3 nothing while he stands 0.9 m from the door (true); warned true; not on him in the way (fell: false); then it falls (true), passable false, written ["begun:0"]
+  [PASS] MO3 who stands still through all the stones loses 27 of 100 (100 before)
+  [PASS] MO7 loaded after the fall: the heap lies in way 0 (true), it can be dug
+  [FAIL] MO4 from the outside: "[E] Pull the stones away", 9 pulls, open false, written ["begun:0"]
+  [FAIL] MO4 a second player from within: "[E] Pull the stones away", 9 pulls, open false, written ["begun:0"]
+  [FAIL] MO4 loaded again it is still open, and there is nothing to dig
+  [PASS] MO8 begun by the second player: it falls here too, and only once: ["begun:0"]
+SUMMARY test_site_moments: 7 passed, 3 failed
 ```
 

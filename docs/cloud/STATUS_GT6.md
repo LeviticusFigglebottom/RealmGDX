@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 06:35 UTC (running: 053618_one-trial test_flagon_night_counts (changed copy: presses ValleyRest card), 062433_dungeons test_site_moments -- --plant=forget, 062433_dungeons test_site_moments -- --plant=walled --only=mine, 053618_one-trial_base test_db_boss_duels; 268 suites waiting)
+Heartbeat: 2026-12-23 06:37 UTC (running: 062433_dungeons test_site_moments -- --plant=forget, 053618_one-trial_base test_db_boss_duels, 053618_one-trial test_flagon_night_counts (changed copy, prints the hour and the purse); 267 suites waiting)
 
 ## Now
 | request | branch | commit | state |
@@ -10,7 +10,7 @@ Heartbeat: 2026-12-23 06:35 UTC (running: 053618_one-trial test_flagon_night_cou
 | 024748_lead-one_c | claude/cloud-z-one | ad69750d | 0/200 done, 0 red |
 | 052011_dungeons | claude/prod-bow-probe | 49da8971 | 4/4 done, 0 red |
 | 052001_dungeons | claude/prod-bow-probe | 49da8971 | 0/12 done, 0 red |
-| 053618_one-trial | claude/pc-one-trial | 6578bc11 | 34/39 done, 7 red |
+| 053618_one-trial | claude/pc-one-trial | 6578bc11 | 35/39 done, 8 red |
 | 054125_people | claude/people-bearing | 66df3d8f | 1/13 done, 0 red |
 | 053618_one-trial_base | claude/one (feeder claude/cloud-z-one) | ad69750d | 3/4 done, 2 red |
 | 054554_dungeons | claude/prod-wide-bodies | c9b28ceb | 0/12 done, 0 red |
@@ -18,7 +18,7 @@ Heartbeat: 2026-12-23 06:35 UTC (running: 053618_one-trial test_flagon_night_cou
 | 053618_one-trial_s4b | claude/trial-s4b | 427dbe9d | 4/4 done, 0 red |
 | 060123_one-trial2 | claude/pc-one-trial | b6d58511 | 8/8 done, 3 red |
 | 061124_dungeons | claude/prod-hoard-call | 507462ce | 3/13 done, 0 red |
-| 062433_dungeons | claude/prod-moments | 6676012c | 2/4 done, 2 red |
+| 062433_dungeons | claude/prod-moments | 6676012c | 3/4 done, 3 red |
 | 063208_dungeons | claude/prod-looker | c99b5ec2 | 0/6 done, 0 red |
 | 063217_dungeons | claude/prod-looker | c99b5ec2 | 0/1 done, 0 red |
 | 063423_dungeons | claude/prod-moments | 1a8cc440 | 0/11 done, 0 red |
