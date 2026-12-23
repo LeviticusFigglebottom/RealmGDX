@@ -123,8 +123,21 @@ func _run() -> void:
 	_face(knee)
 	await _frames(8)
 	await _shot("%02d_kneels_fp" % (n + 1))
+	pc.set_view(&"tp")
+	knee.y += 0.7
+	_face(knee)
 	await create_timer(4.0).timeout
 	await _shot("%02d_what_he_gives" % (n + 2))
+	Input.action_press(&"interact")
+	var ev := InputEventAction.new()
+	ev.action = &"interact"
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await _frames(6)
+	Input.action_release(&"interact")
+	await create_timer(0.6).timeout
+	await _shot("%02d_what_he_gives_taken" % (n + 2))
+	print("WARDEN: the seal was taken by the button: %s" % str(not wf._offers))
 	var seal := bool(hz.get_slot_profile(0).get("iron_seal_awarded", false))
 	# another visit: struck down, he wakes in the way in; and with the four fires lit
 	(hz._slot_profiles[0] as Dictionary)["iron_seal_awarded"] = false

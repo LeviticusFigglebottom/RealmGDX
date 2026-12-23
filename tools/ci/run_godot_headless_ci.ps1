@@ -599,6 +599,8 @@ $godotSuites = @(
     # The Vault Warden fought with the sword: his strokes, his words, what is kept of him; and his table of answers.
     @{ Name = "test_vault_warden"; Script = "res://scenes/dungeon/tests/test_vault_warden.gd" },
     @{ Name = "test_vault_warden_answers"; Script = "res://scenes/dungeon/tests/test_vault_warden_answers.gd" },
+    @{ Name = "test_big_foe_camera"; Script = "res://actors/player/tests/test_big_foe_camera.gd" },
+    @{ Name = "test_boss_captions"; Script = "res://world/dungeons/db/tests/test_boss_captions.gd" },
     @{ Name = "test_vault_way_up"; Script = "res://scenes/dungeon/tests/test_vault_way_up.gd" },
     # b-review regressions (docs/slice/b-review/README.md).
     @{ Name = "test_drop_words"; Script = "res://scenes/valley/tests/test_drop_words.gd" },

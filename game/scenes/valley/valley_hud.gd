@@ -847,6 +847,7 @@ func update_state(state: Dictionary) -> void:
 ## lines) and the panel stays up for the longer of the two; nothing is erased unread.
 const TOAST_READ_S := 1.0
 const TOAST_STACK := 3
+const TOAST_LINES := 12                  # nothing said in a fight is cut (three warnings of a boss at the largest letters)
 ## Tests only (test_z_long_play LP7, the planted fault): true replaces an unread toast, as before cloud Z.
 static var planted_no_stack := false
 var toasts_shown := 0
@@ -1380,7 +1381,7 @@ func _build_hud() -> void:
 	_status_toast_lbl.set_meta(&"hud_font_full_scale", true)
 	_status_toast_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status_toast_lbl.custom_minimum_size = Vector2(320, 0)
-	_status_toast_lbl.max_lines_visible = 3
+	_status_toast_lbl.max_lines_visible = TOAST_LINES
 	srow.add_child(_status_toast_lbl)
 
 	# 8b. The goal line, top left under the captions: the step the player is on (ValleyFirstHour)

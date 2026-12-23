@@ -635,7 +635,7 @@
         "relieve": "\"I did. Your watch is over.\"", "relieve_hint": "He lays down his charge without a blow",
         "relieved": "For a long moment nothing moves. Then the Warden goes down on one knee, stone grinding on stone, and holds out his iron seal. \"Then I am relieved.\"",
         "draw": "Draw, and face him", "draw_hint": "Walk away from him to yield", "leave": "Not yet", "leave_hint": "He will be here", "part": "Leave him to his rest",
-        "prompt": "Speak to the Vault Warden",
+        "prompt": "Speak to the Vault Warden", "take": "Take the iron seal",
         "yielded": "You give him the hall. He goes back to his plinth, and waits.",
         "downed": "He grounds his halberd over you, and does not strike again.",
         "woke": "You wake where you came in. He has carried you there.",

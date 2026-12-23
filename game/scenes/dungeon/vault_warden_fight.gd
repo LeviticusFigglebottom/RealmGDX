@@ -113,6 +113,9 @@ func begin(p_slot: int) -> Dictionary:
 	sd2["hooks"] = []
 	sd2["loot"] = []
 	ai.species_data = sd2
+	var st := MonsterLook.stature("vault_warden")      # his own size, not a draugr's: the lock, the lens and the bar over him go by it
+	rec.height_m = float(st.get("height", 2.44))
+	rec.radius = maxf(float(rec.radius), float(st.get("radius", 0.5)))
 	rec.lurk = false
 	rec.awake = true
 	rec.hurt_by_slot = p_slot
@@ -218,6 +221,8 @@ func answer(id: String, p_slot: int) -> void:
 ## His watch is over: the seal, what he held, and the plates in the floor lie still for good.
 func _over(how: String, more: int) -> void:
 	done = how
+	_offers = true
+	_offered_s = 0.0
 	hz.record_live_duel(_striker, "victory", strokes_shown)
 	hz.set_plates_asleep(true)
 	var j := _journey()
@@ -228,6 +233,37 @@ func _over(how: String, more: int) -> void:
 		_say_after(_line("paid" if back > 0 else "paid_none", {"cost": str(back), "more": str(more)}))
 	elif back > 0:
 		_say_after(_line("back", {"cost": str(back)}))
+
+
+## The fight is on, or he kneels: the hall is his (Dungeon.foe_on_him: no other prompt).
+func holds_the_hall() -> bool:
+	return active or _kneel >= 0.0
+
+
+## He kneels and holds the seal out until it is taken from his hand, OFFER_S at the longest (it is the player's from the
+## moment he yields: nothing is lost by walking away).
+const OFFER_S := 25.0
+const TAKE_M := 2.6
+var _offers := false
+var _offered_s := 0.0
+var _seal_light: OmniLight3D = null
+
+
+func offer_words(p_slot: int) -> String:
+	if not _offers or _kneel < KNEEL_S * 0.8:
+		return ""
+	var a := vault.fight_actor(p_slot)
+	if a == null or a.is_down() or a.global_position.distance_to(hz._warden_body_pivot.global_position) > TAKE_M:
+		return ""
+	return _line("take")
+
+
+func take_seal(p_slot: int) -> bool:
+	if offer_words(p_slot) == "":
+		return false
+	_offers = false
+	hz._play_3d_cue(&"coin_purse", _body.point("seal") if _body != null else hz._warden_body_pivot.global_position, p_slot, "", "")
+	return true
 
 
 ## A second line, once the first has been read.
@@ -445,9 +481,32 @@ func _show(dt: float) -> void:
 	_body.position = piv.position
 	_body.rotation.y = _body_yaw
 	var m := moment(rec, walking)
-	_body.visor("out" if done != "" and _kneel < 0.0 else "")     # he has given the seal and his watch is over
+	_watched()
+	_body.visor("out" if done != "" and not _offers and (_kneel < 0.0 or _kneel >= KNEEL_S) else "")     # he has given the seal and his watch is over
 	_body.show_moment(String(m[0]), float(m[1]), dt)
 	_light(m, dt)
+
+
+## While he kneels the lens treats him as the one before the hero (PlayerController.regard), and the seal in his hand has
+## a little light of its own: it is what is to be seen.
+func _watched() -> void:
+	var a := vault.fight_actor(_striker)
+	var pc: Variant = a.get_meta(&"controller") if a != null and a.has_meta(&"controller") else null
+	if is_instance_valid(pc) and pc is PlayerController:
+		var at: Vector3 = hz._warden_body_pivot.global_position
+		(pc as PlayerController).regard = {"id": "warden_kneels", "feet": at, "point": at + Vector3(0.0, 1.2, 0.0), "height": 2.44, "radius": 0.5, "valid": true} if _kneel >= 0.0 else {}
+	if _seal_light == null and _offers:
+		_seal_light = OmniLight3D.new()
+		_seal_light.name = "SealLight"
+		_seal_light.light_color = Color("#ffd9a0")
+		_seal_light.omni_range = 1.1
+		_seal_light.shadow_enabled = false
+		hz._warden_root.add_child(_seal_light)
+	if _seal_light != null:
+		_seal_light.visible = _offers and _kneel >= 0.0
+		_seal_light.light_energy = 1.2 * clampf(_kneel / KNEEL_S, 0.0, 1.0)
+		if _seal_light.visible:
+			_seal_light.global_position = _body.point("seal") + _body.global_basis.z * 0.35 + Vector3.UP * 0.25
 
 
 ## The hall takes the light of his visor; he himself takes ON_HIM of it, from behind and above, so that it runs along his
@@ -573,7 +632,10 @@ func _draw(dt: float) -> void:
 		target = root3.to_local(best.cell_to_world(rec.cell))
 		yaw = angle_difference(root3.global_rotation.y, float(rec.yaw))
 	elif _kneel >= 0.0:
-		_kneel += dt
+		_offered_s += dt
+		if _offered_s > OFFER_S:
+			_offers = false
+		_kneel = minf(_kneel + dt, KNEEL_S) if _offers else maxf(_kneel + dt, KNEEL_S + 2.0)     # (taken: a breath, then he stands)
 		target = piv.position                       # on one knee where he fell; then he walks home
 		yaw = piv.rotation.y - deg_to_rad(float(_pose.turn))
 		if _kneel > KNEEL_S + 3.0:

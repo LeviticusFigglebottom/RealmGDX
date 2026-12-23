@@ -334,6 +334,11 @@ func _vault_follow_hero() -> void:
 
 ## Lane scenes: what the interact key would do here, in the player's words, for the player's HUD.
 func _vault_prompt_words() -> String:
+	var w0 := _warden_words()
+	if w0 != "":
+		return w0
+	if foe_on_him():                        # (the words of the last thing in reach stood on through a whole fight)
+		return ""
 	for m: Object in [alcove_sanctuary, reliquary_bridge, hazards_warden]:
 		if m != null and is_instance_valid(m):
 			var w := String(m.get(&"prompt_words"))
@@ -2250,7 +2255,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_released(&"block"):
 			_look = false
 			return
-	if _walking and InputMap.has_action(&"interact") and event.is_action_pressed(&"interact") and foe_on_him():
+	if _walking and InputMap.has_action(&"interact") and event.is_action_pressed(&"interact") and _warden_words() != "":
+		vault_fight.warden.take_seal(local_slot)
+	elif _walking and InputMap.has_action(&"interact") and event.is_action_pressed(&"interact") and foe_on_him():
 		_use_door()                             # in a fight E is the way out and nothing else
 	elif _walking and InputMap.has_action(&"interact") and event.is_action_pressed(&"interact"):
 		var probe_i := _walker.global_position if is_instance_valid(_walker) else Vector3.ZERO
@@ -2353,9 +2360,21 @@ func _sync_interior_cut() -> void:
 		m.set_shader_parameter(&"canopy_trunk_m", hero.y - global_position.y + 0.15)
 
 
-## A foe is awake and close: nothing in the vault offers itself for use, and E uses nothing.
+## A foe is awake and close, or the Warden is at him (however far off, and until he has stood up from his knee), or he lies
+## struck down: nothing in the vault offers itself for use, and E uses nothing.
 func foe_on_him() -> bool:
-	return vault_fight != null and is_instance_valid(vault_fight) and vault_fight.foe_near(VaultFight.ENGAGED_M)
+	if vault_fight == null or not is_instance_valid(vault_fight):
+		return false
+	if vault_hero != null and is_instance_valid(vault_hero) and vault_hero.is_down():
+		return true
+	return vault_fight.foe_near(VaultFight.ENGAGED_M) or (vault_fight.warden != null and vault_fight.warden.holds_the_hall())
+
+
+## What the kneeling Warden offers him, when he stands before it ("" otherwise).
+func _warden_words() -> String:
+	if vault_fight == null or not is_instance_valid(vault_fight) or vault_fight.warden == null:
+		return ""
+	return vault_fight.warden.offer_words(local_slot)
 
 
 func _process(delta: float) -> void:

@@ -12,7 +12,8 @@ extends SceneTree
 ##        the way in, who draws off is come for, and with his four fires lit he is relieved without a blow
 ##   VW16 the warning's light does not paint him
 ##   VW15 the words under a blow are that blow's
-##   VW17 a line too long for the strip breaks where a sentence ends
+##   VW17 a line too long for one line stands on two; one too long for two breaks where a sentence ends
+##   VW18 he holds the seal out until it is taken, and until then the hall offers nothing else
 ##   VW7  walking off yields, falling loses: no seal, he is home, and he can be taken on again; a save in mid-fight
 ##        gives no seal and leaves him to be fought
 ## godot --headless --path game --script res://scenes/dungeon/tests/test_vault_warden.gd -- --player-session
@@ -149,10 +150,11 @@ func _run() -> void:
 	var long := "Meet it: a blow like that can be turned. The Vault Warden raises the halberd straight up over his crest."
 	var font := ThemeDB.fallback_font
 	var wide := font.get_string_size(long, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-	var pages := CaptionStrip.split_to_fit(long, font, 16, wide * 0.82)
-	var run_on := CaptionStrip.split_to_fit(long.replace(". ", ", "), font, 16, wide * 0.82)
-	_ok(pages.size() == 2 and pages[0].ends_with("turned.") and pages[1].begins_with("The Vault") and run_on.size() == 2 and run_on[0].ends_with("…"),
-		"VW17 a long line breaks at its sentence's end; one with no such end at a word (%s, %s)" % [str(pages), str(run_on)])
+	var whole := CaptionStrip.split_to_fit(long, font, 16, wide * 0.82)
+	var pages := CaptionStrip.split_to_fit(long, font, 16, wide * 0.45)
+	var run_on := CaptionStrip.split_to_fit(long.replace(". ", ", "), font, 16, wide * 0.45)
+	_ok(whole.size() == 1 and pages.size() == 2 and pages[0].ends_with("turned.") and pages[1].begins_with("The Vault") and run_on.size() == 2 and run_on[0].ends_with("…"),
+		"VW17 a long line stands whole on two lines; one longer than that breaks at its sentence's end, one with no such end at a word (%s, %s)" % [str(pages), str(run_on)])
 
 	# ---------------------------------------------------------------- VW5
 	var nearest := 9.0
@@ -183,7 +185,7 @@ func _run() -> void:
 	_tick(4)
 	_ok(not wf.active and bool(hz.get_slot_profile(0).get("iron_seal_awarded", false)) and int(hz.get_slot_profile(0).warden_victories) == victories + 1, "VW6 he kneels and the seal is given")
 	var after := hz.export_state_dict()
-	_tick(60 * 14)
+	_tick(60 * 42)                          # (nobody takes the seal from his hand: he holds it OFFER_S, then stands up)
 	_ok(Vector2(piv.position.x, piv.position.z).length() < 0.1 and wf._shield_parent == null and absf(piv.scale.y - 1.0) < 0.02, "VW6 he walks home and takes his shield up again")
 	var refused: Dictionary = wf.begin(0)
 	_ok(wf.done == "beaten" and not bool(refused.ok) and not wf.active and (wf.words(0).choices as Array).size() == 1, "VW11 beaten he stays beaten: %s" % str(refused.get("error", "")))
@@ -261,7 +263,23 @@ func _run() -> void:
 	hz._on_card_choice("relieve")
 	_ok(offers.has("relieve") and offers.has("live") and wf.done == "relieved" and not wf.active and not hz.is_panel_open and bool(hz.get_slot_profile(0).get("iron_seal_awarded", false))
 		and String(wf.moment({}, false)[0]) == "kneel", "VW14 with his four fires lit he can be relieved: he kneels and gives his seal without a blow")
+	# ---------------------------------------------------------------- VW18: the seal is held out until it is taken
+	hero.global_position = hz.get_warden_position() + Vector3(1.6, 0.05, 1.6)
+	var early: String = dung._vault_prompt_words()
+	_tick(60 * 6)
+	var held := wf._body.point("seal")
+	var knee: Vector3 = hz._warden_body_pivot.global_position
+	var reach := Vector2(held.x - knee.x, held.z - knee.z).length()
+	var words: String = dung._vault_prompt_words()
+	var no_other: bool = dung.foe_on_him()
+	hero.global_position += Vector3(4.0, 0.0, 4.0)
+	var from_afar: String = dung._vault_prompt_words()
+	hero.global_position -= Vector3(4.0, 0.0, 4.0)
+	_ok(early == "" and words == wf._line("take") and words != "" and from_afar == "" and no_other and String(wf.moment({}, false)[0]) == "kneel" and reach > 0.5 and wf._seal_light != null and wf._seal_light.visible,
+		"VW18 six seconds on he still kneels and holds the seal %.2f m out before him, lit; the one thing offered is to take it (\"%s\"), from afar nothing" % [reach, words])
+	var took := wf.take_seal(0)
 	_tick(60 * 8)
+	_ok(took and not wf.take_seal(0) and not wf.holds_the_hall() and not wf._seal_light.visible, "VW18 taken, he stands up and goes home, and the hall offers its things again")
 	_ok(wf.visor_light(wf.moment({}, false)) == 0.0 and String(hz.check_step_hazards(plate, 0).get("reason", "")) == "asleep", "VW14 his light stays out and the plates lie still")
 
 	# ---------------------------------------------------------------- VW9

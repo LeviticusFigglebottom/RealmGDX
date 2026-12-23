@@ -1,9 +1,9 @@
 class_name CaptionStrip
 extends Control
-## The caption pill (surface S07): one caption on screen, on one line, as `hud_iron` text on a soft dark wash.
+## The caption pill (surface S07): one caption on screen, on one line or two, as `hud_iron` text on a soft dark wash.
 ##
 ##   - One line, 37 du tall at text size 1.0 (44 px at 1080p; the gate is 48). Width fits the words, up to 900 du.
-##     Above text size 1.25 a caption may wrap to two lines (accessibility wins over the one-line rule).
+##     What one line cannot hold stands on two, whole at every text size; it is never cut off with dots.
 ##   - The speaker is a name, never a role id: "merchant" shows as "Merchant". It is drawn in the accent colour
 ##     in the label face, the line in the body face.
 ##   - One caption at a time. Spoken dialogue > directed bark > ambient bark. A higher line replaces a lower one
@@ -28,7 +28,6 @@ const PILL_HEIGHT := 37.0
 ## Distance from the safe frame's bottom edge to the pill's bottom edge (the prompt sits under it).
 const BOTTOM_OFFSET := 64.0
 const MAX_WIDTH := 900.0
-const WRAP_ABOVE_SCALE := 1.25
 const PRIORITY_AMBIENT := 1
 const PRIORITY_DIRECTED := 2
 const PRIORITY_DIALOGUE := 3
@@ -219,8 +218,7 @@ func _layout() -> void:
 	_fit_line()
 
 
-## One line: the line label is exactly as wide as its words, or clipped with an ellipsis at the cap. Above text
-## size 1.25 it wraps inside the same bounded width instead.
+## One line exactly as wide as its words; two when they do not fit, both about as long, so the pill stays small.
 func _fit_line() -> void:
 	if _line_lbl == null:
 		return
@@ -229,11 +227,20 @@ func _fit_line() -> void:
 	var text := _line_lbl.text
 	var room := _line_room()
 	var text_w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x if font != null else room
-	var wrap := Metrics.text_scale(text_scale) > WRAP_ABOVE_SCALE and text_w > room
+	var wrap := font != null and text_w > room
+	var w := minf(ceilf(text_w) + 1.0, room)
+	var most := lines_for(room, Metrics.text_scale(text_scale))
+	if wrap:
+		var n := mini(lines_of(text, font, fs, room - 4.0), most)
+		var narrow := ceilf(text_w / n) + 4.0
+		while narrow < room and lines_of(text, font, fs, narrow - 4.0) > n:
+			narrow += 8.0
+		w = minf(narrow, room)
 	_line_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
-	_line_lbl.max_lines_visible = 2 if wrap else 1
-	_line_lbl.clip_text = (not wrap) and text_w > room
-	_line_lbl.custom_minimum_size = Vector2(minf(ceilf(text_w) + 1.0, room), 0.0)
+	_line_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if wrap else HORIZONTAL_ALIGNMENT_LEFT
+	_line_lbl.max_lines_visible = most if wrap else 1
+	_line_lbl.clip_text = false
+	_line_lbl.custom_minimum_size = Vector2(w, 0.0)
 	_line_lbl.tooltip_text = text
 
 
@@ -407,38 +414,58 @@ static func speaker_from_cue(cue_name: StringName, bus: StringName, text: String
 	return c
 
 
-## Cuts a line that is too wide for the pill into parts that each fit, at sentence ends first and word gaps
-## otherwise. The strip shows the parts one after another, so a long line is read whole and never wraps.
-static func split_to_fit(text: String, font: Font, font_size: int, room: float) -> PackedStringArray:
+## The strip shows a caption whole, in one line or two (a warning in a fight is read at a glance or not at all: the lead's
+## word on the Warden's film, where the tells ended in "..."). Only what two lines cannot hold is told in parts, one after the
+## other, cut at a sentence's end; within a sentence only when one sentence alone is longer than two lines.
+const LINES := 2
+const LINES_MAX := 5
+
+## Lines a caption may take: two at the ordinary text size on a 16:9 screen; with bigger letters or a narrower screen as many
+## more as the same words then need, so that nobody reads less of a warning for reading it larger.
+static func lines_for(room: float, scale: float) -> int:
+	return clampi(ceili(float(LINES) * scale * ROOM_16_9 / maxf(room, 1.0) - 0.02), LINES, LINES_MAX)
+
+const ROOM_16_9 := 544.0
+
+
+static func split_to_fit(text: String, font: Font, font_size: int, room: float, lines := LINES) -> PackedStringArray:
 	var out := PackedStringArray()
-	if font == null or room <= 0.0 or font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= room:
+	if font == null or room <= 0.0 or lines_of(text, font, font_size, room) <= lines:
 		out.append(text)
 		return out
-	var words := text.split(" ", false)
 	var cur := ""
-	for i in words.size():
-		var w := words[i]
+	for w: String in text.split(" ", false):
 		var trial := w if cur == "" else cur + " " + w
-		var more := i < words.size() - 1
-		var shown := trial + (" …" if more else "")
-		if cur != "" and font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > room:
-			var end := maxi(cur.rfind(". "), maxi(cur.rfind("! "), cur.rfind("? ")))
-			if end > 0 and font.get_string_size(cur.left(end + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > room * 0.25:
-				out.append(cur.left(end + 1))      # back to the last whole sentence: half of the next one is worth nothing in a fight
-				cur = cur.substr(end + 2) + " " + w
-			else:
-				out.append(cur + " …")
-				cur = w
-		else:
+		if cur == "" or lines_of(trial + " …", font, font_size, room) <= lines:
 			cur = trial
-			# A sentence end past the half-way mark is a better place to stop than the last word that fits.
-			if more and (w.ends_with(".") or w.ends_with("!") or w.ends_with("?")) \
-					and font.get_string_size(cur, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > room * 0.5:
-				out.append(cur)
-				cur = ""
+			continue
+		var end := maxi(cur.rfind(". "), maxi(cur.rfind("! "), cur.rfind("? ")))
+		if cur.ends_with(".") or cur.ends_with("!") or cur.ends_with("?"):
+			out.append(cur)
+			cur = w
+		elif end > 0:
+			out.append(cur.left(end + 1))
+			cur = cur.substr(end + 2) + " " + w
+		else:
+			out.append(cur + " …")
+			cur = w
 	if cur != "":
 		out.append(cur)
 	return out
+
+
+## How many lines `text` takes in a column `room` wide.
+static func lines_of(text: String, font: Font, font_size: int, room: float) -> int:
+	var n := 1
+	var cur := ""
+	for w: String in text.split(" ", false):
+		var trial := w if cur == "" else cur + " " + w
+		if cur != "" and font.get_string_size(trial, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > room:
+			n += 1
+			cur = w
+		else:
+			cur = trial
+	return n
 
 
 static func caption_priority(cue_name: StringName, is_dialogue: bool) -> int:
@@ -553,9 +580,8 @@ func _show_active() -> void:
 	_speaker_lbl.visible = show_names and sp != ""
 	# The speaker has its own label; the line label carries the words (or the bracketed sound caption).
 	var full := raw if _speaker_lbl.visible else String(rec["display_text"])
-	var parts := PackedStringArray([full])
-	if Metrics.text_scale(text_scale) <= WRAP_ABOVE_SCALE:
-		parts = split_to_fit(full, _line_lbl.get_theme_font(&"font"), _line_lbl.get_theme_font_size(&"font_size"), _line_room())
+	var parts := split_to_fit(full, _line_lbl.get_theme_font(&"font"), _line_lbl.get_theme_font_size(&"font_size"), _line_room() - 4.0,
+			lines_for(_line_room(), Metrics.text_scale(text_scale)))
 	rec["parts"] = parts
 	var life := 0.0
 	for part: String in parts:
