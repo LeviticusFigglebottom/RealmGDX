@@ -68,10 +68,28 @@ func _meet(ride: bool) -> void:
 	lv.world.teleport_player(a, at)
 	await _ticks(20)
 	if ride:
+		for i in 300:                                  # (a bite just had leaves him reeling a moment)
+			if bool(vm.can_mount(0)["ok"]):
+				break
+			ce._wolf_pack_break_off()
+			await physics_frame
 		var r := vm.mount(0)
 		if not bool(r["ok"]):
 			print("    not mounted: ", r)
 		await _ticks(70)
+
+
+## He steers as a rider does: away from them, round what stands in the way.
+func _steer(away: float) -> void:
+	for off: float in [0.0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.3, -1.3, 1.8, -1.8, 2.4, -2.4]:
+		var d := Vector3(sin(away + off), 0.0, cos(away + off))
+		var free := true
+		for k in 6:
+			var p := hb.global_position + d * (2.0 * k)
+			free = free and hb._blocked_along(d, 1.0, Vector3(p.x, lv.world.ground_y_at(p.x, p.z), p.z)) == &""
+		if free:
+			lv.player_ctrl.cam_yaw = away + off + PI
+			return
 
 
 func _pack_dist() -> float:
@@ -159,20 +177,22 @@ func _run() -> void:
 		hb.wounds.hp = HorseWounds.most() * left
 		var bitten0 := bites.size()
 		var away := a.global_position - (ce._wolves[0]["pos"] as Vector3)
-		hb.heading = atan2(away.x, away.z)
-		lv.player_ctrl.cam_yaw = hb.heading + PI
+		var flee := atan2(away.x, away.z)
+		hb.refusals.clear()
 		Input.action_press(&"move_forward")
 		Input.action_press(&"sprint")
 		var start := a.global_position
 		var fastest := 0.0
 		for i in 720:
+			if i % 6 == 0:
+				_steer(flee)
 			await physics_frame
 			fastest = maxf(fastest, hb.speed)
 		Input.action_release(&"move_forward")
 		Input.action_release(&"sprint")
 		var wolf := float(ce._brain.pack("deepwood").get("chase_speed_mps", 5.4))
 		_ok("HB5", vm.is_mounted(0) and bites.size() - bitten0 <= 1 and _pack_dist() > 20.0 and fastest > wolf + 1.0,
-			"with %.0f %% of her strength, twelve seconds at a gallop: %.1f m/s (a wolf %.1f), %.0f m on, the nearest wolf %.0f m behind, %d bites" % [left * 100.0, fastest, wolf, a.global_position.distance_to(start), _pack_dist(), bites.size() - bitten0])
+			"with %.0f %% of her strength, twelve seconds at a gallop: %.1f m/s (a wolf %.1f), %.0f m on, the nearest wolf %.0f m behind, %d bites, she refused %s" % [left * 100.0, fastest, wolf, a.global_position.distance_to(start), _pack_dist(), bites.size() - bitten0, hb.refusals])
 	await _meet(true)
 	var shown: Array[StringName] = []
 	for left: float in [1.0, 0.5, 0.2]:
