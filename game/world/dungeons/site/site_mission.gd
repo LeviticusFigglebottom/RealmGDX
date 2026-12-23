@@ -15,7 +15,7 @@ const OPENER_ROLE := {"key": "key", "lever": "lever", "valve": "lever", "seal": 
 static func apply(plan: Dictionary, K: Dictionary, tier: Dictionary, knobs: Dictionary, R: SiteRng) -> void:
 	var G := graph(plan)
 	var entrance: String = plan.levels[0].entry
-	var boss := String((plan.levels[plan.levels.size() - 1] as Dictionary).boss)
+	var boss := String(((plan.levels as Array)[(plan.levels as Array).size() - 1] as Dictionary).boss)
 	var tree := _tree(G, entrance)
 	var spine := _path(tree, entrance, boss)
 	var mission := {spine = spine, locks = [], secrets = [], shortcut = {}, boss = {room = boss, level = _lvl(boss)},
@@ -31,7 +31,7 @@ static func apply(plan: Dictionary, K: Dictionary, tier: Dictionary, knobs: Dict
 	var spine_edges: Array = []                  # edge records on the spine (links excluded)
 	for i in range(1, spine.size()):
 		var e: Variant = _edge_between(plan, spine[i - 1], spine[i])
-		if e != null and String(e.kind) != "link":
+		if e is Dictionary and String((e as Dictionary).kind) != "link":
 			spine_edges.append(e)
 	var n_locks := mini(R.ir(tier.locks), maxi(spine_edges.size() - 1, 0))
 	var lock_edges: Array = []
@@ -173,11 +173,11 @@ static func apply(plan: Dictionary, K: Dictionary, tier: Dictionary, knobs: Dict
 			continue
 		if best_sc.is_empty() or int(o.gain) > int(best_sc.gain) or (int(o.gain) == int(best_sc.gain) and int(depth_of.get(o.shallow, 0)) < int(depth_of.get(best_sc.shallow, 0))):
 			best_sc = o
-	if not best_sc.is_empty() and int(best_sc.gain) > 0 and _lvl(String(best_sc.deep)) == plan.levels.size() - 1:
+	if not best_sc.is_empty() and int(best_sc.gain) > 0 and _lvl(String(best_sc.deep)) == (plan.levels as Array).size() - 1:
 		mission.shortcut = {kind = "oneway", edge = best_sc.edge, level = _lvl(String(best_sc.deep)), from_room = best_sc.deep, to_room = best_sc.shallow}
 	else:
 		var from_room := boss
-		var lk_kind := "lift" if plan.levels.size() > 1 else "rope"
+		var lk_kind := "lift" if (plan.levels as Array).size() > 1 else "rope"
 		var link := {id = "K%02d" % (plan.links as Array).size(), from_level = _lvl(from_room), from_room = from_room,
 			to_level = 0, to_room = entrance, kind = lk_kind, oneway = true, shortcut = true}
 		(plan.links as Array).append(link)
@@ -199,7 +199,7 @@ static func apply(plan: Dictionary, K: Dictionary, tier: Dictionary, knobs: Dict
 		if s_ix >= n_sec:
 			break
 		var e: Variant = _only_edge(plan, id)
-		if e == null or String(e.lock) != "":
+		if not (e is Dictionary) or String((e as Dictionary).lock) != "":
 			continue
 		e.kind = "secret"
 		var r: Dictionary = room(plan, id)
@@ -250,7 +250,7 @@ static func apply(plan: Dictionary, K: Dictionary, tier: Dictionary, knobs: Dict
 				(mission.rewards as Array).append({room = id2, level = _lvl(id2), kind = _reward_kind(K, R), tier = _lvl(id2) + 1, secret = false})
 				break
 	if boss != "":
-		(mission.rewards as Array).append({room = boss, level = _lvl(boss), kind = _reward_kind(K, R), tier = plan.levels.size() + int(plan.tier), secret = false, boss = true})
+		(mission.rewards as Array).append({room = boss, level = _lvl(boss), kind = _reward_kind(K, R), tier = (plan.levels as Array).size() + int(plan.tier), secret = false, boss = true})
 	var sp: Array = knobs.get("set_pieces", [1, 2])
 	var n_sp := R.ir(sp)
 	var big: Array = []
@@ -308,7 +308,7 @@ static func apply(plan: Dictionary, K: Dictionary, tier: Dictionary, knobs: Dict
 			var r: Dictionary = room(plan, id)
 			var here: Dictionary = plan.levels[_lvl(id)]
 			var same_zone := _same(path_locks.get(id, []), path_locks.get(String(here.exit_down), ["?"]))
-			if same_zone and String(r.role) in ["hall", "room", "junction"] and _lvl(id) < plan.levels.size() - 1 and R.chance(0.5):
+			if same_zone and String(r.role) in ["hall", "room", "junction"] and _lvl(id) < (plan.levels as Array).size() - 1 and R.chance(0.5):
 				var nxt: Dictionary = plan.levels[_lvl(id) + 1]
 				var link := {id = "K%02d" % (plan.links as Array).size(), from_level = _lvl(id), from_room = id,
 					to_level = _lvl(id) + 1, to_room = String(nxt.entry), kind = "drop", oneway = true, shortcut = false}
@@ -365,7 +365,7 @@ static func _edge_by_id(plan: Dictionary, eid: String) -> Dictionary:
 
 static func _edge_between(plan: Dictionary, a: String, b: String) -> Variant:
 	for e: Dictionary in _all_edges(plan):
-		if (e.a == a and e.b == b) or (e.a == b and e.b == a):
+		if (String(e.a) == a and String(e.b) == b) or (String(e.a) == b and String(e.b) == a):
 			return e
 	return null
 
@@ -373,8 +373,8 @@ static func _edge_between(plan: Dictionary, a: String, b: String) -> Variant:
 static func _only_edge(plan: Dictionary, id: String) -> Variant:
 	var found: Variant = null
 	for e: Dictionary in _all_edges(plan):
-		if e.a == id or e.b == id:
-			if found != null:
+		if String(e.a) == id or String(e.b) == id:
+			if found is Dictionary:
 				return null
 			found = e
 	return found
@@ -446,7 +446,7 @@ static func _path_locks(plan: Dictionary, tree: Dictionary, root: String) -> Dic
 		var ls: Array = []
 		for i in range(1, p.size()):
 			var e: Variant = _edge_between(plan, p[i - 1], p[i])
-			if e != null and String(e.lock) != "":
+			if e is Dictionary and String((e as Dictionary).lock) != "":
 				ls.append(String(e.lock))
 		out[id] = ls
 	return out

@@ -29,6 +29,7 @@ static var _theme_cache: Dictionary = {}
 static var _theme_cache_id := ""
 static var _theme_lock := Mutex.new()     # a level is built on a worker while another is planned
 static var _family_cache: Dictionary = {}
+static var _family_lock := Mutex.new()
 
 
 static func rules() -> Dictionary:
@@ -79,10 +80,17 @@ static func mood_table(key: String) -> Dictionary:
 static func biome_family(biome: String) -> String:
 	if biome == "":
 		return ""
-	if not _family_cache.has(biome):
-		var v: Variant = DataRoot.load_json("biomes/%s.json" % biome)
-		_family_cache[biome] = String((v as Dictionary).get("family", "")) if v is Dictionary else ""
-	return String(_family_cache[biome])
+	_family_lock.lock()
+	var have: Variant = _family_cache.get(biome)
+	_family_lock.unlock()
+	if have is String:
+		return have
+	var v: Variant = DataRoot.load_json("biomes/%s.json" % biome)
+	var family := String((v as Dictionary).get("family", "")) if v is Dictionary else ""
+	_family_lock.lock()
+	_family_cache[biome] = family
+	_family_lock.unlock()
+	return family
 
 
 const TRIES := 16           # drawings of one site before the best of them is taken as it is;
@@ -100,6 +108,7 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 		var have := SiteContent.built_in(p)
 		if float(knobs.get("loop_ratio", 0.3)) <= 0.0:      # who asked for no ways round gets none
 			have.erase("ways")
+			have.erase("bare")
 		var lacks := SiteContent.lacks(p, have).size()
 		if lacks < least:
 			least = lacks
@@ -389,7 +398,7 @@ static func _occupants(p: Dictionary, K: Dictionary, TH: Dictionary, R: SiteRng,
 				line = {role = "wander", count = [1, 2]}
 			if line.is_empty():
 				continue
-			var src: Array = lists.get("guard" if line.role == "wander" else line.role, [])
+			var src: Array = lists.get("guard" if String(line.role) == "wander" else line.role, [])
 			if src.is_empty():
 				continue
 			line.species = String(R.pick(src))
@@ -488,27 +497,29 @@ static func stats(p: Dictionary) -> Dictionary:
 
 ## JSON-safe copy (vectors and rects become arrays, keys sorted by JSON.stringify).
 static func to_json_safe(v: Variant) -> Variant:
-	match typeof(v):
-		TYPE_DICTIONARY:
-			var o := {}
-			for k: Variant in (v as Dictionary).keys():
-				o[String(k)] = to_json_safe(v[k])
-			return o
-		TYPE_ARRAY:
-			var a: Array = []
-			for x: Variant in v:
-				a.append(to_json_safe(x))
-			return a
-		TYPE_VECTOR3I:
-			return [v.x, v.y, v.z]
-		TYPE_VECTOR2I:
-			return [v.x, v.y]
-		TYPE_RECT2I:
-			return [v.position.x, v.position.y, v.size.x, v.size.y]
-		TYPE_FLOAT:
-			return snappedf(float(v), 0.0001)
-		TYPE_STRING_NAME:
-			return String(v)
+	if v is Dictionary:
+		var o := {}
+		for k: Variant in (v as Dictionary).keys():
+			o[String(k)] = to_json_safe((v as Dictionary)[k])
+		return o
+	if v is Array:
+		var a: Array = []
+		for x: Variant in (v as Array):
+			a.append(to_json_safe(x))
+		return a
+	if v is Vector3i:
+		var v3: Vector3i = v
+		return [v3.x, v3.y, v3.z]
+	if v is Vector2i:
+		var v2: Vector2i = v
+		return [v2.x, v2.y]
+	if v is Rect2i:
+		var r: Rect2i = v
+		return [r.position.x, r.position.y, r.size.x, r.size.y]
+	if v is float:
+		return snappedf(float(v), 0.0001)
+	if v is StringName:
+		return String(v)
 	return v
 
 
