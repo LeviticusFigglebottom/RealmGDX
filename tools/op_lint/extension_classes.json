@@ -7,119 +7,6 @@
     {
      "arguments": [
       {
-       "name": "days",
-       "type": "int"
-      }
-     ],
-     "name": "advance_days",
-     "return_value": {
-      "type": "void"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "animal_id",
-       "type": "int"
-      }
-     ],
-     "name": "animal",
-     "return_value": {
-      "type": "Dictionary"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "animal_id",
-       "type": "int"
-      },
-      {
-       "name": "head_index",
-       "type": "int"
-      }
-     ],
-     "name": "animal_head_seed",
-     "return_value": {
-      "type": "int"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "place_id",
-       "type": "int"
-      }
-     ],
-     "name": "animals_at",
-     "return_value": {
-      "type": "PackedInt64Array"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "settlement_id",
-       "type": "int"
-      }
-     ],
-     "name": "animals_in_settlement",
-     "return_value": {
-      "type": "PackedInt64Array"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "since_index",
-       "type": "int"
-      }
-     ],
-     "name": "battle_rejections",
-     "return_value": {
-      "type": "Array"
-     }
-    },
-    {
-     "arguments": [],
-     "name": "biome_raster",
-     "return_value": {
-      "type": "PackedByteArray"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "x_vox",
-       "type": "int"
-      },
-      {
-       "name": "z_vox",
-       "type": "int"
-      }
-     ],
-     "name": "cell_at",
-     "return_value": {
-      "type": "Dictionary"
-     }
-    },
-    {
-     "arguments": [],
-     "name": "cell_vox",
-     "return_value": {
-      "type": "int"
-     }
-    },
-    {
-     "arguments": [],
-     "name": "compression_factor",
-     "return_value": {
-      "type": "int"
-     }
-    },
-    {
-     "arguments": [
-      {
        "name": "preset_path",
        "type": "String"
       },
@@ -162,92 +49,173 @@
      }
     },
     {
-     "arguments": [
-      {
-       "name": "realm_id",
-       "type": "int"
-      },
-      {
-       "name": "on_realm_id",
-       "type": "int"
-      }
-     ],
-     "name": "debug_declare_war",
+     "arguments": [],
+     "name": "get_error",
      "return_value": {
-      "type": "bool"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "settlement_id",
-       "type": "int"
-      },
-      {
-       "name": "intensity",
-       "type": "int"
-      },
-      {
-       "name": "delay_hours",
-       "type": "int"
-      }
-     ],
-     "name": "debug_ignite",
-     "return_value": {
-      "type": "bool"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "army_id",
-       "type": "int"
-      },
-      {
-       "name": "troops",
-       "type": "int"
-      }
-     ],
-     "name": "debug_set_host_troops",
-     "return_value": {
-      "type": "bool"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "actor_id",
-       "type": "int"
-      },
-      {
-       "name": "kind",
-       "type": "int"
-      },
-      {
-       "name": "settlement_id",
-       "type": "int"
-      }
-     ],
-     "name": "directive_check",
-     "return_value": {
-      "type": "Dictionary"
+      "type": "String"
      }
     },
     {
      "arguments": [],
-     "name": "directive_kinds",
+     "name": "get_rule_report",
      "return_value": {
-      "type": "PackedStringArray"
+      "type": "String"
      }
     },
     {
      "arguments": [
       {
-       "name": "since_index",
+       "name": "n",
        "type": "int"
       }
      ],
-     "name": "directive_rejections",
+     "name": "set_threads",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "path",
+       "type": "String"
+      }
+     ],
+     "name": "save_snapshot",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "path",
+       "type": "String"
+      },
+      {
+       "name": "schema_path",
+       "type": "String"
+      }
+     ],
+     "name": "load_snapshot",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "days",
+       "type": "int"
+      }
+     ],
+     "name": "advance_days",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "years",
+       "type": "int"
+      }
+     ],
+     "name": "run_years",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "tick",
+       "type": "int"
+      }
+     ],
+     "name": "run_to_tick",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_tick",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_year",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_date",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_seed",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "state_hash",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "hash_line",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_realms",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_settlements",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_provinces",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "limit",
+       "type": "int"
+      }
+     ],
+     "name": "get_notables",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_parties",
      "return_value": {
       "type": "Array"
      }
@@ -280,8 +248,162 @@
      }
     },
     {
+     "arguments": [
+      {
+       "name": "event_id",
+       "type": "int"
+      }
+     ],
+     "name": "why",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "event_id",
+       "type": "int"
+      }
+     ],
+     "name": "why_events",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "event_id",
+       "type": "int"
+      }
+     ],
+     "name": "worldline",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_summary",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "view",
+     "return_value": {
+      "type": "ChronicleView"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "animal_id",
+       "type": "int"
+      }
+     ],
+     "name": "animal",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "place_id",
+       "type": "int"
+      }
+     ],
+     "name": "animals_at",
+     "return_value": {
+      "type": "PackedInt64Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      }
+     ],
+     "name": "animals_in_settlement",
+     "return_value": {
+      "type": "PackedInt64Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "animal_id",
+       "type": "int"
+      },
+      {
+       "name": "head_index",
+       "type": "int"
+      }
+     ],
+     "name": "animal_head_seed",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      }
+     ],
+     "name": "get_settlement_prices",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      }
+     ],
+     "name": "prices",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
      "arguments": [],
      "name": "get_active_caravans",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "party_id",
+       "type": "int"
+      }
+     ],
+     "name": "party",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "vpos",
+       "type": "Vector2i"
+      },
+      {
+       "name": "radius_vox",
+       "type": "int"
+      }
+     ],
+     "name": "parties_near",
      "return_value": {
       "type": "Array"
      }
@@ -311,88 +433,62 @@
      }
     },
     {
-     "arguments": [],
-     "name": "get_date",
-     "return_value": {
-      "type": "String"
-     }
-    },
-    {
-     "arguments": [],
-     "name": "get_directives",
-     "return_value": {
-      "type": "Array"
-     }
-    },
-    {
-     "arguments": [],
-     "name": "get_error",
-     "return_value": {
-      "type": "String"
-     }
-    },
-    {
      "arguments": [
       {
-       "name": "limit",
+       "name": "situation_id",
        "type": "int"
       }
      ],
-     "name": "get_notables",
-     "return_value": {
-      "type": "Array"
-     }
-    },
-    {
-     "arguments": [],
-     "name": "get_parties",
-     "return_value": {
-      "type": "Array"
-     }
-    },
-    {
-     "arguments": [],
-     "name": "get_poi_events",
-     "return_value": {
-      "type": "Array"
-     }
-    },
-    {
-     "arguments": [],
-     "name": "get_provinces",
-     "return_value": {
-      "type": "Array"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "faction_id",
-       "type": "int"
-      }
-     ],
-     "name": "get_realm_policy",
+     "name": "situation",
      "return_value": {
       "type": "Dictionary"
      }
     },
     {
-     "arguments": [],
-     "name": "get_realms",
+     "arguments": [
+      {
+       "name": "person_id",
+       "type": "int"
+      },
+      {
+       "name": "tick",
+       "type": "int"
+      }
+     ],
+     "name": "schedule_of",
      "return_value": {
-      "type": "Array"
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "deed",
+       "type": "Dictionary"
+      }
+     ],
+     "name": "submit_deed",
+     "return_value": {
+      "type": "bool"
      }
     },
     {
      "arguments": [],
-     "name": "get_rule_report",
+     "name": "map_size",
      "return_value": {
-      "type": "String"
+      "type": "Vector2i"
      }
     },
     {
      "arguments": [],
-     "name": "get_seed",
+     "name": "world_size_vox",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "cell_vox",
      "return_value": {
       "type": "int"
      }
@@ -400,20 +496,185 @@
     {
      "arguments": [
       {
-       "name": "settlement_id",
+       "name": "mode",
        "type": "int"
       }
      ],
-     "name": "get_settlement_prices",
+     "name": "render_map",
+     "return_value": {
+      "type": "Image"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "biome_raster",
+     "return_value": {
+      "type": "PackedByteArray"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "province_raster",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "map_layers",
      "return_value": {
       "type": "Dictionary"
      }
     },
     {
-     "arguments": [],
-     "name": "get_settlements",
+     "arguments": [
+      {
+       "name": "x_vox",
+       "type": "int"
+      },
+      {
+       "name": "z_vox",
+       "type": "int"
+      }
+     ],
+     "name": "cell_at",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "target",
+       "type": "int"
+      },
+      {
+       "name": "trait",
+       "type": "int"
+      },
+      {
+       "name": "delta",
+       "type": "int"
+      }
+     ],
+     "name": "nudge",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      },
+      {
+       "name": "intensity",
+       "type": "int"
+      },
+      {
+       "name": "delay_hours",
+       "type": "int"
+      }
+     ],
+     "name": "debug_ignite",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "realm_id",
+       "type": "int"
+      },
+      {
+       "name": "on_realm_id",
+       "type": "int"
+      }
+     ],
+     "name": "debug_declare_war",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      }
+     ],
+     "name": "war_calls",
      "return_value": {
       "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "known",
+       "type": "bool"
+      },
+      {
+       "name": "pass",
+       "type": "int"
+      },
+      {
+       "name": "why",
+       "type": "String"
+      },
+      {
+       "name": "haul_loss",
+       "type": "float"
+      },
+      {
+       "name": "host_loss",
+       "type": "float"
+      }
+     ],
+     "name": "set_road_weather",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_road_weather",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "from_id",
+       "type": "int"
+      },
+      {
+       "name": "to_id",
+       "type": "int"
+      }
+     ],
+     "name": "road_over_mountain",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "army_id",
+       "type": "int"
+      },
+      {
+       "name": "troops",
+       "type": "int"
+      }
+     ],
+     "name": "debug_set_host_troops",
+     "return_value": {
+      "type": "bool"
      }
     },
     {
@@ -455,125 +716,6 @@
     {
      "arguments": [
       {
-       "default_value": "",
-       "name": "kind",
-       "type": "String"
-      }
-     ],
-     "name": "get_sites",
-     "return_value": {
-      "type": "Array"
-     }
-    },
-    {
-     "arguments": [],
-     "name": "get_summary",
-     "return_value": {
-      "type": "Dictionary"
-     }
-    },
-    {
-     "arguments": [],
-     "name": "get_tick",
-     "return_value": {
-      "type": "int"
-     }
-    },
-    {
-     "arguments": [],
-     "name": "get_year",
-     "return_value": {
-      "type": "int"
-     }
-    },
-    {
-     "arguments": [],
-     "name": "hash_line",
-     "return_value": {
-      "type": "String"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "path",
-       "type": "String"
-      },
-      {
-       "name": "schema_path",
-       "type": "String"
-      }
-     ],
-     "name": "load_snapshot",
-     "return_value": {
-      "type": "bool"
-     }
-    },
-    {
-     "arguments": [],
-     "name": "map_layers",
-     "return_value": {
-      "type": "Dictionary"
-     }
-    },
-    {
-     "arguments": [],
-     "name": "map_size",
-     "return_value": {
-      "type": "Vector2i"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "target",
-       "type": "int"
-      },
-      {
-       "name": "trait",
-       "type": "int"
-      },
-      {
-       "name": "delta",
-       "type": "int"
-      }
-     ],
-     "name": "nudge",
-     "return_value": {
-      "type": "bool"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "vpos",
-       "type": "Vector2i"
-      },
-      {
-       "name": "radius_vox",
-       "type": "int"
-      }
-     ],
-     "name": "parties_near",
-     "return_value": {
-      "type": "Array"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "party_id",
-       "type": "int"
-      }
-     ],
-     "name": "party",
-     "return_value": {
-      "type": "Dictionary"
-     }
-    },
-    {
-     "arguments": [
-      {
        "name": "slot",
        "type": "int"
       },
@@ -608,297 +750,6 @@
      }
     },
     {
-     "arguments": [],
-     "name": "players",
-     "return_value": {
-      "type": "Array"
-     }
-    },
-    {
-     "arguments": [],
-     "name": "plot_actions",
-     "return_value": {
-      "type": "PackedStringArray"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "actor_id",
-       "type": "int"
-      },
-      {
-       "name": "action",
-       "type": "int"
-      },
-      {
-       "name": "target_id",
-       "type": "int"
-      },
-      {
-       "name": "amount_cp",
-       "type": "int"
-      }
-     ],
-     "name": "plot_check",
-     "return_value": {
-      "type": "Dictionary"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "since_index",
-       "type": "int"
-      }
-     ],
-     "name": "plot_rejections",
-     "return_value": {
-      "type": "Array"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "actor_id",
-       "type": "int"
-      }
-     ],
-     "name": "plot_state",
-     "return_value": {
-      "type": "Dictionary"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "actor_id",
-       "type": "int"
-      },
-      {
-       "name": "action",
-       "type": "int"
-      },
-      {
-       "name": "amount_cp",
-       "type": "int"
-      }
-     ],
-     "name": "plot_targets",
-     "return_value": {
-      "type": "Array"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "settlement_id",
-       "type": "int"
-      }
-     ],
-     "name": "prices",
-     "return_value": {
-      "type": "Dictionary"
-     }
-    },
-    {
-     "arguments": [],
-     "name": "province_raster",
-     "return_value": {
-      "type": "PackedInt32Array"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "realm_id",
-       "type": "int"
-      },
-      {
-       "name": "person_id",
-       "type": "int"
-      }
-     ],
-     "name": "realm_standing",
-     "return_value": {
-      "type": "Dictionary"
-     }
-    },
-    {
-     "arguments": [],
-     "name": "region_provinces",
-     "return_value": {
-      "type": "PackedInt64Array"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "mode",
-       "type": "int"
-      }
-     ],
-     "name": "render_map",
-     "return_value": {
-      "type": "Image"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "slot",
-       "type": "int"
-      },
-      {
-       "name": "factor",
-       "type": "int"
-      },
-      {
-       "name": "client_seq",
-       "type": "int"
-      }
-     ],
-     "name": "request_compression",
-     "return_value": {
-      "type": "bool"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "tick",
-       "type": "int"
-      }
-     ],
-     "name": "run_to_tick",
-     "return_value": {
-      "type": "void"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "years",
-       "type": "int"
-      }
-     ],
-     "name": "run_years",
-     "return_value": {
-      "type": "void"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "path",
-       "type": "String"
-      }
-     ],
-     "name": "save_snapshot",
-     "return_value": {
-      "type": "bool"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "person_id",
-       "type": "int"
-      },
-      {
-       "name": "tick",
-       "type": "int"
-      }
-     ],
-     "name": "schedule_of",
-     "return_value": {
-      "type": "Dictionary"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "actor_id",
-       "type": "int"
-      },
-      {
-       "name": "realm_id",
-       "type": "int"
-      },
-      {
-       "name": "claimant_id",
-       "type": "int"
-      }
-     ],
-     "name": "seat_check",
-     "return_value": {
-      "type": "Dictionary"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "since_index",
-       "type": "int"
-      }
-     ],
-     "name": "seat_rejections",
-     "return_value": {
-      "type": "Array"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "slot",
-       "type": "int"
-      },
-      {
-       "name": "province_id",
-       "type": "int"
-      },
-      {
-       "name": "client_seq",
-       "type": "int"
-      }
-     ],
-     "name": "set_focus_province",
-     "return_value": {
-      "type": "bool"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "n",
-       "type": "int"
-      }
-     ],
-     "name": "set_threads",
-     "return_value": {
-      "type": "void"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "situation_id",
-       "type": "int"
-      }
-     ],
-     "name": "situation",
-     "return_value": {
-      "type": "Dictionary"
-     }
-    },
-    {
-     "arguments": [],
-     "name": "state_hash",
-     "return_value": {
-      "type": "String"
-     }
-    },
-    {
      "arguments": [
       {
        "name": "actor_id",
@@ -924,6 +775,153 @@
      "name": "submit",
      "return_value": {
       "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "slot",
+       "type": "int"
+      },
+      {
+       "name": "province_id",
+       "type": "int"
+      },
+      {
+       "name": "client_seq",
+       "type": "int"
+      }
+     ],
+     "name": "set_focus_province",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "slot",
+       "type": "int"
+      },
+      {
+       "name": "factor",
+       "type": "int"
+      },
+      {
+       "name": "client_seq",
+       "type": "int"
+      }
+     ],
+     "name": "request_compression",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "players",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "region_provinces",
+     "return_value": {
+      "type": "PackedInt64Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "compression_factor",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "slot",
+       "type": "int"
+      },
+      {
+       "name": "kind",
+       "type": "int"
+      },
+      {
+       "name": "settlement_id",
+       "type": "int"
+      },
+      {
+       "name": "client_seq",
+       "type": "int"
+      }
+     ],
+     "name": "submit_directive",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "kind",
+       "type": "int"
+      },
+      {
+       "name": "settlement_id",
+       "type": "int"
+      }
+     ],
+     "name": "directive_check",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_directives",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "faction_id",
+       "type": "int"
+      }
+     ],
+     "name": "get_realm_policy",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "since_index",
+       "type": "int"
+      }
+     ],
+     "name": "directive_rejections",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "directive_kinds",
+     "return_value": {
+      "type": "PackedStringArray"
      }
     },
     {
@@ -965,41 +963,33 @@
     {
      "arguments": [
       {
-       "name": "deed",
-       "type": "Dictionary"
+       "name": "since_index",
+       "type": "int"
       }
      ],
-     "name": "submit_deed",
+     "name": "battle_rejections",
      "return_value": {
-      "type": "bool"
+      "type": "Array"
      }
     },
     {
      "arguments": [
       {
-       "name": "actor_id",
-       "type": "int"
-      },
-      {
-       "name": "slot",
-       "type": "int"
-      },
-      {
+       "default_value": "",
        "name": "kind",
-       "type": "int"
-      },
-      {
-       "name": "settlement_id",
-       "type": "int"
-      },
-      {
-       "name": "client_seq",
-       "type": "int"
+       "type": "String"
       }
      ],
-     "name": "submit_directive",
+     "name": "get_sites",
      "return_value": {
-      "type": "bool"
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_poi_events",
+     "return_value": {
+      "type": "Array"
      }
     },
     {
@@ -1007,31 +997,11 @@
       {
        "name": "actor_id",
        "type": "int"
-      },
-      {
-       "name": "slot",
-       "type": "int"
-      },
-      {
-       "name": "action",
-       "type": "int"
-      },
-      {
-       "name": "target_id",
-       "type": "int"
-      },
-      {
-       "name": "amount_cp",
-       "type": "int"
-      },
-      {
-       "name": "client_seq",
-       "type": "int"
       }
      ],
-     "name": "submit_plot",
+     "name": "war_targets",
      "return_value": {
-      "type": "bool"
+      "type": "Array"
      }
     },
     {
@@ -1039,31 +1009,11 @@
       {
        "name": "actor_id",
        "type": "int"
-      },
-      {
-       "name": "slot",
-       "type": "int"
-      },
-      {
-       "name": "realm_id",
-       "type": "int"
-      },
-      {
-       "name": "claimant_id",
-       "type": "int"
-      },
-      {
-       "name": "cause_event",
-       "type": "int"
-      },
-      {
-       "name": "client_seq",
-       "type": "int"
       }
      ],
-     "name": "submit_seat",
+     "name": "war_terms",
      "return_value": {
-      "type": "bool"
+      "type": "Array"
      }
     },
     {
@@ -1115,10 +1065,19 @@
      }
     },
     {
-     "arguments": [],
-     "name": "view",
+     "arguments": [
+      {
+       "name": "realm_id",
+       "type": "int"
+      },
+      {
+       "name": "person_id",
+       "type": "int"
+      }
+     ],
+     "name": "realm_standing",
      "return_value": {
-      "type": "ChronicleView"
+      "type": "Dictionary"
      }
     },
     {
@@ -1126,78 +1085,170 @@
       {
        "name": "actor_id",
        "type": "int"
-      }
-     ],
-     "name": "war_calls",
-     "return_value": {
-      "type": "Array"
-     }
-    },
-    {
-     "arguments": [
+      },
       {
-       "name": "actor_id",
+       "name": "slot",
+       "type": "int"
+      },
+      {
+       "name": "action",
+       "type": "int"
+      },
+      {
+       "name": "target_id",
+       "type": "int"
+      },
+      {
+       "name": "amount_cp",
+       "type": "int"
+      },
+      {
+       "name": "client_seq",
        "type": "int"
       }
      ],
-     "name": "war_targets",
-     "return_value": {
-      "type": "Array"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "actor_id",
-       "type": "int"
-      }
-     ],
-     "name": "war_terms",
-     "return_value": {
-      "type": "Array"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "event_id",
-       "type": "int"
-      }
-     ],
-     "name": "why",
-     "return_value": {
-      "type": "Array"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "event_id",
-       "type": "int"
-      }
-     ],
-     "name": "why_events",
-     "return_value": {
-      "type": "Array"
-     }
-    },
-    {
-     "arguments": [],
-     "name": "world_size_vox",
-     "return_value": {
-      "type": "int"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "event_id",
-       "type": "int"
-      }
-     ],
-     "name": "worldline",
+     "name": "submit_plot",
      "return_value": {
       "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "action",
+       "type": "int"
+      },
+      {
+       "name": "target_id",
+       "type": "int"
+      },
+      {
+       "name": "amount_cp",
+       "type": "int"
+      }
+     ],
+     "name": "plot_check",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      }
+     ],
+     "name": "plot_state",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "action",
+       "type": "int"
+      },
+      {
+       "name": "amount_cp",
+       "type": "int"
+      }
+     ],
+     "name": "plot_targets",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "since_index",
+       "type": "int"
+      }
+     ],
+     "name": "plot_rejections",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "plot_actions",
+     "return_value": {
+      "type": "PackedStringArray"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "slot",
+       "type": "int"
+      },
+      {
+       "name": "realm_id",
+       "type": "int"
+      },
+      {
+       "name": "claimant_id",
+       "type": "int"
+      },
+      {
+       "name": "cause_event",
+       "type": "int"
+      },
+      {
+       "name": "client_seq",
+       "type": "int"
+      }
+     ],
+     "name": "submit_seat",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "realm_id",
+       "type": "int"
+      },
+      {
+       "name": "claimant_id",
+       "type": "int"
+      }
+     ],
+     "name": "seat_check",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "since_index",
+       "type": "int"
+      }
+     ],
+     "name": "seat_rejections",
+     "return_value": {
+      "type": "Array"
      }
     }
    ],
