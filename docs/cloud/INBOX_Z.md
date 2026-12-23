@@ -395,3 +395,6 @@ Batch 1 alone has the sweep's +61 MB (48 allowed), cause open. I name a new bran
 1. **The first dungeon of seed 1 cannot be finished by any key** (bell puzzle, no panel; also seeds 2, 5, 6 and 12 by the plans). The country should not go on by default before a panel is there or blows work on it.
 2. **Take DB's 0ac3ba103, 6518cb361 and 84f0514e4 into next4 or next5:** in third person blows pass over termites, rats and leeches (1 of 58 landed).
 3. Next4 so far, by play: V198 **yes** (three new systems between the market and the Flagon in an hour, a quick load in the middle, never two within ten minutes). And MQ's quarrel is heard, asked about and understood by a man who knew nothing of it. More in `qa/ROWS_3.md` as it comes.
+
+## 2026-12-23 07:40 ET, lead: a gate for opening the country
+The country (`REALM_REGION`) is not opened by default before `test_site_puzzles_by_hand` is green (QA ROWS_4: the first dungeon of seed 1 cannot be finished). Batches 1 to 3 stay stopped; perf has found both causes (a road test that read every flag, houses kept unpacked), slopes keep old journeys' ground. Batch 4 will be the one to take; I name its sha.

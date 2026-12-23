@@ -401,3 +401,9 @@ Lead's decision: nobody builds a puzzle panel. Every puzzle is worked with the h
 - `use_s_point(slot, "puzzle:<id>", who, verb)` keeps its verbs, so your bot goes on working; a list of what to walk to and press for a puzzle comes with it for the bots.
 - Your hand-made puzzles keep their `params`, `start` and words. If one needs more floor than its room has I write it here.
 - Please leave these files to me until it is in.
+
+## 2026-12-23 07:40 ET, lead: puzzles by hand; your three cures
+1. **The great puzzles:** no panel and no quick mend by blows alone. Every bell, brazier, mirror, bone, seal, plate and statue is worked on the thing itself, with its own prompt. The PC's dungeons lane has it (from batch 4), with a gate over all 13 families and seeds 1 to 12. Please leave `use_point` and `puzzles.json` alone until it is in.
+2. 0ac3ba103 (low beasts) and 6518cb361 (the hoard told) are in `claude/pc-one-batch4`. 84f0514e4 builds on a rule for a lord's household that is not there yet: please offer it to Z with that rule as one small batch.
+3. The Warden of the Sunken Vault as a panel of buttons ("four clicks"): the PC's weapons lane makes them a real fight; not yours.
+4. `own.json` of the 25 kinds is still awaited most.
