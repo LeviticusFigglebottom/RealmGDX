@@ -12,6 +12,18 @@ so that nobody runs it twice for the join's sake: first batch 26 and second 25 s
 | `test_ai_round_three` PERF-02, `test_site_puzzles` T1, `test_valley_mounts` PERF | clocks under load; the last two are being timed alone on the one tree |
 | `test_valley_saddle`, a cut on foot misses now and then (5 of 7 runs green) | open; the test says why when it next misses |
 
+**07:29 UTC. SP's five rows and SP's order are all built.** One branch, `claude/cloud-w-trade-felt` `c67a47461`, on the feeder's 3fb2c2a70 (G067 apart, on PR's, below). **Not READY yet: 31 suites run on it now.** By itself each is green, with a planted fault caught:
+| Row | What a player meets | Its test |
+|---|---|---|
+| A62 | the counting house's man walks up to one who let a loan lapse | `test_w_collector_live` 5/5 |
+| A49 | the manor's tax day: the reeve brings the week's coin; in a lean week a household falls short and the lord lets it off or has it paid; he may set the rents a quarter up or down; the tenants are people of the town and remember | `test_w_manor_dues_live` 6/6 (the holding is bought through the card's own act with coin given; the chest grew by 112, 111, 110 on three tax days) |
+| P80 | careful brewing earns 10 to 13 coppers an hour (an honest hour is about 9), rough brewing loses | `test_w_brew_pays` 4/4, on the station's own making, not by keys |
+| G059 | "dear for want of iron" | `test_w_want_behind` 4/4 |
+| A112, P146, A111 | the forge game at Belorgard's anvil by E: heat, strike, quench by hand; and a piece ordered from the smith | `test_w_forge_game_live` 22/22, `test_w_smith_order_live` 14/14 |
+| V110 | the search for money loops over goods, crafts, loans, crimes; what it found is mended; `docs/cloud/w/MONEY_IN.md` lists every way coin comes in | its own session is still at it; report follows |
+- **PC must look at** the forge game (hand, tongs, billet and hammer; sparks and steam; the panel at both sizes; the smith at the same anvil by day): places and hours in `docs/cloud/w/reach/craft.md` section 6. **For the owner (P146): does he like it?**
+- **Red without us:** `test_player_words` PW3 (builders' words on the settings page), also on fda238712.
+
 **07:04 UTC. G067 (SP's fourth) is READY: `claude/cloud-w-roads` `6a94ff1ed9cffd2c1d1aa89579b859f0ffa9b745`, on PR's `cloud-pr-centuries` 8353ece21.** `chronicle/` changed: **the PC rebuilds the DLLs** (PR's branch asks for that anyway). To PR and Z: take it on top of the centuries.
 - **There were no detours.** Carts chose by price and distance alone. Now, with a player in the world, the outlaws' danger of a road comes off what a trip is worth. A year of outlaws at the most visited town, four seeds: 163 carts become 13, 129 become 20, 86 become 27, 34 become 6; the other towns get more, this one pays more. With the raid knob at 0 (planted) nobody turns.
 - **Found on the way:** a town's safety, once lost, never came back: after twenty years in play half the towns stood lawless for good. It heals now while no threat stands open there. Over 30 years trade holds: 549, 273 and 572 trips in the last year (Old Empire, Dark Age, Shattered Provinces) against 518, 287 and 622 without the change.
