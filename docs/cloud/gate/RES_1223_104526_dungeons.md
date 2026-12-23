@@ -1,4 +1,4 @@
-# Result 1223_104526_dungeons (part, 3 to come, 11:14 UTC, by GT8)
+# Result 1223_104526_dungeons (part, 1 to come, 11:24 UTC, by GT8)
 - branch: claude/prod-light@93747f90; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -11,6 +11,8 @@
 | dungeon_watch | 0 | 295 | 0 | 1 |
 | dungeon_watch_plant_still | 1 | 278 | 0 | 1 |
 | light_here | 0 | 45 | 0 | 0 |
+| play_2seeds_a | 0 | 565 | 0 | 0 |
+| play_2seeds_b | 0 | 452 | 0 | 0 |
 | test_barrow_end | 1 | 157 | 0 | 1 |
 | test_barrow_halls | 0 | 510 | 0 | 0 |
 | test_buon_fresco_integrated | 0 | 66 | 0 | 0 |
@@ -95,6 +97,16 @@ SUMMARY test_dungeon_watch: 3 passed, 2 failed
 **light_here** (rc=0, 45 s)
 ```
 SUMMARY test_light_here: 5 passed, 0 failed
+```
+
+**play_2seeds_a** (rc=0, 565 s)
+```
+SUMMARY: 16/16 PASS, 0 FAIL
+```
+
+**play_2seeds_b** (rc=0, 452 s)
+```
+SUMMARY: 13/13 PASS, 0 FAIL
 ```
 
 **test_barrow_end** (rc=1, 157 s)
