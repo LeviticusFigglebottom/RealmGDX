@@ -374,6 +374,8 @@ static func lay_the_hero(b: DungeonBuilder, k: BedroomKit, plan: DungeonGrammar.
 		k.candelabra(cp)
 		_pool(plan, Vector3(cp) + Vector3(0.0, 17.0, 0.0) - Vector3(toward) * 6.0, Color.html(String(lamp[0])), float(lamp[1]), float(lamp[2]))
 	_pool(plan, Vector3(c) + Vector3(0.0, 46.0, 0.0) - Vector3(toward) * 12.0, Color.html(String(over[0])), float(over[1]), float(over[2]))
+	# One walks round behind the stone: without a light of its own its back was a black slab.
+	_pool(plan, Vector3(c) + Vector3(0.0, 34.0, 0.0) + Vector3(toward) * 46.0, Color.html(String(lamp[0])), 2.2, 5.0)
 	r.bier = {at = c, toward = toward, right = right, chest = c + right * 34 - toward * 14, stone = c + toward * 14}
 
 

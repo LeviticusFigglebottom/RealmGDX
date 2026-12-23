@@ -135,6 +135,9 @@ var _hud_last_sig := ""
 var _hud_skipped_refreshes := 0
 var _last_district_name := ""
 var _initial_load_path := ""
+## Why the save this valley was to open could not be opened ("" when it was, or when none was asked for). The valley then
+## stops before it builds or saves anything, and the launcher goes back to the title: it must never go on as a new journey.
+var load_failed := ""
 
 var _active_projectiles: Array[RangedArrowProjectile] = []
 var _equipped_world_weapon: Node3D = null
@@ -572,6 +575,13 @@ func _ready() -> void:
 				_hamlet_idx = loaded_idx
 			session.slot_locations[local_slot] = session.active_settlement_id
 			active_theme_id = session.theme_id
+		else:
+			load_failed = String(init_ld.get("error", "the save could not be restored"))
+	elif _initial_load_path != "" and String(session_config.get("mode", "")) == "load_game":
+		load_failed = "the save is not there any more"
+	if load_failed != "":
+		printerr("REALM Living Valley: the saved journey could not be opened: ", load_failed)
+		return
 	session_config.erase("chronicle")     # the session has it now; kept here it would outlive the first loaded save
 	SaveGame.forget_read()                # a new journey: the save the title read last is not wanted (hundreds of MB)
 
@@ -1077,6 +1087,19 @@ func _mount_audio_stack() -> void:
 func _mount_autosave() -> void:
 	autosave_manager = AutosaveManager.new(prefs_store, _effective_saves_root(), true)
 	autosave_manager.autosave_completed.connect(_on_autosave_completed)
+	_name_new_journey()
+
+
+## A journey's folder was named by its seed alone, and every player is offered the same seed first: his second New Journey
+## saved over his first. A new journey takes the next free name; the name goes with it in every save's header.
+func _name_new_journey() -> void:
+	if String(session_config.get("mode", "")) != "new_game" or _initial_load_path != "" or session == null or session.game_session == null:
+		return
+	var named := session.game_session.world_id
+	var n := 2
+	while DirAccess.dir_exists_absolute(String(autosave_manager.resolve_world_dir(session.game_session.world_id).get("path", ""))):
+		session.game_session.world_id = "%s-%d" % [named, n]
+		n += 1
 
 
 func _mount_hud_and_pause() -> void:
