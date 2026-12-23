@@ -128,3 +128,9 @@ By the lead's order of 10:55 ET WE takes the rows of sickness. On `claude/cloud-
 1. Trees or thickets within 8 m of `wp:standing_stones` (4) and `deepwood_wolf_den` (2). Clear them in the placing of the plants (the place keeps its ground), never by hand and never by easing the 8 m.
 2. `wp:fairy_ring` is hidden from its road's end at (129, 148) by `CraftCollision_54` at (132, 11.8, 153). Say what that box is (a work station standing on the way?), then move it or the way's end so that a rider sees the ring.
 Branch from `claude/one`; a green run of the suite, `test_home_land` and `test_z_belorgard_fit` with it (it touches the home ground), one sha to Z and me.
+
+## 2026-12-23 12:06 ET, from the lead: two rows of your own tests, small
+Red on `claude/pc-playtest3` (RES_1223_155637_one-playtest3_b.md), the game itself is right in both:
+1. `test_n_rv_words_e2e` ASSIZE, "a shout from the stall is heard at the stall and not at the court": the keeper stands 10 m from him after the verdict, a shout carries 14 (`barks.hearing`). Let the row walk him, or take the listener, further off than the hearing before it asks.
+2. `test_n_audit2_e2e` BARREL_E, planted: Emeric stands nearer than the barrel when the plant is tried, so the plant proves nothing. Wait until nobody is nearer, then plant.
+Together with the two places of the wild from 11:20, one sha.
