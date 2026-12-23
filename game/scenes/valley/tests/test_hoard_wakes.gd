@@ -1,7 +1,7 @@
 extends SceneTree
 ## Whoever opens a hoard wakes the one who keeps it (DungeonBestiary.rouse_keeper; ValleySiteDungeons calls it).
 ## In the barrow, on the rules alone:
-##   HW1  the leader sleeps with the hero 6 to 8 m off behind a wall, and goes on sleeping while nothing is opened
+##   HW1  the leader sleeps with the hero near by behind a wall, out of his hearing, and goes on sleeping while nothing is opened
 ##   HW2  the hoard is opened: one `stirring` at once, from him; then he turns to the robber; no blow for ROUSE_S; then he is awake
 ##   HW3  a second call while he rises, or when he is up, does nothing; a dead keeper and one too far off do not wake
 ##   HW4  a save made while he rises holds him awake; loaded, nothing stirs a second time
@@ -60,18 +60,26 @@ func _leader(best: DungeonBestiary) -> Dictionary:
 	return {}
 
 
-## A place 6 to 8 m from `rec` it cannot see, and none of the others can (they are held still anyway).
+## A place behind a wall where `rec` has no way of knowing of the hero: 5 to 9 m off and the way round longer than it
+## listens (DungeonBestiary._knows_of), else a little beyond its hearing, still within the reach of its hoard.
 func _behind_wall(best: DungeonBestiary, rec: Dictionary, reach: Dictionary) -> Vector3:
 	var me := Vector3(rec.cell)
 	var pick := Vector3.INF
 	var err := INF
 	for c: Vector3i in reach:
-		var d := Vector2(c.x - me.x, c.z - me.z).length() / 16.0
-		if absf(c.y - me.y) > 8.0 or d < 5.0 or d > 9.0 or absf(d - 6.7) >= err:
+		if posmod(c.x, 4) != 0 or posmod(c.z, 4) != 0 or absf(c.y - me.y) > 8.0:
 			continue
-		if best.wall_between(me, Vector3(c)):
-			err = absf(d - 6.7)
-			pick = Vector3(c)
+		var d := Vector2(c.x - me.x, c.z - me.z).length() / 16.0
+		var near := d <= DungeonBestiary.WAKE_M + 0.5
+		if d < 5.0 or d > DungeonBestiary.KEEPS_M - 0.5:
+			continue
+		var e := absf(d - 6.7) + (100.0 if near and d > DungeonBestiary.WAKE_M else (10.0 if not near else 0.0))
+		if e >= err or not best.wall_between(me, Vector3(c)):
+			continue
+		if near and DungeonPaths.length_of(best.paths.way(me, Vector3(c))) / 16.0 <= DungeonBestiary.WAKE_M * DungeonBestiary.WAY_ROUND + 1.0:
+			continue
+		err = e
+		pick = Vector3(c)
 	return best.cell_to_world(pick) if pick.is_finite() else pick
 
 
@@ -107,7 +115,7 @@ func _barrow() -> void:
 	var hero := Rig.hero(holder, 0, 7001)
 	var at := _behind_wall(best, rec, main.reach)
 	if not at.is_finite():
-		_ok("HW1", false, "no place behind a wall 5 to 9 m from the leader")
+		_ok("HW1", false, "no place behind a wall near the leader that he does not hear")
 		return
 	hero.global_position = at
 	rec.yaw = float(rec.yaw) + PI if absf(angle_difference(float(rec.yaw), atan2(at.x - best.cell_to_world(rec.cell).x, at.z - best.cell_to_world(rec.cell).z))) < 1.0 else float(rec.yaw)
