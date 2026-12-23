@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 14:44 UTC (running: 1223_142744_look-compass test_living_valley_integrated, 1223_134313_warden10 test_db_boss_answers, 1223_141552_warden12 test_boss_captions, 1223_142744_look-compass test_player_screens; 51 suites waiting)
+Heartbeat: 2026-12-23 14:58 UTC (running: 1223_140611_people test_voice_lines, 1223_145435_weapons-slopesMC test_region_pages, 1223_145435_weapons-slopesMC test_region_readers; 50 suites waiting)
 
 ## Now
 | request | branch | commit | state |
