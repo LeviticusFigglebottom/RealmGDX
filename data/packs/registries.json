@@ -324,23 +324,6 @@
    ]
   },
   {
-<<<<<<< HEAD
-   "id": "stories.lines",
-   "match": "stories/lines/*.json",
-   "collections": [
-    {
-     "path": "stages",
-     "kind": "map",
-     "required": []
-    },
-    {
-     "path": "endings",
-     "kind": "map",
-     "required": []
-    }
-   ]
-  },
-  {
    "id": "carters",
    "match": "carters/carters.json",
    "collections": []
@@ -361,17 +344,6 @@
       "ends",
       "after"
      ]
-    }
-   ]
-  },
-  {
-   "id": "stories.words",
-   "match": "stories/stories.json",
-   "collections": [
-    {
-     "path": "anchors",
-     "kind": "map",
-     "required": []
     }
    ]
   },
@@ -403,8 +375,6 @@
    ]
   },
   {
-=======
->>>>>>> origin/claude/one
    "id": "themes.cultures.culture",
    "match": "themes/*/cultures/*.json",
    "underscore": "exclude",
