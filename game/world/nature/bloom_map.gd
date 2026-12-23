@@ -16,9 +16,11 @@ var rect := Rect2()
 var ms := 0.0                         # what the worker took
 var shown := 0.0                      # 0..1: it fades in once it stands
 var _design: RegionDesign = null
+var _country := false
 var _nature: NatureDesign = null
 var _basin := ""
-var _open := {}                       # biome id -> its open meadow's list (GroundCarpet._prepare)
+const SHEETS := ["open", "lush", "dry"]      # one picture under the other, for the materials MEADOW, LUSH, DRY
+var _lists: Array[Dictionary] = [{}, {}, {}]  # per sheet: biome id -> its list (GroundCarpet._prepare)
 var _fey: Array = []
 var _stark: Array = []
 var _far := {}                        # flower -> [Color, weight]
@@ -31,6 +33,7 @@ var _mats: Array[ShaderMaterial] = []
 ## `habitats`: GroundCarpet's prepared lists by biome. `design`: null where no country lies round the valley.
 func start(design: RegionDesign, nature: NatureDesign, p_seed: int, basin: String, habitats: Dictionary, data: Dictionary) -> void:
 	_design = design
+	_country = design != null
 	_nature = nature
 	seed_val = p_seed
 	_basin = basin
@@ -42,10 +45,11 @@ func start(design: RegionDesign, nature: NatureDesign, p_seed: int, basin: Strin
 		var e: Array = far[k]
 		_far[k] = [Color(String(e[0])), float(e[1])]
 	for id: String in habitats:
-		_open[id] = ((habitats[id] as Dictionary)["open"] as Array).filter(func(e: Array) -> bool: return _far.has(e[0]))
+		for k: int in SHEETS.size():
+			_lists[k][id] = ((habitats[id] as Dictionary)[SHEETS[k]] as Array).filter(func(e: Array) -> bool: return _far.has(e[0]))
 	rect = design.extent() if design != null else Rect2(-HOME_M, -HOME_M, HOME_M * 2.0, HOME_M * 2.0)
 	size = int(ceil(rect.size.x / CELL_M))
-	_bytes.resize(size * size * 4)
+	_bytes.resize(size * size * 4 * SHEETS.size())
 	_task = WorkerThreadPool.add_task(_build, false, "far flowers")
 
 
@@ -61,6 +65,8 @@ func _build() -> void:
 	var t0 := Time.get_ticks_usec()
 	var ids: PackedStringArray = []         # the row of biomes under two rows of texels
 	ids.resize(size / 2 + 1)
+	var glades: PackedFloat32Array = []
+	glades.resize(size / 2 + 1)
 	for j in size:
 		if _stop:
 			return
@@ -69,19 +75,22 @@ func _build() -> void:
 			var x := rect.position.x + (float(i) + 0.5) * CELL_M
 			if j % 2 == 0 and i % 2 == 0:
 				ids[i / 2] = _list_at(x + CELL_M * 0.5, z + CELL_M * 0.5)
-			var list: Array = _open.get(ids[i / 2], _open[""])
-			var c := bloom_of(list, x, z)
-			var o := (j * size + i) * 4
-			_bytes[o] = c.r8
-			_bytes[o + 1] = c.g8
-			_bytes[o + 2] = c.b8
-			_bytes[o + 3] = c.a8
+				glades[i / 2] = 0.62 + 0.45 * clampf(1.0 - _nature.glade_edge(x + CELL_M * 0.5, z + CELL_M * 0.5) / 3.0, 0.0, 1.0)
+			for k: int in 3:
+				var by: Dictionary = _lists[k]
+				var list: Array = by.get(ids[i / 2], by[""])
+				var c := bloom_of(list, x, z, glades[i / 2])
+				var o := ((k * size + j) * size + i) * 4
+				_bytes[o] = c.r8
+				_bytes[o + 1] = c.g8
+				_bytes[o + 2] = c.b8
+				_bytes[o + 3] = c.a8
 	ms = float(Time.get_ticks_usec() - t0) / 1000.0
 
 
 ## Whose meadow grows at (x, z): the biome's, or a mood's that lies over it.
 func _list_at(x: float, z: float) -> String:
-	if _design == null or (absf(x) < HOME_M and absf(z) < HOME_M):
+	if not _country or (absf(x) < HOME_M and absf(z) < HOME_M):
 		return _basin
 	var b := _design.biome_pick(x, z, 5)
 	var id := String(_design.biome_ids[b]) if b >= 0 else ""
@@ -95,7 +104,7 @@ func _list_at(x: float, z: float) -> String:
 
 ## The flowers of `list` at (x, z) as one colour (sRGB) and their thickness (a). The one that stands thickest there leads: red and blue
 ## side by side are not violet.
-func bloom_of(list: Array, x: float, z: float) -> Color:
+func bloom_of(list: Array, x: float, z: float, glade: float) -> Color:
 	var r := 0.0
 	var g := 0.0
 	var b := 0.0
@@ -116,7 +125,7 @@ func bloom_of(list: Array, x: float, z: float) -> Color:
 		w += lead
 	if w <= 0.0:
 		return Color(0.5, 0.5, 0.4, 0.0)
-	return Color(r / w, g / w, b / w, clampf(thick, 0.0, 1.0) * THICK)
+	return Color(r / w, g / w, b / w, clampf(thick * glade, 0.0, 1.0) * THICK)
 
 
 ## Main thread, each frame: hands the picture to the ground's materials once it stands, and lets it come up slowly.
@@ -126,7 +135,7 @@ func tick(dt: float, mats: Array) -> void:
 			return
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
-		var tex := ImageTexture.create_from_image(Image.create_from_data(size, size, false, Image.FORMAT_RGBA8, _bytes))
+		var tex := ImageTexture.create_from_image(Image.create_from_data(size, size * SHEETS.size(), false, Image.FORMAT_RGBA8, _bytes))
 		for m: Variant in mats:
 			if m is ShaderMaterial:
 				(m as ShaderMaterial).set_shader_parameter(&"bloom_map", tex)
@@ -144,9 +153,9 @@ func ready() -> bool:
 	return ms > 0.0
 
 
-## The picture at (x, z), for checks: colour and thickness.
-func at(x: float, z: float) -> Color:
+## The picture for material `mat` at (x, z), for checks: colour and thickness.
+func at(x: float, z: float, mat: int) -> Color:
 	var i := clampi(int((x - rect.position.x) / CELL_M), 0, size - 1)
 	var j := clampi(int((z - rect.position.y) / CELL_M), 0, size - 1)
-	var o := (j * size + i) * 4
+	var o := ((clampi(mat, 0, 2) * size + j) * size + i) * 4
 	return Color8(_bytes[o], _bytes[o + 1], _bytes[o + 2], _bytes[o + 3])

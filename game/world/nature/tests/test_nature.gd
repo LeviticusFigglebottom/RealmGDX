@@ -273,9 +273,10 @@ func _far_flowers(cp: GroundCarpet, f: VoxelTerrainField) -> void:
 	for j in range(1, 60, 2):
 		for i in range(1, 60, 2):
 			var o := Vector2(f.x0, f.z0) + Vector2(i, j) * GroundCarpet.CELL
-			var open := true
+			var mat := f.mat_at(o.x + 4.0, o.y + 4.0)
+			var open := mat <= VoxelTerrainField.Mat.DRY
 			for q in 9:
-				open = open and f.mat_at(o.x + 1.0 + float(q % 3) * 3.0, o.y + 1.0 + float(q / 3) * 3.0) <= VoxelTerrainField.Mat.DRY
+				open = open and f.mat_at(o.x + 1.0 + float(q % 3) * 3.0, o.y + 1.0 + float(q / 3) * 3.0) == mat
 			if not open or f.road_edge_at(o.x + 4.0, o.y + 4.0) < 8.0:
 				continue
 			var out := cp.cell_plants("mid", Vector2i((o / GroundCarpet.CELL).floor()), f, false, 1.0)
@@ -284,16 +285,16 @@ func _far_flowers(cp: GroundCarpet, f: VoxelTerrainField) -> void:
 				if far.has(kind):
 					n += float((out[kind] as PackedFloat32Array).size() / GroundCarpet.STRIDE) * float(far[kind][1])
 			grown.append(n)
-			here.append(_thick(cp.bloom, o))
-			beside.append(_thick(cp.bloom, o + Vector2(40.0, 24.0)))
+			here.append(_thick(cp.bloom, o, mat))
+			beside.append(_thick(cp.bloom, o + Vector2(40.0, 24.0), mat))
 	var k := _goes_with(grown, here)
 	var k2 := _goes_with(grown, beside)
 	_ok(grown.size() > 40 and k > 0.6, "N11 it is thick where the flowers grow (%.2f over %d open cells)" % [k, grown.size()])
 	_ok(k2 < k * 0.6, "N11 ... and read beside its place it is not (%.2f)" % k2)
 
 
-func _thick(b: BloomMap, o: Vector2) -> float:
-	return b.at(o.x + 2.0, o.y + 2.0).a + b.at(o.x + 6.0, o.y + 2.0).a + b.at(o.x + 2.0, o.y + 6.0).a + b.at(o.x + 6.0, o.y + 6.0).a
+func _thick(b: BloomMap, o: Vector2, mat: int) -> float:
+	return b.at(o.x + 2.0, o.y + 2.0, mat).a + b.at(o.x + 6.0, o.y + 2.0, mat).a + b.at(o.x + 2.0, o.y + 6.0, mat).a + b.at(o.x + 6.0, o.y + 6.0, mat).a
 
 
 ## Pearson's r.
