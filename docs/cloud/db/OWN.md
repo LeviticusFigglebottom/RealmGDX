@@ -37,7 +37,7 @@ kind and size takes at least three of its rows. Deal before the digest is taken.
 One hook in `SiteLive.points` (the point `own:<id>`, at a clue spot of its room or, when those are taken, a third of the
 way to a corner) and one in `ValleySiteDungeons.use_s_point`. First press of the interact key: a look (`line`). Second:
 it is done, once for the whole world. Saved as `own:<id>` in `puzzles_solved`; no new save field. A plan that was dealt
-none has no such point. Until the PC lanes draw the piece a plain block of the piece's size stands there
+none (one of before, kept in a save) has no such point. Until the PC lanes draw the piece a plain block of the piece's size stands there
 (`OwnThing`, meta `piece`), without a body.
 
 The six places laid out by hand have their own row in their document (`mission.own`): HANDMADE.md.

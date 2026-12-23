@@ -83,7 +83,7 @@
    {"id": "glyph_chalk", "at": "any", "piece": "glyph_ward", "do": "Rub out the seventh sign", "line": "Seven signs in chalk, all neat but the last, which holds the others.", "after": "You wipe it with your sleeve and all over the storey small lights go out.", "does": {"warns": true}},
    {"id": "wardrobe_pocket", "at": "any", "piece": "wizard_wardrobe", "do": "Go through the robes", "line": "Thirty robes and every one has pockets.", "after": "Coin of nine kingdoms, and a mouse.", "does": {"pays": 70}},
    {"id": "moon_lamp", "at": "any", "piece": "crystal_cluster", "do": "Speak to the crystal", "line": "A crystal the size of a head, dark, with a word cut in its stand in very small letters.", "after": "You say it. It wakes, and does not seem to mind.", "does": {"lights": true}},
-   {"id": "tower_ledger", "at": "entrance", "piece": "desk", "do": "Sign the visitors' book", "line": "A visitors' book with a pen that moves a little when you come near. Nobody signed out.", "after": "You sign. A bolt draws back, and upstairs somebody turns a page.", "does": {"opens": "lock", "wakes": true}}
+   {"id": "tower_ledger", "at": "any", "piece": "desk", "do": "Sign the visitors' book", "line": "A visitors' book with a pen that moves a little when you come near. Nobody signed out.", "after": "You sign. A bolt draws back, and upstairs somebody turns a page.", "does": {"opens": "lock", "wakes": true}}
   ],
   "sewer": [
    {"id": "main_sluice", "at": "set_piece", "piece": "weir", "do": "Drop the weir board", "line": "One board holds back a night's worth of the whole town.", "after": "It goes past you like a wall and takes an old grating with it.", "does": {"opens": "lock", "wakes": true}},

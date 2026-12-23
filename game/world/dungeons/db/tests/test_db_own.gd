@@ -171,8 +171,9 @@ func _one(world: DelveBotWorld, sd: ValleySiteDungeons, save: SiteDungeonSave, v
 	var u := sd.nearest_use(slot, at)
 	var near := String(u.get("id", "")) == "s|" + sid
 	var p0 := sd.use_prompt(slot, u)
-	var hero := RigActor.new()
-	root.add_child(hero)
+	var mat := StandardMaterial3D.new()
+	var hero := RigWorld.spawn_actor(world, at, 0.0, mat, mat, {}, &"blade", 91000 + slot)
+	hero.set_physics_process(false)
 	hero.global_position = at
 	var best := sd.state(slot).get("bestiary", null) as DungeonBestiary
 	if best != null:
@@ -214,10 +215,10 @@ func _one(world: DelveBotWorld, sd: ValleySiteDungeons, save: SiteDungeonSave, v
 		"near %s looked %s prompts '%s' '%s' did %s said %s once %s" % [near, looked, p0, p1, did, said, once])
 	if verb == "mends":
 		_ok("F-O3", not SiteOwnThings.spent(SiteDungeonSave.new(), site, p) and String(a.text) != String(b.text), "planted: a save that never heard of it does not call it spent")
-	root.remove_child(hero)
-	hero.free()
 	if best != null:
 		best._rows = []
+	world.remove_child(hero)
+	hero.free()
 
 
 static func _coin(vs: ValleySession) -> int:
