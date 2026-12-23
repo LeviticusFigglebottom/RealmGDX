@@ -13,7 +13,22 @@ Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measure
 | 5 Mix: room for speech and danger, limiter, voices, walls; recorder of the mixer's output | `claude/cloud-au-mix` | on claude/one ad69750d3 | first version, runs in the valley | test_mix_desk 24/0 (2.7 us a frame), the four older audio suites 0 failed, level_audit, op_lint, signal_fit, bus and public lint clean | nothing alone: its sheet comes with the other lanes |
 | Moments of the dungeon kinds (inbox 00:50) | `claude/cloud-au-moments` | 4784bbc17 | 13 cues made; not yet played in the game's own moment | level_audit 13/0, audio_audit tests green | `au/sheets/moments.ogg`, 1:27; seconds in `moments.md` |
 | Captions (inbox 06:45 ET) | in `claude/cloud-au-all` | see below | done: sounds lower left on the bars, on the onboarding card while one is up; spoken lines in the centre, one line at every size of text | test_caption_places 117/0 (16:9 and 21:9, text 1.0, 1.25, 1.75), test_hud_layout, test_ui_safe_zone, test_phase_r0_ui_triage | both places at 1920x1080 and 2560x1080; see the note below |
-| **All of it joined** | `claude/cloud-au-all` | growing | on `claude/one` 022f03905; the last gates are running, then READY | in the log | the sheet; the Vault; a fight |
+| **All of it joined** | `claude/cloud-au-all` | 7a77aed36 | **READY**, on `claude/one` 022f03905 (its newest) | below, "READY" | first `au/sheets/a_day_with_closed_eyes.ogg`; then the Vault, a fight, a siege, captions |
+
+### READY: `claude/cloud-au-all` 7a77aed36
+It holds every lane above: base, places, people, music, mix, moments. `chronicle/` is not touched: no DLL to rebuild, goldens as they were. No file of the owner's held folders or of the older sounds was changed; only new ones beside them.
+| Gate | Result |
+| --- | --- |
+| Data gates | 102/102, run while the last mends went in; op_lint, signal_fit, public_lint, audio_bus_lint, level_audit and the audio pytest suites again on eda3b5e6d. After that only new sounds: level_audit and audio_audit on 7a77aed36 |
+| The five Python checks of the CI list | ok |
+| The sound's own suites, captions and HUD (18) | 0 failed |
+| Played with the sound on (the CI runs them without) | walked siege, Vault journey and hero, site dungeon, a night at the Flagon, bout and guard, road life, family, wayside, barrow fire, quick load, two-slot soak, settlement start: 0 failed, 0 SCRIPT ERROR |
+| Recordings of eleven sessions | no click, never two musics but for the 0.2 s of a cut, no caption without its sound |
+
+**Red, and red without this work too:** `test_n_siege_look_e2e` ("what people say in the street is of the siege") fails on `claude/one` alike: for lane N. `test_defeat_frame` DF3: 128 ms here, 132 ms on `claude/one`, limit 100, on this machine. `test_valley_mounts` PERF: 197 us with the sound off, limit 100; a hoof's cue costs 127 us without and 130 us with this work. The last two want the PC.
+**Not proved:** that any of it sounds well. That a wedding, a burial or a council is heard in play. The core list as a whole (404 suites) was not run, only those named here. The cues for dungeon moments, puzzles, lords and the torch have not been played by the game: their callers are on other branches.
+
+**Puzzles by hand (inbox, `claude/prod-puzzles-by-hand`): all fourteen keys made**, sheet `au/sheets/puzzles_by_hand.ogg` (0:49), 1.0 and 0 dB: `bell` hand_bell (bears 0.6 to 1.7), `fire` hand_fire, `out` hand_out, `grind` hand_grind, `metal` hand_metal, `wood` hand_wood, `water` hand_water, `lift` hand_lift, `bones` hand_bones, `plate` hand_plate, `darts` hand_darts, `scrape` hand_scrape, `solved` hand_solved, `no` hand_no. grind, scrape and lift pick one of three by the base name; metal, wood and plate one of two.
 
 ### To the dungeons lane: how to take the thirteen
 `claude/cloud-au-moments` sits on `claude/one` + the mix lane. LivingValley takes in `game/audio/moment_sounds.json`, so the base names `stone_drop` and `rubble_pull` pick a variant. Made at their true pitch and loudness, so the rows become:
@@ -44,7 +59,7 @@ Same commit and sheet: `torch_takes` 1.3 s, `torch_burns` loop 9.1 s, `torch_gut
 - (Corrected by measurement: the biome beds, though MP3, have no gap at their joint; Godot cuts the encoder's padding. A joint is heard in amb_tunnel, amb_hall, rat_nest and the four themes. See `au/HEARD.md`.)
 
 ## The owner decides
-Nothing yet.
+Nothing about sound from outside: none was needed. For the lead: a spoken line in the bottom centre stands before the hero's shins at the usual boom, and before his body with the wheel at its nearest or the bow drawn (log, 12:08). Is that right, or shall speech move as well?
 
 ## Log
 - 2026-12-23 05:25 UTC: started; brief, plan and inbox read; toolchain building.
@@ -64,3 +79,4 @@ Nothing yet.
 - 12:08 UTC: **Captions, by the lead's order of 06:45 ET.** A sound's caption covers no part of the hero or of a foe 1.2 to 4 m before him in any pose, also with the bow drawn and the wheel at its nearest. A spoken line covers neither above the knee at the usual boom of 4 m, standing and locked on. Not more: the lens looks 0.1 rad up, so his shins stand where the centre line is, and with the wheel at 2 m or the bow drawn his body fills the lower middle. If that is to go too, the spoken line needs another place than the bottom centre: the lead decides.
 - 12:08 UTC: recorded again on the mended line, all scenes: no click, no two musics, no caption without its sound. The siege is now recorded in a town that is really besieged. More mended on the way: 76 older cues trimmed by a table; birds are silent before a besieging host; the night quieter than the day; the inn murmurs by the number of its guests; trees and the unseen walls of the open country are no room.
 - 12:12 UTC: the two lords and the torch made (5d655718b), level_audit 13/0; the last gates still run.
+- 13:56 UTC: the last gates are in: READY, above. The mix desk cost 142 us for every sound that began, now next to nothing. Seven more moments and the puzzles' fourteen keys made on the way.
