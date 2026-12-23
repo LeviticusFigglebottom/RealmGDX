@@ -1,4 +1,4 @@
-# Result 1223_113102_dungeons (part, 25 to come, 12:28 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 27 to come, 12:28 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -105,5 +105,7 @@ No test_site_moments and no suite named for the site save on this branch (test_s
 **test_site_kept: 8 of 8 green.** Both plants are caught as asked: ignore KE3 (twice), KE4, KE5; wide KE6 (52 of 270 levels).
 
 **test_site_puzzles T1** (runtime under 90 s; 128.5 s here with four jobs beside on 4 cores): a clock, no verdict. Everything else in that suite is green.
+
+**test_site_dungeon_plan: 11 of 109 red.** Ten kinds have tier 1 dens of 5 or 6 rooms on one level, more than the size allows (DEN_TOO_BIG; the first bad seed of each stands below), where the test wants none in 200 seeds. **N2:** with `dungeon.loop_ratio` 0 a catacomb now has 4 loops, not 0. Likely cause, from the diff only: site_layouts adds ways round whatever the ratio says, and in a den it does so with a room more than `rooms[1]`. If the floor of ways is meant to outrank the knob, N2 must say so; the dens break their own lint. Being run for comparison: claude/one 022f03905 (BASE_) and this branch's newer 0e2da5ade (NEWER_), which draws small sites more often.
 
 
