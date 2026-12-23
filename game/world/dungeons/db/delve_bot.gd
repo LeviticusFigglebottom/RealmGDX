@@ -91,6 +91,8 @@ var _look_next := ""                # a room just entered for the first time
 var _look_from := Vector3i.ZERO
 var _pace_k := 1.0                  # how much of his walk he goes at
 var _looked: Dictionary = {}        # [level, room] -> true once he has looked it over (skill `look`)
+var _waits: Dictionary = {}        # riddle point id -> true: looked at, its answer lies in a room he has not read yet
+var _no_waiting := false            # nothing else is left to do: he forces or skips what waits
 var _hops := 0                      # levels changed since anything new happened (a guard against shuttling)
 
 
@@ -132,7 +134,7 @@ func _blank_result() -> Dictionary:
 		skill = skill_id, levels = (plan.get("levels", []) as Array).size(), rooms = int(stats.get("rooms", 0)),
 		cleared = false, boss_reached = false, boss_slain = false, has_boss = false, minutes = 0.0, deaths = 0, retreats = 0,
 		downtime_h = 0.0, supplies_used = 0, supplies_found = 0, dead_ends = 0, longest_dead_end = 0, revisits = 0,
-		rooms_seen = 0, empty_in_a_row = 0, puzzles = 0, puzzles_solved = 0, puzzles_forced = 0, puzzles_skipped = 0,
+		rooms_seen = 0, empty_in_a_row = 0, puzzles = 0, puzzles_solved = 0, puzzles_forced = 0, puzzles_skipped = 0, puzzles_far = 0, own_used = 0,
 		clues_read = 0, secrets_found = 0, traps_sprung = 0, traps_disarmed = 0, loot_found = 0, kill_loot = 0,
 		blows_taken = 0, blows_parried = 0, blows_blocked = 0, untold_hits = 0, untold_deaths = 0, unexplained_hp = 0.0,
 		kills = 0, faction = "", packs = [], weapon = "", armoured = false, swings = 0, swing_hits = 0, ended = "", spent = {}, notes = []}
@@ -213,6 +215,12 @@ func _step() -> bool:
 	# 2b. somebody still about on this level whom he fought and lost sight of: he goes after him (three times each)
 	if _hunt():
 		return true
+	# 2c. a riddle whose answer he never found: he makes do without it
+	if not _waits.is_empty() and not _no_waiting:
+		_no_waiting = true
+		_waits.clear()
+		return true
+	_no_waiting = false
 	# 3. another level with work left
 	var link := _pick_link()
 	if link != "" and _hops <= 8 * (plan.levels as Array).size() + 6:
@@ -1017,6 +1025,10 @@ func _next_task() -> Dictionary:
 			continue
 		if String(sp.kind) == "puzzle" and save.is_puzzle_solved(site_id, String(sp.ref)):
 			continue
+		if _waits.has(sid) and not _clues_known(SiteLive.puzzle_of(plan, String(sp.ref))):
+			continue                                  # its answer is elsewhere: when he has read it, or has nothing else to do
+		if String(sp.kind) == "own" and SiteOwnThings.spent(save, site_id, plan):
+			continue
 		if String(sp.kind) != "puzzle" and not (m.read as Dictionary).has("roll:" + sid):
 			(m.read as Dictionary)["roll:" + sid] = true
 			if not R.chance(float(skill.get("read_clues", 1.0))):
@@ -1122,6 +1134,12 @@ func _read_s(sid: String) -> void:
 	(m.read as Dictionary)[sid] = true
 	var look := sd.use_s_point(slot, sid, pslot, "")
 	_wait(float(pace.get("read_s", 6.0)))
+	if sid.begins_with(SiteOwnThings.PREFIX):          # the thing of its own: he looked, and does it
+		var did := sd.use_s_point(slot, sid, pslot, "do")
+		_wait(float(pace.get("use_s", 2.0)))
+		out.own_used = int(out.own_used) + int(bool(did.get("solved", false)))
+		_dirty = _dirty or not (did.get("opened", []) as Array).is_empty()
+		return
 	if not sid.begins_with("puzzle:"):
 		out.clues_read = int(out.clues_read) + 1
 		var rv := String((_s_points().get(sid, {}) as Dictionary).get("reveals", ""))
@@ -1130,9 +1148,16 @@ func _read_s(sid: String) -> void:
 				if id.begins_with("secret:") and id.contains(rv):
 					(m.searched as Dictionary)[id] = "lore"
 		return
-	out.puzzles = int(out.puzzles) + 1
 	var pid := sid.substr(7)
 	var pz := SiteLive.puzzle_of(plan, pid)
+	if (skill.get("puzzle", []) as Array).has("solve") and not _no_waiting and not _clues_known(pz):
+		(m.read as Dictionary).erase(sid)
+		_waits[sid] = true
+		return
+	_waits.erase(sid)
+	out.puzzles = int(out.puzzles) + 1
+	if not SitePuzzles.far_rooms(pz).is_empty():
+		out.puzzles_far = int(out.puzzles_far) + 1
 	var alts: Dictionary = pz.get("alts", {})
 	_wait(float((skill.get("look", {}) as Dictionary).get("think_s", 0.0)))   # what a person needs to see how it works
 	for how: Variant in skill.get("puzzle", ["skip"]):
@@ -1180,6 +1205,8 @@ func _read_s(sid: String) -> void:
 
 ## A puzzle's clues are known when every clue room of it has been seen and its clue read (expert and steady read them).
 func _clues_known(pz: Dictionary) -> bool:
+	if SitePuzzles.rev(plan) >= 2:         # he has read what lies in the other room, not only been there
+		return SiteLive.told(pz, save.slot_state(pslot, site_id).get("clues_read", []))
 	for c: Dictionary in pz.get("clues", []):
 		var room := String(c.get("room", ""))
 		if room == String(pz.get("room", "")):
