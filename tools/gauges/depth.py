@@ -37,6 +37,7 @@ ROOT = depth_roles.ROOT
 SCRIPT = "res://tests/gauges/depth_choices.gd"
 RESULTS = os.path.join(ROOT, "tools", "gauges", "results", "depth.md")
 MARK = "## The tables (written by `depth.py --write`)"
+CROWN = "great"         # the card of "Rule a Realm" the lord begins with
 WAR_SEED = 9            # A Land at War that has foreign hosts in the field on its first day; at seed 11 the walked valley saw none in 60 days
 LORD = r"war_council|faction_hall|lord:|court|assize|counting|open_council|warband|drill|arrival:"
 
@@ -535,7 +536,7 @@ def main():
                 for w, (whats, spans) in DISRUPT.items():
                     todo[w] = dict(variants=1, whats=",".join(whats), spans=",".join(map(str, spans)))
                 todo["wartime"].update(start="war", seed=WAR_SEED, host=1)
-                todo["lord"] = dict(start="rule", only=LORD)
+                todo["lord"] = dict(start="ruler", crown=CROWN, only=LORD)
                 todo["siege"] = dict(start="war", seed=WAR_SEED, siege=1)
             if a.walk:
                 todo = {t: o for t, o in todo.items() if re.search(a.walk, t)}

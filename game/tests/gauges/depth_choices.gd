@@ -6,7 +6,7 @@ extends SceneTree
 ## It judges nothing. One JSON line a run goes to `out=`.
 ##
 ##   gd --headless --fixed-fps 60 --path game --script res://tests/gauges/depth_choices.gd -- out=/tmp/x.jsonl
-##      [start=sandbox] [seed=11] [purse=2000] [only=regex of point ids] [depth=3] [fam=2] [alike=2] [days=7] [undo=1]
+##      [start=sandbox] [crown=great] [seed=11] [purse=2000] [only=regex of point ids] [depth=3] [fam=2] [alike=2] [days=7] [undo=1]
 ##      [variants=1] [host=1] [siege=1] [part=1/2] [skip=file] [whats=calm,night,no coin,wanted,siege,fire] [spans=0,7,28]
 ##
 ## undo=1 is the planted fault: every choice is taken back (the start is restored) before the world is looked at.
@@ -20,7 +20,7 @@ const PAGES: Array[StringName] = [&"open_character", &"open_companions", &"open_
 const BATTLE_FRAMES := 5400
 const PACE := 70                  # frames between two presses: what looks once a second (skills, laws) sees each act
 
-var opt := {"out": "", "start": "sandbox", "seed": "11", "purse": "2000", "only": "", "depth": "3", "fam": "2", "alike": "2", "days": "7", "undo": "0", "variants": "0", "siege": "0", "host": "0", "part": "1/1", "skip": "", "whats": "calm,night,no coin,wanted,siege,fire", "spans": "0,7,28", "mask": ""}
+var opt := {"out": "", "start": "sandbox", "crown": "", "seed": "11", "purse": "2000", "only": "", "depth": "3", "fam": "2", "alike": "2", "days": "7", "undo": "0", "variants": "0", "siege": "0", "host": "0", "part": "1/1", "skip": "", "whats": "calm,night,no coin,wanted,siege,fire", "spans": "0,7,28", "mask": ""}
 var skip: Array = []              # what an earlier, stopped run has already written
 var mask: RegEx = null            # rows that are no part of the world (depth.py's MASK): a choice that changes only these gets no week
 var chrome := {}                  # the tabs every page of the hub carries
@@ -140,9 +140,9 @@ func boot() -> void:
 			await process_frame
 	var points := p.points if p != null else {}
 	p = QP.new(self, "depth_" + String(opt.start))
-	var info: Dictionary = await p.boot(String(opt.start), int(opt.seed))
-	if not bool(info.get("ok", false)):
-		push_error("depth: New Journey did not reach the valley")
+	var info: Dictionary = await p.boot(String(opt.start), int(opt.seed), String(opt.crown))
+	if not bool(info.get("ok", false)) or not bool(info.get("experience_button", false)) or (String(opt.crown) != "" and not bool(info.get("crown_chosen", false))):
+		push_error("depth: New Journey has no way to begin called '%s %s', or did not reach the valley" % [String(opt.start), String(opt.crown)])
 		quit(2)
 	p.points = points
 	v = p.v
