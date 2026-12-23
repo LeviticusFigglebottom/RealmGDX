@@ -6,6 +6,7 @@ extends "res://tests/wild/test_wild_country_nests.gd"
 ##   SR2  at it: its own prompt, E, its card with its line; the look tells its tale and points on; an act of its own changes
 ##        something he can see (planted: no press, no change)
 ##   SR3  F5, another act, F9: as it was left
+##   SR5  its form stands on its spot, solids and all, and he came up to it
 ##   SR4  no SCRIPT ERROR; keys, no teleport; never through the floor
 ##
 ## Run: godot --headless --path game --script res://tests/wild/test_wild_scenic_reach.gd   (about 10 min)
@@ -145,6 +146,13 @@ func _run() -> void:
 	_gate("SR2", prompt.ends_with("] " + String(rec["prompt"])) and body.contains(String(rec["line"]).left(30)) and tale.begins_with(String(rec["tale"]).left(60)) and idle and str(s1) != str(s0),
 		"its prompt, its card, its tale; an act of its own changes something", "%.1f m '%s' | %s | %s | %s -> %s" % [dist, prompt, tale.right(110), said, str(s0), str(s1)])
 	await p.close_all()
+	# Its form stands there (ScenicView), with what a body cannot walk through, and he has walked up to the spot all the same.
+	var form := String(target["poi"]).trim_prefix(WildPlaces.SCENIC)
+	var n := (pl.scenic.stood.get(id) as Node3D) if pl.scenic != null else null
+	var shapes := n.find_children("*", "CollisionShape3D", true, false).size() if n != null else -1
+	var want: int = (ScenicPieces.make(form, 1)["solids"] as Array).size() if ScenicPieces.has(form) else -2
+	_gate("SR5", n != null and shapes == want and n.global_position.distance_to(Vector3(at.x, w.ground_y_at(at.x, at.z), at.z)) < 0.2 and dist < pl.reach_of(id),
+		"its form stands on its spot with its solids, and he could walk up to it", "form %s, %d of %d solids, %.1f m from it" % [form, shapes, want, dist])
 	var keep := ["boons", "used", "place", "pack", "purse"]
 	await p.key("F5")
 	await p.frames(10)
