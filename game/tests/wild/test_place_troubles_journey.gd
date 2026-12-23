@@ -9,11 +9,13 @@ extends "res://tests/townlife/test_town_crisis_matters.gd"
 ##   ET4  F5, F9: one Situation still, he has been told, coming in anew opens nothing
 ##   ET5  out on the road and set down in the town again, as a trip does: not entered twice for the same trouble
 ##   ET2p planted: the same town with its crisis taken out of the hour's reading opens nothing
-##   CM2 to CM7  the matter lived to its end over three days (test_town_crisis_unrest's own steps)
+## The country is heavy, so what follows is a journey of its own (test_place_troubles_journey_2.gd, `whole`):
+##   CM2 to CM7  he goes straight there and lives the matter to its end over three days (test_town_crisis_unrest's own steps)
 ##   ET6  taken up it was accepted at the director; carried to its end it is closed there, and the town's people say so
-##   ET7  0 script errors is the runner's to count; one opening in all of it
+##   ET7  one opening in all of it, and none stands open
 ## Run: godot --headless --path game --script res://tests/wild/test_place_troubles_journey.gd   (full profile; keep 5 GB free)
 
+var whole := false              # the second file sets it
 var et: PlaceTroubles = null
 var et_sid := 0
 var et_quest := ""
@@ -62,6 +64,9 @@ func _talk() -> Array:
 func _live(e: Dictionary, inn: Dictionary, other: Dictionary) -> void:
 	_bind_et()
 	et_sid = int((e["town"] as Dictionary)["settlement_id"])
+	if whole:
+		await _to_its_end(e, inn, other)
+		return
 	var q_sid := int((other["town"] as Dictionary)["settlement_id"])
 	await _walk_to(other)
 	await D.frames(150)
@@ -120,8 +125,13 @@ func _live(e: Dictionary, inn: Dictionary, other: Dictionary) -> void:
 	tl._crises[sid] = live
 	_gate("ET2p", not bool(calm["opened"]) and String(calm["why"]) == "calm", "planted: without its crisis the same town opens nothing", str(calm))
 	EnteringLog.of(v.session).towns(v.local_slot)[str(et_sid)] = keep
-	await super._live(_entry_of(sid), D.kinds_of(tl.towns(v)[0]).get("inn", inn), _entry_of(String((other["town"] as Dictionary)["sid"])))
+
+
+## The matter lived to its end, and what the director has of it.
+func _to_its_end(e: Dictionary, inn: Dictionary, other: Dictionary) -> void:
+	await super._live(e, inn, other)
 	await D.frames(150)
+	et_quest = String(_rec().get("quest", ""))
 	var st: Dictionary = v.session.quest_board.density.get_slot_state(v.local_slot)
 	var acc: Dictionary = (st.get("accepted_quests", {}) as Dictionary).get(et_quest, {})
 	var q: Dictionary = v.session.quest_board.density.beat_engine.get_quest(et_quest)

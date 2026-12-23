@@ -889,6 +889,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_town_crisis_unrest"; Script = "res://tests/townlife/test_town_crisis_unrest.gd" },
         # Cloud Y (G128): the same unrest, found on walking into the town: opened once, told by the first townsman, lived to its end (~20 min).
         @{ Name = "test_place_troubles_journey"; Script = "res://tests/wild/test_place_troubles_journey.gd" },
+        @{ Name = "test_place_troubles_journey_2"; Script = "res://tests/wild/test_place_troubles_journey_2.gd" },
         @{ Name = "test_town_crisis_over"; Script = "res://tests/townlife/test_town_crisis_over.gd" },
         @{ Name = "test_quickload_lets_go"; Script = "res://tests/townlife/test_quickload_lets_go.gd" },
         # Cloud CT join A: Royal Mint, Craft Guilds, Market Auctions, Plague Medicine, Academy + Universities rules as acts at five businesses, by player commands.
