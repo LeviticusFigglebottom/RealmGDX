@@ -1,83 +1,68 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
-## Handoff (2026-12-22, lane Y session 4; for the next Y session, and for Z)
+## Handoff (2026-12-23, lane Y session 5; for Z, the lead, QA and the next Y session)
 
-### Branches (all pushed; never force-pushed)
-| Branch | Full sha | Base | State |
+### Branches (all pushed, none force-pushed)
+| Branch | Sha | Base | State |
 |---|---|---|---|
-| `claude/cloud-y-country` | `372fed6664e88e92af40550b7e7444fb9e3046f4` (after `0e5656d7`, where the gates ran, only the count tool and COUNTRY.md changed) | merge of `cloud-z-all` `fbef1350` (still its tip when this was written) | **READY. Merge this one branch**; it contains everything below and session 3's READY work |
-| `claude/cloud-y-nests`, `claude/cloud-y-encsave` | `b30adf7b`, `e5629030` | `cloud-y-country` `e54691e4` | part branches, contained |
-| older `claude/cloud-y-*` | see the log | - | contained or merged in `cloud-z-all` |
+| **`claude/cloud-y-one`** | `621af332ec1d6a033ed241af37eb86cc5f4d599e` | merged with `claude/one` `53349156` | **READY. Take this one.** **It contains everything of session 5** |
+| `claude/cloud-y-onward` | `69bf029b` | `cloud-z-all` `48e000a1` + `cloud-y-country` | READY for that base: threads and villages |
+| `claude/cloud-y-scenic`, `claude/cloud-y-onward-villages` | - | - | part branches, contained |
+
+With Z's newer `cloud-z-one` it conflicts in two lists only: `data/packs/registries.json` (keep both rows) and `docs/FORK_DRIFT.md` (write it again).
+No `chronicle/` change, no DLL.
 
 ### What is new
-1. **Audit 2, all three places and the text slips.** The den, the wallow and the grotto change the pack, the purse, health, or who comes at you; a
-   driven-off pack lies low for 10 days. Mills and barrow tell sentences, not state lines. `docs/cloud/y/PLACES.md` "After QA audit 2".
-2. **Density.** Uneven gaps, quiet after a find and after a town, 210 s of play between meetings, no kind of place twice in the country,
-   no words while running past. Y's own looks, measured on three seeds: one in 163-236 s at a walk (the aim), 94-134 s at a sprint. All looks
-   together (towns, tolls, carts included): 72-104 s at a walk, 51-68 s at a sprint, above the aim by number. `COUNTRY.md` "second pass".
-3. **Country dens and hunting grounds**, 3-5 a seed, about half off in the pages; 27 nest kinds and 22 grounds by biome.
-4. **The encounter before you is saved**, a running fight too. On the old code a load in mid-fight was booked as a win.
-5. A den near the road sends its own beasts (before: any beast of the land, and its raw id could reach the words).
+1. **Days two to four** (`ONWARD.md`): four threads, one a day from the second day, never two at once; each leads to a place not found yet, has a choice that
+   matters there, changes something, and somebody in town tells of it the day after and points on. Data `data/surfacing/onward.json`, code `game/world/onward/`.
+2. **The other towns with the country off** (`VILLAGES.md`): their own people at every post, an elder, trade, a trouble with a choice, words of their own. See the question below.
+3. **74 scenic places, two for each of the 37 biomes** (`SCENIC.md`), set down in the wide country on their own biome's ground, about 140 m off a road where there is
+   room: 12 on seed 5, six lands. **Words, tales and acts are there; not one of the forms is built**: a plain cairn stands at each.
+4. For every lane: `LifeJourney.ground` steps on the world's ground. Past Belorgard's page the valley's lies under the floor, and a stuck walker was put 2 m down
+   and fell. **Part of the "falls in the country" in our logs was this test helper, not the game.**
 
-### What is proved, headless Linux (no frames), 0 SCRIPT ERROR in every run listed
-Command: `XDG_DATA_HOME="$(mktemp -d)" $GODOT --headless --path game --script res://tests/wild/<test>.gd`
+### For the lead: one question
+`claude/one` shuts the roads to other towns while the country is off (`ValleyRoadTravel.roads_shut`; Z, for QA audit 2 #2: they were Belorgard renamed). Your order of 18:05 ET was to give those towns
+their own people instead; that is done, but on `one` no player can meet it. Open the roads again, or leave them shut until the country is on by default?
+I changed nothing in the rule. My advice: leave them shut if S3 comes soon, since the ground and the houses there are still Belorgard's.
+
+### What is proved, on `claude/cloud-y-one`, headless Linux, 0 SCRIPT ERROR
 | On sha | Tests |
 |---|---|
-| `0e5656d7` | `test_wild_country_places` 6/6 + 2 SKIP (twice), `test_wild_country_nests` 8/8, `test_wild_places_reach` 9/9, `test_wild_places_change` 10/10, `test_wild_places_journey` 13/13, `test_wild_places_data` 14/14; fork_drift fresh, public_lint 0 |
-| `3dda5744` (one small places fix before) | `test_wild_director` 58/58, `test_wild_nests` 12/12, `test_wild_country_data` 12/12, `test_villain_roll` 18/18, `test_wild_country_encounters` 8/8, `test_toll_takers_strike` 5/5, `data_tools_ci.sh` 78/78 (its lints included) |
-| `5cfda135` (before the dens were thinned) | `test_wild_encounters_journey` 21/21, `test_wild_road_party` 6/6, `test_villains_journey` 16/16, `test_wild_encounter_save` 14/14 |
-| `fb9692dd` or before | `overhaul_checks_ci.sh` exit 0 (report-only) |
+| `621af332` (the head) | `test_onward_villages` 26/26 (its trips opened by the developer's switch, see the question); save_audit, theme 0 T01, fork_drift, raw_rng |
+| `a83dba78` / `b6aed0d2` (after them only two test files changed) | `test_wild_country_nests` 8/8, `test_wild_scenic_reach` 5/5, `test_wild_scenic` 5/5, `test_wild_country_data` 12/12, `test_wild_country_places` 7/7 + 1 SKIP (WC3: no place behind a rise on the way) |
+| `f4b21a72` (after it: scenic places keep clear of dens; tests and docs) | `test_onward_journey` 13/13, `test_wild_encounters_journey` 21/21, `test_ws3_valley_talk_live` 11/11, `test_z_e_rule` 8/8, `test_wild_places_data` 14/14, `test_save_released_formats` 50/50, `test_wild_places_reach` 9/9, `test_villains_journey` 16/16, `test_stories_journey` 11/11, `test_wild_places_change` 10/10, `test_wild_director` 58/58 |
+| `68cf6903` | `data_tools_ci.sh` 97/97 (its lints included) |
 
-Fail without the repair: `test_wild_places_change` 2/10 on `cloud-z-all` `fbef1350`; `test_wild_encounter_save` 4/14 on `e54691e4`.
-No `chronicle/` change (no DLL rebuild).
-
-Two tests were changed, not loosened: `test_wild_country_places` walks seed 5 (seed 11's road now passes one country place on purpose),
-thresholds as before; `test_wild_encounters_journey` may answer "wait" when beasts are drawn, which offer no talk.
+Fail without the repair: `test_wild_country_places` is 3/7 on plain `claude/one` (the walker's fall, same spot) and 7/7 here.
 
 ### NOT proved
-- WC3 (a country place hidden by a rise, live) and WC6 (the ten nature kinds) SKIP: no such spot on the route; `prod-nature` not merged.
-- Saving an encounter with the country on, or one that carries a villain's or a den's hook, was not walked.
-- No frames at all: everything here still needs the PC's eye.
+- No frames of anything.
+- Of the threads' 16 ends about half were played; the lapse of a thread left alone, and the danger an end leaves on the road, only by rule.
+- One scenic place was walked to and used by keys (the last haystack); the other 73 only by rule. `underdeep` and `warscar` have places, but no page of the country is of those biomes.
+- The core profile was not run. `overhaul_checks_ci.sh` ran on `cloud-y-onward` only (report-only).
 
 ### Known faults, not Y code
-- **Engine crash, 3 times in about 45 long runs** (`test_wild_places_change`, `test_wild_country_places`, the count on seed 13): "/root: caller
-  thread can't call propagate_notification", signal 11, the same addresses each time (godot+4462bd1, +4465595, +4465822, +4dd3ca5). Each
-  passed when run again. It is the trace other lanes report (STATUS_GT, GT2, N, MQ). No Y code runs on a worker; the cause was not looked for here.
-- The region's floor dropped nobody in the logs kept from this session; session 3 saw it in about half. Not looked into.
-- The two shrines at (88,-14): with Z (`cloud-z-fix-audit2`).
+- The engine crash (signal 11, "propagate_notification", the addresses of session 4) once in about 45 long runs, at the start of a journey; run again, green.
 
-### Shared and PC-lane files touched (all function-scoped)
-`game/scenes/valley/valley_combat_encounters.gd` (`wolves_lie_low`, `set_wolves_lie_low`, one term in `_tick_wolf`);
-`game/scenes/valley/valley_session.gd` (one line in `load_valley`).
+### Next steps, in order
+1. The lead's answer on the roads. Done when `VILLAGES.md` says which it is and `test_onward_villages` VW12 agrees.
+2. Scenic forms with look and nature, the ten named in `SCENIC.md` first. Done when each has its form and the lead has judged a frame.
+3. Count the country again (`country_count.gd`, three seeds) with the scenic places and the nature lane's set pieces in it. Done when it is not denser than COUNTRY.md's last table.
+4. Beast bodies in encounters and dens: blocked on the PC's creatures lane.
 
-### Next steps, in order (each with its "done when")
-1. When `prod-nature` is in `cloud-z-all`: run `test_wild_country_places` with fine flora on. Done when WC6 passes, and the count (`country_count.gd`)
-   on three seeds is not denser than COUNTRY.md's last table.
-2. Beast bodies in encounters and country dens (card fights now): needs a beast spawner outside the PC's combat file. **Blocked** on the PC monsters lane.
-3. A country journey over months: winter, famine, resettling (only in pure tests now).
-
-### Photo list and species for the PC
-Lists: `PLACES.md`, `ENCOUNTERS.md`, `VILLAINS.md`, `COUNTRY.md`. New, seed 11 old_empire: the wolf den after driving them off (112,147) at dusk; the grotto's ledge
-(-73,-155); with `REALM_REGION=1`, the elk stand at (340,-245), and the wayside of seed 5 at (317,-15).
-Bodies wanted most: wolf, dire_boar, cave_bear, hedge_goblin, giant_spider, moor_hound, gloom_moth; then black_dog, barrow_wight, red_deer, elk, roe_deer.
-
-### Decisions and why
-- Thinning stopped where the wild meets the aim: emptying the roads further to make up for the towns would make them dead.
-- A running fight comes back as a fight: as "waiting" it could be farmed, left out it was an escape by F9.
-- One thin trunk or post no longer hides a place (it did, from clear ground); walls, rises and thick woods still do.
-- Session 3's decisions stand (an hour of play for no-repeat; places found only in sight; W's road party counts as the encounter).
+### Photo list and bodies wanted
+`ONWARD.md` (the lamp on the hill after dark first; a sleeping soldier under a cloak, a dog lying in a wire, a satchel and footprints have no bodies yet), `VILLAGES.md`, `SCENIC.md`.
 
 ### Toolchain traps
-`cloud_linux_toolchain.sh` took 15-20 min from cold. Three godots at once on 4 cores is the most that stays reliable. After a merge that adds a `class_name`,
-run `--import`. Count `^SCRIPT ERROR`. On rc=134 read the log's tail: the engine crash above, run it again and write it down.
+As in session 4 (below in the log); besides: a merge with `one` needs `cloud_linux_toolchain.sh` again (`chronicle/` changed there), and a background job stops after 30 minutes unless told longer.
 
 ## Now
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
 | **days two to four (threads) + the other villages** (INBOX 18:05 ET, all four points) | `claude/cloud-y-onward` | `69bf029b` | **READY** on `cloud-z-all` `48e000a1` + `cloud-y-country` | on this merge: `test_onward_data` 8/8, `test_onward_journey` 13/13, `test_onward_villages` 25/25, places_reach 9/9, wild_encounters 21/21, villains 16/16, stories 11/11, z_e_rule 8/8, talk_live 11, released formats 50/50, 0 SCRIPT ERROR; theme 0 T01, data_tools 84/86 with one colour default red, repaired in the head (that lint and its tests rerun green, the whole list not) | `ONWARD.md` and `VILLAGES.md`, photo lists. No `chronicle/` change |
-| the same on the one tree | `claude/cloud-y-one` | `ba012807` | WIP: merged with `claude/one` 53349156, lints clean, suites to run | prompts use `[@interact]` | **Z: take this one if you build on `one`** |
-| scenic places by biome, 74 (INBOX evening) | `claude/cloud-y-scenic` | see log | WIP: words, acts, planner; the walk by keys running | `test_wild_scenic` 5/5, `test_wild_country_data` 12/12, `test_wild_country_places` 6/6 + 2 SKIP | `SCENIC.md`: 74 forms written for look and nature, **none built** |
+| **all of session 5 on the one tree**, 74 scenic places included | `claude/cloud-y-one` | `621af332` | **READY** | see the Handoff table | the Handoff's photo list; `SCENIC.md`: 74 forms written for look and nature, **none built** |
 | **all of session 4** (audit 2, density, country dens, saved encounter) | `claude/cloud-y-country` | `0e5656d7` | **READY** (contains `cloud-z-all` `fbef1350`) | see the Handoff table | the Handoff photo list |
 | **country (INBOX 07:05 ET items 1-4, merged)** | `claude/cloud-y-country` | `b4895b9e` | superseded by the row above | 12 Y suites green, 2 SKIP with reasons (see Handoff); data_tools 76/76; input strict 0, theme 0 T01 (12978 = baseline), raw_rng 0, l10n strict 0/0, save_audit OK, fork_drift fresh | merge this one branch (contains fix-roadparty and the three country parts). `docs/cloud/y/COUNTRY.md` before/after; photo lists in `ENCOUNTERS.md` and `PLACES.md` "Country" sections |
 | country: encounters fit the ground (item 3) | `claude/cloud-y-country-enc` | `47663e85` + pacing in progress | gates green on its merge with fix-roadparty (contains `cloud-z-all` `8ad22a4b`): director 50/50, `test_wild_country_encounters` 8/8 (4/8 on base code: CE3 refugees inside Belunford, CE4 no ground, CE5 no country roads, CE6 no hour window), encounters_journey 22/22, road_party 6/6; lints 0, theme baseline, save_audit OK | not READY yet: play-time pacing after the count (one meeting a minute) being added |
@@ -227,6 +212,8 @@ run `--import`. Count `^SCRIPT ERROR`. On rc=134 read the log's tail: the engine
   one a day from day two, never two at once, each with a place not yet found, a choice, a consequence somebody in town tells of the day after.
   `test_onward_data` 8/8, `test_onward_journey` 12/12 (F5/F9 in the middle and after). Driver for QA: `game/tests/wild/tools/onward_days.gd`. The other
   villages with the country off are in work on `claude/cloud-y-onward-villages`. Not READY yet: gates on the merge still to run.
-- **2026-12-23 ~03:10 UTC (session 5):** threads and villages **READY** (`claude/cloud-y-onward` `69bf029b`). One journey run ended in the known engine crash (signal 11, "propagate_notification",
+- **2026-12-23 ~02:05 UTC (session 5):** threads and villages **READY** (`claude/cloud-y-onward` `69bf029b`). One journey run ended in the known engine crash (signal 11, "propagate_notification",
   the same addresses as in the Handoff) before a thread had begun; run again twice, 13/13 each. **QA:** the driver for days two to four is `game/tests/wild/tools/onward_days.gd`
   (arguments in its head, table in `ONWARD.md`). New: `claude/cloud-y-one` brings both onto `claude/one`; `claude/cloud-y-scenic` has 74 scenic places.
+- **2026-12-23 ~03:15 UTC (session 5):** `claude/cloud-y-one` **READY** (`621af332`): threads, villages and 74 scenic places on `claude/one`. The container restarted once at about 02:15; nothing was
+  lost but the runs under way, which were run again. One question for the lead (the roads to other towns) stands in the Handoff.
