@@ -6,12 +6,16 @@ extends SceneTree
 ##        day short is another history
 ##   WC02 by clicks: "Time: Stopped" starts it, the date and the days move, the speed button turns, stopping stops it
 ##   WC03 "Begin Here" stops the clock and the journey begins on that very day, not days before the next holiday
+##   HL01 five headlines on the loading card, each a real event of this world's log, oldest first; two seeds differ;
+##        planted fault: a headline of another world is not in this one's log
+##   HL02 the card shows them one after another, and only on a journey that has them
 ##
 ##   godot --headless --path game --script res://tests/pr/test_watch_and_century.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
 const JK := preload("res://core/journey_knobs.gd")
 const JourneyStart := preload("res://scenes/valley/journey_start.gd")
+const HL := preload("res://scenes/menu/history_headlines.gd")
 const DAY := 1440
 
 
@@ -44,6 +48,22 @@ func _top_share(w: M6WatchMode) -> float:
 	return float(held.values().max()) / float(maxi(1, all)) if not held.is_empty() else 0.0
 
 
+func _true_there(rows: Array, ch: Object) -> bool:
+	var log := {}
+	for e: Dictionary in ch.call(&"events_since", 0, 0.0, false):
+		log[int(e["id"])] = e
+	return rows.all(func(h: Dictionary) -> bool:
+		var e: Dictionary = log.get(int(h["id"]), {})
+		return not e.is_empty() and int(e["tick"]) == int(h["tick"]) and String(e["text"]) != "" and HL._line(e) == String(h["text"]))
+
+
+func _in_order(rows: Array) -> bool:
+	for i in range(1, rows.size()):
+		if int(rows[i]["tick"]) < int(rows[i - 1]["tick"]):
+			return false
+	return true
+
+
 func _click(b: Button) -> void:
 	if b.toggle_mode:
 		b.button_pressed = not b.button_pressed
@@ -74,6 +94,36 @@ func _go() -> void:
 	var no := _world("old_empire", 10, {"politics.max_realm_share": 0.7})
 	no.step_years(100)
 	u.check(_top_share(no) < 0.5, "YR02 planted fault: a world not made of one vast realm has none by then", _top_share(no))
+
+	# --- headlines
+	var told := {}
+	var worlds := {}
+	for sd: int in [10, 11]:
+		var w := _world("old_empire", sd)
+		w.step_years(100)
+		worlds[sd] = w
+		var t := Time.get_ticks_usec()
+		told[sd] = HL.pick(w.ch)
+		print("headlines of seed %d (%.0f ms):" % [sd, (Time.get_ticks_usec() - t) / 1000.0])
+		for l: String in HL.lines(w.ch):
+			print("   ", l)
+	u.check([10, 11].all(func(sd: int) -> bool: return (told[sd] as Array).size() == 5 and _true_there(told[sd], worlds[sd].ch) and _in_order(told[sd])),
+		"HL01 five true headlines, oldest first")
+	u.check(told[10].map(func(h: Dictionary) -> String: return h["text"]) != told[11].map(func(h: Dictionary) -> String: return h["text"]), "HL01 two seeds tell of different years")
+	u.check(not _true_there(told[10], worlds[11].ch), "HL01 planted fault: another world's headlines are not in this log")
+	var veil := LoadingVeil.new()
+	root.add_child(veil)
+	veil.raise("Belorgard", "", "A new journey")
+	var bare := veil.headline_now()
+	var ls := HL.lines(worlds[10].ch)
+	veil.set_headlines(ls)
+	var seen := []
+	for i in 5:
+		veil._show_headline(LoadingVeil.HEADLINE_MS * (float(i) + 0.5))
+		seen.append(veil.headline_now())
+	veil.raise("The Flagon")
+	u.check(bare == "" and seen == Array(ls) and veil.headline_now() == "", "HL02 they pass one after another, and the next card has none", [bare, seen.size(), veil.headline_now()])
+	veil.queue_free()
 
 	# --- the clock
 	var want := _world("shattered_provinces", 4)
