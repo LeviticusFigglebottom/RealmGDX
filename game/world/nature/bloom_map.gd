@@ -51,14 +51,10 @@ func start(design: RegionDesign, nature: NatureDesign, p_seed: int, basin: Strin
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		stop()
-
-
-func stop() -> void:
-	_stop = true
-	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
-	_task = -1
+		_stop = true
+		if _task >= 0:                    # written out: an object on its way out can no longer call itself
+			WorkerThreadPool.wait_for_task_completion(_task)
+			_task = -1
 
 
 func _build() -> void:
