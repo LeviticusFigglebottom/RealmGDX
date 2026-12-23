@@ -626,7 +626,7 @@
       "event": true,
       "gap_days": 7,
       "title": "the people on the road",
-      "ground": {"cried": ["refugees_sacked", "refugees_captured", "refugees_besieged", "refugees_famine"]},
+      "ground": {"cried": ["refugees"]},
       "a": {"key": "edyth_barrow", "name": "Edyth", "want": "Edyth would let them in and feed them."},
       "b": {"key": "wendel_marsh", "name": "Wendel", "want": "Wendel says the town has only so much bread."},
       "talk": [

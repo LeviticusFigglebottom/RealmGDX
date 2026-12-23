@@ -7,6 +7,8 @@ extends "res://tests/matters/test_valley_matters_3.gd"
 ##         decree the court refuses is shown shut, with the court's reason
 ##   VM33  the hearing: he takes a councillor aside, for or against, and that councillor's vote moves; a councillor votes himself
 ##   VM34  the claimant: he may back him by the plot desk; a plot of the realm's about somebody else is never named on the card
+##   VM35  every great event is found where the world really tells it: the herald's own cries and the refugees' (RealmWatch), a
+##         caravan the Chronicle lost; planted: after the days they are news, none of them
 ##   godot --headless --path game --script res://tests/matters/test_valley_matters_4.gd
 
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
@@ -186,6 +188,36 @@ func _run_four() -> void:
 	var about_other := ValleyMatters._plot_row(v.session, slot, "leave", other)
 	_ok("VM34", person != 0 and other != 0 and rows.size() == 1 and String(rows[0]["do"]) == "plot:back" and bool(res.get("ok", false)) and String(res["text"]) != "" and int(st_after.get("plot", 0)) != 0 and not about_him.is_empty() and about_other.is_empty(),
 		"he may back the claimant; a plot about another is not named", [name, rows, res, st_after.get("claimant_name"), about_him.get("id", ""), about_other])
+
+	# VM35
+	var rw: RealmWatch = v.session.realm_watch
+	var sid := v.session.active_settlement_id
+	var now := int(v.session.chronicle.call(&"get_tick"))
+	t.day = _day()
+	rw.log.clear()
+	for tpl: String in ["war_new", "peace", "new_ruler", "crisis", "army_near"]:
+		rw._herald("test|" + tpl, tpl, {}, 0, now, 0.1, "event.WarDeclared", [] as Array[int], {})
+	rw._refugees("test|ref", "refugees_sacked", {"place": "Draidor", "valley": "Belorgard", "dist": "2 km", "owner": "nobody"}, sid, now)
+	var found := {}
+	for e: Dictionary in ValleyMatters.events(v):
+		found[String(e["id"])] = String((e["args"] as Dictionary).get("text", ""))
+	var lost_ev := {}
+	for e: Dictionary in v.session.chronicle.call(&"events_since", 0, 0.0, false):
+		if int(e["kind"]) == ValleyMatters._K_LOST and int(e.get("place", 0)) != 0:
+			lost_ev = e
+	if not lost_ev.is_empty():
+		v.session.active_settlement_id = int(lost_ev["place"])
+		t.day = int(lost_ev["tick"]) / 1440
+		t.ev_index = int(lost_ev["index"])
+		t.lost = []
+		ValleyMatters._note_lost(v.session, t)
+		v.session.active_settlement_id = sid
+	var lost_found := ValleyMatters.events(v).any(func(e: Dictionary) -> bool: return String(e["id"]) == "caravan_lost")
+	t.day = _day() + 30
+	var old := ValleyMatters.events(v).filter(func(e: Dictionary) -> bool: return String(e["id"]) != "feast_soon")
+	var want := ["war_goes_on", "peace_made", "new_ruler", "two_claimants", "host_near", "refugees"]
+	_ok("VM35", want.all(func(x: String) -> bool: return found.has(x) and String(found[x]) != "") and not str(found).contains("Hear ye") and not lost_ev.is_empty() and lost_found and old.is_empty(),
+		"each great event has its true source", [found.keys(), lost_ev.get("text", "none lost"), lost_found, old.size()])
 	v.queue_free()
 	for _i in 3:
 		await process_frame
