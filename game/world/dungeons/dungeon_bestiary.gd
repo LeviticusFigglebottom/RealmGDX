@@ -462,7 +462,7 @@ func _cover_from(me: Vector3, hero: Vector3) -> Dictionary:
 	var tried := 0
 	for n: Array in near:
 		var at := paths.graph.get_point_position(int(n[1]))
-		if not wall_between(at, hero):
+		if not wall_between(at, hero) or not _well_hidden(at, hero):
 			continue
 		tried += 1
 		if tried > COVER_TRIES:
@@ -471,6 +471,16 @@ func _cover_from(me: Vector3, hero: Vector3) -> Dictionary:
 		if not pts.is_empty() and pts[-1].distance_to(at) < 2.0:
 			return {way = pts, i = 0, t = sim_time}
 	return {}
+
+
+## Out of sight with an arm's length to spare on every side: a body sways, and an archer shifts his feet.
+const COVER_SPARE := 12.0        # cells
+
+func _well_hidden(at: Vector3, hero: Vector3) -> bool:
+	for off: Vector3 in [Vector3(COVER_SPARE, 0.0, 0.0), Vector3(-COVER_SPARE, 0.0, 0.0), Vector3(0.0, 0.0, COVER_SPARE), Vector3(0.0, 0.0, -COVER_SPARE)]:
+		if paths.walk_clear(at, at + off) and not wall_between(at + off, hero):
+			return false
+	return true
 
 
 const LOOK_UP_S := 0.35
