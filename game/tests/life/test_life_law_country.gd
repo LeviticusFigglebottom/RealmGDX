@@ -232,7 +232,7 @@ func _keepers(rec: Dictionary) -> Array:
 		tl.open_card(v, b)
 		var row: Dictionary = TownModel.rows_of(b, [])[0]
 		var price := tl.row_price(v, b, row, [], 0, [])
-		var buys := "buy" in c.D.card_ids()
+		var buys: bool = "buy" in c.D.card_ids()
 		tl.put_down()
 		ValleyRegard.planted_blind = true
 		var plain := tl.row_price(v, b, row, [], 0, [])
@@ -246,7 +246,7 @@ func _keepers(rec: Dictionary) -> Array:
 		svc.open_stall_card(pt)
 		var good := StringName(String(SettlementServices.tradable((pt["stall"] as Dictionary).get("goods", []), rec)[0]))
 		var asked := v.session.surfaces.buy_price_for(_slot(), good, SettlementServices.market_id(rec))
-		var sells := Array(c.D.card_ids()).any(func(id: String) -> bool: return id.begins_with("buy:"))
+		var sells: bool = Array(c.D.card_ids()).any(func(id: String) -> bool: return id.begins_with("buy:"))
 		svc.close_card()
 		out.append({"name": "stall of " + String(pt["seller"]), "manner": ms["manner"], "line": ms["line"], "buys": sells, "price": asked * 10,
 			"plain": v.session.surfaces.buy_price_for(_slot(), good, SettlementServices.market_id(rec)) * 10, "rounding": 10})
