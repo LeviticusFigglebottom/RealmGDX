@@ -117,7 +117,58 @@ static func make(p_sd: ValleySiteDungeons, p_slot: int, prep: Dictionary, site: 
 		n.fight = DbBossFight.new(c.def, {}, n.arena_check.get("drop", []))
 		n.fight.feints = int(n.plan.get("tier", 1)) >= int((DbBossBook.rules().get("feint", {}) as Dictionary).get("tier_min", 2))
 		n._take_body()
+		n._resume(save.boss_phase(n.site_id) if save != null else 0)
 	return n
+
+
+# ------------------------------------------------------------------ the phase in the save
+
+## A save made in the middle of the fight finds him in the phase it had come to, with the health that phase begins at: the
+## face he had, never less health than he had, and nothing won by saving. (Of the escort, the anchors and the stones
+## nothing is kept: that phase's room begins anew.) Whoever goes out, takes a stair or falls gives it up: forget().
+func _resume(p: int) -> void:
+	var rec := boss_rec()
+	var n := mini(p, fight.phases().size() - 1)
+	if rec.is_empty() or n <= 0:
+		return
+	resumed = n
+	fight.phase = n
+	var ai: MonsterAI = rec.ai
+	ai.hp = ai.max_hp * float(fight.phase_row(n).get("at", 1.0))
+	rec["face"] = n
+
+
+## What the room does as a fight goes on from the save: everything the phases so far have begun (a ward only when it is
+## this phase's own), and the escort when it would have been called by now.
+func _room_so_far() -> Array:
+	var out: Array = []
+	for i in fight.phase + 1:
+		for a: Variant in fight.phase_row(i).get("room", []):
+			if not fight.drop.has(String(a)) and not out.has(String(a)) and (String(a) != "ward" or i == fight.phase):
+				out.append(String(a))
+	if fight.phase > 0 and not _adds_called:
+		out.append("adds")
+		_adds_called = true
+	return out
+
+
+func _mark_phase(n: int) -> void:
+	var save := _save()
+	var sess := _session()
+	if save == null or sess == null or not sess.has_method(&"submit_sim_command"):
+		return
+	sess.call(&"submit_sim_command", 0, &"site_dungeon_progress", {site_id = site_id, action = "boss_phase", arg = str(n)})
+
+
+## The hero has left the fight by his own feet or was carried from it: whoever comes back finds a boss who has rested.
+## (Not for a load, which puts him where the save was made.)
+static func forget(session: Object) -> void:
+	var save := SiteDungeonSave.of(session) if session != null else null
+	if save == null or not session.has_method(&"submit_sim_command"):
+		return
+	for sid: Variant in save.site_ids():
+		if save.boss_phase(String(sid)) > 0:
+			session.call(&"submit_sim_command", 0, &"site_dungeon_progress", {site_id = String(sid), action = "boss_phase", arg = "0"})
 
 
 # ------------------------------------------------------------------ the body
@@ -157,6 +208,9 @@ func _take_body() -> void:
 	rec["taken_k"] = _taken_k
 	rec["opens"] = _open_for
 	base_windup = float(rec.windup_s)
+	seen = DbBossBook.of_body("reach", String(rec.get("figure", rec.species)))
+	if not seen.is_empty():                                # his own body: he comes as near as his shorter blow needs
+		rec["reach_m"] = maxf(0.2, _near_reach(rec) + SEEN_MORE_M - maxf(float(rec.radius), float(rec.front_m)) - DungeonBestiary.PLAYER_RADIUS_M - 0.35)
 	# the escort waits in the walls until a phase calls it out (at most adds_max of them), or, when none does, until the
 	# boss's first later phase that leaves the room alone: every boss is met alone first, so his tells can be learnt
 	_adds_called = false
@@ -208,9 +262,6 @@ func _provoked(hit: Dictionary) -> void:
 	var dt := String(hit.get("damage_type", ""))
 	if bool(hit.get("defeated", false)) and ((a.rise_unless as Array).has(dt) or DungeonBestiary.BURN_UNLESS.has(dt)):
 		a.bones_broken = true
-	seen = DbBossBook.of_body("reach", String(rec.get("figure", rec.species)))
-	if not seen.is_empty():                                # his own body: he comes as near as his shorter blow needs
-		rec["reach_m"] = maxf(0.2, _near_reach(rec) + SEEN_MORE_M - maxf(float(rec.radius), float(rec.front_m)) - DungeonBestiary.PLAYER_RADIUS_M - 0.35)
 	if bool(a.get("db_held", false)):
 		a.erase("db_held")
 		a.reel_t = minf(float(a.reel_t), 0.3)
@@ -333,15 +384,22 @@ func step() -> void:
 		rec.awake = true
 		rec.lurk = false                       # a boss does not hide on his ceiling from one who has come for him
 		rec.hurt_by_slot = int(who.slot)
-		var intro := DbBossBook.line(card, "intro")
+		var intro := DbBossBook.line(card, "intro" if resumed == 0 else "phases/%d" % resumed)
 		if known(int(who.slot)):
 			intro += " " + DbBossBook.line(card, "known_intro", {"known": DbBossBook.line(card, "weakness/known")})
 		_say(intro)
 		if household.any(func(id: String) -> bool: return bool(best.find(id).get("db_held", false))):
 			_say(String((DbBarrow.text().get("lines", {}) as Dictionary).get("stand_back", "")))
-		_cue(0)
-		_start_room(fight.opening_room(), int(who.slot))
+		_cue(resumed)
+		_start_room(fight.opening_room() if resumed == 0 else _room_so_far(), int(who.slot))
 	var now := best.sim_time
+	if now < turns_until:                      # his face is turning: whole, whatever strikes him meanwhile
+		rec.hold_t = 0.0
+		rec.special = ""
+		rec.reel_t = maxf(float(rec.reel_t), turns_until - now)
+		rec.reel_kind = ""
+		if not who.is_empty():
+			best._face(rec, (who.actor as Node3D).global_position)
 	# a new wind-up
 	if rec.has("windup_at") and float(rec.windup_at) != _last_windup_at and float(rec.hold_t) > 0.0:
 		_last_windup_at = float(rec.windup_at)
@@ -403,7 +461,31 @@ func _shape(rec: Dictionary, w: Dictionary) -> void:
 	rec["parry_reel_k"] = float(w.parry_reel_k)
 	rec["blow_cone_deg"] = float(w.cone_deg)
 	rec["blow_reach_add_m"] = float(w.reach_add_m)
+	if not seen.is_empty():                    # as far as this stroke is drawn, and what a named one adds of its own
+		rec["blow_reach_add_m"] = float(w.reach_add_m) + float(seen.get(rec.tell, seen.get("plain", 0.0))) * float(rec.size_k) - _near_reach(rec)
 	rec["stroke"] = String(w.stroke)
+
+
+## The shorter of his plain and his heavy blow, from his middle.
+func _near_reach(rec: Dictionary) -> float:
+	return minf(float(seen.get("plain", 9.0)), float(seen.get("heavy", 9.0))) * float(rec.size_k)
+
+
+## A new phase of his begins: a body with faces turns to that one, in place of the stagger, and strikes at nobody until it
+## is done; one without is staggered as ever. (DungeonBestiary.show_phase comes with the bodies.)
+func _show_phase(rec: Dictionary, n: int) -> void:
+	rec["face"] = n
+	var by: Object = faces if faces != null else best
+	if not by.has_method(&"show_phase"):
+		return
+	by.call(&"show_phase", rec, n, TURN_S)
+	if faces == null and not MonsterLook.clips(String(rec.get("figure", ""))).has("signature"):
+		return
+	turns_until = best.sim_time + TURN_S
+	rec.reel_t = TURN_S
+	rec.reel_kind = ""
+	if (rec.ai as MonsterAI).state == &"telegraph":
+		rec.ai.call("_transition", &"stalk")      # the blow he had begun is let go
 
 
 func _gaze_off(rec: Dictionary) -> void:
@@ -448,6 +530,8 @@ func on_hit(hit: Dictionary) -> void:
 		rec.reel_t = float(ev.reel_s)
 		rec.reel_kind = "staggered"
 		_gaze_off(rec)
+		_show_phase(rec, int(ev.phase))
+		_mark_phase(int(ev.phase))
 		_say(DbBossBook.line(card, "phases/%d" % int(ev.phase)))
 		_cue(int(ev.phase))
 		var acts: Array = (ev.room as Array).duplicate()
@@ -461,33 +545,9 @@ func on_hit(hit: Dictionary) -> void:
 
 func _finish(_rec: Dictionary) -> void:
 	if finished:
-	if not seen.is_empty():                    # as far as this stroke is drawn, and what a named one adds of its own
-		rec["blow_reach_add_m"] = float(w.reach_add_m) + float(seen.get(rec.tell, seen.get("plain", 0.0))) * float(rec.size_k) - _near_reach(rec)
 		return
 	finished = true
 	_say(DbBossBook.line(card, "slain"))
-## The shorter of his plain and his heavy blow, from his middle.
-func _near_reach(rec: Dictionary) -> float:
-	return minf(float(seen.get("plain", 9.0)), float(seen.get("heavy", 9.0))) * float(rec.size_k)
-
-
-## A new phase of his begins: a body with faces turns to that one, in place of the stagger, and strikes at nobody until it
-## is done; one without is staggered as ever. (DungeonBestiary.show_phase comes with the bodies.)
-func _show_phase(rec: Dictionary, n: int) -> void:
-	rec["face"] = n
-	var by: Object = faces if faces != null else best
-	if not by.has_method(&"show_phase"):
-		return
-	by.call(&"show_phase", rec, n, TURN_S)
-	if faces == null and not MonsterLook.clips(String(rec.get("figure", ""))).has("signature"):
-		return
-	turns_until = best.sim_time + TURN_S
-	rec.reel_t = TURN_S
-	rec.reel_kind = ""
-	if (rec.ai as MonsterAI).state == &"telegraph":
-		rec.ai.call("_transition", &"stalk")      # the blow he had begun is let go
-
-
 	_lights_back()
 	hazards.clear()
 	_room.clear()

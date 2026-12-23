@@ -68,6 +68,33 @@ id); words: `data/themes/fantasy/dungeons/boss_text.json`; code: `game/world/dun
   tribute leaves x1.04 and the talk of tribute; slain, the prices return, its news goes in the journal and the deed
   feed, and the town says so (`DbBossRegion`, BU10 with a planted runaway factor).
 
+## Their own bodies
+
+What a creature's own file says of its body rules the fight, by two words that come with the bodies
+(`claude/prod-roost-beast`); while they are not there, or say nothing of a body, everything is as it was.
+
+- **Reach** (`MonsterLook.reach(creature)`: {plain, heavy, sweep}, metres from his middle at size 1; read through
+  `DbBossBook.of_body`). Each blow hurts as far as it is drawn and a hand's breadth (0.2 m) more; he comes as near as the
+  shorter of plain and heavy needs. A named stroke keeps its own `reach_add_m` on top.
+- **The faces** (`DungeonBestiary.show_phase(rec, n, 2.6)`). At the start of every later phase, in place of the stagger, a
+  body that has the clip `signature` turns to its new face: 2.6 s in which he stands, faces the hero whichever way he goes,
+  and winds nothing up. Blows hurt him as they always do, but he does not reel: it is a breath for both. A body without that
+  clip is staggered 1.4 s as before. `rec.face` is the phase either way.
+- **Halls.** No boss's hall is laid out under 4.0 m high (`DungeonSpace.BOSS_H`; `test_db_kinds` K6 over 25 kinds, six tiers
+  and the hand-made ones).
+
+Proof: `test_db_boss_bodies` (the two words put in by the test).
+
+## A save in the middle of the fight
+
+The rule: **a load finds him in the phase the fight had come to, with the health that phase begins at.** He has the right
+face and never less health than he was left with, so nothing is won by saving and loading; the most that is lost is the
+part of a phase already fought. The room of that phase and the escort begin anew; a ward stands only when it is that phase's
+own. Before this he was whole again, which was the harder rule but put a smiling mask on a man in his last phase.
+
+The phase is kept for that fight alone (`boss_phase` in the site's row). Who goes out or in by the mouth, takes a stair, or
+falls and is carried out, gives it up: he finds a boss who has rested. So nobody wears him down by a phase a visit.
+
 ## Reading a boss: parry, dodge, guard
 
 - Every signature and named stroke says what it asks (`read`), in the words of its tell and in the colour of its

@@ -1,0 +1,240 @@
+extends SceneTree
+## Cloud DB: a boss's own body in his fight (docs/cloud/db/BOSSES.md "Their own bodies"): what the creatures' files say of it
+## (MonsterLook.reach, DungeonBestiary.show_phase) is put in by the test, as those come with the bodies.
+##   BB1  a borrowed body, or files that say nothing: his blows reach as far as they always did
+##   BB2  a body that says how far it is drawn: plain, heavy and sweep hurt that far and a hand's breadth more, and he comes
+##        as near as the shorter of plain and heavy
+##   BB3  a new phase: a body with faces is shown it once, stands for the time it takes, faces the hero whichever way he
+##        goes and winds nothing up; a body without is staggered as before
+##   BB4  the phase is in the save: loaded, he has the face of it and the health that phase begins at, never less than he
+##        had; who left the fight finds him whole; a save without the field is as it was, byte for byte
+##   planted: BF1 one reach for every blow is caught by BB2's measure; BF2 a boss who turns his face and strikes meanwhile;
+##        BF3 a load that gives him less health than he was left with
+## godot --headless --path game --script res://world/dungeons/db/tests/test_db_boss_bodies.gd
+
+const Duels := preload("res://world/dungeons/db/tests/test_db_boss_duels.gd")
+const SLOT := 1
+const DT := 1.0 / 30.0
+const DRAWN := {"plain": 2.4, "heavy": 3.1, "sweep": 4.0}
+
+var _passed := 0
+var _failed := 0
+
+
+class Look extends RefCounted:
+	func reach(_creature: String) -> Dictionary:
+		return DRAWN
+	func needs(_creature: String) -> Dictionary:
+		return {"high": 3.0, "half": 1.5}
+
+
+class Faces extends RefCounted:
+	var shown: Array = []
+	func show_phase(_rec: Dictionary, n: int, takes_s: float) -> void:
+		shown.append([n, takes_s])
+
+
+func _ok(id: String, cond: bool, what: String) -> void:
+	_passed += int(cond)
+	_failed += int(not cond)
+	print("  [%s] [%s] %s" % ["PASS" if cond else "FAIL", id, what])
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	create_timer(900.0).timeout.connect(func() -> void:
+		print("FAIL watchdog")
+		quit(2))
+	_run.call_deferred()
+
+
+var world: DelveBotWorld
+var vs: ValleySession
+var plan: Dictionary
+var prep: Dictionary
+var bot: DelveBot
+var bl: DbBossLive
+
+
+## His level stands anew, the hero in his hall `gap_m` before him, the fight not yet begun.
+func _stand(as_saved := false) -> void:
+	if bot != null:
+		bot._teardown()
+	if not as_saved:
+		DbBossLive.forget(vs)
+	world.set_sites([{site_id = String(plan.site_id), plan = plan, slot = SLOT}])
+	bot = DelveBot.new(world, String(plan.site_id), "steady", DelveBotRun.config(), {}, 5)
+	bot._spawn_hero()
+	var lv := int(DbBossBook.boss_pack(plan).get("level", 0))
+	var pr := prep.duplicate()
+	for k: String in ["roster", "best_pre", "occupants", "pack_bodies"]:
+		if pr.get(k) is Array or pr.get(k) is Dictionary:
+			pr[k] = pr[k].duplicate(true)
+	world.site_dungeons._pending[SLOT] = {lv: {level = lv, task = -1, out = [pr], slain = [], steps = null, ctx = {}, ready = false}}
+	world.mount(SLOT, lv)
+	bot.level = lv
+	bl = bot.boss_live()
+	bot.hero.global_position = bl.best.cell_to_world(bl.boss_rec().cell) + Vector3(0.0, 0.0, 4.0)
+
+
+func _rows() -> Array:
+	return [{slot = bot.pslot, actor = bot.hero, untouchable = false}]
+
+
+func _tick(s: float) -> void:
+	var t := 0.0
+	while t < s:
+		bl.best.tick_combat(DT, _rows())
+		bl.step()
+		t += DT
+
+
+## How far from his middle a blow of `shape` still hurts, to 5 cm, over open floor.
+func _hurts_to(shape: String) -> float:
+	var rec := bl.boss_rec()
+	bl._shape(rec, bl.fight.shape("" if shape == "plain" else shape))
+	var far := 0.0
+	var me := bl.best.cell_to_world(rec.cell)
+	var walls := bl.best._walls
+	bl.best._walls = null
+	for i in range(10, 130):
+		var d := i * 0.05
+		bot.hero.vitals.reset()
+		bot.hero.global_position = me + Vector3(sin(float(rec.yaw)), 0.0, cos(float(rec.yaw))) * d
+		if String(bl.best._blow(rec, bot.hero, 1.0).result) != "missed":
+			far = d
+	bl.best._walls = walls
+	return far
+
+
+static func as_drawn(got: Dictionary, size_k: float) -> bool:
+	return DRAWN.keys().all(func(k: String) -> bool: return absf(float(got[k]) - float(DRAWN[k]) * size_k - DbBossLive.SEEN_MORE_M) <= 0.08)
+
+
+## A new phase, the hero walking round him for `s`: {wound_up, off (the most he looked past the hero, degrees), left (health share)}
+func _new_phase(s: float, fault := false) -> Dictionary:
+	var rec := bl.boss_rec()
+	var ai: MonsterAI = rec.ai
+	_tick(1.6)
+	var share := float((bl.fight.phases()[1] as Dictionary).at) - 0.02
+	ai.hp = ai.max_hp * share
+	bl.on_hit({target_id = bl.boss_id, slot = bot.pslot, defeated = false})
+	if fault:
+		bl.turns_until = -1.0
+		rec.reel_t = 0.0
+	var me := bl.best.cell_to_world(rec.cell)
+	var wound := 0
+	var off := 0.0
+	var t := 0.0
+	var swings := bl.swing_n
+	while t < s:
+		var a := t * 0.9
+		bot.hero.vitals.reset()
+		bot.hero.global_position = me + Vector3(sin(a), 0.0, cos(a)) * 1.6
+		bl.best.tick_combat(DT, _rows())
+		bl.step()
+		t += DT
+		var to := bot.hero.global_position - bl.best.cell_to_world(rec.cell)
+		off = maxf(off, rad_to_deg(absf(angle_difference(float(rec.yaw), atan2(to.x, to.z)))))
+		wound = maxi(wound, bl.swing_n - swings)
+	return {wound_up = wound, off = off, left = share, kind = String(rec.reel_kind)}
+
+
+func _run() -> void:
+	print("== test_db_boss_bodies ==")
+	vs = DelveBotRun.boot("")
+	world = DelveBotWorld.new()
+	root.add_child(world)
+	world.setup(vs)
+	plan = Duels.plan_for(DbBossBook.def_of("cult_hierophant"), 2, DungeonRoster.resolve_knobs({})).duplicate(true)
+	plan.site_id = "bodies"
+	prep = Duels.open_level(plan, int(DbBossBook.boss_pack(plan).get("level", 0)))
+	# BB1 / BB2
+	_stand()
+	var own := DbBossBook.of_body("reach", String(bl.boss_rec().figure))
+	var base := {}
+	for k: String in DRAWN:
+		base[k] = _hurts_to(k)
+	var r0 := float(bl.boss_rec().reach_m)
+	if own.is_empty():
+		_ok("BB1", bl.seen.is_empty() and r0 >= 0.8 and is_equal_approx(base.plain, base.heavy) and is_equal_approx(base.heavy, base.sweep),
+			"a body that says nothing: every blow to %.2f m, as before" % base.plain)
+	else:
+		_ok("BB1", not bl.seen.is_empty(), "this body says how far it is drawn by itself: %s" % str(own))
+	DbBossBook.look = Look.new()
+	_stand()
+	var k1 := float(bl.boss_rec().size_k)
+	var got := {}
+	for k: String in DRAWN:
+		got[k] = _hurts_to(k)
+	_ok("BB2", as_drawn(got, k1), "drawn %s at size %.2f, hurts to %s" % [str(DRAWN), k1, str(got)])
+	_ok("BF1", not as_drawn(base, k1), "planted: one reach for every blow (%s) is not as drawn" % str(base))
+	# he comes near enough for the shorter one
+	bot.hero.global_position = bl.best.cell_to_world(bl.boss_rec().cell) + Vector3(0.0, 0.0, 5.0)
+	var near := INF
+	var hurt := false
+	for _i in 600:
+		bot.hero.vitals.reset()
+		bl.best.tick_combat(DT, _rows())
+		bl.step()
+		near = minf(near, bl.best.cell_to_world(bl.boss_rec().cell).distance_to(bot.hero.global_position))
+		hurt = hurt or bot.hero.hp < bot.hero.max_hp
+	_ok("BB2", near <= float(DRAWN.plain) * k1 + DbBossLive.SEEN_MORE_M and hurt, "he comes to %.2f m of him and his blow lands" % near)
+	DbBossBook.look = null
+	# BB3
+	_stand()
+	var plain := _new_phase(1.0)
+	var was_kind := String(plain.kind)
+	var f := Faces.new()
+	DbBossLive.faces = f
+	_stand()
+	var turn := _new_phase(DbBossLive.TURN_S - 0.1)
+	_ok("BB3", f.shown == [[1, DbBossLive.TURN_S]] and int(turn.wound_up) == 0 and float(turn.off) < 25.0,
+		"shown %s; %d wind-ups while it turned, never more than %.0f degrees off him" % [str(f.shown), int(turn.wound_up), float(turn.off)])
+	_ok("BB3", was_kind == "staggered", "a body without faces is staggered (%s)" % was_kind)
+	var before := bl.swing_n
+	for _i in 300:
+		bot.hero.vitals.reset()
+		bl.best.tick_combat(DT, _rows())
+		bl.step()
+	_ok("BB3", bl.swing_n > before, "and then he fights on (%d blows in ten seconds)" % (bl.swing_n - before))
+	_stand()
+	var bad := _new_phase(DbBossLive.TURN_S - 0.1, true)
+	_ok("BF2", int(bad.wound_up) > 0, "planted: one who does not wait for his face winds up %d times" % int(bad.wound_up))
+	DbBossLive.faces = null
+	# BB4
+	var save := SiteDungeonSave.of(vs)
+	_ok("BB4", save.boss_phase("bodies") == 1, "the save knows the phase (%d)" % save.boss_phase("bodies"))
+	var doc: Dictionary = JSON.parse_string(JSON.stringify(save.save_shared_dict()))
+	var left := float((bl.boss_rec().ai as MonsterAI).hp)
+	save.set_boss_phase("bodies", 0)
+	var whole := JSON.stringify(save.save_shared_dict())
+	_stand()
+	var full := float((bl.boss_rec().ai as MonsterAI).hp)
+	_ok("BB4", bl.fight.phase == 0 and is_equal_approx(full, float((bl.boss_rec().ai as MonsterAI).max_hp)) and not whole.contains("boss_phase"), "with no fight on he is whole, and the save says nothing of it")
+	var rd := save.load_shared_dict(doc)
+	_stand(true)
+	var rec := bl.boss_rec()
+	var hp := float((rec.ai as MonsterAI).hp)
+	_ok("BB4", bool(rd.ok) and bl.fight.phase == 1 and int(rec.get("face", 0)) == 1 and fair(hp, left, full),
+		"loaded: phase %d, face %d, %.0f health of %.0f (left with %.0f)" % [bl.fight.phase, int(rec.get("face", 0)), hp, full, left])
+	_ok("BF3", not fair(left * 0.5, left, full), "planted: a load that takes health from him is not fair")
+	bot.hero.global_position = bl.best.cell_to_world(rec.cell) + Vector3(0.0, 0.0, 2.5)
+	_tick(0.5)
+	var room: Array = (bl.fight.phase_row(1).get("room", []) as Array).filter(func(a: Variant) -> bool: return not bl.fight.drop.has(a))
+	_ok("BB4", bl.engaged and room.all(func(a: Variant) -> bool: return String(a) in ["adds", "ward"] or bl._room.has(String(a))), "and the fight goes on in that phase (its room: %s)" % str(room))
+	DbBossLive.forget(vs)
+	_stand(true)
+	_ok("BB4", bl.fight.phase == 0 and is_equal_approx(float((bl.boss_rec().ai as MonsterAI).hp), full), "who left the fight finds him whole")
+	bot._teardown()
+	world.release()
+	root.remove_child(world)
+	world.free()
+	vs.release()
+	print("SUMMARY: %d/%d PASS, %d FAIL" % [_passed, _passed + _failed, _failed])
+	quit(0 if _failed == 0 else 1)
+
+
+## Fair to the boss: no less than he was left with, and no more than whole.
+static func fair(hp: float, left: float, full: float) -> bool:
+	return hp >= left and hp < full
