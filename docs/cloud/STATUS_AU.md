@@ -34,3 +34,4 @@ Nothing yet.
 - 05:58 UTC: inbox of 00:50 ET read; the thirteen sounds made and pushed. Mix: a loop begun in the pool now ends by itself (a burning house took all 32 players within 75 s, `au/HEARD.md` fault 1).
 - 07:00 UTC: music and people have reported; the join of all lanes is being tested. 1,049 made sounds, 30.6 MB, none outside the plan of loudness.
 - 07:10 UTC (container clock): second batch of moments made. The inn and the Vault have the people's layer and the mix as well (test_score_in_inn 10/0, test_vault_fight 19/0 with and without).
+- 10:05 UTC: a new session takes over from `claude/cloud-au-all` 08c8bc632 (the last push was 07:25). Toolchain building. Next: the gates on the joined branch, HEARD.md a third time on the joined line (barrow, ride, fight, siege, biomes, cost), a walk with closed eyes from the real mixer.
