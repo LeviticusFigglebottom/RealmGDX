@@ -331,12 +331,12 @@ func _worth() -> void:
 	for d: Dictionary in ValleyRoadTravel.find(p.v).destinations(p.v.local_slot):
 		if String(best.row).contains(String(d["name"])):
 			town = String(d["name"])
-	var asked := _sf().buy_price(StringName(good))
+	var asked := _sf().buy_price_for(p.v.local_slot, StringName(good))
 	var had := _sf().goods_of(p.v.local_slot, StringName(good))
 	var cost := 0
 	await _stall_with("buy:" + good)
 	for k in 6:
-		if _sf().buy_price(StringName(good)) >= int(float(best.there) * (1.0 - 0.12 * float(k))):
+		if _sf().buy_price_for(p.v.local_slot, StringName(good)) >= int(float(best.there) * (1.0 - 0.12 * float(k))):
 			break
 		var p0 := p.purse()
 		if await p.click_choice(["buy:" + good]) == "":
@@ -357,7 +357,7 @@ func _worth() -> void:
 	await p.close_all()
 	_gate("L9", asked == int(best.here) and carried > 0 and got > cost and got - cost <= 2 * HONEST_DAY_CP,
 		"WORTH: what the waystone calls worth carrying costs what it says and pays there, within twice an honest day",
-		"%s to %s: said %d and %d; %d bought for %d, sold for %d, the first at %d" % [good, town, int(best.here), int(best.there), carried, cost, got, first])
+		"%s to %s: said %d (the stall %d) and %d; %d bought for %d, sold for %d, the first at %d" % [good, town, int(best.here), asked, int(best.there), carried, cost, got, first])
 
 
 func _finish() -> void:

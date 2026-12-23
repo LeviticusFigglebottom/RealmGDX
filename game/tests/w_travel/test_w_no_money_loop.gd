@@ -385,8 +385,12 @@ func _stalls() -> Dictionary:
 			var got := int(SettlementServices.sell(sf, SLOT, rec, g, 1, s.chronicle)["paid"])
 			one -= got
 			first = -got if k == 0 else first
-		if int(boards[0][dear]["mult"][StringName(g)]) < 10000:
-			continue                 # at the floor of its price it can fall no lower
+		# At the floor of its price it can fall no lower. The stall asks the Chronicle as it stands now, days after boards[0]:
+		# a ware dear on the first day can lie on the floor by this one.
+		var now_bp := int((sf.market_of(SettlementServices.market_id(rec)).get("price_mult_bp", {}) as Dictionary).get(StringName(g), 10000))
+		if int(boards[0][dear]["mult"][StringName(g)]) < 10000 or now_bp <= ValleySurfaces.MIN_PRICE_MULT_BP:
+			print("    NL3 %s: at its floor (%d now)" % [g, now_bp])
+			continue
 		if one >= first * 4:
 			(out["faults"] as Array).append("%s: four sold at a country stall fetch %d, the first alone %d" % [g, one, first])
 		_fresh()

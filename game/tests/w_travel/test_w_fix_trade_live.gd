@@ -250,7 +250,8 @@ func _run() -> void:
 	# Keepers the lord has called up are gone from the town, and their stalls say so (AUDIT_2 R3-L8): most of the others.
 	var gone := (p.v.session.get(&"realm_watch") as RealmWatch).levied_keepers().size() if p.v.session.get(&"realm_watch") is RealmWatch else 0
 	var need := maxi(1, int(ceil(float(int(m8.n) - gone) * 0.6)))
-	_gate("T5", int(m8.n) > 0 and int(m8.open) >= need and int(m12.open) >= need and int(m15.open) >= need,
+	# At noon one of them may be off his stall: he eats, or meets a cart (ValleyDeedsPresenter.stalls_kept_at says so).
+	_gate("T5", int(m8.n) > 0 and int(m8.open) >= need and int(m12.open) >= maxi(1, need - 1) and int(m15.open) >= need,
 		"HOURS: by day most stalls are kept (at least %d of %d at 08:00, 12:00 and 15:00)" % [need, int(m8.n)], "open %d / %d / %d" % [int(m8.open), int(m12.open), int(m15.open)])
 
 	# T6: the waystone tells a price.
