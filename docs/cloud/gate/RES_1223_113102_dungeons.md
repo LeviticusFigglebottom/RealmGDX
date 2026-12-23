@@ -1,4 +1,4 @@
-# Result 1223_113102_dungeons (part, 31 to come, 11:49 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 30 to come, 11:52 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | content_12seeds | 1 | 224 | 0 | 0 |
 | kept | 0 | 666 | 0 | 0 |
 | kept_plant_ignore | 1 | 613 | 0 | 0 |
+| kept_plant_wide | 1 | 568 | 0 | 0 |
 
 All 27 rows whole: `RES_1223_113102_dungeons_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
@@ -29,6 +30,21 @@ SUMMARY test_site_kept: 8 passed, 0 failed
   [FAIL] KE4 the save has the plan (0 letters), and it is the one he gets
   [FAIL] KE5 the catacomb entered today is the same under another planner: false
 SUMMARY test_site_kept: 4 passed, 4 failed
+```
+
+**kept_plant_wide** (rc=1, 568 s)
+```
+  [FAIL] KE6 270 levels, 52 with a fault: cave 1 0 L0 ["UNREACHABLE_ROOM:L0R02", "UNREACHABLE_HERO_ROOM:(322, 40, 76)", "UNREACHABLE_LINK:K01@(322, 40, 76)", "UNREACHABLE_POINT:boss@(322, 42, 76)", "UNREACHABLE_POI; cave 2 0 L0 ["UNREACHABLE_ROOM:L0R02", "UNREACHABLE_HERO_ROOM:(323, 40, 74)", "UNREACHABLE_LINK:K01@(323, 40, 74)", "STAIR_TOP_UNREACHABLE:L0E01:s1"]; cave 2 1 L0 ["UNREACHABLE_ROOM:L0R02", "UNREACHABLE_ROOM:L0R03", "UNREACHABLE_ROOM:L0R04", "UNREACHABLE_HERO_ROOM:(134, 40, 81)", "UNREACHABLE_LINK:K01@(193, 40, 81)", "UNR; cave 2 1 L1 ["UNREACHABLE_ROOM:L1R02", "UNREACHABLE_ROOM:L1R03", "UNREACHABLE_ROOM:L1R04", "UNREACHABLE_HERO_ROOM:(73, 24, 194)", "UNREACHABLE_LINK:K02@(73, 24, 194)", "UNR; cave 3 0 L1 ["UNREACHABLE_ROOM:L1R07", "UNREACHABLE_POINT:reward:3@(78, 24, 78)", "STAIR_FOOT_UNREACHABLE:L1E05:s1"]; cave 3 0 L2 ["UNREACHABLE_ROOM:L2R01", "UNREACHABLE_ROOM:L2R02", "UNREACHABLE_ROOM:L2R03", "UNREACHABLE_ROOM:L2R04", "UNREACHABLE_ROOM:L2R05", "UNREACHABLE_HERO_ROOM:(73, 2
+SUMMARY test_site_kept: 7 passed, 1 failed
+(tail)
+  [PASS] KE2 75 plans, the largest 9642 letters in the save; not the same: []
+  [FAIL] KE6 270 levels, 52 with a fault: cave 1 0 L0 ["UNREACHABLE_ROOM:L0R02", "UNREACHABLE_HERO_ROOM:(322, 40, 76)", "UNREACHABLE_LINK:K01@(322, 40, 76)", "UNREACHABLE_POINT:boss@(322, 42, 76)", "UNREACHABLE_POI; cave 2 0 L0 ["UNREACHABLE_ROOM:L0R02", "UNREACHABLE_HERO_ROOM:(323, 40, 74)", "UNREA
+  [PASS] KE3 the mine is that of the playtest: true (today's would be another: true); the barrow never entered is today's: true
+  [PASS] KE3 it mounts; 5 of 5 rooms stand where they stood; the walk finds []
+  [PASS] KE3 lock lock0 is open, the chest of L0R03 empty, of the pack of 2 that fell nobody stands again (5 stand, 5 due); open: ["lock:lock0"]
+  [PASS] KE4 the save has the plan (3214 letters), and it is the one he gets
+  [PASS] KE5 the catacomb entered today is the same under another planner: true
+SUMMARY test_site_kept: 7 passed, 1 failed
 ```
 
 No test_site_moments and no suite named for the site save on this branch (test_site_kept covers it); blueprint_lint and save_audit are gates of data_tools. test_site_dungeon_play with `--seeds 2` (8 seeds need some two hours here); build by kinds in two parts, entrance by id in three, both at their own seeds.
