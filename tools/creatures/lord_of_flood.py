@@ -580,8 +580,11 @@ def _flood_clips(k, W):
     W.keys("strike2", [(0, wide1), (LAND, flat), (.72, flat2), (.87, low), end], .72)
     # ---- the false one: it rises as before. But what it keeps does not come: it goes down, and lies in a heap at the foot
     heap = dict(plank=on(-1.5, 11, 4.0, -58, 14, -5), bell=on(-7.5, 8.5, 5.4, 0, 0, 72), shoe=on(5.2, 10.5, 4.2, 10, 60, 0), doll=on(9, 8, 4.8, -80, 30, 0), lantern=on(3.8, 7, 7.4, 0, 14, 34), lamp=on(-3.6, 7.2, 7.8, 0, -10, -30))
-    lie = S(c=tall_c, a=tall_a, b=tall_b, lean=1.0, arm=arm_up, oar=((-.22, .96, -.16), (0, .16, .98)), face=((0, 14, 5), (0, 0, 0)), kept=heap, swell=(.82, 0))
-    sunk = S(c=[(x * .9, 1 + (y - 1) * .78, z) for x, y, z in tall_c], a=[(x, 1 + (y - 1) * .78, z) for x, y, z in tall_a], b=[(x, 1 + (y - 1) * .8, z) for x, y, z in tall_b], lean=1.0, arm=((-11, 24, 0), (-16, 27, -1), (-20, 27, 1), (-22, 26, 3), (-22, 25, 5)), oar=((-.1, .95, -.2), (0, .2, .95)), face=((0, 12, 6), (0, 0, 0)), kept=heap, swell=(.9, 0))
+    # and one sees it in its outline: only the middle stands up; the water at its sides is falling away from it already
+    away_a = ((6.5, 1, -3), (9.5, 12, -7), (12.6, 23, -8), (16.4, 30, -5), (20.6, 30, 1), (23.0, 25.6, 6), (23.6, 20, 9))
+    away_b = ((10.5, 1, 0), (14.4, 7, -3), (19.0, 13, -3), (24.0, 16.6, 0), (28.4, 15.4, 5), (30.6, 11, 9), (31.0, 6, 12))
+    lie = S(c=tall_c, a=away_a, b=away_b, lean=.6, arm=arm_up, oar=((-.22, .96, -.16), (0, .16, .98)), face=((0, 14, 5), (0, 0, 0)), kept=heap, swell=(.82, 0))
+    sunk = S(c=[(x * .9, 1 + (y - 1) * .78, z) for x, y, z in tall_c], a=[(x * .9, 1 + (y - 1) * .9, z) for x, y, z in away_a], b=[(x * .9, 1 + (y - 1) * .95, z) for x, y, z in away_b], lean=.6, arm=((-11, 24, 0), (-16, 27, -1), (-20, 27, 1), (-22, 26, 3), (-22, 25, 5)), oar=((-.1, .95, -.2), (0, .2, .95)), face=((0, 12, 6), (0, 0, 0)), kept=heap, swell=(.9, 0))
     W.keys("feint", [s0, (.16, sunk), (.32, lie), (.45, lie), (.58, gather), (.74, wide), (.88, wide), (1, wide1)], 1.75)
     k.extra["feint"] = {"turn": .45, "end": 1.0, "hit": "strike2"}
     # ---- the plain blow: the arm, and the oar in it

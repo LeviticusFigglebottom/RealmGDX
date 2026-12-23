@@ -1,6 +1,6 @@
 """The third three of the lords: the forge thrall, the obsidian warden and the deep serpent."""
 from lord_kit import *                                              # noqa: F401,F403
-from monsters_lords import end_of, leaves, lord_clips, ring_of
+from monsters_lords import end_of, leaves, lord_clips, own_shape, ring_of
 import copy
 import falls
 
@@ -251,6 +251,9 @@ def _thrall_clips(k):
     lie = {"pose": {"body": [-4, -10, 4, 0, -2.6 * u, -1.0 * u], "spine": [-4, 0, 2], "chest": [-10, -10, 6], "head": [10, 18, -8], "jaw": [10, 0, 0]}, "feet": high["feet"], "R": (-9.5, 40.0, 1.5), "L": (-1.0, 28.0, 12.5), "A": (-9.0, 43.8, 1.5), "T": (66, 0, 0), "Hr": .2, "Hl": 1}
     pull = dict(wide, pose=mix(wide["pose"], {"body": [-4, 12, 0, 0, 1.6 * u, 0]}), R=(-18.0, 30.0, 2.0), L=(8.0, 22.0, 13.0), A=(-25.0, 20.0, -2.0), T=(30, 20, 0), Hl=1)
     P.once("feint", [dict(stand, t=0), dict(lifting, t=.14), dict(lie, t=.34), dict(lie, t=.44), dict(pull, t=.58), dict(wide, t=.72), dict(wide, t=.88), dict(wide1, t=1)], 2.0)
+    # ... and from the start it is one arm's work: the anvil comes up at his side, not before him
+    hoist = dict(lie, pose={"body": [7, -8, 2, 0, -2.4 * u, -.2 * u], "spine": [2, -2, 1], "chest": [5, -10, 3], "head": [-4, 14, -4], "jaw": [6, 0, 0]}, feet=stand["feet"], R=(-15.5, 18.5, 10.0), L=(-3.0, 14.5, 15.0), A=(-16.0, 22.0, 11.0), T=(40, 0, 0))
+    own_shape(P, k, [dict(hoist, t=.16), dict(lie, t=.34), dict(lie, t=.44)], .58, dict(pull, t=.58))
     k.extra["feint"] = {"turn": .44, "end": 1.0, "hit": "strike2"}
     # the plain blow: the free fist, the elbow drawn straight back
     cock = dict(stand, pose=mix(stand["pose"], {"body": [0, 26, 0, 0, -.8 * u, -1.0 * u], "spine": [0, 6, 0], "chest": [0, 14, 0], "head": [2, -40, 0]}), L=(13.0, 20.0, -9.0), R=(-13.0, 15.0, 9.0))
@@ -461,6 +464,9 @@ def _warden_clips(k):
     lie = dict(high, pose=mix({q: v for q, v in high["pose"].items() if q not in dark}, lit(.0, 1.0, 1.0)))
     fall = dict(wide, pose=mix({q: v for q, v in wide["pose"].items() if q not in dark}, {"body": [-4, 0, 0, 0, 2.6 * u, 0]}, lit(.3, 1.0, 1.0)), R=(-15.0, 37.0, -3.0), blade=((-.72, .62, -.30), (-.2, .3, .9)), L=(12.0, 24.0, 9.0))
     P.once("feint", [dict(stand, t=0), dict(lie, t=.30), dict(lie, t=.45), dict(fall, t=.58), dict(wide, t=.74), dict(wide, t=.88), dict(wide1, t=1)], 1.6)
+    # ... and one sees it in its outline: it holds the blade across over itself, like the lintel of its own door
+    lie = dict(lie, pose=mix(lie["pose"], {"body": [2, -4, 0], "chest": [2, -4, 0]}), R=(-14.5, 47.0, 1.0), L=(10.5, 22.5, 7.0), blade=((.78, .60, -.12), (-.1, -.1, .99)))
+    own_shape(P, k, [dict(lie, t=.32), dict(lie, t=.45)], .58, dict(fall, t=.58))
     k.extra["feint"] = {"turn": .45, "end": 1.0, "hit": "strike2"}
     # the plain blow: the door, edge on
     cock = dict(stand, pose=mix({q: v for q, v in stand["pose"].items() if q not in dark}, {"body": [0, 26, 0, 0, -.6 * u, -.8 * u], "chest": [0, 12, 0], "head": [0, -36, 0]}, lit(0, .5)), L=(8.5, 24.0, -3.0), palm=((.1, -.35, .93), (0, .93, .35)))

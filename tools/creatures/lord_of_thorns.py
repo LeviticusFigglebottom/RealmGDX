@@ -625,9 +625,9 @@ def _queen_clips(k, D):
     past = S(waist=(0, 22, 3), lean=(8, 20, 0), head=(-4, -14, 0), twist=16, drag=(0, 0, -2), rail=((4.0, 21.4, 1), (7.4, 23, 9), (3, 20.4, 16), (-5, 15, 21), (-13, 9.4, 23), (-21, 5, 22)), rail_r=RAIL_R)
     D.keys("blow", [s0, (.36, cock), (.5, cock), (.5 + LAND / 2, lash), (.87, past), end], 1.35)
     # ---- the false stroke: the thorn goes up as ever, and the flowers shut
-    lie = S(waist=(0, 26, -1), wrist=(-8.6, 44.0, 1.0), blade=((.40, .88, -.24), (.1, .22, .97)), bloom=0, **raised)
+    lie = S(waist=(0, 26, -1), wrist=(-8.6, 44.0, 1.0), blade=((.40, .88, -.24), (.1, .22, .97)), bloom=0, **dict(raised, hem=((2.6, 0), (5.8, -4.2), (9.0, -10), (13.4, -16.4), (18.6, -20.6), (23.4, -22.4)), rail=((4.0, 23.6, -3.4), (10.4, 28.0, -7.0), (16.8, 33.0, -8.6), (22.4, 34.4, -10.6), (26.0, 30.6, -13.0), (26.4, 25.0, -15.0))))      # skirt and briar are opening already
     drop = S(**dict(low, waist=(0, 19, -1), hems=None, hem=((2.6, 0), (7.4, -1.6), (12.4, -5), (17, -10), (22, -15), (27, -17.6)), back=(1.5, 12, 12, 8)), bloom=.3)
-    D.keys("feint", [s0, (.30, lie), (.48, lie), (.62, drop), (.76, wide), (.88, wide), (1, wide1)], 1.9)
+    D.keys("feint", [s0, (.38, lie), (.48, lie), (.62, drop), (.76, wide), (.88, wide), (1, wide1)], 1.9)
     k.extra["feint"] = {"turn": .48, "end": 1.0, "hit": "strike2"}
     # ---- LOOK AWAY: chair and queen shut like a bud, and it opens on you, all of it at once, with the white flower held out
     shut_ = dict(lean=(6, 0, 0), bust=(12, 0, 0), head=(26, 0, 0), lids=1, bloom=0, hem=tall_, back=(1.25, 4, -9, -44), rail=((4.0, 21, -2.6), (10, 21.6, -3), (13, 23.4, 3), (11, 26.4, 9.4), (5, 29, 12.6), (-2, 30.6, 13))

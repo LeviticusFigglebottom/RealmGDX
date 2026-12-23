@@ -539,8 +539,8 @@ def _clips(k):
     # the false one: up it goes, but its left flank will not stay shut: from shoulder to tail the plates stand on edge over the fire. The
     # side that is open is the side it rolls over, and it is down and wide
     bristle = [30, 44, 58, 74, 92, 98]
-    lie = moment(tower, cl=bristle, sl=[30, 44, 60, 78, 84], breast=[46, 0], chest=[-25, 0, -5], head=[15, 0, -5, 0, 0, 0])
-    lie["l"] = arm((17.0, 6.5, 11.0), (.9, .3, -.3), (.35, -.55, .75), (.3, .8, .5))
+    lie = moment(tower, cl=bristle, sl=[30, 44, 60, 78, 84], breast=[46, 0], hump=[-24, 0, -5], chest=[-25, 0, -12], head=[21, 0, -14, 0, 0, 0])
+    lie["l"] = arm((20.0, 6.5, 9.5), (.9, .3, -.3), (.35, -.55, .75), (.3, .8, .5))
     over = moment(tower, body=[-13, 10, -17, 2, 0, -1], hump=[-14, 0, -10], chest=[-12, 0, -8], head=[14, 0, 0, 0, 0, 0], cl=[v * .8 for v in bristle], sl=[30, 40, 44, 44, 38], arms=arm((24.0, 15.0, 9.0), (.2, .9, -.3), (.9, .25, .3)))
     M.once("feint", [(0, s0), (.10, moment(gather, cl=[v * .4 for v in bristle])), (.30, lie), (.46, moment(lie, body=[-20, 0, 0, 0, 0, -3.2])), (.62, over), (.78, flat, "in"), (.90, flat), (1, flat1)], 1.9, 5)
     k.extra["feint"] = {"turn": .46, "end": 1.0, "hit": "strike2"}

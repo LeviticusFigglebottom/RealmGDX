@@ -374,7 +374,7 @@ def _clips(k):
 
     # the false one: down it goes and out goes the tail, but it cannot keep its beak shut: the head is up already and the red mouth
     # gapes at him, the wattles swinging. In the true one the beak is shut hard. Then it is the head that comes, from above
-    gape = lambda w: mix(wide, {"neck1": [-14, 0, 0], "neck2": [-10, 0, 0], "head": [-6, 0, 0], "jaw": [50, 0, 0], "sway_a_l": [-14, 0, w], "sway_a_r": [-14, 0, w], "sway_b_l": [-10, 0, w * .8], "sway_b_r": [-10, 0, w * .8]})      # noqa: E731
+    gape = lambda w: mix(wide, {"chest": [-12, 0, 0], "neck1": [-30, 0, 0], "neck2": [-22, 0, 0], "head": [24, 0, 0], "jaw": [50, 0, 0], "sway_a_l": [-14, 0, w], "sway_a_r": [-14, 0, w], "sway_b_l": [-10, 0, w * .8], "sway_b_r": [-10, 0, w * .8]})      # noqa: E731
     half = mix(up_, {"body": [10, -4, 0, 0, -2.0, 0], "chest": [14, 0, 0], "head": [-24, 0, 0], "jaw": [6, 0, 0]}, tail((8, -18, 0), (4, -16, 0), (-4, -14, 0), (-4, -12, 0), (0, -4, 0), (0, 2, 0), (0, 4, 0)), lids(0, 1))
     gf = feet(fore=(2.0, 12.0, 1.0, 26), mida=(2.0, 4.0, 1.5, 12), midb=(.6, 0, -.4), hind=(1.2, 0, -1.0))
     k.once("feint", [(0, s0, f0), (.24, gape(26), wf), (.35, gape(-26), wf), (.46, gape(20), wf), (.60, half, gf), (.76, high, hf), (.88, high, hf), (1, high1, hf)], 1.8)

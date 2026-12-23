@@ -3,7 +3,7 @@ import copy
 
 from lord_kit import *                                              # noqa: F401,F403
 from monster_kit import staff
-from monsters_lords import end_of, leaves, lord_clips, ring_of
+from monsters_lords import end_of, leaves, lord_clips, own_shape, ring_of
 from monsters_lords2 import hung
 from odd_kit import fairface
 
@@ -430,11 +430,15 @@ def _clips(k):
     P.once("strike2", [dict(wide1, t=0), dict(sweep0, t=.30), dict(sweep1, t=LAND), dict(sweep2, t=.74), dict(sweep2, t=.78), end], .76)
     # the false one: up goes the staff, in one hand. The other has turned the third face to you and stays on it
     lie = dict(high, pose={b: v for b, v in high["pose"].items() if not b.startswith("fist")}, mask=360, open=1)
-    lie = on_mask(lie, 50, up=-1.9, lean=-24)
+    lie, bare = on_mask(lie, 50, up=-1.9, lean=-24), lie
     low = dict(wide, pose={b: v for b, v in wide["pose"].items() if not b.startswith("fist")}, mask=360, open=1)
     low = on_mask(low, 56, up=-1.9, lean=-24)
     back = (360 + FIRST, SECOND, 360)                                 # the short way home from the third face
     P.once("feint", [s0, dict(on_mask(lift, 12, up=-1.0, lean=-10), t=.12), dict(on_mask(lift, 56, up=-1.5, lean=-20), t=.33, mask=360, open=.5), dict(lie, t=.42), dict(lie, t=.50), dict(low, t=.78), dict(low, t=.86), dict(wide1, t=1, mask=back)], 1.8)
+    # and one sees it in his outline: the staff goes up aside, at the end of the one arm, and he bends away from it
+    lie = on_mask(more(bare, {"body": [0, 0, 4], "chest": [0, 0, 5], "head": [0, 0, 6]}, R=(-10.5, 34.0, 4.0), blade=((-.42, .86, -.30), (0, .33, .94))), 50, up=-1.9, lean=-24)
+    aside_ = more(lift, {"body": [0, 0, 3], "chest": [0, 0, 4], "head": [0, 0, 4]}, R=(-11.5, 26.5, 5.5), blade=((-.32, .94, -.10), (0, .10, .99)))
+    own_shape(P, k, [dict(on_mask(more(lift, {"body": [0, 0, 1], "chest": [0, 0, 2]}), 12, up=-1.0, lean=-10), t=.17), dict(on_mask(aside_, 56, up=-1.5, lean=-20), t=.33, mask=360, open=.5), dict(lie, t=.42), dict(lie, t=.50)], .78, dict(low, t=.78))
     k.extra["feint"] = {"turn": .50, "end": 1.0, "hit": "strike2"}
     # LOOK AWAY: everything about him goes shut and straight. Only the mask turns, under his hand; the hand is taken away
     shut = {"pose": mix({"body": [0, 0, 0, 0, .3, 0], "chest": [0, 0, 0], "head": [6, 0, 0]}, flat_), "feet": {"leg_l": [-.2, 0, .3], "leg_r": [.2, 0, -.2]}, "R": (-5.6, L_REACH + 1.4, 8.4), "blade": ((.01, .999, .03), (0, -.03, .999))}

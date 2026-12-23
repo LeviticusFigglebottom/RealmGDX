@@ -2,7 +2,7 @@
 from lord_kit import *                                              # noqa: F401,F403
 from monsters_dead import corpse
 from monsters_goblins import goblin_body
-from monsters_lords import end_of, leaves, lord_clips, ring_of
+from monsters_lords import end_of, leaves, lord_clips, own_shape, ring_of
 import copy
 
 SPECIES = {}
@@ -206,6 +206,9 @@ def _lich_clips(k):
     # the false one: the fist goes up, and the pages have stopped turning; the fist opens
     lie = dict(high, pose=mix({q: v for q, v in high["pose"].items() if not q.startswith("page")}, turn(20, 6, -8)))
     P.once("feint", [dict(stand, t=0), dict(lie, t=.30), dict(lie, t=.46), dict(lie, t=.54, pose=mix({q: v for q, v in lie["pose"].items() if not q.startswith("fist")}, open_)), dict(wide, t=.76), dict(wide, t=.9), dict(wide1, t=1)], 1.7)
+    # ... and one sees it in its outline: the book is shut and hugged to the breast, the arm crooked, not stretched
+    lie = dict(lie, pose=mix({q: v for q, v in lie["pose"].items() if not q.startswith("page")}, turn(82, 80, 78), {"body": [4, -8, 4], "spine": [4, -4, 2], "chest": [6, -6, 5], "head": [-4, 14, -6]}), R=(-14.5, 49.0, .5), L=(3.2, 25.0, 10.5), palm_up=((-.9, .35, -.1), (0, -.2, -.98)))
+    own_shape(P, k, [dict(lie, t=.35), dict(lie, t=.46), dict(lie, t=.54, pose=mix({q: v for q, v in lie["pose"].items() if not q.startswith("fist")}, open_))], .76, dict(wide, t=.76))
     k.extra["feint"] = {"turn": .46, "end": 1.0, "hit": "strike2"}
     # the plain blow: a long finger laid on him, from the page
     cock = dict(stand, pose=mix({q: v for q, v in stand["pose"].items() if not q.startswith("fist")}, fist("r", .1), {"body": [-2, -8, 0, 0, -.6 * u, -1.2 * u], "chest": [-6, -8, 0], "head": [-8, 14, 0]}), R=(-6.5, 20.5, -3.0), L=(3.0, 18.0, 14.0))
@@ -406,6 +409,9 @@ def _warchief_clips(k):
     # for a place where he is not met first: the cleaver goes up and the fan stays shut
     lie = dict(high, pose=mix({q: v for q, v in high["pose"].items() if not q.startswith("fan")}, shut))
     P.once("feint", [dict(stand, t=0), dict(lie, t=.30), dict(lie, t=.46), dict(wide, t=.72), dict(wide, t=.88), dict(wide1, t=1)], 1.5)
+    # ... and up go both his arms, flail and all: too much noise for one blow
+    lie = dict(lie, pose=mix(lie["pose"], {"body": [0, 8, 0], "chest": [-4, 8, 0], "head": [0, -14, 0], "jaw": [10, 0, 0]}), R=(-7.6, 29.6, .5), L=(13.0, 28.5, 1.0))
+    own_shape(P, k, [dict(lie, t=.31), dict(lie, t=.46)], .72, dict(wide, t=.72))
     k.extra["feint"] = {"turn": .46, "end": 1.0, "hit": "strike2"}
     P.once("hurt", [dict(stand, t=0), dict(stand, t=.35, pose=mix(stand["pose"], {"body": [-6, 10, 5, 0, -.6 * u, -1.4 * u], "chest": [-10, 10, 8], "head": [-14, -16, 12], "jaw": [30, 0, 0], "fan_l": [0, 0, 18], "fan_r": [0, 0, 10]}), R=(-10.0, 11.0, 2.0), L=(11.0, 12.0, 3.0)), dict(stand, t=1)], .32)
     # staggered: the throne pulls him over backwards; he sits, legs out, and works himself up again

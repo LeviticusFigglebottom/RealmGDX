@@ -3,7 +3,7 @@ from lord_kit import *                                              # noqa: F401
 from beast_kit import beast, beast_clips, claws, fangs          # noqa: F401
 from monster_kit import skirt, staff
 from monsters_beasts import SPECIES as BEASTS
-from monsters_lords import end_of, leaves, lord_clips
+from monsters_lords import end_of, leaves, lord_clips, own_shape
 import copy
 
 SPECIES = {}
@@ -94,10 +94,11 @@ def _den_clips(k):
     once("rear2", [(0, s0, guard), (.58, wide, wf), (.82, wide, wf), (1, wide1, wf)], 1.1)
     once("strike2", [(0, wide1, wf), (LAND, rush, rf), (.72, past, pf), (1, s0, guard)], .62)
     # the false one: up she goes, and her ear lies back: then she drops flat
-    lie = mix(high, {"body": [8, 0, 0, 0, 0, 0], "jaw": [-24, 0, 0]}, ears_back)
+    lie = mix(high, {"body": [8, 0, 0, 0, 0, 0], "jaw": [-24, 0, 0]}, ears_back, {"body": [0, 14, -7], "chest": [0, 8, -8], "neck1": [8, 10, 0], "neck2": [8, 6, 6], "head": [-10, 0, 0]})
+    lf1 = dict(hf, fore_l=[7.6 * u, 23.0 * u, -1.0 * u, 50], fore_r=[-1.6 * u, 12.0 * u, 3.5 * u, 40])      # one paw only is up; the other she keeps under her, to land on
     drop = {"body": [-20, -24, 0, 0, -1.0 * u, -2.0 * u], "chest": [0, 4, 0], "neck1": [22, 14, 0], "neck2": [10, 14, 0], "head": [-8, 8, 0], "jaw": [20, 0, 0], **ears_back}
     df = {"fore_l": [5.0 * u, 9.0 * u, 4.0 * u, 30], "fore_r": [-5.6 * u, 8.0 * u, 1.5 * u, 30], "hind_l": [2.4 * u, 0, -.8 * u], "hind_r": [-2.2 * u, 0, 0]}
-    once("feint", [(0, s0, guard), (.30, lie, hf), (.46, lie, hf), (.60, drop, df), (.74, wide, wf), (.88, wide, wf), (1, wide1, wf)], 1.7)
+    once("feint", [(0, s0, guard), (.37, lie, lf1), (.46, lie, lf1), (.60, drop, df), (.74, wide, wf), (.88, wide, wf), (1, wide1, wf)], 1.7)
     k.extra["feint"] = {"turn": .46, "end": 1.0, "hit": "strike2"}
     # the plain blow: a cuff with the right paw
     cock = {"body": [-4, 16, 4, 0, -.6 * u, -1.6 * u], "chest": [-4, 10, 0], "neck1": [10, -10, 0], "head": [-10, -14, 0], "jaw": [16, 0, 0]}
@@ -291,6 +292,9 @@ def _hag_clips(k, lift_arm):
     # Then the roots clap to the ground and throw her up, and it is the pole that comes
     mute = lambda m, *more: dict(m, pose=mix(m["pose"], {"jaw": [-24, 0, 0]}, shut, *more))      # noqa: E731
     P.once("feint", [s0, dict(mute(wide, {"bell": [30, 0, 0]}), t=.32), dict(mute(wide, {"bell": [30, 0, 0]}), t=.46), dict(mute(high, {"bell": [-20, 0, 0]}), t=.74), dict(high, t=.88), dict(high1, t=1)], 1.7)
+    # ... and one sees it in her outline: the pole is not laid aside, but drawn back over her shoulder
+    back_ = dict(mute(wide, {"bell": [30, 0, 0], "body": [-4, -8, 0], "chest": [-4, -10, 0], "head": [6, 16, 0]}), R=(-6.5, 13.0, 4.5), L=(3.0, 16.5, 3.0), blade=((.36, .84, -.40), (0, .43, .90)))
+    own_shape(P, k, [dict(back_, t=.37), dict(back_, t=.46)], .74, dict(mute(high, {"bell": [-20, 0, 0]}), t=.74))
     k.extra["feint"] = {"turn": .46, "end": 1.0, "hit": "strike"}
     # LOOK AWAY: everything of her is drawn in and still. Only the light comes, at the end of the pole, slowly, to your face
     tight = {"pose": mix({"body": [2, 0, 0, 0, 1.0 * u, -.6 * u], "chest": [2, 0, 0], "head": [-2, 0, 0], "jaw": [-6, 0, 0]}, roots((26, -52, -30, 10, 16)), shut), "feet": gf, "R": (-3.5, 20.0, 8.0), "L": (4.0, 20.5, 8.5), "blade": ((.05, .97, .24), (0, -.24, .97))}
@@ -492,6 +496,9 @@ def _oracle_clips(k):
     lie = dict(high, pose=mix({q: v for q, v in high["pose"].items() if not q.startswith("look")}, {b: v for b, v in seers(look=tell).items() if b.startswith("look")}, {"jaw": [-12, 0, 0]}))
     fall = down({"pose": mix({"body": [4, 0, 0, 0, 0, -.6 * u], "chest": [0, 0, 6], "head": [-8, 0, -6]}, line, hood(34), seers(look=tell)), "R": (-13.0, 28.0, 2.0), "L": (11.0, 22.0, 4.0), "blade": ((-.70, .60, -.30), (0, .4, .9))})
     P.once("feint", [s0, dict(lie, t=.30), dict(lie, t=.45), dict(fall, t=.58), dict(wide, t=.74), dict(wide, t=.88), dict(wide1, t=1)], 1.6)
+    # ... and one sees it in her outline: she hangs over to the one side, for the weight of the tail that comes on the other
+    lie = down(dict(lie, pose=mix(lie["pose"], {"spine": [4, 0, -21], "chest": [4, 6, -4], "head": [-4, 0, 18]}), R=(-10.4, 32.0, 2.6), L=(11.0, 22.6, 6.0), blade=((-.60, .75, -.26), (0, .3, .95))))
+    own_shape(P, k, [dict(lie, t=.36), dict(lie, t=.45)], .58, dict(fall, t=.58))
     k.extra["feint"] = {"turn": .45, "end": 1.0, "hit": "strike2"}
     # LOOK AWAY: arms down and open, the hood spread to its last rib, all six eyes shut; and then they open on you, all at once
     calm = down({"pose": mix({"body": [-2, 0, 0, 0, 2.4 * u, 0], "chest": [-6, 0, 0], "head": [10, 0, 0]}, coil, hood(6), seers((0, 0, 0))), "R": (-9.0, 15.0, 4.0), "L": (9.0, 15.0, 4.0), "blade": ((-.35, -.90, .25), (0, -.27, -.96)), "palm": ((.2, -.9, .3), (0, .3, .95))})

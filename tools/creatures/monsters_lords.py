@@ -361,6 +361,39 @@ def lord_clips(k, P, hold, walk, osc, breath=4.4, stride=1.35, run=2.5, duty=.62
                               {"bone": "head", "ch": "ry", "amp": r(3 * sw)}, {"bone": "upper_arm_r", "ch": "rx", "amp": r(-5 * sw)}, {"bone": "upper_arm_l", "ch": "rx", "amp": r(4 * sw)}] + [o for o in osc if any(b.startswith("sway") for b in [o.get("bone", "")])]}
 
 
+def own_shape(P, k, new, first, back):
+    """The false stroke told from the true one by its outline: the clip `feint`, as it was made, gets other moments up to its turn.
+    `first`: the first of its old keys that stays; `back`: the moment of that key. Everything from there on is as it was. An arm
+    comes to a place by more than one turn of the shoulder: each is found from how it stands and from how it goes on, and passes
+    from the one to the other where that moves it least."""
+    c = k.clips["feint"]
+    s0, late = c["keys"][0], [q for q in c["keys"] if q["t"] >= first - 1e-6]
+    at = lambda q: dict({"t": q["t"], "pose": q["pose"]}, **({"feet": q["feet"]} if "feet" in q else {}))      # noqa: E731
+    more = {n: back[n] for n in ("A", "T", "Hr", "Hl") if n in back}   # forge thrall: where the anvil is
+    ahead = P.keys("feint", [dict(at(s0), **more)] + new)[1:]
+    behind = P.keys("feint", [dict(at(late[0]), **more)] + new[::-1])[1:][::-1]
+
+    def near(v, w):
+        return [r(x - 360 * round((x - y) / 360), 2) for x, y in zip(v[:3], w[:3])] + list(v[3:])
+    rows = [dict(q, pose=dict(q["pose"])) for q in ahead]
+    for side in "rl":
+        ours = lambda n: n.endswith(("arm_" + side, "hand_" + side)) or side == "r" and n.startswith(("chain", "anvil"))      # noqa: E731
+        best = None
+        for cut in range(len(new) + 1):
+            way = [s0] + ahead[:cut] + behind[cut:] + [late[0]]
+            cost = sum(sum(((x - y + 180) % 360 - 180) ** 2 for n in b["pose"] if n.startswith(("upper", "lower")) and ours(n) for x, y in zip(b["pose"][n], a["pose"].get(n, [0, 0, 0]))) / (b["t"] - a["t"]) for a, b in zip(way, way[1:]))
+            if best is None or cost < best[0] - 1:
+                best = (cost, cut)
+        for i in range(best[1], len(new)):
+            rows[i]["pose"].update({n: v for n, v in behind[i]["pose"].items() if ours(n)})
+    goes = late[0]
+    rows = [dict(s0, pose=dict(s0["pose"]))] + rows
+    for q in rows[::-1]:                                               # no joint the long way round, told from the key that stays
+        q["pose"] = {n: v if n == "body" or n.startswith(("mask_", "lids_")) else near(v, goes["pose"].get(n, [0, 0, 0])) for n, v in q["pose"].items()}
+        goes = q
+    c["keys"] = rows + late
+
+
 # ------------------------------------------------------------------ the barrow king
 
 @lord
@@ -519,6 +552,10 @@ def _barrow_clips(k):
     lie = dict(high, pose=mix({q: v for q, v in high["pose"].items() if not q.startswith("fist")}, shut), L=(3.6, 23.0, 6.6), palm=stand["palm"])
     fall = {"pose": mix({"body": [4, -30, 0, 0, -2.6 * u, -1.0 * u], "spine": [0, -8, 0], "chest": [0, -20, -6], "head": [-4, 50, 0]}, shut), "feet": wide["feet"], "R": (-13.5, 33.0, -4.0), "L": (9.5, 23.0, 9.0), "blade": ((-.70, .60, -.38), (-.2, .4, .9)), "palm": wide["palm"]}
     P.once("feint", [dict(stand, t=0), dict(lie, t=.30), dict(lie, t=.46), dict(fall, t=.58), dict(wide, t=.72), dict(wide, t=1)], 1.5)
+    # ... and one sees it in his outline: the blade comes up out at his side and leans away, the ring held to him
+    lie = dict(lie, pose=mix(lie["pose"], {"body": [2, -8, 5], "chest": [2, -10, 6], "head": [0, 14, -8]}), R=(-15.5, 36.5, -2.5), L=(3.0, 24.5, 6.6), blade=((-.55, .80, -.24), (-.24, .12, .96)))
+    swing = dict(lie, pose=mix(stand["pose"], {"body": [0, -10, 3], "chest": [0, -8, 4], "head": [0, 14, -4]}), R=(-12.5, 26.5, 3.6), blade=((-.42, .88, .20), (-.05, -.2, .98)))
+    own_shape(P, k, [dict(swing, t=.19), dict(lie, t=.32), dict(lie, t=.46)], .58, dict(fall, t=.58))
     # struck; and staggered: down on the blade, the ring hand on his knee, a long breath, and up
     P.once("hurt", [dict(stand, t=0), dict(stand, t=.35, pose=mix(stand["pose"], {"body": [-6, 12, 4, 0, -.6 * u, -1.4 * u], "chest": [-12, 12, 8], "head": [-14, -18, 10], "jaw": [16, 0, 0]}), R=(-11.0, 17.5, 2.0), L=(7.0, 22.0, 5.0)), dict(stand, t=1)], .32)
     kf = {"leg_l": [.6, 0, 4.6], "leg_r": [-.8, 0, -6.0, 52]}
@@ -702,6 +739,9 @@ def _troll_clips(k):
     claw = {"pose": {"body": [14, -14, 0, 0, -4.6 * u, 1.6 * u], "spine": [8, -8, 0], "chest": [12, -16, 0], "head": [-26, 28, 0], "jaw": [26, 0, 0]}, "feet": {"leg_l": [2.4, 0, 2.0], "leg_r": [-2.8, 0, 3.0]}, "R": (-19.0, 3.6, 10.0), "L": (4.0, 15.0, 27.0)}
     gone = {"pose": {"body": [12, -36, 0, 0, -4.0 * u, 1.4 * u], "spine": [6, -12, 0], "chest": [8, -26, 0], "head": [-20, 54, 0], "jaw": [18, 0, 0]}, "feet": claw["feet"], "R": (-19.0, 3.0, 9.0), "L": (-12.0, 16.0, 18.0)}
     P.once("feint", [dict(stand, t=0), dict(high, t=.22), dict(high, t=.32), dict(drop, t=.47), dict(drop, t=.60), dict(drop1, t=.70), dict(claw, t=.70 + .3 * LAND), dict(gone, t=.93), dict(stand, t=1)], 2.3)
+    # ... and one sees it in its outline: the pillar is not held up straight, and the free hand is out already, open
+    lie = dict(high, pose=mix(high["pose"], {"body": [4, 6, -8, 0, 0, 0], "chest": [4, 4, -10], "head": [-6, -10, 10]}), R=(-27.0, 47.0, -6.0), L=(29.6, 22.5, -6.0))
+    own_shape(P, k, [dict(stand, t=.06, pose=mix(stand["pose"], {"body": [2, 3, 0, 0, -.7 * u, 0], "chest": [3, 4, -2]}), R=(-14.5, 2.0, 10.0)), dict(lie, t=.24), dict(lie, t=.32)], .47, dict(drop, t=.47))
     k.extra["feint"] = {"turn": .32, "end": .70}
     # the plain blow: the pillar drawn back along the ground, and butted into him
     cock = {"pose": {"body": [8, -20, 0, 0, -2.2 * u, -1.4 * u], "spine": [4, -6, 0], "chest": [8, -14, -4], "head": [-18, 32, 4], "jaw": [8, 0, 0]}, "feet": up, "R": (-20.0, 6.0, -10.0), "L": (15.0, 13.0, 14.0)}

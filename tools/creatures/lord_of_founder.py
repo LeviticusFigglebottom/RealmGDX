@@ -925,10 +925,12 @@ def _clips(k):
     # the false one. He turns the stone round on its foot: the name looks at him now. All the rest is as if he meant it
     turn1 = more(stand, {"chest": [2, 0, 0], "head": [4, -8, 0]}, slab={"foot": (5.0, 0, 12.6), "rot": (0, 92, 0)}, L=("near", 17.0), R=("free", (-3.0, 17.5, 10.5), (0, .9, .3), (.2, 0, 1), .3), maul="hang")
     blank = more(take, {}, slab={"foot": (1.0, .2, 13.6), "rot": (2, 180, 0)})
-    lie = more(high, {}, slab={"foot": (0, 30.7, 5.4), "rot": (13, 180, 0)})
     bbreast = more(breast, {}, slab={"foot": (0, 21.0, 11.5), "rot": (6, 180, 0)})
+    # and one sees it in his outline: it does not go up straight, he heaves it over the one shoulder and it hangs there aslant
+    heave = more(breast, {"body": [0, 0, 3], "chest": [0, 0, 3]}, slab={"foot": (-4.0, 21.2, 11.5), "rot": (6, 180, 20)})
+    lie = more(high, {"body": [0, 0, 5], "chest": [0, 0, 5], "head": [0, 0, -8]}, slab={"foot": (-4.5, 30.4, 5.4), "rot": (13, 180, 24)})
     slide = {"pose": {"body": [16, 0, 0, 0, -6.4, -1.4], "spine": [8, 0, 0], "chest": [8, 0, 0], "head": [-26, 0, 0]}, "feet": crouch, "slab": {"mid": (4.0, 16.0, 17.0), "rot": (0, 90, 10)}, "L": ("near", 15.0), "R": ("free", (-9.0, 17.0, 8.0), (-.4, .2, .9), (0, -.6, .8), .4), "maul": "hang", "poleL": (1, 0, -.5)}
-    P.once("feint", [s0, dict(turn1, t=.10), dict(blank, t=.20), dict(bbreast, t=.29), dict(lie, t=.40), dict(lie, t=.50), dict(bbreast, t=.60), dict(slide, t=.70), dict(low, t=.86, arc=(0, 2.0, 0)), dict(low1, t=1)], 2.0)
+    P.once("feint", [s0, dict(turn1, t=.10), dict(blank, t=.20), dict(heave, t=.29), dict(lie, t=.40), dict(lie, t=.50), dict(bbreast, t=.60), dict(slide, t=.70), dict(low, t=.86, arc=(0, 2.0, 0)), dict(low1, t=1)], 2.0)
     k.extra["feint"] = {"turn": .50, "end": 1.0, "hit": "strike2"}
 
     # the plain one: the slab stands, and the maul comes over the rim of it
