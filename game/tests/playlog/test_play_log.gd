@@ -181,7 +181,7 @@ func _run() -> void:
 	var sw2: Control = v.pause_menu.settings_window()
 	sw2.call(&"close")
 	v.prefs_store.save_slot(0)
-	var again := ClientPrefsStore.new(false, "", v.prefs_store.slot_prefs_path(0).get_base_dir())
+	var again := ClientPrefsStore.new(true, "", v.prefs_store.slot_prefs_path(0).get_base_dir())
 	again.load_slot(0)
 	pl.file = ""                            # the next sitting: the scene stands anew
 	pl.write()

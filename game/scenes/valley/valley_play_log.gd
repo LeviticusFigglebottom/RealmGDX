@@ -98,7 +98,7 @@ func _begin(log: BalanceTelemetryLog) -> void:
 	_last_ms = Time.get_ticks_msec()
 	_seq = _deed_seq()
 	_defeats = _defeat_rows().size()
-	_warrant = 0
+	_warrant = _warrant_now()                # what was afoot before it was switched on is no news to it
 	_coin_t = 0.0
 	_write_t = 0.0
 	log.record_balance(host.local_slot, _sim_s(), _coin())
@@ -120,8 +120,7 @@ func _watch(log: BalanceTelemetryLog) -> void:
 					elif not (rec.get("witnesses", []) as Array).is_empty():
 						log.record_deed_consequence(sl, _sim_s(), kind, "seen")
 			_seq = s
-		var g: Dictionary = dl.arrest_goal(sl)
-		var cause := int(g.get("cause", 0)) if not g.is_empty() else 0
+		var cause := _warrant_now()
 		if cause != 0 and cause != _warrant:
 			log.record_deed_consequence(sl, _sim_s(), "", "the watch comes")
 		_warrant = cause
@@ -159,6 +158,11 @@ func _sim_s() -> int:
 
 func _coin() -> int:
 	return host.session.surfaces.coin_of(host.local_slot) if host.session.surfaces != null else 0
+
+
+func _warrant_now() -> int:
+	var dl := host.session.deeds as ValleyDeeds
+	return int((dl.arrest_goal(host.local_slot) as Dictionary).get("cause", 0)) if dl != null and dl.store != null else 0
 
 
 func _deed_seq() -> int:
