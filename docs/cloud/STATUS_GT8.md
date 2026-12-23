@@ -37,3 +37,4 @@
 - heartbeat 2026-12-23 17:32 UTC: running ct.again_test_db_bots ct.build_a ct.build_b ct.play_2seeds_a; 39 parts waiting
 - heartbeat 2026-12-23 17:47 UTC: running ct.BASE_test_db_bots ct.build_a ct.build_b ct.play_2seeds_b; 38 parts waiting
 - heartbeat 2026-12-23 18:03 UTC: running ct.entrance_0 ct.entrance_1 ct.entrance_2 m2.test_barrow_halls; 32 parts waiting
+- heartbeat 2026-12-23 18:19 UTC: running m2.build_a m2.build_b m2.data_tools m2.play_2seeds_a; 25 parts waiting
