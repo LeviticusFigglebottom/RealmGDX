@@ -51,6 +51,8 @@ func _run() -> void:
 	await _frames(3)
 	bd.density.director_bypass = true
 	await _feud(bd)
+	bd = v.session.quest_board
+	bd.density.director_bypass = true
 	await _camp(bd)
 	await _town(bd)
 	await LJ.finish(self, j)
@@ -125,13 +127,20 @@ func _feud(bd: ValleyQuestBoard) -> void:
 	var early: bool = first.size() == 1 and (first[0]["stops"] as Array).map(func(x: Dictionary) -> String: return x["id"]) == ["a", "b"]
 	var w1: String = await _meet(bd, qid, "a", "hear")
 
-	var path := ProjectSettings.globalize_path("user://board_ends.rlmsav")
-	var sv: Dictionary = s.save_valley(path)
-	var s2 := ValleySession.new()
-	var ld: Dictionary = s2.load_valley(path)
-	var ids := func(b: ValleyQuestBoard) -> Array: return b.ends_book().open(0).map(func(m: Dictionary) -> Array: return (m["stops"] as Array).map(func(x: Dictionary) -> Array: return [x["id"], x["pos"], x["prompt"]]))
-	_ok("BW3", bool(sv.get("ok", false)) and bool(ld.get("ok", false)) and ids.call(bd) == ids.call(s2.quest_board) and (ids.call(bd)[0] as Array).size() == 1 and s2.quest_board.errand_book().town_rows() == bd.errand_book().town_rows(),
-		"a save keeps who was heard and what the town asks for", [ld.get("error", ""), ids.call(s2.quest_board)])
+	var sv: Variant = v.action_quick_save(true)
+	var ids := func() -> Array: return v.session.quest_board.ends_book().open(0).map(func(m: Dictionary) -> Array: return (m["stops"] as Array).map(func(x: Dictionary) -> Array: return [x["id"], x["pos"], x["prompt"]]))
+	var was: Array = ids.call()
+	var asked := bd.errand_book().town_rows().duplicate(true)
+	bd.ends_state = {}
+	bd.town_work = {}
+	var ld: Variant = v.action_quick_load(true)
+	await _frames(10)
+	s = v.session
+	bd = s.quest_board
+	bd.roads_shut = true
+	_ok("BW3", was.size() == 1 and (was[0] as Array).size() == 1 and ids.call() == was and bd.errand_book().town_rows() == asked,
+		"a save keeps who was heard and what the town asks for", [sv, ld, was, ids.call()])
+	await _frames(5)
 
 	var w2: String = await _meet(bd, qid, "b", "hear")
 	var w3: String = await _meet(bd, qid, "peace", "peace")
@@ -166,6 +175,7 @@ func _camp(bd: ValleyQuestBoard) -> void:
 			v.action_perform_melee_swing(false)
 			swings += 1
 		await _frames(24)
+	print("  their leader: ", v.combat_encounters.get_target_status(fid))
 	_ok("BW4", w == "" and fid != "" and swings > 1 and String(v.session.quest_log.get_entry(0, qid).get("status", "")) == "completed", "the leader of the band falls and the threat is over",
 		[w, swings, v.session.quest_log.get_entry(0, qid).get("outcome_note", "")])
 

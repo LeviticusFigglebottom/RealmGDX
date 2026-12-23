@@ -183,7 +183,8 @@ func setup_default_valley() -> void:
 
 
 ## Read-only bridge importing live Chronicle settlements, notables, and stress metrics (SIM_CONTRACT §17).
-func sync_valley_from_chronicle(chronicle: Object, max_settlements: int = 5) -> Dictionary:
+## `home`: the town the journey lives in, always among them (it takes the last place when it is not one of the first).
+func sync_valley_from_chronicle(chronicle: Object, max_settlements: int = 5, home: int = 0) -> Dictionary:
 	if chronicle == null or not chronicle.has_method("get_settlements"):
 		return {"ok": false, "error": "invalid Chronicle object"}
 	if max_settlements <= 0:
@@ -192,6 +193,11 @@ func sync_valley_from_chronicle(chronicle: Object, max_settlements: int = 5) -> 
 	if not (live_setls is Array) or (live_setls as Array).is_empty():
 		return {"ok": false, "error": "Chronicle returned 0 settlements"}
 	var live_arr: Array = live_setls
+	for k in range(max_settlements, live_arr.size()):
+		if home != 0 and int((live_arr[k] as Dictionary).get("id", 0)) == home:
+			live_arr = live_arr.duplicate()
+			live_arr[max_settlements - 1] = live_arr[k]
+			break
 	var new_settlements: Dictionary = {}
 	var new_notables_by_id: Dictionary = {}
 	var new_notables_by_setl: Dictionary = {}
