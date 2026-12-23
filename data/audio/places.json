@@ -16,10 +16,11 @@
   "shut_cut_log": [0, 4.31, 0.35, 3.75, 0.7, 3.1, 1, 2.85],
   "under_ebb": [0, 0.35, 0.3, 0.65, 0.7, 1, 1, 1.1],
   "singers": [0, 0, 0.02, 1, 1.4, 2, 3, 3, 6, 4],
+  "call_db": 4,
   "life_rest_s": [5, 13],
   "land_rest_s": [16, 44],
   "activity_max": 3.0,
-  "thunder": {"a_minute": [0.08, 0, 0.12, 0.35, 0.4, 1.6, 0.85, 5.0, 1, 6.5], "km": [0.3, 9.0], "skew": [0.1, 0.55, 0.85, 2.2], "near_km": 1.2, "mid_km": 4.0, "sound_km_s": 0.34, "weather": {"*": 0, "rain": 1, "storm": 1}},
+  "thunder": {"a_minute": [0.08, 0, 0.12, 0.35, 0.4, 1.6, 0.85, 5.0, 1, 6.5], "km": [0.3, 9.0], "db": -6, "skew": [0.1, 0.55, 0.85, 2.2], "near_km": 1.2, "mid_km": 4.0, "sound_km_s": 0.34, "weather": {"*": 0, "rain": 1, "storm": 1}},
   "kinds": {
    "bird": {"by": [["hush", [0, 1, 0.12, 0]], ["gust", [0.5, 1, 0.9, 0.12]], ["rain", [0, 1, 0.3, 0.4, 0.8, 0.04]]], "weather": {"storm": 0, "blizzard": 0, "sandstorm": 0, "snow": 0.3, "fog": 0.7}},
    "beast": {"by": [["hush", [0, 1, 0.2, 0]], ["rain", [0, 1, 0.6, 0.4]]], "weather": {"storm": 0, "blizzard": 0, "sandstorm": 0}},
