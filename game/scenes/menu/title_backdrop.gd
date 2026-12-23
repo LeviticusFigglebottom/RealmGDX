@@ -10,6 +10,7 @@ extends Control
 ##
 ## Per-instance; no singletons; no input.
 
+const CraftT := preload("res://world/grammar/voxel_craft.gd")
 const BakeT := preload("res://scenes/menu/backdrop/title_backdrop_bake.gd")
 const BAKE_PATH := "res://scenes/menu/backdrop/title_backdrop.res"
 const S := 1.0 / 16.0
@@ -81,6 +82,28 @@ func teardown() -> void:
 	if _torn_down:
 		return
 	_torn_down = true
+	_let_go()
+
+
+## Behind a journey the title is hidden, and its settlement is 220 MB on the card that nobody sees: it goes a few seconds after the
+## title does and is built again when the title comes back.
+const HIDDEN_KEEP_S := 5.0
+
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_VISIBILITY_CHANGED or _torn_down or not is_inside_tree():
+		return
+	if not is_visible_in_tree():
+		if live:
+			get_tree().create_timer(HIDDEN_KEEP_S, true, false, true).timeout.connect(func() -> void:
+				if live and is_inside_tree() and not is_visible_in_tree():
+					_let_go()
+					status = "still: let go behind a journey"
+					queue_redraw())
+	elif want_live and not live and DisplayServer.get_name() != "headless":
+		build_live()
+
+
+func _let_go() -> void:
 	live = false
 	_vol = null
 	_cam = null
@@ -327,7 +350,7 @@ func _build_meshes() -> void:
 	var off := -_anchor
 	var grp := WorkerThreadPool.add_group_task(func(i: int) -> void:
 		var cr := chunks[i]
-		meshes[i] = vol.build_mesh(cr.position, cr.end, S, off),
+		meshes[i] = CraftT.mesh_of(vol, cr.position, cr.end, S, off),       # runs of equal faces as one: the same picture
 		chunks.size(), -1, true, "title backdrop meshes")
 	WorkerThreadPool.wait_for_group_task_completion(grp)
 	var holder := Node3D.new()

@@ -70,6 +70,9 @@ $godotSuites = @(
     @{ Name = "test_every_script_loads"; Script = "res://tests/test_every_script_loads.gd" },
     @{ Name = "test_foes_come"; Script = "res://scenes/valley/tests/test_foes_come.gd" },
     @{ Name = "test_bout_and_guard"; Script = "res://scenes/valley/tests/test_bout_and_guard.gd" },
+    @{ Name = "test_door_in_a_fight"; Script = "res://scenes/valley/tests/test_door_in_a_fight.gd" },
+    @{ Name = "test_aldric_sweep"; Script = "res://scenes/valley/tests/test_aldric_sweep.gd" },
+    @{ Name = "test_pressed_home"; Script = "res://combat/tests/test_pressed_home.gd" },
     @{ Name = "test_yard_lessons_near"; Script = "res://scenes/valley/tests/test_yard_lessons_near.gd" },
     @{ Name = "test_every_foe_hurts"; Script = "res://scenes/valley/tests/test_every_foe_hurts.gd" },
     @{ Name = "test_bare_foes_aim"; Script = "res://scenes/valley/tests/test_bare_foes_aim.gd" },
@@ -238,6 +241,7 @@ $godotSuites = @(
     @{ Name = "test_ai_round_three"; Script = "res://ai/tests/test_ai_round_three.gd" },
     # Rig, swing contact and the reference village (WS10): deterministic, about 2 min, 3 min and 1.5 min.
     @{ Name = "test_rig"; Script = "res://actors/player/tests/test_rig.gd" },
+    @{ Name = "test_guard_held"; Script = "res://combat/tests/test_guard_held.gd" },
     @{ Name = "test_swing_contact"; Script = "res://rig/tests/test_swing_contact.gd" },
     @{ Name = "test_village"; Script = "res://actors/player/tests/test_village.gd" },
     # Bow draw pose and NPC / inn-patron kits (WS10).
@@ -362,6 +366,8 @@ $godotSuites = @(
     @{ Name = "test_esc_takes_the_top"; Script = "res://tests/ui/test_esc_takes_the_top.gd" },
     # P1 perf: the Flagon's door parks the valley and keeps the inn warm (no rebuild either way), 0 orphans.
     @{ Name = "test_door_parking"; Script = "res://tests/prod_perf/test_door_parking.gd" },
+    @{ Name = "test_journey_card"; Script = "res://tests/prod_perf/test_journey_card.gd" },
+    @{ Name = "test_continue_there"; Script = "res://tests/prod_perf/test_continue_there.gd" },
     # P1 perf: the caches shipped in the package (manifest, hashes, export filter, lookups, a mod misses), and a
     # rebake in process that fails when any shipped byte is stale (about 50 s).
     @{ Name = "test_shipped_cache"; Script = "res://tests/prod_perf/test_shipped_cache.gd" },
@@ -684,6 +690,7 @@ $godotSuites = @(
     # Lane c-region (B1): the region plan for the 2 x 2 km valley: format, validator, the untouched basin, golden
     # digests (Linux-measured), every honoured knob, real Chronicle settlements (docs/slice/region/README.md).
     @{ Name = "test_region_plan"; Script = "res://world/region/tests/test_region_plan.gd" },
+    @{ Name = "test_hub_bridge_ridden"; Script = "res://world/region/tests/test_hub_bridge_ridden.gd" },
     # Chronicle read-only POI/dungeon site & positioned event views (RECORDS.md §4; unblocks Cloud K & L).
     @{ Name = "test_chronicle_sites_and_poi_events"; Script = "res://tests/world/test_chronicle_sites_and_poi_events.gd" },
     # Cloud M treasury/collectors, caravan road hazards & realm watch + Cloud D draw-call census.
@@ -734,6 +741,8 @@ $godotSuites = @(
     @{ Name = "test_db_bosses_unit"; Script = "res://world/dungeons/db/tests/test_db_bosses_unit.gd" },
     # Cloud DB play item 3: every boss beaten by a reader who parries, one who dodges and one who guards, and lost by a stranger who reads nothing (~6 min).
     @{ Name = "test_db_boss_duels"; Script = "res://world/dungeons/db/tests/test_db_boss_duels.gd" },
+    # Cloud DB: a low body (rat, leech, drake, crocodile) can be struck in third person by every weapon; planted: without the stoop none is.
+    @{ Name = "test_db_low_foes"; Script = "res://world/dungeons/db/tests/test_db_low_foes.gd" },
     @{ Name = "test_db_bosses_e2e"; Script = "res://scenes/valley/tests/test_db_bosses_e2e.gd" },
     # Cloud DB part 3, loot worth the trip (docs/cloud/db/LOOT.md): rules and planted faults, the bounded manifest and the
     # ledger grant, and the live reach (reward rooms by the interact key into ItemLedger and the purse, a keepsake home; ~3 min).

@@ -40,7 +40,7 @@ const JourneyStartT := preload("res://scenes/valley/journey_start.gd")
 
 ## What realm travel carries between scenes (WS1): the journey's world and the player's choices.
 const JOURNEY_KEYS: Array[String] = [
-	"seed", "home_land_seed", "preset", "overrides", "settlement_id", "settlement_name", "background", "adopt_person", "opening_preset",
+	"seed", "home_land_seed", "home_land_rev", "preset", "overrides", "settlement_id", "settlement_name", "background", "adopt_person", "opening_preset",
 	"creator",   # P5: the character (appearance, lifepath, discipline), so every scene dresses the same body
 	"experience",   # VISION P2: the way the journey began ({id, road}), so the opening's road holds in every scene
 ]
@@ -170,7 +170,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	AutosaveManager.settle_all()                     # a save being written behind play is on disk before the program ends
-	for pw: Node in [_parked_valley, _parked_inn]:   # P1 perf: their detached WorldEnvironments go with them
+	for pw: Node in [_parked_valley, _parked_inn, _inn_build]:   # P1 perf: their detached WorldEnvironments go with them (the inn still being built behind play too)
 		if pw != null and is_instance_valid(pw):
 			WorldParkingT.discard(pw)
 	_teardown_realm_travel_ui(false)
@@ -1095,17 +1095,20 @@ func _build_then_calm(job: Callable) -> void:
 		calm = calm + 1 if (Time.get_ticks_usec() - t) / 1000.0 < CALM_MS else 0
 
 
-## Behind the card: waits until the plants the player will see first stand (at most ValleyWorld.PLANTS_WAIT_S), so the card
-## never lifts off bare ground.
+## Behind the card: waits until the plants and houses the player will see first stand (at most ValleyWorld.PLANTS_WAIT_S and
+## HOUSES_WAIT_S), so the card never lifts off bare ground or on half a town.
 func _ground_grown() -> void:
 	var w: Variant = active_world.get(&"world") if active_world != null and is_instance_valid(active_world) else null
 	var who: Variant = active_world.get(&"player_actor") if w is ValleyWorld else null
 	if not (who is Node3D) or not (who as Node3D).is_inside_tree():
 		return
-	var until := Time.get_ticks_msec() + int(ValleyWorld.PLANTS_WAIT_S * 1000.0)
-	while Time.get_ticks_msec() < until and is_instance_valid(w) and is_instance_valid(who) and (w as Node).is_inside_tree():
-		if (w as ValleyWorld).plants_stand((who as Node3D).global_position):
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < int(ValleyWorld.HOUSES_WAIT_S * 1000.0) and is_instance_valid(w) and is_instance_valid(who) and (w as Node).is_inside_tree():
+		var at := (who as Node3D).global_position
+		var plants := (w as ValleyWorld).plants_stand(at) or Time.get_ticks_msec() - t0 > int(ValleyWorld.PLANTS_WAIT_S * 1000.0)
+		if plants and (w as ValleyWorld).houses_stand(at):
 			return
+		loading_veil().call(&"tell", (w as ValleyWorld).houses_words(at))
 		await get_tree().process_frame
 
 

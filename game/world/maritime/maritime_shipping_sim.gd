@@ -2170,9 +2170,7 @@ func export_state_dict(include_checksum := true) -> Dictionary:
 		"deed_log": deed_log.duplicate(true),
 		"command_history": command_history.duplicate(true),
 	}
-	if include_checksum:
-		body["checksum_sha256"] = RealmRng.hash_variant(body)
-	return body
+	return RealmRng.sealed(body, "checksum_sha256") if include_checksum else body
 
 
 ## Restores exact `MaritimeShippingSim` state from `export_state_dict()`, strictly rejecting tampered payloads!

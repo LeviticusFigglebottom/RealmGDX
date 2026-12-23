@@ -350,6 +350,16 @@ func _region_on() -> void:
 		sd._drain(lslot)
 		sd.step_ms.clear()
 		var used := sd.nearest_use(lslot, lv.player_actor.global_position)
+		var spots: Dictionary = (sd.state(lslot).built as Dictionary).get("mission_points", {})
+		var quiet := 0
+		var offered := 0
+		for pid: String in spots:
+			var pw := sd._stand_world(lslot, (spots[pid] as Dictionary).pos as Vector3i)
+			offered += int(String(sd.nearest_use(lslot, pw).get("kind", "")) == "point")
+			var in_fight := sd.nearest_use(lslot, pw, true)
+			quiet += int(String(in_fight.get("kind", "")) in ["", "b", "link"] or ValleyKeyGate.fight_keeps_point(String(in_fight.id), spots.get(String(in_fight.id), {})))
+		_ok(quiet == spots.size() and offered > 0 and String(sd.nearest_use(lslot, lv.player_actor.global_position, true).get("kind", "")) == "link",
+			"SM12 in a fight the level offers only doors, gates and ways (%d places, %d offer something in peace), and the stair" % [quiet, offered])
 		var tc := Time.get_ticks_usec()
 		var took := lv.site_dungeon_interact()
 		var call_ms := (Time.get_ticks_usec() - tc) / 1000.0
@@ -383,7 +393,11 @@ func _region_on() -> void:
 		# water_of -> build_water_field -> query_water_y path the mount uses.
 		wet_slot = slot
 		vw.ensure_dungeon(slot)            # (put away while he stood in another site: keep_only)
-		var wb: Dictionary = sd.state(slot).built
+		for s2: Variant in sd.slots.keys():      # (the slot he stood in may have been given up while the stair was tried)
+			if not (sd.state(int(s2)).get("built", {}) as Dictionary).is_empty():
+				wet_slot = int(s2)
+				break
+		var wb: Dictionary = sd.state(wet_slot).built
 		var bo0: Vector3i = wb.get("origin", Vector3i.ZERO)
 		var ec := sd.world_cell(wet_slot, vw.dungeon_entry(wet_slot).origin)
 		var c := Vector3i(int(floor(ec.x)), int(floor(ec.y)), int(floor(ec.z))) + bo0

@@ -312,11 +312,14 @@ func _wall_cell(u: int, h: int, a: int, b: int, length: int, kind: String) -> St
 	return "plaster"
 
 
-# Leaded glazing: diamond quarries in lead cames.
+# Leaded glazing. The cames are voxel_glow.gdshader's (a voxel is far too thick for one); here is only what stands
+# behind the glass: the room's light, and in about every other window a curtain drawn back to one side under its rail.
 func _pane(lu: int, h: int) -> int:
-	if posmod(lu + h, 4) == 0 or posmod(lu - h, 4) == 0:
-		return pal.groups[_m.lead][0]
-	return pal.groups[_m.pane][posmod(lu + h, 8) / 4]
+	var g: Array = pal.groups[_m.pane]
+	var way := posmod(plan.seed / 7, 4)                  # the house's own habit: none, left, right, none
+	if (way == 1 and lu <= 2) or (way == 2 and lu >= _bay - 5):
+		return g[mini(1, g.size() - 1)]
+	return g[0]
 
 
 func _door_plank(lu: int, h: int) -> int:

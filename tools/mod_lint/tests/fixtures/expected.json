@@ -2305,8 +2305,23 @@
          "recover_s": 0.6,
          "token": "melee",
          "doc": "P3 fight design: the teacher's strike reads (0.55 -> 0.75 s wind-up) and his recovery is honest (0.52 -> 0.6 s)"
+        },
+        {
+         "id": "sweep",
+         "windup_s": 1.05,
+         "active_s": 0.22,
+         "recover_s": 0.95,
+         "token": "melee",
+         "arc": "wide",
+         "guard_break": true,
+         "doc": "the wide cut that no guard and no parry holds: every boss has one, and here it is met first, slow, from a man who says so"
         }
        ],
+       "every": {
+        "sweep": 3
+       },
+       "every_after_met": 4,
+       "every_doc": "each third blow of a bout is this one (the others go by the pattern), once the pupil has met every_after_met blows of it with guard, parry or a step: first the lesson, then the wide one",
        "feint": {
         "windup_s": 0.4,
         "real_attack": "strike",
@@ -12187,8 +12202,23 @@
          "recover_s": 0.6,
          "token": "melee",
          "doc": "P3 fight design: the teacher's strike reads (0.55 -> 0.75 s wind-up) and his recovery is honest (0.52 -> 0.6 s)"
+        },
+        {
+         "id": "sweep",
+         "windup_s": 1.05,
+         "active_s": 0.22,
+         "recover_s": 0.95,
+         "token": "melee",
+         "arc": "wide",
+         "guard_break": true,
+         "doc": "the wide cut that no guard and no parry holds: every boss has one, and here it is met first, slow, from a man who says so"
         }
        ],
+       "every": {
+        "sweep": 3
+       },
+       "every_after_met": 4,
+       "every_doc": "each third blow of a bout is this one (the others go by the pattern), once the pupil has met every_after_met blows of it with guard, parry or a step: first the lesson, then the wide one",
        "feint": {
         "windup_s": 0.4,
         "real_attack": "strike",

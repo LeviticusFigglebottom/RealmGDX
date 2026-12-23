@@ -1984,9 +1984,7 @@ func export_state_dict(include_checksum: bool = true) -> Dictionary:
 		body["knob_dynamic_overlays"] = true
 	if not dynamic_overlays.is_empty():
 		body["dynamic_overlays"] = dynamic_overlays.duplicate(true)
-	if include_checksum:
-		body["checksum_sha256"] = RealmRng.hash_variant(body)
-	return body
+	return RealmRng.sealed(body, "checksum_sha256") if include_checksum else body
 
 
 ## Transactional state restore: validates format, schema version, checksum, and field types before mutating!

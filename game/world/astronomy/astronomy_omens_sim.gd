@@ -1536,9 +1536,7 @@ func export_state_dict(include_checksum := true) -> Dictionary:
 		"prophecy_log": prophecy_log.duplicate(true),
 		"command_history": command_history.duplicate(true),
 	}
-	if include_checksum:
-		body["checksum_sha256"] = RealmRng.hash_variant(body)
-	return body
+	return RealmRng.sealed(body, "checksum_sha256", true) if include_checksum else body
 
 
 ## Restores exact `AstronomyOmensSim` state from `export_state_dict()`, rejecting tampered snapshots!
