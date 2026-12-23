@@ -77,6 +77,9 @@ var kind_cooldown_days: int = 3
 var settlement_kind_cooldown_days: int = 10
 var template_repeat_window_days: int = 30
 var max_dark_share: float = 0.55
+## Which open Situations are not this clock's to settle (Callable(quest_id) -> bool): a town's real trouble, opened when a player came in
+## (cloud Y, EnteringLog.holds), stands until the town's own matter is over. Not saved: whoever steps the days sets it.
+var keeper := Callable()
 var director_bypass: bool = false  # ONLY set true for Gate Q3 negative control!
 
 # Valley settlements & world stress
@@ -833,6 +836,8 @@ func step_day() -> Dictionary:
 
 		for q: Dictionary in beat_engine.get_quests_by_state("active"):
 			var qid := String(q["quest_id"])
+			if keeper.is_valid() and bool(keeper.call(qid)):
+				continue
 			var tres := beat_engine.tick_quest(qid, current_tick, stress, moot_enabled)
 			var trans := String(tres.get("transition", ""))
 			if trans == "moot":

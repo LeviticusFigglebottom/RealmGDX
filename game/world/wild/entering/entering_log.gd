@@ -59,6 +59,16 @@ func open_at(slot: int) -> int:
 	return 0
 
 
+## Is this Situation one of the troubles still open here? The director's clock leaves it alone (SituationDensityDirector.keeper): it told a
+## town that others had found the boy while the player was on his way with the answer.
+func holds(quest_id: String) -> bool:
+	for s: Variant in _slots:
+		for rec: Dictionary in (_slots[s] as Dictionary).values():
+			if bool(rec["open"]) and String(rec["quest"]) == quest_id:
+				return true
+	return false
+
+
 # ------------------------------------------------------------------ GameSession subsystem (PLYR, per slot)
 
 func save_chunk_tag() -> String:

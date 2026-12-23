@@ -8,6 +8,7 @@ extends SceneTree
 ##   PT5  left to itself for 60 days the director opens nothing in a town known by entry (planted: without the mark it does)
 ##   PT6  the director's snapshot keeps the town, the mark and the Situation
 ##   PT7  in and out of the edge: one entering, not many
+##   PT9  a trouble still open here is not the director's clock's to settle (planted: without the log's word it is)
 ##   PT8  the slot's record comes back from its save; a spoilt one is refused; the oldest goes past the cap; slots are apart
 ## Run: godot --headless --path game --script res://tests/wild/test_place_troubles.gd
 
@@ -98,6 +99,21 @@ func _run() -> void:
 		counts.append(n)
 	_gate("PT5", counts[0] == 0, "sixty days by itself: the director invents no trouble there")
 	_gate("PT5p", counts[1] > 0, "planted: without the mark it does", "%d" % counts[1])
+
+	# PT9: the Situation a player is about is not settled behind his back by the director's days.
+	var stands: Array[bool] = []
+	for held: bool in [true, false]:
+		var d9 := DD.new(null, 9)
+		d9.know_settlement(row)
+		var g9 := PlaceTroubles.open_one(d9, row, tr)
+		var lg9 := EnteringLog.new()
+		lg9.put(0, 77001, {"day": 1, "crisis": "famine", "quest": String(g9["quest"]), "matter": "m", "n": 0, "heard": true, "took": true, "open": true}, 4)
+		if held:
+			d9.keeper = lg9.holds
+		for _i in 60:
+			d9.step_day()
+		stands.append(String(d9.beat_engine.get_quest(String(g9["quest"])).get("state", "")) == "active")
+	_gate("PT9", stands[0] and not stands[1], "sixty days on, the trouble he took up still stands (planted: without the log's word the director's clock settles it)", str(stands))
 
 	var d5 := DD.new(null, 5)
 	var back: Dictionary = d5.from_dict(d0.to_save_dict())
