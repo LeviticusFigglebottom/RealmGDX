@@ -1,10 +1,10 @@
 extends SceneTree
 ## Cloud CT (INBOX 2026-12-22 19:10 ET, item 2): from New Journey, with the country on, the player spends a day in each of
-## three towns of different peoples and goes to every house with a trade: it has its keeper (one of the town's own
+## three towns of different peoples (two journeys: a country has three places, and in ten seeds never of three peoples) and goes to every house with a trade: it has its keeper (one of the town's own
 ## people), a purpose (the words on its card) and one thing to do, which he does. What stands dark is listed.
 ## Player commands only (town_drive.gd says which are). Said plainly: the purse is topped up to pay for a hundred doors.
 ##
-##   EH0  New Journey boots; the country has three places of three peoples
+##   EH0  New Journey boots each country of COUNTRIES; together they give three places of three peoples
 ##   per place (a, b, c):
 ##   EHx1 no workplace the planner raised is without a business, but for those that are no house of a trade (NO_HOUSE)
 ##   EHx2 every door names its business on the HUD, and E opens that card: keeper, words, hours
@@ -12,11 +12,11 @@ extends SceneTree
 ##   EHx4 what was shut all day is shut by its hours or the town's rest day, and its card says when it opens
 ##   EH5  planted: a business taken out of the plan is found dark
 ##
-## Run: godot --headless --path game --script res://tests/townlife/test_town_every_house.gd [-- seed=N only=a]   (long)
+## Run: godot --headless --path game --script res://tests/townlife/test_town_every_house.gd [-- only=a]   (long: an hour)
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const TD := preload("res://tests/townlife/town_drive.gd")
-const SEED := 5
+const COUNTRIES := [[3, 2], [7, 1]]        # seed, places to visit there: the biggest of each people not met yet
 const RULES := {"culture.count": 8}
 ## Raised by the planner as work, but nobody's shop: things that stand in the open.
 const NO_HOUSE := ["gallows", "gibbet", "execution_scaffold", "aqueduct", "well", "wayside_shrine", "pyre_ground", "sky_burial_tower",
@@ -117,39 +117,42 @@ func _bed(inn: Dictionary) -> void:
 
 
 func _run() -> void:
-	var seed_v := SEED
 	var only := ""
 	for a: String in OS.get_cmdline_user_args():
-		if a.begins_with("seed="):
-			seed_v = int(a.get_slice("=", 1))
-		elif a.begins_with("only="):
+		if a.begins_with("only="):
 			only = a.get_slice("=", 1)
-	D = TD.new(self, "town_every_house")
-	var j: Dictionary = await D.boot("", seed_v, (TD.COUNTRY as Dictionary).merged(RULES))
-	v = D.v
-	var places: Array = []
-	if bool(j.get("ok", false)):
-		tl = ValleyLife.of(v).provider("townlife") as TownLife
-		var orient := ValleyOrientation.of(v)
-		if orient != null and orient.has_method(&"choose"):
-			orient.choose("skip")   # the guided road's offer, set aside by its button
-		var seen: Dictionary = {}
-		var recs: Array = SettlementServices.design_of(v).settlement_recs.duplicate()
-		recs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["buildings"] as Array).size() > (b["buildings"] as Array).size())
-		for r: Dictionary in recs:
-			if not seen.has(String(r["culture"])) and places.size() < 3:
-				seen[String(r["culture"])] = true
-				places.append(r)
-	_gate("EH0", places.size() == 3, "New Journey boots, and the country has three places of three peoples",
-		str(places.map(func(r: Dictionary) -> String: return "%s, a %s of the %s" % [r["name"], r.get("tier", ""), r["culture"]])))
-	if places.size() < 3:
-		await _end()
-		return
-	v.session.surfaces.credit_coin(v.local_slot, 4000)   # scaffolding: a purse for a hundred doors
-	for i in places.size():
-		if only != "" and only != "abc"[i]:
+	var seen: Dictionary = {}
+	var names: Array = []
+	for c: Array in COUNTRIES:
+		var tags: String = "abc".substr(names.size(), int(c[1]))
+		if only != "" and not tags.contains(only):
+			names.resize(names.size() + int(c[1]))
 			continue
-		await _town("abc"[i], places[i])
+		D = TD.new(self, "town_every_house")
+		var j: Dictionary = await D.boot("", int(c[0]), (TD.COUNTRY as Dictionary).merged(RULES))
+		v = D.v
+		var places: Array = []
+		if bool(j.get("ok", false)):
+			tl = ValleyLife.of(v).provider("townlife") as TownLife
+			var orient := ValleyOrientation.of(v)
+			if orient != null and orient.has_method(&"choose"):
+				orient.choose("skip")   # the guided road's offer, set aside by its button
+			var recs: Array = SettlementServices.design_of(v).settlement_recs.duplicate()
+			recs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["buildings"] as Array).size() > (b["buildings"] as Array).size())
+			for r: Dictionary in recs:
+				if not seen.has(String(r["culture"])) and places.size() < int(c[1]):
+					seen[String(r["culture"])] = true
+					places.append(r)
+			v.session.surfaces.credit_coin(v.local_slot, 4000)   # scaffolding: a purse for a hundred doors
+		_gate("EH0", bool(j.get("knob:culture.count", false)) and places.size() == int(c[1]), "New Journey (seed %d) boots, with %d places of peoples not met yet" % [int(c[0]), int(c[1])],
+			str(places.map(func(r: Dictionary) -> String: return "%s, a %s of the %s" % [r["name"], r.get("tier", ""), r["culture"]])))
+		for i in places.size():
+			if only == "" or only == tags[i]:
+				await _town(tags[i], places[i])
+			names.append(String((places[i] as Dictionary)["name"]))
+		await D.finish()
+		D = null
+		await process_frame
 	await _end()
 
 
