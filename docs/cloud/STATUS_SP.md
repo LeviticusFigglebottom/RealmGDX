@@ -5,12 +5,12 @@
 | --- | --- | --- | --- | --- |
 | The ledger | `claude/cloud-hub` `SPEC_LEDGER.md`; data and checks `tools/spec_ledger/` on `claude/cloud-sp-gauges` | see log | 616 rows | own check 0 faults, 8 planted faults caught |
 | Gauge: world events | `claude/cloud-sp-gauges` `tools/gauges/world_events.py` | same | runs, 3 minutes | 2 planted faults caught |
-| Gauge: determinism | same, `tools/gauges/same_history.py --valley` | same | runs, 7 minutes beside three others | 2 planted faults caught, 1 difference found |
+| Gauge: determinism | same, `tools/gauges/same_history.py --valley` | same | runs, 7 minutes beside three others | 2 planted faults caught, 2 small differences found |
 | Gauge: breadth | `claude/cloud-sp-breadth` | cb6e462c8 | in work | - |
 | Gauge: depth, and who can do what in each world event | `claude/cloud-sp-depth` | 87923a5d6 | in work | - |
 | Gauge: fun in numbers | `claude/cloud-sp-fun` | d0c72e7ac | in work | - |
 
-Measured tree: `claude/one` ad69750d3; the gauges ran on 533491564 (no `chronicle/` source changed between them). None of the gauges is in a CI list yet.
+Measured tree: `claude/one` ad69750d3; the determinism gauge ran on it, the world events on 533491564 (no `chronicle/` source changed between them). The planted faults of the first two gauges and of the ledger are in `chronicle_ci.sh` and `data_tools_ci.sh` on `claude/cloud-sp-gauges`.
 
 **616 demands (45 doubles folded): 18 met by a player, 398 partial, 88 built but not reached, 63 missing, 44 not measured, 5 put off by the lead.** The widest single cause: the country is off (`REALM_REGION`), and most of rows 2 to 6 wait behind it.
 
@@ -19,7 +19,7 @@ Measured tree: `claude/one` ad69750d3; the gauges ran on 533491564 (no `chronicl
 ## What the determinism gauge found
 - The history is the same in 12 worlds over a year: again in another process, hour by hour, in uneven steps, with 8 workers, and across a save.
 - The walked town is the same over ten days: twice in one process, in another process, with 4 workers, across a save.
-- **The real scene at 60 and at 30 frames differs in one thing:** which idle lines the people have spoken (S08). Two hours, hero standing still; a walking hero is not measured.
+- **The real scene at 60 and at 30 frames differs in small things (S08):** which idle lines were spoken; and after an hour of walking, his place by 3 mm and the climbing he is credited with, 15 % more at 30 frames (`sk_hooks_grit.gd:118`, for SK, not urgent).
 - Small: the save rounds the last bit of a weight (1.9500000000000002 comes back as 1.95). The gauge compares to twelve places.
 
 ## What the world-events gauge found (6 presets, 10 seeds, 300 years)
@@ -95,6 +95,7 @@ Empty: every row has a lane (lead's answers of 00:45 ET are in the ledger). Open
 48 rows are "not measured"; those that need eyes, ears or a graphics card begin with "PC:" in the last column of the ledger (search for `PC:`).
 
 ## Log
+- 2026-12-23 06:40 UTC: determinism measured on ad69750d3, now with a walking hero. SPEC_REPORT's first page is out (06:11).
 - 2026-12-23 06:20 UTC: the lead's three orders of 00:45 ET. (1) `ledger.py --arrived REF` names the rows whose wait a new `claude/one` ends. (2) Every open row has its one step and a rank; five orders to each lane. (3) Twenty rows handed to QA. Goldens untouched; `tools/ci` got two gates for the ledger and two for the gauges.
 - 2026-12-23 06:05 UTC: ledger moved to ad69750d3, determinism gauge. Answers read: MQ has V88, G047, G025; W the forge game; T P94, G091, G058.
 - 2026-12-23 05:30 UTC: ledger's first version, world-events gauge, first orders. Goldens, `chronicle/` and `game/` untouched.
