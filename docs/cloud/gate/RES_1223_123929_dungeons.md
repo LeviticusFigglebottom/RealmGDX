@@ -22,4 +22,8 @@ SUMMARY test_site_moments: 2 passed, 1 failed
 
 Run on claude/prod-moments-one 22059f03, as the text of the request says; its header names claude/pc-one-batch4 aaf29368, which was not run here.
 
+op_lint: 0 open operators (92923f95's `site_live.gd::points` is mended).
+
+**spire MO2 is red, and it matters: the new piece shuts a way.** In hold 0 the walk no longer reaches level 2: its rooms, the hero room, the links K02 and K03, the shortcut's mechanism, a reward and **the boss** (whole line below). The same plan without the piece passes, since the check counts only faults the piece brings.
+
 
