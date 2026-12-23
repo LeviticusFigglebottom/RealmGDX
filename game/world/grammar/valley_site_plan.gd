@@ -297,9 +297,10 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	# A rock spit at the foot of the falls, so the traveller stands dry before them.
 	extra_pads.append([FALLS_SPIT, 4.25, F.Mat.ROCK, wl + 0.65, Vector2.ZERO, 2.5])
 	extra_pads.append([FALLS_SPIT + Vector2(5.0, 1.5), 3.0, F.Mat.GRAVEL, wl + 0.65, Vector2.ZERO, 2.5])
-	# It is a shelf of the cliff's own beds: one layer lies over it, another breaks off lower toward the fall, dark with spray.
+	# It is a shelf of the cliff's own beds: one layer lies over it, another breaks off lower toward the fall, dark with spray; its
+	# east end only wet, no lower: who climbs out there walks on.
 	for sh: Array in [[Vector2(-2.6, -0.4), 1.5, F.Mat.ROCK, 0.9], [Vector2(-3.3, 1.2), 1.2, F.Mat.ROCK, 0.9], [Vector2(2.9, 2.1), 1.1, F.Mat.ROCK, 0.9],
-			[Vector2(-1.6, -3.4), 2.1, F.Mat.WET, 0.4], [Vector2(0.9, -3.0), 1.9, F.Mat.WET, 0.4], [Vector2(2.9, -2.4), 1.6, F.Mat.WET, 0.4], [Vector2(-0.2, -2.2), 1.2, F.Mat.WET, 0.65]] if slopes else []:
+			[Vector2(-1.6, -3.4), 2.1, F.Mat.WET, 0.4], [Vector2(0.9, -3.0), 1.9, F.Mat.WET, 0.4], [Vector2(2.9, -2.4), 1.6, F.Mat.WET, 0.65], [Vector2(-0.2, -2.2), 1.2, F.Mat.WET, 0.65]] if slopes else []:
 		extra_pads.append([FALLS_SPIT + (sh[0] as Vector2), sh[1], sh[2], wl + float(sh[3]), Vector2.ZERO, 0.4])
 	# Roadside vignettes: exactly the planner's placements (yaw snapped to the voxel grid's quarter turns).
 	for pl: Dictionary in grammar.placements:
