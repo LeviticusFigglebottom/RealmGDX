@@ -162,7 +162,7 @@ static func whereabouts(lv: Node, run: Dictionary) -> void:
 		var a := _agent(lv, String(p["key"]))
 		if a != null:
 			p["zone"] = a.zone.get_slice(":", 0)
-			p["out"] = about(a)
+			p["out"] = about(a) and not String(p["zone"]).begins_with("inn")      # behind the inn's wall nobody is met in the street
 
 
 static func pos_of(lv: Node, p: Dictionary) -> Vector3:
