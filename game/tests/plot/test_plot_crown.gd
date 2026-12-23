@@ -3,7 +3,8 @@ extends "res://tests/plot/test_plot_join.gd"
 ## New Journey as a noble of a small realm (the wizard's "Adopt Notable"; The Old Empire, seed 7), then walking, the interact key at the map
 ## table and clicks on its plots page (a plot of one's own is begun there), F5/F9 before the blow, the inn's bed, the table again.
 ##   START   the noble starts a plot; the seat is not his to take yet, and the page says so
-##   COURT   people are won one by one with the odds on the page, until most of the court has sworn
+##   COURT   people are won one by one with the odds on the page, F5 after each, until most of the court has sworn; when one runs to the
+##           ruler, F9, and that one is let be
 ##   BLOW    F5/F9, the strike at the page's own odds: he rules the same realm, or it is said why not
 ##   RULE    next morning the map table offers him the decrees, and one is given
 ## Run: godot --headless --path game --script res://tests/plot/test_plot_crown.gd
@@ -89,7 +90,17 @@ func _crown(seed_val: int) -> void:
 	_ok("START", "alone he may not take the seat himself", String((v.session.chronicle.call(&"plot_check", desk.person_of(0), 6, 0, 0) as Dictionary).reason) == "standing")
 	var tries := 0
 	var nights := 0
-	while tries < 30 and bool(_plot().get("in_plot", false)):
+	var told := {}                                # whoever ran to the ruler: he takes up his save, and lets them be
+	await _close_cards()
+	await _press(&"quick_save")
+	await _frames(4)
+	while tries < 30:
+		if not bool(_plot().get("in_plot", false)):
+			if told.size() > 6:
+				break
+			await _close_cards()
+			await _press(&"quick_load")
+			await _frames(30)
 		if bool((v.session.chronicle.call(&"plot_check", desk.person_of(0), 6, 0, 0) as Dictionary).ok) and float(_plot().strike) >= 0.6:
 			break
 		if not await _page("court"):
@@ -97,7 +108,7 @@ func _crown(seed_val: int) -> void:
 		# The page's own order: the most willing first; whoever would surely tell is let be.
 		var pick := ""
 		for o: Dictionary in desk.options(v.local_slot):
-			if String(o.id).begins_with("win_persuade:") and bool(o.enabled) and float(o.get("tell", 1.0)) * (1.0 - float(o.get("accept", 0.0))) < 0.25 and _card_ids().has("plot_" + String(o.id)):
+			if String(o.id).begins_with("win_persuade:") and bool(o.enabled) and float(o.get("tell", 1.0)) * (1.0 - float(o.get("accept", 0.0))) < 0.25 and not told.has(String(o.id)) and _card_ids().has("plot_" + String(o.id)):
 				pick = "plot_" + String(o.id)
 				break
 		if pick == "" or PlotDesk.abed(_tick()):          # nobody else today, or the court is asleep
@@ -106,11 +117,20 @@ func _crown(seed_val: int) -> void:
 				break
 			await _close_cards()
 			await _flagon("sleep")
+			await _close_cards()
+			await _press(&"quick_save")
+			await _frames(4)
 			continue
 		var t0 := _tick()
 		await _click(pick)
 		await _frames(3)
 		tries += 1
+		if bool(_plot().get("in_plot", false)):
+			await _close_cards()
+			await _press(&"quick_save")
+			await _frames(4)
+		else:
+			told[pick.trim_prefix("plot_")] = true
 		if tries == 1:
 			_ok("COURT", "asking somebody takes an hour, and nobody is asked twice in a day", _tick() - t0 >= 50 and not desk.options(0).any(func(o: Dictionary) -> bool: return bool(o.enabled) and String(o.id).ends_with(pick.get_slice(":", 1))), "%d min" % (_tick() - t0))
 	st = _plot()
@@ -122,6 +142,14 @@ func _crown(seed_val: int) -> void:
 	await _page("blow")
 	var realm := int(st.get("realm", 0))
 	var got := await _click("plot_strike")
+	if not bool(_plot().get("is_ruler", false)):      # fair odds: the blow may fail. F9, an hour later, once more
+		print("     the blow failed (%s): F9" % str(desk.last_result(0).get("text", "")))
+		await _close_cards()
+		await _press(&"quick_load")
+		await _frames(30)
+		await _flagon("wait_hour")
+		await _page("blow")
+		got = await _click("plot_strike")
 	st = _plot()
 	_ok("BLOW", "the blow holds, and he rules the same realm", got == "plot_strike" and bool(st.get("is_ruler", false)) and int(st.get("realm", 0)) == realm, str(desk.last_result(0).get("notice_text", "")))
 	await _close_cards()

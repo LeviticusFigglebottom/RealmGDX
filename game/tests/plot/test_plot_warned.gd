@@ -54,6 +54,7 @@ func _warned() -> void:
 	_ok("TAKE", "its leader is driven out, not hanged: his own word", (v.session.chronicle.call(&"get_notables", 0) as Array).any(func(x: Dictionary) -> bool: return int(x.id) == leader and int(x.liege) == 0))
 	_ok("TAKE", "the notice board tells the town", L.said.any(func(x: Dictionary) -> bool: return x.kind == "town"))
 	await _close_cards()
+	await p.survey("the table")
 	await _table()
 	await _click("realm_plots")
 	_ok("NONE", "the table's page says there is no plot against him, and offers him no blow", _card_text().contains("No plot against you has reached your ears") and not _card_text().contains("The blow"), _card_text().left(300))

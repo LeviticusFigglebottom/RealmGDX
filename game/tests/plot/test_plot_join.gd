@@ -277,6 +277,7 @@ func _ending(how: String) -> void:
 	print("     the end: %s, %s" % [how, str(_t().news)])
 	var purse := p.purse()
 	if how == "won":
+		await _nights_until(func() -> bool: return L._body("news") != null, 2)
 		var r := await _hear_plot("news")
 		_ok("END", "one of the plot brings the news, and the new ruler's thanks", bool(r.ok) and String(r.text).contains("The seat has changed hands"), String(r.detail) + String(r.text))
 		await _click("close")
