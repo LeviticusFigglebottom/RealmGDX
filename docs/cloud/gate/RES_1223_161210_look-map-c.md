@@ -1,4 +1,4 @@
-# Result 1223_161210_look-map-c (part, 4 to come, 16:23 UTC, by GT8)
+# Result 1223_161210_look-map-c (part, 2 to come, 16:26 UTC, by GT8)
 - branch: claude/prod-ui-compass-one@518b758f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -9,11 +9,13 @@
 | test_map_truth | 0 | 185 | 0 | 1 |
 | test_mouse_capture_modals | 0 | 79 | 0 | 1 |
 | test_overhaul_p1_ui_detox | 0 | 41 | 0 | 1 |
+| test_pad_first_hour | 0 | 280 | 0 | 1 |
 | test_playable_wave4_wiring | 0 | 106 | 0 | 4 |
 | test_player_screens | 0 | 41 | 0 | 0 |
 | test_ten_screens_host | 0 | 61 | 0 | 0 |
 | test_ws7_economy | 0 | 122 | 0 | 2 |
 | test_z_first_hour | 0 | 163 | 0 | 1 |
+| test_z_one_on_the_way | 0 | 154 | 0 | 1 |
 
 All 2 rows whole: `RES_1223_161210_look-map-c_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
@@ -43,6 +45,11 @@ L10N_SUMMARY: passed=28 failed=0 keys=385
 ```
 ```
 
+**test_pad_first_hour** (rc=0, 280 s)
+```
+=== test_pad_first_hour: 48 passed, 0 failed ===
+```
+
 **test_playable_wave4_wiring** (rc=0, 106 s)
 ```
 === Wave 4 Summary: 29 passed, 0 failed (orphan_delta=0) ===
@@ -68,6 +75,11 @@ SUMMARY 57/57
 **test_z_first_hour** (rc=0, 163 s)
 ```
 FIRST HOUR: 5 passed, 0 failed
+```
+
+**test_z_one_on_the_way** (rc=0, 154 s)
+```
+ONE ON THE WAY: 6/6 passed
 ```
 
 
