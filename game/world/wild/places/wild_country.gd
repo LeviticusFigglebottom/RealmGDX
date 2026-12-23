@@ -359,8 +359,8 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array) ->
 	var added: Array = []
 	var lands := {}
 	for pg: Rect2 in t.pages():
-		for q: Vector2 in [pg.get_center(), pg.position + pg.size * 0.25, pg.position + pg.size * 0.75,
-				pg.position + pg.size * Vector2(0.25, 0.75), pg.position + pg.size * Vector2(0.75, 0.25)]:
+		for i in 16:                                       # four by four over the page
+			var q := pg.position + pg.size * Vector2(0.125 + 0.25 * (i % 4), 0.125 + 0.25 * (i / 4))
 			var bm := t.biome(q.x, q.y)
 			if not lands.has(bm):
 				lands[bm] = []
@@ -368,16 +368,23 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array) ->
 	var names: Array = lands.keys()
 	names.sort()
 	var key := 500000
+	var roads_v := t.roads()
 	for bm_v: Variant in names:
 		var bm := String(bm_v)
 		var at: Array = lands[bm_v]
-		var i0 := int(RealmRng.draw_f01(world_seed, RealmRng.hash_string(bm) & 0x7FFFFFFF, STREAM_PLACE, 2) * at.size())
+		# A detour, not a secret: the spots about detour_m off a road first, each shifted a little by the seed.
+		var want := float(_r("scenic_detour_m", 140.0))
+		var ranked: Array = []
+		for i in at.size():
+			var far := WildCountryNests.road_dist(roads_v, at[i] as Vector2)
+			ranked.append([absf(far - want) + 120.0 * RealmRng.draw_f01(world_seed, RealmRng.hash_string(bm) & 0x7FFFFFFF, STREAM_PLACE, i, 3), i])
+		ranked.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]) or (float(x[0]) == float(y[0]) and int(x[1]) < int(y[1])))
 		for poi: String in scenic_of(bm):
 			if out.any(func(o: Dictionary) -> bool: return String(o["poi"]) == poi):
 				continue
 			for k in at.size():
 				key += 1
-				var q := _near(t, at[(i0 + k * 7 + added.size()) % at.size()] as Vector2, 10.0, 110.0, key, world_seed)
+				var q := _near(t, at[int(ranked[k][1])] as Vector2, 10.0, 90.0, key, world_seed)
 				if not q.is_finite() or t.biome(q.x, q.z) != bm or not _spaced(Vector2(q.x, q.z), poi, out):
 					continue
 				if nests.any(func(n: Dictionary) -> bool: return Vector2((n["pos"] as Vector3).x - q.x, (n["pos"] as Vector3).z - q.z).length() < float(_r("spacing_m", 150.0))):
