@@ -1,4 +1,4 @@
-# Result 1223_045829_perf-prompt (partial, 05:36 UTC, by GT5; 6 of 15)
+# Result 1223_045829_perf-prompt (partial, 05:37 UTC, by GT5; 7 of 15)
 - branch: claude/prod-perf-prompt @ f721f6dd; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 3 other jobs beside; SCRIPT ERROR 0
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
@@ -9,5 +9,6 @@
 | test_valley_interact_pick | PASS | 94 | 2.4 | 0 | 1 |
 | test_barrow_end | PASS | 144 | 2.7 | 0 | 0 |
 | test_bout_and_guard | PASS | 160 | 2.4 | 0 | 0 |
+| test_barrow_mouth | PASS | 279 | 2.7 | 0 | 0 |
 
-Still to come: test_barrow_mouth, test_ws8b_valley_barrow, test_flagon_night_counts, test_orientation_live, test_flagon_door, test_live_play_fixes_a, test_m2_ux_and_knobs, test_throwing, test_items_valley_live
+Still to come: test_ws8b_valley_barrow, test_flagon_night_counts, test_orientation_live, test_flagon_door, test_live_play_fixes_a, test_m2_ux_and_knobs, test_throwing, test_items_valley_live
