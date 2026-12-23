@@ -249,7 +249,9 @@ func _saved() -> void:
 	await J.frames(self, 30)
 	v.session.m9_world.caster_law_morph._slots[slot]["marks"] = {}
 	v.session.m9_world.caster_law_morph._slots[slot]["deeds"]["cold_spells_cast"] = 0
-	await settle(40)
+	var till := Time.get_ticks_msec() + 5000      # (the body is looked at by the clock, not by the frame)
+	while hero() == had and Time.get_ticks_msec() < till:
+		await process_frame
 	var planted := hero()
 	await J.press(self, &"quick_load")
 	await settle(60)
