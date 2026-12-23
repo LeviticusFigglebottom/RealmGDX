@@ -1,4 +1,4 @@
-# Result 1223_142639_dungeons (part, 2 to come, 16:40 UTC, by GT8)
+# Result 1223_142639_dungeons (final, 16:43 UTC, by GT8)
 - branch: claude/prod-moments-one@7ebcd06d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -11,8 +11,10 @@
 | moments_delve_hold | 0 | 98 | 0 | 0 |
 | moments_fey_hollow | 0 | 132 | 0 | 0 |
 | moments_haunted_manor | 0 | 125 | 0 | 0 |
+| moments_ice_cavern | 0 | 156 | 0 | 0 |
 | moments_insect_hive | 0 | 137 | 0 | 0 |
 | moments_lair | 0 | 126 | 0 | 0 |
+| moments_lava_depth | 0 | 167 | 0 | 0 |
 | moments_mine | 0 | 165 | 0 | 0 |
 | moments_ruin_hideout | 0 | 120 | 0 | 0 |
 | moments_sewer | 0 | 127 | 0 | 0 |
@@ -79,6 +81,13 @@ SUMMARY test_site_moments: 4 passed, 0 failed
 SUMMARY test_site_moments: 5 passed, 0 failed
 ```
 
+**moments_ice_cavern** (rc=0, 156 s)
+```
+  [PASS] MO2 ice_cavern: staged in 6 of 6 levels, new faults of the walk [], no room in []
+  [PASS] MO30 ice_cavern: nothing of it stands on a stair, on a bridge or before a door []; planted, one that does is found: true, on a bridge 0 of 0
+SUMMARY test_site_moments: 4 passed, 0 failed
+```
+
 **moments_insect_hive** (rc=0, 137 s)
 ```
   [PASS] MO2 insect_hive: staged in 6 of 6 levels, new faults of the walk [], no room in []
@@ -91,6 +100,13 @@ SUMMARY test_site_moments: 5 passed, 0 failed
   [PASS] MO2 lair: staged in 5 of 6 levels, new faults of the walk [], no room in ["delve 1 (rect (148, 82, 162))"]
   [PASS] MO30 lair: nothing of it stands on a stair, on a bridge or before a door []; planted, one that does is found: true, on a bridge 0 of 0
 SUMMARY test_site_moments: 5 passed, 0 failed
+```
+
+**moments_lava_depth** (rc=0, 167 s)
+```
+  [PASS] MO2 lava_depth: staged in 6 of 6 levels, new faults of the walk [], no room in []
+  [PASS] MO30 lava_depth: nothing of it stands on a stair, on a bridge or before a door []; planted, one that does is found: true, on a bridge 0 of 0
+SUMMARY test_site_moments: 4 passed, 0 failed
 ```
 
 **moments_mine** (rc=0, 165 s)
