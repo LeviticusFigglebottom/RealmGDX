@@ -1,4 +1,4 @@
-# Result 1223_113102_dungeons (part, 12 to come, 12:42 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 10 to come, 12:45 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -13,6 +13,7 @@
 | kept | 0 | 666 | 0 | 0 |
 | kept_plant_ignore | 1 | 613 | 0 | 0 |
 | kept_plant_wide | 1 | 568 | 0 | 0 |
+| op_lint | 0 | 178 | 0 | 0 |
 | test_db_judge | 1 | 101 | 0 | 0 |
 | test_db_judge_live | 0 | 66 | 0 | 0 |
 | test_db_kinds | 1 | 114 | 0 | 0 |
@@ -23,6 +24,7 @@
 | test_db_site_after | 0 | 81 | 0 | 0 |
 | test_s_site_dungeon_reach | 1 | 125 | 0 | 1 |
 | test_save_behind_play | 0 | 93 | 0 | 0 |
+| test_save_memory | 1 | 311 | 0 | 1 |
 | test_save_released_formats | 0 | 89 | 0 | 0 |
 | test_save_scale_recovery_and_migration | 0 | 7 | 0 | 0 |
 | test_site_dungeon_plan | 1 | 478 | 0 | 0 |
@@ -129,6 +131,10 @@ SUMMARY test_site_kept: 7 passed, 1 failed
 SUMMARY test_site_kept: 7 passed, 1 failed
 ```
 
+**op_lint** (rc=0, 178 s)
+```
+```
+
 **test_db_judge** (rc=1, 101 s)
 ```
   [FAIL] [J1b] every judged plan lints clean -- ["barrow t1 s3 [\"DEN_TOO_BIG:5 rooms, 1 levels\"]", "barrow t1 s5 [\"DEN_TOO_BIG:6 rooms, 1 levels\"]", "beast_nest t1 s2 [\"DEN_TOO_BIG:6 rooms, 1 levels\"]", "beast_nest t1 s3 [\"DEN_TOO_BIG:5 rooms, 1 levels\"]"]
@@ -203,6 +209,21 @@ WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for de
 
 **test_save_behind_play** (rc=0, 93 s)
 ```
+```
+
+**test_save_memory** (rc=1, 311 s)
+```
+FAIL M2 ten saves (10 written, 4 of 4 files whole): the autosaves add 7.0 MB (at most 8), all together 44.7 (at most 40): interval +1.7, travel +1.8, rest +5.7, interval +5.8, travel +5.9, interval +5.9, rest +7.0, quick +24.4, quick +18.8, quick +44.7
+SAVE MEMORY: FAIL (5/6)
+(tail)
+FAIL M2 ten saves (10 written, 4 of 4 files whole): the autosaves add 7.0 MB (at most 8), all together 44.7 (at most 40): interval +1.7, travel +1.8, rest +5.7, interval +5.8, travel +5.9, interval +5.9, rest +7.0, quick +24.4, quick +18.8, quick +44.7
+ok   M3 the last result knows the header and the parts, not the contents; 11 files checked are remembered in 208 KB
+ok   M4 a whole, a cut, a bent and an empty file: the light check says what the full one says (4 of 4)
+ok   M5 planted: one save kept decoded by its reader and its memo is 105.6 MB, which M2 would not pass
+ok   M6 after F9 nothing of the world before it is left; planted, a call that keeps its Chronicle is seen [[true, 0], [true, 1]]
+SAVE MEMORY: FAIL (5/6)
+WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 **test_save_released_formats** (rc=0, 89 s)
