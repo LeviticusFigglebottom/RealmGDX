@@ -4,7 +4,22 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-22 16:58 UTC: new session started.** Handoff shas checked against the repository: `cloud-n-review` 6986c59e and the six parts match.
 
-**2026-12-23 10:05 UTC: fifth session started.** Base: `claude/cloud-n-living` with `cloud-z-next3` `ae3aa30aa` and `cloud-n-night` merged in; gating it now.
+### Fifth session, 2026-12-23: read this first
+
+Started 10:00 UTC. Linux headless; NOT GPU-verified. `cloud-n-living` now holds `cloud-z-next3` `ae3aa30aa` and `cloud-n-night`: `ccfb2f817`. **Being gated, not READY.** The table below is this session's; the fourth session's stands under it.
+
+| Part | Branch | State |
+| --- | --- | --- |
+| the joined branch (month, copper, hands, rod, hunt, drowning, cart, horse's keep, fast roads) | `claude/cloud-n-living` | the full list of lane N's suites and neighbours is running on it |
+| V118 his house has an inside | `claude/cloud-n-home-inside` | in work, its end-to-end test running |
+| A14 broken nights | `claude/cloud-n-waking` | in work, its end-to-end test running |
+| (1)c a second plot in another village | `claude/cloud-n-second-plot` | in work |
+| A107, A108: cards and cheating at the Flagon's table, the keeper's share, ballads with a subject | `claude/cloud-n-tavern` | unit 12/12, e2e 13/13; planted runs and neighbours running |
+| A11: "Chilled" was shown and did nothing in the default needs mode; with full needs every hero had half his breath on any cool day | `claude/cloud-n-cold` | written, test running |
+
+**The march's clock** (order of the night): QA found it cured on next3 (sky 09:00, Chronicle 09:01, `qa/ROWS_1.md`); I start nothing.
+**A41, G107 (permadeath):** X has it in work on `cloud-x-defeat`. X: the heir takes over through `ValleyFamily.hand_on(slot, "permadeath")`; call it, and tell me if you need a choice of heir on a card.
+**To WE:** wind chill has a place now: the `wind_chill` key in `ValleyNeeds.body_env` on `cloud-n-cold`.
 
 ### Fourth session, 2026-12-23: read this first
 
