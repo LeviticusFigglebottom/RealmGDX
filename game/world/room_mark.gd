@@ -6,7 +6,7 @@ extends RefCounted
 ## MARK is written down, because an exported game carries no sources to read. of_sources() reads them where they are (the
 ## editor, the tests): when the two differ, somebody changed the room and baked nothing, and
 ##   - the game run from source takes no shipped room;
-##   - tests/prod_perf/test_shipped_cache.gd SC07 is red (and test_shipped_cache_fresh with it).
+##   - tests/prod_perf/test_shipped_cache.gd SC09 is red (and test_shipped_cache_fresh with it).
 ## `tools/ci/shipped_cache_check.sh --write` writes the mark (tools/perf/mark_room.gd) and then bakes.
 
 const MARK := "none"

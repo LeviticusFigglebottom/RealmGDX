@@ -102,6 +102,7 @@ class Agent extends RefCounted:
 	var summoned := false
 	var kept: StringName = &""     # &"stocks", &"gaol": there until the sentence has run (ValleyCourtDay), one may talk with them
 	var staged: Assembly = null   # where something is decided: their hands, eyes and seat are its
+	var staged_as := ""           # ... under this name (Assembly.seats)
 
 
 var clock: ValleyClock = null
@@ -1089,7 +1090,7 @@ func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 	a.anim.speed = a.speed_now
 	a.anim.local_vel = Vector3(a.vel.x, 0.0, a.vel.y).rotated(Vector3.UP, -a.yaw) if a.vel != Vector2.ZERO else Vector3(0.0, 0.0, a.speed_now)
 	if a.staged != null:
-		a.anim.sit = a.staged.stand(a.key).sit
+		a.anim.sit = a.staged.stand(a.staged_as).sit
 		sitting = a.anim.sit != &""
 	elif a.kept == &"gaol":
 		a.anim.sit = &"sit_cross"
@@ -1123,7 +1124,7 @@ func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 		kind = &""
 	ResidentPoses.apply(pose, kind, a.t, a.rig.leg_drop_m)
 	if a.staged != null:
-		a.staged.pose(a.key, pose, a.look, a.rig, sitting)
+		a.staged.pose(a.staged_as, pose, a.look, a.rig, sitting)
 	elif kind == &"" and a.speed_now < 0.05 and not sitting:
 		IdleManners.apply(pose, a.look, a.t, a.held_r == &"", a.held_l == &"", a.rig)
 	if a.held_l == &"lantern":

@@ -116,6 +116,10 @@ func _run() -> void:
 		if long:
 			print("      seams, bend>hem: ", at_hem, "legs ", feet, " measures ", m)
 			check(wide < m[8] * 1.35 and past < 0.26, "%s: on the knees it lies along the shins, no train behind (%.2f times as wide as cut, %.2f m past the ankles; hem %.2f m, knees %.2f m, feet %.2f m from the middle)" % [w[0], wide / m[8], past, wide, maxf(absf(feet[1].x), absf(feet[4].x)), maxf(absf(feet[2].x), absf(feet[5].x))])
+			var heels := _heels(rig, m, skin, 0.0)
+			check(heels < 0.0, "%s: who kneels has the feet under the cloth (heels %.0f mm over it)" % [w[0], heels * 1000.0])
+			heels = _heels(rig, m, skin, 0.08)
+			check(heels > 0.0, "%s: planted, who kneels in cloth that lies 8 cm lower is caught (%.0f mm)" % [w[0], heels * 1000.0])
 		check(up < 0.01, "%s: who kneels has the hem on the ground, not standing up round them (%.3f m over the bend, seam %d)" % [w[0], up, which])
 		rig.queue_free()
 		await process_frame
@@ -165,13 +169,36 @@ func _legs(rig: VoxelRig) -> PackedVector3Array:
 	return legs
 
 
+## How far the feet stand up over the cloth that lies behind who kneels (`lower`: planted, the cloth lies so much lower).
+func _heels(rig: VoxelRig, m: PackedFloat32Array, skin: Dictionary, lower: float) -> float:
+	var ring := _ring(rig, m)
+	var inv := (rig.bones[&"hips"] as Node3D).global_transform.affine_inverse()
+	var over := -1.0
+	for b: StringName in [&"foot_r", &"foot_l"]:
+		var t: Transform3D = inv * (rig.bones[b] as Node3D).global_transform
+		for v: Vector3 in skin[b]:
+			var p := t * v
+			var cloth := -INF
+			for k in 8:
+				var one: Array = ring[k]
+				var next: Array = ring[(k + 1) % 8]
+				for q in 2:
+					for tri: Array in [[one[q], next[q], next[q + 1]], [one[q], next[q + 1], one[q + 1]]]:
+						var hit: Variant = Geometry3D.ray_intersects_triangle(Vector3(p.x, 2.0, p.z), Vector3.DOWN, tri[0], tri[1], tri[2])
+						if hit != null:
+							cloth = maxf(cloth, (hit as Vector3).y)
+			if cloth > -INF:
+				over = maxf(over, p.y - cloth + lower)
+	return over
+
+
 ## The legs' own surface, bone by bone, every seventh corner.
 func _skin(rig: VoxelRig, every := 7) -> Dictionary:
 	var f := FigureSculpt.new()
 	f.plan(rig.desc)
 	f.sculpt()
 	var skin := {}
-	for b: StringName in [&"upper_leg_r", &"lower_leg_r", &"upper_leg_l", &"lower_leg_l"]:
+	for b: StringName in [&"upper_leg_r", &"lower_leg_r", &"foot_r", &"upper_leg_l", &"lower_leg_l", &"foot_l"]:
 		var a: Array = f.sculptor.call(&"bake", PackedInt32Array([FigureOps.bone_index(b)]), 1, PackedInt32Array(), true)
 		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 		var keep := PackedVector3Array()
@@ -217,6 +244,8 @@ func _knees(rig: VoxelRig, style: RigStyle, who: Dictionary, p: Dictionary, m: P
 		var inv := (rig.bones[&"hips"] as Node3D).global_transform.affine_inverse()
 		var ring := _ring(rig, m, hangs)
 		for b: StringName in skin:
+			if String(b).begins_with("foot"):
+				continue
 			var t := inv * (rig.bones[b] as Node3D).global_transform
 			for v0: Vector3 in skin[b]:
 				var v := t * v0

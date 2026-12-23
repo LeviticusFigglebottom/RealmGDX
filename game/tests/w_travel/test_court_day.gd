@@ -64,6 +64,23 @@ func _pump(day: ValleyCourtDay, most: float, done := Callable()) -> bool:
 	return false
 
 
+## Builds the body of one of the residents, as with a window, and poses it once. A pose that breaks off does not count as drawn.
+func _drawn(r: ValleyResidents, a: ValleyResidents.Agent) -> bool:
+	if r._rigs == null:
+		r._rigs = CrowdRigFactory.new(false, r.culture)
+		r._own_rigs = true
+	var until := Time.get_ticks_msec() + 60000
+	while a.rig == null and Time.get_ticks_msec() < until:
+		r._rigs.begin_frame()
+		r._build_rig(a)
+		await process_frame
+	if a.rig == null:
+		return false
+	var was := a.draws
+	r._pose_agent(a, DT, [], false)
+	return a.draws == was + 1
+
+
 func _reload(v: LivingValley, forget := false) -> void:
 	var ad := ValleyCourt.adapter_of(v.session)
 	var enc := SaveGame.encode_json_payload(ad.save_shared_dict())
@@ -174,6 +191,10 @@ func _with_a_seat(v: LivingValley) -> void:
 		spots[Vector2i(roundi(day._agent(id).pos.x * 2.0), roundi(day._agent(id).pos.z * 2.0))] = true
 	_gate("D2", stood and off < 0.05 and spots.size() == day._everyone().size() and day._one("accused") != 0 and not early["card"], "they stand, everybody at a place of their own, and the card was shut until then",
 		"%d people, %.2f m off, missing %s" % [day._everyone().size(), off, ValleyCourtDay.missing_words(day._st.get("missing", []))])
+	var one: ValleyResidents.Agent = day._agent(day._one("accused"))
+	var drawn := await _drawn(day.residents(), one)
+	_gate("D2", drawn and one.anim.sit == day._as.stand(one.staged_as).sit, "drawn, the accused takes the pose of the place", "%s as %s" % [one.key, one.staged_as])
+	_gate("D2", not day._as.seats.has(one.key), "planted, looked up by the name of the person instead of the place's, nobody is there")
 	_gate("D2", _stride > 0.05 and _stride < 0.35, "they came on their own feet", "longest way in a tenth of a second %.2f m (%s)" % [_stride, _who])
 	_reload(v)
 	await _pump(day, 0.3)

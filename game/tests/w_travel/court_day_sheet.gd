@@ -35,6 +35,20 @@ func _run() -> void:
 	quit(0)
 
 
+## In a window the opening's question comes when the town has been shown, long after the first frames: waited for, or its card
+## lies over the bench's.
+func _dismiss_start_question(v: LivingValley) -> void:
+	var until := Time.get_ticks_msec() + 60000
+	while Time.get_ticks_msec() < until:
+		await _frames(5)
+		var panel := v.find_child("RoadChoicePanel", true, false)
+		if panel != null and panel.is_visible_in_tree():
+			(panel as RoadChoicePanel).chosen.emit("skip")
+			await _frames(30)
+			return
+	print("  no opening question came")
+
+
 ## One picture: from `from` to `at`, or, without them, what the player sees.
 func _shot(v: LivingValley, words: String, from := Vector3.INF, at := Vector3.ZERO) -> void:
 	var own := root.get_viewport().get_camera_3d()
@@ -78,13 +92,18 @@ func _day(v: LivingValley) -> void:
 	var look := at + out * 2.0 + Vector3(0, 0.9, 0)
 	await _pump(day, 160.0, func() -> bool: return day.step() == "gathering")
 	await _pump(day, 9.0)
-	await _stand(v, at + out * 6.5 + side * 3.0, at)
 	await _shot(v, "they gather", high, look)
+	# The lord behind his table, beside the stool, his face to the town: a player can walk there; nothing sits him down.
+	await _stand(v, Transform3D(Basis(Vector3.UP, float(bench["yaw"])), at) * Vector3(-0.55, 0.0, -0.88), at + out * 6.0)
 	await _pump(day, 480.0, func() -> bool: return day.step() == "sitting")
-	await _shot(v, "they stand", high, look)
+	await _shot(v, "the lord, the two parties, the crowd round", high, look)
 	await _pump(day, 3.0)
-	await _shot(v, "the first speaks", at + out * 5.5 - side * 3.5 + Vector3(0, 2.0, 0), at + out * 1.5 + Vector3(0, 1.1, 0))
+	await _shot(v, "the first speaks, over the hearers' shoulders", at + out * 7.5 - side * 1.0 + Vector3(0, 2.1, 0), at + Vector3(0, 1.0, 0))
+	await _shot(v, "along the bench", at + side * 4.5 + out * 1.6 + Vector3(0, 1.8, 0), at + out * 1.2 + Vector3(0, 1.0, 0))
 	await _shot(v, "as the player sees it")
+	v.player_actor.toggle_view()
+	await _shot(v, "in the player's own eye")
+	v.player_actor.toggle_view()
 	await _open_bench(v)
 	await _pump(day, 40.0, func() -> bool: return ct.is_card_open())
 	await _shot(v, "the case's card")

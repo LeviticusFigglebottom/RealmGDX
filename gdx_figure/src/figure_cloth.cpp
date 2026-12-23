@@ -294,7 +294,7 @@ bool FigureCloth::step(const RID &skeleton, int first, const Transform3D &hips, 
 	float a[PANELS] = {}, b[PANELS] = {}, flat[PANELS];
 	for (int i = 0; i < PANELS; i++) { // behind who kneels the lower half lies down flat: cut aslant it would stand up past level
 		const Vector3 cut = on(i, 2) - on(i, 1);
-		flat[i] = 1.9f + (1.42f - std::max(std::atan2(std::sqrt(cut.x * cut.x + cut.z * cut.z), ring - hem), 0.0f) - 1.9f) * lies;
+		flat[i] = 1.9f + (1.5f - std::max(std::atan2(std::sqrt(cut.x * cut.x + cut.z * cut.z), ring - hem), 0.0f) - 1.9f) * lies;
 	}
 	if (lifted > 0.0f) {
 		need(legs, a, b);
@@ -305,7 +305,7 @@ bool FigureCloth::step(const RID &skeleton, int first, const Transform3D &hips, 
 	}
 	// Who kneels: the cloth behind falls down to the shins and lies along them. It is longer than that fall: what is over
 	// lies in folds (`fall` below); swung out until it cleared them it stood off behind like a fin.
-	const float drop = std::max(waist - std::max(std::max(legs[1].y, legs[4].y), std::max(legs[2].y, legs[5].y)) - shin * 1.1f, 0.05f);
+	const float drop = std::max(waist - std::max(std::max(legs[1].y, legs[4].y), std::max(legs[2].y, legs[5].y)) - shin * 1.1f - 0.06f * lies, 0.05f); // (and over the heels, which stand higher than the calves)
 	if (lies > 0.0f) {
 		const float over = 0.3f;
 		for (int i = 0; i < PANELS; i++) {

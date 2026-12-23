@@ -444,6 +444,7 @@ func _arrive(id: int, on_foot := true) -> void:
 	_there[id] = true
 	var s: Dictionary = _as.seats[str(id)]
 	a.staged = _as
+	a.staged_as = str(id)
 	a.phase = ValleyResidents.PH_AT
 	if on_foot:
 		s["yaw"] = a.yaw
