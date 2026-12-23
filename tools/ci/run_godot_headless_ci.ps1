@@ -751,7 +751,11 @@ $godotSuites = @(
     @{ Name = "test_m13_sdk_scaffold_roundtrip"; Script = "res://core/tests/test_m13_sdk_scaffold_roundtrip.gd" },
     # lane N land: the strip, the race, the quarry, the wood, the pen and the produce buyer (unit; e2e from New Journey, ~2 min).
     @{ Name = "test_n_land_unit"; Script = "res://scenes/valley/n/tests/test_n_land_unit.gd" },
+    # lane N: bought and sold again at the same stall, nothing is gained; the old rule planted (~40 s).
+    @{ Name = "test_n_copper_ahead"; Script = "res://scenes/valley/n/tests/test_n_copper_ahead.gd" },
     @{ Name = "test_n_land_e2e"; Script = "res://scenes/valley/n/tests/test_n_land_e2e.gd" },
+    # lane N: the rod in hand: the float, the strike by the interact key, the millpond (~4 min).
+    @{ Name = "test_n_angling_e2e"; Script = "res://scenes/valley/n/tests/test_n_angling_e2e.gd" },
     # lane N: the living herds hunted with real arrows: a clean shot, a wounded deer followed, the wood thinned (~3 min).
     @{ Name = "test_n_hunt_e2e"; Script = "res://scenes/valley/n/tests/test_n_hunt_e2e.gd" },
     @{ Name = "test_w_ledger_land"; Script = "res://tests/w_ledger/test_w_ledger_land.gd" },
@@ -795,14 +799,26 @@ $godotSuites = @(
     @{ Name = "test_n_wading_e2e"; Script = "res://scenes/valley/n/tests/test_n_wading_e2e.gd" }
     # lane N: a stranger lives a week by one trade (five journeys): it pays, prints no money, does not dry up; an empty market purse fills again (~8 min).
     @{ Name = "test_n_week_e2e"; Script = "res://scenes/valley/n/tests/test_n_week_e2e.gd" }
+    # lane N: a horse's keep and the seasons of the land's trades (rules; lived through from New Journey, ~3 min).
+    @{ Name = "test_n_horse_unit"; Script = "res://scenes/valley/n/tests/test_n_horse_unit.gd" }
+    @{ Name = "test_n_horse_e2e"; Script = "res://scenes/valley/n/tests/test_n_horse_e2e.gd" }
     # lane N: while a battle is open nobody passes the time and no bed is let (~1 min).
     @{ Name = "test_n_battle_rest_e2e"; Script = "res://scenes/valley/n/tests/test_n_battle_rest_e2e.gd" }
+    # lane N: a fast road takes the hours its signpost names, there and back, over midnight, on sky and Chronicle (~5 min).
+    @{ Name = "test_n_fast_road_e2e"; Script = "res://scenes/valley/n/tests/test_n_fast_road_e2e.gd" }
     # lane N: the outlying markets' purses and shelves come back by the day and are read back from the save (~10 s).
     @{ Name = "test_n_away_markets"; Script = "res://scenes/valley/n/tests/test_n_away_markets.gd" }
+    # lane N: a share in a cart: the rules, the Chronicle's caravan read right, the save, 120 days bounded on three worlds (~1 min).
+    @{ Name = "test_n_share_unit"; Script = "res://scenes/valley/n/tests/test_n_share_unit.gd" }
+    # lane N: a share in a cart lived from New Journey: loaded, walked beside, fought for, saved, sold, told, robbed (~5 min).
+    @{ Name = "test_n_share_e2e"; Script = "res://scenes/valley/n/tests/test_n_share_e2e.gd" }
     # lane N: a week of mixed work, walked by keys: it feeds a man, buys the mare and a wish, prints no money (long).
     @{ Name = "test_n_mixed_week_e2e"; Script = "res://scenes/valley/n/tests/test_n_mixed_week_e2e.gd" }
     # lane N: a neighbour's order at the produce buyer: asked, promised, kept, thanked, broken, turned down (~3 min).
     @{ Name = "test_n_orders_e2e"; Script = "res://scenes/valley/n/tests/test_n_orders_e2e.gd" }
+    # lane N: hired hands: the rules (instant); lived with from New Journey: the bench, the work, the wage, the count, a siege (~3 min).
+    @{ Name = "test_n_hands_unit"; Script = "res://scenes/valley/n/tests/test_n_hands_unit.gd" }
+    @{ Name = "test_n_hands_e2e"; Script = "res://scenes/valley/n/tests/test_n_hands_e2e.gd" }
     # lane N: a month of honest work: the mare, land, a house built, a bed, a stall, promises kept (~5 min).
     @{ Name = "test_n_month_e2e"; Script = "res://scenes/valley/n/tests/test_n_month_e2e.gd" }
 )

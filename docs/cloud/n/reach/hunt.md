@@ -19,9 +19,10 @@ With a bow in hand, a thrown weapon or a bolt he can take a deer, a boar or a ra
 - A beast killed is gone from the country for 24 days, over loads too, and deer and boar come off the same stock as the hunting
   ground's own two hours: a wood hunted hard is an empty one. The buyer's glut bounds the rest.
 
-The hunting ground's card stays, for who has no bow in hand or no patience. The stag herd by the east wood (combat lane) and the
-hunter's blind (wilderness sites) are as they were; **three ways remain of the four QA counted, and which of them should go is for
-the lead**: I would let the blind tell where the herds stand today, and nothing else.
+**Lane Y carries this on** (`claude/cloud-y-hunt`, `docs/cloud/y/HUNT.md`): prints that lead to the herd, the wind, blood to follow, hides,
+one way in and one buyer (A05 and G150). What stands here is the part it builds on. N adds `ItemTrade.MARK_KEY`: a thing with somebody's
+mark is bought by no shop. Y's real bow for 45 needs it, since in the default journey a smith pays 218 for a shortbow: put
+`"mark": "the warden"` into the bow's row of `land.json` `tools` and the seller's mark is set (`ValleyLand._mint_tool`).
 
 ## Proof: `test_n_hunt_e2e`
 

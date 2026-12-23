@@ -461,6 +461,7 @@ func grant_horse(slot: int, horse_id: String = "bramble", how: String = "earned"
 		hb.owner_slot = slot
 		if hb.mode != &"stabled":
 			_stall(hb)
+	keep_of(slot, horse_id)
 	mount_acquired.emit(slot, horse_id, how)
 	return {"ok": true, "horse_id": horse_id, "error": ""}
 
@@ -547,6 +548,7 @@ func mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 		var pc := ctrl as PlayerController
 		_cam_saved[slot] = {"dist": pc.tp_distance, "height": pc.tp_height, "fov": pc.tp_fov_offset}
 		pc.swing_view(hb.heading)
+	_keep_says(slot, horse_id)
 	mounted.emit(slot, horse_id)
 	return {"ok": true, "error": ""}
 
@@ -929,7 +931,7 @@ func prompt_for(slot: int) -> String:
 		return "[@interact] %s" % MountData.prompt("dismount")
 	match String(interact_target(slot).get("kind", "")):
 		"mount":
-			return "[@interact] %s" % MountData.prompt("mount")
+			return "[@interact] %s%s" % [MountData.prompt("mount"), _keep_tag(slot, String(interact_target(slot).get("horse", "bramble")))]
 		"card":
 			return "[@interact] %s" % String(MountData.stable().get("name", "The Stable"))
 		"maud":
@@ -996,6 +998,7 @@ func card_choices(slot: int) -> Array:
 		else:
 			var near := hb != null and hb.global_position.distance_to(stable_anchor()) <= STABLE_NEAR_M
 			out.append({"id": "stable", "text": "Stable %s" % hname, "hint": ("Maud rubs her down and feeds her" if awake else "You bed her down yourself; Maud sleeps on") if near else "Bring her to the yard first", "enabled": near})
+		out.append_array(_keep_rows(slot, hid, awake))
 	if awake:
 		out.append({"id": "talk", "text": "Talk with %s" % String(MountData.master().get("name", "Maud")), "hint": "", "enabled": true})
 	var gear := ValleySaddle.find(host)
@@ -1014,12 +1017,21 @@ func _present_card(notice: Dictionary) -> void:
 	master_entry = master_entry_at(_clock_minute())
 	var body_line := MountData.line("asleep") if String(master_entry.get("at", "x")) == "" else \
 		(MountData.line("sell") if not (owned.get(slot, {}) as Dictionary).has(hid) else MountData.line("greet"))
+	var facts: Array = [{"k": "Horse", "v": "%s, a bay mare" % String(MountData.horse(hid).get("name", ""))},
+		{"k": "Price", "v": VoiceWords.money(price_cp(hid))}]
+	if owns_horse(slot) and keeps():
+		var kr := keep_of(slot, hid)
+		facts = [{"k": ValleyHorseKeep.word("fact_belly", {"name": String(MountData.horse(hid).get("name", ""))}), "v": ValleyHorseKeep.word("v_" + ValleyHorseKeep.belly_word(kr))},
+			{"k": ValleyHorseKeep.word("fact_shoes"), "v": ValleyHorseKeep.word("s_" + ValleyHorseKeep.shoe_word(kr))}]
+		if int(kr["owed"]) > 0:
+			facts.append({"k": ValleyHorseKeep.word("fact_slate"), "v": VoiceWords.money(int(kr["owed"]))})
+		if String(master_entry.get("at", "x")) != "":
+			body_line = ValleyHorseKeep.word("slate_full") if int(kr["owed"]) >= ValleyHorseKeep.num("slate_max_cp") else body_line + " " + ValleyHorseKeep.word("keep")
 	_card.present({
 		"title": String(MountData.stable().get("name", "Harrow's Stable")),
 		"subtitle": "%s, stablemaster" % String(MountData.master().get("name", "")),
 		"body": body_line,
-		"facts": [{"k": "Horse", "v": "%s, a bay mare" % String(MountData.horse(hid).get("name", ""))},
-			{"k": "Price", "v": VoiceWords.money(price_cp(hid))}],
+		"facts": facts,
 		"notice": notice,
 		"choices": card_choices(slot),
 		"show_hints": true,
@@ -1029,7 +1041,7 @@ func _present_card(notice: Dictionary) -> void:
 
 func choose(slot: int, choice_id: String) -> Dictionary:
 	var out: Dictionary = {}
-	if choice_id in ["buy", "earn"] and not master_awake():
+	if choice_id in ["buy", "earn", "shoe", "settle"] and not master_awake():
 		return {"ok": false, "error": "closed", "line": MountData.line("asleep")}
 	match choice_id:
 		"buy":
@@ -1044,6 +1056,12 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 		"saddle":
 			out = saddle_horse(slot)
 			out["line"] = MountData.line("saddle") if bool(out.get("ok", false)) else ""
+			if bool(out["ok"]) and int(keep_of(slot, "bramble")["owed"]) > 0 and keeps() and master_awake():
+				out["line"] = String(out["line"]) + " " + String(settle_slate(slot).get("line", ""))
+		"shoe":
+			out = shoe_horse(slot)
+		"settle":
+			out = settle_slate(slot)
 	return out
 
 
@@ -1225,11 +1243,13 @@ func _physics_process(dt: float) -> void:
 			_restore_camera(slot)
 		else:
 			_react_residents(hb)
+			_ridden(slot, String(riding[slot]), hb, dt)
 	_accum += dt
 	if _accum >= TICK_S:
 		var step := _accum
 		_accum = 0.0
 		_tick_master(step)
+		_tick_keep()
 		_apply_rider_skill(slot)
 		for k: Variant in _remark_cool.keys():
 			_remark_cool[k] = float(_remark_cool[k]) - step
@@ -1345,6 +1365,209 @@ func _restore_camera(slot: int) -> void:
 		pc.tp_fov_offset = float((saved as Dictionary)["fov"])
 
 
+# ------------------------------------------------------------------ lane N: her keep (ValleyHorseKeep)
+
+var _keep: Dictionary = {}           # "slot:horse" -> ValleyHorseKeep record
+var _wear_carry: Dictionary = {}     # "slot:horse" -> {m}: the part of a metre not yet worn off
+var last_keep: Dictionary = {}       # the last day's turn (tests)
+
+
+## Whether she costs anything to keep: not with player.needs = off.
+func keeps() -> bool:
+	var s := _session()
+	return s != null and s.player_needs_mode != NeedsSim.MODE_OFF
+
+
+func _today() -> int:
+	var s := _session()
+	return int(s.chronicle.call(&"get_tick")) / 1440 if (s != null and s.chronicle != null) else 0
+
+
+func keep_of(slot: int, horse_id: String = "bramble") -> Dictionary:
+	var k := "%d:%s" % [slot, horse_id]
+	if not _keep.has(k):
+		_keep[k] = ValleyHorseKeep.fresh(_today())
+	return _keep[k]
+
+
+## Where she stands as her food goes: "stall", "grass" (open turf round her, out of town) or "bare".
+func pasture(hb: HorseBody) -> String:
+	if hb.mode == &"stabled":
+		return "stall"
+	var p := hb.global_position
+	if not AwayTown.is_away(host) and world != null and world.landscape != null:
+		var cross: Variant = world.landscape.landmarks.get("market_cross", null)
+		if cross is Vector3 and Vector2((cross as Vector3).x - p.x, (cross as Vector3).z - p.z).length() < float(ValleyHorseKeep.cfg().get("town_m", 45.0)):
+			return "bare"
+	var turf := 0
+	for i in 12:
+		var a := TAU * float(i) / 12.0
+		var q := p + Vector3(sin(a), 0.0, cos(a)) * (3.0 if i % 2 == 0 else 7.0)
+		q.y = terrain.ground_y(q.x, q.z)
+		if ground_kind(q, terrain.on_road(q.x, q.z)) == &"turf":
+			turf += 1
+	return "grass" if turf >= 5 else "bare"
+
+
+func _winter() -> bool:
+	var s := _session()
+	var ws: Variant = s.get(&"weather_sim") if s != null else null
+	return ws is WeatherClimateSim and String((ws as WeatherClimateSim).season).to_lower() == "winter"
+
+
+## The days since her keep was last looked at, a day at a time (each frame of the slow tick: nothing to do on most).
+func _tick_keep() -> void:
+	var today := _today()
+	for sk: Variant in owned:
+		for hk: Variant in (owned[sk] as Dictionary):
+			var slot := int(sk)
+			var hid := String(hk)
+			var rec := keep_of(slot, hid)
+			var hb := body(slot, hid)
+			if hb == null:
+				continue
+			if today > int(rec["day"]):
+				if keeps():
+					_keep_days(slot, hid, hb, rec, today)
+				rec["day"] = today
+			elif today < int(rec["day"]):
+				rec["day"] = today
+			var e := ValleyHorseKeep.effect(rec) if keeps() else {"speed": 1.0, "drain": 1.0}
+			hb.keep_speed = float(e["speed"])
+			hb.keep_drain = float(e["drain"])
+			hb.uneasy = keeps() and ValleyHorseKeep.belly_word(rec) == "hungry"
+
+
+func _keep_days(slot: int, hid: String, hb: HorseBody, rec: Dictionary, today: int) -> void:
+	var sess := _session()
+	var has := sess != null and sess.surfaces != null and sess.surfaces.has_player(slot)
+	var paid := 0
+	var said := ""
+	for d in range(maxi(int(rec["day"]) + 1, today - 59), today + 1):
+		var r := ValleyHorseKeep.turn(rec, d, pasture(hb), _winter(), sess.surfaces.goods_of(slot, &"grain") if has else 0, sess.surfaces.coin_of(slot) if has else 0)
+		last_keep = r
+		if int(r["grain"]) > 0:
+			sess.surfaces.credit_goods(slot, &"grain", -int(r["grain"]))
+		if int(r["coin"]) > 0:
+			sess.surfaces.credit_coin(slot, -int(r["coin"]))
+			paid += int(r["coin"])
+		if String(r["said"]) != "":
+			said = String(r["said"])
+		if bool(r["home"]):
+			if riding.has(slot) or stable.is_empty():
+				rec["told"] = 1                     # not from under him: she waits till he is off her back
+				said = "hungry"
+			else:
+				_stall(hb)
+	if has and sess.purse != null:
+		sess.purse.reconcile(slot)
+	if said != "":
+		_keep_tell(slot, ValleyHorseKeep.word(said))
+	elif paid > 0:
+		_keep_tell(slot, ValleyHorseKeep.word("boy", {"price": VoiceWords.money(paid)}))
+
+
+## A word about her, in the journal and to the local player.
+func _keep_tell(slot: int, text: String) -> void:
+	if slot == _slot():
+		_toast(text)
+	var s := _session()
+	if s != null and s.surfaces != null and s.surfaces.has_player(slot):
+		s.surfaces.submit(slot, &"add_journal", {"kind": "horse", "title": String(MountData.horse("bramble").get("name", "")), "body": text})
+		s.surfaces.flush()
+
+
+## Her shoes wear under him; when one works loose or is cast he hears of it at once.
+func _ridden(slot: int, hid: String, hb: HorseBody, dt: float) -> void:
+	if not keeps() or absf(hb.speed) < 0.05:
+		return
+	var k := "%d:%s" % [slot, hid]
+	if not _wear_carry.has(k):
+		_wear_carry[k] = {}
+	if ValleyHorseKeep.wear(keep_of(slot, hid), absf(hb.speed) * dt, hb.on_road, _wear_carry[k]):
+		_keep_tell(slot, ValleyHorseKeep.word(ValleyHorseKeep.shoe_word(keep_of(slot, hid))))
+
+
+## In the saddle she lets him know what she lacks (once a day), with a snort.
+func _keep_says(slot: int, hid: String) -> void:
+	if not keeps():
+		return
+	var rec := keep_of(slot, hid)
+	var what := ValleyHorseKeep.belly_word(rec)
+	what = what if what != "" else ValleyHorseKeep.shoe_word(rec)
+	if what == "" or int(rec["nag"]) == _today():
+		return
+	rec["nag"] = _today()
+	_toast(ValleyHorseKeep.word(what))
+	var hb := body(slot, hid)
+	if hb != null:
+		play_mount(&"horse_snort_1", hb.global_position + hb.forward() * 1.3 + Vector3(0.0, 1.5, 0.0), slot, -4.0, 20.0, 0.9)
+
+
+func _keep_tag(slot: int, hid: String) -> String:
+	if not keeps():
+		return ""
+	var rec := keep_of(slot, hid)
+	var what := ValleyHorseKeep.belly_word(rec)
+	what = what if what != "" else ValleyHorseKeep.shoe_word(rec)
+	return " (%s)" % ValleyHorseKeep.word("tag_" + what) if what != "" else ""
+
+
+## The stable card's rows about her keep: shoes once they are half gone, the slate while there is anything on it.
+func _keep_rows(slot: int, hid: String, awake: bool) -> Array:
+	var out: Array = []
+	if not keeps():
+		return out
+	var rec := keep_of(slot, hid)
+	var hb := body(slot, hid)
+	var sess := _session()
+	var have := sess.surfaces.coin_of(slot) if sess.surfaces != null and sess.surfaces.has_player(slot) else 0
+	var hname := String(MountData.horse(hid).get("name", ""))
+	if int(rec["shoes"]) < ValleyHorseKeep.num("offer_below_m"):
+		var price := ValleyHorseKeep.num("shoes_cp")
+		var near := hb != null and (hb.mode == &"stabled" or hb.global_position.distance_to(stable_anchor()) <= STABLE_NEAR_M)
+		out.append({"id": "shoe", "text": ValleyHorseKeep.word("shoe", {"name": hname, "price": VoiceWords.money(price)}), "enabled": awake and near and have >= price,
+			"hint": MountData.line("shut_hint") if not awake else ("Bring her to the yard first" if not near else (ValleyHorseKeep.word("shoe_hint") if have >= price
+				else ValleyHorseKeep.word("shoe_short", {"price": VoiceWords.money(price), "have": VoiceWords.money(have)})))})
+	if int(rec["owed"]) > 0:
+		out.append({"id": "settle", "text": ValleyHorseKeep.word("settle", {"price": VoiceWords.money(int(rec["owed"]))}), "enabled": awake and have > 0,
+			"hint": ValleyHorseKeep.word("settle_hint", {"n": int(rec["owed"]) / maxi(1, ValleyHorseKeep.num("stable_day_cp"))}) if awake else MountData.line("shut_hint")})
+	return out
+
+
+func _keep_pay(slot: int, cp: int) -> void:
+	var sess := _session()
+	sess.surfaces.credit_coin(slot, -cp)
+	if sess.purse != null:
+		sess.purse.reconcile(slot)
+	var deeds: Variant = sess.get(&"deeds")
+	if deeds != null and (deeds as Object).has_method(&"reconcile_purse"):
+		(deeds as Object).call(&"reconcile_purse", slot)
+
+
+func shoe_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
+	var row: Array = _keep_rows(slot, horse_id, master_awake()).filter(func(r: Dictionary) -> bool: return String(r["id"]) == "shoe")
+	if not owns_horse(slot) or row.is_empty() or not bool((row[0] as Dictionary)["enabled"]):
+		return {"ok": false, "error": "not_now", "line": String((row[0] as Dictionary)["hint"]) if not row.is_empty() else ""}
+	_keep_pay(slot, ValleyHorseKeep.num("shoes_cp"))
+	keep_of(slot, horse_id)["shoes"] = ValleyHorseKeep.num("shoes_m")
+	return {"ok": true, "error": "", "paid": ValleyHorseKeep.num("shoes_cp"), "line": ValleyHorseKeep.word("shod")}
+
+
+## Pays what the purse can of Maud's slate.
+func settle_slate(slot: int, horse_id: String = "bramble") -> Dictionary:
+	var rec := keep_of(slot, horse_id)
+	var sess := _session()
+	var cp := mini(int(rec["owed"]), sess.surfaces.coin_of(slot)) if sess != null and sess.surfaces != null else 0
+	if cp <= 0:
+		return {"ok": false, "error": "nothing", "line": ""}
+	_keep_pay(slot, cp)
+	rec["owed"] = int(rec["owed"]) - cp
+	var left := int(rec["owed"])
+	return {"ok": true, "error": "", "paid": cp, "line": ValleyHorseKeep.word("settled", {"price": VoiceWords.money(cp)}) if left == 0
+		else ValleyHorseKeep.word("settled_part", {"price": VoiceWords.money(cp), "left": VoiceWords.money(left)})}
+
+
 # ------------------------------------------------------------------ saving
 
 ## The slot's horses as ValleyMountSave records (positions coarse: whole centimetres, on the ground under them).
@@ -1364,6 +1587,7 @@ func capture_slot(slot: int) -> Dictionary:
 		var gy := terrain.ground_y(float(xc) / 100.0, float(zc) / 100.0)
 		var rec := ValleyMountSave.make_horse(String(hid), st, Vector3(float(xc) / 100.0, gy, float(zc) / 100.0), hb.heading, hb.stamina)
 		rec["how"] = String(mine[hid])
+		rec["keep"] = keep_of(slot, String(hid)).duplicate()
 		horses.append(rec)
 	return ValleyMountSave.make_slot(horses)
 
@@ -1375,6 +1599,8 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 		riding.erase(slot)
 		_restore_camera(slot)
 	owned.erase(slot)
+	for hid0: String in MountData.horse_ids():
+		_keep.erase("%d:%s" % [slot, hid0])
 	for hb_v: Variant in _ensure_bodies(slot).values():
 		var hb0 := hb_v as HorseBody
 		hb0.owner_slot = -1
@@ -1392,6 +1618,8 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 		(owned[slot] as Dictionary)[hid] = String(h.get("how", "bought"))
 		var hb := body(slot, hid)
 		hb.owner_slot = slot
+		if h.get("keep") is Dictionary:         # a save from before her keep: she starts fed and shod today
+			_keep["%d:%s" % [slot, hid]] = ValleyHorseKeep.read(h["keep"])
 		hb.stamina = ValleyMountSave.horse_stamina(h)
 		hb.blown = hb.stamina < MountData.rf("blown_until", 35.0) and hb.stamina <= 0.0
 		match String(h["state"]):

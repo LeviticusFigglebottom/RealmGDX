@@ -6,7 +6,8 @@ extends RefCounted
 ##   shared (section 255): {schema_version, day, stock {fishing, quarry, hunt}, glut {good: bp}, base_bp {good: bp}}
 ##   per slot:             {schema_version, rent_until, hens, goats, fed_day, eggs, milk, caught, dug, hunted,
 ##                          harvested, sold {good: qty}, and once a neighbour has asked for something (ValleyOrders):
-##                          order {id, good, qty, until, pay, taken}, order_next, order_last, orders_done, thanks {id, day}}
+##                          order {id, good, qty, until, pay, taken}, order_next, order_last, orders_done, thanks {id, day}, and once
+##                          he has hired somebody hands {...} (ValleyHands)}
 ## Cloud W, one inventory: the tools (rod, pick, bow) are things in the ItemLedger and the creel is its Meat & Fish
 ## stacks with a fresh_tick, saved with the ledger (LDGR). A save from before carries `tools {rod, pick, bow}` here
 ## and the fish in FarmingFishingSim's `fish_creel`; ValleyLand moves them into the ledger once, on load (`tools`
@@ -19,7 +20,7 @@ extends RefCounted
 const SCHEMA_VERSION := 1
 const SLOT_INTS := ["rent_until", "hens", "goats", "fed_day", "eggs", "milk", "caught", "dug", "hunted", "harvested"]
 const TOOLS := ["rod", "pick", "bow"]
-const STOCKS := ["fishing", "quarry", "hunt"]
+const STOCKS := ["fishing", "pond", "quarry", "hunt"]
 
 
 class Adapter extends RefCounted:
@@ -120,9 +121,12 @@ static func make_slot(rec: Dictionary) -> Dictionary:
 	if not tools.is_empty():
 		out["tools"] = tools    # only an old save's tools not yet in the ledger
 	out["sold"] = _int_map(rec.get("sold", {}))
-	ValleyOrders.put(out, rec)
+	if int(rec.get("best_g", 0)) > 0:
+		out["best_g"] = int(rec["best_g"])     # the biggest fish, in grams
 	if int(rec.get("scraps", 0)) > 0:
 		out["scraps"] = int(rec["scraps"])     # dressed meat that does not fill a measure yet
+	ValleyOrders.put(out, rec)
+	ValleyHands.put(out, rec)
 	return out
 
 
@@ -137,8 +141,10 @@ static func read_slot(d: Dictionary) -> Dictionary:
 	if not tools.is_empty():
 		out["tools"] = tools    # an old save's tools: ValleyLand._migrate_old_tools makes them things in the pack
 	out["sold"] = _int_map(d.get("sold", {}))
-	ValleyOrders.take(out, d)
+	out["best_g"] = int(d.get("best_g", 0))
 	out["scraps"] = int(d.get("scraps", 0))
+	ValleyOrders.take(out, d)
+	ValleyHands.take(out, d)
 	return out
 
 
@@ -170,8 +176,8 @@ static func _put_towns(out: Dictionary, sh: Dictionary) -> void:
 
 static func read_shared(d: Dictionary) -> Dictionary:
 	var stock := {}
-	for k: String in STOCKS:
-		stock[k] = int((d.get("stock", {}) as Dictionary).get(k, 0))
+	for k: String in STOCKS:                  # a water the save does not know yet is full
+		stock[k] = int((d.get("stock", {}) as Dictionary).get(k, ValleyLand.cfg(k).get("stock_max", 0)))
 	var out := {"day": int(d.get("day", 0)), "stock": stock, "glut": _int_map(d.get("glut", {})), "base_bp": _int_map(d.get("base_bp", {}))}
 	if d.get("glut_away") is Dictionary:
 		_put_towns(out, d)
@@ -183,7 +189,7 @@ static func read_shared(d: Dictionary) -> Dictionary:
 static func validate_slot(d: Dictionary) -> String:
 	if int(d.get("schema_version", -1)) != SCHEMA_VERSION:
 		return "unsupported schema_version"
-	for k: String in SLOT_INTS + ["scraps"]:
+	for k: String in SLOT_INTS + ["best_g", "scraps"]:
 		if d.has(k) and not _whole(d[k]):
 			return "%s must be a whole number" % k
 	for m: String in ["tools", "sold"]:
@@ -193,7 +199,8 @@ static func validate_slot(d: Dictionary) -> String:
 			for v: Variant in (d[m] as Dictionary).values():
 				if not _whole(v):
 					return "%s holds a value that is not a whole number" % m
-	return ValleyOrders.validate(d)
+	var bad := ValleyOrders.validate(d)
+	return bad if bad != "" else ValleyHands.validate(d)
 
 
 static func validate_shared(d: Dictionary) -> String:

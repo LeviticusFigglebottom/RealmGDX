@@ -40,7 +40,12 @@ fishing jetty, (-55.0, 0.0, 28.4). Osric Wade trades 06:00-20:00.
 
 **Swimming rules** (`ValleyWater._tick_swim`, valley_water.gd:675): swimming costs stamina (3/s stroking, 0.6/s treading);
 at no stamina the toast says to make for the bank. Under water with breath below 35: `Your lungs burn. Swim up!`. At no
-breath the swimmer is forced to the surface gasping and loses 8 health, never below 1 (`_gasp`, :702): nobody drowns.
+breath the swimmer chokes: 14 health a second until his head is up (`_choke`). At none left the water has beaten him, a defeat
+like any other (lead, 2026-12-23): down, not dead (dead only in a permadeath journey), and `rescue` says what came of it. By the millpond
+Osric Wade has him out with a boathook, three hours pass, he wakes by Wade's post with three tenths of his health and pays 12 coppers
+and a twentieth of his purse, 60 at most; elsewhere somebody on the bank does it and he wakes in the town; an empty purse pays
+nothing. A full breath lasts about six seconds under water (SwimController), the choking about seven more. For the motion lane: he
+lies on the surface as `RigActor._down` leaves him; the floating body is yours.
 
 **Harrow's Stable, tack and gear** (data/ai/mount_gear.json, `MountGear`, `ValleySaddle`): once a horse is owned the
 stable card gains **Tack and gear**: war saddle (60), curb bridle (25), quilted caparison (40), mail barding (110); each
