@@ -32,6 +32,7 @@ const BUILDS := {
 	"sword": {"side": "fighter", "path": "warrior", "main": "blade", "weapon": ["arming_sword", "steel", "heater_shield"], "buys": FIGHTER_BUYS},
 	"axe": {"side": "fighter", "path": "warrior", "main": "heavy", "weapon": ["great_dane_axe", "steel", ""], "buys": FIGHTER_BUYS},
 	"spear": {"side": "fighter", "path": "warrior", "main": "polearm", "weapon": ["ash_spear", "steel", ""], "buys": FIGHTER_BUYS},
+	"mace": {"side": "fighter", "path": "warrior", "main": "heavy", "weapon": ["flanged_mace", "steel", "heater_shield"], "buys": FIGHTER_BUYS},
 	"dagger": {"side": "fighter", "path": "warrior", "main": "short", "weapon": ["rondel_dagger", "steel", ""], "buys": FIGHTER_BUYS},
 	"flame": {"side": "caster", "path": "mage", "main": "elements", "buys": [["forms", "cone"], ["write", "heat", "cone"], ["forms", "rune"], ["write", "heat", "rune"], ["forms", "wave"], ["write", "heat", "wave"]],
 		"spells": [["heat", "rune", "far 5", "none_laid"], ["heat", "cone", "near 3.6", "crowd 2"], ["heat", "wave", "crowd 2", "far 3"], ["heat", "bolt"]]},
@@ -55,7 +56,7 @@ const LIVE_DAY_H := 1.2
 const LIVE_CASTS_RAW := 240.0
 var live_caps := false
 
-const FIGHTERS: Array[String] = ["sword", "axe", "spear", "dagger"]
+const FIGHTERS: Array[String] = ["sword", "axe", "spear", "mace"]      # (the dagger's own trick, the stab in the back, is not in the bot)
 const CASTERS: Array[String] = ["flame", "frost", "storm", "tide", "stone", "rot", "sanctity"]
 
 ## Who stands against him. road: fighter_kits rows (surfacing/wild_encounters.json), in the road's own order.
@@ -139,6 +140,8 @@ var purse := {"earned": 0, "spent": 0, "lessons_min": 0, "bought": []}
 
 var cost: Array[int] = [0, 0, 0, 0, 0]         # microseconds: the bot, the hero's body, the fight, the spells; ticks
 
+var hear := false                              # tell every blow (a job's `hear=1`)
+
 signal _over
 
 
@@ -175,6 +178,8 @@ func setup(p_tree: SceneTree, fast := 100.0) -> String:
 	lv.combat_encounters = ce
 	ce.build_encounters(null, 1, false)
 	ce.combat_hit.connect(lv._on_combat_hit)
+	ce.combat_hit.connect(_heard)
+	ce.enemy_attack_resolved.connect(_felt)
 	ce.parry_triggered.connect(lv._on_parry_triggered)
 	ce.enemy_attack_resolved.connect(lv._on_enemy_attack_resolved)
 	for f: Dictionary in ce._fighters + ce._dummies:
@@ -250,7 +255,20 @@ func _hall() -> DungeonBestiary:
 	b.setup({"volume": vol, "origin": Vector3i.ZERO, "entrance_pos": Vector3i(8, 2, 8),
 		"rooms": {&"hall": {"lo": Vector3i.ZERO, "hi": Vector3i(HALL - 1, 40, HALL - 1), "floor_y": 2, "kind": "hero_room"}}},
 		reach, 4001, AT, Vector3(-HALL * 0.5, -2.0, -HALL * 0.5), false, [{"species": "skeleton", "count": [3, 3], "where": "hero_room", "matter": ""}])
+	b.combat_hit.connect(_heard)
+	b.enemy_attack_resolved.connect(_felt)
 	return b
+
+
+func _heard(h: Dictionary) -> void:
+	if hear:
+		print("  %5.2f he strikes %s with %s for %.1f of %.1f, %.0f left%s%s%s" % [_t, h.get("target_id"), h.get("source"), h.get("damage"), h.get("raw_damage", 0.0), h.get("hp"),
+			" head" if bool(h.get("is_headshot", false)) else "", " blocked" if bool(h.get("blocked", false)) else "", " REELS" if bool(h.get("staggered", false)) else ""])
+
+
+func _felt(e: Dictionary) -> void:
+	if hear:
+		print("  %5.2f %s at him: %s, %.1f; %.0f left" % [_t, e.get("attacker_id"), e.get("result"), e.get("hp_lost", e.get("damage_applied", 0.0)), hero.hp])
 
 
 # ------------------------------------------------------------------------------------------------ an hour of a life

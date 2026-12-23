@@ -47,7 +47,7 @@
  "flourishes": ["focused", "wide", "lingering", "quiet"],
  "will": {
   "doc": "What a spell asks of his Will in the walked valley: the shape's price x the school's x its flourishes' (modifiers.json cost_mult). A foe's bolt is 10 to 12 of his 32, a fan 8. A shape without a price costs what the composer reckons by the matter it moves.",
-  "forms": {"touch": 6, "bolt": 10, "cone": 13, "wave": 14, "rune": 10, "ward": 14, "aura": 14},
+  "forms": {"touch": 6, "bolt": 12, "cone": 15, "wave": 15, "rune": 12, "ward": 14, "aura": 14},
   "schools": {"heat": 1.0, "cold": 0.8, "charge": 1.1, "water": 0.5, "earth": 1.1, "rot": 0.9, "sanctity": 1.6}
  },
  "skill_of": {"heat": "elements", "cold": "elements", "charge": "elements", "water": "mysteries", "earth": "mysteries", "rot": "mysteries", "sanctity": "mysteries"},
@@ -101,21 +101,21 @@
   "turns": {"solid": ["earth", "cold"], "whole": 1.0, "counter": 0.9, "else": 0.6},
   "schools": {
    "heat": {"hurt": 1.0, "pierce": 0.3, "poise": 14.0, "dtype": ["heat"], "on_wet": 0.6},
-   "cold": {"hurt": 0.85, "pierce": 0.3, "poise": 10.0, "dtype": ["cold"]},
+   "cold": {"hurt": 0.95, "pierce": 0.3, "poise": 10.0, "dtype": ["cold"]},
    "charge": {"hurt": 0.95, "pierce": 0.6, "poise": 12.0, "dtype": ["charge", "shock"], "on_wet": 1.35, "leap_m": 4.0, "leap_wet_m": 8.0, "leap_hurt": 0.6},
    "water": {"hurt": 0.25, "pierce": 0.1, "poise": 10.0, "dtype": ["water"], "shove_m": 1.6},
    "earth": {"hurt": 0.9, "pierce": 0.1, "poise": 60.0, "dtype": ["earth", "crush"], "breaks_guard": true},
-   "rot": {"hurt": 0.55, "pierce": 0.5, "poise": 6.0, "dtype": ["rot"], "bite_hp": 6.0},
+   "rot": {"hurt": 0.75, "pierce": 0.5, "poise": 6.0, "dtype": ["rot"], "bite_hp": 6.0},
    "sanctity": {"hurt": 0.3, "pierce": 0.3, "poise": 8.0, "dtype": ["sanctity"], "dead_from": 1.8, "hurt_dead": 0.8, "bones_m": 1.2,
-    "mend": {"touch": 22.0, "aura": 5.0, "ward": 3.0}, "hush_s": 12.0}
+    "mend": {"touch": 16.0, "aura": 5.0, "ward": 2.0}, "hush_s": 12.0}
   },
   "statuses": {
-   "burning": {"s": 5.0, "every_s": 0.5, "raw": 3.0, "pierce": 0.7},
+   "burning": {"s": 5.0, "every_s": 0.5, "raw": 2.0, "pierce": 0.7},
    "chilled": {"s": 6.0, "pace": 0.5},
    "frozen": {"s": 1.6, "again_s": 9.0},
    "wet": {"s": 12.0},
    "off_balance": {"s": 5.0, "poise_left": 0.4},
-   "rotted": {"s": 180.0, "bare": 0.2, "bare_max": 0.6, "taken": 1.25, "deal": 0.7, "calm_s": 10.0},
+   "rotted": {"s": 180.0, "bare": 0.2, "bare_max": 0.6, "taken": 1.25, "deal": 0.55, "calm_s": 10.0},
    "awed": {"s": 3.0, "hold_s": 1.2, "shove_m": 1.1, "pace": 0.4}
   }
  }

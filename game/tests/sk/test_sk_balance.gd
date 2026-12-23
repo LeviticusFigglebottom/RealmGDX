@@ -65,6 +65,7 @@ func _sweep() -> void:
 		for i in parts.size() - 1:
 			d = d[parts[i]]
 		d[parts[-1]] = str_to_var(kv.get_slice(":", 1))
+	rig.hear = opt.has("hear")
 	rig.live_caps = opt.get("practice", "") == "live"
 	var out := FileAccess.open(opt.out, FileAccess.WRITE) if opt.has("out") else null
 	for h: String in _list("hours", ["0", "1", "3", "6", "10"]):
