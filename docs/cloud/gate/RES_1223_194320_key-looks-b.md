@@ -1,6 +1,6 @@
-# Result 1223_194320_key-looks-b (part, 6 to come, by GT6)
+# Result 1223_194320_key-looks-b (part, 5 to come, by GT6)
 - branch: claude/prod-key-looks @ b86fa50b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **17 pass, 3 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 28
+- **17 pass, 4 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 30
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
@@ -24,6 +24,7 @@
 | test_every_script_loads | b86fa50b | pass | 150 | 2.3 | 0 |
 | test_m_deeds_live | b86fa50b | **FAIL** rc=1 | 108 | 3.4 | 0 |
 | test_pad_pages | b86fa50b | pass | 106 | 3.3 | 0 |
+| test_valley_deeds_live | b86fa50b | **FAIL** rc=1 | 90 | 3.3 | 0 |
 
 **test_valley_mounts** @ b86fa50b (rc=1, 221 s)
 ```
@@ -41,4 +42,10 @@ FAIL ZA3 on the Flagon's step the words are the door's own  [6 of 45 other: ["0.
 CHECK FAIL WORLDLINE (F8): the arson with the price before, after and today Nothing you have done has reached beyond its moment yet. The valley's story is still its own.
 CHECK FAIL WORLDLINE (F8): the arson links to the shortage and the map's badges 
 TEST m_deeds_live FAIL (28 checks, 2 failed)
+```
+
+**test_valley_deeds_live** @ b86fa50b (rc=1, 90 s)
+```
+CHECK FAIL the card closes on the deed 
+TEST valley_deeds_live FAIL (18 checks, 1 failed)
 ```
