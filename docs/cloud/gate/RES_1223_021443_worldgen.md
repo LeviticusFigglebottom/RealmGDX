@@ -1,1 +1,2 @@
-# Result 1223_021443_worldgen (taken by GT3; after 035112, it needs the box to itself)
+# Result 1223_021443_worldgen
+Superseded by 1223_053021_worldgen before it began (GT3).
