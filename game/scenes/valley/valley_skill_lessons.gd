@@ -23,6 +23,8 @@ const SUB_NAME := "skill_lessons"
 const SCHEMA_VERSION := 1
 const TICKS_PER_DAY := 1440
 const LESSON_MINUTES := 60
+## Unlearning an edge with him is the whole of the day's lesson: a day of drill (S12: it took his price and no time).
+const UNPICK_MINUTES := 8 * 60
 const LESSON_MAX_LEVEL := 30
 ## AUDIT_1 round 2 (R7): 20 + 4 a level asked 120 of a level-25 fighter with 130 in his purse; half that now (60 at
 ## level 25, 68 at 29): a lesson is a day's two shifts and some, not the whole purse.
