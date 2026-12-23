@@ -12,8 +12,8 @@ extends SceneTree
 ##   LC4  most cards were reached, and the run kept within its limit
 ## What counts as a refusal: the system's own last_result says {ok: false}, or the words given (the card's notice, a toast)
 ## are a refusal's (NO_WORDS). Presses that changed nothing and refused nothing (an answer, a setting) are printed, not
-## judged. After a press that took half an hour or more, or money, the journey is loaded again (F9), so that every choice is
-## tried in the same afternoon with the same purse.
+## judged. Money is given back after each press, and once an hour and a half has gone by the journey is loaded again (F9), so
+## that every choice is tried in the same afternoon with the same purse.
 ## Not covered: talk (its answers are talk's own), the hub's pages (test_press_every_button), what leads out of the valley
 ## (AWAY), and choices that show only in a state this afternoon does not have.
 ## Run: godot --headless --path game --script res://tests/townlife/test_lit_choices_hold.gd [-- only=<part of a point's id>]
@@ -21,9 +21,14 @@ extends SceneTree
 const QP := preload("res://tests/qa/qa_play_common.gd")
 const MAX_SECONDS := 1500.0
 const MAX_DEPTH := 3
+const SAME_AFTERNOON_MIN := 90
 
 ## Choices that lead out of the valley or end the afternoon for good: not pressed.
 const AWAY: Array[String] = ["travel", "trip", "depart", "descend", "march", "ferry", "ride_to", "council:way_in", "enter"]
+## Points that are no card in the valley: another scene (the Flagon's room), a room's threshold.
+const NO_CARD: Array[String] = ["door:", "home_out:", "home_look:"]
+## Points whose card's title is a person's name: the same card with another face, its choices pressed once.
+const PEOPLE: Array[String] = ["comp:", "deeds:stall:", "caravan:", "roadlife:"]
 ## {point|title part, choice id part, why}: a spoken refusal that is meant.
 const SPOKEN: Array[Dictionary] = [
 	{"id": "lesson_", "why": "the drill-master's own words (\"Your arms are lead\", the price) are the better play: QA kept them as the measure"},
@@ -45,6 +50,8 @@ var others: Array[String] = []
 var loads := 0
 var t_begin := 0
 var only := ""
+var purse0 := 0
+var minute0 := 0
 
 
 func _initialize() -> void:
@@ -108,7 +115,9 @@ static func _same(a: Dictionary, b: Dictionary) -> bool:
 ## Every {ok, ...} a system of the valley keeps of its last act, by who keeps it.
 func _results() -> Dictionary:
 	var out := {}
-	var who: Array = v.get_children()
+	var who: Array = []
+	for n: Node in v.get_children():
+		who.append(n)
 	who.append_array((ValleyLife.of(v).get(&"_providers") as Dictionary).values())
 	for o: Object in who:
 		var r: Variant = o.get(&"last_result")
@@ -135,6 +144,8 @@ func _look() -> Dictionary:
 
 ## Presses `id` on the open card. {hit, refusal, said, after}.
 func _press(id: String) -> Dictionary:
+	if OS.get_environment("LIT_TRACE") != "":
+		print("  > %s of %s" % [id, _page()])
 	p.new_toasts()
 	var before := _look()
 	var note0 := str(_spec().get("notice", {}))
@@ -192,7 +203,7 @@ func _point(pt: Dictionary) -> void:
 		var path: Array = todo.pop_front()
 		if not await _go(pt, path):
 			if path.is_empty():
-				others.append("%s (%s)" % [pt["id"], p.modal_state() if p.modal_state() != "" else "nobody there"])
+				others.append("%s (%s)" % [pt["id"], p.modal_state() if p.modal_state() != "" else "there now: '%s' at %s" % [v.interact_prompt(), p.clock()]])
 			continue
 		var page := _page()
 		if seen.has(page):
@@ -204,7 +215,7 @@ func _point(pt: Dictionary) -> void:
 		var ids: Array = (spec.get("choices", []) as Array).filter(func(c: Dictionary) -> bool: return bool(c.get("enabled", true))).map(func(c: Dictionary) -> String: return String(c["id"]))
 		var fresh := true
 		for id: String in ids:
-			var key := _bare("%s|%s|%s" % [String(pt["id"]).get_slice(":", 0), title if not String(pt["id"]).begins_with("comp:") else "", id])
+			var key := _bare("%s|%s|%s" % [String(pt["id"]).get_slice(":", 0), title if not PEOPLE.any(func(n: String) -> bool: return String(pt["id"]).begins_with(n)) else "", id])
 			if pressed.has(key) or _away(id) or _late():
 				continue
 			pressed[key] = true
@@ -237,9 +248,9 @@ func _point(pt: Dictionary) -> void:
 			if not v.is_inside_tree() or p.launcher.active_world != v:
 				print("  LEFT THE VALLEY by %s" % where)
 				return
-			var a: Dictionary = r["before"]["state"]
-			var z: Dictionary = r["after"]["state"]
-			if absi(int(z["t"]) - int(a["t"])) >= 30 or int(z["purse"]) != int(a["purse"]):
+			if p.purse() != purse0:      # HARNESS: every choice is tried with the same purse
+				ValleyRankVerbs.of(v.session).settle(slot, purse0 - p.purse())
+			if absi(ValleyOrientation.visible_minute(v) - minute0) > SAME_AFTERNOON_MIN:
 				await _load()
 
 
@@ -255,6 +266,8 @@ func _run() -> void:
 		return
 	slot = v.local_slot
 	await p.frames(60)
+	purse0 = p.purse()
+	minute0 = ValleyOrientation.visible_minute(v)
 	await p.press(&"quick_save")
 	await p.frames(20)
 	await p.survey("arrival")
@@ -264,7 +277,7 @@ func _run() -> void:
 	var ids: Array = p.points.keys()
 	ids.sort()
 	for id: String in ids:
-		if (only != "" and not id.contains(only)) or _late():
+		if (only != "" and not id.contains(only)) or _late() or NO_CARD.any(func(n: String) -> bool: return id.begins_with(n)):
 			continue
 		var c0 := pressed.size()
 		var t0 := Time.get_ticks_msec()
