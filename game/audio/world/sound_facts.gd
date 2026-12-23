@@ -41,6 +41,7 @@ var in_fight := false
 var danger := 0.0                     # 0..1 what hunts near him, fight or no fight
 var siege := false
 var hearth := false                   # a fire near him
+var talking := false                  # a talk is open: its words come first
 var paused := false
 
 var _dirs: Array[Vector3] = []
@@ -81,6 +82,8 @@ func read(lv: Node, dt: float) -> void:
 	_was = pos
 	paused = lv.is_inside_tree() and lv.get_tree().paused
 	in_water = bool(actor.get(&"in_water"))
+	var hud: Variant = lv.get(&"hud_orchestrator")
+	talking = hud is Object and is_instance_valid(hud) and bool((hud as Object).call(&"is_dialogue_open"))
 	var below := bool(lv.get(&"_in_dungeon"))
 	_read_time_and_sky(lv, below)
 	for k in 3:

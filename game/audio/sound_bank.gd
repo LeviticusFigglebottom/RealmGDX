@@ -102,6 +102,10 @@ var _active_listener_slot: int = 0
 
 var _pool_3d: Array[AudioStreamPlayer3D] = []
 var _pool_3d_next: int = 0
+var _pool_3d_cues: Array[StringName] = []
+## The mix desk's say (game/audio/world/mix_desk.gd): (pool, cues, cue, bus, at, volume_db, reach) -> the player's index, or
+## -1: not begun. Without it the first free player, else the oldest.
+var voice_fn := Callable()
 var _pool_ui: Array[AudioStreamPlayer] = []
 var _pool_ui_next: int = 0
 var _voice_player: AudioStreamPlayer = null
@@ -798,6 +802,7 @@ func _ensure_players() -> void:
 			p3.max_distance = 24.0
 			add_child(p3)
 			_pool_3d.append(p3)
+			_pool_3d_cues.append(&"")
 	if _pool_ui.is_empty():
 		for i in maxi(1, pool_ui_size):
 			var p2 := AudioStreamPlayer.new()
@@ -937,7 +942,12 @@ func play_3d(
 			"caption_emitted": false,
 			"stream": stream,
 		}
-	var p_idx := _acquire_3d_player()
+	var p_idx := _acquire_3d_player() if not voice_fn.is_valid() else int(voice_fn.call(_pool_3d, _pool_3d_cues, cue, safe_bus, pos, volume_db, max_distance))
+	if p_idx < 0:                                       # not begun; its words are still shown to who reads them
+		var said := caption_text.strip_edges() != "" and emit_caption(slot, info["resolved_name"], caption_text, safe_bus, "", safe_bus == BUS_VOICE)
+		return {"ok": stream != null, "mode": &"3d", "cue": cue, "resolved_name": info["resolved_name"], "source": info["source"], "path": info["path"], "bus": safe_bus,
+			"pos": pos, "slot": slot, "slot_seq": sseq, "player_index": -1, "playing": false, "refused": true, "caption_emitted": said, "stream": stream}
+	_pool_3d_cues[p_idx] = cue
 	var p := _pool_3d[p_idx]
 	p.stop()
 	p.stream = stream
@@ -947,6 +957,8 @@ func play_3d(
 	p.max_distance = maxf(1.0, max_distance if is_finite(max_distance) else 24.0)
 	if p.is_inside_tree():
 		p.global_position = pos
+		if voice_fn.is_valid():
+			voice_fn.get_object().call(&"reach_ear", p)
 		p.play()
 	else:
 		p.position = pos

@@ -1,0 +1,27 @@
+{
+  "_doc": "The mix desk (game/audio/world/mix_desk.gd): who gives way to whom. A state that holds asks each bus for an offset in dB; of several states the deepest offset wins, they do not add up. `in_s` and `out_s` are the times to go there and to come back. Order of importance: speech, danger, what the player did, the world, music.",
+  "states": {
+    "speech": {"offsets_db": {"Music": -8.0, "Ambience": -5.0, "SFX": -3.0}, "in_s": 0.18, "out_s": 1.2, "hold_s": 0.5},
+    "danger": {"offsets_db": {"Ambience": -4.0}, "in_s": 0.4, "out_s": 6.0, "hold_s": 2.0},
+    "alarm": {"offsets_db": {"Music": -12.0, "Ambience": -3.0}, "in_s": 0.25, "out_s": 4.0, "hold_s": 0.0},
+    "paused": {"offsets_db": {"Ambience": -8.0, "SFX": -12.0, "Music": -4.0}, "in_s": 0.25, "out_s": 0.5, "hold_s": 0.0},
+    "under_water": {"offsets_db": {"Music": -6.0, "Ambience": -10.0}, "in_s": 0.1, "out_s": 0.3, "hold_s": 0.0}
+  },
+  "speech_floor_db": -42.0,
+  "limiter": {"ceiling_db": -1.0, "release_s": 0.12},
+  "voices": {
+    "audible_max": 24,
+    "same_cue_max": 4,
+    "silent_below_db": -52.0,
+    "bus_weight_db": {"Voice": 30.0, "SFX": 6.0, "Ambience": 0.0, "Music": 30.0},
+    "cue_weight_db": {"hit_": 9.0, "pe_hit": 9.0, "combat_": 9.0, "clang_": 9.0, "wpn_": 5.0, "actor_": 8.0, "spell_": 7.0, "pe_bell": 12.0, "pe_horn": 12.0, "step_": -4.0, "pe_step": -4.0, "bird_": -8.0, "pl_": -6.0, "moth_": -12.0}
+  },
+  "walls": {"behind_db": -6.0, "behind_cutoff_hz": 900.0, "open_cutoff_hz": 5000.0, "from_m": 2.5, "rays_a_frame": 3},
+  "levels_lufs": {
+    "_doc": "The plan each made file is held to (tools/audio_synth/level_audit.py), before the volume the game plays it at: [lowest, highest] loudness, highest true peak.",
+    "music": [-23.0, -19.0, -1.5],
+    "amb": [-36.0, -22.0, -3.0],
+    "loop": [-34.0, -18.0, -2.0],
+    "sfx": [-42.0, -9.0, -0.5]
+  }
+}
