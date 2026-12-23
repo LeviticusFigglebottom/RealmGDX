@@ -645,13 +645,18 @@ func _populate_world_anchors_and_structures() -> void:
 
 ## Authoritative walkable ground elevation at (x, z) across the 512 m x 512 m valley (including bridge deck!).
 func ground_y_at(x: float, z: float) -> float:
-	if ice != null and ice.top_at(x, z) > -INF:
-		return ice.top_at(x, z)
 	if is_instance_valid(region) and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)):
 		return region.ground_y(x, z)
 	if is_instance_valid(landscape):
 		return landscape.ground_y_at(x, z)
 	return float(GROUND_Y + 1) * S
+
+
+## Cloud SK magic: what bears a body at (x, z): the ice a spell laid on the water, else the ground. For whoever walks
+## without physics. Main thread only (ground_y_at is asked by workers, and they want the ground).
+func stand_y_at(x: float, z: float) -> float:
+	var top: float = ice.top_at(x, z) if is_instance_valid(ice) else -INF
+	return top if top > -INF else ground_y_at(x, z)
 
 
 # B1 callers (docs/slice/b1/CALLERS.md): the voxel ground's answers by world position, right on any page. Inside

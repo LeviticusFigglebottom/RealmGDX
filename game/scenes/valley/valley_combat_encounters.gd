@@ -270,7 +270,7 @@ func _init_shared_resources() -> void:
 
 func _ground_y(x: float, z: float, fallback_y: float = 0.0) -> float:
 	if _world != null and is_instance_valid(_world):
-		return _world.ground_y_at(x, z)
+		return _world.stand_y_at(x, z)
 	return fallback_y
 
 

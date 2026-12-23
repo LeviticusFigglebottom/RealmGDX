@@ -2,7 +2,7 @@ class_name RiverIce
 extends RefCounted
 ## Cloud SK magic (docs/cloud/sk/reach/magic_river.md): what cold does to the valley's open water, and heat to the ice.
 ## A patch is a set of square metres of the water's face, laid by one cast (SpellField tells it of each), that bears
-## whoever comes: ValleyWorld.ground_y_at, query_water_y ask `top_at`, so foes, townsfolk, beasts and horses stand on it
+## whoever comes: ValleyWorld.stand_y_at, query_water_y ask `top_at`, so foes, townsfolk, beasts and horses stand on it
 ## by the same question as on the ground, boats stop at it as at a bank, and the players' bodies have a floor of boxes.
 ## It goes by itself (longer in the cold), or at once where heat touches it: the whole patch, with whoever is on it.
 ##

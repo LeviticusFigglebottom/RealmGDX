@@ -3,7 +3,7 @@ extends SceneTree
 ## water, and of rot on the lock-up's bars, each at its consumer and without a valley: a made-up straight river 14 m wide
 ## (a ValleyWorld whose ground and water are two lines of code; its own ice questions are the real ones), the real
 ## SpellField, ValleyCombatEncounters, bridge and ValleyLaw. Lived from New Journey: test_sk_river, test_sk_bars.
-##   RK1  a Frost Dart freezes a tongue of the river, water only; the ice bears (ground, water and foes' depth agree)
+##   RK1  a Frost Dart freezes a tongue of the river, water only; the ice bears (stand_y_at, water and foes' depth agree)
 ##   RK2  the other shapes: touch, fan, line and mantle take their own ground; a dart that meets no water freezes nothing
 ##   RK3  bounded: the sixth patch takes the first one's place, no patch past max_cells
 ##   RK4  it stays open over a foe who swims there and round a boat, and does not lie on a bank or in a dungeon
@@ -32,8 +32,6 @@ class MadeWorld:
 	extends ValleyWorld
 
 	func ground_y_at(x: float, z: float) -> float:
-		if ice != null and ice.top_at(x, z) > -INF:
-			return super(x, z)
 		if x < 0.0 or x >= WIDE:
 			return 0.3
 		return -0.7 if x < 1.0 or x >= WIDE - 1.0 else -2.6
@@ -145,7 +143,7 @@ func _hunt(f: Dictionary, goal: Vector3, s: float, v := 4.0, seen := Callable())
 		if String(f.state) == "return":
 			pos = was + Vector3(-1, 0, 0) * v * 0.05
 		pos = fw.step(enc, f, was, pos, goal if String(f.state) != "return" else Vector3.INF, v, 0.05)
-		pos.y = fw.feet_y(pos, lv.world.ground_y_at(pos.x, pos.z))
+		pos.y = fw.feet_y(pos, lv.world.stand_y_at(pos.x, pos.z))
 		f.pos = pos
 		if String(f.state) == "staggered" and not bool(f.get("in_water", false)):
 			f.stagger_t = float(f.stagger_t) - 0.05
@@ -203,9 +201,9 @@ func _laid() -> void:
 	var cs := ice.cells()
 	var dry := cs.keys().filter(func(c: Vector2i) -> bool: return c.x < 0 or c.x >= int(WIDE))
 	var body: Variant = ice.patches[0].get("body") if not ice.patches.is_empty() else null
-	_gate("RK1", cs.size() >= 12 and cs.size() <= 24 and dry.is_empty() and w.ice == ice and w.ground_y_at(4.0, 0.5) > 0.0 and w.query_water_y(Vector3(4.0, 0.05, 0.5)) == -INF \
+	_gate("RK1", cs.size() >= 12 and cs.size() <= 24 and dry.is_empty() and w.ice == ice and w.stand_y_at(4.0, 0.5) > 0.0 and w.query_water_y(Vector3(4.0, 0.05, 0.5)) == -INF \
 		and w.query_water_y(Vector3(4.0, -1.5, 0.5)) == 0.0 and not enc.water().deep(4.0, 0.5) and enc.water().deep(9.0, 0.5) and body is StaticBody3D,
-		"a dart of frost lays a tongue of ice that bears", "%d m2, top %.2f, under it still water %s" % [cs.size(), w.ground_y_at(4.0, 0.5), w.query_water_y(Vector3(4.0, -1.5, 0.5))])
+		"a dart of frost lays a tongue of ice that bears", "%d m2, top %.2f, under it still water %s" % [cs.size(), w.stand_y_at(4.0, 0.5), w.query_water_y(Vector3(4.0, -1.5, 0.5))])
 
 
 func _shapes() -> void:
@@ -281,13 +279,13 @@ func _heat() -> void:
 	_dart(4.0)
 	_dart(10.5)
 	var two := ice.patches.size() == 2
-	var f := _foe(Vector3(4.5, lv.world.ground_y_at(4.5, 0.5), 0.5))
+	var f := _foe(Vector3(4.5, lv.world.stand_y_at(4.5, 0.5), 0.5))
 	var wind := hero.vitals.stamina
 	var log := _dart(4.0, "heat")
 	var st := field.statuses(String(f.id))
 	var left_other := ice.patches.size() == 1 and ice.top_at(10.5, 0.5) > -INF
 	var foe_fell := ice.fell.has(String(f.id))
-	hero.global_position = Vector3(10.5, lv.world.ground_y_at(10.5, 0.5), 0.5)
+	hero.global_position = Vector3(10.5, lv.world.stand_y_at(10.5, 0.5), 0.5)
 	hero.vitals.limp = 0.0
 	_cast("heat", "touch", hero.global_position + Vector3(0.3, 1.2, 0.0), hero.global_position + Vector3(1.4, 0.2, 0.0))
 	_gate("RK6", two and int(log.get("thawed", 0)) == 1 and left_other and foe_fell and st.has("wet") and st.has("chilled") and String(f.state) == "staggered" \
@@ -298,8 +296,8 @@ func _heat() -> void:
 func _hunted() -> void:
 	_clean()
 	var goal := Vector3(16.0, 0.3, 0.5)
-	var f := _foe(Vector3(-3.0, 0.3, 0.5))
-	_hunt(f, goal, 4.0)
+	var f := _foe(Vector3(-3.0, 0.3, 2.6))        # beside the line of the darts, or they would strike him
+	_hunt(f, goal + Vector3(0.0, 0.0, 2.1), 4.0)
 	var held: Vector3 = f.pos
 	var wet := bool(f.get("in_water", false))
 	for x: float in [3.0, 8.5, 12.5]:
