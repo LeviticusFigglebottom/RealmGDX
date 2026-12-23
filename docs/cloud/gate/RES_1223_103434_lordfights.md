@@ -1,13 +1,14 @@
-# Result 1223_103434_lordfights (part, 3 to come, 10:49 UTC, by GT3)
+# Result 1223_103434_lordfights (part, 2 to come, 10:53 UTC, by GT3)
 - branch: claude/prod-lord-probe @ 5e4a8599b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_lord_bodies 220 of 223 and one SCRIPT ERROR (it was green on 09573912): boss_rat_king has no `feint` clip**, so READ (breaks its habit once) and SHOW (every clip of a lord) are red and `test_lord_bodies.gd:122` in `_shows` reads a missing key. Third row, END: boss_house_founder leaves what one takes at (-0.89, -0.05, 0.63), 5 cm under the floor.
 
-0 pass, 1 not; SCRIPT ERROR 1; leaks at exit: none
+0 pass, 2 not; SCRIPT ERROR 1; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_lord_bodies | **red** | 8 | 0.5 | 3 |
+| test_lord_fights | **red** | 391 | 2.4 | 3 |
 
 test_lord_bodies:
 ```
@@ -15,4 +16,10 @@ test_lord_bodies:
   [FAIL] READ :: boss_rat_king: it breaks its habit once
   [FAIL] SHOW :: boss_rat_king: every clip of a lord - ["feint"]
 SCRIPT ERROR: Invalid access to property or key 'feint' on a base object of type 'Dictionary'.
+```
+
+test_lord_fights:
+```
+  [FAIL] bog_hag: LF4 his hall holds him -- 14.0 x 3.6 m; he 4.54 high, 2.84 to a side (size 1.00), low
+SUMMARY: 99/100 PASS, 1 FAIL
 ```
