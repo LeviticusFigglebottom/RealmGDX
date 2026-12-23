@@ -24,14 +24,18 @@ const PARTS := ["shape", "dwellers", "hazards", "puzzles", "boss", "moment", "ch
 
 static var _data: Dictionary = {}
 static var _data_id := ""
+static var _lock := Mutex.new()      # (plans are made on a worker too)
 
 
 static func data() -> Dictionary:
+	_lock.lock()
 	if _data.is_empty() or _data_id != ThemeData.active_id():
 		var v: Variant = ThemeData.load_json(THEME_SUB)
 		_data = v if v is Dictionary else {}
 		_data_id = ThemeData.active_id()
-	return _data
+	var out: Dictionary = _data
+	_lock.unlock()
+	return out
 
 
 ## The judge's row of `kind` ({} when the theme has none).
