@@ -75,6 +75,8 @@ var template_repeat_window_days: int = 30
 var max_dark_share: float = 0.55
 ## The situation kinds that may be spawned; empty: every core kind. The walked valley names those it has people for (PleaBook).
 var kinds_allowed: Array[String] = []
+## The one settlement quests are spawned at; 0: any of the valley's. The walked valley names the town the player can walk in.
+var spawn_only_at: int = 0
 var director_bypass: bool = false  # ONLY set true for Gate Q3 negative control!
 
 # Valley settlements & world stress
@@ -1770,6 +1772,8 @@ func _pick_settlement_for_spawn(setl_counts: Dictionary, day: int) -> int:
 	for sid in _sorted_settlement_ids():
 		var cur := int(setl_counts.get(sid, 0))
 		if not director_bypass and cur >= per_settlement_cap:
+			continue
+		if spawn_only_at != 0 and sid != spawn_only_at:
 			continue
 		var w := 1.0 / (1.0 + float(cur) * 1.4)
 		if sid in focus_union:

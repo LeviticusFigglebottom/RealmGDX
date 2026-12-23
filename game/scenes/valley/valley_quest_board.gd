@@ -49,6 +49,7 @@ func ensure_density() -> Object:
 	density.sync_valley_from_chronicle(session.chronicle, 5, home)
 	if not PleaBook.planted_nobody:
 		density.kinds_allowed = PleaBook.thought_up()
+		density.spawn_only_at = home
 		density.try_spawn_situation("", home)      # somebody at home wants something on the first evening too
 	if session.get(&"notice_feed") != null:
 		density.attach_notice_feed(session.notice_feed)

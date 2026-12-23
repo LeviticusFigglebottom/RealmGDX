@@ -39,8 +39,10 @@ func _run(kind: String, variant := "", sd := 11, n := 7) -> Dictionary:
 func _initialize() -> void:
 	for th: String in ["fantasy", "prehistoric"]:
 		ThemeData.set_active(th)
+		DataPacks.set_active_theme(th)
 		_theme(th)
 	ThemeData.set_active("fantasy")
+	DataPacks.set_active_theme("fantasy")
 	_rules()
 	print("PLEA BOOK: %d/%d passed" % [_checks - _failed, _checks])
 	quit(_failed)
@@ -53,6 +55,7 @@ func _theme(th: String) -> void:
 	bad["kinds"]["debt"]["ends"]["paid"].erase("after")
 	_ok("PB1", errs.is_empty() and not PleaBook.validate(bad, StoryEngine.anchors()).is_empty(), th + ": the data is sound, and a planted fault is seen", errs)
 	var faults: Array = []
+	var all: Array = []
 	var n := 0
 	for k: String in d["kinds"]:
 		for vr: String in (d["kinds"][k] as Dictionary).get("variants", [""]):
@@ -92,10 +95,16 @@ func _theme(th: String) -> void:
 						faults.append("%s/%s %s: nothing a week later" % [k, vr, e])
 					for aw: Dictionary in a.get("ways", []):
 						words.append_array([PleaBook.fill(c, aw["label"]), PleaBook.fill(c, aw["hint"]), PleaBook.fill(c, aw["text"])])
+			all.append_array(words)
 			for w: String in words:
 				n += 1
 				if w.contains("{") or w.contains("}") or w.length() > 330:
 					faults.append("%s/%s: %s" % [k, vr, w])
+	if th != "fantasy":                      # its own words: nobody there has a loom, a mill, a wagon or a reeve
+		for w: String in ["loom", " mill ", "wagon", "copper", "reeve", "ledger", "smith", "axle", "sheep", "pedlar", "watch,", "chest", "calf", "geese", "Item"]:
+			for t: String in all:
+				if t.contains(w):
+					faults.append("%s: '%s' in %s" % [th, w, t])
 	_ok("PB2", faults.is_empty() and n > 200, "%s: %d sentences whole" % [th, n], faults)
 
 
@@ -121,7 +130,7 @@ func _rules() -> void:
 	var due := PleaBook.after(r, 17)
 	var late := PleaBook.after(r, 32)
 	r["state"] = "said"
-	_ok("PB5", early.is_empty() and String(due.get("body", "")).contains("four coppers") and int(due["give"]) == 4 and late.is_empty() and PleaBook.after(r, 18).is_empty(), "a week later, once", due)
+	_ok("PB5", early.is_empty() and String(due.get("body", "")).contains("4 coppers") and int(due["give"]) == 4 and late.is_empty() and PleaBook.after(r, 18).is_empty(), "a week later, once", due)
 
 	var bk := PleaBook.new()
 	bk.begin(0, _q("feud", 3), {"seed": 1, "day": 2, "names": {"giver": "Hobb", "s0": "Alden", "s1": "Wynn"}, "ids": {"s0": 4503599627370497123}, "place": "Belorgard"})

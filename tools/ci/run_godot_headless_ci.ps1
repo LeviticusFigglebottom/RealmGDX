@@ -531,6 +531,10 @@ $godotSuites = @(
     @{ Name = "test_story_theme_words"; Script = "res://tests/stories/test_story_theme_words.gd" },
     # Cloud MQ, "the world draws him in": the rules of the town's quarrels (about 5 s), then in the walked valley: overheard, joined, saved, ended, a
     # runner with the outcome; and a week later, the paper for names, the hearing at the hall and the council's vote (about 2 min each).
+    @{ Name = "test_plea_book"; Script = "res://tests/pleas/test_plea_book.gd" },
+    @{ Name = "test_pleas_live"; Script = "res://tests/pleas/test_pleas_live.gd" },
+    @{ Name = "test_pleas_chronicle"; Script = "res://tests/pleas/test_pleas_chronicle.gd" },
+    @{ Name = "test_pleas_play"; Script = "res://tests/pleas/test_pleas_play.gd" },
     @{ Name = "test_town_matters"; Script = "res://tests/matters/test_town_matters.gd" },
     @{ Name = "test_valley_matters"; Script = "res://tests/matters/test_valley_matters.gd" },
     @{ Name = "test_valley_matters_2"; Script = "res://tests/matters/test_valley_matters_2.gd" },

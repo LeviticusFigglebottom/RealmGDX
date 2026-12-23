@@ -151,7 +151,7 @@
      "sum": "You paid {b} the {sum}. {a} keeps the loom.",
      "after": {
       "who": "a",
-      "body": "{a} has been waiting, hands in an apron. \"You paid it, and you never came by to be thanked. I've put four coppers by. It isn't {sum}. But it's four.\"",
+      "body": "{a} has been waiting, hands in an apron. \"You paid it, and you never came by to be thanked. I've put {give} by. It isn't {sum}. But it's {give}.\"",
       "give": 4
      }
     },

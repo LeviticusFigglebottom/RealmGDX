@@ -44,8 +44,8 @@ the Chronicle's situations (`QuestDirector`) and the quests the density director
 | lost_item | director | away | 4 | 4 of 15 | 13.8 |
 | debt | Chronicle | away | 4 | 3 of 15 | 5.0 |
 
-About 23 notices a world in thirty days; 4 of them for the town he stands in; on 9 of 15 first evenings the board holds
-only other towns' work, on 5 nothing.
+About 25 notices a world in thirty days; 4 of them for the town he stands in; on 7 of 15 first evenings the board holds
+only other towns' work, on 6 nothing.
 
 What each asks, and how it could be done in the walked valley (searched by code: every caller of a deed, of
 `resolve_quest_branch` and `advance_quest_beat`):

@@ -18,10 +18,11 @@ extends SceneTree
 const LJ := preload("res://tests/life/life_journey.gd")
 const SP := preload("res://tests/stories/story_play_lib.gd")
 
-## kind, variant, the steps [role, way], the end
+## kind, variant, the steps [role, way], the end, [what the draw of a surety must bring]
 const CASES := [
 	["debt", "", [["a", "hear"], ["b", "pay"]], "paid"],
 	["debt", "", [["a", "hear"], ["b", "surety"]], "surety"],
+	["debt", "", [["a", "hear"], ["b", "surety"]], "surety", "no"],
 	["debt", "", [["b", ""], ["a", "seize"]], "seized"],
 	["feud", "", [["a", ""], ["b", "back_b"]], "for_b"],
 	["feud", "", [["a", ""], ["b", ""], ["a", "peace_a"]], "peace"],
@@ -117,7 +118,7 @@ func _purse() -> int:
 
 
 ## The director puts one of `kind` (and variant) before the town; the ones drawn on the way to it are taken down again.
-func _ask_for(kind: String, variant: String) -> String:
+func _ask_for(kind: String, variant: String, drawn := "") -> String:
 	var bd := v.session.quest_board
 	bd.ensure_density()
 	var home := AwayTown.home_of(v.session)
@@ -133,7 +134,11 @@ func _ask_for(kind: String, variant: String) -> String:
 		var qid := String(r["quest"]["quest_id"])
 		vp.sync(v)
 		if _book().has(qid) and (variant == "" or String(_book()[qid]["variant"]) == variant):
-			return qid
+			var trial: Dictionary = (_book()[qid] as Dictionary).duplicate(true)
+			if drawn != "":
+				PleaBook.close(trial, "surety", 0, v.session.world_seed)
+			if String(trial["after"]) == drawn:
+				return qid
 		bd.density.resolve_quest_moot(qid, "the reeve", "The reeve settled it.")
 	return ""
 
@@ -191,7 +196,7 @@ func _run(only: Array) -> void:
 		if _hour() < 8.0 or _hour() > 16.0:
 			await _to_hour(9.0)
 		var tag := "%s%s %s" % [c[0], "/" + String(c[1]) if String(c[1]) != "" else "", c[3]]
-		var qid := _ask_for(String(c[0]), String(c[1]))
+		var qid := _ask_for(String(c[0]), String(c[1]), String(c[4]) if c.size() > 4 else ("yes" if String(c[3]) == "surety" else ""))
 		if qid == "":
 			_ok("PL2", false, tag + ": nobody asks")
 			continue
@@ -231,8 +236,6 @@ func _run(only: Array) -> void:
 			if String(st[1]) == "":
 				LJ.press_card(v, "close")
 				await process_frame
-				if not loaded and String(c[0]) in ["debt", "feud"] and (run["marks"] as Array).size() > 0:
-					pass
 				continue
 			var w := PleaBook.way(run, String(st[1]))
 			var spec := vp.card_spec(v)
@@ -321,8 +324,7 @@ func _run(only: Array) -> void:
 		_ok("PL5", h.size() == 1 and h[0].size() == 4 and String(h[0][2]) != "" and String(h[0][3]) == "said", e[0] + ": a week later, once", h)
 	_ok("PL5", quiet, "nobody comes before the week is out")
 	if only.is_empty() or "debt" in only:
-		var kept := ended.size()
-		_ok("PL6", kept > 0, "answers asked for a week later", answered)
+		_ok("PL6", answered.any(func(a: Array) -> bool: return a[0] == "surety" and a[1] == "honour" and int(a[2]) < -20), "the surety is called in, and he pays", answered)
 
 	# PL7
 	await _to_hour(9.0)

@@ -48,7 +48,7 @@ static func over_words(base: Variant, top: Variant, key: String, free: bool) -> 
 		var d: Dictionary = (base as Dictionary).duplicate()
 		for k: Variant in top:
 			if d.has(k):
-				d[k] = over_words(d[k], top[k], String(k), free or String(k) in ["words", "names", "says"])
+				d[k] = over_words(d[k], top[k], String(k), free or String(k) in ["words", "names", "says", "if"])
 		return d
 	if base is Array and top is Dictionary:                    # ways, by id
 		return (base as Array).map(func(row: Variant) -> Variant:
@@ -299,6 +299,7 @@ static func after(run: Dictionary, day: int) -> Dictionary:
 	for m: String in (a.get("if", {}) as Dictionary):
 		if m in (run["marks"] as Array):
 			body = String(a["if"][m])
+	body = body.replace("{give}", VoiceWords.money(int(a.get("give", 0))))
 	return {"who": String(a["who"]), "at": String(a.get("at", "flagon")), "body": fill(run, body), "give": int(a.get("give", 0)), "ways": a.get("ways", [])}
 
 
