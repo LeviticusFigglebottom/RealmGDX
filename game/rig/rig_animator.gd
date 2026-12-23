@@ -143,6 +143,8 @@ var _stance_body := {}        # the body keys of the current weapon stance (hips
 var _soft_attack_w := 0.0     # attack_w for a clip that brings no keys of its own (the bow's sequence, an old style pose)
 var _stance_key := ""
 var _stance_solved := {}
+var hit_yaw := 0.0            # how far a cut has turned him round, on the same spring (+: to his left)
+var _hit_yaw_v := 0.0
 var _hit_v := Vector3.ZERO    # the hit spring's velocity (an underdamped jolt that overshoots and settles)
 var _block_kick := 0.0        # a blow on the guard driving the arms and trunk back (spring)
 var _block_kick_v := 0.0
@@ -251,6 +253,20 @@ func hit_react(from_dir: Vector3, strength: float) -> void:
 	_hit_v += d.normalized() * clampf(strength, 0.2, 1.5) * style.t(&"hit_kick", 10.0)
 	last_hit_strength = strength
 	event.emit(&"flinch", {strength = strength, local_dir = d.normalized()})
+
+
+## The blade went across him, not only into him: head and shoulders turn with it. `along` the way the blade goes, `push`
+## the way it drives him, both in the figure's frame. A thrust, a shot or a stroke from above has nothing across and turns
+## nobody.
+func hit_turn(along: Vector3, push: Vector3, strength: float) -> void:
+	var into := Vector3(push.x, 0.0, push.z)
+	if into.length() < 0.001:
+		return
+	into = into.normalized()
+	var across := into.cross(Vector3(along.x, 0.0, along.z)).y
+	if absf(across) < 0.35:
+		return
+	_hit_yaw_v -= signf(across) * clampf(strength, 0.2, 1.5) * style.t(&"hit_kick", 10.0)
 
 
 ## A blow taken on the guard: the arms and trunk are driven back and come again (RigActor.receive_hit).
@@ -417,10 +433,18 @@ func evaluate(dt: float) -> Dictionary:
 		for _s in ns:
 			_hit_v += (-w0 * w0 * hit - 2.0 * zeta * w0 * _hit_v) * h
 			hit += _hit_v * h
+			_hit_yaw_v += (-w0 * w0 * hit_yaw - 2.0 * zeta * w0 * _hit_yaw_v) * h
+			hit_yaw += _hit_yaw_v * h
 		if hit.length() < 0.0005 and _hit_v.length() < 0.005:
 			hit = Vector3.ZERO
 			_hit_v = Vector3.ZERO
+		if absf(hit_yaw) < 0.0005 and absf(_hit_yaw_v) < 0.005:
+			hit_yaw = 0.0
+			_hit_yaw_v = 0.0
 	var amp := style.t(&"hit_amp", 24.0) * 1.25
+	if hit_yaw != 0.0:
+		_add(p, &"torso", Vector3(0.0, hit_yaw * amp, 0.0))
+		_add(p, &"head", Vector3(0.0, hit_yaw * amp * 0.9, 0.0))
 	var hm := hit.length()
 	if hm > 0.0001:
 		_add(p, &"torso", Vector3(hit.z * amp, 0, -hit.x * amp * 0.6))

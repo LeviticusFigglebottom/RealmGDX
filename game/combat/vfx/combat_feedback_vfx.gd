@@ -155,7 +155,7 @@ func _init() -> void:
 	# An unshaded white was a mild flash in daylight and a white cut-out underground (round seven: the hero's shield
 	# stood white in the halls); a lit white burned out under the interior's body lights.
 	var fsh := Shader.new()
-	fsh.code = "shader_type spatial;\nrender_mode blend_mul, unshaded, depth_draw_never, shadows_disabled, fog_disabled;\nuniform float gain = 1.7;\nvoid fragment() { ALBEDO = vec3(gain, gain, gain * 0.94); }\n"
+	fsh.code = "shader_type spatial;\nrender_mode blend_mul, unshaded, depth_draw_never, shadows_disabled, fog_disabled;\nuniform float gain = 1.3;\nvoid fragment() { ALBEDO = vec3(gain, gain, gain * 0.94); }\n"
 	var fm := ShaderMaterial.new()
 	fm.shader = fsh
 	_overlay_mat = fm
@@ -432,7 +432,7 @@ func spawn_impact(at: Vector3, normal: Vector3, material_class: String, spec: Di
 	if not _event_allowed(source):
 		return 0
 	impacts_spawned += 1
-	var made := _core(at, scale > 1.0)
+	var made := _core(at, scale > 1.0) if material_class == "sparks" else 0      # only steel on steel is bright
 	var start := _cubes.size()
 	made += _throw(at, normal, along, spec, clampi(roundi(float(spec.get("count", 4)) * scale), 3, MAX_IMPACT_CUBES - made), scale)
 	_dress(start, material_class, spec, floor_y)

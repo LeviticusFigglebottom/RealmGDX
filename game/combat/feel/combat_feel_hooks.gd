@@ -374,7 +374,12 @@ func _spawn_vfx(feel: Dictionary, at: Vector3, tid: String, swing_dir: Vector3, 
 		vfx.call("spawn_heel_dust", feet, knock_dir, hd, src)
 	if String(feel.get("kind", "")) != "blocked_by_enemy":
 		var target_node := _target_node(tid)
-		if target_node != null:
+		var body: Variant = target_node.get(&"anim") if target_node != null else null
+		if body is RigAnimator:
+			# A person shows the blow with his body: he turns with the blade, and nothing brightens on his face.
+			var inv := (target_node as Node3D).global_transform.basis.inverse()
+			(body as RigAnimator).hit_turn(inv * sd, inv * knock_dir, 1.1 if float(v.get("burst", 1.0)) > 1.0 else 0.7)
+		elif target_node != null:
 			vfx.call("flash_target", target_node, 0.12 if String(feel.get("word", "")) == "Riposte!" else 0.07)
 
 

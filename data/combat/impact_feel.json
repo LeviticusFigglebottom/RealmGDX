@@ -99,7 +99,7 @@
     "parry_s": 1.25
   },
   "vfx": {
-    "doc": "Impact class by the material a blow lands on: a small hot core on the contact and splinters of the material along the blow. count/speed/life scale with the blow's weight (weight_scale); sliver: drawn as a splinter along its flight. Flesh is the class spray, whose row is chosen by gameplay.gore (spray.off / low / full); particles is the same word gore.json gives that level, and test_combat_impact_feel compares the two.",
+    "doc": "Impact class by the material a blow lands on: splinters of the material along the blow, and on metal alone a small hot core on the contact. count/speed/life scale with the blow's weight (weight_scale); sliver: drawn as a splinter along its flight. Flesh is the class spray, whose row is chosen by gameplay.gore (spray.off / low / full); particles is the same word gore.json gives that level, and test_combat_impact_feel compares the two.",
     "material_class": {
       "metal": "sparks", "plate": "sparks", "mail": "sparks", "iron": "sparks", "steel": "sparks",
       "wood": "chips", "timber": "chips", "shield_wood": "chips",
@@ -120,12 +120,12 @@
     },
     "spray": {
       "off":  {"particles": "scuff", "count": 6, "cone_deg": 90, "speed": 2.4, "life_s": 0.4, "size_vox": 1.0, "gravity": 0.4, "colors": ["#cbbf9f", "#b8a88c", "#9c8c74"]},
-      "low":  {"particles": "spray", "count": 8, "cone_deg": 46, "speed": 3.8, "life_s": 0.38, "size_vox": 1.0, "gravity": 10.0, "sliver": true, "colors": ["#4a1a16", "#3a1a14", "#2a110e"]},
+      "low":  {"particles": "spray", "count": 5, "cone_deg": 46, "speed": 3.8, "life_s": 0.38, "size_vox": 1.0, "gravity": 10.0, "sliver": true, "colors": ["#4a1a16", "#3a1a14", "#2a110e"]},
       "full": {"particles": "spray_drops", "count": 11, "cone_deg": 58, "speed": 4.2, "life_s": 0.45, "size_vox": 1.0, "gravity": 10.0, "sliver": true, "drops": 3, "colors": ["#6a1c18", "#501410", "#380d0a"]}
     },
     "riposte_ring": {"cubes": 8, "radius_m": 0.5, "life_s": 0.35, "color": "#ffe7a8"},
     "heavy_burst": {"doc": "A heavy attack, a riposte or a kill throws more of the material, wider and faster, along the blow (count x factor); no second flash.", "heavy": 1.7, "riposte": 2.1, "kill": 1.5},
-    "heel_dust": {"doc": "A body driven back at least min_knock_m scuffs up dust from under its heels.", "min_knock_m": 0.3, "cubes": 8, "life_s": 0.45, "size_vox": 1.0, "color": "#a8987c"},
+    "heel_dust": {"doc": "A body driven back at least min_knock_m scuffs up dust from under its heels.", "min_knock_m": 0.3, "cubes": 8, "life_s": 0.45, "size_vox": 1.0, "color": "#8c7c62"},
     "opening_marker": {"doc": "Over a reeling enemy's head while it can be riposted: a gold wedge that shrinks as the opening closes.", "color": "#ffe7a8", "color_cb": "#ffffff"}
   },
   "audio": {

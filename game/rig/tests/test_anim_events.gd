@@ -125,6 +125,27 @@ func _run() -> void:
 		b.queue_free()
 	check(amp[1] > amp[0] * 1.3, "a heavy blow rocks the head further than a light one (%.3f vs %.3f m)" % [amp[1], amp[0]])
 
+	# A cut across him turns head and shoulders with the blade (seen from him: a blade going to his left turns his face to
+	# his left), whichever side he is struck from; a thrust turns nobody.
+	var turned: Array[float] = []
+	for row: Array in [[Vector3.RIGHT, Vector3.FORWARD], [Vector3.LEFT, Vector3.FORWARD], [Vector3.RIGHT, Vector3.BACK], [Vector3(0.0, 0.6, 1.0), Vector3.FORWARD]]:
+		var tb := _spawn(stage, mat, 9.0 + 1.5 * float(turned.size()))
+		await _step(tb, 0.3)
+		var h := tb.rig.bones[&"head"] as Node3D
+		var f0 := tb.global_transform.basis.inverse() * h.global_basis.z
+		tb.anim.hit_turn(row[0], row[1], 0.7)
+		var most := 0.0
+		for i in 12:
+			tb.tick(1.0 / 60.0)
+			var f1 := tb.global_transform.basis.inverse() * h.global_basis.z
+			var yaw := rad_to_deg(Vector2(f0.x, f0.z).angle_to(Vector2(f1.x, f1.z))) * -1.0
+			if absf(yaw) > absf(most):
+				most = yaw
+		turned.append(most)
+		tb.queue_free()
+	check(turned[0] > 8.0 and turned[1] < -8.0 and turned[2] < -8.0 and absf(turned[3]) < 3.0,
+		"a cut turns his face with the blade, a thrust does not (%.0f, %.0f, from behind %.0f, thrust %.1f degrees)" % turned)
+
 	# The reel: 1.2 s stays on its feet; 1.4 s is a knockdown.
 	_log.clear()
 	a.stagger_for(1.2)
