@@ -164,11 +164,11 @@ func _story() -> void:
 	await _walk(soil)
 	_gate("WR2", we.last_word == "", "and not at every step")
 	var stone := _stretch([int(VoxelPalette.Surface.STONE)], 1.0)
-	var here := v._resolve_valley_surface(v.player_actor, LJ.ground(v, soil["at"]))
-	var is_soil := ValleyGround.surface_at(v.world, LJ.ground(v, soil["at"])) == int(VoxelPalette.Surface.SOIL)
-	_gate("WR3", (not is_soil or here == int(VoxelPalette.Surface.MUD)) and not stone.is_empty()
+	var bare := _stretch([int(VoxelPalette.Surface.SOIL)], 1.0)
+	var here := v._resolve_valley_surface(v.player_actor, LJ.ground(v, bare["at"])) if not bare.is_empty() else -1
+	_gate("WR3", here == int(VoxelPalette.Surface.MUD) and not stone.is_empty()
 		and v._resolve_valley_surface(v.player_actor, LJ.ground(v, stone["at"])) == int(VoxelPalette.Surface.STONE),
-		"the step is heard in the mud, and rings on stone", "soil %s -> %d" % [str(is_soil), here])
+		"bare earth sounds as mud, and laid stone as stone", "earth at %s -> %d" % [str(bare.get("at")), here])
 	horse.place(LJ.ground(v, soil["at"]), 0.0)
 	we.tick()
 	var tr: RoadTraffic = v.ai_director.traffic if v.ai_director != null else null
