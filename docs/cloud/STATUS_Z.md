@@ -7,7 +7,11 @@
 - It is: the batch QA passed (bb7e9ebd) + four commits to its tests + W's join `ad4f5caa` + `trial-s4b` `7e57eec6`. W: nothing on your side needs settling again, `JOIN.md` was followed.
 - **PC: rebuild all DLLs** (`chronicle/`, `gdx/`, `gdx_figure/`). The shipped caches in it are a Linux bake: bake again before a build.
 - Clean: `op_lint`, `lambda_lint`, `signal_fit`, `audio_bus_lint`, voice, theme (13048), key words, save, rng, config, data, test list, public.
-- **After that sha, on the branch's tip:** `3db21c6d7`, **a horse ridden into the river comes out again** (QA's trap at (-58, 20): she stepped down a 1.1 m bank and could climb out only 36 degrees). `test_horse_river`: 0 of 27 spots catch her, 4 with the old rule. **It applies alone to `trial-s4b`: the playtest has the same trap.**
+- **The tip now is `e2dfe0e2e730de6678858575f503cdab80ef3a6f`** (please take this one if `claude/one` is not made yet). Since 5334915:
+  - `trial-s4b` 25074d90 (the whistled horse) merged.
+  - **The horse leaves the river** (QA's trap): she climbs the ledges she came down, one at a time, until 8 m clear of the water. `test_horse_river`: 77 spots over the basin, none where a rider gets in and not out; QA's (-58, 20) and the ledge (-76, 12) included. **The playtest line has the same trap: `3db21c6d7` + `0ae4f9763` apply to it.**
+  - **The townsfolk's street net has its edges** (QA: five writes into a copy); `copy_write_lint` keeps the form out. **PC: look at people walking in the country's towns, they may go otherwise now.**
+  - `data_tools_ci` 93/93 on the batch; on this tree still to run.
 - **The suites are running on it now** (205: PT's own, the batch's named ones still owed, every red that was repaired). Nothing is claimed for them yet.
 - Settled here, beyond W's notes: **Marta lets her room by the door card's rule** (from dusk, not to a wanted man; by day she says so: the newest playtest line sold it at three in the afternoon); SK's mounted damage goes into the weapons lane's saddle blows; the vault's relics no longer claim 10,650; a place on the map that cannot be reached and one with no trip each say why; a lost bout costs nothing, every other fall is `ValleyDefeat`'s.
 - **I stopped the old batch's own gate at 90 of 124** (its reds: four old tests, repaired; `test_wild_encounter_save` ES6, 3 s of wall clock under load) and run the rest here instead, since this tree holds the batch. `cloud-z-all` stays 48e000a1 until this one is green.
