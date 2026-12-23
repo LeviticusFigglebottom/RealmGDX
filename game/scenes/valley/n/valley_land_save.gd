@@ -7,7 +7,8 @@ extends RefCounted
 ##   per slot:             {schema_version, rent_until, hens, goats, fed_day, eggs, milk, caught, dug, hunted,
 ##                          harvested, sold {good: qty}, and once a neighbour has asked for something (ValleyOrders):
 ##                          order {id, good, qty, until, pay, taken}, order_next, order_last, orders_done, thanks {id, day}, and once
-##                          he has hired somebody hands {...} (ValleyHands)}
+##                          he has hired somebody hands {...} (ValleyHands), and once Halungard has asked for him upland {...}
+##                          (ValleyUpland)}
 ## Cloud W, one inventory: the tools (rod, pick, bow) are things in the ItemLedger and the creel is its Meat & Fish
 ## stacks with a fresh_tick, saved with the ledger (LDGR). A save from before carries `tools {rod, pick, bow}` here
 ## and the fish in FarmingFishingSim's `fish_creel`; ValleyLand moves them into the ledger once, on load (`tools`
@@ -127,6 +128,7 @@ static func make_slot(rec: Dictionary) -> Dictionary:
 		out["scraps"] = int(rec["scraps"])     # dressed meat that does not fill a measure yet
 	ValleyOrders.put(out, rec)
 	ValleyHands.put(out, rec)
+	ValleyUpland.put(out, rec)
 	return out
 
 
@@ -145,6 +147,7 @@ static func read_slot(d: Dictionary) -> Dictionary:
 	out["scraps"] = int(d.get("scraps", 0))
 	ValleyOrders.take(out, d)
 	ValleyHands.take(out, d)
+	ValleyUpland.take(out, d)
 	return out
 
 
@@ -200,7 +203,8 @@ static func validate_slot(d: Dictionary) -> String:
 				if not _whole(v):
 					return "%s holds a value that is not a whole number" % m
 	var bad := ValleyOrders.validate(d)
-	return bad if bad != "" else ValleyHands.validate(d)
+	bad = bad if bad != "" else ValleyHands.validate(d)
+	return bad if bad != "" else ValleyUpland.validate(d)
 
 
 static func validate_shared(d: Dictionary) -> String:

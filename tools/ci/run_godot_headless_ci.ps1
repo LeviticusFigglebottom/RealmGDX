@@ -806,6 +806,10 @@ $godotSuites = @(
     # lane N: hired hands: the rules (instant); lived with from New Journey: the bench, the work, the wage, the count, a siege (~3 min).
     @{ Name = "test_n_hands_unit"; Script = "res://scenes/valley/n/tests/test_n_hands_unit.gd" }
     @{ Name = "test_n_hands_e2e"; Script = "res://scenes/valley/n/tests/test_n_hands_e2e.gd" }
+    # lane N: a second plot above Halungard: the rules, the road there and home, the save, sixty days bounded on three worlds (~2 min).
+    @{ Name = "test_n_upland_unit"; Script = "res://scenes/valley/n/tests/test_n_upland_unit.gd" }
+    # lane N: a second plot lived from New Journey: refused, told of, bought, worked, visited, its timber fetched and sent down (~6 min).
+    @{ Name = "test_n_upland_e2e"; Script = "res://scenes/valley/n/tests/test_n_upland_e2e.gd" }
     # lane N: a month of honest work: the mare, land, a house built, a bed, a stall, promises kept (~5 min).
     @{ Name = "test_n_month_e2e"; Script = "res://scenes/valley/n/tests/test_n_month_e2e.gd" }
 )

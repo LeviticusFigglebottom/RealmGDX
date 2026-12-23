@@ -29,6 +29,7 @@ extends Node3D
 ## gets less for them, down to about half, and who has a second trade does not; left alone, the price comes back.
 ## At the buyer's stand a neighbour's order may wait too (ValleyOrders): a good wanted by name, for a reason, by a day.
 ## Who has a strip, animals or a stall may hire hands for a wage (ValleyHands: the bench by the barn, the hands at work).
+## Whose strip is kept going by a hand may have a stand of pines above Halungard as well (ValleyUpland).
 ## Numbers and words: data/ai/land.json. Saved with the journey: ValleyLandSave (ECON, `valley_land`).
 ##
 ## One node under LivingValley (`of()`), built from ValleyEconomyBinding.after_world_ready. The interact key reaches
@@ -44,7 +45,7 @@ const KINDS := ["field", "pen", "fishing", "quarry", "hunt", "buyer"]
 ## What the places hold that grows back (each a section of the data with stock_max and regen_per_day).
 const STOCKS: Array[String] = ["fishing", "pond", "quarry", "hunt"]
 ## The goods the land yields, in the order the buyer offers them.
-const LAND_GOODS: Array[StringName] = [&"meat_fish", &"grain", &"cloth", &"stone", &"iron", &"luxury"]
+const LAND_GOODS: Array[StringName] = [&"meat_fish", &"grain", &"cloth", &"stone", &"iron", &"luxury", &"timber"]
 ## The goods a sale at Belorgard's market gluts: every market good (audit 1 item 5, cloud W: the stalls buy them all).
 const GLUT_GOODS: Array[StringName] = [&"meat_fish", &"grain", &"cloth", &"stone", &"iron", &"luxury", &"timber", &"tools_weapons"]
 ## RealmRng stream for this module's draws (the gather stream; keys keep the draws apart).
@@ -69,6 +70,7 @@ var last_result: Dictionary = {}
 var restored_echo: Dictionary = {}
 var day_runs := 0
 var hands: ValleyHands = null           # the hired hands (valley_hands.gd)
+var upland: ValleyUpland = null         # the second plot, above Halungard (valley_upland.gd)
 var angling: ValleyAngling = null       # the rod in hand (valley_angling.gd)
 var hunt: ValleyHunt = null             # the valley's own beasts, hunted (valley_hunt.gd)
 
@@ -145,6 +147,7 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		for row_v: Variant in (data().get("places", []) as Array):
 			_place(row_v as Dictionary)
 		hands = ValleyHands.new(self)
+		upland = ValleyUpland.new(self)
 		angling = ValleyAngling.new(self)
 		hunt = ValleyHunt.make(self)
 		_place(ValleyHands.data().get("place", {}) as Dictionary)
@@ -160,9 +163,15 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		_sweep_sim_creel(_slot(), true)
 	_ensure_slot(_slot())
 	if sess != null and sess.livelihoods != null:
-		sess.livelihoods.before_day = hands.day
+		sess.livelihoods.before_day = _hands_day
 	_catch_up()
 	hands.sync()
+
+
+## A day of those who work for `slot`, here and above Halungard.
+func _hands_day(slot: int) -> void:
+	hands.day(slot)
+	upland.day(slot)
 
 
 func _clear() -> void:
@@ -1388,7 +1397,7 @@ func _present(notice: Dictionary) -> void:
 	var spec := card_spec(_card_slot, _card_place)
 	spec["notice"] = notice
 	card_choices = spec["choices"]
-	if p.is_empty() and not _card_place.begins_with(ValleyHands.HAND):
+	if p.is_empty() and not _card_place.begins_with(ValleyHands.HAND) and _card_place != ValleyUpland.PLACE:
 		return
 	_card.present(spec)
 
@@ -1397,7 +1406,7 @@ func _on_card_choice(choice_id: String) -> void:
 	if choice_id == "leave" or choice_id == "":
 		_card.dismiss()
 		return
-	if choice_id.begins_with(ValleyHands.HAND):      # from the bench to one of the hands
+	if choice_id.begins_with(ValleyHands.HAND) or choice_id == ValleyUpland.PLACE:      # from the bench to one of the hands, from the loader to the pines
 		_card_place = choice_id
 		_present({})
 		return
@@ -1588,6 +1597,11 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 		choices = hc3["choices"]
 		if kind == "hiring" and not keeper_here(place_id):
 			body = keeper_gone_line(place_id)
+	if place_id == ValleyUpland.PLACE:
+		var uc := upland.card(slot)
+		body = String(uc["body"])
+		facts = uc["facts"]
+		choices = uc["choices"]
 	match kind:
 		"field":
 			var fc := cfg("field")
@@ -1739,6 +1753,8 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 	var title := String(p.get("label", ""))
 	if place_id.begins_with(ValleyHands.HAND):
 		title = hands.full_name(place_id.trim_prefix(ValleyHands.HAND))
+	elif place_id == ValleyUpland.PLACE:
+		title = ValleyUpland.word("label")
 	return {"title": title, "subtitle": String(_session().settlement_name()), "body": body, "facts": facts, "choices": choices,
 		"show_hints": true, "realm_material": "forge_iron"}
 
@@ -1783,6 +1799,8 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 		return _order(slot, choice_id.substr(6))
 	if choice_id == "shed" or choice_id.begins_with("hire:") or place_id.begins_with(ValleyHands.HAND):
 		return hands.choose(slot, choice_id)
+	if place_id == ValleyUpland.PLACE:
+		return upland.choose(slot, choice_id)
 	if choice_id.begins_with("share:"):
 		return ValleyShare.of(host).choose(slot, choice_id)
 	match choice_id:

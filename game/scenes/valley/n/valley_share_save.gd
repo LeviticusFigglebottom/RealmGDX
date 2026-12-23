@@ -8,7 +8,7 @@ extends RefCounted
 ##    goods {good: n}, taken {}, sold {}}], tell {kind, good, to, day}}
 
 const SCHEMA_VERSION := 1
-const CARTS := ["valley", "caravan"]
+const CARTS := ["valley", "caravan", "upland"]
 const STAGES := ["loading", "out", "back", "home", "lost"]
 const INTS := ["leaves", "way_min", "home", "chance_bp", "guarded", "late_min", "sum", "paid", "cost"]
 const MAPS := ["goods", "taken", "sold"]

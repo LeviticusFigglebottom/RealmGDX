@@ -9,6 +9,8 @@ extends Node
 ##             or lost by the Chronicle's own hazards (sys_economy.cpp caravan_hazards), and this class only looks.
 ## It is sold at that town's board with the player's own glut there (ValleyLand.path_of, the ledger the waystone
 ## reads too), as far as the town's purse goes; the coin and what was not sold come back with the cart.
+## What comes the other way, from his pines above Halungard (ValleyUpland), rides home on Tessa's cart as the load `upland`: the
+## same road and the same men, nothing sold.
 ## He may walk out beside it: RoadTraffic's cart on the highroad is sent off from the town's end and escorted
 ## (ValleyCaravanParties). Whoever waits for the cart steps out then, and what he does decides it.
 ## The place itself (stand, loader, hours, prompt, card) is ValleyLand's place `carter`; this class gives its card.
@@ -251,15 +253,61 @@ func valley_offer(slot: int) -> Dictionary:
 			towns.append(sid)
 	if towns.is_empty():
 		return {}
-	var turn := leave / DAY / maxi(1, int(c.get("every_days", 4)))
-	for k in towns.size():
-		var to := towns[posmod(turn + k, towns.size())]
+	for to: int in _round(slot, leave, towns):
 		if _shut(to):
 			continue
 		var plan := _plan(to)
 		return {"cart": "valley", "party": 0, "to": to, "leaves": leave, "way_min": int(plan["way_min"]),
 			"home": leave + 2 * int(plan["way_min"]) + int(c.get("trade_min", 240)), "chance": float(plan["chance"])}
 	return {}
+
+
+## Where Tessa goes on the run that leaves at `leave`: by turns, the first that will trade; every other run by the town where a
+## load of the slot's waits to come home (ValleyUpland.freight_town).
+func _round(slot: int, leave: int, towns: Array[int]) -> Array[int]:
+	var turn := leave / DAY / maxi(1, int(cfg("valley").get("every_days", 4)))
+	var out: Array[int] = []
+	var up := _land().upland
+	var waits := up.freight_town(slot) if up != null else 0
+	if waits != 0 and posmod(turn, 2) == 0:
+		out.append(waits)
+	for k in towns.size():
+		out.append(towns[posmod(turn + k, towns.size())])
+	return out
+
+
+## Her last run that has turned for home in the upland town since minute `since`: {to, leaves (there), home, way_min, chance}, {} for none.
+func upland_run(slot: int, since: int) -> Dictionary:
+	var s := _session()
+	var up := _land().upland
+	if s == null or s.valley_map == null or up == null or up.freight_town(slot) == 0:
+		return {}
+	var sid := up.town()
+	var c := cfg("valley")
+	var every := int(c.get("every_days", 4))
+	var towns: Array[int] = []
+	for h: Dictionary in s.valley_map.hamlets:
+		if int(h.get("settlement_id", 0)) not in [0, _home_sid()]:
+			towns.append(int(h["settlement_id"]))
+	var plan := _plan(sid)
+	var there := int(plan["way_min"]) + int(c.get("trade_min", 240))
+	var leave := next_leave(now(), every, int(c.get("leaves_min", 720)))
+	for _i in 8:
+		leave -= every * DAY
+		if leave + there <= since:
+			break
+		if leave + there <= now() and _round(slot, leave, towns)[0] == sid:
+			return {"to": sid, "leaves": leave + there, "way_min": int(plan["way_min"]), "home": leave + there + int(plan["way_min"]), "chance": float(plan["chance"])}
+	return {}
+
+
+## Goods of the slot's that Tessa takes on up there for the road home (upland_run's answer).
+func take_on(slot: int, run: Dictionary, goods: Dictionary) -> void:
+	var l := {"cart": "upland", "party": 0, "to": int(run["to"]), "leaves": int(run["leaves"]), "way_min": int(run["way_min"]), "home": int(run["home"]), "chance_bp": roundi(float(run["chance"]) * 10000.0),
+		"chance": float(run["chance"]), "stage": "out", "goods": goods.duplicate(), "guarded": 0, "taken": {}, "sold": {}, "sum": 0, "paid": 0, "late_min": 0, "why": "", "cost": 0}
+	(rec_of(slot)["loads"] as Array).append(l)
+	if waylaid(l):
+		_rob(l)
 
 
 ## The road to `sid` for the cart: how long, and the danger a traveller would read (his own pack does not count).
@@ -349,9 +397,16 @@ func rows(slot: int) -> Dictionary:
 	var choices: Array = []
 	var room := int(doc().get("room", 10))
 	var offers := {}
-	for cart: String in ["valley", "caravan"]:
+	for cart: String in ["upland", "valley", "caravan"]:
 		var l := load_on(slot, cart)
 		var stage := String(l.get("stage", ""))
+		if cart == "upland":
+			if stage == "out":
+				facts.append({"k": word("fact_upland"), "v": word("upland_v", {"what": goods_words(l["goods"]), "when": _back_word(int(l["home"]))})})
+			elif stage == "home":
+				body = word("body_home", {"who": word("upland_who"), "to": _town(int(l["to"])), "story": story(l)})
+				choices.append({"id": "share:upland:collect", "text": word("collect_upland", {"what": goods_words(l["goods"])}), "enabled": true, "hint": ""})
+			continue
 		if stage in ["out", "back"]:
 			var due := int(l["home"])
 			body = word("body_out", {"who": word(cart + "_who"), "to": _town(int(l["to"])), "when": _back_word(due)}) if now() < due + 180 \
@@ -389,6 +444,8 @@ func rows(slot: int) -> Dictionary:
 			choices.append_array(_put_rows(slot, cart, o, free))
 			if not on.is_empty():
 				facts.append({"k": word("fact_room"), "v": word("room_v", {"n": free})})
+	if _land().upland != null and _land().upland.owns(slot):
+		choices.append({"id": ValleyUpland.PLACE, "text": ValleyUpland.word("ask_after"), "enabled": true, "hint": ValleyUpland.word("ask_after_hint")})
 	return {"body": body, "facts": facts, "choices": choices}
 
 
@@ -532,6 +589,10 @@ func settle(slot: int) -> void:
 func _step_valley(slot: int, l: Dictionary) -> bool:
 	var t := now()
 	var c := cfg("valley")
+	if String(l["cart"]) == "upland":
+		if String(l["stage"]) == "out" and t >= int(l["home"]):
+			_come_home(slot, l)
+		return false
 	match String(l["stage"]):
 		"loading":
 			if t < int(l["leaves"]):
@@ -566,8 +627,8 @@ func _late(l: Dictionary, minutes: int, why: String) -> void:
 ## Do men wait for this cart? Drawn once from the world and its day, whoever looks and whenever.
 func waylaid(l: Dictionary) -> bool:
 	var day := (int(l["leaves"]) - int(l["late_min"])) / DAY
-	var roll := RealmRng.draw_f01(_session().world_seed, ROAD_SALT, STREAM, day, 1)
-	return String(l["cart"]) == "valley" and roll < load_risk(float(l["chance"]), l["goods"])
+	var roll := RealmRng.draw_f01(_session().world_seed, ROAD_SALT, STREAM, day, 2 if String(l["cart"]) == "upland" else 1)
+	return String(l["cart"]) in ["valley", "upland"] and roll < load_risk(float(l["chance"]), l["goods"])
 
 
 func _leave(slot: int, l: Dictionary) -> void:
@@ -670,6 +731,9 @@ func story(l: Dictionary) -> String:
 		out.append(word("story_taken", {"what": goods_words(l["taken"])}))
 	elif int(l["guarded"]) == 1:
 		out.append(word("story_guarded"))
+	if String(l["cart"]) == "upland":
+		out.append(word("story_upland" if count(l["goods"]) > 0 else "story_upland_none", {"what": goods_words(l["goods"])}))
+		return " ".join(PackedStringArray(out))
 	if int(l["sum"]) > 0:
 		out.append(word("story_sold", {"what": goods_words(l["sold"]), "sum": VoiceWords.money(int(l["sum"])), "to": to, "carriage": VoiceWords.money(carriage(int(l["sum"])))}))
 	if count(l["goods"]) > 0:
@@ -691,6 +755,8 @@ func _told_next(slot: int, l: Dictionary) -> void:
 		kind = "robbed"
 	elif int(l["guarded"]) == 1:
 		kind = "guarded"
+	elif String(l["cart"]) == "upland":
+		kind = "upland"
 	elif count(l["goods"]) > 0:
 		kind = "poor"
 	var top := ""

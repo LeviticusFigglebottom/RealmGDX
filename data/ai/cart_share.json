@@ -32,6 +32,11 @@
     "body_home": "\"{who} is back from {to}, and here is how it went. {story}\"",
     "valley_who": "Tessa's cart",
     "caravan_who": "The caravan",
+    "upland_who": "Tessa's cart",
+    "fact_upland": "From Halungard", "upland_v": "{what}, {when}",
+    "collect_upland": "Take your {what}",
+    "story_upland": "Your {what} came down under the sacking, all of it, and smells of resin.",
+    "story_upland_none": "There is nothing of yours left on it.",
     "fact_to": "Bound for", "fact_leaves": "Leaves", "fact_back": "Back", "fact_road": "The road", "fact_room": "Room left", "fact_load": "Your load",
     "fact_car_to": "Caravan for", "fact_car_back": "Caravan back",
     "noon_today": "today at noon", "noon_tomorrow": "tomorrow at noon", "noon_days": "in {n} days, at noon",
@@ -82,6 +87,7 @@
     "tell_robbed": "They were on us before the woods ended. A man walking beside the cart, that is all it would have taken.",
     "tell_guarded": "I have been on that road twenty years, and never went by those woods so easily. Walk with us again.",
     "tell_poor": "{to} had no coin to spare this week. It happens. I brought home what I could not sell.",
+    "tell_upland": "They ask after you in {to}, did you know? The one with the pines, they say. I said I would pass it on.",
     "tell_lost": "Two men came home without a cart. I am sorry for your load. I am sorrier for the mules."
   }
 }
