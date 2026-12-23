@@ -3,12 +3,13 @@ extends RefCounted
 ## shared palette). ValleyLandscapeBuilder.prepare() starts it before the terrain is built, so the two share the
 ## cores; VoxelOverworld waits for it and merges the prefabs into chunks.
 ## Buildings (the cottage grammar and the M4 builders, 4 to 10 s each) are kept on disk after their grammar has run:
-## `user://cache/craft_<key>.bin` holds the volume and a little JSON, the key being a hash of every script under
-## res://world, the biome, culture and structure data, and the prefab's kind and seed. A hit skips the grammar;
+## `user://cache/craft_<key>.bin` holds the volume and a little JSON, the key being the mark of the scripts that build
+## houses (world/room_mark.gd HOUSES), the biome, culture and structure data, and the prefab's kind and seed. A hit skips the grammar;
 ## mesh and collision are still built from the volume. REALM_NO_FIELD_CACHE=1 turns it off.
 
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const _Shipped := preload("res://core/shipped_cache.gd")
+const _Mark := preload("res://world/room_mark.gd")
 const CACHE_DIR := "user://cache"
 const CACHE_PREFIX := "craft_"
 const CACHE_MAGIC := 0x43524631          # "CRF1"
@@ -87,10 +88,10 @@ func _grow(i: int) -> void:
 		var ctx: Dictionary = st.get("style", {}) if tag != "" else {}
 		var path := _cache_path(kind, sd, tag)
 		var g := _cache_read(path, kind, ctx) if path != "" and not _Shipped.baking() else {}
-		var ship_id := "%s|%d" % [kind, sd]
+		var ship_id := ship_identity(kind, sd)
 		if g.is_empty() and path != "" and tag == "":
-			# P1 perf: the copy shipped in the package for the default world (keyed by content, not scripts).
-			var shipped := _Shipped.find("craft", ship_id)
+			# P1 perf: the copy shipped in the package for the default world (keyed by content and the houses' mark).
+			var shipped := _Shipped.find("craft", ship_id) if _Mark.houses_current() else ""
 			if shipped != "":
 				g = _cache_read(shipped, kind)
 		if g.is_empty():
@@ -116,6 +117,11 @@ func _grow(i: int) -> void:
 	_hits_mutex.lock()
 	_ready.append(i)
 	_hits_mutex.unlock()
+
+
+## What a shipped house is and the mark of what built it: a house of other builders has another name and is not found.
+static func ship_identity(kind: String, sd: int, mark: String = _Mark.HOUSES) -> String:
+	return "%s|%d|houses %s" % [kind, sd, mark]
 
 
 ## P1 perf: the indices of built[] that finished since the last call (the overworld reads their meshes back while
@@ -529,19 +535,20 @@ static func _sources_hash() -> String:
 	if OS.get_environment("REALM_NO_FIELD_CACHE") != "":
 		return ""
 	var files: Array[String] = []
-	_collect("res://world", ".gd", files)
-	if files.size() < 20:
-		# b-load: an exported build keeps its scripts as compiled tokens (.gdc), whose bytes change exactly when the
-		# scripts do; without this the export never used the cache and every load grew every building.
+	var mark := _Mark.houses()
+	if mark == "none":
+		# An export that was never baked has no mark: its compiled scripts (.gdc), whose bytes change exactly when the
+		# scripts do; without a key the export never used the cache and every load grew every building.
 		_collect("res://world", ".gdc", files)
-	if files.size() < 20:
-		return ""
+		if files.size() < 20:
+			return ""
 	var data := DataRoot.dir()
 	for sub: String in ["biomes", "cultures", "structures"]:
 		_collect(data.path_join(sub), ".json", files)
 	files.sort()
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
+	ctx.update(("houses %s\n" % mark).to_utf8_buffer())
 	ctx.update(("engine %s\n" % str(Engine.get_version_info().get("string", ""))).to_utf8_buffer())
 	# A data pack or a non-default theme changes what is read here, so the one key function for design data,
 	# ShippedCache.data_key(), joins the key then (docs/prod/packs/README.md "Caches"). As shipped the key is
@@ -557,8 +564,6 @@ static func _sources_hash() -> String:
 			ctx.update(raw)
 			continue
 		var txt := FileAccess.get_file_as_string(f)
-		if f.ends_with(".gd") and txt.length() < 16:
-			return ""
 		ctx.update(("%s\n" % f.get_file()).to_utf8_buffer())
 		ctx.update(txt.to_utf8_buffer())
 	return ctx.finish().hex_encode()

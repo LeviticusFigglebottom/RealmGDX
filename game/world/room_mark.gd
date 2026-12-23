@@ -9,22 +9,45 @@ extends RefCounted
 ##   - tests/prod_perf/test_shipped_cache.gd SC09 is red (and test_shipped_cache_fresh with it).
 ## `tools/ci/shipped_cache_check.sh --write` writes the mark (tools/perf/mark_room.gd) and then bakes.
 
+##
+## The grown houses (the craft prefabs, world/grammar/voxel_craft_job.gd) have a mark of their own, HOUSES, by the same rule: in the
+## name of the shipped file and in the key of the player's own kept copies. It covers what places their cells and nothing else
+## (HOUSES_FIRST and what those name, up to NOT_FOLLOWED), so a change elsewhere in world/ rebuilds nobody's houses. The
+## peoples' and buildings' data is in those keys already. test_shipped_cache SC10, SC11.
+
 const MARK := "none"
+const HOUSES := "none"
 const FIRST := "res://world/dungeon_builder.gd"
+
+## THE list of what makes a house: these scripts and every script they name. A new builder named by one of them is in by itself.
+const HOUSES_FIRST: Array[String] = ["res://world/grammar/voxel_craft.gd", "res://world/pois/setpieces/poi_setpiece_grammar.gd"]
+## ... except these, which a builder names and which build no house themselves. What of them reaches a house counts by name
+## ("*": the whole text), but nothing they name in turn. SC11 is red when a builder takes something from one that is not listed.
+const NOT_FOLLOWED := {
+	"res://world/dungeon_builder.gd": ["*"],                      # the cell pens the interiors draw with; the inn's rooms are MARK's
+	"res://world/grammar/voxel_craft_job.gd": ["halved"],
+	"res://world/region/region_pager.gd": ["batch_surfaces"],
+	"res://scenes/valley/valley_landscape_builder.gd": ["BRIDGE_END_Y", "BRIDGE_CROWN_Y"],
+	"res://core/data_packs.gd": [],                               # reads the data, which is in the key itself
+	"res://themes/theme_data.gd": [],
+	"res://ai/assembly.gd": [],                                   # named in words only, from here on
+	"res://world/foliage/voxel_flora_bank.gd": [],
+	"res://world/grammar/voxel_overworld.gd": [],
+	"res://world/settlement/settlement_city.gd": [],
+	"res://world/settlement/settlement_doors.gd": [],
+}
 const LIBRARY := "../gdx/src"           # from the game's folder
 
-static var _found := ""
-static var _asked := false
+static var _found := {}
 static var _lock := Mutex.new()
 
 
-## The mark of the sources as they lie here, or "" where they cannot be read (an exported game).
-static func of_sources() -> String:
+## The mark of the sources as they lie here, or "" where they cannot be read (an exported game). `houses`: the houses'.
+static func of_sources(houses := false) -> String:
 	_lock.lock()
-	if not _asked:
-		_asked = true
-		_found = mark_of(read_file)
-	var out := _found
+	if not _found.has(houses):
+		_found[houses] = houses_of(read_file) if houses else mark_of(read_file)
+	var out := String(_found[houses])
 	_lock.unlock()
 	return out
 
@@ -33,6 +56,18 @@ static func of_sources() -> String:
 static func current() -> bool:
 	var now := of_sources()
 	return now == "" or now == MARK
+
+
+## The same of a shipped house.
+static func houses_current() -> bool:
+	var now := of_sources(true)
+	return now == "" or now == HOUSES
+
+
+## What made the houses this game grows, for the key of the player's own copies: as the sources lie, or as written down.
+static func houses() -> String:
+	var now := of_sources(true)
+	return now if now != "" else HOUSES
 
 
 static func read_file(p: String) -> String:
@@ -56,29 +91,71 @@ static func library_files(dir := "") -> PackedStringArray:
 ## `read`: path -> text. The builder's script and every script it names, and those they name; comment lines and the kind of
 ## line ending do not count. With them the library's sources, comments and all.
 static func mark_of(read: Callable) -> String:
+	return _mark(texts_of(read, [FIRST], {}), read)
+
+
+static func houses_of(read: Callable) -> String:
+	return _mark(texts_of(read, HOUSES_FIRST, NOT_FOLLOWED), read)
+
+
+## path -> text without comment lines, of `first` and of all they name; {} when one of them cannot be read. `stops`: see
+## NOT_FOLLOWED.
+static func texts_of(read: Callable, first: Array[String], stops: Dictionary) -> Dictionary:
 	var path_of := {}
 	for c: Dictionary in ProjectSettings.get_global_class_list():
 		path_of[String(c["class"])] = String(c["path"])
 	var word := RegEx.create_from_string("\\b[A-Z]\\w+|\"res://[^\"]+\\.gd\"")
 	var texts := {}
-	var left: Array[String] = [FIRST]
+	for p: String in stops:
+		if not (stops[p] as Array).is_empty():
+			texts[p] = parts_of(String(read.call(p)), stops[p] as Array)
+			if texts[p] == "":
+				return {}
+	var left: Array[String] = first.duplicate()
 	while not left.is_empty():
 		var p: String = left.pop_back()
-		if texts.has(p):
+		if texts.has(p) or stops.has(p):
 			continue
 		var lines := PackedStringArray()
 		for l: String in String(read.call(p)).replace("\r", "").split("\n"):
 			if l.strip_edges() != "" and not l.strip_edges().begins_with("#"):
 				lines.append(l)
 		if lines.is_empty():
-			return ""
+			return {}
 		texts[p] = "\n".join(lines)
+		var words := {}
 		for m: RegExMatch in word.search_all(texts[p]):
-			var w := m.get_string()
+			words[m.get_string()] = true
+		for w: String in words:
 			if w.begins_with("\""):
 				left.append(w.substr(1, w.length() - 2))
 			elif path_of.has(w):
 				left.append(String(path_of[w]))
+	return texts
+
+
+## The functions and constants of these names out of a script's text, "" when one is not there; ["*"]: the whole of it.
+static func parts_of(text: String, names: Array) -> String:
+	var out := PackedStringArray()
+	var found := {}
+	var on := names.has("*")
+	var head := RegEx.create_from_string("^(?:static )?(?:func|const|var) (\\w+)")
+	for l: String in text.replace("\r", "").split("\n"):
+		if l.strip_edges() == "" or l.strip_edges().begins_with("#"):
+			continue
+		if not names.has("*") and not l.begins_with("\t") and not l.begins_with(")") and not l.begins_with("}") and not l.begins_with("]"):
+			var m := head.search(l)
+			on = typeof(m) != TYPE_NIL and names.has(m.get_string(1))
+			if on:
+				found[m.get_string(1)] = true
+		if on:
+			out.append(l)
+	return "\n".join(out) if names.has("*") or found.size() == names.size() else ""
+
+
+static func _mark(texts: Dictionary, read: Callable) -> String:
+	if texts.is_empty():
+		return ""
 	var names := texts.keys()
 	names.sort()
 	var ctx := HashingContext.new()

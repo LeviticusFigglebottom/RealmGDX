@@ -5,8 +5,8 @@ extends RefCounted
 ## Three loaders keep their own caches in user:// under keys that hash their scripts (any script edit misses):
 ## the voxel terrain field, the craft prefabs and the inn's dungeon volume. Each, on a miss there, asks here for a
 ## file baked at export time for the default seed and settings. These files are keyed by WHAT they hold (seed,
-## biome, pads, prefab kind, dungeon config) and by CONTENT_VERSION, never by script hashes, so an edit that does
-## not change the world leaves them valid. An edit that does change the world makes them stale: the CI check
+## biome, pads, prefab kind, dungeon config) and by CONTENT_VERSION, the inn and the houses also by the mark of the scripts
+## that build them (world/room_mark.gd), so an edit elsewhere leaves them valid. An edit of the ground that does change the world makes them stale: the CI check
 ## (tools/ci/shipped_cache_check.sh) rebakes into a scratch folder and fails when any byte differs, and the fix is
 ## to rebake (and bump CONTENT_VERSION when the change is wanted). Any other seed misses here and takes the cold path.
 ##
@@ -31,6 +31,7 @@ const DATA_SKIP := ["themes/fantasy/dungeons", "themes/fantasy/lands", "world/se
 static var _data_key := ""
 static var _data_key_dir := ""
 static var _data_mutex := Mutex.new()
+static var baked := {}                    # file name -> what it holds, of this process's bake (the manifest says it)
 
 
 ## The file name for one item: its kind and a hash of its identity and the content version.
@@ -126,6 +127,9 @@ static func bake_copy(kind: String, identity: String, src: String) -> void:
 	if is_instance_valid(f):
 		f.store_buffer(bytes)
 		f.close()
+		_data_mutex.lock()
+		baked[file_name(kind, identity)] = identity
+		_data_mutex.unlock()
 
 
 ## {name: sha256 hex} for every .bin in a folder.

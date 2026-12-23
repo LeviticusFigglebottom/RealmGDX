@@ -49,6 +49,8 @@ static func bake(tree: SceneTree) -> Dictionary:
 		var sz := FileAccess.get_file_as_bytes(dir.path_join(n)).size()
 		total += sz
 		files[n] = {"sha256": hashes[n], "bytes": sz}
+		if _Shipped.baked.has(n):
+			files[n]["of"] = _Shipped.baked[n]
 		kinds[n.get_slice("_", 0)] = int(kinds.get(n.get_slice("_", 0), 0)) + 1
 	var man := {"content_version": _Shipped.CONTENT_VERSION, "seed": DEFAULT_SEED, "files": files, "bytes": total}
 	var f := FileAccess.open(dir.path_join(_Shipped.MANIFEST), FileAccess.WRITE)

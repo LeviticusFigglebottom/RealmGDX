@@ -11,6 +11,10 @@ extends SceneTree
 ##         gets another data key, so no field, craft or dungeon name matches a shipped file (the default inn's
 ##         lookup misses); with the shipped data the inn finds its file again
 ##   SC09  the shipped inn was made by the scripts that lie here (world/room_mark.gd): red after a change without a bake
+##   SC10  the shipped houses were built by the scripts that lie here: each is named after its house and the houses' mark. A
+##         loader whose builders changed refuses them and the player's own kept copy, grows the house once and keeps it
+##   SC11  the houses' mark moves with a builder, the parts of other scripts that reach a house, and the voxel library; not
+##         with a comment, line endings or the rest of world/. No builder takes from a script the mark leaves out
 ##   SC08  a room of another generator is refused and built instead; planted: an older mark, and none
 ##   SC06  the shipped terrain meshes read back (VoxelOverworld's reader) equal the mesher's output for the shipped
 ##         field, on four tiles: the format round-trips and the file matches the field it ships with
@@ -22,6 +26,7 @@ extends SceneTree
 const ShippedT := preload("res://core/shipped_cache.gd")
 const DungeonT := preload("res://scenes/dungeon/dungeon.gd")
 const RoomMarkT := preload("res://world/room_mark.gd")
+const JobT := preload("res://world/grammar/voxel_craft_job.gd")
 const FieldT := preload("res://world/grammar/voxel_terrain_field.gd")
 const MesherT := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const OverworldT := preload("res://world/grammar/voxel_overworld.gd")
@@ -125,6 +130,8 @@ func _run() -> void:
 		"inn=%s other=%s field=%s off=%s" % [inn_hit.get_file(), miss, field_miss, off])
 	_mod_gate(cfg)
 	_room_gate(cfg)
+	_house_gate(files)
+	_mark_gate()
 	_terrain_gate(files)
 	_inn_gate(cfg, files)
 	print("PROD_PERF_SHIPPED_CACHE_SUMMARY: passed=%d failed=%d total=%d" % [_passed, _failed, _passed + _failed])
@@ -159,6 +166,85 @@ func _room_gate(cfg: DungeonSceneConfig) -> void:
 	DirAccess.remove_absolute(path)
 	_gate("SC08", took.values() == [true, false, false] and planted != now and said == now and cut != now and ends == now, "a room of another generator is refused",
 		"taken %s; one line more in dungeon_inn.gd gives %s, a comment more %s; one more in the voxel library %s, other line endings %s (%d library files)" % [took.values(), planted, said, cut, ends, RoomMarkT.library_files().size()])
+
+
+func _house_gate(files: Dictionary) -> void:
+	var now: String = RoomMarkT.of_sources(true)
+	var houses := {}
+	var old: Array[String] = []
+	for n: String in files:
+		if n.begins_with("craft_"):
+			var of := String((files[n] as Dictionary).get("of", ""))
+			var w := of.split("|")
+			if w.size() == 3 and n == ShippedT.file_name("craft", JobT.ship_identity(w[0], int(w[1]), now)):
+				houses[n] = {"id": "h", "kind": "structure", "type": w[0], "seed": int(w[1])}
+			else:
+				old.append(n)
+	_gate("SC10", now != "" and now == RoomMarkT.HOUSES and not houses.is_empty() and old.is_empty(), "the houses that ship are of these builders",
+		"mark %s, the scripts say %s, %d houses, %d of other builders%s" % [RoomMarkT.HOUSES, now, houses.size(), old.size(),
+			"" if now == RoomMarkT.HOUSES and old.is_empty() else "; STALE, rebake with tools/ci/shipped_cache_check.sh --write"])
+	var st: Dictionary = houses.values()[0] if not houses.is_empty() else {"id": "h", "kind": "structure", "type": "tavern", "seed": 1}
+	var hits := {}
+	var kept: Array[String] = []
+	var real: Dictionary = RoomMarkT._found.duplicate()
+	for step: String in ["as it lies", "a builder changed", "the same again"]:
+		if step == "a builder changed":
+			RoomMarkT._found[true] = "planted"
+		var job := JobT.new()
+		job.craft = JobT.Craft.new()
+		job._src_hash = JobT._sources_hash()
+		var path := job._cache_path(String(st["type"]), int(st["seed"]))
+		if step != "the same again" and FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
+		job._specs = [st]
+		job.keys = [JobT.key_of(st)]
+		job.built.resize(1)
+		job._grow(0)
+		hits[step] = job.cache_hits
+		kept.append(path)
+	RoomMarkT._found = real
+	for p: String in kept:
+		DirAccess.remove_absolute(p)
+	_gate("SC10", hits["as it lies"] == (0 if houses.is_empty() else 1) and hits["a builder changed"] == 0 and hits["the same again"] == 1 and kept[0] != kept[1] and kept[1] == kept[2],
+		"a changed builder refuses the shipped house and the player's own copy, which is grown once", "%s of %s|%d" % [hits, st["type"], st["seed"]])
+
+
+func _mark_gate() -> void:
+	var now: String = RoomMarkT.of_sources(true)
+	var mark := func(ending: String, more: String) -> String:
+		return RoomMarkT.houses_of(func(p: String) -> String: return RoomMarkT.read_file(p) + (more if p.ends_with(ending) else ""))
+	var line := "\nconst PLANTED := 1\n"
+	var moved := [mark.call("m4_structure_builder.gd", line), mark.call("cottage_grammar.gd", line), mark.call("poi_canvas.gd", line),
+		mark.call(".cpp", "\nint planted = 1;\n"), RoomMarkT.houses_of(func(p: String) -> String:
+			return RoomMarkT.read_file(p).replace("BRIDGE_CROWN_Y := ", "BRIDGE_CROWN_Y := 1.0 + ").replace("for g in 2:", "for g in 1:") if not p.ends_with("voxel_craft.gd") else RoomMarkT.read_file(p))]
+	var still := [mark.call("m4_structure_builder.gd", "\n# only a word\n"), mark.call("region_pager.gd", line), mark.call("dungeon_inn.gd", line),
+		mark.call("valley_landscape_builder.gd", line), RoomMarkT.houses_of(func(p: String) -> String: return RoomMarkT.read_file(p).replace("\r", "").replace("\n", "\r\n"))]
+	_gate("SC11", now != "" and moved.all(func(m: String) -> bool: return m != now and m != "") and still.all(func(m: String) -> bool: return m == now),
+		"the houses' mark moves with what builds them and with nothing else", "%s; moved %s, still %s" % [now, moved, still])
+	var texts: Dictionary = RoomMarkT.texts_of(RoomMarkT.read_file, RoomMarkT.HOUSES_FIRST, RoomMarkT.NOT_FOLLOWED)
+	var loose := _taken(texts)
+	texts["planted"] = "\tvar w := SettlementCity.wall_height(3)      # words: SettlementDoors.nothing"
+	_gate("SC11", texts.size() > 30 and loose.is_empty() and _taken(texts) == ["planted: SettlementCity.wall_height"], "no builder takes from a script the mark leaves out",
+		"%d scripts; %s; planted: %s" % [texts.size() - 1, loose, _taken(texts)])
+
+
+## What the houses' scripts take from one that NOT_FOLLOWED cuts off and does not name there. (The data's readers may be asked
+## for anything: the data is in the key.)
+func _taken(texts: Dictionary) -> Array[String]:
+	var cut := {}
+	for c: Dictionary in ProjectSettings.get_global_class_list():
+		var p := String(c["path"])
+		if RoomMarkT.NOT_FOLLOWED.has(p) and not (RoomMarkT.NOT_FOLLOWED[p] as Array).has("*") and not p.get_file() in ["data_packs.gd", "theme_data.gd"]:
+			cut[String(c["class"])] = RoomMarkT.NOT_FOLLOWED[p]
+	var words := RegEx.create_from_string("\"(?:[^\"\\\\]|\\\\.)*\"|#.*")
+	var use := RegEx.create_from_string("\\b([A-Z]\\w+)\\.(\\w+)")
+	var out: Array[String] = []
+	for p: String in texts:
+		for l: String in String(texts[p]).split("\n"):
+			for m: RegExMatch in use.search_all(words.sub(l, "", true)):
+				if cut.has(m.get_string(1)) and not (cut[m.get_string(1)] as Array).has(m.get_string(2)):
+					out.append("%s: %s" % [p.get_file(), m.get_string()])
+	return out
 
 
 ## SC07. The rebake of everything is test_shipped_cache_fresh; this one is short enough to run after every edit.
