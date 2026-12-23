@@ -1,0 +1,222 @@
+{
+ "format": "realm-town-election",
+ "schema_version": 1,
+ "doc": "Cloud CT, rows A51 and G159: the walked town's election day (TownElection, game/world/townlife/parts/town_election.gd; the vote itself is ElectionCampaignSim). Every `cycle.every_days` days, on `cycle.offset`, two people of the town stand on the square from `hours.from`, and at `hours.count` the votes are counted; whom the town chose sits on its realm's council until the next one and carries out the `pledges` row they stood on (`motion`: a motion of data/progression/faction_hall.json, its effect and fading are ValleyCouncil's). It is named the evening before from `hours.eve` on. `people`: those who may stand (`stands`: a pledge) or vote, by their key in data/ai/belorgard_residents.json, with the leanings the vote reads (politics/election_campaigns.json trait weights). `pleas`: what a speech is spoken to, a platform of that file. `limits`: what one player may do in one election. `offer`: what a vote costs, by honesty, and how likely the asking is told, in hundredths. `at`: the hustings' middle, metres from the middle of the square; the first free row is taken.",
+ "cycle": {"every_days": 14, "offset": 3},
+ "hours": {"eve": 16, "from": 8, "crowd": 9, "count": 16, "until": 18},
+ "voters": 7,
+ "limits": {"speeches": 1, "bribes": 2},
+ "minutes": {"speech": 30, "offer": 10, "vote": 5},
+ "offer": {
+  "base": 60,
+  "per_honest": 0.6,
+  "told_base": 10,
+  "told_per_honest": 0.7,
+  "told_min": 10,
+  "told_max": 75
+ },
+ "vote_min_rank": 1,
+ "opinion_bp": 110,
+ "fame": {"backed": 3, "spoke_against": -2, "found_out": -3},
+ "stay_away": [
+  "siege",
+  "plague"
+ ],
+ "pledges": {
+  "low_levy": {
+   "motion": "lower_tariff",
+   "short": "lower dues",
+   "says": "Lower dues at the stalls. A town that trades is a town that eats.",
+   "done": "The dues are cut: goods at the stalls cost less from today."
+  },
+  "strong_watch": {
+   "motion": "fund_watch",
+   "short": "a stronger watch",
+   "says": "A watch that is paid is a watch that stays awake. Give me the purse for it.",
+   "done": "The watch gets its purse: a shift on the road pays more from today."
+  }
+ },
+ "pleas": {
+  "low_levy": {
+   "label": "Speak to their purses",
+   "care": "the purse"
+  },
+  "strong_watch": {
+   "label": "Speak to their safety",
+   "care": "a safe road"
+  },
+  "civic_alms": {
+   "label": "Speak to their hearts",
+   "care": "kindness"
+  }
+ },
+ "people": {
+  "orin_forge": {
+   "stands": "strong_watch",
+   "traits": {"bold": 20, "kind": 15, "honest": 50, "greedy": 10, "loyal": 25}
+  },
+  "marta_quillfeather": {
+   "traits": {"bold": 20, "kind": 30, "honest": 20, "greedy": 25, "loyal": 30}
+  },
+  "maelis_coin": {
+   "stands": "low_levy",
+   "traits": {"bold": 10, "honest": 25, "greedy": 60, "ambitious": 50, "loyal": 10}
+  },
+  "vela_loom": {
+   "stands": "low_levy",
+   "traits": {"bold": 10, "kind": 35, "honest": 40, "greedy": 25, "loyal": 20}
+  },
+  "dain_copper": {
+   "stands": "low_levy",
+   "traits": {"bold": 10, "kind": -15, "honest": -40, "greedy": 75, "ambitious": 40, "loyal": 10}
+  },
+  "tessa_road": {
+   "stands": "low_levy",
+   "traits": {"bold": 35, "kind": 25, "honest": 40, "greedy": 15, "loyal": 25}
+  },
+  "wendel_marsh": {
+   "traits": {"kind": 30, "honest": 40, "greedy": 20, "pious": 25, "loyal": 25}
+  },
+  "odile_vane": {
+   "traits": {"bold": 10, "kind": 40, "honest": 50, "greedy": -20, "pious": 50, "loyal": 30}
+  },
+  "torwald_reed": {
+   "stands": "strong_watch",
+   "traits": {"bold": 50, "kind": 10, "honest": 55, "greedy": -10, "loyal": 60}
+  },
+  "garren_pike": {
+   "stands": "strong_watch",
+   "traits": {"bold": 45, "honest": 10, "greedy": 35, "loyal": 35, "hot": 40}
+  },
+  "lyra_fenwick": {
+   "stands": "strong_watch",
+   "traits": {"bold": 25, "kind": 30, "honest": 50, "greedy": -15, "loyal": 45}
+  },
+  "edyth_barrow": {
+   "traits": {"bold": 5, "kind": 50, "honest": 45, "greedy": -20, "pious": 35, "loyal": 30}
+  },
+  "baker": {
+   "traits": {"bold": 15, "kind": 20, "honest": 30, "greedy": 30, "loyal": 20}
+  }
+ },
+ "at": [
+  [0, 5.5],
+  [5.5, 0],
+  [-5.5, 0],
+  [0, -5.5],
+  [4, 4],
+  [-4, 4],
+  [4, -4],
+  [-4, -4],
+  [0, 8],
+  [8, 0],
+  [-8, 0],
+  [0, -8],
+  [6, 6],
+  [-6, 6],
+  [6, -6],
+  [-6, -6],
+  [0, 11],
+  [11, 0],
+  [-11, 0],
+  [0, -11],
+  [8, 8],
+  [-8, 8],
+  [8, -8],
+  [-8, -8]
+ ],
+ "apart_m": 2.6,
+ "reach_m": 2.4,
+ "stand": {
+  "table": [
+   "table",
+   "ledger"
+  ],
+  "candidate": [
+   "crate",
+   "banner_blue"
+  ]
+ },
+ "words": {
+  "eve": "Tomorrow {town} chooses its councillor on the square: {a} for {pa}, or {b} for {pb}. The count is at {count}.",
+  "eve_title": "Tomorrow: the town chooses",
+  "today": "The town chooses today: {a} or {b}. The count is on the square at {count}.",
+  "clerk_name": "The Ballot Table",
+  "prompt_clerk": "[@interact] The ballot table: the count is at {count}",
+  "prompt_clerk_done": "[@interact] The ballot table: {who} is chosen",
+  "prompt_candidate": "[@interact] Hear {who}: {pledge}",
+  "title_candidate": "{who}",
+  "subtitle": "Stands for the council: {pledge}",
+  "subtitle_clerk": "{town} chooses its councillor",
+  "body_clerk": "Two stand, seven vote, one sits on the council until the next choosing.",
+  "body_clerk_three": "Three stand, you among them. Seven vote.",
+  "fact_now": "If they chose now",
+  "fact_voter": "For {who}, {how}. Moved by {care}",
+  "fact_yours": "You",
+  "did_speech": "spoke for {who}",
+  "did_against": "spoke against {who}",
+  "did_bribe": "bought {who}",
+  "did_vote": "voted for {who}",
+  "sure": "surely",
+  "likely": "likely",
+  "unsure": "barely",
+  "voters": "Who votes, and how they lean",
+  "voters_title": "The Seven Who Vote",
+  "voters_body": "A good speech is spoken to what moves the most of them.",
+  "for": "Speak for {who}",
+  "for_hint": "Once in an election. Half an hour",
+  "for_self": "Speak for yourself",
+  "against": "Speak against {who}",
+  "against_hint": "Once in an election. {who} will remember it",
+  "spoken": "You have had your say in this election",
+  "speech_title": "What Will You Speak To?",
+  "speech_body": "The square turns to you.",
+  "plea_hint": "Moves {n} of the seven",
+  "speech_great": "The square roars.",
+  "speech_good": "Heads nod here and there.",
+  "speech_flat": "It falls flat. Somebody laughs.",
+  "moved": "It would now be {now}.",
+  "buy": "Buy a vote for {who}",
+  "buy_self": "Buy a vote for yourself",
+  "buy_hint": "Two at most. If it is told, {who} is shamed and the watch has your name",
+  "buy_hint_self": "Two at most. If it is told, you are shamed and the watch has your name",
+  "buy_none": "No more votes are to be had",
+  "buy_title": "Whose Vote?",
+  "buy_body": "You speak low. Honest people ask more, and may tell.",
+  "buy_row": "{who}, {price|money}",
+  "told_low": "Will hold their tongue",
+  "told_mid": "Might tell",
+  "told_high": "Honest: will likely tell",
+  "bought": "{who} takes the coin and looks at nobody.",
+  "found_out": "{who} holds your coin up for the whole square to see. The watch has your name.",
+  "short": "Your purse is too light",
+  "vote": "Give {who} your vote",
+  "vote_self": "Vote for yourself",
+  "vote_hint": "You have one",
+  "vote_no": "A vote needs a rank with the realm, or a house or business in town",
+  "vote_done": "You have voted",
+  "voted": "Your token drops into the box.",
+  "stand": "Stand yourself: {pledge}",
+  "stand_hint": "You would sit on the council, and keep the promise",
+  "stand_no": "Only those of rank {rank} may stand",
+  "stood": "The clerk writes your name under the others.",
+  "wait": "Wait for the count",
+  "wait_hint": "{count}",
+  "back": "Back",
+  "leave": "Leave",
+  "you": "you",
+  "You": "You",
+  "result": "{who} is chosen, {votes}.",
+  "result_you": "You are chosen, {votes}.",
+  "to": " to ",
+  "result_title": "{who} sits on the council",
+  "result_title_you": "You sit on the council",
+  "how_turned": "Without you it was {who}'s.",
+  "how_moved": "You moved {n|vote}, and it changed nothing.",
+  "how_none": "What you did changed no vote.",
+  "how_against": "{who} knows who spoke against them.",
+  "chair": "councillor",
+  "fact_chair": "On the council",
+  "fact_chair_v": "{who}, for {pledge}"
+ }
+}

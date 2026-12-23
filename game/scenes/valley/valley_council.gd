@@ -479,6 +479,21 @@ func sit() -> Array:
 	return out
 
 
+## A chosen councillor's promise takes effect at once (TownElection), as a passed motion of `kind` does: the same peak, the same
+## fading. `text` is told on the notice board under `title`. False when the hall knows no such motion.
+func enact_pledge(kind: String, title: String, text: String, ref: String) -> bool:
+	var fid := town_faction()
+	var mc := motion_cfg(kind)
+	var fl := ledger()
+	if fl == null or fid == "" or mc.is_empty() or not bool(fl.enact_pledge(fid, kind, ref).get("ok", false)):
+		return false
+	effects[kind] = {"faction_id": fid, "motion_id": ref, "title": String((FactionLedger.MOTION_CATALOG[kind] as Dictionary)["title"]),
+		"enacted_day": today(), "peak_bp": clampi(int(mc.get("peak_bp", 0)), 0, BP), "days": maxi(1, int(mc.get("days", 28)))}
+	_proclaim(title, text, ref)
+	apply_effects()
+	return true
+
+
 func _outcome(kind: String, fid: String, motion_id: String, motion_kind: String, title: String, text: String, d: int) -> Dictionary:
 	outcome_seq += 1
 	var rec := {"seq": outcome_seq, "day": d, "kind": kind, "faction_id": fid, "motion_id": motion_id, "motion_kind": motion_kind,

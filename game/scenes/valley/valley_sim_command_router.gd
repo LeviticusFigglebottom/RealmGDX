@@ -120,7 +120,7 @@ const GATHER_OPS: Array[StringName] = [
 
 const ELECTION_OPS: Array[StringName] = [
 	&"election_stand", &"election_lobby", &"election_bribe",
-	&"election_smear", &"election_speech", &"election_tally",
+	&"election_smear", &"election_speech", &"election_tally", &"election_vote",
 ]
 
 var _session: Object = null          # ValleySession (duck-typed to avoid cyclic preload)
@@ -775,7 +775,7 @@ func _handle_election(cmd: GameCommand) -> Dictionary:
 		var avail := (purse_v as ValleyPurse).coin(cmd.slot) if purse_v is ValleyPurse else 0
 		if avail < offer:
 			return {"ok": false, "error": "insufficient_coin", "required": offer, "available": avail}
-		var res := el.buy_vote(cmd.slot, cid, int(a.get("elector_id", 0)), offer, int(a.get("witnesses", 0)))
+		var res := el.buy_vote(cmd.slot, cid, int(a.get("elector_id", 0)), offer, int(a.get("witnesses", 0)), String(a.get("for_candidate", "")))
 		if bool(res.get("ok", false)):
 			var surf_v: Variant = _session.get("surfaces")
 			if surf_v is ValleySurfaces and (surf_v as ValleySurfaces).has_player(cmd.slot):
@@ -785,7 +785,9 @@ func _handle_election(cmd: GameCommand) -> Dictionary:
 	if cmd.op == &"election_smear":
 		return el.smear_rival(cmd.slot, cid, String(a.get("target_candidate_id", "")), String(a.get("claim_tag", "corruption")), bool(a.get("exposed", false)))
 	if cmd.op == &"election_speech":
-		return el.deliver_speech(cmd.slot, cid, String(a.get("platform_id", "low_levy")))
+		return el.deliver_speech(cmd.slot, cid, String(a.get("platform_id", "low_levy")), String(a.get("for_candidate", "")), bool(a.get("against", false)))
+	if cmd.op == &"election_vote":
+		return el.cast_ballot(cmd.slot, cid, String(a.get("candidate_id", "")))
 	return el.tally_campaign(cid)
 
 

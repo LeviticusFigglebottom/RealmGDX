@@ -96,6 +96,8 @@ const MOTION_CATALOG: Dictionary = {
 	},
 }
 
+const COUNCIL_SEATS := 5
+
 const DEED_ALIASES: Dictionary = {
 	"help_poor": "deed.Gift",
 	"defend_town": "deed.Rescue",
@@ -556,11 +558,15 @@ func bind_chronicle_step(job: Dictionary) -> bool:
 					continue
 				var owner_id := int(s.get("owner", 0))
 				var ctrl := String(rkbi.get(owner_id, "iron_crown"))
+				var chair: Variant = (settlements.get(sid, {}) as Dictionary).get("chair", null)
 				settlements[sid] = {
 					"id": sid,
 					"name": String(s.get("name", "Settlement")),
 					"controlling_faction": ctrl,
 				}
+				if chair is Dictionary:        # whom the town chose sits on, through the daily refresh and under a new lord
+					settlements[sid]["chair"] = chair
+					_seat_chair(sid)
 				setl_ids.append(sid)
 				for slot_id: int in job["slot_ids"]:
 					if not _slots.has(slot_id):
@@ -599,7 +605,7 @@ func _bind_realm(job: Dictionary, r_v: Variant) -> void:
 
 	var councillors: Array = []
 	for n_v: Variant in ((job["sworn_by_realm"] as Dictionary).get(rid, []) as Array):
-		if councillors.size() >= 5:
+		if councillors.size() >= COUNCIL_SEATS:
 			break
 		if not (n_v is Dictionary):
 			continue
@@ -1490,6 +1496,44 @@ func resolve_council_vote(faction_id: String, motion_id: String, tick: int = 0) 
 	return {"ok": true, "result": result.duplicate(true)}
 
 
+## A town's chair on its realm's council goes to whom the town chose (TownElection): `who` {id, name, role, traits}, or a
+## player ({slot, name}; the rank is the player's own ladder, the chair then has no councillor's voice but theirs). The council
+## keeps its size: the last of the realm's own gives up the chair.
+func set_town_chair(settlement_id: int, who: Dictionary) -> Dictionary:
+	if not settlements.has(settlement_id) or not (_is_valid_int(who.get("id")) or is_valid_slot(who.get("slot"))):
+		return {"ok": false, "error": "unknown settlement or nobody named"}
+	settlements[settlement_id]["chair"] = who.duplicate(true)
+	return {"ok": true, "faction_id": _seat_chair(settlement_id)}
+
+
+func town_chair(settlement_id: int) -> Dictionary:
+	return ((settlements.get(settlement_id, {}) as Dictionary).get("chair", {}) as Dictionary).duplicate(true)
+
+
+## Puts the holder of the town's chair on the council of the realm that rules it. Returns that realm ("" when none).
+func _seat_chair(settlement_id: int) -> String:
+	var st: Dictionary = settlements[settlement_id]
+	var fid := String(st.get("controlling_faction", ""))
+	if not factions.has(fid):
+		return ""
+	var who: Dictionary = st["chair"]
+	var seats: Array = (factions[fid] as Dictionary)["councillors"]
+	var at := -1
+	for i in seats.size():
+		if int((seats[i] as Dictionary).get("town", 0)) == settlement_id:
+			at = i
+	if at < 0 and seats.size() >= COUNCIL_SEATS:
+		for i in seats.size():
+			if int((seats[i] as Dictionary).get("town", 0)) == 0:
+				at = i                         # the last that is not another town's
+	if at >= 0:
+		seats.remove_at(at)
+	if who.has("id"):
+		seats.append({"id": int(who["id"]), "name": String(who.get("name", "")), "role": String(who.get("role", "councillor")),
+			"traits": (who.get("traits", {}) as Dictionary).duplicate(), "town": settlement_id})
+	return fid
+
+
 ## A person who holds a station in the realm by birth (the ruler, an heir, a noble or official the player steps into)
 ## is known at its hall: the slot's standing, trust and deeds there are raised to what `rank_index` asks, and the
 ## rank is theirs. Never lowers a rank or a number already above it. {ok, rank_index, rank_id}.
@@ -1518,6 +1562,18 @@ func get_settlement_rep(player_slot: int, settlement_id: int) -> Dictionary:
 	if not has_slot(player_slot) or not (_slots[player_slot]["settlements"] as Dictionary).has(settlement_id):
 		return {}
 	return ((_slots[player_slot]["settlements"] as Dictionary)[settlement_id] as Dictionary).duplicate(true)
+
+
+## A town's chosen councillor carries out what was promised (TownElection), without a motion: a fresh enactment in place of a
+## running one. {ok}.
+func enact_pledge(faction_id: String, motion_kind: String, ref: String) -> Dictionary:
+	if not factions.has(faction_id) or not MOTION_CATALOG.has(motion_kind):
+		return {"ok": false, "error": "unknown faction_id or motion_kind"}
+	lapse_policy(faction_id, motion_kind)
+	var md: Dictionary = MOTION_CATALOG[motion_kind]
+	((factions[faction_id] as Dictionary)["enacted_policies"] as Array).append({"motion_id": ref, "motion_kind": motion_kind,
+		"title": String(md["title"]), "sponsor_slot": 0, "summary": String(md["policy_summary"]), "ayes": 0, "nays": 0})
+	return {"ok": true, "title": String(md["title"])}
 
 
 ## B2 (cloud X factions): an enacted policy whose effect has run its course lapses, so the council may be asked for
@@ -1772,6 +1828,15 @@ func from_shared_save_dict(d: Variant, clear_slots: bool = true) -> Dictionary:
 			if std.has("id") and (not _is_valid_int(std["id"]) or int(std["id"]) != sid):
 				return {"ok": false, "error": "mismatched settlement id %d" % sid}
 			std["id"] = sid
+			if std.has("chair"):
+				var ch: Variant = std["chair"]
+				if not (ch is Dictionary) or not (_is_valid_int((ch as Dictionary).get("id")) or is_valid_slot((ch as Dictionary).get("slot"))):
+					return {"ok": false, "error": "invalid chair of settlement %d" % sid}
+				for ck2: String in ["id", "slot"]:
+					if (ch as Dictionary).has(ck2):
+						ch[ck2] = int(ch[ck2])
+				for tk2: Variant in ((ch as Dictionary).get("traits", {}) as Dictionary).keys():
+					ch["traits"][tk2] = int(ch["traits"][tk2])
 			parsed_setls[sid] = std
 	else:
 		parsed_setls = settlements.duplicate(true)

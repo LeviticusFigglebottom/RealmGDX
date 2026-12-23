@@ -17,6 +17,9 @@ var people: Array[Dictionary] = []
 ## Lane M: residents away from the valley (store key -> reason, e.g. "levy"): they take the road out and stay away.
 ## Held by reference from RealmWatch.absent_keys (AiDirector.setup), which only ever changes it in place.
 var absent: Dictionary = {}
+## Residents asked to stand elsewhere for some hours (store key -> {zone, activity}): the hustings and its crowd on an election
+## day (TownElection sets it, and clears it when the town has other cares). Those away with the levy stay away.
+var posted: Dictionary = {}
 ## The town's TownPressure reason tokens (PersonStore.town_reasons, worst first). `town_acts` in the residents data
 ## turns them into small changes of where people are (a siege keeps them in, a famine queues them at the granary...).
 ## Set directly (tests), or read through `town_source` when one is bound (AiDirector: the valley's ValleyDeeds).
@@ -152,6 +155,10 @@ func at_person(person: Dictionary, minute: int, market_day: bool = false) -> Dic
 		return {"zone": "crossroads", "activity": "road_traffic", "source": "absent",
 			"brain_state": String(absent[String(person["key"])]), "brain_zone": ""}
 	var res := at(String(person["row_key"]), minute, market_day, int(person.get("shift_min", 0)))
+	if posted.has(String(person.get("key", ""))):
+		res.merge(posted[String(person["key"])] as Dictionary, true)
+		res["source"] = "posted"
+		return res
 	if _town_rules.is_empty():
 		return res
 	var reasons := current_town_reasons()
