@@ -2,6 +2,8 @@
 - branch: claude/fix-defeat-breath @ 2b05e7f9 (with) and a62d002e (without); Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 1 pass, 2 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
+- **free_with_1: 0 downs, and the six others were dead 74 s after he came in; the rest of its time is the old stand-off with the seventh skeleton over the bier** (4.0 m, it at (8179.6, 1.5, 14.4) in "stalk", 24 health left). 2b05e7f9 and a62d002e do not have the ground behind the stone (143437a9), so a `free` run cannot end by itself unless that skeleton happens to come.
+
 `still` = still=1, `free` = he gives ground; `with` = 2b05e7f9, `without` = a62d002e; the driver of f1654607 in both; times from his coming in
 
 | run | downs | by whom | alive at the end | seconds below | downs in the first 300 s |
