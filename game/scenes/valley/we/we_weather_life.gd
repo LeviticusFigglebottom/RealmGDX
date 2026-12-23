@@ -278,6 +278,10 @@ func answer(npc: int, old := false) -> String:
 	if not c.is_empty():
 		t = t.replace("{when}", when_word(_minute(), float(c["in_hours"]))).replace("{hours}", hours_word(float(c["in_hours"])))
 	var knee: Array = doc().get("knee", [])
+	var ws := WeatherActs.sim_of(v)
+	var dry: Array = doc().get("drought", [])
+	if ws != null and ws.dry_spell and not dry.is_empty() and not (String(c.get("state", "")) in ["rain", "storm"]):
+		return String(dry[posmod(pick, dry.size())]) + t
 	return (String(knee[posmod(pick, knee.size())]) if old and not knee.is_empty() else "") + t
 
 

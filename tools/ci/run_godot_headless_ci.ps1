@@ -73,6 +73,7 @@ $godotSuites = @(
     # Cloud WE: the wind on arrows, the mark that shows it, its planted faults (seconds).
     @{ Name = "test_we_wind_shot"; Script = "res://scenes/valley/we/tests/test_we_wind_shot.gd" },
     @{ Name = "test_we_roads_unit"; Script = "res://tests/we/test_we_roads_unit.gd" },
+    @{ Name = "test_weather_lands"; Script = "res://world/weather/tests/test_weather_lands.gd" },
     @{ Name = "test_we_horse_unit"; Script = "res://scenes/valley/we/tests/test_we_horse_unit.gd" },
     @{ Name = "test_we_sight"; Script = "res://scenes/valley/tests/test_we_sight.gd" },
     # Cloud WE: heat, lightning on a height, dawn mist, gales, the land ahead: the rules (seconds).
@@ -234,6 +235,7 @@ $godotSuites = @(
     @{ Name = "test_we_start_season"; Script = "res://tests/we/test_we_start_season.gd" },
     @{ Name = "test_we_settlement_sky"; Script = "res://scenes/valley/we/tests/test_we_settlement_sky.gd" },
     @{ Name = "test_we_roads_e2e"; Script = "res://tests/we/test_we_roads_e2e.gd" },
+    @{ Name = "test_we_country_e2e"; Script = "res://tests/we/test_we_country_e2e.gd" },
     @{ Name = "test_we_ice_e2e"; Script = "res://tests/we/test_we_ice_e2e.gd" },
     # Cloud WE: the open country's sky by the player's keys, F5 and F9 (REALM_REGION set in the test).
     @{ Name = "test_we_open_sky_journey"; Script = "res://tests/we/test_we_open_sky_journey.gd" },

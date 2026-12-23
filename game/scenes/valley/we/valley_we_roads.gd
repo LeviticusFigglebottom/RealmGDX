@@ -24,6 +24,7 @@ var _accum := TICK_S
 var _told_id := 0
 var _season := ""
 var _feast_day := -1
+var _dry_hour := -1                 # the hour the Chronicle was last asked for a drought
 var _warm := {}                   # slot -> insulation
 var _warm_at := {}
 
@@ -55,6 +56,7 @@ func tick() -> void:
 	var s := _session()
 	if s == null or s.weather_sim == null or not bool(host.get(&"_ready_done")):
 		return
+	_drought(s)
 	tell_chronicle(s)
 	_tell_season(s)
 	var slot := int(host.get(&"local_slot"))
@@ -103,8 +105,34 @@ static func insulation_of(p_host: Node, slot: int) -> float:
 ## A journey was opened in the same valley: its season is no turn of the year, and the Chronicle is told anew.
 func on_loaded() -> void:
 	_season = ""
+	_dry_hour = -1
 	told = {}
 	_told_id = 0
+
+
+## Once an hour of the clock: whether the history has a drought on the country round the active town. The sky keeps to it
+## (WeatherClimateSim.set_dry_spell) from then on, so the failed harvest the Chronicle reckons is the one he sees.
+func _drought(s: ValleySession) -> void:
+	@warning_ignore("integer_division")
+	var hour := s.weather_sim.current_tick / 60
+	if hour == _dry_hour or s.chronicle == null:
+		return
+	var first := _dry_hour < 0
+	_dry_hour = hour
+	var dry := drought_at(s.chronicle, s.active_settlement_id)
+	if dry == s.weather_sim.dry_spell:
+		return
+	s.weather_sim.set_dry_spell(dry)
+	last_word = ValleyRoadTravel.word("drought_here" if dry else "drought_over")
+	if not first or dry:
+		ValleyRoadTravel.of(host)._toast(last_word)
+
+
+static func drought_at(ch: Object, sid: int) -> bool:
+	for row: Dictionary in ch.call(&"get_settlements"):       # signal_fit: ok the native Chronicle
+		if int(row.get("id", 0)) == sid:
+			return bool(row.get("drought", false))
+	return false
 
 
 ## A new season is told when it turns, and a feast on its morning.
