@@ -32,6 +32,9 @@ New here: every New Journey now has its own save. In the older builds, a second 
 - Loading a journey takes a while: @LOAD@ on our PC.
 - The guards shout after a thief but come very late, and a burnt granary is hardly spoken of.
 - Grain is dear on your first morning in the first world you are offered: Marta's errand takes 48 of your 150 coppers. The stall tells you the price first.
+- The first notice on the board, "Bread for Fenarfell", cannot be finished: the road there is still closed. Ser Aldric offers it too.
+- New Journey offers one place to begin, Belorgard; the guide in the folder still speaks of a choice.
+- In rare fights in the barrow a foe stops striking, or breaks your guard again and again against a wall. Striking or moving away ends it.
 - You cannot fight from the saddle yet.
 - The six worlds of New Journey still play nearly alike in the valley.
 - The Warden of the Vault is still too easy.
