@@ -144,15 +144,18 @@ func _hush(slot: int) -> void:
 			rec.reel_t = 1.0e9
 
 
+var cuts: Array[StringName] = []         # the ways he struck, blow by blow
+
+
 ## He swings by his own body: [blows struck, last answer of the wood].
-func _swing(f: Dictionary, most: int) -> Array:
+func _swing(f: Dictionary, most: int, dir := &"auto") -> Array:
 	var n := 0
 	var last := {}
 	while n < most and not (sd.slots[int(f.slot)].cleared as Dictionary).has(String(f.thing.id)):
 		_face(f)
 		a.vitals.reset()
 		(lv.dungeon_fight()._st(lv.local_slot).last as Dictionary).erase("thing_blow")
-		a.command(&"attack_press", {"dir": &"right"})
+		a.command(&"attack_press", {"dir": dir})
 		await _frames(2)
 		a.command(&"attack_release")
 		for i in 150:
@@ -161,6 +164,7 @@ func _swing(f: Dictionary, most: int) -> Array:
 				break
 		n += 1
 		last = (lv.dungeon_fight()._st(lv.local_slot).last as Dictionary).get("thing_blow", {})
+		cuts.append(a.fsm.dir)
 	return [n, last]
 
 
@@ -338,7 +342,12 @@ func _run() -> void:
 		var id := String(k.thing.id)
 		await _stand(k)
 		_hush(slot)
+		print("     %s stands %.2f m high, he is in place %d of %d" % [id, float(k.thing.hi.y - k.thing.lo.y) * sd.cell_world(slot, Vector3.UP).distance_to(sd.cell_world(slot, Vector3.ZERO)), lv.site_dungeon_slot_here(), slot])
+		cuts.clear()
+		var side := await _swing(k, 1, &"right")
 		var s := await _swing(k, 5)
+		print("     a cut to the side: %s; then %s" % [str(side[1]), str(cuts.slice(1))])
+		_ok("SB5", cuts.size() > 1 and cuts.slice(1).all(func(c: StringName) -> bool: return c == &"overhead"), "at what stands low he strikes from above")
 		_ok("SB5", (save.site_state(site).get("broken", []) as Array).has(id), "%d blows and it is broken (%s)" % [int(s[0]), str(s[1])])
 		sd.unmount(slot)
 		lv.world.site_dungeon_slot(slot, int(k.level))

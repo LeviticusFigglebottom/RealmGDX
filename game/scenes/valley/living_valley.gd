@@ -4404,6 +4404,16 @@ func fight_things(_slot: int, reach: float) -> Dictionary:
 	return SiteBreak.row_near(world.site_dungeons, place, player_actor.global_position, Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw)), reach)
 
 
+## Nobody in reach, and before him stands something a cut to the side would go over (SiteBreak: a crate, a keg).
+func _low_thing_ahead() -> bool:
+	var row := fight_things(local_slot, LOW_THING_REACH_M)
+	return not row.is_empty() and float(row.height) < LOW_THING_M and dungeon_fight().pick_target(local_slot, LOW_THING_REACH_M, 0.5).is_empty()
+
+
+const LOW_THING_M := 1.0
+const LOW_THING_REACH_M := 1.9
+
+
 ## The world rule combat.destruction ("off": weapons never change the place).
 func blows_break() -> bool:
 	var ov: Variant = session.game_session.config_overrides if session != null and session.game_session != null else null
@@ -5059,6 +5069,7 @@ func _tick_live_combat(dt: float) -> void:
 	# P3 ruling: that window is the only one; the hero's body asks it when a blow meets his guard (RigActor.parry_judge).
 	player_actor.parry_judge = _player_parry_open if combat_sys != null else Callable()
 	player_actor.strike_host = _on_hero_strike
+	player_actor.low_ahead = _low_thing_ahead
 	player_actor.throw_judge = _throw_wanted
 	if not player_actor.anim_event.is_connected(_on_hero_beat):
 		player_actor.anim_event.connect(_on_hero_beat)
