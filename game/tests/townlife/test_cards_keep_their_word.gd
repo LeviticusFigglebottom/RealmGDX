@@ -177,7 +177,7 @@ func _lock() -> void:
 	ValleySkillLessons.planted_off = true
 	var farm := await _press("pick_wardlock_pin")
 	ValleySkillLessons.planted_off = false
-	_gate("CK2 farm", bool(farm[0]) and not _kept(farm[1], farm[2], 10, ""), "planted: with the day's bound off the pin teaches again, and the check sees it", _said(farm[1], farm[2]))
+	_gate("CK2 farm", bool(farm[0]) and _kept(farm[1], farm[2], 10, "roguery") and not _kept(farm[1], farm[2], 10, ""), "planted: with the day's bound off the pin teaches again, and the check sees it", _said(farm[1], farm[2]))
 	await _shut()
 
 
