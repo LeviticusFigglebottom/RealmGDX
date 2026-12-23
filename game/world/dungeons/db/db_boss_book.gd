@@ -23,15 +23,19 @@ const DTYPES := ["", "cut", "crush", "pierce", "heat", "cold", "water", "shock",
 const MIN_BOSSES := 15
 
 static var _data: Dictionary = {}
+static var _lock := Mutex.new()          # workers who open levels ask who the boss is
 static var _text: Dictionary = {}
 static var _text_theme := ""
 
 
 static func data() -> Dictionary:
+	_lock.lock()
 	if _data.is_empty():
 		var v: Variant = DataRoot.load_json(DATA_REL)
 		_data = v if v is Dictionary else {}
-	return _data
+	var got := _data
+	_lock.unlock()
+	return got
 
 
 static func rules() -> Dictionary:
