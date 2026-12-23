@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 19:35 UTC, renewed by a script every quarter of an hour)
+(state of 19:51 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -21,33 +21,34 @@
 **Known reds, not to be chased again**
 - test_at_ease, one crossbow row: small, drawing, 14.9 cm on f68ea6ab, 78f6c796 and the frozen playtest; mended on 6ad0a66d, which has robe, putting away, 14.7 instead (trace in RES_1223_185257). With motion.
 - test_n_water_e2e SADDLE on prod-motion-swim-one d5905cf0: a wall at x -19 stops the horse, the lane check looks only near the man (RES_1223_165221). Not run yet on 78f6c796.
-- test_big_foe_camera BC1 (den mother, ember wyrm) on creatures 2a274c78, which lacks weapons' lens 07e01744. Not run yet on 999af14f.
+- (mended) test_big_foe_camera BC1 was red on creatures 2a274c78, green on 999af14f.
 - test_region_sweep on branches without perf's keep 3bc13753; green with it.
 - n_audit2_e2e BARREL_E, n_band_e2e PLACES (2), n_rv_words_e2e ASSIZE on the playtest line: explained in RES_1223_155637_one-playtest3_b.md.
 
 **Decisions and traps**
-- prod-worldgen-shapes a053633a does not compile (the file declaring VillageShape was never added): answered, waits for worldgen's new commit.
+- prod-worldgen-shapes a053633a did not compile (VillageShape); the file came with 0e7f9eb1, no new request yet.
 - test_lord_fights lives on claude/prod-lord-probe only; on the creatures' branch it fights nobody and says nothing.
 - Memory is the limit: at most 13 GB reckoned by known peaks, imports one at a time. Run nothing past the runner: my one check beside it cost a home_land run of 13 minutes.
 - "0 SCRIPT ERROR" in a suite's own green row is no error: count only lines that begin with `SCRIPT ERROR:`.
 - Many suites name --fixed-fps 60 in their header; the CI script does not use it and neither do I, unless the request says so (weapons' lanes do). A suite that steps by itself does not care.
 
-**What I wait for:** motion (the robe's crossbow row), worldgen (VillageShape). `1223_182359_first-morning` and `1223_185811_key-looks` belong to no runner's group and had no taker when I last looked; the first is mostly in the frozen playtest round.
+**What I wait for:** motion (the robe's crossbow row), worldgen (a new request for prod-worldgen-shapes). Requests that fit no runner's group (ui, key-looks, chart-survey ...) are taken by whoever has room: look whether a RES file is there. `1223_193617_chart-survey` had none at 19:38 UTC.
 
 **Open requests**
 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
-| 1223_155637_one-playtest3_b | claude/pc-playtest3 5ab9c11bf | 54 green, 5 not | test_defeat_frame.on_5ab9c11b, test_sleep_frame.on_5ab9c11b, test_voice_slips.on_5ab9c11b | test_enlist_absent.on_5ab9c11b, test_enlist_fell.on_5ab9c11b, test_enlist_field.on_5ab9c11b, test_enlist_miss.on_5ab9c11b, test_enlist_peace.on_5ab9c11b, test_enlist_serve.on_5ab9c11b, test_enlist_walk.on_5ab9c11b, test_ledger_as_player.on_5ab9c11b, test_road_life_journey.on_5ab9c11b, test_road_life_model.on_5ab9c11b, test_service_rules.on_5ab9c11b, test_siege_host.on_5ab9c11b, test_siege_town.on_5ab9c11b, test_sink_chain.on_5ab9c11b, test_small_crown.on_5ab9c11b, test_three_crowns.on_5ab9c11b, test_toll_takers_strike.on_5ab9c11b, test_town_arena.on_5ab9c11b, test_town_bank.on_5ab9c11b, test_town_brew_live.on_5ab9c11b, test_town_credit.on_5ab9c11b, test_town_crises.on_5ab9c11b, test_town_life_journey.on_5ab9c11b, test_town_matter.on_5ab9c11b, test_town_own_card.on_5ab9c11b, test_town_sizes.on_5ab9c11b, test_town_work_time.on_5ab9c11b, test_war_brought.on_5ab9c11b, test_war_lose.on_5ab9c11b, test_war_march.on_5ab9c11b, test_war_recall.on_5ab9c11b, test_war_stay.on_5ab9c11b, test_war_walls.on_5ab9c11b, test_wild_country_data.on_5ab9c11b, test_wild_country_encounters.on_5ab9c11b, test_wild_country_nests.on_5ab9c11b, test_wild_country_places.on_5ab9c11b, test_wild_director.on_5ab9c11b, test_wild_encounter_save.on_5ab9c11b, test_wild_encounters_journey.on_5ab9c11b, test_wild_nests.on_5ab9c11b, test_wild_places_change.on_5ab9c11b, test_wild_places_data.on_5ab9c11b, test_wild_places_journey.on_5ab9c11b, test_wild_places_reach.on_5ab9c11b, test_wild_road_party.on_5ab9c11b, test_wild_scenic.on_5ab9c11b |
+| 1223_155637_one-playtest3_b | claude/pc-playtest3 5ab9c11bf | 64 green, 5 not | test_war_recall.on_5ab9c11b | test_enlist_absent.on_5ab9c11b, test_enlist_fell.on_5ab9c11b, test_enlist_field.on_5ab9c11b, test_enlist_miss.on_5ab9c11b, test_enlist_peace.on_5ab9c11b, test_enlist_serve.on_5ab9c11b, test_enlist_walk.on_5ab9c11b, test_ledger_as_player.on_5ab9c11b, test_service_rules.on_5ab9c11b, test_siege_host.on_5ab9c11b, test_siege_town.on_5ab9c11b, test_small_crown.on_5ab9c11b, test_three_crowns.on_5ab9c11b, test_toll_takers_strike.on_5ab9c11b, test_town_arena.on_5ab9c11b, test_town_bank.on_5ab9c11b, test_town_brew_live.on_5ab9c11b, test_town_credit.on_5ab9c11b, test_town_crises.on_5ab9c11b, test_town_life_journey.on_5ab9c11b, test_town_matter.on_5ab9c11b, test_town_own_card.on_5ab9c11b, test_town_sizes.on_5ab9c11b, test_town_work_time.on_5ab9c11b, test_war_brought.on_5ab9c11b, test_war_lose.on_5ab9c11b, test_war_walls.on_5ab9c11b, test_wild_country_data.on_5ab9c11b, test_wild_country_encounters.on_5ab9c11b, test_wild_country_nests.on_5ab9c11b, test_wild_country_places.on_5ab9c11b, test_wild_encounter_save.on_5ab9c11b, test_wild_nests.on_5ab9c11b, test_wild_places_change.on_5ab9c11b, test_wild_places_data.on_5ab9c11b, test_wild_places_journey.on_5ab9c11b, test_wild_places_reach.on_5ab9c11b, test_wild_road_party.on_5ab9c11b, test_wild_scenic.on_5ab9c11b |
 | 1223_161446_motion | claude/prod-motion-swim-one f133c89ee | 25 green, 4 not | - | test_config_live_camera.on_78f6c796, test_defeat_frame.on_78f6c796, test_items_valley_live.on_78f6c796, test_shipped_cache_fresh.on_78f6c796, test_sleep_frame.on_78f6c796, test_strike_window.on_78f6c796, test_tight_camera.on_78f6c796 |
-| 1223_162523_worldgen | claude/prod-worldgen-water 4a4ee9105 | 0 green, 0 not | - | test_every_script_loads.on_43174f3a, test_great_water_plant_dry.on_43174f3a, test_great_water_plant_mountain.on_43174f3a, test_great_water_plant_puddle.on_43174f3a, test_great_water_seeds_4.on_43174f3a |
+| 1223_162523_worldgen | claude/prod-worldgen-water 4a4ee9105 | 1 green, 0 not | - | test_great_water_plant_dry.on_43174f3a, test_great_water_plant_mountain.on_43174f3a, test_great_water_plant_puddle.on_43174f3a, test_great_water_seeds_4.on_43174f3a |
 | 1223_163937_motion | claude/prod-motion-swim-one 08002f070 | 4 green, 2 not | - | test_n_water_rules.on_78f6c796 |
 | 1223_174337_worldgen | claude/prod-worldgen-water 43174f3a8 | 0 green, 0 not | - | test_great_water_word, test_great_water_word_plant_forget.MUST_FAIL, test_great_water_word_plant_old.MUST_FAIL |
-| 1223_180636_creatures | claude/prod-roost-beast 2e38a2e42 | 3 green, 0 not | - | test_big_foe_camera.on_999af14f, test_creature_voices.on_999af14f, test_wide_bodies.on_999af14f, test_ws8b_species_hooks.on_999af14f |
-| 1223_181215_worldgen | claude/prod-worldgen-home 200a955b7 | 4 green, 0 not | - | test_region_far, test_region_sweep |
-| 1223_181347_worldgen | claude/prod-worldgen-home 200a955b7 | 2 green, 0 not | - | test_biome_flora, test_every_place_stands, test_every_place_stands_b, test_home_land_climate |
-| 1223_182700_motion-swim | claude/prod-motion-swim-one 78f6c796c | 31 green, 1 not | test_every_script_loads | test_horse_river, test_n_water_e2e, test_open_shoulder, test_out_of_the_water, test_valley_mounts, test_valley_saddle |
-| 1223_191548_creatures | claude/prod-roost-beast 999af14f6 | 1 green, 0 not | - | test_beast_hunt, test_beast_warns, test_biome_fauna, test_db_bosses_unit, test_db_judge, test_db_judge_live, test_db_site_after, test_dungeon_roost, test_every_script_loads, test_fauna_life, test_lord_bodies, test_roost_beast, test_site_dungeon_plan, test_wild_monsters |
+| 1223_180636_creatures | claude/prod-roost-beast 2e38a2e42 | 4 green, 0 not | - | test_creature_voices.on_999af14f, test_wide_bodies.on_999af14f, test_ws8b_species_hooks.on_999af14f |
+| 1223_181215_worldgen | claude/prod-worldgen-home 200a955b7 | 4 green, 0 not | - | test_region_far.on_3229fadb, test_region_sweep.on_3229fadb |
+| 1223_181347_worldgen | claude/prod-worldgen-home 200a955b7 | 2 green, 0 not | - | test_biome_flora.on_3229fadb, test_every_place_stands.on_3229fadb, test_every_place_stands_b.on_3229fadb, test_home_land_climate.on_3229fadb |
+| 1223_182700_motion-swim | claude/prod-motion-swim-one 78f6c796c | 32 green, 1 not | - | test_horse_river, test_n_water_e2e, test_open_shoulder, test_out_of_the_water, test_valley_mounts, test_valley_saddle |
+| 1223_191548_creatures | claude/prod-roost-beast 999af14f6 | 7 green, 0 not | test_beast_hunt | test_biome_fauna, test_db_judge, test_db_judge_live, test_db_site_after, test_dungeon_roost, test_roost_beast, test_site_dungeon_plan |
+| 1223_194009_worldgen | claude/prod-worldgen-home 3229fadb9 | 2 green, 2 not | test_region_pages | test_settlement_planner.on_cc6e5360, test_settlement_planner.on_ecc5410d |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
