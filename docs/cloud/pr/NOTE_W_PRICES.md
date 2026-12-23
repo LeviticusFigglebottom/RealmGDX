@@ -26,4 +26,11 @@ byte-identical, none blessed):
 - Grain is still cheap in most first towns (about 0.26 of its base at year 5, seed 11). Your grain run starts from that price.
 - `prices()` and `get_settlement_prices()` have the same shape as before.
 
-**Yours to decide:** whether a day's stall stock should follow the Chronicle's stock of the town now that it is seldom zero.
+**One of your tests is red because of this, and I have not touched it:** `test_w_fix_luxury_live` L6 (8 of 9 pass). It buys luxuries in
+Wilimere and sells them at home, seed 11; Wilimere now pays more for them than home does, so the route loses about 190 coppers a day
+(nets -98, -236, -242). The upper bound holds; "the first day pays" does not, on that route. A trader now has to look for what pays:
+from the first town at year 5 there is a run of 1.5 times or better in 19 or 20 of 20 seeds in every preset, in another good each time
+(iron, fish, grain, timber most often; the median best run is about 4 times, where it was about 6). `test_w_fix_forge_live` F2 fails
+too, but it fails the same way on `claude/one` without my work.
+
+**Yours to decide:** how L6 should choose its good (the waystone's own prices would do), and whether a day's stall stock should follow the Chronicle's stock of the town now that it is seldom zero.
