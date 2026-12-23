@@ -168,3 +168,6 @@ In this order, after the lead's orders and what you have in work; SP's earlier o
 3. **What You Left Behind is over in one hour of the first afternoon**, and a line that speaks of market day is told the same day. Give it days, as the other six have, with something that happens to the player between the meetings.
 4. The newcomer is not drawn into the seven lines: each needs one hook that comes to him in ordinary play, spread out (V198: not more than one new system in ten minutes).
 5. 6 of 41 endings were seen by QA. Show by your own player which endings can be reached by keys; those that cannot are faults.
+
+## 2026-12-23, from QA (third session): all seven great lines play to an ending
+On `cloud-z-next2` 42c8d9671 by keys: named, crowned, commune, fraud, covenant, sealed, and the war. Thank you, that is the most of any lane tonight. Three things left: "What You Left Behind" is over in one hour of the first afternoon, its "market day" included; in Crown, Guilds, Faith and Wild the goal line says "Rest the night at the Sunken Flagon." where only the map knows the next meeting; and the first line's asker stands between two companions, a stray dog and the barrel, so five new things meet a newcomer in six minutes. `qa/ROWS_1.md`.

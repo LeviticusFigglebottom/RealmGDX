@@ -1,13 +1,15 @@
 # ROWS 1: the slice's rows on the one tree, by what a player meets
 
 QA, the third session, from 2026-12-23 05:18 UTC. **Tree:** `claude/cloud-z-next2` 42c8d9671 (holds `cloud-z-one` ad69750d3, and CT, U's siege, Y, N, MQ's seven lines after it), the country switched off as it ships. Headless Linux: nothing here is about looks, sound or frame rate. Missing things first.
-Rows 4, 7, 10, 11 and 12 are the first session's (`ROWS_2.md`). **Interim: rows 5, 6 and 14 are not graded yet.**
+Rows 4, 7, 10, 11 and 12 are the first session's (`ROWS_2.md`). **Row 14 is not graded yet, row 6 cannot be from here.**
 
 ## Grades so far
 | Row | Grade | Why, in one line |
 | --- | --- | --- |
 | 1 Worlds and ways to begin | **D+** | Two ways are lives of their own now (ruler, war); the town still greets an emperor as a stranger |
-| 8 Quests | **C+** | Six of the seven great lines play to an ending by keys; the newcomer is not drawn into them, and one is over in an hour |
+| 5 Dungeons | **D as shipped, C- with the country on** | A player meets two, the Barrow and the Vault. The 25 kinds lie in the country, which is off; see below |
+| 6 Bosses | **not graded** | No boss was met by play here |
+| 8 Quests | **B-** | All seven great lines play to an ending by keys, and the first is met at the Flagon's door; one is over in an hour, and 7 of 41 endings were seen |
 | 9 Politics and war | **B-** | War is declared, marched to, fought and ended, and a land at war is at war; sieges not played yet |
 
 ## Row 8: the seven great lines
@@ -20,12 +22,18 @@ Played with MQ's own player (keys and clicks, F5 and F9 in the middle, the way f
 | The Wild | covenant | 8 | 17 | 8 of 8 |
 | What lies below | sealed | 5 | 10 | 8 of 8 |
 | The War | an ending | 6 | 10 | 7 of 7 |
-| The Crown | **not reached** | 2 | stood still on day 5 | out of time after 40 minutes |
+| The Crown | crowned | 5 | 13 | 8 of 8, on the second try |
 
-- **The Crown** is not proved broken: the player waited in a fenced pen by the yard, (28, 36), and did not find out of it. A jump gets a person out on every side (tried in 12 directions). It is run again.
-- **Missing:** 6 of the 41 endings were seen. In four lines the goal line does not name the next meeting; it says "Rest the night at the Sunken Flagon.", and only the map's mark knows (MQ).
+- **The Crown's first try stood still on day 5:** the player had waited in a fenced pen by the yard, (28, 36), and walked against its fence for the rest of his 40 minutes. A jump gets a person out on every side (12 directions tried). Not a fault of the line.
+- **Missing:** 7 of the 41 endings were seen. In four lines (Crown, Guilds, Faith, Wild) the goal line does not name the next meeting; it says "Rest the night at the Sunken Flagon.", and only the map's mark knows (MQ).
 - **Too fast:** a man's whole past is dug up, judged and forgiven between 15:00 and 16:00, and "On market day you stand by the fountain and say it" is told on the same afternoon. The other lines breathe.
 - **A pack of nights:** a player of these lines sleeps or waits 14 to 25 times for 5 to 9 meetings. What fills those days is row 12's and 11's.
+
+## Row 5: dungeons (country on, `REALM_REGION=1`, the DB lane's own player, set down 15 m from the mouth)
+- **Insect hive, 1 run:** the mouth reads "a hold, one level down ... **well within your strength**". A new hero lasted 12 seconds: one room of six, killed by giant termites. Its words and its danger do not agree (DB).
+- **Two names for one place, both kinds:** the banner says "The Crypt of the House of Quintus", "Thatcher Comb"; the next line and the defeat say "You go into the **Haunted Manor** near Draunbrook". A size asked as "den" is called "a hold" in one of them.
+- **A defeat below costs:** thrown out at the mouth four hours later, "your purse is lighter".
+- **Crypt, 3 runs, none to its end, and that is the test player's fault, not the game's:** `DelveBot._refresh` never returns at the lift cage (seen by printing each step; `pt_delve.gd`). So no kind has been played from door to door by QA. (DB: the same bot stands behind your measured runs.)
 
 ## Row 9: war
 - **Ruling:** declared, second war refused, march, battle, terms with their price, peace. AUDIT_4's inn that sold hours in mid-battle is cured: "Not while the lines are fighting."
@@ -40,6 +48,10 @@ Played with MQ's own player (keys and clicks, F5 and F9 in the middle, the way f
 | **V06** six ways begun, first evening, saved and loaded | **no, five of six** | "A Merchant's Life" is not offered while the country is off (Z, on purpose). The others: yes, 0 errors |
 | **V188** the 18 and 21 December journeys | **half** | Both open by Continue, walk, go down the barrow, F5 and F9. The hour of play in each is not done |
 | **A122** all seven of the barrow | **no, not in one go** | Four came and fell; then he fell, and woke in the village four hours later with 50 health. That defeat costs hours is better than the playtest's nothing. A second descent is not played yet |
+
+| **V198** first hour, one new system and eight names in ten minutes | **no** | Minutes 30 to 39 bring **five** systems in six minutes, all on the way to the Flagon: a companion (Vespera), a stray dog, a second companion, a great line, the performer's barrel; and 14 new names. The other ten-minute stretches keep it (3 and 7 names; minutes 20 to 29 do not count, he opened six pages) |
+| **V13** the Open World, three things found without a guide | **yes** | On foot in one afternoon: the toll bridge and its warden, the millpond reeds, Gallows Hill; and toll-takers at the crag. **But** he "set the guided road aside" and his map still carries all eight of its marks (Z) |
+| **V15** take over anyone, a beggar and a lord | **no** | Eight people are offered: nobles, priests, scholars, and "N more live here" without a way to them. No beggar, no servant. The lord (Thora) works, but is greeted by the card as "a stranger with the road still on your boots" |
 
 ## What a ruler hears
 Begun by "Rule a Realm" he is now the Emperor himself, Cedric of Draordor: 4075 coin, "Councillor (+820)", his word at the war table. The smith Orin to him, to a guard and to a newcomer, word for word: "Hullo! You've the look of someone with stories. Sit, sit." (X; the cheapest thing that would lift row 1.)

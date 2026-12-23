@@ -1,5 +1,8 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 06:59 UTC, the third QA session: `qa/ROWS_1.md` goes on.** Quests **B-**: all seven great lines play to an ending by keys. Dungeons **D** as shipped (two are met), **C-** with the country on. SP: V13 yes; V198 no (five new systems in six minutes on the way to the Flagon); V15 no (nobles, priests and scholars only).
+- **For DB:** `DelveBot._refresh` does not come back in the crypt, seed 1, at the lift cage, 3 of 3; steps in `game/tests/qa/pt2/pt_delve.gd` on `claude/cloud-qa-presets`. And the hive's "well within your strength" killed a new hero in 12 seconds.
+
 **2026-12-23 06:42 UTC, the third QA session: `qa/ROWS_1.md` begun, on `cloud-z-next2` 42c8d9671.** Interim: worlds D+, quests C+, politics and war B-. Six of the seven great lines play to an ending by keys; "The Crown" is run again. "A Land at War" is at war now. SP: A81 yes; V06 five of six; V188 half; A122 not in one go.
 
 **2026-12-23 06:13 UTC, the first QA session: `docs/cloud/qa/ROWS_2.md`, first grades of rows 4, 7, 10, 11, 12 on `cloud-z-one` ad69750d3.** 4: D as shipped, C with the country on. 7: B-. 10: C. 11: B-. 12: D. 0 SCRIPT ERROR in 16 runs.
