@@ -101,13 +101,17 @@ func _run() -> void:
 	var waited := await _until(func() -> bool: return _line().state == "running")
 	var looking := _line().words()
 	var years := {}
+	await _until(_told)
+	_ok("JF1", waited and looking.contains("Looking ahead") and _told(), "opened by the pad: it says it looks ahead, then tells", "%s (%s ms)" % [_line().words(), str(_line().result.get("ms"))])
+	menu.select_preset("daggerfall_classic")      # the largest realm: the longest run
+	await _until(func() -> bool: return _line().state == "running")
 	var told := await _until(func() -> bool:
 		var f := _line()
 		if f.state == "running":
 			years[f._body.text] = true
 		return f.state == "told")
 	var worst := worst_ms
-	_ok("JF1", waited and looking.contains("Looking ahead") and years.size() >= 2 and told, "opened by the pad: it says it looks ahead, then tells", "%s (%d steps seen, %s ms)" % [_line().words(), years.size(), str(_line().result.get("ms"))])
+	_ok("JF1", years.size() >= 2 and told, "the wait counts the years", "%d steps seen" % years.size())
 	_ok("JF1", worst < 400 and worst < int(_line().result.ms), "the menu draws on", "longest frame %d ms of a run of %d ms" % [worst, int(_line().result.ms)])
 	var t0 := Time.get_ticks_msec()
 	var mine := _apart()
@@ -144,7 +148,7 @@ func _run() -> void:
 
 	var calm := {"ok": true, "years": 20, "realms_from": 5, "realms": 5, "people_from": 9000, "people": 9400, "wars": 0, "falls": 0, "taken": 1, "hungry_share": 0.0}
 	var said := {}
-	for t: Array in [["still", {}], ["still", {"realms": 1, "wars": 9}], ["hungry", {"wars": 4, "hungry_share": 0.4}], ["collapse", {"wars": 4, "people": 4000}], ["lively", {"wars": 4}]]:
+	for t: Array in [["still", {}], ["still", {"realms": 1, "wars": 9}], ["hungry", {"wars": 6, "hungry_share": 0.4}], ["collapse", {"wars": 6, "people": 4000}], ["lively", {"wars": 6}]]:
 		var r2 := calm.duplicate()
 		r2.merge(t[1], true)
 		var v := JourneyForecast.verdict(r2)
@@ -153,6 +157,13 @@ func _run() -> void:
 			wrong.append([t, v])
 	_ok("JF4", wrong.is_empty() and ["still", "hungry", "collapse"].all(func(k: String) -> bool: return String(said[k]).contains("take care")) and not String(said["lively"]).contains("take care"),
 		"still, starving and falling apart are flagged in words", str(said))
+
+	menu.select_preset("free_cities")
+	menu.schema_config.set_knob("politics.war_frequency", "none")
+	menu.schema_config.set_knob("sim.dynamism", "calm")
+	await _until(func() -> bool: return _line().state != "told", 600)
+	await _until(_told)
+	_ok("JF4", _line().words().contains("stands still"), "peaceful free cities with no war allowed: the page says the realm stands still", _line().words())
 
 	# leaving lets go
 	menu.schema_config.set_knob("sim.dynamism", "high")

@@ -16,7 +16,8 @@ const KEEP := 12                       # forecasts remembered, so a page built a
 # The bounds of docs/VISION.md 4.2, over twenty years.
 const COLLAPSE_PEOPLE := 0.5           # no collapse: at least half the people are left
 const HUNGRY_SHARE := 0.25             # a quarter of all town-years in famine is a realm that starves
-const STILL_TURNS := 2                 # fewer turns of power than this (wars, risings, fallen realms, towns taken): it stands still
+const STILL_TURNS := 5                 # fewer turns of power than this (wars, risings, fallen realms, towns taken): it stands still
+                                       # (the six realms as they come have 9 or more, three seeds each)
 
 static var _known: Dictionary = {}     # what was asked -> result
 static var _running := 0               # workers at it now (tests)
@@ -47,16 +48,18 @@ class Job extends RefCounted:
 	var year := 0
 	var out: Dictionary = {}
 	var task := -1
+	var chronicle: Object = null       # its own, made for it and let go with it
 
 	func run() -> void:
 		var t0: int = Time.get_ticks_msec()
-		var ch: Object = ClassDB.instantiate(&"Chronicle")
-		if is_instance_valid(ch) and not cancelled:
-			ch.call(&"set_threads", 2)
+		var ch: Object = chronicle
+		if not cancelled:
 			if bool(ch.call(&"create_with", preset_path, world_seed, schema_path, sets)):
 				_years(ch)
 			else:
 				out = {"ok": false, "error": String(ch.call(&"get_error"))}
+		ch = null
+		chronicle = null
 		out["ms"] = Time.get_ticks_msec() - t0
 		done = true
 		JourneyForecast._gone.call_deferred(self)
@@ -219,6 +222,8 @@ func _start(before: int) -> void:
 	j.sets = schema_config.build_chronicle_sets()
 	j.before = before
 	j.asked = _asked
+	j.chronicle = ClassDB.instantiate(&"Chronicle")
+	j.chronicle.call(&"set_threads", 2)
 	_job = j
 	_running += 1
 	_say("running", {})
