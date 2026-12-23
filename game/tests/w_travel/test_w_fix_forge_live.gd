@@ -100,7 +100,7 @@ func _run() -> void:
 		await p.close_all()
 		c = await _open_forge(pt)
 		var sell := _choice(c, "sell")
-		var rx := RegEx.create_from_string("\\((\\d+) copper\\)")
+		var rx := RegEx.create_from_string("\\((\\d+) coppers?\\)")      # the card says "178 coppers" (VoiceWords.money)
 		var mm := rx.search(String(sell.get("text", "")))
 		var offer := int(mm.get_string(1)) if mm != null else -1
 		var p1 := p.purse()
@@ -127,7 +127,11 @@ func _run() -> void:
 	_gate("F3", timed, "TIME: forging a piece runs the walked clock on by about two hours", str(minutes))
 	var c3 := await _open_forge(pt)
 	var buy3 := _choice(c3, "buy")
-	var sag := offers.size() >= 2 and float(offers[1].offer) / maxf(1.0, float(offers[1].fair)) < float(offers[0].offer) / maxf(1.0, float(offers[0].fair))
+	# The day's last offer against its first: a merchant's own knack of the trade (trade.glut_mult) hides the first sale's
+	# glut from him, so his second offer is as good as his first and the third is not. (Read since the card says "coppers":
+	# till then no offer was read here at all, and -1 / fair passed for a sag.)
+	var last: Dictionary = offers[offers.size() - 1] if not offers.is_empty() else {}
+	var sag := offers.size() >= 3 and float(last.offer) / maxf(1.0, float(last.fair)) < float(offers[0].offer) / maxf(1.0, float(offers[0].fair)) - 0.05
 	var spent := start_purse - p.purse()
 	_gate("F4", offers.size() >= 2 and sag and not buy3.is_empty() and not bool(buy3.get("on", true)) and absi(spent) <= sc.buyer_purse(p.v.session, "forge") + 3 * 200,
 		"BOUNDED: offers sag with each sale, the purse moves within the day's bounds, and once the smith takes no more work he sells no more stock today",
