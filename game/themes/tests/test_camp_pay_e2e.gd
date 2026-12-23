@@ -8,8 +8,10 @@ extends SceneTree
 ##   P4  a wrong and its penance (the fine): baskets taken from the racks are counted in the night; nobody trades; it is
 ##       put right in goods before Nira's lodge, and the ring trades again
 ##   P5  the default town's own law never comes: a deed it would hunt a man for opens no arrest card and names no fine
-##   P6  no coin is ever in the purse, and of all texts drawn none holds a word for coin; the debt survives F5 and F9
-##   Planted: a line with a coin in it is caught; without the theme's list of offers the arrest card is back
+##   P6  no coin is ever in the purse, and of all texts drawn none holds a word for coin: prompts, cards, toasts and goal
+##       lines of four days, the journal, the pack, the keys' page, the pause menu, its settings, and New Journey's own page
+##       once the setting is chosen (which offers no life with a purse); the debt survives F5 and F9
+##   Planted: a line with a coin in it is caught, and so is one word for coin put back into the ring's card; without the theme's list of offers the arrest card is back
 ##   godot --headless --path game --script res://themes/tests/test_camp_pay_e2e.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
@@ -19,6 +21,7 @@ const HEARTH := "long_hearth"
 
 var u: Object
 var d: Drive
+var _coin := RegEx.create_from_string("(?i)\\b(?:%s)\\b" % "|".join(Words.COIN))
 
 
 func _initialize() -> void:
@@ -69,6 +72,30 @@ func _arrest_card(sec: float) -> bool:
 		return d.v._deeds_presenter().is_card_open(), sec)
 
 
+## Of the texts `drawn`, those with a word for coin ({text: words}).
+func _coin_words(drawn: Dictionary) -> Dictionary:
+	var out := {}
+	for t: String in drawn:
+		var hit := _coin.search(t)
+		if hit != null:
+			out[t.left(140)] = hit.get_string()
+	return out
+
+
+## Every page a player can open here, by its key, read and shut again.
+func _pages() -> void:
+	for k: Key in [KEY_J, KEY_I, KEY_H, KEY_ESCAPE]:
+		await d.tap(k)
+		await d.frames(10)
+		u.check(d.v._is_any_modal_open(), "P6: a page opens with %s" % OS.get_keycode_string(k))
+		d.look()
+		if k == KEY_ESCAPE and await d.press_named(d.v.pause_menu, "SettingsMenuButton"):
+			await d.frames(10)
+			d.look()
+		await d.shut()
+	u.check(not d.v._is_any_modal_open(), "P6: and every one shuts")
+
+
 func _go() -> void:
 	u = U.new("camp_pay_e2e")
 	d = Drive.new(self)
@@ -83,6 +110,8 @@ func _go() -> void:
 	if not bool(r.ok):
 		quit(u.finish())
 		return
+	var page_bad := _coin_words(d.page_seen)
+	u.check(d.page_seen.size() > 20 and page_bad.is_empty(), "P6: New Journey's page under the setting (%d texts) speaks of no coin" % d.page_seen.size(), page_bad)
 	d.seen.clear()
 	d.read_card()
 	_no_coin("at the start")
@@ -100,6 +129,8 @@ func _go() -> void:
 	await _evening()
 	await _do("P2", "the first night", HEARTH, ["sleep"])
 	u.check((_last().get("paid", {"-": 1}) as Dictionary).is_empty() and _has("river_fish") == 2, "P2: a guest's night costs nothing")
+
+	await _pages()
 
 	# day 2: the wrong is known, and put right in goods
 	await d.until(func() -> bool: return d.v.hud.goal_text().contains("Nira"), 5.0)
@@ -150,6 +181,8 @@ func _go() -> void:
 	await _do("P3", "the night in it", HEARTH, ["sleep"])
 	u.check((_last().get("paid", {"-": 1}) as Dictionary).is_empty() and not _flag("owes_fire"), "P3: his own place costs him nothing more")
 
+	await _pages()
+
 	# P5: what the default town's law would come for
 	var dl: Object = d.v.session.deeds
 	var rec: Dictionary = {}
@@ -178,6 +211,16 @@ func _go() -> void:
 		await d.shut()
 	else:
 		u.check(false, "planted: the deed gave the default law nothing to come for, so P5 proves nothing", rec)
+	var ring_words: Dictionary = ThemeSitesLedger.exchange_rule()["words"]
+	var own_word: String = ring_words["you_carry"]
+	ring_words["you_carry"] = "Your purse"
+	d.seen.clear()
+	await d.go_to("barter_ring")
+	await d.open_here()
+	d.look()
+	await d.shut()
+	ring_words["you_carry"] = own_word
+	u.check(not _coin_words(d.seen).is_empty(), "planted: one coin word put back on the ring's card is caught", d.seen.keys())
 	d.v.hud.show_toast("That will be two coppers from your purse.")
 	ThemeWording.forget()
 	await d.frames(4)

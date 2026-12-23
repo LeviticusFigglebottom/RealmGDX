@@ -660,8 +660,7 @@ func select_theme(theme_id: String) -> Dictionary:
 	schema_config.theme_id = norm
 	if not PackPresets.fits(schema_config.active_preset_id, norm):
 		select_preset(schema_config.preset_order[0])
-	if not schema_config.pack_presets.is_empty() and current_screen == SCREEN_NEW_GAME:
-		_rebuild_wizard_step_body.call_deferred()                 # the cards of the packs for this setting
+	_setting_pages_changed()
 	var pack := theme_registry.get_pack(norm)
 	_active_theme_ui = _build_theme_ui_for_pack(pack)
 	for tid_k in _theme_cards_buttons.keys():
@@ -681,6 +680,23 @@ func select_theme(theme_id: String) -> Dictionary:
 		"ui_skin_id": String(ui_skin_d.get("id", "")),
 		"registry_hash": String(pack.get("registry_hash", "")),
 	}
+
+
+## Whether New Journey has the page part `id` ("experience", "origin") under the chosen setting: a setting with a town of
+## its own lists what it has ("new_journey:<id>" in its structures/town.json `offers`).
+func _setting_has(id: String) -> bool:
+	return ThemeTown.offers_in(active_theme_id, "new_journey:" + id)
+
+
+## Another setting was chosen: what was picked on a page it does not have is set aside, and the page is drawn anew.
+func _setting_pages_changed() -> void:
+	if experience_id != "" and not _setting_has("experience"):
+		select_experience("")
+	if _taking_over() and not _setting_has("origin"):
+		choose_takeover(0)
+	if current_screen == SCREEN_NEW_GAME:
+		_sync_wizard_chrome()
+		_rebuild_wizard_step_body.call_deferred()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -890,6 +906,7 @@ func _sync_wizard_chrome() -> void:
 	if _wizard_next_btn != null:
 		_wizard_next_btn.text = ("Next: Who You Are" if creator_enabled and not _taking_over() else "Begin Journey") if origin else "Choose Where You Begin"
 		_wizard_next_btn.theme_type_variation = &"PrimaryButton" if origin else &""
+		_wizard_next_btn.visible = origin or _setting_has("origin")
 
 
 func select_preset(preset_id: String) -> Dictionary:
@@ -2822,7 +2839,7 @@ func _build_origin_page() -> void:
 ## row. Choosing one may set the world preset (A Land at War) and whose life you take over where you begin.
 func _build_experience_row() -> void:
 	var exps := JourneyExperiences.offered(JourneyPlaces.region_on())
-	if exps.is_empty():
+	if exps.is_empty() or not _setting_has("experience"):
 		return
 	_wizard_body.add_child(_label("How you want to begin", &"SectionLabel"))
 	var row := GridContainer.new()
