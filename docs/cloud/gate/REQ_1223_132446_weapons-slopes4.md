@@ -1,0 +1,5 @@
+# Request 1223_132446_weapons-slopes4
+- lane: weapons-slopes4
+- branch: claude/prod-slopes-keep
+- commit: 5f029402eb63b7d93c1a81600771de3e06904ae8
+- suites: test_valley_mounts test_n_water_e2e test_n_home_e2e test_n_home_unit test_w_ledger_land test_fix_companions test_life_companions test_m_council_save test_sellsword_muster_journey test_save_released_formats test_failed_quick_load_keeps_band
