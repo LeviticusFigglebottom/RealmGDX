@@ -31,13 +31,12 @@ func _initialize() -> void:
 
 
 ## One swing at a body `tall` m high: {tip: the lowest the steel comes in the strike, gap: to a rat at arm's length, feet, path, after}
-func _swing(a: RigActor, dir: StringName, heavy: bool, tall: float) -> Dictionary:
+func _swing(a: RigActor, dir: StringName, heavy: bool, tall: float, stand: float) -> Dictionary:
 	var out := {tip = INF, gap = INF, feet = INF, high = -INF, path = PackedVector3Array(), after = 0.0}
 	a.strike_height = func() -> float: return tall
 	a.vitals.reset()
 	for i in 40:
 		a.tick(DT)
-	var hips := (a.rig.bones[&"hips"] as Node3D).global_position.y
 	a.fsm.begin_attack(dir, heavy, false)
 	for i in 240:
 		a.tick(DT)
@@ -57,9 +56,7 @@ func _swing(a: RigActor, dir: StringName, heavy: bool, tall: float) -> Dictionar
 			var hi := at + Vector3(0.0, float(RAT.height), 0.0)
 			var p := Geometry3D.get_closest_points_between_segments(seg[0], seg[1], lo, hi)
 			out.gap = minf(float(out.gap), p[0].distance_to(p[1]) - float(RAT.radius) * 0.8)
-	for i in 40:
-		a.tick(DT)
-	out.after = absf((a.rig.bones[&"hips"] as Node3D).global_position.y - hips)
+	out.after = absf(_stands(a) - stand)
 	return out
 
 
@@ -92,12 +89,13 @@ func _run() -> void:
 		a.set_physics_process(false)
 		CombatProfiles.bind(a.fsm, arch, &"tp")
 		await physics_frame
+		var stand := _stands(a)
 		for heavy: bool in [false, true]:
 			for dir: StringName in DIRS:
 				n += 1
 				var who := "%s %s %s" % [arch, "heavy" if heavy else "light", dir]
-				var man := _swing(a, dir, heavy, 1.75)
-				var rat := _swing(a, dir, heavy, float(RAT.height))
+				var man := _swing(a, dir, heavy, 1.75, stand)
+				var rat := _swing(a, dir, heavy, float(RAT.height), stand)
 				a.strike_height = Callable()
 				var none := _swing_plain(a, dir, heavy)
 				print("    %s: lowest %.2f m at a man, %.2f at a rat; the rat's body %.2f and %.2f m off; feet %.2f and %.2f" % [who, man.tip, rat.tip, man.gap, rat.gap, man.feet, rat.feet])
@@ -123,6 +121,17 @@ func _run() -> void:
 	_ok("STP", over > n / 2, "planted: not told, %d of %d pass over the rat" % [over, n])
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_pass, _pass + _fail, _fail])
 	quit(0 if _fail == 0 else 1)
+
+
+## How high his hips come over one whole breath.
+func _stands(a: RigActor) -> float:
+	for i in 40:
+		a.tick(DT)
+	var out := -INF
+	for i in 240:
+		a.tick(DT)
+		out = maxf(out, (a.rig.bones[&"hips"] as Node3D).global_position.y)
+	return out
 
 
 func _apart(a: PackedVector3Array, b: PackedVector3Array) -> float:

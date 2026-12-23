@@ -1035,6 +1035,8 @@ func _on_fsm_state(from: ActionFSM.State, to: ActionFSM.State) -> void:
 	if to == S_.WINDUP:
 		if anim != null:
 			anim.strike_low = RigCombatMotion.low_of(float(strike_height.call())) if strike_height.is_valid() and saddle == null and not ranged else 0.0
+			anim.strike_fit = PackedFloat32Array()
+			_low_fitted = false
 		emit_anim_event(&"windup_start", {chained = from == S_.RECOVER or (from == S_.IDLE and _beat_idle_clock == _clock),
 			windup_s = fsm.windup_sec(), ranged = ranged})
 	elif from == S_.WINDUP and to == S_.ACTIVE:
@@ -1146,6 +1148,8 @@ func play_gesture(kind: StringName) -> void:
 
 
 func _pose(pose: Dictionary) -> void:
+	if _fit_low():
+		pose = anim.evaluate(0.0)
 	# The pose carries gear_ik: VoxelRig closes the left hand on a two-handed haft and the right on a bowstring.
 	anim.shooter = StringName(GearHolds.model(weapon)) if weapon != null and GearHolds.model(weapon) in ["crossbow", "sling"] else &""
 	rig.fists = anim.weapon_stance == &"fists" and maxf(anim.ready_w, maxf(anim.block_w, anim.attack_w)) > 0.5
@@ -1315,6 +1319,71 @@ func _plan_edge(ct: float, a0: float, a1: float) -> int:
 		cost[1] += absf(other - _wrist_kept(hand, axis, other)) * wt
 	_edge_planning = false
 	return 1 if float(cost[0]) <= float(cost[1]) else -1
+
+
+## A long haft swung by a man bowed low would go into the ground. When such a blow begins the body is posed through its
+## live frames, and where the steel would come under LOW_CLEAR_M he bows only as far as it stays above. Whether he now
+## stands otherwise than before the call.
+const LOW_STEPS := 9
+const LOW_CLEAR_M := 0.03
+var _low_fitted := false
+
+
+func _fit_low() -> bool:
+	if _low_fitted or _edge_planning or anim == null or anim.strike_low <= 0.0 or not fsm.is_attack() or weapon == null:
+		return false
+	_low_fitted = true
+	var active: Array = style.clip(fsm.clip).active
+	var a0 := float(active[0])
+	var a1 := float(active[1])
+	var ct := fsm.clip_t
+	var was := fsm.state
+	var fade := anim._xfade
+	var full := anim.strike_low
+	_edge_planning = true
+	fsm.state = ActionFSM.State.ACTIVE
+	anim._xfade = 0.0
+	var fit: Array[float] = []
+	var cut := false
+	for i in LOW_STEPS:
+		var t := lerpf(a0, a1, float(i) / float(LOW_STEPS - 1))
+		var deep := _steel_over_ground(t)
+		var k := 1.0
+		if deep < LOW_CLEAR_M:
+			anim.strike_low = full * 0.5                # (two straight pieces are near enough to the bow's curve)
+			var half := _steel_over_ground(t)
+			if half >= LOW_CLEAR_M:
+				k = 0.5 + 0.5 * (half - LOW_CLEAR_M) / (half - deep)
+			else:
+				anim.strike_low = 0.0
+				var none := _steel_over_ground(t)
+				k = 0.5 * clampf((none - LOW_CLEAR_M) / maxf(none - half, 0.001), 0.0, 1.0)
+			anim.strike_low = full
+			cut = true
+		fit.append(k)
+	fsm.state = was
+	anim._xfade = fade
+	fsm.clip_t = ct
+	_edge_planning = false
+	if not cut:
+		return true
+	# The least of three neighbours, then the mean of three: he rises evenly, and nowhere bows deeper than was measured.
+	for pass_n in 2:
+		var next: Array[float] = []
+		for i in LOW_STEPS:
+			var p := fit[maxi(i - 1, 0)]
+			var q := fit[mini(i + 1, LOW_STEPS - 1)]
+			next.append(minf(fit[i], minf(p, q)) if pass_n == 0 else (p + fit[i] + q) / 3.0)
+		fit = next
+	anim.strike_fit = PackedFloat32Array(fit)
+	anim.strike_fit_t = Vector2(a0, a1)
+	return true
+
+
+func _steel_over_ground(ct: float) -> float:
+	_pose_at(ct)
+	var seg := _segment()
+	return minf((seg[0] as Vector3).y, (seg[1] as Vector3).y) - global_position.y if seg.size() >= 2 else INF
 
 
 ## A round haft's roll through a blow, planned once and then followed (weapons, stage four: rolled tick by tick from the
