@@ -16,6 +16,7 @@ const LJ := preload("res://tests/life/life_journey.gd")
 const HONEST_DAY_CP := 75     # as test_w_fix_luxury_live
 const TRIES := 60             # what QA's merchant bought
 
+var _served := "not jailed"
 var p: QP
 var _passed := 0
 var _failed := 0
@@ -96,6 +97,9 @@ func _press_row(id: String, most: int) -> int:
 				await p.click_choice([pay])
 				await _at_stall()
 				r = _row(id)
+		if r.is_empty() and bool(_row("arrest:jail").get("on", false)):      # he cannot pay: he sits it out, and trades then
+			await _serve()
+			r = _row(id)
 		if r.is_empty() or not bool(r.get("on", false)):
 			break
 		var g0 := _grain()
@@ -105,6 +109,27 @@ func _press_row(id: String, most: int) -> int:
 			break
 		done += 1
 	return done
+
+
+## He goes quietly, sits the sentence out in the cell and stands at a kept stall again, by day.
+func _serve() -> void:
+	await p.click_choice(["arrest:jail"])
+	await p.frames(6)
+	var law := ValleyLaw.of(p.v.session)
+	var hours := int(law.sentence(p.v.local_slot).get("hours", 0))
+	await p.close_all()
+	await p.run_to(ValleyLawLife.of(p.v).places(p.v).cell)
+	await p.press(&"interact")
+	await p.frames(3)
+	await p.click_choice(["wait_out"])
+	await p.frames(10)
+	await p.close_all()
+	var now := posmod(ValleyOrientation.visible_minute(p.v), 1440)
+	if now < 9 * 60 or now > 16 * 60:
+		ValleyOrientation.pass_minutes(p.v, posmod(10 * 60 - now, 1440))
+		await p.frames(90)
+	_served = "%d h in the cell, out %s" % [hours, not law.serving(p.v.local_slot)]
+	await _at_stall()
 
 
 func _bought_lines() -> int:
@@ -161,11 +186,30 @@ func _run() -> void:
 		"cloth %s, luxury %s" % [str(_sf().market.price_mult_bp.get(&"cloth")), str(_sf().market.price_mult_bp.get(&"luxury"))])
 	_ok("GR5", land.in_want("grain") and land.day_stock_left("grain") == -1, "the granary burnt, the town is in want, and buying for it has no day's bound",
 		"buy %d sell %d" % [_sf().buy_price(&"grain"), _sf().sell_price(&"grain")])
-	await _at_stall()
+	var kept := await _at_stall()
+	if not kept:          # the town is at its fire (ValleyDeeds.GRANARY_FIRE_MIN): the keepers come back when it is out
+		await p.close_all()
+		ValleyOrientation.pass_minutes(p.v, ValleyDeeds.GRANARY_FIRE_MIN + 10)
+		await p.frames(90)
+		kept = await _at_stall()
 	var n3 := await _press_row("sell:grain", _grain() - had)
+	if n3 == 0:       # why not: the stall, the card before him, the watch
+		_served += "; no sale: stall %s, clock %s, card %s, closed '%s', goal %s" % [kept, p.clock(), str(p.read_card()).left(700), _sf().market_closed_reason, str(p.v.session.deeds.arrest_goal(p.v.local_slot)).left(160)]
 	var owed := law.bounty(p.v.local_slot) if law != null else 0       # what the watch still asks
 	var got := p.purse() - before_fire                                  # (less any fine he has paid by now)
 	_ok("GR4", n3 > 5 and got - spent - owed < HONEST_DAY_CP, "burning the granary is no trade: less than an honest day",
-		"bought %d for %d; sold %d, the purse %+d since the fire, %d owed yet: %+d" % [n1 + n2, spent, n3, got, owed, got - spent - owed])
+		"bought %d for %d; sold %d, the purse %+d since the fire, %d owed yet: %+d. %s" % [n1 + n2, spent, n3, got, owed, got - spent - owed, _served])
+	# What the cell leaves him, when he will not pay (reported, not gated: the price of a crime is the law's, cloud X).
+	await p.close_all()
+	for _i in 90:
+		if bool(_row("arrest:jail").get("on", false)):
+			break
+		await p.idle(1.0)
+	if bool(_row("arrest:jail").get("on", false)):
+		await _serve()
+		print("  the cell instead of the fine: %s, %+d copper on the whole affair, %d still asked" % [_served, p.purse() - purse0,
+			law.bounty(p.v.local_slot)])
+	else:
+		print("  the watch did not come in 90 s")
 	print("W_GRAIN_RUN: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
