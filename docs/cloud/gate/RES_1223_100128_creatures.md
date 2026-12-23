@@ -1,7 +1,9 @@
-# Result 1223_100128_creatures (part, 1 to come, 10:27 UTC, by GT3)
+# Result 1223_100128_creatures (part, 2 to come, 10:28 UTC, by GT3)
 - branch: claude/prod-lord-probe @ 09573912b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_lord_fights 87 of 88: LF4, the bog hag stands 4.54 m high in a hall 3.6 m high.** Every other of the 15 lords passes LF1 to LF5. It is a measure, not a time, so load has no part in it; a second run follows. roost_dragon is not laid out in this hall (hearth_drake stands there), the test's own remark.
+
+**test_db_boss_duels 10 of 11 (DD1): four falls of 75: barrow_king by dodge (boss left at 27 %) and by guard (49 %), gaoler by dodge (6 %), grey_lady by guard (13 %).** In 1223_054502 it was also four: barrow_king and gaoler by dodge, grey_lady by dodge and guard; so barrow_king by guard is new and grey_lady by dodge is won now.
 
 2 pass, 2 not; SCRIPT ERROR 0; leaks at exit: none
 
