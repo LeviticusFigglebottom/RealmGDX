@@ -1,4 +1,4 @@
-# Result 1223_022205_weapons-breath (part, 02:53 UTC)
+# Result 1223_022205_weapons-breath (part, 02:57 UTC)
 - branch: claude/fix-defeat-breath @ 2fbc6d7b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 1 pass, 2 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
@@ -93,4 +93,4 @@ still_without_1
   [d2 08:44 +884m] (8181,13) DUNGEON:Hollowbone Barrow Hollowbone Barrow |  | after DOWN 78 => said ["The spider spits a rope of silk. It clings to your legs.", "You get back on your feet."] | { "pos": "(8181.4,1.5,12.6)", "hp": 0, "downed": true, "purse": 150, "clock": "d2 08:44", "dungeon": true, "swimming": false, "in_water": false, "carried": false, "view": "tp", "items": 12, "quests": ["Dusk on the Meadow Road"], "foes": 7, "panel": "", "on_floor": true, "ground": 10.0 } | prompt '' | panel '' | hp 40->0 | slow 18 ms
 ```
 
-To come: still_with_3
+To come: still_with_3, still_without_2, still_without_3
