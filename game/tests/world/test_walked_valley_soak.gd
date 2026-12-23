@@ -25,13 +25,13 @@ func _initialize() -> void:
 	_go.call_deferred()
 
 
-static ## "moves on 7 of 19 days" -> 0.37.
-func _share(detail: String) -> float:
+## "moves on 7 of 19 days" -> 0.37.
+static func _share(detail: String) -> float:
 	var m := RegEx.create_from_string("(\\d+) of (\\d+)").search(detail)
 	return float(m.get_string(1)) / maxf(1.0, float(m.get_string(2))) if m != null else 1.0
 
 
-func _band(res: Array, id: String) -> Dictionary:
+static func _band(res: Array, id: String) -> Dictionary:
 	for c: Dictionary in res:
 		if String(c.id) == id:
 			return c
