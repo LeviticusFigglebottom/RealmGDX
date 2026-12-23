@@ -378,7 +378,8 @@
     {"a": "circle", "b": "shut", "w": 36, "h": 40, "secret": {"id": "sec2", "room": "shut", "tell": "scratches"}},
     {"a": "circle", "b": "mirrors", "w": 52},
     {"a": "mirrors", "b": "burnt", "kind": "door", "w": 40, "h": 44},
-    {"a": "mirrors", "b": "mirror_stair", "w": 52}
+    {"a": "mirrors", "b": "mirror_stair", "w": 52},
+    {"a": "closet", "b": "mirrors", "loop": true, "side_a": "e", "side_b": "w", "at_b": -50, "w": 40}
    ],
    "views": []
   }
@@ -392,6 +393,7 @@
   {"from": "sanctum", "to": "vestibule", "kind": "rope", "way_out": true}
  ],
  "mission": {
+  "own": {"id": "last_line", "room": "calling", "at": "any", "piece": "lectern", "do": "Read her the last line", "line": "A brass tube goes down through the floor to her desk. If you put your ear to it you can hear a page that is not being turned.", "after": "You say the line she has been afraid of for a year. Far below a page turns, and the signs on the floor of this storey go pale.", "does": {"teaches": true, "warns": true}},
   "boss": "sanctum",
   "rewards": [
    {"room": "sanctum", "kind": "relic", "tier": 6},
@@ -461,7 +463,8 @@
     },
     {"slot": "book", "room": "closet", "text": "On a page burnt at three sides: 'To speak to her, lay light on her page. She answers nothing else.'"}
    ]
-  }
+  },
+  {"id": "masks", "since": 2, "room": "lens", "family": "ancestor_bones", "params": {"names": ["Maudlin", "Wrenna", "Isaude", "Tam"], "culture": ""}, "start": [2, 0, 1, 3], "name": "The four masks", "intro": "Four brass masks hang round the great lens. The first hook is for the one who taught, and each hook after it for the one she taught. Somebody has hung three of them wrong.", "solved": "The masks all look one way, for the first time in years. The lens swings aside on its arm, and behind it is what she kept from every one of them.", "clues": [{"slot": "line", "room": "library", "text": "Inked on the end of a bookcase, in a bored hand: 'Old Maudlin taught Wrenna. Wrenna taught Isaude. Isaude taught Tam, and that was the end of teaching.'"}]}
  ],
  "secrets": {
   "sec0": {

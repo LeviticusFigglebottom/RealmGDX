@@ -70,6 +70,10 @@ phases, tells or room); their luck is drawn by place (every steady bot had drawn
 back up by choice buys his starting kit again, as a player in town would (one who *falls* does not); and he gives up
 after two trips a level (at least three), not after three whatever the size.
 
+**Changed 2026-12-23:** a player who solves puts a riddle off when what it needs lies in a room he has not read, and comes
+back once he has read it; when nothing else is left he forces or skips it. A row has `puzzles_far` (riddles answered in
+another room that he worked) and `own_used` (the thing of its own, OWN.md).
+
 ## What is measured (per kind x size x skill)
 
 Time (minutes of play), deaths, times he went back up, supplies used and found, dead ends walked into and the
@@ -146,6 +150,28 @@ The run was cut off when its machine restarted: 20 of 50 runs, 11 kinds. The exp
 | fey_hollow | gave up, 2 falls, 26 min | gave up, 1 falls, 38 min |
 | flooded_depth | gave up, 1 falls, 30 min | not run |
 | haunted_manor | gave up, 3 falls, 38 min | not run |
+
+## Riddles told elsewhere, before and after (looker, wayfarer, 2026-12-23)
+
+Barrow, mine, crypt and warren, seeds 11 and 12, tier 1. "Before" is 3b64c044e. "After" has the riddles of revision 2 on
+the same plans (rooms and foes unmoved; the planner's half of the content floor is not in it). "With the thing" also deals
+every plan one thing of its own, by a trial dealer that is not in the tree.
+
+| holds (8 runs) | before | after | with the thing |
+|---|---|---|---|
+| cleared | 8 | 8 | 8 |
+| minutes, median | 4.2 | 4.8 | 4.9 |
+| riddles worked a run | 0.25 | 0.88 | 0.75 |
+| of these, answered in another room | 0 | 0.62 | 0.50 |
+| things of its own used | - | - | 6 of 8 |
+| walking / fighting / solving / looking | 27 / 20 / 11 / 28 % | 23 / 19 / 21 / 24 % | 23 / 17 / 22 / 26 % |
+
+Dens: 8 of 8 cleared, median 1.6, 1.6 and 1.7 minutes; no riddle was added to them.
+
+Short of the 12 minutes asked of a hold (INBOX_DB 06:40): the rooms are 5 to 7 here. The run also ends the moment the
+place is cleared, so a riddle or a chest left for later is not in the numbers (chests a run fell from 0.8 to 0.5 for this:
+a chest with a riddle over it is not opened in passing any more). Never forced or skipped here: every clue was found
+first. Delves were not measured; one seed pair and four kinds are a hint, not a finding.
 
 ## Results
 

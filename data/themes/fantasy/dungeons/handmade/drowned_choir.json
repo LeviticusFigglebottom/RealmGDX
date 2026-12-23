@@ -223,7 +223,8 @@
     {"a": "ablution", "b": "offering", "at_a": -32, "at_b": -32, "w": 52},
     {"a": "ablution", "b": "offering", "loop": true, "at_a": 32, "at_b": 32, "w": 40},
     {"a": "offering", "b": "psalm_steps", "kind": "door", "w": 52, "lock": {"id": "lock0", "kind": "key", "key": "priest"}},
-    {"a": "offering", "b": "idol", "w": 36, "h": 40, "secret": {"id": "sec1", "room": "idol", "tell": "scratches"}}
+    {"a": "offering", "b": "idol", "w": 36, "h": 40, "secret": {"id": "sec1", "room": "idol", "tell": "scratches"}},
+    {"a": "cells", "b": "offering", "loop": true, "side_a": "e", "at_a": -40, "side_b": "s", "at_b": -60, "via": [[490, 360], [490, 270], [580, 270]], "w": 40}
    ],
    "views": []
   },
@@ -294,7 +295,8 @@
     {"a": "sluices", "b": "refectory", "at_a": -34, "at_b": -34, "w": 52},
     {"a": "sluices", "b": "refectory", "loop": true, "at_a": 34, "at_b": 34, "w": 40},
     {"a": "scribes", "b": "alms", "kind": "door", "w": 40, "h": 44},
-    {"a": "refectory", "b": "tenor_steps", "kind": "flooded", "w": 52, "lock": {"id": "lock1", "kind": "valve", "key": "sluices"}}
+    {"a": "refectory", "b": "tenor_steps", "kind": "flooded", "w": 52, "lock": {"id": "lock1", "kind": "valve", "key": "sluices"}},
+    {"a": "alto_steps", "b": "alms", "loop": true, "side_a": "w", "at_a": 20, "side_b": "e", "w": 40}
    ],
    "views": []
   },
@@ -497,7 +499,8 @@
     {"a": "stalls", "b": "bier", "at_a": -34, "at_b": -34, "w": 52},
     {"a": "stalls", "b": "bier", "loop": true, "at_a": 34, "at_b": 34, "w": 40},
     {"a": "bier", "b": "relic", "kind": "door", "w": 40, "h": 44},
-    {"a": "stalls", "b": "nave_steps", "w": 52}
+    {"a": "stalls", "b": "nave_steps", "w": 52},
+    {"a": "drowned", "b": "relic", "loop": true, "side_a": "w", "side_b": "e", "at_b": -30, "w": 40}
    ],
    "views": []
   }
@@ -512,6 +515,7 @@
   {"from": "altar", "to": "portico", "kind": "lift", "way_out": true}
  ],
  "mission": {
+  "own": {"id": "gap_in_the_row", "room": "drowned", "at": "any", "piece": "pew", "do": "Stand in the gap and sing", "line": "A hundred drowned people stand in rows with their mouths open. In the front row there is one gap.", "after": "You do not know the hymn, but they do. When it ends they lower their heads, and the floor of this terrace is only a floor again.", "does": {"mends": 40, "warns": true}},
   "boss": "altar",
   "rewards": [
    {"room": "altar", "kind": "relic", "tier": 6},

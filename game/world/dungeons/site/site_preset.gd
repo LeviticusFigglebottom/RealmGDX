@@ -368,6 +368,9 @@ static func _mission(p: Dictionary, D: Dictionary, id_of: Dictionary) -> void:
 		if not (rm.tags as Array).has("set_piece"):
 			(rm.tags as Array).append("set_piece")
 		(mission.set_pieces as Array).append({room = sr, level = SiteMission._lvl(sr)})
+	if M.get("own") is Dictionary:           # the thing it is remembered by (SiteOwnThings reads its row from the document)
+		var or_id := String(id_of.get(String((M.own as Dictionary).room), ""))
+		mission["own"] = {id = String((M.own as Dictionary).id), room = or_id, level = SiteMission._lvl(or_id)}
 	# the way through: the shortest road from the way in to the boss over ways that are not loops
 	var G := SiteMission.graph(p)
 	var tree := SiteMission._tree(G, entrance)
@@ -428,6 +431,8 @@ static func puzzles(p: Dictionary, RU: Dictionary, TH: Dictionary) -> Array:
 	for i in (D.get("puzzles", []) as Array).size():
 		var z: Dictionary = (D.puzzles as Array)[i]
 		var rid := String(id_of.get(String(z.room), ""))
+		if int(z.get("since", 1)) > 1 and not SitePuzzles.is_new(p):
+			continue                             # laid in after this plan was made: whoever is in there never saw it
 		if rid == "" or not (TH.get("families", {}) as Dictionary).has(String(z.family)):
 			continue
 		var clues: Array = []

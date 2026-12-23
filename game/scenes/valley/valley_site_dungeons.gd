@@ -554,6 +554,7 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 	if boss != null:
 		n.add_child(boss)
 		slots[slot]["boss"] = boss
+	SiteOwnThings.stand(self, slot)
 
 
 static func _vis_node(i: int, mesh: ArrayMesh, view: Variant) -> MeshInstance3D:
@@ -838,6 +839,8 @@ func use_prompt(slot: int, u: Dictionary) -> String:
 		return ""
 	if String(u.kind) == "s":
 		var sp: Dictionary = SiteLive.points(slots[slot].plan, int(slots[slot].level)).get(String(u.id).substr(2), {})
+		if String(sp.get("kind", "")) == "own":
+			return SiteOwnThings.prompt(slots[slot].plan, ((slots[slot] as Dictionary).get("s_looked", {}) as Dictionary).has(String(u.id).substr(2)))
 		var solved := false
 		var save := save_of(world.get(&"session"))
 		if String(sp.get("kind", "")) == "puzzle" and save != null:
@@ -879,7 +882,7 @@ static func point_steps(save: SiteDungeonSave, plan: Dictionary, built: Dictiona
 	match parts[0]:
 		"key":
 			var lock := SiteDungeonPlay._lock(plan, id)
-			var gp := SitePreset.guard_of(plan, id)          # laid out by hand: the mechanism gives it, and must be worked first
+			var gp := SiteLive.guard_of(plan, "key", id)      # the riddle over it gives it, and must be worked first
 			if gp != "" and not save.is_puzzle_solved(site_id, gp) and not save.is_lock_open(site_id, id):
 				return {ok = false, why = "the_mechanism_holds_it", steps = []}
 			if String(lock.get("kind", "key")) == "key":
@@ -904,6 +907,9 @@ static func point_steps(save: SiteDungeonSave, plan: Dictionary, built: Dictiona
 				steps.append(["open_shortcut", ""])
 			return {ok = true, why = "", steps = steps}
 		"reward":
+			var gr := SiteLive.guard_of(plan, "reward", String(mp.get("room", "")))
+			if gr != "" and not save.is_puzzle_solved(site_id, gr):
+				return {ok = false, why = "the_mechanism_holds_it", steps = []}
 			return {ok = true, why = "", steps = [["loot_reward", String(mp.get("room", ""))]]}
 		"trap":
 			return {ok = true, why = "", steps = [["spring_trap", id]]}
@@ -922,17 +928,27 @@ func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -
 			return (bl as DbBossLive).use(point_id.substr(2), player_slot)
 		return {ok = false, why = "no_boss", opened = [], events = [], results = []}
 	if point_id.begins_with("s|"):
-		# the interact key alone: the first press looks; on a puzzle with a force way, each later press is one
-		# strike at it (noise) until it gives. Its other verbs need the puzzle panel (REACH.md, for the PC UI lane).
+		# the interact key alone: the first press looks; then each press is one strike at it (noise) where it can be
+		# forced, or, for one who knows how, one move of it (SiteLive.next_press). Free play with its
+		# own verbs needs the puzzle panel (REACH.md, for the PC UI lane).
 		var sid := point_id.substr(2)
 		var st0: Dictionary = slots[slot]
 		if not st0.has("s_looked"):
 			st0["s_looked"] = {}
 		var act := ""
-		if (st0.s_looked as Dictionary).has(sid) and sid.begins_with("puzzle:"):
-			var pz := SiteLive.puzzle_of(st0.plan, sid.substr(7))
-			if (pz.get("alts", {}) as Dictionary).has("force"):
-				act = "force"
+		if (st0.s_looked as Dictionary).has(sid) and sid.begins_with(SiteOwnThings.PREFIX):
+			act = "do"
+		elif (st0.s_looked as Dictionary).has(sid) and sid.begins_with("puzzle:"):
+			var held0: Dictionary = (st0.get("s_puzzles", {}) as Dictionary).get(sid, {})
+			var pz := held0 if not held0.is_empty() else SiteLive.puzzle_of(st0.plan, sid.substr(7))
+			act = SiteLive.next_press(st0.plan, pz, clues_read(slot, player_slot))
+			if act != "" and act != "force":
+				var left := (SitePuzzleSolver.solve(pz).path as Array).size()
+				var way := use_s_point(slot, sid, player_slot, act)
+				if bool(way.ok) and not bool(way.solved) and String(way.text) == "":
+					var n := maxi(int(pz.length), left)
+					way.text = SitePuzzles.line("puzzle.worked", {i = n - left + 1, n = n})
+				return way
 		(st0.s_looked as Dictionary)[sid] = true
 		return use_s_point(slot, sid, player_slot, act)
 	var st: Dictionary = slots[slot]
@@ -979,6 +995,8 @@ func use_s_point(slot: int, sid: String, player_slot: int, action: String) -> Di
 	var sp: Dictionary = SiteLive.points(st.plan, int(st.level)).get(sid, {})
 	if sp.is_empty():
 		return {ok = false, why = "no_such_point", text = "", verbs = [], solved = false, events = [], opened = [], results = []}
+	if String(sp.kind) == "own":              # cloud DB: the one thing of its own this place has
+		return SiteOwnThings.use(self, slot, sp, player_slot, action)
 	var session: Object = world.get(&"session")
 	var save := save_of(session)
 	if not st.has("s_puzzles"):
@@ -986,7 +1004,7 @@ func use_s_point(slot: int, sid: String, player_slot: int, action: String) -> Di
 	var held: Dictionary = (st.s_puzzles as Dictionary).get(sid, {})
 	if String(sp.kind) == "puzzle" and save != null and save.is_puzzle_solved(String(st.site_id), String(sp.ref)) and action != "":
 		return {ok = true, why = "already_solved", text = "", verbs = [], solved = true, events = [], opened = [], results = []}
-	var r := SiteLive.use(st.plan, sp, action, held)
+	var r := SiteLive.use(st.plan, sp, action, held, [], clues_read(slot, player_slot))
 	if String(sp.kind) == "puzzle" and not (r.puzzle as Dictionary).is_empty():
 		(st.s_puzzles as Dictionary)[sid] = r.puzzle
 	var out := {ok = bool(r.ok), why = "", text = String(r.text), verbs = r.verbs, solved = bool(r.solved), events = r.events, opened = [], results = []}
@@ -1000,6 +1018,12 @@ func use_s_point(slot: int, sid: String, player_slot: int, action: String) -> Di
 	if not (r.steps as Array).is_empty():
 		out.opened = sync_blockers(slot)
 	return out
+
+
+## The clue refs `player_slot` has read at the site in slot `slot` (SiteDungeonSave clues_read).
+func clues_read(slot: int, player_slot: int) -> Array:
+	var save := save_of(world.get(&"session"))
+	return save.slot_state(player_slot, String(slots[slot].site_id)).get("clues_read", []) as Array if save != null and slots.has(slot) else []
 
 
 ## Clears every blocker of slot `slot` that SiteDungeonSave holds open and the voxels still hold shut (another

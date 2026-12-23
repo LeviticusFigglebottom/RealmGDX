@@ -9,7 +9,11 @@ extends SceneTree
 ##   K3 the mouth line names the kind and the band for every band; the entrance piece of a den stands smaller than a
 ##      deep delve's, and the waymarks grow with the band
 ##   K4 each new kind plans at tiers 1-6 over 30 seeds lint clean with its own purposes in its rooms
-##   K6 no boss's hall is laid out under 4.0 m high (25 kinds, tiers 1 to 6, the hand-made ones); F7 planted: one of 3.6 m
+##   K6 (one a kind) its riddles, holds, delves and deep delves: 1 / 3 / 4 at least, no family twice in a place, and one
+##      whose every clue lies in another room, reached before the riddle and not behind a hidden door (INBOX_DB
+##      2026-12-23 "content, not length"); every one proved; each taken away is caught (planted, in every kind's own plan)
+##   K7 a hold whose free rooms all lie on the main way still has its riddle (there were none in 136 of 600)
+##   K8 no boss's hall is laid out under 4.0 m high (25 kinds, tiers 1 to 6, the hand-made ones); F8 planted: one of 3.6 m
 ## Planted faults (each check fails on bad data): F1 a band without text, F2 a kind without a_name, F3 a den plan
 ## with 5 rooms (DEN_TOO_BIG), F4 a kind no region POI maps to, F5 a faction row naming a species that does not exist.
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_kinds.gd
@@ -207,6 +211,7 @@ func _run() -> void:
 					if table.has(String(r.purpose)):
 						own += 1
 		_ok("K4:%s" % k, bad == 0 and own == all and all > 0, "30 seeds x tiers 1-6 lint clean, every room of its own levels has one of its purposes", first if bad > 0 else "%d rooms" % all)
+	_riddles(kinds.keys(), knobs, RU, TH)
 	# K5: no dragon below its least tier, and nobody else's draw is touched by the rule
 	var free_th: Dictionary = TH.duplicate(true)
 	(free_th.kinds.dragon_roost as Dictionary).erase("tier_min")
@@ -243,13 +248,13 @@ func _run() -> void:
 			least = minf(least, h)
 			if h < BOSS_H_MIN:
 				low.append("%s %.2f m" % [pid, h])
-	_ok("K6", halls > 1000 and low.is_empty() and BOSS_H_MIN == float((DbBossBook.rules().get("arena", {}) as Dictionary).get("boss_h_min_m", 0.0)) and DungeonSpace.BOSS_H == int(BOSS_H_MIN * 16.0),
+	_ok("K8", halls > 1000 and low.is_empty() and BOSS_H_MIN == float((DbBossBook.rules().get("arena", {}) as Dictionary).get("boss_h_min_m", 0.0)) and DungeonSpace.BOSS_H == int(BOSS_H_MIN * 16.0),
 		"every boss hall is at least 4.0 m high (%d halls, 25 kinds, tiers 1 to 6; the lowest %.2f m)" % [halls, least], "" if low.is_empty() else "%d low: %s" % [low.size(), str(low.slice(0, 6))])
 	var sunk: Dictionary = SiteDungeonPlanner.plan(_forced("crypt", 5, 1, "den"), knobs, RU, TH).duplicate(true)
 	for L6: Dictionary in sunk.levels:
 		for r6: Dictionary in (L6.rooms as Dictionary).values():
 			r6["hi"] = Vector3i((r6.hi as Vector3i).x, int(r6.floor_y) + 58, (r6.hi as Vector3i).z)
-	_ok("F7", boss_halls(sunk).any(func(h: float) -> bool: return h < BOSS_H_MIN), "planted: the hag's old hall of 3.6 m is caught")
+	_ok("F8", boss_halls(sunk).any(func(h: float) -> bool: return h < BOSS_H_MIN), "planted: the hag's old hall of 3.6 m is caught")
 	# planted faults
 	var T2: Dictionary = T.duplicate(true)
 	(T2.sizes as Dictionary).erase("delve")
@@ -276,3 +281,83 @@ func _forced(kind: String, seed: int, tier: int, size: String) -> Dictionary:
 	if size != "":
 		r["size"] = size
 	return r
+
+
+const LEAST := {"hold": 1, "delve": 3, "deep_delve": 4}
+
+
+## What a place's riddles lack: enough of them, each of another family, one with its clue elsewhere.
+static func riddle_faults(p: Dictionary, doc: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var fams := {}
+	var far := 0
+	for pz: Dictionary in doc.puzzles:
+		fams[String(pz.family)] = true
+		var before := SitePuzzleSolver.before_rooms(p, String(pz.room))
+		var cl: Array = pz.clues
+		far += int(not cl.is_empty() and cl.all(func(c: Dictionary) -> bool: return String(c.room) != String(pz.room) and before.has(String(c.room))))
+	if (doc.puzzles as Array).size() < int(LEAST.get(String(p.size), 0)):
+		out.append("few")
+	if fams.size() < (doc.puzzles as Array).size():
+		out.append("alike")
+	if far == 0:
+		out.append("none far")
+	return out
+
+
+func _riddles(kinds: Array, knobs: Dictionary, RU: Dictionary, TH: Dictionary) -> void:
+	for k: String in kinds:
+		var bad: Array = []
+		var missed: Array = []
+		var sum := {}
+		for b: Array in [["hold", 1], ["hold", 2], ["delve", 3], ["deep_delve", 5]]:
+			for s in 4:
+				var p := SiteDungeonPlanner.plan(_forced(k, 21000 + s * 6029, int(b[1]), String(b[0])), knobs, RU, TH)
+				p["rev"] = SitePuzzles.REV         # (the planner's own mark, once it writes it)
+				var doc := SitePuzzles.generate(p)
+				var f := riddle_faults(p, doc)
+				if not bool(SitePuzzleSolver.check(p, doc).ok):
+					f.append("not proved")
+				if not f.is_empty():
+					bad.append("%s t%d s%d %s" % [b[0], b[1], s, str(f)])
+				sum[b[0]] = int(sum.get(b[0], 0)) + (doc.puzzles as Array).size()
+				if s > 0:
+					continue
+				for what: String in ["few", "alike", "none far"]:
+					var d := doc.duplicate(true)
+					match what:
+						"few":
+							d.puzzles = (d.puzzles as Array).slice(0, int(LEAST[String(b[0])]) - 1)
+						"alike":
+							(d.puzzles as Array).append((d.puzzles as Array)[0])
+						"none far":
+							for pz: Dictionary in d.puzzles:
+								for c: Dictionary in pz.clues:
+									c.room = pz.room
+					if not riddle_faults(p, d).has(what):
+						missed.append("%s %s" % [b[0], what])
+		_ok("K6:%s" % k, bad.is_empty() and missed.is_empty(), "16 places: enough riddles, no two alike, one answered elsewhere, all proved; what is taken away is caught",
+			"bad %s, not caught %s" % [str(bad.slice(0, 3)), str(missed)] if not bad.is_empty() or not missed.is_empty() else "a hold %.1f, a delve %.1f, a deep delve %.1f" % [float(sum.hold) / 8.0, float(sum.delve) / 4.0, float(sum.deep_delve) / 4.0])
+	# K7: nothing but the main way to put them on
+	var none: Array = []
+	var was := 0
+	var n7 := 0
+	for k: String in kinds:
+		var q := SiteDungeonPlanner.plan(_forced(k, 4100, 1, "hold"), knobs, RU, TH)
+		q["rev"] = SitePuzzles.REV
+		for L: Dictionary in q.levels:
+			for id: String in (L.rooms as Dictionary).keys():
+				if not (q.mission.spine as Array).has(id):
+					(L.rooms[id] as Dictionary).role = "secret"          # no side room a riddle could stand in
+		var way: Array = (q.mission.spine as Array).filter(func(id: String) -> bool:
+			var r: Dictionary = q.levels[SiteMission._lvl(id)].rooms[id]
+			return String(r.role) in ["room", "hall", "junction", "set_piece", "key", "lever", "side"] and not (r.features as Array).any(func(f: Dictionary) -> bool: return String(f.id) in ["spiral_stair", "lake", "lava", "pool"]))
+		if way.is_empty():
+			continue                                  # nothing between the door and the lord with a floor to stand one on
+		n7 += 1
+		if (SitePuzzles.generate(q).puzzles as Array).is_empty():
+			none.append(k)
+		q["rev"] = 1
+		was += int((SitePuzzles.generate(q).puzzles as Array).is_empty())
+	_ok("K7", none.is_empty() and n7 >= 15, "a hold that is all main way has its riddle", "%d holds, without: %s" % [n7, str(none)])
+	_ok("F7", was > 0, "planted: by the old rule %d of %d such holds have none" % [was, n7])
