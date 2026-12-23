@@ -1,9 +1,11 @@
 class_name ValleyWakingSave
 extends RefCounted
 ## Lane N waking (docs/cloud/n/reach/waking.md): what a slot's nights in the open remember, saved with the journey: a
-## GameSession subsystem adapter `valley_waking` in the TRVL chunk, mixed scope like its neighbours, nothing shared. Whole
+## GameSession subsystem adapter `valley_waking` in the TRVL chunk, mixed scope like its neighbours. Whole
 ## numbers and strings only. A save from before has nothing: its first night after the load is a quiet one.
 ##   {schema_version, first, last, over {}}: `first` the night the journey began in, `last` the last broken one (-1 none).
+##   shared: {schema_version, road_day}: the day the sky's clock counts, which the roads' people are drawn by (RoadParties):
+##   without it a load began the count anew, and other people stood on the road than when he saved.
 ##   over: who stands over him, or the night still to be slept out ({} none): {stage, mode, src, sid, kind, grp, name, what,
 ##   from, to, text, found, hound, horse, dist, count, woke, wake, slept, total, miss, miss_s, food}
 
@@ -19,6 +21,8 @@ const TEXT_MAX := 600
 
 class Adapter extends RefCounted:
 	var capture_slot: Callable = Callable()
+	var capture_day: Callable = Callable()
+	var road_day := -1                 # what a load brought (-1: a save from before)
 	var _slots: Dictionary = {}
 	var restored: Dictionary = {}
 	var load_seq := 0
@@ -30,15 +34,22 @@ class Adapter extends RefCounted:
 		return "mixed"
 
 	func save_shared_dict() -> Dictionary:
-		return {"schema_version": SCHEMA_VERSION}
+		if capture_day.is_valid():
+			road_day = int(capture_day.call())
+		return {"schema_version": SCHEMA_VERSION, "road_day": road_day}
 
 	func load_shared_dict(d: Variant) -> Dictionary:
 		if not (d is Dictionary):
 			return {"ok": false, "error": "valley_waking shared section is not a Dictionary"}
+		var day: Variant = (d as Dictionary).get("road_day", -1)
+		if not ValleyLandSave._whole(day) or int(day) < -1 or int(day) > 1000000:
+			return {"ok": false, "error": "valley_waking.road_day must be a day's number"}
+		road_day = int(day)
 		return {"ok": true, "error": ""}
 
 	func begin_staged_load() -> void:
 		restored.clear()
+		road_day = -1
 		_slots.clear()
 		load_seq += 1
 
