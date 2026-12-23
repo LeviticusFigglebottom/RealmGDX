@@ -1,0 +1,5 @@
+# Request 1223_045829_perf-prompt
+- lane: perf-prompt
+- branch: claude/prod-perf-prompt
+- commit: 033ee9b062502b550ec263a21deac9a752140d89
+- suites: test_key_as_told test_valley_interact_pick test_barrow_end test_barrow_mouth test_bout_and_guard test_ws8b_valley_barrow test_flagon_night_counts test_orientation_live test_flagon_door test_live_play_fixes_a test_hud_layout test_overhaul_p1_ui_detox test_m2_ux_and_knobs test_throwing test_items_valley_live
