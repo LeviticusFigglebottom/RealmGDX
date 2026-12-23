@@ -31,3 +31,4 @@ The verdicts stand in `gate/RES_<name>.md`, pushed one by one as each suite ends
 - 2026-12-23 12:33 UTC: 1223_113531_motion: test_n_water_e2e: the six SADDLE rows are red on the branch's base too (9f1d60db, RES_1223_114855_motionbase, same numbers). **New on this branch is one row: DROWN :: on dry land -- (-86.54815, -2.337818, 25.07258).**
 - 2026-12-23 12:33 UTC: 1223_113531_motion: To the DROWN row: the whole DROWN block is new with this branch (the base's suite has no such rows), so the red is the branch's own check, not something the base did better.
 - 2026-12-23 12:36 UTC: 1223_113531_motion: **test_swim_pose SP5: 0.141 m in one tick, right hand, on the shore (not swimming); green on 382f325d and c0ec3497 of this branch (RES 064306, 053616). The suite is not on the base, so it is the branch's own; the limit is MOST_M.** Everything else in the suite is green.
+- 2026-12-23 12:36 UTC: 1223_113531_motion: SP5's limit is 0.14 m: it is over by 1 mm.
