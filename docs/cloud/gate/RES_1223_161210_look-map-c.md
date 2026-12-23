@@ -94,6 +94,6 @@ FIRST HOUR: 5 passed, 0 failed
 ONE ON THE WAY: 6/6 passed
 ```
 
-13 of 15 are done and green, the tab row of test_ten_screens_host, the vitals of ui_detox and the string table among them (red on 832dc3fa).
+**15 of 15 green.** Among them what was red on 832dc3fa: the tab row (test_ten_screens_host), the vitals (test_overhaul_p1_ui_detox) and the string table.
 
 
