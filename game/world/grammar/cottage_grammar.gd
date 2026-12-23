@@ -330,6 +330,10 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 		return clampi(e, int(lr[0]), int(lr[1]))
 	var jit: Dictionary = arch.get("jitter", {})
 	p.bay = maxi(16, int(eff.call("bay")) + R.i("bay_jitter", -int(float(jit.get("bay", 0)) * jk), int(float(jit.get("bay", 0)) * jk)))   # door clear >= 12 (D1)
+	if ctx.has("wealth"):
+		# A region settlement's house (Belorgard passes no wealth): rooms to walk round in, fight in and frame a talk in, and a
+		# front door 1.25 m clear (bay - 4) (SETTLEMENTS.md 22).
+		p.bay = maxi(p.bay, REGION_BAY)
 	var plate_c: int = int(eff.call("plate")) + R.i("plate_jitter", -int(float(jit.get("plate", 0)) * jk), int(float(jit.get("plate", 0)) * jk))
 	p.plate = clampi(plate_c + 6, 44, 52)
 	p.eave = eff.call("eave")
@@ -369,6 +373,8 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 	var req_hh_raw: Variant = b.get("household", null)
 	if t != &"croft" and (req_hh_raw is int or req_hh_raw is float) and int(req_hh_raw) >= 3 and not small_lot:
 		p.bays_x = maxi(p.bays_x, 5)
+	if ctx.has("wealth"):
+		p.bays_x = maxi(p.bays_x, 5)                       # the hearth, the door and three metres of open floor between them
 	if storeys > 1.0:
 		p.bays_x = maxi(p.bays_x, 5)                       # a stair beside the hearth and the hall (SCALE.md R2)
 		if p.bays_x <= 5 and p.bays_z <= 3:
@@ -663,6 +669,8 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 			# A region settlement's house (only they pass wealth; Belorgard none): the way in from its front door is kept
 			# clear 2 m deep, not 0.9 m (CottageInterior keep-clear; the walk test goes 1.9 m in, settle round four).
 			p.interior["door_clear"] = 32
+			p.interior["clear"] = REGION_CLEAR
+			p.interior["way"] = REGION_WAY
 		if float(ctx.get("clutter", 1.0)) != 1.0:
 			p.interior["clutter"] = clampf(float(ctx["clutter"]), 0.0, 2.0)      # content.clutter (CottageInterior)
 		trace.append("household %d, %s %s" % [hh, p.interior.wealth, role])
@@ -779,6 +787,11 @@ static func _facing(b: Dictionary, ctx: Dictionary) -> StringName:
 	if absf(best.x) > absf(best.y):
 		return &"east" if best.x > 0 else &"west"
 	return &"south" if best.y > 0 else &"north"
+
+
+const REGION_BAY := 24           # voxels: 1.5 m
+const REGION_CLEAR := 48         # the main room's open floor, 3 by 3 m
+const REGION_WAY := 16           # the way from the door to the hearth, the beds and the stairs, 1 m
 
 
 static func _lot(b: Dictionary) -> Rect2i:

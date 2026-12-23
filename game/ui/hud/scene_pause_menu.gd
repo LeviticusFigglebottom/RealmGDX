@@ -23,6 +23,7 @@ class Host extends Node:
 	var on_resume := Callable()            # (recapture: bool): back to the world
 	var on_return := Callable()            # back to the title
 	var on_back_taken := Callable()        # () -> bool: a panel of the place is open and closes on the back key
+	var leave_words := ""                  # what the place says to one who would leave it (LeaveQuestion); "" = the common words
 
 	func _init() -> void:
 		name = "PauseHost"

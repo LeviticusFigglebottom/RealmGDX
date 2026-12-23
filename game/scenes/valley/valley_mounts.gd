@@ -553,7 +553,8 @@ func mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 
 ## A safe place to step down: beside her (left, then right), behind, in front; on walkable ground within a step of
 ## hers, out of deep water, and with room for a standing body (a capsule test on world collision). Vector3.INF: none.
-func dismount_spot(slot: int) -> Vector3:
+## `toward`: where a blow drives him (he comes down on that side of her); else her left, as one gets down.
+func dismount_spot(slot: int, toward := Vector3.ZERO) -> Vector3:
 	var hid := String(riding.get(slot, "bramble"))
 	var hb := body(slot, hid)
 	if hb == null:
@@ -561,6 +562,8 @@ func dismount_spot(slot: int) -> Vector3:
 	var c := hb.global_position
 	var f := hb.forward()
 	var r := Vector3(f.z, 0.0, -f.x)
+	if toward.dot(r) > 0.0:
+		r = -r
 	var side := MountData.rf("dismount_side_m", 1.2)
 	var cands: Array[Vector3] = [c - r * side, c + r * side, c - r * (side + 0.6), c + r * (side + 0.6),
 		c - f * (HorseBody.BODY_HALF + 1.0), c + f * (HorseBody.BODY_HALF + 1.0)]
@@ -602,13 +605,14 @@ func dismount(slot: int, force := false) -> Dictionary:
 		return {"ok": false, "error": "not_mounted"}
 	var hid := String(riding[slot])
 	var hb := body(slot, hid)
-	var at := dismount_spot(slot)
+	var a := _actor(slot)
+	var struck := force and a != null and a.fsm.state in [ActionFSM.State.STAGGER, ActionFSM.State.HITSTUN]      # knocked out of the saddle
+	var at := dismount_spot(slot, a.last_hit.get("push", Vector3.ZERO) as Vector3 if struck else Vector3.ZERO)
 	if at == Vector3.INF:
 		if not force:
 			_toast(MountData.prompt("no_room"))
 			return {"ok": false, "error": "no_room"}
 		at = hb.global_position + Vector3(0.0, 0.1, 0.0)
-	var a := _actor(slot)
 	var hips_before := _hips_world(a) if a != null else Vector3.ZERO
 	_release_rider(slot)
 	riding.erase(slot)
@@ -620,7 +624,10 @@ func dismount(slot: int, force := false) -> Dictionary:
 		else:
 			a.global_position = at
 		a.face_yaw = hb.heading
-		a.begin_mount_clip(&"dismount", hips_before)  # combat-anim: down out of the saddle, not a cut
+		if struck:
+			a.fsm.hitstop = 0.0               # (the blow's beat would hold the old pose at the new place)
+			a.fsm.stagger(a.vitals.knockdown_time)
+		a.begin_mount_clip(&"thrown" if struck else &"dismount", hips_before)  # combat-anim: down out of the saddle, not a cut
 	_restore_camera(slot)
 	dismounted.emit(slot, hid)
 	return {"ok": true, "error": "", "at": at}
@@ -814,6 +821,11 @@ func _own_interact_target(slot: int) -> Dictionary:
 			if d < best_d:
 				best_d = d
 				best = {"kind": "mount", "horse": hid, "distance_m": d}
+	if not best.is_empty() and host != null and host.has_method(&"legacy_use"):      # left at the barrow's arch: the nearer of the two
+		var by: Dictionary = host.call(&"legacy_use", a.global_position)
+		if StringName(by.get("act", &"")) == &"barrow" and float(by["distance_m"]) < best_d:
+			best = {}
+			best_d = INF
 	if not stable.is_empty():
 		var dc := Vector2(a.global_position.x - stable_anchor().x, a.global_position.z - stable_anchor().z).length()
 		if dc <= STABLE_REACH_M and dc < best_d:
@@ -1394,7 +1406,14 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 				_stall(hb)
 			_:
 				hb.mode = &"idle"
-				hb.place(ValleyMountSave.horse_pos(h), ValleyMountSave.horse_yaw(h))
+				var at := ValleyMountSave.horse_pos(h)
+				if terrain != null and host != null and host.get("world") is ValleyWorld:
+					var w := host.get("world") as ValleyWorld
+					if w.in_barrow_before_stair(at):           # she stood in the barrow's mouth before its stair was dug: before the arch
+						at = w.barrow_pos + w.barrow_out() * 3.5
+					else:
+						at = w.settled(at)
+				hb.place(at, ValleyMountSave.horse_yaw(h))
 				if String(h["state"]) == "ridden":
 					ride_id = hid
 	restored_echo[slot] = capture_slot(slot)

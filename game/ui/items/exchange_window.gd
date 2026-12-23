@@ -163,7 +163,7 @@ func refresh() -> void:
 			_line.text = String(k["says"])
 	else:
 		win.set_title(body.title, body.subtitle)
-		_their_hdr.text = "In the chest" if body.away_id != "" else "On the body"
+		_their_hdr.text = "In the chest" if body.in_chest or body.away_id != "" else "On the body"
 	if body != null and (body.coin_cp > 0 or not body.goods.is_empty()):
 		var c := _add(_theirs, "money", null)
 		c.icon_key = GearIcon.MONEY
@@ -301,7 +301,7 @@ func take_all() -> void:
 		return
 	var r := body.take_all(slot)
 	changed.emit()
-	if body.away_id == "" and body.empty():
+	if (body.away_id == "" or body.found) and body.empty():
 		_say("You take everything.")
 		close()
 		return

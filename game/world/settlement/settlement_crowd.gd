@@ -44,7 +44,7 @@ const HEAD_YAW_MAX := ValleyResidents.HEAD_YAW_MAX
 const DENSIFY_M := 6.0
 const JOIN_M := 4.5
 const CENTRE_JOIN_M := 14.0
-const WEALTH_LOOK: Array[StringName] = [&"poor", &"common", &"common", &"wealthy"]
+const WEALTH_LOOK: Array[StringName] = [&"poor", &"common", &"common", &"wealthy"]      # a household's standing (SettlementPeople)
 const LOOK_ROLE := {"innkeep": "innkeeper", "child": "commoner"}
 
 const PH_INDOORS := &"indoors"
@@ -1089,6 +1089,10 @@ func _rig_id(a: Agent) -> String:
 	return "settlement:" + a.key
 
 
+func _wealth_of(a: Agent) -> StringName:
+	return WEALTH_LOOK[clampi(int(a.r.get("standing", a.town.rec.get("wealth", 1))), 0, 3)]
+
+
 func _look_person(a: Agent) -> Dictionary:
 	var rec := a.town.rec
 	var role := String(a.r.get("role", "commoner"))
@@ -1102,8 +1106,8 @@ func _look_person(a: Agent) -> Dictionary:
 		person_seed = pseed,
 		lineage_seed = (AiData.key_id(String(a.r.get("household", a.r.get("home", "")))) & 0xFFFF) + 1,
 		culture = StringName(String(rec.get("culture", "hearthfolk"))),
-		role = StringName(String(LOOK_ROLE.get(role, role))),
-		wealth = WEALTH_LOOK[clampi(int(rec.get("wealth", 1)), 0, 3)],
+		role = StringName(String(a.r.get("calling", LOOK_ROLE.get(role, role)))),
+		wealth = _wealth_of(a),
 		sex = StringName(String(a.r.get("sex", "m"))),
 		age_band = StringName(a.age),
 	}
@@ -1111,7 +1115,7 @@ func _look_person(a: Agent) -> Dictionary:
 
 func _look_ctx(a: Agent) -> Dictionary:
 	var rec := a.town.rec
-	return {culture = StringName(String(rec.get("culture", "hearthfolk"))), wealth = WEALTH_LOOK[clampi(int(rec.get("wealth", 1)), 0, 3)],
+	return {culture = StringName(String(rec.get("culture", "hearthfolk"))), wealth = _wealth_of(a),
 		variety = LookKnobs.num(_look_k(), "variety"), gore = "off"}
 
 

@@ -37,6 +37,7 @@ class Pen:
 	var cx: int
 	var cz: int
 	var gy := 8                 # ground level inside the volume (first air voxel); below it is footing
+	var foot := -1              # how deep the footing goes (-1: all the way down)
 	var lights: Array = []
 	var poles: Array = []               # [group, from, to, radius, radius]: pole()
 	var flames: Array = []              # {pos, size}: an open fire (VoxelOverworld._build_fires)
@@ -143,12 +144,13 @@ class Pen:
 		poles.append([group, a, b, ra, rb])
 
 	## Footing: extend whatever stands on the ground plane down into the terrain, so nothing floats on a step.
+	## With `foot` set (a pen that has its own things below the ground) it goes that deep, and only under what has none.
 	func footing() -> void:
 		for z in size.z:
 			for x in size.x:
 				var id0 := vol.get_voxel(x, gy, z)
-				if id0 != 0:
-					vol.fill_column(x, z, 0, gy - 1, id0)
+				if id0 != 0 and (foot < 0 or vol.get_voxel(x, gy - 1, z) == 0):
+					vol.fill_column(x, z, 0 if foot < 0 else gy - foot, gy - 1, id0)
 
 	func light(x: int, y: int, z: int, col: Color, energy := 1.6, rng := 6.0) -> void:
 		lights.append({"pos": Vector3(float(x) + 0.5, float(y) + 0.5, float(z) + 0.5) * (1.0 / 16.0), "color": col, "energy": energy, "range": rng})
@@ -406,6 +408,11 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			for px in lot.x + 4:
 				if vol.get_column_top(px, pz) <= gy + 1:
 					vol.fill_box(Vector3i(px, 0, pz), Vector3i(px, gy + 1, pz), 0)
+				elif String(ctx.get("variant", "")) != "":
+					# A town's wall or gate: the builder's turf stays neither under an eave (it lay round the gateposts as a green
+					# slab) nor at a post's foot, which goes into the ground in its own stuff. Belorgard's pieces pass no variant.
+					var foot := vol.get_voxel(px, gy, pz)
+					vol.fill_box(Vector3i(px, gy - 2, pz), Vector3i(px, gy - 1, pz), foot)
 		var meta := {"m": 1, "m5": m5, "lot": [lot.x, lot.y, lot.z], "gy": gy, "lights": []}
 		for op: Variant in res.get("ops_placed", []):
 			if op is Dictionary and String((op as Dictionary).get("op", "")) == "waterwheel":
@@ -464,6 +471,15 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			var at: Vector3i = d["at"]
 			meta2["front_door"] = [at.x, at.y, at.z, int(d.get("w", 12)), int(d.get("h", 32))]
 			break
+	if cctx.has("wealth"):
+		# What a check of its rooms needs (HouseRoom): where the hearth, the stairs and the beds of the ground floor are used from.
+		var uses: Array = []
+		for u: Dictionary in (pf.c as CottageBuilder).anchors.get(&"uses", []):
+			var on: StringName = u.floor
+			var what: StringName = u.kind
+			if on == &"g" and (what == &"hearth" or what == &"stair_foot" or String(what).begins_with("bed")):
+				uses.append([String(u.kind), (u.at as Array).map(func(q: Vector2i) -> Array: return [q.x, q.y])])
+		meta2["uses"] = uses
 	return {"vol": pf.vol, "meta": meta2}
 
 
@@ -2078,19 +2094,27 @@ func _quarry_crane(sd: int) -> Dictionary:
 	return _finish(p)
 
 
-## The Sunken Barrow's mouth: a long grassed mound with a stone portal in its end, a slab-lined passage going back
-## into the dark, uprights stepping down on both sides of a forecourt, two fire bowls, candles left along the
-## passage and a dead thorn on the crown. The front is +Z.
+## The stair in the barrow's mouth: BARROW_STEPS steps of 4 voxels down and 8 back, the first edge at z -4.
+const BARROW_STEPS := 8
+const BARROW_DEEP := 40
+const BOWL_LIGHT := Color(1.0, 0.58, 0.22)     # the barrow's fire bowls and its first torch
+
+
+## A barrow's mouth: a long grassed mound with a stone portal in its end, a slab-lined passage going back to a low
+## inner door and a stair down behind it, a torch burning at its foot, uprights stepping down on both sides of a
+## forecourt, two fire bowls, candles left along the passage and a dead thorn on the crown. The front is +Z. The stair
+## shows where the ground under it is cut to its steps (ValleySitePlan does for Belorgard's); elsewhere it is in the earth.
 func _barrow_arch(sd: int) -> Dictionary:
-	var p := Pen.new(pal, 192, 150, 208, sd)
+	var p := Pen.new(pal, 192, 150 + BARROW_DEEP, 208, sd)
+	p.gy += BARROW_DEEP
+	p.foot = 8
 	_barrow_mound(p)
-	# The passage: cleared through the earth, lined and roofed with slabs, black at the back.
-	p.clear(-32, 0, -30, 32, 87, 80)
-	p.fill(p.one(&"dark", 0), -33, 0, -36, 33, 84, -31)
-	p.fill(p.one(&"dstone", 1), -32, 77, -30, 31, 87, 62)
-	for k in 3:
-		for side: int in [-1, 1]:
-			_orthostat(p, side * 33, -23 + k * 14, 6, 6, 76, k + side + 3)
+	# The passage: cleared through the earth, lined and roofed with slabs.
+	p.clear(-32, 0, -3, 32, 87, 80)
+	p.fill(p.one(&"dstone", 1), -32, 77, -3, 31, 87, 62)
+	_barrow_stair(p)
+	for side: int in [-1, 1]:
+		_orthostat(p, side * 33, 9, 6, 6, 76, side + 5)
 	# The portal: two great uprights, the capstone across them, and a second slab let into the earth above.
 	for side: int in [-1, 1]:
 		_orthostat(p, side * 40, 38, 13, 27, 87, side + 1)
@@ -2127,18 +2151,63 @@ func _barrow_arch(sd: int) -> Dictionary:
 		p.drum(&"iron", fx, 92, 16, 17, 6.0)
 		p.drum(&"ember", fx, 92, 18, 18, 4.5)
 		p.flame(fx + 0.5, 19.0, 92.5, 2.3)
-		p.light(p.cx + fx, 26 + p.gy, p.cz + 92, Color(1.0, 0.58, 0.22), 1.5, 8.5)
-		for c: Array in [[23, 30, 5], [20, 33, 3], [23, 8, 4], [22, -14, 6], [19, -11, 3]]:
+		p.light(p.cx + fx, 26 + p.gy, p.cz + 92, BOWL_LIGHT, 1.5, 8.5)
+		for c: Array in [[23, 30, 5], [20, 33, 3], [23, 19, 4], [22, 10, 6], [19, 8, 3]]:
 			var cx2 := side * int(c[0]) + (2 if side < 0 else 0)
 			p.fill(p.one(&"straw", 0), cx2, 0, c[1], cx2 + 1, int(c[2]) - 1, int(c[1]) + 1)
 			p.flame(cx2 + 1.0, float(c[2]), float(c[1]) + 1.0, 0.36)
-	p.light(p.cx, 14 + p.gy, p.cz, Color(1.0, 0.66, 0.34), 0.9, 4.0)
+	p.light(p.cx, 14 + p.gy, p.cz + 14, Color(1.0, 0.66, 0.34), 0.9, 4.0)
 	# A dead thorn on the crown.
 	p.beam(&"deadwood", Vector3(-22, 88, -34), Vector3(-17, 116, -30), 4)
 	for b: Array in [[-17, 114, -30, -34, 134, -26, 3], [-17, 116, -30, -4, 138, -36, 3], [-28, 127, -28, -46, 132, -20, 2], [-10, 128, -33, 12, 132, -28, 2], [-34, 134, -26, -36, 146, -34, 2],
 			[-4, 138, -36, -12, 147, -30, 2], [2, 130, -30, 14, 142, -26, 2], [-40, 130, -22, -52, 142, -18, 2]]:
 		p.beam(&"deadwood", Vector3(b[0], b[1], b[2]), Vector3(b[3], b[4], b[5]), b[6])
 	return _finish(p)
+
+
+## The barrow's inner door and the stair behind it: a low lintel, eight steps between dressed walls under slabs that go
+## down with them, and at the foot a way on into the dark with a torch beside it.
+func _barrow_stair(p: Pen) -> void:
+	var last := BARROW_STEPS - 1
+	var foot := -4 * BARROW_STEPS
+	var back := -4 - 8 * BARROW_STEPS - 16                                     # the wall at the foot of it
+	p.fill(p.one(&"dstone", 0), -40, -8, -12, 39, 86, -4)                      # the mass it is cut in
+	for k in 13:
+		var i := mini(k, last)
+		p.fill(p.one(&"dstone", 0), -40, -4 * i - 8, -11 - 8 * k, 39, 52 - 4 * i, -4 - 8 * k)
+	for k in 10:                                                               # the way through, its roof going down with it
+		var f := -4 * (mini(k, last) + 1)
+		p.clear(-22, f, -11 - 8 * k, 21, f + 45, -4 - 8 * k)
+	for side: int in [-1, 1]:                                                  # its walls in courses
+		var x := -23 if side < 0 else 22
+		for c in 10:
+			var y := 36 - c * 8
+			for n in 6:
+				var z1 := -9 - n * 16 - (c & 1) * 8
+				var z0 := maxi(z1 - 14, back + 1)
+				if z0 < z1:
+					p.fill(p.one(&"stone", c * 3 + n * 5 + side), x, y + 1, z0, x, y + 7, z1)
+	for i in BARROW_STEPS:                                                     # the treads
+		var f := -4 * (i + 1)
+		var z1 := -4 - i * 8
+		var z0 := z1 - 7 if i < last else back + 1
+		p.fill(p.one(&"stone", i + 1), -22, f, z0, 21, f, z1)
+		p.fill(p.one(&"dstone", i), -22, f, z1, 21, f, z1)
+		p.fill(p.one(&"moss", i), -22, f, z0, -19 + (i & 1) * 2, f, z0 + 3)
+	# The inner door: two uprights and a lintel.
+	for side: int in [-1, 1]:
+		_orthostat(p, side * 28, -2, 6, 6, 46, side + 2)
+	p.fill(p.one(&"stone", 2), -40, 47, -9, 39, 60, 5)
+	p.fill(p.one(&"dstone", 2), -36, 61, -7, 37, 76, 3)
+	p.fill(p.one(&"moss", 1), -30, 61, 4, -12, 61, 5)
+	# The foot: the way on, black, and the first torch.
+	p.clear(-11, foot, back - 3, 10, foot + 33, back)
+	p.fill(p.one(&"dark", 0), -12, foot, back - 6, 11, foot + 34, back - 4)
+	p.fill(p.one(&"stone", 3), -15, foot + 34, back, 14, foot + 39, back + 2)
+	p.fill(p.one(&"dark", 1), 16, foot + 20, back + 1, 16, foot + 21, back + 3)
+	p.fill(p.one(&"plank", 1), 16, foot + 18, back + 3, 16, foot + 25, back + 3)
+	p.flame(16.5, float(foot + 26), float(back) + 3.5, 0.8)
+	p.light(p.cx + 14, foot + 27 + p.gy, p.cz + back + 9, BOWL_LIGHT, 2.4, 7.0)
 
 
 ## The barrow's earth: one long grassed back, highest over the chamber, in 2-voxel steps. Its greens are the

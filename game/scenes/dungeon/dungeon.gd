@@ -36,6 +36,7 @@ const HERO_VOICE_PATH := "res://people/creator/hero_voice.gd"
 const PLACE_TITLE := "The Sunken Vault"
 const PLACE_LINE := "Beneath the drowned stair"
 const PAUSE_LINE := "Your journey is kept from the hour you set out. What you find here is kept when you are home."
+const LEAVE_WORDS := "Nothing is saved down here. Leave now and your journey goes on from the hour you set out, without what you found."
 
 ## Lane scenes: the launcher returns to the title on this (it connects any world's `return_to_menu_requested`).
 signal return_to_menu_requested
@@ -260,6 +261,7 @@ func _mount_player_hud() -> void:
 			MouseCaptureOwner.gameplay(self, true)
 	host.on_return = func() -> void: return_to_menu_requested.emit()
 	host.on_back_taken = _panel_takes_back
+	host.leave_words = LEAVE_WORDS
 	vault_pause = ScenePauseMenuT.new().setup(host, PLACE_TITLE, PAUSE_LINE, true)
 	add_child(vault_pause)
 	_vault_host = host
@@ -491,6 +493,7 @@ func mount_vault_fight(build_visuals: bool = true) -> Dictionary:
 	return vault_fight.setup(self, DungeonReliquaryBridge.DEFAULT_SEED, build_visuals)
 
 
+## The altar, the traps, the Warden, the alcove: they shut on the back key before the menu opens.
 func is_reliquary_open() -> bool:
 	return is_instance_valid(reliquary_bridge) and reliquary_bridge.is_panel_opened()
 

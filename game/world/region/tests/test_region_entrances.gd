@@ -13,7 +13,7 @@ extends SceneTree
 
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
 const WAIT_MS := 330000
-const SEEDS: Array[int] = [1, 2, 5]
+const SEEDS: Array[int] = [1, 2, 3, 5]
 
 var fails := 0
 var passes := 0
@@ -142,6 +142,16 @@ func _plan(sd: int) -> void:
 		else:
 			print("     %s: mouth %s slot %d kind %s allowed %s piece %s y %.2f ground %.2f" % [e["id"], e["mouth"], int(e["slot"]), st.get("kind"), allowed,
 				part.get("type"), float(e["y"]), d.sample_height((e["mouth"] as Vector2).x, (e["mouth"] as Vector2).y)])
+	var across := RegionSites.across_roads(d)
+	_ok(across.is_empty(), "seed %d: N0 every mouth stands beside its road, none in it %s" % [sd, "; ".join(across)])
+	var cliffs := d.road_cliffs()
+	_ok(cliffs.is_empty(), "seed %d: N0 no road has a cliff in it %s" % [sd, "; ".join(cliffs)])
+	var beds: PackedFloat64Array = d.road_beds[d.road_ids[0]]
+	var was := beds.duplicate()
+	beds[1] = beds[0] + 5.75                             # as the junction at (-760, 0) stood until 2026-12-22
+	d.road_beds[d.road_ids[0]] = beds
+	_ok(not d.road_cliffs().is_empty(), "seed %d: N0 and one put in is caught" % sd)
+	d.road_beds[d.road_ids[0]] = was
 	_ok(good == specs.size() and d.entrances.size() == specs.size(),
 		"seed %d: N0 %d of %d dungeon sites have exactly one mouth, on its own pads (allowed), level with them, its piece the one entrance_piece chooses" % [sd, good, specs.size()])
 
@@ -258,10 +268,10 @@ func _region_off() -> void:
 	_ok(vw != null and vw.region == null, "N3 the valley is up with the region off")
 	if vw == null:
 		return
-	var portal := vw.world_pos(Vector3(vw.anchors.dungeon_portal))
+	var way_up: Vector3 = vw.barrow_way_up()["pos"]
 	_ok(SettlementEntrances.entrances_of(lv).is_empty() and vw.roster_spec(1).is_empty() and vw.ensure_dungeon(1) == null,
 		"N3 no mouths, no roster, no dungeon but the barrow")
-	vw.teleport_player(lv.player_actor, portal + Vector3(-1.5, 0.3, 0.0))
+	vw.teleport_player(lv.player_actor, way_up)
 	await _frames(10)
 	var kinds: Array = lv.interact_candidates().map(func(c: Dictionary) -> String: return String(c["kind"]))
 	_ok(not kinds.has("dungeon_mouth"), "N3 the key's pick has no mouth (%s)" % [kinds])
@@ -269,11 +279,11 @@ func _region_off() -> void:
 	await _frames(10)
 	var inside := lv.player_actor.global_position
 	_ok(lv._in_dungeon and ValleyWorld.dungeon_slot_at(inside) == 0 and inside.distance_to(vw.dungeon_entrance_world()) < 1.0,
-		"N3 Belorgard's portal leads into the barrow, slot 0, as before")
+		"N3 the archway on the hill leads into the barrow, slot 0, as before")
 	lv.action_context_interact()
 	await _frames(10)
 	var out := lv.player_actor.global_position
-	_ok(not lv._in_dungeon and out.distance_to(portal + Vector3(-1.5, 0.3, 0.0)) < 1.0 and (_toast(lv).begins_with("You come back up into ") or _toast(lv) == ""),
+	_ok(not lv._in_dungeon and out.distance_to(way_up) < 1.0 and (_toast(lv).begins_with(String(BarrowEnd.text()["coming_out"])) or _toast(lv) == ""),
 		"N3 and out at the portal, the toast as before ('%s')" % _toast(lv))
 	_ok(vw.get_node_or_null("SettlementEntrances") == null and lv.get_node_or_null(SettlementEntrances.NODE_NAME) == null,
 		"N3 the entrance hook made nothing")
