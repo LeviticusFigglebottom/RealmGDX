@@ -192,6 +192,8 @@ int far_cover(vec3 p, float slope, vec4 f, float hol, float wet, float px) {
 	float pr = blob * 0.7 + drift * 0.3;
 	float e = (vnoise(p.xz * 0.9 + vec2(1.5, -4.5)) - 0.5) * 0.24 * fine + (vnoise(p.xz * 0.23 + vec2(-6.0, 2.0)) - 0.5) * 0.36 * mid;
 	e += (vnoise(vec2(p.y * 1.3 + p.x * 0.25, p.z * 0.25 - 8.0)) - 0.5) * 0.7 * smoothstep(0.5, 1.1, slope) * fine;
+	// On a steep hill a pattern laid out on the map hangs down the slope in spikes: there it is asked of the place in space.
+	e = mix(e, (vnoise3(p * vec3(0.31, 0.62, 0.31) + 4.0) - 0.5) * 0.5 * mid, smoothstep(0.45, 0.9, slope));
 	int shade = clamp(int((pr + e * 0.25 - 0.2) * 6.6), 0, 3);
 	if (wet > -0.35 + e) {
 		return (blob > 0.5 ? M_SAND : M_GRAVEL) * 4 + 1 + shade / 2;
@@ -391,6 +393,13 @@ void fragment() {
 			state = ms - mat * 4;
 		}
 		under_lip = bk.y > 0 ? 0.66 : 1.0;
+	}
+	if (region_look && mat == M_ROCK && world_nrm.y > 0.04 && steep > 0.45) {
+		// A crag's stone in one colour, its beds soft in it. Its cells' four tones lay side by side with a hard, spiked edge.
+		float bed = world_pos.y * 0.31 + (vnoise(world_pos.xz * 0.021 + vec2(7.0, -3.0)) - 0.5) * 4.0 + (vnoise3(world_pos * vec3(0.4, 0.8, 0.4)) - 0.5) * 0.6;
+		alb *= lk_pal(look_def_row, M_ROCK * 4 + 2).rgb / max(lk_pal(look_def_row, ms).rgb, vec3(0.004)) * (0.93 + 0.14 * vnoise(vec2(bed, 3.5)));
+		ms = M_ROCK * 4 + 2;
+		state = 2;
 	}
 	if (region_look && mat == M_ROCK && world_nrm.y > 0.04 && skin.x > 0.6) {
 		// Turf and heather keep a hold on a crag, along its ledges: a whole hillside of bare stone read as one grey sheet.

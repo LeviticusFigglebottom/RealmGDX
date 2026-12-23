@@ -43,16 +43,17 @@ float lk_drift(vec2 p) {
 		+ 0.11 * sin((p.x + p.y) * 0.33 + 1.3 * sin(p.x * 0.21 - p.y * 0.17));
 }
 
-// How much of slot s's ground snow covers at p, before drifts: more the higher the land, less under trees and on a steep bank.
-float lk_snow_much(int s, float y, bool wood, float steep) {
+// How much of slot s's ground snow covers at p, before drifts: more the higher the land, less on a steep bank. Not by
+// the cover: a cell of litter beside a cell of turf cut the drift off along its own square edge.
+float lk_snow_much(int s, float y, float steep) {
 	vec4 pa = lk_pal(s, 146);
 	vec2 sw = lk_pal(s, 153).rg;
-	return mix(sw.x, sw.y, smoothstep(pa.x - pa.y, pa.x + pa.y, y)) - (wood ? 0.14 : 0.0) - 0.7 * smoothstep(0.45, 1.3, steep);
+	return mix(sw.x, sw.y, smoothstep(pa.x - pa.y, pa.x + pa.y, y)) - 0.7 * smoothstep(0.45, 1.3, steep);
 }
 
 // ... and on something standing there: only where the ground has some, so no roof is white in a green valley.
 float lk_snow_on(int s, float y, float more) {
-	float much = lk_snow_much(s, y, false, 0.0);
+	float much = lk_snow_much(s, y, 0.0);
 	return much + more * smoothstep(0.08, 0.30, much);
 }
 
@@ -77,6 +78,7 @@ float look_snow_on(vec3 wp, float more) {
 	return mix(acc, home, tx.a);
 }
 
+// Snow on a tree: as much as lies on the ground under it, no more.
 float look_snow(vec3 wp) {
 	return look_snow_on(wp, 0.0);
 }
@@ -135,7 +137,7 @@ vec3 lk_slot(int s, int ms, int face, vec3 wp, float steep, out float white) {
 	float scars = lk_pal(s, 153).a;
 	if (scars > 0.0 && mat < 4) {
 		// The rock lies close under the turf: where feet and rain have opened it, it shows.
-		float w = lk_n(wp.xz / 13.0 + 60.0) * 0.55 + lk_n(wp.xz / 3.1 - 9.0) * 0.33 + lk_n(wp.xz * 1.9) * 0.12 + 0.55 * steep;
+		float w = lk_n(wp.xz / 13.0 + 60.0) * 0.55 + lk_n(wp.xz / 3.1 - 9.0) * 0.33 + lk_n(wp.xz * 1.9) * 0.12 + 0.6 * steep;
 		c.rgb = mix(c.rgb, lk_pal(s, 48 + (ms - mat * 4)).rgb, smoothstep(0.0, 0.035, w - (0.98 - scars)));
 	}
 	vec4 pl = lk_pal(s, 88 + mat * 2);
@@ -149,7 +151,7 @@ vec3 lk_slot(int s, int ms, int face, vec3 wp, float steep, out float white) {
 	vec3 col = c.rgb * (1.0 + (m2 - 0.5) * pb.y);
 	if (c.a > 1.5 && pb.w > 0.5) {
 		// It lies in drifts, with a frayed rim.
-		float f = smoothstep(-0.05, 0.05, lk_snow_much(s, wp.y, mat == 3, steep) * 1.3 - 0.15 - lk_drift(wp.xz) + (lk_n(wp.xz * 1.3) - 0.5) * 0.16 + (lk_n(wp.xz * 5.0) - 0.5) * 0.06);
+		float f = smoothstep(-0.018, 0.018, lk_snow_much(s, wp.y, steep) * 1.3 - 0.15 - lk_drift(wp.xz) + (lk_n(wp.xz * 1.3) - 0.5) * 0.16 + (lk_n(wp.xz * 5.0) - 0.5) * 0.08 + (lk_n(wp.xz * 14.0) - 0.5) * 0.05);
 		col = mix(col, lk_pal(s, 145).rgb * (0.94 + 0.02 * float(3 - (ms - mat * 4))), f);
 		white = f;
 	}

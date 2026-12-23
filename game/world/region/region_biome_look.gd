@@ -389,7 +389,7 @@ func _slot_top(s: int, ms: int, x: float, y: float, z: float, mottle := true) ->
 	c = Color(c.r * k, c.g * k, c.b * k, 1.0)
 	if snow_able and pb.a > 0.5:
 		var pa := _pc(s, C_PARAM_A)
-		var f := _snow_lies(s, x, y, z, mat, pa)
+		var f := _snow_lies(s, x, y, z, pa)
 		c = c.lerp(_pc(s, C_SNOW) * (0.94 + 0.06 * float(3 - ms % 4) / 3.0), f)
 		c.a = 1.0
 	return c
@@ -410,9 +410,9 @@ static func drift_at(x: float, z: float) -> float:
 		+ 0.11 * sin((x + z) * 0.33 + 1.3 * sin(x * 0.21 - z * 0.17))
 
 
-func _snow_lies(s: int, x: float, y: float, z: float, mat: int, pa: Color) -> float:
+func _snow_lies(s: int, x: float, y: float, z: float, pa: Color) -> float:
 	var how := _pc(s, C_SNOW_HOW)
-	var much := lerpf(how.r, how.g, smoothstep(pa.r - pa.g, pa.r + pa.g, y)) - (0.14 if mat == F.Mat.FOREST else 0.0)
+	var much := lerpf(how.r, how.g, smoothstep(pa.r - pa.g, pa.r + pa.g, y))
 	return smoothstep(-0.05, 0.05, much * 1.3 - 0.15 - drift_at(x, z))
 
 
@@ -433,7 +433,7 @@ func snow_at(x: float, y: float, z: float, ms: int) -> float:
 			var s := int(tx[side])
 			if _pc(s, ms).a > 1.5 and _pc(s, C_PARAM_B).a > 0.5:
 				var pa := _pc(s, C_PARAM_A)
-				out += wgt * (float(tx[2]) if side == 1 else 1.0 - float(tx[2])) * _snow_lies(s, x, y, z, ms / 4, pa)
+				out += wgt * (float(tx[2]) if side == 1 else 1.0 - float(tx[2])) * _snow_lies(s, x, y, z, pa)
 	return clampf(out, 0.0, 1.0)
 
 
