@@ -5,6 +5,7 @@ extends SceneTree
 ##   OM3  the save QA made on b0ed02156 (that night slept, the card on "A Cup at the Sunken Flagon", none of the new fields)
 ##        moves on by itself after loading
 ##   OM4  no night at all: the evening's card stays through the evening and is gone the next forenoon
+##   OM5  by his own keys, past the Flagon and never to bed: card and compass go on together in the forenoon
 ##   godot --headless --path game --script res://tests/prod_quest/test_orientation_card_moves_on.gd
 
 const DoorTest := preload("res://tests/slice_ws2/test_flagon_door.gd")
@@ -29,6 +30,26 @@ func _frames(n: int) -> void:
 		await process_frame
 
 
+func _until_hour(v: LivingValley, hour: int) -> void:
+	var left := posmod(hour * 60 - ValleyOrientation.visible_minute(v), 1440)
+	while left > 0:                              # the sky and the Chronicle together, at most twelve hours at once
+		var m := mini(left, ValleyRest.MAX_WAIT_MIN)
+		ValleyRest.of(v).wait(m)
+		left -= m
+		await _settled(v)
+
+
+## The hours of a wait or a sleep pass in jobs over frames: until both clocks stand still.
+func _settled(v: LivingValley) -> void:
+	var was := [-1, -1]
+	for _i in 60:
+		await _frames(20)
+		var now := [int(v.session.chronicle.call(&"get_tick")), ValleyOrientation.visible_minute(v)]
+		if now[0] == was[0] and absi(now[1] - was[1]) <= 1 and absi(now[0] - now[1]) <= 30:
+			return
+		was = now
+
+
 func _run() -> void:
 	await _frames(2)
 	var tmp := OS.get_user_data_dir().path_join("orientation_moves_on")
@@ -49,7 +70,44 @@ func _run() -> void:
 	await _frames(60)
 	var fresh := l.to_dict(slot)
 	var first := l.current_step_id(slot)
+
+	# OM5: by his own keys, past the Flagon and never to bed: the wait key till dawn and into the forenoon. The card
+	# and the compass's banner go on together.
+	var ch: Object = v.session.chronicle
+	v.world.teleport_player(v.player_actor, Vector3(20.0, v.world.ground_y_at(20.0, 40.0), 40.0))
+	var seen: Array = []
+	var forenoon := int(ch.call(&"get_tick")) - posmod(int(ch.call(&"get_tick")), 1440) + 1440 + 10 * 60
+	while seen.size() < 24 and int(ch.call(&"get_tick")) < forenoon:
+		var ev := InputEventAction.new()
+		ev.action = &"rest_wait"
+		ev.pressed = true
+		Input.parse_input_event(ev)
+		await _frames(6)
+		var card_up := ValleyRest.of(v).card_open()
+		var want := "NO CARD"
+		if card_up:                             # the longest wait the card offers, and by the hour from first light
+			var rows := ValleyRest.of(v).choice_ids()
+			var dawn := posmod(int(ch.call(&"get_tick")), 1440) >= 6 * 60 and posmod(int(ch.call(&"get_tick")), 1440) < 12 * 60
+			want = "wait_dusk" if rows.has("wait_dusk") and not dawn else ("wait_dawn" if rows.has("wait_dawn") and not dawn else "wait_hour")
+			ValleyRest.of(v)._card.choice_selected.emit(want)
+		await _settled(v)
+		await _frames(60)
+		seen.append([want, posmod(int(ch.call(&"get_tick")), 1440) / 60, l.current_step_id(slot),
+			String(v.hud_orchestrator.onboarding_overlay.get_current_beat(slot).get("title", "")), String((v.hud.get(&"goal") as Dictionary).get("key", "")) if &"goal" in v.hud else ""])
+	print("      by keys: ", seen)
+	_gate("OM5", seen[0][2] == "arrival" and seen[-1][2] == "errand" and seen[-1][3] == String(LineT.step_text("errand", "title", l.flavour(slot)))
+		and seen[0][4] == LineT.QUEST_PREFIX + "arrival" and seen[-1][4] == LineT.QUEST_PREFIX + "errand", "walked past the Flagon and waited the night out: in the forenoon card and compass lead to the market", seen)
+
+	# back to an evening (a journey begins at 15:00, and beds are let from 18:00: ValleyOrientation.may_sleep_at), with the line as it began
+	await _until_hour(v, 20)
+	var evening := fresh.duplicate(true)
+	evening["offered_tick"] = int(ch.call(&"get_tick"))
+	evening["started_tick"] = evening["offered_tick"]
+	fresh = evening
+	l.from_dict(slot, evening)
+	await _frames(30)
 	v.action_rest_tavern()
+	await _settled(v)
 	await _frames(60)
 	var card := String(v.hud_orchestrator.onboarding_overlay.get_current_beat(slot).get("title", ""))
 	_gate("OM1", first == "arrival" and l.current_step_id(slot) == "errand" and card == String(LineT.step_text("errand", "title", l.flavour(slot))),
@@ -77,7 +135,6 @@ func _run() -> void:
 	_gate("OM3", was == "welcome" and l.current_step_id(slot) == "errand", "an old save with the card stuck moves on by itself", [was, l.current_step_id(slot)])
 
 	# no night: the calendar alone
-	var ch: Object = v.session.chronicle
 	var now := int(ch.call(&"get_tick"))
 	var rests := int(v.session.surfaces.player_state(slot).get("rest_count", 0))
 	var late := fresh.duplicate(true)

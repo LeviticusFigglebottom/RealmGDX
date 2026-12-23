@@ -35,6 +35,7 @@ func _tall() -> float:
 
 
 func _run() -> void:
+	PlayerController._ensure_actions()          # the keys the game binds: without them the card says "(unbound: Move Forward)" four times
 	var stage := Control.new()
 	stage.size = Vector2(1600, 900)
 	root.add_child(stage)
