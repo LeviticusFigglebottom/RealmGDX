@@ -15,6 +15,7 @@ uniform float albedo_gain = 0.5;
 global uniform vec3 sky_zenith;
 global uniform vec3 sky_horizon;
 uniform sampler2D shown_map : filter_nearest, repeat_disable, hint_default_white;    // RegionPager._shown_start: which blocks are shown
+uniform sampler2DArray cover_map : filter_nearest, repeat_disable;   // the shown blocks' covers, 4 x 4 bytes a metre; shown_map.g = layer + 1
 uniform vec3 shown_rect = vec3(0.0, 0.0, 128.0);                                     // origin x, origin z, metres a texel
 uniform float detail_near = 22.0;     // full pattern contrast inside this distance (m)
 uniform float detail_far = 70.0;      // flat tone beyond this
@@ -114,6 +115,53 @@ float bank_bare(vec3 p, float steep) {
 	return (n - 0.5) * 1.5 + 0.62 * smoothstep(0.75, 2.1, steep) - 0.34;
 }
 
+// The covers' own edges are cells of a quarter metre. This looks up the cover (RegionPager._cover_map: a layer of bytes a
+// block) a ragged step aside, so that a patch ends like growth and not like tiles: material * 4 + shade, or -1 where the
+// block has no layer.
+int cover_at(vec2 xz) {
+	if (look_home_only) {
+		return -1;
+	}
+	vec2 bl = floor((xz - shown_rect.xy) / shown_rect.z);
+	ivec2 n = textureSize(shown_map, 0);
+	if (bl.x < 0.0 || bl.y < 0.0 || int(bl.x) >= n.x || int(bl.y) >= n.y) {
+		return -1;
+	}
+	int lay = int(texelFetch(shown_map, ivec2(bl), 0).g * 255.0 + 0.5) - 1;
+	if (lay < 0) {
+		return -1;
+	}
+	return int(texelFetch(cover_map, ivec3(ivec2((xz - shown_rect.xy - bl * shown_rect.z) * 4.0), lay), 0).r * 255.0 + 0.5);
+}
+
+bool grown(int m) {      // covers that end in frays; built and tilled ground keeps its lines
+	return m < 7 || (m >= M_GRAVEL && m <= M_SCREE) || m == M_MOSS;
+}
+
+int frayed(vec2 xz, int mat, int state, float px) {
+	vec2 q = floor(xz * 8.0 + 0.002) / 8.0;
+	vec2 far_j = vec2(vnoise(q * 0.8 + 3.0), vnoise(q * 0.8 + vec2(41.0, -17.0))) - 0.5;
+	vec2 near_j = (vec2(vnoise(q * 2.9 - 5.0), vnoise(q * 2.9 + vec2(-23.0, 11.0))) - 0.5) * (1.0 - smoothstep(0.25, 1.0, px));
+	float reach = mat == M_DIRT || mat == M_RUT ? 0.4 : 1.0;
+	int m = cover_at(q + (far_j * 1.7 + near_j * 0.9) * reach);
+	if (m >= 0 && grown(m / 4)) {
+		mat = m / 4;
+		state = m - mat * 4;
+	}
+	int t = cover_at(q + (far_j.yx * 3.4 + near_j.yx * 1.8) * reach);      // the tones wander further than the covers
+	if (t >= 0 && t / 4 == mat) {
+		state = t - mat * 4;
+	}
+	return mat * 4 + state;
+}
+
+// The wind's ripples in sand or snow at p: height -1..1 (x) and the lean along WIND (y).
+const vec2 WIND = vec2(0.89, 0.45);
+vec2 ripples(vec2 p, float len) {
+	float ph = (dot(p, WIND) + (vnoise(p * 0.31) - 0.5) * 2.6 * len + (vnoise(p * 1.1 + 9.0) - 0.5) * 1.1 * len) * 6.2832 / len;
+	return vec2(sin(ph) * 0.75 + sin(ph * 2.0 + 0.9) * 0.25, cos(ph));
+}
+
 // A bank's cover: x = material * 4 + shade, y = 1 just under the edge of a turf that hangs over bare soil.
 ivec2 bank_cover(vec3 wp, float steep, int mat, int state) {
 	vec3 p = floor(wp * 8.0 + 0.002) / 8.0;                    // ragged by the voxel, never a drawn line
@@ -208,6 +256,68 @@ vec3 bedrock(vec2 v) {
 	return vec3(gap < 0.055 + 0.05 * hs ? 1.0 : 0.0, floor(hs * 5.0) / 2.0 - 1.0, hs);
 }
 
+// A crack in the ice that has long closed: water froze in it, clear blue, with a white line of air down its middle. No gap: a
+// dark one read as a hole to fall into. It asks only for the place, so it runs on down a step's riser and over the next.
+vec3 ice_seam(vec3 alb, vec2 xz, float ice) {
+	float along = dot(xz, WIND);
+	float across = dot(xz, vec2(-WIND.y, WIND.x));
+	float at = (along + (vnoise(xz * 0.035) - 0.5) * 16.0 + (vnoise(xz * 0.4) - 0.5) * 1.6) / 17.0;
+	float a = abs(fract(at) - 0.5) * 17.0;                       // metres from its middle
+	float wide = smoothstep(0.50, 0.72, vnoise(vec2(across * 0.045 + 5.0, floor(at) * 7.0))) * (0.16 + 0.20 * vnoise(vec2(across * 0.3, floor(at) * 3.0 + 9.0)));
+	if (wide < 0.02 || a > wide) {
+		return alb;
+	}
+	vec3 c = mix(vec3(0.17, 0.40, 0.52), vec3(0.40, 0.62, 0.71), smoothstep(0.15, 0.95, a / wide));
+	c = mix(c, vec3(0.66, 0.78, 0.83), 0.6 * (1.0 - smoothstep(0.02, 0.05, abs(a - wide * 0.45 * vnoise(vec2(across * 0.9, 3.0))))));
+	float snowed = smoothstep(0.42, 0.62, vnoise(xz * 0.7 + 23.0));     // snow lies over it in places
+	return mix(alb, c, ice * (1.0 - smoothstep(wide * 0.75, wide, a)) * (1.0 - 0.75 * snowed));
+}
+
+// What lies open where no turf covers it: sand and snow under the wind, earth dried into plates, ice with its crevasses, stones.
+vec3 bare_skin(vec3 alb, vec3 wp, vec2 v, int mat, float px, float fade, float white, vec4 skin, inout float lean) {
+	float open = 1.0 - white;
+	float sand = max(skin.y, mat == M_SAND ? 0.8 : 0.0) * open * (mat == M_DIRT || mat == M_RUT ? 0.0 : 1.0);
+	float seen = 1.0 - smoothstep(0.05, 0.16, px);
+	if (sand > 0.02 && seen > 0.0) {
+		sand *= smoothstep(0.28, 0.55, vnoise(wp.xz * 0.11 + 5.0)) * seen;       // rippled here, swept smooth there
+		vec2 r = ripples(wp.xz, 0.42);
+		alb *= 1.0 + 0.10 * r.x * sand;
+		lean += r.y * 0.16 * sand;
+	}
+	if (white > 0.02) {
+		// Snow: long hard waves the wind has cut, blue where they fall away.
+		float w = white * (1.0 - smoothstep(0.25, 1.0, px)) * smoothstep(0.30, 0.62, vnoise(wp.xz * 0.06 - 3.0));
+		vec2 r = ripples(wp.xz * vec2(1.0, 0.8), 1.9);
+		alb = mix(alb, alb * vec3(0.84, 0.91, 1.0), w * (0.5 - 0.5 * r.x));
+		lean += r.y * 0.10 * w;
+		alb = mix(alb, alb * vec3(0.88, 0.93, 1.0), white * smoothstep(0.35, 0.75, vnoise(wp.xz * 0.024 + 7.0)) * 0.6);
+	}
+	if (skin.z > 0.02 && mat < 4) {
+		vec3 s = bedrock(v * 1.6);
+		float k = skin.z * open * smoothstep(0.42, 0.60, vnoise(wp.xz * 0.085 + 19.0)) * fade;
+		alb *= 1.0 + k * (s.y * 0.06 - s.x * 0.34);
+	}
+	if (skin.w > 0.02 && mat < 4) {
+		// Ice: blue in its depth and veined with white, with old cracks across its flow.
+		float vein = 1.0 - smoothstep(0.012, 0.04, abs(vnoise(wp.xz * 0.23 + 40.0) - 0.5));
+		alb = mix(alb, alb * vec3(0.62, 0.84, 1.0), skin.w * open * smoothstep(0.35, 0.8, vnoise(wp.xz * 0.05 + 60.0)) * 0.7);
+		alb = mix(alb, vec3(0.62, 0.72, 0.78), vein * open * skin.w * 0.35 * (1.0 - smoothstep(0.2, 0.6, px)));
+		alb = ice_seam(alb, wp.xz, skin.w);
+	}
+	if (skin.x < 0.95 && mat != M_DIRT && mat != M_RUT) {
+		// Stones lying loose, thick in some places and none in others.
+		float strewn = smoothstep(0.50, 0.78, vnoise(v * 0.021 + 71.0)) * (1.0 - skin.x) * open * fade;
+		vec2 c = floor(v / 6.0);
+		float rad = 6.0 * (0.12 + 0.20 * h2(c + 71.0));
+		vec2 o = (c + 0.5) * 6.0 + (vec2(h2(c + 3.0), h2(c + 9.0)) - 0.5) * (6.0 - rad * 2.0);
+		vec2 l = v - o;
+		if (length(l) < rad && h2(c + 5.0) < strewn) {
+			alb *= (0.80 + 0.42 * h2(c + 41.0)) * (l.y > rad - 1.3 ? 0.72 : 1.0);
+		}
+	}
+	return alb;
+}
+
 // 1 where a block that meets this corner is shown.
 float shown(vec2 xz) {
 	float on = 0.0;
@@ -247,11 +357,28 @@ void fragment() {
 	float px = length(fwidth(world_pos.xz));
 	float under_lip = 1.0;
 	bool far_ground = region_look && face_kind > 19.5;
+	float lean = 0.0;                    // how the wind's ripples lean the ground at the pixel
+	float white = 0.0;                   // the snow there
+	float steep = world_nrm.y > 0.04 ? length(world_nrm.xz) / world_nrm.y : 0.0;
+	float damp = 0.0;
+	vec4 skin = vec4(1.0, 0.0, 0.0, 0.0);
+	if (region_look) {
+		skin = look_skin(world_pos.xz, damp);
+	}
 	if (far_ground) {
 		ms = far_cover(world_pos, length(world_nrm.xz) / max(world_nrm.y, 0.05), COLOR, UV.x, UV2.x, px);
 		mat = ms / 4;
 		state = ms - mat * 4;
 		alb = lk_pal(look_def_row, ms).rgb;
+	}
+	if (region_look && !far_ground && world_nrm.y > 0.04 && grown(mat)) {
+		int fr = frayed(world_pos.xz, mat, state, px);
+		if (fr != ms) {
+			alb *= lk_pal(look_def_row, fr).rgb / max(lk_pal(look_def_row, ms).rgb, vec3(0.004));
+			ms = fr;
+			mat = ms / 4;
+			state = ms - mat * 4;
+		}
 	}
 	if (region_look && world_nrm.y > 0.04 && world_nrm.y < 0.965 && (mat < 4 || mat == M_VERGE || mat == M_SOIL || mat == M_MOSS || mat == M_SCREE)) {
 		// A bank's cover lies in patches along the slope. The page's cells are squares on the map, so on a steep bank each is an
@@ -265,8 +392,24 @@ void fragment() {
 		}
 		under_lip = bk.y > 0 ? 0.66 : 1.0;
 	}
+	if (region_look && mat == M_ROCK && world_nrm.y > 0.04 && skin.x > 0.6) {
+		// Turf and heather keep a hold on a crag, along its ledges: a whole hillside of bare stone read as one grey sheet.
+		vec3 q = floor(world_pos * 8.0 + 0.002) / 8.0;
+		float hold = vnoise(vec2(q.y * 0.55 + (vnoise(q.xz * 0.07) - 0.5) * 4.0, 21.0)) * 0.45 + vnoise(q.xz * 0.085 + 51.0) * 0.35 + vnoise(q.xz * 0.6 + 8.0) * 0.20;
+		if (hold > 0.50 + 0.22 * smoothstep(0.6, 1.9, steep)) {
+			int tuft = 2 * 4 + clamp(int(vnoise(q.xz * 0.35 - 6.0) * 4.0), 0, 3);
+			alb *= lk_pal(look_def_row, tuft).rgb / max(lk_pal(look_def_row, ms).rgb, vec3(0.004));
+			ms = tuft;
+			mat = 2;
+			state = ms - mat * 4;
+		}
+	}
 	if (region_look) {
-		alb = look_recolour(alb, ms, world_pos, world_nrm, face_kind) * under_lip;   // region pages only (RegionBiomeLook)
+		alb = look_ground(alb, ms, world_pos, world_nrm, face_kind, white) * under_lip;   // region pages only (RegionBiomeLook)
+	}
+	if (region_look && abs(world_nrm.y) <= 0.04 && face_kind > 5.5 && face_kind < 6.5) {
+		// Earth laid open by a step: its turf hangs over it. Bare, the moor's black peat lay on the hill like holes.
+		alb = mix(alb, look_recolour(lk_pal(look_def_row, 1).rgb, 1, world_pos, vec3(0.0, 1.0, 0.0), 0.0) * 0.8, 0.5);
 	}
 	if (world_nrm.y > 0.04) {
 		vec4 far_bloom = bloom_far(world_pos.xz, length(VERTEX), mat, px);     // the flowers past the reach of their plants
@@ -388,7 +531,7 @@ void fragment() {
 				spec = 0.20;
 			}
 		} else if (mat == M_SAND || mat == M_SILT) {
-			float ripple = mod(floor((v.x + floor(vnoise(v * 0.05) * 6.0)) / 3.0), 2.0) * smoothstep(0.45, 0.7, vnoise(v * 0.021 + 5.0));
+			float ripple = region_look ? 0.0 : mod(floor((v.x + floor(vnoise(v * 0.05) * 6.0)) / 3.0), 2.0) * smoothstep(0.45, 0.7, vnoise(v * 0.021 + 5.0));
 			vec3 d = alb * (0.96 + 0.07 * ripple);
 			if (mat == M_SILT) {
 				// A river's bed: mud in drifts, and round stones washed together between them.
@@ -418,9 +561,34 @@ void fragment() {
 			vec2 b = floor(v / 2.0);
 			float drift = vnoise(b * 0.11 + 31.0);
 			float t = floor((h2(b) * 0.55 + drift * 0.45) * 3.0);
-			vec3 d = alb * (0.93 + 0.07 * t);
-			d = mix(d, alb * vec3(0.80, 0.90, 0.78), pieces(v, 11.0, vec2(3.0, 2.0), 0.16, 77.0));
+			float turf = 1.0;
+			if (region_look) {
+				// Tufts of no set size, and only as much of them as grows here.
+				t = floor(clamp(vnoise(v * 0.23 + 31.0) * 0.8 + vnoise(v * 0.61 - 9.0) * 0.6 - 0.2, 0.0, 0.999) * 3.0);
+				turf = skin.x * (1.0 - white);
+			}
+			vec3 d = alb * (1.0 + (0.07 * t - 0.07) * mix(0.45, 1.0, turf));
+			d = mix(d, alb * vec3(0.80, 0.90, 0.78), pieces(v, 11.0, vec2(3.0, 2.0), 0.16, 77.0) * turf);
 			alb = mix(alb, d, fade);
+		}
+		if (region_look && (mat < 7 || mat == M_SAND || mat == M_GRAVEL || mat == M_SCREE || mat == M_MOSS)) {
+			alb = bare_skin(alb, world_pos, v, mat, px, fade, white, skin, lean);
+			if (damp > 0.02) {          // a pool's edge is the hollow's own, never the square of a cover's cell
+				// Standing water between the hummocks: black, its rim soaked, the sky in it.
+				float low = vnoise(world_pos.xz * 0.21 + 80.0) * 0.55 + vnoise(world_pos.xz * 0.83 + 14.0) * 0.45 + 0.05 - 1.6 * max(steep - 0.10, 0.0);
+				float soak = smoothstep(0.50, 0.60, low) * damp;
+				float pool = smoothstep(0.60, 0.625, low) * step(0.3, damp);
+				alb *= 1.0 - 0.45 * soak;
+				rough = mix(rough, 0.6, soak);
+				if (pool > 0.0) {
+					vec3 up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+					vec3 rd = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, up), 0.0)).xyz;
+					alb = mix(alb, vec3(0.012, 0.014, 0.009), pool * 0.9);
+					EMISSION = mix(sky_horizon, sky_zenith, sqrt(clamp(rd.y, 0.0, 1.0))) * (0.02 + 0.98 * pow(1.0 - clamp(dot(up, VIEW), 0.0, 1.0), 4.5)) * 0.42 * pool;
+					NORMAL = normalize(mix(NORMAL, up, pool));
+					rough = mix(rough, 0.4, pool);
+				}
+			}
 		}
 	} else if (fade > 0.0 && abs(world_nrm.y) <= 0.04 && face_kind > 1.5 && face_kind < 2.1) {
 		// Rock faces: course blocks, joints every 8 voxels along the face and 4 up.
@@ -437,6 +605,12 @@ void fragment() {
 		float joint = max(bed, mod(x, wide) < 1.0 ? 1.0 : 0.0);
 		float id = h2(vec2(floor(x / wide), row));
 		alb = mix(alb, mix(alb * (0.95 + 0.1 * id), alb * 0.72, joint), fade);
+	}
+	if (region_look && skin.w > 0.02 && abs(world_nrm.y) <= 0.04 && !far_ground) {
+		alb = ice_seam(alb, world_pos.xz, skin.w);
+	}
+	if (lean != 0.0) {
+		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(WIND.x * lean, 0.0, WIND.y * lean, 0.0)).xyz);
 	}
 	if (far_ground) {
 		vec3 way = look_recolour(lk_pal(look_def_row, M_DIRT * 4 + 1).rgb, M_DIRT * 4 + 1, world_pos, vec3(0.0, 1.0, 0.0), face_kind);
@@ -471,6 +645,10 @@ void light() {
 		shade = cloud_shadow(world_pos, normalize((INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).xyz));
 	}
 	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
+	// A riser the sun only grazes is drawn by the shadow map as rows of saw teeth: its light goes out softly before that.
+	if (LIGHT_IS_DIRECTIONAL) {
+		ndl *= smoothstep(0.0, 0.30, ndl);
+	}
 	DIFFUSE_LIGHT += ndl * ATTENUATION * LIGHT_COLOR / PI * shade;
 	vec3 h = normalize(VIEW + LIGHT);
 	float sp = pow(clamp(dot(NORMAL, h), 0.0, 1.0), mix(8.0, 96.0, 1.0 - v_rough)) * v_spec * 0.35;

@@ -95,6 +95,10 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 			var row := {"name": "%s%s_%s" % ["NOT_IN_GAME_" if _made_up else "", id, "wide" if wide else "near"], "at": at, "look": to, "hour": p[2],
 				"h": float(p[3]) if wide else EYE_WALK, "lh": 2.0 if wide else 1.4, "note": "%s %s" % [kind, s.get("note", "")]}
 			out.append(row)
+			if wide and kind == "water":            # and from a height, over where the shown blocks end
+				var up := row.duplicate()
+				up.merge({"name": "%s_high" % id, "h": 34.0, "look": at + (to - at) * 2.4, "lh": 0.0}, true)
+				out.append(up)
 			if _dry:
 				print("biome_tour: PLACE %s at %s look %s hour %.1f %s" % [row["name"], at, to, p[2], row["note"]])
 	return [] if _dry else out

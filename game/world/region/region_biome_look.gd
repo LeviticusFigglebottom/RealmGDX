@@ -30,7 +30,11 @@ const C_SNOW := 145
 const C_PARAM_A := 146                # snow line y, snow soft m, strata band m, strata mode (0 hash, 1 layers)
 const C_PARAM_B := 147                # mottle scale m, mottle contrast, strata count, has snow
 const C_REF := 148                    # default strata mean, earth mean, meadow lip (refs for risers)
-const PAL_W := 152
+const C_SKIN := 151                   # how much of the ground's tint is turf's, wind ripples, dried cracks, ice
+const C_BEDS := 152                   # how the rock's beds lie: tilt (rise over run), warp m, uneven 0..0.75, share with a dirt line
+const C_SNOW_HOW := 153               # least and most of the ground snow covers, under and over its line; wet hollows; rock scars in the turf
+const C_DIRT_LINE := 154              # (alpha: how far open ground takes the colour of the bed under it)
+const PAL_W := 155
 const MAX_SLOTS := 32
 
 ## Look class name (data) -> material ids it colours.
@@ -149,6 +153,7 @@ func _build_palette() -> void:
 		pal.set_pixel(C_REF + 1, r, Color(emean.r, emean.g, emean.b, 1.0))
 		var lip: Color = M._top[F.Mat.MEADOW * 4] * 0.74
 		pal.set_pixel(C_REF + 2, r, Color(lip.r, lip.g, lip.b, 1.0))
+		pal.set_pixel(C_SKIN, r, Color(Color.RED, 0.0))
 	for k in 8:
 		pal.set_pixel(C_STRATA + k, def_row, M._strata[k % M._strata.size()])
 	for k in 3:
@@ -197,6 +202,15 @@ func _build_palette() -> void:
 		pal.set_pixel(C_WATER + 1, s, Color(dp_c.r, dp_c.g, dp_c.b, float(wsrc.get("clarity", 0.7))))
 		var sn: Array = snow.get("hex", ["#eef0f4"])
 		pal.set_pixel(C_SNOW, s, _lin(String(sn[0]), tone))
+		var sk: Dictionary = e.get("skin", {})
+		pal.set_pixel(C_SNOW_HOW, s, Color(float(snow.get("least", 0.0)), float(snow.get("most", 1.0)), float(sk.get("wet", 0.0)), float(sk.get("scars", 0.0))))
+		pal.set_pixel(C_SKIN, s, Color(float(sk.get("grass", 1.0)), float(sk.get("ripples", 0.0)), float(sk.get("cracks", 0.0)), float(sk.get("ice", 0.0))))
+		var layered := String(st.get("mode", "hash")) == "layers"
+		pal.set_pixel(C_BEDS, s, Color(float(st.get("tilt", 0.07 if layered else 0.03)), float(st.get("warp_m", 2.2 if layered else 0.8)),
+			clampf(float(st.get("uneven", 0.65)), 0.0, 0.75), float(st.get("dirt", 0.0))))
+		var dl: Color = _lin(String(st["dirt_hex"]), 0.8) if st.has("dirt_hex") else M._strata[0]
+		dl.a = float(sk.get("beds_show", 0.0))
+		pal.set_pixel(C_DIRT_LINE, s, dl)
 		var mo: Dictionary = e.get("mottle", {})
 		pal.set_pixel(C_PARAM_A, s, Color(float(snow.get("line_y", 9999.0)), maxf(float(snow.get("soft_m", 1.0)), 0.5),
 			float(st.get("band_m", 0.5)), 1.0 if String(st.get("mode", "hash")) == "layers" else 0.0))
@@ -328,6 +342,15 @@ func dress_water(m: ShaderMaterial) -> void:
 	_set_common(m)
 
 
+## The plants' material: the snow that lies at a tree's foot lies on its boughs too (nature_tree.gdshader `snow_here`).
+func dress_plants(m: ShaderMaterial) -> void:
+	_set_common(m)
+	var any := false
+	for s in slot_ids.size():
+		any = any or _pc(s, C_PARAM_B).a > 0.5
+	m.set_shader_parameter(&"snowy", any)
+
+
 # ------------------------------------------------------------------ CPU mirror (pictures, tests, far ground)
 
 func _pc(row: int, col: int) -> Color:
@@ -352,7 +375,7 @@ func _slot_top(s: int, ms: int, x: float, y: float, z: float, mottle := true) ->
 	if pa0.a > 0.5 and (mat == F.Mat.ROCK or mat == F.Mat.SCREE):
 		# Layered rock (badlands, desert, ash): bare tops take the band of their height, at the shade's tone.
 		var cnt := maxi(int(pb.b + 0.5), 1)
-		var st := _pc(s, C_STRATA + posmod(int(floor(y / maxf(pa0.b, 0.25))), cnt))
+		var st := _bed_at(s, x, y, z, pa0.b, cnt)
 		var tone := _pc(s, ms).get_luminance() / maxf(_pc(s, mat * 4).get_luminance(), 0.0001)
 		c = Color(st.r * tone / 0.8 * M.TONE, st.g * tone / 0.8 * M.TONE, st.b * tone / 0.8 * M.TONE, c.a)
 	var p := _pc(s, C_PATCH + mat * 2)
@@ -366,22 +389,42 @@ func _slot_top(s: int, ms: int, x: float, y: float, z: float, mottle := true) ->
 	c = Color(c.r * k, c.g * k, c.b * k, 1.0)
 	if snow_able and pb.a > 0.5:
 		var pa := _pc(s, C_PARAM_A)
-		var sn := VLB._vnoise(x / 7.0, z / 7.0, 919)
-		var f := smoothstep(pa.r - pa.g, pa.r + pa.g, y + (sn - 0.5) * pa.g)
+		var f := _snow_lies(s, x, y, z, mat, pa)
 		c = c.lerp(_pc(s, C_SNOW) * (0.94 + 0.06 * float(3 - ms % 4) / 3.0), f)
 		c.a = 1.0
 	return c
 
 
+## The bed of layered rock at a point (lk_bed in region_look.gdshaderinc, without its dirt lines and weather).
+func _bed_at(s: int, x: float, y: float, z: float, band: float, cnt: int) -> Color:
+	var bd := _pc(s, C_BEDS)
+	var lie := y + bd.r * (x * 0.83 + z * 0.56) + (VLB._vnoise(x / 46.0, z / 46.0, 931) - 0.5) * bd.g * 2.0
+	var b := lie / maxf(band, 0.25)
+	b += bd.b * (VLB._vnoise(b * 0.41, 1.7, 933) - 0.5) * 2.0
+	return _pc(s, C_STRATA + posmod(int(floor(b)), cnt))
+
+
+## Where snow drifts and where the wind keeps the ground bare, 0..1: lk_drift in region_look.gdshaderinc, number for number.
+static func drift_at(x: float, z: float) -> float:
+	return 0.5 + 0.22 * sin(x * 0.115 + 2.1 * sin(z * 0.047 + 0.6)) + 0.19 * sin(z * 0.141 + 1.8 * sin(x * 0.063 + 2.0)) \
+		+ 0.11 * sin((x + z) * 0.33 + 1.3 * sin(x * 0.21 - z * 0.17))
+
+
+func _snow_lies(s: int, x: float, y: float, z: float, mat: int, pa: Color) -> float:
+	var how := _pc(s, C_SNOW_HOW)
+	var much := lerpf(how.r, how.g, smoothstep(pa.r - pa.g, pa.r + pa.g, y)) - (0.14 if mat == F.Mat.FOREST else 0.0)
+	return smoothstep(-0.05, 0.05, much * 1.3 - 0.15 - drift_at(x, z))
+
+
 ## How much snow lies on a top cell of `ms` (material * 4 + shade) at a point, 0..1, as the ground draws it: for whoever
-## leaves a print in it. Main thread or a worker; a few texel reads.
+## leaves a print in it, and for the trees (look_snow in the shader). Level ground: a steep bank holds less.
+## Main thread or a worker; a few texel reads.
 func snow_at(x: float, y: float, z: float, ms: int) -> float:
 	var g := Vector2((x - map_origin.x) / map_cell - 0.5, (z - map_origin.y) / map_cell - 0.5)
 	var i0 := int(floor(g.x))
 	var j0 := int(floor(g.y))
 	var fx := g.x - float(i0)
 	var fz := g.y - float(j0)
-	var sn := VLB._vnoise(x / 7.0, z / 7.0, 919)
 	var out := 0.0
 	for c4 in 4:
 		var tx := _texel(i0 + (c4 & 1), j0 + (c4 >> 1))
@@ -390,7 +433,7 @@ func snow_at(x: float, y: float, z: float, ms: int) -> float:
 			var s := int(tx[side])
 			if _pc(s, ms).a > 1.5 and _pc(s, C_PARAM_B).a > 0.5:
 				var pa := _pc(s, C_PARAM_A)
-				out += wgt * (float(tx[2]) if side == 1 else 1.0 - float(tx[2])) * smoothstep(pa.r - pa.g, pa.r + pa.g, y + (sn - 0.5) * pa.g)
+				out += wgt * (float(tx[2]) if side == 1 else 1.0 - float(tx[2])) * _snow_lies(s, x, y, z, ms / 4, pa)
 	return clampf(out, 0.0, 1.0)
 
 
@@ -448,7 +491,8 @@ func far_tint(c: Color, x: float, z: float, y: float, rocky: bool) -> Color:
 		var pa := _pc(s, C_PARAM_A)
 		var pb := _pc(s, C_PARAM_B)
 		if pb.a > 0.5:
-			var sn := smoothstep(pa.r - pa.g, pa.r + pa.g, y)
+			var how := _pc(s, C_SNOW_HOW)
+			var sn := clampf(lerpf(how.r, how.g, smoothstep(pa.r - pa.g, pa.r + pa.g, y)) * 1.3 - 0.15, 0.0, 1.0)
 			t = t.lerp(_pc(s, C_SNOW), sn)
 			white += sn * w[s]
 		tgt += Color(t.r, t.g, t.b) * w[s]
