@@ -4,7 +4,18 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-22 16:58 UTC: new session started.** Handoff shas checked against the repository: `cloud-n-review` 6986c59e and the six parts match.
 
-**2026-12-23 00:56 UTC: third session started.** On `claude/cloud-n-week`, from `cloud-z-nextfix` `bb7e9ebd`: no rest while a battle is open, repeated selling pays less, the week of mixed work, the outlying purses.
+**2026-12-23 00:56 UTC: third session.** Branch `claude/cloud-n-week`, on `cloud-z-nextfix` `bb7e9ebd`. **WIP**, all four parts of the 19:58 ET order are in and proved; the neighbours' suites are running.
+
+| Part | State | Proof |
+| --- | --- | --- |
+| no rest while a battle is open: wait key, the Flagon, its hatch, town beds, outlying inns, own house and homestead | done | `test_n_battle_rest_e2e` 8/8, planted |
+| the same goods pay less: 5% a unit, each unit of a lot counts for the next, down to half, four fifths of the glut left the next day | done | `test_n_land_unit` HABIT, planted; single trades 78 a day, all the land's work 240 (was 317) |
+| the week of mixed work, walked by keys | done | `test_n_mixed_week_e2e` 7/7: 166 a day, 150 -> 861 copper with the mare (150) and a war saddle (60) bought; 4680 m by key, 330 m stepped where the body stuck |
+| the outlying markets refill | done | `test_n_away_markets` 8/8, planted |
+
+**Found:** the journey's save wrote the outlying markets and never read them back, so each Continue filled their purses and shelves. Cured (`ValleySurfaces.load_places`).
+**For the lead:** 166 a day is more than "a man, a horse and a wish or two". Demand is at its floor of half on meat by day 5; the rest is the board, which holds meat and stone at about four times base in the default journey. A horse costs nothing to keep today.
+Details: `docs/cloud/n/reach/market_habit.md`.
 
 ### This session, now (2026-12-22 23:34 UTC)
 
