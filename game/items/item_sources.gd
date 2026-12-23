@@ -22,6 +22,11 @@ static func doc() -> Dictionary:
 	return _doc
 
 
+## Not to be had anywhere yet (sources.json `held_back`).
+static func held_back(id: String) -> bool:
+	return id in (doc().get("held_back", []) as Array)
+
+
 static func _draw(seed_val: int, who: int, a: int, b: int, lo: int, hi: int) -> int:
 	return RealmRng.draw_int_range(seed_val, who & 0x7FFFFFFFFFFFFFFF, RealmRng.STREAM_CNT_LOOT, SALT + a, b, lo, hi)
 
@@ -75,6 +80,13 @@ static func shop_plan(keeper: String, place: int, week: int, seed_val: int, popu
 					else:
 						pool.erase(id)          # one of each on the boards
 					break
+		# What is held back hangs there as something else he sells: every other thing keeps its place, by which a sale is remembered.
+		for e: Dictionary in out:
+			if held_back(String(e["base"])):
+				var rest := (k[kind] as Dictionary).keys().filter(func(id: String) -> bool:
+					return not held_back(id) and int(k[kind][id][1]) <= int(size["tier"]) and not out.any(func(o: Dictionary) -> bool: return String(o["base"]) == id))
+				rest.sort()
+				e["base"] = String(rest[int(e["salt"]) % rest.size()]) if not rest.is_empty() else "wpn.short.knife"
 	return out
 
 

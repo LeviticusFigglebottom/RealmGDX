@@ -1,6 +1,6 @@
 # REALM biome registry
 
-*Status: v1, 2026-12-10. Implements owner decision 7 ("dozens of distinct biomes, each with its own look, POIs and quirks") and decision 3 (whimsical visuals with dark places as first-class features). The data lives in `data/biomes/`; config knobs are in `docs/CONFIG_SCHEMA.md` (`biomes.*`, `world.*`). The catalogue table in §10 is generated from the data.*
+*Status: v1, 2026-12-10; 2026-12-18 cloud-L registry lane: olive_terraces, laurel_forest and cactus_scrub added, hot, cold and dry-lowland envelopes widened (docs/cloud/l/REGISTRY.md). Implements owner decision 7 ("dozens of distinct biomes, each with its own look, POIs and quirks") and decision 3 (whimsical visuals with dark places as first-class features). The data lives in `data/biomes/`; config knobs are in `docs/CONFIG_SCHEMA.md` (`biomes.*`, `world.*`). The catalogue table in §10 is generated from the data.*
 
 ---
 
@@ -21,10 +21,10 @@ A biome is **data, not code** (GAME_PLAN §4.1, P6). It does not draw voxels. It
 - `v1` (5): temperate_meadow, mixed_forest, pine_upland, lakeland, underdeep. These are the region slice's proven set plus the dungeon kit.
 - `M4` (1): deepwood.
 - `M8` (14).
-- `catalogue` (17).
+- `catalogue` (20).
 
-The registry has **<!-- count: biomes -->37<!-- /count --> biomes**:
-- 32 surface biomes;
+The registry has **<!-- count: biomes -->40<!-- /count --> biomes**:
+- 35 surface biomes;
 - 4 overlays: oasis, blighted_land and skyshard_reach are stamped at worldgen, and warscar is born from battles;
 - 1 underground layer, underdeep.
 
@@ -214,19 +214,19 @@ Current result: 0 errors, 0 biome warnings.
 | 6 | `birch_hills` | Birch Hills | temperate | M8 | 3..10 / 0.4..0.75 / 80..500 | Pale trunks and seasonal gold; the only painted-wall villages; brightest forest. | autumn_blaze, valley_echo, birch_tinder |
 | 7 | `blossom_vale` | Blossom Vale | temperate | M8 | 9..16 / 0.5..0.8 / 20..250 | Pink-white canopy everywhere; pure whimsy with a single hidden dark heart. | eternal_bloom, fey_bargains, too_perfect |
 | 8 | `witchwood` | Witchwood | dark | M8 | 4..12 / 0.45..0.85 / 20..400 | Halloween palette and crooked silhouettes: the whimsical-dark bridge biome. | endless_autumn, hex_marks, pumpkin_lanterns |
-| 9 | `fen` | Fen & Bog | wetland | M8 | 2..12 / 0.75..1.0 / 0..80 | Brown-black water and ochre moss, fog and green wisps; the ground itself is the hazard. | sinking_ground, smouldering_peat, wisp_lure, bog_preservation |
+| 9 | `fen` | Fen & Bog | wetland | M8 | -2..12 / 0.75..1.0 / 0..80 | Brown-black water and ochre moss, fog and green wisps; the ground itself is the hazard. | sinking_ground, smouldering_peat, wisp_lure, bog_preservation |
 | 10 | `salt_marsh` | Salt Marsh | coastal | M8 | 5..16 / 0.4..0.8 / -2..6 | Flat, silver-purple and tidal; the map changes twice a day. | tides, brine, salt_economy |
 | 11 | `chalk_downs` | Chalk Downs | temperate | M8 | 7..14 / 0.3..0.6 / 60..280 | White-under-green: chalk shows wherever turf breaks; giant figures; barrow-crowned ridges. | hill_figures, white_scars, dew_ponds |
 | 12 | `highland_moor` | Heather Moor | highland | M8 | 2..9 / 0.55..0.9 / 200..700 | Purple-and-rust carpet with grey tors; mist is the signature hazard. | mist_banks, muirburn, tor_lookouts |
 | 13 | `alpine` | Alpine Peaks | highland | M8 | -4..6 / 0.4..0.9 / 900..3000 | Vertical: the tallest relief, lapse-rate climate, snowline and avalanches. | thin_air, avalanches, lapse_rate |
 | 14 | `glacier` | Glacier & Icefield | cold | catalogue | -25..-4 / 0.3..0.9 / 300..3000 | Blue glowing ice instead of ground; crevasse hazard; frozen-in history. | crevasses, frozen_history, meltwater, frost_amp |
 | 15 | `taiga` | Taiga | cold | M8 | -6..3 / 0.35..0.75 / 20..700 | Near-black spruce under white snow; seasonal extremes; tracks in snow. | tracks_persist, deep_winter, cold_exposure |
-| 16 | `tundra` | Tundra | cold | catalogue | -15..-5 / 0.15..0.5 / 0..400 | Flat pastel lichen floor, zero trees, aurora sky; bones thaw from the ground. | aurora_magic, permafrost, endless_sky |
+| 16 | `tundra` | Tundra | cold | catalogue | -22..-5 / 0.1..0.85 / 0..400 | Flat pastel lichen floor, zero trees, aurora sky; bones thaw from the ground. | aurora_magic, permafrost, endless_sky |
 | 17 | `redrock_canyon` | Red-Rock Canyon | arid | catalogue | 12..24 / 0.1..0.35 / 300..1500 | Banded red stone and vertical canyon play; flash floods. | flash_floods, strata_bands, ledge_fighting |
 | 18 | `badlands` | Badlands | arid | catalogue | 8..22 / 0.05..0.3 / 100..900 | Multicolour striped clay maze; fossils and bone dragons; almost nothing burns. | crumbling_hoodoos, fossil_trade, gumbo |
-| 19 | `steppe` | Grass Steppe | arid | M8 | 4..16 / 0.2..0.45 / 50..800 | Moving sea of sway-grass to the horizon; mobile towns; fire fronts. | grass_fire_fronts, far_horizon, mobile_towns |
-| 20 | `savanna` | Savanna | hot | catalogue | 20..30 / 0.3..0.6 / 50..1200 | Gold grass + flat crowns + red soil; wet/dry season engine. | wet_dry_seasons, waterhole_dusk, termite_cathedrals |
-| 21 | `desert_dunes` | Desert Dunes | hot | catalogue | 22..34 / 0.0..0.12 / 0..800 | Pure sand-gold where almost nothing grows; shifting terrain; extreme day/night. | migrating_dunes, diurnal_extremes, no_soak |
+| 19 | `steppe` | Grass Steppe | arid | M8 | 4..16 / 0.2..0.45 / 0..800 | Moving sea of sway-grass to the horizon; mobile towns; fire fronts. | grass_fire_fronts, far_horizon, mobile_towns |
+| 20 | `savanna` | Savanna | hot | catalogue | 20..36 / 0.3..0.66 / 50..1200 | Gold grass + flat crowns + red soil; wet/dry season engine. | wet_dry_seasons, waterhole_dusk, termite_cathedrals |
+| 21 | `desert_dunes` | Desert Dunes | hot | catalogue | 22..40 / 0.0..0.12 / 0..800 | Pure sand-gold where almost nothing grows; shifting terrain; extreme day/night. | migrating_dunes, diurnal_extremes, no_soak |
 | 22 | `oasis` | Oasis | hot | catalogue | 20..34 / 0.0..0.2 / 0..600 (overlay: worldgen) | Turquoise water and green palms against sand; a tiny overlay biome that dominates trade. | water_rights, caravan_hub, sacred_spring |
 | 23 | `ashlands` | Volcanic Ashlands | volcanic | catalogue | 5..25 / 0.1..0.6 / 100..2000 | Grey-black ground with yellow sulfur and orange glow; fertile margins. | ashfall, fertile_edges, vent_forges |
 | 24 | `obsidian_fields` | Obsidian Fields | volcanic | catalogue | 5..30 / 0.0..0.5 / 200..2500 | Black mirror-glass ground with orange glowing seams; the most alien surface. | razor_ground, mirror_world, live_fissures |
@@ -237,12 +237,15 @@ Current result: 0 errors, 0 biome warnings.
 | 29 | `warscar` | Warscar | dark | M8 | -10..35 / 0.0..1.0 / 0..1500 (overlay: chronicle_event:battle) | History made visible: an overlay that only exists because a battle happened there. | chronicle_born, salvage, restless_dead |
 | 30 | `coastal_cliffs` | Coastal Cliffs | coastal | M8 | 3..16 / 0.4..0.9 / 10..200 | Vertical sea walls, white guano ledges, surf; gale shoves. | gales, wreckers, tide_caves |
 | 31 | `archipelago` | Sea Stacks & Archipelago | coastal | catalogue | 5..26 / 0.3..0.9 / -20..80 | Turquoise shallows and dozens of stacks; boats and tides. | boat_travel, clear_shallows, isle_isolation |
-| 32 | `mangrove` | Mangrove | tropical | catalogue | 22..32 / 0.6..1.0 / -2..5 | Arched stilt roots over brown water; walkway villages; firefly nights. | root_walkways, always_wet, firefly_nights |
-| 33 | `jungle` | Jungle | tropical | catalogue | 22..32 / 0.75..1.0 / 0..1200 | Maximum colour and verticality; daily deluge; ruins swallowed by roots. | overgrowth, afternoon_deluge, canopy_layers |
+| 32 | `mangrove` | Mangrove | tropical | catalogue | 22..36 / 0.6..1.0 / -2..5 | Arched stilt roots over brown water; walkway villages; firefly nights. | root_walkways, always_wet, firefly_nights |
+| 33 | `jungle` | Jungle | tropical | catalogue | 22..38 / 0.66..1.0 / 0..1200 | Maximum colour and verticality; daily deluge; ruins swallowed by roots. | overgrowth, afternoon_deluge, canopy_layers |
 | 34 | `river_delta` | River Delta | wetland | catalogue | 8..28 / 0.4..0.9 / -2..10 | Flat green-brown channel maze, papyrus and mudbrick; floods feed the biggest cities. | annual_flood, shifting_channels, plague_crossroads |
 | 35 | `skyshard_reach` | Skyshard Reach | arcane | catalogue | -5..28 / 0.2..1.0 / 50..2000 (overlay: worldgen) | Floating islands, upward waterfalls, glowing veins: the signature 'wow' anomaly. | floating_isles, wild_surges, low_gravity |
 | 36 | `karst` | Karst Spires | highland | catalogue | 10..26 / 0.5..0.95 / 50..900 | Vertical grey-white pinnacles with green caps; holes everywhere. | vanishing_rivers, sinkhole_collapse, pinnacles |
-| 37 | `underdeep` | Underdeep Caverns | subterranean | v1 | -30..40 / 0.0..1.0 / -400..-10 (underground) | The underground layer every surface biome sits on; reuses the reference dungeon kit wholesale. | darkness, cave_ins, constant_climate |
+| 37 | `olive_terraces` | Olive Terraces | temperate | catalogue | 15..21 / 0.3..0.62 / 10..800 | Stepped dry-stone terraces of silver-green olives, black cypress spires and whitewashed terracotta villages on warm dry hills; the only biome built from terrace steps and the only Mediterranean summer land. | olive_harvest, terrace_steps, cicada_noon |
+| 38 | `laurel_forest` | Laurel Cloudwood | temperate | catalogue | 14..22 / 0.62..1.0 / 0..1400 | A warm evergreen forest wrapped in cloud: glossy laurel canopy, tree ferns and beard moss, dripping all year; the only forest that is both warm and never loses its leaves outside the tropics. | cloud_drip, laurel_crowns, bearded_branches |
+| 39 | `cactus_scrub` | Cactus Scrub | arid | catalogue | 20..38 / 0.1..0.3 / 0..1400 | Pale caliche flats studded with columnar cacti, blue agave rosettes and creosote: the only land whose trees are succulents, between the bare dunes and the grass savanna. | spine_ground, succulent_water, flash_bloom |
+| 40 | `underdeep` | Underdeep Caverns | subterranean | v1 | -30..40 / 0.0..1.0 / -400..-10 (underground) | The underground layer every surface biome sits on; reuses the reference dungeon kit wholesale. | darkness, cave_ins, constant_climate |
 
 ## 11. Adding or promoting a biome
 

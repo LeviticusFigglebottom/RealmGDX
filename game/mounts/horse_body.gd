@@ -23,6 +23,8 @@ signal arrived
 ## mount-b: a hoof meets the ground. `beat` is the footfall's place in the gait's pattern (0 = the stride's first
 ## beat, on the swap to the `_a` frame); HorseVoice plays the hoof, the breath and the dust from it.
 signal footfall(beat: int, gait: StringName)
+## Her rider was struck, or she was (SaddleFight): she flinches from it. `hard`: a heavy blow.
+signal flinched(hard: bool)
 
 const S := 1.0 / 16.0
 const BODY_HALF := 1.1               # m from the middle of the body to the chest
@@ -168,6 +170,9 @@ func _enter_tree() -> void:
 
 
 func _physics_process(dt: float) -> void:
+	if rider != null and is_instance_valid(rider) and rider.saddle != null and rider.fsm.hitstop > 0.0:
+		_place_rider()                 # the blow's held frame holds them both
+		return
 	tick(dt)
 	animate(dt)
 
@@ -308,6 +313,9 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 			want_rate = clampf(err * 2.5, -max_turn, max_turn)
 	else:
 		sprint_t = 0.0
+	if _shy_t > 0.0:
+		_shy_t = maxf(0.0, _shy_t - dt)
+		want_rate = clampf(want_rate + _shy_yaw * _shy_t / FLINCH_S, -max_turn, max_turn)
 	# The ground and water where she is.
 	var gy := terrain.ground_y(pos.x, pos.z)
 	var wy := terrain.water_y(Vector3(pos.x, gy, pos.z))
@@ -482,7 +490,7 @@ func animate(dt: float) -> void:
 	rig.turn_rate = yaw_rate
 	var winded := clampf(1.0 - stamina / maxf(1.0, MountData.rf("blown_until", 35.0)), 0.0, 1.0)
 	rig.droop = winded if gait in [&"halt", &"walk"] else 0.0
-	rig.ears_back = 0.55 if gait == &"gallop" else (0.8 if refusal != &"" else winded * 0.4)
+	rig.ears_back = 1.0 if _shy_t > 0.0 else 0.55 if gait == &"gallop" else (0.8 if refusal != &"" else winded * 0.4)
 	rig.rein = Vector3(-0.12 if speed < -0.05 else 0.0, yaw_rate * 0.28, 0.0)
 	var moving := CLIP_OF.has(gait) and speed > 0.0
 	_turning = not moving and (absf(yaw_rate) > 0.12 or absf(speed) > 0.1)
@@ -549,6 +557,32 @@ func express(what: String) -> void:
 	_idle_clip = what
 	_idle_left = 4.0
 	rig.play(what, 0.15, -1.0, true)
+
+
+const FLINCH_S := 0.45
+var _shy_t := 0.0                    # she is shying from a blow for this long yet ...
+var _shy_yaw := 0.0                  # ... that way (rad/s)
+
+
+## A lance went home: the shock takes the way off her, her head comes up and her quarters under her.
+func checked(left: float) -> void:
+	speed *= left
+	sprint_t = 0.0
+	if rig != null:
+		rig.jolt(Vector3(-20.0, 0.0, 9.0))
+
+
+## A blow on her rider or on her: she sinks away from it, swings off a little from the side it came from, and loses a
+## stride. `push`: the way the blow went (world).
+func struck(push: Vector3, hard: bool) -> void:
+	var local := Basis(Vector3.UP, heading).inverse() * Vector3(push.x, 0.0, push.z)
+	var way := signf(local.x) if absf(local.x) > 0.05 else (1.0 if owner_slot % 2 == 0 else -1.0)
+	_shy_t = FLINCH_S
+	_shy_yaw = way * (0.75 if hard else 0.4)
+	speed *= 0.72 if hard else 0.88
+	if rig != null:
+		rig.jolt(Vector3(-22.0 if hard else -12.0, way * (16.0 if hard else 8.0), -way * (70.0 if hard else 38.0)))
+	flinched.emit(hard)
 
 
 ## Whoever rode her last, or owns her: she watches for him.

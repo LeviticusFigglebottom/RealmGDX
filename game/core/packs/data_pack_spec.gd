@@ -62,10 +62,10 @@ static func from_doc(doc: Variant) -> DataPackSpec:
 
 
 static func _full(rx: RegEx, text: String) -> bool:
-	if rx == null or not rx.is_valid():
+	if not is_instance_valid(rx) or not rx.is_valid():
 		return false
 	var m := rx.search(text)
-	return m != null and m.get_string() == text
+	return is_instance_valid(m) and m.get_string() == text
 
 
 func is_pack_id(text: String) -> bool:
@@ -152,7 +152,7 @@ static func row_ids(doc: Variant, col: Dictionary) -> Array:
 func append_only_collections(rel: String) -> Array:
 	var out: Array = []
 	var reg: Variant = registry_for(rel)
-	if reg == null:
+	if typeof(reg) == TYPE_NIL:
 		return out
 	for col_v: Variant in ((reg as Dictionary).get("collections", []) as Array):
 		if bool((col_v as Dictionary).get("append_only", false)):
@@ -163,7 +163,7 @@ func append_only_collections(rel: String) -> Array:
 ## True for registries made of many files (biomes/<id>.json): a brand-new file there has core siblings.
 func is_one_file_per_id(rel: String) -> bool:
 	var reg: Variant = registry_for(rel)
-	return reg != null and String((reg as Dictionary)["match"]).contains("*")
+	return typeof(reg) != TYPE_NIL and String((reg as Dictionary)["match"]).contains("*")
 
 
 func registry_for(rel: String) -> Variant:
@@ -180,7 +180,7 @@ func registry_for(rel: String) -> Variant:
 
 func collection(rel: String, dotted: String) -> Variant:
 	var reg: Variant = registry_for(rel)
-	if reg == null:
+	if typeof(reg) == TYPE_NIL:
 		return null
 	for col_v: Variant in ((reg as Dictionary).get("collections", []) as Array):
 		if String((col_v as Dictionary)["path"]) == dotted:

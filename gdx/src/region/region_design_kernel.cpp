@@ -33,8 +33,18 @@ inline double vnoise(double x, double z, int64_t s) {
 	return lerp(lerp(a, b, ux), lerp(c, d, ux), uz);
 }
 
-constexpr double HALF_B = 256.0, BK_M = 32.0, RIVER_REACH_M = 40.0, BANK_M = 3.0, NO_WATER = -1000.0, CORNER_M = 260.0, BLEND_MAX_M = 160.0;
-constexpr int NP = 9;
+// ValleyLandscapeBuilder._hash2.
+inline double hash2(int64_t ix, int64_t iz, int64_t s) {
+	return h01(wrap((uint64_t)ix * 374761393ull + (uint64_t)iz * 668265263ull + (uint64_t)s * 1442695041ull));
+}
+
+constexpr double HALF_B = 256.0, BK_M = 32.0, RIVER_REACH_M = 40.0, BANK_M = 3.0, NO_WATER = -1000.0, CORNER_M = 260.0, BLEND_MAX_M = 160.0, COVER_NEAR_M = 36.0, COVER_FAR_M = 150.0, SCARP_M = 18.0, SCARP_W_M = 46.0;
+constexpr int NC = 9, NL = 14, NP = NC + NL * 2, LAKE_N = 5;
+// RegionDesign's LF_* and K_*.
+enum { LF_MESA, LF_CANYON, LF_DUNE, LF_CRAG, LF_TOR, LF_HOLLOW, LF_HUMMOCK, LF_POOL, LF_CONE, LF_LAVA, LF_TERRACE, LF_CLIFF, LF_BENCH, LF_MIRE };
+enum { K_WIND_X, K_WIND_Z, K_ROAD0, K_ROAD1, K_RIV0, K_RIV1, K_POOL_DEPTH, K_POOL_RIM, K_POOL_CELL, K_CONE_CHANCE,
+	K_CRATER, K_CRATER_DEPTH, K_MESA_CAP, K_MESA_BUTTE, K_DUNE_SLIP, K_CANYON_FLOOR, K_TOR, K_LF_ON, K_POOL_MAX,
+	K_MIRE_CELL, K_MIRE_DEPTH, K_MIRE_ISLE, K_MIRE_MAX, K_CANYON_WALL, K_MESA_LEDGE, K_RISE0, K_RISE1, K_RISE_KEEP, K_N };
 
 } // namespace
 
@@ -51,6 +61,14 @@ void RegionDesignKernel::setup(const Dictionary &p) {
 	sb_start = p["sb_start"]; sb_items = p["sb_items"];
 	bk0 = p["bk0"]; bkn = p["bkn"];
 	pads = p["pads"]; gaps = p["gaps"];
+	lfk = p["lfk"]; lf_has = p["lf_has"]; lakes = p["lakes"]; falls_s = p["falls_s"];
+	if (lfk.size() < K_N) {
+		lfk.resize(K_N);
+		lfk.fill(0.0);
+	}
+	gtab = p["gtab"]; gnt = p["gnt"]; gstep = p["gstep"];
+	foot = p["foot"]; fn = p["fn"]; forg = p["forg"]; fcell = p["fcell"]; foot_max = p["foot_max"];
+	floor_ = p["floor"];
 }
 
 double RegionDesignKernel::fb(double x, double z, int octaves, int64_t s_off) const {
@@ -66,10 +84,13 @@ double RegionDesignKernel::fb(double x, double z, int octaves, int64_t s_off) co
 }
 
 double RegionDesignKernel::elev(double x, double z) const {
-	const int n = en;
-	const float *E = el.ptr();
-	double gx = clampd((x - eorg) / ecell, 0.0, (double)(n - 1));
-	double gz = clampd((z - eorg) / ecell, 0.0, (double)(n - 1));
+	return lattice(el.ptr(), en, eorg, ecell, x, z);
+}
+
+// RegionDesign._lattice: a square lattice through the quadratic B-spline, clamped at its edges.
+double RegionDesignKernel::lattice(const float *E, int n, double org, double cell, double x, double z) const {
+	double gx = clampd((x - org) / cell, 0.0, (double)(n - 1));
+	double gz = clampd((z - org) / cell, 0.0, (double)(n - 1));
 	int i = (int)std::floor(gx + 0.5), j = (int)std::floor(gz + 0.5);
 	double fx = gx - (double)i, fz = gz - (double)j;
 	int i0 = i - 1 > 0 ? i - 1 : 0, i2 = i + 1 < n - 1 ? i + 1 : n - 1;
@@ -92,6 +113,18 @@ double RegionDesignKernel::bel_height(double x, double z) const {
 	double top = a + (b - a) * fx;
 	double bot = c + (d - c) * fx;
 	return top + (bot - top) * fz;
+}
+
+double RegionDesignKernel::level_f(double s) const {
+	double lv = level(s);
+	const double *FS = falls_s.ptr();
+	for (int k = 0; k + 2 <= (int)falls_s.size(); k += 2) {
+		if (s < FS[k]) {
+			double cap = level(FS[k]) - FS[k + 1];
+			if (lv > cap) lv = cap;
+		}
+	}
+	return lv;
 }
 
 double RegionDesignKernel::level(double s) const {
@@ -171,12 +204,50 @@ void RegionDesignKernel::country(double x, double z, Out &o) const {
 	double fx = gx - (double)i0, fz = gz - (double)j0;
 	double w00 = (1.0 - fx) * (1.0 - fz), w10 = fx * (1.0 - fz), w01 = (1.0 - fx) * fz, w11 = fx * fz;
 	int o00 = (j0 * n + i0) * k, o10 = o00 + k, o01 = ((j0 + 1) * n + i0) * k, o11 = o01 + k;
-	double acc[NP] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+	double acc[NC] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+	double lf = 0.0, pa = 0.0, ps = 0.0, ta = 0.0, ts = 0.0, ba = 0.0, bs = 0.0, ma = 0.0, ms = 0.0, ca = 0.0;
+	const uint8_t *LH = lf_has.ptr();
+	const int nh = (int)lf_has.size();
 	for (int b = 0; b < k; b++) {
 		double w = ((double)B[o00 + b] * w00 + (double)B[o10 + b] * w10 + (double)B[o01 + b] * w01 + (double)B[o11 + b] * w11) / 255.0;
 		int pb = b * NP;
-		for (int q = 0; q < NP; q++) acc[q] += w * P[pb + q];
+		for (int q = 0; q < NC; q++) acc[q] += w * P[pb + q];
+		if (w > 0.0 && b < nh && LH[b] != 0) {
+			for (int q = 0; q < NL; q++) {
+				double a = P[pb + NC + q * 2];
+				if (a > 0.0) {
+					double sc = P[pb + NC + q * 2 + 1];
+					if (q == LF_POOL) {
+						pa += w * a;
+						ps += w * a * sc;
+					} else if (q == LF_TERRACE) {
+						ta += w * a;
+						ts += w * a * sc;
+					} else if (q == LF_BENCH) {
+						ba += w * a;
+						bs += w * a * sc;
+					} else if (q == LF_MIRE) {
+						ma += w * a;
+						ms += w * a * sc;
+					} else {
+						double shp = lf_shape(q, x, z, a, sc);
+						lf += w * shp;
+						if (q == LF_MESA) ca += w * ss(0.3, 0.6, shp / a);
+					}
+				}
+			}
+		}
 	}
+	o.lf = lf;
+	o.pa = pa;
+	o.ps = ps;
+	o.ta = ta;
+	o.ts = ts;
+	o.ba = ba;
+	o.bs = bs;
+	o.ma = ma;
+	o.ms = ms;
+	o.ca = ca;
 	o.forest = acc[0];
 	o.oak = acc[1];
 	o.birch = acc[2];
@@ -189,30 +260,282 @@ void RegionDesignKernel::country(double x, double z, Out &o) const {
 }
 
 double RegionDesignKernel::rise(double x, double z) const {
-	double qx = maxd(std::fabs(x) - (half - CORNER_M), 0.0);
-	double qz = maxd(std::fabs(z) - (half - CORNER_M), 0.0);
-	double out = std::sqrt(qx * qx + qz * qz) - CORNER_M;
-	if (out <= -80.0) return 0.0;
+	double ux = std::fabs(x) - (half - CORNER_M), uz = std::fabs(z) - (half - CORNER_M);
+	double qx = maxd(ux, 0.0), qz = maxd(uz, 0.0);
+	double mu = maxd(ux, uz);
+	double out = std::sqrt(qx * qx + qz * qz) + (mu < 0.0 ? mu : 0.0) - CORNER_M;
+	if (out <= -(foot_max + 100.0)) return 0.0;
+	double ft = lattice(foot.ptr(), fn, forg, fcell, x, z);
+	if (out + ft <= -100.0) return 0.0;
 	double wander = (fb(x * 0.0061 + 9.3, z * 0.0061 - 4.1, 2, 331) - 0.5) * 140.0;
-	double o2 = out + 30.0 + wander;
-	if (o2 <= 0.0) return 0.0;
-	double gap = 0.0;
+	double o2 = out + 30.0 + wander + ft;
+	if (o2 <= 0.0 && out <= SCARP_M - 10.0) return 0.0;
+	double gap = 0.0, open = 0.0;
 	const double *G = gaps.ptr();
+	const double *T = gtab.ptr();
+	int gi = 0;
 	for (int g = 0; g < (int)gaps.size(); g += 7) {
+		int tb = gi * gnt;
+		gi++;
 		double rx_ = x - G[g], rz_ = z - G[g + 1];
 		double along = rx_ * G[g + 2] + rz_ * G[g + 3];
-		double lat = std::fabs(rx_ * G[g + 3] - rz_ * G[g + 2]);
-		double v = (1.0 - ss(G[g + 4], G[g + 5], lat)) * ss(-140.0, -60.0, along) * G[g + 6];
+		if (along <= -140.0) continue;
+		double u = clampd(along / gstep, 0.0, (double)(gnt - 1));
+		int i = (int)std::floor(u);
+		double f = u - (double)i;
+		int b0 = (tb + i) * 4;
+		int b1 = (tb + (i + 1 < gnt - 1 ? i + 1 : gnt - 1)) * 4;
+		double off = T[b0] + (T[b1] - T[b0]) * f;
+		double inner = T[b0 + 1] + (T[b1 + 1] - T[b0 + 1]) * f;
+		double outer = T[b0 + 2] + (T[b1 + 2] - T[b0 + 2]) * f;
+		double strength = T[b0 + 3] + (T[b1 + 3] - T[b0 + 3]) * f;
+		double lat = std::fabs(rx_ * G[g + 3] - rz_ * G[g + 2] - off);
+		double wide = (1.0 - ss(inner, outer, lat)) * ss(-140.0, -60.0, along);
+		double v = wide * strength;
 		if (v > gap) gap = v;
+		if (G[g + 6] > 0.0 && wide > open) open = wide;
 	}
 	double n1 = fb(x * 0.0045, z * 0.0045, 3, 73);
 	double spur = fb(x * 0.0064 - 2.7, z * 0.0064 + 6.9, 2, 347);
 	double first = ss(0.0, 96.0, o2) * (38.0 + n1 * 32.0 + (spur - 0.5) * 26.0);
+	double bay = fb(x * 0.0019 - 8.1, z * 0.0019 + 2.6, 2, 367);
+	double back = 150.0 * ss(0.3, 0.7, bay), mid = ft * 0.6;
+	first += ss(0.0, 96.0, o2 - ft + (back < mid ? back : mid)) * (28.0 + 26.0 * spur) * ss(20.0, 120.0, ft);
 	double r1 = 1.0 - std::fabs(fb(x * 0.0022 + 3.7, z * 0.0022 - 1.9, 4, 97) * 2.0 - 1.0);
 	double r2 = 1.0 - std::fabs(fb(x * 0.0052 - 5.1, z * 0.0052 + 8.3, 3, 131) * 2.0 - 1.0);
 	double ridged = r1 * std::sqrt(r1) * 150.0 + r2 * std::sqrt(r2) * 40.0;
-	double alpine = ss(110.0, 720.0, o2) * (58.0 + ridged);
-	return (first + alpine) * (1.0 - gap);
+	double crest = fb(x * 0.0009 + 5.3, z * 0.0009 - 7.7, 2, 359);
+	double alpine = ss(110.0, 720.0, o2 - 260.0 * ss(0.52, 0.8, bay)) * (58.0 + ridged) * (0.45 + 1.25 * ss(0.3, 0.72, crest));
+	double sc0 = SCARP_M + wander * 0.1;
+	double scarp = ss(sc0, sc0 + SCARP_W_M, out) * (22.0 + n1 * 6.0) * (1.0 - open);
+	return (first + alpine) * (1.0 - gap) + scarp;
+}
+
+double RegionDesignKernel::lf_shape(int q, double x, double z, double a, double sc) const {
+	const double *K = lfk.ptr();
+	double f = 1.0 / sc;
+	switch (q) {
+		case LF_MESA: {
+			double n = fb(x * f + 17.3, z * f - 8.1, 3, 401);
+			double cap = K[K_MESA_CAP], butte = K[K_MESA_BUTTE];
+			return a * (ss(cap - 0.09, cap - 0.01, n) * 0.12 + ss(cap - 0.01, cap + 0.015, n) * 0.53 + ss(butte, butte + 0.02, n) * 0.35);
+		}
+		case LF_CANYON: {
+			double r = std::fabs(fb(x * f - 3.3, z * f + 5.9, 3, 419) * 2.0 - 1.0);
+			double fl = K[K_CANYON_FLOOR];
+			double deep = ss(0.25, 0.6, vnoise(x * f * 0.5 + 2.1, z * f * 0.5 - 7.7, seed + 421));
+			return -a * (1.0 - ss(fl, fl + K[K_CANYON_WALL], r)) * deep;
+		}
+		case LF_DUNE: {
+			double u = (x * K[K_WIND_X] + z * K[K_WIND_Z]) * f + (fb(x * 0.0041 + 3.0, z * 0.0041 - 6.0, 2, 433) - 0.5) * 3.0;
+			double fr = u - std::floor(u);
+			double sl = K[K_DUNE_SLIP];
+			double p = 0.0;
+			if (fr < sl) p = ss(0.0, sl, fr);
+			else p = 1.0 - ss(sl, 1.0, fr);
+			double m = 0.35 + 0.65 * vnoise(x * 0.013 - 4.4, z * 0.013 + 1.7, seed + 437);
+			return a * m * p;
+		}
+		case LF_CRAG: {
+			double r1 = 1.0 - std::fabs(fb(x * f + 5.5, z * f - 2.2, 4, 443) * 2.0 - 1.0);
+			double r2 = 1.0 - std::fabs(fb(x * f * 2.3 - 1.1, z * f * 2.3 + 4.4, 3, 449) * 2.0 - 1.0);
+			return a * (r1 * r1 * r1 * 0.8 + r2 * r2 * r2 * r1 * 0.35);
+		}
+		case LF_TOR: {
+			double n = vnoise(x * f + 9.9, z * f - 3.1, seed + 451);
+			double th = K[K_TOR];
+			double n2 = vnoise(x * f * 3.1 - 2.0, z * f * 3.1 + 8.0, seed + 453);
+			// Joints: the stack's outline breaks into blocks and clefts; a clean contour stood like a tiered cake.
+			double n3 = vnoise(x * f * 6.7 + 4.0, z * f * 6.7 - 6.0, seed + 455);
+			double m = n + (n2 - 0.5) * 0.13 + (n3 - 0.5) * 0.08;
+			return a * (ss(th, th + 0.05, m) * (0.55 + 0.45 * n2) + ss(th + 0.09, th + 0.12, m + (n3 - 0.5) * 0.06) * (0.3 + 0.4 * n3));
+		}
+		case LF_HOLLOW: {
+			double n = vnoise(x * f - 6.6, z * f + 2.4, seed + 457);
+			return -a * ss(0.55, 0.85, n);
+		}
+		case LF_HUMMOCK: {
+			double n = vnoise(x * f + 1.3, z * f + 7.1, seed + 461);
+			return a * ss(0.35, 0.75, n);
+		}
+		case LF_CONE: {
+			double gx = x * f, gz = z * f;
+			double ci = std::floor(gx), cj = std::floor(gz);
+			int64_t ii = (int64_t)ci, jj = (int64_t)cj;
+			if (hash2(ii, jj, seed + 467) >= K[K_CONE_CHANCE]) return 0.0;
+			double dx = gx - (ci + 0.5 + (hash2(ii, jj, seed + 469) - 0.5) * 0.24);
+			double dz = gz - (cj + 0.5 + (hash2(ii, jj, seed + 471) - 0.5) * 0.24);
+			double rr = 0.26 + 0.1 * hash2(ii, jj, seed + 473);
+			double cq = std::sqrt(dx * dx + dz * dz) / rr;
+			if (cq >= 1.0) return 0.0;
+			double cr = K[K_CRATER];
+			double hg = a * (0.6 + 0.4 * hash2(ii, jj, seed + 479));
+			if (cq < cr) {
+				double u2 = cq / cr;
+				return hg - hg * K[K_CRATER_DEPTH] * (1.0 - u2 * u2);
+			}
+			return hg * ss(0.0, 1.0, (1.0 - cq) / (1.0 - cr));
+		}
+		case LF_LAVA: {
+			double v = vnoise(x * f + 4.2, z * f - 9.3, seed + 481);
+			double w2 = vnoise(x * f * 2.3 - 7.0, z * f * 2.3 + 1.0, seed + 483);
+			return a * (ss(0.35, 0.65, v) * 0.6 + ss(0.4, 0.6, w2) * 0.4);
+		}
+		case LF_CLIFF: {
+			double n = fb(x * f - 8.8, z * f + 3.3, 2, 487);
+			return a * ss(0.48, 0.52, n);
+		}
+		default:
+			return 0.0;
+	}
+}
+
+void RegionDesignKernel::pool_centre(double cx, double cz, double out[5]) const {
+	out[0] = 0.0;
+	out[1] = 0.0;
+	out[2] = 0.0;
+	out[3] = 0.0;
+	out[4] = 0.0;
+	const double *K = lfk.ptr();
+	Out o = {};
+	river(cx, cz, o);
+	if (o.edge < K[K_RIV1]) return;
+	road(cx, cz, o);
+	if (o.road < K[K_ROAD1]) return;
+	const double *PD = pads.ptr();
+	for (int p = 0; p < (int)pads.size(); p += 4) {
+		double qx = cx - PD[p], qz = cz - PD[p + 1];
+		double rr = PD[p + 2] + 26.0;
+		if (qx * qx + qz * qz < rr * rr) return;
+	}
+	if (rise(cx, cz) > 1.0) return; // no pools on the mountains' shoulders
+	country(cx, cz, o);
+	double meso = fb(cx * 0.0071 + 41.0, cz * 0.0071 - 23.0, 3, 211) - 0.5;
+	double med = fb(cx * 0.019 + 7.4, cz * 0.019 - 5.2, 3, 229) - 0.5;
+	double fine = fb(cx * 0.048 - 1.8, cz * 0.048 + 9.1, 2, 253) - 0.5;
+	out[0] = o.pa;
+	out[1] = o.ps;
+	out[2] = elev(cx, cz) + o.rough * (meso * 6.0 + med * 2.4) + fine * 0.35;
+	if (floor_.size() > 0) out[2] = maxd(out[2], lattice(floor_.ptr(), en, eorg, ecell, cx, cz));
+	out[3] = o.ma;
+	out[4] = o.ms;
+}
+
+double RegionDesignKernel::basins(double x, double z, double h, Out &o) const {
+	const double *L = lakes.ptr();
+	const double *K = lfk.ptr();
+	for (int l = 0; l + LAKE_N <= (int)lakes.size(); l += LAKE_N) {
+		double dx = x - L[l], dz = z - L[l + 1];
+		double rad = L[l + 2];
+		double d2 = dx * dx + dz * dz;
+		double ro = rad * 1.3;
+		double rs = ro + 8.0;
+		if (d2 >= rs * rs) continue;
+		double r = std::sqrt(d2);
+		if (r >= ro) {
+			double sk = L[l + 3] + 0.3 - (r - ro) * 0.5;
+			if (h < sk) h = sk;
+		} else {
+			double re = rad * (0.8 + 0.4 * vnoise(x * 0.031 + 3.3, z * 0.031 - 1.1, seed + 491));
+			double lv = L[l + 3];
+			if (r < re) {
+				double bot = lv - L[l + 4] * (1.0 - ss(0.45, 1.0, r / re));
+				if (h > bot) h = bot;
+			} else if (h < lv + 0.3) {
+				h = lv + 0.3;
+			}
+			o.water = lv;
+			if (r - re < o.edge) o.edge = r - re;
+		}
+	}
+	bool in_mire = false;
+	if (K[K_MIRE_MAX] > 0.0) {
+		double mc = K[K_MIRE_CELL];
+		double mi = std::floor(x / mc), mj = std::floor(z / mc);
+		int64_t mii = (int64_t)mi, mjj = (int64_t)mj;
+		double mg = hash2(mii, mjj, seed + 511);
+		if (mg < K[K_MIRE_MAX]) {
+			double mx = (mi + 0.3 + 0.4 * hash2(mii, mjj, seed + 513)) * mc;
+			double mz = (mj + 0.3 + 0.4 * hash2(mii, mjj, seed + 515)) * mc;
+			double qx = x - mx, qz = z - mz;
+			double mlim = mc * 0.3;
+			double md2 = qx * qx + qz * qz;
+			double mbx = maxd(std::fabs(mx) - HALF_B, 0.0), mbz = maxd(std::fabs(mz) - HALF_B, 0.0);
+			if (md2 < mlim * mlim && std::fabs(mx) <= half - 160.0 && std::fabs(mz) <= half - 160.0 && mbx * mbx + mbz * mbz >= BLEND_MAX_M * BLEND_MAX_M) {
+				double mcen[5];
+				pool_centre(mx, mz, mcen);
+				if (mcen[3] > mg) {
+					double mrim = K[K_POOL_RIM];
+					double mrad = mcen[4] / mcen[3];
+					if (mrad * 1.25 > mlim - mrim * 2.0) mrad = (mlim - mrim * 2.0) / 1.25;
+					double mro = mrad * 1.25;
+					double mre = mrad * (0.75 + 0.5 * vnoise(x * 0.045 + 7.7, z * 0.045 - 3.9, seed + 517));
+					double mlv = std::floor(mcen[2] * 4.0) * 0.25;
+					double mr = std::sqrt(md2);
+					if (mr < mro + mrim * 2.0) in_mire = true;
+					if (mr < mre) {
+						double isl = vnoise(x * 0.11 + 5.1, z * 0.11 - 2.3, seed + 519) * 0.7 + vnoise(x * 0.31 - 1.4, z * 0.31 + 6.6, seed + 521) * 0.3;
+						double th = K[K_MIRE_ISLE];
+						if (isl > th) {
+							h = mlv + 0.1 + (isl - th) * 3.0;
+						} else {
+							double mbot = mlv - K[K_MIRE_DEPTH] * (1.0 - ss(0.7, 1.0, mr / mre));
+							if (h > mbot) h = mbot;
+						}
+						o.water = mlv;
+						if (mr - mre < o.edge) o.edge = mr - mre;
+					} else if (mr < mro + mrim) {
+						if (h < mlv + 0.25) h = mlv + 0.25;
+						o.water = mlv;
+						if (mr - mre < o.edge) o.edge = mr - mre;
+					} else if (mr < mro + mrim * 2.0) {
+						double msk = mlv + 0.25 - (mr - mro - mrim) * 0.5;
+						if (h < msk) h = msk;
+					}
+				}
+			}
+		}
+	}
+	if (K[K_POOL_MAX] <= 0.0 || in_mire) return h;
+	double pc = K[K_POOL_CELL];
+	double ci = std::floor(x / pc), cj = std::floor(z / pc);
+	int64_t ii = (int64_t)ci, jj = (int64_t)cj;
+	double gate = hash2(ii, jj, seed + 495);
+	if (gate >= K[K_POOL_MAX]) return h;
+	double cx = (ci + 0.3 + 0.4 * hash2(ii, jj, seed + 497)) * pc;
+	double cz = (cj + 0.3 + 0.4 * hash2(ii, jj, seed + 499)) * pc;
+	double px = x - cx, pz = z - cz;
+	double lim = pc * 0.3;
+	double pd2 = px * px + pz * pz;
+	if (pd2 >= lim * lim) return h;
+	if (std::fabs(cx) > half - 160.0 || std::fabs(cz) > half - 160.0) return h;
+	double cbx = maxd(std::fabs(cx) - HALF_B, 0.0), cbz = maxd(std::fabs(cz) - HALF_B, 0.0);
+	if (cbx * cbx + cbz * cbz < BLEND_MAX_M * BLEND_MAX_M) return h;
+	double c[5];
+	pool_centre(cx, cz, c);
+	if (c[0] * (0.3 + 1.4 * vnoise(cx * 0.011 + 1.7, cz * 0.011 - 4.2, seed + 501)) <= gate) return h;
+	double rim = K[K_POOL_RIM];
+	double rad2 = c[1] / c[0] * (0.55 + 0.7 * hash2(ii, jj, seed + 503));
+	if (rad2 * 1.25 > lim - rim * 2.0) rad2 = (lim - rim * 2.0) / 1.25;
+	double ro2 = rad2 * 1.25;
+	double re2 = rad2 * (0.75 + 0.5 * vnoise(x * 0.23 + 2.2, z * 0.23 - 6.1, seed + 505));
+	double lv2 = std::floor(c[2] * 4.0) * 0.25;
+	double r2 = std::sqrt(pd2);
+	if (r2 < re2) {
+		double bot2 = lv2 - K[K_POOL_DEPTH] * (1.0 - ss(0.3, 1.0, r2 / re2));
+		if (h > bot2) h = bot2;
+	} else if (r2 < ro2 + rim) {
+		if (h < lv2 + 0.25) h = lv2 + 0.25;
+	} else if (r2 < ro2 + rim * 2.0) {
+		double sk2 = lv2 + 0.25 - (r2 - ro2 - rim) * 0.5;
+		if (h < sk2) h = sk2;
+		return h;
+	} else {
+		return h;
+	}
+	o.water = lv2;
+	if (r2 - re2 < o.edge) o.edge = r2 - re2;
+	return h;
 }
 
 double RegionDesignKernel::height(double x, double z, Out &o) const {
@@ -251,25 +574,71 @@ double RegionDesignKernel::height(double x, double z, Out &o) const {
 	h += det * (1.0 - pad);
 	double rs_ = rise(x, z);
 	o.rise = rs_;
+	const double *K = lfk.ptr();
+	const bool lf_on = K[K_LF_ON] > 0.0;
+	double road_fade = 1.0;
+	if (lf_on) {
+		road(x, z, o);
+		road_fade = ss(K[K_ROAD0], K[K_ROAD1], o.road);
+		double lf_fade = road_fade * ss(K[K_RIV0], K[K_RIV1], edge) * (1.0 - pad) * t * (1.0 - (1.0 - K[K_RISE_KEEP]) * ss(K[K_RISE0], K[K_RISE1], rs_));
+		if (o.ca > 0.0) {
+			double cl = K[K_MESA_LEDGE];
+			double crel = h / cl;
+			double ck = std::floor(crel);
+			double cth = (ck + ss(0.86, 1.0, crel - ck)) * cl;
+			h = h + (cth - h) * (o.ca * lf_fade);
+		}
+		h += o.lf * lf_fade;
+		if (o.ba > 0.0) {
+			double bst = o.bs / o.ba;
+			double bw = o.ba * lf_fade;
+			double brel = h / bst;
+			double bk = std::floor(brel);
+			double bth = (bk + ss(0.7, 1.0, brel - bk)) * bst;
+			h = h + (bth - h) * bw;
+		}
+	}
 	h += rs_;
+	double fl = -200.0;
+	if (floor_.size() > 0) {
+		fl = lattice(floor_.ptr(), en, eorg, ecell, x, z);
+		if (h < fl) h += (fl - h) * (1.0 - pad); // a hamlet's pad wins (RegionDesign._height)
+	}
 	o.water = NO_WATER;
 	if (edge < RIVER_REACH_M) {
 		double s = o.s;
+		if (lf_on && o.ta > 0.0) {
+			double st = o.ts / o.ta;
+			double tw = o.ta * ss(6.0, 12.0, edge) * (1.0 - ss(30.0, RIVER_REACH_M, edge)) * road_fade * (1.0 - pad) * t;
+			double rel = (h - s) / st;
+			double kq = std::floor(rel);
+			double th = s + (kq + ss(0.62, 1.0, rel - kq)) * st;
+			h = h + (th - h) * tw;
+		}
 		double keep = s + 0.7 - maxd(edge - 10.0, 0.0) * 0.2;
 		if (h < keep) h = keep;
+		// Banks that lie back here and stand up there, and a waterline that wanders (RegionDesign._height).
+		double lie = 3.0 + 10.0 * ss(0.3, 0.7, vnoise(x * 0.021 + 2.7, z * 0.021 - 8.3, seed + 571));
+		if (edge < lie && h > s + 0.7) h = s + 0.7 + (h - s - 0.7) * ss(-1.0, lie, edge);
+		double bar = maxd(vnoise(x * 0.085 - 3.1, z * 0.085 + 6.4, seed + 573) - 0.42, 0.0) * 4.5;
 		if (edge < 12.0) {
-			double lv = level(s);
+			double lv = level_f(s);
 			o.water = lv;
 			if (edge < BANK_M) {
 				double bed = lv - depth;
-				h = bed + (h - bed) * ss(-o.hw * 0.5, BANK_M, edge);
+				h = bed + (h - bed) * ss(-o.hw * 0.5 - bar, BANK_M - bar, edge);
 			}
 		}
 	}
+	if (lf_on) h = basins(x, z, h, o);
 	if (t < 1.0) {
 		double tr = t;
 		if (edge < 18.0) tr = t + (ss(0.0, 14.0, bd) - t) * (1.0 - ss(BANK_M, 18.0, edge));
 		h = bh + (h - bh) * tr;
+		if (edge >= BANK_M) {
+			double fs = bh + (fl - bh) * t;
+			if (h < fs) h = fs;
+		}
 	}
 	if (pad > 0.0) h = h + (pad_y - h) * pad;
 	return h;
@@ -277,25 +646,31 @@ double RegionDesignKernel::height(double x, double z, Out &o) const {
 
 double RegionDesignKernel::node(double x, double z, Out &o) const {
 	double h = height(x, z, o);
-	road(x, z, o);
+	if (!(lfk.ptr()[K_LF_ON] > 0.0)) road(x, z, o);   // (with landforms on, height() has read the road)
 	double f = o.forest;
 	double patch = fb(x * 0.0085 - 3.0, z * 0.0085 + 17.0, 3, 307);
 	double w = clampd(f + (patch - 0.5) * 1.6 * (4.0 * f * (1.0 - f) + 0.15), 0.0, 1.0);
 	double bare = ss(50.0, 170.0, o.rise);
 	w = w * (1.0 - bare) * (1.0 - o.pad);
 	double rock = clampd(o.rock + bare * 0.5, 0.0, 1.0);
-	double t = o.t;
-	if (t < 1.0) {
-		double dw = ss(58.0, 108.0, x) * ss(74.0, 122.0, z);
-		double n = ss(-85.0, -140.0, z) * 0.85;
-		double ww = ss(-115.0, -165.0, x) * 0.8;
-		double m = dw > n ? dw : n;
-		double bf = m > ww ? m : ww;
-		w = bf + (w - bf) * t;
-		rock *= t;
-		o.dry = o.dry * t;
-		o.moss = o.moss * t;
+	double bdx = maxd(std::fabs(x) - HALF_B, 0.0), bdz = maxd(std::fabs(z) - HALF_B, 0.0);
+	double bd = std::sqrt(bdx * bdx + bdz * bdz);
+	double tc = 1.0;
+	if (bd < COVER_FAR_M) {
+		tc = ss(0.0, COVER_NEAR_M + (COVER_FAR_M - COVER_NEAR_M) * ss(0.3, 0.7, fb(x * 0.011 + 31.0, z * 0.011 - 47.0, 2, 461)), bd);
+		if (tc < 1.0) {
+			double dw = ss(58.0, 108.0, x) * ss(74.0, 122.0, z);
+			double n = ss(-85.0, -140.0, z) * 0.85;
+			double ww = ss(-115.0, -165.0, x) * 0.8;
+			double m = dw > n ? dw : n;
+			double bf = m > ww ? m : ww;
+			w = bf + (w - bf) * tc;
+			rock *= tc;
+			o.dry = o.dry * tc;
+			o.moss = o.moss * tc;
+		}
 	}
+	o.cover = tc;
 	o.forest = w;
 	o.rock = rock;
 	return h;
@@ -312,6 +687,17 @@ PackedFloat64Array RegionDesignKernel::heights(const PackedFloat64Array &xs, con
 	return out;
 }
 
+// The height and what RegionDesign._setup_roads reads beside it: [h, river edge, river surface, pad weight].
+PackedFloat64Array RegionDesignKernel::height_values(double x, double z) const {
+	Out o = {};
+	double h = height(x, z, o);
+	PackedFloat64Array out;
+	out.resize(4);
+	double *p = out.ptrw();
+	p[0] = h; p[1] = o.edge; p[2] = o.s; p[3] = o.pad;
+	return out;
+}
+
 double RegionDesignKernel::height_at(double x, double z) const {
 	Out tmp;
 	return height(x, z, tmp);
@@ -321,10 +707,11 @@ PackedFloat64Array RegionDesignKernel::node_values(double x, double z) const {
 	Out o = {};
 	double h = node(x, z, o);
 	PackedFloat64Array out;
-	out.resize(22);
+	out.resize(33);
 	double *p = out.ptrw();
-	const double v[22] = { h, o.edge, o.hw, o.s, o.water, o.forest, o.dry, o.rock, o.moss, o.rough, o.rise, o.pad, o.t, o.road, o.bed, o.kind, o.rhw, o.dir, o.oak, o.birch, o.pine, o.spruce };
-	for (int k = 0; k < 22; k++) p[k] = v[k];
+	const double v[33] = { h, o.edge, o.hw, o.s, o.water, o.forest, o.dry, o.rock, o.moss, o.rough, o.rise, o.pad, o.t, o.road, o.bed, o.kind, o.rhw, o.dir, o.oak, o.birch, o.pine, o.spruce,
+		o.lf, o.pa, o.ps, o.ta, o.ts, o.ba, o.bs, o.ma, o.ms, o.cover, o.ca };
+	for (int k = 0; k < 33; k++) p[k] = v[k];
 	return out;
 }
 
@@ -333,4 +720,5 @@ void RegionDesignKernel::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("heights", "xs", "zs"), &RegionDesignKernel::heights);
 	ClassDB::bind_method(D_METHOD("node_values", "x", "z"), &RegionDesignKernel::node_values);
 	ClassDB::bind_method(D_METHOD("height_at", "x", "z"), &RegionDesignKernel::height_at);
+	ClassDB::bind_method(D_METHOD("height_values", "x", "z"), &RegionDesignKernel::height_values);
 }

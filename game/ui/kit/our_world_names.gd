@@ -9,14 +9,14 @@ extends Translation
 const PlayerWordsT := preload("res://ui/kit/player_words.gd")
 const TownNameT := preload("res://scenes/valley/town_name.gd")
 
-static var _held: Translation = null
+static var _held: Translation = null      # op_lint: static ok, the main thread's: a worker's ensure() is another script's
 static var _quick: RegEx = null
 
 
 static func ensure() -> void:
-	if _held != null and _held.locale == TranslationServer.get_locale():
+	if is_instance_valid(_held) and _held.locale == TranslationServer.get_locale():
 		return
-	if _held != null:
+	if is_instance_valid(_held):
 		TranslationServer.remove_translation(_held)
 	_held = new()
 	_held.locale = TranslationServer.get_locale()

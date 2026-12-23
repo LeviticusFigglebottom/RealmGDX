@@ -1049,4 +1049,4 @@ static func _clear_children_immediate(parent: Node) -> void:
 	while parent.get_child_count() > 0:
 		var ch := parent.get_child(parent.get_child_count() - 1)
 		parent.remove_child(ch)
-		ch.free()
+		ch.queue_free()          # not free(): a filter's button is still sending `pressed` while its row is built again

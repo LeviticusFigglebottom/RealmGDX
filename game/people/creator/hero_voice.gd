@@ -6,7 +6,9 @@ extends Node
 ## when downed), greets whoever this slot starts talking to (the inn's own dialogue through the body's commands, a
 ## scene's ResidentTalk for this slot), and speaks lines the scene hands it (the hamlet's shiver barks). Each bark is ProceduralFoley.synthesize_bark from the voice's notes, played from the body
 ## (AudioStreamPlayer3D on the Voice bus); its words go to the scene's SoundBank caption path when one is given.
-## Deterministic: the seed is the appearance seed, the slot and a per-node bark count (no RNG).
+## Deterministic: the seed is the appearance seed, the slot, the kind and how often it was said (no RNG).
+## A bark takes 20 to 35 ms to make, and a hurt or a heavy swing asks for one in the middle of a fight, so the next of
+## every kind is made ahead on a worker (_make); one that is not ready yet sounds as soon as it is, no frame waits for it.
 
 const HURT_COOLDOWN := 0.9
 const EFFORT_COOLDOWN := 0.45
@@ -29,7 +31,9 @@ var character_name := ""
 var sound_bank: SoundBank
 var spoken: Array = []           # every bark: {kind, text, notes, cadence, seed}
 var _player: AudioStreamPlayer3D
-var _count := 0
+var _counts: Dictionary[StringName, int] = {}          # how often each kind was said
+var _ahead: Dictionary[StringName, Dictionary] = {}    # the next bark of each kind, made or being made (_make)
+var _due: Dictionary = {}         # said, and not ready yet: it sounds when it is
 var _cool := 0.0
 var _effort_cool := 0.0
 var _greet_cool := 0.0
@@ -70,6 +74,16 @@ func _ready() -> void:
 		actor.executed.connect(_on_executed)
 		if actor.fsm != null:
 			actor.fsm.swing_started.connect(_on_swing_started)
+	for kind: StringName in LINES:
+		_ahead[kind] = _make(kind, "", 0)
+
+
+func _exit_tree() -> void:
+	for job: Dictionary in _ahead.values() + [_due]:
+		if not job.is_empty():
+			WorkerThreadPool.wait_for_task_completion(int(job.task))
+	_ahead.clear()
+	_due = {}
 
 
 func _on_swing_started(_dir: StringName, heavy: bool) -> void:
@@ -113,6 +127,9 @@ func _process(dt: float) -> void:
 	_cool = maxf(0.0, _cool - dt)
 	_effort_cool = maxf(0.0, _effort_cool - dt)
 	_greet_cool = maxf(0.0, _greet_cool - dt)
+	if not _due.is_empty() and WorkerThreadPool.is_task_completed(int(_due.task)):
+		_sound(_due)
+		_due = {}
 	_watch_talk(dt)
 
 
@@ -158,23 +175,50 @@ func _find_bank() -> SoundBank:
 	return null
 
 
-## Speaks a bark in the character's voice. `text` empty: the kind's own line. Returns the bark row.
-func speak(kind: StringName, text := "") -> Dictionary:
+## The `n`-th bark of `kind` on its way: {kind, line, notes, cadence, seed, task, out: [AudioStreamWAV]}.
+func _make(kind: StringName, text: String, n: int) -> Dictionary:
 	var lines: Array = LINES.get(kind, [])
-	var line := text if text != "" else (String(lines[_count % lines.size()]) if not lines.is_empty() else "")
+	var line := text if text != "" else (String(lines[n % lines.size()]) if not lines.is_empty() else "")
 	var syl := clampi(line.split(" ", false).size() + (1 if kind == &"hurt" else 2), 1, 6)
 	var vn := HeroLook.voice_notes(appearance, syl)
-	var bark_seed := RealmRng.hash_string("hero_voice:%d:%d:%d:%s" % [int(appearance.get("seed", 0)), slot, _count, kind])
-	_count += 1
-	var wav := ProceduralFoley.synthesize_bark(vn.notes, float(vn.cadence), bark_seed)
+	var notes: Array = vn.notes
+	var cadence := float(vn.cadence)
+	var bark_seed := RealmRng.hash_string("hero_voice:%d:%d:%d:%s" % [int(appearance.get("seed", 0)), slot, n, kind])
+	var out: Array = [null]
+	var task := WorkerThreadPool.add_task(func() -> void: out[0] = ProceduralFoley.synthesize_bark(notes, cadence, bark_seed), true, "HeroVoice")
+	return {kind = kind, line = line, notes = notes, cadence = cadence, seed = bark_seed, task = task, out = out}
+
+
+func _sound(job: Dictionary) -> void:
+	WorkerThreadPool.wait_for_task_completion(int(job.task))        # (it is done: this gives the task back)
 	if _player != null and _player.is_inside_tree():
-		_player.stream = wav
+		_player.stream = (job.out as Array)[0]
 		_player.play()
+
+
+## Speaks a bark in the character's voice. `text` empty: the kind's own line. Returns the bark row.
+func speak(kind: StringName, text := "") -> Dictionary:
+	var n: int = _counts.get(kind, 0)
+	_counts[kind] = n + 1
+	var job: Dictionary = {}
+	if text == "" and _ahead.has(kind):
+		job = _ahead[kind]
+		_ahead[kind] = _make(kind, "", n + 1)
+	else:
+		job = _make(kind, text, n)
+	if not _due.is_empty():
+		WorkerThreadPool.wait_for_task_completion(int(_due.task))   # (cut short by this one before it sounded)
+		_due = {}
+	if WorkerThreadPool.is_task_completed(int(job.task)):
+		_sound(job)
+	else:
+		_due = job
+	var line := String(job.line)
 	if (sound_bank == null or not is_instance_valid(sound_bank)) and actor != null:
 		sound_bank = _find_bank()
 	if sound_bank != null and is_instance_valid(sound_bank) and line != "" and not kind in NO_CAPTION:
 		sound_bank.emit_bark_caption(slot, StringName("bark_player_%s" % kind), line, character_name, SoundBank.BUS_VOICE)
-	var row := {"kind": kind, "text": line, "notes": vn.notes, "cadence": float(vn.cadence), "seed": bark_seed,
-		"stream_len": wav.get_length() if wav != null else 0.0}
+	var row := {"kind": kind, "text": line, "notes": job.notes, "cadence": float(job.cadence), "seed": int(job.seed),
+		"stream_len": ProceduralFoley.bark_seconds((job.notes as Array).size(), float(job.cadence))}
 	spoken.append(row)
 	return row

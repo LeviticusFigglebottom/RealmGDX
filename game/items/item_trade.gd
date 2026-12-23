@@ -52,6 +52,11 @@ func index() -> float:
 	return 1.0
 
 
+## A relic is worth its silver and its name: what cloth fetches this week does not move it.
+func _index_for(it: ItemModel) -> float:
+	return 1.0 if GearCatalog.kind(it) == &"curio" else index()
+
+
 func _record() -> Dictionary:
 	var shops: Dictionary = session.journey.get("shops", {}) if session.journey.get("shops") is Dictionary else {}
 	session.journey["shops"] = shops
@@ -94,11 +99,11 @@ func ledger() -> ItemLedger:
 
 
 func ask(it: ItemModel) -> int:
-	return maxi(1, ceili(float(GearCatalog.price_cp(it)) * SHOP_ASKS * index()))
+	return maxi(1, ceili(float(GearCatalog.price_cp(it)) * SHOP_ASKS * _index_for(it)))
 
 
 func pays(it: ItemModel) -> int:
-	return maxi(1, floori(float(GearCatalog.price_cp(it)) * SHOP_PAYS * index()))
+	return maxi(1, floori(float(GearCatalog.price_cp(it)) * SHOP_PAYS * _index_for(it)))
 
 
 ## "" when this keeper would take it, else why not, in his words.
@@ -110,7 +115,7 @@ func refuses(it: ItemModel) -> String:
 	var k := GearCatalog.kind(it)
 	if keeper == "smith" and not k in [&"weapon", &"shield", &"armour"]:
 		return "I deal in iron. Try the market."
-	if k == &"curio":
+	if k == &"curio" and GearCatalog.thing_row(it.base_id).is_empty():
 		return "I would not know what to give you for it."
 	return ""
 

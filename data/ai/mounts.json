@@ -51,7 +51,8 @@
       "stable": "I'll rub her down and see she's fed. She'll be here when you want her.",
       "saddle": "Saddled and waiting. Off you go.",
       "asleep": "From the loft, thick with sleep: \"We're shut, whoever you are. Bramble's asleep, and so was I. Come back at first light; I open at half past five.\"",
-      "shut_hint": "Maud is asleep in the loft. She opens at half past five."
+      "shut_hint": "Maud is asleep in the loft. She opens at half past five.",
+      "war_saddle_hint": "A war saddle ({price} copper) lets you fight from her back. Bridles and barding too"
     },
     "talk": {
       "doc": "lane mount-b: Maud through the WS3 valley talk (ValleyTalk + DialogueService). greet: her first line by what her schedule has her doing; topics: her own, each line taken in turn as the player asks again; earn: how a stranger earns Bramble (the orientation quest's step) by where that stands.",
@@ -74,6 +75,10 @@
           "My father built it, my husband roofed it, and I've kept it standing since the fever took him. Three winters now.",
           "My girl's apprenticed to the farrier over in Hollin. She'll come back to it, or she won't. The horses don't mind which.",
           "Harrows have kept horses on this road since it was a track. We'll be keeping them when it's a track again."]},
+        {"id": "tack", "label": "Can I fight from her back?", "lines": [
+          "Not in a riding saddle. Swing at a man from that and you'll be the one on the ground. The war saddle has a high cantle to brace on. Sixty copper, at the rail.",
+          "With a spear and a clear run, let her gallop. It comes down by itself when she has the speed. Ride past him close, not over him.",
+          "A shield on your arm, if you own one. A heavy blow can still throw you, war saddle or no."]},
         {"id": "earn", "label": "How might a stranger earn her?", "lines": []},
         {"id": "heard", "label": "Heard anything worth knowing?", "lines": [
           "Folk ride in, folk talk. Most of it's weather, but not all.",
@@ -96,7 +101,8 @@
   "prompts": {
     "mount": "Mount Bramble",
     "dismount": "Dismount",
-    "fight": "You cannot fight from the saddle. Dismount first.",
+    "fight": "You cannot fight from a riding saddle. Dismount, or buy a war saddle at Harrow's Stable.",
+    "on_foot": "Not from the saddle. Dismount first.",
     "no_room": "There is no room to dismount here.",
     "call": "You whistle for Bramble.",
     "call_far": "Bramble is too far away to hear you.",

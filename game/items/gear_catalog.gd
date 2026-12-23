@@ -16,12 +16,20 @@ const VALUE_CP := 110.0
 const TWO_RING_SLOTS: Array[String] = ["ring_0", "ring_1"]
 
 static var _doc := {}
+static var _doc_lock := Mutex.new()      # workers may ask first
 
 
 static func doc() -> Dictionary:
+	_doc_lock.lock()
+	var got := _doc_locked()
+	_doc_lock.unlock()
+	return got
+
+
+static func _doc_locked() -> Dictionary:
 	if _doc.is_empty():
 		var f := FileAccess.open(DATA, FileAccess.READ)
-		var v: Variant = JSON.parse_string(f.get_as_text()) if f != null else null
+		var v: Variant = JSON.parse_string(f.get_as_text()) if is_instance_valid(f) else null
 		if v is Dictionary:
 			_doc = v
 		else:
@@ -52,7 +60,7 @@ static func armour_row(base_id: String) -> Dictionary:
 
 ## &"weapon" | &"shield" | &"armour" | &"clothing" | &"food" | &"potion" | &"tool" | &"curio"
 static func kind(it: ItemModel) -> StringName:
-	if it == null:
+	if not is_instance_valid(it):
 		return &""
 	var b := it.base_id
 	if b.begins_with("wpn."):
@@ -85,7 +93,7 @@ static func archetype_of(it: ItemModel) -> String:
 
 
 static func is_focus(it: ItemModel) -> bool:
-	return it != null and it.base_id == "wpn.blunt.staff" and bool(it.craft_spec.get(FOCUS_KEY, false))
+	return is_instance_valid(it) and it.base_id == "wpn.blunt.staff" and bool(it.craft_spec.get(FOCUS_KEY, false))
 
 
 ## The finish the forge gave it, as the gear's own material tiers.
@@ -122,7 +130,7 @@ static func hands_of(it: ItemModel) -> int:
 
 ## What WeaponLoadoutController.set_slot_gear takes, for a weapon and the shield on the other arm (null for none).
 static func weapon_view(it: ItemModel, shield: ItemModel = null) -> Dictionary:
-	if it == null or kind(it) != &"weapon":
+	if not is_instance_valid(it) or kind(it) != &"weapon":
 		return {}
 	var arch := archetype_of(it)
 	var out := {
@@ -134,7 +142,7 @@ static func weapon_view(it: ItemModel, shield: ItemModel = null) -> Dictionary:
 		if it.base_id == "wpn.blunt.staff" and not is_focus(it):
 			m = "quarterstaff" if VoxelGear.has_item("quarterstaff") else "spell_staff"
 		out["model"] = m
-	if shield != null and hands_of(it) == 1:
+	if is_instance_valid(shield) and hands_of(it) == 1:
 		out["shield_id"] = shield.base_id
 		out["shield_kind"] = WeaponMeshFactory.map_shield_id_to_kind(shield.base_id)
 	return out
@@ -209,7 +217,7 @@ static func use_of(it: ItemModel) -> String:
 # ------------------------------------------------------------------------------------------ words, worth, weight
 
 static func title(it: ItemModel) -> String:
-	if it == null:
+	if not is_instance_valid(it):
 		return ""
 	var n := it.display_name.strip_edges()
 	return n.substr(0, 1).to_upper() + n.substr(1) if n != "" else "Something"
@@ -232,7 +240,7 @@ static func price_cp(it: ItemModel) -> int:
 		&"clothing":
 			base = float(wear_row(it.base_id).get("price_cp", 10))
 		&"curio":
-			base = maxf(40.0, float(it.craft_profile.get("value", 0.0)) * VALUE_CP)
+			base = float(thing_row(it.base_id).get("price_cp", maxf(40.0, float(it.craft_profile.get("value", 0.0)) * VALUE_CP)))
 		_:
 			base = float(thing_row(it.base_id).get("price_cp", 4))
 	var st := String(it.condition.get("state", "sound"))

@@ -6,7 +6,9 @@ extends RefCounted
 ## voxels, never single columns (the ground_confetti gate).
 
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
+const Fine := preload("res://world/nature/fine_flora.gd")
 const S := 1.0 / 16.0
+const RegionFloraT := preload("res://world/region/region_flora.gd")
 
 ## name -> {kind, down, canonical, size, seed}
 const SPECS := {
@@ -40,6 +42,23 @@ const FAR_SUFFIX := "@far"      # trees also get a 1/4 m mesh for regions far fr
 const TREE_SCALE := 1.36
 const SOLID: Array[String] = ["oak_a", "oak_b", "birch_a", "pine_a", "pine_b", "thicket", "rocks", "deadfall"]
 
+## Belorgard's shared variants as fine shaped meshes (world/nature/fine_flora.gd): form, palette groups, numbers.
+const FINE_SPECS := {
+	"oak_a": {"form": "oak", "tree": true, "seed": 5, "groups": {"bark": "bark", "leaf": "oakleaf"}, "p": {"habit": "oak", "dens": 10.0, "leaf_m": 0.36, "height": 122, "stout": 0.044}},  # theme-lint: ok (a tree's crown)
+	"oak_b": {"form": "oak", "tree": true, "seed": 23, "groups": {"bark": "bark", "leaf": "oakleaf"}, "p": {"habit": "oak", "dens": 10.0, "leaf_m": 0.36, "height": 134, "stout": 0.040, "spread": 0.88}},  # theme-lint: ok (a tree's crown)
+	"birch_a": {"form": "birch", "tree": true, "seed": 9, "groups": {"bark": "birch", "mark": "bark", "leaf": "birchleaf"}, "p": {"height": 92, "marks": 24}},
+	"pine_a": {"form": "pine", "tree": true, "seed": 3, "groups": {"bark": "pinebark", "needle": "pine"}, "p": {"height": 122, "width": 21, "tiers": 10, "droop": 1.4}},
+	"pine_b": {"form": "pine", "tree": true, "seed": 17, "groups": {"bark": "pinebark", "needle": "pine"}, "p": {"height": 98, "width": 24, "tiers": 8, "droop": 1.0}},
+	"thicket": {"form": "thicket", "seed": 31, "groups": {"leaf": "bush", "twig": "bark", "flower": "flower"}, "p": {"mounds": 4, "r": 9, "flat": 0.85, "bloom": 0.05}},
+	"rocks": {"form": "rocks", "seed": 37, "groups": {"stone": "stone", "cap": "moss", "fern": "fern"}, "p": {"stones": 4, "r": 10, "cap": 0.6, "ferns": 2}},
+	"deadfall": {"form": "deadfall", "seed": 41, "groups": {"bark": "bark", "wood": "plank", "fern": "fern", "cap": "capbrown"}, "p": {"length": 2.7, "girth": 0.24}},
+}
+
+
+static func fine_spec(v: String) -> Dictionary:
+	return FINE_SPECS.get(v, {})
+
+
 var arrays := {}        # name -> mesh arrays
 var voxels := {}        # name -> PackedInt32Array [dx, dy, dz, id, ...] from the pivot, for 1/16 m variants (gate dumps)
 var meshes := {}        # name -> ArrayMesh
@@ -59,12 +78,14 @@ var _grp := -1
 var _out: Array = []
 var _names: Array = []
 var _t0 := 0
+var _held_set: GDScript = null
 
 
 func start() -> void:
 	if _grp >= 0:
 		return
 	_t0 = Time.get_ticks_msec()
+	_held_set = _set_script()         # compiled here and held: its first asker was a worker, while the main thread may wait for him
 	pal = VoxelPalette.new()
 	var names: Array = SPECS.keys()
 	for tn in TREES:
@@ -78,6 +99,11 @@ func start() -> void:
 		names.size(), -1, true, "voxel flora bank")
 
 
+## BiomeFloraSet, which preloads this script and so cannot be preloaded by it.
+static func _set_script() -> GDScript:
+	return load("res://world/foliage/biome_flora_set.gd") as GDScript
+
+
 func finish(mat: Material) -> void:
 	if _grp < 0:
 		return
@@ -87,10 +113,13 @@ func finish(mat: Material) -> void:
 		var res: Array = _out[i]
 		arrays[_names[i]] = res[0]
 		if String(_names[i]) in SOLID:
-			boxes[_names[i]] = boxes_of(res[0], 5)
+			boxes[_names[i]] = Fine.boxes(res[0], String(_names[i]) in TREES) if res.size() > 2 else boxes_of(res[0], 5)
 		meshes[_names[i]] = Kit.to_mesh(res[0], mat)
 		if res.size() > 1:
 			voxels[_names[i]] = res[1]
+		if res.size() > 2:
+			arrays[String(_names[i]) + "@near"] = res[2]
+			meshes[String(_names[i]) + "@near"] = Kit.to_mesh(res[2], mat)
 	_out = []
 	_names = []
 	build_ms = Time.get_ticks_msec() - _t0
@@ -100,8 +129,214 @@ func ids(group: StringName) -> Array:
 	return pal.groups[group]
 
 
+# ---- the region's biome flora (docs/cloud/l/FLORA.md): built on demand for the pages, never for Belorgard alone.
+
+var region: RefCounted = null        # BiomeFloraSet, made by the first page that asks
+var _choosers := {}                  # RegionDesign instance id -> RegionFlora
+var _rmutex := Mutex.new()
+
+
+## Starts growing the biome flora `design`'s biomes name (pool helpers; any thread). RegionPager.start calls it.
+func start_region(design: RegionDesign, mat: Material, glow_mat: Material = null) -> void:
+	if OS.get_environment("REALM_BIOME_FLORA") == "0":
+		return
+	var ch: RegionFloraT = _chooser(design)
+	(region as Object).call(&"start", ch.names, mat, 4, glow_mat)
+
+
+## The page scatter's chooser for `design`, its variants built (waits for them; helps build them). Any thread.
+func region_flora(design: RegionDesign) -> RegionFloraT:
+	var ch: RegionFloraT = _chooser(design)
+	(region as Object).call(&"start", ch.names, null, 0)
+	(region as Object).call(&"ensure")
+	return ch
+
+
+## The same chooser without waiting for its meshes: Belorgard's scatter names kinds first and waits once (ensure_region).
+func home_flora(design: RegionDesign) -> RegionFloraT:
+	return _chooser(design)
+
+
+## Belorgard's chooser where no country stands round it: its own kinds alone, started here.
+func lone_home_flora(seed_v: int, flora_k: float, mat: Material, glow_mat: Material) -> RegionFloraT:
+	_rmutex.lock()
+	if not is_instance_valid(region):
+		region = _set_script().new()
+	_rmutex.unlock()
+	var ch: RegionFloraT = RegionFloraT.new(null, region.get(&"data"), seed_v)
+	ch.flora_k = flora_k
+	(region as Object).call(&"start", ch.names, mat, 4, glow_mat)
+	return ch
+
+
+func ensure_region() -> void:
+	(region as Object).call(&"ensure")
+
+
+func _chooser(design: RegionDesign) -> RegionFloraT:
+	_rmutex.lock()
+	if not is_instance_valid(region):
+		region = _set_script().new()
+	var key := design.get_instance_id()
+	if not _choosers.has(key):
+		_choosers[key] = RegionFloraT.new(design, region.get(&"data"))
+	var ch: RegionFloraT = _choosers[key]
+	_rmutex.unlock()
+	return ch
+
+
+func is_tree(v: String) -> bool:
+	return v in TREES or (is_instance_valid(region) and bool(region.call(&"is_tree", v)))
+
+
+## The species whose far mesh draws `v` beyond the near range on the pages: the data's `far_as` lets look-alikes
+## share one far MultiMesh a quad (fewer draw calls), else `v` itself.
+func far_key(v: String) -> String:
+	if not is_instance_valid(region):
+		return v
+	var fa: Variant = ((region.get(&"data") as Dictionary).get("far_as", {}) as Dictionary).get(v, v)
+	var k := String((fa as Array)[0]) if fa is Array else String(fa)
+	return k if meshes.has(k + FAR_SUFFIX) or (region.get(&"meshes") as Dictionary).has(k + FAR_SUFFIX) else v
+
+
+## How much larger or smaller than its own mesh the look-alike draws `v` (data `far_as`; the voxel meshes: as it is).
+func far_scale(v: String) -> float:
+	if not is_instance_valid(region) or not Fine.on() or far_key(v) == v:
+		return 1.0
+	var fa: Variant = ((region.get(&"data") as Dictionary).get("far_as", {}) as Dictionary).get(v, v)
+	return float((fa as Array)[1]) if fa is Array else 1.0
+
+
+## A kind's autumn (data `turns`): its colour, linear, and in .a when it comes; .a < 0 for one that keeps its leaves.
+func autumn_of(v: String) -> Color:
+	var e: Variant = ((_flora_data() as Dictionary).get("turns", {}) as Dictionary).get(v)
+	if not (e is Array):
+		return Color(0, 0, 0, -1)
+	var c := Color(String((e as Array)[0])).srgb_to_linear()
+	return Color(c.r, c.g, c.b, float((e as Array)[1]))
+
+
+var _own_data := {}
+
+
+## The flora data: the country's set's, or read once where there is no country.
+func _flora_data() -> Dictionary:
+	if region != null:
+		return region.get(&"data")
+	if _own_data.is_empty():
+		var raw: Variant = ThemeData.load_json("lands/biome_flora.json")
+		_own_data = raw if raw is Dictionary else {"turns": {}}
+	return _own_data
+
+
+## Whose near mesh throws the shade of `v`, and at what size: its look-alike's (data `far_as`, `shade_as`), so twenty
+## species near a player are a handful of draws in each of the sun's cascades. [] for soft growth nobody can bump into.
+func shade_of(v: String) -> Array:
+	if not is_tree(v) and boxes_for(v).is_empty():
+		return []
+	if region != null:
+		var d: Dictionary = region.get(&"data")
+		var to := [v, 1.0]
+		for table: String in ["far_as", "shade_as"]:           # a young ash is a small ash, an ash throws a maple's shade
+			var e: Variant = (d.get(table, {}) as Dictionary).get(to[0])
+			if e is Array and mesh_of(String((e as Array)[0])) != null:
+				to = [String(e[0]), float(to[1]) * float(e[1])]
+		return to
+	return [v, 1.0]
+
+
+## Whose far mesh draws the far trees of `v` (a far_key), at what size, and how its colour differs from that mesh's own:
+## [kind, size, tint] (data `far_shape`; a far tree is an outline and a colour, so a dozen outlines serve the country).
+func far_shape_of(v: String) -> Array:
+	if region != null and Fine.on():
+		var e: Variant = ((region.get(&"data") as Dictionary).get("far_shape", {}) as Dictionary).get(v)
+		if e is Array and far_mesh_of(String((e as Array)[0])) != null:
+			var a := leaf_mean(v)
+			var b := leaf_mean(String(e[0]))
+			return [String(e[0]), float(e[1]), Color(clampf(a.r / maxf(b.r, 0.004), 0.05, 12.0), clampf(a.g / maxf(b.g, 0.004), 0.05, 12.0), clampf(a.b / maxf(b.b, 0.004), 0.05, 12.0), 1.0)]
+	return [v, 1.0, Color.WHITE]
+
+
+## The mean colour of a kind's leaves (linear), from its far mesh.
+func leaf_mean(v: String) -> Color:
+	if _leaf_means.has(v):
+		return _leaf_means[v]
+	var arr := arrays_of(v + FAR_SUFFIX)
+	var sum := Color(0, 0, 0, 0)
+	var n := 0
+	if not arr.is_empty():
+		var cc: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+		var uu: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+		for i in cc.size():
+			if uu[i].y < 1.5 or v.begins_with("giant_cap"):
+				sum += cc[i]
+				n += 1
+	var out := Color(sum.r / maxf(n, 1.0), sum.g / maxf(n, 1.0), sum.b / maxf(n, 1.0), 1.0)
+	_leaf_means[v] = out
+	return out
+
+
+var _leaf_means := {}
+
+
+## Whose middle mesh stands for `v` past the near range, and at what size (data `mid_as`).
+func mid_of(v: String) -> Array:
+	if region != null:
+		var e: Variant = ((region.get(&"data") as Dictionary).get("mid_as", {}) as Dictionary).get(v)
+		if e is Array and mesh_of(String((e as Array)[0])) != null:
+			return e
+	return [v, 1.0]
+
+
+func mesh_of(v: String) -> Mesh:
+	return meshes[v] if meshes.has(v) else ((region.get(&"meshes") as Dictionary).get(v) as Mesh if is_instance_valid(region) else null)
+
+
+## The mesh a shadow set draws: the near mesh of a fine plant, else the variant without its glow surface.
+func shadow_mesh_of(v: String) -> Mesh:
+	if meshes.has(v + "@near"):
+		return meshes[v + "@near"]
+	if region != null and (region.get(&"meshes") as Dictionary).has(v + "@near"):
+		return (region.get(&"meshes") as Dictionary)[v + "@near"]
+	if region != null and (region.get(&"meshes") as Dictionary).has(v + "@shadow"):
+		return (region.get(&"meshes") as Dictionary)[v + "@shadow"]
+	return mesh_of(v)
+
+
+## The glowing voxels' arrays of a biome flora variant ([] for none): merged undergrowth adds them to its glow bucket.
+func glow_arrays_of(v: String) -> Array:
+	if not is_instance_valid(region):
+		return []
+	return (region.get(&"arrays") as Dictionary).get(v + "@glow", []) as Array
+
+
+func far_mesh_of(v: String) -> Mesh:
+	return mesh_of(v + FAR_SUFFIX)
+
+
+func arrays_of(v: String) -> Array:
+	return arrays[v] if arrays.has(v) else (region.get(&"arrays") as Dictionary).get(v, []) as Array
+
+
+func boxes_for(v: String) -> Array:
+	if boxes.has(v):
+		return boxes[v]
+	return (region.get(&"boxes") as Dictionary).get(v, []) as Array if is_instance_valid(region) else []
+
+
+## [arrays] of a shared variant as a fine mesh; a tree's near mesh rides along under its own name (finish()).
+func _fine_variant(v: String, far: bool) -> Array:
+	var fs: RefCounted = _set_script().new()
+	var lv: Array = fs.call(&"fine_levels", v)
+	if far:
+		return [lv[2]["arrays"]]
+	return [lv[1]["arrays"], PackedInt32Array(), lv[0]["arrays"]]
+
+
 func _build_variant(vname: String) -> Array:
 	var far := vname.ends_with(FAR_SUFFIX)
+	if Fine.on() and FINE_SPECS.has(vname.trim_suffix(FAR_SUFFIX)):
+		return _fine_variant(vname.trim_suffix(FAR_SUFFIX), far)
 	var spec: Dictionary = SPECS[vname.trim_suffix(FAR_SUFFIX)]
 	var kind := String(spec.kind)
 	var sd := int(spec.seed)
@@ -276,8 +511,8 @@ func _tufts(vol: VoxelVolume, sd: int, count: int, r: int, tall: int, group: Str
 	for t in count:
 		var cx := clampi(24 + ox + int((Flora.rnd(sd, t * 3 + 1) - 0.5) * float(spread)), 9, 38)
 		var cz := clampi(24 + oz + int((Flora.rnd(sd, t * 3 + 2) - 0.5) * float(spread)), 9, 38)
-		var rr := maxi(r - (t % 2), 1)
-		var shade: int = blade[t % blade.size()]
+		var rr := maxi(r - posmod(t, 2), 1)
+		var shade: int = blade[posmod(t, blade.size())]
 		for dz in range(-rr, rr + 1):
 			for dx in range(-rr, rr + 1):
 				var d := sqrt(float(dx * dx + dz * dz))
@@ -291,9 +526,9 @@ func _tufts(vol: VoxelVolume, sd: int, count: int, r: int, tall: int, group: Str
 					h = maxi(h, tall - 1)
 				if vol.get_column_top(cx + dx, cz + dz) < 2 + h:
 					vol.fill_column(cx + dx, cz + dz, 3, 2 + h, shade)
-		if not caps.is_empty() and (t % cap_every) == 0:
+		if not caps.is_empty() and posmod(t, cap_every) == 0:
 			var top := vol.get_column_top(cx, cz)
-			var cid: int = caps[(sd + t / cap_every) % caps.size()]
+			var cid: int = caps[posmod(sd + int(t / float(cap_every)), caps.size())]
 			vol.fill_box(Vector3i(cx, top + 1, cz), Vector3i(cx, top + 2, cz), cid)
 
 
@@ -321,7 +556,7 @@ func _drop_specks(vol: VoxelVolume, size: Vector3i, y_from: int) -> void:
 				for dz in range(-1, 2):
 					for dx in range(-1, 2):
 						var nb := c + Vector3i(dx, dy, dz)
-						if cells.has(nb) and not cells[nb]:
+						if cells.has(nb) and not bool(cells[nb]):
 							cells[nb] = true
 							comp.append(nb)
 		if comp.size() <= 4:

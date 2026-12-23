@@ -411,7 +411,7 @@ func _patrons() -> void:
 	var p: Array = b.anchors.patrons
 	for e: Dictionary in patrons:
 		var seat: Vector2 = e.seat
-		var yaw: float = atan2(e.face.x - seat.x, e.face.y - seat.y) if e.has("face") else e.yaw
+		var yaw: float = atan2((e.face as Vector2).x - seat.x, (e.face as Vector2).y - seat.y) if e.has("face") else e.yaw
 		var y := float(DECK_Y) if e.get("deck", false) else fy
 		p.append({pos = Vector3(seat.x, y, seat.y), yaw = yaw, recipe = NpcLook.patron_recipe(e.name)})
 

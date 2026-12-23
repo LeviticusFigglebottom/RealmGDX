@@ -55,9 +55,17 @@ const FALLBACK := {
 }
 
 static var _defaults: Dictionary = {}
+static var _defaults_lock := Mutex.new()  # a dungeon level built on a worker asks too
 
 
 static func _schema_defaults() -> Dictionary:
+	_defaults_lock.lock()
+	var d := _defaults_locked()
+	_defaults_lock.unlock()
+	return d
+
+
+static func _defaults_locked() -> Dictionary:
 	if not _defaults.is_empty():
 		return _defaults
 	var out := FALLBACK.duplicate()
@@ -72,9 +80,9 @@ static func _schema_defaults() -> Dictionary:
 
 ## The knob's live value for `session` (a ValleySession, or null for the default).
 static func value(session: Object, key: String) -> Variant:
-	if session != null:
+	if is_instance_valid(session):
 		var gs: Variant = session.get(&"game_session")
-		if gs is Object and gs != null:
+		if gs is Object and is_instance_valid(gs):
 			var ov: Variant = (gs as Object).get(&"config_overrides")
 			if ov is Dictionary and (ov as Dictionary).has(key):
 				return (ov as Dictionary)[key]
