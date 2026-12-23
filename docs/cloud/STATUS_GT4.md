@@ -150,3 +150,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 04:49 UTC: GT4 takes 044109_people (people-captain 76edff1c).
 - 2026-12-23 04:52 UTC: for the people lane: 044109: test_person_foe PF8b red (right ear cut takes 1.8 mm off that side, the test wants 8; left is right). 041112 test_walk_smooth runs a second time: its hamlet@60 child was killed for memory here.
 - 2026-12-23 04:55 UTC: GT4 takes 045220_standstill at once, then 045342_spider, 045224_hit3 and 045455_crowns.
+- 2026-12-23 04:58 UTC: **045220 A: test_barrow_no_standstill green on 38659a56, all ST rows (whole output in the RES).** B on 96cc9818 and the other suites run.
