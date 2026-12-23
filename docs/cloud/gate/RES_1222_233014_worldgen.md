@@ -1,6 +1,11 @@
-# Result 1222_233014_worldgen (part, 00:04 UTC)
+# Result 1222_233014_worldgen (part, 00:06 UTC)
 - branch: claude/prod-worldgen2 @ 6743e2e0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 21 pass, 3 red; SCRIPT ERROR 0; leaks at exit: none
+- 21 pass, 5 red; SCRIPT ERROR 0; leaks at exit: none
+
+- **world_hashes.gd only=country, against 531507db (the commit asked last): 213 of 217 lines the same.** Different are the `boxes` of two blocks, (1, 0) (2, 3) and (-1, 1) (3, 0), and the two quads they lie in, (1, 0) (512, 0) and (-1, 1) (-512, 256): colliders moved, no picture, height or roadside did.
+- test_region_pages: the shipped field cache for key 4243cc4979a35d1e is missing, as on 531507db.
+- test_ways_ridden set=6 also has a red plant of its own: "and is under a horse's bulk", for the sill 0.14 m high across the way.
+
 
 test_ways_ridden, the lines asked for (9 leading blanks, the gates line, the sums and any FAIL):
 ```
@@ -24,7 +29,16 @@ ok   town: 0 places a cart would stop at
 ok   road: 0 places a cart would stop at
        set 2: 1 places in all
 SUMMARY 1 FAILED
-set=3: 0 lines with 9 leading blanks
+set=3: 3 lines with 9 leading blanks
+ok   a gate stood clear for the planted beams (7 gates gone through)
+         road: Ground_1_0_1_2  HeightMapShape3D , 9.1 m off in the way at (475.6, 40.0), road_9 [near: ]
+         road: a slope of 0.41 in a metre at (476.4, 40.0), road_9
+         gate: a slope of 0.34 in a metre at (483.7, 40.0), canopy_kin town hamlet_2 [near: ]
+FAIL gate: 1 places a cart would stop at
+ok   town: 0 places a cart would stop at
+FAIL road: 2 places a cart would stop at
+       set 3: 3 places in all
+SUMMARY 2 FAILED
 set=4: 0 lines with 9 leading blanks
 set=5: 8 lines with 9 leading blanks
 ok   a gate stood clear for the planted beams (5 gates gone through)
@@ -43,6 +57,11 @@ ok   road: 0 places a cart would stop at
 SUMMARY 1 FAILED
 set=6: 0 lines with 9 leading blanks
 FAIL and is under a horse's bulk
+ok   a gate stood clear for the planted beams (0 gates gone through)
+ok   town: 0 places a cart would stop at
+ok   road: 0 places a cart would stop at
+       set 6: 0 places in all
+SUMMARY 1 FAILED
 ```
 
 | suite | verdict | seconds | peak GB | notes |
@@ -68,7 +87,9 @@ FAIL and is under a horse's bulk
 | test_ways_ridden:set=0 | PASS | 660 | 3.0 |  |
 | test_ways_ridden:set=1 | PASS | 417 | 2.8 |  |
 | test_ways_ridden:set=2 | **FAIL** (exit 1) | 363 | 2.7 |  |
+| test_ways_ridden:set=3 | **FAIL** (exit 1) | 280 | 2.8 |  |
 | test_ways_ridden:set=5 | **FAIL** (exit 1) | 383 | 2.7 |  |
+| test_ways_ridden:set=6 | **FAIL** (exit 1) | 229 | 2.2 |  |
 | world_hashes only=country 531507db | PASS | 236 | 4.3 |  |
 | world_hashes only=country 6743e2e0 | PASS | 256 | 4.2 |  |
 
@@ -77,8 +98,13 @@ test_region_pages
   FAIL Belorgard's shipped field cache is the one named with the region on and off (true), and its cells equal the field built fresh (4243cc4979a35d1e; shipped -; read this run: on false, off false, user:voxel_field_10350584c39614bd69d67227.bin and user:voxel_field_10350584c39614bd69d67227.bin)
 test_ways_ridden:set=2
   FAIL gate: 1 places a cart would stop at
+test_ways_ridden:set=3
+  FAIL gate: 1 places a cart would stop at
+  FAIL road: 2 places a cart would stop at
 test_ways_ridden:set=5
   FAIL gate: 8 places a cart would stop at
+test_ways_ridden:set=6
+  FAIL and is under a horse's bulk
 ```
 
-To come: test_ways_ridden:set=3, test_ways_ridden:set=4, test_ways_ridden:set=6
+To come: test_ways_ridden:set=4
