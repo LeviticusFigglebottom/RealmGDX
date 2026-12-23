@@ -910,7 +910,7 @@ func _apply_lighting(hour_f: float) -> void:
 				# Fair weather is the land's own: how far it lets one see and the colour its distance takes. The sky's blue mixed
 				# into every haze made one cold wall of all countries.
 				fog_dens = lerpf(maxf(fog_dens, _biome_fog_dens), _biome_fog_dens, day_t)
-				fog_col = fog_col.lerp(_biome_fog_col, 0.8 * day_t)
+				fog_col = fog_col.lerp(_biome_fog_col, 0.8 * day_t * (1.0 - 0.65 * maxf(golden_t, rose_factor_for_hour(hour_f))))      # the evening colours every land's haze
 				fog_aerial = lerpf(fog_aerial, 0.16, day_t)
 			else:
 				fog_dens = maxf(fog_dens, _biome_fog_dens)

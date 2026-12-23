@@ -283,7 +283,9 @@ vec4 look_skin(vec2 xz, out float damp) {
 		damp = hd;
 		return hs;
 	}
-	vec4 tx = lk_texel(ivec2(floor((xz - look_rect.xy) / look_rect.z + (vec2(lk_h(floor(xz * 2.0)), lk_h(floor(xz * 2.0) + 7.0)) - 0.5))));
+	// The border wanders: a throw of dice for each half metre cut ripples and pools into squares.
+	vec2 wander = vec2(lk_n(xz * 0.55 + 3.0) + lk_n(xz * 2.1 - 7.0) * 0.35, lk_n(xz * 0.55 - 13.0) + lk_n(xz * 2.1 + 17.0) * 0.35) - 0.675;
+	vec4 tx = lk_texel(ivec2(floor((xz - look_rect.xy) / look_rect.z + wander)));
 	vec4 sk = mix(lk_pal(int(tx.r * 255.0 + 0.5), 151), lk_pal(int(tx.g * 255.0 + 0.5), 151), tx.b);
 	damp = mix(lk_pal(int(tx.r * 255.0 + 0.5), 153).b, lk_pal(int(tx.g * 255.0 + 0.5), 153).b, tx.b);
 	damp = mix(damp, hd, tx.a);
