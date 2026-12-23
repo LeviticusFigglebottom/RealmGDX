@@ -1,10 +1,2 @@
 # RES 1223_105745_one-batch2b
-- **FINAL**, GT7, 2026-12-23 11:50 UTC. claude/pc-one-batch2 9f1d60db6, the named suites (it takes the place of 1223_102725_one-batch2 on 41c75b6c3).
-- Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
-
-## Red
-none
-
-## Green (seconds)
-none yet
+- **Superseded by the lead (06:45 ET)** before its suites began: batch 3 (`pc-one-batch3` 31a91c20) takes its place, at GT4, GT6 and GT8. One run on 9f1d60db6 was made for the ways, set 0, alone: it is in RES_1223_072905_one-batch1.md.
