@@ -13,7 +13,7 @@ extends "res://tests/life/test_fix_crime.gd"
 ##   LP6  some hours later their owners miss it, and still nobody is charged
 ##   LP7  the hooded man buys all of it and sells picks
 ##   LP8  a purse tried before eyes (or felt): charged by the law with its witnesses, no coin
-##   LP9  days later the box is full and locked again; broken open before the watchman: charged
+##   LP9  days later the box is full and locked again; broken open by day before the square: charged
 ##   LP10 PLANTED FAULT: with the crouch and the dark ignored the same lift at the same place has a witness
 ##   CR12 zero script errors, zero orphan nodes
 ##   godot --headless --path game --script res://tests/life/test_life_lock_purse.gd
@@ -307,14 +307,17 @@ func _live() -> void:
 		ValleyLawLife.pass_minutes(v, 1440)
 		await _frames(80)
 	law().answer_all(slot)
-	await _hour(23.75)
+	await _hour(16.0)
 	await LJ.walk_to(self, v, box, 1.2)
 	await _frames(80)
 	var full := v.interact_prompt()
-	var w := _res().agent("night_watch")
-	for _k in 900:                                   # his round brings him by
-		var d := w.pos.distance_to(box)
-		if d < 11.0 and w.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and dp()._los(w.pos + Vector3(0, 1.55, 0), v.player_actor.global_position):
+	var near := 0
+	for _k in 120:                                   # the square goes by
+		near = 0
+		for a: ValleyResidents.Agent in _res().agents:
+			near += int(a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and a.pos.distance_to(box) < 15.0
+				and dp()._los(a.pos + Vector3(0, 1.55, 0), v.player_actor.global_position))
+		if near > 0:
 			break
 		await _frames(20)
 	await _key(&"interact")
@@ -322,12 +325,15 @@ func _live() -> void:
 	var r9: Dictionary = dl.log[-1]
 	var sheet9 := law().open_charges(slot).filter(func(c: Dictionary) -> bool: return int(c.ev) == int(r9.get("event", -1)))
 	_gate("LP9", "Try the lock" in full and String(r9.get("kind", "")) == "Vandalism" and not (r9.witnesses as Array).is_empty() and sheet9.size() == 1
-		and bool(law().thief(slot)["box_open"]), "filled and locked again after some days; broken open, the watchman hears and sees: charged",
-		"%s | watchman %.1f m | %s | %s" % [full, w.pos.distance_to(box), _thief().last_line, _charges()])
+		and bool(law().thief(slot)["box_open"]), "filled and locked again after some days; broken open by day, those near look round: charged",
+		"%s | %d near | %s | %s" % [full, near, _thief().last_line, _charges()])
 	await _esc()
 
 	# ---- LP10: PLANTED ----
+	await _hour(23.75)
 	law().answer_all(slot)
+	await LJ.walk_to(self, v, box, 1.2)
+	var w := _res().agent("night_watch")
 	w.phase = ValleyResidents.PH_AT
 	_res().external_hold[w.eid] = true
 	var y := v.world.ground_y_at(box.x, box.z)

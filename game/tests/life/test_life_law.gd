@@ -97,6 +97,7 @@ func _rest() -> int:
 		await _frames(2)
 	var t0 := tick()
 	if not await LJ.stand_for_rest(self, v):      # under the rest's words: no words, no act (QA audit 1 item 3)
+		print("  no words for a room: '%s' at %s, %02d:%02d" % [LJ.prompt(v), str(v.player_actor.global_position), life().minute_of_day(v) / 60, life().minute_of_day(v) % 60])
 		return 0
 	await LJ.press(self, v, &"interact")
 	var slept := await LJ.answer_inn(self, v)   # lane N time: the Flagon asks first

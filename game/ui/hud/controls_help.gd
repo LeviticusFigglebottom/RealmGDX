@@ -217,7 +217,7 @@ static func entries_for(p_scene_id: StringName, scene: Object = null) -> Array:
 			rows.append([[&"lock_on"], "Lock on"])
 			rows.append([[&"cast_bolt"], "Cast (a touch up close)"])
 			rows.append([[&"interact"], "Talk, open, use"])
-			rows.append([[&"steal"], "Lift something (crouched, from behind)"])  # cloud X stealth
+			rows.append([[&"steal"], "Pick a pocket (crouched)"])  # cloud X stealth
 			rows.append([[&"rest_wait"], "Wait, pass the time"])  # lane N time: ValleyRest
 			rows.append([[&"open_journal", &"open_inventory", &"open_map"], "Journal, satchel, map"])
 			rows.append([[&"open_character"], "Character"])

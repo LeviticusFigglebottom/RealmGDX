@@ -1,12 +1,12 @@
 extends "res://tests/life/test_fix_crime.gd"
 ## Seen or not, lived in the walked valley from New Journey (docs/cloud/x/stealth.md; ledger A28): one watchman, and the
-## player goes past him by the real keys (forward, crouch, the torch's quick key), by day and by night. STAGED: the
+## player goes past him by the real keys (forward, crouch, the lantern's quick key), by day and by night. STAGED: the
 ## hour (the valley's one way of passing time), where the watchman stands and looks (a clear place outside the town), and
-## where the player begins; the torch is put in the pack and on the quick bar.
+## where the player begins; the lantern is put in the pack and on the quick bar.
 ##   SL0  New Journey boots; the night watchman is somebody the witness rule knows
 ##   SL1  eight paces before him by day he is seen, upright and crouched
 ##   SL2  by night upright he is seen; by night crouched he is not: he comes past
-##   SL3  by night crouched with a torch in his hand, lit by its key, he is seen
+##   SL3  by night crouched with a lantern in his hand, lit by its key, he is seen
 ##   SL4  the eye never lies: at every step it said SEEN when a deed would have had a witness, and only then
 ##   SL5  the eye is on the HUD only while he crouches, and is explained once
 ##   SL6  a fire undoes the dark: beside one he is seen from as far as by day
@@ -51,8 +51,20 @@ func _post() -> void:
 
 
 ## A clear place away from everybody and every light, with the line he will be passed on in full view.
+## The first such place along whose line he can really walk (nothing in his way), upright, by the keys.
 func _find_place() -> bool:
+	for pl: Array in _places():
+		_g = pl[0]
+		_n = pl[1]
+		var w := await _past(false)
+		if float(w.m) > 2.0 * HALF_WAY_M - 1.0:
+			return true
+	return false
+
+
+func _places() -> Array:
 	var pr := dp()
+	var out: Array = []
 	for r in range(40, 110, 5):
 		for t in 24:
 			var c := Vector3(cos(TAU * t / 24.0), 0.0, sin(TAU * t / 24.0)) * float(r)
@@ -74,11 +86,9 @@ func _find_place() -> bool:
 				for f: Dictionary in v.combat_encounters._fighters:
 					if Vector2((f["pos"] as Vector3).x - c.x, (f["pos"] as Vector3).z - c.z).length() < 60.0:
 						ok = false
-				if ok:
-					_g = c
-					_n = n
-					return true
-	return false
+				if ok and out.size() < 12:
+					out.append([c, n])
+	return out
 
 
 ## Past him by the keys, eight metres before his face. {worst: the widest the eye was, witnessed, steps, m}.
@@ -93,8 +103,9 @@ func _past(crouch: bool) -> Dictionary:
 	await _frames(20)
 	Input.action_press(&"move_forward")
 	var from := v.player_actor.global_position
+	var last := from
 	var out := {"worst": -1, "witnessed": 0, "steps": 0, "crouched": true, "shown": -1}
-	for _i in 1200:
+	for _i in 260:
 		await _frames(4)
 		_post()
 		var p := v.player_actor.global_position
@@ -108,13 +119,25 @@ func _past(crouch: bool) -> Dictionary:
 		out.worst = maxi(out.worst, said)
 		out.crouched = out.crouched and v.player_actor.crouched
 		out.shown = maxi(int(out.shown), v.hud.eye_shown())
-		if (p - from).dot(side) >= 2.0 * HALF_WAY_M:
+		if (p - from).dot(side) >= 2.0 * HALF_WAY_M or (int(out.steps) % 30 == 0 and p.distance_to(last) < 0.5):
 			break
+		last = p if int(out.steps) % 30 == 0 else last
 	Input.action_release(&"move_forward")
 	Input.action_release(&"crouch")
 	await _frames(20)
 	out["m"] = snappedf((v.player_actor.global_position - from).dot(side), 0.1)
 	return out
+
+
+## The quick bar's seventh key, as the keyboard sends it.
+func _press_7() -> void:
+	for down: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = KEY_7
+		e.physical_keycode = KEY_7
+		e.pressed = down
+		root.push_input(e)
+		await _frames(2)
 
 
 func _run() -> void:
@@ -141,7 +164,7 @@ func _live() -> void:
 	_gate("SL0", who != 0 and dl.store.token(int(dl.store.persons[who].role)) == &"role.guard", "New Journey boots; the night watchman is one of the town's people",
 		"%s" % (dl.store.display_name(who) if who != 0 else "nobody"))
 	await _hour(12.0)
-	if not _gate("SL0b", _find_place(), "a clear place to pass him", str(_g)):
+	if not _gate("SL0b", await _find_place(), "a clear place to pass him", str(_g)):
 		return
 	var ds := await _past(false)
 	var shown_up: int = ds.shown
@@ -158,17 +181,16 @@ func _live() -> void:
 	var g := v.valley_gear.gear
 	var it := GearMaker.make(g.ledger.data, "lantern", {"seed": 1, "person": 1, "year": 100, "tick": 0, "place": ""}, {})
 	g.set_quick(7, {"kind": "item", "item_id": int(g.ledger.add_item(slot, it).get("item_id", 0))})
-	await _key(&"spell_slot_3" if InputMap.has_action(&"spell_slot_3") else &"weapon_slot_4")
-	if not WeHandLight.burning(v):
-		v.action_press_quick(7)
+	await _press_7()
 	await _frames(40)
 	var burning := WeHandLight.burning(v)
 	var nl := await _past(true)
-	v.action_press_quick(7)
+	await _press_7()
 	await _frames(40)
 	_gate("SL3", burning and int(nl.witnessed) > 0 and not WeHandLight.burning(v), "by night crouched with a light in his hand he is seen", str(nl))
 	_gate("SL4", _looks > 100 and _lies == 0, "the eye never lies", "%d looks, %d lies" % [_looks, _lies])
 
+	await _hour(23.5)
 	ValleyStealth.planted_no_dark = true
 	var pd := await _past(true)
 	ValleyStealth.planted_no_dark = false
@@ -179,6 +201,7 @@ func _live() -> void:
 		"dark ignored: seen at %d of %d; crouch ignored: %d of %d" % [pd.witnessed, pd.steps, pc.witnessed, pc.steps])
 
 	# A fire beside him.
+	await _hour(23.5)
 	var we := WeWeatherLife.on(v)
 	var dark := we.eyes()
 	var spots: Array = v.world.campfires.duplicate()

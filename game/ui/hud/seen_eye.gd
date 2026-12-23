@@ -50,7 +50,7 @@ func _draw() -> void:
 	if state < 0:
 		return
 	var c := SIZE * 0.5 * _s
-	var p: Dictionary = _Art.palette("hud_iron")
+	var p: Dictionary = _Art.palette("hud_iron")      # theme-lint: ok (UiArt palette id)
 	_back = Color(p["ground"] as Color, 0.72)
 	var ink: Color = p[["muted", "accent", "ink"][clampi(state, 0, 2)]]
 	if state == 0:                                         # shut: one lid, hanging, with its lashes

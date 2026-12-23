@@ -42,6 +42,7 @@ func _sim(state: String) -> WeatherClimateSim:
 
 
 class Store extends RefCounted:
+	var events := {}                 # X's notice die counts the deeds of the tick
 	var seed := 5
 	var tick := 1000
 	func knob(_k: String, d: Variant) -> Variant:
