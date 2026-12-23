@@ -16,7 +16,7 @@ Practice 8 in the school's skill; twelve casts a school at most. The known Flame
 
 ## Proof
 
-`test_sk_magic_pouch.gd` 6 of 6, from New Journey by keys: fed 28.2, plain 20.9 at the same post, 10 Will each. Planted: FAULTS
+`test_sk_magic_pouch.gd` 6 of 6, from New Journey by keys: fed 28.2, plain 20.9 at the same post, 10 Will each. Planted: `pouch.strength=1.0` fails PO2 (and PO5), `pouch.casts=0` and `pouch.level=99` fail PO1 and what follows.
 
 ## Not proved
 
