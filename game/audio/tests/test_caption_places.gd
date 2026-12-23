@@ -69,6 +69,14 @@ func _frames(n: int) -> void:
 
 
 func _run() -> void:
+	# A line too long for the strip breaks where a sentence ends; one with no such end at a word.
+	var long := "Meet it: a blow like that can be turned. The Vault Warden raises the halberd straight up over his crest."
+	var font := ThemeDB.fallback_font
+	var room := font.get_string_size(long, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x * 0.82
+	var pages := CaptionStrip.split_to_fit(long, font, 16, room)
+	var run_on := CaptionStrip.split_to_fit(long.replace(". ", ", "), font, 16, room)
+	_check(pages.size() == 2 and pages[0].ends_with("turned.") and pages[1].begins_with("The Vault"), "a long line breaks at its sentence's end: %s" % [pages])
+	_check(run_on.size() == 2 and run_on[0].ends_with("…"), "one with no such end breaks at a word: %s" % [run_on])
 	for win: Vector2i in WINDOWS:
 		var canvas := Vector2(900.0 * win.x / win.y, 900.0).round()
 		var vp := SubViewport.new()
