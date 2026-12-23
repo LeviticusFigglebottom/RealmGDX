@@ -124,6 +124,12 @@ smith talks of hinges, the clerk of his columns, the children of the frog; the w
   A new resident in `valley_cast.json` should get such a pool.
 - **One trade each.** `{speaker.trade|noun}` is the word for the person's own job (`jobs` in the lexicon). Do not write
   `{speaker.role|noun}` of a speaker: a role has several nouns, and Marta was a chandler and a trader by turns.
+- **Wants of their own.** `people/data/wants.json`: only Lyra, Orin and Marta are after the guild seat, and each says so with
+  the name of another of them; the smith, the clerk and the carter want what a smith, a clerk and a carter would.
+  (Cloud MQ's `TownMatters.ambition` has the same words and takes over when its branch is in.)
+- **No courting of kin.** Not a line but seen in the same talk: an heir's own parent was offered as "Court Orin". The
+  heir plays on in the same Person, and the record of the marriage was emptied. `ValleyFamily.is_kin` now reads the family
+  record; the parent is kin to the heir and no longer calls them husband or wife (`test_n_family_unit`, KIN).
 - **Lines for a speaker** carry `speaker.job`, `speaker.role` or `speaker.age_band` in `when` and a weight of 3 (a child's
   12). Do not let a priest say what a shopkeeper would: "How's trade?" is asked out of doors only of those who trade.
 - **One way into a sentence**: a line gets one oath, hedge or "Truth is," at most.

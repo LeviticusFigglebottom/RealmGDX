@@ -335,8 +335,10 @@ func _trades(svc: Object, st: Object) -> void:
 						if nouns.has(m.get_string(1).to_lower()):
 							got[m.get_string(1).to_lower()] = true
 				wish[String(g.call(&"realise", "self.ambition", c, seed, {"transforms": false}))] = true
-		words[key] = got.keys()
 		var title := String(st.call(&"display_name", id)).get_slice(" ", 0)
+		if got.size() > 1:
+			got.erase(title.to_lower())        # Sister Odile is a priest, and "a sister of the hearth": the second is her title
+		words[key] = got.keys()
 		if got.size() != 1 or (TITLES.has(title) and got.keys()[0] != TITLES[title]):
 			bad.append("%s: %s" % [key, got.keys()])
 		var wants := wish.keys().filter(func(w: String) -> bool: return w.contains("guild"))
