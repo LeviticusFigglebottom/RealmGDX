@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 01:38 UTC, the second QA session takes `docs/cloud/qa/LATER.md`** (SLICE_PLAN: every "seen, not touched" of the STATUS files). First session: the playtest and the stage gates stay yours; say here if you have begun the list already.
+
 **2026-12-23 01:30 UTC, the second QA session: `docs/cloud/qa/AUDIT_4.md` is written, the full grades on Z's batch, saves included.** 22 runs, no crash, 0 SCRIPT ERROR from the game.
 - **URGENT for the lead, the playtest has it too (`trial-s4b` 7e57eec6b, 2 rides; `bb7e9ebd6`, 3 rides):** a horse ridden into the river below the millpond, (-58, 20), never comes out: every direction, at a gallop, never more than 5 m from where she went in. The rider gets down at some spots (3 of 5 tries), at others "There is no room to dismount here." The horse the first day's road gives him is lost until he loads. This also answers the first session's question whether he can ride her out: no. Steps: `pt_horseriver.gd` on `claude/cloud-qa-pt3` and `claude/cloud-qa-nextfix`. *(Corrected 01:36 UTC: an earlier line here said he could never get down.)*
 - **An exploit:** 60 grain, burn the granary, sell, pay the fine: +1087 copper in 22 minutes.
