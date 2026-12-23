@@ -14,7 +14,8 @@ func _run() -> void:
 		if a.begins_with("seed="):
 			seed_v = int(a.get_slice("=", 1))
 		elif a.begins_with("k:"):
-			knobs[a.substr(2).get_slice("=", 0)] = a.get_slice("=", 1)
+			var val := a.get_slice("=", 1)
+			knobs[a.substr(2).get_slice("=", 0)] = int(val) if val.is_valid_int() else (float(val) if val.is_valid_float() else val)
 	var D = TD.new(self, "probe_%d" % seed_v)
 	var j: Dictionary = await D.boot("", seed_v, knobs)
 	var v: LivingValley = D.v

@@ -129,4 +129,10 @@ market_day, feast, curfew, bells}`.
 A house raised for a kind (a building of its first-named type, in a generated town) is a reason by itself: it is kept
 whatever the trade or the rarity draw says (`TownModel.built_for`).
 
+5. In a generated town no workplace stands dark, past the cap too (`_keep_the_rest`): each house of `work_roles` still free goes
+   to a kind the town has not yet, else to a second house of a kind it has (`second_houses`; its id is `<town>:<kind>:2`, its
+   people and name its own), else to any kind of that house's type. What is left is no house of a trade (a gallows, an aqueduct).
+   Twelve kinds live only in their own house (`frontage` false): mill, sawmill, charcoal burner, quarry, saltworks, tannery,
+   potter, glassblower, cooper, goldsmith, churchyard, lighthouse.
+
 Towns come from Belorgard and the region's settlement records (`REALM_REGION=1`), nothing else.

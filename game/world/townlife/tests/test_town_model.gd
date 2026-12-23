@@ -183,7 +183,7 @@ func _run() -> void:
 	var dk := {"sid": "dk", "entity": 3, "name": "Darkwell", "tier": "village", "wealth": 1, "culture": "", "family": "", "trades": ["grain"], "facts": {},
 		"own_people": true, "buildings": []}
 	var i_b := 0
-	for ty: String in ["inn", "smithy", "bakery", "temple", "temple", "temple", "watermill", "sawmill", "pottery", "tannery", "churchyard", "cooperage", "warehouse", "posting_house", "tavern"]:
+	for ty: String in ["inn", "smithy", "bakery", "temple", "temple", "temple", "watermill", "sawmill", "pottery", "tannery", "churchyard", "cooperage", "warehouse", "posting_house", "tavern", "lockup"]:
 		(dk["buildings"] as Array).append({"id": "h%d" % i_b, "type": ty, "pos": Vector3(float(i_b) * 10.0, 0, 0), "district": "", "role": "work"})
 		i_b += 1
 	(dk["buildings"] as Array).append({"id": "g", "type": "gibbet", "pos": Vector3(500, 0, 0), "district": "", "role": "work"})
@@ -198,6 +198,6 @@ func _run() -> void:
 	var dark: Array = (dk["buildings"] as Array).filter(func(b_x: Dictionary) -> bool: return not at.has(String(b_x["id"]))).map(func(b_x: Dictionary) -> String: return String(b_x["type"]))
 	var temples := dkb.filter(func(b_x: Dictionary) -> bool: return String(b_x["kind"]) == "temple").size()
 	_gate("TM21", dark == ["gibbet"] and temples == 3 and names_d.size() == dkb.size() and bids_d.size() == dkb.size() and dkb.size() > 8,
-		"a village of 15 workhouses keeps them all (its cap is 8), three temples as three; only the gibbet has no keeper", "dark %s, temples %d, %d businesses, %d names" % [str(dark), temples, dkb.size(), names_d.size()])
+		"a village of 16 workhouses keeps them all (its cap is 8), three temples as three; only the gibbet has no keeper", "dark %s, temples %d, %d businesses, %d names" % [str(dark), temples, dkb.size(), names_d.size()])
 	dk["own_people"] = false
 	_gate("TM21p", TownModel.plan_town(seed, dk).size() <= 8, "planted: without the rule the same village stops at its cap")
