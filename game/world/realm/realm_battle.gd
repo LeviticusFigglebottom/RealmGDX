@@ -21,6 +21,7 @@ const OP := &"realm_battle"
 const VOX_PER_M := 16.0
 const PHASE_OPEN := 0
 const PHASE_CLOSE := 1
+const PHASE_SIEGE := 2
 const OUT_OURS := 0
 const OUT_THEIRS := 1
 const OUT_UNDECIDED := 2
@@ -229,6 +230,12 @@ func close(slot: int, ours: int, theirs: int, outcome: int, ours_n: int, ours_lo
 	var held := bool((after.get(ours, {}) as Dictionary).get("in_bubble", false)) or bool((after.get(theirs, {}) as Dictionary).get("in_bubble", false))
 	r["ok"] = bool(r.ok) and not held
 	return r
+
+
+## A day at the walls of `town`, besieged by the host `army` (core_tokens.h BP_SIEGE): what was done (SiegeAct), who won
+## it, on which side the slot stood and the counts of the slice, the slot's side first. The Chronicle moves its own siege.
+func siege_day(slot: int, army: int, town: int, act: int, outcome: int, with_town: bool, counts: int) -> Dictionary:
+	return _submit(slot, army, town, PHASE_SIEGE | (outcome << 4) | (act << 8) | ((1 << 12) if with_town else 0), counts)
 
 
 func _submit(slot: int, ours: int, theirs: int, phase_outcome: int, counts: int) -> Dictionary:

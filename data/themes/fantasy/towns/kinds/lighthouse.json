@@ -1,0 +1,306 @@
+{
+ "id": "lighthouse",
+ "doc": "A lamp, a stair and a keeper who has talked to nobody since Tuesday.",
+ "types": [
+  "lighthouse"
+ ],
+ "frontage": false, "over_cap": true,
+ "tier_min": "hamlet",
+ "rarity": 0.0,
+ "needs": {},
+ "why": "The boats of {town} come home by it.",
+ "words": {
+  "noun": "lighthouse",
+  "verb": "Climb to",
+  "names": [
+   "The Long Lamp",
+   "{owner}'s Light",
+   "The Last Stair"
+  ],
+  "greet": [
+   "\"A hundred and eighty steps. You'll have counted.\"",
+   "\"Say something. Anything. It's been the gulls since Tuesday.\"",
+   "\"Don't look at the lamp. Everybody looks at the lamp.\""
+  ],
+  "crisis": {
+   "siege": "\"They told me to put it out. I put a sheet over it. If anybody asks, it's out.\"",
+   "famine": "\"Gull. It's all gull.\"",
+   "fire": "\"From up here it was the prettiest thing. God forgive me.\"",
+   "plague": "\"I lower a basket.\"",
+   "war": "\"Red cloth if it's them. I've got the red cloth ready.\"",
+   "unrest": "\"I can see the torches from here. They look like nothing much.\""
+  }
+ },
+ "staff": [
+  {
+   "role": "lamp keeper",
+   "shift": "always",
+   "n": 1
+  }
+ ],
+ "hours": {
+  "open": 0,
+  "close": 24
+ },
+ "stock": [
+  {
+   "id": "lamp_oil",
+   "words": "a flask of clear lamp oil",
+   "price": 4,
+   "qty": [
+    4,
+    12
+   ],
+   "use": {
+    "buff": {
+     "id": "good_light",
+     "label": "A clear lamp",
+     "hours": 24
+    }
+   }
+  },
+  {
+   "id": "gull_egg",
+   "words": "a gull's egg, boiled hard",
+   "price": 1,
+   "qty": [
+    4,
+    12
+   ],
+   "use": {
+    "eat": {
+     "nutrition": 16.0
+    }
+   }
+  },
+  {
+   "id": "wreck_glass",
+   "words": "a piece of glass the sea has finished with",
+   "price": 3,
+   "qty": [
+    2,
+    8
+   ],
+   "use": {
+    "keep": "sea_glass"
+   }
+  },
+  {
+   "id": "dried_ling",
+   "words": "a side of dried ling",
+   "price": 5,
+   "qty": [
+    3,
+    10
+   ],
+   "use": {
+    "good": [
+     "meat_fish",
+     1
+    ]
+   }
+  }
+ ],
+ "buys": [
+  "meat_fish",
+  "timber"
+ ],
+ "buy_bp": 9000,
+ "till": [
+  30,
+  60,
+  110,
+  180
+ ],
+ "acts": [
+  {
+   "id": "trim_lamp",
+   "label": "Keep the lamp till dawn",
+   "hint": "Trim, wind, pour. If it goes out, somebody you will never meet does too.",
+   "once_per_day": true,
+   "open_only": false,
+   "chance": {
+    "p": 0.7,
+    "friend_bp": 20,
+    "win": [
+     {
+      "coin": 10
+     },
+     {
+      "friend": 5
+     },
+     {
+      "fame": 1
+     },
+     {
+      "tire": 90.0
+     }
+    ],
+    "lose": [
+     {
+      "coin": 2
+     },
+     {
+      "tire": 90.0
+     },
+     {
+      "friend": -2
+     }
+    ],
+    "win_text": "At first light a sail goes by, close and safe, and never knows it.",
+    "lose_text": "You nodded, for a moment. The keeper was already on the stair."
+   }
+  },
+  {
+   "id": "stair_race",
+   "label": "Race the keeper to the top (2 copper)",
+   "hint": "The keeper is seventy. The keeper has done this twice a day for fifty years.",
+   "cost": 2,
+   "chance": {
+    "p": 0.3,
+    "win": [
+     {
+      "coin": 8
+     },
+     {
+      "fame": 2
+     }
+    ],
+    "lose": [
+     {
+      "tire": 25.0
+     }
+    ],
+    "win_text": "You are there first. The keeper is so pleased to have been beaten that it takes an hour to get away.",
+    "lose_text": "\"What kept you?\""
+   }
+  },
+  {
+   "id": "name_sails",
+   "label": "Name the sails on the horizon",
+   "hint": "Cut of the jib, colour of the cloth. The keeper keeps score in chalk on the wall.",
+   "once_per_day": true,
+   "effects": [
+    {
+     "rumour": true
+    },
+    {
+     "friend": 2
+    }
+   ],
+   "text": "Salt fish, salt fish, a priest, and one that turns away when it sees you looking."
+  }
+ ],
+ "thief": {
+  "id": "drain_oil",
+  "label": "Drain a flask from the lamp's own oil",
+  "hint": "A small theft with a long reach.",
+  "chance": {
+   "p": 0.5,
+   "friend_bp": 0,
+   "busy_bp": 1200,
+   "win": [
+    {
+     "steal": 1
+    }
+   ],
+   "lose": [
+    {
+     "friend": -50
+    },
+    {
+     "law": "Theft"
+    },
+    {
+     "fame": -3
+    }
+   ],
+   "win_text": "It is good oil. You try not to think where the light would have fallen.",
+   "lose_text": "\"There are people out there,\" says the keeper. That is all, and it is a good deal."
+  }
+ },
+ "lord": {
+  "id": "harbour_due",
+  "label": "Ask for the light dues",
+  "hint": "Every hull that passes owes a coin. The keeper has been forgetting to ask.",
+  "effects": [
+   {
+    "till_take": 0.5
+   },
+   {
+    "friend": -10
+   },
+   {
+    "standing": "Threaten"
+   }
+  ],
+  "text": "A jar of small coin, some of it foreign and one of it a button.",
+  "rank_min": 3,
+  "once_per_day": true
+ },
+ "friend": {
+  "id": "top_of_light",
+  "label": "Sit up in the gallery at sunset",
+  "hint": "There are two chairs. There have always been two.",
+  "effects": [
+   {
+    "buff": {
+     "id": "inspired",
+     "label": "The whole sea at once",
+     "hours": 24
+    }
+   },
+   {
+    "rumour": true
+   }
+  ],
+  "text": "Nobody says anything until it is quite dark. Then the lamp, behind you, wakes.",
+  "min_friend": 50,
+  "once_per_day": true
+ },
+ "wealth": [
+  {
+   "price_bp": 9000,
+   "stock_bp": 7500,
+   "add": []
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 11500,
+   "stock_bp": 11500
+  },
+  {
+   "price_bp": 13000,
+   "stock_bp": 12500,
+   "add": [
+    {
+     "id": "spy_glass",
+     "words": "a brass spyglass, dented",
+     "price": 60,
+     "qty": [
+      1,
+      1
+     ],
+     "use": {
+      "good": [
+       "luxury",
+       2
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "culture": {},
+ "crisis": {
+  "siege": {
+   "stock_bp": 5000
+  },
+  "war": {
+   "price_bp": 11000
+  }
+ }
+}

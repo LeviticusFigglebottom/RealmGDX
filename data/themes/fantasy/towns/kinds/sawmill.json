@@ -1,0 +1,359 @@
+{
+ "id": "sawmill",
+ "doc": "The saw pit and its long blades: logs in at one end, a town's worth of beams out at the other.",
+ "types": [
+  "sawmill"
+ ],
+ "frontage": false, "over_cap": true,
+ "tier_min": "hamlet",
+ "rarity": 0.0,
+ "needs": {},
+ "why": "The woods about {town} come through here on their way to being houses.",
+ "words": {
+  "noun": "sawmill",
+  "verb": "Go into",
+  "names": [
+   "{owner}'s Saw Yard",
+   "The Long Blade",
+   "The Two-Man Pit",
+   "The Beam Yard"
+  ],
+  "greet": [
+   "\"Top or bottom? The bottom one gets the dust.\"",
+   "\"Count your fingers going in. Count them again coming out.\"",
+   "\"Oak's dear, pine's cheap, and elm does as it likes.\""
+  ],
+  "crisis": {
+   "siege": "\"Every beam I had is behind the gate now.\"",
+   "famine": "\"You can't eat sawdust. There's them that have tried.\"",
+   "fire": "\"Everybody wants beams. I've two hands and one pit.\"",
+   "plague": "\"We're cutting short boards. You know what for.\"",
+   "war": "\"Shafts, stakes and wagon beds. That's all I cut.\"",
+   "unrest": "\"I've locked up the axes.\""
+  }
+ },
+ "staff": [
+  {
+   "role": "sawyer",
+   "shift": "day",
+   "n": 1
+  },
+  {
+   "role": "pit hand",
+   "shift": "day",
+   "n": [
+    1,
+    3
+   ]
+  }
+ ],
+ "hours": {
+  "open": 6,
+  "close": 18
+ },
+ "stock": [
+  {
+   "id": "plank_load",
+   "words": "a load of sawn planks",
+   "price": 10,
+   "qty": [
+    4,
+    12
+   ],
+   "use": {
+    "good": [
+     "timber",
+     1
+    ]
+   }
+  },
+  {
+   "id": "roof_beam",
+   "words": "a roof beam, squared and dry",
+   "price": 24,
+   "qty": [
+    1,
+    5
+   ],
+   "use": {
+    "good": [
+     "timber",
+     2
+    ]
+   }
+  },
+  {
+   "id": "wedge_set",
+   "words": "a set of oak wedges",
+   "price": 3,
+   "qty": [
+    4,
+    10
+   ],
+   "use": {
+    "keep": "wedges"
+   }
+  },
+  {
+   "id": "firewood",
+   "words": "a bundle of offcuts for the fire",
+   "price": 2,
+   "qty": [
+    8,
+    20
+   ],
+   "use": {
+    "buff": {
+     "id": "warmed",
+     "label": "A good fire tonight",
+     "hours": 8
+    }
+   }
+  }
+ ],
+ "buys": [
+  "timber",
+  "iron"
+ ],
+ "buy_bp": 9000,
+ "till": [
+  90,
+  180,
+  360,
+  640
+ ],
+ "acts": [
+  {
+   "id": "bottom_man",
+   "label": "Work the bottom of the pit for an hour",
+   "hint": "You pull, and somebody above you pulls and steers. All of it lands on you.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.65,
+    "friend_bp": 20,
+    "win": [
+     {
+      "coin": 10
+     },
+     {
+      "friend": 4
+     },
+     {
+      "tire": 60.0
+     }
+    ],
+    "lose": [
+     {
+      "coin": 4
+     },
+     {
+      "tire": 70.0
+     }
+    ],
+    "win_text": "The plank falls away true from end to end. \"You kept the line. Most don't.\"",
+    "lose_text": "The cut wanders. \"That's not a plank. That's a bow.\""
+   }
+  },
+  {
+   "id": "log_roll",
+   "label": "Stand on the rolling log (2 copper a turn)",
+   "hint": "The pond, a wet log, and the sawyer's eldest, who has never been wet yet.",
+   "cost": 2,
+   "chance": {
+    "p": 0.33,
+    "win": [
+     {
+      "coin": 8
+     },
+     {
+      "fame": 2
+     }
+    ],
+    "lose": [
+     {
+      "tire": 10.0
+     }
+    ],
+    "win_text": "The sawyer's eldest goes in. There is a silence, and then the whole yard is roaring.",
+    "lose_text": "You go in. The yard was already roaring."
+   }
+  },
+  {
+   "id": "read_grain",
+   "label": "Pick the beam that will not warp",
+   "hint": "Six beams, all alike. One has a secret.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.45,
+    "win": [
+     {
+      "good": [
+       "timber",
+       1
+      ]
+     },
+     {
+      "friend": 2
+     }
+    ],
+    "lose": [
+     {
+      "friend": -1
+     }
+    ],
+    "win_text": "You run your palm along the third and stop. \"Take it. You've earned it.\"",
+    "lose_text": "\"That one'll be a hoop by spring.\""
+   }
+  }
+ ],
+ "thief": {
+  "id": "walk_off_plank",
+  "label": "Walk off with a plank on your shoulder",
+  "hint": "Nobody ever stops a person carrying a plank.",
+  "chance": {
+   "p": 0.45,
+   "friend_bp": 0,
+   "busy_bp": 1200,
+   "win": [
+    {
+     "good": [
+      "timber",
+      1
+     ]
+    }
+   ],
+   "lose": [
+    {
+     "friend": -50
+    },
+    {
+     "law": "Theft"
+    },
+    {
+     "fame": -3
+    }
+   ],
+   "win_text": "You nod at two people on the way out. They nod back.",
+   "lose_text": "\"That's not your plank.\" It seems somebody does."
+  }
+ },
+ "lord": {
+  "id": "mark_trees",
+  "label": "Claim the lord's timber",
+  "hint": "The straightest trunks are yours before they are felled.",
+  "effects": [
+   {
+    "good": [
+     "timber",
+     2
+    ]
+   },
+   {
+    "friend": -10
+   },
+   {
+    "standing": "Threaten"
+   }
+  ],
+  "text": "The sawyer rolls out the two best beams and does not help you load them.",
+  "rank_min": 3,
+  "once_per_day": true
+ },
+ "friend": {
+  "id": "dry_stack",
+  "label": "Ask for a beam from the dry stack",
+  "hint": "Seven years under cover. Not for sale.",
+  "effects": [
+   {
+    "good": [
+     "timber",
+     1
+    ]
+   },
+   {
+    "friend": 1
+   }
+  ],
+  "text": "\"My father stacked that. He'd have liked you.\"",
+  "min_friend": 50,
+  "once_per_day": true
+ },
+ "wealth": [
+  {
+   "price_bp": 9000,
+   "stock_bp": 7500,
+   "add": [
+    {
+     "id": "bark_strip",
+     "words": "a roll of bark for the roof",
+     "price": 1,
+     "qty": [
+      6,
+      16
+     ],
+     "use": {
+      "keep": "bark"
+     }
+    }
+   ]
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 11500,
+   "stock_bp": 11500
+  },
+  {
+   "price_bp": 13000,
+   "stock_bp": 12500,
+   "add": [
+    {
+     "id": "walnut_board",
+     "words": "a board of figured walnut",
+     "price": 45,
+     "qty": [
+      1,
+      3
+     ],
+     "use": {
+      "good": [
+       "timber",
+       3
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "culture": {},
+ "crisis": {
+  "siege": {
+   "price_bp": 15000,
+   "stock_bp": 5000
+  },
+  "famine": {
+   "price_bp": 11000
+  },
+  "fire": {
+   "stock_bp": 5000
+  },
+  "plague": {
+   "hours": {
+    "open": 9,
+    "close": 14
+   }
+  },
+  "war": {
+   "price_bp": 12500,
+   "stock_bp": 7000
+  },
+  "unrest": {
+   "hours": {
+    "open": 9,
+    "close": 15
+   }
+  }
+ }
+}

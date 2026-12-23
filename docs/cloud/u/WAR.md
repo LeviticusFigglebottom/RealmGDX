@@ -171,3 +171,67 @@ a small crown mostly loses the wars it begins.
    by the east road toward Ulengard, 08:00-09:00.
 4. "March with the host now": the muster field's edge, the hour lines, and the battle opening around the player.
 5. After the battle, the envoy's terms card. After the peace: the notice board and the O panel's treasury.
+
+## The messenger (the lead's slice plan and QA, 2026-12-23)
+
+- A battle the ruler was not in is told to him by a **runner from the host** (`game/world/realm/war_messenger.gd`): a toast says one is on the road; he comes in
+  out of sight, runs round the houses to wherever the ruler stands, follows a ruler who walks on and waits outside a door. "[interact] Hear the messenger": a
+  card with his own words; bread, a bed and 10 copper (a `Gift` deed the town sees), or back to the host. Only then do the board and the feed have it. Unheard for three
+  hours, he leaves his word at the board. The envoy's terms wait for him, at most 75 s of play. The word is saved; his body sets out again after a load.
+- On the march and at the camp's night the **sky goes with the Chronicle** (`ValleyOrientation.pass_minutes`).
+- A charge shouted by a ruler without a band is taken up by the line, which goes at once.
+- `test_war_*`: MARCH 23, STAY 18, LOSE 11, WALLS and FALL 14, HOST 20, TOWN 16 checks.
+- **Photograph:** seed 11, great crown, declare, sleep, wait at the Flagon until the battle is over, step outside: the runner on the square; the card; his walk away. At night
+  he carries a lantern. **Bodies and poses that do not exist yet:** a runner's dust and satchel, a bow or a knee before the ruler, a rider's horse.
+
+## Small realms with weight (the lead's slice plan, 2026-12-23)
+
+- **Who may call:** a ruler whom a bordering neighbour outweighs calls a league against it at the map table, Realm decrees. The row says beforehand who would swear, how
+  many men would march, what the envoys' gifts cost (25 coin a realm) and that the great neighbour will hold it against him. Realms join that border or fear the same neighbour and
+  are at war with nobody; no more than `politics.war_league_max` (3) march, the strongest first, so a league is a match for an empire and not half a world.
+- **What it is:** treaties in the Chronicle (`DIR_CALL_LEAGUE` 14), saved with it. The partners man his walls, and when he declares war on that neighbour their men stand in **his** host at 08:00.
+  Seed 11, the beset crown: 40 men become 160. Shattered Provinces, seed 6: 40 become 246 against 247. The war's own row counts them before the click.
+- **What it does not do yet:** a partner cannot be asked for coin and does not leave when you lose (its own calls: "The wars he did not begin"). Refusals: `DR_NO_PARTNER` 17, `DR_NOT_FEARED` 18.
+- **A player's ruler no longer falls in a battle he never saw.** The Chronicle named a bold ruler commander of his host, a player's too; its dice could kill him while he sat at the inn, and the
+  crown went to a stranger. An officer leads a player's host now (`commander`, apply.cpp); neither a battle's nor a town fire's lot takes a player.
+- Tests: `war_terms_test` [11] and [12]; `game/tests/war/test_small_crown.gd` (two worlds: a league that had formed by itself, and one he calls; `U_SMALL_ONLY=formed|called`).
+
+## How the war stands, from above and from below
+
+- One card (`game/world/realm/war_stands.gd`) at the map table and from the recruiting serjeant: who fights whom, both hosts by number and place, battles won and lost, the league, and then
+  **what is open to this player now and where**: a ruler, a soldier of the host and a bystander read the same war and different roads into it.
+- **A reign never ends without a word:** whatever took the crown (a claimant, a rising, a union, a war) is told once, on a card, in the history's own words for it.
+- **Photograph:** the card at the map table on the evening of a declaration; the league's row; the host leaving with several realms' banners. **Missing:** the partners' own colours on their men; envoys as bodies.
+
+## The wars he did not begin (2026-12-23, `claude/cloud-u-whole`)
+
+- **Nothing is done in his name.** The Chronicle decided for a player's realm as for any other: in three reigns of sixty years it declared six wars he never ordered, and could sign a peace, join a
+  league or swallow a neighbour. It still makes the draws (nothing else in the month shifts) and no longer acts on them.
+- **A war brought to him** is the same large event as his own: a herald's card with both hosts by number and who stands beside him, the levy called out the same evening, the march at 08:00, those who
+  fear the attacker and his own league in his host, a battle, a siege, terms. "Call a league tonight" stands on the card where somebody would answer.
+- **A league partner calls to arms:** a rider's card with three hosts by number and the last hour for an answer. March (his war too, border or not), stay at home (out of the league, and
+  remembered), or let the rider wait: asked again a day later, and after three days the silence is the answer. The decrees page has the same two roads.
+- **A realm that is losing to him cannot end the war for nothing:** it sues, and he names the price. One that is ahead or even may still let it go.
+- Tests: `war_terms_test` [13] to [16]; `game/tests/war/test_war_brought.gd` CALL and BROUGHT (the attacker's order is a labelled setup, `Chronicle.debug_declare_war`).
+- **Not done:** a partner cannot be sent coin instead of men; an ally's host does not march at his side as bodies of its own colours.
+- **Photograph:** the herald's card; the rider's card. **Missing bodies:** a herald at the gate, the rider and his horse.
+
+## Planted faults of the league, the card, the messenger and the reign (one copy of the game, 2026-12-23)
+
+| Fault | Caught by |
+| --- | --- |
+| The partners' coming is not told at the march | small crown LEAGUE |
+| The card leaves the league out | small crown STANDS |
+| The board has the battle before any runner | STAY: MESSENGER, and what follows it |
+| The end of a reign is marked and not shown | enlist PEACE: REIGN |
+| A player's ruler commands his host; the lot may take him | `war_terms_test` [12] (2 checks) |
+| No join, a free league, no grudge, any neighbour | `war_terms_test` [11] |
+
+| Fault (the wars he did not begin, `war_terms_test`) | Caught by |
+| --- | --- |
+| A player's realm decides for itself again | [15]: six wars in his name |
+| A war brought to him is not held as a decree war | [13] (5 checks), [14] |
+| His league stays at home when he is attacked | [14] `his_league_stands_in_his_host` |
+| No answer never lapses | [14] three days' silence |
+| A called war still needs a common border | [14] beyond the border |
+| The losing side may draw its peace | [16]: 24 wars ended for nothing |

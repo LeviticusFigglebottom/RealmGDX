@@ -19,6 +19,15 @@ and who answers the interact key) and `game/tests/z/test_z_long_play.gd` (30 day
 | Theme dialogue | **`data/themes/<theme>/dialogue`** (T's B5 data theme) | P's pack folder `game/themes/<theme>/data/dialogue` is gone; its town talk moved | Done |
 | The war band's muster and the drill-master | The muster stands at the training yard's south rail, level with Ser Aldric's post; the drill-master keeps the ground west of the drill ring | - | Done (INBOX_Z item 6) |
 
+| A war's decree: X's price and U's war | The host is **U's** `war_levy_estimate`; its price is **X's** `directive_cost`; the card shows that sum and the treasury | - | Done |
+| A bed in town | **`TownLife.no_bed`** holds the Flagon's two rules (from dusk; not while the watch is after you) for every inn; the clock is `ValleyOrientation.after_rest` | CT's inns ask before they take the money | Done |
+| A place found on foot | **Y's sight** (past thin trunks and passers-by) | SK's scouting lengthens it | Done |
+| What a forged piece sells for | **W's** worth and glut | SK's perks multiply it once; no second town factor | Done |
+| The fine on a crime | **X's** `fine_for` | SK's perk multiplies it (`bounty_for`) | Done |
+| A trip's hours | one pace, `ValleyRoadTravel._pace_of`, for the card and the clock | - | Done |
+| A fall in a dungeon | **DB** tells the story | **X** draws the fade and passes the hours | Done |
+| Notices | **`ValleyFirstHour.tell`** paces them: one new system in ten minutes at first, one paced notice on arriving in a town (CT) | - | Done |
+
 ## One purse
 
 `ValleySurfaces` holds the purse. `ValleyPurse` keeps the copies equal to it (ItemLedger coin, PropertyDeeds coin,
@@ -44,5 +53,4 @@ played life by `game/tests/w_ledger/test_w_one_ledger_journey.gd` (buy, steal, g
 ## Open, for the PC and the owner
 
 - Soak: classic 5 of 6 and v2 5 of 6 with `160c803b` (see `docs/WORLD_VITALITY.md` run Z).
-- `test_walked_valley_soak` (P) needs recalibrating on the fixed clock (it was tuned on a Chronicle that ran twice a day).
-- Memory: a night's autosave keeps about 3 MB in the walked scene (`STATUS_Z.md`).
+- The purse: Belorgard starts with 2000 and gets 160 a day, and that stays (the lead, 22 December); demand for the same goods is to fall instead (N, W).

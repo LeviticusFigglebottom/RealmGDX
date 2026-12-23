@@ -227,6 +227,8 @@ func open_granary() -> Dictionary:
 	var burned := bool(st.get("granary_burned", false))
 	var grain: int = dl.pack_grain(player_slot)
 	var body := ThemeData.word("granary.body", "Sheaves of the valley's tithe lie stacked to the rafters under dry thatch. Old Wendel Marsh keeps the key.")
+	if AwayTown.is_away(valley):   # cloud Y: another town's granary has its own keeper
+		body = "Sheaves of the tithe of %s lie stacked to the rafters under dry thatch." % s.settlement_name()
 	if burned:
 		body = ThemeData.word("granary.burned", "Blackened posts stand over a floor of ash. The smell of scorched grain hangs over the yard.")
 	var facts: Array = [{"k": "Condition", "v": "Burnt out" if burned else ("Restocked" if bool(st.get("granary_resupplied", false)) else "Sound")}]
@@ -376,7 +378,7 @@ func open_arrest() -> Dictionary:
 		facts.append({"k": "Charged with", "v": String(r.charge_words)})
 		facts.append({"k": "Fine", "v": VoiceWords.money(int(r.get("fine", 0)))})
 	facts.append({"k": "Your purse", "v": VoiceWords.money(int(r.get("purse", 0)))})
-	return _card.present({"title": String(r.guard.guard_name), "subtitle": "The watch of Belorgard",
+	return _card.present({"title": String(r.guard.guard_name), "subtitle": "The watch of %s" % _session().settlement_name(),
 		"body": "\n".join(r.lines), "facts": facts,
 		"choices": choices, "show_hints": true, "realm_material": "forge_iron"})
 
@@ -394,7 +396,7 @@ static func _arrest_row(id: String, label: String, r: Dictionary) -> Dictionary:
 		"arrest:jail":
 			return {"id": id, "text": label, "enabled": true, "hint": "A night in the cells, and the crime is answered."}
 		_:
-			return {"id": id, "text": label, "enabled": true, "hint": "Steel against the watch. Belorgard will not forget it."}
+			return {"id": id, "text": label, "enabled": true, "hint": "Steel against the watch. The town will not forget it."}
 
 
 func _on_choice(id: String) -> void:

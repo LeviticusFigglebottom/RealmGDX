@@ -1835,7 +1835,7 @@ func _wake_clear_of_foes() -> void:
 				to = town
 				woke = "town"
 		if to != Vector3.INF:
-			to.y = float(world.landscape.ground_y_at(to.x, to.z)) + 0.1
+			to.y = float(world.ground_y_at(to.x, to.z)) + 0.1
 			world.teleport_player(player_actor, to)
 			player_actor.velocity = Vector3.ZERO
 	if combat_encounters != null and is_instance_valid(combat_encounters):
@@ -1930,7 +1930,7 @@ func _on_foe_stirring(id: String, at: Vector3) -> void:
 		return
 	for rec: Dictionary in df.occupants:
 		if String(rec.id) == id:
-			ai_director.voices.cry(String(rec.species), "stir", at)
+			ai_director.voices.cry("hoard_keeper" if float(rec.get("rouse_t", -1.0)) >= 0.0 else String(rec.species), "stir", at)
 			return
 
 
@@ -3005,11 +3005,16 @@ func action_rest_tavern() -> Dictionary:
 		if hud != null:
 			hud.show_toast("The innkeeper looks past you to the door. \"The watch is asking after you. No room here until that's settled.\"")
 		return {"ok": false, "error": "wanted"}
+	var fighting := ValleyRest.fight_refusal(self, local_slot)  # lane N: no room is let in a fight or while a battle is open
+	if fighting != "":
+		if hud != null:
+			hud.show_toast(fighting)
+		return {"ok": false, "error": "fight"}
 	var rests_before := int(session.surfaces.player_state(local_slot).get("rest_count", 0)) if session.surfaces.has_player(local_slot) else 0
 	session.surfaces.submit(local_slot, &"rent_room", {inn_id = &"sunken_flagon", nights = 1})
 	session.surfaces.submit(local_slot, &"rest", {kind = &"sleep", hours = 8})
 	session.surfaces.flush()
-	ValleyOrientation.after_rest(self, rests_before)  # prod-quest: a night's rest runs the living clock to first light
+	ValleyOrientation.after_rest(self, rests_before, true)  # prod-quest: a night's rest runs the living clock to first light
 	var rests_after := int(session.surfaces.player_state(local_slot).get("rest_count", 0)) if session.surfaces.has_player(local_slot) else 0
 	if rests_after <= rests_before:  # cloud X: no room was paid for, so no night passed; say so instead of a sleep
 		if hud != null:
@@ -5429,6 +5434,8 @@ func _sync_district_banner(force: bool = false) -> bool:
 	if world == null or hud == null or player_actor == null or not is_instance_valid(player_actor):
 		return false
 	var dist_name := dungeon_place_name() if _in_dungeon else world.get_district_at(player_actor.global_position, _last_district_name)
+	if AwayTown.is_away(session):   # cloud Y: the same ground, another town's name on it
+		dist_name = dist_name.replace(ValleyMap.HOME_NAME, session.settlement_name())
 	if not force and dist_name == _last_district_name:
 		return false
 	_last_district_name = dist_name
