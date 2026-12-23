@@ -157,6 +157,11 @@ static func press_card(v: LivingValley, id: String) -> bool:
 	return false
 
 
+## The yes on the forge's card (E there asks first); false when no such card is open.
+static func take_shift(v: LivingValley) -> bool:
+	return card_ids(v).has("shift_yes") and press_card(v, "shift_yes")
+
+
 static func prompt(v: LivingValley) -> String:
 	return v.interact_prompt()
 

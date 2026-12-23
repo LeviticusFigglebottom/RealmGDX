@@ -5,13 +5,25 @@ extends "res://tests/life/test_life_inheritance.gd"
 ##   SW2 planted fault: without the world's answer the old words stand on the green
 
 
+## The key as the player's keyboard sends it: the pages' host reads it, not the valley.
+func _key_i() -> void:
+	for down: bool in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = KEY_I
+		ev.physical_keycode = KEY_I
+		ev.pressed = down
+		Input.parse_input_event(ev)
+		await _frames(2)
+	await _frames(6)
+
+
 func _pack_warns() -> bool:
-	await LJ.press(self, v, &"inventory")
+	await _key_i()
 	await _frames(20)
 	var hit := root.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.is_visible_in_tree() and l.text.contains("Too heavy to swim"))
-	var scr := root.find_children("*", "InventoryScreen", true, false)
+	var scr := root.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is InventoryScreen and (n as InventoryScreen).is_visible_in_tree())
 	_kg = (scr[0] as InventoryScreen).get_encumbrance_kg() if not scr.is_empty() else 0.0
-	await LJ.press(self, v, &"inventory")
+	await _key_i()
 	await _frames(10)
 	return hit
 

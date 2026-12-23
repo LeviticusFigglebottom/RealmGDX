@@ -137,6 +137,8 @@ func _run() -> void:
 	var p_shift0 := homes.purse_of(slot)
 	await _use(v)
 	await _frames(4)
+	LJ.take_shift(v)                          # the smith asks first
+	await _frames(4)
 	var p_shift1 := homes.purse_of(slot)
 	await _use(v)
 	await _frames(4)

@@ -266,6 +266,8 @@ func _run() -> void:
 	await LJ.walk_to(self, v, v.world.smithy_pos, 4.5)
 	await LJ.press(self, v, &"interact")
 	await _frames(4)
+	LJ.take_shift(v)
+	await _frames(4)
 	var craft1 := TradeSkills.level_of(led, slot, "craft")
 	var c_after := v.session.surfaces.coin_of(slot)
 	var wage := int((ValleySurfaces.WORKPLACES[&"smithy"] as Dictionary)["wage"])

@@ -389,6 +389,7 @@ $godotSuites = @(
     # Every fall of a day makes the next blade likelier to be the last; warned, on the card, mended by a night; planted fault.
     @{ Name = "test_life_companion_falls"; Script = "res://tests/life/test_life_companion_falls.gd" },
     @{ Name = "test_pack_swim_words"; Script = "res://tests/life/test_pack_swim_words.gd" },
+    @{ Name = "test_opening_habits"; Script = "res://people/tests/test_opening_habits.gd" },
     # B2 cloud X part 4: the houses' arrears, repossession, recovery, catch-up cap and save section (headless session).
     @{ Name = "test_m_valley_homes_rules"; Script = "res://tests/world/test_m_valley_homes_rules.gd" },
     # Cloud W ledger (house chest): New Journey -> buy a house, goods/money/item into its ItemLedger chest (weigh nothing), sleep, F5/F9, out again; old stash migrates (about 3 min).

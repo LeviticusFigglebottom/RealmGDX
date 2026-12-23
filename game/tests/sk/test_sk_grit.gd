@@ -139,6 +139,8 @@ func _shift(v: LivingValley) -> void:
 	await LJ.walk_to(self, v, v.world.smithy_pos, 4.5)
 	await LJ.press(self, v, &"interact")
 	await _frames(4)
+	LJ.take_shift(v)
+	await _frames(4)
 
 
 func _run() -> void:
