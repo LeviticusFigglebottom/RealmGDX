@@ -1,4 +1,4 @@
-# Result 1223_125205_look-compass (part, 1 to come, 13:22 UTC, by GT8)
+# Result 1223_125205_look-compass (final, 13:25 UTC, by GT8)
 - branch: claude/prod-ui-compass@c09edd67; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | BASE_test_flagon_first_minute | 1 | 93 | 0 | 1 |
 | BASE_test_hud_layout | 0 | 74 | 0 | 0 |
 | BASE_test_onboarding_card_height | 1 | 7 | 0 | 0 |
+| BASE_test_valley_polish | 1 | 407 | 0 | 10 |
 | alone_test_overhaul_p6b_live_combat | 0 | 232 | 0 | 2 |
 | compass_goal_mended_copy | 1 | 0 | 1 | 0 |
 | compass_goal_mended_copy2 | 1 | 134 | 0 | 1 |
@@ -68,6 +69,21 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
   [PASS] CH4 :: the journal keeps the full words -- []
   [PASS] CH5 :: planted: the full words are 328 -- 
 ONBOARDING CARD HEIGHT: FAIL (5 checks, 1 failed)
+```
+
+**BASE_test_valley_polish** (rc=1, 407 s)
+```
+  [FAIL] INPUT :: zero_raw_key_inputmap_action_routing_verified — player_keys_open_nothing=true dev_f8_opens=true f8_closes=true book=true esc=true ctrl_f1_hints=true dev_f2_only_burns=true E_shift=0->0 E_grain=0->0
+VALLEY_POLISH_SUITE FAIL passed=20 failed=1 total=21
+(tail)
+  [PASS] LAUNCHER :: start_world_valley_mounts_full_stack_with_menu_return — scene=valley stack_ok=true btn=true
+  [PASS] LAUNCHER :: return_to_menu_tears_down_valley_with_0_orphans_and_discovers_saves — saves=2 orphans=0 lpf=0 paused=false
+  [PASS] LAUNCHER :: launcher_teardown_0_orphans — orphans=0
+  [PASS] TEARDOWN :: zero_orphan_nodes_at_suite_exit — orphans=0 lpf=0
+DETERMINISTIC_DIGEST=2f790f10360b1b04661b159117a8553e4282c6a78e989ef5d4e4776a0b263c3a
+VALLEY_POLISH_SUITE FAIL passed=20 failed=1 total=21
+WARNING: 484 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 **alone_test_overhaul_p6b_live_combat** (rc=0, 232 s)
