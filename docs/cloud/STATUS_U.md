@@ -3,12 +3,16 @@
 **2026-12-23, 10:00 UTC: new session started** (the one before stopped at about 07:25 UTC). Its six open branches (`-history`, `-envoys`, `-fame`, `-heralds`, `-presets`, `-laws`) are
 joined on Z's newest batch `cloud-z-next3` ae3aa30aa: **`claude/cloud-u-joined`, WIP; do not merge yet.** `chronicle/` changed on it.
 
-| Now (13:10 UTC) | Branch | State |
+| Now (14:20 UTC) | Branch | State |
 | --- | --- | --- |
-| **the join of the six, on `cloud-z-next5` 22401d1f6** | `claude/cloud-u-next` 68f1f32aa (holds `cloud-u-ready`) | not READY yet. On its base next4: 59 rows run, all green but four preset journeys, which were the tests' (the terms come with an envoy now; two pinned seeds had other worlds), repaired. On next5: Chronicle CI all portable gates, goldens unchanged; lints clean; soak and rows running; caches to be baked at the end |
+| **the join of the six and the heir, on `cloud-z-next5` c8187474a** | `claude/cloud-u-next` eca7d7a2e (holds `cloud-u-ready` and `cloud-u-heir`) | not READY yet: about 70 Godot rows running. Chronicle CI all portable gates, goldens as next5 has them (PR's free_cities bless, none of U's); lints clean; caches baked. `chronicle/` changed |
+| **V95, QA 13:41 #1: the realm notices the heir** | in it | done: `OP_P_SUCCEED` (SIM_CONTRACT 20.17). The player's id is the heir from then on, under the name the family gave, twenty years old; the parent has a record of their own; a crown passes by right; events before it keep the parent's name. `chronicle/tests/succeed.sh`, `test_ruler_save` RS9 to RS11 (12/12), `test_n_family_unit`. For N: four lines in `valley_family.gd` `hand_on` |
+| **V10, QA 13:41 #2 and #4** | in it | the arrival card and the goal line name the serjeant by the training yard until he signs; the map table speaks to a ruler as one |
+
+**The bands (VISION 4.2) on next5's history with U:** 5 of 6. shattered_provinces misses one probe of the small causes (the fire's shift of effective realms, over two standard errors); on seeds 11 to 20 that probe is inside and another one misses. PR's history without U misses none there. No band of the long run is missed. Runs U and UA in `WORLD_VITALITY.md`. For the lead or PR: whether that is noise or U's longer sieges needs more seeds than ten.
 
 **To Z, where next5 and U met, so that you find it done:** `OP_FEAST` and `economy.trade_terms` keep their numbers, U's `OP_STRIKE` and `politics.court_initiative` come after them. "A Land at War" (experience `war`) uses U's `WarStart` (a war with a place in the line, in every preset); PR's `wait_for_war` serves
-the presets of frequent war under every other way to begin. The town's runner and the war's messenger wait for each other. **One law on spells:** U's licence law and SK's `MagicLaw` would have charged one cast twice and sold two licences; `MagicLaw` judges alone, the realm's laws say it aloud, the notice board sells the same licence.
+the presets of frequent war under every other way to begin. The town's runner and the war's messenger wait for each other. **One law on spells** (they did charge one cast twice for an hour on this branch; `test_sk_magic_law` found it): U's licence law and SK's `MagicLaw` would have charged one cast twice and sold two licences; `MagicLaw` judges alone, the realm's laws say it aloud, the notice board sells the same licence.
 
 | Side by side | Branch | State |
 | --- | --- | --- |
