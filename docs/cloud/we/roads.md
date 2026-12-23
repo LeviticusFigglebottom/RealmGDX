@@ -40,3 +40,10 @@ stores without end and nothing spoiling (kinder than the game). Market goods pay
 unit moves the price, and the market's purse gets 160 a day. Best found: nothing at 75 %, 0.5 coppers a day at 90 % (honest mixed work: 166). Things on the keeper's stall have no glut, so there
 his buying price stops short: a thing laid by never sells for more than 0.90 of what it cost at its cheapest (apples would
 have paid 1.72 times at the asking price's season, never 3.75: he asks 1.2 and pays 0.55). Winter firewood came down from 1.25 to 1.2.
+
+## Neighbour suites to run where the parts are joined (queued here, not run by this part unless named under Tests)
+`scenes/valley/tests/test_valley_mounts.gd`, `mounts/tests/test_horse_ride.gd`, `mounts/tests/test_horse_river.gd`,
+`tests/w_travel/test_w_travel_live.gd`, `tests/w_travel/test_arrival_truth.gd`, `tests/w_travel/test_w_fix_luxury_live.gd`,
+`scenes/valley/tests/test_ws7_economy.gd`, `scenes/valley/tests/test_ws5c_one_purse.gd`,
+`items/tests/test_items_valley_live.gd`, `items/tests/test_item_loop.gd`, `world/townlife/tests/test_town_sizes.gd`,
+`scenes/valley/n/tests/test_n_land_unit.gd`, `test_n_land_e2e.gd`, `test_n_needs_unit.gd`, `test_n_needs_e2e.gd`, `test_n_water_e2e.gd` (same folder).
