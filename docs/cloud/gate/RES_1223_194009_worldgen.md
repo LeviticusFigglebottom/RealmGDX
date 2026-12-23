@@ -1,7 +1,17 @@
-# Result 1223_194009_worldgen (part, 1 to come, 19:47 UTC, by GT3)
+# Result 1223_194009_worldgen (part, 4 to come, 19:47 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 3229fadb9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-3229fadb is 200a955b and one viewing tool more; what is green on 200a955b (1223_181215, 1223_181347: home_land, z_belorgard_fit, kept_ground, every_script_loads, biome_looks, region_plan) holds for it.
+**test_settlement_planner on 3229fadb: 15 of 20, four rows red by measure and one by time:**
+
+- seed 5, settlement_hamlet_1 has only 3 buildings (1 fault in 24 settlements)
+- no landmark: seed 5 settlement_hamlet_2, seed 7 settlement_hamlet_1
+- 3 of 4 fisheries stand farther from the river than their settlement's centre (seed 1: 122 m against 107, seed 3: 230 against 224, seed 7: 113 against 98)
+- rural_spread 2 moves the mean distance from the centre only from 36.3 to 37.3 m (the nearest neighbour does move, 16.2 to 23.0 m)
+- 417.4 ms a settlement (gate 400), with three jobs beside it: a number, no verdict
+
+The suite was green when it last stood in an answer, on older commits. To see where the rows came in it runs on cf221e33 (the lands before the slopes join), 48a763c1 (the trunk 5db69a54 with nature, without the lands) and 5ab9c11b (the playtest).
+
+3229fadb is 200a955b and one viewing tool more; what is green on 200a955b (1223_181215, 1223_181347: home_land, z_belorgard_fit, kept_ground, every_script_loads, biome_looks, region_plan) holds for it. test_region_pages runs.
 
 0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
