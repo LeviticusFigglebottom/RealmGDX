@@ -118,6 +118,21 @@ func world_state() -> Dictionary:
 		"people": hash(v.session.deeds.store.snapshot()), "rows": rows()}
 
 
+## What the Chronicle and the road's log hold, in words: only printed, when two worlds that should be the same are not.
+func told() -> Dictionary:
+	var out := {"wild": JSON.stringify(WildEncounterLog.of(v.session).to_dict(v.local_slot), "", true)}
+	var ev: Array = v.session.chronicle.call(&"events_since", 0, 0.0, false)
+	for e: Variant in ev.slice(-120):
+		out["event " + str((e as Dictionary).get("id", 0))] = "%s | %s" % [str((e as Dictionary).get("tick", "")), str((e as Dictionary).get("text", ""))]
+	return out
+
+
+func _print_apart(a: Dictionary, b: Dictionary) -> void:
+	for k: String in a.keys() + b.keys().filter(func(x: Variant) -> bool: return not a.has(x)):
+		if a.get(k) != b.get(k):
+			print("    APART %s\n      card: %s\n      call: %s" % [k, str(a.get(k, "-")), str(b.get(k, "-"))])
+
+
 ## The save's sections by name, hashed, once every system has looked at the new hour.
 func save_sections() -> Dictionary:
 	var left := LOOK_S
@@ -271,9 +286,11 @@ func _run() -> void:
 	v.defeat_behind_fade = false
 	var b_states: Array = []
 	var b_sections: Array = []
+	var b_told: Array = []
 	for i in 3:
 		var d := await _defeat()
 		b_states.append(world_state())
+		b_told.append(told())
 		b_sections.append(await save_sections())
 		print("    one call %d: longest frame %.0f ms (cpu %.0f)" % [i, d["wall"], d["cpu"]])
 	# the plant for DF3: a save let go in the wake, as the end of the fight did
@@ -303,6 +320,8 @@ func _run() -> void:
 		var d := await _defeat()
 		whole = whole and bool(d["ok"]) and int(d["minutes"]) == HOURS * 60
 		var st := world_state()
+		if st != b_states[i]:
+			_print_apart(told(), b_told[i])
 		same = same and st == b_states[i]
 		said.append("%d: %s tick %d%s" % [i, st["hash"], st["tick"], "" if st == b_states[i] else " WANT %s" % str(b_states[i])])
 		diff.append_array(differing(await save_sections(), b_sections[i]))

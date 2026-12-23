@@ -207,11 +207,11 @@ func _open_lane(lv: LivingValley, dummy: Vector3) -> Array[Vector3]:
 					for y: float in [0.8, 1.7, 2.6]:
 						free = free and not HitSweeper.world_blocks(dsp, at - o * 4.0 + Vector3(0, y, 0), at + o * 17.0 + side * x + Vector3(0, y, 0), lv._player_shot_exclude())
 				# Nor anything a bolt would strike that the lens does not rest on (the yard's timber post since the skills came),
-				# also to where he turns before he lets go (20 degrees either way).
-				for turn: float in [-20.0, 0.0, 20.0]:
+				# also to where he turns before he lets go (20 degrees either way, and some to spare: a low wall lies under the lens's ray).
+				for turn: float in [-27.0, -20.0, -13.0, 0.0, 13.0, 20.0, 27.0]:
 					var way := o.rotated(Vector3.UP, deg_to_rad(turn))
-					for x: float in [-1.0, 0.0, 1.0]:
-						var q := PhysicsRayQueryParameters3D.create(at + side * x + Vector3(0, 1.4, 0), at + way * 17.0 + side * x + Vector3(0, 1.6, 0), RangedArrowProjectile.DEFAULT_COLLISION_MASK, lv._player_shot_exclude())
+					for h: float in [0.7, 1.5]:
+						var q := PhysicsRayQueryParameters3D.create(at + Vector3(0, 1.4, 0), at + way * 19.0 + Vector3(0, h, 0), RangedArrowProjectile.DEFAULT_COLLISION_MASK, lv._player_shot_exclude())
 						free = free and dsp.intersect_ray(q).is_empty()
 				if free:
 					return [at, o]
