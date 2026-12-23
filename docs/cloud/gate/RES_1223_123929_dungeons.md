@@ -25,5 +25,6 @@ Run on claude/prod-moments-one 22059f03, as the text of the request says; its he
 op_lint: 0 open operators (92923f95's `site_live.gd::points` is mended).
 
 **spire MO2 is red, and it matters: the new piece shuts a way.** In hold 0 the walk no longer reaches level 2: its rooms, the hero room, the links K02 and K03, the shortcut's mechanism, a reward and **the boss** (whole line below). The same plan without the piece passes, since the check counts only faults the piece brings.
+It is so in both hold plans (0 and 1), in hold 1 with the key `lock0` out of reach too, so such a spire could not be finished. Common to both: the spiral stair K02 has neither foot nor top reachable ("STAIR_FOOT_UNREACHABLE:K02:spiral_up", "STAIR_TOP_..."), so the machine very likely stands on or before that stair. Dens and delves show no new fault.
 
 
