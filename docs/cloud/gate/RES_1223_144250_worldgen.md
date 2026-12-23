@@ -1,4 +1,4 @@
-# Result 1223_144250_worldgen (part, 2 to come, 15:16 UTC, by GT3)
+# Result 1223_144250_worldgen (part, 1 to come, 15:26 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ e98dd7428; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_town_duties is not on e98dd742 either;** the duty branch 3a37f108 has it. The run on a local merge of the two (home e40c79f5 and duty 3a37f108) is PASS, 40 villages and towns: RES_1223_143951_worldgen.md.
@@ -22,7 +22,7 @@ The suites not in the table when 1223_150029 came are run on that request's newe
 
 **test_biome_flora on ab13c99e, four red rows (4 on 6c4a625e, others among them):** the border row D is green, deepwood stays green. A2 now tells apart why a plant stands otherwise: savanna has 10 plants and steppe 12 that stand neither where the temperate ones do nor where a tree made way. The two pins are unchanged (43b1a745af026ff2/11263 and 829c40999256fe37/6244): steady since the merge d3e67d8d, see RES_1223_140704_worldgen.md; to be renewed if Belorgard looks right.
 
-1 pass, 6 not; SCRIPT ERROR 0; leaks at exit: test_home_land_climate_plant_thin.on_ab13c99e
+1 pass, 7 not; SCRIPT ERROR 0; leaks at exit: test_home_land_climate_plant_thin.on_ab13c99e, test_z_belorgard_fit.on_ab13c99e
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -33,6 +33,7 @@ The suites not in the table when 1223_150029 came are run on that request's newe
 | test_region_plan | **red** | 75 | 1.9 | 3 |
 | test_settlement_actors | **red** | 100 | 1.9 | 3 |
 | test_settlement_people | PASS | 89 | 2.0 | 3 |
+| test_z_belorgard_fit.on_ab13c99e | **red** | 678 | 3.0 | 2 |
 
 test_biome_flora.on_ab13c99e:
 ```
@@ -72,6 +73,11 @@ test_settlement_actors:
 ```
 FAIL planted: a net without links leaves walkers off the streets ()
 FAILED (1)
+```
+
+test_z_belorgard_fit.on_ab13c99e:
+```
+FAIL FIT7 planted fault: the gate off, a key reader takes the key from the nearer pick  [{  }]
 ```
 
 test_region_lands_seeds_40_sizes_medium, all L, T, W, Q and S lines:
