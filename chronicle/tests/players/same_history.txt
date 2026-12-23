@@ -1,0 +1,16 @@
+# Two lives in one world (tests/same_history.sh): slot 0 takes over the ruler of the first town's realm and goes to war,
+# slot 1 its great lord: a first year of deeds, then a plot that is still open at year 6, when the world is saved.
+y5 0 join s1 ruler_s1
+y5 1 join s1 lord_s1
+y5+60 1 deed_kill_bandit 1 s1
+y5+1440 1 deed_mediate 2 s1
+y5+2880 1 deed_deliver 3 s1 0 200
+y5+4320 1 deed_debt 4 s1
+y5+400000 0 cmd 1 directive 6 enemy_s1
+y5+470000 1 cmd 5 plot back claimant_s1
+y5+480000 1 cmd 6 plot win_persuade court_s1
+y6+60 1 cmd 7 plot win_pay court_s1 2000
+y6+20000 1 cmd 8 plot strike
+y6+21440 1 cmd 9 plot revolt
+y7 0 leave 2
+y7 1 leave 10

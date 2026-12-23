@@ -183,4 +183,66 @@ Two faults in the game, both met by a player:
   granary's look round uses the same rule.
 
 `test_crime_notice` (seconds, no valley) holds both, each with its planted fault: with one throw an hour 47 of 200
-sprees of six, done 6 m from a bystander looking on, go wholly unseen; with one per deed, none.
+sprees of six, done 6 m from a bystander half turned away, go wholly unseen; with one per deed, none.
+
+### Close and facing sees it (branch `claude/cloud-sk-magic-law-next`, on top of the above)
+
+Measured in the walked market (18 moments over three days, every kept stall, 75 theft spots): of 28 people within 10 m,
+facing the thief, the rule before both repairs saw with 8; now with 25, and the other three stood behind a stall that
+covers a man. Spots where nobody saw fell from 44 to 20; at 13 of the 18 moments a thief who looks about still finds a
+stall nobody watches.
+
+- **No die for whoever is close and facing.** One throw a deed still let one in five look straight at a theft 6 m off and
+  miss it. Within earshot (4 m), or within 10 m and facing (60 degrees either side), they see it. The die is left for the
+  doubtful edge: 10 to 18 m, or the corner of an eye.
+- **The body that shows is the body as it stands.** Crouched behind a chest-high stack you are hidden. A cast from the
+  hand is judged at the hand, the chest or the head, not 1.2 m above the hand, which looked over walls.
+
+What a player reads: nobody within 4 m, nobody within 10 m looking this way, or something between that covers your
+height. Magic uses the same eyes. The knob, the Deed, the hood and the roguery keys are as they were. More thieves are
+wanted by night, and the inn gives a wanted player no bed (`ValleyLaw.refuses_rest`): `test_w_ledger_law` WL11 pays the
+fine first when its theft was seen. Test: `game/tests/life/test_witness_rule.gd` (WR1-WR9, seconds).
+
+
+## Silencing a witness (spec G053, 2026-12-23)
+
+Somebody saw it, or heard of it. The player can go to them before (or after) the watch does. Nothing new was built: the
+talk's Bribe and Threaten, the people's memories, the charge sheet and the assize are joined by one mark.
+
+| | |
+| --- | --- |
+| Where | in talk, on the **Bribe** and **Threaten** rows. The one you robbed works behind a counter and cannot be walked up to, so the stall's card has a row for it: "Have a quiet word with Dain about what you took from his stall" |
+| What they say | "Pay her to forget what she saw at the stall (28 coppers)", "Make him afraid to speak of what he saw at the stall" (`ValleyLaw.silence_stake`, `known_words`). All they know of you is one matter, the gravest named first |
+| To whom | only somebody the player **can know of**: the witness the notice named ("Tessa saw you"), the one it was done to, or whoever has said it to the player's face ("What do folk say of me?" finds the "2 others") |
+| The price | the crime's own fine, up to half more from the honest and up to half more from the greedy, half from one who only heard; a **victim wants what was taken (coin and ware) besides**, so a robbed keeper costs more than the theft gave. At least 10 a crime, 600 in all |
+| Coin taken | they say nothing of it **for good**: no gossip, no night's report, no word on the hour, no place at the assize. The Bribe itself is known to them alone |
+| Coin refused | an honest one (30 or more) or a guard tells the watch there and then: **offering a bribe** is a charge of its own, and they are its witness. Anyone else only says no. The answer is the same all day |
+| A threat that works | the same silence, of the threat too, for **1 to 7 days**: two for most, up to seven for the timid, one for the bold (`PeopleSim.fear_days`). Then it all may come out: the crime and the threat, two charges. Coin can replace fear |
+| A threat that fails | always told: **making threats** |
+| Being seen at it | whoever stands within 6 m and looks (`ValleyDeeds.TALK_SEEN_M`, the witness rule's own sight) is a witness of the bribe or the threat |
+| What is on the sheet | stays there. The panel says "The charge stands, with one witness fewer". The assize hears fewer (`court_witnesses`), the case weighs less (each eyewitness is about 28 points of TrialSim's score), and its card says how many who know "will not speak" |
+
+The odds are Bribe's and Threaten's own (`attitude_p`). For silence the coin's worth counts up to four days' living (the
+price is already fair), honesty weighs once more, and a grave crime (a fine of 80 or more) or one done to them is
+harder: with nobody's temper changed, Dain takes it 81 times in a hundred, Vela 47, Wendel 24.
+
+**How it holds.** `PersonStore.silenced`: "person:event" -> 0 (paid) or the tick the fear ends. The memory is not
+touched. `PeopleSim.keeps_quiet` (the mark, or `is_bought`) is asked by gossip, the night's reports, the guards, the
+sheet (`_remembered_by_others`, `_teller_of`) and the court. The Bribe or Threaten deed carries the crimes it is about
+(`silences`) and their gravest as its cause. A crime added later to the same chain needs nothing here; with no words of
+its own in `known_words` it reads "the poaching".
+
+**Changed besides.** In the walked town, who sees a bribe, a threat or a yielding in a talk is now a matter of sight
+within 6 m; it was whoever the schedule had at the inn, wherever the talk was. Bounties wear off before the
+hour's new charges are posted, so a crime that comes out after days away is not let go in the same breath. Somebody who took a bribe no longer
+reports that same bribe in the night (`nightly` did not ask `is_bought`).
+
+**Limits.** No eraser: it costs more than the theft gave, each witness is asked apart, a guard who has heard the cry
+still comes, and what he knows he says in court. Going to a guard with his warrant in hand opens the arrest, not this.
+Killing a witness is still not possible in town (`living_valley.gd` `_melee_foes`: blows meet only combat encounters
+and the wild); what it would need stands under "Not changed, with evidence" above, and then a `Kill` that ends a
+memory: `court_witnesses` and `_remembered_by_others` do not ask today whether somebody is alive.
+
+Tests: `test_silence_rules` (numbers, control and planted faults, no walked town) and `test_life_silence` (from New
+Journey). PC: a stall just robbed, E, the card's quiet word and the talk panel with the two long rows; the panel's line
+after it; the assize card with "Will not speak".

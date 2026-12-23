@@ -27,6 +27,11 @@ const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
 const SEED := 12
 const BOOT := {"preset": "old_empire", "seed": SEED, "jump_in_year": 2, "player_slots": [0, 1]}
 
+## Cloud U laws: a toll and a tithe stand only where the realm's laws say so (docs/cloud/u/LAWS.md), and which realm has
+## them follows the seed. This suite is about the collectors, so it pins both laws; what they do elsewhere (no law, no
+## collector, a free bridge) is C11 here and res://tests/laws/.
+const LAWS := ["tolls", "tithes", "alms", "guest_right"]
+
 var _passed := 0
 var _failed := 0
 var _digest: PackedStringArray = []
@@ -62,6 +67,7 @@ func _journey() -> Dictionary:
 	var s := _boot()
 	if s == null:
 		return {}
+	RealmLawBook.of(s).pins = {0: LAWS}
 	var clock: Node = _LivingClockT.new(s)
 	root.add_child(clock)
 	clock.set_process(false)
@@ -131,6 +137,7 @@ func _run() -> void:
 	_c4_c6(j, sum)
 	_c7(j, sum)
 	_c8(j)
+	_c11(j)
 	_end(j)
 	_c9(sum)
 	await _c10()
@@ -176,9 +183,16 @@ func _c2(j: Dictionary, sum: Dictionary) -> void:
 	var tph := float(pol.get("treasury", 0.0)) / float(maxi(1, int(realm.get("population", 1))))
 	var pbp := int(round(clampf((2.0 - tph) / 2.0, 0.0, 1.0) * 10000.0))
 	var wbp := int(realm.get("wars", 0)) * 5000
-	var want := clampi(int(round(3.0 * float(10000 + pbp + wbp) / 10000.0)), 0, 30)
-	_ok("C2", int(q.pressure_bp) == pbp and int(q.war_bp) == wbp and int(q.amount) == want,
-		"base 3 cp x (1 + treasury %d bp + war %d bp) = %d cp, from the Chronicle's numbers" % [pbp, wbp, want], "amount=%d" % want)
+	# Cloud U laws: the ruler's greed is a fourth part of the sum (the Chronicle's trait, 80 bp a point, 5000..20000).
+	var greedy := 0
+	for p: Dictionary in ch.call(&"get_notables", 0):
+		if int(p.id) == int(realm.get("leader", 0)):
+			greedy = int((p.traits as PackedInt32Array)[3])
+	var gbp := clampi(10000 + greedy * 80, 5000, 20000) - 10000
+	var want := clampi(int(round(3.0 * float(10000 + pbp + wbp + gbp) / 10000.0)), 0, 30)
+	_ok("C2", int(q.pressure_bp) == pbp and int(q.war_bp) == wbp and int(q.law_bp) == gbp and gbp != 0 and int(q.amount) == want,
+		"base 3 cp x (1 + treasury %d bp + war %d bp + the ruler's greed %d: %d bp) = %d cp, from the Chronicle's numbers" % [pbp, wbp, greedy, gbp, want], "amount=%d" % want)
+	_ok("C2", String(q.law) != "" and String(rc.toll_card(0).body).contains(String(q.law)), "the warden names the law: %s" % String(rc.toll_card(0).body), "law")
 	_ok("C2", int(realm.get("wars", 0)) > 0 and String(q.why).contains("war"), "the reason names the war: %s" % String(q.why), "why")
 	sum["toll"] = int(q.amount)
 	s.game_session.config_overrides["politics.toll_base_cp"] = 10
@@ -229,8 +243,9 @@ func _c3(j: Dictionary, sum: Dictionary) -> void:
 	_ok("C3", int(v.collector_id) == 0 or liege == int(v.realm), "a notable of the valley's realm (liege == realm), or its reeve", "liege")
 	var pol: Dictionary = ch.call(&"get_realm_policy", int(v.realm))
 	var base_bp := int(round(float(pol.get("tax_rate", 0.0)) * 10000.0))
-	_ok("C3", int(v.base_bp) == base_bp and int(v.war_bp) == int(v.wars) * 150 and int(v.rate_bp) == base_bp + int(v.wars) * 150 and int(v.wars) > 0,
-		"rate %d bp = the realm's own %d bp + %d war(s) x 150 bp" % [int(v.rate_bp), base_bp, int(v.wars)], "rate=%d" % int(v.rate_bp))
+	_ok("C3", int(v.base_bp) == base_bp and int(v.war_bp) == int(v.wars) * 150 and int(v.rate_bp) == base_bp + int(v.law_bp) + int(v.wars) * 150 and int(v.wars) > 0
+		and absi(int(v.law_bp)) <= base_bp * 8 / 10,
+		"rate %d bp = the realm's own %d bp + the ruler's piety %d bp + %d war(s) x 150 bp" % [int(v.rate_bp), base_bp, int(v.law_bp), int(v.wars)], "rate=%d" % int(v.rate_bp))
 	var procs: Array = s.quest_board.proclamations.filter(func(p: Dictionary) -> bool: return String(p.get("kind", "")) == "collector")
 	_ok("C3", procs.size() == 1 and _notices(s, 0, "event.TaxCollector").size() >= 1 and _notices(s, 1, "event.TaxCollector").size() >= 1,
 		"on the board and told to both slots: %s" % (String(procs[0].text) if not procs.is_empty() else "-"), "told")
@@ -400,6 +415,26 @@ func _c8(j: Dictionary) -> void:
 	s2.release()
 
 
+# ------------------------------------------------------------------ C11
+## Cloud U laws: the two laws are struck out: the bridge is free and unkept, nobody comes for a tithe, and it is said.
+func _c11(j: Dictionary) -> void:
+	print("\n-- C11. Without the laws --")
+	var s: ValleySession = j.session
+	var rc: RealmCollectors = j.rc
+	var told0 := _notices(s, 0, "event.Toll").size()
+	RealmLawBook.of(s).pins = {0: ["alms", "guest_right", "water_rights", "curfew"]}
+	var day0 := int(rc.visit.get("day", -1))
+	_to(j, (int(s.chronicle.call(&"get_tick")) / 1440 + 9) * 1440)
+	var p0 := rc._purse(0)
+	var free := rc.pass_toll(0)
+	_ok("C11", int(rc.toll_quote(0).amount) == 0 and not bool(free.get("ok", true)) and rc._purse(0) == p0, "no toll law: the crossing costs nothing", "free")
+	_ok("C11", rc.walkers().filter(func(w: Dictionary) -> bool: return String(w.role) == "toll_keeper").is_empty() and not rc.market_line(0).to_lower().contains("toll"),
+		"no warden stands by the bridge, and the market's line names no toll", "keeper")
+	_ok("C11", int(rc.visit.get("day", -1)) == day0 and not rc.collector_here(), "nine days on, no collector has come", "none")
+	_ok("C11", _notices(s, 0, "event.Toll").size() > told0 and not RealmLawBook.of(s).proclaimed.is_empty(),
+		"the change was cried: %s" % (String(RealmLawBook.of(s).proclaimed[0].text) if not RealmLawBook.of(s).proclaimed.is_empty() else "-"), "cried")
+
+
 # ------------------------------------------------------------------ C9
 func _c9(sum: Dictionary) -> void:
 	print("\n-- C9. Determinism --")
@@ -439,6 +474,7 @@ func _c10() -> void:
 	if view == null or rc == null:
 		await _teardown(sc)
 		return
+	RealmLawBook.of(session).pins = {0: LAWS}
 	# Headless runs the AI stack without bodies; the photographer's build draws them. Draw them here too.
 	sc.call(&"_mount_ai_stack", true)
 	for _i in 60:
@@ -458,6 +494,7 @@ func _c10() -> void:
 	var drawn := roster.filter(func(r: Dictionary) -> bool: return bool(r.drawn))
 	_ok("C10", drawn.size() >= 1 and not keeper.is_empty() and bool(keeper[0].drawn), "the warden is drawn (a crowd figure) after %d frames; %d of %d arrivals drawn (the far ones wait until within %d m)" % [wait, drawn.size(), roster.size(), int(RealmArrivalsView.DRAW_M)], "drawn_all")
 	var v := rc.summon_collector(480)
+	view._asked_visit = int(v.get("day", -1))       # G075's crossing of the square has its own suite (tests/laws/test_stop_and_ask.gd)
 	view._refresh_t = 0.0
 	view.tick(0.0)
 	var cid := "collector:%d" % int(v.get("day", -1))
@@ -494,11 +531,18 @@ func _c10() -> void:
 	if pa is Node3D:
 		(pa as Node3D).global_position = bc3 + Vector3(0.0, 3.0, 0.0)
 		view._toll_inside = false
+		view.ask = {}
+		(sc.get("hud_orchestrator") as Object).call(&"close_interaction_card")
+		await process_frame
 		view.tick(0.016)
+		# G075: the warden no longer takes it by a toast; he stops the player and waits for yes or no.
+		_ok("C10", String(view.ask.get("role", "")) == "toll_keeper" and rc._purse(slot) == p0 and int(rc.slot_state(slot).get("toll_day", -1)) < 0,
+			"on the bridge he is stopped and asked; nothing is taken before he answers", "asked")
+		view._on_card_choice("pay")
 	var st := rc.slot_state(slot)
 	var paid := p0 - rc._purse(slot)
 	_ok("C10", int(st.get("toll_day", -1)) >= 0 and (paid == int(rc.toll_quote(slot).amount) or bool(rc.toll_quote(slot).waived)),
-		"standing on the bridge charges the toll (%d cp)" % paid, "toll")
+		"his yes pays the toll (%d cp)" % paid, "toll")
 	var eco := ValleyEconomyBinding.of(sc)
 	var ms: Dictionary = eco.market_state() if eco != null else {}
 	_ok("C10", String(ms.get("quote", "")).contains("toll"), "the market page's line: %s" % String(ms.get("quote", "")), "market")

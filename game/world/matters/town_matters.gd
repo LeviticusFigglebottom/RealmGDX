@@ -585,10 +585,13 @@ static func apply_market(p_session: Object) -> void:
 
 
 ## What a person of the town is after, in "about yourself" (DialogueContext): the seat for its rivals, else a want of their own.
-static func ambition(key: String, role: String, p_seat := "") -> String:
+## `hope`: what people of this world wish for (TownWorld.hope), for whoever has no wish of their own written down.
+static func ambition(key: String, role: String, p_seat := "", hope := "") -> String:
 	var a: Dictionary = data().get("ambitions", {})
 	if side_of(SEAT_ID, key) != "":
 		return String(a.get("holder" if p_seat == key else "rivals", ""))
+	if hope != "" and not a.has(key):
+		return hope if hope != String(a.get("rivals", "")) else String(a.get("else", ""))      # the seat is its rivals' wish alone
 	return String(a.get(key, (a.get("by_role", {}) as Dictionary).get(role, a.get("else", ""))))
 
 

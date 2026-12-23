@@ -325,26 +325,34 @@ func _wayfind_after(lv: Node, e: StoryEngine, slot: int, line_id: String, title:
 ## pinned line's first, else the one that has waited longest. It goes before the guided road's errand, which keeps
 ## (ValleyFirstHour.goal): somebody stands there and waits, and may not wait long.
 static func due_goal(lv: Node) -> String:
+	var slot := int(lv.get(&"local_slot"))
+	var id := due_quest(lv, slot)
+	if id == "":
+		return ""
+	return String(((lv.get(&"session") as Object).get(&"quest_log") as PlayerQuestLog).get_entry(slot, id).get("objective", ""))
+
+
+## That meeting's journal id ("story:<line>"), "" when none is due: what the goal line, the compass and the mark in the world
+## all follow (QuestGoal.tracked).
+static func due_quest(lv: Node, slot: int) -> String:
 	var e := _engine(lv)
 	if e == null or planted_no_way or AwayTown.is_away(lv):
 		return ""
-	var slot := int(lv.get(&"local_slot"))
 	var ql: Variant = (lv.get(&"session") as Object).get(&"quest_log")
 	if not e.slots.has(slot) or not (ql is PlayerQuestLog) or not (ql as PlayerQuestLog).has_slot(slot):
 		return ""
 	var pin := (ql as PlayerQuestLog).get_pinned_quest_id(slot)
-	var acc: Dictionary = ((ql as PlayerQuestLog).ensure_slot(slot) as Dictionary).get("accepted", {})
 	var best := ""
 	var since := 1 << 30
 	for lid: String in e.runs(slot).keys():
 		var run: Dictionary = e.runs(slot)[lid]
-		var q: Dictionary = acc.get("story:" + lid, {})
-		if String(run.get("state", "")) != "active" or not e.ready(run) or String(q.get("status", "")) != "active":
+		var id := "story:" + lid
+		if String(run.get("state", "")) != "active" or not e.ready(run) or String((ql as PlayerQuestLog).get_entry(slot, id).get("status", "")) != "active":
 			continue
-		var day_due := -1 if "story:" + lid == pin else e.due_day(run)
+		var day_due := -1 if id == pin else e.due_day(run)
 		if day_due < since:
 			since = day_due
-			best = String(q.get("objective", ""))
+			best = id
 	return best
 
 

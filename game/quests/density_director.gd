@@ -52,6 +52,9 @@ const STRESS_KIND_BOOSTS := {
 ## valley: TownMatters, "guild_seat"), the errand comes from them and is never drawn here with nobody behind it.
 const KIND_WISH := "ambition_blocked"
 var real_wishes_only := false
+## Situation kind -> weight against the others in this world (TownWorld.board_lean; empty: no kind is favoured). Told by
+## the notice board from the living world each time it syncs, so it is not saved.
+var kind_lean: Dictionary = {}
 
 var catalog: _Catalog
 var beat_engine: _BeatEngine
@@ -1824,6 +1827,7 @@ func _pick_kind_for_spawn(settlement_id: int, active_qs: Array[Dictionary], day:
 			var smap: Dictionary = STRESS_KIND_BOOSTS[skey]
 			if smap.has(k):
 				w += slevel * (float(smap[k]) - 1.0)
+		w *= clampf(float(kind_lean.get(k, 1.0)), 0.0, 8.0)
 		var act_c := int(active_by_kind.get(k, 0))
 		var rec_c := int(recent_by_kind.get(k, 0))
 		var life_c := int(lifetime_by_kind.get(k, 0))

@@ -1,0 +1,165 @@
+{
+ "format": "realm-theme-magic/1",
+ "schema_version": 1,
+ "theme": "fantasy",
+ "doc": "What the walked valley says about learning and writing spells (data/magic/walked.json).",
+ "coin": "coppers",
+ "marks": {
+  "washed": "The soot comes off your hands and goes away with the water."
+ },
+ "foes": {
+  "tell": {
+   "heat": "{name} breathes on a coal that is not there, and it brightens.",
+   "cold": "{name} draws the warmth out of the air into one open hand: step out of its line!",
+   "charge": "The hair stands on your arms. {name} has raised a hand."
+  },
+  "broken": "The blow scatters what {name} was gathering.",
+  "turned": "Your ward takes it."
+ },
+ "places": {
+  "table": {
+   "prompt": "Sit at the wise-woman's writing table",
+   "title": "The Writing Table",
+   "subtitle": "By the wise-woman's bench",
+   "body": "Ink, a goose quill and a stack of scraped vellum. She lets anyone with a staff and a clean pair of hands copy from her pages."
+  },
+  "shrine": {
+   "vigil": "Keep a vigil for {name}",
+   "title": "A Vigil"
+  },
+  "alley": {
+   "prompt": "Look at the stained pages",
+   "title": "Stained Pages",
+   "subtitle": "Behind the Sunken Flagon",
+   "body": "A bundle of pages tied with gut, soft at the edges and smelling of wet leaves. Nobody will say whose they were. The town hangs charms against what is in them."
+  }
+ },
+ "ice": {
+  "cut_off": ["The river has him. Leave it!", "I'm not swimming that.", "There's no way over!"]
+ },
+ "bars": {
+  "choice": "Lay rot on the bars ({n} of {of})",
+  "hint": "Will {will}, a bite of your own health, {time}. The iron blackens and flakes under your palm.",
+  "short": "You have not the will for it. Rest first.",
+  "weak": "It would eat the last of you. Rest first.",
+  "guard": "The guard",
+  "rail": "at the rail, his eyes on you",
+  "round": "gone on his round, and sometimes back early",
+  "doze": "asleep on his stool, for now",
+  "bars": "The bars",
+  "state": ["sound", "one bar eaten through", "two bars eaten through"],
+  "laid": "The bar turns soft as cheese and comes away in your hand. {left} more and you could squeeze through.",
+  "back": "He is back early. \"What is that in your hand?\" The guard has the bars mended and {hours} hours are put on your time.",
+  "seen": "\"What is that in your hand?\" The guard has the bars mended and {hours} hours are put on your time.",
+  "heard": "The last bar rings on the stones and the guard starts awake. He has the bars mended, and {hours} hours are put on your time.",
+  "out": "The last bar goes and you are through the gap. They still hold your things, and you still owe them {hours} hours.",
+  "crime": "breaking out of the lock-up",
+  "owed": "Still owed",
+  "no_fine": "You broke out. The watch does not take coin for that: {hours} hours are still owed.",
+  "back_prompt": "Give yourself up at the lock-up",
+  "back_title": "The Lock-up",
+  "back_body": "A new bar shines among the old ones. The guard looks up, and slowly gets to his feet.",
+  "back_choice": "Go back in and sit out the rest ({hours} hours)",
+  "back_hint": "What you broke out of is answered, and your things come back at the end of it.",
+  "journal": "You ate through the bars of the lock-up with rot and got away. The watch holds your things still, and {hours} hours of your time are owed."
+ },
+ "learn": {
+  "schools": "Learn {name}",
+  "forms": "Copy the {name}"
+ },
+ "effects": {
+  "heat": "It burns on after it lands, longest in iron. A foe wet with rain or water will not catch. Ice melts under whoever stands on it.",
+  "cold": "It slows. A foe wet with rain or water freezes where he stands. Open water bears you for a while.",
+  "charge": "It leaps to whoever stands near, and further in the rain. Iron draws it: mail and plate make it worse.",
+  "water": "It soaks and shoves, and puts fires out. Wet leather drags at the legs.",
+  "earth": "It knocks a foe off balance. Raised as a wall it stops arrows and feet.",
+  "rot": "It eats armour and iron and weakens the arm. It takes its share from you as well.",
+  "sanctity": "The dead fear it and stay down. It mends the living. Afterwards your will is slow to return."
+ },
+ "forms": {
+  "touch": "One foe, at arm's length.",
+  "bolt": "One foe, far off.",
+  "cone": "Everyone close in front of you.",
+  "wave": "A line along the ground.",
+  "rune": "A trap that waits for the next foot.",
+  "ward": "A wall that stands for a minute.",
+  "aura": "About you, for a few breaths."
+ },
+ "statuses": {
+  "burning": "Alight",
+  "chilled": "Chilled",
+  "frozen": "Frozen fast",
+  "wet": "Soaked",
+  "off_balance": "Off balance",
+  "rotted": "Armour eaten",
+  "awed": "Recoils"
+ },
+ "stilled": "The bones lie quiet. This one will not rise again.",
+ "staff": "Buy a plain ash staff",
+ "staff_hint": "Without a staff no spell leaves the hand. {price} {coin}.",
+ "staff_bought": "The staff is yours. Take it up from your quick bar and cast with [@cast_bolt].",
+ "hint": "The wise-woman by the north-west cottage lets staff-bearers copy from her pages.",
+ "plain": "Leave it plain",
+ "write": "Write a new spell",
+ "strike_out": "Strike out {name}",
+ "strike_menu": "Strike out a spell",
+ "back": "Back",
+ "learned": "You know {name} now.",
+ "written": "{name} is written. Ready it with [@spell_radial].",
+ "struck": "{name} is struck out.",
+ "know": "What you know",
+ "book": "Your book",
+ "book_empty": "nothing written yet",
+ "purse": "Your purse",
+ "cost": "{price} {coin}, {time}",
+ "law": {
+  "ask": "Read the town's rule on magic",
+  "title": "The Town's Rule on Magic",
+  "subtitle": "A sheet nailed over the table",
+  "body": "It holds inside the town, before anyone's eyes. The training yard is open ground for practice, though nothing banned may be cast even there. Nobody blames a spell thrown at a foe who is on you. The assize sells the licence.",
+  "held": {
+   "free": "free to all",
+   "licensed": "by licence, wherever it can hurt someone",
+   "feared": "feared, and a crime wherever it can hurt someone",
+   "banned": "banned, and a crime in any shape"
+  },
+  "short": {
+   "free": "Nothing here is forbidden.",
+   "licensed": "By licence: {names}.",
+   "feared": "Feared: {names}.",
+   "banned": "Banned: {names}."
+  },
+  "licence": "Casting licence",
+  "none": "you hold none",
+  "runs": "runs {days} more days",
+  "runs_last": "runs out within the day",
+  "buy": "Buy a casting licence ({price} {coin})",
+  "buy_hint": "The clerk writes your name in the roll for {days} days. The watch leaves a licensed hand alone.",
+  "bought": "The clerk stamps your licence. It runs {days} days.",
+  "refuse_charge": "Not while a charge stands against you.",
+  "refuse_broke": "It costs {price} {coin}.",
+  "warned": "{name}: \"You need a licence to cast that in town. The assize sells them. Next time I call the watch.\"",
+  "charged": "{name} saw you cast without a licence and calls for the watch.",
+  "cried": "{name}: \"{cry}\"",
+  "unknown_face": "{name} saw the spell, but not whose hand it left.",
+  "cries": ["{school}! In the open street! Watch!", "Keep off! That's forbidden work! Watch, here!", "Don't let it touch me! Somebody fetch the watch!"],
+  "crime": {
+   "unlicensed": "casting without a licence",
+   "forbidden": "forbidden magic"
+  }
+ },
+ "refuse": {
+  "level": "You need more practice first: {skill} {level}.",
+  "no_room": "You cannot carry it.",
+  "broke": "You need {price} {coin}.",
+  "known": "You know this already.",
+  "book_full": "Your book holds {max} spells. Strike one out first.",
+  "cast_rot_today": "Nothing answers. Your hand has done rot's work today.",
+  "rot_today": "Your hands still smell of rot. Come back tomorrow.",
+  "not_here": "You cannot learn that here.",
+  "unknown_school": "You have not learned that school.",
+  "unknown_form": "You have not learned that shape.",
+  "flourish": "Flourishes come with practice: {level}.",
+  "needs_table": "Spells are written at a writing table. There is one by the wise-woman's bench."
+ }
+}

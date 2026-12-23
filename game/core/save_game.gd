@@ -75,6 +75,9 @@ const REGISTRY_LIST := [
 	{"tag": "ANML", "contract": true,  "scope": "world", "version": 1, "sections": [], "required": false},
 	{"tag": "PSLT", "contract": true,  "scope": "world", "version": 1, "sections": [], "required": true},
 	{"tag": "DIRV", "contract": true,  "scope": "world", "version": 1, "sections": [], "required": false},   # a ruler's decrees; absent while there are none
+	{"tag": "NEWS", "contract": true,  "scope": "world", "version": 1, "sections": [], "required": false},   # a deed of a player whose word is still on the road; absent while there is none
+	{"tag": "HEIR", "contract": true,  "scope": "world", "version": 1, "sections": [], "required": false},   # players whose child has taken up the road; absent while there is none
+	{"tag": "RWTH", "contract": true,  "scope": "world", "version": 1, "sections": [], "required": false},   # cloud WE: the weather on the roads as the Chronicle was told it; absent until it is
 	{"tag": "STND", "contract": true,  "scope": "world", "version": 1, "sections": [], "required": false},
 	{"tag": "SCHD", "contract": true,  "scope": "world", "version": 1, "sections": [], "required": false},
 	{"tag": "JRNL", "contract": false, "scope": "world", "version": 2, "sections": [], "required": false},
@@ -1554,7 +1557,8 @@ static func save_chronicle_v3(
 
 
 ## P1 perf: the Chronicle as bytes, by way of the scratch file `chron_tmp` {ok, bytes} (on the thread that owns it).
-static func take_chronicle(chron_tmp: String, chronicle: Object) -> Dictionary:
+## With `leave_file` the bytes stay in `chron_tmp` for whoever writes the save (chronicle_bytes).
+static func take_chronicle(chron_tmp: String, chronicle: Object, leave_file := false) -> Dictionary:
 	if chronicle == null or not chronicle.has_method(&"save_snapshot"):
 		return {"ok": false, "code": "chronicle", "error": "invalid Chronicle object"}
 	var parent := chron_tmp.get_base_dir()
@@ -1564,9 +1568,15 @@ static func take_chronicle(chron_tmp: String, chronicle: Object) -> Dictionary:
 		if FileAccess.file_exists(chron_tmp):
 			DirAccess.remove_absolute(chron_tmp)
 		return {"ok": false, "code": "chronicle", "error": "Chronicle.save_snapshot failed"}
-	var base_bytes := FileAccess.get_file_as_bytes(chron_tmp)
+	if leave_file:
+		return {"ok": true, "code": "", "error": "", "file": chron_tmp}
+	return {"ok": true, "code": "", "error": "", "bytes": chronicle_bytes(chron_tmp)}
+
+
+static func chronicle_bytes(chron_tmp: String) -> PackedByteArray:
+	var bytes := FileAccess.get_file_as_bytes(chron_tmp)
 	DirAccess.remove_absolute(chron_tmp)
-	return {"ok": true, "code": "", "error": "", "bytes": base_bytes}
+	return bytes
 
 
 ## P1 perf: the rest of save_chronicle_v3, from bytes alone: any thread.

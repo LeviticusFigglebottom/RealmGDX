@@ -134,7 +134,11 @@ func _store() -> Object:
 
 
 func _service() -> Object:
-	return _book().get("dialogue", null) as Object
+	var svc := _book().get("dialogue", null) as Object
+	var we := WeWeatherLife.on(host)
+	if svc != null and we != null:
+		(svc.get(&"overrides") as Dictionary)["weather"] = we.talk_weather()     # small talk is about this sky (cloud WE)
+	return svc
 
 
 func _player_person() -> int:
@@ -185,6 +189,7 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 	var b := _book()
 	if npc == 0 or b.is_empty() or bool(resp.get("closed", false)):
 		return resp
+	resp = WeWeatherLife.talk_row(host, resp)          # cloud WE: they can be asked what the weather will do
 	var want := 1 if opening else (RUMOUR_LINES if _last_choice == "topic:rumours" else 0)
 	var pool: Array = b["lines"]
 	if want == 0 or pool.is_empty():
@@ -218,6 +223,9 @@ func _here_sid() -> int:
 
 
 func _scene_choice(choice: String) -> Dictionary:
+	if choice == WeWeatherLife.ASK_ID:
+		var a := crowd().agent(talking_key) if crowd() != null else null
+		return WeWeatherLife.talk_choice(self, host, a != null and a.age == WeWeatherLife.ELDER)
 	if choice != ValleyCarters.BROUGHT:
 		return {}
 	var said := ValleyCarters.far_give(host, player_slot, _here_sid())

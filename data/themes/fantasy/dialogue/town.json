@@ -922,6 +922,9 @@
   ],
   "town.plenty.here": [
    "Good times! The barns are full and the ale is flowing.",
+   "Sacks up to the rafters. My cat has given up on the mice, there are too many of them.",
+   "Bread is cheap and nobody is counting the slices. I could get used to it.",
+   "Two of everything on the table, and somebody still says grace over it.",
    {
     "t": "Best harvest I can remember. We'll feast tonight!",
     "tags": [
@@ -953,6 +956,9 @@
     "t": "The Lord has blessed this valley.",
     "tags": [
      "pious"
+    ],
+    "when": [
+     "!world.dread"
     ]
    },
    {
@@ -2521,6 +2527,30 @@
     "t": "they held a feast at {fact.place}. Roast pig and dancing, I heard.",
     "when": [
      "fact.kind == event.Feast"
+    ],
+    "w": 3
+   },
+   {
+    "t": "there's a preacher at {fact.place}. My sister walked a day to hear him, and came home barefoot.",
+    "when": [
+     "fact.kind == event.InjectorStarted",
+     "fact.subkind == prophet"
+    ],
+    "w": 3
+   },
+   {
+    "t": "they follow a prophet at {fact.place} now. The lord's men stand at the back and count heads.",
+    "when": [
+     "fact.kind == event.InjectorStarted",
+     "fact.subkind == prophet"
+    ],
+    "w": 3
+   },
+   {
+    "t": "beasts have come down on {fact.place}. Not ours. Something drove them out of their own woods.",
+    "when": [
+     "fact.kind == event.InjectorStarted",
+     "fact.subkind == monster_migration"
     ],
     "w": 3
    },

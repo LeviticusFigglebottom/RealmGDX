@@ -326,6 +326,33 @@ func propose(slot: int, kind: String) -> Dictionary:
 	return {"ok": true, "motion_id": String(r["motion_id"]), "text": word("motion_put", {"title": title, "days": sits_in_days()})}
 
 
+## Whether an Elder could put `kind` before `fid`'s council now: it is neither before it nor in force.
+func may_be_put(fid: String, kind: String) -> bool:
+	var fl := ledger()
+	if fl == null or not fl.factions.has(fid):
+		return false
+	for m: Dictionary in open_motions(fid):
+		if String(m.get("motion_kind", m.get("kind", ""))) == kind:
+			return false
+	for ep: Variant in fl.get_enacted_policies(fid):
+		if ep is Dictionary and String((ep as Dictionary).get("motion_kind", "")) == kind:
+			return false
+	return true
+
+
+## The first councillor the slot has not yet spoken to about `motion_id` (Chronicle id), 0 when all have heard him.
+func unheard_councillor(slot: int, motion_id: String) -> int:
+	var fl := ledger()
+	var fid := home(slot)
+	if fl == null or fid == "":
+		return 0
+	var done := lobbied(slot, motion_id)
+	for c_v: Variant in (fl.factions[fid] as Dictionary).get("councillors", []):
+		if not done.has(int((c_v as Dictionary).get("id", 0))):
+			return int((c_v as Dictionary).get("id", 0))
+	return 0
+
+
 func lobbied(slot: int, motion_id: String) -> Array:
 	return ((_st(slot)["lobbied"] as Dictionary).get(motion_id, []) as Array).duplicate()
 
@@ -561,6 +588,9 @@ func apply_effects() -> void:
 		for k: Variant in effects.keys():
 			if String(motion_cfg(String(k)).get("effect", "")) == "market_relief":
 				bp = maxi(bp, effect_for(String(k), town_faction()))
+		if not (surf as ValleySurfaces).room_terms.is_valid():      # cloud X rank: a Warden's room at the Flagon
+			(surf as ValleySurfaces).room_terms = func(slot: int, inn_id: StringName, rate: int) -> int:
+				return ValleyRegard.room_terms(session(), slot, inn_id, rate)
 		(surf as ValleySurfaces).policy_buy_relief_bp = clampi(bp, 0, ValleySurfaces.MAX_POLICY_RELIEF_BP)
 
 

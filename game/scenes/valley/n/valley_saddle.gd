@@ -81,7 +81,7 @@ func _horse(slot: int) -> HorseBody:
 	var vm := _mounts()
 	if vm == null or vm.terrain == null:
 		return null
-	return vm.body(slot, String(vm.riding.get(slot, "bramble")))
+	return vm.body(slot, String(vm.riding.get(slot, vm.active_horse(slot))))
 
 
 func build() -> void:
@@ -129,7 +129,7 @@ func _apply_gear(slot: int) -> void:
 	var vm := _mounts()
 	if vm == null or vm.terrain == null:
 		return
-	for hid: String in MountData.horse_ids():
+	for hid: String in vm.known_horses(slot):
 		MountGear.apply_to(vm.body(slot, hid), fitted.get(slot, {}) as Dictionary)
 
 
@@ -292,7 +292,7 @@ func _foes() -> Variant:
 
 
 ## Whom he may strike from up there (SaddleFight.foes).
-func _saddle_rows(slot: int) -> Array:
+func _foes_near(slot: int) -> Array:
 	var foes: Variant = _foes()
 	return (foes as Object).call(&"get_lock_on_candidates", slot, false) if foes != null else []
 
@@ -304,7 +304,7 @@ func _arm_rider(slot: int, a: RigActor, hb: HorseBody) -> void:
 	if a.saddle != null and a.saddle.hb == hb:
 		return
 	var f := SaddleFight.new(hb, a)
-	f.foes = _saddle_rows.bind(slot)
+	f.foes = _foes_near.bind(slot)
 	f.shape_cut = _shape_cut.bind(slot)
 	f.land_lance = _land_lance.bind(slot)
 	f.struck.connect(_on_struck.bind(slot))
@@ -349,7 +349,23 @@ func _land_lance(row: Dictionary, at: Vector3, speed: float, slot: int) -> Dicti
 	charges += 1
 	_blow = {"handled": true, "ok": true, "kind": "lance", "damage_mult": snappedf(mult, 0.001), "speed_mps": snappedf(speed, 0.01), "weapon_id": _weapon_id(),
 		"lance_shattered": bool(lr.get("lance_shattered", false))}
-	return (host.call(&"dungeon_fight") as DungeonFight).land_lance(slot, row, at, mult, float(lr.get("poise_impact", 26.0)))
+	var res := (host.call(&"dungeon_fight") as DungeonFight).land_lance(slot, row, at, mult, float(lr.get("poise_impact", 26.0)))
+	if bool(res.get("hit", false)) and not bool(res.get("blocked", false)):
+		_throw_down(row, hb, String(res.get("target_id", "")), slot)
+	return res
+
+
+## He goes down and out of her way, to the side of her he stood on (dead ahead: the lance's side, the right).
+const CLEAR_M := 1.7                 # from the line she runs on to where he comes to lie
+func _throw_down(row: Dictionary, hb: HorseBody, id: String, slot: int) -> void:
+	var foes: Variant = host.call(&"fight_foes", slot)
+	if not (foes is Object) or not (foes as Object).has_method(&"throw_down"):
+		return
+	var f := hb.forward()
+	var right := Vector3(-f.z, 0.0, f.x)
+	var beside := ((row.get("feet", row["point"]) as Vector3) - hb.global_position).dot(right)
+	var side := 1.0 if beside > -0.1 else -1.0
+	(foes as Object).call(&"throw_down", id, right * side + f * 0.3, clampf(CLEAR_M - absf(beside), 0.5, CLEAR_M))
 
 
 var _blow: Dictionary = {}           # the blow in hand, as begun
@@ -375,7 +391,7 @@ func _on_rider_hit(info: Dictionary, slot: int) -> void:
 		return
 	var dmg := float(info.get("passed", info.get("damage", 0.0)))
 	var fc := MountGear.fall_check(fitted.get(slot, {}) as Dictionary, dmg, bool(info.get("heavy", false)),
-		float(rider_tree(_book(), slot)["seat"]))                   # cloud SK: riding.seat_add
+		float(rider_tree(_book(), slot)["seat"]) + float(HorseStock.breed(String(vm.riding[slot])).get("seat", 0.0)))   # cloud SK: riding.seat_add; cloud WE: her breed's nerve
 	last_fall = fc
 	if not bool(fc["thrown"]):
 		return

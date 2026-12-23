@@ -242,6 +242,9 @@ static func _theme_choice() -> Dictionary:
 static func _character() -> Dictionary:
 	return _page(&"character", MAT_WORKED, [
 		_sec("ledger.section.character.summary", func(m): return m.summary_card()),
+		_sec("ledger.section.character.attributes", func(m): return m.attribute_cards(), [
+			_verb("raise_attribute", func(m, c): return m.raise_attribute(String(c.get("attribute", ""))), func(c): return _has_op(c, "raise_attribute")),
+		]),
 		_sec("ledger.section.character.worn", func(m): return m.equipment_cards(), [
 			_verb("unequip", func(m, c): return m.unequip(String(c.get("equip_slot", "")))),
 			_verb("repair", func(m, c): return m.repair(int(c.get("item_id", 0))), func(c): return bool(c.get("can_repair", false))),
@@ -496,7 +499,7 @@ static func _civic() -> Dictionary:
 			_verb("buy_property", func(m, c): return m.submit("purchase_property", {"building_id": c.get("building_id")}), func(c): return _has_op(c, "purchase_property")),
 		], {"empty": "ledger.empty.civic.for_sale"}),
 		_sec("ledger.section.civic.council", func(m): return m.council_cards(), [
-			_verb("seek_promotion", func(m, c): return m.submit("promote_rank", {"faction": c.get("faction_id")})),
+			_verb("seek_promotion", func(m, c): return m.seek_promotion(String(c.get("faction_id", "")))),
 		], {"empty": "ledger.empty.civic.council"}),
 		_sec("ledger.section.civic.directives", func(m): return m.directive_cards(), [
 			_verb("issue_directive", func(m, c): return m.submit("set_directive", {"directive": c.get("directive")})),

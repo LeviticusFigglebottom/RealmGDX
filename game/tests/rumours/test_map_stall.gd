@@ -7,6 +7,8 @@ extends SceneTree
 ##   MS3  the card stays open and no longer offers it; pressing for it anyway costs nothing
 ##   MS4  an empty purse: the row is off and says why
 ##   MS5  another player slot is still offered its own map
+##   MS7  a stall's copy has one place wrong, by map_err_m, and the page does not say which; standing where it is drawn
+##        shows it is not there, standing where it is sets it right; Marta's own map has none wrong
 ##   MS6  planted faults: a stall that charges another price (a true sale, undone after), and money taken for no map,
 ##        fail MS2's check
 ## Run: godot --headless --path game --script res://tests/rumours/test_map_stall.gd
@@ -107,6 +109,11 @@ func _knows_all(mk: MapKnowledge) -> bool:
 	return true
 
 
+## The marks a copied map set down wrong and nobody has put right.
+func _wrong(mk: MapKnowledge) -> Array:
+	return (mk.slot(v.local_slot)["marks"] as Dictionary).values().filter(func(m: Dictionary) -> bool: return m["kind"] == "map" and String(m["truth"]) != "")
+
+
 func _run() -> void:
 	var j := await LJ.begin(self, "map_stall")
 	v = j.get("v")
@@ -177,12 +184,46 @@ func _run() -> void:
 	_gate("MS3", Array(LJ.card_ids(v)).has("buy_grain") and _row().is_empty() and _purse() == p1 and said == String(talk["map_owned"]),
 		"the card stays open without the row; asked again, nothing is paid", said)
 
+	v.deeds_presenter.close_card()
+	var wrong := _wrong(mk)
+	var bad: Dictionary = (wrong[0] as Dictionary).duplicate(true) if wrong.size() == 1 else {}
+	var told: Dictionary = {}
+	for m: Dictionary in mk.snapshot(slot)["marks"]:
+		if String(m["id"]) == String(bad.get("id", "-")):
+			told = m
+	var there := Vector2.ZERO
+	var off := 0.0
+	var states: Array = []
+	if not bad.is_empty():
+		there = ValleyRumours._flat(Array(String(bad["truth"]).split(":")).map(func(t: String) -> int: return int(t)))
+		off = ValleyRumours._flat(bad["pos"]).distance_to(there)
+		for at: Vector2 in [ValleyRumours._flat(bad["pos"]), there]:
+			if states.is_empty():                 # set down there: a straight walk could pass the true place first
+				LJ.stand(v, Vector3(at.x, 0.0, at.y))
+			else:
+				await LJ.walk_to(self, v, Vector3(at.x, 0.0, at.y), 0.0)
+			await create_timer(0.7).timeout
+			await _frames(2)
+			var row2 := mk.mark_of(slot, String(bad["id"]))
+			states.append([String(row2["state"]), ValleyRumours._flat(row2["pos"]).distance_to(there) < 1.0])
+	_gate("MS7", absf(off - float(talk["map_err_m"])) < 1.5 and not told.is_empty() and not told.has("truth") and String(told["state"]) == "known"
+		and states == [["false", false], ["known", true]] and _wrong(mk).is_empty(), "the copy has one place wrong until the player stands there",
+		"%d wrong, %.1f m off, %s, then: %s" % [wrong.size(), off, str(states), String(mk.mark_of(slot, String(bad.get("id", ""))).get("words", ""))])
+	var kept_book := book.to_dict(slot).duplicate(true)
+	var kept_map := mk.to_dict(slot).duplicate(true)
+	book.from_dict(slot, book0)
+	mk.from_dict(slot, map0)
+	_set_purse(200)
+	vr.buy(v, "map")
+	_gate("MS7b", _knows_all(mk) and _wrong(mk).is_empty(), "an innkeeper's own map has none wrong")
+	book.from_dict(slot, kept_book)
+	mk.from_dict(slot, kept_map)
+
 	v.local_slot = slot + 1
 	# Order G025: the stall also has the other side's book of these years; this gate is about the map's row alone.
 	var theirs := ValleyRumours.stall_choices(v).filter(func(r: Dictionary) -> bool: return String(r["id"]) != "rumours:" + ValleyRumours.OTHER_BOOK)
 	v.local_slot = slot
 	_gate("MS5", theirs.size() == 1 and String((theirs[0] as Dictionary)["id"]) == ROW, "another player's slot is still offered its own", str(theirs))
-	v.deeds_presenter.close_card()
 	await _end(j)
 
 

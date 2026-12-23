@@ -124,6 +124,17 @@ func _press(id: String) -> bool:
 	return ok
 
 
+## Where he and `cid` stand, whom he has met and all E could take there: for the failing row's sake.
+func _where_he_is(cid: String) -> String:
+	var me := v.player_actor.global_position
+	var a := life.candidate_body(cid)
+	var ids: Array = []
+	for t: Dictionary in v.interact_candidates():
+		ids.append("%s %.1f/%.1f" % [str(t.get("id", "?")), me.distance_to(t.get("pos", me)), float(t.get("reach", 0.0))])
+	return "met %s; he %s, %s %s; E could take: %s" % [ValleyFirstHour.of(v).met, me.snappedf(0.1), cid,
+		"nobody" if a == null else str(a.global_position.snappedf(0.1)), ", ".join(ids)]
+
+
 ## Walks (step) up to whoever waits as `cid` (or follows as `cid`) and presses E; true when E opened `want_id`'s card.
 func _go_and_e(cid: String, want_prefix: String) -> bool:
 	for _try in 4:
@@ -131,11 +142,15 @@ func _go_and_e(cid: String, want_prefix: String) -> bool:
 		if a == null:
 			return false
 		await LJ.walk_to(self, v, a.global_position, 1.2)          # step
+		var began := Time.get_ticks_msec()             # he stops before them: in the first hour words come a moment later
 		await _frames(2)
+		while String(v.interact_target().get("id", "")) != want_prefix + cid and Time.get_ticks_msec() - began < 1500:
+			await process_frame
 		if String(v.interact_target().get("id", "")) == want_prefix + cid:
 			break
 	if String(v.interact_target().get("id", "")) != want_prefix + cid:
 		print("  (E would use %s near %s)" % [str(v.interact_target().get("id", "nothing")), cid])
+		print("  (%s)" % _where_he_is(cid))
 		return false
 	await _key(KEY_E)
 	await _frames(4)
@@ -310,15 +325,17 @@ func _run() -> void:
 	var n8 := life.spoken.size()
 	var t8: int = life._tick(v)
 	var words8 := await LJ.stand_for_rest(self, v)      # under the rest's words: no words, no act (QA audit 1 item 3)
+	var stood8 := ""
 	if words8:
 		await _key(KEY_E)
+		stood8 = "words after the press '%s', the inn's card open: %s" % [v.hud.prompt_text(), ValleyRest.of(v).card_open()]
 		await LJ.answer_inn(self, v)   # lane N time: the Flagon asks first
 	await _frames(30)
 	await _close()
 	await _frames(60)
 	var slept: int = life._tick(v) - t8
 	_gate("FC8", slept >= 300 and _party_ids() == party8 and _band_ids() == band8 and _spoken_since(n8, ["walked_out", "dismissed", "fallen"]).is_empty(),
-		"a night at the Flagon: nobody leaves the party or the war band", "the words came: %s, slept %d min, party %s, band %s" % [str(words8), slept, str(_party_ids()), str(_band_ids())])
+		"a night at the Flagon: nobody leaves the party or the war band", "the words came: %s, %s, slept %d min, party %s, band %s" % [str(words8), stood8, slept, str(_party_ids()), str(_band_ids())])
 
 	# FC9: a deed, then each companion's own words.
 	await LJ.walk_to(self, v, ValleyDeeds.GRANARY_POS, 2.0)

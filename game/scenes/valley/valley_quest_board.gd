@@ -56,6 +56,7 @@ func ensure_density() -> Object:
 		density.spawn_only_at = home
 		if density.opening_hook and density.density_knob > 0.0:
 			density.try_spawn_situation("", home)  # somebody at home wants something on the first evening too
+	density.kind_lean = TownWorld.board_lean(TownWorld.of_session(session))   # cloud PR: this world's own troubles
 	if session.get(&"notice_feed") != null:
 		density.attach_notice_feed(session.notice_feed)
 	return density
@@ -87,6 +88,7 @@ func on_sync(q_sync: Dictionary) -> void:
 	if density != null and not PleaBook.planted_nobody and not density._settlements.has(AwayTown.home_of(session)):
 		density.sync_valley_from_chronicle(session.chronicle, 5, AwayTown.home_of(session))   # a save from before the home was among them
 	if density != null:
+		density.kind_lean = TownWorld.board_lean(TownWorld.of_session(session))
 		for slot: int in session.quest_log.slot_ids():
 			_ensure_density_slot(slot)
 		var guard := 0
@@ -193,6 +195,11 @@ static func clock_text(q: Dictionary) -> String:
 	var stage_words := {"simmer": "it simmers", "boil": "it is coming to the boil", "crisis": "it is at crisis",
 		"due": "it falls due", "strike": "it has struck"}
 	var left := "less than a day left" if days <= 0 else ("1 day left" if days == 1 else "%d days left" % days)
+	# A recurring threat (raids) that has struck starts a new term: say so, or the days seem to run backwards (QA WORLDS_1).
+	var struck := int(c.get("strikes", 0))
+	if struck > 0 and stage != "strike":
+		var times := "once" if struck == 1 else ("twice" if struck == 2 else "%d times" % struck)
+		return "it has struck %s already; %s before the next" % [times, left.replace(" left", "")]
 	return "%s; %s" % [left, String(stage_words.get(stage, stage))]
 
 
@@ -344,6 +351,20 @@ func _grain_way(slot: int, q: Dictionary) -> void:
 	if String(q.get("situation_kind", "")) == "shortage":
 		var here := int(q.get("settlement_id", 0)) == int(session.active_settlement_id)
 		session.quest_log.set_objective(slot, String(q["quest_id"]), PleaBook.word("grain_here") if here else ValleyCarters.way_words(roads_shut))
+
+
+## The work `giver` (a cast key) alone gives and asks `slot` for now, as a notice row with their own words (`ask`), {} when
+## none. It never stands in `notices`: only a talk with them has it (ValleyErrands, giver_work.json).
+func own_work(slot: int, giver: String) -> Dictionary:
+	if session == null:
+		return {}
+	var q := errand_book().offer_of(slot, giver)
+	if q.is_empty():
+		return {}
+	var n := _notice(q, "errand", false, int(session.active_settlement_id))
+	n["ask"] = n["offer"]
+	n["clock"] = ValleyErrands.giver_word("days").replace("{n}", str(int(n["days_remaining"])))
+	return n
 
 
 ## Hands an accepted errand in at the board (its goal in the player's pack): the reward is paid and the journal

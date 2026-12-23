@@ -30,6 +30,8 @@ var roadside_travellers: RoadsideTravellerView = null
 var poi_people: PoiPeopleView = null
 ## The region's visible fauna by biome near every viewer (region on only): world/fauna/region_fauna_view.gd (cloud L fauna).
 var region_fauna: RegionFaunaView = null
+## What the weather does to eyes, people and beasts here (cloud WE: scenes/valley/we/we_weather_life.gd).
+var weather_life: WeWeatherLife = null
 ## Crowd rigs for residents and road people, described on a worker thread and built at most one a frame.
 var rigs: CrowdRigFactory = null
 
@@ -101,6 +103,9 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	if ses_rw is Object and is_instance_valid(ses_rw):
 		table.town_source = weakref(ses_rw)
 
+	weather_life = WeWeatherLife.new()
+	weather_life.bind(self)                  # before the people are placed: they stand as this weather has them
+
 	var culture := String(world.get(&"culture_id")) if world != null else "hearthfolk"
 	if visuals:
 		rigs = CrowdRigFactory.new(bool(opts.get("threaded_rigs", true)), StringName(culture))
@@ -118,6 +123,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		var chron: Variant = (ses as Object).get(&"chronicle") if ses is Object and is_instance_valid(ses) else null
 		s_opts["notables"] = (chron as Object).call(&"get_notables", 0) if chron is Object and (chron as Object).has_method(&"get_notables") else []
 		settlements = SettlementCrowd.new()
+		settlements.sky(weather_life.shelter, clock.minute_f() if clock != null else 720.0, true)   # cloud WE
 		add_child(settlements)
 		settlements.setup(world, clock, des as RegionDesign, s_opts)
 	if des is RegionDesign and not (des as RegionDesign).settlement_recs.is_empty() \
@@ -157,6 +163,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		add_child(residents)
 		residents.mood_of = _mood_of
 		residents.setup(world, clock, places, nav, table, gate, common)
+		residents.sky_line_fn = weather_life.sign_line
 	if bool(opts.get("ai_traffic", true)):
 		traffic = RoadTraffic.new()
 		traffic.name = "RoadTraffic"
@@ -205,7 +212,7 @@ func _fauna_weather() -> Dictionary:
 	if not (ws is Object and is_instance_valid(ws)):
 		return {}
 	var az := deg_to_rad(float((ws as Object).get(&"wind_azimuth_deg")))
-	return {"state": String((ws as Object).get(&"weather_state")), "wind": Vector2(-sin(az), cos(az)), "season": int((ws as Object).get(&"season_index")),
+	return {"foul_ahead": weather_life != null and weather_life.foul_ahead, "state": String((ws as Object).get(&"weather_state")), "wind": Vector2(-sin(az), cos(az)), "season": int((ws as Object).get(&"season_index")),
 		"season_t": float(posmod(int((ws as Object).get(&"day")), 90)) / 90.0 if bool((ws as Object).get(&"knob_seasons")) else 0.5}      # WeatherClimateSim.DAYS_PER_SEASON
 
 
@@ -332,6 +339,7 @@ func teardown() -> void:
 			if n.get_parent() != null:
 				n.get_parent().remove_child(n)
 			n.free()
+	weather_life = null
 	residents = null
 	roadside_travellers = null
 	poi_people = null
@@ -395,6 +403,8 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		_nav_warm = not nav.warm(NAV_WARM_US)
 	if in_dungeon:
 		return
+	if weather_life != null:
+		weather_life.tick(dt)
 	var actors := _players()
 	var pts: Array = []
 	var threats: Array = []
@@ -402,7 +412,7 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 	for a_v: Variant in actors:
 		var a := a_v as Node3D
 		pts.append(a.global_position)
-		threats.append({"pos": a.global_position, "gait": WildlifeHerds.gait_of(a)})
+		threats.append({"pos": a.global_position, "gait": WildlifeHerds.gait_of(a), "scent": weather_life.scent() if weather_life != null else 1.0})
 		var sit_v: Variant = a.get(&"sitting")
 		if sit_v is StringName and (sit_v as StringName) != &"":
 			var slot_v: Variant = a.get(&"slot")
@@ -411,16 +421,21 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 	# encounter; this is the fallback for a caller that hands it none.
 	if combat != null and is_instance_valid(combat) and not threats.is_empty() and &"player_gait" in combat:
 		combat.set(&"player_gait", String((threats[0] as Dictionary)["gait"]))
+	var tr := tp                       # "residents" is the sum of the four below it
 	if residents != null:
 		_sync_duelist()
 		residents.set_player_sitters(sitters)
 		residents.tick(dt, pts)
+	tr = _part(parts, "residents.valley", tr)
 	if settlements != null:
 		settlements.tick(dt, pts)
+	tr = _part(parts, "residents.settlements", tr)
 	if roadside_travellers != null:
 		roadside_travellers.tick(dt, pts)
+	tr = _part(parts, "residents.roadside", tr)
 	if poi_people != null:
 		poi_people.tick(dt, pts)
+	_part(parts, "residents.places", tr)
 	tp = _part(parts, "residents", tp)
 	if traffic != null:
 		traffic.tick(dt, pts)

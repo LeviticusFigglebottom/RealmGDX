@@ -107,6 +107,7 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 	# Chapter 1: Valley Annals (local events + valley-wide worldline deeds + major valley events, deduplicated)
 	var all_events: Array = chronicle.events_since(0, 0.0, false)
 	var local_annals: Array[Dictionary] = []
+	var old_deeds: Array[Dictionary] = []
 	var wl_valley_annals: Array[Dictionary] = []
 	var valley_annals: Array[Dictionary] = []
 	var resolved_threat_ticks := {}
@@ -129,7 +130,7 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 		var here := place == settlement_id
 		var wl_room := not here and wl_valley_annals.size() < 10 and (is_deed_ev or imp >= 0.30)
 		var valley_room := not here and imp >= 0.45 and valley_annals.size() < 18
-		if not (wl_room or valley_room or (here and local_annals.size() < 20)):
+		if not (wl_room or valley_room or (here and (local_annals.size() < 20 or (is_deed_ev and old_deeds.size() < 8)))):
 			continue
 		if not _is_annal(ev, resolved_threat_ticks):
 			continue
@@ -141,7 +142,10 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 			continue
 
 		if here:
-			local_annals.append(_decorate_event(ev, view, setl_names, is_wl))
+			if local_annals.size() < 20:
+				local_annals.append(_decorate_event(ev, view, setl_names, is_wl))
+			elif is_deed_ev and old_deeds.size() < 8:      # cloud PR: a player's deed stays in the town's annals for good
+				old_deeds.append(_decorate_event(ev, view, setl_names, is_wl))
 		elif is_wl and (is_deed_ev or imp >= 0.30):
 			if wl_room:
 				wl_valley_annals.append(_decorate_event(ev, view, setl_names, is_wl))
@@ -149,6 +153,8 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 			valley_annals.append(_decorate_event(ev, view, setl_names, is_wl))
 	var annals: Array[Dictionary] = []
 	for e in local_annals:
+		annals.append(e)
+	for e in old_deeds:
 		annals.append(e)
 	for e in wl_valley_annals:
 		if annals.size() >= 30:

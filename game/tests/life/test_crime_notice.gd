@@ -1,6 +1,6 @@
 extends SceneTree
 ## The cause of the thefts nobody saw (docs/cloud/x/law.md, "Six thefts and nobody saw"): cheap, no valley booted.
-##   CN1  a bystander who misses one theft may see the next: over many hours no spree of six in plain sight goes unseen
+##   CN1  a bystander who misses one theft may see the next: over many hours no spree of six goes unseen
 ##   CN2  PLANTED FAULT: with one throw of the notice die an hour, as before, whole sprees go unseen
 ##   CN3  asking twice before the deed gives the same answer (looking round first is honest)
 ##   CN4  the thief at a counter is seen over it, and not through a wall
@@ -24,7 +24,8 @@ func _gate(id: String, ok: bool, what: String, detail := "") -> void:
 	print("%s %s %s  [%s]" % ["PASS" if ok else "FAIL", id, what, detail])
 
 
-## Six thefts an hour from one keeper, a bystander 6 m off looking on with a clear line. {unseen sprees, seen thefts,
+## Six thefts an hour from one keeper, a bystander 6 m off with a clear line, half turned away: the thief is in
+## the corner of their eye, where the notice die is thrown (facing him they always see it: test_witness_rule WR1). {unseen sprees, seen thefts,
 ## answers that changed on asking twice}.
 func _sprees(planted: bool) -> Dictionary:
 	CrimeWitness.planted_one_die = planted
@@ -32,7 +33,7 @@ func _sprees(planted: bool) -> Dictionary:
 	var thief: int = s.player_join(0, "Thief", {"location": s.venue, "look_phrase": "a grey cloak"})
 	var keeper := int(s.person_by_key(&"maelis_coin"))
 	var by := int(s.person_by_key(&"vela_loom"))
-	var obs: Array = [{"id": by, "pos": Vector3(0.0, 1.55, 6.0), "facing": Vector3(0.0, 0.0, -1.0), "awake": true}]
+	var obs: Array = [{"id": by, "pos": Vector3(0.0, 1.55, 6.0), "facing": Vector3(1.0, 0.0, -0.2).normalized(), "awake": true}]
 	var out := {"unseen": 0, "seen": 0, "changed": 0}
 	for _h in HOURS:
 		var n := 0
@@ -63,7 +64,7 @@ func _box(size: Vector3, at: Vector3) -> StaticBody3D:
 
 func _run() -> void:
 	var now := _sprees(false)
-	_gate("CN1", int(now.unseen) == 0 and int(now.seen) > HOURS * SPREE / 2, "no spree of six in plain sight goes unseen",
+	_gate("CN1", int(now.unseen) == 0 and int(now.seen) > HOURS * SPREE / 2, "no spree of six in the corner of an eye goes unseen",
 		"%d of %d sprees unseen, %d of %d thefts seen" % [now.unseen, HOURS, now.seen, HOURS * SPREE])
 	var old := _sprees(true)
 	_gate("CN2", int(old.unseen) >= HOURS / 20, "PLANTED FAULT: one throw an hour leaves whole sprees unseen", "%d of %d sprees unseen" % [old.unseen, HOURS])
