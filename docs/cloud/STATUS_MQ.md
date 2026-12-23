@@ -63,7 +63,7 @@ Two commits on `trial-s4b` f19a6d396 (your orders of 17:50 ET).
    ones), the yard's lesson in the title ("Ser Aldric's Yard · Parry 0/2", also on the folded line in a fight), no checklist beside a hint that says the same, and a text that is still too
    long gives up whole sentences from its end. The limit is not raised. New: `test_onboarding_card_height` 5/5 (104 cards: every step, way to fight and reason to have come; planted: the full words are 328).
    `test_live_play_fixes_b`: ONBOARD green; **one other red stays, ARCH (162 mesh surfaces, 120 allowed), not mine.** What is lost: a sentence or two of the lessons' and steps' colour on the card.
-2. **The vault's words** (`416403694`): "Your journey is kept from the hour you set out. If you leave now, what you found here stays here."
+2. **Withdrawn by you at 18:29 ET: leave `416403694` out, take only the head** (they touch no common file but the CI list). It was: **the vault's words**: "Your journey is kept from the hour you set out. If you leave now, what you found here stays here."
 
 On the head: leaving 11/11, orientation line 25/25 and live 16/16. Before the cherry-pick, same words: HUD layout 124, ten screens 19/19, extra screens 27/27, config wave 7b 33/33.
 `test_player_words` 10/11: PW3 names seven "Quick Slot" labels in the settings' controls page, not mine. Measured headless, no frame taken.
