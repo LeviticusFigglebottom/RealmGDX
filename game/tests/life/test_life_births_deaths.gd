@@ -14,7 +14,7 @@ extends "res://tests/life/test_fix_crime.gd"
 ##   LB5  the heir has the post within days: another name in the town and over the talk, their own face, and a word about
 ##        the late keeper; the heir stands where the late keeper stood
 ##   LB6  a child is born: told, a cradle by the door by day, a gift once, and the parent (one of the walked) keeps home
-##   LB7  a month away is caught up in under 0.1 s and told in one line
+##   LB7  a season away is caught up in under 0.1 s and told in one line
 ##   LB8  PLANTED: a town whose heirs never come is caught by LB5's look at the posts
 ##   CR12 zero script errors, zero orphan nodes (the shared end)
 ##   godot --headless --path game --script res://tests/life/test_life_births_deaths.gd
@@ -74,7 +74,7 @@ func _talk_lives(want: Callable, tries := 30) -> Dictionary:
 		await _esc()
 		var best: ValleyResidents.Agent = null
 		for a: ValleyResidents.Agent in _res().agents:
-			if a.phase == ValleyResidents.PH_AT and a.activity != "stall_front" and want.call(a) \
+			if a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and a.activity != "stall_front" and want.call(a) \
 					and (best == null or a.pos.distance_to(v.player_actor.global_position) < best.pos.distance_to(v.player_actor.global_position)):
 				best = a
 		if best == null:
@@ -82,7 +82,10 @@ func _talk_lives(want: Callable, tries := 30) -> Dictionary:
 			await _frames(30)
 			continue
 		var key := best.key
-		await LJ.walk_to(self, v, best.pos, 0.9)
+		for _s in 4:                               # they walk on meanwhile: after them
+			await LJ.walk_to(self, v, best.pos, 0.9)
+			if best.pos.distance_to(v.player_actor.global_position) < 1.8:
+				break
 		LJ.face(v, best.pos)
 		await _frames(1)
 		await _key(&"interact")
@@ -94,6 +97,7 @@ func _talk_lives(want: Callable, tries := 30) -> Dictionary:
 					said = String(l["text"])
 			return {"key": key, "said": said, "speaker": String(tk.last_response.get("speaker", ""))}
 		await _esc()
+		ValleyLawLife.pass_minutes(v, 20)
 		await _frames(40)
 	return {}
 
@@ -260,10 +264,10 @@ func _live() -> void:
 
 	# ---- LB7: a month away ----
 	var t9 := Time.get_ticks_usec()
-	TownLives.advance(_st().duplicate(true), null, dl.lives_ctx(), _today() + 30)
+	TownLives.advance(_st().duplicate(true), null, dl.lives_ctx(), _today() + 120)
 	var ms := (Time.get_ticks_usec() - t9) / 1000.0
 	var from := _today()
-	v.session.chronicle.call(&"run_to_tick", tick() + 40 * 1440)
+	v.session.chronicle.call(&"run_to_tick", tick() + 120 * 1440)
 	t9 = Time.get_ticks_usec()
 	dl.live_on(_today())
 	var ms2 := (Time.get_ticks_usec() - t9) / 1000.0
@@ -271,5 +275,5 @@ func _live() -> void:
 	_life().last_text = ""
 	await _heard("While you were away")
 	var news := (_st()["news"] as Array).filter(func(x: Dictionary) -> bool: return int(x["day"]) > from and int(x["day"]) < _today() - 1)
-	_gate("LB7", ms < 100.0 and ms2 < 100.0 and int(_st()["day"]) == _today() and (news.is_empty() or _life().last_text.begins_with("While you were away")),
-		"forty days away are lived in one go, in a moment, and told in one line", "%.1f and %.1f ms, %d pieces of news; '%s'" % [ms, ms2, news.size(), _life().last_text])
+	_gate("LB7", ms < 100.0 and ms2 < 100.0 and int(_st()["day"]) == _today() and not news.is_empty() and _life().last_text.begins_with("While you were away"),
+		"a season away is lived in one go, in a moment, and told in one line", "%.1f and %.1f ms, %d pieces of news; '%s'" % [ms, ms2, news.size(), _life().last_text])

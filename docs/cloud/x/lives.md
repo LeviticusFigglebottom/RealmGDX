@@ -24,8 +24,9 @@ What the Chronicle tells of a town: its head count, food, plague and winter (`ge
 events of its *notables* only. The households' own births and deaths are drawn once a year in
 `sys_people.cpp intent_demography` and only their sum shows, in the head count. No `chronicle/` change was made: the same
 toll by age, with the same hunger (up to 3x) and plague (4x), is laid on the walked people by their own ages, and on the
-rest of the head count for the households behind the other doors ("Alda Marsh, Wendel Marsh's cousin"). Births are the
-town's common toll plus what the head count grew in the last year. Each adds up day by day and falls due at one, so the
+rest of the head count for the households behind the other doors ("Edony Marsh, Wendel Marsh's cousin"). A town of over
+a thousand counts as ninety here (`street`): that is how many the walked people know by name. Births are the
+Chronicle's common birth rate plus what the head count grew by in the last year. Each adds up day by day and falls due at one, so the
 mean is held and nothing clusters.
 
 Measured (`test_lives_rules`, eight towns, ten years, head count 93): RESULTS_HERE
