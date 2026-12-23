@@ -88,6 +88,8 @@ func _run() -> void:
 var _w := {}
 var _w_steps := {}
 var _w_last := 0
+var _w_marks := [0, 0, 0]              # us: nodes' turns begin, drawing begins, drawing ends
+var _w_steps0 := 0
 
 
 func _watch_start(rg: RegionPager) -> void:
@@ -97,6 +99,15 @@ func _watch_start(rg: RegionPager) -> void:
 	for k: String in per:
 		_w_steps[k] = [int(per[k][0]), int(per[k][2])]
 	_w_last = Time.get_ticks_usec()
+	_w_steps0 = Engine.get_physics_frames()
+	if not RenderingServer.frame_pre_draw.is_connected(_mark_draw):
+		RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
+		RenderingServer.frame_pre_draw.connect(_mark_draw)
+		RenderingServer.frame_post_draw.connect(func() -> void: _w_marks[2] = Time.get_ticks_usec())
+
+
+func _mark_draw() -> void:
+	_w_marks[1] = Time.get_ticks_usec()
 
 
 func _add(k: String, v: float) -> void:
@@ -110,7 +121,16 @@ func _watch(vw: ValleyWorld, rg: RegionPager, who: Node3D, p: Vector2, t0: int) 
 	_add("frames", 1)
 	_add("frame ms", ms)
 	_add("pager ms", rg.frame_us / 1000.0)
-	_add("scripts, all nodes ms", Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
+	# The frame that just ended, in its parts: nodes' own turns, drawing on this side, and what lies between (physics, the wait for the card).
+	if _w_marks.size() == 3 and _w_marks[2] >= _w_marks[1] and _w_marks[1] >= _w_marks[0]:
+		_add("part: nodes' turns ms", (_w_marks[1] - _w_marks[0]) / 1000.0)
+		_add("part: drawing, this side ms", (_w_marks[2] - _w_marks[1]) / 1000.0)
+		_add("part: physics and the wait ms", maxf(0.0, now - _w_marks[2]) / 1000.0)
+	_w_marks[0] = now
+	var vr := root.get_viewport_rid()
+	_add("card ms", RenderingServer.viewport_get_measured_render_time_gpu(vr))
+	_add("physics ms", Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0 * float(Engine.get_physics_frames() - _w_steps0))
+	_w_steps0 = Engine.get_physics_frames()
 	if not vw.is_held(who):
 		return
 	var at := Vector3(p.x, vw.ground_y_at(p.x, p.y), p.y)

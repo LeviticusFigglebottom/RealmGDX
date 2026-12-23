@@ -256,20 +256,21 @@ static func solid_slices(vol: VoxelVolume, off: Vector3, out: PackedVector3Array
 func _finish(p: Pen, _with_collision := true) -> Dictionary:
 	p.footing()
 	var off := Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S
-	var mesh: ArrayMesh = mesh_of(p.vol, Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
+	var made := _drawn(p.vol, Vector2i(p.size.x, p.size.z), off / S)
 	var col := PackedVector3Array()
 	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
 	if faces is PackedVector3Array:
 		col = faces
 	solid_slices(p.vol, off, col)
 	if not p.poles.is_empty():
-		_add_poles(p, mesh, col)
-	return {"mesh": mesh, "col": col, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks, "vol": p.vol,
-		"gy": p.gy, "flames": p.flames.map(func(f: Dictionary) -> Dictionary: return {"pos": (f["pos"] as Vector3) + off, "size": f["size"]})}
+		_add_poles(p, made, col)
+	made.merge({"col": col, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks, "vol": p.vol,
+		"gy": p.gy, "flames": p.flames.map(func(f: Dictionary) -> Dictionary: return {"pos": (f["pos"] as Vector3) + off, "size": f["size"]})})
+	return made
 
 
 ## The pen's poles as one more surface of the mesh (whoever merges props merges it with the rest), and as faces of its collision.
-func _add_poles(p: Pen, mesh: ArrayMesh, col: PackedVector3Array) -> void:
+func _add_poles(p: Pen, made: Dictionary, col: PackedVector3Array) -> void:
 	var fm := FineMesh.new()
 	fm.sd = p.sd
 	for i in p.poles.size():
@@ -300,6 +301,11 @@ func _add_poles(p: Pen, mesh: ArrayMesh, col: PackedVector3Array) -> void:
 	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	for k: int in (arr[Mesh.ARRAY_INDEX] as PackedInt32Array):
 		col.append(v[k])
+	if made.has("surfaces"):
+		var surfs: Array = made["surfaces"]
+		surfs.append([arr, not surfs.is_empty() and bool(surfs[0][1])])
+		return
+	var mesh: ArrayMesh = made["mesh"]
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	if mesh.get_surface_count() > 1:
 		mesh.surface_set_name(mesh.get_surface_count() - 1, mesh.surface_get_name(0))
@@ -2332,10 +2338,11 @@ func _jetty(sd: int) -> Dictionary:
 	p.fill(p.one(&"oak", 0), -58, wl + 1, 49, -56, wl + 1, 52)
 	p.fill(p.one(&"rope", 0), -64, wl + 4, 44, -64, wl + 4, 48)
 	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
-	var mesh: ArrayMesh = mesh_of(p.vol, Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
+	var made := _drawn(p.vol, Vector2i(p.size.x, p.size.z), off / S)
 	var fcol: PackedVector3Array = faces if faces is PackedVector3Array else PackedVector3Array()
 	solid_slices(p.vol, off, fcol)
-	return {"mesh": mesh, "col": fcol, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks}
+	made.merge({"col": fcol, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks})
+	return made
 
 
 static func _bridge_deck(x: int) -> int:
@@ -2419,10 +2426,11 @@ func _bridge(sd: int) -> Dictionary:
 			if lz < 0:
 				p.light(p.cx + lx, ly + 22 + p.gy, p.cz, Color(1.0, 0.80, 0.44), 2.0, 10.0)
 	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
-	var mesh: ArrayMesh = mesh_of(p.vol, Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
+	var made := _drawn(p.vol, Vector2i(p.size.x, p.size.z), off / S)
 	var fcol: PackedVector3Array = faces if faces is PackedVector3Array else PackedVector3Array()
 	solid_slices(p.vol, off, fcol)
-	return {"mesh": mesh, "col": fcol, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks}
+	made.merge({"col": fcol, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks})
+	return made
 
 
 ## The watermill's wheel, turning on its own about the X axle at the origin: two felloes of oak shod with iron, eight arms a

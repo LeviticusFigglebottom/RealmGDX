@@ -72,6 +72,9 @@ var grow_delay_ms := 0                 # tests only: every growth takes this muc
 ## a block's task merges its sites per material and the far stand-ins can be built.
 var _surfs := {}
 var _used := {}                        # prefab key -> when its surfaces were last asked for (pack_idle)
+var open_most := 192 * 1048576         # bytes of surfaces that stay open for the next site (_open_only); each opening takes a worker some 20 ms
+var _open_bytes := {}                  # prefab key -> what its surfaces weigh open
+var unpacked := 0                      # openings so far
 var _zipped := {}                      # prefab key -> its surfaces compressed (_zip)
 var _read := {}                        # ArrayMesh -> its surfaces read back once (mesh_arrays)
 var _inst_mesh := {}                   # variant prefab key -> WeakRef of its shared mesh (_instance_layer)
@@ -79,6 +82,7 @@ var _props := {}                       # key -> part of the small props sites as
 var _asked := {}
 var decode_ms := {}                    # prefab key -> ms its raw surfaces took to decode (once, on a site's worker)
 var drop_meshes := false               # let a prefab's own mesh go once read (when sites are merged, nothing draws it)
+var as_arrays := true                  # what is grown here comes as arrays, not as a mesh to be read back from the card; a comparison switches it off
 var _stored := {}                      # prefab keys written to disk by this process (stored)
 var _ready := {}                       # key -> true once its surfaces are all read
 
@@ -961,13 +965,13 @@ func prefab(part: Dictionary) -> Dictionary:
 		pj._src_hash = src
 		out = pj._pf_lookup(_disk_key(part))
 		if out.is_empty():
-			out = PoiGrammar.prefab(part["spec"])
+			out = PoiGrammar.prefab(part["spec"], as_arrays)
 	else:
 		if src == "-":
 			src = CraftJob._sources_hash()
 		var job := CraftJob.new()
 		job.craft = Craft.new()
-		job.craft.surfaces_only = true
+		job.craft.surfaces_only = as_arrays
 		job._src_hash = src
 		job._specs = [part.duplicate(true)]
 		job.keys = [key]                     # its finished-prefab cache is keyed by this (CraftJob._grow)
@@ -987,15 +991,20 @@ func prefab(part: Dictionary) -> Dictionary:
 			out["mesh"] = m
 	if grow_delay_ms > 0:
 		OS.delay_msec(grow_delay_ms)      # tests: a slow growth (test_region_sites)
+	# Put away on the worker that grew them: twenty megabytes a house as plain arrays, and a start grows a city's at once.
+	var packed: Array = _zip(on_disk) if not on_disk.is_empty() and not is_instance_valid(out.get("mesh")) else []
+	var packed_far: Array = []
+	if out.get("coarse") is Array:
+		var cs: Array = out["coarse"]
+		packed_far = _zip([[cs[0], false], [cs[1], true]].filter(func(sf: Array) -> bool: return typeof(sf[0]) != TYPE_NIL))
 	_mutex.lock()
 	_src_hash = src
 	_prefabs[key] = out
 	if not on_disk.is_empty() and not is_instance_valid(out.get("mesh")):
 		# Read whole from the craft job's finished-prefab cache: its surfaces are here already, nothing to read back.
-		_surfs[key] = on_disk
+		_zipped[key] = packed
 	if out.get("coarse") is Array:
-		var cs: Array = out["coarse"]
-		_surfs[key + "|coarse"] = [[cs[0], false], [cs[1], true]].filter(func(sf: Array) -> bool: return typeof(sf[0]) != TYPE_NIL)
+		_zipped[key + "|coarse"] = packed_far
 		_used[key + "|coarse"] = Time.get_ticks_msec()
 		out["coarse"] = true                 # with the other surfaces, so they are packed away alike
 	grow_ms[key] = (Time.get_ticks_usec() - t0) / 1000.0
@@ -1087,7 +1096,7 @@ func mark_key_ready(key: String, no_visuals := false) -> void:
 	_mutex.lock()
 	_ready[key] = true
 	_used[key] = Time.get_ticks_msec()
-	if _prefabs.has(key) and (no_visuals or (drop_meshes and _surfs.has(key))):    # nothing will draw it
+	if _prefabs.has(key) and (no_visuals or (drop_meshes and (_surfs.has(key) or _zipped.has(key)))):    # nothing will draw it
 		(_prefabs[key] as Dictionary)["mesh"] = null
 	_mutex.unlock()
 
@@ -1270,9 +1279,11 @@ func _variant_arrays(key: String, pf: Dictionary) -> Array:
 		s = []
 		for bs: Array in RegionPager.batch_surfaces(bt, null, null):
 			s.append([bs[0], bs[2]])
+		var packed := _zip(s)
 		_mutex.lock()
 		_surfs[key] = s
-		_zipped.erase(key)
+		_zipped[key] = packed
+		_open_only(key)
 		_mutex.unlock()
 	var out: Array = [null, null]
 	for sf2: Array in s:
@@ -1300,9 +1311,44 @@ func _surfaces(key: String) -> Array:
 		return s
 	s = _unzip(z as Array)                     # on the worker that asks: some 20 ms a house
 	_mutex.lock()
-	_surfs[key] = s
+	unpacked += 1
+	if _zipped.has(key):                       # (let go meanwhile: his alone)
+		_surfs[key] = s
+		_open_only(key)
 	_mutex.unlock()
 	return s
+
+
+## Under the lock: of the surfaces that are also held compressed no more stay open than OPEN_MB, the longest unused go first
+## (never `key`, asked for just now). Whoever is merging them holds them himself.
+func _open_only(key: String) -> void:
+	if not _open_bytes.has(key):
+		_open_bytes[key] = zip_bytes(_zipped[key])
+	var all := 0
+	var held: Array[String] = []
+	for k: String in _surfs:
+		if _open_bytes.has(k) and _zipped.has(k):
+			all += int(_open_bytes[k])
+			if k != key:
+				held.append(k)
+	if all <= open_most:
+		return
+	held.sort_custom(func(a: String, b: String) -> bool: return int(_used.get(a, 0)) < int(_used.get(b, 0)))
+	for k2 in held:
+		_surfs.erase(k2)
+		all -= int(_open_bytes[k2])
+		if all <= open_most:
+			return
+
+
+## What compressed surfaces weigh when they are open.
+static func zip_bytes(z: Array) -> int:
+	var n := 0
+	for sf: Array in z:
+		for v: Variant in (sf[0] as Array if sf[0] is Array else (sf[0] as Dictionary).values()):
+			if v is Array and (v as Array).size() == 3:
+				n += int(v[1])
+	return n
 
 
 ## Low-priority worker (RegionPager, now and then): the surfaces no site has asked for in `idle_ms` are held compressed

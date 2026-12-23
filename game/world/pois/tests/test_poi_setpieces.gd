@@ -253,11 +253,11 @@ func _region_checks() -> void:
 	var worst_id := ""
 	for st5: Dictionary in PoiSetpiecePlan.records(first):
 		var pf := rg.sites_kit.prefab(st5["parts"][0])
-		ms.append(float(pf["grow_ms"]))
-		if float(pf["grow_ms"]) > worst:
-			worst = float(pf["grow_ms"])
+		ms.append(float(pf.get("grow_ms", 0.0)))
+		if float(pf.get("grow_ms", 0.0)) > worst:
+			worst = float(pf.get("grow_ms", 0.0))
 			worst_id = st5["id"]
-		_ok(pf.has("mesh") and pf["mesh"] != null and (pf["col"] as PackedVector3Array).size() > 0, "%s grows on the site kit (mesh, %d collision triangles, %.0f ms)" % [st5["id"], (pf["col"] as PackedVector3Array).size() / 3, pf["grow_ms"]])
+		_ok((pf.get("mesh") != null or not rg.sites_kit._surfaces(RegionSites.part_key(st5["parts"][0])).is_empty()) and (pf["col"] as PackedVector3Array).size() > 0, "%s grows on the site kit (mesh, %d collision triangles, %.0f ms)" % [st5["id"], (pf["col"] as PackedVector3Array).size() / 3, pf["grow_ms"]])
 	print("  worker ms per place (seed 1): %s" % str(ms))
 	_ok(worst < 1000.0, "worker build per place: worst %.0f ms (%s); the main thread only adds the node" % [worst, worst_id])
 	var built := rg.sites_kit.build(PoiSetpiecePlan.records(first)[0], false, null, null)
@@ -306,6 +306,13 @@ func _hook_checks(vw: ValleyWorld, rg: RegionPager) -> void:
 		_ok(String(found.get("id", "")) == String(st["id"]), "%s: the hook of %s is found from a step beside it" % [key, st["id"]])
 		_ok(PoiHooks.find(d2, at + Vector3(6.0, 0.0, 0.0)).get("id", "") != String(st["id"]), "%s: and not from 6 m away" % key)
 		var pf := PoiSetpieceGrammar.prefab(st["parts"][0]["spec"])
+		var bare := PoiSetpieceGrammar.prefab(st["parts"][0]["spec"], true)       # as the region merges it: arrays, no mesh to read back
+		var read := RegionSites.new().mesh_arrays(pf["mesh"])
+		var alike: bool = not bare.has("mesh") and not read.is_empty() and read.size() == (bare.get("surfaces", []) as Array).size()
+		for si in (read.size() if alike else 0):
+			for slot: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2, Mesh.ARRAY_INDEX]:
+				alike = alike and read[si][0][slot] == bare["surfaces"][si][0][slot] and read[si][1] == bare["surfaces"][si][1]
+		_ok(alike, "%s: its surfaces come without a mesh, the same as read back from one" % key)
 		var hk := String(poi["hook"])
 		if hk != "person":
 			var near := false

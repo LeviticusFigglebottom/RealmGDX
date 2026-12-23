@@ -174,6 +174,34 @@ var _drop_tasks: Array[int] = []      # page fields let go on workers
 var _site_far_pending := 0            # stand-ins made but not yet in the tree (_step_far_sites)
 var _all_blocks: Array[Block] = []
 var _near_blocks: Array[Block] = []    # the blocks of the pages near a focus point: all a frame looks at
+## The look (_must_look). look_always: every frame, as it was. look_check: tests.
+var look_always := false
+var look_check := false
+const LOOK_EVERY := 30                 # frames: a net under it, should a tool turn a distance or a switch by hand
+var _look := true
+var _look_again := true
+var _checking := false
+var _looked_first := false
+var _looked_at: Array[Vector3] = []
+var _looked_frame := -LOOK_EVERY
+var _slack := 0.0
+var _watch: Array[int] = []            # tasks at work whose end the look waits for
+## The order of the ground (_next_block). near_first false: as the tasks finished, what is let go among them.
+var near_first := true
+## Ground within this of somebody comes before houses, far trees and far ground too.
+const GROUND_FIRST_M := 96.0
+## What is let go waits for the ground that is coming, but it has a share: every eighth step, and every second one while more
+## than a whole surroundings of blocks (two jumps' worth) is owed, so that a rider who never stops cannot pile it up.
+var most_owed := 192
+const RELEASE_SHARE := 8
+var _turn := 0
+var _ground: Block = null              # the block to come next, how near it is, and the one to let go next
+var _ground_d := INF
+var _release: Block = null
+var _owed := 0
+var _picked_at := Vector3.INF
+var _picked_of := -1
+var _focus: Array[Vector3] = []
 var _all_held := false                # an arrival is held and nobody else plays meanwhile: nobody sees the frames
 var _misc_steps: Array[Callable] = []  # main-thread steps that belong to no block
 var _commit: Array[Block] = []
@@ -225,6 +253,7 @@ var _by_need: Array[SiteRun] = []     # the sites, the nearest first
 enum {FAR_NONE, FAR_LOOKING, FAR_FOUND}
 var _far_look: SiteRun = null         # the site whose silhouette is looked for on disk
 var _far_look_task := -1
+var _far_due := true                   # a silhouette has come, or the sites were put in order anew (_want_far_sites)
 var _far_run: SiteRun = null          # the site whose silhouette or missing houses are being grown ...
 var _far_work: RegionSites.FarSite = null
 var _far_todo: Array[String] = []     # ... the prefabs it still needs, the one at work, the task and its result
@@ -574,6 +603,13 @@ func _process(_dt: float) -> void:
 	_frame_top = ["", 0]
 	# The wants only look and dispatch: whatever they find to hand to the tree goes into a step of its own (_misc_steps),
 	# so each is timed here and counted with the frame.
+	_first = priority_fn.call() if priority_fn.is_valid() else ([] as Array[Vector3])
+	_all_held = _nobody_plays(focus)
+	_checking = false
+	_look = _must_look(focus)
+	if not _look and look_check:           # tests: the whole look all the same, and what it finds was missed
+		_look = true
+		_checking = true
 	var tw := Time.get_ticks_usec()
 	_want_sites(focus)
 	_note_step("_want_sites", Time.get_ticks_usec() - tw)
@@ -583,6 +619,8 @@ func _process(_dt: float) -> void:
 	tw = Time.get_ticks_usec()
 	_want_blocks(focus)
 	_note_step("_want_blocks", Time.get_ticks_usec() - tw)
+	_focus = focus
+	_checking = false
 	tw = Time.get_ticks_usec()
 	_want_far(focus)
 	_note_step("_want_far", Time.get_ticks_usec() - tw)
@@ -599,6 +637,67 @@ func _process(_dt: float) -> void:
 		if frame_us / 1000.0 > float(ov["worst_ms"]):
 			ov["worst_ms"] = frame_us / 1000.0
 			ov["worst_by"] = "%s %d us" % [_frame_top[0], _frame_top[1]]
+
+
+## Whether this frame looks through pages, blocks and sites for what to start and what to let go. Nothing there can turn
+## out otherwise until a task is done, a state has changed (_changed), or somebody has moved as far as the nearest
+## distance that decides anything (_slack): the look is left out until then. It was 0.7 of the 1.0 ms a frame.
+func _must_look(focus: Array[Vector3]) -> bool:
+	var must := look_always or _look_again or not _first.is_empty() or _looked_first or focus.size() != _looked_at.size() \
+			or Engine.get_process_frames() - _looked_frame >= LOOK_EVERY
+	if not must:
+		for t in _watch:
+			if WorkerThreadPool.is_task_completed(t):
+				must = true
+				break
+	if not must:
+		for k in focus.size():
+			var by := Vector2(focus[k].x - _looked_at[k].x, focus[k].z - _looked_at[k].z).length()
+			if by >= _slack:
+				must = true
+				break
+	var n: Array = stats.get_or_add("looks", [0, 0])          # frames, and those that looked
+	n[0] = int(n[0]) + 1
+	if must:
+		n[1] = int(n[1]) + 1
+		_look_again = false
+		_looked_first = not _first.is_empty()
+		_looked_at = focus.duplicate()
+		_looked_frame = Engine.get_process_frames()
+		_watch.clear()
+		_slack = INF
+	return must
+
+
+## Something the look decides by has changed, or the look has decided something: the next frame looks again.
+func _changed(what: String) -> void:
+	_look_again = true
+	if _checking:
+		var m: Dictionary = stats.get_or_add("look_missed", {})
+		m[what] = int(m.get(what, 0)) + 1
+
+
+## A distance `d` that something is decided by at `at`: how far anybody may go before it can fall out otherwise.
+func _near_to(d: float, at: float) -> void:
+	if not _checking:
+		_slack = minf(_slack, absf(d - at))
+
+
+## Whether a task the look waits for is done; one that is not is watched from then on.
+func _done(task: int) -> bool:
+	if _checking:                          # a frame that would not have looked: what it watches it hears of in the next
+		if not task in _watch and WorkerThreadPool.is_task_completed(task):
+			_changed("a task nobody watched")
+		return false
+	if WorkerThreadPool.is_task_completed(task):
+		return true
+	_watch.append(task)
+	return false
+
+
+func _start(task: int) -> int:
+	_watch.append(task)
+	return task
 
 
 ## A step's time: the run's worst step, this frame's longest, and each step's distribution.
@@ -631,24 +730,28 @@ func _distance(r: Rect2, focus: Array[Vector3]) -> float:
 
 
 func _want_pages(focus: Array[Vector3]) -> void:
-	_near_blocks.clear()
 	for k in range(_drop_tasks.size() - 1, -1, -1):
 		if WorkerThreadPool.is_task_completed(_drop_tasks[k]):
 			WorkerThreadPool.wait_for_task_completion(_drop_tasks[k])
 			_drop_tasks.remove_at(k)
+	if not _look:
+		return
+	_near_blocks.clear()
 	var building := 0
 	var next: Page = null
 	var next_d := FIELD_M
 	for p: Vector2i in pages:
 		var pg: Page = pages[p]
 		var d := _distance(RegionGrid.page_rect(p), focus)
+		_near_to(d, unload_m + 1.0)
 		if d < unload_m + 1.0 or pg.busy > 0:
 			_near_blocks.append_array(pg.blocks)
 		if pg.task >= 0:
-			if WorkerThreadPool.is_task_completed(pg.task):
+			if _done(pg.task):
 				var tp := Time.get_ticks_usec()
 				WorkerThreadPool.wait_for_task_completion(pg.task)
 				pg.task = -1
+				_changed("page built")
 				# Ready is a promise that the field is there and whole: every block and quad of the page reads it on a worker. (A page
 				# once stood ready without one: null fields and empty arrays in the workers, then a crash.)
 				pg.ready = pg.field != null
@@ -659,6 +762,7 @@ func _want_pages(focus: Array[Vector3]) -> void:
 			else:
 				building += 1
 			continue
+		_near_to(d, FIELD_M if pg.field == null else FIELD_DROP_M)
 		if pg.field == null and d < next_d:
 			next = pg
 			next_d = d
@@ -668,6 +772,7 @@ func _want_pages(focus: Array[Vector3]) -> void:
 			var hold := [pg.field]
 			pg.field = null
 			pg.ready = false
+			_changed("page let go")
 			_drop_tasks.append(WorkerThreadPool.add_task(func() -> void: hold.clear(), false, "region page drop"))
 			_log("page %s field dropped" % p)
 			_note_step("_page_drop", Time.get_ticks_usec() - td)
@@ -678,7 +783,8 @@ func _want_pages(focus: Array[Vector3]) -> void:
 	if next != null and building == 0:
 		next.t0 = Time.get_ticks_msec()
 		next.ready = false
-		next.task = WorkerThreadPool.add_task(_page_task.bind(next), true, "region page")
+		next.task = _start(WorkerThreadPool.add_task(_page_task.bind(next), true, "region page"))
+		_changed("page begun")
 
 
 ## A page's field, made and set up on its task: the main thread sees it only once the task is done (page_field
@@ -761,19 +867,20 @@ static func _strip_of(f: VoxelTerrainField, side: Vector2i) -> Array:
 
 
 func _want_blocks(focus: Array[Vector3]) -> void:
+	if not _look:
+		return
 	var busy := 0
 	var held_working := false
 	var best: Block = null
 	var best_d := load_m
-	var first: Array[Vector3] = priority_fn.call() if priority_fn.is_valid() else ([] as Array[Vector3])
-	_first = first
-	_all_held = _nobody_plays(focus)
+	var first := _first
 	for b in _near_blocks:                  # a held arrival's place is a focus point too (ValleyWorld._region_focus_points)
 		if b.state == WORKING:
-			if WorkerThreadPool.is_task_completed(b.task):
+			if _done(b.task):
 				WorkerThreadPool.wait_for_task_completion(b.task)
 				b.task = -1
 				b.state = COMMITTING
+				_changed("block built")
 				(stats["block_job_ms"] as Array).append(b.out["ms"])
 				_commit.append(b)                # its steps were planned by its task (_plan_commit)
 			else:
@@ -781,6 +888,10 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 				held_working = held_working or (not first.is_empty() and _distance(b.rect, first) <= HELD_REACH_M)
 			continue
 		var d := _distance(b.rect, focus)
+		if b.state == IDLE:
+			_near_to(d, load_m)
+		elif b.state == LIVE:
+			_near_to(d, unload_m)
 		if b.state == IDLE and not first.is_empty() and _distance(b.rect, first) <= HELD_REACH_M:
 			d = -1.0                         # someone is held over this block: before every other
 		if b.state == IDLE and b.page.ready and d < best_d:
@@ -788,6 +899,7 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 			best_d = d
 		elif b.state == LIVE and d > unload_m:
 			_plan_free(b)
+			_changed("block let go")
 			_commit.append(b)
 	# A held arrival does not queue behind scenery, and while its block grows no scenery starts beside it: with two
 	# jobs a neighbour could finish (and go live) first, and the held block shares the CPU (test_region_safety W1).
@@ -799,7 +911,8 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 		best.gen += 1
 		best.t0 = Time.get_ticks_msec()
 		best.out = {}
-		best.task = WorkerThreadPool.add_task(_block_task.bind(best), false, "region block")
+		best.task = _start(WorkerThreadPool.add_task(_block_task.bind(best), false, "region block"))
+		_changed("block begun")
 
 
 ## True while someone is held and every point the country is wanted round is his (within ALL_HELD_M: his body, his camera):
@@ -839,21 +952,32 @@ func _run_steps(t0: int) -> void:
 	while true:
 		if ran > 0 and Time.get_ticks_usec() > until:
 			return
-		if not held and not _misc_steps.is_empty() and not _must_wait(_misc_steps[0]) and (ran == 0 or not one_last or not _misc_steps[0].get_method() in _LAST):
+		var b: Block = null
+		if near_first and not held and not _commit.is_empty():
+			b = _next_block()
+		var misc_first := b == null or b == _release or _ground_d > GROUND_FIRST_M
+		if b != null and b == _release and _release_due():
+			misc_first = false
+		if not held and misc_first and not _misc_steps.is_empty() and not _must_wait(_misc_steps[0]) and (ran == 0 or not one_last or not _misc_steps[0].get_method() in _LAST):
 			var ms := Time.get_ticks_usec()
 			var mstep: Callable = _misc_steps.pop_front()
 			mstep.call()
 			_note_step(str(mstep.get_method()), Time.get_ticks_usec() - ms)
 			ran += 1
+			_turn += 1
 			if one_last and mstep.get_method() in _LAST:
 				return
 			continue
 		if _commit.is_empty():
 			return
-		var b := _commit[0]
+		if b == null:
+			b = _commit[0]
+		_turn += 1
 		if b.steps.is_empty():
-			_commit.pop_front()
+			_commit.erase(b)
+			_picked_of = -1
 			held = false
+			_changed("block done")
 			if b.state == COMMITTING:
 				b.state = LIVE
 				stats["loaded"] += 1
@@ -868,12 +992,46 @@ func _run_steps(t0: int) -> void:
 			stats["blocks_live"] = int(stats["loaded"]) - int(stats["unloaded"])
 			continue
 		if _must_wait(b.steps[0]):
-			return
+			if not near_first or held or _release == null or b == _release:
+				return
+			b = _release                       # the card is busy: what is let go needs none of it
+			if b.steps.is_empty():
+				return
 		var s0 := Time.get_ticks_usec()
 		var step: Callable = b.steps.pop_front()
 		step.call()
 		_note_step(str(step.get_method()), Time.get_ticks_usec() - s0)
 		ran += 1
+
+
+## The block whose step is next: the nearest that is coming, and what is let go only in its share (most_owed) or when no
+## ground waits. One let go that is wanted again counts as coming: it cannot be asked for until its release has run.
+func _next_block() -> Block:
+	var here := _focus[0] if not _focus.is_empty() else Vector3.ZERO
+	if _picked_of != _commit.size() or _picked_at.distance_squared_to(here) > 16.0:
+		_picked_of = _commit.size()
+		_picked_at = here
+		_ground = null
+		_ground_d = INF
+		_release = null
+		_owed = 0
+		for b in _commit:
+			var d := _distance(b.rect, _focus)
+			if b.state == FREEING and d > load_m:
+				_owed += 1
+				if _release == null:
+					_release = b
+			elif d < _ground_d:
+				_ground = b
+				_ground_d = d
+		stats["owed_most"] = maxi(int(stats.get("owed_most", 0)), _owed)
+	if _ground == null or (_release != null and _release_due()):
+		return _release
+	return _ground
+
+
+func _release_due() -> bool:
+	return _turn % (2 if _owed > most_owed else RELEASE_SHARE) == 0
 
 
 ## A block in the commit queue that a held arrival waits on (its rect holds one of priority_fn's places) is moved to
@@ -1023,46 +1181,18 @@ func _block_task(b: Block) -> void:
 ##     was let go meanwhile;
 ##   4 a site whose block is live and whose prefabs are ready gets its task (SITE_JOBS at a time, nearest first);
 ##   5 a site's silhouette comes from disk, or is grown once, a few houses at a time (_want_far_sites).
-func _want_sites(focus: Array[Vector3]) -> void:
-	if site_runs.is_empty():
-		return
-	var first: Array[Vector3] = priority_fn.call() if priority_fn.is_valid() else ([] as Array[Vector3])
-	for k in range(_grow.size() - 1, -1, -1):
-		var gj: Array = _grow[k]
-		if not WorkerThreadPool.is_task_completed(gj[0]):
-			continue
-		WorkerThreadPool.wait_for_task_completion(gj[0])
-		_grow.remove_at(k)
-		var key: String = gj[1]
-		_key_state[key] = 2
-		_log("site prefab %s grown in %d ms" % [key, Time.get_ticks_msec() - int(_key_t0.get(key, Time.get_ticks_msec()))])
-		if visuals:
-			for si: int in sites_kit.surface_count(key):
-				_misc_steps.append(_step_site_read.bind(key, si))
-		_misc_steps.append(_step_key_ready.bind(key))
-	var want := _wanted_keys(focus, first)
-	var most := maxi(growers, held_growers) if _all_held else growers
-	if _grow.size() < most:
-		var ks := want.keys().filter(func(k0: String) -> bool: return not _key_state.has(k0))
-		ks.sort_custom(func(a: String, b: String) -> bool: return want[a] < want[b] if want[a] != want[b] else a < b)
-		for key2: String in ks:
-			if _grow.size() >= most:
-				break
-			_key_state[key2] = 1
-			if float(want[key2]) >= FAR_NEED:
-				_far_only[key2] = true
-			_key_t0[key2] = Time.get_ticks_msec()
-			_grow.append([WorkerThreadPool.add_task(sites_kit.prefab.bind(_key_part[key2]), true, "region site prefab"), key2])
-	_let_go_of_keys(want)
+## The next site whose block is live and whose houses have grown, and the tasks that are done.
+func _start_sites(focus: Array[Vector3], first: Array[Vector3]) -> void:
 	var working := 0
 	var best: SiteRun = null
 	var best_d := INF
 	for run2 in site_runs:
 		if run2.state == WORKING:
-			if WorkerThreadPool.is_task_completed(run2.task):
+			if _done(run2.task):
 				WorkerThreadPool.wait_for_task_completion(run2.task)
 				run2.task = -1
 				run2.state = COMMITTING
+				_changed("site built")
 				for up: Array in run2.out.get("uploads", []):
 					_misc_steps.append(_step_site_upload.bind(run2, up))
 				var faces: PackedVector3Array = run2.out["faces"]
@@ -1092,16 +1222,56 @@ func _want_sites(focus: Array[Vector3]) -> void:
 		best.gen = best.block.gen
 		var mat := overworld.material() if visuals else null
 		var glow := overworld.glow_material() if visuals else null
-		best.task = WorkerThreadPool.add_task(_site_task.bind(best, mat, glow), best_d < 0.0, "region site")   # ahead of the pool's scenery when someone waits
+		_changed("site begun")
+		best.task = _start(WorkerThreadPool.add_task(_site_task.bind(best, mat, glow), best_d < 0.0, "region site"))   # ahead of the pool's scenery when someone waits
+
+
+func _want_sites(focus: Array[Vector3]) -> void:
+	if site_runs.is_empty():
+		return
+	var first := _first
+	for k in range(_grow.size() - 1, -1, -1):
+		var gj: Array = _grow[k]
+		if not _look or not _done(gj[0]):
+			continue
+		WorkerThreadPool.wait_for_task_completion(gj[0])
+		_grow.remove_at(k)
+		var key: String = gj[1]
+		_key_state[key] = 2
+		_log("site prefab %s grown in %d ms" % [key, Time.get_ticks_msec() - int(_key_t0.get(key, Time.get_ticks_msec()))])
+		if visuals:
+			for si: int in sites_kit.surface_count(key):
+				_misc_steps.append(_step_site_read.bind(key, si))
+		_misc_steps.append(_step_key_ready.bind(key))
+	var want_at := _want_at
+	var want := _wanted_keys(focus, first)
+	var fresh := _want_at != want_at               # ten times a second
+	var most := maxi(growers, held_growers) if _all_held else growers
+	if _grow.size() < most and (_look or fresh):
+		var ks := want.keys().filter(func(k0: String) -> bool: return not _key_state.has(k0))
+		ks.sort_custom(func(a: String, b: String) -> bool: return want[a] < want[b] if want[a] != want[b] else a < b)
+		for key2: String in ks:
+			if _grow.size() >= most:
+				break
+			_key_state[key2] = 1
+			if float(want[key2]) >= FAR_NEED:
+				_far_only[key2] = true
+			_key_t0[key2] = Time.get_ticks_msec()
+			_grow.append([_start(WorkerThreadPool.add_task(sites_kit.prefab.bind(_key_part[key2]), true, "region site prefab")), key2])
+			if not fresh:
+				_changed("house begun")
+	_let_go_of_keys(want)
+	if _look:
+		_start_sites(focus, first)
 	if visuals:
 		_want_far_sites()
-		if _pack_task >= 0 and WorkerThreadPool.is_task_completed(_pack_task):
-			WorkerThreadPool.wait_for_task_completion(_pack_task)
-			_pack_task = -1
-		if _pack_task < 0 and Time.get_ticks_msec() - _packed_at > PACK_EVERY_MS:
-			_packed_at = Time.get_ticks_msec()
-			_pack_task = WorkerThreadPool.add_task(sites_kit.pack_idle.bind(PACK_IDLE_MS), false, "region pack surfaces")
 		_store_next()
+	if _pack_task >= 0 and WorkerThreadPool.is_task_completed(_pack_task):
+		WorkerThreadPool.wait_for_task_completion(_pack_task)
+		_pack_task = -1
+	if _pack_task < 0 and Time.get_ticks_msec() - _packed_at > PACK_EVERY_MS:
+		_packed_at = Time.get_ticks_msec()
+		_pack_task = WorkerThreadPool.add_task(sites_kit.pack_idle.bind(PACK_IDLE_MS), false, "region pack surfaces")
 
 
 ## Grown houses go to disk one at a time on a low-priority worker, and the cache is held to its size after the last.
@@ -1165,6 +1335,7 @@ func _site_task(run: SiteRun, mat: Material, glow: Material) -> void:
 
 func _step_key_ready(key: String) -> void:
 	_key_state[key] = 3
+	_changed("house ready")
 	sites_kit.mark_key_ready(key, not visuals)
 	if visuals and not sites_kit.from_disk(key):
 		_to_store.append(key)
@@ -1239,6 +1410,7 @@ func _step_site_commit(run: SiteRun) -> void:
 	if b.state != LIVE or b.gen != run.gen or b.root == null:
 		_drop_site_out(run)
 		run.state = IDLE
+		_changed("site dropped")
 		return
 	var t := Time.get_ticks_usec()
 	(run.out["node"] as Node3D).visible = true
@@ -1387,6 +1559,13 @@ func _want_far_sites() -> void:
 			if not got.has("arrays"):
 				_far_look.far = {}
 			_far_look = null
+			_far_due = true
+	if not _far_due and not look_always:           # nothing came home since the last time: every loop below would end as it did
+		if _far_run != null:
+			_far_step()
+			_far_due = _far_run == null
+		return
+	_far_due = false
 	if _far_look == null:
 		for run in _by_need:
 			if run.far_state == FAR_NONE:
@@ -1406,6 +1585,7 @@ func _want_far_sites() -> void:
 				break
 	if _far_run != null:
 		_far_step()
+		_far_due = _far_due or _far_run == null
 	# 3. A page all of whose sites have theirs: one mesh.
 	var by_page := {}
 	for run3 in site_runs:
@@ -1489,6 +1669,7 @@ func _wanted_keys(focus: Array[Vector3], first: Array[Vector3]) -> Dictionary:
 		for key: String in run.keys:
 			need[key] = minf(float(need.get(key, INF)), d)
 	_by_need = site_runs.duplicate()
+	_far_due = true
 	_by_need.sort_custom(func(a: SiteRun, b: SiteRun) -> bool: return ds[a] < ds[b])
 	if _to_store.size() < STORE_MOST:
 		for k in mini(_far_todo.size(), (maxi(growers, held_growers) if _all_held else growers) + 1):
@@ -1519,6 +1700,7 @@ func _let_go_of_keys(want: Dictionary) -> void:
 			sites_kit.forget(key)
 			_key_state.erase(key)
 			_far_only.erase(key)
+			_look_again = true
 
 
 ## True when every page with sites has its stand-ins in the tree (visuals off: always).
@@ -2643,6 +2825,7 @@ func _step_quad_kids(q: Quad, from: int) -> void:
 		_misc_steps.push_front(_step_quad_kids.bind(q, k))
 		return
 	q.page.busy -= 1
+	_changed("quad live")
 	q.root = root
 	q.far = q.out.get("far", {})
 	if overworld.field_nodes != null and not q.far.is_empty():
