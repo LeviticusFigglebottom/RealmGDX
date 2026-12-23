@@ -1022,6 +1022,11 @@ func _store_next() -> void:
 		WorkerThreadPool.wait_for_task_completion(_store_task)
 		_store_task = -1
 	if _to_store.is_empty():
+		for prop: Dictionary in sites_kit.props_to_store():
+			var pk := RegionSites.part_key(prop)
+			_key_part[pk] = prop
+			_to_store.append(pk)
+	if _to_store.is_empty():
 		return
 	var part: Dictionary = _key_part[_to_store.pop_front()]
 	var last := _to_store.is_empty()
@@ -1413,6 +1418,7 @@ func _let_go_of_keys(want: Dictionary) -> void:
 	if hold_all or Time.get_ticks_msec() - _let_go_at < 500:
 		return
 	_let_go_at = Time.get_ticks_msec()
+	sites_kit.forget_idle_props(keep_ms)
 	for key0: String in want:
 		if float(want[key0]) < FAR_NEED:
 			_far_only.erase(key0)
@@ -1936,7 +1942,7 @@ func _start_far_ground() -> void:
 		return da < db if da != db else (a.y < b.y if a.y != b.y else a.x < b.x))
 	var mat := overworld.material()
 	for p: Vector2i in order:
-		_far_todo.append([p, mat])
+		_far_ground_todo.append([p, mat])
 	_far_dispatch()
 	_home_far_task = WorkerThreadPool.add_task(_home_far_ground.bind(mat), false, "Belorgard's far ground")
 
@@ -1962,11 +1968,11 @@ func _far_ground_task(p: Vector2i, slot: Dictionary, mat: Material) -> void:
 
 ## A few pages at a time: the pool's low-priority slots (a third of its threads) are where the engine's own threaded loads
 ## run too, and with every page queued at once the staged inn's load waited 38 s for a slot, the main thread with it.
-var _far_todo: Array = []              # [page, material], nearest first
+var _far_ground_todo: Array = []              # [page, material], nearest first
 
 func _far_dispatch() -> void:
-	while not _far_todo.is_empty() and _far_jobs.size() < maxi(1, OS.get_processor_count() / 8):
-		var next: Array = _far_todo.pop_front()
+	while not _far_ground_todo.is_empty() and _far_jobs.size() < maxi(1, OS.get_processor_count() / 8):
+		var next: Array = _far_ground_todo.pop_front()
 		var slot := {}
 		_far_jobs.append([WorkerThreadPool.add_task(_far_ground_task.bind(next[0], slot, next[1]), false, "region far ground"), slot, next[0]])
 
@@ -2062,7 +2068,7 @@ static func home_far_arrays(b: ValleyLandscapeBuilder, cols: PackedColorArray) -
 
 ## True when every open page's far ground is in the tree.
 func far_ready() -> bool:
-	return _far_jobs.is_empty() and _far_todo.is_empty() and (not visuals or int(far_stats["pages"]) == open_pages.size())
+	return _far_jobs.is_empty() and _far_ground_todo.is_empty() and (not visuals or int(far_stats["pages"]) == open_pages.size())
 
 
 ## One page's far ground as mesh arrays: FAR_CELL cells in FAR_STEP terraces with a side down each step, coloured

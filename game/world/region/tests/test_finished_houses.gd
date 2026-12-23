@@ -6,6 +6,8 @@ extends SceneTree
 ##      (planted: the same oldest file, not marked as used, goes);
 ##   F4 a house kept without its far mesh is grown again for a town that draws it as an instance;
 ##   F5 another build's houses are never found: its sources' hash is part of the name;
+##   F7 a dressing's prop is held once, as surfaces, the same as its mesh had; stored and idle it goes, and comes back the
+##      same from disk (planted: one just asked for stays, and one not on disk stays);
 ##   F6 a place of interest goes to disk under what it was told to grow.
 ## godot --headless --path game --script res://world/region/tests/test_finished_houses.gd
 
@@ -88,20 +90,22 @@ func _run() -> void:
 	var good := FileAccess.get_file_as_bytes(path)
 	var bad := {}
 	bad["cut short"] = good.slice(0, good.size() / 2)
-	bad["one byte changed"] = good.duplicate()
-	(bad["one byte changed"] as PackedByteArray)[good.size() / 2] = good[good.size() / 2] ^ 1
+	var one := good.duplicate()                # (changed before it goes into the dictionary: a cast from there is a copy)
+	one[one.size() / 2] ^= 1
+	bad["one byte changed"] = one
 	bad["empty"] = PackedByteArray()
-	bad["another version"] = good.duplicate()
-	(bad["another version"] as PackedByteArray)[4] = Job.PF_VERSION - 1
+	var older := good.duplicate()
+	older[4] = Job.PF_VERSION - 1
+	bad["another version"] = older
 	for what: String in bad:
 		var f := FileAccess.open(path, FileAccess.WRITE)
 		f.store_buffer(bad[what])
 		f.close()
 		var c := _grown(part)
-		_ok(not c.from_disk(key) and _same(a, c, part), "F2 planted, a file %s: grown anew, the same house" % what)
+		_ok(bad[what] != good and not c.from_disk(key) and _same(a, c, part), "F2 planted, a file %s: grown anew, the same house" % what)
 	# F4: the valley's way of keeping it, without a far mesh.
-	var single := _grown(_part(false))
 	DirAccess.remove_absolute(path)
+	var single := _grown(_part(false))
 	single.store_finished(_part(false))
 	var d := _grown(part)
 	_ok(RegionSites.part_key(_part(false)) == key and FileAccess.file_exists(path) and not d.from_disk(key) and not d._surfaces(key + "|coarse").is_empty(),
@@ -114,8 +118,28 @@ func _run() -> void:
 	var poi := {"kind": "poi", "type": "x", "seed": 3, "spec": {"a": 1, "at": Vector2(1, 2)}}
 	var poi2 := {"kind": "poi", "type": "x", "seed": 3, "spec": {"a": 2, "at": Vector2(1, 2)}}
 	_ok(RegionSites._disk_key(poi) != RegionSites._disk_key(poi2) and RegionSites._disk_key(poi).begins_with(RegionSites.part_key(poi)), "F6 two places of one kind and seed told differently are two files")
+	_props()
 	_prune()
 	_end()
+
+
+func _props() -> void:
+	var p := {"id": "dress", "kind": "prop", "type": "barrels", "seed": 5}
+	var k := RegionSites.part_key(p)
+	var kit := RegionSites.new()
+	kit.drop_meshes = true
+	kit._src_hash = Job._sources_hash()
+	DirAccess.remove_absolute(_path(kit, p))
+	var plain := RegionSites.new()
+	var want := plain.mesh_arrays(plain.prefab(p)["mesh"])
+	var got := kit.prop(p)
+	_ok(not want.is_empty() and got["arrays"] == want and (kit._prefabs[k] as Dictionary)["mesh"] == null, "F7 a prop's surfaces are its mesh's, and no mesh stays")
+	_ok(kit.forget_idle_props(0) == 0 and kit.held() == 1, "F7 planted, not on disk: it stays")
+	var todo := kit.props_to_store()
+	_ok(todo.size() == 1 and kit.props_to_store().is_empty() and kit.store_finished(todo[0]), "F7 it is named once for the disk, and goes there")
+	_ok(kit.forget_idle_props(60000) == 0 and kit.held() == 1, "F7 planted, asked for just now: it stays")
+	_ok(kit.forget_idle_props(0) == 1 and kit.held() == 0 and not kit._surfs.has(k), "F7 idle and on disk: it goes")
+	_ok(kit.prop(p)["arrays"] == want and kit.from_disk(k), "F7 asked for again it comes from disk, the same")
 
 
 func _prune() -> void:

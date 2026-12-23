@@ -72,7 +72,8 @@ var _used := {}                        # prefab key -> when its surfaces were la
 var _zipped := {}                      # prefab key -> its surfaces compressed (_zip)
 var _read := {}                        # ArrayMesh -> its surfaces read back once (mesh_arrays)
 var _inst_mesh := {}                   # variant prefab key -> WeakRef of its shared mesh (_instance_layer)
-var _keep := {}                        # prefab keys drawn by their own mesh (SettlementDress): never let go
+var _props := {}                       # key -> part of the small props sites asked for (prop), and those named for the disk
+var _asked := {}
 var decode_ms := {}                    # prefab key -> ms its raw surfaces took to decode (once, on a site's worker)
 var drop_meshes := false               # let a prefab's own mesh go once read (when sites are merged, nothing draws it)
 var _stored := {}                      # prefab keys written to disk by this process (stored)
@@ -661,7 +662,7 @@ func prefab(part: Dictionary) -> Dictionary:
 	var on_disk: Array = out.get("surfaces", [])
 	out.erase("surfaces")                    # held once, in _surfs, where they can be put away
 	if not on_disk.is_empty():
-		out["mesh"] = null                    # nothing goes to the card and nothing is read back; prefab_drawable makes one
+		out["mesh"] = null                    # nothing goes to the card and nothing is read back; nobody draws it by itself (_mesh_of makes one)
 		if not drop_meshes:
 			var m := ArrayMesh.new()
 			for sf: Array in on_disk:
@@ -771,33 +772,60 @@ func mark_key_ready(key: String, no_visuals := false) -> void:
 	_mutex.lock()
 	_ready[key] = true
 	_used[key] = Time.get_ticks_msec()
-	if _prefabs.has(key) and not _keep.has(key) and (no_visuals or (drop_meshes and _surfs.has(key))):    # nothing will draw it
+	if _prefabs.has(key) and (no_visuals or (drop_meshes and _surfs.has(key))):    # nothing will draw it
 		(_prefabs[key] as Dictionary)["mesh"] = null
 	_mutex.unlock()
 
 
-## A prefab that will be drawn by its own mesh (SettlementDress's props): its mesh made again from its surfaces if
-## it was let go, and kept from then on.
-func prefab_drawable(part: Dictionary) -> Dictionary:
-	var pf := prefab(part)
+## A small prop for a site to merge by hand (SettlementDress; on the site's worker): {"pf", "arrays": [[arrays, glow]]}.
+## Its surfaces are held once, no mesh stays, and RegionPager stores it and lets it go like a house (props_to_store,
+## forget_idle_props).
+func prop(part: Dictionary) -> Dictionary:
 	var key := part_key(part)
 	_mutex.lock()
-	_keep[key] = true                         # from here on mark_key_ready leaves its mesh alone
-	var has_mesh: bool = pf.is_empty() or pf.get("mesh") != null
+	_used[key] = Time.get_ticks_msec()        # before it is looked for: forget_idle_props leaves it alone from here on
+	_props[key] = part
 	_mutex.unlock()
-	if has_mesh:
-		return pf
-	if _surfaces(key).is_empty():
-		var bare := pf.duplicate()
-		bare.erase("mesh")                    # nothing to draw it from yet
-		return bare
-	var m := _mesh_of(key, pf)
+	var pf := prefab(part)
+	var arrays := _surface_arrays(key)
+	if arrays.is_empty() and is_instance_valid(pf.get("mesh")):      # grown just now: read back, once
+		var m: ArrayMesh = pf["mesh"]
+		arrays = mesh_arrays(m)
+		_mutex.lock()
+		_read.erase(m)                        # held once, in _surfs
+		_surfs[key] = arrays
+		if drop_meshes:
+			pf["mesh"] = null
+		_mutex.unlock()
+	mark_key_ready(key)
+	return {"pf": pf, "arrays": arrays}
+
+
+## Props grown here and not yet on disk, as parts for store_finished (each is named once).
+func props_to_store() -> Array:
+	var out: Array = []
 	_mutex.lock()
-	_keep[key] = true
-	if pf.get("mesh") == null:
-		pf["mesh"] = m
+	for key: String in _props:
+		if _ready.has(key) and not _stored.has(key) and not _asked.has(key) and not bool((_prefabs.get(key, {}) as Dictionary).get("pf_cached", false)):
+			_asked[key] = true
+			out.append(_props[key])
 	_mutex.unlock()
-	return pf
+	return out
+
+
+## Main thread: props on disk that no site asked for in `ms` go, looked at and let go under one lock (a site's worker may
+## be about to ask).
+func forget_idle_props(ms: int) -> int:
+	var n := 0
+	_mutex.lock()
+	for key: String in _props.keys():
+		if Time.get_ticks_msec() - int(_used.get(key, 0)) >= ms and (_stored.has(key) or bool((_prefabs.get(key, {}) as Dictionary).get("pf_cached", false))):
+			_forget(key)
+			_props.erase(key)
+			_asked.erase(key)
+			n += 1
+	_mutex.unlock()
+	return n
 
 
 ## A prefab's mesh: its own, or (once let go) one made again from its surfaces (the unmerged path only).
@@ -1618,14 +1646,18 @@ static func _dropped(light: Dictionary) -> Dictionary:
 ## like). The next prefab() for it reads it from disk. What stands in the world keeps its own meshes and shapes.
 func forget(key: String) -> void:
 	_mutex.lock()
+	_forget(key)
+	_mutex.unlock()
+
+
+func _forget(key: String) -> void:
 	if _prefabs.has(key):
 		_prefabs[key] = _dropped(light_of(_prefabs[key]))
 	for d: Dictionary in [_surfs, _zipped, _used]:
 		d.erase(key)
 		d.erase(key + "|coarse")
-	for d2: Dictionary in [_ready, _keep, _shapes, _stored]:
+	for d2: Dictionary in [_ready, _shapes, _stored]:
 		d2.erase(key)
-	_mutex.unlock()
 
 
 ## True when the prefab is on disk, so that it can be let go.
