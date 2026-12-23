@@ -1,4 +1,4 @@
-# Result 1223_071447_dungeons (part, 2 to come, 10:37 UTC, by GT8)
+# Result 1223_071447_dungeons (part, 3 to come, 10:43 UTC, by GT8)
 - branch: claude/prod-moments-one@92923f95; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | moments_sewer | 0 | 226 | 0 | 0 |
 | test_db_bots | 0 | 766 | 0 | 0 |
 | test_shipped_cache | 0 | 41 | 0 | 0 |
+| test_site_dungeon_build | 124 | 1501 | 0 | 0 |
 | test_site_dungeon_plan | 0 | 275 | 0 | 0 |
 | test_site_dungeon_play | 124 | 1500 | 0 | 0 |
 | test_site_dungeon_story | 0 | 111 | 0 | 0 |
@@ -24,6 +25,19 @@ SUMMARY: 21/21 PASS, 0 FAIL (731333 ms)
 **test_shipped_cache** (rc=0, 41 s)
 ```
 PROD_PERF_SHIPPED_CACHE_SUMMARY: passed=6 failed=0 total=6
+```
+
+**test_site_dungeon_build** (rc=124, 1501 s)
+```
+(tail)
+  [PASS] [W:insect_hive] 4 seeds, 10 levels walk clean (styles { "burrow": 9, "terraced": 1 }) -- build mean 8656 ms max 16517, walk mean 3639 ms max 6352, 38.5 s wall
+  [PASS] [O:insect_hive] every pack placed reachable in its room (or the nearest standable one), deterministic -- 125 bodies, 0 spilled to a neighbouring room, 0 trimmed in tight rooms, occupants mean 1960 ms
+  [PASS] [D:insect_hive] same plan same voxel_hash, next seed differs -- cad5ae81a464 / 19cf3176ca4b
+  [PASS] [X:insect_hive] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 11292 ms (121859 cells) vs fast 1325 ms (121859 stands)
+  [PASS] [W:lair] 4 seeds, 10 levels walk clean (styles { "den": 9, "drift": 1 }) -- build mean 10704 ms max 14892, walk mean 3475 ms max 5210, 47.7 s wall
+  [PASS] [O:lair] every pack placed reachable in its room (or the nearest standable one), deterministic -- 82 bodies, 0 spilled to a neighbouring room, 0 trimmed in tight rooms, occupants mean 1573 ms
+  [PASS] [D:lair] same plan same voxel_hash, next seed differs -- e13ef56e3c22 / 1021dfe6863d
+  [PASS] [X:lair] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 12809 ms (180385 cells) vs fast 2226 ms (180377 stands)
 ```
 
 **test_site_dungeon_plan** (rc=0, 275 s)
@@ -52,6 +66,8 @@ SUMMARY: 112/112 PASS, 0 FAIL
 ```
 SUMMARY: 21/21 PASS, 0 FAIL
 ```
+
+`test_site_dungeon_play` with its default of 8 seeds needs about 6 minutes a kind here, near two hours in all: cut at 1500 s, not hung and not failed; the four kinds it came to are green. The other kinds run with `--seeds 2` (play_2seeds_a, _b). It was put in by GT8 for a suite that does not exist, not asked for by name.
 
 ## Earlier session (07:35 UTC, 8 parts and the lints)
 - branch: claude/prod-moments-one @ 92923f95; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
