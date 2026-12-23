@@ -21,28 +21,51 @@ func _ok(c: bool, what: String) -> void:
 		fails += 1
 
 
-## Past the open pages' edge the far ring carries the river on (RegionDesign.river_past_edge, VoxelOverworld._ring_stream): it
-## leaves the design's own water without a step, and the ring's cells there hold it from side to side.
+## Past the open pages' edge the far ring carries on what the pages end with (RegionDesign.ways_past_edge): seen from the unseen
+## wall no river, highroad or wood ends in a straight line. A river leaves the design's own water without a step; the ring's cells
+## hold river and road from side to side; and the ring's woods, a cell outside the edge, are the design's a cell inside it.
 func _past_edge(d: RegionDesign, s: String) -> void:
-	var streams := d.river_past_edge()
+	var edge := d.extent().end.x
+	var ways := d.ways_past_edge()
+	var rivers := 0
+	var roads := 0
 	var step := 0.0
-	var seen := 0
-	var dry := 0
 	var held := 0
-	for st: Array in streams:
-		var line: PackedVector3Array = st[0]
+	var lost := 0
+	for way: Array in ways:
+		var road: bool = way[2]
+		rivers += 0 if road else 1
+		roads += 1 if road else 0
+		var line: PackedVector3Array = way[0]
 		for k in line.size():
-			var far := maxf(absf(line[k].x), absf(line[k].y)) - d.extent().end.x
+			var far := maxf(absf(line[k].x), absf(line[k].y)) - edge
 			if far < 0.0:
-				step = maxf(step, absf(line[k].z - d.water_at(line[k].x, line[k].y)))
-				seen += 1
-			elif far > 16.0 and far < RegionDesign.RIM_FROM_M:
-				var cell := VoxelOverworld._ring_stream(d, streams, line[k].x - 8.0, line[k].y - 8.0, 16.0)
+				if not road:
+					step = maxf(step, absf(line[k].z - d.water_at(line[k].x, line[k].y)))
+			elif far < RegionDesign.RIM_FROM_M:
+				var cell := VoxelOverworld._ring_stream(d, ways, line[k].x - 8.0, line[k].y - 8.0, 16.0)
 				var mid := cell[2 * (VoxelOverworld.RING_FINE + 1) + 2]
 				held += 1
-				dry += 0 if mid.y > 0.0 and absf(mid.x - line[k].z) < 0.3 else 1
-	_ok(streams.size() == 2 and seen >= 2 and step < 0.3, "world %s: the river leaves the pages at both ends at its own level (%d points, worst step %.2f m)" % [s, seen, step])
-	_ok(held > 20 and dry == 0, "world %s: the far ring holds the river on past the edge: %d of %d points are dry" % [s, dry, held])
+				lost += 0 if (mid.z > 0.5 or mid.y > 0.0 if road else mid.y > 0.0 and absf(mid.x - line[k].z) < 0.3) else 1
+		if OS.get_cmdline_user_args().has("edge"):
+			print("     world %s: a %s leaves at (%.0f, %.0f)" % [s, "road" if road else "river", line[0].x, line[0].y])
+	# Every river and road the pages end with, asked of the design along the edge itself, goes on in one of these.
+	var found := 0
+	var stops := 0
+	for side in 4:
+		for q in range(int(-edge), int(edge), 4):
+			var at := [Vector2(q, -edge + 2.0), Vector2(edge - 2.0, q), Vector2(q, edge - 2.0), Vector2(-edge + 2.0, q)][side] as Vector2
+			var wet := d.water_at(at.x, at.y) > d.design_height(at.x, at.y) + 0.05 and d._query_river_info(at.x, at.y).x < 0.0
+			var on_road := d._query_road_info(at.x, at.y).x < 0.0
+			if wet:
+				found += 1
+				stops += 1 if VoxelOverworld._ring_way(ways, at.x, at.y, false).x > 4.0 else 0
+			if on_road:
+				found += 1
+				stops += 1 if VoxelOverworld._ring_way(ways, at.x, at.y, true).x > 6.0 else 0
+	_ok(rivers == 2 and step < 0.3, "world %s: the river leaves the pages at both ends at its own level (worst step %.2f m); %d highroads leave them" % [s, step, roads])
+	_ok(held > 20 and lost == 0, "world %s: the far ring holds rivers and roads on past the edge: lost at %d of %d points" % [s, lost, held])
+	_ok(found > 0 and stops == 0, "world %s: what crosses the pages' edge: %d samples of river and road, %d with nothing beyond" % [s, found, stops])
 
 
 func _initialize() -> void:
@@ -188,6 +211,10 @@ func _run() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("seeds="):
 			seeds = a.trim_prefix("seeds=").split(",")
+	var edge_seeds: PackedStringArray = ["3", "4", "6", "7", "8", "9", "10"]      # with the three, ten worlds for the pages' edge
+	if OS.get_cmdline_user_args().has("edge"):
+		edge_seeds = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
+		seeds = []
 	var cols := PackedColorArray()                            # the height bands: not looked at here
 	cols.resize(64)
 	var bel := ValleyLandscapeBuilder.new()
@@ -235,5 +262,9 @@ func _run() -> void:
 		print("     world %s: besides these, off their level in a cell at a named falls %d, in a cell at the shore %d; far water past the near in a shore's or falls' cell %d; the worst of the shore cells %.2f m, %s" % [s, sum[6], sum[7], sum[8], sum[9], sum[10]])
 		_past_edge(d, String(s))
 		_ok(planted[0] > 0 and planted[1] == planted[0], "planted, a far page without its water: %d of %d samples are missed" % [planted[1], planted[0]])
+	for es: String in edge_seeds:
+		var de := RegionDesign.new()
+		de.setup(bel, int(es), RegionDesign.make_plan(int(es)), true)
+		_past_edge(de, es)
 	print("FAR WATER: %s (%d checks)" % ["PASS" if fails == 0 else "%d FAILED" % fails, passes + fails])
 	quit(0 if fails == 0 else 1)

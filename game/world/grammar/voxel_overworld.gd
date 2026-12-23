@@ -460,8 +460,8 @@ func _start_far_rows() -> void:
 	var gone: Array = []                # where the ring is open, a flag a cell
 	gone.resize(n)
 	tops.resize(n)
-	var streams: Array = L.call(&"river_past_edge") if is_instance_valid(lk) and L.has_method(&"river_past_edge") else []
-	var wet: Array = []                 # a row's cells that a river crosses: {cell: _ring_stream}
+	var streams: Array = L.call(&"ways_past_edge") if is_instance_valid(lk) and L.has_method(&"ways_past_edge") else []
+	var wet: Array = []                 # a row's cells that a river or a road crosses: {cell: _ring_stream}
 	wet.resize(n)
 	var cols := PackedColorArray()
 	var haze := Color("#b9cbd8").srgb_to_linear()
@@ -494,8 +494,16 @@ func _start_far_rows() -> void:
 			var c0 := _ring_colour(step, (x + 1024.0) / RING_CELL - 0.5, (z + 1024.0) / RING_CELL - 0.5, cols, haze, 0.0 if is_instance_valid(lk) else pale)
 			if is_instance_valid(lk):
 				c0 = _ring_told(L, x, z, float(step) * RING_STEP)
+				var out_m := maxf(absf(x), absf(z)) - haze_from
+				if out_m < 250.0 and L is RegionDesign:
+					# At the pages' edge the cover is the design's own, as the pages have it: a wood runs on into the mountains.
+					var nv := PackedFloat64Array()
+					nv.resize(RegionDesign.O_N)
+					(L as RegionDesign).node(x, z, nv)
+					c0 = Color(clampf(nv[RegionDesign.O_FOREST], 0.0, 1.0), clampf(nv[RegionDesign.O_DRY], 0.0, 1.0), clampf(nv[RegionDesign.O_ROCK], 0.0, 1.0),
+						clampf(nv[RegionDesign.O_MOSS], 0.0, 1.0)).lerp(c0, smoothstep(30.0, 250.0, out_m))
 			tc[i] = c0
-			if not streams.is_empty() and _ring_river(streams, x, z).x < cell * 1.5:
+			if not streams.is_empty() and minf(_ring_way(streams, x, z, false).x, _ring_way(streams, x, z, true).x) < cell * 1.5:
 				wj[i] = _ring_stream(L, streams, x - cell * 0.5, z - cell * 0.5, cell)
 		wet[j] = wj
 		gone[j] = no
@@ -620,11 +628,13 @@ static func _far_quads(rows: Array, tops: Array, gone: Array, n: int, cell: floa
 const RING_FINE := 4                  # a cell that a river crosses is laid in so many a side
 
 
-## (metres from a river's edge, under 0 in the water; its level) at the nearest of the ring's rivers (RegionDesign.river_past_edge).
-static func _ring_river(streams: Array, x: float, z: float) -> Vector2:
+## (metres from its edge, under 0 on it; the water's level) at the nearest of the ring's rivers, or of its roads (RegionDesign.ways_past_edge).
+static func _ring_way(streams: Array, x: float, z: float, road: bool) -> Vector2:
 	var out := Vector2(INF, 0.0)
 	var p := Vector2(x, z)
 	for st: Array in streams:
+		if bool(st[2]) != road:
+			continue
 		var line: PackedVector3Array = st[0]
 		for k in line.size() - 1:
 			var a := Vector2(line[k].x, line[k].y)
@@ -636,29 +646,30 @@ static func _ring_river(streams: Array, x: float, z: float) -> Vector2:
 	return out
 
 
-## The corners of a ring cell's finer lattice, row by row: x its height, y the water over the ground there (under 0: dry). The bed
-## is the river's own, and the banks come down to it from the ground beside.
-static func _ring_stream(L: ValleyLandscapeBuilder, streams: Array, x0: float, z0: float, cell: float) -> PackedVector2Array:
-	var out := PackedVector2Array()
+## The corners of a ring cell's finer lattice, row by row: x its height, y the water over the ground there (under 0: dry), z how
+## much of a road. The bed is the river's own, and the banks come down to it from the ground beside.
+static func _ring_stream(L: ValleyLandscapeBuilder, streams: Array, x0: float, z0: float, cell: float) -> PackedVector3Array:
+	var out := PackedVector3Array()
 	for b in RING_FINE + 1:
 		for a in RING_FINE + 1:
 			var x := x0 + cell * float(a) / RING_FINE
 			var z := z0 + cell * float(b) / RING_FINE
 			var g := L.sample_vista_height(x, z)
-			var r := _ring_river(streams, x, z)
+			var r := _ring_way(streams, x, z, false)
+			var way := clampf(0.6 - _ring_way(streams, x, z, true).x * 0.25, 0.0, 0.9)
 			if r.x < 0.0:
-				out.append(Vector2(r.y, clampf(-r.x * 0.4, 0.05, 2.5)))
+				out.append(Vector3(r.y, clampf(-r.x * 0.4, 0.05, 2.5), 0.0))
 			else:
 				var bank := clampf(g, r.y + 0.3, r.y + 0.6 + r.x * 1.1)
-				out.append(Vector2(lerpf(bank, g, smoothstep(6.0, 30.0, r.x)), -clampf(r.x * 0.4, 0.05, 4.0)))
+				out.append(Vector3(lerpf(bank, g, smoothstep(6.0, 30.0, r.x)), -clampf(r.x * 0.4, 0.05, 4.0), way))
 	return out
 
 
-## The quads of a ring cell that a river crosses. Along a neighbour that is one plain facet its edge runs as that facet's does.
+## The quads of a ring cell that a river or a road crosses. Along a neighbour that is one plain facet its edge runs as that facet's does.
 static func _ring_wet_cell(wet: Array, gone: Array, tops: Array, rows: Array, n: int, i: int, j: int, cell: float, half0: float, v: PackedVector3Array,
 		nr: PackedVector3Array, cl: PackedColorArray, uv: PackedVector2Array, uv2: PackedVector2Array, ix: PackedInt32Array) -> void:
 	const F := RING_FINE
-	var fine: PackedVector2Array = ((wet[j] as Dictionary)[i] as PackedVector2Array).duplicate()
+	var fine: PackedVector3Array = ((wet[j] as Dictionary)[i] as PackedVector3Array).duplicate()
 	var y00: float = (rows[j] as PackedFloat32Array)[i]
 	var y10: float = (rows[j] as PackedFloat32Array)[i + 1]
 	var y01: float = (rows[j + 1] as PackedFloat32Array)[i]
@@ -676,10 +687,10 @@ static func _ring_wet_cell(wet: Array, gone: Array, tops: Array, rows: Array, n:
 		for k in F + 1:
 			var t := float(k) / F
 			match s:
-				0: fine[k] = Vector2(lerpf(y00, y10, t), -4.0)
-				1: fine[k * (F + 1) + F] = Vector2(lerpf(y10, y11, t), -4.0)
-				2: fine[F * (F + 1) + k] = Vector2(lerpf(y01, y11, t), -4.0)
-				3: fine[k * (F + 1)] = Vector2(lerpf(y00, y01, t), -4.0)
+				0: fine[k] = Vector3(lerpf(y00, y10, t), -4.0, 0.0)
+				1: fine[k * (F + 1) + F] = Vector3(lerpf(y10, y11, t), -4.0, 0.0)
+				2: fine[F * (F + 1) + k] = Vector3(lerpf(y01, y11, t), -4.0, 0.0)
+				3: fine[k * (F + 1)] = Vector3(lerpf(y00, y01, t), -4.0, 0.0)
 	var own: Color = (tops[j] as PackedColorArray)[i]
 	var c00 := _ring_cover(tops, gone, n, i, j, own)
 	var c10 := _ring_cover(tops, gone, n, i + 1, j, own)
@@ -699,7 +710,7 @@ static func _ring_wet_cell(wet: Array, gone: Array, tops: Array, rows: Array, n:
 				-(fine[b1 * (F + 1) + a].x - fine[b0 * (F + 1) + a].x) / (float(b1 - b0) * step)).normalized())
 			cl.append(c00.lerp(c10, float(a) / F).lerp(c01.lerp(c11, float(a) / F), float(b) / F))
 			uv.append(Vector2(0.0, RegionPager.FAR_KIND))
-			uv2.append(Vector2(fine[q].y, 0.0))
+			uv2.append(Vector2(fine[q].y, fine[q].z))
 	for b2 in F:
 		for a2 in F:
 			var p := o + b2 * (F + 1) + a2
