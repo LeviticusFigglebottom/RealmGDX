@@ -45,7 +45,7 @@ func _gate(id: String, ok: bool, what: String, detail := "") -> void:
 	print("%s %s %s%s" % ["PASS" if ok else "FAIL", id, what, ("  [" + detail + "]") if detail != "" else ""])
 
 
-static func _faults(made: Dictionary) -> String:
+static func _faults(made: Dictionary, id := "") -> String:
 	var vs: PackedVector3Array = made["arrays"][Mesh.ARRAY_VERTEX]
 	var ix: PackedInt32Array = made["arrays"][Mesh.ARRAY_INDEX]
 	var faces := ix.size() / 3
@@ -53,16 +53,21 @@ static func _faults(made: Dictionary) -> String:
 		return "%d faces" % faces
 	var lo := INF
 	var far := 0.0
+	var wide := 0.0
 	for q in vs:
 		if not q.is_finite():
 			return "a corner that is no number"
 		lo = minf(lo, q.y)
 		far = maxf(far, Vector2(q.x, q.z).length())
+		wide = maxf(wide, maxf(absf(q.x), absf(q.z)))
 	var kit := made.has("kit")
 	if lo > 0.05 or lo < (-6.0 if kit else -1.2):
 		return "its lowest corner at %.2f" % lo
-	if far > float(made["radius"]) + (18.0 if kit else 3.5):
+	var reach := float((ScenicStand.Forms.forms().get(id, {}) as Dictionary).get("reach", 20.0)) if id != "" else 20.0
+	if far > maxf(float(made["radius"]) + (18.0 if kit else 3.5), reach):
 		return "reaches %.1f m of its %.1f" % [far, float(made["radius"])]
+	if wide > reach + 0.5:                 # beyond the ground it was told of it would hang in the air or lie buried on a slope
+		return "stands out to %.1f m on ground known to %.1f" % [wide, reach]
 	return ""
 
 
@@ -151,7 +156,7 @@ func _run() -> void:
 		var t0 := Time.get_ticks_usec()
 		made[id] = Forms.make_form(id, 11)
 		slow = maxf(slow, float(Time.get_ticks_usec() - t0) / 1000.0)
-		var f := _faults(made[id])
+		var f := _faults(made[id], id)
 		if f != "":
 			bad.append("%s: %s" % [id, f])
 		if _sig(Forms.make_form(id, 11)) != _sig(made[id]):
@@ -162,7 +167,7 @@ func _run() -> void:
 	var bv: PackedVector3Array = bent["arrays"][Mesh.ARRAY_VERTEX]
 	bv[5] = Vector3(NAN, 0, 0)
 	bent["arrays"][Mesh.ARRAY_VERTEX] = bv
-	_gate("SF1", bad.is_empty() and _faults(bent) != "", "%d forms, whole, on their feet, each from its own seed" % made.size(), "%s; slowest %.0f ms" % [str(bad), slow])
+	_gate("SF1", bad.is_empty() and _faults(bent) != "" and _faults(made["red_thread"]) != "", "%d forms, whole, on their feet, each from its own seed" % made.size(), "%s; slowest %.0f ms" % [str(bad), slow])
 
 	var looks := {}
 	for id: String in made:
@@ -258,7 +263,8 @@ func _stand_checks() -> void:
 	st.tend([at + Vector3(ScenicStand.DROP_M + 20.0, 0, 0)] as Array[Vector3], 0.0)
 	if not st._busy.is_empty():
 		bad.append("built for nobody")
-	for i in 200:
+	var until := Time.get_ticks_msec() + 30000          # the worker's time is the machine's, not a count of frames
+	while Time.get_ticks_msec() < until:
 		st.tend([at + Vector3(40, 0, 0)] as Array[Vector3], 0.0)
 		if st.is_up("wc:sc:down_moon:1"):
 			break
@@ -273,7 +279,8 @@ func _stand_checks() -> void:
 	st.tend([at + Vector3(ScenicStand.DROP_M + 20.0, 0, 0)] as Array[Vector3], 0.0)      # and again, from far off, before the ground is laid
 	w.laid = false
 	for lay in 2:
-		for i in 300:
+		until = Time.get_ticks_msec() + 30000
+		while Time.get_ticks_msec() < until:
 			st.tend([at + Vector3(150, 0, 0)] as Array[Vector3], 0.0)
 			await process_frame
 			if st.is_up("wc:sc:down_moon:1") and st._busy.is_empty():
