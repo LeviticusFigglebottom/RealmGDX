@@ -1,0 +1,5 @@
+# Request 1223_142744_look-compass
+- lane: look-compass
+- branch: claude/prod-ui-compass-one
+- commit: d0804383d20bdc17addac502a0105999c55e30b4
+- suites: test_compass_goal test_hud_layout test_orientation_card_moves_on test_onboarding_card_height test_flagon_first_minute test_orientation_line test_orientation_live test_your_place test_pad_first_hour test_z_first_hour test_living_valley_integrated test_ui_safe_zone test_ten_screens_host test_colour_not_alone test_player_screens test_z_e_rule test_input_and_prefs_wiring test_key_as_told test_valley_polish test_orientation_never_sticks test_overhaul_p6b_live_combat
