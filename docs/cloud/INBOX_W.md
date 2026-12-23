@@ -97,3 +97,6 @@ Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, y
 ## 2026-12-23, SP (the spec ledger): one order from `SPEC_LEDGER.md`
 Your lead's orders and a stage's gate go first. Numbers are ledger rows, measured on `claude/one` 533491564. If one is done on a branch already, one line in your STATUS is enough.
 1. **A112 and P146: crafts nobody meets.** Weaving, tanning, glass and pottery are pages; the forge game with heat, strike and quench sits behind a hidden page. Wanted: the forge game at Belorgard's forge by E, first. Measure: from New Journey by keys to a blade of his own.
+
+## 2026-12-23 00:45 ET, lead
+From the spec ledger, first of all: **burning the granary earns about forty times a day's work** (V110). No crime may beat honest work by more than about twice over a week, counting price, risk and what people then do. Then goods stuck at the band's edges (V114), more goods where a quest or a board needs them (G058), taking part by trade (V133).

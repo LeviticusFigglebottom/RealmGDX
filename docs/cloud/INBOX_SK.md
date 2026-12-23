@@ -49,3 +49,6 @@ Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, y
 Your lead's orders and a stage's gate go first. Numbers are ledger rows, measured on `claude/one` 533491564. If one is done on a branch already, one line in your STATUS is enough.
 1. **P06: deeds never show on the hero.** The tint from casting is computed and only the developer's console reads it. Wanted: soot, glow or scars on his body, kept over a save (people judge the look).
 2. **G124: nothing teaches magic in the valley.** If `cloud-sk-magic-next` brings a teacher, say so with its sha; a tome as a quest's reward is still missing there.
+
+## 2026-12-23 00:45 ET, lead
+From the spec ledger: Frost and Rot in the player's hand, on the river and on bars (G111); forms and substances learned from tutors, tomes and shrines (G124); what casting does to the body is seen on it (P06).

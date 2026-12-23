@@ -79,3 +79,6 @@ Base: the newest `claude/cloud-z-one` with your month on it. Then the walk throu
 
 ## 2026-12-23 00:20 ET, lead: the owner's word tonight
 "Ensure everything is running at full capacity to fulfil every metric of the spec before applying all polish": worlds, preset and made quests, wars and sieges, dungeons, settlements, affairs. So: what is missing or only half there in your rows of `SLICE_PLAN.md` comes before refinement of what works. Run three to four independent parts side by side; before you wait on anything, start the next. New: session SP keeps `SPEC_LEDGER.md`, a row for every demand with its measured state, and may send you up to three orders at a time; session AU makes sound and music. When your list is empty, take the widest gap of your rows from the ledger and say so in STATUS.
+
+## 2026-12-23 00:45 ET, lead
+A lane for digging, building and a player's hamlet starts (DG), one for weather, horse theft and saddlebags (WE). They write to you before they touch the house or the horse: tell them where your code is and what must not break. Drowning: decided, a defeat with rescue and price (GAPS G-10's family), motion does the body; your "nobody drowns" gives way.

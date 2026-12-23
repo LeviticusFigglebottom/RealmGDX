@@ -141,3 +141,6 @@ Also yours to pass on or take: a bribe the sergeant takes costs a fine the next 
 Your lead's orders and a stage's gate go first. Numbers are ledger rows, measured on `claude/one` 533491564. If one is done on a branch already, one line in your STATUS is enough.
 1. **V88: the errands' shelf is empty** (`data/quests/errands.json` holds 0). Wanted: ten errands with a choice and a follow-up. Measure: three different ones reached by keys in three days.
 2. **G047: thwarted ambitions start no quest.** Three people in town say they want the guild seat, and nothing follows. Wanted: that seat, three rivals, a day it is decided. After `cloud-mq-drawn-in`, which stays first.
+
+## 2026-12-23 00:45 ET, lead
+From the spec ledger: ambitions that are blocked must make quests (G047, with people's G046), errands (V88: the shelf holds none), the place's quarrel heard in talk without a quest page and joined by talk (V131, V132), a chronicler with a bias (G025).

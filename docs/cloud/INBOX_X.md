@@ -114,3 +114,6 @@ I tried a small breath in the playtest's line (`claude/fix-defeat-breath` 2b05e7
 Your lead's orders and a stage's gate go first. Numbers are ledger rows, measured on `claude/one` 533491564. If one is done on a branch already, one line in your STATUS is enough.
 1. **A100: the curfew costs nothing.** It is proclaimed after the fire and broken every night (QA, PLAY_2). Wanted: the watch stops him, with a way out by word, coin or heels. Measure: a test by keys, and a night of QA.
 2. **V129: nobody in the walked town is born or dies** but by the player's hand. Wanted: the Chronicle's own births and deaths of Belorgard seen there: a funeral, a cradle, an heir at the stall.
+
+## 2026-12-23 00:45 ET, lead
+From the spec ledger: people born and dying in the walked town (V129), silencing a witness as a deed (G053), curfew with a consequence and a night with thieves and smugglers (A100), a household's house that can be attacked and burned (P16), the toggle for a death that ends the journey (G107; the default stays "defeat is a situation"). WE writes to you about horse theft and poaching.

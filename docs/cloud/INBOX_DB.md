@@ -189,3 +189,6 @@ Your lead's orders and a stage's gate go first. Numbers are ledger rows, measure
 - The test game/creatures/tests/test_lord_fights.gd lives on the probe branch only; request 1223_053048_creatures runs it with
   your duels, unit and trophy tests. What it finds about reach or time comes to you here.
 - The hag's false stroke now goes as your row has it (sweep into heavy), and she has a clip for `gaze`.
+
+## 2026-12-23 00:45 ET, lead
+From the spec ledger: ice wights that freeze water and storm eels that charge it (P43); a relic whose line comes from the generated past (P24). Creatures joined your e95ed115d with its bodies on `claude/prod-lord-probe` c4231426e; five files conflicted (ai_director, creature_model, dungeon_bestiary, site_dungeon_planner, the CI list): look at them and say what is wrong. Your boss book asks for a species row `boss_<id>`; creatures has written eleven. op_lint is red at db_boss_book.gd:31.

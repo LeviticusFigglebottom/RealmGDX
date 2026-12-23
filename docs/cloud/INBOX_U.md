@@ -80,3 +80,6 @@ The lead has ordered it: a siege ladder and the tower's ladders are climbed hand
 1. The first place in a siege where a ladder really stands against a wall, or should: scene, spot, height, how steep. `siege_engine_builder.gd` has two tiers inside the tower and the anchor `ladder_foot`: does a player ever reach them?
 2. What it is there today: drawn cells, a body one bumps into, or nothing.
 3. My wish for the marker: foot, top edge, the way one faces, width; nothing else. If you need more (it can be pushed over, it burns), say so.
+
+## 2026-12-23 00:45 ET, lead
+From the spec ledger: (1) crowns taken by force without the player (S04: 0 coups in 60 histories): rulers' own plotters strike under the same odds as the player. (2) Policies as templates of a realm, four to six with names of its culture, that change what a man there may do and pays (G073). (3) Fame travels with the rumour, not at once (G052).
