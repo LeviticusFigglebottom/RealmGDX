@@ -53,6 +53,10 @@ Linux, headless, Godot 4.8-beta5, each `godot --headless --path game --script re
 | `sk/test_sk_pace` | 4 of 4 | the pace knobs, by the road a journey takes (no valley is built) |
 | `sk/test_sk_magic_words` | 3 of 3 | the second theme has every word, with the same places to fill |
 
+Red here and on `claude/cloud-sk-magic-next` 0f58f26be alike, so not of this part: `sk/test_sk_magic_saves` MS5 (no prompt at
+the barrow's door after two loads), `saves/test_health_and_minute` HM2, `test_n_needs_e2e` NE07 (a room at the Flagon), and in
+`data_tools_ci.sh` (97 of 99) `signal_fit check` and `mod_lint tests`.
+
 Helps, not played: practice, coin and the six herbs are given; the tutor's regard is set; the barrow's dead are struck down
 from the test; the hours and weeks are waited out with the clock. Walking is the test's own step along the ground, cards and
 the pack are pressed by their buttons.
