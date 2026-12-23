@@ -124,7 +124,11 @@ void vertex() {
 			// a few days before the next.
 			cc *= mix(vec3(1.0), vec3(1.16, 1.20, 0.80), year.y);
 			vec4 au = autumn.a < -1.5 ? INSTANCE_CUSTOM : autumn;
-			float turning = au.a < 0.0 ? 0.0 : smoothstep(au.a, au.a + 0.30, year.x + (h1 - 0.5) * 0.22);
+			// Leaf by leaf: those in the sun first, the deep and northern ones last, so a turning tree still has its green.
+			float shaded = clamp(0.5 - 0.6 * (MODEL_MATRIX * vec4(NORMAL, 0.0)).z, 0.0, 1.0) * 0.7 + (1.0 - openness) * 0.3;
+			float late = 0.45 * (dot(UV2, UV2) > 1e-6 ? hold : 0.5) + 0.55 * shaded;
+			float from = max(au.a + 0.7 * (late - 0.30), 0.02);
+			float turning = au.a < 0.0 ? 0.0 : smoothstep(from, from + 0.25, year.x + (h1 - 0.5) * 0.22 * step(0.001, year.x));
 			float l = dot(cc, vec3(0.3, 0.6, 0.1));
 			cc = mix(cc, au.rgb * (0.45 + 3.3 * l) * (0.90 + 0.20 * h0) * mix(1.0, 0.72, smoothstep(1.2, 1.6, year.x)), turning);
 		}
