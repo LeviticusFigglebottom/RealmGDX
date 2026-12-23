@@ -1,8 +1,10 @@
-# Result 1223_150917_dungeons (part, 9 to come, 17:15 UTC, by GT8)
+# Result 1223_150917_dungeons (part, 5 to come, 17:18 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@8ecc7f9d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
+| byhand_again_last | 1 | 103 | 0 | 0 |
+| byhand_again_s5_site_2 | 1 | 148 | 0 | 0 |
 | byhand_borrowed | 0 | 75 | 0 | 0 |
 | byhand_drowned | 0 | 198 | 0 | 0 |
 | byhand_house | 0 | 109 | 0 | 0 |
@@ -11,6 +13,7 @@
 | byhand_s1 | 0 | 155 | 0 | 0 |
 | byhand_s10 | 0 | 268 | 0 | 0 |
 | byhand_s11 | 0 | 207 | 0 | 0 |
+| byhand_s12 | 0 | 178 | 0 | 0 |
 | byhand_s2 | 0 | 256 | 0 | 0 |
 | byhand_s3 | 0 | 160 | 0 | 0 |
 | byhand_s4 | 0 | 185 | 0 | 0 |
@@ -29,8 +32,27 @@
 | near_things | 0 | 64 | 0 | 0 |
 | near_things_plant_tube | 1 | 71 | 0 | 0 |
 | op_lint | 0 | 82 | 0 | 0 |
+| test_site_puzzles | 0 | 109 | 0 | 0 |
 | test_tight_camera | 0 | 65 | 0 | 0 |
 | test_vault_interior_cut | 0 | 43 | 0 | 0 |
+
+**byhand_again_last** (rc=1, 103 s)
+```
+PASS lines: 0
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+  [FAIL] PH6 last_shift delve_hold: 1 puzzles, 21 rooms, 6 min -- ["pz1 counterweight_scales L0 L0R04", "lock lock3", "never in L0R06"] ["not to be got at: L0 pz1/weight1 (27 places near it)", "puzzle stopped: L0 pz1 counterweight_scales at weight1 (no way to it)"] (68539 ms)
+SUMMARY: 0/1 PASS, 1 FAIL
+```
+
+**byhand_again_s5_site_2** (rc=1, 148 s)
+```
+PASS lines: 0
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+  [FAIL] PH6 s5_site_2 mine: 1 puzzles, 20 rooms, 7 min -- ["pz0 counterweight_scales L0 L0R05"] [] (81825 ms)
+SUMMARY: 0/1 PASS, 1 FAIL
+```
 
 **byhand_borrowed** (rc=0, 75 s)
 ```
@@ -90,6 +112,14 @@ SUMMARY: 3/3 PASS, 0 FAIL
 ```
 
 **byhand_s11** (rc=0, 207 s)
+```
+PASS lines: 3
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+SUMMARY: 3/3 PASS, 0 FAIL
+```
+
+**byhand_s12** (rc=0, 178 s)
 ```
 PASS lines: 3
 Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
@@ -249,6 +279,11 @@ SUMMARY: 3/4 PASS, 1 FAIL
 
 **op_lint** (rc=0, 82 s)
 ```
+```
+
+**test_site_puzzles** (rc=0, 109 s)
+```
+=== 23 passed, 0 failed ===
 ```
 
 **test_tight_camera** (rc=0, 65 s)
