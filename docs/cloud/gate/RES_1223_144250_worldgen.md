@@ -1,4 +1,4 @@
-# Result 1223_144250_worldgen (part, 5 to come, 14:53 UTC, by GT3)
+# Result 1223_144250_worldgen (part, 5 to come, 15:03 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ e98dd7428; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_town_duties is not on e98dd742 either;** the duty branch 3a37f108 has it. The run on a local merge of the two (home e40c79f5 and duty 3a37f108) is PASS, 40 villages and towns: RES_1223_143951_worldgen.md.
@@ -13,6 +13,8 @@ seed1_default 6f5ebe1bda2909479b9ddce1dd3ef402dff7f00824e124002b233b63decf8b40
 seed7_default b8821ecd7f58bb3c1ee67de65849d53391282c832162f8dd30707c9096d86d24
 seed424242_tiny_cold 443ed622e825753ebc30599a8ae994c667de4a56815b19a7459c51871b6887a2
 ```
+
+The suites not in the table when 1223_150029 came are run on that request's newer ab13c99e (their names say so).
 
 1 pass, 3 not; SCRIPT ERROR 0; leaks at exit: none
 
