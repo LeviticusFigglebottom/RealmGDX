@@ -73,6 +73,7 @@ var settlement_id := 0
 var venue := 0                     # the inn's Building id (where the evening happens)
 var _hour_noise := 60
 var settlement_info: Dictionary = {}
+var land := ""                     # the land the town stands in, told by the valley (LandOf); never saved here
 var town_pressure := 0             # TownPressure target the valley sets from the Chronicle settlement (crisis < 0)
 var town_mood := 0                 # the felt town mood in tenths, eased hourly toward town_pressure x 10 (PeopleSim)
 var town_reasons: Array = []       # TownPressure reason tokens behind town_pressure, worst first
