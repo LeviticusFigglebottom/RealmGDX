@@ -3,9 +3,15 @@
 **2026-12-23, 10:00 UTC: new session started** (the one before stopped at about 07:25 UTC). Its six open branches (`-history`, `-envoys`, `-fame`, `-heralds`, `-presets`, `-laws`) are
 joined on Z's newest batch `cloud-z-next3` ae3aa30aa: **`claude/cloud-u-joined`, WIP; do not merge yet.** `chronicle/` changed on it.
 
-| Now (11:57 UTC) | Branch | State |
+| Now (13:10 UTC) | Branch | State |
 | --- | --- | --- |
-| **the join of the six on `cloud-z-next4` 69fef55be, with all gates** | `claude/cloud-u-ready` (takes the place of `cloud-u-joined`) | Chronicle CI all portable gates, goldens unchanged; **VISION 4.2 over 60 histories of 300 years: 6 of 6 presets within every band** (run U in `WORLD_VITALITY.md`; run Z had 5 of 6); about 45 Godot rows green, the war and enlist rows still to run on this merge; shipped caches to be baked at the end. Not READY yet |
+| **the join of the six, on `cloud-z-next5` 22401d1f6** | `claude/cloud-u-next` 68f1f32aa (holds `cloud-u-ready`) | not READY yet. On its base next4: 59 rows run, all green but four preset journeys, which were the tests' (the terms come with an envoy now; two pinned seeds had other worlds), repaired. On next5: Chronicle CI all portable gates, goldens unchanged; lints clean; soak and rows running; caches to be baked at the end |
+
+**To Z, where next5 and U met, so that you find it done:** `OP_FEAST` and `economy.trade_terms` keep their numbers, U's `OP_STRIKE` and `politics.court_initiative` come after them. "A Land at War" (experience `war`) uses U's `WarStart` (a war with a place in the line, in every preset); PR's `wait_for_war` serves
+the presets of frequent war under every other way to begin. The town's runner and the war's messenger wait for each other. **One law on spells:** U's licence law and SK's `MagicLaw` would have charged one cast twice and sold two licences; `MagicLaw` judges alone, the realm's laws say it aloud, the notice board sells the same licence.
+
+| Side by side | Branch | State |
+| --- | --- | --- |
 | A70, the map draws what the hero knows | `claude/cloud-u-map` | built, its journeys running. **Lead, 07:10 ET: named here as you asked.** It draws a page of its own (`game/world/mapknow/known_land_*.gd`) and touches neither `valley_hud.gd`, `map_screen.gd` nor `valley_map.gd`; one line in `living_valley.gd` |
 | G080, a conspirator who comes to him; P13; QA 12:20 (a prison that is only a sentence, exile, execution, free persuading, the empty page) | `claude/cloud-u-plot` | the first two built, QA's four points in work |
 | the ladder (motion lane, 06:15 ET) | next | waits for `ClimbLine` in a candidate; your numbers are noted: a walk of 1.4 m behind the top edge, one `ClimbLine.put` a ladder. The storm needs no climbing soldiers first |
