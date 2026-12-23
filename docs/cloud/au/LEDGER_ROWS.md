@@ -39,3 +39,7 @@ person's ears close it. The last column is what is left for this branch.
   that it is no speech to the player: music and birds do not duck for a mutter.
 - **Never over speech:** while a talk is open nobody mutters, and a mutter that has begun fades when one opens.
 - **No words are claimed.** Syllables follow each people's own names in sound and measure, so that none can be taken for a word.
+
+## What it costs
+A mutter begins in about 0.8 ms (as any Ogg file does here), the voices' frame 0.6 us, 11 us median in the live valley. One people in memory
+552 KiB, two at most. On disk: voices 6.3 MB, ballads 5.5 MB, wild of the lands 3.5 MB, the fight's layers 0.4 MB. Shared machine, not the PC.
