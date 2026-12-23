@@ -2155,3 +2155,14 @@ Under `politics.model=living` only: a classic world and its goldens do not chang
 - `Settlement.flags` gains `SF_FAMINE_YEAR` (2) and `SF_FAMINE_LONG` (4), set at the turn of the year (`Chronicle::step`, `economy.model=living` only) while `SF_FAMINE` holds; the row's format is the same, a classic world never sets them.
 - In a famine half the craft households a year take to the land (§ demography, `short_hands`) only where the hands on it would grow under two thirds of what the town eats, or where the famine has seen two turns of the year. A passing drought leaves the crafts alone.
 - A first realm with half the towns is an Empire only where `politics.max_realm_share` is 0.5 or more; elsewhere its government is drawn like any other's and it bears `FF_KINGDOM`.
+
+### 20.17 A player's heir plays on (2026-12-23)
+
+`OP_P_SUCCEED` (appended `Op`, a `PlayerCommand`): target = 1 when the parent died of it, 0 when they step down; `a0..a2` = the heir's name, UTF-8, 24 bytes at most, low byte first. No draw beyond `spawn_person`'s own; a world
+without it is unchanged (goldens).
+
+- The slot's person keeps its id and is the heir: twenty years old, unwed, child of the parent. The seat, the decrees in force, the treasury and what people think of the house stay with the id.
+- The parent gets a new Person record with their name, birth, sex, spouse, parents and traits; dead when they died of it.
+- A crown handed on is an `EK_SUCCESSION`, subkind `SH_RIGHT`, actors {realm, heir, parent}, cause: the realm's last succession, `EF_PLAYER`, witnessed.
+- `HEIR` (staged optional contract chunk, v1, between `NEWS` and `SCHD`): {person, parent, since, was, name[3]}, absent while empty. `theme::person_name_at(id, tick)` reads it: an event is told with the name of its day.
+- Binding: `submit_succeed(actor_id, slot, name, died, client_seq)`; `ValleyFamily.hand_on` sends it. Tests: `chronicle/tests/succeed.sh`, `game/world/realm/tests/test_ruler_save.gd` RS9 to RS11.

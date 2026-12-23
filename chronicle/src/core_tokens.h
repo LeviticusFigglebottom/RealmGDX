@@ -152,6 +152,9 @@ enum Op : u16 {
     // A plot's own leader strikes for the crown (cloud U; politics.model living, no player among the plotters): target = the realm,
     // a0 = the unit draw against plot_odds' strike, the odds a player has. Won: a coup; lost: the plot is crushed.
     OP_STRIKE,
+    // A player's heir takes up the road (cloud U; SIM_CONTRACT 20.17): the slot's person is the heir from now on, the parent gets a
+    // record of their own. target = 1 the parent died of it, 0 they step down; a0..a2 = the heir's name, UTF-8, at most 24 bytes.
+    OP_P_SUCCEED,
 };
 // EK_FEAST.subkind: how a town kept its harvest feast; a town that could keep none has no event that year. APPEND-ONLY.
 enum FeastKind : u8 { FEAST_PLAIN = 1, FEAST_RICH = 2 };

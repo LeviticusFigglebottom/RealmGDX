@@ -2393,6 +2393,48 @@ void drop_war_directives(World& w, EntityId a, EntityId b) {
     }
 }
 
+// ---------------------------------------------------------------- the heir takes up the road (OP_P_SUCCEED, 20.17)
+// The whole game knows a player by one person id (commands, deeds, the seat, the decrees), so the id goes to the heir, and the parent
+// moves into a record of their own: name, years, spouse, parents, health. What the heir inherits he has by keeping the id: the
+// seat, the purse, the decrees in force, what people think of the house. A crown handed on is a succession by right, witnessed like any.
+// The heir is a grown child of twenty; his temper is his own (genesis, from the parent). A world without the op is unchanged.
+constexpr i64 kHeirYears = 20;
+void apply_player_succeed(World& w, const Command& c) {
+    if (c.op != OP_P_SUCCEED || !w.is_player(c.issuer) || !alive_person(w, c.issuer) || !c.a[0]) return;
+    const EntityId me = c.issuer;
+    const Person was = w.person(me);
+    const EntityId old = w.spawn_person(was.residence, was.liege, ROLE_NOBLE, was.parent, was.birth_tick);
+    {
+        Person& o = w.person(old);
+        o.name_seed = was.name_seed; o.sex = was.sex; o.spouse = was.spouse; o.culture = was.culture; o.has_child = 1; o.wealth = 0;
+        for (int i = 0; i < NUM_TRAITS; ++i) o.traits[i] = was.traits[i];
+        if (was.spouse && w.person_exists(was.spouse)) w.person(was.spouse).spouse = old;
+    }
+    Heir h; h.person = me; h.parent = old; h.since = w.tick; h.was = was.name_seed;
+    for (int i = 0; i < 3; ++i) h.name[i] = (u64)c.a[i];
+    const Heir* mine = nullptr;                                 // an heir who hands on in turn keeps his name in his own record
+    for (auto& x : w.heirs) if (x.person == me) mine = &x;
+    Heir own; if (mine) own = *mine;
+    w.heirs.push_back(h);
+    if (own.person) { own.person = old; own.parent = 0; own.since = 0; w.heirs.push_back(own); }
+    {
+        Person& p = w.person(me);
+        p.parent = old; p.spouse = 0; p.has_child = 0; p.birth_tick = w.tick - kHeirYears * TICKS_PER_YEAR;
+    }
+    w.set_opinion(w.person(me), old, 500, BOND_KIN); w.set_opinion(w.person(old), me, 600, BOND_KIN);
+    EventId ev = 0;
+    const EntityId fid = was.liege;
+    if (faction_alive_u(w, fid) && w.faction(fid).leader == me) {
+        ev = w.emit(EK_SUCCESSION, w.faction(fid).capital, {{fid, AR_TARGET}, {me, AR_BENEFICIARY}, {old, AR_VICTIM}},
+                    w.faction(fid).last_succession, 0, FX_ONE, F(7, 10), 0, 0, EF_PLAYER, EO_PLAYER);
+        w.events.back().subkind = SH_RIGHT;
+        w.faction(fid).last_succession = ev;
+        ++w.faction_gen;
+        w.witness(ev);
+    }
+    if (c.target == 1) w.kill_person(old, ev);
+}
+
 // ---------------------------------------------------------------- succession by claim (OP_P_SEAT, §20.13)
 // A player's act seats a chosen living claimant on a realm's throne (a story's ending that names its claimant). The
 // claimant must be alive, sworn to the realm, not its ruler already, and not a player's person (a player takes a

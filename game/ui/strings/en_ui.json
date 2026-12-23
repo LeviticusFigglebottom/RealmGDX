@@ -1297,6 +1297,7 @@
     "hud.caption_speaker": "{speaker}: {text}",
     "hud.cold": "Cold",
     "hud.goal.shop": "Look in at {shop}, which is yours: the prices, the hands and the till.",
+    "hud.goal.war": "The war is close by. {who}, by the training yard, is signing men on.",
     "hud.goal.free": "Find work in town: the notice board by the market cross, or ask at the Flagon.",
     "hud.health": "HEALTH",
     "hud.help_heading": "Controls",
@@ -2770,6 +2771,7 @@
       "one": "{count} vote",
       "other": "{count} votes"
     },
+    "screen.council_table.ruler": "A map held down with daggers. The realm's host marches at your word; no sworn band rides at your own side yet.",
     "screen.council_table.nobody": "A map held down with daggers. You lead nobody yet: ask for company at the Sunken Flagon, or hire a sword from the Realm Ledger, under War band.",
     "screen.crafting.btn_forge": "Forge item",
     "screen.crafting.btn_pull": "Pull",
