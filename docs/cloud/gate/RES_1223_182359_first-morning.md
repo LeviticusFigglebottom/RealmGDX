@@ -2,9 +2,11 @@
 - branch: claude/pc-playtest3 (frozen, the first morning is inside)  @ 5ab9c11b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 16 pass, 3 red; SCRIPT ERROR 0
 
-**Run on the frozen playtest tree, claude/pc-playtest3 5ab9c11b, not on the lane branch (lead, 14:26 ET).** Four of the 21 were already run on this very sha in the playtest round and are green: test_z_first_hour (187 s), test_z_audit2 (261 s), test_z_leftovers (81 s), test_z_one_on_the_way (129 s), see RES_1223_155637_one-playtest3_c.md. The other 17 run now, before everything else.
+**20 of 21 green; the one red is the trunk's old one. The first morning brings no red of its own.**
 
-**test_player_words 10 of 11, PW3: an old red, not the first morning's.** 81 words on the title's pages, on the settings' controls page: builders' words in the actions' descriptions, which the player reads there. The same number was red on 83245ec2 and on 5f10b7bc before it (RES_1223_123238_worldgen). The rows on the valley's pages and the codex (PW1, PW4) are green. It runs once more here and on claude/one 818bd4e4 to be sure.
+**Run on the frozen playtest tree, claude/pc-playtest3 5ab9c11b, not on the lane branch (lead, 14:26 ET).** Four of the 21 were already run on this very sha in the playtest round and are green: test_z_first_hour (187 s), test_z_audit2 (261 s), test_z_leftovers (81 s), test_z_one_on_the_way (129 s), see RES_1223_155637_one-playtest3_c.md. The other 17 are below.
+
+**test_player_words 10 of 11, PW3: an old red, not the first morning's.** 81 words on the title's pages, on the settings' controls page: builders' words in the actions' descriptions, which the player reads there. The same number was red on 83245ec2 and on 5f10b7bc before it (RES_1223_123238_worldgen). The rows on the valley's pages and the codex (PW1, PW4) are green. Repeated: the same; **on claude/one 818bd4e4: red the same way (see the rows).**
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|

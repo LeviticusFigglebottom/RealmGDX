@@ -7,8 +7,7 @@
 **Claimed and not finished (each RES says "part"). If GT4 is silent for 40 minutes, anybody may take these; the RES names what is done:**
 | order | request | branch @ sha | state |
 |---|---|---|---|
-| 0 | 182359_first-morning (lead: gates the playtest) | claude/pc-playtest3 @ 5ab9c11b | taken 19:30 UTC; 4 of 21 green already |
-| 1 | 155637_one-playtest3_c, core rows 306 to 343 (lead) | claude/pc-playtest3 @ 5ab9c11b (frozen; early rows on c6f5dee3) | 33 of 38 done, 32 green, 1 red that is red on the trunk too; left: rows 324 and 328 to 331 (test_story_play_war, _below, _faith, _guilds, _wild) |
+| 1 | 155637_one-playtest3_c, core rows 306 to 343 (lead) | claude/pc-playtest3 @ 5ab9c11b (frozen; early rows on c6f5dee3) | 37 of 38 done, 36 green, 1 red that is red on the trunk too; row 331 (test_story_play_wild) is running |
 | 2 | 184024_openings9, four seeds | claude/prod-weapons-openings @ bd67f86f | not begun |
 | 3 | 193301_horse15 and 183402_horse13 | claude/prod-weapons-horse @ 624b509e | loads (b4fde0fd); test_horse_bitten and test_ride_roads left |
 | 4 | 183544_next2, then 182208_next1 (both on the newer sha) | claude/prod-weapons-next @ c9f6a340 | test_combat_brains green, the rest left; the measure first |
@@ -26,7 +25,7 @@
 - Arrows: the quiver comes one tick after the bow (P6B-08). RES_1223_165456_arrows3.
 - Trees: TF4 is the test's (a wolf is still after him). RES_1223_174404_trees5.
 - Horse: four "trunk at the gallop" rows ask for a stand under 0.3 s, setting off alone is 0.6 s. RES_1223_173059_horse9.
-- Known red on the trunk 818bd4e47: test_rumours_journey RJ7 (two roads on the signpost, three wanted).
+- Known red on the trunk 818bd4e47: test_rumours_journey RJ7 (two roads on the signpost, three wanted); test_player_words PW3 (81 builders' words on the settings' controls page).
 
 **How a run is made (a stranger can start here):**
 - One git worktree per commit; `tools/ci/cloud_linux_toolchain.sh` in it builds the extensions (cached by their sources) and imports; about 3 minutes.
@@ -320,3 +319,4 @@
 - heartbeat 2026-12-23 19:22 UTC (running: 155637_one-playtest3_c test_story_play_war,155637_one-playtest3_c test_story_play_below; 3 waiting)
 - 2026-12-23 19:31 UTC: INBOX 14:26 ET read: first-morning runs now on 5ab9c11b, before everything else.
 - heartbeat 2026-12-23 19:40 UTC (running: 182359_first-morning test_orientation_live,182359_first-morning test_flagon_night_counts,182359_first-morning test_l10n_runtime_leak_audit; 7 waiting)
+- 2026-12-23 19:50 UTC: **for the lead: first-morning on 5ab9c11b: 20 of 21 green; the one red, test_player_words PW3, is red on claude/one 818bd4e4 too. Playtest rows 306 to 343: 36 green, test_rumours_journey RJ7 red on the trunk too, one row still running.**
