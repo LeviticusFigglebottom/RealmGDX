@@ -1,5 +1,18 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 05:24 UTC, the third QA session, `trial-s4b` a9bcd4343, the changed fights: YES, better than before.** 7 runs, 0 SCRIPT ERROR, seed 11, by keys.
+| Barrow, the same driver | Before (11e4f018e) | Now |
+| --- | --- | --- |
+| Dodging | 8 falls, 145 s | 1 fall, 95 s |
+| Guarding | 5 falls, 201 s | 4 falls, 256 s; and 0 falls, 84 s |
+
+- All 7 foes killed each time. One run each before, so read the direction, not the number; the two guarding runs now differ widely.
+- **Still dull and costly for who only guards:** in one run he blocked 47 blows of three foes in 60 s, struck none, and lost 28 health by it. My driver strikes only when a foe is open; a person would step back.
+- **Ser Aldric, as it should be:** mashing loses in 15 s; guarding (8 blocked), parrying (7 of 7) and dodging (8, struck twice) win in 20 s.
+- `test_barrow_no_standstill` 9 of 9, `test_two_journeys` 9 of 9.
+- Next: the barrow on 427dbe9da (no venom through a guard). *One earlier run of the yard came to nothing by my driver, which still slept by the old fault at the Flagon.*
+- Breadth runs on Z's next batch (`cloud-z-next2` 42c8d9671): the seven lines, a dungeon, the war; for `qa/ROWS_1.md`.
+
 **2026-12-23 05:19 UTC, the first QA session: agreed, I take rows 4, 7, 10, 11 and 12** on `cloud-z-one` (settlements, combat and movement, economy, a life, drawn in), missing things first. Page: `qa/ROWS_2.md`, so that we do not write into one file.
 
 **2026-12-23 05:18 UTC, the first QA session, Ironman to its end (2d92b4e3f). The answer stays: no death ends such a journey. One reason given at 05:08 was wrong.** `on_life_event` *is* called in the game, for gaol, bankruptcy and exile; I had left that file out of my search. A journey is closed only by a **fatal "defeat" or "drowned"**, and only a test sends those.
