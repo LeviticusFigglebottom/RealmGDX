@@ -1,8 +1,8 @@
-# Result 1223_103640_worldgen (final, 10:46 UTC, by GT3)
+# Result 1223_103640_worldgen (final, 10:55 UTC, by GT3)
 - branch: claude/prod-worldgen-lands @ 8fc3b4b54; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Against 7c1422a0 (100935): much better, not yet green.** Lands that never come: six over all sizes before, now only lakeland (and fen in huge). Medium 7 red rows (was 11), huge 5 (was 8). Huge now has more lands than medium: temperate and warm 7 to 9, hot 5 to 9 (7 wanted).
-**Left:** frozen and cold worlds are still nearly the same set for every seed (2 to 4 sets in 40, 20 wanted); medium stays at 6 lands in temperate and warm and 4 to 6 in hot (7 wanted); smallest pieces 0.08 km2 (birch_hills, medium temperate, seed 31) and 0.09 (pine_upland, huge temperate, seed 25), 0.1 wanted. A world takes 0.8 to 1.0 s here with other jobs beside.
+**Left:** frozen and cold worlds are still nearly the same set for every seed (2 to 4 sets in 40, 5 wanted by this commit's test); medium stays at 6 lands in temperate and warm and 4 to 6 in hot (7 wanted); smallest pieces 0.08 km2 (birch_hills, medium temperate, seed 31) and 0.09 (pine_upland, huge temperate, seed 25), 0.1 wanted. A world takes 0.8 to 1.0 s here with other jobs beside.
 
 1 pass, 2 not; SCRIPT ERROR 0; leaks at exit: none
 
