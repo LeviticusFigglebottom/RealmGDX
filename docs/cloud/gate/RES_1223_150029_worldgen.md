@@ -1,4 +1,4 @@
-# Result 1223_150029_worldgen (part, 1 to come, 15:07 UTC, by GT3)
+# Result 1223_150029_worldgen (final, 15:11 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ ab13c99e7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **ab13c99e: test_settlement_actors is green for the first time, 39 of 39:** 37 and 8 walkers in the morning, and the planted net without links is caught (seed 1: 11 astray).
@@ -9,13 +9,14 @@ FAIL no land takes half a country of five lands and more: 0.56 (tundra in medium
 ```
 Why, as I read it: the planner wears a wide land back only from four lands on (`k < 4`, region_planner.gd), and only three fit this world ("lands_fit": 3: glacier, taiga, tundra). The test asks wherever five names stand, and it counts crystal_barrens, a strange land, and skyshard_reach, an overlay, with them. So planner and test count differently: either the wear begins at three, or the test leaves the strange ones and the overlays out of its five.
 
-1 pass, 2 not; SCRIPT ERROR 0; leaks at exit: none
+2 pass, 2 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_region_lands_seeds_40_sizes_medium | **red** | 139 | 1.9 | 3 |
 | test_region_plan | **red** | 77 | 1.9 | 3 |
 | test_settlement_actors | PASS | 96 | 2.0 | 3 |
+| test_settlement_tiers | PASS | 304 | 2.0 | 3 |
 
 test_region_lands_seeds_40_sizes_medium:
 ```
