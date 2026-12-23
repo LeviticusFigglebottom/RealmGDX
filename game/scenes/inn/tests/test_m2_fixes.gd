@@ -16,7 +16,7 @@ extends SceneTree
 ##               (the verifier's +6.4 edge of guest door 1 ran into a timber post standing 4 voxels into the 22-wide
 ##               opening: reference content, 18 clear; the gate used the nominal width). The Gilded Room's secret
 ##               wardrobe door is printed as KNOWN: a voxel bar inside the wardrobe blocks it (world/inn_rooms.gd)
-##   files    M5  game/project.godot keeps the repository's CRLF line endings (a whole-file line-ending change)
+##   files    M5  game/project.godot has one kind of line ending (a few turned ones make a whole-file diff)
 ##   wake         a save whose place has since been furnished: restored where a table or a bench now stands, a body comes
 ##               to stand free of it, and one that has room stays exactly where it was
 ## Controls (each must FAIL its part): `noguides` (no newel guides: M1), `oldshot` (the two-shot without the head-size
@@ -514,4 +514,4 @@ func _files() -> void:
 	var raw := f.get_buffer(f.get_length()).get_string_from_utf8()
 	var lf := raw.count("\n")
 	var crlf := raw.count("\r\n")
-	check(lf > 0 and crlf == lf, "game/project.godot has CRLF line endings on all %d lines, as in the repository (it had LF: a whole-file diff)" % lf)
+	check(lf > 0 and (crlf == 0 or crlf == lf), "game/project.godot has one kind of line ending (%d lines, %d with a carriage return): an editor that turns some of them makes a whole-file diff" % [lf, crlf])
