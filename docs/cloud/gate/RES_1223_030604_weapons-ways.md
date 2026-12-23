@@ -6,7 +6,7 @@
 - A, on 143437a9: test_barrow_ways_round 3 of 3 green. test_barrow_nowhere_safe with seed=11, which was red at 37 places on d32fce20, is green, 2 of 2.
 - B, the same test on a62d002e: WR1 and WR2 RED as expected. WR1 names one single occupant without a way to the bier, `barrow_skeleton_1 at (138, 24, 622)` in the barrow of seed 11: the one the bots never could draw out. WR2: in 11 of 14 barrows there is no way round under 29 m.
 - Beside the list asked for, the suites a grep for "dais" or "reliquary" names round the barrow run too: test_out_of_the_water, test_dungeon_roster, test_valley_site_dungeon_mount, test_living_valley_integrated.
-- **C so far:** test_dungeon_roster R2 is red with the same three unknown biomes on a62d002e, so it is old. test_foes_come (FC6) and test_every_foe_hurts are green here.
+- **C, final: no red of this commit.** test_dungeon_roster R2 is red with the same three unknown biomes on a62d002e, so it is old. test_foes_come (FC6) and test_every_foe_hurts are green here.
 - test_out_of_the_water OW4 is red on a62d002e with the same words, so it is old. test_ws8_dungeon_occupants W3 is the known old one. test_way_back, test_dungeon_space, test_ws8_valley_dungeon_combat, test_living_valley_integrated and test_valley_site_dungeon_mount are green.
 
 A. test_barrow_ways_round on 143437a9, whole output:
