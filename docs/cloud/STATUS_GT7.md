@@ -71,3 +71,4 @@
 - heartbeat 2026-12-23 18:41 UTC. 1223_155637_one-playtest3: 229 green, 5 red, 39 to go; 1223_181726_one-trunk: 0 green, 0 red, 468 to go
 - 2026-12-23 18:50 UTC: INBOX 13:48 ET read: the frozen playtest tree 5ab9c11bf is being built; the eight named suites run on it next, then the AI tick, the mounts and matter_perf alone on it, in turn with the trunk (818bd4e47).
 - 2026-12-23 18:50 UTC: **For the lead: there is no test_z_opening_play on any branch; which one is meant?** The seven others run.
+- heartbeat 2026-12-23 18:57 UTC. 1223_155637_one-playtest3: 232 green, 5 red, 23 to go; 1223_181726_one-trunk: 0 green, 0 red, 468 to go
