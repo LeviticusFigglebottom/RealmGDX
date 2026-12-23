@@ -37,6 +37,7 @@ acts, the thief's act, the lord's act (rank 3+ in the home realm), the friend's 
  "from": "...",                           optional: the realm-house sim whose rules a kind's acts were joined from (its file, and which act came from which rule); the sim's code stays as it is
  "types": [structure type ids from data/structures that can host it],
  "frontage": true,                        default true: may take a free frontage building (top.frontage_types) when no building of its own type is free; false for kinds that need their own structure (a tower, a wharf)
+ "over_cap": false,                       true for a trade kept only in its own house: it does not count against the tier's kinds_max, so it takes no place from a shop
  "tier_min": "hamlet|village|town|city|metropolis|capital",
  "rarity": 0.0,                           optional: a seeded share of towns that could have it and do not
  "needs": {"wealth_min": 0, "trades_any": [..], "facts": [..]},   the Chronicle's reasons
@@ -101,7 +102,10 @@ market_day, feast, curfew, bells}`.
 - Prices: row price x wealth x culture x crisis price_bp, less friendship and haggling, inside `price_band`.
 - Friendship: -100..100; custom raises it a little, theft and a lord's levy drop it; below `banned_below` the door is
   shut to you (it rises back only through a friend's word or time: future).
-- A crisis is read from the walked town's reasons (TownPressure) and the fever; it lasts as long as its cause.
+- A crisis is read from the walked town's reasons (TownPressure) and the fever; a region town's from its Chronicle row
+  through the same TownPressure, again each hour of the Chronicle, plus its province's plague (`TownSizes.live_crises`,
+  `sizes.json` `crisis_of_reason`; `test_town_crises`: a real siege begins and ends with no replan). It lasts as long as
+  its cause.
 
 ## 6. Parts in the lane (registered in `town_parts.gd`)
 
@@ -123,5 +127,13 @@ market_day, feast, curfew, bells}`.
 4. Three passes over the buildings: a kind at a building of its first-named type, then any of its types, then a free
    frontage (`frontage_types`, preferring its `districts`).
 
-Towns come from Belorgard, the region's settlement records (`REALM_REGION=1`), and a session meta
-`town_life_extra_towns` (records laid in by a tool or a test).
+A house raised for a kind (a building of its first-named type, in a generated town) is a reason by itself: it is kept
+whatever the trade or the rarity draw says (`TownModel.built_for`).
+
+5. In a generated town no workplace stands dark, past the cap too (`_keep_the_rest`): each house of `work_roles` still free goes
+   to a kind the town has not yet, else to a second house of a kind it has (`second_houses`; its id is `<town>:<kind>:2`, its
+   people and name its own), else to any kind of that house's type. What is left is no house of a trade (a gallows, an aqueduct).
+   Twelve kinds live only in their own house (`frontage` false): mill, sawmill, charcoal burner, quarry, saltworks, tannery,
+   potter, glassblower, cooper, goldsmith, churchyard, lighthouse.
+
+Towns come from Belorgard and the region's settlement records (`REALM_REGION=1`), nothing else.

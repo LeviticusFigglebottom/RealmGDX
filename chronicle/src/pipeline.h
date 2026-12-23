@@ -184,6 +184,7 @@ bool war_host_holds(const World& w, const Party& army);        // a decree war's
 EntityId war_intercept(const World& w, const Party& army);     // the enemy host a defender marches to meet (0: none)
 Tick war_march_tick(const World& w, Tick since);                // the morning a decree war's hosts march
 i64 war_power(const World& w, EntityId faction);               // men under arms, else the men it could call out in defence
+i64 war_answer_men(const World& w, EntityId faction);         // the men it sends to a neighbour's side
 // The neighbours who would answer a declaration together with `enemy` (at most politics.war_answer_max), and their men.
 std::vector<EntityId> war_answerers(const World& w, EntityId faction, EntityId enemy);
 i64 war_levy_cost(const World& w, EntityId faction, Tick since);   // coin its hosts cost to raise since then
@@ -204,6 +205,11 @@ TaxStanding tax_standing(const World& w, EntityId faction, EntityId person);
 // applier and the bindings; the applier pushes {tick, slot, seq, 400 + PlotReject} to diagnostics.
 PlotReject plot_check(const World& w, EntityId actor, EntityId faction, u8 action, EntityId target, i64 amount);
 void apply_player_plot(World& w, const Command& c);
+// Succession by claim (players.cpp, OP_P_SEAT, §20.13): seat_check is the whole validation rule, shared by the
+// applier and the bindings; the applier pushes {tick, slot, seq, 500 + SeatReject} to diagnostics.
+SeatReject seat_check(const World& w, EntityId actor, EntityId faction, EntityId claimant);
+void apply_player_seat(World& w, const Command& c);
+const char* seat_reject_token(u8 reason);        // "dead" | "rules" | "player" | ...
 const char* plot_action_token(u8 action);         // "start" | "join" | "back" | ...
 const char* plot_reject_token(u8 reason);         // "standing" | "no_plot" | ...
 // What a player's plot can do now (the binding's options and the odds the applier draws against). All fx in 0..1

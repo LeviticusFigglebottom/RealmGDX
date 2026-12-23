@@ -1891,7 +1891,8 @@ At that hour at most `politics.war_answer_max` neighbours join the named realm's
 either side, are at peace with everyone, hold no pact with the declaring realm, whose ruler thinks no better than +300 of
 its ruler, and that it outweighs by `politics.war_answer_fear`; a named realm that is not itself outweighed so gets no
 help. Each joining emits `AllianceCall` (`subkind` 3; actors the named realm, the declaring realm, the one that answers;
-payload its men). Upkeep, the second war, the plain peace and the tribute read `politics.war_upkeep`, `war_feed_days`,
+payload its men). A decree war calls out at least 40 hands a realm, or `politics.war_levy_floor_share` of its people, up to
+120; a neighbour that answers sends its plain levy only. Upkeep, the second war, the plain peace and the tribute read `politics.war_upkeep`, `war_feed_days`,
 `war_white_peace_days`, `war_tribute_share`. A town of a realm whose host is gone falls within `politics.war_siege_days` of siege in
 a decree war. When the siege of a **player's** capital succeeds while the realm still has another town or
 50 coin, the victor dictates a peace instead (a town, the tribute of a score of 3, legitimacy 0.15) and the realm lives;
@@ -2062,3 +2063,30 @@ for the slot, a rumour for every other slot when the plot is out in the open, an
 bounty with the walked town's watch (`TrialSim.record_crime`). The war-council map-table has a "Plots against the
 ruler" page and the plot's line (`valley_activity_stations.gd`). Words: `game/ui/strings/en_ui.json` `plot.*`.
 Test: `game/world/realm/tests/test_plot_live.gd`.
+
+### 20.13 Succession by claim (2026-12-22)
+
+A player's act seats a chosen living claimant on a realm's throne: the lever a story's ending uses when it names who
+is crowned ("The Crown", ending `crowned`, cloud MQ). `OP_P_SEAT` (appended `Op`) is a `PlayerCommand`: target =
+the realm, `a0` = the claimant, `a1` = a cause event (the act that opened the way; 0 = none). Nothing calls it unasked:
+a world without it is unchanged (goldens 6/6 and 18/18).
+
+**Who may be crowned (`seat_check`, `chronicle/src/players.cpp`).** The actor is a living player; the realm is a
+living realm with a ruler; the claimant is a living person sworn to it, not its ruler already, and not a player's
+person (a player takes a seat only through a plot, by standing, §20.12). A refusal is logged as
+`{tick, slot, seq, 500 + SeatReject}` (`no_actor 1, bad_realm 2, dead 3, rules 4, player 5, not_sworn 6`); the
+binding's `seat_check(actor, realm, claimant)` answers the same rule before a submit.
+
+**Outcome (no draw).** The claimant becomes the ruler (role ruler; their plot membership ends; a plot they lead or
+mean to sit through closes); `EK_SUCCESSION` subkind `SH_CLAIM` (2) with actors {realm, claimant, the old ruler, the
+player}, causes {the named cause, else the realm's open plot or its last succession; the plot or last succession},
+`EF_PLAYER`; legitimacy -0.12, cohesion -0.08, unrest +0.08 in each of the realm's towns; the old ruler, if alive,
+exiled and outlawed (`EK_EXILE` caused by the succession, offices passed on); the heir becomes the new ruler's eldest
+child sworn to the realm when there is one; officers who thought well of the old ruler lose 150 of regard for the
+new; the new ruler gains 300 of regard for the player. When the old ruler died first (a killing in the same hour),
+the realm's own succession reaction (`RK_SUCCESSION`) sees a living ruler seated by a claim and does not unseat them.
+
+**Binding.** `submit_seat(actor_id, slot, realm_id, claimant_id, cause_event, client_seq)`, `seat_check(actor_id,
+realm_id, claimant_id)` -> {ok, reason, reason_code}, `seat_rejections(since_index)`. The story provider's effect
+`{"do": "seat", "on": <role>}` (`game/world/stories/valley_stories.gd`) asks it. Tests: `chronicle/tests/claim.sh`
+(29 checks), `game/tests/stories/test_story_claim.gd`.

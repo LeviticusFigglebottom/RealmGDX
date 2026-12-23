@@ -26,7 +26,7 @@
   "start": "muster",
   "stages": {
     "muster": {
-      "act": 1, "at": "yard", "who": "sergeant", "wait_days": 0, "prompt": "[@interact] Ask about the drum",
+      "act": 1, "at": "yard", "who": "sergeant", "wait_days": 0, "prompt": "Ask {sergeant} about the drum",
       "title": "The Drum at the Yard",
       "body": "{sergeant} kicks the drum stand until it stops rocking. \"Levy's called. {enemy} wants the south road and the ruler says no, which makes it our business.\" A long look at you. \"Two arms, two legs, not drunk. That's the whole test. A copper a day, bread most days, a hole in the ground if it comes to that. Sign, or get out of my yard. I've a war to fill.\"",
       "journal": "The levy is called against {enemy}. {sergeant} keeps the roll at the training yard.",
@@ -48,9 +48,9 @@
       ]
     },
     "camp": {
-      "act": 1, "at": "yard", "who": "recruit", "wait_days": 1,
+      "act": 1, "at": "yard", "hours": "day", "who": "recruit", "wait_days": 1,
       "title": "Camp Bread",
-      "body": "{recruit} has been fighting the camp bread with a knife and losing. \"Fourteen days of this. They say the {enemy} lot eat worse. Can't see how.\" Raw palms from the drill pole, a folded letter in the shirt that nobody in this tent can read. \"Sergeant drills again at dusk. Anyone who wants to live, the sergeant says. The rest of us are dicing for a dead man's boots.\"",
+      "body": "{recruit} has been fighting the camp bread with a knife and losing. \"Fourteen days of this. They say {enemy}'s lot eat worse. Can't see how.\" Raw palms from the drill pole, a folded letter in the shirt that nobody in this tent can read. \"Sergeant drills again at dusk. Anyone who wants to live, the sergeant says. The rest of us are dicing for a dead man's boots.\"",
       "journal": "Camp at the training yard. {recruit} shares your tent and your bread.",
       "choices": [
         {"id": "drill", "text": "Drill at dusk with the sergeant.",
@@ -77,7 +77,7 @@
          "hint": "The column eats tonight. The farm does not eat this winter, and the road remembers.",
          "result": "You take the door last. The woman watches the whole time. She never once puts the hayfork down.",
          "next": "eve", "set": {"hard": 1},
-         "effects": [{"do": "mood", "by": -2}, {"do": "rumour", "text": "A farm on the east highroad was stripped to the walls by the {realm} levy. They took the door."}]},
+         "effects": [{"do": "mood", "by": -2}, {"do": "rumour", "text": "A farm on the east highroad was stripped to the walls by {realm}'s levy. They took the door."}]},
         {"id": "half", "text": "Take half. Leave the seed corn.",
          "hint": "A thinner supper for the column. {sergeant} sees, and says nothing yet.",
          "result": "\"Half,\" {sergeant} repeats. \"Half's a number the captain can't count. Lucky you.\"",
@@ -93,7 +93,7 @@
       ]
     },
     "eve": {
-      "act": 2, "at": "south_road", "who": "captain", "wait_days": 3,
+      "act": 2, "at": "south_road", "hours": "night", "who": "captain", "wait_days": 3,
       "title": "The Night Before",
       "body": "Fires along the south road; theirs on the far ridge, and more of them. {captain} has a map pinned flat with daggers and a cup of something that is not water. \"At first light {foe} comes down that slope, and we hold this road or we don't. I need a line that doesn't break when the horns go.\" The captain studies you like stock at a fair. \"Will yours?\"",
       "journal": "The armies face each other on the south road. {captain} wants a line that holds.",
@@ -309,7 +309,9 @@
     "peace_made": {
       "title": "The Peace of the South Road",
       "text": "The seal comes down. Hostages ride both ways at the next new moon. The levy goes home, those who can.",
-      "later": "A year on, the south road farms are ploughed again and a {enemy} trader sells salt at the fountain. Soldiers in the Flagon still argue whether you saved the realm or sold the meadows. Nobody who was on that road argues.",
+      "later": "A year on, the south road farms are ploughed again and a trader from {enemy} sells salt at the fountain. Soldiers in the Flagon still argue whether you saved the realm or sold the meadows. Nobody who was on that road argues.",
+      "after": {"at": "flagon", "who": "sergeant", "title": "The Drum on a Nail",
+        "body": "{sergeant} has hung the drum on a nail. \"Seven nights of peace. I've slept in a bed for all of them, and fallen out of it for most.\" A cup is pushed your way. \"The young ones ask me did we win. I tell them to count the chairs.\" You both count. Four are empty. \"It could have been the lot. I know whose doing it is that it wasn't. I'll say so once, and never again. Thank you.\""},
       "effects": [
         {"do": "mark", "key": "war.peace", "value": "made"},
         {"do": "mood", "by": 8},
@@ -325,6 +327,8 @@
       "title": "One Gate",
       "text": "{foe} opens the gate to you alone. The town yields with its streets unburned, and your captain does not know whether to hang you or kiss you.",
       "later": "A year on, {enemy} pays a tribute it can afford and {foe} still sends you a cask at midwinter with no note. The captains call it luck. Forty families on the other side of the wall call it something else.",
+      "after": {"at": "yard", "who": "captain", "title": "A Short List",
+        "body": "{captain} is reading out the list of our dead, and it is one line long. \"A carter. Kicked by his own mule.\" The page is turned over, in case. \"I had a plan for that wall. Ladders. It would have cost me two hundred, and they'd have named a street after me.\" A dry look. \"I've written to {ruler} that you are disobedient and can't be relied on. I've also asked for forty more of you.\""},
       "effects": [
         {"do": "mark", "key": "war.peace", "value": "victor"},
         {"do": "mood", "by": 10},
@@ -339,6 +343,8 @@
       "title": "The Ditch and After",
       "text": "The ditch fills, then the gate goes. What happens in their streets goes on until morning. {foe} dies on the wall, sword still up.",
       "later": "A year on, {home}'s market is full of good cloth and better silver at bad-luck prices, and nobody asks where it came from. Some of the levy drink every night. {enemy} has a new name for {realm}, and it will outlast everyone in this story.",
+      "after": {"at": "flagon", "who": "recruit", "title": "The Silver Cup",
+        "body": "{recruit} has a silver cup, and it isn't from here. \"It was on a table. The soup was still warm.\" It is filled, and emptied. \"I keep thinking they'll want it back.\" Somebody starts a tune; {recruit} gets up for it, and sits down again. \"You were there. What did we do on the second street? I remember the first one. I remember the third.\""},
       "effects": [
         {"do": "mark", "key": "war.peace", "value": "sacked"},
         {"do": "kill", "on": "foe"},
@@ -346,7 +352,7 @@
         {"do": "price", "by": -800},
         {"do": "renown", "by": 2},
         {"do": "deed", "kind": "DEFEAT", "on": "foe"},
-        {"do": "rumour", "text": "They say {enemy}'s town burned three days after it fell, and the {realm} levy came home with carts."},
+        {"do": "rumour", "text": "They say {enemy}'s town burned three days after it fell, and {realm}'s levy came home with carts."},
         {"do": "song", "text": "We filled their ditch, we took their wall, / and what came after, don't ask at all."}
       ]
     },
@@ -354,6 +360,8 @@
       "title": "The Gate in the Night",
       "text": "Someone opened a gate, or the gate just gave. {enemy} is in {home} by morning. You live, which in the end is the only thing a soldier's sure of.",
       "later": "A year on, {enemy}'s colours hang at the realm hall and the market pays a tax it never voted. The granary door still has {sergeant}'s notches in it. Children count them for a game.",
+      "after": {"at": "fountain", "who": "sergeant", "title": "The Water Carrier",
+        "body": "A soldier in {enemy}'s colours is drinking at the fountain. {sergeant} waits a turn behind him with a bucket, like anybody. \"They asked what I did, and I said I carry water. So now I carry water.\" The bucket fills. \"That one's homesick. His gran keeps geese. I'd like very much to hate him, and he will keep holding the handle for me.\""},
       "effects": [
         {"do": "mark", "key": "war.home", "value": "fallen"},
         {"do": "mood", "by": -12},
@@ -366,12 +374,14 @@
       "title": "Sold",
       "text": "What you sold is used exactly as you sold it. Your side bleeds for it. The coin is real, and so is the way people stop talking when you come into a room.",
       "later": "A year on, there is a price on your head in {realm} and a quiet room for you in {enemy}, neither of them home. The Flagon has a song about you. It does not use your name, and everybody knows it.",
+      "after": {"at": "bridge", "who": "foe", "title": "What You Were Worth",
+        "body": "{foe} has come to the bridge alone, in a plain cloak. \"I thought one of us should say it to you. It worked. Nine of mine are alive who wouldn't have been.\" No hand is held out. \"My people asked, would I have you in my company? I said I'd sooner have a hole in my boot.\" A glance back at the far bank. \"I used what you sold me. I'd use it again. I just can't seem to like either of us for it.\""},
       "effects": [
         {"do": "mark", "key": "war.turncoat", "value": true},
         {"do": "deed", "kind": "BETRAY", "on": "captain"},
         {"do": "bounty", "by": 120, "crime": "Treason"},
         {"do": "mood", "by": -6},
-        {"do": "rumour", "text": "Somebody in the {realm} levy sold the hour of the attack. They say it was one of the file leaders."},
+        {"do": "rumour", "text": "Somebody in {realm}'s levy sold the hour of the attack. They say it was one of the file leaders."},
         {"do": "song", "text": "Who sold the hour, who sold the gate? / Ask the one who came home late."}
       ]
     },
@@ -379,6 +389,8 @@
       "title": "Gone",
       "text": "You are free, which mostly means alone. The war goes on without you, and your name goes on the wanted post.",
       "later": "A year on, the levy that came home does not drink with you. {recruit} might, if {recruit} lived. The wanted post still has your name, faded to a guess.",
+      "after": {"at": "deepwood", "who": "recruit", "title": "Spelled Wrong",
+        "body": "{recruit} finds you, which means anybody could. \"Don't run. I'm not here.\" Half a loaf, in an army sock. \"They nailed your name up. Spelled wrong. I didn't say anything.\" A look back down the trail. \"When they called the roll, the captain waited after yours. The way you do when somebody's only late.\" The sock is pushed at you. \"I'd have come, if you'd asked. I've been trying to work out if I'm angry that you didn't.\""},
       "effects": [
         {"do": "mark", "key": "war.deserter", "value": true},
         {"do": "bounty", "by": 40, "crime": "Desertion"},
@@ -390,6 +402,8 @@
       "title": "The Long War",
       "text": "No peace. The levy is called again, and again. The war becomes the weather.",
       "later": "A year on, {home} has fewer young men and women than it should, and the prices have stopped coming down. The south road is a road nobody takes alone. The envoy's pen is still in a drawer at the hall.",
+      "after": {"at": "yard", "who": "sergeant", "title": "The Next Lot",
+        "body": "There is a new line of recruits in the yard, and {sergeant} is teaching them to stand. \"Left. Your other left.\" Aside, to you: \"See that one? I had the father in my last lot. Same ears.\" The line sways. \"I used to learn the names on the first day. Now I give it a week. It saves on names.\" A bark, and the whole line jumps. \"Lovely. Again.\""},
       "effects": [
         {"do": "mark", "key": "war.peace", "value": "wrecked"},
         {"do": "mood", "by": -6},
@@ -402,6 +416,8 @@
       "title": "A Peace Made Elsewhere",
       "text": "Word comes by rider: {realm} and {enemy} have made peace, somewhere far from you, by people who never saw the south road. The levy goes home. Nobody asks what you thought.",
       "later": "A year on, the peace holds, more or less. Old soldiers in the Flagon tell the war as if they ended it. You were there; you know who ended it. Some clerk, with a pen.",
+      "after": {"at": "flagon", "who": "sergeant", "title": "To Lunch",
+        "body": "{sergeant} has the proclamation of peace, and is using it to level the table. \"Signed at an inn, halfway between. Took them an afternoon, it says here. There was a lunch.\" The table still rocks. \"I wanted you to hear it from somebody who'd stood on that road.\" A cup is raised, at nobody much. \"To lunch.\""},
       "effects": [
         {"do": "mark", "key": "war.peace", "value": "theirs"},
         {"do": "mood", "by": 4},

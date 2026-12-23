@@ -24,6 +24,16 @@ X shift, stables at the anvil 2.6 m); Bram by the timber post (11); notice board
 house wanted on the faction hall's cottage (19); the well's drink and drop prompts (29); healer and wise-woman 3.5 m
 apart (30); boat post and ferry landing (37); two justice spots ~12 m apart (31, 32).
 
+**New on the batch of 23 December, to photograph first** (none seen on a graphics card):
+- **The square at 15:00**, day 1: 29 sun shadows are lit there; count the frame time with them on.
+- **The skill sheet (K)**: six attributes, twenty skills, perk pairs, at 1080p and with text at its largest.
+- **The Flagon's step**: words "Enter the Sunken Flagon" on it, "Rest at the tavern" one pace back.
+- **The war**: the declaration's card at the map table, the host mustering, the march at 08:00, the battle, the terms.
+- **The defeat's fade** in the open and in a dungeon: the card "Darkness" in and out, no black frame left behind.
+- **Travellers on the roads** on their own legs; prop solids beside the road (nobody walks through a cart).
+- **The country's towns** (`REALM_REGION=1`): what each is known for, a keeper in every house of a trade, the road post that leads on.
+- **The road post and the waystone** while the country is off: they say why no trip is offered.
+
 ---
 
 ## 1. The Sunken Flagon: forecourt, hatch, yard and back alley
