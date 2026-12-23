@@ -1,10 +1,12 @@
-# Gauge: breadth, counted again on 022f03905
+# Gauge: breadth, counted again on 818bd4e47
 
-Measured 23 December 2026 on `claude/one` 022f03905 by `python3 tools/gauges/breadth.py --quick`: six presets, seed 1, country off, one Godot at a time, about eleven minutes. How to read it, the ten seeds and the country switched on: `breadth.md` (533491564, not measured again).
+Measured 23 December 2026 on `claude/one` 818bd4e47 by `python3 tools/gauges/breadth.py --quick`: six presets, seed 1, country off, one Godot at a time, about ten minutes. How to read it, the ten seeds and the country switched on: `breadth.md` (533491564, not measured again).
 
-**Against 533491564 nothing went down.** The table knows 26 bosses now (23 before); still none is in reach. Board, events, foes and trades in reach are the same; the mean difference between two presets is 20 percent, as before.
+**Against 533491564 and 022f03905 nothing went down, and nothing in reach went up.** The great gains of this tree (war, quarrels, families, all played by QA) are ways to act, and this table counts kinds of things.
 
-**The gauge had a fault, found by this run:** its first count said no dungeon at all could be reached. It looked for the Barrow at the green in the village, and the way down is the archway on the hill since fc69e230c. It asks the world for the place now. A count from before that repair, on a tree that holds fc69e230c, is wrong.
+**Two faults of the gauge itself, found and mended on the way:**
+- It looked for the Barrow at the green in the village; the way down is the archway on the hill since fc69e230c. It said that no dungeon at all was in reach.
+- It committed each crime once. Since X's repair every deed has its own throw for being seen, so a crime could be missed by chance (desecration, in two presets). It tries six times now.
 
 Breadth: 6 presets at seed 1, old_empire at seeds 1-1, 30 days each.
 
@@ -30,7 +32,7 @@ Each cell: present in the world / in reach as shipped (country off).
 | rank verbs | 8 | 8 / 8 | 8 / 8 | 8 / 8 | 8 / 8 | 8 / 8 | 8 / 8 |
 | offices held by others | 7 | 5 / 3 | 5 / 5 | 5 / 5 | 5 / 3 | 5 / 5 | 5 / 5 |
 | crimes | 14 | 14 / 5 | 14 / 5 | 14 / 5 | 14 / 5 | 14 / 5 | 14 / 5 |
-| shops and trades | 37 | 7 / 7 | 7 / 7 | 7 / 7 | 7 / 7 | 7 / 7 | 7 / 7 |
+| shops and trades | 49 | 7 / 7 | 7 / 7 | 7 / 7 | 7 / 7 | 7 / 7 | 7 / 7 |
 | crafts | 3 | 3 / 3 | 3 / 3 | 3 / 3 | 3 / 3 | 3 / 3 | 3 / 3 |
 | land work | 6 | 6 / 6 | 6 / 6 | 6 / 6 | 6 / 6 | 6 / 6 | 6 / 6 |
 | written spells | 68 | 6 / 6 | 6 / 6 | 6 / 6 | 6 / 6 | 6 / 6 | 6 / 6 |
@@ -58,7 +60,7 @@ Each cell: present in the world / in reach as shipped (country off).
 | rank verbs | - | - | - |
 | offices held by others | 2: official, soldier | - | - |
 | crimes | - | 9: Bribe, Desecrate, Kill, LockPicked, Pickpocket, Plant, Poach, Poison, Threaten | - |
-| shops and trades | 30: academy, alchemist, apothecary, arena, armourer, bank, barracks, bathhouse, bowyer, brewery, cookshop, courthouse, gaming_house, gaol, gatehouse, guildhall, hospital, library, market_hall, money_changer, noble_house, pawnbroker, shipyard, slum_lodging, tailor, tavern, theatre, town_hall, warehouse, wharf | - | - |
+| shops and trades | 42: academy, alchemist, apothecary, arena, armourer, bank, barracks, bathhouse, bowyer, brewery, charcoal_burner, churchyard, cookshop, cooper, courthouse, gaming_house, gaol, gatehouse, glassblower, goldsmith, guildhall, hospital, library, lighthouse, market_hall, mill, money_changer, noble_house, pawnbroker, potter, quarry, saltworks, sawmill, shipyard, slum_lodging, tailor, tannery, tavern, theatre, town_hall ... | - | - |
 | crafts | - | - | - |
 | land work | - | - | - |
 | written spells | 62: arc_spray, bless_water, blight_breath, brine_lash, call_spring, chain_lightning, charm, clear_air, consecrate, crackle_skin, desecrate, dread, drench, ember_wisp, fire_rune, fireball, flame_gout, flood_rune, forge_breath, frost_mote, frost_seal, frost_touch, gravel_spray, ground_crawler, gust, hearth_aura, heat_metal, holy_sigil, hush, ice_dart, ice_wall, lava_crust, procession, profane_fire_bolt, purge, rain_mantle, raise_remains, rime_path, rot_bolt, rot_moat ... | - | - |
@@ -93,9 +95,9 @@ Each cell: present in the world / in reach as shipped (country off).
 | debt forgiven, in 30 days (in his town) | 0 (0) | 0 (0) | 0 (0) | 0 (0) | 0 (0) | 2 (0) |
 | famine, in 30 days (in his town) | 1 (0) | 0 (0) | 0 (0) | 0 (0) | 0 (0) | 0 (0) |
 | settlement captured, in 30 days (in his town) | 0 (0) | 0 (0) | 0 (0) | 0 (0) | 1 (0) | 0 (0) |
-| married, in 30 days (in his town) | 0 (0) | 0 (0) | 0 (0) | 0 (0) | 0 (0) | 1 (0) |
-| feud escalated, in 30 days (in his town) | 0 (0) | 0 (0) | 0 (0) | 0 (0) | 0 (0) | 1 (0) |
 | debt collected, in 30 days (in his town) | 0 (0) | 0 (0) | 0 (0) | 0 (0) | 0 (0) | 1 (0) |
+| feud escalated, in 30 days (in his town) | 0 (0) | 0 (0) | 0 (0) | 0 (0) | 0 (0) | 1 (0) |
+| married, in 30 days (in his town) | 0 (0) | 0 (0) | 0 (0) | 0 (0) | 0 (0) | 1 (0) |
 | told to him in 30 days | CaravanArrived 24, TaxCollector 10, CaravanRoad 3, Refugees 3, SpellDiscovered 2, Toll 1 | CaravanArrived 29, TaxCollector 10, CaravanRoad 5 | CaravanArrived 47, TaxCollector 10, CaravanRoad 5 | CaravanArrived 28, CaravanRoad 2 | CaravanArrived 11, TaxCollector 10, Refugees 6, SpellDiscovered 5, CaravanRoad 3, Toll 1 | CaravanArrived 34, TaxCollector 10, Refugees 3, SpellDiscovered 2, CaravanRoad 1, Toll 1 |
 
 ## 4. Quests

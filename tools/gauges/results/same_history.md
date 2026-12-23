@@ -1,4 +1,4 @@
-Measured on `claude/one` 022f03905, 23 December 2026, by `python3 tools/gauges/same_history.py --valley`: as on ad69750d3. Two differences, both from the frame rate: which idle lines were spoken, and, when he walks, his place and the climbing he is credited with.
+Measured on `claude/one` 818bd4e47, 23 December 2026, by `python3 tools/gauges/same_history.py --valley`: as on 022f03905 and ad69750d3. Two differences, both from the frame rate: which idle lines were spoken, and, when he walks, his place and the climbing he is credited with.
 
 The history: 360 days, two people acting in it. 'same' = every day, every part.
 

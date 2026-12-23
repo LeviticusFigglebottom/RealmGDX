@@ -735,12 +735,16 @@ func _crimes() -> void:
 	for k: StringName in Judge.CRIMES:
 		var victim := int((obs[0] as Dictionary)["id"])
 		var at: Vector3 = (obs[0] as Dictionary)["pos"]
-		var b0 := law.bounty(SLOT)
-		var rec := dl.record(SLOT, k, {"victim": victim, "pos": at + Vector3(1, 0, 1), "observers": obs, "place_key": "market"})
-		if bool(rec.get("identified", false)) and not (rec.get("witnesses", []) as Array).is_empty() and law.bounty(SLOT) > b0:
-			_add(present, "crimes", String(k))
-			fines[String(k)] = law.bounty(SLOT) - b0
-		law.answer_all(SLOT)
+		for _try in 6:                       # who sees it is a throw for each deed: once unseen is not never noticed
+			var b0 := law.bounty(SLOT)
+			var rec := dl.record(SLOT, k, {"victim": victim, "pos": at + Vector3(1, 0, 1), "observers": obs, "place_key": "market"})
+			var noticed: bool = bool(rec.get("identified", false)) and not (rec.get("witnesses", []) as Array).is_empty() and law.bounty(SLOT) > b0
+			if noticed:
+				_add(present, "crimes", String(k))
+				fines[String(k)] = law.bounty(SLOT) - b0
+			law.answer_all(SLOT)
+			if noticed:
+				break
 	info["fines"] = fines
 	if not dl.steal_from_stall(SLOT, _keeper_pos(obs, dl), obs).has("error"):
 		_act_of("Theft", "a market stall")
