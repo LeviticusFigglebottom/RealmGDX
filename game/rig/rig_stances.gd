@@ -74,6 +74,9 @@ const _R_SWORD_LOW := {fist = Vector3(-7.6, 2.0, 3.2), fwd = Vector3(-0.05, -0.2
 ## right shoulder; the board forward on the left, its face square to the foe (the body is bladed 32 degrees).
 const _R_SWORD_HIP := {fist = Vector3(-7.40, 2.40, 1.20), fwd = Vector3(-0.42, 0.78, 0.46), up = Vector3(-0.14, 0.45, -0.88), pole = Vector3(-0.60, -0.20, -0.80)}
 const _L_SHIELD_FORE := {wrist = Vector3(3.6, 4.6, 5.0), out = Vector3(0.5, 0.0, 0.87), pole = Vector3(1.0, -0.6, 0.2), shoulder = Vector3(0.0, -0.3, 1.3)}
+## The same in a blow: the board lies closer on the forearm since 23 December (VoxelRig.SHIELD_MOUNT), so the arm holds it as
+## much further from him; in the cut from the right it gives the blade way to the left instead, by 9 cm (test_weapon_fit "cross").
+const _L_SHIELD_CUT := {wrist = Vector3(4.17, 4.60, 6.00), out = Vector3(0.5, 0.0, 0.87), pole = Vector3(1.0, -0.6, 0.2), shoulder = Vector3(0.0, -0.3, 1.3)}
 ## Footing (VoxelRig.plant_feet; voxels: x added outward on each side, y the split, left foot forward; z the back foot
 ## turned out, degrees): about one and a half shoulders wide, the front foot to the foe; a greatsword wider still.
 const _FEET_1H := Vector3(1.6, 5.0, 40.0)
@@ -695,19 +698,19 @@ const CLASS_ATTACKS := {
 	# turns: the cut ends where it ended, low to the left before the board.
 	&"shield_right_wind": {hips = Vector3(0, -30, 0), torso = Vector3(4, -24, 0), head = Vector3(0, 46, 0), hips_offset = Vector3(0, -0.2, -0.6), feet = Vector3(0, -1.0, 0),
 		r = {fist = Vector3(-10.6, 6.8, 0.4), fwd = Vector3(-0.45, 0.80, -0.40), up = Vector3(0.39, -0.23, -0.89), pole = Vector3(-0.60, -0.20, -0.80)},
-		l = {wrist = Vector3(5.97, 4.60, 4.08), out = Vector3(0.74, 0.0, 0.67), pole = Vector3(1.0, -0.6, 0.2), shoulder = Vector3(0.0, -0.3, 1.3)}},
+		l = {wrist = Vector3(6.82, 4.60, 4.85), out = Vector3(0.74, 0.0, 0.67), pole = Vector3(1.0, -0.6, 0.2), shoulder = Vector3(0.0, -0.3, 1.3)}},
 	&"shield_right_mid": {hips = Vector3(0, -4, 0), torso = Vector3(6, 4.5, 0), head = Vector3(-6, -2, 0), hips_offset = Vector3(0, -0.15, 0.7), feet = Vector3(0.2, 2.6, 0),
 		r = {fist = Vector3(-2.0, 5.0, 5.8), fwd = Vector3(0.2, 0.0, 0.98), up = Vector3(-0.9, 0.39, 0.18)},
-		l = {wrist = Vector3(4.03, 4.79, 4.98), out = Vector3(0.49, 0.00, 0.87), pole = Vector3(1.96, -0.76, 0.11), shoulder = Vector3(0.00, -0.30, 1.30)}},
+		l = {wrist = Vector3(5.25, 4.79, 4.29), out = Vector3(0.49, 0.00, 0.87), pole = Vector3(1.96, -0.76, 0.11), shoulder = Vector3(0.00, -0.30, 1.30)}},
 	&"shield_right_end": {hips = Vector3(0, 4, 0), torso = Vector3(4, 10, 0), head = Vector3(0, -16, 0), hips_offset = Vector3(0, -0.2, 0.9), feet = Vector3(0.3, 3.4, 0),
 		r = {fist = Vector3(-1.30, 0.99, 9.65), fwd = Vector3(0.95, -0.32, 0.02), up = Vector3(0.10, 0.24, -0.97), pole = Vector3(-0.48, -1.44, -0.05)},
-		l = {wrist = Vector3(0.84, 6.13, 3.40), out = Vector3(0.31, 0.00, 0.95), pole = Vector3(0.31, 0.92, -1.08), shoulder = Vector3(0.00, -0.30, 1.30)}},
+		l = {wrist = Vector3(2.30, 6.13, 3.35), out = Vector3(0.31, 0.00, 0.95), pole = Vector3(0.31, 0.92, -1.08), shoulder = Vector3(0.00, -0.30, 1.30)}},
 	# The way home (a `_back` key, RigAnimator._sample_targets): the blade is drawn back low on the right of the board,
 	# point still forward, before it rises to the hip guard (straight from the end to the guard it swept up through
 	# the board, test_weapon_fit "cross").
 	&"shield_right_back": {hips = Vector3(0, -12, 0), torso = Vector3(2, -4, 0), head = Vector3(0, 14, 0), hips_offset = Vector3(0, -0.3, 0.3), feet = Vector3(0.2, 2.0, 0),
 		r = {fist = Vector3(-4.50, 1.82, 5.72), fwd = Vector3(0.48, -0.32, 0.82), up = Vector3(0.62, 0.78, -0.06), pole = Vector3(-1.30, 0.72, 0.17)},
-		l = _L_SHIELD_FORE},
+		l = {wrist = Vector3(4.95, 4.60, 5.55), out = Vector3(0.5, 0.0, 0.87), pole = Vector3(1.0, -0.6, 0.2), shoulder = Vector3(0.0, -0.3, 1.3)}},
 	# Sword and shield, the backhand (round nine). A backhand cannot be wound up across a board held before the chest: the
 	# forearm would pass through it. The board gives way down and to the left, by the hip, face still forward (about 40 cm
 	# from its guard place: the one blow where it leaves the 25 cm), the fist comes to the left breast with the blade back
@@ -715,13 +718,13 @@ const CLASS_ATTACKS := {
 	# back to the right, the board in its guard place again.
 	&"shield_left_wind": {hips = Vector3(0, 6, 0), torso = Vector3(4, 18, 0), head = Vector3(0, -20, 0), hips_offset = Vector3(0, -0.2, -0.5), feet = Vector3(0, -1.0, 0),
 		r = {fist = Vector3(1.20, 4.60, 5.60), fwd = Vector3(0.55, 0.62, -0.56), up = Vector3(-0.73, 0.03, -0.68), pole = Vector3(-1.00, -0.50, 0.00)},
-		l = {wrist = Vector3(5.0, 2.8, 4.0), out = Vector3(0.75, 0.0, 0.66), pole = Vector3(1.0, -0.4, -0.3)}},
+		l = {wrist = Vector3(5.86, 2.80, 4.76), out = Vector3(0.75, 0.0, 0.66), pole = Vector3(1.0, -0.4, -0.3)}},
 	&"shield_left_mid": {hips = Vector3(0, 0, 0), torso = Vector3(10, 2, 0), head = Vector3(-8, 0, 0), hips_offset = Vector3(0, -0.15, 0.7), feet = Vector3(0.2, 2.6, 0),
 		r = {fist = Vector3(-4.65, 5.27, 6.05), fwd = Vector3(-0.01, -0.03, 1.00), up = Vector3(0.99, 0.13, 0.02), pole = Vector3(-1.20, -1.18, -0.10)},
-		l = {wrist = Vector3(4.6, 3.8, 3.6), out = Vector3(0.6, 0.0, 0.8), pole = Vector3(1.0, -0.6, 0.2)}},
+		l = {wrist = Vector3(5.29, 3.80, 4.52), out = Vector3(0.6, 0.0, 0.8), pole = Vector3(1.0, -0.6, 0.2)}},
 	&"shield_left_end": {hips = Vector3(0, -10, 0), torso = Vector3(0, -24, 0), head = Vector3(0, 28, 0), hips_offset = Vector3(0, -0.2, 0.9), feet = Vector3(0.3, 3.4, 0),
 		r = {fist = Vector3(-8.33, 4.65, 2.95), fwd = Vector3(-0.77, -0.13, 0.62), up = Vector3(-0.62, -0.06, -0.78), pole = Vector3(-0.63, -0.09, -0.95)},
-		l = _L_SHIELD_FORE},
+		l = _L_SHIELD_CUT},
 	# Greatsword, the diagonal from the right: hauled up over the right shoulder from the low guard, brought down
 	# through the chest-high line to the left, and on into the ground by the left foot.
 	&"great_right_wind": {hips = Vector3(-1.72, -34.63, 0.00), torso = Vector3(-9.46, -30.77, 0.00), head = Vector3(4, 54, 0), hips_offset = Vector3(0, -0.36, -0.5), feet = Vector3(0, -1.0, 0),
