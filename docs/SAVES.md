@@ -351,6 +351,9 @@ folders) to a chunk.
 | `game/core/client_prefs_store.gd::to_dict` | `PLYR` | slot | mirrors player-scope prefs into `PLYR` slot section |
 | `game/core/client_prefs_store.gd::from_dict` | `PLYR` | slot | restores mirrored player-scope prefs from `PLYR` slot section |
 | `game/core/balance_telemetry.gd` | `none:debug-log` | - | opt-in local balance telemetry JSONL sidecar (G-40; never enters save) |
+| `game/scenes/valley/valley_play_log.gd` | `none:debug-log` | - | feeds the opt-in play log (`play_<date>_<time>.telemetry.jsonl` beside the journey's saves, only with `records.play_log` on; never enters a save) |
+| `game/scenes/valley/valley_awareness.gd` | `none:derived` | - | what the HUD's awareness eye shows now, read from the witnesses' and the foes' own rules |
+| `game/ui/journey_rules.gd` | `none:derived` | - | the Chronicle book's rules chapter, read from the session's `config_overrides` (saved with the journey) and the schema |
 | `game/core/input_binder.gd` | `none:client-prefs` | - | per-slot `bindings_<slot>.cfg` keybind overrides outside world saves |
 | `game/ui/screens/onboarding_overlay.gd` | `none:client-prefs` | - | per-slot `onboarding_<slot>.cfg` arrival guidance state outside world saves |
 | `game/ui/models/civic_cards_model.gd` | `none:derived` | - | Track 3b headless panel model: `snapshot` is a read-only view of the live sims for a panel and its tests, never saved |

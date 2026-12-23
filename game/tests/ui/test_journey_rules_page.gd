@@ -146,10 +146,21 @@ func _run() -> void:
 		"every rule offered is there once", "%d of %d" % [seen.size(), offered])
 
 	var launcher: Node = j.launcher
+	for down: bool in [true, false]:           # F5: the quicksave
+		var k := InputEventKey.new()
+		k.keycode = KEY_F5
+		k.physical_keycode = KEY_F5
+		k.pressed = down
+		root.push_input(k)
+		await _frames(3)
+	await create_timer(1.0).timeout
 	launcher.call("return_to_menu")
 	await create_timer(1.5).timeout
 	var plaque := (launcher.get("menu_node") as Node).find_child("ContinueButton", true, false) as Button
-	_ok("JR3", plaque != null and plaque.visible and not plaque.disabled, "saved on leaving: Continue is offered")
+	_ok("JR3", plaque != null and plaque.visible and not plaque.disabled, "saved with F5, back at the title: Continue is offered")
+	if plaque == null or plaque.disabled:
+		quit(_f)
+		return
 	plaque.pressed.emit()
 	for _i in 6000:
 		await process_frame
