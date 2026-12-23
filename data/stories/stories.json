@@ -124,14 +124,14 @@
     "yard": {
       "name": "the training yard",
       "at": [
-        30.0,
-        19.0
+        40.5,
+        21.5
       ],
       "face": [
         34.0,
         16.0
       ],
-      "_src": "valley_war_band.gd YARD_FALLBACK (34,16); Bram (28,11), sellsword captain (25,23.5), muster (35.5,23.6) all over 6 m"
+      "_src": "east side of valley_war_band.gd YARD_FALLBACK (34,16). Was (30,19): the smith's armory rack stands there (valley_combat_encounters.gd _armory_rack_pos about (30.5,18.6)) and its prompt won E (PLAY.md G3). Muster (35.5,23.6) 5.6 m, Ser Aldric's duelist (35.5,16) 7.4 m, drill master about (42.6,17.4) 4.6 m"
     },
     "highroad": {
       "name": "the east highroad",

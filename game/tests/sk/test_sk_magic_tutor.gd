@@ -117,6 +117,7 @@ func _person() -> void:
 		said[at[0]] = {"row": _row("learn:schools:cold"), "price": int(c.check(slot, "schools", "cold", "tutor", ValleyMagicLife.terms_of(v, who))["price_cp"]),
 			"body": String(_spec().get("body", ""))}
 		_ml().close_card()
+	_regard(int(who["id"]), 0)
 	c.note_rot(slot)
 	var rot := String(ValleyMagicLife.terms_of(v, who)["refuses"])
 	c._st(slot)["rot_day"] = -1
@@ -368,6 +369,7 @@ func _boards() -> ExchangeWindow:
 		await LJ.walk_to(self, v, dp.stall_front_at(i, v.player_actor.global_position.y), 0.3)
 		await J.press(self, &"interact")
 		await J.frames(self, 5)
+		print("stall %d: minute %d, '%s', cards %s" % [i, ValleyLawLife.of(v).minute_of_day(v), v.interact_prompt(), LJ.card_ids(v)])
 		if LJ.card_ids(v).has("wares"):
 			LJ.press_card(v, "wares")
 			await J.frames(self, 5)
@@ -516,4 +518,6 @@ func _meet(anchor: String, line: String) -> bool:
 			await J.press(self, &"interact")
 			await J.frames(self, 3)
 			return not _spec().is_empty()
+		print("no key to %s at %s: he stands at %s, minute %d, target %s, '%s', near %s" % [line, anchor, v.player_actor.global_position, ValleyLawLife.of(v).minute_of_day(v),
+			v.interact_target(), v.interact_prompt(), v.interact_candidates().map(func(x: Dictionary) -> String: return "%s %.1f" % [x.get("id", ""), (x["pos"] as Vector3).distance_to(v.player_actor.global_position)])])
 	return false
