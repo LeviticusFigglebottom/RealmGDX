@@ -3021,6 +3021,11 @@
    "collections": []
   },
   {
+   "id": "themes.dungeons.hollowbone",
+   "match": "themes/*/dungeons/hollowbone.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.boss_text",
    "match": "themes/*/dungeons/boss_text.json",
    "collections": []
