@@ -14,7 +14,7 @@ const VISITOR_SUB := "towns/visitors/%s.json"
 
 ## The effect keys an act, a purchase or a crisis may name (TownModel resolves them; TownLife applies them).
 const EFFECT_KEYS: Array[String] = ["coin", "good", "eat", "drink", "sleep", "cure", "buff", "friend", "fame", "standing",  # theme-lint: ok (effect schema keys of the town data, not words)
-	"law", "rumour", "toast", "steal", "till_take", "debt", "tire", "keep", "heal", "handler"]
+	"law", "rumour", "toast", "steal", "till_take", "debt", "tire", "keep", "heal", "bless", "handler"]
 const ACT_ROLES: Array[String] = ["acts", "thief", "lord", "friend"]
 
 static var _cache: Dictionary = {}
