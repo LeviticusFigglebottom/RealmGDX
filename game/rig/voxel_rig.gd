@@ -42,6 +42,7 @@ extends Node3D
 ## simulation reads any of it.
 
 const S := 1.0 / 16.0
+const SOCKET := 1.0 * S                      # the most a shoulder leaves its socket, in any pose (6 cm)
 ## Fist centre below the wrist joint, in voxels (fist rows are the 3 under the wrist): where a grip sits.
 const GRIP_REACH := 10.9         # voxels a shoulder can put a fist from its rest joint (arm 9.5 + roll 1.4)
 const PLANT_FULL := 2.5          # gear_ik.z at which a staff is wholly planted (RigStances._STAFF_PLANTED)
@@ -877,9 +878,9 @@ func _pose_script(pose: Dictionary, far: bool) -> void:
 		ho.z = maxf(step_room, 0.0)
 	(bones[&"hips"] as Node3D).position = (rest[&"hips"] as Vector3) + ho
 	if pose.has(&"shoulder_r") and not far:
-		(bones[&"upper_arm_r"] as Node3D).position = (rest[&"upper_arm_r"] as Vector3) + (pose[&"shoulder_r"] as Vector3)
+		(bones[&"upper_arm_r"] as Node3D).position = (rest[&"upper_arm_r"] as Vector3) + (pose[&"shoulder_r"] as Vector3).limit_length(SOCKET)
 	if pose.has(&"shoulder_l") and not far:
-		(bones[&"upper_arm_l"] as Node3D).position = (rest[&"upper_arm_l"] as Vector3) + (pose[&"shoulder_l"] as Vector3)
+		(bones[&"upper_arm_l"] as Node3D).position = (rest[&"upper_arm_l"] as Vector3) + (pose[&"shoulder_l"] as Vector3).limit_length(SOCKET)
 	var rr: Vector3 = pose.get(&"root_rot", Vector3.ZERO)
 	var pivot: Vector3 = pose.get(&"root_pivot", Vector3.ZERO)
 	var bas := Basis.from_euler(rr)
@@ -1554,7 +1555,7 @@ func eye_global() -> Vector3:
 ## `protract` metres toward the target first, the way a shoulder rolls forward on a two-handed grip.
 ## When the pose just set carried &"gear_ik" the hands already hold what the stance says they hold (or are
 ## deliberately free, like a caster's left hand): a reach asked from outside is then ignored.
-func reach(side: StringName, target: Vector3, pole: Vector3, fist := 2.0 * S, protract := 3.0 * S) -> void:
+func reach(side: StringName, target: Vector3, pole: Vector3, fist := 2.0 * S, protract := SOCKET) -> void:
 	if _hands_posed and not _in_gear_ik:
 		return
 	var up: Node3D = bones[StringName("upper_arm" + side)]
