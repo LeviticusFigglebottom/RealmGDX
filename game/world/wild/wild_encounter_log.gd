@@ -14,6 +14,7 @@ extends RefCounted
 ##   walked_m metres walked outside Belorgard's streets since the journey began; last_m: at the last encounter
 ##   last_min game minute of the last encounter; checks: the director's check counter (its RNG key)
 ##   seq      the next encounter id
+##   bounty_to the id of the last road fight the watch has paid for (bounty_due / bounty_settle)
 ##   live     (the save only) the encounter standing before the player, when one waits or is being fought: pack_live.
 ##            WildEncounters owns it while the valley runs (hold_live: its own Dictionary, read when the save is made)
 ##            and takes up what a load brings on its first tick after it (has_loaded / take_loaded). One already
@@ -50,7 +51,7 @@ static func of(session: Object) -> WildEncounterLog:
 
 
 static func blank() -> Dictionary:
-	return {"log": [], "memory": [], "walked_m": 0.0, "last_m": 0.0, "last_min": -1.0, "checks": 0, "seq": 1, "play_s": 0.0, "recent": {}}
+	return {"log": [], "memory": [], "walked_m": 0.0, "last_m": 0.0, "last_min": -1.0, "checks": 0, "seq": 1, "play_s": 0.0, "recent": {}, "bounty_to": 0}
 
 
 func slot(s: int) -> Dictionary:
@@ -123,6 +124,27 @@ func traces(s: int, window: int) -> Dictionary:
 
 func entries(s: int) -> Array:
 	return (slot(s)["log"] as Array).duplicate(true)
+
+
+## The road fights the watch pays a bounty for: won, and against what makes a road unsafe. The log's `trace` says how a
+## meeting ended ("fought" only when the last of them fell: a lost fight is "beaten", one run from is "fled"); a fight
+## with the watch itself or a duel is nobody's bounty.
+const BOUNTY_KINDS: Array[String] = ["highwaymen", "looters", "cultists", "beast_on_kill", "ghost"]
+const BOUNTY_TRACES: Array[String] = ["fought", "killed_beast", "banished"]
+
+
+## The slot's won road fights the watch has not paid for yet, oldest first.
+func bounty_due(s: int) -> Array:
+	var from := int(slot(s).get("bounty_to", 0))
+	return (slot(s)["log"] as Array).filter(func(e: Variant) -> bool:
+		return e is Dictionary and int((e as Dictionary).get("id", 0)) > from \
+			and String((e as Dictionary).get("kind", "")) in BOUNTY_KINDS and String((e as Dictionary).get("trace", "")) in BOUNTY_TRACES)
+
+
+## The watch has paid for every fight up to now.
+func bounty_settle(s: int) -> void:
+	for e: Variant in slot(s)["log"]:
+		slot(s)["bounty_to"] = maxi(int(slot(s).get("bounty_to", 0)), int((e as Dictionary).get("id", 0)))
 
 
 # ------------------------------------------------------------------ the live encounter in a save
@@ -274,7 +296,7 @@ func to_dict(s: int = -1) -> Dictionary:
 	var st: Dictionary = _slots[s]
 	var out := {"schema_version": SCHEMA_VERSION, "log": (st["log"] as Array).duplicate(true), "memory": (st["memory"] as Array).duplicate(),
 		"walked_mm": roundi(float(st["walked_m"]) * 1000.0), "last_mm": roundi(float(st["last_m"]) * 1000.0),
-		"last_min": roundi(float(st["last_min"])), "checks": int(st["checks"]), "seq": int(st["seq"]),
+		"last_min": roundi(float(st["last_min"])), "checks": int(st["checks"]), "seq": int(st["seq"]), "bounty_to": int(st.get("bounty_to", 0)),
 		"play_ms": roundi(float(st.get("play_s", 0.0)) * 1000.0), "recent_ms": _recent_ms(st.get("recent", {})),
 		"last_play_ms": roundi(float(st.get("last_play_s", 0.0)) * 1000.0)}
 	var live: Dictionary = (_loaded[s] as Dictionary).duplicate(true) if _loaded.has(s) else pack_live(_live.get(s, {}))
@@ -325,6 +347,7 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 	_slots[si] = {"log": lg, "memory": mem, "walked_m": float(dd.get("walked_mm", 0)) / 1000.0,
 		"last_m": float(dd.get("last_mm", 0)) / 1000.0, "last_min": float(dd.get("last_min", -1)),
 		"checks": int(dd.get("checks", 0)), "seq": maxi(1, int(dd.get("seq", 1))),
+		"bounty_to": int(dd.get("bounty_to", 0)),          # absent in older saves: the watch has paid for nothing yet
 		"play_s": float(dd.get("play_ms", 0)) / 1000.0, "recent": recent,
 		"last_play_s": float(dd.get("last_play_ms", 0)) / 1000.0}      # absent in older saves: the stretch counts as run
 	var live: Variant = dd.get("live")                   # absent in older saves and when nobody stands: nobody

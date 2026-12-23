@@ -106,7 +106,10 @@ static func make(led: ItemLedger, cat: SiteLootCatalog, f: Dictionary, site_id: 
 			"maker_name": String(row.get("maker", "")), "origin_settlement": place, "year": maxi(1, led.current_year - int(row.get("made_ago", 0))),
 			"tick": led.current_tick, "holder_id": holder, "looter_name": holder_name, "found_place": place})
 	else:
-		it = GearMaker.make(led.data, base, ctx, {"name": name, "focus": bool(row.get("focus", false))})
+		var opts := {"name": name, "focus": bool(row.get("focus", false))}
+		if String(row.get("tier", "")) != "":
+			opts["tier"] = String(row["tier"])   # a material tier (iron, steel, ...): the find's power, LOOT_TEN.md
+		it = GearMaker.make(led.data, base, ctx, opts)
 		if it == null:
 			return null
 		it.display_name = name
@@ -126,6 +129,10 @@ static func make(led: ItemLedger, cat: SiteLootCatalog, f: Dictionary, site_id: 
 	if cls == "unique":
 		it.promote("unique_find", led.current_tick, led.current_year, holder, holder_name, place)
 	var m := {"cls": cls, "id": id, "site": site_id}
+	if cls == "unique":                  # a relic made for one dungeon works as a tool, feeds, or quiets some dwellers
+		for k: String in ["tool", "feeds", "quiet"]:
+			if row.has(k):
+				m[k] = row[k]
 	match cls:
 		"set":
 			m["set"] = String(row.get("set", ""))

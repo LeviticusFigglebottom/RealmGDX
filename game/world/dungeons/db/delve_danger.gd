@@ -67,12 +67,62 @@ static func reading(plan: Dictionary, profile: Dictionary, players := 1, skill :
 	rsize = rsize.left(1).to_lower() + rsize.substr(1) if rsize != "" else size_line
 	var rumour := DelveSettings.fill(String(T.get("rumour", "")), {site = site_name, size = rsize, danger_plain = _at(T.get("danger_plain", []), band)}) \
 		if site_name != "" else ""
+	var weak := weakness_of(plan) if rumour != "" else ""
+	var weak_line := String((T.get("rumour_weak", {}) as Dictionary).get(weak, ""))
+	if weak_line != "":
+		rumour += " " + weak_line       # the proof bots (BOTS.md): the wrong weapon loses a fair fight, so the town tells
 	return {
 		band = band, ratio = snappedf(ratio, 0.001), threat = snappedf(threat, 0.001), might = snappedf(might, 0.001),
 		size = size, levels = levels, rooms = rooms, bodies = DelveNumbers.bodies_top(DelveNumbers.packs_for(plan, profile, n)),
 		signs = signs, size_line = size_line, danger_line = danger_line, line = line, rumour = rumour,
-		setting = sid, setting_name = DelveSettings.name_of(sid),
+		weakness = weak, setting = sid, setting_name = DelveSettings.name_of(sid),
 	}
+
+
+## The kind of harm the place's dwellers fear most, over its packs, the boss left out (his weakness is his own to be
+## learnt): first among what any weapon does (cut, pierce, crush: weak and resist both count) when one stands WEAK_MIN
+## over the worst of the other two, else another harm (heat, cold, ...) they take WEAK_OTHER times over; "" when none does.
+const WEAK_MIN := 1.4
+const WEAK_OTHER := 1.5
+const ARMS := ["crush", "cut", "pierce"]
+static var _md: MonsterData = null
+
+static func weakness_of(plan: Dictionary) -> String:
+	if _md == null:
+		_md = MonsterData.new()
+		_md.load_all()
+	var sum := {}
+	var n := 0.0
+	for pk: Dictionary in (plan.get("occupants", {}) as Dictionary).get("packs", []):
+		if String(pk.get("role", "")) == "boss":
+			continue
+		var res: Dictionary = _md.resolve_species(String(pk.get("species", "")))
+		if not bool(res.get("ok", false)):
+			continue
+		n += 1.0
+		var m: Dictionary = res.get("matter", {})
+		var took: Dictionary = (m.get("resist", {}) as Dictionary).duplicate()
+		took.merge(m.get("weak", {}) as Dictionary, true)
+		for dt: String in took:
+			sum[dt] = float(sum.get(dt, 0.0)) + float(took[dt]) - 1.0
+	if n <= 0.0:
+		return ""
+	var hi := ""
+	var worst := INF
+	for dt: String in ARMS:
+		var v := 1.0 + float(sum.get(dt, 0.0)) / n
+		worst = minf(worst, v)
+		if hi == "" or v > 1.0 + float(sum.get(hi, 0.0)) / n:
+			hi = dt
+	if (1.0 + float(sum.get(hi, 0.0)) / n) >= WEAK_MIN * maxf(worst, 0.05):
+		return hi
+	var best := ""
+	var ids := sum.keys()
+	ids.sort()
+	for dt: String in ids:
+		if not ARMS.has(dt) and 1.0 + float(sum[dt]) / n >= WEAK_OTHER and (best == "" or float(sum[dt]) > float(sum[best])):
+			best = dt
+	return best
 
 
 static func _at(arr: Variant, i: int) -> String:

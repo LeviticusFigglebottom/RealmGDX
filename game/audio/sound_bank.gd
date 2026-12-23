@@ -1335,6 +1335,11 @@ func emit_bark_caption(slot: int, cue_name: StringName, text: String, speaker: S
 	return emit_caption(slot, cue_name, text, bus, speaker, false)
 
 
+## While true the cues still sound but nobody reads their captions: ValleyActivityStations holds it while its
+## simulators work (they caption in torque and metres a second), and then says the one plain line itself.
+var captions_hushed := false
+
+
 func emit_caption(
 	slot: int,
 	cue_name: StringName,
@@ -1344,7 +1349,7 @@ func emit_caption(
 	is_dialogue: bool = false
 ) -> bool:
 	var clean_text := text.strip_edges()
-	if clean_text == "":
+	if clean_text == "" or captions_hushed:
 		return false
 	var allowed := subtitles_enabled(slot) if is_dialogue else bark_captions_enabled(slot)
 	if not allowed:
