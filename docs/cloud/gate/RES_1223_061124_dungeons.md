@@ -1,8 +1,9 @@
-# Result 1223_061124_dungeons (part, 3 to come, by GT6)
+# Result 1223_061124_dungeons (final, by GT6)
 - branch: claude/prod-hoard-call @ 507462ce; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly unless said
-- **8 pass, 2 red, 3 to come**; SCRIPT ERROR lines: 0; leaks at exit: test_barrow_end, test_barrow_end -- plant=asleep, test_hoard_wakes, test_hoard_wakes -- plant=asleep, test_creature_voices
+- **11 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leaks at exit: test_barrow_end, test_barrow_end -- plant=asleep, test_hoard_wakes, test_hoard_wakes -- plant=asleep, test_creature_voices
 
 The plant asleep of test_barrow_end is caught as wanted (BE9); its plain run and test_hoard_wakes are green; op_lint, lambda_lint and theme_lint are green.
+asleep of test_hoard_wakes is caught too (HW2, HW3, HW4, HW6). **All asked for is green; both reds below are plants.**
 
 | suite | verdict | s | SCRIPT ERROR |
 |---|---|---|---|
@@ -16,6 +17,9 @@ The plant asleep of test_barrow_end is caught as wanted (BE9); its plain run and
 | test_audio_pack_146 | pass | 2 | 0 |
 | test_creature_voices | pass | 54 | 0 |
 | test_audio_bank | pass | 4 | 0 |
+| test_soundscape_integrated | pass | 6 | 0 |
+| test_audio_buses | pass | 24 | 0 |
+| test_world_audio_bridge | pass | 26 | 0 |
 
 **test_barrow_end -- plant=asleep** (rc=1, 98 s)
 ```

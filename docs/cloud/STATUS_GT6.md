@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 06:51 UTC (running: 061124_dungeons test_audio_buses, 061124_dungeons test_world_audio_bridge, 061124_dungeons test_soundscape_integrated; 248 suites waiting)
+Heartbeat: 2026-12-23 06:53 UTC (running: 063423_dungeons test_site_moments -- --only=catacomb, 063423_dungeons test_site_moments -- --only=crypt, 063423_dungeons test_site_moments -- --only=ruin_hideout; 246 suites waiting)
 
 ## Now
 | request | branch | commit | state |
@@ -12,12 +12,12 @@ Heartbeat: 2026-12-23 06:51 UTC (running: 061124_dungeons test_audio_buses, 0611
 | 052001_dungeons | claude/prod-bow-probe | 49da8971 | 0/12 done, 0 red |
 | 053618_one-trial | claude/pc-one-trial | 6578bc11 | 40/40 done, 11 red |
 | 054125_people | claude/people-bearing | 66df3d8f | 1/7 done, 0 red |
-| 053618_one-trial_base | claude/one (feeder claude/cloud-z-one) | ad69750d | 4/4 done, 3 red |
+| 053618_one-trial_base | claude/one (feeder claude/cloud-z-one) | ad69750d | 4/5 done, 3 red |
 | 054554_dungeons | claude/prod-wide-bodies | c9b28ceb | 0/12 done, 0 red |
 | 054644_dungeons | claude/prod-moments | 3565a8fc | 4/4 done, 4 red |
 | 053618_one-trial_s4b | claude/trial-s4b | 427dbe9d | 4/4 done, 0 red |
 | 060123_one-trial2 | claude/pc-one-trial | b6d58511 | 8/8 done, 3 red |
-| 061124_dungeons | claude/prod-hoard-call | 507462ce | 10/13 done, 2 red |
+| 061124_dungeons | claude/prod-hoard-call | 507462ce | 13/13 done, 2 red |
 | 062433_dungeons | claude/prod-moments | 6676012c | 4/4 done, 4 red |
 | 063208_dungeons | claude/prod-looker | c99b5ec2 | 0/6 done, 0 red |
 | 063217_dungeons | claude/prod-looker | c99b5ec2 | 0/1 done, 0 red |
