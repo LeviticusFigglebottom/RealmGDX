@@ -106,7 +106,7 @@ func _run() -> void:
 	await p.close_all()
 	var st: Object = p.v.session.deeds.ensure()
 	var wendel := int(st.person_by_key(&"wendel_marsh"))
-	st.persons[wendel]["ambitions"][0].merge({"template": int(PeopleAmbitions.cfg()["templates"]["far_field"]["n"]), "target": int(st.person_by_key(&"ser_aldric")), "progress": 780, "since": st.tick, "moved": st.tick}, true)
+	st.persons[wendel]["ambitions"][0].merge({"template": int(PeopleAmbitions.cfg()["templates"]["far_field"]["n"]), "target": int(st.person_by_key(&"ser_aldric")), "progress": 780, "since": st.tick, "moved": st.tick, "cause": 0, "sit": 0}, true)
 	var first: int = p.day()
 	var offer := ""
 	for night in 14:
