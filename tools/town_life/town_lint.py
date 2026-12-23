@@ -444,7 +444,7 @@ FACTION_HALL = ROOT / "data" / "progression" / "faction_hall.json"
 SWAY_MAX = 60       # FactionLedger.SWAY_MAX
 
 
-NOT_WORDS = {"local_slot", "motion_kind", "tabled_by", "motion_id"}      # other keys on the same lines
+NOT_WORDS = {"local_slot", "motion_kind", "motion_id", "verdict_passed", "verdict_failed"}      # other keys on the same lines, the hall's own words
 
 
 def hall_words_asked(code: str) -> set[str]:

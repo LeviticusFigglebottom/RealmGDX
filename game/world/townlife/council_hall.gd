@@ -241,7 +241,7 @@ func plan(lv: Node) -> Dictionary:
 			continue
 		var row: Dictionary = free.pop_at(pick)
 		out["c:" + id] = {"place": want, "side": int(SIDE[mind]), "pos": row["pos"], "yaw": row["yaw"], "sit": row["sit"] if mind != "abstain" or i == 0 else &"",
-			"role": looks.get(String((cs[i] as Dictionary).get("role", "")), "noble")}
+			"role": looks.get(String((cs[i] as Dictionary).get("role", "")), looks.get("other", "commoner"))}
 	var hl: Array = cfg().get("hearer_looks", ["commoner"])
 	var n := 0
 	for row: Dictionary in free:

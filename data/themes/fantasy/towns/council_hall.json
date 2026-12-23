@@ -1,7 +1,7 @@
 {
  "format": "realm-council-hall",
  "schema_version": 1,
- "doc": "V91, A52: the chamber a town's council sits in and what is said there (game/world/townlife/council_hall.gd, the room council_room.gd). Rules of the council itself: data/progression/faction_hall.json. `door`: the walked town's door the stairs go down from (the hall's own). It sits the evening before each sitting day, `from_hour` to `to_hour`; the vote is taken by `to_hour`. `open`: when the keeper lets people in on any day. `speech`: a word for or against wins at most `votes` councillors (`votes_member` from rank `member_rank`), the least sure first, and nobody whose mind lies further than `reach` from it (a councillor votes aye from a score of 4, nay from -4). `vote_minutes`: how long it takes to stay for the vote. `hearers`: townspeople who listen. `looks`: how a councillor's role is dressed. `speakers`: what they say, by motion and side.",
+ "doc": "V91, A52: the chamber a town's council sits in and what is said there (game/world/townlife/council_hall.gd, the room council_room.gd). Rules of the council itself: data/progression/faction_hall.json. `door`: the walked town's door the stairs go down from (the hall's own). It sits the evening before each sitting day, `from_hour` to `to_hour`; the vote is taken by `to_hour`. `open`: when the keeper lets people in on any day. `speech`: a word for or against wins at most `votes` councillors (`votes_member` from rank `member_rank`), the least sure first, and nobody whose mind lies further than `reach` from it (a councillor votes aye from a score of 4, nay from -4). `vote_minutes`: how long it takes to stay for the vote. `hearers`: townspeople who listen. `materials`: the room's palette groups (VoxelPalette) and the light's colour. `looks`: how a councillor's role is dressed. `speakers`: what they say, by motion and side.",
  "door": "cottage_ne",
  "from_hour": 17,
  "to_hour": 22,
@@ -10,8 +10,9 @@
  "hearers": 8,
  "keeper_look": "official",
  "speech": {"votes": 1, "votes_member": 2, "member_rank": 2, "reach": 45},
- "looks": {"ruler": "noble", "heir": "noble", "noble": "noble", "official": "official", "priest": "priest", "guard": "guard", "merchant": "merchant", "scholar": "scholar"},
+ "looks": {"ruler": "noble", "heir": "noble", "noble": "noble", "official": "official", "priest": "priest", "guard": "guard", "merchant": "merchant", "scholar": "scholar", "other": "noble"},
  "hearer_looks": ["farmer", "merchant", "commoner", "baker"],
+ "materials": {"floor": "dflag", "board": "dplank", "wall": "dcobble", "post": "dtimber", "metal": "iron", "fitting": "brass", "cloth": "damask", "trim": "gold", "carpet": "rug", "candle": "wax", "records": "book", "joint": "dmortar", "flame": "lamp", "light": "#ffb86b"},
  "words": {
   "way_in": "Go down to the council chamber",
   "way_in_sits": "The council is sitting. Any may hear it, and speak once",

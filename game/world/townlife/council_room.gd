@@ -72,48 +72,48 @@ static func pieces() -> Array:
 	var z0 := roundi(BACK_Z / S)
 	var z1 := roundi(FRONT_Z / S)
 	var h := roundi(HIGH_M / S)
-	out.append([Vector3i(-x - WALL, -4, z0 - WALL), Vector3i(x + WALL, 0, z1 + WALL), &"dflag", true])
-	out.append([Vector3i(-x - WALL, h, z0 - WALL), Vector3i(x + WALL, h + 4, z1 + WALL), &"dplank", true])
+	out.append([Vector3i(-x - WALL, -4, z0 - WALL), Vector3i(x + WALL, 0, z1 + WALL), &"floor", true])
+	out.append([Vector3i(-x - WALL, h, z0 - WALL), Vector3i(x + WALL, h + 4, z1 + WALL), &"board", true])
 	for sd: int in [-1, 1]:
 		var lo := x if sd > 0 else -x - WALL
-		out.append([Vector3i(lo, 0, z0 - WALL), Vector3i(lo + WALL, h, z1 + WALL), &"dcobble", true])
-	out.append([Vector3i(-x, 0, z0 - WALL), Vector3i(x, h, z0), &"dcobble", true])
-	out.append([Vector3i(-x, 0, z1), Vector3i(x, h, z1 + WALL), &"dcobble", true])
+		out.append([Vector3i(lo, 0, z0 - WALL), Vector3i(lo + WALL, h, z1 + WALL), &"wall", true])
+	out.append([Vector3i(-x, 0, z0 - WALL), Vector3i(x, h, z0), &"wall", true])
+	out.append([Vector3i(-x, 0, z1), Vector3i(x, h, z1 + WALL), &"wall", true])
 	# The door at the stair's foot: an oak leaf in a stone frame, set in the front wall.
-	out.append([Vector3i(-12, 0, z1 - 1), Vector3i(12, 38, z1), &"dtimber", false])
-	out.append([Vector3i(-10, 0, z1 - 2), Vector3i(10, 36, z1 - 1), &"dplank", false])
+	out.append([Vector3i(-12, 0, z1 - 1), Vector3i(12, 38, z1), &"post", false])
+	out.append([Vector3i(-10, 0, z1 - 2), Vector3i(10, 36, z1 - 1), &"board", false])
 	for y: int in [8, 26]:
-		out.append([Vector3i(-10, y, z1 - 3), Vector3i(8, y + 2, z1 - 2), &"iron", false])
-	out.append([Vector3i(6, 16, z1 - 4), Vector3i(8, 19, z1 - 2), &"brass", false])
+		out.append([Vector3i(-10, y, z1 - 3), Vector3i(8, y + 2, z1 - 2), &"metal", false])
+	out.append([Vector3i(6, 16, z1 - 4), Vector3i(8, 19, z1 - 2), &"fitting", false])
 	# Beams over the length, posts at the walls: outside the clear floor.
 	for bz: int in [-64, -24, 16, 56, 92]:
-		out.append([Vector3i(-x, h - 7, bz), Vector3i(x, h, bz + 6), &"dtimber", false])
+		out.append([Vector3i(-x, h - 7, bz), Vector3i(x, h, bz + 6), &"post", false])
 		for sd: int in [-1, 1]:
 			var px := x - 6 if sd > 0 else -x
-			out.append([Vector3i(px, 0, bz), Vector3i(px + 6, h - 7, bz + 6), &"dtimber", true])
+			out.append([Vector3i(px, 0, bz), Vector3i(px + 6, h - 7, bz + 6), &"post", true])
 	# The head's step and seat, a cloth behind it.
 	var st := roundi(AssemblyFloor.STEP_M / S)
 	var jz := roundi(-AssemblyFloor.RADIUS / S)
-	out.append([Vector3i(-16, 0, z0), Vector3i(16, st, jz + 9), &"dplank", true])
-	out.append([Vector3i(-7, st, jz - 12), Vector3i(7, st + 7, jz - 3), &"dtimber", true])
-	out.append([Vector3i(-7, st + 7, jz - 14), Vector3i(7, st + 26, jz - 11), &"dtimber", true])
-	out.append([Vector3i(-13, 14, z0), Vector3i(13, h - 8, z0 + 1), &"damask", false])
-	out.append([Vector3i(-9, 24, z0 + 1), Vector3i(9, 26, z0 + 2), &"gold", false])
+	out.append([Vector3i(-16, 0, z0), Vector3i(16, st, jz + 9), &"board", true])
+	out.append([Vector3i(-7, st, jz - 12), Vector3i(7, st + 7, jz - 3), &"post", true])
+	out.append([Vector3i(-7, st + 7, jz - 14), Vector3i(7, st + 26, jz - 11), &"post", true])
+	out.append([Vector3i(-13, 14, z0), Vector3i(13, h - 8, z0 + 1), &"cloth", false])
+	out.append([Vector3i(-9, 24, z0 + 1), Vector3i(9, 26, z0 + 2), &"trim", false])
 	# A carpet from the door to the middle, where the word is taken: flat, stepped on.
-	out.append([Vector3i(-11, 0, -4), Vector3i(11, 1, z1 - 4), &"rug", false])
-	# The keeper's desk by the door and the records behind it; candles; a bench along the other front corner.
-	out.append([Vector3i(-62, 0, 72), Vector3i(-38, 13, 78), &"dtimber", true])
-	out.append([Vector3i(-63, 13, 71), Vector3i(-37, 14, 79), &"dplank", true])
-	out.append([Vector3i(-54, 14, 73), Vector3i(-46, 15, 77), &"wax", false])
-	out.append([Vector3i(-x, 0, z1 - 8), Vector3i(-x + 28, 30, z1), &"dtimber", true])
+	out.append([Vector3i(-11, 0, -4), Vector3i(11, 1, z1 - 4), &"carpet", false])
+	# The keeper's desk by the door and the records behind it; lights; a bench along the other front corner.
+	out.append([Vector3i(-62, 0, 72), Vector3i(-38, 13, 78), &"post", true])
+	out.append([Vector3i(-63, 13, 71), Vector3i(-37, 14, 79), &"board", true])
+	out.append([Vector3i(-54, 14, 73), Vector3i(-46, 15, 77), &"candle", false])
+	out.append([Vector3i(-x, 0, z1 - 8), Vector3i(-x + 28, 30, z1), &"post", true])
 	for y: int in [4, 13, 22]:
 		for bx in 6:
-			out.append([Vector3i(-x + 2 + bx * 4, y, z1 - 9), Vector3i(-x + 5 + bx * 4, y + 6, z1 - 8), &"book", false])
-	out.append([Vector3i(36, 0, z1 - 9), Vector3i(70, 7, z1 - 2), &"dplank", true])
+			out.append([Vector3i(-x + 2 + bx * 4, y, z1 - 9), Vector3i(-x + 5 + bx * 4, y + 6, z1 - 8), &"records", false])
+	out.append([Vector3i(36, 0, z1 - 9), Vector3i(70, 7, z1 - 2), &"board", true])
 	return out
 
 
-## Where candles burn: iron stands in the corners outside the clear floor, and the one on the desk.
+## Where candles burn: stands in the corners outside the clear floor, and the one on the desk.
 static func candles() -> Array[Vector3]:
 	return [Vector3(-4.3, 1.7, -4.3), Vector3(4.3, 1.7, -4.3), Vector3(4.3, 1.7, 3.9), Vector3(-3.6, 0.95, 4.7)]
 
@@ -147,18 +147,18 @@ func _draw(material: Material, glow: Material) -> void:
 	for p: Array in pieces():
 		var a := (p[0] as Vector3i) - lo
 		var b := (p[1] as Vector3i) - lo - Vector3i.ONE
-		var g: Array = pal.groups[p[2]]
+		var g := look(pal, p[2])
 		var k := int(VoxelVolume.hash3(a.x, a.y, a.z) * g.size()) % g.size()
 		vol.fill_box(a, b, g[k])
 	_course(vol, pal, lo, hi)
 	for c: Vector3 in candles():
 		var v := Vector3i((c / S).round()) - lo
 		if c.y > 1.0:
-			vol.fill_box(Vector3i(v.x, 4, v.z), Vector3i(v.x, v.y - 3, v.z), pal.groups[&"iron"][0])
-			vol.fill_box(Vector3i(v.x - 2, 4, v.z - 2), Vector3i(v.x + 2, 4, v.z + 2), pal.groups[&"iron"][1])
-			vol.fill_box(Vector3i(v.x - 2, v.y - 3, v.z - 2), Vector3i(v.x + 2, v.y - 3, v.z + 2), pal.groups[&"iron"][1])
-		vol.fill_box(Vector3i(v.x, v.y - 2, v.z), Vector3i(v.x, v.y - 1, v.z), pal.groups[&"wax"][1])
-		vol.set_voxel(v.x, v.y, v.z, pal.groups[&"lamp"][0])
+			vol.fill_box(Vector3i(v.x, 4, v.z), Vector3i(v.x, v.y - 3, v.z), look(pal, &"metal")[0])
+			vol.fill_box(Vector3i(v.x - 2, 4, v.z - 2), Vector3i(v.x + 2, 4, v.z + 2), look(pal, &"metal")[1])
+			vol.fill_box(Vector3i(v.x - 2, v.y - 3, v.z - 2), Vector3i(v.x + 2, v.y - 3, v.z + 2), look(pal, &"metal")[1])
+		vol.fill_box(Vector3i(v.x, v.y - 2, v.z), Vector3i(v.x, v.y - 1, v.z), look(pal, &"candle")[1])
+		vol.set_voxel(v.x, v.y, v.z, look(pal, &"flame")[0])
 	vol.bake_sky()
 	var mesh: ArrayMesh = vol.build_mesh(Vector2i.ZERO, Vector2i(hi.x - lo.x, hi.z - lo.z), S, Vector3(lo))
 	if mesh != null and mesh.get_surface_count() > 0:
@@ -171,7 +171,7 @@ func _draw(material: Material, glow: Material) -> void:
 	for c: Vector3 in candles():
 		var l := OmniLight3D.new()
 		l.position = c + Vector3(-signf(c.x) * 0.3, 0.25, 0.0)
-		l.light_color = Color(1.0, 0.72, 0.42)
+		l.light_color = Color.html(String((TownCouncilHall.cfg().get("materials", {}) as Dictionary).get("light", "#ffffff")))
 		l.light_energy = 1.5
 		l.omni_range = 7.5
 		l.omni_attenuation = 1.2
@@ -182,12 +182,17 @@ func _draw(material: Material, glow: Material) -> void:
 		_lights.append(l)
 
 
+## The theme's palette group for one of the room's own materials (council_hall.json `materials`).
+static func look(pal: VoxelPalette, what: StringName) -> Array:
+	return pal.groups[StringName(String((TownCouncilHall.cfg().get("materials", {}) as Dictionary).get(what, "stone")))]
+
+
 ## Joints and tones over the plain boxes: flags underfoot, coursed stone in the walls' faces.
 func _course(vol: VoxelVolume, pal: VoxelPalette, lo: Vector3i, hi: Vector3i) -> void:
 	var n := hi - lo
-	var flags: Array = pal.groups[&"dflag"]
-	var mortar: int = pal.groups[&"dmortar"][0]
-	var stone: Array = pal.groups[&"dcobble"]
+	var flags := look(pal, &"floor")
+	var mortar: int = look(pal, &"joint")[0]
+	var stone := look(pal, &"wall")
 	for z in range(WALL, n.z - WALL):
 		for x in range(WALL, n.x - WALL):
 			if vol.get_voxel(x, 4, z) != 0:

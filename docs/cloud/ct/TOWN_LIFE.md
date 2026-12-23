@@ -185,3 +185,19 @@ It shows on the shrine's card and on every business's card, and as words in the 
 words; the blessing is refused, the button says so, and the temple takes no copper. The next day's takes the place of what is left. Saved in `town_life`
 (buff `day_blessing`, part `blessing`). Lint B01-B03. Proof: `test_town_blessing` (pure), `test_town_blessing_live` (one quick save, played without a prayer and with each).
 The temple's other timed words ("A candle burns for you", "Warded") are still words only.
+
+## 10. The council's chamber (V91, A52; `game/world/townlife/council_hall.gd`, provider `council_hall`)
+
+Under the hall's own door (`cottage_ne`; the hall card has "Go down to the council chamber") lies the room the council sits in.
+- **The room** (`council_room.gd`, CouncilRoom) follows the agreed floor (`game/ai/assembly_floor.gd`, "council", 7.8 x 7.8 m clear). No house of Belorgard is
+  that wide inside (the cottages are 7 x 6 m outside, the Flagon's hall is its own scene), and a new or wider house changes the voxel world: every shipped
+  cache and the hamlet's goldens. So it is a vault 12 m under that door, wider than the house over it, with its own walls: no voxel of the world, no
+  seed and no site changes. `ValleyWorld.rooms_below` tells the fall net that who stands in it is not lost; `ValleyLife.room_of` keeps the street above out of reach of the key.
+- **When.** The council still votes every seventh day (ValleyCouncil). It *sits* the evening before that day turns, 17:00 to 22:00; a vote taken in the room, or at 22:00, is
+  that sitting (`sat_for`), and the turn of the day takes only what is left. `sits_when()` says it everywhere; the notice board says it on the day.
+- **What is before it.** A member's motions as before (`propose`). With none, the town's own business (`next_item`), put by the councillor who wants it most, but only once somebody has come down
+  to hear it: unheard, it waits a week. So a town nobody listens to changes as little as it did before (soak, `test_life_factions`).
+- **The vote** is one rule for all of it: `FactionLedger.council_ballots`, read by the room and counted by `resolve_council_vote`.
+- **A word.** Anyone, once a motion: it wins at most one vote (two for a Sworn member), the least sure first, nobody further than `speech.reach` from it. The button names whom. It
+  *counted* when the same vote without it goes the other way. A Councillor casts his ballot by the old verb.
+- **Data** `towns/council_hall.json`; lint H01-H05. Proof: `game/tests/townlife/test_town_council_hall.gd`.
