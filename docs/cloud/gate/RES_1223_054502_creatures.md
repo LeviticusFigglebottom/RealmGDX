@@ -49,7 +49,7 @@ SUMMARY: 10/11 PASS, 1 FAIL
 ```
 
 ## Notes
-- The commit compiles now, no SCRIPT ERROR; every red line stands above. The four red suites run a second time now.
+- The commit compiles now, no SCRIPT ERROR; every red line stands above. A second run of test_lord_fights, test_creatures and test_dungeon_roost gives the same red rows; test_db_boss_duels runs again.
 - test_lord_fights 56 of 64: LF3 (the stroke shown against the reach of the blow) red for forge_thrall, den_mother, deep_serpent, naga_oracle, obsidian_warden and bog_hag; LF4 (the hall holds him) for deep_serpent and bog_hag.
 - test_creatures 978 of 985: five FLOOR rows, one MIRROR (den_mother), and BAKED: four bodies are staler than their data (deep_serpent, den_mother, goblin_warchief, naga_oracle), to be baked again.
 - test_db_boss_duels 10 of 11: DD1, four of the 25 bosses' readings fall: barrow_king by dodge (boss left at 27 %), gaoler by dodge (6 %), grey_lady by dodge (7 %) and by guard (16 %).
