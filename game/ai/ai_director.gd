@@ -168,9 +168,9 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		hunt = BeastHunt.new()
 		add_child(hunt)
 		var h_ses: Variant = valley.get(&"session") if valley != null else null
-		hunt.wild_fn = func() -> Object: return wild if wild != null and is_instance_valid(wild) else null
-		hunt.packs_fn = func() -> Object: return combat if combat != null and is_instance_valid(combat) else null
-		hunt.setup(region_fauna, wildlife, BeastHunt.store_of.bind(h_ses), func() -> int: return clock.day() if clock != null else 0)
+		hunt.wild_fn = _hunts_monsters
+		hunt.packs_fn = _hunts_packs
+		hunt.setup(region_fauna, wildlife, BeastHunt.store_of.bind(h_ses), _today)
 	if des is RegionDesign and wildlife != null and bool(opts.get("ai_monsters", true)):
 		var m_opts := common.duplicate()
 		var m_ses: Variant = valley.get(&"session") if valley != null else null
@@ -203,7 +203,19 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 var _season_wait := 0.0
 
 
-## The weather the region fauna shows in: the live sim's state and wind (one sim per world today).
+## For BeastHunt, by name: a lambda would hold this node by its bare address (tools/op_lint/lambda_lint.py).
+func _hunts_monsters() -> Object:
+	return wild if wild != null and is_instance_valid(wild) else null
+
+
+func _hunts_packs() -> Object:
+	return combat if combat != null and is_instance_valid(combat) else null
+
+
+func _today() -> int:
+	return clock.day() if clock != null else 0
+
+
 ## What a beast's foot leaves at (x, z), and the colour the ground is drawn in there: [BeastTracks.On, Color].
 func _soil_for_prints(x: float, z: float) -> Array:
 	var vw := world as ValleyWorld
@@ -227,6 +239,7 @@ func _soil_for_prints(x: float, z: float) -> Array:
 	return [on, Color(c.r * VoxelOverworld.ALBEDO_GAIN, c.g * VoxelOverworld.ALBEDO_GAIN, c.b * VoxelOverworld.ALBEDO_GAIN)]
 
 
+## The weather the region fauna shows in: the live sim's state and wind (one sim per world today).
 func _fauna_weather() -> Dictionary:
 	var ses: Variant = valley.get(&"session") if valley != null and is_instance_valid(valley) else null
 	var ws: Variant = (ses as Object).get(&"weather_sim") if ses is Object and is_instance_valid(ses) else null

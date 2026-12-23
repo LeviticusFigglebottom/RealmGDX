@@ -6,6 +6,7 @@ extends "res://tools/visual_audit/dungeon_kind_frames.gd"
 const LORDS := {"barrow": "boss_barrow_king", "cave": "boss_pillar_troll", "lair": "boss_roost_dragon", "catacomb": "boss_bone_lich", "warren": "boss_goblin_warchief",
 	"delve_hold": "boss_forge_thrall", "lava_depth": "boss_obsidian_warden", "sunken_temple": "boss_deep_serpent",
 	"beast_nest": "boss_den_mother", "fey_hollow": "boss_bog_hag", "flooded_depth": "boss_naga_oracle"}
+## strip=rear,strike films those clips from in front and through his own eyes. body=<id> puts another lord into the hall (a hall has more than one that may hold it).
 
 
 func _kind(kind: String) -> void:
@@ -20,7 +21,7 @@ func _level(kind: String, lv: int, nl: int, _want: Array, _seen: Dictionary) -> 
 	var st := _lv.world.site_dungeons.state(SLOT)
 	var b: Dictionary = st.built
 	var best: DungeonBestiary = st.bestiary
-	var id := String(LORDS[kind])
+	var id := String(_args.get("body", LORDS.get(kind, "")))
 	var room := ""
 	for r: Dictionary in (st.plan.levels[lv] as Dictionary).rooms.values():
 		if String(r.role) == "boss":
@@ -82,14 +83,17 @@ func _level(kind: String, lv: int, nl: int, _want: Array, _seen: Dictionary) -> 
 		eye = here + fwd * (far * 0.86) + side * far * 0.62 + Vector3(0, 2.4, 0)
 	var look := here + Vector3(0, minf(tall * 0.5, 5.0), 0)
 	var only: Array = Array(String(_args.only).split(",")) if _args.has("only") else []
-	var shots := [["stand", 0.0], ["rear", 1.0], ["strike", 0.58], ["rear2", 1.0], ["strike2", 0.55], ["blow", 0.5], ["feint", float(sp["feint"]["turn"])], ["hurt", 0.35], ["reel", 0.5], ["rest", 0.0], ["dead", 0.25], ["dead", 0.45], ["dead", 0.65], ["dead", 1.0]]
+	var feint_t := float((sp.get("feint", {}) as Dictionary).get("turn", 0.5))
+	var shots := [["stand", 0.0], ["rear", 1.0], ["strike", 0.58], ["rear2", 1.0], ["strike2", 0.55], ["blow", 0.5], ["feint", feint_t], ["gaze", 0.6], ["signature", 0.4], ["hurt", 0.35], ["reel", 0.5], ["rest", 0.0], ["dead", 0.25], ["dead", 0.45], ["dead", 0.65], ["dead", 1.0]]
 	for q: Array in shots:
-		if not only.is_empty() and not only.has(q[0]):
+		if (not only.is_empty() and not only.has(q[0])) or not (sp["clips"] as Dictionary).has(q[0]):
 			continue
 		show.call(q[0], q[1])
 		await _shoot(eye, look, "%s_%s_%02d" % [id, q[0], roundi(float(q[1]) * 100.0)])
 	# and in motion: every stroke from the first moment to the last, small, for a strip (strip=rear,strike,...)
 	for q: String in Array(String(_args.get("strip", "")).split(",", false)):
+		if not (sp["clips"] as Dictionary).has(q):
+			continue
 		for i in 10:
 			show.call(q, minf(i / 9.0, 0.999))
 			await _shoot(eye, look, "strip_%s_%s_%02d" % [id, q, i])
@@ -115,9 +119,17 @@ func _level(kind: String, lv: int, nl: int, _want: Array, _seen: Dictionary) -> 
 	_lv.player_ctrl.set("cam_pitch", 0.0 if tall < 5.0 else 0.16)
 	await _frames(30)
 	a.get("fsm").call("set_block", true)
-	for q: Array in [["stand", 0.0], ["rear", 1.0], ["rear2", 1.0], ["blow", 0.5], ["feint", float(sp["feint"]["turn"])]]:
+	for q: Array in [["stand", 0.0], ["rear", 1.0], ["rear2", 1.0], ["blow", 0.5], ["feint", feint_t], ["gaze", 0.6]]:
+		if not (sp["clips"] as Dictionary).has(q[0]):
+			continue
 		show.call(q[0], q[1])
 		await _hero_shot("%s_fp_%s" % [id, q[0]], 24)
+	for q: String in Array(String(_args.get("strip", "")).split(",", false)):
+		if not (sp["clips"] as Dictionary).has(q):
+			continue
+		for i in 6:
+			show.call(q, minf(i / 5.0, 0.999))
+			await _hero_shot("strip_fp_%s_%s_%02d" % [id, q, i], 3)
 	# and with every lamp of the hall out: what is left is the outline and its own light
 	var lamps := _lv.find_children("*", "Light3D", true, false).filter(func(l: Node) -> bool: return (l as Light3D).visible)
 	for l: Light3D in lamps:
