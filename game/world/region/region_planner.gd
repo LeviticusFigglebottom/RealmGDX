@@ -812,7 +812,7 @@ func _off_climate(d: Dictionary) -> float:
 
 ## What balancing by weight could not bring down is worn back from its rim, layer by layer, by the lands that lie beside it: a
 ## strange land to a place in its country, any other (where four lands and more have come) to under half of it.
-func _wear_back(win: PackedInt32Array, k: int, usual_k: int, basin_idx: int, hold: PackedByteArray, odd_ones: PackedByteArray) -> void:
+func _wear_back(win: PackedInt32Array, k: int, usual_k: int, basin_idx: int, hold: PackedByteArray, odd_ones: PackedByteArray, less := PackedInt32Array()) -> void:
 	var rb: Dictionary = rules["biomes"]
 	var counts := PackedInt32Array()
 	counts.resize(k)
@@ -820,7 +820,7 @@ func _wear_back(win: PackedInt32Array, k: int, usual_k: int, basin_idx: int, hol
 		counts[win[o]] += 1
 	var most := PackedInt32Array()
 	for si in usual_k:
-		most.append(int(float(rb["worn_strange" if odd_ones[si] == 1 else "worn_most"]) * float(n * n)))
+		most.append(int(float(rb["worn_strange" if odd_ones[si] == 1 else "worn_most"]) * float(n * n)) - (less[si] if not less.is_empty() else 0))
 	var near := basin_half * float(rb["basin_reach_frac"])      # the basin's own land is worn too, but not round the basin
 	for si in usual_k:
 		if k < 4 and odd_ones[si] == 0:
@@ -1127,8 +1127,37 @@ func _build_biomes() -> Dictionary:
 	_whole_pieces(win, k, usual_k, basin_idx, hold, 3.0)
 	_whole_pieces(win, k, usual_k, basin_idx, hold, 1.6)   # what is still cut short may ask of the smaller lands too
 
-	# Blend: box blur of the one-hot field over biomes.edge_blend_m, then bytes that add up to 255.
+	# Blend: box blur of the one-hot field over biomes.edge_blend_m, then bytes that add up to 255. Ragged small lands lose ground
+	# in it to the wide one round them: when that takes more than half a country so, it is worn back by as much, and blended again.
 	var rad := maxi(1, int(roundf(clampf(float(knobs.get("biome_edge_blend_m", 48.0)), 8.0, 256.0) / (2.0 * cell))))
+	var data := PackedByteArray()
+	var lead := PackedInt32Array()
+	var less := PackedInt32Array()
+	less.resize(usual_k)
+	for turn in 4:
+		data = _blend(win, k, rad, lead)
+		var wide := false
+		for si in usual_k:
+			if k > 4 and odd_ones[si] == 0 and lead[si] * 2 > n * n:
+				less[si] += lead[si] - n * n / 2 + n
+				wide = true
+		if not wide or turn == 3:
+			break
+		stats["lands_reblended"] = turn + 1
+		_wear_back(win, k, usual_k, basin_idx, hold, odd_ones, less)
+	var ids: Array = []
+	var share: Array = []
+	for si in k:
+		ids.append(String(sel_defs[si]["id"]))
+		share.append(P.q1024(float(lead[si]) / float(n * n)))
+	return {"ids": ids, "cell_m": cell, "n": n, "origin": -half, "data": data, "share": share}
+
+
+## The share of each of `k` lands at every node (bytes that add up to P.WEIGHT_SUM), the one that leads there into g_dom, and how
+## many nodes each leads on into `lead`.
+func _blend(win: PackedInt32Array, k: int, rad: int, lead: PackedInt32Array) -> PackedByteArray:
+	lead.resize(k)
+	lead.fill(0)
 	var acc := PackedFloat64Array()
 	acc.resize(n * n * k)
 	var tmp := PackedInt32Array()
@@ -1148,8 +1177,6 @@ func _build_biomes() -> Dictionary:
 	var data := PackedByteArray()
 	data.resize(n * n * k)
 	g_dom.resize(n * n)
-	var lead := PackedInt32Array()
-	lead.resize(k)
 	var full := (2 * rad + 1) * (2 * rad + 1)
 	for o in n * n:
 		var base := o * k
@@ -1164,12 +1191,7 @@ func _build_biomes() -> Dictionary:
 		data[base + best] = int(data[base + best]) + (P.WEIGHT_SUM - used)
 		g_dom[o] = best
 		lead[best] += 1
-	var ids: Array = []
-	var share: Array = []
-	for si in k:
-		ids.append(String(sel_defs[si]["id"]))
-		share.append(P.q1024(float(lead[si]) / float(n * n)))
-	return {"ids": ids, "cell_m": cell, "n": n, "origin": -half, "data": data, "share": share}
+	return data
 
 
 ## Overlay biomes (inputs.overlays) laid over their hosts, one ragged patch each: whether one comes is a draw against

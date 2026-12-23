@@ -145,7 +145,8 @@ func _climates(ow: VoxelOverworld) -> void:
 			kinds[v] = int(kinds.get(v, 0)) + (buckets[key] as Array).size()
 			for xf: Transform3D in buckets[key]:
 				at[Vector2i(int(floor((xf.origin.x + 256.0) / VoxelOverworld.SCATTER_M)), int(floor((xf.origin.z + 256.0) / VoxelOverworld.SCATTER_M)))] = true
-		return [at, kinds]
+				what[Vector2i(int(floor((xf.origin.x + 256.0) / VoxelOverworld.SCATTER_M)), int(floor((xf.origin.z + 256.0) / VoxelOverworld.SCATTER_M)))] = v
+		return [at, kinds, what]
 	var mild: Array = stand.call("", "")
 	var table: Dictionary = data.get("home_as", {})
 	_ok(table.size() == 9 and (mild[0] as Dictionary).size() > 5000, "A2 nine lands over %d plants" % [(mild[0] as Dictionary).size()])
@@ -173,6 +174,9 @@ func _climates(ow: VoxelOverworld) -> void:
 			var gone_at := {}
 			for g0: Vector2i in gone:
 				gone_at[g0] = true
+			for g1: Vector2i in then:             # or it stands there as another plant now, with another foot
+				if now.has(g1) and (got[2] as Dictionary)[g1] != (mild[2] as Dictionary)[g1]:
+					gone_at[g1] = true
 			var stray: Array = other.filter(func(at: Vector2i) -> bool:
 				for i0 in range(-1, 2):
 					for j0 in range(-1, 2):

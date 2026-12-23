@@ -482,6 +482,8 @@ func _start_far_rows() -> void:
 	var cols := PackedColorArray()
 	var haze := Color("#b9cbd8").srgb_to_linear()
 	var hazy := float(((lk as RegionBiomeLook).wear as Dictionary).get("haze", 1.0)) if lk is RegionBiomeLook else 1.0
+	if lk is RegionBiomeLook and (lk as RegionBiomeLook).wear.has("haze_of"):
+		haze = Color(String((lk as RegionBiomeLook).wear["haze_of"])).srgb_to_linear()
 	for hx in RING_COLS:
 		cols.append(Color(hx).srgb_to_linear())
 	var grp := WorkerThreadPool.add_group_task(func(j: int) -> void:
