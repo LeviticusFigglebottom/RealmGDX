@@ -603,7 +603,7 @@ func _base(dt: float) -> Dictionary:
 	var s_elbow_l := sin(phase + PI - 0.65)
 	var hip_yaw := g.g(&"hip_yaw", 7.0) * s * w
 	# The hip drops on the side whose foot is in the air; the trunk leans a little over the one that stands.
-	var sway := float(walk.get("sway", 1.0)) * (1.0 + 0.6 * load_k)
+	var sway := minf(float(walk.get("sway", 1.0)) * (1.0 + 0.6 * load_k), 1.8)      # (more rolls the hip into what hangs on it)
 	var hip_roll := g.g(&"hip_roll", 4.0) * c * w * sway
 	var pelvis_y := bob * 0.5 * (cos(2.0 * phase - 0.35) - 1.0) - 0.004 * w
 	var pelvis_x := c * 0.34 * S * w * (1.0 - run_w * 0.35) * sway      # over the standing foot (right leg forward at sin 1, in the air at cos 1)
