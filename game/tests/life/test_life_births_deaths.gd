@@ -60,6 +60,14 @@ func _journal_has(text: String) -> bool:
 	return text in JSON.stringify(v.session.surfaces.player_state(slot)) or text in var_to_str(v.session.surfaces._players[slot])
 
 
+## Waits until the town has told of `text`.
+func _heard(text: String) -> void:
+	for _i in 60:
+		if text in _life().last_text:
+			return
+		await _frames(30)
+
+
 ## Somebody out and about to speak to (not `not_key`), E, the panel's opening lines of kind "lives"; "" when nobody would.
 func _talk_lives(want: Callable, tries := 30) -> Dictionary:
 	for _t in tries:
@@ -109,6 +117,19 @@ func _live() -> void:
 	var places := _res().places
 	await _frames(30)
 
+	var flat := true
+	var ys: Array = []
+	for i in places.anchor_count("burying", "grave"):
+		var at := places.anchor("burying", "grave", i)
+		var lo := 1e9
+		var hi := -1e9
+		for o: Vector2 in [Vector2.ZERO, Vector2(1, 1), Vector2(-1, 1), Vector2(1, 2), Vector2(-1, -1)]:
+			lo = minf(lo, places.ground_y(at + o))
+			hi = maxf(hi, places.ground_y(at + o))
+		flat = flat and hi - lo < 1.2 and _res().nav.box_index_at(at, 0.4) < 0
+		ys.append("%.1f/%.1f%s" % [lo, hi, "" if _res().nav.box_index_at(at, 0.4) < 0 else "!"])
+	_gate("LB0b", flat, "the burying ground is open, even ground", str(ys))
+
 	# ---- LB1: a night, and one is gone ----
 	var nx := TownLives.next_death(_st(), dl.lives_ctx())
 	print("  next: %s; today %d, head count %d" % [str(nx), _today(), int(dl.lives_ctx().get("pop", 0))])
@@ -118,9 +139,9 @@ func _live() -> void:
 	var late := String(TownLives.holder(_st(), key)["name"])
 	await _until(int(nx["day"]) - 1, 20 * 60)
 	var slept := await _rest()
-	await _frames(60)
 	if _today() < int(nx["day"]):
 		await _until(int(nx["day"]), 7 * 60)
+	await _heard(late)
 	var f: Dictionary = {}
 	for g: Dictionary in _st()["funerals"]:
 		if String(g["key"]) == key:
@@ -189,6 +210,7 @@ func _live() -> void:
 	_gate("LB8", key in _overdue(), "PLANTED: a town whose heirs never come leaves the post overdue")
 	TownLives.planted_no_heirs = false
 	await _until(due + 2, 10 * 60)
+	await _heard("taken" if not (key in (TownLives.cfg()["sworn"]["keys"] as Array)) else "named")
 	var h := TownLives.holder(_st(), key)
 	ag = _res().agent(key)
 	var told := _life().last_text
@@ -240,7 +262,7 @@ func _live() -> void:
 	var ms2 := (Time.get_ticks_usec() - t9) / 1000.0
 	dl.sync()
 	_life().last_text = ""
-	await _frames(60)
+	await _heard("While you were away")
 	var news := (_st()["news"] as Array).filter(func(x: Dictionary) -> bool: return int(x["day"]) > from and int(x["day"]) < _today() - 1)
 	_gate("LB7", ms < 100.0 and ms2 < 100.0 and int(_st()["day"]) == _today() and (news.is_empty() or _life().last_text.begins_with("While you were away")),
 		"forty days away are lived in one go, in a moment, and told in one line", "%.1f and %.1f ms, %d pieces of news; '%s'" % [ms, ms2, news.size(), _life().last_text])

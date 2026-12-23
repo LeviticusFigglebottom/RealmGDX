@@ -247,6 +247,10 @@ func _hard_times() -> void:
 		var ds: Array = r["deaths"]
 		for i in range(3, ds.size()):
 			crowded = crowded or int(ds[i][0]) - int(ds[i - 3][0]) < YEAR
+	var big := 0
+	for sd in 4:
+		big += int(_live(_town(50 + sd), _ctx(50 + sd, {"pop": 1277}), 3 * YEAR)["funerals"])
+	_gate("LR10b", absi(big - easy) <= easy / 5 + 1, "a town of over a thousand does not bury at the walked people's door every week", "%d against %d" % [big, easy])
 	_gate("LR10", hard > easy * 2 and not crowded, "hunger and plague fill the burying ground, and never more than three of the walked in a year", "%d against %d" % [hard, easy])
 
 

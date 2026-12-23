@@ -206,6 +206,11 @@ static func _expire(st: Dictionary, day: int) -> void:
 			said.erase(k)
 
 
+## Of the town's heads, those the walked people know (rules.street).
+static func _street(ctx: Dictionary) -> int:
+	return mini(int(ctx.get("pop", 90)), int(rule("street")))
+
+
 ## The Chronicle's own head count, once a year: what the town grew by.
 static func _heads(st: Dictionary, ctx: Dictionary, day: int) -> void:
 	var h: Array = st["heads"]
@@ -228,7 +233,7 @@ static func _deaths(st: Dictionary, store: Object, seed: int, ctx: Dictionary, d
 		if not key.begins_with("children_"):
 			hazard += death_pm(age_of(st, key, day))
 	due["cast"] = mini(int(due["cast"]) + hazard * toll * (UNIT / 1_000_000) / YEAR, 2 * UNIT)
-	var others := maxi(0, int(ctx.get("pop", 90)) - ks.size())
+	var others := maxi(0, _street(ctx) - ks.size())
 	due["town"] = mini(int(due["town"]) + others * int(rule("town_death_pm")) * toll * (UNIT / 1_000_000) / YEAR, 2 * UNIT)
 	if (st["funerals"] as Array).any(func(f: Dictionary) -> bool: return int(f["day"]) >= day):
 		return                                   # one burial at a time
@@ -511,9 +516,10 @@ static func _births(st: Dictionary, store: Object, seed: int, ctx: Dictionary, d
 			_birth(st, store, seed, x, day)
 	st["expect"] = (st["expect"] as Array).filter(func(x: Dictionary) -> bool: return int(x["day"]) > day)
 	var due: Dictionary = st["due"]
-	var pop := int(ctx.get("pop", 90))
-	var grew := clampi(int((st["heads"] as Array)[2]), -pop / 50, pop / 50)
-	due["birth"] = mini(int(due["birth"]) + (pop * int(rule("town_birth_pm")) + grew * 1000) * (UNIT / 1000) / YEAR, 2 * UNIT)
+	var heads := _street(ctx)
+	var pop := maxi(1, int(ctx.get("pop", 90)))
+	var grew_pm := clampi(int((st["heads"] as Array)[2]) * 1000 / pop, -20, 20)
+	due["birth"] = mini(int(due["birth"]) + heads * (int(rule("town_birth_pm")) + grew_pm) * (UNIT / 1000) / YEAR, 2 * UNIT)
 	if int(due["birth"]) < UNIT or not (st["expect"] as Array).is_empty() or not (st["babies"] as Array).is_empty():
 		return
 	due["birth"] = int(due["birth"]) - UNIT

@@ -13,16 +13,19 @@ extends RefCounted
 ## Per player slot; nothing here is state: what is said, given and attended is kept in the store's `lives`.
 
 const _ChronicleFormat := preload("res://core/chronicle_format.gd")
+const PlayerWords := preload("res://ui/kit/player_words.gd")
 const HOLDER := "TownLivesProps"
 const REACH_GRAVE := 2.0
 const REACH_BURIAL := 5.0
 const REACH_CRADLE := 1.8
 const NEAR_M := 12.0
 const TICK_S := 0.5
+const NEWS_S := 7.0                     # a piece of news has the player's ear this long before the next
 
 var last_text := ""                     # the last thing said (tests and tools)
 var _acc := 0.0
 var _rev := -1
+var _quiet := 0.0
 var _res_id := 0
 var _shown := ""
 var _props: StandIns = null
@@ -162,7 +165,15 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 static func stone_words(g: Dictionary) -> String:
 	var rel := String(g.get("rel", ""))
 	return TownLives.word("stone_kin" if rel != "" else "stone").format({"name": String(g["name"]), "trade": TownLives.trade(String(g["key"])), "rel": rel,
-		"kin": String(g.get("kin", "")), "age": int(g["age"]), "date": PlayerWords.date_words(_ChronicleFormat.format_calendar_tick(int(g["day"]) * 1440))})
+		"kin": String(g.get("kin", "")), "age": int(g["age"]), "date": day_words(int(g["day"]))})
+
+
+## "the 13th of Frostcome, Year 6".
+static func day_words(day: int) -> String:
+	var t := PlayerWords.date_words(_ChronicleFormat.format_calendar_tick(day * 1440))
+	if not t.begins_with("Day "):
+		return t
+	return "the %s%s" % [_ChronicleFormat.ordinal(int(t.get_slice(" ", 1))), t.substr(t.find(" of "))]
 
 
 ## Standing with the bereaved, once: whoever stood there thinks a little better of him, the kin most.
@@ -234,7 +245,9 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 				if r.gate != null:
 					r.gate.reserve_names([a.speaker])
 	_draw(lv, st)
-	_tell(lv, st)
+	_quiet -= TICK_S
+	if _quiet <= 0.0:
+		_tell(lv, st)
 
 
 ## Whom only the scene knows to be bound to a player: the tie he came with, those he courts or wed, his open order.
@@ -301,6 +314,7 @@ func _tell(lv: Node, st: Dictionary) -> void:
 	var fresh := (st["news"] as Array).filter(func(x: Dictionary) -> bool: return int(x["id"]) > seen)
 	if fresh.is_empty():
 		return
+	_quiet = NEWS_S
 	var d := today(lv)
 	var old: Array = []
 	for x: Dictionary in fresh:
@@ -402,7 +416,9 @@ static func line_for(lv: Node, st: Dictionary, slot: int, npc: int) -> String:
 	if not post.is_empty() and String(post["late"]) != "" and _once(said, int(post["n"]), slot, npc, "heir"):
 		var op := int(dl.store.opinion(npc, dl.person_of(slot)))
 		return _spoken(lv, slot, npc, "heir_warm" if op >= 60 else ("heir_cold" if op <= -60 else "heir_plain"), {"late": String(post["late"]), "hfirst": String(post["first"])})
-	for f: Dictionary in st["funerals"]:
+	var dead := (st["funerals"] as Array).duplicate()
+	dead.reverse()                              # the newest first
+	for f: Dictionary in dead:
 		var words := {"first": String(f["first"]), "name": String(f["name"]), "age": int(f["age"]), "cause": cause(f),
 			"when": "today" if int(f["day"]) == today(lv) else "tomorrow"}
 		if slot in (f["came"] as Array) and key in (f["with"] as Array) and _once(said, int(f["n"]), slot, npc, "thanks"):
