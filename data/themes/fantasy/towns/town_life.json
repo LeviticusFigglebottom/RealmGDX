@@ -29,7 +29,9 @@
   "doc": "The loop back (VISION 2.1): each day a business's shelves and till move this share of the way back to their mean; a crisis moves the mean, not the loop."
  },
  "price_band": [0.5, 2.5],
- "always_kinds": ["general_shop"],
+ "always_kinds": ["general_shop", "inn"],
+ "frontage_roles": ["home"],
+ "frontage_roles_doc": "Generated towns (the settlement planner's records) build homes in their culture's own house types (a stilt house, a naust, a hold house): when no frontage type is free, a kind that may take a frontage takes a building of one of these roles, so a shop stands in a house the planner laid. Belorgard and tests' synthetic towns carry no roles.",
  "frontage_types": ["shop_house", "townhouse", "merchant_house", "townhouse_row", "smithy_house", "trading_post", "longhouse", "cottage", "croft"],
  "crisis_order": ["siege", "fire", "plague", "famine", "war", "unrest"],
  "valley": {

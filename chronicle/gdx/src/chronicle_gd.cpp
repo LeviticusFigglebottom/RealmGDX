@@ -192,6 +192,7 @@ Array Chronicle::get_settlements() const {
         d["food_security"] = fxd(s.food_security); d["prosperity"] = fxd(s.prosperity); d["unrest"] = fxd(s.unrest);
         d["founding_reason"] = (int64_t)s.founding_reason; d["caravans"] = (int64_t)s.caravans;
         d["walls"] = (int64_t)s.walls; d["garrison"] = (int64_t)s.garrison;
+        d["plague"] = chr::id_index(s.province) < w.provinces.size() && w.province(s.province).plague_until > w.tick;
         out.push_back(d);
     }
     return out;
