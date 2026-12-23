@@ -3644,6 +3644,7 @@ func action_quick_load(quiet := false) -> Dictionary:
 	_town_name = _TownName.swap(_town_name, session.recorded_name(session.valley_map.hub_settlement_id()))
 	if bool(res.get("ok", false)):
 		_forget_defeat()
+		ValleyWarBand.of(self).forget_bodies()
 		_unsaved_s = 0.0
 		_unsaved_when_taken = 0.0
 		var idx := hamlet_index_for(session.active_settlement_id)

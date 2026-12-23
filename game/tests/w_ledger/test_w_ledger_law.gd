@@ -315,8 +315,9 @@ func _run() -> void:
 	await _clear_cards()
 
 	# ---- WL11: laundered, the mark is gone and the honest stall buys ----
-	ValleyLawLife.pass_minutes(v, 60)                       # he said an hour
+	ValleyLawLife.pass_minutes(v, 90)                       # he said an hour (the Chronicle counts whole ones)
 	await _walk_use(fence_at, 1.2)
+	var said11 := "%s %s at tick %d of %s" % [life().card_kind(), str(LJ.card_ids(v)), law().now_tick(), str(v.session.hub_cc.underworld.launder_jobs_by_slot.get(slot, {}).values().map(func(x: Dictionary) -> int: return int(x["ready_tick"])))]
 	var col := {"ok": await _press_card("launder_collect")}
 	await _clear_cards()
 	await _rest()
@@ -326,7 +327,7 @@ func _run() -> void:
 	var sold := not st11.is_empty() and await _at_stall(st11, "offer_goods")
 	await _clear_cards()
 	_gate("WL11", bool(col.get("ok", false)) and int(w11.honest) == 1 and int(w11.stolen) == 0 and sold and int(wares().honest) == 0 and purse() > c11,
-		"collected from the fence the ware has no mark, and the honest stall buys it", "honest %d, purse %d -> %d" % [int(w11.honest), c11, purse()])
+		"collected from the fence the ware has no mark, and the honest stall buys it", "honest %d, purse %d -> %d, %s" % [int(w11.honest), c11, purse(), said11])
 
 	# ---- WL12: PLANTED FAULT ----
 	led().add_goods(slot, ValleyLaw.GOODS_ID, 1, {"src": ValleyLaw.GOODS_SRC})    # a lifted ware whose mark was stripped

@@ -1142,6 +1142,14 @@ func _tick_corpse(bd: Dictionary, dt: float) -> void:
 		_free_body(String(bd["key"]))
 
 
+## A journey was loaded over this one: its people stand up anew from the loaded band. The bodies of the journey left behind
+## carried their wounds and deaths over (a companion killed just before F9 lay there dead, and so died again in the
+## journey that still had him).
+func forget_bodies() -> void:
+	for k: String in bodies.keys():
+		_free_body(k)
+
+
 func _free_body(key: String) -> void:
 	var bd: Dictionary = bodies.get(key, {})
 	bodies.erase(key)
