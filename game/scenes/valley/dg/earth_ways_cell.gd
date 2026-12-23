@@ -211,6 +211,8 @@ func tick(lv: Node, slot: int, ew: EarthWays) -> void:
 	if lw == null:
 		return
 	var now := EarthWays.tick_of(lv)
+	if int(ss.get("no_pick", 0)) == 1 and not lw.serving(slot):
+		ss["no_pick"] = 0                      # let out: his pick comes off the bars with his other things
 	if not gone.is_empty() and lw.serving(slot):
 		# taken again: the hours he owes go on top
 		lw.add_hours(slot, ceili(float(int(gone.get("owed", 0))) / 60.0), int(num("max_left_hours")))

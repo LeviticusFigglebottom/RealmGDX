@@ -74,6 +74,11 @@ func moved_near(p: Vector3, r: float, who: StringName) -> bool:
 	return _log_n - seen > _log.size()
 
 
+## How often the ground has changed since this began.
+func changes() -> int:
+	return _log_n
+
+
 func tick(lv: Node, slot: int, ew: EarthWays) -> void:
 	_bind(lv)
 	if _mesh_task >= 0 and WorkerThreadPool.is_task_completed(_mesh_task):

@@ -186,8 +186,11 @@ func _run() -> void:
 
 	# ---- GW6
 	var at := EarthWays.find_ground(v, "old_quarry", [-26.0, 20.0], 1.5)
-	_dig_box(at, 0.4, 0.75)
+	var blows := await _dig_by_hand(at)
 	await settle_ground()
+	_ok("GW6", "he digs a hole with the spade in his hands (dig_tool, attack)", EarthWaysEarth.dug_depth(v, at.x, at.z) >= 0.49, "%d blows, %.2f m deep" % [blows, EarthWaysEarth.dug_depth(v, at.x, at.z)])
+	if blows == 0:
+		_dig_box(at, 0.4, 0.75)                  # (no hand in this tree)
 	var c5 := purse()
 	await use(at, EarthWays.word("cache_title"), 1.1)
 	await press("coin:50")
@@ -279,6 +282,69 @@ func _know(ev: int) -> int:
 		if not s.is_player(id) and not (s.info_row(id, ev) as Dictionary).is_empty():
 			n += 1
 	return n
+
+
+func _tap(action: StringName) -> void:
+	for down: bool in [true, false]:
+		var ev := InputEventAction.new()
+		ev.action = action
+		ev.pressed = down
+		ev.strength = 1.0 if down else 0.0
+		Input.parse_input_event(ev)
+		await frames(1)
+
+
+## A hole half a metre square and as deep, blow by blow: the tool taken out, the eye on each cell, the attack key.
+func _dig_by_hand(at: Vector3) -> int:
+	var e := EarthWaysEarth.node(v)
+	if e == null or not e.has_method(&"hand") or not InputMap.has_action(&"dig_tool"):
+		return 0
+	await close_all()
+	await go(at, 1.5)
+	var h: Object = e.call(&"hand", slot)
+	for _i in 4:
+		if StringName(h.get(&"held")) == &"spade":
+			break
+		await _tap(&"dig_tool")
+		await frames(20)
+	var n0 := int(h.get(&"strokes"))
+	var c0 := EarthWaysEarth.cell_of(at)
+	for _round in 40:
+		var aim := Vector3i.ZERO
+		var best := -1000
+		for k in 4:
+			var x := c0.x - k % 2
+			var z := c0.z - k / 2
+			var y := EarthWaysEarth.cell_of(Vector3(0.0, EarthWaysEarth.ground_y(v, (x + 0.5) * 0.25, (z + 0.5) * 0.25) - 0.05, 0.0)).y
+			if y > best:
+				best = y
+				aim = Vector3i(x, y, z)
+		if EarthWaysEarth.base_y(v, at.x, at.z) - float(best + 1) * 0.25 >= 0.49:
+			break
+		for _k in 4:
+			var from: Vector3 = v.player_ctrl.aim_ray()["origin"]
+			var d := (EarthWaysEarth.centre_of(aim) + Vector3(0.0, 0.12, 0.0) - from).normalized()
+			v.player_ctrl.cam_yaw = atan2(-d.x, -d.z)
+			v.player_ctrl.cam_pitch = asin(clampf(d.y, -1.0, 1.0))
+			await frames(1)
+		for _w in 400:
+			if not v.player_actor.fsm.is_busy() and v.player_actor.vitals.stamina > 12.0:
+				break
+			await frames(1)
+		var had := int(h.get(&"strokes"))
+		await _tap(&"attack")
+		for _w in 120:
+			if int(h.get(&"strokes")) > had:
+				break
+			await frames(1)
+		await frames(2)
+	var blows := int(h.get(&"strokes")) - n0
+	for _i in 4:
+		if StringName(h.get(&"held")) == &"":
+			break
+		await _tap(&"dig_tool")
+		await frames(20)
+	return blows
 
 
 func _dig_box(at: Vector3, half: float, deep: float) -> int:
