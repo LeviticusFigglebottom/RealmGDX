@@ -339,6 +339,9 @@ func _dig_by_hand(at: Vector3) -> int:
 			await frames(1)
 		await frames(2)
 	var blows := int(h.get(&"strokes")) - n0
+	if blows == 0:
+		print("  (info) no blow: at %s, he %s, held '%s', target %s, awake %s, stamina %.0f, said '%s', input %s, stowed %s" % [at, v.player_actor.global_position, h.get(&"held"),
+			h.get(&"target"), h.call(&"_awake"), v.player_actor.vitals.stamina, h.get(&"last_line"), v.player_ctrl.input_enabled, v.hands_stowed_by])
 	for _i in 4:
 		if StringName(h.get(&"held")) == &"":
 			break

@@ -24,11 +24,11 @@
     {"id": "fence", "kind": "fence", "form": "", "mat": "timber", "cost": {"timber": 1}},
     {"id": "fence_stone", "kind": "fence", "form": "", "mat": "stone", "cost": {"stone": 1}}
   ],
-  "blocks_doc": "The simple block that fills a hole is ValleyEarth's (set_block). A row is offered when the valley has a ValleyEarth (`mat`: EarthStrata.SET_EARTH, SET_WOOD, SET_STONE).",
+  "blocks_doc": "The simple block that fills a hole belongs to the hands that dig (ValleyEarthHand.place), and so does its price (data/ai/earth.json, blocks). `mat`: EarthStrata.SET_EARTH, SET_WOOD, SET_STONE.",
   "blocks": [
-    {"id": "block_earth", "mat": 16, "cost": {}},
-    {"id": "block_wood", "mat": 17, "cost": {"timber": 1}},
-    {"id": "block_stone", "mat": 18, "cost": {"stone": 1}}
+    {"id": "block_earth", "mat": 16},
+    {"id": "block_wood", "mat": 17},
+    {"id": "block_stone", "mat": 18}
   ],
   "words": {
     "card_title": "Mallet and saw",
@@ -53,7 +53,12 @@
     "block_wood": "Block of wood",
     "block_stone": "Block of stone",
     "the_block": "the block",
-    "block_choice": "{name}",
+    "cost_block_earth": "a clod you dug",
+    "cost_block_wood": "1 timber for four",
+    "cost_block_stone": "1 stone for four",
+    "hint_none_block_earth": "You carry no earth. Dig some first.",
+    "hint_none_block_wood": "You have no timber.",
+    "hint_none_block_stone": "You have no stone.",
     "block_no": "It will not hold there.",
     "the_wall": "the wall",
     "the_door": "the door",
