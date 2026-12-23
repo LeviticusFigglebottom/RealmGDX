@@ -424,7 +424,7 @@
       "rule": 12
     },
     "game/world/grammar/cottage_grammar.gd": {
-      "noun": 9,
+      "noun": 8,
       "rule": 2
     },
     "game/world/grammar/valley_site_plan.gd": {
@@ -472,7 +472,6 @@
       "palette": 11
     },
     "game/world/hamlet/plan_adapter.gd": {
-      "noun": 1,
       "rule": 1
     },
     "game/world/hamlet/site_source.gd": {
@@ -1026,7 +1025,7 @@
       }
     }
   ],
-  "total": 13048,
+  "total": 13046,
   "terms": {
     "chronicle/gdx/src/chronicle_gd.cpp": {"rule:coin": 1, "rule:heraldry": 1, "rule:liege": 1},
     "chronicle/src/animals.cpp": {"rule:horse": 1},
@@ -1136,7 +1135,7 @@
     "game/world/foliage/biome_flora_set.gd": {"path:themes/fantasy/lands/biome_flora.json": 1},
     "game/world/foliage/organic_foliage_scatter.gd": {"palette:color(0.38, 0.22, 0.13, 1.0)": 1, "palette:color(0.56, 0.72, 0.46, 1.0)": 1, "palette:color(0.64, 0.76, 0.70, 0.82)": 1, "palette:color(0.64, 0.78, 0.54, 1.0)": 1, "palette:color(0.66, 0.78, 0.56, 1.0)": 1, "palette:color(0.68, 0.78, 0.56, 1.0)": 1, "palette:color(0.70, 0.80, 0.74, 0.85)": 1, "palette:color(0.72, 0.66, 0.60, 1.0)": 1, "palette:color(0.72, 0.78, 0.62, 1.0)": 1, "palette:color(0.72, 0.84, 0.76, 0.9)": 1, "palette:color(0.74, 0.88, 0.56, 1.0)": 1, "palette:color(0.76, 0.82, 0.70, 1.0)": 1, "palette:color(0.76, 0.84, 0.68, 0.85)": 1, "palette:color(0.76, 0.86, 0.74, 0.95)": 1, "palette:color(0.76, 0.86, 0.76, 0.88)": 1, "palette:color(0.76, 0.86, 0.78, 0.9)": 1, "palette:color(0.78, 0.88, 0.78, 0.85)": 1, "palette:color(0.84, 0.82, 0.74, 1.0)": 1, "palette:color(0.84, 0.94, 0.68, 1.0)": 1, "palette:color(0.92, 0.88, 0.82, 1.0)": 1, "palette:color(0.92, 0.96, 0.90, 1.0)": 1, "palette:color(0.92, 0.98, 0.88, 1.0)": 1, "palette:color(0.95, 0.86, 0.52, 1.0)": 1, "palette:color(0.95, 1.0, 0.90, 1.0)": 1, "palette:color(0.96, 1.0, 0.82, 1.0)": 1, "palette:color(0.96, 1.0, 0.84, 1.0)": 1, "palette:color(0.96, 1.0, 0.88, 1.0)": 1, "palette:color(0.96, 1.0, 0.92, 1.0)": 1, "palette:color(0.98, 0.78, 0.66, 1.0)": 1, "palette:color(0.98, 1.0, 0.84, 1.0)": 1, "palette:color(0.98, 1.0, 0.90, 1.0)": 1, "palette:color(0.98, 1.0, 0.92, 1.0)": 1, "palette:color(1.0, 0.96, 0.78, 1.0)": 1, "palette:color(1.0, 0.99, 0.86, 1.0)": 2},
     "game/world/foliage/organic_prop_materials.gd": {"palette:color(0.07, 0.21, 0.28)": 1, "palette:color(0.08, 0.18, 0.12)": 1, "palette:color(0.08, 0.23, 0.18)": 1, "palette:color(0.10, 0.21, 0.13)": 1, "palette:color(0.11, 0.23, 0.09)": 1, "palette:color(0.11, 0.27, 0.20)": 1, "palette:color(0.12, 0.31, 0.15)": 1, "palette:color(0.15, 0.27, 0.10)": 1, "palette:color(0.16, 0.29, 0.10)": 1, "palette:color(0.16, 0.29, 0.58)": 1, "palette:color(0.16, 0.35, 0.15)": 1, "palette:color(0.16, 0.39, 0.21)": 1, "palette:color(0.18, 0.26, 0.11)": 1, "palette:color(0.18, 0.31, 0.16)": 1, "palette:color(0.18, 0.42, 0.19)": 1, "palette:color(0.18, 0.45, 0.44)": 1, "palette:color(0.19, 0.34, 0.20)": 1, "palette:color(0.20, 0.36, 0.13)": 1, "palette:color(0.22, 0.38, 0.18)": 1, "palette:color(0.22, 0.40, 0.25)": 1, "palette:color(0.24, 0.17, 0.12)": 1, "palette:color(0.24, 0.36, 0.19)": 1, "palette:color(0.24, 0.39, 0.21)": 1, "palette:color(0.28, 0.29, 0.31)": 1, "palette:color(0.30, 0.50, 0.18)": 1, "palette:color(0.31, 0.35, 0.40)": 1, "palette:color(0.32, 0.43, 0.20)": 1, "palette:color(0.36, 0.22, 0.13)": 1, "palette:color(0.38, 0.54, 0.19)": 1, "palette:color(0.39, 0.39, 0.37)": 1, "palette:color(0.39, 0.54, 0.19)": 1, "palette:color(0.44, 0.39, 0.24)": 1, "palette:color(0.45, 0.31, 0.19)": 1, "palette:color(0.45, 0.58, 0.30)": 1, "palette:color(0.46, 0.64, 0.22)": 1, "palette:color(0.48, 0.64, 0.24)": 1, "palette:color(0.48, 0.70, 0.90)": 1, "palette:color(0.49, 0.47, 0.43)": 1, "palette:color(0.49, 0.56, 0.24)": 1, "palette:color(0.54, 0.58, 0.28)": 1, "palette:color(0.55, 0.44, 0.26)": 1, "palette:color(0.56, 0.50, 0.18)": 1, "palette:color(0.62, 0.14, 0.15)": 1, "palette:color(0.64, 0.52, 0.28)": 1, "palette:color(0.64, 0.56, 0.24)": 1, "palette:color(0.66, 0.59, 0.22)": 1, "palette:color(0.67, 0.64, 0.58)": 1, "palette:color(0.68, 0.71, 0.75)": 1, "palette:color(0.76, 0.59, 0.36)": 1, "palette:color(0.78, 0.64, 0.27)": 1, "palette:color(0.84, 0.67, 0.29)": 1, "palette:color(0.84, 0.79, 0.69)": 1, "palette:color(0.96, 0.79, 0.52)": 1, "rule:brass": 2, "rule:bronze": 2, "rule:gold": 2, "rule:iron": 2, "rule:royal": 2, "rule:steel": 2},
-    "game/world/grammar/cottage_grammar.gd": {"noun:goblin": 2, "noun:longhouse": 3, "noun:smithy": 4, "rule:copper": 1, "rule:noble": 1},
+    "game/world/grammar/cottage_grammar.gd": {"noun:goblin": 1, "noun:longhouse": 3, "noun:smithy": 4, "rule:copper": 1, "rule:noble": 1},
     "game/world/grammar/valley_site_plan.gd": {"noun:barrow": 2, "noun:smithy": 5, "noun:tavern": 6, "noun:watchtower": 2, "rule:cart": 1, "rule:forge": 2, "rule:wagon": 4, "rule:watermill": 2},
     "game/world/grammar/voxel_craft.gd": {"noun:ale": 2, "noun:barrow": 1, "noun:tavern": 3, "palette:#2c4650": 1, "palette:#2e1f12": 1, "palette:#35525a": 1, "palette:#3a2716": 1, "palette:#3e5d63": 1, "palette:#8e2c0a": 1, "palette:#8e7a5e": 1, "palette:#8fb0b4": 1, "palette:#a08a6a": 1, "palette:#a9c4c4": 1, "palette:#ae9a7c": 1, "palette:#c2400e": 1, "palette:#e8540f": 1, "palette:color(1.0, 0.5, 0.2)": 1, "palette:color(1.0, 0.54, 0.20)": 1, "palette:color(1.0, 0.56, 0.20)": 1, "palette:color(1.0, 0.56, 0.22)": 1, "palette:color(1.0, 0.56, 0.28)": 1, "palette:color(1.0, 0.58, 0.22)": 1, "palette:color(1.0, 0.66, 0.34)": 1, "palette:color(1.0, 0.7, 0.4)": 1, "palette:color(1.0, 0.70, 0.38)": 1, "palette:color(1.0, 0.72, 0.4)": 1, "palette:color(1.0, 0.72, 0.42)": 1, "palette:color(1.0, 0.74, 0.40)": 1, "palette:color(1.0, 0.74, 0.44)": 1, "palette:color(1.0, 0.76, 0.42)": 3, "palette:color(1.0, 0.78, 0.46)": 2, "palette:color(1.0, 0.80, 0.44)": 1, "rule:cart": 3, "rule:forge": 2, "rule:iron": 81, "rule:wagon": 1, "rule:waterwheel": 1},
     "game/world/grammar/voxel_overworld.gd": {"palette:#344c28": 1, "palette:#3a4a30": 1, "palette:#3c5624": 1, "palette:#456226": 1, "palette:#4c6a28": 1, "palette:#56584c": 1, "palette:#6e6a62": 1, "palette:#86827a": 1, "palette:#a8a49c": 1, "palette:#b9cbd8": 1, "palette:#d0d0cc": 1, "palette:color(0.95, 0.98, 1.0)": 1, "palette:color(1.0 / maxf(tuft_mean.r, 0.001)": 1},
@@ -1150,7 +1149,7 @@
     "game/world/hamlet/hamlet_residents.gd": {"rule:noble": 1},
     "game/world/hamlet/hamlet_stamper.gd": {"noun:longhouse": 1, "rule:iron": 4},
     "game/world/hamlet/hamlet_world.gd": {"palette:color(0.28, 0.33, 0.24)": 1, "palette:color(0.28, 0.50, 0.80)": 1, "palette:color(0.64, 0.71, 0.64)": 1, "palette:color(0.74, 0.81, 0.88)": 1, "palette:color(0.74, 0.82, 0.90)": 1, "palette:color(0.76, 0.84, 0.96)": 1, "palette:color(1.0, 0.78, 0.48)": 1, "palette:color(1.0, 0.82, 0.54)": 1, "palette:color(1.0, 0.87, 0.66)": 1, "palette:color(1.0, 0.89, 0.70)": 1, "palette:color(1.0, 0.95, 0.86)": 1},
-    "game/world/hamlet/plan_adapter.gd": {"noun:goblin": 1, "rule:noble": 1},
+    "game/world/hamlet/plan_adapter.gd": {"rule:noble": 1},
     "game/world/hamlet/site_source.gd": {"rule:empire": 2},
     "game/world/heraldry/heraldry_generator.gd": {"noun:goblin": 1, "palette:#101014": 1, "palette:#122e59": 1, "palette:#144224": 1, "palette:#1f4c8f": 1, "palette:#222228": 1, "palette:#23693c": 1, "palette:#241a12": 1, "palette:#26282c": 1, "palette:#30221a": 1, "palette:#356bba": 1, "palette:#358c54": 1, "palette:#383a3e": 1, "palette:#3a3a44": 1, "palette:#3c2c1e": 1, "palette:#3e2c1e": 1, "palette:#3e3a36": 1, "palette:#3f1647": 1, "palette:#4c3826": 1, "palette:#4c4844": 1, "palette:#4c4e54": 1, "palette:#524d46": 1, "palette:#5c5750": 1, "palette:#5e4630": 1, "palette:#5e5a54": 1, "palette:#662872": 1, "palette:#6d1414": 1, "palette:#6e6a62": 1, "palette:#7a7268": 1, "palette:#7e7a70": 1, "palette:#886420": 1, "palette:#8a3e99": 1, "palette:#8a8276": 1, "palette:#987216": 1, "palette:#9a9286": 1, "palette:#a49c8e": 1, "palette:#a67e1a": 1, "palette:#a82422": 1, "palette:#b4ac9a": 1, "palette:#b68a1e": 1, "palette:#b88c34": 1, "palette:#cf3c36": 1, "palette:#cfa22c": 1, "palette:#d8b050": 1, "palette:#e2b638": 1, "palette:#e4b838": 1, "palette:#ebd064": 1, "palette:#ece6d8": 1, "palette:#f8da72": 1, "palette:#fae07c": 1, "palette:#fcfaf2": 1, "palette:#ff8028": 1, "palette:#ffd468": 1, "rule:anvil": 7, "rule:brass": 2, "rule:copper": 1, "rule:crown": 6, "rule:gold": 9, "rule:heraldry": 7, "rule:iron": 11, "rule:silver": 2},
     "game/world/inn_rooms.gd": {"noun:potion": 2, "rule:books": 1, "rule:brass": 3, "rule:gold": 3, "rule:iron": 2},
