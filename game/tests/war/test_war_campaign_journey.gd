@@ -233,6 +233,31 @@ func _flagon(choice: String) -> bool:
 	return true
 
 
+## The messenger from the host: he comes to wherever the player stands; the interact key hears him, a click sends him back.
+func _hear(gate: String) -> void:
+	await _close_cards()
+	var m := _wc().messenger
+	var from := Vector3.INF
+	var t_end := Time.get_ticks_msec() + 90000
+	while Time.get_ticks_msec() < t_end:
+		await _frames(2)
+		if from == Vector3.INF and m.state == "coming":
+			from = m.pos
+		if m.last_prompt != "" and m.state == "here":
+			break
+	var said := m.last_prompt
+	var board0: int = (v.session.quest_board.get(&"proclamations") as Array).size()
+	await _press(&"interact")
+	await _frames(4)
+	var text := _card_text()
+	var news := String(_told("battle")[0].text) if not _told("battle").is_empty() else "?"
+	_ok(gate, "MESSENGER: a runner from the host finds the ruler, and his own mouth tells the battle", said.contains("messenger") and m.is_card_open() and text.contains(news)
+		and from != Vector3.INF and from.distance_to(v.player_actor.global_position) > 15.0, "prompt '%s', from %s, state '%s', %s" % [said, str(from), m.state, text.left(260)])
+	await _click("messenger_go")
+	await _frames(6)
+	_ok(gate, "MESSENGER: heard once; then the board has it", not _told("word_heard").is_empty() and (v.session.quest_board.get(&"proclamations") as Array).size() >= board0 and not m.is_card_open(), str(_told("word_heard")).left(200))
+
+
 func _wc() -> ValleyWarCampaign:
 	return ValleyWarCampaign.of(v)
 
@@ -387,6 +412,9 @@ func _journey_march() -> void:
 			break
 	_ok("MARCH", "on the march the hours pass and the battle opens around the player", vb.is_active(),
 		"told %s" % str(_wc().log_lines.map(func(l: Dictionary) -> String: return String(l.kind))))
+	var sky := ValleyOrientation.visible_minute(v)
+	_ok("MARCH", "the sky's hour goes with the Chronicle's on the road", absi(sky - int(v.session.chronicle.call(&"get_tick"))) <= 62 and sky / 60 % 24 >= 9, "sky %02d:%02d, Chronicle %02d:%02d" % [
+		sky / 60 % 24, sky % 60, int(v.session.chronicle.call(&"get_tick")) / 60 % 24, int(v.session.chronicle.call(&"get_tick")) % 60])
 	await _press(&"warband_charge")
 	var t_end := Time.get_ticks_msec() + 240000
 	while vb.is_active() and Time.get_ticks_msec() < t_end:
@@ -469,6 +497,7 @@ func _journey_stay() -> void:
 	_ok("STAY", "at the march the neighbours stand with the enemy, as the envoys said", not _told("answered").is_empty(), str(_told("answered")))
 	_ok("STAY", "scouts warn the town before the hosts meet", not _told("warning").is_empty(), str(_told("warning")))
 	_ok("STAY", "the battle fought without the player reaches the town as news", not _told("battle").is_empty(), "after %d h: %s" % [h, str(_told("battle"))])
+	await _hear("STAY")
 	for _i in 300:
 		await _frames(1)
 		if _wc().card_kind() == "terms":
@@ -532,6 +561,8 @@ func _lose_a_battle(gate: String) -> bool:
 	await _hours_until(func() -> bool: return not _told("battle").is_empty(), 30)
 	_ok(gate, "with no setup, by the crown chosen on New Journey: the battle is lost, and the town hears it",
 		not _told("battle").is_empty() and String(_told("battle")[0].text).contains("beaten"), str(_told("battle")))
+	if not _told("battle").is_empty():
+		await _hear(gate)
 	return not _told("battle").is_empty()
 
 
