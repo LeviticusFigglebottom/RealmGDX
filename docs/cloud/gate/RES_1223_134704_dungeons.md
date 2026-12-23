@@ -1,4 +1,4 @@
-# Result 1223_134704_dungeons (part, 2 to come, 16:13 UTC, by GT8)
+# Result 1223_134704_dungeons (part, 1 to come, 16:17 UTC, by GT8)
 - branch: claude/prod-moments-one@e9dc630d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -12,6 +12,7 @@
 | moments_fey_hollow | 0 | 166 | 0 | 0 |
 | moments_haunted_manor | 0 | 148 | 0 | 0 |
 | moments_ice_cavern | 0 | 167 | 0 | 0 |
+| moments_insect_hive | 0 | 167 | 0 | 0 |
 | moments_lair | 0 | 162 | 0 | 0 |
 | moments_lava_depth | 0 | 205 | 0 | 0 |
 | moments_mine | 0 | 171 | 0 | 0 |
@@ -84,6 +85,13 @@ SUMMARY test_site_moments: 5 passed, 0 failed
   [PASS] MO2 ice_cavern: staged in 6 of 6 levels, new faults of the walk [], no room in []
   [PASS] MO30 ice_cavern: nothing of it stands on a stair or before a door []; planted, one that does is found: true
 SUMMARY test_site_moments: 4 passed, 0 failed
+```
+
+**moments_insect_hive** (rc=0, 167 s)
+```
+  [PASS] MO2 insect_hive: staged in 6 of 6 levels, new faults of the walk [], no room in []
+  [PASS] MO30 insect_hive: nothing of it stands on a stair or before a door []; planted, one that does is found: true
+SUMMARY test_site_moments: 5 passed, 0 failed
 ```
 
 **moments_lair** (rc=0, 162 s)
