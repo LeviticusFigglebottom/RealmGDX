@@ -157,6 +157,8 @@ func _plan(from: Control, target: Control) -> Array:
 				n = prev[n]
 			return path
 		for b: JoyButton in _DIRS.keys():
+			if c is OptionButton and b in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]:
+				continue                       # they step its choice (polish/pad_controls.gd)
 			var nb := c.find_valid_focus_neighbor(_DIRS[b])
 			if nb != null and not prev.has(nb):
 				prev[nb] = c

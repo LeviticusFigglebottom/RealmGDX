@@ -9,7 +9,7 @@ const Words := preload("res://ui/kit/screen_words.gd")
 const ORDER := {"error": 0, "warn": 1, "adjust": 2, "info": 3}
 const HEADS := {"error": "menu.clash.head_error", "warn": "menu.clash.head_warn", "adjust": "menu.clash.head_adjust", "info": "menu.clash.head_info"}
 ## Rules the schema warns of without saying what to do.
-const MORE_ADVICE := {"R04_massive_world": {"world.size_km": 8.0}, "R14_stagnation": {"sim.stagnation_guard": true}, "R16_short_days_full_needs": {"player.needs": "wet_cold"}}
+const MORE_ADVICE := {"R04_massive_world": {"world.size_km": 8.0}, "R14_stagnation": {"sim.dynamism": "medium"}, "R16_short_days_full_needs": {"player.needs": "wet_cold"}}
 
 
 ## The hits in the order they are told: what cannot grow, what clashes, what was corrected, what is only worth knowing.
