@@ -8,6 +8,7 @@ extends SceneTree
 ##   H4 the outside is the house grown without dwellers: same size, door, columns' tops, and every voxel that is not
 ##      within a room.
 ##   H5 the craft keys tell a home from a plain house of the same seed; a plain house's key is what it was.
+##   T1..T6 the same for the houses of the town's trades, and a keeper's place in each, out of the way in from the door.
 ## Each check has a planted fault it must catch.
 ## godot --headless --path game --script res://world/grammar/tests/test_homes_inside.gd
 
@@ -18,6 +19,16 @@ const SEEDS := {"cottage_n": 22, "cottage_s": 23, "cottage_nw": 21, "cottage_ne"
 const SHOWS := {"merchant": "counting_table", "smith": "anvil", "healer": "herbs", "guard": "weapon_rack", "champion": "harness_stand",
 	"farmer": "tools", "baker": "flour", "devout": "shrine", "collector": "bones", "bookish": "books", "children": "toys"}
 const NO_PIECE: Array[String] = ["orderly", "hoarder"]          # these are the clutter knob
+## The trades' houses: type and seed of the site, and what each must show.
+const TRADES := {
+	"cottage_flagon": ["cottage", 22, ["counter", "goods", "barrel", "keeper"]],
+	"cottage_sw": ["cottage", 21, ["counter", "oven", "trough", "flour", "bread", "keeper"]],
+	"cottage_back_nw": ["cottage", 24, ["altar", "shrine", "bench", "keeper"]],
+	"cottage_back_ne": ["cottage", 25, ["map_table", "weapon_rack", "cell", "bed_bunk", "keeper"]],
+	"farmstead_barn": ["farmstead", 26, ["stalls", "hay", "saddle", "tools", "hearth", "keeper"]],
+	"smithy": ["smithy", 12, ["anvil", "forge", "quench", "counter", "keeper"]],
+}
+const KEEPER_OFF := 14.4              # 0.9 m in voxels
 const CAP_H := 26
 const STEP := 4
 
@@ -156,6 +167,81 @@ static func outside_fault(a: VoxelVolume, b: VoxelVolume, rooms: Array) -> Strin
 	return ""
 
 
+## What is wrong with the keeper's place among `looks` ("" when nothing): one of them, on the ground floor, facing along
+## an axis, out of the way in from the door.
+static func keeper_fault(looks: Array, door: Array, n: Vector2i) -> String:
+	var ks: Array = looks.filter(func(l: Array) -> bool: return String(l[0]) == "keeper")
+	if ks.size() != 1:
+		return "%d keepers" % ks.size()
+	var k: Array = ks[0]
+	if String(k[1]) != "g" or k.size() != 7 or absi(int(k[5])) + absi(int(k[6])) != 1:
+		return "no floor or no way to face"
+	var r := Vector2i(int(k[2]) - int(door[0]), int(k[4]) - int(door[2]))
+	var deep := -(r.x * n.x + r.y * n.y)
+	var side := absi(r.x * n.y - r.y * n.x)
+	var gap := Vector2(maxf(side - (int(door[3]) / 2 + 2), 0.0), maxf(deep - 32, 0.0)).length()
+	return "" if gap >= KEEPER_OFF else "%.1f voxels from the way in" % gap
+
+
+## The trades' houses, each grown as the valley grows it.
+func _trades(homes: Dictionary) -> void:
+	for id: String in TRADES:
+		var home: Dictionary = homes.get(id, {})
+		_ok(home.has("trade"), "T1 %s has a row with its trade" % id)
+		var type: String = TRADES[id][0]
+		var sd: int = TRADES[id][1]
+		var g0 := Craft.new().grow_structure(type, sd)
+		var g := Craft.new().grow_structure(type, sd, {"home": home})
+		var vol: VoxelVolume = g["vol"]
+		var meta: Dictionary = g["meta"]
+		var looks: Array = meta["looks"]
+		var kinds: Array = looks.map(func(l: Array) -> String: return String(l[0]))
+		var want: Array = TRADES[id][2]
+		_ok(want.all(func(k: String) -> bool: return kinds.has(k)), "T2 %s, %s: %s" % [id, home.get("trade"), ", ".join(PackedStringArray(kinds))])
+		var fd: Array = meta["front_door"]
+		var kf := keeper_fault(looks, fd, Vector2i(0, 1))
+		_ok(kf == "", "T3 %s: its keeper stands at work, out of the way in %s" % [id, kf])
+		var solid := PackedByteArray()
+		solid.resize(256)
+		var pal: VoxelPalette = vol.get_meta(&"m4_palette") if vol.has_meta(&"m4_palette") else VoxelPalette.new(&"cottage")
+		var ents: Array = pal.get("_entries")
+		for i in range(1, mini(256, ents.size())):
+			solid[i] = 1 if float(ents[i][1]) <= 0.0 else 0
+		var from := Vector3i(int(fd[0]), int(fd[1]), int(fd[2]) + 3)
+		var seen := walk(vol, solid, from)
+		_ok(unreached(looks, seen).is_empty(), "T4 %s: all %d looks walked to from the front door %s" % [id, looks.size(), unreached(looks, seen)])
+		var rooms: Array = []
+		if type != "smithy":
+			var plan := CottageGrammar.plan_for({"type": type, "plan_seed": sd}, {"culture": "hearthfolk", "biome": "temperate_meadow"})
+			HomeDwellers.settle(plan, home)
+			var pf := CottageGrammar.prefab(plan)
+			rooms = CottageGrammar.room_rects(plan, pf.c).values()
+			var notes: Array = Array(pf.c.anchors[&"interior_log"]).filter(func(n: String) -> bool: return n.begins_with("unreached") or n.begins_with("overhang"))
+			_ok(notes.is_empty(), "T2 %s: nothing unreached, nothing over another's floor %s" % [id, notes])
+		var of := outside_fault(g0["vol"], vol, rooms)
+		var same := true
+		for k: String in g0["meta"]:
+			same = same and str(g0["meta"][k]) == str(meta[k])
+		_ok(of == "" and same, "T5 %s: outside, door and footprint as without its trade %s" % [id, of])
+		var a := Craft.new().finish_structure(g)
+		var b := Craft.new().finish_structure({"vol": vol, "meta": JSON.parse_string(JSON.stringify(meta, "", true, true))})
+		_ok(CraftJob.prefab_digest(a) == CraftJob.prefab_digest(b), "T6 %s: the same house read back from the cache's words" % id)
+		if id == "cottage_flagon":
+			var at_door: Array = looks.duplicate(true)
+			for l: Array in at_door:
+				if String(l[0]) == "keeper":
+					l[2] = fd[0]
+					l[4] = int(fd[2]) - 20
+			_ok(keeper_fault(at_door, fd, Vector2i(0, 1)) != "", "T3 planted: a keeper in the doorway is caught")
+			_ok(keeper_fault([], fd, Vector2i(0, 1)) != "", "T3 planted: a shop without a keeper is caught")
+		elif id == "smithy":
+			var shut := VoxelVolume.new()
+			shut.create(vol.get_size())
+			shut.set_data(vol.get_data())
+			shut.fill_box(Vector3i(int(fd[0]) - 30, int(fd[1]), int(fd[2]) - 1), Vector3i(int(fd[0]) + 60, int(fd[1]) + 30, int(fd[2])), solid.find(1))
+			_ok(unreached(looks, walk(shut, solid, from)).size() == looks.size(), "T4 planted: a walled-up front leaves nothing reached")
+
+
 func _plan(seed_v: int, home: Dictionary) -> BuildingPlan:
 	var p := CottageGrammar.plan_for({"type": "cottage", "plan_seed": seed_v}, {"culture": "hearthfolk", "biome": "temperate_meadow"})
 	HomeDwellers.settle(p, home)
@@ -168,6 +254,8 @@ func _run() -> void:
 	var res: Array = (DataRoot.load_json("ai/belorgard_residents.json") as Dictionary)["residents"]
 	_ok(homes.size() >= 4 and SEEDS.keys().all(func(k: String) -> bool: return homes.has(k)), "H1 the four homes are in the data")
 	for id: String in homes:
+		if (homes[id] as Dictionary).has("trade"):
+			continue                             # a trade's house: its people are the town life's
 		var f := home_fault(id, homes[id], res, doc)
 		_ok(f == "", "H1 %s agrees with who lives there %s" % [id, f])
 	for plant: Array in [["wealth", "poor"], ["role", "smith"], ["nature", ["children"]]]:
@@ -220,6 +308,7 @@ func _run() -> void:
 			_ok((g["vol"] as VoxelVolume).get_data() == (pf.vol as VoxelVolume).get_data() and (done["looks"] as Array).size() == looks.size() and done.has("front_door"),
 				"H5 the craft grows the same house, its looks and door with it")
 			_ok(not Craft.new().grow_structure("cottage", sd)["meta"].has("looks"), "H5 a plain house carries none")
+	_trades(homes)
 	var st := {"kind": "structure", "type": "cottage", "seed": 23}
 	var key0 := CraftJob.key_of(st)
 	st["home"] = homes["cottage_ne"]

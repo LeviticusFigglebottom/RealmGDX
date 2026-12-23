@@ -4,7 +4,8 @@ extends RefCounted
 ## everything that grows that house (VoxelCraftJob, CraftCellPatch, ValleyMatterSite) hands it to `settle`, which puts
 ## it over the plan's drawn household after CottageGrammar.plan_for: walls, roof, door and chimney are the seed's, only
 ## CottageInterior reads it. `tag` is its part of the craft keys: a house without a home keys and grows as before.
-## Read on the main thread (`all`); the workers get their own copies with the site.
+## A row with a `trade` is no home but that trade's house, its keeper at work in it (TradeRooms; the smithy's builder has
+## furnished it already: BuilderLooks). Read on the main thread (`all`); the workers get their own copies with the site.
 
 const DATA_SUB := "towns/homes.json"
 const _ThemeData := preload("res://themes/theme_data.gd")
@@ -27,7 +28,7 @@ static func tag(site: Dictionary) -> String:
 	if not (v is Dictionary) or (v as Dictionary).is_empty():
 		return ""
 	var h: Dictionary = v
-	return "|h:%s,%s,%s,%d,%s" % [String(h.get("wealth", "")), String(h.get("role", "")), "+".join(PackedStringArray(h.get("also", []))),
+	return "|h:%s%s,%s,%s,%d,%s" % ["%s:" % h["trade"] if h.has("trade") else "", String(h.get("wealth", "")), String(h.get("role", "")), "+".join(PackedStringArray(h.get("also", []))),
 		int(h.get("household", 0)), "+".join(PackedStringArray(h.get("nature", [])))]
 
 
@@ -36,6 +37,8 @@ static func settle(plan: BuildingPlan, home: Dictionary) -> void:
 	if home.is_empty() or plan.interior.is_empty():
 		return
 	var it: Dictionary = plan.interior.duplicate(true)
+	if home.has("trade"):
+		it["trade"] = StringName(String(home["trade"]))
 	it["wealth"] = StringName(String(home.get("wealth", it["wealth"])))
 	it["role"] = StringName(String(home.get("role", it["role"])))
 	it["household"] = clampi(int(home.get("household", it["household"])), 1, 6)
