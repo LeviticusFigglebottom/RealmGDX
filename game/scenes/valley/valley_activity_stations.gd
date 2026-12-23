@@ -258,6 +258,9 @@ const PRACTICE: Dictionary = {
 	"perfect_parry": {"minutes": 20, "use": "parry"},
 	"riposte_strike": {"minutes": 20, "use": "riposte"},
 	"directional_drill": {"minutes": 20, "use": "light_hit"},
+	"pick_wardlock_pin": {"minutes": 10, "bound": "pin", "source": "practice:pin"},
+	"test_spool_tension": {"minutes": 10, "bound": "feel", "source": "practice:feel"},
+	"disarm_crossbow_trap": {"minutes": 20, "bound": "trap", "source": "practice:trap"},
 }
 
 const FORMATION_CYCLE: Array[String] = ["shield_wall", "wedge_charge", "ambush_crescent"]
@@ -1063,6 +1066,9 @@ func _practise(sid: int, act_id: String, arm: String) -> String:
 		var got := _session.progression.weapon_skills.record_combat_use(sid, arm, String(pr["use"]), {"target_kind": "training_dummy"})
 		skill = arm if int(got.get("xp_gained", 0)) > 0 else ""
 	var book := LoreSk.book(_session)
+	if pr.has("source") and bl.practise(sid, String(pr["bound"]), int(pr["minutes"])) and book != null:
+		var did := book.use(sid, String(pr["source"]))
+		skill = String(did.get("skill", "")) if float(did.get("gained", 0.0)) > 0.0 else ""
 	var word := book.word("skills", skill, "work") if book != null and skill != "" else ""
 	return ScreenWords.w("screen.practice.learned", {"skill": word}) if word != "" else ""
 
@@ -1075,6 +1081,8 @@ func _practice_hint(sid: int, act_id: String, hint: String) -> String:
 	var out := "%s. %s" % [hint, ScreenWords.w("screen.practice.takes", {"n": int(pr["minutes"])})]
 	if pr.has("use") and not _session.progression.weapon_skills.post_teaches(sid, _practice_arm(sid, ensure_slot_initialized(sid), act_id), String(pr["use"])):
 		out += " " + ScreenWords.w("screen.practice.post_spent")
+	if pr.has("bound") and not bool(ValleySkillLessons.of(_session).bound_check(sid, String(pr["bound"]))["ok"]):
+		out += " " + ScreenWords.w("screen.practice.day_spent")
 	return out
 
 
