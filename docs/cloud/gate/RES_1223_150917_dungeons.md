@@ -1,4 +1,4 @@
-# Result 1223_150917_dungeons (part, 5 to come, 17:18 UTC, by GT8)
+# Result 1223_150917_dungeons (part, 5 to come, 17:19 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@8ecc7f9d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -307,5 +307,7 @@ op_lint: 0 open operators. **test_near_things: 4 of 4 green. With `--plant=tube`
 **test_site_closed is done and green: 648 levels of all 25 kinds and the 17 hand-made ones, six seeds, no hole.** byhand_pure (PH0 to PH5): 17 of 17; the three scales with no way on (18e7a09f) are mended.
 
 **PH6, one more that is not finished: s5_site_2 (mine), pz0 counterweight_scales in L0R05.** Like last_shift it is a pair of scales; here the bot names no thing it could not get at. Both run once more (byhand_again_). Seeds 1 to 4, 6 and 7, tower_downward and widows_light are played to the end.
+
+**PH6 in all: 40 of 42 places played to the end.** The two that are not, last_shift and s5_site_2, fail again in the same way, so it is not chance; both at counterweight_scales. test_site_puzzles green.
 
 
