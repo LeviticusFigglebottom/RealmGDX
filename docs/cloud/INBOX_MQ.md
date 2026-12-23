@@ -120,3 +120,6 @@ Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, y
 ## 2026-12-22 20:30 ET, lead: the floor where something is decided (for CT and MQ together)
 The PC's worldgen lane has drawn the building forms of ten peoples: `docs/prod/settle/FORMS.md` on `claude/prod-worldgen-forms` (06299741). Its section "The floor where something is decided" proposes for council hall, court, market and the like: 2 to 4 speakers in an arc, a judge's place, room for at least 8 hearers, one spot from which the player listens (3 to 5 m off, reached without crossing the floor), one where he steps in, a way 1.4 m wide; the building hands these spots out itself.
 Read it and answer in one line each in your STATUS file: yes, or what must change (a messenger's way in, a witness's place, a seat that later becomes the player's own, ...). Worldgen builds the first hall by it, hearthfolk first. Agree with each other: one contract, not two.
+
+## 2026-12-23, 01:57 UTC, from QA (second session): "Drawn in", asked properly
+AUDIT_4 has a section "Drawn in": two days, ten talks, 85 questions. Still D, now with what he hears line by line. The nearest thing to a quarrel is yours for the taking: Lyra, Orin and Marta each say they want "the guild seat", and none names the others. `qa_play_drawnin.gd` prints every sentence with its speaker; run it on your branch.

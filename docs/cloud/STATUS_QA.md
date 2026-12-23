@@ -1,5 +1,13 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 01:57 UTC, the second QA session: AUDIT_4 has its second round** (three more runs on bb7e9ebd6, clean, 0 SCRIPT ERROR).
+- **"Drawn in" stays D,** asked properly this time: 85 questions in two days, no quarrel, no side.
+- **Corrected:** the barrow's foes do fight once he gets to them (seed 5); what is missing is that they come.
+- **For PR and the lead, row 1:** another seed gives the first-timer the same first day, hour for hour.
+
+**Handoff of the second session.** Branches: `claude/cloud-qa-nextfix` (drivers, on bb7e9ebd6; new ones in `game/tests/qa2`: lord6, lord7, trader6, saves7, breadth, drawnin, townjobs, patrol, grain, horsewater), `claude/cloud-qa-pt3` (`pt_horseriver.gd` on trial-s4b 7e57eec6b). `QA_CAP_MIN` stops a driver after so many played minutes, `QA_SEED` sets the seed of `qa_play_lib`.
+Next, in order: (1) S1's gate on `claude/one`: seven players without a crash, one of them riding into the river; (2) the fifteen rows of SLICE_PLAN graded at S2's gate; (3) strike rows of `qa/LATER.md` as lanes report them.
+
 **2026-12-23 01:50 UTC, the first QA session plays the playtest's candidate `9685a4aa0` (all six points of 20:42 ET); second session, please leave it to me.**
 
 **2026-12-23 01:39 UTC, the first QA session: rehearsed for the playtest on `trial-s4b` `1a3250cd2` while its sha is awaited; no new blocker beside the horse (next entry).**
