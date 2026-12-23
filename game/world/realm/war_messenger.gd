@@ -65,6 +65,15 @@ func holds_terms(slot: int) -> bool:
 	return not _word(slot).is_empty() and _t < HOLD_S
 
 
+## A word from the war is waiting or being told: nobody of the town runs up to him then (ValleyMatters). One messenger at a
+## time, and the war's goes first; a runner of the town who is on his way already finishes, and the host's man waits for him.
+static func afoot(p_host: Node, slot: int) -> bool:
+	var n := p_host.get_node_or_null(ValleyWarCampaign.NODE_NAME) as ValleyWarCampaign
+	if n == null:
+		return false
+	return not (n.slot_state(slot).get("word", {}) as Dictionary).is_empty() or (n.messenger != null and n.messenger.is_card_open())
+
+
 func send(slot: int, text: String) -> void:
 	campaign.slot_state(slot)["word"] = {"text": text, "since": campaign._now()}
 	if slot == campaign.local_slot():
@@ -80,7 +89,7 @@ func frame(dt: float) -> void:
 			state = "leaving"
 	elif campaign._now() - int(w.get("since", 0)) >= LATE_MIN:
 		_leave_word(slot, String(w.text))
-	elif state == "" or state == "leaving":
+	elif (state == "" or state == "leaving") and not ValleyMatters.runner_out(_host()):
 		_set_out()
 	if state != "" and not campaign.away_below():
 		_walk(dt)
