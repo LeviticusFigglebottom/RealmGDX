@@ -63,7 +63,7 @@ static func body(parts: Array, scale := 1.0, body_name := "Solid") -> StaticBody
 			var w := pxf * a
 			var r := Rect2(w.position.x, w.position.z, w.size.x, w.size.z)
 			foot = r if foot.size == Vector2.ZERO else foot.merge(r)
-	var way_in := parts.size() == 1 and String(parts[0]["model"]) in WAYS_IN
+	var way_in := parts.size() == 1 and WAYS_IN.has(String(parts[0]["model"]))
 	if foot.size != Vector2.ZERO:                 # and whoever walks without physics goes round it
 		b.tree_entered.connect(func() -> void: WalkRound.stand(b, foot, way_in))
 		b.tree_exiting.connect(WalkRound.gone.bind(b.get_instance_id()))

@@ -14,9 +14,9 @@ const WARM_US := 60
 const OUT_MPS := 3.0               # somebody caught inside when a thing is put up comes out at this pace
 
 static var on := true                            # tests: false = as it was, straight through
-static var _standing: Dictionary = {}            # body instance id -> [centre, half x, half z, axis x, axis z]
-static var _doors: Dictionary = {}               # body instance id -> the ground before its way in
-static var _version := 0
+static var _standing: Dictionary = {}            # op_lint: static ok, written as a body enters or leaves the tree: main thread. Body instance id -> [centre, half x, half z, axis x, axis z]
+static var _doors: Dictionary = {}               # op_lint: static ok, as _standing. Body instance id -> the ground before its way in
+static var _version := 0                         # op_lint: static ok, as _standing
 static var _town: WeakRef = null                 # the walked town's TownNav, once there is one
 static var _bare: TownNav = null                 # the register alone, where there is no town
 static var _seen: Dictionary = {}                # nav instance id -> the version it holds
