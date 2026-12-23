@@ -48,6 +48,14 @@ func reduced_motion() -> bool:
 	return pc != null and is_instance_valid(pc) and bool(pc.get("motion_reduction"))
 
 
+## gameplay.gore of this player: "off", "low" or "full" (what each shows: data/combat/gore.json).
+func gore_level() -> String:
+	var ps := _prop("prefs_store") as ClientPrefsStore
+	var g := String(ps.get_pref(slot, "gameplay.gore")) if ps != null else "low"
+	RigActor.gore = g if g in ["off", "low", "full"] else "low"
+	return RigActor.gore
+
+
 func _hit_stop_scale() -> float:
 	var pa: Variant = _prop("player_actor")
 	if pa != null and is_instance_valid(pa):
@@ -128,7 +136,7 @@ func on_player_hit(hit_info: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 	# The view rides the hero's blow: up a little, and toward the side the swing travels.
 	var yaw_sign := float(ctx.get("swing_side", 0.0))
 	_apply_camera(float(feel.kick_deg), float(feel.kick_deg) * 0.45 * yaw_sign, float(feel.shake), float(feel.fov_punch))
-	_spawn_vfx(feel, at, tid, ctx.get("swing_dir", dir) as Vector3)
+	_spawn_vfx(feel, at, tid, ctx.get("swing_dir", Vector3.UP * 0.5 - dir) as Vector3, dir)      # (an arrow, a bolt: back the way it came)
 	_play(feel.audio, at)
 	if float(feel.knock_m) > 0.0 and tid != "" and not bool(ev.kill):
 		_knock(tid, dir, float(feel.knock_m))
@@ -216,10 +224,9 @@ func on_enemy_blow(event_info: Dictionary, at: Vector3, shield_material := "meta
 				int(rr.get("cubes", 8)), float(rr.get("life_s", 0.35)), "parry:" + attacker)
 		_show_word(String(event_info.get("attacker_name", "")), -1.0, String(feel.word))
 	elif kind == "hit_taken" and vfx_ok:
-		var vd2: Dictionary = CombatImpactFeel.doc().get("vfx", {})
 		var cls := "dust"
-		vfx.call("spawn_impact", at, _toward_camera(at), cls, (vd2.get("classes", {}) as Dictionary).get(cls, {}),
-			float((feel.vfx as Dictionary).get("scale", 1.0)), Vector3.ZERO, {}, attacker)
+		vfx.call("spawn_impact", at, _toward_camera(at), cls, CombatImpactFeel.splinters(cls, "low"),
+			float((feel.vfx as Dictionary).get("scale", 1.0)), Vector3.ZERO, attacker)
 	if counter:
 		_show_word(String(event_info.get("attacker_name", "")), -1.0,
 			String((CombatImpactFeel.doc().get("words", {}) as Dictionary).get("counter", "Caught mid-swing!")))
@@ -339,7 +346,7 @@ func _apply_camera(kick_deg: float, yaw_deg: float, shake: float, fov_punch: flo
 		pc.call(&"add_fov_punch", fov_punch)
 
 
-func _spawn_vfx(feel: Dictionary, at: Vector3, tid: String, swing_dir: Vector3) -> void:
+func _spawn_vfx(feel: Dictionary, at: Vector3, tid: String, swing_dir: Vector3, knock_dir: Vector3) -> void:
 	var vfx: Variant = _prop("combat_feedback_vfx")
 	if vfx == null or not is_instance_valid(vfx):
 		return
@@ -350,30 +357,25 @@ func _spawn_vfx(feel: Dictionary, at: Vector3, tid: String, swing_dir: Vector3) 
 	if String(feel.get("kind", "")) == "blocked_by_enemy":
 		vfx.call("spawn_block_spark", at, _toward_camera(at), cls == "chips", src)
 		return
-	var streak: Dictionary = vd.get("streak", {}) if bool(v.get("streak", false)) else {}
 	var sd := swing_dir
 	if sd.length_squared() < 1e-6:
 		sd = Vector3.RIGHT
-	vfx.call("spawn_impact", at, _toward_camera(at), cls, (vd.get("classes", {}) as Dictionary).get(cls, {}),
-		float(v.get("scale", 1.0)), sd, streak, src)
-	if float(v.get("burst", 1.0)) > 1.0 and vfx.has_method(&"spawn_heavy_burst"):
-		vfx.call("spawn_heavy_burst", at, _toward_camera(at), (vd.get("classes", {}) as Dictionary).get(cls, {}),
-			float(v.get("burst", 1.0)), src)
-	var gr: Dictionary = vd.get("ground_ring", {})
-	if float(feel.get("knock_m", 0.0)) >= float(gr.get("min_knock_m", INF)) and vfx.has_method(&"spawn_ground_ring"):
-		var row: Dictionary = _rows_by_id.get(tid, {})
-		var feet: Vector3 = row.get("feet", row.get("pos", at - Vector3(0.0, 1.0, 0.0)))
-		vfx.call("spawn_ground_ring", feet, float(gr.get("radius_m", 0.85)), Color.html(String(gr.get("color", "#a8987c"))),
-			int(gr.get("cubes", 12)), float(gr.get("life_s", 0.5)), float(gr.get("size_vox", 3.0)), src)
-	var ring := String(v.get("ring", ""))
-	if ring != "":
-		var rr: Dictionary = vd.get(ring + "_ring", {})
-		vfx.call("spawn_ring", at - Vector3(0.0, 0.3, 0.0), float(rr.get("radius_m", 0.5)), Color.html(String(rr.get("color", "#ffffff"))),
-			int(rr.get("cubes", 8)), float(rr.get("life_s", 0.35)), src)
+	var gore := gore_level()
+	var spec := CombatImpactFeel.splinters(cls, gore)
+	if cls == "spray" and gore == "off":
+		cls = "dust"                       # bloodless: a scuff of cloth
+	var row: Dictionary = _rows_by_id.get(tid, {})
+	var feet: Vector3 = row.get("feet", row.get("pos", at - Vector3(0.0, 1.0, 0.0)))
+	vfx.call("spawn_impact", at, _toward_camera(at), cls, spec, float(v.get("scale", 1.0)), sd, src, feet.y)
+	if float(v.get("burst", 1.0)) > 1.0:
+		vfx.call("spawn_heavy_burst", at, _toward_camera(at), cls, spec, float(v.get("burst", 1.0)), sd, src, feet.y)
+	var hd: Dictionary = vd.get("heel_dust", {})
+	if float(feel.get("knock_m", 0.0)) >= float(hd.get("min_knock_m", INF)):
+		vfx.call("spawn_heel_dust", feet, knock_dir, hd, src)
 	if String(feel.get("kind", "")) != "blocked_by_enemy":
 		var target_node := _target_node(tid)
 		if target_node != null:
-			vfx.call("flash_target", target_node, 0.07 if not bool(v.get("ring", "") == "riposte") else 0.12)
+			vfx.call("flash_target", target_node, 0.12 if String(feel.get("word", "")) == "Riposte!" else 0.07)
 
 
 func _target_node(tid: String) -> Node:

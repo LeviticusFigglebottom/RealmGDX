@@ -11,6 +11,35 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+## What of the spray's rows does not say the same as gore.json, or breaks its own rules for the level.
+static func _gore_differs(gore_doc: Dictionary, feel_doc: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	var rows: Dictionary = (feel_doc.vfx as Dictionary).get("spray", {})
+	var said := 0
+	for e: Dictionary in gore_doc.get("events", []):
+		if not (String(e.event) in ["hit_flesh", "heavy_hit"]):
+			continue
+		for lvl: String in ["off", "low", "full"]:
+			said += 1
+			if String((e.get("particles", {}) as Dictionary).get(lvl, "?")) != String((rows.get(lvl, {}) as Dictionary).get("particles", "")):
+				out.append("%s/%s" % [e.event, lvl])
+	if said != 6:
+		out.append("gore.json says %d of 6" % said)
+	for lvl: String in rows:
+		var r: Dictionary = rows[lvl]
+		if (int(r.get("drops", 0)) > 0) != (lvl == "full"):
+			out.append(lvl + " drops")
+		if lvl != "full" and float(r.life_s) * 1.2 > 0.5:
+			out.append(lvl + " stays")
+		for c_v: Variant in r.colors:
+			var c := Color.html(String(c_v))
+			if lvl == "off" and c.r - c.g > 0.12:
+				out.append("off is red")
+			if c.r > 0.45 and c.g < 0.25 and c.b < 0.25:
+				out.append(lvl + " too red")
+	return out
+
+
 func _gate(id: String, ok: bool, title: String, detail := "") -> void:
 	if ok:
 		_passed += 1
@@ -140,16 +169,17 @@ func _run() -> void:
 	var classes := {}
 	for m: String in ["metal", "plate", "wood", "bone", "leather", "cloth", "stone", "flesh"]:
 		classes[m] = CombatImpactFeel.material_class(m)
-	var flash: Dictionary = (CombatImpactFeel.doc().vfx.classes as Dictionary).get("flash", {})
-	var no_red := true
-	for c_v: Variant in flash.get("colors", []):
-		var c := Color.html(String(c_v))
-		if c.r > 0.45 and c.g < 0.25 and c.b < 0.25:
-			no_red = false
 	_gate("FEEL-05", classes.metal == "sparks" and classes.wood == "chips" and classes.bone == "shards" and classes.leather == "dust"
-			and classes.stone == "grit" and classes.flesh == "flash" and no_red and CombatFeedbackVfx.MATERIAL_COLORS["flesh"].g > 0.5,
-		"Impact VFX by material (sparks on metal, chips on wood, shards on bone, dust on leather, grit on stone); flesh is a flash, no blood red",
-		str(classes))
+			and classes.stone == "grit" and classes.flesh == "spray",
+		"Impact VFX by material (sparks on metal, chips on wood, shards on bone, dust on leather, grit on stone, a spray on flesh)", str(classes))
+	# gameplay.gore: impact_feel.json shows what gore.json says of that level, and never a saturated or a bright red.
+	var gore_doc := CombatData.combat("gore")
+	var off_words := _gore_differs(gore_doc, CombatImpactFeel.doc())
+	var wrong: Dictionary = CombatImpactFeel.doc().duplicate(true)
+	((wrong.vfx as Dictionary).spray as Dictionary).low = (((wrong.vfx as Dictionary).spray as Dictionary).full as Dictionary).duplicate()
+	var planted := _gore_differs(gore_doc, wrong)
+	_gate("FEEL-05b", off_words.is_empty() and planted.size() >= 2, "Flesh under a blow follows gameplay.gore as gore.json says it; the default leaves nothing and is gone in half a second",
+		"differs: %s; planted, full in low's place: %s" % [", ".join(off_words), ", ".join(planted)])
 
 	# Audio: every layer is a real catalogue cue; heavier blows have more layers. The catalogue is sounds.json plus
 	# creature_sounds.json (Lead ruling 2026-12-18: the wolf's growl and the spider's hiss live in the creatures'
@@ -218,30 +248,40 @@ func _run() -> void:
 	var vfx := CombatFeedbackVfx.new()
 	root.add_child(vfx)
 	var cls: Dictionary = CombatImpactFeel.doc().vfx.classes
-	var streak: Dictionary = CombatImpactFeel.doc().vfx.streak
 	var counts := {}
-	for c2: String in ["sparks", "chips", "shards", "dust", "grit", "flash", "runes"]:
+	for c2: String in ["sparks", "chips", "shards", "dust", "grit", "spray", "runes"]:
 		vfx.clear_all()
-		counts[c2] = vfx.spawn_impact(Vector3(0, 1, -4), Vector3.UP, c2, cls[c2], 1.5, Vector3.RIGHT, streak, "s_" + c2)
+		counts[c2] = vfx.spawn_impact(Vector3(0, 1, -4), Vector3.UP, c2, CombatImpactFeel.splinters(c2, "low"), 1.5, Vector3.RIGHT, "s_" + c2)
 	var cap_ok := true
 	for v: Variant in counts.values():
 		if int(v) > CombatFeedbackVfx.MAX_IMPACT_CUBES or int(v) < 4:
 			cap_ok = false
-	# The slivers of a cut: along the blade's way, never all on one line (as a row they stood like blocks in the air).
+	# The splinters of a cut fly on with the blade, and the core is no larger than a fist and gone in four frames.
 	vfx.clear_all()
-	vfx.spawn_impact(Vector3(0, 1, -4), Vector3.UP, "flash", cls["flash"], 1.5, Vector3.RIGHT, streak, "s_row")
-	var off_line := 0
-	var along := 0
-	var slivers := 0
+	vfx.spawn_impact(Vector3(0, 1, -4), Vector3.UP, "sparks", cls["sparks"], 1.5, Vector3.RIGHT, "s_row")
+	var with_it := 0
+	var flying := 0
+	var core := 0.0
 	for c3: Dictionary in vfx._cubes:
-		if not bool(c3.get("streak", false)):
+		if bool(c3.get("core", false)):
+			core = maxf(core, float(c3["size"]))
 			continue
-		slivers += 1
-		var d3: Vector3 = (c3["pos"] as Vector3) - Vector3(0, 1, -4)
-		off_line += int(Vector2(d3.y, d3.z).length() > 0.02)
-		along += int((c3["vel"] as Vector3).x > 0.5)
-	_gate("FEEL-09b", slivers >= 3 and off_line == slivers and along == slivers, "The slivers of a cut fly with it and do not stand in a row",
-		"%d slivers, %d off the line, %d with the cut" % [slivers, off_line, along])
+		flying += 1
+		with_it += int((c3["vel"] as Vector3).normalized().x > 0.6)
+	for i in 4:
+		vfx.step(1.0 / 60.0)
+	var core_left := vfx._cubes.any(func(c4: Dictionary) -> bool: return bool(c4.get("core", false)))
+	_gate("FEEL-09b", flying >= 8 and with_it >= flying - 1 and core > 0.0 and core <= 0.13 and not core_left, "Splinters fly on along the blow; the core is a fist at most and gone in four frames",
+		"%d of %d with the blow, core %.3f m, still there %s" % [with_it, flying, core, core_left])
+	# Drops lie on the floor at gore full only.
+	var lain := {}
+	for lvl: String in ["off", "low", "full"]:
+		vfx.clear_all()
+		vfx.spawn_impact(Vector3(0, 1, -4), Vector3.UP, "spray" if lvl != "off" else "dust", CombatImpactFeel.splinters("spray", lvl), 1.0, Vector3.RIGHT, "gore_" + lvl, 0.0)
+		for i in 90:
+			vfx.step(1.0 / 60.0)
+		lain[lvl] = vfx.stain_count()
+	_gate("FEEL-09c", int(lain.off) == 0 and int(lain.low) == 0 and int(lain.full) >= 1 and int(lain.full) <= 3, "Drops stay on the floor at gore full only, one to three a blow", str(lain))
 	vfx.clear_all()
 	var r_n := vfx.spawn_ring(Vector3(0, 0.5, -4), 0.5, Color.WHITE, 8, 0.35, "ring")
 	vfx.set_opening("bandit", Vector3(0, 0, -4), 1.7, 1.0)
@@ -324,7 +364,7 @@ func _run() -> void:
 			and String(hooks.log[n0].ev) == "enemy_windup" and String(hooks.log[-1].ev) == "enemy_strike",
 		"Hooks: P2's anim_event (windup_start, strike) drives the tell and whoosh; the state edge does not repeat them",
 		"log %d -> %d -> %d -> %d" % [n0, after_sig, after_edge, hooks.log.size()])
-	# Round two: weight at third-person range (a second burst, a ground ring, a heavy audio layer).
+	# Round two: weight at third-person range (a second burst, heel dust, a heavy audio layer).
 	var f_rip := CombatImpactFeel.resolve({"kind": "hit_dealt", "weight": "medium", "riposte": true, "material": "metal"})
 	var f_hvy := CombatImpactFeel.resolve({"kind": "hit_dealt", "weight": "medium", "heavy": true, "material": "metal"})
 	var f_lt := CombatImpactFeel.resolve({"kind": "hit_dealt", "weight": "medium", "material": "metal"})
@@ -335,21 +375,21 @@ func _run() -> void:
 		return o
 	var heavy_cue := String((CombatImpactFeel.doc().audio.heavy_layer as Array)[0].cue)
 	vfx.clear_all()
-	var n_imp := vfx.spawn_impact(Vector3(0, 1, -4), Vector3.UP, "sparks", cls["sparks"], 1.0, Vector3.ZERO, {}, "w_a")
-	var n_hb := vfx.spawn_heavy_burst(Vector3(0, 1, -4), Vector3.UP, cls["sparks"], float(f_rip.vfx.burst), "w_b")
-	var n_gr := vfx.spawn_ground_ring(Vector3(0, 0, -4), 0.85, Color("#a8987c"), 12, 0.5, 3.0, "w_c")
-	var n_none := vfx.spawn_heavy_burst(Vector3(0, 1, -4), Vector3.UP, cls["sparks"], float(f_lt.vfx.burst), "w_d")
+	var n_imp := vfx.spawn_impact(Vector3(0, 1, -4), Vector3.UP, "sparks", cls["sparks"], 1.0, Vector3.RIGHT, "w_a")
+	var n_hb := vfx.spawn_heavy_burst(Vector3(0, 1, -4), Vector3.UP, "sparks", cls["sparks"], float(f_rip.vfx.burst), Vector3.RIGHT, "w_b")
+	var n_gr := vfx.spawn_heel_dust(Vector3(0, 0, -4), Vector3.RIGHT, CombatImpactFeel.doc().vfx.heel_dust, "w_c")
+	var n_none := vfx.spawn_heavy_burst(Vector3(0, 1, -4), Vector3.UP, "sparks", cls["sparks"], float(f_lt.vfx.burst), Vector3.RIGHT, "w_d")
 	vfx.clear_all()
 	var before_c := vfx.live_cube_count()
 	hooks.on_player_hit({"hit": true, "target_id": "b2", "damage": 30.0, "max_hp": 100.0, "hp": 60.0, "impact_material": "metal",
 		"spark_pos": Vector3(0, 1, -3)}, {"archetype": "arming_sword", "riposte": false, "heavy": true, "dir": Vector3.FORWARD})
 	var hook_cubes := vfx.live_cube_count() - before_c
 	_gate("FEEL-16", float(f_rip.vfx.burst) > float(f_hvy.vfx.burst) and float(f_hvy.vfx.burst) > 1.0 and float(f_lt.vfx.burst) == 1.0
-			and n_hb > n_imp and n_hb <= CombatFeedbackVfx.MAX_HEAVY_CUBES and n_gr == 12 and n_none == 0
+			and n_hb > n_imp and n_hb <= CombatFeedbackVfx.MAX_HEAVY_CUBES and n_gr == 8 and n_none == 0
 			and (cues_of.call(f_hvy) as Array).has(heavy_cue) and (cues_of.call(f_rip) as Array).has(heavy_cue) and not (cues_of.call(f_lt) as Array).has(heavy_cue)
-			and hook_cubes > n_imp + 12,
-		"Heavy blows and ripostes: a second, larger burst, a ground dust ring on a hard knockback, and a deeper audio layer; a light blow has none",
-		"burst riposte %.2f heavy %.2f light %.2f; cubes impact %d, heavy burst %d, ground ring %d; heavy hook spawned %d" % [
+			and hook_cubes > n_imp + 8,
+		"Heavy blows and ripostes: more of the material thrown wider, dust from under the heels on a hard knockback, and a deeper audio layer; a light blow has none",
+		"burst riposte %.2f heavy %.2f light %.2f; cubes impact %d, heavy burst %d, heel dust %d; heavy hook spawned %d" % [
 			float(f_rip.vfx.burst), float(f_hvy.vfx.burst), float(f_lt.vfx.burst), n_imp, n_hb, n_gr, hook_cubes])
 	# Round two: caught mid-swing. A blow on the hero while his own attack runs does more and feels heavier.
 	var hero := FakeHero.new()

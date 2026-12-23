@@ -99,31 +99,33 @@
     "parry_s": 1.25
   },
   "vfx": {
-    "doc": "Impact class by the material a blow lands on. Dark fantasy, no gore: flesh takes a white-hot flash and ash-and-ember motes, never red droplets. count/speed/life scale with the blow's weight (weight_scale). Every class also draws a short streak along the swing.",
+    "doc": "Impact class by the material a blow lands on: a small hot core on the contact and splinters of the material along the blow. count/speed/life scale with the blow's weight (weight_scale); sliver: drawn as a splinter along its flight. Flesh is the class spray, whose row is chosen by gameplay.gore (spray.off / low / full); particles is the same word gore.json gives that level, and test_combat_impact_feel compares the two.",
     "material_class": {
       "metal": "sparks", "plate": "sparks", "mail": "sparks", "iron": "sparks", "steel": "sparks",
       "wood": "chips", "timber": "chips", "shield_wood": "chips",
       "bone": "shards", "bone_chitin": "shards", "chitin": "shards",
       "leather": "dust", "hide": "dust", "fur": "dust", "cloth": "dust",
       "stone": "grit", "earth": "grit",
-      "flesh": "flash",
+      "flesh": "spray",
       "ward": "runes"
     },
     "weight_scale": {"light": 0.75, "medium": 1.0, "heavy": 1.25, "colossal": 1.5},
     "classes": {
-      "sparks": {"count": 6, "cone_deg": 110, "speed": 4.2, "life_s": 0.34, "size_vox": 2.0, "gravity": 9.0, "colors": ["#ffe9a0", "#ffb040", "#ff7a1a"]},
-      "chips":  {"count": 5, "cone_deg": 120, "speed": 2.6, "life_s": 0.55, "size_vox": 2.5, "gravity": 7.0, "colors": ["#b88450", "#8a5a2e", "#d8b07a"]},
-      "shards": {"count": 5, "cone_deg": 120, "speed": 2.8, "life_s": 0.45, "size_vox": 2.0, "gravity": 8.0, "colors": ["#efe6cc", "#cfc29c", "#a89b78"]},
-      "dust":   {"count": 5, "cone_deg": 150, "speed": 1.6, "life_s": 0.42, "size_vox": 3.0, "gravity": -0.6, "colors": ["#e8dcc0", "#b8a88c", "#9c8c74"]},
-      "grit":   {"count": 5, "cone_deg": 120, "speed": 2.4, "life_s": 0.4, "size_vox": 2.0, "gravity": 8.0, "colors": ["#b8b0a2", "#8c857a", "#ffd470"]},
-      "flash":  {"count": 5, "cone_deg": 100, "speed": 2.6, "life_s": 0.3, "size_vox": 2.0, "gravity": -1.0, "colors": ["#fff4dc", "#ffc070", "#ff8a3a"]},
-      "runes":  {"count": 6, "cone_deg": 160, "speed": 1.8, "life_s": 0.4, "size_vox": 2.0, "gravity": 0.0, "colors": ["#92e0ff", "#ffe89a"]}
+      "sparks": {"count": 9, "cone_deg": 62, "speed": 5.6, "life_s": 0.26, "size_vox": 1.0, "gravity": 11.0, "sliver": true, "colors": ["#fff0c0", "#ffb040", "#ff7a1a"]},
+      "chips":  {"count": 6, "cone_deg": 74, "speed": 3.6, "life_s": 0.5, "size_vox": 1.0, "gravity": 11.0, "sliver": true, "colors": ["#d8b07a", "#b88450", "#8a5a2e"]},
+      "shards": {"count": 6, "cone_deg": 74, "speed": 3.6, "life_s": 0.45, "size_vox": 1.0, "gravity": 11.0, "sliver": true, "colors": ["#efe6cc", "#cfc29c", "#a89b78"]},
+      "dust":   {"count": 6, "cone_deg": 90, "speed": 2.4, "life_s": 0.4, "size_vox": 1.0, "gravity": 0.4, "colors": ["#cbbf9f", "#b8a88c", "#9c8c74"]},
+      "grit":   {"count": 7, "cone_deg": 80, "speed": 3.2, "life_s": 0.4, "size_vox": 1.0, "gravity": 11.0, "colors": ["#b8b0a2", "#8c857a", "#6f695f"]},
+      "runes":  {"count": 6, "cone_deg": 120, "speed": 2.2, "life_s": 0.4, "size_vox": 1.0, "gravity": 0.0, "colors": ["#92e0ff", "#ffe89a"]}
     },
-    "streak": {"cubes": 5, "length_m": 0.55, "life_s": 0.09, "color": "#fff8e8"},
+    "spray": {
+      "off":  {"particles": "scuff", "count": 6, "cone_deg": 90, "speed": 2.4, "life_s": 0.4, "size_vox": 1.0, "gravity": 0.4, "colors": ["#cbbf9f", "#b8a88c", "#9c8c74"]},
+      "low":  {"particles": "spray", "count": 8, "cone_deg": 46, "speed": 3.8, "life_s": 0.38, "size_vox": 1.0, "gravity": 10.0, "sliver": true, "colors": ["#4a1a16", "#3a1a14", "#2a110e"]},
+      "full": {"particles": "spray_drops", "count": 11, "cone_deg": 58, "speed": 4.2, "life_s": 0.45, "size_vox": 1.0, "gravity": 10.0, "sliver": true, "drops": 3, "colors": ["#6a1c18", "#501410", "#380d0a"]}
+    },
     "riposte_ring": {"cubes": 8, "radius_m": 0.5, "life_s": 0.35, "color": "#ffe7a8"},
-    "stagger_ring": {"cubes": 8, "radius_m": 0.55, "life_s": 0.4, "color": "#ff9a3c"},
-    "heavy_burst": {"doc": "Round two: weight at third-person range. A heavy attack, a riposte or a kill that lands throws a second, larger burst of the material's cubes (count and size x factor) and a big flash, on top of the ordinary impact.", "heavy": 1.7, "riposte": 2.1, "kill": 1.5},
-    "ground_ring": {"doc": "A body knocked back at least min_knock_m kicks a ring of dust along the ground at its feet.", "min_knock_m": 0.3, "radius_m": 0.85, "cubes": 12, "life_s": 0.5, "size_vox": 3.0, "color": "#a8987c"},
+    "heavy_burst": {"doc": "A heavy attack, a riposte or a kill throws more of the material, wider and faster, along the blow (count x factor); no second flash.", "heavy": 1.7, "riposte": 2.1, "kill": 1.5},
+    "heel_dust": {"doc": "A body driven back at least min_knock_m scuffs up dust from under its heels.", "min_knock_m": 0.3, "cubes": 8, "life_s": 0.45, "size_vox": 1.0, "color": "#a8987c"},
     "opening_marker": {"doc": "Over a reeling enemy's head while it can be riposted: a gold wedge that shrinks as the opening closes.", "color": "#ffe7a8", "color_cb": "#ffffff"}
   },
   "audio": {
@@ -138,7 +140,7 @@
     },
     "impact_material": {
       "sparks": "hit_plate", "chips": "impact_wood", "shards": "hit_bone_chitin", "dust": "hit_leather",
-      "grit": "spell_earth_impact", "flash": "hit_flesh", "runes": "spell_sanctity_impact"
+      "grit": "spell_earth_impact", "spray": "hit_flesh", "runes": "spell_sanctity_impact"
     },
     "weight_layer": {
       "light": [],

@@ -348,8 +348,12 @@ func land_swing(slot: int, sw: Dictionary, row: Dictionary, contact: Vector3) ->
 			# and the target bar's word, by the weight of the blow (data/combat/impact_feel.json).
 			var side := {"right": -1.0, "left": 1.0}.get(String(swing_dir), 0.0) as float
 			var face := Vector3(sin(actor.face_yaw), 0.0, cos(actor.face_yaw))
+			# The way what flies off goes: on with a cut, back along the blade from a thrust, down before a stroke from above.
+			var along := face.cross(Vector3.UP) * side + dir * 0.35
+			if side == 0.0:
+				along = Vector3.UP * 0.6 - dir if swing_dir == &"thrust" else Vector3.DOWN + dir * 0.5
 			var fr := feel.on_player_hit(res, {"archetype": arch, "weapon_id": String(mv.get("weapon_id", "")), "heavy": heavy, "riposte": bool(feel_ctx.get("riposte", false)),
-				"dir": dir, "swing_side": side, "swing_dir": face.cross(Vector3.UP) * side if side != 0.0 else Vector3.UP})
+				"dir": dir, "swing_side": side, "swing_dir": along})
 			last["feel"] = fr
 			last["riposte"] = bool(feel_ctx.get("riposte", false))
 		else:

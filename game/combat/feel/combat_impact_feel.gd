@@ -55,7 +55,16 @@ static func enemy_weight(id_or_kind: String) -> String:
 
 static func material_class(material: String) -> String:
 	var m: Dictionary = (doc().get("vfx", {}) as Dictionary).get("material_class", {})
-	return String(m.get(material.to_lower(), "flash"))
+	return String(m.get(material.to_lower(), "spray"))
+
+
+## The row of splinters for a class; flesh's by the gore level (gameplay.gore: off, low, full).
+static func splinters(cls: String, gore: String) -> Dictionary:
+	var v: Dictionary = doc().get("vfx", {})
+	if cls == "spray":
+		var by: Dictionary = v.get("spray", {})
+		return by.get(gore, by.get("low", {}))
+	return (v.get("classes", {}) as Dictionary).get(cls, {})
 
 
 static func _by_weight(v: Variant, weight: String, fallback: float) -> float:
@@ -158,16 +167,11 @@ static func knock_m(ev: Dictionary) -> float:
 	return m
 
 
-## The VFX for an event: {class, scale, streak, ring}. ring: "" | "riposte" | "stagger".
+## The VFX for an event: {class, scale, burst}.
 static func vfx(ev: Dictionary) -> Dictionary:
 	var v: Dictionary = doc().get("vfx", {})
 	var weight := String(ev.get("weight", "medium"))
 	var cls := material_class(String(ev.get("material", "flesh")))
-	var ring := ""
-	if bool(ev.get("riposte", false)):
-		ring = "riposte"
-	elif bool(ev.get("staggered", false)) or String(ev.get("kind", "")) == "guard_break_dealt":
-		ring = "stagger"
 	var sc := float((v.get("weight_scale", {}) as Dictionary).get(weight, 1.0))
 	if bool(ev.get("heavy", false)):
 		sc *= 1.15
@@ -181,7 +185,7 @@ static func vfx(ev: Dictionary) -> Dictionary:
 			burst = float(hb.get("heavy", 1.0))
 		elif bool(ev.get("kill", false)):
 			burst = float(hb.get("kill", 1.0))
-	return {"class": cls, "scale": sc, "streak": String(ev.get("kind", "")) == "hit_dealt", "ring": ring, "burst": burst}
+	return {"class": cls, "scale": sc, "burst": burst}
 
 
 static func _layers(v: Variant) -> Array:

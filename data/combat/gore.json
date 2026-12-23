@@ -14,6 +14,7 @@
   "events": [
     {
       "event": "hit_flesh",
+      "particles": {"off": "scuff", "low": "spray", "full": "spray_drops"},
       "off": "pale cloth/wood chip puff (bloodless)",
       "low": "dark puff particle, nothing persists (rig spike)",
       "full": "dark-crimson puff + 1-3 'gore' voxels that become floor decals"
@@ -26,6 +27,7 @@
     },
     {
       "event": "heavy_hit",
+      "particles": {"off": "scuff", "low": "spray", "full": "spray_drops"},
       "off": "bigger chip puff",
       "low": "bigger dark puff",
       "full": "spray arc of decals on the floor plane (never walls at low)"

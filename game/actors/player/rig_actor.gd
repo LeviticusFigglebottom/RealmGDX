@@ -2080,7 +2080,9 @@ func _hurt_areas() -> Array:
 	return out
 
 
-## A small puff where a blow lands: a dark puff for flesh at gore=low (STYLE_RULES: nothing persists),
+static var gore := "low"             # gameplay.gore of who is looking (CombatFeelHooks.gore_level sets it)
+
+## A small puff where a blow lands: a dark puff for flesh, pale at gore=off (STYLE_RULES: nothing persists),
 ## pale sparks for a block.
 func _puff(at: Vector3, result: StringName) -> void:
 	if not is_inside_tree() or DisplayServer.get_name() == "headless":
@@ -2104,7 +2106,7 @@ func _puff(at: Vector3, result: StringName) -> void:
 		_fx_mat.roughness = 1.0
 	cube.material = _fx_mat
 	p.mesh = cube
-	p.color = Color("#efe2bc") if result != &"hit" else Color("#3a1a14")
+	p.color = Color("#efe2bc") if result != &"hit" or gore == "off" else Color("#3a1a14")
 	p.top_level = true
 	add_child(p)
 	p.global_position = at

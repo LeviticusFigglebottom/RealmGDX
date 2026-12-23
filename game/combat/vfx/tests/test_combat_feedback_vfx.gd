@@ -107,31 +107,20 @@ func _run() -> void:
 			worst_frac = maxf(worst_frac, float(row["size"]) / (2.0 * maxf(d, 0.01) * tan(deg_to_rad(cam.fov) * 0.5)))
 	check(drawn > 0 and too_near == 0, "sparks thrown 0.4 to 2.0 m from the lens: none of %d drawn cubes is inside the near cull" % drawn)
 	check(worst_frac <= 0.065, "and the largest covers %.1f%% of the screen height (limit 6.5%%; it was 19%%)" % (worst_frac * 100.0))
-	# The star of a landed blow is one small thing before the lens, not five squares standing apart (seen at the wood's edge,
-	# 2026-12-22). Planted: the star as it was, its points half its heart, farther out and held in one by one.
+	# The core of a landed blow is one small thing before the lens. Planted: the four-voxel heart of the star it was.
 	var wide := {}
 	for planted: bool in [false, true]:
 		wide[planted] = 0.0
-		for dist: float in [0.95, 1.05, 1.2, 1.4, 2.0]:
+		for dist: float in [0.95, 1.05, 1.2, 1.4, 2.0, 5.0]:
 			vfx.clear_all()
-			vfx._flash_star(Vector3(0, 0, -dist), CombatFeedbackVfx.IMPACT_STAR_SCREEN)
+			vfx._core(Vector3(0, 0, -dist), true)
 			if planted:
-				for c: Dictionary in vfx._cubes:
-					var off := (c["pos"] as Vector3) - (c["mid"] as Vector3)
-					if off.length() > 0.001:
-						c["pos"] = (c["mid"] as Vector3) + off * (0.8 / 0.6)
-						c["size"] = float(c["size"]) * (0.5 / 0.4)
-					c.erase("mid")
+				vfx._cubes[0]["size"] = 4.0 * CombatFeedbackVfx.VOXEL
 			vfx.step(1.0 / 60.0)
-			var lo := INF
-			var hi := -INF
 			for row: Dictionary in vfx.debug_drawn_cubes():
 				if row["kind"] == "burst":
-					lo = minf(lo, (row["pos"] as Vector3).x - float(row["size"]) * 0.5)
-					hi = maxf(hi, (row["pos"] as Vector3).x + float(row["size"]) * 0.5)
-			if hi > lo:
-				wide[planted] = maxf(wide[planted], (hi - lo) / (2.0 * dist * tan(deg_to_rad(cam.fov) * 0.5)))
-	check(float(wide[false]) <= 0.10 and float(wide[true]) > 0.12, "a landed blow's star from 0.95 to 2 m before the lens is at most %.1f%% of the screen height across (limit 10%%; planted, as it was: %.1f%%)" % [float(wide[false]) * 100.0, float(wide[true]) * 100.0])
+					wide[planted] = maxf(wide[planted], float(row["size"]))
+	check(float(wide[false]) > 0.0 and float(wide[false]) <= 0.13 and float(wide[true]) > 0.13, "a heavy blow's core is at most %.3f m, a fist, from 0.95 to 5 m (planted, the old star's heart: %.3f m)" % [float(wide[false]), float(wide[true])])
 	vfx.clear_all()
 	vfx.spawn_block_spark(Vector3(0, 0, -4.2), Vector3.UP, false, "far")
 	vfx.step(1.0 / 60.0)

@@ -70,15 +70,11 @@ func _level(slot: int) -> void:
 		await _frames_after(90)
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("star="):
-			for was: bool in [false, true]:
-				var cam := lv.player_ctrl.cam
-				var fx: CombatFeedbackVfx = lv.combat_feedback_vfx
-				fx._flash_star(cam.global_position - cam.global_basis.z * 1.2 - cam.global_basis.y * 0.3, CombatFeedbackVfx.IMPACT_STAR_SCREEN, 1.0)
-				if was:
-					for c: Dictionary in fx._cubes:
-						c.erase("mid")
-				await _frames_after(3)
-				await RenderingServer.frame_post_draw
-				root.get_texture().get_image().save_png(arg.trim_prefix("star=").path_join("star_%s.png" % ("was" if was else "now")))
-				fx.clear_all()
-				await _frames_after(3)
+			var cam := lv.player_ctrl.cam
+			var fx: CombatFeedbackVfx = lv.combat_feedback_vfx
+			fx.spawn_impact(cam.global_position - cam.global_basis.z * 1.2 - cam.global_basis.y * 0.3, cam.global_basis.z, "sparks", CombatImpactFeel.splinters("sparks", "low"), 1.25, cam.global_basis.x)
+			await _frames_after(2)
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png(arg.trim_prefix("star=").path_join("core_now.png"))
+			fx.clear_all()
+			await _frames_after(3)
