@@ -1,4 +1,4 @@
-# Result 1223_011143_worldgen: the ways rule on one commit (01:38 UTC, by GT3; 8 runs done)
+# Result 1223_011143_worldgen: the ways rule on one commit (01:43 UTC, by GT3; 17 runs done)
 - branch: claude/prod-worldgen2 @ f0249184; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, 3 other jobs beside; SCRIPT ERROR 0
 - These names do not exist on this branch: test_region_build, test_region_doors, test_region_people. test_world_hashes neither: the tool tools/perf/world_hashes.gd with only=country runs in its place.
 
@@ -84,3 +84,12 @@ SUMMARY PASS
 |---|---|---|
 | test_region_lay | PASS | 87 |
 | test_region_sites | PASS | 201 |
+| test_roadside | PASS | 133 |
+| test_settlement_dress | PASS | 74 |
+| test_settlement_looks | PASS | 60 |
+| test_region_entrances | PASS | 496 |
+| test_region_sweep | PASS | 397 |
+| test_settlement_placement | PASS | 115 |
+| test_town_variants | PASS | 14 |
+| test_settlement_planner | PASS | 77 |
+| test_settlement_services | PASS | 97 |
