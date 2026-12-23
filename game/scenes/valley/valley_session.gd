@@ -1111,14 +1111,23 @@ func _join_progression(player_slot: int, person_id: int, tick: int) -> void:
 
 ## A slot that steps into a person of station (Chronicle: the ruler, an heir, a noble or official sworn to the realm)
 ## is known at the realm's hall from the first hour: the ruler as Councillor, any other officer by birth as Elder
-## (FactionLedger.seat_by_station). Anyone else starts as an Outsider and earns the ladder.
+## (FactionLedger.seat_by_station). A guard or a soldier is Sworn. Anyone else starts as an Outsider and earns the ladder.
 func _seat_by_station(player_slot: int, person_id: int) -> void:
 	var fl: FactionLedger = progression.faction_ledger if progression != null else null
 	if fl == null or chronicle == null or person_id <= 0 or not chronicle.has_method(&"directive_check"):
 		return
 	var chk: Dictionary = chronicle.call(&"directive_check", person_id, 1, 0)
 	var rid := int(chk.get("faction", 0))
-	if rid == 0 or not bool(chk.get("station", false)):
+	if rid == 0:
+		return
+	if not bool(chk.get("station", false)):
+		# QA 2026-12-23: one who takes up the life of a guard has sworn already; a trader or a farmer of the place has not.
+		var who: Dictionary = _start_who.get(player_slot, {})
+		if StartGear.kind_of(who.get("creator", {}), who.get("background", {})) != "takeover" or not (_role_of(person_id) in ["guard", "soldier"]):
+			return
+		for r_v: Variant in chronicle.call(&"get_realms"):
+			if int((r_v as Dictionary).get("id", 0)) == rid:
+				fl.seat_by_station(player_slot, "chron_realm_%d" % int((r_v as Dictionary).get("serial", rid & 0xFFFF)), 2)
 		return
 	for r_v: Variant in chronicle.call(&"get_realms"):
 		var r: Dictionary = r_v

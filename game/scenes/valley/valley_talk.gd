@@ -73,11 +73,7 @@ func _player_person() -> int:
 	var op := ValleyOpening.of(host).apply_slot(player_slot)
 	var pid := int(op.get("person", 0))
 	pid = pid if pid != 0 else d.join_slot(player_slot)
-	var me: Dictionary = (_store().get(&"extra") as Dictionary).get(pid, {})
-	if not me.is_empty():                # cloud X rank: the grammar's own forms of address ("listener.rank") know his rank too
-		var rg := ValleyRegard.of(_session(), player_slot)
-		me["rank"] = 5 if rg == "ruler" else maxi(0, ValleyRegard.BY_RANK.find(rg))
-		me["rank_title"] = ValleyRegard.title(_session(), player_slot)
+	ValleyRegard.mark(_session(), player_slot, _store(), pid)      # cloud X rank: the grammar knows his rank and his home too
 	return pid
 
 

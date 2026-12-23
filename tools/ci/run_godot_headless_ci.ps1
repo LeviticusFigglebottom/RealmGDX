@@ -421,6 +421,7 @@ $godotSuites = @(
     @{ Name = "test_life_factions"; Script = "res://tests/life/test_life_factions.gd" },
     # Cloud X rank (docs/cloud/x/rank.md): how people speak to him by rank and standing, their asks, the doors, the fall told; F5/F9; faults.
     @{ Name = "test_life_regard"; Script = "res://tests/life/test_life_regard.gd" },
+    @{ Name = "test_life_regard_station"; Script = "res://tests/life/test_life_regard_station.gd" },
     # B2 cloud X part 5 (docs/cloud/x/law.md): a theft, the watch, a cell and time served, the fence, a disguise, the assize.
     @{ Name = "test_life_law"; Script = "res://tests/life/test_life_law.gd" },
     # Cloud W ledger, law lane: stolen wares are ItemLedger goods with the stolen mark; stall refuses, fence buys, F5/F9 keep it.

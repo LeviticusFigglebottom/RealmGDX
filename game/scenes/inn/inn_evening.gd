@@ -1718,6 +1718,10 @@ func _blp_join_body() -> void:
 	var lt := Time.get_ticks_usec()
 	var p: Dictionary = bubble.join_player(local_slot, local_name, "a road-stained cloak and a short sword", _mat_voxel, _mat_glow, Vector3.INF, local_preset)
 	LoadTrace.add("inn.people_join_player", lt)
+	var kv: Node = FlagonDoor.launcher_of(self) if is_interior() else null      # cloud X rank: the Flagon's people know who he is
+	var pv: Variant = kv.get(&"_parked_valley") if kv != null else null
+	if pv is LivingValley and is_instance_valid(pv):
+		ValleyRegard.mark((pv as LivingValley).session, local_slot, bubble.store, int(p.person))
 	var a: RigActor = p.actor
 	a.rotation.y = OLD_SPAWN_YAW if control_oldspawn else SPAWN_YAW
 	a.face_yaw = a.rotation.y

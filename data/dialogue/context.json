@@ -96,6 +96,7 @@
       "infamy": "0..1 local infamy as known to speaker",
       "rank": "the player's rank in the realm that holds the place, 0 to 5 (0 while the standing does not hold it, or he is wanted: ValleyRegard)",
       "rank_title": "that rank as said to his face (Warden), empty for none",
+      "local": "bool: the journey took up the life of somebody of this place (ValleyRegard.station_of): nobody here meets him for the first time",
       "bounty": "coin on the player's head in this realm (0 if none)",
       "background": "background tag",
       "morph.soot": "bool: fire-casting soot on hands (player.morphology)",

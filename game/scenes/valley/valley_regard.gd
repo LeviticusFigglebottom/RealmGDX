@@ -88,9 +88,23 @@ static func station_of(session: Object, slot: int) -> String:
 		var took := int((j as Dictionary).get("adopt_person", 0))
 		if took <= 0 and bg is Dictionary:
 			took = int((bg as Dictionary).get("adopt_person", 0))
-		if took > 0 and took == pid:
+		var prog := session.get(&"progression") as ProgressionWorld
+		var home := int((prog._slots.get(slot, {}) as Dictionary).get("home_settlement_id", 0)) if prog != null else 0
+		if took > 0 and took == pid and (home == 0 or home == rv.place_of(slot)):
 			return "born"
 	return ""
+
+
+## Writes on the player's Person `pid` in `store` what the dialogue grammar reads of him (DialogueContext.listener):
+## his rank and title, and that he is of this place, so that nobody asks him who he is. The town's people and the inn's.
+static func mark(session: Object, slot: int, store: Object, pid: int) -> void:
+	var me: Dictionary = (store.get(&"extra") as Dictionary).get(pid, {}) if store != null and session != null else {}
+	if me.is_empty():
+		return
+	var rg := of(session, slot)
+	me["rank"] = 5 if rg == "ruler" else maxi(0, BY_RANK.find(rg)) if rg != "known" or int(ValleyRankVerbs.of(session).rep(slot).get("rank_index", 0)) > 0 else 0
+	me["rank_title"] = title(session, slot)
+	me["local"] = not planted_nobody and station_of(session, slot) != ""
 
 
 ## What `slot` is to the people where it stands now.
