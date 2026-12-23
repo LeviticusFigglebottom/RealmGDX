@@ -69,12 +69,14 @@ var _siege := false
 var _was_down := false
 var _played_once := ""
 var _others_in := 0.0
+var _lands: Dictionary = {}              # biome -> its land in data/music/lands.json ("" none)
 var _peril := 0.0                        # SoundFacts.peril
 var _layers: Dictionary = {}             # layer -> [now, target] 0..1
 
 
 func setup(ws: WorldSound) -> void:
 	_ws = ws
+	land_of("")                                           # read now, not at the first border
 	_seed = ws.seed_val
 	var doc: Variant = DataPacks.load_json(RULES)
 	rules = doc if doc is Dictionary else {}
@@ -247,9 +249,26 @@ func ids_for(s: String) -> Array[String]:
 			id = id.replace("{people}", who)
 			if not pieces.has(id):
 				id = "home"
+		if id.contains("{land}"):
+			var land := land_of(_ws.facts.biome) if _ws != null else ""
+			id = id.replace("{land}", land) if land != "" and pieces.has(id.replace("{land}", land)) else id.get_slice("@", 0)
 		if pieces.has(id):
 			out.append(id)
 	return out
+
+
+## Which land's music a biome has (data/music/lands.json by the biome's family); "" the score as it is written.
+func land_of(biome: String) -> String:
+	if _lands.is_empty():
+		var by_family := {}
+		var doc: Variant = DataPacks.load_json("music/lands.json")
+		for land: String in ((doc as Dictionary).get("lands", {}) as Dictionary) if doc is Dictionary else {}:
+			for family: Variant in (((doc as Dictionary)["lands"] as Dictionary)[land] as Dictionary).get("families", []):
+				by_family[String(family)] = land
+		var index: Variant = DataPacks.load_json("biomes/_index.json")
+		for b: Dictionary in ((index as Dictionary).get("biomes", []) as Array) if index is Dictionary else []:
+			_lands[String(b["id"])] = String(by_family.get(String(b.get("family", "")), ""))
+	return String(_lands.get(biome, ""))
 
 
 ## One number out of [lo, hi], the same for the same seed and the same place in the run.

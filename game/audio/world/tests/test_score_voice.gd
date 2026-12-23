@@ -81,6 +81,7 @@ func _run() -> void:
 	await _tavern()
 	await _peril()
 	await _hunted()
+	await _lands()
 	await _ballads()
 	await _clock()
 	print("score_voice: %d checks, %d failed" % [_n, _fails])
@@ -416,6 +417,26 @@ func _hunted() -> void:
 	_set_facts(f, road.merged({"danger": 0.5}, true))
 	_check(String(ScoreWhy.of(f, "", false, 14.0)["state"]) == "road", "planted: without its number the danger is not heard")
 	_set_facts(st["f"], {"danger": 0.0, "peril": 0.0})
+	st["host"].queue_free()
+
+
+## The wild has another music in another kind of country, and every biome has one.
+func _lands() -> void:
+	var st: Dictionary = await _stage(9)
+	var s := st["s"] as ScoreVoice
+	var by := {}
+	for b: Dictionary in (DataRoot.load_json("biomes/_index.json") as Dictionary)["biomes"]:
+		_set_facts(st["f"], {"biome": String(b["id"])})
+		var ids := s.ids_for("wild")
+		_check(ids.size() == 1 and s.pieces.has(ids[0]), "the wild of %s has its piece: %s" % [b["id"], ids])
+		by.get_or_add(ids[0] if not ids.is_empty() else "", []).append(b["id"])
+	_check(by.size() == 8 and (by["wild"] as Array).has("temperate_meadow") and (by["wild@cold"] as Array).has("tundra"), "eight lands by ear: %s" % [by.keys()])
+	_set_facts(st["f"], {"biome": "a_mods_own"})
+	_check(s.ids_for("wild") == ["wild"] as Array[String], "a biome nobody knows has the score as it is written")
+	s._lands["tundra"] = "no_such_land"                   # planted
+	_set_facts(st["f"], {"biome": "tundra"})
+	_check(s.ids_for("wild") == ["wild"] as Array[String], "planted: a land without its file does not make the wild silent")
+	_set_facts(st["f"], {"biome": "temperate_meadow"})
 	st["host"].queue_free()
 
 

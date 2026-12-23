@@ -337,8 +337,9 @@ def test_every_state_has_its_pieces_and_the_pauses_are_long():
 def test_nothing_lies_about():
     names = {p.stem for p in render.OUT.glob("sc_*.ogg")}
     assert names == set(MANIFEST)
-    assert sum(p.stat().st_size for p in render.OUT.glob("sc_*.ogg") if "ballad" not in p.name and "fight_" not in p.name) < 13.5e6
+    assert sum(p.stat().st_size for p in render.OUT.glob("sc_*.ogg") if not any(q in p.name for q in ("ballad", "fight_", "wild_"))) < 13.5e6
     assert sum(p.stat().st_size for p in render.OUT.glob("sc_ballad_*.ogg")) < 5.0e6       # eleven songs, their twelve voices; one plays at a time
+    assert sum(p.stat().st_size for p in render.OUT.glob("sc_wild_*.ogg")) < 4.0e6
 
 
 def test_the_tune_is_not_buried():

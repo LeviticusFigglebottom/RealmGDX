@@ -186,8 +186,17 @@ def sheet_peril(out: Path) -> None:
     print(k.sheet(rows, out / "8_fight_by_peril", "Music 8: the same eight bars of the fight, by how bad it is", "The question: is it the same fight grown worse, and is the third not merely louder?"))
 
 
+def sheet_lands(out: Path) -> None:
+    rows, text = [], []
+    for name in ["wild"] + ["wild@" + q for q in sc.common("lands")["lands"]]:
+        a = bar_of(name, "B")
+        rows.append({"x": cut(name, a, a + 3), "say": f"{render.piece(name).doc['title']}, {name}", "gap": 0.6})
+        text.append(about(name))
+    print(k.sheet(rows, out / "9_lands", "Music 9: the wild of eight kinds of country, three bars of each", "The question: is it one tune in eight countries, and does each belong to its land?\n\n" + "\n".join(text)))
+
+
 if __name__ == "__main__":
     target = Path(sys.argv[1])
-    for one in sys.argv[2:] or ["motifs", "home", "dread", "war", "tavern", "peoples", "ballads", "peril"]:
+    for one in sys.argv[2:] or ["motifs", "home", "dread", "war", "tavern", "peoples", "ballads", "peril", "lands"]:
         globals()["sheet_" + one](target)
         print(one)

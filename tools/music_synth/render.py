@@ -45,7 +45,7 @@ def piece(name: str) -> sc.Piece:
     base, _, people = name.partition("@")
     doc = sc.load(base)
     if people:
-        doc = sc.for_people(doc, people)
+        doc = sc.for_land(doc, people) if people in sc.common("lands")["lands"] else sc.for_people(doc, people)
     return sc.build(doc, name)
 
 

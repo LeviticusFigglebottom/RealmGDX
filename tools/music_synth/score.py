@@ -268,6 +268,19 @@ def common(name: str) -> dict:
     return json.loads((DATA / f"{name}.json").read_text(encoding="utf-8"))
 
 
+def for_land(doc: dict, land: str) -> dict:
+    """The same score as one kind of country has it (data/music/lands.json): its key, pace and players."""
+    w = common("lands")["lands"][land]
+    out = json.loads(json.dumps(doc))
+    for key in ("title", "about", "tonic", "mode", "seed"):
+        out[key] = w[key]
+    out["bpm"] = round(out["bpm"] * w["pace"], 1)
+    for name, own in w["players"].items():
+        out["players"][name].update(own)
+    out["land"] = land
+    return out
+
+
 def for_people(doc: dict, people: str) -> dict:
     """The same score played by another people: its mode, its tonic, its instruments by the role of each player."""
     c = common("cultures")["cultures"][people]

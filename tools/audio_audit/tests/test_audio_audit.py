@@ -23,7 +23,7 @@ SIBLINGS = {      # manifest beside sounds.json: its cues
     "moment_sounds.json": 71,       # AU, for the dungeon kinds' moments, two lords and the torch
     "place_sounds.json": 314,       # AU places
     "people_sounds.json": 702,      # cloud AU people
-    "score_sounds.json": 58,        # cloud AU, music: 32 pieces, the war's drums, the fight's two layers, 11 ballads with 12 voices
+    "score_sounds.json": 65,        # cloud AU, music: 39 pieces (seven of them the wild of other lands), the war's drums, the fight's two layers, 11 ballads with 12 voices
     "voice_sounds.json": 99,        # cloud AU, voices: eleven peoples, nine throats each
 }
 

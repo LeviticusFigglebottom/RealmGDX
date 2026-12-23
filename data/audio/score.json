@@ -1,5 +1,5 @@
 {
- "_doc": "The score in the game (game/audio/world/score_voice.gd). A state is what is happening (score_why.gd says which); its pieces are ids of data/music. enter: how fast it takes the place of other music: beat, bar, phrase (at the end of a phrase) or end (when the other piece is done). hold_s: so long it must be true first. first_s: silence before its first piece. pause_s: silence between two pieces, drawn from the seed. Silence is the normal state. layers: always with the state; layers_from: a layer sounds from so much peril on (SoundFacts.peril, 0 to 1), and goes when it is layers_back less. hunted_from: danger near enough to take the music of road and wild away. tavern: song_every, every so manieth tune is the people's ballad where the one who plays sings.",
+ "_doc": "The score in the game (game/audio/world/score_voice.gd). A state is what is happening (score_why.gd says which); its pieces are ids of data/music. enter: how fast it takes the place of other music: beat, bar, phrase (at the end of a phrase) or end (when the other piece is done). hold_s: so long it must be true first. first_s: silence before its first piece. pause_s: silence between two pieces, drawn from the seed. Silence is the normal state. layers: always with the state; layers_from: a layer sounds from so much peril on (SoundFacts.peril, 0 to 1), and goes when it is layers_back less. hunted_from: danger near enough to take the music of road and wild away. tavern: song_every, every so manieth tune is the people's ballad where the one who plays sings. {people}: whose town it is; {land}: what kind of country (data/music/lands.json, by the family of the biome), else the score as it is written.",
  "states": {
   "down":     {"pieces": [], "enter": "bar", "hold_s": 0.3, "first_s": [0, 0], "pause_s": [60, 60]},
   "fight":    {"pieces": ["fight"], "layers_from": {"hard": 0.4, "dire": 0.75}, "enter": "beat", "hold_s": 0.8, "first_s": [0, 0], "pause_s": [2, 4]},
@@ -22,7 +22,7 @@
   "town_night": {"pieces": ["home_night"], "enter": "end", "hold_s": 8, "first_s": [20, 60], "pause_s": [360, 600]},
   "road":     {"pieces": ["road_day"], "enter": "end", "hold_s": 10, "first_s": [20, 70], "pause_s": [280, 520]},
   "road_night": {"pieces": ["road_night"], "enter": "end", "hold_s": 10, "first_s": [40, 100], "pause_s": [360, 640]},
-  "wild":     {"pieces": ["wild"], "enter": "end", "hold_s": 15, "first_s": [40, 110], "pause_s": [340, 600]},
+  "wild":     {"pieces": ["wild@{land}"], "enter": "end", "hold_s": 15, "first_s": [40, 110], "pause_s": [340, 600]},
   "players":  {"pieces": [], "enter": "phrase", "hold_s": 1.0, "first_s": [0, 0], "pause_s": [45, 90]},
   "none":     {"pieces": [], "enter": "end", "hold_s": 5, "first_s": [0, 0], "pause_s": [60, 60]}
  },
