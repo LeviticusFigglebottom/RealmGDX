@@ -65,3 +65,4 @@
 - heartbeat 2026-12-23 17:53 UTC. 1223_155637_one-playtest3: 202 green, 4 red, 69 to go; z-next4_core: 161 green, 6 red, 259 to go
 - heartbeat 2026-12-23 18:08 UTC. 1223_155637_one-playtest3: 209 green, 5 red, 67 to go; z-next4_core: 161 green, 6 red, 259 to go
 - 2026-12-23 18:20 UTC: INBOX 13:18 ET read. GT7 takes 1223_181726_one-trunk (claude/one 5db69a54a, the whole core), after the playtest's round and the two series alone; the rest of 818bd4e47's core is dropped for it (161 green, 6 red there). Its tree is being built now. one-playtest3: 219 green, 5 red, 57 to go with the repeats.
+- heartbeat 2026-12-23 18:25 UTC. 1223_181525_weapons-slopesB2: 0 green, 0 red, 1 to go; 1223_155637_one-playtest3: 225 green, 5 red, 51 to go; 1223_181726_one-trunk: 0 green, 0 red, 468 to go
