@@ -104,8 +104,10 @@ func _journey_call() -> void:
 	_ok("CALL", "and nobody has answered for him: his realm is at peace", int(_pol().get("wars", 0)) == 0)
 	await _click("call_later")
 	var m := _wc().messenger
+	await _until(func() -> bool: return m.state != "here", 5.0)
+	var walks := m.state == "to_post"
 	await _until(func() -> bool: return _rider_at_inn(), 150.0)
-	_ok("RIDER", "let wait, he walks to the inn and stands there", _rider_at_inn(), _people())
+	_ok("RIDER", "let wait, he walks to the inn and stands there", walks and _rider_at_inn(), "walks %s, %s" % [str(walks), _people()])
 	await _press(&"quick_save")
 	await _frames(4)
 	await _press(&"quick_load")

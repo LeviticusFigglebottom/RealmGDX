@@ -177,7 +177,7 @@ a small crown mostly loses the wars it begins.
 - A battle the ruler was not in is told to him by a **runner from the host** (`game/world/realm/war_messenger.gd`): a toast says one is on the road; he comes in
   out of sight, runs round the houses to wherever the ruler stands, follows a ruler who walks on and waits outside a door. "[interact] Hear the messenger": a
   card with his own words; bread, a bed and 10 copper (a `Gift` deed the town sees), or back to the host. Only then do the board and the feed have it. Unheard for three
-  hours, he leaves his word at the board. The envoy's terms wait for him, at most 75 s of play. The word is saved; his body sets out again after a load.
+  hours, he leaves his word at the board. The envoy's terms wait for him ("The people who bring it"). The word is saved; his body sets out again after a load.
 - On the march and at the camp's night the **sky goes with the Chronicle** (`ValleyOrientation.pass_minutes`).
 - A charge shouted by a ruler without a band is taken up by the line, which goes at once.
 - `test_war_*`: MARCH 23, STAY 18, LOSE 11, WALLS and FALL 14, HOST 20, TOWN 16 checks.
@@ -214,8 +214,42 @@ a small crown mostly loses the wars it begins.
 - **A realm that is losing to him cannot end the war for nothing:** it sues, and he names the price. One that is ahead or even may still let it go.
 - Tests: `war_terms_test` [13] to [16]; `game/tests/war/test_war_brought.gd` CALL and BROUGHT (the attacker's order is a labelled setup, `Chronicle.debug_declare_war`).
 - **Not done:** a partner cannot be sent coin instead of men; an ally's host does not march at his side as bodies of its own colours.
-- **Photograph:** the herald's card; the rider's card. **Missing bodies:** a herald at the gate, the rider and his horse.
+- **Photograph:** the herald's card; the rider's card. The bodies: "The people who bring it", below.
 
+## The people who bring it (2026-12-23, `claude/cloud-u-heralds`)
+
+The war's news and questions come from somebody in the town. `WarMessenger` (the runner's own node, now with roles: `ROLES`) walks them; the campaign keeps the cards.
+
+| Who | Card | Goes first | Waits to be heard | Not heard |
+| --- | --- | --- | --- | --- |
+| The enemy's **herald** | `brought`: war is declared on the ruler | 1 | 3 h, and never past 07:00 on the morning of the march | his card opens by itself |
+| The host's **runner** | his own: a battle the ruler was not in | 2 | 3 h | the word is left at the board |
+| The enemy's **envoy** under a white branch | `terms` | 3 | 3 h | the card opens by itself |
+| A league partner's **rider** | `call` | 4 | 3 h, and never into the last 12 h of the three days | the card opens by itself |
+
+- **How they come:** out of sight, 46 m off, round the houses to wherever the ruler stands; they follow him and wait outside a door. "[interact] Hear the herald" (the envoy, the league's rider). Answered, they walk
+  back until out of sight. The board and the feed have a declaration or a call only once it is heard, or once its card has opened by itself.
+- **"Let the rider wait"** (or the card closed): he walks to the inn and stands beside its door. "[interact] Speak to the league's rider" asks him again at any time; after a day he comes by himself. He goes home when the
+  matter is settled another way (a decree at the map table, the third day).
+- **One at a time:** the next sets out when the last is gone, or is 25 m off and out of sight. The rider by the inn does not count: he stands. Cards nobody carries (the march, the neighbours' envoys seen by scouts, a
+  siege's ride, a peace dictated, a crown lost) open as before, also while somebody is on the road.
+- **He cannot come** (the ruler is below ground, on the road with the host, or no free ground is near): his three hours run all the same, then the card opens by itself.
+- **A ringed town:** only the besieger's own envoy is let in, and he comes from their camp. A herald's or a rider's card opens by itself; the captains' word comes over the wall on an arrow. The ring of the ruler's
+  own host stops nobody.
+- **The numbers on a card** are written when it opens, not when he set out. A second battle while the envoy is on the road changes his terms; he does not come twice.
+- **Saved** (`WarCampaignLog.cards`): the card, its untold news (`text`), and when its bringer set out (`since`, absent in older saves: not yet). Bodies are not saved: he sets out again after a load, and a rider who was let
+  wait stands by the inn. A valley scene built anew without a load also asks again what the log holds.
+- **The key:** where the ruler stands at something with the interact key of its own (the siege lines, the muster rail), that keeps the key; the man is heard a few steps on.
+- **Changed for the runner:** the envoy used to wait 75 s of play for him; now he waits until the runner is heard, or has left his word.
+- **Tests:** `test_war_people` (the rules, seconds); `test_war_brought` CALL and BROUGHT; MARCH, STAY, LOSE and the siege's HOST hear the envoy by the interact key; `test_siege_town` RING (the word and the offer are a labelled
+  setup).
+- **Bodies in use** (road life's rows, nothing new modelled): herald, a guard with a staff; envoy, a merchant with a staff; rider and runner, a guard. A lantern at night.
+- **Missing bodies and poses:** a herald's tabard in his realm's colours, and a horn or a scroll; the white branch; the rider's spurs, satchel and sealed letter; his horse tied at the inn or the town's edge (road life has a
+  ridden horse, not one that stands tied); a bow or a knee before the ruler; reading aloud from a scroll; the arrow with the letter.
+- **Photograph:** seed 11, the beset crown. A great neighbour's war is rare by itself: in a debug build `Chronicle.debug_declare_war(attacker, defender)`. The herald on the square and his card; the rider beside the inn's door by
+  day and, with a lantern, by night; the envoy after a lost battle; the envoy between the camp and the gate of a ringed town.
+
+FAULTS
 ## Planted faults of the league, the card, the messenger and the reign (one copy of the game, 2026-12-23)
 
 | Fault | Caught by |

@@ -286,6 +286,10 @@ func _journey_town() -> void:
 		var act := "sally" if _enabled("sally") and days % 2 == 0 else ("wall" if _enabled("wall") else "rest")
 		if days >= fights:
 			act = "rest"
+		# Since the envoy comes on foot (2026-12-23) the player can stand at the walls on the ring's first morning, with a tenth of
+		# it done: one won sally raises it, and F5/F9 in the siege was never played. Until it has been, he lets a young siege grow a day.
+		if not saved and before < 0.15:
+			act = "rest"
 		await _click(act)
 		acts[act] = int(acts.get(act, 0)) + 1
 		if act != "rest":
