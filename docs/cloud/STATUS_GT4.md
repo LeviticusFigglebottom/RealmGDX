@@ -8,7 +8,6 @@
 | order | request | branch @ sha | state |
 |---|---|---|---|
 | 1 | 155637_one-playtest3_c, core rows 306 to 343 (lead) | claude/pc-playtest3 @ 5ab9c11b (frozen; early rows on c6f5dee3) | 37 of 38 done, 36 green, 1 red that is red on the trunk too; row 331 (test_story_play_wild) is running |
-| 2 | 184024_openings9, four seeds | claude/prod-weapons-openings @ bd67f86f | not begun |
 | 3 | 193301_horse15 and 183402_horse13 | claude/prod-weapons-horse @ 624b509e | loads (b4fde0fd); test_horse_bitten and test_ride_roads left |
 | 4 | 183544_next2, then 182208_next1 (both on the newer sha) | claude/prod-weapons-next @ c9f6a340 | test_combat_brains green, the rest left; the measure first |
 | 5 | 190924_lords2 and 183033_lords1 (both on the newer sha) | claude/prod-weapons-lords @ 89f296e2 | not begun; LR2, LR3 known red |
