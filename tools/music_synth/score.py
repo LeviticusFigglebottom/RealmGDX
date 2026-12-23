@@ -280,6 +280,25 @@ def for_people(doc: dict, people: str) -> dict:
         for entry in out["order"]:                        # a people has not every player the arrangement names
             for player in [q for q in entry if q in ("lead", "other", "second", "bass", "fig", "pad", "drum", "bells") and q not in out["players"]]:
                 del entry[player]
+        if "ballad" in c and "slower" in doc:            # a song for one voice: its own hand, key and pace
+            b = c["ballad"]
+            out["bpm"] = round(out["bpm"] * float(doc["slower"]) * float(b.get("pace", 1.0)), 1)
+            for key in ("title", "about", "order", "room", "lufs", "seed"):
+                out[key] = json.loads(json.dumps(doc[key]))
+            out["title"], out["about"] = b["title"], b["about"]
+            out["tonic"] = b.get("tonic", doc["tonic"])
+            out["figures"] = dict(b["figures"])
+            out["players"] = json.loads(json.dumps({**doc["players"], **b["players"]}))
+            out.pop("drone", None)
+            singers = b["singers"]
+            for player in ("man", "woman"):
+                if player in singers:
+                    out["players"][player]["as"] = {"people": people}
+                else:
+                    out["players"].pop(player)
+            for entry in out["order"]:
+                for player in [q for q in entry if q in doc["cast"] and q not in out["players"]]:
+                    del entry[player]
         out["people"] = people
         return out
     out["mode"], out["tonic"] = c["mode"], c["tonic"]

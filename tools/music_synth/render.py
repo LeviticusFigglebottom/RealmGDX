@@ -198,6 +198,10 @@ def rows(p: sc.Piece, parts: dict[str, np.ndarray]) -> list[dict]:
             row["score"] = {"id": p.id, "mode": f"{d['tonic']} {d['mode']}", "meter": d["meter"], "beats_a_bar": int(p.bar / p.beat), "lufs": d.get("lufs", -23.0),
                             "bars_ms": [round((b + LEAD) * 1000) for b in p.bars], "exits": p.exits,
                             "marks": [[s, a, z] for s, a, z in p.sections], "layers": [n for n in parts if n != "main"]}
+            sung = [n for n in p.notes if p.players[n.player]["instrument"].startswith("singer")]
+            if sung:                                                   # when each sung line begins and ends: words can be shown with it
+                one_ = sorted({n.phrase for n in sung})
+                row["score"]["lines_ms"] = [[round((min(n.t for n in sung if n.phrase == q) + LEAD) * 1000), round((max(n.t + n.s for n in sung if n.phrase == q) + LEAD) * 1000)] for q in one_]
             if "loop" in d:                                            # from the end of one section back to the start of another
                 a, z, e = d["loop"]
                 row["score"]["loop"] = {"from": p.marks[a], "to": next(q for s, _, q in reversed(p.sections) if s == z), "end": p.marks[e]}
