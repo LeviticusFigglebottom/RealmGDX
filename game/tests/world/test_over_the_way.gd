@@ -75,10 +75,17 @@ static func band_of(built: Dictionary) -> PackedVector2Array:
 		free[i] = 1 - free[i]
 	var ridden := _grow(free, gw, gd, hr)  # where any part of a horse can come
 	var held := _grow(stood, gw, gd, r)
+	var hung := {}                         # cords and cloths are no voxels: the columns they hang low in
+	for q: Vector3 in (built.get("hung", PackedVector3Array()) as PackedVector3Array):
+		if q.y > BREAST_M and q.y < HEAD_M:
+			hung[Vector2i(int(roundf(q.x / S)) + sz.x / 2, int(roundf(q.z / S)) + sz.z / 2)] = true
 	for z in sz.z:
 		for x in sz.x:
 			var at := (z + pad) * gw + x + pad
 			if ridden[at] == 0 or held[at] != 0:
+				continue
+			if hung.has(Vector2i(x, z)):
+				out.append(Vector2(float(x) - float(sz.x / 2), float(z) - float(sz.z / 2)) * S)
 				continue
 			for y in range(gy + int(BREAST_M / S), mini(gy + int(HEAD_M / S), sz.y)):
 				if vol.get_voxel(x, y, z) != 0:

@@ -13,6 +13,8 @@ const PEN_STRUCTURES: Array[String] = ["tavern_hall"]
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const Fine := preload("res://world/nature/fine_flora.gd")
 const FineMesh := preload("res://world/nature/fine_mesh.gd")
+const PlantMeshes := preload("res://world/nature/plant_meshes.gd")
+const CLOTH_KIND := 7.0               # VoxelPalette.Surface.CLOTH
 
 var pal: VoxelPalette
 var _cache := {}
@@ -39,6 +41,8 @@ class Pen:
 	var gy := 8                 # ground level inside the volume (first air voxel); below it is footing
 	var lights: Array = []
 	var poles: Array = []               # [group, from, to, radius, radius]: pole()
+	var hung: Array = []                # [group, shade, points, radius]: cord() and cloth()
+	var plants: Array = []              # [kind, at, scale, yaw]: plant()
 	var flames: Array = []              # {pos, size}: an open fire (VoxelOverworld._build_fires)
 	var hooks: Array = []
 	var sd := 0
@@ -141,6 +145,19 @@ class Pen:
 	## A sloped beam of voxels is a stair. It is drawn with the prop's own surface (_finish) and stands in its collision.
 	func pole(group: StringName, a: Vector3, b: Vector3, ra: float, rb: float) -> void:
 		poles.append([group, a, b, ra, rb])
+
+	## A cord hung through `pts` (prop coords), one straight round piece from point to point. Nobody walks into it: no collision.
+	func cord(group: StringName, pts: PackedVector3Array, rad: float) -> void:
+		for i in range(1, pts.size()):
+			hung.append([group, 0, PackedVector3Array([pts[i - 1], pts[i]]), rad])
+
+	## A thin piece of cloth, a triangle or a quad, seen from both sides (prop coords); shade as `one`. No collision.
+	func cloth(group: StringName, shade: int, corners: PackedVector3Array) -> void:
+		hung.append([group, shade, corners, 0.0])
+
+	## One of the meadow's own plants (PlantMeshes.KINDS), rooted at `at` (prop coords), `k` times its size.
+	func plant(kind: String, at: Vector3, k := 1.0, yaw := 0.0) -> void:
+		plants.append([kind, at, k, yaw])
 
 	## Footing: extend whatever stands on the ground plane down into the terrain, so nothing floats on a step.
 	func footing() -> void:
@@ -252,7 +269,9 @@ func _finish(p: Pen, _with_collision := true) -> Dictionary:
 	solid_slices(p.vol, off, col)
 	if not p.poles.is_empty():
 		_add_poles(p, mesh, col)
-	return {"mesh": mesh, "col": col, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks, "vol": p.vol,
+	if not (p.hung.is_empty() and p.plants.is_empty()):
+		_add_fine(p, mesh)
+	return {"mesh": mesh, "col": col, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks, "vol": p.vol, "hung": _hung_points(p),
 		"gy": p.gy, "flames": p.flames.map(func(f: Dictionary) -> Dictionary: return {"pos": (f["pos"] as Vector3) + off, "size": f["size"]})}
 
 
@@ -290,6 +309,73 @@ func _add_poles(p: Pen, mesh: ArrayMesh, col: PackedVector3Array) -> void:
 	for k: int in (arr[Mesh.ARRAY_INDEX] as PackedInt32Array):
 		col.append(v[k])
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	if mesh.get_surface_count() > 1:
+		mesh.surface_set_name(mesh.get_surface_count() - 1, mesh.surface_get_name(0))
+
+
+## Where the pen's cords and cloths hang, in metres from the prop's origin (test_over_the_way reads it).
+static func _hung_points(p: Pen) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for h: Array in p.hung:
+		for q: Vector3 in (h[2] as PackedVector3Array):
+			out.append(q * S)
+	return out
+
+
+## The pen's cords, cloths and plants as one more surface of the mesh, without collision.
+func _add_fine(p: Pen, mesh: ArrayMesh) -> void:
+	var fm := FineMesh.new()
+	for h: Array in p.hung:
+		var ids: Array = pal.groups[h[0]]
+		var cc: Color = pal._entries[ids[posmod(int(h[1]), ids.size())]][0]
+		cc.a = 1.0
+		var pts: PackedVector3Array = h[2]
+		if float(h[3]) > 0.0:
+			var d := (pts[1] - pts[0]).normalized()
+			var side := d.cross(Vector3.UP).normalized()
+			for s in 4:
+				var u0 := side.rotated(d, TAU * float(s) / 4.0) * float(h[3])
+				var u1 := side.rotated(d, TAU * float(s + 1) / 4.0) * float(h[3])
+				var out := (u0 + u1).normalized()
+				fm.tri((pts[0] + u0) * S, (pts[1] + u0) * S, (pts[0] + u1) * S, out, cc, cc, cc, Vector3.ZERO, CLOTH_KIND, Vector2.ZERO)
+				fm.tri((pts[0] + u1) * S, (pts[1] + u0) * S, (pts[1] + u1) * S, out, cc, cc, cc, Vector3.ZERO, CLOTH_KIND, Vector2.ZERO)
+			continue
+		# Light comes through cloth: its underside is lit from the sky as its top is, and only a little dimmer.
+		for k in range(2, pts.size()):
+			var nm := (pts[k - 1] - pts[0]).cross(pts[k] - pts[0]).normalized()
+			if nm.y < 0.0:
+				nm = -nm
+			var soft := (nm + Vector3.UP * 0.35).normalized()
+			var under := Color(cc.r * 0.72, cc.g * 0.72, cc.b * 0.72, 1.0)
+			var gap := nm * 0.12
+			fm.tri((pts[0] + gap) * S, (pts[k - 1] + gap) * S, (pts[k] + gap) * S, soft, cc, cc, cc, Vector3.ZERO, CLOTH_KIND, Vector2.ZERO)
+			var o := fm.v.size()
+			fm.tri((pts[0] - gap) * S, (pts[k - 1] - gap) * S, (pts[k] - gap) * S, -nm, under, under, under, Vector3.ZERO, CLOTH_KIND, Vector2.ZERO)
+			for q in 3:
+				fm.n[o + q] = soft
+	for pl: Array in p.plants:
+		var a: Array = PlantMeshes.build(String(pl[0]))
+		var at: Vector3 = pl[1]
+		var k2: float = pl[2]
+		var turn := Basis(Vector3.UP, float(pl[3]))
+		var pv: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var pn: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+		var pc: PackedColorArray = a[Mesh.ARRAY_COLOR]
+		var o2 := fm.v.size()
+		var turf: Color = pal._entries[pal.groups[&"crop"][0]][0]
+		for i in pv.size():
+			fm.v.append(at * S + turn * pv[i] * k2)
+			fm.n.append(turn * pn[i])
+			var q2 := pc[i]
+			if q2.a > 0.5:                                       # a multiplier on the ground's own colour: here the tub's green
+				q2 = Color(q2.r * turf.r, q2.g * turf.g, q2.b * turf.b) * (1.0 / PlantMeshes.TINT_PACK)
+			q2.a = 1.0
+			fm.c.append(q2)
+			fm.uv.append(Vector2(0.0, FineMesh.EVER))
+			fm.uv2.append(Vector2(at.x, at.z) * S)
+		for i2: int in (a[Mesh.ARRAY_INDEX] as PackedInt32Array):
+			fm.ix.append(o2 + i2)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, fm.result()["arrays"])
 	if mesh.get_surface_count() > 1:
 		mesh.surface_set_name(mesh.get_surface_count() - 1, mesh.surface_get_name(0))
 
@@ -1375,17 +1461,21 @@ func _bunting(sd: int) -> Dictionary:
 		p.box(&"oak", px, 0, -1, px + 1, 70, 0)
 		p.box(&"iron", px - 1, 68, -2, px + 2, 68, 1)
 	p.col_mark()
-	var cols: Array[int] = [p.one(&"paint", 0), p.one(&"canvas", 2), p.one(&"paint", 1), p.one(&"hay", 2)]
-	var drops: Array[int] = [3, 5, 7, 8, 8, 7, 5, 3]
-	var rope := p.one(&"rope", 0)
-	for x in range(-95, 95):
-		var u := float(x) / 95.0
-		var y := 68 - int(round(11.0 * (1.0 - u * u)))
-		p.fill(rope, x, y, 0, x, y, 0)
-		var k := (x + 95) % 12
-		if k < 8 and x > -92 and x < 90:
-			var c := cols[posmod((x + 95) / 12 + sd, cols.size())]
-			p.fill(c, x, y - drops[k], 0, x, y - 1, 0)
+	var cols: Array = [[&"paint", 0], [&"canvas", 2], [&"paint", 1], [&"hay", 2]]
+	# One sag from pole to pole, straight between the flags' corners; each flag a pointed pennant sewn along it.
+	var at := func(x: float) -> Vector3: return Vector3(x, 68.5 - 11.0 * (1.0 - (x / 95.0) * (x / 95.0)), 0.0)
+	var pts := PackedVector3Array([at.call(-95.0)])
+	for i in 16:
+		var x0 := -93.5 + 11.9 * float(i)
+		var a: Vector3 = at.call(x0)
+		var b: Vector3 = at.call(x0 + 8.5)
+		pts.append(a)
+		pts.append(b)
+		var c: Array = cols[posmod(i + sd, cols.size())]
+		var tip := (a + b) * 0.5 + Vector3(0.0, -9.0, 0.9 * (p.r(i) - 0.5) * 4.0)      # each hangs a little its own way
+		p.cloth(c[0], int(c[1]), PackedVector3Array([a, b, tip]))
+	pts.append(at.call(95.0))
+	p.cord(&"rope", pts, 0.38)
 	return _finish(p, false)
 
 
@@ -1771,11 +1861,14 @@ func _flower_tubs(sd: int) -> Dictionary:
 		p.drum(&"iron", x, 0, 2, 2, 6.0, 5.2)
 		p.drum(&"iron", x, 0, 6, 6, 6.0, 5.2)
 		p.drum(&"soil", x, 0, 7, 8, 4.6)
-		p.fill(p.one(&"crop", sd + side), x - 3, 9, -3, x + 3, 11, 3)
-		p.fill(p.one(&"crop", sd), x - 2, 12, -2, x + 2, 13, 2)
-		p.fill(p.one(&"flower", sd + (1 if side > 0 else 0)), x - 3, 12, 1, x - 2, 14, 2)
-		p.fill(p.one(&"flower", sd + (1 if side > 0 else 0)), x + 1, 13, -3, x + 2, 15, -2)
-		p.fill(p.one(&"flower", sd + 2), x, 14, 0, x + 1, 16, 1)
+		# The meadow's own flowers, set close: a tall kind in the middle, low ones round the rim, leaves between.
+		var tall: String = ["cornflower", "poppy", "marigold"][posmod(sd + side, 3)]
+		var low: String = ["daisy", "violet", "buttercup"][posmod(sd + maxi(side, 0), 3)]
+		p.plant(tall, Vector3(x, 8.6, 0.0), 0.95, p.r(side + 3) * TAU)
+		p.plant("clover", Vector3(x, 8.8, 0.0), 1.0, p.r(side + 5) * TAU)
+		for q in 4:
+			var w := TAU * (float(q) + p.r(q + side * 7)) / 4.0
+			p.plant(low if posmod(q, 2) == 0 else "dock", Vector3(float(x) + cos(w) * 2.2, 8.6, sin(w) * 2.2), 0.8 if posmod(q, 2) == 0 else 0.42, w)
 	p.box(&"oak", -14, 0, -3, -12, 7, 3)
 	p.box(&"oak", 12, 0, -3, 14, 7, 3)
 	p.slab(&"plank", -16, 8, -4, 16, 9, 4, 1)

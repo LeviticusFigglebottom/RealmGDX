@@ -118,10 +118,17 @@ static func build(craft: RefCounted, kind: String, sd: int) -> Dictionary:
 		"shade_sail":                  # its belly 3.1 m up: it stands on the well's square, and folk ride through under it
 			for c: Array in [[-40, -30], [40, -30], [-40, 30], [40, 30]]:
 				p.box(&"oak", c[0], 0, c[1], int(c[0]) + 1, 62 if int(c[1]) < 0 else 54, int(c[1]) + 1)
-			for x2 in range(-40, 42, 2):
-				for z2 in range(-30, 32, 2):
-					var u := float(x2) / 41.0
-					var v := float(z2) / 31.0
-					var y5 := 56 - int(9.0 * (1.0 - u * u) * (1.0 - v * v)) - int(4.0 * v) + 3
-					p.box(&"canvas" if posmod((x2 + 40) / 10, 2) == 0 else &"tunic", x2, y5, z2, x2 + 1, y5, z2 + 1)
+			# One cloth slung between the four posts, its hems drawn in between them, sewn of strips.
+			var spot := func(u: float, v: float) -> Vector3:
+				var y5 := 58.5 - 9.0 * (1.0 - u * u) * (1.0 - v * v) - 4.0 * v
+				return Vector3(0.5 + 40.0 * u * (1.0 - 0.07 * (1.0 - v * v)), y5, 0.5 + 30.0 * v * (1.0 - 0.09 * (1.0 - u * u)))
+			for i in 16:
+				for j in 12:
+					var u0 := float(i) / 8.0 - 1.0
+					var v0 := float(j) / 6.0 - 1.0
+					p.cloth(&"canvas" if posmod(i / 2, 2) == 0 else &"tunic", 0, PackedVector3Array([spot.call(u0, v0), spot.call(u0 + 0.125, v0),
+						spot.call(u0 + 0.125, v0 + 1.0 / 6.0), spot.call(u0, v0 + 1.0 / 6.0)]))
+			for c2: Array in [[-1.0, -1.0], [1.0, -1.0], [-1.0, 1.0], [1.0, 1.0]]:           # tied to its post
+				var top: Vector3 = spot.call(c2[0], c2[1])
+				p.cord(&"rope", PackedVector3Array([top, Vector3(top.x, 61.0 if float(c2[1]) < 0.0 else 53.0, top.z)]), 0.5)
 	return craft.call("_finish", p)
