@@ -166,6 +166,11 @@ vec2 ripples(vec2 p, float len) {
 	return vec2(sin(ph) * 0.75 + sin(ph * 2.0 + 0.9) * 0.25, cos(ph));
 }
 
+// The lie of fallen snow at p, 0..1: soft humps a stride across, smaller ones on them.
+float snow_lie(vec2 p) {
+	return vnoise(p * 0.55 + 13.0) * 0.58 + vnoise(p * 1.7 - 21.0) * 0.28 + vnoise(p * 5.3 + 7.0) * 0.14;
+}
+
 // A bank's cover: x = material * 4 + shade, y = 1 just under the edge of a turf that hangs over bare soil.
 ivec2 bank_cover(vec3 wp, float steep, int mat, int state) {
 	vec3 p = floor(wp * 8.0 + 0.002) / 8.0;                    // ragged by the voxel, never a drawn line
@@ -338,6 +343,14 @@ vec3 bare_skin(vec3 alb, vec3 wp, vec2 v, int mat, float px, float fade, float w
 		alb = mix(alb, alb * vec3(0.84, 0.91, 1.0), w * (0.5 - 0.5 * r.x));
 		lean += r.y * 0.10 * w;
 		alb = mix(alb, alb * vec3(0.88, 0.93, 1.0), white * smoothstep(0.35, 0.75, vnoise(wp.xz * 0.024 + 7.0)) * 0.6);
+		// It lies in humps and hollows: the hollows hold the sky's blue, the side toward the light is lit, and the crust has a grain.
+		float close = white * (1.0 - smoothstep(0.08, 0.4, px));
+		if (close > 0.01) {
+			float lie = snow_lie(wp.xz);
+			alb = mix(alb, alb * vec3(0.72, 0.83, 0.98), close * smoothstep(0.58, 0.30, lie) * 0.75);
+			lean += (snow_lie(wp.xz + WIND * 0.22) - lie) * 2.4 * close;
+			alb *= 1.0 + (vnoise(floor(v) * 0.5 + 3.0) - 0.5) * 0.09 * close * fade;
+		}
 	}
 	if (skin.z > 0.02 && mat < 4) {
 		float k = skin.z * open * clay_zone(wp.xz) * fade * (1.0 - smoothstep(0.03, 0.12, px));
@@ -639,6 +652,14 @@ void fragment() {
 			alb = mix(alb, d, fade);
 		}
 		if (region_look && (mat < 7 || mat == M_SAND || mat == M_GRAVEL || mat == M_SCREE || mat == M_MOSS)) {
+			if (mat == 3) {
+				// The floor of a wood is no one brown: dark humus, rust where the needles lie thick, single straws on top.
+				float bare = (1.0 - white) * (1.0 - smoothstep(0.15, 0.7, px));
+				float duff = vnoise(world_pos.xz * 0.8 + 41.0) * 0.6 + vnoise(world_pos.xz * 3.1 - 17.0) * 0.4;
+				alb *= mix(vec3(1.0), mix(vec3(0.76, 0.76, 0.78), vec3(1.42, 1.22, 0.98), smoothstep(0.30, 0.70, duff)), bare);
+				vec2 straw = h2(floor(v / 9.0) + 71.0) > 0.5 ? v / vec2(4.0, 1.0) : v / vec2(1.0, 4.0);
+				alb *= 1.0 + step(0.90, h2(floor(straw) + 5.0)) * 0.38 * bare * fade * smoothstep(0.25, 0.6, duff);
+			}
 			alb = bare_skin(alb, world_pos, v, mat, px, fade, white, skin, lean);
 			if (damp > 0.02) {          // a pool's edge is the hollow's own, never the square of a cover's cell
 				// Standing water between the hummocks: black, its rim soaked, the sky in it.
