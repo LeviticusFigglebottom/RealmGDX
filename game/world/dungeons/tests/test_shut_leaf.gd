@@ -180,7 +180,7 @@ func _leaf(label: String, b: DungeonBestiary, one: Dictionary, bk: Dictionary, o
 			bad.SL3.append("%s at %d" % [name, k])
 			break
 	var stuck := mid + out * (half + 0.4)
-	stuck.y = spots[1].y + 18.0
+	stuck.y = spots[1].y + minf(18.0, b._height_of(one) * 0.6 / S)      # (at the height of his chest, or it flies over him)
 	one.alive = true
 	one.cell = spots[1] + out * 7.0
 	shots += 1
