@@ -409,6 +409,7 @@
     "prefs.group.accessibility": "Accessibility & Readability",
     "prefs.group.gameplay": "Gameplay Presentation",
     "prefs.group.save": "Host Save Policy",
+    "prefs.group.records": "Play Log",
     "prefs.scope.per_player": "Per-Player",
     "prefs.scope.host": "Host Policy",
     "prefs.btn.reset": "Reset Defaults",
@@ -458,6 +459,7 @@
     "prefs.save.autosave_on_travel": "Autosave After Travel",
     "prefs.save.autosave_on_sleep": "Autosave After Sleep",
     "prefs.save.autosave_on_dungeon_entry": "Autosave at Dungeon Entry",
+    "prefs.records.play_log": "Keep a Play Log",
 
     "opening.bg.sellsword": "Sellsword",
     "opening.bg.hedge_witch": "Hedge-Witch",
