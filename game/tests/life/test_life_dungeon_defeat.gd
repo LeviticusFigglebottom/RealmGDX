@@ -16,7 +16,7 @@ extends "res://tests/life/test_fix_defeat.gd"
 ##   LV3  home: the fall is in the journey's record, and its hours are on the clock
 ##   PLANTED (self-tests, must be refused): the spot where he fell; a foe that still hunts him; the altar in the Vault
 ## Staged by code, and said so in the log: one barrow foe killed and one struck before the first fall (so that there is
-## progress to keep); a down when the foes do not reach him within 120 s; the Vault's down (its bones woken by code).
+## progress to keep), the living struck before the second (left alone they do not always find him in time); a down when the foes do not reach him within 120 s; the Vault's down (its bones woken by code).
 ##   godot --headless --path game --script res://tests/life/test_life_dungeon_defeat.gd
 
 const S := 1.0 / 16.0
@@ -133,6 +133,9 @@ func _run() -> void:
 	var out := not v._in_dungeon
 	_gate("LD6", again and not fought and out, "down again at once: nobody waits for him at the stair, and it takes him up", "down %s, fought %s, out %s" % [str(again), str(fought), str(out)])
 	await go_down()
+	for rec: Dictionary in b.occupants:          # staged, as before the first fall: one is struck, and comes for him
+		if bool(rec.alive):
+			b._damage_occupant(rec, 3.0, "cut", v.local_slot, Vector3.FORWARD, 0, "staged")
 	var how2 := await stand_below()
 	w = await fall_and_wake("barrow, second")
 	_gate("LD7", not w.is_empty() and kept_rows().size() == 2 and downs == 2 and seq() == downs, "a second descent: one more defeat, one more price",

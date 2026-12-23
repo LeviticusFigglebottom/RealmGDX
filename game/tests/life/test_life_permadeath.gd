@@ -10,6 +10,7 @@ extends "res://tests/life/test_fix_defeat.gd"
 ##        heir stands at home whole, the card names both, and the death is in the file at once
 ##   PH2  to the title and Continue: the heir, not the parent; no undoing
 ##   PH3  leaving while he lies there does not undo it either (the heir again takes over, generation 3 or the end)
+##   PV1  a third journey, struck down in the Sunken Vault (the blow staged): the same end, and the card says where
 ##   PN1  without the rule the same fall is the old situation (no end, he wakes): the default stays
 ##   PLANTED: the check of PE1 run before the fall must say "open"; run it as `-- plant=spare` (the rule taken off after the
 ##        boot) and PE1, PE2 and PE4 go red
@@ -30,10 +31,15 @@ func _to_camp_and_fall() -> bool:
 
 func _wait_card(sec := 20.0) -> bool:
 	var end := Time.get_ticks_msec() + int(sec * 1000.0)
+	var last := Time.get_ticks_usec()
+	var longest := 0
 	while Time.get_ticks_msec() < end:
 		await process_frame
+		longest = maxi(longest, Time.get_ticks_usec() - last)
+		last = Time.get_ticks_usec()
 		var e := ValleyJourneysEnd.of(v)
 		if e != null and e.is_card_open():
+			print("    longest frame from the fall to the card: %d ms (told, not judged: the box is shared)" % (longest / 1000))
 			return true
 	return false
 
@@ -164,7 +170,43 @@ func _run() -> void:
 		var v3 := await _continue(l) if not bool(c3.closed) else null
 		var g3 := int(ValleyFamily.of(v3).state(slot).get("generation", 1)) if v3 != null and v3.session.game_session.world_id == wid2 else -1
 		_gate("PH3", down and lay and (bool(c3.closed) or g3 == 3), "leaving while he lies there undoes nothing", "closed %s, generation %d" % [str(c3.closed), g3])
+	await _vault_end(l, iron)
 	await _end(j, base_orphans)
+
+
+func _vault_end(l: RealmLauncher, iron: Dictionary) -> void:
+	l.return_to_menu()
+	await _titles(l)
+	v = await _again(l, iron, 13)
+	if not _gate("PV0", v != null and AutosaveManager.is_ironman_session(v.session.game_session), "a third Ironman journey boots"):
+		return
+	v.enable_autosave = true
+	await _frames(60)
+	var wid := v.session.game_session.world_id
+	(l.get("_world_host") as Node).child_entered_tree.connect(func(n: Node) -> void:
+		if "player_session_override" in n:
+			n.set("player_session_override", 1))
+	l.travel_to_realm("dungeon")
+	await _frames(40)
+	var d := l.active_world
+	for _i in 600:
+		if d.get("vault_fight") != null and d.get("vault_hero") != null:
+			break
+		await _frames(1)
+	await _frames(10)
+	(d.get("vault_hero") as RigActor)._down()      # staged: the last blow
+	for _i in 1200:
+		await _frames(1)
+		if l.active_world is LivingValley and (l.active_world as LivingValley).player_actor != null:
+			break
+	v = l.active_world as LivingValley
+	if v == null:
+		_gate("PV1", false, "the fall in the Vault brings him to his end")
+		return
+	var carded := await _wait_card()
+	var body := String(ValleyJourneysEnd.of(v).told.get("body", "")) if ValleyJourneysEnd.of(v) != null else ""
+	print("    the card:\n%s" % body)
+	_gate("PV1", carded and bool(_closed(l, wid).closed) and body.contains("Sunken Vault"), "struck down in the Vault: the same end, told where it was", str(_closed(l, wid)))
 
 
 ## The next journey in the same launcher, by the wizard's own steps.
