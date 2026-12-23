@@ -4,6 +4,8 @@
 
 Narrowed as asked in 1223_171753_horse8: the ridden tick of 78d49c98 (batch 5) and d183e116 (the horse merged onto it), alone on the box, turn about, three rounds. The four older commits are dropped.
 
+So far, alone on the box: round 1: batch 5 80.2 us, the horse 101.3 us (idle 4.3 both); round 2: batch 5 80.0 us. The rest waits for the lead's playtest round. So the horse's own share looks like about 20 us a tick.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | round1_batch5_78d49c98 | - | PASS | 205 | 3.7 | 0 | 244 | 78d49c98 |
