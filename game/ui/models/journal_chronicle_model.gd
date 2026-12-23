@@ -158,7 +158,7 @@ func _resolve_hint_tokens(text: String) -> String:
 			if close_idx > i + 1:
 				var tok := text.substr(i + 1, close_idx - i - 1).strip_edges()
 				var caps := KeyCap.action_caps(StringName(tok)) if InputMap.has_action(tok) else PackedStringArray()
-				out.append("WASD" if tok == "move" else (caps[0] if not caps.is_empty() else t("journey.key_unbound", {"action": tok.replace("_", " ")})))
+				out.append(InputPrompt.move_keys() if tok == "move" else (caps[0] if not caps.is_empty() else t("journey.key_unbound", {"action": tok.replace("_", " ")})))
 				i = close_idx + 1
 				continue
 		out.append(ch)

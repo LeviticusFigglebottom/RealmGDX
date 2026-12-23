@@ -3381,6 +3381,7 @@ func get_target_status(target_id: String) -> Dictionary:
 		"last_damage": float(t.get("last_damage", 0.0)),
 		"spar_active": bool(t.get("spar_active", false)),
 		"height": float(t.get("height", 1.6)),
+		"figure_m": (t["actor"] as EncounterActor).figure_height if is_instance_valid(t.get("actor")) and t["actor"] is EncounterActor else float(t.get("height", 1.6)),      # his body's own height
 		"target_slot": int(t.get("target_slot", -1)),
 		"present": bool(t.get("present", true)),
 	}

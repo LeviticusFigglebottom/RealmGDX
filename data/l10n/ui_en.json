@@ -451,6 +451,7 @@
     "prefs.gameplay.always_on_guard": "Always On Guard",
     "prefs.gameplay.guard_linger_s": "Stay On Guard After a Fight ({s} s)",
     "prefs.gameplay.gore": "Gore Presentation",
+    "prefs.gameplay.quest_marks": "Quest Marks",
     "prefs.gameplay.aim_assist": "Aim Assist ({pct}%)",
     "prefs.save.autosave_slots": "Rotating Autosave Slots",
     "prefs.save.autosave_interval_min": "Autosave Interval ({minutes} min)",

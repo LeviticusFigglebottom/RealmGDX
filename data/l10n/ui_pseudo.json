@@ -436,6 +436,7 @@
     "prefs.gameplay.always_on_guard": "[!!Ålwåÿs Öñ Gûårð ~~~~ ~~!!]",
     "prefs.gameplay.guard_linger_s": "[!!Ståÿ Öñ Gûårð Åftër å Fîght ({s} s) ~~~~ ~~~~ ~~~~ ~!!]",
     "prefs.gameplay.gore": "[!!Görë Þrësëñtåtîöñ ~~~~ ~~!!]",
+    "prefs.gameplay.quest_marks": "[!!Qûëst Mårks ~~~~!!]",
     "prefs.gameplay.aim_assist": "[!!Åîm Åssîst ({pct}%) ~~~~ ~~~!!]",
     "prefs.save.autosave_slots": "[!!Rötåtîñg Åûtösåvë Slöts ~~~~ ~~~~ ~!!]",
     "prefs.save.autosave_interval_min": "[!!Åûtösåvë Îñtërvål ({minutes} mîñ) ~~~~ ~~~~ ~~~~!!]",

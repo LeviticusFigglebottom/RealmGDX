@@ -7,6 +7,7 @@ extends SceneTree
 ##   OW2  after a quick save and a quick load it is still that one (the pacing was forgotten by a load)
 ##   OW3  after the welcome, and the gap, the next one comes up (the hound), and the story waits its own gap; the first
 ##        one still answers, and so do his fellows (companions are one system)
+##   OW5  before the welcome he stops before a second companion: after a moment they answer, and passing by they still do not
 ##   OW4  planted: with the pacing off at least three come up, so the walk does reach them
 ##   godot --headless --path game --script res://tests/z/test_z_one_on_the_way.gd
 
@@ -49,16 +50,21 @@ func _spots() -> Dictionary:
 	return out
 
 
-## Set down beside each: the names of those whose words came up on the screen.
-func _walk(only: Array = []) -> Array:
+## Goes by each (a step to and fro beside them; `stops`: he stands still): the names of those whose words came up.
+func _walk(only: Array = [], stops := false) -> Array:
 	var up: Array = []
 	for who: String in (only if not only.is_empty() else _spots().keys()):
 		var p: Vector3 = _spots().get(who, Vector3.INF)
 		if p == Vector3.INF:
 			continue
 		LJ.stand(v, p + Vector3(0.9, 0.0, 0.5), p)
-		for _i in 24:
+		var began := Time.get_ticks_msec()
+		var i := 0
+		while i < 24 or stops and Time.get_ticks_msec() - began < 1500:
 			await process_frame
+			i += 1
+			if not stops:
+				LJ.stand(v, p + Vector3(0.9 if i % 2 == 0 else 1.1, 0.0, 0.5), p)
 		var t := v.interact_target()
 		var mine := false
 		if who.begins_with("companion "):
@@ -89,6 +95,17 @@ func _go() -> void:
 		kinds[who.get_slice(" ", 0)] = true
 	var up := await _walk()
 	_ok("OW1", up.size() == 1 and spots.size() >= 4 and kinds.size() >= 3, "one of them before the welcome", [up, spots.keys(), _fh().met])
+
+	var second := ""
+	for who: String in spots:
+		if who.begins_with("companion ") and who not in up:
+			second = who
+	var kept := _fh().met.duplicate()
+	var stopped := await _walk([second], true)
+	_ok("OW5", second != "" and stopped == [second], "who he stops before answers him", [second, stopped, _fh().met])
+	await _walk(up)                                   # away from them, else they are met again at once
+	_fh().met = kept
+	(v.get_node("ValleyOrientation") as ValleyOrientation).line().set_first_met(0, kept)
 
 	var saved: Variant = v.action_quick_save(true)
 	var loaded: Variant = v.action_quick_load(true)
