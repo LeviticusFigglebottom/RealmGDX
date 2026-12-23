@@ -600,6 +600,8 @@ $godotSuites = @(
     @{ Name = "test_town_credit"; Script = "res://world/townlife/tests/test_town_credit.gd" },
     # Cloud CT, A48: what a prayer gives, once a day, with an end and a number (pure).
     @{ Name = "test_town_blessing"; Script = "res://world/townlife/tests/test_town_blessing.gd" },
+    # Cloud CT, A110: the fair's rules (the four days, the rare things, the butts' and the ring's odds), pure.
+    @{ Name = "test_town_fair"; Script = "res://world/townlife/tests/test_town_fair.gd" },
     # Cloud CT, A51: the election day's rules (the days, the roll, who wins, once per election, the chair), pure.
     @{ Name = "test_town_election"; Script = "res://world/townlife/tests/test_town_election.gd" },
     @{ Name = "test_town_election_session"; Script = "res://world/townlife/tests/test_town_election_session.gd" },
@@ -609,6 +611,7 @@ $godotSuites = @(
     # Cloud CT, S12: eight cards that said something happened now take their time and give their skill or coin, or are shut with the reason.
     @{ Name = "test_cards_keep_their_word"; Script = "res://tests/townlife/test_cards_keep_their_word.gd" },
     @{ Name = "test_town_market_day"; Script = "res://tests/townlife/test_town_market_day.gd" },
+    @{ Name = "test_town_fair_day"; Script = "res://tests/townlife/test_town_fair_day.gd" },
     @{ Name = "test_town_election_day"; Script = "res://tests/townlife/test_town_election_day.gd" },
     @{ Name = "test_town_givers"; Script = "res://tests/townlife/test_town_givers.gd" },
     # Cloud CT, A40 and V109: a stall of his own founded, staffed and run for two weeks by keys.

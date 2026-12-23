@@ -49,6 +49,15 @@ and of `towns/blessings.json` (what a prayer gives, TownBlessing), when the fold
     B02 a blessing that changes nothing, or carries a number (`*_bp`) nothing reads
     B03 an act's `bless`, or a wild shrine's `blessing` / pilgrims' `bless` (data/surfacing), names no blessing
 
+and of `towns/fair.json` (the season's fair, TownFair), when the folder has one:
+
+    F01 a trader without his one rare thing (`rare`: a stock row, one of it, doing something), or one sold anywhere else
+    F02 hours out of order, no days' notice, fewer than four seasons' names, or games while the council sits (every fair's evening)
+    F03 a mark that is not worth more and surer missed than the one before, or a chance outside 0..1
+    F04 a rival who is no resident, or whose habit the arena does not know; fewer rivals than the field
+    F05 no entry, a prize that is not bounded (sum 1..60, fame 1..6), or a skill that is no weapon skill
+    F06 words: a game, mark, move, habit or wind without its words; a prop that is no model
+
 and of `towns/council_hall.json` (the council's chamber, TownCouncilHall), when the folder has one:
 
     H01 the evening's hours: from_hour < to_hour <= 23, both inside `open`'s end, and the vote's minutes 1..120
@@ -592,6 +601,44 @@ def validate_own(own: dict, kinds: dict, models: set[str]) -> list[str]:
     return out
 
 
+def validate_fair(d: dict, visitors: dict, kinds: dict, residents: set[str], models: set[str], sits_from: int = 24) -> list[str]:
+    out: list[str] = []
+    sold = {str(r.get(x)) for k in list(kinds.values()) + list(visitors.values()) for r in k.get("stock", []) for x in ("id", "words")}
+    for vid, v in visitors.items():
+        r = v.get("rare", {})
+        if not r or r.get("qty") != [1, 1] or not r.get("price") or not set(r.get("use", {})) - {"keep"} or {str(r.get("id")), str(r.get("words"))} & sold:
+            out.append(f"F01 {vid}: {r.get('id', 'nothing rare')}")
+        else:
+            out += [f.replace("C0", "F01 C0", 1) for f in _check_stock(vid, r)]
+    h = d.get("hours", {})
+    if not 6 <= h.get("from", 0) < h.get("until", 0) <= 18 or not 12 <= h.get("eve", 0) <= 20 or d.get("soon_days", 0) < 1 or len(d.get("seasons", [])) != 4 \
+            or h.get("until", 24) > sits_from:
+        out.append(f"F02 hours {h}, {d.get('soon_days')} days before, {len(d.get('seasons', []))} seasons")
+    b, r = d.get("butts", {}), d.get("ring", {})
+    marks = b.get("marks", [])
+    for i, m in enumerate(marks):
+        if not 0 < m["base"] < m["base"] + m["per"] <= 1 or (i and not (m["points"] > marks[i - 1]["points"] and m["base"] < marks[i - 1]["base"])):
+            out.append(f"F03 {m['id']}")
+    arena = kinds.get("arena", {}).get("arena", {})
+    for g in (b, r):
+        for key, row in g.get("rivals", {}).items():
+            if key not in residents or (isinstance(row, dict) and row.get("habit") not in arena.get("habits", {})):
+                out.append(f"F04 {key}")
+    if len(b.get("rivals", {})) < b.get("field", 0) + 1 or len(r.get("rivals", {})) < 3:
+        out.append("F04 too few to choose from")
+    pz = d.get("prize", {})
+    if not d.get("entry", 0) > 0 or not 1 <= pz.get("sum", 0) <= 60 or not 1 <= pz.get("fame", 0) <= 6 \
+            or not {b.get("skill"), r.get("skill")} <= {"ranged", "unarmed", "blade", "heavy", "polearm", "short"}:
+        out.append(f"F05 entry {d.get('entry')}, prize {pz}")
+    w = d.get("words", {})
+    need = [f"{a}_{g}" for g in ("butts", "ring") for a in ("title", "body", "prompt", "won", "lost")]
+    need += [f"{a}_{m['id']}" for m in marks for a in ("mark", "hit")] + [f"wind{i}" for i in range(len(b.get("wind", [])))] + [f"miss{i}" for i in range(3)]
+    need += [f"{a}_{m}" for m in arena.get("duel", {}).get("moves", []) for a in ("move", "hint")] + [f"habit_{x}" for x in arena.get("habits", {})]
+    out += [f"F06 word {k}" for k in need if not w.get(k)]
+    out += [f"F06 prop {p}" for ps in d.get("stand", {}).values() for p in ps if p not in models]
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true")
@@ -618,6 +665,11 @@ def main(argv=None) -> int:
     bp = root / "blessings.json"
     if bp.exists():
         found += validate_blessings(json.loads(bp.read_text(encoding="utf-8")), blessings_named(kinds))
+    fp = root / "fair.json"
+    if fp.exists():
+        residents = {r["key"] for r in json.loads((ROOT / "data/ai/belorgard_residents.json").read_text(encoding="utf-8"))["residents"]}
+        found += validate_fair(json.loads(fp.read_text(encoding="utf-8")), visitors, kinds, residents, prop_models(),
+                               json.loads((root / "council_hall.json").read_text(encoding="utf-8"))["from_hour"] if (root / "council_hall.json").exists() else 24)
     hp = root / "council_hall.json"
     if hp.exists():
         found += validate_hall(json.loads(hp.read_text(encoding="utf-8")), council_motions(), hall_words_asked(HALL_CODE.read_text(encoding="utf-8")))

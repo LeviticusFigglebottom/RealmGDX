@@ -228,3 +228,22 @@ councillor on the square. `parts/town_election.gd` (TownElection) owns the day a
 - Under siege or in a plague the day is put off to the next.
 
 Lint E01-E07. Proof: `test_town_election` (pure, 200 elections), `test_town_election_day` (from New Journey by player commands).
+
+## 12. The fair (`fair`, ledger row A110)
+
+Once in each season Belorgard's market day nearest that season's feast is a fair (`parts/town_fair.gd`, words and numbers `towns/fair.json`). The day is no
+calendar of its own: the culture's holidays (`TownRhythm`, `data/cultures`) give the feast and the name ("the Harvest Home Fair"), the market day is TownRhythm's; a
+season without a feast of its own has its fair at its middle.
+
+- **Told**: from three days before by the keepers and the notice board, the evening before with the traders' names and the games (cards and the dusk bell).
+- **The traders**: four instead of three, each with the one rare thing of his file (`rare` in `visitors/<id>.json`), one of it, on no market's table (`TownModel.rows_of`).
+- **The butts** (08:00 to 17:00, 5 coppers, one try): three arrows, each at the white (3), the gold (6) or the peg (10); the button tells the chance, by the archer's own
+  level and the wind; once he may wait for the wind. To beat: what the town's best has shot, by the same rules.
+- **The ring** (5 coppers, one try): a bout of the arena's own rules (`TownArena.duel_round`, `kinds/arena.json`) with one of the town, whose habit is told; the card says how
+  often such a bout is won by who reads the man and by who does not (bouts fought out by the same rules).
+- **Prizes**: 40 coppers, a keepsake and a name in town for each; what he does not win, one of the town wins, and at 17:00 it is told who.
+- **Its neighbours in the week**: a fair is a market day, so never an election day or its eve; the council sits on every market day's evening, from 17:00, when the games are over.
+  The dusk bell says one line: the election's eve before the market's, and a fair is told in the market's (`TownRhythm.EVES`). A keeper leaves the fair unsaid on the day and the eve of an election.
+- Not under siege or in a plague (the traders' `stay_away`). Every draw is of the seed and the day: a load finds the same wind and the same arrows.
+
+Lint F01-F06. Proof: `test_town_fair` (pure), `test_town_fair_day` (from New Journey by player commands; the weeks between pass on the valley's clock as scaffolding).

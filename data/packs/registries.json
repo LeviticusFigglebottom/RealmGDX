@@ -4059,6 +4059,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.fair",
+   "match": "themes/*/towns/fair.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.rhythm",
    "match": "themes/*/towns/rhythm.json",
    "collections": []
