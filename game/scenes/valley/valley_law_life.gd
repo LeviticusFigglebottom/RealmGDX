@@ -269,6 +269,9 @@ func open_court(lv: Node) -> Dictionary:
 		var kinds: Array = charges.map(func(c: Dictionary) -> String: return "%s (%d)" % [ValleyLaw._crime_word(String(c.kind), String(c.get("subtype", ""))), int(c.bounty)])
 		facts.append({"k": "Charges", "v": ", ".join(kinds)})
 		facts.append({"k": "Witnesses", "v": "%d saw it, %d heard it said" % [saw, wit.size() - saw]})
+		var quiet := lw.silent_witnesses(slot)
+		if quiet > 0:
+			facts.append({"k": "Will not speak", "v": "%s who know%s" % [VoiceWords.count(quiet, "other"), "s" if quiet == 1 else ""]})
 		choices += [
 			{"id": "plead_guilty", "text": "Plead guilty", "enabled": true, "hint": "The court is gentler with the honest. You may be fined or sentenced."},
 			{"id": "plead_not_guilty", "text": "Plead not guilty", "enabled": true, "hint": "The witnesses are heard. If they hold, it goes harder."},
@@ -535,9 +538,9 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 			var saw := lw.watch_blaze(slot, TICK_S, (body as Node3D).global_position, pr.call(&"observers"), Callable(pr, &"_los"))
 			if not saw.is_empty():
 				_say(lv, "%s sees you by the light of the fire and cries out. The watch has your name." % String(lw.store().call(&"first_name", int(saw[0]))))
+	lw.decay(slot)                 # first: a crime that comes out after days away does not wear off for the days before it did
 	lw.charge_known_live(slot)
 	lw.sync_warrant(slot)
-	lw.decay(slot)
 
 
 # ------------------------------------------------------------------ bodies (with a display only)

@@ -69,6 +69,7 @@ var extra: Dictionary = {}         # id -> {job, home, table, seat, look, age_ba
 var schedule: Dictionary = {}      # person -> {activity, action, place, table, since}  [region]
 var goals: Dictionary = {}         # person -> {goal, target, cause, since}  [region] (ProposeGoal to the Bubble)
 var handled: Dictionary = {}       # "guard:event" -> true  [region] (a guard acts on a crime once)
+var silenced: Dictionary = {}      # "person:event" -> 0 (paid: for good) or the tick the fear of speaking wears off [region]
 var settlement_id := 0
 var venue := 0                     # the inn's Building id (where the evening happens)
 var _hour_noise := 60
@@ -721,7 +722,21 @@ func forget_events() -> int:
 		var parts := String(k).split(":")
 		if parts.size() == 2 and drop.has(int(parts[1])):
 			handled.erase(k)
+	for k: Variant in silenced.keys():
+		if drop.has(int(String(k).get_slice(":", 1))):
+			silenced.erase(k)
 	return drop.size()
+
+
+## `holder` keeps what they know of `event_id` to themselves: `until` 0 for good (they took coin), else until that tick
+## (they are afraid). The memory stays; only the telling stops (PeopleSim.keeps_quiet). Coin outlasts fear.
+func silence(holder: int, event_id: int, until: int) -> void:
+	if holder == 0 or info_row(holder, event_id).is_empty():
+		return
+	var k := "%d:%d" % [holder, event_id]
+	if int(silenced.get(k, -1)) == 0:
+		return
+	silenced[k] = 0 if until <= 0 else maxi(until, int(silenced.get(k, 0)))
 
 
 ## RequestCompression (§20.6): granted when every active slot has a request; the smallest factor wins.
@@ -937,7 +952,7 @@ func snapshot() -> PackedByteArray:
 			rows.append([id, _table_rows(table, id)])
 		t[table] = rows
 	return var_to_bytes({"v": 1, "tick": tick, "seed": seed, "serial": _serial.duplicate(), "tags": Array(tags),
-		"names": names.duplicate(true), "extra": extra.duplicate(true), "handled": handled.duplicate(), "tables": t,
+		"names": names.duplicate(true), "extra": extra.duplicate(true), "handled": handled.duplicate(), "silenced": silenced.duplicate(), "tables": t,
 		"meta": {"venue": venue, "settlement_id": settlement_id, "settlement_info": settlement_info.duplicate(true),
 			"town": [town_pressure, town_mood, town_reasons.duplicate(), town_story.duplicate(true), town_names.duplicate(true)]}})
 
@@ -955,6 +970,7 @@ func load_snapshot(b: PackedByteArray) -> void:
 	names = d.names.duplicate(true)
 	extra = d.extra.duplicate(true)
 	handled = d.handled.duplicate()
+	silenced = (d.get("silenced", {}) as Dictionary).duplicate()   # older snapshots: nobody was silenced
 	var meta: Dictionary = d.get("meta", {})
 	venue = int(meta.get("venue", 0))
 	settlement_id = int(meta.get("settlement_id", 0))
@@ -986,7 +1002,7 @@ func encode_delta() -> PackedByteArray:
 		t[table] = rows
 	_dirty.clear()
 	return var_to_bytes({"v": 1, "tick": tick, "serial": _serial.duplicate(), "tags": Array(tags),
-		"names": names.duplicate(true), "extra": extra.duplicate(true), "handled": handled.duplicate(), "tables": t})
+		"names": names.duplicate(true), "extra": extra.duplicate(true), "handled": handled.duplicate(), "silenced": silenced.duplicate(), "tables": t})
 
 
 func apply_delta(b: PackedByteArray) -> void:
@@ -999,6 +1015,7 @@ func apply_delta(b: PackedByteArray) -> void:
 	names = d.names.duplicate(true)
 	extra = d.extra.duplicate(true)
 	handled = d.handled.duplicate()
+	silenced = (d.get("silenced", {}) as Dictionary).duplicate()   # older snapshots: nobody was silenced
 	for table: String in d.tables:
 		for pair: Array in d.tables[table]:
 			_set_table_row(table, int(pair[0]), pair[1])

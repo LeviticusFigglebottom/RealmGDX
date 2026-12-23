@@ -3072,7 +3072,7 @@ func action_rest_tavern() -> Dictionary:
 	var rests_after := int(session.surfaces.player_state(local_slot).get("rest_count", 0)) if session.surfaces.has_player(local_slot) else 0
 	if rests_after <= rests_before:  # cloud X: no room was paid for, so no night passed; say so instead of a sleep
 		if hud != null:
-			hud.show_toast("The innkeeper shakes their head: a room is %s and your purse cannot pay it." % VoiceWords.money(session.surfaces.room_rate(&"sunken_flagon")))
+			hud.show_toast("The innkeeper shakes their head: a room is %s and your purse cannot pay it." % VoiceWords.money(session.surfaces.room_rate(&"sunken_flagon", local_slot)))
 		return {"ok": false, "error": "no_room"}
 	var out := {}
 	var moved := ValleyOrientation.after_rest(self, rests_before, _wake_at_tavern.bind(rests_before, out), true)  # prod-quest: a night's rest runs the living clock to first light
@@ -3963,6 +3963,14 @@ func _mount_ai_stack(force_visuals: bool = false) -> void:
 		ai_director.gate.memory_slot = local_slot
 		var ss: ValleySession = session
 		ai_director.gate.weather_fn = func() -> String: return ss.weather_sim.weather_state if ss.weather_sim != null else "clear"
+		# Cloud X rank: whom they greet (ValleyRegard): by his rank and standing, and by what they think of him themselves.
+		var rl := local_slot
+		ai_director.gate.regard_line_fn = func(key: String, who: int, role: String, age: String, max_chars: int, tags: Array, to: String) -> String:
+			var dd: ValleyDeeds = ss.deeds
+			var me := dd.person_of(rl) if dd != null else 0
+			var npc := dd.person_by_key(key) if me != 0 and key != "" else 0
+			var op := int(dd.store.opinion(npc, me)) / 10 if npc != 0 else 0
+			return ValleyRegard.street_line(ss, rl, who, ValleyRegard.kind_of(role, age), op, max_chars, tags, key == "", to)
 
 
 ## WS5: the valley's deeds and notice board for this slot, built on first use (a child: it goes with the scene).

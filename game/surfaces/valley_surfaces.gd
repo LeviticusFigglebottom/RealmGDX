@@ -457,8 +457,14 @@ func open_inn(inn_id: StringName, p_name: String, rate_cp: int) -> void:
 		inns[inn_id] = {name = p_name, rate = clampi(rate_cp, 1, MAX_COIN)}
 
 
-func room_rate(inn_id: StringName) -> int:
-	return int((inns.get(inn_id, {}) as Dictionary).get("rate", INN_ROOM_RATE))
+## Cloud X rank: (player_slot, inn_id, rate) -> the rate that slot pays (ValleyRegard.room_terms; set by ValleyCouncil).
+var room_terms: Callable = Callable()
+
+
+## A night's price at `inn_id`; with a slot, what that slot pays.
+func room_rate(inn_id: StringName, player_slot := -1) -> int:
+	var rate := int((inns.get(inn_id, {}) as Dictionary).get("rate", INN_ROOM_RATE))
+	return maxi(1, int(room_terms.call(player_slot, inn_id, rate))) if player_slot >= 0 and room_terms.is_valid() else rate
 
 
 func _place_name(id: StringName) -> String:
@@ -623,7 +629,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			var nights := int(a.get("nights", 1))
 			if nights <= 0 or nights > MAX_NIGHTS:
 				return {ok = false, reason = "invalid nights %d (must be 1..%d)" % [nights, MAX_NIGHTS]}
-			var cost := room_rate(inn_id) * nights
+			var cost := room_rate(inn_id, s) * nights
 			if cost <= 0 or int(p.coin) < cost:
 				return {ok = false, reason = "insufficient coin for room (%d < %d)" % [int(p.coin), cost]}
 			p.coin = int(p.coin) - cost

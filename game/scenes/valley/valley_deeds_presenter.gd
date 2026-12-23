@@ -122,6 +122,12 @@ func _clear(from: Vector3, to: Vector3) -> bool:
 	return hit.is_empty() or (hit.position as Vector3).distance_to(to) < 0.4
 
 
+## ValleyDeeds.eyes: where this slot's player stands and who is about ({} before there is a body).
+func _look_round() -> Dictionary:
+	var at := _player_pos()
+	return {} if at == Vector3.INF else {"pos": at, "observers": observers(), "los": _los}
+
+
 func _toast(text: String) -> void:
 	var hud: Variant = valley.get(&"hud") if valley != null else null
 	if hud != null and is_instance_valid(hud) and hud.has_method(&"show_toast"):
@@ -372,6 +378,11 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 			"enabled": barter or int(sf.market.merchant_coin) >= sp, "hint": SettlementServices.word("sell_hint") % sf.goods_of(player_slot, gk)})
 	choices.append({"id": "steal", "text": "Lift something while %s looks away" % dl.store.first_name(keeper), "enabled": true,
 		"hint": "Theft is a deed. Eyes in the square may be on you."})
+	# Silencing a witness (law.md): the one you robbed works behind this counter, so the word with them starts here.
+	var hush: Dictionary = ValleyLaw.of(s).silence_stake(player_slot, keeper) if ValleyLaw.of(s) != null else {}
+	if not hush.is_empty():
+		choices.append({"id": "word", "text": "Have a quiet word with %s about %s" % [dl.store.first_name(keeper), String((hush.values()[0] as Dictionary).what)],
+			"enabled": true, "hint": "Coin or fear may keep a mouth shut. An honest one goes to the watch."})
 	choices.append({"id": "wares", "text": "Look over the wares", "enabled": true, "hint": "Clothes, food, a knife or a bow: bought and sold."})
 	# Cloud X B2 law: goods in the pack can be offered; an honest stall will not buy what is marked stolen.
 	var law: ValleyLaw = ValleyLaw.of(_session())
@@ -490,6 +501,10 @@ func _on_choice(id: String) -> void:
 			if id == "steal":
 				close_card()
 				_done(dl.steal_from_stall(player_slot, pos, observers(), _los))
+			elif id == "word":
+				var who := int(_card_ctx.get("keeper", 0))
+				close_card()
+				ValleyTalk.of(valley).talk_to(who)
 			elif id == "wares":
 				close_card()
 				if valley.get("valley_gear") is ValleyGear:
@@ -814,6 +829,7 @@ func tick(dt: float) -> void:
 	if dl == null or dl.store == null:
 		return
 	var pos := _player_pos()
+	dl.eyes[player_slot] = _look_round
 	var pid: int = dl.person_of(player_slot)
 	if pos != Vector3.INF and pid != 0 and dl.barks != null:
 		var speakers := {}
