@@ -44,4 +44,97 @@ SUMMARY test_site_content: 1 passed, 2 failed
 
 test_site_dungeon_mission does not exist on this commit; no other suite has that name.
 
+**op_lint: FAIL.** New open operators in what now runs on a worker:
+```
+op_lint: MORE  world/dungeons/site/site_dungeon_planner.gd::_occupants: 1, was 0
+            world/dungeons/site/site_dungeon_planner.gd:385  ==
+op_lint: MORE  world/dungeons/site/site_dungeon_planner.gd::to_json_safe: 7, was 0
+            world/dungeons/site/site_dungeon_planner.gd:484  match on a name
+            world/dungeons/site/site_dungeon_planner.gd:484  match on a name
+            world/dungeons/site/site_dungeon_planner.gd:484  match on a name
+            world/dungeons/site/site_dungeon_planner.gd:484  match on a name
+            world/dungeons/site/site_dungeon_planner.gd:484  match on a name
+            world/dungeons/site/site_dungeon_planner.gd:484  match on a name
+            world/dungeons/site/site_dungeon_planner.gd:484  match on a name
+op_lint: MORE  world/dungeons/site/site_dungeon_record.gd::from_dict: 1, was 0
+            world/dungeons/site/site_dungeon_record.gd:40  not
+op_lint: MORE  world/dungeons/site/site_layouts.gd.Lay::_boss_fits: 1, was 0
+            world/dungeons/site/site_layouts.gd:606  !=
+op_lint: MORE  world/dungeons/site/site_layouts.gd.Lay::_clear: 2, was 0
+            world/dungeons/site/site_layouts.gd:1146  ==
+            world/dungeons/site/site_layouts.gd:1146  ==
+op_lint: MORE  world/dungeons/site/site_layouts.gd.Lay::_fix_floors: 2, was 0
+            world/dungeons/site/site_layouts.gd:990  ==
+            world/dungeons/site/site_layouts.gd:992  ==
+op_lint: MORE  world/dungeons/site/site_layouts.gd.Lay::_goes_round: 2, was 0
+            world/dungeons/site/site_layouts.gd:717  ==
+            world/dungeons/site/site_layouts.gd:717  ==
+op_lint: MORE  world/dungeons/site/site_layouts.gd.Lay::_grade_ways: 4, was 0
+            world/dungeons/site/site_layouts.gd:791  ==
+            world/dungeons/site/site_layouts.gd:791  ==
+            world/dungeons/site/site_layouts.gd:803  !=
+            world/dungeons/site/site_layouts.gd:803  !=
+op_lint: MORE  world/dungeons/site/site_layouts.gd.Lay::_line_up_boss: 3, was 0
+            world/dungeons/site/site_layouts.gd:746  ==
+            world/dungeons/site/site_layouts.gd:746  ==
+            world/dungeons/site/site_layouts.gd:748  ==
+op_lint: MORE  world/dungeons/site/site_layouts.gd.Lay::_main_way: 2, was 0
+            world/dungeons/site/site_layouts.gd:622  ==
+            world/dungeons/site/site_layouts.gd:622  ==
+op_lint: MORE  world/dungeons/site/site_layouts.gd.Lay::_reconnect: 2, was 0
+            world/dungeons/site/site_layouts.gd:1059  ==
+            world/dungeons/site/site_layouts.gd:1061  ==
+op_lint: MORE  world/dungeons/site/site_layouts.gd.Lay::degree: 2, was 0
+            world/dungeons/site/site_layouts.gd:413  ==
+            world/dungeons/site/site_layouts.gd:413  ==
+op_lint: MORE  world/dungeons/site/site_layouts.gd.Lay::dist_from: 2, was 0
+            world/dungeons/site/site_layouts.gd:425  ==
+            world/dungeons/site/site_layouts.gd:427  ==
+op_lint: MORE  world/dungeons/site/site_layouts.gd.Lay::has_edge: 4, was 0
+            world/dungeons/site/site_layouts.gd:141  ==
+            world/dungeons/site/site_layouts.gd:141  ==
+            world/dungeons/site/site_layouts.gd:141  ==
+            world/dungeons/site/site_layouts.gd:141  ==
+op_lint: MORE  world/dungeons/site/site_layouts.gd.Lay::neighbours: 2, was 0
+            world/dungeons/site/site_layouts.gd:159  !=
+            world/dungeons/site/site_layouts.gd:163  !=
+op_lint: MORE  world/dungeons/site/site_layouts.gd::_compound: 3, was 0
+            world/dungeons/site/site_layouts.gd:1877  ==
+            world/dungeons/site/site_layouts.gd:1878  ==
+            world/dungeons/site/site_layouts.gd:1878  ==
+op_lint: MORE  world/dungeons/site/site_layouts.gd::_lattice:lambda: 1, was 0
+            world/dungeons/site/site_layouts.gd:1807  <
+op_lint: MORE  world/dungeons/site/site_layouts.gd::_sewer_grid:lambda: 1, was 0
+            world/dungeons/site/site_layouts.gd:2522  <
+op_lint: MORE  world/dungeons/site/site_layouts.gd::_terraced: 1, was 0
+            world/dungeons/site/site_layouts.gd:2683  !=
+op_lint: MORE  world/dungeons/site/site_layouts.gd::_tiers_by_region:lambda: 2, was 0
+            world/dungeons/site/site_layouts.gd:2837  <
+            world/dungeons/site/site_layouts.gd:2837  ==
+op_lint: MORE  world/dungeons/site/site_mission.gd::_edge_between: 4, was 0
+            world/dungeons/site/site_mission.gd:368  ==
+            world/dungeons/site/site_mission.gd:368  ==
+            world/dungeons/site/site_mission.gd:368  ==
+            world/dungeons/site/site_mission.gd:368  ==
+op_lint: MORE  world/dungeons/site/site_mission.gd::_only_edge: 3, was 0
+            world/dungeons/site/site_mission.gd:376  ==
+            world/dungeons/site/site_mission.gd:376  ==
+            world/dungeons/site/site_mission.gd:377  !=
+op_lint: MORE  world/dungeons/site/site_mission.gd::_path_locks: 1, was 0
+            world/dungeons/site/site_mission.gd:449  !=
+op_lint: MORE  world/dungeons/site/site_mission.gd::apply: 9, was 0
+            world/dungeons/site/site_mission.gd:18  -
+            world/dungeons/site/site_mission.gd:34  !=
+            world/dungeons/site/site_mission.gd:176  -
+            world/dungeons/site/site_mission.gd:176  ==
+            world/dungeons/site/site_mission.gd:180  >
+            world/dungeons/site/site_mission.gd:202  ==
+            world/dungeons/site/site_mission.gd:253  +
+            world/dungeons/site/site_mission.gd:311  -
+            world/dungeons/site/site_mission.gd:311  <
+```
+**test_site_content:** SC1 lacks as at 0e2da5ade, to the number: `own` everywhere (DB's half), riddles in 350 delves and 150 deep delves, families in 398 and 269, one deep delve without hidden. No ways are lacking. SC3 green.
+
+loops.gd plain and with `-- old`: 51 LOOP lines each, whole in the rows file (first the plain run, then old).
+
 
