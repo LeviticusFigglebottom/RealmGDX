@@ -502,10 +502,10 @@ for want of memory part of the way (rebuilt from their logs), and seed 11 was ne
 |---|---|---|---|---|---|
 | before (both killed for want of memory) | 13 | 15.0 | 4.4 | 4.4 | 4.7 |
 | before (both killed for want of memory) | 5 | 14.7 | 3.4 | 3.8 | 3.8 |
-| first rules only (`fc4edb042` line, tuned once) | 13 | 30.5 | 4.9 | 4.9 | 10.1 |
-| first rules only (`fc4edb042` line, tuned once) | 5 | 19.2 | 4.7 | 4.7 | 5.4 |
-| first rules only (`fc4edb042` line, tuned once) | 11 | 15.5 | 7.0 | 8.4 | 15.4 |
-| **after** | 13 | 15.0 | 4.6 | 4.6 | 4.9 |
+| first rules only (`44be646ae`) | 13 | 30.5 | 4.9 | 4.9 | 10.1 |
+| first rules only (`44be646ae`) | 5 | 19.2 | 4.7 | 4.7 | 5.4 |
+| first rules only (`44be646ae`) | 11 | 15.5 | 7.0 | 8.4 | 15.4 |
+| **after** | 13 | 30.5 | 4.9 | 4.9 | 10.1 |
 | **after** | 11 | 24.2 | 5.7 | 6.9 | 9.8 |
 
 **Between towns (`--open`: from leaving one to entering the next)**
@@ -515,6 +515,8 @@ for want of memory part of the way (rebuilt from their logs), and seed 11 was ne
 | 13 | Belorgard -> Alistead | 3.8 | 2: 0.7 to 1.9, **3 under** | 2: 0.7 to 1.9, **3 under** | 0: 3.8 to 3.8 | 0: 3.8 to 3.8 | 0: 3.8 to 3.8 |
 | 13 | Alistead -> Belorgard | 3.7 | 3: 0.3 to 1.9, **4 under** | 2: 0.8 to 1.9, **3 under** | 0: 3.7 to 3.7 | 0: 3.7 to 3.7 | 0: 3.7 to 3.7 |
 | 13 | Belorgard -> Osundor | 5.0 | 1: 0.4 to 4.6, **1 under** | 1: 0.4 to 4.6, **1 under** | 1: 0.4 to 4.6, **1 under** | 1: 0.4 to 4.6, **1 under** | 1: 0.4 to 4.6, **1 under** |
+| 13 | Osundor -> Osustead | 7.6 | - | - | 1: 2.7 to 4.9 | 1: 2.7 to 4.9 | 1: 2.7 to 4.9 |
+| 13 | Osustead -> Belorgard | 6.5 | - | - | 3: 0.3 to 3.1, **2 under** | 3: 0.3 to 3.1, **2 under** | 3: 0.3 to 3.1, **2 under** |
 | 11 | Belorgard -> Belunford | 4.8 | - | - | 1: 1.7 to 3.1, **1 under** | 0: 4.8 to 4.8 | 0: 4.8 to 4.8 |
 | 11 | Belunford -> Halafell | 5.6 | - | - | 1: 1.1 to 4.5, **1 under** | 1: 1.1 to 4.5, **1 under** | 1: 1.1 to 4.5, **1 under** |
 | 11 | Halafell -> Beliawyn | 2.5 | - | - | 0: 2.5 to 2.5 | 0: 2.5 to 2.5 | 0: 2.5 to 2.5 |
@@ -532,6 +534,8 @@ On the 3 roads walked both times, gaps under two minutes: all 8 -> 1, worth 7 ->
 |---|---|---|---|---|---|---|---|
 | 13 | Belorgard -> Alistead | 4.6 | 4: 0.3 to 1.9, **5 under** | 3: 0.3 to 1.9, **4 under** | 1: 0.3 to 4.3, **1 under** | 1: 0.3 to 4.3, **1 under** | 1: 0.3 to 4.3, **1 under** |
 | 13 | Alistead -> Osundor | 10.4 | 7: 0.3 to 4.6, **6 under** | 5: 0.5 to 4.9, **4 under** | 4: 0.3 to 4.6, **3 under** | 4: 0.3 to 4.6, **3 under** | 3: 0.5 to 4.9, **2 under** |
+| 13 | Osundor -> Osustead | 8.2 | - | - | 3: 0.3 to 4.9, **2 under** | 3: 0.3 to 4.9, **2 under** | 2: 0.4 to 5.2, **1 under** |
+| 13 | Osustead -> Belorgard | 7.4 | - | - | 5: 0.3 to 3.1, **4 under** | 5: 0.3 to 3.1, **4 under** | 5: 0.3 to 3.1, **4 under** |
 | 11 | Belorgard -> Belunford | 5.7 | - | - | 1: 2.3 to 3.4 | 0: 5.7 to 5.7 | 0: 5.7 to 5.7 |
 | 11 | Belunford -> Halafell | 6.2 | - | - | 1: 1.4 to 4.8, **1 under** | 1: 1.4 to 4.8, **1 under** | 1: 1.4 to 4.8, **1 under** |
 | 11 | Halafell -> Beliawyn | 3.7 | - | - | 1: 0.9 to 2.7, **1 under** | 1: 0.9 to 2.7, **1 under** | 0: 3.7 to 3.7 |
@@ -544,8 +548,10 @@ On the 2 roads walked both times, gaps under two minutes: all 11 -> 4, worth 8 -
 
 
 ### Read honestly
-- **No gap over ten minutes: met** on every walk finished above. It was not met by the first rules alone: seed 11 stood 15.4 minutes with only birds and a camp. The gauge by
-  roads did not show it, since it lets a town's edge count; hence the line for the whole walk.
+- **No gap over ten minutes: met road by road, and on seed 11's whole walk (9.8, was 15.4 with the first rules); missed by 0.1 on seed 13's whole walk (10.1, tier `worth`).** There a road post
+  read in a village ended the wait at minute 15.2: the game counts a post as something done, the tier does not. The cure, not made: name the road post among a passer-by's words
+  (`ValleyLife._passing`), so that `overdue_s` runs on through it. The gauge by roads shows neither case, since it lets a town's edge count; hence the line for the whole walk.
+- **Seed 5 was not walked with the last rules** (from `bafcb6a91`: `overdue_s`); its row is of `44be646ae`.
 - **None under two: not met.** Fewer, not none. In the way stand (1) things with a fixed place: a villain's parley 63 m past Belorgard's west edge, a gibbet or gallows hill near a town, the first sign of
   a thread; they are never held back, on purpose; (2) the roads: 2.5 to 5 minutes from town to town at a walk, so a meeting two minutes from both ends has no room, or half a minute;
   (3) the two bounds pull against each other: after 4.5 minutes with nothing worth it, a meeting may come close to a town. (4) Counted leg by leg, the streets: townsfolk stand side by side.
