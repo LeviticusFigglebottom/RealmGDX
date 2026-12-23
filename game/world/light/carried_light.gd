@@ -103,7 +103,7 @@ func step(a: RigActor, gear: PlayerGear, here: LightHere, dt: float) -> void:
 	if lamp == null:
 		lamp = OmniLight3D.new()
 		lamp.name = "Carried_%d" % a.slot
-		lamp.omni_attenuation = 1.0
+		lamp.omni_attenuation = 0.65          # an even pool round him: the wall at his elbow keeps its stone's colour, the third step is still seen
 		lamp.light_specular = 0.3
 		add_child(lamp)
 		_lamps[a.slot] = lamp

@@ -89,9 +89,10 @@ func _kind(kind: String) -> void:
 			at = w
 			room = (st.built.rooms as Dictionary)[r]
 	var a := _lv.player_actor
-	_lv.world.teleport_player(a, at + Vector3(0.0, 0.05, 0.0))
 	var look := sd.cell_world(SLOT, (Vector3(room.lo as Vector3i) + Vector3(room.hi as Vector3i)) * 0.5)
 	look.y = at.y
+	at += (look - at).limit_length(3.2)         # room behind him, or the lens is his own eye in both pictures
+	_lv.world.teleport_player(a, at + Vector3(0.0, 0.05, 0.0))
 	_turn(look)
 	var g := _lv.valley_gear.gear
 	for what: String in ["none", "torch", "lantern"]:
