@@ -266,8 +266,10 @@ func enter() -> Dictionary:
 	if launcher == null:
 		if host != null and host.get("hud") != null:
 			host.get("hud").call(&"show_toast", "The Flagon's door is barred for the night.")
+			WorldSound.tell(host, "door:locked", (entry().get("door", Vector3.ZERO) as Vector3) + Vector3.UP)   # cloud AU
 		return {"ok": false, "reason": "no_launcher"}
 	_entering = true
+	WorldSound.tell(host, "door:open", (entry().get("door", Vector3.ZERO) as Vector3) + Vector3.UP)   # cloud AU
 	var slot := int(host.get("local_slot"))
 	var actor: Variant = host.get("player_actor")
 	var pos: Vector3 = (actor as Node3D).global_position if actor is Node3D else Vector3.ZERO

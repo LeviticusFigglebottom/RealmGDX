@@ -2508,6 +2508,7 @@ func _plan_commit(b: Block) -> void:
 			for c0 in range(0, list.size(), SHAPES_PER_BODY):
 				var body := StaticBody3D.new()
 				body.name = "Flora_%d_%d" % [tk, nth]
+				body.set_meta(SoundFacts.NO_ROOM, true)        # (the name is lost where two blocks have the same one)
 				nth += 1
 				body.collision_mask = 0
 				if is_same(list, open):
@@ -2860,6 +2861,8 @@ func _box(c: Vector3, size: Vector3, node_name: String) -> StaticBody3D:
 	cs.shape = bs
 	body.add_child(cs)
 	body.position = c
+	if not node_name.begins_with("Deck_"):              # the unseen fences and walls: nobody hears a room there
+		body.set_meta(SoundFacts.NO_ROOM, true)
 	add_child(body)
 	return body
 
