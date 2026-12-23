@@ -1,4 +1,4 @@
-# Result 1223_155637_one-playtest3_f (partial, 19:36 UTC, by GT5; 43 of 44)
+# Result 1223_155637_one-playtest3_f (final, 19:41 UTC, by GT5; 44 of 44)
 - taken by GT5, 2026-12-23 18:27 UTC
 - branch: claude/pc-playtest3 @ c6f5dee3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 - **The lead's share for GT5 (INBOX 13:24 ET): core rows 420 (test_db_loot_rules) to 457 (test_n_month_e2e)**, counted as in the other parts: the list of b39e1a4d, 457 rows, the five static checks first. The long suites go first. A red one runs once more alone, then on claude/one 818bd4e47.
@@ -49,8 +49,9 @@
 | test_n_band_e2e_on_818bd4e4 | **red** (exit 3) | 319 | 3.0 | 0 | 1 |
 | test_n_fix_barrel_dog_again_alone | **red** (exit 5) | 95 | 3.1 | 0 | 1 |
 | test_n_audit2_e2e_again_alone | **red** (exit 1) | 134 | 3.0 | 1 | 1 |
+| test_n_band_e2e_again_alone | **red** (exit 2) | 311 | 3.1 | 1 | 1 |
 
-Still to come: test_n_band_e2e_again_alone
+
 
 ### test_n_fix_barrel_dog: failing lines
 ```
@@ -117,6 +118,13 @@ Still to come: test_n_band_e2e_again_alone
 ```
   [FAIL] BARREL_E :: planted: the old rule eats the press -- no barrel words: '[@interact] Speak with Emeric of Pellenford'
   [PASS] ERRORS :: 0 SCRIPT ERROR -- []
+```
+
+### test_n_band_e2e_again_alone: failing lines
+```
+  [FAIL] PLACES :: no tree or thicket within 8 m of any place, nest or ground -- crowded: ["wp:standing_stones(4, nearest 17.0 m (box (15.82759, 1.87, 14.04253)))", "deepwood_wolf_den(2, nearest 15.6 m (box (12.00744, 2.108, 11.38424)))"]
+  [FAIL] PLACES :: from the road at the end of its way, each place the ground lets be seen is in view (13 of 14 ways) -- hidden: ["wp:fairy_ring from (129, 148): CraftCollision_54@(132,11.8,153),CraftCollision_54@(132,11.9,153),CraftCollision_54@(132,11.7,153),CraftCollision_54@(132,11.7,153)"]
+  [PASS] ERRORS :: 0 SCRIPT ERROR in the run -- []
 ```
 
 ## Notes
