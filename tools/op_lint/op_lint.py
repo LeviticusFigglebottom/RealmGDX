@@ -32,6 +32,7 @@ callable, follows the calls, and lists what is open. Where it cannot tell, it li
   python tools/op_lint/op_lint.py               compare with the baseline (exit 1 when a function has more than it had)
   python tools/op_lint/op_lint.py --list [part] the functions, or every operator (file:line) of those whose name holds `part`
   python tools/op_lint/op_lint.py --files       totals by file
+  python tools/op_lint/op_lint.py --why part    how a worker comes to the functions whose name holds `part`, call by call
   python tools/op_lint/op_lint.py --cold        the places that start tasks which meet whole-number / or % (open in the official release engine)
                                                 and are not marked `# op_lint: warmed <where>`: run once on one thread before many do
   python tools/op_lint/op_lint.py --update      write the baseline again; refused when any count would grow
@@ -623,7 +624,7 @@ class Walk:
     def by_word(self, args):
         """call("name", ...): the method a literal names."""
         if args and args[0][0] == "lit":
-            self.loose.append(args[0][2].strip("&\"'"))
+            self.loose.append((args[0][2].strip("&\"'"), None))
 
     def call(self, e):
         fn, args, line = e[1], e[2], e[3]
@@ -648,7 +649,7 @@ class Walk:
             return V if r is None else r
         t = self.type(fn[1])
         self.reads_back(t, name, line)
-        if name in ("call", "callv", "call_deferred"):
+        if name in ("call", "callv", "call_deferred") and tuple(fn[1][:2]) != ("id", "emit_signal"):   # that word is a signal's
             self.by_word(args)
         if isinstance(t, tuple) and t[0] in ("obj", "meta"):
             if name == "new" and t[0] == "meta":
@@ -662,7 +663,7 @@ class Walk:
                 return next((self.api_type(m.get("return_type")) for m in w.b[t[1]].get("methods", []) if m["name"] == name), V)
             r = self.ret(self.find_func(t[1], name), name)
             if r is None:
-                self.loose.append(name)
+                self.loose.append((name, len(args)))
                 return V
             return r
         if isinstance(t, tuple) and t[0] == "const":
@@ -677,7 +678,7 @@ class Walk:
                     return self.api_type(m.get("return_type"))
             if t != "Dictionary":
                 return V
-        self.loose.append(name)
+        self.loose.append((name, len(args)))
         return V
 
     def call_name(self, n, args):
@@ -702,6 +703,11 @@ class Walk:
 
 def skipped(f):
     return any(s in "/" + f.cls.path for s in SKIP)
+
+
+def takes(g, n):
+    """Whether `g` can be called with n values (None: nobody counted them): a namesake that cannot is not who is meant."""
+    return n is None or sum(1 for p in g.params if p[2] is None) - (1 if g.rest else 0) <= n and (g.rest or n <= len(g.params))
 
 
 def label(f):
@@ -744,8 +750,8 @@ def scan(root, api_path):
     def next_of(f):
         x = walk(f)
         out = list(x.calls)
-        for n in x.loose:
-            c = [g for g in w.methods.get(n, []) if not skipped(g)]
+        for n, given in x.loose:
+            c = [g for g in w.methods.get(n, []) if not skipped(g) and takes(g, given)]
             out += c if 0 < len(c) <= FEW else []
         return out
 
@@ -785,8 +791,8 @@ def scan(root, api_path):
         x = walk(f)
         me = label(f)
         todo += [(g, me) for g in x.calls]
-        for n in x.loose:
-            c = [g for g in w.methods.get(n, []) if not skipped(g)]
+        for n, given in x.loose:
+            c = [g for g in w.methods.get(n, []) if not skipped(g) and takes(g, given)]
             if 0 < len(c) <= FEW:
                 todo += [(g, me + " (by its name alone)") for g in c]
     # Questions to the renderer: [path, line, function, what, who runs it]. A name that a builtin or an engine class has too
@@ -800,8 +806,8 @@ def scan(root, api_path):
         sure[f] = why
         x = walk(f)
         todo += [(g, label(f)) for g in x.calls]
-        for n in x.loose:
-            c = [g for g in w.methods.get(n, []) if not skipped(g)]
+        for n, given in x.loose:
+            c = [g for g in w.methods.get(n, []) if not skipped(g) and takes(g, given)]
             if 0 < len(c) <= FEW and n not in theirs:
                 todo += [(g, label(f) + " (by its name alone)") for g in c]
     for f in sure:
@@ -838,6 +844,7 @@ def main():
     ap.add_argument("--api", default=os.path.join(ROOT, "gdx", "extension_api.json"))
     ap.add_argument("--baseline", default=BASE)
     ap.add_argument("--list", nargs="?", const="", default=None)
+    ap.add_argument("--why", metavar="PART", help="how a worker comes to the functions whose name holds PART")
     ap.add_argument("--files", action="store_true")
     ap.add_argument("--whole", action="store_true", help="list / and %% of whole numbers too")
     ap.add_argument("--cold", action="store_true", help="the places that start a task whose first run nobody warmed")
@@ -863,6 +870,14 @@ def main():
             len(rows), len(left), sum(1 for r in left if r[0] == "group")))
         for r in rows:
             print("%-6s %4d  %s:%d  %s%s" % (r[0], r[4], r[1], r[2], r[3], "   warmed " + r[5] if r[5] else ""))
+        return 0
+    if a.why:
+        by = {label(f): v for f, v in reached.items()}
+        for k in sorted(k for k in by if a.why in k):
+            print(k)
+            while by.get(k, "task") != "task":
+                print("    <- %s" % by[k])
+                k = by[k].replace(" (by its name alone)", "")
         return 0
     if a.files:
         by = defaultdict(int)

@@ -538,7 +538,7 @@ func _valley_gates(region_on: bool) -> void:
 	lv.action_toggle_dungeon()
 	await _frames(30)
 	var out_p := lv.player_actor.global_position
-	_ok(not lv._in_dungeon and not ValleyWorld.in_dungeon(out_p) and out_p.distance_to(vw.world_pos(Vector3(vw.anchors.dungeon_portal))) < 4.0, "%s3 and back out by the portal" % g)
+	_ok(not lv._in_dungeon and not ValleyWorld.in_dungeon(out_p) and out_p.distance_to(vw.barrow_way_up()["pos"]) < 1.0, "%s3 and back out at the barrow's mouth" % g)
 	# A record of schema 1, made 2 m inside the entrance when the barrow stood at x = 1400.
 	var local := in_p - ValleyWorld.DUNGEON_WORLD_OFFSET
 	var oldp := ValleyWorld.DUNGEON_WORLD_OFFSET_V1 + local

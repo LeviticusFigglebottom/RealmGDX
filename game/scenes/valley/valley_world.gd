@@ -17,7 +17,7 @@ extends Node3D
 ##        - Northern Pine Uplands, Old Quarry Terrace & Waterfall Cascade
 ##        - East Terraced Farmlands, Golden Wheat Fields, Barn & Caravan Highroad
 ##        - Deepwood Glade & Circle of 7 Elder Standing Stones
-##        - Watchtower Crag Ruined Keep (Bandit Outpost) & Sunken Barrow Stone Archway
+##        - Watchtower Crag Ruined Keep (Bandit Outpost) & the Hollowbone Barrow's Stone Archway
 ##   4. GPU-instanced `OrganicFoliageScatter` (curved grass tufts, wildflowers, ferns, reeds, mossy
 ##      boulders, and oak/willow/pine/spruce trees) + `GraphicsQuality.optimize_lights(...)` culling.
 ##   5. Full backwards compatibility with `LivingValley`, `ValleyPillarHub`, `ValleyActivityStations`,
@@ -92,6 +92,8 @@ var smithy_pos: Vector3 = Vector3.ZERO
 var market_pos: Vector3 = Vector3.ZERO
 var shrine_pos: Vector3 = Vector3.ZERO
 var barrow_pos: Vector3 = Vector3.ZERO
+const _SitePlanT := preload("res://world/grammar/valley_site_plan.gd")
+const BARROW_WAY_HALF := 1.05          # where a person's middle can be between the walls of the stair in the barrow's mouth (m)
 var bridge_pos: Vector3 = Vector3.ZERO
 var watermill_pos: Vector3 = Vector3.ZERO
 var watchtower_pos: Vector3 = Vector3.ZERO
@@ -145,6 +147,7 @@ var caravan_nodes: Array[Dictionary] = []
 var dungeon_built: Dictionary = {}
 var dungeon_walk_report: Dictionary = {}
 var dungeon_view: InteriorView = null          # how the third-person camera looks into the barrow
+var barrow_end: BarrowEnd = null          # the hero's chest, his stone and the way out of the barrow
 var dungeon_bestiary: DungeonBestiary = null   # WS8: the Hollowbone Barrow's occupants (built with the dungeon)
 
 var granary_voxel_hash: String = ""
@@ -612,7 +615,8 @@ func _populate_world_anchors_and_structures() -> void:
 		"cove_shore": _vox_anchor_at(-6.5, 17.0),
 		"cove_water": Vector3i(176, int(SWIM_WATER_Y_VOX), 664),
 		"hearth": SWIM_HEARTH_VOX,
-		"dungeon_portal": _vox_anchor_at(13.5, 17.5),
+		"dungeon_portal": _vox_anchor_at(13.5, 17.5),   # a point of the green, no way down: that is `barrow_mouth`
+		"barrow_mouth": _vox_anchor_at(barrow_pos.x, barrow_pos.z),
 		"caravan_road_y": spawn_v.y,
 		"caravan_road_z": 384,
 	}
@@ -1494,9 +1498,9 @@ func restore_place(d: Dictionary, host_hamlet_idx: int) -> Dictionary:
 	if region == null:
 		var inside := _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(pos.x, pos.z))
 		var ok := (built_hamlet_idx == 0 and host_hamlet_idx == 0 and inside) if country else saved_idx == host_hamlet_idx
-		return {"ok": ok, "pos": pos, "in_dungeon": false, "why": "" if ok else "the record is of another place"}
+		return {"ok": ok, "pos": settled(pos) if ok else pos, "in_dungeon": false, "why": "" if ok else "the record is of another place"}
 	if country or saved_idx == built_hamlet_idx:
-		return {"ok": true, "pos": pos, "in_dungeon": false, "why": ""}
+		return {"ok": true, "pos": settled(pos), "in_dungeon": false, "why": ""}
 	var at := hamlet_arrival(saved_idx)      # an old record from another hamlet's own valley: that hamlet's place here
 	if at == Vector3.INF:
 		return {"ok": false, "pos": pos, "in_dungeon": false, "why": "that hamlet is not in the open country"}
@@ -1959,6 +1963,7 @@ func _build_embedded_dungeon() -> void:
 		hl.omni_range = 10.0
 		hl.omni_attenuation = 1.5
 		_dungeon_root.add_child(hl)
+	barrow_end = BarrowEnd.mount(self, _dungeon_root, session, want_vis)
 	LoadTrace.add("dungeon.water_lights", lt)
 
 
@@ -2017,6 +2022,111 @@ func _start_dungeon_prefetch() -> void:
 func dungeon_world_pos(v: Vector3) -> Vector3:
 	var d_off: Vector3 = dungeon_built.get("local_off", Vector3(-160.0, 0.0, -160.0))
 	return DUNGEON_WORLD_OFFSET + (v + d_off) * S
+
+
+## Where he comes up out of the barrow: inside its arch, before the stair, looking out over the way he came.
+func barrow_way_up() -> Dictionary:
+	var out := barrow_out()
+	var p := barrow_pos + out * 1.25
+	return {"pos": Vector3(p.x, ground_y_at(p.x, p.z) + 0.1, p.z), "yaw": atan2(out.x, out.z)}
+
+
+## Out of the barrow's arch, flat: the way its site is turned.
+func barrow_out() -> Vector3:
+	var rot := 0
+	if landscape != null and landscape.site_plan != null:
+		for st: Dictionary in landscape.site_plan.sites:
+			if String(st["id"]) == "barrow_arch":
+				rot = int(st["rot"])
+	return Vector3(0.0, 0.0, 1.0).rotated(Vector3.UP, float(rot) * PI * 0.5).round()
+
+
+## Where something saved at `pos` goes now. The barrow's mouth was a level passage four metres wide; a stair goes down in
+## it now, narrower, and what stood there would hang over the steps or stand in the wall. It goes to the middle of the way,
+## on the step under it. Everything else stays where it was.
+func settled_at_barrow(pos: Vector3) -> Vector3:
+	if landscape == null or landscape.site_plan == null or in_dungeon(pos):
+		return pos
+	var out := barrow_out()
+	var side := out.cross(Vector3.UP)
+	var d := pos - barrow_pos
+	var along := d.dot(out)
+	var across := d.dot(side)
+	var over := pos.y - _SitePlanT.BARROW_FLOOR_Y
+	if along > 0.5 or along < -6.0 or absf(across) > 2.4 or over > 4.5 or over < -3.0:
+		return pos
+	if absf(across) <= BARROW_WAY_HALF and absf(pos.y - barrow_tread_y(along)) < 0.2:
+		return pos
+	along = maxf(along, -4.8)
+	var p := barrow_pos + out * along + side * clampf(across, -BARROW_WAY_HALF, BARROW_WAY_HALF)
+	return Vector3(p.x, barrow_tread_y(along) + 0.02, p.z)
+
+
+## Where a load sets down who or what was saved at `pos`: there, unless the ground has changed since (ValleySitePlan.MOVED_GROUND)
+## and he would be in the earth or hang in the air. Then the nearest place to stand, two metres off at most. A swimmer swims on.
+## Only for a save from an older ground (ValleySession.GROUND_REV).
+func settled(pos: Vector3) -> Vector3:
+	if not from_older_ground() or landscape == null or in_dungeon(pos):
+		return pos
+	if in_barrow_before_stair(pos):
+		return settled_at_barrow(pos)
+	if not ground_moved_since(pos.x, pos.z):
+		return pos
+	var g := landscape.voxel_field.height_at(pos.x, pos.z)
+	if pos.y < g - 0.25:
+		if g < water_level - 0.85:
+			return Vector3(pos.x, g + 0.05, pos.z)       # the bed has risen under a swimmer
+	elif pos.y <= g + 0.35 or (g < water_level and pos.y < water_level + 0.1) or _held_up(pos):
+		return pos
+	for dry: bool in [true, false]:                      # beside the race the bank first, not its bed
+		for r: float in [0.0, 0.5, 1.0, 1.5, 1.9]:
+			for k in (1 if r == 0.0 else 12):
+				var p := pos + Vector3(cos(TAU * k / 12.0), 0.0, sin(TAU * k / 12.0)) * r
+				p.y = landscape.voxel_field.height_at(p.x, p.z)
+				if is_walkable(p) and (p.y > water_level or not dry):
+					return p + Vector3.UP * 0.05
+	return Vector3(pos.x, g + 0.05, pos.z)
+
+
+## `pos` is a place in the barrow's mouth from before its stair was dug.
+func in_barrow_before_stair(pos: Vector3) -> bool:
+	return session != null and session.saved_ground_rev < _SitePlanT.BARROW_STAIR_REV and settled_at_barrow(pos) != pos
+
+
+func from_older_ground() -> bool:
+	return session != null and session.saved_ground_rev < ValleySession.GROUND_REV
+
+
+func ground_moved_since(x: float, z: float) -> bool:
+	return session != null and _SitePlanT.ground_moved(x, z, session.saved_ground_rev)
+
+
+## Something other than the ground carries what stands at `pos`: the bridge, a jetty, a wall, a rock.
+func _held_up(pos: Vector3) -> bool:
+	if absf(landscape.ground_y_at(pos.x, pos.z) - pos.y) < 0.35:
+		return true
+	var ray := PhysicsRayQueryParameters3D.create(pos + Vector3.UP * 0.3, pos + Vector3.DOWN * 0.35, 1)
+	return not get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+## The floor in the barrow's mouth, `along` metres out from the arch's middle (less than nothing: behind it, down the
+## stair). The stones lie on the ground's steps and up to a step over them, so the ground's own height is not the floor.
+static func barrow_tread_y(along: float) -> float:
+	var stone := _SitePlanT.BARROW_FLOOR_Y + 0.0625                 # one voxel of VoxelCraft._barrow_stair
+	if along > -0.25:
+		return stone
+	return stone - 0.25 * float(mini(floori((-along - 0.25) * 2.0), _SitePlanT.BARROW_STEPS - 1) + 1)
+
+
+## How far `pos` is from the line down the middle of the barrow's passage, from under its arch to the foot of the stair;
+## INF on the mound above it.
+func barrow_mouth_m(pos: Vector3) -> float:
+	var out := barrow_out()
+	var d := pos - barrow_pos
+	if absf(d.y) > 3.0:
+		return INF
+	var along := clampf(d.x * out.x + d.z * out.z, -4.5, 3.5)
+	return Vector2(d.x - out.x * along, d.z - out.z * along).length()
 
 
 func dungeon_entrance_world() -> Vector3:

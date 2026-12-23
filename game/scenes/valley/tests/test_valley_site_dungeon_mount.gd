@@ -364,6 +364,7 @@ func _region_on() -> void:
 		# Seed 1 cuts no pool into a mounted level: lay one (a made-up basin over slot 1's entry room) through the same
 		# water_of -> build_water_field -> query_water_y path the mount uses.
 		wet_slot = slot
+		vw.ensure_dungeon(slot)            # (put away while he stood in another site: keep_only)
 		var wb: Dictionary = sd.state(slot).built
 		var bo0: Vector3i = wb.get("origin", Vector3i.ZERO)
 		var ec := sd.world_cell(slot, vw.dungeon_entry(slot).origin)
@@ -431,7 +432,7 @@ func _region_on() -> void:
 	await _frames(5)
 	await _held_out(lv)
 	await _frames(5)
-	_ok(prompt_at_entry == "" and not lv._in_dungeon and not ValleyWorld.in_dungeon(lv.player_actor.global_position),
+	_ok(prompt_at_entry == LivingValley.WAY_OUT_WORDS and not lv._in_dungeon and not ValleyWorld.in_dungeon(lv.player_actor.global_position),
 		"SM2 at the entry the key is the way out (prompt '%s', out at %s)" % [prompt_at_entry, lv.player_actor.global_position])
 	var had := _loose(vw)
 	sd.clear()

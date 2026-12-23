@@ -829,14 +829,15 @@ func _add_node(tw: Town, p: Vector2) -> int:
 	return tw.nodes.size() - 1
 
 
+## (No `as` before a write: (x as PackedInt32Array).append() fills a copy, and the net had no edges; tools/copy_write_lint.)
 func _link(tw: Town, i: int, j: int) -> void:
 	if i == j or (tw.adj[i] as PackedInt32Array).has(j):
 		return
 	var w := tw.nodes[i].distance_to(tw.nodes[j])
-	(tw.adj[i] as PackedInt32Array).append(j)
-	(tw.wts[i] as PackedFloat32Array).append(w)
-	(tw.adj[j] as PackedInt32Array).append(i)
-	(tw.wts[j] as PackedFloat32Array).append(w)
+	tw.adj[i].append(j)
+	tw.wts[i].append(w)
+	tw.adj[j].append(i)
+	tw.wts[j].append(w)
 
 
 ## Nodes: every street vertex (long segments split at DENSIFY_M) and the centre. Edges: along each street; between
@@ -880,7 +881,7 @@ func _build_graph(tw: Town) -> void:
 		var g := Vector2i(floori(tw.nodes[i].x / cell), floori(tw.nodes[i].y / cell))
 		if not grid.has(g):
 			grid[g] = PackedInt32Array()
-		(grid[g] as PackedInt32Array).append(i)
+		grid[g].append(i)
 	for i in range(1, tw.nodes.size()):
 		var p := tw.nodes[i]
 		var g := Vector2i(floori(p.x / cell), floori(p.y / cell))
