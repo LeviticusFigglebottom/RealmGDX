@@ -76,8 +76,9 @@ func _run() -> void:
 				await physics_frame
 				var held := p.test_move(p.global_transform, Vector3.ZERO)
 				_ok(not held and p.test_move(p.global_transform, Vector3(0, -0.3, 0)), "%s: a body stands at the keeper's place, clear and on the floor" % id)
-		_ok(ground >= 4, "%s: %d things to look at, %d on the ground floor" % [id, (hi["looks"] as Array).size(), ground])
-	_ok(v.world.home_inside("market_cross").is_empty() and v.world.home_inside("cottage_e").is_empty(), "a site without dwellers answers {}")
+		# A house for the player to own is bare by intent: its bed and chest may be up the stair, he furnishes the floor himself.
+		_ok(ground >= (2 if bool((homes[id] as Dictionary).get("own", false)) else 4), "%s: %d things to look at, %d on the ground floor" % [id, (hi["looks"] as Array).size(), ground])
+	_ok(v.world.home_inside("market_cross").is_empty() and v.world.home_inside("granary").is_empty(), "a site without dwellers answers {}")
 	await drive.finish()
 	print("SUMMARY %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(0 if fails == 0 else 1)

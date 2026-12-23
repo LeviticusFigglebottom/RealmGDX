@@ -17,7 +17,7 @@ them in its `PROG` chunk. This part puts it in the walked town.
 | Upkeep | manor only on the clock | Weekly on the Chronicle's day, `PropertyDeeds.run_upkeep_cycle` x `player.property_upkeep`, toasts each week. |
 | Arrears and repossession | - | Arrears are warned by toast; after 3 weeks with upkeep owed a repossession notice locks the door to its owner (chest kept, lodger leaves, no more upkeep charged). Paying the arrears at the door gives the house back. |
 | Tenants | manor tenants only | "Let the spare room": one lodger per house, needs a furnished room, pays 10 + 6 per furnishing set a week (fixed rule, no chance). |
-| Inheritance | ripples only | Alden's Cottage (`cottage_back_ne`) is Ser Alden's own. If he falls in the field while loyal he leaves it to the player he followed: the will is on its door, the town takes a tenth (26 coppers). Else the town sells it (`test_life_inheritance`). |
+| Inheritance | ripples only | Alden's Cottage (`cottage_back_ne`, since moved to `cottage_back_sw`) is Ser Alden's own. If he falls in the field while loyal he leaves it to the player he followed: the will is on its door, the town takes a tenth (26 coppers). Else the town sells it (`test_life_inheritance`). |
 
 ## How it is regulated and bounded (VISION 2 / 2.1)
 
@@ -103,7 +103,7 @@ neighbours re-run green (mod_lint tests 169 passed, example pack 0 errors, parit
   are `cottage_n/ne/nw/s` (data/ai/belorgard_residents.json); registering one with `npc_owner_id` = a notable and
   `will_heir_slot` = a tied player, and calling `record_notable_death` from the people model's death, would make it
   claimable at the door through `claim_inheritance`. Needs a live death path for Belorgard's residents first.
-- A walk-in interior for the bought cottage (today the door is an interact point, the shell stays shut).
+- ~~A walk-in interior for the bought cottage~~: built, see "A house one goes into" below.
 - Comfort as a rest effect (a rested buff) once the needs model has a fatigue meter; today comfort is the
   furnishing count, which raises the lodger's rent and is a lodger's condition.
 - The Ledger homestead/civic pages could show the walked town's houses' furnishings and lodger (they read the deed
@@ -127,3 +127,70 @@ neighbours re-run green (mod_lint tests 169 passed, example pack 0 errors, parit
    your own bed ... until first light".
 8. **The chest card** with money stored, and the weekly toasts ("Ilsa Reed pays 16 coppers rent ...", "A week at
    Eastgate Cottage: upkeep of 12 coppers paid.") after the seventh night.
+
+# A house one goes into (A39, P15, G156; branch `claude/cloud-x-house`)
+
+The rooms are CT's (`claude/cloud-ct-trade` 81bbf2a05 is merged): a row in `data/themes/fantasy/towns/homes.json` makes
+a cottage one that is walked into, and `ValleyWorld.home_inside` tells its doorway and the places one stands at. A row
+with `own` is a house the player may come to own: `CottageInterior._furnish_own` leaves the hearth, a bed for two, a
+chest, pegs by the door and a shelf over head height. The floor is his.
+
+## What the player meets
+
+| Where | The key |
+| --- | --- |
+| The doorway of a house that is not his (for sale, or under a repossession notice) | A shut leaf stands in it; E is the sale, the will or the notice, as before |
+| His own door | **E takes him in.** The household's greeting is said as he enters |
+| The wall beside the door, outside | "Read the deed": dress the front, let the spare room (or ask the lodger to leave), pay what is owed. At most five rows; bed and chest are no longer on it |
+| Inside, on the free floor | "Furnish the room": table 18, bench 8, stool 5, barrel 8, crate 6, tub of flowers 10. The piece is in his arms, goes where he looks, turns as he stands; E sets it down |
+| Inside, at a piece of his | Move it, or put it by under the eaves (set out again without paying) |
+| The bed, the chest, the hearth | Sleep until morning (from dusk); the same chest as before; warm and dry in half an hour, and **the will** |
+| The doorway from within | "Step outside"; the open doorway can be walked through as well |
+
+A piece does not go where it would stand in a wall, on another piece, within 1.5 m inside the door, or where one stands
+to use the bed, chest or hearth; the words say so before the key is pressed, and E there offers to put it by. He who
+walks out with a piece in his arms has put it by.
+
+**The family.** While he is inside and the spouse's own day has them in the house, the spouse stands in the room (by the
+hearth; by the bed when roused from sleep) and is spoken to as anybody is; the children (up to three) too.
+
+**The will (G156).** At the hearth, once he has a child: "Say who shall have the house". It is the family's own named
+heir (`family_designate_heir`), which the succession already reads, by choice or after his death; the house, what
+stands in it and the chest stay with the family's slot, so the child plays on in it. **Only a child can be named.** A
+spouse or a companion cannot: the succession has no way to play on as one, and a name that did nothing would be a lie.
+
+**Alden's Cottage** is now `cottage_back_sw`, the south-west back lane (door near (-30, 34.8)); it was
+`cottage_back_ne`, which CT made the watch house. The deed's number is the same, so a save that owned it owns the new one.
+
+**The ledger's civic page** offers only houses with a door (`ValleyHomes.house_by_bid`); the Chronicle's nameless
+dwellings and the default houses of other towns are no longer sold (LIFE_GAPS gap 7). One bought before stays listed as owned.
+
+## Bounds
+
+At most 12 pieces a house, standing and put by together; no refund and no trade in them. Three pieces standing count as
+a furnished house for the lodger (as one dressed front does); the rent still follows the front's sets. A new house is bare.
+Numbers and words: `room` and `words` in `data/progression/valley_homes.json`.
+
+## Files
+
+New: `game/scenes/valley/valley_house_room.gd` (ValleyHouseRoom: the frame, the carried piece, the standing ones, the
+shut leaf, the family inside), `game/tests/life/test_life_house_inside.gd`. Extended: `valley_homes.gd` (pieces, store),
+`valley_homes_life.gd` (what the key does inside). In CT's files: `homes.json`, `home_dwellers.gd` (the `own` key),
+`cottage_interior.gd` (`_furnish_own`), `home_visits.gd` (`within`, `footprint` and `set_down` made static, no change in
+what they do). `civic_cards_model.gd`: one condition. The door tests of W, SK and X go in by `LJ.at_home`.
+
+## Saves
+
+`PLYR` / `valley_homes`, per home, optional: `pieces` [{k, x, y, z in cm from the doorway's sill, t quarter turns}] and
+`store` {k: n}. An older save has a bare room. A piece in his arms is saved as put by.
+
+## PC photo list (nothing here was seen on a screen; headless only)
+
+1. New Journey, day 1 about 18:00, 3 m west of Eastgate's door (29.6, -11.8), facing east: the boarded leaf in the doorway.
+2. The same after buying: the open doorway; then E, and the view from just inside, facing in. **The camera in so small a
+   room** is CT's question too (no interior view is switched on here).
+3. The table in his arms, once where it fits (on the floor) and once where it does not (held a hand higher).
+4. Table, bench and barrel set out, by day and at 21:00 (are the lights enough).
+5. The deed's spot on the wall right of the door as seen from outside: nothing is drawn there; does it want a board?
+6. Orchard End (door about (37, 28.8)) and Alden's Cottage (door about (-30, 34.8)) from inside the doorway.
+7. Wed, at 22:00, inside: the spouse by the hearth, standing on the floor and not in a piece of furniture.

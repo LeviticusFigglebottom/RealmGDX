@@ -806,6 +806,9 @@ func _furnish() -> void:
 	if plan.interior.has("trade"):
 		preload("res://world/trade_rooms.gd").new(self).furnish(plan.interior.trade, fl.has(&"u") and not stair.is_empty())
 		return
+	if plan.interior.has("own"):
+		_furnish_own(fl.has(&"u") and not stair.is_empty())
+		return
 	var rich := wealth == &"wealthy"
 	var poor := wealth == &"poor"
 	var two := fl.has(&"u") and not stair.is_empty()
@@ -920,6 +923,22 @@ func _furnish() -> void:
 	if (plan.interior.get("nature", []) as Array).has(&"children"):
 		if not (two and _free_small(&"u", &"up", 11, 8, 4, _toys, &"toys", true)):
 			_free_small(&"g", &"main", 11, 8, 4, _toys, &"toys", true)
+	_lights(two)
+
+
+## A house the player may own (HomeDwellers `own`): a bed for two, a chest at its foot, pegs by the door, a shelf over
+## head height, light. The floor is left to him.
+func _furnish_own(two: bool) -> void:
+	var rooms: Array = [[&"u", &"up"]] if two else []
+	rooms.append_array([[&"g", &"wing"], [&"g", &"main"]])
+	for kind: StringName in [&"bed_double", &"bed", &"bed_pallet"]:
+		if _sleep_piece(kind, rooms, false, 0):
+			break
+	for fr: Array in rooms:
+		if _wall(fr[0], fr[1], 14, 10, 11, _chest, &"chest", _far_from_door(fr[0])):
+			break
+	_wall(&"g", &"main", 14, 3, 25, _pegs, &"pegs", _near_door())
+	_high_shelf(&"g", &"main", _near_hearth(false))
 	_lights(two)
 
 

@@ -7,9 +7,12 @@ extends RefCounted
 ##     will's card, which takes it for the town's tenth (ValleyHomes.claim).
 ##   - The sale card (price, standing asked, upkeep, your purse) buys through ValleyHomes.buy (PropertyDeeds); a
 ##     refusal is said with its reason.
-##   - The home card: sleep until first light (free, sets the hearth home, moves the living clock like the tavern's
-##     bed), the chest (money and market goods in and out, PropertyDeeds' stash), furnish (a bought set placed as
-##     props by the door, at most furnish.max_sets), let the spare room, pay the upkeep owed.
+##   - E at his own door takes him in (ValleyHouseRoom): inside, the same key is the bed's, the chest's, the hearth's (warmth;
+##     whom the house goes to), a piece of his furniture's (move it, put it by), the free floor's (furnish it) and the
+##     doorway's. The deed hangs on the wall beside the door outside: what is owed, the lodger, the front of the house.
+##   - Sleep until first light (free, sets the hearth home, moves the living clock like the tavern's
+##     bed), the chest (money and market goods in and out, PropertyDeeds' stash), the front (a bought set placed
+##     as props by the door, at most furnish.max_sets), let the spare room, pay the upkeep owed.
 ##   - on_valley_tick runs the weekly reckoning on the Chronicle's day and toasts its lines, and keeps the placed
 ##     furnishings in step with the state (rebuilt after a load or a world rebuild).
 ## Per player slot: everything reads lv.local_slot. No RNG.
@@ -18,6 +21,7 @@ const CARD_NODE := "ValleyHomesCard"
 const DECOR_NODE := "ValleyHomesDecor"
 const DOOR_REACH_M := 2.4
 const NEAR_M := 8.0
+const ROOM_BIAS_DEG := 60.0             # "furnish the room" answers only where nothing else does
 
 var last_text := ""                     # the last thing said (toast), for tests and tools
 var last_result: Dictionary = {}
@@ -26,8 +30,10 @@ var _card: InteractionCardPresenter = null
 var _card_bid := 0
 const CHEST_ROWS := 7                    # goods and item rows on one page of the chest's card
 var _chest_page := 0
-var _card_kind := ""                    # sale | will | home | chest | seized
+var _card_kind := ""                    # sale | will | home | chest | seized | room | piece | held | hearth | heir
 var _decor_sig := ""
+var room := ValleyHouseRoom.new()       # the inside of his houses
+var _piece_i := -1
 var _tick_acc := 0.0
 
 
@@ -56,7 +62,7 @@ func _say(lv: Node, text: String) -> void:
 
 # ------------------------------------------------------------------ ValleyLife provider
 
-func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+func interact_candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
 	var out: Array = []
 	var h := _homes(lv)
 	if h == null or AwayTown.is_away(lv):   # cloud Y: his house and the houses for sale are the home town's
@@ -66,8 +72,53 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		var at: Vector3 = door_point(hs)
 		if Vector2(pos.x - at.x, pos.z - at.z).length() > NEAR_M:
 			continue
-		out.append({"id": "home:" + site, "site": site, "bid": int(hs["bid"]), "pos": Vector3(at.x, pos.y, at.z),
+		var bid := int(hs["bid"])
+		var f := room.frame(lv, site)
+		if ValleyHouseRoom.in_house(f, pos):
+			return _inside_candidates(lv, h, site, bid, f, pos, fwd)
+		out.append({"id": "home:" + site, "site": site, "bid": bid, "pos": Vector3(at.x, pos.y, at.z),
 			"reach": DOOR_REACH_M, "fixed": true})
+		if not f.is_empty() and h.door_open_for(_slot(lv), bid):
+			var by := deed_point(f)
+			out.append({"id": "home_deed:" + site, "site": site, "bid": bid, "do": "deed", "pos": Vector3(by.x, pos.y, by.z), "reach": DOOR_REACH_M, "fixed": true})
+	return out
+
+
+## Where the deed hangs: on the wall beside his doorway.
+static func deed_point(f: Dictionary) -> Vector3:
+	return (f["door"] as Vector3) + (f["side"] as Vector3) * (float(f["w"]) * 0.5 + 0.55)
+
+
+## Under his own roof: the piece in his arms before all else; then the doorway, the bed, the chest, the hearth and his
+## own pieces, as he stands by them; on the free floor, the furnishing of it.
+func _inside_candidates(lv: Node, h: ValleyHomes, site: String, bid: int, f: Dictionary, pos: Vector3, fwd: Vector3) -> Array:
+	var out: Array = []
+	var mine := h.door_open_for(_slot(lv), bid)
+	var add := func(what: String, at: Vector3, reach: float, bias: float, more: Dictionary = {}) -> void:
+		var c := {"id": "home_%s:%s" % [what, site], "site": site, "bid": bid, "do": what, "pos": Vector3(at.x, pos.y, at.z), "reach": reach, "fixed": true, "bias_deg": bias}
+		c.merge(more, true)
+		out.append(c)
+	if mine and room.held != "":
+		add.call("put", pos + fwd * 0.6, 2.0, InteractPick.PRIORITY_DEG)
+		return out
+	var sill := (f["door"] as Vector3) - (f["out"] as Vector3) * 0.3
+	if Vector2(sill.x - pos.x, sill.z - pos.z).length() <= HomeVisits.OUT_REACH_M:
+		add.call("out", sill, HomeVisits.OUT_REACH_M, HomeVisits.OUT_BIAS_DEG)
+	if not mine:
+		return out
+	for lk: Dictionary in f["looks"]:
+		var kind := HomeVisits.plain_kind(String(lk["kind"]))
+		var lp: Vector3 = lk["pos"]
+		var m := Vector2(lp.x - pos.x, lp.z - pos.z).length()
+		if kind in ["bed", "chest", "hearth"] and absf(lp.y - pos.y) < HomeVisits.FLOOR_H_M and m <= HomeVisits.LOOK_REACH_M:
+			add.call(kind, lp, HomeVisits.LOOK_REACH_M, HomeVisits.NEAR_BIAS_DEG * (1.0 - m / HomeVisits.LOOK_REACH_M))
+	for p: Dictionary in room.pieces_near(f, h.pieces_of(_slot(lv), bid), pos):
+		add.call("piece", p["at"], float(p["reach"]), 0.0, {"id": "home_piece:%s:%d" % [site, int(p["i"])], "i": int(p["i"]), "piece": String(p["kind"])})
+	for c: Dictionary in room.kids:
+		var cp: Vector3 = c["pos"]
+		if int(c["person"]) != 0:
+			add.call("child", cp, ResidentTalk.TALK_REACH_M, 0.0, {"id": "home_child:" + String(c["key"]), "fixed": false, "child": c})
+	add.call("room", pos + fwd * 0.6, 2.0, -ROOM_BIAS_DEG)
 	return out
 
 
@@ -84,6 +135,18 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 	var hs := h.house_by_bid(bid)
 	var label := String(hs.get("label", ""))
 	var slot := _slot(lv)
+	match String(t.get("do", "")):
+		"":
+			pass
+		"piece":
+			return ValleyHomes.word("prompt_piece", {"the": String(ValleyHomes.piece_def(String(t["piece"]))["the"])})
+		"put":
+			var fits := bool(room.spot(lv, room.frame(lv, String(t["site"])), room.held).get("fits", false))
+			return ValleyHomes.word("prompt_put" if fits else "prompt_no_room", {"the": String(ValleyHomes.piece_def(room.held).get("the", ""))})
+		"child":
+			return "[@interact] Talk to %s" % String((t["child"] as Dictionary)["name"])
+		_:
+			return ValleyHomes.word("prompt_" + String(t["do"]), {"label": label})
 	match h.standing_at_door(slot, bid):
 		"sale":
 			return ValleyHomes.word("prompt_sale", {"label": label, "price": int(h.deed(bid).get("deed_value", 0))})
@@ -107,6 +170,8 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	if h.house_by_bid(bid).is_empty():
 		return false
 	var slot := _slot(lv)
+	if String(t.get("do", "")) != "":
+		return _use_inside(lv, h, t)
 	var door := h.standing_at_door(slot, bid)
 	match door:
 		"sale":
@@ -116,15 +181,75 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 		"mine":
 			if h.is_seized(slot, bid):
 				open_seized(lv, bid)
-			else:
-				open_home(lv, bid)
+			elif not go_in(lv, bid):
+				open_home(lv, bid)           # a house without an inside in this world: all of it on one card
 		_:
 			last_result = {"ok": false, "error": "locked"}
 			_say(lv, ValleyHomes.word(door if door in ["held", "will_other"] else "locked", {"holder": h.holder_name(bid)}))
 	return true
 
 
+## Through his own door; the household says a word as he comes in. False where the house has no inside.
+func go_in(lv: Node, bid: int) -> bool:
+	var h := _homes(lv)
+	var site := String(h.house_by_bid(bid).get("site", ""))
+	if not room.step(lv, site, true):
+		return false
+	last_result = {"ok": true, "text": ""}
+	_say(lv, ValleyWeave.town_door_greeting(lv, _slot(lv), site))
+	return true
+
+
+func _use_inside(lv: Node, h: ValleyHomes, t: Dictionary) -> bool:
+	var bid := int(t["bid"])
+	var slot := _slot(lv)
+	match String(t["do"]):
+		"deed":
+			open_home(lv, bid)
+		"out":
+			room.step(lv, String(t["site"]), false)
+		"bed":
+			last_result = rest(lv, bid)
+			_say(lv, String(last_result.get("text", "")))
+		"chest":
+			_chest_page = 0
+			open_chest(lv, bid)
+		"hearth":
+			open_hearth(lv, bid)
+		"room":
+			open_room(lv, bid)
+		"piece":
+			_piece_i = int(t["i"])
+			open_piece(lv, bid, String(t["piece"]))
+		"put":
+			var s := room.spot(lv, room.frame(lv, String(t["site"])), room.held)
+			if not bool(s["fits"]):
+				open_held(lv, bid, String(s.get("why", "")))
+				return true
+			last_result = h.put_piece(slot, bid, room.held, s["at"], int(s["turn"]))
+			room.let_go()
+			room.sync(lv, h)
+			_say(lv, String(last_result.get("text", "")))
+		"child":
+			var c: Dictionary = t["child"]
+			var talk := ValleyTalk.of(lv)
+			if talk.is_open():
+				return false
+			talk.talking_key = String(c["key"])
+			return not talk.talk_to(int(c["person"])).is_empty()
+		_:
+			return false
+	return true
+
+
 func on_valley_tick(lv: Node, dt: float) -> void:
+	if room.held != "":
+		var hk := _homes(lv)
+		if hk == null or int(hk.store_of(_slot(lv), room.held_bid).get(room.held, 0)) <= 0:
+			room.let_go()                      # a load, or the house gone: it is not his to carry
+		room.carry(lv, room.frame(lv, String(hk.house_by_bid(room.held_bid).get("site", ""))) if hk != null and room.held != "" else {})
+	elif room.has_ghost():
+		room.carry(lv, {})
 	_tick_acc += dt
 	if _tick_acc < 0.25:
 		return
@@ -137,6 +262,8 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	for line: Variant in h.take_news(slot):
 		_say(lv, String(line))
 	sync_decor(lv)
+	if not AwayTown.is_away(lv):
+		room.sync(lv, h)
 
 
 # ------------------------------------------------------------------ cards
@@ -231,15 +358,17 @@ func open_home(lv: Node, bid: int) -> Dictionary:
 	if owed > 0:
 		facts.append({"k": ValleyHomes.word("fact_arrears"), "v": _money(owed)})
 	var fprice := ValleyHomes.furnish_price_for(LoreSk.book(h.session), slot)   # cloud SK: stewardship's price
-	var choices: Array = [
-		{"id": "home_rest", "text": ValleyHomes.word("rest"), "enabled": true, "hint": ValleyHomes.word("rest_hint")},
-		{"id": "home_chest", "text": ValleyHomes.word("chest"), "enabled": true, "hint": ValleyHomes.word("chest_hint")},
+	var choices: Array = []
+	var bare := room.frame(lv, String(h.house_by_bid(bid).get("site", ""))).is_empty()     # no room to walk into: bed and chest here
+	if bare:
+		choices.append({"id": "home_rest", "text": ValleyHomes.word("rest"), "enabled": true, "hint": ValleyHomes.word("rest_hint")})
+		choices.append({"id": "home_chest", "text": ValleyHomes.word("chest"), "enabled": true, "hint": ValleyHomes.word("chest_hint")})
+	choices.append(
 		{"id": "home_furnish", "text": ValleyHomes.word("furnish", {"price": fprice}) if sets < max_sets else ValleyHomes.word("furnish_full"),
-			"enabled": sets < max_sets, "hint": ValleyHomes.word("furnish_hint")},
-	]
+			"enabled": sets < max_sets, "hint": ValleyHomes.word("furnish_hint")})
 	if lodger == "":
 		choices.append({"id": "home_let", "text": ValleyHomes.word("let", {"rent": h.rent_of(slot, bid)}), "enabled": true,
-			"hint": ValleyHomes.word("let_hint") if sets >= ValleyHomes.num("lodger.min_sets", 1) else ValleyHomes.word("let_needs_furnish")})
+			"hint": ValleyHomes.word("let_hint") if h.fit_to_let(slot, bid) else ValleyHomes.word("let_needs_furnish")})
 	else:
 		choices.append({"id": "home_evict", "text": ValleyHomes.word("evict", {"lodger": lodger}), "enabled": true, "hint": ""})
 	if owed > 0:
@@ -252,7 +381,7 @@ func open_home(lv: Node, bid: int) -> Dictionary:
 	var greet := ValleyWeave.town_door_greeting(lv, slot, String(h.house_by_bid(bid).get("site", "")))   # the family who live here
 	if greet != "":
 		body = greet + " " + body
-	return _card.present({"title": ValleyHomes.word("home_title", {"label": label}), "subtitle": String(lv.get(&"session").call(&"settlement_name")),
+	return _card.present({"title": ValleyHomes.word("home_title" if bare else "home_deed_title", {"label": label}), "subtitle": String(lv.get(&"session").call(&"settlement_name")),
 		"body": body, "facts": facts, "choices": choices, "show_hints": true, "realm_material": "manuscript"})
 
 
@@ -393,7 +522,9 @@ func _on_choice(id: String) -> void:
 			open_chest(lv, bid)
 			return
 		"chest_back":
-			if h.door_open_for(slot, bid):
+			if not room.frame(lv, String(h.house_by_bid(bid).get("site", ""))).is_empty() and h.door_open_for(slot, bid):
+				close_card()                 # he stands at the chest, in his house
+			elif h.door_open_for(slot, bid):
 				open_home(lv, bid)
 			else:
 				open_seized(lv, bid)
@@ -425,8 +556,41 @@ func _on_choice(id: String) -> void:
 			_chest_page += 1
 			open_chest(lv, bid)
 			return
+		"piece_move":
+			r = h.take_piece(slot, bid, _piece_i)
+			close_card()
+			if bool(r["ok"]):
+				room.hold(bid, String(r["kind"]))
+				r["text"] = ValleyHomes.word("piece_moved", {"the": String(ValleyHomes.piece_def(String(r["kind"]))["the"])})
+			room.sync(lv, h)
+		"piece_store":
+			r = h.take_piece(slot, bid, _piece_i)
+			close_card()
+			room.sync(lv, h)
+		"held_store":
+			r = {"ok": true, "text": ValleyHomes.word("piece_stored", {"the": String(ValleyHomes.piece_def(room.held).get("the", ""))})}
+			room.let_go()
+			close_card()
+		"hearth_warm":
+			close_card()
+			r = warm(lv)
+		"hearth_will":
+			open_heir(lv, bid)
+			return
 		_:
-			if id.begins_with("chest_put_item:") or id.begins_with("chest_take_item:"):
+			if id.begins_with("room_buy:") or id.begins_with("room_set:"):
+				var kind := id.get_slice(":", 1)
+				r = h.buy_piece(slot, bid, kind) if id.begins_with("room_buy:") \
+					else {"ok": int(h.store_of(slot, bid).get(kind, 0)) > 0, "text": ValleyHomes.word("room_bought", {"a": String(ValleyHomes.piece_def(kind).get("word", ""))})}
+				if bool(r["ok"]):
+					close_card()
+					room.hold(bid, kind)
+				else:
+					open_room(lv, bid)
+			elif id.begins_with("heir:"):
+				r = name_heir(lv, bid, id.trim_prefix("heir:"))
+				close_card()
+			elif id.begins_with("chest_put_item:") or id.begins_with("chest_take_item:"):
 				r = h.stash_item(slot, bid, int(id.get_slice(":", 1)), id.begins_with("chest_put_item:"))
 				open_chest(lv, bid)
 			elif id.begins_with("chest_put:") or id.begins_with("chest_take:"):
@@ -438,6 +602,113 @@ func _on_choice(id: String) -> void:
 				return
 	last_result = r
 	_say(lv, String(r.get("text", "")))
+
+
+# ------------------------------------------------------------------ the room's cards
+
+func _show(lv: Node, bid: int, kind: String, title: String, body: String, facts: Array, choices: Array) -> Dictionary:
+	_card_kind = kind
+	_card_bid = bid
+	_lv = lv
+	_ensure_card(lv)
+	choices.append({"id": "home_leave", "text": ValleyHomes.word("leave"), "enabled": true, "hint": ""})
+	return _card.present({"title": title, "subtitle": String(_homes(lv).house_by_bid(bid).get("label", "")), "body": body, "facts": facts,
+		"choices": choices, "show_hints": true, "realm_material": "manuscript"})
+
+
+## On the free floor: what lies put by is set out, else a new piece is bought; either way he carries it to its place.
+func open_room(lv: Node, bid: int) -> Dictionary:
+	var h := _homes(lv)
+	var slot := _slot(lv)
+	var store := h.store_of(slot, bid)
+	var most := int(ValleyHomes.room_num("max_pieces", 12))
+	var full := h.pieces_owned(slot, bid) >= most
+	var choices: Array = []
+	for kind: String in ValleyHomes.piece_kinds():
+		var d := ValleyHomes.piece_def(kind)
+		var n := int(store.get(kind, 0))
+		if n > 0:
+			choices.append({"id": "room_set:" + kind, "text": ValleyHomes.word("room_set", {"a": String(d["word"])}), "enabled": true, "hint": ValleyHomes.word("room_set_hint", {"n": n})})
+		else:
+			choices.append({"id": "room_buy:" + kind, "text": ValleyHomes.word("room_buy", {"a": String(d["word"]), "price": int(d["price"])}), "enabled": not full,
+				"hint": ValleyHomes.word("room_full" if full else "room_buy_hint")})
+	return _show(lv, bid, "room", ValleyHomes.word("room_title", {"label": String(h.house_by_bid(bid).get("label", ""))}), ValleyHomes.word("room_body"), [
+		{"k": ValleyHomes.word("fact_pieces"), "v": ValleyHomes.word("fact_pieces_v", {"n": h.pieces_of(slot, bid).size(), "max": most})},
+		{"k": ValleyHomes.word("fact_purse"), "v": _money(maxi(0, h.purse_of(slot)))}], choices)
+
+
+func open_piece(lv: Node, bid: int, kind: String) -> Dictionary:
+	var a := String(ValleyHomes.piece_def(kind).get("word", kind))
+	return _show(lv, bid, "piece", ValleyHomes.word("piece_title", {"a": a.substr(0, 1).to_upper() + a.substr(1)}), ValleyHomes.word("piece_body"), [], [
+		{"id": "piece_move", "text": ValleyHomes.word("piece_move"), "enabled": true, "hint": ""},
+		{"id": "piece_store", "text": ValleyHomes.word("piece_store"), "enabled": true, "hint": ""}])
+
+
+## The piece in his arms does not go where he looks.
+func open_held(lv: Node, bid: int, why: String) -> Dictionary:
+	last_result = {"ok": false, "error": "no_room", "why": why}
+	return _show(lv, bid, "held", ValleyHomes.word("held_title"), ValleyHomes.word("why_door" if why == "door" else "held_body"), [], [
+		{"id": "held_store", "text": ValleyHomes.word("piece_store"), "enabled": true, "hint": ""}])
+
+
+# ------------------------------------------------------------------ the hearth: warmth, and the will
+
+func _family_of(lv: Node) -> ValleyFamily:
+	return lv.get_node_or_null(ValleyFamily.NODE_NAME) as ValleyFamily
+
+
+func open_hearth(lv: Node, bid: int) -> Dictionary:
+	var choices: Array = [{"id": "hearth_warm", "text": ValleyHomes.word("hearth_warm"), "enabled": true, "hint": ""}]
+	var vf := _family_of(lv)
+	if vf != null and not (vf.state(_slot(lv)).get("children", []) as Array).is_empty():
+		choices.append({"id": "hearth_will", "text": ValleyHomes.word("will_row"), "enabled": true, "hint": ""})
+	return _show(lv, bid, "hearth", ValleyHomes.word("hearth_title"), ValleyHomes.word("hearth_body"), [], choices)
+
+
+## Half an hour by the fire: warm and dry.
+func warm(lv: Node) -> Dictionary:
+	var slot := _slot(lv)
+	ValleyOrientation.pass_minutes(lv, ValleyHomes.num("room.warm_min", 30))
+	var surf: ValleySurfaces = (lv.get(&"session") as Object).get(&"surfaces") as ValleySurfaces
+	if surf != null and surf.get(&"needs") is Object:
+		(surf.get(&"needs") as Object).call(&"warm_and_dry", slot)
+	var needs: Variant = (lv.get(&"session") as Object).get(&"needs")
+	if needs is NeedsSim:
+		(needs as NeedsSim).warm_and_dry(slot)
+	return {"ok": true, "text": ValleyHomes.word("hearth_warmed")}
+
+
+## The will (G156): which child the house, its chest and the family's road go to. It is the family's own named heir
+## (family_designate_heir): the succession reads it, by choice or after his death.
+func open_heir(lv: Node, bid: int) -> Dictionary:
+	var st := _family_of(lv).state(_slot(lv))
+	var named := String(st.get("designated_heir_id", ""))
+	var facts: Array = []
+	var choices: Array = []
+	for c: Dictionary in st.get("children", []):
+		var hid := String(c.get("heir_id", ""))
+		var nm := String(c.get("given_name", ""))
+		if hid == named:
+			facts.append({"k": ValleyHomes.word("will_now"), "v": nm})
+		if choices.size() < 8:
+			choices.append({"id": "heir:" + hid, "text": ValleyHomes.word("will_child", {"name": nm}), "enabled": true, "hint": ""})
+	return _show(lv, bid, "heir", ValleyHomes.word("will_room_title"), ValleyHomes.word("will_room_body"), facts, choices)
+
+
+func name_heir(lv: Node, bid: int, heir_id: String) -> Dictionary:
+	var vf := _family_of(lv)
+	var slot := _slot(lv)
+	var st := vf.state(slot) if vf != null else {}
+	for c: Dictionary in st.get("children", []):
+		if String(c.get("heir_id", "")) != heir_id:
+			continue
+		var args := {"name": String(c.get("given_name", "")), "label": String(_homes(lv).house_by_bid(bid).get("label", ""))}
+		if String(st.get("designated_heir_id", "")) == heir_id:
+			return {"ok": true, "text": ValleyHomes.word("will_same", args)}
+		var r := vf.submit(slot, &"family_designate_heir", {"heir_id": heir_id})
+		if bool(r.get("ok", false)):
+			return {"ok": true, "text": ValleyHomes.word("will_named", args)}
+	return {"ok": false, "text": ValleyHomes.word("claim_refused")}
 
 
 # ------------------------------------------------------------------ the bed
@@ -488,7 +759,7 @@ func _woken(lv: Node, bid: int, before: int, out: Dictionary) -> void:
 	h.reckon(slot, h.today())
 	for line: Variant in h.take_news(slot):
 		_say(lv, String(line))
-	var comfy := h.sets_of(slot, bid) > 0
+	var comfy := h.sets_of(slot, bid) > 0 or not h.pieces_of(slot, bid).is_empty()
 	var hud: Variant = lv.get(&"hud")
 	if hud != null and is_instance_valid(hud) and (hud as Object).has_method(&"refresh"):
 		(hud as Object).call(&"refresh", s, lv.get(&"world"), lv.call(&"current_camera_label"), bool(lv.get(&"_in_dungeon")))

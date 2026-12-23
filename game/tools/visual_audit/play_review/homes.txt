@@ -8,6 +8,7 @@ key interact
 shot ho_sale_card
 pick home_buy
 shot ho_bought
+at 28.5 -12.2 29.5 -12.65 0.0
 key interact
 pick home_furnish
 shot ho_furnish_note

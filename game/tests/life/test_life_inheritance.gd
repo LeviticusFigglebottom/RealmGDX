@@ -25,7 +25,7 @@ extends "res://tests/life/test_life_bond.gd"
 ##
 ## Run: godot --headless --path game --script res://tests/life/test_life_inheritance.gd
 
-const SITE := "cottage_back_ne"
+const SITE := "cottage_back_sw"
 const CID := "comp_alden"
 
 
@@ -222,7 +222,7 @@ func _at_the_crag() -> void:
 	door.last_text = ""
 	await _frames(60)
 	var again := door.last_text
-	_gate("HE6", fought and at >= 0.0 and at < 30.0 and dead and told.contains("left you a house: Alden's Cottage") and told.contains("north-east")
+	_gate("HE6", fought and at >= 0.0 and at < 30.0 and dead and told.contains("left you a house: Alden's Cottage") and told.contains("south-west")
 		and door.last_text == "" and not before.contains("left you a house: Alden's Cottage") and _written().contains("left you a house: Alden's Cottage"),
 		"loyal Alden falls at the crag: the player is told what he left and where, once; it is in the journal",
 		"fought=%s %.1f m from the camp | %s | again '%s' | written before %s, after %s, feed bound %s" % [fought, at, told, again,
@@ -264,19 +264,17 @@ func _claim_and_live() -> void:
 			Input.parse_input_event(LJ.action_event(&"rest_wait", down))
 			await _frames(2)
 		await _card("wait_dusk" if LJ.card_ids(v).has("wait_dusk") else "wait_hour")
-	await _go_door()
-	await _use()
+	await LJ.at_home(self, v, _homes().house(SITE), "in")
 	var t0 := int(v.session.chronicle.get_tick())
-	await _card("home_rest")
+	await LJ.at_home(self, v, _homes().house(SITE), "bed")
+	await _frames(2)
 	var t1 := int(v.session.chronicle.get_tick())
 	_gate("HE9", t1 > t0 and posmod(t1, 1440) == ValleyOrientation.WAKE_HOUR * 60 and bool(_door_life().last_result.get("ok", false)),
 		"the player sleeps there to first light", "+%d min" % (t1 - t0))
 
-	await _use()
-	await _card("home_chest")
+	await LJ.at_home(self, v, _homes().house(SITE), "chest")
 	await _card("chest_put_money")
 	await _card("chest_back")
-	await _card("home_leave")
 	await _save()
 	_credit(0)
 	_door_life().last_text = ""

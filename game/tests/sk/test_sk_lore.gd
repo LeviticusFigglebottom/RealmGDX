@@ -381,7 +381,7 @@ func _run() -> void:
 	await _go_door(v, east)
 	await _use(v)
 	await _card(v, "home_buy")
-	await _use(v)
+	await LJ.at_home(self, v, east, "deed")
 	await _card(v, "home_furnish")
 	await _card(v, "home_let")
 	await _frames(6)
@@ -400,7 +400,8 @@ func _run() -> void:
 		if String(p["skill"]) in LORE:
 			waiting.append(String(p["skill"]))
 	var rest0 := int(v.session.surfaces.player_state(slot).get("rest_count", 0))
-	await _card(v, "home_rest")
+	await _card(v, "home_leave")
+	await LJ.at_home(self, v, east, "bed")
 	if LJ.card_ids(v).has("home_leave"):
 		await _card(v, "home_leave")          # the home card closed: the choice waits for a quiet moment
 	var perk_ids := func() -> Array:
@@ -440,6 +441,7 @@ func _run() -> void:
 	await _frames(4)
 
 	# ---- LORE7: medicine at the bench.
+	await LJ.out_of_house(self, v, east)
 	await _go_bench(v)
 	var brew2 := await _craft(v, "make")
 	await _craft(v, "leave")

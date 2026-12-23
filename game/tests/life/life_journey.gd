@@ -136,6 +136,64 @@ static func stand_for_rest(tree: SceneTree, v: LivingValley, tries := 12) -> boo
 	return false
 
 
+static func _homes_life(v: LivingValley) -> ValleyHomesLife:
+	return ValleyLife.of(v).provider("property") as ValleyHomesLife
+
+
+static func _in_house(v: LivingValley, hs: Dictionary) -> bool:
+	return ValleyHouseRoom.in_house(_homes_life(v).room.frame(v, String(hs["site"])), v.player_actor.global_position)
+
+
+## Out of a house he owns by the key at its doorway (nothing when he stands outside already).
+static func out_of_house(tree: SceneTree, v: LivingValley, hs: Dictionary) -> void:
+	if not _in_house(v, hs):
+		return
+	var f := _homes_life(v).room.frame(v, String(hs["site"]))
+	v.world.teleport_player(v.player_actor, (f["door"] as Vector3) - (f["out"] as Vector3) * 0.6 + Vector3(0.0, 0.1, 0.0))
+	face(v, (f["door"] as Vector3) + (f["out"] as Vector3) * 3.0)
+	for _i in 3:
+		await tree.process_frame
+	await press(tree, v, &"interact")
+	for _i in 4:
+		await tree.process_frame
+
+
+## Uses `what` of a house he owns, by the interact key where he stands for it: "in" (through the door), "bed", "chest",
+## "hearth" (inside; he goes in first), "deed" (on the wall beside the door; he goes out first). True when the key's words
+## were that thing's. Inside he is set down at the piece's own place (ValleyWorld.home_inside), not walked to it.
+static func at_home(tree: SceneTree, v: LivingValley, hs: Dictionary, what: String) -> bool:
+	var life := _homes_life(v)
+	var f := life.room.frame(v, String(hs["site"]))
+	if f.is_empty():
+		return false
+	if what == "deed":
+		await out_of_house(tree, v, hs)
+		await walk_to(tree, v, ValleyHomesLife.door_point(hs), 0.6)
+		face(v, ValleyHomesLife.deed_point(f))
+	elif not _in_house(v, hs):
+		await walk_to(tree, v, ValleyHomesLife.door_point(hs), 0.9)
+		face(v, f["door"] as Vector3)
+		await tree.physics_frame
+		await press(tree, v, &"interact")
+		for _i in 6:
+			await tree.physics_frame
+	if what == "in":
+		return _in_house(v, hs)
+	if what != "deed":
+		var at := ValleyHouseRoom.look_at_kind(f, what)
+		if not at.is_finite():
+			return false
+		v.world.teleport_player(v.player_actor, at + Vector3(0.0, 0.1, 0.0))
+		v.player_actor.velocity = Vector3.ZERO
+	for _i in 4:
+		await tree.physics_frame
+	var right := String(v.interact_target().get("do", "")) == what
+	await press(tree, v, &"interact")
+	for _i in 2:
+		await tree.process_frame
+	return right
+
+
 static func card_ids(v: LivingValley) -> PackedStringArray:
 	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
 	if card == null or not bool(card.call(&"is_open")):

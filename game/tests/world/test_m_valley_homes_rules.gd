@@ -64,7 +64,7 @@ func _run() -> void:
 	w.landscape.site_plan.sites = [
 		{"id": "cottage_e", "type": "cottage", "pos": Vector2(32.75, -11.75), "rot": 3, "half": Vector2(3.1, 3.5)},
 		{"id": "cottage_back_se", "type": "cottage", "pos": Vector2(37.0, 32.0), "rot": 2, "half": Vector2(3.5, 3.1)},
-		{"id": "cottage_back_ne", "type": "cottage", "pos": Vector2(33.0, -37.0), "rot": 0, "half": Vector2(3.5, 3.1)},
+		{"id": "cottage_back_sw", "type": "cottage", "pos": Vector2(-30.0, 38.0), "rot": 2, "half": Vector2(3.5, 3.1)},
 	]
 	var h := ValleyHomes.of(s)
 	var n := h.ensure_houses(w)
@@ -160,7 +160,7 @@ func _wills(s: ValleySession, h: ValleyHomes, w: Object) -> void:
 	var cp := s.progression.companion_party
 	cp.recruit_gate = Callable()
 	var book := h.deeds_book()
-	var bid := int(h.house("cottage_back_ne")["bid"])
+	var bid := int(h.house("cottage_back_sw")["bid"])
 	h.purse_move(0, 500 - h.purse_of(0))
 	h.purse_move(1, 500 - h.purse_of(1))
 	var seen := PackedStringArray([h.standing_at_door(0, bid)])
