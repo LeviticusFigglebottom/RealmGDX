@@ -357,7 +357,9 @@ func look_back(slot: int, q: Dictionary, day: int) -> void:
 	a["By"] = by.left(1).to_upper() + by.substr(1)
 	var says: Array = [pair[0]] + pair.slice(2)              # [what is said, the short of it, other ways to say it...]
 	l["n"] = int(l.get("n", 0)) + 1
-	(l["words"] as Array).append({"qid": qid, "day": day, "how": how, "text": String(says[(int(l["n"]) - 1) % says.size()]).format(a), "short": String(pair[1]).format(a)})
+	var row := {"qid": qid, "day": day, "how": how, "text": String(says[(int(l["n"]) - 1) % says.size()]).format(a), "short": String(pair[1]).format(a)}
+	if not (String(row["text"]) + String(row["short"])).contains("{"):      # nobody known to name: nothing to tell
+		(l["words"] as Array).append(row)
 
 
 ## The word somebody of the town has for him today, {} for none: the oldest, one a day, none on his first evening, and none that

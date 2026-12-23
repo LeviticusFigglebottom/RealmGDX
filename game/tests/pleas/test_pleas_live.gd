@@ -125,6 +125,10 @@ func _purse() -> int:
 	return ValleyManor.of(v.session).purse_of(v.local_slot)
 
 
+func _tolls() -> int:
+	return int(RealmCollectors.of(v.session).slot_state(v.local_slot).get("toll_total", 0))
+
+
 ## The director puts one of `kind` (and variant) before the town; the ones drawn on the way to it are taken down again.
 func _ask_for(kind: String, variant: String, drawn := "") -> String:
 	var bd := v.session.quest_board
@@ -236,6 +240,7 @@ func _run(only: Array) -> void:
 				bad.append("not taken: %s" % str(r))
 		vp.sync(v)
 		var money := _purse()
+		var tolls := _tolls()
 		var want := 0
 		var ev0 := int(v.session.chronicle.call(&"event_count"))
 		var trail: Array = [_purse()]
@@ -298,6 +303,7 @@ func _run(only: Array) -> void:
 			bad.append("ended '%s'" % run["end"])
 		if String(e.get("status", "")) != "completed" or String(e.get("outcome_note", "")) != String(run["sum"]):
 			bad.append("journal: %s %s" % [e.get("status", ""), e.get("outcome_note", "")])
+		money -= _tolls() - tolls                           # he crossed the west bridge on the way: its toll is no price of this matter
 		if _purse() - money != want:
 			bad.append("the purse moved %d, not %d" % [_purse() - money, want])
 		if not said.contains(String(run["sum"])) or String(run["sum"]) == "":

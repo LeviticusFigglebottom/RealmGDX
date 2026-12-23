@@ -207,6 +207,8 @@ func doable(q: Dictionary, sid: int) -> bool:
 		return true
 	if String(q.get("situation_kind", "")) == "shortage":
 		return q.has("subject_ids") and (int(q.get("settlement_id", 0)) == sid or wants_grain(q))      # the density director's own has no stores behind it
+	if String(q.get("situation_kind", "")) == "caravan_missing" and q.has("subject_ids") and ValleyPleas._cart_of(session, q) == 0:
+		return false                                     # robbed to the last wheel: the Chronicle has no deed that brings it in
 	return PleaBook.offered(q, 0 if AwayTown.is_away(session) else AwayTown.home_of(session))
 
 

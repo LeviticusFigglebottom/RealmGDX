@@ -88,7 +88,7 @@ the prehistoric words over them in `data/themes/prehistoric/pleas/pleas.json`).
 | missing_person, gone by choice | bring them home against their will (paid) / tell the kin the truth (no pay) / say nothing was found (paid; the kin goes on waiting) | `DEED_RESCUE_MISSING`; word brought; a lie |
 | missing_person, hurt | carry them (three hours; the foot sets crooked) / the bonesetter (12 to 20; it sets straight) | `DEED_RESCUE_MISSING` |
 | missing_person, held | pay (22 to 44, more than he gets) / fight for them | `DEED_RESCUE_MISSING` |
-| caravan_missing, broken down | an axle (14 to 22) / unload and load again (five hours) / sell part of the load (theft, by the law) | `DEED_ESCORT_CARAVAN` when its cart is on the road, else its load delivered; a theft |
+| caravan_missing, broken down | an axle (14 to 22) / unload and load again (five hours) / sell part of the load (theft, by the law) | `DEED_ESCORT_CARAVAN` with its cart, else with another bound for the town; a theft |
 | caravan_missing, stopped | pay the toll (24 to 42) / fight | the same |
 | threat, a band | fight their speaker / pay them to go (30 to 54; nobody can promise they stay gone) | `DEED_KILL_BANDIT_CAPTAIN`; money given, and the threat runs on by the Chronicle's own clock |
 | threat, wolves | poisoned bait (12 to 20; the pack dies) / sit up with the flock (ten hours; they hunt elsewhere) / the den in the deepwood emptied while the notice hangs | `DEED_KILL_BANDIT_CAPTAIN` on the pack; spared; the same deed on the pack |
@@ -176,6 +176,7 @@ their place. A save with `ends_state` loads; a matter taken in it is asked afres
 
 ## 7. Open
 
-- A caravan robbed with no cart of its own on the road: his part ends and the load comes in, but the Chronicle has no deed that closes
-  that situation; it runs out by its own clock.
+- A caravan of the Chronicle's that was robbed, with no cart of its own nor any other bound for the town on the road, is not on the
+  board until there is one: the Chronicle has no deed that closes that situation (it would want one in `chronicle/src/players.cpp`,
+  say "the drivers' fate is known"). Most of the Chronicle's own robberies are of this sort.
 - The second theme has the pleas in its own words and its own town's work, but none of the ten errands.

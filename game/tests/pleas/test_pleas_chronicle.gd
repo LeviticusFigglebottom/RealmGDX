@@ -1,11 +1,14 @@
 extends "res://tests/pleas/test_pleas_live.gd"
 ## Cloud MQ, what people ask of him, when it is the Chronicle that opened it (docs/cloud/mq/GENERATED.md): the world is left alone
-## until a situation of the kind opens in the town by itself (nothing is put into it), then the player ends it in the walked
+## until a situation of the kind opens in the town by itself (only the late cart is robbed by the test, a cart being on the road), then the player ends it in the walked
 ## valley by the key and a card's buttons.
 ##   PC1  each kind: the situation is resolved in the Chronicle by his deed (player linked), and its people are the Chronicle's own
 ##   PC2  a way that leaves the matter itself open (one house backed): his journal is Settled, the notice is gone, the
 ##        Chronicle's feud goes on without him
 ##   PC3  a week later somebody has a word for him
+##   PC5  a robbery that leaves no cart on the road is not on the board (whatever of the kind was passed over had none)
+##   PC6  the wolf den emptied after he took the wolves' notice: his part is kept, and the Chronicle calls the threat ended; an hour
+##        before, with the den full, nothing of it
 ##   PC4  a fight for the road: he wins it, the Chronicle calls the threat ended
 ##   godot --headless --path game --script res://tests/pleas/test_pleas_chronicle.gd   (exit = failures)
 
@@ -28,7 +31,7 @@ func _worlds() -> Array:
 			for sd in [1, 2, 3, 4, 5, 6]:
 				all.append([pr, sd])
 		return all
-	return [["old_empire", 6, "threat,feud,missing_person,debt,caravan_missing"], ["old_empire", 5, "feud, one house"]]
+	return [["old_empire", 6, "threat,feud,missing_person,debt,caravan_missing"], ["old_empire", 5, "feud, one house"], ["old_empire", 6, "wolves, the den"]]
 
 
 func _open_here(kind: String) -> Dictionary:
@@ -44,7 +47,12 @@ var _used := {}
 func _wait_for(kind: String) -> Dictionary:
 	var ch: Object = v.session.chronicle
 	for d in MOST_DAYS:
+		if kind == "caravan_missing":
+			_rob_a_cart()
 		var q := _open_here(kind)
+		if not q.is_empty() and kind == "caravan_missing" and not _posted(q):      # no cart is left of it: rightly not on the board (PC5)
+			_unposted[int(q["id"])] = ValleyPleas._cart_of(v.session, v.session.quest_director.get_quest("q_%d" % int(q["id"])))
+			q = {}
 		if not q.is_empty() and int(q.get("days_remaining", 0)) >= 1:
 			_used[int(q["id"])] = true
 			var m := posmod(int(ch.call(&"get_tick")), 1440)
@@ -55,6 +63,25 @@ func _wait_for(kind: String) -> Dictionary:
 				return q
 		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1440)
 	return {}
+
+
+func _posted(sit: Dictionary) -> bool:
+	v.session.sync_all()
+	return v.session.quest_board.notices(v.local_slot).any(func(n: Dictionary) -> bool: return String(n["quest_id"]) == "q_%d" % int(sit["id"]))
+
+
+var _unposted := {}
+
+
+## Setup: a cart bound for this town is robbed while it is on the road (rare enough by itself: once in ten worlds and 120 days).
+func _rob_a_cart() -> void:
+	var home := AwayTown.home_of(v.session)
+	if v.session.chronicle.call(&"get_active_situations", home).any(func(q: Dictionary) -> bool: return String(q.get("kind_token", "")) == "caravan_missing"):
+		return
+	for c: Dictionary in v.session.chronicle.call(&"view").call(&"get_active_caravans"):
+		if int(c["destination"]) == home and String(c["order_token"]) in ["trade", "return"]:
+			v.session.perform_deed(v.local_slot, "raid_caravan", {"caravan_id": int(c["id"]), "advance_days": 0})
+			return
 
 
 func _open_here_id(id: int) -> Dictionary:
@@ -103,7 +130,7 @@ func _run(only: Array) -> void:
 		return
 	var ended: Array = []
 	for kind: String in String(only[0]).split(","):
-		if not WAYS.has(kind) or (String(only[0]) == "feud, one house"):
+		if not WAYS.has(kind) or (String(only[0]) in ["feud, one house", "wolves, the den"]):
 			continue
 		var t0 := int(v.session.chronicle.call(&"get_tick"))
 		var sit := await _wait_for(kind)
@@ -149,6 +176,24 @@ func _run(only: Array) -> void:
 				and not v.session.quest_board.notices(v.local_slot).any(func(n: Dictionary) -> bool: return String(n["quest_id"]) == qid2), "one house backed: his part is done, the feud is not",
 				[bad2, v.session.quest_log.get_entry(v.local_slot, qid2).get("outcome_note", "")])
 			ended.append(qid2)
+	if String(only[0]) == "wolves, the den":
+		var sit3 := await _wait_for("threat")
+		var qid3 := "q_%d" % int(sit3.get("id", 0))
+		v.session.quest_board.accept(v.local_slot, qid3)
+		vp.sync(v)
+		var before := String((_book().get(qid3, {}) as Dictionary).get("state", ""))
+		WildPlacesStore.of(v.session).nests[ValleyPleas.DEN_ID] = {"n": 0.0}      # setup: the last wolf is dead (test_wild_places_journey fights there)
+		vp.sync(v)
+		v.session.sync_all()
+		var r3: Dictionary = _book().get(qid3, {})
+		var st3 := {}
+		for s: Dictionary in v.session.chronicle.call(&"view").call(&"get_all_situations", AwayTown.home_of(v.session)):
+			if int(s["id"]) == int(sit3.get("id", 0)):
+				st3 = s
+		_ok("PC6", before == "asked" and String(r3.get("scene", "")) == "threat_wolves" and String(r3.get("end", "")) == "other" and String(st3.get("state_token", "")) == "resolved" and bool(st3.get("player_linked", false)),
+			"the den emptied ends the wolves' notice", [before, r3.get("scene", ""), r3.get("sum", ""), st3.get("state_token", ""), st3.get("why", [])])
+		ended.append(qid3)
+	_ok("PC5", _unposted.values().all(func(c: int) -> bool: return c == 0), "what was not posted had no cart left", _unposted)
 	var last_id: String = ended[-1] if not ended.is_empty() else ""
 	var said := ""
 	for _d in 9:

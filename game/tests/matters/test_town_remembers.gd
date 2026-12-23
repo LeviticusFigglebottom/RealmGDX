@@ -31,6 +31,7 @@ func _initialize() -> void:
 		for q: Dictionary in s.quest_director.get_quests_by_state("active"):
 			if bool(s.quest_board.accept(0, String(q["quest_id"])).get("ok", false)):
 				took += 1
+				book.begin(0, q, ValleyPleas._ctx_of(s, q, int(s.chronicle.call(&"get_tick")) / 1440))
 				book.saw(0, String(q["quest_id"]))
 		var day := int(s.chronicle.call(&"get_tick")) / 1440
 		var song := ValleyStories.season_song(s, day)

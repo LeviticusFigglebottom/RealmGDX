@@ -9,3 +9,8 @@ func _which() -> int:
 
 func _kinds() -> Array:
 	return ["lost_item", "feud", "debt", "caravan_missing", "ambition_blocked"]
+
+
+## Before he has spoken with anybody: this one may end with the first of them.
+func _save_from() -> int:
+	return 0

@@ -49,6 +49,11 @@ func _which() -> int:
 	return 0
 
 
+## He saves when he has spoken with the first of them.
+func _save_from() -> int:
+	return 1
+
+
 func _kinds() -> Array:
 	return ["missing_person"]
 
@@ -95,7 +100,7 @@ func _play(sd: int, want: Array) -> String:
 	for it in 12:
 		if _status(qid) != "active":
 			break
-		if pressed.size() + it >= 1 and not kept:
+		if pressed.size() + it >= _save_from() and not kept:
 			kept = await p.quick_save_load() and _status(qid) == "active"
 			await p.idle(1.5)
 		var q := _pin_for(title)

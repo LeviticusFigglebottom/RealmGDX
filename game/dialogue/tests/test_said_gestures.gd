@@ -27,7 +27,8 @@ func _ok(what: String, good: bool, more := "") -> void:
 func _find(v: Variant, where: String, into: Dictionary) -> void:
 	if v is Dictionary:
 		for k: Variant in v:
-			if not str(k) in ["doc", "_doc", "note"]:
+			# (chroniclers.json: a row with an "re" has patterns in "re" and "truth", which nobody says)
+			if not str(k) in ["doc", "_doc", "note"] and not ((v as Dictionary).has("re") and str(k) in ["re", "truth"]):
 				_find(v[k], where, into)
 	elif v is Array:
 		for x: Variant in v:
