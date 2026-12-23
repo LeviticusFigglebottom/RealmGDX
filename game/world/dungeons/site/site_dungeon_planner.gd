@@ -100,6 +100,7 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 		var have := SiteContent.built_in(p)
 		if float(knobs.get("loop_ratio", 0.3)) <= 0.0:      # who asked for no ways round gets none
 			have.erase("ways")
+			have.erase("bare")
 		var lacks := SiteContent.lacks(p, have).size()
 		if lacks < least:
 			least = lacks

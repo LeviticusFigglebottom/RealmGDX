@@ -42,7 +42,27 @@ static func built_in(plan: Dictionary) -> Dictionary:
 	var finds := 0
 	for r: Dictionary in m.get("rewards", []):
 		finds += int(not bool(r.get("boss", false)) and String(r.get("room", "")) != "")
-	return {hidden = (m.get("secrets", []) as Array).size(), finds = finds, ways = ways(plan)}
+	return {hidden = (m.get("secrets", []) as Array).size(), finds = finds, ways = ways(plan), bare = bare_levels(plan)}
+
+
+## Levels without one ring to walk, in the kinds that should have one on every level (content_floor.json `ring`).
+static func bare_levels(plan: Dictionary) -> Array:
+	var want: Dictionary = rules().get("ring", {})
+	var out: Array = []
+	if String(plan.get("preset", "")) != "" or String(plan.size) == "den" or not (want.get("kinds", []) as Array).has(String(plan.kind)):
+		return out
+	for i in (plan.levels as Array).size():
+		var level: Dictionary = plan.levels[i]
+		if (level.rooms as Dictionary).size() < int(want.get("rooms", 4)):
+			continue
+		var ring := false
+		for e: Dictionary in level.edges:
+			if not SHUT.has(String(e.kind)) and _round(level, String(e.a), String(e.b)):
+				ring = true
+				break
+		if not ring:
+			out.append(i)
+	return out
 
 
 ## In how many ways the main way can be gone round (by no hidden door, and none that opens from the far side only): on every
@@ -121,4 +141,6 @@ static func lacks(plan: Dictionary, have: Dictionary = {}) -> Array[String]:
 	for k: String in want:
 		if h.has(k) and int(h[k]) < int(want[k]):
 			out.append("%s %d of %d" % [k, int(h[k]), int(want[k])])
+	for i: int in h.get("bare", []):
+		out.append("ring on level %d" % i)
 	return out

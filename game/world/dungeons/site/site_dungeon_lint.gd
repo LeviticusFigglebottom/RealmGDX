@@ -36,6 +36,10 @@ static func lint(plan: Dictionary, RU: Dictionary = {}) -> Dictionary:
 				v.append("BOSS_SKIPS_LOCK:%s" % lock.id)
 		if String(lock.key_room) == "":
 			v.append("LOCK_WITHOUT_KEY:%s" % lock.id)
+		elif not e.is_empty():                       # no way round it, but one that asks for something else: a hidden door found
+			var round_it: Dictionary = solve(plan, entrance, {String(lock.id): true}, "", false).reached
+			if round_it.has(String(e.a)) and round_it.has(String(e.b)):
+				v.append("LOCK_GONE_ROUND:%s" % lock.id)
 	# 3. secret rooms only through their secret edge
 	for s: Dictionary in plan.mission.get("secrets", []):
 		var rid := String(s.room)
@@ -133,8 +137,8 @@ static func lint(plan: Dictionary, RU: Dictionary = {}) -> Dictionary:
 
 ## Walks the plan as a player would: open passable edges, pick up every key in a reached room, open its lock, take
 ## links (one-way links and one-way doors only from their `from` side). `withheld` locks never open; `closed_edge`
-## is treated as rock. Returns {reached {id: true}, steps {id: n}}.
-static func solve(plan: Dictionary, entrance: String, withheld: Dictionary, closed_edge := "") -> Dictionary:
+## is treated as rock; not `hidden`: he finds no hidden door. Returns {reached {id: true}, steps {id: n}}.
+static func solve(plan: Dictionary, entrance: String, withheld: Dictionary, closed_edge := "", hidden := true) -> Dictionary:
 	var key_of := {}
 	for lock: Dictionary in plan.mission.get("locks", []):
 		key_of[String(lock.id)] = String(lock.key_room)
@@ -165,7 +169,7 @@ static func solve(plan: Dictionary, entrance: String, withheld: Dictionary, clos
 					steps[to] = int(steps[from]) + 1
 					changed = true
 				continue
-			if not (kind in PASSABLE):
+			if not (kind in PASSABLE) or kind == "secret" and not hidden:
 				continue
 			for pair: Array in [[e.a, e.b], [e.b, e.a]]:
 				if reached.has(pair[0]) and not reached.has(pair[1]):
