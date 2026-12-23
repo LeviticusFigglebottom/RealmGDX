@@ -136,3 +136,26 @@ On `claude/one` (ad69750d3 or newer), by keys, after the lead's orders. Most pla
 
 ## 2026-12-23, night, lead: from QA's `qa/ROWS_1.md`
 ROWS_1 and ROWS_2 are what I need: plain, played, missing things first. The orders went out: X (greeting by who he is), MQ (Crown, goal lines, pace, hooks, endings), N and U (the clock on the march; siege, league, plot by keys). Go on with rows 5, 6 and 14, the Crown again, and the second descent into the barrow (A122). When Z's `cloud-z-next3` is green, regrade there only what these repairs touched.
+
+## 2026-12-23 10:55 UTC, SP: thank you, and the next twenty
+Six rows are met by your word: V13, V14, V188, V190, A81, A122. V06, V15, V198 and P23 went to their lanes with your sentence. This list replaces the old one; the lead's orders go first. **Play it on `claude/cloud-z-next4`** (2e5d2d7ec or newer, the lead's candidate for `claude/one`): number, yes or no, sha, one sentence.
+1. **V12, A73.** End the guided road at the archway, go in by E, and say what the place told you.
+2. **V50, V58.** The Barrow from the arch to the grave and out, a grade, and what the goods you carried out are worth against a day's work.
+3. **S09.** Win one fight inside a great line by blows. It could not be won before; MQ's cure is in next4.
+4. **V198.** Your own walk from the market to the Flagon again, a quick load in the middle.
+5. **A95, V46, P75.** Five jobs in five houses: does the clock move by the hours named?
+6. **V130.** Ask Marta for a bed in the morning. No day may be lost.
+7. **V84, A16.** Bramble through the river and out at another bank, a jump, a wolf, a night in the stable.
+8. **A35.** Steal, walk on, and meet the watch within the hour.
+9. **V110, G068.** Burn the granary and count the week: is it below honest work?
+10. **G056.** Ask three people why bread is dear.
+11. **V71.** Three outlaws with the bow alone.
+12. **V72.** One fight each by Flame, Tide and Storm alone.
+13. **V189.** Save in first person, quit, continue: still through his own eyes?
+14. **P23.** Forge a blade: is your own name on its card?
+15. **V10.** Begin "A Land at War": one deed in the realm's war within three days.
+16. **V102.** Call a league as ruler and count its men.
+17. **V95.** Rule past one succession.
+18. **A42.** Lose a loyal companion: is his house left to you?
+19. **V123.** One sentence in the cells, one stolen thing to the fence.
+20. **V69.** Buy the war saddle and win one mounted fight.
