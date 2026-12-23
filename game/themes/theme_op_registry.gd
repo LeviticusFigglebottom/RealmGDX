@@ -440,7 +440,15 @@ func execute_op(op_id: StringName, ctx: Dictionary) -> Dictionary:
 ##   {"ring": [cx, cz, radius, width, y0, y1], "role": r}      annulus (a wall ring)
 ##   {"posts": [cx, cz, radius, count, height, thick], "role": r, "cap_role": r2, "gap_at": i}  posts round a circle
 ##   {"line": [x0, y0, z0, x1, y1, z1, thick], "role": r}      6-connected line (a lintel, a pole, a rib)
-##   {"light": [x, y, z, energy, range]}                       a fire light
+##   {"light": [x, y, z, energy, range, flame]}                a fire light; `flame` (m, optional) draws a fire there
+##   {"cone": [cx, cz, radius, y0, y1, thick, top], "role": r}  hollow cone skin (a tent), `top` its radius at y1
+##   {"dome": [cx, cz, rx, rz, height, thick], "role": r}      hollow half ellipsoid (a bent-pole hut)
+##   {"gable": [x0, z0, x1, z1, y0, y1, thick], "along": "x"|"z", "role": r}  two roof planes meeting at a ridge
+##   {"lean": [x0, z0, x1, z1, y at z0, y at z1, thick], "role": r}  one sloped plane
+##   {"arch": [x0, z0, x1, z1, height, thick], "role": r}      a curved rib between two feet
+##   {"scatter": [x0, z0, x1, z1, count, size], "role": r}     small pieces lying about, placed by the plan's seed
+## cone, dome, gable and lean take a second look: "role2" with "panels" (n sectors, or strips n voxels wide on a roof),
+## "band_role" with "band" [y0, y1]; cone and dome a doorway towards +Z: "door" [half width, height].
 ##   {"anchor": [x, y, z], "name": n}                          a named anchor (door, interior, hearth...)
 ## Returns {ok, registered: [op ids], errors: [..]}. A step kind it does not know is an error at registration.
 func register_data_ops(pack_id: String, doc: Dictionary) -> Dictionary:
@@ -473,14 +481,99 @@ func register_data_ops(pack_id: String, doc: Dictionary) -> Dictionary:
 	return {"ok": errs.is_empty(), "registered": out, "errors": errs}
 
 
-const _DATA_STEP_KINDS := ["box", "clear", "disc", "ring", "posts", "line", "light", "anchor"]
+const _DATA_STEP_KINDS := ["box", "clear", "disc", "ring", "posts", "line", "light", "anchor", "cone", "dome", "gable", "lean", "arch", "scatter"]
+## How many numbers a step of each kind needs at least (a short list is refused at registration, not at build).
+const _DATA_STEP_MIN := {"box": 6, "clear": 6, "disc": 5, "ring": 6, "posts": 6, "line": 6, "light": 3, "anchor": 3,
+	"cone": 6, "dome": 6, "gable": 7, "lean": 7, "arch": 6, "scatter": 6}
 
 
 static func _data_step_kind(st: Dictionary) -> String:
 	for k: String in _DATA_STEP_KINDS:
-		if st.has(k) and st[k] is Array:
+		if st.has(k) and st[k] is Array and (st[k] as Array).size() >= int(_DATA_STEP_MIN[k]):
 			return k
 	return ""
+
+
+## The role of one cell of a skin: its band, its panel, or the step's own.
+static func _skin_role(st: Dictionary, y: int, panel: int) -> String:
+	var bd: Variant = st.get("band")
+	if bd is Array and (bd as Array).size() == 2 and y >= int(bd[0]) and y <= int(bd[1]):
+		return String(st.get("band_role", st.get("role", "stone_primary")))
+	if st.has("role2") and (panel & 1) == 1:
+		return String(st["role2"])
+	return String(st.get("role", "stone_primary"))
+
+
+static func _in_doorway(st: Dictionary, dx: int, y: int, dz: int) -> bool:
+	var d: Variant = st.get("door")
+	return d is Array and (d as Array).size() == 2 and dz > 0 and absi(dx) <= int(d[0]) and y <= int(d[1])
+
+
+## The hollow and sloped shapes of the data steps.
+static func _run_skin(c: VoxelCanvas, kind: String, a: Array, st: Dictionary, gy: int, seed_v: int) -> void:
+	match kind:
+		"cone", "dome":
+			var cone := kind == "cone"
+			var rx := maxf(1.0, float(a[2]))
+			var rz := rx if cone else maxf(1.0, float(a[3]))
+			var y0 := int(a[3]) if cone else 0
+			var y1 := int(a[4])
+			var t := float(a[5])
+			var top := float(a[6]) if cone and a.size() > 6 else 0.0
+			var panels := maxi(1, int(st.get("panels", 8)))
+			for y in range(y0, y1 + 1):
+				var k := float(y - y0) / float(maxi(1, y1 - y0))
+				# Outer and inner size of the skin at this height, as a share of the foot's.
+				var f_out := lerpf(1.0, top / rx, k) if cone else sqrt(maxf(0.0, 1.0 - k * k))
+				var f_in := f_out - t / minf(rx, rz)
+				if not cone:
+					var ki := float(y - y0) / maxf(1.0, float(y1 - y0) - t)
+					f_in = (1.0 - t / minf(rx, rz)) * sqrt(maxf(0.0, 1.0 - ki * ki)) if ki < 1.0 else 0.0
+				for dz in range(-int(ceil(rz)), int(ceil(rz)) + 1):
+					for dx in range(-int(ceil(rx)), int(ceil(rx)) + 1):
+						var d := sqrt(float(dx * dx) / (rx * rx) + float(dz * dz) / (rz * rz))
+						if d > f_out or (d <= f_in and f_in > 0.0) or _in_doorway(st, dx, y, dz):
+							continue
+						var sector := int((atan2(float(dz), float(dx)) + PI) / TAU * float(panels))
+						c.set_role(int(a[0]) + dx, gy + y, int(a[1]) + dz, _skin_role(st, y, sector))
+		"gable", "lean":
+			var x0 := int(a[0])
+			var z0 := int(a[1])
+			var x1 := int(a[2])
+			var z1 := int(a[3])
+			var th := maxi(1, int(a[6]))
+			var strip := maxi(1, int(st.get("panels", 16)))
+			var along_x := String(st.get("along", "x")) == "x"
+			for z in range(mini(z0, z1), maxi(z0, z1) + 1):
+				for x in range(mini(x0, x1), maxi(x0, x1) + 1):
+					var ry := 0.0
+					if kind == "lean":
+						ry = lerpf(float(a[4]), float(a[5]), float(z - z0) / float(maxi(1, absi(z1 - z0))) * signf(float(z1 - z0) + 0.001))
+					else:
+						var off := absf(float(z) - float(z0 + z1) * 0.5) / maxf(1.0, absf(float(z1 - z0)) * 0.5) if along_x \
+							else absf(float(x) - float(x0 + x1) * 0.5) / maxf(1.0, absf(float(x1 - x0)) * 0.5)
+						ry = lerpf(float(a[5]), float(a[4]), off)
+					var yt := int(round(ry))
+					for y in range(yt, yt + th):
+						c.set_role(x, gy + y, z, _skin_role(st, y, (x if along_x else z) / strip))
+		"arch":
+			var prev := Vector3i(int(a[0]), gy, int(a[1]))
+			for i in range(1, 25):
+				var u := float(i) / 24.0
+				# A rib: steep at the feet, flat at the crown.
+				var cur := Vector3i(int(round(lerpf(float(a[0]), float(a[2]), u))), gy + int(round(float(a[4]) * pow(sin(u * PI), 0.62))),
+					int(round(lerpf(float(a[1]), float(a[3]), u))))
+				c.draw_line3d(prev, cur, String(st.get("role", "bone_ivory")), int(a[5]))
+				prev = cur
+		"scatter":
+			for i in int(a[4]):
+				var hx := RealmRng.draw_u64(seed_v, i, RealmRng.STREAM_CNT_BUILDING_PLAN, 41, 0) & 0x7fffffff
+				var hz := RealmRng.draw_u64(seed_v, i, RealmRng.STREAM_CNT_BUILDING_PLAN, 43, 0) & 0x7fffffff
+				var px := int(a[0]) + hx % maxi(1, int(a[2]) - int(a[0]) + 1)
+				var pz := int(a[1]) + hz % maxi(1, int(a[3]) - int(a[1]) + 1)
+				var sz := (hx >> 8) % maxi(1, int(a[5]))
+				c.fill_box(px, gy, pz, px + sz, gy + ((hz >> 8) % maxi(1, int(a[5]))) / 2, pz + ((hz >> 12) % maxi(1, int(a[5]))),
+					String(st.get("role", "stone_primary")))
 
 
 static func _dnum(v: Variant, params: Dictionary) -> float:
@@ -538,8 +631,12 @@ func _run_data_op(ctx: Dictionary, steps: Array, defaults: Dictionary) -> Dictio
 					role, int(a[6]) if a.size() > 6 else 0)
 			"light":
 				c.add_light(Vector3(a[0], gy + a[1], a[2]), &"FIRE", a[3] if a.size() > 3 else 1.6, a[4] if a.size() > 4 else 6.0)
+				if a.size() > 5:
+					c.lights[-1]["flame"] = a[5]
 			"anchor":
 				c.set_anchor(String(st.get("name", "anchor")), Vector3i(int(a[0]), gy + int(a[1]), int(a[2])))
+			_:
+				_run_skin(c, kind, a, st, gy, int(ctx.get("seed", 1)))
 	return {"ok": true, "data_defined": true, "voxels_written": c.voxels_written - before}
 
 

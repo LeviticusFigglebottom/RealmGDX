@@ -1,93 +1,401 @@
 {
-  "format": "realm-theme-world-sites/1",
-  "schema_version": 1,
-  "theme": "prehistoric",
-  "doc": "The theme's own places in the walked world (ThemeSites, game/world/theme_sites/): each is one of the theme's building types (theme.json structures.types), built by ThemePlannerCore with the theme's ops beside the landmark `anchor`, on the first clear ground found outward from `offset` (metres). `use` is what the interact key does there: exchange (barter, economy/exchange.json), work (the clan's work: a quest into the journal), look (the place's story). Words: `prompt` and `lines` ({keeper} is the keeper's name).",
-  "anchor": "village_center",
-  "sites": [
+ "format": "realm-theme-world-sites/1",
+ "schema_version": 2,
+ "theme": "prehistoric",
+ "doc": "The places a player uses in this theme's camp (ThemeSites, game/world/theme_sites/theme_sites.gd, says what every key means): each is one of the theme's building types built beside the landmark `anchor` at `offset` (metres), or with `stands_at` a building of the start town (town.json). `use` and `uses` are what the interact key offers there; `when` shows and hides a place as the days go; `says` are the keeper's words by what the player has done (first that holds, else lines.greet). What is asked, chosen and remembered is in quests/work.json.",
+ "anchor": "village_center",
+ "sites": [
+  {
+   "id": "barter_ring",
+   "type": "barter_ring",
+   "offset": [-26.0, 30.0],
+   "use": "exchange",
+   "keeper": "Ama Two-Rivers",
+   "keeper_role": "barter-runner",
+   "prompt": "Barter with {keeper}",
+   "facing": [0, 0, 1],
+   "spot": [-0.8, 1.2],
+   "reach": 3.4,
+   "says": [
     {
-      "id": "barter_ring",
-      "type": "barter_ring",
-      "use": "exchange",
-      "offset": [
-        -26.0,
-        30.0
-      ],
-      "facing": [
-        0,
-        0,
-        1
-      ],
-      "keeper": "Ama Two-Rivers",
-      "keeper_role": "barter-runner",
-      "prompt": "Barter with {keeper}",
-      "lines": {
-        "greet": "{keeper} turns a flint core in her fingers. \"Nothing here is bought. Everything is traded. What do you carry?\"",
-        "done": "{keeper} weighs it in both hands and nods. \"A fair trade. The ring remembers.\"",
-        "short": "{keeper} shakes her head. \"You have not enough of that to trade.\""
-      }
+     "when": {
+      "has": ["outcasts_home"]
+     },
+     "text": "{keeper} tips her head toward the new tent. \"Ketu knapped all night. There is black glass on the stone, and he asks only flint for it.\""
     },
     {
-      "id": "bone_lodge",
-      "type": "mammoth_bone_lodge",
-      "use": "work",
-      "offset": [
-        -44.0,
-        14.0
-      ],
-      "facing": [
-        1,
-        0,
-        0
-      ],
-      "keeper": "Hunt-Mother Nira",
-      "keeper_role": "elder",
-      "prompt": "Ask {keeper} what the clan needs",
-      "lines": {
-        "greet": "{keeper} sits under the great ribs, mending a spear-thong. \"The clan always needs hands. Hear what is asked.\"",
-        "taken": "{keeper} presses an ochre mark on your wrist. \"Now the clan knows you carry it.\"",
-        "none": "{keeper} looks at the sky. \"The clan asks nothing of you today. Come back after the next sleep.\""
-      }
-    },
-    {
-      "id": "pit_dwelling",
-      "type": "pit_dwelling",
-      "use": "look",
-      "offset": [
-        -40.0,
-        40.0
-      ],
-      "facing": [
-        0,
-        0,
-        -1
-      ],
-      "keeper": "Old Ukko",
-      "keeper_role": "fire-keeper",
-      "prompt": "Sit by {keeper}'s fire",
-      "lines": {
-        "greet": "{keeper} shifts to make room on the furs. \"Warm yourself. The night is long in the pit, and the old ones talk.\""
-      }
-    },
-    {
-      "id": "totem_ring",
-      "type": "totem_hearth_ring",
-      "use": "look",
-      "offset": [
-        -60.0,
-        30.0
-      ],
-      "facing": [
-        0,
-        0,
-        1
-      ],
-      "keeper": "Bone-Seer Kael",
-      "keeper_role": "drum-speaker",
-      "prompt": "Listen to {keeper} at the totems",
-      "lines": {
-        "greet": "{keeper} strikes the drum once. \"Each post is a mother of the clan. The red ones walked here from the ice.\""
-      }
+     "when": {
+      "has": ["outcasts_apart"]
+     },
+     "text": "{keeper} looks past you to the path. \"The one out there sends obsidian in with the child. He will not come himself. He asks flint for it.\""
     }
-  ]
+   ],
+   "lines": {
+    "greet": "{keeper} turns a flint core in her fingers. \"Nothing here is bought. Everything is traded. What do you carry?\"",
+    "done": "{keeper} weighs it in both hands and nods. \"A fair trade. The ring remembers.\"",
+    "short": "{keeper} shakes her head. \"You have not enough of that to trade.\""
+   }
+  },
+  {
+   "id": "bone_lodge",
+   "type": "mammoth_bone_lodge",
+   "offset": [-44.0, 14.0],
+   "use": "work",
+   "keeper": "Hunt-Mother Nira",
+   "keeper_role": "elder",
+   "prompt": "Ask {keeper} what the clan needs",
+   "facing": [1, 0, 0],
+   "spot": [4.4, 0.4],
+   "reach": 3.0,
+   "says": [
+    {
+     "when": {
+      "has": ["fed_outcasts"],
+      "until": {"fed_outcasts": 1}
+     },
+     "text": "{keeper} does not look up. \"The racks are bare, and I can smell the weir on your hands. Sleep on it. I will.\""
+    },
+    {
+     "when": {
+      "has": ["racks_full"],
+      "until": {"racks_full": 1}
+     },
+     "text": "{keeper} puts down her awl. \"I counted them myself. Three baskets, hung and salted with smoke. Eat with us tonight.\""
+    },
+    {
+     "when": {
+      "has": ["outcasts_home"]
+     },
+     "text": "{keeper} watches the child chase a dog round the fire. \"One more mouth. Two more hands. I have made worse trades.\""
+    },
+    {
+     "when": {
+      "has": ["left_them"]
+     },
+     "text": "{keeper} is quiet a while. \"You found them and you came back alone. That is an answer too.\""
+    },
+    {
+     "when": {
+      "has": ["outcasts_apart"]
+     },
+     "text": "{keeper} nods toward the path. \"A roof out there is still a roof. We will see what the thaw says.\""
+    }
+   ],
+   "lines": {
+    "greet": "{keeper} sits under the great ribs, mending a spear-thong. \"The clan always needs hands. Hear what is asked.\"",
+    "taken": "{keeper} presses an ochre mark on your wrist. \"Now the clan knows you carry it.\"",
+    "none": "\"Nothing more today,\" she says. \"Come back after the next sleep.\""
+   }
+  },
+  {
+   "id": "totem_ring",
+   "type": "totem_hearth_ring",
+   "offset": [-41.0, -22.0],
+   "use": "look",
+   "keeper": "Bone-Seer Kael",
+   "keeper_role": "drum-speaker",
+   "prompt": "Listen to {keeper} at the totems",
+   "facing": [0, 0, 1],
+   "spot": [0.0, 3.8],
+   "reach": 3.0,
+   "tales": [
+    "\"Each post is a mother of the clan. The red ones walked here from the ice, and the first of them carried the fire in a horn. It has not gone out since.\"",
+    "\"A hunter once followed the herds so far that he forgot the way home. So he became the wind on the ridge. When it blows from there, we put out a bowl.\"",
+    "\"The moon had a brother who ate and ate, and gave nothing back. You will have noticed there is only the moon.\"",
+    "\"When a child is named, we cut a notch. When an old one goes, we fill it with ochre. Run your thumb down this post. That is everybody.\""
+   ],
+   "lines": {
+    "greet": "{keeper} strikes the drum once and waits for it to finish."
+   }
+  },
+  {
+   "id": "pit_dwelling",
+   "type": "pit_dwelling",
+   "offset": [-6.0, 31.0],
+   "use": "look",
+   "name": "The Winter Pit-House",
+   "keeper": "Keri Moss-Healer",
+   "keeper_role": "healer",
+   "prompt": "Look in on {keeper}",
+   "facing": [0, 0, -1],
+   "spot": [0.0, -3.8],
+   "reach": 2.8,
+   "says": [
+    {
+     "when": {
+      "has": ["outcasts_home"]
+     },
+     "text": "{keeper} is grinding willow bark. \"The child's cough is going. Two nights by a real fire did more than I could.\""
+    },
+    {
+     "when": {
+      "days": {"racks_full": 1}
+     },
+     "text": "{keeper} is slow to answer. \"There was a cough out by the path, nights. I was going to go out to it. Now there is no cough.\""
+    },
+    {
+     "when": {
+      "has": ["fed_outcasts"]
+     },
+     "text": "{keeper} leans close. \"I saw what you did with the fish. I would not shout it at Nira's door. But I saw it.\""
+    }
+   ],
+   "lines": {
+    "greet": "{keeper} shifts to make room on the step. \"Sit. If nothing hurts, then sit and be glad of it. Bone knits, skin closes. It is the cold gets people.\""
+   }
+  },
+  {
+   "id": "long_hearth",
+   "stands_at": "tavern",
+   "use": "sleep",
+   "name": "The Long Hearth",
+   "keeper": "Mara Hearth-Keeper",
+   "keeper_role": "hearth-keeper",
+   "prompt": "Sit down with {keeper} at the long hearth",
+   "uses": ["eat"],
+   "spot": [0.9, 2.4],
+   "reach": 3.0,
+   "prompts": [
+    {
+     "when": {
+      "not": ["met:long_hearth"]
+     },
+     "text": "Ask {keeper} for a place by the fire"
+    }
+   ],
+   "says": [
+    {
+     "when": {
+      "not": ["ate"]
+     },
+     "text": "{keeper} looks you up and down and moves a log with her foot. \"A walker, and thin. There are guest furs along that side. Nobody pays for sleep here. Put something in the pot if you have it, and eat.\""
+    },
+    {
+     "when": {
+      "days": {"racks_full": 1},
+      "until": {"racks_full": 2}
+     },
+     "text": "{keeper} ladles deep. \"Fish in the pot, and I did not have to water it. The old ones slept through the night.\" She looks toward the path. \"Quiet out there, though.\""
+    },
+    {
+     "when": {
+      "days": {"fed_outcasts": 1},
+      "until": {"fed_outcasts": 2}
+     },
+     "text": "{keeper} ladles thin. \"It is mostly water. Nobody has said anything to you, have they? They will. Ketu's child ate, I heard. I am only telling you what I heard.\""
+    },
+    {
+     "when": {
+      "has": ["outcasts_home"]
+     },
+     "text": "{keeper} has set out one bowl more than she used to. She does not mention it."
+    }
+   ],
+   "eat": {
+    "give": {"smoked_meat": 1},
+    "text": "Put a bundle of smoked meat in the pot and eat",
+    "hint": "Hot broth, and it stays with you for hours.",
+    "short": "You have no smoked meat to put in. Ama trades it at the ring.",
+    "line": "You eat with the camp until the bowl is warm and empty."
+   },
+   "sleep": {
+    "text": "Lie down on the guest furs until first light",
+    "hint": "The night by the fire.",
+    "day": "The furs are for the night. They are aired by day.",
+    "dusk": "Sit by the fire until dusk",
+    "dusk_line": "You mend a strap and watch the shadows cross the camp. The light goes.",
+    "line": "You sleep among the others, warm on one side. The fire is still going when you wake.",
+    "save": "A night at the long hearth"
+   },
+   "lines": {
+    "greet": "{keeper} nods at the empty log. \"Sit. It costs nothing to sit.\""
+   }
+  },
+  {
+   "id": "racks_bare",
+   "type": "racks_bare",
+   "offset": [24.0, -20.0],
+   "use": "work",
+   "keeper": "Old Ukko",
+   "keeper_role": "rack-keeper",
+   "prompt": "Look over the drying racks with {keeper}",
+   "facing": [0, 0, 1],
+   "spot": [0.0, 2.6],
+   "reach": 3.2,
+   "when": {
+    "not": ["racks_full"]
+   },
+   "lines": {
+    "greet": "{keeper} runs a hand along a bare pole. \"In a good autumn you could not see me through the fish. Look now. You can see all of me.\"",
+    "none": "\"Bring something to hang,\" he says, \"and I will have something to do.\""
+   }
+  },
+  {
+   "id": "racks_hung",
+   "type": "racks_hung",
+   "offset": [24.0, -20.0],
+   "use": "work",
+   "keeper": "Old Ukko",
+   "keeper_role": "rack-keeper",
+   "prompt": "Look over the drying racks with {keeper}",
+   "facing": [0, 0, 1],
+   "spot": [0.0, 2.6],
+   "reach": 3.2,
+   "when": {
+    "has": ["racks_full"]
+   },
+   "lines": {
+    "greet": "{keeper} is somewhere behind the fish. \"That is what an autumn should look like,\" says his voice.",
+    "none": "\"The smoke does the rest,\" he says. \"Go on. Enjoy being useless a while.\""
+   }
+  },
+  {
+   "id": "fish_weir",
+   "stands_at": "fishing_jetty",
+   "use": "gather",
+   "name": "The Fish Weir",
+   "prompt": "Work the fish weir",
+   "spot": [1.4, 0.0],
+   "reach": 3.6,
+   "gather": {
+    "good": "river_fish",
+    "count": 1,
+    "minutes": 45,
+    "per_day": 4,
+    "text": "Work the weir: a basket of fish",
+    "hint": "Most of an hour, and cold hands.",
+    "line": "You stand to the thighs in snowmelt and turn the stakes. A basket fills.",
+    "none": "The baskets are empty. The fish come back with the morning."
+   },
+   "lines": {"greet": "The river leans on the stakes. Baskets sway where the wattle narrows, and something silver turns over in one of them."}
+  },
+  {
+   "id": "birch_stand",
+   "type": "birch_poles",
+   "offset": [27.0, 41.0],
+   "use": "gather",
+   "name": "The Birch Stand",
+   "prompt": "Cut poles at the birch stand",
+   "facing": [0, 0, -1],
+   "spot": [0.0, -2.6],
+   "reach": 3.4,
+   "gather": {
+    "good": "bone_poles",
+    "count": 1,
+    "minutes": 60,
+    "per_day": 4,
+    "text": "Cut and trim: a bundle of poles",
+    "hint": "An hour with a borrowed flint.",
+    "line": "Flint is slow and birch is stubborn. In the end you have a bundle you can shoulder.",
+    "none": "You have cut what the clan allows for a day. The stand has to last."
+   },
+   "lines": {"greet": "White trunks, trimmed and leaning. A flint blade is tied to the nearest one for whoever comes to work."}
+  },
+  {
+   "id": "outcast_fire",
+   "type": "ragged_tent",
+   "offset": [-43.0, 28.0],
+   "use": "look",
+   "name": "A Fire Beside the Path",
+   "keeper": "Ketu of the Crag",
+   "keeper_role": "outcast",
+   "prompt": "Go up to the outcasts' fire",
+   "facing": [0, 0, 1],
+   "spot": [0.6, 3.4],
+   "reach": 3.0,
+   "when": {
+    "until": {"racks_full": 1},
+    "not": ["outcasts_home", "outcasts_apart"]
+   },
+   "says": [
+    {
+     "when": {
+      "has": ["fed_outcasts"]
+     },
+     "text": "{keeper} gets up when he sees you. It takes him a moment. \"She slept,\" he says. \"All night. I sat and listened to it.\""
+    },
+    {
+     "when": {
+      "has": ["gathered:river_fish"]
+     },
+     "text": "{keeper} looks at your wet hands and then away. The child beside him does not look away. \"They put me out for a thing I did,\" he says. \"She did nothing.\""
+    }
+   ],
+   "lines": {"greet": "A man with a crag-hunter's scars holds his hands over almost no fire. A small girl watches you from the tent. \"We are not in your camp,\" he says. \"We are beside it. That is allowed.\""}
+  },
+  {
+   "id": "cold_fire",
+   "type": "cold_ring",
+   "offset": [-43.0, 28.0],
+   "use": "look",
+   "name": "A Dead Fire",
+   "prompt": "Look at the dead fire",
+   "facing": [0, 0, 1],
+   "spot": [0.0, 2.0],
+   "reach": 3.0,
+   "when": {
+    "days": {"racks_full": 1},
+    "not": ["outcasts_apart", "outcasts_home"]
+   },
+   "lines": {"greet": "The ash is cold through. Two sets of tracks go north round the edge of the camp, one of them very small. Nobody has kicked the poles down. They were laid down, to be found again."}
+  },
+  {
+   "id": "snow_shelter",
+   "type": "ragged_tent",
+   "offset": [-14.0, -66.0],
+   "use": "look",
+   "name": "A Tent in the Lee",
+   "keeper": "Ketu of the Crag",
+   "keeper_role": "outcast",
+   "prompt": "Go up to the small tent",
+   "facing": [0, 0, 1],
+   "spot": [0.6, 3.4],
+   "reach": 3.0,
+   "when": {
+    "has": ["taken:small_tracks"],
+    "not": ["done:small_tracks"]
+   },
+   "lines": {
+    "greet": "{keeper} is in front of the tent before you have stopped walking, and then sees it is you, and sees the hides. The girl coughs inside. \"You came a long way to be kind,\" he says."
+   }
+  },
+  {
+   "id": "ketu_tent",
+   "type": "mended_tent",
+   "offset": [-16.0, 39.0],
+   "use": "look",
+   "name": "The Mended Tent",
+   "keeper": "Ketu of the Crag",
+   "keeper_role": "flint-worker",
+   "prompt": "Sit down with {keeper}",
+   "facing": [0, 0, -1],
+   "spot": [0.6, -3.6],
+   "reach": 3.0,
+   "when": {
+    "has": ["outcasts_home"]
+   },
+   "lines": {
+    "greet": "{keeper} is striking flakes from a black core. The girl sorts them by size, very seriously. \"They have asked me to teach the knapping,\" he says. \"Me.\""
+   }
+  },
+  {
+   "id": "outcast_home",
+   "type": "mended_tent",
+   "offset": [-43.0, 28.0],
+   "use": "look",
+   "name": "The Tent by the Path",
+   "keeper": "Ketu of the Crag",
+   "keeper_role": "outcast",
+   "prompt": "Sit down with {keeper}",
+   "facing": [0, 0, 1],
+   "spot": [0.6, 3.6],
+   "reach": 3.0,
+   "when": {
+    "has": ["outcasts_apart"]
+   },
+   "lines": {
+    "greet": "{keeper} has turned the door of the tent so that it faces the camp. \"She likes to see the big fire,\" he says. \"I tell her it is the same fire.\""
+   }
+  }
+ ]
 }

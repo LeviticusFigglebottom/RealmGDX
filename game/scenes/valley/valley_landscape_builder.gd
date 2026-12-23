@@ -1154,13 +1154,16 @@ func _register_site_records() -> void:
 			_register_clearance_rect(pos.x, pos.y, half.x + 1.0, half.y + 1.0)
 		elif float(st["radius"]) > 0.0:
 			_register_clearance_circle(pos.x, pos.y, float(st["radius"]) + 0.5)
-		if SITE_DOORS.has(type):
-			var dw := pos + _SitePlanT.turn(rot, SITE_DOORS[type] as Vector2)
-			doors.append({"name": String(SITE_NAMES.get(id, id)), "district": String((SITE_RECORDS[type] as Array)[3]),
+		# B5: a building of the active theme's own carries its door, size and obstacles itself (ThemeTown).
+		var door_v: Variant = st.get("door", SITE_DOORS.get(type))
+		var rec_v: Variant = st.get("rec", SITE_RECORDS.get(type))
+		if door_v is Vector2:
+			var dw := pos + _SitePlanT.turn(rot, door_v as Vector2)
+			doors.append({"name": String(SITE_NAMES.get(id, id)), "district": String((rec_v as Array)[3]),
 				"pos": Vector3(dw.x, ground_y_at(dw.x, dw.y), dw.y)})
-		if not SITE_RECORDS.has(type):
+		if not (rec_v is Array):
 			continue
-		var rec: Array = SITE_RECORDS[type]
+		var rec: Array = rec_v
 		var bh := Vector2(float(rec[0]), float(rec[1]))
 		if (rot & 1) == 1:
 			bh = Vector2(bh.y, bh.x)
@@ -1186,6 +1189,11 @@ func _register_site_records() -> void:
 				if (rot & 1) == 1:
 					wh = Vector2(wh.y, wh.x)
 				nav_boxes.append({"pos": Vector3(wc.x, gy + 1.5, wc.y), "size": Vector3(wh.x * 2.0, 3.0, wh.y * 2.0)})
+		elif st.has("nav"):
+			for nb: Array in st["nav"]:
+				var nc := pos + _SitePlanT.turn(rot, Vector2(float(nb[0]), float(nb[1])))
+				var nh := Vector2(float(nb[2]), float(nb[3])) if (rot & 1) == 0 else Vector2(float(nb[3]), float(nb[2]))
+				nav_boxes.append({"pos": Vector3(nc.x, gy + 1.0, nc.y), "size": Vector3(nh.x * 2.0, 2.0, nh.y * 2.0)})
 		elif type != "standing_stones_or_fairy_ring":
 			nav_boxes.append({"pos": Vector3(pos.x, gy + float(rec[2]) * 0.5, pos.y), "size": Vector3(bh.x * 2.0, float(rec[2]), bh.y * 2.0)})
 		match type:

@@ -196,6 +196,19 @@ func _take(slot: int, idx: int, qty: float) -> bool:
 	return true
 
 
+## Gives or takes `qty` of the theme's good `good_id` (ThemeLife: what is gathered, asked for and given back).
+func give_good(slot: int, good_id: String, qty: float) -> bool:
+	slot_state(slot)
+	var idx := good_index(good_id)
+	return idx >= 0 and _add(slot, idx, qty)
+
+
+func take_good(slot: int, good_id: String, qty: float) -> bool:
+	slot_state(slot)
+	var idx := good_index(good_id)
+	return idx >= 0 and _take(slot, idx, qty)
+
+
 static func _set_fraction(fr: Dictionary, idx: int, f: float) -> void:
 	if f <= EPS or f >= 1.0 - EPS:   # a tolerance's worth either side of a whole unit is the whole unit
 		fr.erase(str(idx))
@@ -331,7 +344,7 @@ func save_chunk_tag() -> String:
 	return "PLYR"
 
 
-## Schema 2: {schema_version, fraction, trade_history, seeded} (+ `inventory` only while an old save's goods wait to
+## Schema 2: {schema_version, fraction, trade_history, seeded, life?} (+ `inventory` only while an old save's goods wait to
 ## move into the ledger). The whole units are in the ledger's own chunk (LDGR), saved there.
 func to_dict(slot: int) -> Dictionary:
 	var out := {"schema_version": SCHEMA_VERSION}
@@ -340,6 +353,8 @@ func to_dict(slot: int) -> Dictionary:
 		out["fraction"] = (st.get("fraction", {}) as Dictionary).duplicate(true)
 		out["trade_history"] = (st.get("trade_history", []) as Array).duplicate(true)
 		out["seeded"] = bool(st.get("seeded", false))
+		if st.get("life") is Dictionary and not (st["life"] as Dictionary).is_empty():
+			out["life"] = (st["life"] as Dictionary).duplicate(true)     # ThemeLife: flags, works, what was told
 		if st.has("pending"):
 			out["inventory"] = (st["pending"] as Dictionary).duplicate(true)
 	return out
@@ -359,6 +374,8 @@ func from_dict(slot: int, raw: Variant) -> Dictionary:
 		return {"ok": false, "error": "PLYR.theme_sites slot %d: inventory or history malformed" % slot}
 	var st := {"fraction": (d.get("fraction", {}) as Dictionary).duplicate(true),
 		"trade_history": (d.get("trade_history", []) as Array).duplicate(true), "seeded": bool(d.get("seeded", true))}
+	if d.get("life") is Dictionary:
+		st["life"] = (d["life"] as Dictionary).duplicate(true)
 	if d.has("inventory"):
 		st["pending"] = (d["inventory"] as Dictionary).duplicate(true)
 	slots[slot] = st

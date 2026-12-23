@@ -489,6 +489,15 @@ static func _sources_hash() -> String:
 	# what it was.
 	if DataPacks.content_key() != "":
 		ctx.update(("packs %s\n" % _Shipped.data_key()).to_utf8_buffer())
+		for sub: String in ["res://themes"]:            # a theme's buildings are raised by the scripts there too
+			var th: Array[String] = []
+			_collect(sub, ".gd", th)
+			if th.is_empty():
+				_collect(sub, ".gdc", th)
+			th.sort()
+			for f0: String in th:
+				if not f0.contains("/tests/") and not f0.contains("/tools/"):
+					ctx.update(FileAccess.get_file_as_bytes(f0))
 	for f: String in files:
 		if f.ends_with(".gdc"):
 			var raw := FileAccess.get_file_as_bytes(f)

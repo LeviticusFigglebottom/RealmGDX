@@ -1,0 +1,39 @@
+{
+ "format": "realm-theme-terms/1",
+ "schema_version": 1,
+ "theme": "prehistoric",
+ "doc": "Names and single nouns this theme shows in place of words the records keep (ThemeWording, game/themes/theme_wording.gd, says how they match). Names and nouns only: a whole sentence belongs in words/town.json, words/ui.json or the theme's own files.",
+ "names": [
+  {
+   "id": "village",
+   "from": ["Belorgard Village"],
+   "to": "Red Ochre Camp"
+  },
+  {
+   "id": "valley",
+   "from": ["Belorgard Valley"],
+   "to": "The Red Ochre Valley"
+  },
+  {
+   "id": "home",
+   "from": ["Belorgard"],
+   "to": "Red Ochre Camp"
+  },
+  {"id": "d_crag", "from": "Watchtower Crag & Sunken Barrow", "to": "The Lookout Crag"},
+  {"id": "d_wood", "from": "Deepwood Glade & Standing Stones", "to": "The Old Wood & Standing Stones"},
+  {"id": "d_north", "from": "Northern Pine Uplands & Quarry", "to": "The Northern Pines"},
+  {"id": "d_river", "from": "West River Bend & Watermill", "to": "The River Bend"},
+  {"id": "d_farm", "from": "East Terraced Farmlands", "to": "The Eastern Slopes"},
+  {"id": "crag", "from": "Watchtower Crag", "to": "The Lookout Crag"}
+ ],
+ "nouns": [
+  {"id": "town", "from": "town", "to": "camp"},
+  {"id": "village", "from": "village", "to": "camp"},
+  {
+   "id": "coppers",
+   "from": ["coppers", "copper", "crowns", "silver"],
+   "to": "goods"
+  },
+  {"id": "purse", "from": "purse", "to": "bundle"}
+ ]
+}

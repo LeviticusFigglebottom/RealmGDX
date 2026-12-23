@@ -193,6 +193,7 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 			"pad_mat": int(pad[1]), "vignette": true, "placement": pl, "half": Vector2.ZERO})
 	_boundaries()
 	sites.assign(sites.filter(func(st: Dictionary) -> bool: return not CLEARED_FOR_WALKING.has(String(st["id"]))))
+	ThemeTown.apply(self)      # B5: what stands here under a theme with a town of its own (nothing for the default theme)
 
 
 ## Life at the square's edges and along the four lanes out of town (round three: the hamlet reference is denser):

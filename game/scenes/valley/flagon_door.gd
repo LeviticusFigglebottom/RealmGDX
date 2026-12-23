@@ -145,7 +145,7 @@ static func minimal_entry(ls: Object) -> Dictionary:
 			continue
 		var pos: Vector2 = st["pos"]
 		var rot := int(st["rot"])
-		var local_door: Vector2 = _LandscapeT.SITE_DOORS.get(String(st["type"]), _LandscapeT.SITE_DOORS["tavern"])
+		var local_door: Vector2 = st.get("door", _LandscapeT.SITE_DOORS.get(String(st["type"]), _LandscapeT.SITE_DOORS["tavern"]))
 		var od := _SitePlanT.turn(rot, Vector2(0.0, 1.0))
 		var dw := pos + _SitePlanT.turn(rot, local_door)
 		var ow := dw + od * OUT_STEP_M
@@ -231,7 +231,7 @@ static func prompt_for(valley: Node, player_pos: Vector3) -> String:
 		if valley.get("world") == null:
 			return ""
 		door = of(valley)
-	return "[@interact] Enter the Sunken Flagon" if door.on_step(player_pos) else ""
+	return "[@interact] Enter the Sunken Flagon" if door.on_step(player_pos) and ThemeTown.offers("door:flagon") else ""
 
 
 # ------------------------------------------------------------------ in through the door
@@ -239,6 +239,8 @@ static func prompt_for(valley: Node, player_pos: Vector3) -> String:
 ## Walking through the open doorway goes in too (the world's hall has no leaf to open): the valley's taproom is the
 ## residents' (and the view through the door); the player's Flagon is the inn scene.
 func _physics_process(_dt: float) -> void:
+	if not ThemeTown.offers("door:flagon"):
+		return                           # B5: the active theme has no such house to walk into
 	if _entering or host == null or bool(host.get("_in_dungeon")) or launcher_of(host) == null:
 		return
 	var actor: Variant = host.get("player_actor")
@@ -329,6 +331,8 @@ func after_world_ready() -> Dictionary:
 ## prod-first-look: the Flagon's lamp, on an iron bracket over the door and high enough to be seen across the market's
 ## awnings: the light a traveller on the lane walks toward at dusk.
 func _hang_lamp() -> void:
+	if not ThemeTown.offers("door:flagon"):
+		return
 	var e := entry()
 	if e.is_empty() or (_lamp != null and is_instance_valid(_lamp)):
 		return

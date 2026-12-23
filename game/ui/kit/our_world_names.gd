@@ -56,5 +56,5 @@ func _get_message(src: StringName, _context: StringName) -> StringName:
 	var town: Variant = TownNameT.held_recorded
 	if town is String and String(town) != "" and s.contains(String(town)):
 		s = s.replace(String(town), ValleyMap.HOME_NAME)
-	return StringName(PlayerWordsT.our_names(s))
+	return StringName(ThemeWording.over(PlayerWordsT.our_names(s)))
 

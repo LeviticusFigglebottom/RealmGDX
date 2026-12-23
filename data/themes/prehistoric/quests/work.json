@@ -1,0 +1,440 @@
+{
+ "format": "realm-theme-work/1",
+ "schema_version": 1,
+ "theme": "prehistoric",
+ "doc": "What the player's days in this theme's camp are made of (ThemeLife, game/world/theme_sites/theme_life.gd, says what every key means). The first work ends in a choice: the clan's racks or the outcasts' child. What was chosen changes what stands by the next morning, who asks for what, what Ama trades, and what people say.",
+ "arrival": {
+  "title": "The Smoke of a Camp",
+  "nobody": "a walker",
+  "act": "Go in to the fire",
+  "body": "You are {name}, and you have walked alone since the thaw. Now there is smoke, and dogs, and hides stretched over ribs taller than two men: the camp of the Red Ochre clan. You carry hides, flint and a little smoked meat. Nobody here will want to know what you own. They will want to know what you can do.",
+  "hint": "The long hearth is across the great fire. Ask Mara for a place."
+ },
+ "goals": [
+  {
+   "id": "find_mara",
+   "when": {
+    "not": ["met:long_hearth"]
+   },
+   "text": "Cross the camp to the long hearth and ask Mara for a place by the fire."
+  },
+  {
+   "id": "first_night",
+   "when": {
+    "not": ["slept", "taken:bare_racks"]
+   },
+   "text": "Eat with the camp at the long hearth, then lie down on the guest furs."
+  },
+  {
+   "id": "find_nira",
+   "when": {
+    "not": ["met:bone_lodge"]
+   },
+   "text": "Nira sits before the bone lodge, west of the great fire. Ask what the clan needs."
+  },
+  {
+   "id": "take_first",
+   "when": {
+    "not": ["taken:bare_racks"]
+   },
+   "text": "The drying racks are bare. Tell Nira you will see to it."
+  },
+  {
+   "id": "trade",
+   "when": {
+    "has": ["done:bare_racks"],
+    "not": ["traded"]
+   },
+   "text": "Ama trades in the ring of posts, south-west of the fire. See what your goods are worth."
+  },
+  {
+   "id": "next_morning",
+   "when": {
+    "until": {"done:bare_racks": 1}
+   },
+   "text": "Sleep by the long hearth, and see what the morning makes of what you did."
+  },
+  {
+   "id": "ukko",
+   "when": {
+    "has": ["racks_full"],
+    "not": ["taken:small_tracks"]
+   },
+   "text": "Old Ukko is waiting for you at the drying racks. He has seen tracks."
+  },
+  {
+   "id": "nira_again",
+   "when": {
+    "has": ["fed_outcasts"],
+    "not": ["taken:raise_roof"]
+   },
+   "text": "Nira wants you at the bone lodge. She has slept on it."
+  },
+  {"id": "free", "text": "The day is yours: ask Nira or Ukko for work, trade at the ring, or hear Kael at the totems."}
+ ],
+ "works": [
+  {
+   "id": "bare_racks",
+   "giver": "bone_lodge",
+   "title": "The Bare Racks",
+   "days": 3,
+   "ask": "\"Look at the racks when you pass. A clan this size, and you can count what hangs there on one hand. The weir is south-west, on the river. Three baskets of fish would see the old ones through.\"",
+   "accept": "I will fill three baskets",
+   "taken": "{keeper} presses an ochre mark on your wrist. \"Now the clan knows you carry it.\"",
+   "need": {"good": "river_fish", "count": 3},
+   "objective": "Work the weir by the river, south-west of the camp: {have} of {count} baskets of fish.",
+   "ready": "Three baskets: hang them on the drying racks. On the way, a child is watching from the fire beside the path.",
+   "ends": [
+    {
+     "id": "hang",
+     "at": "racks_bare",
+     "text": "Hang all three baskets for the clan",
+     "hint": "The old ones eat this winter.",
+     "short": "Three baskets are needed.",
+     "take": {"river_fish": 3},
+     "give": {"mammoth_hide": 1, "smoked_meat": 2},
+     "flags": ["racks_full"],
+     "line": "{keeper} hangs the fish in rows and does not speak until they are done. \"There,\" he says. Out by the path, somebody lets a fire burn low.",
+     "outcome": "You hung three baskets on the clan's racks."
+    },
+    {
+     "id": "feed",
+     "at": "outcast_fire",
+     "text": "Set the baskets down in front of the child",
+     "hint": "The clan's racks stay bare.",
+     "short": "You have not three baskets to give.",
+     "take": {"river_fish": 3},
+     "give": {"obsidian": 2},
+     "flags": ["fed_outcasts"],
+     "line": "The girl has eaten half a fish before the basket is on the ground. Ketu folds two black blades into your hand and closes your fingers over them.",
+     "outcome": "You gave three baskets to Ketu's child, and the clan's racks stayed bare."
+    }
+   ]
+  },
+  {
+   "id": "small_tracks",
+   "giver": "racks_hung",
+   "when": {
+    "days": {"racks_full": 1}
+   },
+   "title": "Small Tracks",
+   "days": 3,
+   "ask": "\"Ketu's fire is dead,\" he says. \"They went in the night, north, past the last tents. I am old, and I did not see anything. If somebody were to go after them, he should take two hides. It is cold, in the lee of nothing.\"",
+   "accept": "I will go after them",
+   "taken": "{keeper} goes back to his fish. \"North,\" he says to a trout.",
+   "need": {"good": "mammoth_hide", "count": 2},
+   "objective": "Bring two cured hides ({have} of {count}); Ama trades them. Then follow the tracks north.",
+   "ready": "Follow the small tracks north, past the last tents, with the two hides.",
+   "ends": [
+    {
+     "id": "bring_home",
+     "at": "snow_shelter",
+     "text": "Wrap them in the hides and bring them home",
+     "hint": "You will have to say so to Nira's face.",
+     "short": "You came without hides.",
+     "take": {"mammoth_hide": 2},
+     "flags": ["outcasts_home"],
+     "line": "The girl walks the whole way holding the edge of your sleeve. Nira is standing by the fire when you come in. Nobody says anything. Then Mara moves over.",
+     "outcome": "You brought Ketu and the girl into the camp."
+    },
+    {
+     "id": "leave_them",
+     "at": "snow_shelter",
+     "text": "Leave the hides, and leave them their road",
+     "hint": "He did not ask to be fetched.",
+     "short": "You came without hides.",
+     "take": {"mammoth_hide": 2},
+     "give": {"obsidian": 2},
+     "flags": ["left_them"],
+     "line": "Ketu puts two black blades on the hide between you. \"So that it was a trade,\" he says. By the time you look back the tent is down.",
+     "outcome": "You gave Ketu two hides and let them go north."
+    }
+   ]
+  },
+  {
+   "id": "raise_roof",
+   "giver": "bone_lodge",
+   "when": {
+    "days": {"fed_outcasts": 1}
+   },
+   "title": "A Roof for Three",
+   "days": 3,
+   "ask": "\"I put that man out,\" she says. \"I would again. But I will not have it said that a child froze within sight of my fire. You began this. Cut three bundles of poles at the birch stand, south-east, and raise them a roof. Where you raise it, I leave to you.\"",
+   "accept": "I will raise it",
+   "taken": "{keeper} hands you her own flint. \"That comes back,\" she says.",
+   "need": {"good": "bone_poles", "count": 3},
+   "objective": "Cut poles at the birch stand, south-east of the camp: {have} of {count} bundles.",
+   "ready": "Raise the tent: beside Keri's pit-house, among the clan, or out by the path where Ketu has his fire.",
+   "ends": [
+    {
+     "id": "raise_in",
+     "at": "pit_dwelling",
+     "text": "Raise it here, beside Keri, among the clan",
+     "hint": "Nira will see it from her door.",
+     "short": "You need three bundles of poles.",
+     "take": {"bone_poles": 3},
+     "give": {"mammoth_hide": 1},
+     "flags": ["outcasts_home"],
+     "line": "Keri holds the poles while you lash them. Before the hides are on, three others are holding poles too.",
+     "outcome": "You raised Ketu's tent in the camp."
+    },
+    {
+     "id": "raise_out",
+     "at": "outcast_fire",
+     "text": "Raise it here, by the path, where he chose",
+     "hint": "Nobody has to change their mind today.",
+     "short": "You need three bundles of poles.",
+     "take": {"bone_poles": 3},
+     "give": {"obsidian": 1},
+     "flags": ["outcasts_apart"],
+     "line": "It is a good tent. Ketu walks round it twice. \"Close enough to smell your dinner,\" he says, and something in his face gives a little.",
+     "outcome": "You raised Ketu's tent by the path."
+    }
+   ]
+  },
+  {
+   "id": "days_catch",
+   "giver": "bone_lodge",
+   "repeat": true,
+   "when": {
+    "days": {"done:bare_racks": 1}
+   },
+   "title": "The Day's Catch",
+   "days": 1,
+   "ask": "\"Two baskets for today's pot,\" she says. \"Only that.\"",
+   "accept": "Two baskets, today",
+   "taken": "{keeper} is already talking to somebody else.",
+   "need": {"good": "river_fish", "count": 2},
+   "objective": "Two baskets from the weir for the pot: {have} of {count}.",
+   "ready": "Take the two baskets to Mara at the long hearth.",
+   "ends": [
+    {
+     "id": "catch_in",
+     "at": "long_hearth",
+     "text": "Give Mara the two baskets for the pot",
+     "hint": "She will find you something for it.",
+     "short": "Two baskets are needed.",
+     "take": {"river_fish": 2},
+     "give": {"smoked_meat": 1, "peat_charcoal": 1},
+     "line": "Mara guts them without looking. \"That is today seen to,\" she says.",
+     "outcome": "You brought the day's catch."
+    }
+   ]
+  },
+  {
+   "id": "rack_poles",
+   "giver": "racks_hung",
+   "repeat": true,
+   "when": {
+    "days": {"done:bare_racks": 1},
+    "has": ["done:small_tracks"]
+   },
+   "title": "Poles for the Racks",
+   "days": 2,
+   "ask": "\"That end one is held up by the fish,\" he says. \"Two bundles of birch, if you are going that way.\"",
+   "accept": "Two bundles of birch",
+   "taken": "\"No hurry,\" he says. \"The fish are patient.\"",
+   "need": {"good": "bone_poles", "count": 2},
+   "objective": "Two bundles from the birch stand for Ukko's racks: {have} of {count}.",
+   "ready": "Take the poles to Ukko at the drying racks.",
+   "ends": [
+    {
+     "id": "poles_in",
+     "at": "racks_hung",
+     "text": "Lash the new poles in with Ukko",
+     "hint": "",
+     "short": "Two bundles are needed.",
+     "take": {"bone_poles": 2},
+     "give": {"smoked_meat": 2},
+     "line": "Ukko leans on the new pole with his whole weight, which is not much. \"Good,\" he says.",
+     "outcome": "You mended the drying racks."
+    }
+   ]
+  }
+ ],
+ "mentions": [
+  {
+   "id": "home",
+   "when": {
+    "has": ["outcasts_home"]
+   },
+   "text": "There are two more bowls at the long hearth since you came. People were loud about it for a day. Then the girl laughed at something, and that was that.",
+   "bark": "The little one laughed today."
+  },
+  {
+   "id": "left",
+   "when": {
+    "days": {"left_them": 1}
+   },
+   "text": "You found Ketu, they say, and let him walk. I keep looking north. I do not know what for.",
+   "bark": "Nobody north this morning."
+  },
+  {
+   "id": "apart",
+   "when": {
+    "days": {"outcasts_apart": 1}
+   },
+   "text": "I went by the tent on the path. He had the door turned to us. I had not thought he would.",
+   "bark": "There's smoke by the path. Good smoke."
+  },
+  {
+   "id": "hung_cost",
+   "when": {
+    "days": {"racks_full": 1},
+    "not": ["done:small_tracks"]
+   },
+   "text": "Every pole has fish on it, and they say that was you. My mother ate twice. But Ketu's fire is cold this morning. Did you see how small those tracks are?",
+   "bark": "Fish on every pole!"
+  },
+  {
+   "id": "fed_cost",
+   "when": {
+    "days": {"fed_outcasts": 1},
+    "not": ["done:raise_roof"]
+   },
+   "text": "It was three baskets, was it? To him? We had broth last night you could see the stones through. I am not saying you were wrong. I am saying I was hungry.",
+   "bark": "Thin broth again."
+  },
+  {
+   "id": "hung_now",
+   "when": {
+    "has": ["racks_full"]
+   },
+   "text": "You filled the racks. I saw Ukko smile. He will say it was the smoke in his eyes.",
+   "bark": "The racks are full. Look at them!"
+  },
+  {
+   "id": "fed_now",
+   "when": {
+    "has": ["fed_outcasts"]
+   },
+   "text": "I saw you out by the path with the baskets. All of them. Does Nira know?",
+   "bark": "Bare racks. You'd think I'd be used to it."
+  }
+ ],
+ "talk": [
+  {
+   "id": "who_mara",
+   "who": ["marta_quillfeather"],
+   "ask": "Who keeps this fire?",
+   "says": ["I do. My mother did. If it goes out, that is the end of us, she said. It went out twice when I was small. She lit it again and told nobody. So.", "Everybody. I only shout at them about it."]
+  },
+  {
+   "id": "who_toro",
+   "who": ["orin_forge"],
+   "ask": "How do you strike a blade?",
+   "says": ["You find the line in the stone where it already wants to break. Then you agree with it. Hard.", "Flint is honest. Obsidian is a liar, and very beautiful. Mind your fingers with both."]
+  },
+  {
+   "id": "who_ama",
+   "who": ["dain_copper", "maelis_coin", "harl_tenpenny"],
+   "ask": "What is worth carrying to the ring?",
+   "says": ["It turns with the season. Hides when the wind bites, fish when the racks are bare. Ask Ama today, and ask her again tomorrow.", "Never trade hungry. That is all I know, and I learned it slowly."]
+  },
+  {
+   "id": "who_sana",
+   "who": ["vela_loom"],
+   "ask": "What are you sewing?",
+   "says": ["A hide for somebody not born yet. It will be too big. They all start too big.", "Bone needle, sinew thread, and patience. I am out of patience."]
+  },
+  {
+   "id": "who_tova",
+   "who": ["tessa_road"],
+   "ask": "Where does the trail go?",
+   "says": ["Over the log bridge, and then to whoever is still there. Two clans at the ford. One fewer in the hills than last year.", "I run it so others need not. My feet have opinions about that."]
+  },
+  {
+   "id": "who_torak",
+   "who": ["ser_aldric"],
+   "ask": "Are you the one who decides here?",
+   "says": ["I decide when to move camp and when to fight. Nira decides everything that matters.", "I carry the big spear. It is mostly for leaning on."]
+  },
+  {
+   "id": "who_esa",
+   "who": ["odile_vane"],
+   "ask": "What are the posts for?",
+   "says": ["So the dead have somewhere to stand. Go and hear Kael. He has a tale for each day and will not be hurried.", "I beat the drum when somebody is born. It has been a good year for my arms."]
+  },
+  {
+   "id": "who_watch",
+   "who": ["torwald_reed", "garren_pike", "lyra_fenwick"],
+   "ask": "What do you watch for?",
+   "says": ["Wolves. Fire. Each other falling asleep.", "There are wolves in the old wood, south-east. They leave us be if we leave them the edges."]
+  },
+  {
+   "id": "who_ruk",
+   "who": ["rowan_ash"],
+   "ask": "What is on your tally stick?",
+   "says": ["Mouths. One notch each. I lie about it to Nira when the number is bad. She knows. We manage.", "The speaking stone says it for those who were not there. The stick is for me."]
+  },
+  {
+   "id": "ketu_why",
+   "who": [
+    "marta_quillfeather",
+    "orin_forge",
+    "maelis_coin",
+    "vela_loom",
+    "dain_copper",
+    "tessa_road",
+    "harl_tenpenny",
+    "odile_vane",
+    "ser_aldric",
+    "torwald_reed",
+    "garren_pike",
+    "lyra_fenwick",
+    "rowan_ash"
+   ],
+   "when": {
+    "has": ["met:outcast_fire"]
+   },
+   "ask": "Why was Ketu put out?",
+   "says": ["He took meat from the winter store. For the girl's mother. She died anyway. Nobody likes to say that part.", "Nira said the word, but we all stood there."]
+  },
+  {
+   "id": "need_work",
+   "who": [
+    "marta_quillfeather",
+    "orin_forge",
+    "maelis_coin",
+    "vela_loom",
+    "dain_copper",
+    "tessa_road",
+    "harl_tenpenny",
+    "odile_vane",
+    "ser_aldric",
+    "torwald_reed",
+    "garren_pike",
+    "lyra_fenwick",
+    "rowan_ash"
+   ],
+   "when": {
+    "not": ["taken:bare_racks"]
+   },
+   "ask": "What needs doing here?",
+   "says": ["Look at the drying racks and ask me again. Better, ask Nira, at the bone lodge.", "Nira. Bone lodge. She will have something. She always does."]
+  },
+  {
+   "id": "how_winter",
+   "who": [
+    "marta_quillfeather",
+    "orin_forge",
+    "maelis_coin",
+    "vela_loom",
+    "dain_copper",
+    "tessa_road",
+    "harl_tenpenny",
+    "odile_vane",
+    "ser_aldric",
+    "torwald_reed",
+    "garren_pike",
+    "lyra_fenwick",
+    "rowan_ash"
+   ],
+   "when": {
+    "has": ["done:bare_racks"]
+   },
+   "ask": "How will the winter be?",
+   "says": ["Long. They are all long. You stop counting and then one morning there is mud.", "Better than the one with no birds. Do not ask about that one."]
+  }
+ ]
+}

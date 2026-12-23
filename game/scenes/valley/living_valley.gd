@@ -557,6 +557,7 @@ func _ready() -> void:
 	SaveGame.forget_read()                # a new journey: the save the title read last is not wanted (hundreds of MB)
 
 	_town_name = _TownName.swap(_town_name, session.recorded_name(session.valley_map.hub_settlement_id()))
+	ThemeWording.bind_places(session)      # B5: the active theme's own names for the settlements (none by default)
 	_rt_mark(&"session_boot_and_load")  # P1 perf: _ready phases
 	weather_sim = session.weather_sim
 	_load_mark("input_prefs_session_boot")
@@ -635,6 +636,7 @@ func _ready() -> void:
 	_bind_activity_stations()
 	_bind_road_encounters()
 	_bind_wilderness_sites()
+	ThemeKeyGate.mount(self)   # B5: the keys a theme's town answers (nothing for the default theme)
 	ThemeSites.of(self)   # B5: the active theme's own places (none for a theme that ships no structures/world_sites.json)
 	_rt_mark(&"binds")  # P1 perf: _ready phases
 	_mount_ai_stack()
@@ -1860,7 +1862,8 @@ func _process(dt: float) -> void:
 
 	_tick_live_combat(dt)
 	ValleyWarBand.of(self).frame(dt)  # P5 war band: the band's bodies, orders and fights (game/combat/warband)
-	ValleySiege.of(self).frame(dt)  # a Chronicle siege of the walked town: camp, shortage, the four answers
+	if ThemeTown.runs("siege"):
+		ValleySiege.of(self).frame(dt)  # a Chronicle siege of the walked town: camp, shortage, the four answers
 	if not _in_dungeon:
 		ValleyLife.of(self).tick(self, dt)  # B2 cloud X: the life systems' own frame (skills, factions, companions, property, law)
 	if ai_director != null and is_instance_valid(ai_director):
@@ -3120,6 +3123,8 @@ func interact_candidates() -> Array:
 				out.append({"id": "deeds:stall_shut:%d" % shut, "kind": "deeds_stall_shut", "ref": shut,
 					"pos": dp.stall_front_at(shut, pos.y), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true,
 					"bias_deg": -InteractPick.PRIORITY_DEG})     # it only says "closed": anything that answers goes first
+	if ThemeTown.on():                               # B5: a theme with a town of its own names what is offered in it
+		out = out.filter(func(c: Dictionary) -> bool: return ThemeTown.offers(String(c["id"])))
 	return out
 
 
@@ -3399,7 +3404,7 @@ func legacy_use(pos: Vector3) -> Dictionary:
 	var best_d := ValleyHUD.PROXIMITY_PROMPT_RADIUS_M
 	for row: Dictionary in LEGACY_USES:
 		var k := String(row["anchor"])
-		if not ad.has(k):
+		if not ad.has(k) or not ThemeTown.offers("act:" + String(row["act"])):
 			continue
 		var wp: Vector3 = ValleyHUD._anchor_point(world, ad, k)
 		if k == "tavern_door":
@@ -3666,8 +3671,9 @@ func _mount_ai_stack(force_visuals: bool = false) -> void:
 		"caption_strip": caption_strip,
 		"ai_clock": String(session_config.get("ai_clock", "follow")),
 		"ai_residents": bool(session_config.get("ai_residents", true)),
-		"ai_traffic": bool(session_config.get("ai_traffic", true)),
+		"ai_traffic": bool(session_config.get("ai_traffic", true)) and ThemeTown.runs("traffic"),
 		"ai_wildlife": bool(session_config.get("ai_wildlife", true)),
+		"ai_yard": bool(session_config.get("ai_wildlife", true)) and ThemeTown.runs("yard_animals"),
 		"ai_bark_labels": bool(session_config.get("ai_bark_labels", true)),
 		"bandits_cleared": bool(st.get("bandits_cleared", false)),
 	})
@@ -3675,7 +3681,10 @@ func _mount_ai_stack(force_visuals: bool = false) -> void:
 	if ai_director.residents != null and session != null and session.deeds != null:
 		var dl: ValleyDeeds = session.deeds
 		var sl := local_slot
-		ai_director.residents.town_line_fn = func(key: String, max_chars: int) -> String: return dl.town_bark(sl, key, max_chars)
+		var bs: ValleySession = session
+		ai_director.residents.town_line_fn = func(key: String, max_chars: int) -> String:
+			var own := ThemeLife.bark(bs, sl, key, max_chars)      # B5: the theme's people on what the player did for them
+			return own if own != "" or not ThemeTown.runs("town_talk") else dl.town_bark(sl, key, max_chars)
 	# Cloud X voice: the residents and road people speak through the session's LineMemory (no line twice in a day),
 	# by the weather.
 	if ai_director.gate != null and session != null:

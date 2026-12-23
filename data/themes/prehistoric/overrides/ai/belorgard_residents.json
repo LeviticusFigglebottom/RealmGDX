@@ -1,0 +1,233 @@
+{
+ "residents": [
+  {"name": "Mastersmith Orin Hartley", "speaker": "Toro"},
+  {"name": "Marta Quillfeather", "speaker": "Mara"},
+  {"name": "Factor Maelis Pryor", "speaker": "Ila Amber-Hand"},
+  {"name": "Mistress Vela Ashcombe", "speaker": "Sana Hide-Sewer"},
+  {"name": "Broker Dain Holloway", "speaker": "Dakun"},
+  {
+   "name": "Caravaner Tessa Merrow",
+   "speaker": "Tova Long-Runner",
+   "overrides": [
+    {"from": "05:30", "to": "11:00", "zone": "market", "activity": "browsing"},
+    {"from": "11:00", "to": "18:00", "zone": "jetty", "activity": "fishing"},
+    {"from": "18:00", "to": "21:30", "zone": "inn_tables", "activity": "seated_drinking"},
+    {"from": "21:30", "to": "05:30", "zone": "homes", "activity": "asleep"}
+   ]
+  },
+  {
+   "name": "Old Wendel Marsh",
+   "speaker": "Old Ukko",
+   "overrides": [
+    {"from": "05:30", "to": "19:00", "zone": "granary", "activity": "tending_place"},
+    {"from": "19:00", "to": "21:30", "zone": "inn_tables", "activity": "seated_drinking"},
+    {"from": "21:30", "to": "05:30", "zone": "homes", "activity": "asleep"}
+   ]
+  },
+  {"name": "Harl Tenpenny", "speaker": "Harn Two-Beads"},
+  {
+   "name": "Sister Odile Vane",
+   "speaker": "Esa Drum-Speaker",
+   "overrides": [
+    {"from": "05:30", "to": "12:00", "zone": "shrine", "activity": "tending_shrine"},
+    {"from": "12:00", "to": "14:00", "zone": "well", "activity": "bench_sitting"},
+    {"from": "14:00", "to": "18:00", "zone": "shrine", "activity": "tending_shrine"},
+    {"from": "18:00", "to": "21:30", "zone": "inn_tables", "activity": "seated_drinking"},
+    {"from": "21:30", "to": "05:30", "zone": "homes", "activity": "asleep"}
+   ]
+  },
+  {
+   "name": "Ser Aldric of Belorgard",
+   "speaker": "Chief Torak",
+   "overrides": [
+    {"from": "05:30", "to": "09:00", "zone": "crossroads", "activity": "standing_by"},
+    {"from": "09:00", "to": "12:00", "zone": "yard", "activity": "drilling"},
+    {"from": "12:00", "to": "18:00", "zone": "crossroads", "activity": "standing_by"},
+    {"from": "18:00", "to": "21:30", "zone": "inn_tables", "activity": "seated_drinking"},
+    {"from": "21:30", "to": "05:30", "zone": "homes", "activity": "asleep"}
+   ]
+  },
+  {
+   "name": "Captain Torwald Reed",
+   "speaker": "Bodo First-Spear",
+   "overrides": [
+    {"from": "05:30", "to": "12:00", "zone": "yard", "activity": "drilling"},
+    {"from": "12:00", "to": "18:00", "zone": "patrol", "activity": "watch_patrol"},
+    {"from": "18:00", "to": "21:30", "zone": "inn_tables", "activity": "seated_drinking"},
+    {"from": "21:30", "to": "05:30", "zone": "homes", "activity": "asleep"}
+   ]
+  },
+  {"name": "Sergeant Garren Pike", "speaker": "Garo"},
+  {"name": "Warden Lyra Fenwick", "speaker": "Ayla Fen-Walker"},
+  {
+   "name": "Night watch (generated)",
+   "name_pool": ["Ruk", "Esko", "Tarn", "Bodil", "Hon", "Dakar"]
+  },
+  {
+   "name": "Clerk Rowan Ash",
+   "speaker": "Ruk Tally-Stick",
+   "overrides": [
+    {"from": "05:30", "to": "11:00", "zone": "granary", "activity": "tallying"},
+    {"from": "11:00", "to": "15:00", "zone": "market", "activity": "browsing"},
+    {"from": "15:00", "to": "18:00", "zone": "crossroads", "activity": "standing_by"},
+    {"from": "18:00", "to": "21:30", "zone": "inn_tables", "activity": "seated_drinking"},
+    {"from": "21:30", "to": "05:30", "zone": "homes", "activity": "asleep"}
+   ]
+  },
+  {
+   "name": "Matron Edyth Barrow",
+   "speaker": "Keri",
+   "overrides": [
+    {"from": "05:30", "to": "21:30", "zone": "pit", "activity": "tending_place"},
+    {"from": "21:30", "to": "05:30", "zone": "homes", "activity": "asleep"}
+   ]
+  },
+  {
+   "name": "Baker (generated)",
+   "name_pool": ["Nira's Lu", "Kera", "Saya", "Iluna"],
+   "overrides": [
+    {"from": "05:30", "to": "11:00", "zone": "inn_bar", "activity": "innkeeper_tending"},
+    {"from": "11:00", "to": "15:00", "zone": "well", "activity": "bench_sitting"},
+    {"from": "15:00", "to": "18:00", "zone": "market", "activity": "browsing"},
+    {"from": "18:00", "to": "21:30", "zone": "inn_tables", "activity": "seated_drinking"},
+    {"from": "21:30", "to": "05:30", "zone": "homes", "activity": "asleep"}
+   ]
+  },
+  {
+   "name": "Children (generated, 2-4)",
+   "name_pool": ["Pip", "Lu", "Onni", "Wren", "Tik", "Asa", "Moss", "Nib"]
+  },
+  {
+   "key": "ama_rivers",
+   "name": "Ama Two-Rivers",
+   "speaker": "Ama Two-Rivers",
+   "role": "merchant",
+   "pious": 0,
+   "pious_source": "theme",
+   "source": "theme",
+   "shift_parity": 0,
+   "spec_samples": {},
+   "overrides": [
+    {"from": "05:30", "to": "21:30", "zone": "ring", "activity": "tending_place"},
+    {"from": "21:30", "to": "05:30", "zone": "homes", "activity": "asleep"}
+   ],
+   "home": "cottage_s",
+   "look": {"role": "merchant", "sex": "f", "age_band": "adult", "wealth": "common"}
+  },
+  {
+   "key": "nira_hunt",
+   "name": "Hunt-Mother Nira",
+   "speaker": "Hunt-Mother Nira",
+   "role": "noble",
+   "pious": 0,
+   "pious_source": "theme",
+   "source": "theme",
+   "shift_parity": 0,
+   "spec_samples": {},
+   "overrides": [
+    {"from": "05:30", "to": "21:30", "zone": "lodge", "activity": "tending_place"},
+    {"from": "21:30", "to": "05:30", "zone": "homes", "activity": "asleep"}
+   ],
+   "home": "cottage_ne",
+   "look": {"role": "healer", "sex": "f", "age_band": "elder", "wealth": "common"}
+  },
+  {
+   "key": "kael_seer",
+   "name": "Bone-Seer Kael",
+   "speaker": "Bone-Seer Kael",
+   "role": "priest",
+   "pious": 0,
+   "pious_source": "theme",
+   "source": "theme",
+   "shift_parity": 0,
+   "spec_samples": {},
+   "overrides": [
+    {"from": "05:30", "to": "21:30", "zone": "shrine", "activity": "drumming"},
+    {"from": "21:30", "to": "05:30", "zone": "homes", "activity": "asleep"}
+   ],
+   "home": "cottage_nw",
+   "look": {"role": "priest", "sex": "m", "age_band": "elder", "wealth": "common"}
+  },
+  {
+   "key": "ketu_out",
+   "name": "Ketu of the Crag",
+   "speaker": "Ketu",
+   "role": "guard",
+   "pious": 0,
+   "pious_source": "theme",
+   "source": "theme",
+   "shift_parity": 0,
+   "spec_samples": {},
+   "overrides": [
+    {"from": "00:00", "to": "23:59", "zone": "outcast", "activity": "tending_place"}
+   ],
+   "home": "cottage_s",
+   "look": {"role": "farmer", "sex": "m", "age_band": "adult", "wealth": "common"},
+   "when": {
+    "until": {"racks_full": 1},
+    "not": ["outcasts_home"]
+   }
+  },
+  {
+   "key": "ketu_in",
+   "name": "Ketu, flint-worker",
+   "speaker": "Ketu",
+   "role": "guard",
+   "pious": 0,
+   "pious_source": "theme",
+   "source": "theme",
+   "shift_parity": 0,
+   "spec_samples": {},
+   "overrides": [
+    {"from": "05:30", "to": "21:30", "zone": "mended", "activity": "tending_place"},
+    {"from": "21:30", "to": "05:30", "zone": "homes", "activity": "asleep"}
+   ],
+   "home": "cottage_s",
+   "look": {"role": "farmer", "sex": "m", "age_band": "adult", "wealth": "common"},
+   "when": {
+    "has": ["outcasts_home"]
+   }
+  },
+  {
+   "key": "ketu_north",
+   "name": "Ketu in the lee",
+   "speaker": "Ketu",
+   "role": "guard",
+   "pious": 0,
+   "pious_source": "theme",
+   "source": "theme",
+   "shift_parity": 0,
+   "spec_samples": {},
+   "overrides": [
+    {"from": "00:00", "to": "23:59", "zone": "lee", "activity": "tending_place"}
+   ],
+   "home": "cottage_s",
+   "look": {"role": "farmer", "sex": "m", "age_band": "adult", "wealth": "common"},
+   "when": {
+    "has": ["taken:small_tracks"],
+    "not": ["done:small_tracks"]
+   }
+  },
+  {
+   "key": "ketu_girl",
+   "name": "The small girl",
+   "speaker": "The small girl",
+   "role": "child",
+   "pious": 0,
+   "pious_source": "theme",
+   "source": "theme",
+   "shift_parity": 0,
+   "spec_samples": {},
+   "overrides": [
+    {"from": "06:00", "to": "21:00", "zone": "outcast", "activity": "watching"},
+    {"from": "21:30", "to": "05:30", "zone": "homes", "activity": "asleep"}
+   ],
+   "home": "cottage_s",
+   "look": {"role": "commoner", "sex": "f", "age_band": "child", "wealth": "common"},
+   "when": {
+    "until": {"racks_full": 1},
+    "not": ["outcasts_home"]
+   }
+  }
+ ]
+}

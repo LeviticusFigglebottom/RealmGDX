@@ -1,23 +1,117 @@
 {
-  "format": "realm-grammar/1",
-  "theme": "prehistoric",
-  "area": "greeting",
-  "doc": "The prehistoric theme's greetings, read over the default theme's grammar (TextGrammar layers a theme's dialogue folder over the default theme's, symbol by symbol): only the symbols named here are this theme's; every other symbol is the default theme's until this theme words it.",
-  "symbols": {
-    "greet.generic": ["Warm fire.", "Good hunting.", "Ho.", "The herds are near.", "Yes?", "What is it?", "Hm?", "Sit, if you like."],
-    "greet.first_meeting": [
-      {"t": "A new face at the fire. #greet.time_of_day.cap#, {listener.address}.", "tags": ["warm", "chatty"]},
-      {"t": "Not one of ours. What do you want?", "tags": ["cold", "curt"]},
-      {"t": "Oh! You walk quiet as a lynx. Hello.", "tags": ["nervous"]},
-      {"t": "Welcome to {place.settlement}, {listener.address}. Mind the drying racks.", "tags": ["warm", "folksy"]},
-      "Who walks the trail to us? Speak your clan."
-    ],
-    "greet.again": [
-      {"t": "{listener.name}! Back at our fire.", "tags": ["warm"]},
-      {"t": "You again.", "tags": ["cold", "curt"]},
-      {"t": "Back so soon? The elders will say you mean to stay.", "tags": ["merry"]},
-      "Oh. You again. Sit."
-    ],
-    "address.stranger": ["stranger", "trail-walker", "wanderer", "far-walker", "friend of the fire"]
-  }
+ "format": "realm-grammar/1",
+ "theme": "prehistoric",
+ "area": "greeting",
+ "doc": "The prehistoric theme's greetings, addresses and farewells, read over the default theme's grammar (TextGrammar layers a theme's dialogue folder over the default theme's, symbol by symbol). Under this theme's town only the lines worded here and the questions of quests/work.json are offered in talk (structures/town.json `offers`).",
+ "symbols": {
+  "greet.generic": ["Warm fire.", "Good hunting.", "Ho.", "The herds are near.", "Yes?", "What is it?", "Hm?", "Sit, if you like."],
+  "greet.first_meeting": [
+   {
+    "t": "Not one of ours. What do you want?",
+    "tags": ["cold", "curt"]
+   },
+   {
+    "t": "Oh! You walk quiet as a lynx. Hello.",
+    "tags": ["nervous"]
+   },
+   "Who walks the trail to us? Speak your clan.",
+   {
+    "t": "A new face at the fire. Well, {listener.address}.",
+    "tags": ["warm", "chatty"]
+   },
+   {
+    "t": "Mind the drying racks. They're low, and so is Ukko.",
+    "tags": ["warm", "folksy"]
+   },
+   {
+    "t": "You've walked a long way, by your feet. Sit.",
+    "tags": ["learned", "warm"]
+   }
+  ],
+  "greet.again": [
+   {
+    "t": "{listener.name}! Back at our fire.",
+    "tags": ["warm"]
+   },
+   {
+    "t": "You again.",
+    "tags": ["cold", "curt"]
+   },
+   {
+    "t": "Back so soon? The elders will say you mean to stay.",
+    "tags": ["merry"]
+   },
+   "Oh. You again. Sit."
+  ],
+  "address.stranger": ["stranger", "trail-walker", "wanderer", "far-walker", "friend of the fire"],
+  "greet.long_absence": [
+   "It's been a long time.",
+   "Thought the ice had you.",
+   {
+    "t": "{listener.name}! We'd near built the cairn.",
+    "tags": ["warm", "merry"]
+   }
+  ],
+  "greet.time_of_day": ["warm fire", "good hunting"],
+  "greet.hostile": [
+   "Get away from my fire.",
+   "I've nothing to say to you.",
+   {
+    "t": "Speak quick.",
+    "tags": ["curt"]
+   }
+  ],
+  "greet.busy_fire": ["Fire! Bring skins, bring water!", "No time! Pull the hides down!"],
+  "greet.dying": ["Cold. It's so cold. Is it night already?", "Tell them I was by the fire."],
+  "address.spouse": ["love", "my heart"],
+  "address.lover": ["my heart"],
+  "address.kin": ["kin", "blood of mine"],
+  "address.liege": ["chief", "mother of the clan"],
+  "address.pupil": ["young one"],
+  "address.hostile": ["you", "outcast"],
+  "address.outlaw": ["outcast"],
+  "address.ranked": ["hunter", "elder"],
+  "address.famous": ["the one they talk of"],
+  "address.infamous": ["you"],
+  "address.friend": ["friend", "{listener.name}"],
+  "address.from_noble": ["walker", "you there"],
+  "address.from_child": ["walker", "you"],
+  "address.cold": ["you", "walker"],
+  "address.neutral": ["friend", "walker", "{listener.name}"],
+  "menu.farewell": ["Walk warm."],
+  "farewell.line": [
+   {
+    "t": "Walk warm, {listener.address}.",
+    "tags": ["warm"]
+   },
+   {
+    "t": "Off you go, then.",
+    "tags": ["curt"]
+   },
+   {
+    "t": "Mind how you go. #common.good_luck#",
+    "tags": ["warm"]
+   },
+   {
+    "t": "Mothers keep you.",
+    "tags": ["pious"]
+   },
+   {
+    "t": "Come back with something to trade!",
+    "tags": ["greedy"]
+   },
+   {
+    "t": "Don't let the crows get you.",
+    "tags": ["dark", "folksy"]
+   },
+   {
+    "t": "Oh. Goodbye. Sorry. Goodbye.",
+    "tags": ["nervous"]
+   },
+   {"t": "#farewell.part# #farewell.wish#", "w": 10},
+   "Go well."
+  ],
+  "farewell.part": ["Off you go, then.", "Well.", "That's that, then.", "Go well.", "Mind yourself.", "Go gently."],
+  "farewell.wish": ["Mind the ice.", "Watch the ridge after dark.", "Come back with a story.", "Try not to die.", "Give my regards to the river.", "Wipe your feet when you come back."]
+ }
 }

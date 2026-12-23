@@ -298,6 +298,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 	var biome := StringName(String(ctx.get("biome", "temperate_meadow")))
 	var culture := StringName(String(ctx.get("culture", "hearthfolk")))
 	var kn := StringName(kind)
+	if ThemeTown.is_theme_type(kind):
+		return ThemeTown.grow(kind, seed_v)            # B5: one of the active theme's own building types
 	if CultureForms.has_type(kn):
 		return CultureForms.grow(kn, seed_v, ctx)      # a people's own building (docs/CULTURES.md 7.4)
 	var civic := civic_builder(kn)
@@ -432,6 +434,9 @@ func finish_structure(g: Dictionary) -> Dictionary:
 		out.merge({"mesh": mesh_of(vol, Vector2i(0, 0), Vector2i(lot.x + 4, lot.z + 4), S, off / S),
 			"col": scol,
 			"size": Vector3(lot) * S, "lights": lights, "hooks": [], "top": _chimney_top(vol, off)})
+		if meta.has("flames"):
+			out["flames"] = (meta["flames"] as Array).map(func(f: Array) -> Dictionary:
+				return {"pos": Vector3(float(f[0]), float(f[1]), float(f[2])) * S + off, "size": float(f[3])})
 		if meta.has("door"):
 			out["door"] = Vector3(_v3i(meta["door"])) * S + off
 			if meta.has("door_n"):

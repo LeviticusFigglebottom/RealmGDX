@@ -181,8 +181,10 @@ func build_encounters(world: ValleyWorld, p_seed: int = 1, build_visuals: bool =
 	_tokens = _pool_for(0)
 
 	var anchors := _resolve_anchors(world)
-	_build_training_yard(anchors["village_training_yard"] as Dictionary)
-	_build_bandit_outpost(anchors["watchtower_bandit_camp"] as Dictionary)
+	if ThemeTown.runs("yard"):
+		_build_training_yard(anchors["village_training_yard"] as Dictionary)
+	if ThemeTown.runs("outlaws"):
+		_build_bandit_outpost(anchors["watchtower_bandit_camp"] as Dictionary)
 	_build_wolf_pack(anchors["deepwood_wolf_pack"] as Dictionary)
 	_build_woodland_stags(anchors["woodland_stags"] as Dictionary)
 
