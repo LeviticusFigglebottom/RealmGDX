@@ -375,9 +375,16 @@ func _boards() -> ExchangeWindow:
 	var places: Object = v.ai_director.residents.get(&"places")
 	for i in int(places.call(&"anchor_count", "market", "stall_front")):
 		await LJ.walk_to(self, v, dp.stall_front_at(i, v.player_actor.global_position.y), 0.3)
+		for _k in 4:                              # weeks have gone by: a notice or a card that waited for him is read and closed first
+			if LJ.card_ids(v).is_empty():
+				break
+			print("a card before the stall: '%s' %s" % [_spec().get("title", ""), LJ.card_ids(v)])
+			if not LJ.press_card(v, "close"):
+				break
+			await J.frames(self, 6)
 		await J.press(self, &"interact")
 		await J.frames(self, 5)
-		print("stall %d: minute %d, '%s', cards %s, held %s, input %s, window %s, pause %s" % [i, ValleyLawLife.of(v).minute_of_day(v), v.interact_prompt(), LJ.card_ids(v),
+		print("stall %d: '%s' says '%s', minute %d, '%s', cards %s, held %s, input %s, window %s, pause %s" % [i, _spec().get("title", ""), String(_spec().get("body", "")).left(120), ValleyLawLife.of(v).minute_of_day(v), v.interact_prompt(), LJ.card_ids(v),
 			v.hud_orchestrator.get_active_suppression_reasons(), v.player_ctrl.input_enabled, v.valley_gear.is_exchange_open(), v.pause_menu.visible])
 		if LJ.card_ids(v).has("wares"):
 			LJ.press_card(v, "wares")
