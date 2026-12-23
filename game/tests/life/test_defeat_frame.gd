@@ -48,10 +48,11 @@ const HOURS := 4
 const REPEATS := 3
 ## Real seconds of play before two saves are compared: some systems look at the day once a second (ValleyVillains).
 const LOOK_S := 2.5
-## Save sections that count real seconds (the wet and cold of the body, a bark's timer, a patrol's step), not the clock.
-const REAL_TIME := ["/needs", "/valley_people", "/valley_player", "/valley_surfaces", "/valley_state"]
-## And single fields that do, in sections that must otherwise be the same: the road's own minutes of play (lane Y's pacing).
-const REAL_TIME_FIELDS := {"wild_encounters": ["play_ms"]}
+## Save sections that count real seconds (the wet and cold of the body, a bark's timer and which he overheard, a patrol's step), not the clock.
+const REAL_TIME := ["/needs", "/valley_people", "/valley_player", "/valley_surfaces", "/valley_state", "/line_memory"]
+## And single fields that do, in sections that must otherwise be the same: the road's own minutes of play and the
+## sky's minute at which its quiet stretch began (lane Y's pacing).
+const REAL_TIME_FIELDS := {"wild_encounters": ["play_ms", "last_min"]}
 
 var checks := 0
 var fails := 0
@@ -111,7 +112,12 @@ func up() -> bool:
 
 
 ## What the world holds: the Chronicle, its minute, the sky's, the purse, the people.
-func world_state() -> Dictionary:
+## Both worlds are brought to the same minute first, `past` the Chronicle's own hour (later at each defeat, so that it still
+## lies ahead of the sky): the sky runs on by real seconds
+## while the test looks, and the minute it has asked the Chronicle to run to is part of the hash (chunk SCHD). Under load one
+## run was a minute further, and nothing else in 1.3 MB of world was different.
+func world_state(past := 20) -> Dictionary:
+	ValleyOrientation.pass_minutes(v, tick() + past - ValleyOrientation.visible_minute(v))
 	v.session.flush_p5_day()
 	return {"hash": String(v.session.chronicle.call(&"state_hash")), "tick": tick(),
 		"visible": ValleyOrientation.visible_minute(v), "purse": int(v.session.surfaces.coin_of(v.local_slot)),
@@ -121,6 +127,14 @@ func world_state() -> Dictionary:
 ## What the Chronicle and the road's log hold, in words: only printed, when two worlds that should be the same are not.
 func told() -> Dictionary:
 	var out := {"wild": JSON.stringify(WildEncounterLog.of(v.session).to_dict(v.local_slot), "", true)}
+	var ch: Object = v.session.chronicle
+	for f: StringName in [&"players", &"get_realms", &"get_settlements", &"get_provinces", &"get_parties", &"get_summary", &"event_count", &"hash_line"]:
+		out[String(f)] = str(ch.call(f))
+	for n: Variant in ch.call(&"get_notables", 0):
+		out["person " + str((n as Dictionary).get("id", 0))] = str(n)
+	for sl: Dictionary in ch.call(&"players"):
+		for o: Variant in ch.call(&"events_since", 0, 0.0, false).slice(-1):
+			out["last"] = str(o)
 	var ev: Array = v.session.chronicle.call(&"events_since", 0, 0.0, false)
 	for e: Variant in ev.slice(-120):
 		out["event " + str((e as Dictionary).get("id", 0))] = "%s | %s" % [str((e as Dictionary).get("tick", "")), str((e as Dictionary).get("text", ""))]
@@ -130,7 +144,16 @@ func told() -> Dictionary:
 func _print_apart(a: Dictionary, b: Dictionary) -> void:
 	for k: String in a.keys() + b.keys().filter(func(x: Variant) -> bool: return not a.has(x)):
 		if a.get(k) != b.get(k):
-			print("    APART %s\n      card: %s\n      call: %s" % [k, str(a.get(k, "-")), str(b.get(k, "-"))])
+			_print_cut(k, str(a.get(k, "-")), str(b.get(k, "-")))
+
+
+## The two texts from a little before where they part.
+func _print_cut(k: String, a: String, b: String) -> void:
+	var i := 0
+	while i < mini(a.length(), b.length()) and a[i] == b[i]:
+		i += 1
+	i = maxi(0, i - 160)
+	print("    APART %s\n      card: ...%s\n      call: ...%s" % [k, a.substr(i, 420), b.substr(i, 420)])
 
 
 ## The save's sections by name, hashed, once every system has looked at the new hour.
@@ -289,7 +312,7 @@ func _run() -> void:
 	var b_told: Array = []
 	for i in 3:
 		var d := await _defeat()
-		b_states.append(world_state())
+		b_states.append(world_state(20 + 15 * i))
 		b_told.append(told())
 		b_sections.append(await save_sections())
 		print("    one call %d: longest frame %.0f ms (cpu %.0f)" % [i, d["wall"], d["cpu"]])
@@ -319,7 +342,7 @@ func _run() -> void:
 	for i in 3:
 		var d := await _defeat()
 		whole = whole and bool(d["ok"]) and int(d["minutes"]) == HOURS * 60
-		var st := world_state()
+		var st := world_state(20 + 15 * i)
 		if st != b_states[i]:
 			_print_apart(told(), b_told[i])
 		same = same and st == b_states[i]

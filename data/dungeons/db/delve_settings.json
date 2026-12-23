@@ -40,7 +40,7 @@
    "numbers": {"pack_mult": 1.0, "wanderers": 0, "escort_add": 0},
    "damage": {"mult": 1.0},
    "tells": {"windup_mult": 1.0, "callout": false},
-   "supplies": {"per_level": [["bandages", 1]], "deepest": [["healing_draught", 1]]},
+   "supplies": {"per_level": [["bandages", 2]], "deepest": [["healing_draught", 1]]},
    "danger_k": 1.0
   },
   "old_blood": {

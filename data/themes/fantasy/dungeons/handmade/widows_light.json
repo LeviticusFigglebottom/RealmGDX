@@ -1,0 +1,304 @@
+{
+ "format": "realm-site-preset",
+ "schema_version": 1,
+ "id": "widows_light",
+ "doc": "The Widow's Light: from the sea door you see the lit stern of a wreck across the basin; the way goes round the water, up through the false beacon above, and down the wreck's own rigging. docs/cloud/db/HANDMADE.md.",
+ "kind": "smugglers_cove",
+ "tier": 2,
+ "size": "hold",
+ "faction": "smugglers",
+ "danger": 0.25,
+ "boss_id": "smuggler_queen",
+ "era_layers": [{"era": "formed", "culture": "", "years_ago": 6000, "style": "terraced"}],
+ "ambience": {"fluid": "water", "moisture": 0.8},
+ "place": {
+  "pois": ["smugglers_cove", "wreckers_light", "sinkhole", "cave_mouth", "waterfall_grotto", "drowned_village"],
+  "site_tiers": [1, 3],
+  "chance": 45,
+  "reasons": ["smugglers", "sunken_hoard", "ransom"],
+  "why": "A cave with water in it, near people whose boats did not come home."
+ },
+ "story": {"reason": "smugglers", "reward": "relic"},
+ "levels": [
+  {
+   "name": "the basin",
+   "size": [880, 128, 720],
+   "entry": "sea_door",
+   "exit": "",
+   "rooms": {
+    "sea_door": {
+     "at": [90, 300],
+     "half": [56, 56],
+     "floor": 40,
+     "ceil": 56,
+     "shape": "rect",
+     "role": "entrance",
+     "purpose": "cliff_stair",
+     "label": "the sea door"
+    },
+    "store": {
+     "at": [130, 570],
+     "half": [76, 72],
+     "floor": 24,
+     "ceil": 56,
+     "shape": "rect",
+     "role": "room",
+     "purpose": "contraband_store",
+     "label": "the wreckers' store",
+     "features": ["crates"]
+    },
+    "quay": {
+     "at": [410, 590],
+     "half": [84, 80],
+     "floor": 24,
+     "ceil": 58,
+     "shape": "rect",
+     "role": "lever",
+     "purpose": "boom_chain_winch",
+     "label": "the sluice quay"
+    },
+    "basin": {
+     "at": [390, 300],
+     "half": [150, 120],
+     "floor": 24,
+     "ceil": 66,
+     "shape": "octagon",
+     "role": "hall",
+     "purpose": "tidal_quay",
+     "label": "the basin",
+     "features": ["lake"]
+    },
+    "net_hole": {
+     "at": [390, 90],
+     "half": [44, 40],
+     "floor": 24,
+     "ceil": 50,
+     "shape": "rect",
+     "role": "secret",
+     "purpose": "false_wall_store",
+     "label": "the drowned crews' chests"
+    },
+    "rope_stair": {
+     "at": [660, 590],
+     "half": [60, 60],
+     "floor": 24,
+     "ceil": 56,
+     "shape": "rect",
+     "role": "stair_up",
+     "purpose": "rope_stair",
+     "label": "the beacon stair"
+    },
+    "rig_foot": {
+     "at": [700, 100],
+     "half": [56, 48],
+     "floor": 24,
+     "ceil": 56,
+     "shape": "rect",
+     "role": "stair_up",
+     "purpose": "rope_stair",
+     "label": "the foot of the rigging"
+    },
+    "wreck": {
+     "at": [700, 300],
+     "half": [112, 112],
+     "floor": 24,
+     "ceil": 76,
+     "shape": "octagon",
+     "role": "boss",
+     "purpose": "captains_landing",
+     "label": "the wreck in its cradle",
+     "features": ["crates"]
+    }
+   },
+   "edges": [
+    {"a": "sea_door", "b": "store", "side_a": "s", "side_b": "n", "at_b": -40, "w": 52},
+    {"a": "store", "b": "quay", "at_a": -20, "at_b": -40, "w": 52},
+    {"a": "store", "b": "quay", "loop": true, "at_a": 46, "at_b": 26, "w": 40},
+    {"a": "quay", "b": "basin", "side_a": "n", "side_b": "s", "at_a": -45, "at_b": -25, "w": 52},
+    {"a": "quay", "b": "basin", "loop": true, "side_a": "n", "side_b": "s", "at_a": 40, "at_b": 60, "w": 40},
+    {"a": "basin", "b": "net_hole", "w": 36, "h": 40, "secret": {"id": "sec0", "room": "net_hole", "tell": "scratches"}},
+    {"a": "quay", "b": "rope_stair", "kind": "flooded", "w": 52, "lock": {"id": "lock0", "kind": "valve", "key": "quay"}},
+    {"a": "rig_foot", "b": "wreck", "kind": "door", "w": 52}
+   ],
+   "views": [
+    {"kind": "window", "from": "sea_door", "to": "basin", "lo": [146, 26, 280], "hi": [252, 84, 320]},
+    {"kind": "window", "from": "basin", "to": "wreck", "lo": [540, 26, 280], "hi": [600, 80, 320]}
+   ]
+  },
+  {
+   "name": "the beacon",
+   "size": [780, 128, 560],
+   "entry": "lamp_foot",
+   "exit": "",
+   "rooms": {
+    "lamp_foot": {
+     "at": [100, 430],
+     "half": [60, 60],
+     "floor": 24,
+     "ceil": 56,
+     "shape": "rect",
+     "role": "stair_down",
+     "purpose": "rope_stair",
+     "label": "the lamp stair"
+    },
+    "loft": {
+     "at": [330, 430],
+     "half": [80, 76],
+     "floor": 24,
+     "ceil": 58,
+     "shape": "rect",
+     "role": "key",
+     "purpose": "captains_cabin",
+     "label": "the wreckers' loft"
+    },
+    "keeper": {
+     "at": [330, 130],
+     "half": [76, 72],
+     "floor": 24,
+     "ceil": 56,
+     "shape": "rect",
+     "role": "room",
+     "purpose": "counting_room",
+     "label": "the keeper's room"
+    },
+    "take": {
+     "at": [110, 130],
+     "half": [52, 48],
+     "floor": 24,
+     "ceil": 50,
+     "shape": "rect",
+     "role": "reward",
+     "purpose": "excise_cache",
+     "label": "the lamp money"
+    },
+    "beacon": {
+     "at": [640, 130],
+     "half": [84, 84],
+     "floor": 40,
+     "ceil": 66,
+     "shape": "round",
+     "role": "set_piece",
+     "purpose": "wreck_berth",
+     "label": "the false beacon"
+    },
+    "rigging": {
+     "at": [640, 430],
+     "half": [64, 64],
+     "floor": 24,
+     "ceil": 60,
+     "shape": "rect",
+     "role": "stair_down",
+     "purpose": "rope_stair",
+     "label": "the head of the rigging"
+    }
+   },
+   "edges": [
+    {"a": "lamp_foot", "b": "loft", "w": 52},
+    {"a": "loft", "b": "keeper", "side_a": "n", "side_b": "s", "at_a": -42, "at_b": -42, "w": 52},
+    {"a": "loft", "b": "keeper", "loop": true, "side_a": "n", "side_b": "s", "at_a": 40, "at_b": 40, "w": 40},
+    {"a": "keeper", "b": "take", "kind": "door", "w": 40, "h": 44},
+    {"a": "keeper", "b": "beacon", "kind": "door", "w": 52, "lock": {"id": "lock1", "kind": "key", "key": "loft"}},
+    {"a": "beacon", "b": "rigging", "kind": "lever_gate", "w": 52, "lock": {"id": "lock2", "kind": "lever", "key": "beacon"}}
+   ],
+   "views": []
+  }
+ ],
+ "links": [
+  {"from": "lamp_foot", "to": "rope_stair", "kind": "stair"},
+  {"from": "rigging", "to": "rig_foot", "kind": "ladder"},
+  {"from": "wreck", "to": "sea_door", "kind": "rope", "way_out": true}
+ ],
+ "mission": {
+  "boss": "wreck",
+  "rewards": [
+   {"room": "wreck", "kind": "relic", "tier": 3},
+   {"room": "take", "kind": "hoard", "tier": 2},
+   {"room": "net_hole", "kind": "cache", "secret": true, "tier": 1}
+  ],
+  "traps": [{"room": "store", "kind": "tripwire", "dc": 13}, {"room": "loft", "kind": "alarm_bell", "dc": 14}],
+  "set_pieces": ["beacon"],
+  "moment": {"type": "tide", "room": "rig_foot"},
+  "choice": "take_a_cut",
+  "way_out": "boat"
+ },
+ "stores": {"1": [["healing_draught", 1]]},
+ "packs": [
+  {"room": "store", "role": "guard", "species": "wreckers", "count": [1, 2]},
+  {"room": "basin", "role": "guard", "species": "smugglers", "count": [1, 2]},
+  {"room": "loft", "role": "guard", "species": "wreckers", "count": [2, 2]},
+  {"room": "wreck", "role": "boss", "species": "smugglers", "count": [1, 1], "escort": [1, 1], "escort_species": "wreckers"}
+ ],
+ "puzzles": [
+  {
+   "id": "tide",
+   "room": "quay",
+   "family": "sluice_pools",
+   "params": {"caps": [5, 3], "inlets": [0], "outlets": [1], "sluices": [[0, 1], [1, 0]], "goal_pool": 0, "goal_level": 4},
+   "start": [0, 0],
+   "name": "The tide mark",
+   "intro": "Two basins stand on the quay: a deep one of five hands the sea can fill, and a small one of three with a drain. A gate joins them. On the deep one's wall a line is cut at four hands, and beside it a little ship riding clear of the rocks.",
+   "solved": "The water stands at the mark. Out in the dark a chain runs, a cradle groans, and the passage beyond the quay drops from drowned to knee-deep.",
+   "clues": [
+    {
+     "slot": "mark",
+     "room": "quay",
+     "text": "Chalked by the gate: 'She floats at four. At five she strikes. At three she sits. Ask the crew of the Annet which it was that night.'"
+    }
+   ]
+  },
+  {
+   "id": "signal",
+   "room": "beacon",
+   "family": "lever_bank",
+   "params": {"n": 4, "target": [1, 0, 1, 1]},
+   "start": [0, 0, 0, 0, 0],
+   "name": "The harbour signal",
+   "intro": "A great lamp burns behind four iron shutters, each on its own lever, all shut but for a slit. A handle swings the whole light toward the sea. As it is set now it says one thing to a ship: come in, there is water here.",
+   "solved": "Open, shut, open, open. It is the first true signal this light has sent in years. Below, the gate to the rigging lifts for whoever sent it.",
+   "clues": [
+    {
+     "slot": "log",
+     "room": "keeper",
+     "text": "The old keeper's log, last honest page: 'Safe water is open, shut, open, open. She made me learn it backward. I have not slept since the Annet.'"
+    }
+   ]
+  }
+ ],
+ "secrets": {
+  "sec0": {
+   "tell": "The floor is scored here in an arc, and the arc goes under the wall.",
+   "note_room": "store",
+   "note": "A tally on a barrel lid: 'Crew's own chests, not to be sold, she says. Put behind the north wall of the basin where she need not look at them.'"
+  }
+ },
+ "notes": [
+  {"id": "annet", "room": "store", "reveals": "sec0", "text": "A ship's bell, cracked: ANNET. Somebody polishes it."},
+  {
+   "id": "letter",
+   "room": "loft",
+   "reveals": "",
+   "text": "A letter never sent: 'They hanged no one for Marrec's ship. The light on the point was out that night because the harbour would not pay for oil. So now I keep a light, and the harbour pays.'"
+  }
+ ],
+ "words": {
+  "name": "the Widow's Light",
+  "title": "The Widow's Light",
+  "short": "A wreckers' cave under a false beacon. The last ship they took still hangs in its cradle over the water.",
+  "entrance": "A door made of ship's planks, below the tide line. Through its bars you can see a lit window where no house could be.",
+  "notice": "{near}: there is a light where no light should be, and the boats steer for it. Forty silver to whoever makes it tell the truth.",
+  "rumours": [
+   "There is a second light, a false one, and it is a widow keeps it. She lost a husband to the dark and has been sharing it out since.",
+   "The Annet never went down, whatever they tell you in {near}. She hangs in a cave with her stern lamp lit, and somebody lives in her.",
+   "If you find the Widow's Light, the true harbour signal is open, shut, open, open. My father taught me it. I never thought I would pass it to a stranger."
+  ],
+  "journal_open": "Ships near {near} have been steering for a light that is not the harbour's. They call it the Widow's Light.",
+  "journal_done": "The false light is out, or honest. The boats of {near} come home by the right one.",
+  "history": [
+   "The sea made these caves. The wreckers only added a door, a stair and a lamp.",
+   "The beacon was built by the harbour, let go by the harbour, and lit again by somebody with a reason."
+  ],
+  "moment": "The water comes up black and smooth under the wreck. The cradle creaks, the hull lifts, and the lamp in the stern window swings toward you.",
+  "way_out_prompt": "[@interact] Take the Widow's boat across to the sea door",
+  "shortcut": "A mooring ring and a wet rope that runs away across the water toward the lit window. A boat is kept at the other end."
+ }
+}
