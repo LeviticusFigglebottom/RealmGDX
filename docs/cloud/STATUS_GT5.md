@@ -2,16 +2,34 @@
 
 Heartbeat: 2026-12-23 19:07 UTC; running: test_n_mixed_week_e2e test_n_water_e2e test_n_water_rules; 52 jobs queued or running
 
-## Now
-The verdicts stand in `gate/RES_<name>.md`, pushed one by one as each suite ends. Everything this runner answered before 07:36 UTC is listed there too.
+## HANDOFF 23 Dec
+Written 19:22 UTC at the lead's word; kept true below. GT5 is a test runner: it owns no game code. Every verdict stands in `gate/RES_<request>.md`, pushed as each suite ends; a table row there is final, "Still to come" is what is open.
 
-| request | branch | commit | state |
-|---|---|---|---|
-| 1223_062918_perf-crowd | claude/prod-perf-fauna | 6b9b2aab | test_walk_smooth was left; running |
-| 1223_072314_nature | claude/prod-nature-bark | 38266a00 | test_biome_flora, then test_region_close alone |
-| 1223_072326_nature | claude/prod-nature-bark | 38266a00 | the eight census runs |
-| 1223_051932_dungeons | claude/prod-bow-probe | 49da8971 | steady done; the expert parts follow |
-| 1223_051948_dungeons | claude/prod-bow-probe | 49da8971 | taken, after the ones above |
+**Branch**: `claude/cloud-gt5-runner` 47c8f022: the runner's scripts and a README (`tools/ci/gt5/`), working, not for merging. Nothing else is unpushed.
+
+**In work, in this order**
+1. `1223_155637_one-playtest3_f`: core rows 420 to 457 of the playtest tree, since 18:55 UTC on the frozen 5ab9c11b. One red so far: `test_n_fix_barrel_dog` (5 rows: a townsman's prompt in the barrel's place, no prompt on arrival). A red is run again alone and on claude/one 818bd4e47.
+2. `1223_183642_look` (1f298c7d), then `1223_184320_look-ahead-c` (44153ba5), then `1223_191516_perf-arrive` (b5327e20; test_ways_ridden as its seven sets).
+3. What is left of `1223_164330_look` (test_site_dungeon_build and _play in parts by kind), `1223_171559_look` (test_live_play_fixes_b on its base 78d49c98), and the expert rows of `1223_051948_dungeons` (old_blood).
+
+Not GT5's any more: the nine suites of `1223_181003_nature` (GT3). Open and unclaimed when this was written: `1223_051952`, `051957`, `052006_dungeons`, `1223_182359_first-morning`, `1223_183033_lords1`.
+
+**What was found today and where it stands**
+- The natural slopes (9037f89c) brought late ground and 900 MB more at the start of test_region_sweep. Mended in 3bc13753; green in batch 5 (78d49c98) and so in the trunk 5db69a54. A branch that took batch 5 before that (052cf36a9 and older) is still red.
+- The other 18 MB in the sweep came with the trees' crowns (926930d8); the sweep now weighs what is made once by itself.
+- test_settlement_actors: only its planted row of seed 4 is red (batches 2, 4, 5): the test needs another seed, the game's row holds.
+- test_m_deeds_live, two WORLDLINE rows (the arson): red on the old trunk 818bd4e4.
+- test_live_play_fixes_b ARCH on claude/look-gorge-wip: 167 mesh surfaces, 120 allowed; not yet compared with its base.
+- test_valley_mounts PERF, test_region_safety's loading card, test_ai_round_three: times, they flip with load.
+
+**Traps**
+- 13.4 GB for everything; three godots at most, no import beside a suite above 4 GB; test_country_holds takes 6.4 GB, test_walk_smooth 6.9.
+- Two processes must not build the same worktree at once (hold/ in the runner).
+- test_weapon_fit does not exit on Linux; test_site_dungeon_play and _build, test_ways_ridden and test_out_of_the_water need more than 25 minutes: parts, or a longer guard.
+- The suites of lane N print a row "0 SCRIPT ERROR in the run": not an error.
+- Several runners claim within the same minute: push the RES first, and look who has it.
+
+**Waits for**: nobody.
 
 ## Learned
 - Memory: a run_db_bots process grows to 3 GB and more; four jobs plus an import passed the 13.4 GB limit at 05:52 UTC and the kernel killed two. GT5 now runs at most three godot processes, two of them bots, and counts their memory before each start.
