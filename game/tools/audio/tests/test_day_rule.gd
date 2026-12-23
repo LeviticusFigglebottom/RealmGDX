@@ -102,10 +102,10 @@ func _has(bad: Array[String], what: String) -> bool:
 func _layers() -> void:
 	var d := DayPlay.new()
 	await d.setup(self, _seed)
-	for place: String in ["square", "wood", "under"]:
+	for place: String in ["square", "home_wood", "wood", "under"]:
 		for h: float in HOURS:
 			var m := rule.measure(d.stay(place, h, _stay))
-			var bad := rule.judge(m, place, h)
+			var bad := rule.judge(m, "wood" if place == "home_wood" else place, h)
 			_check(bad.is_empty(), "%s %02d: gap %.1f rest %.1f bare %.2f, at once %d, front %d, %.0f events a minute, music %.2f %s" % [place, int(h), m["gap_s"], m["rest_s"], m["bare"], m["at_once"], m["front"], m["events_min"], m["music"], str(bad)])
 			await process_frame
 	for row: Array in [["square", 11.0], ["square", 23.5], ["wood", 11.0], ["wood", 23.5], ["under", 12.0]]:
@@ -123,6 +123,7 @@ func _planted() -> void:
 	var ppl := (DataRoot.load_json("audio/people.json") as Dictionary).duplicate(true)
 	ppl["crowd"]["throats"] = 1
 	ppl["crowd"]["again_s"] = 0.0
+	ppl["classes"]["voice"]["db"] = 2
 	var sc := (DataPacks.load_json("audio/score.json") as Dictionary).duplicate(true)
 	sc["states"]["home"]["pause_s"] = [1, 2]
 	var d := DayPlay.new()

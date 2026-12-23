@@ -29,8 +29,8 @@
  },
  "parts": {"_why": "Hours by the light (SoundFacts.night_of) and by when a village rises, works and stops.", "night": [22, 4.5], "dawn": [4.5, 8], "day": [8, 18], "dusk": [18, 22]},
  "keys": {
-  "gap_s": "at most: the longest time without an event over the bed (music does not count: life has to be heard without it)",
-  "rest_s": "at least: somewhere the bed alone is heard for so long. Without it nothing stands out: the game is to feel alive, not to overwhelm",
+  "gap_s": "at most: the longest time without an event over the bed (judged as if no music played: it is no event and covers none; life has to be there without it)",
+  "rest_s": "at least: somewhere no event comes for so long. Without it nothing stands out: the game is to feel alive, not to overwhelm",
   "bare": "[least, most] share of the time with nothing but the bed. Against the least only the world's events are counted (a long piece in a short sample is no crowd: music has its own rule), against the most music counts as something",
   "at_once": "at most, 95 parts of 100 of the time: sounds truly audible together, beds and all",
   "front": "at most, 95 parts of 100 of the time: voices that ask for the ear at once. A listener can tell up to three streams apart and count them; from four on he hears a crowd (Huron 1989, on parts in music)",

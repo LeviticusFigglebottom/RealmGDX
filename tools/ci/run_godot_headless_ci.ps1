@@ -152,6 +152,8 @@ $godotSuites = @(
     @{ Name = "test_world_sound"; Script = "res://audio/world/tests/test_world_sound.gd" },
     @{ Name = "test_mix_desk"; Script = "res://audio/world/tests/test_mix_desk.gd" },
     @{ Name = "test_heard_gauge"; Script = "res://tools/audio/tests/test_heard_gauge.gd" },
+    # Three places over a day (data/audio/day_rule.json): no dead hour, no crowd of voices; the layers decide, nothing is rendered (about 3 min).
+    @{ Name = "test_day_rule"; Script = "res://tools/audio/tests/test_day_rule.gd" },
     @{ Name = "test_places_voice"; Script = "res://audio/world/tests/test_places_voice.gd" },
     @{ Name = "test_people_voice"; Script = "res://audio/world/tests/test_people_voice.gd" },
     @{ Name = "test_score_voice"; Script = "res://audio/world/tests/test_score_voice.gd" },

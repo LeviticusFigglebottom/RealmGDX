@@ -93,21 +93,22 @@ func measure(frames: Array) -> Dictionary:
 		var asks: Dictionary = {}
 		var event := false
 		var plays := false
+		for r: Array in audible((f[1] as Array).filter(func(q: Array) -> bool: return String(of(String(q[0]))["class"]) != "music")):
+			if bool(r[2]):                            # a bed, or the murmur of many: it runs on, whatever happens
+				bed += _power(float(r[1])) / n
+				continue
+			event = true                              # (is there life? asked without the music, which comes and goes)
+			var list: Array = starts.get_or_add(String(r[0]), [])
+			if not list.has(float(r[3])):
+				list.append(float(r[3]))
 		for r: Array in audible(f[1]):
 			var cue := String(r[0])
 			var row := of(cue)
-			var is_music := String(row["class"]) == "music"
 			names[base(cue)] = true
-			if bool(r[2]) and not is_music:           # a bed, or the murmur of many: it runs on, whatever happens
-				bed += _power(float(r[1])) / n
-				continue
-			if is_music:
+			if String(row["class"]) == "music":
 				plays = true
-			else:
-				event = true
-				var list: Array = starts.get_or_add(cue, [])
-				if not list.has(float(r[3])):
-					list.append(float(r[3]))
+			elif bool(r[2]):
+				continue
 			if bool(row.get("front", false)):
 				asks[String(row["class"]) if bool(row.get("together", false)) else base(cue) if String(row["class"]) != "talk" else cue] = true
 		gap = 0.0 if event else gap + step
@@ -161,8 +162,8 @@ func judge(m: Dictionary, place: String, hour: float, long := false) -> Array[St
 	var out: Array[String] = []
 	if float(m["gap_s"]) > float(l["gap_s"]):
 		out.append("dead: %.1f s without an event (at most %.0f)" % [m["gap_s"], l["gap_s"]])
-	if float(m["rest_s"]) < float(l["rest_s"]) and float(m["music"]) < 0.5:      # (under a piece of music the air has no turn)
-		out.append("no rest: the bed alone for %.1f s at the longest (at least %.1f)" % [m["rest_s"], l["rest_s"]])
+	if float(m["gap_s"]) < float(l["rest_s"]):
+		out.append("no rest: %.1f s without an event at the longest (at least %.1f)" % [m["gap_s"], l["rest_s"]])
 	if float(m["still"]) < float(l["bare"][0]):                              # (the music's share has its own rule)
 		out.append("busy: no event %.0f%% of the time (at least %.0f%%)" % [100.0 * float(m["still"]), 100.0 * float(l["bare"][0])])
 	if float(m["bare"]) > float(l["bare"][1]):

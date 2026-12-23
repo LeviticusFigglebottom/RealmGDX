@@ -825,9 +825,11 @@ func _crowd(f: SoundFacts) -> void:
 	_loops[0]["want"] = want if f.place != SoundFacts.DUNGEON else ""
 	_loops[0]["want_db"] = db + float(c.get("night_db", -8.0)) * f.night
 	_set_loop_at(_loops[0], at, float(c.get("unit_m", 9.0)), float(c.get("reach_m", 80.0)))
-	if want == "" and ears.folk_n >= int(c.get("few", 3)) and now >= _voice_at:
-		_voice_at = now + _between("talk", c.get("voice_every_s", [2.2, 6.5])) * (1.0 + 2.0 * f.night)
-		_someone_speaks(c)
+	if want.contains("market") or ears.folk_n < int(c.get("few", 3)) or f.place == SoundFacts.DUNGEON or now < _voice_at:
+		return
+	# Few people: one or another says something. More: over the murmur of all now and then one who stands near.
+	_voice_at = now + _between("talk", c.get("voice_every_s" if want == "" else "voice_over_every_s", [2.2, 6.5])) * (1.0 + 2.0 * f.night)
+	_someone_speaks(c)
 
 
 ## Louder by the number: ten people are 3 dB below twenty.

@@ -28,18 +28,21 @@ class Folk extends RefCounted:                # as much of a resident as the peo
 	var act := {}
 	var cycle_main := true
 	var way := Vector3.ZERO
+	var work: StringName = &""
 
 
-## What a square is by the hour: people near (26 m) and in the wide ring, how many of the near walk, who works with sounding
-## hands and where, doors a minute. As scen=round3 met it (HEARD's `ears`), hour -> row; between two hours the earlier counts.
+## What the square is by the hour: people near (26 m) and in the wide ring, how many of the near walk, doors a minute, whose
+## hands sound and how far off. Counted in real sessions (scen=round3, `ears`; docs/cloud/au/THREE_PLACES.md); between two
+## rows the earlier counts.
 const SQUARE := {
-	0: {"near": 1, "wide": 2, "walk": 1, "doors": 0.0, "hands": []},
-	5: {"near": 3, "wide": 6, "walk": 2, "doors": 1.0, "hands": []},
-	8: {"near": 8, "wide": 20, "walk": 3, "doors": 1.0, "hands": [[&"hammer", 27.0], [&"sweep", 14.0]]},
-	17: {"near": 7, "wide": 18, "walk": 4, "doors": 2.0, "hands": [[&"pack", 12.0]]},
-	20: {"near": 3, "wide": 7, "walk": 1, "doors": 0.5, "hands": []},
-	22: {"near": 1, "wide": 2, "walk": 1, "doors": 0.0, "hands": []},
+	0: {"near": 2, "wide": 2, "walk": 2, "doors": 0.0, "hands": []},
+	5: {"near": 5, "wide": 8, "walk": 3, "doors": 1.0, "hands": []},
+	8: {"near": 11, "wide": 14, "walk": 4, "doors": 0.5, "hands": [[&"hammer", 27.0]]},
+	17: {"near": 9, "wide": 13, "walk": 4, "doors": 1.0, "hands": []},
+	20: {"near": 4, "wide": 5, "walk": 2, "doors": 0.5, "hands": []},
+	22: {"near": 2, "wide": 2, "walk": 2, "doors": 0.0, "hands": []},
 }
+const HANDS_S := [15.0, 9.0]                  # the smith strikes so long, then the iron lies in the fire
 
 var ws: WorldSound = null
 var places: Node = null
@@ -50,6 +53,7 @@ var t := 0.0
 var _host: Node3D = null
 var _bridge: WorldAudioBridge = null
 var _on: Array = []                           # [cue, level, began, ends]
+var _bus := {"music": 0.0, "sfx": 0.0, "ambience": 0.0}
 var _rng := RandomNumberGenerator.new()
 
 
@@ -57,6 +61,7 @@ func setup(tree: SceneTree, p_seed: int, docs := {}) -> void:
 	OS.set_environment("REALM_WORLD_SOUND", "1")
 	levels = (JSON.parse_string(FileAccess.get_file_as_string(LEVELS)) as Dictionary)["lufs"]
 	_rng.seed = p_seed
+	_read_sliders(DataRoot.load_json("config/client_prefs.json"))
 	_host = Node3D.new()
 	tree.root.add_child(_host)
 	var bank := SoundBank.new()
@@ -93,6 +98,18 @@ func setup(tree: SceneTree, p_seed: int, docs := {}) -> void:
 			await tree.process_frame
 
 
+func _read_sliders(doc: Variant) -> void:
+	if doc is Array:
+		for v: Variant in doc:
+			_read_sliders(v)
+	elif doc is Dictionary:
+		for b: String in _bus:
+			if (doc as Dictionary).get("key", "") == "audio.%s_volume" % b:
+				_bus[b] = linear_to_db(float((doc as Dictionary)["default"]))
+		for v: Variant in (doc as Dictionary).values():
+			_read_sliders(v)
+
+
 func free_all() -> void:
 	ws.host = _host
 	_host.free()
@@ -113,7 +130,12 @@ func _is_far(cue: String) -> bool:
 	return cue.begins_with("pe_bell") or cue.begins_with("pe_toll") or cue.begins_with("pe_horn") or cue.begins_with("pe_drum")
 
 
+## The file's own loudness and its bus as the settings leave it (data/config/client_prefs.json, the defaults).
 func _own(cue: String) -> float:
+	return _file(cue) + float(_bus["music" if cue.begins_with("sc_") else ("sfx" if cue.begins_with("pe_") and not cue.begins_with("pe_crowd") else "ambience")])
+
+
+func _file(cue: String) -> float:
 	for ext: String in [".ogg", ".mp3"]:
 		if levels.has(cue + ext):
 			return float(levels[cue + ext])
@@ -143,9 +165,12 @@ func _facts(place: String, hour: float) -> void:
 			f.town = "home"
 			f.town_near = 1.0
 			f.town_people = 48
+			f.woods = 0.0
 		"wood":
 			f.biome = "mixed_forest"
 			f.woods = 0.85
+		"home_wood":                             # the trees round the home valley: a meadow by its biome, a wood to the ear
+			f.woods = 0.95
 		_:
 			f.place = SoundFacts.DUNGEON
 			f.dungeon_kind = "barrow"
@@ -180,7 +205,8 @@ func _people(place: String, hour: float, crowd: Dictionary) -> Dictionary:
 		a.eid = 200 + i * 3
 		var turn := TAU * _rng.randf()
 		if i < hands.size():
-			a.pose_kind = hands[i][0]
+			a.work = hands[i][0]
+			a.held_r = &"tool"
 			a.pos = Vector3(cos(turn), 0, sin(turn)) * float(hands[i][1])
 			a.t = _rng.randf() * 5.0
 		else:
@@ -195,7 +221,7 @@ func _people(place: String, hour: float, crowd: Dictionary) -> Dictionary:
 	return row
 
 
-## `seconds` at `place` from `hour` on; the clock runs as in play, 20 game minutes a real one.
+## `seconds` at `place` round `hour` (it lies in their middle); the clock runs as in play, 20 game minutes a real one.
 func stay(place: String, hour: float, seconds: float, crowd := {}) -> Array:
 	_on.clear()
 	_facts(place, hour)
@@ -207,11 +233,15 @@ func stay(place: String, hour: float, seconds: float, crowd := {}) -> Array:
 	var f := ws.facts
 	for i in n:
 		t += STEP
-		f.hour = fposmod(hour + (i * STEP - warm) * 20.0 / 3600.0, 24.0)
+		f.hour = fposmod(hour + (i * STEP - warm - 0.5 * seconds) * 20.0 / 3600.0, 24.0)
 		f.night = SoundFacts.night_of(f.hour)
 		for a: Folk in e.folk:
 			a.t += STEP
-			a.pos += a.way * STEP
+			if a.held_r == &"tool":
+				a.pose_kind = a.work if fmod(a.t, HANDS_S[0] + HANDS_S[1]) < HANDS_S[0] else &""
+			if a.way != Vector3.ZERO:                 # goes a while, stands a while
+				a.speed_now = 1.3 if fmod(a.t + a.eid * 3.7, 45.0) < 20.0 else 0.0
+			a.pos += a.way * STEP if a.speed_now > 0.0 else Vector3.ZERO
 			if a.pos.length() > 25.0:
 				a.way = -a.way
 		if not row.is_empty() and _rng.randf() < float(row["doors"]) * STEP / 60.0:

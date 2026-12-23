@@ -514,6 +514,7 @@ folders) to a chunk.
 | `game/world/dungeons/db/delve_bot_run.gd` | `none:tooling` | - | proof bots: writes the results section of docs/cloud/db/BOTS.md; never player state |
 | `game/tools/audio/closed_eyes.gd` | `none:tooling` | - | lane AU: the recorded mix and its list of seconds under the out= folder; temp saves and prefs, never the player's |
 | `game/tools/audio/dump_loops.gd` | `none:tooling` | - | lane AU: decoded loops for the joint gauge, under the out folder; never player state |
+| `game/tools/audio/day_judge.gd` | `none:tooling` | - | lane AU: judges the logs of heard_session.gd scen=round3 again and writes them back; never player state |
 | `game/tools/audio/heard_gauge.gd` | `none:tooling` | - | lane AU: one JSON line a sound that a session plays, to the path given; never player state |
 | `game/tools/audio/heard_session.gd` | `none:tooling` | - | lane AU: the scenes' marks and recordings under the out folder; temp saves and prefs, never the player's |
 | `game/world/dungeons/db/tools/run_db_bots.gd` | `none:tooling` | - | proof bots, measured run: one JSON line a run to the --out file; never player state |

@@ -89,7 +89,7 @@
    "max": 2
   },
   "voice": {
-   "db": -10,
+   "db": -5,
    "unit": 2.0,
    "reach": 16,
    "prio": 1,
@@ -936,7 +936,7 @@
   }
  },
  "crowd": {
-  "doc": "By how many stand near him: below the first loop's number, one or another of them says a few syllables (each file is a throat of its own, never twice within again_s); above, a loop laid from many throats. market, inn and council have their own. fade_s between them.",
+  "doc": "By how many stand near him: below the first loop's number, one or another of them says a few syllables (each file is a throat of its own, never twice within again_s); above, a loop laid from many throats, and over it now and then one who stands near (voice_over_every_s). market, inn and council have their own. fade_s between them.",
   "near_m": 26.0,
   "wide_m": 55.0,
   "few": 3,
@@ -986,11 +986,15 @@
   "reach_m": 80.0,
   "fade_s": 2.5,
   "night_db": -8,
+  "voice_over_every_s": [
+   5,
+   12
+  ],
   "voice_every_s": [
    2.2,
    6.5
   ],
-  "again_s": 25.0,
+  "again_s": 62.0,
   "laugh_in": 9,
   "throats": 36
  },

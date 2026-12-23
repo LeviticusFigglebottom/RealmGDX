@@ -530,8 +530,11 @@ func _round3() -> void:
 		var h := float(h_)
 		var to := fposmod(h - 5.0 / 60.0, 24.0)
 		_clock(to)
-		if not v._in_dungeon:
+		if where == "square" or where == "wood":
 			await _at(at, 1.0)
+		elif not v._in_dungeon:
+			print("HEARD round3: %s: he is no longer below, no sample" % where)
+			return
 		if v.ai_director != null and v.ai_director.clock != null:
 			v.ai_director.clock.time_scale = 20.0
 			v.ai_director.clock.set_free_running(to * 60.0)
@@ -624,6 +627,9 @@ func _go_down(site: bool) -> void:
 		await p.idle(4.0)
 		if v._in_dungeon:
 			print("HEARD round3: below by %s, slot %d, %s" % [str(e.get("id", "")), v.site_dungeon_slot_here(), v.dungeon_place_name()])
+			var foes := v._dungeon_foes()                    # a place he has cleared: who stands six minutes at the door is found, and killed
+			for rec: Dictionary in (foes.occupants if foes != null else []):
+				rec["alive"] = false
 			return
 	print("HEARD round3: no site to go down to; the barrow")
 	if not v._in_dungeon:
