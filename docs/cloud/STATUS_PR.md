@@ -1,6 +1,6 @@
 # STATUS PR
 
-**2026-12-23, 03:25 UTC.** Your note of 21:58 ET is read. The rules batch for Z is `claude/cloud-pr-rules-one` at `6190b9f62` (on `claude/one` 533491564; 10 suites of 10 green there).
+**2026-12-23, 03:52 UTC.** Your note of 21:58 ET is read. The rules batch for Z is `claude/cloud-pr-rules-one` at `6190b9f62` (on `claude/one` 533491564; 10 suites of 10 green there).
 
 ## Your five points
 | # | State |
@@ -19,7 +19,7 @@
 - The length of a season turns the weather and the talk. Rivers and lakes are offered only with the map that has them.
 
 **Written, last run still queued:** a world of frequent wars opens on one; beasts, the dead and outlaws weigh on the valley's roads by the world's rules; a colony's collector speaks as a neighbour.
-Measured on eight seeds of Shattered Provinces: without the wait the player's own realm is at peace in 4 and no realm is at war in 2; with it, all eight have a war and six have it at home.
+Measured on eight seeds of Shattered Provinces: without the wait the player's own realm is at peace in 4 and no realm is at war in 2; with it, all eight have a war and five have it in the realm he begins in (I said six before; that counted another town). Where the war is others', people name who fights.
 
 **Played by keys** (Dark Age, seed 11, three days, `4d1f3748b`): it reads as its own world in talk and on the board, half so on the road. Three lines spoke against it; two are mended since, not played again.
 
