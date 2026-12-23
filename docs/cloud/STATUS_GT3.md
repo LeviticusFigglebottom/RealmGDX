@@ -287,3 +287,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 15:12 UTC: heartbeat (running: 1223_144250_worldgen test_home_land_climate_plant_thin.on_ab13c99e, 1223_144250_worldgen test_biome_flora.on_ab13c99e, 1223_150541_creatures test_fauna_life, 1223_150541_creatures test_creatures; 8 waiting)
 - 2026-12-23 15:17 UTC: The Now table and the handoff are brought up to date.
 - 2026-12-23 15:30 UTC: heartbeat (running: 1223_144250_worldgen test_home_land.on_ab13c99e, 1223_051952_dungeons bots_steady_2, 1223_051952_dungeons bots_steady_3; 1 waiting)
+- 2026-12-23 15:34 UTC: GT3 takes 1223_153338_lead (81679b04).
