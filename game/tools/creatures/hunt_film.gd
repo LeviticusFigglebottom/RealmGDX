@@ -2,8 +2,10 @@ extends "res://tools/creatures/wild_frames.gd"
 ## The beasts of the open country as a player meets them, through his own camera: a bear's warning and the way out of it, a
 ## deer brought down with the bow and dressed, and what feet leave in snow, mud and sand.
 ##   REALM_REGION=1 godot --path game --script res://tools/creatures/hunt_film.gd -- out=<dir> --saves-root=<dir> --prefs-dir=<dir>
-##     [do=bear,hunt,prints,tour] [kinds=seal,crab,...] [seed=<n>]
+##     [do=bear,hunt,prints,tour,fur,sand] [kinds=seal,crab,...] [seed=<n>]
 ## `tour`: the nearest group of each of the kinds in its own land, from where it does not mind him, near, and as he comes on.
+
+## `fur`: a bear, a wolf and an elephant in the open country's own light, in the sun and in a shadow. `sand`: sand in the wind.
 
 const SOILS := {1: "snow", 2: "mud", 3: "sand"}
 
@@ -28,9 +30,88 @@ func _film(lv: Node, world: ValleyWorld, _wm: WildMonsters, rider: RigActor, cam
 		await _tour(lv, world, rider, view, cam)
 	if what.has("prints"):
 		await _prints(lv, world, rider, dir, view, cam)
+	if what.has("fur"):
+		await _fur(lv, world, rider, cam)
+	if what.has("sand"):
+		await _sand(lv, world, rider, view, cam)
 	if own != null:
 		own.make_current()
 	return true
+
+
+## Each beast stands on the meadow at three hours, in the sun and then under a board that keeps the sun off it and is not in the
+## picture: its colour in the shade is the sky's light on its coat and nothing else.
+func _fur(lv: Node, world: ValleyWorld, rider: RigActor, cam: Camera3D) -> void:
+	var c := Vector2(rider.global_position.x, rider.global_position.z) + Vector2(0.0, 40.0)
+	_put(lv, world, rider, c + Vector2(0.0, 30.0), c)
+	print("FILM fur at %s, there %s" % [c, await _here(lv, world, rider)])
+	await _seconds(3.0)
+	_clear_cards()
+	cam.make_current()
+	for id: String in ["brown_bear", "wolf", "elephant"]:
+		var st := CreatureLibrary.spec_of(id).get("stature", {}) as Dictionary
+		var high := maxf(float(st.get("height", 1.0)), 0.8)
+		var y := world.ground_y_at(c.x, c.y)
+		var crowd := CreatureCrowd.make("Fur", id, [], 1, true)
+		world.add_child(crowd)
+		crowd.global_position = Vector3(c.x, y, c.y)
+		var pl := CreatureCrowd.Play.new()
+		pl.clip = maxi(0, crowd.model.clip_index("stand"))
+		pl.last = pl.clip
+		crowd.begin()
+		crowd.add(Transform3D.IDENTITY, pl)
+		crowd.finish()
+		var board := MeshInstance3D.new()
+		var slab := BoxMesh.new()
+		slab.size = Vector3(60.0, 0.2, 60.0)
+		board.mesh = slab
+		board.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		world.add_child(board)
+		board.global_position = Vector3(c.x, y + 26.0, c.y)
+		for hour: float in [9.0, 13.0, 18.0]:
+			(lv.get("ai_director") as AiDirector).set_hour(hour)
+			var snap: Dictionary = (lv.get("session").call("sync_weather_to_world", world.region.design.biome_at(c.x, c.y), -1, true) as Dictionary).duplicate(true)
+			snap["hour"] = int(hour)
+			snap["minute"] = 0
+			lv.get("atmosphere_rig").call("apply_snapshot", snap, {"target_center": Vector3(c.x, y, c.y), "volume_radius": 30.0, "volume_height": 20.0, "apply_shader_globals": true, "precip_density_scale": 1.0})
+			for shade: bool in [false, true]:
+				board.visible = shade
+				var away := maxf(high, float(st.get("length", 1.0)) * 0.7) * 2.3
+				cam.global_position = Vector3(c.x + away, y + high * 0.95, c.y + away * 0.35)
+				cam.look_at(Vector3(c.x, y + high * 0.5, c.y))
+				await _seconds(0.7)
+				await _save("fur_%s_%02d_%s" % [id, int(hour), "shade" if shade else "sun"])
+		board.queue_free()
+		crowd.queue_free()
+
+
+func _sand(lv: Node, world: ValleyWorld, rider: RigActor, view: RegionFaunaView, cam: Camera3D) -> void:
+	var f := view.fauna
+	var best := {}
+	var c0 := f.cell_at(-f.design.half, -f.design.half)
+	var c1 := f.cell_at(f.design.half, f.design.half)
+	for cz in range(c0.y, c1.y + 1):
+		for cx in range(c0.x, c1.x + 1):
+			for g: Dictionary in f.cell_plan(Vector2i(cx, cz)):
+				if String(g["kind"]) == "blowing_sand" and (best.is_empty() or (g["c"] as Vector2).length() < (best["c"] as Vector2).length()):
+					best = g
+	if best.is_empty():
+		print("FILM no sand in the wind in this land")
+		return
+	var c := best["c"] as Vector2
+	_put(lv, world, rider, c + Vector2(12.0, 0.0), c)
+	print("FILM sand at %s, there %s" % [c, await _here(lv, world, rider)])
+	(lv.get("ai_director") as AiDirector).set_hour(16.0)
+	await _seconds(4.0)
+	_clear_cards()
+	cam.make_current()
+	var y := world.ground_y_at(c.x, c.y)
+	for shot: Array in [["wide", 20.0, 6.0], ["eye", 13.0, 1.7], ["low", 7.0, 0.5]]:
+		cam.global_position = Vector3(c.x + float(shot[1]), maxf(world.ground_y_at(c.x + float(shot[1]), c.y), y - 2.0) + float(shot[2]), c.y)
+		cam.look_at(Vector3(c.x, y + 0.5, c.y))
+		await _seconds(0.5)
+		await _save("sand_%s" % shot[0])
+	print("FILM sand: %d hairs of it drawn" % view._streak_n)
 
 
 ## The nearest group of these kinds that shows by day: the plan's own group.

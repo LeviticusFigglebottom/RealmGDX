@@ -3234,6 +3234,11 @@ func _sync_visuals(dt: float) -> void:
 		mmi.multimesh.set_instance_custom_data(int(rec.mm_index), posed[1])
 
 
+## How a body leans with the ground it stands on: a hall's floor is level (WildBestiary's is not).
+func _on_slope(_rec: Dictionary, _at: Vector3, _clip: String, _dt: float) -> Basis:
+	return Basis.IDENTITY
+
+
 ## Centre to centre distance to whoever the body is fighting (as of this tick's rows); INF when nobody.
 func _quarry_gap(rec: Dictionary) -> float:
 	var best := INF
@@ -3373,6 +3378,7 @@ func _sync_crowds(dt: float) -> void:
 		if absf(float(rec.turned)) > 0.001:
 			var way := sgn if sgn != 0.0 else signf(float(rec.turned))
 			basis = basis * Basis(Vector3.UP, SIDE_TURN * way * float(rec.turned)) * Basis(Vector3.BACK, SIDE_TIP * -way * float(rec.turned))
+		basis = basis * _on_slope(rec, at, clip, dt)
 		if lurking:
 			at.y += LURK_UP_M
 			basis = basis * Basis(Vector3.FORWARD, PI)      # clinging to the ceiling, belly up, until it drops

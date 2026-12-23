@@ -136,6 +136,8 @@ func _run() -> void:
 	_ok(FaunaLife.stands(bear, 60.0) == "" and FaunaLife.stands(bear, 12.0) == "stand" and FaunaLife.stands(bear, 3.0) == "back", "a bear stands its ground, and gives way at arm's length")
 	_ok(FaunaLife.stands(f.kinds["deer"] as Dictionary, 3.0) == "", "a deer does neither")
 	_knees()
+	_lean()
+	_apart(f)
 	_warmth()
 	print("FAUNA LIFE: %s (%d passed, %d failed)" % ["PASS" if fails == 0 else "FAILED", passed, fails])
 	quit(0 if fails == 0 else 1)
@@ -248,3 +250,43 @@ func _knees() -> void:
 	_ok(_plays(o, r, "sleep", 1.0) == PackedStringArray(["sleep"]), "a beast without the clips just lies down")
 	c.free()
 	o.free()
+
+
+## A long body on a hillside: both its ends are on the ground, whichever way it lies.
+func _lean() -> void:
+	var lean := preload("res://creatures/ground_lean.gd")
+	var hill := func(x: float, z: float) -> float: return 0.45 * x - 0.2 * z
+	var worst := 0.0
+	var level := 0.0
+	for i in 12:
+		var yaw := TAU * float(i) / 12.0
+		var b := Basis(Vector3.UP, yaw) * lean.follow({}, Vector2(3.0, 5.0), yaw, 0.2, true, 0.1, hill)
+		for end: Vector3 in [Vector3(0, 0, 0.4), Vector3(0, 0, -0.4), Vector3(0.12, 0, 0), Vector3(-0.12, 0, 0)]:
+			var at := b * end
+			worst = maxf(worst, absf(at.y - float(hill.call(at.x, at.z))))
+			level = maxf(level, absf(float(hill.call((Basis(Vector3.UP, yaw) * end).x, (Basis(Vector3.UP, yaw) * end).z))))
+	_ok(worst < 0.03, "a sleeper lies along its slope, %.0f mm off it at the most" % (worst * 1000.0))
+	_ok(level > 0.15, "planted: laid level it hangs %.0f mm in the air" % (level * 1000.0))
+
+
+## Nobody of a herd stands in another.
+func _apart(f: RegionFauna) -> void:
+	var near := INF
+	var asked := 0
+	var bad: Array[String] = []
+	for c: Vector2i in _cells(f):
+		for g: Dictionary in f.cell_plan(c):
+			var a := float((f.kinds[String(g["kind"])] as Dictionary).get("apart_m", 0.0))
+			if String(g["cls"]) != "ground" or a <= 0.0:
+				continue
+			var mem: Array = g["m"]
+			for i in mem.size():
+				for j in i:
+					var d := (mem[i]["p"] as Vector2).distance_to(mem[j]["p"] as Vector2) / (a * (0.7 if bool(mem[i].get("kid", false)) else 1.0))
+					asked += 1
+					near = minf(near, d)
+					if d < 0.999:
+						bad.append("%s %.2f" % [g["kind"], d])
+	_ok(asked > 100 and bad.is_empty(), "%d pairs of a herd, the nearest at %.2f of the room they need %s" % [asked, near, bad.slice(0, 4)])
+	var way := Vector2.RIGHT
+	_ok(RegionFauna._clear_of([{"p": Vector2.ZERO}], Vector2.ZERO, way, 0.1, 1.6).length() >= 1.6 and RegionFauna._clear_of([{"p": Vector2.ZERO}], Vector2.ZERO, way, 0.1, 0.0).length() < 0.2, "planted: without its room the second ox stands in the first")
