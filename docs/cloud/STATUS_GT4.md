@@ -180,3 +180,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 06:09 UTC: 054304_press: checked on the parent ad69750d as well, 31 of 31: the empty prompt is the branch's. 052942_aldric2 final: its one red, MIGHT8 (c), is on 533491564 too.
 - 2026-12-23 06:10 UTC: 054754_arms2: two of the four parts were killed for memory (each fight's own site is never let go, 0.4 GB a foe); it goes on in pieces of three foes, 10 of 107 are there.
 - 2026-12-23 06:15 UTC: **060855_warden: every script loads; test_vault_warden_answers 12 of 12, whole table in the RES; test_vault_warden_body 8 of 8.**
+- 2026-12-23 06:16 UTC: **060950_answers4 final: hive_queen's "no dodge" is the venom of missed bites; with 6d8e177a put in she is 10 of 10. The answers and table branches lack that repair.** GT4 takes 061153_press2 and 061204_temper. 060855_warden: test_vault_warden 32 of 32 as well.
