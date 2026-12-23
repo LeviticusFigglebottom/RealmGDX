@@ -74,7 +74,7 @@ M1 proves the Mod Manager turns the pack on and the restart loads it; M9 that tu
   opened to registry ids (C++ knob validation, like biomes): a later part.
 - **Errand goals** are one kind (bring a market good to the board). Visit, deliver-to-person and kill goals would use
   the quest predicates; not done.
-- **No in-game installer**: the player copies the folder into the mods folder by hand.
+- **No in-game installer**: the player copies the folder into the mods folder by hand (the Mods page opens it).
 - **Rendering**: llvmpipe / NOT GPU-verified. Nothing here was seen on a GPU.
 
 ## 6. What the PC must photograph
@@ -121,3 +121,16 @@ offered while the page is first drawn under the default setting; choosing the se
 
 **To photograph:** New Journey with the seventh card (1080p and 2560x1080), and the same page with a broken preset's line;
 the peat cutting's mouth and first room with `REALM_REGION=1`, seed 1 (slot 2, the abandoned mine at about (-600, -670), "The Quiet Diggings").
+
+## 8. What a maker and a player are told (branch `claude/cloud-t-world2`)
+
+| | Where | Proof |
+|---|---|---|
+| Where the mods folder lies, and a button that opens it | the Mods page's first card: the path as this system writes it, **Open the mods folder** (mouse, keys, pad; without a screen it only names the folder). The guide gives the Windows and Linux paths | `test_pack_refs` R4 |
+| **Turn on** by Enter | the Mods page | `test_camp_mod_e2e` K1 |
+| Which rows need the wide country, and that no setting turns it on | the guide, section 8; `mod_lint` "Good to know"; the pack's card (rule: `wide_country` in `data/packs/registries.json`) | `test_pack_refs` R4, `test_refs.py` |
+| A row that names a good, item, hoard or spell that is not there is refused | the game (`game/core/packs/data_pack_refs.gd`) and `mod_lint` (`packlib/refs.py`), by one rule (`refs` in `registries.json`) | `test_pack_refs` R1, `test_refs.py`, planted in both |
+| An errand that pays less than its goods cost at the base price | a warning of `mod_lint`; the kit's errand pays 120 | `test_refs.py`; prices held equal by `test_pack_refs` R2 |
+| A pack that could not be used, or not whole | one line on the title, over the corner links | `test_pack_refs` R3 |
+
+Stories (`stories/lines`) name no goods today; the second setting's works, places and offers do, and are checked.

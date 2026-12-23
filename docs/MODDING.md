@@ -15,12 +15,21 @@ my_pack/
   README.md, preview.png        allowed, never read
 ```
 
-Put the folder in the game's `mods` folder (`user://mods/`, or the folder named by `REALM_MODS_DIR`) and list
-its id in `mods/enabled.json`:
+Put the folder in the game's `mods` folder and list its id in `mods/enabled.json`:
 
 ```json
 { "format": "realm-pack-enabled/1", "enabled": ["my_pack"] }
 ```
+
+**Where the `mods` folder lies on your disk.** It is made the first time you press **Open the mods folder** on the game's
+**Mods** page (Title, **Mods**); that page also shows its path.
+
+| System | Folder |
+|---|---|
+| Windows | `%APPDATA%\Godot\app_userdata\Realm\mods` (paste it into the address bar of a file window) |
+| Linux | `~/.local/share/godot/app_userdata/Realm/mods` (under `$XDG_DATA_HOME` when that is set) |
+
+The environment variable `REALM_MODS_DIR` names another folder instead. The files in this guide call it `user://mods/`.
 
 A pack that is not listed does nothing. `REALM_NO_MODS=1` turns every pack off. Packs are read when the game
 starts; restart after changing them.
@@ -28,6 +37,9 @@ starts; restart after changing them.
 Players turn packs on and off in the game: Title, **Mods** (the Mod Manager) lists every pack in the mods folder,
 valid or not with its reason, and the clashes between packs; turning one on writes `enabled.json` for you. Only the
 host can change the list. The change takes effect at the next start.
+
+When a pack that is turned on could not be used, or not all of it, the title says so in one line and the Mods page gives
+the reason. The rest of the game, and the rest of the pack, go on without it.
 
 Two worked examples: `tools/mod_lint/examples/example_pack/` shows every merge case on small registries, and
 `tools/mod_lint/examples/heathland_kit/` adds a biome, a culture, a building, a quest, an item and a spell (section 8).
@@ -176,7 +188,15 @@ One file is rejected (the rest of the pack still loads) when:
   the game ships, written exactly as `res://fonts/<name>.ttf`.
 
 One row is rejected (the rest of the file still loads) when it loses its id, lacks a key its registry
-requires, or tries to remove a row that cannot be removed.
+requires, tries to remove a row that cannot be removed, or names something that is not there: an errand for a good no
+market sells, a reward hoard or spell nobody made, a hoard with an unknown item, a piece of the second setting's work, a
+place or an offer for a good that setting has not. The report says which name and lists what there is:
+
+```
+pack:my_pack  quests/errands.json errands  horn: there is no good 'unicorn' (goal.good); there are: grain, meat_fish, ...
+```
+
+What your own pack (or another that is turned on) brings counts as there.
 
 ## 6. Check your pack
 
@@ -190,6 +210,9 @@ lists conflicts with other packs, and runs the game's own data checks over the m
 means the game will load it. `--strict` also fails on warnings; `--emit-merged DIR` writes the merged data so
 you can read exactly what the game will see.
 
+It also warns of an errand that pays less than its goods cost at the base price, and tells you ("Good to know") which of
+your rows need the wide country.
+
 ## 7. Scaffold a starter pack (M13 SDK)
 
 ```
@@ -200,6 +223,17 @@ python3 -I -B tools/mod_lint/scaffold_pack.py --id my_pack --name "My Pack" --ki
 starter JSON overrides conforming to `data/packs/registries.json`, and passes `mod_lint.py --strict` out of the box.
 
 ## 8. Add content, step by step
+
+**What a player can meet today.** The game begins in one town and its valley. The wide country round it (other hamlets,
+their lands and peoples, the deep places out there) is not finished: no setting in the game turns it on, and only a
+developer's switch (`REALM_REGION=1` in the environment before the game starts) does. So:
+
+| Kind of row | Met by a player today |
+|---|---|
+| a quest (8.4), an item (8.5), a spell (8.6), a preset (8.7), a story (8.8), the second setting's camp (10) | yes |
+| a biome (8.1), a culture (8.2), a building of your own in a hamlet (8.3), a kind of dungeon (8.9) | only in the wide country. They load, are checked and listed, and wait |
+
+The Mods page and `mod_lint` say this of every pack that has such rows. The rest of the pack works without the country.
 
 Every step is a JSON file in your pack's `data/` folder; no step needs code. The finished pack is
 `tools/mod_lint/examples/heathland_kit/`; copy it and rename. Words a player reads go in the theme's files
@@ -251,6 +285,11 @@ founds keep the game's cultures.
 `goal` and `reward` are required. The errand is posted on the arrival town's notice board; the player takes it
 into the journal, buys or brings the goods, and hands them in at the board for the reward. Market goods:
 `grain`, `meat_fish`, `timber`, `stone`, `iron`, `tools_weapons`, `cloth`, `luxury`.
+
+**Let it pay.** The player buys the goods. At the base price one load costs: grain 12, meat_fish 16, timber 12, stone 16,
+iron 28, tools_weapons 48, cloth 24, luxury 80; a market that is short of them asks several times that (two timber were
+seen at 95). `mod_lint` warns when `reward.pay` is below the base price of the goods. The kit's errand asks two timber
+and pays 120.
 
 ### 8.5 An item
 
@@ -351,11 +390,23 @@ document. The worked example is `tools/mod_lint/examples/shore_traders`: no code
 | work with a choice | `themes/<theme>/quests/work.json` | `works[]`: `giver` (a site), `need`, and `ends[]`, each with what it takes, gives and marks (`flags`) |
 | what a night or a place costs, a wrong and its price | `themes/<theme>/structures/world_sites.json` | `sleep.pay`, `free`, `owe`; `acts[]` (`take`: the first price the player can pay, `give`, `flags`, `unflags`) |
 | when nobody trades | `themes/<theme>/economy/exchange.json` | `closed` (`when`, `text`) |
-| what people say of it later | the same file | `mentions[]` (`when`, `text`, `bark`), `talk[]` (questions a person can be asked) |
+| what people say of it later | the same file | `mentions[]` (`when`, `text`, `own`, `bark`), `talk[]` (questions a person can be asked) |
+| what people say of their own days | the same file | `chat[]` (`who`, `when`, `text`, `bark`): their work, the weather, the night, one another |
+| what the clan has put by | the same file | `store` (`start`, `max`, `words`); ends and acts change it with `"store": n`; `{store}` in a text is the word for it |
+| what each morning brings | the same file | `mornings[]` (`when`, `once`, `store`, `flags`, `line`): what is eaten, what the weather takes, who comes home |
 | the camp's feasts and small days | `themes/<theme>/cultures/<culture>.json`, `_observances.json` | `holidays.<id>.name`; with `"layer": "over_default"` a theme names only what it changes |
 
-`when` reads the player's own days: `{"has": [flags], "not": [flags], "days": {flag: n}, "until": {flag: n}}`. Besides
-your own flags there are `taken:<work>`, `done:<work>`, `met:<site>`, `gathered:<good>`, `ate`, `slept`. A site, a
+`when` reads the player's own days: `{"has": [flags], "not": [flags], "any": [flags], "days": {flag: n}, "until": {flag: n},
+"hours": {flag: n}, "weather": [..], "night": [..], "season": [..], "store": {"min": n, "max": n}, "carries": {good: n}}`.
+`days` counts mornings since the flag was set, `hours` the hours. A line that says "yesterday", "all night" or "for a day"
+must wait for them: people are talked to minutes after the deed too. `weather` is the sky now and `night` the worst of last
+night (`clear`, `overcast`, `fog`, `rain`, `storm`, `snow`, `blizzard`, `heatwave`, `sandstorm`).
+
+`text` and `bark` may be a list, and `own` gives one person their own words (`{"<resident key>": text}`): nobody says to the
+player what he has already heard that day, so a line that many may say needs several texts, or most people keep silent.
+A repeated work (`"repeat": true`) should be bounded: `"every": 3` (mornings), or a `when` on the store.
+
+Besides your own flags there are `arrived`, `taken:<work>`, `done:<work>`, `met:<site>`, `gathered:<good>`, `ate`, `slept`. A site, a
 person, an offer, a line and a piece of work may all carry one, so what the player chose changes what stands.
 
 How a player turns it on: put the pack's folder in the mods folder (`user://mods/<id>/`), then in the game
