@@ -273,3 +273,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 14:57 UTC: **prod-motion-stand c6dbda70 (144415_motion, first of all): test_at_ease 736 of 736 and most suites green; two reds, both from 8d7edeeb: the weapon touches the shield in three crossing blows (test_weapon_fit), and test_ride_pose finds him unseated and with no sword in hand on horseback (test_saddle_fight is green).** Base 818bd4e4 is green in the first.
 - 2026-12-23 15:03 UTC: GT3 takes 1223_150029_worldgen (ab13c99e).
 - 2026-12-23 15:07 UTC: GT3 takes 1223_150541_creatures (a42682e7).
+- 2026-12-23 15:12 UTC: heartbeat (running: 1223_144250_worldgen test_home_land_climate_plant_thin.on_ab13c99e, 1223_144250_worldgen test_biome_flora.on_ab13c99e, 1223_150541_creatures test_fauna_life, 1223_150541_creatures test_creatures; 8 waiting)
