@@ -1383,9 +1383,17 @@ const BIG_SLIDE_RATE := 0.6               # rad/s
 var _big_slide := 0.0
 var _big_drawn := false
 const BIG_RATE := 1.6                     # per second, 0 to 1
-## A giant (taller than GIANT_M) stands with his head out of the picture when one is at his feet: locked on him the lens goes
-## further back still, and the view (not the arm, or the lens would sink to the floor) tilts up until his head is in it, as
-## far as the hero's own breast stays at the lower edge. In the free view where he looks is the player's.
+## Locked on a big foe the middle of the picture lies between his breast and the hero's head (lead, the Warden's second film: it
+## lay on the wall over his crest, the fight stood in the lower corner and the hero was cut at the knee). The view tilts, not
+## the arm, or the lens would leave its height: his crest BIG_CREST_AT up from the middle, and lower if the hero's soles want
+## it; but what he raises over his crest stays in, and before a giant (taller than GIANT_M, for whom the lens goes further back
+## still) his head comes before the hero's legs, as far as the hero's breast stays at the lower edge. In the free view where he
+## looks is the player's.
+const BIG_CREST_AT := 0.5                 # of half the picture's height: a quarter of the picture below its upper edge
+const BIG_SOLES_AT := -0.92
+const BIG_RAISED_AT := 0.94
+const BIG_RAISED_K := 1.42                # what he lifts over his head stands so high (his height 1): the Warden's halberd 1.45
+static var big_frame := true              # (a variable for the plant in test_big_foe_camera only)
 const GIANT_M := 3.2
 const GIANT_FULL_M := 9.0
 const GIANT_BACK_K := 0.7                 # so much further at GIANT_FULL_M
@@ -1488,15 +1496,23 @@ func _giant_back() -> float:
 	return lerpf(1.0, 1.0 + GIANT_BACK_K, clampf((_foe_h - GIANT_M) / (GIANT_FULL_M - GIANT_M), 0.0, 1.0)) if is_locked() else 1.0
 
 
-## How far the locked view is to tilt up from `pitch` (rad) at a lens at `lens`: 0 for anyone whose head is in it.
+## How far the locked view is to tilt (rad, up is more) from `pitch` at a lens at `lens`: 0 before a man.
 func _tilt_for(lens: Vector3, pitch: float, feet: Vector3) -> float:
-	if not is_locked() or _foe_h <= GIANT_M or _big <= 0.0:
+	if not is_locked() or _big <= 0.0 or not big_frame:
 		return 0.0
-	var half := deg_to_rad(cam.fov) * 0.5
-	var flat := maxf(Vector2(_foe_at.x - lens.x, _foe_at.z - lens.z).length(), 0.5)
-	var head := atan2(_foe_at.y + _foe_h * 0.97 - lens.y, flat)
-	var breast := atan2(feet.y + 1.1 * body_scale - lens.y, maxf(Vector2(feet.x - lens.x, feet.z - lens.z).length(), 0.5))
-	return clampf(head + GIANT_EDGE - (pitch + half), 0.0, maxf(0.0, breast - GIANT_EDGE - (pitch - half))) * _big
+	var ahead := -cam.global_basis.z * Vector3(1.0, 0.0, 1.0)
+	ahead = ahead.normalized() if ahead.length_squared() > 0.0001 else Vector3.FORWARD
+	var half := tan(deg_to_rad(cam.fov) * 0.5)
+	var to_foe := maxf((_foe_at - lens).dot(ahead), 0.5)
+	var to_him := maxf((feet - lens).dot(ahead), 0.3)
+	# (each: the pitch at which that point stands at that height of the picture)
+	var crest := atan2(_foe_at.y + _foe_h * 0.97 - lens.y, to_foe) - atan(half * BIG_CREST_AT)
+	var soles := atan2(feet.y - lens.y, to_him) - atan(half * BIG_SOLES_AT)
+	var his_soles := atan2(_foe_at.y - lens.y, to_foe) - atan(half * BIG_SOLES_AT)
+	var raised := atan2(_foe_at.y + _foe_h * (BIG_RAISED_K if _foe_h <= GIANT_M else 1.0) - lens.y, to_foe) - atan(half * BIG_RAISED_AT)
+	var breast := atan2(feet.y + 1.1 * body_scale - lens.y, to_him) + atan(half) - GIANT_EDGE
+	var want := minf(maxf(minf(crest, minf(soles, his_soles)), raised), maxf(breast, minf(soles, his_soles)))
+	return (want - pitch) * _big
 
 
 ## The locked view's shoulder for the foe he is at.
