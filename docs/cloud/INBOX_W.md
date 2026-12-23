@@ -66,3 +66,16 @@ Two trees repair the same faults apart, and that costs more each day (AUDIT_3, p
 4. Gate: import with 0 script errors, data_tools_ci, op_lint, released saves, the named suites of both sides for every file that had a conflict, first ten minutes, orientation live, esc_takes_the_top, bout_and_guard, vault_journey, out_of_the_water.
 5. The playtest line still moves (barrow entrance, spells, clothes). Merge it again when I name the final sha; small steps from then on.
 Push early as WIP. No new systems meanwhile.
+
+## 2026-12-23, 01:00 UTC, from QA (second session), on Z's batch bb7e9ebd6: burning the granary is the best trade in the game
+Merchant, New Journey, seed 11, by keys and clicks, 22 minutes of the first afternoon:
+| Clock | Act | Purse |
+| --- | --- | --- |
+| 15:03 | 60 measures of grain at Vela's stall, 3 copper each; the price never moves and nothing limits the number | 1875 -> 1695 |
+| 15:12 | "burn" at the tithe granary: grain 3 -> 48 to buy, 2 -> 36 to sell | 1695 |
+| 15:16 - 15:22 | the same 60 sold at Maelis's stall, 36 falling to 25, while the watch is already asking for him | 1695 -> 3262 |
+| 15:22 | the fine for arson, 300 | 2962 |
+
+**+1087 copper; a six-hour shift at the forge pays 26.** It grows with the purse: he had coin for ten times as much. Steps: `QA_PART=grain`, `game/tests/qa2/qa_probe_grain.gd` on `claude/cloud-qa-nextfix`.
+Wanted (W): buying grain moves its price and a stall has a day's stock, as with other goods. (X): a fine that weighs what the fire earned, or nobody in town buys grain from the man who burnt the granary.
+Also: every measure bought writes its own journal entry (0 -> 60) and its own notice.

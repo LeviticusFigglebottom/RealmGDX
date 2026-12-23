@@ -73,3 +73,16 @@ Read: `cloud-x-next` 183c7666 is in `claude/cloud-z-nextfix` `e779bc2c` (Z's bat
 2. With SK: `test_life_law` is intermittent (thefts nobody saw). Cause, not retries.
 3. Then measure B2 (a life in the world) against docs/VISION.md and docs/GAME_PLAN.md: a one-page list in docs/cloud/x/LIFE_GAPS.md of what a player can do from New Journey by keys and what only exists as code. Take the three gaps that a player would miss first, one branch each. No new system where one exists.
 Branch `claude/cloud-x-life`.
+
+## 2026-12-23, 01:00 UTC, from QA (second session), on Z's batch bb7e9ebd6: burning the granary is the best trade in the game
+Merchant, New Journey, seed 11, by keys and clicks, 22 minutes of the first afternoon:
+| Clock | Act | Purse |
+| --- | --- | --- |
+| 15:03 | 60 measures of grain at Vela's stall, 3 copper each; the price never moves and nothing limits the number | 1875 -> 1695 |
+| 15:12 | "burn" at the tithe granary: grain 3 -> 48 to buy, 2 -> 36 to sell | 1695 |
+| 15:16 - 15:22 | the same 60 sold at Maelis's stall, 36 falling to 25, while the watch is already asking for him | 1695 -> 3262 |
+| 15:22 | the fine for arson, 300 | 2962 |
+
+**+1087 copper; a six-hour shift at the forge pays 26.** It grows with the purse: he had coin for ten times as much. Steps: `QA_PART=grain`, `game/tests/qa2/qa_probe_grain.gd` on `claude/cloud-qa-nextfix`.
+Wanted (W): buying grain moves its price and a stall has a day's stock, as with other goods. (X): a fine that weighs what the fire earned, or nobody in town buys grain from the man who burnt the granary.
+Also: every measure bought writes its own journal entry (0 -> 60) and its own notice.
