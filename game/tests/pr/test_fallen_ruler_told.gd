@@ -2,7 +2,7 @@ extends SceneTree
 ## Cloud PR gate, spec ledger S07: a month after a ruler falls the town still tells of it, by name.
 ## A New Journey by its buttons, then days pass until the walked town's realm has lost its ruler; a month later:
 ##   FR01 the Chronicle's own notables hold it in mind (Chronicle.get_fates, SIM_CONTRACT 20.15)
-##   FR02 the interact key before one of the townsfolk: somebody brings it up unasked, with the new ruler's name, and
+##   FR02 the interact key before one of the townsfolk: somebody brings it up unasked, with the fallen ruler's name, and
 ##        not everybody does
 ##   FR03 asked "Heard any rumours?" by the choice's button, one who had not brought it up tells it by name
 ##   FR04 the same person does not tell it to him twice
@@ -32,7 +32,7 @@ func _initialize() -> void:
 ## The newest throne of the town's own realm that changed hands and is still spoken of, or {}.
 func _throne() -> Dictionary:
 	for f: Dictionary in TownFates.of(v.session):
-		if bool(f.home) and String(f.what) in ["heir", "coup", "claim"]:
+		if bool(f.home) and String(f.what) in ["heir", "coup", "claim"] and String(f.old_ruler) != "" and String(f.line) != "heir.sits":
 			return f
 	return {}
 
@@ -85,7 +85,7 @@ func _ask(id: String) -> bool:
 
 
 func _names(lines: Array, who: String) -> bool:
-	return lines.any(func(t: String) -> bool: return t.contains(who))
+	return who != "" and lines.any(func(t: String) -> bool: return t.contains(who))
 
 
 func _go() -> void:
@@ -126,7 +126,8 @@ func _go() -> void:
 	# ---- the townsfolk
 	var talk := ValleyTalk.of(v)
 	talk.responded.connect(func(resp: Dictionary) -> void: _last = resp)
-	var who := String(f.get("ruler", "nobody"))
+	# The fallen ruler's name: only this news has it (any talk of the realm may name the one who rules now).
+	var who := String(f.get("old_ruler", "nobody"))
 	var met := 0
 	var told := 0
 	var teller := ""
@@ -152,7 +153,7 @@ func _go() -> void:
 				asked = key
 				print("asked, %s: %s" % [a.speaker, " / ".join(news)])
 				var again := _said() if await _ask("topic:rumours") else ["(no such choice)"]
-				u.check(not again.is_empty() and not _names(again, String(f.old_ruler)) and again != ["(no such choice)"], "FR04 not told twice", again)
+				u.check(not again.is_empty() and not _names(again, who) and again != ["(no such choice)"], "FR04 not told twice", again)
 		await _close_talk()
 	u.check(told > 0 and told < met, "FR02 somebody brings it up unasked", [told, met, teller])
 	u.check(asked != "", "FR03 asked for news, a person tells it by name", met)
