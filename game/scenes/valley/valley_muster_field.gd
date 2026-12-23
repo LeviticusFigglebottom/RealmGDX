@@ -264,6 +264,7 @@ func _build_line(aid: int) -> void:
 		var heavy := (k % 4) == 3
 		var a := ValleySiegeProps.figure(levy_line, "Levy%02d" % k, aid * 131 + k * 17 + 5, "watch", "great_dane_axe" if heavy else "falchion",
 			"iron", "" if heavy else "buckler", p, _field_yaw)
+		a.at_peace(true, true)                           # they muster, they do not fight yet
 		levy_bodies.append(a)
 		levy_names.append(String(names[k]) if k < names.size() else "")
 	_say(words("gather") % String(_host_row.get("realm_name", "")))
