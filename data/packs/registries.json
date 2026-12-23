@@ -3960,6 +3960,11 @@
    ]
   },
   {
+   "id": "themes.towns.duties",
+   "match": "themes/*/towns/duties.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.own",
    "match": "themes/*/towns/own.json",
    "collections": []

@@ -322,6 +322,13 @@ func card_open() -> bool:
 	return _card != null and is_instance_valid(_card) and _card.is_open()
 
 
+## The card goes down as by "leave" (a part opens a card of its own).
+func put_down() -> void:
+	_talk = {}
+	if card_open():
+		_card.dismiss()
+
+
 ## The business's main page again, with `extra` words above the greeting (parts redraw with this after a choice).
 func present_main(lv: Node, extra: String) -> Dictionary:
 	return _present_main(lv, extra)

@@ -26,6 +26,7 @@ const FORGE_OFFSET := Vector3(1.2, 0.0, -2.4)
 var host: Node = null
 var card: InteractionCardPresenter = null
 var open_station := ""
+var house: Dictionary = {}          # {title, body}: the town's house the station is in (TownDuties); empty: the valley's own, in the open
 var ordering := false               # the card shows the smith's order page
 var picks: Dictionary = {}          # slot -> {station: {recipe, material, process}}
 var last_result: Dictionary = {}
@@ -96,11 +97,12 @@ func pick(station: String) -> Dictionary:
 	return by[station]
 
 
-## Opens the station's card for the local slot. True when shown.
-func open(station: String) -> bool:
+## Opens the station's card for the local slot, at the valley's own station or `in_house` of another town. True when shown.
+func open(station: String, in_house: Dictionary = {}) -> bool:
 	if not StationCraft.STATION_SPECS.has(station) or _session() == null:
 		return false
 	open_station = station
+	house = in_house
 	ordering = false
 	if card == null or not is_instance_valid(card):
 		card = InteractionCardPresenter.new()
@@ -198,7 +200,8 @@ func choices(station: String) -> Array:
 	var m := StationCraft.material_of(station, String(pk["material"]))
 	if station == "forge" and String(deep.get("station", "")) == station:
 		var waits := String(StationCraft.recipe_of(station, String(deep["recipe"])).get("label", "it"))
-		out.append({"id": "anvil:resume", "text": "Go back to the anvil", "hint": "%s waits there as you left it, and cold" % _first_up(waits)})
+		out.append({"id": "anvil:resume", "text": "Go back to the anvil", "hint": "%s waits there as you left it, and cold" % _first_up(waits),
+			"enabled": house.is_empty()})        # it lies on the anvil it was begun at
 	elif mode == "simple":
 		var r0: Dictionary = (StationCraft.RECIPES[station] as Array)[0]
 		var m0: Dictionary = (StationCraft.MATERIALS[station] as Array)[0]
@@ -214,7 +217,7 @@ func choices(station: String) -> Array:
 			out.append({"id": "cycle:process", "text": "Work: %s" % String(p["label"]), "hint": StationCraft.town_word(station, "process_hint") if StationCraft.is_town(station) else "How you work it"})
 		var need := StationCraft.forge_need(sess, slot, station, StationCraft.needs(station, String(pk["recipe"]), String(pk["material"]), String(pk["process"])))  # cloud SK
 		var short := sc.shortfall(sess, slot, need)
-		var by_hand := mode == "standard" and station == "forge"
+		var by_hand := mode == "standard" and station == "forge" and house.is_empty()      # the hero's places at the anvil are the home smithy's (ValleyAnvil)
 		out.append({"id": "anvil:begin" if by_hand else ("make" if mode == "standard" else "deep:begin"),
 			"text": "Work it at the anvil (%s)" % _time_words(station) if by_hand else ("%s it (%s)" % [_verb(station), _time_words(station, pk)]) if mode == "standard" else "Start the work by hand (%s)" % _time_words(station, pk),
 			"hint": "Takes " + needs_text(need, station) + ("" if short.is_empty() else " (you are short)"), "enabled": short.is_empty()})
@@ -235,7 +238,7 @@ func choices(station: String) -> Array:
 	if wearable != null:
 		var called := {"item": wearable.display_name.to_lower()}
 		out.append({"id": "wear", "text": StationCraft.town_word(station, "wear").format(called), "hint": StationCraft.town_word(station, "wear_hint")})
-	if station == "forge":
+	if station == "forge" and house.is_empty():      # orders are the home smith's (valley_smith_orders.json names him)
 		_order_rows(out, sess, sc, slot)
 	for md: String in StationCraft.MODES:
 		if md != mode:
@@ -307,9 +310,9 @@ func _present(notice: Dictionary) -> void:
 	var spec: Dictionary = StationCraft.STATION_SPECS[st]
 	var town := StationCraft.is_town(st)
 	card.present({
-		"title": String(spec["title"]),
+		"title": String(house.get("title", spec["title"])),
 		"subtitle": StationCraft.town_word(st, "subtitle") if town else {"forge": "Smithing", "kitchen": "Cooking", "bench": "Alchemy"}[st],
-		"body": StationCraft.town_word(st, "body").format({"keeper": _keeper_name(st)}) if town else {"forge": "The hearth glows under its hood; the anvil stands ready on its stump and the trough is full.",
+		"body": String(house["body"]) if house.has("body") else StationCraft.town_word(st, "body").format({"keeper": _keeper_name(st)}) if town else {"forge": "The hearth glows under its hood; the anvil stands ready on its stump and the trough is full.",
 			"kitchen": "A scrubbed table under the Flagon's eaves, a pail of water, stores in a barrel and a crate.",
 			"bench": "Bunches of herbs hang over a worn table; a small still sits on a charcoal pan beside the lantern."}[st],
 		"facts": facts(st),

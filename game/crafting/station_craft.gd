@@ -408,7 +408,10 @@ const LEVIED_PURSE_SHARE := 0.5         # the journeyman who minds the forge mea
 
 func keeper_on_levy(session: Object, station: String) -> bool:
 	var key := String(LEVIED_KEEPER.get(station, town_row(station).get("keeper", "")))
-	return key != "" and RealmWatch.on_levy(session, key)
+	if key == "" or not RealmWatch.on_levy(session, key):
+		return false
+	var vm: Variant = session.get(&"valley_map")      # the home town's keeper: another town's house has its own
+	return not (vm is ValleyMap) or (vm as ValleyMap).hamlets.is_empty() or int((vm as ValleyMap).hamlets[0]["settlement_id"]) == int(session.get(&"active_settlement_id"))
 
 
 ## What the station's own stock (SUPPLY goods) costs in this town against the realm's ordinary prices, 0.25..4 (the
