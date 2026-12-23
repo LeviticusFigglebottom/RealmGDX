@@ -23,9 +23,9 @@ extends SceneTree
 const LC := preload("res://tests/life/life_country.gd")
 const PARTS := {
 	"1": "5:hearthfolk/village,fjordfolk/town,imperial/village;6:clanfolk/town,fenfolk/village,wellfolk/town;7:steppe_riders/village,canopy_kin/town,hedgefolk/village;8:forgefolk/town,hearthfolk/town,fjordfolk/village",
-	"2": "9:imperial/town,clanfolk/village,fenfolk/town;10:wellfolk/village,steppe_riders/town,canopy_kin/village;11:hedgefolk/town,forgefolk/village,hearthfolk/village",
-	"3": "12:fjordfolk/town,imperial/village,clanfolk/town;13:fenfolk/village,wellfolk/town,steppe_riders/village;14:canopy_kin/town,hedgefolk/village,forgefolk/town",
-	"4": "15:hearthfolk/town,fjordfolk/village,imperial/town;16:clanfolk/village,fenfolk/town,wellfolk/village;17:steppe_riders/town,canopy_kin/village,hedgefolk/town;18:forgefolk/village,imperial/village,fenfolk/village",
+	"2": "9:hearthfolk/town,fjordfolk/village,imperial/town;10:clanfolk/village,fenfolk/town,wellfolk/village;11:steppe_riders/town,canopy_kin/village,hedgefolk/town;12:forgefolk/village,imperial/village,clanfolk/town",
+	"3": "13:hearthfolk/village,fjordfolk/town,imperial/village;14:clanfolk/town,fenfolk/village,wellfolk/town;15:steppe_riders/village,canopy_kin/town,hedgefolk/village",
+	"4": "16:forgefolk/town,hearthfolk/town,fjordfolk/village;17:imperial/town,clanfolk/village,fenfolk/town;18:wellfolk/village,steppe_riders/town,canopy_kin/village;19:hedgefolk/town,forgefolk/village,wellfolk/town",
 }
 const TIER := {"village": 1, "town": 2, "city": 3}
 const COLUMNS := ["healer", "watch", "gaol", "court", "stable", "homes", "river", "witness"]
