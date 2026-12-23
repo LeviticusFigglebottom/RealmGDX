@@ -3163,7 +3163,7 @@ func _shown_start() -> void:
 	for p: Vector2i in open_pages:
 		_shown_rect = _shown_rect.merge(RegionGrid.page_rect(p))
 	_shown_img = Image.create_empty(int(_shown_rect.size.x / RegionGrid.BLOCK_M), int(_shown_rect.size.y / RegionGrid.BLOCK_M), false, Image.FORMAT_RG8)
-	_shown_img.fill_rect(Rect2i(_shown_at(RegionGrid.page_rect(Vector2i.ZERO)), Vector2i.ONE * int(RegionGrid.PAGE_M / RegionGrid.BLOCK_M)), Color(1, 0, 0))
+	_shown_img.fill_rect(Rect2i(_shown_at(RegionGrid.page_rect(Vector2i.ZERO)), Vector2i.ONE * int(RegionGrid.PAGE_M / RegionGrid.BLOCK_M)), Color.RED)
 	_shown_tex = ImageTexture.create_from_image(_shown_img)
 	_page_mat.set_shader_parameter(&"shown_map", _shown_tex)
 	var blank := Image.create_empty(COVER_N, COVER_N, false, Image.FORMAT_R8)
@@ -3192,7 +3192,9 @@ func _note_shown(b: Block, on: bool) -> void:
 	elif not on and b.cover_layer >= 0:
 		_cover_free.append(b.cover_layer)
 		b.cover_layer = -1
-	_shown_img.set_pixelv(_shown_at(b.rect), Color(1.0 if on else 0.0, float(b.cover_layer + 1) / 255.0, 0.0))
+	var px := Color.RED if on else Color.BLACK                      # red: shown; green: its layer of plant cover
+	px.g = float(b.cover_layer + 1) / 255.0
+	_shown_img.set_pixelv(_shown_at(b.rect), px)
 	_shown_tex.update(_shown_img)
 	_note_step("_note_shown", Time.get_ticks_usec() - t0)
 
