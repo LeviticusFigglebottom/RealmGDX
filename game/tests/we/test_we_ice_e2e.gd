@@ -88,6 +88,16 @@ func _walk(to: Vector3, ticks: int, until := Callable()) -> int:
 	return i
 
 
+## The bridge warden (cloud U) stops whoever comes in his sight and asks for the toll, and the pond's bank is in it: paid.
+func _pay_warden() -> void:
+	for _i in 40:
+		if "pay" in LJ.card_ids(v):
+			LJ.press_card(v, "pay")
+			await _frames(6)
+			return
+		await _frames(2)
+
+
 func _days(state: String, n: int) -> void:
 	v.session.set_weather_mode(state)
 	for _i in n * 2:
@@ -111,6 +121,7 @@ func _story() -> void:
 		return
 	LJ.stand(v, b["at"], b["to"])
 	await _frames(20)
+	await _pay_warden()
 	await _walk(b["to"], 240, _swims)
 	_gate("IC1", _swims() and not ice.is_whole() and ValleyWeIce.state(s) == "", "the pond is water in a mild season", str(a.global_position))
 	# ---- thin ice
@@ -118,6 +129,7 @@ func _story() -> void:
 	s.weather_sim.ground_ice_bps = 1800
 	s.needs.warm_and_dry(0)
 	await _frames(20)
+	await _pay_warden()
 	_gate("IC2", ice.is_whole() and ice.skin.visible, "thin ice is there to see", "ice %d, made in %d us" % [s.weather_sim.ground_ice_bps, ice._made_us])
 	var hp0 := a.vitals.hp
 	await _walk(b["to"], 700, func() -> bool: return ice.breaks > 0)
@@ -172,6 +184,7 @@ func _story() -> void:
 	LJ.stand(v, b["at"], b["to"])
 	s.needs.warm_and_dry(0)
 	await _frames(20)
+	await _pay_warden()
 	await _walk(b["to"], 900, func() -> bool: return Vector2(a.global_position.x, a.global_position.z).distance_to(ValleyWeIce.centre()) < 2.5)
 	var p := a.global_position
 	var deep := v.world.water_level - v.world.landscape.sample_grid_height(p.x, p.z)
