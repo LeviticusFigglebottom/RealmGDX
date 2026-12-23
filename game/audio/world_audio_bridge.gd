@@ -283,6 +283,7 @@ var _caption_callbacks: Dictionary = {}         # slot (int) -> Array[Callable]
 var _caption_strips: Array[CaptionStrip] = []
 var _caption_signal_connected: bool = false
 var _current_biome_id: String = ""
+var _places_sound := false                 # give_way_to_places()
 
 # Underwater low-pass filter handles added to AudioServer (removed cleanly on surface / detach_all)
 var _submerge_fx: Dictionary = {}               # bus_name (StringName) -> AudioEffectLowPassFilter
@@ -1391,15 +1392,23 @@ func detach_material_audio(ma: MaterialAudio) -> void:
 # 6. Outdoor & Underground Biome Ambience Crossfade
 # ==============================================================================
 
+## While the world's own places sound (WorldSound's layer), the one bed a family has gives way: the biome is still
+## remembered and reported, and the bed sounds again from the next call after the layer has gone.
+func give_way_to_places(yes: bool) -> void:
+	if yes and not _places_sound and is_instance_valid(sound_bank):
+		sound_bank.set_ambience(&"", 1.5, bridge_seed, _active_slot, SoundBank.DEFAULT_AMBIENCE_DB)
+	_places_sound = yes
+
+
 ## Resolves a biome id (from data/biomes/_index.json), biome family, or amb_* cue name
 ## and smoothly crossfades SoundBank's Ambience bed.
 func set_biome_ambience(biome_id: String, fade_sec: float = 2.0, volume_db: float = -6.0) -> Dictionary:
 	var bank := _ensure_sound_bank()
 	var clean := biome_id.strip_edges().to_lower()
 	_current_biome_id = clean
-	if clean == "":
+	if clean == "" or _places_sound:
 		var r_off := bank.set_ambience(&"", fade_sec, bridge_seed, _active_slot, volume_db)
-		return _record_bridge_event(&"biome_ambience", r_off, {"biome_id": ""})
+		return _record_bridge_event(&"biome_ambience", r_off, {"biome_id": clean})
 	var cue := resolve_biome_ambience_cue(clean)
 	var r := bank.set_ambience(cue, fade_sec, bridge_seed, _active_slot, volume_db)
 	return _record_bridge_event(&"biome_ambience", r, {"biome_id": clean, "ambience_cue": cue})
