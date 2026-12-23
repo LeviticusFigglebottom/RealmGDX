@@ -1,4 +1,4 @@
-# Result 1223_132051_worldgen (final, 13:41 UTC, by GT3)
+# Result 1223_132051_worldgen (final, 13:42 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 730700ce4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Two names are not on 730700ce, nor on the worldgen, look, nature and pc-one branches I looked through: test_voxel_water and test_mat_surface.** For the first I run test_water (game/world/water/tests), the nearest there is. If the two are new, they have not been pushed.
@@ -15,7 +15,7 @@ test_water, run in place of test_voxel_water, is green.
 - A, two pins of Belorgard: flora scatter 43b1a745af026ff2/11263 (pin 7f492a19a507ede5/11085), woods 829c40999256fe37/6244 (pin 95c874e9e4693f04/6060). To be renewed if the change is wanted.
 - A2, three lands do not put their plants where the temperate one does: savanna 4412 of 6244 (889 in a tree's foot), deepwood 7498 (1523), steppe 3817 (939).
 - D: one border switches its draws only 3 times in 160 m (4 wanted).
-A run on 5f10b7bc, the branch's commit before, follows, to tell what is new.
+**New in 730700ce are the three A2 rows: savanna was green on 5f10b7bc; deepwood and steppe are new in the table (nine lands for seven) and red from the start. The test allows fewer than 40 plants in a tree's foot where a land leaves places empty; there are 889, 1523 and 939. Deepwood has more plants than the temperate land, which the rule does not allow either.** The two pins and the border row D are red there with the same numbers.
 
 1 pass, 7 not; SCRIPT ERROR 1; leaks at exit: test_home_land_climate_REPAIRED_COPY, test_home_land_climate_REPAIRED_COPY_plant_thin
 

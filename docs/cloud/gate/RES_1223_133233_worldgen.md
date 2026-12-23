@@ -1,4 +1,4 @@
-# Result 1223_133233_worldgen (part, 2 to come, 13:39 UTC, by GT3)
+# Result 1223_133233_worldgen (part, 1 to come, 13:42 UTC, by GT3)
 - branch: claude/prod-worldgen-land @ ecc5410da; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 `game/dialogue/dialogue_context.gd` is still CRLF in all its 312 lines on this branch (since 1f092a55, no word changed).
@@ -14,7 +14,7 @@ seed424242_tiny_cold f6609fc728447bc7d6f7f10795549ec36e843f65d8c7d46cb2e18156b70
 **test_region_lands: tiny, small and large, 12 seeds, PASS for the first time. Medium, 40 seeds, one row left:** tundra with 0.56 of its country (frozen, seed 22; 0.5 allowed), the same place since cc6e5360. The new rule, no land more than one step of warmth from its world, holds (9 degrees at most) and catches its two planted cases.
 **Huge, 40 seeds (left over from the older requests), red rows:** huge cold: worlds differ (11 sets in 40);
 
-2 pass, 4 not; SCRIPT ERROR 0; leaks at exit: none
+2 pass, 5 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -24,6 +24,7 @@ seed424242_tiny_cold f6609fc728447bc7d6f7f10795549ec36e843f65d8c7d46cb2e18156b70
 | test_region_lands_seeds_40_sizes_medium | **red** | 104 | 1.9 | 3 |
 | test_region_plan | **red** | 59 | 1.9 | 3 |
 | test_region_plan.run2 | **red** | 58 | 1.9 | 3 |
+| test_region_sweep | **red** | 389 | 3.8 | 3 |
 
 test_region_lands_seeds_40_sizes_huge:
 ```
@@ -51,6 +52,14 @@ test_region_plan.run2:
   [FAIL] [RGN-D3] golden digest seed7_default (Linux-measured) -- expected 101ba0990fd39ec33041838590467d382d80f7e243f99a96d839f99005a33b0e got 36486ddbc454716b661f34f450ed3a2ad3313f89082a9a5e10d95c40fd191652
   [FAIL] [RGN-D3] golden digest seed424242_tiny_cold (Linux-measured) -- expected 11388b112afe50820efcb299062e47679d7fcdc1e4e248ffaaeef47c967276df got f6609fc728447bc7d6f7f10795549ec36e843f65d8c7d46cb2e18156b70fe6d0
   [FAIL] [RGN-H1] planner sources: no raw RNG, clock, OS, files, scene tree, C-library maths or registry nouns -- region_planner.gd:pow( region_planner.gd:pow( region_planner.gd:pow( 
+```
+
+test_region_sweep:
+```
+FAIL east to west (2120 m in 64 s): the ground under the focus was live at every one of 319 looks (0 misses) and so was the ground 250 m ahead (125 misses)
+FAIL corner to corner (2998 m in 91 s): the ground under the focus was live at every one of 451 looks (0 misses) and so was the ground 250 m ahead (95 misses)
+FAIL static memory is back where it began: 2122 MB before, 2662 MB at the peak of the sweep, 2173 MB after
+REGION SWEEP: 3 FAILED
 ```
 
 test_region_lands_seeds_12_sizes_tiny_small_large, all L, T, W, Q and S lines:
