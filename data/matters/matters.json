@@ -87,7 +87,7 @@
     "whittles": {"pose": "tend", "says": ["It'll be a fox. It's always a fox.", "Mind the shavings. And the knife.", "A spoon, if the wood agrees."]},
     "loves_cheese": {"pose": "warm_hands", "says": ["Do you smell cheese? I'm sure I do.", "The blue one. With the rind. Oh, the rind.", "I dreamt of a cheese. A big one."]},
     "fears_water": {"pose": "idle_look", "says": ["I'll go round by the road, not the ford.", "Hear that river? It's listening.", "Don't stand so near the well."]},
-    "fears_dark": {"pose": "lantern", "says": ["Is it me, or is it darker than last night?", "Two lamps. One might go out.", "Walk with me as far as the light, will you?"]},
+    "fears_dark": {"pose": "lantern", "says": ["Is it darker tonight than last night?", "Two lamps. One might go out.", "Walk me as far as the light, will you?"]},
     "vain": {"pose": "idle_look", "says": ["The evening light suits me, I'm told.", "Is my collar straight? It is. I know.", "Stand there. You make me look taller."]},
     "oath_of_silence_on_sundays": {"pose": "guard", "says": ["I say nothing one day in seven. Not today.", "Sundays I only nod. People like me better.", "I swore a silence once. I keep most of it."]},
     "speaks_in_rhyme": {"pose": "talk", "says": ["The sun's gone down behind the town.", "A cup, a chair, and grey in my hair.", "The night is long, but so's my song."]}
