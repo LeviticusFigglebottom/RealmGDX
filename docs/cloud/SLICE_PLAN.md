@@ -105,9 +105,12 @@ Kept here so that nothing is forgotten; each is taken up when the slice stands, 
 If a lane finds something intended that stands neither in section 1 nor here, it adds it here and tells the lead.
 
 ## 6. Where it stands
-| Stage | State, 2026-12-22 21:15 ET |
+| Stage | State, 2026-12-23 00:55 ET |
 |---|---|
-| S0 | candidate `claude/trial-s4b-next` d21acc66c: shrubs, horse (whistle, river), barrow, Flagon's night in; QA and the barrow runs play it. Missing: rubble in the Vault's hole, smaller hit flash if its pictures are good, pictures, engine audits, build, 100 starts, the owner's yes |
-| S1 | **open: `claude/one` = 5334915646c0.** Z's suites run in the cloud (feeder `cloud-z-one`); PC: DLLs built, goldens 6/6 and 18/18, first opening and old saves queued (`claude/pc-one`). Next in: PR's preset rules, the street net's edges, U's siege, z-next2 |
-| S3 | memory: steps 1 to 4 written (prod-worldgen-near cbc5deff), unproved; ground 53 s late at (287, -610) is the first item; the street net without edges is repaired on `claude/fix-street-net`, being measured |
-| S4, S5 | see the STATUS files |
+| S0 | built: trial-s4b 427dbe9da, 173583566 bytes. Finished exe: 8 of 8 checks, whole journey with graphics, 17 of 17 combat suites. **Open: 2 of the first 60 starts ended with "invalid handle" (0xC0000008) under the test's debugger; cause sought, catcher names it now.** Then the owner's yes |
+| S1 | `claude/one` = ad69750d3. The playtest line is joined on `claude/pc-one-trial` 6578bc119, 37 rows at GT6. Then Z's next2 (goldens and DLLs on the PC), then the batch below |
+| Batch | ways 05c7bd30e READY; crowns bf9fac189; wide-bodies 5eed965ae; lance b9208294d; people-2 91221f037 (six suites out); masonry 0d8f357bb (rebake); spider 2a0dec577 (spider7 out, my look); hit 42cae4e84 (film); apothecary 5c17e1cff; U's league ed11a46af; HUD prompt f721f6dd5 |
+| Held | near bda6c70a6 (town shown twice for some frames); far woods a21135094 (one view left); nature (thorns, trunks); ten peoples (skirts, hands, sack, hats) |
+| S2 | the ledger is out: 660 demands, 18 met, 426 partial, 95 not reachable, 73 missing, 48 not measured. Every missing row has a lane or stands in section 5 |
+| S3 | ways ridden by cart measure on seven sets; great water with harbour, castles in fortress towns, near: worldgen |
+| S4, S5 | the Vault's Warden becomes a live fight (weapons); 25 bosses measured blow by blow; twelve bosses' bodies, 14 to come; about 25 beasts of their own; new lanes DG (digging, building, hamlet) and WE (weather that acts) |
