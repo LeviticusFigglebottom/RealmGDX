@@ -10,6 +10,7 @@ extends SceneTree
 ##   GV5  goods brought: bought at a stall by its card, handed over, paid what they cost and something over
 ##   GV6  quick save with one in hand, quick load: it is in hand still, with its note
 ##   GV7  the next is asked for a day later, not at once; one not done in its days lapses
+##   GV9  while stallholders march, the stalls still kept sell their goods too
 ##   GV8  the clerk called to the host: a deputy holds his list and says so; no job sends word to somebody who is away
 ## Run: godot --headless --path game --script res://tests/townlife/test_town_givers.gd
 
@@ -176,6 +177,14 @@ func _work() -> void:
 	_gate("GV8", told[0][0] == "rowan_ash" and not told[0][3] and told[1][0] == "garren_pike" and told[1][3] and String(told[1][1]).contains("Pike") and String(told[1][2]).contains("Rowan marched with the host")
 		and String(told[2][2]).contains("Rowan is not coming back") and String(told[1][2]).contains("bring them to Sergeant Garren Pike") and no_word, "while the clerk is with the host his deputy asks in his place, and no word goes to one who is away",
 		"today the clerk is '%s', his list is with %s; %s" % [book.away("rowan_ash"), book.stands_for("rowan_ash"), str(told[1]).left(300)])
+	var lines: Array = ValleyDeedsPresenter.stall_cfg()["lines"]
+	var on_sale := func(kept: Array) -> Array:
+		var out: Array = []
+		for i: int in kept:
+			out.append_array((lines[i] as Array) + ValleyDeedsPresenter.minded_goods(i, kept, lines))
+		return out
+	var every := lines.all(func(l: Array) -> bool: return l.all(func(g: String) -> bool: return on_sale.call([0, 2]).has(g) and on_sale.call([4]).has(g)))
+	_gate("GV9", every and ValleyDeedsPresenter.minded_goods(1, [0, 2], lines).is_empty() and not ((lines[0] as Array) + (lines[2] as Array)).has("timber"), "with two stalls kept, or one, every good of the market is still sold; planted: without the neighbours' help there is no timber")
 	# ---- each asks, and one is taken from each
 	for g: String in GIVERS:
 		var first: Dictionary = book._giver_rows(g)[0]
