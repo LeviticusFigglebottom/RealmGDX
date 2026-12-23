@@ -36,7 +36,7 @@ func _settle(n: int) -> void:
 
 ## Looses for LOOSE_S: {n, s, dmg, mps, wind, will, why}. `full`: held until it is drawn full, else let go at once.
 func _loose(full: bool, cast: bool) -> Dictionary:
-	var r := {n = 0, s = 0.0, dmg = 0.0, mps = 0.0, wind = 1.0, will = 1.0, why = "", variant = ""}
+	var r := {n = 0, s = 0.0, dmg = 0.0, mps = 0.0, wind = 1.0, will = 1.0, why = "", variant = "", deg = 0.0}
 	a.vitals.reset()
 	lv.last_projectile_fired = {}
 	var t := 0.0
@@ -51,6 +51,7 @@ func _loose(full: bool, cast: bool) -> Dictionary:
 			r.n += 1
 			r.dmg += float(lv.last_projectile_fired.get("damage", 0.0))
 			r.mps = float(lv.last_projectile_fired.get("speed_mps", 0.0))
+			r.deg = float(lv.last_projectile_fired.get("strays_deg", 0.0))
 			r.variant = String(lv.last_projectile_fired.get("variant", ""))
 			r.s = t
 			last = t
@@ -87,7 +88,7 @@ func _arm(name: String, dtype: String, r: Dictionary, out: Array) -> void:
 	print("W|%s|%s|%d shots|%.2f s a shot|%.1f damage|%.1f a second|%.0f m/s|wind %d%%, Will %d%% left|%s" % [name, dtype, r.n, per, r.dmg, float(r.dmg) / maxf(per, 0.01),
 		r.mps, roundi(100.0 * float(r.wind)), roundi(100.0 * float(r.will)), r.why])
 	if int(r.n) > 0:
-		out.append({name = name, dtype = dtype, per = per, dmg = r.dmg, mps = float(r.mps), breath = (1.0 - float(r.wind)) / maxf(1.0, float(r.n)), most = int(r.n) if String(r.why).begins_with("no Will") else 1 << 20})
+		out.append({name = name, dtype = dtype, per = per, dmg = r.dmg, mps = float(r.mps), deg = float(r.deg), breath = (1.0 - float(r.wind)) / maxf(1.0, float(r.n)), most = int(r.n) if String(r.why).begins_with("no Will") else 1 << 20})
 
 
 ## What the body feels of it: a bolt goes through what is hard.
@@ -125,7 +126,10 @@ func _under_fire(id: String, kind: String, hp: float, pace: float, m: Dictionary
 			next += float(m.per)
 			out.loosed += 1
 			var fly := pos.length() / maxf(float(m.mps), 1.0)
-			flying.append({at = pos + vel * fly, t = t + fly})
+			# (a hasty one strays: to the side of his 0.4 m, or over and under his 1.6 m)
+			var off := LivingValley.strayed(Vector3(0.0, 0.0, 1.0), float(m.get("deg", 0.0)), int(out.loosed)) * pos.length()
+			var by := off.x if absf(off.y) < 0.8 else 9.0
+			flying.append({at = pos + vel * fly + vel.normalized().orthogonal() * by, t = t + fly})
 		for f: Dictionary in flying.duplicate():
 			if t >= float(f.t):
 				flying.erase(f)
@@ -244,8 +248,22 @@ func _run() -> void:
 		(m.u.arrows as Array).sort()
 		print("V|%s|under fire: fells %d of %d before they are on him, %d with half his breath left|%d%% of the shots meet|%d shots for the middle one felled" % [m.name, m.u.fell, foes, m.u.easy,
 			roundi(100.0 * float(m.u.hit) / maxf(1.0, float(m.u.loosed))), 0 if (m.u.arrows as Array).is_empty() else int((m.u.arrows as Array)[(m.u.arrows as Array).size() / 2])])
+	# From the hip never beats aimed: SN1 for each that is drawn or wound, SN2 planted: as fast, as strong and as true as before.
+	var bad := 0
+	for id: String in BOWS:
+		var n := id.trim_prefix("wpn.ranged.")
+		var aimed: Dictionary = arms.filter(func(m: Dictionary) -> bool: return m.name == n + " drawn")[0]
+		var hip: Dictionary = arms.filter(func(m: Dictionary) -> bool: return m.name == n + " snapped")[0]
+		var ok := int(hip.u.fell) < int(aimed.u.fell) and float(hip.dmg) / float(hip.per) < float(aimed.dmg) / float(aimed.per)
+		bad += int(not ok)
+		print("  [%s] SN1 %s: from the hip %d, aimed %d (%.0f %%)" % ["PASS" if ok else "FAIL", n, hip.u.fell, aimed.u.fell, 100.0 * float(hip.u.fell) / maxf(1.0, float(aimed.u.fell))])
+	var bolt: Dictionary = arms.filter(func(m: Dictionary) -> bool: return m.name == "crossbow drawn")[0]
+	var quick: Dictionary = arms.filter(func(m: Dictionary) -> bool: return m.name == "crossbow snapped")[0]
+	var seen := float(bolt.dmg) / float(quick.per) > float(bolt.dmg) / float(bolt.per)
+	bad += int(not seen)
+	print("  [%s] SN2 planted: with the force of an aimed bolt the hip would win (%.1f a second against %.1f)" % ["PASS" if seen else "FAIL", float(bolt.dmg) / float(quick.per), float(bolt.dmg) / float(bolt.per)])
 	lv.prepare_for_teardown()
 	root.remove_child(lv)
 	lv.free()
 	await _settle(3)
-	quit(0)
+	quit(bad)

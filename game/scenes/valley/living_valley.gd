@@ -4611,7 +4611,31 @@ func _has_shot(spend: bool) -> bool:
 	return true
 
 
-## Looses an arrow that lands under the crosshair (ballistic solve from the bow hand).
+## A shot let go in haste is the emergency's: it strays (HASTE_DEG to any side with no aim taken, nothing from AIMED on; the
+## open crosshair says so), and a crossbow that is not braced gives its bolt HASTY_BOLT of its force (a bow half drawn has less by itself).
+const HASTE_DEG := 3.0
+const AIMED := 0.9
+const HASTY_BOLT := 0.5
+static var haste_costs := true             # (tests plant the old rule)
+var _loosed_n := 0
+
+## 0 aimed .. 1 in haste, by how far it was drawn (0.45: the least a tap draws).
+static func haste_of(draw: float) -> float:
+	return clampf((AIMED - draw) / (AIMED - 0.45), 0.0, 1.0) if haste_costs else 0.0
+
+
+## `vel` turned aside by no more than `deg`, evenly over that cone; the nth shot of a hero strays the same way each time.
+static func strayed(vel: Vector3, deg: float, n: int) -> Vector3:
+	if deg <= 0.0 or vel.length_squared() < 0.01:
+		return vel
+	var f := vel.normalized()
+	var side := f.cross(Vector3.UP).normalized() if absf(f.y) < 0.98 else Vector3.RIGHT
+	var a := float(hash([n, 1]) % 4096) / 4096.0 * TAU
+	var r := tan(deg_to_rad(deg)) * sqrt(float(hash([n, 2]) % 4096) / 4096.0)
+	return (f + (side * cos(a) + side.cross(f) * sin(a)) * r).normalized() * vel.length()
+
+
+## Looses an arrow that lands under the crosshair (ballistic solve from the bow hand), or near it when loosed in haste.
 func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "arrow") -> Dictionary:
 	if player_actor == null or weapon_loadout == null or player_projectiles_root == null:
 		return {"ok": false}
@@ -4640,6 +4664,9 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 		speed = lerpf(16.0, 35.0, clamped_draw)
 	elif from_hand == "crossbow":
 		arrow_variant = "bolt"
+	var haste := haste_of(draw_amount)
+	if from_hand == "crossbow":
+		dmg = snappedf(dmg * lerpf(1.0, minf(1.0, HASTY_BOLT + sk_snap), haste), 0.1)
 	if player_actor.saddle != null and not player_actor.saddle.bears():
 		if hud != null:
 			hud.show_toast("You cannot bring it round to that side.")
@@ -4650,9 +4677,10 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 	if not _has_shot(true):
 		return {"ok": false, "why": "no_shot"}
 	var shot := _solve_shot(speed, RangedArrowProjectile.GRAVITY)
+	_loosed_n += 1
 	var proj := RangedArrowProjectile.create_launched(
 		shot["muzzle"] as Vector3,
-		shot["velocity"] as Vector3,
+		strayed(shot["velocity"] as Vector3, HASTE_DEG * haste, _loosed_n),
 		arrow_variant,
 		tier,
 		dmg,
@@ -4694,6 +4722,7 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 		"damage": dmg,
 		"armor_pierce": ap,
 		"draw": clamped_draw,
+		"strays_deg": HASTE_DEG * haste,
 		"headshot_mult": proj.headshot_mult,
 		"projectile": proj,
 		"aim_point": shot["aim_point"],
