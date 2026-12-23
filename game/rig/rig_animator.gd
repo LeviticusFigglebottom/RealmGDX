@@ -461,10 +461,18 @@ func evaluate(dt: float) -> Dictionary:
 const EASE_S := 1.5                 # the weight goes over in this time
 const EASE_HOLD_S := 9.0            # ... and stays about so long
 const EASE_FEET := Vector3(0.45, 1.3, 20.0)
+const FOLD_S := 1.1
+const PALM_IN := 34.0            # degrees
+const FOLDED := {r = {wrist = Vector3(-2.7, 2.2, 1.9), out = Vector3(-0.2, 0.1, 1.0), pole = Vector3(-1.0, -0.3, -1.2)},
+	l = {wrist = Vector3(2.7, 1.9, 2.4), out = Vector3(0.2, 0.1, 1.0), pole = Vector3(1.0, -0.3, -1.2)}}
+var long_skirt := false          # VoxelRig.long_skirt
+var hilt_by_hand := false        # a sword at the left hip: that arm hangs beside it
 var _ease_w := 0.0
+var _folded := 0.0
+static var _folded_pose := {}
 
 
-func _at_ease(p: Dictionary, br: float) -> void:
+func _at_ease(p: Dictionary, br: float, dt: float) -> void:
 	_ease_w = (1.0 - gait_w) * (1.0 - sit_w) * (1.0 - air_w) * (1.0 - crouch_w) * (1.0 - ride_w)
 	p[&"lower_arm_r"] = Vector3(-15.0 * _ease_w, 0.0, 0.0)
 	p[&"lower_arm_l"] = Vector3(-12.0 * _ease_w, 0.0, 0.0)
@@ -487,6 +495,26 @@ func _at_ease(p: Dictionary, br: float) -> void:
 	_add(p, &"shoulder_r", Vector3(0.0, -0.10 + 0.03 * br, 0.0) * up)
 	_add(p, &"shoulder_l", Vector3(0.0, -0.10 + 0.03 * br, 0.0) * up)
 	_add(p, &"feet", EASE_FEET * up)
+	if not long_skirt:
+		return
+	# The leg that carries is not seen under a long skirt, and all that was left of the pose stood like a doll with its arms
+	# held off (the lead, 23 December): there the trunk carries more of it, and the hands mostly lie one over the other
+	# before the belt (one alone, where a hilt is in the other's way).
+	_add(p, &"hips", Vector3(0.0, -3.0 * k, 1.4 * k))
+	_add(p, &"torso", Vector3(1.0 * up, 4.0 * k, -2.6 * k))
+	_add(p, &"head", Vector3(3.0 * up, -3.0 * k, 2.2 * k))
+	var folds := (stowed or weapon_stance == &"") and fposmod(floorf(t / hold) + floorf(own * 7.0), 3.0) < 2.0
+	_folded = move_toward(_folded, 1.0 if folds else 0.0, dt / FOLD_S)
+	var lie := smoothstep(0.0, 1.0, _folded) * up
+	if lie > 0.001:
+		if _folded_pose.is_empty():
+			_folded_pose = RigPoseKit.pose(FOLDED)
+			for sd: float in [-1.0, 1.0]:                # they hang from the wrist, palms to the belt
+				var hand := &"hand_r" if sd < 0.0 else &"hand_l"
+				_folded_pose[hand] = (_folded_pose[hand] as Vector3) + Vector3(0.0, 0.0, -PALM_IN)
+		for b: StringName in ARMS:
+			if _folded_pose.has(b) and not (hilt_by_hand and String(b).ends_with("_l")):
+				p[b] = _lerp_near(p.get(b, Vector3.ZERO), _folded_pose[b], lie)
 
 func _base(dt: float) -> Dictionary:
 	var g := style
@@ -553,7 +581,7 @@ func _base(dt: float) -> Dictionary:
 	p[&"upper_arm_r"] = Vector3(0.0, 0.0, -2.0 - br * 0.6 - weight_shift * 0.6)
 	p[&"upper_arm_l"] = Vector3(0.0, 0.0, 2.0 + br * 0.6 - weight_shift * 0.6)
 	p[&"hips_offset"] = Vector3(weight_shift * 0.16 * S, br * 0.12 * S, 0.0)
-	_at_ease(p, br)
+	_at_ease(p, br, dt)
 	# Gait (additive on top of standing / crouching).
 	var w := gait_w
 	var s := sin(phase)
