@@ -290,6 +290,9 @@ func _run() -> void:
 	await _frames(3)
 	await to_flagon()
 	t0 = tick()
+	if not hud_prompt().to_lower().contains("rest at the tavern"):      # somebody stands in the way: a player waits for the words
+		await LJ.stand_for_rest(self, v)
+		t0 = tick()
 	var c_before := chron()
 	var plant_target := -1
 	var rig: AtmosphereRig = v.get(&"atmosphere_rig") as AtmosphereRig
