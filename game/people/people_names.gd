@@ -9,6 +9,10 @@ const ORDINALS := ["Maior", "Minor", "Tertia", "Quarta", "Quinta"]      # daught
 const CRAFT_NAMES := {"smith": "craftname_smithing", "miner": "craftname_mining", "artisan": "craftname_gems"}
 const CRAFT_AGE := 30
 
+## False in a journey begun before 2026-12-23: its people keep the "given family" they were met under. The journey says so
+## (ValleySession.own_name_forms, in the save); it stands here because casts are made without a session at hand.
+static var own_forms := true
+
 
 static func _names(culture: String) -> Dictionary:
 	var rel := "cultures/%s.json" % culture
@@ -29,6 +33,7 @@ static func full(culture: String, sex: String, parts: Dictionary) -> String:
 	var formats: Dictionary = _names(culture).get("formats", {})
 	var form := String(formats.get("full_" + sex, formats.get("full", "{given} {family}")))
 	var all := parts.duplicate()
+	all["nisba"] = parts.get("family", "")
 	if not all.has("family_f"):
 		all["family_f"] = _womans(String(parts.get("family", "")))
 	for k: String in all:
@@ -47,6 +52,9 @@ static func _womans(gens: String) -> String:
 ## household at a time: children after their father, a wife of her own kin where wives keep it. Who has a name from the
 ## Chronicle keeps it. `key`: Callable(n: int) -> int, the n-th draw's entity.
 static func christen(residents: Array, households: Array, culture: String, seed: int, key: Callable) -> void:
+	if not own_forms:
+		return
+	var by_father := JSON.stringify(_names(culture).get("formats", {})).contains("{parent}")
 	var by_hh := {}
 	for r: Dictionary in residents:
 		by_hh.get_or_add(String(r["household"]), []).append(r)
@@ -70,7 +78,7 @@ static func christen(residents: Array, households: Array, culture: String, seed:
 			if culture == "forgefolk" and not young and int(r.get("age", 0)) >= CRAFT_AGE and CRAFT_NAMES.has(String(r["role"])):
 				family = HamletPeople.generate(culture, String(CRAFT_NAMES[String(r["role"])]), seed, int(key.call(71000 + at)))
 			var parts := {"given": String(r["name"]).get_slice(" ", 0), "family": family,
-				"parent": father if young and father != "" else HamletPeople.generate(culture, "given_m", seed, int(key.call(72000 + at)))}
+				"parent": "" if not by_father else (father if young and father != "" else HamletPeople.generate(culture, "given_m", seed, int(key.call(72000 + at))))}
 			if culture == "imperial":
 				parts["cognomen"] = HamletPeople.generate(culture, "cognomen_random", seed, int(key.call(73000 + at)))
 				if String(r["sex"]) == "f":

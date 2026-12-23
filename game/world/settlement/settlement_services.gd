@@ -190,7 +190,7 @@ static var _cast_cache := {}
 
 
 static func cast_of(rec: Dictionary, seed: int) -> Dictionary:
-	var key := "%d|%s|%d" % [seed, String(rec["id"]), rec.hash()]
+	var key := "%d|%s|%d|%d" % [seed, String(rec["id"]), rec.hash(), int(PeopleNames.own_forms)]
 	if not _cast_cache.has(key):
 		_cast_cache[key] = SettlementPeople.cast(rec, seed)
 	return _cast_cache[key]

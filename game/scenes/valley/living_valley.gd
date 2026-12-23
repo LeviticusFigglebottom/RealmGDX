@@ -270,6 +270,8 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 	var travel_back := mode == "realm_travel" and _initial_load_path != "" and FileAccess.file_exists(_initial_load_path)
 	if int(session_config.get("home_land_seed", 0)) > 0:      # back from another scene: the ground this journey stands on
 		opts["home_land_seed"] = int(session_config["home_land_seed"])
+	if session_config.has("own_name_forms"):
+		opts["own_name_forms"] = bool(session_config["own_name_forms"])
 	if travel_back:
 		# The travel snapshot replaces the whole session right after boot, so boot the cheapest world.
 		opts["jump_in_year"] = 0
@@ -317,6 +319,7 @@ func journey_state() -> Dictionary:
 	if session != null:
 		out["seed"] = session.world_seed
 		out["home_land_seed"] = session.home_land_seed
+		out["own_name_forms"] = session.own_name_forms
 		out["preset"] = session.preset_name
 		out["theme_id"] = session.theme_id
 		out["settlement_id"] = session.active_settlement_id

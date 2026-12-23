@@ -71,6 +71,12 @@ var world_seed: int = 1
 ## field was played on the ground of its own world_seed and keeps that.
 const HOME_LAND := 1
 var home_land_seed: int = HOME_LAND
+## Do this journey's people bear their names in their own people's form (PeopleNames)? Decided when it begins; a save without
+## the field keeps the names its people had.
+var own_name_forms := true:
+	set(v):
+		own_name_forms = v
+		PeopleNames.own_forms = v
 var jump_in_year: int = 2
 var active_settlement_id: int = 0
 var slot_locations: Dictionary = {}       # player_slot: int -> settlement_id: int
@@ -798,6 +804,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	# Decided once, here, and then only read: the switch may have moved when the save is opened. A journey begun with the country
 	# on stands on its own seed for now, because the country's plan meets the valley's rim by it.
 	home_land_seed = int(opts.get("home_land_seed", world_seed if _DataRoot.country_on() else HOME_LAND))
+	own_name_forms = bool(opts.get("own_name_forms", true))
 	var adopt_person := maxi(0, int(opts.get("adopt_person", 0)))
 	var bg_in: Dictionary = (opts.get("background") as Dictionary).duplicate(true) if opts.get("background") is Dictionary else {}
 
@@ -3267,6 +3274,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 
 	if not _valley_adapter.restored_shared:
 		home_land_seed = world_seed      # a save from before the valley kept its own state
+		own_name_forms = false
 	var env: Dictionary = res.get("envelope", {})
 	var hdr_after: Dictionary = env.get("header", {})
 	if _valley_adapter.restored_theme_id != "":
@@ -3770,6 +3778,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			"preset_name": _session.preset_name,
 			"world_seed": _session.world_seed,
 			"home_land_seed": _session.home_land_seed,
+			"own_name_forms": _session.own_name_forms,
 			"jump_in_year": _session.jump_in_year,
 			"active_settlement_id": _session.active_settlement_id,
 			"structure_states": st_ser,
@@ -3847,6 +3856,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		_session.own_rules = (vs.get("own_rules", {}) as Dictionary).duplicate(true)
 		_session.world_seed = int(vs.get("world_seed", _session.world_seed))
 		_session.home_land_seed = int(vs.get("home_land_seed", _session.world_seed))
+		_session.own_name_forms = vs.get("own_name_forms", false) == true
 		restored_shared = true
 		_session.jump_in_year = int(vs.get("jump_in_year", _session.jump_in_year))
 		_session.active_settlement_id = int(vs.get("active_settlement_id", _session.active_settlement_id))

@@ -63,7 +63,7 @@ static func build(seed: int, start_tick: int, residents: Array, site: Dictionary
 			var grown := not age in ["child", "youth"]
 			if grown and sex == "m" and not fathers.has(hh):
 				fathers[hh] = first
-			nm = PeopleNames.full(culture, sex, {"given": first, "family": family_name[hh],
+			nm = "%s %s" % [first, family_name[hh]] if not PeopleNames.own_forms else PeopleNames.full(culture, sex, {"given": first, "family": family_name[hh],
 				"parent": fathers[hh] if not grown and fathers.has(hh) else generate(culture, "given_m", seed, _key_id("father of " + rid)),
 				"cognomen": generate(culture, "cognomen_random", seed, eid) if culture == "imperial" else "",
 				"ordinal_f": PeopleNames.ORDINALS[posmod(eid, PeopleNames.ORDINALS.size())]})

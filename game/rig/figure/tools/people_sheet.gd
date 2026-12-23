@@ -9,6 +9,7 @@ extends "res://rig/figure/tools/trade_sheet.gd"
 ##   ten       the ten peoples: two common, smith, farmer, baker, soldier, noble man and woman, priest
 ##   greet     the ten peoples' greetings: the common one and the one for the honoured, from two sides
 ##   pair      a film's pictures of two peoples side by side (who=wellfolk,fjordfolk): they stand, walk up, greet (frames/)
+##   gait      the peoples whose walk is pushed furthest, walking: old rider with a sack, canopy farmer, forge smith, robe in a hurry
 ##   twenty    twenty villagers of common means side by side, by trade (who=<people>)
 ##   crowd     a market crowd of one people after another (who=hearthfolk,wellfolk), from 10 m and from among them
 ##   shawl     a clanfolk miner in a shawl over rolled sleeves (test_cover's stranger 1003), arms down and wound up to strike
@@ -44,6 +45,7 @@ func _run() -> void:
 			"ten": await _ten(stage, cam)
 			"greet": await _greet(stage, cam)
 			"pair": await _pair(stage, cam)
+			"gait": await _gait(stage, cam)
 			"crowd": await _crowd(stage, cam)
 			"walk": await _walk(stage, cam)
 			"shawl": await _shawl(stage, cam)
@@ -68,7 +70,7 @@ func _person(p: Dictionary, sculpt := {}) -> CrowdRig:
 	return rig
 
 
-func _stand(rig: CrowdRig, t: float, speed := 0.0) -> void:
+func _stand(rig: CrowdRig, t: float, speed := 0.0, kind := &"") -> void:
 	var anim: RigAnimator = rig.get_meta(&"anim") if rig.has_meta(&"anim") else null
 	if anim == null:
 		anim = RigAnimator.new(ResourceLoader.load("res://rig/styles/default.tres") as RigStyle)
@@ -80,6 +82,8 @@ func _stand(rig: CrowdRig, t: float, speed := 0.0) -> void:
 	anim.local_vel = Vector3(0, 0, speed)
 	var look := rig.get_meta(&"look") as NpcLook
 	var pose := NpcAssembler.apply_posture(anim.evaluate(DT), look, false, 7.0)
+	if kind != &"":
+		ResidentPoses.apply(pose, kind, maxf(t, 0.0), rig.leg_drop_m)
 	if speed == 0.0 and t >= 0.0:
 		IdleManners.apply(pose, look, t)
 	Greetings.lay(pose, rig, look, DT, rig.position, rig.rotation.y)
@@ -439,6 +443,33 @@ func _stalls(folk: String) -> Node3D:
 			mi.position = p[0]
 			st.add_child(mi)
 	return out
+
+
+func _gait(stage: Node3D, cam: Camera3D) -> void:
+	cam.fov = 30.0
+	var cells: Array = []
+	for e: Array in [["old rider with a sack", {culture = &"steppe_riders", age_band = &"elder", role = &"farmer"}, 1.1, &"sack"], ["canopy farmer", {culture = &"canopy_kin", role = &"farmer"}, 1.44, &""],
+			["forge smith", {culture = &"forgefolk", role = &"smith"}, 1.44, &""], ["wellfolk in a hurry", {culture = &"wellfolk", sex = &"f"}, 2.1, &""]]:
+		var rig := _person((e[1] as Dictionary).merged({person_seed = 91, sex = &"m"}))
+		stage.add_child(rig)
+		await _near(rig)
+		if e[3] != &"":
+			rig.hold(&"weapon_r", AiProps.make_prop(e[3]))
+		_stand(rig, -1.0)
+		var anim: RigAnimator = rig.get_meta(&"anim")
+		anim.walk = WalkStyle.of(rig.get_meta(&"look"), 7)
+		for shot in 8:
+			for k in 9:
+				rig.rotation.y = 0.9
+				rig.position += Vector3(sin(0.9), 0, cos(0.9)) * float(e[2]) * DT
+				_stand(rig, -1.0, float(e[2]), e[3])
+				var c := rig.position + Vector3(0, 0.95, 0)
+				cam.look_at_from_position(c + Vector3(-0.8, 0.2, 4.4), c)
+				await process_frame
+			var im: Image = await _shot()
+			cells.append([im.get_region(Rect2i(690, 60, 540, 960)), str(e[0]) if shot == 0 else ""])
+		rig.queue_free()
+	await _grid("gait", cells, 8)
 
 
 func _walk(stage: Node3D, cam: Camera3D) -> void:

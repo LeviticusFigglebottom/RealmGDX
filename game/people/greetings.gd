@@ -47,7 +47,7 @@ const GESTURES := {
 	&"brow_bow": {both = [Vector3(0.8, 6.0, 4.8), Vector3(1.0, -0.9, 0.0)], head = Vector3(12, 0, 0), trunk = Vector3(13, 0, 0), flat = true},
 	&"open_hand": {r = [Vector3(-2.0, 1.3, 5.4), Vector3(-0.7, -1.0, 0.0)], head = Vector3(6, 0, 0), flat = true},
 	&"from_breast": {r = [Vector3(0.4, 2.8, 3.4), Vector3(-1.0, -0.6, 0.1)], then = {r = [Vector3(-3.9, 2.6, 5.0), Vector3(-0.8, -1.0, 0.0)]}, head = Vector3(5, 0, 0), flat = true},
-	&"wave": {r = [Vector3(-3.6, 9.2, 3.0), Vector3(-1.0, 0.1, 0.4)], stroke = Vector3(0.7, 0.0, 0.0), rate = 9.0, head = Vector3(-4, 0, 4), flat = true},
+	&"wave": {r = [Vector3(-3.0, 7.0, 4.6), Vector3(-0.7, -1.0, 0.0)], stroke = Vector3(0.8, 0.0, 0.0), rate = 9.0, head = Vector3(-4, 0, 4), flat = true},
 	&"crooked": {trunk = Vector3(7, 0, 5), head = Vector3(6, 0, 13), l = [Vector3(1.6, 2.2, 5.0), Vector3(1.0, -0.8, 0.0)]},
 	&"crooked_bow": {trunk = Vector3(17, 0, 6), head = Vector3(4, 0, 10), l = [Vector3(5.0, 1.0, 1.0), Vector3(1.0, -0.4, -0.4)], r = [Vector3(0.6, 0.8, 3.5), Vector3(-1.0, -0.5, 0.0)]},
 	&"both_out": {both = [Vector3(2.0, 1.4, 5.3), Vector3(0.7, -1.0, 0.0)], head = Vector3(8, 0, 0), trunk = Vector3(5, 0, 0), flat = true},

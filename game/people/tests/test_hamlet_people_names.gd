@@ -8,6 +8,7 @@ extends SceneTree
 ##   N4  list-only cultures (hearthfolk given_m / family) still give names in bounds
 ##   N5  a household of each of the ten peoples has its names in that people's form, children after their father
 ##       (PeopleNames.christen); the check bites: "given family" is not that form
+##   N6  a journey begun before the forms keeps its people's names (PeopleNames.own_forms)
 ##   godot --headless --path game --script res://people/tests/test_hamlet_people_names.gd
 
 var _fails := 0
@@ -46,7 +47,7 @@ func _initialize() -> void:
 		_ok(bad == 0, "N4 hearthfolk.%s: %d of 40 out of bounds" % [rule, bad])
 	const WORD := "[A-Z][\\w'-]+"
 	const FORM := {
-		"hearthfolk": ["^W W$", "^W W$"], "fenfolk": ["^W (ter )?W$", "^W (ter )?W$"], "hedgefolk": ["^W W$", "^W W$"], "forgefolk": ["^W W$", "^W W$"],
+		"hearthfolk": ["^W W$", "^W W$"], "fenfolk": ["^W ((van|ter|van der|van den) )?W$", "^W ((van|ter|van der|van den) )?W$"], "hedgefolk": ["^W W$", "^W W$"], "forgefolk": ["^W W$", "^W W$"],
 		"fjordfolk": ["^W Wson$", "^W Wdotter$"], "wellfolk": ["^W sa W W$", "^W sa W W$"], "canopy_kin": ["^W of W$", "^W of W$"],
 		"imperial": ["^W W W$", "^W (Maior|Minor|Tertia|Quarta|Quinta)$"], "clanfolk": ["^W mac W$", "^W nic W$"], "steppe_riders": ["^W of the W( W)*$", "^W of the W( W)*$"]}
 	for folk: String in FORM:
@@ -81,5 +82,13 @@ func _initialize() -> void:
 			_ok(after == kids, "N5 %s: %d of %d children named after their father" % [folk, after, kids])
 		if not folk in ["hearthfolk", "fenfolk", "hedgefolk", "forgefolk"]:
 			_ok(plain == 0, "N5 the check bites: %s 'given family' passes for their form %d times" % [folk, plain])
+	# A journey from before keeps the names its people had.
+	var one := {"id": "p", "household": "h", "sex": "m", "age": 40, "age_band": "adult", "role": "smith", "person": 0, "name": "Leif Ketvar"}
+	PeopleNames.own_forms = false
+	PeopleNames.christen([one], [{"id": "h", "family": "Ketvar"}], "fjordfolk", 5, func(n: int) -> int: return n)
+	_ok(one["name"] == "Leif Ketvar", "N6 an old journey's people keep their names: %s" % one["name"])
+	PeopleNames.own_forms = true
+	PeopleNames.christen([one], [{"id": "h", "family": "Ketvar"}], "fjordfolk", 5, func(n: int) -> int: return n)
+	_ok(one["name"] != "Leif Ketvar", "N6 and a new one's do not: %s" % one["name"])
 	print("test_hamlet_people_names: %d/%d" % [_checks - _fails, _checks])
 	quit(1 if _fails > 0 else 0)
