@@ -90,7 +90,7 @@ func _run() -> void:
 					who = "%s, state %d" % [a.species, a.state]
 			if a.state == WildlifeHerds.GRAZE and d < w.flee_radius(a.species, "sprint") - 0.5 and drawn and a.t > 0.1:
 				grazing_near += 1
-			if owed.has(a) and a.owed == 0.0:
+			if f > 0 and owed.has(a) and a.owed == 0.0:              # in the first frame all of them are asked, none knows yet how far off it is
 				moved_on += 1
 		most = maxi(most, moved_on)
 		unseen_most = maxi(unseen_most, owed.size())
