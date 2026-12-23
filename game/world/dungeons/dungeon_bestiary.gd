@@ -334,8 +334,9 @@ func _way_to(rec: Dictionary, hero: Vector3) -> Dictionary:
 	return w
 
 
-## A shut door is between them. Whoever must beat it down first takes the way round, if one is within his reach (LEASH_M);
+## A shut door is between them. Whoever must beat it down first takes the way round, if one is no longer than ROUND_DOOR_M;
 ## one with hands opens it when that is sooner than going round. {way, door}, or {}: he goes the way `pts`.
+const ROUND_DOOR_M := 55.0       # the middle way round a door in the lived-in kinds is 43 to 51 m (dungeons): ten seconds at a run, and he stands behind the hero
 const DOOR_WORTH_M := 3.0        # of walking, the time it takes to open one
 
 func _rather_the_door(rec: Dictionary, pts: PackedVector3Array, hero: Vector3) -> Dictionary:
@@ -343,7 +344,7 @@ func _rather_the_door(rec: Dictionary, pts: PackedVector3Array, hero: Vector3) -
 	if round_m < Vector3(rec.cell).distance_to(hero) * S * 1.5 + DOOR_WORTH_M:
 		return {}
 	var d := _way_to_door(rec, hero)
-	if d.is_empty() or round_m <= LEASH_M and (_at_doors(rec, String(d.door)).how != &"open" or float(d.len_m) + DOOR_WORTH_M >= round_m):
+	if d.is_empty() or round_m <= ROUND_DOOR_M and (_at_doors(rec, String(d.door)).how != &"open" or float(d.len_m) + DOOR_WORTH_M >= round_m):
 		return {}
 	return d
 
@@ -380,7 +381,7 @@ func _lost_him(rec: Dictionary, rows: Array) -> bool:
 		var w := _way_to(rec, hero)
 		if bool(w.get("later", false)):
 			return false
-		if not bool(w.whole) or float(w.len) > LEASH_M:
+		if not bool(w.whole) or float(w.len) > (ROUND_DOOR_M if not shut_by_hand.is_empty() else LEASH_M):
 			if float(rec.get("lost_t", -1.0)) < 0.0:
 				rec["lost_t"] = sim_time
 			return sim_time - float(rec.lost_t) > (DOOR_PATIENCE_S if w.has("door") and String(_at_doors(rec, String(w.door)).how) != "" else LOSE_S)
