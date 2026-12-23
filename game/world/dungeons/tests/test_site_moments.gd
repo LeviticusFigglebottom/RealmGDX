@@ -112,6 +112,8 @@ func _plan(kind: String, size: String, s: int) -> Dictionary:
 	return SiteDungeonPlanner.plan(rec, DungeonRoster.resolve_knobs({}))
 
 
+var _bridges := [0, 0]                            # bridges seen, and a box put on each that was found
+
 func _levels() -> void:
 	for kind: String in KINDS:
 		if _only != "" and _only != kind:
@@ -146,6 +148,10 @@ func _levels() -> void:
 					for st: Dictionary in b.get("stair_links", []):
 						var f := (st.foot as Vector3i) - (b.origin as Vector3i)
 						found = found or SiteMoments.on_a_way(b, f - Vector3i(3, 0, 3), f + Vector3i(3, 20, 3)) != ""
+					for br: Dictionary in b.get("bridges", []):
+						var q := ((br.lo as Vector3i) + (br.hi as Vector3i)) / 2 - (b.origin as Vector3i)
+						_bridges[0] += 1
+						_bridges[1] += int(SiteMoments.on_a_way(b, q - Vector3i(3, 12, 3), q + Vector3i(3, 12, 3)) != "")
 					for d: Dictionary in b.get("doors", []):
 						var g := (d.base as Vector3i) - (b.origin as Vector3i)
 						found = found or SiteMoments.on_a_way(b, g - Vector3i(3, 0, 3), g + Vector3i(3, 20, 3)) != ""
@@ -155,7 +161,7 @@ func _levels() -> void:
 					if not (was.violations as Array).has(v) and not String(v).begins_with("HEADROOM_LOW"):
 						bad.append("%s %d: %s" % [size, s, v])
 		_ok("MO2", staged > 0 and staged * 2 >= n and bad.is_empty(), "%s: staged in %d of %d levels, new faults of the walk %s, no room in %s" % [kind, staged, n, str(bad), str(bare)])
-		_ok("MO30", on_ways.is_empty() and found, "%s: nothing of it stands on a stair or before a door %s; planted, one that does is found: %s" % [kind, str(on_ways), found])
+		_ok("MO30", on_ways.is_empty() and found and _bridges[0] == _bridges[1], "%s: nothing of it stands on a stair, on a bridge or before a door %s; planted, one that does is found: %s, on a bridge %d of %d" % [kind, str(on_ways), found, _bridges[1], _bridges[0]])
 
 
 # ------------------------------------------------------------------ a small world

@@ -338,6 +338,9 @@ static func on_a_way(built: Dictionary, lo: Vector3i, hi: Vector3i) -> String:
 		var r := Vector3i(half if n.x == 0 else 0, 0, half if n.z == 0 else 0)
 		if _near(b - r, b + r + Vector3i(1, int(d.h), 1), lo, hi):
 			return "door %s" % String(d.id)
+	for g: Dictionary in built.get("bridges", []):
+		if _near((g.lo as Vector3i) - o, (g.hi as Vector3i) - o, lo, hi):
+			return "bridge at %s" % str((g.lo as Vector3i) - o)
 	return ""
 
 
