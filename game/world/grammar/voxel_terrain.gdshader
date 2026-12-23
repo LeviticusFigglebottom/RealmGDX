@@ -60,7 +60,8 @@ float vnoise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y);
+	ivec2 c = ivec2(i);                       // the step in whole numbers: added as floats, a compiler folds it into the hash, and the pattern jumped at the lattice
+	return mix(mix(h2(vec2(c)), h2(vec2(c + ivec2(1, 0))), f.x), mix(h2(vec2(c + ivec2(0, 1))), h2(vec2(c + ivec2(1, 1))), f.x), f.y);
 }
 
 // Setts: stones 4 x 2 voxels with a one-voxel joint, rows offset; one stone in five is a double.

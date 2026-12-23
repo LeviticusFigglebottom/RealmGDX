@@ -24,7 +24,8 @@ float lk_n(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(lk_h(i), lk_h(i + vec2(1.0, 0.0)), f.x), mix(lk_h(i + vec2(0.0, 1.0)), lk_h(i + vec2(1.0, 1.0)), f.x), f.y);
+	ivec2 c = ivec2(i);                       // the step in whole numbers: added as floats, a compiler folds it into the hash, and the pattern jumped at the lattice
+	return mix(mix(lk_h(vec2(c)), lk_h(vec2(c + ivec2(1, 0))), f.x), mix(lk_h(vec2(c + ivec2(0, 1))), lk_h(vec2(c + ivec2(1, 1))), f.x), f.y);
 }
 
 vec4 lk_pal(int row, int col) {
