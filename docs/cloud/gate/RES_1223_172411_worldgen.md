@@ -1,4 +1,4 @@
-# Result 1223_172411_worldgen (final, 18:06 UTC, by GT3)
+# Result 1223_172411_worldgen (final, 18:07 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 03c938348; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 03c93834 differs from f115f6dc in three tests and one number of biome_looks.json only.
@@ -17,6 +17,8 @@
 So it came with the join of prod-slopes-keep dc2e9abb (0569b1cf), or with 5e8b9611 itself, which only touches the planner of the lands: the ground was cured in a few places and the plants on it stand a little otherwise. If that is wanted, the pins are **646e12a82cf9529d/11263 and f01f36db5515c65d/6244**; the present ones were read before the join.
 
 (The first run of test_home_land was killed for memory by a check of mine beside it, no verdict; it runs again.)
+
+test_home_land, test_home_land_climate, test_region_landforms and test_every_script_loads PASS: of the seven suites only the two pins above are red, and cfd25f60 renews them.
 
 8 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_home_land, test_home_land_climate
 
