@@ -71,7 +71,7 @@ func adopt(la: RealmLauncher) -> bool:
 
 
 func who() -> String:
-	return "world '%s', ironman %s, %s, pack %s" % [p.v.session.game_session.world_id, p.v.session.game_session.ironman, JSON.stringify(p.body_state()), str(p.items().keys())]
+	return "view %s, world '%s', ironman %s, %s, pack %s" % [str(p.v.player_ctrl.view), p.v.session.game_session.world_id, p.v.session.game_session.ironman, JSON.stringify(p.body_state()), str(p.items().keys())]
 
 
 func words(n: Node) -> String:
@@ -116,6 +116,10 @@ func begin() -> void:
 			return
 	await p.teleport(Vector3(float(arg.get("x", "12")), 0, 30))
 	await p.idle(0.8)
+	if arg.has("fp") and not arg.has("wounded"):
+		await p.key("V")
+		await p.idle(0.6)
+		print("[s9] V: view %s" % str(p.v.player_ctrl.view))
 	if arg.has("wounded"):
 		p.v.player_actor.hp = 37.0                        # HARNESS: the wound; the save, the quitting and the Continue are his
 		if arg.has("fp"):

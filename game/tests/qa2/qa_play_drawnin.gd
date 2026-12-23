@@ -49,6 +49,7 @@ func buttons() -> Array:
 
 func say_all(said: String, n: int) -> void:
 	var done := {}
+	print("[drawn]    offered: %s" % str(buttons().map(func(b: Button) -> String: return b.text.replace("\n", " ").left(60))))
 	for i in n:
 		var pick: Button = null
 		for b: Button in buttons():
@@ -105,7 +106,7 @@ func evening_inside() -> void:
 			await process_frame
 		Input.parse_input_event(QP.LJ.action_event(&"interact", false))
 		hear("Marta")
-		await say_all("Marta", 8)
+		await say_all("Marta", 11)
 		hear("Marta")
 	else:
 		print("[drawn] Marta is not in the room")
@@ -132,7 +133,7 @@ func talk_to(pt: Dictionary) -> void:
 		return
 	opened += 1
 	hear(said)
-	await say_all(said, 7)
+	await say_all(said, 10)
 	await p.close_all()
 
 
@@ -142,7 +143,7 @@ func _run() -> void:
 		quit(1)
 		return
 	await p.frames(30)
-	for day in 2:
+	for day in int(OS.get_environment("QA_DAYS")) if OS.has_environment("QA_DAYS") else 2:
 		print("[drawn] ==== day %d, %s" % [day + 1, p.clock()])
 		await p.survey("day %d" % (day + 1))
 		var who := p.find(["talk:"])

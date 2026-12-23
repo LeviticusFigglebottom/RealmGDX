@@ -69,8 +69,11 @@ func _run() -> void:
 		var at := words.findn(w)
 		print("[spells] the pack's page says '%s': %s" % [w, words.substr(maxi(0, at - 60), 160).replace("\n", " ") if at >= 0 else "no"])
 	var btns: Array = root.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree() and ["Flame", "Tide", "Storm"].any(func(x: String) -> bool: return b.text.containsn(x) or b.tooltip_text.containsn(x)))
+	var btn_words: Array = btns.map(func(b: Button) -> String: return b.text + "|" + b.tooltip_text.left(80))
 	for b: Array in [["Tide", KEY_6, 6], ["Storm", KEY_7, 7]]:        # the page's own way: look at it, press its number
-		for c: Button in btns:
+		for c: Button in root.find_children("*", "Button", true, false).filter(func(x: Button) -> bool: return x.is_visible_in_tree()):
+			if not is_instance_valid(c):
+				continue
 			if c.tooltip_text.begins_with(b[0]):
 				c.grab_focus()
 				c.mouse_entered.emit()
@@ -79,8 +82,9 @@ func _run() -> void:
 				await p.frames(3)
 				p.raw_key(b[1], false)
 				await p.idle(0.3)
+				break
 		print("[spells] %s laid on %d by its number: cell now %s" % [b[0], b[2], str(gear.quick(b[2])).left(80)])
-	print("[spells] buttons for a spell there: %s" % str(btns.map(func(b: Button) -> String: return b.text + "|" + b.tooltip_text.left(80))))
+	print("[spells] buttons for a spell there: %s" % str(btn_words))
 	await p.close_all()
 	var arm_staff := func() -> void:
 		for _q in 14:
