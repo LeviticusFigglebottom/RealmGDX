@@ -2,6 +2,8 @@
 - branch: claude/prod-weapons-netflask @ 8a2fef9f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 5 pass, 0 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 2 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
+**Each flies and strikes as itself now:** knife 16.2 pierce, javelin 28.0 pierce, axe 26.6 cut, stone 9.7 crush (all four were 27.2 pierce in 1223_053502). No CHECK FAIL line; the 'as thrown' line is in the output below.
+
 test_thrown_each, whole output:
 ```
 CHECK ok   TE1 no two of the four do the same  | throwing_knife 19.5 pierce 27 m/s poise 9 wind 0.70, javelin 36.4 pierce 25 m/s poise 22 wind 1.15, throwing_axe 33.8 cut 20 m/s poise 28 wind 1.30, sling_stone 12.6 crush 19 m/s poise 20 wind 0.90
