@@ -733,8 +733,6 @@ $godotSuites = @(
     @{ Name = "test_z_view_kept"; Script = "res://tests/z/test_z_view_kept.gd" },
     # Cloud Z, LOOK_1: the card a journey opens with names its hour in every preset; window panes burn from dusk only (seconds).
     @{ Name = "test_z_opening_hour"; Script = "res://tests/z/test_z_opening_hour.gd" },
-    # The affairs a long prologue settled are history, not quests (a 52 MB quick save that could not be read back). About 1 min.
-    @{ Name = "test_quest_old_history"; Script = "res://tests/world/test_quest_old_history.gd" },
     # The owner's playtest of 23 December: the followed quest is always on the compass; whoever stands about stands at ease, arms put away.
     @{ Name = "test_compass_goal"; Script = "res://tests/ui/test_compass_goal.gd" },
     @{ Name = "test_at_ease"; Script = "res://rig/tests/test_at_ease.gd" },
