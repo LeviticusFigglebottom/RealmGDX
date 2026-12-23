@@ -1012,16 +1012,12 @@ func _pieces(plots: Array[Vector2i]) -> Array:
 		if body == null:
 			continue
 		_cut_roots[_block_of(p)] = body.get_instance_id()
-		for ch: Node in body.get_children():
-			var cs := ch as CollisionShape3D
-			var hm := cs.shape as HeightMapShape3D if cs != null else null
-			if hm == null or done.has(cs):
+		for row: Array in _map_of(body):
+			var hr: Rect2 = row[1]
+			if not hr.grow(0.01).intersects(r) or done.has(row[0]):
 				continue
-			var half := Vector2(float(hm.map_width - 1), float(hm.map_depth - 1)) * 0.25
-			var at := body.transform * cs.position
-			var hr := Rect2(Vector2(at.x, at.z) - half, half * 2.0)
-			if not hr.grow(0.01).intersects(r):
-				continue
+			var cs := row[0] as CollisionShape3D
+			var hm := cs.shape as HeightMapShape3D
 			done[cs] = true
 			if not cs.has_meta(&"earth_base"):
 				cs.set_meta(&"earth_base", hm.map_data)
@@ -1033,6 +1029,23 @@ func _pieces(plots: Array[Vector2i]) -> Array:
 			for q: Vector2i in plots:
 				holes[q] = true
 			out.append([cs, cs.get_meta(&"earth_base"), Vector2i(roundi(hr.position.x * 2.0), roundi(hr.position.y * 2.0)), hm.map_width, hm.map_depth, holes])
+	return out
+
+
+## The pieces of a ground body and where each lies: [[shape node, rect], ...], read once a body (Belorgard's has 128).
+func _map_of(body: StaticBody3D) -> Array:
+	if body.has_meta(&"earth_map"):
+		return body.get_meta(&"earth_map")
+	var out: Array = []
+	for ch: Node in body.get_children():
+		var cs := ch as CollisionShape3D
+		var hm := cs.shape as HeightMapShape3D if cs != null else null
+		if hm == null:
+			continue
+		var half := Vector2(float(hm.map_width - 1), float(hm.map_depth - 1)) * 0.25
+		var at := body.transform * cs.position
+		out.append([cs, Rect2(Vector2(at.x, at.z) - half, half * 2.0)])
+	body.set_meta(&"earth_map", out)
 	return out
 
 

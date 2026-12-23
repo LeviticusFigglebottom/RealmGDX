@@ -398,13 +398,14 @@ func _play(lv: LivingValley) -> void:
 
 	# Into the hole on his own feet.
 	var dp := (Vector2(o) + Vector2(2.5, 2.5)) * 0.25      # a cell's middle, not the line between four
-	await _stand(lv, dp.x, dp.y + 1.6)
+	var pm := (Vector2(o) + Vector2(2.0, 2.0)) * 0.25      # the pit's own middle: a hand's breadth off it he rests on the lip
+	await _stand(lv, pm.x, dp.y + 1.6)
 	var y_was := lv.world.natural_y_at(dp.x, dp.y)
-	await _look(lv, Vector3(dp.x, y_was + 1.4, dp.y))
+	await _look(lv, Vector3(pm.x, y_was + 1.4, pm.y))
 	await _wait_until(func() -> bool: return not lv.player_actor.fsm.is_busy(), 5.0)
 	for _step in 60:                        # step by step, as one goes down into a hole: at a stride he is over a metre's pit before he falls
 		var b := lv.player_actor.global_position
-		if Vector2(b.x, b.z).distance_to(dp) < 0.3:
+		if Vector2(b.x, b.z).distance_to(pm) < 0.1:
 			break
 		for pressed: bool in [true, false]:
 			var fwd := InputEventAction.new()
