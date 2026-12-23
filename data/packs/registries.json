@@ -480,6 +480,16 @@
    "collections": []
   },
   {
+   "id": "ai.valley_mend",
+   "match": "ai/valley_mend.json",
+   "collections": []
+  },
+  {
+   "id": "ai.valley_table",
+   "match": "ai/valley_table.json",
+   "collections": []
+  },
+  {
    "id": "ai.valley_clock",
    "match": "ai/valley_clock.json",
    "collections": []
@@ -3981,6 +3991,11 @@
   {
    "id": "themes.towns.duties",
    "match": "themes/*/towns/duties.json",
+   "collections": []
+  },
+  {
+   "id": "themes.crafting.town_stations",
+   "match": "themes/*/crafting/town_stations.json",
    "collections": []
   },
   {

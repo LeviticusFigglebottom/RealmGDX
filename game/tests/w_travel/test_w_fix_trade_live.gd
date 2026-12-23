@@ -117,7 +117,7 @@ func _town_stall(want: String) -> Dictionary:
 		var at: Vector3 = pt["pos"]
 		for k in 8:
 			var ang := TAU * float(k) / 8.0
-			await p.run_to(at + Vector3(sin(ang), 0.0, cos(ang)) * 1.6)
+			LJ.stand(v, at + Vector3(sin(ang), 0.0, cos(ang)) * 1.6, at)      # set down there: a straight run from the road's end meets houses, and the price is what is asked
 			LJ.face(v, at)
 			await p.frames(3)
 			if not p.v.interact_prompt().contains("Trade"):
