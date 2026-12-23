@@ -15,7 +15,12 @@ own a house. Nothing here knows a coordinate, a site key or a name: every place 
 | `court` | courthouse, then watch tower, town hall, gaol, ... | beside the assize stone |
 | `fence` | tavern, gaming house, slum lodging, inn, ... | behind the Sunken Flagon |
 | `hall` | town hall, guildhall, noble house; a town without one has none | the cottage by the square |
+| `healer` | apothecary, hospital | none |
+| `stable` | stable | Harrow's Stable answers by itself |
 | `homes` | `TownDuties.homes_of(lv, sid)`: the empty houses | Eastgate Cottage, Orchard End, Alden's Cottage |
+
+The watch house answers "Ask what the watch holds against you". A town's stable keeps the player's horse for 4 coppers
+(`ValleyMounts.put_up`, `lead_out`): she stands there till she is led out, after a load too, and Harrow's Stable does not have her.
 
 The last kinds of `watch`, `gaol` and `court` are for a place where worldgen has raised no tower yet.
 Belorgard's places come out of the same call, at the coordinates they had (`ValleyLawLife.home_places`).
@@ -33,6 +38,9 @@ Belorgard's places come out of the same call, at the coordinates they had (`Vall
   the row "Go before the court" on the card of its house, there only for whoever has something to answer. A plea answers only
   what is asked for there.
 - **The alley** behind the town's tavern: the hooded man after dark, as in Belorgard.
+
+- **A witness says so.** Spoken to, whoever saw the deed himself says it to the player's face (`settlement_talk.json` `witness`), and
+  that it is paid once it is answered.
 
 **Bounds.** At most `GUESTS_MAX` (48) of the country's people are written in the one store; who holds no warrant and knows of
 no open charge goes first. They are visitors there (`PersonStore.is_visitor`): no evening at the Flagon, no gossip with
@@ -53,8 +61,15 @@ Belorgard, and they report to their own watch only. Fines, caps, sentences and t
 field: the store's people and places, the deed roll and `PLYR.valley_homes` are saved whole already. Older saves load: every
 older deed lies in the home valley.
 
+## For the lead at the merge with `claude/cloud-x-house`
+
+`HomeVisits` answers at every house of the country; it must leave the empty ones (`SettlementPeople.vacant_homes(rec)`) to the sale card. A
+country house has no `ValleyHouseRoom` frame, so its card carries bed, chest and the rest.
+
 ## Tests
 
 - `game/tests/life/test_life_law_country.gd` (LC0 to LC11): New Journey, seed 5, a village and a town. Planted: a town whose people are blind.
 - `game/tests/life/test_life_home_country.gd` (HC0 to HC7): a house bought in a village and one in a town. Planted: no vacancy, no sale.
+- `game/tests/townlife/test_town_services_gate.gd`: the gate. `GATE_PART=1..4` (40 places of ten peoples), or `GATE_BOOTS`; `GATE_USE=0`
+  for reach only. It prints the table place by service and a NOTE for each thing missing. Planted: a town without its healer's house.
 - What is staged by code (hours passed, the purse filled, the realms of LC10) is said in the tests' headers.
