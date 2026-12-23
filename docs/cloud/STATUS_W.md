@@ -11,6 +11,10 @@
 started; two reruns queued. **For the playtest line**: `test_home_land` is red on `trial-s4b` 1a96e6f7 by itself (3 checks): the ground was changed after the seed-7 fixture was made,
 so an old journey does not stand on its old ground to the cell. Its houses and hero do. Say whether that is wanted; the fixture is untouched.
 
+**00:45 UTC**: 20 of the first 26 suites green at once; bout_and_guard, drop_words and key_as_told green after repairs. **A real fault of the cloud tree found by PT's test and mended**: the sellswords'
+captain, the muster, the banner, the siege lines, the plot and the boats took E a moment before their words stood on the screen. Open: `test_valley_saddle` (a cut on foot misses now and then: 2 of 4 runs green),
+`test_valley_mounts` PERF (140 us under load, to be timed alone against PT), `test_out_of_the_water` OW4's planted case (4 banks hold him, 5 asked; all real checks green; baseline on PT running).
+
 Checked, not trusted: `chronicle/` is unchanged on the playtest line since the merge base `b2389d7a`. Its `gdx/` and `gdx_figure/` did change. The join has no
 one ledger yet: `cloud-w-ledger` is in `cloud-z-next`, not in `48e000a1`. `trial-s4b` has moved to `f19a6d39` since the order; it comes in when the lead names the sha.
 
