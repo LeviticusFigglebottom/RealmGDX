@@ -89,9 +89,8 @@ static func path_of(id: String) -> String:
 	var chain := _chain(id)
 	if chain.is_empty():
 		return ""
-	var whole := {}
-	for i in range(chain.size() - 1, -1, -1):
-		whole.merge(chain[i].get("overrides", {}) as Dictionary, true)
+	# Typed by the schema: JSON reads 150 as 150.0, and the Chronicle takes no such number for a whole one.
+	var whole: Dictionary = (load("res://core/journey_knobs.gd") as GDScript).call(&"preset_rules", id)
 	var doc: Dictionary = chain[0].duplicate(true)
 	doc["inherits"] = null
 	doc["overrides"] = whole

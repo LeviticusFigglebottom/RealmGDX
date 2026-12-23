@@ -93,7 +93,7 @@ func _go() -> void:
 	var arrival := ValleyOrientation.of(v).way_words()
 	u.check(not arrival.is_empty() and default_words.found_in(str(arrival)).is_empty(), "C1: the journey opens with the theme's own words: %s" % String(arrival.get("title", "")))
 	await d.until(func() -> bool: return d.v.hud.goal_text() != "", 5.0)
-	u.check(v.hud.goal_text() == String((ThemeLife.doc().goals[0] as Dictionary).text), "C1: the first goal is the theme's: %s" % v.hud.goal_text())
+	u.check(v.hud.goal_text() == String((ThemeLife.doc().goals as Array).filter(func(g: Dictionary) -> bool: return String(g.id) == "find_mara")[0].text), "C1: the first goal is the theme's: %s" % v.hud.goal_text())
 	var hero := String((v.session.journey.get("background", {}) as Dictionary).get("character_name", ""))
 	u.check(hero == "" or ThemeWording.over(hero) != hero, "C1: the hero the game named is one of this theme's people: %s" % ThemeWording.over(hero), hero)
 	u.check(v.session.surfaces.coin_of(0) == 0 and v.session.purse.coin(0) == 0 and _carried("mammoth_hide") == 4.0, "C1: no coin; the newcomer's hides are in the pack")
