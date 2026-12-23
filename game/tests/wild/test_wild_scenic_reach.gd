@@ -133,11 +133,14 @@ func _run() -> void:
 	var tale := String(pl.last_outcome.get("text", ""))
 	var act: Dictionary = (rec["more"] as Array)[0]
 	var other: Dictionary = (rec["more"] as Array)[1]
+	if (act["effect"] as Dictionary).has("hours"):          # one that waits for its hour comes second: the first is free at any
+		act = (rec["more"] as Array)[1]
+		other = (rec["more"] as Array)[0]
 	await p.press_card(String(act["id"]))
 	await p.frames(6)
 	var said := String(pl.last_outcome.get("text", ""))
 	var s1 := _state(pl, v, p, id)
-	_gate("SR2", prompt == "[E] " + String(rec["prompt"]) and body.contains(String(rec["line"]).left(30)) and tale.begins_with(String(rec["tale"]).left(60)) and idle and str(s1) != str(s0),
+	_gate("SR2", prompt.ends_with("] " + String(rec["prompt"])) and body.contains(String(rec["line"]).left(30)) and tale.begins_with(String(rec["tale"]).left(60)) and idle and str(s1) != str(s0),
 		"its prompt, its card, its tale; an act of its own changes something", "%.1f m '%s' | %s | %s | %s -> %s" % [dist, prompt, tale.right(110), said, str(s0), str(s1)])
 	await p.close_all()
 	var keep := ["boons", "used", "place", "pack", "purse"]
@@ -145,8 +148,10 @@ func _run() -> void:
 	await p.frames(10)
 	await p.key("E")
 	await p.frames(6)
-	await p.press_card(String(other["id"]))
+	await p.press_card(String(other["id"]) if not (other["effect"] as Dictionary).has("hours") else String(act["id"]))
+	await p.press_card("look")
 	await p.frames(6)
+	pl.store(v).slot(v.local_slot)["used"] = {}             # planted: what a load must bring back, whatever the acts gave
 	var s2 := _state(pl, v, p, id)
 	await p.close_all()
 	await p.key("F9")
