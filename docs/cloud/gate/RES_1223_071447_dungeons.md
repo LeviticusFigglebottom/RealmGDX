@@ -1,4 +1,4 @@
-# Result 1223_071447_dungeons (part, 3 to come, 10:28 UTC, by GT8)
+# Result 1223_071447_dungeons (part, 2 to come, 10:37 UTC, by GT8)
 - branch: claude/prod-moments-one@92923f95; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | test_db_bots | 0 | 766 | 0 | 0 |
 | test_shipped_cache | 0 | 41 | 0 | 0 |
 | test_site_dungeon_plan | 0 | 275 | 0 | 0 |
+| test_site_dungeon_play | 124 | 1500 | 0 | 0 |
 | test_site_dungeon_story | 0 | 111 | 0 | 0 |
 | test_valley_site_dungeon_mount | 0 | 262 | 0 | 3 |
 
@@ -28,6 +29,18 @@ PROD_PERF_SHIPPED_CACHE_SUMMARY: passed=6 failed=0 total=6
 **test_site_dungeon_plan** (rc=0, 275 s)
 ```
 SUMMARY: 109/109 PASS, 0 FAIL
+```
+
+**test_site_dungeon_play** (rc=124, 1500 s)
+```
+(tail)
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+=== SITE DUNGEON PLAYTHROUGH (seeds per kind: 8) ===
+  [PASS] [P:barrow] 8 plans solved in the voxels without secrets, every lock real, every room with secrets -- 17 locks opened (17 with their far room checked shut off until then), at most 11 rounds, 420.1 s
+  [PASS] [P:beast_nest] 8 plans solved in the voxels without secrets, every lock real, every room with secrets -- 20 locks opened (20 with their far room checked shut off until then), at most 9 rounds, 234.4 s
+  [PASS] [P:catacomb] 8 plans solved in the voxels without secrets, every lock real, every room with secrets -- 22 locks opened (22 with their far room checked shut off until then), at most 11 rounds, 318.2 s
+  [PASS] [P:cave] 8 plans solved in the voxels without secrets, every lock real, every room with secrets -- 20 locks opened (20 with their far room checked shut off until then), at most 10 rounds, 407.1 s
 ```
 
 **test_site_dungeon_story** (rc=0, 111 s)
