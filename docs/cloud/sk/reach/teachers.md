@@ -128,6 +128,10 @@ Planted faults, each tried and taken back. `SK_TEACH_FAULT` (`game/tests/sk/sk_t
 | `s:keepers.market.finds.pct.*=0`; `b:books.drill_manual.minutes=5` | TL8 |
 | `t:shelves={}` | TL9 |
 
+`core/tests/test_data_packs`: 568 of 569; `cache.no_pack_still_hits_the_shipped_files` is red. The shipped caches' names hash all of
+`data/themes/fantasy` and `data/magic`, both changed on the base after the last bake, and the words here change them again: a bake is due when the parts are joined
+(`tools/ci/shipped_cache_check.sh --write`).
+
 Not proved: a book out of a deep chest by the player's own hand (the table is); a lesson in another town; berries and wild herbs picked
 for the purpose; the second theme on the screen (its words and their places are compared); a real charge by the watch; the look of
 anything (no graphics card here). Not built: a teacher for engineering; unlearning a perk of these skills (only the drill-master's
