@@ -45,6 +45,16 @@
   "gloom": ["storm", "blizzard", "sandstorm", "fog"],
   "hard": {"from": 0.5, "rest": 0.5, "footing_full": 0.25, "cold_c": [2.0, -12.0], "heat_c": [27.0, 38.0], "gale_ms": [8.0, 18.0]},
   "river": {"high": 0.3, "flood": 0.65, "rise_m": 0.45, "quick": 2.0, "horse_half_m": 6.0},
+  "open": {
+    "doc": "The open sky on one body in the country (WeOpenSky, ValleyWeCountry). heat: the load of the hot air (hard.heat_c) times the sun by the hour (sun_up, sun_down; no_sun: what is left without it; cloud), his work, warm clothes, shade and water; from `felt` (0..100) it takes up to regen_loss of the wind he gets back; mount: what a gait costs a horse more at the full; shade_c: how much cooler shade is to thirst; rise_s, fall_s: how fast heat gathers and leaves in a second. storm: a man is highest when his ground stands rise_m over the mean of the land 40 and 60 m off and no ground within 60 m stands over_m (his own height) higher; mounted_m: a rider sits higher; tree_m: so near a lone tree is under it; wood_trees within 20 m are a wood; in each slot_min minutes of a storm one bolt by `chance`; warn_min, warn_s: he is warned so many game minutes before and never fewer than so many real seconds; harm: the share of his health it takes, leaves: what it always leaves; near_m: how far from him the bolt goes when he is not the highest. gale: loss of pace straight against a full gale. mist: lands with one of `specials` have mist at dawn as often as their fog says; hours: gathers, stands, thins, gone. signs: how far ahead a land is looked for, which weather over it can be seen.",
+    "heat": {"sun_up": [7.0, 10.0], "sun_down": [16.0, 19.0], "no_sun": 0.4, "cloud": 0.6, "work": {"idle": 0.55, "walk": 0.8, "hard": 1.25},
+      "warm_clothes": 1.35, "shade": 0.4, "water": 0.1, "felt": 35.0, "heavy": 70.0, "regen_loss": 0.3, "mount": 0.45, "shade_c": 6.0, "rise_s": 0.8, "fall_s": 2.5},
+    "storm": {"rise_m": 1.5, "over_m": 1.8, "mounted_m": 1.0, "hollow_m": -2.5, "tree_m": 4.5, "wood_trees": 4, "slot_min": 24, "chance": 0.6,
+      "warn_min": 8, "warn_s": 6.0, "harm": 0.4, "leaves": 0.12, "near_m": [18.0, 60.0]},
+    "gale": {"loss": 0.3},
+    "mist": {"specials": ["dawn_mist", "mist_bank", "bog_fog", "sea_fret", "grave_mist", "witch_fog", "pinnacle_mist", "steam_mist"], "often": 1.0, "hours": [4.0, 5.5, 8.0, 10.0]},
+    "signs": {"step_m": 40.0, "far_m": 640.0, "into_m": 180.0, "coming_h": 6, "seen": ["fog", "rain", "storm", "snow", "blizzard", "sandstorm", "heatwave"]}
+  },
   "open_flames": ["torch", "kit.torch"],
   "keep_m": {"foe_loses": 14.0, "beast_loses": 12.0, "watch_loses": 40.0}
 }

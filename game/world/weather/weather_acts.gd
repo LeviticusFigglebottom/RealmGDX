@@ -53,7 +53,7 @@ static func _keep(loss: float, k: float) -> float:
 
 static func state(from: Variant) -> String:
 	var ws := sim_of(from)
-	return ws.weather_state if ws != null else "clear"
+	return WeOpenSky.shown_state(ws) if ws != null else "clear"
 
 
 ## Rain falling now, 0..1 (snow is not rain).
@@ -276,10 +276,17 @@ static func coming(from: Variant, hours := 12) -> Dictionary:
 	var ws := sim_of(from)
 	if ws == null:
 		return {}
+	var mist := WeOpenSky.mist_turn(ws)          # a mist that is coming at dawn, or lifting
+	var in_mist := state(ws) != ws.weather_state
 	for t: Dictionary in ws.peek_turns(ceili(float(hours) / 6.0)):
+		if in_mist and String(t["state"]) in ["clear", "overcast"] and float(t["in_ticks"]) / 60.0 < float(mist.get("in_hours", 0.0)):
+			mist["state"] = String(t["state"])           # the sky turns over the mist, unseen
+			continue
 		if String(t["state"]) != ws.weather_state and int(t["in_ticks"]) <= hours * 60:
+			if not mist.is_empty() and float(mist["in_hours"]) < float(t["in_ticks"]) / 60.0:
+				break
 			return {"state": String(t["state"]), "in_hours": float(t["in_ticks"]) / 60.0}
-	return {}
+	return mist if not mist.is_empty() and float(mist["in_hours"]) <= float(hours) else {}
 
 
 # ------------------------------------------------------------------ the open country (docs/cloud/we/country.md)

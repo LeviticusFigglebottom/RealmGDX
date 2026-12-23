@@ -147,6 +147,7 @@ var priority_fn := Callable()         # () -> Array[Vector3]: places a held arri
 ## A held place's blocks: the one under it and any whose edge is within this of it (ValleyWorld sets the body down
 ## only when the ground this far round it is live too, so its first step does not cross into a block still to come).
 const HELD_REACH_M := 2.0
+const NOTES := 2000                   # so many of the newest lines and measurements are kept: a long journey made them without end
 var log_lines: Array[String] = []     # one line per page or block event (the spike's measurements)
 var frame_us := 0                     # main-thread time of the last _process
 var _casters: Array = []              # far_shadows: the live blocks' casters (Block.casters), shadows by distance
@@ -836,7 +837,7 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 				WorkerThreadPool.wait_for_task_completion(b.task)
 				b.task = -1
 				b.state = COMMITTING
-				(stats["block_job_ms"] as Array).append(b.out["ms"])
+				_note("block_job_ms", b.out["ms"])
 				_commit.append(b)                # its steps were planned by its task (_plan_commit)
 			else:
 				busy += 1
@@ -1147,13 +1148,13 @@ func _want_sites(focus: Array[Vector3]) -> void:
 		best.task = WorkerThreadPool.add_task(_site_task.bind(best, mat, glow), best_d < 0.0, "region site")   # ahead of the pool's scenery when someone waits
 	if visuals:
 		_want_far_sites()
-		if _pack_task >= 0 and WorkerThreadPool.is_task_completed(_pack_task):
-			WorkerThreadPool.wait_for_task_completion(_pack_task)
-			_pack_task = -1
-		if _pack_task < 0 and Time.get_ticks_msec() - _packed_at > PACK_EVERY_MS:
-			_packed_at = Time.get_ticks_msec()
-			_pack_task = WorkerThreadPool.add_task(sites_kit.pack_idle.bind(PACK_IDLE_MS), false, "region pack surfaces")
 		_store_next()
+	if _pack_task >= 0 and WorkerThreadPool.is_task_completed(_pack_task):
+		WorkerThreadPool.wait_for_task_completion(_pack_task)
+		_pack_task = -1
+	if _pack_task < 0 and Time.get_ticks_msec() - _packed_at > PACK_EVERY_MS:
+		_packed_at = Time.get_ticks_msec()
+		_pack_task = WorkerThreadPool.add_task(sites_kit.pack_idle.bind(PACK_IDLE_MS), false, "region pack surfaces")
 
 
 ## Grown houses go to disk one at a time on a low-priority worker, and the cache is held to its size after the last.
@@ -1242,7 +1243,7 @@ func _step_site_shape(run: SiteRun, from: int) -> void:
 		add_child(body)
 		run.block.bodies.append(body)
 	RegionSites.add_shape(body, run.out["faces"], from)
-	(stats.get_or_add("site_shape_us", []) as Array).append(Time.get_ticks_usec() - t)
+	_note("site_shape_us", Time.get_ticks_usec() - t)
 
 
 ## One step: a repeated house's shared collision (RegionSites.grow_shape makes a shape a step, once a prefab), then set down
@@ -1262,7 +1263,7 @@ func _step_site_set_down(run: SiteRun, at: int, from := 0) -> void:
 	var next := sites_kit.set_down(body, String(pl[0]), pl[1], from)
 	if next >= 0:
 		_misc_steps.push_front(_step_site_set_down.bind(run, at, next))
-	(stats.get_or_add("site_set_down_us", []) as Array).append(Time.get_ticks_usec() - t)
+	_note("site_set_down_us", Time.get_ticks_usec() - t)
 
 
 ## The site's node under its block's root, hidden, then its parts from `from` on for at most PIECE_US a step (the
@@ -1299,7 +1300,7 @@ func _step_site_commit(run: SiteRun) -> void:
 	if body.get_parent() == null:              # a site with no collision faces
 		add_child(body)
 		b.bodies.append(body)
-	(stats.get_or_add("site_step_parts_us", []) as Array).append([t_node, Time.get_ticks_usec() - t - t_node])
+	_note("site_step_parts_us", [t_node, Time.get_ticks_usec() - t - t_node])
 	if run.fence != null:
 		run.fence.free()
 		run.fence = null
@@ -1310,9 +1311,9 @@ func _step_site_commit(run: SiteRun) -> void:
 			_add_caster(b, gi as GeometryInstance3D, (gi as GeometryInstance3D).global_transform * (gi as GeometryInstance3D).get_aabb())
 		_casters.append_array(b.casters.slice(n0))
 	_apply_site_mask(b.page.id)
-	(stats.get_or_add("site_step_us", []) as Array).append(Time.get_ticks_usec() - t)
-	(stats.get_or_add("site_ms", []) as Array).append(run.out["ms"])
-	(stats.get_or_add("site_draws", []) as Array).append(int(run.out["draws"]) if bool(run.out["merged"]) else -int(run.out["draws"]))
+	_note("site_step_us", Time.get_ticks_usec() - t)
+	_note("site_ms", run.out["ms"])
+	_note("site_draws", int(run.out["draws"]) if bool(run.out["merged"]) else -int(run.out["draws"]))
 	run.out = {}
 
 
@@ -1336,7 +1337,7 @@ func _site_fence(run: SiteRun) -> void:
 func _step_site_read(key: String, si: int) -> void:
 	var t := Time.get_ticks_usec()
 	sites_kit.read_surface(key, si)
-	(stats.get_or_add("site_read_us", []) as Array).append(Time.get_ticks_usec() - t)
+	_note("site_read_us", Time.get_ticks_usec() - t)
 
 
 ## A page's far stand-ins of its sites, on a worker: one mesh for all of them (1 draw call a page, none while every
@@ -1425,7 +1426,7 @@ func _apply_site_mask(p: Vector2i) -> void:
 			all_live = false
 	(mi.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter(&"live_mask", mask)
 	mi.visible = not all_live
-	(stats.get_or_add("site_mask_us", []) as Array).append(Time.get_ticks_usec() - t)
+	_note("site_mask_us", Time.get_ticks_usec() - t)
 
 
 ## A page's sites whose prefabs are all ready: its stand-ins and chimney smoke are built on a worker at low priority.
@@ -1913,7 +1914,7 @@ func _grade_ways(col: PackedFloat32Array, f: RegionPageField, at: Vector2i) -> v
 	for tj in range(maxi((g0.y * 2 - 8) >> 8, 0), mini((g0.y * 2 + 520) >> 8, tiles - 1) + 1):
 		for ti in range(maxi((g0.x * 2 - 8) >> 8, 0), mini((g0.x * 2 + 520) >> 8, tiles - 1) + 1):
 			var flags: PackedByteArray = f.tiles_r[tj * tiles + ti]
-			if flags.find(1) >= 0:
+			if flags.find(F.LIES_WAY) >= 0:
 				near = true
 	if not near:
 		return
@@ -1925,12 +1926,15 @@ func _grade_ways(col: PackedFloat32Array, f: RegionPageField, at: Vector2i) -> v
 		for i in w:
 			var ci := (g0.x + i - WAY_R) * 2
 			var cj := (g0.y + j - WAY_R) * 2
-			if f.cell_r(ci, cj) != 0 and f.cell_r(ci - 1, cj - 1) != 0 and f.cell_r(ci, cj - 1) != 0 and f.cell_r(ci - 1, cj) != 0:
+			if f.cell_r(ci, cj) == F.LIES_WAY and f.cell_r(ci - 1, cj - 1) == F.LIES_WAY and f.cell_r(ci, cj - 1) == F.LIES_WAY and f.cell_r(ci - 1, cj) == F.LIES_WAY:
 				on[j * w + i] = 1
 				any = true
 	if not any:
 		return
 	var raw := col.duplicate()
+	var beyond := PackedFloat64Array()     # the heights just outside the block, each worked out once: up to 49 nodes ask for the same
+	beyond.resize(w * w)
+	beyond.fill(NAN)
 	var k := on.find(1)
 	while k >= 0:
 		var j := int(float(k) / float(w)) - WAY_R      # no whole-number / or % on a worker (briefs: the engine race)
@@ -1946,7 +1950,13 @@ func _grade_ways(col: PackedFloat32Array, f: RegionPageField, at: Vector2i) -> v
 					var m := (0.5 if absi(di) == WAY_R else 1.0) * (0.5 if absi(dj) == WAY_R else 1.0)
 					var x := i + di
 					var y := j + dj
-					sum += m * (raw[y * NODES + x] if x >= 0 and y >= 0 and x < NODES and y < NODES else f.node_height(g0.x + x, g0.y + y) * 2.0)
+					if x >= 0 and y >= 0 and x < NODES and y < NODES:
+						sum += m * raw[y * NODES + x]
+					else:
+						var q := k + dj * w + di
+						if is_nan(beyond[q]):
+							beyond[q] = f.node_height(g0.x + x, g0.y + y) * 2.0
+						sum += m * beyond[q]
 					n += m
 			var v := sum / n
 			if absf(v - own) <= 1.5:       # three cells, as the mesher's GRADE_TOLERANCE (these heights are doubled)
@@ -3337,3 +3347,13 @@ func _build_outer_walls() -> void:
 
 func _log(s: String) -> void:
 	log_lines.append("%d %s" % [Time.get_ticks_msec(), s])
+	if log_lines.size() > NOTES:
+		log_lines.pop_front()
+
+
+## One more measurement of its kind in `stats`, the newest NOTES of them.
+func _note(kind: String, v: Variant) -> void:
+	var a: Array = stats.get_or_add(kind, [])
+	a.append(v)
+	if a.size() > NOTES:
+		a.pop_front()

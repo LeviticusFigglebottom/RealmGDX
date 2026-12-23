@@ -181,6 +181,7 @@ var skill_mods: Dictionary = {}
 ## {} = none): "sprint_mult" (top sprint speed), "wind_mult" (stamina regen), "swim_mult" (stroke), "land_mult" (how
 ## much a hard landing checks the stride).
 var athletic_mods: Dictionary = {}
+var heat_wind := 1.0           # cloud WE: the share of his wind he gets back in the heat (ValleyOpenSky sets it)
 var ground_pace := 1.0         # cloud WE: the share of the pace the ground leaves on foot (mud, lying snow; ValleyWeRoads sets it)
 var _block_t := 99.0          # seconds since the guard went up (parry window)
 var _guard_broken_row := 0      # his guard beaten down so often without his having answered a blow or landed one
@@ -522,7 +523,7 @@ func dodge(dir: Vector3) -> bool:
 ## One simulation step (public so hosts and tests can step deterministically).
 func tick(dt: float) -> void:
 	_clock += dt
-	vitals.tick(dt, float(CombatRules.stance_mods(stance).stamina_regen) * float(athletic_mods.get("wind_mult", 1.0)) * float(skill_mods.get("stamina_regen_mult", 1.0)))  # cloud SK; X: Maren's bond
+	vitals.tick(dt, float(CombatRules.stance_mods(stance).stamina_regen) * float(athletic_mods.get("wind_mult", 1.0)) * float(skill_mods.get("stamina_regen_mult", 1.0)) * heat_wind)  # cloud SK; X: Maren's bond; WE: heat
 	_stance_switch = maxf(0.0, _stance_switch - dt)
 	_riposte = maxf(0.0, _riposte - dt)
 	if fsm.state == ActionFSM.State.BLOCK:

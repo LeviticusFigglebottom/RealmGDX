@@ -92,6 +92,8 @@
     "season_autumn": "Autumn has come. The harvest is in: grain and apples are cheap, and wise folk lay in wood and salt meat now.",
     "season_winter": "Winter has come. Little grows but rye. Firewood, meat and cloth are dear at the stalls, and a warm cloak is worth its price.",
     "feast_day": "Belorgard keeps {feast} today. The Flagon and the cookshops have laid the tables for all comers.",
+    "drought_here": "A drought has come over this country. What clouds there are pass by, the fields crack and the wells fall.",
+    "drought_over": "The long drought is broken.",
     "ground_mud_foot": "The ground is deep in mud. It holds your boots: you go slower until you find made road.",
     "ground_mud_mount": "The way is deep in mud. She labours in it and will not give you her best.",
     "ground_snow_foot": "Snow lies deep here. Every step costs you, and you go slower.",
