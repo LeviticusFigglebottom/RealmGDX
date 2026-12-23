@@ -11,6 +11,9 @@ extends SceneTree
 ##   BC5  when he is gone, or down, the lens goes back
 ##   BC6  a giant's head: locked on him the view steps back and tilts up, and it is out of the picture in at most one look of
 ##        five; planted: with the lens of a man's size it is out far more often
+##   BC7  the hero himself stands in the picture (head and hips), to one side of the middle and not at its very edge, the lens
+##        no further off the line than 45 degrees, locked and free, at a sword's length, at 5 m and at 8 m, open and hall;
+##        planted: with a shoulder of 4.5 m he is out of it
 ## godot --headless --path game --script res://actors/player/tests/test_big_foe_camera.gd [-- --table | only=ogre,dire_boar]
 
 const DT := 1.0 / 60.0
@@ -107,6 +110,28 @@ func _where(pc: PlayerController, p: Vector3) -> Vector2:
 	var l := pc.cam.global_transform.affine_inverse() * p
 	var k := tan(deg_to_rad(pc.cam.fov) * 0.5) * maxf(-l.z, 0.01)
 	return Vector2(l.x / (k * 16.0 / 9.0), l.y / k).snappedf(0.01)
+
+
+## BC7: where he stands in the picture before a foe of the Warden's size, `gap` m off; what is wrong with it.
+func _hero_seen(pc: PlayerController, feet: Vector3, gap: float, locked: bool) -> String:
+	var foe := feet + Vector3(0.0, 0.0, gap)
+	_row = {"id": "boss", "encounter_id": "boss", "pos": foe, "feet": foe, "point": foe + Vector3(0.0, 1.4, 0.0), "height": 2.4, "radius": 0.5,
+		"valid": true, "state": "windup", "kind": "boss", "name": "boss", "hostile": true, "aggro": true, "node": null}
+	pc.lock.clear()
+	if locked:
+		pc.lock.target_id = "boss"
+		pc.lock.set(&"_current", _row)
+	_settle(pc, 0.0, PlayerController.TP_INITIAL_PITCH, 200, false)
+	var head := (pc.actor.rig.bones[&"head"] as Node3D).global_position
+	var hips := (pc.actor.rig.bones[&"hips"] as Node3D).global_position
+	var a := _where(pc, head)
+	var b := _where(pc, hips)
+	var at := _where(pc, foe + Vector3(0.0, 2.2, 0.0))
+	var line := pc.cam.global_basis.z * Vector3(1.0, 0.0, 1.0)
+	var off := rad_to_deg(line.angle_to(Vector3(0.0, 0.0, -1.0)))
+	var said := "%s %.1f m: he at %s, the foe's head at %s, %.0f degrees off" % ["locked" if locked else "free", gap, a, at, off]
+	var good := maxf(absf(a.x), absf(b.x)) < 0.85 and absf(a.x) > 0.12 and absf(a.y) < 0.98 and absf(b.y) < 0.98 and off <= 45.0 and absf(at.x) < 0.95 and absf(at.y) < 0.98
+	return said if good else "WRONG " + said
 
 
 ## Every wind-up of one figure from one spot. {looks, hidden, out, worst}
@@ -240,6 +265,19 @@ func _run() -> void:
 		_ok("BC6", giants > 0 and up_bad.is_empty() and up_was > up_out * 2, "%d giants, locked: the head outside %d times, with the lens of a man's size %d times; too often: %s" % [giants, up_out, up_was, str(up_bad)])
 	_ok("BC1", seen >= 20 or not _only.is_empty(), "%d big figures looked at in all" % seen)
 	_ok("BC2", planted + planted_near > seen / 4, "planted: the head or the arm hidden from a sword's length in %d, the arm chest to chest in %d, of %d" % [planted, planted_near, seen])
+	# ---------------------------------------------------------------- the hero himself
+	for indoors: bool in [false, true]:
+		pc.enter_interior(InteriorView.new() if indoors else null)
+		for locked: bool in [true, false]:
+			for gap: float in ([2.2, 5.0, 8.0] if locked else [2.2]):       # (free, one further off is not before him)
+				var seen_at := _hero_seen(pc, feet, gap, locked)
+				_ok("BC7", not seen_at.begins_with("WRONG"), ("hall, " if indoors else "open, ") + seen_at)
+	pc.enter_interior(null)
+	var shoulder := PlayerController.BIG_SHOULDER_M
+	PlayerController.BIG_SHOULDER_M = 4.5
+	_ok("BC7", _hero_seen(pc, feet, 5.0, true).begins_with("WRONG"), "planted: a shoulder of 4.5 m is told")
+	PlayerController.BIG_SHOULDER_M = shoulder
+	pc.lock.clear()
 	# ---------------------------------------------------------------- a man
 	pc.enter_interior(null)
 	_row = {"id": "boss", "encounter_id": "boss", "feet": feet + Vector3(0, 0, 1.6), "pos": feet + Vector3(0, 0, 1.6), "point": feet + Vector3(0, 1.1, 1.6), "height": 1.8, "radius": 0.35, "valid": true, "hostile": true, "aggro": true, "node": null}

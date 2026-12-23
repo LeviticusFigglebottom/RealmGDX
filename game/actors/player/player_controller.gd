@@ -1356,12 +1356,12 @@ var _open_hold := 0.0
 ## raised and half his head. For such a one the lens goes further back, further out to the shoulder, a little more round him,
 ## and it stands high enough to see over the hero, locked or not, in a hall or in the open. By his size, for every foe alike
 ## (InteriorView.bigness: 0 a man, 1 half as tall again or as broad as a bear); a wall behind pulls it in as always.
-const BIG_BACK_K := 1.35                  # the boom, this many times as long
-const BIG_SHOULDER_M := 1.5
-const BIG_TURN := 0.75                    # rad (the free view), and the locked view's angle off the line ...
-const BIG_LOCK_ANGLE := 0.9
-const BIG_LENS_Y := 2.9                  # m over his feet: at this height nothing above his own chest hides behind him
-const BIG_RISE_MAX := 1.3                 # ... but the arm's foot never rises more than this (he looks up: the view is his)
+const BIG_BACK_K := 1.5                   # the boom, this many times as long
+static var BIG_SHOULDER_M := 1.7          # (a variable for the plant in test_big_foe_camera only)
+const BIG_TURN := 0.66                    # rad (the free view), and the locked view's angle off the line ...
+const BIG_LOCK_ANGLE := 0.66              # 38 degrees: his back three quarters to us, not a fight seen from the side (lead)
+const BIG_LENS_Y := 3.1                  # m over his feet: at this height nothing above his own chest hides behind him
+const BIG_RISE_MAX := 1.5                 # ... but the arm's foot never rises more than this (he looks up: the view is his)
 const BIG_UP_K := 0.7                   # ... and only this much of it when he looks up in the free view, or a low broad beast sinks out of it
 const BIG_RATE := 1.6                     # per second, 0 to 1
 ## A giant (taller than GIANT_M) stands with his head out of the picture when one is at his feet: locked on him the lens goes

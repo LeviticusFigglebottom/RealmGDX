@@ -78,9 +78,10 @@ func _run() -> void:
 	await _shot("01_steps_down")
 	var order: Array = ((wf.card.def as Dictionary).phases[0] as Dictionary).strokes
 	var n := 2
+	var short := "short" in OS.get_cmdline_user_args()      # only what a new lens or a new hit is judged by
 	for v: StringName in [&"tp", &"fp"]:
 		pc.set_view(v)
-		for id: String in ["overhead", "left_cut", "right_cut", "thrust", "great_sweep"]:
+		for id: String in (["overhead", "left_cut", "right_cut", "thrust", "great_sweep"] if not short else ["overhead", "thrust", "great_sweep"] if v == &"tp" else ["right_cut", "great_sweep"]):
 			await _stroke(order.find(id), "%02d_%s_%s" % [n, v, id])
 			if v == &"tp" and id in ["overhead", "great_sweep"]:           # the same without the lock
 				_free = true
@@ -88,6 +89,10 @@ func _run() -> void:
 				_free = false
 			n += 1
 	pc.set_view(&"tp")
+	if short:
+		print("WARDEN frames: the short round")
+		quit()
+		return
 	var rec := wf.boss_rec()
 	var ai: MonsterAI = rec.ai
 	ai.hp = ai.max_hp * 0.5 + 4.0
@@ -112,7 +117,7 @@ func _run() -> void:
 		if off.x >= 0:
 			hero.global_position = vf.bestiary.cell_to_world(Vector3(off))
 		_face(here)
-		await _frames(12)
+		await _frames(70)                              # (the lens has caught up)
 		await _shot("%02d_second_across_%s" % [n, v])
 	pc.set_view(&"tp")
 	wf.fight.phase = 1
