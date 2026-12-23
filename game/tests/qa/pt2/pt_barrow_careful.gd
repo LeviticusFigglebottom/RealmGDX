@@ -83,6 +83,8 @@ func _run() -> void:
 	_roll_call("after the round of the rooms")
 	out["alive_after_round"] = b.alive_count()
 	# Whoever would clear the barrow goes to every one that is left, where it stands: can it be reached, does it fight, does it die?
+	if p.v._in_dungeon:
+		await _to_the_hoard(b)
 	out["last_ones"] = []
 	for _again in 2:                     # (twice: bones may have risen behind him)
 		for r: Dictionary in b.occupants:
@@ -280,6 +282,50 @@ func _fight(max_s: float) -> void:
 	out.fights.append({"hp0": roundi(hp0), "hp1": roundi(a.hp), "secs": snappedf((Time.get_ticks_msec() - start) / 1000.0, 0.1), "down": a.is_down()})
 	if a.is_down():
 		_roll_call("going down")
+		await _went_down()
+
+
+## Goes to the hero's chest and opens it, striking nobody, and notes what the leader at the hoard does meanwhile: how far he
+## stands, when he woke, whether he came. (`hoard` in the CAREFUL line; empty when he was dead already.)
+func _to_the_hoard(b: DungeonBestiary) -> void:
+	var chief := {}
+	for r: Dictionary in b.occupants:
+		if bool(r.alive) and String(r.get("room_id", "")) == "hero_room" and bool(r.get("leads", false)):
+			chief = r
+	var end: BarrowEnd = p.v.world.barrow_end
+	if chief.is_empty() or end == null or not end.chest_at.is_finite():
+		out["hoard"] = {"chief": "dead" if chief.is_empty() else "alive", "chest": end != null}
+		return
+	var a := p.v.player_actor
+	var h := {"post_to_chest_m": snappedf(b.cell_to_world(Vector3(chief.cell)).distance_to(end.chest_at), 0.1), "woke_at_m": -1.0, "opened": false, "hp0": roundi(a.hp)}
+	var woke := func() -> void:
+		if bool(chief.awake) and float(h.woke_at_m) < 0.0:
+			h["woke_at_m"] = snappedf(b.cell_to_world(Vector3(chief.cell)).distance_to(a.global_position), 0.1)
+	for pt: Vector3 in b.paths.way(b.world_to_cell(a.global_position), b.world_to_cell(end.chest_at)):
+		var w := b.cell_to_world(pt)
+		if end.use_at(a.global_position) == "chest" or a.is_down():
+			break
+		if Vector2(w.x - a.global_position.x, w.z - a.global_position.z).length() >= 0.7:
+			await p.walk_keys(w, 0.6, 12.0)
+		woke.call()
+	h["prompt"] = p.hud_prompt()
+	h["awake_when_he_reaches_for_it"] = bool(chief.awake)
+	await p.key("E")
+	await p.frames(20)
+	h["opened"] = end.opened()
+	h["leader_m"] = []
+	for _i in 8:                         # he stands over it for eight seconds
+		woke.call()
+		h.leader_m.append(snappedf(b.cell_to_world(Vector3(chief.cell)).distance_to(a.global_position), 0.1))
+		await p.idle(1.0)
+	h["hp1"] = roundi(a.hp)
+	if p.v._is_any_modal_open():
+		await p.key("ESC")
+		await p.frames(10)
+	h["still_open"] = p.v._is_any_modal_open()
+	out["hoard"] = h
+	print("   HOARD ", h)
+	if a.is_down():
 		await _went_down()
 
 
