@@ -59,7 +59,7 @@ func _face(a: RigActor, to: Vector3, off := 0.0) -> void:
 	a.rotation.y = a.face_yaw
 
 
-## The hero's tick for one way of meeting a charge. `runs`: it is on its way now.
+## The hero's tick for one way of meeting a charge. `runs`: it is all but on him (a man too late puts up his guard now).
 func _meet(a: RigActor, at: Vector3, how: String, foe: Vector3, runs: bool) -> void:
 	var guard := how != "none" and (how != "late" or runs)
 	if guard != (a.fsm.state == ActionFSM.State.BLOCK):
@@ -76,11 +76,12 @@ func _wolf(how: String) -> Dictionary:
 	root.add_child(enc)
 	enc.build_encounters(null, 7, false)
 	var w: Dictionary = {}
-	for o: Dictionary in enc._wolves:
+	for o: Dictionary in enc._wolves.duplicate():
+		enc._brain_init(o)
 		if String(o["role"]) == "runner":
 			w = o
 		else:
-			o["alive"] = false
+			enc._wolves.erase(o)                   # (dead ones would send the last one home)
 	var at := (w["pos"] as Vector3) + Vector3(0, 0, 6.0)
 	var a := _hero(at, "arming_sword" if how == "sword" else "ash_spear")
 	var had := float(w["hp"])
@@ -107,12 +108,15 @@ func _wolf(how: String) -> Dictionary:
 	return out
 
 
-func _lair(species: String, at: Vector3, seed_v := 7) -> WildBestiary:
+func _lair(species: String, at: Vector3, many := 1) -> WildBestiary:
 	var ground := Ground.new()
 	root.add_child(ground)
 	var b := WildBestiary.new()
 	root.add_child(b)
-	b.setup_wild(ground, "t", [{"species": species, "pos": at, "yaw": PI, "leads": false}], at, seed_v, false, _md)
+	var bodies: Array = []
+	for i in many:
+		bodies.append({"species": species, "pos": at, "yaw": PI, "leads": false})
+	b.setup_wild(ground, "t", bodies, at, 7, false, _md)
 	b.set_meta(&"ground", ground)
 	return b
 
@@ -148,7 +152,7 @@ func _beast(species: String, off_m: float, how: String) -> Dictionary:
 		ran = ran or runs
 		if ran and not charging and float(rec.hold_t) <= 0.0:
 			break
-		_meet(a, at, "none" if how == "aside" else how, b.cell_to_world(rec.cell), runs)
+		_meet(a, at, "none" if how == "aside" else how, b.cell_to_world(rec.cell), charging and float(rec.hold_t) <= 0.3)
 		b.tick_combat(DT, [{"slot": 0, "actor": a}])
 		t += DT
 	out = {"ran": ran, "caught": _caught, "hurt": had - ai.hp, "reel": String(rec.reel_kind), "reel_s": float(rec.reel_t), "hero": a.vitals.max_hp - a.vitals.hp,
@@ -186,12 +190,15 @@ func _ride(man: String, aside := 0.0, sees_m := 99.0, sprint := true) -> Diction
 	var f := {}
 	var a: RigActor = null
 	if man == "wild":
-		for s in 60:
-			b = _lair("bandit", at, 7 + s)
+		b = _lair("bandit", at, 40)                 # the poacher among them carries the spear
+		for o: Dictionary in b.occupants:
+			o.alive = false
+			if rec.is_empty() and _weapon_of(o) == "ash_spear":
+				rec = o
+		if rec.is_empty():
+			_ok("BR5", false, "no man with a spear among forty")
 			rec = b.occupants[0]
-			if not Brace.arms(_weapon_of(rec)).is_empty() or (not Brace.on and _weapon_of(rec) == "ash_spear"):
-				break
-			_raze(b)
+		rec.alive = true
 	elif man == "valley":
 		enc = ValleyCombatEncounters.new()
 		root.add_child(enc)
@@ -237,7 +244,8 @@ func _ride(man: String, aside := 0.0, sees_m := 99.0, sprint := true) -> Diction
 		if was > 3.0 and st.hb.speed < 0.2:
 			stopped = true
 			break
-	var out := {"stopped": stopped, "at_m": at.z - st.hb.global_position.z, "top": top, "lost": hp - st.rider.hp, "stood": stood, "blow": float(blow.get("damage", 0.0)),
+	var stands := b.cell_to_world(rec.cell) if b != null else (f["pos"] as Vector3 if enc != null else at)
+	var out := {"stopped": stopped, "at_m": stands.z - st.hb.global_position.z, "top": top, "lost": hp - st.rider.hp, "stood": stood, "blow": float(blow.get("damage", 0.0)),
 		"thrown": not blow.is_empty() and bool(MountGear.fall_check({}, float(blow.damage), bool(blow.heavy)).thrown), "seat": seat.seat}
 	if b != null:
 		_raze(b)
@@ -281,7 +289,7 @@ func _run() -> void:
 		var late := _ride(who, 0.0, 5.0)
 		var slow := _ride(who, 0.0, 99.0, false)
 		print("      %s spearman: straight %s\n        past %s\n        late %s\n        slow %s" % [who, r, by, late, slow])
-		_ok("BR5", bool(r.stood) and bool(r.stopped) and bool(r.thrown), "a %s spearman sets his point: she stops %.1f m off, the blow of %.0f throws him from a common saddle" % [who, r.at_m, r.blow])
+		_ok("BR5", bool(r.stood) and bool(r.stopped) and bool(r.thrown) and float(r.at_m) > 2.0 and float(r.at_m) < 4.5, "a %s spearman sets his point: she stops %.1f m off, the blow of %.0f throws him from a common saddle" % [who, r.at_m, r.blow])
 		_ok("BR5", not by.stopped and not late.stopped and not slow.stopped, "%s: past him, seen too late or at %.1f m/s she is not stopped" % [who, slow.top])
 		Brace.on = false
 		var off := _ride(who)
