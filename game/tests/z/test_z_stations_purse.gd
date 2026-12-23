@@ -98,13 +98,15 @@ func _money(cp: int) -> void:
 	ValleyRankVerbs.of(v.session).settle(slot, cp)
 
 
-## Clicks `id` on the open card: what changed.
+## Clicks `id` on the open card: what changed. S12: a shut button takes no click; what it says is the reason on it ("id" "").
 func _click(id: String) -> Dictionary:
+	var row := _choice(id)
+	var shut := not row.is_empty() and not bool(row.on)
 	var a := {"purse": p.purse(), "min": _minute(), "realm": _rep_realm(), "town": _rep_town(), "salt": _pack("salt")}
 	var got := await p.click_choice([id])
 	await p.frames(8)          # the hours a deed takes are paid on the valley's next frames
 	return {"id": got, "purse": p.purse() - int(a.purse), "min": _minute() - int(a.min), "realm": _rep_realm() - int(a.realm),
-		"town": _rep_town() - int(a.town), "salt": _pack("salt") - int(a.salt), "said": _notice()}
+		"town": _rep_town() - int(a.town), "salt": _pack("salt") - int(a.salt), "said": String(row.hint) if shut else _notice()}
 
 
 ## A row as WildEncounters._trace writes it when a meeting on the road is over.
@@ -228,6 +230,13 @@ func _bounty() -> void:
 		"the watch pays for the endings the road's own data writes (planted: an ending nobody writes)", unwritten(WildEncounterLog.BOUNTY_KINDS, WildEncounterLog.BOUNTY_TRACES))
 
 
+## The card asked again: what was put in his hands behind an open card shows on it the next time he comes up.
+func _reopen(encounter: String) -> void:
+	await p.close_all()
+	v.action_open_road_encounter(encounter, slot)
+	await p.frames(4)
+
+
 func _salt() -> void:
 	await p.close_all()
 	_money(200)
@@ -240,8 +249,10 @@ func _salt() -> void:
 	var led := v.session.m9_world.item_ledger
 	var none := await _click("trade_valley_pelts")
 	led.add_goods(slot, "wolf_pelt", 1, {"stolen": true})
+	await _reopen("salt_caravan")
 	var hot := await _click("trade_valley_pelts")
 	led.add_goods(slot, "wolf_pelt", 1)
+	await _reopen("salt_caravan")
 	var sold := await _click("trade_valley_pelts")
 	_gate("SB3", none.purse == 0 and String(none.said).contains("no hide") and hot.purse == 0 and led.goods_count(slot, "wolf_pelt", "", 1) == 1
 		and sold.purse > 0 and String(sold.said).contains(VoiceWords.money(sold.purse)) and led.goods_count(slot, "wolf_pelt", "", 0) == 0,
@@ -253,11 +264,10 @@ func _salt() -> void:
 		"news costs its price and is in the journal", news)
 	var had := p.purse()
 	_money(-had)
+	await _reopen("salt_caravan")
 	var x := await _click("buy_salt_provisions")
 	var y := await _click("purchase_trade_rumour")
-	await p.close_all()
-	v.action_open_road_encounter("wandering_minstrel", slot)
-	await p.frames(4)
+	await _reopen("wandering_minstrel")
 	var z := await _click("commission_chronicle_verse")
 	_gate("SB2", p.purse() == 0 and x.salt == 0 and [x, y, z].all(func(r: Dictionary) -> bool: return String(r.said).contains("your purse holds no coppers")),
 		"an empty purse buys nothing, and is told so", [x, y, z])
@@ -275,7 +285,7 @@ func _quarry() -> void:
 	await _click("chip_ore_seam")
 	var rows: Array = [await _click("load_salvaged_ore"), await _click("load_salvaged_ore"), await _click("load_salvaged_ore")]
 	var one_load := func(r: Array) -> bool: return int(r[0].purse) > 0 and int(r[1].purse) == 0 and int(r[2].purse) == 0
-	_gate("SH1", bare.id != "" and bare.purse == 0 and String(bare.said).contains("nothing chipped") and one_load.call(rows) and String(rows[1].said).contains("once a day")
+	_gate("SH1", bare.id == "" and bare.purse == 0 and String(bare.said).contains("nothing chipped") and one_load.call(rows) and String(rows[1].said).contains("once a day")
 		and led.goods_count(slot, "ferrous.deep") == ore0 and not one_load.call([{"purse": 44}, {"purse": 44}, {"purse": 44}]),
 		"the haulers buy one chipped load a day and take it along (planted: the old card's three)", [bare, rows, ore0, led.goods_count(slot, "ferrous.deep")])
 
