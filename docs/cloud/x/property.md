@@ -17,7 +17,7 @@ them in its `PROG` chunk. This part puts it in the walked town.
 | Upkeep | manor only on the clock | Weekly on the Chronicle's day, `PropertyDeeds.run_upkeep_cycle` x `player.property_upkeep`, toasts each week. |
 | Arrears and repossession | - | Arrears are warned by toast; after 3 weeks with upkeep owed a repossession notice locks the door to its owner (chest kept, lodger leaves, no more upkeep charged). Paying the arrears at the door gives the house back. |
 | Tenants | manor tenants only | "Let the spare room": one lodger per house, needs a furnished room, pays 10 + 6 per furnishing set a week (fixed rule, no chance). |
-| Inheritance | ripples only | Not done: follow-up (below). |
+| Inheritance | ripples only | Alden's Cottage (`cottage_back_ne`) is Ser Alden's own. If he falls in the field while loyal he leaves it to the player he followed: the will is on its door, the town takes a tenth (26 coppers). Else the town sells it (`test_life_inheritance`). |
 
 ## How it is regulated and bounded (VISION 2 / 2.1)
 

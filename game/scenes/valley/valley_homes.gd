@@ -17,6 +17,10 @@ extends RefCounted
 ##            pay is in arrears (a toast); after repossess_weeks weeks with upkeep owed it is repossessed: the door is locked to
 ##            its owner, the lodger leaves, no more upkeep is charged (the debt is bounded) and the chest is kept.
 ##            Paying the arrears at the door gives it back.
+##   Wills    a data row with a `holder` is a companion's own house. While they live (with you, sent away or walked
+##            out) nobody buys it. `on_companion_fallen` (ValleyWarBand._member_fell, only on a real death) settles it
+##            once: loyal, the will names the slot they followed and `claim` takes it at the door for the town's tenth;
+##            else the town sells it. All of it is PropertyDeeds' own will and probate, saved with the deed roll.
 ## Per player slot; no singletons; no RNG (every rule is a fixed sum).
 
 const SUB_NAME := "valley_homes"
@@ -179,14 +183,113 @@ func ensure_houses(world: Object) -> int:
 		if book.properties.has(bid):
 			continue
 		var row: Dictionary = h["row"]
-		book.register_property({
+		var holder := _holder_of(String(row.get("holder", "")))
+		var res := book.register_property({
 			"building_id": bid, "settlement_id": hub_settlement_id(), "settlement_name": String(session.call(&"settlement_name")) if session.has_method(&"settlement_name") else "",
 			"label": String(h["label"]), "building_type": "cottage", "lot": h["lot"], "storeys": 1,
 			"plan_seed": bid - base, "condition": "new", "deed_value": int(row.get("price", 200)),
 			"upkeep_cp": int(row.get("upkeep", 10)), "min_standing": int(row.get("min_standing", 0)),
-			"available_for_sale": true, "storage_chest_id": "home_%s" % site, "npc_owner_id": 0,
+			"available_for_sale": holder.is_empty(), "storage_chest_id": "home_%s" % site,
+			"npc_owner_id": int(holder.get("person_id", 0)), "npc_owner_name": String(holder.get("name", "")),
 		})
+		if bool(res.get("ok", false)) and not holder.is_empty():
+			_settle_old_death(h)
 	return houses.size()
+
+
+## The companion catalogue's row of a house's holder ({}: no holder).
+func _holder_of(cid: String) -> Dictionary:
+	var prog := _progression()
+	return prog.companion_party.catalog.get(cid, {}) if cid != "" and prog != null and prog.companion_party != null else {}
+
+
+## A save from before the house had its row: its holder may have fallen in it already.
+func _settle_old_death(h: Dictionary) -> void:
+	var cp := _progression().companion_party
+	var cid := String((h["row"] as Dictionary)["holder"])
+	for slot: int in cp.active_slots():
+		var d: Dictionary = cp.get_departed(slot).get(cid, {})
+		if String(d.get("status", "")) == "dead":
+			on_companion_fallen(slot, cid, int(d.get("fallen_tick", now_tick())))
+
+
+## The estate of `slot`'s companion `cid`, who is dead: a loyal one's will names the slot; else the town sells the house.
+## Settled once (the holder is no longer alive on the deed roll). {settled: "" | "will" | "sale"}.
+func on_companion_fallen(slot: int, cid: String, tick: int) -> Dictionary:
+	var book := deeds_book()
+	var prog := _progression()
+	if book == null or prog.companion_party == null:
+		return {"settled": ""}
+	var gone: Dictionary = prog.companion_party.get_departed(slot).get(cid, {})
+	if String(gone.get("status", "")) != "dead":
+		return {"settled": ""}
+	for site: String in _order:
+		var h: Dictionary = houses[site]
+		var bid := int(h["bid"])
+		var row: Dictionary = h["row"]
+		if String(row.get("holder", "")) != cid or not book.properties.has(bid) or standing_at_door(slot, bid) != "held":
+			continue
+		var args := {"holder": holder_name(bid), "label": String(h["label"]), "where": String(row.get("where", ""))}
+		if leaves_a_will(gone):
+			var pid := int((book.properties[bid] as Dictionary)["npc_owner_id"])
+			book.set_will(pid, slot, "companion")
+			book.record_notable_death(pid, maxi(0, tick))
+			_say(slot, word("told_will", args))
+			_write(slot, String(args["label"]), word("told_will", args))
+			return {"settled": "will", "bid": bid}
+		book.escheat_to_town(bid, tick)
+		_say(slot, word("told_sale", args))
+		_write(slot, String(args["label"]), word("told_sale", args))
+		return {"settled": "sale", "bid": bid}
+	return {"settled": ""}
+
+
+## In the slot's own journal (the news of a death waits for the next arrival in the town, and he may be standing in it).
+func _write(slot: int, title: String, body: String) -> void:
+	var sf: Variant = session.get(&"surfaces") if session != null else null
+	if sf is ValleySurfaces and (sf as ValleySurfaces).has_player(slot):
+		(sf as ValleySurfaces).submit(slot, &"add_journal", {"kind": &"home", "title": title, "body": body})
+		(sf as ValleySurfaces).flush()
+
+
+## Only a companion who was loyal when they fell. `departed` is their row in CompanionParty.get_departed.
+func leaves_a_will(departed: Dictionary) -> bool:
+	return int(departed.get("final_approval", 0)) >= CompanionParty.LOYAL_THRESHOLD
+
+
+static func fallen(p_session: Object, slot: int, cid: String, tick: int) -> void:
+	var h := of(p_session)
+	if h != null:
+		h.on_companion_fallen(slot, cid, tick)
+
+
+## What a house's door is to `slot`: "mine", "owned" (another player's), "will" (left to them), "will_other", "held" (its
+## holder lives), "sale" or "shut".
+func standing_at_door(slot: int, bid: int) -> String:
+	var book := deeds_book()
+	if book == null or not book.properties.has(bid):
+		return "shut"
+	var p: Dictionary = book.properties[bid]
+	if int(p["owner_slot"]) >= 0:
+		return "mine" if int(p["owner_slot"]) == slot else "owned"
+	if bool(p["probate_open"]):
+		return "will" if int(p["will_heir_slot"]) == slot else "will_other"
+	if bool(p["available_for_sale"]):
+		return "sale"
+	return "held" if bool(p["npc_alive"]) and int(p["npc_owner_id"]) > 0 else "shut"
+
+
+func holder_name(bid: int) -> String:
+	return String(deed(bid).get("npc_owner_name", ""))
+
+
+## What the town takes of a house left to somebody.
+func inheritance_tax_of(bid: int) -> int:
+	return int(round(float(deed(bid).get("deed_value", 0)) * _tax_rate()))
+
+
+static func _tax_rate() -> float:
+	return float(num("inheritance_tax_percent", 10)) / 100.0
 
 
 func _read_sites(world: Object) -> void:
@@ -357,17 +460,44 @@ func buy(slot: int, bid: int) -> Dictionary:
 		var key := "why_" + err
 		return {"ok": false, "error": err, "text": word(key, args) if (cfg().get("words", {}) as Dictionary).has(key) else word("why_other", args)}
 	_reconcile(slot)
-	var st := _st(slot)
-	if int(st["day0"]) < 0:
-		st["day0"] = today()
-		st["weeks_done"] = 0
+	_move_in(slot, bid)
+	book.set_hearth_home(slot, bid)
+	return {"ok": true, "text": word("bought", {"label": String(h["label"])}), "receipt": res.get("receipt", {})}
+
+
+## A house that is newly the slot's: its bare state, and the first of its weeks if it is their first house.
+func _move_in(slot: int, bid: int) -> void:
+	_start_weeks(slot)
 	var hs := home_state(slot, bid)
 	hs["sets"] = 0
 	hs["lodger"] = ""
 	hs["weeks_late"] = 0
 	hs["seized"] = false
-	book.set_hearth_home(slot, bid)
-	return {"ok": true, "text": word("bought", {"label": String(h["label"])}), "receipt": res.get("receipt", {})}
+
+
+func _start_weeks(slot: int) -> void:
+	var st := _st(slot)
+	if int(st["day0"]) < 0:
+		st["day0"] = today()
+		st["weeks_done"] = 0
+
+
+## Takes the house a will leaves to `slot`, for the town's tenth. The hearth stays where it is (a first house becomes it;
+## sleeping there makes it the hearth, as in any house). {ok, text, error}.
+func claim(slot: int, bid: int) -> Dictionary:
+	var book := deeds_book()
+	var h := house_by_bid(bid)
+	if book == null or h.is_empty():
+		return {"ok": false, "error": "no_house", "text": word("claim_refused")}
+	_reconcile(slot)
+	var res := book.claim_inheritance(slot, bid, _tax_rate(), false, now_tick())
+	if not bool(res.get("ok", false)):
+		var err := String(res.get("error", ""))
+		return {"ok": false, "error": err, "text": word("claim_poor", {"tax": int(res["tax_cp"]), "have": int(res["available_cp"])})
+			if err == "insufficient_coin_for_inheritance_tax" else word("claim_refused")}
+	_reconcile(slot)
+	_move_in(slot, bid)
+	return {"ok": true, "text": word("claimed", {"holder": holder_name(bid), "label": String(h["label"])}), "receipt": res.get("receipt", {})}
 
 
 func set_hearth(slot: int, bid: int) -> Dictionary:
@@ -526,11 +656,11 @@ func homes_of(slot: int) -> Array[int]:
 
 ## Runs every week completed since the slot's first house up to `day` (Chronicle day). Returns the weeks run.
 func reckon(slot: int, day: int) -> int:
-	if not _slots.has(slot):
-		return 0
+	if int((_slots.get(slot, {}) as Dictionary).get("day0", -1)) < 0:
+		if homes_of(slot).is_empty():
+			return 0
+		_start_weeks(slot)     # a house that came by another way (an heir's succession takes an open will by itself)
 	var st: Dictionary = _slots[slot]
-	if int(st["day0"]) < 0:
-		return 0
 	var due := (day - int(st["day0"])) / DAYS_PER_WEEK
 	var todo := due - int(st["weeks_done"])
 	if todo <= 0:
