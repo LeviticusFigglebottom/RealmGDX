@@ -1,6 +1,6 @@
-# Result 1223_030604_weapons-ways (part, 03:54 UTC)
+# Result 1223_030604_weapons-ways (part, 04:06 UTC)
 - branch: claude/fix-barrow-stone @ 143437a9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 10 pass, 3 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 5 runs, 244 objects in 1 runs, 366 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 11 pass, 3 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 6 runs, 244 objects in 1 runs, 366 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 **A and B say what the lane expects: the ground behind the stone was the cause, and the fix holds.**
 - A, on 143437a9: test_barrow_ways_round 3 of 3 green. test_barrow_nowhere_safe with seed=11, which was red at 37 places on d32fce20, is green, 2 of 2.
@@ -63,6 +63,7 @@ BARROW_WAYS_ROUND_SUMMARY: passed=1 failed=2
 | test_dungeon_space | PASS | 624 | 1.9 |  |
 | test_every_foe_hurts | PASS | 72 | 2.4 |  |
 | test_foes_come | PASS | 358 | 2.8 |  |
+| test_living_valley_integrated | PASS | 306 | 3.2 |  |
 
 ```
 test_barrow_ways_round_on_a62d002e
@@ -74,4 +75,4 @@ test_dungeon_roster_on_a62d002e
   [FAIL] [R2] site_kinds matches the biome, era, template and bestiary registries -- ["unknown_biome:cactus_scrub", "unknown_biome:laurel_forest", "unknown_biome:olive_terraces"]
 ```
 
-To come: test_living_valley_integrated, test_out_of_the_water, test_valley_site_dungeon_mount, test_way_back, test_ws8_dungeon_occupants, test_ws8_valley_dungeon_combat, test_ws8b_barrow_save, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8b_valley_barrow, test_ws8c_barrow_fire_save, test_ws8c_lurk_lock
+To come: test_out_of_the_water, test_valley_site_dungeon_mount, test_way_back, test_ws8_dungeon_occupants, test_ws8_valley_dungeon_combat, test_ws8b_barrow_save, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8b_valley_barrow, test_ws8c_barrow_fire_save, test_ws8c_lurk_lock
