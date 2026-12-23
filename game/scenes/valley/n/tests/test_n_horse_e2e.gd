@@ -114,7 +114,8 @@ func _key(kc: Key) -> void:
 
 func _run() -> void:
 	print("test_n_horse_e2e: a horse kept")
-	OS.set_environment("N_WEEK_SEASON", "autumn")
+	if OS.get_environment("N_WEEK_SEASON") == "":
+		OS.set_environment("N_WEEK_SEASON", "autumn")
 	var j := await _boot("horse")
 	if v == null:
 		_ok("BOOT", "New Journey reaches the valley", false)
@@ -125,6 +126,7 @@ func _run() -> void:
 	v.session.surfaces.credit_coin(sl, 400)
 	await sleep()
 
+	_ok("HK09", "the journey begins in the season he chose", land.season() == "autumn", land.season())
 	# HK01, HK02
 	var at_rail := await _rail()
 	var bought := LJ.press_card(v, "buy")
@@ -172,7 +174,7 @@ func _run() -> void:
 	await _frames(20)
 	hb = _set_mare(grass)
 	await be_at(grass + hb.forward().cross(Vector3.UP) * 1.3, grass)
-	var words := v.interact_prompt()
+	var words := String((v.get("hud") as Object).call(&"prompt_text"))
 	mo.last_toast = ""
 	await _press()
 	await _frames(60)
@@ -221,6 +223,7 @@ func _run() -> void:
 	mo.keep_of(sl)["owed"] = 8
 	mo.keep_of(sl)["shoes"] = 7777
 	var was := mo.keep_of(sl).duplicate()
+	var se_was := land.season()
 	await _key(KEY_F5)
 	await _frames(20)
 	mo.keep_of(sl)["belly"] = 90
@@ -231,7 +234,7 @@ func _run() -> void:
 	land = ValleyLand.of(v)
 	n = ValleyNeeds.of(v)
 	mo = ValleyMounts.of(v)
-	_ok("HK08", "F5 and F9 bring her keep back", mo.keep_of(sl) == was, "%s -> %s" % [str(was), str(mo.keep_of(sl))])
+	_ok("HK08", "F5 and F9 bring her keep back, in the same season", mo.keep_of(sl) == was and land.season() == se_was, "%s -> %s" % [str(was), str(mo.keep_of(sl))])
 
 	# HK09
 	if hour() < 7.0 or hour() >= 18.0:
@@ -242,6 +245,20 @@ func _run() -> void:
 	await leave()
 	_ok("HK09", "asked, the buyer names the deer of autumn and the winter to come; the wood calls it the good time", String(ask.get("line", "")).contains("deer are fat") and String(ask.get("line", "")).contains("In winter") and hunt_facts.contains("the good time"),
 		"%s | %s" % [String(ask.get("line", "")), hunt_facts])
+
+	# HK09: a season on (code: the calendar alone), a Continue does not turn it back.
+	var ws := v.session.weather_sim
+	ws._season_offset = posmod(ws._season_offset + 1, 4)
+	ws._sync_calendar_from_tick()
+	await _key(KEY_F5)
+	await _frames(20)
+	await _key(KEY_F9)
+	await _frames(60)
+	land = ValleyLand.of(v)
+	n = ValleyNeeds.of(v)
+	mo = ValleyMounts.of(v)
+	hb = mo.body(sl)
+	_ok("HK09", "winter stays winter through a load", land.season() == "winter", land.season())
 
 	# HK10
 	v.session.set_player_needs_mode(&"off")

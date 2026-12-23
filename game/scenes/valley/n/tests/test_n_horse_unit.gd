@@ -157,6 +157,9 @@ func _run() -> void:
 	_ok("SAYS", "too much meat, stone wanted, autumn, winter in twelve days", said.contains("Of Meat & Fish") and said.contains("Bring me Stone") and said.contains("40") and said.contains("deer are fat") and said.contains("Winter is 12 days") and not said.contains("\" \""), said)
 	_ok("SAYS", "far from the turn she names no day, and every season has its words", not ValleyLand.buyer_says("spring", glut, price, 60).contains("off.") and (sw["now"] as Dictionary).size() == 4 and (sw["next"] as Dictionary).size() == 4)
 
+	var free := func(_gd: String) -> int: return 0
+	var even := func(_gd: String) -> int: return 40
+	_ok("SAYS", "at even prices she asks for stone in summer and for game in winter", ValleyLand.buyer_says("summer", free, even, -1).contains("Bring me Stone") and ValleyLand.buyer_says("winter", free, even, -1).contains("Bring me Meat"))
 	# PLANTED: the faults the lead named.
 	var bolts := func(r: Dictionary, d: int, at: String, wi: bool, gr: int, co: int) -> Dictionary:
 		r["told"] = 1

@@ -460,12 +460,18 @@ static func buyer_says(se: String, glut: Callable, price: Callable, days: int) -
 	var out: Array[String] = []
 	var worst := ""
 	var best := ""
+	var best_worth := 0
+	# What a day's work brings, by what the season lets its place give (bp): she does not ask for ore by the lump.
+	var gives := {"stone": season_bp("quarry", se), "meat_fish": maxi(season_bp("fishing", se), season_bp("hunt", se)), "grain": BP, "cloth": BP}
 	for g: StringName in LAND_GOODS:
 		var s := String(g)
 		if int(glut.call(s)) >= int(cfg("market").get("notice_at_bp", 1200)) and (worst == "" or int(glut.call(s)) > int(glut.call(worst))):
 			worst = s
-		if s != "luxury" and int(glut.call(s)) <= 0 and (best == "" or int(price.call(s)) > int(price.call(best))):
-			best = s
+		if gives.has(s) and int(glut.call(s)) <= 0:
+			var worth := int(price.call(s)) * int(gives[s])
+			if worth > best_worth:
+				best = s
+				best_worth = worth
 	if worst != "":
 		out.append(String(w["full"]).format({"good": ValleySurfaces.display_name(StringName(worst))}))
 	if best != "":

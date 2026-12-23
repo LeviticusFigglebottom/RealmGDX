@@ -74,7 +74,7 @@
     "regen_bp": {
       "fishing": {"spring": 14000, "summer": 10000, "autumn": 9500, "winter": 6500},
       "quarry": {"spring": 9500, "summer": 14000, "autumn": 9500, "winter": 7000},
-      "hunt": {"spring": 6000, "summer": 8000, "autumn": 13000, "winter": 13000}
+      "hunt": {"spring": 7000, "summer": 8000, "autumn": 13000, "winter": 12000}
     },
     "words": {
       "good": "{season}, the good time for it",
