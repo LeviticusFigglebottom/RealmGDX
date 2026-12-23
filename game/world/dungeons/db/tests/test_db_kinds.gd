@@ -9,6 +9,12 @@ extends SceneTree
 ##   K3 the mouth line names the kind and the band for every band; the entrance piece of a den stands smaller than a
 ##      deep delve's, and the waymarks grow with the band
 ##   K4 each new kind plans at tiers 1-6 over 30 seeds lint clean with its own purposes in its rooms
+##   K6 (one a kind) its riddles, holds, delves and deep delves: 1 / 3 / 4 at least, no family twice in a place, and one
+##      whose every clue lies in another room, reached before the riddle and not behind a hidden door (INBOX_DB
+##      2026-12-23 "content, not length"); every one proved; each taken away is caught (planted, in every kind's own plan)
+##   K7 a hold whose free rooms all lie on the main way still has its riddle (there were none in 136 of 600)
+##   K8 a place a save was in before keeps the riddles it knew (SitePuzzles.REV, SiteDungeonSave.rev_of); an untouched one
+##      has today's; a new row says its revision and round-trips, an old one is written as it was
 ## Planted faults (each check fails on bad data): F1 a band without text, F2 a kind without a_name, F3 a den plan
 ## with 5 rooms (DEN_TOO_BIG), F4 a kind no region POI maps to, F5 a faction row naming a species that does not exist.
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_kinds.gd
@@ -192,6 +198,8 @@ func _run() -> void:
 					if table.has(String(r.purpose)):
 						own += 1
 		_ok("K4:%s" % k, bad == 0 and own == all and all > 0, "30 seeds x tiers 1-6 lint clean, every room of its own levels has one of its purposes", first if bad > 0 else "%d rooms" % all)
+	_riddles(kinds.keys(), knobs, RU, TH)
+	_old_saves(knobs)
 	# K5: no dragon below its least tier, and nobody else's draw is touched by the rule
 	var free_th: Dictionary = TH.duplicate(true)
 	(free_th.kinds.dragon_roost as Dictionary).erase("tier_min")
@@ -233,3 +241,116 @@ func _forced(kind: String, seed: int, tier: int, size: String) -> Dictionary:
 	if size != "":
 		r["size"] = size
 	return r
+
+
+const LEAST := {"hold": 1, "delve": 3, "deep_delve": 4}
+
+
+## What a place's riddles lack: enough of them, each of another family, one with its clue elsewhere.
+static func riddle_faults(p: Dictionary, doc: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var fams := {}
+	var far := 0
+	for pz: Dictionary in doc.puzzles:
+		fams[String(pz.family)] = true
+		var before := SitePuzzleSolver.before_rooms(p, String(pz.room))
+		var cl: Array = pz.clues
+		far += int(not cl.is_empty() and cl.all(func(c: Dictionary) -> bool: return String(c.room) != String(pz.room) and before.has(String(c.room))))
+	if (doc.puzzles as Array).size() < int(LEAST.get(String(p.size), 0)):
+		out.append("few")
+	if fams.size() < (doc.puzzles as Array).size():
+		out.append("alike")
+	if far == 0:
+		out.append("none far")
+	return out
+
+
+func _riddles(kinds: Array, knobs: Dictionary, RU: Dictionary, TH: Dictionary) -> void:
+	for k: String in kinds:
+		var bad: Array = []
+		var missed: Array = []
+		var sum := {}
+		for b: Array in [["hold", 1], ["hold", 2], ["delve", 3], ["deep_delve", 5]]:
+			for s in 4:
+				var p := SiteDungeonPlanner.plan(_forced(k, 21000 + s * 6029, int(b[1]), String(b[0])), knobs, RU, TH)
+				var doc := SitePuzzles.generate(p)
+				var f := riddle_faults(p, doc)
+				if not bool(SitePuzzleSolver.check(p, doc).ok):
+					f.append("not proved")
+				if not f.is_empty():
+					bad.append("%s t%d s%d %s" % [b[0], b[1], s, str(f)])
+				sum[b[0]] = int(sum.get(b[0], 0)) + (doc.puzzles as Array).size()
+				if s > 0:
+					continue
+				for what: String in ["few", "alike", "none far"]:
+					var d := doc.duplicate(true)
+					match what:
+						"few":
+							d.puzzles = (d.puzzles as Array).slice(0, int(LEAST[String(b[0])]) - 1)
+						"alike":
+							(d.puzzles as Array).append((d.puzzles as Array)[0])
+						"none far":
+							for pz: Dictionary in d.puzzles:
+								for c: Dictionary in pz.clues:
+									c.room = pz.room
+					if not riddle_faults(p, d).has(what):
+						missed.append("%s %s" % [b[0], what])
+		_ok("K6:%s" % k, bad.is_empty() and missed.is_empty(), "16 places: enough riddles, no two alike, one answered elsewhere, all proved; what is taken away is caught",
+			"bad %s, not caught %s" % [str(bad.slice(0, 3)), str(missed)] if not bad.is_empty() or not missed.is_empty() else "a hold %.1f, a delve %.1f, a deep delve %.1f" % [float(sum.hold) / 8.0, float(sum.delve) / 4.0, float(sum.deep_delve) / 4.0])
+	# K7: nothing but the main way to put them on
+	var none: Array = []
+	var was := 0
+	for k: String in kinds:
+		var q := SiteDungeonPlanner.plan(_forced(k, 4100, 1, "hold"), knobs, RU, TH)
+		for L: Dictionary in q.levels:
+			for id: String in (L.rooms as Dictionary).keys():
+				if not (q.mission.spine as Array).has(id):
+					(L.rooms[id] as Dictionary).role = "secret"          # no side room a riddle could stand in
+		if (SitePuzzles.generate(q).puzzles as Array).is_empty():
+			none.append(k)
+		q["riddles"] = 1
+		was += int((SitePuzzles.generate(q).puzzles as Array).is_empty())
+	_ok("K7", none.is_empty(), "a hold that is all main way has its riddle", str(none))
+	_ok("F7", was > 0, "planted: by the old rule %d of %d such holds have none" % [was, kinds.size()])
+
+
+func _old_saves(knobs: Dictionary) -> void:
+	var rec := _forced("mine", 77, 3, "delve")
+	var today := SitePuzzles.generate(SiteDungeonPlanner.plan(rec, knobs))
+	var before_p := SiteDungeonPlanner.plan(rec, knobs)
+	before_p["riddles"] = 1
+	var then := SitePuzzles.generate(before_p)
+	var most := int(((SitePuzzles.rules().count_by_tier_rev1 as Dictionary)["3"] as Array)[1])
+	_ok("K8a", JSON.stringify(then) != JSON.stringify(today) and (then.puzzles as Array).size() <= most and (SiteLive.site(before_p).puzzles as Dictionary).puzzles.size() == (then.puzzles as Array).size(),
+		"the old riddles are still drawn for a plan that asks for them, and the live level has those", "%d then, %d today" % [(then.puzzles as Array).size(), (today.puzzles as Array).size()])
+	# a roster of three: one been in before revisions, one only heard of (its errand taken), one never touched
+	var save := SiteDungeonSave.new()
+	save.load_shared_dict({"schema_version": 1, "sites": {"old": {"locks_opened": ["lock0"], "puzzles_solved": ["pz0"]}}})
+	save.from_dict(0, {"schema_version": 1, "sites": {"old": {"levels_visited": [0], "stage": "open"}, "heard": {"stage": "open"}}})
+	var plans := {}
+	for id: String in ["old", "heard", "new"]:
+		plans[id] = SiteDungeonPlanner.plan(rec, knobs)
+	var gs := _Games.new(save)
+	SiteAfterLive.overlay_roster(gs, {plans_by_site_id = plans})
+	_ok("K8b", save.old_revs() == {"old": 1} and SitePuzzles.rev(plans.old) == 1 and SitePuzzles.rev(plans.heard) == SitePuzzles.REV and SitePuzzles.rev(plans.new) == SitePuzzles.REV,
+		"a place the save was in keeps its riddles; one only heard of, and one untouched, have today's", str(save.old_revs()))
+	save.visit_level(0, "new", 0)
+	save.open_lock(0, "new", "lock0")
+	var twin := SiteDungeonSave.new()
+	twin.load_shared_dict(JSON.parse_string(JSON.stringify(save.save_shared_dict())))
+	twin.from_dict(0, JSON.parse_string(JSON.stringify(save.to_dict(0))))
+	_ok("K8c", twin.rev_of("new") == SitePuzzles.REV and twin.rev_of("old") == 1 and twin.state_hash() == save.state_hash() and not JSON.stringify(save.to_dict(0).sites.old).contains("\"rev\""),
+		"a new row says its revision through the save, an old one is written as it was")
+	(twin.shared.new as Dictionary).erase("rev")
+	(twin.slots[0].new as Dictionary).erase("rev")
+	_ok("F8", twin.rev_of("new") == 1, "planted: a new row that lost its revision reads as an old place")
+
+
+## The least of a session that SiteDungeonSave.of asks for.
+class _Games extends RefCounted:
+	var game_session: Object = self
+	var _s: SiteDungeonSave
+	func _init(s: SiteDungeonSave) -> void:
+		_s = s
+	func get_subsystem(_n: String) -> Object:
+		return _s

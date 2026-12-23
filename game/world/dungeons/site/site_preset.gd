@@ -368,6 +368,9 @@ static func _mission(p: Dictionary, D: Dictionary, id_of: Dictionary) -> void:
 		if not (rm.tags as Array).has("set_piece"):
 			(rm.tags as Array).append("set_piece")
 		(mission.set_pieces as Array).append({room = sr, level = SiteMission._lvl(sr)})
+	if M.get("own") is Dictionary:           # the thing it is remembered by (SiteOwnThings reads its row from the document)
+		var or_id := String(id_of.get(String((M.own as Dictionary).room), ""))
+		mission["own"] = {id = String((M.own as Dictionary).id), room = or_id, level = SiteMission._lvl(or_id)}
 	# the way through: the shortest road from the way in to the boss over ways that are not loops
 	var G := SiteMission.graph(p)
 	var tree := SiteMission._tree(G, entrance)

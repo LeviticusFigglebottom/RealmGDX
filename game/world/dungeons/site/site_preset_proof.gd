@@ -6,6 +6,7 @@ extends RefCounted
 ##                         or more, a secret, a moment, a boss of its own, a relic, a loop back, a view)
 ##   way_faults(p)         DungeonSpace's sizes on every way, at most one crawl a level, and a loop for every pack (an open
 ##                         way out of its room and back into it by another), so that it can come from two sides
+##   ways(p)               how many steps of the main way can be gone round
 ##   build(p)              every level built (SiteDungeonBuilder)
 ##   walk_faults / space_faults / view_faults(p, built)
 ##   steps_of(p, built)    the last way down: into the boss's room by steps in it, measured in the voxels, with its faults
@@ -102,6 +103,32 @@ static func crowded(p: Dictionary, S: Dictionary = {}) -> Array:
 		if not S.is_empty():
 			break
 	return v
+
+
+## Steps of the main way that another way goes round, through some other room, with no hidden door, none that opens from
+## the far side only, and no lock: what the hero chooses between.
+static func ways(p: Dictionary) -> int:
+	var spine: Array = p.mission.spine
+	var n := 0
+	for i in range(1, spine.size()):
+		var a := String(spine[i - 1])
+		var b := String(spine[i])
+		if SiteMission._lvl(a) != SiteMission._lvl(b):
+			continue
+		var adj := {}
+		for e: Dictionary in ((p.levels as Array)[SiteMission._lvl(a)] as Dictionary).edges:
+			if String(e.kind) in ["secret", "oneway"] or String(e.lock) != "" or (String(e.a) == a and String(e.b) == b) or (String(e.a) == b and String(e.b) == a):
+				continue
+			_join(adj, String(e.a), String(e.b), "")
+		var seen := {a: true}
+		var q: Array = [a]
+		while not q.is_empty():
+			for nb: Array in adj.get(q.pop_back(), []):
+				if not seen.has(nb[0]):
+					seen[nb[0]] = true
+					q.append(nb[0])
+		n += int(seen.has(b))
+	return n
 
 
 static func way_faults(p: Dictionary) -> Array:

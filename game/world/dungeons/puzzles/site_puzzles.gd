@@ -14,6 +14,11 @@ const VERSION := 1
 const RULES_REL := "dungeons/puzzle_rules.json"
 const THEME_SUB := "dungeons/puzzles.json"
 const K_PUZZLES := 0x9A22
+## The riddles' revision. 2 (2026-12-23, INBOX_DB "content, not length"): at least 1 / 3 / 4 in a hold / delve / deep
+## delve, no family twice in a place, a clue in another room, and what a riddle lies over is held by it. Revision 1 is
+## kept for a place that a save was in before (`plan.riddles` = 1, stamped by SiteAfterLive.overlay_roster from
+## SiteDungeonSave.rev_of), whose solved riddles are named by it, and for dens. Hand-laid places have their author's.
+const REV := 2
 const FACETS := ["builder", "age", "breach", "faction"]
 
 static var _rules_cache: Dictionary = {}
@@ -41,6 +46,13 @@ static func theme() -> Dictionary:
 	var out := _theme_cache
 	_tables.unlock()
 	return out
+
+
+## The riddles' revision a plan goes by.
+static func rev(plan: Dictionary) -> int:
+	if String(plan.get("preset", "")) != "" or String(plan.get("size", "")) == SiteSize.DEN:
+		return 1
+	return clampi(int(plan.get("riddles", REV)), 1, REV)
 
 
 # ------------------------------------------------------------------------------------------------ generate
@@ -74,6 +86,11 @@ static func generate(plan: Dictionary, p_rules: Dictionary = {}, p_theme: Dictio
 			if id == boss or id == entrance or not (String(r.role) in roles):
 				continue
 			cands.append(id)
+	if rev(plan) >= 2:
+		_generate2(plan, doc, cands, opens_of, R, RU, TH)
+		return doc
+	RU = RU.duplicate()
+	RU["count_by_tier"] = RU.get("count_by_tier_rev1", RU.get("count_by_tier", {}))
 	var RR: Dictionary = RU.get("rooms", {})
 	var n := mini(R.ir((RU.get("count_by_tier", {}) as Dictionary).get(str(tier), [1, 1])), cands.size())
 	var spine_cap := int(floor(float(n) * float(RR.get("spine_max_share", 0.34))))
@@ -116,8 +133,146 @@ static func generate(plan: Dictionary, p_rules: Dictionary = {}, p_theme: Dictio
 	return doc
 
 
+## Revision 2. One riddle a level first (a delve's levels are places of their own), then others until the tier's count
+## stands: in side rooms, and one on the main way at most, unless the band's least (`least`) needs more of them there.
+## Never behind a hidden door. No family twice in a place. A share of them (at least one, puzzle_rules `far`) cannot be
+## read off the thing itself, and all they need to be told lies in one other room, reached before.
+static func _generate2(plan: Dictionary, doc: Dictionary, cands: Array, opens_of: Dictionary, R: SiteRng, RU: Dictionary, TH: Dictionary) -> void:
+	var tier := clampi(int(plan.get("tier", 1)), 1, 6)
+	var pool: Array = cands.filter(func(id: String) -> bool: return String(_room(plan, id).role) != "secret")
+	var least := int((RU.get("least", {}) as Dictionary).get(String(plan.get("size", "")), 1))
+	var n := maxi(R.ir((RU.get("count_by_tier", {}) as Dictionary).get(str(tier), [2, 3])), least)
+	var RR: Dictionary = RU.get("rooms", {})
+	var mains := {}
+	for id: String in pool:
+		mains[id] = _is_main(plan, id, opens_of)
+	var main_n := 0
+	var chosen: Array = []
+	var per_level := {}
+	while chosen.size() < n and not pool.is_empty():
+		var low := 1 << 30                    # the levels with the fewest riddles so far have the next
+		for id: String in pool:
+			low = mini(low, int(per_level.get(int(_room(plan, id).level), 0)))
+		var w := {}
+		var main_w := {}
+		for id: String in pool:
+			var x := 1.0 if int(per_level.get(int(_room(plan, id).level), 0)) == low else 0.02
+			if (opens_of.get(id, {}) as Dictionary).has("reward"):
+				x *= 2.0
+			if bool(mains[id]):
+				main_w[id] = x
+			else:
+				w[id] = x * float(RR.get("off_spine_weight", 1.0))
+		if main_n < 1:
+			for id: String in main_w.keys():
+				w[id] = float(main_w[id]) * float(RR.get("spine_weight", 0.25))
+		elif w.is_empty() and chosen.size() < least:
+			w = main_w
+		if w.is_empty():
+			break
+		var pick := R.pick_w(w)
+		pool.erase(pick)
+		chosen.append(pick)
+		var plv := int(_room(plan, pick).level)
+		per_level[plv] = int(per_level.get(plv, 0)) + 1
+		main_n += int(bool(mains[pick]))
+	# which of them have their clue in another room
+	var clue_rooms := {}
+	for rid: String in chosen:
+		var b := SitePuzzleSolver.before_rooms(plan, rid)
+		b.erase(rid)
+		if b.size() > 1:                      # at the door only when there is nowhere else
+			b.erase(String(plan.levels[0].entry))
+		clue_rooms[rid] = b
+	var far_n := maxi(1, int(round(float(chosen.size()) * float((RU.get("far", {}) as Dictionary).get("share", 0.5)))))
+	var order: Array = R.shuffled(chosen)
+	var far := {}
+	for rid: String in order:
+		if far.size() < far_n and not (clue_rooms[rid] as Dictionary).is_empty():
+			far[rid] = true
+	chosen.sort()
+	var used_fam := {}
+	var taken := {}                      # clue rooms spoken for
+	for rid: String in chosen:
+		taken[rid] = true
+	var ix := 0
+	# the far ones choose their family first: there are fewer to choose from
+	var turn: Array = chosen.filter(func(id: String) -> bool: return far.has(id))
+	turn.append_array(chosen.filter(func(id: String) -> bool: return not far.has(id)))
+	for rid: String in turn:
+		var fam := _family2(plan, rid, far.has(rid), used_fam, R, TH)
+		if used_fam.has(fam) and ix >= least:
+			break                             # every kind of riddle that suits the place is in it
+		used_fam[fam] = int(used_fam.get(fam, 0)) + 1
+		var RB := R.fork(1000 + ix)
+		var where := rid if String((TH.families[fam] as Dictionary).model) != "lock" else ""      # a key hangs elsewhere in any case
+		if far.has(rid) and bool((TH.families[fam] as Dictionary).get("far", false)):
+			where = _clue_room(plan, rid, clue_rooms[rid], taken, RB.fork(7), RU)
+			taken[where] = true
+		(doc.puzzles as Array).append(build(plan, rid, fam, "pz%d" % ix, RB, RU, TH, opens_of, {}, where))
+		ix += 1
+
+
+## The family of the riddle in `rid`, by its level's kind: one not in the place yet, that needs telling (a `far` one) or
+## does not as asked; when the level's kind has none left, one of the place's own kind, then any. "" never.
+static func _family2(plan: Dictionary, rid: String, far: bool, used: Dictionary, R: SiteRng, TH: Dictionary) -> String:
+	var L: Dictionary = plan.levels[int(_room(plan, rid).level)]
+	var KW: Dictionary = TH.get("kind_weights", {})
+	var all := {}
+	for f: String in (TH.families as Dictionary).keys():
+		all[f] = 1.0
+	var more: Dictionary = TH.get("kind_more", {})
+	var tables: Array = []
+	for k: String in [String(L.get("kind", plan.kind)), String(plan.kind)]:
+		var t: Dictionary = (KW.get(k, {}) as Dictionary).duplicate()
+		t.merge(more.get(k, {}) as Dictionary)
+		tables.append(t)
+	tables.append(all)
+	for suits: bool in [true, false]:
+		for ti in tables.size():
+			var kw: Dictionary = tables[ti]
+			var fw := {}
+			for f: String in kw.keys():
+				if float(kw[f]) <= 0.0 or used.has(f) or not (TH.families as Dictionary).has(f):
+					continue
+				if suits and bool((TH.families[f] as Dictionary).get("far", false)) != far:
+					continue
+				fw[f] = float(kw[f])
+			if not fw.is_empty():
+				return R.pick_w(fw)
+	return R.pick_w(all)
+
+
+## The room a far riddle's clue lies in: reached before it (`before`), on its own level, not next door, and sooner a room
+## that would else hold nothing.
+static func _clue_room(plan: Dictionary, rid: String, before: Dictionary, taken: Dictionary, R: SiteRng, RU: Dictionary) -> String:
+	var FR: Dictionary = RU.get("far", {})
+	var full := {}
+	for pk: Dictionary in (plan.get("occupants", {}) as Dictionary).get("packs", []):
+		full[String(pk.room)] = true
+	var lv := int(_room(plan, rid).level)
+	var next := {}
+	for e: Dictionary in (plan.levels[lv] as Dictionary).edges:
+		if String(e.a) == rid or String(e.b) == rid:
+			next[String(e.b) if String(e.a) == rid else String(e.a)] = true
+	var w := {}
+	for id: String in before.keys():
+		var r := _room(plan, id)
+		var x := 1.0
+		if String(r.role) in ["room", "junction", "side", "hall"] and not full.has(id):
+			x *= float(FR.get("empty_weight", 4.0))
+		if next.has(id):
+			x *= float(FR.get("near_weight", 0.3))
+		if int(r.level) == lv:
+			x *= float(FR.get("level_weight", 6.0))
+		if taken.has(id):
+			x *= 0.05
+		w[id] = x
+	return R.pick_w(w)
+
+
 ## One puzzle of `family` in room `rid` (generate's inner step; tests call it to plant faults).
-static func build(plan: Dictionary, rid: String, family: String, pid: String, R: SiteRng, RU: Dictionary, TH: Dictionary, opens_of: Dictionary = {}, authored: Dictionary = {}) -> Dictionary:
+static func build(plan: Dictionary, rid: String, family: String, pid: String, R: SiteRng, RU: Dictionary, TH: Dictionary, opens_of: Dictionary = {}, authored: Dictionary = {}, clue_room := "") -> Dictionary:
 	if opens_of.is_empty():
 		opens_of = _opens(plan)
 	var F: Dictionary = (TH.families as Dictionary)[family]
@@ -148,11 +303,13 @@ static func build(plan: Dictionary, rid: String, family: String, pid: String, R:
 		var where := String(cl.get("room", rid))
 		if not cl.has("key") and clue_before and not bl.is_empty():
 			where = String(RC.pick(bl))
+		if clue_room != "":                      # revision 2: all it needs to be told lies in one room
+			where = clue_room
 		(pz.clues as Array).append({key = String(cl.get("key", "puzzle.%s.clue.%s" % [family, cl.slot])), args = cl.get("args", {}), room = where,
 			level = int(_room(plan, where).get("level", 0))})
 	if model == "lock":
 		if not bl.is_empty():
-			var kr := String(RC.pick(bl))
+			var kr := clue_room if clue_room != "" else String(RC.pick(bl))
 			pz.params.key_room = kr
 			(pz.clues as Array).append({key = "puzzle.%s.clue.key" % family, args = {}, room = kr, level = int(_room(plan, kr).get("level", 0))})
 		else:
@@ -344,9 +501,33 @@ static func clue_line(plan: Dictionary, clue: Dictionary, TH: Dictionary = {}) -
 	return line(String(clue.key), args, T)
 
 
+## The rooms, other than its own, that a riddle's clues lie in, sorted.
+static func far_rooms(pz: Dictionary) -> Array:
+	var out: Array = []
+	for c: Dictionary in pz.get("clues", []):
+		if String(c.room) != String(pz.room) and not out.has(String(c.room)):
+			out.append(String(c.room))
+	out.sort()
+	return out
+
+
+## The riddle that holds what mission point `kind` ("key" with a lock id, "reward" with a room id) gives, "" when none
+## does: a chest, key or lever with a riddle over it is not simply taken (hand-laid places: SitePreset.guard_of).
+static func guard_of(plan: Dictionary, doc: Dictionary, kind: String, id: String) -> String:
+	if rev(plan) < 2:
+		return ""
+	for pz: Dictionary in doc.get("puzzles", []):
+		var o: Dictionary = pz.get("opens", {})
+		if kind == "key" and String(o.get("lock", "")) == id and String(o.get("kind", "")) in ["key", "lever"]:
+			return String(pz.id)
+		if kind == "reward" and String(o.get("kind", "")) == "reward" and String(pz.room) == id:
+			return String(pz.id)
+	return ""
+
+
 ## Every text key a doc uses (name, intro, solved, clues, skip effects): the theme must have each.
 static func text_keys(doc: Dictionary) -> Array[String]:
-	var out: Array[String] = []
+	var out: Array[String] = ["puzzle.far.elsewhere", "puzzle.far.key", "puzzle.far.read", "puzzle.worked"]
 	for pz: Dictionary in doc.get("puzzles", []):
 		out.append(String(pz.text.name))
 		out.append(String(pz.text.intro))

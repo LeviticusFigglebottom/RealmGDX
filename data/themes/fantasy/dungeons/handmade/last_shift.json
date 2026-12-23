@@ -98,7 +98,8 @@
     {"a": "gate", "b": "guard", "loop": true, "side_a": "w", "side_b": "e", "at_a": 34, "at_b": 34, "w": 40},
     {"a": "guard", "b": "gate_stair", "w": 52},
     {"a": "guard", "b": "mark", "w": 36, "h": 40, "secret": {"id": "sec0", "room": "mark", "tell": "scratches"}},
-    {"a": "ante", "b": "forge", "kind": "lever_gate", "at_a": -30, "at_b": 60, "w": 56, "lock": {"id": "lock3", "kind": "lever", "key": "windlass"}}
+    {"a": "ante", "b": "forge", "kind": "lever_gate", "at_a": -30, "at_b": 60, "w": 56, "lock": {"id": "lock3", "kind": "lever", "key": "windlass"}},
+    {"a": "gate", "b": "gate_stair", "loop": true, "side_a": "s", "at_a": -55, "side_b": "e", "w": 40}
    ],
    "views": [
     {"kind": "well", "from": "gate", "to": "forge", "lo": [306, 86, 232], "hi": [354, 168, 276]},
@@ -185,7 +186,8 @@
     {"a": "bellows", "b": "store", "w": 36, "h": 40, "secret": {"id": "sec1", "room": "store", "tell": "draught"}},
     {"a": "brew", "b": "chain", "kind": "door", "w": 56, "lock": {"id": "lock0", "kind": "key", "key": "tally"}},
     {"a": "chain", "b": "vault", "kind": "door", "w": 36, "h": 44},
-    {"a": "chain", "b": "chain_stair", "kind": "lever_gate", "w": 56, "lock": {"id": "lock1", "kind": "lever", "key": "bellows"}}
+    {"a": "chain", "b": "chain_stair", "kind": "lever_gate", "w": 56, "lock": {"id": "lock1", "kind": "lever", "key": "bellows"}},
+    {"a": "hall", "b": "bellows", "loop": true, "side_a": "w", "at_a": 62, "side_b": "n", "at_b": 50, "w": 40}
    ],
    "views": []
   },
@@ -270,6 +272,7 @@
   {"from": "forge", "to": "gate", "kind": "lift", "way_out": true}
  ],
  "mission": {
+  "own": {"id": "third_shift_meal", "room": "hall", "at": "any", "piece": "long_table", "do": "Send the meal down", "line": "The third shift's table is laid for ten: ten mugs, and ten loaves as hard as brick. There is a hatch in the wall with a rope.", "after": "You let it all down to the forge. The hammer stops for as long as it takes to eat, and you hear what it is that sits down, and how it favours one arm.", "does": {"teaches": true, "mends": 25}},
   "boss": "forge",
   "rewards": [
    {"room": "forge", "kind": "relic", "tier": 5},
@@ -332,7 +335,8 @@
      "text": "Cut in the beam: 'What goes down, on the left. What comes up, on the right. The lift knows the rest.'"
     }
    ]
-  }
+  },
+  {"id": "paybell", "room": "pay", "family": "bell_chime", "params": {"pitch": [0, 1, 2, 3], "melody": [2, 0, 3, 1]}, "start": [0], "name": "The pay bells", "intro": "Four bells hang over a shut iron hatch: a great one, a cracked one, a brass one and one off a cow. Each has a rope, and the ropes are worn, but not all in the same place.", "solved": "The hatch drops with a clang. The last shift's pay is counted out behind it, in ten small heaps.", "clues": [{"slot": "order", "room": "names", "text": "Cut under the names of the last shift: 'Pay day. Brass for the smiths. Then the great one for the masters. The cow's for the carters. The cracked one last, for whoever is left.'"}]}
  ],
  "secrets": {
   "sec0": {

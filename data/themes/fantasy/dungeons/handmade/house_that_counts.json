@@ -192,13 +192,14 @@
     {"a": "elder_stair", "b": "elders", "w": 52},
     {"a": "elders", "b": "loculi", "at_a": -36, "at_b": -36, "w": 52},
     {"a": "elders", "b": "loculi", "loop": true, "at_a": 36, "at_b": 36, "w": 40},
-    {"a": "loculi", "b": "court", "w": 52},
+    {"a": "loculi", "b": "court", "at_a": 20, "at_b": 20, "w": 52},
     {"a": "court", "b": "embalm", "kind": "door", "w": 40, "h": 44},
     {"a": "elders", "b": "child", "w": 36, "h": 40, "secret": {"id": "sec1", "room": "child", "tell": "draught"}},
     {"a": "court", "b": "younger", "kind": "lever_gate", "w": 52, "lock": {"id": "lock0", "kind": "lever", "key": "court"}},
     {"a": "younger", "b": "effigies", "at_a": -36, "at_b": -36, "w": 52},
     {"a": "younger", "b": "effigies", "loop": true, "at_a": 36, "at_b": 36, "w": 40},
-    {"a": "effigies", "b": "younger_stair", "w": 52}
+    {"a": "effigies", "b": "younger_stair", "w": 52},
+    {"a": "loculi", "b": "embalm", "loop": true, "side_a": "e", "at_a": -48, "side_b": "s", "at_b": -60, "via": [[250, 522], [250, 436], [370, 436]], "w": 40}
    ],
    "views": []
   }
@@ -209,6 +210,7 @@
   {"from": "tomb", "to": "chapel", "kind": "lift", "way_out": true}
  ],
  "mission": {
+  "own": {"id": "last_name", "room": "elders", "at": "any", "piece": "crypt_loculi_wall", "do": "Answer \"here\"", "line": "The count comes down the wall, name after name, and stops. It is waiting for one more.", "after": "A long breath goes out, all down the gallery. The count is right at last, and the house opens to you what it opens to its own.", "does": {"opens": "secret", "mends": 25}},
   "boss": "tomb",
   "rewards": [
    {"room": "tomb", "kind": "relic", "tier": 3},

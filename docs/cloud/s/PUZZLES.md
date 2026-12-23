@@ -32,6 +32,30 @@ before and after). Randomness: `SiteRng(plan.seed, 0x9A22)` with a fork per puzz
   the model (more pools, mirrors, bells, rings...). The **grade** comes after, from what the solver finds.
 - **Opens.** The room's reward, the key or lever of its lock, else a cache.
 
+### Revision 2 (cloud DB, 2026-12-23)
+
+`SitePuzzles.REV` 2, for every generated place but a den. What moved and why: INBOX_DB "content, not length" (136 of 600
+holds had no riddle, since `spine_cap` is 0 for one riddle and all free rooms lay on the main way; 404 of 600 delves had
+theirs from one or two families; and a clue in another room was drawn but never stood in the world).
+
+- **How many**: `count_by_tier`, and never under `least` (hold 1, delve 3, deep delve 4). A level without a riddle comes
+  first. Side rooms first; one on the main way at most, more only to reach `least`. Never behind a hidden door.
+- **Each another family** in a place; when the level's kind has none left, one of the place's kind (`kind_more` adds to
+  kinds that had three to five), then any.
+- **Told elsewhere**: half of them, at least one (`far.share`), take a family that cannot be read off the thing itself
+  (`far` in the theme: pools, scales, mirrors, bells, bones, seal, lock), and all its clues lie in one other room that is
+  reached before it (`before_rooms`: not behind its lock, not hidden), sooner one that holds nothing else. The others
+  have their clue where they stand.
+- **In the world**: `SiteLive.points` has a point `clue:riddle:<riddle>:<room>` wherever a clue lies in another room (all
+  places, hand-laid ones too). Looking at the riddle names the room to look in until it has been read, then says it
+  again. The key of the great lock is only had where it hangs.
+- **It holds what it lies over**: a chest, key or lever with a riddle over it says "the mechanism in this room holds it"
+  until the riddle is worked, forced or skipped (`SiteLive.guard_of`). Solving frees the chest; the player opens it.
+- **By the interact key alone** (`SiteLive.next_press`): the first press looks. Then, for one who has been told how (or
+  needs no telling), each press is one move of the shortest way; for one who has not, a strike where it can be forced,
+  else the same words again. Free play with the verbs still needs the puzzle panel (PC UI lane).
+- **Old saves**: a place somebody was in before keeps the riddles it had (`plan.riddles` = 1, by `SiteDungeonSave.rev_of`).
+
 ### Puzzle record
 
 ```

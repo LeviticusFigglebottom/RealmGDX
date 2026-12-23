@@ -23,6 +23,9 @@ const SLOT_INT_SETS := ["levels_visited"]
 const SHARED_OPT_SETS := ["puzzles_solved", "puzzles_skipped", "delve_falls", "boss_end", "trophy"]
 const SLOT_OPT_SETS := ["clues_read", "delve_marks", "boss_known"]
 const STAGES := ["", "open", "done"]
+## The content revision (SitePuzzles.REV) a place was first touched with, in its shared row and in each player's (`rev`,
+## written from 2 on; a row without it is of revision 1, so older saves stay byte-equal). Its riddles go by it for good.
+const CONTENT_REV := "rev"
 
 var shared: Dictionary = {}          # site_id -> {SHARED_SETS: Array[String], SHARED_FLAGS: int 0/1}
 var slots: Dictionary = {}           # player_slot (int) -> {site_id -> {SLOT_SETS, levels_visited: Array[int], stage}}
@@ -88,7 +91,10 @@ static func _blank_slot_site() -> Dictionary:
 
 func _site(site_id: String) -> Dictionary:
 	if not shared.has(site_id):
+		var rev := rev_of(site_id)
 		shared[site_id] = _blank_site()
+		if rev > 1:
+			shared[site_id][CONTENT_REV] = rev
 	return shared[site_id]
 
 
@@ -97,8 +103,37 @@ func _slot_site(player_slot: int, site_id: String) -> Dictionary:
 		slots[player_slot] = {}
 	var s: Dictionary = slots[player_slot]
 	if not s.has(site_id):
+		var rev := rev_of(site_id)
 		s[site_id] = _blank_slot_site()
+		if rev > 1:
+			s[site_id][CONTENT_REV] = rev
 	return s[site_id]
+
+
+## The content revision site `site_id` goes by: what its rows say; 1 for a place that somebody has been in and
+## no row says more (a save from before revisions); else today's (nobody has been there).
+func rev_of(site_id: String) -> int:
+	var been := false
+	var rows: Array = [shared.get(site_id, {})]
+	for s: Variant in slots.values():
+		rows.append((s as Dictionary).get(site_id, {}))
+	for row: Dictionary in rows:
+		if int(row.get(CONTENT_REV, 0)) > 0:
+			return int(row[CONTENT_REV])
+		for k: Variant in row.keys():
+			if String(k) != "stage" and ((row[k] is Array and not (row[k] as Array).is_empty()) or (row[k] is int and int(row[k]) != 0)):
+				been = true
+	return 1 if been else SitePuzzles.REV
+
+
+## Every place that goes by an older revision than today's: {site_id: rev}.
+func old_revs() -> Dictionary:
+	var out := {}
+	for id: Variant in site_ids():
+		var r := rev_of(String(id))
+		if r < SitePuzzles.REV:
+			out[String(id)] = r
+	return out
 
 
 ## Adds `v` to the sorted set `arr`; true when it was not there.
@@ -275,6 +310,7 @@ func save_shared_dict() -> Dictionary:
 	for id: Variant in _sorted(shared.keys()):
 		sites[String(id)] = _canon_site(shared[id], SHARED_SETS, [], SHARED_FLAGS)
 		_canon_opt(shared[id], sites[String(id)], SHARED_OPT_SETS)
+		_canon_rev(shared[id], sites[String(id)])
 	var out := {"schema_version": SCHEMA_VERSION, "sites": sites}
 	var aft := SiteAfter.canon(after)   # cloud DB life after: only when a site has a row
 	if not aft.is_empty():
@@ -309,6 +345,7 @@ func load_shared_dict(d: Variant) -> Dictionary:
 			return {"ok": false, "error": "DUNG[255].site_dungeons.sites.%s is not a Dictionary" % String(id)}
 		out[String(id)] = _read_site(row, _blank_site(), SHARED_SETS, [], SHARED_FLAGS)
 		_read_opt(row, out[String(id)], SHARED_OPT_SETS)
+		_canon_rev(row, out[String(id)])
 	shared = out
 	after = aft.after
 	return {"ok": true, "error": ""}
@@ -321,6 +358,7 @@ func to_dict(player_slot: int) -> Dictionary:
 		var row := _canon_site(mine[id], SLOT_SETS, SLOT_INT_SETS, [])
 		row["stage"] = String((mine[id] as Dictionary).get("stage", ""))
 		_canon_opt(mine[id], row, SLOT_OPT_SETS)
+		_canon_rev(mine[id], row)
 		sites[String(id)] = row
 	var ls := SiteLootBook.canon_slot(loot_slots.get(player_slot, {}))   # cloud DB loot
 	if sites.is_empty() and ls.is_empty():
@@ -355,6 +393,7 @@ func from_dict(player_slot: int, d: Variant) -> Dictionary:
 			return {"ok": false, "error": "DUNG[%d].site_dungeons.sites.%s is not a Dictionary" % [player_slot, String(id)]}
 		var r := _read_site(row, _blank_slot_site(), SLOT_SETS, SLOT_INT_SETS, [])
 		_read_opt(row, r, SLOT_OPT_SETS)
+		_canon_rev(row, r)
 		var stg := String((row as Dictionary).get("stage", ""))
 		r["stage"] = stg if stg in STAGES else ""
 		out[String(id)] = r
@@ -419,6 +458,12 @@ static func _read_site(row: Dictionary, blank: Dictionary, sets: Array, int_sets
 	for k: String in flags:
 		r[k] = 1 if int(row.get(k, 0)) != 0 else 0
 	return r
+
+
+static func _canon_rev(src: Dictionary, o: Dictionary) -> void:
+	var r: Variant = src.get(CONTENT_REV, 0)
+	if (r is int or r is float) and int(r) > 1:
+		o[CONTENT_REV] = int(r)
 
 
 static func _canon_opt(src: Variant, o: Dictionary, sets: Array) -> void:

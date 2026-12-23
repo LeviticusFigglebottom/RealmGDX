@@ -640,6 +640,27 @@ Level 4, the last terrace:
   A stalls (floor 24, set_piece); B bier (floor 24); C relic (floor 24, reward); D nave_steps (floor 24, stair_down); E drowned (floor 40); F still_steps (floor 56, stair_up)
 ```
 
+## Another way round, and what each is remembered by (2026-12-23)
+
+Asked for in INBOX_DB "content, not length". Each place got ways between rooms it had (the Borrowed Supper one new room),
+laid after the old ways, and one thing of its own (`mission.own`, played by `SiteOwnThings`, OWN.md). Two delves got a
+third riddle. The level drawings above are from before.
+
+| place | steps of the main way that can be gone round | the thing | does |
+|---|---|---|---|
+| borrowed_supper | 1: ring, the borrowed things (new room), seats | the bare hook with your name on it | mends 40, plates safe |
+| widows_light | 2: sea door to the basin by the north ledge | nine cups for the crew of the Annet | teaches, mends 20 |
+| house_that_counts | 1: loculi, the embalmers' room, court | answer the count "here" | opens the child's room, mends 25 |
+| last_shift | 3: gate to its stair; hall, bellows, brewery | the third shift's meal, sent down | teaches, mends 25 |
+| tower_downward | 4: the stars both sides (was there); calling, closet, mirrors past the circle | read her the last line | teaches, plates safe |
+| drowned_choir | 4: cells to offering; steps, alms, scribes; drowned, reliquary, bier | stand in the gap and sing | mends 40, plates safe |
+
+New riddles: the pay bells (`last_shift`, room `pay`; the order is cut under the names) and the four masks
+(`tower_downward`, room `lens`; the list is in the library).
+
+**A saved journey** stands on the ids of rooms, locks, hidden doors, packs and riddles. All were kept: a new room, way or
+riddle comes after the old ones of its level. Test P9 holds every id of before against the plan of today.
+
 ## Proof
 
 `test_site_presets` (in `tools/ci/run_godot_headless_ci.ps1`):
@@ -654,6 +675,8 @@ Level 4, the last terrace:
 | P4 | no two alike in plan (nearest pair 0.13, limit 0.35) |
 | P5 | same record, same plan, on workers too; other records untouched |
 | P6 | at most one of each a world, only where it fits, deterministic, prefix-stable, region digest unmoved |
+| P8 | another way round (1, in a delve 2, in the deep one 4), and a thing of its own that has something to do |
+| P9 | the ids a save of before 2026-12-23 stands on are the same things |
 | P7 | on no list before it is spoken of, spoken of, saved, relic hooks, own words |
 | F1-F13, PS-F1 to F3 | a planted fault for each, all caught (of the steps: a level way in; a riser of 6; a ledge the boss does not follow onto) |
 

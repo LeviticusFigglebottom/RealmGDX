@@ -45,6 +45,7 @@ static func play(p: Dictionary) -> Dictionary:
 	var entered := {0: true}
 	var lock_leaks: Array = []
 	var checked := 0
+	var riddles := 0
 	var it := 0
 	var last: Dictionary = {}
 	var progress := true
@@ -65,6 +66,14 @@ static func play(p: Dictionary) -> Dictionary:
 					continue
 				var mp: Dictionary = b.mission_points[pt]
 				var r := SiteDungeonPlay.use(save, p, b, 0, pt, String(mp.get("from_room", "")))
+				if String(r.why) == "the_mechanism_holds_it":      # worked once what it needs has been read
+					var pid := SiteLive.guard_of(p, "key", pt.split(":")[1])
+					var pz := SiteLive.puzzle_of(p, pid)
+					if told(p, pz, last):
+						save.solve_puzzle(site, pid)
+						riddles += 1
+						progress = true
+						r = SiteDungeonPlay.use(save, p, b, 0, pt, String(mp.get("from_room", "")))
 				for op: String in r.opened:
 					progress = true
 					if op.begins_with("lock:"):
@@ -137,7 +146,17 @@ static func play(p: Dictionary) -> Dictionary:
 	s2.from_dict(0, save.to_dict(0))
 	if s2.state_hash() != save.state_hash():
 		why.append("save round trip differs")
-	return {ok = why.is_empty(), why = why, levels = nl, locks = locks.size(), opened = opened, iterations = it, leaks = lock_leaks.size(), checked = checked}
+	return {ok = why.is_empty(), why = why, levels = nl, locks = locks.size(), opened = opened, iterations = it, riddles = riddles, leaks = lock_leaks.size(), checked = checked}
+
+
+## The clue points of a riddle that lie in other rooms stand in the voxels where a body has been (`walks`: level -> its
+## last walk lint): the room is reached with every other door still shut that is shut.
+static func told(p: Dictionary, pz: Dictionary, walks: Dictionary) -> bool:
+	for rid: String in SitePuzzles.far_rooms(pz):
+		var lv := int(SitePuzzles._room(p, rid).level)
+		if not walks.has(lv) or int(((walks[lv] as Dictionary).reached_rooms as Dictionary).get(rid, 0)) == 0:
+			return false
+	return true
 
 
 ## The room beyond a lock: the lock edge's end deeper from the entrance (plan room depth; an edge's a/b order says
@@ -199,7 +218,9 @@ func _run() -> void:
 		var locks := 0
 		var its := 0
 		var chk := 0
+		var rid := 0
 		for r: Dictionary in res:
+			rid += int(r.riddles)
 			locks += int(r.locks)
 			its = maxi(its, int(r.iterations))
 			chk += int(r.checked)
@@ -209,7 +230,7 @@ func _run() -> void:
 					first = "seed %d tier %d: %s" % [int(r.seed), int(r.tier), str(r.why)]
 		tot += res.size()
 		_ok("P:%s" % kind, bad == 0, "%d plans solved in the voxels without secrets, every lock real, every room with secrets" % SEEDS,
-			first if bad > 0 else "%d locks opened (%d with their far room checked shut off until then), at most %d rounds, %.1f s" % [locks, chk, its, (Time.get_ticks_msec() - tk) / 1000.0])
+			first if bad > 0 else "%d locks opened (%d with their far room checked shut off until then), %d riddles over a key worked after their clue was in reach, at most %d rounds, %.1f s" % [locks, chk, rid, its, (Time.get_ticks_msec() - tk) / 1000.0])
 	_refusals()
 	print("plans played: %d, time %.1f s" % [tot, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_pass, _pass + _fail, _fail])
@@ -232,6 +253,10 @@ func _refusals() -> void:
 					var sv := SiteDungeonSave.new()
 					var id := pt.substr(5)
 					var r0 := SiteDungeonPlay.use(sv, p, b, 1, pt)
+					var held := SiteLive.guard_of(p, "key", id)
+					if held != "" and (b.mission_points as Dictionary).has("key:" + id):
+						_ok("R:riddle", String(SiteDungeonPlay.use(sv, p, b, 0, "key:" + id).why) == "the_mechanism_holds_it", "a key with a riddle over it is not simply taken")
+						sv.solve_puzzle(String(p.site_id), held)
 					var r1 := SiteDungeonPlay.use(sv, p, b, 0, "key:" + id) if (b.mission_points as Dictionary).has("key:" + id) else SiteDungeonPlay._r(sv.take_key(0, String(p.site_id), id).ok, "")
 					var r2 := SiteDungeonPlay.use(sv, p, b, 0, pt)
 					var r3 := SiteDungeonPlay.use(sv, p, b, 1, pt)

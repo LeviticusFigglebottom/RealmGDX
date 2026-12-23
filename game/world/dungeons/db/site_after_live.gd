@@ -173,6 +173,10 @@ static func overlay_roster(session: Object, roster: Dictionary) -> Dictionary:
 	if not (plans is Dictionary):
 		return roster
 	var save := save_of(session)
+	if save != null:              # a place a save was in before keeps the riddles it knew (SiteDungeonSave.rev_of)
+		for id: Variant in save.old_revs().keys():
+			if (plans as Dictionary).has(id) and String(((plans as Dictionary)[id] as Dictionary).get("preset", "")) == "":
+				((plans as Dictionary)[id] as Dictionary)["riddles"] = 1
 	var rs: Dictionary = (save.after.get("sites", {}) as Dictionary) if save != null else {}
 	var base: Dictionary = roster.get("after_base", {})
 	for id: Variant in base.keys():
