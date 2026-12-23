@@ -1020,13 +1020,13 @@ static func _shelf_material(x: float, z: float, h: float, mb: int, s: int) -> in
 	var slow := (ValleyLandscapeBuilder._vnoise(x * 0.45 - 5.0, z * 0.45 + 2.0, s + 635) - 0.5) * 5.0
 	var away := z + 159.0 + slow + fine                # metres from the reach of the spray
 	var damp := ValleyLandscapeBuilder._vnoise(x * 0.5 + 9.0, z * 0.5 + 4.0, s + 637) + fine * 0.09
-	if damp > 0.68:
-		return Mat.MOSS * 4 + (3 if away < 0.0 else 2)
+	if damp > 0.75:
+		return Mat.MOSS * 4 + 3
 	if away < 0.0:
 		return Mat.WET * 4 + (1 if away < -2.0 else 0)
 	if away < 1.2 and fine > 0.0:
 		return Mat.WET * 4
-	return Mat.ROCK * 4 + (3 if ValleyLandscapeBuilder._vnoise(h * 5.0 + x * 0.3, z * 0.7, s + 639) + fine * 0.12 > 0.58 else 2)
+	return (Mat.SCREE * 4 + 3) if ValleyLandscapeBuilder._vnoise(h * 5.0 + x * 0.3, z * 0.7, s + 639) + fine * 0.12 > 0.62 else (Mat.ROCK * 4 + 2)
 
 
 static func _in_falls(x: float, z: float) -> bool:
@@ -1144,7 +1144,7 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					var paved := pad_mat == Mat.COBBLE or pad_mat == Mat.COBBLE_Z or pad_mat == Mat.FLAG or pad_mat == Mat.KERB
 					if not ((mb >> 2) == Mat.COBBLE or (mb >> 2) == Mat.COBBLE_Z or (mb >> 2) == Mat.FLAG or (mb >> 2) == Mat.KERB):
 						mb = pad_mat * 4 + (0 if paved else (mb & 3))
-				if _pool_shore(x, z) and h > water_level + 0.1:
+				if _pool_shore(x, z) and h > water_level + 0.1 and h < water_level + 1.5:
 					mb = _shelf_material(x, z, h, mb, s)
 				mm[(lj - MARGIN) * nw + (li - MARGIN)] = mb
 				# Road bed and shoulder, off the square and off levelled pads: drawn as a smooth grade. By the river all that stands over the
