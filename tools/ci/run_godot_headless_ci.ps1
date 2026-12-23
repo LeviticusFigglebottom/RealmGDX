@@ -288,6 +288,7 @@ $godotSuites = @(
     @{ Name = "test_orientation_line"; Script = "res://quests/tests/test_orientation_line.gd" },
     @{ Name = "test_orientation_save_and_multislot"; Script = "res://quests/tests/test_orientation_save_and_multislot.gd" },
     @{ Name = "test_orientation_never_sticks"; Script = "res://quests/tests/test_orientation_never_sticks.gd" },
+    @{ Name = "test_flagon_night_counts"; Script = "res://tests/prod_quest/test_flagon_night_counts.gd" },
     @{ Name = "test_orientation_card_moves_on"; Script = "res://tests/prod_quest/test_orientation_card_moves_on.gd" },
     @{ Name = "test_leaving_asks"; Script = "res://tests/ui/test_leaving_asks.gd" },
     @{ Name = "test_onboarding_card_height"; Script = "res://ui/tests/test_onboarding_card_height.gd" },
