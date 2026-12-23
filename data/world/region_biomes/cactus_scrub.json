@@ -1,0 +1,428 @@
+{
+  "schema": "realm-biome/1",
+  "id": "cactus_scrub",
+  "name": "Cactus Scrub",
+  "family": "arid",
+  "tagline": "Hot thorn-and-succulent semi-desert on pale caliche: column cacti, blue agave rosettes, creosote and mesquite, adobe wells and desert-varnished stone.",
+  "rollout": "catalogue",
+  "default_weight": 1.2,
+  "habitability": 0.35,
+  "tone": {
+    "whimsy": 0.6,
+    "dread": 0.4
+  },
+  "placement": {
+    "temperature_c": [20, 38],
+    "rainfall": [0.1, 0.3],
+    "elevation_m": [0, 1400],
+    "slope_max": 0.9,
+    "coast": "any",
+    "river": "any",
+    "adjacency": {
+      "prefers": ["desert_dunes", "savanna", "redrock_canyon", "badlands"],
+      "avoids": ["laurel_forest", "jungle"]
+    },
+    "min_patch_km2": 0.5,
+    "layer": "surface"
+  },
+  "terrain": {
+    "base_height_m": 150,
+    "relief_m": 90,
+    "roughness": 0.35,
+    "octaves": 4,
+    "domain_warp": 0.2,
+    "ridge": 0.3,
+    "terrace_m": 0.0,
+    "erosion": 0.5,
+    "features": ["dry_rivers", "mesas", "gullies", "boulder_fields"],
+    "strata": [
+      {
+        "group": "caliche",
+        "depth_m": 0.5
+      },
+      {
+        "group": "rustrock",
+        "depth_m": 999
+      }
+    ]
+  },
+  "palette": {
+    "inherit": ["sand", "path", "pebble", "deadwood", "tuft", "bone"],
+    "groups": {
+      "caliche": {
+        "hex": ["#d6c39c", "#c8b38a", "#e2d2ae", "#bca57e", "#ccbc96"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "SOIL"
+      },
+      "varnish": {
+        "hex": ["#5e3e2a", "#4e3424", "#6e4a32", "#3e2a1e"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "STONE"
+      },
+      "rustrock": {
+        "hex": ["#a66a40", "#965c38", "#b67c50", "#864e30"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "STONE"
+      },
+      "saguaro": {
+        "hex": ["#587a48", "#668a54", "#4a6a3e", "#749862"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "LEAF"
+      },
+      "agave": {
+        "hex": ["#6a90a2", "#7ca2b2", "#5a8092", "#90b4c2"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "LEAF"
+      },
+      "creosote": {
+        "hex": ["#66683a", "#767844", "#585a32", "#84844e"],
+        "sway": 0.4,
+        "glow": false,
+        "surface": "LEAF"
+      },
+      "mesquitebark": {
+        "hex": ["#58443a", "#685244", "#483830"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "WOOD"
+      },
+      "cactusbloom": {
+        "hex": ["#e43c6c", "#f6c63a", "#f07a2e"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "LEAF"
+      }
+    },
+    "roles": {
+      "top": "caliche",
+      "sub": "sand",
+      "deep": "rustrock",
+      "cliff": "rustrock",
+      "path": "path",
+      "shore": "pebble",
+      "accent": "cactusbloom"
+    }
+  },
+  "water": {
+    "tint": "#6aa09a",
+    "clarity": 0.6,
+    "behaviour": "spring",
+    "freezes_in_winter": false
+  },
+  "flora": [
+    {
+      "species": "column_cactus",
+      "op": "planned:column_cactus",
+      "density_per_ha": 6,
+      "slope": [0, 0.6],
+      "wetness": [0, 0.6],
+      "altitude": [0, 1],
+      "cluster": 0.3,
+      "scale": [0.7, 1.4],
+      "recipe": "upright fill_taper column (saguaro) ra 3 rb 3 height 4-12 m; 0-4 arms: short horizontal fill_taper then a vertical one parallel to the trunk; ribs by 1-vox darker stripes (shade pick by angle); 0-5 cactusbloom voxels on the tops in spring"
+    },
+    {
+      "species": "agave",
+      "op": "planned:agave_rosette",
+      "density_per_ha": 14,
+      "slope": [0, 0.9],
+      "wetness": [0, 0.6],
+      "altitude": [0, 1],
+      "cluster": 0.6,
+      "scale": [0.6, 1.2],
+      "recipe": "10-16 thick fill_taper leaves (agave) ra 2 rb 0 length 6-12 vox from one ground point, rising at 30-70 degrees and arching out; rarely one tall flower stalk (mesquitebark) with cactusbloom clusters"
+    },
+    {
+      "species": "paddle_cactus",
+      "op": "planned:paddle_cactus",
+      "density_per_ha": 10,
+      "slope": [0, 0.8],
+      "wetness": [0, 0.6],
+      "altitude": [0, 1],
+      "cluster": 0.7,
+      "scale": [0.6, 1.1],
+      "recipe": "chain of 3-9 flat oval fill_blob pads (saguaro) radius 3-4 vox squashed to 1 vox thick, each set at a random angle on the rim of the one below; 1-vox cactusbloom fruit on the rims"
+    },
+    {
+      "species": "creosote",
+      "op": "bush",
+      "density_per_ha": 30,
+      "slope": [0, 0.9],
+      "wetness": [0, 0.6],
+      "altitude": [0, 1],
+      "cluster": 0.5,
+      "scale": [0.5, 0.9],
+      "palette": {
+        "bush": "creosote"
+      }
+    },
+    {
+      "species": "mesquite",
+      "op": "planned:flat_crown",
+      "density_per_ha": 2,
+      "slope": [0, 0.5],
+      "wetness": [0.2, 0.8],
+      "altitude": [0, 1],
+      "cluster": 0.4,
+      "scale": [0.6, 1.0],
+      "palette": {
+        "bark": "mesquitebark"
+      },
+      "recipe": "low crooked fill_taper trunk (mesquitebark) splitting into 3-4 limbs near the ground; wide thin fill_blob crown (creosote) radius x1.5, height x0.35; along dry washes"
+    },
+    {
+      "species": "bleached_snag",
+      "op": "dead",
+      "density_per_ha": 1,
+      "slope": [0, 0.8],
+      "wetness": [0, 1],
+      "altitude": [0, 1],
+      "cluster": 0.2,
+      "scale": [0.5, 0.9],
+      "palette": {
+        "deadwood": "deadwood"
+      }
+    },
+    {
+      "species": "varnished_boulder",
+      "op": "boulder",
+      "density_per_ha": 3,
+      "slope": [0, 0.9],
+      "wetness": [0, 1],
+      "altitude": [0, 1],
+      "cluster": 0.8,
+      "scale": [1.0, 2.5],
+      "palette": {
+        "stone": "varnish"
+      },
+      "recipe": "mossy=false"
+    }
+  ],
+  "ground_cover": [
+    {
+      "group": "caliche",
+      "density": 0.85,
+      "where": "flat"
+    },
+    {
+      "group": "varnish",
+      "density": 0.15,
+      "where": "flats_only"
+    },
+    {
+      "group": "tuft",
+      "density": 0.08,
+      "where": "gullies"
+    },
+    {
+      "group": "cactusbloom",
+      "density": 0.03,
+      "where": "spring"
+    }
+  ],
+  "fauna": {
+    "critters": ["horned_lizard", "scorpion", "tarantula", "rattlesnake"],
+    "game": ["peccary", "jackrabbit", "quail"],
+    "birds": ["roadrunner", "vulture", "cactus_wren"]
+  },
+  "monsters": [
+    {
+      "species": "giant_scorpion",
+      "weight": 3,
+      "family": "beast",
+      "lair": "burrow",
+      "matter_hook": "armoured: blunt cracks it, cold makes it sluggish",
+      "night_only": true
+    },
+    {
+      "species": "dust_devil",
+      "weight": 1.5,
+      "family": "elemental",
+      "lair": "dry_rivers",
+      "matter_hook": "a whirl of grit: water or a wet cloak ends it",
+      "night_only": false
+    },
+    {
+      "species": "bone_coyote",
+      "weight": 1.5,
+      "family": "spirit",
+      "lair": "bone_pit",
+      "matter_hook": "trickster: mimics voices; sanctity and fire hold it off",
+      "night_only": true
+    },
+    {
+      "species": "raiders",
+      "weight": 2,
+      "family": "human",
+      "lair": "mesas",
+      "matter_hook": "water thieves: they poison or hold the wells",
+      "night_only": false
+    }
+  ],
+  "weather": {
+    "fronts": {
+      "clear": 8,
+      "cloudy": 1.5,
+      "drizzle": 0.2,
+      "rain": 0.5,
+      "downpour": 0.4,
+      "storm": 0.7
+    },
+    "fog": 0.02,
+    "wind_mult": 1.2,
+    "light_tint": "#fff0d0",
+    "sky_tint": "#8cbce8",
+    "specials": [
+      {
+        "id": "dust_devil",
+        "weight": 0.8,
+        "doc": "spinning grit columns cross the flats at noon"
+      },
+      {
+        "id": "monsoon_squall",
+        "weight": 0.4,
+        "doc": "late-summer thunderstorm: an hour of downpour, washes run as flash floods"
+      }
+    ],
+    "season_amplitude": 0.9
+  },
+  "matter": {
+    "ambient_c": {
+      "day": 35,
+      "night": 13,
+      "season_swing": 10
+    },
+    "humidity": 0.15,
+    "ground_soak": 0.03,
+    "dry_rate_mult": 2.0,
+    "fire_spread_mult": 0.6,
+    "sanctity_bias": 0.0,
+    "notes": "Bone dry and hard: water beads and runs off the caliche into the washes, sparse fuel keeps fires small; the night is cold."
+  },
+  "pois": [
+    {
+      "poi": "cliff_dwellings",
+      "weight": 2
+    },
+    {
+      "poi": "natural_arch",
+      "weight": 2
+    },
+    {
+      "poi": "waterhole",
+      "weight": 2.5
+    },
+    {
+      "poi": "abandoned_mine",
+      "weight": 2
+    },
+    {
+      "poi": "fossil_bed",
+      "weight": 1
+    },
+    {
+      "poi": "nomad_camp",
+      "weight": 1.5
+    },
+    {
+      "poi": "bandit_camp",
+      "weight": 1.5
+    },
+    {
+      "poi": "wayshrine",
+      "weight": 1
+    },
+    {
+      "poi": "bone_pit",
+      "weight": 1.2
+    },
+    {
+      "poi": "gibbet_cage",
+      "weight": 0.8
+    }
+  ],
+  "settlement": {
+    "materials": {
+      "walls": ["adobe", "rustrock"],
+      "frame": "mesquitebark",
+      "roof": "adobe"
+    },
+    "foundation_type": "stone_footing",
+    "roof_styles": [
+      {
+        "style": "vigas_flat",
+        "weight": 6
+      },
+      {
+        "style": "flat_mud",
+        "weight": 3
+      }
+    ],
+    "layout_bias": "spring_radial",
+    "economy": {
+      "grain": 0.4,
+      "meat_fish": 0.8,
+      "timber": 0.2,
+      "stone": 1.0,
+      "iron": 1.1,
+      "cloth": 0.7,
+      "luxury": 0.9,
+      "extended": {
+        "agave_spirit": 1.5,
+        "dye_cochineal": 1.4,
+        "silver": 1.2
+      }
+    },
+    "special_buildings": ["cistern", "ramada", "agave_roast_pit"],
+    "max_tier": "town",
+    "notes": "Thick adobe walls with protruding roof beams, a shaded ramada and cistern at the well; cactus hedges for fences."
+  },
+  "quirks": [
+    {
+      "id": "spine_ground",
+      "kind": "gameplay",
+      "doc": "Cactus and agave are armed: blundering into them hurts and slows, and planted cactus rows make fences that animals and raiders will not cross.",
+      "systems": ["player", "combat", "content.flora"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks",
+      "params": {
+        "spine_damage": 1.0
+      }
+    },
+    {
+      "id": "succulent_water",
+      "kind": "gameplay",
+      "doc": "Water lives in the plants: cutting a column cactus or agave heart gives a little water, the difference between a crossing made and one failed.",
+      "systems": ["player", "content.flora"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks",
+      "params": {
+        "water_per_cut": 0.25
+      }
+    },
+    {
+      "id": "flash_bloom",
+      "kind": "visual",
+      "doc": "After the rare rain the scrub blooms in a day: pink, gold and orange flowers on every cactus and a green flush over the caliche, gone within a week.",
+      "systems": ["weather", "content.flora"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks",
+      "params": {
+        "bloom_days": 5
+      }
+    }
+  ],
+  "ambience": {
+    "music": ["slide_guitar_fantasy", "flute_native", "dry_percussion"],
+    "day": ["wind_dry", "cicadas", "hawk_call"],
+    "night": ["coyote_howl", "crickets", "rattle"],
+    "tags": ["harsh", "open", "sunbaked"]
+  },
+  "distinct_from": "Pale caliche flats studded with columnar cacti, blue agave rosettes and creosote: the only land whose trees are succulents, between the bare dunes and the grass savanna.",
+  "rng_streams": ["worldgen.biome", "content.flora", "worldgen.poi", "weather.fronts", "biome.quirks", "monsters.lairs"]
+}

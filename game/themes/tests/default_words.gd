@@ -74,7 +74,7 @@ func _init(theme_id: String) -> void:
 	# What the second theme says itself is not the default's.
 	var said := ""
 	for f: String in _files(DataRoot.path("themes/%s" % theme_id)):
-		if not f.ends_with("theme.json") and not f.ends_with("terms.json") and not f.contains("/overrides/") and not f.ends_with("names.json"):
+		if not f.ends_with("theme.json") and not f.ends_with("terms.json") and not f.contains("/overrides/") and not f.contains("/cultures/") and not f.ends_with("names.json"):
 			said += FileAccess.get_file_as_string(f).to_lower()
 	var alts := PackedStringArray()
 	for w: Variant in out:

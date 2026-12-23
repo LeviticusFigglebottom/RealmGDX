@@ -244,7 +244,7 @@ func _sun() -> DirectionalLight3D:
 
 ## The speaker's portrait while the panel is open (TalkLens). Presentation only.
 func _tick_lens() -> void:
-	var me := _player_body() if is_open() and talking != 0 else null
+	var me := _player_body() if is_open() and (talking != 0 or talking_key != "") else null      # (their last words too are said to one's face)
 	var sp := _speaker() if me != null else {}
 	if sp.is_empty():
 		if _shot_key != "":
@@ -311,6 +311,32 @@ func _on_choice(npc: int, choice: String) -> void:
 	choose(choice)
 
 
+## The rig of who speaks as Person `npc`, null when they are not drawn (scenes with bodies say).
+func _speaker_rig(_npc: int) -> VoxelRig:
+	return null
+
+
+## The speaker's face says the lines: each in the mood it is meant (the service's `feel`), else in what its words and how
+## the speaker feels (-100 .. 100) make of it, with the eyes on whoever is spoken to. The inn uses it too.
+static func play_lines(rig: VoxelRig, npc: int, lines: Array, feeling: int, to: Node3D) -> void:
+	if rig == null or not is_instance_valid(rig):
+		return
+	var said: Array = []
+	var secs := 0.0
+	for l: Dictionary in lines:
+		if int(l.get("who", 0)) != npc:
+			continue
+		var text := String(l.get("text", ""))
+		var feel := String(l.get("feel", ""))
+		said.append([text, feel if feel != "" else String(FacePlay.mood_of(text, feeling))])
+		secs += VoxelRig.speech_secs(text)
+	if said.is_empty():
+		return
+	rig.say(said)
+	if to != null:
+		rig.glance(to.global_position + Vector3.UP * 1.6, secs + 2.6)
+
+
 func _show(resp: Dictionary, opening: bool) -> Dictionary:
 	var out := resp.duplicate(true)
 	if opening:
@@ -319,6 +345,12 @@ func _show(resp: Dictionary, opening: bool) -> Dictionary:
 	out = SiteAfterLive.talk_decorate(self, out, opening)   # cloud DB life after: the town's news of a changed site
 	last_response = out
 	history.append(out)
+	var who := int(out.get("npc", 0))
+	if who != 0:
+		SaidGestures.fit(out.get("lines", []), who, _speaker_rig(who))
+		var st := _store()
+		var feeling := int((st.call(&"person", who) as Dictionary).get("mood", 0)) if st != null and st.has_method(&"person") else 0
+		play_lines(_speaker_rig(who), who, out.get("lines", []), feeling, _player_body())
 	if history.size() > 32:
 		history.remove_at(0)
 	if panel != null:
@@ -346,7 +378,15 @@ func _own_tic(resp: Dictionary) -> void:
 			continue
 		var c: Dictionary = Ctx.build(st, npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
 		var seed: int = svc.call(&"_seed", npc, "tic")
-		var own: String = svc.get(&"grammar").call(&"realise", "quirk.tic", c, seed, {"transforms": false, "conditioned_only": true})
+		var rig := _speaker_rig(npc)
+		var own := ""
+		for i in 8:                      # one whose gesture this body can do now, sitting or with a hoe in the hand
+			own = svc.get(&"grammar").call(&"realise", "quirk.tic", c, seed + i * 7919, {"transforms": false, "conditioned_only": true})
+			if SaidGestures.can(rig, own):
+				break
+		if not SaidGestures.can(rig, own):       # what he says of it himself
+			var told: String = svc.get(&"grammar").call(&"realise", "quirk.self", c, seed, {"transforms": false, "conditioned_only": true})
+			own = told if told.strip_edges() != "" else own
 		if own.strip_edges() != "":
 			l["text"] = own
 			l["quirk"] = true
@@ -354,6 +394,9 @@ func _own_tic(resp: Dictionary) -> void:
 
 func _on_panel_visibility() -> void:
 	if panel != null and not panel.visible:
+		var rig := _speaker_rig(talking) if talking != 0 else null
+		if rig != null:
+			rig.stop_talking()
 		talking = 0
 		talking_key = ""
 		_stop_hold()

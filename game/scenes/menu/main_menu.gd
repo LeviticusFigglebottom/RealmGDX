@@ -168,6 +168,7 @@ var _last_viewport_h: int = 900
 # UI nodes
 var _backdrop: Control = null
 var _backdrop_3d: Control = null
+var _backdrop_rests := false
 var _title_vignette: TextureRect = null
 var _title_edge_vignette: TextureRect = null
 var _root_margin: MarginContainer = null
@@ -1539,13 +1540,7 @@ func _on_settings_pref_changed(key: String, value: Variant) -> void:
 # UI Construction
 # ------------------------------------------------------------------------------
 
-func _build_root_layout() -> void:
-	_teardown_3d_backdrop()
-	for child in get_children():
-		child.queue_free()
-
-	# The backdrop: the live Belorgard green (title_backdrop.gd checks its own camera pose and falls back to its
-	# painted still, which is also what headless runs and `enable_backdrop = false` show).
+func _raise_backdrop() -> void:
 	var backdrop: Control = TitleBackdropT.new()
 	backdrop.name = "TitleBackdrop"
 	backdrop.set("want_live", enable_backdrop)
@@ -1556,6 +1551,30 @@ func _build_root_layout() -> void:
 	_backdrop_3d = backdrop
 	if prefs_store != null and prefs_store.has_pref("accessibility.motion_reduction"):
 		backdrop.set("motion_scale", 0.0 if bool(prefs_store.get_pref(player_slot, "accessibility.motion_reduction")) else 1.0)
+
+
+## While a world is played the title's 3D green is let go (some 220 MB of video memory, which a 4 GB card needs for the country);
+## it is built again when the menu comes back.
+func rest_backdrop(resting: bool) -> void:
+	if resting:
+		if _backdrop_3d != null and is_instance_valid(_backdrop_3d) and bool(_backdrop_3d.get("live")):
+			_backdrop_3d.call(&"teardown")
+			_backdrop_rests = true
+	elif _backdrop_rests:
+		_backdrop_rests = false
+		_teardown_3d_backdrop()
+		_raise_backdrop()
+		move_child(_backdrop, 0)
+
+
+func _build_root_layout() -> void:
+	_teardown_3d_backdrop()
+	for child in get_children():
+		child.queue_free()
+
+	# The backdrop: the live Belorgard green (title_backdrop.gd checks its own camera pose and falls back to its
+	# painted still, which is also what headless runs and `enable_backdrop = false` show).
+	_raise_backdrop()
 
 	# Soft corner falloff on every screen, and a left-hand shade behind the title column on the title only.
 	_title_edge_vignette = _create_edge_vignette()
@@ -2361,8 +2380,9 @@ func _build_realm_page() -> void:
 	grid.columns = 3
 	_realm_cards = grid
 	_fit_realm_cards()
-	if not get_viewport().size_changed.is_connected(_fit_realm_cards):
-		get_viewport().size_changed.connect(_fit_realm_cards)
+	var cards_vp := get_viewport()      # null when the page is built before the menu is in the tree
+	if cards_vp != null and not cards_vp.size_changed.is_connected(_fit_realm_cards):
+		cards_vp.size_changed.connect(_fit_realm_cards)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override(&"h_separation", 12)
 	grid.add_theme_constant_override(&"v_separation", 12)
@@ -2676,9 +2696,9 @@ func _build_origin_page() -> void:
 	var place_col := detail
 	var who_col := detail
 	if places.size() == 1 and creator_enabled:
-		var split := HBoxContainer.new()
+		var split := (load("res://ui/kit/word_row.gd") as GDScript).new() as Container    # one under the other where both do not fit
 		split.name = "PlaceAndPeople"
-		split.add_theme_constant_override(&"separation", 24)
+		split.set(&"separation", 24)
 		detail.add_child(split)
 		place_col = VBoxContainer.new()
 		who_col = VBoxContainer.new()

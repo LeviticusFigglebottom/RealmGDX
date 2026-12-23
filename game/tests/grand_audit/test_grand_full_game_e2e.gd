@@ -231,6 +231,8 @@ func _run() -> void:
 	var elapsed := Time.get_ticks_msec() - t0
 	var master_digest := String(_metrics.get("grand_audit_digest", ""))
 	print("==========================================================================")
+	for part: String in _digest_records:      # two runs whose digests differ: in which part
+		print("  DIGEST_PART %s %s" % [part, JSON.stringify(_digest_records[part], "", true).sha256_text().left(16)])
 	print("GRAND_AUDIT_DIGEST=%s" % master_digest)
 	print("GRAND_AUDIT_SUMMARY: passed=%d failed=%d total=%d orphan_delta=%d elapsed_ms=%d" % [
 		_passed, _failed, _gates.size(), int(_metrics.get("final_orphan_delta", -1)), elapsed
@@ -344,6 +346,11 @@ func _run_pillar_1_playable_worlds() -> void:
 	await _settle_render(2)
 	var coop_btn := _find_button_named(menu, "CoopButton")
 	var codex_btn := _find_button_named(menu, "CodexButton")
+	# A release build has no Realm Tools panel (DevGate): the way a player takes, the title's own links, is walked instead.
+	var panel := coop_btn != null or codex_btn != null
+	if not panel:
+		coop_btn = _find_button_named(menu, "CoopLinkButton")
+		codex_btn = _find_button_named(menu, "CodexLinkButton")
 	var q_val := _find_button_named(menu, "QuickValleyButton")
 	var q_ham := _find_button_named(menu, "QuickHamletButton")
 	var q_inn := _find_button_named(menu, "QuickInnButton")
@@ -364,6 +371,8 @@ func _run_pillar_1_playable_worlds() -> void:
 		if tick_btn != null:
 			tick_btn.pressed.emit()
 			await _settle_render(2)
+		elif not panel:
+			menu.step_coop_lobby_tick(1)
 		var v1 := menu.verify_coop_lobby_sync(false)
 		coop_synced = bool(v0.get("synced", false)) and bool(v0.get("digest_match", false)) and bool(v1.get("synced", false)) and bool(v1.get("digest_match", false))
 		coop_tick_adv = int(v1.get("coop_tick", 0)) == t_before + 1
@@ -393,13 +402,13 @@ func _run_pillar_1_playable_worlds() -> void:
 
 	var g03_ok := (
 		coop_btn != null and codex_btn != null
-		and q_val != null and q_ham != null and q_inn != null and q_dun != null
+		and (q_val != null and q_ham != null and q_inn != null and q_dun != null if panel else not bool((load("res://core/dev_gate.gd") as GDScript).call(&"dev_tools_enabled")))
 		and coop_synced and coop_tick_adv and coop_orphans == 0
 		and codex_total >= 500 and codex_chapters.size() == 6 and codex_orphans == 0
 	)
 	_gate("G03", "Pillar 1", g03_ok,
 		"MainMenu Co-op Lobby (2P lockstep), World Codex (507+ entries) & 4 Direct-Entry world routes",
-		"coop_sync=%s coop_orph=%d codex=%d codex_orph=%d" % [str(coop_synced), coop_orphans, codex_total, codex_orphans])
+		"by %s coop_sync=%s coop_orph=%d codex=%d codex_orph=%d" % ["the tools panel" if panel else "the title's links", str(coop_synced), coop_orphans, codex_total, codex_orphans])
 	_metrics["codex_menu_entries"] = codex_total
 	_digest_records["g03_menu_embeds"] = {
 		"coop_synced": coop_synced,
@@ -1587,6 +1596,10 @@ func _run_pillar_3_fourteen_day_soak() -> Dictionary:
 
 	var a11y := AccessibilityVerifier.run_full_audit(1080, 1.0)
 	var minspec := MinSpecSignoff.run_full_signoff(140014)
+	for part: String in minspec:            # wall-clock against fixed limits: which one, and by how much
+		if minspec[part] is Dictionary:
+			var row: Dictionary = minspec[part]
+			print("  MINSPEC %-17s %s %s" % [part, "ok  " if bool(row.get("ok", false)) else "OVER", ", ".join(row.keys().filter(func(k: String) -> bool: return "ms" in k or k == "error").map(func(k: String) -> String: return "%s=%s" % [k, str(row[k]).left(120)]))])
 	if DisplayServer.get_name() == "headless":
 		AudioServer.set_bus_mute(0, true)
 

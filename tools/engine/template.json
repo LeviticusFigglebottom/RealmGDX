@@ -1,0 +1,6 @@
+{
+  "release_template": "official",
+  "patched_sha256": "",
+  "godot": "a661dfdbccc664ccca57ad76c2bb5dcd8f3fc768",
+  "patch": "tools/engine/gdscript_operator_race.patch"
+}

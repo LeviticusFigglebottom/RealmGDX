@@ -767,11 +767,14 @@ func _ensure_ui() -> void:
 	_error_panel.add_child(_error_lbl)
 
 	# Main split: himself, his pack, the maker's tag.
-	var split := HBoxContainer.new()
+	var split := Page.WordRow.new()            # where the three do not fit beside each other the maker's tag goes under them
 	split.name = "InventorySplit"
+	split.minimum_size_changed.connect(func() -> void:
+		if Page.LayoutGuard.may(self, &"pack_cols"):
+			_fit_pack_cols.call_deferred())
 	split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.add_theme_constant_override("separation", 16)
+	split.separation = 16
 	root_v.add_child(split)
 
 	var him := VBoxContainer.new()
@@ -1101,13 +1104,25 @@ var _pack_cols := PACK_COLS
 func _fit_pack_cols() -> void:
 	if _bag_list == null or size.x < 1.0:
 		return
-	var split := _bag_list.find_parent("InventorySplit") as Control
+	var split := _bag_list.find_parent("InventorySplit") as Page.WordRow
+	_card_panel.custom_minimum_size.x = 290.0 if size.x >= 900.0 else 250.0
 	var step := 61.0                                     # one place and its gap
-	var others := split.get_combined_minimum_size().x - maxf(0.0, float(_bag_list.columns - 1)) * step - (_doll.custom_minimum_size.x - DOLL_W_LARGE_TEXT)
+	if split.row_words_px() > size.x:
+		Page.wrap_lines(split)                           # first the one-line words wrap, then the pack gives columns
+	var others := split.row_words_px() - maxf(0.0, float(_bag_list.columns - 1)) * step - (_doll.custom_minimum_size.x - DOLL_W_LARGE_TEXT)
 	var doll_room := size.x - others - float(PACK_COLS - 1) * step
 	var wide := text_scale <= 1.25 and doll_room >= DOLL_W - DOLL_W_LARGE_TEXT
 	_doll.custom_minimum_size.x = DOLL_W if wide else DOLL_W_LARGE_TEXT
 	var cols := clampi(1 + int(floorf((size.x - others) / step)), PACK_COLS_MIN, PACK_COLS)
+	# The hands stand on one line where the page has the room for it, as they always did.
+	var hands := -5.0
+	for n: Node in _quick_row.get_children():
+		if n is Control and not n.is_queued_for_deletion():
+			hands += (n as Control).get_combined_minimum_size().x + 5.0
+	var col := _quick_row.get_parent() as Control
+	_quick_row.custom_minimum_size.x = 0.0
+	var spare := size.x - split.row_words_px() + col.get_combined_minimum_size().x
+	_quick_row.custom_minimum_size.x = hands if cols == PACK_COLS and hands <= spare + 0.5 else 0.0
 	if cols != _pack_cols:
 		var was := _pack_cols
 		_pack_cols = cols
@@ -1243,6 +1258,27 @@ func _link_pack_to_tag() -> void:
 		if b is Button and not (b as Button).disabled and not b.is_queued_for_deletion():
 			first = b as Button
 			break
+	var prev: Button = null
+	for n: Node in (row.get_children() if row != null else []):      # the tag's buttons lead to each other over their line breaks
+		var b := n as Button
+		if b == null or b.disabled or b.is_queued_for_deletion() or not b.is_inside_tree():
+			continue
+		if prev != null:
+			prev.focus_neighbor_right = prev.get_path_to(b)
+			prev.focus_neighbor_bottom = prev.get_path_to(b)
+			b.focus_neighbor_left = b.get_path_to(prev)
+			b.focus_neighbor_top = b.get_path_to(prev)
+		prev = b
+	for col: Control in _sides:                                       # and what he wears, down each side of the figure
+		var above: Control = null
+		for n: Node in col.get_children():
+			var k := n as Button
+			if k == null or k.is_queued_for_deletion() or not k.is_inside_tree():
+				continue
+			if above != null:
+				above.focus_neighbor_bottom = above.get_path_to(k)
+				k.focus_neighbor_top = k.get_path_to(above)
+			above = k
 	for box: Control in [_bag_list, _quick_row, _spell_row]:
 		var kids := box.get_children().filter(func(n: Node) -> bool: return n is Button and not n.is_queued_for_deletion())
 		for i in kids.size():

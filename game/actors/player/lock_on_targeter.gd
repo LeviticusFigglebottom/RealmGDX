@@ -73,9 +73,15 @@ func clear() -> void:
 	target_changed.emit(slot, "")
 
 
+## A named method of a node (Callable(self, &"rows")), never a lambda that uses `self`: that holds the node's bare address,
+## and asking a freed node's lambda whether it is valid reads freed memory (tools/perf/freed_lambda_hammer.gd).
 func add_provider(p: Callable) -> void:
 	if p.is_valid() and not providers.has(p):
 		providers.append(p)
+
+
+func remove_provider(p: Callable) -> void:
+	providers.erase(p)
 
 
 ## Every candidate this slot may lock, valid or not.
@@ -112,6 +118,11 @@ static func _has_los(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector
 		return true
 	var q := PhysicsRayQueryParameters3D.create(from, to, WORLD_MASK, exclude)
 	return space.intersect_ray(q).is_empty()
+
+
+## As _has_los, for a shot: it goes through a shrub.
+static func _shot_reaches(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, exclude: Array[RID]) -> bool:
+	return space == null or RangedArrowProjectile.shot_ray(space, PhysicsRayQueryParameters3D.create(from, to, WORLD_MASK, exclude)).is_empty()
 
 
 ## Signed flat angle in degrees from `fwd` to the direction hero -> point (+ = to the right of `fwd`).
@@ -309,7 +320,7 @@ func soft_lock(tree: SceneTree, origin: Vector3, forward: Vector3, space: Physic
 		if dist < 0.5 or dist > SOFT_LOCK_RANGE_M:
 			continue
 		var ang := rad_to_deg(acos(clampf(to.normalized().dot(f), -1.0, 1.0)))
-		if ang <= best_ang and _has_los(space, origin, r["point"] as Vector3, exclude):
+		if ang <= best_ang and _shot_reaches(space, origin, r["point"] as Vector3, exclude):
 			best = r
 			best_ang = ang
 	return best

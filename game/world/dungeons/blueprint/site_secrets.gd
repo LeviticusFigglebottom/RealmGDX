@@ -54,7 +54,7 @@ static func plan_secrets(plan: Dictionary, furnish: Dictionary) -> Dictionary:
 		var ids := (L.rooms as Dictionary).keys()
 		ids.sort()
 		for id: Variant in ids:
-			if id == outer or not reach.has(id):
+			if String(id) == outer or not reach.has(id):
 				continue
 			var d := int((L.rooms[id] as Dictionary).get("depth", 0))
 			if d < depth_out:
@@ -181,6 +181,7 @@ static func plan_secrets(plan: Dictionary, furnish: Dictionary) -> Dictionary:
 			text = line.format({built_for = String(st.get("built_for", "")), years = int(st.get("years_ago", 0)),
 				who = String((SiteFurnish.text().get("cultures", {}) as Dictionary).get(String(st.get("builder_culture", "")), ""))})
 				+ ((" " + _line(T, "lore", "reveals")) if reveals != "" else "")})
+	SitePreset.secrets_words(plan, furnish, out)      # a dungeon laid out by hand says it in its author's words
 	return out
 
 
@@ -249,6 +250,9 @@ static func reach_without_secrets(L: Dictionary) -> Dictionary:
 		entry = String(ids[0]) if not ids.is_empty() else ""
 	var seen := {entry: true}
 	var q: Array = [entry]
+	for er: Variant in L.get("entries", []):             # rooms a link comes back to (a preset's way round)
+		seen[er] = true
+		q.append(er)
 	while not q.is_empty():
 		var r: String = q.pop_back()
 		for nb: Variant in adj.get(r, []):

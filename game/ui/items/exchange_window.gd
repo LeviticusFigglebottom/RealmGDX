@@ -136,7 +136,8 @@ func _fit_cols() -> void:
 	if win == null or win.panel == null or not is_inside_tree():
 		return
 	var wells: Array = [_theirs, _mine].map(func(g: GridContainer) -> Control: return g.find_parent("*Well") as Control)
-	var room := Metrics.window_size(Metrics.canvas_size(get_viewport()), Vector2(1120, 660)).x
+	# (Five columns ask a little more than the window's width and always did; it may grow by that where the screen has it.)
+	var room := Metrics.window_size(Metrics.canvas_size(get_viewport()), Vector2(1170, 660)).x
 	for c in range(_cols, 1, -1):           # only ever fewer: the heaps do not jump as things are looked at
 		_cols = c
 		for w: Control in wells:

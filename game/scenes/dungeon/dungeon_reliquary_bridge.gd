@@ -17,7 +17,7 @@ extends Node3D
 ##   2. Live `DungeonPuzzleEngine` Dark-Stone `UiSkin` Interactive Overlay (`CanvasLayer`):
 ##        - Upright dark-stone `UiSkin.build_theme("dark", ...)` panel (`rotation == 0.0`, WCAG >= 4.5:1)
 ##        - Interactive controls for all 5 mechanisms + G-33 deaf/colour-blind visual glyph sequence
-##        - Master Reliquary Vault 4-relic Chronicle treasure ledger (`10,650 pence`) on 5/5 unlock
+##        - Master Reliquary Vault 4-relic Chronicle treasure ledger (its things go into the pack: VaultJourney) on 5/5 unlock
 ##   3. Verified 146-SFX Audio (`SoundBank` preserving headless mute) & strictly per-slot isolated
 ##      `CaptionStrip` lines (ZERO player singletons, ZERO raw keys, ZERO raw RNG, ZERO FileAccess writes).
 ##   4. Lossless `$i64` `export_state_dict()` / `import_state_dict()` round-trip & 0-orphan teardown.
@@ -380,6 +380,13 @@ func get_slot_caption_strip(slot_id: int) -> CaptionStrip:
 # Proximity & Panel Open / Close API
 # ==============================================================================
 
+## The altar as he left it on an earlier visit: the seals broken, the coffer open and empty.
+func show_as_emptied() -> void:
+	puzzle_engine.open_emptied()
+	_sync_3d_altar_from_engine()
+	_refresh_overlay_ui()
+
+
 func distance_to_altar(world_pos: Vector3) -> float:
 	var altar_anchor := global_position if is_inside_tree() else altar_world_position
 	var delta := world_pos - altar_anchor
@@ -399,11 +406,11 @@ var host_prompt := false
 var prompt_words := ""
 
 
-func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool) -> bool:
+func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool, suppressed: bool = false) -> bool:
 	prompt_words = ""
 	if not is_instance_valid(_prompt_panel) or not is_instance_valid(_prompt_label):
 		return false
-	if is_panel_open:
+	if is_panel_open or suppressed:
 		_prompt_panel.visible = false
 		return false
 	var near := is_position_near_altar(viewer_pos)
@@ -413,7 +420,7 @@ func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool) -> bool:
 		var engaged := int(v.get("locks_engaged_count", 0))
 		var req := int(v.get("locks_required_count", 5))
 		var key_hint := preload("res://ui/kit/ui_keycap.gd").action_text(&"interact" if walking_mode else &"shove")
-		var status_s := ("Open · %s" % VoiceWords.money(10650)) if bool(v.get("vault_unlocked", false)) else ("%d/%d SEALS" % [engaged, req])
+		var status_s := ("Empty" if bool(v.get("emptied", false)) else "Open") if bool(v.get("vault_unlocked", false)) else ("%d/%d SEALS" % [engaged, req])
 		_prompt_label.text = "[%s] Look at the reliquary altar" % key_hint
 		prompt_words = "Study the reliquary altar · the vault stands open" if bool(v.get("vault_unlocked", false)) \
 			else "Study the reliquary altar · %d of %d seals set" % [engaged, req]
@@ -1864,7 +1871,7 @@ func _refresh_overlay_ui() -> void:
 	if unlocked:
 		var chron: Dictionary = v.get("chronicle_record", {})
 		var relics: Array = chron.get("relics", [])
-		var total_p := int(chron.get("total_treasure_pence", 10650))
+		var total_p := int(chron.get("total_treasure_pence", 0))
 		_restyle_panel(_vault_ledger_box, Color(0.075, 0.155, 0.120, 0.97), Color("#54e89c"))
 		_lbl_vault_ledger_title.text = "✦ The reliquary is open: %s, worth %s" % [VoiceWords.count(relics.size(), "relic"), VoiceWords.money(total_p)]
 		_lbl_vault_ledger_title.add_theme_color_override(&"font_color", Color("#9efcd0"))
@@ -1899,7 +1906,7 @@ func _refresh_overlay_ui() -> void:
 		_restyle_panel(_vault_ledger_box, Color(0.095, 0.125, 0.115, 0.95), Color("#b58c3c"))
 		_lbl_vault_ledger_title.text = "The reliquary seal: %d of %d locks set" % [engaged, req]
 		_lbl_vault_ledger_title.add_theme_color_override(&"font_color", Color("#f2d688"))
-		_lbl_vault_ledger_body.text = "Work the five mechanisms above to open Saint Aldric's coffer on the altar, and claim four relics worth %s." % VoiceWords.money(10650)
+		_lbl_vault_ledger_body.text = "Work the five mechanisms above to open Saint Aldric's coffer on the altar, and claim the four relics in it."
 		if is_instance_valid(_relic_cards_grid):
 			_relic_cards_grid.visible = false
 
@@ -1970,9 +1977,13 @@ func _present_card(v: Dictionary, mechs: Dictionary) -> void:
 				(spec["choices"] as Array).append(["stone:" + st_id, "%s  %s" % [String(fs.get("glyph", "")), st_id.replace("_", " ").capitalize()], ""])
 		_:
 			var open_now := bool(v.get("vault_unlocked", false))
-			spec["body"] = "The coffer stands open. What the saint kept is yours to carry." if open_now \
+			var got: Array = (v.get("chronicle_record", {}) as Dictionary).get("relics", [])
+			spec["body"] = ("The coffer stands open. What the saint kept is in your pack." if not got.is_empty() \
+				else "The coffer stands open and empty. What the saint kept went home with you.") if open_now \
 				else "An iron-bound coffer behind five seals. Each answers to something in this room."
 			spec["facts"] = [{"k": "The seals", "v": "all five broken" if open_now else "%d of 5 broken" % int(v.get("locks_engaged_count", 0))}]
+			for r_v: Variant in got:
+				(spec["facts"] as Array).append({"k": "In your pack", "v": "%s, worth %d copper" % [String(GearCatalog.thing_row(String((r_v as Dictionary)["item_id"])).get("name", (r_v as Dictionary)["label"])), int((r_v as Dictionary)["value_pence"])]})
 			for row: Array in [["rune_dial_obelisk", "The rune dial"], ["counterweight_portcullis", "The portcullis"], ["floodgate_sluice_cistern", "The sluice"], ["brazier_mirror_relay", "The mirrors"], ["acoustic_bell_flagstones", "The bell stones"]]:
 				(spec["choices"] as Array).append(["go:" + String(row[0]), row[1], "Its seal is broken" if solved.call(row[0]) else "Its seal holds"])
 	if _card_mech != "":

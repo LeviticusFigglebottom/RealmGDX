@@ -2,6 +2,7 @@
  "format": "realm-theme-culture/1",
  "theme": "prehistoric",
  "layer": "over_default",
+ "culture": "hearthfolk",
  "doc": "The people of the start town under this theme: what they call themselves and their feasts (the days themselves are the culture's own record in data/cultures). Everything not named here is the default theme's.",
  "display": {
   "name": "The Red Ochre People",
@@ -12,6 +13,7 @@
  },
  "summary": "Hunters and fishers of the river camps, who winter together round one fire.",
  "blurb": "One fire, many tents. They will feed you before they ask your name.",
+ "names": {},
  "holidays": {
   "plough_blessing": {
    "name": "First Water",

@@ -62,6 +62,8 @@ var raised := 0
 var swallowed := 0
 ## Frames the card drew from inside a blocking load (pump_frame), all raises.
 var pumped := 0
+## The longest the card stood still between two of them since it was raised, ms.
+var longest_still_ms := 0
 ## Tools only: when set, every 20th pumped frame is saved here as pump_<n>.png (door_perf shots=1).
 var pump_capture_dir := ""
 
@@ -208,6 +210,7 @@ func raise(title: String, line: String = "", place: String = "", progress: float
 	_place.visible = place != ""
 	set_progress(progress)
 	raised += 1
+	longest_still_ms = 0
 	_up = true
 	_shown_at_ms = Time.get_ticks_msec()
 	visible = true
@@ -233,6 +236,7 @@ func drawn() -> void:
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		_hide_3d(true)
+		_last_pump_ms = Time.get_ticks_msec()
 
 
 ## A known step of the load (0..1): the rule never goes back, and the timed creep (_animate) starts from here.
@@ -276,6 +280,7 @@ func pump_frame() -> void:
 	var now := Time.get_ticks_msec()
 	if now - _last_pump_ms < PUMP_MS:
 		return
+	longest_still_ms = maxi(longest_still_ms, now - _last_pump_ms)
 	_last_pump_ms = now
 	if now - _last_events_ms >= PUMP_EVENTS_MS:
 		_last_events_ms = now

@@ -11,10 +11,12 @@ extends Container
 ## keeps its children together until they need more than a line of their own. Children keep tree order, so focus
 ## moves along a line and from line to line as it does along any row.
 
+const LayoutGuard := preload("res://ui/kit/layout_guard.gd")
 const STYLES: Array[StringName] = [&"normal", &"hover", &"focus", &"pressed", &"disabled"]
 
-## A wrapping label gets at least this part of the row beside its neighbours, or a line of its own.
-const WRAP_SHARE := 0.3
+## A wrapping label stands beside its neighbours while it needs no more lines than this there; else it gets a line of
+## its own.
+const WRAP_LINES := 3.0
 
 ## Between two children of a line, and between lines (-1: the same).
 var separation := 4:
@@ -75,7 +77,7 @@ static func words_px(c: Control) -> float:
 	else:
 		var sb_l := c.get_theme_stylebox(&"normal")
 		pad = sb_l.get_minimum_size().x if sb_l != null else 0.0
-	return maxf(least, ceilf(w + pad) + 1.0)
+	return maxf(least, ceilf(w + pad))
 
 
 ## All of this row's words on one line (what a row around it asks).
@@ -166,7 +168,7 @@ func _place() -> void:
 	for c: Control in kids:
 		var need := words_px(c)
 		if _wraps(c):
-			need = maxf(c.get_combined_minimum_size().x, minf(need, size.x * WRAP_SHARE))
+			need = maxf(c.get_combined_minimum_size().x, need / WRAP_LINES)
 		words.append(minf(need, size.x))
 		least.append(c.get_combined_minimum_size().x)
 		widest = maxf(widest, words[words.size() - 1])
@@ -211,4 +213,5 @@ func _place() -> void:
 			want = maxf(want, c.get_combined_minimum_size().y)
 	if not is_equal_approx(want, _height):
 		_height = want
-		update_minimum_size()
+		if LayoutGuard.may(self, &"height"):
+			update_minimum_size()

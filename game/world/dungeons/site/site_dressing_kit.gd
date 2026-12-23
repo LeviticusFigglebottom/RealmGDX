@@ -91,7 +91,7 @@ static func wall_patch(b: RefCounted, w: Dictionary, len: int, y0: int, ht: int,
 			for y in range(y0, y0 + ht, 3):
 				var p := face(w, a + u, 0)
 				var q := face(w, a + u, 1)
-				if not b.solid(p.x, y, p.y) or not b.air(q.x, y, q.y):
+				if not bool(b.solid(p.x, y, p.y)) or not bool(b.air(q.x, y, q.y)):
 					ok = false
 					break
 			if not ok:
@@ -155,7 +155,7 @@ static func fresco(b: RefCounted, rm: Dictionary) -> void:
 		var n := a - int(w.a0)
 		for y in range(y0, y0 + 13):
 			var p := face(w, a, 0)
-			if not b.solid(p.x, y, p.y) or VoxelVolume.value_noise(a / 5.0, y / 5.0, 21) > 0.78:
+			if not bool(b.solid(p.x, y, p.y)) or VoxelVolume.value_noise(a / 5.0, y / 5.0, 21) > 0.78:
 				continue
 			var g := &"dplaster"
 			var sh := 3
@@ -222,7 +222,7 @@ static func wall_ribs(b: RefCounted, rm: Dictionary, pitch: int, g: StringName, 
 				for d in 2:
 					var c := c0 + d if side == 0 else c1 - d
 					var p := Vector2i(a + t, c) if along_x else Vector2i(c, a + t)
-					if not b._rect_free(rm, Rect2i(p, Vector2i.ONE)):
+					if not bool(b._rect_free(rm, Rect2i(p, Vector2i.ONE))):
 						continue
 					for y in range(fy, int(b.size.y) - 1):
 						if b.solid(p.x, y, p.y):
@@ -324,13 +324,13 @@ static func window(b: RefCounted, rm: Dictionary) -> void:
 			continue
 		var wp := q + d * k
 		var probe := Rect2i(wp.x - 6, wp.y - 6, 13, 13)
-		if not b._rect_free(rm, probe):
+		if not bool(b._rect_free(rm, probe)):
 			continue
 		var ok := true
 		for u in range(-5, 6):
 			for y in range(fy + 9, fy + 34, 4):
 				for dd in range(1, 5):
-					if not b.solid(wp.x + tan.x * u + d.x * dd, y, wp.y + tan.y * u + d.y * dd):
+					if not bool(b.solid(wp.x + tan.x * u + d.x * dd, y, wp.y + tan.y * u + d.y * dd)):
 						ok = false
 		if not ok:
 			continue
@@ -385,7 +385,7 @@ static func chandelier(b: RefCounted, rm: Dictionary, g: StringName) -> void:
 		var ang := TAU * k / 40.0
 		var x := c.x + int(round(cos(ang) * 6.0))
 		var z := c.y + int(round(sin(ang) * 6.0))
-		if not b.air(x, y, z):
+		if not bool(b.air(x, y, z)):
 			continue
 		b.put(x, y, z, g)
 		if k % 8 == 0:
@@ -422,11 +422,14 @@ static func sky_shaft(b: RefCounted, rm: Dictionary, r: int) -> void:
 	for t in 10:
 		var x: int = b.R.i(int(rm.lo.x) + r + 3, maxi(int(rm.lo.x) + r + 3, int(rm.hi.x) - r - 3))
 		var z: int = b.R.i(int(rm.lo.z) + r + 3, maxi(int(rm.lo.z) + r + 3, int(rm.hi.z) - r - 3))
-		if not b.air(x, fy + 4, z) or not b.solid(x, fy - 1, z):
+		if not bool(b.air(x, fy + 4, z)) or not bool(b.solid(x, fy - 1, z)):
 			continue
 		var top := ceiling(b, x, z, fy)
 		if top < 0:
 			return
+		var sky := int(b.size.y)
+		if int(b._sky_over(rm, Rect2i(x - r, z - r, r * 2 + 1, r * 2 + 1))) < sky - 1:
+			return                                            # another room lies above this one: there is no sky to fall in
 		for dz in range(-r, r + 1):
 			for dx in range(-r, r + 1):
 				var d := sqrt(float(dx * dx + dz * dz)) + VoxelVolume.value_noise((x + dx) / 3.0, (z + dz) / 3.0, 9) * 3.0
@@ -454,7 +457,7 @@ static func glow_strands(b: RefCounted, rm: Dictionary, n: int) -> void:
 	for i in n:
 		var x: int = b.R.i(int(rm.lo.x) + 4, int(rm.hi.x) - 4)
 		var z: int = b.R.i(int(rm.lo.z) + 4, int(rm.hi.z) - 4)
-		if not b.air(x, fy + HANG, z):
+		if not bool(b.air(x, fy + HANG, z)):
 			continue
 		var top := ceiling(b, x, z, fy)
 		if top < fy + HANG + 4:
@@ -643,7 +646,7 @@ static func ore_heap(b: RefCounted, rm: Dictionary) -> void:
 		var x: int = p.x + int(b.R.i(1, 11))
 		var z: int = p.z + int(b.R.i(1, 11))
 		var y := p.y + 8
-		while y >= p.y and not b.solid(x, y, z):
+		while y >= p.y and not bool(b.solid(x, y, z)):
 			y -= 1
 		if y >= p.y:
 			b.put(x, y, z, GOLD)

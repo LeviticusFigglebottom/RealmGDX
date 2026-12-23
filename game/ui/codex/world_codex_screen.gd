@@ -65,7 +65,7 @@ var _detail_sub_lbl: Label = null
 var _blazon_lbl: Label = null
 var _facts_box: VBoxContainer = null
 var _notes_lbl: Label = null
-var _act_row: HBoxContainer = null
+var _act_row: Container = null
 var _state_lbl: Label = null
 var _discover_btn: Button = null
 var _bookmark_btn: Button = null
@@ -484,9 +484,9 @@ func _build_right_page() -> void:
 	_notes_lbl.name = "FieldNotesBody"
 	body.add_child(_notes_lbl)
 
-	_act_row = HBoxContainer.new()
+	_act_row = (load("res://ui/kit/word_row.gd") as GDScript).new() as Container
 	_act_row.name = "PageFoot"
-	_act_row.add_theme_constant_override("separation", 10)
+	_act_row.set(&"separation", 10)
 	_act_row.visible = not small
 	v.add_child(_act_row)
 	_state_lbl = _label(17, Art.FONT_BODY_ITALIC, "muted")
@@ -735,7 +735,7 @@ func _sync_chapter_tabs() -> void:
 		tb.size_flags_vertical = Control.SIZE_SHRINK_END
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var cid_cap := cid
-		tb.pressed.connect(func() -> void: select_chapter(cid_cap))
+		tb.pressed.connect(func() -> void: select_chapter(cid_cap), CONNECT_DEFERRED)   # these build their own row again: after the press, not in it
 		_tab_row.add_child(tb)
 		_tab_buttons[cid] = tb
 

@@ -151,6 +151,7 @@
   {
    "id": "long_hearth",
    "stands_at": "tavern",
+   "type": "long_hearth",
    "use": "sleep",
    "name": "The Long Hearth",
    "keeper": "Mara Hearth-Keeper",
@@ -259,6 +260,7 @@
   {
    "id": "fish_weir",
    "stands_at": "fishing_jetty",
+   "type": "fish_weir",
    "use": "gather",
    "name": "The Fish Weir",
    "prompt": "Work the fish weir",

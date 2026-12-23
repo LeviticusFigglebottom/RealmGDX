@@ -95,6 +95,8 @@ var _variants: Dictionary = {}            # base_cue (StringName) -> Array[Strin
 var _cover_index: Dictionary = {}         # cover_tag (String) -> Array[StringName]
 
 var _stream_cache: Dictionary = {}        # cache_key (String) -> Dictionary{stream, source, path, kind}
+var _warm_task := -1                      # warm(): the worker that reads the sounds ...
+var _warm_out: Dictionary = {}            # ... and what it has read, as _stream_cache keeps it
 var _prefs: ClientPrefsStore = null
 var _active_listener_slot: int = 0
 
@@ -132,10 +134,13 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_take_warm(true)
 	unbridge_all_material_audio()
 
 
 func _process(delta: float) -> void:
+	if _warm_task >= 0:
+		_take_warm(false)
 	tick_crossfade(delta)
 
 
@@ -161,13 +166,7 @@ func setup(
 
 ## Configures Master -> Music, SFX, Voice, Ambience idempotently (headless-safe).
 func ensure_buses() -> Dictionary:
-	for bus_name: StringName in SUB_BUSES:
-		var idx := AudioServer.get_bus_index(bus_name)
-		if idx == -1:
-			AudioServer.add_bus()
-			idx = AudioServer.bus_count - 1
-			AudioServer.set_bus_name(idx, bus_name)
-		AudioServer.set_bus_send(idx, BUS_MASTER)
+	AudioBuses.need(SUB_BUSES)
 	return bus_status()
 
 
@@ -513,6 +512,40 @@ func clear_cache() -> void:
 	_stream_cache.clear()
 
 
+## Reads every effect and loop of the manifest on a worker (7 MB in all), so that no sound is read from the disk in the
+## frame that first needs it: the first blow of a journey stood still for it.
+func warm() -> void:
+	if _warm_task >= 0:
+		return
+	var want: Array[String] = []
+	for n: StringName in _entries:
+		var kind := String((_entries[n] as Dictionary).get("kind", ""))
+		if (kind == "sfx" or kind == "loop") and not _stream_cache.has("disk:%s" % String(n)):
+			want.append(String(n))
+			_warm_out[String(n)] = {"kind": kind}
+	_warm_task = WorkerThreadPool.add_task(func() -> void:
+		for n: String in want:
+			var row: Dictionary = _warm_out[n]
+			row["got"] = _try_load_disk_asset(n, String(row["kind"]), String(row["kind"]) == "loop"), false, "SoundBank.warm")
+
+
+func is_warm() -> bool:
+	return _warm_task < 0
+
+
+func _take_warm(wait: bool) -> void:
+	if _warm_task < 0 or not (wait or WorkerThreadPool.is_task_completed(_warm_task)):
+		return
+	WorkerThreadPool.wait_for_task_completion(_warm_task)
+	_warm_task = -1
+	for n: String in _warm_out:
+		var row: Dictionary = _warm_out[n]
+		var got: Dictionary = row.get("got", {})
+		if got.get("stream", null) != null and not _stream_cache.has("disk:%s" % n):
+			_stream_cache["disk:%s" % n] = {"stream": got["stream"], "source": "disk", "path": String(got["path"]), "kind": row["kind"]}
+	_warm_out = {}
+
+
 func cache_size() -> int:
 	return _stream_cache.size()
 
@@ -633,7 +666,7 @@ func _try_load_disk_asset(name_str: String, kind: String, is_loop: bool) -> Dict
 			for ext: String in ASSET_EXTS:
 				var path := root_dir.path_join(folder).path_join(name_str + ext)
 				var s := _load_audio_file(path, is_loop)
-				if s != null:
+				if is_instance_valid(s):
 					return {"stream": s, "path": path}
 	return {"stream": null, "path": ""}
 
@@ -653,17 +686,17 @@ func _load_audio_file(path: String, is_loop: bool) -> AudioStream:
 	var low := path.to_lower()
 	if low.ends_with(".wav"):
 		var wav := _load_raw_wav(path)
-		if wav != null:
+		if is_instance_valid(wav):
 			_apply_loop_mode(wav, is_loop)
 			return wav
 	elif low.ends_with(".ogg"):
 		var ogg := AudioStreamOggVorbis.load_from_file(path)
-		if ogg != null:
+		if is_instance_valid(ogg):
 			_apply_loop_mode(ogg, is_loop)
 			return ogg
 	elif low.ends_with(".mp3"):
 		var mp3 := AudioStreamMP3.load_from_file(path)
-		if mp3 != null:
+		if is_instance_valid(mp3):
 			_apply_loop_mode(mp3, is_loop)
 			return mp3
 	return null
@@ -1275,6 +1308,11 @@ func emit_bark_caption(slot: int, cue_name: StringName, text: String, speaker: S
 	return emit_caption(slot, cue_name, text, bus, speaker, false)
 
 
+## While true the cues still sound but nobody reads their captions: ValleyActivityStations holds it while its
+## simulators work (they caption in torque and metres a second), and then says the one plain line itself.
+var captions_hushed := false
+
+
 func emit_caption(
 	slot: int,
 	cue_name: StringName,
@@ -1284,7 +1322,7 @@ func emit_caption(
 	is_dialogue: bool = false
 ) -> bool:
 	var clean_text := text.strip_edges()
-	if clean_text == "":
+	if clean_text == "" or captions_hushed:
 		return false
 	var allowed := subtitles_enabled(slot) if is_dialogue else bark_captions_enabled(slot)
 	if not allowed:

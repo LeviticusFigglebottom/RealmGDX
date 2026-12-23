@@ -323,6 +323,8 @@ func after_world_ready() -> Dictionary:
 	_hang_lamp()
 	var cfg: Dictionary = host.get("session_config") as Dictionary if host.get("session_config") is Dictionary else {}
 	apply_purse_return(cfg)
+	if cfg.get("vault_road_home") is Dictionary:
+		VaultJourney.come_home(host, cfg["vault_road_home"] as Dictionary)
 	if String(cfg.get("arrive_at", "")) != ARRIVE_FLAGON:
 		return {}
 	return arrive_from_interior(int(cfg.get("interior_minute", -1)), int(cfg.get("interior_elapsed_min", 0)))
@@ -352,6 +354,20 @@ func _process(_dt: float) -> void:
 ## spent inside so the sky shows `entry_minute + elapsed`; the player on the forecourt, facing out of the door.
 func arrive_from_interior(entry_minute: int, elapsed_min: int) -> Dictionary:
 	_entering = false   # P1 perf: a parked valley (RealmLauncher.park_valley_at_door) comes back with this same door
+	var res := pass_time(entry_minute, elapsed_min)
+	if not res.has("minute_of_day"):
+		return res
+	res["placed"] = _stand_outside()
+	res["ok"] = true
+	last_arrival = res
+	if elapsed_min > 0 and host is LivingValley:
+		(host as LivingValley)._unsaved_s += LeaveQuestion.NOTHING_LOST_S     # what he did inside is not in the last save
+	ValleyOrientation.on_flagon_return(host, elapsed_min)
+	return res
+
+
+## The Chronicle and the sky `elapsed_min` after `entry_minute` of the day he left at (-1: after the Chronicle's own hour).
+func pass_time(entry_minute: int, elapsed_min: int) -> Dictionary:
 	var s: Object = host.get("session") as Object
 	var res := {"ok": false}
 	if s == null or s.get("chronicle") == null:
@@ -393,10 +409,6 @@ func arrive_from_interior(entry_minute: int, elapsed_min: int) -> Dictionary:
 	if lc != null:
 		lc.set(&"_pending_minutes", float(clampi(target - t_now, 0, maxi(lc.step_minutes - 1, 0))))
 	res["minute_of_day"] = posmod(target, 1440)
-	res["placed"] = _stand_outside()
-	res["ok"] = true
-	last_arrival = res
-	ValleyOrientation.on_flagon_return(host, elapsed_min)
 	return res
 
 

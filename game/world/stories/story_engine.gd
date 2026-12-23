@@ -68,8 +68,8 @@ var slots: Dictionary = {}        # slot -> {runs: {line: run}, lead: line id or
 var session: Object = null        # set by register(); never read by the pure model
 
 static var _words: Dictionary = {}
-static var _lines: Dictionary = {}
-static var _line_order: Array[String] = []
+static var _lines: Dictionary = {}       # op_lint: static ok, the main thread's alone (a worker's own `ready` only shares StoryEngine.ready's name)
+static var _line_order: Array[String] = []       # op_lint: static ok, as _lines
 
 
 # ------------------------------------------------------------------ registry (GameSession subsystem)
@@ -127,7 +127,7 @@ static func lines() -> Dictionary:
 		var dir := DataRoot.path(LINES_DIR)
 		var files: Array[String] = []
 		var da := DirAccess.open(dir)
-		if da != null:
+		if is_instance_valid(da):
 			for f: String in da.get_files():
 				if f.ends_with(".json"):
 					files.append(f)

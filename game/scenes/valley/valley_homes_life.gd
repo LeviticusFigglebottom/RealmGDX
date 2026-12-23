@@ -168,7 +168,9 @@ func open_sale(lv: Node, bid: int) -> Dictionary:
 	]
 	var need := h.min_standing_of(bid)
 	if need > 0:
-		facts.append({"k": ValleyHomes.word("fact_standing"), "v": "%d (%d)" % [need, h.standing_of(slot)]})
+		# The town's standing, not the realm's the hall's book keeps: named as such (ValleyRankVerbs.standing_words).
+		facts.append({"k": ValleyHomes.word("fact_standing", {"place": String(lv.get(&"session").call(&"settlement_name"))}),
+			"v": ValleyHomes.word("fact_standing_v", {"need": need, "have": h.standing_of(slot)})})
 	_card_kind = "sale"
 	_card_bid = bid
 	_ensure_card(lv)
@@ -490,9 +492,9 @@ func decor_count(lv: Node, site: String) -> int:
 	return g.get_child_count() if g != null else 0
 
 
-func _piece(parent: Node3D, world: Object, at: Vector3, model: String, yaw: float) -> void:
+func _furnish(parent: Node3D, world: Object, at: Vector3, model: String, yaw: float) -> void:
 	var mi := AiVoxelModels.make(model, true)
-	if mi == null:
+	if not is_instance_valid(mi):
 		return
 	mi.position = StandIns.low_ground(world, at)
 	mi.rotation.y = yaw
@@ -505,10 +507,10 @@ func _build_set(g: Node3D, world: Object, hs: Dictionary, sets: int) -> void:
 	var side: Vector3 = hs["side"]
 	var yaw := atan2(out.x, out.z)
 	# Against the front wall, either side of the door, and clear of the way in.
-	_piece(g, world, door + out * 0.30 + side * 1.75, "bench", yaw)
-	_piece(g, world, door + out * 0.28 - side * 1.25, "planter", yaw)
-	_piece(g, world, door + out * 0.28 - side * 2.55, "planter", yaw)
+	_furnish(g, world, door + out * 0.30 + side * 1.75, "bench", yaw)
+	_furnish(g, world, door + out * 0.28 - side * 1.25, "planter", yaw)
+	_furnish(g, world, door + out * 0.28 - side * 2.55, "planter", yaw)
 	if sets < 2:
 		return
-	_piece(g, world, door + out * 0.55 + side * 2.75, "patrol_lantern_pole", yaw)
-	_piece(g, world, door + out * 0.42 + side * 0.95, "barrel", yaw)
+	_furnish(g, world, door + out * 0.55 + side * 2.75, "patrol_lantern_pole", yaw)
+	_furnish(g, world, door + out * 0.42 + side * 0.95, "barrel", yaw)

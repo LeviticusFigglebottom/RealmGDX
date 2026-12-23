@@ -128,7 +128,7 @@ static func patron_recipes() -> Array:
 ## The recipe of a named reference patron (a fresh copy).
 static func patron_recipe(name: StringName) -> Dictionary:
 	for e: Array in patron_recipes():
-		if e[0] == name:
+		if str(e[0]) == str(name):
 			return (e[1] as Dictionary).duplicate()
 	push_error("NpcLook: no reference patron %s" % name)
 	return {}
@@ -245,6 +245,6 @@ func to_dict() -> Dictionary:
 static func from_dict(d: Dictionary) -> NpcLook:
 	var l := NpcLook.new()
 	for k: String in d:
-		if k != "version" and k in l:
+		if k != "version" and typeof(l.get(k)) != TYPE_NIL:       # a field of this look (every one has a value)
 			l.set(k, d[k])
 	return l

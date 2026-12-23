@@ -8,6 +8,7 @@ extends RefCounted
 ## boss) reached; headroom >= 32 over every reached floor; doors >= 12 x 32 clear across their depth; stairs >= 16
 ## wide, rise <= 4, going >= 5, headroom >= 32, both ends reached. Locked doors, gates, seals and secret walls
 ## (built.blockers) count as open: this checks geometry, the plan lint already checks keys and order.
+## `opts.from` ([stand points]): other places a body has come in by (a stair it took), flooded as well.
 ## `opts.closed` ({blocker id: true}) keeps those blockers shut (SiteDungeonPlay's voxel playthrough); the result then
 ## also lists `reached_points` and `reached_links` (ids), and a point or link behind a shut blocker is no violation.
 ##
@@ -41,6 +42,17 @@ static func lint(built: Dictionary, plan: Dictionary = {}, level := -1, opts: Di
 		violations.append("NO_STAND_AT_ENTRANCE:%s" % ent)
 	else:
 		G.flood(start)
+	# a level come back to by a link (a preset's way round): with every blocker open, also from where the links set down
+	if closed.is_empty() and level >= 0:
+		for rid: Variant in ((plan.levels[level] as Dictionary).get("entries", []) as Array):
+			var er: Dictionary = built.rooms.get(rid, {})
+			var es := G.nearest((er.centre as Vector3i) - origin, 12) if not er.is_empty() else -1
+			if es >= 0 and G.st_r[es] == 0:
+				G.flood(es)
+	for at: Vector3i in opts.get("from", []):             # and from where else the caller says a body has come in
+		var fs := G.nearest(at - origin, 12)
+		if fs >= 0 and G.st_r[fs] == 0:
+			G.flood(fs)
 	var t2 := Time.get_ticks_usec()
 	# rooms
 	var reached_rooms := {}
@@ -97,9 +109,9 @@ static func lint(built: Dictionary, plan: Dictionary = {}, level := -1, opts: Di
 			if mw < MIN_STAIR_W:
 				violations.append("STAIR_VOXEL_WIDTH:%s:%d" % [st.id, mw])
 		if not G.near((st.foot as Vector3i) - origin, 10, 4):
-			violations.append("STAIR_FOOT_UNREACHABLE:%s" % st.id)
+			violations.append("STAIR_FOOT_UNREACHABLE:%s" % str(st.id))
 		if not G.near((st.top as Vector3i) - origin, 10, 4):
-			violations.append("STAIR_TOP_UNREACHABLE:%s" % st.id)
+			violations.append("STAIR_TOP_UNREACHABLE:%s" % str(st.id))
 	# doors: the full clear rectangle across the depth (blockers open)
 	for d: Dictionary in built.get("doors", []):
 		var res := G.door_clear(d, origin)
@@ -380,7 +392,7 @@ class Grid extends RefCounted:
 	func flood(start: int) -> void:
 		var q := PackedInt32Array([start])
 		st_r[start] = 1
-		reached = 1
+		reached += 1
 		var h := 0
 		var dirs := [1, -1, sx, -sx]
 		while h < q.size():

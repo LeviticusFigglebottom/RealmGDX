@@ -69,16 +69,16 @@ func _init(p_session: Object = null) -> void:
 
 
 func chronicle_tick() -> int:
-	if session == null or session.get(&"chronicle") == null:
+	if not is_instance_valid(session) or not is_instance_valid(session.get(&"chronicle")):
 		return 0
 	return int(session.chronicle.call(&"get_tick"))
 
 
 ## Builds the people on first use, at the Chronicle's tick.
 func ensure() -> Object:
-	if store != null:
+	if is_instance_valid(store):
 		return store
-	store_seed = int(session.get(&"world_seed")) if session != null else 1
+	store_seed = int(session.get(&"world_seed")) if is_instance_valid(session) else 1
 	store = People.build(store_seed * 7919 + 0x7A11, chronicle_tick(), _JourneyKnobs.overrides_of(session))   # the journey's knobs (c-config)
 	dialogue = Svc.new(store)
 	dialogue.coin_word = VoiceWords.unit(2)
@@ -241,7 +241,7 @@ func take_town_news(from_tick: int, to_tick: int) -> int:
 ## fire, ruins, war or unrest there pulls every mood in Belorgard down, plenty lifts it a little (TownPressure).
 ## Returns the TownPressure result, or {} with no Chronicle.
 func update_town_pressure() -> Dictionary:
-	if store == null or session == null or session.get(&"chronicle") == null \
+	if not is_instance_valid(store) or not is_instance_valid(session) or not is_instance_valid(session.get(&"chronicle")) \
 			or not (session.chronicle as Object).has_method(&"get_settlements"):
 		return {}
 	if not (session.chronicle as Object).has_method(&"get_settlements"):
