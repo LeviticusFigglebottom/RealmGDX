@@ -240,7 +240,7 @@ static func sawn(m: Mesh, y: float) -> Dictionary:
 	var out := {}
 	var tools := {}
 	for part: String in ["stump", "trunk", "crown"]:
-		tools[part] = {"v": PackedVector3Array(), "n": PackedVector3Array(), "c": PackedColorArray(), "u": PackedVector2Array(), "w": PackedVector2Array()}
+		tools[part] = Soup.new()
 	var arr := m.surface_get_arrays(0)
 	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
@@ -295,17 +295,17 @@ static func sawn(m: Mesh, y: float) -> Dictionary:
 					tri2.append([q, Vector3(0.0, up, 0.0), HEART if q != mid2 else HEART.darkened(0.25), Vector2(0.0, 0.0), Vector2.ZERO])
 				_put(tools["stump" if up > 0.0 else "trunk"], tri2)
 	for part2: String in tools:
-		var d: Dictionary = tools[part2]
-		if (d["v"] as PackedVector3Array).is_empty():
+		var d: Soup = tools[part2]
+		if d.v.is_empty():
 			out[part2] = null
 			continue
 		var a3: Array = []
 		a3.resize(Mesh.ARRAY_MAX)
-		a3[Mesh.ARRAY_VERTEX] = d["v"]
-		a3[Mesh.ARRAY_NORMAL] = d["n"]
-		a3[Mesh.ARRAY_COLOR] = d["c"]
-		a3[Mesh.ARRAY_TEX_UV] = d["u"]
-		a3[Mesh.ARRAY_TEX_UV2] = d["w"]
+		a3[Mesh.ARRAY_VERTEX] = d.v
+		a3[Mesh.ARRAY_NORMAL] = d.n
+		a3[Mesh.ARRAY_COLOR] = d.c
+		a3[Mesh.ARRAY_TEX_UV] = d.u
+		a3[Mesh.ARRAY_TEX_UV2] = d.w
 		var am := ArrayMesh.new()
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a3)
 		am.surface_set_material(0, m.surface_get_material(0))
@@ -313,10 +313,18 @@ static func sawn(m: Mesh, y: float) -> Dictionary:
 	return out
 
 
-static func _put(d: Dictionary, tri: Array) -> void:
+class Soup:
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var c := PackedColorArray()
+	var u := PackedVector2Array()
+	var w := PackedVector2Array()
+
+
+static func _put(d: Soup, tri: Array) -> void:
 	for p: Array in tri:
-		(d["v"] as PackedVector3Array).append(p[0])
-		(d["n"] as PackedVector3Array).append(p[1])
-		(d["c"] as PackedColorArray).append(p[2])
-		(d["u"] as PackedVector2Array).append(p[3])
-		(d["w"] as PackedVector2Array).append(p[4])
+		d.v.append(p[0])
+		d.n.append(p[1])
+		d.c.append(p[2])
+		d.u.append(p[3])
+		d.w.append(p[4])

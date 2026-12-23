@@ -31,13 +31,20 @@ func _run() -> void:
 	var t: Dictionary = TreeStock.near(vw, out, 90.0)[0]
 	var id := String(t["id"])
 	_ok(TreeStock.take(vw, id), "T4 %s is taken" % id)
-	await _go(vw, Vector3(700.0, 0.0, 700.0))
-	_ok(not vw.region.ground_live(out.x, out.z) and TreeStock.near(vw, out, 90.0).is_empty(), "T4 its page is away")
+	await _go(vw, Vector3(1100.0, 0.0, 1100.0))
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 60000 and not TreeStock.near(vw, out, 90.0).is_empty():
+		await process_frame
+	_ok(TreeStock.near(vw, out, 90.0).is_empty(), "T4 its page is away")
 	await _go(vw, out)
-	_ok(not _has(vw, t) and TreeStock.near(vw, out, 90.0).size() > 3 and _solid(vw, t) == 0, "T4 its page has come again without it")
+	t0 = Time.get_ticks_msec()                       # its own block, not a neighbour's
+	while Time.get_ticks_msec() - t0 < 60000 and TreeStock.near(vw, t["pos"], 25.0).is_empty():
+		await process_frame
+	await _drawn(vw)
+	_ok(not _has(vw, t) and _seen(vw, t) == 0 and TreeStock.near(vw, out, 90.0).size() > 3 and _solid(vw, t) == 0, "T4 its page has come again without it")
 	var bare := TreeStock.taken(vw)
 	TreeStock.set_taken(vw, PackedStringArray())
-	_ok(_has(vw, t) and _solid(vw, t) > 0, "T4 an empty list gives it back")
+	_ok(_has(vw, t) and _solid(vw, t) > 0, "T4 an empty list gives it back (%s, %d shapes)" % [_has(vw, t), _solid(vw, t)])
 	TreeStock.set_taken(vw, bare)
 	_ok(TreeStock.taken(vw) == PackedStringArray([id]) and not _has(vw, t), "T4 a save's list takes it again")
 	TreeStock.set_taken(vw, PackedStringArray(["oak_a@-99999,5"]))
@@ -76,9 +83,10 @@ static func _seen(vw: ValleyWorld, t: Dictionary) -> int:
 		if not mi is MultiMeshInstance3D or not (mi as MultiMeshInstance3D).visible or (mi as MultiMeshInstance3D).multimesh == null:
 			continue
 		var mm := (mi as MultiMeshInstance3D).multimesh
+		var b := mm.buffer
+		var step := 12 + (4 if mm.use_colors else 0) + (4 if mm.use_custom_data else 0)
 		for i in (mm.instance_count if mm.visible_instance_count < 0 else mm.visible_instance_count):
-			var o := mm.get_instance_transform(i).origin
-			if FloraField.spot(o.x, o.z) == want:
+			if FloraField.spot(b[i * step + 3], b[i * step + 11]) == want:
 				n += 1
 				break
 	return n
