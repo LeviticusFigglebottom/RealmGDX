@@ -69,6 +69,10 @@ func _weather_for(state: String, hours: int) -> void:
 		await _frames(2)
 	v.session.sync_weather_to_world("", -1, true)
 	await _frames(20)
+	for _i in 300:                          # the last of the rise is a slow one
+		if absf(ValleyWeWater.of(v).level - WeatherActs.river01(v.session)) < 0.0001:
+			break
+		await physics_frame
 
 
 func _depth(p: Vector3) -> float:
@@ -225,11 +229,12 @@ func _story() -> void:
 	mounts.dismount(0, true)
 	await _weather_for("rain", 48)
 	var hi_y := v.world.query_water_y(mid)
+	var hi_quick := rg.river_quick
 	var hi_run := v.world.river_current(mid).length()
 	var mat := rg._water_mat
 	var ways := WeatherActs.river_ways(WeatherActs.river01(s))
-	_gate("WA3", WeatherActs.river_state(s) == &"flood" and absf(hi_y - low_y - float(ways["rise"])) < 0.002 and hi_y - low_y > 0.3 and hi_run > low_run * 1.7
-		and is_equal_approx(float(mat.get_shader_parameter(&"rise")), hi_y - low_y) and float(mat.get_shader_parameter(&"quicker")) > 1.7 and float(mat.get_shader_parameter(&"silt")) > 0.9,
+	_gate("WA3", WeatherActs.river_state(s) == &"flood" and absf(hi_y - low_y - float(ways["rise"])) < 0.002 and hi_y - low_y > 0.3 and absf(hi_run / low_run - hi_quick) < 0.02 and hi_quick > 1.6
+		and is_equal_approx(float(mat.get_shader_parameter(&"rise")), hi_y - low_y) and float(mat.get_shader_parameter(&"quicker")) == hi_quick and float(mat.get_shader_parameter(&"silt")) > 0.9,
 		"two days of rain: higher, faster and brown, in the water that is asked and in the one that is drawn",
 		"%.2f m -> %.2f m, %.2f -> %.2f m/s" % [low_y, hi_y, low_run, hi_run])
 	hb.place(near + (near - far).normalized() * 6.0, atan2(on.x, on.z))
@@ -238,14 +243,14 @@ func _story() -> void:
 	we._told = {}
 	we._state_said = ""
 	var high := await _over(pl, on, OVER_S, true)
-	_gate("WA4", bool(high["out"]) and float(high["down"]) > float(low["down"]) * 1.5 + 2.0 and v.player_actor.vitals.hp > 0.0 and not v.player_actor.is_down(),
-		"in flood it carries him far down, and he comes out alive", "%s, %d of %d hp" % [high, v.player_actor.vitals.hp, v.player_actor.vitals.max_hp])
+	_gate("WA4", bool(high["out"]) and absf(float(high["down"]) / float(low["down"]) - hi_quick) < 0.35 and v.player_actor.vitals.hp > 0.0 and not v.player_actor.is_down(),
+		"in flood it carries him down as much farther as it runs faster, and he comes out alive", "%s, %d of %d hp" % [high, v.player_actor.vitals.hp, v.player_actor.vitals.max_hp])
 	_gate("WA4", we.said == [ValleyRoadTravel.word("river_flood"), ValleyRoadTravel.word("river_carried")], "told of the flood at the bank, and in it what to do", str(we.said))
 	s.swim.current_query = Callable()
 	await _set_down(near, far)
 	var still := await _over(pl, on, OVER_S, true)
 	s.swim.current_query = v.world.river_current
-	_gate("WA4", not (float(still["down"]) > float(low["down"]) * 1.5 + 2.0), "(fault) a flood that does not pull is caught", str(still))
+	_gate("WA4", not (absf(float(still["down"]) / float(low["down"]) - hi_quick) < 0.35), "(fault) a flood that does not pull is caught", str(still))
 	# ---- the horse in the flood
 	await _set_down(hn, ph["far"])
 	hb.place(hn, atan2(hon.x, hon.z))

@@ -10,7 +10,7 @@ const RegionWater := preload("res://world/region/region_water.gd")
 const NODE_NAME := "ValleyWeWater"
 const TICK_S := 0.1
 const EASE_S := 0.02                 # of the whole height in a second
-const LEAP := 0.12                   # farther off than this the clock has leapt (a night slept): no slow rise
+const LEAP := 0.05                   # farther off than this (two hours of rain) the clock has leapt, a night slept: no slow rise
 const BANK_M := 4.0
 const BALK_S := 25.0
 
