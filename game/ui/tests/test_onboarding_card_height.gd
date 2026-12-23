@@ -11,7 +11,7 @@ extends SceneTree
 const LineT := preload("res://quests/orientation/orientation_line.gd")
 const LIMIT := 220.0
 const DRIVES: Array[String] = ["", "resident", "drive.debt", "drive.kin", "drive.vow", "drive.rival", "drive.heirloom"]
-const KEYS := {"interact": "E", "move": "WASD", "block": "right mouse", "attack": "left mouse", "heavy_attack": "hold left mouse", "cast_bolt": "G", "open_journal": "J"}
+const KEYS := {"interact": "E", "move": "WASD", "block": "right mouse", "attack": "left mouse", "heavy_attack": "hold left mouse", "cast_bolt": "G", "swap_weapon": "Q", "open_journal": "J"}
 
 var _failed := 0
 var _checks := 0
