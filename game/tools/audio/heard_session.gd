@@ -5,7 +5,7 @@ extends SceneTree
 ##   REALM_WORLD_SOUND=1 godot --headless --path game --script res://tools/audio/heard_session.gd -- scen=night [out=DIR] [seed=11]
 ##   rec=1: the mixer's own output of the whole run goes to heard_<scen>.wav, with the second each scene begins in
 ##   heard_<scen>_scenes.json (world_recorder.gd of the mix lane; effects on Master run before its mute)
-##   preset=warring_states with scen=siege (an enemy host is needed); REALM_REGION=1 with scen=biomes (the open country)
+##   seed=1 with scen=siege (it begins as "A Land at War"); REALM_REGION=1 with scen=biomes (the open country)
 ##   scen: day night weather forge inn barrow vault ride fight siege biomes cost beds menu housefire
 ##
 ## Headless hides sound that a player hears. What this driver does about each (nothing of it is reported as silence):
@@ -50,7 +50,8 @@ func _run() -> void:
 		await call("_" + scen)
 	else:
 		p = QP.new(self, "heard_" + scen)
-		if not await p.boot(false, String(args["preset"]), int(args["seed"])):
+		var up: bool = await _boot_war() if scen == "siege" else await p.boot(false, String(args["preset"]), int(args["seed"]))
+		if not up:
 			print("HEARD: no journey")
 			quit(1)
 			return
@@ -70,6 +71,34 @@ func _run() -> void:
 		carpet.free()
 	g.free()
 	quit(0)
+
+
+## "A Land at War" through the menu, as test_n_siege_look_e2e begins it: a country grown for five years has hosts on the
+## road, a journey by the wizard has none in its first sixty days.
+func _boot_war() -> bool:
+	const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
+	var tmp := OS.get_user_data_dir().path_join("heard_siege")
+	DirAccess.make_dir_recursive_absolute(tmp)
+	var launcher: RealmLauncher = FD.make_launcher(self, tmp, "heard_siege")
+	await p.frames(3)
+	var menu := launcher.menu_node
+	menu.select_experience("war")
+	menu.set_world_seed(int(args["seed"]))
+	menu.start_watch_world(5)
+	var ch: Object = menu.watch_mode.ch
+	var gen := menu.spawn_picker.generate_backgrounds(ch, int((menu.spawn_picker.inspect_settlements(ch)[0] as Dictionary).id), 0)
+	menu.spawn_picker.select_background(0, String(((gen.get("backgrounds", []) as Array)[0] as Dictionary).id))
+	var made := menu.launch_new_world()
+	await p.frames(4)
+	p.v = launcher.active_world as LivingValley
+	p.j = {"ok": p.v != null, "launcher": launcher, "v": p.v, "tmp": tmp}
+	if p.v == null or not bool(made.get("ok", false)):
+		return false
+	p.v.enable_autosave = false
+	await p.frames(90)
+	p.t0_tick = p.tick()
+	p._prev = p.state()
+	return true
 
 
 func _rec_frame() -> void:
@@ -282,7 +311,7 @@ func _siege() -> void:
 	var sg := ValleySiege.of(v)
 	await _at(_green(), 1.0)
 	var laid: Dictionary = sg.force()
-	for day in 60:                                     # the world lives on until an enemy's host is about
+	for day in 30:                                     # the world lives on until an enemy's host is about
 		if bool(laid.get("ok", false)):
 			break
 		for _h in 24:

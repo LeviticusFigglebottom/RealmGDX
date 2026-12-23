@@ -29,7 +29,7 @@
    "prio": 2,
    "gap_s": 0.12,
    "max": 5,
-   "quiet_db": 2
+   "quiet_db": -2
   },
   "gear": {
    "db": -6,

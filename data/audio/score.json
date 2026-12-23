@@ -37,7 +37,7 @@
  "fight_leaves_after_s": 4.5,
  "least_between_s": 80,
  "road_reach_m": 14,
- "gain_db": {"_default": -7, "fight": -5, "war": -5, "town": -8, "home": -8, "home_night": -10, "road_day": -8, "road_night": -10, "wild": -10, "dungeon": -9, "dread": -8, "vault": -8, "council": -9, "court": -8},
+ "gain_db": {"_default": -7, "fight": -5, "war": -5, "town": -8, "home": -8, "home_night": -12, "road_day": -8, "road_night": -12, "wild": -10, "dungeon": -9, "dread": -8, "vault": -8, "council": -9, "court": -8},
  "cut_s": 0.22,
  "ring_s": 1.6,
  "layer_s": 0.12,
