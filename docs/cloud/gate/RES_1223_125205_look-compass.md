@@ -1,18 +1,25 @@
-# Result 1223_125205_look-compass (part, 16 to come, 13:06 UTC, by GT8)
+# Result 1223_125205_look-compass (part, 9 to come, 13:09 UTC, by GT8)
 - branch: claude/prod-ui-compass@c09edd67; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | compass_goal_mended_copy | 1 | 0 | 1 | 0 |
 | compass_goal_mended_copy2 | 1 | 134 | 0 | 1 |
+| test_colour_not_alone | 0 | 39 | 0 | 0 |
 | test_compass_goal | 1 | 1 | 1 | 0 |
+| test_hud_layout | 1 | 48 | 0 | 0 |
+| test_living_valley_integrated | 0 | 338 | 0 | 1 |
+| test_onboarding_card_height | 1 | 7 | 0 | 0 |
 | test_orientation_card_moves_on | 1 | 118 | 0 | 1 |
 | test_orientation_line | 0 | 39 | 0 | 0 |
 | test_orientation_live | 0 | 351 | 0 | 2 |
 | test_orientation_never_sticks | 0 | 33 | 0 | 0 |
 | test_orientation_save_and_multislot | 0 | 65 | 0 | 1 |
+| test_overhaul_p6b_live_combat | 137 | 155 | 0 | 0 |
 | test_pad_first_hour | 0 | 315 | 0 | 1 |
 | test_qa_first_hour_and_save_fuzz_bot | 0 | 42 | 0 | 0 |
+| test_ten_screens_host | 0 | 52 | 0 | 0 |
+| test_ui_safe_zone | 0 | 98 | 0 | 0 |
 | test_your_place | 0 | 347 | 0 | 1 |
 | test_z_first_hour | 0 | 213 | 0 | 1 |
 
@@ -39,6 +46,10 @@ CHECK FAIL CG16: 30 to 40 cm over a head of 0.00 m and one of 0.00 m; Ser Aldric
 TEST compass_goal FAIL (39 checks, 6 failed)
 ```
 
+**test_colour_not_alone** (rc=0, 39 s)
+```
+```
+
 **test_compass_goal** (rc=1, 1 s)
 ```
 SCRIPT ERROR: Parse Error: There is already a variable named "over" declared in this scope.
@@ -49,6 +60,40 @@ SCRIPT ERROR: Parse Error: There is already a variable named "over" declared in 
           at: GDScript::reload (res://tests/ui/test_compass_goal.gd:406)
 ERROR: Failed to load script "res://tests/ui/test_compass_goal.gd" with error "Parse error".
    at: load (modules/gdscript/gdscript_resource_format.cpp:50)
+```
+
+**test_hud_layout** (rc=1, 48 s)
+```
+FAIL L9 locked target bar shows poise 0.3 inside the compass region  [[P: (600.0, 100.0), S: (400.0, 95.0)], [P: (504.0, 32.0), S: (592.0, 150.0)], 0.3]
+(tail)
+ok   L11 a landmark dead ahead to the north sits on the notch
+ok   L11 looking east reads east (body)
+ok   L11 a landmark dead ahead to the east sits on the notch
+ok   L11 looking south reads south (body)
+ok   L11 a landmark dead ahead to the south sits on the notch
+ok   L11 looking west reads west (body)
+ok   L11 a landmark dead ahead to the west sits on the notch
+test_hud_layout: 124 checks, 1 failed
+```
+
+**test_living_valley_integrated** (rc=0, 338 s)
+```
+LIVING_VALLEY_INTEGRATED ALL_PASS passed=29 failed=0 total=29
+```
+
+**test_onboarding_card_height** (rc=1, 7 s)
+```
+  [FAIL] CH1 :: the arrival beats and the notes, worst 244 -- [["beat 0", 244.0]]
+ONBOARDING CARD HEIGHT: FAIL (5 checks, 1 failed)
+(tail)
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+  [FAIL] CH1 :: the arrival beats and the notes, worst 244 -- [["beat 0", 244.0]]
+  [PASS] CH2 :: 104 cards of the guided road, worst 216 -- []
+  [PASS] CH3 :: each still says what to do -- []
+  [PASS] CH4 :: the journal keeps the full words -- []
+  [PASS] CH5 :: planted: the full words are 328 -- 
+ONBOARDING CARD HEIGHT: FAIL (5 checks, 1 failed)
 ```
 
 **test_orientation_card_moves_on** (rc=1, 118 s)
@@ -78,6 +123,19 @@ CHECK ok   ON4 a step passed over is closed in the journal and pays its gift onc
 ```
 ```
 
+**test_overhaul_p6b_live_combat** (rc=137, 155 s)
+```
+(tail)
+         [3] interact_candidates (res://scenes/valley/living_valley.gd:3267)
+         [4] interact_target (res://scenes/valley/living_valley.gd:3330)
+         [5] key_use (res://scenes/valley/living_valley.gd:3355)
+         [6] interact_prompt (res://scenes/valley/living_valley.gd:3344)
+         [7] _resolve_parent_proximity_prompt (res://scenes/valley/valley_hud.gd:1207)
+         [8] _sync_prompt (res://scenes/valley/valley_hud.gd:1166)
+         [9] _process (res://scenes/valley/valley_hud.gd:1052)
+/home/user/gt8/g.sh: line 8: 16602 Killed                  timeout -k 10 $to /home/user/.cache/realmgdx-cloud/godot/godot --headless $EXTRA --path game --script res://$p "$@"
+```
+
 **test_pad_first_hour** (rc=0, 315 s)
 ```
 === test_pad_first_hour: 48 passed, 0 failed ===
@@ -89,6 +147,16 @@ ok   [FUZZ_1_MARKET] SaveGame.validate_file passed Format-3 CRC/TLV/END_ verific
 ok   [FUZZ_2_QUEST] SaveGame.validate_file passed Format-3 CRC/TLV/END_ verification
 ok   [FUZZ_3_DEED] SaveGame.validate_file passed Format-3 CRC/TLV/END_ verification
 ok   [FUZZ_4_FINAL] SaveGame.validate_file passed Format-3 CRC/TLV/END_ verification
+```
+
+**test_ten_screens_host** (rc=0, 52 s)
+```
+TEN SCREENS & HUD SUITE: PASS (19/19 passed, failed=0, 17216 ms)
+```
+
+**test_ui_safe_zone** (rc=0, 98 s)
+```
+SUMMARY 382/382
 ```
 
 **test_your_place** (rc=0, 347 s)
