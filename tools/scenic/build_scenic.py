@@ -54,6 +54,8 @@ def build():
                 a = [x.strip() for x in l.split(" | ")]
                 if len(a) != 5:
                     raise SystemExit("%s: an act needs five parts: %r" % (p["id"], l))
+                if a[0] in ("look", "leave") or any(m["id"] == a[0] for m in more):
+                    raise SystemExit("%s: an act cannot be called %s, the card has one" % (p["id"], a[0]))
                 e = effect(a[3], p["id"])
                 row = {"id": a[0], "text": a[1], "hint": a[2], "effect": e, "result": a[4] + (" {boon_note}" if "boon" in e and e["boon"] != "ill_omen" else "")}
                 if "item" in e: row["refused_state"] = WAIT

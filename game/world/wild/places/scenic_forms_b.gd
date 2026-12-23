@@ -766,7 +766,7 @@ func _croft(s: float, kept: bool) -> void:
 				var x := 0.25 + 0.44 * float(k) + 0.2 * float(posmod(row, 2))
 				if side > 0.0 and x > 1.75 and x < 2.75 and row < 7:
 					continue                              # the door
-				if not kept and not (side > 0.0 and x > 1.2 and x < 3.3) and y > 1.55 - 0.5 * absf(sin(float(k) * 1.3 + side)):
+				if not kept and not (side > 0.0 and x > 0.8 and x < 3.7) and y > 1.55 - 0.5 * absf(sin(float(k) * 1.3 + side)):
 					continue
 				_block(on(s * x, side * D, y), Vector3(0.46, 0.25, 0.44), rr(-0.06, 0.06), "slab", 0.15 if kept else 0.6)
 		for k in 7:

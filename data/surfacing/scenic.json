@@ -2028,7 +2028,7 @@
    },
    "more": [
     {
-     "id": "leave",
+     "id": "press",
      "text": "Leave your own",
      "hint": "There is paint in the bowl, if you spit.",
      "effect": {

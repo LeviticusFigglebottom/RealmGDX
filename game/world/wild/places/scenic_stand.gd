@@ -8,6 +8,8 @@ const Forms := preload("res://world/wild/places/scenic_forms.gd")
 const BUILD_M := 260.0
 const DROP_M := 330.0
 const LIGHT_M := 60.0
+const GAP_R := 2.3                       # half the gap the woods leave from the road to a form, metres
+const GAP_LONGEST_M := 230.0
 
 var world: Object = null                 # ground_y_at(x, z)
 var visuals := true
@@ -30,7 +32,7 @@ func setup(p_world: Object, list: Array, key: int, p_visuals: bool) -> void:
 	for r: Dictionary in list:
 		var f := String(r["poi"]).trim_prefix(WildPlaces.SCENIC)
 		if String(r["poi"]).begins_with(WildPlaces.SCENIC) and Forms.has_form(f):
-			rows.append({"id": String(r["id"]), "form": f, "at": r["pos"], "yaw": float(r.get("yaw", 0.0)), "key": (hash(f) ^ key) & 0xFFFFF})
+			rows.append({"id": String(r["id"]), "form": f, "at": r["pos"], "yaw": float(r.get("yaw", 0.0)), "key": (hash(f) ^ key) & 0xFFFFF, "road": r.get("road", Vector2.INF)})
 
 
 ## How much level ground a scenic place asks for, metres round it (a place without a form: a little).
@@ -57,6 +59,14 @@ func ground_held() -> Array:
 		var mid := middle(r["at"], yaw, String(r["form"]))
 		circles.append(Vector3(mid.x, mid.z, float(f["radius"]) + 1.0))
 		circles.append(Vector3((r["at"] as Vector3).x, (r["at"] as Vector3).z, 2.5))
+		# The gap from the road: whoever goes by looks up it and sees something at its end; a horse goes through.
+		var road: Vector2 = r["road"]
+		var here := Vector2((r["at"] as Vector3).x, (r["at"] as Vector3).z)
+		if road.is_finite() and road.distance_to(here) < GAP_LONGEST_M:
+			var n := int(road.distance_to(here) / 3.0)
+			for k in n:
+				var c0 := here.lerp(road, float(k + 1) / float(n + 1))
+				circles.append(Vector3(c0.x, c0.y, GAP_R))
 		if f.has("bare"):
 			var b: Rect2 = f["bare"]
 			var c := mid + Vector3(b.get_center().x, 0.0, b.get_center().y).rotated(Vector3.UP, yaw)

@@ -272,16 +272,22 @@ static func unevenness(t: CountryTerrain, q: Vector2, rad: float) -> float:
 
 ## The way from `p` to the nearest road, as a yaw: a scenic place turns its open side to whoever comes from there.
 static func road_yaw(roads: Array, p: Vector2) -> float:
+	var to := road_point(roads, p) - p
+	return atan2(to.x, to.y)
+
+
+## The point of a road nearest to `p` (a step south of it where there are none).
+static func road_point(roads: Array, p: Vector2) -> Vector2:
 	var best := INF
-	var to := Vector2(0.0, 1.0)
+	var to := p + Vector2(0.0, 1.0)
 	for rd: Dictionary in roads:
 		var pts: PackedVector2Array = rd["points"]
 		for i in range(1, pts.size()):
 			var q := Geometry2D.get_closest_point_to_segment(p, pts[i - 1], pts[i])
 			if q.distance_to(p) < best:
 				best = q.distance_to(p)
-				to = q - p
-	return atan2(to.x, to.y)
+				to = q
+	return to
 
 
 ## The metres to the next place on a road: one of road_gaps_m by weight.
@@ -409,14 +415,19 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array, de
 	for bm_v: Variant in names:
 		var bm := String(bm_v)
 		var at: Array = lands[bm_v]
-		# A detour, not a secret: the spots about detour_m off a road first, each shifted a little by the seed.
-		var want := float(_r("scenic_detour_m", 140.0))
-		var ranked: Array = []
-		for i in at.size():
-			var far := WildCountryNests.road_dist(roads_v, at[i] as Vector2)
-			ranked.append([absf(far - want) + 120.0 * RealmRng.draw_f01(world_seed, RealmRng.hash_string(bm) & 0x7FFFFFFF, STREAM_PLACE, i, 3), i])
-		ranked.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]) or (float(x[0]) == float(y[0]) and int(x[1]) < int(y[1])))
+		var fars: Array[float] = []
+		for q: Vector2 in at:
+			fars.append(WildCountryNests.road_dist(roads_v, q))
 		for poi: String in scenic_of(bm):
+			# A detour, not a secret: the spots about detour_m off a road first (one with a form: as far off as it is made out from the
+			# road, through the gap the woods leave), each shifted a little by the seed.
+			var want := float(_r("scenic_detour_m", 140.0))
+			if ScenicStand.seen_m(poi) > 0.0:
+				want = clampf(ScenicStand.seen_m(poi) * 0.75, 45.0, want)
+			var ranked: Array = []
+			for i in at.size():
+				ranked.append([absf(fars[i] - want) + 120.0 * RealmRng.draw_f01(world_seed, RealmRng.hash_string(bm) & 0x7FFFFFFF, STREAM_PLACE, i, 3), i])
+			ranked.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]) or (float(x[0]) == float(y[0]) and int(x[1]) < int(y[1])))
 			if out.any(func(o: Dictionary) -> bool: return String(o["poi"]) == poi):
 				continue
 			for k in at.size():
@@ -426,7 +437,7 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array, de
 					continue
 				if nests.any(func(n: Dictionary) -> bool: return Vector2((n["pos"] as Vector3).x - q.x, (n["pos"] as Vector3).z - q.z).length() < den_clear_m):
 					continue
-				var row := _row(poi, q, "scenic", {"yaw": road_yaw(roads_v, Vector2(q.x, q.z))})
+				var row := _row(poi, q, "scenic", {"yaw": road_yaw(roads_v, Vector2(q.x, q.z)), "road": road_point(roads_v, Vector2(q.x, q.z))})
 				out.append(row)
 				added.append(row)
 				break

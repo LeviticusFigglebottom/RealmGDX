@@ -508,6 +508,8 @@ $godotSuites = @(
     @{ Name = "test_wild_scenic_forms"; Script = "res://tests/wild/test_wild_scenic_forms.gd" },
     # The same as a player meets one: REALM_REGION=1 set by the test, by keys to the nearest, its card, a load (about 10 min).
     @{ Name = "test_wild_scenic_reach"; Script = "res://tests/wild/test_wild_scenic_reach.gd" },
+    # Cloud Y: each scenic place with a form, come to on foot, in the saddle, by night, from the road, and after a load (REALM_REGION=1; long).
+    @{ Name = "test_wild_scenic_stand"; Script = "res://tests/wild/test_wild_scenic_stand.gd" },
     # Cloud Y, days two to four: the threads that call him onward, their data and rules (headless, seconds).
     @{ Name = "test_onward_data"; Script = "res://tests/wild/test_onward_data.gd" },
     # The same as a player meets them: New Journey by clicks, keys and card buttons, a load in the middle (minutes).

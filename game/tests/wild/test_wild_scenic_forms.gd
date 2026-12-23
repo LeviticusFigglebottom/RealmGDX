@@ -241,7 +241,7 @@ func _stand_checks() -> void:
 	var w := Slope.new()
 	w.k = 0.05
 	var at := Vector3(100, 0, 50)
-	var list: Array = [{"id": "wc:sc:down_moon:1", "poi": "sc:down_moon", "pos": at, "yaw": 0.7}, {"id": "wc:sc:nobody:1", "poi": "sc:salt_widow", "pos": at, "yaw": 0.0}]
+	var list: Array = [{"id": "wc:sc:down_moon:1", "poi": "sc:down_moon", "pos": at, "yaw": 0.7, "road": Vector2(at.x + 60.0, at.z)}, {"id": "wc:sc:nobody:1", "poi": "sc:salt_widow", "pos": at, "yaw": 0.0}]
 	st.setup(w, list, 11, false)
 	var bad: Array[String] = []
 	if st.rows.size() != 1:
@@ -283,8 +283,12 @@ func _stand_checks() -> void:
 	var free := woods._is_held(Vector2(at.x, at.z), 1.0)
 	var held := st.ground_held()
 	woods.hold(held[0], held[1])
-	if free or not woods._is_held(Vector2(at.x, at.z), 1.0) or woods._is_held(Vector2(at.x + 60.0, at.z), 1.0):
+	if free or not woods._is_held(Vector2(at.x, at.z), 1.0) or woods._is_held(Vector2(at.x + 60.0, at.z + 12.0), 1.0):
 		bad.append("its ground is not held")
+	for k in 58:
+		if not woods._is_held(Vector2(at.x + float(k), at.z), 0.0):
+			bad.append("the gap from the road is shut at %d m" % k)
+			break
 	holder.queue_free()
 	await process_frame
 	_gate("SF6", bad.is_empty(), "up when he comes, walls and all, gone when he leaves; the woods keep off", str(bad))
