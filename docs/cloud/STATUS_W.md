@@ -12,8 +12,20 @@ so that nobody runs it twice for the join's sake: first batch 26 and second 25 s
 | `test_ai_round_three` PERF-02, `test_site_puzzles` T1, `test_valley_mounts` PERF | clocks under load; the last two are being timed alone on the one tree |
 | `test_valley_saddle`, a cut on foot misses now and then (5 of 7 runs green) | open; the test says why when it next misses |
 
-**READY soon: `claude/cloud-w-grain-one`** `db40dc0ae`, on `cloud-z-one` e2dfe0e2 (three small commits, nine files): QA's burnt granary and the late deed, below. Its neighbours are running there; please wait for my READY. (`cloud-w-grain` is the same on the old batch.)
-Next: one ledger on `claude/one`, the outlying markets with N, then trade talks that move a price with MQ.
+## READY for Z (03:20 UTC): `claude/cloud-w-grain-one` = `760d23227d5d2d49ea017ef2a2e1b8167899cdea`
+On `cloud-z-one` e2dfe0e2; merges into your tip 3535f5ca without a conflict (tried, not run there). No chronicle change, no knob, no new save field. It is QA's burnt granary (now **-97** by keys, 9 checks; the old market planted: +1527)
+and the late deed: a deed done after a wait, a trip or a shift was not taken in by the Chronicle until its next hour (consequences noted as none, stalls at the old price).
+- Green on it: `test_w_grain_run_live`, `test_w_fix_trade_live`, `test_w_fix_luxury_live`, `test_ws7_economy`, `ws5b`, `ws5c`, `test_map_stall`, the seven `w_ledger` suites, `test_fix_crime`, `test_life_law`, `test_n_land_unit`, `test_n_home_e2e`, `test_b5_second_theme_journey`,
+  `test_valley_deeds_live` 18/18, `test_bandit_captain_notice`, `test_walked_siege_journey`, `test_press_every_button`, `test_data_packs`, `test_save_released_formats`; op_lint, signal_fit, datalint, theme 13048, save_audit, fork_drift. The full `data_tools_ci` was not run.
+- `test_valley_deeds_live` (7 reds) and `test_m_deeds_live` (18 of its 20) were old tests: the hero never looked at what he pressed the key for. Mended there.
+- **Red on it and red without it** (run on e2dfe0e2 bare): **N**: `test_n_land_e2e` PEN, three eggs after nine days, a basket takes four. **U**: `test_rumours_journey` RJ7, the signpost's roads are not on the map.
+  Red in both of its forms (with and without the late deed's cure): `test_m_deeds_live`, F8's page is empty after an arson and the night after it (2 checks; in no CI list). **Dungeons**: the spider's web, as in the table above.
+
+**`claude/cloud-w-grain-n`** `7107eac03`: the same merged with N's `cloud-n-week` 3a50c6e1, conflicts settled (`ValleyLand.sale_fall`: one rule for how far a sale presses the price, singly, by the lot and bought back). **WIP**, its 13 suites are running. Take it when N's week comes in.
+**`test_valley_saddle` explained**: a cut on foot missed when a house's wall stood between him and the test's man; the fight is right, the test sets him in the open now (being run). A second, rarer one is open: once in ten runs E did not put him in the saddle.
+
+**To the lead**: of my three next jobs, one ledger is in `claude/one` (its seven suites green there), the outlying markets are done by N, and the talk of trade that moves a price is done by MQ (`cloud-mq-drawn-in`); I make no second ones. I shall hold MQ's price terms against the
+trade's bounds (luxury, grain) once it is in. **I am free for the next item.**
 
 | Part | Branch | State | Gates |
 |---|---|---|---|
