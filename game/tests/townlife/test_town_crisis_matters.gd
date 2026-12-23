@@ -18,10 +18,14 @@ extends "res://tests/townlife/test_town_three_days.gd"
 ##   CM5  day 2, both towns: the second person's choice costs what it says
 ##   CM6  day 3, both towns: the third tells how it came out in the data's words; what the mark says is on the town
 ##   CM7  each is told of when asked about the town; the matter rests
-##   CM8  the crisis ends half way (the quick save of day 1 again, the Chronicle on until the row is rebuilt): the second
-##        person says it is over, asks nothing, takes nothing, and the matter ends there
+##   CM8  (test_town_crisis_over.gd, a journey of its own: with the country on every quick load keeps some 400 MB, see
+##        probe_quickload_memory.gd) the crisis ends half way: a side is taken, the Chronicle runs on until the row is
+##        rebuilt; the second person says it is over, asks nothing, takes nothing, and the matter ends there
 ##
 ## Run: godot --headless --path game --script res://tests/townlife/test_town_crisis_matters.gd   (full profile, 15-30 min)
+
+
+var halfway := false      # test_town_crisis_over: only the crisis that ends half way
 
 
 func _entry_of(sid: String) -> Dictionary:
@@ -35,6 +39,10 @@ func _entry_of(sid: String) -> Dictionary:
 func _to_morning(inn: Dictionary) -> bool:
 	var t0 := TownLife.now_min(v)
 	for _i in 4:
+		var n := 0
+		while tl.no_bed(v) != "" and n < 400:   # beds are let from dusk: until then the player waits about, no keys
+			await D.frames(120)
+			n += 1
 		await _wait_open(inn)
 		await _sleep(inn)
 		if TownLife.now_min(v) > t0 + 60.0 and TownLife.hour_of(v) >= 5.5 and TownLife.hour_of(v) < 12.0:
@@ -197,6 +205,10 @@ func _run() -> void:
 	var t1 := await _tell(qs, qw)
 	_gate("CM3a", bool(t1["ok"]) and not String(t1["told"]).contains("{") and String(t1["went"]).contains(String(qw["stepper"]["name"])),
 		"day %d: %s tells of the fire's matter and a side is taken; its next beat is refused today" % [TownLife.today(v), qw["teller"]["name"]], String(t1["told"]).left(150))
+	if halfway:
+		await _crisis_over(quiet, qw, q1)
+		await _end_run()
+		return
 	var saved := RealmRng.canonical_json(tm.record(tl, v, qs))
 	await D.press(&"quick_save")
 	await D.frames(6)
@@ -234,16 +246,17 @@ func _run() -> void:
 	var said2 := await _said_of(hw["ender"])
 	_gate("CM7", said1.has(f1["about"]) and said2.has(f2["about"]) and String(tm.state(tl, v, qs)["stage"]) == "" and String(tm.state(tl, v, hs)["stage"]) == "",
 		"both towns speak of it when asked, and rest", "%s | %s" % [f1["about"], f2["about"]])
-	# ---- the crisis ends half way
-	await _reload()
-	quiet = _entry_of(qs)
-	var back := String(tm.record(tl, v, qs).get("stage", "")) == "taken"
+	await _end_run()
+
+
+## CM8: the Chronicle runs on, day by day, until it has built the row up again; then the second person is asked.
+func _crisis_over(quiet: Dictionary, qw: Dictionary, q1: String) -> void:
+	var qs := String((quiet["town"] as Dictionary)["sid"])
 	var days := 0
 	while days < TownMatter.setting("wait_days", 7) and tl.crises_at(v, qs).has("fire"):
 		v.session.chronicle.call(&"advance_days", 1)
 		days += 1
 	var ended := not tl.crises_at(v, qs).has("fire")
-	await _walk_to(quiet)
 	await _wait_open(qw["stepper"])
 	var text := ""
 	var m0 := TownLife.money_of(v.session, v.local_slot)
@@ -253,10 +266,9 @@ func _run() -> void:
 		rows = Array(D.card_ids()).filter(func(id: String) -> bool: return id.begins_with("matter:")).size()
 	await _leave()
 	var od: Dictionary = TownMatter.matter(q1).get("over", {}) as Dictionary
-	_gate("CM8", back and ended and text.ends_with(String(od.get("text", "?")).get_slice("}", String(od.get("text", "?")).get_slice_count("}") - 1)) and not text.contains("{") and rows == 0
+	_gate("CM8", ended and text.ends_with(String(od.get("text", "?")).get_slice("}", String(od.get("text", "?")).get_slice_count("}") - 1)) and not text.contains("{") and rows == 0
 			and TownLife.money_of(v.session, v.local_slot) == m0 and String(tm.record(tl, v, qs)["stage"]) == "" and String(tm.record(tl, v, qs)["last"]) == q1,
-		"from day 1 again, %d days on, the row is built up: %s says so, asks nothing, and the matter ends there" % [days, qw["stepper"]["name"]], "fire over: %s; %s" % [str(ended), text.left(200)])
-	await _end_run()
+		"%d days on the row is built up: %s says so, asks nothing, and the matter ends there" % [days, qw["stepper"]["name"]], "fire over: %s; %s" % [str(ended), text.left(200)])
 
 
 func _reload() -> void:
