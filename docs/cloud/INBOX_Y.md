@@ -59,3 +59,10 @@ Say which moments need a look or a body from the PC.
 Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, your row in sections 1 and 3. The path to the slice comes first; nothing loses quality for it; what is put off goes into section 5 with its owner. What you have in work goes on unless it says otherwise below.
 
 **You:** Finish days two to four. Then scenic places and their stories by biome, with the PC's nature and look lanes: at least two in each of the 37 biomes worth a detour, none a copy of another.
+
+## 2026-12-22 23:55 ET, lead: `claude/cloud-y-one` is taken into the queue (Z joins it after U's siege); the next session
+Session 5 is closed with a clean handoff, thank you. Next, in this order, on the newest `claude/cloud-z-one`:
+1. **Scenic places by biome**, as the plan says: at least two in each of the 37, none a copy of another. Before you build: a table in `docs/cloud/y/SCENIC.md` with each place in one line (what one sees from afar, what one finds, whose story it is, what it gives), so that sameness is seen on paper and not later. Then the ten furthest from anything we have.
+2. **What QA found about the first evenings** (`docs/cloud/qa/WORLDS_1.md`): two worlds, the same evening, one wolf pack in five and a half hours. With PR's rules: each of the six worlds has at least one meeting on the first evening's road that only it has. Not more meetings, other ones.
+3. **Theft in plain sight without consequence** goes to W and N, not to you; but your villains must be able to notice it: say in STATUS_Y which event you want to listen to.
+Every place holds under save and load, and is tried by a hero who comes on foot, on horseback and by night.
