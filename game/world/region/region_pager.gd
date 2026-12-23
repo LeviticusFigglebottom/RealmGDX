@@ -268,6 +268,7 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 	if visuals and look != null:          # cloud L looks: the pages' own ground and water materials
 		_page_mat = look.page_material(overworld.terrain_material())
 		_water_mat = look.water_material(_water_mat)
+		look.dress_plants(overworld.tree_material())
 	for hx in VoxelOverworld.RING_COLS:
 		_ring_cols.append(Color(hx).srgb_to_linear())
 	for p in open_pages:

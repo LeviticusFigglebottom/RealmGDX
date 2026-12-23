@@ -13,6 +13,7 @@ const BloomMap := preload("res://world/nature/bloom_map.gd")
 ##   N8 autumn comes by the calendar, to each kind at its own time;
 ##   N9 every collider of Belorgard's plants belongs to a drawn one, leaves stop nobody, no bole stands in a road.
 ##   N10 leaves give way on the line from the lens to a player and before the lens, nowhere else; the shader has the same numbers.
+##   N11 each land its own: enchanted patches are rare, a land without meadows grows no meadow flowers, glowing caps keep to theirs.
 ## godot --headless --path game --script res://world/nature/tests/test_nature.gd
 
 const Plants := preload("res://world/nature/plant_meshes.gd")
@@ -45,6 +46,7 @@ func _run() -> void:
 	_riders_way()
 	_limbs()
 	_clear_view()
+	_own_lands()
 	var vw := ValleyWorld.new()
 	root.add_child(vw)
 	vw.build_valley(null, 0, {"region": true, "build_visuals": false, "build_dungeon": false, "build_nav": false})
@@ -106,6 +108,52 @@ func _clear_view() -> void:
 	var code := (load("res://shaders/nature_tree.gdshader") as Shader).code
 	_ok(code.contains("clear_line = vec2(%s, %s)" % [snappedf(Fine.CLEAR_LINE.x, 0.01), snappedf(Fine.CLEAR_LINE.y, 0.01)]) and code.contains("clear_lens = vec2(%s, %s)" % [snappedf(Fine.CLEAR_LENS.x, 0.01), snappedf(Fine.CLEAR_LENS.y, 0.01)])
 		and code.contains("if (!IN_SHADOW_PASS && (cleared > 0.0 ||"), "N10 the shader has the same numbers and leaves the shade whole")
+
+
+## Enchanted ground a square kilometre, over ten worlds, by `mood`; and what the lists let grow where.
+func _own_lands() -> void:
+	var share := func(mood: Callable) -> float:
+		var n := 0
+		for w in 10:
+			var nd := NatureDesign.new(w + 1)
+			for j in 100:
+				for i in 100:
+					n += 1 if float(mood.call(nd, -1000.0 + i * 20.0, -1000.0 + j * 20.0)) > 0.5 else 0
+		return float(n) / 100000.0
+	var now: float = share.call(func(nd: NatureDesign, x: float, z: float) -> float: return nd.mood(x, z).x)
+	var before: float = share.call(func(nd: NatureDesign, x: float, z: float) -> float:
+		return smoothstep(0.735, 0.80, nd._vn(x * 0.0082 + 71.0, z * 0.0082 - 27.0, 8901) * 0.86 + nd._vn(x * 0.05, z * 0.05, 8903) * 0.14))
+	_ok(now > 0.001 and now < 0.02, "N11 enchanted patches lie on %.2f %% of a country (one in a great while, and there are some)" % (now * 100.0))
+	_ok(before > 0.03, "N11 ... as they lay before, on %.2f %%, the check is red" % (before * 100.0))
+	var data: Dictionary = ThemeData.load_json(GroundCarpet.REL)
+	var def: Dictionary = data["default"]
+	var meadow := ["poppy", "cornflower", "buttercup", "cowslip", "foxglove"]
+	var strangers := func(with_else: bool) -> Array:
+		var out: Array = []
+		for id: String in data["biomes"]:
+			var own: Dictionary = (data["biomes"][id] as Dictionary).duplicate()
+			if not own.has("else"):
+				continue
+			if not with_else:
+				own.erase("else")
+			var hb := GroundCarpet._prepare(def, own)
+			for hab: String in ["lush", "dry", "verge"]:
+				if own.has(hab):
+					continue
+				for e: Array in hb[hab]:
+					if meadow.has(e[0]) and not (own.get("open", {}) as Dictionary).has(e[0]):
+						out.append("%s %s %s" % [id, hab, e[0]])
+		return out
+	_ok((strangers.call(true) as Array).is_empty(), "N11 no meadow flower in the wet, dry and trodden ground of a land that has no meadow: %s" % [strangers.call(true)])
+	_ok((strangers.call(false) as Array).size() > 10, "N11 ... without `else` the check finds %d" % (strangers.call(false) as Array).size())
+	var glows: Array = []
+	for id2: String in data["biomes"]:
+		for hab2: String in data["biomes"][id2]:
+			var row: Variant = data["biomes"][id2][hab2]
+			if row is Dictionary and (row as Dictionary).has("caps_glow") and not glows.has(id2):
+				glows.append(id2)
+	glows.sort()
+	_ok(glows == ["deepwood", "fungal_forest", "witchwood"], "N11 glowing caps grow in %s only" % [glows])
 
 
 func _riders_way() -> void:

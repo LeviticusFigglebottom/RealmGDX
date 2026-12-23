@@ -655,9 +655,21 @@ func _spire() -> void:
 						var f := root_p.lerp(tip, 0.36 + 0.30 * float(m))
 						var sl := l * (0.46 - 0.12 * float(m))
 						leaf(f, u * 0.75 + side * s * 0.85 + Vector3(0, -0.10 * droop, 0), sl, sl * 0.46, nm, c0, c1, 0.45, open, false, -0.10)
+	# Young needles sheathe the upper bole, so no bare pole stands out of the crown.
+	var skin_from := h * 0.62
+	var tip_at := pts[pts.size() - 1] + Vector3(0, 0.12, 0)
+	for k in 5:
+		var b1 := TAU * float(k) / 5.0
+		var b2 := b1 + TAU / 5.0
+		var low := along(pts, 0.62)
+		var rs := girth * 0.62 + 0.05
+		var u1 := Vector3(cos(b1), 0, sin(b1))
+		var u2 := Vector3(cos(b2), 0, sin(b2))
+		low.y = skin_from
+		tri(low + u1 * rs, tip_at, low + u2 * rs, (u1 + u2 + Vector3(0, 0.4, 0)).normalized(), col("needle", 0.3, 0.62), col("needle", 0.6, 1.05), col("needle", 0.3, 0.62), Vector3(0.0, 0.05, 0.0), LEAF, Vector2.ZERO, true)
 	for k in 4:
 		var a3 := TAU * float(k) / 4.0
-		leaf(pts[pts.size() - 1] - Vector3(0, 0.42, 0), Vector3(cos(a3) * 0.13, 1, sin(a3) * 0.13), 0.78, 0.15, Vector3(cos(a3), 0.3, sin(a3)).normalized(),
+		leaf(pts[pts.size() - 1] - Vector3(0, 0.42, 0), Vector3(cos(a3) * 0.13, 1, sin(a3) * 0.13), 0.66, 0.11, Vector3(cos(a3), 0.3, sin(a3)).normalized(),
 			col("needle", 0.5, 0.8), col("snow" if snow > 0.0 else "needle", 0.5, 1.1), 0.4)
 
 

@@ -13,10 +13,12 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 
 #include "res://shaders/include/clouds.gdshaderinc"
 #include "res://shaders/include/corner_shade.gdshaderinc"
+#include "res://shaders/include/region_look.gdshaderinc"
 
 global uniform float sky_night;
 
 uniform float albedo_gain = 0.5;
+uniform bool snowy = false;                  // a land with snow is laid (RegionPager)
 uniform vec2 year = vec2(0.0, 0.0);          // x: how far autumn has come (0 before it, 1 its end, 1.6 in winter), y: how fresh the spring is
 uniform vec4 pushers[16];                    // bodies that part the undergrowth (GroundCarpet)
 uniform int pusher_count = 0;
@@ -56,6 +58,22 @@ float leaf_cleared(vec3 p, vec3 lens) {
 
 float hash_at(vec2 q) {
 	return fract(sin(dot(floor(q * 4.0 + 0.5), vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+// The snow that lies at a plant's foot, as the ground there draws it (RegionBiomeLook.snow_at for meadow), and its colour.
+vec4 snow_here(vec3 o) {
+	vec4 tx = lk_texel(ivec2(floor((o.xz - look_rect.xy) / look_rect.z)));
+	float sn = lk_n(o.xz / 7.0);
+	vec4 out_c = vec4(1.0, 1.0, 1.0, 0.0);
+	for (int i = 0; i < 2; i++) {
+		int slot = int((i == 0 ? tx.r : tx.g) * 255.0 + 0.5);
+		if (lk_pal(slot, 0).a > 1.5 && lk_pal(slot, 147).w > 0.5) {
+			vec4 pa = lk_pal(slot, 146);
+			out_c.a += (i == 0 ? 1.0 - tx.b : tx.b) * (1.0 - tx.a) * smoothstep(pa.x - pa.y, pa.x + pa.y, o.y + (sn - 0.5) * pa.y);
+			out_c.rgb = lk_pal(slot, 145).rgb;
+		}
+	}
+	return out_c;
 }
 
 void vertex() {
@@ -134,6 +152,15 @@ void vertex() {
 		}
 	} else if (kind > 2.5) {
 		cc *= 0.86 + 0.28 * h1;
+	}
+	if (snowy && region_look) {
+		// Snow lies on what looks up: whole boughs where the ground is white, a leaf here and there where it is patchy.
+		vec4 sn = snow_here(org);
+		if (sn.a > 0.01) {
+			float up_k = smoothstep(0.05, 0.55, normalize(mat3(MODEL_MATRIX) * NORMAL).y);
+			float held = leafy > 0.5 ? smoothstep(hold - 0.15, hold + 0.05, sn.a * 1.1) : sn.a * 0.8;
+			cc = mix(cc, sn.rgb * 0.96, up_k * held);
+		}
 	}
 	COLOR.rgb = cc;
 	corner = cc;

@@ -86,6 +86,13 @@ func _init(p_design: RegionDesign, p_data: Dictionary, p_seed := 0) -> void:
 		for pt: String in (NaturePlaces.TREES if is_instance_valid(design) else []):
 			if (data.get("variants", {}) as Dictionary).has(pt):
 				seen[pt] = true
+		var spoil: Dictionary = data.get("spoils", {})
+		for id3: String in spoil:
+			var at := Array(ids).find(id3)
+			if at >= 0 and is_instance_valid(design):
+				_spoils.append([at, spoil[id3]])
+				for d3: String in spoil[id3]:
+					seen[d3] = true
 		for id2: Variant in ids:
 			if (moods.get("fey_in", []) as Array).has(String(id2)):
 				seen[String(((data["biomes"] as Dictionary).get(String(id2), {}) as Dictionary).get("fey_tree", "blossom"))] = true
@@ -146,6 +153,8 @@ const FAR_SLOPE_M := Vector2(110.0, 170.0)      # from the green (the origin): t
 const STEP_M := 0.25
 const RIM_FW := 0.55                  # woods thinner than this are an edge (data `rim`)
 var _climbs := {}
+const SPOIL_M := 45.0
+var _spoils: Array = []               # [biome index, its dead trees] of the laid biomes that sicken their neighbours' woods (data `spoils`)
 const APART_M := 2.2                  # no two stems stand nearer
 const CLOSE: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1)]
 const CROSS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
@@ -207,7 +216,21 @@ func choose(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: f
 	var bi := biome_at(x, z)
 	if bi < 0 or bi >= entries.size() or entries[bi] == null:
 		return []
-	return _choose_of(entries[bi], bi, String(design.biome_ids[bi]), x, z, gi, gj, s, b, road, clump, copse)
+	var got := _choose_of(entries[bi], bi, String(design.biome_ids[bi]), x, z, gi, gj, s, b, road, clump, copse)
+	if got.size() > 1 and bool(got[1]):
+		for sick: Array in _spoils:
+			if int(sick[0]) == bi:
+				continue
+			# A wood that looks on a blight sickens: the nearer, the more of its trees are dead.
+			var near := design.biome_weights(x, z)[int(sick[0])]
+			for o: Vector2i in CROSS:
+				near = maxf(near, 0.75 * design.biome_weights(x + float(o.x) * SPOIL_M, z + float(o.y) * SPOIL_M)[int(sick[0])])
+				near = maxf(near, 0.35 * design.biome_weights(x + float(o.x) * SPOIL_M * 2.0, z + float(o.y) * SPOIL_M * 2.0)[int(sick[0])])
+			var u := _h2(gi, gj, s + 511)
+			if u < near:
+				var dead: Array = sick[1]
+				got[0] = String(dead[posmod(gi + gj, dead.size())])
+	return got
 
 
 ## Belorgard's own ground (the basin the country lies round): its design says where wood stands and of what sort, the lists are

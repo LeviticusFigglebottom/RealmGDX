@@ -2,7 +2,7 @@ extends SceneTree
 ## The plants, trees and set pieces by themselves under the valley's kind of sun, for judging shapes and colours before
 ## walking to them. Needs a window.
 ##   godot --path game --script res://world/nature/tools/nature_studio.gd -- out=<dir> [rows=plants,trees,under,pieces,cave]
-##     [only=a,b] [season=0..4, its fraction how far through it] [hour=low]
+##     [only=a,b] [season=0..4, its fraction how far through it] [hour=low] [snow=0..1, as much as lies at their feet]
 
 const Plants := preload("res://world/nature/plant_meshes.gd")
 const Cave := preload("res://world/nature/cave_plants.gd")
@@ -15,6 +15,7 @@ var _rows: PackedStringArray = ["plants", "under", "trees", "pieces"]
 var _only: PackedStringArray = []
 var _season := 0.0
 var _low := false
+var _snow := 0.0
 
 
 func _initialize() -> void:
@@ -26,6 +27,7 @@ func _initialize() -> void:
 			"only": _only = v.split(",", false)
 			"season": _season = float(v)
 			"hour": _low = v == "low"
+			"snow": _snow = float(v)
 	DirAccess.make_dir_recursive_absolute(_out)
 	_run.call_deferred()
 
@@ -70,6 +72,20 @@ func _run() -> void:
 	var tmat := ShaderMaterial.new()
 	tmat.shader = load("res://shaders/nature_tree.gdshader")
 	tmat.set_shader_parameter(&"year", GroundCarpet.year_of(int(_season), fposmod(_season, 1.0)))
+	if _snow > 0.0:                                          # one snowy land under everything (RegionBiomeLook's tables, by hand)
+		var pal := Image.create(152, 1, false, Image.FORMAT_RGBAF)
+		pal.set_pixel(0, 0, Color(1, 1, 1, 2.0))
+		pal.set_pixel(145, 0, Color("#eef0f4").srgb_to_linear())
+		pal.set_pixel(146, 0, Color(1.0 - 2.0 * _snow, 1.0, 1.0, 0.0))
+		pal.set_pixel(147, 0, Color(1, 1, 1, 1))
+		var map := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+		map.set_pixel(0, 0, Color(0, 0, 0, 0))
+		tmat.set_shader_parameter(&"region_look", true)
+		tmat.set_shader_parameter(&"snowy", true)
+		tmat.set_shader_parameter(&"look_map", ImageTexture.create_from_image(map))
+		tmat.set_shader_parameter(&"look_pal", ImageTexture.create_from_image(pal))
+		tmat.set_shader_parameter(&"look_rect", Vector4(-500, -500, 1000, 1))
+		fm.albedo_color = Color("#8a9284").lerp(Color("#eef0f4"), _snow)
 	var gmat := ShaderMaterial.new()
 	gmat.shader = load("res://shaders/voxel_glow.gdshader")
 	for row: String in _rows:

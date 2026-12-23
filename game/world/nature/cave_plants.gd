@@ -74,7 +74,7 @@ static func material(glowing: bool) -> StandardMaterial3D:
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	if glowing:
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.albedo_color = Color(1.6, 1.6, 1.6)
+		m.albedo_color = Color(0.72, 0.72, 0.72)               # a lamp seen, not a hole burnt in the picture
 	return m
 
 
