@@ -36,7 +36,7 @@ var org := Vector3.ZERO               # added to every vertex: where the piece b
 var turn_y := 0.0                     # ... and how it is turned
 var _k := 0
 var _stream := 0
-var bark_skin := ""                   # what a trunk's bark is marked with near by: "furrow", "plate", "scar", "dash" or nothing
+var bark_skin := ""                   # what a trunk's bark is marked with near by: "furrow", "plate", "scar", "dash", "lattice" or nothing
 var airy := false                     # a light crown (birch, willow, a young ash): no dark heart, more leaves, the sky shows through
 var _bole := false                    # the limb being built is a trunk: _skin() lays its moss, not limb()
 var _rings: Array = []                # the last limb's rings and its sides' colours and normals, for _skin()
@@ -474,6 +474,8 @@ func _skin(ring_m: float, moss: float) -> void:
 	var sides: int = (_rings[0] as PackedVector3Array).size()
 	var high := minf(float(_rings.size() - 1) * 0.72, 4.2 / ring_m)       # where one stands before it
 	stream(150)
+	if bark_skin == "lattice":
+		_lattice(ring_m, high, sides)
 	var count: int = {"furrow": 46, "plate": 38, "scar": 9, "dash": int(num("marks", 24.0) * 2.2)}.get(bark_skin, 0)
 	for i in count:
 		var s := int(r() * 0.999 * float(sides))
@@ -530,6 +532,44 @@ func _skin(ring_m: float, moss: float) -> void:
 			var tip := span.x + wide_m * rr(0.30, 0.70)
 			_patch(s, span, mid_a, 0.0, up * 0.52 / ring_m, c0, c1, 0.014)
 			_patch(s, mid_a, Vector2(tip - wide_m * 0.09, tip + wide_m * 0.09), up * 0.52 / ring_m, up / ring_m, c1, c4, 0.012)
+
+
+## Ash: ridges that part and meet again and leave upright hollows between them. The strands of two sides meet at their shared edge, each
+## time at another height, thick and thin, and many are missing, so that it is a bark and no net. A young stem is nearly smooth.
+func _lattice(ring_m: float, high: float, sides: int) -> void:
+	var foot: PackedVector3Array = _rings[1]
+	var side_m := foot[0].distance_to(foot[1])
+	var cell := maxf(side_m * 2.2, 0.24) / ring_m
+	var rows := int(high / cell)
+	var gaps := lerpf(0.62, 0.26, clampf((side_m - 0.07) / 0.09, 0.0, 1.0))
+	var meet := PackedFloat32Array()                      # where the strands meet on each edge, row by row
+	for s in sides:
+		for k in rows + 1:
+			meet.append((float(k) + 0.2 + rr(-0.34, 0.34)) * cell)
+	for s in sides:
+		var s2 := posmod(s + 1, sides)
+		for k in rows:
+			var base := _side_c[int((float(k) + 0.2) * cell) * sides + s]
+			for j in 2:
+				var w := rr(0.07, 0.25)
+				var w2 := w * rr(0.45, 1.0)
+				var dark := rr(0.56, 0.76)
+				if r() < gaps:
+					continue
+				var a0 := meet[(s if j == 0 else s2) * (rows + 1) + k]
+				var a1 := meet[(s2 if j == 0 else s) * (rows + 1) + k + 1]
+				var left := Vector2(0.0, w)
+				var right := Vector2(1.0 - w, 1.0)
+				var left2 := Vector2(0.0, w2)
+				var right2 := Vector2(1.0 - w2, 1.0)
+				var cc := Color(base.r * dark, base.g * dark, base.b * dark, 0.82)
+				_patch(s, left if j == 0 else right, right2 if j == 0 else left2, a0, a1, cc, cc, 0.010 + 0.002 * float(j))
+			if r() > gaps + 0.25:
+				var k2 := rr(1.14, 1.34) if r() < 0.6 else rr(0.62, 0.78)
+				var c2 := Color(base.r * k2, base.g * k2, base.b * k2, 0.8)
+				var at := (float(k) + rr(0.2, 0.9)) * cell
+				var u := rr(0.12, 0.72)
+				_patch(s, Vector2(u, u + rr(0.08, 0.18)), Vector2(u + 0.03, u + rr(0.06, 0.12)), at, at + rr(0.4, 1.1) * cell, c2, c2, 0.008)
 
 
 static func along(pts: PackedVector3Array, t: float) -> Vector3:

@@ -268,7 +268,7 @@ func _habit(hb: Dictionary) -> void:
 	var moss := num("moss", 0.55)
 	stream(50)
 	var bole := h * 0.86
-	bark_skin = "scar" if String(p.get("habit", "")) == "beech" else "furrow"
+	bark_skin = {"beech": "scar", "ash": "lattice"}.get(String(p.get("habit", "")), "furrow")
 	airy = num("airy", 0.0) > 0.0
 	var pts := trunk(bole, girth, girth * 0.26, Vector3(r() - 0.5, 0, r() - 0.5) * h * float(hb["lean"]) * 2.0, float(hb["kink"]) * h * 0.13, "bark", 9, 7, moss)
 	roots(int(num("roots", 6.0)), girth * 2.4, girth, girth * 2.0, "bark", moss)

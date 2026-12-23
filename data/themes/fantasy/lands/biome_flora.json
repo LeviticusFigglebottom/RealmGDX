@@ -192,6 +192,7 @@
   "haw": {"hex": ["#f0ece4", "#f8f6f0", "#e8d8dc"], "sway": 0.4},
   "ashleafgreen": {"hex": ["#6e9440", "#7ea24a", "#5e8438", "#8cae54"], "sway": 0.5},
   "ashbark": {"hex": ["#7c7a6c", "#8a887a", "#6c6a5e"], "sway": 0.0},
+  "ashlattice": {"hex": ["#69735a", "#757f66", "#5e6850"], "sway": 0.0},
   "elmleaf": {"hex": ["#4a6e30", "#587c38", "#3e6028", "#668a40"], "sway": 0.5},
   "poplarleaf": {"hex": ["#5e8034", "#6e903e", "#50702c", "#7e9e48"], "sway": 0.5},
   "redmaple": {"hex": ["#8c2c24", "#a03a2a", "#782420", "#b24c34"], "sway": 0.5},
@@ -278,8 +279,8 @@
   "hazel": {"form": "mound", "seed": 341, "groups": {"leaf": "hazelleaf"}, "p": {"mounds": 5, "r": 12, "flat": 1.15, "rough": 0.4, "spread": 11}, "solid": true},
   "holly": {"form": "mound", "seed": 343, "groups": {"leaf": "hollyleaf", "flower": "rowanberry"}, "p": {"mounds": 3, "r": 12, "flat": 1.35, "rough": 0.35, "bloom": 0.1, "spread": 8}, "solid": true},
   "briar": {"form": "tangle", "seed": 345, "groups": {"stem": "thorn", "leaf": "briarleaf", "berry": "rowanberry"}, "p": {"stems": 13, "reach": 20, "leaves": 0.75, "berries": 0.25}, "solid": true},
-  "ash_tree": {"form": "round", "tree": true, "solid": true, "seed": 351, "groups": {"bark": "ashbark", "leaf": "ashleafgreen"}, "p": {"height": 98, "crown": 15, "limbs": 5, "tall": 1.5}, "fine": {"habit": "ash", "height": 148, "stout": 0.026, "dens": 13}},
-  "ash_young": {"form": "round", "tree": true, "solid": true, "seed": 353, "groups": {"bark": "ashbark", "leaf": "ashleafgreen"}, "p": {"height": 52, "crown": 11, "limbs": 3, "tall": 1.5}, "fine": {"habit": "ash", "airy": 1, "height": 74, "stout": 0.022, "dens": 13, "roots": 3}},
+  "ash_tree": {"form": "round", "tree": true, "solid": true, "seed": 351, "groups": {"bark": "ashlattice", "leaf": "ashleafgreen"}, "p": {"height": 98, "crown": 15, "limbs": 5, "tall": 1.5}, "fine": {"habit": "ash", "height": 148, "stout": 0.026, "dens": 13}},
+  "ash_young": {"form": "round", "tree": true, "solid": true, "seed": 353, "groups": {"bark": "ashlattice", "leaf": "ashleafgreen"}, "p": {"height": 52, "crown": 11, "limbs": 3, "tall": 1.5}, "fine": {"habit": "ash", "airy": 1, "height": 74, "stout": 0.022, "dens": 13, "roots": 3}},
   "elm": {"form": "round", "tree": true, "solid": true, "seed": 355, "groups": {"bark": "bark", "leaf": "elmleaf"}, "p": {"height": 84, "crown": 27, "limbs": 6, "tall": 0.8}, "fine": {"habit": "elm", "dens": 12, "leaf_m": 0.33, "height": 136, "stout": 0.034}},
   "poplar": {"form": "round", "tree": true, "solid": true, "seed": 357, "groups": {"bark": "ashbark", "leaf": "poplarleaf"}, "p": {"height": 104, "crown": 9, "limbs": 4, "tall": 2.4}, "fine": {"habit": "poplar", "height": 170, "stout": 0.022, "roots": 4}}
  },
