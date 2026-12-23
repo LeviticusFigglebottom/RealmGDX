@@ -9,6 +9,7 @@ One line a choice. "PT" is the playtest line, "cloud" the cloud tree. Chronicle:
 - **The Flagon's room**: the cloud's card (`ValleyRest`: by night only, waiting by day, the watch's warrant); PT's own card is out. Both tests stay; `test_key_as_told` KT4 asks in the evening (by day no bed is offered, and it checks that); `test_esc_takes_the_top` opens the cloud's card.
 - **Sleep and the clock**: the cloud's `pass_minutes` / `visible_minute` (a sleep before midnight no longer wakes a day late); PT's helper for the same is out.
 - **The minute after a load**: PT's (`LivingClock.minutes_to_save`). The cloud's `sky_to_chronicle` runs first and serves saves without a minute; it ran last and would have wiped the saved one.
+- **Notices**: the cloud's HUD keeps the last few, newest on top; `test_drop_words` (PT) reads the newest line.
 - **Being downed**: the cloud's `ValleyDefeat`; a friendly bout with Ser Aldric stays PT's (he gets up whole, no hours, no coin, no wound).
 - **Fighting from the saddle**: PT's `SaddleFight` has the body, the cloud's `ValleySaddle` the rules. The weapons lane had made that join itself (`claude/prod-weapons-saddle-alone` 4a778655, with `test_valley_saddle`), so that branch is merged too; `test_n_water_e2e` is the weapons lane's version of it (`prod-weapons-saddle`), which rides past a man instead of a fenced-in straw one.
 - **Esc**: PT's (`back_is_taken`).

@@ -23,7 +23,12 @@ func _ok(id: String, ok: bool, what: String, detail := "") -> void:
 
 
 func _hear(_info: Dictionary) -> void:
-	_said.append(lv.hud._status_toast_lbl.text)
+	_said.append(_newest())
+
+
+## The HUD keeps the last few notices, the newest on top: what it says now is the first line.
+func _newest() -> String:
+	return lv.hud._status_toast_lbl.text.get_slice("\n", 0)
 
 
 func _run() -> void:
@@ -53,7 +58,7 @@ func _run() -> void:
 		_ok("DW1", line.contains(String(t["archetype"]).replace("_", " ")) and line.contains("lies on the ground") and not line.contains("You") and not line.contains("Press"),
 			"%s is down: his weapon lies there" % String(t["display_name"]), str(_said))
 	lv._on_loot_dropped({"archetype": "arming_sword", "material_tier": "steel"})
-	var own := lv.hud._status_toast_lbl.text
+	var own := _newest()
 	_ok("DW2", own.begins_with("You let the steel arming sword fall. Press ") and own.ends_with(" to take it up."), "the hero's own weapon is told as his, with its key", own)
 	lv.prepare_for_teardown()
 	root.remove_child(lv)
