@@ -275,10 +275,16 @@ func _saddle(lv: LivingValley) -> void:
 		await _seconds(0.6)
 		if vm.is_mounted(slot):
 			break
+		var off := hb.global_position - lv.player_actor.global_position
+		off.y = 0.0
+		if off.length() > 2.0:          # she has strayed a few steps: he goes up to her
+			var by := hb.global_position + hb.forward().rotated(Vector3.UP, PI * 0.5) * 1.3
+			await _stand(lv, Vector2(by.x, by.z), Vector2(hb.global_position.x, hb.global_position.z))
 		await _press_interact()
 	await _frames(20)
 	_film_at(hb.global_position, "")
-	_ok("SADDLE", "interact puts the rider in the saddle", vm.is_mounted(slot))
+	_ok("SADDLE", "interact puts the rider in the saddle", vm.is_mounted(slot), "" if vm.is_mounted(slot) else "the screen says '%s', the key would take %s, she is %.1f m off, modal %s" % [
+		lv.hud.prompt_text(), str(lv.interact_target()).left(200), hb.global_position.distance_to(lv.player_actor.global_position), lv._is_any_modal_open()])
 	# A man stands in the lane, out before the gate (the yard's own straw man is fenced in: nobody can ride at him). Walk her out
 	# west, then gallop back at him: a couched lance.
 	var man_x := dpos.x - 12.0
@@ -432,10 +438,36 @@ func _thrown(lv: LivingValley, vm: ValleyMounts, vs: ValleySaddle, hb: HorseBody
 var _foot0 := 0.0                  # a cut on foot before any saddle was bought
 
 
+## The nearest place to him where nothing stands between a man at it and one 1.5 m east, chest high, and the ground is level.
+## (He was set down where the fall left him: now and then with a house's wall between them, and no blade goes through that.)
+func _open_ground(lv: LivingValley, a: RigActor) -> Vector2:
+	var here := Vector2(a.global_position.x, a.global_position.z)
+	var space := lv.get_world_3d().direct_space_state
+	for k in 200:
+		var at := here + Vector2.from_angle(k * 2.4) * sqrt(float(k)) * 1.2
+		var y := float(lv.world.ground_y_at(at.x, at.y))
+		var y2 := float(lv.world.ground_y_at(at.x + 1.5, at.y))
+		if absf(y - y2) > 0.3:
+			continue
+		var clear := true
+		for off: Vector2 in [Vector2(0.0, 0.0), Vector2(0.0, 0.5), Vector2(0.0, -0.5)]:
+			var from := Vector3(at.x - 0.8 + off.x, y + 1.0, at.y + off.y)
+			var ray := PhysicsRayQueryParameters3D.create(from, Vector3(at.x + 2.4, y2 + 1.0, at.y + off.y), 1, [a.get_rid()])
+			ray.hit_from_inside = true
+			if not space.intersect_ray(ray).is_empty():
+				clear = false
+				break
+		if clear:
+			return at
+	return here
+
+
 ## One cut on foot at a man set before him: what it took from the man.
 func _foot_cut(lv: LivingValley, step := 0) -> float:
 	var a := lv.player_actor
-	var at := Vector2(a.global_position.x, a.global_position.z)
+	for left: String in ["lane_man", "field_man"]:           # who stood for the ride goes first, or the blow is his
+		lv.combat_encounters.remove_battle_fighter(left)
+	var at := _open_ground(lv, a)
 	var m := _spawn_man(lv, "foot_man_%d" % Engine.get_physics_frames(), at.x + 1.5, at.y)
 	await _seconds(0.5)
 	var p: Vector3 = m["pos"]

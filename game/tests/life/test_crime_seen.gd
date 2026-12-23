@@ -37,7 +37,7 @@ func _burn_unseen(empty_street := false) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < 180000:
 		# "empty street": the player looks up and down it first and waits while anyone is about within the fire's sight.
-		if empty_street and dp().observers().any(func(o: Dictionary) -> bool: return (o.pos as Vector3).distance_to(v.player_actor.global_position) < ValleyLaw.BLAZE_SEEN_M and dp()._los(o.pos, v.player_actor.global_position + Vector3(0, 1.2, 0))):
+		if empty_street and dp().observers().any(func(o: Dictionary) -> bool: return (o.pos as Vector3).distance_to(v.player_actor.global_position) < ValleyLaw.BLAZE_SEEN_M and dp()._los(o.pos, v.player_actor.global_position)):
 			ValleyLawLife.pass_minutes(v, 30)
 			await _frames(60)
 			continue

@@ -4,7 +4,7 @@ extends Node
 ## ValleyRoadTravel. It
 ##   - puts the ground's pace under the feet of whoever walks the valley (the player, his horse, those he fights or walks
 ##     with, the carts and the travellers of the road), with one word when the way first turns bad;
-##   - tells the Chronicle the weather that lies here (Chronicle.set_road_weather, SIM_CONTRACT §20.13), so the caravans and
+##   - tells the Chronicle the weather that lies here (Chronicle.set_road_weather, SIM_CONTRACT §20.14), so the caravans and
 ##     hosts near by meet the sky the player sees, and the news says what it was;
 ##   - answers what a trip costs in this weather, and which way it can go when a pass is shut (`way`).
 ## Nothing here is saved: all of it is read off the saved ground of the weather and the Chronicle's own save.

@@ -137,7 +137,10 @@ enum Op : u16 {
     // Journaled host/system setup for tests (cloud U, Chronicle.debug_set_host_troops): target = an army, a0 = its
     // troops. Never emitted by the simulation; a save's journal replays it like debug_ignite's OP_FIRE_IGNITE.
     OP_DEBUG_HOST,
-    // The weather that lies on the roads round the players (cloud WE; SIM_CONTRACT §20.13), journaled as host/system
+    // Succession by claim (SIM_CONTRACT §20.13): a player's act seats a chosen living claimant on a realm's throne.
+    // target = the realm, a0 = the claimant, a1 = a cause event (the deed that opened the way; 0 = none).
+    OP_P_SEAT,
+    // The weather that lies on the roads round the players (cloud WE; SIM_CONTRACT §20.14), journaled as host/system
     // input: a0 = 1 known / 0 forgotten (the season's own dice again), a1 = pass (RoadPass) | why (CaravanHazard) << 8 |
     // what a loaded cart loses of its day << 16 | what a host loses << 32 (both in basis points, 0..10000).
     OP_ROAD_WEATHER,
@@ -153,7 +156,10 @@ enum CaravanHazard : u8 { CH_NONE = 0, CH_WEATHER = 1, CH_WAR = 2, CH_BANDITS = 
     // The weather that really was, where the host has told it (OP_ROAD_WEATHER); CH_WEATHER stays the season's dice.
     CH_MUD = 5, CH_SNOW = 6, CH_STORM = 7, CH_PASS_SHUT = 8, CH_COUNT };
 // OP_P_BATTLE phases (a1 & 15) and outcomes (a1 >> 4 & 15). APPEND-ONLY.
-enum BattlePhase : u8 { BP_OPEN = 0, BP_CLOSE = 1 };
+// BP_SIEGE (cloud U): a day at the walls. target = the besieging host, a0 = the town, a1 = phase | outcome << 4 |
+// SiegeAct << 8 | (1 << 12 when the player stood with the town), a2 = the counts, the player's side first.
+enum BattlePhase : u8 { BP_OPEN = 0, BP_CLOSE = 1, BP_SIEGE = 2 };
+enum SiegeAct : u8 { SA_STORM = 0, SA_SALLY = 1, SA_PRESS = 2, SA_MEND = 3, SA_YIELD = 4, SA_COUNT };
 enum BattleOutcome : u8 { BO_OURS = 0, BO_THEIRS = 1, BO_UNDECIDED = 2, BO_ABANDONED = 3 };
 // Directive kinds (OP_P_DIRECTIVE a0; Directive.kind; Event.subkind of EK_POLICY_ENACTED/REPEALED). APPEND-ONLY.
 enum DirectiveKind : u8 {
@@ -167,6 +173,12 @@ enum DirectiveKind : u8 {
     // Before the hosts march the crown may call its heralds back (its standing pays). A peace dictated under the walls
     // of a player's capital is never a directive anyone issues: it is only an event's subkind (players.cpp war_dictate).
     DIR_RECALL_WAR = 12, DIR_TERMS_DICTATED = 13,
+    // A small crown calls a league against a neighbour that outweighs it (cloud U; players.cpp league_check). a1 = a town of
+    // that realm. Applied at once: OP_LEAGUE's own treaties, never held in World::directives.
+    DIR_CALL_LEAGUE = 14,
+    // A ruler leaves the league against the realm of a1's town: he will not answer its call to arms (players.cpp war_calls).
+    // At once; the treaties go and its other rulers think the worse of him. Three days without an answer say the same.
+    DIR_LEAVE_LEAGUE = 15,
     DIR_COUNT
 };
 // Why a directive was refused (players.cpp directive_check; diagnostics reason = 100 + code). APPEND-ONLY.
@@ -176,6 +188,8 @@ enum DirectiveReject : u8 {
     DR_NOT_RULER = 11, DR_NOT_NEIGHBOUR = 12, DR_AT_WAR = 13, DR_PACTED = 14,
     DR_CANT_FEED = 15,    // a second war while the treasury cannot keep the hosts (players.cpp war_feed_need)
     DR_TERMS = 16,        // the enemy does not accept these terms (war_score), or there is nothing to give
+    DR_NO_PARTNER = 17,   // nobody would answer the call to a league
+    DR_NOT_FEARED = 18,   // the realm named does not outweigh this one
     DR_COUNT
 };
 // OP_P_PLOT actions (a0) and rejections (diagnostics reason = 400 + code). APPEND-ONLY. The actions are also the
@@ -192,7 +206,12 @@ enum PlotReject : u8 {
 // How a plot came to light (EK_PLOT_REVEALED.subkind; 0 = the court found it, as before). APPEND-ONLY.
 enum PlotReveal : u8 { PRV_COURT = 0, PRV_INFORMER = 1, PRV_BETRAYED = 2, PRV_CRUSHED = 3, PRV_COUNT };
 // EK_SUCCESSION.subkind: 0 = by right or election (as before), 1 = a plot seated a new ruler by force. APPEND-ONLY.
-enum SuccessionHow : u8 { SH_RIGHT = 0, SH_COUP = 1 };
+enum SuccessionHow : u8 { SH_RIGHT = 0, SH_COUP = 1, SH_CLAIM = 2 };   // SH_CLAIM: OP_P_SEAT seated a chosen claimant
+// OP_P_SEAT rejections (diagnostics reason = 500 + code). APPEND-ONLY.
+enum SeatReject : u8 {
+    SEATR_OK = 0, SEATR_NO_ACTOR = 1, SEATR_BAD_REALM = 2, SEATR_DEAD = 3, SEATR_RULES = 4, SEATR_PLAYER = 5, SEATR_NOT_SWORN = 6,
+    SEATR_COUNT
+};
 // EK_VERDICT.subkind of a plotter's sentence (players.cpp). APPEND-ONLY.
 enum PlotSentence : u8 { PS_NONE = 0, PS_PRISON = 1 };
 // Reaction kinds (P1).

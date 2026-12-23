@@ -485,7 +485,7 @@ void run_caravan_chunk(World& w, const EcoPassCache::SettSnap* sett, const Entit
         for (size_t ri = 0; ri < rts.size(); ++ri) {
             const u32 j = rts[ri];
             const EcoPassCache::SettSnap& d = sett[j];
-            if (pass_shut && w.over_mountain(home.x, home.z, d.x, d.z)) continue;   // §20.13: nobody sets out over a shut pass
+            if (pass_shut && w.over_mountain(home.x, home.z, d.x, d.z)) continue;   // §20.14: nobody sets out over a shut pass
             if (home_at_war) {
                 if (w.at_war(home.owner, d.owner)) continue;
                 if (home_hostile_army && hostile_army_near(w, home.owner, d.x, d.z, 48000)) continue;
@@ -633,7 +633,7 @@ void intent_caravan(Ctx& c) {
         for (size_t ri = 0; ri < rts.size(); ++ri) {
             const u32 j = rts[ri];
             const Settlement& d = w.settlements[j];
-            if (pass_shut && w.over_mountain(home.x, home.z, d.x, d.z)) continue;   // §20.13: nobody sets out over a shut pass
+            if (pass_shut && w.over_mountain(home.x, home.z, d.x, d.z)) continue;   // §20.14: nobody sets out over a shut pass
             if (home_at_war) {
                 if (w.at_war(home.owner, d.owner)) continue;
                 if (home_hostile_army && hostile_army_near(w, home.owner, d.x, d.z, 48000)) continue;
@@ -753,7 +753,7 @@ void caravan_hazards(World& w, Tick t) {
         }
         u32 days[CH_COUNT] = {};
         EntityId agent[CH_COUNT] = {};
-        // The players' own sky where the host has told it (§20.13), the season's dice everywhere else.
+        // The players' own sky where the host has told it (§20.14), the season's dice everywhere else.
         i32 foot_x = x, foot_z = z;
         if (P.car_weather > 0 && w.road_weather_at(x, z)) {
             const RoadWeather& rw = w.road_weather;
@@ -1185,6 +1185,7 @@ bool apply_economy(World& w, const Command& c, const i64* ext) {
         for (u32 k = 1; k < c.n_ext; ++k) {
             EntityId pid = (EntityId)ext[k];
             if (!w.person_exists(pid) || !(w.person(pid).flags & PF_ALIVE) || w.person(pid).residence != sid) continue;
+            if (w.person(pid).flags & PF_PLAYER) continue;            // a player's life is his own body's (cloud U)
             const Person& p = w.person(pid);
             bool ruler = p.liege && (w.faction(p.liege).flags & FF_ALIVE) && w.faction(p.liege).leader == pid;
             EventId d = w.emit(EK_DEATH, sid, {{pid, AR_VICTIM}, {p.liege, AR_WITNESS}}, ev, 0, FX_ONE, ruler ? F(7, 10) : F(2, 10),

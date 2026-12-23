@@ -175,7 +175,7 @@
    "text": "The cobbler blinks into the daylight. By evening his wife has told the whole street what you did."
   },
   {
-   "id": "night_shift",
+   "id": "night_shift", "from_hour": 18, "until_hour": 6,
    "label": "Sit the night shift for the gaoler",
    "hint": "Keep the lamp lit and the keys on your belt. Dull, unless someone tries the door.",
    "once_per_day": true,
@@ -251,7 +251,7 @@
   }
  },
  "lord": {
-  "id": "inspect_cells",
+  "id": "inspect_cells", "minutes": 45,
   "label": "Inspect the cells and pardon the petty debtors",
   "hint": "Your right as lord: open a few doors. The town loves a merciful lord; the creditors less so.",
   "rank_min": 3,

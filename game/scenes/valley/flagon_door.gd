@@ -166,7 +166,7 @@ static func minimal_entry(ls: Object) -> Dictionary:
 ## True when `p` (a hero's feet) stands in or just before the Flagon's doorway, within `reach` m of its plane.
 func at_door(p: Vector3, reach: float = INTERACT_REACH_M) -> bool:
 	var e := entry()
-	if e.is_empty():
+	if e.is_empty() or AwayTown.is_away(host):   # cloud Y: the Sunken Flagon is in the home town only
 		return false
 	var ls := _landscape()
 	if String(e.get("source", "")) == "world" and ls != null and ls.has_method(&"at_tavern_door"):

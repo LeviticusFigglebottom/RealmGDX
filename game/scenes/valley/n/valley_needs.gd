@@ -1011,6 +1011,9 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 		if host != null and not ValleyOrientation.may_sleep(host):
 			return {"ok": false, "error": "not_night", "line": L["room_day"]}
 		if host != null and host.has_method(&"action_rest_tavern"):
+			var why := ValleyRest.fight_refusal(host, slot)
+			if why != "":
+				return {"ok": false, "error": "fight", "line": why}
 			return {"ok": true, "rest": host.call(&"action_rest_tavern")}
 		return {"ok": false}
 	if choice_id.begins_with("rem:"):

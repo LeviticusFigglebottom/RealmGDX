@@ -36,34 +36,38 @@ player, and the capital has 45 people or more.
 
 The men are `Chronicle.war_targets`' own numbers, asked of every realm's ruler, so the card and the war table agree.
 
-## The crowns of five seeds (The Old Empire, 5 years of history)
+## The levy floor (INBOX_U 2026-12-22 17:00 ET, 2)
 
-| Seed | Crown | Realm | Towns | People | Its men | Treasury | Strongest neighbour | Its men | At war with |
+`politics.war_levy_floor_share`, appended at the end, default 0: a declared war calls out at least 40 hands whatever the realm's size,
+as before, so the goldens stand. "Rule a Realm" sets it to 0.1 (`experiences.json` `rules`; a rule the player changed is kept, and
+choosing another way to begin puts it back): a tenth of the people, from 40 up to 120. A great realm's own levy is larger, so it does not
+move. A neighbour that answers a declaration sends its plain levy only, or the great crown would be outweighed by its first two foes.
+
+The crowns now (seeds 1, 2, 3, 5, 11; `test_three_crowns` prints and checks it):
+
+| seed | crown | realm | towns | people | men now (every hand) | treasury | strongest neighbour | its men | at war with |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | great | Empire of Zanilstead | 34 | 18872 | 449 | 53419 | Kingdom of Bramoias | 40 | - |
-| 1 | middling | Kingdom of Variaven | 4 | 1076 | 40 | 2835 | Empire of Zanilstead | 449 | - |
-| 1 | beset | Kingdom of Bramoias | 2 | 1386 | 40 | 3750 | Empire of Zanilstead | 449 | - |
-| 2 | great | Empire of Caeliias | 29 | 9087 | 197 | 28118 | Kingdom of Galaholt | 40 | Principality of Quenaias |
-| 2 | middling | Kingdom of Keleric | 4 | 807 | 40 | 2136 | Empire of Caeliias | 197 | - |
-| 2 | beset | Kingdom of Galaholt | 1 | 351 | 40 | 1063 | Empire of Caeliias | 197 | - |
-| 3 | great | Empire of Evaemere | 34 | 15867 | 376 | 44352 | Kingdom of Norawyn | 61 | - |
-| 3 | beset | Kingdom of Norawyn | 3 | 2552 | 61 | 6526 | Empire of Evaemere | 376 | - |
-| 3 | middling | none: too few rulers at home in their capital | | | | | | | |
-| 5 | great | Empire of Loristead | 28 | 11858 | 258 | 44685 | Kingdom of Galenwick | 40 | - |
-| 5 | middling | Kingdom of Ularmere | 3 | 715 | 40 | 1991 | Empire of Loristead | 258 | - |
-| 5 | beset | Kingdom of Galenwick | 2 | 723 | 40 | 2081 | Empire of Loristead | 258 | - |
-| 11 | great | Empire of Caeliabrook | 30 | 8437 | 184 | 25612 | Kingdom of Corobrook | 40 | - |
-| 11 | middling | Kingdom of Ithendor | 3 | 1018 | 40 | 2725 | Empire of Caeliabrook | 184 | - |
-| 11 | beset | Kingdom of Corobrook | 2 | 402 | 40 | 1073 | Empire of Caeliabrook | 184 | - |
+| 1 | great | the Empire of Zanilstead | 34 | 18872 | 449 (449) | 53419 | the Kingdom of Bramoias | 120 | nobody |
+| 1 | middling | the Kingdom of Bramoias | 2 | 1386 | 120 (120) | 3750 | the Empire of Zanilstead | 449 | nobody |
+| 1 | beset | the Kingdom of Variaven | 4 | 1076 | 107 (107) | 2835 | the Empire of Zanilstead | 449 | nobody |
+| 2 | great | the Empire of Caeliias | 29 | 9087 | 197 (197) | 28118 | the Free City of Norarmar | 101 | the Principality of Quenaias |
+| 2 | middling | the Kingdom of Keleric | 4 | 807 | 80 (80) | 2136 | the Empire of Caeliias | 197 | nobody |
+| 2 | beset | the Kingdom of Galaholt | 1 | 351 | 40 (40) | 1063 | the Empire of Caeliias | 197 | nobody |
+| 3 | great | the Empire of Evaemere | 34 | 15867 | 376 (376) | 44352 | the Kingdom of Norawyn | 120 | nobody |
+| 3 | beset | the Kingdom of Norawyn | 3 | 2552 | 120 (120) | 6526 | the Empire of Evaemere | 376 | nobody |
+| 3 | middling | No middling crown is offered: too few grown rulers here sit at home in their capital. |  |  |  |  |  |  |  |
+| 5 | great | the Empire of Loristead | 28 | 11858 | 258 (258) | 44685 | the Principality of Osilmund | 120 | nobody |
+| 5 | middling | the Kingdom of Galenwick | 2 | 723 | 72 (72) | 2081 | the Empire of Loristead | 258 | nobody |
+| 5 | beset | the Kingdom of Ularmere | 3 | 715 | 71 (71) | 1991 | the Empire of Loristead | 258 | nobody |
+| 11 | great | the Empire of Caeliabrook | 30 | 8437 | 184 (184) | 25612 | the Principality of Morawick | 104 | nobody |
+| 11 | middling | the Kingdom of Ithendor | 3 | 1018 | 101 (101) | 2725 | the Empire of Caeliabrook | 184 | nobody |
+| 11 | beset | the Kingdom of Corobrook | 2 | 402 | 40 (40) | 1073 | the Empire of Caeliabrook | 184 | nobody |
 
-**For the balance:**
-
-- In The Old Empire there is no true middle. One empire stands among realms that all call out the Chronicle's floor of
-  40 men, so the middling crown is outweighed as heavily as the beset one. Shattered Provinces and Daggerfall Classic
-  have real middling realms (75-225 and 100-170 men).
-- The stronger neighbour seldom comes. A probe joined as each ruler and let the Chronicle run 730 days with no orders
-  given: a new war reached the beset realm in 1 of 5 seeds in The Old Empire (day 120) and 2 of 5 in Shattered Provinces.
-  So the card says "If war comes", not "Expect war". A beset ruler can always declare the war themselves (seed 11).
+- **Great: outweighed by nobody. Middling: by one neighbour (1.8 to 3.7 times). Beset: more heavily (3.1 to 4.9 times).**
+- **"By several" does not happen in The Old Empire:** every small realm borders the empire alone. The picker prefers a realm that several
+  outweigh; a survey of the Chronicle finds such realms in Shattered Provinces and Daggerfall Classic, and the card then says how many.
+- Seed 5 has no real middle (72 men and 71); seed 3 has no second small realm with a ruler at home.
+- The beset crown must be able to feed its levy for ten days, where the world has such a one.
 
 ## Files
 

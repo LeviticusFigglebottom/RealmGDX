@@ -1,4 +1,4 @@
-// The host's own sky on the roads (cloud WE, SIM_CONTRACT §20.13, OP_ROAD_WEATHER): where the players are, caravans and
+// The host's own sky on the roads (cloud WE, SIM_CONTRACT §20.14, OP_ROAD_WEATHER): where the players are, caravans and
 // hosts meet the weather the player sees, not the season's dice.
 //   [1] untold = as before; told in a world without a player: no town, caravan or event differs;
 //   [2] a shut pass: no caravan sets out over it or lands from over it, the ones on the road wait and say why, and a

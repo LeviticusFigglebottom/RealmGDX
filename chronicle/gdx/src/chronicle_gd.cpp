@@ -191,7 +191,10 @@ Array Chronicle::get_settlements() const {
         d["besieged"] = s.besieger != 0 && (w.party(s.besieger).flags & chr::PTF_ALIVE) && w.party(s.besieger).goal == s.id;
         d["food_security"] = fxd(s.food_security); d["prosperity"] = fxd(s.prosperity); d["unrest"] = fxd(s.unrest);
         d["founding_reason"] = (int64_t)s.founding_reason; d["caravans"] = (int64_t)s.caravans;
+        d["besieger"] = bool(d["besieged"]) ? (int64_t)s.besieger : (int64_t)0;     // cloud U: the host before it, and how far its siege is
+        d["siege_progress"] = bool(d["besieged"]) ? (double)s.siege_progress / (double)chr::FX_ONE : 0.0;
         d["walls"] = (int64_t)s.walls; d["garrison"] = (int64_t)s.garrison;
+        d["plague"] = chr::id_index(s.province) < w.provinces.size() && w.province(s.province).plague_until > w.tick;
         out.push_back(d);
     }
     return out;
@@ -901,7 +904,18 @@ bool Chronicle::debug_set_host_troops(int64_t army_id, int64_t troops) {
     return true;
 }
 
-// Cloud WE (SIM_CONTRACT §20.13): the weather on the roads round the players, through the journal (host/system slot).
+// Cloud U, test setup only: one realm declares war on another through the journal, as its own ruler would.
+bool Chronicle::debug_declare_war(int64_t realm_id, int64_t on_realm_id) {
+    const chr::EntityId a = (chr::EntityId)realm_id, b = (chr::EntityId)on_realm_id;
+    if (!ok() || chr::id_type(a) != chr::T_FACTION || chr::id_type(b) != chr::T_FACTION || a == b) return false;
+    chr::JournalEntry e;
+    e.arrival = next_arrival(); e.kind = chr::JK_COMMAND;
+    e.payload[0] = chr::OP_DEBUG_HOST; e.payload[1] = realm_id; e.payload[2] = on_realm_id;
+    ch_->submit(e);
+    return true;
+}
+
+// Cloud WE (SIM_CONTRACT §20.14): the weather on the roads round the players, through the journal (host/system slot).
 bool Chronicle::set_road_weather(bool known, int64_t pass, const String &why, double haul_loss, double host_loss) {
     if (!ok()) return false;
     chr::i64 hz = -1;
@@ -1241,9 +1255,23 @@ Array Chronicle::war_targets(int64_t actor_id) const {
         Array answer;
         for (chr::EntityId x : chr::war_answerers(w, fid, kv.first)) {
             Dictionary a;
-            a["realm"] = (int64_t)x; a["realm_name"] = S(theme::realm_name(w, x)); a["men"] = (int64_t)chr::war_power(w, x);
+            a["realm"] = (int64_t)x; a["realm_name"] = S(theme::realm_name(w, x)); a["men"] = (int64_t)chr::war_answer_men(w, x);
             answer.push_back(a);
         }
+        // A small crown's league against it: who would come if called (or is bound already), at what price.
+        const chr::LeagueCall lc = chr::league_check(w, fid, kv.first);
+        Array would, bound;
+        const std::vector<chr::EntityId> in = chr::league_with(w, fid, kv.first);
+        for (int pass = 0; pass < 2; ++pass)                 // only those who would march are named; the rest man walls
+            for (chr::EntityId x : chr::league_marchers(w, pass ? in : lc.partners)) {
+                Dictionary a;
+                a["realm"] = (int64_t)x; a["realm_name"] = S(theme::realm_name(w, x)); a["men"] = (int64_t)chr::war_answer_men(w, x);
+                (pass ? bound : would).push_back(a);
+            }
+        d["league_realms"] = (int64_t)(in.empty() ? lc.partners.size() : in.size());
+        const bool crown = f.leader == p->id;
+        d["league_ok"] = crown && lc.why == chr::DR_OK; d["league_reason"] = String(chr::directive_reject_token(crown ? lc.why : chr::DR_NOT_RULER));
+        d["league_would"] = would; d["league"] = bound; d["league_cost"] = (int64_t)chr::fxl_floor(lc.cost);
         d["answer"] = answer; d["own_men"] = men;
         out.push_back(d);
     }
@@ -1291,13 +1319,30 @@ Array Chronicle::war_terms(int64_t actor_id) const {
                 if (w.tick < chr::war_march_tick(w, dv.since))
                     for (chr::EntityId x : chr::war_answerers(w, fid, e)) {
                         Dictionary a;
-                        a["realm"] = (int64_t)x; a["realm_name"] = S(theme::realm_name(w, x)); a["men"] = (int64_t)chr::war_power(w, x);
+                        a["realm"] = (int64_t)x; a["realm_name"] = S(theme::realm_name(w, x)); a["men"] = (int64_t)chr::war_answer_men(w, x);
                         answer.push_back(a);
                     }
             }
         d["answer"] = answer;
+        // A war their ruler brought to a player's realm: the morning it marches, and who would stand beside us.
+        Array beside;
+        for (const chr::Directive& dv : w.directives)
+            if (dv.faction == e && dv.kind == chr::DIR_DECLARE_WAR && chr::directive_war(w, e, fid) && w.settlement(dv.target).owner == fid) {
+                d["brought"] = true;
+                d["march_tick"] = (int64_t)chr::war_march_tick(w, dv.since);
+                if (w.tick >= chr::war_march_tick(w, dv.since)) continue;
+                std::vector<chr::EntityId> come = chr::war_answerers(w, e, fid);
+                for (chr::EntityId x : chr::league_marchers(w, chr::league_with(w, fid, e)))
+                    if (std::find(come.begin(), come.end(), x) == come.end()) come.push_back(x);
+                for (chr::EntityId x : come) {
+                    Dictionary a;
+                    a["realm"] = (int64_t)x; a["realm_name"] = S(theme::realm_name(w, x)); a["men"] = (int64_t)chr::war_answer_men(w, x);
+                    beside.push_back(a);
+                }
+            }
+        d["beside"] = beside;
         Array terms;
-        for (int k = chr::DIR_TERMS_WHITE; k < chr::DIR_COUNT; ++k) {
+        for (int k = chr::DIR_TERMS_WHITE; k < chr::DIR_CALL_LEAGUE; ++k) {
             const chr::WarTerms t = chr::terms_check(w, fid, (chr::u8)k, town);
             chr::DirectiveReject r = t.why;
             if (r == chr::DR_OK && f.leader != (chr::EntityId)actor_id) r = chr::DR_NOT_RULER;
@@ -1308,6 +1353,32 @@ Array Chronicle::war_terms(int64_t actor_id) const {
             terms.push_back(row);
         }
         d["terms"] = terms;
+        out.push_back(d);
+    }
+    return out;
+}
+
+// cloud U: the calls to arms the actor's realm has not answered (only a ruler is called): {partner, partner_name, threat, threat_name,
+// town (of the threat; what a declare_war or leave_league decree names), men (the partner's), threat_men, our_men, until}.
+Array Chronicle::war_calls(int64_t actor_id) const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    const chr::Person* p = w.find_person((chr::EntityId)actor_id);
+    const chr::EntityId fid = p ? p->liege : 0;
+    if (!fid || chr::id_type(fid) != chr::T_FACTION || chr::id_index(fid) >= w.factions.size() || w.faction(fid).leader != (chr::EntityId)actor_id) return out;
+    for (const chr::WarCall& k : chr::war_calls(w, fid)) {
+        if (w.faction(k.threat).settlements.empty()) continue;
+        Dictionary d;
+        d["partner"] = (int64_t)k.partner; d["partner_name"] = S(theme::realm_name(w, k.partner));
+        d["threat"] = (int64_t)k.threat; d["threat_name"] = S(theme::realm_name(w, k.threat));
+        d["town"] = (int64_t)w.faction(k.threat).settlements[0];
+        d["men"] = (int64_t)chr::war_power(w, k.partner); d["threat_men"] = (int64_t)chr::war_power(w, k.threat); d["our_men"] = (int64_t)chr::war_power(w, fid);
+        d["since"] = (int64_t)k.since; d["until"] = (int64_t)k.until;
+        d["bound"] = (int64_t)chr::league_with(w, fid, k.threat).size();
+        const chr::DirectiveReject r = chr::directive_check(w, (chr::EntityId)actor_id, fid, chr::DIR_DECLARE_WAR, w.faction(k.threat).settlements[0]);
+        d["ok"] = r == chr::DR_OK; d["reason"] = String(chr::directive_reject_token(r));
+        d["feed_need"] = (int64_t)chr::war_feed_need(w, fid);
         out.push_back(d);
     }
     return out;
@@ -1392,10 +1463,10 @@ bool Chronicle::submit_battle(int64_t actor_id, int64_t slot, int64_t our_army, 
 Array Chronicle::battle_rejections(int64_t since_index) const {
     Array out;
     if (!ok()) return out;
-    static const char* why[] = {"ok", "not_player", "bad_army", "not_at_war", "in_battle", "not_open"};
+    static const char* why[] = {"ok", "not_player", "bad_army", "not_at_war", "in_battle", "not_open", "no_siege", "refused"};
     const std::vector<chr::i64>& g = ch_->world().diagnostics;
     for (size_t i = since_index < 0 ? 0 : (size_t)since_index * 4; i + 3 < g.size(); i += 4) {
-        if (g[i + 3] < 200 || g[i + 3] > 205) continue;     // battle rejections carry 200 + code
+        if (g[i + 3] < 200 || g[i + 3] > 207) continue;     // battle rejections carry 200 + code
         Dictionary d;
         d["index"] = (int64_t)(i / 4); d["tick"] = (int64_t)g[i]; d["slot"] = (int64_t)g[i + 1]; d["seq"] = (int64_t)g[i + 2];
         d["reason_code"] = (int64_t)(g[i + 3] - 200); d["reason"] = String(why[g[i + 3] - 200]);
@@ -1549,6 +1620,36 @@ Array Chronicle::plot_rejections(int64_t since_index) const {
     }
     return out;
 }
+// ---- succession by claim (OP_P_SEAT, §20.13): submit journals the PlayerCommand; the check is the applier's rule ----
+bool Chronicle::submit_seat(int64_t actor_id, int64_t slot, int64_t realm_id, int64_t claimant_id, int64_t cause_event, int64_t client_seq) {
+    if (!ok() || slot < 0 || slot > 254 || realm_id <= 0 || claimant_id <= 0) return false;
+    chr::PlayerCommand pc;
+    pc.actor_id = (chr::EntityId)actor_id; pc.slot = (chr::u8)slot; pc.client_seq = (chr::u32)client_seq;
+    pc.op = chr::OP_P_SEAT;
+    pc.args[0] = realm_id; pc.args[1] = claimant_id; pc.args[2] = cause_event > 0 ? cause_event : 0;
+    ch_->submit_command(pc, next_arrival());
+    return true;
+}
+Dictionary Chronicle::seat_check(int64_t actor_id, int64_t realm_id, int64_t claimant_id) const {
+    Dictionary d;
+    if (!ok()) { d["ok"] = false; d["reason"] = "no_world"; d["reason_code"] = -1; return d; }
+    const chr::SeatReject r = chr::seat_check(ch_->world(), (chr::EntityId)actor_id, (chr::EntityId)realm_id, (chr::EntityId)claimant_id);
+    d["ok"] = r == chr::SEATR_OK; d["reason"] = String(chr::seat_reject_token(r)); d["reason_code"] = (int64_t)r;
+    return d;
+}
+Array Chronicle::seat_rejections(int64_t since_index) const {
+    Array out;
+    if (!ok()) return out;
+    const std::vector<chr::i64>& g = ch_->world().diagnostics;
+    for (size_t i = since_index < 0 ? 0 : (size_t)since_index * 4; i + 3 < g.size(); i += 4) {
+        if (g[i + 3] <= 500 || g[i + 3] >= 500 + chr::SEATR_COUNT) continue;   // crown rejections carry 500 + SeatReject
+        Dictionary d;
+        d["index"] = (int64_t)(i / 4); d["tick"] = (int64_t)g[i]; d["slot"] = (int64_t)g[i + 1]; d["seq"] = (int64_t)g[i + 2];
+        d["reason_code"] = (int64_t)(g[i + 3] - 500); d["reason"] = String(chr::seat_reject_token((chr::u8)(g[i + 3] - 500)));
+        out.push_back(d);
+    }
+    return out;
+}
 PackedStringArray Chronicle::plot_actions() const {
     PackedStringArray out;
     for (int a = 0; a < chr::PA_COUNT; ++a) out.push_back(String(chr::plot_action_token((chr::u8)a)));
@@ -1608,6 +1709,8 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("cell_at", "x_vox", "z_vox"), &Chronicle::cell_at);
     ClassDB::bind_method(D_METHOD("nudge", "target", "trait", "delta"), &Chronicle::nudge);
     ClassDB::bind_method(D_METHOD("debug_ignite", "settlement_id", "intensity", "delay_hours"), &Chronicle::debug_ignite);
+    ClassDB::bind_method(D_METHOD("debug_declare_war", "realm_id", "on_realm_id"), &Chronicle::debug_declare_war);
+    ClassDB::bind_method(D_METHOD("war_calls", "actor_id"), &Chronicle::war_calls);
     ClassDB::bind_method(D_METHOD("set_road_weather", "known", "pass", "why", "haul_loss", "host_loss"), &Chronicle::set_road_weather);
     ClassDB::bind_method(D_METHOD("get_road_weather"), &Chronicle::get_road_weather);
     ClassDB::bind_method(D_METHOD("road_over_mountain", "from_id", "to_id"), &Chronicle::road_over_mountain);
@@ -1650,6 +1753,10 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("plot_targets", "actor_id", "action", "amount_cp"), &Chronicle::plot_targets);
     ClassDB::bind_method(D_METHOD("plot_rejections", "since_index"), &Chronicle::plot_rejections);
     ClassDB::bind_method(D_METHOD("plot_actions"), &Chronicle::plot_actions);
+    // Succession by claim (OP_P_SEAT, §20.13; cloud-mq-next).
+    ClassDB::bind_method(D_METHOD("submit_seat", "actor_id", "slot", "realm_id", "claimant_id", "cause_event", "client_seq"), &Chronicle::submit_seat);
+    ClassDB::bind_method(D_METHOD("seat_check", "actor_id", "realm_id", "claimant_id"), &Chronicle::seat_check);
+    ClassDB::bind_method(D_METHOD("seat_rejections", "since_index"), &Chronicle::seat_rejections);
 }
 
 // ---- ChronicleView read-only facade (SIM_CONTRACT v0.4 §17.2) ----

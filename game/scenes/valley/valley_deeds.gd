@@ -69,6 +69,23 @@ func _init(p_session: Object = null) -> void:
 
 
 func chronicle_tick() -> int:
+	return _tick_now()
+
+
+## The Chronicle applies a deed at its next open minute. That is one minute on, unless time was last passed to a minute between
+## two hours (a wait, a trip, a shift): then it lies that far ahead, and a run to the next minute did nothing: the deed waited
+## for the hour, its consequences were noted as none and the stalls kept their price (cloud W, 2026-12-23). So: minute by
+## minute until the world moves, an hour at most. Returns the minutes it took.
+func take_in_deed() -> int:
+	var t0 := _tick_now()
+	for m in range(1, 61):
+		session.chronicle.call(&"run_to_tick", t0 + m)
+		if _tick_now() != t0:
+			return m
+	return 0
+
+
+func _tick_now() -> int:
 	if not is_instance_valid(session) or not is_instance_valid(session.get(&"chronicle")):
 		return 0
 	return int(session.chronicle.call(&"get_tick"))
@@ -240,6 +257,19 @@ func take_town_news(from_tick: int, to_tick: int) -> int:
 ## Sets the people's town pressure from the Chronicle's own settlement (docs/VISION.md section 2.1): a siege, famine,
 ## fire, ruins, war or unrest there pulls every mood in Belorgard down, plenty lifts it a little (TownPressure).
 ## Returns the TownPressure result, or {} with no Chronicle.
+static var planted_mute_fire := false          # tests only (test_w_watch_comes)
+const GRANARY_FIRE_MIN := 180          # so long it burns; then TownStory goes on by itself: "The fire's out", later "Since the fire ..."
+
+
+## Is the granary of `sid` on fire?
+func granary_fire(sid: int) -> bool:
+	if planted_mute_fire or not is_instance_valid(session) or not (session as Object).has_method(&"get_structure_state"):
+		return false
+	var ss: Dictionary = session.get_structure_state(sid)
+	var at := int(ss.get("burn_tick", -1))
+	return bool(ss.get("granary_burned", false)) and at >= 0 and chronicle_tick() - at < GRANARY_FIRE_MIN
+
+
 func update_town_pressure() -> Dictionary:
 	if not is_instance_valid(store) or not is_instance_valid(session) or not is_instance_valid(session.get(&"chronicle")) \
 			or not (session.chronicle as Object).has_method(&"get_settlements"):
@@ -268,6 +298,9 @@ func update_town_pressure() -> Dictionary:
 	if se != null and se.mood != 0:
 		row = row.duplicate()
 		row["story_mood"] = se.mood
+	if granary_fire(sid):      # the Chronicle's own fires are flagged in its row; one set to the granary took its grain and was no word to anybody
+		row = row.duplicate()
+		row["fire"] = true
 	var tp := TownPressure.from_settlement(row, at_war)
 	store.town_pressure = int(tp.value)
 	store.town_reasons = ValleySiegeLook.reasons_for(session, (tp.reasons as Array).duplicate())   # + siege_shut: keepers in
@@ -591,8 +624,7 @@ func _chronicle_deed(slot: int, ch_kind: String, opts: Dictionary, ev_id: int) -
 		var before := ValleyDeedConsequences.snapshot(session, csid)
 		ch_res = session.perform_deed(slot, ch_kind, popts)
 		if bool(ch_res.get("ok", false)):
-			# The Chronicle applies a deed at its next tick: one minute on, the world has taken it in.
-			session.chronicle.call(&"run_to_tick", chronicle_tick() + 1)
+			take_in_deed()
 			session.sync_all()
 			sync()
 			# What it did, in the Chronicle's numbers (docs/cloud/m/DEEDS.md): the Worldline page and the town's talk.

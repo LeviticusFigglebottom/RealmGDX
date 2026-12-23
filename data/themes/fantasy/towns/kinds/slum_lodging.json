@@ -61,7 +61,7 @@
     "lose_text": "The bones slip through your fingers. A girl of ten takes your coppers and grins."}
   },
   {
-   "id": "gutter_talk",
+   "id": "gutter_talk", "minutes": 30,
    "label": "Share the fire and listen",
    "hint": "Thieves, beggars and the out-of-work know what the rich never hear. Bring the pot a copper's worth of goodwill.",
    "cost": 1,
@@ -70,7 +70,7 @@
    "text": "A one-eyed man tells you, for nothing, which warehouse is about to be robbed and who will be blamed for it."
   },
   {
-   "id": "day_labour",
+   "id": "day_labour", "minutes": 360,
    "label": "Go with the landlady's crew to the docks for day labour",
    "hint": "The hiring boss takes who's at the gate by dawn. Hard, cheap, and honest.",
    "once_per_day": true,
@@ -101,7 +101,7 @@
   "text": "She counts it out in coppers, slowly, one at a time, while the whole kitchen watches you."
  },
  "friend": {
-  "id": "stove_corner",
+  "id": "stove_corner", "minutes": 60,
   "label": "Take the corner by the stove (no charge)",
   "hint": "For the landlady's friends: the warm corner, a bowl from the pot, and her doorman watching your things.",
   "min_friend": 50,

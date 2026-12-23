@@ -146,6 +146,9 @@ var _status_toast_timer: float = 0.0
 var _goal_panel: PanelContainer
 var _goal_lbl: Label
 var _goal_text := ""
+## Cloud MQ play: where the goal line's next meeting is (world metres), drawn on the compass ribbon as a larger gilt
+## mark; Vector3.INF for none. ValleyStories writes it (docs/cloud/mq/PLAY.md).
+var goal_point := Vector3.INF
 ## Called with each new line the feedback line shows (ValleyFirstHour counts what reaches the screen).
 var shown_hook: Callable = Callable()
 
@@ -1036,6 +1039,8 @@ func _sync_compass_and_prompt_from_parent() -> void:
 					if Vector2(delta.x, delta.z).length() > 4.0:
 						var bearing := compass_bearing(delta)
 						landmarks.append({"bearing": bearing, "kind": ak})
+	if goal_point != Vector3.INF and Vector2(goal_point.x - actor.global_position.x, goal_point.z - actor.global_position.z).length() > 4.0:
+		landmarks.append({"bearing": compass_bearing(goal_point - actor.global_position), "kind": "goal"})
 	if _compass_ribbon != null:
 		_compass_ribbon.set_heading(yaw, landmarks)
 
@@ -2088,7 +2093,7 @@ class _CompassRibbon extends Control:
 				continue
 			var fade := clampf(1.0 - absf(x - mid_x) / (sz.x * 0.47), 0.0, 1.0)
 			var py := blade_y
-			var r := 3.6 * _s
+			var r := (5.4 if String(lm.get("kind", "")) == "goal" else 3.6) * _s
 			var pts := PackedVector2Array([Vector2(x, py - r), Vector2(x + r, py), Vector2(x, py + r), Vector2(x - r, py)])
 			var rim := PackedVector2Array([Vector2(x, py - r - 1.2), Vector2(x + r + 1.2, py), Vector2(x, py + r + 1.2), Vector2(x - r - 1.2, py)])
 			draw_colored_polygon(rim, Color(dark.r, dark.g, dark.b, 0.9 * fade))
