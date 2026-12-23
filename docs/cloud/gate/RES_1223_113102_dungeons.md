@@ -1,4 +1,4 @@
-# Result 1223_113102_dungeons (part, 21 to come, 12:37 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 13 to come, 12:40 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,8 @@
 | BASE_test_s_site_dungeon_reach | 0 | 185 | 0 | 1 |
 | BASE_test_site_dungeon_plan | 0 | 342 | 0 | 0 |
 | NEWER_0e2da5ad_test_db_kinds | 1 | 133 | 0 | 0 |
+| NEWER_0e2da5ad_test_s_site_dungeon_reach | 1 | 177 | 0 | 1 |
+| NEWER_0e2da5ad_test_site_dungeon_plan | 1 | 631 | 0 | 0 |
 | content_12seeds | 1 | 224 | 0 | 0 |
 | kept | 0 | 666 | 0 | 0 |
 | kept_plant_ignore | 1 | 613 | 0 | 0 |
@@ -14,8 +16,14 @@
 | test_db_judge | 1 | 101 | 0 | 0 |
 | test_db_judge_live | 0 | 66 | 0 | 0 |
 | test_db_kinds | 1 | 114 | 0 | 0 |
+| test_db_loot_reach | 0 | 230 | 0 | 1 |
+| test_db_loot_roller | 0 | 74 | 0 | 0 |
+| test_db_loot_rules | 0 | 1 | 0 | 0 |
+| test_db_loot_ten | 0 | 90 | 0 | 0 |
 | test_db_site_after | 0 | 81 | 0 | 0 |
 | test_s_site_dungeon_reach | 1 | 125 | 0 | 1 |
+| test_save_released_formats | 0 | 89 | 0 | 0 |
+| test_save_scale_recovery_and_migration | 0 | 7 | 0 | 0 |
 | test_site_dungeon_plan | 1 | 478 | 0 | 0 |
 | test_site_dungeon_story | 0 | 95 | 0 | 0 |
 | test_site_presets | 0 | 406 | 0 | 0 |
@@ -50,6 +58,37 @@ SUMMARY: 109/109 PASS, 0 FAIL
   [FAIL] [K4:smugglers_cove] 30 seeds x tiers 1-6 lint clean, every room of its own levels has one of its purposes -- ["DEN_TOO_BIG:5 rooms, 1 levels"]
   [FAIL] [K4:cult_shrine] 30 seeds x tiers 1-6 lint clean, every room of its own levels has one of its purposes -- ["DEN_TOO_BIG:6 rooms, 1 levels"]
 SUMMARY: 14/21 PASS, 7 FAIL
+```
+
+**NEWER_0e2da5ad_test_s_site_dungeon_reach** (rc=1, 177 s)
+```
+  [FAIL] SR3 3 of 4 clues, notes and marks prompt and are read into the save (3 prompted)
+SUMMARY: 6/7 PASS, 1 FAIL
+(tail)
+     not read: lore:lore:0 (nearest s|clue:clue:sec0:plan)
+  [FAIL] SR3 3 of 4 clues, notes and marks prompt and are read into the save (3 prompted)
+  [PASS] SR4 puzzle pz0 (counterweight_scales) gives to 4 presses of the interact key; what it guarded (reward) is given
+  [PASS] SR5 the save round-trips clues read and puzzles solved
+  [PASS] SR5 a save without them keeps the old shape
+SUMMARY: 6/7 PASS, 1 FAIL
+WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+**NEWER_0e2da5ad_test_site_dungeon_plan** (rc=1, 631 s)
+```
+  [FAIL] [K:beast_nest] 200 seeds x tiers 1-6 lint clean -- seed 1000 tier 1: ["DEN_TOO_BIG:5 rooms, 1 levels"]
+  [FAIL] [K:cave] 200 seeds x tiers 1-6 lint clean -- seed 476140 tier 1: ["DEN_TOO_BIG:6 rooms, 1 levels"]
+  [FAIL] [K:crypt] 200 seeds x tiers 1-6 lint clean -- seed 48514 tier 1: ["DEN_TOO_BIG:5 rooms, 1 levels"]
+  [FAIL] [K:cult_shrine] 200 seeds x tiers 1-6 lint clean -- seed 1283878 tier 1: ["DEN_TOO_BIG:5 rooms, 1 levels"]
+  [FAIL] [K:fey_hollow] 200 seeds x tiers 1-6 lint clean -- seed 143542 tier 1: ["DEN_TOO_BIG:6 rooms, 1 levels"]
+  [FAIL] [K:ice_cavern] 200 seeds x tiers 1-6 lint clean -- seed 48514 tier 1: ["DEN_TOO_BIG:5 rooms, 1 levels"]
+  [FAIL] [K:insect_hive] 200 seeds x tiers 1-6 lint clean -- seed 523654 tier 1: ["DEN_TOO_BIG:6 rooms, 1 levels"]
+  [FAIL] [K:lair] 200 seeds x tiers 1-6 lint clean -- seed 143542 tier 1: ["DEN_TOO_BIG:5 rooms, 1 levels"]
+  [FAIL] [K:oubliette] 200 seeds x tiers 1-6 lint clean -- seed 96028 tier 1: ["DEN_TOO_BIG:5 rooms, 1 levels"]
+  [FAIL] [K:smugglers_cove] 200 seeds x tiers 1-6 lint clean -- seed 1093822 tier 1: ["DEN_TOO_BIG:6 rooms, 1 levels"]
+  [FAIL] [N2] dungeon.loop_ratio sets the loops -- 4 vs 16
+SUMMARY: 98/109 PASS, 11 FAIL
 ```
 
 **content_12seeds** (rc=1, 224 s)
@@ -121,6 +160,26 @@ test_db_judge_live: 6 passed, 0 failed
 SUMMARY: 14/21 PASS, 7 FAIL
 ```
 
+**test_db_loot_reach** (rc=0, 230 s)
+```
+SUMMARY: 8/8 PASS, 0 FAIL
+```
+
+**test_db_loot_roller** (rc=0, 74 s)
+```
+SUMMARY: 15/15 PASS, 0 FAIL
+```
+
+**test_db_loot_rules** (rc=0, 1 s)
+```
+SUMMARY: 15/15 PASS, 0 FAIL
+```
+
+**test_db_loot_ten** (rc=0, 90 s)
+```
+SUMMARY: 7/7 PASS, 0 FAIL
+```
+
 **test_db_site_after** (rc=0, 81 s)
 ```
 DB_SITE_AFTER_SUMMARY: passed=36 failed=0 total=36
@@ -139,6 +198,15 @@ SUMMARY: 6/7 PASS, 1 FAIL
 SUMMARY: 6/7 PASS, 1 FAIL
 WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_save_released_formats** (rc=0, 89 s)
+```
+RELEASED_SAVE_FORMATS_SUMMARY: passed=50 failed=0
+```
+
+**test_save_scale_recovery_and_migration** (rc=0, 7 s)
+```
 ```
 
 **test_site_dungeon_plan** (rc=1, 478 s)
