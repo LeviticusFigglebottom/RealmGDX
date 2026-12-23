@@ -81,9 +81,10 @@ func _eat_from_pack(iid: int) -> String:
 	var b := page._card_box.find_child("EquipActionButton", true, false) as Button
 	if b == null or b.disabled:
 		return ""
+	var verb := b.text
 	b.pressed.emit()
 	await p.frames(3)
-	print("    clicked %s; the page says: \"%s\"; notice: %s; still there: %s" % [b.text, page.get_error(), p.toast().replace("\n", " | "), p.ledger().get_item(p.v.local_slot, iid) != null])
+	print("    clicked %s; the page says: \"%s\"; notice: %s; still there: %s" % [verb, page.get_error(), p.toast().replace("\n", " | "), p.ledger().get_item(p.v.local_slot, iid) != null])
 	return said
 
 
@@ -171,6 +172,7 @@ func _run() -> void:
 	var cond0 := p.condition()
 	await p.station("kitchen")
 	await _cook()                                     # an hour goes by
+	await p.close_all()
 	await p.sleep_flagon()                              # and a night
 	var f1 := _fresh(kept)
 	_ok("TB7", _meal().get("rows", -1) == 0 and not p.condition().contains("Well fed"), "its hours over, it is gone from the HUD", p.condition())
@@ -250,7 +252,7 @@ func _setting(mode: String) -> void:
 	_ok("TB9", up and iid != 0 and needs.active() == (mode == "full") and String(p.v.session.player_needs_mode) == mode and note.contains("Well fed") and p.condition().contains("Well fed") and _quicker(fed, plain),
 		"needs %s: cooked, eaten off the card, and it acts" % mode, "purse %s, %s; %s; HUD %s; stamina %.2f against %.2f" % [b["purse"], eat.get("text", "no row"), note, p.condition(), fed, plain])
 	await p.sleep_flagon()
-	_ok("TB9", int(_meal().get("rows", -1)) == 0 and not p.condition().contains("Well fed") and needs.last_toast.contains("worn off"), "needs %s: it ends by the clock and says so" % mode, "%s; HUD %s; %s" % [_meal(), p.condition(), needs.last_toast])
+	_ok("TB9", int(_meal().get("rows", -1)) == 0 and not p.condition().contains("Well fed") and needs.last_toast.contains("worn off"), "needs %s: it ends by the clock and says so" % mode, "%s; HUD %s; %s" % [str(_meal()), p.condition(), needs.last_toast])
 	await p.close_journey()
 
 

@@ -231,7 +231,7 @@ func _rules(own: ItemModel, slip_cp: float) -> void:
 	var worst := -1.0e9
 	var worst_id := ""
 	var n := 0
-	for w: Dictionary in CombatData.combat("weapons").get("weapons", []):
+	for w: Dictionary in WeaponLoadoutController.get_all_weapon_entries():
 		for used: float in [0.45, 0.75, 1.0]:
 			var it := GearMaker.make(led.data, String(w["id"]), GearMaker.context(p.v.session, 7, "rich", 600 + n), {"tier": "steel"})
 			if it == null:
@@ -252,6 +252,8 @@ func _rules(own: ItemModel, slip_cp: float) -> void:
 	own.condition["state"] = "worn"
 	var r := g.submit.call(&"repair_item", {"item_id": own.item_id}) as Dictionary
 	_ok("MD6", not bool(r.get("ok", true)) and String(r.get("error", "")).contains("forge"), "a whetstone (his ledger's Mend too) does not mend a worn blade", str(r))
+	if not MendRules.has_stone(led, p.v.local_slot):
+		g.take_new(GearMaker.make(led.data, "whetstone", GearMaker.context(p.v.session, 7)))
 	own.condition["durability_hits"] = int(own.condition["max_durability_hits"] * 0.8)
 	own.condition["state"] = "sound"
 	r = g.submit.call(&"repair_item", {"item_id": own.item_id})

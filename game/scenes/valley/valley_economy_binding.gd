@@ -136,8 +136,11 @@ func hub_ctx() -> Dictionary:
 	session.ensure_hub_models(slot)
 	if session.purse != null:
 		session.purse.reconcile(slot)
+	if host != null and host.has_method(&"_ensure_gear"):
+		host.call(&"_ensure_gear")
 	return {
 		"ledger": ledger(),
+		"gear_host": host.get(&"valley_gear") if host != null else null,     # cloud W: without it a thing eaten off the page was gone and did nothing
 		"crafting_data": crafting_data(),
 		"craft_station": "st.guild_forge",
 		"require_materials": true,
