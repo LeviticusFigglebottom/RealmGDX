@@ -8587,6 +8587,8 @@
     "valley.combat_encounters.ser_aldric_is_not_in_the_yard": "Ser Aldric is not in the yard at this hour.",
     "valley.combat_encounters.get_your_breath_first": "Get your breath first.",
     "valley.combat_encounters.ser_aldric_raises_his_heater": "Ser Aldric raises his heater shield: 'Show me your guard!'",
+    "valley.combat_encounters.twice_i_have_beaten_that_guard": "\"Twice I have beaten that guard down. The third time I come through it. Move your feet.\"",
+    "valley.combat_encounters.now_the_wide_one_no_guard_holds": "\"Now the wide one. No guard holds it and no blade turns it. Step out of it!\"",
     "emergent.notice_board_view.writs_posted": "Writs posted",
     "emergent.notice_board_view.what_you_know": "What you know",
     "emergent.notice_board_view.in_all": "{all_contracts} in all",
@@ -9308,6 +9310,13 @@
     "new_game.year": "+{yr_step} year{yr_step2}",
     "new_game.changed_2": "{count} changed",
     "valley.session.d_left": "{quest_kind}: {giver_offer} ({days_remaining}d left, {stage}).",
-    "codex.entry.a_day": "{money} a day"
+    "codex.entry.a_day": "{money} a day",
+    "valley.world.the_country_round": "The country round {settlement_name}",
+    "valley.world.far_roofs_rise_along_the": "Far roofs rise along the skyline{there}.",
+    "valley.world.those_of_first": ", those of {there} first",
+    "valley.world.the_last_doors_are_hung": "{there}: the last doors are hung.",
+    "valley.world.close_by": "Close by",
+    "valley.world.is_being_raised_of_kinds_of": "{there} is being raised: {done} of {of} kinds of building have their timbers up.",
+    "valley.world.what_stands_close_by": "What stands close by"
   }
 }

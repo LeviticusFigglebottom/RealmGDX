@@ -2258,7 +2258,7 @@ func export_state_dict() -> Dictionary:
 		"sub_sims": {
 			"herbalism": herbalism_sim.export_state_dict(true),
 			"astronomy": astronomy_sim.export_state_dict(true),
-			"wildlife": RealmRng.decode_json_safe(wildlife_sim.export_state_dict()),
+			"wildlife": RealmRng.plain(wildlife_sim.export_state_dict()),
 			"mining": mining_sim.export_state_dict(),
 		},
 	}

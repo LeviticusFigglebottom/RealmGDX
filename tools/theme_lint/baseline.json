@@ -617,7 +617,7 @@
       "rule": 1
     },
     "game/world/region/region_pager.gd": {
-      "palette": 8
+      "palette": 3
     },
     "game/world/region/region_sites.gd": {
       "noun": 1,
@@ -1158,7 +1158,7 @@
     "game/world/realm/realm_watch.gd": {"noun:herald": 1, "noun:mercenary": 1, "path:fantasy": 1},
     "game/world/region/region_biome_look.gd": {"palette:#16343a": 1, "palette:#3e6a6e": 1, "palette:#9cc8ee": 1, "palette:#c8d8e4": 1, "palette:#eef0f4": 1, "palette:#fff2d8": 1, "palette:color(9.0, 0.0, float(m._strata.size()": 1, "palette:color(9999.0, 1.0, 0.5, 0.0)": 1},
     "game/world/region/region_design.gd": {"rule:cart": 1},
-    "game/world/region/region_pager.gd": {"palette:#2c4420": 1, "palette:#3c5f78": 1, "palette:#4a3a28": 2, "palette:#5a4630": 2, "palette:#6b5236": 1, "palette:#7c6c50": 1},
+    "game/world/region/region_pager.gd": {"palette:#2c4420": 1, "palette:#3c5f78": 1, "palette:#7c6c50": 1},
     "game/world/region/region_sites.gd": {"noun:longhouse": 1, "palette:#8c6e48": 1},
     "game/world/roadside/region_roadside.gd": {"palette:#1e150e": 1, "palette:#2a2018": 1, "palette:#d8ccb0": 1, "palette:#f2e5c8": 1, "rule:cart": 2, "rule:carts": 2},
     "game/world/roadside/roadside_props.gd": {"rule:cart": 2, "rule:iron": 3},

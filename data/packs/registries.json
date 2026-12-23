@@ -2717,6 +2717,11 @@
    ]
   },
   {
+   "id": "themes.structures.country_bridge",
+   "match": "themes/*/structures/country_bridge.json",
+   "collections": []
+  },
+  {
    "id": "themes.structures.furnish_archetypes",
    "match": "themes/*/structures/furnish_archetypes.json",
    "collections": []

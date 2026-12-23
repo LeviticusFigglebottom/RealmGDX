@@ -293,7 +293,7 @@ func _foes() -> Variant:
 
 
 ## Whom he may strike from up there (SaddleFight.foes).
-func _saddle_rows(slot: int) -> Array:
+func _foes_near(slot: int) -> Array:
 	var foes: Variant = _foes()
 	return (foes as Object).call(&"get_lock_on_candidates", slot, false) if foes != null else []
 
@@ -305,7 +305,7 @@ func _arm_rider(slot: int, a: RigActor, hb: HorseBody) -> void:
 	if a.saddle != null and a.saddle.hb == hb:
 		return
 	var f := SaddleFight.new(hb, a)
-	f.foes = _saddle_rows.bind(slot)
+	f.foes = _foes_near.bind(slot)
 	f.shape_cut = _shape_cut.bind(slot)
 	f.land_lance = _land_lance.bind(slot)
 	f.struck.connect(_on_struck.bind(slot))
@@ -350,7 +350,23 @@ func _land_lance(row: Dictionary, at: Vector3, speed: float, slot: int) -> Dicti
 	charges += 1
 	_blow = {"handled": true, "ok": true, "kind": "lance", "damage_mult": snappedf(mult, 0.001), "speed_mps": snappedf(speed, 0.01), "weapon_id": _weapon_id(),
 		"lance_shattered": bool(lr.get("lance_shattered", false))}
-	return (host.call(&"dungeon_fight") as DungeonFight).land_lance(slot, row, at, mult, float(lr.get("poise_impact", 26.0)))
+	var res := (host.call(&"dungeon_fight") as DungeonFight).land_lance(slot, row, at, mult, float(lr.get("poise_impact", 26.0)))
+	if bool(res.get("hit", false)) and not bool(res.get("blocked", false)):
+		_throw_down(row, hb, String(res.get("target_id", "")), slot)
+	return res
+
+
+## He goes down and out of her way, to the side of her he stood on (dead ahead: the lance's side, the right).
+const CLEAR_M := 1.7                 # from the line she runs on to where he comes to lie
+func _throw_down(row: Dictionary, hb: HorseBody, id: String, slot: int) -> void:
+	var foes: Variant = host.call(&"fight_foes", slot)
+	if not (foes is Object) or not (foes as Object).has_method(&"throw_down"):
+		return
+	var f := hb.forward()
+	var right := Vector3(-f.z, 0.0, f.x)
+	var beside := ((row.get("feet", row["point"]) as Vector3) - hb.global_position).dot(right)
+	var side := 1.0 if beside > -0.1 else -1.0
+	(foes as Object).call(&"throw_down", id, right * side + f * 0.3, clampf(CLEAR_M - absf(beside), 0.5, CLEAR_M))
 
 
 var _blow: Dictionary = {}           # the blow in hand, as begun

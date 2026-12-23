@@ -17,6 +17,7 @@ const SURFACE_SFX := {
 	VoxelPalette.Surface.GLASS: {step = &"step_glass", land = &"land_glass", hit = &"clink_glass"},
 	VoxelPalette.Surface.CLOTH: {step = &"step_cloth", land = &"land_cloth", hit = &"thud_cloth"},
 	VoxelPalette.Surface.GRASS: {step = &"step_grass", land = &"land_grass", hit = &"rustle_leaf"},
+	VoxelPalette.Surface.PANE:  {step = &"step_glass", land = &"land_glass", hit = &"clink_glass"},
 	VoxelPalette.Surface.SEEP:  {step = &"step_water", land = &"splash",     hit = &"splash"},
 }
 

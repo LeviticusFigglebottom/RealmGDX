@@ -49,7 +49,7 @@ NAME_SET = re.compile(r"\b(?:name|theme_type_variation|format|schema|script|bus|
 OK_MARK = re.compile(r"#\s*l10n: ok \(.{8,}\)")
 DEV_WORDS = re.compile(r"\b[a-z]+(?:_[a-z0-9]+)+\b(?!\])|\b[A-Za-z]+\.[a-z]\w*\(|\(\?[:<=!]")
 ARM = re.compile(r'\s*(?:"[^"\n]*"|\w+)(?:\s*,\s*(?:"[^"\n]*"|\w+))*\s*:(?!=)')
-LOG_STMT = re.compile(r"\s*(?:print\w*|push_error|push_warning|printerr|assert|(?:\w+\.)?register_(?:command|subsystem))\(")
+LOG_STMT = re.compile(r"\s*(?:print\w*|push_error|push_warning|printerr|assert|(?:\w+\.)?register_(?:command|subsystem)|_arrival_note)\(")
 # A command of the developers' console, and what it prints: the function's whole body.
 DEV_FUNC = re.compile(r"^(?:static )?func _(?:cmd|inspect|register_dev|register_console|setup_dev|bind_dev)\w*\(.*?(?=^(?:static )?func |\Z)", re.M | re.S)
 TYPES = {"Button", "Label", "Panel", "Control", "Window", "Theme", "Node"}   # theme types and classes, never shown
