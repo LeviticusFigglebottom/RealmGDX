@@ -585,6 +585,50 @@
     {
      "arguments": [
       {
+       "name": "realm_id",
+       "type": "int"
+      },
+      {
+       "name": "on_realm_id",
+       "type": "int"
+      }
+     ],
+     "name": "debug_declare_war",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      }
+     ],
+     "name": "war_calls",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "army_id",
+       "type": "int"
+      },
+      {
+       "name": "troops",
+       "type": "int"
+      }
+     ],
+     "name": "debug_set_host_troops",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
        "name": "settlement_id",
        "type": "int"
       }
@@ -905,6 +949,18 @@
       }
      ],
      "name": "war_targets",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      }
+     ],
+     "name": "war_terms",
      "return_value": {
       "type": "Array"
      }
