@@ -85,6 +85,29 @@ func _ask(v: LivingValley, cid: String) -> Dictionary:
 	return r
 
 
+## The watch comes for the arsonist (it takes the warrant at once since QA audit 2 #4) and its card would lie over every
+## card this test opens: the player lets it come and pays, or goes to the cells and sits it out.
+func _answer_watch(v: LivingValley, slot: int) -> void:
+	if not v.session.deeds.arrest_goal(slot).is_empty() and _purse(v) < 600:      # the bread he burnt is 160 to 300 coppers
+		v.session.surfaces.credit_coin(slot, 600 - _purse(v))
+		v.session.purse.reconcile(slot)
+	for _i in 900:
+		if LJ.card_ids(v).has("arrest:pay"):
+			if not LJ.press_card(v, "arrest:pay"):
+				LJ.press_card(v, "arrest:jail")
+			await _frames(4)
+			if LJ.card_ids(v).has("wait_out"):
+				LJ.press_card(v, "wait_out")
+				await _frames(4)
+		elif v.session.deeds.arrest_goal(slot).is_empty():
+			break
+		await process_frame
+	for _k in 3:
+		if LJ.card_ids(v).has("leave"):
+			LJ.press_card(v, "leave")
+			await _frames(2)
+
+
 ## Walks up to a follower and opens their card. True when the card is open with `want` on it.
 func _open_card(v: LivingValley, cid: String, want: String) -> bool:
 	var a := life._body_actor(v, v.local_slot, cid)
@@ -182,12 +205,16 @@ func _run() -> void:
 	var from := v.player_actor.global_position
 	var to := ValleyDeeds.GRANARY_POS + Vector3(-6.0, 0.0, -2.0)
 	await LJ.walk_to(self, v, to, 0.0)
-	await _frames(90)
-	var far := 0.0
-	for cid: String in _party_ids(v):
-		var a := life._body_actor(v, slot, cid)
-		far = maxf(far, INF if a == null else Vector2(a.global_position.x - v.player_actor.global_position.x, a.global_position.z - v.player_actor.global_position.z).length())
-	_gate("LC4", far <= 9.0, "the party follows the player %.0f m across town" % from.distance_to(v.player_actor.global_position), "farthest %.1f m" % far)
+	var far := INF
+	var waited := 0
+	while far > 9.0 and waited < 900:      # they walk round the granary's yard, at their own pace: counted when they are there
+		await _frames(10)
+		waited += 10
+		far = 0.0
+		for cid: String in _party_ids(v):
+			var a := life._body_actor(v, slot, cid)
+			far = maxf(far, INF if a == null else Vector2(a.global_position.x - v.player_actor.global_position.x, a.global_position.z - v.player_actor.global_position.z).length())
+	_gate("LC4", far <= 9.0, "the party follows the player %.0f m across town" % from.distance_to(v.player_actor.global_position), "farthest %.1f m after %d frames" % [far, waited])
 
 	# LC5: a deed at the granary; they react, by name.
 	var before := {}
@@ -211,23 +238,19 @@ func _run() -> void:
 	_gate("LC5", granary_ok and changed > 0 and said.size() >= changed and named,
 		"burning the granary changes approval and each companion says so by name",
 		"changed=%d said=%d first=%s" % [changed, said.size(), String(said[0]["line"]) if not said.is_empty() else "-"])
-	for _k in 3:
-		if LJ.card_ids(v).size() > 0:
-			LJ.press_card(v, "leave")
-			LJ.press_card(v, "arrest:pay")
-			LJ.press_card(v, "arrest:jail")
-			await _frames(2)
+	await _answer_watch(v, slot)
 
 	# LC6: camp at night by a fire the player sets (he waits for dusk with the rest key: a journey begins at 15:00).
 	var rq := ValleyRest.of(v)
-	rq.open_wait()
-	await _frames(2)
-	if rq.card_open() and rq.choice_ids().has("wait_dusk"):
-		rq._card.choice_selected.emit("wait_dusk")
-		await _frames(3)
-	if rq.card_open():
-		rq._card.choice_selected.emit("leave")
+	for _n in 4:                          # dusk where it is offered, else (in the hour before it) an hour
+		if FlagonDoor.valley_minute_of_day(v) >= ValleyOrientation.SLEEP_FROM_HOUR * 60 or FlagonDoor.valley_minute_of_day(v) < 300:
+			break
+		rq.open_wait()
 		await _frames(2)
+		if rq.card_open():
+			rq._card.choice_selected.emit("wait_dusk" if rq.choice_ids().has("wait_dusk") else "wait_hour")
+			await _frames(3)
+	await _answer_watch(v, slot)
 	var party_now: Array = _party_ids(v)
 	var cid6 := String(party_now[0]) if not party_now.is_empty() else ""
 	var app6 := {}

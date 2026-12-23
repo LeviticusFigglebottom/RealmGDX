@@ -365,8 +365,8 @@ func _run() -> void:
 				await _stand(v, (lp.placed["tax_notice"]["use"] as Vector3) + Vector3(0.0, 0.0, 0.4), lp.placed["tax_notice"]["pos"])
 				await _press_action(&"interact")
 				var t := _card_text(v)
-				# Cloud Z: T's B5 words the money "coin" where it was "cp".
-				_gate("L2", t.contains("By order of") and t.contains("tax") and (t.contains("cp (was") or t.contains("coin (was")), "its card names the decree, the tax and the stall prices", t.replace("\n", " | ").left(300))
+				# The money word is X's: coppers.
+				_gate("L2", t.contains("By order of") and t.contains("tax") and (t.contains("coppers (was") or t.contains("copper (was")), "its card names the decree, the tax and the stall prices", t.replace("\n", " | ").left(300))
 				lw.close_card()
 				await _frames(2)
 			var after := lw.stall_prices(8)

@@ -182,7 +182,10 @@ func _run() -> void:
 		"strangers never spoken to go without a word; those spoken to are missed", str(lines))
 
 	# ---- VS5: a trip's date
+	# With the country off no trip is offered to a player (QA audit 2 #2); the developer's switch builds the other town on
+	# this ground, and the card's words are the same ones. test_arrival_truth AT7 walks the player's way with the country on.
 	var rt := ValleyRoadTravel.of(v)
+	rt.rebuild_trips = true
 	var dest := rt.destinations(v.local_slot)
 	var out: Dictionary = rt.travel(v.local_slot, int(dest[0]["idx"]), "road") if not dest.is_empty() else {}
 	await _frames(6)
