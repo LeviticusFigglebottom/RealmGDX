@@ -5113,7 +5113,7 @@ func action_throw(hard: bool) -> Dictionary:
 		return {"ok": false}
 	var f := Throwing.force(name, hard)
 	# How well it is made and of what, as a blow with it would tell (get_active_moveset has both in its damage).
-	var made := float(weapon_loadout.get_active_moveset().get("base_damage", WeaponLoadoutController.NO_PROFILE_DMG)) / WeaponLoadoutController.NO_PROFILE_DMG
+	var made := float(weapon_loadout.get_active_moveset().get("base_damage", Throwing.struck(name))) / Throwing.struck(name)
 	var tier := String(weapon_loadout.get_active_loadout().get("material_tier", "steel"))
 	var shot := _solve_shot(float(f.speed_mps), RangedArrowProjectile.GRAVITY)
 	var vel: Vector3 = shot["velocity"]

@@ -270,7 +270,7 @@ static func stat_rows(it: ItemModel) -> Array[Dictionary]:
 					out.append(_row("burns", "Thrown, burns", float((Throwing.data(hurled)["fire"] as Dictionary)["burn_s"]), "%.0f seconds", 1))
 				_:
 					if hurled != "":
-						out.append(_row("thrown", "Thrown, damage", float(Throwing.force(hurled, true).damage) * float(mv["base_damage"]) / WeaponLoadoutController.NO_PROFILE_DMG, "%.0f", 1))
+						out.append(_row("thrown", "Thrown, damage", float(Throwing.force(hurled, true).damage) * float(mv["base_damage"]) / Throwing.struck(hurled), "%.0f", 1))
 			if Throwing.work(hurled) != &"":
 				out.append(_row("weight", "Weight", it.effective_weight_kg(), "%.1f kg", -1))
 				return out

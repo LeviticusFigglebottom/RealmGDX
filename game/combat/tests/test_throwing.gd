@@ -171,7 +171,7 @@ func _run() -> void:
 	var own := {}
 	for id: String in ["wpn.thrown.knife", "wpn.thrown.javelin", "wpn.thrown.axe", "wpn.thrown.rock"]:
 		var mv := WeaponLoadoutController.get_moveset_profile("arming_sword", id, false, "steel", "")
-		own[id.get_slice(".", 2)] = snappedf(float(mv.base_damage) * Throwing.worth(id) / float(WeaponLoadoutController.MATERIAL_TIER_DMG_MULT.get("steel", 1.0)), 0.1)
+		own[id.get_slice(".", 2)] = snappedf(float(mv.base_damage) * Throwing.dealt(WeaponLoadoutController.get_weapon_entry(id)) / clampf(Throwing.dealt(WeaponLoadoutController.get_weapon_entry(id)), 6.0, Throwing.STRUCK) / float(WeaponLoadoutController.MATERIAL_TIER_DMG_MULT.get("steel", 1.0)), 0.1)
 	u.check(absf(own.knife - 15.0) < 0.2 and absf(own.javelin - 26.0) < 0.2 and absf(own.axe - 26.0) < 0.2 and absf(own.rock - 9.0) < 0.2, "OWN a knife, a javelin, an axe and a stone are not the same throw", own)
 	u.check(Throwing.dtype("sling_stone") == "crush" and Throwing.dtype("throwing_axe") == "cut" and Throwing.dtype("javelin") == "pierce" and Throwing.dtype("arrow") == "pierce", "OWN a stone bruises, an axe cuts, a point pierces")
 

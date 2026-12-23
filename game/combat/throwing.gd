@@ -55,6 +55,20 @@ static func data(name: String) -> Dictionary:
 	return WeaponLoadoutController.get_weapon_entry(weapon_id(name))
 
 
+## In the hand it strikes no harder than STRUCK (a javelin is no better spear than a spear; WeaponLoadoutController).
+const STRUCK := 18.0
+static func dealt(wrow: Dictionary) -> float:
+	var sum := 0.0
+	for k: String in wrow.get("dmg", {}):
+		sum += float(wrow["dmg"][k])
+	return sum
+
+
+## Its blow in the hand, plain: how well one is made, and of what, is told against it.
+static func struck(name: String) -> float:
+	return clampf(dealt(data(name)), 6.0, STRUCK)
+
+
 ## What a flick or the hard throw of it does: {speed_mps, damage, damage_type, poise, armor_pierce}. One the data has no
 ## `throw` for goes as the thrown family does (movesets.json).
 static func force(name: String, hard: bool) -> Dictionary:
