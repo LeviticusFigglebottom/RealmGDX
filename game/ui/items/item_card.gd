@@ -38,6 +38,8 @@ static func fill(box: VBoxContainer, it: ItemModel, opts: Dictionary = {}) -> vo
 		grid.add_child(_cell(_against(r, other.get(String(r["key"]), {})), false, true))
 	if not other.is_empty():
 		box.add_child(Page.line("Set against your %s." % rival.display_name, "SubtitleLabel"))
+	for w: String in TableRules.card_lines(opts.get("ledger", null), it):      # cloud W: how a dish keeps, what it does
+		box.add_child(Page.line(w))
 	for w: String in warnings(it):
 		box.add_child(Page.line(w, "SectionLabel"))
 	if String(opts.get("note", "")) != "":
@@ -94,6 +96,8 @@ static func warnings(it: ItemModel) -> Array[String]:
 	var st := String(it.condition.get("state", "sound"))
 	if st != "sound":
 		out.append(String(STATE_WORDS.get(st, st)).capitalize() if st != "broken" else "Broken: a smith must remake it")
+	if it.condition.has(MendRules.PATCHED):
+		out.append(MendRules.word("patched"))
 	if it.craft_spec.has(ValleyGear.LOAN_KEY):
 		out.append(GearCatalog.word("borrowed") % String(it.craft_spec[ValleyGear.LOAN_KEY]))
 	if it.is_stolen():

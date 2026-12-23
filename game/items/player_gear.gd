@@ -112,7 +112,8 @@ static func stack_key(it: ItemModel) -> String:
 	var by_the_handful := it.base_id.begins_with("wpn.thrown.")        # javelins and knives are counted, as arrows are
 	if (not GearCatalog.kind(it) in [&"food", &"potion", &"tool"] and not by_the_handful) or it.promoted or it.custom_name != "":
 		return ""
-	return "%s|%s|%s|%s" % [it.base_id, it.display_name, GearCatalog.band(it), it.is_stolen()]
+	return "%s|%s|%s|%s%s" % [it.base_id, it.display_name, GearCatalog.band(it), it.is_stolen(),
+		"|%d" % int(it.craft_profile[TableRules.COOKED_KEY]) if it.craft_profile.has(TableRules.COOKED_KEY) else ""]     # cloud W: one pot, one stack
 
 
 ## Another of the same make of thing in the pack (thrown weapons: the next to hand), or null.
@@ -286,6 +287,8 @@ func use_item(iid: int) -> Dictionary:
 		var w := in_hand()
 		if w == null or not GearCatalog.kind(w) == &"weapon":
 			return {"ok": false, "error": "Take a blade in hand first.", "why": "no_blade"}
+		if not MendRules.stone_will_do(w):   # cloud W: a stone keeps an edge; a worn blade wants the forge
+			return {"ok": false, "error": MendRules.word("whet_worn"), "why": "worn"}
 		if int(w.condition["durability_hits"]) >= int(w.condition["max_durability_hits"]) or not bool(_do(&"repair_item", {"item_id": w.item_id}).get("ok", false)):
 			return {"ok": false, "error": "The edge wants nothing.", "why": "sharp"}
 		changed.emit(slot)
@@ -302,6 +305,10 @@ func use_item(iid: int) -> Dictionary:
 	if not bool(r.get("ok", false)):
 		return r
 	out["spent"] = true
+	var ate: Dictionary = (r.get("effect", {}) as Dictionary).get("meal", {}) if r.get("effect") is Dictionary else {}
+	if not ate.is_empty():               # cloud W: what a cooked dish did (TableRules)
+		out["food"] = float(out["food"]) * float(ate["food_share"])
+		out["meal_line"] = String(ate["line"])
 	if cell != 0 and key != "":
 		for other: ItemModel in ledger.list_items(slot):
 			if stack_key(other) == key:

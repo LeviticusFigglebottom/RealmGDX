@@ -25,6 +25,7 @@ var host: Node = null
 var card: InteractionCardPresenter = null
 var open_station := ""
 var ordering := false               # the card shows the smith's order page
+var mending := 0                    # the piece the card's mending page shows (ItemLedger id; 0 = another page)
 var picks: Dictionary = {}          # slot -> {station: {recipe, material, process}}
 var last_result: Dictionary = {}
 var last_line := ""
@@ -96,6 +97,7 @@ func open(station: String) -> bool:
 		return false
 	open_station = station
 	ordering = false
+	mending = 0
 	if card == null or not is_instance_valid(card):
 		card = InteractionCardPresenter.new()
 		card.name = "CraftCard"
@@ -145,6 +147,8 @@ func choices(station: String) -> Array:
 	var out: Array = []
 	if ordering and station == "forge":
 		return _order_choices(sess, sc, slot)
+	if mending != 0 and station == "forge":
+		return _mend_choices(sess, sc, slot)
 	var deep := sc.deep_state(slot)
 	if mode == "deep" and not deep.is_empty() and String(deep.get("station", "")) == station:
 		match station:
@@ -203,6 +207,9 @@ func choices(station: String) -> Array:
 			"enabled": int(q["sold_today"]) < int(q.get("sales_cap", StationCraft.SALES_PER_DAY)) and int(q["price"]) <= int(q["purse_left"])})
 	if station == "forge":
 		_order_rows(out, sess, sc, slot)
+		_mend_row(out, sess, sc, slot)
+	if station == "kitchen":
+		_eat_row(out, sess, slot)
 	for md: String in StationCraft.MODES:
 		if md != mode:
 			out.append({"id": "mode:" + md, "text": {"simple": "Keep it simple", "standard": "Choose the recipe and materials", "deep": "Work it by hand"}[md],
@@ -316,6 +323,12 @@ func _on_choice(id: String) -> void:
 	if id.begins_with("order:"):
 		_on_order(id)
 		return
+	if id.begins_with("mend:"):
+		_on_mend(id)
+		return
+	if id.begins_with("eat:"):
+		_on_eat(int(id.substr(4)))
+		return
 	match id:
 		"anvil:begin", "anvil:resume":
 			res = {"ok": true}
@@ -415,6 +428,83 @@ func _on_order(id: String) -> void:
 	_present({"title": "Done" if bool(res.get("ok", false)) else "Not yet", "text": last_line})
 
 
+# ------------------------------------------------------------------ mending worn gear at the forge (MendRules)
+
+func _mend_row(out: Array, sess: ValleySession, sc: StationCraft, slot: int) -> void:
+	var worn := sc.mendable(sess, slot)
+	out.append({"id": "mend:open", "text": MendRules.word("open"), "enabled": not worn.is_empty(),
+		"hint": MendRules.word("none") if worn.is_empty() else MendRules.word("open_hint", {"piece": worn[0].display_name, "state": MendRules.state_word(worn[0])})})
+
+
+func _mend_choices(sess: ValleySession, sc: StationCraft, slot: int) -> Array:
+	var out: Array = []
+	var it: ItemModel = sess.m9_world.item_ledger.get_item(slot, mending)
+	if it != null:
+		var q := sc.mend_quote(sess, slot, it)
+		out.append({"id": "mend:next", "text": MendRules.word("piece", {"piece": it.display_name, "state": MendRules.state_word(it)}), "hint": MendRules.word("piece_hint")})
+		if MendRules.wants_mending(it):
+			var bars := int(q["bars"])
+			var short := bars > sess.surfaces.goods_of(slot, &"iron")
+			out.append({"id": "mend:self", "text": MendRules.word("self", {"time": ValleyLand.span_words(int(MendRules.doc()["minutes"]))}), "enabled": bool(q["can_self"]) and not short,
+				"hint": MendRules.word("self_broken") if bool(q["broken"]) else MendRules.word("self_done") if not bool(q["can_self"]) else MendRules.word("self_short") if short
+					else MendRules.word("self_hint", {"slips": VoiceWords.count(int(q["slips"]), "slip") + " of iron", "pct": roundi(float(q["reach"]) * 100.0),
+						"bar": MendRules.word("bar", {"n": sess.surfaces.goods_of(slot, &"iron")}) if bars > 0 else ""})})
+			var can := sess.surfaces.coin_of(slot) >= int(q["smith_cp"])
+			var away := sc.keeper_on_levy(sess, "forge")
+			out.append({"id": "mend:smith", "text": MendRules.word("smith_broken" if bool(q["broken"]) else "smith", {"price": VoiceWords.money(int(q["smith_cp"]))}),
+				"hint": MendRules.word("away" if away else "smith_hint" if can else "poor"), "enabled": can and not away})
+	out.append({"id": "mend:back", "text": MendRules.word("back"), "hint": ""})
+	out.append({"id": "leave", "text": "Leave", "hint": ""})
+	return out
+
+
+func _on_mend(id: String) -> void:
+	var sess := _session()
+	var worn := _sc().mendable(sess, _slot())
+	match id:
+		"mend:open", "mend:next":
+			var ids := worn.map(func(i: ItemModel) -> int: return i.item_id)
+			mending = int(ids[(ids.find(mending) + 1) % ids.size()]) if not ids.is_empty() else 0
+			_present({})
+			return
+		"mend:back":
+			mending = 0
+			_present({})
+			return
+	var res := send(&"station_mend", {"station": "forge", "item_id": mending, "by": id.get_slice(":", 1)})
+	if bool(res.get("ok", false)):
+		var land := ValleyLand.of(host)
+		if land != null:
+			land.pass_time(int(res["minutes"]))
+		last_line = MendRules.word("did_" + String(res["by"]), {"piece": String(res["display_name"]), "from": roundi(float(res["from"]) * 100.0), "to": roundi(float(res["to"]) * 100.0),
+			"price": VoiceWords.money(int(res["paid_cp"])), "time": ValleyLand.span_words(int(res["minutes"]))})
+	else:
+		last_line = MendRules.word("away") if String(res.get("error", "")) == "away" else outcome_line("forge", id, res)
+	_present({"title": "Done" if bool(res.get("ok", false)) else "Not yet", "text": last_line})
+
+
+# ------------------------------------------------------------------ eating what he has cooked (TableRules)
+
+## The freshest dish of his own making, to eat where he stands.
+func _eat_row(out: Array, sess: ValleySession, slot: int) -> void:
+	var led := sess.m9_world.item_ledger
+	if not led.is_slot_active(slot):
+		return
+	var best: ItemModel = null
+	for it: ItemModel in led.list_items(slot):
+		if TableRules.is_dish(it) and (best == null or int(it.craft_profile.get(TableRules.COOKED_KEY, 0)) > int(best.craft_profile.get(TableRules.COOKED_KEY, 0))):
+			best = it
+	if best != null:
+		out.append({"id": "eat:%d" % best.item_id, "text": TableRules.word("eat", {"dish": best.display_name}), "hint": " ".join(PackedStringArray(TableRules.card_lines(led, best)))})
+
+
+func _on_eat(iid: int) -> void:
+	var g: Variant = host.get(&"valley_gear")
+	var r: Dictionary = (g as ValleyGear).use(iid) if g is ValleyGear else {"ok": false, "error": ""}
+	last_line = String(r.get("meal_line", "")) if bool(r.get("ok", false)) else String(r.get("error", ""))
+	_present({"title": "Eaten" if bool(r.get("ok", false)) else "Not yet", "text": last_line})
+
+
 static func _first_up(s: String) -> String:
 	return s.left(1).to_upper() + s.substr(1)
 
@@ -444,6 +534,9 @@ func _say_made(st: String, id: String, res: Dictionary) -> void:
 		if land != null:
 			land.pass_time(mins)
 			last_line += " It took %s." % ("an hour" if mins == 60 else "%s hours" % str(snappedf(mins / 60.0, 0.5)).trim_suffix(".0"))
+	if st == "kitchen" and bool(res.get("ok", false)) and res.has("fair_cp"):       # cloud W: what the dish will do, and how it keeps
+		var led := _session().m9_world.item_ledger
+		last_line += " " + " ".join(PackedStringArray(TableRules.card_lines(led, led.get_item(_slot(), int(res["item_id"])))))
 	_present({"title": "Done" if bool(res.get("ok", false)) else "Not yet", "text": last_line})
 
 
@@ -456,6 +549,8 @@ static func outcome_line(station: String, id: String, res: Dictionary) -> String
 				return "That is all they will take from you today."
 			"buyer purse":
 				return "They have spent all they mean to spend today."
+			"spoilt":
+				return TableRules.word("spoilt_sale")
 			"nothing to sell":
 				return "You have nothing of this trade to sell."
 			"short of coin":

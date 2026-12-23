@@ -128,6 +128,8 @@ func refuses(it: ItemModel) -> String:
 	if keeper == "smith" and not k in [&"weapon", &"shield", &"armour"]:
 		return "I deal in iron. Try the market."
 	var st := _own_work(it)
+	if TableRules.spoilt(ledger(), it, int(session.chronicle.call(&"get_tick"))):
+		return TableRules.word("spoilt_sale")
 	if st != "":
 		var q := StationCraft.of(session).quote(session, slot, st, it)
 		if int(q["sold_today"]) >= int(q["sales_cap"]) or int(q["price"]) > int(q["purse_left"]):

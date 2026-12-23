@@ -18,6 +18,8 @@ extends RefCounted
 ##   station_order  {station, recipe, quality}       a piece ordered from the forge's own smith: part paid now, booked
 ##                                                   with the M13 commissions (EnchantingReservedCrafts), saved with them
 ##   station_collect {station, order_id}             fetched there once it is ready, the rest paid
+##   station_mend   {station, item_id, by}           worn gear mended at the forge: `self` for slips of iron, back to what
+##                                                   his hand can do; `smith` for coin, whole (MendRules)
 ##   station_buy    {station}                        the bench's keeper sells a bunch of herbs (bounded)
 ##
 ## What goes in matters: materials come out of the player's own goods (ValleySurfaces: iron, timber, grain,
@@ -42,7 +44,7 @@ const SCHEMA_VERSION := 1
 const NODE_META := &"w_station_craft"
 const MODES: Array[String] = ["simple", "standard", "deep"]
 const STATIONS: Array[String] = ["forge", "kitchen", "bench"]
-const OPS: Array[StringName] = [&"station_mode", &"station_craft", &"station_sell", &"station_buy", &"station_order", &"station_collect"]
+const OPS: Array[StringName] = [&"station_mode", &"station_craft", &"station_sell", &"station_buy", &"station_order", &"station_collect", &"station_mend"]
 const ORDERS_DATA := "ai/valley_smith_orders.json"
 
 const SALES_PER_DAY := 3
@@ -159,6 +161,8 @@ var made_by_slot: Dictionary = {}       # slot -> {station: n made}
 var deep_by_slot: Dictionary = {}       # slot -> {station, recipe, material, ...} an open hands-on loop
 var buyers: Dictionary = {}             # settlement id (String) -> {station: {glut, spent_cp, day}}
 var last_by_slot: Dictionary = {}       # slot -> last result (not saved)
+var slips_by_slot: Dictionary = {}      # slot -> slips of iron left of a cut bar (MendRules)
+static var planted_free_mend := false   # the planted fault of test_w_mend_live: the smith forgets to take his coin
 
 
 ## The session's crafting authority (one per ValleySession, kept on its meta).
@@ -181,6 +185,7 @@ static func register_ops() -> void:
 	CommandOps.register(&"station_buy", CommandOps.Route.SIM, ["station"])
 	CommandOps.register(&"station_order", CommandOps.Route.SIM, ["station", "recipe", "quality"])
 	CommandOps.register(&"station_collect", CommandOps.Route.SIM, ["station", "order_id"])
+	CommandOps.register(&"station_mend", CommandOps.Route.SIM, ["station", "item_id", "by"])
 
 
 # ------------------------------------------------------------------ reads (card, tests)
@@ -459,6 +464,8 @@ func handle(session: Object, cmd: GameCommand) -> Dictionary:
 			res = _cmd_order(session, cmd.slot, cmd.args)
 		&"station_collect":
 			res = _cmd_collect(session, cmd.slot, cmd.args)
+		&"station_mend":
+			res = _cmd_mend(session, cmd.slot, cmd.args)
 		_:
 			res = {"ok": false, "error": "unknown station op"}
 	last_by_slot[cmd.slot] = res
@@ -637,6 +644,7 @@ func _finish_made(session: Object, slot: int, station: String, made: Dictionary,
 	var it: ItemModel = led.get_item(slot, iid) if led != null else null
 	if it == null:
 		return {"ok": false, "error": "the made item is not in the ledger"}
+	TableRules.stamp(it, _tick(session))     # a dish keeps from the hour it was cooked
 	var domain := String((STATION_SPECS[station] as Dictionary)["domain"])
 	var prof: Dictionary = it.craft_profile.duplicate(true)
 	var q := quality01(domain, prof)
@@ -795,7 +803,7 @@ func _deep_kitchen(session: Object, slot: int, d: Dictionary, step: String) -> D
 			if String(dish.get("doneness", "")) == "underdone":
 				hands["core_temp_c"] = 45.0
 			elif bool(dish.get("charred", false)):
-				hands["core_temp_c"] = 160.0
+				hands["core_temp_c"] = 340.0        # past CraftProfile's "burnt" (1.4 x the top of a stew's 220 C): 160 came out as done
 			var made := _make(session, slot, "kitchen", String(d["recipe"]), String(d["material"]), "steady", "deep", hands)
 			deep_by_slot.erase(slot)
 			if not bool(made.get("ok", false)):
@@ -896,6 +904,8 @@ func best_piece(session: Object, slot: int, station: String) -> ItemModel:
 		var w: Variant = it.craft_profile.get("w_station") if it.craft_profile is Dictionary else null
 		if not (w is Dictionary) or String((w as Dictionary).get("station", "")) != station or String((w as Dictionary).get("mode", "")) == "ordered":
 			continue
+		if TableRules.spoilt(led, it, _tick(session)):
+			continue
 		var v := fair_value(it)
 		if v > best_v or (v == best_v and best != null and it.item_id < best.item_id):
 			best_v = v
@@ -920,6 +930,8 @@ func _cmd_sell(session: Object, slot: int, a: Dictionary) -> Dictionary:
 		return {"ok": false, "error": "not this buyer's trade"}
 	if it.is_stolen():
 		return {"ok": false, "error": "stolen"}
+	if TableRules.spoilt(led, it, _tick(session)):
+		return {"ok": false, "error": "spoilt"}
 	var q := quote(session, slot, station, it)
 	if int(q["sold_today"]) >= sales_cap(session, slot, station):  # cloud SK: SALES_PER_DAY + the trade and smithing trees'
 		return {"ok": false, "error": "day cap", "quote": q}
@@ -1133,6 +1145,77 @@ func _cmd_collect(session: Object, slot: int, a: Dictionary) -> Dictionary:
 		"display_name": it.display_name, "recipe": String(sp["recipe"]), "band": _band_word(quality01("forge", it.craft_profile))}
 
 
+# ------------------------------------------------------------------ mending worn gear (MendRules)
+
+## What the slot carries that wants mending, the worst first.
+func mendable(session: Object, slot: int) -> Array[ItemModel]:
+	var out: Array[ItemModel] = []
+	var led := _ledger(session)
+	if led != null and led.is_slot_active(slot):
+		out.assign(led.list_items(slot).filter(func(i: ItemModel) -> bool: return MendRules.wants_mending(i)))
+		out.sort_custom(func(a: ItemModel, b: ItemModel) -> bool:
+			var x := MendRules.share_left(a)
+			var y := MendRules.share_left(b)
+			return x < y if not is_equal_approx(x, y) else a.item_id < b.item_id)
+	return out
+
+
+## What mending `it` takes: {slips, bars (to cut now), have, reach 0..1, can_self, smith_cp, broken}.
+func mend_quote(session: Object, slot: int, it: ItemModel) -> Dictionary:
+	var per_bar := int(MendRules.doc()["slips_per_bar"])
+	var n := MendRules.slips_for(it)
+	var have := int(slips_by_slot.get(slot, 0))
+	var reach := MendRules.reach_of(hand_of(session, slot, "forge"))
+	return {"slips": n, "have": have, "bars": ceili(float(maxi(0, n - have)) / float(per_bar)), "reach": reach, "broken": MendRules.broken(it),
+		"can_self": not MendRules.broken(it) and MendRules.share_left(it) + 0.005 < reach,
+		"smith_cp": MendRules.smith_price(it, float(town_cost(session, {"goods": {"iron": 1}, "flora": {}})) / float(per_bar))}
+
+
+func _cmd_mend(session: Object, slot: int, a: Dictionary) -> Dictionary:
+	var led := _ledger(session)
+	var it: ItemModel = led.get_item(slot, int(a.get("item_id", 0))) if led != null and led.is_slot_active(slot) else null
+	if String(a.get("station", "")) != "forge" or it == null or led.is_away(slot, it.item_id) or not MendRules.wants_mending(it):
+		return {"ok": false, "error": "nothing to mend"}
+	var by_smith := String(a.get("by", "self")) == "smith"
+	var q := mend_quote(session, slot, it)
+	var surf := _surfaces(session)
+	var args := {"item_id": it.item_id, "settlement": _origin(session, slot)["settlement"]}
+	if by_smith:
+		if keeper_on_levy(session, "forge"):
+			return {"ok": false, "error": "away"}
+		if surf == null or surf.coin_of(slot) < int(q["smith_cp"]):
+			return {"ok": false, "error": "short of coin", "price_cp": int(q["smith_cp"])}
+		var maker: Dictionary = orders_doc()["maker"]
+		args.merge({"smith_id": int(maker["maker_id"]), "smith_name": String(maker["name"]), "remake": true})
+	else:
+		if not bool(q["can_self"]):
+			return {"ok": false, "error": "broken" if bool(q["broken"]) else "good enough"}
+		var short := shortfall(session, slot, {"goods": {"iron": int(q["bars"])}, "flora": {}})
+		if not short.is_empty():
+			return {"ok": false, "error": "short", "short": short, "station": "forge"}
+		args["reach"] = float(q["reach"])
+	var from := MendRules.share_left(it)
+	led.current_tick = _tick(session)
+	var r := led.submit_command(slot, "repair_item", args)
+	if not bool(r.get("ok", false)):
+		return r
+	var paid := 0
+	if by_smith:
+		paid = int(q["smith_cp"])
+		if not planted_free_mend:
+			surf.credit_coin(slot, -paid)
+	else:
+		surf.credit_goods(slot, &"iron", -int(q["bars"]))
+		slips_by_slot[slot] = int(q["have"]) + int(q["bars"]) * int(MendRules.doc()["slips_per_bar"]) - int(q["slips"])
+		var sk: Dictionary = skill_by_slot.get(slot, {})
+		sk["forge"] = mini(SKILL_MAX, int(sk.get("forge", SKILL_START)) + 1)      # half a piece's practice
+		skill_by_slot[slot] = sk
+	_reconcile(session, slot)
+	return {"ok": true, "station": "forge", "mended": true, "by": "smith" if by_smith else "self", "item_id": it.item_id, "display_name": it.display_name,
+		"from": snappedf(from, 0.001), "to": snappedf(MendRules.share_left(it), 0.001), "paid_cp": paid, "bars": 0 if by_smith else int(q["bars"]),
+		"slips_left": int(slips_by_slot.get(slot, 0)), "minutes": int(MendRules.doc()["minutes"])}
+
+
 # ------------------------------------------------------------------ helpers
 
 func _take(session: Object, slot: int, need: Dictionary) -> void:
@@ -1340,7 +1423,7 @@ static func _reconcile(session: Object, slot: int) -> void:
 # ------------------------------------------------------------------ save (ECON, `valley_craft`)
 
 func slot_to_dict(slot: int) -> Dictionary:
-	return {
+	var out := {
 		"schema_version": SCHEMA_VERSION,
 		"mode": String(mode_by_slot.get(slot, "")),
 		"day": int(day_by_slot.get(slot, -1)),
@@ -1350,9 +1433,13 @@ func slot_to_dict(slot: int) -> Dictionary:
 		"made": (made_by_slot.get(slot, {}) as Dictionary).duplicate(),
 		"deep": (deep_by_slot.get(slot, {}) as Dictionary).duplicate(true),
 	}
+	if int(slips_by_slot.get(slot, 0)) > 0:       # written only when he has some: an older journey has none
+		out["slips"] = int(slips_by_slot[slot])
+	return out
 
 
 func slot_from_dict(slot: int, d: Dictionary) -> String:
+	slips_by_slot.erase(slot)
 	if d.is_empty():
 		mode_by_slot.erase(slot)
 		day_by_slot.erase(slot)
@@ -1379,6 +1466,8 @@ func slot_from_dict(slot: int, d: Dictionary) -> String:
 		sk[k] = clampi(int(sk[k]), 0, SKILL_MAX)
 	skill_by_slot[slot] = sk
 	made_by_slot[slot] = _int_map(d.get("made", {}))
+	if CraftingData.is_finite_number(d.get("slips", 0)) and int(d.get("slips", 0)) > 0:
+		slips_by_slot[slot] = mini(int(d["slips"]), int(MendRules.doc()["slips_per_bar"]))
 	var dp: Dictionary = (d.get("deep", {}) as Dictionary).duplicate(true)
 	if dp.is_empty():
 		deep_by_slot.erase(slot)
