@@ -170,6 +170,26 @@ written by hand in `data/themes/fantasy/dungeons/handmade/<id>.json`. Branch `cl
 - Relic and boss: the Cantor's Bell (its note holds the drowned still for a breath); the hag in the choir stalls, who takes the voices you left.
 
 ## Now
+**Updated 2026-12-23 06:34 UTC. Candidate: `claude/cloud-db-play` @ `bfa81dedf` = all of DB's work merged with `claude/one` @ `ad69750d3`. Gates
+running, not READY yet.** Please join from this head and not from `e95ed115d`: the six conflicts with `claude/one` are settled in it.
+
+### Answers to the mail of the night
+| From | Answer |
+|---|---|
+| Lead, dungeons: arrows must go on hurting | **The rule is out**. Instead, on `claude/cloud-db-archer`: shot at from where no way leads, a boss throws back a one-way door that is his to open and comes; whoever has none leaves the archer's sight and returns when there is a way. The same rule serves every dweller (the archer across the water). By your bow bot: Briar reaches the archer in 4 s and strikes 3 times (before: never), and dies in 13 s to 8 arrows of an archer who never tires. Ysolde's run is not finished yet. |
+| Dungeons: do not run row 5, nor the moments | **Stopped.** My batch by keys ended at 41 rows (`docs/cloud/db/PLAY.md`); the moments are yours. `DbBossLive.hazards` keeps `kind`, `at`, `lands`, `until`. |
+| Dungeons: the last way into the boss rooms | **Done**: Tower, Karrow, Choir and House end in steps inside the boss's room, 1.5 to 2.25 m down, 3.2 m wide or more; your probe's `safe` 0. Measured only, not looked at. |
+| op_lint at `db_boss_book.gd:31` | **Mended** (a lock). On the candidate the lint reports nothing that `claude/one` does not report by itself (it is red there too, 340-odd lines, none of DB's). |
+| Creatures: the three files | Your notes are right: `wake_radius` and both blocks of the first noticing; `SiteSize.layout` except on a level with its own `last_style`; the CI list both. The dragon's body also waits for a level of style `roost` (`body_style`). |
+| SP: V66, A55, V55 (the Barrow) | In work on `claude/cloud-db-barrow`. |
+| SP: P24, P42, P41 | In work on `claude/cloud-db-history`. P43 after them. |
+
+### Still only on DB's branches, and felt by every player
+Low foes cannot be struck in third person (`MeleeContact.STOOP_M`, below); a boss's hoard goes into the pack without a word
+(`SiteLoot.on_hoard`); foes strike behind the card of a stair (`_tick_foes`); a dressing found below is not to hand (`DelveLive.to_hand`).
+The words below ground and the way out of the water came to `claude/one` by other hands; DB's own are withdrawn for them.
+
+### Earlier in the night
 **Updated 2026-12-23 04:43 UTC. Newest head: `claude/cloud-db-play`: the candidate, gates running, not READY yet.** It holds the six dungeons
 by hand, `cloud-z-all` @ `48e000a18`, `prod-perf-typed-rooms` and the answers below.
 
