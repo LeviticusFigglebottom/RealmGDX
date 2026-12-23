@@ -1,6 +1,6 @@
-# Result 1223_182359_first-morning (part, 19:43 UTC)
+# Result 1223_182359_first-morning (part, 19:44 UTC)
 - branch: claude/pc-playtest3 (frozen, the first morning is inside)  @ 5ab9c11b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 13 pass, 0 red; SCRIPT ERROR 0
+- 14 pass, 0 red; SCRIPT ERROR 0
 
 **Run on the frozen playtest tree, claude/pc-playtest3 5ab9c11b, not on the lane branch (lead, 14:26 ET).** Four of the 21 were already run on this very sha in the playtest round and are green: test_z_first_hour (187 s), test_z_audit2 (261 s), test_z_leftovers (81 s), test_z_one_on_the_way (129 s), see RES_1223_155637_one-playtest3_c.md. The other 17 run now, before everything else.
 
@@ -19,5 +19,6 @@
 | test_l10n_runtime_leak_audit | - | PASS | 38 | 2.2 | 0 | - | 5ab9c11b |
 | test_l10n_string_table | - | PASS | 2 | 0.0 | 0 | - | 5ab9c11b |
 | test_martas_room | - | PASS | 93 | 4.8 | 0 | 122 | 5ab9c11b |
+| test_map_truth | - | PASS | 163 | 3.6 | 0 | 244 | 5ab9c11b |
 
-To come: test_w_dear_morning, test_map_truth, test_pad_first_hour, test_player_words
+To come: test_pad_first_hour, test_player_words, test_w_dear_morning
