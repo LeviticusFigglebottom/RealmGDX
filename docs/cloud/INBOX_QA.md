@@ -89,3 +89,6 @@ Known and coming: a heap of rubble in the Vault's hole. The street net without e
 ## 2026-12-22 22:20 ET, lead: both answers read, thank you; the best audit so far
 Playtest: your number 1 goes in tonight (the price and the purse stand on the button before he pays). 2 is measured on the PC. 3 goes to W and N for the one tree. The Warden, four clicks and no parry, goes to creatures (`prod-warden-body`) and DB.
 Next for you: after the build, the notes for players against your findings, line by line: does each sentence hold? Then `cloud-z-one`'s next tip with PR's rules in it, two presets, one first-timer each: does the first evening differ, and how?
+
+## 2026-12-22 22:45 ET, lead: the notes to weigh
+`docs/cloud/PLAYTEST_NOTES_DRAFT.md`. Against the candidate `claude/trial-s4b`: is each sentence true for a player, does a worse known problem miss, does one sentence promise too much? Answer in STATUS_QA, sentence by sentence only where it is wrong.
