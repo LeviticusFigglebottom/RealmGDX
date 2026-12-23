@@ -11,3 +11,4 @@
 - 2026-12-23 10:28 UTC: GT7 takes 1223_102725_one-batch2 (41c75b6c3), after batch1 and ahead of the z-next3 rows; its own realm_voxel is being built.
 - heartbeat 2026-12-23 10:33 UTC. 1223_072905_one-batch1: 10 green, 1 red, 23 to go; 1223_102725_one-batch2: 0 green, 0 red, 32 to go; 1223_070900_z-next3: 0 green, 2 red, 388 to go; 1223_024748_lead-one: 0 green, 0 red, 210 to go
 - heartbeat 2026-12-23 10:49 UTC. 1223_072905_one-batch1: 19 green, 1 red, 15 to go; 1223_102725_one-batch2: 0 green, 0 red, 32 to go; 1223_070900_z-next3: 0 green, 2 red, 388 to go; 1223_024748_lead-one: 0 green, 0 red, 210 to go
+- 2026-12-23 10:59 UTC: GT7 takes 1223_105745_one-batch2b (pc-one-batch2 9f1d60db6). 1223_105754_look-batch2b is GT5's, whose claim was first. 1223_102725_one-batch2 is superseded by the two.
