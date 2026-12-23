@@ -1,4 +1,4 @@
-# Result 1223_105543_worldgen (final, 11:06 UTC, by GT3)
+# Result 1223_105543_worldgen (final, 13:02 UTC, by GT3)
 - branch: claude/prod-worldgen-lands @ c22ba2b4c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_region_plan: only the three RGN-D3 digests differ, and two runs give the same new values (not blessed here); the cold world has enough lands again (RGN-F1 green):**
@@ -41,7 +41,7 @@ test_region_plan.run2:
   [FAIL] [RGN-D3] golden digest seed424242_tiny_cold (Linux-measured) -- expected 11388b112afe50820efcb299062e47679d7fcdc1e4e248ffaaeef47c967276df got cdcf0a11cb19c0fb021a8a4ec70f15ebd6b5b8b94934d2877a944fcdbb9e1108
 ```
 
-test_region_lands_seeds_40_medium, all L, T, Q and S lines:
+test_region_lands_seeds_40_medium, all L, T, W, Q and S lines:
 ```
 L medium  frozen    lands 3 to 5, mean 4.0; 4 different sets in 40; smallest whole piece 0.15 km2; in every one: ["glacier", "temperate_meadow", "tundra"] (681 ms a world)
 L         { "crystal_barrens": 26, "glacier": 40, "temperate_meadow": 40, "tundra": 40, "alpine": 13 }
@@ -85,7 +85,7 @@ T tundra             frozen 40  cold 40  temperate 0  warm 0  hot 0
 T witchwood          frozen 0  cold 0  temperate 10  warm 0  hot 0
 ```
 
-test_region_lands_seeds_40_small, all L, T, Q and S lines:
+test_region_lands_seeds_40_small, all L, T, W, Q and S lines:
 ```
 L small   frozen    lands 3 to 5, mean 3.9; 4 different sets in 40; smallest whole piece 0.13 km2; in every one: ["glacier", "temperate_meadow", "tundra"] (705 ms a world)
 L         { "crystal_barrens": 26, "glacier": 40, "temperate_meadow": 40, "tundra": 40, "alpine": 9 }
@@ -129,7 +129,7 @@ T tundra             frozen 40  cold 40  temperate 0  warm 0  hot 0
 T witchwood          frozen 0  cold 0  temperate 9  warm 0  hot 0
 ```
 
-test_region_lands_seeds_40_tiny, all L, T, Q and S lines:
+test_region_lands_seeds_40_tiny, all L, T, W, Q and S lines:
 ```
 L tiny    frozen    lands 3 to 4, mean 3.6; 2 different sets in 40; smallest whole piece 0.13 km2; in every one: ["glacier", "temperate_meadow", "tundra"] (523 ms a world)
 L         { "crystal_barrens": 26, "glacier": 40, "temperate_meadow": 40, "tundra": 40 }

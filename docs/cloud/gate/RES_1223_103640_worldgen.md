@@ -1,4 +1,4 @@
-# Result 1223_103640_worldgen (final, 10:55 UTC, by GT3)
+# Result 1223_103640_worldgen (final, 13:02 UTC, by GT3)
 - branch: claude/prod-worldgen-lands @ 8fc3b4b54; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Against 7c1422a0 (100935): much better, not yet green.** Lands that never come: six over all sizes before, now only lakeland (and fen in huge). Medium 7 red rows (was 11), huge 5 (was 8). Huge now has more lands than medium: temperate and warm 7 to 9, hot 5 to 9 (7 wanted).
@@ -34,7 +34,7 @@ FAIL the smallest land's whole piece is 0.08 km2 (birch_hills in medium temperat
 SUMMARY 7 FAILED (200 worlds)
 ```
 
-test_region_lands_fields_6_medium_huge, all L, T, Q and S lines:
+test_region_lands_fields_6_medium_huge, all L, T, W, Q and S lines:
 ```
 Q medium frozen { "height": [52.16, 168.52, 266.16, 397.36, 612.7, 792.98], "warmth": [-20.29, -17.47, -15.32, -13.77, -11.68, -10.29], "rain": [0.18, 0.42, 0.58, 0.69, 0.9, 1.0], "to water": [10.15, 228.76, 472.59, 722.67, 1069.07, 1306.8] }
 S medium frozen alpine [27, 30, 19, 32, 25, 28]
@@ -348,7 +348,7 @@ S huge hot tundra [0, 0, 0, 0, 0, 0]
 S huge hot witchwood [0, 0, 0, 0, 0, 0]
 ```
 
-test_region_lands_seeds_40_huge, all L, T, Q and S lines:
+test_region_lands_seeds_40_huge, all L, T, W, Q and S lines:
 ```
 L huge    frozen    lands 4 to 6, mean 4.7; 3 different sets in 40; smallest whole piece 0.15 km2; in every one: ["alpine", "glacier", "temperate_meadow", "tundra"] (848 ms a world)
 L         { "alpine": 40, "crystal_barrens": 26, "glacier": 40, "temperate_meadow": 40, "tundra": 40, "skyshard_reach": 3 }
@@ -392,7 +392,7 @@ T tundra             frozen 40  cold 40  temperate 0  warm 0  hot 0
 T witchwood          frozen 0  cold 0  temperate 9  warm 0  hot 0
 ```
 
-test_region_lands_seeds_40_medium, all L, T, Q and S lines:
+test_region_lands_seeds_40_medium, all L, T, W, Q and S lines:
 ```
 L medium  frozen    lands 4 to 5, mean 4.7; 2 different sets in 40; smallest whole piece 0.12 km2; in every one: ["alpine", "glacier", "temperate_meadow", "tundra"] (818 ms a world)
 L         { "alpine": 40, "crystal_barrens": 26, "glacier": 40, "temperate_meadow": 40, "tundra": 40 }

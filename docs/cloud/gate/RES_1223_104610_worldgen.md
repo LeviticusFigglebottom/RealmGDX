@@ -1,4 +1,4 @@
-# Result 1223_104610_worldgen (final, 10:55 UTC, by GT3)
+# Result 1223_104610_worldgen (final, 13:02 UTC, by GT3)
 - branch: claude/prod-worldgen-lands @ 323921807; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Against 8fc3b4b5 (103640): red rows medium 4 (was 7), huge 2 (was 5), tiny 1. Every land that needs no coast now comes somewhere, in each of the three sizes.** Means in medium: frozen 3.6 lands, cold 5.9, temperate 8.5, warm 8.5, hot 8.0; in huge 3.7, 6.5, 11.1, 11.1, 10.4.
@@ -35,7 +35,7 @@ FAIL tiny hot: 4 lands and more (5 wanted)
 SUMMARY 1 FAILED (200 worlds)
 ```
 
-test_region_lands_seeds_40_huge, all L, T, Q and S lines:
+test_region_lands_seeds_40_huge, all L, T, W, Q and S lines:
 ```
 L huge    frozen    lands 3 to 5, mean 3.7; 3 different sets in 40; smallest whole piece 0.08 km2; in every one: ["glacier", "temperate_meadow", "tundra"] (523 ms a world)
 L         { "crystal_barrens": 26, "glacier": 40, "temperate_meadow": 40, "tundra": 40, "skyshard_reach": 3 }
@@ -79,7 +79,7 @@ T tundra             frozen 40  cold 40  temperate 0  warm 0  hot 0
 T witchwood          frozen 0  cold 0  temperate 2  warm 0  hot 0
 ```
 
-test_region_lands_seeds_40_medium, all L, T, Q and S lines:
+test_region_lands_seeds_40_medium, all L, T, W, Q and S lines:
 ```
 L medium  frozen    lands 3 to 4, mean 3.6; 2 different sets in 40; smallest whole piece 0.09 km2; in every one: ["glacier", "temperate_meadow", "tundra"] (632 ms a world)
 L         { "crystal_barrens": 26, "glacier": 40, "temperate_meadow": 40, "tundra": 40 }
@@ -123,7 +123,7 @@ T tundra             frozen 40  cold 40  temperate 0  warm 0  hot 0
 T witchwood          frozen 0  cold 0  temperate 10  warm 0  hot 0
 ```
 
-test_region_lands_seeds_40_tiny, all L, T, Q and S lines:
+test_region_lands_seeds_40_tiny, all L, T, W, Q and S lines:
 ```
 L tiny    frozen    lands 3 to 4, mean 3.6; 2 different sets in 40; smallest whole piece 0.07 km2; in every one: ["glacier", "temperate_meadow", "tundra"] (473 ms a world)
 L         { "crystal_barrens": 26, "glacier": 40, "temperate_meadow": 40, "tundra": 40 }

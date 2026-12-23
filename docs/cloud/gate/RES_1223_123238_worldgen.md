@@ -1,4 +1,4 @@
-# Result 1223_123238_worldgen (part, 3 to come, 13:00 UTC, by GT3)
+# Result 1223_123238_worldgen (part, 3 to come, 13:02 UTC, by GT3)
 - branch: claude/prod-worldgen-land @ 83245ec2c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_land_of cannot end on 83245ec2, by a fault of the test: line 53 calls `create_with(..., PackedStringArray())`, and the fourth argument is a Dictionary (`{}`; map_layers_check.gd:20 has it right).** The SCRIPT ERROR ends `_run`, nothing calls quit, and the run stands for ever; I stopped all three after 8 to 10 minutes (shown as red below, rc -15). Its first 16 rows are green; the atlas, the roads and the talk were not reached. (plant=word is caught before line 53, plant=atlas is not reached.)
@@ -21,6 +21,8 @@ Rows named REPAIRED_COPY are the same file with only that argument changed to `{
 save_audit and l10n_lint, red on the lead's batch 3, are green here.
 
 **test_home_land_climate PASS (360 s).**
+
+**test_z_belorgard_fit 8 of 9, FIT7 only: older than this branch.** The same row is red on the lead's batch 3 and came with the natural slopes 9037f89c (the ferry landing it needs is no longer placed): RES_1223_113127_lead-batch3a.md.
 
 4 pass, 8 not; SCRIPT ERROR 3; leaks at exit: test_home_land_climate, test_player_words, test_z_belorgard_fit
 
