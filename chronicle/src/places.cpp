@@ -222,6 +222,23 @@ void lose_household(World& w, size_t pi, Tick t, u8 why, EventId cause) {
     w.events.back().subkind = why;
     w.witness(ev);
 }
+// What the country leaves of a place's safety. The place's own is what is being worked out, so the danger is read at the
+// town next to it: its outlaws, and the den that hunts round it.
+fx safety_there(const World& w, const Place& p) {
+    const Settlement& s = w.settlement(p.settlement);
+    const Settlement& town = w.settlements[nearest_old_town(w, s.x, s.z)];
+    fx target = fx_sub(F(75, 100), outlaw_danger(w, town));
+    if (const EntityId den = lair_of_town(w, town.id)) target = fx_sub(target, fx_mul(w.site(den).threat, F(15, 100)));
+    if (p.fenced) target = fx_add(target, F(10, 100));
+    if (p.last_raid >= 0 && w.tick - p.last_raid < TICKS_PER_MONTH) target = fx_sub(target, F(15, 100));
+    if (hostile_host_near(w, s.owner, s.x, s.z, 64000)) target = fx_sub(target, F(35, 100));
+    return fx_clamp(target, F(10, 100), FX_ONE);
+}
+// The one owner of a place's safety: a tenth of the way there each day.
+void keep_watch(World& w, const Place& p) {
+    Settlement& s = w.settlement(p.settlement);
+    s.safety = fx_smooth(s.safety, safety_there(w, p), F(1, 10));
+}
 // Is there anything to rob, and is the last raid a month past?
 bool worth_robbing(const World& w, const Place& p, Tick t) {
     const Settlement& s = w.settlement(p.settlement);
@@ -292,18 +309,6 @@ void maybe_helped(World& w, size_t pi, Tick t) {
     const EventId ev = w.emit(EK_PLACE_HELPED, pid, {{from, AR_AGENT}, {pid, AR_BENEFICIARY}, {founder, AR_WITNESS}}, cause, 0, FX_ONE, F(30, 100),
                               fxl_floor(gift), best);
     w.witness(ev);
-}
-void keep_watch(World& w, const Place& p, Tick t) {
-    Settlement& s = w.settlement(p.settlement);
-    // The place's own safety is what is being worked out, so the country's danger is read at the town next to it: its
-    // outlaws, and the den that hunts round it (as much as a full one frightens for a month when it has come).
-    const Settlement& town = w.settlements[nearest_old_town(w, s.x, s.z)];
-    fx target = fx_sub(F(75, 100), outlaw_danger(w, town));
-    if (const EntityId den = lair_of_town(w, town.id)) target = fx_sub(target, fx_mul(w.site(den).threat, F(15, 100)));
-    if (p.fenced) target = fx_add(target, F(10, 100));
-    if (p.last_raid >= 0 && t - p.last_raid < TICKS_PER_MONTH) target = fx_sub(target, F(15, 100));
-    if (hostile_host_near(w, s.owner, s.x, s.z, 64000)) target = fx_sub(target, F(35, 100));
-    s.safety = fx_smooth(s.safety, fx_clamp(target, F(10, 100), FX_ONE), F(1, 10));
 }
 // The raid of this place that a founder may still answer: the event `id`, of the last day, not answered yet. Null for none.
 const Event* open_raid(const World& w, const Place& p, i64 id) {
@@ -488,7 +493,7 @@ u8 place_needs(const World& w, const Place& p) {
     if (!p.hearth) n |= PN_HEARTH;
     if (s.households.size() >= p.homes) n |= PN_HOMES;
     if (!deserted(w, p) && s.stock[GOOD_STAPLE] + s.stock[GOOD_FARE] < fxl_from_int(((i64)s.population + kLeanHousehold) * kFoodDays)) n |= PN_FOOD;
-    if ((s.safety < F(4, 10) && safer_town(w, s)) || besieged(w, s) || s.fire_active || pv.plague_until > w.tick) n |= PN_SAFETY;
+    if ((fx_min(s.safety, safety_there(w, p)) < F(4, 10) && safer_town(w, s)) || besieged(w, s) || s.fire_active || pv.plague_until > w.tick) n |= PN_SAFETY;
     if (p.road_m > kRoadMax) n |= PN_ROAD;
     if (!n) {
         bool any = false;
@@ -517,7 +522,7 @@ void place_day(World& w, Tick t) {
     w.touched.clear();
     for (size_t pi = 0; pi < w.places.size(); ++pi) {
         forget_the_gone(w, w.places[pi]);
-        keep_watch(w, w.places[pi], t);
+        keep_watch(w, w.places[pi]);
         maybe_raided(w, pi, t);
         maybe_helped(w, pi, t);
         follow_the_town(w, w.places[pi].settlement);
