@@ -37,6 +37,8 @@ With the country on (`REALM_REGION=1`) every page can be dug. A pit's plots clos
 - `ValleyWorld.ground_y_at` answers with the dug ground, so all who walk by it do. Workers ask it too: the table behind it is locked.
 - Belorgard's height map is in 128 pieces (it was one of a million nodes), so that a hole changes a small one.
 
+**What it costs the main thread** (`test_dg_hold_e2e` HO4, two hundred strokes with 14 plots open, headless): on a quiet box 2.1 ms at the longest, 95 frames in 100 under 2.0 ms; it was 22.9 ms when first measured with many plots (crowded box). A plot's collision lies in sixteen parts and a stroke replaces one or two. On a crowded box handing a task to the pool can alone take 4 to 5 ms, because the woken worker takes the core; the same call took 0.05 ms on the quiet one. `DG_HITCH_MS` sets a wider bound there.
+
 ## What a hole is to the rest
 Shots stop in its walls and floor. The horse will not go over an edge of more than 1.1 m; from a dug pit she scrambles out over a ledge of that height, as out of water. A pit beside the river stays dry until the bank is cut; then it is swum in, and its floor holds. A man more than two metres down in dug ground is no longer "under the ground" to the net that catches those who fall out of the world (he used to be thrown back up).
 
