@@ -128,7 +128,8 @@ static func word(path: String, args: Dictionary = {}) -> String:
 	return String(cur).format(args) if cur is String else path
 
 
-static func reload() -> void:
+## Not "reload": from outside that name is the script's own (Script.reload), which does nothing while an engine is alive.
+static func forget() -> void:
 	_words = {}
 	_lines = {}
 	_line_order.clear()
@@ -182,7 +183,7 @@ static var _words_theme := ""
 ## The cached words and lines follow the active theme: a theme change drops them so they are read again.
 static func _theme_fresh() -> void:
 	if _words_theme != ThemeData.active_id():
-		reload()
+		forget()
 		_words_theme = ThemeData.active_id()
 
 
@@ -510,7 +511,7 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 
 ## Every line and every problem: {ok, lines: n, errors: [..]}. Also catches files that do not parse.
 static func validate_all() -> Dictionary:
-	reload()
+	forget()
 	var errs: Array[String] = []
 	var dir := DataRoot.path(LINES_DIR)
 	var da := DirAccess.open(dir)

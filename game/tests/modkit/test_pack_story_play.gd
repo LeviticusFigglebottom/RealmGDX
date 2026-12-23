@@ -50,7 +50,7 @@ func _next_start(on: Array) -> void:
 	StructureRegistry.clear_cache()
 	SettlementPlanner.clear_cache()
 	AiData.clear_cache()
-	StoryEngine.reload()
+	StoryEngine.forget()
 
 
 func _play() -> void:
@@ -86,10 +86,10 @@ func _play() -> void:
 	_gate("M3", String(was["state"]) == "active" and e.ready(e.run_of(0, line_id)) and e.active_count(0) == 1, "a line in hand", was)
 	_next_start([])
 	e.step_day({}, 11)
-	var off: Array = e.journal(0)
+	var off: Array = e.journal(0).filter(func(j: Dictionary) -> bool: return String(j["line"]) == line_id)
 	_gate("M3", off.size() == 1 and String(off[0]["state"]) == "asleep" and String(off[0]["why"]).contains("switched off") and not e.ready(e.run_of(0, line_id))
 		and e.active_count(0) == 0, "the mod is off: it sleeps, and the journal says so", off)
 	_next_start([PACK])
-	_gate("M3", str((e.journal(0)[0] as Dictionary)["stage"]) == "s2" and e.ready(e.run_of(0, line_id)), "on again: it goes on where it was", e.journal(0))
+	_gate("M3", String(e.run_of(0, line_id)["stage"]) == "s2" and String(e.journal(0)[0]["state"]) == "active" and e.ready(e.run_of(0, line_id)), "on again: it goes on where it was", e.journal(0))
 
 	await super._play()

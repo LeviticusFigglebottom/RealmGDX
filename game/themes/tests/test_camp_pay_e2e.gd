@@ -117,6 +117,18 @@ func _go() -> void:
 		return
 	var page_bad := _coin_words(d.page_seen)
 	u.check(d.page_seen.size() > 20 and page_bad.is_empty(), "P6: New Journey's page under the setting (%d texts) speaks of no coin" % d.page_seen.size(), page_bad)
+	var sc: M6SchemaConfig = d.launcher.menu_node.schema_config
+	var rules := func() -> Dictionary:
+		var said := {}
+		for k: String in sc.offered_keys():
+			said[sc.rule_label(k) + ": " + M6SchemaConfig._player_doc(String(sc.get_knob_def(k).get("doc", "")))] = true
+		return said
+	var here: Dictionary = rules.call()
+	sc.theme_id = ThemeData.DEFAULT_ID
+	var there: Dictionary = rules.call()
+	sc.theme_id = theme_id
+	u.check(here.size() > 50 and _coin_words(here).is_empty(), "P6: of the %d rules it offers none is about coin" % here.size(), _coin_words(here))
+	u.check(there.size() > here.size() and not _coin_words(there).is_empty(), "planted: the default setting's own list has such rules (%d)" % (there.size() - here.size()))
 	d.seen.clear()
 	d.read_card()
 	_no_coin("at the start")

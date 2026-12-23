@@ -19,7 +19,7 @@ extends RefCounted
 ##   "country": false           the open country beyond the valley is not this theme's: the valley stands alone
 ##   "offers": ["talk:*", ...]  the interact key offers only what one of these patterns names (InteractPick candidate
 ##            ids; the old uses are "act:<name>"; "!pattern" takes one back; the talk panel's lines and rows and the
-##            notices ask as "line:<kind>", "talk_row:<id>", "notice:<kind>", New Journey's parts as "new_journey:<experience|origin>"). A thing nobody has made right for the theme is then not offered.
+##            notices ask as "line:<kind>", "talk_row:<id>", "notice:<kind>", New Journey's parts as "new_journey:<experience|origin>", its rules as "rule:<key>"). A thing nobody has made right for the theme is then not offered.
 ##   "keys": ["move_*", ...]    the only input actions the theme's world answers (ThemeKeyGate)
 ##   "systems": ["traffic", ...]   the systems of the walked town that run (`runs(name)`); the rest stay quiet
 ##
@@ -34,6 +34,8 @@ static var _rows: Dictionary = {}
 static var _key := ""
 static var _doc: Dictionary = {}
 static var _pack: Dictionary = {}
+static var _menu_key := ""             # offers_in: the setting New Journey asked for last, and its list
+static var _menu_offers: Variant = null
 
 
 ## The active theme's town document ({} when it ships none, and always for the default theme).
@@ -100,8 +102,12 @@ static func offers(id: String) -> bool:
 static func offers_in(theme_id: String, id: String) -> bool:
 	if theme_id == "" or theme_id == ThemeData.DEFAULT_ID:
 		return true
-	var d: Variant = DataRoot.load_json(ThemeData.rel(DOC, theme_id))
-	return _listed((d as Dictionary).get("offers"), id) if d is Dictionary else true
+	var key := "%s|%s|%s" % [theme_id, DataRoot.dir(), DataPacks.content_key()]
+	if _menu_key != key:
+		var d: Variant = DataRoot.load_json(ThemeData.rel(DOC, theme_id))
+		_menu_offers = (d as Dictionary).get("offers") if d is Dictionary else null
+		_menu_key = key
+	return _listed(_menu_offers, id)
 
 
 static func answers_key(action: String) -> bool:

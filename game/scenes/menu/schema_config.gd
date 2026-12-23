@@ -273,6 +273,8 @@ func is_offered(key: String) -> bool:
 		return false
 	if OutOfPlay.knob_hidden(key):   # read only by a system no player meets (data/ui/out_of_play.json)
 		return false
+	if not ThemeTown.offers_in(theme_id, "rule:" + key):   # P68: a rule about something the chosen setting has not
+		return false
 	if _dynamic_keys.has(key):
 		return true
 	if String(kd.get("tier", "advanced")) == "hidden":

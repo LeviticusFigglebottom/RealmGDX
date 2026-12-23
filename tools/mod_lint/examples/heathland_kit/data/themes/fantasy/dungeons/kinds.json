@@ -138,13 +138,13 @@
  },
  "poi_kind": {
   "abandoned_mine": {
-   "peat_cutting": 6
+   "peat_cutting": 12
   },
   "cave_mouth": {
-   "peat_cutting": 3
+   "peat_cutting": 12
   },
   "sinkhole": {
-   "peat_cutting": 3
+   "peat_cutting": 4
   },
   "monster_lair": {
    "peat_cutting": 2
