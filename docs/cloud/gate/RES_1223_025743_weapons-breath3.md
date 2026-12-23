@@ -1,18 +1,20 @@
-# Result 1223_025743_weapons-breath3 (part, 03:07 UTC)
+# Result 1223_025743_weapons-breath3 (part, 03:14 UTC)
 - branch: claude/fix-defeat-breath @ 2b05e7f9 (with) and a62d002e (without); Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 0 pass, 0 red; SCRIPT ERROR 0; leaks at exit: none
+- 1 pass, 0 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 `still` = still=1, `free` = he gives ground; `with` = 2b05e7f9, `without` = a62d002e; the driver of f1654607 in both; times from his coming in
 
 | run | downs | by whom | alive at the end | seconds below | downs in the first 300 s |
 |---|---|---|---|---|---|
+| still_without_1 | 21 | Giant Spider 3, Goblin 5, Skeleton 13 | 0 of 7 | 443 | 12 |
 
 The CAREFUL lines whole:
 ```
-
+still_without_1: CAREFUL {"after":["up 40, 1 rolls, 58 after 1.0 s","up 40, 1 rolls, 58 after 1.1 s","up 40, 1 rolls, 58 after 1.0 s","up 40, 0 rolls, 29 after 1.6 s","up 40, 0 rolls, 28 after 1.7 s","up 40, 0 rolls, 28 after 1.5 s","up 40, 0 rolls, 28 after 1.7 s","up 40, 0 rolls, 29 after 1.7 s","up 40, 0 rolls, 27 after 1.7 s","up 40, 0 rolls, 26 after 3.5 s","up 40, 0 rolls, 26 after 2.6 s","up 40, 0 rolls, 27 after 2.5 s","up 40, 0 rolls, 26 after 1.8 s","up 40, 0 rolls, 26 after 1.8 s","up 40, 0 rolls, 26 after 1.8 s","up 40, 0 rolls, 26 after 1.8 s","up 40, 0 rolls, 27 after 1.8 s","up 40, 0 rolls, 26 after 1.8 s","up 40, 0 rolls, 27 after 1.7 s","up 40, 0 rolls, 27 after 1.7 s","up 40, 0 rolls, 26 after 1.8 s"],"alive":0,"alive_after_round":1,"arm":"staff","bandages":4,"blows_with_staff":12,"broken":0,"casts":60,"downs":21,"downs_by":{"Giant Spider":3,"Goblin":5,"Skeleton":13},"errors":0,"fights":[{"down":true,"hp0":86,"hp1":0,"secs":14.6},{"down":true,"hp0":58,"hp1":0,"secs":10.4},{"down":true,"hp0":58,"hp1":0,"secs":13.2},{"down":false,"hp0":58,"hp1":54,"secs":1.6},{"down":true,"hp0":78,"hp1":0,"secs":11.1},{"down":false,"hp0":29,"hp1":29,"secs":75.0},{"down":true,"hp0":29,"hp1":0,"secs":6.0},{"down":true,"hp0":28,"hp1":0,"secs":2.5},{"down":true,"hp0":28,"hp1":0,"secs":2.5},{"down":true,"hp0":28,"hp1":0,"secs":6.3},{"down":false,"hp0":29,"hp1":29,"secs":1.6},{"down":true,"hp0":29,"hp1":0,"secs":7.6},{"down":false,"hp0":27,"hp1":27,"secs":0.5},{"down":true,"hp0":27,"hp1":0,"secs":17.6},{"down":true,"hp0":26,"hp1":0,"secs":3.3},{"down":true,"hp0":26,"hp1":0,"secs":9.9},{"down":true,"hp0":27,"hp1":0,"secs":2.6},{"down":true,"hp0":26,"hp1":0,"secs":2.3},{"down":true,"hp0":26,"hp1":0,"secs":2.3},{"down":false,"hp0":26,"hp1":0,"secs":75.0},{"down":true,"hp0":0,"hp1":0,"secs":1.1},{"down":true,"hp0":26,"hp1":0,"secs":2.8},{"down":true,"hp0":27,"hp1":0,"secs":2.9},{"down":true,"hp0":26,"hp1":0,"secs":2.9},{"down":true,"hp0":27,"hp1":0,"secs":2.9},{"down":true,"hp0":27,"hp1":0,"secs":2.7},{"down":false,"hp0":26,"hp1":26,"secs":0.5}],"foes":7,"given_up":0,"hoard":{"awake_when_he_reaches_for_it":false,"hp0":27,"hp1":27,"leader_m":[6.8,6.8,6.8,6.8,6.8,6.8,6.8,6.8],"opened":true,"post_to_chest_m":5.8,"prompt":"[E] Open the chest","still_open":false,"woke_at_m":-1.0},"hurt_by":{"?":14.1,"Giant Spider":201.4,"Goblin":158.2,"Skeleton":216.5},"last_ones":["barrow_skeleton_1: fight, alive","barrow_skeleton_1: fight, dead"],"left":52,"longest_without_s":75.0,"secs":442.681,"still":true,"stood_back":0,"used":{"bandages":4,"food":1}}
 ```
 
 | suite | verdict | seconds | peak GB | notes |
 |---|---|---|---|---|
+| still_without_1 | PASS | 550 | 2.5 |  |
 
-To come: free_with_1, free_with_2, free_without_1, free_without_2, still_with_1, still_with_2, still_without_1, still_without_2
+To come: free_with_1, still_with_1
