@@ -188,6 +188,11 @@ func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void
 		if not found.has(id):                           # what stands between: the land, or a thing
 			var eye := v.player_actor.global_position + Vector3(0, 1.6, 0)
 			var top := Vector3(at.x, v.world.ground_y_at(at.x, at.z) + 2.6, at.z)
+			var prof := ""
+			for k in range(0, 22, 2):                       # the last of the way as it is, and as the plan had it
+				var c := road.move_toward(Vector2(at.x, at.z), float(k))
+				prof += " %.1f/%.1f" % [v.world.ground_y_at(c.x, c.y), float(v.world.region.design.design_height(c.x, c.y))]
+			print("    ground and plan from the road on, each 2 m:%s; the place %.1f/%.1f" % [prof, v.world.ground_y_at(at.x, at.z), float(v.world.region.design.design_height(at.x, at.z))])
 			var rq := PhysicsRayQueryParameters3D.create(eye, top, 1, [v.player_actor.get_rid()])
 			var hit := v.player_actor.get_world_3d().direct_space_state.intersect_ray(rq)
 			print("    the land leaves it in view: %s; a ray meets %s" % [WildSight.ground_clear(eye, top, Callable(v.world, &"ground_y_at")), "nothing" if hit.is_empty() else "%s at %.0f m of %.0f" % [_what(hit), eye.distance_to(hit["position"]), eye.distance_to(top)]])

@@ -64,6 +64,14 @@ class RegionTerrain extends CountryTerrain:
 		return float(d.call(&"sample_height", x, z))
 	func heights(xs: PackedFloat64Array, zs: PackedFloat64Array) -> PackedFloat64Array:      # many at once: the native sampler's own way
 		return d.call(&"design_heights", xs, zs)
+	func beside_road(x: float, z: float, h: float) -> float:
+		var o := PackedFloat64Array()
+		o.resize(RegionDesign.O_N)
+		(d as RegionDesign)._road(x, z, o)
+		if o[RegionDesign.O_ROAD] >= 99.0:
+			return h
+		var off := maxf(o[RegionDesign.O_ROAD], 0.0) * CUT_SLOPE
+		return clampf(h, o[RegionDesign.O_BED] - off, o[RegionDesign.O_BED] + off)
 	func road_edge(x: float, z: float) -> float:
 		return (d.call(&"_query_road_info", x, z) as Vector2).x
 	func river_edge(x: float, z: float) -> float:
@@ -548,6 +556,10 @@ static func look_up(t: CountryTerrain, at: Vector2, road: Vector2, seen: float, 
 	xs.append(road.x)
 	zs.append(road.y)
 	var hs := t.heights(xs, zs)
+	hs[n + 1] = t.beside_road(road.x, road.y, hs[n + 1])
+	for i in range(maxi(1, int((m - CUT_M) / 2.0)), n + 1):
+		if 2.0 * float(i) <= m + 0.01:                    # the last steps go down into the road's cutting, or up its bank
+			hs[i] = t.beside_road(xs[i], zs[i], hs[i])
 	var climb := 0.0
 	for i in n:
 		climb = maxf(climb, absf(hs[i + 1] - hs[i]) / 2.0)
@@ -564,6 +576,8 @@ static func look_up(t: CountryTerrain, at: Vector2, road: Vector2, seen: float, 
 
 const STANDS_CLEAR_M := 14.0      # between a scenic place and anything built
 const VIEW_CLEAR_M := 0.9         # the line of sight over the plan's ground: the ground itself has steps of half a metre, and banks along its roads
+const CUT_SLOPE := 1.5             # a road's cutting rises so much a metre (measured: seven metres deep at (-966, 377) of seed 5)
+const CUT_M := 14.0
 const WAY_STOPS := 9             # road points looked at for one spot
 const SCENIC_TRIES := 80         # spots looked at for one scenic place, those at the wished distance from a road first
 const SCENIC_FAIR := 5.0         # ... and on through the whole land while the best of them has worse faults than this
