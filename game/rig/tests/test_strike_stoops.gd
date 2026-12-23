@@ -58,9 +58,10 @@ func _swing(a: RigActor, dir: StringName, heavy: bool, tall: float, stand: float
 				# (a turn: up and then down, or down and then up, by more than 5 cm: a weapon that shakes)
 				out.top = maxf(float(out.top), now)
 				out.floor = minf(float(out.floor), now)
-				if int(out.way) != -1 and float(out.top) - now > 0.05 or int(out.way) != 1 and now - float(out.floor) > 0.05:
-					out.way = -1 if float(out.top) - now > 0.05 else 1
-					out.turns = int(out.turns) + 1
+				var down := int(out.way) != -1 and float(out.top) - now > 0.05
+				if down or int(out.way) != 1 and now - float(out.floor) > 0.05:
+					out.turns = int(out.turns) + int(int(out.way) != 0)      # (the first way it goes is no turn)
+					out.way = -1 if down else 1
 					out.top = now
 					out.floor = now
 		out.last = now
