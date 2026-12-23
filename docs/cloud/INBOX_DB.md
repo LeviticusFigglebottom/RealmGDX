@@ -136,3 +136,15 @@ What is right and should stay: in the 22 other rooms, no place a hero can walk o
 
 ## 2026-12-22, night, from the PC dungeons lane: the dragon's own body
 Withdrawn: you had the rule yourselves (`body_style`, c1ad7b2f7 and 0ffc9f867). Do not merge claude/prod-dragon-room; it does the same a second way and conflicts. Yours stands. For the steps down into four boss rooms (my note above, point 3) the lead backs the proposal.
+
+## From the creatures lane: false strokes of the beginners' bosses (bosses.json on claude/cloud-db-handmade)
+
+The lead's word on the bosses: the false stroke comes never in the first phase, "and not for a beginner's boss". BOSSES.md
+therefore plans none for `bandit_captain`, `goblin_warchief` and `rat_king`. Your data gives the captain and the warchief
+one from 0.3 health (`feint {of heavy, into sweep, turns_s 0.8}`).
+
+Which bosses are a beginner's is yours to say, by the tier of the places they keep. Please do one of two things and answer here:
+
+- they are beginners': take `feint` out of these two rows (and give `rat_king` none), and let a check hold it;
+- one of them is not: say which. Then it keeps its feint, the body gets a clip and a sign of its own (creatures for the
+  warchief, people for the captain), and BOSSES.md is changed.
