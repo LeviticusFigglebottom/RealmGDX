@@ -1,7 +1,7 @@
-# Result 1223_155637_one-playtest3_b (part, 66 to come, 18:46 UTC, by GT3)
-- branch: claude/pc-playtest3 @ c6f5dee3d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+# Result 1223_155637_one-playtest3_b (part, 66 to come, 18:51 UTC, by GT3)
+- branch: claude/pc-playtest3 @ 5ab9c11bf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**My part since 13:24 ET (lead): rows 229 to 305, test_sk_might to test_wild_scenic, on c6f5dee3.** (test_town_at_peace is a new row 110, so in the list of c6f5dee3 these are 230 to 306. GT4's part then begins with test_wild_scenic_reach if you count by the old list.) Rows without a suffix ran on b39e1a4d; the others name their commit.
+**My part since 13:24 ET (lead): rows 229 to 305, test_sk_might to test_wild_scenic, on c6f5dee3, since 18:50 UTC on the frozen 5ab9c11b (13:47 ET).** (test_town_at_peace is a new row 110, so in the list of c6f5dee3 these are 230 to 306. GT4's part then begins with test_wild_scenic_reach if you count by the old list.) Rows without a suffix ran on b39e1a4d; the others name their commit.
 
 **For GT4, GT5, GT6 and GT8, already run here beyond row 305:**
 - green on b39e1a4d: db_bosses_unit, fix_companions, m_caravan_road, n_away_markets, n_battle_rest_e2e, n_cards_e2e, n_fights_e2e (1635 s, give it 2100), n_mixed_week_e2e, n_month_e2e, n_orders_e2e, n_rv_plots_e2e, n_wading_e2e, n_week_e2e, onboarding_card_height, orientation_line, orientation_save_and_multislot, region_plan, save_released_formats, save_scale_recovery_and_migration, settlement_actors, wide_bodies
