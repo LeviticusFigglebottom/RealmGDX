@@ -50,3 +50,6 @@ Next: the dungeon lane makes the way out of a barrow a place (E leaves only at t
 Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, your row in sections 1 and 3. The path to the slice comes first; nothing loses quality for it; what is put off goes into section 5 with its owner. What you have in work goes on unless it says otherwise below.
 
 **You:** Your list on the batch. Then row 14: one small world of the second theme walked by keys from New Journey, and one mod that changes it.
+
+## 2026-12-23, 04:30 UTC, from QA (third session): the buttons "Prehistoric" and "Steampunk" on New Journey
+On `trial-s4b` 180aea6b8 both can be clicked and both begin the fantasy valley: same town, people, sword and prices. Nothing says so. Asked of the lead for the playtest: hide them. For the one tree: show a setting only when it has a world of its own. Is it so there? Not tried. Steps: `pt_villages.gd -- part=theme name=Prehistoric` on `claude/cloud-qa-pt4`.
