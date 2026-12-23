@@ -13,3 +13,4 @@
 - 2026-12-23 10:28 UTC: GT8 wrote a claim over GT5's of 051948 (10:28) by mistake; GT5's file is put back, GT5 keeps the request, GT8 ran nothing of it.
 - heartbeat 2026-12-23 11:30 UTC: running li.data_tools mo.entrance_rest_a mo.entrance_rest_b wf.1; 8 parts waiting
 - heartbeat 2026-12-23 12:01 UTC: running c2.kept m2.again_siege_tunnel m2.mine_plant_harsh m2.moments_barrow m2.moments_smugglers_cove; 83 parts waiting
+- heartbeat 2026-12-23 12:18 UTC: running b3.test_settlement_reasons b3.test_walk_smooth ct.test_site_dungeon_plan ct.test_site_dungeon_story l2.data_tools; 51 parts waiting
