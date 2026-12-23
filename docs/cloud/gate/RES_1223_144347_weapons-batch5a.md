@@ -1,4 +1,4 @@
-# Result 1223_144347_weapons-batch5a (part, 15:11 UTC)
+# Result 1223_144347_weapons-batch5a (part, 15:12 UTC)
 - branch: claude/pc-one-batch5 @ 6db56d50; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 5 pass, 3 red; SCRIPT ERROR 0
 
@@ -8,7 +8,9 @@
 
 **test_valley_saddle 54 of 55: the known FIND row of batch 4** (1223_124338_weapons-batch4b, with its cause): beside the horse the stable's counter is nearer than she is, so the key opens "Harrow's Stable". It goes with the stable's place above.
 
-**test_siege_town 13 of 14 on 6db56d50: "the siege comes to its end" is red, and before it the test prints twice `the lines' card did not open: prompt ''`: at the siege lines the key does nothing.** What is suspected: the rule of aedbd37e, "in a fight the world offers nothing to use". ValleySiege asks `ValleyKeyGate.yields(host, d)` without naming itself (valley_siege.gd:562), and in a fight that answers "not yours"; in a siege foes stand near. Two runs settle it: the same suite with that rule off by its own test switch (siege_town_rule_off, running), and on plain claude/one 818bd4e4, which does not have the rule (siege_town_on_claude_one, asked by the lead, next).
+**test_siege_town 13 of 14 on 6db56d50: "the siege comes to its end" is red, and before it the test prints twice `the lines' card did not open: prompt ''`: at the siege lines the key does nothing.** **It is the rule of aedbd37e, "in a fight the world offers nothing to use": with that rule off (its own test switch, `ValleyKeyGate.planted_fight_talks = true`, nothing else changed) the suite is green, 14 of 14, and the card opens each time** (siege_town_rule_off, one run each). So the join does it, and in the game too: with a foe within 6 m and in sight the player cannot use the siege lines in the middle of the siege.
+Where: ValleySiege asks `ValleyKeyGate.yields(host, d)` (valley_siege.gd:562) without naming itself, and in a fight `yields` says yes to every system not in `FIGHT_KEEPS` (`["horses", "boats"]`). Mend: let it name itself there (say `"siege"`) and take that into FIGHT_KEEPS. The other callers that name nothing or another word fall silent in a fight in the same way: war_messenger.gd:229, valley_service.gd:994, and "soldiers" (valley_war_band, valley_sellswords, valley_muster_field), for the lane to judge whether they belong to a fight.
+claude/one 818bd4e4 does not have the rule; the run there (siege_town_on_claude_one), as the lead asked, is next.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
