@@ -1672,7 +1672,7 @@ func update_camera(dt: float = -1.0) -> void:
 		cam.position = shake_off
 		# combat-anim: the view takes part in the blow (ViewModel.view_sway: into the cut, the overhead's dip, kicks).
 		cam.rotation = kick_rot + (vm.view_sway() if vm != null and vm.visible and not motion_reduction else Vector3.ZERO)
-		if actor.climbing() and not motion_reduction:      # over the edge he looks at his hands; the pull rocks him
+		if not actor.climb.is_empty() and not motion_reduction:      # over the edge he looks at his hands; the pull rocks him
 			var u := float(actor.climb.t) / float(actor.climb.dur)
 			var big := smoothstep(0.35, 0.9, float(actor.climb.rise))
 			cam.rotation += Vector3(-0.30 * smoothstep(0.2, 0.5, u) * (1.0 - smoothstep(0.62, 0.95, u)), 0.0, 0.035 * sin(u * TAU) * (1.0 - u)) * big
