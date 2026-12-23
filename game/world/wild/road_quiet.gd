@@ -3,8 +3,8 @@ extends RefCounted
 ## Lane Y (SPEC_LEDGER G137, the third count in docs/cloud/y/COUNTRY.md): the road's everyday life offers itself to the interact
 ## key now and then, not at every step. ValleyLife asks `filter` for what may show; data/surfacing/road_quiet.json holds the numbers.
 ##   mean    one offer, then between_s seconds of play without another, counted from when its words went; and none for after_any_s
-##           once anybody's words were up (a townsman's, a toll's, an encounter's), nor with a town less than town_ahead_m ahead:
-##           what comes next is the town;
+##           once anybody's words were up (a townsman's, a toll's, an encounter's), nor with a town or a place
+##           by the road less than ahead_m ahead: what comes next is that;
 ##   loop    he walks on: quiet. He stops by somebody: that is a wish, and everyone he stands by may speak;
 ##   bounds  an offer that is up stays until he leaves it; nothing outside the everyday (`everyday` names providers; a candidate
 ##           may call itself so: `everyday`) is ever held back.
@@ -25,7 +25,7 @@ var _rest := 0                        # frames in a row without a step
 var _now := 0.0
 var _last := -INF
 var _any := -INF                      # when words of any kind were last up
-var _town_m := PackedFloat32Array()   # how far the edge of each town is, and whether it comes closer
+var _ahead_m := PackedFloat32Array()   # how far each town and each place with words by the road is, and whether it comes closer
 var _nearing: Array[bool] = []
 var _also: Array = []                 # everyday offers of the valley's own, for the next filter only
 var _up := ""                         # the everyday offer that has the word while he walks
@@ -64,23 +64,23 @@ func since_words() -> float:
 	return _now - _any
 
 
-## How far the edge of each town is (0 inside), always in one order; told once a frame.
-func towns(ms: PackedFloat32Array) -> void:
-	if ms.size() != _town_m.size():
-		_town_m = ms
+## How far off each town's edge is and each place whose words reach the road (0 inside), always in one order; told once a frame.
+func ahead(ms: PackedFloat32Array) -> void:
+	if ms.size() != _ahead_m.size():
+		_ahead_m = ms
 		_nearing.resize(ms.size())
 		_nearing.fill(false)
 		return
 	for i in ms.size():
-		if absf(ms[i] - _town_m[i]) > 0.05:
-			_nearing[i] = ms[i] < _town_m[i]
-			_town_m[i] = ms[i]
+		if absf(ms[i] - _ahead_m[i]) > 0.05:
+			_nearing[i] = ms[i] < _ahead_m[i]
+			_ahead_m[i] = ms[i]
 
 
-## A town less than `m` ahead of him, and nearing: not only the nearest one, which may lie behind him.
-func town_ahead(m: float) -> bool:
-	for i in _town_m.size():
-		if _nearing[i] and _town_m[i] > 0.0 and _town_m[i] < m:
+## A town or such a place less than `m` ahead of him, and nearing: not only the nearest one, which may lie behind him.
+func near_ahead(m: float) -> bool:
+	for i in _ahead_m.size():
+		if _nearing[i] and _ahead_m[i] > 0.0 and _ahead_m[i] < m:
 			return true
 	return false
 
@@ -121,7 +121,7 @@ func filter(cands: Array, pos: Vector3) -> Array:
 	if one.is_empty():
 		_up = ""
 		if _now - _last < float(rules.get("between_s", 150.0)) or since_words() < float(rules.get("after_any_s", 0.0)) \
-				or town_ahead(float(rules.get("town_ahead_m", 0.0))):
+				or near_ahead(float(rules.get("ahead_m", 0.0))):
 			return out
 		var best := INF
 		for c: Dictionary in held:

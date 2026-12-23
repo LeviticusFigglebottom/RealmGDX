@@ -1,10 +1,10 @@
 {
  "format": "realm-road-quiet/1", "schema_version": 1,
- "doc": "How often the road's everyday life asks for a hand (game/world/wild/road_quiet.gd, docs/cloud/y/COUNTRY.md). The providers named here (ValleyLife) are the travellers, the camps, the beasts by the way: always there to be seen. While a player walks on, one of them at most has words for the key, and then none for between_s seconds of play; whoever stands still for still_s has the words of all he stands by. The caravan on its way, a farmstead and the small nature acts count as everyday too. After anybody's words, a townsman's or an encounter's, the everyday waits after_any_s, and with a town less than town_ahead_m ahead it leaves the word to the town. What is rare or his own business (encounters, places, threads, villains) is not held back.",
+ "doc": "How often the road's everyday life asks for a hand (game/world/wild/road_quiet.gd, docs/cloud/y/COUNTRY.md). The providers named here (ValleyLife) are the travellers, the camps, the beasts by the way: always there to be seen. While a player walks on, one of them at most has words for the key, and then none for between_s seconds of play; whoever stands still for still_s has the words of all he stands by. The caravan on its way, a farmstead and the small nature acts count as everyday too. After anybody's words, a townsman's or an encounter's, the everyday waits after_any_s, and with a town, or a place whose words reach the road, less than ahead_m ahead it leaves the word to that. What is rare or his own business (encounters, places, threads, villains) is not held back.",
  "everyday": ["roadlife", "wayside"],
  "between_s": 150.0,
  "after_any_s": 120.0,
- "town_ahead_m": 350.0,
+ "ahead_m": 350.0,
  "still_s": 0.25,
  "still_mps": 0.6
 }

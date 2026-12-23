@@ -88,7 +88,7 @@ static func _at_town(way: float, change: Dictionary) -> int:
 	for i in 60:
 		var at := Vector3(150.0 + way * WALK * DT * i, 0, 0)
 		q.tick(at, DT)
-		q.towns(PackedFloat32Array([at.x, 90.0 - way * at.x]))      # the other town, nearer, falls behind
+		q.ahead(PackedFloat32Array([at.x, 90.0 - way * at.x]))      # the other town, nearer, falls behind
 		if i > 10:
 			n = maxi(n, q.filter([_c("roadlife", "a", at)], at).size())
 	return n
@@ -148,7 +148,7 @@ func _run() -> void:
 	one.tick(Vector3(400, 0, 0), DT)                      # a trip
 	for i in 12:
 		one.tick(Vector3(400, 0, 0), DT)
-	var r5 := [_after_words({}), _after_words({"after_any_s": 0.0}), _at_town(-1.0, {}), _at_town(1.0, {}), _at_town(-1.0, {"town_ahead_m": 0.0})]
+	var r5 := [_after_words({}), _after_words({"after_any_s": 0.0}), _at_town(-1.0, {}), _at_town(1.0, {}), _at_town(-1.0, {"ahead_m": 0.0})]
 	_gate("RQ5", float(r5[0]) >= 119.0 and float(r5[0]) <= 125.0 and float(r5[1]) < 1.0 and int(r5[2]) == 0 and int(r5[3]) == 1 and int(r5[4]) == 1,
 		"after a townsman's words, and with a town ahead, the road keeps quiet", str(r5))
 

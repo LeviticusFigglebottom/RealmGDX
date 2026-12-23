@@ -484,3 +484,7 @@ So about four in five are the road's everyday life (`road_life.json`, `wayside.j
 Not touched here: it is lane U's to tune. What helped lane Y's own places and may help there: no words while he runs past (`reach_m.running`), an animal
 watched once an hour and not at each meeting, and a stretch of play with no prompt after one was used.
 
+
+## Fourth count: a road's gaps at a walk (2026-12-23, ledger G137) - WIP, two seeds of three still to walk
+
+`tools/roadside/road_gauge.py` over `country_count.gd ... gait=walk`; before = `df987def4`, after the first two rules = `e9afe25e7`. The full table follows.

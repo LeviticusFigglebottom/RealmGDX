@@ -42,6 +42,7 @@ const MIN_AHEAD_M := 12.0
 ## Spacing of placeholder bodies around the encounter's centre.
 const BODY_SPACING_M := 1.3
 
+var _by_road := {}                   # place id -> [how far its words reach], or [] when they reach no road (place_edges_m)
 var last_outcome: Dictionary = {}
 var last_draw: Dictionary = {}
 
@@ -150,13 +151,32 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	last_draw["from"] = pos                         # where the player stood for this check
 
 
-## Somebody's words were up a moment ago, or a town is just ahead (the wide country only): nobody is set down now.
+## Somebody's words were up a moment ago, or a town or a place by the road is just ahead (the wide country only): nobody is set down now.
 static func road_busy(lv: Node, rate: float) -> bool:
 	if not is_country(lv):
 		return false
 	var q := ValleyLife.of(lv).quiet
 	var d := WildEncounterDirector.doc()
-	return q.since_words() < WildEncounterDirector.hold_s(d, "words", rate) or q.town_ahead(float(_pacing().get("hold_ahead_m", 0.0)))
+	return q.since_words() < WildEncounterDirector.hold_s(d, "words", rate) or q.near_ahead(float(_pacing().get("hold_ahead_m", 0.0)))
+
+
+## Metres until the words of each place by a road can be heard, for the places looked at so far: one more is measured each call.
+func place_edges_m(lv: Node, places: ValleyPlaces, pos: Vector3) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	var measured := false
+	for r: Dictionary in places.plan_list:
+		var id := String(r["id"])
+		var at: Vector3 = r["pos"]
+		if not _by_road.has(id):
+			if measured:
+				continue
+			measured = true
+			var reach := places.reach_of(id)
+			_by_road[id] = [reach] if String(r["poi"]) != "site:farmstead" and float(place_info(lv, at)["dist"]) <= reach else []
+		var far: Array = _by_road[id]
+		if not far.is_empty():
+			out.append(maxf(0.0, Vector2(at.x - pos.x, at.z - pos.z).length() - float(far[0])))
+	return out
 
 
 ## Metres to the edge of each town (Belorgard first), 0 inside; the same circles as town_at.
@@ -464,6 +484,7 @@ func _ensure_roads(lv: Node) -> void:
 		return
 	_roads_for = wid
 	_roads.clear()
+	_by_road.clear()
 	_junctions.clear()
 	var tr: Object = null
 	var ad: Variant = lv.get(&"ai_director")
