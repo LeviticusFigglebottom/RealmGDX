@@ -549,7 +549,7 @@ func commission_cards() -> Array:
 				"craft": _label_for("workshop.reserved", craft_k),
 				"place": place,
 			}),
-			t("workshop.commission.fee_paid_line", {"fee": fee_paid}),
+			t("workshop.commission.fee_paid_line", {"fee": VoiceWords.money(int(fee_paid))}),
 		]
 		var badge := status("active", "workshop.commission.in_progress")
 		var can_collect := false

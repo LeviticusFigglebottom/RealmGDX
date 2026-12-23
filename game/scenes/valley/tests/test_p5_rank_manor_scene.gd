@@ -87,6 +87,11 @@ func _run() -> void:
 	var txt := _card_text(lv)
 	u.check(txt.contains("Refused: needs rank Initiate"), "the card shows the refusal naming Initiate", txt.left(160))
 	var st0 := int(rv.rep(slot)["standing"])
+	# QA audit 4 item 5: the unpaid watch is a night's; it goes out at dusk, so the scene waits for it (by day it is
+	# refused: test_z_stations_purse SD1).
+	var now := ValleyOrientation.visible_minute(lv)
+	if ValleyRankVerbs.watch_minutes(now) <= 0:
+		ValleyOrientation.pass_minutes(lv, ValleyRest.minutes_until(now, ValleyRankVerbs.WATCH_FROM_HOUR))
 	u.check(_press(lv, "rank_volunteer_watch"), "the unpaid watch is chosen")
 	await _settle(2)
 	u.check(int(rv.rep(slot)["standing"]) > st0, "standing rises from the card", "%d -> %d" % [st0, int(rv.rep(slot)["standing"])])
@@ -121,7 +126,7 @@ func _run() -> void:
 	var eid := mn.estate_here(slot)
 	u.check(eid != 0 and s.purse.coin(slot) == p0 - 240, "the deed is bought from the card (240 cp)", "%d -> %d" % [p0, s.purse.coin(slot)])
 	var ct := _card_text(lv)
-	u.check(ct.contains("80 cp") and (ct.contains("a day") or ct.contains("A DAY")), "the card's facts show the estate's numbers (treasury, raid risk)", ct.left(240))
+	u.check(ct.contains(VoiceWords.money(80)) and (ct.contains("a day") or ct.contains("A DAY")), "the card's facts show the estate's numbers (treasury, raid risk)", ct.left(240))
 	u.check(_choice(lv, "manor_hire_steward") != null and _press(lv, "manor_hire_steward"), "a steward is hired from the card")
 	await _settle(2)
 	lv.pillar_hub.close_card()
@@ -134,7 +139,8 @@ func _run() -> void:
 		council = lv.hud_orchestrator.screens_host.get_screen(&"council")
 	u.check(council != null and council.get(&"_politics") is RankGatedPoliticalActions, "the Council page is bound with the rank-gated PoliticalActions")
 	var lines := RankPrivileges.lines_for(s.progression.faction_ledger, slot, rv.home_faction(slot))
-	u.check(lines.size() >= 9 and "\n".join(PackedStringArray(lines)).contains("[open] Stand a watch unpaid"), "the Character page's P5 lines", lines.slice(0, 3))
+	# The verb was called "Stand a watch unpaid" until QA audit 4: it is a night, from dusk to dawn, and says so.
+	u.check(lines.size() >= 9 and "\n".join(PackedStringArray(lines)).contains("[open] Stand a night watch, unpaid"), "the Character page's P5 lines", lines.slice(0, 3))
 	if lv.hud_orchestrator.has_method(&"close_screens"):
 		lv.hud_orchestrator.call(&"close_screens")
 	await _settle(2)

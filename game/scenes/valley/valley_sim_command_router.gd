@@ -846,7 +846,8 @@ func _handle_livelihoods_extra(cmd: GameCommand) -> Dictionary:
 		&"farm_fertilize":
 			res = liv.farming_fishing.fertilize_plot(slot, String(a.get("plot_id", "plot_1")), float(a.get("amount", 0.25)))
 		&"fish_salt":
-			res = liv.farming_fishing.salt_fish(slot, int(a.get("catch_id", 1)))
+			res = ValleyLand.salt_one(_session, slot) if int(a.get("catch_id", 1)) == ValleyLand.LEDGER_CATCH \
+				else liv.farming_fishing.salt_fish(slot, int(a.get("catch_id", 1)))
 		&"homestead_start":
 			var h_sid := int(a.get("settlement_id", _slot_settlement(slot)))
 			res = liv.homesteads.start_homestead(

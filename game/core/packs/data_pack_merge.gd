@@ -273,7 +273,7 @@ static func _shape_add(shape: Dictionary, v: Variant) -> void:
 				keys[k] = _new_shape()
 			_shape_add(keys[k] as Dictionary, (v as Dictionary)[k])
 	elif v is Array:
-		if shape["items"] == null:
+		if typeof(shape["items"]) == TYPE_NIL:
 			shape["items"] = _new_shape()
 		for x: Variant in (v as Array):
 			_shape_add(shape["items"] as Dictionary, x)
@@ -286,8 +286,8 @@ static func _shape_merge(into: Dictionary, other: Dictionary) -> void:
 		if not keys.has(k):
 			keys[k] = _new_shape()
 		_shape_merge(keys[k] as Dictionary, (other["keys"] as Dictionary)[k] as Dictionary)
-	if other["items"] != null:
-		if into["items"] == null:
+	if typeof(other["items"]) != TYPE_NIL:
+		if typeof(into["items"]) == TYPE_NIL:
 			into["items"] = _new_shape()
 		_shape_merge(into["items"] as Dictionary, other["items"] as Dictionary)
 
@@ -336,7 +336,7 @@ static func siblings_alike(cand: Variant, shape: Variant, tail: String, path := 
 					reason = siblings_alike((cand as Dictionary)[k_v], each, tail, child)
 			if reason != "":
 				return reason
-	elif cand is Array and (shape as Dictionary)["items"] != null:
+	elif cand is Array and typeof((shape as Dictionary)["items"]) != TYPE_NIL:
 		for x: Variant in (cand as Array):
 			var reason := siblings_alike(x, (shape as Dictionary)["items"], tail, path + "[]")
 			if reason != "":
@@ -385,7 +385,7 @@ static func _copy(v: Variant) -> Variant:
 # ---------------------------------------------------------------------------------------------- rows
 ## "" when a merged row satisfies its collection's rules. `col` is null for collections the spec does not name.
 static func validate_row(row: Variant, col: Variant, row_id: String, _spec: DataPackSpec) -> String:
-	if col == null:
+	if typeof(col) == TYPE_NIL:
 		return ""
 	var c := col as Dictionary
 	if not (row is Dictionary):
@@ -437,7 +437,7 @@ static func _missing_common_keys(cand: Variant, rows: Array) -> String:
 		if r is Dictionary:
 			first = r
 			break
-	if first == null:
+	if typeof(first) == TYPE_NIL:
 		return ""
 	var out := PackedStringArray()
 	for k: Variant in (first as Dictionary):
@@ -504,7 +504,7 @@ static func _apply_row(ctx: Ctx, col: Variant, col_path: String, where: String, 
 			ctx.event("noop", where, row_id, "", "nothing to remove: no such row"
 					+ ((" (%s already removed it)" % by) if by != "" else ""))
 			return keep
-		if col != null and bool((col as Dictionary).get("append_only", false)):
+		if typeof(col) != TYPE_NIL and bool((col as Dictionary).get("append_only", false)):
 			ctx.event("reject", where, row_id, "", APPEND_ONLY_REASON)
 			return keep
 		ctx.owners[okey] = ctx.layer
@@ -668,13 +668,13 @@ static func _merge_dict(base: Dictionary, over: Dictionary, in_doc: bool, dotted
 		var bv: Variant = base[k_v]
 		if bv is Dictionary and ov is Dictionary:
 			var col: Variant = spec.collection(ctx.rel, child) if in_doc else null
-			if col != null and String((col as Dictionary)["kind"]) == "map" and not quiet:
+			if typeof(col) != TYPE_NIL and String((col as Dictionary)["kind"]) == "map" and not quiet:
 				_merge_map_rows(bv as Dictionary, ov as Dictionary, col, child, cwhere, ctx)
 			elif not _merge_dict(bv as Dictionary, ov as Dictionary, in_doc, child, cwhere, ctx, quiet):
 				ok = false
 		elif bv is Array and ov is Array:
 			var lcol: Variant = spec.collection(ctx.rel, child) if in_doc else null
-			var declared := lcol != null and String((lcol as Dictionary)["kind"]) == "list"
+			var declared := typeof(lcol) != TYPE_NIL and String((lcol as Dictionary)["kind"]) == "list"
 			var key := String((lcol as Dictionary)["key"]) if declared else _auto_key(bv as Array)
 			if key == "":
 				if _has_directive(ov, spec):
@@ -700,7 +700,7 @@ static func _merge_dict(base: Dictionary, over: Dictionary, in_doc: bool, dotted
 						ctx.report.events.append(e)
 						ok = false
 			else:
-				_merge_list_rows(bv as Array, ov as Array, key, lcol, child if lcol != null else cwhere, cwhere, ctx)
+				_merge_list_rows(bv as Array, ov as Array, key, lcol, child if typeof(lcol) != TYPE_NIL else cwhere, cwhere, ctx)
 		elif not _same_kind(bv, ov):
 			ctx.event("reject", cwhere, "", "", "type mismatch: %s over %s" % [_kind(ov), _kind(bv)])
 			ok = false
@@ -717,7 +717,7 @@ static func validate_document(doc: Variant, rel: String, spec: DataPackSpec) -> 
 	if not (doc is Dictionary):
 		return "the file's root is not an object"
 	var reg: Variant = spec.registry_for(rel)
-	if reg == null or not (reg as Dictionary).has("document"):
+	if typeof(reg) == TYPE_NIL or not (reg as Dictionary).has("document"):
 		return ""
 	var block := (reg as Dictionary)["document"] as Dictionary
 	for req: Variant in (block.get("required", []) as Array):
@@ -736,7 +736,7 @@ static func validate_document(doc: Variant, rel: String, spec: DataPackSpec) -> 
 static func prune_new_document(doc: Dictionary, ctx: Ctx) -> void:
 	var spec := ctx.spec
 	var reg: Variant = spec.registry_for(ctx.rel)
-	if reg == null:
+	if typeof(reg) == TYPE_NIL:
 		return
 	for col_v: Variant in ((reg as Dictionary).get("collections", []) as Array):
 		var col := col_v as Dictionary
@@ -782,7 +782,7 @@ static func prune_new_document(doc: Dictionary, ctx: Ctx) -> void:
 ## {collection path: [row ids in order]} for the append-only collections of the file at `rel`.
 static func _append_only_ids(doc: Variant, rel: String, spec: DataPackSpec) -> Dictionary:
 	var out := {}
-	if doc == null:
+	if typeof(doc) == TYPE_NIL:
 		return out
 	for col_v: Variant in spec.append_only_collections(rel):
 		out[String((col_v as Dictionary)["path"])] = DataPackSpec.row_ids(doc, col_v as Dictionary)
@@ -810,7 +810,7 @@ static func merge_document(base: Variant, overlay: Variant, ctx: Ctx) -> Variant
 		ctx.event("reject", "", "", "", "the file's root is not an object")
 		return base
 	var directive := _directive(overlay, spec)
-	var whole := base == null or directive == "replace"
+	var whole := typeof(base) == TYPE_NIL or str(directive) == "replace"
 	if directive == "remove":
 		ctx.event("reject", "", "", "", "a file is removed with the manifest's remove_files, not with a directive")
 		return base
@@ -825,7 +825,7 @@ static func merge_document(base: Variant, overlay: Variant, ctx: Ctx) -> Variant
 			return base
 		var new_reason := validate_document(doc, ctx.rel, spec)
 		if new_reason == "":
-			if base == null:
+			if typeof(base) == TYPE_NIL:
 				new_reason = siblings_alike(doc, ctx.reference, FILES_TAIL)
 			else:
 				new_reason = _shape_reason(base, doc)
@@ -834,7 +834,7 @@ static func merge_document(base: Variant, overlay: Variant, ctx: Ctx) -> Variant
 		if new_reason != "":
 			ctx.event("reject", "", "", "", new_reason)
 			return base
-		ctx.event("add_file" if base == null else "replace_file", "", "", ctx.gone_owner if base == null else ctx.base_owner)
+		ctx.event("add_file" if typeof(base) == TYPE_NIL else "replace_file", "", "", ctx.gone_owner if typeof(base) == TYPE_NIL else ctx.base_owner)
 		prune_new_document(doc as Dictionary, ctx)
 		var lost := _append_only_broken(fixed, doc, ctx.rel, spec)
 		if lost != "":

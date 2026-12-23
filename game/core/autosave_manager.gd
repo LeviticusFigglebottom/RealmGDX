@@ -143,7 +143,7 @@ func reset_state() -> void:
 # ---- Host Policy Readers (ClientPrefsStore + combat.permadeath) ----
 
 func get_autosave_slots() -> int:
-	if prefs != null and prefs.has_pref("save.autosave_slots"):
+	if is_instance_valid(prefs) and prefs.has_pref("save.autosave_slots"):
 		return clampi(int(prefs.get_pref(0, "save.autosave_slots")), MIN_AUTOSAVE_SLOTS, MAX_AUTOSAVE_SLOTS)
 	return DEFAULT_AUTOSAVE_SLOTS
 
@@ -366,7 +366,7 @@ func pick_autosave_target(world_id: String, slots: int = -1) -> Dictionary:
 		var p := wdir.path_join("%s%d%s" % [AUTOSAVE_PREFIX, i, SaveGame.SAVE_EXT])
 		if not FileAccess.file_exists(p):
 			return {"ok": true, "code": "", "path": p, "world_dir": wdir, "ring_index": i, "reason": "empty_slot", "error": ""}
-		var r := SaveGame.validate_file(p)
+		var r := SaveGame.check_file(p)
 		cands.append({
 			"ok_rank": 1 if bool(r["ok"]) else 0,
 			"serial": int(r["serial"]),
@@ -755,7 +755,9 @@ func _write_job(job: Dictionary, ring_size: int) -> void:
 	job["serial"] = _allocate_serial(wid, String(job["wdir"]))
 	var save_opts: Dictionary = (job["opts"] as Dictionary).duplicate()
 	save_opts["save_serial"] = int(job["serial"])
-	job["result"] = GameSession.write_taken(String(job["path"]), job["taken"], save_opts)
+	var taken: Dictionary = job["taken"]
+	job.erase("taken")                         # the copy of the whole session goes as soon as it is in the file's words
+	job["result"] = GameSession.write_taken(String(job["path"]), taken, save_opts)
 
 
 func _finish_job(job: Dictionary) -> Dictionary:
@@ -909,7 +911,7 @@ func list_world_saves(world_id: String) -> Array[Dictionary]:
 		return out
 	var wdir := String(wd["path"])
 	for p: String in SaveGame.list_saves(wdir, false):
-		var vr := SaveGame.validate_file(p)
+		var vr := SaveGame.check_file(p)
 		var hdr: Dictionary = (vr.get("envelope", {}) as Dictionary).get("header", {})
 		out.append({
 			"path": p,

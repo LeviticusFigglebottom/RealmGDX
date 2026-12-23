@@ -1,0 +1,91 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "fantasy",
+  "skill": {
+    "name": "Charm",
+    "doc": "Talking people round: a kind word, a coin, a hard look, a walk by the river.",
+    "work": "way with people"
+  },
+  "perks": {
+    "charm_1a": {
+      "name": "Easy Manner",
+      "doc": "When you choose Charm in talk it works more often: +8 in a hundred."
+    },
+    "charm_1b": {
+      "name": "Hard Stare",
+      "doc": "When you choose Threaten the listener backs down more often: +8 in a hundred."
+    },
+    "charm_2a": {
+      "name": "Warm Regard",
+      "doc": "A Charm that works wins a quarter more of the listener's good opinion."
+    },
+    "charm_2b": {
+      "name": "Thick Skin",
+      "doc": "A resident puts up with one more failed Charm, Bribe or Threaten before they end the talk."
+    },
+    "charm_3a": {
+      "name": "Sweet Nothings",
+      "doc": "Each courting walk or gift raises your suitor's approval by 4 more."
+    },
+    "charm_3b": {
+      "name": "Ready Tongue",
+      "doc": "Charm in talk works more often: +6 in a hundred."
+    },
+    "charm_4a": {
+      "name": "Cold Promise",
+      "doc": "Threaten cows the listener more often: +10 in a hundred."
+    },
+    "charm_4b": {
+      "name": "Good Company",
+      "doc": "A Charm that works wins a quarter more opinion."
+    },
+    "charm_5a": {
+      "name": "Silver Voice",
+      "doc": "Charm works more often (+8 in a hundred) and wins more opinion when it does."
+    },
+    "charm_5b": {
+      "name": "Iron Voice",
+      "doc": "Threaten works more often (+8 in a hundred) and people bear one more failed try."
+    },
+    "charm_6a": {
+      "name": "Patient Suitor",
+      "doc": "Each courting walk or gift raises approval by 5 more."
+    },
+    "charm_6b": {
+      "name": "Long Hearing",
+      "doc": "People bear one more failed Charm, Bribe or Threaten before they send you off."
+    },
+    "charm_7a": {
+      "name": "Disarming Smile",
+      "doc": "Charm works more often: +8 in a hundred."
+    },
+    "charm_7b": {
+      "name": "Reputation Precedes You",
+      "doc": "Threaten works more often: +10 in a hundred."
+    },
+    "charm_8a": {
+      "name": "Friend to All",
+      "doc": "A Charm that works wins nearly a third more opinion."
+    },
+    "charm_8b": {
+      "name": "Heart's Desire",
+      "doc": "Each courting walk or gift raises approval by 5 more."
+    },
+    "charm_9a": {
+      "name": "Gentle Persistence",
+      "doc": "People bear one more failed try, and Charm works +5 in a hundred more often."
+    },
+    "charm_9b": {
+      "name": "Feared and Liked",
+      "doc": "Threaten works +8 in a hundred more often, and a Charm that works wins more opinion."
+    },
+    "charm_10a": {
+      "name": "Honeyed Words",
+      "doc": "Charm works +10 in a hundred more often."
+    },
+    "charm_10b": {
+      "name": "Dread Name",
+      "doc": "Threaten works +12 in a hundred more often."
+    }
+  }
+}

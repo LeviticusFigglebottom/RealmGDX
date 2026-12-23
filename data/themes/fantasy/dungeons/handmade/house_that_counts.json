@@ -315,7 +315,7 @@
    "The elder line lies on the west side and the younger on the east. They did not speak in life either."
   ],
   "moment": "As you step into the court every stone head in it turns to you, one after another, as if they were counting. The last one stops on you and does not turn back.",
-  "way_out_prompt": "[E] Ride the bier hoist up to the chapel",
+  "way_out_prompt": "[@interact] Ride the bier hoist up to the chapel",
   "shortcut": "Four chains hang here through a slot in the floor. The hoist that let down every coffin of the house is at the bottom of them."
  }
 }

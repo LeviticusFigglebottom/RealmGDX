@@ -293,7 +293,7 @@ func _fight_site(e: Dictionary) -> void:
 	var how := survivor_first if survivor_first != "" else (await _learn(slot, live) if live != null else "")
 	var save := SiteDungeonSave.of(lv.session)
 	var sid := String(sd.state(slot).site_id)
-	_ok(live != null and how != "" and save.boss_known(lv.local_slot, sid).size() > 0 and String(how).split("|")[1].begins_with("[E]"),
+	_ok(live != null and how != "" and save.boss_known(lv.local_slot, sid).size() > 0 and String(how).split("|")[1].begins_with("[@interact]"),
 		"BE2 the weakness learnt from the %s by the interact key; the save holds %s" % [how.split("|")[0], str(save.boss_known(lv.local_slot, sid))])
 	if live == null or live.fight == null:
 		_ok(false, "BE3 the boss's fight stands on its level")
@@ -501,7 +501,7 @@ func _end_site(e: Dictionary) -> void:
 		if String(h.get("site_id", "")) == sid and bool(h.get("boss_slain", false)) and String(en.get("result", "")) == "slain":
 			bounty = int(h.get("bounty_cp", 0))
 	print("     %s -> \"%s\"; purse %d -> %d" % [prompt, live.lines.back() if not live.lines.is_empty() else "", coin0, coin1])
-	_ok(prompt.begins_with("[E]") and save.boss_end_tags(sid).has(String(en.id)) and (rec.is_empty() or not bool(rec.alive)) and hist.size() == 1
+	_ok(prompt.begins_with("[@interact]") and save.boss_end_tags(sid).has(String(en.id)) and (rec.is_empty() or not bool(rec.alive)) and hist.size() == 1
 			and coin1 == coin0 - int(en.get("cost_cp", 0)) + bounty,
 		"BE6 %s at %s: saved %s, the boss leaves the fight, the deed history keeps \"%s\"" % [String(en.id), String(c.name), str(save.boss_end_tags(sid)), String(hist[0].text) if not hist.is_empty() else ""])
 	# rebuilt from the save, the level fields no boss

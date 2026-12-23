@@ -1,0 +1,91 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "fantasy",
+  "skill": {
+    "name": "Elements",
+    "doc": "The magic of heat, cold, charge and air: Flame and Storm, and any spell you compose in those schools.",
+    "work": "elemental casting"
+  },
+  "perks": {
+    "elements_1a": {
+      "name": "Economy of Flame",
+      "doc": "Flame, Storm and the other spells of heat, cold, charge and air cost a fifth less Will."
+    },
+    "elements_1b": {
+      "name": "Searing Bolt",
+      "doc": "Your Flame and Storm bolts hit 15% harder."
+    },
+    "elements_2a": {
+      "name": "Into the Red",
+      "doc": "You may cast deeper into spent Will before a spell is refused: down to 65% of your pool in debt, not 50%."
+    },
+    "elements_2b": {
+      "name": "Grounded",
+      "doc": "Casting on spent Will turns back on you less often (seven tenths of the chance)."
+    },
+    "elements_3a": {
+      "name": "White Heat",
+      "doc": "Your Flame and Storm bolts hit 15% harder."
+    },
+    "elements_3b": {
+      "name": "Spare Kindling",
+      "doc": "Spells of heat, cold, charge and air cost 15% less Will."
+    },
+    "elements_4a": {
+      "name": "Steady Channel",
+      "doc": "Overspent Will backlashes far less: six tenths of the chance."
+    },
+    "elements_4b": {
+      "name": "Burn the Reserve",
+      "doc": "You may cast into Will debt down to 70% of your pool."
+    },
+    "elements_5a": {
+      "name": "Lean and Fierce",
+      "doc": "Elemental spells cost a tenth less Will and their bolts hit a tenth harder."
+    },
+    "elements_5b": {
+      "name": "Reckless Mastery",
+      "doc": "A tenth deeper into Will debt, and backlash eight tenths as likely."
+    },
+    "elements_6a": {
+      "name": "Thunderhead",
+      "doc": "Your Flame and Storm bolts hit a fifth harder."
+    },
+    "elements_6b": {
+      "name": "Banked Fire",
+      "doc": "Spells of heat, cold, charge and air cost 15% less Will."
+    },
+    "elements_7a": {
+      "name": "Overreach",
+      "doc": "You may cast 15% deeper into Will debt."
+    },
+    "elements_7b": {
+      "name": "Forked Bolt",
+      "doc": "Your Flame and Storm bolts hit 15% harder."
+    },
+    "elements_8a": {
+      "name": "Calm Conduit",
+      "doc": "Backlash seven tenths as likely, and elemental spells a tenth cheaper."
+    },
+    "elements_8b": {
+      "name": "Storm-Caller",
+      "doc": "A tenth deeper into Will debt, and bolts a tenth harder."
+    },
+    "elements_9a": {
+      "name": "Effortless Spark",
+      "doc": "Spells of heat, cold, charge and air cost 15% less Will."
+    },
+    "elements_9b": {
+      "name": "Iron Nerve",
+      "doc": "Overspent Will backlashes six tenths as often."
+    },
+    "elements_10a": {
+      "name": "Wrath of the Sky",
+      "doc": "Your Flame and Storm bolts hit a quarter harder."
+    },
+    "elements_10b": {
+      "name": "Last Ember",
+      "doc": "You may cast a quarter of your pool deeper into Will debt before a spell fails."
+    }
+  }
+}

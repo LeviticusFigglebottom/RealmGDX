@@ -427,13 +427,12 @@ func _region_on() -> void:
 		"SM7 slot 0 is still the Hollowbone Barrow (same root and built dict, no site meta)")
 
 	# SM8: orphans
-	var prompt_at_entry := lv.interact_prompt()
+	var prompt_at_entry := lv.dungeon_prompt()      # (the HUD's words below ground)
 	lv.action_context_interact()        # at level 0's entry the key is the way out, before any stair or point in reach
 	await _frames(5)
 	await _held_out(lv)
 	await _frames(5)
-	# (it used to act without a word; since 23 December the HUD says what the key does there too)
-	_ok(prompt_at_entry == "[E] Climb out into the open" and not lv._in_dungeon and not ValleyWorld.in_dungeon(lv.player_actor.global_position),
+	_ok(prompt_at_entry.contains("Leave ") and not lv._in_dungeon and not ValleyWorld.in_dungeon(lv.player_actor.global_position),
 		"SM2 at the entry the key is the way out (prompt '%s', out at %s)" % [prompt_at_entry, lv.player_actor.global_position])
 	var had := _loose(vw)
 	sd.clear()

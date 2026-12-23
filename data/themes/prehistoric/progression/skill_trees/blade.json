@@ -1,0 +1,26 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "prehistoric",
+  "skill": {
+    "name": "Long Knife",
+    "doc": "The long blade: cut, stab, turn a blow aside.",
+    "work": "long-knife work"
+  },
+  "perks": {
+    "blade_5b": {
+      "name": "Knife Drill"
+    },
+    "blade_8b": {
+      "name": "Line of Knives"
+    },
+    "blade_10a": {
+      "name": "Knife Elder"
+    },
+    "blade_1b": {
+      "name": "True Stroke"
+    },
+    "blade_6b": {
+      "name": "Hilt and Weight"
+    }
+  }
+}

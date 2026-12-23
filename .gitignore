@@ -36,7 +36,7 @@ chronicle/tests/out/
 *.log
 game/bin/*.so
 
-# Compiled files carry the paths of the PC that made them; this repository is public.
 __pycache__/
 *.pyc
+# Compiled files carry the paths of the PC that made them; this repository is public.
 gdx/tests/*.exe

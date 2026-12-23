@@ -82,7 +82,7 @@
       "hours": "all", "seasons": [], "weight": 1.0, "night_weight": 3.0, "people": [2, 4], "peace": true, "war_trace": "burned_camp",
       "role": "traveller", "poses": ["sit_talk", "sit_drink", "sit"], "night_poses": ["warm_hands", "crouch_fire", "sit_talk"],
       "fire_at_night": true, "teller": "traveller",
-      "prompt": "[E] Rest at the camp", "title": "A camp by the road",
+      "prompt": "[@interact] Rest at the camp", "title": "A camp by the road",
       "body_day": "{count_word_cap} travellers sit by a cold fire ring, boots off, sharing bread.",
       "body_night": "A fire is lit. {count_word_cap} travellers sit close to it with their backs to the dark.",
       "choices": ["rest", "talk", "leave"]
@@ -90,7 +90,7 @@
     "traveller_rest": {
       "hours": "all", "seasons": [], "weight": 0.8, "night_weight": 0.3, "people": [1, 2], "peace": true, "war_trace": "",
       "role": "traveller", "poses": ["lean_rest", "sit", "idle_look"], "teller": "traveller", "filler": true,
-      "prompt": "[E] Talk with the traveller", "title": "A traveller resting",
+      "prompt": "[@interact] Talk with the traveller", "title": "A traveller resting",
       "body_day": "Someone on the road has stopped to rest their feet and watch who passes.",
       "body_night": "A late walker leans on the stone, catching their breath before the last mile.",
       "choices": ["talk", "leave"]
@@ -98,35 +98,35 @@
     "shrine_prayer": {
       "hours": "day", "seasons": [], "weight": 1.0, "people": [1, 3], "peace": true, "war_trace": "",
       "role": "pilgrim", "poses": ["kneel", "kneel", "idle_look"], "teller": "pilgrim",
-      "prompt": "[E] Kneel with the pilgrims", "title": "Pilgrims at the shrine",
+      "prompt": "[@interact] Kneel with the pilgrims", "title": "Pilgrims at the shrine",
       "body_day": "{count_word_cap} pilgrims kneel at the shrine; one has left a sprig of green on the step.",
       "choices": ["pray", "talk", "leave"]
     },
     "well_draw": {
       "hours": "morning", "seasons": [], "weight": 1.0, "people": [1, 2], "peace": true, "war_trace": "",
       "role": "villager", "poses": ["carry", "stand_drink"], "teller": "child",
-      "prompt": "[E] Drink at the well", "title": "Drawing water",
+      "prompt": "[@interact] Drink at the well", "title": "Drawing water",
       "body_day": "Buckets clank on the rope. Whoever comes for water stays a while for the talk.",
       "choices": ["drink", "talk", "leave"]
     },
     "washing": {
       "hours": "morning", "seasons": ["spring", "summer", "autumn"], "weight": 1.6, "people": [2, 3], "peace": true, "war_trace": "",
       "role": "villager", "poses": ["kneel", "tend", "carry"], "near_water": true, "teller": "child",
-      "prompt": "[E] Watch the washing", "title": "Washing at the ford",
+      "prompt": "[@interact] Watch the washing", "title": "Washing at the ford",
       "body_day": "Linen beaten on the flat stones at the water's edge, and the talk of the valley with it.",
       "choices": ["talk", "leave"]
     },
     "woodcutters": {
       "hours": "work", "seasons": [], "weight": 1.4, "people": [1, 3], "peace": true, "war_trace": "",
       "role": "woodcutter", "poses": ["hammer", "hammer", "carry"], "teller": "hunter",
-      "prompt": "[E] Ask the woodcutter", "title": "Woodcutters at work",
+      "prompt": "[@interact] Ask the woodcutter", "title": "Woodcutters at work",
       "body_day": "The axe rings on the trunk, and the chips fly. {count_word_cap} at the work, one stacking the cut.",
       "choices": ["ask", "help", "leave"]
     },
     "charcoal": {
       "hours": "all", "seasons": [], "weight": 1.2, "night_weight": 1.0, "people": [1, 2], "peace": true, "war_trace": "",
       "role": "collier", "poses": ["stoke", "sit"], "night_poses": ["stoke", "sit_drink"], "fire_at_night": true, "teller": "hunter",
-      "prompt": "[E] Ask the charcoal burner", "title": "The charcoal burner's clamp",
+      "prompt": "[@interact] Ask the charcoal burner", "title": "The charcoal burner's clamp",
       "body_day": "A turf-covered clamp smokes in the clearing. The burner never leaves it for long.",
       "body_night": "The clamp glows through its turf. The burner sits up with it, awake all night.",
       "choices": ["ask", "help", "leave"]
@@ -135,7 +135,7 @@
       "hours": "work", "seasons": ["spring", "summer", "autumn"], "weight": 1.6, "people": [2, 4], "peace": true, "war_trace": "abandoned_field",
       "role": "farmhand", "season_poses": {"spring": ["hoe", "hoe", "carry"], "summer": ["mow", "mow", "carry"], "autumn": ["carry", "mow", "carry"]},
       "poses": ["hoe"], "teller": "child",
-      "prompt": "[E] Lend a hand in the field", "title": "Work in the fields",
+      "prompt": "[@interact] Lend a hand in the field", "title": "Work in the fields",
       "body_spring": "Sowing: {count_word} bent over the furrows, a child scaring the crows off the seed.",
       "body_summer": "Haymaking: {count_word} scythes swinging in a line, and the smell of cut grass.",
       "body_autumn": "Harvest: sheaves stooked along the strip and the carts waiting at the road.",
@@ -145,49 +145,49 @@
     "bridge_mending": {
       "hours": "work", "seasons": ["spring", "summer", "autumn"], "weight": 1.2, "people": [2, 3], "peace": true, "war_trace": "",
       "role": "labourer", "poses": ["hammer", "carry", "hammer"], "teller": "traveller",
-      "prompt": "[E] Ask the bridge menders", "title": "Mending the bridge",
+      "prompt": "[@interact] Ask the bridge menders", "title": "Mending the bridge",
       "body_day": "New planks stacked by the crossing; {count_word} at the mending, and the road waits on them.",
       "choices": ["help", "ask", "leave"]
     },
     "shepherd": {
       "hours": "day", "seasons": [], "weight": 1.0, "people": [1, 2], "peace": true, "war_trace": "",
       "role": "shepherd", "poses": ["tend", "lean_rest"], "teller": "hunter",
-      "prompt": "[E] Ask the shepherd", "title": "The shepherd at the fold",
+      "prompt": "[@interact] Ask the shepherd", "title": "The shepherd at the fold",
       "body_day": "The shepherd leans on the hurdle and counts the flock with half an eye on the woods.",
       "choices": ["ask", "leave"]
     },
     "beekeeper": {
       "hours": "day", "seasons": ["spring", "summer", "autumn"], "weight": 1.0, "people": [1, 1], "peace": true, "war_trace": "",
       "role": "beekeeper", "poses": ["tend"], "teller": "traveller",
-      "prompt": "[E] Ask the beekeeper", "title": "The beekeeper",
+      "prompt": "[@interact] Ask the beekeeper", "title": "The beekeeper",
       "body_day": "Smoke and a slow hand at the skeps. The hum is loud enough to feel.",
       "choices": ["ask", "leave"]
     },
     "children": {
       "hours": "day", "seasons": ["spring", "summer", "autumn"], "weight": 1.0, "people": [2, 4], "peace": true, "war_trace": "", "near_town": true,
       "role": "child", "poses": ["run_play", "run_play", "idle_look"], "child": true, "teller": "child",
-      "prompt": "[E] Watch the children play", "title": "Children at play",
+      "prompt": "[@interact] Watch the children play", "title": "Children at play",
       "body_day": "{count_word_cap} children chase each other round the verge, shrieking at nothing.",
       "choices": ["talk", "leave"]
     },
     "fair": {
       "hours": "day", "seasons": [], "weight": 0.0, "people": [7, 10], "peace": true, "war_trace": "", "unique": true, "fair_only": true,
       "role": "pedlar", "poses": ["hawk", "talk", "run_play", "tally", "idle_look", "sit_drink"], "teller": "pedlar",
-      "prompt": "[E] Walk round the fair", "title": "A fair at the crossroads",
+      "prompt": "[@interact] Walk round the fair", "title": "A fair at the crossroads",
       "body_day": "Stalls on trestles, a fiddler on a barrel, pedlars crying their wares and half the valley come to see.",
       "choices": ["browse", "talk", "leave"]
     },
     "funeral": {
       "hours": "day", "seasons": [], "weight": 0.0, "people": [4, 6], "peace": false, "war_trace": "", "unique": true, "needs": "death",
       "role": "mourner", "poses": ["kneel", "idle_look", "kneel", "lean_rest"], "teller": "traveller",
-      "prompt": "[E] Pay your respects", "title": "A funeral",
+      "prompt": "[@interact] Pay your respects", "title": "A funeral",
       "body_day": "Mourners walk behind a bier. They bury {dead}, {dead_how}.",
       "choices": ["respect", "ask", "leave"]
     },
     "hanging": {
       "hours": "day", "seasons": [], "weight": 0.0, "people": [4, 6], "peace": false, "war_trace": "", "unique": true, "needs": "condemned",
       "role": "guard", "poses": ["guard", "guard", "idle_look", "idle_look", "talk"], "teller": "guard",
-      "prompt": "[E] Watch the hanging", "title": "A hanging at the crossroads",
+      "prompt": "[@interact] Watch the hanging", "title": "A hanging at the crossroads",
       "body_day": "A cart under the beam, the watch round it, a small crowd. The condemned is {condemned}, {crime}.",
       "choices": ["watch", "turn_away"]
     }
@@ -213,18 +213,18 @@
     "max": 3,
     "years": 40,
     "kinds": {
-      "battle": {"title": "Grave mounds", "prompt": "[E] Read the grave marker", "body": "Low mounds in a row by the road, a split shield nailed to a post. Here, in the year {year}, {what}."},
-      "settlement_captured": {"title": "A burned waystation", "prompt": "[E] Look at the burned walls", "body": "Black beams and a fallen roof. In the year {year} the soldiers came this way: {what}."},
-      "sacked": {"title": "A burned croft", "prompt": "[E] Look at the burned croft", "body": "A hearth stone and charred posts. In the year {year} raiders came down this road: {what}."},
-      "fire_started": {"title": "A fire scar", "prompt": "[E] Look at the fire scar", "body": "Burnt stumps, new green through the ash. The year {year}: {what}."},
-      "building_burned": {"title": "A fire scar", "prompt": "[E] Look at the fire scar", "body": "Burnt stumps, new green through the ash. The year {year}: {what}."},
-      "famine": {"title": "A deserted holding", "prompt": "[E] Look at the deserted holding", "body": "The door hangs open and nettles stand in the yard. The year {year}: {what}."},
-      "plague": {"title": "A plague cross", "prompt": "[E] Read the plague cross", "body": "A cross cut in the gatepost and lime on the threshold. The year {year}: {what}."},
-      "monster_raid": {"title": "Torn fences", "prompt": "[E] Look at the torn fences", "body": "Fences torn down and bones in the ditch. The year {year}: {what}."},
-      "caravan_lost": {"title": "A broken wagon", "prompt": "[E] Look at the broken wagon", "body": "A wheel and a burst crate rotting in the ditch. The year {year}: {what}."},
-      "flood": {"title": "A flood line", "prompt": "[E] Look at the flood line", "body": "A tide mark high on the stones and silt in the field. The year {year}: {what}."},
-      "burned_camp": {"title": "A burned camp", "prompt": "[E] Look at the burned camp", "body": "A camp kicked apart and burned: soldiers passed this way, and the travellers who sat here are gone. The war empties the roads."},
-      "abandoned_field": {"title": "An abandoned field", "prompt": "[E] Look at the field", "body": "The strip is half sown and left. The men are with the levy and the women will not come this far from the walls."}
+      "battle": {"title": "Grave mounds", "prompt": "[@interact] Read the grave marker", "body": "Low mounds in a row by the road, a split shield nailed to a post. Here, in the year {year}, {what}."},
+      "settlement_captured": {"title": "A burned waystation", "prompt": "[@interact] Look at the burned walls", "body": "Black beams and a fallen roof. In the year {year} the soldiers came this way: {what}."},
+      "sacked": {"title": "A burned croft", "prompt": "[@interact] Look at the burned croft", "body": "A hearth stone and charred posts. In the year {year} raiders came down this road: {what}."},
+      "fire_started": {"title": "A fire scar", "prompt": "[@interact] Look at the fire scar", "body": "Burnt stumps, new green through the ash. The year {year}: {what}."},
+      "building_burned": {"title": "A fire scar", "prompt": "[@interact] Look at the fire scar", "body": "Burnt stumps, new green through the ash. The year {year}: {what}."},
+      "famine": {"title": "A deserted holding", "prompt": "[@interact] Look at the deserted holding", "body": "The door hangs open and nettles stand in the yard. The year {year}: {what}."},
+      "plague": {"title": "A plague cross", "prompt": "[@interact] Read the plague cross", "body": "A cross cut in the gatepost and lime on the threshold. The year {year}: {what}."},
+      "monster_raid": {"title": "Torn fences", "prompt": "[@interact] Look at the torn fences", "body": "Fences torn down and bones in the ditch. The year {year}: {what}."},
+      "caravan_lost": {"title": "A broken wagon", "prompt": "[@interact] Look at the broken wagon", "body": "A wheel and a burst crate rotting in the ditch. The year {year}: {what}."},
+      "flood": {"title": "A flood line", "prompt": "[@interact] Look at the flood line", "body": "A tide mark high on the stones and silt in the field. The year {year}: {what}."},
+      "burned_camp": {"title": "A burned camp", "prompt": "[@interact] Look at the burned camp", "body": "A camp kicked apart and burned: soldiers passed this way, and the travellers who sat here are gone. The war empties the roads."},
+      "abandoned_field": {"title": "An abandoned field", "prompt": "[@interact] Look at the field", "body": "The strip is half sown and left. The men are with the levy and the women will not come this far from the walls."}
     },
     "what_default": "something the valley still talks about"
   },
@@ -357,7 +357,7 @@
         "season_lines": {"spring": "Crows on the new-sown strips, bold as thieves.", "summer": "Crows walking the cut hay.", "autumn": "Crows on the stubble after the harvest.", "winter": "Crows black on the white fields."}}
     },
     "words": {
-      "prompt": "[E] Watch the {name}",
+      "prompt": "[@interact] Watch the {name}",
       "title": "{name_cap} on the road",
       "hunt_hint": "{ground} is the place to hunt them: {dir}.",
       "toast_seen": "{line}",

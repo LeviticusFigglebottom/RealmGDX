@@ -24,6 +24,9 @@ var launder_jobs_by_slot: Dictionary = {}    # int -> Dictionary (item_id_str ->
 var contracts_by_slot: Dictionary = {}       # int -> Array[Dictionary]
 var ledger_by_slot: Dictionary = {}          # int -> Array[Dictionary]
 var fence_vault: Array[Dictionary] = []      # fenced goods held by syndicates
+## The one inventory (cloud W ledger, docs/cloud/z/OWNERS.md): where a game binds one, a slot's goods live in this
+## ItemLedger (goods stacks with the `stolen` mark), not in items_by_slot, which then stays empty for that slot.
+var item_ledger: ItemLedger = null
 
 
 func _init(p_seed: int = 20261212) -> void:
@@ -231,6 +234,19 @@ func get_item(slot: int, item_id: String) -> Dictionary:
 	return (inv[item_id] as Dictionary).duplicate(true)
 
 
+## How many stolen goods the slot carries: items this model keeps plus, when an ItemLedger is bound, its stolen stacks.
+func hot_item_count(slot: int) -> int:
+	var n := 0
+	for it_v: Variant in (items_by_slot.get(slot, {}) as Dictionary).values():
+		if it_v is Dictionary and bool((it_v as Dictionary).get("stolen", false)):
+			n += 1
+	if item_ledger != null and item_ledger.is_slot_active(slot):
+		for r: Dictionary in item_ledger.goods_rows(slot):
+			if bool(r.get("stolen", false)):
+				n += int(r.get("count", 0))
+	return n
+
+
 func get_slot_coin(slot: int) -> int:
 	return int(coin_by_slot.get(slot, 0))
 
@@ -242,16 +258,23 @@ func quote_fence(slot: int, syndicate_id: String, item_id: String) -> Dictionary
 	var inv: Dictionary = items_by_slot.get(slot, {})
 	if not inv.has(item_id):
 		return {"ok": false, "error": "item_not_owned"}
-	var syn: Dictionary = syndicates_by_id[syndicate_id]
 	var it: Dictionary = inv[item_id]
+	return quote_fence_value(slot, syndicate_id, int(it["base_value_cp"]), float(it["notoriety"]))
+
+
+## The Fence's price for one good of `base_value_cp` and `notoriety`, wherever the good is kept (this model's
+## items_by_slot, or the one inventory, ItemLedger goods: cloud W). No state changes.
+func quote_fence_value(slot: int, syndicate_id: String, base_value_cp: int, notoriety: float) -> Dictionary:
+	if not CcData.is_valid_slot(slot) or not syndicates_by_id.has(syndicate_id) or base_value_cp <= 0:
+		return {"ok": false, "error": "invalid_quote_params"}
+	var syn: Dictionary = syndicates_by_id[syndicate_id]
 	var standing := get_standing(slot, syndicate_id)
 	var heat := float(syn["heat"])
-	var notoriety := float(it["notoriety"])
-	var base_val := float(int(it["base_value_cp"]))
+	var base_val := float(base_value_cp)
 
 	var standing_mult := 0.85 + (float(standing) / 100.0) * 0.45
 	var heat_mult := 1.0 - heat * 0.42
-	var notor_mult := 1.0 - notoriety * 0.25
+	var notor_mult := 1.0 - clampf(notoriety, 0.0, 1.0) * 0.25
 	var buy_cp := maxi(1, int(round(base_val * float(syn["base_fence_rate"]) * standing_mult * heat_mult * notor_mult)))
 	var launder_fee_cp := maxi(5, int(round(base_val * float(syn["launder_fee_rate"]) * (1.0 - float(standing) * 0.0025) * (1.0 + heat * 0.40))))
 	return {
@@ -275,12 +298,27 @@ func sell_to_legal_merchant(slot: int, item_id: String, merchant_id: String = "m
 	var inv: Dictionary = items_by_slot.get(slot, {})
 	if not inv.has(item_id):
 		return {"ok": false, "error": "item_not_owned"}
+	var r := legal_merchant_goods(slot, inv[item_id] as Dictionary, merchant_id, tick)
+	if bool(r.get("ok", false)):
+		inv.erase(item_id)
+	return r
+
+
+## An honest merchant is offered one good, wherever it is kept (`goods`: item_id, name, base_value_cp, stolen,
+## laundered). He reads the stolen mark and refuses (a `legal_merchant_rejected` row in the slot's ledger, nothing
+## paid); else he pays LEGAL_MERCHANT_RATE of its value into the slot's coin. The caller gives up the good only on ok.
+func legal_merchant_goods(slot: int, goods: Dictionary, merchant_id: String = "merchant_general", tick: int = -1) -> Dictionary:
+	var item_id := String(goods.get("item_id", ""))
+	if not CcData.is_valid_slot(slot) or item_id.strip_edges() == "" or merchant_id.strip_edges() == "":
+		return {"ok": false, "error": "invalid_sale_params"}
+	if tick < -1:
+		return {"ok": false, "error": "negative_tick"}
 	var t := current_tick if tick == -1 else tick
 	if t < 0:
 		return {"ok": false, "error": "negative_tick"}
-
-	var it: Dictionary = inv[item_id]
-	if bool(it["stolen"]):
+	ensure_slot(slot)
+	var name := String(goods.get("name", item_id))
+	if bool(goods.get("stolen", false)):
 		_tx_seq += 1
 		var rej := {
 			"tx_id": _tx_seq,
@@ -288,20 +326,19 @@ func sell_to_legal_merchant(slot: int, item_id: String, merchant_id: String = "m
 			"kind": "legal_merchant_rejected",
 			"merchant_id": merchant_id,
 			"item_id": item_id,
-			"item_name": String(it["name"]),
+			"item_name": name,
 			"payout_cp": 0,
 			"reason": "stolen_goods_rejected",
 		}
 		(ledger_by_slot[slot] as Array).append(rej)
 		return {"ok": false, "error": "stolen_goods_rejected", "merchant_id": merchant_id, "item_id": item_id}
 
-	var payout := maxi(1, int(round(float(int(it["base_value_cp"])) * LEGAL_MERCHANT_RATE)))
+	var payout := maxi(1, int(round(float(int(goods.get("base_value_cp", 1))) * LEGAL_MERCHANT_RATE)))
 	var cur_coin := int(coin_by_slot.get(slot, 0))
 	var sum_r := CcData.add_int_safe(cur_coin, payout)
 	if not bool(sum_r["ok"]):
 		return {"ok": false, "error": "coin_overflow"}
 	coin_by_slot[slot] = int(sum_r["value"])
-	inv.erase(item_id)
 	_tx_seq += 1
 	var tx := {
 		"tx_id": _tx_seq,
@@ -309,8 +346,8 @@ func sell_to_legal_merchant(slot: int, item_id: String, merchant_id: String = "m
 		"kind": "legal_merchant_sale",
 		"merchant_id": merchant_id,
 		"item_id": item_id,
-		"item_name": String(it["name"]),
-		"was_laundered": bool(it["laundered"]),
+		"item_name": name,
+		"was_laundered": bool(goods.get("laundered", false)),
 		"payout_cp": payout,
 	}
 	(ledger_by_slot[slot] as Array).append(tx)
@@ -332,8 +369,47 @@ func sell_to_fence(slot: int, syndicate_id: String, item_id: String, tick: int =
 	var inv: Dictionary = items_by_slot.get(slot, {})
 	if not inv.has(item_id):
 		return {"ok": false, "error": "item_not_owned"}
+	var r := fence_goods(slot, syndicate_id, inv[item_id] as Dictionary, t)
+	if bool(r.get("ok", false)):
+		inv.erase(item_id)
+	return r
 
-	var q := quote_fence(slot, syndicate_id, item_id)
+
+## A whole item record (the shape items_by_slot and fence_vault keep) from a good's partial fields.
+static func item_record(goods: Dictionary, tick: int = 0) -> Dictionary:
+	var stolen := bool(goods.get("stolen", false))
+	var iid := String(goods.get("item_id", ""))
+	return {
+		"item_id": iid,
+		"name": String(goods.get("name", iid)) if String(goods.get("name", "")).strip_edges() != "" else iid,
+		"base_value_cp": maxi(1, int(goods.get("base_value_cp", 1))),
+		"stolen": stolen,
+		"stolen_from": String(goods.get("stolen_from", "Unknown" if stolen else "")),
+		"stolen_tick": maxi(0, int(goods.get("stolen_tick", tick if stolen else 0))),
+		"notoriety": CcData.round_n(clampf(float(goods.get("notoriety", 0.0)), 0.0, 1.0), 4),
+		"laundered": bool(goods.get("laundered", false)),
+		"provenance_hidden": (goods["provenance_hidden"] as Dictionary).duplicate(true) if goods.get("provenance_hidden") is Dictionary else {},
+		"history": (goods["history"] as Array).duplicate(true) if goods.get("history") is Array else [],
+	}
+
+
+## The Fence buys one good, wherever it is kept (`goods`: item_id, name, base_value_cp, notoriety, history): pays
+## his quote into the slot's coin, keeps the good in his vault, raises the slot's standing and the syndicate's heat.
+## Refused under lockdown. The caller gives up the good only on ok.
+func fence_goods(slot: int, syndicate_id: String, goods: Dictionary, tick: int = -1) -> Dictionary:
+	var item_id := String(goods.get("item_id", ""))
+	if not CcData.is_valid_slot(slot) or not syndicates_by_id.has(syndicate_id) or item_id.strip_edges() == "":
+		return {"ok": false, "error": "invalid_fence_sale_params"}
+	if tick < -1:
+		return {"ok": false, "error": "negative_tick"}
+	var t := current_tick if tick == -1 else tick
+	if t < 0:
+		return {"ok": false, "error": "negative_tick"}
+	var syn: Dictionary = syndicates_by_id[syndicate_id]
+	if float(syn["heat"]) >= float(syn["lockdown_cap"]):
+		return {"ok": false, "error": "fence_lockdown_high_heat", "heat": float(syn["heat"]), "lockdown_cap": float(syn["lockdown_cap"])}
+	ensure_slot(slot)
+	var q := quote_fence_value(slot, syndicate_id, int(goods.get("base_value_cp", 0)), float(goods.get("notoriety", 0.0)))
 	if not bool(q["ok"]):
 		return q
 	var payout := int(q["buy_payout_cp"])
@@ -341,9 +417,8 @@ func sell_to_fence(slot: int, syndicate_id: String, item_id: String, tick: int =
 	var sum_r := CcData.add_int_safe(cur_coin, payout)
 	if not bool(sum_r["ok"]):
 		return {"ok": false, "error": "coin_overflow"}
-	var it: Dictionary = (inv[item_id] as Dictionary).duplicate(true)
+	var it := item_record(goods, t)
 	(it["history"] as Array).append("fenced:%s@t%d" % [syndicate_id, t])
-	inv.erase(item_id)
 	fence_vault.append(it)
 
 	coin_by_slot[slot] = int(sum_r["value"])
@@ -361,7 +436,7 @@ func sell_to_fence(slot: int, syndicate_id: String, item_id: String, tick: int =
 		"kind": "fence_sale",
 		"syndicate_id": syndicate_id,
 		"item_id": item_id,
-		"item_name": String(it["name"]),
+		"item_name": String(it.get("name", item_id)),
 		"payout_cp": payout,
 		"standing_after": new_standing,
 		"heat_after": float(syn["heat"]),

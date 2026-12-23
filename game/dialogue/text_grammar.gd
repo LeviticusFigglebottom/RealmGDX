@@ -46,14 +46,22 @@ var _re_var := RegEx.new()
 var missing_log: Array = []       # symbols that were asked for but do not exist (lint/test aid)
 
 static var _shared: Object = null
+static var _shared_lock := Mutex.new()      # workers may ask first
 
 
 ## One grammar per theme (the theme files are ~250 KB); `theme` selects data/themes/<theme>/dialogue. With no theme
 ## given it follows the active theme (ThemeData; B5), else the pack resolver's theme: the grammar is built again only
 ## when that theme changes, so under the default theme it is the one grammar it always was.
 static func shared(theme: String = "") -> Object:
+	_shared_lock.lock()
+	var got := _shared_locked(theme)
+	_shared_lock.unlock()
+	return got
+
+
+static func _shared_locked(theme: String = "") -> Object:
 	var want := theme if theme != "" else (ThemeData.active_id() if ThemeData.active_id() != ThemeData.DEFAULT_ID else DataPacks.active_theme())
-	if _shared == null or String(_shared.get(&"theme_id")) != want:
+	if not is_instance_valid(_shared) or String(_shared.get(&"theme_id")) != want:
 		_shared = load("res://dialogue/text_grammar.gd").new(want)
 	return _shared
 
@@ -177,6 +185,18 @@ func expand(symbol: String, ctx: Dictionary, rng: Object, bind: Dictionary, dept
 			continue
 		cands.append(i)
 		weights.append(w)
+	# A fragment the hearer heard today is left out while another fits (memory.heard_today; docs/cloud/x/VOICE.md).
+	var mem_h: Object = opts.get("memory")
+	if mem_h != null and mem_h.has_method(&"heard_today") and cands.size() > 1:
+		var c2: Array = []
+		var w2: Array = []
+		for k0 in cands.size():
+			if not bool(mem_h.call(&"heard_today", symbol, int(cands[k0]))):
+				c2.append(cands[k0])
+				w2.append(weights[k0])
+		if not c2.is_empty():
+			cands = c2
+			weights = w2
 	var tries := 0
 	while not cands.is_empty() and tries < 6:
 		var k := _pick(weights, rng)

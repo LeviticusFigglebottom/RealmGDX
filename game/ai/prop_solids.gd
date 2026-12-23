@@ -12,8 +12,10 @@ const HOW := [[1, 2], [2, 2], [4, 4], [4, 8]]     # voxels a column, and the ste
 const MOST := 110
 const GAP := 6                    # voxels of air that part one column into two boxes (a table under an awning)
 
-static var _boxes: Dictionary = {}        # "model@scale" -> Array[AABB]
-static var _shapes: Dictionary = {}       # "model@scale" -> Array[BoxShape3D]
+const WAYS_IN: Array[String] = ["camp_tent", "barrow_mouth", "mine_mouth"]      # with a way in, in the middle of the front
+
+static var _boxes: Dictionary = {}        # op_lint: static ok, "model@scale" -> Array[AABB]; main thread only (a worker's call of `on` or `boxes` is another class's: the name alone)
+static var _shapes: Dictionary = {}       # op_lint: static ok, "model@scale" -> Array[BoxShape3D]; as _boxes
 
 
 ## The boxes of `model` drawn at `scale` (1 = its own size), in the model's own frame, metres as drawn.
@@ -53,6 +55,18 @@ static func body(parts: Array, scale := 1.0, body_name := "Solid") -> StaticBody
 			cs.shape = (_shapes[key] as Array[BoxShape3D])[i]
 			cs.transform = Transform3D(xf.basis, xf * list[i].get_center())
 			b.add_child(cs)
+	var foot := Rect2()
+	for p: Dictionary in parts:
+		var pxf: Transform3D = p["xf"]
+		pxf.origin *= scale
+		for a: AABB in boxes(String(p["model"]), scale):
+			var w := pxf * a
+			var r := Rect2(w.position.x, w.position.z, w.size.x, w.size.z)
+			foot = r if foot.size == Vector2.ZERO else foot.merge(r)
+	var way_in := parts.size() == 1 and String(parts[0]["model"]) in WAYS_IN
+	if foot.size != Vector2.ZERO:                 # and whoever walks without physics goes round it
+		b.tree_entered.connect(func() -> void: WalkRound.stand(b, foot, way_in))
+		b.tree_exiting.connect(WalkRound.gone.bind(b.get_instance_id()))
 	return b
 
 

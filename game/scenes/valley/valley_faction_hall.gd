@@ -71,7 +71,7 @@ func interact_prompt(v: Node, _t: Dictionary) -> String:
 	lv = v
 	var c := council()
 	var fid := c.home(_slot()) if c != null else ""
-	return "[E] %s" % W("title", {"realm": c.realm_name(fid) if c != null else ""})
+	return "[@interact] %s" % W("title", {"realm": c.realm_name(fid) if c != null else ""})
 
 
 func use_interact_target(v: Node, _t: Dictionary) -> bool:
@@ -173,7 +173,7 @@ func open_hall() -> Dictionary:
 	var r := fl.get_faction_rep(slot, fid)
 	var ridx := int(r.get("rank_index", 0))
 	var facts: Array = [{"k": W("fact_you"), "v": W("fact_you_v", {"rank": ValleyCouncil.rank_label(ridx), "standing": int(r.get("standing", 0)),
-		"trust": int(r.get("trust", 0)), "infamy": int(r.get("infamy", 0))})}]
+		"trust": int(r.get("trust", 0)), "infamy": int(r.get("infamy", 0)), "realm": realm})}]
 	var choices: Array = []
 	if ridx + 1 < FactionLedger.RANK_LADDER.size():
 		var nx: Dictionary = FactionLedger.RANK_LADDER[ridx + 1]
@@ -203,7 +203,7 @@ func open_hall() -> Dictionary:
 		"enabled": true})
 	choices.append({"id": "leave", "text": W("leave"), "enabled": true})
 	return _present({"title": W("title", {"realm": realm}), "subtitle": W("subtitle", {"place": c.place_name()}),
-		"body": W("body_outsider" if ridx == 0 else "body_member", {"rank": ValleyCouncil.rank_label(ridx), "realm": realm}),
+		"body": W("body_member" if ridx > 0 else ("body_served" if int(r.get("standing", 0)) > 0 else "body_outsider"), {"rank": ValleyCouncil.rank_label(ridx), "realm": realm}),
 		"facts": facts, "choices": choices})
 
 

@@ -35,6 +35,7 @@ extends RefCounted
 
 const SCHEMA_FORMAT := "realm-manor-estates/1"
 const SCHEMA_VERSION := 1
+const ValleyNames := preload("res://people/valley_names.gd")
 
 const BPS_MAX := 10000
 const TICKS_PER_DAY := 1440
@@ -319,11 +320,13 @@ const SEASON_RENT_MULT_BP := {
 	"Winter": 7500,
 }
 
+## Plain names, one first name each; a hire never takes a hand-written valley person's first name nor one another of
+## the estate's retainers wears (ValleyNames, docs/cloud/x/VOICE.md section 6).
 const RETAINER_NAMES := {
-	"steward":  ["Aldwin Quill", "Beatrice Ledger", "Godfrey Reeve", "Maud Tally"],
-	"cook":     ["Marta Hearthwell", "Bram Ladle", "Tamsin Broth", "Hilda Ovenstone"],
-	"watchman": ["Garrett Ironpike", "Rowan Lantern", "Halvard Shield", "Cora Gateward"],
-	"groom":    ["Oswin Bridle", "Fenwick Hoof", "Sybilla Saddle", "Toby Haywain"],
+	"steward":  ["Adam Pellew", "Beatrice Combe", "Godfrey Ames", "Margery Tully"],
+	"cook":     ["Hester Hurst", "Simon Lyle", "Juliana Rook", "Agatha Penrose"],
+	"watchman": ["Garrett Moss", "Ralf Kemp", "Halvard Brome", "Cora Lisle"],
+	"groom":    ["Osmund Fry", "Nan Crane", "Isabel Hart", "Thurstan Ware"],
 }
 
 ## Authoritative Pure-Integer State Tables (ZERO floats!)
@@ -1285,6 +1288,12 @@ func hire_retainer(player_slot: int, estate_id: int, role: String, ledger: ItemL
 	var rid := _alloc_retainer_id(estate_id, clean_role)
 	var name_pool: Array = RETAINER_NAMES[clean_role]
 	var nidx := RealmRng.draw_int_range(world_seed, rid, RealmRng.STREAM_GEN_NAME, 17, 0, 0, name_pool.size() - 1)
+	var taken_first: Dictionary = {}
+	for ex_id: Variant in rids:
+		var ex_r: Dictionary = retainers.get(int(ex_id), {}) as Dictionary
+		if bool(ex_r.get("active", false)):
+			taken_first[ValleyNames.first_of(String(ex_r.get("name", "")))] = true
+	var rname := ValleyNames.pick(name_pool, nidx, taken_first)
 	var skill := RealmRng.draw_int_range(world_seed, rid, RealmRng.STREAM_GEN_SKILLS, 23, 0, 68, 92)
 
 	var rec := {
@@ -1292,7 +1301,7 @@ func hire_retainer(player_slot: int, estate_id: int, role: String, ledger: ItemL
 		"estate_id": estate_id,
 		"role": clean_role,
 		"title": String(rdef["title"]),
-		"name": String(name_pool[nidx]),
+		"name": rname,
 		"skill_rating": skill,
 		"weekly_wage_cp": int(rdef["weekly_wage_cp"]),
 		"shift_schedule": String(rdef["shift"]),

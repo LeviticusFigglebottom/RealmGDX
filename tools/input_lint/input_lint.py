@@ -21,6 +21,14 @@ Schema error codes (always exit 1):
   E07  invalid gamepad token (must be null or valid Godot 4 JOY_BUTTON_* / JOY_AXIS_*)
   E08  two actions in the same context share a default_keys token
   E09  two actions in the same context share a non-null gamepad token
+  E10  a hold-mode action sits on a pad button that is a layer modifier in a shared context (a layer modifier's
+       own action fires on a tap, so it cannot be held; docs/CONTROLS.md "Layers")
+  E11  a non-debug action has no route on a standard pad: no gamepad token on a standard button/axis (a chord of
+       standard ones counts), and no "pad_route" whose actions all have one (paddles, touchpad, Share and Guide
+       are not on every pad)
+  E12  invalid "pad_route" (must be a non-empty list of other action ids)
+  Gamepad tokens may be a layered chord "<JOY_BUTTON_* modifier>+<JOY_BUTTON_*/JOY_AXIS_* base>"
+  ("JOY_BUTTON_LEFT_SHOULDER+JOY_BUTTON_X" = hold LB, press X).
 
 Raw-key scan:
   Scans *.gd under --scan paths, skipping tests/, .godot/, bin/, results/, .git/, __pycache__/
@@ -267,6 +275,84 @@ class RawKeyHit:
 
 
 # ----------------------------------------------------------------------------------------------- JSON loading
+PAD_CHORD_SEP = "+"
+# Not on every pad: an action whose only pad binding uses one of these needs another route (E11).
+NONSTANDARD_PAD_TOKENS = frozenset({
+    "JOY_BUTTON_PADDLE1", "JOY_BUTTON_PADDLE2", "JOY_BUTTON_PADDLE3", "JOY_BUTTON_PADDLE4",
+    "JOY_BUTTON_TOUCHPAD", "JOY_BUTTON_MISC1", "JOY_BUTTON_GUIDE",
+})
+
+
+def pad_chord_parts(tok: object) -> tuple[str, str] | None:
+    """(modifier, base) of a valid pad chord token, else None."""
+    if not isinstance(tok, str) or PAD_CHORD_SEP not in tok:
+        return None
+    parts = tok.split(PAD_CHORD_SEP)
+    if len(parts) != 2:
+        return None
+    mod, base = parts[0].strip(), parts[1].strip()
+    if not mod.startswith("JOY_BUTTON_") or mod not in VALID_GAMEPAD_TOKENS or base not in VALID_GAMEPAD_TOKENS or mod == base:
+        return None
+    return mod, base
+
+
+def is_valid_gamepad_token(tok: object) -> bool:
+    if not isinstance(tok, str):
+        return False
+    if PAD_CHORD_SEP in tok:
+        return pad_chord_parts(tok) is not None
+    return tok in VALID_GAMEPAD_TOKENS
+
+
+def is_standard_pad_token(tok: object) -> bool:
+    if not is_valid_gamepad_token(tok):
+        return False
+    parts = pad_chord_parts(tok)
+    toks = parts if parts is not None else (tok,)
+    return not any(t in NONSTANDARD_PAD_TOKENS for t in toks)
+
+
+def is_debug_action(act: dict) -> bool:
+    ctx = normalize_contexts(act.get("context")) or []
+    return act.get("group") == "debug" or (len(ctx) == 1 and ctx[0] == "debug")
+
+
+def check_pad_layers_and_routes(actions: list[Any]) -> list[SchemaError]:
+    """E10 (hold action on a layer modifier), E11 (no standard pad route), E12 (bad pad_route)."""
+    errors: list[SchemaError] = []
+    by_id: dict[str, dict] = {}
+    for act in actions:
+        if isinstance(act, dict) and isinstance(act.get("id"), str):
+            by_id.setdefault(act["id"], act)
+    # modifier token -> contexts it layers in
+    mod_ctx: dict[str, set[str]] = defaultdict(set)
+    for act in by_id.values():
+        parts = pad_chord_parts(act.get("gamepad"))
+        if parts is not None:
+            mod_ctx[parts[0]].update(normalize_contexts(act.get("context")) or [])
+    for aid, act in by_id.items():
+        pad = act.get("gamepad")
+        if act.get("mode") == "hold" and isinstance(pad, str) and pad in mod_ctx:
+            shared = set(normalize_contexts(act.get("context")) or []) & mod_ctx[pad]
+            if shared:
+                errors.append(SchemaError("E10", aid, f"hold action on {pad}, a layer modifier in context '{sorted(shared)[0]}'"))
+    for aid, act in by_id.items():
+        if "pad_route" in act:
+            route = act["pad_route"]
+            if not isinstance(route, list) or not route or any(not isinstance(r, str) or r not in by_id or r == aid for r in route):
+                errors.append(SchemaError("E12", aid, f"invalid pad_route {route!r} (non-empty list of other action ids)"))
+    for aid, act in by_id.items():
+        if is_debug_action(act):
+            continue
+        if is_standard_pad_token(act.get("gamepad")):
+            continue
+        route = act.get("pad_route")
+        if isinstance(route, list) and route and all(isinstance(r, str) and r in by_id and is_standard_pad_token(by_id[r].get("gamepad")) for r in route):
+            continue
+        errors.append(SchemaError("E11", aid, f"no standard pad route (gamepad {act.get('gamepad')!r}, pad_route {act.get('pad_route')!r})"))
+    return errors
+
+
 def load_actions_json(path: str) -> tuple[Any, list[SchemaError]]:
     """Load actions JSON, catching duplicate keys inside any JSON object."""
     dup_errors: list[SchemaError] = []
@@ -461,8 +547,8 @@ def validate_actions(data: Any, initial_errors: list[SchemaError] | None = None)
         pad = act.get("gamepad")
         valid_pad: str | None = None
         if "gamepad" in act and pad is not None:
-            if not isinstance(pad, str) or pad not in VALID_GAMEPAD_TOKENS:
-                errors.append(SchemaError("E07", label_ref, f"invalid gamepad token {pad!r} (must be null or Godot JOY_BUTTON_* / JOY_AXIS_*)"))
+            if not is_valid_gamepad_token(pad):
+                errors.append(SchemaError("E07", label_ref, f"invalid gamepad token {pad!r} (must be null, Godot JOY_BUTTON_* / JOY_AXIS_*, or a chord MOD+BASE)"))
             else:
                 valid_pad = pad
 
@@ -492,6 +578,7 @@ def validate_actions(data: Any, initial_errors: list[SchemaError] | None = None)
         if valid_pad is not None:
             stats["gamepad_bound_count"] += 1
 
+    errors.extend(check_pad_layers_and_routes(actions))
     stats["by_group"] = dict(sorted(group_counts.items()))
     return errors, stats
 

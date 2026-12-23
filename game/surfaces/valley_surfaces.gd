@@ -99,6 +99,11 @@ var deeds_log: Array[Dictionary] = []
 ## every day and frame, so it is not saved here.
 const MAX_POLICY_RELIEF_BP := 2500
 var policy_buy_relief_bp := 0
+## Cloud SK: the skill book whose trade perks price a slot's own trades at the stall (set by the walked valley's
+## presence hooks; derived, not saved; null: every slot pays the board's price). `last_trade_cp`: the copper the
+## newest applied buy or sell moved (learning by doing reads it after command_applied).
+var skill_book: SkillBook = null
+var last_trade_cp := 0
 ## A shut market (the walked town under siege, ValleySiege.apply_market): buy and sell are refused with this reason.
 ## Not saved: re-derived from the siege at every Chronicle price sync.
 var market_closed_reason := ""
@@ -302,6 +307,46 @@ func sell_price(good: StringName, market_id: StringName = &"") -> int:
 	var base: int = int(BASE_PRICES.get(good, 10))
 	var mult: int = int(market_of(market_id).get("price_mult_bp", {}).get(good, BP))
 	return maxi(1, (base * mult * SELL_RATIO_BP) / (BP * BP))
+
+
+## Cloud SK: what `player_slot` pays a unit: the board's price (with the council's relief) x the slot's trade perk,
+## never under the board's floor (MIN_PRICE_MULT_BP of the base) nor over the board's price.
+func buy_price_for(player_slot: int, good: StringName, market_id: StringName = &"") -> int:
+	var unit := buy_price(good, market_id)
+	if skill_book == null or not skill_book.has_slot(player_slot):
+		return unit
+	var m := skill_book.fx(player_slot, "trade.buy_mult")
+	if m >= 1.0:
+		return unit
+	var floor_cp := maxi(1, (int(BASE_PRICES.get(good, 10)) * MIN_PRICE_MULT_BP) / BP)
+	return mini(unit, maxi(floor_cp, roundi(float(unit) * m)))
+
+
+## Cloud SK: what the stall pays `player_slot` a unit: the board's payout x the slot's trade perk, never above nine
+## tenths of what the same slot would pay for it (no loop of buying and selling can make coin from the one purse).
+func sell_price_for(player_slot: int, good: StringName, market_id: StringName = &"") -> int:
+	var unit := sell_price(good, market_id)
+	if skill_book == null or not skill_book.has_slot(player_slot):
+		return unit
+	var m := skill_book.fx(player_slot, "trade.sell_mult")
+	if m <= 1.0:
+		return unit
+	return maxi(unit, mini(roundi(float(unit) * m), (buy_price_for(player_slot, good, market_id) * 9) / 10))
+
+
+## What a stall whose board stands at `mult_bp` for `good` would pay `player_slot`: sell_price_for's rule for a market that
+## is not open yet (the waystone's word from another town).
+func sell_price_at(player_slot: int, good: StringName, mult_bp: int) -> int:
+	var base := int(BASE_PRICES.get(good, 10))
+	var unit := maxi(1, (base * mult_bp * SELL_RATIO_BP) / (BP * BP))
+	if skill_book == null or not skill_book.has_slot(player_slot):
+		return unit
+	var m := skill_book.fx(player_slot, "trade.sell_mult")
+	if m <= 1.0:
+		return unit
+	var board := maxi(1, (base * mult_bp) / BP)
+	var mine := mini(board, maxi(maxi(1, (base * MIN_PRICE_MULT_BP) / BP), roundi(float(board) * skill_book.fx(player_slot, "trade.buy_mult"))))
+	return maxi(unit, mini(roundi(float(unit) * m), (mine * 9) / 10))
 
 
 ## cloud F: the market a trade goes to: Belorgard's own (`market`) for "", else an opened settlement market ({} if none).
@@ -513,7 +558,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 				return {ok = false, reason = "lease cap exceeded for %s" % inn_id}
 			leases[inn_id] = cur_nights + nights
 			p.rented_room = {active = true, inn_id = inn_id, nights_left = int(leases[inn_id])}
-			_add_journal_entry(p, &"lodging", "Rented room at %s" % _place_name(inn_id), "Paid %d copper for %d night(s)." % [cost, nights])
+			_add_journal_entry(p, &"lodging", "Rented room at %s" % _place_name(inn_id), "Paid %s for %s." % [VoiceWords.money(cost), VoiceWords.count(nights, "night")])
 			audio.play_sfx(s, &"coin_clink")
 			audio.voice_bark(s, &"innkeeper", &"hearthfolk", "Key's on the peg—warm hearth upstairs.")
 			return {ok = true}
@@ -688,8 +733,9 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			var avail: int = int(mk.stock.get(good, 0))
 			if avail < qty:
 				return {ok = false, reason = "market short on %s (%d < %d)" % [good, avail, qty]}
-			var unit := buy_price(good, mid)
+			var unit := buy_price_for(s, good, mid)   # cloud SK: the slot's trade perk
 			var total := unit * qty
+			last_trade_cp = total
 			last_exchange = {}
 			if exchange != null:
 				# Barter: goods worth `total` leave the slot's pack; neither purse moves.
@@ -726,8 +772,9 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			var smk := market_of(smid)
 			if smk.is_empty():
 				return {ok = false, reason = "unknown market %s" % smid}
-			var unit := sell_price(good, smid)
+			var unit := sell_price_for(s, good, smid)   # cloud SK: the slot's trade perk
 			var payout := unit * qty
+			last_trade_cp = payout
 			last_exchange = {}
 			if exchange != null:
 				# Barter: the merchant pays in goods worth `payout`; neither purse moves.

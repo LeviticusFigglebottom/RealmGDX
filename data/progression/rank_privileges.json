@@ -17,9 +17,9 @@
       "id": "volunteer_watch",
       "min_rank": 0,
       "host": "encounter:road_patrol",
-      "label": "Stand a watch unpaid",
-      "hint": "Walk the road with the watch for a night; the realm notices who serves",
-      "effect": "a civic deed with the realm (standing, trust), once a day",
+      "label": "Stand a night watch, unpaid",
+      "hint": "From dusk (18:00) until dawn, once a night. The realm and the town notice who serves",
+      "effect": "a night on the road, from dusk to dawn, for standing and trust",
       "deed": "civic_service",
       "cooldown_days": 1,
       "page": true
@@ -29,8 +29,8 @@
       "min_rank": 1,
       "host": "encounter:road_patrol",
       "label": "Take a paid guard shift",
-      "hint": "The watch pays its own for a shift on the road (more while the realm is at war)",
-      "effect": "paid post-guard shift (player.watch_shift_pay cp, x2 at war) and the watch's notices",
+      "hint": "Six hours on the road, once a day. The watch pays its own, and more while the realm is at war",
+      "effect": "six hours on the road for pay, twice as much at war, and the watch's own news",
       "deed": "civic_service",
       "cooldown_days": 1,
       "page": true
@@ -96,10 +96,16 @@
   "words": {
     "refused": "Refused: needs rank {rank} in {realm} (you are {have}).",
     "refused_standing": "Refused: a {rank} of {realm} must hold standing {need} (you have {have}).",
-    "refused_cooldown": "Not yet: again in {days} day(s).",
+    "refused_cooldown": "Not yet: again in {days|day}.",
+    "refused_night": "You have stood your watch for this night. They will have you again at the next dusk.",
+    "refused_by_day": "The night watch goes out at dusk ({from}) and walks until dawn. Come back then.",
+    "night_badge": "Watch stood",
+    "night_done": "You walked the road with the watch until dawn ({until}). It was a long night, and nobody paid you for it.",
+    "night_notice": "You stood a night watch for {realm}, unpaid. It is dawn.",
+    "standing_both": "Your standing with {realm} is {realm_n}; in {place} it is {town_n}.",
     "no_realm": "No realm holds this place.",
     "rank_line": "{realm}: {rank} · standing {standing} · trust {trust}",
-    "next_line": "Next: {rank} at standing {standing}, trust {trust}, {deeds} good deeds",
+    "next_line": "Next: {rank} at standing {standing}, trust {trust}, {deeds|good deed}",
     "verb_open": "[open] {label} ({rank}): {effect}",
     "verb_shut": "[needs {rank}] {label}: {effect}"
   }

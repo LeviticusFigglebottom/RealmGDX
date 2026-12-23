@@ -116,7 +116,7 @@ func tick(dt: float) -> void:
 	if _acc >= 0.2:
 		_acc = 0.0
 		_sync_camp()
-		_sync_prompt()
+	_sync_prompt()              # every frame: the words never lag the key (ValleyKeyGate.put_words)
 
 
 func _sync_camp() -> void:
@@ -145,11 +145,11 @@ func _sync_camp() -> void:
 	for i in n:
 		var p := at - fwd * 5.5 + side * ((float(i) - float(n - 1) * 0.5) * 4.2)
 		p.y = _ground(p.x, p.z, at.y)
-		ValleySiegeProps.tent(camp, p, face, "Tent%d" % i)
+		ValleySiegeProps.camp_tent(camp, p, face, "Tent%d" % i)
 	var rgb: Array = co.get("banner_rgb", [0.5, 0.5, 0.5])
 	var bp := at - fwd * 1.5 + side * 2.2
 	bp.y = _ground(bp.x, bp.z, at.y)
-	ValleySiegeProps.banner(camp, bp, face, Color(float(rgb[0]), float(rgb[1]), float(rgb[2])), "CompanyBanner")
+	ValleySiegeProps.camp_banner(camp, bp, face, Color(float(rgb[0]), float(rgb[1]), float(rgb[2])), "CompanyBanner")
 	var kit: Dictionary = co.get("kit", {})
 	captain = ValleySiegeProps.figure(camp, "SellswordCaptain", absi(hash(cid)) % 100000 + 17, String(kit.get("gear_kit", "sergeant")),
 		String(kit.get("archetype", "arming_sword")), "steel", String(kit.get("shield", "")), at, face)
@@ -164,12 +164,12 @@ func _leader() -> Node3D:
 
 func near_captain() -> bool:
 	var a := _leader()
-	if a == null or company().is_empty() or (host != null and bool(host.get(&"_in_dungeon"))):
+	if a == null or (host != null and bool(host.get(&"_in_dungeon"))):
 		return false
 	var cp := captain_pos()
 	var reach := float((SellswordContract.doc().get("camp", {}) as Dictionary).get("reach_m", 2.4))
 	var d := Vector2(a.global_position.x - cp.x, a.global_position.z - cp.z).length()
-	return d <= reach and not ValleyKeyGate.yields(host, d)   # cloud Z: one press, one owner
+	return d <= reach and not company().is_empty() and not ValleyKeyGate.yields(host, d, "soldiers")   # cloud Z: one press, one owner
 
 
 func _card_open() -> bool:
@@ -178,16 +178,8 @@ func _card_open() -> bool:
 
 func _sync_prompt() -> void:
 	var txt := ("[@interact] %s" % SellswordContract.words("prompt")) if near_captain() and not _card_open() else ""
+	_prompt_owned = ValleyKeyGate.put_words(host, txt, last_prompt, _prompt_owned)
 	last_prompt = txt
-	var h: Variant = host.get(&"hud") if host != null else null
-	if h == null or not is_instance_valid(h) or not (h as Object).has_method(&"show_prompt"):
-		return
-	if txt != "":
-		(h as Object).call(&"show_prompt", txt)
-		_prompt_owned = true
-	elif _prompt_owned:
-		_prompt_owned = false
-		(h as Object).call(&"clear_prompt")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -270,12 +262,12 @@ func open_card(slot: int, notice: Dictionary = {}) -> void:
 	var co := company()
 	var nm := String(co.get("name", ""))
 	var ct := SellswordContract.contract(b, slot)
-	var facts: Array = [{"k": "Band", "v": "%d of %d" % [b.living(slot).size(), b.cap_for(slot)]}, {"k": "Purse", "v": "%d copper" % _coin(slot)}]
+	var facts: Array = [{"k": "Band", "v": "%d of %d" % [b.living(slot).size(), b.cap_for(slot)]}, {"k": "Purse", "v": VoiceWords.money(_coin(slot))}]
 	if not ct.is_empty():
 		facts.append({"k": "Contract", "v": "until day %d" % int(ct.end_day)})
 	var debt := int(SellswordContract.merc_row(b, slot, String(co.get("id", ""))).debt_cp)
 	if debt > 0:
-		facts.append({"k": "Owed them", "v": "%d copper" % debt})
+		facts.append({"k": "Owed them", "v": VoiceWords.money(debt)})
 	var body := SellswordContract.words("body") % [String(co.get("captain", "")), nm]
 	if not ct.is_empty() and String(ct.company) == String(co.get("id", "")):
 		body = SellswordContract.words("on_contract") % [SellswordContract._cap(nm), int(ct.end_day)]

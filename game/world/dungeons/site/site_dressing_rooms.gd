@@ -231,9 +231,9 @@ static func fire_river(b: RefCounted, rm: Dictionary) -> void:
 			var d := absf(c - at)
 			if x < lo.x or x >= hi.x or z < lo.z or z >= hi.z:      # never out in a doorway
 				continue
-			if d > wide + 1.5 or not b.solid(x, fy - 1, z) or not b.air(x, fy, z):
+			if d > wide + 1.5 or not bool(b.solid(x, fy - 1, z)) or not bool(b.air(x, fy, z)):
 				continue
-			if not b._rect_free(rm, Rect2i(x, z, 1, 1)):
+			if not bool(b._rect_free(rm, Rect2i(x, z, 1, 1))):
 				if d < wide and b._foot_lane(rm, x, z):
 					b.put(x, fy - 1, z, &"sbasalt", 0 if posmod(a, 7) == 0 else 1)
 				continue

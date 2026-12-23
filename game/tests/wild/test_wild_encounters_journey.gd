@@ -86,7 +86,7 @@ func _run() -> void:
 	await LJ.walk_to(self, v, ep, 1.6)
 	var spec: Dictionary = (WildEncounterDirector.doc()["kinds"] as Dictionary)[kind]
 	var want_prompt := WildEncounterDirector.fill(String(spec["texts"]["prompt"]), e["vars"])
-	_gate("WJ4", LJ.prompt(v) == want_prompt and want_prompt.begins_with("[E] "), "the HUD prompt names them", LJ.prompt(v))
+	_gate("WJ4", LJ.prompt(v) == want_prompt and want_prompt.begins_with("[@interact] "), "the HUD prompt names them", LJ.prompt(v))
 	# ---- press interact: the card
 	await LJ.press(self, v, &"interact")
 	var ids := LJ.card_ids(v)
@@ -94,7 +94,7 @@ func _run() -> void:
 	_gate("WJ5", ids.size() >= 3 and ids.size() <= 5 and Array(ids) == want_ids, "interact opens the card with its choices", str(ids))
 	# ---- press a choice
 	var pick := ""
-	for c: String in ["help", "pay", "buy", "rob", "talk"]:
+	for c: String in ["help", "pay", "buy", "rob", "talk", "wait"]:      # "wait": beasts on a kill offer no talk
 		if c in Array(ids):
 			pick = c
 			break

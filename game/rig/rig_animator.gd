@@ -95,6 +95,7 @@ var last_hit_strength := 0.6  # the last hit_react strength
 # ---- riding inputs (combat-anim round two; HorseBody sets them each tick while carrying the rider) ----
 var leg_k := 1.0              # this body's legs against the board's, and its hips at rest (m): RigActor sets them
 var hips_rest := 0.5625
+var saddle: SaddleFight = null   # what the rider fights with there (RigActor.saddle), or null
 var ride := false             # astride a mount: the ride pose takes the seat (not `sit`: a rider is not sitting)
 var ride_gait := &"halt"      # the mount's gait: halt | walk | trot | canter | gallop | back
 var ride_phase := 0.0         # her stride, 0..1 per full stride (both diagonals / all four feet)
@@ -160,6 +161,7 @@ var ride_w := 0.0             # 0 off .. 1 astride (smoothed)
 var _ride_g := {&"walk": 0.0, &"trot": 0.0, &"canter": 0.0, &"gallop": 0.0}   # gait weights (smoothed)
 var _mclip := &""             # &"mount" | &"dismount" | &"": the clip getting on or off
 var _mclip_t := 0.0
+var _mclip_turn := 0.0            # ... and how far round he was from the way he faces now (radians)
 var _mclip_from := Vector3.ZERO   # where the hips stood (mount) or sat (dismount), rig-local metres from rest
 var _mclip_mirror := false    # the clip is authored from her left side; from her right it is mirrored
 ## A blow's step (round nine, the owner's direction: "a real step onto the front foot"). The front (left) foot leaves
@@ -596,8 +598,9 @@ func _base(dt: float) -> Dictionary:
 			sp = _lerp_pose(sp, _ride_pose(dt), ride_w if not ride else maxf(ride_w, sit_w))
 		_blend_into(p, sp, sit_w, false)
 		if ride_w > 0.5:
-			p[&"gear_ik"] = Vector3.ZERO           # in the saddle the off hand has the reins, not a haft
-			p[&"reins"] = Vector3.ONE              # and an empty hand closes on them (VoxelRig)
+			p[&"gear_ik"] = Vector3(0.0, _ride_string, 0.0)      # in the saddle the off hand has the reins, not a haft
+			if not _ride_loose:
+				p[&"reins"] = Vector3.ONE              # and an empty hand closes on them (VoxelRig)
 	# In the air: tuck while rising, spread while falling.
 	if air_w > 0.001:
 		var fall_k := clampf(0.5 - vy / 4.0, 0.0, 1.0)
@@ -771,6 +774,8 @@ func _clip_layer(p: Dictionary, dt: float) -> void:
 	# sequence, _bow_spec). Its clip only keeps the FSM's clock.
 	if ws == &"bow_draw" and fsm != null and fsm.is_attack():
 		name = &""
+	if saddle != null and fsm != null and (fsm.is_attack() or fsm.state == ActionFSM.State.SHOVE):
+		name = &""                       # astride the ride layer plays it (_ride_fight)
 	if name != _last_clip:
 		_xfrom = _last.duplicate()
 		_xfade = 1.0 if not _xfrom.is_empty() else 0.0
@@ -1187,6 +1192,10 @@ func _high_step(dt: float) -> void:
 
 
 func _key_spec_flat(name: StringName) -> Dictionary:
+	if throwing != &"" and String(name).contains("_overhead_"):
+		var th := RigStances.attack_spec(StringName("throw_%s_%s" % [throwing, String(name).get_slice("_", String(name).get_slice_count("_") - 1)]))
+		if not th.is_empty():
+			return th
 	var sp := RigStances.attack_spec(name)
 	if sp.is_empty():
 		var rk := _stance_arms.duplicate()
@@ -1244,6 +1253,7 @@ const BOW_LOOSE_T := 0.7      # seconds the release and its follow-through last
 func _bow_update(dt: float) -> void:
 	if dt <= 0.0:
 		return
+	_whirl_on(dt)
 	var winding := fsm != null and fsm.state == ActionFSM.State.WINDUP
 	var loosing := fsm != null and fsm.state in [ActionFSM.State.ACTIVE, ActionFSM.State.RECOVER]
 	if winding:
@@ -1333,13 +1343,27 @@ func _shooter_spec(sp: Dictionary) -> Dictionary:
 	elif shooter == &"sling" and up > 0.0 and sp.has("r"):
 		sp = sp.duplicate()
 		var r: Dictionary = (sp["r"] as Dictionary).duplicate()
-		var a := t * TAU * SLING_TURNS
-		r["fist"] = (r["fist"] as Vector3) + Vector3(sin(a), 0.0, cos(a)) * 1.1 * up
+		r["fist"] = (r["fist"] as Vector3) + Vector3(sin(whirl), 0.0, cos(whirl)) * 1.7 * up
 		sp["r"] = r
+		# The whole man goes with it: the hips and the trunk lean round against the stone.
+		sp["torso"] = (sp.get("torso", Vector3.ZERO) as Vector3) + Vector3(-cos(whirl) * 5.0, 0.0, sin(whirl) * 6.0) * up
 	return sp
 
 
-const SLING_TURNS := 2.2      # a second
+## The sling's whirl: slow at first and faster as it is drawn, so its pace says how hard it will be loosed (turns a second).
+const SLING_TURNS := Vector2(1.3, 3.4)
+var whirl := 0.0              # radians
+var throwing := &""           # what throw the blow in hand is (Throwing `pose`); &"" = a blow
+
+
+func _whirl_on(dt: float) -> void:
+	if shooter != &"sling" or dt <= 0.0 or sling_out() <= 0.05:
+		return
+	var was := whirl
+	whirl += dt * TAU * lerpf(SLING_TURNS.x, SLING_TURNS.y, clampf(bow_draw_weight, 0.0, 1.0))
+	if _bow_rel_t < 0.0 and floorf(was / TAU) != floorf(whirl / TAU):
+		event.emit(&"whirl", {draw = bow_draw_weight})
+	whirl = fmod(whirl, TAU * 64.0)
 
 
 ## 0 hanging .. 1 streaming level from the hand.
@@ -1396,6 +1420,11 @@ func _ride_pose(dt: float) -> Dictionary:
 	var wt := float(_ride_g[&"trot"])
 	var wc := float(_ride_g[&"canter"])
 	var wg := float(_ride_g[&"gallop"])
+	if saddle != null:
+		# He sits down to fight: nobody strikes or holds a lance from the jockey's crouch.
+		if dt > 0.0:
+			_ride_sit = lerpf(_ride_sit, 1.0 if saddle.hands_busy() or saddle.lance_down > 0.05 else 0.0, 1.0 - exp(-7.0 * dt))
+		wg *= 1.0 - 0.65 * _ride_sit
 	var ph := ride_phase * TAU
 	var sp := style.pose(&"ride").duplicate()
 	if sp.is_empty():
@@ -1440,22 +1469,162 @@ func _ride_pose(dt: float) -> Dictionary:
 	var nod := cos(ph * 2.0) * 0.5 * ww + cos(ph) * 1.0 * wc + cos(ph) * 1.4 * wg
 	var hand := Vector3(0.0, -1.4 * post - 0.6 * wg, nod + 1.0 * wg - 0.9 * post)
 	var ws := get_effective_weapon_stance()
-	var rk := &"staff_r" if ws == &"staff_channel" else (&"blade_r" if ws in [&"blade_1h", &"shield_guard", &"dagger"] else &"r")
+	var rk := &"staff_r" if ws == &"staff_channel" else &"haft_r" if ws in [&"polearm", &"heavy_2h"] else &"blade_r" if ws == &"blade_2h" else (&"blade_r" if ws in [&"blade_1h", &"shield_guard", &"dagger"] else &"r")
 	var rr: Dictionary = (RigStances.RIDE[rk] as Dictionary).duplicate()
 	var rl: Dictionary = (RigStances.RIDE[&"bow_l"] if ws == &"bow_draw" else RigStances.RIDE[&"l"]).duplicate()
 	rr.fist = (rr.fist as Vector3) + hand
 	rl.fist = (rl.fist as Vector3) + hand
-	var arms := RigPoseKit.pose({r = rr, l = rl})
+	var spec := {r = rr, l = rl}
+	_ride_string = 0.0
+	_ride_loose = false
+	if saddle != null:
+		spec = _ride_fight(spec, sp, dt)
+		for b: StringName in [&"hips", &"torso", &"head"]:
+			if spec.has(String(b)):
+				_add(sp, b, spec[String(b)])
+	var arms := RigPoseKit.pose(spec)
 	for b in arms:
 		if b in ARMS:
 			sp[b] = arms[b]
 	return sp
 
 
+const RIDE_FADE_S := 0.13
+const RIDE_TRUNK := 62.0          # degrees a rider's trunk turns on his seat; past that his arms go on round
+var _ride_string := 0.0           # the bow's string, for the gear (0..1)
+var _ride_loose := false          # both hands are off the reins
+var _ride_block := 0.0
+var _ride_sit := 0.0              # 0 the gait's own seat .. 1 sat down to fight
+var _ride_do := &""               # what he is doing up there ...
+var _ride_was := {}               # ... and the pose he left for it
+var _ride_now := {}
+var _ride_fade := 0.0
+
+
+## What the rider does with his weapon, on top of the seat `sp` (its trunk is added to): `reins` = where the hands are
+## when he only rides. Cuts and jabs run on the body's own clock (FSM), so the steel is where the blow is.
+func _ride_fight(reins: Dictionary, sp: Dictionary, dt: float) -> Dictionary:
+	var base := RigPoseKit.canon(reins)
+	var out := base
+	var act := &""
+	var f := saddle
+	var shooting := f.shoots()
+	if shooting:
+		_bow_update(dt)
+	if fsm != null and fsm.is_attack() and not shooting and not f.casts():
+		act = &"throw" if throwing != &"" else &"jab" if fsm.dir == &"thrust" else f.side
+		var c := style.clip(fsm.clip)
+		var seg := RigCombatMotion.key_at(c, fsm.clip_t, fsm.heavy)
+		if not seg.is_empty():
+			var keys := [base, _ride_key(act, &"wind", sp), _ride_key(act, &"mid", sp), _ride_key(act, &"end", sp), base]
+			out = RigPoseKit.mix(keys[int(seg[0])], keys[int(seg[0]) + 1], float(seg[1]))
+			if fsm.heavy or fsm.charge() > 0.0:
+				# (a held cut rises further out of the saddle and comes down with more of him behind it)
+				out["torso"] = (out.get("torso", Vector3.ZERO) as Vector3) * (1.0 + 0.3 * (1.0 if fsm.heavy else fsm.charge()))
+	elif shooting and (bow_draw_weight > 0.01 or _bow_rel_t >= 0.0 or wind_w > 0.0 or (fsm != null and fsm.state == ActionFSM.State.WINDUP)):
+		act = &"shoot"
+		_ride_loose = true
+		out = _ride_shot()
+	if dt > 0.0:
+		_ride_block = lerpf(_ride_block, 1.0 if fsm != null and fsm.state == ActionFSM.State.BLOCK else 0.0, 1.0 - exp(-18.0 * dt))
+	if _ride_block > 0.004:
+		var g := RigStances.stance_spec(&"buckler_guard" if buckler else &"shield_guard", &"block")
+		var gb := {"l": g["l"], "torso": Vector3(4.0, rad_to_deg(f.twist), 0.0), "head": Vector3.ZERO}
+		if base.has("r"):
+			gb["r"] = base["r"]
+		out = RigPoseKit.mix(out, gb, _ride_block)
+	elif act in [&"right", &"left"] and out.has("torso"):
+		out["torso"] = (out["torso"] as Vector3) + Vector3(0.0, rad_to_deg(f.twist) * 0.4, 0.0)
+	if f.lance_down > 0.001:
+		var down := smoothstep(0.0, 1.0, f.lance_down)
+		var braced := smoothstep(0.0, 0.16, SaddleFight.BRACE_S - f.brace_t) if f.brace_t > 0.0 else 0.0
+		var l := RigPoseKit.mix(_ride_key(&"lance", &"", sp), _ride_key(&"lance", &"braced", sp), braced)
+		out = RigPoseKit.mix(out, l, down)
+	if f.shock > 0.001:
+		# The shock goes up the shaft: the arm is driven back, the trunk rocks over the cantle, and he comes forward again.
+		var u := 1.0 - f.shock
+		var k := smoothstep(0.0, 0.10, u) * (1.0 - smoothstep(0.35, 1.0, u))
+		out = RigPoseKit.mix(out, _ride_key(&"lance", &"struck", sp), k)
+	# From one thing to the next through where he was, not in one frame.
+	if dt > 0.0:
+		if act != _ride_do:
+			_ride_do = act
+			_ride_was = _ride_now
+			_ride_fade = 1.0 if not _ride_was.is_empty() else 0.0
+		_ride_fade = maxf(0.0, _ride_fade - dt / RIDE_FADE_S)
+	if _ride_fade > 0.0:
+		out = RigPoseKit.mix(out, _ride_was, smoothstep(0.0, 1.0, _ride_fade))
+	if dt > 0.0:
+		_ride_now = out
+	return out
+
+
+## A key of RigStances.RIDE_FIGHT in full targets; one with `aim` points the shaft where SaddleFight leads it, whatever the
+## trunk is doing under it.
+func _ride_key(act: StringName, part: StringName, sp: Dictionary) -> Dictionary:
+	var sk := RigStances.ride_fight(StringName("%s_%s" % [act, part]) if part != &"" else act)
+	if act == &"throw":
+		sk = RigStances.attack_spec(StringName("throw_%s_%s" % [throwing, part])).duplicate()
+		sk.erase("hips")
+		sk.erase("hips_offset")
+		sk.erase("feet")
+		sk["torso"] = (sk["torso"] as Vector3) + Vector3(0.0, clampf(rad_to_deg(saddle.look_off()), -60.0, 60.0), 0.0)
+	if sk.is_empty():
+		return {}
+	var k := sk.duplicate()
+	k.erase("aim")
+	if sk.has("aim"):
+		var aim := saddle.lance_aim if act == &"lance" else saddle.jab_aim()
+		var way := Basis(Vector3.UP, aim.x) * (Basis(Vector3.RIGHT, aim.y) * Vector3.BACK)
+		# A man on her near side: the shaft goes to him over her neck, so he turns to him and the fist comes up and in before his chest.
+		var over := smoothstep(0.02, 0.4, aim.x)
+		if over > 0.0:
+			sk = sk.duplicate()
+			sk["torso"] = (sk["torso"] as Vector3) + Vector3(5.0, 26.0, -10.0) * over
+			k["torso"] = sk["torso"]
+		var trunk := Basis.IDENTITY
+		for b: StringName in [&"hips", &"torso"]:
+			var e: Vector3 = (sp.get(b, Vector3.ZERO) as Vector3) + (sk.get(String(b), Vector3.ZERO) as Vector3)
+			trunk = trunk * Basis.from_euler(Vector3(deg_to_rad(e.x), deg_to_rad(e.y), deg_to_rad(e.z)))
+		var r: Dictionary = (sk["r"] as Dictionary).duplicate()
+		r["fwd"] = trunk.inverse() * way
+		r["fist"] = (r["fist"] as Vector3) + (Vector3(2.0, 4.8, 3.2) if act == &"lance" else Vector3(2.4, 3.8, 2.4)) * over
+		k["r"] = r
+	return RigPoseKit.canon(k)
+
+
+## Shooting from the saddle: the archer's own arms on a trunk turned toward the mark. On foot he stands side-on from the
+## hips; astride only the trunk can turn (RIDE_TRUNK), and what is left of the turn the arms make.
+func _ride_shot() -> Dictionary:
+	var ready_sp := RigStances.stance_spec(shooter if shooter != &"" else &"bow_draw", &"ready")
+	var s := (_bow_spec(ready_sp) if shooter == &"" else _shooter_spec(ready_sp)).duplicate()
+	_ride_string = _bow_string() if shooter == &"" else 0.0
+	var own: Vector3 = (s.get("torso", Vector3.ZERO) as Vector3) + (s.get("hips", Vector3.ZERO) as Vector3)
+	var want := own.y + rad_to_deg(saddle.twist)
+	var turn := clampf(want, -RIDE_TRUNK, RIDE_TRUNK)
+	var rest := Basis(Vector3.UP, deg_to_rad(want - turn))
+	for side: String in ["r", "l"]:
+		if s.has(side):
+			var a: Dictionary = (s[side] as Dictionary).duplicate()
+			var pivot := Vector3(0.0, 0.0, 0.5)
+			a.fist = pivot + rest * ((a.fist as Vector3) - pivot)
+			for k: String in ["fwd", "up", "pole", "out", "shoulder"]:
+				if a.has(k):
+					a[k] = rest * (a[k] as Vector3)
+			s[side] = a
+	s["hips"] = Vector3.ZERO
+	s["torso"] = Vector3(own.x, turn, own.z)
+	s["head"] = Vector3((s.get("head", Vector3.ZERO) as Vector3).x, clampf(rad_to_deg(saddle.twist) - turn, -75.0, 75.0), 0.0)
+	s.erase("feet")
+	s.erase("hips_offset")
+	return s
+
+
 ## Getting on (`mount`) or off (`dismount`): `from` is where the hips were (mount: standing beside her) or will
 ## be measured from (dismount: in the saddle), rig-local metres from their rest place. The hips travel from
 ## there to rest on an arc while the limbs play the style's clip; from her right side the clip is mirrored.
-func begin_mount(kind: StringName, from: Vector3) -> void:
+func begin_mount(kind: StringName, from: Vector3, turn := 0.0) -> void:
+	_mclip_turn = turn
 	_mclip = kind
 	_mclip_t = 0.0
 	_mclip_from = from
@@ -1507,6 +1676,8 @@ func _mount_layer(p: Dictionary, dt: float) -> void:
 	var w := smoothstep(0.0, 0.08, _mclip_t) * (1.0 - smoothstep(length - 0.12, length, _mclip_t))
 	var base_hips := VoxelRig.real_hips(p.get(&"hips_offset", Vector3.ZERO), leg_k, hips_rest)
 	_blend_into(p, kp, w, false)
+	if _mclip_turn != 0.0:
+		p[&"hips"] = (p.get(&"hips", Vector3.ZERO) as Vector3) + Vector3(0.0, rad_to_deg(_mclip_turn) * (1.0 - smoothstep(0.05, 0.6, u)), 0.0)
 	# The hips' own arc (metres): mounting they wait for the foot in the stirrup, then rise above the seat and
 	# settle; dismounting they rise off it, swing over and drop to standing.
 	# Up (or down) and across on their own timings: mounting the hips rise off the stirrup first and come over

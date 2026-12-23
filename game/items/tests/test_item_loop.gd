@@ -130,9 +130,29 @@ func _go() -> void:
 			found[ItemSources.foe_weapon(arch, foe, 1)] = "foe"
 	var none: Array[String] = []
 	for r: Dictionary in WeaponLoadoutController.get_all_weapon_entries():
-		if not found.has(String(r["id"])) and not String(r["id"]) in ["wpn.unarmed.fists", "wpn.unarmed.gauntlet", "wpn.thrown.rock"]:
+		if not found.has(String(r["id"])) and not String(r["id"]) in ["wpn.unarmed.fists", "wpn.unarmed.gauntlet", "wpn.thrown.rock"] and not ItemSources.held_back(String(r["id"])):
 			none.append(String(r["id"]))
 	u.check(none.is_empty(), "IL5 every weapon can be found somewhere (%d kinds seen)" % found.size(), none)
+	# What does nothing yet is nowhere to be had: not on a board, not in a fisher's hands. Planted: with the list empty it is.
+	var had := func() -> Array:
+		var seen := {}
+		for place in 60:
+			for e: Dictionary in ItemSources.shop_plan("market", 100 + place, 0, 1, 9000):
+				seen[String(e["base"])] = true
+		for p in 300:
+			for e: Dictionary in StartGear.weapons_for("fisher", 1, 100 + p, "coastal_fen"):
+				seen[String(e["base"])] = true
+		return ["wpn.thrown.net", "wpn.thrown.flask"].filter(func(id: String) -> bool: return seen.has(id))
+	var sizes := [ItemSources.shop_plan("market", 103, 0, 1, 9000).size()]
+	var none_had: Array = had.call()
+	var list: Array = ItemSources.doc()["held_back"]
+	ItemSources.doc()["held_back"] = []
+	var open_had: Array = had.call()
+	sizes.append(ItemSources.shop_plan("market", 103, 0, 1, 9000).size())
+	ItemSources.doc()["held_back"] = list
+	u.check(none_had.is_empty() and list.size() == 2, "IL5 net and flask are held back until they work", none_had)
+	u.check(open_had.size() == 2, "IL5 planted: off the list, both are to be had", open_had)
+	u.check(sizes[0] == sizes[1], "IL5 and the boards keep their places", sizes)
 	var small := {}
 	for place in 40:
 		for e: Dictionary in ItemSources.shop_plan("smith", 100 + place, 0, 1, 120):

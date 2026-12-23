@@ -22,6 +22,12 @@ const TOLL_BASE_CP := "politics.toll_base_cp"
 const TOLL_MAX_CP := "politics.toll_max_cp"
 const REFUGEE_WALKERS_MAX := "politics.refugee_walkers_max"
 const REFUGEE_FOOD_BP := "politics.refugee_food_bp"
+# The Chronicle's own decree knobs, read only to tell their price on the decree's card (DirectiveDesk.price_text).
+const DIRECTIVE_TAX_RAISE := "politics.directive_tax_raise"
+const DIRECTIVE_TAX_LOWER := "politics.directive_tax_lower"
+const DIRECTIVE_UNREST_RAISE := "politics.directive_unrest_raise"
+const DIRECTIVE_MUSTER_LEVY := "politics.directive_muster_levy"
+const DIRECTIVE_WALL_COST := "politics.directive_wall_cost"
 
 const FALLBACK := {
 	NEWS_FLOOR_REALM: 0.15,
@@ -41,12 +47,25 @@ const FALLBACK := {
 	TOLL_MAX_CP: 30,
 	REFUGEE_WALKERS_MAX: 3,
 	REFUGEE_FOOD_BP: 400,
+	DIRECTIVE_TAX_RAISE: 1.5,
+	DIRECTIVE_TAX_LOWER: 0.5,
+	DIRECTIVE_UNREST_RAISE: 0.1,
+	DIRECTIVE_MUSTER_LEVY: 1.5,
+	DIRECTIVE_WALL_COST: 1000,
 }
 
 static var _defaults: Dictionary = {}
+static var _defaults_lock := Mutex.new()  # a dungeon level built on a worker asks too
 
 
 static func _schema_defaults() -> Dictionary:
+	_defaults_lock.lock()
+	var d := _defaults_locked()
+	_defaults_lock.unlock()
+	return d
+
+
+static func _defaults_locked() -> Dictionary:
 	if not _defaults.is_empty():
 		return _defaults
 	var out := FALLBACK.duplicate()
@@ -61,9 +80,9 @@ static func _schema_defaults() -> Dictionary:
 
 ## The knob's live value for `session` (a ValleySession, or null for the default).
 static func value(session: Object, key: String) -> Variant:
-	if session != null:
+	if is_instance_valid(session):
 		var gs: Variant = session.get(&"game_session")
-		if gs is Object and gs != null:
+		if gs is Object and is_instance_valid(gs):
 			var ov: Variant = (gs as Object).get(&"config_overrides")
 			if ov is Dictionary and (ov as Dictionary).has(key):
 				return (ov as Dictionary)[key]

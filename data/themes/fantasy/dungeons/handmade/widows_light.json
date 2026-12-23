@@ -298,7 +298,7 @@
    "The beacon was built by the harbour, let go by the harbour, and lit again by somebody with a reason."
   ],
   "moment": "The water comes up black and smooth under the wreck. The cradle creaks, the hull lifts, and the lamp in the stern window swings toward you.",
-  "way_out_prompt": "[E] Take the Widow's boat across to the sea door",
+  "way_out_prompt": "[@interact] Take the Widow's boat across to the sea door",
   "shortcut": "A mooring ring and a wet rope that runs away across the water toward the lit window. A boat is kept at the other end."
  }
 }

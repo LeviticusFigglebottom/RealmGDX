@@ -4,7 +4,7 @@ extends SceneTree
 ##   OL02  the full line, step by step, from counters: each step is written in the journal (quest_kind orientation,
 ##         no clock), pinned on the map, closed with its outcome, and the next one opens; rewards through the one purse
 ##         and the ItemLedger
-##   OL03  a counter of another step never advances this one; a fact below the need does not complete
+##   OL03  a counter of a later step never advances this one; a fact below the need does not complete
 ##   OL04  discipline flavour: yard requirements, lesson order, card text and the yard's gift differ across
 ##         blade / bow / staff (and hybrid)
 ##   OL05  skip at the start and skip mid-line (the journal's action) reach the same end state as the full run
@@ -131,8 +131,8 @@ func _initialize() -> void:
 	var s3 := _boot()
 	var l3 := LineT.of(s3)
 	l3.offer(0, "staff")
-	var none1 := l3.record(0, "crag_clear")
-	var none2 := l3.record(0, "spell")
+	var none1 := l3.record(0, "bought")
+	var none2 := l3.record(0, "horse")          # remembered for its own step (test_orientation_never_sticks), not counted here
 	u.check(none1.is_empty() and none2.is_empty() and l3.current_step_id(0) == "arrival" and (l3.state(0).progress as Dictionary).is_empty(),
 		"a counter that belongs to another step does not move this one")
 	_play(l3, 0, "yard")

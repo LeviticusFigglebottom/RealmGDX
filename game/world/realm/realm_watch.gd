@@ -443,6 +443,31 @@ func _refugees(hid: String, tpl: String, vars: Dictionary, from_sid: int, now: i
 
 # ------------------------------------------------------------------ b. the levy
 
+## Whether the resident `key` marches with the levy now (AUDIT_2 lord R3-L8: what stands empty while they are gone).
+## One who fell is not "away": the town has filled the place by then.
+static func on_levy(p_session: Object, key: String) -> bool:
+	var rw: Variant = p_session.get(&"realm_watch") if p_session != null else null
+	return rw is RealmWatch and String((rw as RealmWatch).absent_keys.get(key, "")) == "levy"
+
+
+## The names of the stall-keepers who march with the levy now, sorted by key.
+func levied_keepers() -> Array[String]:
+	var out: Array[String] = []
+	var st := _store()
+	if st == null:
+		return out
+	var by_key := {}
+	for id: int in (st.get(&"extra") as Dictionary):
+		var ex: Dictionary = st.extra[id]
+		if String(ex.get("job", "")) in ["merchant", "weaver", "broker", "caravaner"] and String(absent_keys.get(String(ex.get("key", "")), "")) == "levy":
+			by_key[String(ex["key"])] = String(st.call(&"display_name", id))
+	var ks := by_key.keys()
+	ks.sort()
+	for k: String in ks:
+		out.append(by_key[k])
+	return out
+
+
 ## Eligible residents of Belorgard's store, sorted by key: {id, key, name}.
 func levy_pool() -> Array:
 	var out: Array = []

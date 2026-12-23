@@ -387,7 +387,7 @@ func _run() -> void:
 	_check(
 		target_seq.size() == 4 and visual_glyphs.size() == 4
 		and int(ac_reset["reset_count"]) == 1 and int(ac_reset["progress_index"]) == 0
-		and String(ac_reset["last_visual_cue"]).contains("RESET"),
+		and String(ac_reset["last_visual_cue"]).contains("starts again"),
 		"3G. Chamber 5 exposes 4 G-33 visual glyphs & wrong flagstone triggers visual RESET cue",
 		"glyphs=%s cue=%s" % [str(visual_glyphs), String(ac_reset["last_visual_cue"])]
 	)
@@ -416,13 +416,13 @@ func _run() -> void:
 		"lid=%.1f beacon=%s gems=%d" % [float(vis5["coffer_lid_deg"]), str(vis5["emerald_beacon_active"]), int(vis5["gems_lit"])]
 	)
 
-	# 3J. 4-Relic Chronicle Discovery Record (10,650 pence)
+	# 3J. 4-Relic Chronicle Discovery Record (900 pence)
 	var chron: Dictionary = prog5["chronicle_record"]
 	_check(
 		String(chron.get("entry_kind", "")) == "secret_vault_discovery"
-		and int(prog5["relic_count"]) == 4 and int(prog5["total_treasure_pence"]) == 10650
+		and int(prog5["relic_count"]) == 4 and int(prog5["total_treasure_pence"]) == 900
 		and int(chron.get("record_id", 0)) > 0,
-		"3J. Vault unlock awards 4-relic Chronicle Discovery Record totaling exactly 10,650 pence",
+		"3J. Vault unlock awards 4-relic Chronicle Discovery Record totaling exactly 900 pence",
 		"relics=%d pence=%d" % [int(prog5["relic_count"]), int(prog5["total_treasure_pence"])]
 	)
 
@@ -509,7 +509,7 @@ func _run() -> void:
 	var r_prog := restored_bridge.get_puzzle_progress()
 	_check(
 		bool(imp_res.get("ok", false)) and digest_before.length() == 64 and digest_before == digest_after
-		and bool(r_prog["vault_unlocked"]) and int(r_prog["total_treasure_pence"]) == 10650
+		and bool(r_prog["vault_unlocked"]) and int(r_prog["total_treasure_pence"]) == 900
 		and bool(r_vis["coffer_open"]) and float(r_vis["coffer_lid_deg"]) <= -60.0,
 		"5B. import_state_dict restores 5/5 unsealed state, 3D coffer open & bit-identical digest",
 		"%s vs %s" % [digest_before.left(16), digest_after.left(16)]

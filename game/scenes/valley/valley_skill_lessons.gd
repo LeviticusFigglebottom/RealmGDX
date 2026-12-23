@@ -5,14 +5,15 @@ extends RefCounted
 ## the training-dummy anti-cheese rules still hold), and it is bounded every way:
 ##   price      price_cp(level) = BASE_PRICE_CP + PRICE_PER_LEVEL_CP * level copper, paid from the one purse; refused
 ##              (nothing paid, nothing learned) when the purse cannot cover it
-##   per day    LESSONS_PER_DAY a Chronicle day per slot, over all families
+##   per day    one a day per slot, over all families, and it takes its hour (AUDIT_2 #6: two lessons in one game
+##              minute, clock +0): the day's bound "lesson" below, as the forge's shift is bound
 ##   level cap  no lesson at or past LESSON_MAX_LEVEL: the rest is learned in real fights
 ## A GameSession subsystem ("skill_lessons", PLYR chunk, per slot): the day of the last lesson, lessons that day,
 ## lessons taken and copper spent in all. Strictly per player slot; no singletons; no RNG.
 ##
 ## The day's bounds (AUDIT_1 item 4): the one rule for work and care that pays or bonds by the press. A bound
 ## (BOUND_KEYS: "shift" = a day's labour at any workplace, by any route through the session's router; "groom" = a
-## mount groomed, at the Royal Stables' card or the ledger) is taken once and then refused until the first dawn
+## mount groomed, at the Royal Stables' card or the ledger; "lesson" = an hour with the drill-master) is taken once and then refused until the first dawn
 ## (DAWN_HOUR) after the work is done. Taking it owes the clock its minutes: the walked valley's skills provider pays
 ## them through the living clock (ValleyLawLife.pass_minutes, the path sleep and waits use), so a six-hour shift
 ## takes six hours. The bound's next tick is saved per slot with the lessons; what is owed is paid the next frame.
@@ -20,14 +21,14 @@ extends RefCounted
 const SUB_NAME := "skill_lessons"
 const SCHEMA_VERSION := 1
 const TICKS_PER_DAY := 1440
-const LESSONS_PER_DAY := 2
+const LESSON_MINUTES := 60
 const LESSON_MAX_LEVEL := 30
 ## AUDIT_1 round 2 (R7): 20 + 4 a level asked 120 of a level-25 fighter with 130 in his purse; half that now (60 at
 ## level 25, 68 at 29): a lesson is a day's two shifts and some, not the whole purse.
 const BASE_PRICE_CP := 10
 const PRICE_PER_LEVEL_CP := 2
 const DAWN_HOUR := 6
-const BOUND_KEYS: Array[String] = ["shift", "groom"]
+const BOUND_KEYS: Array[String] = ["shift", "groom", "lesson"]
 const MAX_OWED_MIN := 24 * 60
 const GROOM_MINUTES := 60
 ## Tests only (test_fix_forge, the planted fault): true lets every bound through, as before the fix.
@@ -103,8 +104,13 @@ func bound_take(slot: int, key: String, minutes: int) -> Dictionary:
 	var m := clampi(minutes, 0, MAX_OWED_MIN)
 	var nxt := next_dawn_after(now_tick() + m)
 	(_st(slot)["bounds"] as Dictionary)[key] = nxt
-	_owed[slot] = mini(MAX_OWED_MIN, int(_owed.get(slot, 0)) + m)
+	owe_minutes(slot, m)
 	return {"ok": true, "next_tick": nxt, "at": clock_words(nxt)}
+
+
+## The clock owes `slot` the minutes of work bounded elsewhere (the road watch's night and shift: ValleyRankVerbs).
+func owe_minutes(slot: int, minutes: int) -> void:
+	_owed[slot] = clampi(int(_owed.get(slot, 0)) + minutes, 0, MAX_OWED_MIN)
 
 
 ## The minutes the clock owes `slot` for work taken, and forgets them (the valley pays them on its clock).
@@ -122,6 +128,8 @@ func refusal_line(slot: int, key: String) -> String:
 			return "You have worked your shift today. The smith has work again after dawn (%s)." % at
 		"groom":
 			return "The horse is groomed for today. Groom it again after dawn (%s)." % at
+		"lesson":
+			return "\"Your arms are lead. Come back after dawn (%s).\"" % at
 	return "Not again today: after dawn (%s)." % at
 
 
@@ -131,10 +139,9 @@ func _st(slot: int) -> Dictionary:
 	return _slots[slot]
 
 
-## Lessons the slot may still take today.
+## Lessons the slot may still take before the next dawn (0 or 1: the day's bound "lesson").
 func left_today(slot: int) -> int:
-	var st := _st(slot)
-	return LESSONS_PER_DAY - (int(st["today"]) if int(st["day"]) == today() else 0)
+	return 1 if bool(bound_check(slot, "lesson")["ok"]) else 0
 
 
 func taken(slot: int) -> int:
@@ -155,7 +162,7 @@ func _surfaces() -> Object:
 
 
 ## Whether `slot` may take a lesson in `family` now: {ok, reason, price_cp, level}. reason: "cap" | "today" | "broke"
-## | "unknown".
+## | "unknown". "at" is the hour he teaches again ("06:00") when the reason is "today".
 func can_take(slot: int, family: String) -> Dictionary:
 	var ws := _ws()
 	var surf := _surfaces()
@@ -168,6 +175,7 @@ func can_take(slot: int, family: String) -> Dictionary:
 		out["reason"] = "cap"
 	elif left_today(slot) <= 0:
 		out["reason"] = "today"
+		out["at"] = String(bound_check(slot, "lesson")["at"])
 	elif int(surf.call(&"coin_of", slot)) < price:
 		out["reason"] = "broke"
 	else:
@@ -175,7 +183,7 @@ func can_take(slot: int, family: String) -> Dictionary:
 	return out
 
 
-## One lesson: pays, then records the XP. {ok, reason, price_cp, level, xp_gained, family}. Nothing changes on a refusal.
+## One lesson: pays, records the XP, closes the day's bound and owes the clock its hour. {ok, reason, price_cp, level, xp_gained, family}. Nothing changes on a refusal.
 func take(slot: int, family: String) -> Dictionary:
 	var chk := can_take(slot, family)
 	if not bool(chk["ok"]):
@@ -203,6 +211,7 @@ func take(slot: int, family: String) -> Dictionary:
 	st["today"] = int(st["today"]) + 1
 	st["taken"] = int(st["taken"]) + 1
 	st["spent_cp"] = int(st["spent_cp"]) + price
+	bound_take(slot, "lesson", LESSON_MINUTES)
 	return {"ok": true, "reason": "", "price_cp": price, "level": int(res.get("level", lvl)), "prev_level": lvl,
 		"xp_gained": int(res.get("xp_gained", 0)), "family": family, "newly_unlocked_perks": res.get("newly_unlocked_perks", [])}
 
@@ -261,6 +270,9 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 		for k: String in BOUND_KEYS:
 			if (bi as Dictionary).has(k):
 				bounds[k] = int((bi as Dictionary)[k])
-	_slots[s] = {"day": int(dd.get("day", -1)), "today": clampi(int(dd.get("today", 0)), 0, LESSONS_PER_DAY),
+	# A save from before the lesson had its bound: a lesson taken that day holds until the dawn after it.
+	if not bounds.has("lesson") and int(dd.get("today", 0)) > 0 and int(dd.get("day", -1)) >= 0:
+		bounds["lesson"] = next_dawn_after((int(dd["day"]) + 1) * TICKS_PER_DAY - 1)
+	_slots[s] = {"day": int(dd.get("day", -1)), "today": maxi(0, int(dd.get("today", 0))),
 		"taken": maxi(0, int(dd.get("taken", 0))), "spent_cp": maxi(0, int(dd.get("spent_cp", 0))), "bounds": bounds}
 	return {"ok": true, "error": ""}

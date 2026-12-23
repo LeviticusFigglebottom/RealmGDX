@@ -191,7 +191,7 @@ func _boss(id: String) -> void:
 	var p := _press(w2, at2 + Vector3(0.3, 0.0, 0.0))
 	var got := _items(vs2, "trophy")
 	var it: ItemModel = got[0] if not got.is_empty() else null
-	_ok(String(p.use) == "b|trophy" and String(p.prompt).begins_with("[E] Take ") and bool(p.res.get("ok", false)) and got.size() == 1 and it.display_name == String(t.name) and not it.display_name.contains("{")
+	_ok(String(p.use) == "b|trophy" and String(p.prompt).begins_with("[@interact] Take ") and bool(p.res.get("ok", false)) and got.size() == 1 and it.display_name == String(t.name) and not it.display_name.contains("{")
 		and is_equal_approx(float(it.craft_profile.value), float(SiteLootCatalog.get_default().row("trophies", t.item).value)), "TR5 %s: \"%s\" gives %s; \"%s\"" % [id, p.prompt, it.display_name if it != null else "nothing", String(p.res.get("text", ""))])
 	live2._process(0.0)
 	await process_frame

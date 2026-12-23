@@ -25,11 +25,12 @@ const BANDIT_HOARD := "camp_loot"
 
 ## Q5: legacy mechanics re-hosted on grounded voxel props that already stand in the valley.
 ## anchor: "smithy" = the forge (ValleyWorld.smithy_pos), "campfire" = the nearest roadside campfire,
-## "shrine" = the wayside shrine vignette (shrine_pos), "quarry" = the old quarry (quarry_pos).
+## "quarry" = the old quarry (quarry_pos).
 const REHOSTS: Array[Dictionary] = [
 	{"kind": "station", "id": "royal_stables", "anchor": "smithy", "prop": "the forge's farrier anvil", "prompt": "See the farrier"},
 	{"kind": "station", "id": "travellers_hearth", "anchor": "campfire", "prop": "a roadside campfire", "prompt": "Sit by the travellers' fire"},
-	{"kind": "site", "id": "standing_stone_shrine", "anchor": "shrine", "prop": "the wayside shrine", "prompt": "Look over the old shrine"},
+	# The wayside shrine is not here: it is a wild place with its own words and card (cloud Y's ValleyPlaces, "wayshrine"),
+	# and the reading of the sky is on that card. Two prompts for one stone was QA audit 2 #7.
 	{"kind": "site", "id": "quarry_outcrop", "anchor": "quarry", "prop": "the old quarry face", "prompt": "Look over the old quarry"},
 	# Props lane: the mechanics that had no grounded prop now stand on their own (ValleyGroundedProps, anchor
 	# "prop:<id>" = that prop's use point).
@@ -185,9 +186,10 @@ func market_state() -> Dictionary:
 			"id": gid,
 			"label": String(r.get("label", gid.capitalize())),
 			"base_cp": int(ValleySurfaces.BASE_PRICES.get(gsn, 12)),
-			"price_cp": session.surfaces.buy_price(gsn) if session.surfaces != null else int(r.get("shop_buy_cp", 12)),
+			# cloud SK: the local slot's own prices (its trade perks), as the stall will charge and pay them.
+			"price_cp": session.surfaces.buy_price_for(_slot(), gsn) if session.surfaces != null else int(r.get("shop_buy_cp", 12)),
 			# WS5b: the stall's payout itself, so the Market page shows exactly what a sale pays (no 1 cp rounding gap).
-			"sell_cp": session.surfaces.sell_price(gsn) if session.surfaces != null else 0,
+			"sell_cp": session.surfaces.sell_price_for(_slot(), gsn) if session.surfaces != null else 0,
 			"index_ratio": float(r.get("index_ratio", 1.0)),
 			"stock": int((sm.get("stock", {}) as Dictionary).get(gsn, 0)),
 			# Lane M: the change since yesterday, the smoothed price and the Chronicle's reason (last_shock_event).
@@ -256,7 +258,7 @@ func _wire_market() -> void:
 	if sh == null:
 		return
 	# P1 perf: the Market page is built on first open; it is wired then (or now, if built).
-	sh.with_screen(&"market", func(s: Control) -> void: _wire_market_page(s as MarketScreen))
+	sh.with_screen(&"market", func(s: Control) -> void: _wire_market_page(s as MarketScreen), "wire")
 
 
 func _wire_market_page(ms: MarketScreen) -> void:
@@ -361,6 +363,7 @@ func after_world_ready() -> void:
 	ValleyFamily.of(host).build(host.get("world") as ValleyWorld)  # lane N family: courtship, the heir, pets, dice, the barrel
 	ValleyWeave.of(host).build(host.get("world") as ValleyWorld)  # lane N weave: the family at home, remarks, work as exertion
 	ValleyRest.of(host)  # lane N time: the wait key (rest_wait) and the Flagon asks before a room
+	ValleyBandView.of(host)  # lane N review: the band in words, aside from the one met, no follower's E in a fight
 	ArrivalCardT.of(host).call(&"watch", host.get("world"))  # b1 safety: the loading card over a long arrival hold
 	if session != null and session.purse != null:
 		session.purse.reconcile(_slot())
@@ -450,11 +453,17 @@ func _on_combat_hit(hit: Dictionary) -> void:
 			action = "heavy_hit"
 	var tk := String(hit.get("target_kind", ""))
 	var target_kind := "training_dummy" if tk == "dummy" else ("sparring_partner" if (tk == "duelist" or bool(hit.get("spar_yielded", false))) else "live_foe")
-	last_skill_use = record_use(slot, weapon_id, action, target_kind)
+	# Play review 24 (lane N fights): the foe and the game day bound the gain (WeaponSkills._bound_live_gain).
+	var day := int(session._current_chronicle_tick()) / 1440 if session.has_method(&"_current_chronicle_tick") else -1
+	var bound := {"target_id": String(hit.get("target_id", ""))}
+	if day >= 0:
+		bound["day"] = day
+	last_skill_use = record_use(slot, weapon_id, action, target_kind, bound)
 
 
 ## One weapon-skill use for `slot` (falls back to the weapon's family when the item table does not know its id).
-func record_use(slot: int, weapon_id: String, action: String, target_kind: String = "live_foe") -> Dictionary:
+## `bound`: WeaponSkills' optional target_id and day (one fight is not three levels).
+func record_use(slot: int, weapon_id: String, action: String, target_kind: String = "live_foe", bound: Dictionary = {}) -> Dictionary:
 	if session == null or session.progression == null:
 		return {"ok": false, "error": "no progression"}
 	var ws := session.progression.weapon_skills
@@ -462,7 +471,7 @@ func record_use(slot: int, weapon_id: String, action: String, target_kind: Strin
 	if ws.resolve_skill_family(key) == "":
 		var fb: Dictionary = WeaponLoadoutController.FALLBACK_WEAPONS.get(weapon_id, {})
 		key = String(fb.get("family", "blade"))
-	var res := ws.record_combat_use(slot, key, action, {"target_kind": target_kind})
+	var res := ws.record_combat_use(slot, key, action, bound.merged({"target_kind": target_kind}))
 	res["weapon"] = weapon_id
 	res["action_kind"] = action
 	return res
@@ -487,7 +496,7 @@ func award_bandit_loot(slot: int, drop: Dictionary) -> Dictionary:
 			out["weapon_name"] = it.display_name
 	var names: Array = got["names"]
 	var more := " and %d other things" % (names.size() - 2) if names.size() > 3 else ""
-	out["line"] = "You take %d copper, %s%s." % [int(got["coin_cp"]), ", ".join(PackedStringArray(names.slice(0, 2 if more != "" else 3))), more] if not names.is_empty() else "You take %d copper." % int(got["coin_cp"])
+	out["line"] = "You take %s, %s%s." % [VoiceWords.money(int(got["coin_cp"])), ", ".join(PackedStringArray(names.slice(0, 2 if more != "" else 3))), more] if not names.is_empty() else "You take %s." % VoiceWords.money(int(got["coin_cp"]))
 	last_loot_award = out.duplicate(true)
 	return out
 
@@ -515,9 +524,12 @@ func award_hoard_result(slot: int, loot: Dictionary) -> Dictionary:
 		return {"ok": false, "error": "no ledger or no loot"}
 	var st: Dictionary = led.slot_state(slot)
 	var ids: Array = []
-	for it: Variant in loot.get("items", []):
+	var found: Array = loot.get("items", [])
+	for i in found.size():
+		var it: Variant = found[i]
 		if it is ItemModel:
 			it = ItemSources.real_thing(it as ItemModel, led.data, String(loot.get("hoard_id", "")), GearMaker.context(session, int(loot.get("occupant_no", 0))))
+			found[i] = it                 # what he is told he takes is what he gets (DungeonBestiary._loot_text)
 			var add := PlayerGear.new(led, slot).take_new(it as ItemModel)
 			if bool(add.get("ok", false)):
 				ids.append(int(add["item_id"]))
@@ -572,8 +584,6 @@ func _rehost_anchor(anchor: String, near: Vector3) -> Variant:
 	match anchor:
 		"smithy":
 			return world.smithy_pos
-		"shrine":
-			return world.shrine_pos
 		"quarry":
 			return world.quarry_pos
 		"campfire":
@@ -725,12 +735,12 @@ func _outcome_line(out: Dictionary) -> String:
 		"escort_started":
 			return "Stay beside the cart. They will pay when the road is safe."
 		"escort_completed":
-			return "The carters press %d copper into your hand and wish you dry boots." % int(out.get("fee_cp", 0))
+			return "The carters press %s into your hand and wish you dry boots." % VoiceWords.money(int(out.get("fee_cp", 0)))
 		"escort_abandoned":
 			return "You fell too far behind. The caravan goes on without you."
 		"raid_plundered":
 			var loot: Dictionary = out.get("loot", {})
-			return "You took %d copper and what the cart carried. The guards fled to raise the hue and cry." % int(loot.get("coin_cp", 0))
+			return "You took %s and what the cart carried. The guards fled to raise the hue and cry." % VoiceWords.money(int(loot.get("coin_cp", 0)))
 		"raid_repelled":
 			return "The guards closed ranks and beat you back. You are bleeding, and they know your face."
 	return ""
@@ -765,9 +775,17 @@ func capture_player_slot(slot: int) -> Dictionary:
 		var mouth := SettlementEntrances.to_save(host) if ValleyWorld.in_dungeon(a.global_position) else {}
 		if not mouth.is_empty():
 			rec["mouth"] = mouth        # ENTRANCES.md: the mouth this player went in by, for the way out after a load
+		_add_vitals(rec, a)
 		return rec
-	return ValleyEconomySave.make_player_slot(a.global_position, yaw, int(host.get("_hamlet_idx")),
+	var rec1 := ValleyEconomySave.make_player_slot(a.global_position, yaw, int(host.get("_hamlet_idx")),
 		bool(host.get("_in_dungeon")), lo_d)
+	_add_vitals(rec1, a)
+	return rec1
+
+
+func _add_vitals(rec: Dictionary, a: Node3D) -> void:
+	if a is RigActor and (a as RigActor).vitals != null:
+		rec["vitals"] = ValleyEconomySave.make_vitals((a as RigActor).vitals, (a as RigActor).is_down())
 
 
 func capture_shared() -> Dictionary:
@@ -783,6 +801,11 @@ func capture_shared() -> Dictionary:
 		out["activity_stations_state"] = (st as ValleyActivityStations).export_state_dict()
 	if caravans != null:
 		out["caravans_state"] = caravans.export_state_dict()
+	var lc: Variant = host.get("living_clock")
+	if lc is LivingClock and is_instance_valid(lc):
+		var cl := (lc as LivingClock).minutes_to_save()
+		if not cl.is_empty():
+			out["clock"] = cl
 	return out
 
 
@@ -812,6 +835,9 @@ func apply_restored() -> Dictionary:
 			(st as ValleyActivityStations).import_state_dict(sh["activity_stations_state"])
 		if sh.get("caravans_state") is Dictionary and caravans != null:
 			caravans.import_state_dict(sh["caravans_state"])
+		var lc: Variant = host.get("living_clock")
+		if sh.get("clock") is Dictionary and lc is LivingClock and is_instance_valid(lc):
+			(lc as LivingClock).restore_minutes(sh["clock"])
 		res["shared"] = true
 	var d := session.player_save.take_restored_slot(_slot())
 	if d.is_empty():
@@ -825,6 +851,8 @@ func apply_restored() -> Dictionary:
 		(vg as ValleyGear).sync(true)
 		res["loadout"] = true
 	var actor: Variant = host.get("player_actor")
+	if d.get("vitals") is Dictionary and actor is RigActor and is_instance_valid(actor) and (actor as RigActor).vitals != null:
+		ValleyEconomySave.restore_vitals(d["vitals"], (actor as RigActor).vitals, LivingValley.UP_AFTER_FALL)
 	# b1 safety: where the record puts the player is the world's answer (ValleyWorld.restore_place), and setting him
 	# down is an arrival (ValleyWorld.arrive holds him until the ground there is live). A record made in the barrow
 	# goes back into the barrow, at the same place.

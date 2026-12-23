@@ -287,7 +287,7 @@ static func violations(m: Dictionary, cat: SiteLootCatalog) -> Array[String]:
 		if (sl.finds as Array).size() > cat.cap("room_things"):
 			e.append("room %s: %d things" % [room, (sl.finds as Array).size()])
 		if int(sl.cp) > room_cap:
-			e.append("room %s: %d cp > %d" % [room, int(sl.cp), room_cap])
+			e.append("room %s: %d cp > %d" % [room, int(sl.cp), room_cap])   # voice-lint: ok (a check's own report, not for the player)
 		if (sl.goods as Array).size() > cat.cap("room_goods_stacks"):
 			e.append("room %s: %d goods stacks" % [room, (sl.goods as Array).size()])
 		for g: Dictionary in sl.goods:
@@ -299,12 +299,12 @@ static func violations(m: Dictionary, cat: SiteLootCatalog) -> Array[String]:
 	if int(t.uniques) > cat.cap("site_uniques"):
 		e.append("site: %d uniques" % int(t.uniques))
 	if int(t.cp) > int(cat.cap_at("site_cp", tier)):
-		e.append("site: %d cp > %d" % [int(t.cp), int(cat.cap_at("site_cp", tier))])
+		e.append("site: %d cp > %d" % [int(t.cp), int(cat.cap_at("site_cp", tier))])   # voice-lint: ok (a check's own report)
 	var b: Dictionary = m.boss
 	if not b.is_empty():
 		var grand := bool(b.get("grand", false))
 		if int(b.cp) > (cat.cap("ceiling_hoard_cp") if grand else cat.cap("boss_cp_max")):
-			e.append("boss: %d cp" % int(b.cp))
+			e.append("boss: %d cp" % int(b.cp))   # voice-lint: ok (a check's own report)
 		if (b.finds as Array).size() > (cat.cap("ceiling_hoard_things") if grand else cat.cap("boss_things")):
 			e.append("boss: %d things" % (b.finds as Array).size())
 		var bu := 0
@@ -316,5 +316,5 @@ static func violations(m: Dictionary, cat: SiteLootCatalog) -> Array[String]:
 			if int(g.count) > cat.cap("ceiling_goods_count"):
 				e.append("boss: %d %s" % [int(g.count), g.id])
 	if int(t.cp) + int(t.boss_cp) > cat.cap("ceiling_site_cp"):
-		e.append("site and hoard: %d cp past the ceiling" % (int(t.cp) + int(t.boss_cp)))
+		e.append("site and hoard: %d cp past the ceiling" % (int(t.cp) + int(t.boss_cp)))   # voice-lint: ok (a check's own report)
 	return e
