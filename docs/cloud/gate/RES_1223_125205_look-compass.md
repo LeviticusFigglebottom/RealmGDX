@@ -1,4 +1,4 @@
-# Result 1223_125205_look-compass (part, 22 to come, 12:56 UTC, by GT8)
+# Result 1223_125205_look-compass (part, 23 to come, 12:56 UTC, by GT8)
 - branch: claude/prod-ui-compass@c09edd67; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -32,5 +32,7 @@ CHECK ok   ON4 a step passed over is closed in the journal and pays its gift onc
 **test_orientation_save_and_multislot** (rc=0, 65 s)
 ```
 ```
+
+**test_compass_goal does not load:** "There is already a variable named "over" declared in this scope" at line 406 (the first is at 254). Nothing of it runs on c09edd67. To have a verdict all the same, GT8 runs a copy in which only the second one is renamed (`overs`, lines 406, 410, 413, 414): the row compass_goal_mended_copy. The branch itself is untouched.
 
 
