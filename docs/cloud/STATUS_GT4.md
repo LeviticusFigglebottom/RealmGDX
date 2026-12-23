@@ -230,3 +230,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 12:15 UTC: INBOX 07:11 ET read. **110336_values, 120830_oq6ctl and 120839_oq6val final: OQ06 was the test's ten seconds, red on arms as well, green with 30 s (1c7a47e3).** 111704_place runs now, then 120627_carry1 and 054754_arms2.
 - heartbeat 2026-12-23 12:25 UTC (running: 111704_place place_fight_again,111704_place test_db_boss_duels,111704_place test_site_dungeon_play; 17 waiting)
 - 2026-12-23 12:33 UTC: GT4 takes 122952_weapons-batch4a, next in line. **111704_place: test_place_fight 59 of 63, twice the same: the hero never goes over the edge (PF12, PF13), see the RES;** its neighbours are green or red only in the known rows.
+- heartbeat 2026-12-23 12:43 UTC (running: 122952_weapons-batch4a data_tools,122952_weapons-batch4a test_orientation_live,111704_place test_site_dungeon_play; 36 waiting)
