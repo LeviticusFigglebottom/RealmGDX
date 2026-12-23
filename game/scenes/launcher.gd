@@ -1093,17 +1093,20 @@ func _build_then_calm(job: Callable) -> void:
 		calm = calm + 1 if (Time.get_ticks_usec() - t) / 1000.0 < CALM_MS else 0
 
 
-## Behind the card: waits until the plants the player will see first stand (at most ValleyWorld.PLANTS_WAIT_S), so the card
-## never lifts off bare ground.
+## Behind the card: waits until the plants and houses the player will see first stand (at most ValleyWorld.PLANTS_WAIT_S and
+## HOUSES_WAIT_S), so the card never lifts off bare ground or on half a town.
 func _ground_grown() -> void:
 	var w: Variant = active_world.get(&"world") if active_world != null and is_instance_valid(active_world) else null
 	var who: Variant = active_world.get(&"player_actor") if w is ValleyWorld else null
 	if not (who is Node3D) or not (who as Node3D).is_inside_tree():
 		return
-	var until := Time.get_ticks_msec() + int(ValleyWorld.PLANTS_WAIT_S * 1000.0)
-	while Time.get_ticks_msec() < until and is_instance_valid(w) and is_instance_valid(who) and (w as Node).is_inside_tree():
-		if (w as ValleyWorld).plants_stand((who as Node3D).global_position):
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < int(ValleyWorld.HOUSES_WAIT_S * 1000.0) and is_instance_valid(w) and is_instance_valid(who) and (w as Node).is_inside_tree():
+		var at := (who as Node3D).global_position
+		var plants := (w as ValleyWorld).plants_stand(at) or Time.get_ticks_msec() - t0 > int(ValleyWorld.PLANTS_WAIT_S * 1000.0)
+		if plants and (w as ValleyWorld).houses_stand(at):
 			return
+		loading_veil().call(&"tell", (w as ValleyWorld).houses_words(at))
 		await get_tree().process_frame
 
 
