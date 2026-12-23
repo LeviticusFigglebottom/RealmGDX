@@ -1,4 +1,4 @@
-Measured on `claude/one` 533491564, 23 December 2026, by `python3 tools/gauges/same_history.py --valley`. The one difference: which idle lines the people have spoken. The walked town was compared from its session; the real scene only for two hours with the hero standing still.
+Measured on `claude/one` ad69750d3, 23 December 2026, by `python3 tools/gauges/same_history.py --valley`. Two differences, both from the frame rate: which idle lines were spoken, and, when he walks, his place by 3 mm and the climbing he is credited with (8.0 steps at 30 frames, 6.9 at 60).
 
 The history: 360 days, two people acting in it. 'same' = every day, every part.
 
@@ -25,7 +25,8 @@ The walked town, ten days with a player who trades, works, talks and steals:
 | again, another process | same |
 | four workers | same |
 | saved and loaded half way | same |
-| the real scene at 60 and at 30 frames, two hours | 2 of 2 hours differ, in: valley_people |
+| the real scene at 60 and at 30 frames, two hours, he stands | 2 of 2 hours differ, in: valley_people |
+| the same, one hour, he walks a square | 1 of 1 hours differ, in: skill_book, valley_people, valley_player |
 | planted: one coin more on day 3 is named | caught |
 
-1 difference(s).
+2 difference(s).

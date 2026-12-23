@@ -96,14 +96,16 @@ def valley(tmp):
     with ThreadPoolExecutor(2) as ex:      # two at a time: the valley scene takes some 3 GB
         runs = {t: ex.submit(go, t, *x, **kw) for t, x, kw in [
             ("b", (), {}), ("t", ("threads=4",), {}), ("l", (f"load={sav}",), {}), ("p", ("plant=1",), {}),
+            ("w60", ("hours=1", "walk=1"), {"fps": ("--fixed-fps", "60"), "script": "gauge_same_frames"}), ("w30", ("hours=1", "walk=1"), {"fps": ("--fixed-fps", "30"), "script": "gauge_same_frames"}),
             ("f60", (), {"fps": ("--fixed-fps", "60"), "script": "gauge_same_frames"}), ("f30", (), {"fps": ("--fixed-fps", "30"), "script": "gauge_same_frames"})]}
         r = {t: f.result() for t, f in runs.items()}
     res.append(("again, another process", first_difference(whole, r["b"])))
     res.append(("four workers", first_difference(whole, r["t"])))
     res.append(("saved and loaded half way", first_difference(whole, r["l"])))
-    hours = [h for h in sorted(r["f60"]) if r["f60"][h] != r["f30"].get(h)]
-    parts = sorted({k for h in hours for k in r["f60"][h] if r["f60"][h][k] != r["f30"].get(h, {}).get(k)})
-    res.append(("the real scene at 60 and at 30 frames, two hours", f"{len(hours)} of {len(r['f60'])} hours differ, in: {', '.join(parts)}" if hours else ""))
+    for x, y, what in (("f60", "f30", "the real scene at 60 and at 30 frames, two hours, he stands"), ("w60", "w30", "the same, one hour, he walks a square")):
+        hours = [h for h in sorted(r[x]) if r[x][h] != r[y].get(h)]
+        parts = sorted({k for h in hours for k in r[x][h] if r[x][h][k] != r[y].get(h, {}).get(k)})
+        res.append((what, f"{len(hours)} of {len(r[x])} hours differ, in: {', '.join(parts)}" if hours else ""))
     planted = first_difference(whole, r["p"])
     res.append(("planted: one coin more on day 3 is named", "" if planted.startswith("day 3:") else f"FAULT: '{planted}'"))
     print(f"  the planted coin: {planted}")
