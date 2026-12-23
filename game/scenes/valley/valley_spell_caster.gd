@@ -807,13 +807,10 @@ func will_short(player_slot: int) -> bool:
 	return float(w.cur) - cost < -sk_debt_floor(b, player_slot, sub) * float(w.max)
 
 
-## cloud SK magic: what a row of the catalogue costs here: the walked valley's price for its school and shape
-## (SpellCraft.will_cost) while a session is bound, the catalogue's own (by the matter it moves) in a rig without one.
-## A written spell's row already carries its price (ValleyM9SpellBridge.cost_fn).
+## cloud SK magic: what a row costs in the valley: the walked price of its school and shape (SpellCraft.will_cost), else the
+## catalogue's own, which goes by the matter the spell moves. A written spell carries its price (ValleyM9SpellBridge.cost_fn).
 func _row_cost(row: Dictionary) -> float:
-	var c := -1.0
-	if _session_w != null and _session_w.get_ref() != null and not row.has("recipe_hash"):
-		c = SpellCraft.will_cost(String(row.get("substance", "")), String(row.get("form", "")))
+	var c := -1.0 if row.has("recipe_hash") else SpellCraft.will_cost(String(row.get("substance", "")), String(row.get("form", "")))
 	return c if c >= 0.0 else float(row.get("will_cost", 0.0))
 
 
