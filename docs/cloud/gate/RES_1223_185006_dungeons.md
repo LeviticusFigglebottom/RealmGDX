@@ -1,4 +1,4 @@
-# Result 1223_185006_dungeons (part, 7 to come, 19:49 UTC, by GT8)
+# Result 1223_185006_dungeons (part, 5 to come, 19:52 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@a78b5417; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -9,12 +9,14 @@
 | byhand_pure | 0 | 647 | 0 | 0 |
 | byhand_tower_downward | 0 | 222 | 0 | 0 |
 | byhand_widows_light | 0 | 234 | 0 | 0 |
+| test_db_loot_reach | 0 | 152 | 0 | 1 |
 | test_door_in_a_fight | 0 | 151 | 0 | 1 |
 | test_near_things | 0 | 90 | 0 | 0 |
 | test_s_site_dungeon_reach | 0 | 158 | 0 | 1 |
 | test_site_puzzles | 0 | 96 | 0 | 0 |
 | test_tight_camera | 0 | 65 | 0 | 0 |
 | test_valley_site_dungeon_mount | 0 | 254 | 0 | 3 |
+| test_vault_interior_cut | 0 | 36 | 0 | 0 |
 
 **byhand_borrowed_supper** (rc=0, 239 s)
 ```
@@ -64,6 +66,11 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 SUMMARY: 21/21 PASS, 0 FAIL
 ```
 
+**test_db_loot_reach** (rc=0, 152 s)
+```
+SUMMARY: 8/8 PASS, 0 FAIL
+```
+
 **test_door_in_a_fight** (rc=0, 151 s)
 ```
 SUMMARY: 5/5 PASS, 0 FAIL
@@ -91,6 +98,11 @@ SUMMARY: 6/6 PASS, 0 FAIL
 **test_valley_site_dungeon_mount** (rc=0, 254 s)
 ```
 SUMMARY: 23/23 PASS, 0 FAIL
+```
+
+**test_vault_interior_cut** (rc=0, 36 s)
+```
+test_vault_interior_cut: 8 passed, 0 failed
 ```
 
 byhand_pure is the test with REALM_PZ_PURE=1; each hand-made place runs with REALM_PZ_QUICK=1 beside REALM_PZ_ONLY. test_site_dungeon_play with `--seeds 2`. The seeds stand in 184442, 184903, 184709 and 184723.
