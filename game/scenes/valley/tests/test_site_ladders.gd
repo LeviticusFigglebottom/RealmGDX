@@ -2,6 +2,9 @@ extends SceneTree
 ## The ladders between the levels of a dungeon are climbed (ClimbLine, LineClimb), in real levels of the kinds that have them:
 ##   LA1 every ladder link has its two ladders, the rungs where the hands go, free in front of them, and the level passes its walk
 ##   LA2 he walks over the edge of a shaft, goes down it to its foot, and there the key leads on; he can climb out again
+##   LA4 dropped a hand over the floor a metre before a ladder that leads up, stick at rest, he stays where he landed, and
+##       takes it when he walks at it. OWED by motion (RigActor, LineClimb): red until then, printed as OWED, not counted;
+##       `-- --owed` counts it.
 ##   LA3 where a ladder leads up he takes it by walking at it, climbs to its end, and there the key leads on
 ## Planted (`-- --plant=bare`): no ClimbLine is placed. LA2 and LA3 red.
 ## godot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_site_ladders.gd
@@ -133,6 +136,21 @@ func _run() -> void:
 		if down:
 			back = await _go(hero.global_position - out * 30.0, 60 * 14, func() -> bool: return hero.on_line == null and hero.is_on_floor() and hero.global_position.y > c.at(c.high).y - 0.2)
 		_ok(id, took and arrived and leads == (1 if down else 0) and back, "level %d: takes it %s, reaches its end %s, the key there leads to level %d%s" % [level, took, arrived, leads, ", and out again %s" % back if down else ""])
+		if not down and not plant:
+			hero.on_line = null
+			var drop := c.at(0.0, 1.0)
+			hero.global_position = drop + Vector3(0.0, 0.1, 0.0)
+			hero.velocity = Vector3.ZERO
+			hero.move_dir = Vector3.ZERO
+			await _phys(20)
+			var lies := c.of(hero.global_position)
+			var still := absf(lies.y) < 0.1 and absf(lies.z - 1.0) < 0.1
+			var again: bool = await _go(drop - out * 3.0, 240, on)
+			var what := "dropped a metre before it he stands at %s (up, aside, out), stays there %s, takes it after %s" % [str(lies), still, again]
+			if OS.get_cmdline_user_args().has("--owed"):
+				_ok("LA4", still and again, what)
+			else:
+				print("  [%s] LA4 %s" % ["PASS" if still and again else "OWED", what])
 	print("SUMMARY test_site_ladders: %d passed, %d failed" % [_p, _f])
 	w.release()
 	v.queue_free()
