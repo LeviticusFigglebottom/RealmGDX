@@ -15,7 +15,7 @@ seed424242_tiny_cold b3b4209c9461e0f220d3b86bfa1e7c91b11f8234c61c588d390bc2da2e9
 
 **test_region_sweep, first run, with two or three jobs beside it: three red rows, and two of them hang on load:** the ground 250 m ahead was late at 85 of 321 and 24 of 452 looks (under the rider it was always there, 0 misses), and static memory ended at 2174 MB after 2120 before. It runs again alone, then alone on 5f10b7bc.
 
-**test_region_sweep alone on 5f10b7bc: red too, so 1f092a55 did not bring it, and it is not load:** 0 misses under the rider, 82 of 322 looks without ground 250 m ahead from east to west (corner to corner green alone), memory 2119 MB before and 2175 after. The same suite is red on the lead's batch 3 alone, there with 17 to 47 looks without ground under the rider as well, and green on claude/one 022f0390; GT5 is looking for the merge: RES_1223_114906_perf-sweep-batch3.md. Of this branch it can be said that the ground under the rider is always there. The run alone on 1f092a55 follows.
+**test_region_sweep alone on 5f10b7bc: red too, so 1f092a55 did not bring it, and it is not load:** 0 misses under the rider, 82 of 322 looks without ground 250 m ahead from east to west (corner to corner green alone), memory 2119 MB before and 2175 after. The same suite is red on the lead's batch 3 alone, there with 17 to 47 looks without ground under the rider as well, and green on claude/one 022f0390; GT5 is looking for the merge: RES_1223_114906_perf-sweep-batch3.md. Of this branch it can be said that the ground under the rider is always there. Alone on 1f092a55: the same (0 misses under the rider; 250 m ahead 87 of 321 and 4 of 454; memory 2120 to 2174 MB).
 
 2 pass, 9 not; SCRIPT ERROR 0; leaks at exit: none
 
