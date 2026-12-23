@@ -6,7 +6,7 @@
 
 ## The frozen playtest, 5ab9c11bf: YES or NO?
 **YES, on one condition: the bare hands after the yard are mended, or named in the notes. With neither, NO.**
-Everything else the owner and the lead asked for is in it, and I found nothing that loses a journey, sticks for good or crashes: 11 runs, 0 script errors.
+Everything else the owner and the lead asked for is in it, and I found nothing that loses a journey, sticks for good or crashes: 16 runs, 0 script errors.
 | Asked | On 5ab9c11bf |
 | --- | --- |
 | The morning above all | **yes.** Board at once, "It opens at half past seven", then a kept stall; `test_q6_morning_errand` green |
@@ -18,7 +18,7 @@ Everything else the owner and the lead asked for is in it, and I found nothing t
 | Saves | the morning at the board and the middle of a bout, each by F5/F9 and by title and Continue: nothing lost. A journey of the published build opens and saves |
 | **The day after the yard** | **no.** Below |
 
-**The condition.** The yard's last lesson lends him a staff. Aldric takes it back, and the pupil's hand is empty; his own sword is in the pack and nobody says so. The next goal is three outlaws. My player, who only does what the goal says, never beat them on this build: **down four times, 148 coppers became 28, and it was two in the morning of the third day.** On the two trees before it he won once with 33 health left, and once after a defeat.
+**The condition.** The yard's last lesson lends him a staff. Aldric takes it back, and the pupil's hand is empty; his own sword is in the pack and nobody says so. The next goal is three outlaws. My player, who only does what the goal says, never beat them on this build: **down three times, 148 coppers became 28, and it was two in the morning of the third day.** On the two trees before it he won once with 33 health left, and once after a defeat.
 What it costs, from the same spot with 100 health, the same careful player:
 | | Seconds | Health left |
 | --- | --- | --- |
