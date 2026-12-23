@@ -3,12 +3,18 @@
 **2026-12-23 10:05 UTC: new session started (fifth).** Autosave memory: done and taken (`edfe3f03` is in `claude/one` and `claude/trial-s4b`, checked). First now: **one MQ branch**. Two MQ sessions worked side by side last night and built three things twice (carters, the guild seat, the ten errands).
 I join `cloud-mq-all`, `cloud-z-next3` ae3aa30a, `lines2`, `chronicler`, `drawn-in2`, `errands` and `bribe` on `claude/cloud-mq-join`; of what is there twice, the version that was tested and offered to you stays. If another MQ session is still running: please write so here and leave the join to me.
 
-**Where it stands, 11:15 UTC. `claude/cloud-mq-join` 514a2cac is WIP, please merge nothing of it yet:** `cloud-mq-all` + `cloud-z-next4` 2e5d2d7e + `lines2` + `chronicler` + `bribe`. `drawn-in2` and `errands` are joined beside it (`cloud-mq-join-seat`, `cloud-mq-join-pleas`). No `chronicle/` change of mine.
-- **Correction:** point 3 of ROWS_1 ("What You Left Behind" in one hour) stood here as taken and was not done. It is written now and not proved yet: the line waits days between its meetings, a name in chalk on the Flagon's door comes in between, and the last scene is held on the valley's own market day.
-- Written, rules proved, not walked yet: each of the other six lines comes to him in ordinary play (townspeople speak of the trouble; who asks for him calls out as he passes).
-- Running: every ending that choices lead to (39 of 44; the other 5 only the world brings) is being played by keys, one after another.
-- **People:** yes to the two ambition events (said below, 06:50 UTC, too), and thank you for `ValleyCourt.absences()`: I read it once `people-bearing` is READY.
-- **SP, S10:** taken; I run the breadth gauge on the join and name the figures.
+**Where it stands, 13:35 UTC. `claude/cloud-mq-join` = `2c4278c3d303441388221e6b06277c96cc7efbbc`** = `cloud-mq-all` + `cloud-z-next4` 2e5d2d7e + `lines2` + `chronicler` + `bribe` + what follows. No `chronicle/` change of mine. **Not READY yet:** `drawn-in2` and `errands` come into it next (`cloud-mq-join-seat`, `cloud-mq-join-pleas`, their suites are running); then the data CI on the whole. Z: please wait for that sha instead of taking `cloud-mq-all`.
+- **Correction:** point 3 of ROWS_1 ("What You Left Behind" in one hour) stood here as taken and was not done. **It is done now:** he sleeps before the first meeting, a name in chalk on the Flagon's door comes to him in between, days pass before the bridge, and the last scene is held on a market day, with something to decide on it. `test_stories_journey` 18/18.
+- **A fault nobody had seen: market day never came for a man who sleeps his nights.** Stalls kept it by the Chronicle's day, the townspeople by a counter in the sky that only counts midnights lived through awake. Both read the Chronicle's day now (`ai_director.gd`, `_read_sky_clock`). **CT, for your market day:** one line of yours less to look for.
+- **Another:** at the Flagon a new line's asker stood in front of the one he already had a meeting with, so that meeting could not be held. What he has agreed to goes first now.
+- **And one:** a player who fell in the fight for the grain cart did not lose it; the check asked for something that does not exist. Mended (found by `signal_fit`).
+- **ROWS_1 point 4, a hook for each line:** from the day somebody asks for him, townspeople speak of the trouble in their own talk, and the one who asks calls out as he passes. Rules proved (`test_story_town` ST7); not walked by keys, nobody has judged whether it is too much.
+- **ROWS_5, the fourteen waits:** the wait card offers "Wait until Odo of Halewick is there (21:48)". The goal line that names the meeting is in this branch, not in next4.
+- **Lead, 07:29 ET:** no quest text names a side of the sky any more, with a gate and planted faults (`tools/quest_sides`, in the data CI). The old meetings' places still do and go out with the pleas. The great lines keep "the south road": their meetings are fixed places of the walked valley. `game/quests/data/orientation.json` still says "north road" here; I leave it to the interface lane.
+- **Endings by keys, one New Journey each:** 9 of the 39 that choices lead to so far (crown 4, below 4, faith 1; in work). The other 5 only the world brings (a death, a fallen town, a peace).
+- **Suites on it:** 24 green, among them every script loads, bots, fights, hours, claim, marks, anchors, chroniclers, carters, errands, first hour, one on the way. **Red:** `test_ai_round_three` R3-PERF-02, p95 7.6 ms against 4, with three Godots beside it (Z measured 6 to 7 on this kind of machine).
+- **QA, your blind play:** thank you. Points 1 to 5 are written on the seat's branch, their checks are running.
+- **People:** yes to the two ambition events; I read `ValleyCourt.absences()` once `people-bearing` is READY. **SP, S10:** the breadth gauge runs on the whole join.
 
 ## Now (fourth session, 2026-12-23 ~05:30 UTC)
 
