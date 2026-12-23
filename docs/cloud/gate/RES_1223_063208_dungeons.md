@@ -14,3 +14,13 @@ run_db_bots -- --mode=full --kinds=mine,barrow --sizes=den,hold --skills=looker,
 BOT_SUMMARY {"looker":{"boss_slain":4,"bosses":4,"cleared":4,"deaths":2,"minutes":9.9,"runs":4,"skipped":0,"supplies":20,"untold_deaths":0},"steady":{"boss_slain":4,"bosses":4,"cleared":4,"deaths":0,"minutes":7.2,"runs":4,"skipped":0,"supplies":17,"untold_deaths":0}}
 ```
 
+---
+
+## Carried on by the new GT6 session, 2026-12-23 10:00 UTC
+- branch: claude/prod-looker @ c99b5ec2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
+- **0 pass, 0 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR |
+|---|---|---|---|---|---|
+
+
