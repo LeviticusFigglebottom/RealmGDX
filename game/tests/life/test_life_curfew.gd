@@ -77,18 +77,28 @@ func _before_watch(m: float, until: Callable, secs := 40.0) -> bool:
 	return bool(until.call())
 
 
-## Runs from where he stands, away from `from`, at a sprint, until `until` holds.
+## Runs from where he stands, away from `from`, at a sprint (RigActor's 5 m/s), until `until` holds: the way that keeps him in
+## the town and leads past nobody's arm.
 func _sprint(from: Vector3, until: Callable, secs := 40.0) -> void:
 	var t0 := Time.get_ticks_msec()
 	var p := v.player_actor.global_position
-	var dir := Vector2(p.x - from.x, p.z - from.z).normalized()
-	if Vector2(p.x, p.z).length() > 25.0:
-		dir = (dir - Vector2(p.x, p.z).normalized() * 1.2).normalized()      # not out into the fields
+	var off := Vector2(p.x - from.x, p.z - from.z).normalized()
+	var dir := off
+	var best := INF
+	for k in 24:
+		var d := Vector2.from_angle(TAU * float(k) / 24.0)
+		var out := (Vector2(p.x, p.z) + d * 40.0).length()
+		if d.dot(off) > 0.3 and out < best:
+			best = out
+			dir = d
+	var dt := 1.0 / float(Engine.physics_ticks_per_second)
 	while Time.get_ticks_msec() - t0 < int(secs * 1000.0) and not bool(until.call()):
 		p = v.player_actor.global_position
-		var q := Vector3(p.x + dir.x * 5.4 / 60.0, 0.0, p.z + dir.y * 5.4 / 60.0)
+		var q := Vector3(p.x + dir.x * 5.0 * dt, 0.0, p.z + dir.y * 5.0 * dt)
 		LJ.stand(v, q, q + Vector3(dir.x, 0.0, dir.y))
 		await physics_frame
+	var g := _guard_pos()
+	print("  ran to %s, the watch at %s: %s" % [str(v.player_actor.global_position), str(g), night().last_stop])
 
 
 func _stopped() -> bool:
@@ -258,13 +268,15 @@ func _guard_pos() -> Vector3:
 func _meet(want: String) -> Dictionary:
 	for _n in 9:
 		await _aside()
-		await _to(23, 5)
+		await _to(0, 15)
 		await LJ.walk_to(self, v, dp().stall_front_at(0, 0.0) + Vector3(9.0, 0.0, 6.0), 0.0)
 		LJ.face(v, dp().stall_front_at(0, 0.0))
 		await _frames(60)
 		var af := night().affair(v)
 		if af.is_empty() or int(af["night"]) != ValleyNight.night_of(now()):
-			print("  night %d: quiet (%s)" % [ValleyNight.night_of(now()), str(st()["on"])])
+			var pool := night()._at_home(v)
+			print("  night %d: quiet (%s) at %s: abroad %s, modal %s, mode '%s', at home %d, goes %d, minute %d" % [ValleyNight.night_of(now()), str(st()["on"]), str(v.player_actor.global_position),
+				str(night()._abroad(v)), str(v._is_any_modal_open()), night().mode, pool.size(), ValleyNight.who_goes(v.session, pool, now()), now() % 1440])
 			continue
 		print("  night %d: %s by %s" % [int(af["night"]), af["kind"], store().display_name(int(af["who"]))])
 		if want != "" and String(af["kind"]) != want:
