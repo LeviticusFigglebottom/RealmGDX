@@ -1,4 +1,4 @@
-# Result 1223_035826_dungeons, test_wide_bodies (part, by GT3; the other suites follow in RES_1223_035826_dungeons_b.md)
+# Result 1223_035826_dungeons, test_wide_bodies (final, by GT3; the other suites stand in RES_1223_035826_dungeons_b.md)
 - branch: claude/prod-wide-bodies @ 81967d28; Linux headless, up to 3 other jobs beside, no SCRIPT ERROR; whole outputs below.
 - **--seeds=2 is red in one row: WB2, one walk no longer reaches the door of the level** (named below); WB1, WB3, WB4 and WB5 green. 926 s.
 - **--plant=narrow: WB3 red as asked (398 of 448 pushes end too near a wall), but WB5 stays GREEN** (0 stand too near and are not named), so the plant does not test WB5. 361 s.
