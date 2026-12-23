@@ -44,6 +44,13 @@ Format 1 cannot be migrated without five retired C++ chunk decoders; no player f
 - Pseudo tongue: `game/tests/l10n/test_l10n_pseudo_screens.gd` opens the Title, New Journey, Settings, the HUD, the pause
   menu, every hub page and a talk with every table word accented, and counts the lines still in plain English against
   `game/tests/l10n/pseudo_leaks.json`.
+  What still shows plain, all of it out of data files and not out of code: the names and notes of New Journey's rules and
+  worlds (`data/config`), the names of actions and buttons on Settings, Controls (`data/input/actions.json`, 164 lines),
+  the credits, the names of places, people, things, materials and techniques, the Chronicle's own lines, what a townsperson
+  says and the choices of a talk (`data/dialogue`). Another tongue needs those files too; the game has no layer for that yet.
+- What still stands in code (840 literals): most are the reasons a save file is refused, the names of developers' pages,
+  ids the lint cannot tell from words, and the lines of simulations no walked place opens. A single word in small letters
+  is not counted.
 
 ## 3. Gamepad reach
 

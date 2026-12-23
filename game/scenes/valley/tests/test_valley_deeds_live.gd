@@ -77,7 +77,8 @@ func _run() -> void:
 	u.check(bool(st.get("granary_burned", false)), "the granary burns (the Chronicle took the deed)", st)
 	var arson: Array = s.deeds.log.filter(func(r): return String(r.kind) == "Arson")
 	u.check(arson.size() == 1 and int(arson[0].event) != 0, "an Arson deed in Belorgard's store, witnesses from the drawn residents", (arson[0].witnesses as Array).size() if arson.size() > 0 else -1)
-	u.check(not orch.is_interaction_card_open(), "the card closes on the deed")
+	u.check(not orch.is_interaction_card_open(), "the card closes on the deed",
+		orch.ensure_interaction_card().find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text) if orch.is_interaction_card_open() else [])
 	s.deeds.advance_days(1)
 	u.check(float(s.capture_four_surfaces(0).surface_1_prices.grain_price) > price_before, "a day on, grain costs more on the board")
 	# ---- the notice board, by the interact key ----
