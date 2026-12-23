@@ -101,6 +101,18 @@
       ],
       "consumer": "game/scenes/valley/valley_homes.gd",
       "doc": "more furnishing sets a house may hold (each raises the rent)"
+    },
+    "stewardship.act_ahead": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "act": "card:home",
+      "consumer": "game/scenes/valley/valley_homes.gd",
+      "token": "stewardship.act_ahead",
+      "doc": "the home card's \"ask for four weeks ahead\": the lodger pays now for a quarter off, and nothing until they are lived out (ValleyHomes.ask_ahead)"
     }
   },
   "perks": [
@@ -147,12 +159,17 @@
       "id": "stewardship_2b",
       "tier": 2,
       "side": "b",
-      "kind": "number",
+      "kind": "act",
       "effects": [
         {
           "key": "stewardship.grace_weeks_add",
           "value": 1,
           "scope": "town"
+        },
+        {
+          "key": "stewardship.act_ahead",
+          "value": 1.0,
+          "scope": "self"
         }
       ]
     },

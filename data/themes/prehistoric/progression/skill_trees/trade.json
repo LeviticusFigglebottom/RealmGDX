@@ -24,6 +24,13 @@
     },
     "trade_8a": {
       "name": "Heavy Load"
+    },
+    "trade_2b": {
+      "doc": "Those you meet on the way will barter for what you carry: up to three measures of what you have most of."
     }
+  },
+  "lines": {
+    "act.trade.peddle": "Barter them {n} of {good} ({cp})",
+    "act.trade.peddle.done": "They look it over, and give {cp} for the {good}."
   }
 }

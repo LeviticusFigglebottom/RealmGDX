@@ -103,6 +103,18 @@
       ],
       "consumer": "game/scenes/valley/valley_siege.gd",
       "doc": "days of relief added when the town holds an assault (your works on its walls)"
+    },
+    "engineering.act_own_hands": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "act": "card:plot",
+      "consumer": "game/scenes/valley/n/valley_homestead.gd",
+      "token": "engineering.act_own_hands",
+      "doc": "the plot table's \"raise it yourself\": the next stage without a wage, for six hours of one's own and a day more"
     }
   },
   "perks": [
@@ -136,11 +148,16 @@
       "id": "engineering_2a",
       "tier": 2,
       "side": "a",
-      "kind": "number",
+      "kind": "act",
       "effects": [
         {
           "key": "engineering.salvage_frac",
           "value": 0.2,
+          "scope": "self"
+        },
+        {
+          "key": "engineering.act_own_hands",
+          "value": 1.0,
           "scope": "self"
         }
       ]

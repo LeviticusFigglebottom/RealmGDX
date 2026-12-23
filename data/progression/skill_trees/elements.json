@@ -71,6 +71,18 @@
       "consumer": "game/scenes/valley/valley_spell_caster.gd",
       "token": "\".backlash_mult\"",
       "doc": "the overspend a backlash is rolled on (lower: casting into debt bites less often)"
+    },
+    "elements.act_blood": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "act": "cast_bolt",
+      "consumer": "game/scenes/valley/valley_spell_caster.gd",
+      "token": "\".act_blood\"",
+      "doc": "a spell of heat, cold, charge or air the Will cannot pay for goes all the same, for the caster's own health; never the last of it"
     }
   },
   "perks": [
@@ -104,11 +116,16 @@
       "id": "elements_2a",
       "tier": 2,
       "side": "a",
-      "kind": "number",
+      "kind": "act",
       "effects": [
         {
           "key": "elements.overcast_add",
           "value": 0.15,
+          "scope": "self"
+        },
+        {
+          "key": "elements.act_blood",
+          "value": 1.0,
           "scope": "self"
         }
       ]

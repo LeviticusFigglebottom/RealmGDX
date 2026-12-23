@@ -80,6 +80,18 @@
       ],
       "consumer": "game/world/wild/places/valley_places.gd",
       "doc": "metres added to how close you must come to find a wild place (16 m + this)"
+    },
+    "scouting.act_ambush": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "act": "card:road",
+      "consumer": "game/world/wild/wild_encounters.gd",
+      "token": "scouting.act_ambush",
+      "doc": "a choice on the road's card, before outlaws: lie in wait for an hour and fall on them; now and then they hear him (WildEncounters.sk_choices)"
     }
   },
   "perks": [
@@ -126,11 +138,16 @@
       "id": "scouting_2b",
       "tier": 2,
       "side": "b",
-      "kind": "number",
+      "kind": "act",
       "effects": [
         {
           "key": "scouting.encounter_rate_mult",
           "value": 0.75,
+          "scope": "self"
+        },
+        {
+          "key": "scouting.act_ambush",
+          "value": 1.0,
           "scope": "self"
         }
       ]

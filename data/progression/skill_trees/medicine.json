@@ -99,6 +99,18 @@
       ],
       "consumer": "game/combat/warband/valley_war_band.gd",
       "doc": "share of health a downed member gets up with, added to 0.35"
+    },
+    "medicine.act_dress": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "act": "interact",
+      "consumer": "game/scenes/valley/sk/sk_acts.gd",
+      "token": "medicine.act_dress",
+      "doc": "the interact key beside a fallen member of his band: a dressing from the pack stands him up now (SkActs.dress_member)"
     }
   },
   "perks": [
@@ -132,12 +144,17 @@
       "id": "medicine_2a",
       "tier": 2,
       "side": "a",
-      "kind": "number",
+      "kind": "act",
       "effects": [
         {
           "key": "medicine.getup_s_mult",
           "value": 0.7,
           "scope": "band"
+        },
+        {
+          "key": "medicine.act_dress",
+          "value": 1.0,
+          "scope": "self"
         }
       ]
     },

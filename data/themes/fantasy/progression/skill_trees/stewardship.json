@@ -20,8 +20,8 @@
       "doc": "Furnishing sets cost you 30% less."
     },
     "stewardship_2b": {
-      "name": "Patient Creditors",
-      "doc": "A house of yours with upkeep owed is repossessed a week later than it would be."
+      "name": "Rent in Advance",
+      "doc": "You can ask a lodger for four weeks at once, for a quarter off: money now, and none until they are lived out. Turn them out before then and you pay back the rest. A house with upkeep owed is also repossessed a week later."
     },
     "stewardship_3a": {
       "name": "A Room Made Over",
@@ -87,5 +87,11 @@
       "name": "Nothing Wasted",
       "doc": "Your houses' weekly upkeep costs 40% less."
     }
+  },
+  "lines": {
+    "act.stewardship.ahead": "Ask for four weeks ahead ({n} coppers)",
+    "act.stewardship.ahead.hint": "A quarter off for it, and no rent until the {weeks} weeks are lived out.",
+    "act.stewardship.ahead.done": "{lodger} counts out {n} coppers for the four weeks to come.",
+    "act.stewardship.ahead.owed": "{lodger} has paid ahead. You would owe {n} coppers, and you have not got them."
   }
 }

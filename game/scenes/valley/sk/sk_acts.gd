@@ -13,6 +13,9 @@ extends Node
 ##   the shove key, in the saddle            riding.act_ride_down     she shoulders the man before her to the ground
 ##   the guard key, a polearm, standing still  polearm.act_set_point  who walks onto the point is struck and stopped
 ##   an arrow at full draw, crouched         ranged.act_pin           it goes through his foot: he stands where he is
+##   the steal key, crouched, in the street  roguery.act_purse    a purse from behind (ValleyDeeds.pick_purse)
+##   the interact key by a fallen band member  medicine.act_dress  a dressing from the pack stands him up
+##   the cast key with the Will gone         elements.act_blood   his own blood pays (ValleySpellCaster.sk_blood)
 ##   a heavy blow with an axe or a mace      heavy.act_split          a raised shield is split for good (read by
 ##                                           ValleyCombatEncounters.apply_player_melee_hit through SkWeaponFx)
 ##
@@ -43,6 +46,8 @@ const RIDE_AGAIN_S := 2.5
 const RIDE_REEL_S := 1.8
 const RIDE_BACK_M := 1.6
 const RIDE_HARM := 14.0
+const DRESS_REACH_M := 2.0
+const BLOOD_LEAVES := 15.0
 const POLEARMS: Array[String] = ["ash_spear", "halberd", "lucerne_warhammer"]
 
 var host: Node = null
@@ -53,6 +58,8 @@ var _point_t := 0.0
 var _dist: Dictionary = {}           # foe id -> metres last tick, while the point is set
 var _ride_at := -1000.0
 var _clock := 0.0
+var _prompt_own := false
+var _prompt_last := ""
 
 
 static func of(p_host: Node) -> SkActs:
@@ -77,6 +84,19 @@ func knows(key: String) -> bool:
 
 static func knows_it(p_host: Object, slot: int, key: String) -> bool:
 	var b := SkWeaponFx.book(p_host)
+	return b != null and b.fx(slot, key) >= 1.0
+
+
+## An act's words out of the theme's skill files (`lines`), with `args` filled in; "" when there are none.
+static func words(session: Object, id: String, args: Dictionary = {}) -> String:
+	var b := LoreSk.book(session)
+	var t := b.line(id) if b != null else id
+	return VoiceWords.fill(t, args) if t != id else ""
+
+
+## Whether `slot` of a session has chosen the act `key` (cards and rules that have a session and no scene).
+static func has_act(session: Object, slot: int, key: String) -> bool:
+	var b := LoreSk.book(session)
 	return b != null and b.fx(slot, key) >= 1.0
 
 
@@ -121,7 +141,95 @@ func _physics_process(dt: float) -> void:
 	var enc := host.get(&"combat_encounters") as ValleyCombatEncounters
 	if enc != null and not enc.combat_hit.is_connected(_on_hit):
 		enc.combat_hit.connect(_on_hit)
+	var sp: Variant = host.get(&"_spells")
+	if sp != null and is_instance_valid(sp) and not (sp.blood_fn as Callable).is_valid():
+		sp.blood_fn = _pay_blood
 	_hold_point(a, dt)
+
+
+func _process(_dt: float) -> void:
+	if host == null or not host.has_method(&"interact_target"):
+		return
+	var m := _to_dress()
+	var txt := "[@interact] %s" % words(host.get(&"session"), "act.medicine.dress.prompt", {"name": String(m.get("name", ""))}) if not m.is_empty() else ""
+	_prompt_own = ValleyKeyGate.put_words(host, txt, _prompt_last, _prompt_own)
+	_prompt_last = txt
+
+
+# ------------------------------------------------------------------ keys the acts answer (a child hears them first)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if host == null or not is_inside_tree() or bool(host.get(&"_in_dungeon")):
+		return
+	if (host.has_method(&"is_automated_mode") and bool(host.call(&"is_automated_mode"))) \
+			or (host.has_method(&"_is_any_modal_open") and bool(host.call(&"_is_any_modal_open"))):
+		return
+	if event.is_action_pressed(&"steal", false, true) and knows("roguery.act_purse"):
+		pick_purse()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"interact", false, true) and not _to_dress().is_empty():
+		dress_member()
+		get_viewport().set_input_as_handled()
+
+
+## A purse from behind (ValleyDeeds.pick_purse: whose, what it holds, who saw, and what the law makes of it).
+func pick_purse() -> Dictionary:
+	var a := _actor()
+	var s: Variant = host.get(&"session")
+	var dp: ValleyDeedsPresenter = host.call(&"_deeds_presenter") if host.has_method(&"_deeds_presenter") else null
+	if a == null or s == null or dp == null or a.is_riding() or a.is_down():
+		return {"ok": false}
+	if not a.crouched:
+		_report(&"roguery.purse", false, "", "stand")
+		return {"ok": false, "error": "stand"}
+	var r: Dictionary = (s as ValleySession).deeds.pick_purse(_slot(), a.global_position, Vector3(sin(a.face_yaw), 0.0, cos(a.face_yaw)), dp.observers(), dp._los)
+	last = {"act": "roguery.purse", "ok": bool(r.get("ok", false)), "why": String(r.get("error", "")), "target_id": str(int(r.get("victim", 0)))}
+	if bool(r["ok"]):
+		done["roguery.purse"] = int(done.get("roguery.purse", 0)) + 1
+		acted.emit(&"roguery.purse", last)
+		dp._done(r)
+	else:
+		_say("act.roguery.purse." + String(r["error"]))
+	return r
+
+
+## The fallen member of the slot's band within arm's reach whom he may bind up now ({} without the act or a dressing).
+func _to_dress() -> Dictionary:
+	if not knows("medicine.act_dress"):
+		return {}
+	var wb := host.get_node_or_null(^"ValleyWarBand") as ValleyWarBand
+	var a := _actor()
+	return wb.downed_near(_slot(), a.global_position, DRESS_REACH_M) if wb != null and a != null and not a.is_riding() and not a.is_down() else {}
+
+
+## Binds him up: a dressing from the pack, and he is on his feet now.
+func dress_member() -> bool:
+	var m := _to_dress()
+	if m.is_empty():
+		return false
+	var g := PlayerGear.of(host.get(&"session"), _slot())
+	var cloth: ItemModel = null
+	for it: ItemModel in (g.ledger.list_items(_slot()) if g != null and g.active() else []):
+		if GearCatalog.use_of(it) == "bind" and not g.ledger.is_away(_slot(), it.item_id):
+			cloth = it
+			break
+	if cloth == null:
+		return _report(&"medicine.dress", false, String(m["id"]), "none")
+	if not bool(g.use_item(cloth.item_id).get("ok", false)):
+		return false
+	(host.get_node(^"ValleyWarBand") as ValleyWarBand).stand_member(_slot(), String(m["id"]))
+	return _report(&"medicine.dress", true, String(m["id"]))
+
+
+## Blood for a spell the Will will not pay (ValleySpellCaster.sk_blood): never below BLOOD_LEAVES of his health.
+func _pay_blood(slot: int, hp: float, pay: bool) -> bool:
+	var a := _actor()
+	if a == null or slot != _slot() or a.is_down() or a.vitals.hp - hp < BLOOD_LEAVES:
+		return false
+	if pay:
+		a.vitals.hp -= hp
+		_report(&"elements.blood", true, "")
+	return true
 
 
 ## A heavy blow that split a shield (ValleyCombatEncounters did it): told as the other acts are.

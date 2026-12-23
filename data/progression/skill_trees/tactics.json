@@ -85,6 +85,18 @@
       ],
       "consumer": "game/scenes/valley/valley_siege.gd",
       "doc": "the besiegers' pay for a won assault on the walls"
+    },
+    "tactics.act_line": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "act": "warband_hold",
+      "consumer": "game/combat/warband/valley_battle.gd",
+      "token": "tactics.act_line",
+      "doc": "in a battle the band's hold and charge keys order the whole line of his side (ValleyBattle.line_order)"
     }
   },
   "perks": [
@@ -131,12 +143,17 @@
       "id": "tactics_2b",
       "tier": 2,
       "side": "b",
-      "kind": "number",
+      "kind": "act",
       "effects": [
         {
           "key": "tactics.ambush_s",
           "value": 3,
           "scope": "band"
+        },
+        {
+          "key": "tactics.act_line",
+          "value": 1.0,
+          "scope": "self"
         }
       ]
     },

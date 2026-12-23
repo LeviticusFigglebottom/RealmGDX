@@ -71,6 +71,18 @@
       ],
       "consumer": "game/crafting/station_craft.gd",
       "doc": "how much a craft buyer's glut lowers his price to you (StationCraft.glut_seen)"
+    },
+    "trade.act_peddle": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "act": "card:road",
+      "consumer": "game/world/wild/wild_encounters.gd",
+      "token": "trade.act_peddle",
+      "doc": "a choice on the road's card, before carters, pilgrims, hunters and such: sell them three measures out of the pack (WildEncounters.sk_choices)"
     }
   },
   "perks": [
@@ -117,11 +129,16 @@
       "id": "trade_2b",
       "tier": 2,
       "side": "b",
-      "kind": "number",
+      "kind": "act",
       "effects": [
         {
           "key": "trade.glut_mult",
           "value": 0.75,
+          "scope": "self"
+        },
+        {
+          "key": "trade.act_peddle",
+          "value": 1.0,
           "scope": "self"
         }
       ]

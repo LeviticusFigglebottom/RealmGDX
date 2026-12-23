@@ -20,8 +20,8 @@
       "doc": "A Charm that works wins a quarter more of the listener's good opinion."
     },
     "charm_2b": {
-      "name": "Thick Skin",
-      "doc": "A resident puts up with one more failed Charm, Bribe or Threaten before they end the talk."
+      "name": "Word of Honour",
+      "doc": "Stopped by the watch over coin or goods, you can give your word to come and pay: they leave you be until the same hour tomorrow. Break it and the fine is a quarter more, and your word is worth nothing until it is settled. A resident also bears one more failed try."
     },
     "charm_3a": {
       "name": "Sweet Nothings",
@@ -87,5 +87,10 @@
       "name": "Dread Name",
       "doc": "Threaten works +12 in a hundred more often."
     }
+  },
+  "lines": {
+    "act.charm.word": "\"You have my word. Tomorrow, by this hour.\"",
+    "act.charm.word.hint": "They leave you be for a day. Do not come, and the fine is a quarter more.",
+    "act.charm.word.done": "The guard looks at you a while, and steps aside. \"Tomorrow, then.\""
   }
 }

@@ -16,8 +16,8 @@
       "doc": "The two-day stages (the frame, the walls and roof) take the builders one day."
     },
     "engineering_2a": {
-      "name": "Salvager",
-      "doc": "A finished stage gives a fifth of its timber and stone back to your pack."
+      "name": "With Your Own Hands",
+      "doc": "At your plot you can raise the next stage yourself: no wage to pay, but six hours of your own day, and it takes a day more. A finished stage also gives a fifth of its timber and stone back."
     },
     "engineering_2b": {
       "name": "Joiner",
@@ -87,5 +87,10 @@
       "name": "Guild Builder",
       "doc": "Wages 15 in a hundred lower and a tenth of a stage's materials come back."
     }
+  },
+  "lines": {
+    "act.engineering.own": "Raise {next} with your own hands",
+    "act.engineering.own.hint": "No wage. Six hours' work today, and a day more than the builders would take.",
+    "act.engineering.own.done": "You strip to the shirt and set to. By the time you look up, the day is most of the way gone."
   }
 }

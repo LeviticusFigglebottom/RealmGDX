@@ -21,7 +21,7 @@
     },
     "trade_2b": {
       "name": "Many Buyers",
-      "doc": "A craft buyer's glut lowers his price to you a quarter less."
+      "doc": "Those you meet on the road will buy from your pack: up to three measures of what you carry most of, at what the stall would give. And a craft buyer's glut lowers his price to you a quarter less."
     },
     "trade_3a": {
       "name": "Good Patter",
@@ -87,5 +87,10 @@
       "name": "Golden Tongue",
       "doc": "The stall pays you a tenth more (never near what it would charge you)."
     }
+  },
+  "lines": {
+    "act.trade.peddle": "Sell them {n} of {good} from your pack ({cp} coppers)",
+    "act.trade.peddle.hint": "What the stall would give, and no walk back to it.",
+    "act.trade.peddle.done": "They look it over, and count out {cp} coppers for the {good}."
   }
 }

@@ -68,6 +68,18 @@
       ],
       "consumer": "game/scenes/valley/valley_spell_caster.gd",
       "doc": "size of your Will pool (74 x this): more casts before debt, and a deeper debt floor"
+    },
+    "mysteries.act_open_hand": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "act": "cast_bolt",
+      "consumer": "game/scenes/valley/living_valley.gd",
+      "token": "mysteries.act_open_hand",
+      "doc": "with no staff in hand a readied spell of water, earth, rot, sanctity or mind goes from the open palm: its touch, for half as much Will again"
     }
   },
   "perks": [
@@ -114,11 +126,16 @@
       "id": "mysteries_2b",
       "tier": 2,
       "side": "b",
-      "kind": "number",
+      "kind": "act",
       "effects": [
         {
           "key": "mysteries.regen_wait_mult",
           "value": 0.5,
+          "scope": "self"
+        },
+        {
+          "key": "mysteries.act_open_hand",
+          "value": 1.0,
           "scope": "self"
         }
       ]

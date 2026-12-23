@@ -75,6 +75,18 @@
       ],
       "consumer": "game/scenes/valley/n/valley_family.gd",
       "doc": "approval points a courting walk or gift adds besides the suitor's own liking (ValleyFamily.court_perk_bonus)"
+    },
+    "charm.act_word": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "act": "card:arrest",
+      "consumer": "game/scenes/valley/valley_law.gd",
+      "token": "charm.act_word",
+      "doc": "the arrest card's \"give your word\": let go until the same hour tomorrow; not come by then, the fine is a quarter more (ValleyLaw.give_word)"
     }
   },
   "perks": [
@@ -121,10 +133,15 @@
       "id": "charm_2b",
       "tier": 2,
       "side": "b",
-      "kind": "number",
+      "kind": "act",
       "effects": [
         {
           "key": "charm.patience_add",
+          "value": 1.0,
+          "scope": "self"
+        },
+        {
+          "key": "charm.act_word",
           "value": 1.0,
           "scope": "self"
         }

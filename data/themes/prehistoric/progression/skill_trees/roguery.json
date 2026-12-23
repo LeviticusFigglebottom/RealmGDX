@@ -30,6 +30,12 @@
     },
     "roguery_7b": {
       "name": "Friends at the Pen"
+    },
+    "roguery_2a": {
+      "doc": "Crouch behind someone out in the open and the steal key has their pouch, if nobody is looking. And only someone within about 11 m can put a name to you."
     }
+  },
+  "lines": {
+    "act.roguery.purse.again": "Not again today. They have a hand on their pouches."
   }
 }

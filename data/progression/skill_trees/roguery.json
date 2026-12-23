@@ -126,6 +126,18 @@
       ],
       "consumer": "game/scenes/valley/valley_siege.gd",
       "doc": "chance added to slipping past siege lines with grain"
+    },
+    "roguery.act_purse": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "act": "steal",
+      "consumer": "game/scenes/valley/sk/sk_acts.gd",
+      "token": "roguery.act_purse",
+      "doc": "crouched behind one of the town's people, the steal key lifts a purse; whoever sees it can name him (ValleyDeeds.pick_purse)"
     }
   },
   "perks": [
@@ -159,11 +171,16 @@
       "id": "roguery_2a",
       "tier": 2,
       "side": "a",
-      "kind": "number",
+      "kind": "act",
       "effects": [
         {
           "key": "roguery.name_range_mult",
           "value": 0.6,
+          "scope": "self"
+        },
+        {
+          "key": "roguery.act_purse",
+          "value": 1.0,
           "scope": "self"
         }
       ]

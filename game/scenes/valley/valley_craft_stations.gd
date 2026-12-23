@@ -191,6 +191,11 @@ func choices(station: String) -> Array:
 		out.append({"id": "sell", "text": "Sell %s your %s (%s)" % [String(StationCraft.STATION_SPECS[station]["buyer"]), best.display_name, VoiceWords.money(int(q["price"]))],
 			"hint": "Fair worth %d; the buyer pays x%.2f; %d sold here today of %d" % [int(q["fair"]), float(q["glut_factor"]), int(q["sold_today"]), int(q.get("sales_cap", StationCraft.SALES_PER_DAY))],
 			"enabled": int(q["sold_today"]) < int(q.get("sales_cap", StationCraft.SALES_PER_DAY)) and int(q["price"]) <= int(q["purse_left"])})
+	var scrap := sc.scrap_piece(sess, slot) if station == "forge" else null      # cloud SK act: smithing.act_melt
+	if scrap != null:
+		var coal := sc.shortfall(sess, slot, {"goods": {"timber": 1}, "flora": {}})
+		out.append({"id": "melt", "text": SkActs.words(sess, "act.smithing.melt", {"piece": scrap.display_name}), "hint": SkActs.words(sess, "act.smithing.melt.hint"),
+			"enabled": coal.is_empty()})
 	for md: String in StationCraft.MODES:
 		if md != mode:
 			out.append({"id": "mode:" + md, "text": {"simple": "Keep it simple", "standard": "Choose the recipe and materials", "deep": "Work it by hand"}[md],
@@ -309,10 +314,12 @@ func _on_choice(id: String) -> void:
 			res = send(&"station_sell", {"station": st})
 		"buy":
 			res = send(&"station_buy", {"station": st})
+		"melt":
+			res = send(&"station_sell", {"station": st, "melt": true})
 		_:
 			if id.begins_with("deep:"):
 				res = send(&"station_craft", {"station": st, "recipe": pk["recipe"], "material": pk["material"], "mode": "deep", "step": id.substr(5)})
-	last_line = outcome_line(st, id, res)
+	last_line = outcome_line(st, id, res) if not res.has("melted") else SkActs.words(sess, "act.smithing.melt.done", {"piece": String(res["melted"])})
 	if bool(res.get("ok", false)) and res.has("fair_cp"):
 		# Audit 1 round 2: a piece takes its hours; the walked clock runs them on (the land's own way of passing time).
 		var mins := int(StationCraft.WORK_MINUTES.get(st, 60))

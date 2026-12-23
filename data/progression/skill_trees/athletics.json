@@ -110,6 +110,18 @@
       "consumer": "game/scenes/valley/valley_road_travel.gd",
       "token": "athletics.road_mult",
       "doc": "pace on the walked roads on foot (ValleyRoadTravel.travel: the trip's minutes / this); band: when you lead a war band, its pace"
+    },
+    "athletics.act_climb": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "act": "jump",
+      "consumer": "game/scenes/valley/sk/hooks/sk_hooks_grit.gd",
+      "token": "athletics.act_climb",
+      "doc": "from a jump he pulls himself up a wall twice as high as anyone else can, for wind (RigActor._step_up, WALL_STEP)"
     }
   },
   "perks": [
@@ -156,11 +168,16 @@
       "id": "athletics_2b",
       "tier": 2,
       "side": "b",
-      "kind": "number",
+      "kind": "act",
       "effects": [
         {
           "key": "athletics.land_mult",
           "value": 0.4,
+          "scope": "self"
+        },
+        {
+          "key": "athletics.act_climb",
+          "value": 1.0,
           "scope": "self"
         }
       ]
