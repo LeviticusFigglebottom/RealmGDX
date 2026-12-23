@@ -1,0 +1,291 @@
+extends SceneTree
+## Every puzzle under ground is worked with the hands, on its own things (SitePuzzleHands, SitePuzzlePieces, SitePuzzleStage):
+## all the places of the regions of seeds 1 to 12 and those laid out by hand.
+##   PH1 the hand's logic: from any tangle a player makes of it there is a way on, and it solves (every puzzle, 24 tangles)
+##   PH2 the old bolt beside each puzzle gives to blows, with and without a force way: nobody is ever shut in
+##   PH3 how a puzzle stands is written and read back the same; the save keeps it, one line a puzzle, the same bytes twice
+##   PH4 every bell, lever, weight and stone has words from the bound key (planted: one bell without them is found)
+##   PH5 a bell rings to a blow and to an arrow as to the hand; the other player and a level left and come back to see the
+##       same; a wrong try answers and costs, and it goes on
+##   PH6 a player with keys only (DelveBot, nothing solved for him, the dwellers gone) gets from the door to the end of every
+##       place: every lock open, every puzzle solved by its own things, every room of the main way seen
+## REALM_PZ_ONLY=<part of a name> plays only those places in PH6; REALM_PZ_PURE=1 leaves PH6 out.
+## godot --headless --path game --script res://world/dungeons/tests/test_site_puzzles_by_hand.gd
+
+var _passed := 0
+var _failed := 0
+
+
+func _ok(cond: bool, label: String, detail: String = "") -> void:
+	if cond:
+		_passed += 1
+		print("  [PASS] " + label + ((" -- " + detail) if detail != "" else ""))
+	else:
+		_failed += 1
+		printerr("  [FAIL] " + label + ((" -- " + detail) if detail != "" else ""))
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	_run.call_deferred()
+
+
+func _run() -> void:
+	print("=== PUZZLES BY HAND ===")
+	var plans := _places()
+	var families := {}
+	var n := 0
+	for name: String in plans:
+		for pz: Dictionary in (SiteLive.site(plans[name]).puzzles as Dictionary).get("puzzles", []):
+			families[String(pz.family)] = int(families.get(String(pz.family), 0)) + 1
+			n += 1
+	_ok(families.size() == 13 and n > 40, "PH0 %d places, %d puzzles, %d families" % [plans.size(), n, families.size()], str(families))
+	_hands(plans)
+	_saves(plans)
+	var vs := DelveBotRun.boot("")
+	var world := DelveBotWorld.new()
+	root.add_child(world)
+	world.setup(vs)
+	_words(world, plans)
+	_bells(world, vs, plans)
+	if OS.get_environment("REALM_PZ_PURE") != "1":
+		_played(world, vs, plans)
+	world.release()
+	root.remove_child(world)
+	world.free()
+	vs.release()
+	print("SUMMARY: %d/%d PASS, %d FAIL" % [_passed, _passed + _failed, _failed])
+	quit(0 if _failed == 0 else 1)
+
+
+## name -> plan: the regions of seeds 1 to 12 as a new journey makes them, and the ones laid out by hand.
+func _places() -> Dictionary:
+	var out := {}
+	for s in range(1, 13):
+		var bel := ValleyLandscapeBuilder.new().prepare(s)
+		var d := RegionDesign.new()
+		d.setup(bel, s, RegionDesign.make_plan(s, [], 0, {}), true)
+		var ro := SiteDungeonRoster.from_region_plan(d.plan, DungeonRoster.resolve_knobs({}), {}, {})
+		var by: Dictionary = ro.plans_by_site_id
+		for id: String in by:
+			out["s%d_%s" % [s, id]] = by[id]
+	for id2: String in ["borrowed_supper", "drowned_choir", "house_that_counts", "last_shift", "tower_downward", "widows_light"]:
+		out[id2] = SitePresetProof.plan_for(id2)
+	return out
+
+
+func _each(plans: Dictionary, f: Callable) -> void:
+	for name: String in plans:
+		for pz: Dictionary in (SiteLive.site(plans[name]).puzzles as Dictionary).get("puzzles", []):
+			f.call(name, pz)
+
+
+# ------------------------------------------------------------------ the logic
+
+func _solve(pz: Dictionary, s0: Dictionary) -> Dictionary:
+	var s := s0.duplicate(true)
+	var way := SitePuzzleHands.way_from(pz, s)
+	if way.is_empty() and String(pz.model) == "push":
+		s = SitePuzzleHands.work(pz, s, "winch0").s
+		way = SitePuzzleHands.way_from(pz, s)
+	for step: Array in way:
+		var r := SitePuzzleHands.work(pz, s, String(step[0]), step[1])
+		if not bool(r.ok):
+			return {ok = false, why = "%s refused in %s" % [str(step), SitePuzzleHands.write(pz, s)]}
+		s = r.s
+		if bool(r.solved):
+			return {ok = true, steps = way.size()}
+	return {ok = false, why = "a way of %d steps ends unsolved in %s" % [way.size(), SitePuzzleHands.write(pz, s)]}
+
+
+func _hands(plans: Dictionary) -> void:
+	var bad: Array = []
+	var shut: Array = []
+	var count := [0, 0]
+	_each(plans, func(name: String, pz: Dictionary) -> void:
+		var R := SiteRng.new(77, 5)
+		var ids := SitePuzzleHands.pieces(pz).map(func(p: Dictionary) -> String: return String(p.id))
+		if String(pz.model) == "lock" and int((pz.start as Array)[0]) == 0:
+			ids.append("key0")
+		for tangle in 24:
+			var s := SitePuzzleHands.fresh(pz)
+			for k in tangle:
+				var r := SitePuzzleHands.work(pz, s, String(R.pick(ids)), [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)][R.i(0, 3)])
+				if bool(r.solved):
+					break
+				s = r.s
+			count[0] += 1
+			var got := _solve(pz, s)
+			if not bool(got.ok):
+				bad.append("%s %s %s: %s" % [name, pz.id, pz.family, got.why])
+				break
+		var b := SitePuzzleHands.fresh(pz)
+		var last := {}
+		for k2 in SitePuzzleHands.blows(pz):
+			last = SitePuzzleHands.strike(pz, b)
+			b = last.s
+		count[1] += 1
+		if not bool(last.solved) or String(last.via) == "":
+			shut.append("%s %s" % [name, pz.id]))
+	_ok(bad.is_empty(), "PH1 %d tangles, every one has a way on" % count[0], str(bad.slice(0, 6)))
+	_ok(shut.is_empty(), "PH2 %d old bolts give" % count[1], str(shut.slice(0, 6)))
+
+
+func _saves(plans: Dictionary) -> void:
+	var bad: Array = []
+	_each(plans, func(name: String, pz: Dictionary) -> void:
+		var s := SitePuzzleHands.fresh(pz)
+		for p: Dictionary in SitePuzzleHands.pieces(pz):
+			s = SitePuzzleHands.work(pz, s, String(p.id), Vector2(1, 0)).s
+			var back := SitePuzzleHands.read(pz, SitePuzzleHands.write(pz, s))
+			if str(back) != str(s):
+				bad.append("%s %s: %s / %s" % [name, pz.id, str(s), str(back)])
+				return)
+	_ok(bad.is_empty(), "PH3 how a puzzle stands is read back as written", str(bad.slice(0, 4)))
+	var save := SiteDungeonSave.new()
+	save.mark_puzzle("a", "pz1=1,0;-1;0")
+	save.mark_puzzle("a", "pz0=2;0;3")
+	save.mark_puzzle("a", "pz1=1,1;1;0")
+	var d := save.save_shared_dict()
+	var again := SiteDungeonSave.new()
+	again.load_shared_dict(JSON.parse_string(JSON.stringify(d)))
+	_ok(again.puzzle_mark("a", "pz1") == "1,1;1;0" and again.puzzle_mark("a", "pz0") == "2;0;3" and JSON.stringify(again.save_shared_dict()) == JSON.stringify(d), "PH3 the save keeps one line a puzzle", JSON.stringify(d).left(300))
+	save.mark_puzzle("a", "pz1=")
+	save.mark_puzzle("a", "pz0=")
+	_ok(not JSON.stringify(save.save_shared_dict()).contains("puzzle_marks"), "PH3 an untouched puzzle writes nothing")
+
+
+# ------------------------------------------------------------------ in the level
+
+func _mount(world: DelveBotWorld, plan: Dictionary, tag: String, lv: int) -> SitePuzzleStage:
+	var p := plan.duplicate(true)
+	p.site_id = "ph_%s" % tag
+	world.set_sites([{site_id = p.site_id, plan = p, slot = 1}])
+	world.mount(1, lv)
+	return world.site_dungeons.puzzle_stage(1)
+
+
+static func wordless(st: SitePuzzleStage) -> Array:
+	var out: Array = []
+	for w: Dictionary in st.works:
+		for p: Dictionary in w.pieces:
+			if not (String(p.kind) in ["plate", "scale", "basin"]) and st.prompt("%s/%s" % [w.id, p.id]) == "":
+				out.append("%s/%s" % [w.id, p.id])
+	return out
+
+
+func _words(world: DelveBotWorld, plans: Dictionary) -> void:
+	var bad: Array = []
+	var seen := {}
+	var n := 0
+	for name: String in plans:
+		for pz: Dictionary in (SiteLive.site(plans[name]).puzzles as Dictionary).get("puzzles", []):
+			if seen.has(pz.family):
+				continue
+			seen[pz.family] = true
+			var st := _mount(world, plans[name], "w_" + name, int(pz.level))
+			if st == null:
+				bad.append("%s: nothing stands there" % name)
+				continue
+			n += st.points().size()
+			bad.append_array(wordless(st))
+			for w: Dictionary in st.works:
+				for p: Dictionary in w.pieces:
+					if not (w.nodes as Dictionary).has(String(p.id)) and String(p.kind) != "tablet":
+						bad.append("%s %s/%s is not to be seen" % [name, w.id, p.id])
+	_ok(bad.is_empty() and seen.size() == 13, "PH4 %d things of %d families have words and a shape" % [n, seen.size()], str(bad.slice(0, 8)))
+
+
+func _bells(world: DelveBotWorld, vs: ValleySession, plans: Dictionary) -> void:
+	var plan: Dictionary = plans["house_that_counts"]
+	var pz := {}
+	for z: Dictionary in (SiteLive.site(plan).puzzles as Dictionary).puzzles:
+		if String(z.model) == "tones":
+			pz = z
+	var st := _mount(world, plan, "bells", int(pz.level))
+	var pid := String(pz.id)
+	var mel: Array = pz.params.melody
+	var first := (pz.params.pitch as Array).find(mel[0])
+	var wrong := -1
+	for i in (pz.params.pitch as Array).size():
+		if not mel.has((pz.params.pitch as Array)[i]) or int((pz.params.pitch as Array)[i]) != int(mel[1]) and int((pz.params.pitch as Array)[i]) != int(mel[0]):
+			wrong = i
+	var bell := func(i: int) -> Vector3: return st.thing_at(pid, "bell%d" % i)
+	var w: Dictionary = st._by_id[pid]
+	var out_of := func(i: int) -> Vector3:
+		for p: Dictionary in w.pieces:
+			if String(p.id) == "bell%d" % i:
+				return Vector3((p.out as Vector2i).x, 0.0, (p.out as Vector2i).y)
+		return Vector3.ZERO
+	var at: Vector3 = bell.call(first) + out_of.call(first) * 0.9
+	var struck := st.blow(at, -(out_of.call(first) as Vector3), 0)
+	_ok(struck == "%s/bell%d" % [pid, first] and int((st.state_of(pid).v as Array)[0]) == 1, "PH5 a blow rings the bell before him", "%s %s" % [struck, str(st.state_of(pid))])
+	_ok(st.blow(at, out_of.call(first), 0) == "", "PH5 a blow the other way rings nothing")
+	var r := st.use("%s/bell%d" % [pid, wrong], 0)
+	_ok(bool(r.ok) and int((st.state_of(pid).v as Array)[0]) == 0 and String(r.text) != "", "PH5 a wrong bell begins the verse again and says so", String(r.text))
+	var hit := st.struck_at((bell.call(first) as Vector3) + Vector3(0.1, 1.4, 0.0), 0)
+	_ok(hit == struck and int((st.state_of(pid).v as Array)[0]) == 1, "PH5 an arrow rings it too", hit)
+	# the other player: he works on, the first sees it; left and come back to: the same
+	st.use("%s/bell%d" % [pid, (pz.params.pitch as Array).find(mel[1])], 1)
+	var kept := str(st.state_of(pid))
+	world.site_dungeons.unmount(1)
+	world.mount(1, int(pz.level))
+	st = world.site_dungeons.puzzle_stage(1)
+	_ok(int((st.state_of(pid).v as Array)[0]) == 2 and str(st.state_of(pid)) == kept, "PH5 what the other did stands, also after the level was left", kept)
+	# and through a save
+	var save := SiteDungeonSave.of(vs)
+	var d: Dictionary = JSON.parse_string(JSON.stringify(save.save_shared_dict()))
+	st.use("%s/bell%d" % [pid, wrong], 0)
+	save.load_shared_dict(d)
+	_ok(str(st.state_of(pid)) == kept, "PH5 a save loaded in the middle has it as it was")
+	for i in mel.size() - 2:
+		r = st.use("%s/bell%d" % [pid, (pz.params.pitch as Array).find(mel[i + 2])], 0)
+	_ok(bool(r.solved) and save.is_puzzle_solved(st.site_id, pid) and not st.points().has("%s/bell0" % pid), "PH5 the verse rung through solves it")
+	# planted: a bell nobody gave words to
+	var plain := _mount(world, plan, "plant", int(pz.level))
+	var clean := wordless(plain)
+	for w2: Dictionary in plain.works:
+		for p2: Dictionary in w2.pieces:
+			if String(p2.id) == "bell0":
+				p2.kind = "gong"
+	_ok(clean.is_empty() and wordless(plain).size() == 1, "PH4 planted: one bell without a prompt is found", str(wordless(plain)))
+
+
+# ------------------------------------------------------------------ from the door to the end
+
+func _played(world: DelveBotWorld, vs: ValleySession, plans: Dictionary) -> void:
+	var cfg := DelveBotRun.config().duplicate(true)
+	var hand: Dictionary = ((cfg.skills as Dictionary).expert as Dictionary).duplicate(true)
+	hand.merge({puzzle = ["solve"], max_puzzle_len = 400, read_clues = 1.0, search = 9.0, spot_traps = 1.0, loot = 1.0, peek_dead_ends = 0.0}, true)
+	(cfg.skills as Dictionary)["hands"] = hand
+	cfg["_settings_doc"] = DelveBotRun.settings_doc()
+	var only := OS.get_environment("REALM_PZ_ONLY")
+	var save := SiteDungeonSave.of(vs)
+	for name: String in plans:
+		if only != "" and not name.contains(only):
+			continue
+		var p: Dictionary = (plans[name] as Dictionary).duplicate(true)
+		p.site_id = "php_" + name
+		(p.occupants as Dictionary)["packs"] = []
+		world.set_sites([{site_id = p.site_id, plan = p, slot = 1}])
+		var t0 := Time.get_ticks_msec()
+		var bot := DelveBot.new(world, p.site_id, "hands", cfg, {}, 7)
+		var r := bot.run()
+		var miss: Array = []
+		for z: Dictionary in (SiteLive.site(p).puzzles as Dictionary).puzzles:
+			var solved := save.is_puzzle_solved(p.site_id, String(z.id))
+			var skipped: bool = (save.site_state(p.site_id).get("puzzles_skipped", []) as Array).has(String(z.id))
+			if not solved or skipped:
+				miss.append("%s %s L%d %s" % [z.id, z.family, int(z.level), z.room])
+		for lock: Dictionary in (p.get("mission", {}) as Dictionary).get("locks", []):
+			if not save.is_lock_open(p.site_id, String(lock.id)):
+				miss.append("lock %s" % lock.id)
+		var spine: Array = (p.get("mission", {}) as Dictionary).get("spine", [])
+		var been := {}
+		for lv: Variant in bot.mem:
+			been.merge((bot.mem[lv] as Dictionary).visited)
+		for room: String in spine:
+			if not been.has(room):
+				miss.append("never in %s" % room)
+		_ok(miss.is_empty() and int(r.rooms_seen) > 0, "PH6 %s %s: %d puzzles, %d rooms, %.0f min" % [name, String(p.get("kind", "")), int(r.puzzles_solved), int(r.rooms_seen), float(r.minutes)],
+			"%s %s (%d ms)" % [str(miss.slice(0, 8)), str((r.notes as Array).filter(func(x: String) -> bool: return x.contains("puzzle") or x.contains("got at") or x.contains("words")).slice(0, 6)) if not miss.is_empty() else "", Time.get_ticks_msec() - t0])

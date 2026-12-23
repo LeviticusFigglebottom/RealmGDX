@@ -1,0 +1,647 @@
+class_name SitePuzzlePieces
+extends RefCounted
+## Where the things of a level's puzzles stand (SitePuzzleHands says which there are), and what of them is stone: worker-safe,
+## before the walk is measured (ValleySiteDungeons.prepare), so whoever walks there walks round them. What moves is
+## SitePuzzleStage's.
+##
+## `built.works` = [{id, family, model, room, level, pieces: [Piece], board (field puzzles), tablets}], Piece = {id, kind, n,
+## at (Vector3, the level's own voxels: the middle of its foot on the floor), out (Vector2i, toward whoever works it), high
+## (voxels to its working part), w, d}. Things stand along the room's walls, in order, close together; what is a field
+## (plates, mirrors, gutters, the statue's floor) lies in the room's middle, and becomes a stone table where the room is
+## small. A room with no space at all is given it: the place is cleared, never the door, the stair or a chest.
+## Every puzzle has beside its own things a tablet (what it is, what is known of it) and the part that gives to blows.
+
+const DARK_METAL := &"iron"        # theme-lint: ok (VoxelPalette group id)
+const WARM_METAL := &"brass"        # theme-lint: ok (VoxelPalette group id)
+const G := 2                               # voxels a square of the plan of a room
+const FRONT := 14                          # free before a thing, for whoever works it
+const HIGH := 34                           # free above the floor
+const FOOT := {                            # [along the wall, out from it, height of the working part]
+	"bell": [11, 7, 24], "fire": [10, 10, 15], "weight": [9, 7, 13], "scale": [44, 12, 18], "ring": [18, 7, 18],
+	"dial": [14, 7, 18], "press": [9, 8, 14], "niche": [14, 9, 14], "lock": [16, 7, 16], "lever": [8, 7, 13],
+	"handle": [14, 8, 16], "winch": [12, 9, 14], "basin": [22, 14, 12], "tablet": [12, 6, 16], "heart": [9, 9, 14], "key": [9, 5, 18],
+}
+const FIELDS := {"beam": [18, 16, 14], "push": [18, 16, 14], "pipes": [16, 14, 12], "plates": [16, 14, 12, 11]}
+const TABLE_PITCH := 6
+const TABLE_HIGH := 13
+
+
+static func lay(built: Dictionary, plan: Dictionary, level: int) -> Array:
+	var works: Array = []
+	var plans := {}
+	var todo: Array = []                    # [room, spots, puzzle, work]
+	for pz: Dictionary in (SiteLive.site(plan).puzzles as Dictionary).get("puzzles", []):
+		var pid := String(pz.id)
+		var here: bool = int(pz.level) == level and (built.rooms as Dictionary).has(String(pz.room))
+		var w := {id = pid, family = String(pz.family), model = String(pz.model), room = String(pz.room), level = int(pz.level), here = here, pieces = [], tablets = []}
+		if here:
+			_puzzle(built, plan, level, pz, w, plans)
+		for i in (pz.clues as Array).size():            # what is cut in another room, and the key that hangs there
+			var c: Dictionary = pz.clues[i]
+			var room := String(c.room)
+			var kind := "key" if String(c.key).ends_with(".key") else "tablet"
+			if room == String(pz.room) and kind != "key" or not (built.rooms as Dictionary).has(room):
+				continue
+			todo.append([room, kind, i, w])
+		if here or not todo.filter(func(t: Array) -> bool: return t[3] == w).is_empty():
+			works.append(w)
+	for t: Array in todo:
+		var sp := _space(built, plan, level, String(t[0]), plans)
+		var got := sp.along([FOOT[t[1]]], "")
+		var piece := {id = "%s%d" % ["key" if t[1] == "key" else "clue", 0 if t[1] == "key" else int(t[2])], kind = String(t[1]), n = int(t[2]), room = String(t[0])}
+		_put_piece(built, sp, piece, got[0], FOOT[t[1]])
+		(t[3].pieces as Array).append(piece)
+	built["works"] = works
+	return works
+
+
+static func _space(built: Dictionary, plan: Dictionary, level: int, room: String, plans: Dictionary) -> Space:
+	if not plans.has(room):
+		plans[room] = Space.new(built, plan, level, room)
+	return plans[room]
+
+
+static func _puzzle(built: Dictionary, plan: Dictionary, level: int, pz: Dictionary, w: Dictionary, plans: Dictionary) -> void:
+	var sp := _space(built, plan, level, String(pz.room), plans)
+	var model := String(pz.model)
+	var things := SitePuzzleHands.pieces(pz)
+	var feet: Array = []                     # [foot, piece or null]
+	feet.append([FOOT.tablet, {id = "sign", kind = "tablet", n = -1}])
+	if FIELDS.has(model):
+		_field(built, sp, pz, w, things)
+		for t: Dictionary in things:
+			if String(t.kind) == "winch":
+				feet.append([FOOT.winch, t])
+	elif model == "balance":
+		feet.append([FOOT.scale, {id = "scale", kind = "scale", n = 0}])
+		for t: Dictionary in things:
+			if String(t.kind) == "weight":
+				feet.append([FOOT.weight, t])
+	elif model == "pools":
+		for i in ((pz.params as Dictionary).caps as Array).size():
+			feet.append([FOOT.basin, {id = "basin%d" % i, kind = "basin", n = i}])
+	else:
+		for t: Dictionary in things:
+			feet.append([FOOT[String(t.kind)], t])
+	feet.append([FOOT.heart, {id = "heart", kind = "heart", n = 0}])
+	var spots := sp.along(feet.map(func(f: Array) -> Array: return f[0]), model)
+	for i in feet.size():
+		var piece: Dictionary = feet[i][1]
+		_put_piece(built, sp, piece, spots[i], feet[i][0])
+		(w.pieces as Array).append(piece)
+	# things that are worked at a part of something bigger: the pans of the scale, the wheels of the basins
+	for t: Dictionary in things:
+		var on := {}
+		var off := 0
+		match String(t.kind):
+			"pan":
+				on = _of(w, "scale")
+				off = -15 if int(t.n) == 0 else 15
+			"tap", "plug":
+				on = _of(w, "basin%d" % int(t.n))
+				off = 0 if String(t.kind) == "tap" or int(t.n) != 0 else 4
+			"gate":
+				on = _of(w, "basin%d" % (int(t.n) >> 3))
+				off = 8 if (int(t.n) & 7) > (int(t.n) >> 3) else -8
+		if on.is_empty():
+			continue
+		var out: Vector2i = on.out
+		var right := Vector2i(out.y, -out.x)              # his right hand, when he stands before it
+		t.merge({at = (on.at as Vector3) + Vector3(right.x, 0.0, right.y) * float(off), out = out, high = int(on.high), w = 8, d = int(on.d)})
+		(w.pieces as Array).append(t)
+
+
+static func _of(w: Dictionary, id: String) -> Dictionary:
+	for p: Dictionary in w.pieces:
+		if String(p.id) == id:
+			return p
+	return {}
+
+
+## Things that lie as a field: on the floor where the room has it, else on a table.
+static func _field(built: Dictionary, sp: Space, pz: Dictionary, w: Dictionary, things: Array) -> void:
+	var P: Dictionary = pz.params
+	var model := String(pz.model)
+	var cols := int(P.w)
+	var rows := int(P.h)
+	var edge := 1 if model == "beam" else 0              # the light's lamp and the crystal stand round it
+	var flat := model == "plates" or model == "pipes"
+	var c := Vector2i(-1, -1)
+	var pitch := 0
+	for p: int in FIELDS[model]:
+		var half := Vector2i(floori((cols + 2 * edge) * p * 0.5), floori((rows + 2 * edge) * p * 0.5))
+		c = sp.middle(half, 4 if flat else 12, not flat)
+		if c.x >= 0:
+			pitch = p
+			break
+	var table := c.x < 0 and not flat
+	if c.x < 0:
+		pitch = TABLE_PITCH if table else int((FIELDS[model] as Array).back())
+		var need := Vector2i(floori((cols + 2 * edge) * pitch * 0.5) + (3 if table else 0), floori((rows + 2 * edge) * pitch * 0.5) + (3 if table else 0))
+		c = sp.middle(need, FRONT if table else 3, true)
+		if c.x < 0:
+			c = sp.make_room(need, FRONT if table else 3)
+	var fy := sp.fy
+	var vol: VoxelVolume = built.volume
+	var pal: VoxelPalette = built.pal
+	var x0 := c.x - floori(cols * pitch * 0.5)
+	var z0 := c.y - floori(rows * pitch * 0.5)
+	var high := 0
+	if table:
+		high = TABLE_HIGH
+		var half2 := Vector2i(floori((cols + 2 * edge) * pitch * 0.5) + 2, floori((rows + 2 * edge) * pitch * 0.5) + 2)
+		for x in range(c.x - half2.x, c.x + half2.x):
+			for z in range(c.y - half2.y, c.y + half2.y):
+				var rim := x < c.x - half2.x + 2 or x >= c.x + half2.x - 2 or z < c.y - half2.y + 2 or z >= c.y + half2.y - 2
+				for y in range(0, TABLE_HIGH):
+					if y >= TABLE_HIGH - 3 or not rim and y < TABLE_HIGH - 3:
+						vol.set_voxel(x, fy + y, z, pal.ppick(&"dflag" if rim else &"dcobble", x, fy + y, z, 5.0))
+	var hx := Vector2i(floori(cols * pitch * 0.5) + edge * pitch, floori(rows * pitch * 0.5) + edge * pitch)
+	sp.take(c - hx - Vector2i.ONE * (3 if table else 0), c + hx + Vector2i.ONE * (3 if table else 0), 6)
+	w["board"] = {x0 = x0, z0 = z0, y = fy + high, pitch = pitch, table = table, w = cols, h = rows}
+	for t: Dictionary in things:
+		var cell := Vector2i(-1, -1)
+		match String(t.kind):
+			"mirror": cell = Vector2i(int(P.mirrors[t.n][0]), int(P.mirrors[t.n][1]))
+			"plate": cell = Vector2i(int(P.cells[t.n][0]), int(P.cells[t.n][1]))
+			"gutter": cell = SitePuzzleHands.cell_of(int(P.rot_cells[t.n]), cols)
+			"statue": cell = SitePuzzleHands.cell_of(int((pz.start as Array)[1]), cols)
+		if cell.x < 0:
+			continue
+		t.merge({at = cell_at(w.board, cell), out = Vector2i.ZERO, high = 4 if flat else (6 if table else 14), w = pitch, d = pitch, cell = cell})
+		(w.pieces as Array).append(t)
+	# what of the field stands still
+	var post: Array = pal.groups[&"dcobble"]
+	var solid: Array = []
+	if model == "beam":
+		for b: Array in P.get("pillars", []):
+			solid.append([Vector2i(int(b[0]), int(b[1])), 3 if not table else 1, 20 if not table else 7])
+	elif model == "push":
+		for b2: int in P.walls:
+			solid.append([SitePuzzleHands.cell_of(b2, cols), floori(pitch * 0.5) - 1, 12 if not table else 5])
+	for q: Array in solid:
+		var at := cell_at(w.board, q[0])
+		var r := int(q[1])
+		for x in range(int(at.x) - r, int(at.x) + r):
+			for z in range(int(at.z) - r, int(at.z) + r):
+				for y in range(int(at.y), int(at.y) + int(q[2])):
+					vol.set_voxel(x, y, z, int(post[posmod(x * 7 + y * 3 + z * 5, post.size())]))
+	if not table and model == "beam":                     # the mirrors' posts, a hand thick
+		for t2: Dictionary in things:
+			for y in range(0, 9):
+				for q2 in 4:
+					vol.set_voxel(int((t2.at as Vector3).x) - 1 + (q2 & 1), fy + y, int((t2.at as Vector3).z) - 1 + (q2 >> 1), int(pal.groups[DARK_METAL][0]))
+
+
+## The middle of a square of the field, on it (the level's own voxels).
+static func cell_at(board: Dictionary, cell: Vector2i) -> Vector3:
+	var p := float(board.pitch)
+	return Vector3(float(board.x0) + (cell.x + 0.5) * p, float(board.y), float(board.z0) + (cell.y + 0.5) * p)
+
+
+## Which square of the field a point (the level's own voxels) is over; (-1, -1) none. `rim`: that much of a square's edge is
+## nobody's, so that a foot between two plates treads on neither.
+static func cell_under(board: Dictionary, at: Vector3, rim := 0.12) -> Vector2i:
+	var p := float(board.pitch)
+	var x := (at.x - float(board.x0)) / p
+	var z := (at.z - float(board.z0)) / p
+	var c := Vector2i(floori(x), floori(z))
+	if c.x < 0 or c.y < 0 or c.x >= int(board.w) or c.y >= int(board.h):
+		return Vector2i(-1, -1)
+	var fx := x - c.x
+	var fz := z - c.y
+	return c if fx >= rim and fx <= 1.0 - rim and fz >= rim and fz <= 1.0 - rim else Vector2i(-1, -1)
+
+
+# ------------------------------------------------------------------ what of a thing is stone, wood or iron and stands still
+
+static func _put_piece(built: Dictionary, sp: Space, piece: Dictionary, spot: Dictionary, foot: Array) -> void:
+	var out: Vector2i = spot.out
+	piece.merge({at = Vector3(float(spot.x), float(sp.fy), float(spot.z)), out = out, high = int(foot[2]), w = int(foot[0]), d = int(foot[1])}, true)
+	var b := Bench.new(built, piece)
+	match String(piece.kind):
+		"bell":
+			b.box(-5, 0, -1, -4, 29, 1, &"dtimber")
+			b.box(4, 0, -1, 5, 29, 1, &"dtimber")
+			b.box(-5, 28, -1, 5, 30, 1, &"dtimber")
+			b.box(-5, 0, -3, -4, 1, 3, &"dtimber")
+			b.box(4, 0, -3, 5, 1, 3, &"dtimber")
+		"fire":
+			for l: Vector2i in [Vector2i(-3, -3), Vector2i(3, -3), Vector2i(-3, 3), Vector2i(3, 3)]:
+				b.box(l.x, 0, l.y, l.x, 9, l.y, DARK_METAL)
+			b.box(-4, 9, -4, 4, 9, 4, DARK_METAL)
+			for y in range(10, 13):
+				b.box(-4, y, -4, 4, y, -4, DARK_METAL)
+				b.box(-4, y, 4, 4, y, 4, DARK_METAL)
+				b.box(-4, y, -4, -4, y, 4, DARK_METAL)
+				b.box(4, y, -4, 4, y, 4, DARK_METAL)
+			b.box(-3, 10, -3, 3, 11, 3, &"dtimber")
+		"weight":
+			b.box(-4, 0, -3, 4, 7, 3, &"dcobble")
+			b.box(-4, 8, -3, 4, 8, 3, &"dflag")
+		"scale":
+			b.box(-4, 0, -4, 4, 2, 4, &"dflag")
+			b.box(-1, 3, -1, 1, 27, 1, &"dtimber")
+			b.box(-2, 26, -2, 2, 28, 2, DARK_METAL)
+		"ring", "dial":
+			b.box(-8 if String(piece.kind) == "ring" else -6, 0, -3, 8 if String(piece.kind) == "ring" else 6, 7, 1, &"dcobble")
+			b.box(-1, 8, -3, 1, 19, -2, &"dflag")
+			b.box(0, 28, -3, 0, 30, -2, WARM_METAL)
+			b.box(-2, 26, -3, 2, 27, -3, &"dflag")
+		"press":
+			b.box(-4, 0, -3, 4, 11, 3, &"dcobble")
+			b.box(-4, 12, -3, 4, 12, 3, &"dflag")
+		"niche":
+			b.box(-7, 0, -4, 6, 6, 4, &"dcobble")
+			b.box(-7, 7, -4, -6, 18, 4, &"dflag")
+			b.box(5, 7, -4, 6, 18, 4, &"dflag")
+			b.box(-5, 7, -4, 4, 18, -4, &"dcobble")
+			b.box(-7, 19, -4, 6, 21, 4, &"dflag")
+		"lock":
+			b.box(-8, 0, -3, 7, 22, 0, &"dtimber")
+			b.box(-8, 3, 1, 7, 4, 1, DARK_METAL)
+			b.box(-8, 19, 1, 7, 20, 1, DARK_METAL)
+			b.box(-3, 9, 1, 2, 15, 1, DARK_METAL)
+			b.box(0, 11, 2, 0, 12, 2, &"dark")
+		"lever":
+			b.box(-3, 0, -3, 3, 5, 3, &"dcobble")
+			b.box(-3, 6, -3, -2, 9, 3, DARK_METAL)
+			b.box(2, 6, -3, 3, 9, 3, DARK_METAL)
+		"handle":
+			b.box(-6, 0, -3, 6, 9, 3, &"dcobble")
+			b.box(-6, 10, -3, 6, 24, -2, &"dflag")
+			b.box(-1, 25, -3, 0, 26, -2, WARM_METAL)
+		"winch":
+			b.box(-6, 0, -2, -5, 14, 2, &"dtimber")
+			b.box(5, 0, -2, 6, 14, 2, &"dtimber")
+			b.box(-6, 0, -4, 6, 0, 4, &"dtimber")
+		"basin":
+			b.box(-11, 0, -7, 10, 1, 6, &"dcobble")
+			b.box(-11, 2, -7, 10, 11, -6, &"dflag")
+			b.box(-11, 2, 5, 10, 11, 6, &"dflag")
+			b.box(-11, 2, -5, -10, 11, 4, &"dflag")
+			b.box(9, 2, -5, 10, 11, 4, &"dflag")
+		"tablet":
+			b.box(-5, 0, -2, 5, 8, 1, &"dcobble")
+			b.box(-6, 9, -2, 5, 22, -1, &"dflag")
+			for r in 4:                                          # lines of cutting
+				b.box(-4, 19 - r * 3, 0, 3 - (r * 2) % 5, 19 - r * 3, 0, &"dark")
+		"heart":
+			b.box(-4, 0, -4, 4, 2, 4, &"dflag")
+		"key":
+			b.box(-3, 10, -2, 3, 20, -2, &"dtimber")
+	sp.take_spot(spot, foot)
+
+
+## A thing's own axes: u along the wall (toward the right hand of whoever stands before it), y up from the floor, v out toward him.
+class Bench extends RefCounted:
+	var vol: VoxelVolume
+	var pal: VoxelPalette
+	var at: Vector3i
+	var out: Vector2i
+	var right: Vector2i
+
+	func _init(built: Dictionary, piece: Dictionary) -> void:
+		vol = built.volume
+		pal = built.pal
+		at = Vector3i((piece.at as Vector3).floor())
+		out = piece.out
+		right = Vector2i(out.y, -out.x)
+
+	func box(u0: int, y0: int, v0: int, u1: int, y1: int, v1: int, group: StringName) -> void:
+		for u in range(u0, u1 + 1):
+			for v in range(v0, v1 + 1):
+				var x := at.x + right.x * u + out.x * v
+				var z := at.z + right.y * u + out.y * v
+				for y in range(at.y + y0, at.y + y1 + 1):
+					vol.set_voxel(x, y, z, pal.ppick(group, x, y, z, 5.0))
+
+
+# ------------------------------------------------------------------ the plan of a room
+
+class Space extends RefCounted:
+	var built: Dictionary
+	var vol: VoxelVolume
+	var lo := Vector2i.ZERO                  # of the plan: the room and a little of its walls
+	var gw := 0
+	var gh := 0
+	var fy := 0
+	var room_lo := Vector3i.ZERO
+	var room_hi := Vector3i.ZERO
+	var free := PackedByteArray()            # 1: floor under it, air above, nobody's
+	var wall := PackedByteArray()            # 1: stone at the height of a man's hip and breast
+	var keep: Array[Rect2i] = []             # doors, stairs, chests: never built on
+	var sum := PackedInt32Array()
+
+	func _init(p_built: Dictionary, plan: Dictionary, level: int, room: String) -> void:
+		built = p_built
+		vol = built.volume
+		var o: Vector3i = built.get("origin", Vector3i.ZERO)
+		var r: Dictionary = built.rooms[room]
+		room_lo = (r.lo as Vector3i) - o
+		room_hi = (r.hi as Vector3i) - o
+		fy = int(r.floor_y) - o.y
+		lo = Vector2i(room_lo.x - 8, room_lo.z - 8)
+		gw = ceili((room_hi.x + 8 - lo.x) / float(G))
+		gh = ceili((room_hi.z + 8 - lo.y) / float(G))
+		_keeps(plan, level, o)
+		_read()
+
+	func _keeps(plan: Dictionary, level: int, o: Vector3i) -> void:
+		for d: Dictionary in built.get("doors", []):
+			var b := (d.base as Vector3i) - o
+			var n: Vector3i = d.get("n", Vector3i.ZERO)
+			var half := maxi(8, floori(int(d.get("w", 16)) * 0.5) + 2)
+			if b.x < lo.x - 20 or b.z < lo.y - 20 or b.x > lo.x + gw * G + 20 or b.z > lo.y + gh * G + 20:
+				continue
+			# the doorway and the first steps on either side of it
+			var side := Vector2i(half, 18) if n.x == 0 else Vector2i(18, half)
+			keep.append(Rect2i(Vector2i(b.x, b.z) - side, side * 2))
+		var pts: Array = []
+		for k: String in ["mission_points", "link_points"]:
+			var tab: Dictionary = built.get(k, {})
+			for id: String in tab:
+				if id.begins_with("set_piece:"):
+					continue
+				var p: Vector3i = (tab[id] as Dictionary).pos if tab[id] is Dictionary else tab[id]
+				pts.append(p - o)
+		var sps := SiteLive.points(plan, level)
+		for id2: String in sps:
+			if not id2.begins_with("puzzle:"):
+				pts.append((sps[id2] as Dictionary).pos)
+		pts.append((built.entrance_pos as Vector3i) - o)
+		for p2: Vector3i in pts:
+			if absi(p2.y - fy) < 40:
+				keep.append(Rect2i(p2.x - 9, p2.z - 9, 18, 18))
+		for s: Dictionary in built.get("stair_links", []):
+			if s.has("lo") and s.has("hi"):
+				var a := (s.lo as Vector3i) - o
+				var e := (s.hi as Vector3i) - o
+				if a.y < fy + HIGH and e.y > fy - 20:
+					keep.append(Rect2i(a.x - 4, a.z - 4, e.x - a.x + 8, e.z - a.z + 8))
+		for b2: Dictionary in built.get("blockers", []):
+			var a2 := (b2.lo as Vector3i) - o
+			var e2 := (b2.hi as Vector3i) - o
+			keep.append(Rect2i(a2.x - 12, a2.z - 12, e2.x - a2.x + 24, e2.z - a2.z + 24))
+		for w: Dictionary in built.get("water_pools", []):
+			var a3 := (w.lo as Vector3i) - o
+			var e3 := (w.hi as Vector3i) - o
+			if absi(int(w.surface_y) - int(o.y) - fy) < 24:
+				keep.append(Rect2i(a3.x - 2, a3.z - 2, e3.x - a3.x + 4, e3.z - a3.z + 4))
+
+	func _read() -> void:
+		free.resize(gw * gh)
+		wall.resize(gw * gh)
+		for j in gh:
+			for i in gw:
+				var x := lo.x + i * G
+				var z := lo.y + j * G
+				var k := j * gw + i
+				wall[k] = int(vol.get_voxel(x, fy + 10, z) != 0 and vol.get_voxel(x, fy + 20, z) != 0)
+				free[k] = 0
+				if wall[k] == 1 or vol.get_voxel(x, fy - 1, z) == 0 or vol.get_voxel(x, fy, z) != 0:
+					continue
+				var open := true
+				for y: int in [2, 5, 8, 14, 18, 24, 29, HIGH]:
+					open = open and vol.get_voxel(x, fy + y, z) == 0
+				free[k] = int(open)
+		for q: Rect2i in keep:
+			_block(q)
+		_sums()
+
+	func _block(q: Rect2i) -> void:
+		for j in range(maxi(0, floori((q.position.y - lo.y) / float(G))), mini(gh, ceili((q.end.y - lo.y) / float(G)))):
+			for i in range(maxi(0, floori((q.position.x - lo.x) / float(G))), mini(gw, ceili((q.end.x - lo.x) / float(G)))):
+				free[j * gw + i] = 0
+
+	func _sums() -> void:
+		sum.resize((gw + 1) * (gh + 1))
+		sum.fill(0)
+		for j in gh:
+			var run := 0
+			for i in gw:
+				run += free[j * gw + i]
+				sum[(j + 1) * (gw + 1) + i + 1] = sum[j * (gw + 1) + i + 1] + run
+
+	## Is every square of this voxel box free?
+	func clear(q: Rect2i) -> bool:
+		var i0 := floori((q.position.x - lo.x) / float(G))
+		var j0 := floori((q.position.y - lo.y) / float(G))
+		var i1 := ceili((q.end.x - lo.x) / float(G))
+		var j1 := ceili((q.end.y - lo.y) / float(G))
+		if i0 < 0 or j0 < 0 or i1 > gw or j1 > gh:
+			return false
+		var W := gw + 1
+		return sum[j1 * W + i1] - sum[j0 * W + i1] - sum[j1 * W + i0] + sum[j0 * W + i0] == (i1 - i0) * (j1 - j0)
+
+	func is_wall(x: int, z: int) -> bool:
+		var i := floori((x - lo.x) / float(G))
+		var j := floori((z - lo.y) / float(G))
+		return i >= 0 and j >= 0 and i < gw and j < gh and wall[j * gw + i] == 1
+
+	func take(a: Vector2i, b: Vector2i, more := 0) -> void:
+		keep.append(Rect2i(a - Vector2i.ONE * more, b - a + Vector2i.ONE * more * 2))
+		_block(keep.back())
+		_sums()
+
+	static func body_of(spot: Dictionary, foot: Array, front := 0) -> Rect2i:
+		var out: Vector2i = spot.out
+		var hw := ceili(int(foot[0]) * 0.5)
+		var hd := ceili(int(foot[1]) * 0.5)
+		var half := Vector2i(hw, hd) if out.x == 0 else Vector2i(hd, hw)
+		var r := Rect2i(Vector2i(int(spot.x), int(spot.z)) - half, half * 2)
+		if front > 0:
+			r = r.merge(Rect2i(r.position + out * front, r.size))
+		return r
+
+	func take_spot(spot: Dictionary, foot: Array) -> void:
+		var r := body_of(spot, foot, 8)
+		take(r.position, r.end)
+
+	## Spots for things of these feet, side by side along the walls in this order, as close together as the room lets them.
+	func along(feet: Array, _why: String) -> Array:
+		for gap: int in [5, 2]:
+			var got := _walls(feet, gap)
+			if not got.is_empty():
+				return got
+		var isle := _isle(feet)
+		if not isle.is_empty():
+			return isle
+		var one: Array = []                      # wherever each finds a wall, or a free place, by itself
+		for f: Array in feet:
+			var s: Array = _walls([f], 0)
+			if s.is_empty():
+				s = _isle([f])
+			if s.is_empty():
+				var c := middle(Vector2i(ceili(int(f[0]) * 0.5) + 1, ceili(int(f[1]) * 0.5) + 1), 5, true)
+				if c.x < 0:
+					c = make_room(Vector2i(ceili(int(f[0]) * 0.5) + 1, ceili(int(f[1]) * 0.5) + 1), 5)
+				s = [{x = c.x, z = c.y, out = _open_side(c)}]
+			one.append(s[0])
+			take_spot(s[0], f)
+		return one
+
+	func _open_side(c: Vector2i) -> Vector2i:
+		var best := Vector2i(0, 1)
+		var far := -1
+		for d: Vector2i in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]:
+			var n := 0
+			while n < 40 and not is_wall(c.x + d.x * n, c.y + d.y * n):
+				n += 2
+			if n > far:
+				far = n
+				best = d
+		return best
+
+	## Every place along a wall where a thing of this foot could stand, going round the room.
+	func _round(foot: Array) -> Array:
+		var out: Array = []
+		var mid := Vector2((room_lo.x + room_hi.x) * 0.5, (room_lo.z + room_hi.z) * 0.5)
+		var hd := ceili(int(foot[1]) * 0.5)
+		var hw := ceili(int(foot[0]) * 0.5)
+		for d: Vector2i in [Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, 0)]:
+			var side := Vector2i(d.y, -d.x)
+			for j in range(0, gh):
+				for i in range(0, gw):
+					if free[j * gw + i] == 0:
+						continue
+					var x := lo.x + i * G
+					var z := lo.y + j * G
+					# the wall is close behind it, over most of its width
+					var back := 0
+					for u: int in [-hw + 2, 0, hw - 2]:
+						var hit := false
+						for b in range(hd + 1, hd + 5):
+							hit = hit or is_wall(x + side.x * u - d.x * b, z + side.y * u - d.y * b)
+						back += int(hit)
+					if back < 2:
+						continue
+					var spot := {x = x, z = z, out = d}
+					if clear(body_of(spot, foot, FRONT)):
+						spot["turn"] = fposmod(atan2(z - mid.y, x - mid.x), TAU)
+						out.append(spot)
+		out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			return float(a.turn) < float(b.turn) if float(a.turn) != float(b.turn) else (int(a.x) < int(b.x) if int(a.x) != int(b.x) else int(a.z) < int(b.z)))
+		return out
+
+	func _walls(feet: Array, gap: int) -> Array:
+		var rounds := {}
+		for f: Array in feet:
+			if not rounds.has(str(f)):
+				rounds[str(f)] = _round(f)
+				if (rounds[str(f)] as Array).is_empty():
+					return []
+		var first: Array = rounds[str(feet[0])]
+		var best: Array = []
+		var least := INF
+		var stride := maxi(1, floori(first.size() / 28.0))
+		for s0 in range(0, first.size(), stride):
+			var got: Array = [first[s0]]
+			var from := float(first[s0].turn)
+			var turned := 0.0
+			for k in range(1, feet.size()):
+				var found := {}
+				var near := INF
+				for c: Dictionary in rounds[str(feet[k])]:
+					var a := fposmod(float(c.turn) - from, TAU)
+					if a < turned - 0.02 or a >= near or a > TAU - 0.1:
+						continue
+					if _apart(c, feet[k], got, feet, gap):
+						near = a
+						found = c
+				if found.is_empty():
+					break
+				got.append(found)
+				turned = near
+			if got.size() == feet.size() and turned < least:
+				least = turned
+				best = got
+		return best
+
+	func _apart(c: Dictionary, foot: Array, got: Array, feet: Array, gap: int) -> bool:
+		var body := body_of(c, foot).grow(gap)
+		var front := body_of(c, foot, 9)
+		for i in got.size():
+			if body.intersects(body_of(got[i], feet[i])) or front.intersects(body_of(got[i], feet[i])) or body_of(got[i], feet[i], 9).intersects(body_of(c, foot)):
+				return false
+		return true
+
+	## A row, or two back to back, in the open floor.
+	func _isle(feet: Array) -> Array:
+		for lines: int in [1, 2]:
+			for d: Vector2i in [Vector2i(0, 1), Vector2i(1, 0)]:
+				var per := ceili(feet.size() / float(lines))
+				var long := 0
+				var deep := 0
+				for l in lines:
+					var sum_w := 0
+					for f: Array in feet.slice(l * per, (l + 1) * per):
+						sum_w += int(f[0]) + 3
+						deep = maxi(deep, int(f[1]))
+					long = maxi(long, sum_w)
+				var half := Vector2i(ceili(long * 0.5), ceili(deep * lines * 0.5) + 1)
+				if d.x != 0:
+					half = Vector2i(half.y, half.x)
+				var c := middle(half, FRONT, true)
+				if c.x < 0:
+					continue
+				var out: Array = []
+				for l2 in lines:
+					var o := d if l2 == 0 else -d
+					var side := Vector2i(o.y, -o.x)
+					var at := -floori(long * 0.5)
+					for f2: Array in feet.slice(l2 * per, (l2 + 1) * per):
+						var u := at + ceili(int(f2[0]) * 0.5) + 1
+						at += int(f2[0]) + 3
+						var p := c + side * u + (o * (ceili(deep * 0.5) + 1) if lines == 2 else Vector2i.ZERO)
+						out.append({x = p.x, z = p.y, out = o})
+				return out
+		return []
+
+	## The middle nearest the room's own of a free box of half size `half`, with `rim` free round it; (-1, -1) none.
+	func middle(half: Vector2i, rim: int, round_it: bool) -> Vector2i:
+		var c := Vector2i(floori((room_lo.x + room_hi.x) * 0.5), floori((room_lo.z + room_hi.z) * 0.5))
+		var best := Vector2i(-1, -1)
+		var least := INF
+		var h := half + Vector2i.ONE * (rim if round_it else 1)
+		for j in gh:
+			for i in gw:
+				var p := lo + Vector2i(i, j) * G
+				var d := (Vector2(p) - Vector2(c)).length()
+				if d < least and clear(Rect2i(p - h, h * 2)):
+					least = d
+					best = p
+		return best
+
+	## The place is made: what stands there goes, and there is a floor under it. As near the room's middle as the doors, the
+	## stairs and the chests let it.
+	func make_room(half: Vector2i, rim: int) -> Vector2i:
+		var h := half + Vector2i.ONE * rim
+		var c := Vector2i(floori((room_lo.x + room_hi.x) * 0.5), floori((room_lo.z + room_hi.z) * 0.5))
+		var best := c
+		var least := INF
+		var spread := Vector2i(maxi(0, floori((room_hi.x - room_lo.x) * 0.5) - 8), maxi(0, floori((room_hi.z - room_lo.z) * 0.5) - 8))
+		for dx in range(-spread.x, spread.x + 1, 4):
+			for dz in range(-spread.y, spread.y + 1, 4):
+				var p := c + Vector2i(dx, dz)
+				var q := Rect2i(p - half, half * 2)
+				var cost := Vector2(dx, dz).length()
+				for k: Rect2i in keep:
+					var over := q.intersection(k)
+					cost += 6.0 * over.get_area()
+				if p.x - h.x < 4 or p.y - h.y < 4 or p.x + h.x > vol.get_size().x - 4 or p.y + h.y > vol.get_size().z - 4:
+					continue
+				if cost < least:
+					least = cost
+					best = p
+		var pal: VoxelPalette = built.pal
+		for x in range(best.x - h.x, best.x + h.x):
+			for z in range(best.y - h.y, best.y + h.y):
+				for y in range(fy, fy + HIGH + 1):
+					vol.set_voxel(x, y, z, 0)
+				if vol.get_voxel(x, fy - 1, z) == 0:
+					for y2 in range(fy - 3, fy):
+						if vol.get_voxel(x, y2, z) == 0:
+							vol.set_voxel(x, y2, z, pal.ppick(&"dflag", x, y2, z, 5.0))
+		_read()
+		return best

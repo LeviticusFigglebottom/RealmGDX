@@ -119,12 +119,17 @@ static func use(plan: Dictionary, p: Dictionary, action: String, puzzle_state: D
 	var out := {ok = bool(r.ok), text = "", steps = [], puzzle = r.puzzle, solved = bool(r.solved), events = r.events, verbs = verbs}
 	if bool(r.solved) and not bool((pz.state as Dictionary).solved):
 		out.text = SitePuzzles.line(String((pz.text as Dictionary).solved), (pz.text as Dictionary).get("args", {}))
-		var steps: Array = [["skip_puzzle" if skipped else "solve_puzzle", String(pz.id)]]
-		# what the puzzle guarded is given: the key of its lock, the lever pulled, the reward opened
-		var op: Dictionary = pz.get("opens", {})
-		match String(op.get("kind", "")):
-			"key": steps.append(["take_key", String(op.lock)])
-			"lever": steps.append(["open_lock", String(op.lock)])
-			"reward": steps.append(["loot_reward", String(pz.room)])
-		out.steps = steps
+		out.steps = solved_steps(pz, skipped)
 	return out
+
+
+## What the bus is told when puzzle `pz` is solved (or got round at its price): the puzzle, and what it guarded is given: the
+## key of its lock, the lever pulled, the reward opened.
+static func solved_steps(pz: Dictionary, skipped: bool) -> Array:
+	var steps: Array = [["skip_puzzle" if skipped else "solve_puzzle", String(pz.id)]]
+	var op: Dictionary = pz.get("opens", {})
+	match String(op.get("kind", "")):
+		"key": steps.append(["take_key", String(op.lock)])
+		"lever": steps.append(["open_lock", String(op.lock)])
+		"reward": steps.append(["loot_reward", String(pz.room)])
+	return steps

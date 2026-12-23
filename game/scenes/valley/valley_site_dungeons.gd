@@ -101,6 +101,8 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 	for id: Variant in opened:
 		if clear_blocker(built, String(id)):
 			cleared[String(id)] = true
+	SitePuzzlePieces.lay(built, plan, level)   # the puzzles' bells, levers and weights, before the walk is measured round them
+	SitePuzzleShapes.warm(built, plan)
 	var walk := SiteDungeonWalk.lint(built, plan, level, {keep_reach = true})
 	var reach: Dictionary = walk.get("reach", {})
 	# cloud DB: the journey's delve setting sizes the packs (and the party that goes down together); {} as before
@@ -545,6 +547,10 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 		reach_n = int(prep.reach_n), walk_ok = bool(prep.walk_ok), occupants = prep.occupants, lights = prep.lights,
 		local_off = off, node = n, cleared = prep.cleared, rel = rel, root = root, bestiary = ctx.bestiary, water_field = prep.get("water_field", null),
 		pack_bodies = (prep.get("pack_bodies", {}) as Dictionary).duplicate(true)}
+	var works := SitePuzzleStage.make(self, slot, built, site.plan)
+	if works != null:
+		n.add_child(works)
+		slots[slot]["works"] = works
 	# cloud DB: the level's boss fight, its book, survivor, anchors and other ways out (DbBossLive; none without a boss)
 	var boss := DbBossLive.make(self, slot, prep, site, ctx.bestiary, world.get(&"session"))
 	if boss != null:
@@ -740,7 +746,7 @@ func title(slot: int) -> String:
 
 
 ## The usable mission point or link nearest `w` within reach in slot `slot`: {kind: "point"|"link", id, pos} or {}.
-func nearest_use(slot: int, w: Vector3, in_fight := false) -> Dictionary:
+func nearest_use(slot: int, w: Vector3, in_fight := false, look := Vector3.ZERO) -> Dictionary:
 	if not slots.has(slot):
 		return {}
 	var built: Dictionary = slots[slot].built
@@ -764,11 +770,19 @@ func nearest_use(slot: int, w: Vector3, in_fight := false) -> Dictionary:
 	var sids := sps.keys() if not in_fight else []
 	sids.sort()
 	for id: Variant in sids:
+		if String(id).begins_with("puzzle:"):
+			continue                                 # worked at its own things, below
 		var p := _stand_world(slot, (sps[id] as Dictionary).pos as Vector3i)
 		var d := p.distance_to(w)
 		if d <= POINT_REACH_M and d < bd:
 			bd = d
 			best = {kind = "s", id = "s|" + String(id), pos = p}
+	var works := puzzle_stage(slot)
+	if works != null and not in_fight:
+		var h := works.nearest(w, look)
+		if not h.is_empty() and float(h.d) < bd:
+			bd = float(h.d)
+			best = {kind = "h", id = "h|" + String(h.id), pos = h.pos}
 	# cloud DB: the boss's points (DbBossLive.use_points), id "b|<point id>"
 	var bl: Variant = (slots[slot] as Dictionary).get("boss", null)
 	if bl is DbBossLive and is_instance_valid(bl):
@@ -837,6 +851,8 @@ func use_prompt(slot: int, u: Dictionary) -> String:
 		if String(sp.get("kind", "")) == "puzzle" and save != null:
 			solved = save.is_puzzle_solved(String(slots[slot].site_id), String(sp.ref))
 		return SiteLive.prompt(sp, solved)
+	if String(u.kind) == "h":
+		return puzzle_stage(slot).prompt(String(u.id).substr(2)) if puzzle_stage(slot) != null else ""
 	if String(u.kind) == "b" and (slots[slot] as Dictionary).get("boss", null) is DbBossLive:
 		return (slots[slot].boss as DbBossLive).prompt(String(u.id).substr(2))   # cloud DB
 	if String(u.kind) == "link":
@@ -915,20 +931,13 @@ func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -
 		if bl is DbBossLive and is_instance_valid(bl):
 			return (bl as DbBossLive).use(point_id.substr(2), player_slot)
 		return {ok = false, why = "no_boss", opened = [], events = [], results = []}
+	if point_id.begins_with("h|"):   # a bell, a lever, a weight: the thing itself (SitePuzzleStage)
+		var works := puzzle_stage(slot)
+		if works == null:
+			return {ok = false, why = "no_such_point", opened = [], events = [], results = []}
+		return works.use(point_id.substr(2), player_slot)
 	if point_id.begins_with("s|"):
-		# the interact key alone: the first press looks; on a puzzle with a force way, each later press is one
-		# strike at it (noise) until it gives. Its other verbs need the puzzle panel (REACH.md, for the PC UI lane).
-		var sid := point_id.substr(2)
-		var st0: Dictionary = slots[slot]
-		if not st0.has("s_looked"):
-			st0["s_looked"] = {}
-		var act := ""
-		if (st0.s_looked as Dictionary).has(sid) and sid.begins_with("puzzle:"):
-			var pz := SiteLive.puzzle_of(st0.plan, sid.substr(7))
-			if (pz.get("alts", {}) as Dictionary).has("force"):
-				act = "force"
-		(st0.s_looked as Dictionary)[sid] = true
-		return use_s_point(slot, sid, player_slot, act)
+		return use_s_point(slot, point_id.substr(2), player_slot, "")
 	var st: Dictionary = slots[slot]
 	var session: Object = world.get(&"session")
 	var save := save_of(session)
@@ -952,6 +961,28 @@ func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -
 			_rouse_keeper(slot, ((st.built as Dictionary).get("mission_points", {}) as Dictionary).get(point_id, {}), String(step[1]), player_slot)
 	out.opened = sync_blockers(slot)
 	return out
+
+
+static func _puzzle_as_saved(save: SiteDungeonSave, site_id: String, pz: Dictionary) -> Dictionary:
+	var s := SitePuzzleHands.read(pz, save.puzzle_mark(site_id, String(pz.id)))
+	var out := pz.duplicate()
+	var state: Dictionary = (pz.state as Dictionary).duplicate(true)
+	state["v"] = s.v
+	state["force"] = int(s.force)
+	out["state"] = state
+	return out
+
+
+## The puzzles of the level mounted in slot `slot`, as things to be worked; null when it has none.
+func puzzle_stage(slot: int) -> SitePuzzleStage:
+	var w: Variant = (slots.get(slot, {}) as Dictionary).get("works", null)
+	return w as SitePuzzleStage if w is SitePuzzleStage and is_instance_valid(w) else null
+
+
+## Whoever takes what a puzzle guarded, standing at level cell `cell` of room `room`, wakes the hoard's keeper.
+func rouse_keeper_of(slot: int, cell: Vector3, room: String, player_slot: int) -> void:
+	var origin: Vector3i = ((slots[slot] as Dictionary).built as Dictionary).get("origin", Vector3i.ZERO)
+	_rouse_keeper(slot, {pos = Vector3i(cell.floor()) + origin}, room, player_slot)
 
 
 ## Whoever opens a hoard wakes the one who keeps it (DungeonBestiary.rouse_keeper).
@@ -978,11 +1009,17 @@ func use_s_point(slot: int, sid: String, player_slot: int, action: String) -> Di
 	if not st.has("s_puzzles"):
 		st["s_puzzles"] = {}
 	var held: Dictionary = (st.s_puzzles as Dictionary).get(sid, {})
+	if String(sp.kind) == "puzzle" and save != null:          # as the save has it: somebody may have worked it by hand since
+		held = _puzzle_as_saved(save, String(st.site_id), SiteLive.puzzle_of(st.plan, String(sp.ref)))
 	if String(sp.kind) == "puzzle" and save != null and save.is_puzzle_solved(String(st.site_id), String(sp.ref)) and action != "":
 		return {ok = true, why = "already_solved", text = "", verbs = [], solved = true, events = [], opened = [], results = []}
 	var r := SiteLive.use(st.plan, sp, action, held)
 	if String(sp.kind) == "puzzle" and not (r.puzzle as Dictionary).is_empty():
 		(st.s_puzzles as Dictionary)[sid] = r.puzzle
+		if action != "":
+			var ps: Dictionary = (r.puzzle as Dictionary).state
+			var mark := SitePuzzleHands.write(r.puzzle, {v = ps.v, hold = -1, force = int(ps.get("force", 0))})
+			session.call(&"submit_sim_command", player_slot, &"site_dungeon_progress", {site_id = String(st.site_id), action = "puzzle_mark", arg = "%s=%s" % [String(sp.ref), mark]})
 	var out := {ok = bool(r.ok), why = "", text = String(r.text), verbs = r.verbs, solved = bool(r.solved), events = r.events, opened = [], results = []}
 	for step: Array in r.steps:
 		var c: Dictionary = session.call(&"submit_sim_command", player_slot, &"site_dungeon_progress",

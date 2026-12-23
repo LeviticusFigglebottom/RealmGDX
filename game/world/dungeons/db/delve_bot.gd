@@ -85,6 +85,8 @@ var _flee_to := Vector3.INF        # where he runs from under a stone or off a f
 var _flee_until := -1.0
 var _hunted: Dictionary = {}       # dweller id -> times he went after it when nothing else was left
 var _refused: Dictionary = {}      # [level, point id] -> _progress() when it was refused
+var _refused_puzzles: Dictionary = {}   # puzzle id -> _things_done when its key was missing
+var _things_done := 0               # bells rung, levers pulled, stones read
 var _hops := 0                      # levels changed since anything new happened (a guard against shuttling)
 
 
@@ -766,7 +768,17 @@ func _points() -> Dictionary:
 
 
 func _s_points() -> Dictionary:
-	return SiteLive.points(plan, level)
+	var out_pts := SiteLive.points(plan, level).duplicate()
+	var st := sd.puzzle_stage(slot)
+	if st == null:
+		return out_pts
+	for sid: String in out_pts.keys():
+		if sid.begins_with("puzzle:"):              # he goes to its tablet
+			var row: Dictionary = (out_pts[sid] as Dictionary).duplicate()
+			row.pos = st.cell_of_thing(sid.substr(7), "sign")
+			out_pts[sid] = row
+	out_pts.merge(st.far_things())
+	return out_pts
 
 
 func _room_of_point(mp: Dictionary) -> String:
@@ -941,7 +953,9 @@ func _next_task() -> Dictionary:
 			continue
 		if String(sp.kind) == "puzzle" and save.is_puzzle_solved(site_id, String(sp.ref)):
 			continue
-		if String(sp.kind) != "puzzle" and not (m.read as Dictionary).has("roll:" + sid):
+		if String(sp.kind) == "puzzle" and int(_refused_puzzles.get(String(sp.ref), -1)) == _things_done:
+			continue                                 # he waits for its key
+		if String(sp.kind) != "puzzle" and String(sp.kind) != "thing" and not (m.read as Dictionary).has("roll:" + sid):
 			(m.read as Dictionary)["roll:" + sid] = true
 			if not R.chance(float(skill.get("read_clues", 1.0))):
 				(m.read as Dictionary)[sid] = "skimmed"
@@ -1038,7 +1052,15 @@ func _do_task(task: Dictionary) -> void:
 func _use_s(sid: String) -> void:
 	var m: Dictionary = mem[level]
 	(m.read as Dictionary)[sid] = true
-	var look := sd.use_s_point(slot, sid, pslot, "")
+	if sid.begins_with("thing:"):                  # a stone cut for a puzzle, or the key of one
+		var th := sid.substr(6).split("/")
+		if not _work_thing(th[0], th[1], Vector2.ZERO).is_empty():
+			out.clues_read = int(out.clues_read) + 1
+			var home := int(SiteLive.puzzle_of(plan, th[0]).get("level", -1))
+			if th[1] == "key0" and mem.has(home):
+				(mem[home] as Dictionary).erase("seen_all_at")      # there is something to do with it up there
+		return
+	sd.use_s_point(slot, sid, pslot, "")
 	_wait(float(pace.get("read_s", 6.0)))
 	if not sid.begins_with("puzzle:"):
 		out.clues_read = int(out.clues_read) + 1
@@ -1051,48 +1073,145 @@ func _use_s(sid: String) -> void:
 	out.puzzles = int(out.puzzles) + 1
 	var pid := sid.substr(7)
 	var pz := SiteLive.puzzle_of(plan, pid)
-	var alts: Dictionary = pz.get("alts", {})
+	var trips := int(out.deaths) + int(out.retreats)
 	for how: Variant in skill.get("puzzle", ["skip"]):
+		var got := false
 		match String(how):
 			"solve":
-				var sol := SitePuzzleSolver.solve(pz)
-				if not bool(sol.get("ok", false)) or int(sol.length) > int(skill.get("max_puzzle_len", 0)) or not _clues_known(pz):
+				if not _clues_known(pz):
 					continue
-				var done := false
-				for a: Variant in sol.path:
-					var r := sd.use_s_point(slot, sid, pslot, String(a))
-					_wait(float(pace.get("puzzle_move_s", 3.0)))
-					if bool(r.solved):
-						done = true
-						break
-				if done:
+				got = _work_by_hand(pid, pz)
+				if got:
 					out.puzzles_solved = int(out.puzzles_solved) + 1
-					_dirty = true
-					return
-			"force":
-				if not alts.has("force"):
+			"force", "skip":                    # both are blows at the old bolt: with a force way it is soon through
+				var forced := (pz.get("alts", {}) as Dictionary).has("force")
+				if String(how) == "force" and not forced:
 					continue
-				for _i in 12:
-					var r := sd.use_s_point(slot, sid, pslot, "force")
-					_wait(float(pace.get("puzzle_move_s", 3.0)))
-					if bool(r.solved):
-						out.puzzles_forced = int(out.puzzles_forced) + 1
-						_dirty = true
-						return
-					if not bool(r.ok):
+				for _i in SitePuzzleHands.blows(pz):
+					var r := _work_thing(pid, "heart", Vector2.ZERO)
+					if r.is_empty() or not bool(r.get("ok", false)):
 						break
-			"skip":
-				var r := sd.use_s_point(slot, sid, pslot, "skip")
-				_wait(float(pace.get("puzzle_move_s", 3.0)))
-				if bool(r.solved):
-					out.puzzles_skipped = int(out.puzzles_skipped) + 1
-					for ev: Variant in r.get("events", []):
-						if ev is Dictionary and String((ev as Dictionary).get("kind", "")) == "damage":
-							hero.vitals.hp = maxf(1.0, hero.vitals.hp - float((ev as Dictionary).get("damage", 0)))
-					_dirty = true
-					return
-	if look.is_empty():
-		pass
+					got = bool(r.get("solved", false))
+				if got:
+					var tally := "puzzles_forced" if forced else "puzzles_skipped"
+					out[tally] = int(out[tally]) + 1
+		if int(out.deaths) + int(out.retreats) != trips or hero.is_down():
+			(m.read as Dictionary).erase(sid)      # beaten back over it: it is still there
+			return
+		if got:
+			_dirty = true
+			return
+
+
+## Works puzzle `pid` through, thing by thing, as a player who has understood it. False when he is not done (the key hangs
+## elsewhere, somebody came, a thing could not be got at: noted).
+func _work_by_hand(pid: String, pz: Dictionary) -> bool:
+	var st := sd.puzzle_stage(slot)
+	if st == null or not st.has_puzzle(pid):
+		(out.notes as Array).append("puzzle not there: L%d %s" % [level, pid])
+		return false
+	var s := st.state_of(pid)
+	if bool(s.solved):
+		return true
+	var way := SitePuzzleHands.way_from(pz, s)
+	if way.size() > int(skill.get("max_puzzle_len", 0)) * 3:
+		return false
+	if way.is_empty() and String(pz.model) == "push":
+		_work_thing(pid, "winch0", Vector2.ZERO)
+		way = SitePuzzleHands.way_from(pz, st.state_of(pid))
+	for step: Array in way:
+		var id := String(step[0])
+		if id == "key0" and int((st.state_of(pid).v as Array)[0]) == 0 and not st.has_thing(pid, "key0"):
+			(mem[level].read as Dictionary).erase("puzzle:" + pid)
+			_refused_puzzles[pid] = _things_done
+			return false                           # the key hangs in another room: he comes back with it
+		var r := _tread_on(pid, id) if id.begins_with("plate") else _work_thing(pid, id, step[1])
+		if r.is_empty() or not bool(r.get("ok", false)):
+			(out.notes as Array).append("puzzle stopped: L%d %s %s at %s (%s)" % [level, pid, String(pz.family), id, String(r.get("why", "no way to it"))])
+			return false
+		if bool(r.get("solved", false)):
+			return true
+	(out.notes as Array).append("puzzle not solved by its own way: L%d %s %s" % [level, pid, String(pz.family)])
+	return false
+
+
+## Walks to where the key works thing `id` of puzzle `pid` and nothing else, looks at it and presses. {} when there is no such
+## place. `side`: the side to stand on (what is pushed).
+func _work_thing(pid: String, id: String, side: Vector2) -> Dictionary:
+	var st := sd.puzzle_stage(slot)
+	if st == null:
+		return {}
+	var full := "%s/%s" % [pid, id]
+	var pts := st.points()
+	if not pts.has(full):
+		return {}
+	var at: Vector3 = pts[full]
+	_refresh()
+	var fl := _flood_from(_key_of(hero.global_position))
+	var near: Array = []                         # [metres from the thing, key]
+	for k: Vector3i in (fl.dist as Dictionary).keys():
+		var w := _world_of(_nodes[k])
+		var off := w - at
+		if absf(off.y) > 1.2:
+			continue
+		off.y = 0.0
+		if off.length() > SitePuzzleStage.REACH_M - 0.15 or side != Vector2.ZERO and Vector2(off.x, off.z).normalized().dot(side) < 0.85:
+			continue
+		near.append([absf(off.length() - 0.75) + 0.01 * float((fl.dist as Dictionary)[k]), k])
+	near.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]) or float(a[0]) == float(b[0]) and str(a[1]) < str(b[1]))
+	for row: Array in near:
+		var w := _world_of(_nodes[row[1]])
+		var look := at - w
+		look.y = 0.0
+		var u := sd.nearest_use(slot, w, false, look)
+		if String(u.get("id", "")) != "h|" + full:
+			continue
+		var trips := int(out.deaths) + int(out.retreats)
+		_walk_path(_path_to(fl, row[1]))
+		if hero.is_down() or int(out.deaths) + int(out.retreats) != trips:
+			return {}
+		hero.face_yaw = atan2(look.x, look.z)
+		hero.rotation.y = hero.face_yaw
+		if sd.use_prompt(slot, u) == "":
+			(out.notes as Array).append("no words at L%d %s" % [level, full])
+			return {}
+		var r := sd.use_point(slot, String(u.id), pslot)
+		_things_done += 1
+		hero.vitals.hp = maxf(1.0, hero.vitals.hp - float(r.get("hurt", 0)))
+		_wait(float(pace.get("puzzle_move_s", 3.0)))
+		return r
+	(out.notes as Array).append("not to be got at: L%d %s (%d places near it)" % [level, full, near.size()])
+	return {}
+
+
+## Goes onto a plate in a straight line from where he stands (the first from off the plates).
+func _tread_on(pid: String, id: String) -> Dictionary:
+	var st := sd.puzzle_stage(slot)
+	var goal := st.thing_at(pid, id)
+	if goal == Vector3.INF:
+		return {}
+	var s := st.state_of(pid)
+	if int(s.hold) < 0:                           # to the edge of the field first
+		_refresh()
+		var fl := _flood_from(_key_of(hero.global_position))
+		var best := Vector3i(-999, -999, -999)
+		var bd := INF
+		for k: Vector3i in (fl.dist as Dictionary).keys():
+			var d := _world_of(_nodes[k]).distance_to(goal)
+			if d < bd:
+				bd = d
+				best = k
+		if bd > 1.0:
+			return {}
+		_walk_path(_path_to(fl, best))
+	var from := hero.global_position
+	for i in 12:
+		hero.global_position = from.lerp(goal, float(i + 1) / 12.0)
+		st.tread(hero.global_position, pslot)
+	_things_done += 1
+	_tick(0.5)
+	var now := st.state_of(pid)
+	return {ok = bool(now.solved) or int(now.hold) >= 0, solved = bool(now.solved), why = "the plates came up"}
 
 
 ## A puzzle's clues are known when every clue room of it has been seen and its clue read (expert and steady read them).

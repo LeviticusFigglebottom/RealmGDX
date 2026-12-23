@@ -3595,6 +3595,8 @@ func record_site_dungeon_progress(
 			res = save.read_clue(player_slot, site_id, String(arg))
 		"solve_puzzle", "skip_puzzle":   # cloud S: a puzzle solved, or skipped at its price (SiteLive)
 			res = save.solve_puzzle(site_id, String(arg), action == "skip_puzzle")
+		"puzzle_mark":   # how a puzzle worked by hand stands (SitePuzzleStage)
+			res = save.mark_puzzle(site_id, String(arg))
 		"delve_supply", "delve_fall":   # cloud DB: a delve setting's supplies found, a fall below survived (DelveRecord)
 			res = DelveRecord.apply(save, player_slot, site_id, action, arg)
 		"boss_learn":   # cloud DB: the boss's weakness learnt (rumour, book, survivor) by this player

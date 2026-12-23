@@ -5003,6 +5003,10 @@ func _set_staff_rig_charge(amount: float) -> void:
 func _on_player_projectile_impacted(hit_info: Dictionary) -> void:
 	if combat_encounters != null and is_instance_valid(combat_encounters):
 		combat_encounters.register_projectile_hit(hit_info)
+	var below := site_dungeon_slot_here() if _in_dungeon else -1
+	var works := world.site_dungeons.puzzle_stage(below) if below >= 0 else null
+	if works != null and hit_info.get("position", null) is Vector3:
+		works.struck_at(hit_info["position"] as Vector3, local_slot)      # an arrow rings a bell
 
 
 func _tick_live_combat(dt: float) -> void:
