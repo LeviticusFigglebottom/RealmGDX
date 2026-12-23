@@ -192,11 +192,24 @@ func _read_chart() -> void:
 	_chart_t = 0.0
 	if _ui_built:
 		_sync_canvas()
+		_keep_where_true()
+
+
+## The words follow the chart: read again, they may name another place. The whole column is written only if they are not in it.
+func _keep_where_true() -> void:
+	var here := where_words()
+	if here == "" or _inspector_box == null or not is_visible_in_tree():
+		return
+	var l := _inspector_box.find_child("WhereYouStand", true, false) as Label
+	if l == null:
+		_render_inspector()
+	elif l.text != here:
+		l.text = here
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED and is_visible_in_tree() and _chart_source.is_valid():
-		_read_chart()                  # the column beside it is written by the refresh() that opening a page ends with
+		_read_chart()
 
 
 ## The hero may walk on behind the open page, and the ground may still be drying: looked at twice a second.
