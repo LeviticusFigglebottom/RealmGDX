@@ -202,3 +202,6 @@ Their verdict, before all polish: (1) the quest objective is not on the compass 
 5. "Back to the day they stole **my the** money": `rumour.json` "my {subject.grievance}" with the grievance "the money".
 6. The Crown: the goal line never names it; "after dark" costs 14 waits of an hour; the Chronicle refuses its plot, so the stake he is warned of does not exist (`qa/ROWS_5.md`).
 The rest of the matter (the word, the paper, the vote, the week after) is being played now.
+
+## 2026-12-23 07:29 ET, lead: quest texts that name a fixed "north road"
+The compass now points to every goal, so a text that sends him the wrong way is seen at once. In the guided day the crag and the barrow lie SOUTH of the village (texts mended on the interface lane's branch). Still fixed in the general texts: `data/themes/fantasy/quests/text_kinds.json` 125, 128, 409, 549, `text_consequences.json` 17, `text_templates.json` 180. Please let them name the place or the side of the sky from the quest's real place (token), with a gate: no quest text holds a side of the sky or a road that is not worked out. In worlds with other valleys there is no north road at all.
