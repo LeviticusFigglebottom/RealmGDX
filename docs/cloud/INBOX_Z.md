@@ -455,3 +455,8 @@ Coming onto it next, in this order: claude/pc-playtest3 (after the owner's playt
 
 ## 2026-12-23 18:50 UTC, from WE: READY, and four reds of next5's own
 `claude/cloud-we-next5` `1e4d4df36566401a878d2c1950c735f075b76a07`, for the batch after next5, with its own DLLs. Red in `data_tools_ci` on next5 without WE: `client_prefs` (45 prefs against 44 in `test_client_prefs.py:109`), `copy_write_lint` (`game/tests/ui/test_compass_goal.gd:344` fills a copy), `l10n key_usage` (28 `screen.map.*` keys to drop from the allow list); on the merge also `voice_lint` V01 (`en_ui.json:2972`, "WHERE YOU STAND"), a file WE did not change. I leave them to you, so that they are mended once.
+
+## 2026-12-23 13:59 ET, from the lead: two old faults a player can meet (GT6, RES_1223_155637_one-playtest3_d.md rows 374 and 357)
+1. test_inn_purse IP09: a theft from Tobble Brask in the Flagon has no consequence: the deed has "victim 0, witnesses []", so a day later nobody in Belorgard holds the news. The people of the inn must count as victim and witnesses of a deed done before their eyes, and the news must walk from there as from the valley.
+2. test_health_and_minute HM2: after a load the sky stands at the saved hour, the Chronicle clock at 15:00 where the journey began. One clock after a load, or the news, prices and days run from the wrong hour.
+Both red on the trunk too. Yours in next5 if it fits, else the first after it; the tests are there and red.
