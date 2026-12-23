@@ -1,4 +1,4 @@
-# Result 1223_113102_dungeons (part, 27 to come, 12:28 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 24 to come, 12:31 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -7,8 +7,11 @@
 | kept | 0 | 666 | 0 | 0 |
 | kept_plant_ignore | 1 | 613 | 0 | 0 |
 | kept_plant_wide | 1 | 568 | 0 | 0 |
+| test_db_kinds | 1 | 114 | 0 | 0 |
+| test_s_site_dungeon_reach | 1 | 125 | 0 | 1 |
 | test_site_dungeon_plan | 1 | 478 | 0 | 0 |
 | test_site_dungeon_story | 0 | 95 | 0 | 0 |
+| test_site_presets | 0 | 406 | 0 | 0 |
 | test_site_puzzles | 1 | 178 | 0 | 0 |
 | test_site_secrets | 0 | 91 | 0 | 0 |
 | test_valley_site_dungeon_mount | 0 | 269 | 0 | 3 |
@@ -52,6 +55,33 @@ SUMMARY test_site_kept: 7 passed, 1 failed
 SUMMARY test_site_kept: 7 passed, 1 failed
 ```
 
+**test_db_kinds** (rc=1, 114 s)
+```
+  [FAIL] [K0] 25 kinds; the twelve new ones have entrance, mood, puzzles, programme, text, real species; size text clean -- 25 kinds, missing ["den:rules"]
+  [FAIL] [K2] dens at tier 1 only, 2-3 rooms on one level, no stair, lint clean; tiers read as named bands -- 97 dens, bad ["cave s1: 5 rooms 1 levels [\"DEN_TOO_BIG:5 rooms, 1 levels\"]", "cave s3: 5 rooms 1 levels [\"DEN_TOO_BIG:5 rooms, 1 levels\"]"], above tier 1 0, bands ["hold", "hold", "delve", "delve", "deep_delve", "deep_delve"]
+  [FAIL] [K4:crypt] 30 seeds x tiers 1-6 lint clean, every room of its own levels has one of its purposes -- ["DEN_TOO_BIG:6 rooms, 1 levels"]
+  [FAIL] [K4:beast_nest] 30 seeds x tiers 1-6 lint clean, every room of its own levels has one of its purposes -- ["DEN_TOO_BIG:6 rooms, 1 levels"]
+  [FAIL] [K4:oubliette] 30 seeds x tiers 1-6 lint clean, every room of its own levels has one of its purposes -- ["DEN_TOO_BIG:6 rooms, 1 levels"]
+  [FAIL] [K4:smugglers_cove] 30 seeds x tiers 1-6 lint clean, every room of its own levels has one of its purposes -- ["DEN_TOO_BIG:5 rooms, 1 levels"]
+  [FAIL] [K4:cult_shrine] 30 seeds x tiers 1-6 lint clean, every room of its own levels has one of its purposes -- ["DEN_TOO_BIG:6 rooms, 1 levels"]
+SUMMARY: 14/21 PASS, 7 FAIL
+```
+
+**test_s_site_dungeon_reach** (rc=1, 125 s)
+```
+  [FAIL] SR3 3 of 4 clues, notes and marks prompt and are read into the save (3 prompted)
+SUMMARY: 6/7 PASS, 1 FAIL
+(tail)
+     not read: lore:lore:0 (nearest s|clue:clue:sec0:plan)
+  [FAIL] SR3 3 of 4 clues, notes and marks prompt and are read into the save (3 prompted)
+  [PASS] SR4 puzzle pz0 (counterweight_scales) gives to 4 presses of the interact key; what it guarded (reward) is given
+  [PASS] SR5 the save round-trips clues read and puzzles solved
+  [PASS] SR5 a save without them keeps the old shape
+SUMMARY: 6/7 PASS, 1 FAIL
+WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
 **test_site_dungeon_plan** (rc=1, 478 s)
 ```
   [FAIL] [K:beast_nest] 200 seeds x tiers 1-6 lint clean -- seed 1000 tier 1: ["DEN_TOO_BIG:5 rooms, 1 levels"]
@@ -71,6 +101,11 @@ SUMMARY: 98/109 PASS, 11 FAIL
 **test_site_dungeon_story** (rc=0, 95 s)
 ```
 SUMMARY: 112/112 PASS, 0 FAIL
+```
+
+**test_site_presets** (rc=0, 406 s)
+```
+SUMMARY: 65/65 PASS, 0 FAIL, 358.5 s
 ```
 
 **test_site_puzzles** (rc=1, 178 s)
