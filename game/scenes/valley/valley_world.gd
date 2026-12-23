@@ -454,6 +454,15 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	# Bind unified water query across BOTH Valley River/Millpond AND Flooded Reliquary dungeon basins!
 	if session != null and session.swim != null:
 		session.swim.water_query = query_water_y
+	if build_visuals_enabled and DisplayServer.get_name() != "headless":
+		# The view from under the river: its murk, the shafts of light, silt drifting by the eye.
+		var under := Underwater.new()
+		under.name = "UnderwaterView"
+		under.river_height = query_water_y
+		under.river = true
+		if region != null and region.look != null:
+			under.river_look = region.look.dress_water
+		add_child(under)
 
 	# 10. Initialize native MatterSim material table for live physics-to-deed arson proof.
 	_setup_matter_sim()
@@ -671,7 +680,7 @@ func terrain_field_at(x: float, z: float) -> VoxelTerrainField:
 func terrain_y_at(x: float, z: float) -> float:
 	var f := terrain_field_at(x, z)
 	if f != null:
-		return f.height_at(x, z)
+		return f.surface_at(x, z)
 	return region.design.sample_height(x, z) if region != null else ground_y_at(x, z)
 
 

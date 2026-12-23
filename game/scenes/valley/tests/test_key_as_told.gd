@@ -280,12 +280,12 @@ func _run() -> void:
 		await process_frame
 	var spent := (Time.get_ticks_msec() - t0) / 1000.0
 	var n1 := lv.hud.asked - n0
-	_ok("KT7", n1 >= 1 and n1 <= int(spent * 10.0) + 4 and _words().ends_with("Rest at the Tavern"), "standing still he costs ten askings a second at most, and the words stay",
+	_ok("KT7", n1 >= 1 and n1 <= int(spent * 10.0) + 4 and _words().ends_with("Rest at the tavern"), "standing still he costs ten askings a second at most, and the words stay",
 		"%d in %d frames, %.1f s, '%s'" % [n1, Engine.get_process_frames() - f0, spent, _words()])
 	lv.hud._apply_prompt("[E] Words of a moment ago")
 	lv.hud._ask_t = 0.0                    # no asking is due: only the key can set it right
 	lv.action_context_interact()
-	_ok("KT8", lv.hud.prompt_text().ends_with("Rest at the Tavern"), "the key asks the world itself before it acts: the words are those of the act", "'%s'" % lv.hud.prompt_text())
+	_ok("KT8", lv.hud.prompt_text().ends_with("Rest at the tavern"), "the key asks the world itself before it acts: the words are those of the act", "'%s'" % lv.hud.prompt_text())
 	await _clear()
 	await _foe_walks_by()
 

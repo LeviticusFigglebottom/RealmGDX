@@ -679,7 +679,7 @@ static func pose_step(dist: float, walking: bool) -> float:
 ## The same for a figure that glides from pose to pose (VoxelRig.glide): drawn on its way in every frame, so it need not
 ## be posed in every one but where a hand's breadth is seen. A crowd's bodies are most of what a square costs.
 const GLIDE_FULL_M := 6.0
-const GLIDE_LEGS_S := 0.1            # gliding walkers this side of sixty metres have their feet set down in every frame
+const GLIDE_LEGS_S := 0.14           # gliding walkers have their feet set down in every frame, also past sixty metres (posed every 0.13 s)
 const OVERLOOKED_S := 0.4            # nobody sees them (CrowdRig): the walk's clock goes on, no more
 
 static func pose_step_gliding(dist: float, walking: bool) -> float:
