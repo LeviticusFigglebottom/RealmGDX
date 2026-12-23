@@ -1,12 +1,15 @@
-# Result 1223_063423_dungeons (part, 8 to come, by GT6)
+# Result 1223_063423_dungeons (part, 7 to come, by GT6)
 - branch: claude/prod-moments @ 1a8cc440; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly unless said
-- **2 pass, 1 red, 8 to come**; SCRIPT ERROR lines: 2; leaks at exit: none
+- **3 pass, 1 red, 7 to come**; SCRIPT ERROR lines: 2; leaks at exit: none
+
+crypt: SCRIPT ERROR twice, `append_array` given a Dictionary, at //world/dungeons/site/site_moments.gd:658; MO10 gets -nan from it. Whole outputs below.
 
 | suite | verdict | s | SCRIPT ERROR |
 |---|---|---|---|
 | test_site_moments -- --only=catacomb | pass | 84 | 0 |
 | test_site_moments -- --only=ruin_hideout | pass | 94 | 0 |
 | test_site_moments -- --only=crypt | **FAIL** rc=1 | 136 | 2 |
+| test_site_moments -- --only=warren | pass | 114 | 0 |
 
 **test_site_moments -- --only=crypt** (rc=1, 136 s)
 ```
@@ -133,5 +136,15 @@ ERROR: Condition "!v.is_finite()" is true.
    at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1032)
   [FAIL] MO10 loaded again they still look at the door (1.99)
 SUMMARY test_site_moments: 2 passed, 2 failed
+```
+
+## whole output: test_site_moments -- --only=warren
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+  [PASS] MO1 9 kinds with a stage []
+  [PASS] MO2 warren: staged in 6 of 6 levels, new faults of the walk [], no room in []
+  [PASS] MO11 warren: 1 in the room and 5 near; 6 called, 5 of them came nearer; 0 boards over: true; 0 stood in them
+  [PASS] MO11 warren: loaded again it does not begin a second time
+SUMMARY test_site_moments: 4 passed, 0 failed
 ```
 
