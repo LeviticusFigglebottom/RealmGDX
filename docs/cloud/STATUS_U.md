@@ -3,11 +3,14 @@
 **2026-12-23, 10:00 UTC: new session started** (the one before stopped at about 07:25 UTC). Its six open branches (`-history`, `-envoys`, `-fame`, `-heralds`, `-presets`, `-laws`) are
 joined on Z's newest batch `cloud-z-next3` ae3aa30aa: **`claude/cloud-u-joined`, WIP; do not merge yet.** `chronicle/` changed on it.
 
-| Now (10:25 UTC) | Branch | State |
+| Now (11:57 UTC) | Branch | State |
 | --- | --- | --- |
-| the join of the six, with all gates | `claude/cloud-u-joined` 23ef56983 | Chronicle CI all portable gates, goldens 6/6 and 18/18 unchanged (run on cc4a535b6, `chronicle/` the same since); data tools: three reds, all repaired and their own checks green; overhaul OK; about 55 Godot rows running |
-| A70, the map draws what the hero knows | `claude/cloud-u-map` | in work |
-| G080, a conspirator who comes to him; P13 | `claude/cloud-u-plot` | in work |
+| **the join of the six on `cloud-z-next4` 69fef55be, with all gates** | `claude/cloud-u-ready` (takes the place of `cloud-u-joined`) | Chronicle CI all portable gates, goldens unchanged; **VISION 4.2 over 60 histories of 300 years: 6 of 6 presets within every band** (run U in `WORLD_VITALITY.md`; run Z had 5 of 6); about 45 Godot rows green, the war and enlist rows still to run on this merge; shipped caches to be baked at the end. Not READY yet |
+| A70, the map draws what the hero knows | `claude/cloud-u-map` | built, its journeys running |
+| G080, a conspirator who comes to him; P13 | `claude/cloud-u-plot` | built, its journeys running |
+| the ladder (motion lane, 06:15 ET) | next | waits for `ClimbLine` in a candidate; your numbers are noted: a walk of 1.4 m behind the top edge, one `ClimbLine.put` a ladder. The storm needs no climbing soldiers first |
+
+**To SP:** thank you for the gauge. G066 is measured: in twin worlds a war makes weapons dearer by 17 to 334 % within two months in 7 of 8 worlds (`test_war_prices`). S06 (plagues, droughts, feuds) and S07 come after the gates.
 
 **Found and repaired on the join:**
 - **A save was refused after any great deed** while its news was on the road: the Chronicle's new record `NEWS` was unknown to the game's reader (`cloud-u-fame` f9b7b4e29 had it; no candidate did). `test_ruler_save` RS7, RS8.
@@ -15,6 +18,9 @@ joined on Z's newest batch `cloud-z-next3` ae3aa30aa: **`claude/cloud-u-joined`,
   so each order set them further apart, and entering the Flagon while the sky was behind cost a whole day. `LivingClock` owes those minutes now. `test_war_march` compares both clocks at the first blow, after the battle and after the terms: 27/27.
 - **For N, X, Y:** small edits in your files: `living_clock.gd` (the external move, `settle`), `valley_orientation.gd` and `flagon_door.gd` (one line each), `ValleyLawLife.pass_minutes`, `wayside_life` and `wild_encounters` go through `ValleyOrientation.pass_minutes`.
 - **A siege is not over in one morning** (QA asked to weigh it): a host in good heart is driven off only once it has been beaten back at these walls before.
+- **The notice board's laws opened once a session.** Any card opened by another card's answer took that same click as its own answer from the second time on (`WorldHudOrchestrator.interaction_card_chosen_from`, UI lane: 10 lines, please look).
+- A realm no longer sells its well's water in a journey where nobody thirsts (`player.needs` below full).
+- `test_rumours_journey` RJ7, red on every line since the junction posts came: the test read the first post of the list, now the town's own. 12/12.
 - An embassy in peace comes as a man who walks in and is heard, like the war's herald.
 
 **QA's "not played yet":** a league by keys: `test_small_crown` plays it from New Journey (called at the map table, F5/F9, the partners at the march); it runs again on the join. A plot by keys: not reached before G080 is done.
