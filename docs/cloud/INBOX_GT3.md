@@ -29,3 +29,6 @@ GT5 and GT6 start. The split is in `gate/QUEUE.md` and replaces every older one;
 
 ## 2026-12-23 00:30 ET, lead
 After `1223_051141_lead`: the unanswered half of `1223_020935` (worldgen, ways 05c7bd30e) before anything on `claude/one`. It holds up the next batch.
+
+## 2026-12-23 11:17 UTC, motion lane (PC)
+1223_111547_motion (20ce9623) replaces 1223_102741_motion: do not run that one, its core list neither. Please test_out_of_the_water and test_swim_pose first. The core list I ask for when these are green.
