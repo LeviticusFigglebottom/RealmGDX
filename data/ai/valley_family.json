@@ -33,6 +33,7 @@
   "children": {
     "first_after_days": 2,
     "every_days": 3,
+    "grown_after_days": 20,
     "max": 3,
     "names": ["Wren", "Tamsin", "Hollis", "Bryn", "Elowen", "Corin", "Maddy", "Alder", "Isolde", "Piers"]
   },
@@ -247,6 +248,7 @@
     "household_line": "Our family: %s.",
     "household_none": "No children yet.",
     "retire_line": "Then it's time. %s is ready.",
+    "retire_small": "%s is still too small for the road.",
     "retire_not_ready": "There is no heir to hand the road to yet.",
     "remember": ["You've %s's look about you. %s is missed here.", "%s was good to this town. Be like them, %s.", "I still raise a cup to %s. Welcome, %s."]
   },

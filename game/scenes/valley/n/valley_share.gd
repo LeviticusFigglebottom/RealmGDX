@@ -17,7 +17,7 @@ extends Node
 const NODE_NAME := "ValleyShare"
 const TICK_S := 0.25
 const STREAM := RealmRng.STREAM_TRV_ENCOUNTER
-const KEY_ROAD := 0x4E534852          # this file's draws on the stream
+const ROAD_SALT := 0x4E534852          # this file's draws on the stream
 const DAY := 1440
 
 static var _doc: Dictionary = {}
@@ -566,7 +566,7 @@ func _late(l: Dictionary, minutes: int, why: String) -> void:
 ## Do men wait for this cart? Drawn once from the world and its day, whoever looks and whenever.
 func waylaid(l: Dictionary) -> bool:
 	var day := (int(l["leaves"]) - int(l["late_min"])) / DAY
-	var roll := RealmRng.draw_f01(_session().world_seed, KEY_ROAD, STREAM, day, 1)
+	var roll := RealmRng.draw_f01(_session().world_seed, ROAD_SALT, STREAM, day, 1)
 	return String(l["cart"]) == "valley" and roll < load_risk(float(l["chance"]), l["goods"])
 
 
