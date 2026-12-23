@@ -1,9 +1,10 @@
-# Result 1223_071447_dungeons (part, 3 to come, 10:47 UTC, by GT8)
+# Result 1223_071447_dungeons (part, 4 to come, 10:49 UTC, by GT8)
 - branch: claude/prod-moments-one@92923f95; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | moments_sewer | 0 | 226 | 0 | 0 |
+| play_2seeds_a | 0 | 392 | 0 | 0 |
 | test_db_bots | 0 | 766 | 0 | 0 |
 | test_shipped_cache | 0 | 41 | 0 | 0 |
 | test_site_dungeon_build | 124 | 1501 | 0 | 0 |
@@ -16,6 +17,11 @@
 **moments_sewer** (rc=0, 226 s)
 ```
 SUMMARY test_site_moments: 4 passed, 0 failed
+```
+
+**play_2seeds_a** (rc=0, 392 s)
+```
+SUMMARY: 12/12 PASS, 0 FAIL
 ```
 
 **test_db_bots** (rc=0, 766 s)
@@ -83,6 +89,7 @@ SUMMARY: 21/21 PASS, 0 FAIL
 
 `test_site_dungeon_play` with its default of 8 seeds needs about 6 minutes a kind here, near two hours in all: cut at 1500 s, not hung and not failed; the four kinds it came to are green. The other kinds run with `--seeds 2` (play_2seeds_a, _b). It was put in by GT8 for a suite that does not exist, not asked for by name.
 `test_site_dungeon_build` was likewise cut at 1500 s, every line green up to and with lair; the kinds after it run as build_rest with the default seeds.
+`test_site_dungeon_entrance` too was cut at 1500 s with every line green; the entrances it did not come to run one by one as entrance_rest_a and _b.
 
 ## Earlier session (07:35 UTC, 8 parts and the lints)
 - branch: claude/prod-moments-one @ 92923f95; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
