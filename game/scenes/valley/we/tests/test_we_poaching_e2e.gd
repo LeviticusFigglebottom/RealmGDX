@@ -90,7 +90,7 @@ func _meat() -> int:
 func _kill() -> Dictionary:
 	var pl := ValleyHuntingLaw.places(v)
 	for i in 24:
-		pl.store(v).slot(slot)["hunts"].erase(G)
+		(pl.store(v).slot(slot)["hunts"] as Dictionary)[G] = [ValleyPlaces.today(v), -i]      # another try each time (the draw is keyed by it)
 		pl.nest_state(v, G)["n"] = 10.0
 		var r := pl._ground_choice(v, G, "stalk")
 		if int(r.get("taken", 0)) == 1:

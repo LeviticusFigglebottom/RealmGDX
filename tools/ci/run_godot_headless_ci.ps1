@@ -67,6 +67,7 @@ $godot = Resolve-GodotConsole -Requested $GodotExe
 
 $godotSuites = @(
     @{ Name = "test_weather_acts"; Script = "res://world/weather/tests/test_weather_acts.gd" },
+    @{ Name = "test_we_horse_unit"; Script = "res://scenes/valley/we/tests/test_we_horse_unit.gd" },
     @{ Name = "test_foes_come"; Script = "res://scenes/valley/tests/test_foes_come.gd" },
     @{ Name = "test_bout_and_guard"; Script = "res://scenes/valley/tests/test_bout_and_guard.gd" },
     @{ Name = "test_yard_lessons_near"; Script = "res://scenes/valley/tests/test_yard_lessons_near.gd" },
@@ -432,6 +433,8 @@ $godotSuites = @(
     @{ Name = "test_groom_bound"; Script = "res://tests/life/test_groom_bound.gd" },
     # Cloud X fix (AUDIT_1 item 9): theft and arson charged, Resist costs, the verdict clears the warrant, one wanted record (about 4 min)
     @{ Name = "test_fix_crime"; Script = "res://tests/life/test_fix_crime.gd" },
+    @{ Name = "test_we_horse_e2e"; Script = "res://scenes/valley/we/tests/test_we_horse_e2e.gd" },
+    @{ Name = "test_we_poaching_e2e"; Script = "res://scenes/valley/we/tests/test_we_poaching_e2e.gd" },
     # Cloud X: a crime is charged when it is seen, at what a hungry town asks; the watch catches a walking player (QA audit 2 #4).
     @{ Name = "test_crime_seen"; Script = "res://tests/life/test_crime_seen.gd" },
     # Cloud X fix (QA audit 1 round 2 #2, #3, #10): downed at the bandits' camp, the wolf den and the barrow by keys:
