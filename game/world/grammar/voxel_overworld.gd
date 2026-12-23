@@ -421,6 +421,7 @@ const RING_CELL := 8.0
 const RING_N := 256
 const RING_STEP := 4.0        # the bands of colour go by it
 const RING_SKIRT_M := 24.0
+const RING_FOLD := 0.2                # a ring corner's hollow, per metre it lies under its neighbours' mean
 const RING_TREE_Y := 165.0           # the mountains round the country are wooded up to about here, and bare rock above
 const RING_COLS: Array[String] = ["#4c6a28", "#456226", "#3c5624", "#344c28", "#3a4a30", "#56584c", "#6e6a62", "#86827a", "#a8a49c", "#d0d0cc"]
 
@@ -591,7 +592,7 @@ static func _far_quads(rows: Array, tops: Array, gone: Array, n: int, cell: floa
 						var cj := int(round((q[k].z + half0) / cell))
 						nr[o + k] = _ring_normal(rows, n, ci, cj, cell)
 						cl[o + k] = _ring_cover(tops, gone, n, ci, cj, top[i])
-						uv[o + k] = Vector2(0.0, RegionPager.FAR_KIND)
+						uv[o + k] = Vector2(_ring_hollow(rows, n, ci, cj), RegionPager.FAR_KIND)
 						uv2.append(Vector2(-4.0, 0.0))      # dry, and no road
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
@@ -625,6 +626,13 @@ static func _ring_normal(rows: Array, n: int, i: int, j: int, cell: float) -> Ve
 	var dx := (own[i1] - own[i0]) / (float(i1 - i0) * cell)
 	var dz := ((rows[j1] as PackedFloat32Array)[i] - (rows[j0] as PackedFloat32Array)[i]) / (float(j1 - j0) * cell)
 	return Vector3(-dx, 1.0, -dz).normalized()
+
+
+## How deep a corner of the ring lies in a fold (over 0) or stands on a crest (under it), -1..1.
+static func _ring_hollow(rows: Array, n: int, i: int, j: int) -> float:
+	var own: PackedFloat32Array = rows[j]
+	var round4 := own[maxi(i - 1, 0)] + own[mini(i + 1, n)] + (rows[maxi(j - 1, 0)] as PackedFloat32Array)[i] + (rows[mini(j + 1, n)] as PackedFloat32Array)[i]
+	return clampf((round4 * 0.25 - own[i]) * RING_FOLD, -1.0, 1.0)
 
 
 ## The cover at a corner of the ring: the mean of the cells that meet there.

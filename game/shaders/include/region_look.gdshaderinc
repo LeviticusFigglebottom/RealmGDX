@@ -48,7 +48,7 @@ float lk_drift(vec2 p) {
 float lk_snow_much(int s, float y, float steep) {
 	vec4 pa = lk_pal(s, 146);
 	vec2 sw = lk_pal(s, 153).rg;
-	return mix(sw.x, sw.y, smoothstep(pa.x - pa.y, pa.x + pa.y, y)) - 0.7 * smoothstep(0.45, 1.3, steep);
+	return mix(sw.x, sw.y, smoothstep(pa.x - pa.y, pa.x + pa.y, y)) - 1.1 * smoothstep(0.55, 1.25, steep);      // no winter is so deep that a steep face holds it
 }
 
 // ... and on something standing there: only where the ground has some, so no roof is white in a green valley.
