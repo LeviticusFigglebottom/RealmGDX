@@ -68,6 +68,10 @@ const L := {
 	"hatch_title": "The Sunken Flagon",
 	"hatch_sub": "The serving hatch",
 	"hatch_body": "Marta's girl leans out of the hatch: \"Stew's hot, ale's cold. Or a bed, if you're done in.\"",
+	"cold_on": "The cold gets into you: your breath comes back more slowly. A fire warms you, and so does moving.",
+	"cold_wet": "Wet and cold: your breath comes back slowly. Get dry by a fire.",
+	"cold_deep": "You are cold to the bone. Find a fire or a bed.",
+	"cold_over": "You are warm again.",
 	"meal": "A hot meal and a mug of ale (%s)",
 	"meal_hint": "Fills you and warms you for hours",
 	"room": "Take a room and sleep till morning",
@@ -260,9 +264,12 @@ func _exit_tree() -> void:
 # ------------------------------------------------------------------ the clock
 
 func _process(dt: float) -> void:
+	_cold_words(_slot())
 	if not active():
-		if not _base_regen.is_empty():
-			_restore_regen_all()
+		_accum += dt
+		if _accum >= SAMPLE_S:
+			_accum = 0.0
+			_cold_effect(_slot())
 		if _readout.size() > 0:
 			_readout.clear()
 			_poke_hud()
@@ -459,6 +466,74 @@ static func _shown_diseases(st: Dictionary) -> Array[String]:
 			out.append(String(k))
 	out.sort()
 	return out
+
+
+# ------------------------------------------------------------------ the cold (needs = wet_cold, the default, and full)
+
+const BODY_TAU_S := 110.0        ## a body cools or warms over about an hour and a half of the valley's day
+const STILL_INSULATION := 0.15   ## what a man's clothes keep off standing still
+const WALK_INSULATION := 0.3     ## and on the move
+const WORK_INSULATION := 0.42    ## running, fighting, swimming, at the oars
+const CHILLED := 35.0            ## the HUD's "Chilled"
+const FROZEN := 65.0
+
+## Planted fault for the tests: the cold is shown and does nothing (the rule as it was with needs = wet_cold).
+static var planted_cold_idle := false
+
+var _cold_said: Dictionary = {}      # slot -> 0 warm | 1 chilled | 2 frozen: what he was last told
+
+
+## LivingValley's per-frame wet and cold: the body's own pace, and the warmth of moving.
+static func body_env(valley: Node, slot: int, env: Dictionary) -> Dictionary:
+	env["body_tau_s"] = BODY_TAU_S
+	var n := valley.get_node_or_null(NODE_NAME) if valley != null else null
+	var a: RigActor = (n as ValleyNeeds)._actor(slot) if n is ValleyNeeds else null
+	var e := (n as ValleyNeeds).exertion_now(slot, a) if a != null else 0.7
+	env["insulation"] = WORK_INSULATION if e >= 2.0 else (WALK_INSULATION if e >= 1.0 else STILL_INSULATION)
+	return env
+
+
+func _cold_of(slot: int) -> Dictionary:
+	var s := _session()
+	return s.needs.state_of(slot) if s != null and s.needs != null else {}
+
+
+## With needs = wet_cold a chilled hero gets his breath back more slowly (with full, _apply_effects counts it in).
+func _cold_effect(slot: int) -> void:
+	var a := _actor(slot)
+	if a == null or a.vitals == null:
+		return
+	var st := _cold_of(slot)
+	var mult := clampf(float(st.get("stamina_regen_mult", 1.0)), EFFECT_FLOOR, 1.0) if float(st.get("cold", 0.0)) >= CHILLED and not planted_cold_idle else 1.0
+	if is_equal_approx(mult, 1.0):
+		_restore_regen(slot)
+		return
+	if not _base_regen.has(slot):
+		_base_regen[slot] = a.vitals.regen_per_s
+	a.vitals.regen_per_s = float(_base_regen[slot]) * mult
+
+
+## Told once as it comes on, once if it goes further, once when he is warm again.
+func _cold_words(slot: int) -> void:
+	var st := _cold_of(slot)
+	if st.is_empty():
+		return
+	var c := float(st.get("cold", 0.0))
+	var was := int(_cold_said.get(slot, 0))
+	var now := was
+	if c >= FROZEN:
+		now = 2
+	elif c >= CHILLED and c < FROZEN - 10.0:
+		now = 1
+	elif c < CHILLED - 15.0:
+		now = 0
+	if now == was:
+		return
+	_cold_said[slot] = now
+	if now == 0:
+		_toast(String(L["cold_over"]))
+	elif now > was:
+		_toast(String(L["cold_wet" if float(st.get("wetness", 0.0)) >= 45.0 else ("cold_deep" if now == 2 else "cold_on")]))
 
 
 # ------------------------------------------------------------------ effects and readout
