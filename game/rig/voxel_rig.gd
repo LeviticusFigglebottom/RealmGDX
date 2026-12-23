@@ -291,6 +291,7 @@ func _layer_groups(moved: Array = [], to := 0) -> Dictionary:
 func _figure_skins() -> bool:
 	var c := figure.sculpt.cloth()
 	_cloth = null
+	long_skirt = not c.is_empty() and float(c.measures[2]) < (c.legs as PackedVector3Array)[1].y - 0.12
 	if not c.is_empty():
 		_cloth = ClassDB.instantiate(&"FigureCloth")
 		_cloth.call(&"set_shape", c.measures, c.legs)
@@ -835,6 +836,15 @@ func _sync_script(dt: float) -> void:
 	_skin_dirty = false
 
 
+func hilt_at_left() -> bool:
+	for n: StringName in [&"arms_hip", &"stow_hip"]:
+		var at := sockets.get(n) as Node3D
+		if at != null and at.get_child_count() > 0:
+			return true
+	return false
+
+
+var long_skirt := false           # its hem is well below the knee: his legs are not seen
 var _cloth: RefCounted            # FigureCloth: the skirts' panels, when this person wears any
 var _cloth_on := true
 var _was_at := Vector3.INF
@@ -1359,7 +1369,7 @@ const OVER_CLOAK: Array[StringName] = [&"arms_back", &"stow_back", &"arms_back_l
 ## thickness from the forearm and the hand, by lifting the arm from the shoulder.
 const HILT_ROOM := 0.09
 const HILT_LIFT := 0.6
-const HILT_BACK := 0.05               # radians a tick
+var hilt_tick := Vector2(0.05, 0.10)  # radians a tick at most: back to his side when he draws, and out of its way when it comes
 var _hilt_lift := Vector2.ZERO        # radians, right and left
 
 
@@ -1392,8 +1402,7 @@ func _arm_off_hilt() -> void:
 							want = maxf(want, short / maxf(sh.y - near[1].y, 0.2))
 		var k := 0 if side < 0.0 else 1
 		want = minf(want, HILT_LIFT)
-		# out of its way at once; back when it is gone (he draws) no faster than an arm falls
-		_hilt_lift[k] = move_toward(_hilt_lift[k], want, HILT_BACK) if want < _hilt_lift[k] else lerpf(_hilt_lift[k], want, 0.7) if want - _hilt_lift[k] > 0.001 else want
+		_hilt_lift[k] = move_toward(_hilt_lift[k], want, hilt_tick.x if want < _hilt_lift[k] else hilt_tick.y)
 		if _hilt_lift[k] > 0.002:
 			var front := _body.global_basis.z.normalized() if arm.is_inside_tree() else Vector3.BACK
 			_set_gbasis(arm, Basis(front, side * _hilt_lift[k]) * _gbasis_of(arm))
@@ -1401,6 +1410,7 @@ func _arm_off_hilt() -> void:
 
 ## An arm that swings back stops short of what is slung there: elbow, forearm and hand keep before the board and the bow.
 const ARM_ROUND := 0.07
+var reaching := Vector2.ZERO          # right, left: how far a hand is on its way to what is there (RigActor._put_away)
 
 
 func _arm_off_back() -> void:
@@ -1425,6 +1435,7 @@ func _arm_off_back() -> void:
 					deep = maxf(deep, GearSeat.into(at, trunk.affine_inverse() * p, ARM_ROUND))
 				if deep > 0.0:
 					want = maxf(want, deep / maxf(sh.distance_to(p), 0.2))
+			want *= 1.0 - (reaching.x if sfx == "_r" else reaching.y)
 			if want < 0.004:
 				break
 			var right := _body.global_basis.x.normalized() if arm.is_inside_tree() else Vector3.RIGHT

@@ -350,6 +350,48 @@ static func _near(a: float, ref: float) -> float:
 	return a + roundf((ref - a) / 360.0) * 360.0
 
 
+## An arm on its way from one pose to another (degrees, as `arm` gives them), `w` of it done: the fist goes along a curve by
+## `via` (voxels before the trunk; none: straight, but a little before him) and the elbow follows. Three joints blended each for itself take the hand through him.
+static func travel(side: int, from: Dictionary, to: Dictionary, via: Vector3, w: float) -> Dictionary:
+	if w <= 0.0 or w >= 1.0:
+		return from if w <= 0.0 else to
+	var sfx := "_r" if side < 0 else "_l"
+	var keys: Array[StringName] = [StringName("upper_arm" + sfx), StringName("lower_arm" + sfx), StringName("hand" + sfx)]
+	var rolls := StringName("shoulder" + sfx)
+	var roll := (from.get(rolls, Vector3.ZERO) as Vector3).lerp(to.get(rolls, Vector3.ZERO), w)
+	var sh := Vector3(SHOULDER.x * float(side), SHOULDER.y, SHOULDER.z)
+	var at: Array[Dictionary] = []
+	for pose: Dictionary in [from, to]:
+		var u := _of_deg(pose.get(keys[0], Vector3.ZERO))
+		var f := u * _of_deg(pose.get(keys[1], Vector3.ZERO))
+		var el := sh + (pose.get(rolls, Vector3.ZERO) as Vector3) - u.y * UPPER
+		at.append({elbow = el, wrist = el - f.y * LOWER, hand = (f * _of_deg(pose.get(keys[2], Vector3.ZERO))).get_rotation_quaternion()})
+	if not via.is_finite():
+		via = (at[0].wrist as Vector3).lerp(at[1].wrist, 0.5) + Vector3(0.0, 0.0, 2.5)
+	var wrist := (at[0].wrist as Vector3).lerp(via, w).lerp(via.lerp(at[1].wrist, w), w)
+	sh += roll
+	var to_wrist := wrist - sh
+	var d := clampf(to_wrist.length(), NEAREST, UPPER + LOWER - 0.001)
+	var dir := to_wrist.normalized()
+	var pole := (at[0].elbow as Vector3).lerp(at[1].elbow, w) - sh
+	var axis := dir.cross(pole)
+	axis = dir.cross(Vector3(float(side), -0.5, -0.5)).normalized() if axis.length_squared() < 1e-4 else axis.normalized()
+	var upper := dir.rotated(axis, acos(clampf((UPPER * UPPER + d * d - LOWER * LOWER) / (2.0 * UPPER * d), -1.0, 1.0)))
+	var hand := Basis((at[0].hand as Quaternion).slerp(at[1].hand, w))
+	var ub := _hang(upper, axis)
+	var fb := _hang((dir * d - upper * UPPER).normalized(), hand.x)
+	var out := {rolls: roll}
+	var near := smoothstep(0.0, 0.2, w)      # it leaves the one as its joints are turned; the other end is solved as this is
+	for i in 3:
+		var turned: Basis = [ub, ub.inverse() * fb, fb.inverse() * hand][i]
+		out[keys[i]] = _deg(_of_deg(from.get(keys[i], Vector3.ZERO)).slerp(turned.orthonormalized(), near).get_euler())
+	return out
+
+
+static func _of_deg(v: Vector3) -> Basis:
+	return Basis.from_euler(v * (PI / 180.0))
+
+
 ## A bone hangs along its local -y: a basis whose -y is `down` and whose +x is as near `side` as it can be.
 static func _hang(down: Vector3, side: Vector3) -> Basis:
 	var y := -down.normalized()

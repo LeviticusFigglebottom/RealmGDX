@@ -2981,7 +2981,8 @@ func site_dungeon_room_tick(dt: float) -> String:
 	return rid
 
 
-func _travel_to_hamlet(next_idx: int) -> void:
+## `save`: false when the caller sets him down elsewhere yet (a trip by road) and saves itself with `save_the_arrival`.
+func _travel_to_hamlet(next_idx: int, save := true) -> void:
 	# PLACES.md: with the region on every hamlet of the roster is a place of this one world; one that is not (no open
 	# ground there) is not gone to at all, rather than built as a world of its own.
 	if world != null and world.region != null and not world.hamlet_in_country(clampi(next_idx, 0, session.valley_map.hamlets.size() - 1)):
@@ -3008,7 +3009,12 @@ func _travel_to_hamlet(next_idx: int) -> void:
 		_show_active_arrival_digest(arrival_items, String(h["name"]), String(h.get("culture", "hearthfolk")))
 	if hud != null:
 		hud.show_toast("You reach %s." % String(h["name"]))
-	request_valley_autosave(AutosaveManager.TRIGGER_TRAVEL, "Travelled to %s" % String(h["name"]), true)
+	if save:
+		save_the_arrival()
+
+
+func save_the_arrival() -> void:
+	request_valley_autosave(AutosaveManager.TRIGGER_TRAVEL, "Travelled to %s" % String(session.valley_map.hamlets[_hamlet_idx]["name"]), true)
 
 
 func action_cycle_hamlet() -> void:
