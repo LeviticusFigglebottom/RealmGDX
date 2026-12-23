@@ -3273,7 +3273,7 @@ func interact_candidates() -> Array:
 	if door.on_step(pos):
 		var e := door.entry()
 		out.append({"id": "door:flagon", "kind": "flagon_door", "pos": _flat_at(e.get("door", pos), pos), "reach": INF, "fixed": true,
-			"bias_deg": FlagonDoor.STEP_BIAS_DEG})
+			"bias_deg": FlagonDoor.STEP_BIAS_DEG if _looks_at(e.get("door", pos), pos, fwd) else 0.0})
 	var mouth := SettlementEntrances.nearest(SettlementEntrances.entrances_of(self), pos)     # region on: a dungeon's mouth
 	if not mouth.is_empty():
 		world.prefetch_site_dungeon(int(mouth.get("slot", 0)))   # WIRING.md item 6: its level builds while they walk up

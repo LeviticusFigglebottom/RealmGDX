@@ -78,8 +78,8 @@ func _wrongs(at: Dictionary) -> Array:
 				if out:
 					continue
 				_stand(from, look)
-				if not lv.interact_candidates().any(func(c: Dictionary) -> bool: return String(c["id"]) == id) and at.keys().all(func(o: String) -> bool: return o == id or _off(at[o], from).length() > 3.4):
-					continue                       # not in reach from this side (a wall's height, a bank)
+				if not id.get_slice(":", 0) in ["talk", "combat"] and not lv.interact_candidates().any(func(c: Dictionary) -> bool: return String(c["id"]) == id):
+					continue                       # not in reach from this side (a wall, a bank); of people and fighters the lists name one, and it must be he
 				n += 1
 				var got := _key()
 				if String(got.get("id", "")) != id:
@@ -106,7 +106,7 @@ func _run() -> void:
 	await _settle(200)
 	var at := _things()
 	var w := _wrongs(at)
-	u.check(at.size() > 12 and int(w[0]) > 100 and (w[1] as Array).is_empty(), "KL1 the key is for what he looks at (%d things, %d places)" % [at.size(), w[0]], "%d wrong %s" % [(w[1] as Array).size(), str((w[1] as Array).slice(0, 12))])
+	u.check(at.size() > 12 and int(w[0]) > 100 and (w[1] as Array).is_empty(), "KL1 the key is for what he looks at (%d things, %d places)" % [at.size(), w[0]], "%d wrong %s" % [(w[1] as Array).size(), str((w[1] as Array))])
 	print("    ", at.keys())
 	LivingValley.planted_feet_look = true
 	var feet := _wrongs(at)
@@ -165,7 +165,7 @@ func _two() -> void:
 func _fallen() -> void:
 	var ce := lv.combat_encounters
 	var from := _a.pos + Vector3(0.0, 0.05, 1.2)
-	var drop: Dictionary = ce.call(&"_spawn_loot_drop", {"archetype": "arming_sword", "material_tier": "iron", "pos": from + Vector3(-0.9, 0.0, 0.0)})
+	var drop: Dictionary = ce.call(&"_spawn_loot_drop", {"id": "planted_man", "archetype": "arming_sword", "material_tier": "iron", "pos": from + Vector3(-0.9, 0.0, 0.0)})
 	_stand(from, _off(_a.pos, from).normalized())
 	var t := lv.interact_target()
 	u.check(String(t.get("key", "")) == _a.key, "KL3 a fallen man's things at his elbow do not take the key", t)
