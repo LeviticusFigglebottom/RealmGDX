@@ -224,6 +224,11 @@ func _press_with_passer_by() -> String:
 	look_at(sp)
 	await physics_frame
 	await frames(4)
+	# Somebody may be standing nearer than the barrel just now (a story's caller by the door): wait till he has gone on.
+	for _i in 60:
+		if v.hud.prompt_text() == vf.prompt_of(v.local_slot, {"kind": "stage"}):
+			break
+		await get_tree_s(0.5)
 	var words := v.hud.prompt_text()
 	if words != vf.prompt_of(v.local_slot, {"kind": "stage"}):
 		return "no barrel words: '%s'" % words
@@ -251,6 +256,10 @@ func _press_with_passer_by() -> String:
 	Input.parse_input_event(LJ.action_event(&"interact", false))
 	await frames(5)
 	return "%s|%s" % ["yielded" if yielded else "not nearer", card_title()]
+
+
+func get_tree_s(s: float) -> void:
+	await create_timer(s).timeout
 
 
 func _gate_barrel_e() -> void:
