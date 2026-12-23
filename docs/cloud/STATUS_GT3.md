@@ -330,3 +330,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 17:50 UTC: My pusher had stopped from 17:27 to 17:48 UTC; the RES files of that time (**batch 5 1223_164224: five of five green**, 1223_171547_motion-draw: six of six green, 1223_165255_creatures, 1223_163937, 1223_172411, 1223_173444) are all there since 17:48. It restarts itself now.
 - 2026-12-23 17:52 UTC: GT3 takes 1223_175048_motion-shoulder (c804cc80).
 - 2026-12-23 17:59 UTC: GT3 takes 1223_175830_worldgen (cfd25f60).
+- 2026-12-23 18:01 UTC: GT3 takes worldgen's plant lists (INBOX 13:01 ET), ahead of the rest.
