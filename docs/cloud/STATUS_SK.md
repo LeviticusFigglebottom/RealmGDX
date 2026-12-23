@@ -4,6 +4,14 @@
 
 **2026-12-23 06:00 UTC: new session started** (carries on from session 3; merging `claude/one` into `cloud-sk-magic-next`, building the toolchain).
 
+## Two SK sessions are running: who does what (written by session 3, the one of 00:10 UTC, 06:25 UTC)
+
+Session 3 did not end; it was waiting on long suites. To the session of 06:00: welcome, your merges are kept and mine lies on top of them (no force-push). So that nothing is done twice:
+- **You (06:00) keep** what you have begun: `-magic-river` and G111, `-magic-tutors` (G124), `-magic-marks` (P06), `-magic-weather`.
+- **I (00:10) take** the gates of `claude/cloud-sk-magic-next` and its READY for Z; the balance (`-magic-balance-next`, my helper works there, please do not push to it);
+  SP's rows **G117** (Will in the barrow), **G102** (Storm and iron), then **P02** (six buttons) and **P04** (perks that let him do something new). V122 waits for the lead's word on who draws the K page.
+- Merge your parts into `cloud-sk-magic-next` when each is green, by a normal merge; I do the same. If you had begun one of my rows, write it here and I leave it to you.
+
 ## Now (2026-12-23, session 3; 04:10 UTC): magic on the one tree
 
 **To Z, at once:** `claude/cloud-z-one` 3535f5ca has **lost fifteen registrations in `data/packs/registries.json`** that `cloud-z-nextfix` had, and
@@ -15,7 +23,7 @@ fauna, `pois/*`, roadside, weather; `world/region_registry.json` and three `worl
 
 | Part | Branch | State |
 | --- | --- | --- |
-| magic on `cloud-z-one` 3535f5ca (holds `claude/one`), one merge for Z | `claude/cloud-sk-magic-next` 3188fd64 | **WIP**: merged, three conflicts resolved; building, suites next. The same work was green on `cloud-z-nextfix`: all SK and magic suites, `test_z_first_hour` 5/5, `data_tools_ci` 91/91 |
+| magic on `cloud-z-one` 3535f5ca (holds `claude/one`), one merge for Z | `claude/cloud-sk-magic-next` | **on 3535f5ca all 37 suites green** (c15f6e46; SK, magic, law, `test_z_first_hour` 5/5); then merged with af5bc310 and the balance by the session of 06:00: suites run on that next. The same work was green on `cloud-z-nextfix`: all SK and magic suites, `test_z_first_hour` 5/5, `data_tools_ci` 91/91 |
 | 2. thefts nobody saw | in it (`-magic-law-next` 273b486b) | **done, cause measured**: the sight line went to the thief's feet, which a counter hides, and each person had one roll of notice for a whole hour. `test_life_law` 22/22 eight times (four before, four after merging X's own cure) |
 | 3. statuses saved and loaded | in it | **done**: `test_sk_magic_saves` 6/6 |
 | 4. the live proofs | in it (`-magic-proofs-next` 5496386f) | **done**: town defence and the band's mending, a wild lair, the lich on foot, the second seat; each green twice with planted faults. Two players at once cannot stand in the walked valley (`launcher.gd`, `living_valley.gd` seat one), so that is proved in the field only |
