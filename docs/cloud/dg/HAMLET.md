@@ -33,11 +33,18 @@ Whoever is within 70 m of the hearth in that time meets them: two men and one mo
 - A journey saved in the middle of a raid finds them still there.
 
 ## Proofs
-@@PROOFS@@
+| Suite | Result | What |
+|---|---|---|
+| `test_dg_hamlet_unit`, `test_dg_hamlet_e2e` | 16 of 16, 32 of 32 | the place founded, settled, taxed, talked of, saved and left |
+| `test_dg_alive_raid_e2e` | 14 of 14 | two raids of the Chronicle's own deciding (world setup's raid rate at its highest): met, saved in the middle, let go, beaten off, the store in the Chronicle to the unit, the torch |
+| `chronicle/tests/places.sh` | all, 23 planted faults caught | the realm's side, `answer` among it |
+| `chronicle/tests/goldens.sh`, `goldens_long.sh` | 6 of 6, 18 of 18 | a world without a player's place is what it was |
 
 ## Not proved, or not there
 - No frame: how the people look, whether tools sit in their hands, the name box, the card's length.
 - A fire or a siege of the place is told, not seen. Beasts that raid it are told, not met. The place's own watch and defence are a fence (it halves the raids).
+- In the raid suite the men are struck down by the encounters' rule for a player's blow, called by the test, not by a hand on a key; the days pass by the clock's own call, not by sleeping.
+- Soldiers' raids (a hostile host near) use the same code with other kit and words; none came in the suite's two raids.
 - The settlers hide in a raid; they do not fight, and whoever the Chronicle says died in it lies nowhere to be seen.
 - Beaten men drop their loot (the encounters' own); the food they carried is not a thing in the grass, it is back in the store.
 - The people walk round houses, not round trees, fences or each other. At most 14 are drawn.
