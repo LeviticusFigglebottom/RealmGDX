@@ -1,4 +1,4 @@
-# Result 1223_155637_one-playtest3_f (partial, 19:12 UTC, by GT5; 23 of 38)
+# Result 1223_155637_one-playtest3_f (partial, 19:12 UTC, by GT5; 24 of 38)
 - taken by GT5, 2026-12-23 18:27 UTC
 - branch: claude/pc-playtest3 @ c6f5dee3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 - **The lead's share for GT5 (INBOX 13:24 ET): core rows 420 (test_db_loot_rules) to 457 (test_n_month_e2e)**, counted as in the other parts: the list of b39e1a4d, 457 rows, the five static checks first. The long suites go first. A red one runs once more alone, then on claude/one 818bd4e47.
@@ -29,8 +29,9 @@
 | test_n_family_unit | PASS | 85 | 3.2 | 0 | 2 |
 | test_n_fix_barrel_dog | **red** (exit 5) | 125 | 3.2 | 1 | 1 |
 | test_n_weave_unit | PASS | 34 | 2.1 | 0 | 0 |
+| test_n_water_e2e | PASS | 291 | 3.5 | 0 | 2 |
 
-Still to come: test_n_water_e2e, test_n_family_e2e, test_n_weave_e2e, test_n_healer_e2e, test_n_time_e2e, test_n_siege_look_e2e, test_n_cards_e2e, test_n_rv_words_e2e, test_n_rv_plots_e2e, test_n_band_e2e, test_n_audit2_e2e, test_n_wading_e2e, test_n_battle_rest_e2e, test_n_away_markets, test_n_orders_e2e
+Still to come: test_n_family_e2e, test_n_weave_e2e, test_n_healer_e2e, test_n_time_e2e, test_n_siege_look_e2e, test_n_cards_e2e, test_n_rv_words_e2e, test_n_rv_plots_e2e, test_n_band_e2e, test_n_audit2_e2e, test_n_wading_e2e, test_n_battle_rest_e2e, test_n_away_markets, test_n_orders_e2e
 
 ### test_n_fix_barrel_dog: failing lines
 ```
