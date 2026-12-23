@@ -6,6 +6,7 @@ extends RefCounted
 
 const Knobs := preload("res://core/journey_knobs.gd")
 const DEFAULT := "old_empire"
+const WAR_KIND := 6                       # DirectiveDesk.KINDS, "declare_war"
 
 
 ## The Chronicle a New Journey of `preset`, `seed_val` and way `way` (experiences.json id) opens on.
@@ -104,6 +105,93 @@ static func will_lose(ch: Object, r: Dictionary) -> bool:
 ## He is at peace, and in a league of small realms against a great one they could be called out by.
 static func leagued(ch: Object, r: Dictionary) -> bool:
 	return in_peace(ch, r) and targets(ch, r).any(func(t: Dictionary) -> bool: return not (t.get("league", []) as Array).is_empty() and bool(t.ok) and _peaceful(ch, int(t.realm)))
+
+
+## The war a great crown begins and wins with something to see: neighbours who answer for the enemy, twice their men on his own side, and
+## two hours or more on the road before the hosts meet. Spends `ch`.
+static func march_and_win(ch: Object, r: Dictionary) -> bool:
+	if not can_win(ch, r):
+		return false
+	var men := 0
+	for t: Dictionary in ch.call(&"war_targets", int(r.ruler)):
+		if bool(t.ok):
+			men = int(t.levy) - 2 * (int(t.enemy_levy) + DirectiveDesk.answer_men(t.get("answer", [])))
+			break
+	var f := fought(ch, r, false)
+	return men >= 0 and bool(f.ok) and bool(f.won) and int(f.hours) >= 2 and int(f.answer) > 0
+
+
+## A war won whose hosts lie further apart than the distance they fight at (politics.battle_meet_km): whoever marches with the host sees
+## hours pass on the road. Spends `ch`.
+static func long_road(ch: Object, r: Dictionary) -> bool:
+	if not in_peace(ch, r):
+		return false
+	var f := fought(ch, r, false)
+	return bool(f.ok) and bool(f.won) and int(f.hours) >= 2 and float(f.apart_km) > float(RealmKnobs.FALLBACK[RealmKnobs.BATTLE_MEET_KM]) + 0.2
+
+
+## The war a small crown begins and loses, whoever is leagued with it, with the coin to buy its peace.
+## The hosts are two hours or more on the road. Spends `ch`.
+static func march_and_lose(ch: Object, r: Dictionary) -> bool:
+	if not will_lose(ch, r):
+		return false
+	var t: Dictionary = targets(ch, r)[0]
+	if int(t.treasury) < 5000 or int(t.enemy_levy) < 2 * (int(t.levy) + DirectiveDesk.answer_men(t.get("league", []))):
+		return false
+	var f := fought(ch, r, true)
+	return bool(f.ok) and not bool(f.won) and int(f.hours) >= 2
+
+
+## At peace, with a neighbour to send envoys to and a third realm that no pact binds: it can attack a friend.
+static func has_outsider(ch: Object, r: Dictionary) -> bool:
+	var me := int(realm_of(ch, r).get("id", 0))
+	return in_peace(ch, r) and not targets(ch, r).is_empty() and (ch.call(&"get_realms") as Array).any(func(q: Dictionary) -> bool:
+		return int(q.id) != me and bool(q.get("alive", false)) and int(q.get("leader", 0)) != 0 and int(q.get("wars", 0)) == 0 and Array(q.get("pacts", [])).is_empty())
+
+
+## The war crown `r` would begin (the journeys' own choice: the first row that can be clicked, or the one that calls out the most
+## men), fought once in `ch` by the Chronicle alone: {ok, hours from the march at eight to the first battle, won, answer: men of the
+## neighbours who stand with the enemy}. `ch` is spent by it.
+static func fought(ch: Object, r: Dictionary, strongest: bool) -> Dictionary:
+	ch.call(&"player_join", 0, int(r.get("seat", 0)), int(r.ruler))
+	ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1)
+	var ts: Array = (ch.call(&"war_targets", int(r.ruler)) as Array).filter(func(t: Dictionary) -> bool: return bool(t.ok))
+	if ts.is_empty():
+		return {"ok": false}
+	if strongest:
+		ts = targets(ch, r).filter(func(t: Dictionary) -> bool: return bool(t.ok))
+	var t: Dictionary = ts[0]
+	if not bool(ch.call(&"submit_directive", int(r.ruler), 0, WAR_KIND, int(t.settlement), 1)):
+		return {"ok": false}
+	ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 60)
+	var out := {"ok": not (ch.call(&"war_terms", int(r.ruler)) as Array).is_empty(), "hours": -1, "won": false, "apart_km": 0.0, "answer": DirectiveDesk.answer_men(t.get("answer", []))}
+	var now := int(ch.call(&"get_tick"))
+	var march := now - posmod(now, 1440) + 1440 + 480
+	for h in 72:
+		ch.call(&"run_to_tick", march + h * 60)
+		if h == 0:
+			out["apart_km"] = _apart_km(ch, int(r.ruler))
+		for w: Dictionary in ch.call(&"war_terms", int(r.ruler)):
+			if int(w.won) + int(w.lost) > 0:
+				out["hours"] = h
+				out["won"] = int(w.won) > 0
+				return out
+	return out
+
+
+## How far the two hosts of the ruler's first war are from each other.
+static func _apart_km(ch: Object, ruler: int) -> float:
+	var wars: Array = ch.call(&"war_terms", ruler)
+	if wars.is_empty():
+		return 0.0
+	var ours := {}
+	for q: Dictionary in ch.call(&"get_realms"):
+		if int(q.get("leader", 0)) == ruler:
+			ours = ch.call(&"party", int(q.get("army", 0)))
+	var theirs: Dictionary = ch.call(&"party", int(wars[0].enemy_army))
+	if ours.is_empty() or theirs.is_empty():
+		return 0.0
+	return Vector2(float(ours.x) - float(theirs.x), float(ours.z) - float(theirs.z)).length() / 1000.0 / RealmBattle.VOX_PER_M
 
 
 static func _peaceful(ch: Object, realm: int) -> bool:

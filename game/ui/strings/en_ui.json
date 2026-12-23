@@ -1297,7 +1297,7 @@
     "hud.caption_speaker": "{speaker}: {text}",
     "hud.cold": "Cold",
     "hud.goal.shop": "Look in at {shop}, which is yours: the prices, the hands and the till.",
-    "hud.goal.war": "The war is close by. {who}, by the training yard, is signing men on.",
+    "hud.goal.war": "{realm} is at war with {foe}. {who}, by the training yard, signs men on.",
     "hud.goal.free": "Find work in town: the notice board by the market cross, or ask at the Flagon.",
     "hud.health": "HEALTH",
     "hud.help_heading": "Controls",

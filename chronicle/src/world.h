@@ -458,6 +458,14 @@ struct Params {
     fx car_weather = FX_ONE, car_war = FX_ONE, car_raid = FX_ONE;
 };
 
+// The weather that lies on the roads round the players, as the host's own sky has it (OP_ROAD_WEATHER, §20.18).
+struct RoadWeather {
+    u8 known = 0;                        // 0: nobody has told it: caravans take the season's dice, hosts march as ever
+    u8 pass = RP_OPEN, why = CH_WEATHER; // RoadPass; the CaravanHazard a hold-up is put down to
+    u16 haul_loss = 0, host_loss = 0;    // basis points of a day's way lost on it
+    Tick since = 0;
+};
+
 class Knobs;
 struct World {
     Params P;
@@ -487,6 +495,7 @@ struct World {
     std::vector<Directive> directives;   // DIRV (staged, optional): active directives, sorted by faction, kind, target
     std::vector<Heir> heirs;                                      // HEIR: players whose child has taken up the road
     std::vector<News> news;                                       // NEWS: deeds on their way to other towns
+    RoadWeather road_weather;            // RWTH (staged, optional): absent until a host tells it
     std::vector<EntityId> lairs;         // lair Sites (MONSTERS); empty until the monster tables land
     std::vector<i64> diagnostics;        // rejected inputs {tick, slot, seq, reason} (not saved, not hashed, §8.1)
     std::string knob_text;               // canonical resolved knob table
@@ -798,6 +807,13 @@ struct World {
     bool is_player(EntityId person) const { return person && person_exists(person) && (this->person(person).flags & PF_PLAYER); }
     // Region scope (§1.1, §20.4): the union over active slots of the focus province and its neighbours.
     std::vector<EntityId> region_provinces() const;
+    // The host's road weather (OP_ROAD_WEATHER) holds at (x, z): it is known, a player is joined and the place lies in
+    // the players' region. Elsewhere nobody's sky is known, and the old rules stand.
+    bool road_weather_at(i32 x, i32 z) const;
+    // The way from a to b (voxels) goes over a mountain: the line meets a map cell of BC_MOUNTAIN, or a quarter of a
+    // kilometre and more of high ground on end (upland or mountain, 4096 voxels); two cells at either end are the towns'
+    // own ground and left out. False without a map.
+    bool over_mountain(i32 ax, i32 az, i32 bx, i32 bz) const;
     u16 compression_factor() const;                  // §20.6: smallest open request if every active slot has one, else 1
 };
 

@@ -1,6 +1,6 @@
 extends SceneTree
 ## A night paid for at the Flagon counts for the first evening (QA, 2026-12-22): he reached her door, was taken in, and slept.
-## New Journey by the wizard's buttons; the night by the keys: E at the door, the card's "Sleep", F5 and F9.
+## New Journey by the wizard's buttons; the night by the keys: E at the door, the card's "Sit until dusk" and "Sleep", F5 and F9.
 ##   FN1  the first evening, "Rest at the Tavern" at the door: next morning the card shows the market, no word of Marta's welcome;
 ##        the journal has the evening's three steps as done, none as gone another way
 ##   FN2  the same after F5 and F9, and after the title and Continue
@@ -130,6 +130,10 @@ func _run() -> void:
 	var coin0 := v.session.surfaces.coin_of(0)
 	await _key(KEY_E)
 	var asked := v.hud_orchestrator.is_interaction_card_open()
+	if _press_card("wait_dusk"):             # a bed is for the night (ValleyRest): he sits in her common room until dusk, then asks again
+		await _frames(30)
+		await _key(KEY_E)
+		asked = asked and v.hud_orchestrator.is_interaction_card_open()
 	var pressed := _press_card("sleep")
 	await _frames(60)
 	var m := _at_the_market()
@@ -168,6 +172,9 @@ func _run() -> void:
 	if not await _new_journey("fx"):
 		_ok("FN4", false, "a second journey")
 	else:
+		if not ValleyOrientation.may_sleep(v):
+			ValleyOrientation.pass_minutes(v, ValleyOrientation.SLEEP_FROM_HOUR * 60 - ValleyOrientation.visible_minute(v) % 1440)
+			await _frames(30)
 		var before := int(v.session.surfaces.player_state(0).get("rest_count", 0))
 		v.session.surfaces.open_inn(&"far_inn", "Far away", 5)
 		v.session.surfaces.submit(0, &"rent_room", {inn_id = &"far_inn", nights = 1})
@@ -178,7 +185,8 @@ func _run() -> void:
 		var st := _line().state(0)
 		var hers := await _marta_says()
 		_ok("FN4", int(v.session.surfaces.player_state(0).get("rest_count", 0)) == before + 1 and _line().current_step_id(0) == "errand" and "welcome" in (st["set_aside"] as Array)
-			and not ("welcome" in (st["done"] as Array)) and not (hers[0] in guest), "a bed elsewhere is a night, not her welcome", [st["done"], st["set_aside"], hers[0]])
+			and not ("welcome" in (st["done"] as Array)) and not (hers[0] in guest), "a bed elsewhere is a night, not her welcome",
+			[int(v.session.surfaces.player_state(0).get("rest_count", 0)) - before, _line().current_step_id(0), st["done"], st["set_aside"], hers[0]])
 		_ok("FN5", not bool(_at_the_market()[0]) and bool(stranger.call(hers[0])), "planted: the night alone does not pass FN1, and a stranger's words are told apart", hers[0])
 	la.queue_free()
 	await _frames(4)

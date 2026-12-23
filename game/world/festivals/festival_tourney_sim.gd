@@ -2090,9 +2090,7 @@ func export_state_dict(include_checksum := true) -> Dictionary:
 		body["knob_culture_holiday_density_bps"] = clampi(int(round(knob_culture_holiday_density * float(BPS_BASE))), 0, 20000)
 	if not is_equal_approx(knob_culture_minor_observances, 1.0):
 		body["knob_culture_minor_observances_bps"] = clampi(int(round(knob_culture_minor_observances * float(BPS_BASE))), 0, 20000)
-	if include_checksum:
-		body["checksum_sha256"] = RealmRng.hash_variant(body)
-	return body
+	return RealmRng.sealed(body, "checksum_sha256", true) if include_checksum else body
 
 
 ## Restores exact `FestivalTourneySim` state from `export_state_dict`, rejecting tampered snapshots!

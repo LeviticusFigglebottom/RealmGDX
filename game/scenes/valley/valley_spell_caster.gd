@@ -121,6 +121,12 @@ var _time := 0.0
 var _will_t := 0.0                  # Will's clock (advanced by tick, or by step_once when a test steps directly)
 var _in_tick := false
 var _frame_us := 0
+## Cloud WE (docs/cloud/we/fire.md): the weather that acts on the sites, a sim or whatever carries one (WeatherActs);
+## the bound session unless a test sets its own. The rain falls inside each step, the wind asks once a second.
+var weather_src: Variant = null:
+	get:
+		return weather_src if weather_src != null or _session_w == null else _session_w.get_ref()
+var fire_wind := ValleyFireWind.new()
 var _session_w: WeakRef = null      # the bound ValleySession: its notice board knows the spells a player has learned
 ## A learned spell's staff tracer and audio key, by its substance (the three SPELLS rows use these keys).
 const ELEMENT_OF_SUBSTANCE := {"heat": "fire", "water": "water", "charge": "charge", "cold": "frost"}
@@ -152,6 +158,7 @@ func bind_session(session: Object) -> void:
 	_session_w = weakref(session)
 	_JourneyKnobs.apply_caster(knobs, _JourneyKnobs.overrides_of(session))   # the journey's magic and fire knobs (c-config)
 	settlement_id = int(session.get("active_settlement_id"))
+	fire_wind.world_seed = int(session.get("world_seed")) if session.get("world_seed") != null else 1
 	var sess_bridge: Variant = session.get("m9_spell_bridge")
 	if sess_bridge is _M9Bridge:
 		m9_bridge = sess_bridge as _M9Bridge
@@ -520,6 +527,14 @@ func ensure_site_near(world_p: Vector3) -> ValleyMatterSite:
 	return null
 
 
+## Cloud WE: the wind is bringing fire to this building, so it wakes (on a worker thread, or here with `sync_build`).
+func wake_plan_site(st: Dictionary) -> void:
+	if sync_build:
+		add_site({id = String(st["id"]), kind = String(st["type"]), seed = int(st["seed"]), xf = site_xf(st)})
+	elif not _pending.has(String(st["id"])):
+		_start_build(st)
+
+
 ## A site plan row's local -> world transform (voxel_overworld.gd: Basis(UP, rot * PI / 2), ground height).
 func site_xf(st: Dictionary) -> Transform3D:
 	var p2: Vector2 = st["pos"]
@@ -530,6 +545,8 @@ func site_xf(st: Dictionary) -> Transform3D:
 func _drop_cold_site() -> bool:
 	for i in sites.size():
 		var s := sites[i]
+		if fire_wind.heat.has(s.site_id) or s.region.tick - s.lit_tick < 120:
+			continue                      # sparks are on it, or it has just been lit and nobody has seen the flame yet
 		if s.watch.fires.is_empty() and (magic_of[s.site_id] as MagicSystem).bolts.is_empty() and (magic_of[s.site_id] as MagicSystem).casts.is_empty():
 			remove_site(s)
 			return true
@@ -985,9 +1002,10 @@ func step_once() -> void:
 	var sim_us := 0
 	for s in stepping:
 		var ts := Time.get_ticks_usec()
-		s.region.step_once()
+		s.step_matter()
 		sim_us += Time.get_ticks_usec() - ts
 	_post_step(stepping, {})
+	fire_wind.step(self)
 	step_ms.append((Time.get_ticks_usec() - t0) / 1000.0)
 	sim_ms.append(sim_us / 1000.0)
 	_trim()
@@ -1009,6 +1027,7 @@ func _tick_async(delta: float) -> void:
 ## Async: one step for every site that should step now, on a worker thread. The main thread's part (focus points,
 ## the ladder's knobs, MagicSystem.tick: casts released, bolts flown, impacts written into the sim) runs here first.
 func _kick() -> void:
+	fire_wind.step(self)                 # between two steps: no worker holds a sim now
 	var stepping := _pre_step()
 	if stepping.is_empty():
 		return
@@ -1031,7 +1050,7 @@ func _worker_step(job: Dictionary) -> void:
 	var sim_us := 0
 	for s: ValleyMatterSite in job.sites:
 		var ts := Time.get_ticks_usec()
-		s.region.step_once()
+		s.step_matter()
 		sim_us += Time.get_ticks_usec() - ts
 		s.watch.prefetch()              # the building's lattice count for the next watch step, read here, not on the main thread
 		if bool(job.meshes):
@@ -1082,7 +1101,9 @@ func _pre_step() -> Array[ValleyMatterSite]:
 	var out: Array[ValleyMatterSite] = []
 	var r := ladder.rung()
 	var radius := float(knobs["perf.matter_radius_m"]) * float(r.focus_scale)
+	var damp := WeatherActs.damp01(weather_src)
 	for s in sites:
+		s.rain_now = damp
 		var pts: Array = []
 		var near := false
 		var in_focus := false
@@ -1234,13 +1255,17 @@ func _on_deed(site: ValleyMatterSite, d: Dictionary) -> void:
 			arson["kind_name"] = "Arson"
 			arson["from_kind"] = String(d.kind_name)
 			sunk = deed_sink.call(arson)
+			if sunk is Dictionary and bool((sunk as Dictionary).get("smoulder", false)):
+				_reported.erase(key)       # cloud WE: the rain put it out and nothing burned yet; if it takes after all, it is told
 		elif not (burn and ps >= 0):
 			sunk = deed_sink.call(rec)
 	if first_burn:
 		# The sink may own this building's Chronicle deed (the tithe granary: ValleyDeeds.burn_granary submits it). Then
 		# the caster does not submit its own: no Chronicle deed is sent twice.
 		var sd: Dictionary = sunk if sunk is Dictionary else {}
-		if String(sd.get("chronicle", "")) != "":
+		if bool(sd.get("smoulder", false)):
+			pass
+		elif String(sd.get("chronicle", "")) != "":
 			rec["chronicle"] = {"ok": bool(sd.get("chronicle_ok", false)), "action": "DEED_BURN_BUILDING", "via": "deed_sink",
 				"deed": String(sd.get("chronicle", "")), "tick": int((sd.get("chronicle_result", {}) as Dictionary).get("tick", 0)),
 				"site": site.site_id}
