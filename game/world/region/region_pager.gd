@@ -23,9 +23,12 @@ const FIELD_M := 560.0              # a page's field is started inside this dist
 const FIELD_DROP_M := 700.0
 const _CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
 var frame_budget_us := 1000         # all the pager's main-thread work a frame (STREAMING.md); one step may overrun it
+var held_reads := true                # while everyone is held a frame may carry several of the steps that end it in play (_LAST), and HELD_UPLOADS times the uploads
+var steps_own_share := true          # the steps have at least half the budget to themselves, however long the looking round took (_run_steps); a measurement switches it off
 var held_sites_first := true         # what a held arrival waits for goes first (_held_steps_to_front) ...
 var held_alone := true               # ... and has the frame and the threads while nobody plays; a measurement switches both off (tools/perf/slow_ground.gd)
 const ALL_HELD_M := 64.0
+const HELD_UPLOADS := 4
 const HELD_BUDGET_US := 12000        # ... but this much while an arrival is held: the card is up and nobody sees the frames
 const HOUSES_WHOLE_M := 140.0        # houses_stand: nearer than this a place stands whole, further off as its silhouette
 var upload_budget_bytes := 4 << 20  # buffers handed to the rendering server a frame (_step_upload)
@@ -823,16 +826,26 @@ func _run_steps(t0: int) -> void:
 	if held_sites_first:
 		_held_steps_to_front()
 	var budget := HELD_BUDGET_US if _all_held else frame_budget_us
+	# The wants ran on the same clock. Where a core is slow they take the whole millisecond, and then the country came in at one step
+	# a frame, however small the step: a town's 600 in half a minute.
+	var now := Time.get_ticks_usec()
+	if not _misc_steps.is_empty() or not _commit.is_empty():
+		var st: Array = stats.get_or_add("starved", [0, 0])            # frames with something to do; those in which the wants left it no time
+		st[0] = int(st[0]) + 1
+		st[1] = int(st[1]) + int(now - t0 >= budget)
+	var until := maxi(t0 + budget, now + budget / 2) if steps_own_share else t0 + budget
+	# One read-back a frame spares the ride a stall of the card. A held arrival waits for hundreds of them, and the card is up.
+	var one_last := not (_all_held and held_reads)
 	while true:
-		if ran > 0 and Time.get_ticks_usec() - t0 > budget:
+		if ran > 0 and Time.get_ticks_usec() > until:
 			return
-		if not held and not _misc_steps.is_empty() and not _must_wait(_misc_steps[0]) and (ran == 0 or not _misc_steps[0].get_method() in _LAST):
+		if not held and not _misc_steps.is_empty() and not _must_wait(_misc_steps[0]) and (ran == 0 or not one_last or not _misc_steps[0].get_method() in _LAST):
 			var ms := Time.get_ticks_usec()
 			var mstep: Callable = _misc_steps.pop_front()
 			mstep.call()
 			_note_step(str(mstep.get_method()), Time.get_ticks_usec() - ms)
 			ran += 1
-			if mstep.get_method() in _LAST:
+			if one_last and mstep.get_method() in _LAST:
 				return
 			continue
 		if _commit.is_empty():
@@ -2951,7 +2964,7 @@ func _dispatch_uploads() -> void:
 func _must_wait(step: Callable) -> bool:
 	var m := step.get_method()
 	if m in _UPLOADS:
-		return _uploading() or _frame_bytes >= upload_budget_bytes
+		return _uploading() or _frame_bytes >= upload_budget_bytes * (HELD_UPLOADS if _all_held and held_reads else 1)
 	if m in _SHOWS:
 		return _uploading() or not _up_batch.is_empty()
 	return false
