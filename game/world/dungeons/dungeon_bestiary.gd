@@ -390,6 +390,12 @@ func _go_round(rec: Dictionary, rows: Array) -> bool:
 		rec["still_t"] = sim_time
 		_face(rec, hw)
 		return true
+	# Near enough to strike and nothing between them: it strikes, whatever its way was. (On its way round it asked for a clear
+	# floor right into his own place, which a ledge under his feet never gives: it stood before him and never began.)
+	if not walled and me.distance_to(hero) * S <= float(rec.radius) + PLAYER_RADIUS_M + float(rec.reach_m):
+		rec["round"] = false
+		rec.erase("way")
+		return false
 	if not walled and paths.walk_clear(me, hero, 0.0 if held or bool(rec.get("round", false)) else short):
 		rec["round"] = false
 		rec.erase("way")
@@ -1256,6 +1262,10 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 		var pc := world_to_cell(actor.global_position)
 		var flat := Vector3(pc.x - float(rec.cell.x), 0.0, pc.z - float(rec.cell.z))
 		var surf := pc - flat.normalized() * minf(gap, flat.length()) if flat.length() > 0.01 else pc
+		# He stands lower or higher in reach of its arm (in the water below a brink, on a ledge): MonsterAI would count the
+		# height as distance and walk at him for ever.
+		if absf(pc.y - float(rec.cell.y)) > 2.0 and pc.distance_to(Vector3(rec.cell)) * S <= float(rec.radius) + PLAYER_RADIUS_M + float(rec.reach_m):
+			surf.y = float(rec.cell.y)
 		ai.set_actor_slot(slot, surf - a_off, maxf(actor.hp, 0.0), false, active)
 		if actor.vitals != null:    # b-combat-sys: a winded hero is pressed (ai_reactions press_the_winded)
 			(ai.actors_by_slot[slot] as Dictionary)["stamina_frac"] = actor.vitals.stamina / maxf(actor.vitals.max_stamina, 1.0)
@@ -1320,6 +1330,7 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	ai.cell_pos = Vector3(rec.cell)        # MonsterAI keeps dungeon cells between steps
 	_apply_venom(ai, rows)
 	var st := String(res.get("state", "idle"))
+	_at_bay(rec, rows, st)
 	if st == "telegraph":
 		rec.hold_t = float(rec.windup_s)    # the wind-up the player can read and answer
 		rec["blows"] = int(rec.get("blows", 0)) + 1
@@ -1337,6 +1348,21 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 			rec.yaw = atan2(to.x, to.z)
 	_consume_events(rec, rows, out, reactor, a_off)
 	return sensed
+
+
+## A body that flees at the last of its health and gets nowhere for BAY_S with him before it turns and fights for BAY_FIGHT_S.
+const BAY_S := 0.8
+const BAY_M := 3.0
+const BAY_FIGHT_S := 4.0
+
+func _at_bay(rec: Dictionary, rows: Array, st: String) -> void:
+	var me := Vector3(rec.cell)
+	if st != "flee" or (rec.get("bay_at", Vector3.INF) as Vector3).distance_to(me) * S > 0.4:
+		rec["bay_at"] = me
+		rec["bay_t"] = sim_time
+	elif sim_time - float(rec.bay_t) > BAY_S and _nearest_pos(rec, rows).distance_to(cell_to_world(rec.cell)) < BAY_M:
+		(rec.ai as MonsterAI).cornered_steps = int(BAY_FIGHT_S * AI_HZ)
+		rec["bay_t"] = sim_time
 
 
 ## A body quicker or slower than MonsterAI's walk goes its own pace along the same way, in pieces short enough that no
@@ -1697,7 +1723,7 @@ func _give_ground(rec: Dictionary, rows: Array) -> void:
 func _try_lunge(rec: Dictionary, rows: Array) -> bool:
 	var t := EncounterTuning.species(String(rec.species))
 	var lunge := float(t.get("lunge_m", 0.0))
-	if lunge <= 0.0 or sim_time < float(rec.get("lunge_cool_at", 0.0)) or String(rec.special) != "":
+	if lunge <= 0.0 or (rec.ai as MonsterAI).state == &"flee" or sim_time < float(rec.get("lunge_cool_at", 0.0)) or String(rec.special) != "":
 		return false
 	var me := cell_to_world(rec.cell)
 	for row: Dictionary in rows:
