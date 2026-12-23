@@ -6,6 +6,8 @@ extends SceneTree
 ##   WR1  the seeds have such doors: how many, with how long a way round
 ##   WR2  every one that has a way within DungeonBestiary.LEASH_M is walked: from the door to the hero, the seconds, the metres
 ##        walked and the rooms gone through in its row; nobody throws himself at the door
+##   WR4  no way and no walk goes through the wood of a shut leaf, at whatever cell it is felt (the leaf is one cell thick)
+##        (these plans hardly have a loop of ordinary length: one place made by hand has, and is walked with the rest)
 ##   WR3  planted: the way is blocked half along it, and the ways do not know it: it does not arrive
 ## Told: a door one gets past beside its leaf (a way round under BESIDE_M), with a map of the spot.
 ##   godot --headless --path game --script res://world/dungeons/tests/test_door_way_round.gd [-- --kinds=delve_hold,mine|all --seeds=1-12]
@@ -27,6 +29,9 @@ var lengths: Array[float] = []
 var beside: Array[String] = []
 var fell_short: Array[String] = []
 var planted := {}
+var _hand_done := false
+var _leaf := AABB()
+var through: Array[String] = []
 
 
 func _initialize() -> void:
@@ -74,6 +79,7 @@ func _run() -> void:
 		print("  PAST THE LEAF %s" % bs)
 	_ok("WR2", walked > 0 and fell_short.is_empty() and blows == 0, "%d walked, %d did not arrive %s, %d threw themselves at the door" % [walked, fell_short.size(), str(fell_short), blows])
 	_ok("WR3", not planted.is_empty() and not bool(planted.came), "planted, the way blocked half along it: %s" % str(planted.get("row", "nobody to plant")))
+	_ok("WR4", through.is_empty(), "%d ways or walks went through a shut leaf %s" % [through.size(), str(through)])
 	print("SUMMARY: %d passed, %d failed" % [_p, _f])
 	quit(0 if _f == 0 else 1)
 
@@ -106,6 +112,9 @@ func _level(label: String, p: Dictionary, lv: int) -> void:
 			one = rec
 		else:
 			rec.alive = false
+	if not one.is_empty() and not _hand_done:
+		_hand_done = true
+		_hand_made(b, one)
 	if not one.is_empty():
 		var ai: MonsterAI = one.ai
 		ai.species_data = ai.species_data.duplicate(true)
@@ -113,6 +122,50 @@ func _level(label: String, p: Dictionary, lv: int) -> void:
 		for bk2: Dictionary in leaves:
 			_door(label, b, one, bk2, o, built)
 	b.free()
+
+
+## Two rooms with a door between them and a passage that leads round by the south: the plans hardly have such a loop
+## within reach (told to the dungeons lane), so the way of ordinary length is walked here, with the same legs.
+func _hand_made(b: DungeonBestiary, one: Dictionary) -> void:
+	var size := Vector3i(152, 52, 112)
+	var open: Array[Rect2i] = [Rect2i(8, 8, 64, 64), Rect2i(80, 8, 64, 64), Rect2i(72, 30, 8, 20), Rect2i(8, 84, 136, 20),
+		Rect2i(12, 72, 24, 12), Rect2i(116, 72, 24, 12)]
+	var vol := VoxelVolume.new()
+	vol.create(size)
+	var free := {}
+	for x in size.x:
+		for z in size.z:
+			var air := open.any(func(q: Rect2i) -> bool: return q.has_point(Vector2i(x, z)))
+			if air:
+				free[Vector2i(x, z)] = true
+			for y in size.y:
+				if y < 10 or y >= 48 or not air:
+					vol.set_voxel(x, y, z, 1)
+	var cols := {}
+	for c: Vector2i in free:
+		var clear := true
+		for dx in range(-4, 5):
+			for dz in range(-4, 5):
+				clear = clear and (dx * dx + dz * dz > 20 or free.has(c + Vector2i(dx, dz)))
+		if clear:
+			cols[c] = PackedInt32Array([10])
+	var leaf := PackedInt32Array()
+	leaf.resize(20 * 38)
+	leaf.fill(1)
+	var was := [b._stand_cols, b.paths, b._walls]
+	b._stand_cols = cols
+	b.paths = DungeonPaths.build(cols)
+	b._walls = vol
+	var ai: MonsterAI = one.ai
+	ai.species_data = ai.species_data.duplicate(true)
+	ai.species_data["archetype_id"] = "great_beast"
+	var built := {volume = vol, blockers = [], rooms = {
+		north_west = {lo = Vector3i(8, 10, 8), hi = Vector3i(72, 48, 72)}, north_east = {lo = Vector3i(80, 10, 8), hi = Vector3i(144, 48, 72)},
+		passage = {lo = Vector3i(8, 10, 84), hi = Vector3i(144, 48, 104)}}}
+	_door("made by hand", b, one, {id = "lock:hand", lo = Vector3i(75, 10, 30), hi = Vector3i(76, 48, 50), leaf = leaf}, Vector3i.ZERO, built)
+	b._stand_cols = was[0]
+	b.paths = was[1]
+	b._walls = was[2]
 
 
 func _door(label: String, b: DungeonBestiary, one: Dictionary, bk: Dictionary, o: Vector3i, built: Dictionary) -> void:
@@ -136,6 +189,12 @@ func _door(label: String, b: DungeonBestiary, one: Dictionary, bk: Dictionary, o
 		one.radius = 0.4
 		one.room_c = DungeonPaths.TIGHT
 		var pts := b.paths.way(from, to)
+		var last := from
+		for q: Vector3 in pts:
+			if AABB(Vector3(lo) - Vector3(0, 24, 0), Vector3(hi - lo) + Vector3(0, 24, 0)).intersects_segment(last, q) != null:
+				through.append("%s %s side %d, the way" % [label, id, side])
+				break
+			last = q
 		if not b._comes_to(pts, to, 2.0):
 			none += 1
 			continue
@@ -148,9 +207,12 @@ func _door(label: String, b: DungeonBestiary, one: Dictionary, bk: Dictionary, o
 			beside.append("%s %s, %.1f m" % [label, id, m])
 			_map(b, built, mid, lo, hi, from, to, pts)
 		walked += 1
+		_leaf = AABB(Vector3(lo) - Vector3(0, 24, 0), Vector3(hi - lo) + Vector3(0, 24, 0))
 		var got := _walk(b, one, from, to, m, built, o)
 		var row := "%s %s side %d: a way round of %.1f m, %s after %.1f s and %.1f m on foot, through %s" % [label, id, side, m, "at the hero" if got.came else "%.1f m from the hero" % got.left, got.t, got.went, " > ".join(got.rooms)]
 		print("    " + row)
+		if bool(got.crossed):
+			through.append("%s %s side %d, on foot" % [label, id, side])
 		if not bool(got.came):
 			fell_short.append("%s %s side %d" % [label, id, side])
 		elif planted.is_empty() and m > 6.0:
@@ -185,6 +247,7 @@ func _walk(b: DungeonBestiary, one: Dictionary, from: Vector3, to: Vector3, m: f
 	var went := 0.0
 	var left := INF
 	var came := false
+	var crossed := false
 	while t < m / 1.2 + 12.0 and not came:
 		t += 1.0 / HZ
 		var was := Vector3(one.cell)
@@ -192,13 +255,14 @@ func _walk(b: DungeonBestiary, one: Dictionary, from: Vector3, to: Vector3, m: f
 		hero.vitals.reset()
 		var now := Vector3(one.cell)
 		went += was.distance_to(now) * S
+		crossed = crossed or _leaf.intersects_segment(was, now) != null
 		for rid: String in built.rooms:
 			var rm: Dictionary = built.rooms[rid]
 			if AABB(Vector3((rm.lo as Vector3i) - o), Vector3((rm.hi as Vector3i) - (rm.lo as Vector3i))).has_point(now + Vector3.UP * 2.0) and (rooms.is_empty() or rooms[-1] != rid):
 				rooms.append(rid)
 		left = now.distance_to(to) * S
 		came = left < 2.2 and not b.wall_between(now, to)
-	return {came = came, t = t, went = went, left = left, rooms = rooms}
+	return {came = came, t = t, went = went, left = left, rooms = rooms, crossed = crossed}
 
 
 ## The floor round a door from above, two cells to a letter: # wall at the chest, . a floor one stands on, D the leaf, * the way, A and B the spots.

@@ -274,7 +274,7 @@ func _run() -> void:
 		other.home = other.cell
 		other["hunt"] = {}
 		had = best.wake_radius(other, {})
-	var home_at := -1.0
+	var home_at := -1.0                                    # (his post is a step away: nearly all of it is the looking about)
 	var t9 := 0.0
 	while t9 < 14.0 and home_at < 0.0:
 		await physics_frame
@@ -282,7 +282,7 @@ func _run() -> void:
 		t9 += 1.0 / Engine.physics_ticks_per_second
 		if not wolf.has("tells") and Vector3(wolf.cell).distance_to(Vector3(wolf.home)) * ValleySiteDungeons.S < 1.5:
 			home_at = t9
-	_ok("SD9", gave_up > 0.0 and home_at > 3.0, "he looks about and is at his post again after %.1f s" % home_at)
+	_ok("SD9", gave_up > 0.0 and home_at > 1.5, "he looks about and is at his post again after %.1f s" % home_at)
 	_ok("SD9", not other.is_empty() and best.wake_radius(other, {}) > had * 1.4, "and one he passed is roused: notices from %.1f m, before %.1f m" % [best.wake_radius(other, {}), had])
 	if not other.is_empty():
 		other.erase("told_until")
