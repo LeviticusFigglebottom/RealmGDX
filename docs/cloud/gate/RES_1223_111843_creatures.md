@@ -1,4 +1,4 @@
-# Result 1223_111843_creatures (partial, 13:05 UTC, by GT5; 8 of 10)
+# Result 1223_111843_creatures (partial, 13:06 UTC, by GT5; 9 of 10)
 - taken by GT5, 2026-12-23 12:15 UTC
 - branch: claude/prod-roost-beast @ e7513099; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -12,8 +12,9 @@
 | test_ws8_dungeon_occupants | **red** (exit 1) | 149 | 2.5 | 0 | 1 |
 | test_fauna_life | PASS | 114 | 2.6 | 0 | 0 |
 | test_biome_fauna | PASS | 150 | 2.7 | 0 | 1 |
+| test_wide_bodies | PASS | 602 | 2.4 | 0 | 0 |
 
-Still to come: test_wide_bodies, test_wild_monsters
+Still to come: test_wild_monsters
 
 ### test_ws8_dungeon_occupants: failing lines
 ```
