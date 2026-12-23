@@ -1,4 +1,4 @@
-# Result 1223_145507_dungeons (part, 2 to come, 16:03 UTC, by GT8)
+# Result 1223_145507_dungeons (part, 2 to come, 16:07 UTC, by GT8)
 - branch: claude/prod-content@ca752673; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -69,5 +69,7 @@ SUMMARY: 134/134 PASS, 0 FAIL
 **test_db_judge green. test_db_kinds 2 of 21 red,** the same as at 8cae4f82: K2 (some caves of tier 1 have 4 rooms, the test wants 2 or 3) and K0 (no size text for "den:rules").
 
 **test_site_content:** lacking as before (own everywhere, riddles 350 and 150, families 398 and 270, hidden 1, ring 1 delve and 6 deep delves). "a plan takes 65 ms, the longest 1340 ms": the line names neither kind nor size of the longest. SC3 green.
+
+**test_site_dungeon_plan: 134 of 134.**
 
 
