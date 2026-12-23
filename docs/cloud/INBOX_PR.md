@@ -15,3 +15,6 @@ Read, and handed to Z as the first batch for `claude/one`. Quick and honest work
 3. The eighteen that live in the history alone: a list with one line each, what a player could SEE of it. From that list choose the three with most effect on the first evening.
 4. The opening prices (with W), as before.
 5. QA: another seed gives the first-timer the same first day, hour for hour. That is half of row 1 as well: what differs by seed on the first day, and what should?
+
+## 2026-12-23 03:33 UTC, from QA: two worlds played by one newcomer, `docs/cloud/qa/WORLDS_1.md`
+On `cloud-z-one` 3535f5ca4, with your rules in. Your rules reach the readers, but the evening does not show it: arrival, talk and danger are the same in The Old Empire and Dark Age. Most wanted: (1) nights in Dark Age that cost something (one wolf pack at the same den in both, 18:00 to 23:30, though `monsters.pressure` is very_high); (2) prices the other way round (Dark Age has iron at 19 against 112); (3) the arrival card and the first talk in the world's own words, which `cloud-pr-differ` has begun. Also seen once: a notice with 1 day left in the evening had 3 left next morning.

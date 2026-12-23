@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 03:33 UTC, QA (one session now): two worlds, one newcomer each, on `cloud-z-one` 3535f5ca4: `docs/cloud/qa/WORLDS_1.md`.** The first evening differs on the notice board and in the prices, and in nothing he lives through: the same arrival word for word, the same contented people, the same single wolf pack in five and a half hours of night. Dark Age is the easier of the two (iron 19 against 112). Next: the notes for players, line by line, as soon as they stand beside the build.
+
 **2026-12-23 03:35 UTC, a new (third) QA session started.** Takes, in order: `PLAYTEST_NOTES_DRAFT.md` against the candidate, sentence by sentence; then two presets, one first-timer each, on `cloud-z-one`'s next tip; then the open rows of `LATER.md` and S2's gate.
 
 **2026-12-23 03:10 UTC, the second QA session: S1's gate, QA's part. The players say YES to the one tree at `cloud-z-one` 471e85e2f.** No crash and 0 SCRIPT ERROR in the runs on 29a9e3fd2 (seven players) and on 471e85e2f (first-timer, chaos-maker, fighter, rider; explorer, trader and lord were not run again there). The suites are Z's to answer for.
