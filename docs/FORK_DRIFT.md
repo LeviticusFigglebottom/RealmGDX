@@ -60,7 +60,7 @@ The report has five parts: Summary, Most drifted names, class_name collisions, C
 | Count | What |
 |---:|---|
 | 24 | Godot projects scanned (game/ + spikes/* with project.godot) |
-| 2058 | GDScript files scanned (tests/, .godot/, bin/, results/, reference/, analysis/ skipped) |
+| 2064 | GDScript files scanned (tests/, .godot/, bin/, results/, reference/, analysis/ skipped) |
 | 214 | Script names copied into more than one project |
 | 796 | Copies of those names |
 | 34 | Names whose copies are all byte-identical |

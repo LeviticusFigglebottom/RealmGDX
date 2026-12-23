@@ -58,7 +58,7 @@ func _say(lv: Node, text: String) -> void:
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var out: Array = []
 	var h := _homes(lv)
-	if h == null:
+	if h == null or AwayTown.is_away(lv):   # cloud Y: his house and the houses for sale are the home town's
 		return out
 	for site: String in h.site_ids():
 		var hs := h.house(site)

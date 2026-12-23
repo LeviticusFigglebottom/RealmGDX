@@ -74,7 +74,7 @@ func replan() -> void:
 
 func _towns_key_of(lv: Node) -> String:
 	var d := SettlementServices.design_of(lv)
-	return "%d:%d" % [_seed(lv.get(&"session")), d.get_instance_id() if d != null else 0]
+	return "%d:%d:%d" % [_seed(lv.get(&"session")), d.get_instance_id() if d != null else 0, AwayTown.sid_of(lv)]
 
 
 ## Belorgard as a town record: its tier and wealth from town_life.json, its places at the live landmarks.
@@ -96,7 +96,9 @@ func valley_town(lv: Node) -> Dictionary:
 		places.append({"kind": String(p["kind"]), "pos": pos, "building_id": "valley:" + String(p.get("landmark", ""))})
 	var s: Object = lv.get(&"session")
 	var name := String(s.call(&"settlement_name")) if s != null and s.has_method(&"settlement_name") else ""
-	return {"sid": VALLEY_SID, "entity": 1, "name": name, "tier": String(vd.get("tier", "village")), "wealth": int(vd.get("wealth", 1)),
+	# Cloud Y: down the road (region off) the same doors are another town's, with its own keepers, shelves and friends.
+	var away := AwayTown.sid_of(lv) & 0xFFFFFF if AwayTown.is_away(lv) else 0
+	return {"sid": VALLEY_SID if away == 0 else "%s_%d" % [VALLEY_SID, away], "entity": 1 + away, "name": name, "tier": String(vd.get("tier", "village")), "wealth": int(vd.get("wealth", 1)),
 		"culture": "", "family": "", "trades": [], "facts": {}, "buildings": [], "places": places}
 
 
@@ -156,7 +158,7 @@ func crises_at(lv: Node, sid: String) -> Array:
 	var s: Object = lv.get(&"session")
 	if s == null:
 		return out
-	if sid == VALLEY_SID:
+	if sid == VALLEY_SID or sid.begins_with(VALLEY_SID + "_"):
 		var dl: Object = s.get(&"deeds")
 		var store: Variant = dl.get(&"store") if dl != null else null
 		var rs: Array = []

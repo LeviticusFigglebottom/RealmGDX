@@ -83,7 +83,7 @@ var _wolf_alive: Dictionary = {}
 
 func _init() -> void:
 	acts = WildPlaces.load_json(ACTS_REL)
-	wp = WildPlaces.new(WildPlaces.with_acts(WildPlaces.load_json(WildPlaces.DATA_REL), acts))
+	wp = WildPlaces.new(WildPlaces.whole(acts))
 	wn = WildNests.new()
 	wc = WildCountry.new(wp)
 	wcn = WildCountryNests.new(wc)
@@ -214,6 +214,7 @@ func _plan_country(lv: Node) -> void:
 	# with the years, and a country place must not move for them).
 	country_list = wc.plan(_seed(lv), t, plan_list.filter(func(r: Dictionary) -> bool: return String(r.get("source", "")) in ["anchor", "native"]))
 	country_nests = wcn.plan(_seed(lv), t, country_list)
+	wc.add_scenic(_seed(lv), t, country_list, country_nests, float(wcn.rules.get("place_clear_m", 260.0)))
 	wn.set_country(country_nests)
 	country_ms = float(wc.stats.get("ms", 0.0)) + float(wcn.stats.get("ms", 0.0))
 
@@ -958,7 +959,8 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	for k: Variant in (r["set"] as Dictionary).keys():
 		pst[String(k)] = maxi(int(pst.get(String(k), -1)), int((r["set"] as Dictionary)[k]))
 	if String(r.get("rumour", "")) == "tended":
-		var line := WildPlaces.fill(String(wp.rules.get("tended_rumour", "")), {"title": String((wp.places[poi] as Dictionary).get("title", poi)),
+		var tended := "tended_scenic" if poi.begins_with(WildPlaces.SCENIC) else ""
+		var line := WildPlaces.fill(String(w.get(tended, "")) if tended != "" else String(wp.rules.get("tended_rumour", "")), {"title": String((wp.places[poi] as Dictionary).get("title", poi)),
 			"town": String(s.settlement_name(int(s.active_settlement_id)))})
 		st.add_log(day, "tended", id, line)
 		_rumour(lv, "wild_place:%s:tended:%d" % [id, day], line)
@@ -969,7 +971,13 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	# What you learn here points you on (QA audit 1 #10: pray, look and listen gave words and nothing else): once a
 	# day a place tells of the nearest place you have not found, and it goes on your map.
 	var used: Dictionary = st.slot(slot)["used"]
-	if bool(r.get("reveal", false)) and int(used.get("%s|reveal" % id, -1)) != day:
+	var own_n := int(r.get("reveal_n", 0))                  # an act that is itself about knowing (once a day by its own rule)
+	if own_n > 0:
+		var many := reveal_near(lv, p["pos"], 10000.0, own_n)
+		if not many.is_empty():
+			r["revealed"] = many
+			r["text"] = (String(r["text"]) + " " + WildPlaces.fill(String(w.get("boon_reveal", "")), {"list": _titles(many)})).strip_edges()
+	elif bool(r.get("reveal", false)) and int(used.get("%s|reveal" % id, -1)) != day:
 		var rs := reveal_near(lv, p["pos"], 10000.0, 1)
 		if not rs.is_empty():
 			used["%s|reveal" % id] = day
