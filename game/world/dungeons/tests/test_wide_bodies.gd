@@ -234,18 +234,19 @@ func _walk_out(label: String, b: DungeonBestiary, from: Vector3, box: Array, doo
 			(out_lost.get_or_add(sp2, []) as Array).append("%s (%.1f m before the door)" % [label, new.left])
 		elif float(old.left) < 2.0 and float(new.left) > 3.5:
 			(door_lost.get_or_add(sp2, []) as Array).append("%s (%.1f m before it, at %s)" % [label, new.left, Vector3i(new.cell)])
+	var pace := DungeonBestiary.STRIDE_CELLS      # (the game's own longest step: one of 3 cells hopped a wall one cell thin into a pocket nobody walks into)
 	for k in 8:
 		var rec := {cell = at, yaw = 0.0, room_c = goes}
 		var dir := Vector3(cos(TAU * k / 8.0), 0.0, sin(TAU * k / 8.0))
 		for t in 60:
-			rec.cell = b._move_clamped(rec, Vector3(rec.cell), Vector3(rec.cell) + dir * 3.0)
+			rec.cell = b._move_clamped(rec, Vector3(rec.cell), Vector3(rec.cell) + dir * pace)
 		pushed += 1
 		if not paths.room_at(Vector3(rec.cell), w):
 			into_wall.append("%s %s to side %d at %s" % [label, who[0], k, Vector3i(rec.cell)])
 		# now as the old rule leaves it: shoved against that wall, and then on its way
 		var shoved := {cell = at, yaw = 0.0, room_c = DungeonPaths.TIGHT}
 		for t2 in 60:
-			shoved.cell = b._move_clamped(shoved, Vector3(shoved.cell), Vector3(shoved.cell) + dir * 3.0)
+			shoved.cell = b._move_clamped(shoved, Vector3(shoved.cell), Vector3(shoved.cell) + dir * pace)
 		if paths.room_at(Vector3(shoved.cell), w):
 			continue
 		freed += 1
