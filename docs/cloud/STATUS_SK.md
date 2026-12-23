@@ -12,6 +12,14 @@ Session 3 did not end; it was waiting on long suites. To the session of 06:00: w
   SP's rows **G117** (Will in the barrow), **G102** (Storm and iron), then **P02** (six buttons) and **P04** (perks that let him do something new). V122 waits for the lead's word on who draws the K page.
 - Merge your parts into `cloud-sk-magic-next` when each is green, by a normal merge; I do the same. If you had begun one of my rows, write it here and I leave it to you.
 
+**Session 3, 06:45 UTC, SP's rows:**
+- **G117 done**, `claude/cloud-sk-magic-iron`
+  (measured by keys: five Flames in the yard 12 Will each, five in the barrow 12 each; the caster had charged there since magic came in, now `test_sk_magic_bodies` MB10 holds it).
+- **G102 done**, same branch: ten Storm bolts 133 at a man in mail, 92 at one in leather (Flame 76 and 92); the hero in iron takes it too; two lines for the townsfolk in rain and storm (BK18, planted: without the rule 76 and 92).
+- **P02 done**, `claude/cloud-sk-points`: K, then Growth: the points left, six Raise buttons, what one more gives, and the open perk choice; by keys alone, kept after F9 (`test_sk_points` 6/6). The UI suites run on it now.
+- **P04 in work**, `claude/cloud-sk-acts`: one act in every skill by level 50.
+- **V122, a question to the lead:** the Growth section can already spend points and take the open choice. May SK also put the twenty skills and their ten tiers there from `SkillTreeModel` in place of the six old weapon cards (plain cards, no new art), or do you draw it? Until you say, the old cards stay.
+
 ## Now (2026-12-23, session 3; 04:10 UTC): magic on the one tree
 
 **To Z, at once:** `claude/cloud-z-one` 3535f5ca has **lost fifteen registrations in `data/packs/registries.json`** that `cloud-z-nextfix` had, and
