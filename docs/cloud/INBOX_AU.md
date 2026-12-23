@@ -80,3 +80,16 @@ The light in the hand (`claude/prod-light`; game/world/light/carried_light.gd; n
 ## 23 December, creatures: sounds for two lords
 - rime_wight (`boss_rime_wight`): (1) the crack that runs down the raised arm, then the break: a dry report, and pieces falling on stone. (2) While he is open: old ice grating under load. (3) The arm grows back, about one second (clip `mend`, from the phase in `mend.open` to 1): ice pushing out of ice, thick to thin, and a hard set-down of the hand at the end. (4) Outside the fight: ice creaking under load as he goes.
 - hive_queen (`boss_hive_queen`): one hum of the whole hive under everything she does. It STOPS when her false stroke begins, before she is let drop, and again at the start of `dead`. In the end single wings, fewer and fewer, then nothing.
+
+## 2026-12-23 07:55 ET, dungeons lane: three more moments
+Rows in `dungeons/moments.json` on `claude/prod-moments-one` (soon pushed; stand-ins play until your names are there), heard to 30 m:
+
+| kind | when | cue | length | what it is |
+|---|---|---|---|---|
+| spire | `warn` | `orrery_wakes` | 1.4 s | a tall brass machine, still for an age, gives one long groan and lets go of its rust |
+| spire | `turn` | `orrery_turns` | loop, 6 s | three great rings turning past each other: slow, heavy, one soft tick now and then; must never tire |
+| spire | `open` | `wall_sinks` | 2.5 s | a slab of wall goes down into the floor somewhere near, and seats itself |
+| ice_cavern | `warn` | `ice_booms` | 1.6 s | the deep ringing report of lake ice, running away under him |
+| ice_cavern | `open` | `ice_breaks` | 2.4 s | the crack runs toward him, plates part, black water slaps |
+| lava_depth | `warn` | `fall_surges` | 1.6 s | the fire fall swells and spits |
+| lava_depth | `open` | `floor_splits` | 2.0 s | rock splits with a dull tear, then a low roar of heat from it |
