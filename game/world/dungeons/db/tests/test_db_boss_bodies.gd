@@ -171,6 +171,24 @@ func _run() -> void:
 		got[k] = _hurts_to(k)
 	_ok("BB2", as_drawn(got, k1), "drawn %s at size %.2f, hurts to %s" % [str(DRAWN), k1, str(got)])
 	_ok("BF1", not as_drawn(base, k1), "planted: one reach for every blow (%s) is not as drawn" % str(base))
+	# a false sweep that lands less far than the true one, and only before him
+	var rec2 := bl.boss_rec()
+	var into := bl.fight.shape("sweep")
+	into.merge({false_reach_m = 2.6, false_cone_deg = 150.0}, true)
+	var me2 := bl.best.cell_to_world(rec2.cell)
+	var walls2 := bl.best._walls
+	bl.best._walls = null
+	var blow := func(w: Dictionary, d: float, behind: bool) -> bool:
+		bl._shape(rec2, w)
+		var a := float(rec2.yaw) + (PI if behind else 0.0)
+		bot.hero.vitals.reset()
+		bot.hero.global_position = me2 + Vector3(sin(a), 0.0, cos(a)) * d
+		return String(bl.best._blow(rec2, bot.hero, 1.0).result) != "missed"
+	var true_sweep := bl.fight.shape("sweep")
+	var f2 := {near = blow.call(into, 2.5 * k1, false), far = blow.call(into, 3.4 * k1, false), behind = blow.call(into, 2.0 * k1, true),
+		true_far = blow.call(true_sweep, 3.4 * k1, false), true_behind = blow.call(true_sweep, 2.0 * k1, true)}
+	bl.best._walls = walls2
+	_ok("BB2", f2.near and not f2.far and not f2.behind and f2.true_far and f2.true_behind, "a false sweep lands 2.6 m before him, the true one 4.0 m all round: %s" % str(f2))
 	# he comes near enough for the shorter one
 	bot.hero.global_position = bl.best.cell_to_world(bl.boss_rec().cell) + Vector3(0.0, 0.0, 5.0)
 	var near := INF

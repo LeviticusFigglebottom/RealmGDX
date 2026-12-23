@@ -470,7 +470,13 @@ func _shape(rec: Dictionary, w: Dictionary) -> void:
 	rec["blow_cone_deg"] = float(w.cone_deg)
 	rec["blow_reach_add_m"] = float(w.reach_add_m)
 	if not seen.is_empty():                    # as far as this stroke is drawn, and what a named one adds of its own
-		rec["blow_reach_add_m"] = float(w.reach_add_m) + float(seen.get(rec.tell, seen.get("plain", 0.0))) * float(rec.size_k) - _near_reach(rec)
+		var far := float(seen.get(rec.tell, seen.get("plain", 0.0)))
+		if float(w.get("false_reach_m", 0.0)) > 0.0:       # a false stroke of which only a part lands
+			far = minf(far, float(w.false_reach_m))
+		rec["blow_reach_add_m"] = float(w.reach_add_m) + far * float(rec.size_k) - _near_reach(rec)
+		if float(w.get("false_cone_deg", 0.0)) > 0.0:
+			rec["blow_cone_deg"] = float(w.false_cone_deg)
+			rec["blow_yaw"] = float(rec.yaw)
 	rec["stroke"] = String(w.stroke)
 
 

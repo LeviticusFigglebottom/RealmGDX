@@ -91,7 +91,7 @@ The reading went by the tier alone, and the dwellers' band (site_rules `dweller_
 termite's venom (6 health after each bite) came on top of a blow already near the band. Now:
 - **venom counts**: the bite and what it takes afterwards are together no heavier than the band's blow (`DelveNumbers.dweller_band`);
 - **the reading looks at who lives there**: threat x `DelveNumbers.worst_pack`, how much more the worst pack but the boss's
-  takes from a hero who only strikes than a full pack of the tier's own band, by the weapon in the reader's hand: a dagger is
+  takes from a hero who only strikes than a full pack of the tier's own band, by the weapon in the reader's hand: an edge is
   little to the dead and to stone, so two mummies or two golems in the first hall read "a fair match" to one who carries it
   and "well within your strength" to one with a mace.
 - `test_db_first_room`: the first fight in all 25 kinds at tier 1, by a hero who reads no tell and never guards: where the

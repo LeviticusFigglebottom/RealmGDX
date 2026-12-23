@@ -347,6 +347,8 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 			var gone := sigs if (row.get("strokes", []) as Array).is_empty() else strokes
 			if i == 0 or not shown.has(String(fe.get("of", ""))) or not gone.has(into) or into in ["gaze", String(fe.get("of", ""))] or String(fe.get("of", "")) == "gaze":
 				errs.append("%s:phase_%d_feint_unknown" % [id, i])
+			if fe.has("reach_m") and (float(fe.reach_m) < 0.5 or float(fe.reach_m) > 8.0) or fe.has("cone_deg") and (float(fe.cone_deg) < 60.0 or float(fe.cone_deg) > 360.0):
+				errs.append("%s:phase_%d_feint_reach" % [id, i])
 			if float(fe.get("turns_s", 0.0)) < float((R.get("feint", {}) as Dictionary).get("turns_min_s", 0.6)):
 				errs.append("%s:phase_%d_feint_too_late" % [id, i])
 		var last := 2.0

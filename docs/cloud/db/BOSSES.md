@@ -76,6 +76,8 @@ What a creature's own file says of its body rules the fight, by two words that c
 - **Reach** (`MonsterLook.reach(creature)`: {plain, heavy, sweep}, metres from his middle at size 1; read through
   `DbBossBook.of_body`). Each blow hurts as far as it is drawn and a hand's breadth (0.2 m) more; he comes as near as the
   shorter of plain and heavy needs. A named stroke keeps its own `reach_add_m` on top.
+  A false stroke of which only a part lands says so in its own data (`feint.reach_m`, `feint.cone_deg`): the rime wight's
+  lands 2.41 m to the front, his true sweep 3.14 m all round.
 - **The faces** (`DungeonBestiary.show_phase(rec, n, 2.6)`). At the start of every later phase, in place of the stagger, a
   body that has the clip `signature` turns to its new face: 2.6 s in which he stands, faces the hero whichever way he goes,
   and winds nothing up. Blows hurt him as they always do, but he does not reel: it is a breath for both. A body without that
@@ -346,9 +348,9 @@ dragon body is fielded by today's kinds (the new `dragon_roost` should list `bon
 
 - **Kinds:** `lava_depth`; factions: elementals, great_beast; **bodies:** `magma_wyrm`, `salamander_drake`, `fire_elemental`, `hearth_drake`
 - **Who:** unnamed ("the {body} of {place}"); health x3.0 of the body, poise 70.
-- **Phase 1** (from 100% health; wind-ups x1.00, blows x1.00; signature `sweep` and `heavy` by turns, every 3rd wind-up; room: none). Line: "Heat rolls out of the dark ahead of it. The {body} drags itself up out of the glowing rock." Tell: "The {body} draws its tail round in a glowing arc." Answer (known): "Water and frost dull its scales; strike as it swings." Cue: sound `rock_sizzle`, look `tail_arc_glow`.
+- **Phase 1** (from 100% health; wind-ups x1.00, blows x1.00; signature `sweep` and `heavy` by turns, every 3rd wind-up; room: none). Line: "Heat rolls out of the dark ahead of it. The {body} drags itself up out of the glowing rock." Tell: "The {body} goes down flat, one foot shut under it: it will roll over that flank." Answer (known): "Get out from beside it before it rolls; water and frost dull its scales." Cue: sound `rock_sizzle`, look `roll_over_flank`.
 - **Phase 2** (from 60% health; wind-ups x0.92, blows x1.15; signature `heavy` every 3rd wind-up; room: fire). Line: "The {body} rakes the floor and the rock splits into fire." Tell: "The {body} rears and its throat brightens." Answer (known): "Cold into its throat as it rears." Cue: sound `floor_split_roar`, look `fire_cracks`.
-- **Phase 3** (from 30% health; wind-ups x0.86, blows x1.25; signature `sweep` and `heavy` by turns, every 3rd wind-up, false: `heavy` that turns into `sweep` 0.8 s before it lands; room: fire, collapse). Line: "The {body} beats the walls in fury; fire and stone come down together." Tell: "The {body} draws its tail round in a glowing arc." Answer (known): "Water and frost dull its scales; strike as it swings." Cue: sound `stone_rain`, look `ember_rain`.
+- **Phase 3** (from 30% health; wind-ups x0.86, blows x1.25; signature `sweep` and `heavy` by turns, every 3rd wind-up, false: `heavy` that turns into `sweep` 0.8 s before it lands; room: fire, collapse). Line: "The {body} beats the walls in fury; fire and stone come down together." Tell: "The {body} goes down flat, one foot shut under it: it will roll over that flank." Answer (known): "Get out from beside it before it rolls; water and frost dull its scales." Cue: sound `stone_rain`, look `ember_rain`.
 - **Weakness:** `cold` blows x1.5; signature tells +0.3 s with the answer named; learnt from rumour, record.
   - rumour: town talk ("Rumours?"): "Smiths say you'd need cold, a lot of it, to hurt the thing in {place}. Fire only feeds it."
   - record: "a smelter's log" in the room next to the boss room: ""The fire-worm's scales go dull and soft in water. We drove it off with the cistern once.""
