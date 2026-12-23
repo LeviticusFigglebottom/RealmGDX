@@ -460,9 +460,9 @@ func _apply_one(lv: Node, ef: Dictionary) -> bool:
 				return false
 			var out: Dictionary = desk.call(&"issue", slot, String(ef.get("act", "start")))
 			return bool(out.get("ok", false))
-		"item":      # a book of magic as pay (cloud SK): {do: item, tome: a data/magic/walked.json tome}
+		"item":      # something to learn from, as pay (cloud SK): {do: item, thing: an id of data/magic/walked.json}
 			var craft := ValleyMagicLife.craft(lv)
-			return craft != null and craft.give_tome(slot, String(ef.get("tome", ""))) != 0
+			return craft != null and craft.give_thing(slot, String(ef.get("thing", ""))) != 0
 		"fight":
 			return false
 	return false

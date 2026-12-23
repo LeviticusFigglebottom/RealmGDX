@@ -217,15 +217,40 @@ static func _tw(c: SpellCraft, id: String, fill: Dictionary = {}) -> String:
 	return c.word("tutor", id, fill)
 
 
+static func _more_to_teach(c: SpellCraft, slot: int) -> bool:
+	return c.taught_at("tutor").any(func(t: Dictionary) -> bool: return not c.knows(slot, String(t["kind"]), String(t["id"])))
+
+
+## The healer's own card (ValleyNeeds) has the interact key as often as her talk: the same row there, while `key` is the
+## one who teaches and stands before him (her door's card opens without her too).
+static func healer_rows(lv: Node, key: String) -> Array:
+	var c := craft(lv)
+	if c == null or not _magic_on(lv) or String(tutor_of(lv).get("key", "")) != key or not _more_to_teach(c, int(lv.get(&"local_slot"))):
+		return []
+	var ai: Variant = lv.get(&"ai_director")
+	var res: ValleyResidents = (ai as Object).get(&"residents") as ValleyResidents if ai != null and is_instance_valid(ai) else null
+	var a := res.agent(key) if res != null else null
+	var me: Variant = lv.get(&"player_actor")
+	if a == null or not a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] or me == null or (me as Node3D).global_position.distance_to(a.pos) > SEEN_M:
+		return []
+	return [{"id": ASK, "text": _tw(c, "ask"), "enabled": true, "hint": ""}]
+
+
+static func open_tutor(lv: Node) -> void:
+	var ml := of(lv)
+	if ml != null:
+		ml._place = "tutor"
+		ml.open_place(lv)
+
+
 ## ValleyTalk._decorate's hook: the tutor's menu offers the lesson while there is a school of theirs left to learn.
 static func talk_decorate(talk: ValleyTalk, out: Dictionary, npc: int) -> Dictionary:
 	var lv: Node = talk.host
 	if npc == 0 or bool(out.get("closed", false)) or not _magic_on(lv) or int(tutor_of(lv).get("id", 0)) != npc:
 		return out
 	var c := craft(lv)
-	var left := c.taught_at("tutor").any(func(t: Dictionary) -> bool: return not c.knows(talk.player_slot, String(t["kind"]), String(t["id"])))
 	var menu: Array = (out.get("menu", []) as Array).duplicate()
-	if not left or menu.any(func(r: Dictionary) -> bool: return String(r["id"]) in ["family:back", ASK]):
+	if not _more_to_teach(c, talk.player_slot) or menu.any(func(r: Dictionary) -> bool: return String(r["id"]) in ["family:back", ASK]):
 		return out
 	var at := menu.size()
 	for i in menu.size():
@@ -239,13 +264,11 @@ static func talk_decorate(talk: ValleyTalk, out: Dictionary, npc: int) -> Dictio
 
 ## ValleyTalk._scene_choice's hook: the talk closes and the lesson's card opens in its place.
 static func talk_choice(talk: ValleyTalk, choice: String) -> Dictionary:
-	var ml := of(talk.host)
-	if choice != ASK or ml == null:
+	if choice != ASK:
 		return {}
 	(func() -> void:
 		talk.close()
-		ml._place = "tutor"
-		ml.open_place(talk.host)).call_deferred()
+		open_tutor(talk.host)).call_deferred()
 	return {"npc": talk.talking, "player": talk._player_person(), "speaker": talk._giver_name(talk.talking), "lines": [], "menu": [], "closed": true, "outcome": "lesson"}
 
 

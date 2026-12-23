@@ -252,7 +252,7 @@ func read_tome(slot: int, tome_id: String) -> Dictionary:
 
 
 ## A tome put into `slot`'s pack from outside the shops and hoards (what a story pays with). The item's id, 0 when none.
-func give_tome(slot: int, tome_id: String, place := "") -> int:
+func give_thing(slot: int, tome_id: String, place := "") -> int:
 	var gear := PlayerGear.of(session, slot)
 	if gear == null or tome(tome_id).is_empty():
 		return 0

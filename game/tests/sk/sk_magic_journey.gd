@@ -239,30 +239,43 @@ static func click(tree: SceneTree, v: LivingValley, id: String) -> bool:
 	return false
 
 
-## Finds the one who teaches the schools wherever the day has them, walks up, talks by the interact key and asks for a
-## lesson by the talk's own row. The hour moves on by halves until they are out of doors. True when the card is open.
+## Finds the one who teaches the schools wherever the day has them, walks up from whichever side gives the interact key to
+## them (their talk, or the healer's card), and asks for a lesson by the row there. The hour moves on by halves until they
+## can be reached. True when the lesson's card is open.
 static func ask_tutor(tree: SceneTree, v: LivingValley) -> bool:
 	var ml := ValleyMagicLife.of(v)
 	var talk := ValleyTalk.of(v)
 	ml.close_card()
+	await frames(tree, 2)
 	var key := String(ValleyMagicLife.tutor_of(v).get("key", ""))
 	for _i in 60:
-		var a := talk._residents().agent(key)
-		if a != null and a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]:
-			await LJ.walk_to(tree, v, a.pos, 1.1)
-			a = talk._residents().agent(key)
-			LJ.face(v, a.pos)
-			await frames(tree, 2)
+		for side: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
+			var a := talk._residents().agent(key)
+			if a == null or not a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]:
+				break
+			await LJ.walk_to(tree, v, a.pos + side * 1.1, 0.0)
+			LJ.face(v, talk._residents().agent(key).pos)
+			await frames(tree, 3)
+			var t := v.interact_target()
+			if String(t.get("key", "")) != key and String(t.get("id", "")) != "needs:healer":
+				continue
 			await press(tree, &"interact")
-			if talk.is_open() and talk.talking_key == key:
+			await frames(tree, 2)
+			if talk.is_open():
 				for b: Button in talk.panel.choice_buttons():
 					if String(b.get_meta(&"choice_id", "")) == ValleyMagicLife.ASK:
 						b.pressed.emit()
-						await frames(tree, 4)
-						return ml.card() != null
+						break
+			else:
+				LJ.press_card(v, ValleyMagicLife.ASK)
+			await frames(tree, 5)
+			if ml.card() != null:
+				return true
 			if talk.is_open():
 				talk.close()
-				await frames(tree, 2)
+			LJ.press_card(v, "leave")
+			await frames(tree, 2)
+			break
 		ValleyLawLife.pass_minutes(v, 30)
 		await frames(tree, 6)
 	return false

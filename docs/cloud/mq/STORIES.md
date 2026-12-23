@@ -109,7 +109,7 @@ Carried out by the provider: `purse` `{by}`, `deed` `{kind: ACCUSE|BRIBE|GIFT|BE
 MEDIATE|INFORM|THREATEN|LIE|DESECRATE|CONSECRATE|RECRUIT|ESCORT|SPARED|YIELD|POISON|ARSON|THEFT|ASSAULT|..., on: role}`,
 `kill` `{on: role}` (the Chronicle person dies: DEED_KILL_BANDIT_CAPTAIN; a ruler's death brings a real succession),
 `nudge` `{on: role, trait: bold|kind|honest|greedy|pious|ambitious|loyal, by}`, `bounty` `{by, crime}`, `rumour`
-`{text}`, `notice` `{text}`, `proclaim` `{text, title}`, `pin` `{at: anchor, label}`, `plot` `{act: start|join|revolt}`, `item` `{tome: id}` (a book of magic, `data/magic/walked.json` `tomes`).
+`{text}`, `notice` `{text}`, `proclaim` `{text, title}`, `pin` `{at: anchor, label}`, `plot` `{act: start|join|revolt}`, `item` `{thing: id}` (a book of magic, `data/magic/walked.json` `tomes`).
 
 ## Writing
 

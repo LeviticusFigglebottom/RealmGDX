@@ -20,7 +20,7 @@ chest or read by another person; what is spent is the hours. Not in a fight, not
 
 Rules: `data/magic/walked.json` `tutor`, `tomes`; words `data/themes/fantasy/magic/walked.json` `tutor`, `tome`; things
 `game/items/data/items.json`; where they lie `game/items/data/sources.json`. Any story may pay with one: the effect
-`{"do": "item", "tome": "tome_mantle"}`.
+`{"do": "item", "thing": "tome_mantle"}`.
 
 ## P05: the pace knobs
 

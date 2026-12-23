@@ -49,6 +49,6 @@
     "_barrow": ["wpn.blade.arming", "wpn.blade.long", "wpn.blade.great", "wpn.heavy.great_axe", "wpn.polearm.spear", "wpn.blunt.flail", "wpn.heavy.axe", "shd.round", "arm.open_helm"],
     "_tomb": ["wpn.blade.great", "wpn.polearm.glaive", "wpn.polearm.halberd", "wpn.polearm.lucerne", "wpn.blade.thin", "wpn.short.parrying", "wpn.blunt.warhammer", "shd.heater", "arm.great_helm", "arm.breastplate"],
     "victim_belongings": ["clo.boots", "clo.cloak", "wpn.short.knife", "arm.gloves", "clo.hose", "wpn.blunt.staff", "arm.jerkin", "salted_provisions", "bandages"],
-    "grave_goods": ["", "", "", "tome_earth", "", "tome_sigil", "", "tome_mantle"]
+    "grave_goods": ["", "", "", "", "tome_earth", "", "", "", "", "tome_sigil", "", "", "", "", "tome_mantle", ""]
   }
 }
