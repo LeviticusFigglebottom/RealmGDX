@@ -3,7 +3,7 @@ extends ResidentTalk
 ## WS3: talk in the valley. The interact key in front of a Belorgard resident opens the S09 DialoguePanel on WS5's
 ## people (`session.deeds.dialogue`, a DialogueService on Belorgard's PersonStore), so what the town says carries the
 ## deeds (first- and second-hand lines with their source), rumours, prices and the watch's arrest flow:
-##   - WS2's OPENING tie first: every response goes through `ValleyOpening.enrich` (Marta's a hundred and twenty coppers);
+##   - WS2's OPENING tie first: every response goes through `ValleyOpening.enrich` (Marta's hundred and twenty coppers);
 ##   - a quest giver (someone with a Situation of their own, or one of the people who post the town's work) adds a
 ##     request hook naming the work, and "I'll take it on" accepts it through
 ##     `session.quest_board.accept_from_hook(slot, giver, giver_name)`, into the journal;
