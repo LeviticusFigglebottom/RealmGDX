@@ -17,6 +17,8 @@ extends SceneTree
 ##               opening: reference content, 18 clear; the gate used the nominal width). The Gilded Room's secret
 ##               wardrobe door is printed as KNOWN: a voxel bar inside the wardrobe blocks it (world/inn_rooms.gd)
 ##   files    M5  game/project.godot keeps the repository's CRLF line endings (a whole-file line-ending change)
+##   wake         a save whose place has since been furnished: restored where a table or a bench now stands, a body comes
+##               to stand free of it, and one that has room stays exactly where it was
 ## Controls (each must FAIL its part): `noguides` (no newel guides: M1), `oldshot` (the two-shot without the head-size
 ## and face checks: M2), `noheadslide` (bodies stay on heads: M3).
 
@@ -120,6 +122,8 @@ func _run() -> void:
 		await _heads()
 	if _want("doors"):
 		await _doors()
+	if _want("wake"):
+		await _wake()
 	print("M2 FIXES: %s (%d failed) in %.0f s; safety-net respawns %d" % ["PASS" if fails == 0 else "FAIL", fails, (Time.get_ticks_msec() - t0) / 1000.0, b.net.respawns])
 	quit(fails)
 
@@ -442,6 +446,64 @@ func _blocker(a: RigActor, yaw: float) -> String:
 		return "nothing"
 	var o := instance_from_id(info.collider_id) as Node
 	return "%s (%s) at %s" % [o.name, o.get_parent().name if o.get_parent() else "", vox(info.point)]
+
+
+# ------------------------------------------------------------------ waking where the furniture is new
+
+func _wake() -> void:
+	print("a save from before the room was furnished anew")
+	var snap: Dictionary = sc._serialize_inn_state()
+	var back := a0.global_position
+	var spots: Array[Vector3] = []
+	for t: TableThings in get_nodes_in_group(TableThings.GROUP):
+		for th: Dictionary in t.things:
+			var v := vox(th.at)
+			for d: Vector2 in [Vector2.ZERO, Vector2(12, 0), Vector2(-12, 0), Vector2(0, 12), Vector2(0, -12)]:
+				var y := floori(v.y) - DungeonKit.TABLE_H
+				var c := Vector3i(floori(v.x + d.x), y, floori(v.z + d.y))
+				var within := false                 # the board of a table or a bench over the floor here
+				for up in range(5, DungeonKit.TABLE_H):
+					within = within or sc.solid_v(c + Vector3i(0, up, 0))
+				if within and sc.solid_v(c + Vector3i(0, -1, 0)):
+					spots.append(Vector3(c) + Vector3(0.5, 0, 0.5))
+	var stuck := 0
+	var free := 0
+	var low := 0
+	var far := 0.0
+	for v: Vector3 in spots:
+		snap["player_pos"] = [V(v.x, v.y, v.z).x, V(v.x, v.y, v.z).y, V(v.x, v.y, v.z).z]
+		stuck += int(not sc._has_room(v, false))
+		sc._restore_inn_state(snap)
+		var at := a0.global_position
+		free += int(sc._has_room(at / S - Vector3(sc.OFF), false))
+		await frames(30)
+		low += int(a0.global_position.y < at.y - 0.3 and Vector2(a0.global_position.x - at.x, a0.global_position.z - at.z).length() < 0.2)
+		far = maxf(far, a0.global_position.distance_to(at))
+	check(spots.size() >= 10 and stuck == spots.size(), "%d places inside tables and benches, %d of them found to hold a body fast" % [spots.size(), stuck])
+	check(free == spots.size(), "restored there, %d of %d stand free" % [free, spots.size()])
+	check(low == 0 and far < 1.0, "half a second later nobody has sunk back into it (%d), nor been thrown aside (%.2f m at most)" % [low, far])
+	var moved := 0
+	var tried := 0
+	for v: Vector3 in [Vector3(sc.STAIR_FOOT_V), Vector3(sc.STAIR_TOP_V), Vector3(sc.SPAWN_V)]:
+		var w := V(v.x, v.y, v.z)
+		snap["player_pos"] = [w.x, w.y, w.z]
+		sc._restore_inn_state(snap)
+		tried += 1
+		moved += int(a0.global_position.distance_to(w) > 0.001)
+	for k in 14:                                     # and on every tread of the stair
+		var w := stand_near(Vector3(227.5, lerpf(sc.STAIR_FOOT_V.y, sc.STAIR_TOP_V.y, k / 13.0), lerpf(sc.STAIR_FOOT_V.z, sc.STAIR_TOP_V.z, k / 13.0)))
+		if w == Vector3.INF:
+			continue
+		place(a0, w)
+		await frames(20)
+		w = a0.global_position
+		snap["player_pos"] = [w.x, w.y, w.z]
+		sc._restore_inn_state(snap)
+		tried += 1
+		moved += int(a0.global_position.distance_to(w) > 0.001)
+	check(tried >= 12 and moved == 0, "who has room stays where they were: %d of %d moved" % [moved, tried])
+	place(a0, back)
+	await frames(5)
 
 
 # ------------------------------------------------------------------ M5 files

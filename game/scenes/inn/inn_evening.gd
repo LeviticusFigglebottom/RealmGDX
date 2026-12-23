@@ -90,6 +90,7 @@ const WELL_LO := Vector3i(124, DungeonBuilder.FY, 398)                   # live 
 const WELL_STAND_V := Vector3(130.0, DungeonBuilder.FY, 414.0)
 const THATCH_LO := Vector3i(142, DungeonBuilder.FY, 396)                 # Tobble's dry thatch sheaves inside live MatterSim
 const YARD_WELL_LO := Vector3i(164, DungeonBuilder.FY, 272)              # exterior yard well + thatch roof visible from doorway
+const OUT_OF_FURNITURE_V := 24                   # voxels somebody who wakes inside furniture is lifted at most
 const STRONGBOX_V := Vector3(314.5, DungeonInn.DECK_Y, 600.5)
 
 const SPELLS := [
@@ -2559,6 +2560,34 @@ func _serialize_inn_state() -> Dictionary:
 	return out
 
 
+## Puts `a` on top of what stands where they are (a save remembers the place, and the room may have been furnished anew
+## since: SCALE.md's benches and tables). Returns the voxels they were lifted; nobody is moved who has room.
+func _out_of_furniture(a: RigActor) -> int:
+	var at := a.global_position / RigActor.S - Vector3(OFF)
+	for up in OUT_OF_FURNITURE_V + 1:
+		if _has_room(at + Vector3(0, up, 0), a.crouched):
+			if up > 0:
+				a.global_position.y = (floorf(at.y + 0.01) + up + OFF.y) * RigActor.S + 0.01
+			return up
+	return 0
+
+
+## Whether a body with its feet at `at` (voxels) stands free: nothing in its middle, nothing round it too high to step on.
+func _has_room(at: Vector3, crouched: bool) -> bool:
+	var tall := (RigActor.CROUCH_HEIGHT if crouched else RigActor.HEIGHT) / RigActor.S
+	var r := RigActor.RADIUS / RigActor.S - 1.0
+	for x in range(floori(at.x - r), floori(at.x + r) + 1):
+		for z in range(floori(at.z - r), floori(at.z + r) + 1):
+			var gap := Vector2(maxf(absf(x + 0.5 - at.x) - 0.5, 0.0), maxf(absf(z + 0.5 - at.z) - 0.5, 0.0)).length()
+			if gap > r:
+				continue
+			var from := at.y + (0.5 if gap == 0.0 else float(RigActor.MAX_STEP))
+			for y in range(floori(from), ceili(at.y + tall)):
+				if solid_v(Vector3i(x, y, z)):
+					return false
+	return true
+
+
 func _restore_inn_state(d: Dictionary) -> Dictionary:
 	if int(d.get("schema_version", 0)) != 1:
 		return {"ok": false, "error": "unsupported inn snapshot schema_version"}
@@ -2576,6 +2605,7 @@ func _restore_inn_state(d: Dictionary) -> Dictionary:
 	var a := local_actor()
 	if a != null:
 		a.global_position = Vector3(px, py, pz)
+		_out_of_furniture(a)
 		a.velocity = Vector3.ZERO
 		var pyaw := float(d.get("player_yaw", a.rotation.y))
 		if is_finite(pyaw):
