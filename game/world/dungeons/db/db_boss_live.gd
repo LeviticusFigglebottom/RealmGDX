@@ -492,6 +492,7 @@ func _near_reach(rec: Dictionary) -> float:
 func _show_phase(rec: Dictionary, n: int) -> void:
 	rec["face"] = n
 	var by: Object = faces if faces != null else best
+	# signal_fit: ok (DungeonBestiary.show_phase comes with the bosses' own bodies, claude/prod-roost-beast; until then no face turns)
 	if not by.has_method(&"show_phase"):
 		return
 	by.call(&"show_phase", rec, n, TURN_S)
