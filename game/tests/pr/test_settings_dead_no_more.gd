@@ -2,6 +2,7 @@ extends SceneTree
 ## Cloud PR gate: New Journey settings that did nothing in the world New Journey makes.
 ##   DS01 time.days_per_season turns the weather's year and the people's word for the season; 90 is as before, day by day
 ##   DS02 rivers and lakes act only on the second map: offered beside it, not beside the first
+##   DS05 how often colonies are founded acts only in a world that begins without realms, and is offered there alone
 ##   DS04 the rules that wait for the wide country are said to wait, with the chosen world's value; none with it open
 ##   DS03 planted fault: a length the year does not divide by, or a misspelt rule, changes nothing
 ##
@@ -48,6 +49,14 @@ func _go() -> void:
 	var set_r: Variant = sc.call(&"set_knob", "world.generator", "v2")
 	var after := [sc.is_offered("world.river_density"), sc.is_offered("world.lake_density"), sc.is_offered("world.rainfall")]
 	u.check(before == [false, false, true] and after == [true, true, true], "DS02 rivers and lakes are offered with the map that has them", [before, after, set_r])
+	# Colonies are founded by free towns alone, and a world with realms has none: a history moved by it only in Frontier.
+	sc.apply_preset("old_empire")
+	var founding := [sc.is_offered("politics.colony_founding")]
+	sc.apply_preset("frontier_colonies")
+	founding.append(sc.is_offered("politics.colony_founding"))
+	u.check(founding == [false, true], "DS05 the founding of colonies is offered in a world without realms, and in no other", founding)
+	sc.call(&"set_knob", "politics.realm_count", [0, 1])
+	u.check(not sc.is_offered("politics.colony_founding"), "DS05 planted fault: one realm may be there, so it is not offered")
 	sc.apply_preset("dark_age")
 	var host := Control.new()
 	root.add_child(host)

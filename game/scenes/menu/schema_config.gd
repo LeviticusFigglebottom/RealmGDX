@@ -258,11 +258,25 @@ func is_offered(key: String) -> bool:
 	if String(kd.get("tier", "advanced")) == "hidden":
 		return false
 	for need: Variant in (kd.get("offered_when", {}) as Dictionary):      # acts only beside another choice (rivers: the map that has them)
-		if str(get_value(String(need))) != str((kd["offered_when"] as Dictionary)[need]):
+		if not _same_value(get_value(String(need)), (kd["offered_when"] as Dictionary)[need]):
 			return false
 	if String(kd.get("reach", "")) in ["live", "chronicle"]:
 		return true
 	return String(kd.get("reach_region", "")) == "live" and region_offered()
+
+
+## Equal as a rule means it: 0 and 0.0 are one number, also inside a range.
+static func _same_value(a: Variant, b: Variant) -> bool:
+	if a is Array and b is Array:
+		if (a as Array).size() != (b as Array).size():
+			return false
+		for i in (a as Array).size():
+			if not _same_value(a[i], b[i]):
+				return false
+		return true
+	if (a is int or a is float) and (b is int or b is float):
+		return is_equal_approx(float(a), float(b))
+	return str(a) == str(b)
 
 
 ## Whether this journey's world has the region (the country round Belorgard), whose rules are then offered too.
