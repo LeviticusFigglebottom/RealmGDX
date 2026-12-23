@@ -826,6 +826,9 @@ func _build_biomes() -> Dictionary:
 	var win := PackedInt32Array()
 	win.resize(n * n)
 	var min_share := minf(_least_share(), 0.6 / float(k))
+	var most: Array = []                   # no land takes the whole country, and a strange one stays a place in it
+	for si in k:
+		most.append(float(rb["strange_most"] if (rb["strange"] as Array).has(String(sel_defs[si]["id"])) and all else rb["most_share"]))
 	var counts := PackedInt32Array()
 	var tally := PackedInt32Array()
 	tally.resize(k)
@@ -869,6 +872,9 @@ func _build_biomes() -> Dictionary:
 		for si in k:
 			if float(counts[si]) / float(n * n) < min_share:
 				bias[si] *= float(rb["balance_gain"])
+				low = true
+			elif k > 4 and si != basin_idx and float(counts[si]) / float(n * n) > float(most[si]):
+				bias[si] /= 1.0 + (float(rb["balance_gain"]) - 1.0) * 0.5
 				low = true
 		if not low:
 			break

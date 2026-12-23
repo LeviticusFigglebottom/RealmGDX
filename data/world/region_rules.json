@@ -32,9 +32,9 @@
   "biomes": {
     "auto_count": [[1.6, 6.5], [2.0, 8.5], [2.4, 9.5], [2.8, 11.0]], "strong_fit": 0.6, "near_equal": 0.6,
     "strange": ["necropolis_plain", "witchwood", "crystal_barrens", "ashlands", "obsidian_fields"], "strange_p": [0.35, 0.45, 0.2],
-    "patch_wavelength_frac": 0.45, "speck_passes": 2, "min_km2": 0.18, "piece_km2": 0.13, "overlay_p": {"oasis": 0.7}, "min_share": 0.06, "min_share_valid": 0.02,
+    "patch_wavelength_frac": 0.45, "speck_passes": 2, "min_km2": 0.18, "piece_km2": 0.13, "most_share": 0.4, "strange_most": 0.15, "overlay_p": {"oasis": 0.7}, "min_share": 0.06, "min_share_valid": 0.02,
     "river_required_m": 160.0, "river_prefer_m": 140.0, "river_prefer_gain": 0.35,
-    "balance_rounds": 6, "balance_gain": 1.4,
+    "balance_rounds": 10, "balance_gain": 1.4,
     "basin_core_frac": 0.85, "basin_reach_frac": 1.45, "basin_gain": 3.0
   },
   "hamlets": {

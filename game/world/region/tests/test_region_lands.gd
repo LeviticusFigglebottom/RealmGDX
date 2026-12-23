@@ -63,7 +63,8 @@ static func lands(seed_v: int, size: String, climate: String) -> Array:
 					seen[e] = 1
 					q.append(e)
 		most[b] = maxi(most[b], q.size())
-	return [f["ids"], f["share"], Array(most).map(func(x: int) -> float: return float(x) / float(n * n)), p.half * 2.0 / 1000.0]
+	return [f["ids"], f["share"], Array(most).map(func(x: int) -> float: return float(x) / float(n * n)), p.half * 2.0 / 1000.0,
+		float(Array(p.g_r).filter(func(v: float) -> bool: return v >= 0.7).size()) / float(n * n)]
 
 
 ## What the planner gives the lands to choose from: height, warmth, rain and way to water at 2, 25, 50, 75, 98 and 100 %, and how
@@ -125,6 +126,11 @@ func _run() -> void:
 	var odd_worlds := 0
 	var odd_most := 0
 	var wrong := 0
+	var widest := 0.0
+	var widest_of := ""
+	var odd_wide := 0.0
+	var odd_of := ""
+	var wet := {}                              # climate -> [worlds with a wet side, those with fen, those with lakeland]
 	for size in sizes:
 		for climate in climates:
 			var few := 99
@@ -142,12 +148,25 @@ func _run() -> void:
 				sum += ids.size()
 				sets[str(ids)] = true
 				var odd := 0
+				var wt: Array = wet.get(climate, [0, 0, 0])
+				if float(r[4]) >= 0.2:
+					wt[0] += 1
+					wt[1] += 1 if ids.has("fen") else 0
+					wt[2] += 1 if ids.has("lakeland") else 0
+				wet[climate] = wt
 				for i in ids.size():
 					var id := String(ids[i])
 					always[id] = int(always.get(id, 0)) + 1
 					if all.has(id):
 						all[id][climate] = int(all[id].get(climate, 0)) + 1
 					odd += 1 if strange.has(id) else 0
+					var sh := float(r[1][i])
+					if strange.has(id) and sh > odd_wide:
+						odd_wide = sh
+						odd_of = "%s in %s %s seed %d" % [id, size, climate, s]
+					elif not strange.has(id) and ids.size() > 4 and sh > widest:
+						widest = sh
+						widest_of = "%s in %s %s seed %d" % [id, size, climate, s]
 					wrong += 1 if HOT.has(id) and climate in ["frozen", "cold", "temperate"] or FROST.has(id) and climate in ["temperate", "warm", "hot"] else 0
 					if all.has(id) and i < (r[2] as Array).size():
 						var km2 := float(r[2][i]) * float(r[3]) * float(r[3])
@@ -166,7 +185,7 @@ func _run() -> void:
 			var want: Array = {"frozen": [4, 4.0], "cold": [4, 5.0], "hot": [5, 7.0]}.get(climate, [7, 7.0])
 			var off := 2 if size == "tiny" else 1 if size == "small" else 0
 			_ok(few >= int(want[0]) - off and float(sum) / seeds >= float(want[1]) - off, "%s %s: %d lands and more, %.1f on the mean (%d and %.0f wanted)" % [size, climate, few, float(sum) / seeds, int(want[0]) - off, float(want[1]) - off])
-			_ok(sets.size() * 8 >= seeds * 3 if climate in ["temperate", "warm", "hot"] else sets.size() > 1, "%s %s: worlds differ (%d sets in %d)" % [size, climate, sets.size(), seeds])
+			_ok(sets.size() * 8 >= seeds * 3 if climate != "frozen" else sets.size() > 1, "%s %s: worlds differ (%d sets in %d)" % [size, climate, sets.size(), seeds])
 	for id2: String in all:
 		print("T %-18s %s" % [id2, "  ".join(Array(climates).map(func(c: String) -> String: return "%s %d" % [c, int(all[id2].get(c, 0))]))])
 	var never: Array = all.keys().filter(func(k: String) -> bool: return (all[k] as Dictionary).is_empty())
@@ -175,5 +194,12 @@ func _run() -> void:
 	_ok(wrong == 0, "no dunes, savanna or jungle below warm, no glacier or tundra above cold (%d)" % wrong)
 	_ok(odd_most <= 2 and odd_worlds < worlds, "the strange lands in %d of %d worlds, at most %d in one" % [odd_worlds, worlds, odd_most])
 	_ok(smallest > (0.08 if "tiny" in sizes or "small" in sizes else 0.1), "the smallest land's whole piece is %.2f km2 (%s)" % [smallest, small_of])
+	print("W worlds with a wet side [all, fen, lakeland]: ", wet)
+	for wc: String in ["cold", "temperate"]:
+		if wet.has(wc) and int(wet[wc][0]) >= 12:
+			_ok(int(wet[wc][1]) * 4 >= int(wet[wc][0]), "%s: a fen in %d of %d worlds with a wet side" % [wc, wet[wc][1], wet[wc][0]])
+			_ok(int(wet[wc][2]) > 0, "%s: lakeland in %d of %d worlds with a wet side" % [wc, wet[wc][2], wet[wc][0]])
+	_ok(odd_wide <= 0.22, "a strange land is a place in its country: %.2f of it at most (%s)" % [odd_wide, odd_of])
+	_ok(widest <= 0.5, "no land takes half a country of five lands and more: %.2f (%s)" % [widest, widest_of])
 	print("SUMMARY %s (%d worlds)" % ["PASS" if fails == 0 else "%d FAILED" % fails, worlds])
 	quit(0 if fails == 0 else 1)
