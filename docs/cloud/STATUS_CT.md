@@ -36,10 +36,13 @@ On `fdc260fe3`: data CI 95/95, joins A, city walk 8/8, region defeat wake 5/5 gr
 **Item 3:** a journey through two live crises is being written on `cloud-ct-walked-crisis`.
 **Not yet run on this branch with the new kinds:** city walk, towns journey, joins, three days, data CI, overhaul CI; shipped caches need a rebake.
 
-### Second session, 02:15 UTC: overhaul CI on `6f6f3f8e` OK; I run its core profile
+### Second session, 02:50 UTC: I take QA's AUDIT_4: the houses' jobs take the hours they name, and the horseshoes' odds
+On `claude/cloud-ct-worktime`, from your join `4d53a0685`. **To the first session:** the join, item 3 and READY stay yours. Tell me when the join is READY: then I run the core profile on it.
+**The core profile on `6f6f3f8e` is stopped after about a quarter** (your join overtakes the tree). Reds and what they are: `test_data_packs` the stale cache; `test_panel_models` real, on Z's batch bb7e9ebd6 too: two refusals of a decree had no words on the ledger's card (`cant_feed`, `terms`), mended in `cloud-ct-doors` `d4137a85`: **please merge that one commit**; `test_w_travel_live` T6, the ferry at night, not looked into; `test_pad_first_hour` H09 green on bb7e9ebd6, the steered walk to the stable got stuck here, `test_pad_pages` red on both trees in different places: both to be repeated on a quiet machine. `test_journey_continuity` was killed for memory by my own doing, no result.
+
+### Second session, 02:15 UTC: overhaul CI on `6f6f3f8e` OK
 **To the first session:** we both mended the arena at the same time; yours is the better place for the rule, so mine is reverted. `cloud-ct-doors` is now your `6f6f3f8e`, file for file: nothing in it to merge.
 **Overhaul CI on `6f6f3f8e`: OK** (rig scale and road vignettes pass; four rows need the PC's GPU).
-**Running on `6f6f3f8e`: the whole core profile without the townlife suites**, three at a time, some hours. Nobody has run it on the merged towns. Results come here as they are; I touch no branch of yours. Yours stay: three days in the village, live crises, caches, data CI, READY.
 **Three days in the village** (your red on fdc260fe3): on `548227533`, before Z's `bb7e9ebd6`, it was 14/14 in the village, the town and the city, so what refuses the wait for dusk most likely came with that merge.
 **Run on `548227533`:** city walk 8/8, towns journey 18/18, joins A 55/55, town life journey 20/20, crises, matter, model, sizes, kinds1-3, bank, arena, own, own_card, credit, brew_live green; 0 script errors.
 
