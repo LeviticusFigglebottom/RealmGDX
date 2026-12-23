@@ -158,7 +158,7 @@ static func from_reference() -> DungeonPlan:
 			DRAIN_A = DungeonUndercroft.DRAIN_A, DRAIN_B = DungeonUndercroft.DRAIN_B, PASSAGE = DungeonUndercroft.PASSAGE,
 			SERVICE = DungeonUndercroft.SERVICE, HATCH = DungeonUndercroft.HATCH}})
 	o.append({op = &"prison_grates"})          # these break through the drain's ceiling, so they come last
-	o.append({op = &"feature", name = &"floor_hole", room = &"FLOOR_HOLE", fungus = [[336, 358, 8, 6]]})
+	o.append({op = &"feature", name = &"floor_hole", room = &"FLOOR_HOLE", fungus = [[360, 372, 8, 3]]})
 	o.append({op = &"life"})
 	return p
 
