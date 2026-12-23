@@ -143,14 +143,15 @@ func _run() -> void:
 	var book2 := p.v.session.quest_board.errand_book()
 	var id := ""
 	var log: Array = []
-	for tries in 5:
+	for tries in 9:
 		for t: String in taken:
 			if id == "" and await _end(book2.row(t), log):
 				id = t
 		if id != "":
 			break
-		log.append(await p.wait_key())
-		await p.close_all()
+		p.v.living_clock.advance_minutes(100)             # (the clock put on by the test: the wait key knows dawn and dusk, when they are all at home)
+		p.v.living_clock.flush_jobs()
+		await p.frames(10)
 	_ok("EW2", id != "", "gone to the one it is about, and chosen", [id, log])
 	if id == "":
 		return
