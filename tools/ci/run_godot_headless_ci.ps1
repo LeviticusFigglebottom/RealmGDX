@@ -967,12 +967,26 @@ if ($Only.Count -gt 0) {
 $ciDir = Join-Path $repoRoot ".userdata\ci"
 $ciLogs = Join-Path $ciDir "logs"
 
+# The --fixed-fps a suite's own usage line asks for (a "##" line in its first 80 that names the file), as in the .sh.
+function Get-SuiteFps {
+    param([string]$Script)
+    $file = Join-Path $gameDir ($Script -replace '^res://', '')
+    if (-not (Test-Path -LiteralPath $file)) { return "" }
+    $leaf = [regex]::Escape((Split-Path -Leaf $file))
+    foreach ($line in @(Get-Content -LiteralPath $file -TotalCount 80 -Encoding UTF8)) {
+        if ($line -match '^##' -and $line -match $leaf -and $line -match '--fixed-fps +([0-9]+)') { return $Matches[1] }
+    }
+    return ""
+}
+
 function Start-Suite {
     param($Suite, [int]$Worker, [string]$LogPath)
     $workerDir = Join-Path $ciDir "w$Worker"
     $tmp = Join-Path $workerDir "tmp"
     New-Item -ItemType Directory -Force -Path $tmp | Out-Null
-    $godotArgs = "--headless --path `"$gameDir`" --script $($Suite.Script)"
+    $fps = Get-SuiteFps $Suite.Script
+    $fixed = if ($fps) { "--fixed-fps $fps " } else { "" }
+    $godotArgs = "--headless $fixed--path `"$gameDir`" --script $($Suite.Script)"
     if ($SlotWrapper) {
         $wrap = $SlotWrapper -replace "\\", "/"
         $cmd = "`"$BashExe`" `"$wrap`" -t $SuiteTimeout -- `"$($godot -replace '\\', '/')`" $godotArgs"
