@@ -101,9 +101,22 @@ func job_of(row: Dictionary) -> Dictionary:
 	var hz := ceili((box.end.z - h0.y) / WorksMatter.HEIGHT_M) + 1
 	var heights := PackedFloat32Array()
 	heights.resize(hx * hz)
+	# One field holds the whole of it nearly always: read there directly, with what hands have dug laid over it.
+	var world := works.world
+	var field := world.terrain_field_at(h0.x, h0.y)
+	for c: Vector2 in [Vector2(box.end.x, h0.y), Vector2(h0.x, box.end.z), Vector2(box.end.x, box.end.z)]:
+		if world.terrain_field_at(c.x, c.y) != field:
+			field = null
+	var earth := world.earth if is_instance_valid(world.earth) and not world.earth.ledger.tops.is_empty() else null
 	for j in hz:
+		var z := h0.y + (float(j) + 0.5) * WorksMatter.HEIGHT_M
 		for i in hx:
-			heights[j * hx + i] = works.world.terrain_y_at(h0.x + (float(i) + 0.5) * WorksMatter.HEIGHT_M, h0.y + (float(j) + 0.5) * WorksMatter.HEIGHT_M)
+			var x := h0.x + (float(i) + 0.5) * WorksMatter.HEIGHT_M
+			if field == null:
+				heights[j * hx + i] = world.terrain_y_at(x, z)
+				continue
+			var dug := earth.changed_y(x, z) if earth != null else NAN
+			heights[j * hx + i] = dug if not is_nan(dug) else field.height_at(x, z)
 	var recs: Array[Dictionary] = []
 	var stone := {}
 	for r: Dictionary in row["recs"]:

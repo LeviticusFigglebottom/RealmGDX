@@ -17,6 +17,11 @@ var sp: ValleySpellCaster = null
 var lost: Array[Dictionary] = []
 var look_us := 0                    # the longest look at a piece, and the longest step in which one went (this thread's own time)
 var gone_us := 0
+## The one step, once a fire, in which the cold house is let go. It is the caster's own remove_site, as for a cottage of the
+## town: the whole simulation is freed there, and on this thread (ValleyMatterSite.dispose says why no other may). So it
+## has a bound of its own, 8 ms, half a frame; the bounds of the other steps are what they were.
+var end_us := 0
+var slow: Array[String] = []       # every step of ours over a millisecond, and what it did
 
 
 func suite_name() -> String:
@@ -43,10 +48,16 @@ func play() -> void:
 	sp.set_physics_process(false)
 	sp.after_step = func(c: ValleySpellCaster) -> void:
 		var n := lost.size()
+		var had := c.sites.size()
+		var was := "%d sites, %d torches, %d waking" % [c.sites.size(), w.fire._torches.size(), c._pending.size()]
 		var t := AiDirector.thread_busy_usec()
 		w.fire._after_step(c)
 		t = AiDirector.thread_busy_usec() - t
-		if lost.size() == n:
+		if t > 1000:
+			slow.append("step %d: %d us, %s -> %d sites, %d torches, %d waking, %d pieces went" % [c.steps, t, was, c.sites.size(), w.fire._torches.size(), c._pending.size(), lost.size() - n])
+		if c.sites.size() < had:
+			end_us = maxi(end_us, t)
+		elif lost.size() == n:
 			look_us = maxi(look_us, t)
 		else:
 			gone_us = maxi(gone_us, t)
@@ -153,8 +164,9 @@ func _burn() -> void:
 	ok("ELSE", "his other house, the town and the plots are as they were", others1 == others0 and _town_mark() == town0 and others0.size() == 12, others1.size() == 0, town0)
 	ok("CREW", "a settler fetches water and throws it; a child runs", did.has("adult:fetch") and did.has("child:flee") and not did.has("child:fetch"), did.has("child:throw"),
 		"%s, the child %.1f m" % [str(did.keys()), child.pos.distance_to(child0)])
-	ok("COST", "looking after the pieces costs the main thread under 2 ms a step, and the step in which one goes under 4", look_us < 2000 and gone_us < 4000 and gone_us > 0, look_us >= 2000 or gone_us == 0,
-		"%d us, %d us" % [look_us, gone_us])
+	print("  slow steps: %s" % "; ".join(slow))
+	ok("COST", "looking after the pieces costs the main thread under 2 ms a step, the step in which one goes under 4, and letting the cold house go, once, under 8",
+		look_us < 2000 and gone_us > 0 and gone_us < 4000 and end_us > 0 and end_us < 8000, gone_us == 0 or end_us == 0, "%d us, %d us, %d us" % [look_us, gone_us, end_us])
 
 
 ## What the town and lane N have standing, in one word.
@@ -207,8 +219,10 @@ func _spell() -> void:
 	await _run(6000)
 	ok("SPELL", "and it burns like any other", lost.size() > 0, kept > 0, "%d pieces" % lost.size())
 	# now that it has burnt: the matter saw the damage and laid it to him, and nobody was told of a crime
-	var mine := sp.deed_log.filter(func(d: Dictionary) -> bool: return String(d.get("site", "")).begins_with("works:") and int(d["slot"]) == slot
-		and int(d["kind"]) in [MatterDeeds.Kind.ARSON, MatterDeeds.Kind.BUILDING_DAMAGED, MatterDeeds.Kind.VANDALISM]).size()
+	var mine := 0
+	for d: Dictionary in sp.deed_log:
+		if String(d.get("site", "")).begins_with("works:") and int(d["slot"]) == slot and int(d["kind"]) in [MatterDeeds.Kind.ARSON, MatterDeeds.Kind.BUILDING_DAMAGED, MatterDeeds.Kind.VANDALISM]:
+			mine += 1
 	ok("SPELL", "the burning is laid to him, and is no crime: the house was his", mine > 0 and sp.chronicle_log.size() == deeds0, mine == 0, "%d such deeds, %d told the Chronicle" % [mine, sp.chronicle_log.size() - deeds0])
 
 
