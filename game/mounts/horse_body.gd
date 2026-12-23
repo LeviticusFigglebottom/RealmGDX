@@ -142,6 +142,12 @@ var _out_left := 0.0
 var _back_t := 0.0                   # backing out of a corner
 var _wedged := false                 # she has backed for this asking already
 var refusal_was := &""               # why she refused last
+var _out_for := Vector3.ZERO         # what the rider asked when she chose it: ask otherwise and it is his way at once
+const REINS := 0.35                  # rad
+var _wall_m := INF                   # to what stands before her with no way beside it, seen coming (m)
+var _hit_m := 0.0                    # how far off the last thing _stands found is
+var _tossed := false                 # she has thrown her head up at this one
+static var gathers := true           # (a variable for the plant in test_ride_roads only)
 var _hop_t := -1.0                   # over a bank at speed
 var _hop_from := 0.0
 
@@ -363,6 +369,8 @@ func _way_on(dir: Vector3, dt: float) -> Vector3:
 		if _blocked_along(-forward(), 1.0) == &"":
 			return Vector3.ZERO
 		_back_t = 0.0
+	if _out_t > 0.0 and dir.angle_to(_out_for) > REINS:
+		_out_t = 0.0                                 # the reins win
 	if _out_t > 0.0:
 		_out_left -= dt
 		if _held_t < HELD_S and _out_left > 0.0:
@@ -388,6 +396,7 @@ func _way_on(dir: Vector3, dt: float) -> Vector3:
 			if off < 0.0:
 				_detour_side = -_detour_side
 			_out_dir = cand
+			_out_for = dir
 			_out_t = 0.5
 			_out_left = 3.0
 			_held_t = 0.0
@@ -399,11 +408,13 @@ func _way_on(dir: Vector3, dt: float) -> Vector3:
 	return dir
 
 
-## A post before her while she moves: beside it in good time, if a small turn is enough.
+## A post before her while she moves: beside it in good time, if a small turn is enough. If none is, she sees the wall coming
+## and gathers for it (_wall_m). As far as she needs to stop from the way she has on.
 func _look_ahead(dir: Vector3) -> void:
 	if not is_inside_tree():
 		return
-	var reach := BODY_HALF + 0.8 + speed * 0.6
+	var reach := BODY_HALF + 0.8 + maxf(speed * 0.6, speed * 0.07 + speed * speed / (2.0 * MountData.rf("brake", 5.5)))
+	_wall_m = INF
 	if _clear_for(dir, reach):
 		_wedged = false
 		return
@@ -413,9 +424,12 @@ func _look_ahead(dir: Vector3) -> void:
 			if off < 0.0:
 				_detour_side = -_detour_side
 			_out_dir = cand
+			_out_for = dir
 			_out_t = 0.25
 			_out_left = 2.0
 			return
+	if gathers and _stands(global_position, dir, reach):
+		_wall_m = _hit_m
 
 
 ## Nothing standing in a lane of her own width along `d`.
@@ -438,6 +452,8 @@ func _stands(p: Vector3, d: Vector3, reach: float) -> bool:
 		var b := Vector3(q.x, terrain.ground_y(q.x, q.z) + WALL_RAY_Y, q.z)
 		var hit := _cast(space, a, b)
 		if not hit.is_empty() and (hit["normal"] as Vector3).y < 0.6:
+			var at: Vector3 = hit["position"]
+			_hit_m = Vector2(at.x - p.x, at.z - p.z).length()
 			return true
 		a = b
 	return false
@@ -464,6 +480,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	var want_rate := 0.0
 	var reining := false
 	var backing := false
+	var gathered := false
 	var max_turn := MountData.turn_rate_at(speed) * gear_turn
 	var pos := global_position
 	if dir.length_squared() > 0.01:
@@ -505,6 +522,13 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 					want_rate = clampf(comes.rate, -max_turn, max_turn)
 			if ridden and _out_t > 0.0:
 				want = minf(want, MountData.gait_speed(&"trot"))
+				gathered = gathers
+			elif ridden and ahead and _wall_m < INF and speed > 1.0:      # up to it with her quarters under her, not into it
+				_wall_m -= speed * dt
+				want = minf(want, sqrt(2.0 * MountData.rf("brake", 5.5) * maxf(0.0, _wall_m - BODY_HALF - 0.45)))
+				gathered = true
+			else:
+				_wall_m = INF
 			if backing:
 				want = 0.0 if speed > 0.3 else -MountData.rf("rein_back", 0.8)
 	else:
@@ -513,6 +537,8 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 		_out_t = 0.0
 		_back_t = 0.0
 		_wedged = false
+		_tossed = false
+		_wall_m = INF
 	if _shy_t > 0.0:
 		_shy_t = maxf(0.0, _shy_t - dt)
 		want_rate = clampf(want_rate + _shy_yaw * _shy_t / FLINCH_S, -max_turn, max_turn)
@@ -538,6 +564,11 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 			want = 0.0
 			if signf(speed) == s:
 				speed = 0.0                 # she balks at the edge
+			if why == &"wall" and ridden and ahead and not _tossed:
+				_tossed = true
+				if rig != null:
+					rig.jolt(Vector3(-18.0, 0.0, 7.0))
+				express("shake")
 		else:
 			var grade := _last_grade
 			if grade > 0.0:
@@ -546,7 +577,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	if want > speed:
 		speed = minf(want, speed + MountData.rf("accel", 2.6) * dt)
 	else:
-		var dec := MountData.rf("brake", 5.5) if reining else comes.brake if comes != null else MountData.rf("coast", 2.4)
+		var dec := MountData.rf("brake", 5.5) if reining or gathered else comes.brake if comes != null else MountData.rf("coast", 2.4)
 		speed = maxf(want, speed - dec * dt)
 	# Weighty turning: the turn rate itself eases toward what is asked, inside what this speed allows.
 	var ta := MountData.rf("turn_accel", 4.0) * dt

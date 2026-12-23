@@ -90,10 +90,16 @@ func _on(bank: Bank, from: Vector3, yaw: float, dir: Vector3, secs: float, sprin
 	var worst := 0.0
 	var mark := from
 	var off := 0.0
+	var drop := 0.0
+	var trot_turn := 0.0
 	for i in int((secs + then_s) / DT):
+		var was := hb.speed
 		hb.mode = &"ridden"
 		var on := i < int(secs / DT)
 		hb.call(&"_step", dir if on else then, sprint, collect, DT, true, _asked)
+		drop = maxf(drop, was - hb.speed)
+		if not on and i < int(secs / DT) + 30:
+			trot_turn = angle_difference(yaw, hb.heading)
 		if on:
 			off = maxf(off, absf(angle_difference(yaw, hb.heading)))
 		high = maxf(high, hb.global_position.y - bank.ground_y(hb.global_position.x, hb.global_position.z))
@@ -105,7 +111,7 @@ func _on(bank: Bank, from: Vector3, yaw: float, dir: Vector3, secs: float, sprin
 			worst = maxf(worst, still)
 	var at := hb.global_position
 	hb.free()
-	return [at, high, worst, off]
+	return [at, high, worst, off, drop, trot_turn]
 
 
 func _lips() -> void:
@@ -139,6 +145,21 @@ func _lips() -> void:
 	# turning off by herself. Without the rider asking forward: no way round at all.
 	var post: Array = await _against(b, [[Vector3(8, 1, 0), Vector3(0.6, 2, 0.6)]], Vector3.ZERO, x, 8.0)
 	_gate("WAY a post", (post[0] as Vector3).x > 12.0 and float(post[2]) <= 0.7 and float(post[3]) <= 0.85, "%.1f m on, turned off by %.2f rad at most, longest stand %.1f s" % [(post[0] as Vector3).x, post[3], post[2]])
+	# A single trunk at the gallop: she gathers and bends round it, wherever it stands across her.
+	for off: float in [0.0, 0.3, -0.3, 0.55]:
+		var trunk: Array = await _against(b, [[Vector3(22, 2, off), Vector3(0.6, 4, 0.6)]], Vector3.ZERO, x, 6.0, Vector3.ZERO, 0.0, true, 0.35)
+		_gate("WAY a trunk at the gallop, %.2f m aside" % off, (trunk[0] as Vector3).x > 28.0 and float(trunk[2]) < 0.3 and float(trunk[3]) <= 0.85 and float(trunk[4]) < 0.5, "%.1f m on, turned off by %.2f rad at most, longest stand %.1f s, lost %.2f m/s in a tick at most" % [(trunk[0] as Vector3).x, trunk[3], trunk[2], trunk[4]])
+	# A long wall at the gallop: she comes to a stand before it, not into it.
+	for bad: bool in [false, true]:
+		HorseBody.gathers = not bad
+		var halt: Array = await _against(b, [[Vector3(22, 1, 0), Vector3(0.4, 2, 40)]], Vector3.ZERO, x, 6.0, Vector3.ZERO, 0.0, true)
+		var soft: bool = float(halt[4]) < 2.0 and (halt[0] as Vector3).x > 18.5
+		_gate("WAY a long wall at the gallop%s" % (", planted: she does not gather" if bad else ""), soft != bad and (halt[0] as Vector3).x < 22.0, "stands at %.1f of 22, lost %.2f m/s in a tick at most" % [(halt[0] as Vector3).x, halt[4]])
+	HorseBody.gathers = true
+	# The reins win: as she bends to one side of a trunk he asks her to the other.
+	for s: float in [1.0, -1.0]:
+		var rein: Array = await _against(b, [[Vector3(16, 2, 0), Vector3(0.6, 4, 0.6)]], Vector3.ZERO, x, 3.0, x.rotated(Vector3.UP, 0.8 * s), 1.5, true, 0.35)
+		_gate("WAY the reins win, %s" % ("left" if s > 0.0 else "right"), signf(float(rein[5])) == s and absf(float(rein[5])) > 0.2, "half a second after he asks she is turned by %.2f of %.2f rad" % [rein[5], 0.8 * s])
 	var wall: Array = await _against(b, [[Vector3(8, 1, 0), Vector3(0.4, 2, 30)]], Vector3.ZERO, x, 8.0)
 	_gate("WAY held at a long wall", (wall[0] as Vector3).x < 8.0 and float(wall[3]) < 0.1 and absf((wall[0] as Vector3).z) < 0.3, "stands at (%.1f, %.1f), turned by %.2f rad" % [(wall[0] as Vector3).x, (wall[0] as Vector3).z, wall[3]])
 	b.river = true
@@ -244,7 +265,7 @@ func _off_floor(hb: HorseBody, every := false) -> float:
 
 ## `_on` with walls [[centre, size], ...]; the fourth value: the most she turned from `dir` while asked along it. `then`:
 ## asked that way for `then_s` afterwards.
-func _against(b: Bank, walls: Array, from: Vector3, dir: Vector3, secs: float, then := Vector3.ZERO, then_s := 0.0) -> Array:
+func _against(b: Bank, walls: Array, from: Vector3, dir: Vector3, secs: float, then := Vector3.ZERO, then_s := 0.0, sprint := false, round_m := 0.0) -> Array:
 	var body := StaticBody3D.new()
 	body.collision_layer = 1
 	for w: Array in walls:
@@ -252,12 +273,17 @@ func _against(b: Bank, walls: Array, from: Vector3, dir: Vector3, secs: float, t
 		var bx := BoxShape3D.new()
 		bx.size = w[1]
 		cs.shape = bx
+		if round_m > 0.0:
+			var cy := CylinderShape3D.new()
+			cy.radius = round_m
+			cy.height = (w[1] as Vector3).y
+			cs.shape = cy
 		cs.position = w[0]
 		body.add_child(cs)
 	root.add_child(body)
 	await physics_frame
 	await physics_frame
-	var r: Array = await _on(b, from, atan2(dir.x, dir.z), dir, secs, false, false, then, then_s)
+	var r: Array = await _on(b, from, atan2(dir.x, dir.z), dir, secs, sprint, false, then, then_s)
 	body.free()
 	return r
 
