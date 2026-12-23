@@ -1,4 +1,4 @@
-# Result 1223_140704_worldgen (part, 10 to come, 14:20 UTC, by GT3)
+# Result 1223_140704_worldgen (part, 9 to come, 14:20 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 6c4a625e7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **theme_lint: 8 findings groups in 6 files, the same files as on 83245ec2, none new by this commit:** `nature/plant_meshes.gd` (9 "dwarf", 2 "iron", 5 colours), `nature/cave_plants.gd` 16 to 27 (9 colours), `foliage/voxel_flora_bank.gd:47` ("witch"), `grammar/valley_site_plan.gd` (one "barrow" over its baseline), `region_biome_look.gd` 186 and 249, `region_pager.gd` 3091 and 3120. land_lint is green.
@@ -15,12 +15,13 @@ op_lint green, test_settlement_people green.
 
 **test_settlement_tiers, two places, the known ones of ecc5410d:** settlement_hamlet_2_b3's door does not face its street, seeds 1 and 3; mended on the forms branch 58325f1f (there the chapel faces the yard), which is not in this one.
 
-7 pass, 6 not; SCRIPT ERROR 0; leaks at exit: test_home_land_climate, test_home_land_climate_plant_thin
+8 pass, 6 not; SCRIPT ERROR 0; leaks at exit: test_home_land_climate, test_home_land_climate_plant_thin
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | land_lint | PASS | 4 | 0 | 1 |
 | op_lint | PASS | 83 | 1.2 | 0 |
+| test_biome_flora_digest_only_1.at_759862c3d | PASS | 96 | 2.6 | 3 |
 | test_biome_looks | **red** | 91 | 1.9 | 3 |
 | test_home_land_climate | PASS | 405 | 3.3 | 3 |
 | test_home_land_climate_plant_thin | PASS | 408 | 3.3 | 3 |
