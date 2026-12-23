@@ -416,7 +416,7 @@ const MOVED_GROUND: Dictionary[int, Dictionary] = {
 		Vector2i(-80, -160): "eebbc7618: the slope made natural, no steps",
 		Vector2i(-80, -176): "eebbc7618: the same",
 		Vector2i(-96, -160): "eebbc7618: the same",
-		Vector2i(-16, 112): "eebbc7618: the shoulders of the barrow road",
+		Vector2i(-16, 112): "eebbc7618: the shoulders of its road",
 		Vector2i(-32, 112): "eebbc7618: the same",
 	},
 }
