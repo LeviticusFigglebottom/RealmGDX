@@ -43,10 +43,10 @@ The things that call are on the lanes' own branches, not on the trunk, so each l
 | weapons, stoop | 1b15a0d85 (`stuck-2`) | a blow going into the ground and drawn out | 9/0 |
 | creatures | d07ca58f1 (`beasts-2`) | a great beast's fall, both lords' bodies, the beasts of a site's halls | 28/0, on made-up records, not in a live hall |
 | dungeons, puzzles | 182ed44f7 (`puzzles`) | scale, wheel, lever, key, peg, needle, bolt, bell, pipe, glass | test_puzzle_sounds 5/0; test_site_puzzles_by_hand not run whole |
-| dungeons, moments | e9ed5b5a7 (`moments`) | twenty kinds with their own sounds, the spire's rings as a loop | 107/2, the two mended and run alone |
+| dungeons, moments | e9ed5b5a7 (`moments`) | twenty kinds with their own sounds, the spire's rings as a loop | 107/2, the two mended and run alone; the spire is green with one seed, red with two, see below |
 | dungeons, light | 44ffb9626 (`light`) | torch taken, burning, sinking, dying; the lantern's door | 9/0 |
 | dungeons, ladders | dcf7410c3 (`ladders-2`) | each rung in iron or wood, a slide | LC5, LA5, LA6 red without it too |
-| motion | 747e23c2b (`motion`) | the same on the swim branch; **shoves need no call: the bridge hears them itself** | line_climb green; SV5 of test_shove_jump red, being compared |
+| motion | 747e23c2b (`motion`) | the same on the swim branch; **shoves need no call: the bridge hears them itself** | line_climb green; SV5 of test_shove_jump red, the same without it (the shield's face) |
 
 Faults of others that these commits mend: a tree and a door groaned like a dying man at the last blow; the director never heard beasts in a site's halls; the lamps of library and fey hollow never sounded (a comparison in 32 bits). Lints red on lines not ours: trees op_lint, theme, saves, fork drift; stoop signal_fit `site_trophy.gd:104` and two copy_write; moments SAVES.md for `site_dungeon_save.gd`; beasts theme, datalint R108, fork drift (this one perhaps through our new file).
 
@@ -115,3 +115,4 @@ Nothing about sound from outside: none was needed. For the lead: a spoken line i
   - For whoever minds leaks at exit: `load()` on a worker leaves one small object per file until the end (56 here, 299 on the trunk before us). It is the engine's: a bare script of ten lines shows it.
 - 19:15 UTC: order 1 done: sounds in the join, calls as one commit for each lane (table above). Two reds without a comparison are being compared.
 - 19:16 UTC: **READY: `claude/cloud-au-next` cf093f63a.** Not proved: that any of it sounds well; other towns' voices and players in the live valley (made-up inputs only); a song's words in play; the core list as a whole; `test_out_of_the_water` (not in the list, not run; we move no ground).
+- 19:22 UTC: the two reds compared on the lanes' own tips. SV5 (motion): the same without our commit. **Dungeons, the spire with `--only=spire --seeds=2`, red without our commit too:** MO2, rooms of level 2 out of reach (`UNREACHABLE_ROOM:L2R00` to `R02`); MO13, after a load the great rings do not turn (0.00 rad in half a second) and the hidden way, once open, is shut again, its name being empty after `secret:`. Our row MO15 is red there with them: rings that stand still are not heard.
