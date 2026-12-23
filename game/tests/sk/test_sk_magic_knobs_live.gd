@@ -75,15 +75,16 @@ func _run() -> void:
 
 	var met := await J.ask_tutor(self, v)
 	var coin := c.coin(slot)
-	var t0 := c.now_tick()
+	var h0 := float(v.atmosphere_rig.get_hour())
 	await J.click(self, v, "write")
 	await J.click(self, v, "school:heat")
 	await J.click(self, v, "form:touch")
 	await J.frames(self, 3)
 	var book := c.bridge().spellbook_of(slot)
 	var ink: Dictionary = SpellCraft.rules()["write"]
-	_gate("KL2", met and book.size() == 1 and coin - c.coin(slot) == int(ink.price_cp) and c.now_tick() - t0 >= int(ink.minutes), "beside the teacher it is written, for ink and time",
-		"met %s book %s coin %d -> %d, %d minutes, said '%s'" % [met, book.size(), coin, c.coin(slot), c.now_tick() - t0, ml.last_line])
+	var ran := fposmod(float(v.atmosphere_rig.get_hour()) - h0, 24.0) * 60.0      # on the sky: the Chronicle counts whole hours
+	_gate("KL2", met and book.size() == 1 and coin - c.coin(slot) == int(ink.price_cp) and ran >= float(ink.minutes) - 0.5 and ran < float(ink.minutes) + 15.0, "beside the teacher it is written, for ink and time",
+		"met %s book %s coin %d -> %d, %.0f minutes, said '%s'" % [met, book.size(), coin, c.coin(slot), ran, ml.last_line])
 	ml.close_card()
 
 	_rule("magic.spellmaking", "free")
