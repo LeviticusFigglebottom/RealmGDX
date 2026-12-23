@@ -1,0 +1,273 @@
+{
+ "id": "bird_whistles",
+ "doc": "Clay birds on a board, all of them singing something different, and one that is real.",
+ "types": [],
+ "frontage": false,
+ "tier_min": "village",
+ "rarity": 0.0,
+ "needs": {},
+ "why": "{town} has church bells and hammers, and on the seventh day it has this.",
+ "stand": [
+  "table",
+  "basket",
+  "sack",
+  "banner_blue"
+ ],
+ "words": {
+  "noun": "whistle board",
+  "verb": "Listen at",
+  "names": [
+   "{owner}'s Quiet Birds",
+   "The Singing Board",
+   "{owner}, Whistles and Bells"
+  ],
+  "greet": [
+   "\"Water in the belly, breath in the tail. Not like that. You have drowned it.\"",
+   "\"The brown one is not for sale. The brown one is a sparrow.\"",
+   "\"I am not deaf. People think so, because I am happy.\""
+  ],
+  "crisis": {
+   "famine": "\"The real one goes under my hat when they look at it like that.\"",
+   "war": "\"Boys want the bugle. I tell them I have no bugle.\""
+  }
+ },
+ "staff": [
+  {
+   "role": "whistle maker",
+   "shift": "day",
+   "n": 1
+  }
+ ],
+ "hours": {
+  "open": 7,
+  "close": 17
+ },
+ "stock": [
+  {
+   "id": "water_bird",
+   "words": "a clay water-bird that warbles",
+   "price": 4,
+   "qty": [
+    4,
+    12
+   ],
+   "use": {
+    "keep": "water_bird"
+   }
+  },
+  {
+   "id": "bronze_bell",
+   "words": "a bronze bell for a collar",
+   "price": 7,
+   "qty": [
+    2,
+    6
+   ],
+   "use": {
+    "keep": "collar_bell"
+   }
+  },
+  {
+   "id": "reed_flute",
+   "words": "a reed flute in a cloth",
+   "price": 10,
+   "qty": [
+    1,
+    4
+   ],
+   "use": {
+    "keep": "reed_flute"
+   }
+  },
+  {
+   "id": "sleep_charm",
+   "words": "a string of small bells to hang by a bed",
+   "price": 8,
+   "qty": [
+    2,
+    5
+   ],
+   "use": {
+    "buff": {
+     "id": "small_bells",
+     "label": "Small bells by your bed",
+     "hours": 72
+    }
+   }
+  }
+ ],
+ "buys": [],
+ "buy_bp": 9000,
+ "till": [
+  30,
+  65,
+  110,
+  180
+ ],
+ "acts": [
+  {
+   "id": "find_the_real",
+   "minutes": 10,
+   "label": "Find the real bird on the board (2 copper)",
+   "hint": "Eleven are clay. They have been told not to laugh.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.38,
+    "friend_bp": 20,
+    "win": [
+     {
+      "coin": 6
+     },
+     {
+      "friend": 2
+     }
+    ],
+    "lose": [],
+    "win_text": "You wait. One of them blinks.",
+    "lose_text": "You pick the one with the kind face. It is clay. The real one says so."
+   },
+   "cost": 2
+  },
+  {
+   "id": "play_the_board",
+   "minutes": 30,
+   "label": "Play the board with both hands",
+   "hint": "Every child has asked. You are taller, so nobody can stop you.",
+   "once_per_day": true,
+   "effects": [
+    {
+     "fame": 2
+    },
+    {
+     "friend": 2
+    }
+   ],
+   "text": "It is dreadful, and it goes on for some time, and people come from the other end of the square to be nearer to it."
+  }
+ ],
+ "thief": {
+  "id": "pocket_a_bird",
+  "label": "Close your hand on a clay bird",
+  "hint": "As long as you do not breathe on it.",
+  "chance": {
+   "p": 0.4,
+   "friend_bp": 0,
+   "busy_bp": 1500,
+   "win": [
+    {
+     "keep": "water_bird"
+    }
+   ],
+   "lose": [
+    {
+     "friend": -50
+    },
+    {
+     "law": "Theft"
+    },
+    {
+     "fame": -3
+    }
+   ],
+   "win_text": "You hold it as you would a real one, and go.",
+   "lose_text": "It warbles. You had forgotten that you breathe."
+  }
+ },
+ "lord": {
+  "id": "stall_fee",
+  "label": "Ask for the lord's stall fee",
+  "hint": "A market pays for its ground.",
+  "minutes": 10,
+  "effects": [
+   {
+    "till_take": 0.15
+   },
+   {
+    "friend": -10
+   },
+   {
+    "standing": "Threaten"
+   }
+  ],
+  "text": "It is paid in silence, and then all the birds are blown at once behind your back.",
+  "rank_min": 3,
+  "once_per_day": true
+ },
+ "friend": {
+  "id": "teach_a_call",
+  "label": "Ask to be taught the wood-dove",
+  "hint": "It is only two notes. It has taken forty years.",
+  "minutes": 20,
+  "effects": [
+   {
+    "buff": {
+     "id": "wood_dove",
+     "label": "You can call the wood-dove",
+     "hours": 96
+    }
+   },
+   {
+    "fame": 1
+   }
+  ],
+  "text": "By the third try something on the roof answers.",
+  "min_friend": 50,
+  "once_per_day": true
+ },
+ "wealth": [
+  {
+   "price_bp": 9500,
+   "stock_bp": 8000
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 11500,
+   "stock_bp": 11500,
+   "add": [
+    {
+     "id": "nightingale",
+     "words": "a nightingale of thin silver that winds up",
+     "price": 60,
+     "qty": [
+      1,
+      1
+     ],
+     "use": {
+      "keep": "silver_nightingale"
+     }
+    }
+   ]
+  },
+  {
+   "price_bp": 13000,
+   "stock_bp": 12500,
+   "add": [
+    {
+     "id": "nightingale",
+     "words": "a nightingale of thin silver that winds up",
+     "price": 60,
+     "qty": [
+      1,
+      1
+     ],
+     "use": {
+      "keep": "silver_nightingale"
+     }
+    }
+   ]
+  }
+ ],
+ "culture": {},
+ "crisis": {
+  "famine": {
+   "price_bp": 12500
+  },
+  "war": {
+   "price_bp": 12500,
+   "stock_bp": 7000
+  }
+ }
+}

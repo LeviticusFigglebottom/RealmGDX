@@ -245,7 +245,10 @@ static func may_have(seed: int, town: Dictionary, id: String) -> bool:
 static func _make(seed: int, town: Dictionary, kid: String, index: int, building_id: String, pos: Variant, nth := 1, others: Array = []) -> Dictionary:
 	var k := TownCatalog.kind(kid)
 	var ent := int(town.get("entity", 0))
-	var key := TownCatalog.kind_ids().find(kid) + 1 + (nth - 1) * 1000
+	var place := TownCatalog.kind_ids().find(kid)
+	if place < 0:           # who comes on market day stands in no list of houses
+		place = 500 + (TownVisitors.cfg().get("order", []) as Array).find(kid)
+	var key := place + 1 + (nth - 1) * 1000
 	var names := _names_pool()
 	var fam := String(RealmRng.pick_from(names[1], seed, ent, RealmRng.STREAM_TWN_LIFE, key, 0))
 	# A generated town's own people (`own_people`): the folk the settlement's cast puts in this building keep it, by

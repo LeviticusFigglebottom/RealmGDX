@@ -2576,6 +2576,25 @@
    ]
   },
   {
+   "id": "themes.quests.giver_work",
+   "match": "themes/*/quests/giver_work.json",
+   "collections": [
+    {
+     "path": "errands",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "giver",
+      "title",
+      "offer",
+      "goal",
+      "reward"
+     ]
+    }
+   ]
+  },
+  {
    "id": "themes.quests.names",
    "match": "themes/*/quests/names.json",
    "collections": []
@@ -3926,6 +3945,32 @@
   {
    "id": "themes.towns.kinds",
    "match": "themes/*/towns/kinds/*.json",
+   "collections": [
+    {
+     "path": "stock",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "words",
+      "price",
+      "qty"
+     ]
+    },
+    {
+     "path": "acts",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "label"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.towns.visitors",
+   "match": "themes/*/towns/visitors/*.json",
    "collections": [
     {
      "path": "stock",

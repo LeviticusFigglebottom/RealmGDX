@@ -93,6 +93,13 @@ between them, and it lasts until the second. Named by neither: `act_minutes` in 
 hours; a part's page (`handler`) moves no time unless its act names `minutes`. The keeper likes an act once a day, however often it is done. Lint: C14, an
 act whose words name a length and whose data do not; C15, a game that can be played all day and pays on average.
 
+**Who comes on market day.** `visitors/<id>.json` has a kind's shape (and `stand`, its props), but no house: it is not in `kinds_order`, no town plans it, and `town_life.json`
+`visitors` says how many stand on Belorgard's square on the seventh day, where, and from when they are spoken of (TownVisitors). Lint: V01 to V03.
+
+**Work one person gives** (SP G136). `themes/<theme>/quests/giver_work.json`: errand rows with a `giver`, asked for, taken and handed in by talk (ValleyTalk), kept by
+`ValleyErrands` as journal entries, never on the notice board. Goals: goods brought to the giver, or word carried (`tell`) to a person by speaking with them. Belorgard has a
+temple but no guild hall and no manor: the guild's work is given by its clerk, the lord's by the knight who rules there, where their day has them.
+
 ## 4. Parts (handlers)
 
 A part registers `TownLife.add_handler(name, obj)`; `obj.handle(tl, lv, biz, act, ctx) -> {ok, text, effects}` runs

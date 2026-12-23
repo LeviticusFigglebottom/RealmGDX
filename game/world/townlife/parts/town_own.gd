@@ -647,6 +647,8 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 	if _has_rec(lv):
 		sync(tl, lv, rec)
 		inject(tl, lv, rec)
+	if bool(biz.get("visiting", false)):       # gone tomorrow: nobody buys a stall that leaves
+		return out
 	if owns(rec, bid):
 		out.append(_manage_choice(rec, bid, word("manage")))
 	else:
