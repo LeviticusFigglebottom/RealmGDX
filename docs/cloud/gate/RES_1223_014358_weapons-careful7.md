@@ -1,0 +1,24 @@
+# Result 1223_014358_weapons-careful7 (part, GT4)
+- game: claude/trial-s4b-next @ 9685a4aa in a scratch clone, driver game/tests/qa/pt2 from claude/pt-barrow-careful 58739cd05; Godot 4.8-beta5 Linux headless (no GPU), real time, own XDG_DATA_HOME, two runs at a time
+- 1 of 14 runs done
+
+**The driver needs one word more on this candidate.** As it came all runs end at once with `CAREFUL did not get in`: since 073d6f857 `anchors.dungeon_portal` is only a point on the green, and the way down is `anchors.barrow_mouth` (valley_world.gd:612). In the scratch clone line 38 of pt_barrow_careful.gd reads `anchors.barrow_mouth`; nothing else is changed. `pt_barrow.gd:66` has the same old word.
+
+GT4 also added two prints (no change of what he does): `GT4 long: ...` when no blow has fallen for 15 s, and `GT4 left: ...` for every foe alive at the end; from the second own-knife run on.
+
+| run | who | end | downs | by whom | bandages, food used | lowest health after a fight | longest fight | below, s | casts begun, left, broken, given up, longest without a spell | stood still |
+|---|---|---|---|---|---|---|---|---|---|---|
+| sword1 | sword | **NOT through**, 1 of 7 left | 0 | - | 4, 1 | 65 | 16.4 s | 85 | - | no |
+
+The lines as printed:
+
+sword1: exit 0, 204 s in all, 0 beside at the start, SCRIPT ERROR 0
+```
+   in hand wpn.blade.arming, bar ["Iron arming sword x0", "Iron dagger x0", " x0", " x0", "Roll of bandages x4", "Heel of bread x1", " x0"]
+    TOAST [d1 18:28 +28m] You bind your wounds with a roll of bandages.
+    TOAST [d1 18:33 +33m] You bind your wounds with a roll of bandages.
+    TOAST [d1 18:34 +34m] You eat: heel of bread.
+    TOAST [d1 18:47 +47m] You bind your wounds with a roll of bandages.
+    TOAST [d1 19:23 +83m] You bind your wounds with a roll of bandages.
+CAREFUL {"alive":1,"arm":"sword","bandages":4,"blows_with_staff":0,"broken":0,"casts":0,"downs":0,"downs_by":{},"errors":0,"fights":[{"down":false,"hp0":86,"hp1":79,"secs":4.5},{"down":false,"hp0":85,"hp1":67,"secs":4.3},{"down":false,"hp0":91,"hp1":65,"secs":16.4},{"down":false,"hp0":85,"hp1":83,"secs":4.5},{"down":false,"hp0":83,"hp1":69,"secs":6.4}],"foes":7,"given_up":0,"hurt_by":{"?":2.6,"Giant Spider":23.7,"Goblin":28.0,"Skeleton":14.1},"left":0,"longest_without_s":0.0,"secs":85.32,"still":false,"stood_back":162,"used":{"bandages":4,"food":1}}
+```
