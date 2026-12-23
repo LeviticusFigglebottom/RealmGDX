@@ -205,7 +205,8 @@ void siege_lifted(World& w, EntityId town, u8 how);              // the lines ar
 void sieges_day(World& w);                                       // daily, serial: hosts that went away from a town they held
 void apply_strike(World& w, const Command& c);                  // OP_STRIKE
 bool plot_holds_land(const World& w, const Situation& s);        // a town outside the capital that would rise with it
-bool plot_may_strike(const World& w, EntityId faction);         // a plot old and strong enough, with no player in it
+bool plot_may_strike(const World& w, EntityId faction);         // a plot old and strong enough, led by no player
+bool leader_dares(const World& w, EntityId actor, EntityId faction, const Situation& s);   // its leader strikes on a player member's word
 EventId town_grievance(const World& w, EntityId town, EntityId crown);   // what a rising town holds against its crown (0: nothing)
 EventId war_grievance(const World& w, EntityId a, EntityId b);  // what a holds against b, from the history (0: nothing)
 void news_day(World& w, Tick t);                                // daily, serial: a player's deeds reach the towns they are told in
@@ -247,6 +248,9 @@ struct PlotOdds {
     bool lands = false;
 };
 PlotOdds plot_odds(const World& w, EntityId actor, EntityId faction);
+enum PlotFate : u8 { PFA_GALLOWS = 0, PFA_PRISON = 1, PFA_EXILE = 2 };
+PlotFate plot_fate(const World& w, EntityId actor, EntityId faction, bool leads);
+i64 plot_reward(const World& w, EntityId actor, EntityId faction);
 // Winning a person over (persuade, pay `amount` cp, or a claimant asked to stand): the chance they say yes, and the
 // chance they tell the ruler if they say no. `kin`: the ruler's own family, who keep faith.
 struct PlotApproach { fx accept = 0, tell = 0; bool kin = false; };

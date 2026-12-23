@@ -12,6 +12,7 @@
 //   [6] a nobody who carries a plot's messages loses their head when the court uncovers it; a member who exposes a plot
 //       is spared and rewarded (subkind informer);
 //   [7] a rising (revolt) at odds 1 founds a breakaway realm ruled by the player (EK_REVOLT marked as the player's);
+//   [9] a word in the ear, the leader who strikes on a member's word or in his own hour, a warned ruler (cloud U plot);
 //   [8] save/load and a delta in the middle of a plot; the strike after reload is bit-identical to a twin's.
 #include <cstdio>
 #include <string>
@@ -357,6 +358,60 @@ int main() {
         check(w.factions.size() == nf0 + 1 && nf != f && w.faction(nf).leader == pid && rv && (rv->flags & EF_PLAYER) && rv->actors[3].id == pid,
               "revolt.breakaway_realm_ruled_by_the_player");
         check(w.faction(f).flags & FF_ALIVE, "revolt.old_realm_stands");
+    }
+    // ---------------------------------------------------------------- [9] a word in the ear; the leader strikes on a member's word;
+    // the leader's own hour comes also with a player among them; a warned ruler takes them first (cloud U plot)
+    for (int variant = 0; variant < 4; ++variant) {
+        Chronicle ch(nullptr, 64);
+        if (!make_world(ch)) return 2;
+        ch.run_until(T0, nullptr);
+        const EntityId f = realm_of_s1(ch.world());
+        World& wm = ch.world_mut();
+        const EntityId npc = pick_lord(wm, f);
+        if (wm.faction(f).plot) { Command lv{wm.situation(wm.faction(f).plot).wanting[0], 0, OP_LEAVE_PLOT, 0, wm.faction(f).plot, {0, 0, 0, 0}, 0, 0, 0, 0}; apply_command(wm, lv, nullptr); }
+        const EntityId old = wm.faction(f).leader;
+        const EntityId pid = variant == 3 ? join(ch, wm.faction(f).capital, old) : join(ch, wm.faction(f).capital, 0);
+        const World& w = ch.world();
+        Seq q;
+        if (variant == 0) { plot(ch, q, pid, f, PA_HEAR); check(last_reject(w) == 400 + PR_NO_PLOT, "hear.nothing_to_hear"); }
+        Command fc{npc, 0, OP_FORM_PLOT, 0, f, {0, 0, 0, 0}, 0, 0, 0, 0};
+        apply_command(wm, fc, nullptr);
+        const EntityId sid = w.faction(f).plot;
+        if (variant == 3) {
+            check(plot_check(w, pid, f, PA_JOIN, 0, 0) == PR_IS_RULER && plot_check(w, pid, f, PA_EXPOSE, 0, 0) == PR_OK, "ruler.may_take_them_not_join_them");
+            const size_t ev0 = w.events.size();
+            plot(ch, q, pid, f, PA_EXPOSE, 0, 1);
+            const Event* rv = last_event(w, EK_PLOT_REVEALED, ev0);
+            check(rv && rv->subkind == PRV_RULER && rv->actors[2].id == pid && !w.faction(f).plot && w.faction(f).leader == pid, "ruler.takes_the_plotters");
+            check(!(w.person(npc).flags & PF_ALIVE) && last_event(w, EK_EXECUTION, ev0), "ruler.his_word_is_the_gallows");
+            continue;
+        }
+        check(plot_check(w, pid, f, PA_JOIN, 0, 0) == PR_UNKNOWN_PLOT && plot_check(w, pid, f, PA_EXPOSE, 0, 0) == PR_UNKNOWN_PLOT, "hear.unknown_before");
+        const size_t evh = w.events.size();
+        plot(ch, q, pid, f, PA_HEAR);
+        bool told = false;
+        for (size_t i = evh; i < w.events.size(); ++i) if (w.events[i].flags & EF_PLAYER) told = true;
+        check(!told && !w.person(pid).plot && plot_check(w, pid, f, PA_JOIN, 0, 0) == PR_OK && plot_check(w, pid, f, PA_EXPOSE, 0, 0) == PR_OK, "hear.may_join_or_expose_after");
+        plot(ch, q, pid, f, PA_JOIN);
+        check(w.person(pid).plot == sid && plot_fate(w, pid, f, false) == PFA_GALLOWS, "hear.joined_at_a_nobody's_risk");
+        soften(ch, f, pid, false);
+        check(plot_check(w, pid, f, PA_STRIKE, 0, 0) == PR_NOT_READY && plot_check(w, pid, f, PA_REVOLT, 0, 0) == PR_NOT_ORGANIZER, "word.leader_will_not_throw_it_away");
+        plot(ch, q, pid, f, PA_STRIKE);
+        check(last_reject(w) == 400 + PR_NOT_READY && w.person(pid).plot == sid, "word.refused_and_nothing_lost");
+        soften(ch, f, pid, true);
+        for (EntityId t : court(w, f, pid)) { if (plot_odds(w, pid, f).strike == FX_ONE || !w.person(pid).plot) break; plot(ch, q, pid, f, PA_WIN_PERSUADE, t); }
+        check(plot_odds(w, pid, f).strike == FX_ONE && plot_check(w, pid, f, PA_STRIKE, 0, 0) == PR_OK, "word.a_nobody_wins_the_court_for_him");
+        const size_t ev0 = w.events.size();
+        if (variant == 0) plot(ch, q, pid, f, PA_STRIKE);
+        else {                                     // nobody gives the word: his own hour, two months on
+            wm.events[id_index(w.situation(sid).event)].tick -= 61 * TICKS_PER_DAY;
+            check(plot_may_strike(w, f), "hour.also_with_a_player_among_them");
+            Command st{f, 0, OP_STRIKE, 0, f, {variant == 1 ? 0 : (i64)FX_ONE, 0, 0, 0}, 0, 0, 0, 0};
+            apply_command(wm, st, nullptr);
+        }
+        const Event* su = last_event(w, EK_SUCCESSION, ev0);
+        if (variant < 2) check(su && su->subkind == SH_COUP && w.faction(f).leader == npc && su->actors[3].id == npc && (w.person(pid).flags & PF_ALIVE), "word.his_leader_sits_on_the_same_realm's_seat");
+        else check(!su && w.faction(f).leader == old && !(w.person(pid).flags & PF_ALIVE), "hour.lost_and_the_messenger_hangs");
     }
     std::printf(g_fails ? "PLOTS: %d FAILED\n" : "PLOTS: ALL PASS\n", g_fails);
     return g_fails ? 1 : 0;

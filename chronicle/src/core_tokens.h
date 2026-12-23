@@ -205,15 +205,20 @@ enum DirectiveReject : u8 {
 // subkind of the EK_PLOT_FORMED / EK_PLOT_JOINED events a player's plot emits.
 enum PlotAction : u8 {
     PA_NONE = 0, PA_START = 1, PA_JOIN = 2, PA_BACK = 3, PA_WIN_PERSUADE = 4, PA_WIN_PAY = 5, PA_STRIKE = 6,
-    PA_REVOLT = 7, PA_EXPOSE = 8, PA_LEAVE = 9, PA_COUNT
+    PA_REVOLT = 7, PA_EXPOSE = 8, PA_LEAVE = 9,
+    PA_HEAR = 10,         // somebody told the actor of the realm's plot (its own man, or one who warns a ruler): they know its leader from then on
+    PA_COUNT
 };
 enum PlotReject : u8 {
     PR_OK = 0, PR_NO_ACTOR = 1, PR_BAD_ACTION = 2, PR_BAD_REALM = 3, PR_NOT_SWORN = 4, PR_IS_RULER = 5,
     PR_STANDING = 6, PR_NO_PLOT = 7, PR_PLOT_EXISTS = 8, PR_IN_PLOT = 9, PR_NOT_MEMBER = 10, PR_NOT_ORGANIZER = 11,
-    PR_BAD_TARGET = 12, PR_FUNDS = 13, PR_UNKNOWN_PLOT = 14, PR_NO_LANDS = 15, PR_COUNT
+    PR_BAD_TARGET = 12, PR_FUNDS = 13, PR_UNKNOWN_PLOT = 14, PR_NO_LANDS = 15,
+    PR_NOT_READY = 16,    // the plot's own leader will not strike yet (leader_dares)
+    PR_COUNT
 };
 // How a plot came to light (EK_PLOT_REVEALED.subkind; 0 = the court found it, as before). APPEND-ONLY.
-enum PlotReveal : u8 { PRV_COURT = 0, PRV_INFORMER = 1, PRV_BETRAYED = 2, PRV_CRUSHED = 3, PRV_COUNT };
+enum PlotReveal : u8 { PRV_COURT = 0, PRV_INFORMER = 1, PRV_BETRAYED = 2, PRV_CRUSHED = 3,
+                            PRV_RULER = 4 /* the ruler, warned, took them first */, PRV_COUNT };
 // EK_SUCCESSION.subkind: 0 = by right or election (as before), 1 = a plot seated a new ruler by force. APPEND-ONLY.
 enum SuccessionHow : u8 { SH_RIGHT = 0, SH_COUP = 1, SH_CLAIM = 2 };   // SH_CLAIM: OP_P_SEAT seated a chosen claimant
 // OP_P_SEAT rejections (diagnostics reason = 500 + code). APPEND-ONLY.

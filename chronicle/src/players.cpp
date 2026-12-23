@@ -1232,9 +1232,16 @@ bool plot_may_strike(const World& w, EntityId fid) {
     if (!s || !s->event || w.tick - w.event(s->event).tick < kStrikeAge * TICKS_PER_DAY) return false;
     const EntityId lead = s->wanting[0], org = organizer_of(*s);
     if (!alive_person(w, lead) || w.person(lead).liege != fid || w.is_player(lead) || w.is_player(org)) return false;
-    int members = 0; bool played = false;
-    w.each_faction_living(fid, [&](const Person& p) { if ((p.flags & PF_ALIVE) && p.plot == s->id) { ++members; if (p.flags & PF_PLAYER) played = true; } });
-    return !played && members >= 2;
+    int members = 0;                       // a player among them joined it by his own word and knew the risk; the leader's hour is the leader's
+    w.each_faction_living(fid, [&](const Person& p) { if ((p.flags & PF_ALIVE) && p.plot == s->id) ++members; });
+    return members >= 2;
+}
+// Whether the leader of a plot a player has joined strikes when the player gives the word: a blow with a tenth of a chance, less for
+// the bold, more for the timid (1/20 .. 3/20).
+bool leader_dares(const World& w, EntityId actor, EntityId fid, const Situation& s) {
+    if (!alive_person(w, s.wanting[0]) || w.person(s.wanting[0]).liege != fid) return false;
+    const fx bar = fx_sub(F(10, 100), fx_mul(F(5, 100), FXR(w.person(s.wanting[0]).traits[T_BOLD], 100)));
+    return plot_odds(w, actor, fid).strike >= bar;
 }
 void apply_strike(World& w, const Command& c) {
     const EntityId fid = c.target;
@@ -1246,14 +1253,28 @@ void apply_strike(World& w, const Command& c) {
 
 fx player_standing(const World& w, EntityId person) { return deed_standing(w, person); }
 
+// What a player in a revealed plot would suffer, by standing (sentence_plotter's own rule).
+PlotFate plot_fate(const World& w, EntityId actor, EntityId fid, bool leads) {
+    if (!plot_realm_ok(w, fid)) return PFA_GALLOWS;
+    const fx st = deed_standing(w, actor);
+    const bool cruel = w.person(w.faction(fid).leader).traits[T_KIND] < -20;
+    if (st < fx_from_int(kStandLead) || (cruel && leads && st < fx_from_int(kStandSeatSelf))) return PFA_GALLOWS;
+    return st < fx_from_int(kStandSeatSelf) ? PFA_PRISON : PFA_EXILE;
+}
+// What the ruler's purse pays an informer now, in whole coin (PA_EXPOSE).
+i64 plot_reward(const World& w, EntityId actor, EntityId fid) {
+    const Faction& f = w.faction(fid);
+    return fxl_floor(std::min<fxl>(f.treasury > 0 ? f.treasury / 10 : 0, fxl_from_int(50 * fx_round(deed_standing(w, actor)))));
+}
+
 const char* plot_action_token(u8 a) {
-    static const char* n[] = {"none", "start", "join", "back", "win_persuade", "win_pay", "strike", "revolt", "expose", "leave"};
+    static const char* n[] = {"none", "start", "join", "back", "win_persuade", "win_pay", "strike", "revolt", "expose", "leave", "hear"};
     return a < PA_COUNT ? n[a] : "unknown";
 }
 const char* plot_reject_token(u8 r) {
     static const char* n[] = {"ok", "no_actor", "bad_action", "bad_realm", "not_sworn", "is_ruler", "standing", "no_plot",
                               "plot_exists", "in_plot", "not_member", "not_organizer", "bad_target", "funds", "unknown_plot",
-                              "no_lands"};
+                              "no_lands", "not_ready"};
     return r < PR_COUNT ? n[r] : "unknown";
 }
 
@@ -1354,7 +1375,10 @@ PlotReject plot_check(const World& w, EntityId actor, EntityId fid, u8 action, E
     if (!plot_realm_ok(w, fid)) return PR_BAD_REALM;
     if (p->liege != fid) return PR_NOT_SWORN;
     const Faction& f = w.faction(fid);
-    if (f.leader == actor) return PR_IS_RULER;
+    if (f.leader == actor) {                       // a ruler does not plot against himself; warned of a plot, he may take its people
+        if (action != PA_HEAR && action != PA_EXPOSE) return PR_IS_RULER;
+        return open_plot_row(w, f.plot, fid) ? PR_OK : PR_NO_PLOT;
+    }
     const fx st = deed_standing(w, actor);
     const bool lead = st >= fx_from_int(kStandLead);
     const Situation* mine = open_plot_row(w, p->plot, fid);
@@ -1390,7 +1414,10 @@ PlotReject plot_check(const World& w, EntityId actor, EntityId fid, u8 action, E
         return PR_OK;
     case PA_STRIKE: case PA_REVOLT:
         if (!mine) return PR_NOT_MEMBER;
-        if (organizer_of(*mine) != actor) return PR_NOT_ORGANIZER;
+        if (organizer_of(*mine) != actor) {        // politics.model living: one of the plot gives the word, its own leader strikes (or not yet)
+            if (action != PA_STRIKE || !w.P.politics_living || w.is_player(organizer_of(*mine))) return PR_NOT_ORGANIZER;
+            return leader_dares(w, actor, fid, *mine) ? PR_OK : PR_NOT_READY;
+        }
         if (!lead) return PR_STANDING;
         if (action == PA_STRIKE && seat_of(w, *mine) == actor && st < fx_from_int(kStandSeatSelf)) return PR_STANDING;
         if (action == PA_REVOLT && !plot_has_lands(w, *mine)) return PR_NO_LANDS;
@@ -1401,6 +1428,9 @@ PlotReject plot_check(const World& w, EntityId actor, EntityId fid, u8 action, E
         return plot_known(w, *p, *realm, st) ? PR_OK : PR_UNKNOWN_PLOT;
     case PA_LEAVE:
         return mine ? PR_OK : PR_NOT_MEMBER;
+    case PA_HEAR:
+        if (mine) return PR_IN_PLOT;
+        return realm ? PR_OK : PR_NO_PLOT;
     default: return PR_BAD_ACTION;
     }
 }
@@ -1507,6 +1537,11 @@ void apply_player_plot(World& w, const Command& c) {
         const fx st = deed_standing(w, me);
         p.plot = 0;
         const EntityId ruler = w.faction(fid).leader;
+        if (ruler == me) {                                           // his own word on their fate: a2 = 1 the gallows, else exile
+            Command rc{fid, c.seq, OP_REVEAL_PLOT, 0, sid, {c.a[2] == 1 ? 1 : 0, (i64)me, (i64)PRV_RULER, 0}, 0, 0, 0, 0};
+            apply_command(w, rc, nullptr);
+            return;
+        }
         plot_reveal(w, fid, sid, me, PRV_INFORMER, 0, c.seq);
         if (!alive_person(w, me)) return;
         Person& q = w.person(me);
@@ -1519,6 +1554,11 @@ void apply_player_plot(World& w, const Command& c) {
             if (o.id == me || o.id == ruler || !plot_officer(w, o, fid)) return;
             w.set_opinion(o, me, (i16)std::clamp<i32>(w.opinion(o, me) + 100, -1000, 1000));
         });
+        return;
+    }
+    case PA_HEAR: {                                              // no event: a word in the ear is nobody else's news
+        const EntityId lead = w.situation(w.faction(fid).plot).wanting[0];
+        if (lead != me && !w.rel(p, lead)) w.set_opinion(p, lead, 20);
         return;
     }
     case PA_LEAVE: {
