@@ -1085,10 +1085,13 @@ func _watch_fight(lv: Node) -> void:
 	var downed := not is_same(lv.get(&"last_defeat"), _fight["fall"])   # a fall is a new record (LivingValley.last_defeat), wherever he wakes
 	if won or gone or downed:
 		var slot := int(_fight["slot"])
+		if not won and enc.has_method(&"remove_battle_fighter"):      # the victor goes his way: a second try must not find two of him
+			enc.call(&"remove_battle_fighter", String(_fight["fid"]))
 		_fight = {}
 		var r := e.fight_over(slot, line_id, won)
 		apply_effects(lv, r.get("effects", []))
 		last_result = {"line": line_id, "text": StoryEngine.word("fight.won" if won else "fight.lost")}
+		ValleyFirstHour.tell(lv, "%s: %s" % [String(StoryEngine.line(line_id).get("title", "")), String(last_result["text"])], "story")
 		sync(lv)
 
 
