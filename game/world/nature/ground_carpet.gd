@@ -343,11 +343,11 @@ func _want(focus: Array[Vector3]) -> void:
 var _bare := {}                               # lane DG: Vector2i (0.25 m column) -> true where the ground was dug: nothing stands there
 
 ## Lane DG: these columns' ground is no longer nature's; what stood on them goes. `cols`: Vector2i -> true, all of them.
-func clear_ground(cols: Dictionary) -> void:
+func clear_ground(cols: Dictionary, fresh := cols) -> void:      # `fresh`: those of them that are new
 	_bare = cols
 	for ring: String in _cells:
 		var have: Dictionary = _cells[ring]
-		for c: Vector2i in cells_of(cols, CELL):
+		for c: Vector2i in cells_of(fresh, CELL):
 			if have.has(c):
 				have[c] = _without_bare(have[c])
 				_dirty = true

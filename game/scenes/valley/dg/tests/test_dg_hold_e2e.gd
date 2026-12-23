@@ -90,6 +90,7 @@ func _hitch(at: Vector3) -> void:
 	var opening := maxi(int(e.stats["swap_us_max"]), int(e.stats["start_us_max"]))
 	e.stats["swap_us_max"] = 0
 	e.stats["start_us_max"] = 0
+	e.stats["by"] = {}
 	var worst := 0
 	var n := 0
 	for i in 200:
@@ -107,7 +108,7 @@ func _hitch(at: Vector3) -> void:
 		await process_frame
 	var ms := float(OS.get_environment("DG_HITCH_MS")) if OS.get_environment("DG_HITCH_MS") != "" else 4.0
 	_ok("HO4", "opening eight plots and more holds the main thread shortly", opening < ms * 1000.0 and e._open.size() - from >= 8, "%d us; %d plots" % [opening, e._open.size() - from])
-	_ok("HO4", "two hundred strokes: each job taken and started in time", n > 400 and maxi(int(e.stats["swap_us_max"]), int(e.stats["start_us_max"])) < ms * 1000.0, "%d cells; swap %d us, start %d us, a stroke itself %d us; worker job %.0f ms" % [n, e.stats["swap_us_max"], e.stats["start_us_max"], worst, e.stats["job_ms_max"]])
+	_ok("HO4", "two hundred strokes: each job taken and started in time", n > 400 and maxi(int(e.stats["swap_us_max"]), int(e.stats["start_us_max"])) < ms * 1000.0, "%d cells; swap %d us, start %d us, a stroke itself %d us; worker job %.0f ms; %s" % [n, e.stats["swap_us_max"], e.stats["start_us_max"], worst, e.stats["job_ms_max"], str(e.stats["by"])])
 
 
 func put(at: Vector3) -> void:
@@ -203,11 +204,11 @@ func _horse(at: Vector3) -> void:
 	var from := at + Vector3(-5.0, 0.0, 0.0)
 	e.dig(slot, _box(at + Vector3(1.0, 0, 0), 1.0, 2.5, 2.25), &"pick")
 	await settle_ground()
-	_ride(hb, from, 4.0)
+	_ride(hb, from, 9.0)
 	var stop := hb.global_position.x
 	var ter := hb.terrain
 	hb.terrain = Whole.new(v.world)
-	_ride(hb, from, 4.0)
+	_ride(hb, from, 9.0)
 	var on := hb.global_position.x
 	hb.terrain = ter
 	_ok("HO2", "a trench two metres deep stops her at its edge", stop < at.x + 0.3 and stop > from.x + 2.0, "%.1f m on, the edge at %.1f" % [stop - from.x, at.x - from.x])
@@ -221,10 +222,10 @@ func _horse(at: Vector3) -> void:
 	var mid := at + Vector3(1.0, 0, 0)
 	hb.place(Vector3(mid.x, e.ground_y(mid.x, mid.z), mid.z), -PI * 0.5)
 	_ok("HO2", "in a shallow one her feet are on its floor", hb.global_position.y < at.y - 0.5 and absf(hb.global_position.y - e.ground_y(mid.x, mid.z)) < 0.05, "%.2f m down" % (at.y - hb.global_position.y))
-	_ride(hb, hb.global_position, 4.0)
+	_ride(hb, hb.global_position, 9.0)
 	var free := hb.global_position.x
 	HorseBody.scramble = false
-	_ride(hb, Vector3(mid.x, e.ground_y(mid.x, mid.z), mid.z), 4.0)
+	_ride(hb, Vector3(mid.x, e.ground_y(mid.x, mid.z), mid.z), 9.0)
 	var stuck := hb.global_position.x
 	HorseBody.scramble = true
 	_ok("HO2", "and she scrambles out of it", free > at.x + 2.5, "%.1f m on" % (free - mid.x))

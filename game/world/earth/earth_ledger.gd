@@ -21,7 +21,7 @@ var plots := {}                       # Vector2i -> {int key: int material}
 var tops := {}                        # Vector2i column -> int: first air cell above the highest ground open to the sky
 var count := 0
 var lodes := {}                       # Vector2i plot -> Array[EarthLode]: the ore bodies near it (set_lodes)
-var bases := {}                       # Vector2i plot -> EarthSnap: its natural columns, once a worker has read them
+var live := {}                        # Vector2i plot -> EarthSnap: what plot_copy hands out, kept up to date cell by cell
 var outcrop := {}                     # Vector2i column -> true: a lode lies bare there
 const NONE := -(1 << 30)
 var _lock := Mutex.new()              # over `tops`: walkers' workers ask for the ground's height while a hand changes it
@@ -79,7 +79,7 @@ func lodes_near(p: Vector2i) -> Array[EarthLode]:
 func set_lodes(all: Array[EarthLode]) -> void:
 	lodes = {}
 	outcrop = {}
-	bases = {}
+	live = {}
 	for l: EarthLode in all:
 		for p: Vector2i in l.plots():
 			for q in 9:                         # a plot's copy has a ring of its neighbours' cells
@@ -119,7 +119,8 @@ func set_cell(c: Vector3i, m: int) -> bool:
 	var p := plot_of(c.x, c.z)
 	var k := key_of(c.x, c.y, c.z)
 	var pl: Dictionary = plots.get(p, {})
-	if natural(c) == m:
+	var back := natural(c) == m
+	if back:
 		if pl.erase(k):
 			count -= 1
 		if pl.is_empty():
@@ -130,6 +131,8 @@ func set_cell(c: Vector3i, m: int) -> bool:
 		pl[k] = m
 		plots[p] = pl
 	_retop(c.x, c.z)
+	if not live.is_empty():
+		_to_live(c, -1 if back else m)
 	return true
 
 
@@ -179,6 +182,7 @@ func _retop(cx: int, cz: int) -> void:
 
 
 func retop_all() -> void:
+	live.clear()
 	_lock.lock()
 	tops.clear()
 	_lock.unlock()
@@ -275,20 +279,21 @@ func from_dict(d: Dictionary) -> String:
 # ------------------------------------------------------------------ for the workers
 
 ## All a worker needs to mesh plot `p`: the natural columns and the edits of the plot and one cell round it, on a
-## 34 x 34 grid. Nothing in it is shared with the ledger. Nature's part is read once a plot and kept (`bases`), and by
-## the worker itself (EarthSnap.fill) where the plot and its ring lie on one field; the main thread copies the edits only.
+## 34 x 34 grid. Nothing in it is shared with the ledger. The first copy of a plot reads its edits; from then on `live`
+## holds them and every change is written there too, so a copy costs the main thread one duplicate however much is dug.
+## Nature's columns are read once, by the worker itself (EarthSnap.fill) where the plot and its ring lie on one field.
 func plot_copy(p: Vector2i, whole := true) -> EarthSnap:
 	const W := EarthSnap.W
+	if not live.has(p):
+		live[p] = _read_plot(p)
+	var l: EarthSnap = live[p]
 	var s := EarthSnap.new()
 	s.plot = p
 	s.seed_val = seed_val
 	s.lodes = lodes_near(p)
-	var had: EarthSnap = bases.get(p)
-	if had != null:
-		s.h = had.h
-		s.m = had.m
-		s.o = had.o
-	else:
+	s.e = l.e.duplicate()
+	s.t = l.t
+	if l.h.is_empty():
 		var ox := p.x * PLOT - 1
 		var oz := p.y * PLOT - 1
 		var f := _field(ox, oz)
@@ -306,6 +311,16 @@ func plot_copy(p: Vector2i, whole := true) -> EarthSnap:
 					if g != null:
 						s.m[j * W + i] = g.cell_m(ox + i - roundi(g.x0 / CELL), oz + j - roundi(g.z0 / CELL))
 			s.bare()
+	else:
+		s.h = l.h
+		s.m = l.m
+		s.o = l.o
+	return s
+
+
+func _read_plot(p: Vector2i) -> EarthSnap:
+	const W := EarthSnap.W
+	var s := EarthSnap.new()
 	s.t.resize(W * W)
 	for dz in range(-1, 2):
 		for dx in range(-1, 2):
@@ -313,23 +328,40 @@ func plot_copy(p: Vector2i, whole := true) -> EarthSnap:
 			if not plots.has(q):
 				continue
 			var pl: Dictionary = plots[q]
-			var edge := dx != 0 or dz != 0
 			for k2: int in pl:
 				var i2 := (k2 & 31) + dx * PLOT + 1
 				var j2 := ((k2 >> 5) & 31) + dz * PLOT + 1
-				if edge and (i2 < 0 or j2 < 0 or i2 >= W or j2 >= W):
+				if i2 < 0 or j2 < 0 or i2 >= W or j2 >= W:
 					continue
 				s.e[((k2 >> 10) << 12) | (j2 << 6) | i2] = pl[k2]
-				if s.t[j2 * W + i2] == 0 and tops.has(Vector2i(q.x * PLOT + (k2 & 31), q.y * PLOT + ((k2 >> 5) & 31))):
+				if tops.has(Vector2i(q.x * PLOT + (k2 & 31), q.y * PLOT + ((k2 >> 5) & 31))):
 					s.t[j2 * W + i2] = 1
 	return s
 
 
+## A changed cell in every live copy it lies in (its plot's, and a neighbour's ring). `m` -1: nature's again.
+func _to_live(c: Vector3i, m: int) -> void:
+	const W := EarthSnap.W
+	for dz: int in [-1, 1]:
+		for dx: int in [-1, 1]:
+			var p := plot_of(c.x + dx, c.z + dz)
+			var s: EarthSnap = live.get(p)
+			if s == null:
+				continue
+			var i := c.x - p.x * PLOT + 1
+			var j := c.z - p.y * PLOT + 1
+			var k := ((c.y + Y0) << 12) | (j << 6) | i
+			if m < 0:
+				s.e.erase(k)
+			else:
+				s.e[k] = m
+			s.t[j * W + i] = 1 if tops.has(Vector2i(c.x, c.z)) else 0
+
+
 ## Nature's part of a plot a worker has read, for the next copy.
 func keep_base(s: EarthSnap) -> void:
-	if not bases.has(s.plot):
-		var b := EarthSnap.new()
-		b.h = s.h
-		b.m = s.m
-		b.o = s.o
-		bases[s.plot] = b
+	var l: EarthSnap = live.get(s.plot)
+	if l != null and l.h.is_empty():
+		l.h = s.h
+		l.m = s.m
+		l.o = s.o
