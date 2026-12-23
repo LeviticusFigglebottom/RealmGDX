@@ -5,6 +5,7 @@ extends SceneTree
 ## hangs on him touches him as he is drawn (no gap and no depth over 2 cm) and stays off the ground; at rest the elbows are
 ## soft, by his side, and he is no mirror of himself; the board at his side is no guard; and the guard comes with a foe only.
 ## `plant=1`: the pose and the seats of the day before. `plant=2`: a scabbard point up, a board as high as his head. Both must fail.
+## `plant=3`: the arm that kept off the hilt falls back in one tick when he draws. The rows of drawing must fail.
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_at_ease.gd [-- plant=1]
 
 const Sheet := preload("res://tools/motion/stand_sheet.gd")
@@ -15,6 +16,8 @@ const LIMIT := 0.035
 const MOVING := 0.056
 const SITTING := 0.11               # (a long sword on the back of the smallest who sits on the ground)
 const HAND_FREE := 0.015            # m between the left hand and a hilt; 3 cm but for the smallest, running
+const HAND_TICK := 0.14             # m in one tick, seen from the trunk, while he draws or puts away
+const LIFT_TICK := 0.11             # radians in one tick, the arm that keeps off a hilt
 const U := 16.0
 const PEOPLE := {
 	"small": {body = "fem", build = "lean", height = "short", skin = "tan", hair = "tied", dress = "plain"},
@@ -34,12 +37,14 @@ var _n := 0
 var _bad := 0
 var _plant := false
 var _up := false
+var _drop := false
 var _part := ""                     # what of him the last thing measured is nearest to, and where
 
 
 func _initialize() -> void:
 	_plant = "plant=1" in OS.get_cmdline_user_args()
 	_up = "plant=2" in OS.get_cmdline_user_args()
+	_drop = "plant=3" in OS.get_cmdline_user_args()
 	_run.call_deferred()
 
 
@@ -177,6 +182,7 @@ func _run() -> void:
 							row[2] = minf(row[2], t.y)
 							worst[key] = row
 			_state(a, "stand")
+			_draws(a, "%s, %s" % [who, " ".join(kit)])
 			a.queue_free()
 			await process_frame
 		for key: String in worst:
@@ -192,6 +198,53 @@ func _run() -> void:
 			_ok("%s is off the ground" % key, r[2] > -0.005, "%.1f cm" % (r[2] * 100.0))
 	print("test_at_ease: %d of %d%s" % [_n - _bad, _n, " (planted)" if _plant else ""])
 	quit(1 if _bad > 0 else 0)
+
+
+## A foe comes, and goes: he draws and puts away as he does in play. How far a hand goes in one tick, seen from his trunk.
+func _draws(a: RigActor, who: String) -> void:
+	# (what goes over the shoulder has a longer way, and its own mend)
+	if not a._sheathes() or a.weapon == null or RigActor.carried_in_hand(a.weapon) or ArmsWorn.on_back(a.weapon):
+		return
+	a.rests_arms = true
+	if _drop:
+		a.rig.hilt_tick = Vector2.ONE
+	for st: String in ["stand", "run"]:
+		for foe: bool in [true, false]:
+			_state(a, st)
+			a.rig.stowed = foe
+			a.anim.stowed = foe
+			a.anim.reach_t = -1.0
+			a.anim.ready = not foe
+			a._fought_t = INF
+			a._armed_with = a.weapon
+			_step(a, 60)
+			a.anim.ready = foe
+			a._fought_t = 0.0
+			var was := {}
+			var most := {&"hand_l": 0.0, &"hand_r": 0.0}
+			var where := {}
+			var lift := a.rig._hilt_lift.y
+			var lifts := 0.0
+			for i in 70 if foe else 200:
+				a._put_away(1.0 / 60.0)
+				_step(a, 1)
+				lifts = maxf(lifts, absf(a.rig._hilt_lift.y - lift))
+				lift = a.rig._hilt_lift.y
+				var inv := (a.rig.bones[&"torso"] as Node3D).global_transform.affine_inverse()
+				for b: StringName in most:
+					var p := inv * (a.rig.bones[b] as Node3D).global_position
+					if was.has(b) and p.distance_to(was[b]) > float(most[b]):
+						most[b] = p.distance_to(was[b])
+						where[b] = "tick %d, reach %.2f" % [i, a.anim.reach_t]
+					if was.has(b) and OS.has_environment("DRAW_TRACE") and p.distance_to(was[b]) > 0.09:
+						print("      %s %s %s tick %d reach %.2f ready_w %.2f full %.2f: %s -> %s" % [st, foe, b, i, a.anim.reach_t, a.anim.ready_w, a.anim._full_w, was[b], p])
+					was[b] = p
+			_ok("%s: %s, he %s: the arm by the hilt goes no faster than an arm does" % [who, st, "draws" if foe else "puts away"], lifts < LIFT_TICK, "%.2f rad in a tick" % lifts)
+			for b: StringName in most:
+				_ok("%s: %s, he %s: the %s hand does not jump" % [who, st, "draws" if foe else "puts away", "left" if b == &"hand_l" else "right"], float(most[b]) < HAND_TICK and a.rig.stowed != foe, "%.1f cm in a tick (%s)" % [float(most[b]) * 100.0, where[b]])
+	a.rests_arms = false
+	a.rig.stowed = true
+	a.anim.stowed = true
 
 
 ## How deep the middle of elbow, forearm or hand is in the board or the bow on his back (a corner of it before it, seen from him).

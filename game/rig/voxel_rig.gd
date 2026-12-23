@@ -1254,6 +1254,7 @@ const OVER_CLOAK: Array[StringName] = [&"arms_back", &"stow_back", &"arms_back_l
 ## thickness from the forearm and the hand, by lifting the arm from the shoulder.
 const HILT_ROOM := 0.09
 const HILT_LIFT := 0.6
+var hilt_tick := Vector2(0.05, 0.10)  # radians a tick at most: back to his side when he draws, and out of its way when it comes
 var _hilt_lift := Vector2.ZERO        # radians, right and left
 
 
@@ -1285,7 +1286,8 @@ func _arm_off_hilt() -> void:
 							var short := HILT_ROOM - gap if off.x * side >= 0.0 else HILT_ROOM + gap
 							want = maxf(want, short / maxf(sh.y - near[1].y, 0.2))
 		var k := 0 if side < 0.0 else 1
-		_hilt_lift[k] = lerpf(_hilt_lift[k], minf(want, HILT_LIFT), 0.7) if absf(_hilt_lift[k] - minf(want, HILT_LIFT)) > 0.001 else minf(want, HILT_LIFT)
+		want = minf(want, HILT_LIFT)
+		_hilt_lift[k] = move_toward(_hilt_lift[k], want, hilt_tick.x if want < _hilt_lift[k] else hilt_tick.y)
 		if _hilt_lift[k] > 0.002:
 			var front := _body.global_basis.z.normalized() if arm.is_inside_tree() else Vector3.BACK
 			_set_gbasis(arm, Basis(front, side * _hilt_lift[k]) * _gbasis_of(arm))
