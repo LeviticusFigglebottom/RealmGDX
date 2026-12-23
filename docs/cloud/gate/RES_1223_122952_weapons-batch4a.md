@@ -3,7 +3,7 @@
 - 6 pass, 1 red; SCRIPT ERROR 0
 
 **data_tools 97 of 99 on aaf29368; the seven red gates of batch 3a are cured. The two left have one cause: the parity fixture of mod_lint is stale** (tools/mod_lint/tests/expected.json does not know the `sweep` attack that data/ai/combat_enemies.json has now).
-Mend, one command: `python3 tools/mod_lint/tests/gen_expected.py`, and commit the file. Tried here (not pushed): RESULT
+Mend, one command: `python3 tools/mod_lint/tests/gen_expected.py`, and commit the file. Tried here (not pushed): 30 lines added, nothing else changed, and the gate's own --check then says "up to date". It came with 3af6cd17 and 03400f5b, Ser Aldric's sweep.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
