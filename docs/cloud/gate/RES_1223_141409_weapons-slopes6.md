@@ -1,10 +1,11 @@
-# Result 1223_141409_weapons-slopes6 (part, 4 to come, 14:41 UTC, by GT8)
+# Result 1223_141409_weapons-slopes6 (part, 3 to come, 14:41 UTC, by GT8)
 - branch: claude/prod-slopes-keep@f81463df; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | test_another_ground | 1 | 365 | 0 | 1 |
 | test_n_water_e2e | 1 | 370 | 0 | 2 |
+| test_out_of_the_water | 4 | 1121 | 0 | 1 |
 | test_valley_ground | 1 | 168 | 0 | 0 |
 | test_valley_mounts | 1 | 327 | 0 | 2 |
 
@@ -32,6 +33,14 @@ WARNING: 610 ObjectDB instances were leaked at exit (run with `--verbose` for de
   [FAIL] SADDLE :: riding by, the attack key strikes him with the arming_sword, the rider's right -- { "handled": true, "ok": true, "kind": "swing", "damage_mult": 1.239, "speed_mps": 1.7, "weapon_id": "wpn.blade.arming", "hit": true, "target_id": "field_man", "damage": 38.1, "horse_stamina": 96.2 } lance=0.0
   [FAIL] SADDLE :: riding by, the attack key strikes him with the arming_sword, the rider's left -- { "handled": true, "ok": true, "kind": "swing", "damage_mult": 1.251, "speed_mps": 1.95, "weapon_id": "wpn.blade.arming", "hit": true, "target_id": "field_man", "damage": 44.7, "horse_stamina": 96.2 } lance=0.0
 N_WATER_E2E_SUMMARY: passed=54 failed=6
+```
+
+**test_out_of_the_water** (rc=4, 1121 s)
+```
+  [FAIL] OW6 :: in cloth he comes to stand dry on a low ledge and no further at 1 places, 0 at most
+  [FAIL] OW5 :: in plate at 5, 4 at most
+  [FAIL] OW6 :: in plate at 1, 0 at most
+  [FAIL] OW2 :: 54 places in plate, 1 hold him, the longest 60.0 s, 41 leaps
 ```
 
 **test_valley_ground** (rc=1, 168 s)
