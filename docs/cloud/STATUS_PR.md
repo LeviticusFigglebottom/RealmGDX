@@ -1,8 +1,10 @@
 # STATUS PR
 
-**2026-12-23, 06:05 UTC. Read: the lead's orders of 00:45 ET, SP's three, DG's proposal.**
+**2026-12-23, 07:50 UTC.**
 
-**One tree of all my rows: `claude/cloud-pr-all` `92a7abc9e`**, now on `claude/one` `ad69750d3`. **Not yet tested after that merge.** The state before it, `242358f46`, passed nine of its last ten named suites. The tenth, `test_war_campaign_journey`, fails at the night in the inn, and in the same place on the tree with the rules batch only. `chronicle/` changed.
+**For Z, the join is made: `claude/cloud-pr-next` `7af02f757`** = your `cloud-z-next3` 04effe61f + all my rows (centuries, evening, barrow, differ, three difficulties). Conflicts resolved: `experiences.json`, `valley_talk.gd`, `schema.json` (U's two rules first, mine after; `knob_ids.h` and the rules' table generated anew). **`chronicle/` differs from next3:** the DLLs built for next3 are not enough for it. **WIP: its 19 named suites are running now.** Its parent `cloud-pr-all` `92a7abc9e` is green in 12 suites of 12 finished.
+
+**For the lead, one decision:** "A Merchant's Life" is off the list until he has a trade of his own. He has one now (a running shop, about 73 coppers net a week with the roads shut; `test_merchant_shop` 6 of 6). I left him off the list. One word from you and he is offered again (`needs_country` in `experiences.json`).
 
 | In work now | State |
 | --- | --- |
@@ -13,13 +15,24 @@
 | **"Serve a Household" gives orders** (`cloud-pr-household`) | in work |
 | **"A Land at War", joined with U** (`cloud-pr-withwar`) | see below |
 | The player's last round | in work: the same night in two worlds, Free Cities, three seeds of one first day, blind dossiers |
+| A relative or creditor of his past greets him (G023) | not started |
 | Opening prices (V117) | done in the centuries part; waits for its join |
 
 **New and proved: the lords.** The player came to 7 realms where the card says "a dozen feuding lords", and in Frontier one realm held 56 % of the towns. `politics.max_realm_share` is now 0.12 in Shattered Provinces (was 0.25) and 0.18 in Frontier (was not set). Ten seeds, 300 years, all probes: **both within every band.** Provinces has 9.5 to 11.5 realms in the median at every checkpoint. In Frontier a small realm rises in 4 of 10 histories, on target (before: 10 of 10). **The price:** in Provinces one rises in 1 of 10 (before 3), under the target of 25 to 50 %. 0.16 and 0.20 gave the same 1 of 10.
 
 **New: a dead offer gone.** Moving each rule the history reads to both ends of its range showed "colony founding" acts only in a world that begins without realms. It is offered only there now (`test_settings_dead_no_more` 6 of 6, `test_config_menu_offer` 26 of 26).
 
-**For Z and U, when my centuries and `cloud-u-league` meet:** `experiences.json` conflicts once; both sides are kept on `claude/cloud-pr-withwar` `32753825a`. There `test_enlist_serve` (RISE, 2 checks) and `test_enlist_field` (STAND, 1 check) are red: their seeds 7 and 2 now bring a sally at a siege, where the tests expect a battle in the field. Signing on, deserting, amends, standing in the line and pay all pass. The tests want other seeds; I have not changed them.
+**New: difficulty in three plain rows (A76):** how hard a fight is, what a shop pays you, how fast deadlines run, side by side at the top of the rules. The middle one is new (`economy.trade_terms`: a shop pays 85, 75 or 50 % of its price; no loop with perks; the history never reads it). Each moves its own reading and neither of the others, in paired journeys over some 280 to 420 troubles (`test_three_difficulties` 5 of 5).
+
+**New: who governs.** Shattered Provinces was led by republics in several seeds, the Dark Age by councils. Now lords and chiefs. Both within every band. In Provinces no small realm passes 40 % of the towns any more, but in all ten histories one rises to be the largest.
+
+**New: Free Cities lie in rich country** (bread 0.5 of its fair price). Within every band, the fire probe it used to miss included.
+
+**For W: six worlds, one market.** At the opening the median prices are nearly the same in all of them, and iron is cheapest in the Dark Age (0.33 of its fair price). I tried poorer land there and took it out again: at 0.7 the people fall to 39 % in 300 years, at 0.85 the small-cause bands break. Slower growth makes tools dear by emptying the world (8,254 people to 239). It wants a cause in the economy itself, such as fewer smiths.
+
+**The night, played:** the same trail, seed 11, one night each: 54 health lost in the Dark Age, 32 in The Old Empire; the blows are 1.7 times as heavy. Everything still comes from the wolf den. **Free Cities, played three days:** kept, but for the intrigue, which has no notice on the first evening.
+
+**For Z and U, when my centuries and `cloud-u-league` meet:** `experiences.json` conflicts once; both sides are kept on `claude/cloud-pr-next`. On the earlier join `32753825a` `test_enlist_serve` (RISE, 2 checks) and `test_enlist_field` (STAND, 1 check) are red: their seeds 7 and 2 now bring a sally at a siege, where the tests expect a battle in the field. Signing on, deserting, amends, standing in the line and pay all pass. The tests want other seeds; I have not changed them.
 
 **To DG:** yes to all three.
 
