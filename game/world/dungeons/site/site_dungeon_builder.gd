@@ -427,6 +427,8 @@ class _B extends RefCounted:
 			rooms[id] = _rm(L.rooms[id])
 			var f: Dictionary = fought.get(id, {})
 			rooms[id]["clear"] = 0 if f.is_empty() else DungeonSpace.need_radius(int(f.n), bool(f.boss)) + 6
+			if (L.rooms[id] as Dictionary).has("steps"):
+				_plan_steps(rooms[id])
 		edges = (L.edges as Array).duplicate()
 		edges.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a.id) < String(b.id))
 		for v: Dictionary in L.get("views", []):              # the floor a laid-out level is looked through stays bare
@@ -451,6 +453,9 @@ class _B extends RefCounted:
 		_tick("skin_rooms")
 		for cb: Dictionary in corr_boxes:
 			_skin_corridor(cb)
+		for id: String in room_ids:
+			if rooms[id].has("steps"):
+				_lay_steps(rooms[id])
 		_tick("skin_corr")
 		if not natural and style != "stack":
 			SiteDressingRooms.open_up(self, 0.45)
@@ -818,6 +823,83 @@ class _B extends RefCounted:
 			axis = ax, dir = dir * s, spiral = false})
 		corr_boxes.append({lo = lo, hi = hi, ax = ax, edge = String(e.id), kind = String(e.kind), stair = true})
 
+	## The steps a room laid out by hand is come down into (`steps` {side, rise} of its record): from the floor that is
+	## fought on they rise to that wall over the room's whole width, so whoever stands on them is walked straight up to
+	## from anywhere. Planned before anything is carved: `rect` is theirs, a prop like any other to all that is set later.
+	func _plan_steps(rm: Dictionary) -> void:
+		var S: Dictionary = (rm.r as Dictionary).steps
+		var side := String(S.side)
+		var ax := 0 if side in ["e", "w"] else 2
+		var out := 1 if side in ["e", "s"] else -1
+		var lo: Vector3i = rm.lo
+		var hi: Vector3i = rm.hi
+		var c := int(rm.c.x) if ax == 0 else int(rm.c.y)
+		var foot := c + out * int(rm.clear)
+		var wall := (hi.x if out > 0 else lo.x) if ax == 0 else (hi.z if out > 0 else lo.z)
+		var a0 := mini(foot, wall)
+		var a1 := maxi(foot, wall)
+		var rect := Rect2i(a0, lo.z, a1 - a0, hi.z - lo.z) if ax == 0 else Rect2i(lo.x, a0, hi.x - lo.x, a1 - a0)
+		rm["steps"] = {side = side, ax = ax, out = out, foot = foot, wall = wall, rise = int(S.rise), n = int(S.rise) / RISE, rect = rect}
+		# nothing stands on them, in the wall behind them or at their foot (an apron as deep as two steps)
+		var keep := rect.grow(6)
+		(rm.props as Array).append(keep.merge(Rect2i(keep.position + (Vector2i(out * 6, 0) if ax == 0 else Vector2i(0, out * 6)), keep.size)))
+
+	## True when a way ends in room `rm` at the head of its steps (at `p`, on their wall).
+	func _at_steps(rm: Dictionary, p: Vector3i) -> bool:
+		if not rm.has("steps"):
+			return false
+		var S: Dictionary = rm.steps
+		return (p.x if int(S.ax) == 0 else p.z) == int(S.wall)
+
+	## The steps themselves: treads GOING deep and RISE high from the foot, then the landing to the wall.
+	func _lay_steps(rm: Dictionary) -> void:
+		var S: Dictionary = rm.steps
+		var r: Rect2i = S.rect
+		var fy := int(rm.fy)
+		var n := int(S.n)
+		var g := trim_g if not natural else rock_g
+		var landing := fy + int(S.rise)
+		for z in range(r.position.y, r.end.y):
+			for x in range(r.position.x, r.end.x):
+				if not inside(rm, x, z):                       # the mouth of the way, where a round wall falls back from it
+					if air(x, landing, z) and vol.get_voxel(x, landing - 1, z) == rock_id:
+						put_id(x, landing - 1, z, floor_id(x, z, landing))
+					continue
+				var a := x if int(S.ax) == 0 else z
+				var d := a - int(S.foot) if int(S.out) > 0 else int(S.foot) - 1 - a
+				var k := mini(n, d / GOING + 1)
+				var top := fy + k * RISE
+				vol.fill_column(x, z, fy, top - 1, rock_id)
+				if k * GOING - GOING == d:                       # the face of the riser and its nose
+					for y in range(top - RISE, top):
+						put(x, y, z, g)
+				else:
+					put_id(x, top - 1, z, floor_id(x, z, top))
+		for d: Dictionary in rm.doors:
+			var p: Vector3i = d.p
+			if not _at_steps(rm, p):
+				continue
+			var ax := int(S.ax)
+			var out := int(S.out)
+			var c := p.z if ax == 0 else p.x
+			var w := int(d.w)
+			var run := (n - 1) * GOING
+			var a0 := int(S.foot) - out * 5
+			var a1 := int(S.foot) + out * (run + 5)
+			var head := 1 << 20
+			for q: int in [c - w / 2, c, c - w / 2 + w - 1]:
+				var x := int(S.foot) + out * (run + 1) if ax == 0 else q
+				var z := q if ax == 0 else int(S.foot) + out * (run + 1)
+				var y := landing
+				while y < size.y - 1 and air(x, y, z):
+					y += 1
+				head = mini(head, y - landing)
+			var lo := Vector3i(mini(a0, a1), fy, c - w / 2) if ax == 0 else Vector3i(c - w / 2, fy, mini(a0, a1))
+			var hi := Vector3i(maxi(a0, a1) + 1, int(rm.top), c - w / 2 + w) if ax == 0 else Vector3i(c - w / 2 + w, int(rm.top), maxi(a0, a1) + 1)
+			stairs.append({id = "%s:steps" % String(rm.id), edge = String(d.edge), width = w, rise = RISE, going = GOING, min_headroom = head,
+				foot = Vector3i(a0, fy, c) if ax == 0 else Vector3i(c, fy, a0), top = Vector3i(a1, landing, c) if ax == 0 else Vector3i(c, landing, a1),
+				lo = lo, hi = hi, axis = ax, dir = out, spiral = false})
+
 	## A corridor end into its room: from the wall point straight in to the centre line, then across to the centre.
 	func _throat(e: Dictionary, p: Vector3i, nxt: Vector3i, rid: String, w: int, h: int) -> void:
 		if not rooms.has(rid):
@@ -830,7 +912,16 @@ class _B extends RefCounted:
 		var inward := Vector3i(-signi(nxt.x - p.x), 0, 0) if ax == 0 else Vector3i(0, 0, -signi(nxt.z - p.z))
 		var lanes: Array = rm.lanes
 		var half := w / 2
-		if ax == 0:
+		var up := _at_steps(rm, p)
+		if up:                                         # it comes out on the landing, at its own height; the steps go down from there
+			hh = mini(h, int(rm.top) - p.y)
+			var r: Rect2i = rm.steps.rect
+			if ax == 0:
+				carve(Vector3i(r.position.x, p.y, p.z - half), Vector3i(r.end.x, p.y + hh, p.z - half + w))
+			else:
+				carve(Vector3i(p.x - half, p.y, r.position.y), Vector3i(p.x - half + w, p.y + hh, r.end.y))
+			fy = p.y
+		elif ax == 0:
 			var x0 := mini(p.x, c.x)
 			var x1 := maxi(p.x, c.x)
 			carve(Vector3i(x0, fy, p.z - half), Vector3i(x1 + 1, fy + hh, p.z - half + w))
@@ -1289,6 +1380,7 @@ class _B extends RefCounted:
 	## `depth` out from it. Carves it at floor height (HEAD + 8 high) with a throat to the room's centre. Returns
 	## the annex rectangle, or an empty one.
 	func annex(rm: Dictionary, along: int, depth: int) -> Rect2i:
+		var steps: Rect2i = (rm.steps.rect as Rect2i).grow(12) if rm.has("steps") else Rect2i()
 		var lo: Vector3i = rm.lo
 		var hi: Vector3i = rm.hi
 		var c: Vector2i = rm.c
@@ -1310,6 +1402,8 @@ class _B extends RefCounted:
 				if side >= 2 and (mc.x - 12 < lo.x + 2 or mc.x + 12 > hi.x - 2):
 					continue
 				var g := r.grow(5)
+				if steps.has_area() and r.merge(Rect2i(c - Vector2i.ONE, Vector2i(2, 2))).intersects(steps):
+					continue                                       # never through the steps the room is come down by
 				if not all_rock(Vector3i(g.position.x, fy - 16, g.position.y), Vector3i(g.end.x, fy + HEAD + 14, g.end.y)):
 					continue
 				carve(Vector3i(r.position.x, fy, r.position.y), Vector3i(r.end.x, fy + HEAD + 8, r.end.y))
