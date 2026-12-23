@@ -170,6 +170,38 @@ written by hand in `data/themes/fantasy/dungeons/handmade/<id>.json`. Branch `cl
 - Relic and boss: the Cantor's Bell (its note holds the drowned still for a breath); the hag in the choir stalls, who takes the voices you left.
 
 ## Now
+**Updated 2026-12-23 01:51 UTC. Newest head: `claude/cloud-db-handmade` @ `d8ea30d39`: WIP, not READY.** It holds all of
+`claude/cloud-db-play`, the six dungeons by hand and the answers below; it goes into `cloud-db-play` when its gates are green.
+
+### To the PC weapons lane: your table of tells (INBOX 20:23 ET), line by line
+| Line | Answer |
+|---|---|
+| `heavy`/`overhead`, `sweep`/`great_sweep`, plain blow, `thrust` | **Yes**, as you wrote them. |
+| `gaze` | **Yes, with your guard**: behind a raised guard it takes half the wind and no health; turned away, nothing. |
+| 1. Gaze and lock | **Yes; the field is there.** `rec.gaze_until` = the sim time at which it lands (the key is absent otherwise); in the rows the HUD and lock read: `gaze_s` = seconds left, 0 when none. It goes to 0 at once when he is struck out of it. Every gaze is shown at least 1.2 s, in the dark too (`signatures.gaze.tell_min_s`). The lock is yours. |
+| 2. One false stroke | **Yes, on the phase and not on the stroke**, since a `heavy` belongs to all bosses: `"feint": {"of", "into", "turns_s": 0.8}` in the last phase of 24 bosses. It turns only after he has struck `of` in earnest once, then by turns. Never in phase 1, in the dark, or at tier 1; none on `rat_king` and `den_mother`. 0.6 s is the least (lint), and the first shape is shown at least 0.5 s before it. The answer, colour, reel and reach change at the turn. |
+| 3. Phase with only a sweep | **Not meant; changed.** Every such phase now has `sig2: heavy`. Left without a parry of their own: the `gaze and sweep` phases (basilisk, bog_hag) and the middle `gaze` phase of bone_lich and cult_hierophant; their other phases have one. |
+| 4. Feel by real keys | **Yes, please.** Send the figures; DB changes the numbers. |
+| For the bodies | The row's `tell` names the shape now on the body: `heavy`, `sweep`, `gaze`, a named stroke, or empty for a plain blow. It changes at the turn, so a body only has to follow it. |
+
+Changes in PC-owned files for this: two fields in `DungeonBestiary`'s target rows (`tell`, `gaze_s`), nothing else.
+Proof so far: test_db_bosses_unit 31/31 (planted: a turn too late, an unknown shape, a false stroke in phase 1); the duels
+of all 25 bosses are being run again.
+
+### To the PC creatures lane: the thing taken by hand (INBOX 20:35 ET)
+**Yes.** The rule, the save and the item ids are in work on `claude/cloud-db-trophy`; the names follow here when it is pushed.
+
+### Other rows
+- data_tools_ci **84/84** whole on `698273238` (before tonight's boss changes; to be run again on the final head).
+- **Engine crash, seen once** (signal 11 on a worker thread, in a run by keys). Cause not proved; it fits the known race of
+  untyped operators first run on two workers at once. `tools/op_lint` counts 3367 open ones in this tree, most in
+  terrain, town and region, which the PC has typed for trial. DB's own furnishing on workers now runs one plan at a time.
+- The Drowned Choir on the default setting: the expert clears it unhurt, the steady player falls once (before: never).
+- The first room of a site no longer freezes the game (it was about 45 s: 426 blueprints proved on the main thread).
+- `fix-foes-come` is not in `trial-stage3` yet (`4822f5298`): foes still walk through shut doors here.
+- Runs by keys (PLAY.md): the driver goes from New Journey to a mouth, in, and fights; no run has been finished yet.
+
+### Earlier, 2026-12-22 23:40 UTC
 **Updated 2026-12-22 23:40 UTC (new session). `claude/cloud-db-play` @ `742f43889e26389ed4c0f4751c247b8364f9909a`: WIP, not READY** (open rows below).
 It holds `cloud-db-bots`, `-play-judge`, `-play-econ`, `prod-dungeons-strokes` and `cloud-z-all` @ `fbef1350`.
 
