@@ -14,3 +14,4 @@
 - heartbeat 2026-12-23 11:30 UTC: running li.data_tools mo.entrance_rest_a mo.entrance_rest_b wf.1; 8 parts waiting
 - heartbeat 2026-12-23 12:01 UTC: running c2.kept m2.again_siege_tunnel m2.mine_plant_harsh m2.moments_barrow m2.moments_smugglers_cove; 83 parts waiting
 - heartbeat 2026-12-23 12:18 UTC: running b3.test_settlement_reasons b3.test_walk_smooth ct.test_site_dungeon_plan ct.test_site_dungeon_story l2.data_tools; 51 parts waiting
+- heartbeat 2026-12-23 12:34 UTC: running b3.test_walk_smooth ct.BASE_test_s_site_dungeon_reach ct.BASE_test_site_dungeon_plan ct.NEWER_0e2da5ad_test_db_kinds ct.NEWER_0e2da5ad_test_site_dungeon_plan; 44 parts waiting
