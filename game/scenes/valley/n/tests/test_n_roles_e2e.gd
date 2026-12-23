@@ -4,6 +4,8 @@ extends SceneTree
 ## run_to; the purse, the wounds and the goods in his pack are set by code, and said.)
 ##   RO0 BOOT     New Journey; a town of the country reached
 ##   RO1 HEALER   hurt: E at the house of its healer, "Have your hurts seen to", dressed for his copper in that keeper's name; no Edyth
+##   RO9 FEVER    a fever (given by code): the remedy bought by its row, never under his own shelf's price, and gone; the
+##                nearest well on a square of the country gives water by E
 ##   RO2 ORDER    the shop asks, for somebody of the town by name; promised; brought, paid at that town's worth; its word of him grows
 ##   RO3 SELL     what the land gives is sold on the shop's own page: his coin grows
 ##   RO4 TABLE    the table there: dice and a hand, the keeper's own share; caught cheating he is barred there, not at Belorgard
@@ -89,7 +91,7 @@ func _run() -> void:
 		if a.begins_with("seed="):
 			seed_v = int(a.trim_prefix("seed="))
 	D = TD.new(self, "n_roles")
-	var j: Dictionary = await D.boot("", seed_v, TD.COUNTRY)
+	var j: Dictionary = await D.boot("", seed_v, TD.COUNTRY.merged({"player.needs": "full"}))
 	v = D.v
 	if not bool(j.get("ok", false)):
 		_ok("RO0", "New Journey reaches the valley", false, str(j))
@@ -117,6 +119,7 @@ func _run() -> void:
 	_ok("RO0", "%s, a %s of the country, not %s" % [town["name"], town["tier"], home], String(town["name"]) != home and int(town["settlement_id"]) != AwayTown.home_of(v.session),
 		", ".join(TownDuties.rows().map(func(r: Dictionary) -> String: return "%s %s" % [r["id"], TownDuties.house_of(tl, v, String(town["sid"]), String(r["id"])).get("kind", "nobody")])))
 	await _healer()
+	await _fever()
 	await _order()
 	await _table()
 	await _ballad()
@@ -125,6 +128,7 @@ func _run() -> void:
 	var n := ValleyNeeds.of(v)
 	_ok("RO8", "the fever's sentences name %s and its healer" % home, n.say("outbreak_start", true) == "A spotted fever is going round %s. Matron Edyth has draughts for it." % home
 		and n.say("outbreak_end", true).begins_with(home), n.say("outbreak_start", true))
+	await _well()
 	await _end()
 
 
@@ -141,7 +145,7 @@ func _here(duty: String) -> Dictionary:
 	return ValleyTownHouse.here_of(tl, v, b) if not b.is_empty() else {"id": int(town["settlement_id"]), "pos": Vector3((town["centre"] as Vector2).x, 0.0, (town["centre"] as Vector2).y)}
 
 
-## The nearest generated village or town whose tavern and healer are houses of their own.
+## The nearest generated village or town with a tavern, a shop and a healer that is no hospital.
 func _nearest() -> Dictionary:
 	var p := v.player_actor.global_position
 	var best := {}
@@ -152,7 +156,8 @@ func _nearest() -> Dictionary:
 			continue
 		var d := Vector2(p.x, p.z).distance_to(tw["centre"])
 		var kinds: Array = (t["businesses"] as Array).map(func(b: Dictionary) -> String: return String(b["kind"]))
-		if d < bd and "tavern" in kinds and "general_shop" in kinds:
+		var h := TownDuties.house_in(t["businesses"], "healer")
+		if d < bd and "tavern" in kinds and "general_shop" in kinds and (ValleyTownHouse.planted_home_only or String(h.get("kind", "hospital")) != "hospital"):      # a hospital has acts of its own for it
 			best = tw
 			bd = d
 	return best
@@ -183,6 +188,45 @@ func _healer() -> void:
 	await D.click("leave")
 
 
+func _fever() -> void:
+	var n := ValleyNeeds.of(v)
+	var sim: FullNeedsDiseaseSim = n._sim()
+	sim.expose_slot(v.local_slot, "swamp_ague", 1.0, n._tick_now(), 1)
+	_live_disease(sim, "swamp_ague")["stage"] = "symptomatic"
+	var b := await at_house("healer", 10.8)
+	if "duty:healer" in Array(D.card_ids()):
+		await D.click("duty:healer")
+	var due := n.remedy_price("willow_bark_tonic", v.local_slot)
+	var shelf := n._shelf_price("willow_bark_tonic")
+	var c0 := purse()
+	var ids := Array(D.card_ids())
+	var got: bool = await D.click("rem:willow_bark_tonic")
+	_ok("RO9", "%s sells the remedy for %d" % [b.get("keeper", "nobody"), due], got and purse() == c0 - due and due >= shelf and not (n._state(v.local_slot)["diseases"] as Dictionary).has("swamp_ague"),
+		"shelf %d, %d -> %d, %s" % [shelf, c0, purse(), str(ids)])
+	await D.click("leave")
+
+
+## The nearest well on a square of the country (not every people has one there).
+func _well() -> void:
+	var n := ValleyNeeds.of(v)
+	var p := v.player_actor.global_position
+	var wells := ValleyTownHouse.wells(v)
+	wells.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_to(p) < b.distance_to(p))
+	if wells.is_empty():
+		_ok("RO9", "a well on some square of the country", false)
+		return
+	var well: Vector3 = wells[0]
+	await D.run_to(well + Vector3(1.6, 0.0, 0.0), well)
+	n.last_toast = ""
+	var words: String = D.prompt()
+	await D.press(&"interact")
+	_ok("RO9", "a well on a square of the country, %.0f m off: E drinks" % well.distance_to(p), n.last_toast == ValleyNeeds.L["drank_well"], "'%s' / %s" % [n.last_toast, words])
+
+
+func _live_disease(sim: FullNeedsDiseaseSim, id: String) -> Dictionary:
+	return ((sim._slots as Dictionary)[v.local_slot]["diseases"] as Dictionary)[id]
+
+
 func _order() -> void:
 	var b := await at_house("buyer", 11.0)
 	if not "duty:buyer" in Array(D.card_ids()):
@@ -209,8 +253,13 @@ func _order() -> void:
 	v.session.surfaces.credit_goods(v.local_slot, &"grain", 2)
 	await D.click("sell")
 	var c1 := purse()
+	var ask := tl.sell_price(v, b, "grain")
+	var stalls := v.session.surfaces.sell_price(&"grain", tl.market_of(v, b))
+	var glut0 := ValleyLand.of(v).glut_bp_of_town(int(town["settlement_id"]), &"grain")
 	var sold: bool = await D.click("sell:grain")
-	_ok("RO3", "grain sold at %s" % b.get("name", "nobody"), sold and purse() > c1, "%d -> %d" % [c1, purse()])
+	_ok("RO3", "grain sold at %s by the price of %s's own stalls, which feel it" % [b.get("name", "nobody"), town["name"]], sold and purse() == c1 + ask and ask <= stalls
+		and tl.market_of(v, b) != &"" and ValleyLand.of(v).glut_bp_of_town(int(town["settlement_id"]), &"grain") > glut0,
+		"%d -> %d, stalls %d (home %d)" % [c1, purse(), stalls, v.session.surfaces.sell_price(&"grain")])
 	await D.click("back")
 	await D.click("leave")
 
@@ -308,14 +357,19 @@ func _rest() -> void:
 	var slept := false
 	if String(b["kind"]) in (TownDuties.row_of("bed")["own"] as Array):
 		await D.click("buy")
-		slept = await D.click("buy:common_bed")
+		for id: String in Array(D.card_ids()):
+			if not slept and id in ["buy:common_bed", "buy:private_room"]:
+				slept = await D.click(id)
+		if not slept:
+			print("    no bed: %s | %s" % [str(D.card_ids()), text().left(500)])
 	else:
 		await D.click("duty:bed")
 		slept = await D.click("duty:bed:sleep")
 	await D.frames(20)
 	var h := TownLife.hour_of(v)
 	_ok("RO6", "a bed at %s: paid, asleep till first light" % b["name"], slept and purse() < c1 and TownLife.now_min(v) - t0 > 540.0 and h >= 6.5 and h < 8.5, "%d -> %d, %.1f h" % [c1, purse(), h])
-	await D.press(&"ui_cancel")
+	await D.click("back")
+	await D.click("leave")
 	_ok("RO6", "and no second sleep that day", tl.no_bed(v) != "", tl.no_bed(v))
 	await D.press(&"rest_wait")
 	await D.frames(3)

@@ -74,7 +74,8 @@ static func turn(rec: Dictionary, d: int, cands: Array, draw: Callable, worth: C
 ## promise at a time and the same gaps as at home, but it waits for nobody to post it. `askers`: {kind id: who wants it},
 ## the town's own tradesmen. A wish of another town he never promised gives way. "" | "asked".
 static func ask_in_town(rec: Dictionary, d: int, sid: int, askers: Dictionary, glut: Callable, draw: Callable, worth: Callable) -> String:
-	if int((rec.get("order", {}) as Dictionary).get("taken", 0)) == 1 or d < int(rec.get("order_next", -1)):
+	# The gap is one after an order; before his first nobody makes him wait.
+	if int((rec.get("order", {}) as Dictionary).get("taken", 0)) == 1 or (d < int(rec.get("order_next", -1)) and String(rec.get("order_last", "")) != ""):
 		return ""
 	var recent := String(rec.get("order_last", "")).split(",", false)
 	var cands := (cfg().get("town_kinds", []) as Array).filter(func(k: Dictionary) -> bool: return askers.has(String(k["id"])) and not String(k["id"]) in recent)

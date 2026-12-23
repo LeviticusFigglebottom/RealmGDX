@@ -1205,8 +1205,8 @@ func _on_surface_command(rec: Dictionary) -> void:
 	_traded(int(rec.get("player_slot", 0)), op, String(a.get("good", a.get("item", ""))), int(a.get("qty", 1)), StringName(str(a.get("market", ""))))
 
 
-func _on_sold_aside(slot: int, good: StringName, qty: int) -> void:
-	_traded(slot, &"sell", String(good), qty, &"")
+func _on_sold_aside(slot: int, good: StringName, qty: int, market_id: StringName = &"") -> void:
+	_traded(slot, &"sell", String(good), qty, market_id)
 
 
 func _traded(slot: int, op: StringName, g: String, qty: int, market_id: StringName) -> void:

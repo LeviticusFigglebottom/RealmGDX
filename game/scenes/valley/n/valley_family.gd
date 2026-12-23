@@ -250,7 +250,7 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	green_pos = _ground(world.world_pos(Vector3(world.anchors.green_centre))) if world.anchors.has("green_centre") else door
 	_name_lineage(_slot())
 	if _family() != null:
-		_family().heir_ready = func(_s: int, c: Dictionary) -> bool: return is_grown(c)
+		_family().heir_ready = _heir_ready
 	_place_pets(_slot())
 	_build_visuals()
 	_day_seen = day()
@@ -555,6 +555,10 @@ func grown_heir(slot: int) -> Dictionary:
 		if is_grown(c_v as Dictionary):
 			return c_v as Dictionary
 	return {}
+
+
+func _heir_ready(_slot_i: int, c: Dictionary) -> bool:
+	return is_grown(c)
 
 
 ## Whether child `c` is old enough to take up the road, by choice or after a death (`children.grown_after_days`).
@@ -1384,6 +1388,7 @@ func _present(notice: Dictionary) -> void:
 func card_choose(choice_id: String) -> void:
 	var slot := _card_slot
 	if choice_id == "leave" or choice_id == "":
+		_there = {}
 		_card.dismiss()
 		return
 	var line := ""

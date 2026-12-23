@@ -7,7 +7,7 @@ extends SceneTree
 ##        grain or meat, and somebody of the town who wants something
 ##   RC4  every order kind has its words, a good the land gives and houses that exist; an order of a town survives the save
 ##   RC5  planted: one healer and one table in the world, as before: every town is named
-##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_roles_count.gd [-- seeds=5]
+##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_roles_count.gd [-- seeds=14]
 ## N_ROLES_PLANT=home_only shows RC2 red.
 
 const D := preload("res://world/region/region_design.gd")
@@ -32,7 +32,7 @@ func _initialize() -> void:
 	quit(0 if _failed == 0 else 1)
 
 
-## [{name, tier, houses}] of `seeds` worlds, their first places a town, a village and a hamlet by turns.
+## [{name, tier, houses}] of `seeds` worlds, their places hamlets, villages and towns by turns.
 func _towns(seeds: int) -> Array:
 	var out: Array = []
 	for s in range(1, seeds + 1):
@@ -44,7 +44,7 @@ func _towns(seeds: int) -> Array:
 		for h: Dictionary in plan.get("hamlets", []):
 			if String(h.get("node", "")) == "hub" or String(h.get("id", "")) == "hub":
 				continue
-			h["tier"] = 3 if k < 2 else (2 if k < 6 else 0)
+			h["tier"] = (s + k) % 3      # a hamlet, a village, a town (the planner's own steps)
 			facts[int(h.get("settlement_id", 0))] = {"culture": PEOPLES[(s * 3 + k) % PEOPLES.size()]}
 			k += 1
 		var d := D.new()
@@ -55,7 +55,8 @@ func _towns(seeds: int) -> Array:
 			town["own_people"] = true
 			town["people"] = TownSizes.people_of(SettlementPeople.cast(rec, s))
 			out.append({"name": "%s (%s, %s, world %d)" % [rec["name"], rec.get("tier", ""), rec["culture"], s], "tier": String(rec.get("tier", "")),
-				"houses": TownModel.plan_town(s, town)})
+				"houses": TownModel.plan_town(s, town),
+				"wells": (rec["centre_pieces"] as Array).filter(func(p: Dictionary) -> bool: return String(p["type"]).ends_with("_well")).size()})
 	return out
 
 
@@ -73,7 +74,7 @@ static func _sells(b: Dictionary, use: String) -> bool:
 
 func _run() -> void:
 	print("test_n_roles_count: what each town of the country can do for a stranger")
-	var seeds := 5
+	var seeds := 14
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("seeds="):
 			seeds = int(a.trim_prefix("seeds="))
@@ -90,6 +91,8 @@ func _run() -> void:
 			var h := TownDuties.house_in(t["houses"], duty)
 			by[h.get("kind", "NOBODY")] = int(by.get(h.get("kind", "NOBODY"), 0)) + 1
 		print("    %s: %s" % [duty, str(by)])
+	var dry := towns.filter(func(t: Dictionary) -> bool: return int(t["wells"]) == 0).map(func(t2: Dictionary) -> String: return String(t2["name"]))
+	print("    no well on the square: %d of %d: %s" % [dry.size(), towns.size(), ", ".join(PackedStringArray(dry))])
 	for duty2: String in DUTIES:
 		_ok("RC2", "every town has its %s" % duty2, (lack[duty2] as Array).is_empty(), "%d lack one: %s" % [(lack[duty2] as Array).size(), ", ".join(PackedStringArray((lack[duty2] as Array).slice(0, 12)))])
 	var bad: Array = []

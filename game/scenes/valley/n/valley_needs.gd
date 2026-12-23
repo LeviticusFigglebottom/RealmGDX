@@ -1162,6 +1162,7 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 
 func _on_card_choice(choice_id: String) -> void:
 	if choice_id == "leave" or choice_id == "":
+		_there = {}
 		_card.dismiss()
 		return
 	if choice_id == "room":

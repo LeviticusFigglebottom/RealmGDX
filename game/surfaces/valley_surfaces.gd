@@ -300,7 +300,8 @@ func credit_goods(player_slot: int, good: StringName, delta: int) -> int:
 ## trade moves a price.
 var unit_mult: Callable = Callable()
 ## A good sold in this town elsewhere than at the stalls (a shop of the town took it): it gluts there all the same.
-signal sold_aside(player_slot: int, good: StringName, qty: int)
+## `market_id`: a country town's own stalls; "": those of the town the board stands for.
+signal sold_aside(player_slot: int, good: StringName, qty: int, market_id: StringName)
 
 
 func _mult(op: StringName, good: StringName, market_id: StringName, k: int) -> int:
