@@ -1,4 +1,4 @@
-# Result 1223_114207_dungeons (part, 9 to come, 18:09 UTC, by GT8)
+# Result 1223_114207_dungeons (part, 8 to come, 18:12 UTC, by GT8)
 - branch: claude/prod-moments-one@96cb3763; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -25,6 +25,7 @@
 | moments_vault_library | 0 | 130 | 0 | 0 |
 | test_barrow_halls | 0 | 386 | 0 | 0 |
 | test_db_site_after | 0 | 39 | 0 | 0 |
+| test_save_memory | 0 | 208 | 0 | 1 |
 | test_save_released_formats | 0 | 43 | 0 | 0 |
 | test_site_dungeon_plan | 0 | 178 | 0 | 0 |
 | test_site_puzzles | 0 | 105 | 0 | 0 |
@@ -212,6 +213,10 @@ SUMMARY: 11/11 PASS, 0 FAIL
 **test_db_site_after** (rc=0, 39 s)
 ```
 DB_SITE_AFTER_SUMMARY: passed=36 failed=0 total=36
+```
+
+**test_save_memory** (rc=0, 208 s)
+```
 ```
 
 **test_save_released_formats** (rc=0, 43 s)
