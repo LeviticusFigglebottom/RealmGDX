@@ -337,7 +337,11 @@ func set_place(title: String, sub: String = "") -> void:
 
 
 func toggle_help() -> bool:
-	return _help.toggle() if _help != null else false
+	if _help == null:
+		return false
+	var on: bool = _help.toggle()
+	_layout()
+	return on
 
 
 func is_help_visible() -> bool:

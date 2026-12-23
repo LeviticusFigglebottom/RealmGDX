@@ -75,7 +75,7 @@ func _resize() -> void:
 	var h := maxf(22.0, float(_font_px()) + 9.0)
 	var w := h
 	if _is_mouse():
-		w = h * 0.86
+		w = h * (1.45 if key == "@mouse" else 1.1)
 	elif key != "":
 		var tw := _font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, _font_px()).x
 		w = maxf(h, tw + 18.0 * _s)
@@ -97,13 +97,14 @@ func _draw() -> void:
 	draw_string(_font, base.round(), key, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, _ink)
 
 
-## A small mouse: an outlined body split at the top; the named button (or the wheel) lit in gilt.
+## A small mouse: an outlined body split at the top; the named button (or the wheel) lit in gilt, half as wide as the
+## mouse and as high as its half, so left and right are told apart at a glance. "@mouse" is the mouse itself, moved.
 func _draw_mouse() -> void:
-	var h := size.y * 0.62
-	var w := h * 0.66
+	var h := size.y * 0.74
+	var w := h * 0.8
 	var o := Vector2((size.x - w) * 0.5, (size.y - h) * 0.5 - 1.0)
 	var body := Rect2(o, Vector2(w, h))
-	var split_y := o.y + h * 0.42
+	var split_y := o.y + h * 0.52
 	var mid_x := o.x + w * 0.5
 	var lit := Color(_gilt.r, _gilt.g, _gilt.b, 0.95)
 	match key:
@@ -114,6 +115,12 @@ func _draw_mouse() -> void:
 		"@mouse_middle", "@wheel":
 			draw_rect(Rect2(Vector2(mid_x - 1.5, o.y + 2.0), Vector2(3.0, split_y - o.y - 4.0)), lit)
 	draw_rect(body, _ink, false, 1.2)
+	if key == "@mouse":
+		draw_line(Vector2(mid_x, o.y + 2.0), Vector2(mid_x, o.y + h * 0.35), _ink, 1.6)
+		for side: float in [-1.0, 1.0]:
+			var tip := Vector2(mid_x + side * (w * 0.5 + 4.0), o.y + h * 0.5)
+			draw_polyline(PackedVector2Array([tip + Vector2(-side * 2.5, -3.0), tip, tip + Vector2(-side * 2.5, 3.0)]), lit, 1.4)
+		return
 	draw_line(Vector2(o.x, split_y), Vector2(o.x + w, split_y), _ink, 1.2)
 	draw_line(Vector2(mid_x, o.y), Vector2(mid_x, split_y), _ink, 1.2)
 
