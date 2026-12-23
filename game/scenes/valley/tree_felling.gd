@@ -95,7 +95,7 @@ func build(p_world: ValleyWorld) -> void:
 
 func _exit_tree() -> void:
 	for id: String in _saw:
-		WorkerThreadPool.wait_for_task_completion(int(_saw[id].task))
+		_finish_saw(id)
 	_saw.clear()
 
 
@@ -540,7 +540,7 @@ func interact(c: Dictionary) -> bool:
 	a.vitals.spend(float(R.get("stamina", 25.0)))
 	ValleyLand.of(host)._reconcile(slot)
 	ValleyLand.of(host).pass_time(int(R.get("minutes", 40)))
-	rec.left = int((r as Dictionary)["left"])
+	rec.left = int((_store().felled[id] as Dictionary)["left"])
 	var b := (rec.pivot as Node3D).global_transform
 	var end := b * Vector3(0.0, keep_m(rec), 0.0)
 	_chips(end, a.global_position - end, 1.6)
@@ -582,13 +582,15 @@ func _begin_saw(id: String, t: Dictionary, part: String, at_m: float) -> void:
 		return
 	var y := (float(rules().get("cut_m", 0.55)) if part == "" else at_m) / maxf((t["xf"] as Transform3D).basis.x.length(), 0.01)
 	var out := {}
-	var task := WorkerThreadPool.add_task(func() -> void: out.merge(TreeStock.sawn(m, y)), false, "saw a tree")
-	_saw[id] = {task = task, out = out, part = part}
+	var arr := m.surface_get_arrays(0)       # read here: a worker that asks for a mesh waits for this thread
+	var task := WorkerThreadPool.add_task(func() -> void: out.merge(TreeStock.sawn_arrays(arr, y)), false, "saw a tree")
+	_saw[id] = {task = task, out = out, part = part, mat = m.surface_get_material(0)}
 
 
 func _finish_saw(id: String) -> void:
 	if _saw.has(id) and not bool(_saw[id].get("done", false)):
 		WorkerThreadPool.wait_for_task_completion(int(_saw[id].task))
+		_saw[id].out = TreeStock.as_meshes(_saw[id].out, _saw[id].mat)
 		_saw[id].done = true
 
 

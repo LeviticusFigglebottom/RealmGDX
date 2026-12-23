@@ -221,13 +221,12 @@ func _save_rows(id: String) -> void:
 	_ok("TF6", tf.lying.is_empty() and TreeStock.taken(lv.world).is_empty(), "with no row every tree stands")
 	var got := lv.session.load_valley(path)
 	tf.build(lv.world)
-	for i in 300:
+	var t0 := Time.get_ticks_msec()                        # (dressed twice a second, and its page may still be coming)
+	while not tf.lying.has(id) and Time.get_ticks_msec() - t0 < 60000:
 		await process_frame
-		if tf.lying.has(id):
-			break
 	_ok("TF6", bool(saved.get("ok", false)) and bool(got.get("ok", false)) and (TreeFellingSave.of(lv.session).felled.get(id, {}) as Dictionary) == row and TreeStock.taken(lv.world) == PackedStringArray([id]),
 		"saved and loaded: %s" % [TreeFellingSave.of(lv.session).felled])
-	_ok("TF6", tf.lying.has(id) and not bool(tf.lying[id].falling) and is_equal_approx(float(tf.lying[id].angle), float(tf.lying[id].end)), "it lies as it lay")
+	_ok("TF6", tf.lying.has(id) and not bool(tf.lying[id].falling) and is_equal_approx(float(tf.lying[id].angle), float(tf.lying[id].end)), "it lies as it lay, after %.1f s, %d lengths of it" % [0.001 * (Time.get_ticks_msec() - t0), int(tf.lying[id].left) if tf.lying.has(id) else -1])
 	# the rest of it
 	while tf.lying.has(id) and int(tf.lying[id].left) > 0:
 		a.vitals.reset()
@@ -286,13 +285,15 @@ func _walls() -> void:
 		ring.add_child(cs)
 	lv.add_child(ring)
 	ring.global_position = t["pos"]
-	await _frames(3)
+	for i in 4:                                            # (a body is there for a ray from the next step of the physics on)
+		await physics_frame
 	var none := tf.lane(t, t["face"])
 	await _stand(t)
 	await _swing(t, 1)
 	_ok("TF4", not none.is_finite() and tf.last_words == TreeFelling.text("no_room") and _stands(lv.world, t) and not tf._hewn.has(String(t["id"])), "walls on every side: \"%s\"" % tf.last_words)
 	ring.free()
-	await _frames(3)
+	for i in 4:
+		await physics_frame
 	_ok("TF4", tf.lane(t, t["face"]).is_finite(), "planted: the walls away, there is room")
 
 
