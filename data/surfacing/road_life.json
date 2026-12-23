@@ -844,7 +844,10 @@
       "Off to the fair, are you? So is half the valley."
     ],
     "greet_war": [
-      "Keep your eyes open. There's war on the wind."
+      "Keep your eyes open. There's a war on.",
+      "You carry your own arms? Good. The war makes thieves of hungry men.",
+      "Every town asks us which side we're for. We're for getting home.",
+      "If you see banners, get off the road and let them by. We do."
     ],
     "reply_greet": "\"And to you. We are bound for {to}, out of {from}.\"",
     "reply_way": "\"This is {road}. Back that way lies {from}; on ahead, {to}, some {dist} on.\"",

@@ -1867,6 +1867,7 @@
     },
     {
       "key": "politics.colony_founding",
+      "offered_when": {"politics.realm_count": [0, 0]},
       "type": "float",
       "default": 0.3,
       "tier": "advanced",
