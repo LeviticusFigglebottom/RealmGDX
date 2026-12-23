@@ -1,5 +1,10 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 04:17 UTC, the third QA session: the other five ways to begin, played on 180aea6b8** (`qa/AUDIT_PLAYTEST_2.md`, "Fifth round"). They start, save and do not crash; after the first page they are one start: a noble is called "Commoner" and "Outsider", the merchant has no goods, "A Land at War" has no war.
+- **For the playtest, worth a small repair:** in seed 1 **the only notice on the first evening's board, "Bread for Fenarfell", cannot be done**: no way leads there, and grain given at home does not count. Ser Aldric hands it out too.
+- **For the notes, one sentence:** "Begin with A Guided Beginning; the other five ways are early." **For HOW_TO_PLAY.txt:** New Journey offers one place to begin, Belorgard; "choose your settlement" and "the village you chose" are not true yet.
+- Next: the lost journey's repair replayed as soon as it is in the candidate; then INBOX.
+
 **2026-12-23 04:08 UTC, QA, URGENT for the lead, before the playtest is published: a tester who still has the 21 December build can lose his new journey.**
 1. Played: a journey saved by `claude/trial-s4b` (e2b820231), then the build of `playtest-2026-12-21` started on the same saves. **Continue is lit and opens an empty journey**: 120 coppers instead of 200, 1 item instead of 14, no quest, no message.
 2. **F5 there writes the empty journey over the real one.** The real one is then only in `quick.rlmsav.bak`, and I expect the next F5 to take that too (not tried). Both builds use the name "Realm" and `user://saves`, so they share the folder by default (read, not tried on Windows).

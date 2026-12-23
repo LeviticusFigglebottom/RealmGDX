@@ -172,3 +172,33 @@ The PC should look at the mouth at (-14, 136): what does a player see there, and
 Tests: 10 of 10 (valley 7, vault 3). 0 SCRIPT ERROR in eight runs. **The whole guided road was played in one sitting**, ridden to its end: 18:01 to 13:42 the next day,
 under ten minutes of real play. The crag: 100 -> 68 health with the shield, against 32 before.
 Not seen again: Return to Title, the barrow's end, the millpond's bank, Continue's hour with the sky.
+
+## Fifth round: the ways to begin, on 180aea6b8 (2026-12-23, 04:15 UTC, the third QA session)
+
+Each of the five ways beside "A Guided Beginning" picked by its card, seed 1, played from 18:00 to the next morning by keys (the night by the harness), 1 run each;
+then the board's errand, the hamlet and the war table. 0 SCRIPT ERROR in all of them. `pt_starts.gd`, `pt_villages.gd` on `claude/cloud-qa-pt4` 6016d1105. Headless: nothing about looks.
+
+**Verdict: they start, they save, they do not crash, and after the first page they are one start.** The purse and the clothes differ; the town does not know it.
+
+| Way | What is his own | What speaks against it |
+| --- | --- | --- |
+| Rule a Realm | Thora, noble, 57; 2275 coin, a warhammer, a signet ring; the journal says her word carries at the War Council Table | Lyra: "Who's this, then? Not from round here, by the look." Ser Aldric: "**Commoner**, you look capable." The character page: "the Empire of Zanilstead: **Outsider**" |
+| A Merchant's Life | Petra, merchant, 60; 1875 coin, a balance and a ledger | **No goods and no stall.** "Your trade is your own: the market (;) buys and sells". The same two greetings |
+| Serve a Household | A halberd, a watch whistle, 400 coin; the guided road in words of its own ("Your day's work is done") | The watch's warden Lyra greets a man with a watch whistle: "Who's this, then?" Nobody gives him an order |
+| A Land at War | Shattered Provinces, year 80; his journal: "no two flew the same banner" | **No war is met:** "no town lies under siege", iron 15, tools 30, everything cheap; four notices about lost wagons and debts |
+| The Open World | 225 coin, the free road | As it promises |
+
+**On arrival nothing says who he is.** For the noble and the merchant it stands only on the journal page (J).
+
+### Broken or wrong, in order of weight
+1. **The first errand on the board cannot be done.** In seed 1 the only notice on the first evening is "Bread for Fenarfell", and Ser Aldric hands it out too. Fenarfell lies in the country
+   that is closed: none of the waystones offers a way, the waypost (F7) has three other places. Three measures bought (150 -> 6 coppers) and given at the tithe granary: "Generous soul, that one", and the errand stands as it did.
+   Not tried: the carters on the road. Wanted while the country is closed: no notice whose place cannot be reached, or grain given at home counts for it.
+2. **A bribe the sergeant seems to take costs a fine next day.** "(Bribe)": "I didn't see anything. I don't see much of anything, these days." Next morning: "Sergeant Garren Pike of the watch is asking after you", "Pay the fine of 16 coppers". The card does not say what for.
+   In 3 of 3 runs where he was bribed; not in the one where he was not.
+3. **Marta sells a bed at 08:39 in the morning, to wake at 16:39.** Who says yes loses the day. (Z has repaired it on the one tree: `test_martas_room`.)
+4. **New Journey's "Choose Where You Begin" has one place, Belorgard.** HOW_TO_PLAY.txt says "Step 2: choose your settlement" and twice "the village you chose".
+5. **The road to Halungard takes no time.** The waypost says "3 Leagues, 2 hrs by valley road"; there and back, and the clock goes from 18:01 to 18:04. (The Vault takes its hours.) Loading it took over 90 s here.
+6. **Words:** "The gods' sense of humour. **Fidgets** (43 coppers now ...": a stage direction read as speech, in most talks. "**Delia** of Galagard, collector ... walks in ... **He** will stand by the notice board".
+
+**Right:** the war table refuses a newcomer's decree ("The court does not heed you: you hold no office"); out to Halungard and back, purse, place and quests as they were.
