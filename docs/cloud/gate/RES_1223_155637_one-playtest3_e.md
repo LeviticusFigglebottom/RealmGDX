@@ -1,4 +1,4 @@
-# Result 1223_155637_one-playtest3_e (part, 1 to come, 19:00 UTC, by GT8)
+# Result 1223_155637_one-playtest3_e (final, 19:18 UTC, by GT8)
 - branch: claude/pc-playtest3@c6f5dee3, some rows @5ab9c11b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -41,6 +41,7 @@
 | 415_test_delve_settings | 0 | 41 | 0 | 0 |
 | 416_test_delve_e2e | 0 | 237 | 0 | 1 |
 | 417_test_db_bosses_unit | 0 | 43 | 0 | 0 |
+| 418_BASE_818bd4e4_test_db_boss_duels | 1 | 861 | 0 | 0 |
 | 418_test_db_boss_duels | 1 | 810 | 0 | 0 |
 | 419_test_db_bosses_e2e | 0 | 144 | 0 | 1 |
 
@@ -238,6 +239,21 @@ SUMMARY: 22/22 PASS, 0 FAIL
 SUMMARY: 27/27 PASS, 0 FAIL
 ```
 
+**418_BASE_818bd4e4_test_db_boss_duels** (rc=1, 861 s)
+```
+  [FAIL] DD1 whoever reads it beats every boss (25), by parry, by dodge and by guard -- ["barrow_king/dodge:fell boss 32%", "barrow_king/guard:fell boss 21%", "house_founder/guard:fell boss 4%", "grey_lady/dodge:fell boss 6%", "grey_lady/guard:fell boss 11%"]
+SUMMARY: 5/6 PASS, 1 FAIL
+(tail)
+| cult_hierophant | serpent_cult | 2 | won 18 s, 100% left, 0 used | won 33 s, 68% left, 0 used | won 25 s, 66% left, 1 used | 3/3 | heavy sweep | ward adds dark | 1 | fell 6 s, boss 69% |
+  [FAIL] DD1 whoever reads it beats every boss (25), by parry, by dodge and by guard -- ["barrow_king/dodge:fell boss 32%", "barrow_king/guard:fell boss 21%", "house_founder/guard:fell boss 4%", "grey_lady/dodge:fell boss 6%", "grey_lady/guard:fell boss 11%"]
+  [PASS] DD2 the one who does not loses to every boss -- []
+  [PASS] DD3 no boss is only a number: every phase, a signature, its room or a way out -- []
+  [PASS] DD4 a won fight lasts 15 to 240 s -- []
+  [PASS] DF1 planted: a boss whose blows weigh nothing does not fell the stranger (DD2 would name it) -- won
+  [PASS] DF2 planted: one phase, no room, no way out is only a number
+SUMMARY: 5/6 PASS, 1 FAIL
+```
+
 **418_test_db_boss_duels** (rc=1, 810 s)
 ```
   [FAIL] DD1 whoever reads it beats every boss (25), by parry, by dodge and by guard -- ["barrow_king/dodge:fell boss 32%", "barrow_king/guard:fell boss 21%", "house_founder/guard:fell boss 4%", "grey_lady/dodge:fell boss 6%", "grey_lady/guard:fell boss 11%"]
@@ -265,5 +281,7 @@ SUMMARY: 10/10 PASS, 0 FAIL
 **36 of 38 rows were through and green at 18:50 UTC; 393 test_draw_call_count is green on 5ab9c11b (38 checks).** The two repeated on 5ab9c11b are green too.
 
 **The one red: 418 test_db_boss_duels DD1, and it is old.** A player who reads the blows still loses five of the fights: the barrow king by dodge (boss at 32 %) and by guard (21 %), the house founder by guard (4 %), the grey lady by dodge (6 %) and by guard (11 %). The same five with the same health left stood on claude/pc-one-trial 6578bc11 (1223_053618) and on 69aff63f (1223_095739) last night, so it is steady and not of this round; for that reason it was not repeated alone. The trunk 818bd4e4 runs for the verdict (BASE_).
+
+**Verdict: the trunk 818bd4e4 has the same red, the same five fights and the same health left. Rows 382 to 419 bring nothing new against the trunk: 37 green, 1 old red.** Final.
 
 
