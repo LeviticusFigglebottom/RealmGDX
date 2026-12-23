@@ -50,3 +50,11 @@ def test_the_open_country_is_gauged_without_the_streets():
     got = list(g.open_country(d))
     assert [(r[1], r[2], len(r[3])) for r in got] == [(60.0, 660.0, 1)]
     assert len(list(g.open_country(d, plant=True))[0][3]) == 0
+
+
+def test_a_sleeping_town_on_the_way_hides_no_empty_quarter_of_an_hour(tmp_path):
+    d = doc([1], 8.0)
+    d["legs"].append({"leg": "B -> C", "t0": 480.0, "played_s": 480.0})
+    d["events"].append({"t": 900.0, "cat": "act", "kind": "prompt", "text": "[@interact] Meet the caravan", "leg": "B -> C"})
+    assert g.whole_walk(d, g.TIERS["worth"])[2] == 14.0
+    assert run(tmp_path, d) == 1

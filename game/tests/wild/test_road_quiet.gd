@@ -8,6 +8,7 @@ extends SceneTree
 ##   RQ5  after anybody's words (a townsman's, a toll's) the everyday is silent for two minutes, and so it is with a town just ahead;
 ##        going away from the town, or stopping, it speaks (planted: without the two rules it speaks at once in both)
 ##   RQ6  the caravan on its way and a farmstead count as everyday; their words come with the next filter once, not twice
+##   RQ7  the wait for something worth acting on runs through the everyday's words and ends with anybody else's
 ##
 ## Run: godot --headless --path game --script res://tests/wild/test_road_quiet.gd
 
@@ -159,4 +160,19 @@ func _run() -> void:
 	var c1 := car.filter([{"provider": "places", "id": "farm", "everyday": true, "pos": Vector3(9, 0, 0)}, _c("wild", "e", Vector3.ZERO)], Vector3.ZERO)
 	var c2 := car.filter([_c("wild", "e", Vector3.ZERO)], Vector3.ZERO)
 	_gate("RQ6", c1.size() == 2 and String(c1[1]["id"]) == "caravan:1" and c2.size() == 1, "one everyday voice of two, the nearer; asked once", "%d, then %d" % [c1.size(), c2.size()])
+	var wait := RoadQuiet.new()
+	var wx := 0.0
+	var seen: Array = []
+	for who: Array in [["roadlife", 200], ["wild", 1], ["", 1]]:         # 200 s past travellers; an encounter; a townsman, not ValleyLife's
+		for i in int(who[1]) * 30:
+			wx += WALK * DT
+			wait.tick(Vector3(wx, 0, 0), DT)
+			wait.filter([_c(String(who[0]), "w", Vector3(wx, 0, 0))] if String(who[0]) != "" else [], Vector3(wx, 0, 0))
+			wait.heard()
+		seen.append(roundi(wait.since_deed()))
+		if String(who[0]) == "wild":
+			for i in 300:
+				wait.tick(Vector3(wx, 0, 0), DT)
+			seen.append(roundi(wait.since_deed()))
+	_gate("RQ7", seen == [200, 0, 10, 0], "greeting travellers is not something worth acting on; an encounter or a townsman is", str(seen))
 	_gate("RQ4", names.size() == 1 and one.standing(), "one voice at a time; set down by a trip he stands", str(names.keys()))

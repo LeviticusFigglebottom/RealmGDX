@@ -105,7 +105,7 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	var in_town := bool(town["in_town"])
 	if in_town and int(town["town_idx"]) > 0:         # an outlying town: the road out of it starts quiet
 		log.hold(slot, WildEncounterDirector.hold_s(WildEncounterDirector.doc(), "town", rate_of(s)))
-	if in_town and int(town["town_idx"]) >= 0:        # and out of every town of the wide country, home's too
+	if in_town and int(town["town_idx"]) >= 0 and not overdue(lv):        # and out of every town of the wide country, home's too
 		log.hold(slot, WildEncounterDirector.calm(WildEncounterDirector.doc(), "hold_leave_s", rate_of(s)))
 	var jumped := false
 	if prev.is_finite():
@@ -155,6 +155,12 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	last_draw["from"] = pos                         # where the player stood for this check
 
 
+## Nothing but the road's everyday life has had words for pacing.overdue_s (towns asleep, roads empty): then a town near by is
+## no reason to wait any longer.
+static func overdue(lv: Node) -> bool:
+	return ValleyLife.of(lv).quiet.since_deed() >= float(_pacing().get("overdue_s", INF))
+
+
 ## Somebody's words were up a moment ago, or a town or a place by the road is just ahead (the wide country only): nobody is set down now.
 static func road_busy(lv: Node, rate: float) -> String:
 	if not is_country(lv):
@@ -163,6 +169,8 @@ static func road_busy(lv: Node, rate: float) -> String:
 	var d := WildEncounterDirector.doc()
 	if q.since_words() < WildEncounterDirector.calm(d, "hold_words_s", rate):
 		return "words"
+	if overdue(lv):
+		return ""
 	return "ahead" if q.near_ahead(WildEncounterDirector.calm(d, "hold_ahead_m", rate)) else ""
 
 

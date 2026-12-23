@@ -11,6 +11,8 @@ Three tiers, each gauged by itself, so nobody can pick the kind one:
   all    every interact prompt and every card that opened by itself
   deeds  all, without watching a beast (nothing is asked and nothing is left)
   worth  deeds, without greeting a passer-by, resting at a camp and reading a post
+After the roads, one line a walk and tier: the longest time with nothing at all, from the first step to the last, where arriving in a town
+counts for nothing (a town asleep has nobody to speak to). More than MAX_MIN there is out of bounds too.
 Prompts within SAME_S of the first are one occasion (a family on the road is one meeting, not four).
 Bounds: no gap over MAX_MIN, none under MIN_MIN. --strict: exit 1 when tier `worth` breaks a bound.
 --plant: drops the middle half of each road's events; a gauge that sees nothing then is broken (the run must turn red).
@@ -81,6 +83,15 @@ def open_country(doc, plant=False):
         yield {"leg": "%s -> %s (open)" % (a, b)}, t0, t1, acts
 
 
+def whole_walk(doc, keep, plant=False):
+    """(t0, t1, the longest time without an act in minutes, the minute it began)."""
+    legs = list(roads(doc, plant))
+    t0, t1 = legs[0][1], legs[-1][2]
+    pts = [t0] + sorted(e["t"] for r in legs for e in r[3] if keep(e["text"])) + [t1]
+    longest, at = max(((b - a) / 60.0, a / 60.0) for a, b in zip(pts, pts[1:]))
+    return t0, t1, longest, at
+
+
 def main(argv):
     strict, plant = "--strict" in argv, "--plant" in argv
     cut = open_country if "--open" in argv else roads
@@ -97,6 +108,11 @@ def main(argv):
                     bad += over + under
                 print("| %s | %s | %.1f | %s | %d | %.1f | %.1f | %.1f | %d | %d |" % (
                     doc["seed"], leg["leg"], (t1 - t0) / 60.0, tier, len(g) - 1, min(g), sum(g) / len(g), max(g), over, under))
+        for tier, keep in TIERS.items():
+            t0, t1, longest, at = whole_walk(doc, keep, plant)
+            bad += tier == "worth" and longest > MAX_MIN
+            print("| %s | the whole walk, towns' edges not counting | %.1f | %s | | | | %.1f from minute %.1f | %d | |" % (
+                doc["seed"], (t1 - t0) / 60.0, tier, longest, at, longest > MAX_MIN))
     print("gaps out of bounds in tier worth: %d" % bad)
     return 1 if strict and bad else 0
 

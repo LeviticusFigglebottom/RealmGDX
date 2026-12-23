@@ -24,6 +24,8 @@ var _still := 0.0
 var _rest := 0                        # frames in a row without a step
 var _now := 0.0
 var _last := -INF
+var _deed := 0.0
+var _only_everyday := false
 var _any := -INF                      # when words of any kind were last up
 var _ahead_m := PackedFloat32Array()   # how far each town and each place with words by the road is, and whether it comes closer
 var _nearing: Array[bool] = []
@@ -54,9 +56,16 @@ func tick(at: Vector3, dt: float) -> void:
 	_still = _still + dt if speed < float(rules.get("still_mps", 0.6)) else 0.0
 
 
-## Words are up, whoever's they are.
+## Words are up, whoever's they are. When everyday life alone has offered itself they are no deed.
 func heard() -> void:
 	_any = _now
+	if not _only_everyday:
+		_deed = _now
+
+
+## Seconds of play since anything but everyday life had words (counted from the start of the journey, or a load).
+func since_deed() -> float:
+	return _now - _deed
 
 
 ## Seconds of play since words were last up (0 while they are).
@@ -97,6 +106,16 @@ func standing() -> bool:
 
 ## The candidates that may show their words now (ValleyLife's: provider, id, pos).
 func filter(cands: Array, pos: Vector3) -> Array:
+	var out := _filter(cands, pos)
+	_only_everyday = not out.is_empty() and out.all(_everyday)
+	return out
+
+
+func _everyday(c: Dictionary) -> bool:
+	return bool(c.get("everyday", false)) or String(c.get("provider", "")) in (rules.get("everyday", []) as Array)
+
+
+func _filter(cands: Array, pos: Vector3) -> Array:
 	var everyday: Array = rules.get("everyday", [])
 	if not _also.is_empty():
 		cands = cands + _also
@@ -106,7 +125,7 @@ func filter(cands: Array, pos: Vector3) -> Array:
 	var out: Array = []
 	var held: Array = []
 	for c: Dictionary in cands:
-		(held if bool(c.get("everyday", false)) or String(c.get("provider", "")) in everyday else out).append(c)
+		(held if _everyday(c) else out).append(c)
 	if held.is_empty():
 		_up = ""
 		return out
