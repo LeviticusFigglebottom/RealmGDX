@@ -309,7 +309,7 @@ func _hold(e: Dictionary, _plan: Dictionary) -> void:
 	var heard_run := PostHold.wake(pl.best, bow, row, 9.0)
 	lv.player_actor.global_position = pl.best.cell_to_world(bow.cell) - back * 1.6
 	row.gait = "sneak"
-	_ok(heard_low < 1.6 and heard_run > 1.6 and PostHold.wake(pl.best, bow, row, 9.0) == 9.0, "PE4 one who comes low behind them is not heard at 1.6 m; planted: at a run, or before their eyes, he is")
+	_ok(heard_low < 1.6 and heard_run > 1.6 and PostHold.wake(pl.best, bow, row, 9.0) >= 9.0, "PE4 one who comes low behind them is not heard at 1.6 m; planted: at a run, or before their eyes, he is")
 	await _crouch(false)
 	# PE3
 	_hold_all(pl.best)

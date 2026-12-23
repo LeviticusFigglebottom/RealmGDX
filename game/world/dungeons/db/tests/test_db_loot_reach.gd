@@ -105,6 +105,11 @@ func _use(lv: LivingValley, vw: ValleyWorld, slot: int, pid: String) -> Dictiona
 	return {used = used, nearest = String(near.get("id", "")), loot = lv.get_meta(&"db_loot_last", {})}
 
 
+func _priced(vw: ValleyWorld, slot: int, room: String) -> bool:
+	var plan: Dictionary = vw.site_dungeons.site_for_slot(slot).plan
+	return SitePosts.rewards(plan).any(func(r: Dictionary) -> bool: return String(r.room) == room and bool(r.get("priced", false)))
+
+
 func _db_items(led: ItemLedger, slot: int) -> Dictionary:
 	var out := {}
 	for it: ItemModel in led.list_items(slot):
@@ -157,6 +162,8 @@ func _run() -> void:
 			has0 = has0 or id.begins_with("reward:")
 		if has0 and pick.is_empty():
 			pick = {e = e, plan = st.plan}
+	# (a chest that asks a price takes more than one press: test_db_posts_e2e has those; one a riddle holds is opened below by its solving)
+	keeps = keeps.filter(func(k: Dictionary) -> bool: return not _priced(vw, int(k.e.slot), String(k.room)))
 	for k: Dictionary in keeps:
 		print("     keepsake: slot %d level %d room %s" % [int(k.e.slot), int(k.level), k.room])
 		if keep.is_empty() or (int(keep.level) == 0 and int(k.level) > 0):
@@ -258,6 +265,9 @@ func _run() -> void:
 	for pid: String in (sd.state(kslot).built.mission_points as Dictionary).keys():
 		if pid.begins_with("reward:") and String((sd.state(kslot).built.mission_points as Dictionary)[pid].get("room", "")) == String(keep.room):
 			kpid = pid
+	var riddle := SiteLive.guard_of(sd.state(kslot).plan, "reward", String(keep.room))
+	if riddle != "":                      # worked by the player's own command, as SiteLive sends it when the last move is made
+		sess.submit_sim_command(ps_slot, &"site_dungeon_progress", {site_id = String(sd.state(kslot).site_id), action = "solve_puzzle", arg = riddle})
 	var kl := await _use(lv, vw, kslot, kpid) if kpid != "" else {loot = {}}
 	var kid := ""
 	var kitem := 0
