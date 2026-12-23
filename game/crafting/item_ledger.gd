@@ -110,6 +110,7 @@ static func register_command_ops() -> void:
 	CommandOps.register(&"set_quick", CommandOps.Route.SIM, ["cell"])
 	CommandOps.register(&"put_away", CommandOps.Route.SIM, ["item_id", "container_id"])
 	CommandOps.register(&"take_up", CommandOps.Route.SIM, ["item_id"])
+	CommandOps.register(SpellBinding.OP, CommandOps.Route.SIM, ["item_id", "binding"])   # cloud SK magic: a spell bound to a blade
 	SiteLootGrant.register_ops()   # cloud DB loot: add_site_find, return_keepsake (docs/cloud/db/LOOT.md)
 
 
@@ -907,6 +908,8 @@ func submit_command(player_slot: int, kind: String, args: Dictionary = {}) -> Di
 			res = SiteLootGrant.add_site_find(self, player_slot, st, args)
 		"return_keepsake":   # cloud DB loot: a keepsake goes home
 			res = SiteLootGrant.return_keepsake(self, player_slot, st, args)
+		"set_binding":   # cloud SK magic: craft_profile.binding, the one write to it
+			res = SpellBinding.set_on(st, args)
 		_:
 			current_tick = prev_tick
 			return {"ok": false, "error": "unknown ledger command '%s'" % kind}

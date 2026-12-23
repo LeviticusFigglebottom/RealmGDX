@@ -13,6 +13,7 @@ const TICKS_PER_DAY := 1440
 const KINDS: Array[String] = ["schools", "forms"]
 
 static var _rules: Dictionary = {}
+static var _rules_lock := Mutex.new()     # a worker may ask first (ItemLedger, GearCatalog: SpellBinding)
 
 var session: Object = null
 var _slots: Dictionary = {}      # slot -> {schools: [], forms: [], rot_day, licence_until, warned}
@@ -22,6 +23,13 @@ var live: WeakRef = null              # the valley's SpellField: what a save ask
 
 
 static func rules() -> Dictionary:
+	_rules_lock.lock()
+	var got := _rules_locked()
+	_rules_lock.unlock()
+	return got
+
+
+static func _rules_locked() -> Dictionary:
 	if _rules.is_empty():
 		var d: Variant = DataRoot.load_json("magic/walked.json")
 		_rules = d if d is Dictionary else {}
@@ -337,6 +345,54 @@ func warned(slot: int) -> bool:
 	return bool(_st(slot)["warned"])
 
 
+# ------------------------------------------------------------------ the spells bound to his blades (SpellBinding)
+
+## The seals he holds: [{seal, school}], the oldest first. Each keeps some of his Will.
+func bound(slot: int) -> Array:
+	return (_slots[slot] as Dictionary).get("bound", []) if _slots.has(slot) else []
+
+
+func holds(slot: int, seal: String) -> bool:
+	return seal != "" and bound(slot).any(func(r: Dictionary) -> bool: return String(r["seal"]) == seal)
+
+
+## A seal no other binding of anyone here has ever had.
+func new_seal(slot: int, school: String) -> String:
+	var st := _st(slot)
+	st["seals"] = int(st.get("seals", 0)) + 1
+	var seal := "%d.%d" % [slot, int(st["seals"])]
+	st["bound"] = bound(slot) + [{"seal": seal, "school": school}]
+	return seal
+
+
+func let_go(slot: int, seal: String) -> bool:
+	if not holds(slot, seal):
+		return false
+	_st(slot)["bound"] = bound(slot).filter(func(r: Dictionary) -> bool: return String(r["seal"]) != seal)
+	return true
+
+
+## The day the town last answered for a spell on his drawn blade.
+func blade_day(slot: int) -> int:
+	return int((_slots.get(slot, {}) as Dictionary).get("blade_day", -1))
+
+
+func note_blade(slot: int) -> void:
+	_st(slot)["blade_day"] = today()
+
+
+func _load_bound(st: Dictionary, dd: Dictionary) -> void:
+	if int(dd.get("seals", 0)) <= 0:
+		return
+	st["seals"] = int(dd["seals"])
+	st["blade_day"] = int(dd.get("blade_day", -1))
+	var out: Array = []
+	for r: Variant in (dd.get("bound", []) if dd.get("bound") is Array else []):
+		if r is Dictionary and String(r.get("seal", "")) != "" and out.size() < int((rules().get("binding", {}) as Dictionary).get("max_held", 0)):
+			out.append({"seal": String(r["seal"]), "school": String(r.get("school", ""))})
+	st["bound"] = out
+
+
 ## The bridge's law_fn: what the law here says of a recipe in this slot's hand ({regime, crime}).
 func law_of(slot: int, recipe: Dictionary) -> Dictionary:
 	return MagicLaw.judge(self, slot, recipe)
@@ -389,6 +445,8 @@ func to_dict(slot: int = -1) -> Dictionary:
 		out["laid"] = true
 	if not now.is_empty():
 		out["now"] = now
+	if int(st.get("seals", 0)) > 0:
+		out.merge({"seals": int(st["seals"]), "bound": bound(slot).duplicate(true), "blade_day": blade_day(slot)})
 	return out
 
 
@@ -410,6 +468,7 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 		st["laid"] = true
 	if dd.get("now") is Dictionary:
 		st["now"] = (dd["now"] as Dictionary).duplicate(true)
+	_load_bound(st, dd)
 	for kind: String in KINDS:
 		var src: Variant = dd.get(kind, [])
 		if not (src is Array):
