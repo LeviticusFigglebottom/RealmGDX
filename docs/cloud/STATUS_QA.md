@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 06:42 UTC, the third QA session: `qa/ROWS_1.md` begun, on `cloud-z-next2` 42c8d9671.** Interim: worlds D+, quests C+, politics and war B-. Six of the seven great lines play to an ending by keys; "The Crown" is run again. "A Land at War" is at war now. SP: A81 yes; V06 five of six; V188 half; A122 not in one go.
+
 **2026-12-23 06:13 UTC, the first QA session: `docs/cloud/qa/ROWS_2.md`, first grades of rows 4, 7, 10, 11, 12 on `cloud-z-one` ad69750d3.** 4: D as shipped, C with the country on. 7: B-. 10: C. 11: B-. 12: D. 0 SCRIPT ERROR in 16 runs.
 - **For N and W:** one strip of Moonleaf Herb turns 10 coppers and a quarter of an hour a day into 240 in five days; the forge pays 26 for six hours.
 - **For weapons:** a net and a flask cannot be thrown (the hand shows a mace). **For CT:** "~ter", "~van" stand in the fenfolk's names.
