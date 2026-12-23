@@ -48,7 +48,7 @@ there on foot; planted: a breath without heat).
 - **The wight's breath**: from 1.3 to 4.2 m it draws in the cold for 1.5 s, lit, told, then lets it go along the line where
   he stood. `MatterSim.add_heat` takes the heat out of what lies there: water becomes ice, and thaws by itself. Who has
   stepped aside is not touched; who stands with wet feet is hurt more.
-- **The eel's storm**: it never leaves the water. He need only stand at the brink (0.9 m) and it gathers for 1.7 s, the water
+- **The eel's storm**: it never leaves the water and bites nobody on dry stone; it comes as near as the water lets it. He need only stand at the brink (0.9 m) and it gathers for 1.7 s, the water
   lit from below, then `MatterSim.discharge`: the charge runs as far as the water conducts it, and whoever stands in charged
   water is struck. The answer is to get his feet out. Dry stone and ice carry nothing.
 - **Turned on them**: a breath drawn across the water shuts the eel in ice: it cannot move or gather, the ice eats its health,
@@ -57,7 +57,13 @@ there on foot; planted: a breath without heat).
 - The eel wears the giant serpent's body at a fifth of its size. **For the creatures lane:** a body of its own, `storm_eel`:
   two metres, low, blue-black, a row of pale lights along the flank that can brighten.
 
-Proof: `test_vault_cold` (both answers, both turnings, the thaw, ice as an insulator; planted: a breath without cold, a charge
+- **The way there** was too narrow for a body: the crack 0.5 m wide at the floor, the gap between the pews and the stair's rail
+  0.4 m, and each step a voxel higher than he climbs. `DungeonChapel.ease_ways` opens the crack to 1.1 m, begins the rail past
+  the first tread and cuts each riser in two. It works on the volume after it is built or read, so the shipped copy of the
+  Vault is the same file.
+
+Proof: `test_vault_crypt_walk` (by keys, from where the Vault sets him down: 37 m to the crypt, the wight's third breath shuts the
+eel in ice after 23 s, out again; 39 of 100 health left, no jump; `-- plant=crack` is red); `test_vault_cold` (both answers, both turnings, the thaw, ice as an insulator; planted: a breath without cold, a charge
 on dry stone).
 
 **To photograph** (vault, any seed): the crypt from the stair's foot; the aisle as the eel gathers (1 s in); the ice a second after
