@@ -15,7 +15,7 @@ var _swings := 0
 
 func _run() -> void:
 	print("== a siege somebody can stand in ==")
-	var only := OS.get_environment("U_WAR_ONLY")
+	var only := _only()
 	if only == "" or only == "host":
 		await _journey_host()
 	if only == "" or only == "town":

@@ -8,7 +8,7 @@ time on four cores, about 20 minutes each, usually with one or two other engines
 | --- | --- |
 | 1 | void: killed for memory (rc 137; five engines on a 15 GB box) |
 | 2 | whole, no signal, 57/66: its STAY journey stood still (below) |
-| **3 to 12** | **ten in a row whole, 67/67, no signal** |
+| **3 to 13** | **eleven in a row whole, 67/67, no signal** |
 
 **The crash did not come again, so there is no stack of it.** The lead's mark (ten whole runs in a row) is met. The cause is not proved.
 

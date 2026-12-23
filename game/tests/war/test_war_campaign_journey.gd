@@ -319,9 +319,14 @@ func _declare(gate: String, strongest := false) -> Dictionary:
 
 # ------------------------------------------------------------------ the three journeys
 
+## One journey alone: the CI rows of their own (test_war_<journey>.gd) name it, or U_WAR_ONLY; "" plays them all.
+func _only() -> String:
+	return OS.get_environment("U_WAR_ONLY")
+
+
 func _run() -> void:
 	print("== a declared war that happens: march and win, stay and win, stay and lose ==")
-	var only := OS.get_environment("U_WAR_ONLY")        # a single journey while debugging: march | stay | recall | lose | walls
+	var only := _only()                       # march | stay | recall | lose | walls
 	if only == "" or only == "march":
 		await _journey_march()
 	if only == "" or only == "stay":

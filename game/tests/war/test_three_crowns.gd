@@ -241,7 +241,7 @@ func _menu_part() -> void:
 		var of: Dictionary = menu.crowns().filter(func(r: Dictionary) -> bool: return "Crown_" + String(r["id"]) == String(card.name))[0]
 		var them: Dictionary = of["strongest"]
 		_ok("MENU", "%s says its realm, ruler, towns, coin and neighbour in numbers" % card.name, not text.containsn("missing:") and not text.contains("{")
-			and [of["realm_name"], of["ruler_name"], "%d towns" % int(of["towns"]), "%s coin" % CrownPicker.number(int(of["treasury"])),
+			and [of["realm_name"], of["ruler_name"], "%d towns" % int(of["towns"]), "%s in the treasury" % CrownPicker.number(int(of["treasury"])),
 				"%s can" % them["realm_name"] if CrownPicker.standing(of) == "stronger" else String(them["realm_name"]), "%d men to your %d" % [int(them["men"]), int(of["men"])]].all(
 				func(part: String) -> bool: return text.containsn(part)), text)
 
