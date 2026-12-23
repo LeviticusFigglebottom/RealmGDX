@@ -11,6 +11,12 @@
    "title": "{house}", "body": "{keeper} points you to a scrubbed table, a pail of water and the end of the fire nobody is using."},
   {"id": "bench", "kinds": ["apothecary", "alchemist", "hospital", "inn", "general_shop"], "station": "bench",
    "row": "Brew at the still", "hint": "Herbs, a small still, and nobody hurrying you.",
-   "title": "{house}", "body": "{keeper} clears a worn table under the drying herbs. A small still sits ready on its pan of charcoal."}
+   "title": "{house}", "body": "{keeper} clears a worn table under the drying herbs. A small still sits ready on its pan of charcoal."},
+  {"id": "loom", "kinds": ["tailor", "general_shop"], "station": "loom",
+   "row": "Weave at the loom", "hint": "{keeper}'s loom, your thread and your time.",
+   "title": "{house}", "body": "{keeper} clears the bench before the loom. The warp is up, and the dye pots stand along the wall."},
+  {"id": "wheel", "kinds": ["potter", "general_shop"], "station": "wheel",
+   "row": "Throw a pot", "hint": "A lump of {keeper}'s clay, and the kiln when it is fired.",
+   "title": "{house}", "body": "{keeper} wipes the wheel down and sets a bucket of water by it. The kiln ticks as it cools."}
  ]
 }

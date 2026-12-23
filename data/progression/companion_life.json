@@ -183,7 +183,12 @@
     "gear_title": "Arms for %s",
     "terms_none": "none: ask",
     "talk_not_yet": "%s has seen nothing of how you go about things yet. Do something, and they will have words for it.",
-    "answer_title": "%s"
+    "answer_title": "%s",
+    "bond": "Bond",
+    "bond_gives": "What it gives",
+    "bond_felt": "%s, felt now: you stand within fifteen paces of each other",
+    "bond_away": "%s, not felt: they must be on their feet and within fifteen paces",
+    "bond_locked": "%s, once they are loyal to you (approval 70)"
   },
   "lines": {
     "comp_bram": {
@@ -264,7 +269,9 @@
     "%s walks on beside you without a word."
   ],
   "reaction_toast": "%s: \"%s\"",
-  "loyal_toast": "%s is loyal now: %s.",
+  "loyal_toast": "%s is loyal now: %s. %s",
+  "repeat_toast": "%s saw you do as much earlier today. With them a deed of one kind counts once a day.",
+  "repeat_all": "Your companions",
   "strained_toast": "%s is close to leaving you.",
   "walked_out_toast": "%s leaves your company.",
   "dismissed_line": "%s nods once and walks off toward town.",

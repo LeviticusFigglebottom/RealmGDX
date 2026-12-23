@@ -27,6 +27,9 @@ const VALID_ORDERS: Array[String] = [
 	"go_home",
 ]
 
+## What a sworn notable's oath gives (their catalogue row is made by bind_chronicle and saved, so the words are read here).
+const SWORN_DESC := "With them near, your blows break a foe's footing about a seventh sooner."
+
 const TRAIT_AXES: Array[String] = [
 	"bold",
 	"kind",
@@ -162,7 +165,7 @@ func _init_default_catalog() -> void:
 			"quirk": "keeps a battered vow-book",
 			"initial_approval": 25,
 			"traits": {"bold": 75, "kind": 80, "honest": 85, "greedy": -60, "pious": 75, "ambitious": -10, "loyal": 85, "hot": -20},
-			"loyalty_perk": {"id": "shield_oath", "name": "Shield Oath", "desc": "Block stamina -15%, guard poise +20% when fighting beside Alden", "block_stamina_mult": 0.85, "guard_poise_add": 0.20},
+			"loyalty_perk": {"id": "shield_oath", "name": "Shield Oath", "desc": "With Alden near, a blow you block costs you about a seventh less stamina.", "block_stamina_mult": 0.85},
 			"barks": {
 				"loyal": ["My blade and my name are yours until the last watch falls.", "I would ride into any fire beside you now.", "My vow-book has one more name in it. Yours.", "Command me. I am yours to the end."],
 				"strained": ["Tread lightly, friend. One more dishonourable act and I ride alone.", "My oath strains, friend. Do not break it.", "I pray tonight for both of us. Mostly for you.", "One more stain and my vow-book closes."],
@@ -180,7 +183,7 @@ func _init_default_catalog() -> void:
 			"quirk": "flips a silver groat when lying",
 			"initial_approval": 15,
 			"traits": {"bold": 55, "kind": -70, "honest": -80, "greedy": 90, "pious": -65, "ambitious": 65, "loyal": -35, "hot": 40},
-			"loyalty_perk": {"id": "cutthroat_flank", "name": "Cutthroat Flank", "desc": "Backstab damage +25%, looted coin +20%", "backstab_bonus": 0.25, "loot_coin_mult": 1.20},
+			"loyalty_perk": {"id": "cutthroat_flank", "name": "Cutthroat Flank", "desc": "With Vespera near, a short blade in a foe's back bites a quarter deeper, and you find a fifth more coin on the fallen.", "backstab_bonus": 0.25, "loot_coin_mult": 1.20},
 			"barks": {
 				"loyal": ["Heh. You play the game sharper than any guild-boss. Count me in for the big scores.", "You're the sharpest captain I've had. I'm staying.", "My blade's yours, captain. Don't make it soppy.", "Partners, then. Proper ones."],
 				"strained": ["Keep handing out charity like a soft-headed priest and I'll find a sharper crew.", "You're making me poor, captain. I don't like poor.", "Another kindness like that and I'm gone.", "I can find a crew that likes money. Remember that."],
@@ -198,7 +201,7 @@ func _init_default_catalog() -> void:
 			"quirk": "hums marching hymns before a clash",
 			"initial_approval": 20,
 			"traits": {"bold": 85, "kind": 25, "honest": 55, "greedy": -20, "pious": 20, "ambitious": 15, "loyal": 90, "hot": 10},
-			"loyalty_perk": {"id": "iron_formation", "name": "Iron Formation", "desc": "Stagger resistance +25%, braced polearm extends to player", "stagger_resist_add": 0.25, "shared_brace": true},
+			"loyalty_perk": {"id": "iron_formation", "name": "Iron Formation", "desc": "With Bram near, a blow that lands on you shakes your footing a quarter less.", "stagger_resist_add": 0.25},
 			"barks": {
 				"loyal": ["You hold the line, I hold the flank. Nothing breaks this square.", "I'd stand in any line with you, and hold it.", "You've my pole and my word. Both are good.", "The square stands with you. Always."],
 				"strained": ["A soldier follows orders, not arsonists. Mind your footing.", "I've seen captains go bad. Don't be one.", "Mind yourself. A soldier has limits.", "One more like that and I march alone."],
@@ -216,7 +219,7 @@ func _init_default_catalog() -> void:
 			"quirk": "presses wild thyme inside her prayer sleeve",
 			"initial_approval": 25,
 			"traits": {"bold": -10, "kind": 90, "honest": 70, "greedy": -75, "pious": 95, "ambitious": -35, "loyal": 60, "hot": -65},
-			"loyalty_perk": {"id": "sanctuary_poultice", "name": "Sanctuary Poultice", "desc": "Stamina regen +18%, wound recovery speed +35%", "stamina_regen_mult": 1.18, "wound_recovery_mult": 1.35},
+			"loyalty_perk": {"id": "sanctuary_poultice", "name": "Sanctuary Poultice", "desc": "With Maren near, your stamina comes back nearly a fifth faster.", "stamina_regen_mult": 1.18},
 			"barks": {
 				"loyal": ["Mercy walked with us today. As long as you mend more than you break, I stay.", "I'll walk with you wherever the road goes.", "You mend more than you break. I'm staying.", "Bless you. I'm with you to the end."],
 				"strained": ["My hands are for healing, not cleaning ash off innocent thresholds.", "I'm frightened of what you're becoming.", "Please. No more cruelty.", "I can't keep mending what you break."],
@@ -234,7 +237,7 @@ func _init_default_catalog() -> void:
 			"quirk": "counts crow flights before setting camp",
 			"initial_approval": 20,
 			"traits": {"bold": 45, "kind": 15, "honest": 20, "greedy": 30, "pious": -15, "ambitious": 25, "loyal": 40, "hot": -40},
-			"loyalty_perk": {"id": "fletcher_eye", "name": "Fletcher's Eye", "desc": "Ranged draw sway -25%, arrow recovery +15%", "sway_mult": 0.75, "arrow_recover_add": 0.15},
+			"loyalty_perk": {"id": "fletcher_eye", "name": "Fletcher's Eye", "desc": "With Torin near, you draw a bow about a seventh faster.", "draw_speed_mult": 1.15},
 			"barks": {
 				"loyal": ["Best trail partner I've had in ten winters. My quiver's yours.", "You've a good head on the trail. I'm staying.", "Quiver's yours. That's all I'll say.", "We work well, you and I."],
 				"strained": ["You're drawing too much heat on our tracks.", "Too many eyes on us now.", "You're leaving tracks a child could follow.", "Keep this up and I'm gone."],
@@ -252,7 +255,7 @@ func _init_default_catalog() -> void:
 			"quirk": "carves notches on her axe haft after tough fights",
 			"initial_approval": 20,
 			"traits": {"bold": 80, "kind": 35, "honest": 45, "greedy": -15, "pious": 30, "ambitious": 30, "loyal": 75, "hot": 65},
-			"loyalty_perk": {"id": "axe_surge", "name": "Axe Surge", "desc": "Heavy poise break +20%, charge momentum bonus", "poise_break_add": 0.20},
+			"loyalty_perk": {"id": "axe_surge", "name": "Axe Surge", "desc": "With Hilda near, your blows with a heavy weapon break a foe's footing a fifth sooner.", "poise_break_add": 0.20, "with_family": "heavy"},
 			"barks": {
 				"loyal": ["Ha! Now you fight like a jarl! Lead on!", "My axe is yours till the end.", "Now there's a captain worth following.", "I'll carve your name on the haft."],
 				"strained": ["Watch yourself — cowardice and treachery make my axe itch.", "Watch yourself. My temper's short.", "Cowardice makes my axe itch.", "Once more and we'll have words. Loud ones."],
@@ -307,7 +310,7 @@ func bind_chronicle(chronicle: Object, limit: int = 12) -> Dictionary:
 			"loyalty_perk": {
 				"id": "sworn_%s" % RealmRng.to_hex64(pid),
 				"name": "%s's Oath" % nm,
-				"desc": "Sworn Chronicle companion loyalty bonus (+15% poise)",
+				"desc": SWORN_DESC,
 				"poise_break_add": 0.15,
 			},
 			"barks": {
@@ -402,7 +405,10 @@ func recruit_companion(player_slot: int, companion_id: String, tick: int = 0) ->
 
 	var tpl: Dictionary = catalog[companion_id]
 	var init_app := int(tpl.get("initial_approval", 20))
+	var back_deeds: Dictionary = {}
 	if dep.has(companion_id):
+		# Sent away and asked back the same day: what they already judged today stays judged.
+		back_deeds = ((dep[companion_id] as Dictionary).get("deeds_today", {}) as Dictionary).duplicate(true)
 		init_app = clampi(int((dep[companion_id] as Dictionary).get("final_approval", init_app)), BROKEN_THRESHOLD + 1, APPROVAL_MAX)
 		dep.erase(companion_id)
 
@@ -423,6 +429,8 @@ func recruit_companion(player_slot: int, companion_id: String, tick: int = 0) ->
 		"last_bark": "Ready to travel, captain.",
 		"reaction_history": [],
 	}
+	if not back_deeds.is_empty():
+		member["deeds_today"] = back_deeds
 	roster.append(member)
 
 	if notice_feed != null and notice_feed.has_slot(player_slot):
@@ -460,6 +468,8 @@ func dismiss_companion(player_slot: int, companion_id: String, reason: String = 
 				"final_approval": app,
 				"reason": reason,
 			}
+			if m.has("deeds_today"):
+				((sdata["departed"] as Dictionary)[companion_id] as Dictionary)["deeds_today"] = (m["deeds_today"] as Dictionary).duplicate(true)
 			return {
 				"ok": true,
 				"player_slot": player_slot,
@@ -646,6 +656,30 @@ static func _bark_line(barks: Dictionary, key: String, fallback: String, member:
 	return String(v)
 
 
+## The catalogue's perk of a member: its words and numbers as they are today (a roster in an old save keeps a copy with
+## words that were never true). `saved` answers for someone the catalogue does not know.
+func perk_of(companion_id: String, saved: Dictionary = {}) -> Dictionary:
+	var lp: Dictionary = ((catalog.get(companion_id, {}) as Dictionary).get("loyalty_perk", saved) as Dictionary).duplicate(true)
+	if String(lp.get("id", "")).begins_with("sworn_"):
+		lp["desc"] = SWORN_DESC
+	return lp
+
+
+func _view(m: Dictionary) -> Dictionary:
+	var out := m.duplicate(true)
+	out["loyalty_perk"] = perk_of(String(m["companion_id"]), m.get("loyalty_perk", {}))
+	return out
+
+
+## The game day of a deed, from the tick its caller gives (-1: none given, and no daily bound).
+static func _day_of(context: Dictionary) -> int:
+	var tk: Variant = context.get("tick")
+	return int(tk) / 1440 if _is_valid_int(tk) and int(tk) >= 0 else -1
+
+
+## A deed judged by every companion of the slot. With `context.tick` a deed they approve of counts once a day of its
+## kind for each of them (two gifts of grain in one hour are one kindness); what they dislike counts every time. Those
+## who had already counted it are named in "repeats".
 func apply_deed(player_slot: int, deed_kind: String, magnitude: float = 1.0, context: Dictionary = {}) -> Dictionary:
 	if not has_slot(player_slot):
 		return {"ok": false, "error": "unregistered or invalid player_slot"}
@@ -663,6 +697,8 @@ func apply_deed(player_slot: int, deed_kind: String, magnitude: float = 1.0, con
 	var newly_loyal: Array[String] = []
 	var warned: Array[String] = []
 	var keep_roster: Array = []
+	var repeats: Array[String] = []
+	var day := _day_of(context)
 
 	for c_v: Variant in roster:
 		var m: Dictionary = c_v
@@ -671,6 +707,16 @@ func apply_deed(player_slot: int, deed_kind: String, magnitude: float = 1.0, con
 		var prev_tier := String(m["tier"])
 		var calc := _compute_approval_delta(deed_kind, m["traits"] as Dictionary, magnitude)
 		var delta := int(calc["delta"])
+		if day >= 0 and delta > 0:
+			var td: Dictionary = m.get("deeds_today", {})
+			if int(td.get("day", -1)) != day:
+				td = {"day": day, "kinds": []}
+			if (td["kinds"] as Array).has(String(calc["canonical"])):
+				repeats.append(String(m["name"]))
+				keep_roster.append(m)
+				continue
+			(td["kinds"] as Array).append(String(calc["canonical"]))
+			m["deeds_today"] = td
 		var new_app := clampi(prev_app + delta, APPROVAL_MIN, APPROVAL_MAX)
 		var new_tier := approval_tier(new_app)
 
@@ -754,6 +800,7 @@ func apply_deed(player_slot: int, deed_kind: String, magnitude: float = 1.0, con
 		"newly_loyal": newly_loyal,
 		"warned": warned,
 		"walkouts": walkouts,
+		"repeats": repeats,
 		"party_size": keep_roster.size(),
 	}
 
@@ -872,7 +919,7 @@ func get_party(player_slot: int) -> Array[Dictionary]:
 	if not has_slot(player_slot):
 		return out
 	for m_v: Variant in (_slots[player_slot]["roster"] as Array):
-		out.append((m_v as Dictionary).duplicate(true))
+		out.append(_view(m_v as Dictionary))
 	return out
 
 
@@ -881,7 +928,7 @@ func get_companion(player_slot: int, companion_id: String) -> Dictionary:
 		return {}
 	for m_v: Variant in (_slots[player_slot]["roster"] as Array):
 		if String((m_v as Dictionary)["companion_id"]) == companion_id:
-			return (m_v as Dictionary).duplicate(true)
+			return _view(m_v as Dictionary)
 	return {}
 
 
@@ -898,7 +945,7 @@ func get_active_loyalty_perks(player_slot: int) -> Array[Dictionary]:
 	for m_v: Variant in (_slots[player_slot]["roster"] as Array):
 		var m: Dictionary = m_v
 		if bool(m.get("loyalty_perk_active", false)):
-			var lp: Dictionary = (m["loyalty_perk"] as Dictionary).duplicate(true)
+			var lp := perk_of(String(m["companion_id"]), m["loyalty_perk"])
 			lp["companion_id"] = String(m["companion_id"])
 			lp["companion_name"] = String(m["name"])
 			out.append(lp)
@@ -985,6 +1032,18 @@ static func _gear_error(g: Variant) -> String:
 static func _clean_gear(gd: Dictionary) -> Dictionary:
 	return {"item_id": int(gd["item_id"]), "base_id": String(gd.get("base_id", "")), "name": String(gd.get("name", "")),
 		"family": String(gd.get("family", "")), "archetype": String(gd.get("archetype", ""))}
+
+
+## "deeds_today" of a member or a dismissed one: {day: int, kinds: [canonical deed kinds counted that day]}.
+static func _valid_deeds_today(v: Variant) -> bool:
+	if not (v is Dictionary) or not _is_valid_int((v as Dictionary).get("day")) or not ((v as Dictionary).get("kinds") is Array):
+		return false
+	var kinds: Array = (v as Dictionary)["kinds"]
+	return int((v as Dictionary)["day"]) >= 0 and kinds.size() <= 64 and kinds.all(func(k: Variant) -> bool: return k is String and String(k).length() <= 48)
+
+
+static func _clean_deeds_today(v: Dictionary) -> Dictionary:
+	return {"day": int(v["day"]), "kinds": (v["kinds"] as Array).duplicate()}
 
 
 ## B2 companions: a night at a camp fire. Every companion who has not camped this day (camp_tick / 1440) gains
@@ -1182,6 +1241,10 @@ func _validate_and_parse_slot(slot_id: int, sd: Dictionary, cap_val: int, ref_ca
 			if not _is_valid_int(m["last_camp_day"]) or int(m["last_camp_day"]) < -1:
 				return {"ok": false, "error": "invalid companion last_camp_day"}
 			m["last_camp_day"] = int(m["last_camp_day"])
+		if m.has("deeds_today"):
+			if not _valid_deeds_today(m["deeds_today"]):
+				return {"ok": false, "error": "invalid companion deeds_today"}
+			m["deeds_today"] = _clean_deeds_today(m["deeds_today"])
 		clean_roster.append(m)
 
 	var clean_dep: Dictionary = {}
@@ -1209,6 +1272,10 @@ func _validate_and_parse_slot(slot_id: int, sd: Dictionary, cap_val: int, ref_ca
 		if fa < APPROVAL_MIN or fa > APPROVAL_MAX:
 			return {"ok": false, "error": "out-of-range departed final_approval"}
 		dd["final_approval"] = fa
+		if dd.has("deeds_today"):
+			if not _valid_deeds_today(dd["deeds_today"]):
+				return {"ok": false, "error": "invalid departed deeds_today"}
+			dd["deeds_today"] = _clean_deeds_today(dd["deeds_today"])
 		clean_dep[dcid] = dd
 
 	var clean_bl: Array = []

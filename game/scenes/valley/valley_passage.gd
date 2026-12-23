@@ -1,6 +1,6 @@
 class_name ValleyPassage
 extends Node
-## Hours that pass while the player lies downed, a little a frame behind the loading card. ValleyOrientation.pass_minutes
+## Hours that pass while the player lies downed, sleeps or waits (ValleyOrientation.pass_then), a little a frame behind the loading card. ValleyOrientation.pass_minutes
 ## moves the same hours in one call: at a defeat that was one frame of several seconds.
 ##
 ## The world holds while it runs (the tree is paused, as under the pause menu): nothing else sees a half-moved clock,
@@ -8,7 +8,7 @@ extends Node
 ## The steps are LivingClock.step_passage's; the card is the launcher's LoadingVeil, which also swallows the keys.
 ##
 ## One at a time a host. A save asked for meanwhile finishes it first (GameSession.before_save), so no file holds half
-## a defeat; a load that succeeds, or the valley going, drops it (`drop`): it belongs to the journey being left.
+## a defeat; a save the wake itself asks for (a sleep's) is read a part a frame before the card goes (`hold_save`); a load that succeeds, or the valley going, drops it (`drop`): it belongs to the journey being left.
 
 const NODE_NAME := "ValleyPassage"
 const LoadingVeilT := preload("res://ui/loading_veil.gd")
@@ -24,6 +24,8 @@ var _shown := 0                    # frames since the card was raised, and when 
 var _since := 0
 var _warmed := false
 var _over := false
+var _waking := false               # the hours are over and `_done` has run or is running
+var _save := Callable()            # the save the wake asked for, still being read
 var _paused := false               # this passage paused the tree (and gives it back)
 ## Tools and tests: frames of work and the longest of them.
 var frames := 0
@@ -62,11 +64,24 @@ static func finish(host: Node) -> bool:
 	var p := of(host)
 	if p == null:
 		return false
-	(p._move["clock"] as LivingClock).finish_passage()
-	p._end()
+	if not p._waking:
+		(p._move["clock"] as LivingClock).finish_passage()
+		p._end()
+	p._write_save()
+	p._finish()
 	var s: Object = host.get(&"session") as Object
 	if s != null and s.has_method(&"flush_p5_day"):
 		s.call(&"flush_p5_day")            # a midnight crossed just now is finished with it
+	return true
+
+
+## The wake on `host` asks for a save now: `write` is called when the session has been read, a part a frame, with the tree
+## still paused. False when no passage is at its wake (the caller saves as ever).
+static func hold_save(host: Node, write: Callable) -> bool:
+	var p := of(host)
+	if p == null or not p._waking or p._save.is_valid() or p._game_session() == null:
+		return false
+	p._save = write
 	return true
 
 
@@ -117,7 +132,12 @@ func _process(_dt: float) -> void:
 		return
 	var clock: Variant = _move.get("clock")
 	var us0 := Time.get_ticks_usec()
-	if not is_instance_valid(clock) or not (clock as LivingClock).passing():
+	if _waking:
+		if not _save.is_valid():
+			_finish()
+		elif _game_session().read_ahead(BUDGET_US):
+			_write_save()
+	elif not is_instance_valid(clock) or not (clock as LivingClock).passing():
 		if not _warmed and _host.has_method(&"warm_interact"):
 			_warmed = true                 # behind the card, not in the first frame he sees
 			_host.call(&"warm_interact")
@@ -131,13 +151,30 @@ func _process(_dt: float) -> void:
 	max_frame_usec = maxi(max_frame_usec, Time.get_ticks_usec() - us0)
 
 
-## The hours have passed: the sky is set, the world goes on, the host carries on with `_done`, the card goes.
+## The hours have passed: the sky is set and the host carries on with `_done`. The tree stays paused until `_finish`.
 func _end() -> void:
+	if _over or _waking:
+		return
+	_waking = true
+	_let_saves_be()
+	ValleyOrientation.end_minutes(_host, _move)
+	_done.call()
+	if not _save.is_valid():
+		_finish()
+
+
+func _write_save() -> void:
+	var write := _save
+	_save = Callable()
+	if write.is_valid():
+		write.call()
+
+
+## The world goes on and the card goes.
+func _finish() -> void:
 	if _over:
 		return
 	_close()
-	ValleyOrientation.end_minutes(_host, _move)
-	_done.call()
 	_lower()
 
 
@@ -145,8 +182,11 @@ func _leave() -> void:
 	if _over:
 		return
 	var clock: Variant = _move.get("clock")
-	if is_instance_valid(clock):
+	if is_instance_valid(clock) and not _waking:
 		(clock as LivingClock).cancel_passage()
+	if _save.is_valid() and _game_session() != null:
+		_game_session().drop_read_ahead()
+	_save = Callable()
 	_close()
 	_lower()
 
@@ -154,12 +194,16 @@ func _leave() -> void:
 func _close() -> void:
 	_over = true
 	name = NODE_NAME + "Done"              # the next one may begin while this card fades
-	var gs := _game_session()
-	if gs != null:
-		gs.before_save = Callable()
+	_let_saves_be()
 	if _paused and is_inside_tree():
 		get_tree().paused = false
 	_paused = false
+
+
+func _let_saves_be() -> void:
+	var gs := _game_session()
+	if gs != null:
+		gs.before_save = Callable()
 
 
 func _lower() -> void:

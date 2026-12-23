@@ -451,13 +451,16 @@ func rest_here(pt: Dictionary) -> Dictionary:
 	var r := rest(sf, slot, pt["rec"], pt["service"], _chronicle())
 	_reconcile(slot)
 	if bool(r["ok"]):
-		ValleyOrientation.after_rest(host, int(r["rest_count_before"]))
-		_toast(word("rested") % [place_name(pt["rec"]), int(r["paid"])])
-		if host.has_method(&"request_valley_autosave"):
-			host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_SLEEP, word("rest_save") % place_name(pt["rec"]), true)
+		ValleyOrientation.after_rest(host, int(r["rest_count_before"]), _woken.bind(pt, int(r["paid"])))
 	else:
 		_toast(word("no_bed") % [place_name(pt["rec"]), int(r["rate"])])
 	return r
+
+
+func _woken(pt: Dictionary, paid: int) -> void:
+	_toast(word("rested") % [place_name(pt["rec"]), paid])
+	if host.has_method(&"request_valley_autosave"):
+		host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_SLEEP, word("rest_save") % place_name(pt["rec"]), true)
 
 
 func _reconcile(slot: int) -> void:
