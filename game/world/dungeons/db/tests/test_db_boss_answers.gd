@@ -83,6 +83,9 @@ static func shapes(def: Dictionary, i: int) -> Array:
 	return out
 
 
+static var carries := false      # does a dodge take him from the spot? (measure_dodge_carry)
+
+
 ## One blow of shape `sh` in phase `i`, met with `how` at `lead` seconds before it lands:
 ## {hit, tell, seen (since when it was shown as what it is), result, hp, wind (shares of the whole), free, next}.
 static func meet(bot: Object, bl: DbBossLive, home: Vector3, spot: Vector3, i: int, sh: Dictionary, how: String, lead: float, plant := "") -> Dictionary:
@@ -168,6 +171,10 @@ static func meet(bot: Object, bl: DbBossLive, home: Vector3, spot: Vector3, i: i
 						acted = true
 						hero.face_yaw = atan2(-to.x, -to.z)
 						hero.rotation.y = hero.face_yaw
+		if carries and hero.fsm.state == ActionFSM.State.DODGE:
+			var go := hero._dodge_v * (1.0 - clampf(hero.fsm.state_t / 0.42, 0.0, 1.0)) * 1.6 * DT      # (as RigActor's own step)
+			if bl.best._stand_at(bl.best.world_to_cell(hero.global_position + go)).x >= 0:
+				hero.global_position += go
 		bot.call(&"_tick", DT)
 		if plant == "unguardable":
 			rec["guard_break_blow"] = true
