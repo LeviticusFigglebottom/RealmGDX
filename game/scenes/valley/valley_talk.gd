@@ -100,12 +100,12 @@ func _candidates() -> Array:
 ## Where he is to be spoken to: where his body stands. Ser Aldric in the yard is the encounters' duelist, and a bout moves
 ## him: measured to his post he could not be spoken to from beside him.
 func _stands_at(a: ValleyResidents.Agent) -> Vector3:
-	if a.hidden_as_duelist:
+	if a.phase == ValleyResidents.PH_AT and bool(a.act.get("duelist", false)):      # (with or without a screen)
 		var ce: Variant = host.get(&"combat_encounters") if host != null else null
 		if ce is ValleyCombatEncounters and is_instance_valid(ce):
-			var at: Variant = (ce as ValleyCombatEncounters).get_target_status("duelist_ser_aldric").get("pos", null)
-			if at is Vector3:
-				return at
+			var st := (ce as ValleyCombatEncounters).get_target_status("duelist_ser_aldric")
+			if bool(st.get("present", false)) and st.get("pos", null) is Vector3:
+				return st.pos
 	return a.pos
 
 
