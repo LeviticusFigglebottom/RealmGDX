@@ -322,6 +322,8 @@ func _tell(lv: Node, slot: int) -> void:
 	if dl == null or dl.store == null:
 		return
 	var pid := int(dl.person_of(slot))
+	if pid == 0 and steps.values().max() != null and int(steps.values().max()) > 0:
+		pid = ValleyTalk.of(lv)._player_person()          # nobody has met him since the load: his first greeting knows his hands too
 	if pid == 0 or not (dl.store.extra.get(pid) is Dictionary):
 		return
 	var gear := lv.get(&"valley_gear") as ValleyGear
