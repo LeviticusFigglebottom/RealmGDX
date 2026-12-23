@@ -5,6 +5,10 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 ## Now
 | Part | Branch | Commit | State | Gates | PC must look at |
 |---|---|---|---|---|---|
+| **the open country, core: each land its own ground and weather, rivers that rise, droughts of the history in the sky, one hard condition at a time** (on next4 + pc-one-batch5) | `claude/cloud-we-country` | see branch | in work, runs | test_weather_lands 19/19, test_we_country_e2e all green (New Journey, W over a border, F5/F9) | later |
+| rivers in flood, crossings | `claude/cloud-we-country-water` | - | in work | - | - |
+| heat, storm on open heights, fog, gale, signs, shelter | `claude/cloud-we-country-sky` | - | in work | - | - |
+| sickness: the history's plague in the walked town, seen and spoken of | `claude/cloud-we-sickness` | - | begun | - | - |
 | **all eight parts, on `claude/one` 022f0390: READY** | `claude/cloud-we-crowd` | `8c3f98fe2731b2ba910073c189da8a6e9ee2bf0b` | READY | `data_tools_ci` 99/99 (two test files changed since), every script loads, WE tests all green, Chronicle goldens 6/6 and 18/18 | the list under this table |
 | **the same with Z's next4 `818bd4e47` in it: READY** | `claude/cloud-we-next4` | `289dc97a1049f075010c4aa7eabcef4cb611cfab` | READY | WE's 18 tests, 16 neighbours of the settled conflicts (law, crime, talk, claim, service, saves, mounts), `data_tools_ci` 99/99 (98 in the run, signal_fit mended after), `chronicle_ci` ALL PASS | - |
 
@@ -18,6 +22,19 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 **What the PC must look at (nothing was drawn here):** market square in a storm at 10:00, cloths over stalls, people under the eaves; torch and lantern at 23:00, both views; low flocks before rain; sparks from roof to roof and the bolt; the feather by the crosshair, both views; three hitching rails, five coats, the post at Stag Hollow, the forester; the millpond in frost, thin and thick; the waystone card with a shut pass (four lines). Exact places in `docs/cloud/we/*.md` on the branch.
 
 **Not proved:** any frame; frame times on the PC; the slow-box runs of `valley_mounts` once met a wall on the open road (639 refusals), not again in the one rerun; other player slots than the local one are kept apart in the state but not played.
+
+## The ledger's rows of weather, seasons, harvest, fire and sickness: WE's order
+| # | Row | What is missing | WE |
+|---|---|---|---|
+| 1 | A98 weather acts | the open country | in work (`cloud-we-country` and parts) |
+| 2 | not in the ledger: **the history's drought never showed in the sky.** The Chronicle cut a harvest by drought while it rained on the player | one source | done on `cloud-we-country`: rain stays away, the ground dries, rivers fall, people say so, a line in the row (`get_settlements().drought`, DLL) |
+| 3 | A59 sickness in stages, seen and said | and the Chronicle's plague is felt in no walked town but by numbers | begun, N told |
+| 4 | A45 schedules, "weather overrides" | done on `cloud-we-next4` (people go in, stalls covered): QA can look | done |
+| 5 | A97 seasons seen | prices, feasts, start season, millpond ice done; snow on roofs is a picture | roof snow: nature with the PC, WE gives `WeatherActs.snow01` |
+| 6 | A09 farming in four stages by season and wetness | the drought and rain reach the strip already (session hands the sky to the farm); QA has not played it | test of a dry year's yield, then N |
+| 7 | A115 the steppe camp moves with the season | no caller | after 1 to 3, with worldgen's word |
+| 8 | A50 "I grew up in the hungry years" | no line reads it | offered to MQ; WE takes it if free |
+| - | S06, G032 (causes of plague and drought, flood), P41, P43, P51, G065, G120 | history's odds; monsters; burnt houses | with PR/U, DB, worldgen: not touched |
 
 ## Log
 **2026-12-23 16:05 UTC. New session, begun on the lead's order of 10:55 ET:** `claude/cloud-we-country` = `claude/cloud-we-next4` with `claude/pc-one-batch5` b8ae65db5 taken in; on it each land's own weather in the open country, then the ledger's rows.
