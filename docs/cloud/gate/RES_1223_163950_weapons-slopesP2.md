@@ -2,6 +2,8 @@
 - branch: claude/prod-slopes-keep @ 486f8fb4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 6 pass, 0 red; SCRIPT ERROR 0
 
+**All six green on 486f8fb4, no script error: test_home_land, test_kept_ground, test_another_ground (the old saves), test_valley_ground, test_grounded_props, and test_valley_mounts with STABLE too.**
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_grounded_props | - | PASS | 130 | 3.3 | 0 | 122 | 486f8fb4 |
