@@ -2,6 +2,42 @@
 
 Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measured, nothing is called good.
 
+## HANDOFF 23 Dec
+For whoever takes over with no memory of this session. Nobody has ever listened to any of this: all is measured.
+
+**Branches**
+| Branch | Commit | State |
+| --- | --- | --- |
+| `claude/cloud-au-next` | cf093f63a | **READY, green.** All of AU's sound on `claude/one` 5db69a54a. This is the one to merge; it replaces `cloud-au-all`, `-base`, `-heard`, `-mix`, `-moments`, `-music`, `-people`, `-places`, `-voices`, `-deeds`, which are all in it |
+| `claude/cloud-au-calls-*` | nine shas in "The calls, one commit for each lane" | done; one commit for each lane to cherry-pick; its known reds stand in the table. The same names without `-2` (trees, horse, stuck, ladders, beasts) are old: leave them |
+| `claude/cloud-au-day` | ece3c6c12, moving | **in work**: the square, a wood and a dungeon over a day; not merged. Clashes with `cloud-au-next` in `sound_facts.gd` and `tests/places_agree.json` |
+| `claude/cloud-au-creatures` | 4120d22b2 | done; already in `claude/prod-roost-beast` |
+| `claude/cloud-au-deeds-022` | a0091b92a | a help only: the deeds on the older base 022f03905, for lanes that still stand there |
+
+**Next three steps**
+1. Finish `cloud-au-day` (its state and commands: `docs/cloud/au/THREE_PLACES.md` on that branch), merge it into `cloud-au-next`, run the sound's suites and the data gates, call it READY.
+2. When a lane's branch (trees, horse, puzzles, moments, light, motion, creatures) goes to the trunk, see that its call commit goes with it, then play the thing once with the sound on.
+3. Have the lead listen: `au/sheets/a_day_with_closed_eyes.ogg` first, then `voices/peoples`, `music/7_ballads`, `deeds`, `moments_4`. Change the recipes by what the ear says.
+
+**What proves what**
+- Levels, clicks, loops of every made file: `python3 -B tools/audio_synth/level_audit.py`. The counts of files: `tools/audio_audit/tests` (each manifest's number stands in `SIBLINGS`).
+- Decisions of the layers: `test_world_sound`, `test_places_voice`, `test_people_voice`, `test_folk_voices`, `test_score_voice`, `test_mix_desk`, `test_deed_sounds`. The inn and the Vault: `test_score_in_inn`, `test_score_in_vault`. Captions: `test_caption_places`.
+- What a real session plays: `REALM_WORLD_SOUND=1 godot --headless --path game --script res://tools/audio/heard_session.gd -- scen=day rec=1 out=DIR`, then `python3 tools/audio_synth/play_sheet.py DIR`.
+
+**Known red, not ours:** `test_ai_round_three` R3-PERF-02 (p95 4.3 ms on the trunk alike, limit 4), `test_esc_takes_the_top` ET5 (with Z), `test_n_siege_look_e2e` (N), `test_defeat_frame` DF3 and `test_valley_mounts` PERF on a cloud machine; on the lanes' tips what the calls' table names.
+
+**Decisions and traps**
+- Headless the world's sound is OFF; only `REALM_WORLD_SOUND=1` turns it on. A green suite without it says nothing about sound.
+- The 71 flagged and the held sounds are never touched: quiet or loud old files are set right by a table of trims (`data/audio/mix.json`), new ones lie beside them.
+- A cue without a file is made by formula on the main thread, 9 to 24 ms: every new cue needs its file and its manifest.
+- The bank's pool plays a loop once. A loop needs `LoopVoice` (its own player, 40 ms to end).
+- New data files must be named in `data/packs/registries.json`, or `mod_lint tests` is red. A new sound file must stand in `game/tools/audio/file_levels.json`.
+- No text in `data/` may hold a key's name: the note F5 is written f5.
+- A bank let go while it still reads hung the game; `clear_cache()` waits now. Keep that.
+- 15 GB hold three engines at most, the inn over the valley takes 4.3 GB. Exit 137 is no result: run it again.
+
+**We wait for:** the lead's ear; Z to take `cloud-au-next`; the lanes to take their commits. For N, creatures, T and QA one line each stands in the log at 17:50 UTC.
+
 ## Now
 | Part | Branch | Commit | State | Gates | What the PC must hear or look at |
 | --- | --- | --- | --- | --- | --- |
@@ -116,3 +152,4 @@ Nothing about sound from outside: none was needed. For the lead: a spoken line i
 - 19:15 UTC: order 1 done: sounds in the join, calls as one commit for each lane (table above). Two reds without a comparison are being compared.
 - 19:16 UTC: **READY: `claude/cloud-au-next` cf093f63a.** Not proved: that any of it sounds well; other towns' voices and players in the live valley (made-up inputs only); a song's words in play; the core list as a whole; `test_out_of_the_water` (not in the list, not run; we move no ground).
 - 19:22 UTC: the two reds compared on the lanes' own tips. SV5 (motion): the same without our commit. **Dungeons, the spire with `--only=spire --seeds=2`, red without our commit too:** MO2, rooms of level 2 out of reach (`UNREACHABLE_ROOM:L2R00` to `R02`); MO13, after a load the great rings do not turn (0.00 rad in half a second) and the hidden way, once open, is shut again, its name being empty after `secret:`. Our row MO15 is red there with them: rings that stand still are not heard.
+- 19:30 UTC: the lead's handoff order read (14:30 ET): all is pushed, the section "HANDOFF 23 Dec" stands at the top.
