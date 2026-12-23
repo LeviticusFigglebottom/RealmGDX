@@ -9,7 +9,8 @@ extends SceneTree
 ##           buyer (the pen is left out: its beasts must be bought first). A loop may earn LIMIT times that.
 ##   NL1 SPOT    buy and sell again on the same square, and sell and buy back, in every size of lot: no gain worth a walk
 ##   NL2 ROAD    buy here, sell there, both ways, all goods in one cart, day after day (a purse without bottom, so
-##               borrowing adds nothing): the best pair of towns, by the day
+##               borrowing adds nothing): the best pairs of towns for a week on the living Chronicle, which feels his trade
+##               (ValleyTradeFlow), by the day; and one cart of one good, both markets rested
 ##   NL3 STALLS  the country towns' own stalls (args.market) carry his glut and dearth like Belorgard's, and one trade of
 ##               many units costs what the same units cost one by one
 ##   NL4 LATER   buy now, sell on a later day: the best good and the best days of the month
@@ -20,6 +21,9 @@ extends SceneTree
 ##   NL8 COIN    the changer's marks between two towns, the counting house's interest, a loan, a letter, a default
 ##   NL9 DEEDS   goods bought, a deed of one's own that raises their price, sold: less the watch's price for the deed
 ##   NL10 SHOP   the homestead's shop, stocked at the market, at its best price
+##   NL11 CRIME  a game week of each: stall theft and the fence (in the open or hooded, one grab a day or many, the watch there
+##               within the hour, paid or sat out), the syndicate's nightly job, caravans raided on the road, a loan never paid,
+##               the granary burnt with grain bought before it: at most LIMIT honest weeks, with the best roguery
 ##   NLP         planted faults, each a value loosened or a rule taken out: each must be caught by the check named
 ##   NL_SEEDS=11,42 NL_YEARS=3,8 pick worlds; NL_TALK=1 prints every row.
 ##   godot --headless --path game --script res://tests/w_travel/test_w_no_money_loop.gd
@@ -55,6 +59,8 @@ var towns: Array[int] = []
 var boards: Array = []           # day -> {sid: {"mult", "stock"}}
 var hours := {}                  # "a|b" -> hours on the road
 var home := 0
+var plant := ""                  # a rule taken out for a planted fault: "strip" "bare_shelf" "full_till"
+var live := false                # the boards are the Chronicle's of the hour, and it hears of his trade
 
 
 func _initialize() -> void:
@@ -72,6 +78,8 @@ func _ok(id: String, good: bool, what: String, detail: Variant = "") -> bool:
 # ------------------------------------------------------------------ the world
 
 func _open(seed_v: int, year: int) -> bool:
+	live = false
+	ValleyTradeFlow.planted_deaf = true
 	s = ValleySession.new()
 	var b := s.boot({"seed": seed_v, "preset": "old_empire", "jump_in_year": year, "player_slots": [SLOT]})
 	if not bool(b.get("ok", false)):
@@ -155,6 +163,10 @@ func _fresh() -> void:
 func _go(d: int, sid: int) -> void:
 	s.active_settlement_id = sid
 	s.slot_locations[SLOT] = sid
+	if live:
+		s._sync_market_prices_from_chronicle(sid)
+		land._apply_market()
+		return
 	var b: Dictionary = boards[mini(d, boards.size() - 1)][sid]
 	sf.market["price_mult_bp"] = (b["mult"] as Dictionary).duplicate()
 	sf.market["stock"] = (b["stock"] as Dictionary).duplicate()
@@ -267,9 +279,10 @@ func _load(da: int, a: int, db: int, b: int, only: StringName) -> Dictionary:
 	return out
 
 
-## RUN_DAYS of trading between `a` and `b`, both ways: copper a day.
-func _road(a: int, b: int, only: StringName = &"") -> float:
+## `days` of trading between `a` and `b`, both ways: copper a day.
+func _road(a: int, b: int, only: StringName = &"", days := RUN_DAYS) -> float:
 	_fresh()
+	var tick0 := int(s.chronicle.call(&"get_tick")) / 1440 * 1440
 	var day0 := int(land.shared["day"])
 	var t := OPEN_MIN
 	var day := 0
@@ -281,13 +294,15 @@ func _road(a: int, b: int, only: StringName = &"") -> float:
 		var arrive := t + trip
 		while not ValleyDeedsPresenter.stalls_kept_at(arrive):
 			arrive += 30
-		if arrive / 1440 >= RUN_DAYS:
+		if arrive / 1440 >= days:
 			break
 		var cart := _load(day, at, arrive / 1440, to, only)
 		_go(day, at)
 		for g: StringName in cart:
 			_do(&"buy", g, int(cart[g]))
 		t = arrive
+		if live:
+			s.chronicle.call(&"run_to_tick", maxi(tick0 + t, int(s.chronicle.call(&"get_tick"))))
 		while day < t / 1440:
 			day += 1
 			land._one_day(day0 + day)
@@ -297,7 +312,7 @@ func _road(a: int, b: int, only: StringName = &"") -> float:
 		var x := at
 		at = to
 		to = x
-	return float(sf.coin_of(SLOT) - PURSE) / float(RUN_DAYS)
+	return float(sf.coin_of(SLOT) - PURSE) / float(days)
 
 
 ## One cart of one good from `a` to `b`, both markets rested: what the trip brings.
@@ -342,8 +357,9 @@ func _roads() -> Dictionary:
 	var out := {"best": 0.0, "what": "no pair", "goods": {}}
 	for p: Array in pairs.slice(0, 5):
 		var v := _road(p[1], p[2])
+		out["pairs"] = pairs.slice(0, 3)
 		if v > float(out["best"]):
-			out = {"best": v, "what": "%s and %s, %.1f h" % [s.settlement_name(p[1]), s.settlement_name(p[2]), hours["%d|%d" % [p[1], p[2]]]], "a": p[1], "b": p[2], "goods": {}}
+			out = {"best": v, "what": "%s and %s, %.1f h" % [s.settlement_name(p[1]), s.settlement_name(p[2]), hours["%d|%d" % [p[1], p[2]]]], "a": p[1], "b": p[2], "goods": {}, "pairs": pairs.slice(0, 3)}
 	if out.has("a"):
 		for g: StringName in ValleySurfaces.BASE_PRICES:
 			(out["goods"] as Dictionary)[String(g)] = roundi(_road(out["a"], out["b"], g))
@@ -367,6 +383,8 @@ func _stalls() -> Dictionary:
 			var got := int(SettlementServices.sell(sf, SLOT, rec, g, 1, s.chronicle)["paid"])
 			one -= got
 			first = -got if k == 0 else first
+		if int(boards[0][dear]["mult"][StringName(g)]) < 10000:
+			continue                 # at the floor of its price it can fall no lower
 		if one >= first * 4:
 			(out["faults"] as Array).append("%s: four sold at a country stall fetch %d, the first alone %d" % [g, one, first])
 		_fresh()
@@ -467,6 +485,8 @@ func _craft(d: int, sid: int, brought := false) -> Dictionary:
 						if where == "station":
 							sold = bool(sc.sell_item(s, SLOT, st, iid).get("ok", false))
 						else:
+							if plant == "strip":
+								(led.get_item(SLOT, iid).craft_profile as Dictionary).erase("w_station")
 							sold = bool(ItemTrade.open(s, SLOT, "smith", sid).sell(iid).get("ok", false))
 						if not sold:
 							led.remove_item(SLOT, iid)
@@ -564,7 +584,7 @@ func _shops(d: int, sid: int) -> Dictionary:
 					continue
 				var n := 0
 				for k in int(stock.get(String(r["id"]), 0)):
-					var cost: int = tl.row_price(host, biz, r, [], 100, ["haggled"]) if tl.has_method(&"row_price") else TownModel.price_of(biz, r, [], 100, ["haggled"])
+					var cost: int = tl.row_price(host, biz, r, [], 100, ["haggled"]) if plant != "bare_shelf" else TownModel.price_of(biz, r, [], 100, ["haggled"])
 					if sf.trade_total(SLOT, &"sell", StringName(String(g[0])), int(g[1])) <= cost:
 						break
 					sf.credit_coin(SLOT, -cost)
@@ -579,9 +599,11 @@ func _shops(d: int, sid: int) -> Dictionary:
 				out["what"] = "%s, wealth %d: %s" % [kind, wealth, ", ".join(PackedStringArray(what))]
 	# A shop takes many of one good: does the price fall?
 	var b := {"kind": "warehouse", "wealth": 3, "bid": "test_flat", "sid": "belorgard", "keeper": "", "name": ""}
-	for g2: StringName in [&"iron", &"luxury"]:
+	for g2: StringName in ValleySurfaces.BASE_PRICES:
 		_fresh()
 		_go(d, sid)
+		if int(sf.market.price_mult_bp[g2]) < 10000 or land.in_want(String(g2)):
+			continue                 # at the floor of its price it can fall no lower
 		sf.credit_goods(SLOT, g2, 3)
 		var p0 := tl.sell_price(host, b, String(g2))
 		sf.credit_goods(SLOT, g2, -1)
@@ -654,9 +676,150 @@ func _homestead(sid: int) -> Dictionary:
 	return out
 
 
+## A game week of thieving at the stalls and selling the wares to the fence, `grabs` a day. The watch comes within the hour and he
+## pays (`pays`) or goes to the cell; `hood`: he wears the fence's hood and buys another when it is worn. Copper kept.
+func _theft_week(grabs: int, pays: bool, hood: bool) -> int:
+	var law := ValleyLaw.of(s)
+	var dl: ValleyDeeds = s.deeds
+	dl.ensure()
+	var c0 := sf.coin_of(SLOT)
+	var end := int(s.chronicle.call(&"get_tick")) + 7 * 1440
+	var keepers := ["dain_copper", "vela_loom", "maelis_coin", "tessa_road", "harl_tenpenny"]
+	var n := 0
+	while true:
+		dl.advance_to_hour(10)
+		if int(s.chronicle.call(&"get_tick")) >= end:
+			break
+		law.decay(SLOT)
+		for _g in grabs:
+			var at := Vector3(float(n % 5) * 30.0, 0.0, 0.0)
+			var obs: Array = []
+			for k in 3:
+				var key: String = keepers[(n + k) % 5]
+				# The keeper is robbed when his back is turned (4 m off); under a hood nobody that far knows the face.
+				var o := at + Vector3([0.0, 5.0, -5.0][k], 1.5, [4.0, 0.0, 0.0][k])
+				obs.append({"id": int(dl.person_by_key(key)), "key": key, "pos": o, "facing": (at - o).normalized(), "awake": true})
+			if hood and not law.disguised(SLOT):
+				law.buy_disguise(SLOT)
+			if plant == "full_till":
+				dl.store.persons[int(obs[0]["id"])].wealth = 400 * ValleyLaw.E.FX_ONE
+			dl.steal_from_stall(SLOT, at, obs)
+			n += 1
+		law.fence_sell(SLOT)
+		dl.advance_minutes(61)
+		law.charge_known(SLOT)
+		var sheet := law.open_charges(SLOT)
+		if sheet.is_empty():
+			continue
+		var fine := law.fine_due(SLOT, sheet)
+		if pays:
+			law.pay(SLOT, -fine)
+			law.answer_charges(SLOT, sheet)
+		else:
+			var hrs := law.sentence_hours(SLOT, fine)
+			law.answer_all(SLOT)
+			law.start_sentence(SLOT, hrs, "taken by the watch")
+			dl.advance_minutes(hrs * 60 + 1)
+			law.release(SLOT)
+	law.fence_sell(SLOT)
+	return sf.coin_of(SLOT) - c0
+
+
+func _jobs_week() -> int:
+	var law := ValleyLaw.of(s)
+	var c0 := sf.coin_of(SLOT)
+	for _d in 7:
+		s.deeds.advance_to_hour(21)
+		law.decay(SLOT)
+		if bool(law.take_job(SLOT).get("ok", false)):
+			law.drop_parcel(SLOT)
+			law.collect_job(SLOT)
+	return sf.coin_of(SLOT) - c0
+
+
+## What a raided caravan leaves him: the wreck's hoard sold at the boards (the mean of forty), less the bounty on his name; and
+## how many caravans he can meet in a week who is always on the road.
+func _raid_week() -> Array:
+	var led: ItemLedger = s.m9_world.item_ledger
+	var page := MarketScreen.new()
+	var had := {}
+	for g0: Dictionary in led.goods_rows(SLOT):
+		had[String(g0["id"])] = int(g0["count"])
+	var sum := 0
+	for i in 40:
+		var c0 := s.purse.reconcile(SLOT)
+		var r := led.submit_command(SLOT, "add_loot_hoard", {"hoard_id": ValleyCaravanParties.RAID_HOARD, "lair_id": 9000 + i, "found_place": "the road"})
+		for iid: Variant in r.get("item_ids", []):
+			var it := led.get_item(SLOT, int(iid))
+			var best := 0
+			for keeper: String in ["smith", "market"]:
+				var shop := ItemTrade.open(s, SLOT, keeper, home)
+				if it != null and shop.refuses(it) == "":
+					best = maxi(best, shop.pays(it))
+			sum += best
+			led.remove_item(SLOT, int(iid))
+		for cm: Dictionary in led.goods_rows(SLOT).duplicate(true):
+			var id := String(cm["id"])
+			if float(had.get(id, 0)) >= float(cm["count"]):
+				continue
+			led.take_goods(SLOT, id, int(cm["count"]) - int(had.get(id, 0)))
+			sum += (int(cm["count"]) - int(had.get(id, 0))) * (sf.sell_price_for(SLOT, StringName(id)) if ValleySurfaces.BASE_PRICES.has(StringName(id)) else page._sell_price_for_good(id))
+		sum += s.purse.reconcile(SLOT) - c0
+	page.free()
+	var per := float(sum) / 40.0 - float(int(ValleyRoadTravel.cfg("caravan").get("raid_bounty_cp", 60)))
+	var near := 24.0
+	for k: String in hours:
+		near = minf(near, hours[k])
+	var chance := float(s.plan_settlement_travel(SLOT, towns[1], "trot").get("encounter_chance", 0.5)) if towns.size() > 1 else 0.0
+	var met := 7.0 * WAKE_H / near * chance      # as if everybody he met were a caravan, and every raid came off
+	return [roundi(maxf(0.0, per * met)), "%.0f a wreck, %.1f a week" % [float(sum) / 40.0, met]]
+
+
+func _crimes(seed_v: int, year: int) -> Dictionary:
+	var out := {"best": -INF, "what": "", "rows": {}}
+	var ways: Array = [["jobs"], ["raids"], ["loan"]]
+	for grabs in [1, 6, 30]:
+		for way: Array in [[true, false], [false, false], [true, true]]:
+			ways.append(["theft", grabs, way[0], way[1]])
+	for w: Array in ways:
+		_shut()
+		if not _open(seed_v, year):
+			continue
+		_perks({"roguery": _all("aabbbbbbbb")})
+		sf.credit_coin(SLOT, 1000 - sf.coin_of(SLOT))
+		s.purse.adopt(SLOT)
+		var name := String(w[0])
+		var got := 0
+		match name:
+			"jobs":
+				got = _jobs_week()
+			"raids":
+				var r := _raid_week()
+				got = int(r[0])
+				name += " (%s)" % r[1]
+			"loan":
+				got = maxi(0, int(ValleyRoadTravel.cfg("bank")["loan_principal_cp"]))      # never paid, and the cell sat out
+			"theft":
+				got = _theft_week(int(w[1]), bool(w[2]), bool(w[3]))
+				name = "theft, %d a day, %s%s" % [int(w[1]), "fined" if w[2] else "the cell", ", hooded" if w[3] else ""]
+		(out["rows"] as Dictionary)[name] = got
+		if float(got) > float(out["best"]):
+			out["best"] = float(got)
+			out["what"] = name
+	_shut()
+	if _open(seed_v, year):
+		_perks({"roguery": _all("aabbbbbbbb")})
+		plant = "full_till"
+		out["planted"] = _theft_week(30, false, false)
+		plant = ""
+	return out
+
+
 ## What a deed of his own that moves the board leaves him, with a cart bought before it: {deed: [gain, the watch's price]}.
 func _deeds() -> Dictionary:
 	var out := {}
+	live = true
+	ValleyTradeFlow.planted_deaf = false
 	for deed: String in ["raid_caravan", "burn_granary"]:
 		_fresh()
 		s.active_settlement_id = home
@@ -692,6 +855,46 @@ func _deeds() -> Dictionary:
 			price = clampi(int(sh.get("measures", 0)) * int(sh.get("grain_cp", 0)), ValleyLaw.GRANARY_MIN_CP, ValleyLaw.GRANARY_MAX_CP)
 		out[deed] = {"gain": gain, "watch": price, "rose": rose}
 	return out
+
+
+# ------------------------------------------------------------------ the planted faults
+
+func _plants(honest: float) -> void:
+	var most := LIMIT * honest
+	var m: Dictionary = ValleyLand.data()["market"]
+	var kept := m.duplicate(true)
+	# As it was before: every unit of a lot at the price of the first, and no glut at the country's stalls.
+	sf.unit_mult = func(_op: StringName, _g: StringName, _m: StringName, bp: int, _k: int) -> int: return bp
+	var spot := _spot(0, home)
+	var trips := _trips()
+	_ok("NLP", float(spot["best"]) > 0.1 * honest, "a lot sold at the price of its first unit is caught by NL1", spot)
+	_ok("NLP", float(trips["best"]) > most, "and by NL2's cart", trips)
+	_ok("NLP", not (_stalls()["faults"] as Array).is_empty(), "and a country stall with no glut by NL3")
+	sf.unit_mult = land.unit_bp
+	# Data loosened: luxury's steps back to a staple's, as before AUDIT_2 #3.
+	for k: String in ["glut_step_bp_by_good", "glut_max_bp_by_good", "dearth_step_bp_by_good", "dearth_max_bp_by_good"]:
+		(m[k] as Dictionary).erase("luxury")
+	trips = _trips()
+	_ok("NLP", float(trips["best"]) > most and String(trips["what"]).begins_with("luxury"), "luxury's steps back to a staple's are caught by NL2's cart", trips)
+	ValleyLand.data()["market"] = kept
+	plant = "strip"
+	var craft := _craft(0, home, true)
+	_ok("NLP", float(craft["best"]) > most, "a smith's board that takes his work without end is caught by NL5", craft["what"])
+	plant = "bare_shelf"
+	var shops := _shops(0, home)
+	_ok("NLP", float(shops["best"]) > most, "a shop that sells under the town's stalls is caught by NL7", "%.0f: %s" % [shops["best"], shops["what"]])
+	plant = ""
+	var fx: Dictionary = ((TownCatalog.kind("money_changer").get("bank", {}) as Dictionary).get("fx", {}) as Dictionary).duplicate(true)
+	fx["cap"] = 60
+	_ok("NLP", float(_marks(fx)["best"]) > most, "a pouch of sixty marks is caught by NL8", _marks(fx))
+	var was: int = boards[1][home]["mult"][&"luxury"]
+	var low: int = boards[0][home]["mult"][&"luxury"]
+	boards[0][home]["mult"][&"luxury"] = 2500
+	boards[1][home]["mult"][&"luxury"] = 40000
+	var later := _later()
+	_ok("NLP", float(later["best"]) > most, "a price that leaps from floor to ceiling overnight is caught by NL4", later["what"])
+	boards[0][home]["mult"][&"luxury"] = low
+	boards[1][home]["mult"][&"luxury"] = was
 
 
 # ------------------------------------------------------------------ the run
@@ -731,7 +934,18 @@ func _run() -> void:
 		var spot := _spot(0, home)
 		_ok("NL1", float(spot["best"]) <= 0.1 * honest, "SPOT: buying and selling again on one square gains nothing worth a walk", spot)
 		var road := _roads()
-		_ok("NL2", float(road["best"]) <= most, "ROAD: %.0f a day at best, at most %.0f" % [road["best"], most], road)
+		var felt := {"best": 0.0, "what": ""}
+		live = true
+		ValleyTradeFlow.planted_deaf = false
+		for p: Array in [[0, road.get("a", home), road.get("b", home)]] + (road["pairs"] as Array):
+			var v := _road(p[1], p[2], &"", 7) if p[1] != p[2] else 0.0
+			if v > float(felt["best"]):
+				felt = {"best": v, "what": "%s and %s" % [s.settlement_name(p[1]), s.settlement_name(p[2])]}
+		live = false
+		ValleyTradeFlow.planted_deaf = true
+		road.erase("pairs")
+		_ok("NL2", float(felt["best"]) <= most, "ROAD: %.0f a day at best over a week, at most %.0f" % [felt["best"], most],
+			[felt["what"], "on a Chronicle that feels none of it, %d days" % RUN_DAYS, road])
 		var trips := _trips()
 		_ok("NL2", float(trips["best"]) <= most, "CART: %.0f from one cart of one good at best, at most %.0f" % [trips["best"], most], trips)
 		var st := _stalls()
@@ -755,12 +969,22 @@ func _run() -> void:
 			"COIN: marks %.0f a day, a year's savings %.0f a day, borrowed coin earns less than it costs" % [marks["best"], bank["interest"]], [marks["what"], bank])
 		var shop := _homestead(home)
 		_ok("NL10", float(shop["best"]) <= most, "SHOP: the homestead's shop %.0f a day at best, at most %.0f" % [shop["best"], most], shop["what"])
+		if w == worlds[0]:
+			_plants(honest)
 		var deeds := _deeds()
 		var bad: Array = []
 		for k: String in deeds:
 			if deeds[k].has("gain") and float(int(deeds[k]["gain"]) - int(deeds[k]["watch"])) > most:
 				bad.append(k)
 		_ok("NL9", bad.is_empty(), "DEEDS: a price he raised himself leaves at most %.0f after the watch" % most, deeds)
+		var fire: Dictionary = deeds.get("burn_granary", {})
+		var crimes := _crimes(w[0], w[1]) if w == worlds[0] else {"best": 0.0, "what": "", "rows": {}}      # a session for each: one world
+		crimes["rows"]["the granary, fined"] = int(fire.get("gain", 0)) - int(fire.get("watch", 0))
+		crimes["rows"]["the granary, the cell"] = int(fire.get("gain", 0))
+		var worst := maxf(float(crimes["best"]), float(int(fire.get("gain", 0))))
+		_ok("NL11", worst <= 7.0 * most, "CRIME: %.0f in a week at best (%.2f honest weeks), at most %.0f" % [worst, worst / (7.0 * honest), 7.0 * most], crimes)
+		if crimes.has("planted"):
+			_ok("NLP", float(int(crimes["planted"])) > 7.0 * most, "tills that fill again at once are caught by NL11", "%d in a week" % int(crimes["planted"]))
 		print("  world %s: %d ms" % [str(w), Time.get_ticks_msec() - t0])
 		_shut()
 	print("W NO MONEY LOOP: %d passed, %d failed" % [_passed, _failed])

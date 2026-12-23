@@ -394,7 +394,8 @@ static func fair_value(item: ItemModel) -> int:
 	var w: Dictionary = prof.get("w_station", {}) if prof.get("w_station") is Dictionary else {}
 	if w.has("fair_cp"):
 		return int(w["fair_cp"])
-	return maxi(1, int(round(float(prof.get("value_cp", 12)))))
+	# Not made at a station (off somebody's boards, or a find): never more than those boards pay for it.
+	return maxi(1, mini(int(round(float(prof.get("value_cp", 12)))), floori(float(GearCatalog.price_cp(item)) * ItemTrade.SHOP_PAYS)))
 
 
 static func quality01(domain: String, prof: Dictionary) -> float:

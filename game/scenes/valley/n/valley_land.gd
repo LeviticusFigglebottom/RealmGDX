@@ -821,12 +821,14 @@ func _glut_after(op: StringName, g: String, before: int, qty: int, base: int) ->
 	var m := cfg("market")
 	if qty <= 0:
 		return before
-	if op == &"buy":
-		return glut_after_buy(before, qty, step_of(m, "dearth_step_bp", g, 300), step_of(m, "dearth_max_bp", g, 3000))
 	var want := in_want(g, base)      # a hungry town pays its price for the first measures only
 	var step := int(m.get("short_glut_step_bp", 1500)) if want else step_of(m, "glut_step_bp", g, 300)
 	var top := int(m.get("short_glut_max_bp", 8000)) if want else step_of(m, "glut_max_bp", g, 3000)
-	return glut_after_sale(glut_after_sale(before, 1, step, top), qty - 1, step, top)     # the first sale ends a dearth
+	if op == &"sell":
+		return glut_after_sale(glut_after_sale(before, 1, step, top), qty - 1, step, top)     # the first sale ends a dearth
+	# A unit bought out of a glut takes off what a unit sold put on, so selling and buying back is worth nothing.
+	var eased := mini(qty, ceili(float(maxi(before, 0)) / float(maxi(step, 1))))
+	return glut_after_buy(before if eased == 0 else maxi(before - eased * step, 0), qty - eased, step_of(m, "dearth_step_bp", g, 300), step_of(m, "dearth_max_bp", g, 3000))
 
 
 ## ValleySurfaces.unit_mult: what the `k`-th unit of one trade goes at (a buyer pays the price before his unit, a seller gets
