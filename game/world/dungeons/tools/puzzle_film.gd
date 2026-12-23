@@ -262,4 +262,8 @@ func _look(model: String) -> void:
 		st.tread(st.thing_at(pid, "plate%d" % int((pz.start as Array)[0])), _lv.local_slot)
 	await _frames(25)
 	_shot("look_%s_near" % model)
+	for l: Array in (_lv.world.dungeon_view.blocks.values() if _lv.world.dungeon_view != null else []):
+		for b: Dictionary in l:
+			if float(b.gone) > 0.0:
+				print("PUZZLE gone %.2f: %s" % [float(b.gone), str(b.box)])
 	print("PUZZLE look %s: %s, room %s, prompt \"%s\"" % [model, String(plan.get("preset", plan.get("kind", ""))), String(pz.room), sd.use_prompt(SLOT, sd.nearest_use(SLOT, a.global_position))])

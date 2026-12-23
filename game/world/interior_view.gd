@@ -32,6 +32,9 @@ var blocks := {}
 const BLOCKS := 8                # so many at once (interior_cut.gdshader)
 const BLOCK_NEAR_M := 1.1        # nearer to the lens than this it fills the picture, on his line or not
 const TUBE_M := 0.78             # as wide as the shader's tube from the lens to him
+const BLOCK_HOLD_M := 0.3        # what has begun to go stays gone until it is this much further out of the way: at the very
+                                 # limit it wavered with every breath of the lens, and stood there half dissolved
+static var planted_no_hold := false      # tests only
 const BLOCK_SHORT_M := 0.35      # what begins this near to him, or behind him, is what he works at: it stays
 
 var _mat: ShaderMaterial
@@ -196,8 +199,8 @@ func near_things(lens: Vector3, feet: Vector3, on: bool, dt: float) -> void:
 	var grazed: Array[AABB] = []
 	for list: Array in blocks.values():
 		for b: Dictionary in list:
-			var want := 1.0 if on and in_the_way(b.box, lens, feet) else 0.0
 			var was := float(b.gone)
+			var want := 1.0 if on and in_the_way(b.box, lens, feet, was > 0.0 and not planted_no_hold) else 0.0
 			if want == 0.0 and was == 0.0:
 				if on and (b.box as AABB).grow(TUBE_M).intersects_segment(lens, feet + Vector3(0.0, 1.0, 0.0)) != null:
 					grazed.append(b.box)
@@ -231,7 +234,8 @@ func near_things(lens: Vector3, feet: Vector3, on: bool, dt: float) -> void:
 var _blocks_on := 0
 
 
-static func in_the_way(box: AABB, lens: Vector3, feet: Vector3) -> bool:
+static func in_the_way(box: AABB, lens: Vector3, feet: Vector3, held := false) -> bool:
+	var more := BLOCK_HOLD_M if held else 0.0
 	var chest := feet + Vector3(0.0, 1.0, 0.0)
 	var d := chest - lens
 	var far := d.length()
@@ -240,13 +244,13 @@ static func in_the_way(box: AABB, lens: Vector3, feet: Vector3) -> bool:
 	d /= far
 	var near := lens.clamp(box.position, box.end)
 	var from_him := chest.clamp(box.position, box.end)
-	if (from_him - lens).dot(d) > far - BLOCK_SHORT_M and (box.get_center() - lens).dot(d) > far - BLOCK_SHORT_M:
+	if (from_him - lens).dot(d) > far - BLOCK_SHORT_M + more * 0.5 and (box.get_center() - lens).dot(d) > far - BLOCK_SHORT_M + more * 0.5:
 		return false
-	if near.distance_to(lens) < BLOCK_NEAR_M and (box.get_center() - lens).dot(d) > 0.0:
+	if near.distance_to(lens) < BLOCK_NEAR_M + more and (box.get_center() - lens).dot(d) > 0.0:
 		return true
 	var side := d.cross(Vector3.UP).normalized() * 0.5
 	for p: Vector3 in [chest, chest + Vector3(0.0, 0.55, 0.0), chest - Vector3(0.0, 0.5, 0.0), chest + side, chest - side]:
-		if box.intersects_segment(lens, p - d * BLOCK_SHORT_M) != null:
+		if box.grow(more * 0.5).intersects_segment(lens, p - d * BLOCK_SHORT_M) != null:
 			return true
 	return false
 

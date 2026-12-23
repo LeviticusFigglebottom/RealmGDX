@@ -311,6 +311,9 @@ static func _put_piece(built: Dictionary, sp: Space, piece: Dictionary, spot: Di
 			b.box(-3, 0, -3, 3, 5, 3, &"dcobble")
 			b.box(-3, 6, -3, -2, 9, 3, DARK_METAL)
 			b.box(2, 6, -3, 3, 9, 3, DARK_METAL)
+			for i in int(piece.n) + 1:                           # which it is, in strokes on its foot (the key says "the second")
+				var low := 1 if i < 4 else 4
+				b.box(-3 + posmod(i, 4) * 2, low, 3, -3 + posmod(i, 4) * 2, low + (1 if int(piece.n) >= 4 else 3), 3, &"dplaster")
 		"handle":
 			b.box(-6, 0, -3, 6, 9, 3, &"dcobble")
 			b.box(-6, 10, -3, 6, 24, -2, &"dflag")

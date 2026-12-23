@@ -5,6 +5,7 @@ extends SceneTree
 ##   NT2 the thing he works at (before him), one behind the lens and one across the room stay; so does all in his own view
 ##   NT3 it comes back when he has passed, and one gone level takes its things with it
 ##   NT5 one the shader's tube only grazes is handed over as whole (no speckled edge)
+##   NT6 at the very limit, with the lens breathing, a thing is gone or there, never half (planted: without the margin)
 ##   NT4 the pillars and puzzle things of real levels have boxes round solid rock or their own hosts, none as large as a room
 ## Planted (`-- --plant=tube`): the boxes are not handed over. NT1 red.
 ##   godot --headless --path game --script res://world/dungeons/tests/test_near_things.gd
@@ -37,6 +38,20 @@ func _gone(v: InteriorView, b: Dictionary, on := true) -> float:
 	return float(b.gone)
 
 
+## A board just at the near limit, the lens going to and fro by a centimetre: in how many of 120 pictures it is half gone.
+func _wavers(v: InteriorView) -> int:
+	var b := _board(-1.0, LENS.z + 0.15 - InteriorView.BLOCK_NEAR_M)
+	var edge := LENS.clamp((b.box as AABB).position, (b.box as AABB).end)
+	var at := LENS + (LENS - edge).normalized() * (InteriorView.BLOCK_NEAR_M - LENS.distance_to(edge))      # exactly at the limit
+	b.gone = 0.0
+	v.blocks[1] = [b]
+	var n := 0
+	for i in 135:
+		v.near_things(at + Vector3(0.0, 0.0, 0.01 if i % 2 == 0 else -0.01), FEET, true, 1.0 / 60.0)
+		n += int(i >= 15 and float(b.gone) > 0.0 and float(b.gone) < 1.0)
+	return n
+
+
 func _run() -> void:
 	_plant = OS.get_cmdline_user_args().has("--plant=tube")
 	var v := InteriorView.new()
@@ -66,6 +81,12 @@ func _run() -> void:
 	var kept_lo: Variant = mat.get_shader_parameter(&"block_lo")
 	var w := (kept_lo as PackedVector4Array)[0].w if kept_lo is PackedVector4Array else -1.0
 	_ok("NT5", graze == 0.0 and kept == 1 and w == 0.0, "grazed: gone %.0f, boxes %d, share gone %.1f" % [graze, kept, w])
+	# he breathes, and a board stands at the very limit: it goes, or it stays; it does not stand there half dissolved
+	var half_way := [_wavers(v), 0]
+	InteriorView.planted_no_hold = true
+	half_way[1] = _wavers(v)
+	InteriorView.planted_no_hold = false
+	_ok("NT6", half_way[0] == 0 and int(half_way[1]) > 20, "half gone after the first quarter second: %d of 120 pictures; planted, without the margin: %d" % half_way)
 	var b := _board(0.0, 1.5, host)
 	v.blocks[1] = [b]
 	v.near_things(LENS, FEET, true, 0.0)
