@@ -15,6 +15,9 @@ extends RefCounted
 ##                  live at the anvil (ValleyAnvil): the hammer's precision is standard's timing, and the heat the
 ##                  iron was struck at is the heat it was worked at.
 ##   station_sell   {station}                        the station's buyer takes your best piece of its trade
+##   station_order  {station, recipe, quality}       a piece ordered from the forge's own smith: part paid now, booked
+##                                                   with the M13 commissions (EnchantingReservedCrafts), saved with them
+##   station_collect {station, order_id}             fetched there once it is ready, the rest paid
 ##   station_buy    {station}                        the bench's keeper sells a bunch of herbs (bounded)
 ##
 ## What goes in matters: materials come out of the player's own goods (ValleySurfaces: iron, timber, grain,
@@ -39,7 +42,8 @@ const SCHEMA_VERSION := 1
 const NODE_META := &"w_station_craft"
 const MODES: Array[String] = ["simple", "standard", "deep"]
 const STATIONS: Array[String] = ["forge", "kitchen", "bench"]
-const OPS: Array[StringName] = [&"station_mode", &"station_craft", &"station_sell", &"station_buy"]
+const OPS: Array[StringName] = [&"station_mode", &"station_craft", &"station_sell", &"station_buy", &"station_order", &"station_collect"]
+const ORDERS_DATA := "ai/valley_smith_orders.json"
 
 const SALES_PER_DAY := 3
 const GLUT_DECAY_PER_DAY := 2
@@ -174,6 +178,8 @@ static func register_ops() -> void:
 	CommandOps.register(&"station_craft", CommandOps.Route.SIM, ["station"])
 	CommandOps.register(&"station_sell", CommandOps.Route.SIM, ["station"])
 	CommandOps.register(&"station_buy", CommandOps.Route.SIM, ["station"])
+	CommandOps.register(&"station_order", CommandOps.Route.SIM, ["station", "recipe", "quality"])
+	CommandOps.register(&"station_collect", CommandOps.Route.SIM, ["station", "order_id"])
 
 
 # ------------------------------------------------------------------ reads (card, tests)
@@ -432,6 +438,10 @@ func handle(session: Object, cmd: GameCommand) -> Dictionary:
 			res = _cmd_sell(session, cmd.slot, cmd.args)
 		&"station_buy":
 			res = _cmd_buy(session, cmd.slot, cmd.args)
+		&"station_order":
+			res = _cmd_order(session, cmd.slot, cmd.args)
+		&"station_collect":
+			res = _cmd_collect(session, cmd.slot, cmd.args)
 		_:
 			res = {"ok": false, "error": "unknown station op"}
 	last_by_slot[cmd.slot] = res
@@ -518,20 +528,9 @@ func _make(session: Object, slot: int, station: String, recipe_id: String, mater
 	var res: Dictionary
 	match String(spec_s["domain"]):
 		"forge":
-			var inputs: Array = []
-			for pr: Array in (m["inputs"] as Array):
-				inputs.append({"material": String(pr[0]), "share": float(pr[1])})
-			var spec := {
-				"base": String(r["base"]), "inputs": inputs,
-				"process": {"hs": String(spec_s["hs"]), "bellows": true, "quench": String(p.get("quench", "q.oil")),
-					"temper": String(p.get("temper", "t.straw")), "folds": 0, "skill": skill, "tool_q": 0.5,
-					"station": String(spec_s["station"])},
-				"station_present": true, "settlement": origin["settlement"], "biome": origin["biome"],
-			}
+			var spec := _forge_spec(r, m, p, skill, origin)
 			if hands.has("peak_c"):
 				spec["measured"] = {"peak_c": float(hands["peak_c"])}
-			if origin["culture"] != "":
-				spec["culture"] = origin["culture"]
 			res = led.submit_command(slot, "forge_item", spec)
 		"cook":
 			var inputs_c: Array = []
@@ -594,6 +593,24 @@ func _make(session: Object, slot: int, station: String, recipe_id: String, mater
 			else:
 				res = led.submit_command(slot, "brew_potion", a_spec)
 	return res
+
+
+## What the ledger's forge is told to make: the recipe's piece of the material, worked by `skill` with the process.
+static func _forge_spec(r: Dictionary, m: Dictionary, p: Dictionary, skill: float, origin: Dictionary) -> Dictionary:
+	var spec_s: Dictionary = STATION_SPECS["forge"]
+	var inputs: Array = []
+	for pr: Array in (m["inputs"] as Array):
+		inputs.append({"material": String(pr[0]), "share": float(pr[1])})
+	var spec := {
+		"base": String(r["base"]), "inputs": inputs,
+		"process": {"hs": String(spec_s["hs"]), "bellows": true, "quench": String(p.get("quench", "q.oil")),
+			"temper": String(p.get("temper", "t.straw")), "folds": 0, "skill": skill, "tool_q": 0.5,
+			"station": String(spec_s["station"])},
+		"station_present": true, "settlement": origin["settlement"], "biome": origin["biome"],
+	}
+	if origin["culture"] != "":
+		spec["culture"] = origin["culture"]
+	return spec
 
 
 func _finish_made(session: Object, slot: int, station: String, made: Dictionary, cost: int, mode: String,
@@ -860,7 +877,7 @@ func best_piece(session: Object, slot: int, station: String) -> ItemModel:
 		if equipped.has(it.item_id) or not (String(it.template_kind) in kinds):
 			continue
 		var w: Variant = it.craft_profile.get("w_station") if it.craft_profile is Dictionary else null
-		if not (w is Dictionary) or String((w as Dictionary).get("station", "")) != station:
+		if not (w is Dictionary) or String((w as Dictionary).get("station", "")) != station or String((w as Dictionary).get("mode", "")) == "ordered":
 			continue
 		var v := fair_value(it)
 		if v > best_v or (v == best_v and best != null and it.item_id < best.item_id):
@@ -960,6 +977,143 @@ func buyer_full(session: Object, slot: int, station: String) -> bool:
 func supply_left_today(session: Object, slot: int, station: String) -> int:
 	_roll_day(session, slot)
 	return int((SUPPLY[station] as Dictionary)["per_day"]) - int((bought_by_slot.get(slot, {}) as Dictionary).get(station, 0))
+
+
+# ------------------------------------------------------------------ ordering from the smith
+
+static func orders_doc() -> Dictionary:
+	var d: Variant = DataRoot.load_json(ORDERS_DATA)
+	return d if d is Dictionary else {}
+
+
+static func order_quality(id: String) -> Dictionary:
+	for q: Dictionary in orders_doc().get("qualities", []):
+		if String(q["id"]) == id:
+			return q
+	return {}
+
+
+static func _commissions(session: Object, slot: int) -> EnchantingReservedCrafts:
+	var m13: Variant = session.get(&"m13_session") if session != null else null
+	var c: EnchantingReservedCrafts = (m13 as M13Session).crafts if m13 is M13Session else null
+	return c if c != null and c.active_slots().has(slot) else null
+
+
+## The slot's orders at the forge of the town it is in, not yet fetched: [{commission_id, spec, due_cp, ready_tick, ...}].
+func orders_of(session: Object, slot: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var cm := _commissions(session, slot)
+	if cm == null:
+		return out
+	for c: Dictionary in cm.open_commissions(slot, String((orders_doc()["maker"] as Dictionary)["key"])):
+		if int(c.get("settlement_id", 0)) == _settlement(session, slot):
+			out.append(c)
+	return out
+
+
+## Minutes until an order is ready (0: it waits).
+static func order_wait(session: Object, order: Dictionary) -> int:
+	return maxi(0, int(order["ready_tick"]) - _tick(session))
+
+
+## Why the smith takes no order now ("" when he does): away | full.
+func order_refusal(session: Object, slot: int) -> String:
+	if keeper_on_levy(session, "forge"):
+		return "away"
+	return "full" if orders_of(session, slot).size() >= int(orders_doc()["most_waiting"]) else ""
+
+
+## The piece as the smith makes it, not yet anybody's: the ledger's own forge rule with his hand. null when it cannot be.
+func _ordered_piece(session: Object, slot: int, recipe_id: String, quality_id: String, cost_cp: int) -> ItemModel:
+	var doc := orders_doc()
+	var r := recipe_of("forge", recipe_id)
+	var q := order_quality(quality_id)
+	var led := _ledger(session)
+	if r.is_empty() or q.is_empty() or led == null or led.data == null or not led.is_slot_active(slot):
+		return null
+	var origin := _origin(session, slot)
+	var spec := _forge_spec(r, material_of("forge", String(doc["material"])), process_of("forge", String(doc["process"])), float(q["skill"]), origin)
+	var prof := CraftProfile.derive_forge(led.data, spec)
+	if not bool(prof.get("ok", false)):
+		return null
+	var maker: Dictionary = doc["maker"]
+	var me := int(led.slot_state(slot).get("person_id", 0))
+	var it := ItemModel.create_forged(led.data, 0, spec, prof, {"maker_id": int(maker["maker_id"]), "maker_name": String(maker["name"]),
+		"origin_settlement": origin["settlement"], "origin_biome": origin["biome"], "year": led.current_year, "tick": _tick(session),
+		"owner_of_record": me, "holder_id": me})
+	var pr: Dictionary = it.craft_profile
+	pr["w_station"] = {"station": "forge", "mode": "ordered", "recipe": recipe_id, "material": String(doc["material"]), "cost_cp": cost_cp,
+		"fair_cp": value_from("forge", prof, cost_cp), "quality01_x1000": int(round(quality01("forge", prof) * 1000.0))}
+	return it
+
+
+## What the smith asks for a piece now: {price_cp, deposit_cp, due_cp, days, cost_cp}, {} when it cannot be made.
+func order_quote(session: Object, slot: int, recipe_id: String, quality_id: String) -> Dictionary:
+	var doc := orders_doc()
+	var need := needs("forge", recipe_id, String(doc["material"]))
+	var cost := town_cost(session, need)
+	var it := _ordered_piece(session, slot, recipe_id, quality_id, cost)
+	if it == null:
+		return {}
+	var q := order_quality(quality_id)
+	var price := ceili(maxf(maxf(float(fair_value(it)), float(cost) * SUPPLY_MARKUP) * float(q["markup"]), float(GearCatalog.price_cp(it)) * ItemTrade.SHOP_ASKS))
+	var dep := ceili(float(price) * float(doc["deposit_share"]))
+	return {"price_cp": price, "deposit_cp": dep, "due_cp": price - dep, "days": int(q["days"]), "cost_cp": cost}
+
+
+func _cmd_order(session: Object, slot: int, a: Dictionary) -> Dictionary:
+	if String(a.get("station", "")) != "forge":
+		return {"ok": false, "error": "nobody takes orders here"}
+	var cm := _commissions(session, slot)
+	if cm == null:
+		return {"ok": false, "error": "no order book"}
+	var why := order_refusal(session, slot)
+	if why != "":
+		return {"ok": false, "error": why}
+	var recipe_id := String(a.get("recipe", ""))
+	var quality_id := String(a.get("quality", ""))
+	var q := order_quote(session, slot, recipe_id, quality_id)
+	if q.is_empty():
+		return {"ok": false, "error": "unknown piece or quality"}
+	var surf := _surfaces(session)
+	if surf == null or surf.coin_of(slot) < int(q["deposit_cp"]):
+		return {"ok": false, "error": "short of coin", "price_cp": int(q["deposit_cp"])}
+	surf.credit_coin(slot, -int(q["deposit_cp"]))
+	var maker: Dictionary = orders_doc()["maker"]
+	var now := _tick(session)
+	var cid := cm.open_commission(slot, {"master_id": String(maker["key"]), "master_name": String(maker["name"]), "guild": String(maker["guild"]),
+		"settlement": String(session.call(&"settlement_name", _settlement(session, slot))), "settlement_id": _settlement(session, slot), "culture": String(_origin(session, slot)["culture"]),
+		"craft": "smithing", "spec": {"recipe": recipe_id, "quality": quality_id}, "inscription": "",
+		"fee_paid": int(q["deposit_cp"]), "due_cp": int(q["due_cp"]), "cost_cp": int(q["cost_cp"]),
+		"placed_tick": now, "ready_tick": now + int(q["days"]) * TICKS_PER_DAY})
+	_reconcile(session, slot)
+	q.merge({"ok": true, "order_id": cid, "recipe": recipe_id, "quality": quality_id})
+	return q
+
+
+func _cmd_collect(session: Object, slot: int, a: Dictionary) -> Dictionary:
+	var order: Dictionary = {}
+	for o: Dictionary in orders_of(session, slot):
+		if int(o["commission_id"]) == int(a.get("order_id", 0)):
+			order = o
+	if String(a.get("station", "")) != "forge" or order.is_empty():
+		return {"ok": false, "error": "no such order"}
+	if order_wait(session, order) > 0:
+		return {"ok": false, "error": "not ready", "minutes": order_wait(session, order)}
+	var due := int(order.get("due_cp", 0))
+	var surf := _surfaces(session)
+	if surf == null or surf.coin_of(slot) < due:
+		return {"ok": false, "error": "short of coin", "price_cp": due}
+	var sp: Dictionary = order["spec"]
+	var it := _ordered_piece(session, slot, String(sp["recipe"]), String(sp["quality"]), int(order["cost_cp"]))
+	if it == null:
+		return {"ok": false, "error": "the piece cannot be made"}
+	surf.credit_coin(slot, -due)
+	var iid := int(_ledger(session).add_item(slot, it).get("item_id", 0))
+	_commissions(session, slot).close_commission(slot, int(order["commission_id"]), iid)
+	_reconcile(session, slot)
+	return {"ok": true, "station": "forge", "ordered": true, "order_id": int(order["commission_id"]), "item_id": iid, "paid_cp": due,
+		"display_name": it.display_name, "recipe": String(sp["recipe"]), "band": _band_word(quality01("forge", it.craft_profile))}
 
 
 # ------------------------------------------------------------------ helpers
