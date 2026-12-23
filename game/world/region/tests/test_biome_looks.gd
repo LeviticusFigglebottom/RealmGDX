@@ -104,6 +104,7 @@ func _run() -> void:
 	var lk3 := RegionBiomeLook.new()
 	lk3.start(d2, true)
 	_ok(lk3.map_bytes() != lk.map_bytes(), "another seed, another map")
+	_white_home()
 	# ---- transition across a border
 	_transition(lk)
 	_transition(lk3)
@@ -138,6 +139,27 @@ func _run() -> void:
 
 ## A line across a border between two biomes that both have looks: the blend (no grain) changes over >= 20 m and has
 ## no jump over 25 % of the whole change in one metre; the grain makes it patchy.
+## A home in deep winter is white: neither meadow, plough nor wood floor shows through, on low land or high.
+func _white_home() -> void:
+	var lk := RegionBiomeLook.of_home("taiga", -14.0, 5)
+	var thin := _thinnest(lk)
+	_ok(thin >= 0.99, "a frozen home lies white in field and wood (thinnest snow %.2f)" % thin)
+	var how := lk.pal.get_pixel(RegionBiomeLook.C_SNOW_HOW, 0)
+	lk.pal.set_pixel(RegionBiomeLook.C_SNOW_HOW, 0, Color(1.05, 0.7, how.b, how.a))
+	thin = _thinnest(lk)
+	_ok(thin < 0.9, "planted: snow that thins above the snowline is caught (%.2f)" % thin)
+
+
+func _thinnest(lk: RegionBiomeLook) -> float:
+	var out := 1.0
+	for m: int in [VoxelTerrainField.Mat.MEADOW, VoxelTerrainField.Mat.FOREST, VoxelTerrainField.Mat.SOIL]:
+		for i in 60:
+			for j in 60:
+				for y: float in [2.0, 30.0]:
+					out = minf(out, lk.snow_at(-240.0 + 8.3 * i, y, -240.0 + 8.3 * j, m * 4 + 1))
+	return out
+
+
 func _transition(lk: RegionBiomeLook) -> void:
 	var d := lk.design
 	var ms := F.Mat.MEADOW * 4 + 1
