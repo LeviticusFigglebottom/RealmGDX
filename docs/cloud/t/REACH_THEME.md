@@ -38,9 +38,24 @@ keepers' words change, and people bring it up in talk and call it across the cam
 
 A theme without `structures/town.json` (the default one, always) gets the town exactly as before.
 
-**The sweep and the honest debt.** `test_camp_e2e` reads every text as it is drawn through two days, the pages and a
-Continue, and fails on any of 260 words and names taken from the default theme's own data; a planted line is caught.
-Texts that still needed the overlay of names and nouns: @DEBT@
+**The sweep and the honest debt.** `test_camp_e2e` reads every text as it is drawn through two days, the pages, the
+Title and a Continue (193 different texts), and fails on any of 367 words and names taken from the default theme's own
+data (people, places, building types, coin, months, peoples, gods, feasts); a planted line is caught. It also reads all
+lines the camp's people may greet, part or mutter with, drawn that day or not.
+
+25 different texts passed through the overlay in that run (`ThemeWording.overlaid`). It counts what a control asked for,
+also on pages that were not open: the calendar drawer is not drawn here. No whole sentence is replaced; what was put
+right in them is a name or a noun:
+- 14 for a **month** (clock, save rows, feast days): `calendar_season_hud.gd`, the pause menu and the save list print
+  the default theme's month table. Owed: read `chronicle/calendar.json` of the active theme there, and the overlay goes.
+- 7 for a **place** ("Belorgard", "West River Bend & Watermill"): the home town's name is in the Chronicle's record.
+- 2 for the **hero's name**, which New Journey picked from the default pools.
+- 1 for "Purse" on the pack line of the HUD.
+- 1 for the town's name in a developer's line that players do not see.
+
+**New Journey** offers a setting only when it has a world of its own: `ThemeRegistry.has_world` asks for
+`structures/town.json` (the default theme always counts). The others stay registered, so a save made in one still loads.
+With one setting left the row is not shown.
 
 **A mod changes it.** `tools/mod_lint/examples/shore_traders`: see `docs/MODDING.md` section 10 and `REACH_MODS.md`.
 

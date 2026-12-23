@@ -298,6 +298,7 @@ document. The worked example is `tools/mod_lint/examples/shore_traders`: no code
 | a good told anew, a trade at the ring | `themes/<theme>/theme.json` `goods.items[]`, `themes/<theme>/economy/exchange.json` `offers[]` | by `id`; `when` shuts an offer until something is done |
 | work with a choice | `themes/<theme>/quests/work.json` | `works[]`: `giver` (a site), `need`, and `ends[]`, each with what it takes, gives and marks (`flags`) |
 | what people say of it later | the same file | `mentions[]` (`when`, `text`, `bark`), `talk[]` (questions a person can be asked) |
+| the camp's feasts and small days | `themes/<theme>/cultures/<culture>.json`, `_observances.json` | `holidays.<id>.name`; with `"layer": "over_default"` a theme names only what it changes |
 
 `when` reads the player's own days: `{"has": [flags], "not": [flags], "days": {flag: n}, "until": {flag: n}}`. Besides
 your own flags there are `taken:<work>`, `done:<work>`, `met:<site>`, `gathered:<good>`, `ate`, `slept`. A site, a

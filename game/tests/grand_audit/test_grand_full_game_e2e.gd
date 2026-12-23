@@ -1540,6 +1540,7 @@ func _run_pillar_3_fourteen_day_soak() -> Dictionary:
 	var rfo := tops.register_pack_module(treg.get_pack("fantasy"))
 	var rp := PrehistoricThemePack.register_into(treg, tops)
 	var rs := SteampunkPack.register(treg, tops)
+	var data_ops := ((DataRoot.load_json("themes/prehistoric/structures/ops.json") as Dictionary)["ops"] as Dictionary).size()
 	var stm_mech := SteampunkMechanics.new(MASTER_SEED)
 	stm_mech.join_player(p0_id, 5000, {}, 0)
 	stm_mech.join_player(p1_id, 5000, {}, 1)
@@ -1562,12 +1563,12 @@ func _run_pillar_3_fourteen_day_soak() -> Dictionary:
 		and bool(p14_vas.get("ok", false)) and int(p14_tax.get("conservation_error", -1)) == 0
 		and bool(rf.get("ok", false)) and bool(rfo.get("ok", false)) and bool(rp.get("ok", false)) and bool(rs.get("ok", false))
 		and treg.list_pack_ids() == ["fantasy", "prehistoric", "steampunk"]
-		and tops.list_ops().size() == 22   # B5: the prehistoric theme's post_ring is declared as data (22 = 21 + 1)
+		and tops.list_ops().size() == 21 + data_ops   # B5: 21 in script, and every op the second theme declares as data
 		and int(fw_state.get("torque_mt", 0)) > 0
 		and bool(mnt0.get("ok", false)) and bool(mnt_up.get("ok", false))
 	)
 	_gate("G23", "Pillar 3", g23_ok,
-		"PostM14Session + Steampunk Pack #3 (3 themes, 22 ops, live steam torque) + M13 Depth (2P isolated)",
+		"PostM14Session + Steampunk Pack #3 (3 themes, their ops, live steam torque) + M13 Depth (2P isolated)",
 		"themes=%d ops=%d torque=%d tax_err=%d" % [
 			treg.list_pack_ids().size(), tops.list_ops().size(), int(fw_state.get("torque_mt", 0)), int(p14_tax.get("conservation_error", -1))
 		])
