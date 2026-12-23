@@ -196,7 +196,7 @@ func _notice(qid: String) -> Dictionary:
 func _of_itself() -> void:
 	var early := WishPleas.quests(v.session).size()
 	var a := _slot_of("far_field", "wendel_marsh")
-	a.merge({"template": 7, "target": _id("ser_aldric"), "progress": 780, "since": _st().tick, "moved": _st().tick}, true)
+	a.merge({"template": 7, "target": _id("ser_aldric"), "progress": 780, "since": _st().tick, "moved": _st().tick, "cause": 0, "sit": 0}, true)
 	var qid := ""
 	var nights := 0
 	while qid == "" and nights < 14:
