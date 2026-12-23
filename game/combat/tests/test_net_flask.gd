@@ -138,7 +138,7 @@ func _watch(s: float) -> Dictionary:
 	var from: Vector3 = f["pos"]
 	var out := {"moved": 0.0, "struck": false, "turned": 0.0, "jerks": 0, "held": 0.0}
 	var was := float(f["yaw"])
-	var prev := 0.0
+	var prev := 99.0
 	var actor := f["actor"] as EncounterActor
 	for i in int(s * 60.0):
 		await physics_frame
@@ -149,7 +149,7 @@ func _watch(s: float) -> Dictionary:
 		was = float(f["yaw"])
 		if actor.fsm.state == ActionFSM.State.STAGGER and actor.fsm.state_t < prev:
 			out.jerks = int(out.jerks) + 1
-		prev = actor.fsm.state_t if actor.fsm.state == ActionFSM.State.STAGGER else 0.0
+		prev = actor.fsm.state_t if actor.fsm.state == ActionFSM.State.STAGGER else 99.0      # (99: between two jerks)
 		if lv.combat_encounters.net_left(FOE) > 0.0:
 			out.held = float(out.held) + 1.0 / 60.0
 	return out
@@ -226,7 +226,7 @@ func _nets(g: PlayerGear) -> void:
 	u.check(flat.size() == 1 and (flat[0] as NetCords).width() > 1.4 and (flat[0] as NetCords).knots[0].y < 0.2, "NF5 it lies spread on the ground")
 	node.free()
 	var near := lv.valley_gear.candidate(lv.player_actor.global_position)
-	u.check(String(near.get("kind", "")) == "gear_heap" and String(near.get("name", "")).contains("net"), "NF5 the key's prompt names it", near.get("name", "none"))
+	u.check(String(near.get("kind", "")) == "gear_heap" and String(near.get("name", "")) == "weighted net", "NF5 the key's prompt names it", near.get("name", "none"))
 	lv.valley_gear.take_heap(String(t_heap["id"]))
 	await _settle(4)
 	u.check(g.in_hand() != null and g.in_hand().base_id == "wpn.thrown.net", "NF5 and it is his again")
@@ -288,7 +288,11 @@ func _flasks(g: PlayerGear) -> void:
 	await _settle(3)
 	u.check(works.fires.size() == 1, "NF8 it breaks and burns", works.fires.size())
 	u.check(_count("wpn.thrown.flask") == 2 and _heaps().size() == before and lv.valley_gear._flying.is_empty(), "NF8 it is used up", [_count("wpn.thrown.flask"), _heaps().size() - before])
-	u.check(g.in_hand() != null and g.in_hand().base_id == "wpn.thrown.flask", "NF8 the next comes to hand")
+	for i in 60:                                       # his arm follows the throw through first
+		if g.in_hand() == null:
+			await physics_frame
+	if not u.check(g.in_hand() != null and g.in_hand().base_id == "wpn.thrown.flask", "NF8 the next comes to hand"):
+		return
 	var glass := hits.filter(func(h: Dictionary) -> bool: return h.source == "oil_flask")
 	u.check(glass.size() == 1 and glass[0].get("damage_type", "") == "crush" and float(glass[0].damage) < 8.0, "NF8 the glass itself does little", glass.map(func(h: Dictionary) -> Variant: return h.damage))
 	# held in it, he burns
