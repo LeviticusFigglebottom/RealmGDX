@@ -38,6 +38,7 @@ func frames(n: int) -> void:
 ## Title -> New Journey -> the first way to begin (or `experience_id`) -> Begin Journey, by the buttons.
 ## `knobs` {rule: value} are New Journey's rules, set as the rules panel sets them (the menu's schema_config.set_knob),
 ## before Begin Journey: e.g. {"world.generator": "v2"} for a country of generated towns (with REALM_REGION=1).
+## "preset" among them is no rule but the realm's card, pressed before the rules are set.
 func boot(experience_id := "", seed_val := 11, knobs: Dictionary = {}) -> Dictionary:
 	tmp = OS.get_user_data_dir().path_join("town_drive_" + tag)
 	DirAccess.make_dir_recursive_absolute(tmp)
@@ -69,6 +70,14 @@ func boot(experience_id := "", seed_val := 11, knobs: Dictionary = {}) -> Dictio
 	if eb != null:
 		eb.pressed.emit()
 	await frames(2)
+	if knobs.has("preset"):   # the realm's card on the wizard's second page ("Shattered Provinces"...), chosen by its button
+		var pb: Button = (menu.get("_preset_cards_buttons") as Dictionary).get(String(knobs["preset"]), null) as Button
+		info["preset_button"] = pb != null
+		if pb != null:
+			pb.pressed.emit()
+		knobs = knobs.duplicate()
+		knobs.erase("preset")
+		await frames(2)
 	if not knobs.is_empty():
 		var sc: Object = menu.get("schema_config")
 		for k: String in knobs.keys():

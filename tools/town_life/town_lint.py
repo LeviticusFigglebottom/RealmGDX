@@ -31,6 +31,7 @@ and of `towns/matters.json` (what goes on in a town over days, TownMatter), when
     M07 an unknown need, crisis or kind in `needs`
     M08 an unknown {token} in a text
     M09 fewer than three matters any town can have (a quiet town would run dry or repeat itself)
+    M10 a matter about a crisis without `over` (text and about: what is said when the crisis ends first), or `over` on another
 
     python3 -I -B tools/town_life/town_lint.py --check [--min-kinds 30]
     python3 -I -B tools/town_life/town_lint.py --check --root tools/town_life/fixtures/C04_effect   (a planted fault)
@@ -318,6 +319,9 @@ def validate_matters(d: dict, top: dict, kinds: dict) -> list[str]:
         bad += [k for k in nd.get("lacks_any", []) if k not in known]
         if bad:
             out.append(f"M07 {mid}: needs {bad}")
+        over = m.get("over")
+        if bool(nd.get("crises_any")) != (isinstance(over, dict) and bool(over.get("text")) and bool(over.get("about"))):
+            out.append(f"M10 {mid}: crises {nd.get('crises_any')}, over {over}")
         if not nd:
             plain += 1
         for t in _texts(m):

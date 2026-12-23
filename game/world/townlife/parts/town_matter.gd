@@ -5,7 +5,8 @@ extends RefCounted
 ## (`pick`), in three beats over days: a keeper tells it and the player takes a side; from the next day another keeper
 ## (some in the nearest neighbour town) has a choice that costs something; from the day after a third says how it came
 ## out, and a mark stays on the town for some days (prices, shelves, friendships, a line in what keepers say). Left
-## alone it is settled without the player. Then a rest, and another matter, never the last one again.
+## alone it is settled without the player; when the crisis it is about ends before the second beat, that keeper says so and
+## it ends there (`over`). Then a rest, and another matter, never the last one again.
 ## Also the regular's growth: a keeper visited on some different days says so, and keeps the usual back at a lower price.
 ##
 ## Every word and number is the theme's `towns/matters.json`. The rules are static and pure; the instance reads the
@@ -120,6 +121,12 @@ static func lacking(kinds: Array, have: Dictionary) -> String:
 		if not have.has(String(k)):
 			return String(k)
 	return ""
+
+
+## Whether the crisis that `m` is about has ended: it needs one of some, and the town has none of them now.
+static func over(m: Dictionary, crises: Array) -> bool:
+	var want: Array = (m.get("needs", {}) as Dictionary).get("crises_any", []) as Array
+	return not want.is_empty() and not _meets(want, crises)
 
 
 ## The matter's three people as business ids {teller, stepper, ender}, each the first of the beat's `at` kinds not taken
@@ -578,6 +585,14 @@ func _step(t: TownLife, lv: Node, biz: Dictionary, st: Dictionary, beat: Diction
 	var v := vars(t, lv, sid, rec)
 	var mw := String(TownCatalog.top().get("money_word", ""))
 	var money := t.money_of(lv.get(&"session"), t._slot(lv))
+	if over(m, t.crises_at(lv, sid)):      # the siege is lifted, the row is built again: there is nothing left to choose
+		var od: Dictionary = m.get("over", {}) as Dictionary
+		var gone := TownModel.fill(String(od.get("text", "")), v)
+		var left := TownModel.fill(String(od.get("about", "")), v)
+		close(rec, {"about": left}, t.today(lv))
+		_page(t, lv, biz, String(m["name"]), gone, [])
+		_journal(t, lv, TownModel.fill(word("journal_done"), v), left)
+		return {"ok": true, "text": gone, "matter": String(m["id"]), "beat": "over"}
 	var rows: Array = []
 	for c_v: Variant in (sd["choices"] as Array):
 		var c: Dictionary = c_v
@@ -631,6 +646,8 @@ func _end(t: TownLife, lv: Node, biz: Dictionary, st: Dictionary, beat: Dictiona
 	_leave_mark(t, lv, sid, mark)
 	close(rec, mark, t.today(lv))
 	var text := TownModel.fill(String(o["text"]), v)
+	if over(m, t.crises_at(lv, sid)):
+		text = word("end_over") + "\n\n" + text
 	for a: Dictionary in applied:
 		if String(a["key"]) == "rumour" and String(a["value"]) != "":
 			text += " " + String(a["value"])

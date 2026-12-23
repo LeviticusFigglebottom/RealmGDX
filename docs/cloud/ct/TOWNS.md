@@ -98,7 +98,7 @@ player slot (`data/themes/fantasy/towns/matters.json`, `game/world/townlife/part
 
 Bounds and quiet: at most one row for a matter and one for the usual on a card; no toast, no ticking (a town's record is
 brought up to today when the player is there); at most 24 towns and 80 keepers remembered per slot. A town with fewer
-than three keepers of the kinds a matter asks for has none. Lint rules M01-M09 (`tools/town_life/town_lint.py`).
+than three keepers of the kinds a matter asks for has none. Lint rules M01-M10 (`tools/town_life/town_lint.py`).
 A part may now also have `extra_body`, `price_bp` and `about_more` (see `town_parts.gd`).
 
 Proof: `test_town_matter` (pure, core profile) and `test_town_three_days` (full profile: three days lived in a country
