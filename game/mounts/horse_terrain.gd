@@ -24,6 +24,17 @@ func water_y(p: Vector3) -> float:
 	return -INF
 
 
+## How the water runs at `p` (m/s, flat); ZERO where it stands.
+func current(p: Vector3) -> Vector3:
+	return world.call(&"river_current", p) as Vector3 if world != null and world.has_method(&"river_current") else Vector3.ZERO
+
+
+## Why a ridden horse will not swim the water at `p`: &"deep" (nothing said for it: she keeps to where she can stand), &"wide"
+## or &"flood"; &"" she will.
+func swims(p: Vector3) -> StringName:
+	return world.call(&"horse_swims", p) as StringName if world != null and world.has_method(&"horse_swims") else &"deep"
+
+
 ## True on a road bed (VoxelTerrainField.road_edge_at <= 0: inside the road's edge).
 func on_road(x: float, z: float) -> bool:
 	if world == null:

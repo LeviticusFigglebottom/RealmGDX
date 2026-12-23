@@ -32,6 +32,11 @@ uniform float sky_gain = 0.42;       // how much of the sky the surface gives ba
 uniform float clarity = 0.7;         // 0 a bog .. 1 a mountain tarn
 uniform float pool_y = -1.6;         // the water level at the foot of the falls
 uniform float fall_top_y = 10.95;    // the upper river
+// The open country's river as the weather has it (RegionPager.set_river; COLOR.b: how much of it this water takes).
+uniform float rise = 0.0;            // metres over the level it is drawn at
+uniform float quicker = 1.0;         // the current against the one drawn
+uniform float silt = 0.0;            // how brown it runs, 0..1
+uniform vec3 silt_color : source_color = vec3(0.36, 0.26, 0.15);
 
 #include "res://shaders/include/region_look.gdshaderinc"
 #include "res://shaders/include/river_body.gdshaderinc"
@@ -39,6 +44,8 @@ uniform float fall_top_y = 10.95;    // the upper river
 varying vec3 wpos;
 varying vec3 wnrm;
 varying vec2 flow;
+varying float up_m;
+varying float brown;
 
 float h21(vec2 p) {
 	// Whole-number hash. The sine one gave a lattice corner another value from each of its cells (the driver folds `i + 1` into
@@ -122,9 +129,14 @@ void vertex() {
 	if (COLOR.a < 0.5) {
 		VERTEX.y += 0.02;                // the shore's skin lies on the ground, not in it: where the two were level it broke into rings of dots
 	}
+	up_m = rise * COLOR.b;
+	brown = silt * COLOR.b;
+	if (COLOR.a >= 0.5) {
+		VERTEX.y += up_m;
+	}
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnrm = NORMAL;
-	flow = UV2;
+	flow = UV2 * mix(1.0, quicker, COLOR.b);
 }
 
 void fragment() {
@@ -137,6 +149,12 @@ void fragment() {
 		clear = more.x;
 		icy = more.y;
 	}
+	float weeds = clear;
+	if (brown > 0.0) {                                // the earth it carries: nobody sees its bed
+		sc_ = mix(sc_, silt_color, brown * 0.85);
+		dc_ = mix(dc_, silt_color * 0.55, brown * 0.85);
+		clear = mix(clear, 0.08, brown);
+	}
 	float churn = COLOR.g;
 	vec3 col = dc_;
 	float alpha = 1.0;
@@ -148,7 +166,7 @@ void fragment() {
 	float lapping = 0.035 * sin(TIME * 0.8 + vnoise(wpos.xz * 0.35) * 12.0) + 0.02 * sin(TIME * 1.7 + wpos.x * 0.6 + wpos.z * 0.45);
 	if (COLOR.a < 0.5) {
 		// ---- the shore. UV.x metres over the water, UV.y how much of it covers the ground.
-		float over = UV.x;
+		float over = UV.x - up_m;
 		float n1 = vnoise(wpos.xz * 0.9);
 		float n2 = vnoise(wpos.xz * 3.7 + 13.0);
 		vec3 sand = shore_sand;
@@ -241,8 +259,8 @@ void fragment() {
 	} else if (abs(wnrm.y) < 0.5) {
 		// ---- a falling face. UV.x is the height it lands at, UV.y the lip it pours from: streams that slide down at their own
 		// pace, lighter and darker, white threads among them, a glassy curl at the lip and foam where it lands.
-		float foot_y = UV.x;
-		float lip_y = UV.y;
+		float foot_y = UV.x + up_m;
+		float lip_y = UV.y + up_m;
 		float tall = max(lip_y - foot_y, 0.25);
 		float from_foot = wpos.y - foot_y;
 		float from_lip = lip_y - wpos.y;
@@ -260,8 +278,8 @@ void fragment() {
 		ALBEDO = col * gain;
 	} else {
 		// ---- the water. COLOR.r its depth, less than nothing where the shore stands over it.
-		float metres = COLOR.r * 2.7 - 0.3;
-		float bank = UV.x;
+		float metres = COLOR.r * 3.0 - 0.6 + up_m;
+		float bank = UV.x + up_m * 2.5;                      // it has gone up the bank by about so much
 		float sp = length(flow);
 		float run = smoothstep(0.08, 0.9, sp);
 		vec2 dir = sp > 0.03 ? flow / sp : vec2(0.8, 0.6);
@@ -338,11 +356,11 @@ void fragment() {
 			foam *= 1.0 - plate;
 			up_v = normalize(mix(up_v, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, plate));
 		}
-		if (clear < 0.45) {
+		if (weeds < 0.45) {
 			// Duckweed on still bog water, in rafts that gather to the banks.
 			float th = 0.56 + 0.10 * smoothstep(0.5, 3.0, bank) + 0.35 * run;
 			float weed = smoothstep(th, th + 0.03, vnoise(q * 0.55 + vec2(TIME * 0.006, 0.0)) * 0.7 + vnoise(q * 2.1) * 0.3)
-				* smoothstep(0.45, 0.3, clear);
+				* smoothstep(0.45, 0.3, weeds) * (1.0 - brown);
 			col = mix(col, vec3(0.13, 0.20, 0.045) * (0.7 + 0.6 * vnoise(q * 9.0)), weed);
 			alpha = mix(alpha, 0.98, weed);
 			glow *= 1.0 - weed * 0.9;

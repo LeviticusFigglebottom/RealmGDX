@@ -1,5 +1,5 @@
 {
-  "doc": "What people say and see of the weather (cloud WE; game/scenes/valley/we/we_weather_life.gd). air: what each thing that shortens sight is called. words: the lines the player reads when it mattered ({0} = the air, {1} = names). cover: added to the hint of a deed when few would see it. signs: said in passing before a change comes, by the state that is coming; `old` only by the old, whose knees know ({when} = rough time). Name and line together must fit 48 characters. calls, goods, passed: called out when it turns. ask: the question in a talk; answers by the state that is coming, holds by the state that stays ({when}, {hours}). knee: an old one's opening. Every sign and answer is read off the weather that truly comes.",
+  "doc": "What people say and see of the weather (cloud WE; game/scenes/valley/we/we_weather_life.gd). air: what each thing that shortens sight is called. words: the lines the player reads when it mattered ({0} = the air, {1} = names). cover: added to the hint of a deed when few would see it. signs: said in passing before a change comes, by the state that is coming; `old` only by the old, whose knees know ({when} = rough time). Name and line together must fit 48 characters. calls, goods, passed: called out when it turns. ask: the question in a talk; answers by the state that is coming, holds by the state that stays ({when}, {hours}). river: added to an answer while the rivers run high or in flood. knee: an old one's opening. Every sign and answer is read off the weather that truly comes.",
   "air": {"fog": "fog", "rain": "rain", "storm": "storm", "snow": "falling snow", "blizzard": "blizzard", "sandstorm": "blowing sand", "dark": "dark"},
   "words": {
     "hid_person": "The {0} hides you. Somebody near would have seen you on a clear day.",
@@ -78,6 +78,7 @@
     "sandstorm": ["Half a day more of it at the least. Cover your mouth."],
     "heatwave": ["Hot, and it'll stay hot. Half a day at the least."]
   },
+  "river": {"high": " The river's up, mind. It pulls.", "flood": " And the river's in flood. Go by the bridge or stay on this side."},
   "when": {"soon": "soon", "night": "tonight", "morning": "by morning", "noon": "by noon", "afternoon": "by afternoon", "evening": "by evening"},
   "hours": {"one": "within the hour", "some": "in {0} hours or so", "names": ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]}
 }

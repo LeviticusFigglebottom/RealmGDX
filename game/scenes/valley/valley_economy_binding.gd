@@ -357,6 +357,7 @@ func after_world_ready() -> void:
 	ValleyLife.of(host).loaded(host)       # cloud WE: what the life providers held of the journey before
 	ValleyWeIce.of(host).on_loaded()
 	ValleyWeRoads.of(host).on_loaded()
+	ValleyWeWater.of(host).on_loaded()
 	ValleyMounts.of(host).build(host.get("world") as ValleyWorld)  # prod-mount: the stable, the horse, riding
 	LoadTrace.add("economy.mounts", lt)
 	ValleyLand.of(host).build(host.get("world") as ValleyWorld)  # lane N land: the strip, the race, the quarry, the wood, the pen, the buyer

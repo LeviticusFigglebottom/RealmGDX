@@ -697,6 +697,7 @@ func _ready() -> void:
 			wilderness_sites.import_state_dict(init_wild_st)
 	_rt_mark(&"restore_states")  # P1 perf: _ready phases
 	ValleyWeIce.of(self)  # cloud WE: the frozen millpond, there before a load sets anybody down on it
+	ValleyWeWater.of(self)  # cloud WE: the country's river at the height the weather has it, before anybody stands in it
 	ValleyEconomyBinding.of(self).after_world_ready()  # WS7: combat hooks, restored position/loadout/roadside state
 	ValleyRoadTravel.of(self)  # W travel: fast travel, the road, news on arrival, counting house, ferry
 	ValleyWeRoads.of(self)  # cloud WE: mud and snow under foot, hoof and wheel; the Chronicle hears what lies on the roads
@@ -935,6 +936,7 @@ func prepare_for_teardown() -> void:
 
 	if session != null and session.swim != null:
 		session.swim.water_query = Callable()
+		session.swim.current_query = Callable()
 
 
 func _disable_world_static_atmosphere() -> void:
