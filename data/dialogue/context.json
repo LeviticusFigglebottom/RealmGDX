@@ -239,7 +239,7 @@
       "owes_speaker": "bool (debt bond direction)",
       "home": "building role of residence",
       "death_ago": "days_ago phrase if dead",
-      "grievance": "the item/post/person of the speaker's top negative memory about subject",
+      "grievance": "the item/post/person of the speaker's top negative memory about subject, with its own article (\"the money\")",
       "pole": "subject's most extreme trait pole with |t|>=50 (people.trait_gossip)"
     },
     "route": {

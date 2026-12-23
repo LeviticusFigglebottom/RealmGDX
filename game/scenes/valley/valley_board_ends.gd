@@ -177,7 +177,7 @@ func start_fight(lv: Node, ctx: Dictionary, stop: Dictionary) -> void:
 		return
 	fr["aggro"] = true
 	fr["state"] = "chase"
-	_fight = ctx.merged({"fid": fid, "at": at})
+	_fight = ctx.merged({"fid": fid, "at": at, "fall": lv.get(&"last_defeat")})
 
 
 func _watch_fight(lv: Node) -> void:
@@ -191,7 +191,7 @@ func _watch_fight(lv: Node) -> void:
 	var won := not st.is_empty() and not bool(st.get("alive", true))
 	var player: Node3D = lv.get(&"player_actor") as Node3D
 	var gone := st.is_empty() or (player != null and player.global_position.distance_to(_fight["at"]) > FIGHT_GIVE_UP_M)
-	if not won and not gone and not (lv.has_method(&"player_is_down") and bool(lv.call(&"player_is_down"))):
+	if not won and not gone and is_same(lv.get(&"last_defeat"), _fight.get("fall")):      # a fall is a new record, wherever he wakes
 		return
 	var f := _fight
 	_fight = {}

@@ -42,7 +42,7 @@ const ROLE_CARE := {
 }
 ## A fire is what a town talks of that evening and the next day, before its other cares.
 const FRESH_FIRE_DAYS := 2
-const FRESH_FIRE_W := 16.0
+const FRESH_FIRE_W := 40.0          # against three other cares at once (hunger here, a famine and unrest coming) 16 left it to a coin
 ## Matters a death in the family makes personal.
 const GRIEF := ["siege", "fire", "ruins", "war", "famine"]
 const LOSS_DAYS := 60

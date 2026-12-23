@@ -49,6 +49,7 @@ func ensure_density() -> Object:
 	if density != null or session == null or session.get(&"chronicle") == null:
 		return density
 	density = _DensityDirector.new(null, maxi(1, int(session.get(&"world_seed"))))
+	density.real_wishes_only = true         # spec G047: a thwarted wish here is a named townsman's (ValleyMatters), never drawn
 	_JourneyKnobs.apply_director(density, _JourneyKnobs.overrides_of(session))   # the journey's quest knobs (c-config)
 	density.sync_valley_from_chronicle(session.chronicle, 5, int(session.active_settlement_id))
 	if session.get(&"notice_feed") != null:
@@ -270,6 +271,15 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 			return int(a.days_remaining) < int(b.days_remaining)
 		return String(a.quest_id) < String(b.quest_id))
 	return out
+
+
+## Does a notice that hangs here now tell of a shortage or a famine?
+func shows_hunger() -> bool:
+	var sid := int(session.active_settlement_id) if session != null else 0
+	var open: Array = session.quest_director.get_quests_by_state("active") if session != null and session.get(&"quest_director") != null else []
+	if density != null:
+		open = open + density.beat_engine.get_quests_by_state("active")
+	return open.any(func(q: Dictionary) -> bool: return String(q.get("situation_kind", "")) in ["shortage", "famine"] and doable(q, sid))
 
 
 func _notice(q: Dictionary, source: String, accepted: bool, sid: int) -> Dictionary:

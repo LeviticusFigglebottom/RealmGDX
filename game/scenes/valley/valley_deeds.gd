@@ -304,11 +304,30 @@ func update_town_pressure() -> Dictionary:
 	if granary_fire(sid):      # the Chronicle's own fires are flagged in its row; one set to the granary took its grain and was no word to anybody
 		row = row.duplicate()
 		row["fire"] = true
+	if bread_short(int(row.get("id", sid))):
+		row = row.duplicate()
+		row["bread_short"] = true
 	var tp := TownPressure.from_settlement(row, at_war)
 	store.town_pressure = int(tp.value)
 	store.town_reasons = ValleySiegeLook.reasons_for(session, (tp.reasons as Array).duplicate())   # + siege_shut: keepers in
 	_update_town_story(int(row.get("id", sid)), row, at_war, tp)
 	return tp
+
+
+## Is bread short here, or does the notice board say that people go hungry: a shortage or a famine open in the town, grain
+## scarce or dear at its market, or a shortage among the board's notices (a neighbour's too)? Nobody praises the harvest then.
+func bread_short(sid: int) -> bool:
+	var ch := session.chronicle as Object
+	if ch.has_method(&"get_active_situations"):
+		for q: Dictionary in ch.call(&"get_active_situations", sid):
+			if String(q.get("kind_token", str(q.get("kind", "")))) in ["shortage", "famine"]:
+				return true
+	if ch.has_method(&"get_settlement_prices"):
+		for g: Dictionary in (ch.call(&"get_settlement_prices", sid) as Dictionary).get("goods", []):
+			if String(g.get("theme_id", "")) == "grain" and String(g.get("band", "")) in ["scarce", "dear"]:
+				return true
+	var board := session.get(&"quest_board") as ValleyQuestBoard
+	return board != null and board.shows_hunger()
 
 
 ## The town's story (TownStory: each matter's stage) and the Chronicle names its talk uses (TownTalk): the

@@ -157,6 +157,12 @@ static func world(store: Object, overrides: Dictionary = {}) -> Dictionary:
 static func build(store: Object, speaker_id: int, player_id: int, memory: Object = null, overrides: Dictionary = {}) -> Dictionary:
 	var ctx := world(store, overrides)
 	ctx.speaker = speaker(store, speaker_id)
+	# What this one wants, by name (overrides.ambitions: resident key -> {target, line}; cloud MQ: the guild seat has three
+	# claimants, and each says so in words of their own).
+	var want: Dictionary = (overrides.get("ambitions", {}) as Dictionary).get(String((store.extra.get(speaker_id, {}) as Dictionary).get("key", "")), {})
+	if not want.is_empty() and not (ctx.speaker as Dictionary).is_empty():
+		ctx.speaker["ambition.target"] = String(want.get("target", ctx.speaker["ambition.target"]))
+		ctx.speaker["ambition_line"] = String(want.get("line", ""))
 	ctx.listener = listener(store, player_id, speaker_id)
 	ctx.rel = rel(store, speaker_id, player_id, memory)
 	ctx.conversation = {"turn": 0, "topic": "", "last_attitude": "none", "strikes": 0}
@@ -286,6 +292,10 @@ static func _actor(ev: Dictionary, role: int) -> int:
 	return 0
 
 
+## What somebody holds against a rival, each with its own article: a line says "they took {subject.grievance}", never "my {...}".
+const GRIEVANCES: Array[String] = ["the money"]
+
+
 ## The `subject` scope for the people topic.
 static func subject(store: Object, speaker_id: int, subj: int) -> Dictionary:
 	var p: Dictionary = store.persons.get(subj, {})
@@ -309,4 +319,4 @@ static func subject(store: Object, speaker_id: int, subj: int) -> Dictionary:
 	var owes := (int(r.get("bonds", 0)) & E.B_DEBT) != 0 and int(store.opinion(speaker_id, subj)) < 0
 	return {"id": subj, "name": store.display_name(subj), "first": store.first_name(subj), "pron": pron, "bond": bond,
 		"relation": "cousin" if bond == "kin" else bond, "opinion": int(r.get("opinion", 0)) / 10, "owes_speaker": owes,
-		"home": "house", "death_ago": "", "grievance": "the money", "pole": pole}
+		"home": "house", "death_ago": "", "grievance": GRIEVANCES[0], "pole": pole}

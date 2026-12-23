@@ -233,7 +233,7 @@
     "people.rival": [
       {"t": "{subject.first}? A snake in a good coat.", "tags": ["sneer"]},
       {"t": "That one? I'd not cross the road to piss on them if they were on fire.", "tags": ["crude", "menacing"]},
-      {"t": "{subject.first} and I go back. Back to the day they stole my {subject.grievance}.", "tags": ["gossip"]},
+      {"t": "{subject.first} and I go back. Back to the day they took {subject.grievance}.", "tags": ["gossip"]},
       {"t": "Don't trust {subject.first}. Don't trust anything they say about me either.", "tags": ["scheming"]},
       "We don't get on, {subject.first} and I."
     ],

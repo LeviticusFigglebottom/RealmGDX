@@ -13,16 +13,25 @@ extends SceneTree
 ##   VM9  a week later both sides speak of it in their own talk or at their stall, with him in it; once
 ##   VM10 the council's matter: a motion lies before the realm's council; the paper: names asked in the town's own talk
 ##   VM11 the evening before the vote he is told of the hearing, both stand at the hall's door, he may speak there
-##   VM16 the guild seat has three rivals
 ##   VM15 (after VM9) he goes to nobody: a week later the one he stood by comes to him
 ##   VM14 (after VM9) the two do not stand about through a wait or a night
 ##   VM13 (before VM10's paper) away from the square's places they quarrel near him; the town's talk names who and what
+##   VM38 (after VM13) asked, a side and a neighbour say where the paper is and what to do with it; asked again, more; the row
+##        stands among the first of the talk's list
+##   VM39 a keeper who is a side is spoken to from the stall's card; one who is none has no such row
+##   VM40 nobody praises the harvest while bread is short or the notice board tells of hunger
 ##   VM16 (before VM8) a messenger of the war is due at the same hour: he comes first, the town's runner after him
 ##   VM12 the names turned the vote: the same council without them votes the other way or by fewer
 ##   godot --headless --path game --script res://tests/matters/test_valley_matters.gd              # VM1-VM8
 ##   godot --headless --path game --script res://tests/matters/test_valley_matters_2.gd            # VM9-VM12
 
 const LJ := preload("res://tests/life/life_journey.gd")
+
+
+class HungryBoard extends ValleyQuestBoard:
+	func shows_hunger() -> bool:
+		return true
+
 
 var _failed := 0
 var _checks := 0
@@ -114,9 +123,10 @@ func _run() -> void:
 	await _until(func() -> bool: return false, 12.0)
 	var quiet := t.cur.is_empty() and String(vm.state()["phase"]) == "" and vm.log.is_empty()
 	TownMatters.planted_silent = false
+	t.first_day = 1 << 30                        # the realm's own great events keep out of this half (test_valley_matters_3 has them)
 	t.rest_until = 0
 	t.day = _day() - 1
-	var began := t.advance({"seed": 11, "day": _day(), "bands": {"grain": "glut"}, "situations": [], "motions": {}, "closed": {}, "seat_empty": false, "can_table": []})
+	var began := t.advance({"seed": 11, "day": _day(), "bands": {"grain": "glut"}, "situations": [], "motions": {}, "closed": {}, "can_table": []})
 	t.cur["lean"] = -2                           # the town alone would sell to Dain
 	_ok("VM1", quiet and began.size() == 1 and String(t.cur["id"]) == "cheap_grain", "silent: nobody is called; then a matter begins", [quiet, began])
 
@@ -253,6 +263,7 @@ func _run_two() -> void:
 	var ids := PackedStringArray()
 
 	# VM9
+	t.first_day = 1 << 30                        # the realm's own great events keep out of this half (test_valley_matters_3 has them)
 	t.day = _day()
 	t.rest_until = _day() + 100
 	t.past = [{"id": "cheap_grain", "day": _day() - 1, "won": "a", "heard": 1, "said": {str(slot): "a"}, "worked": {str(slot): "a"}, "told": {}, "text": "", "sought": [str(slot)]}]
@@ -313,7 +324,7 @@ func _run_two() -> void:
 	t.day = _day() - 1
 	t.cur = {}
 	t.past = []
-	t.advance({"seed": 11, "day": _day(), "bands": {"grain": "glut"}, "situations": [], "motions": {}, "closed": {}, "seat_empty": false, "can_table": []})
+	t.advance({"seed": 11, "day": _day(), "bands": {"grain": "glut"}, "situations": [], "motions": {}, "closed": {}, "can_table": []})
 	await _to(0 if v.ai_director.clock.hour_f() < 10.0 else 1, 11.0)
 	LJ.stand(v, _sq())
 	vm._cool = 0.0
@@ -322,26 +333,6 @@ func _run_two() -> void:
 	await process_frame
 	var kinds: Array = ValleyMatters.snapshot(v.session)["situations"]
 	_ok("VM14", on and String(vm.state()["phase"]) == "" and res.external_hold.is_empty() and kinds.all(func(k: Variant) -> bool: return k is String), "he waits for the evening: they have long gone home", [on, vm.state(), res.external_hold, kinds])
-
-	# VM16: three for one seat: the card has them all, two of them have it out, and he who carries a paper is asked by the third's friends too
-	t.cur = {}
-	t.past = []
-	t.seat_until = -1
-	t.rest_until = 0
-	t.day = _day() - 1
-	t.advance({"seed": 11, "day": _day(), "bands": {}, "situations": [], "motions": {}, "closed": {}, "can_table": []})
-	vm._ctx = {"kind": "matter"}
-	vm._said = ""
-	var spec := vm.card_spec(v)
-	vm._ctx = {}
-	await _to(0 if v.ai_director.clock.hour_f() < 11.0 else 1, 11.0)
-	LJ.stand(v, _sq())
-	vm._cool = 0.0
-	var three := await _until(func() -> bool: return String(vm.state()["phase"]) == "linger", 160.0)
-	pr = LJ.prompt(v)
-	vm._let_go(v)
-	_ok("VM16", String(t.cur["id"]) == "guild_seat" and (spec["choices"] as Array).size() == 7 and String(spec["subtitle"]).contains("Orin") and String(spec["subtitle"]).contains("Marta") and String(spec["subtitle"]).contains("Lyra") and three,
-		"the guild seat: three sides on one card, two of them on the square", [spec["subtitle"], (spec["choices"] as Array).map(func(c: Dictionary) -> String: return c["id"]), vm.state(), pr])
 
 	# VM10
 	var c := ValleyCouncil.of(v.session)
@@ -352,7 +343,7 @@ func _run_two() -> void:
 	t.day = _day() - 1
 	var snap := ValleyMatters.snapshot(v.session)
 	var can: Array = snap["can_table"]
-	for e: Dictionary in t.advance({"seed": 11, "day": _day(), "bands": {}, "situations": [], "motions": {}, "closed": {}, "seat_empty": false, "can_table": ["lower_tariff"]}):
+	for e: Dictionary in t.advance({"seed": 11, "day": _day(), "bands": {}, "situations": [], "motions": {}, "closed": {}, "can_table": ["lower_tariff"]}):
 		if e.has("began"):
 			vm._began(v.session, t, c)
 	var mid_id := String(t.cur.get("motion", ""))
@@ -366,12 +357,15 @@ func _run_two() -> void:
 	vm._let_go(v)
 	var open_line := ""
 	var folk := ""
+	var others: Array = []
 	for a: ValleyResidents.Agent in res.agents:
-		if folk != "" or not (a.key in ["rowan_ash", "odile_vane", "edyth_barrow", "marta_quillfeather"]):
+		if (folk != "" and open_line != "") or not (a.key in ["rowan_ash", "odile_vane", "edyth_barrow", "marta_quillfeather"]):
 			continue
 		talk.talking_key = a.key
 		if talk.talk_to(talk._person_for({"key": a.key, "name": a.speaker, "role": String(a.person.get("role", "")), "age": a.age})).is_empty():
 			continue
+		if OneVoice.spoken(talk.last_response) and not (talk.last_response.get("lines", []) as Array).any(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "matters"):
+			others.append([a.key, talk.last_response["lines"]])      # one mouth, one matter: this one has the road's news or a great line's
 		for l: Dictionary in talk.last_response.get("lines", []):
 			if String(l.get("kind", "")) == "matters":
 				open_line = String(l["text"])
@@ -379,7 +373,53 @@ func _run_two() -> void:
 		var fl: Array = talk.last_response.get("lines", [])
 		folk = String((fl[0] as Dictionary)["text"]) if not fl.is_empty() else ""
 		talk.close()
-	_ok("VM13", near and off > 0.0 and off < 9.0 and open_line.to_lower().contains("the stall toll") and folk.contains("toll") and folk.contains("I hold with"), "they have it out near where he is; anyone he asks says who, over what, and whom they side with", ["%.1f m" % off, open_line, folk])
+	_ok("VM13", near and off > 0.0 and off < 9.0 and open_line.to_lower().contains("the stall toll") and folk.contains("toll") and folk.contains("I hold with"), "they have it out near where he is; anyone he asks says who, over what, and whom they side with", ["%.1f m" % off, open_line, folk, others])
+	# VM38: where the paper is, and a second answer that goes further; the row has a number key
+	var hear := func(key: String, row: String) -> Array:
+		talk.talking_key = key
+		talk.talk_to(v.session.deeds.person_by_key(key))
+		var menu: Array = (talk.last_response.get("menu", []) as Array).map(func(r: Dictionary) -> String: return String(r["id"]))
+		talk.choose(row)
+		var said := PackedStringArray((talk.last_response.get("lines", []) as Array).map(func(l: Dictionary) -> String: return String(l["text"])))
+		var next: Array = (talk.last_response.get("menu", []) as Array).map(func(r: Dictionary) -> String: return String(r["id"]))
+		talk.close()
+		return [menu.find(row), " | ".join(said), next.find("matters:work:b")]
+	vm._asked_of.clear()
+	var about1: Array = hear.call("torwald_reed", "matters:about")
+	var about2: Array = hear.call("torwald_reed", "matters:about")
+	var folk1: Array = hear.call("odile_vane", "matters:folk")
+	var folk2: Array = hear.call("odile_vane", "matters:folk")
+	_ok("VM38", String(about1[1]).contains("The paper is here") and String(about1[1]).contains("ask 3 people") and not String(about2[1]).contains("The realm's council is to vote") and String(about2[1]).contains("would sign for Torwald") and String(about2[1]).contains("hall's door")
+		and String(folk1[1]).contains("carries a paper for names") and folk2[1] != folk1[1] and not String(folk2[1]).contains("The realm's council is to vote") and String(folk2[1]).contains("carries a paper for names")
+		and [about1, about2, folk1, folk2].all(func(r: Array) -> bool: return int(r[0]) >= 0 and int(r[0]) < 5) and int(about1[2]) >= 0 and int(about1[2]) < 5, "asked, they say where the paper is and what to do with it; asked again, more; by a number key", [about1, about2, folk1, folk2])
+
+	# VM39: a keeper who is a side is spoken to from the stall's own card; planted: one who is none has no such row
+	var dp: ValleyDeedsPresenter = v._deeds_presenter()
+	dp.open_stall(v.session.deeds.person_by_key("dain_copper"))
+	await process_frame
+	var other_card := _choices()
+	dp.close_card()
+	dp.open_stall(v.session.deeds.person_by_key("vela_loom"))
+	await process_frame
+	var her_card := _choices()
+	LJ.press_card(v, "talk")
+	await process_frame
+	var opened := talk.is_open() and talk.talking_key == "vela_loom" and (talk.last_response.get("menu", []) as Array).any(func(r: Dictionary) -> bool: return String(r["id"]) == "matters:about")
+	talk.close()
+	_ok("VM39", "talk" in her_card and not ("talk" in other_card) and "buy_grain" in her_card and opened, "a word with the keeper, from the stall's card", [her_card, other_card, opened])
+
+	# VM40: nobody praises the harvest while bread is short or the board tells of hunger (planted: a board that tells of none)
+	var dl: Object = v.session.deeds
+	var real_board: ValleyQuestBoard = v.session.quest_board
+	var hungry := HungryBoard.new(v.session)
+	v.session.quest_board = hungry
+	var short := bool(dl.call(&"bread_short", v.session.active_settlement_id))
+	dl.call(&"update_town_pressure")
+	var praised := "plenty" in (dl.get(&"store").get(&"town_reasons") as Array)
+	v.session.quest_board = real_board
+	var rich := {"prosperity": 0.9, "food_security": 0.9}
+	_ok("VM40", short and not praised and "plenty" in (TownPressure.from_settlement(rich, false)["reasons"] as Array) and not ("plenty" in (TownPressure.from_settlement(rich.merged({"bread_short": true}), false)["reasons"] as Array))
+		and not ("plenty" in (TownPressure.from_settlement({"prosperity": 0.9, "food_security": 0.65}, false)["reasons"] as Array)), "no full barns in the talk beside a hungry town", [short, praised, dl.get(&"store").get(&"town_reasons")])
 	t.cur["heard"] = 1
 	var lean0 := c.ledger().leaning(fid, mid_id)
 	var side := "a" if lean0.x <= lean0.y else "b"          # he takes up the side that would lose
