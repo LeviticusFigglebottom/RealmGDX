@@ -82,7 +82,13 @@ static func listener(store: Object, player_id: int, speaker_id: int = 0) -> Dict
 		"armour": String(look.get("armour", "none")), "bloodied": bool(look.get("bloodied", false)),
 		"wet": bool(look.get("wet", false)), "outlaw": (int(p.flags) & E.P_OUTLAW) != 0,
 		"look_phrase": String(look.get("look_phrase", ex.get("look_phrase", "a dusty cloak and a road-worn face"))),
+		"known": "", "first": store.first_name(player_id), "style": "",
 	}
+	var home := KnownHere.of(store, player_id)
+	if not home.is_empty():                # cloud PR: one who has always lived here is nobody's stranger
+		d["known"] = String(home["station"])
+		d["style"] = String(home["style"])
+		d["epithet"] = store.display_name(player_id)
 	return d
 
 
@@ -95,6 +101,8 @@ static func rel(store: Object, speaker_id: int, player_id: int, memory: Object =
 	var days := 999
 	if memory != null:
 		days = memory.days_since_talk(speaker_id, store.day_of(store.tick))
+	if days >= 999 and not KnownHere.of(store, player_id).is_empty():
+		days = 1                           # they spoke only the other day, before the journey began
 	return {"opinion": int(r.get("opinion", 0)) / 10, "familiarity": int(r.get("familiarity", 0)), "bonds": bonds,
 		# Met = this player has talked with them (per-player memory); seeing someone commit a crime is not meeting.
 		"met_before": days < 999 if memory != null else int(r.get("familiarity", 0)) >= 12, "days_since_last_talk": days}
@@ -272,7 +280,7 @@ static func _who(store: Object, holder: int, id: int, viewer: int) -> String:
 		return "you"
 	if id == holder:
 		return "me"
-	if store.is_player(id) and int(store.rel(holder, id).get("familiarity", 0)) == 0:
+	if store.is_player(id) and int(store.rel(holder, id).get("familiarity", 0)) == 0 and KnownHere.of(store, id).is_empty():
 		var look: Dictionary = player_look(store, id)
 		return "a stranger with %s" % String(look.get("look_phrase", store.extra.get(id, {}).get("look_phrase", "a dusty cloak")))
 	return store.display_name(id) if store.is_player(id) else store.first_name(id)

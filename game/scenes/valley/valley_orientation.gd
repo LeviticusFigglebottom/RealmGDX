@@ -133,7 +133,7 @@ static func marta_opens(valley: Node, resp: Dictionary, store: Object) -> Dictio
 	if knows == LineT.MARTA_NEW or not (String((lines[0] as Dictionary).get("kind", "")) in ["greet", "personal_tie"]):
 		return resp
 	var tie: Dictionary = resp.get("personal_tie", {})
-	var words := LineT.marta_words(knows, String(tie.get("kind", "")), String(tie.get("item", "")))
+	var words := LineT.marta_words(knows, "known" if KnownHere.taken_over(o._session().get(&"journey")) else String(tie.get("kind", "")), String(tie.get("item", "")))
 	if words == "":
 		return resp
 	var out := resp.duplicate(true)
@@ -502,6 +502,9 @@ func _boot() -> void:
 	var cfg: Dictionary = host.get(&"session_config") as Dictionary if host.get(&"session_config") is Dictionary else {}
 	if not l.has_slot(slot) and _should_offer(cfg):
 		l.offer(slot, resolve_flavour(), resolve_drive(), _rest_count(), _bought_count())
+	if l.is_resident(slot):
+		var mine := road_offer()                # the same words on the corner card and in the journal (cloud PR)
+		l.resident_offer[slot] = {"title": String(mine.get("title", "")), "body": String(mine.get("body", ""))}
 	# A horse the line has given is Bramble's (prod-mount saves ownership; this only repairs a save that lacks it).
 	var st := l.state(slot)
 	if "stable" in (st.get("done", []) as Array) or ("stable" in (st.get("set_aside", []) as Array) and horse_is_theirs()):

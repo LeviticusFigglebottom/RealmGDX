@@ -50,6 +50,7 @@ const _HOOKS := {
 	"heirloom": "%s has your grandfather's compass. You saw it on the table.",
 	"liege": "%s expects to hear from you before the holiday.",
 	"counsel": "%s keeps your counsel, and has business waiting for you.",
+	"alms": "%s sees that you eat, on the days there is something to give.",
 }
 
 ## VISION P4(d): a journey that takes over someone who already lives here gets a tie that fits their life (their
@@ -109,6 +110,8 @@ static func resolve_opening_tie(chronicle: Object, settlement_id: int, person_id
 	var taken_over := int(bg.get("adopt_person", 0)) > 0 and String(bg.get("archetype", "")) == "adopt_notable"
 	if taken_over:
 		kind = "liege" if want_name != "" else "counsel"
+		if want_name != "" and String(((ties_v as Array)[0] as Dictionary).get("relation", "")) == "alms":
+			kind = "alms"                    # a beggar has no lord; somebody feeds him
 		if kind == "counsel":
 			tie_spec = {"partner": TAKEOVER_COUNSEL_ROLES}
 	if want_name != "":

@@ -47,6 +47,9 @@ public:
     Array get_settlements() const;
     Array get_provinces() const;
     Array get_notables(int64_t limit) const;
+    Array commoners(int64_t settlement_id) const;
+    Array household_people(int64_t household_id) const;
+    bool promote(int64_t household_id, int64_t member, const String& role);
     Array get_parties() const;
     // Players (SIM_CONTRACT §20; the M1 binding of MULTIPLAYER_READY's API).
     bool player_join(int64_t slot, int64_t settlement_id, int64_t adopt_person);

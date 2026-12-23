@@ -234,6 +234,69 @@ Array Chronicle::get_notables(int64_t limit) const {
     return out;
 }
 
+// Everyone of a town who has no Person row of their own yet: the grown members of its households (16 and older), by
+// household, then member. Reads only; `id` is the id they keep if promote() raises them. sex: 1 = woman (§6.2).
+Array Chronicle::commoners(int64_t settlement_id) const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    const chr::EntityId sid = (chr::EntityId)settlement_id;
+    if (chr::id_type(sid) != chr::T_SETTLEMENT || chr::id_hashed(sid) || !chr::id_serial(sid) || chr::id_index(sid) >= w.settlements.size()) return out;
+    for (chr::EntityId hid : w.settlement(sid).households) {
+        const chr::Household& h = w.household(hid);
+        for (chr::u32 i = 0; i < h.members.size(); ++i) {
+            if (h.members[i].promoted_id || w.age_years(h.members[i].birth_tick) < 16) continue;
+            const chr::Person p = w.member_person(hid, i);
+            if (!p.id) continue;
+            Dictionary d;
+            d["id"] = (int64_t)p.id; d["name"] = S(theme::given_name(p.name_seed)); d["role"] = String(theme::role_name(p.role));
+            d["age"] = (int64_t)w.age_years(p.birth_tick); d["sex"] = (int64_t)p.sex; d["residence"] = settlement_id;
+            d["household"] = (int64_t)hid; d["member"] = (int64_t)i; d["household_size"] = (int64_t)h.members.size();
+            PackedInt32Array t;
+            for (int k = 0; k < chr::NUM_TRAITS; ++k) t.push_back(p.traits[k]);
+            d["traits"] = t;
+            out.push_back(d);
+        }
+    }
+    return out;
+}
+
+// Who lives in a household, by name and age, in member order: [{id, name, age, sex}].
+Array Chronicle::household_people(int64_t household_id) const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    const chr::EntityId hid = (chr::EntityId)household_id;
+    if (chr::id_type(hid) != chr::T_HOUSEHOLD || !chr::id_serial(hid) || chr::id_index(hid) >= w.households.size()) return out;
+    const chr::Household& h = w.household(hid);
+    if (!(h.flags & chr::HF_ALIVE)) return out;
+    for (chr::u32 i = 0; i < h.members.size(); ++i) {
+        const chr::Member& m = h.members[i];
+        const chr::Person p = m.promoted_id && w.person_exists(m.promoted_id) ? w.person(m.promoted_id) : w.member_person(hid, i);
+        if (!p.id) continue;
+        Dictionary d;
+        d["id"] = (int64_t)p.id; d["name"] = S(theme::given_name(p.name_seed));
+        d["age"] = (int64_t)w.age_years(m.birth_tick); d["sex"] = (int64_t)m.sex;
+        out.push_back(d);
+    }
+    return out;
+}
+
+// A household's member becomes a Person of their own (JK_PROMOTE, §11.2), with `role` (a role_name word), at the next
+// tick. Journaled: a save replays it. False, and nothing journaled, when nobody can be promoted there.
+bool Chronicle::promote(int64_t household_id, int64_t member, const String& role) {
+    if (!ok() || member < 0 || !ch_->world().member_person((chr::EntityId)household_id, (chr::u32)member).id) return false;
+    chr::TagId r = chr::ROLE_NONE;
+    for (chr::TagId k = chr::ROLE_OFFICIAL; k <= chr::ROLE_GRAVEDIGGER; ++k)      // nobody is promoted into a crown
+        if (k != chr::ROLE_CHILD && role == String(theme::role_name(k))) r = k;
+    if (r == chr::ROLE_NONE) return false;
+    chr::JournalEntry e;
+    e.arrival = next_arrival(); e.kind = chr::JK_PROMOTE;
+    e.payload[0] = household_id; e.payload[1] = member; e.payload[2] = r;
+    ch_->submit(e);
+    return true;
+}
+
 Array Chronicle::get_parties() const {
     Array out;
     if (!ok()) return out;
@@ -1723,6 +1786,10 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("submit_seat", "actor_id", "slot", "realm_id", "claimant_id", "cause_event", "client_seq"), &Chronicle::submit_seat);
     ClassDB::bind_method(D_METHOD("seat_check", "actor_id", "realm_id", "claimant_id"), &Chronicle::seat_check);
     ClassDB::bind_method(D_METHOD("seat_rejections", "since_index"), &Chronicle::seat_rejections);
+    // A town's common people and their promotion (JK_PROMOTE, §11.2; cloud-pr-anyone).
+    ClassDB::bind_method(D_METHOD("commoners", "settlement_id"), &Chronicle::commoners);
+    ClassDB::bind_method(D_METHOD("household_people", "household_id"), &Chronicle::household_people);
+    ClassDB::bind_method(D_METHOD("promote", "household_id", "member", "role"), &Chronicle::promote);
 }
 
 // ---- ChronicleView read-only facade (SIM_CONTRACT v0.4 §17.2) ----

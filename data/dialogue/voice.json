@@ -650,6 +650,18 @@
         "symbol": "address.infamous"
       },
       {
+        "when": "listener.known == rule",
+        "symbol": "address.known.rule"
+      },
+      {
+        "when": "listener.known == beggar",
+        "symbol": "address.known.beggar"
+      },
+      {
+        "when": "listener.known",
+        "symbol": "address.known"
+      },
+      {
         "when": "opinion >= 50",
         "symbol": "address.friend"
       },

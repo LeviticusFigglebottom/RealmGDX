@@ -51,6 +51,7 @@
       "rule": "Your word carries at the War Council Table: taxes, peace, the levies and the town walls. The Realm Ledger ({open_ledger}) shows your realm. {horse}",
       "serve": "You keep your standing and your household. The notice board pays for work and the market buys what you make or gather. {horse}",
       "trade": "Your trade is your own: the market ({open_market}) buys and sells, and its prices move with the whole realm. {horse}",
+      "beg": "You have a bowl and no lord. The notice board pays whoever does the work, and asks nobody what they were yesterday. {horse}",
       "default": "Your household and your standing are your own. {horse}"
     },
     "toast": "You take up your life as {name}. {duty}",
@@ -61,6 +62,7 @@
   "marta_first_words": {
     "guest": {
       "default": "Slept well? Good. The stair didn't get you, then. I'm Marta, and you're in the ledger now.",
+      "known": "Slept well? All these years down the street, and you had to pay me for a bed to find out about that stair.",
       "debt_owed": "Slept well? I should hope so. I looked at you twice last night, and I know that face: twelve crowns you still owe me, and the bed doesn't come off it.",
       "debt_due": "Slept well? I haven't forgotten the twelve crowns I owe you from the road. Sit, eat, and I'll square the tally.",
       "kin": "Slept well? I lay awake over it, and I'm sure now: you're my own kin, under my own roof. Sit, and tell me where the road took you.",
@@ -70,6 +72,7 @@
     },
     "spoken": {
       "default": "There you are again. What'll it be?",
+      "known": "There you are again. Your usual corner's free.",
       "debt_owed": "There you are again. The twelve crowns are where they were: on my slate.",
       "debt_due": "There you are again. I still have your twelve crowns in mind, don't think I haven't.",
       "kin": "There you are again. Kin of mine shouldn't stand about in the doorway.",
@@ -299,7 +302,7 @@
       "objective_after_dark": "Find the door of the Sunken Flagon by its lamp.",
       "giver": "The road",
       "body": {
-        "resident": "Your day's work is done early. Across the green hangs the lamp of the Sunken Flagon, and Marta will have kept your place by the fire.",
+        "resident": "The rest of the day is your own. Across the green hangs the lamp of the Sunken Flagon, and Marta knows which corner you like.",
         "default": "The road brings you in with the afternoon half gone. Across the green hangs the lamp of the Sunken Flagon. Whatever brought you to this valley, a fire and a bed come first.",
         "blade": "Your sword-arm aches from the road and your shield has taken the shape of your back. Across the green hangs the lamp of the Sunken Flagon. A fire first; the world can wait until morning.",
         "bow": "You have counted three hares and a fox since the bridge without once unslinging the bow. Across the green hangs the lamp of the Sunken Flagon, and the smoke from its chimney smells of mutton.",
@@ -329,6 +332,7 @@
       "objective": "Go into the Flagon and be welcomed by Marta Quillfeather.",
       "giver": "Marta Quillfeather",
       "body": {
+        "resident": "Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. You are in it, on a page she can find without looking. Go in, warm your hands, and hear what the day has left behind.",
         "default": "Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. She will have your name before your coat is off. Go in, warm your hands, and let her look at you.",
         "blade": "Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. She will want your sword hung by the door. Go in, warm your hands, and let her look at you.",
         "bow": "Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. She will want your bow unstrung before you sit. Go in, warm your hands, and let her look at you.",
@@ -345,6 +349,7 @@
         "welcomed": "Marta's welcome"
       },
       "done": {
+        "resident": "Marta has you written down as she always has: here, dry, and not yet asleep.",
         "default": "Marta has decided you will do. For tonight."
       },
       "reward": {}
@@ -358,6 +363,7 @@
       "objective": "Rest the night at the Sunken Flagon.",
       "giver": "Marta Quillfeather",
       "body": {
+        "resident": "It is late, and the Flagon is nearer than home. Marta has a room under the eaves, a straw mattress that smells of lavender and old rain, and a price she calls fair. Sleep. The valley will still be here at first light, and so will its troubles.",
         "default": "The road is in your legs. Marta has a room under the eaves, a straw mattress that smells of lavender and old rain, and a price she calls fair. Sleep. The valley will still be here at first light, and so will its troubles.",
         "staff": "The road is in your legs and the staff hums faintly in the corner, as if it is listening to the hill. Marta's room under the eaves smells of lavender and old rain. Sleep. The valley will still be here at first light.",
         "blade": "The road is in your legs and the shield-strap has worn a groove in your shoulder. Marta has a room under the eaves, a straw mattress that smells of lavender and old rain, and a peg by the bed for your sword. Sleep. The valley will still be here at first light.",
@@ -436,6 +442,7 @@
       "objective": "Learn the yard's lessons from Ser Aldric of Belorgard.",
       "giver": "Ser Aldric of Belorgard",
       "body": {
+        "resident": "Ser Aldric of Belorgard has drilled the village watch for twenty winters, and he has seen you look over his fence for most of them. \"In, then,\" he says, and takes up a waster. \"Nobody ever learned it from that side.\"",
         "default": "Ser Aldric of Belorgard has drilled the village watch for twenty winters, and he does not believe in talking a man through a fight he could simply have. \"Show me what the road taught you,\" he says, and takes up a waster.",
         "blade": "Ser Aldric of Belorgard looks at your shield before he looks at you. \"A sword-hand. Good. Then you will not mind learning the guard properly.\" He takes up a waster. Spar with him ({interact}) and the straw men will wait their turn.",
         "bow": "Ser Aldric of Belorgard looks at your bow and sighs. \"An archer. You will want to know what to do when they reach you, because they will.\" He takes up a waster. Spar with him ({interact}), then the straw men.",
@@ -652,6 +659,9 @@
   "talk": {
     "marta_quillfeather": {
       "welcome": {
+        "resident": [
+          "In you come, and mind the step; you of all people should know it by now."
+        ],
         "default": [
           "Come in off the road, then. I'm Marta; this is my Flagon, and that is my ledger, and you are not in it yet."
         ],
@@ -684,6 +694,9 @@
     },
     "ser_aldric": {
       "yard": {
+        "resident": [
+          "You've watched over that fence long enough. Come in and hold something."
+        ],
         "default": [
           "Show me what the road taught you. Then I'll show you what it didn't."
         ]
