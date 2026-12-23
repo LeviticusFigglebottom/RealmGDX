@@ -1,11 +1,12 @@
-# Result 1223_051952_dungeons (part, 3 to come, 15:29 UTC, by GT3)
+# Result 1223_051952_dungeons (part, 2 to come, 15:32 UTC, by GT3)
 - branch: claude/prod-bow-probe @ 49da8971d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-1 pass, 0 not; SCRIPT ERROR 0; leaks at exit: none
+2 pass, 0 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | bots_steady_1 | PASS | 1062 | 3.0 | 2 |
+| bots_steady_2 | PASS | 871 | 3.0 | 2 |
 
 bots_steady_1.log:
 ```
@@ -45,4 +46,35 @@ BOT_FAULT {"class":"unfair","kind":"cult_shrine","site_id":"bot_cult_shrine_delv
 BOT_SUMMARY {"steady":{"boss_slain":3,"bosses":36,"cleared":3,"deaths":151,"minutes":44.8,"runs":36,"skipped":0,"supplies":225,"untold_deaths":0}}
 ```
 
-74 rows in rows/1223_051952_dungeons.jsonl
+bots_steady_2.log:
+```
+BOT_FAULT {"class":"unfair","kind":"delve_hold","site_id":"bot_delve_hold_hold_t1_s21_steady","size":"hold","skill":"steady","what":"steady could not clear it (gave_up, 4 deaths)"}
+BOT_FAULT {"class":"unfair","kind":"delve_hold","site_id":"bot_delve_hold_delve_t3_s21_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 6 deaths)"}
+BOT_FAULT {"class":"unfair","kind":"delve_hold","site_id":"bot_delve_hold_delve_t3_s22_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 6 deaths)"}
+BOT_FAULT {"class":"unfair","kind":"dragon_roost","site_id":"bot_dragon_roost_den_t1_s21_steady","size":"den","skill":"steady","what":"steady could not clear it (gave_up, 3 deaths)"}
+BOT_FAULT {"class":"unfair","kind":"dragon_roost","site_id":"bot_dragon_roost_hold_t1_s21_steady","size":"hold","skill":"steady","what":"steady could not clear it (gave_up, 2 deaths)"}
+BOT_FAULT {"class":"unfair","kind":"dragon_roost","site_id":"bot_dragon_roost_hold_t1_s22_steady","size":"hold","skill":"steady","what":"steady could not clear it (gave_up, 3 deaths)"}
+BOT_FAULT {"class":"unfair","kind":"dragon_roost","site_id":"bot_dragon_roost_delve_t3_s21_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 7 deaths)"}
+BOT_FAULT {"class":"unfair","kind":"dragon_roost","site_id":"bot_dragon_roost_delve_t3_s22_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 7 deaths)"}
+BOT_FAULT {"class":"unfair","kind":"fey_hollow","site_id":"bot_fey_hollow_hold_t1_s21_steady","size":"hold","skill":"steady","what":"steady could not clear it (gave_up, 3 deaths)"}
+BOT_FAULT {"class":"unfair","kind":"fey_hollow","site_id":"bot_fey_hollow_hold_t1_s22_steady","size":"hold","skill":"steady","what":"steady could not clear it (gave_up, 3 deaths)"}
+BOT_FAULT {"class":"unfair","kind":"fey_hollow","site_id":"bot_fey_hollow_delve_t3_s21_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 6 deaths)"}
+BOT_FAULT {"class":"unfair","kind":"fey_hollow","site_id":"bot_fey_hollow_delve_t3_s22_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 7 deaths)"}
+BOT_FAULT {"class":"unfair","kind":"flooded_depth","site_id":"bot_flooded_depth_den_t1_s22_steady","size":"den","skill":"steady","what":"steady could not clear it (gave_up, 3 deaths)"}
+BOT_FAULT {"class":"unfair","kind":"flooded_depth","site_id":"bot_flooded_depth_hold_t1_s21_steady","size":"hold","skill":"steady","what":"steady could not clear it (gave_up, 3 deaths)"}
+BOT_FAULT {"class":"unfair","kind":"flooded_depth","site_id":"bot_flooded_depth_hold_t1_s22_steady","size":"hold","skill":"steady","what":"steady could not clear it (gave_up, 4 deaths)"}
+BOT_FAULT {"class":"unfair","kind":"flooded_depth","site_id":"bot_flooded_depth_delve_t3_s21_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 6 deaths)"}
+BOT_FAULT {"class":"unfair","kind":"flooded_depth","site_id":"bot_flooded_depth_delve_t3_s22_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 7 deaths)"}
+BOT_FAULT {"class":"unfair","kind":"haunted_manor","site_id":"bot_haunted_manor_den_t1_s21_steady","size":"den","skill":"steady","what":"steady could not clear it (gave_up, 3 deaths)"}
+BOT_FAULT {"class":"unfair","kind":"haunted_manor","site_id":"bot_haunted_manor_hold_t1_s21_steady","size":"hold","skill":"steady","what":"steady could not clear it (gave_up, 4 deaths)"}
+BOT_FAULT {"class":"unfair","kind":"haunted_manor","site_id":"bot_haunted_manor_hold_t1_s22_steady","size":"hold","skill":"steady","what":"steady could not clear it (gave_up, 3 deaths)"}
+BOT_FAULT {"class":"unfair","kind":"haunted_manor","site_id":"bot_haunted_manor_delve_t3_s21_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 7 deaths)"}
+BOT_FAULT {"class":"unfair","kind":"haunted_manor","site_id":"bot_haunted_manor_delve_t3_s22_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 6 deaths)"}
+BOT_FAULT {"class":"unfair","kind":"ice_cavern","site_id":"bot_ice_cavern_hold_t1_s21_steady","size":"hold","skill":"steady","what":"steady could not clear it (gave_up, 4 deaths)"}
+BOT_FAULT {"class":"unfair","kind":"ice_cavern","site_id":"bot_ice_cavern_hold_t1_s22_steady","size":"hold","skill":"steady","what":"steady could not clear it (gave_up, 3 deaths)"}
+BOT_FAULT {"class":"unfair","kind":"ice_cavern","site_id":"bot_ice_cavern_delve_t3_s21_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 6 deaths)"}
+BOT_FAULT {"class":"unfair","kind":"ice_cavern","site_id":"bot_ice_cavern_delve_t3_s22_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 7 deaths)"}
+BOT_SUMMARY {"steady":{"boss_slain":10,"bosses":36,"cleared":10,"deaths":132,"minutes":35.4,"runs":36,"skipped":1,"supplies":228,"untold_deaths":0}}
+```
+
+82 rows in rows/1223_051952_dungeons.jsonl
