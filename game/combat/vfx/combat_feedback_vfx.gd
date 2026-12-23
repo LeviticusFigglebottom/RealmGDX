@@ -69,7 +69,7 @@ const BLOCK_SPARK_CUBES := 8
 const CORE_LIGHT_VOX := 1.0               # a landed blow's core: a knuckle ...
 const CORE_HEAVY_VOX := 2.0               # ... or a fist (12 cm)
 const CORE_TURN := Basis(Vector3(0.7071, 0.7071, 0.0), Vector3(-0.4082, 0.4082, 0.8165), Vector3(0.5774, -0.5774, 0.5774))   # on its corner
-const CORE_LIFE_S := 0.055                # it is there and gone: three frames at 60
+const CORE_LIFE_S := 0.03                   # it is there and gone: two frames at 60
 const BLOCK_MOTE_SCREEN := 0.008          # P3: a block spark mote, at least this much (still a mote, not a blob)
 const SPLINTER_SCREEN := 0.006            # and each splinter at least this much (they read at 5-8 m; 0.012 made gravel of them)
 const MOTE_SCREEN_CAP := 0.015            # P3 round four: near the eye a mote is at most this much of the screen height ...
@@ -119,6 +119,7 @@ const MATERIAL_COLORS := {
 }
 
 var _burst_mmi: MultiMeshInstance3D
+var _matter_mmi: MultiMeshInstance3D        # the same cubes that are not fire: they lie in the place's own light
 var _tele_mmi: MultiMeshInstance3D
 var _stain_mmi: MultiMeshInstance3D
 var _stains := 0                            # ever laid; the next takes place _stains % MAX_STAINS
@@ -145,11 +146,14 @@ func _init() -> void:
 	_tele_mmi = _make_mmi("TelegraphCubes", MAX_TELEGRAPH_CUBES)
 	add_child(_burst_mmi)
 	add_child(_tele_mmi)
+	_matter_mmi = _make_mmi("MatterCubes", MAX_BURST_CUBES)
 	_stain_mmi = _make_mmi("FloorDrops", MAX_STAINS)
 	var stain_mat := (_stain_mmi.multimesh.mesh as BoxMesh).material as StandardMaterial3D
 	stain_mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL      # they lie in the place's own light
 	stain_mat.disable_receive_shadows = false
 	stain_mat.roughness = 0.7
+	(_matter_mmi.multimesh.mesh as BoxMesh).material = stain_mat
+	add_child(_matter_mmi)
 	add_child(_stain_mmi)
 	# The flash multiplies what is drawn under it, so it is the same share brighter in a sunlit yard and in a barrow.
 	# An unshaded white was a mild flash in daylight and a white cut-out underground (round seven: the hero's shield
@@ -474,6 +478,8 @@ func _dress(start: int, material_class: String, spec: Dictionary, floor_y: float
 		c["grav"] = float(spec.get("gravity", 9.0))
 		c["min_screen"] = float(spec.get("min_screen", SPLINTER_SCREEN))
 		c["streak"] = bool(spec.get("sliver", false))
+		c["thick"] = float(spec.get("thick", 0.6))
+		c["matter"] = not (material_class in ["sparks", "runes"])
 		match material_class:
 			"sparks":
 				pass                                              # they cool to ember
@@ -542,7 +548,7 @@ func spawn_heel_dust(feet: Vector3, dir: Vector3, spec: Dictionary, source := "p
 		var fan := side * (0.35 if i % 4 < 2 else -0.35) * (0.4 + 0.3 * k)
 		_cubes.append({"pos": feet + foot + Vector3(0.0, 0.5 * VOXEL, 0.0), "vel": d * (1.7 - 0.3 * k) + fan + Vector3(0.0, 0.55 + 0.12 * k, 0.0),
 			"life": life * (1.0 - 0.1 * k), "max_life": life, "size": float(spec.get("size_vox", 1.0)) * VOXEL, "color": col, "hang": 0.0,
-			"grav": 0.6, "drag": 4.0, "cool": col.darkened(0.3), "min_screen": SPLINTER_SCREEN})
+			"grav": 0.6, "drag": 4.0, "cool": col.darkened(0.3), "min_screen": SPLINTER_SCREEN, "matter": true})
 		made += 1
 	return made
 
@@ -612,6 +618,8 @@ func clear_all() -> void:
 		_end_flash(f)
 	_flashes.clear()
 	_burst_mmi.multimesh.visible_instance_count = 0
+	_matter_mmi.multimesh.visible_instance_count = 0
+	_matter_mmi.visible = false
 	_tele_mmi.multimesh.visible_instance_count = 0
 	_stains = 0
 	_stain_mmi.multimesh.visible_instance_count = 0
@@ -647,7 +655,7 @@ func step(dt: float) -> void:
 	_flashes = kept_f
 
 	# Burst cubes
-	var mm := _burst_mmi.multimesh
+	var glow := _burst_mmi.multimesh
 	var kept: Array[Dictionary] = []
 	for c: Dictionary in _cubes:
 		c["life"] = float(c["life"]) - dt
@@ -672,10 +680,17 @@ func step(dt: float) -> void:
 	_drawn_pos.resize(0)
 	_drawn_scale.resize(0)
 	_drawn_col.resize(0)
+	var nowhere := Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.0001), Vector3(0.0, -4000.0, 0.0))
+	var any_matter := false
 	for i in _cubes.size():
 		var c: Dictionary = _cubes[i]
+		# A cube has the same number in both meshes and is drawn by one: fire by its own light, dust and splinters by the place's.
+		var matter := bool(c.get("matter", false))
+		any_matter = any_matter or matter
+		var mm := _matter_mmi.multimesh if matter else glow
+		(glow if matter else _matter_mmi.multimesh).set_instance_transform(i, nowhere)
 		if cam != null and cam.global_position.distance_to(c["pos"] as Vector3) < NEAR_CULL_M:
-			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.0001), Vector3(0.0, -4000.0, 0.0)))
+			mm.set_instance_transform(i, nowhere)
 			continue
 		var frac := float(c["life"]) / maxf(float(c["max_life"]), 0.001)
 		# Three steps, not a smooth fade: full size and colour, then a voxel smaller and half way to ember,
@@ -712,11 +727,13 @@ func step(dt: float) -> void:
 		if bool(c.get("streak", false)) and v.length() > 0.5:
 			var fwd := v.normalized()
 			var b := Basis.looking_at(fwd, Vector3.UP if absf(fwd.y) < 0.95 else Vector3.RIGHT)
-			_put(mm, i, 0, b, Vector3(edge * 0.6, edge * 0.6, maxf(edge, minf(v.length() * SPARK_STRETCH, minf(edge * 4.0, 2.0 * VOXEL)))), at, Color(col.r, col.g, col.b, 1.0))
+			_put(mm, i, 0, b, Vector3(edge * float(c.get("thick", 0.6)), edge * float(c.get("thick", 0.6)), maxf(edge, minf(v.length() * SPARK_STRETCH, minf(edge * 4.0, 2.0 * VOXEL)))), at, Color(col.r, col.g, col.b, 1.0))
 		else:
 			_put(mm, i, 0, Basis.IDENTITY, Vector3.ONE * edge, at, Color(col.r, col.g, col.b, 1.0))
-	mm.visible_instance_count = _cubes.size()
+	glow.visible_instance_count = _cubes.size()
 	_burst_mmi.visible = not _cubes.is_empty()
+	_matter_mmi.multimesh.visible_instance_count = _cubes.size()
+	_matter_mmi.visible = any_matter
 
 	# Telegraphs
 	var tm := _tele_mmi.multimesh

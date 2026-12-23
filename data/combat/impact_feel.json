@@ -99,7 +99,7 @@
     "parry_s": 1.25
   },
   "vfx": {
-    "doc": "Impact class by the material a blow lands on: splinters of the material along the blow, and on metal alone a small hot core on the contact. count/speed/life scale with the blow's weight (weight_scale); sliver: drawn as a splinter along its flight. Flesh is the class spray, whose row is chosen by gameplay.gore (spray.off / low / full); particles is the same word gore.json gives that level, and test_combat_impact_feel compares the two.",
+    "doc": "Impact class by the material a blow lands on: splinters of the material along the blow, and on metal alone a small hot core on the contact. count/speed/life scale with the blow's weight (weight_scale); sliver: drawn as a splinter along its flight, thick: how broad against its voxel. Sparks and runes glow; everything else lies in the light of the place. Flesh is the class spray, whose row is chosen by gameplay.gore (spray.off / low / full); particles is the same word gore.json gives that level, and test_combat_impact_feel compares the two.",
     "material_class": {
       "metal": "sparks", "plate": "sparks", "mail": "sparks", "iron": "sparks", "steel": "sparks",
       "wood": "chips", "timber": "chips", "shield_wood": "chips",
@@ -111,7 +111,7 @@
     },
     "weight_scale": {"light": 0.75, "medium": 1.0, "heavy": 1.25, "colossal": 1.5},
     "classes": {
-      "sparks": {"count": 9, "cone_deg": 62, "speed": 5.6, "life_s": 0.26, "size_vox": 1.0, "gravity": 11.0, "sliver": true, "colors": ["#fff0c0", "#ffb040", "#ff7a1a"]},
+      "sparks": {"count": 9, "cone_deg": 62, "speed": 5.6, "life_s": 0.26, "size_vox": 1.0, "gravity": 11.0, "sliver": true, "thick": 0.35, "colors": ["#fff0c0", "#ffb040", "#ff7a1a"]},
       "chips":  {"count": 6, "cone_deg": 74, "speed": 3.6, "life_s": 0.5, "size_vox": 1.0, "gravity": 11.0, "sliver": true, "colors": ["#d8b07a", "#b88450", "#8a5a2e"]},
       "shards": {"count": 6, "cone_deg": 74, "speed": 3.6, "life_s": 0.45, "size_vox": 1.0, "gravity": 11.0, "sliver": true, "colors": ["#efe6cc", "#cfc29c", "#a89b78"]},
       "dust":   {"count": 6, "cone_deg": 90, "speed": 2.4, "life_s": 0.4, "size_vox": 1.0, "gravity": 0.4, "colors": ["#cbbf9f", "#b8a88c", "#9c8c74"]},
@@ -120,7 +120,7 @@
     },
     "spray": {
       "off":  {"particles": "scuff", "count": 6, "cone_deg": 90, "speed": 2.4, "life_s": 0.4, "size_vox": 1.0, "gravity": 0.4, "colors": ["#cbbf9f", "#b8a88c", "#9c8c74"]},
-      "low":  {"particles": "spray", "count": 5, "cone_deg": 46, "speed": 3.8, "life_s": 0.38, "size_vox": 1.0, "gravity": 10.0, "sliver": true, "colors": ["#4a1a16", "#3a1a14", "#2a110e"]},
+      "low":  {"particles": "spray", "count": 5, "cone_deg": 46, "speed": 3.8, "life_s": 0.38, "size_vox": 1.0, "gravity": 10.0, "sliver": true, "thick": 0.45, "colors": ["#4a1a16", "#3a1a14", "#2a110e"]},
       "full": {"particles": "spray_drops", "count": 11, "cone_deg": 58, "speed": 4.2, "life_s": 0.45, "size_vox": 1.0, "gravity": 10.0, "sliver": true, "drops": 3, "colors": ["#6a1c18", "#501410", "#380d0a"]}
     },
     "riposte_ring": {"cubes": 8, "radius_m": 0.5, "life_s": 0.35, "color": "#ffe7a8"},

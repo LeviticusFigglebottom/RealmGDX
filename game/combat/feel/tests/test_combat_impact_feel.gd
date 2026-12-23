@@ -275,12 +275,16 @@ func _run() -> void:
 		"%d of %d with the blow, core %.3f m, still there %s" % [with_it, flying, core, core_left])
 	# Only steel on steel is bright: no core and nothing near white on flesh, cloth, wood, bone or stone.
 	var bright: Array[String] = []
+	var by_own_light: Array[String] = []             # drawn in the wrong mesh: a splinter that glows, a spark that does not
 	for c5: String in ["sparks", "chips", "dust", "grit", "spray"]:
 		vfx.clear_all()
 		vfx.spawn_impact(Vector3(0, 1, -4), Vector3.UP, c5, CombatImpactFeel.splinters(c5, "low"), 1.5, Vector3.RIGHT, "b_" + c5)
 		if vfx._cubes.any(func(c6: Dictionary) -> bool: return bool(c6.get("core", false)) or (c6["color"] as Color).get_luminance() > 0.8):
 			bright.append(c5)
-	_gate("FEEL-09d", bright == ["sparks"], "Only metal flashes", "bright: %s" % [bright])
+		vfx.step(1.0 / 60.0)
+		if vfx._matter_mmi.visible != (c5 != "sparks"):
+			by_own_light.append(c5)
+	_gate("FEEL-09d", bright == ["sparks"] and by_own_light.is_empty(), "Only metal flashes, and only sparks shine in the dark", "bright: %s, in the wrong light: %s" % [bright, by_own_light])
 	# Drops lie on the floor at gore full only.
 	var lain := {}
 	for lvl: String in ["off", "low", "full"]:
