@@ -514,7 +514,7 @@ func _cells_gd(ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Array = Pa
 				mm[(lj - MARGIN) * nw + (li - MARGIN)] = mb
 				if road < 1.5 and river > 2.0 and not padded:
 					rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1
-				elif river > 2.0 and not on_pad:
+				elif (river > 2.0 or (river > 0.6 and h > wl + 1.4)) and not on_pad:
 					rr[(lj - MARGIN) * nw + (li - MARGIN)] = bend_flag(mb >> 2)
 	# Neighbour passes (Jacobi, so the result does not depend on which tile computes a cell).
 	for _pass in MARGIN - 1:

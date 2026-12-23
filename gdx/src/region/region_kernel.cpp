@@ -243,7 +243,7 @@ Array RegionKernel::cells_padded(int ci0, int cj0, int nw, int nh, const PackedF
 				}
 				mp[o] = (uint8_t)mb;
 				if (rd < 1.5 && rv > 2.0 && !padded) rp[o] = 1;
-				else if (rv > 2.0 && !on_pad && ((mb >> 2) == ROCK || VoxelTerrainFieldBends(mb >> 2))) rp[o] = (mb >> 2) == ROCK ? 3 : 2;      // the ground itself: it slopes (bend_nodes)
+				else if ((rv > 2.0 || (rv > 0.6 && hh > wl + 1.4)) && !on_pad && ((mb >> 2) == ROCK || VoxelTerrainFieldBends(mb >> 2))) rp[o] = (mb >> 2) == ROCK ? 3 : 2;      // the ground itself: it slopes (bend_nodes)
 			}
 		}
 	}
@@ -289,8 +289,8 @@ constexpr double GRADE_TOLERANCE = 3.0; // VoxelTerrainMesher.GRADE_TOLERANCE
 constexpr int W = T + 2, CW = W + 1;
 // The bend of natural ground (VoxelTerrainField.bend_nodes): its height on a lattice of BL cells, each node the mean of the natural
 // cells within BW of it; between nodes the surface is bilinear, so any rectangle inside a lattice cell is one quad without a crack.
-constexpr int BL = 8, BW = 6, BN = N / BL + 5, BC = N / BL + 2, BMIN = 24;
-constexpr double CRAG_TOLERANCE = 14.0, ROCK_ROUGH = 1.6; constexpr float PIN = 1.0f; // VoxelTerrainField's
+constexpr int BL = 8, BW = 6, BN = N / BL + 5, BC = N / BL + 2, BMIN = 6;
+constexpr double CRAG_TOLERANCE = 60.0, ROCK_ROUGH = 1.6; constexpr float PIN = 1.0f; // VoxelTerrainField's
 
 struct Grid {
 	const int32_t *h[TILES * TILES] = {};

@@ -462,8 +462,8 @@ const BL := 8
 const BW := 6
 const BN := N / BL + 5
 const BC := N / BL + 2                   # lattice cells a side with one of margin: the crag flags that follow the nodes in `bends`
-const BMIN := 24
-const CRAG_TOLERANCE := 14.0             # units: only what stands further off the bend is a crag and keeps its faces (at 5 a bent cliff wore patches of steps)
+const BMIN := 6
+const CRAG_TOLERANCE := 60.0             # units: only a sheer wall of 15 m keeps its faces (at 14 a bent hillside still wore a patch of stairs, and blocks stood by the bridge)
 const CRAG_KIN := 4                      # a crag has so many crags among its eight neighbours: none stands alone on a slope
 const ROCK_ROUGH := 1.6                  # units a node of bare rock is moved, up or down
 var bends := PackedFloat32Array()        # (BN x BN) node heights in units, node (a, b) at [(b + 2) * BN + a + 2]; NAN: too little natural ground
@@ -1077,7 +1077,7 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					unit = 1                                  # the falls' ledges and ribs keep their exact heights
 			var pad_mat := -1
 			var padded := false
-			var on_pad := false              # on a pad itself, not in its apron
+			var on_pad := false              # on a laid pad itself (floor, yard, rock), not in its apron; one of turf or bare earth bends like the land round it
 			var worn := false
 			for pd: Array in my_pads:
 				# Distance on a 0.5 m lattice, so a pad's rim is square-stepped like everything else.
@@ -1101,7 +1101,8 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					padded = true
 					h = lerpf(float(pd[3]), h, _sstep(pr, pr + ap, dd))
 					if dd <= pr:
-						on_pad = true
+						var laid := int(pd[4])
+						on_pad = on_pad or not (laid < 0 or laid == Mat.LUSH or laid == Mat.DIRT)
 						unit = 1
 						if (dd <= pr - 0.5 or pr == 0.0) and not (worn and int(pd[4]) < 0):
 							pad_mat = int(pd[4])
@@ -1118,8 +1119,9 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					if not ((mb >> 2) == Mat.COBBLE or (mb >> 2) == Mat.COBBLE_Z or (mb >> 2) == Mat.FLAG or (mb >> 2) == Mat.KERB):
 						mb = pad_mat * 4 + (0 if paved else (mb & 3))
 				mm[(lj - MARGIN) * nw + (li - MARGIN)] = mb
-				# Road bed and shoulder, off the square and off levelled pads: drawn as a smooth grade.
-				if river > 2.0 and not on_pad and square_weight(x, z) <= 0.0:
+				# Road bed and shoulder, off the square and off levelled pads: drawn as a smooth grade. By the river all that stands over the
+				# shore's skin bends too: two metres of it stood there in blocks.
+				if (river > 2.0 or (river > 0.6 and h > water_level + 1.4 and not _in_falls(x, z))) and not on_pad and square_weight(x, z) <= 0.0:
 					rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1 if road < 1.5 and not padded else bend_flag(mb >> 2)
 	# Neighbour passes (Jacobi, so the result does not depend on which tile computes a cell).
 	for _pass in MARGIN - 1:

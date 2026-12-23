@@ -141,6 +141,13 @@ func _crowd(species: String) -> CreatureCrowd:
 
 # ------------------------------------------------------------------ placement
 
+## How far under its own place a beast is drawn: where the country about it is only far ground, that lies lower (RegionPager.FAR_SINK).
+func _sunk(a: Animal) -> float:
+	if not streamed or a.lift > 0.0 or maxf(absf(a.pos.x), absf(a.pos.y)) < RegionDesign.HALF_B:
+		return 0.0
+	return 0.0 if bool((world.get(&"region") as Object).call(&"ground_live", a.pos.x, a.pos.y)) else RegionPager.FAR_SINK
+
+
 func _ground(x: float, z: float) -> float:
 	if world != null and world.has_method(&"ground_y_at"):
 		return float(world.call(&"ground_y_at", x, z))
@@ -806,7 +813,7 @@ func _draw(threats: Array, dt: float) -> void:
 		# A herd is of one coat for the most part; songbirds are mixed.
 		var kinds := maxi(1, c.model.coats.size())
 		var coat := (a.id if a.species == "birds" else (a.herd if (a.id & 7) != 2 else a.herd + 1)) % kinds
-		c.add(Transform3D(Basis(Vector3.UP, a.drawn_yaw) * Basis(Vector3.RIGHT, a.pitch), Vector3(a.pos.x, a.y + a.lift, a.pos.y)), a.play, coat)
+		c.add(Transform3D(Basis(Vector3.UP, a.drawn_yaw) * Basis(Vector3.RIGHT, a.pitch), Vector3(a.pos.x, a.y + a.lift - _sunk(a), a.pos.y)), a.play, coat)
 	var total := 0
 	for c: CreatureCrowd in _crowds.values():
 		total += c.finish()
