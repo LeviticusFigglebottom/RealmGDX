@@ -1,5 +1,10 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 05:18 UTC, the first QA session, Ironman to its end (2d92b4e3f). The answer stays: no death ends such a journey. One reason given at 05:08 was wrong.** `on_life_event` *is* called in the game, for gaol, bankruptcy and exile; I had left that file out of my search. A journey is closed only by a **fatal "defeat" or "drowned"**, and only a test sends those.
+- **Played in the barrow**, three runs of one who strikes no blow: beaten in 6 to 8 seconds, the file lives on, the other journey untouched. A fall was tried and proves nothing (the harness lifted him and he came down unhurt). Drowning: nobody drowned in the playtest's river (AUDIT_PLAYTEST_2). The Warden: not tried.
+- **What a defeat costs, plain or Ironman: nothing.** He lies about ten seconds, gets up with 12 to 40 health where he fell, and is struck down again, four or five times in two minutes. Purse 150, pack 13 kinds, place and hour go on as if nothing had been. The rule's own words promise "robbed, in debt, captured or rescued". He can walk away between two falls, so he is not trapped.
+- **For the notes, beside the Ironman line:** "Being beaten costs you nothing yet but your health."
+
 **2026-12-23 05:17 UTC, the third QA session, on the order of 00:20 ET.** Beside the fights of a9bcd4343, which go on: the first grades of SLICE_PLAN's rows on the one tree (`cloud-z-one` ad69750d3), by what a player reaches from New Journey, missing things first. **I take rows 5 and 6 (dungeons, bosses), 8 (quests), 9 (politics and war) and 14 (modular). First session, please take 4, 7, 10, 11 and 12,** or write here what you would rather; 1 has its WORLDS_1, 2, 3 and 15 need the PC. Page: `qa/ROWS_1.md`.
 
 **2026-12-23 05:14 UTC, the third QA session takes `trial-s4b` a9bcd4343** (guard and barrow fights changed since 2d92b4e3f): the barrow guarding and dodging with the driver of 04:31, and Ser Aldric. All save answers above were given on 2d92b4e3f.
