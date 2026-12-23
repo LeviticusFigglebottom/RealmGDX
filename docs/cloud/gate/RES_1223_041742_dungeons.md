@@ -37,3 +37,4 @@ Dungeon: generated in 6294 ms, sky baked in 211 ms, meshed in 5826 ms (col=110 b
   [told] how the cellar's stair is stepped into behind the bar, floors from z 530: [[530, [48]], [528, [48]], [526, [48]], [524, [48]], [522, [48]], [520, [48, 8]], [518, [48, 8]], [516, [48, 8]], [514, [48, 8]], [512, [48, 8]], [510, [48, 8]], [508, [48, 8]], [506, [48, 8]], [504, [44]], [502, [44]]]
 SUMMARY test_vault_way_up: 8 passed, 0 failed
 ```
+- **Final: test_vault_hero (42 s) and test_vault_interior_cut (40 s) green on the freshly built level too.**
