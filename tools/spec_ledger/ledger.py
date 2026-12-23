@@ -20,8 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 ROWS = os.path.join(HERE, "rows.tsv")
 COLS = ["id", "slice", "demand", "source", "target", "measured", "evidence", "state", "lane", "next"]
-STATES = ["met", "partial", "built, not reached", "missing", "not measured"]
-RANK = {"not measured": 0, "missing": 1, "built, not reached": 2, "partial": 3, "met": 4}
+STATES = ["met", "partial", "built, not reached", "missing", "not measured", "put off"]   # put off: by the lead, not counted against the slice
+RANK = {"put off": 0, "not measured": 0, "missing": 1, "built, not reached": 2, "partial": 3, "met": 4}
 SLICE = ["Beside the slice", "Worlds", "The open country", "Biomes and scenic places", "Settlements and cultures", "Dungeons", "Bosses",
          "Combat and movement", "Quests", "Politics and war", "Economy", "A life", "Drawn in", "A world that evolves", "Modular",
          "Sound, screens, saves, speed"]
@@ -78,7 +78,7 @@ def table(rows):
 
 def render(rows, head):
     out = [head.rstrip(), ""] + table(rows) + [""]
-    order = {s: i for i, s in enumerate(["missing", "built, not reached", "partial", "not measured", "met"])}
+    order = {s: i for i, s in enumerate(["missing", "built, not reached", "partial", "not measured", "met", "put off"])}
     for n in list(range(1, len(SLICE))) + [0]:
         part = sorted((r for r in rows if int(r["slice"]) == n), key=lambda r: (order[r["state"]], r["id"]))
         if not part:

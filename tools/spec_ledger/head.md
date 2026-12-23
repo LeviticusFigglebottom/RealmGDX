@@ -9,6 +9,7 @@ What the states mean:
 - **Partial:** reached in part, or proved from end to end by a test and never played.
 - **Built, not reached:** code or data are there, but no way from New Journey leads to them.
 - **Missing:** nothing, or data that nothing reads.
+- **Put off:** by the lead's word it comes after the slice; not counted against it.
 - **Not measured:** nobody could tell; "PC:" means it needs eyes, ears or a graphics card.
 
 Where two sources ask for the same thing, they share a row and the second stands under "also" with its old number. Some near-doubles remain. V is the vision, the slice plan and the owner's words; G and P the game plan; A the gap audit; S what the gauges found. "DIFFERS" in the last column marks sources that contradict each other.
