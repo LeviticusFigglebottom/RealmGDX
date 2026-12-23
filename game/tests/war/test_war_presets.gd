@@ -155,11 +155,11 @@ func _journey_old() -> void:
 func _journey_bound() -> void:
 	print("-- BOUND dark_age 1 great")
 	if not await _boot("preset_bound", "great", _seed_where("dark_age", "great", func(_ch: Object, r: Dictionary) -> bool:
-			return _card_words(r).contains("lives in another town") and _card_words(r).contains("no war can be declared")), "dark_age"):
+			return _card_words(r).contains("no war can be declared") and _targets(_ch, r).size() == 1), "dark_age"):
 		_ok("BOUND", "New Journey boots the valley", false)
 		return
 	var card := String(p.boot_info.get("crown_card", ""))
-	_ok("BOUND", "a world whose rulers all live away from their capitals still offers a crown, and the player rules", _is_ruler() and card.contains("lives in another town than the capital"), card)
+	_ok("BOUND", "a realm bound to its one neighbour is offered as a crown, and the player rules", _is_ruler(), card)
 	_ok("BOUND", "the card says before the start that no war can be declared", card.contains("no war can be declared between you"), card)
 	await _decrees_page()
 	var rows := _pact_rows()

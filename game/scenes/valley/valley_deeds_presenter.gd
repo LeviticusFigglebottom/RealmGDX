@@ -783,8 +783,6 @@ func on_matter_deed(d: Dictionary) -> Dictionary:
 	var rec: Dictionary
 	if kind_name == "Arson" and near_granary:
 		rec = dl.burn_granary(player_slot, at, observers(), _los)
-	elif kind_name == "IllegalCasting" and not RealmLawLife.charges_cast(_session(), player_slot, at, _in_a_fight()):
-		return {"ok": false, "error": "no law here asks after a spell now"}
 	elif kind_name in ["Arson", "Vandalism", "Extinguish", "Assault", "Wound", "IllegalCasting"]:
 		rec = dl.record(player_slot, StringName(kind_name), {"pos": at, "observers": observers(), "los": _los,
 			"magnitude": clampf(float(d.get("magnitude", 1.0)), 0.1, 2.0), "subkind": String(d.get("subkind", "")),

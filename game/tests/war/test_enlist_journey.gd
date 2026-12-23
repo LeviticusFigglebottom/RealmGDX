@@ -255,7 +255,9 @@ func _enlist(gate: String, days: int) -> int:
 	var open := await _to_post()
 	var said := _card_text()
 	_ok(gate, "PROMPT: a recruiting serjeant by the training yard, named on the HUD, opens a card", open and _buttons().any(func(r: Dictionary) -> bool: return String(r.id).begins_with("terms:")), "%s | %s" % [_sv().last_prompt, said.left(420)])
-	var bounty := 60 if days == 30 else 20
+	# What the serjeant himself will pay (a realm under a muster law pays half as much again); without a law 20 or 60.
+	var bounty := _sv()._bounty(pick, days, _sv()._mult())
+	_ok(gate, "BOUNTY: twenty for seven days, sixty for thirty, and more only by a law of the realm", bounty == (60 if days == 30 else 20) * (3 if RealmLawBook.of(v.session).stands("conscription", pick) else 2) / 2, "%d" % bounty)
 	var pick := 0
 	var near := INF
 	for b: Dictionary in _sv().banners():
