@@ -100,7 +100,7 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 static func _horse_words(lv: Node, r: Dictionary) -> Dictionary:
 	if String(r.get("opens", "")) != "stable":
 		return {}
-	return {"horse": String(ValleyMounts.of(lv).horse_state(int(lv.get(&"local_slot"))).get("name", "")), "price": int(r["price"])}
+	return {"horse": String(ValleyMounts.of(lv).horse_state(int(lv.get(&"local_slot"))).get("name", "")), "price": int(r["price"])}      # theme-lint: ok (the token of the theme's own words)
 
 
 ## Whether his horse stands in this house's stable.
