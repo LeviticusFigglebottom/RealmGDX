@@ -185,7 +185,7 @@ func _run() -> void:
 	holder.remove_child(b4)
 	b4.free()
 
-	# ---------------------------------------------------------------- S4b she lands where he stood4 when she let go
+	# ---------------------------------------------------------------- S4b she lands where he stood when she let go
 	var fell: Array[String] = []
 	var fair := true
 	var shows := 0
@@ -217,7 +217,7 @@ func _run() -> void:
 		b4b.prepare_for_teardown()
 		holder.remove_child(b4b)
 		b4b.free()
-	_ok("S4b", fair, "She lands where he stood4 when she let go: one step away saves him, half a step does not", "; ".join(fell))
+	_ok("S4b", fair, "She lands where he stood when she let go: one step away saves him, half a step does not", "; ".join(fell))
 	_ok("S4c", shows == 1 and left == 0, "Her shadow is there while she comes, and gone when she has landed", "at most %d at once, %d left over" % [shows, left])
 
 	# ---------------------------------------------------------------- S5b a bite that misses leaves no venom, one that lands does
