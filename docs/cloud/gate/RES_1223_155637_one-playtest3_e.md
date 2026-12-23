@@ -1,4 +1,4 @@
-# Result 1223_155637_one-playtest3_e (part, 17 to come, 18:35 UTC, by GT8)
+# Result 1223_155637_one-playtest3_e (part, 14 to come, 18:39 UTC, by GT8)
 - branch: claude/pc-playtest3@c6f5dee3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -24,6 +24,9 @@
 | 401_test_l10n_runtime_leak_audit | 0 | 50 | 0 | 0 |
 | 402_test_settlement_start | 0 | 68 | 0 | 0 |
 | 403_test_settlement_people | 0 | 48 | 0 | 0 |
+| 405_test_settlement_actors | 0 | 61 | 0 | 0 |
+| 406_test_street_net | 0 | 58 | 0 | 0 |
+| 407_test_valley_site_dungeons_live_backend | 0 | 64 | 0 | 1 |
 
 All 2 rows whole: `RES_1223_155637_one-playtest3_e_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
@@ -129,6 +132,21 @@ SUMMARY 36/36
 **403_test_settlement_people** (rc=0, 48 s)
 ```
 SUMMARY 19/19
+```
+
+**405_test_settlement_actors** (rc=0, 61 s)
+```
+PASS seed 1: talk to Cicen Mason (child) opens with the settlement's own talk: "A rider in good cloth passed through at dawn and asked after nothing, which is how you know it mattered."
+SUMMARY 38/38
+```
+
+**406_test_street_net** (rc=0, 58 s)
+```
+```
+
+**407_test_valley_site_dungeons_live_backend** (rc=0, 64 s)
+```
+VALLEY_SITE_DUNGEONS_BACKEND_SUMMARY: passed=8 failed=0 total=8
 ```
 
 **Core rows 382 (test_review_loot_rebuild) to 419 (test_db_bosses_e2e), taken by GT8 at the lead's word of 13:23 ET.** Counted as in GT7's, GT4's and GT6's files: the list of b39e1a4d, the five lints first (306 test_wild_scenic_reach, 344 test_world_furnished_inn, 381 test_drop_words). The number stands before each name. Run as the CI script runs them, without extra flags. A red one runs once more alone, then on claude/one 818bd4e4. test_draw_call_count (393) goes last and nearly alone: it needs 5 to 6 GB.
