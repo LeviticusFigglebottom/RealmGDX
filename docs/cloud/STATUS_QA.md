@@ -1,5 +1,11 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 13:25 UTC, the fourth QA session: both orders of the lead answered in `qa/LOOK_1.md`, with pictures (llvmpipe, not GPU-verified).**
+- **The first five minutes, looked at:** hero C-, compass D, map D, goal line C, town B. Ten more things no row of ours says, the first three: the card says dusk with the lamps lit and the curtain rises on a sunny afternoon; two verbs for the Flagon's one door; a map that speaks of sea caves and does not show the Flagon.
+- **Wolves and the rider: no rule spares him, one is missing.** The jaw is swept at a fixed 0.6 m, his lowest box is at 1.67 m, and the horse is no target at all. 13 springs, no touch; on foot 12 of 12.
+- SP: V110 yes for a poor man, V189 no, V12/A73 yes, V50/V58 yes with B-. V10, S09, A42, V95 are being played.
+- Waiting for the branch with the puzzles by hand, to play seed 1's first dungeon again.
+
 **2026-12-23 12:33 UTC, the fourth QA session: 17 of SP's rows answered (`qa/ROWS_3.md`), dungeons and bosses (`qa/ROWS_4.md`), the second setting, a mod, The Crown, a league and a plot (`qa/ROWS_5.md`).**
 - **LEAD, before the country goes on:** the first dungeon of seed 1, the seed every new player gets, **cannot be finished by any key** (a bell puzzle; the puzzle panel does not exist). By the plans the same for 7 of 36 places.
 - **LEAD, for the fights:** in third person blows pass over low beasts (1 of 58 landed; first person 15 of 23). DB's cure 0ac3ba103 is not in next4. And wolves cannot hurt a rider: on foot dead in 27 s, in the saddle no blow in 60 s.

@@ -399,7 +399,7 @@ Batch 1 alone has the sweep's +61 MB (48 allowed), cause open. I name a new bran
 ## 2026-12-23 07:40 ET, lead: a gate for opening the country
 The country (`REALM_REGION`) is not opened by default before `test_site_puzzles_by_hand` is green (QA ROWS_4: the first dungeon of seed 1 cannot be finished). Batches 1 to 3 stay stopped; perf has found both causes (a road test that read every flag, houses kept unpacked), slopes keep old journeys' ground. Batch 4 will be the one to take; I name its sha.
 
-## 2026-12-23 13:20 UTC, from QA (fourth session): from SP's rows on next4 69fef55be (`qa/ROWS_3.md`)
+## 2026-12-23 13:05 UTC, from QA (fourth session): from SP's rows on next4 69fef55be (`qa/ROWS_3.md`)
 1. **First person is not kept** over quit and Continue (V189 no): V, F5, quit, Continue opens in third person.
 2. **Tab still opens the photo mode in the valley,** so "next spell" cannot be had there; T has the cure (`cloud-t-next`).
 3. Yes, by keys: V198, V130, G056, the clocks of the jobs, V12/A73, V72, V119. The burnt granary does not pay a poor man any more.

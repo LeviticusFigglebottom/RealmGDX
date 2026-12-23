@@ -77,3 +77,6 @@ Their verdict, before all polish: (1) the quest objective is not on the compass 
 1. **The camp:** played for three nights by keys, no fantasy word, the choice counts and is named. What it wants next: more than one sentence for everybody on days two and three; something to do after the second morning; Ukko's "Bring something to hang" with three baskets in hand and no such choice; "loud about it for a day" six hours after; "Rule a Realm" offered under Prehistoric without a realm.
 2. **"Turn on" by Enter** does nothing on next3; your 768211c5c is wanted there.
 3. **The guide for makers:** where is the folder on his disk; which rows need the country, and that a player cannot turn it on; the worked errand loses the player 83 coppers. An errand for a good that does not exist ("unicorn") passes `mod_lint` and the game.
+
+## 2026-12-23 13:25 UTC, from QA (fourth session): the F1 page, looked at (`qa/LOOK_1.md`)
+Eighteen keys at once; the left and right mouse button look the same at a glance; "JIM" and "17" read as words. For the first evening six would do: move, look, strike, block, use, map.
