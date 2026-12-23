@@ -19,7 +19,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 ROWS = os.path.join(HERE, "rows.tsv")
-COLS = ["id", "slice", "demand", "source", "target", "measured", "evidence", "state", "lane", "next"]
+COLS = ["id", "slice", "miss", "demand", "source", "target", "measured", "evidence", "state", "lane", "next"]
 STATES = ["met", "partial", "built, not reached", "missing", "not measured", "put off"]   # put off: by the lead, not counted against the slice
 RANK = {"put off": 0, "not measured": 0, "missing": 1, "built, not reached": 2, "partial": 3, "met": 4}
 SLICE = ["Beside the slice", "Worlds", "The open country", "Biomes and scenic places", "Settlements and cultures", "Dungeons", "Bosses",
@@ -46,6 +46,8 @@ def faults(rows, root=ROOT):
             out.append(f"{i}: unknown state '{r['state']}'")
         if not r["slice"].isdigit() or int(r["slice"]) >= len(SLICE):
             out.append(f"{i}: unknown slice row '{r['slice']}'")
+        if r["miss"] not in ("1", "2", "3", "4", "5", "-"):
+            out.append(f"{i}: miss is 1 to 5, or - for a row that is met or put off")
         if not r["demand"].strip() or not r["source"].strip():
             out.append(f"{i}: no demand or no source")
         if r["state"] == "met" and not re.search(r"qa/|PLAY|AUDIT|play", r["evidence"]):
@@ -80,11 +82,11 @@ def render(rows, head):
     out = [head.rstrip(), ""] + table(rows) + [""]
     order = {s: i for i, s in enumerate(["missing", "built, not reached", "partial", "not measured", "met", "put off"])}
     for n in list(range(1, len(SLICE))) + [0]:
-        part = sorted((r for r in rows if int(r["slice"]) == n), key=lambda r: (order[r["state"]], r["id"]))
+        part = sorted((r for r in rows if int(r["slice"]) == n), key=lambda r: (r["miss"].replace("-", "9"), order[r["state"]], r["id"]))
         if not part:
             continue
-        out += [f"## {n or '-'}. {SLICE[n]}", "", "| No. | State | Demand | Source | Target | Measured now | Evidence | Lane | Next |", "|" + " --- |" * 9]
-        out += ["| " + " | ".join([r["id"], f"**{r['state']}**", r["demand"], r["source"], r["target"], r["measured"], r["evidence"], r["lane"], r["next"]]) + " |" for r in part]
+        out += [f"## {n or '-'}. {SLICE[n]}", "", "| No. | Missed by | State | Demand | Source | Target | Measured now | Evidence | Lane | Next |", "|" + " --- |" * 10]
+        out += ["| " + " | ".join([r["id"], r["miss"], f"**{r['state']}**", r["demand"], r["source"], r["target"], r["measured"], r["evidence"], r["lane"], r["next"]]) + " |" for r in part]
         out.append("")
     return "\n".join(out)
 
@@ -112,9 +114,9 @@ def arrived(rows, ref, root=ROOT):
 
 
 def self_test():
-    good = dict(zip(COLS, ["X1", "1", "a demand", "VISION.md:1", "yes", "yes", "qa/play/PLAY_1.md:3", "met", "Z", "-"]))
+    good = dict(zip(COLS, ["X1", "1", "3", "a demand", "VISION.md:1", "yes", "yes", "qa/play/PLAY_1.md:3", "met", "Z", "-"]))
     cases = [("a clean row", {}, None), ("unknown state", {"state": "done"}, "unknown state"), ("met by a test alone", {"evidence": "test_x.gd"}, "without a play"),
-             ("a line that is not there", {"source": "VISION.md:99999"}, "has no line"), ("no slice row", {"slice": "77"}, "unknown slice"),
+             ("a line that is not there", {"source": "VISION.md:99999"}, "has no line"), ("no rank", {"miss": ""}, "miss is"), ("no slice row", {"slice": "77"}, "unknown slice"),
              ("a broken cell", {"next": "a | b"}, "a bar")]
     ok = True
     for name, change, want in cases:

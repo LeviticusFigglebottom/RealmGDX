@@ -13,3 +13,5 @@ What the states mean:
 - **Not measured:** nobody could tell; "PC:" means it needs eyes, ears or a graphics card.
 
 Where two sources ask for the same thing, they share a row and the second stands under "also" with its old number. Some near-doubles remain. V is the vision, the slice plan and the owner's words; G and P the game plan; A the gap audit; S what the gauges found. "DIFFERS" in the last column marks sources that contradict each other.
+
+**Missed by:** how many players would miss it. 1 nearly everyone in the first hour or two, 2 most within three days, 3 many later, 4 few, 5 nobody would notice. Rows are in this order inside each slice row. **Next** is the one step that would make the row met. Both are SP's judgement from reading, not a measurement.
