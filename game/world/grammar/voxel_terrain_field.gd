@@ -1168,7 +1168,10 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 				# Road bed and shoulder, off the square and off levelled pads: drawn as a smooth grade. By the river all that stands over the
 				# shore's skin bends too: two metres of it stood there in blocks.
 				if (river > 2.0 or (river > 0.6 and h > water_level + 1.4 and not _in_falls(x, z))) and not on_pad and square_weight(x, z) <= 0.0:
-					rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1 if road < 1.5 and not padded else bend_flag(mb >> 2)
+					if road >= 1.5 or padded:
+						rr[(lj - MARGIN) * nw + (li - MARGIN)] = bend_flag(mb >> 2)
+					elif river > 2.0 or not _under_deck(x, z):      # (the bank under the bridge's deck is no road: a metre's step stood in its bed)
+						rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1
 				elif _pool_shore(x, z) and h > water_level + 0.1:
 					rr[(lj - MARGIN) * nw + (li - MARGIN)] = 2      # the rock shelf before the falls and the pool's banks: worn by the water, in no steps
 	# Neighbour passes (Jacobi, so the result does not depend on which tile computes a cell).
@@ -1207,6 +1210,11 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 		for i in nw:
 			out[drow + i] = hq[srow + i]
 	return [out, mm, rr]
+
+
+static func _under_deck(x: float, z: float) -> bool:
+	var c := ValleyLandscapeBuilder.BRIDGE_CENTER
+	return absf(x - c.x) <= ValleyLandscapeBuilder.BRIDGE_HALF_LEN and absf(z - c.y) <= ValleyLandscapeBuilder.BRIDGE_HALF_W
 
 
 ## How much the ground at (x, z) is woodland floor, 0..1 (Belorgard's woods are drawn by hand; pages have their own).

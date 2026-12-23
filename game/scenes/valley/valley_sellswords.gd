@@ -134,6 +134,7 @@ func _sync_camp() -> void:
 	if cid == _camp_company and camp != null and _pitched:
 		return
 	if camp != null:
+		remove_child(camp)               # (its name is free for the next)
 		camp.queue_free()
 		camp = null
 		captain = null
