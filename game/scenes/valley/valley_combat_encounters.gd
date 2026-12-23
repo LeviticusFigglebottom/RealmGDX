@@ -1750,6 +1750,9 @@ func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
 	var result := String(info.get("result", "hit"))
 	if result == "dead":
 		return
+	if result == "mount_spared":
+		src["lunge_left"] = 0.0
+		return
 	if result == "mount":                             # the horse has it, not her rider: what it does is hers (HorseWounds, ValleyMounts)
 		src["attack_connected"] = true
 		src["lunge_left"] = 0.0
