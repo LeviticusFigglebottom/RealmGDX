@@ -3,6 +3,7 @@
 - **1 pass, 0 red, 0 to come**; SCRIPT ERROR lines: 0; leaks at exit: none
 
 op_lint: this branch has no tools/op_lint/op_lint.py, so it was not run.
+test_db_bots green. No red, so nothing to compare with cloud-db-handmade.
 
 | suite | verdict | s | SCRIPT ERROR |
 |---|---|---|---|
