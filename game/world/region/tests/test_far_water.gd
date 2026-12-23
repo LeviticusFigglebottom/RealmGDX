@@ -67,7 +67,8 @@ static func _cell_is(d: RegionDesign, r: Rect2, x: float, z: float) -> Array:
 
 ## [samples of water, of them with no far water near them, far water with none near it, samples of open water, of them with the
 ## surface out of place by over 0.3 m, the worst of those, the same in a cell at
-## one of the design's falls, in a cell at the shore, far water past the near in such a cell]
+## one of the design's falls, in a cell at the shore, far water past the near in such a cell, the worst
+## of the shore cells and where it is]
 static func _page(d: RegionDesign, p: Vector2i, arrays: Array) -> Array:
 	var r := RegionGrid.page_rect(p)
 	var n := int(RegionGrid.PAGE_M / STEP)
@@ -121,13 +122,15 @@ static func _page(d: RegionDesign, p: Vector2i, arrays: Array) -> Array:
 	for q2 in n * n:
 		dry[q2] = 1 - near[q2]
 	var dry_g := _grown(dry, n, g)
-	var out: Array = [0, 0, 0, 0, 0, 0.0, 0, 0, 0]
+	var out: Array = [0, 0, 0, 0, 0, 0.0, 0, 0, 0, 0.0, ""]
 	for j in range(g, n - g):                                   # its neighbour's water is not looked at from here
 		for i in range(g, n - g):
 			var k3 := j * n + i
 			if near[k3] == 1:
 				out[0] += 1
 				out[1] += 1 - far_g[k3]
+				if far_g[k3] == 0:
+					print("       no far water near (%.0f, %.0f): level %.2f, ground %.2f, %s" % [xs[k3], zs[k3], level[k3], hs[k3], str(_cell_is(d, r, xs[k3], zs[k3]))])
 				if dry_g[k3] == 0 and not is_nan(up[k3]):
 					out[3] += 1
 					var off := absf(up[k3] - level[k3])
@@ -138,6 +141,9 @@ static func _page(d: RegionDesign, p: Vector2i, arrays: Array) -> Array:
 						out[6] += 1
 					elif what[0] == "shore":
 						out[7] += 1
+						if off > out[9]:
+							out[9] = off
+							out[10] = "at (%.0f, %.0f): water %.2f, far %.2f, ground %.2f, corners %s" % [xs[k3], zs[k3], level[k3], up[k3], hs[k3], what[1]]
 					else:
 						out[4] += 1
 						out[5] = maxf(out[5], off)
@@ -167,7 +173,7 @@ func _run() -> void:
 		var d := RegionDesign.new()
 		d.setup(bel, int(s), RegionDesign.make_plan(int(s)), true)
 		var look := RegionBiomeLook.new()                       # only its presence counts: the ground is told, not coloured
-		var sum: Array = [0, 0, 0, 0, 0, 0.0, 0, 0, 0]
+		var sum: Array = [0, 0, 0, 0, 0, 0.0, 0, 0, 0, 0.0, ""]
 		var pages := 0
 		var planted := [0, 0]
 		var t0 := Time.get_ticks_msec()
@@ -185,6 +191,9 @@ func _run() -> void:
 			sum[6] = int(sum[6]) + int(got[6])
 			sum[7] = int(sum[7]) + int(got[7])
 			sum[8] = int(sum[8]) + int(got[8])
+			if float(got[9]) > float(sum[9]):
+				sum[9] = got[9]
+				sum[10] = got[10]
 			if int(got[1]) + int(got[2]) + int(got[4]) > 20:
 				print("     world %s page %s: %s" % [s, p, str(got)])
 			if planted[0] == 0 and int(got[0]) > 500:
@@ -199,7 +208,7 @@ func _run() -> void:
 		_ok(pages > 0 and float(sum[1]) / n < 0.005, "world %s: water of the near ground with no far water within %.0f m of it: %d of %d samples" % [s, NEAR_M, sum[1], sum[0]])
 		_ok(float(sum[2]) / n < 0.005, "world %s: far water with no near water within %.0f m of it: %d samples" % [s, NEAR_M, sum[2]])
 		_ok(int(sum[3]) > 0 and float(sum[4]) / maxf(float(sum[3]), 1.0) < 0.01, "world %s: open water lies at its level where no block stands: %d of %d samples are over 0.3 m off (worst %.2f m)" % [s, sum[4], sum[3], sum[5]])
-		print("     world %s: besides these, off their level in a cell at a named falls %d, in a cell at the shore %d; far water past the near in a shore's or falls' cell %d" % [s, sum[6], sum[7], sum[8]])
+		print("     world %s: besides these, off their level in a cell at a named falls %d, in a cell at the shore %d; far water past the near in a shore's or falls' cell %d; the worst of the shore cells %.2f m, %s" % [s, sum[6], sum[7], sum[8], sum[9], sum[10]])
 		_ok(planted[0] > 0 and planted[1] == planted[0], "planted, a far page without its water: %d of %d samples are missed" % [planted[1], planted[0]])
 	print("FAR WATER: %s (%d checks)" % ["PASS" if fails == 0 else "%d FAILED" % fails, passes + fails])
 	quit(0 if fails == 0 else 1)
