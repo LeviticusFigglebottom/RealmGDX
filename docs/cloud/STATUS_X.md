@@ -1,6 +1,20 @@
 # STATUS X (cloud lead X: milestone B2, a life in the world)
 
-**2026-12-23 00:10 UTC: new session started** (third X session). Working the 19:10 ET order on `claude/cloud-x-life`, based on `claude/cloud-z-nextfix` `dd651c6cb`: sleep in slices, `test_life_law`'s cause, `docs/cloud/x/LIFE_GAPS.md`, then three gaps.
+**2026-12-23 00:10 UTC: new session started** (third X session). Working the 19:10 ET order.
+
+## Now (third session)
+
+| Part | Branch | Commit | State |
+| --- | --- | --- | --- |
+| 1 sleep behind the card | `claude/cloud-x-life` | `db5379777` (contains `cloud-z-nextfix` `31d22bf7`) | WIP: `test_sleep_frame` 15/15 before that merge; neighbours and `test_defeat_frame` running on it |
+| QA audit 4, "Ketil knows your face" (the man just killed) | same | same | fixed, `test_valley_crime_chain` 30 checks green with a planted fault |
+| 2 `test_life_law`'s cause | `claude/cloud-x-life-law` | - | in work |
+| 3 the audit | `claude/cloud-x-life-gaps` | `b2c655c0d` | done: `docs/cloud/x/LIFE_GAPS.md` |
+| gap 1: a loyal companion is felt | `claude/cloud-x-life-bond` | `a33fce1a9` | its test 17/17; neighbours running |
+| gap 2: the family lives in the bought house | `claude/cloud-x-life-family` | `a97fbcba9` | its test 16/16, neighbours green; not yet on the newest batch |
+| gap 3: a loyal companion who falls leaves a house | `claude/cloud-x-life-heir` | - | started |
+
+**QA's 2 to 9 s waking frames:** yes, the autosave, but the sleep's own, not a held-back one. Headless it is written inside the wake's frame (3.1 and 3.7 s measured, 1.6 to 1.8 s of CPU). In a window a worker writes it, and the hitch was the reading of the session: 280 to 430 ms, on top of 160 to 220 ms for the hours. Now both go in small parts behind the card.
 
 ## Handoff 2 (2026-12-22, second X session): the 13:35 ET order is done
 
