@@ -313,6 +313,7 @@ func _vesperas() -> void:
 	for _d in 3:
 		await _next_day(10.0)
 	var a10 := _life().candidate_body(THIEF)
+	var stood := a10 != null                 # (their waiting body is gone once they walk with him)
 	var p10 := purse()
 	var ids10 := PackedStringArray()
 	if a10 != null:
@@ -326,7 +327,7 @@ func _vesperas() -> void:
 	var again := "join" in LJ.card_ids(v)
 	await _press_card("join")
 	await _esc()
-	_gate("BT10", a10 != null and "met_back" in ids10 and got == want / 2 and once and again and not _cp().get_companion(slot, THIEF).is_empty(), "met again she gives back half, once; let lie, she walks with him again",
+	_gate("BT10", stood and "met_back" in ids10 and got == want / 2 and once and again and not _cp().get_companion(slot, THIEF).is_empty(), "met again she gives back half, once; let lie, she walks with him again",
 		"%s, %d back of %d, once %s, again %s, joined %s" % [str(ids10), got, want, once, again, not _cp().get_companion(slot, THIEF).is_empty()])
 
 	# ---- BT11: the same grudge with the signs left out ----
