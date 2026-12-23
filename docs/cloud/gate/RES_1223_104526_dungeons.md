@@ -1,4 +1,4 @@
-# Result 1223_104526_dungeons (part, 8 to come, 11:11 UTC, by GT8)
+# Result 1223_104526_dungeons (part, 9 to come, 11:11 UTC, by GT8)
 - branch: claude/prod-light@93747f90; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -173,5 +173,8 @@ RESULT: 2 passed, 0 failed
 
 `test_site_dungeon_play` in two processes with `--seeds 2` over all 25 kinds: at its default of 8 seeds it needs some two hours here.
 op_lint (Python): **pass**, 0 open operators, 89 worker entries.
+**test_barrow_end BE2: red here twice, green on claude/one 022f03905 (10 of 10).** No fault of the light: the branch stands on b6d58511c and lacks 23 commits of claude/one, among them the one that makes this test expect `[@interact]` in place of `[E]`. The prompts given are the right ones; merging claude/one should turn it green (not run merged).
+
+Parts named BASE_ ran on claude/one 022f03905. The plants eternal and still are red as they should be: eternal CL2 (also CL4, CL7), still DW3 and DW4.
 
 
