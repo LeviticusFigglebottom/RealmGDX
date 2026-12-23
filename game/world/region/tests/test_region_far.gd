@@ -356,14 +356,14 @@ func _run() -> void:
 	var rb := ring.get_aabb() if ring != null else AABB()
 	_ok(ring != null and absf(rb.position.x + ext.end.x + 768.0) < 0.01 and absf(rb.end.x - ext.end.x - 768.0) < 0.01, "the far ring runs from the open pages' edge (%.0f m) to %.0f m and stands up to %.0f m high" % [ext.end.x, rb.end.x, rb.end.y])
 	# The closing rim over every eye inside the unseen wall (PLAN_WORLD.md section 5f): the ring's ground in its full
-	# rim, as drawn (4 m steps), stands over the highest ground a player can stand on plus a rider's eye.
+	# rim, as drawn, stands over the highest ground a player can stand on plus a rider's eye.
 	var rim_lo := INF
 	for back: float in [D.RIM_FULL_M + 4.0, 766.0]:
 		var e := ext.end.x + back
 		var t := -e
 		while t < e:
 			for xz: Vector2 in [Vector2(t, -e), Vector2(e, t), Vector2(-t, e), Vector2(-e, -t)]:
-				rim_lo = minf(rim_lo, roundf(design.sample_vista_height(xz.x, xz.y) / VoxelOverworld.RING_STEP) * VoxelOverworld.RING_STEP)
+				rim_lo = minf(rim_lo, design.sample_vista_height(xz.x, xz.y))
 			t += 8.0
 	_ok(rim_lo >= design.top_y + 2.6, "the ring's full rim stands %.1f m at the lowest, over the highest ground inside the unseen wall (%.1f m) and a rider's eye: no sight line from where a player stands passes under the horizon past the ring's end" % [rim_lo, design.top_y])
 

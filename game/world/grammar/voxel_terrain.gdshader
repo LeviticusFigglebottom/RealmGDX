@@ -25,6 +25,7 @@ varying float v_rough;
 // Material ids: VoxelTerrainField.Mat.
 const int M_DIRT = 4;
 const int M_RUT = 5;
+const int M_VERGE = 6;
 const int M_COBBLE = 7;
 const int M_FLAG = 8;
 const int M_GRAVEL = 9;
@@ -36,6 +37,7 @@ const int M_SOIL = 14;
 const int M_STUBBLE = 15;
 const int M_MUD = 16;
 const int M_YARD = 17;
+const int M_MOSS = 18;
 const int M_COBBLE_Z = 19;
 const int M_KERB = 20;
 const int M_WET = 21;
@@ -95,6 +97,37 @@ float pieces(vec2 v, float cell, vec2 size, float chance, float seed) {
 	return (l.x >= 0.0 && l.y >= 0.0 && l.x < size.x && l.y < size.y) ? 1.0 : 0.0;
 }
 
+float vnoise3(vec3 p) {
+	float k = floor(p.y);
+	float f = p.y - k;
+	return mix(vnoise(p.xz + k * vec2(17.3, 9.1)), vnoise(p.xz + (k + 1.0) * vec2(17.3, 9.1)), f * f * (3.0 - 2.0 * f));
+}
+
+// How bare a bank is at `p` (over 0: soil shows). Patches some metres long and half a metre high; `steep` = rise over run.
+float bank_bare(vec3 p, float steep) {
+	float n = vnoise3(p * vec3(0.42, 1.45, 0.42) + 5.0) * 0.62 + vnoise3(p * vec3(1.5, 3.4, 1.5) - 3.0) * 0.38;
+	return (n - 0.5) * 1.5 + 0.62 * smoothstep(0.75, 2.1, steep) - 0.34;
+}
+
+// A bank's cover: x = material * 4 + shade, y = 1 just under the edge of a turf that hangs over bare soil.
+ivec2 bank_cover(vec3 wp, float steep, int mat, int state) {
+	vec3 p = floor(wp * 8.0 + 0.002) / 8.0;                    // ragged by the voxel, never a drawn line
+	// Where the ground eases off its own cover comes back, tuft by tuft; needles and litter lie on steeper ground than that.
+	float own = vnoise3(p * vec3(0.9, 1.6, 0.9) + 23.0) * 0.6 + vnoise3(p * vec3(2.9, 4.0, 2.9) - 7.0) * 0.4;
+	if (smoothstep(mat == 3 ? 0.22 : 0.4, mat == 3 ? 0.95 : 0.7, steep) < own) {
+		return ivec2(mat * 4 + state, 0);
+	}
+	float lean = mat == M_SCREE ? 0.22 : (mat == 3 ? 0.06 : 0.0);
+	float bare = bank_bare(p, steep) + lean;
+	int tone = clamp(int(vnoise3(p * vec3(0.7, 1.9, 0.7) + 11.0) * 5.0 - 0.5), 0, 3);
+	if (bare > 0.0) {
+		float above = bank_bare(p + vec3(0.0, 0.22, 0.0), steep) + lean;
+		return ivec2(M_SOIL * 4 + tone, above <= 0.0 ? 1 : 0);
+	}
+	int turf = (mat == 3 || mat == M_SOIL || mat == M_SCREE) ? 0 : mat;
+	return ivec2(turf * 4 + tone, 0);
+}
+
 // Weathered bedrock (region pages): slabs of no two alike, parted by crooked cracks two voxels wide, the odd one
 // split again. Returns (crack 0..1, slab tone -1..1, slab hash). Never a course or a row: bare hills read as paving.
 vec3 bedrock(vec2 v) {
@@ -140,8 +173,21 @@ void fragment() {
 	int mat = ms / 4;
 	int state = ms - mat * 4;
 	float fade = 1.0 - smoothstep(detail_near, detail_far, -VERTEX.z);
+	float under_lip = 1.0;
+	if (region_look && world_nrm.y > 0.04 && world_nrm.y < 0.965 && (mat < 4 || mat == M_VERGE || mat == M_SOIL || mat == M_MOSS || mat == M_SCREE)) {
+		// A bank's cover lies in patches along the slope. The page's cells are squares on the map, so on a steep bank each is an
+		// upright strip, and a cover chosen cell by cell hung there like a pleated curtain: here it is chosen by the place itself.
+		ivec2 bk = bank_cover(world_pos, sqrt(1.0 - world_nrm.y * world_nrm.y) / world_nrm.y, mat, state);
+		if (bk.x != ms) {
+			alb *= lk_pal(look_def_row, bk.x).rgb / max(lk_pal(look_def_row, ms).rgb, vec3(0.004));
+			ms = bk.x;
+			mat = ms / 4;
+			state = ms - mat * 4;
+		}
+		under_lip = bk.y > 0 ? 0.66 : 1.0;
+	}
 	if (region_look) {
-		alb = look_recolour(alb, ms, world_pos, world_nrm, face_kind);   // region pages only (RegionBiomeLook)
+		alb = look_recolour(alb, ms, world_pos, world_nrm, face_kind) * under_lip;   // region pages only (RegionBiomeLook)
 	}
 	if (region_look && abs(world_nrm.y) <= 0.04 && (face_kind - floor(face_kind + 0.05) > 0.1 || (face_kind > 9.5 && face_kind < 10.5))) {
 		// Turf and soil round over their steps: the face takes most of the sky and sun its top does. A small step is a fold in
