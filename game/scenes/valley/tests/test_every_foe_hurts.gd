@@ -93,8 +93,11 @@ func _strike(lv: LivingValley, id: String, spell: bool, give_back := false) -> f
 	var hp0 := float(t["hp"])
 	var before := hp0
 	var tries := 0
+	var home: Vector3 = t["pos"]
 	while tries < 4 and float(t["hp"]) >= before and bool(t.get("alive", false)):
 		tries += 1
+		if OS.get_environment("EF_HOLD") != "":
+			t["pos"] = home                      # (a deer runs from him: back to where it stood)
 		var place := _open_side(lv, t, 5.0 if spell else 1.3)
 		if place == Vector3.INF:
 			return -1.0
@@ -115,7 +118,12 @@ func _strike(lv: LivingValley, id: String, spell: bool, give_back := false) -> f
 		var met := {}
 		var rests := {}                      # what the crosshair rested on before anything left
 		var touch := false
+		var gaps: Array[float] = []          # from him to it, tick by tick from the press
 		for _i in 75:
+			if OS.get_environment("EF_HOLD") != "":
+				t["pos"] = home
+			var off: Vector3 = lv.player_actor.global_position - (t["pos"] as Vector3)
+			gaps.append(snappedf(Vector2(off.x, off.z).length(), 0.01))
 			lv.player_actor.vitals.reset()
 			if lv.last_projectile_fired.is_empty():
 				_lay_on(lv, _heart(t))
@@ -133,6 +141,8 @@ func _strike(lv: LivingValley, id: String, spell: bool, give_back := false) -> f
 		if OS.get_environment("EF_TRACE") != "":
 			if spell:
 				print("      a bolt left %s, touch wanted %s, crosshair on %s at %s" % [not lv.last_projectile_fired.is_empty(), touch, rests.get("collider"), rests.get("point")])
+			if not spell:
+				print("      gap at the press %.2f, after 10/20/30/40 ticks %s, the blade met %s" % [gaps[0], [gaps[10], gaps[20], gaps[30], gaps[40]], str(lv.dungeon_fight().last_of(lv.local_slot)).left(260)])
 			print("    %s %s try %d: hp %.1f -> %.1f, state %s, he %s, me %s, met %s" % [id, "bolt" if spell else "cut", tries, before, float(t["hp"]), t.get("state"), t["pos"],
 				lv.player_actor.global_position, met])
 	return hp0 - float(t["hp"])
