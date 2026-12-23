@@ -1,6 +1,6 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
-## HANDOFF 23 Dec (19:27 UTC; kept true from here on)
+## HANDOFF 23 Dec (19:51 UTC; kept true from here on)
 
 **Branches** (each later one holds the earlier; nothing lies unpushed):
 
@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | `claude/cloud-w-joined-table` | c3bd05fa8 | **Green, READY** for the trunk's line (on 818bd4e47; against `claude/one` 5db69a54 only `tools/theme_lint/baseline.json` conflicts). No `chronicle/` change |
 | `claude/cloud-w-roads-next5` | c3e107b4 | Green; G067, already inside Z's next5 |
-| `claude/cloud-w-joined-next5` | 96957ad74 | **In work: this is the one to carry on.** On next5 ad56426cc with the new trunk. Its 54 suites run now |
+| `claude/cloud-w-joined-next5` | 96957ad74 | **In work: this is the one to carry on.** On next5 ad56426cc with the new trunk. Of its 57 suites 21 are done, all green; the rest run |
 | `claude/cloud-w-open` | 740fbf52c | Inside joined-next5; not needed |
 
 All other `cloud-w-*` branches are inside these two and need no look.
@@ -22,8 +22,8 @@ All other `cloud-w-*` branches are inside these two and need no look.
 
 **Which test proves what:** loops of money `test_w_no_money_loop` (3 minutes, run it after every change to `data/ai/land.json` market); services by role `test_w_duties_live`; debts `test_w_collector_live`; the lord's dues and the caravan's `test_w_manor_dues_live`; trade that moves the realm `test_w_trade_felt`; haggling `test_w_haggle_live`, `test_w_far_haggle_live`; food `test_w_table_live`; mending `test_w_mend_live`; trips, ferry and bank `test_w_travel_live`; the merchant's run `test_w_fix_luxury_live`.
 
-**Known red, not W's:** `test_b5_second_theme_journey` J6 and `test_n_week_e2e` WK01 by quarry (both run on next5 without W); `test_m_deeds_live` F8 (2 checks); `test_player_words` PW3. In `data_tools_ci` four sound gates (three of them for want of `scipy` on this machine), and those of next5 named below.
-**Not proved yet:** `test_w_duties_live` TD7 (the collector in another town) was red because the test let the Chronicle fall behind the clock; mended, it runs again. In Belorgard he is green. Nothing of W has been seen on a GPU.
+**Known red, not W's:** `test_b5_second_theme_journey` J6 and `test_n_week_e2e` WK01 by quarry (both run on next5 without W); `test_m_deeds_live` F8 (2 checks); `test_player_words` PW3. `data_tools_ci` on 96957ad74: every gate passes but the four of sound (`audio_audit`, `audio_synth`, `level_audit`, `music_synth`), which need `scipy`; this machine has none.
+**Not proved yet:** nothing of W has been seen on a GPU. The collector in another town is green now (`test_w_duties_live` TD7).
 
 **Decisions and traps**
 - The price of a lot has one rule: `ValleySurfaces.trade_total` / `unit_mult` = `ValleyLand.unit_bp`, each unit at its own price. The season (`_in_season`) comes first, his glut after it. Do not write a second rule.
@@ -44,7 +44,6 @@ All other `cloud-w-*` branches are inside these two and need no look.
   - **The luxury run no longer pays on seed 11** (PR's prices, as PR's note says). The bound stays tested; new: the waystone also says what is worth carrying to each town, with both prices, and the test carries it.
   - **A deal that gave nothing:** a tenth off a ware at 11 rounded back to 11. A struck price now moves by a copper at least, inside the same bound against loops.
   - Two of the ten were tests that no longer fitted PR's prices or the levy (`test_w_fix_luxury_live` L6, `test_w_fix_trade_live` T5); both are as red on next5 without me.
-  - **To Z, `data_tools_ci` on next5 adc3f5284, none of it mine:** `test_client_prefs` counts 44 preferences where there are 45; `voice_lint` V01 at `en_ui.json:2972` (three words in capitals); `copy_write_lint` at `game/tests/ui/test_compass_goal.gd:344` (a write through a cast is thrown away); `key_usage` K002, the `screen.map.*` keys stand on the allow list and are used now. The sound gates (`audio_audit`, `audio_synth`, `level_audit`, `music_synth`) are red here too; for `audio_audit` the cause is that this machine has no `scipy`, the other three I have not looked into.
   - **For whoever writes tests in the wide country:** the realm's collector stops the player now and his card takes the place of the waystone's. `test_w_travel_live` has `_answer_the_official` for it.
   - **Red on next5 without me** (run on `cloud-w-roads-next5`, which has no trade of mine): `test_b5_second_theme_journey` J6 (another errand is given than the one on the button) and `test_n_week_e2e` WK01 by quarry (150 -> 92 there, 77 with mine; it was 450 before PR's prices). **For N or PR:** stone fetches so little now that a week at the quarry does not feed a man. I leave both red.
 - **What the player meets, new since `cloud-w-watch`:** A62 the collector, A49 the manor's tax day, P80 brewing that pays, G059 the want behind a price, A111 a piece ordered from the smith, A112 and P146 the forge game, the loom and the wheel, A61 haggling, V133 trade that moves the realm, V110 no run and no crime beyond twice honest work (the herb strip too), A13 and P79 meals that do something, P26 mending, a business of one's own, one name for money, the forged year, the ferry both ways, and forge, kitchen, still, loom, wheel, orders and haggling in every town of the country.
