@@ -1,6 +1,6 @@
-# Result 1223_155637_one-playtest3_d (part, 7 to come, by GT6)
+# Result 1223_155637_one-playtest3_d (part, 6 to come, by GT6)
 - branch: claude/pc-playtest3 @ c6f5dee3; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **33 pass, 10 red, 7 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 33
+- **34 pass, 10 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 33
 
 **Core rows 344 (test_world_furnished_inn) to 381 (test_drop_words), taken by GT6 at the lead's word of 13:23 ET.** Counted as in GT7's and GT4's files: the list of b39e1a4d, 457 rows, the five lints first (306 test_wild_scenic_reach, 343 test_z_stations_purse). The row's number stands behind each suite. A red one runs once more alone, then on claude/one 818bd4e4.
 From 18:52 UTC on everything runs on the frozen tree **5ab9c11b** (lead, 13:48 ET); each row says its commit.
@@ -48,6 +48,7 @@ From 18:52 UTC on everything runs on the frozen tree **5ab9c11b** (lead, 13:48 E
 | test_walk_round_live (row 373) | c6f5dee3 | pass | 128 | 3.1 | 0 |
 | test_inn_purse (row 374) | c6f5dee3 | **FAIL** rc=1 | 145 | 4.8 | 0 |
 | test_ws9b_casters (row 375) | c6f5dee3 | pass | 2 | 0.0 | 0 |
+| test_hamlet_resident_lod (row 376) | 5ab9c11b | pass | 156 | 5.3 | 0 |
 | test_hamlet_people_names (row 377) | c6f5dee3 | pass | 2 | 0.0 | 0 |
 | test_vault_hero (row 378) | c6f5dee3 | pass | 48 | 4.0 | 0 |
 | test_vault_journey (row 379) | c6f5dee3 | pass | 279 | 4.8 | 0 |
