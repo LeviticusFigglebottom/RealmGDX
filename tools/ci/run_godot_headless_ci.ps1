@@ -732,6 +732,14 @@ $godotSuites = @(
     @{ Name = "test_dg_ways_siege_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_ways_siege_e2e.gd" }
     # lane DG ways: the unburied man, a mound robbed and mended, the leaning cairn, his own cache, a ditch and a trench, from New Journey (~5 min).
     @{ Name = "test_dg_ways_ground_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_ways_ground_e2e.gd" }
+    # lane DG ore: seams at the old quarry and on the crag's slope, by keys from New Journey, kept by a save; what ten hours of digging pay against honest work (~6 min).
+    @{ Name = "test_dg_ore_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_ore_e2e.gd" }
+    # lane DG ore: the forgotten cellar and one under his own house: food keeps there and rots in a hole (~5 min).
+    @{ Name = "test_dg_cellar_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_cellar_e2e.gd" }
+    # lane DG ore: a pit on a page of the open country (sets REALM_REGION=1 itself): walked away from, unloaded, come back to, saved and loaded (~8 min).
+    @{ Name = "test_dg_country_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_country_e2e.gd" }
+    # lane DG ore: shots, the horse, the river and a passage against dug ground; two hundred strokes' time on the main thread (DG_HITCH_MS widens the 4 ms bound on a crowded box) (~4 min).
+    @{ Name = "test_dg_hold_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_hold_e2e.gd" }
 )
 
 if ($Profile -eq "full") {
