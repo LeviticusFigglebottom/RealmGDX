@@ -18,6 +18,7 @@ const ASK_ID := "stories:ask"
 const ID_PREFIX := "stories:"
 const REACH_M := 2.6
 const MARK_REACH_M := 2.4
+const MEET_FIRST_DEG := 25.0      # who has a meeting with him goes before a passer-by or a companion who has stopped beside them
 const MARK_LAST_DEG := 40.0       # a thing to look at gives way to anybody who stands there to be spoken to (InteractPick score)
 const POLL_S := 1.0
 const CALL_M := 11.0              # so near, the one who asks for him calls out, once
@@ -442,7 +443,8 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		if Vector2(at.x - pos.x, at.z - pos.z).length() > REACH_M * 3.0:
 			continue
 		out.append({"id": "%s%s" % [ID_PREFIX, String(s["line"]) if String(s["line"]) != "" else "singer"], "line": String(s["line"]),
-			"after": bool(s.get("after", false)), "singer": bool(s.get("singer", false)), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true})
+			"after": bool(s.get("after", false)), "singer": bool(s.get("singer", false)), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true,
+			"bias_deg": 0.0 if bool(s.get("singer", false)) else MEET_FIRST_DEG})
 	for m: Dictionary in marks(lv):
 		var at: Vector3 = m["pos"]
 		if Vector2(at.x - pos.x, at.z - pos.z).length() <= MARK_REACH_M:

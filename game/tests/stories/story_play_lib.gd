@@ -47,6 +47,9 @@ var lost: Array = []              # {step, stage, saw, missing}: moments a playe
 var _tmp := ""
 
 
+var chooser: Callable               # (ids on the card) -> the one to press: a player who has made up his mind where it shall end
+
+
 func _init(p_tree: SceneTree, p_tag: String) -> void:
 	tree = p_tree
 	tag = p_tag
@@ -746,6 +749,8 @@ func answer_card(title: String, want: Array, avoid: Array, depth := 4) -> Array:
 			for id: String in ids:
 				if id in ["refuse", "no"]:
 					pick = id
+		elif chooser.is_valid():
+			pick = String(chooser.call(ids))
 		else:
 			for w: String in want:
 				if w in ids:

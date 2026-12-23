@@ -45,6 +45,20 @@ func _vs(v: LivingValley) -> ValleyStories:
 	return ValleyLife.of(v).provider("stories") as ValleyStories
 
 
+## Lets the days pass until the past line's next meeting is held (its wait, its hours), as the game passes them.
+func _until_due(v: LivingValley) -> void:
+	for _n in 12:
+		var e := StoryEngine.of(v.session)
+		var run := e.run_of(0, "past")
+		if String(run.get("state", "")) != "active" or e.ready(run):
+			return
+		ValleyPassage.go(v, maxi(e.minutes_to_meeting(run), 10), "", "", func() -> void: pass)
+		while ValleyPassage.is_running(v):
+			await _frames(1)
+		LJ.press_card(v, "close")
+		await _frames(70)
+
+
 ## Walks to the anchor of the line's current meeting, faces it and says what the interact key would use.
 func _meet(v: LivingValley, anchor: String) -> Dictionary:
 	var at := ValleyStories.anchor_pos(anchor)
@@ -109,6 +123,8 @@ func _run() -> void:
 	var hunter := String(((e.run_of(0, "past")["cast"] as Dictionary)["hunter"] as Dictionary).get("name", ""))
 	_gate("SJ3", String(q.get("status", "")) == "active" and String(q.get("objective", "")).contains(hunter) and String(q.get("objective", "")).contains("green"),
 		"the line is in the journal: who, where, why", q.get("objective", ""))
+	var first_evening: bool = not e.ready(e.run_of(0, "past"))
+	await _until_due(v)
 	var road := ValleyOrientation.of(v)
 	var on_road := road.choose("begin")                  # the guided road is on, with its own errand
 	await _frames(70)
@@ -118,7 +134,7 @@ func _run() -> void:
 	var road_goal := v.hud.goal_text()
 	ValleyStories.planted_no_way = false
 	await _frames(70)
-	_gate("SJ3b", on_road and due_goal.contains(hunter) and road_goal == road.goal_line() and not road_goal.contains(hunter) and v.hud.goal_text() == due_goal, "the goal line names the meeting that is due, before the guided road's errand; planted: without it the road's stands", [due_goal, road_goal])
+	_gate("SJ3b", first_evening and on_road and due_goal.contains(hunter) and road_goal == road.goal_line() and not road_goal.contains(hunter) and v.hud.goal_text() == due_goal, "the goal line names the meeting that is due, before the guided road's errand; planted: without it the road's stands", [due_goal, road_goal])
 
 	# ---- SJ4 the collector
 	var purse0 := ValleyManor.of(s).purse_of(0)
@@ -127,7 +143,7 @@ func _run() -> void:
 	var paid := LJ.press_card(v, "pay")
 	await _frames(2)
 	var purse1 := ValleyManor.of(s).purse_of(0)
-	_gate("SJ4", paid and purse1 == purse0 - 60 and String(e.run_of(0, "past")["stage"]) == "s3", "paying the collector takes 60 from the purse",
+	_gate("SJ4", paid and purse1 == purse0 - 60 and String(e.run_of(0, "past")["stage"]) == "door", "paying the collector takes 60 from the purse",
 		"%s %d -> %d %s" % [str(ids), purse0, purse1, LJ.prompt(v)])
 	LJ.press_card(v, "close")
 	await _frames(2)
@@ -135,7 +151,8 @@ func _run() -> void:
 	# ---- SJ5 the hall, the cottage, the Flagon
 	var path_ok := true
 	var trail: Array[String] = []
-	for step: Array in [["hall", "truth", "s4"], ["cottage", "thank", "s5"], ["flagon", "forgive", "s6"]]:
+	for step: Array in [["flagon", "leave", "s3"], ["hall", "truth", "s4"], ["cottage", "thank", "s5"], ["flagon", "forgive", "s6"]]:
+		await _until_due(v)
 		t = await _talk(v, String(step[0]))
 		var pressed := LJ.press_card(v, String(step[1]))
 		await _frames(2)
@@ -143,6 +160,8 @@ func _run() -> void:
 		await _frames(2)
 		var st := String(e.run_of(0, "past")["stage"])
 		trail.append("%s:%s->%s" % [step[0], str(pressed), st])
+		if not pressed:
+			print("  STUCK at %s: he %s, they %s, target %s, meetings %s, cards %s, hour %.1f" % [step[0], v.player_actor.global_position, ValleyStories.anchor_pos(String(step[0])), str(t), str(e.meetings(0)).left(300), str(LJ.card_ids(v)), e.hour()])
 		path_ok = path_ok and pressed and st == String(step[2])
 	_gate("SJ5", path_ok, "each meeting is where the journal says and moves the line on", trail)
 
@@ -158,6 +177,7 @@ func _run() -> void:
 	s2.release()
 
 	# ---- SJ7 the bridge and the ending
+	await _until_due(v)
 	t = await _talk(v, "bridge")
 	ids = LJ.card_ids(v)
 	var oath := LJ.press_card(v, "comrade")
@@ -166,6 +186,13 @@ func _run() -> void:
 	await _frames(2)
 	t = await _talk(v, "flagon")
 	var said := LJ.press_card(v, "say")
+	await _frames(2)
+	LJ.press_card(v, "close")
+	await _frames(70)
+	await _until_due(v)
+	var market := e.ready(e.run_of(0, "past")) and v.ai_director.clock.is_market_day()
+	t = await _talk(v, "fountain")
+	said = LJ.press_card(v, "both") and said and market
 	await _frames(2)
 	LJ.press_card(v, "close")
 	await _frames(70)
