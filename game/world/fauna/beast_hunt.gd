@@ -512,7 +512,7 @@ func draw_fallen(pts: Array[Vector3], dt: float) -> void:
 			cr.advance(play, "perch" if cr.has_clip("perch") else "stand", 0.0, 0.0, 0.0)
 			b = b * Basis(Vector3.BACK, PI * 0.5)
 		cr.add(Transform3D(b.scaled(Vector3.ONE * float(r.s)), at + (Vector3(0.0, 0.08, 0.0) if not cr.has_clip("dead") and not bool(r.get("alive", false)) else Vector3.ZERO)), play, 0,
-			Color(0.72, 0.6, 0.56) if bool(r.dressed) else Color.WHITE)
+			BeastTracks.colour("dressed") if bool(r.dressed) else Color.WHITE)
 
 
 ## The interact rule's candidates: what lies within reach and is not dressed yet.

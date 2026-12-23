@@ -5,7 +5,7 @@ extends Node3D
 ## viewer; the pool's buffer is written only when a print is added; fading is the shader's (age and distance), so prints
 ## that lie there cost one draw call and no script.
 ##
-## The shapes are a creature file's own `track` (tools/creatures/make_wild.py); the older species have theirs in PLAIN.
+## The shapes are a creature file's own `track` (tools/creatures/make_wild.py); the older species have theirs in the theme (lands/beast_tracks.json).
 
 const MAX := 224
 const NEAR_M := 32.0
@@ -14,17 +14,6 @@ const CELL := 16                         # of the atlas, a side
 const UP_M := 0.006
 const STEP_M := 0.06                     # over a step in the ground there is no print
 enum On { NONE, SNOW, MUD, SAND }
-
-const PLAIN := {
-	"cloven": {"prints": {"hind": [".##.##.", ".##.##.", "###.###", "###.###", "###.###", "###.###", ".##.##."]}, "cell_m": 0.0095, "stride_m": 0.62, "gauge_m": 0.16},
-	"cow": {"prints": {"hind": ["..##.##..", ".###.###.", "####.####", "####.####", "####.####", "####.####", ".###.###.", "..##.##.."]}, "cell_m": 0.0145, "stride_m": 0.8, "gauge_m": 0.3},
-	"hoof": {"prints": {"hind": ["..#####..", ".#######.", "####.####", "###...###", "###.#.###", "##..#..##", "##.###.##", ".#.###.#."]}, "cell_m": 0.0145, "stride_m": 0.95, "gauge_m": 0.26},
-	"paw": {"prints": {"hind": ["..#...#..", "..#...#..", "#.##.##.#", "#.......#", "...###...", "..#####..", ".#######.", ".##...##."]}, "cell_m": 0.0068, "stride_m": 0.36, "gauge_m": 0.07},
-	"hare": {"prints": {"hind": [".#.", "###", "###", "###", "###", ".#."]}, "cell_m": 0.011, "stride_m": 0.4, "gauge_m": 0.09},
-	"claw": {"prints": {"hind": ["...#...", "#..#..#", "##.#.##", ".#####.", "..###..", "...#...", "...#..."]}, "cell_m": 0.0095, "stride_m": 0.2, "gauge_m": 0.07},
-}
-const WHOSE := {"deer": "cloven", "stag": "cloven", "goat": "cloven", "wild_antelope": "cloven", "boar": "cloven", "cow": "cow", "horse": "hoof",
-	"fox": "paw", "wolf": "paw", "rabbit": "hare", "hen": "claw", "wild_heron": "claw"}
 
 const SHADER := """
 shader_type spatial;
@@ -70,6 +59,16 @@ var _rule := {}                          # creature -> its track row
 var _img: Image = null
 var _next := 1                           # atlas cell 0 is drops of blood
 var _tex: ImageTexture = null
+
+
+## The table of the older species' feet, and the colours of blood and of a dressed carcass.
+static func table() -> Dictionary:
+	return ThemeData.table("lands/beast_tracks.json")
+
+
+static func colour(what: String) -> Color:
+	var c := table().get(what, [1, 1, 1]) as Array
+	return Color(float(c[0]), float(c[1]), float(c[2]))
 
 
 func setup(p_ground: Callable, p_soil: Callable) -> void:
@@ -120,7 +119,7 @@ func tick(dt: float) -> void:
 func rule(creature: String) -> Dictionary:
 	if not _rule.has(creature):
 		var own: Variant = CreatureLibrary.spec_of(creature).get("track") if CreatureLibrary.has(creature) else null
-		_rule[creature] = own if own is Dictionary else PLAIN.get(String(WHOSE.get(creature, "")), {})
+		_rule[creature] = own if own is Dictionary else (table().get("prints", {}) as Dictionary).get(String((table().get("whose", {}) as Dictionary).get(creature, "")), {})
 	return _rule[creature]
 
 
@@ -144,7 +143,7 @@ func _foot(creature: String, fore: bool) -> Dictionary:
 					if line[x] == "#":
 						# the wall of the print towards the toes catches a little light
 						var rim := x >= over.length() or over[x] != "#"
-						_img.set_pixel(o.x + x0 + x, o.y + y0 + y, Color(0.56 if rim else 0.48, 0.5, 0.5, 1.0))
+						_img.set_pixel(o.x + x0 + x, o.y + y0 + y, Color(0.56 if rim else 0.48, 0.5, 0.5, 1.0))      # theme-lint: ok (a height, no colour)
 			got.append({"i": _next, "m": float(r.get("cell_m", 0.01)) * CELL})
 			_next += 1
 		_tex.update(_img)
@@ -179,7 +178,7 @@ func _lay(i: int, m: float, p: Vector2, yaw: float, age: float, red: bool) -> bo
 	var c: Color = soil[1]
 	var rough := 0.95
 	if red:
-		c = Color(0.115, 0.012, 0.009)
+		c = colour("blood")
 		rough = 0.4
 	else:
 		match int(soil[0]):
