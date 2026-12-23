@@ -1,9 +1,9 @@
-# REALM: Living World, playtest of 2026-12-23 (`427dbe9da`): DRAFT, nothing is published
+# REALM: Living World, playtest of 2026-12-23 (`34a68b2fa`): DRAFT, nothing is published
 
 A playtest build of the overhaul in progress. It is a pre-release: `main` has not taken the overhaul yet.
 
 ## Download and run
-1. Download **`REALM_Playtest_427dbe9da_win64.zip`** (`173583566` bytes, SHA-256 `e9715d3511a5b52856e7ab214a5ad39bcedfd6b8bb21f755717618479214271e`).
+1. Download **`REALM_Playtest_34a68b2fa_win64.zip`** (`173582280` bytes, SHA-256 `b0a01a0800562f05ab249283c43e78960371401f8e478ab22372ef9ce2c6ca79`).
 2. Extract it to any folder.
 3. Run `PLAY_REALMGDX.bat` (or `RealmGDX.exe`). `HOW_TO_PLAY.txt` lists the controls.
 
