@@ -251,6 +251,7 @@ PlotOdds plot_odds(const World& w, EntityId actor, EntityId faction);
 enum PlotFate : u8 { PFA_GALLOWS = 0, PFA_PRISON = 1, PFA_EXILE = 2 };
 PlotFate plot_fate(const World& w, EntityId actor, EntityId faction, bool leads);
 i64 plot_reward(const World& w, EntityId actor, EntityId faction);
+fx plot_leak(const World& w, const Situation& s);              // sys_politics.cpp: found out by the court, a month
 // Winning a person over (persuade, pay `amount` cp, or a claimant asked to stand): the chance they say yes, and the
 // chance they tell the ruler if they say no. `kin`: the ruler's own family, who keep faith.
 struct PlotApproach { fx accept = 0, tell = 0; bool kin = false; };

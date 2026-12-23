@@ -2024,7 +2024,7 @@ A player overturns a ruler through the realm's own plot machinery (§6.11 `SK_PL
 monthly uncovering in `faction_decide`, `OP_REVEAL_PLOT`), with reach and odds scaled by `deed_standing` (1..4:
 fame, office, wealth, the notables who think well of them; docs/VISION.md section 2.1). `OP_P_PLOT` (appended `Op`)
 is a `PlayerCommand`: target = the realm the actor is sworn to, `a0` = `PlotAction` (`start 1, join 2, back 3,
-win_persuade 4, win_pay 5, strike 6, revolt 7, expose 8, leave 9`, append-only), `a1` = the person acted on (a
+win_persuade 4, win_pay 5, strike 6, revolt 7, expose 8, leave 9, hear 10`, append-only), `a1` = the person acted on (a
 claimant, someone to win), `a2` = the gift in copper pennies (win_pay; the GDScript purse pays it, as `OP_P_TAX`
 §20.10, and the person's wealth rises by `a2 / politics.tax_cp_per_coin`).
 
@@ -2037,7 +2037,7 @@ the organiser needs standing 3 (a backed claimant who stands in the plot sits in
 land outside the capital; `expose` needs a known plot one does not lead. A refusal is logged as
 `{tick, slot, seq, 400 + PlotReject}` (`no_actor 1, bad_action 2, bad_realm 3, not_sworn 4, is_ruler 5, standing 6,
 no_plot 7, plot_exists 8, in_plot 9, not_member 10, not_organizer 11, bad_target 12, funds 13 (the desk's purse),
-unknown_plot 14, no_lands 15`).
+unknown_plot 14, no_lands 15, not_ready 16`).
 
 **State (no new chunk).** The plot is an `SK_PLOT` Situation as before; a player's plot also uses `wanting[1]` (the
 claimant it means to seat), `wanting[2]` (the player organising a plot someone else leads), and, once revealed,
@@ -2084,6 +2084,21 @@ subkind prison, payload0 = the release tick, `PF_CAPTIVE`, the gallows instead f
 ruler, kindness < -20); from 3 exile (liege 0, office and rank lost, `PF_OUTLAW`, `Exile`) and a price on their head
 (`BountyPosted`, payload0 = 150 x standing). A daily serial pass (`release_plot_prisoners`, only with player slots)
 frees a prisoner on their day (`Pardon`, caused by the sentence). NPC plotters are judged as before.
+
+**The plot as people (2026-12-23, cloud U; `docs/cloud/u/PLOT.md`).**
+- `hear` (10): somebody told the actor of the realm's plot. Refused without an open plot (`no_plot`) or to one who is in it. The actor
+  then knows its leader (a relation of 20), so `join` and `expose` are open to them (`plot_known`). No event, no draw.
+- A member who does not organise the plot may give the word (`strike`; `politics.model living`, the organiser not a player): the
+  plot's own leader strikes at `plot_odds` as above, if `leader_dares`: strike odds of at least 0.10 - 0.05 x the leader's boldness;
+  else `not_ready` (16) and nothing is lost. `OP_STRIKE` (a leader's own hour, §20.12 S04) now also comes with a player among
+  the members, never when a player leads or organises.
+- A coup thanks a player who stood in it without leading or sitting: fame 0.3, 400 of the new ruler's regard, and the informer's sum
+  from the treasury (`plot_reward`). An informer loses 400 of the regard of each plotter given up.
+- A ruler who is a player may `expose` the plot against them (`a2` = 1: its leader hangs, else is exiled): `PlotRevealed.subkind`
+  = ruler (4), actor 2 = the ruler; no reward. Any other act stays `is_ruler`.
+- Reads: `plot_state` adds `fate` (gallows | prison | exile, `sentence_plotter`'s rule), `reward`, `cp_per_coin`, `formed_tick`,
+  `formed_event`, `leak` (the court's monthly chance, `plot_leak`), `dares`; `plot_people(actor_id)` lists the plotters, the leader
+  first, each with what they hold against the ruler (`why`: the Facts their opinion is made of, heaviest first).
 
 **No player, no change.** Every path starts from an `OP_P_PLOT` or a player's membership; the `OP_REVEAL_PLOT`
 changes (the informer and how on the event, the act as its first cause) apply only when its command carries them,
