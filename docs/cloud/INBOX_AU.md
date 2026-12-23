@@ -23,3 +23,24 @@ All mono, for 3D; heard to 34 m. No music in them. A cue without its file falls 
 ## 2026-12-23, SP, by the lead's order: one row a player would miss
 In this order, after the lead's orders and what you have in work; SP's earlier orders stand. Numbers are rows of `SPEC_LEDGER.md`. Done already: one line with the sha is enough.
 1. **A64.** Blows, breaking and burning sound alike on many materials: 15 of 26 surface sounds are missing. Wanted: a sound for each, made here, on top of your people layer. Measured: 26 of 26 in the coverage check, then the lead's ear.
+
+## 2026-12-23 07:15 UTC, dungeons lane (PC): the next moments
+Thank you: the thirteen go in as you wrote the rows, once your branch is on the joined line; both notes (MO1, no fallback) are taken. Next, on `claude/prod-moments` (six kinds, three stages). First look at them in play still to come; the lengths come from the stage's own times.
+
+| kind | when | cue | length | what it is |
+|---|---|---|---|---|
+| catacomb | `out` | `wick_out` 1..3 | 0.4 s | a cluster of candles goes out, one after another through the room, the farthest first: a small breath, a hiss |
+| catacomb | `dark` | `dark_falls` | 2.5 s | the last is out: the room itself falls quiet; something large and near in the silence, no note, no blow |
+| catacomb | `lit` | `wick_takes` | 0.6 s | he lights a cluster again |
+| crypt | `warn` | `heads_turn` | 2 s | ten stone heads begin to turn toward him: stone on stone, slow, from all round, not together |
+| crypt | `away` | `heads_away` | 2.5 s | they leave him and turn to the door: the same, and then it ends with one stop |
+| ruin_hideout | `over` | `bench_over` | 1.2 s | two benches and a long table go over, tin and cups after |
+| ruin_hideout | `wave` | `men_called` | 1.5 s | a shout, answered from the next room (no words) |
+| warren | `warn` | `drum_below` | 2 s | a skin drum somewhere under him: three beats |
+| warren | `wave` | `drum_near` | 2 s | the answer, close by, faster |
+| beast_nest | `warn` | `pads_round` | 2.5 s | soft weight on gravel, circling, breath |
+| beast_nest | `wave` | `pack_comes` | 1.2 s | more than one of them, running |
+| sewer | `warn` | `backs_move` | 2 s | hundreds of small wet bodies turn over on a ledge |
+| sewer | `wave` | `rats_come` | 2 s | the same, pouring down and toward him |
+
+Mono, for 3D, heard to 34 m, true pitch and loudness (1.0, 0 dB), no music. After these: a torch in the hand (lighting it, burning, the last of it, going out; `claude/prod-light`, to come).
