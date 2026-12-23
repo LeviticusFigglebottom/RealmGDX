@@ -31,6 +31,8 @@ const FOLLOW_M := 22.0
 var vol: VoxelVolume
 var sz: Vector3i
 var cols: Dictionary = {}          # Vector2i -> PackedInt32Array
+var open: Array = []               # [lo, hi) of every door of the level: whoever stands before him has opened the way
+var jump := JUMP                   # --jump=N: a planted fault, he jumps as high as that (60: there must be safe places)
 
 
 func _initialize() -> void:
@@ -47,6 +49,7 @@ func _arg(n: String, d: String) -> String:
 func _run() -> void:
 	var only := Array(_arg("only", "").split(",", false))
 	var n := int(_arg("seeds", "3"))
+	jump = int(_arg("jump", str(JUMP)))
 	var rooms := 0
 	for id: String in SitePreset.ids():
 		if only.is_empty() or only.has(id):
@@ -75,7 +78,16 @@ func _run() -> void:
 
 
 func _solid(x: int, y: int, z: int) -> bool:
-	return x < 0 or y < 0 or z < 0 or x >= sz.x or y >= sz.y or z >= sz.z or vol.get_voxel(x, y, z) != 0
+	if x < 0 or y < 0 or z < 0 or x >= sz.x or y >= sz.y or z >= sz.z:
+		return true
+	if vol.get_voxel(x, y, z) == 0:
+		return false
+	for b: Array in open:
+		var l: Vector3i = b[0]
+		var h: Vector3i = b[1]
+		if x >= l.x and x < h.x and y >= l.y and y < h.y and z >= l.z and z < h.z:
+			return false
+	return true
 
 
 func _stand(x: int, cy: int, z: int, tol := 6) -> int:
@@ -133,6 +145,9 @@ func _room(label: String, p: Dictionary, body: Dictionary) -> void:
 	vol = built.volume
 	sz = vol.get_size()
 	var o: Vector3i = built.get("origin", Vector3i.ZERO)
+	open = []
+	for bk: Dictionary in built.blockers:
+		open.append([(bk.lo as Vector3i) - o, (bk.hi as Vector3i) - o])
 	var walk := SiteDungeonWalk.lint(built, p, lv, {keep_reach = true})
 	var reach: Dictionary = walk.get("reach", {})
 	var mp: Dictionary = (built.mission_points as Dictionary).get("boss", {})
@@ -230,12 +245,17 @@ func _room(label: String, p: Dictionary, body: Dictionary) -> void:
 		for c: Vector3i in hero.keys():
 			for dx in [-8, -4, 0, 4, 8]:
 				for dz in [-8, -4, 0, 4, 8]:
-					for y in range(c.y + JUMP, c.y + 4, -1):
+					for y in range(c.y + jump, c.y + 4, -1):
 						var q := Vector3i(c.x + dx, y, c.z + dz)
 						if _solid(q.x, y - 1, q.z) and not _solid(q.x, y, q.z):
 							if not pts.has(q) and not hero.has(q) and _clear(q):
 								hero[q] = true
 							break
+	var ups := 0
+	var top := 0
+	for c: Vector3i in hero:
+		ups += int(bool(hero[c]))
+		top = maxi(top, c.y - start.y)
 	var safe := 0
 	var sword := 0
 	var bow := 0
@@ -281,6 +301,7 @@ func _room(label: String, p: Dictionary, body: Dictionary) -> void:
 			hs[key] = int(hs.get(key, 0)) + 1
 			if ex == "":
 				ex = str(q + o)
+	print("  up: %d places by a jump, the highest place of a hero %.1f m over his floor" % [ups, top * S])
 	print("  safe: of %d places of a hero %d out of his reach (%d by a jump); with a sword on him %d, with a bow %d; heights over his floor %s, one at %s" % [hero.size(), safe, jumped, sword, bow, str(hs), ex])
 	# shot at from the other rooms of the level
 	var from: Dictionary = {}
@@ -301,7 +322,12 @@ func _room(label: String, p: Dictionary, body: Dictionary) -> void:
 		if seen > 0:
 			from[String(rid)] = "%d places from %.0f m" % [seen, best]
 	print("  seen from other rooms: %s" % str(from))
-	_way(built, o, start, far, inside, body)
+	_doors(built, o, lo, hi, far, body)
+	_way("the entrance", built.entrance_pos as Vector3i, o, start, far, inside, body)
+	for rid: Variant in ((p.levels[lv] as Dictionary).get("entries", []) as Array):
+		var er: Dictionary = (built.rooms as Dictionary).get(rid, {})
+		if not er.is_empty():
+			_way("the stair room %s" % str(rid), er.centre as Vector3i, o, start, far, inside, body)
 
 
 func _clear(q: Vector3i) -> bool:
@@ -334,9 +360,44 @@ func _flood(start: Vector3i, pts: Dictionary, may: Callable) -> Dictionary:
 	return out
 
 
-## The last way in, from the place the level is entered: along the steps of `far` back to him.
-func _way(built: Dictionary, o: Vector3i, start: Vector3i, far: Dictionary, inside: Callable, body: Dictionary) -> void:
-	var ent: Vector3i = (built.entrance_pos as Vector3i) - o
+## Each doorway of his room (a place just inside whose neighbour is out): is there a place in it, abreast of where one
+## walks through, at which he has room; where not, what stops him: the least width at his shoulders and the least height.
+func _doors(built: Dictionary, o: Vector3i, lo: Vector3i, hi: Vector3i, far: Dictionary, body: Dictionary) -> void:
+	for d: Dictionary in built.doors:
+		var b: Vector3i = (d.base as Vector3i) - o
+		if b.x < lo.x - 24 or b.x > hi.x + 24 or b.z < lo.z - 24 or b.z > hi.z + 24 or b.y < lo.y - 24 or b.y > hi.y:
+			continue
+		var n: Vector3i = d.n
+		var side := Vector3i(absi(n.z), 0, absi(n.x))
+		var worst := 1.0
+		var r := int(float(body.r) * 16.0)
+		var h_at := [999, 999]                # headroom in the middle, and at his shoulders
+		for k in range(0, int(d.depth) + 1, 2):
+			var ok := 0
+			var tried := 0
+			for s in range(-int(d.w) / 2, int(d.w) / 2 + 1, 2):
+				var c := b + side * s - n * k
+				var y := _stand(c.x, b.y, c.z, 12)
+				if y < 0:
+					continue
+				tried += 1
+				ok += int(_fits(Vector3i(c.x, y, c.z), body))
+			if tried > 0:
+				worst = minf(worst, float(ok) / tried)
+			var m := b - n * k
+			for i in 2:
+				for e in ([0] if i == 0 else [-r, r]):
+					var hh := 4
+					while hh < 160 and not _solid(m.x + side.x * int(e), m.y + hh, m.z + side.z * int(e)):
+						hh += 1
+					h_at[i] = mini(int(h_at[i]), hh)
+		print("  door %s %d wide %d high %d deep: room for him abreast %d%% of it at the worst; headroom middle %.1f m, at his shoulders %.1f m" % [
+			str(d.id), int(d.w), int(d.h), int(d.depth), int(worst * 100.0), int(h_at[0]) * S, int(h_at[1]) * S])
+
+
+## The last way in, from `whence`: along the steps of `far` back to him.
+func _way(whence: String, ent0: Vector3i, o: Vector3i, start: Vector3i, far: Dictionary, inside: Callable, body: Dictionary) -> void:
+	var ent := ent0 - o
 	var at := start
 	var bd := INF
 	for c: Vector3i in far:
@@ -380,7 +441,7 @@ func _way(built: Dictionary, o: Vector3i, start: Vector3i, far: Dictionary, insi
 			thin = mini(thin, w)
 			if int(left * 4.0) % 8 == 0:
 				prof.append("%.0f:%+.1f/%.1f/%.1f" % [left, (at.y - start.y) * S, w * S, h * S])
-	print("  way: comes into the room %.1f m before him, first seen at %.1f m; the last way out there narrowest %.1f m, lowest %.1f m, falls %.1f m to his floor; [m before him: height over his floor/width/headroom] %s" % [
+	print("  way from %s: comes into the room %.1f m before him, first seen at %.1f m; the last way out there narrowest %.1f m, lowest %.1f m, falls %.1f m to his floor; [m before him: height over his floor/width/headroom] %s" % [whence,
 		into, seen, thin * S, low * S, (y16 - start.y) * S if y16 != -9999 else 0.0, ", ".join(prof)])
 
 
