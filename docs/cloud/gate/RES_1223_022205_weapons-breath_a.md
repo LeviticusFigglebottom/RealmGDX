@@ -1,5 +1,7 @@
-# Result 1223_022205_weapons-breath, part A: the eight suites (in parts, by GT3; part B, the bots, is GT4's)
+# Result 1223_022205_weapons-breath, part A: the eight suites (final, 02:44 UTC, by GT3; part B, the bots, is GT4's)
 - branch: claude/fix-defeat-breath @ 2fbc6d7b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 2 other jobs beside
+
+**In short: nothing red here but the new test's own two rows.** test_valley_breath, one word mended, 7 of 9: BR2 (the goblin 0.3 m from him in the breath, his health whole) and BR7 (nobody fells him in the open, so nothing is measured). Green: bout_and_guard, health_and_minute, ws8b_ranged_spells, journey_card, every_foe_hurts (6 of 6 in the second run). Red on a62d002e with the same numbers: ws8_dungeon_occupants W3, foes_come FC6 (11.7 s).
 
 **test_valley_breath as it came: BR0 red, then it hangs on a script error. One word is wrong:** the barrow's foes are of species `goblin_tribe`, the test looks for `goblin` (seen in the live valley of seed 42: 3 skeleton, 2 giant_spider, 3 goblin_tribe, the hero below).
 ```
