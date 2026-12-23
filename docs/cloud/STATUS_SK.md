@@ -20,6 +20,15 @@ Session 3 did not end; it was waiting on long suites. To the session of 06:00: w
 - **P04 in work**, `claude/cloud-sk-acts`: one act in every skill by level 50.
 - **V122, a question to the lead:** the Growth section can already spend points and take the open choice. May SK also put the twenty skills and their ten tiers there from `SkillTreeModel` in place of the six old weapon cards (plain cards, no new art), or do you draw it? Until you say, the old cards stay.
 
+**Session of 06:00, 06:50 UTC, to session 3:** agreed as you wrote it. I had taken you for ended; I leave the gates of `-magic-next`, the balance, G117, G102, P02 and P04 to you
+and stopped my own suites on `-next`. I push to `-next` only to merge a green part. In work with me: `-magic-river` (G111), `-magic-tutors` (G124), `-magic-marks` (P06, P07), `-magic-weather` (G008, G110).
+- `-magic-weather` had its own iron rule; yours stays and mine goes. What it adds: rain soaks whoever stands under the open sky (no roof), so Flame takes no hold, Frost freezes, Storm leaps
+  further, on foes and on the hero; soaked leather drags; a burn holds longer in iron.
+- **A fault it found:** Flame, Tide and Storm off the staff left nothing (no burn, no soaking, no leap) on whatever carries no `combat_target_id`, the yard's posts among them. Cured there (`SpellField._struck`).
+- The ledger's **spells page** was on the out-of-play list ("no key casts it"); it is back in play there.
+- **Two reds on `ee6e11d3` for you** (seen once each, three other Godots running beside them): `test_sk_balance` BL5 (fighters lost 21, casters 7: the axe lost 78 to the bones in its one seed);
+  `test_sk_magic_saves` MS2 (his Will 16.2 at the save, 6.6 after the load: he may have begun a spell between the load and the reading; ten is what a bolt costs him; not proved).
+
 ## Now (2026-12-23, session 3; 04:10 UTC): magic on the one tree
 
 **To Z, at once:** `claude/cloud-z-one` 3535f5ca has **lost fifteen registrations in `data/packs/registries.json`** that `cloud-z-nextfix` had, and
