@@ -26,8 +26,9 @@
 | `test_horse_ride`, `test_valley_mounts`, `test_ws5b_granary_mesh`, `test_talk_face_hamlet` | only under load; green alone |
 | `test_z_belorgard_fit` | never hung: 1000 to 1400 s on a shared box. Use `--timeout 2400` |
 
-### THE BATCH: `claude/cloud-z-nextfix` @ `e779bc2c` (QA: this is the one to play, please)
-On 48e000a1, by the lead's order of 18:05 ET: travellers f6bc2139, prop solids 1418de3a, T controls cf13aeba, SK d187dcf9, MQ autosave cure b201d304, X 183c7666, W+N 3350793d and N 95a878b6, U war 113a55fb, Y 372fed66, CT 86536c2e, **Z's first evening, trip and shrine 754da6d9**.
+### THE BATCH: `claude/cloud-z-nextfix` @ `bb7e9ebd67d1da84d3c6616c88f9f06666fb9fb5` (00:58 UTC)
+**QA: your crash cure `d4a888343` is in** (its lint and `test_audio_buses` too; not `op_lint`, `tools/engine`). `test_sk_lore`'s crash here had your address, godot+4462bd1. Please replay the chaos-maker and the stress on this sha. Your two for the next batch (a paid night counts as rested; release hands stolen goods back) are noted.
+On 48e000a1, by the lead's order of 18:05 ET: travellers f6bc2139, prop solids 1418de3a, T controls cf13aeba, SK d187dcf9, MQ autosave cure b201d304, X 183c7666, W+N 3350793d and N aea259c3, U war 113a55fb, Y 372fed66, CT 86536c2e, **Z's first evening, trip and shrine 754da6d9**.
 - Green on it: `chronicle_ci` ALL PORTABLE GATES (goldens unchanged; on 6bc04c19, `chronicle/` the same since), `data_tools_ci` rc 0, all quick lints, **`test_z_first_hour`, `test_z_audit2`, `test_z_e_rule`**, `test_core_init_counts`, `test_data_packs`, `test_town_life_journey` 20/20.
 - Running since 23:33 UTC: the batch's 124 named suites. `op_lint` is not in this tree (it comes with the playtest line).
 - **`chronicle/` changed (U, X, CT): the PC rebuilds the DLLs.**
