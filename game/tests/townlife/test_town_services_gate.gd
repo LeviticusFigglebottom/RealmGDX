@@ -251,22 +251,10 @@ func _river(rec: Dictionary) -> Dictionary:
 func _witness(rec: Dictionary) -> Dictionary:
 	var towns: ValleyLawTowns = c.life().towns_of(c.v)
 	var tw := towns.town(int(rec["settlement_id"]))
-	for _t in 3:
-		var eyes := towns.observers(c.v.session.deeds.ensure())
-		var best: Dictionary = {}
-		var most := -1
-		for pt: Dictionary in SettlementServices.points_of(SettlementServices.design_of(c.v), SettlementServices.kit_of(c.v)):
-			if String(pt["kind"]) != "stall" or int((pt["rec"] as Dictionary)["settlement_id"]) != int(rec["settlement_id"]) or not (pt["stall"] as Dictionary).has("piece"):
-				continue
-			var near := eyes.filter(func(o: Dictionary) -> bool: return Vector2((o.pos as Vector3).x - (pt["pos"] as Vector3).x, (o.pos as Vector3).z - (pt["pos"] as Vector3).z).length() < 14.0).size()
-			if near > most:
-				most = near
-				best = pt
-		if best.is_empty():
-			return {"ok": false, "how": "no stall on the square"}
-		await c.walk_and_press(best["pos"], 1.0)
-		await c.D.click("steal")
-		await c.D.frames(6)
+	var skip := {}
+	for _t in 6:
+		if not await _theft(rec, skip):
+			return {"ok": false, "how": "nothing to steal in sight of anybody"}
 		var store: Object = c.v.session.deeds.store
 		var saw := tw.agents.filter(func(a: SettlementCrowd.Agent) -> bool: return towns.what_saw(a.key) != "" and a.phase != SettlementCrowd.PH_INDOORS)
 		if saw.size() < 2:
@@ -297,7 +285,7 @@ func _witness(rec: Dictionary) -> Dictionary:
 		if said.size() >= 2:
 			return {"ok": true, "how": "2 of %d say so" % saw.size(), "saw": str(said)}
 		return {"ok": false, "how": "%d saw it, %d said so" % [saw.size(), said.size()], "saw": str(said) + str(store.extra.size())}
-	return {"ok": false, "how": "fewer than two saw three thefts"}
+	return {"ok": false, "how": "fewer than two saw six thefts"}
 
 
 func _court(rec: Dictionary, full: bool) -> Dictionary:
@@ -308,7 +296,7 @@ func _court(rec: Dictionary, full: bool) -> Dictionary:
 	d["ok"] = row and "plead_guilty" in c.D.card_ids()
 	if not bool(d["ok"]):
 		d["how"] += ": no bench"
-		d["saw"] = "%s, charges %s" % [str(d["ids"]), str(c.law().charges_here(_slot()))]
+		d["saw"] = "%s -> %s (%s), charges %s" % [str(d["ids"]), str(c.D.card_ids()), str(row), str(c.law().charges_here(_slot()))]
 		await _leave()
 		return d
 	if full:
@@ -357,17 +345,51 @@ func _gaol(rec: Dictionary, full: bool) -> Dictionary:
 	return d
 
 
+## One theft where most people are about: from a stall on the square, else by the thief's act of an open shop (each shop once).
+## False when there is none left.
+func _theft(rec: Dictionary, skip: Dictionary) -> bool:
+	var sid := int(rec["settlement_id"])
+	var eyes: Array = c.life().towns_of(c.v).observers(c.v.session.deeds.ensure())
+	var near := func(at: Vector3) -> int:
+		return eyes.filter(func(o: Dictionary) -> bool: return Vector2((o.pos as Vector3).x - at.x, (o.pos as Vector3).z - at.z).length() < 14.0).size()
+	var spots: Array = []
+	for pt: Dictionary in SettlementServices.points_of(SettlementServices.design_of(c.v), SettlementServices.kit_of(c.v)):
+		if String(pt["kind"]) == "stall" and int((pt["rec"] as Dictionary)["settlement_id"]) == sid and (pt["stall"] as Dictionary).has("piece"):
+			spots.append([100 + int(near.call(pt["pos"])), pt])
+	for b: Dictionary in c.tl().businesses(c.v):
+		if String(b["sid"]) == "s%d" % sid and not skip.has(b["bid"]) and c.tl().is_open_now(c.v, b) and not (TownCatalog.kind(String(b["kind"])).get("thief", {}) as Dictionary).is_empty():
+			spots.append([int(near.call(b["pos"])), b])
+	spots.sort_custom(func(x: Array, y: Array) -> bool: return int(x[0]) > int(y[0]))
+	for s: Array in spots.slice(0, 12):
+		var what: Dictionary = s[1]
+		var seq: int = c.v.session.deeds.next_seq()
+		if what.has("stall"):
+			await c.walk_and_press(what["pos"], 1.0)
+			await c.D.click("steal")
+			await _leave()
+			SettlementServices.of(c.v).close_card()
+		else:
+			skip[what["bid"]] = true
+			await c.D.go_to(what)
+			await c.D.press(&"interact")
+			await c.D.frames(3)
+			await c.D.click("act:" + String((TownCatalog.kind(String(what["kind"]))["thief"] as Dictionary)["id"]))
+			await _leave()
+		await c.D.frames(6)
+		if c.v.session.deeds.next_seq() != seq:
+			return true
+	return false
+
+
 ## A theft that is charged, for the lock-up's sake.
 func _witness_free(rec: Dictionary) -> bool:
-	for _t in 5:
-		for pt: Dictionary in SettlementServices.points_of(SettlementServices.design_of(c.v), SettlementServices.kit_of(c.v)):
-			if String(pt["kind"]) == "stall" and int((pt["rec"] as Dictionary)["settlement_id"]) == int(rec["settlement_id"]) and (pt["stall"] as Dictionary).has("piece"):
-				await c.walk_and_press(pt["pos"], 1.0)
-				await c.D.click("steal")
-				await c.D.frames(6)
-				if not (c.law().charges_here(_slot()) as Array).is_empty():
-					return true
-		await c.seconds(4.0)
+	var skip := {}
+	for _t in 8:
+		if not await _theft(rec, skip):
+			return false
+		if not (c.law().charges_here(_slot()) as Array).is_empty():
+			return true
+		await c.seconds(3.0)
 	return false
 
 

@@ -1014,6 +1014,9 @@ func tick(dt: float) -> void:
 	if _announced_arrest != int(g.cause) and bool(g.get("here", true)):
 		_announced_arrest = int(g.cause)
 		_toast("%s of the watch is asking after you." % String(g.guard_name))
+	var bench := ValleyLawLife.of(valley)
+	if bench != null and bench.card_kind() == "court":
+		return                      # he stands before the bench: the watch waits for what it says
 	if is_card_open() or pos == Vector3.INF or law_hold or _resist_grace > 0.0 or _in_a_fight():
 		return
 	if agent != null and (agent.get(&"pos") as Vector3).distance_to(pos) <= GUARD_REACH_M:
