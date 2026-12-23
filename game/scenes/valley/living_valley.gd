@@ -681,6 +681,7 @@ func _ready() -> void:
 		if not init_wild_st.is_empty():
 			wilderness_sites.import_state_dict(init_wild_st)
 	_rt_mark(&"restore_states")  # P1 perf: _ready phases
+	ValleyWeIce.of(self)  # cloud WE: the frozen millpond, there before a load sets anybody down on it
 	ValleyEconomyBinding.of(self).after_world_ready()  # WS7: combat hooks, restored position/loadout/roadside state
 	ValleyRoadTravel.of(self)  # W travel: fast travel, the road, news on arrival, counting house, ferry
 	ValleyWeRoads.of(self)  # cloud WE: mud and snow under foot, hoof and wheel; the Chronicle hears what lies on the roads
@@ -1658,6 +1659,9 @@ func _resolve_valley_surface(actor: RigActor, at: Vector3) -> int:
 	if _in_dungeon:
 		return VoxelPalette.Surface.STONE
 	# B1 readers: the ground's material at the foot's world position, any page (docs/slice/b1/READERS.md item 1).
+	var ice := get_node_or_null(ValleyWeIce.NODE_NAME) as ValleyWeIce
+	if ice != null and ice.carries(at):
+		return VoxelPalette.Surface.GLASS
 	var under := ValleyGround.surface_at(world, at)
 	if under in [int(VoxelPalette.Surface.SOIL), int(VoxelPalette.Surface.GRASS)]:      # cloud WE: what the weather left on it
 		if WeatherActs.snow01(session) >= ValleyWeRoads.SNOW_FELT:
@@ -1980,6 +1984,7 @@ func _process(dt: float) -> void:
 			submersion = float(sst.get("submersion", 0.0)),
 			rain = rain_lvl,
 			ambient_temp_c = amb_temp,
+			insulation = ValleyWeRoads.insulation_of(self, local_slot),      # cloud WE
 			near_hearth = near_h,
 			hearth_strength = 1.5 if near_h else 0.0,
 		})

@@ -2062,3 +2062,24 @@ for the slot, a rumour for every other slot when the plot is out in the open, an
 bounty with the walked town's watch (`TrialSim.record_crime`). The war-council map-table has a "Plots against the
 ruler" page and the plot's line (`valley_activity_stations.gd`). Words: `game/ui/strings/en_ui.json` `plot.*`.
 Test: `game/world/realm/tests/test_plot_live.gd`.
+
+### 20.13 The players' own sky on the roads (staged, 2026-12-23, cloud WE)
+
+The host plays the weather the player sees (`WeatherClimateSim`); until told, the Chronicle rolled another one for the
+caravans (§20.11). `OP_ROAD_WEATHER` (appended `Op`; host/system input only, slot 255, a player's own command is ignored)
+tells it: `a0` = 1 known / 0 forgotten, `a1` = pass (`RoadPass`: open 0, hard 1, shut 2) | why (`CaravanHazard`) << 8 |
+cart loss << 16 | host loss << 32 (basis points of a day's way, 0..10000). Godot: `Chronicle.set_road_weather(known, pass,
+why, cart_loss, host_loss)`, `get_road_weather()`, `road_over_mountain(from, to)`.
+
+- **Where it holds** (`World::road_weather_at`): known, and the place lies in an active slot's focus province or one next to
+  it. Everywhere else, and in a world nobody told, §20.11 stands as it was.
+- **Over a mountain** (`World::over_mountain`): the straight line between two towns meets a `BC_MOUNTAIN` map cell,
+  or 4096 voxels and more of upland on end; two cells at either end are left out.
+- **Caravans.** Shut pass: none sets out over it (`run_caravan_chunk`, `intent_caravan`: that destination is passed over, so
+  it trades elsewhere or stays at home); one on the road waits 3 days, then looks again (`pass_shut`). Else the daily chance
+  of a hold-up is the cart loss x `economy.caravan_weather_delay` (x2 over a hard pass), 1 day (storm 1-2), on the draw the
+  dice used (`TRV_Weather`, tick). `CaravanHazard` appended: mud 5, snow 6, storm 7, pass_shut 8.
+- **Hosts.** Marching in the region an army makes `1 - host loss` of its step, a siege there as much less headway, and in
+  snow the besieger loses `host loss / 500` of its men an hour more.
+- **State.** `World::road_weather`, optional chunk `RWTH` v1 (as `DIRV`: absent, unhashed and unsaved while nobody told it),
+  its own delta row. Goldens and every world that never sees the op are unchanged. Tests: `chronicle/tests/road_weather.sh`.

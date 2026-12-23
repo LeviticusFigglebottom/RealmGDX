@@ -22,6 +22,10 @@ var said_day := {}                # slot -> the day and the reason last spoken o
 var last_word := ""
 var _accum := TICK_S
 var _told_id := 0
+var _season := ""
+var _feast_day := -1
+var _warm := {}                   # slot -> insulation
+var _warm_at := {}
 
 
 static func of(p_host: Node) -> ValleyWeRoads:
@@ -52,6 +56,7 @@ func tick() -> void:
 	if s == null or s.weather_sim == null or not bool(host.get(&"_ready_done")):
 		return
 	tell_chronicle(s)
+	_tell_season(s)
 	var slot := int(host.get(&"local_slot"))
 	var a := host.get(&"player_actor") as RigActor
 	var under := bool(host.get(&"_in_dungeon"))
@@ -81,6 +86,37 @@ func tick() -> void:
 			ai.traffic.pace_cart = WeatherActs.pace(s, WeatherActs.CART)
 		if ai.roadside_travellers != null and is_instance_valid(ai.roadside_travellers):
 			ai.roadside_travellers.pace = WeatherActs.pace(s, WeatherActs.FOOT)
+
+
+## How warm the slot is dressed, read once a second (what he wears changes by his own hand).
+static func insulation_of(p_host: Node, slot: int) -> float:
+	var we := p_host.get_node_or_null(NODE_NAME) as ValleyWeRoads if p_host != null else null
+	if we == null:
+		return 0.15
+	var now := Time.get_ticks_msec()
+	if now - int(we._warm_at.get(slot, -10000)) >= 1000:
+		we._warm_at[slot] = now
+		we._warm[slot] = ValleyWeSeasons.insulation(p_host.get(&"session"), slot)
+	return float(we._warm[slot])
+
+
+## A new season is told when it turns, and a feast on its morning.
+func _tell_season(s: ValleySession) -> void:
+	var se := ValleyWeSeasons.season(s)
+	if se != _season:
+		if _season != "":
+			last_word = ValleyWeSeasons.told(s)
+			ValleyRoadTravel.of(host)._toast(last_word)
+		_season = se
+	@warning_ignore("integer_division")
+	var day := ValleyOrientation.visible_minute(host) / 1440
+	if day == _feast_day or posmod(ValleyOrientation.visible_minute(host), 1440) < 420:
+		return
+	_feast_day = day
+	var f := ValleyWeSeasons.feast(host)
+	if f != "":
+		last_word = ValleyRoadTravel.word("feast_day", {"feast": f})
+		ValleyRoadTravel.of(host)._toast(last_word)
 
 
 ## Laid stone, a plank deck, a floor: only a share of the mud and snow lies on it.

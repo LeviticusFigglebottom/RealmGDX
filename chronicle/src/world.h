@@ -781,8 +781,9 @@ struct World {
     // The host's road weather (OP_ROAD_WEATHER) holds at (x, z): it is known, a player is joined and the place lies in
     // the players' region. Elsewhere nobody's sky is known, and the old rules stand.
     bool road_weather_at(i32 x, i32 z) const;
-    // The way from a to b (voxels) goes over a mountain (map cells of BC_MOUNTAIN on the line, a town's own ground at
-    // either end left out). False without a map.
+    // The way from a to b (voxels) goes over a mountain: the line meets a map cell of BC_MOUNTAIN, or a quarter of a
+    // kilometre and more of high ground on end (upland or mountain, 4096 voxels); two cells at either end are the towns'
+    // own ground and left out. False without a map.
     bool over_mountain(i32 ax, i32 az, i32 bx, i32 bz) const;
     u16 compression_factor() const;                  // §20.6: smallest open request if every active slot has one, else 1
 };

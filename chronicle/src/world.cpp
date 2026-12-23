@@ -229,8 +229,13 @@ bool World::over_mountain(i32 ax, i32 az, i32 bx, i32 bz) const {
     if (map.empty()) return false;
     const i64 dx = (i64)bx - ax, dz = (i64)bz - az;
     const i64 len = (i64)isqrt_u64((u64)(dx * dx + dz * dz)), step = map.cell_vox, end = 2 * step;
-    for (i64 d = end; d <= len - end; d += step)
-        if (map.biome[(size_t)map.cell_of((i32)(ax + dx * d / len), (i32)(az + dz * d / len))] == BC_MOUNTAIN) return true;
+    i64 high = 0;
+    for (i64 d = end; d <= len - end; d += step) {
+        const u8 b = map.biome[(size_t)map.cell_of((i32)(ax + dx * d / len), (i32)(az + dz * d / len))];
+        if (b == BC_MOUNTAIN) return true;
+        high = b == BC_UPLAND ? high + step : 0;
+        if (high >= 4096) return true;
+    }
     return false;
 }
 
