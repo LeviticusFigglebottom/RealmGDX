@@ -287,8 +287,27 @@ func leaf(at_p: Vector3, dir: Vector3, length: float, w: float, crown_n: Vector3
 ## A mass of leaves over an ellipsoid. `dens` leaves a square metre at the near level, `size` a leaf's length.
 func crown(ce: Vector3, rad: Vector3, role: String, dens: float, size: float, droop := 0.0, wide := 0.62, sway := 0.5, tone := 1.0) -> void:
 	if lod == FAR:
-		r()
-		mass(ce, rad * 1.02, role, 0.20, tone, sway * 0.5)
+		var turn_f := r() * TAU
+		if not airy and bark_skin != "lattice":                 # the ash is no lump either
+			mass(ce, rad * 1.02, role, 0.20, tone, sway * 0.5)
+			return
+		# A thin crown is sprays with sky between, far off too: a dozen great leaves cover what the small ones do and keep its ragged outline.
+		var keep_f := _k
+		var sprays := 12 if airy else 15
+		for i in sprays:
+			var yf := 1.0 - 2.0 * (float(i) + 0.5) / float(sprays)
+			var qf := sqrt(maxf(1.0 - yf * yf, 0.0))
+			var af := PI * (3.0 - sqrt(5.0)) * float(i) + turn_f
+			var nf := Vector3(cos(af) * qf / rad.x, yf / rad.y, sin(af) * qf / rad.z).normalized()
+			var pf := ce + Vector3(cos(af) * qf * rad.x, yf * rad.y, sin(af) * qf * rad.z) * rr(0.62, 0.86)
+			var side_f := nf.cross(Vector3.UP if absf(nf.y) < 0.9 else Vector3.RIGHT).normalized()
+			var wf := r() * TAU
+			var df := (side_f * cos(wf) + nf.cross(side_f) * sin(wf) + nf * rr(0.1, 0.7) - Vector3(0, droop + 0.12, 0)).normalized()
+			var sf := (rad.x + rad.y) * 0.55 * rr(0.8, 1.2)
+			var lf := lerpf(0.66, 1.20, yf * 0.5 + 0.5) * 0.95 * tone
+			var hf := r()
+			leaf(pf - df * sf * 0.4, df, sf, sf * wide, nf, col(role, hf, lf * 0.80), col(role, hf, lf * 1.14), sway * 0.5, clampf(0.55 + 0.5 * yf + 0.25 * qf, 0.3, 1.0))
+		_k = keep_f
 		return
 	var area := 4.0 * PI * pow((pow(rad.x * rad.y, 1.6) + pow(rad.x * rad.z, 1.6) + pow(rad.y * rad.z, 1.6)) / 3.0, 1.0 / 1.6)
 	var count := int(area * dens * (1.30 if lod == NEAR else 0.24) * (1.30 if airy else 1.0))

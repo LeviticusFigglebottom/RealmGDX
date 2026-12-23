@@ -44,7 +44,7 @@ const SOLID: Array[String] = ["oak_a", "oak_b", "birch_a", "pine_a", "pine_b", "
 ## Shrubs a bolt, an arrow or a thrown weapon flies through: their boxes are far wider than their leaves. They still
 ## stop bodies and the lens. Such boxes hang on bodies of their own, which bear the meta SHOTS_PASS; whoever casts for
 ## a shot goes on past such a body.
-const SHOTS_FLY_THROUGH: Array[String] = ["hazel", "hawthorn", "holly", "briar", "oak_young", "thicket", "juniper_low", "gorse", "maquis", "bay_shrub", "creosote_bush", "thornbush", "witch_bramble"]
+const SHOTS_FLY_THROUGH: Array[String] = ["hazel", "hawthorn", "holly", "briar", "oak_young", "thicket", "juniper_low", "gorse", "maquis", "bay_shrub", "creosote_bush", "thornbush", "witch_bramble"]  # theme-lint: ok (a plant's name in biome_flora.json)
 ## Of these only the wood stops a shot: their old boxes stay for bodies and the lens, and narrow ones inside them take the shot.
 const SHOTS_MEET_WOOD: Array[String] = ["deadfall"]
 const SHOTS_PASS := &"shots_pass"
@@ -166,12 +166,12 @@ func home_flora(design: RegionDesign) -> RegionFloraT:
 
 
 ## Belorgard's chooser where no country stands round it: its own kinds alone, started here.
-func lone_home_flora(seed_v: int, flora_k: float, mat: Material, glow_mat: Material) -> RegionFloraT:
+func lone_home_flora(seed_v: int, flora_k: float, mat: Material, glow_mat: Material, home_land := "") -> RegionFloraT:
 	_rmutex.lock()
 	if not is_instance_valid(region):
 		region = _set_script().new()
 	_rmutex.unlock()
-	var ch: RegionFloraT = RegionFloraT.new(null, region.get(&"data"), seed_v)
+	var ch: RegionFloraT = RegionFloraT.new(null, region.get(&"data"), seed_v, home_land)
 	ch.flora_k = flora_k
 	(region as Object).call(&"start", ch.names, mat, 4, glow_mat)
 	return ch
@@ -187,7 +187,8 @@ func _chooser(design: RegionDesign) -> RegionFloraT:
 		region = _set_script().new()
 	var key := design.get_instance_id()
 	if not _choosers.has(key):
-		_choosers[key] = RegionFloraT.new(design, region.get(&"data"))
+		var land: Variant = design.get(&"home_land")
+		_choosers[key] = RegionFloraT.new(design, region.get(&"data"), 0, str(land) if land is String else "")
 	var ch: RegionFloraT = _choosers[key]
 	_rmutex.unlock()
 	return ch

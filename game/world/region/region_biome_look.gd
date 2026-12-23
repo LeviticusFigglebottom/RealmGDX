@@ -337,11 +337,6 @@ func water_material(base: ShaderMaterial) -> ShaderMaterial:
 	return m
 
 
-## Gives another material the country's colours (the view from under the water).
-func dress_water(m: ShaderMaterial) -> void:
-	_set_common(m)
-
-
 ## The plants' material: the snow that lies at a tree's foot lies on its boughs too (nature_tree.gdshader `snow_here`).
 func dress_plants(m: ShaderMaterial) -> void:
 	_set_common(m)
@@ -349,6 +344,11 @@ func dress_plants(m: ShaderMaterial) -> void:
 	for s in slot_ids.size():
 		any = any or _pc(s, C_PARAM_B).a > 0.5
 	m.set_shader_parameter(&"snowy", any)
+
+
+## Gives another material the country's colours (the view from under the water).
+func dress_water(m: ShaderMaterial) -> void:
+	_set_common(m)
 
 
 # ------------------------------------------------------------------ CPU mirror (pictures, tests, far ground)
