@@ -39,6 +39,7 @@
   "_doc": "What a meant thing of each class is worth to a buyer (ItemModel craft_profile.value, 1.0 = 110 cp: GearCatalog.VALUE_CP), by tier [lo, hi]; the lint checks every catalogue row sits inside its band at the tiers it can come from.",
   "unique": [[2.0, 14.0], [2.0, 14.0], [2.5, 16.0], [3.0, 18.0], [3.0, 20.0], [3.0, 24.0]],
   "relic": [[0.6, 4.0], [0.6, 4.0], [0.8, 5.0], [1.0, 6.0], [1.0, 7.0], [1.0, 8.0]],
+  "trophy": [[0.4, 3.5], [0.4, 3.5], [0.4, 3.5], [0.4, 3.5], [0.4, 3.5], [0.4, 3.5]],
   "keepsake": [[0.2, 2.0], [0.2, 2.0], [0.2, 2.0], [0.2, 2.0], [0.2, 2.0], [0.2, 2.0]],
   "lore": [[0.3, 3.0], [0.3, 3.0], [0.3, 3.0], [0.3, 3.0], [0.3, 3.0], [0.3, 3.0]],
   "chart": [[0.3, 1.5], [0.3, 1.5], [0.3, 1.5], [0.3, 1.5], [0.3, 1.5], [0.3, 1.5]],

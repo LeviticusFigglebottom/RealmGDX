@@ -99,6 +99,8 @@ static func make(led: ItemLedger, cat: SiteLootCatalog, f: Dictionary, site_id: 
 	var name := String(row.get("name", id))
 	if cls == "chart":
 		name = name.replace("{site}", String(f.get("chart_name", "")))
+	elif cls == "trophy":
+		name = name.replace("{boss}", String(f.get("boss_name", "")))
 	var it: ItemModel = null
 	if base == "curio" or base == "":
 		it = ItemModel.create_loot_unique(0, id, {"doc": String(row.get("past", "")), "value": float(row.get("value", 1.0)),

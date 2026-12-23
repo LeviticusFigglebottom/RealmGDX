@@ -175,7 +175,7 @@ static func field_roster(rows: Array, slain: Array) -> Dictionary:
 			continue
 		var r: Dictionary = r_v
 		var key := String(r.get("pack_key", ""))
-		if slain.has(key):
+		if SiteTrophy.left_out(r, slain):
 			continue
 		var sp := String(r.get("species", ""))
 		if sp == "":
@@ -187,6 +187,8 @@ static func field_roster(rows: Array, slain: Array) -> Dictionary:
 		count[sp] = int(count[sp]) + 1
 		if String(r.get("role", "")) == "boss":
 			boss[sp] = true
+		if SiteTrophy.is_alone(r, slain):       # cloud DB: a dead boss fielded for what lies there: no kill to count
+			continue
 		var pl: Array = packs[sp]
 		if pl.is_empty() or String((pl[pl.size() - 1] as Array)[0]) != key:
 			pl.append([key, 0])
@@ -205,7 +207,7 @@ static func layout_of(rows: Array, slain: Array, md: MonsterData) -> Dictionary:
 	var lairs := {}
 	for r_v: Variant in rows:
 		var r: Dictionary = r_v
-		if slain.has(String(r.get("pack_key", ""))) or String(r.get("species", "")) == "":
+		if SiteTrophy.left_out(r, slain) or String(r.get("species", "")) == "":
 			continue
 		var sid := String(r.species)
 		var display := sid.capitalize()
@@ -264,6 +266,7 @@ func prefetch(slot: int, level := -1) -> bool:
 		return true
 	var save := save_of(world.get(&"session"))
 	var slain: Array = (save.site_state(String(site.site_id)).get("packs_slain", []) as Array).duplicate() if save != null else []
+	slain = SiteTrophy.with_alone(slain, save, String(site.site_id), site.plan)
 	var jobs: Dictionary = _pending.get_or_add(slot, {})
 	if jobs.has(lv):
 		if (jobs[lv].slain as Array) == slain:
