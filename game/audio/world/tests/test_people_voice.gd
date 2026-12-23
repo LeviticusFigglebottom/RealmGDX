@@ -77,6 +77,7 @@ func _run() -> void:
 	_captions()
 	_ears()
 	_matter()
+	_shift()
 	_costs()
 	ws.host = host
 	host.free()
@@ -807,6 +808,35 @@ func _matter() -> void:
 		six[pv.said[-1]["base"]] = true
 	_check(six.size() == 6, "six fires by what they eat: %s" % [six.keys()])
 	pv.ears.sites = []
+	f.pos = Vector3.ZERO
+
+
+## His own shift: the game tells it by one cue and no place; it is heard where he stands, in the rhythm of the work.
+func _shift() -> void:
+	f.pos = Vector3(33, 0, 5)
+	var ma := MaterialAudio.new()
+	bank.bridge_material_audio(ma)
+	var ground := bank.body_fn
+	bank.body_fn = func(_slot: int) -> Variant: return Vector3(33, 1, 5)
+	pv.said.clear()
+	ma.play_sfx(0, &"anvil_hit")
+	for i in 480:
+		pv.tick(1.0 / 60.0, f)
+	var mine: Array = pv.said.filter(func(r: Dictionary) -> bool: return r["cls"] == &"own_work")
+	var gaps: Array = []
+	for i in range(1, mine.size()):
+		gaps.append(snappedf(float(mine[i]["t"]) - float(mine[i - 1]["t"]), 0.01))
+	_check(mine.size() == 8 and mine.all(func(r: Dictionary) -> bool: return (r["pos"] as Vector3).distance_to(f.pos) < 2.0) and String(mine[7]["base"]) == "pe_tool_quench",
+		"a shift at the forge: seven strokes where he stands and the iron in the tub: %d, %s" % [mine.size(), gaps])
+	_check(gaps.min() > 0.5 and gaps.max() < 1.0, "in the hammer's rhythm: %s" % [gaps])
+	bank.body_fn = Callable()                          # planted: nobody says where he stands
+	pv.said.clear()
+	ma.play_sfx(0, &"anvil_hit")
+	for i in 480:
+		pv.tick(1.0 / 60.0, f)
+	_check(pv.said.filter(func(r: Dictionary) -> bool: return r["cls"] == &"own_work").is_empty(), "planted: at the world's origin, 33 m off, he hears none of it")
+	bank.body_fn = ground
+	bank.unbridge_material_audio(ma)
 	f.pos = Vector3.ZERO
 
 

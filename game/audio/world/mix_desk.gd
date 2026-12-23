@@ -6,6 +6,8 @@ extends Node
 ##   - A limiter on Master: whatever comes together, nothing clips.
 ##   - Voices: the SoundBank asks this desk (voice_fn) which of its players a new sound may have. The least heard gives
 ##     way, never the oldest; a sound nobody would hear is not begun; of one cue only a few at once.
+##   - Trim: the older files lie up to 60 dB apart; the bank is given what brings each to the plan (trim_db, made by
+##     tools/audio_synth/trim.py). A sound nobody measured is played as it is.
 ##   - Walls: a sound that begins behind a wall is duller and quieter (one ray, a few a frame).
 ## WorldSound calls it last, so it sees what the other layers did in the same frame. Others ask for room with hold().
 
@@ -46,11 +48,13 @@ func setup(p_ws: WorldSound) -> void:
 func _take_bank() -> void:
 	if ws != null and ws.bank != null and is_instance_valid(ws.bank) and not ws.bank.voice_fn.is_valid():
 		ws.bank.voice_fn = choose_voice
+		ws.bank.trim_db = cfg.get("trim_db", {})
 
 
 func _exit_tree() -> void:
 	if ws != null and is_instance_valid(ws.bank):
 		ws.bank.voice_fn = Callable()
+		ws.bank.trim_db = {}
 	for bus: StringName in _fx:
 		_take_off(AudioServer.get_bus_index(bus), _fx[bus])
 	_take_off(0, _limiter)

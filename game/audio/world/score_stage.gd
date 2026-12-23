@@ -101,6 +101,7 @@ func read() -> void:
 		if ws.bank == null and host.get(&"sound_bank") is SoundBank:
 			ws.bank = host.get(&"sound_bank")               # the inn makes its bank after its audio
 		var npcs: Dictionary = (bubble as Object).get(&"npcs")
+		_count_guests(npcs)
 		for id: Variant in npcs:
 			var key := "inn:%s" % id
 			if not score.players.musicians.has(key):
@@ -111,6 +112,22 @@ func read() -> void:
 		f.in_fight = foes != null and is_instance_valid(foes) and foes.is_player_in_combat(f.slot)
 		var hero := (vf as VaultFight).player_actor
 		f.down = hero != null and is_instance_valid(hero) and hero.is_down()
+
+
+## The inn's bed is a dozen people talking, whoever is there: it follows the number of guests, down to a last few in the
+## night, and is all but gone in an empty room.
+static func murmur(guests: int) -> float:
+	return db_to_linear(clampf(10.0 * log(guests / 8.0) / log(10.0), -14.0, 2.0)) if guests > 0 else 0.03
+
+
+func _count_guests(npcs: Dictionary) -> void:
+	var n := 0
+	for id: Variant in npcs:
+		var a := npcs[id] as RigActor
+		n += 1 if a != null and is_instance_valid(a) and a.call(&"is_present") == true and not a.is_down() else 0
+	var rooms: Variant = host.get(&"_audio")
+	if rooms is DungeonAudio:
+		(rooms as DungeonAudio).bed_gain[&"amb_inn"] = murmur(n)
 
 
 ## Where he sits and whether he plays now: he must be at his place, with the lute, on his feet or his bench, and not

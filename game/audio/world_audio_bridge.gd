@@ -1395,9 +1395,19 @@ func attach_material_audio(ma: MaterialAudio) -> bool:
 		return false
 	var bank := _ensure_sound_bank()
 	bank.bridge_material_audio(ma)
+	bank.body_fn = body_at
 	if not (ma in _material_audios):
 		_material_audios.append(ma)
 	return true
+
+
+## The chest of slot `slot`'s own body, null when none is attached.
+func body_at(slot: int) -> Variant:
+	for rec: Dictionary in _actors.values():
+		var a: Variant = rec.get("actor")
+		if is_instance_valid(a) and (a as RigActor).is_inside_tree() and (a as RigActor).is_player() and (a as RigActor).slot == slot:
+			return (a as RigActor).global_position + Vector3.UP
+	return null
 
 
 func detach_material_audio(ma: MaterialAudio) -> void:

@@ -71,6 +71,7 @@ func setup(p_ws: WorldSound) -> void:
 	cfg = doc if doc is Dictionary else {}
 	if bank != null:
 		bank.add_manifest(MANIFEST)
+		bank.ask_fn = own_hands
 	_read_manifest()
 	for i in FAR_PLAYERS + BELL_PLAYERS:
 		_far.append(_player("%s_%d" % ["Far" if i < FAR_PLAYERS else "Bell", i], SoundBank.BUS_SFX))
@@ -85,6 +86,8 @@ func _exit_tree() -> void:
 	for path: String in _asked:                        # what the loader still holds for us is taken, or it stays for good
 		ResourceLoader.load_threaded_get(path)
 	_asked.clear()
+	if is_instance_valid(bank) and bank.ask_fn == own_hands:
+		bank.ask_fn = Callable()
 	if ws != null and is_instance_valid(ws.bridge) and ws.bridge.people == self:
 		ws.bridge.people = null
 
@@ -427,6 +430,21 @@ func answer(cue: StringName, pos: Vector3, slot: int, pitch: float, vol_db: floa
 	if not ctx.has("material"):
 		return {}
 	return strike(String(ctx.get("material", row[1])), String(ctx.get("family", "")), pos, bool(ctx.get("heavy", false)), slot, ctx, String(row[1]))
+
+
+## The bank asks about a sound of the hero's own that the game gave no place: his shift at a workplace, told by one stroke.
+## A few strokes in the rhythm of that work, where he stands (people.json, shifts). False: not known here.
+func own_hands(cue: StringName, pos: Vector3, slot: int) -> bool:
+	var row: Dictionary = (cfg.get("shifts", {}) as Dictionary).get(String(cue), {})
+	if row.is_empty() or not has_base(String(row["cue"])):
+		return false
+	var t := 0.0
+	for i in int(row.get("strokes", 5)):
+		later(t, &"own_work", String(row["cue"]), pos, {"slot": slot, "key": "own"})
+		t += float(row.get("beat_s", 1.0)) * (0.96 + 0.08 * _u("shift"))
+	if has_base(String(row.get("ends", ""))):
+		later(t, &"own_work", String(row["ends"]), pos, {"slot": slot, "key": "own"})
+	return true
 
 
 static func _own(r: Dictionary) -> Dictionary:

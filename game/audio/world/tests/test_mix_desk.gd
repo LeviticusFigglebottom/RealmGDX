@@ -131,8 +131,15 @@ func _run() -> void:
 	var r2 := bank.play_3d(&"hit_leather", Vector3(-10, 0, 0), &"SFX", 1, 0, 1.0, 0.0, 40.0)
 	var b1 := bank._pool_3d[int(r1["player_index"])]
 	var b2 := bank._pool_3d[int(r2["player_index"])]
-	_check(b1.volume_db == -6.0 and b1.attenuation_filter_cutoff_hz == 900.0, "behind the wall: %.1f dB %.0f Hz" % [b1.volume_db, b1.attenuation_filter_cutoff_hz])
+	_check(is_equal_approx(b1.volume_db, -6.0 + float(bank.trim_db["hit_plate"])) and b1.attenuation_filter_cutoff_hz == 900.0, "behind the wall: %.1f dB %.0f Hz" % [b1.volume_db, b1.attenuation_filter_cutoff_hz])
 	_check(b2.volume_db == 0.0 and b2.attenuation_filter_cutoff_hz == 5000.0, "in the open")
+	var coin := bank._pool_ui[int(bank.play_ui(&"ui_coin_clink")["player_index"])].volume_db
+	_check(coin < -10.0, "a coin is brought under a blow by its trim: %.1f dB" % coin)
+	var trims := bank.trim_db
+	bank.trim_db = {}
+	coin = bank._pool_ui[int(bank.play_ui(&"ui_coin_clink")["player_index"])].volume_db
+	_check(coin == 0.0, "planted: without the table it is 6 dB over the blow")
+	bank.trim_db = trims
 	var words := []
 	bank.caption_emitted.connect(func(_s: int, _c: StringName, t: String, _b: StringName) -> void: words.append(t))
 	bank.play_3d(&"hit_plate", Vector3(500, 0, 0), &"SFX", 1, 0, 1.0, 0.0, 24.0, "[a clash, far off]")
@@ -182,7 +189,7 @@ func _run() -> void:
 	print("mix desk: %.1f us a frame" % us)
 	_check(us < 200.0, "cost %.1f us" % us)
 	ws.free()
-	_check(_effects() == before and not bank.voice_fn.is_valid(), "the mixer is as it was: %d effects, %d before" % [_effects(), before])
+	_check(_effects() == before and not bank.voice_fn.is_valid() and bank.trim_db.is_empty(), "the mixer is as it was: %d effects, %d before" % [_effects(), before])
 	stage.free()
 	await process_frame
 	print("MIX DESK: %d checks, %d failed" % [_n, _fails])

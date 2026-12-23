@@ -117,6 +117,14 @@ var _amb_fade_rates: Array[float] = [0.5, 0.5]
 var _amb_active_idx: int = 0
 var _amb_current_cue: StringName = &""
 
+## Cue -> dB that brings an older file to the plan of loudness (data/audio/mix.json, trim_db): the mix desk hands it over.
+## The files themselves are not touched. "voice": what play_voice speaks.
+var trim_db: Dictionary = {}
+## Where the player of `slot` stands (WorldAudioBridge): a sound without a place of its own (a shift's stroke, a coin) is
+## his, and was played at the world's origin, out of his hearing.
+var body_fn := Callable()
+## PeopleVoice, asked first about such a sound: (cue, pos, slot) -> true when it has made its own of it.
+var ask_fn := Callable()
 var music_yields := false                  # ScoreVoice plays the music (world/score_voice.gd): set_music begins nothing
 var _music_players: Array[AudioStreamPlayer] = []
 var _music_ch_cues: Array[StringName] = [&"", &""]
@@ -948,6 +956,10 @@ func _once(info: Dictionary, stream: AudioStream) -> AudioStream:
 	return _stream_cache[key]["stream"]
 
 
+func _trimmed(cue: StringName, volume_db: float) -> float:
+	return (volume_db if is_finite(volume_db) else 0.0) + float(trim_db.get(String(cue), 0.0))
+
+
 ## Plays a 3D spatial sound cue from the bounded AudioStreamPlayer3D pool.
 func play_3d(
 	cue: StringName,
@@ -983,6 +995,7 @@ func play_3d(
 			"caption_emitted": false,
 			"stream": stream,
 		}
+	volume_db = _trimmed(info["resolved_name"], volume_db)
 	var p_idx := _acquire_3d_player() if not voice_fn.is_valid() else int(voice_fn.call(_pool_3d, _pool_3d_cues, cue, safe_bus, pos, volume_db, max_distance))
 	if p_idx < 0:                                       # not begun; its words are still shown to who reads them
 		var said := caption_text.strip_edges() != "" and emit_caption(slot, info["resolved_name"], caption_text, safe_bus, "", safe_bus == BUS_VOICE)
@@ -1066,7 +1079,7 @@ func play_ui(
 	p.stop()
 	p.stream = stream
 	p.bus = safe_bus
-	p.volume_db = clampf(volume_db if is_finite(volume_db) else 0.0, SILENT_DB, 12.0)
+	p.volume_db = clampf(_trimmed(info["resolved_name"], volume_db), SILENT_DB, 12.0)
 	p.pitch_scale = clampf(pitch_scale if is_finite(pitch_scale) else 1.0, 0.25, 4.0)
 	if p.is_inside_tree():
 		p.play()
@@ -1122,7 +1135,7 @@ func play_voice(
 
 	_voice_player.bus = _normalize_bus(BUS_VOICE)
 	_voice_player.stream = stream
-	_voice_player.volume_db = clampf(volume_db if is_finite(volume_db) else 0.0, SILENT_DB, 12.0)
+	_voice_player.volume_db = clampf(_trimmed(&"voice", volume_db), SILENT_DB, 12.0)
 	if _voice_player.is_inside_tree() and stream != null:
 		_voice_player.play()
 
@@ -1482,6 +1495,12 @@ func _on_material_sfx_played(ev: Dictionary) -> void:
 	var pos_v: Variant = ev.get("pos", Vector3.ZERO)
 	var pos := pos_v as Vector3 if pos_v is Vector3 else Vector3.ZERO
 	var pitch := float(ev.get("pitch", 1.0))
+	if pos == Vector3.ZERO and body_fn.is_valid():       # MaterialAudio.play_sfx was not told where
+		var at: Variant = body_fn.call(slot)
+		if at is Vector3:
+			pos = at
+	if ask_fn.is_valid() and bool(ask_fn.call(cue, pos, slot)):
+		return
 	play_3d(cue, pos, BUS_SFX, 0, slot, pitch)
 
 

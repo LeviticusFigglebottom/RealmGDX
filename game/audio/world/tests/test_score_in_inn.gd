@@ -80,6 +80,14 @@ func _run() -> void:
 		await _wait(func() -> bool: return bool(pv.call(&"has_base", "pe_step_wood_common")) or bool(pv.call(&"is_loaded")), 20.0)
 		pip.noise.emit(&"footstep", pip.global_position)
 		await process_frame
+	stage.read()
+	var full: float = sc._audio.bed_gain.get(&"amb_inn", -1.0)
+	for id: Variant in sc.bubble.npcs:
+		sc.bubble.npcs[id].mode = &"away"
+	stage.set_process(false)
+	stage.read()
+	_check(full > 0.5 and float(sc._audio.bed_gain[&"amb_inn"]) < 0.05, "the murmur goes with the guests: %.2f, and %.2f in an empty room" % [full, sc._audio.bed_gain[&"amb_inn"]])
+	_check(ScoreStage.murmur(2) < ScoreStage.murmur(8) - 0.3, "two talk softer than eight")
 	print("score_in_inn: %d checks, %d failed" % [_n, _fails])
 	sc.queue_free()
 	await process_frame

@@ -5,6 +5,7 @@ extends SceneTree
 ##   REALM_WORLD_SOUND=1 godot --headless --path game --script res://tools/audio/heard_session.gd -- scen=night [out=DIR] [seed=11]
 ##   rec=1: the mixer's own output of the whole run goes to heard_<scen>.wav, with the second each scene begins in
 ##   heard_<scen>_scenes.json (world_recorder.gd of the mix lane; effects on Master run before its mute)
+##   preset=warring_states with scen=siege (an enemy host is needed); REALM_REGION=1 with scen=biomes (the open country)
 ##   scen: day night weather forge inn barrow vault ride fight siege biomes cost beds menu housefire
 ##
 ## Headless hides sound that a player hears. What this driver does about each (nothing of it is reported as silence):
@@ -25,7 +26,7 @@ var v: LivingValley
 var carpet: GroundCarpet
 var rec: WorldRecorder
 var rec_marks: Array = []
-var args := {"rec": "0", "scen": "day", "out": "user://heard", "seed": "11"}
+var args := {"preset": "old_empire", "rec": "0", "scen": "day", "out": "user://heard", "seed": "11"}
 
 
 func _initialize() -> void:
@@ -49,7 +50,7 @@ func _run() -> void:
 		await call("_" + scen)
 	else:
 		p = QP.new(self, "heard_" + scen)
-		if not await p.boot(false, "old_empire", int(args["seed"])):
+		if not await p.boot(false, String(args["preset"]), int(args["seed"])):
 			print("HEARD: no journey")
 			quit(1)
 			return
@@ -211,6 +212,9 @@ func _weather() -> void:
 ## Each biome the country has, by position: the spot farthest inside its patch, on dry ground.
 func _biomes() -> void:
 	v.set_live_weather("clear")
+	if v.world.region == null:
+		print("HEARD biomes: no country (set REALM_REGION=1)")
+		return
 	var design: RegionDesign = v.world.region.design
 	var e := design.extent()
 	var best := {}
