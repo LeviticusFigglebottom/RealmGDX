@@ -1,4 +1,4 @@
-# Result 1223_113102_dungeons (part, 27 to come, 12:25 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 25 to come, 12:28 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -7,9 +7,11 @@
 | kept | 0 | 666 | 0 | 0 |
 | kept_plant_ignore | 1 | 613 | 0 | 0 |
 | kept_plant_wide | 1 | 568 | 0 | 0 |
+| test_site_dungeon_plan | 1 | 478 | 0 | 0 |
 | test_site_dungeon_story | 0 | 95 | 0 | 0 |
 | test_site_puzzles | 1 | 178 | 0 | 0 |
 | test_site_secrets | 0 | 91 | 0 | 0 |
+| test_valley_site_dungeon_mount | 0 | 269 | 0 | 3 |
 
 All 27 rows whole: `RES_1223_113102_dungeons_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
@@ -50,6 +52,22 @@ SUMMARY test_site_kept: 7 passed, 1 failed
 SUMMARY test_site_kept: 7 passed, 1 failed
 ```
 
+**test_site_dungeon_plan** (rc=1, 478 s)
+```
+  [FAIL] [K:beast_nest] 200 seeds x tiers 1-6 lint clean -- seed 1000 tier 1: ["DEN_TOO_BIG:5 rooms, 1 levels"]
+  [FAIL] [K:cave] 200 seeds x tiers 1-6 lint clean -- seed 476140 tier 1: ["DEN_TOO_BIG:6 rooms, 1 levels"]
+  [FAIL] [K:crypt] 200 seeds x tiers 1-6 lint clean -- seed 48514 tier 1: ["DEN_TOO_BIG:5 rooms, 1 levels"]
+  [FAIL] [K:cult_shrine] 200 seeds x tiers 1-6 lint clean -- seed 1283878 tier 1: ["DEN_TOO_BIG:5 rooms, 1 levels"]
+  [FAIL] [K:fey_hollow] 200 seeds x tiers 1-6 lint clean -- seed 143542 tier 1: ["DEN_TOO_BIG:6 rooms, 1 levels"]
+  [FAIL] [K:ice_cavern] 200 seeds x tiers 1-6 lint clean -- seed 48514 tier 1: ["DEN_TOO_BIG:5 rooms, 1 levels"]
+  [FAIL] [K:insect_hive] 200 seeds x tiers 1-6 lint clean -- seed 523654 tier 1: ["DEN_TOO_BIG:6 rooms, 1 levels"]
+  [FAIL] [K:lair] 200 seeds x tiers 1-6 lint clean -- seed 143542 tier 1: ["DEN_TOO_BIG:5 rooms, 1 levels"]
+  [FAIL] [K:oubliette] 200 seeds x tiers 1-6 lint clean -- seed 96028 tier 1: ["DEN_TOO_BIG:5 rooms, 1 levels"]
+  [FAIL] [K:smugglers_cove] 200 seeds x tiers 1-6 lint clean -- seed 1093822 tier 1: ["DEN_TOO_BIG:6 rooms, 1 levels"]
+  [FAIL] [N2] dungeon.loop_ratio sets the loops -- 4 vs 16
+SUMMARY: 98/109 PASS, 11 FAIL
+```
+
 **test_site_dungeon_story** (rc=0, 95 s)
 ```
 SUMMARY: 112/112 PASS, 0 FAIL
@@ -75,10 +93,17 @@ SUMMARY: 112/112 PASS, 0 FAIL
 === SITE SECRETS: 84 passed, 0 failed (38399 ms) ===
 ```
 
+**test_valley_site_dungeon_mount** (rc=0, 269 s)
+```
+SUMMARY: 22/22 PASS, 0 FAIL
+```
+
 No test_site_moments and no suite named for the site save on this branch (test_site_kept covers it); blueprint_lint and save_audit are gates of data_tools. test_site_dungeon_play with `--seeds 2` (8 seeds need some two hours here); build by kinds in two parts, entrance by id in three, both at their own seeds.
 
 **test_site_content SC1, SC2 (first part):** 2100 of 2100 plans fall short, by size: den own 300; hold own 600, ways 13, hidden 7; delve own 600, families 398, riddles 350, hidden 1; deep_delve own 600, families 269, riddles 150, hidden 6. Every plan lacks `own`, which fits `ThemeData: no dungeons/own.json for theme 'fantasy'` (DB's half). So without DB's half the shortfalls that remain are riddles and families in delves and deep delves, and a few ways and hidden. SC2: all six hand-made ones lack only own (0 of 1). SC3 green.
 
 **test_site_kept: 8 of 8 green.** Both plants are caught as asked: ignore KE3 (twice), KE4, KE5; wide KE6 (52 of 270 levels).
+
+**test_site_puzzles T1** (runtime under 90 s; 128.5 s here with four jobs beside on 4 cores): a clock, no verdict. Everything else in that suite is green.
 
 
