@@ -7,7 +7,7 @@ extends SceneTree
 ##
 ##   gd --headless --fixed-fps 60 --path game --script res://tests/gauges/depth_choices.gd -- out=/tmp/x.jsonl
 ##      [start=sandbox] [seed=11] [purse=2000] [only=regex of point ids] [depth=3] [fam=2] [alike=2] [days=7] [undo=1]
-##      [variants=1] [host=1] [siege=1]
+##      [variants=1] [host=1] [siege=1] [part=1/2]
 ##
 ## undo=1 is the planted fault: every choice is taken back (the start is restored) before the world is looked at.
 
@@ -20,7 +20,7 @@ const PAGES: Array[StringName] = [&"open_character", &"open_companions", &"open_
 const BATTLE_FRAMES := 5400
 const PACE := 70                  # frames between two presses: what looks once a second (skills, laws) sees each act
 
-var opt := {"out": "", "start": "sandbox", "seed": "11", "purse": "2000", "only": "", "depth": "3", "fam": "2", "alike": "2", "days": "7", "undo": "0", "variants": "0", "siege": "0", "host": "0", "mask": ""}
+var opt := {"out": "", "start": "sandbox", "seed": "11", "purse": "2000", "only": "", "depth": "3", "fam": "2", "alike": "2", "days": "7", "undo": "0", "variants": "0", "siege": "0", "host": "0", "part": "1/1", "mask": ""}
 var mask: RegEx = null            # rows that are no part of the world (depth.py's MASK): a choice that changes only these gets no week
 var chrome := {}                  # the tabs every page of the hub carries
 var p: QP
@@ -645,6 +645,7 @@ func _run() -> void:
 		for a: StringName in PAGES:
 			ids.append("page:" + String(a))
 	ids.sort()
+	var every := ids
 	if String(opt.only) != "":
 		var re := RegEx.create_from_string(String(opt.only))
 		ids = ids.filter(func(x: String) -> bool: return re.search(x) != null)
@@ -653,6 +654,15 @@ func _run() -> void:
 	if String(opt.variants) == "1":
 		await variants(ids)
 	else:
+		# part=k/n: every n-th point from the k-th. The whole list is written too, so that depth.py sees a point no part walked.
+		write({"kind": "ids", "all": ids, "alike": every.filter(func(x: String) -> bool: return not ids.has(x)) if String(opt.only) == "" else []})
+		var part_n := maxi(1, int(String(opt.part).get_slice("/", 1)))
+		var part_k := int(String(opt.part).get_slice("/", 0)) - 1
+		var all := ids
+		ids = []
+		for i in all.size():
+			if i % part_n == part_k:
+				ids.append(all[i])
 		for id: String in ids:
 			if id == "door:flagon":           # another scene: the town is not there to compare
 				write({"kind": "point", "point": id, "prompt": prompt_of(id), "reached": false, "why": "leads to another scene"})

@@ -1,21 +1,25 @@
 #!/usr/bin/env python3
 """Gauge: depth. How many real decisions each system offers in the walked valley, and what is left of them a week later.
 
-    python3 tools/gauges/depth.py                      every point of the valley (about 40 minutes, see below)
+    python3 tools/gauges/depth.py                      every point of the valley (long, see below)
+    python3 tools/gauges/depth.py --jobs 2 --keep DIR  the same, the traveller's points in two halves, two Godots at once
     python3 tools/gauges/depth.py --only 'home:|law:'  only the points whose id matches (a minute, and 8 s a choice)
     python3 tools/gauges/depth.py --from DIR           no run: the tables again from the files of an earlier one (--keep DIR)
     python3 tools/gauges/depth.py --roles              what a bystander, a servant and a lord can do in each world event
-    python3 tools/gauges/depth.py --self-test          the planted faults (about 3 minutes)
+    python3 tools/gauges/depth.py --self-test          the planted faults (some minutes)
+    python3 tools/gauges/depth.py --self-test --no-godot   those that need no Godot (seconds; data_tools_ci.sh runs these)
 
 The walked half is game/tests/gauges/depth_choices.gd: New Journey by its buttons, then every card, talk, shop and page
 the keys open. Each choice is taken from the same saved and restored start, seven game days run on, and the whole save
 and the Chronicle are compared with a run that opened the same card and left. It is long because every choice needs its
 own restore (3 s) and its own week (2 s), and there are some hundreds. GODOT names the program to run Godot with.
-Exit 1 when two runs that do nothing differ in more than the masked rows, when a restore is not the saved start, or
-when an anchor of --roles is gone.
+Exit 1 when two runs that do nothing differ in more than the masked rows, when a restore is not the saved start, when a
+point of the walk was in no half, or when an anchor of --roles is gone.
+Every Godot run has its own user folder, which is removed after it.
 """
 import argparse
 import collections
+import concurrent.futures
 import datetime
 import json
 import os
@@ -29,6 +33,8 @@ import depth_roles
 
 ROOT = depth_roles.ROOT
 SCRIPT = "res://tests/gauges/depth_choices.gd"
+RESULTS = os.path.join(ROOT, "tools", "gauges", "results", "depth.md")
+MARK = "## The tables (written by `depth.py --write`)"
 LORD = r"war_council|faction_hall|lord:|court|assize|counting|open_council|warband|drill|arrival:"
 
 # Rows that are no part of the world: counters of the save itself, clocks and places of the player's body, words that wait
@@ -222,8 +228,13 @@ def disrupted(rows):
     return out
 
 
-def tables(runs, commit, date):
-    ms = [dict(m, run=tag) for tag, rows in runs.items() if tag != "variants" for m in moments(rows)]
+def rank(tag):
+    """The traveller's cards first: what a lord meets again is then counted once, as the traveller's."""
+    return [i for i, n in enumerate(["traveller", "lord", "siege", "variants", ""]) if tag.startswith(n)][0], tag
+
+
+def tables(runs):
+    ms = [dict(m, run=tag) for tag in sorted(runs, key=rank) if tag != "variants" for m in moments(runs[tag])]
     seen, uniq = set(), []
     for m in ms:                                            # the lord meets the same cards; what only he is offered is new
         key = (m["point"], tuple(m["at"]), tuple(sorted(c["id"] for c in m["choices"])))
@@ -266,12 +277,16 @@ def tables(runs, commit, date):
             if c["now"]:
                 g[result(c["week"])].append(c["id"])
         alike += [(m, v) for k, v in g.items() if len(v) > 1 and k]
-    unreached = sorted({r["point"] for rows in runs.values() for r in rows if r["kind"] == "point" and not r["reached"]})
+    unreached = sorted({r["point"] + (f" ({r['why']})" if r.get("why") else "") for rows in runs.values() for r in rows if r["kind"] == "point" and not r["reached"]})
+    lost = [r for rows in runs.values() for r in rows if r["kind"] == "choice" and (not r.get("pressed") or r.get("left_valley"))]
+    twins = sorted({p for rows in runs.values() for r in rows if r["kind"] == "ids" for p in r["alike"]})
     lab = lambda m, c="": f"{m['point']}" + (" > " + " > ".join(m["at"]) if m["at"] else "") + (f" > {c}" if c else "")
     out += ["", f"Choices that changed nothing at all, pages and words apart ({len(dead)}):", "", ", ".join(f"`{lab(m, c['id'])}`" for m, c in dead) or "none",
             "", f"Choices that changed something, of which nothing was left after a week ({len(gone)}):", "", ", ".join(f"`{lab(m, c['id'])}`" for m, c in gone) or "none",
             "", f"Choices with the same world a week later ({len(alike)} groups):", "", "; ".join(f"`{lab(m)}`: {', '.join(v)}" for m, v in alike) or "none",
-            "", f"Points the walk could not open ({len(unreached)}): " + (", ".join(f"`{u}`" for u in unreached) or "none") + "."]
+            "", f"Points the walk could not open ({len(unreached)}): " + (", ".join(f"`{u}`" for u in unreached) or "none") + ".",
+            "", f"Choices seen that could not be measured ({len(lost)}): " + (", ".join(f"`{lab(r, r['choice'])}` ({'left the valley' if r.get('left_valley') else 'not there on the second visit'})" for r in lost) or "none") + ".",
+            "", f"Points left out as the same card with another face ({len(twins)}): " + (", ".join(f"`{t}`" for t in twins) or "none") + "."]
     return "\n".join(out), uniq
 
 
@@ -292,6 +307,22 @@ def faults(runs):
             out.append(f"{tag}: the run stopped before its end")
         elif end["restore_bad"]:
             out.append(f"{tag}: {end['restore_bad']} of {end['restore_checked']} checked restores were not the saved start")
+    return out + halves(runs)
+
+
+def halves(runs):
+    """Parts of one walk must have seen the same points, and every point must have its row in one of them."""
+    out, walks = [], collections.defaultdict(list)
+    for tag, rows in runs.items():
+        for r in rows:
+            if r["kind"] == "ids":
+                walks[tag.split(".")[0]].append((tag, r["all"], {x["point"] for x in rows if x["kind"] == "point"}))
+    for walk, parts in walks.items():
+        if len({json.dumps(p[1]) for p in parts}) > 1:
+            out.append(f"{walk}: its parts did not see the same points")
+        left = set().union(*[p[1] for p in parts]) - set().union(*[p[2] for p in parts])
+        if left:
+            out.append(f"{walk}: {len(left)} points were never walked, first {sorted(left)[:3]}")
     return out
 
 
@@ -308,23 +339,42 @@ def noise_words(runs):
     return "\n".join(out)
 
 
-def self_test(folder):
+def self_test(folder, with_godot=True):
     ok = True
+
+    def said(good, words):
+        nonlocal ok
+        ok &= bool(good)
+        print(f"{'ok  ' if good else 'FAIL'} {words}")
+
     point = "^deeds:granary$|^home:cottage_e$"
-    for tag, undo in (("whole", 0), ("undone", 1)):
+    for tag, undo in (("whole", 0), ("undone", 1)) if with_godot else ():
         ms = moments(play(folder, tag, only=point, depth=1, undo=undo))
-        real = sum(1 for m in ms if judge(m)["now"] >= 2 or judge(m)["now"] == 1)
+        real = sum(1 for m in ms if judge(m)["now"] >= 1)
         want = real > 0 if not undo else real == 0 and any(m["choices"] for m in ms)
-        ok &= want
-        print(f"{'ok  ' if want else 'FAIL'} {tag}: {real} of {len(ms)} moments change something" + (" (every choice was undone after it was taken)" if undo else ""))
+        said(want, f"{tag}: {real} of {len(ms)} moments change something" + (" (every choice was undone after it was taken)" if undo else ""))
     same = {"point": "x", "at": [], "system": "x", "choices": [{"id": a, "now": {"LDGR/a": [0, 1]}, "week": {"LDGR/a": [0, 1]}} for a in "ab"]}
-    ok &= judge(same)["now"] == 1
-    print(f"{'ok  ' if judge(same)['now'] == 1 else 'FAIL'} two choices with one result count as one")
+    said(judge(same)["now"] == 1, "two choices with one result count as one")
+    other = dict(same, choices=[same["choices"][0], {"id": "b", "now": {"VITL/hp": [0, 1]}, "week": {}}])
+    said(judge(other) == {"now": 2, "week": 1, "deep": 0}, "two results at once, one of them gone in a week, is no lasting decision")
+    quiet = {"kind": "noise", "same": {"ECON/clock/x": [0, 1]}, "idle": {}, "restore": {}}
+    end = {"kind": "end", "restore_bad": 0, "restore_checked": 1}
+    ids = {"kind": "ids", "all": ["a", "b"], "alike": []}
+    at = [{"kind": "point", "point": x} for x in "ab"]
+    said(not faults({"t.1": [quiet, ids, at[0], end], "t.2": [quiet, ids, at[1], end]}), "a sound run in two halves has no fault")
+    for what, runs in {
+            "a world that differs from itself": {"t": [dict(quiet, same={"ECON/grain": [0, 1]}), end]},
+            "a restore that is not the start": {"t": [dict(quiet, restore={"ECON/grain": [0, 1]}), end]},
+            "a later restore that is not the start": {"t": [quiet, dict(end, restore_bad=1)]},
+            "a run that broke off": {"t": [quiet]},
+            "a run without a row": {"t": []},
+            "a point in neither half": {"t.1": [quiet, ids, at[0], end], "t.2": [quiet, ids, end]},
+            "halves of two different walks": {"t.1": [quiet, ids, at[0], at[1], end], "t.2": [quiet, dict(ids, all=["a"]), end]}}.items():
+        said(len(faults(runs)) == 1, f"{what}: {faults(runs)}")
     gone = "game/scenes/valley/valley_court.gd::func judge"
     named = [f for f in depth_roles.check([gone])[2] if "valley_court.gd" in f]
     clean = depth_roles.check()[2]
-    ok &= bool(named) and not clean
-    print(f"{'ok  ' if named and not clean else 'FAIL'} an anchor that is not there: {named[:1]}")
+    said(named and not clean, f"an anchor that is not there: {named[:1]}" + "".join("\n     FAULT " + c for c in clean))
     return ok
 
 
@@ -336,7 +386,9 @@ def main():
     ap.add_argument("--from", dest="src", help="read an earlier run's folder")
     ap.add_argument("--roles", action="store_true")
     ap.add_argument("--self-test", action="store_true")
-    ap.add_argument("--write", action="store_true", help="write tools/gauges/results/depth.md")
+    ap.add_argument("--no-godot", action="store_true", help="with --self-test: only what needs no Godot")
+    ap.add_argument("--jobs", type=int, default=1, help="Godot runs at once; the traveller's points are split in as many parts")
+    ap.add_argument("--write", action="store_true", help="put the tables into tools/gauges/results/depth.md, below its mark; the words above it stay")
     a = ap.parse_args()
     if a.roles and not a.write:
         rows, idle, bad = depth_roles.check()
@@ -347,28 +399,34 @@ def main():
         folder = a.src or a.keep or tmp
         os.makedirs(folder, exist_ok=True)
         if a.self_test:
-            return 0 if self_test(folder) else 1
-        runs = {}
+            return 0 if self_test(folder, not a.no_godot) else 1
         if a.src:
             runs = {f[:-6]: load(os.path.join(folder, f)) for f in sorted(os.listdir(folder)) if f.endswith(".jsonl")}
+            about = json.load(open(os.path.join(folder, "about.json"), encoding="utf-8"))
         else:
-            runs["traveller"] = play(folder, "traveller", seed=a.seed, only=a.only)
+            head = subprocess.run(["git", "rev-parse", "--short=9", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+            about = {"commit": head, "date": f"{datetime.date.today():%d %B %Y}", "seed": a.seed, "only": a.only}
+            json.dump(about, open(os.path.join(folder, "about.json"), "w", encoding="utf-8"))
+            todo = {f"traveller.{i + 1}": dict(only=a.only, part=f"{i + 1}/{a.jobs}") for i in range(a.jobs)}
             if not a.only:
-                runs["lord"] = play(folder, "lord", seed=a.seed, start="rule", only=LORD)
-                runs["siege"] = play(folder, "siege", seed=a.seed, start="war", siege=1)
-                runs["variants"] = play(folder, "variants", seed=a.seed, start="war", host=1, variants=1)
-        commit = subprocess.run(["git", "rev-parse", "--short=9", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-        text, _ = tables(runs, commit, "")
+                todo["variants"] = dict(start="war", host=1, variants=1)
+                todo["lord"] = dict(start="rule", only=LORD)
+                todo["siege"] = dict(start="war", siege=1)
+            with concurrent.futures.ThreadPoolExecutor(a.jobs) as pool:
+                runs = dict(zip(todo, pool.map(lambda tag: play(folder, tag, seed=a.seed, **todo[tag]), todo)))
+        text, _ = tables(runs)
         bad = faults(runs)
         rows, idle, gone = depth_roles.check()
-        page = [f"# Depth: the decisions of the walked valley\n\nMeasured on {commit}, {datetime.date.today():%d %B %Y}, by `python3 tools/gauges/depth.py`. Seed {a.seed}, The Old Empire.\n",
-                text, "\n## How sure\n\n" + noise_words(runs), "\nFaults: " + ("; ".join(bad) if bad else "none") + "."]
-        roles = ["\n## What each role can do in each event (`--roles`)\n", depth_roles.table(rows, idle), "\n" + ("\n".join("FAULT " + g for g in gone) or f"All {len(rows)} verbs have their place in the code and a caller outside tests.")]
-        page = "\n".join(page + roles) + "\n"
+        page = [MARK, f"\nMeasured on {about['commit']}, {about['date']}, seed {about['seed']}, The Old Empire" + (f", only `{about['only']}`" if about["only"] else "") + ".\n",
+                text, "\n### How sure\n\n" + noise_words(runs), "\nFaults: " + ("; ".join(bad) if bad else "none") + ".",
+                "\n### What each role can do in each event (`--roles`)\n", depth_roles.table(rows, idle),
+                "\n" + ("\n".join("FAULT " + g for g in gone) or f"All {len(rows)} verbs have their place in the code and a caller outside tests.")]
+        page = "\n".join(page) + "\n"
         print(page)
         if a.write:
-            with open(os.path.join(ROOT, "tools", "gauges", "results", "depth.md"), "w", encoding="utf-8") as f:
-                f.write(page)
+            words = open(RESULTS, encoding="utf-8").read().split(MARK)[0] if os.path.exists(RESULTS) else "# Gauge: depth\n\n"
+            with open(RESULTS, "w", encoding="utf-8", newline="\n") as f:
+                f.write(words + page)
         return 1 if bad or gone else 0
 
 

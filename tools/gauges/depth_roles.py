@@ -1,5 +1,6 @@
 """The second half of the depth gauge (depth.py --roles): what a bystander, a servant and a lord can do in each world
 event, read from depth_roles.json, with every code anchor checked against this tree."""
+import functools
 import json
 import os
 import re
@@ -48,6 +49,7 @@ def find(anchor, planted=()):
     return path, (src.count("\n", 0, at) + 1 if at >= 0 else 0), what
 
 
+@functools.lru_cache(maxsize=None)
 def callers(anchor, inside=True):
     """Where play calls the function, or names the file's class: [(file, line)]; [] when only tests do. A call in
     another file counts only when that file also names this one's class; `inside` also counts calls in its own file."""

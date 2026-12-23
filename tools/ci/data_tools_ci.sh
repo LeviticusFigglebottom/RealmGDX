@@ -47,6 +47,7 @@
 #                                       and the Python/GDScript parity fixture is current
 #  (23) world_vitality tests            the Rise and fall table's per-realm rise measure (planted histories)
 #  (23) spec_ledger tests + check       the owner's demands with their state (cloud SP): row shape, sources, evidence of "met"
+#  (23) gauge depth, planted faults     tools/gauges/depth.py --self-test --no-godot: counting, faults, halves, role anchors
 #  (24) town_life tests + check         the business catalogue (docs/cloud/ct/TOWN_LIFE.md): rules C01-C12,
 #                                       planted faults, and the lane's coverage floor (--min-kinds)
 #  (24) dungeon_blueprints tests + lint room blueprints B01-B10 (planted faults; docs/cloud/s/BLUEPRINTS.md) and the
@@ -293,6 +294,7 @@ gate "world_grammar check"                                        $PY -I -B tool
 gate "combat_profiles tests"                                      pytest_suite tools/combat_profiles/tests
 gate "combat_profiles check"                                      $PY -I -B tools/combat_profiles/profiles.py check
 gate "world_vitality rise measure tests (Rise and fall, per realm)" pytest_suite tools/world_vitality/tests
+gate "gauge depth, planted faults that need no Godot"               $PY -I -B tools/gauges/depth.py --self-test --no-godot
 gate "spec_ledger planted faults"                                  $PY -I -B tools/spec_ledger/ledger.py --self-test
 gate "spec_ledger rows (states, sources, a play behind every met)"  $PY -I -B tools/spec_ledger/ledger.py --check
 gate "town_life tests (planted faults C01-C12)"                    pytest_suite tools/town_life/tests
