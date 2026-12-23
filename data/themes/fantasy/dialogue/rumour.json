@@ -348,11 +348,11 @@
     "people.dislikes": [
       {"t": "{subject.first}? Wouldn't trust them to hold a candle.", "tags": ["sneer"]}, {"t": "Rotten through, that one.", "tags": ["cold"]},
       {"t": "I'll say nothing. Nothing at all. Except they're a weasel.", "tags": ["sly", "whimsy"]}, "Not fond of {subject.first}.",
-      {"t": "{subject.first} and I had words. I'm still thinking of better ones.", "when": ["!subject.role == role.criminal"], "tags": ["whimsy"]},
-      {"t": "I cross the lane for {subject.first}. The far side of it.", "when": ["!subject.role == role.criminal"], "tags": ["cold"]},
-      {"t": "You'll get on with {subject.first}, I expect. Many do, for the first week.", "when": ["!subject.role == role.criminal"], "tags": ["sly"]},
-      {"t": "I've nothing kind to say about {subject.first}, so I'll look at that cloud until you ask me something else.", "when": ["!subject.role == role.criminal"], "tags": ["calm"]},
-      {"t": "Whatever {subject.first} told you, there's another half to it.", "when": ["!subject.role == role.criminal"], "tags": ["scheming"]}
+      {"t": "{subject.first} and I had words. I'm still thinking of better ones.", "when": ["subject.role != role.criminal"], "tags": ["whimsy"]},
+      {"t": "I cross the lane for {subject.first}. The far side of it.", "when": ["subject.role != role.criminal"], "tags": ["cold"]},
+      {"t": "You'll get on with {subject.first}, I expect. Many do, for the first week.", "when": ["subject.role != role.criminal"], "tags": ["sly"]},
+      {"t": "I've nothing kind to say about {subject.first}, so I'll look at that cloud until you ask me something else.", "when": ["subject.role != role.criminal"], "tags": ["calm"]},
+      {"t": "Whatever {subject.first} told you, there's another half to it.", "when": ["subject.role != role.criminal"], "tags": ["scheming"]}
     ],
     "people.dead": [
       {"t": "{subject.first}'s dead. {subject.death_ago}. I still set a place sometimes.", "tags": ["warm", "gloomy"]},

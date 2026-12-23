@@ -442,7 +442,7 @@ func _menu(player_id: int, npc: int, c: Dictionary, sess: Dictionary) -> Array:
 		m.append({"id": "topic:self", "label": _label(c, "menu.self", "About you")})
 		m.append({"id": "topic:smalltalk", "label": _label(c, "menu.smalltalk", "Small talk")})
 		var role := String(c.speaker.role)
-		if role in ["role.merchant", "role.artisan", "role.farmer", "role.fisher", "role.laborer", "role.herder", "role.miner"] or String(c.place.building_role) in ["market", "tavern"]:
+		if String(c.speaker.age_band) != "child" and role in ["role.merchant", "role.artisan", "role.farmer", "role.fisher", "role.laborer", "role.herder", "role.miner"] or String(c.place.building_role) in ["market", "tavern"]:
 			m.append({"id": "topic:prices", "label": _label(c, "menu.prices", "Prices")})
 		if not _wanted_situation(npc).is_empty():
 			m.append({"id": "topic:work", "label": _label(c, "menu.work", "Work")})

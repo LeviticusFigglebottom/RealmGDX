@@ -352,7 +352,7 @@
       {"t": "Gravedigging. Somebody's got to, and the dead are good company - they never haggle.", "when": ["speaker.role == role.gravedigger"], "tags": ["merry", "dark"]},
       {"t": "I hang folk for the Crown. I say a prayer for each. It doesn't help, but I say it.", "when": ["speaker.role == role.executioner"], "tags": ["dark", "humble"]},
       {"t": "I'm a {speaker.trade|noun}, and I'm {speaker.wealth_tier|adj}, and that's all there is to say.", "tags": ["curt"]},
-      "I'm {speaker.trade|noun.a}.",
+      {"t": "I'm {speaker.trade|noun.a}.", "w": 0.2},
       {"t": "The inn's mine, cellar to thatch. My name's on the debts, so it must be.", "w": 3, "when": ["speaker.job == innkeeper"]},
       {"t": "I keep the beds, the barrels and the peace. The barrels are the easy part.", "w": 3, "when": ["speaker.job == innkeeper"], "tags": ["weary"]},
       {"t": "I pour, I cook, and I listen to people who only came in to get dry.", "w": 3, "when": ["speaker.job == innkeeper"], "tags": ["folksy"]},

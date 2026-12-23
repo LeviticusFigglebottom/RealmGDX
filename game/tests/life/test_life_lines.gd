@@ -286,6 +286,11 @@ func _natures(svc: Object, st: Object, said: Array) -> void:
 		says += 1 if String(l["asked"]) == "topic:people" else 0
 		if t.contains(" is never ") or t.contains("my the ") or t.contains("{") or t.contains("Brackenford"):
 			slips.append(t)
+	for sym: String in g.get(&"symbols"):                    # "!a == b" is read as !(a == b) by nobody: always true
+		for f: Dictionary in (g.get(&"symbols") as Dictionary)[sym]:
+			for w: Variant in f["when"]:
+				if String(w).begins_with("!") and (String(w).contains("=") or String(w).contains(" in ")):
+					slips.append("%s: %s" % [sym, w])
 	_gate("LN4", told >= 15 and bare.is_empty() and fell.is_empty() and slips.is_empty() and says > 0, "%d people: each nature told with its reason, only while it holds, and no slips of grammar" % told,
 		"thin=%s stay=%s slips=%s" % [bare, fell, slips])
 

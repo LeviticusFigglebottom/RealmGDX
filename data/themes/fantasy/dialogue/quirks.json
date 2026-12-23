@@ -68,7 +68,7 @@
       {"t": "It's always the same tune. I don't know the end of it. I think that's why I keep starting.", "tags": ["folksy"]},
       {"t": "You heard that? I'd hoped it stayed inside.", "tags": ["nervous"]},
       {"t": "People tell me I've stopped humming before I notice I'm worried.", "tags": ["honest"]},
-      {"t": "I hum over the washing up. The pots don't mind, and it keeps the time.", "tags": ["warm"]}
+      {"t": "I hum over the washing up. The pots don't mind, and it keeps the time.", "when": ["speaker.age_band != child"], "tags": ["warm"]}
     ],
     "quirk.self.sing": ["I sing when I work, when I walk, when I'm sad. They asked me to stop at the funeral. I didn't.", "A song a day keeps the gloom away. Or two songs.",
       {"t": "I know forty songs, and the first verse of a hundred more.", "tags": ["boastful"]},
@@ -91,10 +91,10 @@
     "quirk.self.count": ["I count things. Steps, stones, crows. If I lose count, something bad happens. It hasn't yet. Because I count.",
       {"t": "There are forty-one steps from my door to the well. Forty if I'm late.", "tags": ["folksy"]},
       {"t": "I count what's on the shelf before I sleep, and again when I wake. It has only once been different.", "tags": ["nervous"]},
-      {"t": "I can't pass a stack of anything without knowing how many. It's saved me money, so I don't fight it.", "tags": ["greedy"]},
+      {"t": "I can't pass a stack of anything without knowing how many. It's saved me money, so I don't fight it.", "when": ["speaker.age_band != child"], "tags": ["greedy"]},
       {"t": "Nineteen people in the square when I came through. Twenty with you.", "tags": ["honest"]},
       {"t": "Counting's how I calm down. Other people drink.", "tags": ["calm"]},
-      {"t": "I was cheated by six eggs when I was nine. I've counted ever since.", "tags": ["sly"]},
+      {"t": "I was cheated by six eggs when I was nine. I've counted ever since.", "when": ["speaker.age_band != child"], "tags": ["sly"]},
       {"t": "I know how many tiles are on the chapel roof. I don't know why I know.", "tags": ["whimsy"]}
     ],
     "quirk.self.rhyme": ["I talk in rhyme when I'm nervous, it's true. It's a curse. Or a gift. I'm not sure. Are you?",
@@ -131,7 +131,7 @@
     ],
     "quirk.self.fear_dark": ["I sleep with a candle. Two. Don't laugh. The dark's got things in it.",
       {"t": "I trim the lamps myself. If somebody else does it I only go round again after them.", "tags": ["nervous"]},
-      {"t": "I know there's nothing there. I've known it every night for thirty years.", "tags": ["honest"]},
+      {"t": "I know there's nothing there. I've known it every night for thirty years.", "when": ["speaker.age_band != child"], "tags": ["honest"]},
       {"t": "In summer I'm as brave as anyone. Ask me at midwinter.", "tags": ["folksy"]},
       {"t": "I say my prayers aloud after sunset. It's partly for the gods and partly for the noise.", "tags": ["pious"]},
       {"t": "I walk home the long way, past the lit windows.", "tags": ["humble"]}
