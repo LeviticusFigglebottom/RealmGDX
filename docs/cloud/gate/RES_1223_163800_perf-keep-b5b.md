@@ -1,12 +1,13 @@
-# Result 1223_163800_perf-keep-b5b (partial, 16:57 UTC, by GT5; 1 of 3)
+# Result 1223_163800_perf-keep-b5b (partial, 17:11 UTC, by GT5; 2 of 3)
 - taken by GT5, 2026-12-23 16:38 UTC
 - branch: claude/prod-perf-keep @ 3bc13753; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 | test_region_sweep | PASS | 777 | 3.4 | 0 | 0 |
+| test_way_floor | PASS | 157 | 2.7 | 0 | 0 |
 
-Still to come: test_way_floor, test_finished_houses
+Still to come: test_finished_houses
 
 ### test_region_sweep: 4 lines
 ```
