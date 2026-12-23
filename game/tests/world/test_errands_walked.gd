@@ -3,7 +3,7 @@ extends SceneTree
 ## New Journey (tests/stories/story_play_lib.gd: W and Shift, E, clicks on rows; no teleport): each day he walks up to somebody
 ## out of doors, reads what they say first, asks, takes it, and passes the night.
 ##   EW1  three days, three errands of three people, each taken in talk and written in the journal
-##   EW2  the first is ended by going to the one it is about and choosing: the journal says "completed"
+##   EW2  the first that is not the hostess's is ended by going to the one it is about and choosing: the journal says "completed"
 ##   EW3  days later (the clock put on by the test) what he did is named: by the one it touched, or by somebody sent after him
 ##   godot --headless --path game --script res://tests/world/test_errands_walked.gd      (about five minutes)
 
@@ -119,6 +119,11 @@ func _run() -> void:
 
 	var book2 := p.v.session.quest_board.errand_book()
 	var id := String(taken[0])
+	for t: String in taken:                              # the hostess is behind her bar by day, and this player stays out of doors: one of another's
+		var tr := book2.row(t)
+		if not "marta_quillfeather" in [String(tr["ways"][0]["at"]), String(tr["ways"][0]["after"]["who"]), String((tr.get("step", {}) as Dictionary).get("at", ""))]:
+			id = t
+			break
 	var r2 := book2.row(id)
 	var log: Array = []
 	if r2.has("step"):
