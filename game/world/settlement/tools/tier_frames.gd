@@ -27,6 +27,7 @@ func _run() -> void:
 		facts.append(Lab.facts_of(p))
 	SettlementPlanner.tool_facts = facts
 	SettlementPlanner.tool_shapes = Array(String(args.get("shapes", "")).split(",", false))      # shapes=green,quay: asked of hamlet_1, hamlet_2 ...
+	preload("res://world/region/region_planner.gd").tool_villages = range(SettlementPlanner.tool_shapes.size())
 	DirAccess.make_dir_recursive_absolute(_out)
 	create_timer(float(args.get("quit_s", "420"))).timeout.connect(func() -> void:
 		print("tier_frames: hard quit (watchdog)")

@@ -68,6 +68,19 @@ static func _plain(v: Variant) -> Variant:
 	return v
 
 
+const RegionPlannerT := preload("res://world/region/region_planner.gd")
+
+
+## The hamlets of a country with homes outside them.
+static func _outside(d: RegionDesign, sv: int) -> Array[String]:
+	var out: Array[String] = []
+	for rec: Dictionary in d.settlement_recs:
+		var n := (rec["buildings"] as Array).filter(func(b: Dictionary) -> bool: return String(b.get("district", "")) == "outside" and String(b.get("role", "")) == "home").size()
+		if n > 0 and String(rec.get("tier", "")) in ["hamlet", "farmstead"]:
+			out.append("%d %s: %d of %d, %s, %s" % [sv, rec["id"], n, (rec["buildings"] as Array).size(), rec["culture"], rec.get("trade", "")])
+	return out
+
+
 ## Mean distance of a settlement's buildings from its centre.
 static func _extent(rec: Dictionary) -> float:
 	var t := 0.0
@@ -244,6 +257,17 @@ func _run() -> void:
 		print("  ", wl)
 	_ok(water_far == 0, "%d water works (fishery): %d stand farther from the river than their settlement's centre; worst %.0f m" % [water_n, water_far, water_worst])
 	_ok(total_b >= n_set * 5, "on average %.1f buildings a settlement" % (float(total_b) / maxf(float(n_set), 1.0)))
+	# A hamlet is one place: no house of it stands on the road outside. Planted: founded on a bank or a slope like a village, it is not.
+	var strays: Array[String] = []
+	for so in [1, 2, 3, 4, 6]:
+		strays.append_array(_outside(_design(so), so))
+	_ok(strays.is_empty(), "no house of a hamlet stands outside it, over seeds 1, 2, 3, 4 and 6 (%s)" % str(strays))
+	RegionPlannerT.tool_villages = [0, 1, 2]
+	var planted := 0
+	for sp in [1, 2, 3, 4]:
+		planted += _outside(_design(sp), sp).size()
+	RegionPlannerT.tool_villages = []
+	_ok(planted > 0, "planted: hamlets on villages' ground are found out (%d of them)" % planted)
 	# ---- 4 settings
 	var dense := _design(1, {"settlement.density": 3.0})
 	_ok(dense.settlement_recs.size() == 4 and d1.settlement_recs.size() == 3, "settlement.density 3: %d settlements (default %d)" % [dense.settlement_recs.size(), d1.settlement_recs.size()])

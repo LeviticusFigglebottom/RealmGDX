@@ -525,7 +525,10 @@ static func block_streets(g: Ground, style: Dictionary, tr: Dictionary, ms: Arra
 		"lattice":
 			var u := Vector2(1, 0) if absf(first.x) >= absf(first.y) else Vector2(0, 1)
 			var v := Vector2(-u.y, u.x)
-			var bw := sqrt(area / 1.35)
+			var wide := 0.0
+			for r1 in g.out_r:
+				wide += r1 / 24.0
+			var bw := minf(sqrt(area / 1.35), wide * 0.55)       # a hamlet's blocks are small enough that it has a street beside its main one
 			var steps := [bw * 1.35, bw]                # insulae, longer along the main street
 			for ax in 2:
 				var along := u if ax == 0 else v
@@ -885,11 +888,16 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	var in_order: Array = work.filter(func(x: Dictionary) -> bool: return first_on.has(String(x["type"])))
 	in_order.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return first_on.find(String(x["type"])) < first_on.find(String(y["type"])))
 	in_order.append_array(work.filter(func(x: Dictionary) -> bool: return not first_on.has(String(x["type"]))))
+	var wet_works: Array = (pf["trade_rec"] as Dictionary).get("work_by_water", [])      # boats and nets choose before all others: by the water
+	if (small or tier == "village") and not wet_works.is_empty():
+		in_order = in_order.filter(func(x: Dictionary) -> bool: return wet_works.has(String(x["type"]))) \
+			+ in_order.filter(func(x: Dictionary) -> bool: return not wet_works.has(String(x["type"])))
 	var ringed := -1
 	for w: Dictionary in in_order:
 		if is_town and ringed < 0 and not first_on.has(String(w["type"])):
 			ringed = b.fill_homes(mini(homes_n / 4, 16), trade, spread, "square")      # the market's own ring of fronts, before the workshops
-		if not b.place_work(w, pf):
+		# What the place is known by stands on the road outside rather than nowhere.
+		if not b.place_work(w, pf) and not (String(w["role"]) == "landmark" and b.place_work(w, pf, true)):
 			cx.miss("dropped_" + String(w["type"]))
 	if not b.buildings.any(func(x: Dictionary) -> bool: return String(x["role"]) == "work"):
 		# a place lives by its trade: its one workplace stands on the square, in the view or at the road outside rather than nowhere

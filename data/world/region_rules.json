@@ -43,6 +43,7 @@
     "edge_margin_m": 170.0, "basin_clear_m": 170.0, "river_clear_m": 55.0,
     "max_slope": 0.09,
     "radius_base_m": 42.0, "radius_per_tier_m": 5.0, "radius_max_m": 80.0,
+    "seat_tiers": [1],
     "seats": {
       "level": {"weight": 3.0},
       "bank": {"weight": 2.0, "level_m": 22.0, "river_clear_m": 4.0, "river_m": [27.0, 48.0], "rough": 0.2, "feather_cells": 1.5},

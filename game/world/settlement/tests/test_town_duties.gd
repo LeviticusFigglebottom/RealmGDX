@@ -45,6 +45,7 @@ func _run() -> void:
 		bel.prepare(s)
 		for pi in PEOPLES.size():
 			var tiers := [1, 2] if (s + pi) % 2 == 0 else [2, 1]      # SettlementTown.TIER_BY_INDEX: village, town
+			preload("res://world/region/region_planner.gd").tool_villages = [tiers.find(1)]
 			var plan := D.make_plan(s, [], 0, {})
 			var facts := {}
 			var k := 0

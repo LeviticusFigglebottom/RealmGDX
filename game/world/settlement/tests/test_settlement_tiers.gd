@@ -33,6 +33,7 @@ func _initialize() -> void:
 
 
 func _plan(seed_v: int, tiers: Array) -> Dictionary:
+	preload("res://world/region/region_planner.gd").tool_villages = range(tiers.size()).filter(func(i: int) -> bool: return int(tiers[i]) == 1)
 	var plan := D.make_plan(seed_v, [], 0, {})
 	var k := 0
 	for h: Dictionary in plan.get("hamlets", []):

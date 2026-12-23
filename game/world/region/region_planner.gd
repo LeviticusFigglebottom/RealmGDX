@@ -1347,7 +1347,8 @@ func _place_hamlets(biome_field: Dictionary) -> Array:
 		var bearing := _unit(bx, bz)
 		var ring := float(hr["ring_frac"]) * half * (1.0 + float(hr["ring_jitter_frac"]) * (_f01(RealmRng.STREAM_WG_SITE_FOUNDING, hk + 1, 3) * 2.0 - 1.0))
 		# Where such a place is founded: on level land, on a bank, on a slope, under a hill. Not two running alike while others wait.
-		var seat := _draw_seat(hk, seats_used)
+		# Only a village lays itself out by such ground (VillageShape): a hamlet has no streets for it, a town needs the level.
+		var seat := _draw_seat(hk, seats_used) if tool_villages.has(hk) or (hr["seat_tiers"] as Array).has(float(int(rec.get("tier", 0)))) else "level"
 		var best := -1
 		var best_s := -1.0e30
 		var relax := 1.0
@@ -1423,6 +1424,10 @@ func _place_hamlets(biome_field: Dictionary) -> Array:
 	if unplaced > 0:
 		stats["hamlets_unplaced"] = unplaced
 	return out
+
+
+## Tools and tests only: these outlying places (0, 1, ...) are founded as villages are, whatever their records say; empty in the game.
+static var tool_villages: Array = []
 
 
 ## The seat a place is founded on (region_rules.json hamlets.seats): by weight, one not yet taken in this country while any is left.

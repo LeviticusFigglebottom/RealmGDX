@@ -21,7 +21,7 @@
     {"id": "grain", "landmarks": ["churchyard", "chapel"], "economy": "grain", "fit": {"flat": 0.5},
      "work": ["granary"], "homes": ["longhouse", "cottage", "croft"], "yard": ["hay_rick_and_wain", "field_corner_scarecrow", "beehive_garden"], "fields": true,
      "centres": ["green", "fold", "well_square"], "goods": ["grain", "ale"]},
-    {"id": "fish", "landmarks": ["chapel", "grove_sanctuary"], "economy": "meat_fish", "fit": {"river": 1.0}, "needs": {"river": 0.15},
+    {"id": "fish", "landmarks": ["chapel", "grove_sanctuary"], "economy": "meat_fish", "fit": {"river": 1.0}, "needs": {"river": 0.8},
      "work": ["fishery"], "work_by_water": ["fishery"], "homes": ["cottage", "croft"], "yard": ["washing_line", "barrels"], "fields": false,
      "centres": ["well_square", "green", "shrine_close"], "goods": ["meat_fish"]},
     {"id": "timber", "landmarks": ["grove_sanctuary", "watchtower"], "economy": "timber", "fit": {"woods": 1.0},

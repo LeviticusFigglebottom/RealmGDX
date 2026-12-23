@@ -59,6 +59,7 @@ func _run() -> void:
 func _sheet(worlds: int, args: Dictionary, out_dir: String) -> void:
 	var shapes: Dictionary = SettlementPlanner.rules()["village_shapes"]["shapes"]
 	var left: Array = shapes.keys()
+	preload("res://world/region/region_planner.gd").tool_villages = range(8)
 	if args.has("shapes"):
 		left = Array(String(args["shapes"]).split(",", false))
 	for sv in range(1, worlds + 1):
