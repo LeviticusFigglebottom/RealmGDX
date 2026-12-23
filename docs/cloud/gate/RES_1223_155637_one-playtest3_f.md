@@ -1,4 +1,4 @@
-# Result 1223_155637_one-playtest3_f (partial, 19:26 UTC, by GT5; 38 of 44)
+# Result 1223_155637_one-playtest3_f (partial, 19:26 UTC, by GT5; 39 of 44)
 - taken by GT5, 2026-12-23 18:27 UTC
 - branch: claude/pc-playtest3 @ c6f5dee3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 - **The lead's share for GT5 (INBOX 13:24 ET): core rows 420 (test_db_loot_rules) to 457 (test_n_month_e2e)**, counted as in the other parts: the list of b39e1a4d, 457 rows, the five static checks first. The long suites go first. A red one runs once more alone, then on claude/one 818bd4e47.
@@ -36,16 +36,17 @@
 | test_n_weave_e2e | PASS | 314 | 3.6 | 0 | 2 |
 | test_n_time_e2e | PASS | 217 | 3.3 | 0 | 1 |
 | test_n_cards_e2e | PASS | 106 | 3.1 | 0 | 1 |
-| test_n_rv_plots_e2e | PASS | 132 | 3.1 | 1 | 1 |
-| test_n_rv_words_e2e | PASS | 260 | 3.0 | 1 | 1 |
+| test_n_rv_plots_e2e | PASS | 132 | 3.1 | 0 | 1 |
+| test_n_rv_words_e2e | PASS | 260 | 3.0 | 0 | 1 |
 | test_n_wading_e2e | PASS | 86 | 3.2 | 0 | 1 |
-| test_n_audit2_e2e | **red** (exit 1) | 151 | 3.1 | 1 | 1 |
-| test_n_band_e2e | **red** (exit 2) | 323 | 3.1 | 1 | 1 |
+| test_n_audit2_e2e | **red** (exit 1) | 151 | 3.1 | 0 | 1 |
+| test_n_band_e2e | **red** (exit 2) | 323 | 3.1 | 0 | 1 |
 | test_n_away_markets | PASS | 36 | 2.1 | 0 | 0 |
 | test_n_battle_rest_e2e | PASS | 82 | 3.2 | 0 | 1 |
-| test_n_fix_barrel_dog_on_818bd4e4 | **red** (exit 5) | 111 | 3.1 | 1 | 1 |
+| test_n_fix_barrel_dog_on_818bd4e4 | **red** (exit 5) | 111 | 3.1 | 0 | 1 |
+| test_n_orders_e2e | PASS | 139 | 3.4 | 0 | 1 |
 
-Still to come: test_n_band_e2e_on_818bd4e4, test_n_band_e2e_again_alone, test_n_audit2_e2e_on_818bd4e4, test_n_audit2_e2e_again_alone, test_n_fix_barrel_dog_again_alone, test_n_orders_e2e
+Still to come: test_n_band_e2e_on_818bd4e4, test_n_band_e2e_again_alone, test_n_audit2_e2e_on_818bd4e4, test_n_audit2_e2e_again_alone, test_n_fix_barrel_dog_again_alone
 
 ### test_n_fix_barrel_dog: failing lines
 ```
@@ -82,3 +83,4 @@ Still to come: test_n_band_e2e_on_818bd4e4, test_n_band_e2e_again_alone, test_n_
 
 ## Notes
 - SCRIPT ERROR: none so far; a 1 in that column would be the suites' own row 'ERRORS :: 0 SCRIPT ERROR in the run', which the counter took for one (put right).
+- test_n_audit2_e2e and test_n_band_e2e are red in the rows GT3 explained in part b: BARREL_E is the test's own plant (Emeric of Pellenford stands nearer than the barrel), the two PLACES rows are as on claude/one 022f0390. test_n_rv_words_e2e, red there, is green here. **test_n_fix_barrel_dog is the same Emeric, but there it is the game's own row: at 15:12 the player walks up to the performer's barrel by keys and the key offers to speak with Emeric, not the barrel.** The runs on 818bd4e47 and the second runs follow.
