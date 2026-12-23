@@ -671,6 +671,9 @@ func _choose_lands(elig: Array, elig_w: PackedFloat64Array, fidelity: float, pat
 	for b6: int in pool + sel:
 		usual += 0 if strange.has(String(elig[b6]["id"])) else 1
 	stats["lands_fit"] = usual             # so many usual lands this world has ground for: a dry or frozen one honestly has few
+	if all and auto and want >= usual and usual >= 6:      # room for every one of them: it does without one or two, or all such worlds were alike
+		var without := int(_f01(RealmRng.STREAM_WG_BIOMES, LANDS_KEY, 4) * (3.0 if usual >= 8 else 2.0))
+		want = maxi(mini(want, usual - without + odd), sel.size())
 	for turn in range(sel.size(), want):
 		var left := want - turn
 		var gains := {}
@@ -817,7 +820,7 @@ func _wear_back(win: PackedInt32Array, k: int, usual_k: int, basin_idx: int, hol
 	var most := PackedInt32Array()
 	for si in usual_k:
 		most.append(int(float(rb["worn_strange" if odd_ones[si] == 1 else "worn_most"]) * float(n * n)))
-	var near := pow(basin_half * float(rb["basin_reach_frac"]), 2.0)      # the basin's own land is worn too, but not round the basin
+	var near := basin_half * float(rb["basin_reach_frac"])      # the basin's own land is worn too, but not round the basin
 	for si in usual_k:
 		if k < 5 and odd_ones[si] == 0:
 			continue
@@ -827,7 +830,9 @@ func _wear_back(win: PackedInt32Array, k: int, usual_k: int, basin_idx: int, hol
 			for o2 in n * n:
 				if src[o2] != si or hold[o2] == 1 or counts[si] <= most[si]:
 					continue
-				if si == basin_idx and pow(_gx(o2 % n), 2.0) + pow(_gx(o2 / n), 2.0) < near:
+				var ax := _gx(o2 % n)
+				var az := _gx(o2 / n)
+				if si == basin_idx and ax * ax + az * az < near * near:
 					continue
 				for e: int in _beside(o2):
 					var to := src[e]
@@ -837,6 +842,7 @@ func _wear_back(win: PackedInt32Array, k: int, usual_k: int, basin_idx: int, hol
 						counts[si] -= 1
 						break
 			if counts[si] == before:
+				stats["lands_stuck"] = [si, basin_idx, Array(counts), Array(most), Array(odd_ones)]
 				break
 			stats["lands_worn"] = int(stats.get("lands_worn", 0)) + 1
 
