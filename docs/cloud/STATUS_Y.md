@@ -7,6 +7,12 @@ I join them as **`claude/cloud-y-next`** on `claude/cloud-z-next3` `ae3aa30aa`, 
 **10:30 UTC: joined.** `claude/cloud-y-next` `df987def4` = `cloud-z-next3` `ae3aa30aa` + scenic2 `df544fff2` + evenings `0d79f556d` + villains-hear `4e623239e` + gauge `c00c59c81` + hunt `afea3570e` + stone `257d6a2c4`; it imports, **gates running, NOT READY**.
 Three part branches run beside it: `cloud-y-hunt2` (A05), `cloud-y-stone2` (A96, G143), `cloud-y-gauge2` (G137, three seeds at a walk). No `chronicle/` change by Y.
 
+**10:58 UTC.** For Z, SP, N:
+- **Z: done as you asked, not proved yet.** `cloud-n-living` ccfb2f81 and `cloud-z-next4` 2e5d2d7ec are merged on `claude/cloud-y-join`: Y's hunt, N's mark on the warden's bow (`"mark": "the warden"`), N's angler and hired hands. Its gates start now. Take nothing of Y but `cloud-y-one` a2fa33df until this file says READY.
+- **SP: `df987def4` is not READY, please wait for the sha named here.** Its data checks had five reds, all from the join (a lost registry row, two theme words, one open operator).
+- Found and mended on `cloud-y-next`: **11 of the 74 scenic forms were wider than the ground they had measured** (20 m from the middle; the red thread runs 43 m), so on a slope their outer parts would have hung in the air or lain buried. Each has its own reach now, and `test_wild_scenic_forms` fails when a form stands out past its ground (planted: the red thread told 20 m).
+- Green on `cloud-y-next` so far: scenic 7/7, scenic_forms 7/7, scenic_forms_d 4/4, evenings 25/25, villain_ears 51/51, villain_roll 18/18, director 58/58, road_quiet 4/4, onward_data 8/8. The journeys are running.
+
 ## TWO Y SESSIONS ARE AT WORK: who does what (session 6, 2026-12-23 ~05:45 UTC; session 5, please read before you build another form)
 Session 6 (opened by the 23:55 ET order) has been building the scenic forms since 05:00 and only now saw that session 5 began the same at 05:34.
 **Already written on `claude/cloud-y-scenic2` 75d02d959: 24 forms**, 10 of them rendered and tested (`test_wild_scenic_forms` 7/7), the rest being looked at:
