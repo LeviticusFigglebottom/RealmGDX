@@ -1,4 +1,4 @@
-# Result 1223_140704_worldgen (part, 5 to come, 14:28 UTC, by GT3)
+# Result 1223_140704_worldgen (part, 4 to come, 14:29 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 6c4a625e7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **theme_lint: 8 findings groups in 6 files, the same files as on 83245ec2, none new by this commit:** `nature/plant_meshes.gd` (9 "dwarf", 2 "iron", 5 colours), `nature/cave_plants.gd` 16 to 27 (9 colours), `foliage/voxel_flora_bank.gd:47` ("witch"), `grammar/valley_site_plan.gd` (one "barrow" over its baseline), `region_biome_look.gd` 186 and 249, `region_pager.gd` 3091 and 3120. land_lint is green.
@@ -27,7 +27,7 @@ op_lint green, test_settlement_people green.
 
 **None of the four moved it: it had moved before ca6844cd^ already, and on the line of cc6e5360 too, otherwise.** The pin 7f492a19 was measured on claude/prod-nature-bark; 7eb64182 has that branch merged with the far ground (d3e67d8d). Two more runs follow, at aecbc483 (nature-bark as it was merged) and at the merge d3e67d8d.
 
-12 pass, 7 not; SCRIPT ERROR 0; leaks at exit: test_home_land_climate, test_home_land_climate_plant_thin
+12 pass, 8 not; SCRIPT ERROR 0; leaks at exit: test_home_land_climate, test_home_land_climate_plant_thin
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -46,6 +46,7 @@ op_lint green, test_settlement_people green.
 | test_region_lands_seeds_40_sizes_huge | PASS | 170 | 1.9 | 3 |
 | test_region_lands_seeds_40_sizes_medium | **red** | 97 | 1.9 | 2 |
 | test_region_plan | **red** | 59 | 1.9 | 3 |
+| test_region_plan.run2 | **red** | 57 | 1.9 | 2 |
 | test_settlement_actors | **red** | 72 | 1.9 | 3 |
 | test_settlement_people | PASS | 75 | 1.9 | 3 |
 | test_settlement_tiers | **red** | 267 | 2.0 | 3 |
@@ -75,6 +76,13 @@ SUMMARY 2 FAILED (200 worlds)
 ```
 
 test_region_plan:
+```
+  [FAIL] [RGN-D3] golden digest seed1_default (Linux-measured) -- expected 0b16e02d83d4bcc0e6c169ef22365fd51783602ffd5577e1ddd4592f2bd0adef got 6f5ebe1bda2909479b9ddce1dd3ef402dff7f00824e124002b233b63decf8b40
+  [FAIL] [RGN-D3] golden digest seed7_default (Linux-measured) -- expected 101ba0990fd39ec33041838590467d382d80f7e243f99a96d839f99005a33b0e got b8821ecd7f58bb3c1ee67de65849d53391282c832162f8dd30707c9096d86d24
+  [FAIL] [RGN-D3] golden digest seed424242_tiny_cold (Linux-measured) -- expected 11388b112afe50820efcb299062e47679d7fcdc1e4e248ffaaeef47c967276df got 443ed622e825753ebc30599a8ae994c667de4a56815b19a7459c51871b6887a2
+```
+
+test_region_plan.run2:
 ```
   [FAIL] [RGN-D3] golden digest seed1_default (Linux-measured) -- expected 0b16e02d83d4bcc0e6c169ef22365fd51783602ffd5577e1ddd4592f2bd0adef got 6f5ebe1bda2909479b9ddce1dd3ef402dff7f00824e124002b233b63decf8b40
   [FAIL] [RGN-D3] golden digest seed7_default (Linux-measured) -- expected 101ba0990fd39ec33041838590467d382d80f7e243f99a96d839f99005a33b0e got b8821ecd7f58bb3c1ee67de65849d53391282c832162f8dd30707c9096d86d24
