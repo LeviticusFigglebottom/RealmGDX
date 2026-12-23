@@ -66,10 +66,13 @@ func _go(id: String, from_home: Vector3, shots: bool, tell: bool, secs := 14.0) 
 	_fresh()
 	var me := _one(id)
 	for f: Dictionary in (enc.get(&"_fighters") as Array) + (enc.get(&"_wolves") as Array):
-		if String(f["kind"]) in ["bandit", "wolf"] and not is_same(f, me):
+		if String(f["kind"]) == "bandit" and not is_same(f, me):      # (a pack that has lost two goes home: the wolves stay)
 			f["alive"] = false
 	me["rallied"] = true                                   # (alone he would lose heart: not what is asked)
 	var start: Vector3 = me["pos"]
+	if String(me["kind"]) == "wolf":                       # he stands beyond the den, seen from this one: inside the pack's leash
+		var over: Vector3 = ((enc.get(&"_wolf_home") as Vector3) - start) * Vector3(1, 0, 1)
+		from_home = (over.normalized() if over.length() > 0.5 else Vector3.RIGHT) * from_home.length()
 	var hero := start + from_home
 	var on := (from_home * Vector3(1, 0, 1)).normalized()
 	var across := Vector3.UP.cross(on)
@@ -89,6 +92,11 @@ func _go(id: String, from_home: Vector3, shots: bool, tell: bool, secs := 14.0) 
 			me["stagger_t"] = 0.0
 		t += DT
 		var d: Vector3 = (me["pos"] as Vector3) - start
+		if t < 1.0:                                        # (he sets off from beside his post: his line begins where he is by then)
+			start = me["pos"]
+			on = ((hero - start) * Vector3(1, 0, 1)).normalized()
+			across = Vector3.UP.cross(on)
+			d = Vector3.ZERO
 		out.left = maxf(float(out.left), d.dot(across))
 		out.right = maxf(float(out.right), -d.dot(across))
 		out.moved = maxf(float(out.moved), absf(d.dot(across)))
@@ -116,7 +124,7 @@ func _run() -> void:
 	_ok("VF3", archer.moved > 1.2, "the archer has moved %.1f m aside in 5 s" % archer.moved)
 	var wolf0 := _go("wolf_runner", Vector3(24.0, 0.0, 0.0), true, false)
 	var wolf := _go("wolf_runner", Vector3(24.0, 0.0, 0.0), true, true)
-	_ok("VF4", wolf.left > 0.4 and wolf.right > 0.4 and wolf.t < wolf0.t, "the wolf goes %.1f m and %.1f aside, near after %.1f s, not told after %.1f" % [wolf.left, wolf.right, wolf.t, wolf0.t])
+	_ok("VF4", wolf.left > 0.4 and wolf.right > 0.4 and wolf.t < wolf0.t, "the wolf goes %.1f m and %.1f aside, near after %.1f s, not told after %.1f (%s, %s)" % [wolf.left, wolf.right, wolf.t, wolf0.t, wolf.state, wolf0.state])
 	# a shot gone by, nobody in sight
 	var woke := {}
 	for what: String in ["wide", "by", "truce"]:
