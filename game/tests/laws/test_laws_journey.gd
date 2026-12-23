@@ -35,6 +35,8 @@ func _ok(gate: String, what: String, cond: bool, detail := "") -> bool:
 	_checks += 1
 	if not cond:
 		_fails += 1
+		if v != null and is_instance_valid(v):       # where it stopped: the card, what the key means, where he stands
+			print("     at %s, %s; modal %s; key: %s; card: %s" % [str(v.player_actor.global_position), p.clock(), v._is_any_modal_open(), str(v.interact_target().get("id", "")), str(p.read_card()).left(300)])
 	print("%s [%s] %s%s" % ["PASS" if cond else "FAIL", gate, what, ("  (" + detail + ")") if detail != "" else ""])
 	return cond
 
@@ -91,7 +93,11 @@ func _board() -> bool:
 		await _frames(3)
 		await p.press(&"interact")
 		await _frames(4)
-	return await p.click_choice(["laws"]) == "laws"
+	var read: Dictionary = p.read_card()
+	var got: String = await p.click_choice(["laws"])
+	await _frames(4)
+	print("     board: '%s' -> '%s' -> '%s'" % [str(read).left(260), got, str(p.read_card().get("title", ""))])
+	return got == "laws"
 
 
 func _spec() -> Dictionary:
@@ -151,8 +157,13 @@ func _pays() -> void:
 	var bc := ValleyLandscapeBuilder.BRIDGE_CENTER
 	var c0 := _have()
 	p.new_toasts()
-	await p.run_to(Vector3(bc.x + 8.0, 0.0, bc.y))
-	await _frames(10)
+	# He comes on as a player does, and stops when he is stopped: run on past the warden, the question was a refusal (rightly).
+	await p.run_to(Vector3(bc.x + 24.0, 0.0, bc.y))
+	for step in 20:
+		if p.card_open():
+			break
+		await p.run_to(Vector3(bc.x + 23.0 - step, 0.0, bc.y))
+		await _frames(4)
 	_ok("PAYS", "the warden asks first (G075; test_stop_and_ask.gd has the rest)", _have() == c0 and p.card_open())
 	p._press_on(p.card(), "pay")
 	await _frames(10)
@@ -217,6 +228,7 @@ func _forbid() -> void:
 	var due := _sheet().size()
 	await p.quick_save_load()
 	v = p.v
+	_need("magic_license")                          # the pin is the test's own and in no save: set again after each load
 	_ok("FORBID", "F5, F9: still on the sheet", _sheet().size() == due and due >= 1)
 	# The watch comes for it, or he goes to the assize: here he pays the watch when it comes.
 	var t := Time.get_ticks_msec() + 45000
@@ -237,6 +249,7 @@ func _forbid() -> void:
 	await p.quick_save_load()
 	v = p.v
 	_ok("LICENCE", "F5, F9: it holds", _b().days_left(v.local_slot, "cast_until") >= 89 and _have() == 30, "%d days" % _b().days_left(v.local_slot, "cast_until"))
+	_need("magic_license")
 	var n := _mine().size()
 	ValleyLawLife.pass_minutes(v, 120)
 	print("[SETUP] two hours on")
@@ -296,6 +309,7 @@ func _curfew() -> void:
 	_ok("CURFEW", "he pays, and the law is named", _have() == 40 - _b().n_of("curfew", "fine_cp") and _life().last_line.contains(_name("curfew")), _life().last_line)
 	await p.quick_save_load()
 	v = p.v
+	_need("curfew")
 	_ok("CURFEW", "F5, F9: the night is paid for", int((_b().slot_state(v.local_slot).curfew as Dictionary).get("clear", 0)) == 1 and not await _meet_watch(8.0))
 
 

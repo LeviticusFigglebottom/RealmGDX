@@ -483,6 +483,7 @@ func _journey_march() -> void:
 	var sky := ValleyOrientation.visible_minute(v)
 	_ok("MARCH", "the sky's hour goes with the Chronicle's on the road", absi(sky - int(v.session.chronicle.call(&"get_tick"))) <= 62 and sky / 60 % 24 >= 9, "sky %02d:%02d, Chronicle %02d:%02d" % [
 		sky / 60 % 24, sky % 60, int(v.session.chronicle.call(&"get_tick")) / 60 % 24, int(v.session.chronicle.call(&"get_tick")) % 60])
+	await _one_clock("at the first blow")
 	await _press(&"warband_charge")
 	var t_end := Time.get_ticks_msec() + 240000
 	while vb.is_active() and Time.get_ticks_msec() < t_end:
@@ -490,6 +491,7 @@ func _journey_march() -> void:
 	var last: Dictionary = vb.history.back() if not vb.history.is_empty() else {}
 	_ok("BATTLE", "the battle is fought to its end and the Chronicle takes it", not vb.is_active() and bool(last.get("ok", false)), str(last).left(300))
 	_ok("BATTLE", "the player's part is counted within his standing (WarTip)", (last.get("tip", {}) as Dictionary).has("cap"), str(last.get("tip", {})))
+	await _one_clock("after the battle")
 	await _envoy("TERMS")
 	_ok("TERMS", "after the battle won, their envoy sues for peace on a card", _wc().card_kind() == "terms", "card '%s' pending %s" % [_wc().card_kind(), str(_wc().pending())])
 	var ids := _card_ids()
@@ -505,12 +507,25 @@ func _journey_march() -> void:
 	await _frames(20)
 	_ok("PEACE", "peace: no war, and the tribute is in the treasury", int(_pol().get("wars", 0)) == 0 and amount > 0 and _treasury() >= t0 + amount - 200,
 		"treasury %d -> %d, tribute %d" % [t0, _treasury(), amount])
+	await _one_clock("after the terms")
 	var peace := _told("peace")
 	_ok("PEACE", "the town is told what the war cost, the levy's hire included, from the declaration to the peace",
 		not peace.is_empty() and String(peace[0].text).contains("from %d to" % int(d.treasury0)), "before the decree %d: %s" % [int(d.treasury0), str(peace)])
 	var board: Array = v.session.quest_board.get(&"proclamations")
 	_ok("PEACE", "the notice board carries the war's news", board.any(func(p: Dictionary) -> bool: return String(p.get("text", "")).contains("Peace with")))
 	await _quit_journey()
+
+
+## Sky and Chronicle are one clock (QA ROWS_1, lead 2026-12-23): what the sky shows is the Chronicle's minute and what the living
+## clock still owes it, never more. An order that ran the Chronicle on is owed back to the sky. Planted fault: without the
+## `_pending_minutes` line of LivingClock.pump's external move, the battle's and the terms' orders each leave a gap here.
+func _one_clock(where: String) -> void:
+	await _frames(3)
+	var t := int(v.session.chronicle.call(&"get_tick"))
+	var owed := (v.living_clock as LivingClock).pending_minutes()
+	var sky := ValleyOrientation.visible_minute(v)
+	_ok("CLOCK", "sky and Chronicle are one clock " + where, absf(float(sky - t) - owed) <= 2.0, "sky %02d:%02d, Chronicle %02d:%02d, owed %.1f min" % [
+		posmod(sky, 1440) / 60, posmod(sky, 60), posmod(t, 1440) / 60, posmod(t, 60), owed])
 
 
 func _war_since(vr: int, enemy: int) -> int:

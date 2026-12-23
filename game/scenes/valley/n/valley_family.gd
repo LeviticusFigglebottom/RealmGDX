@@ -402,7 +402,7 @@ func _add_child_person(slot: int, child: Dictionary) -> int:
 # ------------------------------------------------------------------ the spouse at home
 
 ## Where the spouse sleeps: a home lane's lot when it gives one the residents can walk to
-## (`ValleyHomestead.resident_home_lot(slot)`, lane N part home; read at runtime), else the Flagon.
+## (`ValleyWeave.resident_home_lot(slot)`: the finished homestead, or a house bought in town), else the Flagon.
 func home_lot(slot: int) -> String:
 	var hm := _home_node()
 	if hm != null and hm.has_method(&"resident_home_lot"):
@@ -455,6 +455,13 @@ func _keep_spouse_home(slot: int) -> void:
 		if not _orig_home.has(key):
 			_orig_home[key] = String(ag.person.get("home", ""))
 		ag.person["home"] = lot
+		# Out of sight behind the old door, or on the way to it: the new door is theirs from now on.
+		if r.places != null and r.places.homes.has(lot):
+			var door := (r.places.homes[lot] as Dictionary)["door"] as Vector2
+			if ag.phase == ValleyResidents.PH_INDOORS:
+				ag.pos = r.places.ground(door)
+			elif ag.phase == ValleyResidents.PH_WALK and ag.final_phase == ValleyResidents.PH_INDOORS:
+				r._route(ag, door)
 
 
 func spouse_home(slot: int) -> String:

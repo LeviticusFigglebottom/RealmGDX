@@ -51,6 +51,14 @@ static func of(lv: Node) -> PlotLife:
 	return vl.provider(NAME) as PlotLife if vl != null else null
 
 
+## Somebody of the plot is on his way to the player, or speaks with him: no other messenger sets out (WarMessenger.afoot, _next).
+static func afoot(lv: Node) -> bool:
+	if lv == null or not lv.has_meta(ValleyLife.META):
+		return false
+	var L := of(lv)
+	return L != null and (L.card_kind() != "" or L.bodies.any(func(p: WarMessenger.Person) -> bool: return p.state in ["coming", "here"]))
+
+
 static func thread(lv: Node) -> PlotThread:
 	return PlotThread.of(lv.get(&"session"))
 
@@ -138,6 +146,8 @@ func quiet(lv: Node) -> bool:
 		return false
 	var lw := ValleyLaw.of(lv.get(&"session"))
 	if (lw != null and lw.serving(s)) or ValleyBattle.of(lv).is_active():
+		return false
+	if ValleyMatters.runner_out(lv) or (not afoot(lv) and WarMessenger.afoot(lv, s)):      # one messenger at a time
 		return false
 	var c := ValleyWarCampaign.of(lv)
 	if not (c.slot_state(s)["march"] as Dictionary).is_empty() or not (ServiceLog.of(lv.get(&"session")).slot(s).call as Dictionary).is_empty():

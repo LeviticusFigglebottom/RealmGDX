@@ -2,6 +2,7 @@ extends "res://tests/plot/test_plot_join.gd"
 ## Cloud U plot (docs/cloud/u/PLOT.md): a player gives a plot up, and another stays silent; from New Journey, by keys, without the plots page.
 ## "The Open World", The Old Empire, seed 4 (its realm has a plot of the Chronicle's own).
 ##   OFFER   a plotter comes and is heard
+##   TIME    "give me time": he goes, F5/F9, and he is back the next day; there is no third time
 ##   EXPOSE  "Call the watch": the Chronicle judges the leader; F5/F9; the next day somebody brings the purse and the ruler's thanks
 ## Run: godot --headless --path game --script res://tests/plot/test_plot_expose.gd
 
@@ -20,8 +21,6 @@ func _expose(seed_val: int) -> void:
 	var L := _life()
 	await _step_out()
 	var n := await _nights_until(func() -> bool: return L._body("offer") != null, 12)
-	await _press(&"quick_save")
-	await _frames(4)
 	var r := await _hear_plot("offer")
 	_ok("OFFER", "somebody of the plot comes and is heard", n >= 1 and bool(r.ok), "%d nights, %s" % [n, String(r.detail)])
 	print("     %s" % String(r.text))
@@ -30,6 +29,7 @@ func _expose(seed_val: int) -> void:
 	var purse := p.purse()
 	var reward := int(st.reward) * int(st.cp_per_unit)
 	_ok("OFFER", "what the ruler pays for it is on the card", String(r.text).contains(VoiceWords.money(reward)), str(reward))
+	await _take_time()
 	await _click("expose")
 	await _frames(6)
 	var now := _plot()

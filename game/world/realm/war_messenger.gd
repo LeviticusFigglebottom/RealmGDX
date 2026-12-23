@@ -45,6 +45,7 @@ const ROLES := {
 	"word": {"words": "messenger", "rank": 1, "margin": 0, "mps": RUN_MPS, "role": "guard", "prop": ""},
 	"terms": {"words": "terms", "rank": 2, "margin": 0, "mps": 2.0, "role": "merchant", "prop": "staff"},
 	"call": {"words": "call", "rank": 3, "margin": 720, "mps": RUN_MPS, "role": "guard", "prop": ""},
+	"embassy": {"words": "embassy", "rank": 4, "margin": 720, "mps": WALK_MPS, "role": "merchant", "prop": "staff"},
 }
 
 
@@ -65,6 +66,7 @@ class Person extends RefCounted:
 			t = 0.0
 			path_t = 0.0
 
+static var planted_two := false     # tests only (test_valley_matters VM16): nobody waits for the other, as before
 
 var campaign: ValleyWarCampaign = null
 var people: Array[Person] = []
@@ -151,6 +153,20 @@ func _person(kind: String, key: String) -> Person:
 ## True while somebody brings this card, or will: it does not open by itself.
 func brings(q: Dictionary) -> bool:
 	return ROLES.has(String(q.kind)) and not bool(q.get("by_card", false))
+
+
+## A word from the war is waiting or being told: nobody of the town runs up to him then (ValleyMatters). One messenger at a
+## time, and the war's goes first; a runner of the town who is on his way already finishes, and the host's man waits for him. So it is
+## with one of the realm's plotters (PlotLife).
+static func afoot(p_host: Node, slot: int) -> bool:
+	if planted_two:
+		return false
+	if PlotLife.afoot(p_host):
+		return true
+	var n := p_host.get_node_or_null(ValleyWarCampaign.NODE_NAME) as ValleyWarCampaign
+	if n == null:
+		return false
+	return not (n.slot_state(slot).get("word", {}) as Dictionary).is_empty() or (n.messenger != null and (n.messenger.is_card_open() or n.messenger.state in ["coming", "here"]))
 
 
 func send(slot: int, text: String) -> void:
@@ -300,6 +316,8 @@ func _next(slot: int, now: int) -> void:
 	var who := String(e.get("from_name", ""))
 	var p := _person(kind, String(e.key))       # the rider by the inn comes from there
 	if p == null:
+		if ValleyMatters.runner_out(_host()) or PlotLife.afoot(_host()):       # one messenger at a time: the town's own runner is out, or a plotter
+			return
 		var at := _way_in()
 		if at == Vector3.INF:
 			return

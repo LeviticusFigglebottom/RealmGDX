@@ -1391,7 +1391,7 @@ Array Chronicle::embassies(int64_t actor_id) const {
         if (of.settlements.empty()) continue;
         Dictionary d;
         d["realm"] = (int64_t)e.from; d["realm_name"] = S(theme::realm_name(w, e.from)); d["ruler_name"] = of.leader ? S(theme::person_name(w, of.leader)) : String();
-        d["town"] = (int64_t)of.settlements[0]; d["demand"] = e.demand; d["coin"] = (int64_t)e.coin; d["treasury"] = (int64_t)chr::fxl_floor(w.faction(fid).treasury);
+        d["town"] = (int64_t)of.settlements[0]; d["demand"] = e.demand; d["coin"] = (int64_t)e.coin; d["treasury"] = (int64_t)chr::fxl_floor(w.faction(fid).treasury);  // theme-lint: ok (field token)
         d["men"] = (int64_t)chr::war_power(w, e.from); d["our_men"] = (int64_t)chr::war_power(w, fid);
         d["since"] = (int64_t)e.since; d["until"] = (int64_t)e.until;
         out.push_back(d);
@@ -1546,7 +1546,7 @@ Dictionary Chronicle::realm_standing(int64_t realm_id, int64_t person_id) const 
     const chr::World& w = ch_->world();
     const chr::TaxStanding st = chr::tax_standing(w, (chr::EntityId)realm_id, (chr::EntityId)person_id);
     d["ruler"] = (int64_t)st.ruler; d["officers_mean"] = (int64_t)st.mean; d["officers"] = (int64_t)st.officers;
-    d["cp_per_coin"] = (int64_t)w.P.tax_cp_per_coin; d["refuse_unrest"] = fxd(w.P.tax_refuse_unrest);
+    d["cp_per_coin"] = (int64_t)w.P.tax_cp_per_coin; d["refuse_unrest"] = fxd(w.P.tax_refuse_unrest);  // theme-lint: ok (field token)
     d["refuse_opinion"] = (int64_t)w.P.tax_refuse_opinion;
     return d;
 }

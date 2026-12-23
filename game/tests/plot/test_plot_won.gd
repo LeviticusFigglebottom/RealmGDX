@@ -7,7 +7,6 @@ extends "res://tests/plot/test_plot_join.gd"
 
 func _run() -> void:
 	print("== a plot that takes the seat ==")
-	_takes_time = false
 	await _journey(int(OS.get_environment("U_PLOT_SEED")) if OS.get_environment("U_PLOT_SEED") != "" else 110)
 	_ok("END", "the seat was taken", _way_it_went == "won", _way_it_went)
 	print("plot_won: %d/%d checks pass" % [_checks - _fails, _checks])

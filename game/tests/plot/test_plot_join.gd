@@ -4,7 +4,6 @@ extends "res://tests/war/test_war_campaign_journey.gd"
 ## then walking, the interact key, clicks on cards, the inn's bed, F5/F9.
 ##   COMES   nobody on the first day; on a later one a plotter walks up, and no card opens by itself
 ##   OFFER   the card: against whom, why (the Chronicle's own memory of its leader), what is asked, gained and risked, in numbers
-##   TIME    "give me time": he goes, F5/F9, and he is back the next day; there is no third time
 ##   JOIN    the slot is in the plot (the Chronicle says so); the journal has the first errand
 ##   TASK    somebody stands by the notice board and is spoken to; the Chronicle's draw decides
 ##   MEET    after dark by the wayfarers' stone; F5/F9 in the middle; the word is given
@@ -14,7 +13,6 @@ extends "res://tests/war/test_war_campaign_journey.gd"
 
 const JOIN_SEED := 4
 
-var _takes_time := true
 var _way_it_went := ""             # won | lost | told on
 
 
@@ -170,17 +168,19 @@ func _journey(seed_val: int) -> void:
 	_ok("OFFER", "why: the reasons of its leader, from the Chronicle", not why.is_empty() and why.all(func(w: String) -> bool: return text.contains(w)), str(lead.why).left(300))
 	_ok("OFFER", "the price for a nobody is named: the gallows", String(st.fate) == "gallows" and text.contains("The gallows"))
 	_ok("OFFER", "four answers", _card_ids().has("join") and _card_ids().has("time") and _card_ids().has("silent") and _card_ids().has("expose"), str(_card_ids()))
-	if not _takes_time:
-		await _join()
-		return
+	await _join()
+
+
+## "Give me time": he goes, F5/F9, and he is back the next day; there is no third time (test_plot_expose).
+func _take_time() -> void:
+	var L := _life()
 	await _click("time")
 	_ok("TIME", "he goes, and nothing is decided", not bool(_plot().in_plot) and int(_t().asked) == 1 and L.card_kind() == "")
 	await _save_load()
 	_ok("TIME", "F5/F9: he is still coming for his answer", String(_t().stage) == "offer" and int(_t().asked) == 1 and int(_t().due) > _tick(), _bodies())
-	n = await _nights_until(func() -> bool: return L._body("offer") != null, 3)
-	r = await _hear_plot("offer")
+	var n := await _nights_until(func() -> bool: return L._body("offer") != null, 3)
+	var r := await _hear_plot("offer")
 	_ok("TIME", "he is back the next day, and there is no third time", n >= 1 and bool(r.ok) and not _card_ids().has("time") and _card_ids().has("join"), "%d nights, %s, %s" % [n, str(_card_ids()), String(r.detail)])
-	await _join()
 
 
 func _join() -> void:

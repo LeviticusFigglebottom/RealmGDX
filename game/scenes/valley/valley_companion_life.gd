@@ -38,6 +38,8 @@ const CAMP_NUDGE := 3
 const CAMP_CEILING := 50
 const CAMP_FROM_MIN := 18 * 60
 const CAMP_TO_MIN := 5 * 60
+## A loyal companion's perk is felt while they stand within this of the player.
+const BOND_REACH_M := 12.0
 const REF_SWING := 20.0
 const DMG_MIN_MULT := 0.75
 const DMG_MAX_MULT := 1.4
@@ -671,12 +673,16 @@ func open_companion_card(lv: Node, cid: String, notice: Dictionary = {}) -> void
 	var gear: Dictionary = m.get("gear", {})
 	var bm := _band(lv).member(slot, cid) if _band(lv) != null else {}
 	var perk: Dictionary = m.get("loyalty_perk", {})
+	var bond := "bond_locked"
+	if bool(m.get("loyalty_perk_active", false)):
+		bond = "bond_felt" if beside(ValleyWarBand.of(lv), slot, cid) else "bond_away"
 	var camp := camp_check(lv)
 	var facts: Array = [
 		{"k": "Approval", "v": "%d (%s)" % [int(m["approval"]), String(m["tier"])]},
 		{"k": "Weapon", "v": String(gear.get("name", "")) if not gear.is_empty() else "their own (%s)" % String(bm.get("archetype", m.get("weapon_family", ""))).replace("_", " ")},
 		{"k": "Order", "v": String(m.get("current_order", "follow")).replace("_", " ")},
-		{"k": "Loyalty", "v": ("%s (active)" % String(perk.get("name", ""))) if bool(m.get("loyalty_perk_active", false)) else "%s at 70" % String(perk.get("name", ""))},
+		{"k": _line("card.bond", "Bond"), "v": _line("card." + bond, "%s") % String(perk.get("name", ""))},
+		{"k": _line("card.bond_gives", "What it gives"), "v": String(perk.get("desc", ""))},
 	]
 	# Their first words about you wait for something you did (a deed they judged): until then there is nothing to say.
 	var seen := not (m.get("reaction_history", []) as Array).is_empty()
@@ -901,14 +907,17 @@ func make_camp(lv: Node) -> Dictionary:
 			warmed.append(String(r["name"]).split(" ")[0])
 	if not warmed.is_empty():
 		_say(lv, slot, "", "", "camp", _line("camp.nudge") % ", ".join(warmed), null)
-	var slept := ValleyOrientation.sleep_until_morning(lv)
-	_say(lv, slot, "", "", "camp", _line("camp.morning"), null)
-	last_camp = {"ok": true, "tick_before": t0, "tick_after": _tick(lv), "minute_before": minute0,
-		"minute_after": FlagonDoor.valley_minute_of_day(lv), "banter": banter.get("banter", {}), "rest": rest, "slept": slept,
-		"fire": fp}
+	last_camp = {"ok": true, "tick_before": t0, "minute_before": minute0, "banter": banter.get("banter", {}), "rest": rest, "fire": fp}
+	last_camp["slept"] = ValleyOrientation.sleep_until_morning(lv, _camp_morning.bind(lv, last_camp))
+	return last_camp
+
+
+func _camp_morning(lv: Node, camp: Dictionary) -> void:
+	_say(lv, _slot(lv), "", "", "camp", _line("camp.morning"), null)
+	camp["tick_after"] = _tick(lv)
+	camp["minute_after"] = FlagonDoor.valley_minute_of_day(lv)
 	if lv.has_method(&"request_valley_autosave"):
 		lv.call(&"request_valley_autosave", AutosaveManager.TRIGGER_SLEEP, "Camp with the party", false)
-	return last_camp
 
 
 func _light_fire(lv: Node, at: Vector3) -> void:
@@ -1117,7 +1126,73 @@ func _on_deed(rec: Dictionary) -> void:
 	var kind := String(DEED_MAP.get(String(rec.get("kind", "")), ""))
 	if kind == "" or cp.resolve_canonical_deed(kind) == "":
 		return
-	cp.apply_deed(slot, kind, 1.0, {"note": String(rec.get("subkind", ""))})
+	var tk := _tick(lv)
+	var r := cp.apply_deed(slot, kind, 1.0, {"note": String(rec.get("subkind", "")), "tick": tk})
+	var again: Array = r.get("repeats", [])
+	var key := "%d:%s" % [slot, kind]
+	if not again.is_empty() and int(_repeat_told.get(key, -1)) != tk / 1440:
+		_repeat_told[key] = tk / 1440                # said once a day for a kind of deed
+		_say(lv, slot, "", "", "repeat", _line("repeat_toast") % (String(again[0]) if again.size() == 1 else _line("repeat_all", "Your companions")), null)
+
+
+var _repeat_told: Dictionary = {}       # "slot:kind" -> the day it was said that such a deed counts once a day
+
+
+# ------------------------------------------------------------------ the bond (docs/cloud/x/LIFE_GAPS.md, plan 1)
+
+## Whether `cid` walks in `slot`'s band, is on their feet and stands within `reach_m` of the slot's player.
+static func beside(wb: ValleyWarBand, slot: int, cid: String, reach_m := BOND_REACH_M) -> bool:
+	if wb == null or bool(wb.host.get(&"_in_dungeon")):          # nobody follows underground
+		return false
+	var b := wb.band()
+	var m := b.member(slot, cid) if b != null else {}
+	var lead := wb.leader(slot)
+	var bd := wb.body_of(slot, cid)
+	var a := bd.get("actor") as EncounterActor
+	if m.is_empty() or not bool(m.get("alive", true)) or bool(m.get("down", false)) or lead == null or a == null or not is_instance_valid(a):
+		return false
+	return not a.is_down() and not a.dead and float(bd.get("corpse_t", -1.0)) <= 0.0 and a.global_position.distance_to(lead.global_position) <= reach_m
+
+
+## `mods` (RigActor.skill_mods, {} for an untrained hand) with what the loyal companions beside `slot`'s player give:
+## poise_mult and draw_mult within WeaponSkills.FELT_CAPS; block_stamina_mult, poise_taken_mult, stamina_regen_mult and
+## backstab_mult read by RigActor and DungeonFight; loot_coin_mult by loot_coin. Each perk is one person's and an oath
+## notable's only adds poise, so the party's cap bounds the rest. The same `mods` when nobody's bond is felt.
+static func bond_mods(cp: CompanionParty, wb: ValleyWarBand, slot: int, mods: Dictionary, reach_m := BOND_REACH_M) -> Dictionary:
+	if cp == null or wb == null:
+		return mods
+	var out := mods
+	var caps := WeaponSkills.FELT_CAPS
+	var fam := String(mods.get("family", ""))
+	for p: Dictionary in cp.get_active_loyalty_perks(slot):
+		if not beside(wb, slot, String(p["companion_id"]), reach_m):
+			continue
+		if is_same(out, mods):
+			out = mods.duplicate()
+		if p.has("poise_break_add") and String(p.get("with_family", fam)) == fam:
+			var now := float(out.get("poise_mult", 1.0))
+			out["poise_mult"] = snappedf(maxf(now, minf(now * (1.0 + float(p["poise_break_add"])), float(caps["poise_mult_max"]))), 0.0001)
+		if p.has("draw_speed_mult") and fam == "ranged":
+			var dr := float(out.get("draw_mult", 1.0))
+			out["draw_mult"] = snappedf(maxf(dr, minf(dr * float(p["draw_speed_mult"]), float(caps["draw_mult_max"]))), 0.0001)
+		if p.has("stagger_resist_add"):
+			out["poise_taken_mult"] = 1.0 - float(p["stagger_resist_add"])
+		if p.has("backstab_bonus"):
+			out["backstab_mult"] = 1.0 + float(p["backstab_bonus"])
+		for k: String in ["block_stamina_mult", "stamina_regen_mult", "loot_coin_mult"]:
+			if p.has(k):
+				out[k] = float(p[k])
+	return out
+
+
+## Coin found on a body or in a hoard, with a loyal cutpurse beside `slot`'s player.
+static func loot_coin(lv: Node, slot: int, found: int) -> int:
+	var s: Variant = lv.get(&"session") if lv != null else null
+	var pr: Variant = (s as Object).get(&"progression") if s != null and is_instance_valid(s) else null
+	if pr == null or found <= 0:
+		return found
+	var wb := lv.get_node_or_null(ValleyWarBand.NODE_NAME) as ValleyWarBand
+	return roundi(float(found) * float(bond_mods((pr as Object).get(&"companion_party"), wb, slot, {}).get("loot_coin_mult", 1.0)))
 
 
 func _body_actor(lv: Node, slot: int, cid: String) -> EncounterActor:
@@ -1143,8 +1218,8 @@ func _voice(lv: Node, slot: int, e: Dictionary) -> void:
 			if kind == "warning_bark":
 				_say(lv, slot, cid, nm, "strained", _line("strained_toast") % nm, null)
 			elif kind == "loyalty_unlocked":
-				var perk := String((_member(lv, cid).get("loyalty_perk", {}) as Dictionary).get("name", ""))
-				_say(lv, slot, cid, nm, "loyal", _line("loyal_toast") % [nm, perk], null)
+				var lp: Dictionary = _member(lv, cid).get("loyalty_perk", {})
+				_say(lv, slot, cid, nm, "loyal", _line("loyal_toast") % [nm, String(lp.get("name", "")), String(lp.get("desc", ""))], null)
 		"companion_fallen":
 			_say(lv, slot, cid, nm, "fallen", _line("fallen_toast", "%s is dead.") % nm, null)
 			var grief: Array = doc.get("grief", [])

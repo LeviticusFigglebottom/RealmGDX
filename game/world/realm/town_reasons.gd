@@ -9,7 +9,7 @@ extends RefCounted
 const DAYS := 60
 const BACK := 6000
 const MOST := 3
-const KNOWING: Array[String] = ["role.merchant", "role.official", "role.noble", "role.guard", "role.priest"]      # theme-lint: ok (role ids)
+const KNOWING: Array[String] = ["role.merchant", "role.official", "role.noble", "role.guard", "role.priest"]     # theme-lint: ok (compiled role tokens)
 ## Trouble kinds, the gravest first: one line for each kind at most.
 const TROUBLE: Array[String] = ["SiegeLaid", "Sacked", "WarDeclared", "Succession", "PlotRevealed", "FireStarted", "BuildingBurned", "Famine", "Plague", "CaravanLost", "CaravanDelayed", "MonsterRaid", "PriceShock", "Revolt"]
 ## A trouble of the whole realm, not of the town's own ground.
@@ -17,7 +17,7 @@ const REALM_WIDE: Array[String] = ["WarDeclared", "Revolt", "Succession", "PlotR
 
 
 static func knows(role: String, building: String) -> bool:
-	return KNOWING.has(role) or building == "tavern" or building == "market"      # theme-lint: ok (role and building ids)
+	return KNOWING.has(role) or building == "tavern" or building == "market"     # theme-lint: ok (building token)
 
 
 static func _w(key: String) -> String:
