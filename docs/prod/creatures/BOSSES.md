@@ -70,6 +70,24 @@ goes into the pack as ever.
 
 Which bosses are a beginner's is DB's to say (the tier of the place); the column follows it.
 
+## What a body carries
+
+Clips, sixteen at most: `stand walk run`; `rear` and `strike` (PARRY), `rear2` and `strike2` (NO PARRY), `gaze` (LOOK AWAY,
+where it has one), `blow` (the plain one, wind-up and hit in one), `feint` (the false stroke: `turn` is where it changes,
+`end` where the blow of the clip named in `hit` begins), `hurt`, `reel` (staggered), `rest`, `signature` (what it does when
+it first sees you), `dead` (the fall and the scene after it). `game/creatures/lord_show.gd` picks the clip from the rules'
+`tell` and `turns_s`.
+
+Every pose keeps under the lowest roof of its halls: troll 4.1 m, roost 18 m, the others 4.0 m; doors are 3.0 m high.
+
+| Body | Height standing / highest stroke, m | Taken from it by hand |
+|---|---|---|
+| roost_dragon | 12.8 / 17.6 | the great right horn |
+| pillar_troll | 2.5 / 3.8 | the tusk |
+| barrow_king | 2.4 / 3.6 | the oath ring, where it rolled to |
+| bone_lich | 2.1 / 3.4 | the book |
+| goblin_warchief | 2.1 / 2.6 | the pot he wore for a crown |
+
 ## Open
 
 - LOOK AWAY for a player who is locked on, agreed with weapons and not built yet: the lock lets go when the wind-up begins and
