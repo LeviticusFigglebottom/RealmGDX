@@ -407,3 +407,13 @@ func state_digest() -> String:
 
 func state_hash() -> int:
 	return RealmRng.hash_string(state_digest())
+
+
+## Cloud WE: how the wet (0..100), the air and the wind chill a body through its clothes in the end, 0..100: the same
+## terms as tick_slot's own (point for point; a point of chill makes a body two points cold).
+static func chill_level(wet: float, air_c: float, wind_chill: float, insulation: float) -> float:
+	if air_c >= 22.0:
+		return 0.0
+	var cool := clampf((22.0 - air_c) / 14.0, 0.0, 1.5)
+	var sum := wet / 100.0 * 18.0 * cool + maxf(0.0, 15.0 - air_c) * 1.15 + wind_chill * 4.0 * maxf(cool, 0.25)
+	return clampf(2.0 * sum * (1.0 - clampf(insulation, 0.0, 0.70)), 0.0, 100.0)

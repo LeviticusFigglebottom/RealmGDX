@@ -17,6 +17,11 @@ var people: Array[Dictionary] = []
 ## Lane M: residents away from the valley (store key -> reason, e.g. "levy"): they take the road out and stay away.
 ## Held by reference from RealmWatch.absent_keys (AiDirector.setup), which only ever changes it in place.
 var absent: Dictionary = {}
+## Cloud WE: who is sick today (key -> the day they are well again). Held by reference from ValleySickness, like `absent`:
+## the town_acts rules of the reason "sick" send them home for the worse part of the day; nobody else ever sees them.
+var sick: Dictionary = {}
+const SICK := "sick"
+const SICK_IN := "sick_in"         # and in foul weather
 ## The town's TownPressure reason tokens (PersonStore.town_reasons, worst first). `town_acts` in the residents data
 ## turns them into small changes of where people are (a siege keeps them in, a famine queues them at the granary...).
 ## Set directly (tests), or read through `town_source` when one is bound (AiDirector: the valley's ValleyDeeds).
@@ -190,6 +195,8 @@ func at_person(person: Dictionary, minute: int, market_day: bool = false) -> Dic
 		var first := reasons.filter(func(r: Variant) -> bool: return String(r) in BEFORE_SKY)
 		# In hard weather nothing else calls people out of doors (a time of plenty filled the square in a storm).
 		reasons = first + sky + ([] if "weather_hard" in sky else reasons.filter(func(r: Variant) -> bool: return not String(r) in BEFORE_SKY))
+	if sick.has(String(person.get("key", ""))):
+		reasons = reasons.filter(func(r: Variant) -> bool: return String(r) in BEFORE_SKY) + ([SICK] if sky.is_empty() else [SICK_IN] + sky)
 	if reasons.is_empty():
 		return res
 	return _town_act(person, res, reasons, posmod(minute - int(person.get("shift_min", 0)), 1440))
