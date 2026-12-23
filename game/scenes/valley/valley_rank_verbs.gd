@@ -188,15 +188,19 @@ func page_lines(slot: int) -> Array[String]:
 # ------------------------------------------------------------------ the cards (road watch, drill ring)
 
 ## Card choices for the rank verbs used at `host` ("encounter:road_patrol", "station:sparring_ring").
-func choices_for(host: String, slot: int) -> Array[Dictionary]:
+## A verb that would be refused now is a shut button with that refusal under it (S12). `minute` as in perform.
+func choices_for(host: String, slot: int, minute: int = -1) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for vd: Dictionary in RankPrivileges.verbs_at(host):
 		var need := RankPrivileges.rank_label(int(vd.get("min_rank", 0)))
 		var hint := String(vd.get("hint", ""))
 		if int(vd.get("min_rank", 0)) > 0:
 			hint = "%s (%s)" % [hint, need] if hint != "" else need
+		var no := refusal(slot, String(vd["id"]), minute)
+		if not no.is_empty():
+			hint = String(no["reason_text"])
 		out.append({"id": CHOICE_PREFIX + String(vd["id"]), "text": String(vd.get("label", vd["id"])), "hint": hint,
-			"enabled": true})
+			"enabled": no.is_empty()})
 	return out
 
 
@@ -210,9 +214,10 @@ static func is_rank_choice(choice_id: String) -> bool:
 func perform(choice_or_verb: String, slot: int, minute: int = -1) -> Dictionary:
 	var now := minute if minute >= 0 else now_tick()
 	var verb_id := choice_or_verb.substr(CHOICE_PREFIX.length()) if is_rank_choice(choice_or_verb) else choice_or_verb
+	var no := refusal(slot, verb_id, now)
+	if not no.is_empty():
+		return no
 	var g := gate(slot, verb_id)
-	if not bool(g.get("ok", false)):
-		return {"ok": false, "error": String(g.get("reason", "refused")), "reason_text": String(g.get("reason_text", "")), "gate": g}
 	match verb_id:
 		"volunteer_watch":
 			return _volunteer_watch(slot, g, now)
@@ -220,9 +225,56 @@ func perform(choice_or_verb: String, slot: int, minute: int = -1) -> Dictionary:
 			return _watch_shift(slot, g)
 		"requisition_gear":
 			return _requisition_gear(slot, g)
+	return _draw_rations(slot, g)
+
+
+## Why `slot` may not do `verb_id` now: {ok false, error, reason_text}; {} when it may. The one rule for the deed
+## (perform) and for the button that offers it (choices_for, the hall's bread). `minute` as in perform.
+func refusal(slot: int, verb_id: String, minute: int = -1) -> Dictionary:
+	var now := minute if minute >= 0 else now_tick()
+	var g := gate(slot, verb_id)
+	if not bool(g.get("ok", false)):
+		return {"ok": false, "error": String(g.get("reason", "refused")), "reason_text": String(g.get("reason_text", "")), "gate": g}
+	match verb_id:
+		"volunteer_watch":
+			var tonight := night_of(now)
+			if tonight <= int((_st(slot)["last_day"] as Dictionary).get("volunteer_watch", tonight - 1)):
+				return {"ok": false, "error": "cooldown", "reason_text": RankPrivileges.word("refused_night")}
+			if watch_minutes(now) <= 0:
+				return {"ok": false, "error": "not_night", "reason_text": RankPrivileges.word("refused_by_day", {"from": "%02d:00" % WATCH_FROM_HOUR})}
+		"watch_shift":
+			var left := cooldown_left(slot, verb_id, int(RankPrivileges.verb(verb_id).get("cooldown_days", 1)))
+			if left > 0:
+				return _cooldown_refusal(left)
+		"requisition_gear":
+			var wait := cooldown_left(slot, verb_id, _requisition_every())
+			if wait > 0:
+				return _cooldown_refusal(wait)
+			return _no_pack(slot)
 		"draw_rations":
-			return _draw_rations(slot, g)
-	return {"ok": false, "error": "not_a_card_verb", "reason_text": "That is done elsewhere."}
+			if cooldown_left(slot, verb_id, int(RankPrivileges.verb(verb_id).get("cooldown_days", 1))) > 0:
+				return {"ok": false, "error": "cooldown", "reason_text": RankPrivileges.word("rations_had")}
+			var law := ValleyLaw.of(session)
+			if law != null and bool(law.record(slot).get("wanted", false)):
+				return {"ok": false, "error": "wanted", "reason_text": RankPrivileges.word("rations_wanted")}
+			return _no_pack(slot)
+		_:
+			return {"ok": false, "error": "not_a_card_verb", "reason_text": "That is done elsewhere."}
+	return {}
+
+
+func _pack() -> ItemLedger:
+	var m9: Variant = session.get(&"m9_world")
+	return (m9 as M9WorldState).item_ledger if m9 is M9WorldState else null
+
+
+func _no_pack(slot: int) -> Dictionary:
+	var led := _pack()
+	return {} if led != null and led.is_slot_active(slot) else {"ok": false, "error": "no_ledger", "reason_text": "You have no pack to carry it in."}
+
+
+func _requisition_every() -> int:
+	return int(RankPrivileges.knob(session, "player.requisition_days", 7))
 
 
 func _st(slot: int) -> Dictionary:
@@ -317,11 +369,7 @@ func _realm_wars(fid: String) -> int:
 func _volunteer_watch(slot: int, g: Dictionary, now: int) -> Dictionary:
 	var st := _st(slot)
 	var tonight := night_of(now)
-	if tonight <= int((st["last_day"] as Dictionary).get("volunteer_watch", tonight - 1)):
-		return {"ok": false, "error": "cooldown", "reason_text": RankPrivileges.word("refused_night")}
 	var minutes := watch_minutes(now)
-	if minutes <= 0:
-		return {"ok": false, "error": "not_night", "reason_text": RankPrivileges.word("refused_by_day", {"from": "%02d:00" % WATCH_FROM_HOUR})}
 	var fid := String(g["faction"])
 	var deed := _civic_deed(slot, fid, NIGHT_MAGNITUDE)
 	(st["last_day"] as Dictionary)["volunteer_watch"] = tonight
@@ -378,10 +426,6 @@ func watch_notices(slot: int) -> Dictionary:
 
 
 func _watch_shift(slot: int, g: Dictionary) -> Dictionary:
-	var vd := RankPrivileges.verb("watch_shift")
-	var left := cooldown_left(slot, "watch_shift", int(vd.get("cooldown_days", 1)))
-	if left > 0:
-		return _cooldown_refusal(left)
 	var fid := String(g["faction"])
 	var wars := _realm_wars(fid)
 	var pay := int(RankPrivileges.knob(session, "player.watch_shift_pay", 18)) * (2 if wars > 0 else 1)
@@ -408,14 +452,8 @@ func _watch_shift(slot: int, g: Dictionary) -> Dictionary:
 
 func _requisition_gear(slot: int, g: Dictionary) -> Dictionary:
 	var vd := RankPrivileges.verb("requisition_gear")
-	var every := int(RankPrivileges.knob(session, "player.requisition_days", 7))
-	var left := cooldown_left(slot, "requisition_gear", every)
-	if left > 0:
-		return _cooldown_refusal(left)
-	var m9: Variant = session.get(&"m9_world")
-	var led: ItemLedger = (m9 as M9WorldState).item_ledger if m9 is M9WorldState else null
-	if led == null or not led.is_slot_active(slot):
-		return {"ok": false, "error": "no_ledger", "reason_text": "You have no pack to carry it in."}
+	var every := _requisition_every()
+	var led := _pack()
 	var biome := String(session.call(&"active_hamlet_biome")) if session.has_method(&"active_hamlet_biome") else "temperate_meadow"
 	if not led.data.biome_profiles.has(biome):
 		var keys := led.data.biome_profiles.keys()
@@ -491,15 +529,8 @@ func rations_for(slot: int, faction_id: String) -> Dictionary:
 
 ## The realm's bread for a member in good standing: rules.rations of regard.json, once a day, into the pack.
 func _draw_rations(slot: int, g: Dictionary) -> Dictionary:
-	var left := cooldown_left(slot, "draw_rations", int(RankPrivileges.verb("draw_rations").get("cooldown_days", 1)))
-	if left > 0:
-		return {"ok": false, "error": "cooldown", "reason_text": RankPrivileges.word("rations_had")}
-	var law := ValleyLaw.of(session)
-	if law != null and bool(law.record(slot).get("wanted", false)):
-		return {"ok": false, "error": "wanted", "reason_text": RankPrivileges.word("rations_wanted")}
-	var m9: Variant = session.get(&"m9_world")
-	var led: ItemLedger = (m9 as M9WorldState).item_ledger if m9 is M9WorldState else null
-	var pg := PlayerGear.of(session, slot) if led != null and led.is_slot_active(slot) else null
+	var led := _pack()
+	var pg := PlayerGear.of(session, slot)
 	if pg == null:
 		return {"ok": false, "error": "no_ledger", "reason_text": "You have no pack to carry it in."}
 	var ration: Dictionary = ValleyRegard.rule("rations", {})

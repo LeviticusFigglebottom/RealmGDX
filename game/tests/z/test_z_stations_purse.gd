@@ -207,12 +207,18 @@ func _open_watch() -> void:
 
 func _bounty() -> void:
 	await _open_watch()
+	# S12: what the watch would refuse is a shut button with the watch's own answer on it, and past the button it is the same.
+	var shut := _choice("claim_bounty_stipend")
 	var a := await _click("claim_bounty_stipend")
-	_gate("SA1", a.id != "" and a.purse == 0 and a.min <= 2 and String(a.said).contains("Pay you for what"), "no deed, no bounty, and the watch says so", a)
+	var forced := v.road_encounters.perform_encounter_action("road_patrol", "claim_bounty_stipend", slot)
+	_gate("SA1", not shut.is_empty() and not bool(shut.on) and a.id == "" and a.purse == 0 and a.min <= 2 and String(shut.hint).contains("Pay you for what")
+		and not bool(forced.get("ok", true)) and String(forced.get("reason_text", "")) == String(shut.hint), "no deed, no bounty, and the watch says so", [shut, a])
 	_road_row(901, "highwaymen", "beaten", 3)
 	_road_row(902, "patrol", "fought", 2)
+	await _open_watch()
 	var b := await _click("claim_bounty_stipend")
 	_road_row(903, "highwaymen", "fought", 3)
+	await _open_watch()
 	var c := await _click("claim_bounty_stipend")
 	var d := await _click("claim_bounty_stipend")
 	var due := 3 * ValleyRoadEncounters.BOUNTY_PER_HEAD_CP
@@ -288,8 +294,9 @@ func _farrier() -> void:
 
 func _watch() -> void:
 	await _open_watch()
+	var shut := _choice("rank_volunteer_watch")
 	var day := await _click("rank_volunteer_watch")
-	_gate("SD1", day.realm == 0 and day.town == 0 and day.min <= 2 and String(day.said).contains("dusk"), "by day the night watch is not stood", [p.clock(), day])
+	_gate("SD1", not bool(shut.on) and day.id == "" and day.realm == 0 and day.town == 0 and day.min <= 2 and String(shut.hint).contains("dusk"), "by day the night watch is not stood, and its button says from when", [p.clock(), shut, day])
 	await p.close_all()
 	for _i in 8:
 		if ValleyRankVerbs.watch_minutes(_minute()) > 0:
