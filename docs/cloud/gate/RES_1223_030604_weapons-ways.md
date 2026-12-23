@@ -1,4 +1,4 @@
-# Result 1223_030604_weapons-ways (part, 03:39 UTC)
+# Result 1223_030604_weapons-ways (part, 03:40 UTC)
 - branch: claude/fix-barrow-stone @ 143437a9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 7 pass, 2 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 3 runs, 244 objects in 1 runs, 366 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
@@ -67,4 +67,4 @@ test_dungeon_roster
   [FAIL] [R2] site_kinds matches the biome, era, template and bestiary registries -- ["unknown_biome:cactus_scrub", "unknown_biome:laurel_forest", "unknown_biome:olive_terraces"]
 ```
 
-To come: test_dungeon_space, test_every_foe_hurts, test_foes_come, test_living_valley_integrated, test_out_of_the_water, test_valley_site_dungeon_mount, test_way_back, test_ws8_dungeon_occupants, test_ws8_valley_dungeon_combat, test_ws8b_barrow_save, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8b_valley_barrow, test_ws8c_barrow_fire_save, test_ws8c_lurk_lock
+To come: test_dungeon_roster_on_a62d002e, test_dungeon_space, test_every_foe_hurts, test_foes_come, test_living_valley_integrated, test_out_of_the_water, test_valley_site_dungeon_mount, test_way_back, test_ws8_dungeon_occupants, test_ws8_valley_dungeon_combat, test_ws8b_barrow_save, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8b_valley_barrow, test_ws8c_barrow_fire_save, test_ws8c_lurk_lock

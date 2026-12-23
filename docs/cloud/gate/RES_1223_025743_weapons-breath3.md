@@ -1,9 +1,17 @@
-# Result 1223_025743_weapons-breath3 (part, 03:39 UTC)
+# Result 1223_025743_weapons-breath3 (part, 03:40 UTC)
 - branch: claude/fix-defeat-breath @ 2b05e7f9 (with) and a62d002e (without); Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 1 pass, 5 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 - free_with_2 and free_without_2 are stopped by GT4 as soon as that stand-off has lasted two full fights (150 s), so that the wayfarer runs begin sooner.
 - **free_with_1 and free_without_1: 0 downs each. In free_with_1 the six others were dead 74 s after he came in; the rest of its time is the old stand-off with the seventh skeleton over the bier** (4.0 m, it at (8179.6, 1.5, 14.4) in "stalk", 24 health left). 2b05e7f9 and a62d002e do not have the ground behind the stone (143437a9), so a `free` run cannot end by itself unless that skeleton happens to come.
+- **The staff who stands still does no better with the breath, rather worse (two runs each way, so numbers, not proof):**
+
+| | downs in the first 300 s | first foe falls (s of the process; he comes in at about 100) | six foes down |
+|---|---|---|---|
+| with, 1 and 2 | 17, 16 | 296, 324 | 690, 641 |
+| without, 1 and 2 | 12, see the table | 161, 147 | 361, 331 |
+
+  With the breath he falls every 13 to 15 s, one fall like the other: six seconds of breath, then down again. Without it the falls come in bunches with a minute of fighting between, and the first spider dies in half the time. What his six seconds are worth stands in `after` of the CAREFUL lines where a run ended by itself; in still_without_1 most entries are "0 rolls, 26 to 29 after 1.5 to 3.5 s": his four rolls are gone after three falls.
 
 `still` = still=1, `free` = he gives ground; `with` = 2b05e7f9, `without` = a62d002e; the driver of f1654607 in both; times from his coming in
 
