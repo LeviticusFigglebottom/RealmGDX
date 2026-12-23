@@ -1,13 +1,19 @@
-# Result 1223_125205_look-compass (part, 12 to come, 13:10 UTC, by GT8)
+# Result 1223_125205_look-compass (part, 4 to come, 13:13 UTC, by GT8)
 - branch: claude/prod-ui-compass@c09edd67; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
+| BASE_test_hud_layout | 0 | 74 | 0 | 0 |
+| BASE_test_onboarding_card_height | 1 | 7 | 0 | 0 |
 | compass_goal_mended_copy | 1 | 0 | 1 | 0 |
 | compass_goal_mended_copy2 | 1 | 134 | 0 | 1 |
+| test_cartography_integrated | 0 | 48 | 0 | 0 |
 | test_colour_not_alone | 0 | 39 | 0 | 0 |
 | test_compass_goal | 1 | 1 | 1 | 0 |
+| test_first_look | 0 | 184 | 0 | 1 |
+| test_flagon_first_minute | 1 | 109 | 0 | 1 |
 | test_hud_layout | 1 | 48 | 0 | 0 |
+| test_input_and_prefs_wiring | 0 | 33 | 0 | 0 |
 | test_living_valley_integrated | 0 | 338 | 0 | 1 |
 | test_onboarding_card_height | 1 | 7 | 0 | 0 |
 | test_orientation_card_moves_on | 1 | 118 | 0 | 1 |
@@ -20,8 +26,29 @@
 | test_qa_first_hour_and_save_fuzz_bot | 0 | 42 | 0 | 0 |
 | test_ten_screens_host | 0 | 52 | 0 | 0 |
 | test_ui_safe_zone | 0 | 98 | 0 | 0 |
+| test_valley_polish | 1 | 490 | 0 | 10 |
+| test_voice_slips | 0 | 192 | 1 | 1 |
 | test_your_place | 0 | 347 | 0 | 1 |
 | test_z_first_hour | 0 | 213 | 0 | 1 |
+
+**BASE_test_hud_layout** (rc=0, 74 s)
+```
+```
+
+**BASE_test_onboarding_card_height** (rc=1, 7 s)
+```
+  [FAIL] CH1 :: the arrival beats and the notes, worst 244 -- [["beat 0", 244.0]]
+ONBOARDING CARD HEIGHT: FAIL (5 checks, 1 failed)
+(tail)
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+  [FAIL] CH1 :: the arrival beats and the notes, worst 244 -- [["beat 0", 244.0]]
+  [PASS] CH2 :: 104 cards of the guided road, worst 216 -- []
+  [PASS] CH3 :: each still says what to do -- []
+  [PASS] CH4 :: the journal keeps the full words -- []
+  [PASS] CH5 :: planted: the full words are 328 -- 
+ONBOARDING CARD HEIGHT: FAIL (5 checks, 1 failed)
+```
 
 **compass_goal_mended_copy** (rc=1, 0 s)
 ```
@@ -46,6 +73,11 @@ CHECK FAIL CG16: 30 to 40 cm over a head of 0.00 m and one of 0.00 m; Ser Aldric
 TEST compass_goal FAIL (39 checks, 6 failed)
 ```
 
+**test_cartography_integrated** (rc=0, 48 s)
+```
+=== CARTOGRAPHY GATE SUMMARY: 21 passed, 0 failed (15122 ms) -> PASS ===
+```
+
 **test_colour_not_alone** (rc=0, 39 s)
 ```
 ```
@@ -62,6 +94,26 @@ ERROR: Failed to load script "res://tests/ui/test_compass_goal.gd" with error "P
    at: load (modules/gdscript/gdscript_resource_format.cpp:50)
 ```
 
+**test_first_look** (rc=0, 184 s)
+```
+FIRST_LOOK_SUMMARY: passed=15 failed=0
+```
+
+**test_flagon_first_minute** (rc=1, 109 s)
+```
+  [FAIL] [FF01] the valley's quiet HUD in the inn -- vitals 0.35 weapons 1.00 words 0 spell bar 0.00
+FLAGON_FIRST_MINUTE_SUMMARY: passed=6 failed=1
+(tail)
+Dungeon: loaded from cache
+InnEvening: region collision for 36 of 56 chunks near the spawn and the regulars in 278 ms; the rest in the background
+Critters: 14 rats, 9 bug haunts, 10 webs, 74 moth lights, 2 roosts, 7 fly clouds
+InnEvening: ready in 19237 ms { &"generate": 498, &"region": 7092, &"world_mesh": 2164, &"set": 2544, &"people": 6939, &"total": 19237 }
+  [PASS] [FF06] built behind play, the room is dressed the same -- built true in 19761 ms; chair voxels left before the fire 0, soot on the jambs 432, flames in the firebox 1, world HUD { "eb.onboarding": 9.682, "eb.calendar_toasts": 2.525, "eb.screens_host": 4.28, "eb.dev_console": 1.79, "eb.pill":
+FLAGON_FIRST_MINUTE_SUMMARY: passed=6 failed=1
+WARNING: 146 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
 **test_hud_layout** (rc=1, 48 s)
 ```
 FAIL L9 locked target bar shows poise 0.3 inside the compass region  [[P: (600.0, 100.0), S: (400.0, 95.0)], [P: (504.0, 32.0), S: (592.0, 150.0)], 0.3]
@@ -74,6 +126,10 @@ ok   L11 a landmark dead ahead to the south sits on the notch
 ok   L11 looking west reads west (body)
 ok   L11 a landmark dead ahead to the west sits on the notch
 test_hud_layout: 124 checks, 1 failed
+```
+
+**test_input_and_prefs_wiring** (rc=0, 33 s)
+```
 ```
 
 **test_living_valley_integrated** (rc=0, 338 s)
@@ -157,6 +213,26 @@ TEN SCREENS & HUD SUITE: PASS (19/19 passed, failed=0, 17216 ms)
 **test_ui_safe_zone** (rc=0, 98 s)
 ```
 SUMMARY 382/382
+```
+
+**test_valley_polish** (rc=1, 490 s)
+```
+  [FAIL] INPUT :: zero_raw_key_inputmap_action_routing_verified — player_keys_open_nothing=true dev_f8_opens=true f8_closes=true book=true esc=true ctrl_f1_hints=true dev_f2_only_burns=true E_shift=0->0 E_grain=0->0
+VALLEY_POLISH_SUITE FAIL passed=20 failed=1 total=21
+(tail)
+  [PASS] LAUNCHER :: start_world_valley_mounts_full_stack_with_menu_return — scene=valley stack_ok=true btn=true
+  [PASS] LAUNCHER :: return_to_menu_tears_down_valley_with_0_orphans_and_discovers_saves — saves=2 orphans=0 lpf=0 paused=false
+  [PASS] LAUNCHER :: launcher_teardown_0_orphans — orphans=0
+  [PASS] TEARDOWN :: zero_orphan_nodes_at_suite_exit — orphans=0 lpf=0
+DETERMINISTIC_DIGEST=2f790f10360b1b04661b159117a8553e4282c6a78e989ef5d4e4776a0b263c3a
+VALLEY_POLISH_SUITE FAIL passed=20 failed=1 total=21
+WARNING: 484 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_voice_slips** (rc=0, 192 s)
+```
+PASS VS6 0 SCRIPT ERRORs
 ```
 
 **test_your_place** (rc=0, 347 s)
