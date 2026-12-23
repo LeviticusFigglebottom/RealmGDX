@@ -100,6 +100,20 @@ func _let_go() -> void:
 
 ## Rides to `to` with the move keys as a rider does: the key that lies nearest the way he wants to go by his own view, and round
 ## to the side first when it lies behind her. True when she came within `near`.
+## The way a rider with eyes takes toward `want`: straight on, or round what stands before her, keeping to the side he chose.
+var _side := 1.0
+
+func _round(hb: HorseBody, want: Vector3) -> Vector3:
+	if hb._blocked_along(want, 2.5) == &"":
+		return want
+	for off: float in [0.5, 1.0, 1.6, 2.2, -0.5, -1.0, -1.6, -2.2]:
+		var c := want.rotated(Vector3.UP, off * _side)
+		if hb._blocked_along(c, 2.5) == &"":
+			_side *= signf(off)
+			return c
+	return want
+
+
 func _ride(to: Vector3, near: float, seconds := 60.0) -> bool:
 	var hb := _vm().body(slot, String(_vm().riding.get(slot, "")))
 	for i in int(seconds * 60.0):
@@ -108,7 +122,7 @@ func _ride(to: Vector3, near: float, seconds := 60.0) -> bool:
 			_let_go()
 			await _frames(60)
 			return true
-		want = want.normalized()
+		want = _round(hb, want.normalized())
 		var err := wrapf(atan2(want.x, want.z) - hb.heading, -PI, PI)
 		if absf(err) > 1.9:
 			want = hb.forward().rotated(Vector3.UP, 1.4 * signf(err))
@@ -124,7 +138,10 @@ func _ride(to: Vector3, near: float, seconds := 60.0) -> bool:
 				Input.action_release(k[0])
 		await physics_frame
 	_let_go()
-	print("    she stands at %s, wanted %s, refused %s" % [hb.global_position, to, hb.refusals])
+	var ways: Array = []
+	for k in 16:
+		ways.append(hb._blocked_along(Vector3.FORWARD.rotated(Vector3.UP, TAU * k / 16.0), 2.5))
+	print("    she stands at %s, wanted %s, refused %s, round her %s" % [hb.global_position, to, hb.refusals, ways])
 	return false
 
 

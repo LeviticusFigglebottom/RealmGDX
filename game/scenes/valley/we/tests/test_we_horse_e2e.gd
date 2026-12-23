@@ -380,8 +380,8 @@ func _lost() -> void:
 	var hid := "sale_cob"
 	hd.steal_chance = 1.0
 	_ok("LOST", "the roads are lawless while the crag's captain has them", hd.lawless(v))
+	vm.stall_again(slot, hid)                # she stood loose since the bags: this night would have been the thief's already
 	await _until(19)
-	vm.stall_again(slot, hid)
 	b.st(slot)["sign_tick"] = ValleyHorseDealings._now(v)
 	b.st(slot)["sign_horse"] = hid
 	await _night_away()

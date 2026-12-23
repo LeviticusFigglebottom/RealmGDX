@@ -3898,6 +3898,84 @@
    "id": "themes.towns.sizes",
    "match": "themes/*/towns/sizes.json",
    "collections": []
+  },
+  {
+   "id": "ai.horse_goods",
+   "match": "ai/horse_goods.json",
+   "collections": [
+    {
+     "path": "horses",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "breed",
+      "coat",
+      "price_cp"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ai.hunting_law",
+   "match": "ai/hunting_law.json",
+   "collections": [
+    {
+     "path": "grounds",
+     "kind": "map",
+     "required": [
+      "m",
+      "post"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "progression.household_trades",
+   "match": "progression/household_trades.json",
+   "collections": [
+    {
+     "path": "trades",
+     "kind": "map",
+     "required": [
+      "skills"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "world.weather_acts",
+   "match": "world/weather_acts.json",
+   "collections": [
+    {
+     "path": "sight",
+     "kind": "map",
+     "required": [
+      "person",
+      "beast"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.progression.household",
+   "match": "themes/*/progression/household.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.horses",
+   "match": "themes/*/realm/horses.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.hunting",
+   "match": "themes/*/realm/hunting.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.weather_words",
+   "match": "themes/*/realm/weather_words.json",
+   "collections": []
   }
  ]
 }
