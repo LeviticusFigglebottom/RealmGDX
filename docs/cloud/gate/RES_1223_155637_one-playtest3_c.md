@@ -6,6 +6,8 @@
 
 From 18:55 UTC on the rows run on **5ab9c11b**, the frozen playtest tree (lead, 13:47 ET); those before stay on c6f5dee3. Every row says its commit.
 
+**test_rumours_journey, RJ7: RED on claude/one 818bd4e47 too, word for word; an old red of the trunk, not the playtest tree's.** 11 of 12 on 5ab9c11b, twice alike (the repeat had other suites beside; it is no timing). The signpost the test reads names two roads (deepwood_glade_trail, south_watchtower_switchback) where the row wants three; everything around it works. Either the row's 3 is out of date, or a road has moved more than 14 m from that post; I have not looked which.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_onward_data | - | PASS | 2 | 0.0 | 0 | - | c6f5dee3 |
