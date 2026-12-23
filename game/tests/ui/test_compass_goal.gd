@@ -267,6 +267,11 @@ func _go() -> void:
 	var way := _look()
 	var out := v.world.dungeon_entrance_world()
 	u.check(_off_deg(way, out) <= NEAR_DEG and String((v.hud.get(&"goal") as Dictionary)["way"]) == "out", "CG5: in the barrow the mark is the way out", way)
+	v.set(&"_in_dungeon", true)
+	await _a_while()
+	u.check(not v.hud.is_goal_visible(), "CG5: and the line of a goal above rests below ground", v.hud.goal_text())
+	v.set(&"_in_dungeon", false)
+	await _a_while()
 	_put(Vector2(-20, -12))
 	v.player_actor.global_position.y += 9.0
 	var under := int(_look()["level"])

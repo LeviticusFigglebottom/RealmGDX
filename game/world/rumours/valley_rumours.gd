@@ -431,7 +431,7 @@ func _look_out(lv: Node, slot: int, pos: Vector3) -> void:
 
 
 ## How far one sees who stops to look, `h` metres above the town's square (the map page's survey; a high place from high_above_m up).
-static func view_m(h: float) -> float:
+func view_m(h: float) -> float:
 	var view: Dictionary = _words("view")
 	var above := float(view.get("high_above_m", 10.0))
 	var base := float(view.get("radius_base_m", 90.0))

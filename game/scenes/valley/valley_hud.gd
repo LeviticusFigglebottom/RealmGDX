@@ -326,7 +326,7 @@ var _goal_on_card := false            # the guided road's card is open and says 
 
 
 ## The goal is told once: while the card with the followed step is open the line steps aside. And it rests while he fights
-## a dungeon's master.
+## a dungeon's master, and below ground when the goal is not down there.
 func set_goal_on_card(on: bool) -> void:
 	if on != _goal_on_card:
 		_goal_on_card = on

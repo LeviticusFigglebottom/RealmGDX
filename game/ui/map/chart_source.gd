@@ -57,10 +57,11 @@ static func read(lv: Node, slot: int, sites: Array) -> Dictionary:
 ## How far he sees from where he stands: farther from a height, less far in thick weather. `fresh`: ground in it that his
 ## chart does not have yet.
 static func sight(lv: Node, mk: MapKnowledge, slot: int, at: Vector2) -> Dictionary:
-	var h := ValleyRumours._ground_y(lv, at.x, at.y) - ValleyRumours._ground_y(lv, 0.0, 0.0)
+	var eyes := ValleyRumours._provider(lv, ValleyRumours.PROVIDER) as ValleyRumours
+	var h := eyes._ground_y(lv, at.x, at.y) - eyes._ground_y(lv, 0.0, 0.0)
 	var o: Variant = lv.get(&"hud_orchestrator")
 	var air := float(CartographySim.WEATHER_VISIBILITY_BPS.get(o._current_weather_state_for_sims(), 10000) if o != null else 10000) / 10000.0
-	var m := ValleyRumours.lookout_m(lv, ValleyRumours.view_m(h)) * air
+	var m := ValleyRumours.lookout_m(lv, eyes.view_m(h)) * air
 	return {"m": m, "thick": air < 0.9, "fresh": mk.unseen(slot, Vector3(at.x, 0.0, at.y), m)}
 
 
