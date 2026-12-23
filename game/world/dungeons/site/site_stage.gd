@@ -127,7 +127,11 @@ func _sound(when: String, at: Vector3, caption := "") -> void:
 	sounds_made.append([when, String(s[0]), at])
 	var v := _valley()
 	var bank: Variant = v.get(&"sound_bank") if v != null else null
-	if bank is SoundBank and is_instance_valid(bank):
+	if bank is SoundBank and is_instance_valid(bank) and s.size() > 3:       # it goes on: the bank's pool plays a loop once
+		var v3 := LoopVoice.at(self, bank as SoundBank, StringName(String(s[0])), 34.0, float(s[2]))
+		v3.pitch_scale = float(s[1])
+		v3.global_position = at
+	elif bank is SoundBank and is_instance_valid(bank):
 		(bank as SoundBank).play_3d(StringName(String(s[0])), at, SoundBank.BUS_SFX, hash(when) & 0xffff, slot, float(s[1]), float(s[2]), 34.0, caption)
 
 

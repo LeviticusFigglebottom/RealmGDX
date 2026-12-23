@@ -165,7 +165,7 @@ func _kindle_tick() -> void:
 			last = maxf(last, _out_at[i])
 			if t < _out_at[i] or _k[i] == 1.0:
 				continue
-			if _k[i] <= low and posmod(i, 2) == 0:
+			if _k[i] <= low + 0.001 and posmod(i, 2) == 0:         # (_k holds 32 bits: 0.1 and 0.15 come back a hair over themselves)
 				_sound("lit", _world((_lamps[i] as Dictionary).at as Vector3))
 			var a := t - _out_at[i]                               # it leaps up, and settles
 			_k[i] = 1.0 if a >= 0.9 else maxf(low + 0.01, lerpf(low, 1.5, smoothstep(0.0, 0.3, a)) - 0.5 * smoothstep(0.35, 0.9, a))
@@ -379,6 +379,8 @@ func _set_rings() -> void:
 		var ring := _mesh(r.vol as VoxelVolume, -Vector3(sz) * 0.5)
 		arm.add_child(ring)
 		_rings.append(ring)
+	if way >= 0:                                          # it was set going before: it turns, and is heard
+		_sound("turn", _middle())
 	var body := StaticBody3D.new()                        # nobody climbs in among the rings
 	var cs := CollisionShape3D.new()
 	var sh := CylinderShape3D.new()

@@ -19,9 +19,11 @@ extends SceneTree
 ##   MO12 the kindling: low until he comes, then the nearest first, to the last; they burn on after a load
 ##   MO13 the machine: it stands until he comes, then turns; the hidden way of its level goes open, for good; it turns after a load
 ##   MO14 the crack: a hair first, then the gap, from the middle toward him; it hurts once and never kills; it lies there after a load
+##   MO15 each moment is heard: every sound of its row once it has run (but what his hand does), the warning first; the
+##       machine's own goes on in a player at its middle, also after a load
 ##   MO11 the call: those of the room come to him, then those near it; nobody of the level stands in what goes over
 ## Planted (`-- --plant=<name>`): `harsh` (it falls on whoever stands there) MO3 red; `forget` (the save loses the row) MO7
-## red; `walled` (the pulls do nothing) MO4 red; `deaf` (nobody hears the call) MO11 and MO9 red; `stiff` (the heads do not
+## red; `mute` (the warning is not heard) MO15 red; `walled` (the pulls do nothing) MO4 red; `deaf` (nobody hears the call) MO11 and MO9 red; `stiff` (the heads do not
 ## turn) MO10 red.
 ## godot --headless --path game --script res://world/dungeons/tests/test_site_moments.gd [-- --only=mine] [--seeds=N]
 
@@ -85,15 +87,18 @@ func _run() -> void:
 				"ice_cavern", "lava_depth": await _crack(kind, _plans[kind])
 				"crypt", "lair": await _watchers(_plans[kind])
 				_: await _called(kind, _plans[kind])
+	_sounds()
 	print("SUMMARY test_site_moments: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
 
 
 func _table() -> void:
 	var known := {}
-	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://audio/sounds.json"))
-	for snd: Variant in ((doc as Dictionary).get("sounds", []) as Array):
-		known[String((snd as Dictionary).get("name", ""))] = true
+	for f: String in ["sounds", "moment_sounds"]:
+		var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://audio/%s.json" % f))
+		for snd: Variant in ((doc as Dictionary).get("sounds", []) as Array):
+			known[String((snd as Dictionary).get("name", ""))] = true
+			known[String((snd as Dictionary).get("name", "")).rstrip("0123456789").trim_suffix("_")] = true      # (a base name picks a take)
 	var bad: Array[String] = []
 	var kinds: Dictionary = SiteMoments.table().get("kinds", {})
 	for k: String in kinds:
@@ -180,7 +185,37 @@ func _place(vs: ValleySession, plan: Dictionary) -> Dictionary:
 	return {v = v, w = w, sd = w.site_dungeons, stage = w.site_dungeons.state(SLOT).get("stage", null), hero = hero, plan = plan, vs = vs}
 
 
+var _bare: Dictionary = {}                 # the machine's level has no hidden way: nothing sinks
+var _heard: Dictionary = {}                # kind -> [when ...] in the order asked for, of its first run
+
+
+func _note_heard(st: SiteStage) -> void:
+	var kinds: Dictionary = SiteMoments.table().get("kinds", {})
+	for k: String in kinds:
+		if String((kinds[k] as Dictionary).get("line", "")) == String(st.row.get("line", "?")):
+			if String(st.m.get("secret", "?")) == "":
+				_bare[k] = true
+			var got := st.sounds_made.map(func(s: Array) -> String: return String(s[0]))
+			if _plant == "mute":
+				got = got.filter(func(w: String) -> bool: return w != "warn")
+			if got.size() > (_heard.get(k, []) as Array).size():
+				_heard[k] = got
+
+
+## What each moment that was played has asked for, against its row.
+func _sounds() -> void:
+	var kinds: Dictionary = SiteMoments.table().get("kinds", {})
+	for k: String in _heard:
+		var row: Dictionary = (kinds[k] as Dictionary).get("sounds", {})
+		var got: Array = _heard[k]
+		var by_hand := ["dig"] + (["lit"] if String(kinds[k].stage) == "dark" else []) + (["open"] if _bare.has(k) else [])
+		var missed := row.keys().filter(func(w: String) -> bool: return not got.has(w) and not by_hand.has(w))
+		_ok("MO15", missed.is_empty() and (not row.has("warn") or got[0] == "warn"), "%s: %s; not heard: %s" % [k, got, missed])
+
+
 func _end(x: Dictionary) -> void:
+	if x.get("stage") is SiteStage:
+		_note_heard(x.stage as SiteStage)
 	(x.w as DelveBotWorld).release()
 	(x.v as Node).queue_free()
 	for _i in 3:
@@ -569,6 +604,12 @@ func _machine(plan: Dictionary) -> void:
 		return
 	await _frames(3)
 	var still := st.turned()
+	var bank := SoundBank.new()
+	root.add_child(bank)
+	bank.setup()
+	bank.add_manifest("res://audio/moment_sounds.json")
+	(x.v as Valley).sound_bank = bank
+	var quiet: bool = not st.has_node(^"Loop_orrery_turns")
 	var id := "secret:" + String(st.m.secret)
 	var shut: bool = not (st.sd.state(SLOT).cleared as Dictionary).has(id)
 	(x.hero as RigActor).global_position = _stand(x, _way_in(x), 1.5)
@@ -582,6 +623,9 @@ func _machine(plan: Dictionary) -> void:
 	await _frames(30)
 	var again := absf(ys.turned()[0])
 	var still_open: bool = (ys.sd.state(SLOT).cleared as Dictionary).has(id)
+	var hum := st.get_node_or_null(^"Loop_orrery_turns") as LoopVoice
+	_ok("MO15", quiet and hum != null and hum.playing and hum.share == 1.0 and hum.global_position.distance_to(st._middle()) < 0.1 and ys.sounds_made.any(func(s: Array) -> bool: return s[0] == "turn"),
+		"it is still until it turns, then it goes round at its middle, and after a load as well")
 	_ok("MO13", still[0] == 0.0 and by > 1.0 and again > 0.05 and (id == "secret:" or shut and open and still_open),
 		"the rings turn %.1f rad, after a load %.2f in half a second; the hidden way '%s' was shut %s, is open %s, after a load %s" % [by, again, id, shut, open, still_open])
 	await _end(y)
