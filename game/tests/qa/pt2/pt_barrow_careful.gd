@@ -20,6 +20,7 @@ var _cast := -1                      # the swing that is being readied as a spel
 var _spelling := false               # the attack is held for a spell, not for a blow
 var _was := -1                       # the state of his hands a tick ago
 var _since_spell := 0.0
+var _told := 0
 var _last_blow := {}                 # foe id -> {t, name}: whose strike came down last
 
 
@@ -64,6 +65,7 @@ func _run() -> void:
 	out["arm"] = arm
 	out["bandages"] = bandages
 	out["still"] = still
+	_roll_call("on coming in")
 	for rm: Dictionary in rooms:
 		for _try in 10:
 			if not p.v._in_dungeon:
@@ -78,6 +80,25 @@ func _run() -> void:
 					print("   room %s: %s" % [rm.id, got])
 				break
 			await _tend()
+	_roll_call("after the round of the rooms")
+	out["alive_after_round"] = b.alive_count()
+	# Whoever would clear the barrow goes to every one that is left, where it stands: can it be reached, does it fight, does it die?
+	out["last_ones"] = []
+	for _again in 2:                     # (twice: bones may have risen behind him)
+		for r: Dictionary in b.occupants:
+			var res := ""
+			for _try in 8:
+				if not bool(r.alive) or not p.v._in_dungeon:
+					break
+				res = await walk_way(b, b.cell_to_world(Vector3(r.cell)))
+				if p.v.player_actor.is_down() or res == "down":
+					await _went_down()
+				elif res != "slow" and bool(r.alive):
+					await _fight(75.0)
+				await _tend()
+			if res != "":
+				out.last_ones.append("%s: %s, %s" % [r.id, res, "alive" if bool(r.alive) else "dead"])
+	_roll_call("at the end")
 	out["alive"] = b.alive_count()
 	out["downs"] = downs
 	out["secs"] = (Time.get_ticks_msec() - t0) / 1000.0
@@ -243,6 +264,9 @@ func _fight(max_s: float) -> void:
 		await physics_frame
 		_watch()
 		p.observe()
+		if now - _told > 1500:           # what he and the nearest do, every second and a half
+			_told = now
+			print("   . hp %d %s back %s on %s guard %s held %s sees %s | %s %s %s %.1f m, at %s, he at %s" % [a.hp, ActionFSM.State.keys()[fsm.state], back, on, guard, held != 0, _sees(near), near.get("name"), near.get("state"), roundi(float(near.get("hp", 0.0))), bd, (near["pos"] as Vector3).snappedf(0.1), a.global_position.snappedf(0.1)])
 	_press(&"move_back", false)
 	_press(&"move_forward", false)
 	if held != 0:
@@ -251,9 +275,30 @@ func _fight(max_s: float) -> void:
 		p.mouse(MOUSE_BUTTON_RIGHT, false)
 	_watch()
 	await p.frames(4)
+	if Time.get_ticks_msec() - start > 20000:
+		_roll_call("after a long fight")
 	out.fights.append({"hp0": roundi(hp0), "hp1": roundi(a.hp), "secs": snappedf((Time.get_ticks_msec() - start) / 1000.0, 0.1), "down": a.is_down()})
 	if a.is_down():
+		_roll_call("going down")
 		await _went_down()
+
+
+## Every foe that lives: where he is, what he does, how far on foot, and whether a wall is between.
+func _roll_call(when: String) -> void:
+	var b: DungeonBestiary = p.v.world.dungeon_bestiary
+	var me := p.v.player_actor.global_position
+	print("   ROLL %s, he stands at %s in cell %s" % [when, me.snappedf(0.1), b.world_to_cell(me).snappedf(0.1)])
+	for r: Dictionary in b.occupants:
+		if not bool(r.alive):
+			continue
+		var c := Vector3(r.cell)
+		var way := b.paths.way(b.world_to_cell(me), c)
+		var st := "not among the foes"
+		for f: Dictionary in p.foes():
+			if String(f.id) == String(r.id):
+				st = "%s aggro %s" % [f.get("state"), f.get("aggro")]
+		print("      %s %s room %s cell %s, %.1f m off, way of %d points, wall between %s, %s, true: %s" % [r.id, r.get("species"), str(r.get("room", r.get("arena"))), c.snappedf(0.1), b.cell_to_world(c).distance_to(me), way.size(),
+			b.wall_between(b.world_to_cell(me), c), st, str(r.keys().filter(func(k: Variant) -> bool: return r[k] is bool and r[k]))])
 
 
 func _press(action: StringName, on: bool) -> void:
