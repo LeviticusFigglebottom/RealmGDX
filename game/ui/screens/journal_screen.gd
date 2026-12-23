@@ -87,6 +87,7 @@ var _cached_active: Array[Dictionary] = []
 var _cached_settled: Array[Dictionary] = []
 var _cached_rumours: Array[Dictionary] = []
 var _cached_chronicle: Dictionary = {}
+var _chronicle_read := true
 var _selected_entry: Dictionary = {}
 
 var _ui_built: bool = false
@@ -196,6 +197,7 @@ func get_rumour_notice_items() -> Array[Dictionary]:
 
 
 func get_chronicle_summary() -> Dictionary:
+	_read_chronicle()
 	return _cached_chronicle.duplicate(true)
 
 
@@ -433,7 +435,17 @@ func refresh() -> void:
 		return String(a.get("_row_id", "")) < String(b.get("_row_id", ""))
 	)
 
-	# 3. Chronicle Book summary (read-only via ChronicleBook.build_book_data when bound)
+	_chronicle_read = false              # the book is put together when its own tab asks for it, not at every opening
+
+	_update_header_text()
+	_render_current_view()
+
+
+## The chronicle book's summary (read-only, ChronicleBook.build_book_data), read when it is first asked for after a refresh.
+func _read_chronicle() -> void:
+	if _chronicle_read:
+		return
+	_chronicle_read = true
 	if _chronicle != null and _chronicle.has_method(&"view"):
 		var bdata: Dictionary = BookLib.build_book_data(_chronicle, _settlement_id, player_slot, _quest_log)
 		var chapters: Dictionary = bdata.get("chapters", {})
@@ -457,9 +469,6 @@ func refresh() -> void:
 			"bookmark_chapter": int(bm.get("chapter", 0)),
 			"bookmark_page": int(bm.get("page", 0)),
 		}
-
-	_update_header_text()
-	_render_current_view()
 
 
 func get_visible_summary_text() -> String:
@@ -688,7 +697,6 @@ func _render_current_view() -> void:
 		&"active": _cached_active.size(),
 		&"settled": _cached_settled.size(),
 		&"rumours": _cached_rumours.size(),
-		&"chronicle": int(_cached_chronicle.get("annals_count", 0)),
 	}
 	for tid: StringName in TAB_ORDER:
 		var tb: Button = _tab_buttons[tid]
@@ -998,6 +1006,7 @@ func _render_rumour_notice_detail(item: Dictionary) -> void:
 
 
 func _render_chronicle_tab() -> void:
+	_read_chronicle()
 	_clear_container(_right_box)
 	if _cached_chronicle.is_empty():
 		var el := Label.new()
