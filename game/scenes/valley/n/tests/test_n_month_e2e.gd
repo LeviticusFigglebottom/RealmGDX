@@ -243,6 +243,7 @@ func sleep() -> bool:
 			ValleyRest.of(v).wait(60)
 			await _frames(2)
 		if _hs("camp"):
+			await LJ.through_night(self, v)
 			await _frames(6)
 			camps += 1
 			return true

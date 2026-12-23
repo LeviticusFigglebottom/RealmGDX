@@ -855,7 +855,8 @@ func buy_meal(slot: int) -> Dictionary:
 
 ## LivingValley.action_rest_tavern's hook: when the rest went through (the surfaces' rest count grew), the night is
 ## drained as sleep and then the sleep rests the player (FullNeedsDiseaseSim.sleep_rest, warm and dry by the fire).
-func after_sleep(slot: int, rest_count_before: int) -> Dictionary:
+## `hours`: of sleep (a broken night's parts give theirs, ValleyWaking).
+func after_sleep(slot: int, rest_count_before: int, hours := 8.0) -> Dictionary:
 	var s := _session()
 	if s == null or not active():
 		return {"ok": false}
@@ -863,7 +864,7 @@ func after_sleep(slot: int, rest_count_before: int) -> Dictionary:
 	if int(ps.get("rest_count", 0)) <= rest_count_before:
 		return {"ok": false, "reason": "no rest"}
 	var d := drain_to_now(slot, true)
-	var r := s.submit_sim_command(slot, &"needs_rest", {"hours": 8.0, "bed_quality": 1.2, "near_hearth": true})
+	var r := s.submit_sim_command(slot, &"needs_rest", {"hours": hours, "bed_quality": 1.2, "near_hearth": true})
 	# cloud SK: medicine.night_cure: the sleeper doses their own felt sickness (night_cure_for), free.
 	var self_rem := night_cure_for(LoreSk.book(s), slot, _shown_diseases(_state(slot)))
 	if self_rem != "":

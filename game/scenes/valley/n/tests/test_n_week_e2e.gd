@@ -249,6 +249,7 @@ func sleep() -> bool:
 	rq.open_wait()
 	await _frames(2)
 	LJ.press_card(v, "wait_dawn")
+	await LJ.through_night(self, v)
 	await _frames(4)
 	return false
 

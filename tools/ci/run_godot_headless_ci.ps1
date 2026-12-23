@@ -786,6 +786,9 @@ $godotSuites = @(
     @{ Name = "test_n_horse_e2e"; Script = "res://scenes/valley/n/tests/test_n_horse_e2e.gd" }
     # lane N: while a battle is open nobody passes the time and no bed is let (~1 min).
     @{ Name = "test_n_battle_rest_e2e"; Script = "res://scenes/valley/n/tests/test_n_battle_rest_e2e.gd" }
+    # lane N: a night in the open that a party near him breaks: the rules (seconds); hide, talk, fight from New Journey (~5 min).
+    @{ Name = "test_n_waking_unit"; Script = "res://scenes/valley/n/tests/test_n_waking_unit.gd" }
+    @{ Name = "test_n_waking_e2e"; Script = "res://scenes/valley/n/tests/test_n_waking_e2e.gd" }
     # lane N: a fast road takes the hours its signpost names, there and back, over midnight, on sky and Chronicle (~5 min).
     @{ Name = "test_n_fast_road_e2e"; Script = "res://scenes/valley/n/tests/test_n_fast_road_e2e.gd" }
     # lane N: the outlying markets' purses and shelves come back by the day and are read back from the save (~10 s).

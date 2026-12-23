@@ -508,6 +508,7 @@ func _night() -> void:
 	await close_all()
 	# A whole night on, the buyer is back.
 	await wait_by_key("wait_dawn")
+	await LJ.through_night(self, v)
 	var guard := 0
 	while (hour() < 6.0 or hour() >= 20.0) and guard < 4:
 		guard += 1
