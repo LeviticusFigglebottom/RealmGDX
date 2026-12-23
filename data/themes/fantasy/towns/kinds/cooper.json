@@ -4,7 +4,7 @@
  "types": [
   "cooperage"
  ],
- "frontage": false,
+ "frontage": false, "over_cap": true,
  "tier_min": "village",
  "rarity": 0.0,
  "needs": {},

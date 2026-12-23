@@ -29,8 +29,11 @@ static func plan_town(seed: int, town: Dictionary) -> Array:
 	var ti := maxi(0, TownCatalog.tier_index(String(town.get("tier", "village"))))
 	var cap := int((tiers.get("kinds_max", [8]) as Array)[mini(ti, (tiers.get("kinds_max", [8]) as Array).size() - 1)])
 	var allowed: Array[String] = []
+	# A trade kept only in its own house (`over_cap`: the cooper, the glassworks) takes no place under the cap from one that
+	# needs a shop front (the bathhouse, the arena): _keep_the_rest opens every such house after them.
+	var own := bool(town.get("own_people", false))
 	for id: String in TownCatalog.kind_ids():
-		if may_have(seed, town, id):
+		if may_have(seed, town, id) and not (own and bool(TownCatalog.kind(id).get("over_cap", false))):
 			allowed.append(id)
 	var out: Array = []
 	var used_b: Dictionary = {}
@@ -76,7 +79,7 @@ static func plan_town(seed: int, town: Dictionary) -> Array:
 			used_b[String(pick.get("id", ""))] = true
 			out.append(_make(seed, town, kid, out.size(), String(pick.get("id", "")), pick.get("pos", Vector3.ZERO)))
 			have[kid] = true
-	if bool(town.get("own_people", false)):
+	if own:
 		_keep_the_rest(seed, town, bs, used_b, have, out)
 	return out
 

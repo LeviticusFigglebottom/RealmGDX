@@ -201,3 +201,15 @@ func _run() -> void:
 		"a village of 16 workhouses keeps them all (its cap is 8), three temples as three; only the gibbet has no keeper", "dark %s, temples %d, %d businesses, %d names" % [str(dark), temples, dkb.size(), names_d.size()])
 	dk["own_people"] = false
 	_gate("TM21p", TownModel.plan_town(seed, dk).size() <= 8, "planted: without the rule the same village stops at its cap")
+	# ---- a trade that lives only in its own house takes no place from one that needs a shop front (the bathhouse, the arena)
+	var fc := {"sid": "fc", "entity": 5, "name": "Fullcity", "tier": "city", "wealth": 2, "culture": "", "family": "", "trades": ["grain", "timber"], "facts": {},
+		"own_people": true, "buildings": []}
+	for i_f in 60:
+		(fc["buildings"] as Array).append({"id": "s%d" % i_f, "type": "townhouse", "pos": Vector3(float(i_f) * 10.0, 0, 0), "district": "", "role": "home"})
+	var before := TownModel.plan_town(seed, fc).map(func(b_x: Dictionary) -> String: return String(b_x["kind"]))
+	for ty: String in ["cooperage", "goldsmith", "glassworks", "sawmill", "charcoal_camp", "pottery"]:
+		(fc["buildings"] as Array).append({"id": "w_" + ty, "type": ty, "pos": Vector3(0, 0, 500), "district": "", "role": "work"})
+	var after := TownModel.plan_town(seed, fc).map(func(b_x: Dictionary) -> String: return String(b_x["kind"]))
+	var gone := before.filter(func(k_x: String) -> bool: return not after.has(k_x))
+	_gate("TM22", gone.is_empty() and after.size() == before.size() + 6 and before.size() >= 20,
+		"six house trades more in a full city push nobody out (%d kinds, then %d)" % [before.size(), after.size()], str(gone))
