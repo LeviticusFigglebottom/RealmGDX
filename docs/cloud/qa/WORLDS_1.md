@@ -34,4 +34,4 @@ Drivers: `game/tests/qa/qa_play_evening.gd`, `qa_play_nightwalk.gd` on `claude/c
 4. The first night outside must cost more in Dark Age than in the Old Empire.
 
 ## Not tested
-The other four worlds, other seeds, days two and three, dungeons. Where hedges stopped my walker, the harness set him on past them, about two thirds of the way in 11 of the 15 stretches; what lives in those gaps was not met on foot, in either world.
+The other four worlds, other seeds, days two and three, dungeons. In 11 of the 15 stretches a hedge or a bank stopped my walker, and the harness then moved him on in a straight line, frame by frame while the clock ran: about 920 of the 1440.0 m of the loop, the same in both worlds. He was there to be met, but he did not walk it by keys.
