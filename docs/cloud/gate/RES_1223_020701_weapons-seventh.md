@@ -5,6 +5,8 @@
 **1. The seventh can be reached, fights and dies.** After the round of the rooms `barrow_skeleton_1` alone was left; he walked to it, fought it for 10.5 s (health 49 to 19) and it was dead: 0 of 7 alive, 0 downs, 109 s below.
 **The chest (1223_020934, run `sword_hoard`): the leader does not wake.** He reached the hero's chest and opened it (`opened` true); `barrow_skeleton_1` stood asleep 6.7 m away through all eight looks (`woke_at_m` -1). It woke only when he walked up to it, fought for 16.5 s and died: again 0 of 7 left, 0 downs.
 
+**2. The staff, first run (staff1): he and the seventh skeleton stand and look at each other to the end.** The round of the rooms went without a down; then, 4.0 m from `barrow_skeleton_1`, he cast without a pause for ten minutes (states WINDUP, ACTIVE, RECOVER in turn, `sees true`) and **not one spell took a point off it** (64 from first to last), while it stayed in "stalk" at (8179.6, 1.5, 14.4) and never came nearer. He stood at (8180.2, 1.5, 10.4), just before the stone that offers "Read the stone" at (8179, 11). The sword runs killed the same skeleton at the same place by walking up to it. So two questions for the lane: what do his spells strike at 4 m (the driver's ray to 0.6 m above its feet is free), and why does it not come. The run is stopped at 1200 s, so it has no CAREFUL line.
+
 
 | run | alive after the round | alive at the end | the last ones | downs (by) | bandages, food | lowest health after a fight | longest fight s | fights to the 75 s limit | below s | casts begun, left, broken, given up, longest without |
 |---|---|---|---|---|---|---|---|---|---|---|

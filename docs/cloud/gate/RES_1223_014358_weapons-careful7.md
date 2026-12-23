@@ -1,12 +1,15 @@
-# Result 1223_014358_weapons-careful7 (part, GT4)
+# Result 1223_014358_weapons-careful7 (final, GT4)
 - game: claude/trial-s4b-next @ 9685a4aa in a scratch clone, driver game/tests/qa/pt2 from claude/pt-barrow-careful 58739cd05; Godot 4.8-beta5 Linux headless (no GPU), real time, own XDG_DATA_HOME, two runs at a time
-- 8 of 14 runs done
+- 8 of 14 runs done, own2 stopped by hand
 
 **The driver needs one word more on this candidate.** As it came all runs end at once with `CAREFUL did not get in`: since 073d6f857 `anchors.dungeon_portal` is only a point on the green, and the way down is `anchors.barrow_mouth` (valley_world.gd:612). In the scratch clone line 38 of pt_barrow_careful.gd reads `anchors.barrow_mouth`; nothing else is changed. `pt_barrow.gd:66` has the same old word.
 
 GT4 also added two prints (no change of what he does): `GT4 long: ...` when no blow has fallen for 15 s, and `GT4 left: ...` for every foe alive at the end; from the second own run on.
 
-**So far:** in every run that asked, the one foe "left" is the same: `barrow_skeleton_1` in `hero_room`, never woken (`awake` false to the end). He walks the round of the rooms and passes without waking it; every foe that came for him is dead. So "1 left" here means he got through all that met him, and the driver ended by itself. The runs own1, staff1 and sword1 ended before that print was in; there too one was left. **Only the staff that stands still does badly: 24 downs in still1.**
+**What it says (eight runs; the rest is dropped, as 022205 allows):**
+- Sword with four bandages: both runs through the round of the rooms with 0 downs. Staff that gives ground: 0 downs once, 3 once. **The staff that stands still: 24 downs with 2 foes left, and 36 downs with all 7 left and not one spell begun.** The quick start's own sword with one bread: 0 downs in own1.
+- In every run of the other kinds that asked, the one foe left is `barrow_skeleton_1` in `hero_room`, never woken. Every foe that came for him there is dead, and the driver ended by itself. 020701 goes on from there: it can be reached and dies.
+- **Stood still:** staff1, four fights of 75 s without a loss of health; still2, two; own1, one; **own2 for the whole rest of its time.** own2 was stopped by GT4 after 1280 s to make room for the Vault: with 38 health he faced a goblin of 7 health in a corner at (8209.7, 2.5, -17.3), 1.5 to 2 m away, for more than ten minutes without a blow landing on either side; the goblin went between "windup" and "flee", he between guard and stand (see the `GT4 long` lines).
 
 | run | who | end | downs | by whom | bandages, food used | lowest health after a fight | longest fight | below, s | casts begun, left, broken, given up, longest without a spell | stood still |
 |---|---|---|---|---|---|---|---|---|---|---|
