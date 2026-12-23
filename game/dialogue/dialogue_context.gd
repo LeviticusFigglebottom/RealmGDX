@@ -292,6 +292,10 @@ static func _actor(ev: Dictionary, role: int) -> int:
 	return 0
 
 
+## What somebody holds against a rival, each with its own article: a line says "they took {subject.grievance}", never "my {...}".
+const GRIEVANCES: Array[String] = ["the money"]
+
+
 ## The `subject` scope for the people topic.
 static func subject(store: Object, speaker_id: int, subj: int) -> Dictionary:
 	var p: Dictionary = store.persons.get(subj, {})
@@ -315,4 +319,4 @@ static func subject(store: Object, speaker_id: int, subj: int) -> Dictionary:
 	var owes := (int(r.get("bonds", 0)) & E.B_DEBT) != 0 and int(store.opinion(speaker_id, subj)) < 0
 	return {"id": subj, "name": store.display_name(subj), "first": store.first_name(subj), "pron": pron, "bond": bond,
 		"relation": "cousin" if bond == "kin" else bond, "opinion": int(r.get("opinion", 0)) / 10, "owes_speaker": owes,
-		"home": "house", "death_ago": "", "grievance": "the money", "pole": pole}
+		"home": "house", "death_ago": "", "grievance": GRIEVANCES[0], "pole": pole}

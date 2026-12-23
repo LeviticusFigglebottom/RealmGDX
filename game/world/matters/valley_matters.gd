@@ -1611,11 +1611,7 @@ static func _with_rows(lv: Node, menu_in: Array, key: String, about: bool) -> Ar
 	if rows.is_empty():
 		return menu_in
 	var menu := menu_in.filter(func(r: Dictionary) -> bool: return not String(r.get("id", "")).begins_with(PREFIX))
-	var at := menu.size()
-	for i in menu.size():
-		if String((menu[i] as Dictionary).get("id", "")) == "farewell":
-			at = i
-			break
+	var at := 0 if about or menu.is_empty() or String((menu[0] as Dictionary).get("id", "")) != "topic:rumours" else 1      # what the town is at stands among the first: it has a number
 	for k in rows.size():
 		menu.insert(at + k, rows[k])
 	return menu
@@ -1640,23 +1636,118 @@ static func talk_choice(talk: Object, choice: String) -> Dictionary:
 	var m := TownMatters.matter(String(t.cur["id"])) if not elsewhere else {}
 	var tell := String(m.get("about", "")).format(t.cur.get("args", {}))
 	var text := ""
+	var more: Array[String] = []             # what is said after it, a line of its own each
 	if what == "claim":
 		text = claim_text(lv, key)
 		vm.log.append({"day": t.day, "what": "claim", "key": key})
 	elif what == "event":
 		text = String(TownMatters.matter(String(t.ev["id"]))["about"]).format(t.ev.get("args", {}))
 	elif what == "about":
-		text = tell + " " + when_text(t)
+		more = vm._about(lv, t, key, tell)
+		text = more.pop_front()
 	elif what == "folk":
-		text = tell + " " + TownMatters.word("folk_holds", _folk_args(t, key))
+		more = vm._folk(lv, t, key, tell)
+		text = more.pop_front()
 	elif what == "name":
 		text = vm.ask_name(lv, key)
 	else:
 		text = String(vm.act(lv, what).get("text", "")).replace("\"", "")
 	var c: Dictionary = DialogueContext.build(talk.call(&"_store"), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
 	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
-	return {"npc": npc, "player": pid, "speaker": talk.call(&"_giver_name", npc), "lines": [{"who": npc, "text": text, "kind": "matters"}],
+	return {"npc": npc, "player": pid, "speaker": talk.call(&"_giver_name", npc), "lines": ([text] + more).map(func(x: String) -> Dictionary: return {"who": npc, "text": x, "kind": "matters"}),
 		"menu": _with_rows(lv, svc.call(&"_menu", pid, npc, c, sess), key, what != "name"), "closed": false, "outcome": "matters"}
+
+
+var _asked_of: Dictionary = {}           # who has been asked how often about which matter: the second answer goes further
+
+
+## The how-manieth time `key` is asked about the matter that is on (0 the first).
+func _nth(t: TownMatters, key: String) -> int:
+	var k := _folk_key(t, key)
+	_asked_of[k] = int(_asked_of.get(k, -1)) + 1
+	return int(_asked_of[k])
+
+
+## One of the matter's own is asked about it: the first time what it is, the day, and what he can do for them (the paper is
+## theirs to give); after that how it stands, who would sign, and where he may be heard.
+func _about(lv: Node, t: TownMatters, key: String, tell: String) -> Array[String]:
+	var s := TownMatters.side_of(String(t.cur["id"]), key)
+	var slot := _slot(lv)
+	var why := t.work_why(slot, s)
+	var w: Dictionary = (TownMatters.matter(String(t.cur["id"]))["work"] as Dictionary)[s]
+	var paper := String(w["do"]) == "names"
+	var on := t.task_of(slot)
+	var hand := ""
+	if why == "done":
+		hand = TownMatters.word("self_done")
+	elif why == "other":
+		hand = TownMatters.word("self_other")
+	elif on == s:
+		hand = TownMatters.word("self_carrying")
+	else:
+		hand = TownMatters.word("self_paper" if paper else "self_work", {"need": int(w.get("need", 3))})
+	if _nth(t, key) == 0:
+		return [tell + " " + when_text(t), hand]
+	var out := _further(lv, t, key, s, paper and why == "")
+	out.append(hand)
+	return out
+
+
+## Anybody else is asked: the first time what it is, whom he holds with, and where the paper is or what that one needs; after
+## that what is to be had of the other, how it stands and who would sign.
+func _folk(lv: Node, t: TownMatters, key: String, tell: String) -> Array[String]:
+	var mine := t.holds_with(key)
+	if _nth(t, key) == 0:
+		return [tell + " " + TownMatters.word("folk_holds", _folk_args(t, key)), _where(t, mine)]
+	var out := _further(lv, t, key, t.task_of(_slot(lv)) if t.task_of(_slot(lv)) != "" else mine, true)
+	for s: String in TownMatters.sides(String(t.cur["id"])):
+		if s != mine:
+			out.append(_where(t, s))
+	return out
+
+
+## Who has the paper of side `s`, or that a hand is wanted there, and what he can do with it.
+static func _where(t: TownMatters, s: String) -> String:
+	var m := TownMatters.matter(String(t.cur["id"]))
+	var w: Dictionary = (m["work"] as Dictionary)[s]
+	return TownMatters.word("where_paper" if String(w["do"]) == "names" else "where_work", {"who": (m[s] as Dictionary)["name"], "need": int(w.get("need", 3))})
+
+
+## How it stands now, who would sign for `s` (three who are about today), and where he may be heard before it is settled.
+func _further(lv: Node, t: TownMatters, key: String, s: String, names_too: bool) -> Array[String]:
+	var m := TownMatters.matter(String(t.cur["id"]))
+	var out: Array[String] = []
+	var stands := leans(lv)
+	out.append((stands + " " + when_text(t)).strip_edges())
+	var sign: PackedStringArray = []
+	var res := _res(lv)
+	if names_too and res != null and String(((m["work"] as Dictionary)[s] as Dictionary)["do"]) == "names":
+		for a: ValleyResidents.Agent in res.agents:
+			if sign.size() < 3 and a.speaker != "" and a.age != "child" and a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and a.key != key \
+					and not (a.speaker in sign) and t.would_sign(a.key, s) and not (a.key in t.names_on(_slot(lv))) and not (a.key in t.asked(_slot(lv))):
+				sign.append(a.speaker)
+	if not sign.is_empty():
+		var last := sign[sign.size() - 1]
+		sign.remove_at(sign.size() - 1)
+		out.append(TownMatters.word("would_sign", {"names": last if sign.is_empty() else TownMatters.word("and", {"some": ", ".join(sign), "last": last}), "who": (m[s] as Dictionary)["name"]}))
+	if m.has("hearing"):
+		out.append(TownMatters.word("where_heard"))
+	return out
+
+
+## The row on a stall's card that opens its keeper's own talk: a keeper who is a side of what the town is at now, or who may
+## be asked for a name on the paper he carries. {} for any other.
+static func stall_row(lv: Node, key: String) -> Dictionary:
+	var t := _tm(lv)
+	if t == null or key == "" or AwayTown.is_away(_session(lv)):
+		return {}
+	var on := not t.cur.is_empty() and TownMatters.side_of(String(t.cur["id"]), key) != ""
+	on = on or (not t.ev.is_empty() and TownMatters.side_of(String(t.ev["id"]), key) != "")
+	var slot := _slot(lv)
+	on = on or (t.task_of(slot) != "" and not (t.cur["worked"] as Dictionary).has(str(slot)) and not (key in t.names_on(slot)) and not (key in t.asked(slot)))
+	var res := _res(lv)
+	var a := res.agent(key) if res != null else null
+	return _choice("talk", TownMatters.word("stall_talk", {"who": a.speaker}), TownMatters.word("stall_talk_hint")) if on and a != null else {}
 
 
 ## What `key` says of the claimant on the wanted board: he would welcome it or he fears it, the same as long as it lasts.

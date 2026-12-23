@@ -273,6 +273,15 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 	return out
 
 
+## Does a notice that hangs here now tell of a shortage or a famine?
+func shows_hunger() -> bool:
+	var sid := int(session.active_settlement_id) if session != null else 0
+	var open: Array = session.quest_director.get_quests_by_state("active") if session != null and session.get(&"quest_director") != null else []
+	if density != null:
+		open = open + density.beat_engine.get_quests_by_state("active")
+	return open.any(func(q: Dictionary) -> bool: return String(q.get("situation_kind", "")) in ["shortage", "famine"] and doable(q, sid))
+
+
 func _notice(q: Dictionary, source: String, accepted: bool, sid: int) -> Dictionary:
 	var s: Dictionary = q.get("surfaces", {})
 	var c: Dictionary = q.get("clock", {})

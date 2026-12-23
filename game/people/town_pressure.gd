@@ -6,7 +6,7 @@ extends RefCounted
 ## person toward it: fast into a crisis (about a day), slowly out of it (about a week), so a town remembers hard times.
 ##
 ## from_settlement(row, at_war) reads one get_settlements() row (fire, ruined, famine, besieged, food_security,
-## prosperity, unrest) and whether its realm is at war, and returns {value, reasons}: value is a mood offset in
+## prosperity, unrest, bread_short) and whether its realm is at war, and returns {value, reasons}: value is a mood offset in
 ## [MIN, MAX], reasons the tokens behind it, worst first (presenters word them; the people never see numbers).
 
 const MIN := -90
@@ -67,6 +67,10 @@ static func from_settlement(row: Dictionary, at_war: bool) -> Dictionary:
 	for hard: String in ["hunger", "famine", "fire", "siege"]:
 		if hard in reasons:
 			reasons.erase("plenty")
+	# Nor over a larder that is only just enough, nor while bread is short or dear (row.bread_short: ValleyDeeds): what is
+	# said of plenty is said of barns.
+	if fs < FOOD_SAFE + LOOM_HUNGER or bool(row.get("bread_short", false)):
+		reasons.erase("plenty")
 	return {"value": clampi(v, MIN, MAX), "reasons": reasons}
 
 

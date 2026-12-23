@@ -339,6 +339,9 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 		var sp := sf.sell_price_for(player_slot, gk)
 		choices.append({"id": "sell:" + String(gk), "text": SettlementServices.word("sell") % [ValleySurfaces.display_name(gk), sp],
 			"enabled": barter or int(sf.market.merchant_coin) >= sp, "hint": SettlementServices.word("sell_hint") % sf.goods_of(player_slot, gk)})
+	var word_row := ValleyMatters.stall_row(valley, String((dl.store.extra.get(keeper, {}) as Dictionary).get("key", "")))   # cloud MQ: a side of the town's quarrel can be spoken to
+	if not word_row.is_empty():
+		choices.push_front(word_row)
 	choices.append({"id": "steal", "text": "Lift something while %s looks away" % dl.store.first_name(keeper), "enabled": true,
 		"hint": "Theft is a deed. Eyes in the square may be on you."})
 	choices.append({"id": "wares", "text": "Look over the wares", "enabled": true, "hint": "Clothes, food, a knife or a bow: bought and sold."})
@@ -450,7 +453,13 @@ func _on_choice(id: String) -> void:
 				_toast(String(tr.get("line", "")) if bool(tr.get("ok", false)) and String(tr.get("line", "")) != "" else "Done." if bool(tr.get("ok", false)) else "Not yet.")
 				open_board()
 		"stall":
-			if id == "steal":
+			if id == "talk":
+				var who := int(_card_ctx.get("keeper", 0))
+				close_card()
+				var talk := ValleyTalk.of(valley)
+				talk.talking_key = String((dl.store.extra.get(who, {}) as Dictionary).get("key", ""))
+				talk.talk_to(who)
+			elif id == "steal":
 				close_card()
 				_done(dl.steal_from_stall(player_slot, pos, observers(), _los))
 			elif id == "wares":
