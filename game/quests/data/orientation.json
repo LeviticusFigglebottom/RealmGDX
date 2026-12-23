@@ -354,7 +354,7 @@
       "dear_good": "grain",
       "dear_at_bp": 25000,
       "card": {
-        "dear": "\"Grain is dear and folk go hungry,\" Marta says. \"One measure for my ovens: I pay what it cost. And read the board.\"",
+        "dear": "\"Grain is dear now; bring me a measure, I pay what it cost,\" Marta says, \"and read the board.\"",
         "default": "\"A measure of grain for my ovens,\" Marta says, \"and read the board while you are out.\"",
         "blade": "\"Grain for my ovens,\" Marta says, \"and read the board. If anyone wants a sword, it is nailed up there.\"",
         "bow": "\"Grain for my ovens,\" Marta says, \"and read the board. Somebody always offers coin for wolves.\"",
