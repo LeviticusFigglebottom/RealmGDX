@@ -712,6 +712,7 @@ func lost_here(stage: String, missing: String) -> void:
 
 # ------------------------------------------------------------------ playing a line
 
+var alongs := 0                                       # how often he went along with a line's people instead of waiting in town
 var came_days := {}                                    # day -> which systems came to him of themselves (noted at every step)
 
 
@@ -759,6 +760,10 @@ func answer_card(title: String, want: Array, avoid: Array, depth := 4) -> Array:
 			pick = "close"
 		var before := card_line()
 		var ok := await press_card(pick)
+		if pick == "story:along":
+			alongs += 1
+		while ValleyPassage.is_running(v):               # the days pass behind the card
+			await frames(1)
 		await frames(6)
 		step("click '%s' of %s on '%s'" % [pick, str(ids), sub], "ok=%s; the card said: %s; now: %s" % [str(ok), before.left(200), card_line().left(300)])
 		pressed.append(pick)
@@ -863,11 +868,11 @@ func play_line(line_id: String, title: String, want: Array, avoid: Array, max_it
 ## afternoon; the second day goes and looks at what the ending left (nobody sends him: he passes its place); the third
 ## listens to the singer; goes to the one who "has a word for you" when the map says so; sleeps at the Flagon. Every word he
 ## is told is printed (LIVED) and returned: {said: [{day, who, kind, text}], mark, after, song}.
-func live_on(title: String, mark: Dictionary, days := 10) -> Dictionary:
+func live_on(title: String, mark: Dictionary, days := 8) -> Dictionary:
 	want_span = ""
 	var out := {"said": [], "mark": "", "after": "", "song": ""}
 	var d0 := day()
-	while day() - d0 < days:
+	while day() - d0 <= days:
 		var today := day()
 		await _hour_to(9.0)
 		if day() - d0 >= 1 and out["mark"] == "" and not mark.is_empty():
@@ -883,6 +888,8 @@ func live_on(title: String, mark: Dictionary, days := 10) -> Dictionary:
 				l["day"] = day() - d0
 				(out["said"] as Array).append(l)
 			await _hour_to(15.0)
+		if day() - d0 >= 7 and out["after"] != "":
+			break                                      # a week has gone by, and he has heard them all
 		if day() == today:
 			await sleep_flagon("(lives on, day %d after the ending)" % (day() - d0))
 		if day() == today:                             # the wait key landed before midnight

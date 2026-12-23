@@ -77,7 +77,8 @@
         "refuse": {"text": "\"Neither. I only carry the gift.\"",
                    "hint": "You go home clean. Home is where {hand} is waiting.",
                    "result": "\"Nobody's only anything this year,\" {claimant} says. \"Safe trail.\""}
-      }
+      },
+      "along": {"text": "Take the hill trail.", "note": "You sleep under a thorn, and wake with a goat looking at you. Somebody has seen you coming since the first ridge."}
     },
     "cage": {
       "title": "The Back Hut",
@@ -116,7 +117,8 @@
                   "hint": "A circle of elders, a middle path, a lot of talking. {claimant} thinks you soft-headed, and may be right.",
                   "result": "\"A circle of old people talking,\" {claimant} says, delighted and disgusted. \"Go on, then. Bring me what they mumble.\""}
       },
-      "clock": {"text": "{hand} found the claimant's runners while you dithered. The watch on the lodge has been doubled."}
+      "clock": {"text": "{hand} found the claimant's runners while you dithered. The watch on the lodge has been doubled."},
+      "along": {"text": "Go up and wait with their people.", "note": "They feed you before they feed themselves, and don't take their eyes off you while you eat."}
     },
     "raid": {
       "title": "The Seed Terraces",
@@ -181,14 +183,15 @@
                  "result": "You hold the flap. Someone screams once, then a lot of people cheer."},
         "doorway": {"text": "Stand in the opening yourself.",
                     "hint": "{king} walks out alive, if {claimant} keeps faith and the spears obey. If not, both sides fight and the clan splits.",
-                    "result": "You put your back to the lodge and your face to {claimant}'s people."},
+                    "result": "You put your back to the lodge and your face to {claimant}'s people.", "check": {"won": "Nobody moves. Then {claimant} laughs, once, and puts the knife away. \"Walk {king} out, then. Go on. Before I change my mind.\"", "lost": "Somebody at the back throws the first stone. After that, nobody is listening to anybody."}},
         "guard": {"text": "Run to the lodge. Shout for the watch.",
                   "hint": "The rising dies in the dark. {hand} gets the excuse of a lifetime.",
                   "result": "You run with the flint still in your fist. Behind you, {claimant} says your name once, like a judgement."},
         "pay": {"text": "Pay the lodge watch to stand aside. No blood.",
                 "hint": "Sixty shells for a quiet lodge. {king} wakes up a captive, alive. The wandering spears taught you the price.",
                 "result": "The watch leader counts the shells, yawns loudly, and goes to check on the dogs."}
-      }
+      },
+      "along": {"text": "Lie up with the rest till the night.", "note": "Two days in a thicket, whispering. Somebody has brought a drum, and has to be asked, more than once, why."}
     },
     "hour": {
       "title": "The Hunter's Hour",
@@ -216,7 +219,7 @@
                  "result": "{king} puts the antlers back on. They slip a little. They always have."},
         "council": {"text": "\"Give it to a circle of elders. Keep the antlers.\"",
                     "hint": "{king} must give the clan away. Hearth-heads at the fire and the camp's word make it likelier; fail and nothing changes.",
-                    "result": "{king} reaches for the ochre, then stops, then reaches again."},
+                    "result": "{king} reaches for the ochre, then stops, then reaches again.", "check": {"won": "The staff is held out, over the fire, to all of them at once. It takes {king} three tries to let go of it. {steward} would have helped, but is crying.", "lost": "{king} lays the staff back across both knees, quite gently. \"No. I'm sorry. I thought I could.\""}},
         "shrine": {"text": "\"Swear it at the spirit stone, all of you.\"",
                    "hint": "An oath there binds the hearth-heads to the circle. A wanderer knows how to ask; breaking it costs any of them dearly.",
                    "result": "At dawn, five hearth-heads and a chief kneel at the spirit stone in the drizzle. Nobody dares be first to stand."},

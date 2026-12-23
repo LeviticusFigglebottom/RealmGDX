@@ -31,6 +31,8 @@
     "told": "{who} is looking for you: {where}.",
     "subtitle": "{title} - a week on"
   },
+  "along_hint_one": "You go with them and are there tomorrow. They feed you.",
+  "along_hint": "You go with them and are there in {days} days. They feed you. The town gets on without you.",
   "lead_told": "{who} is asking for you: {where}.",
   "due_told": "{title}: {who} is waiting for you now: {where}.",
   "where_when": "{where}, {when}",

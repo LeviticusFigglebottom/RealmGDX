@@ -92,7 +92,7 @@
         "pay": {"text": "Pay people to clear the weir now.", "hint": "Your shells save the weir. {buyer} keeps every one of theirs.",
                 "result": "Six of them, ropes of bark, one broken arm. The logs go through with a crack like thunder. The weir holds."},
         "make": {"text": "Make {buyer} clear those logs.", "hint": "You may get laughed at. Then the weir is on its own.",
-                 "result": "You put it plainly in front of the weir-keeper and everyone on the bank."},
+                 "result": "You put it plainly in front of the weir-keeper and everyone on the bank.", "check": {"won": "\"They're your logs,\" says the weir-keeper, very loud. Forty people look at {buyer}'s good leggings. The good leggings go in the water.", "lost": "{buyer} laughs. Somebody in the crowd laughs too, and that settles it. The water comes up another hand while they're laughing."}},
         "let": {"text": "Let it go. Not your weir.", "hint": "The water decides.",
                 "result": "You walk back up the path. Behind you the stakes go quiet."}
       },
@@ -134,7 +134,7 @@
                 "result": "The sledges move off. By evening you can hear the slope coming down, one long crack at a time."},
         "rules": {"text": "Call out the rules for cutting.", "hint": "Everyone gets less than they wanted, in front of everyone.",
                   "result": "You call them out. {buyer} groans. {farmer} laughs out loud at 'nesting moons'. Then {farmer} presses a red hand to the post, and the trader has to."},
-        "road": {"text": "Stand on the trail.", "hint": "If the crowd stands with you, the wood is kept. If not, the land answers."}
+        "road": {"text": "Stand on the trail.", "hint": "If the crowd stands with you, the wood is kept. If not, the land answers.", "check": {"won": "The weir-keeper comes across and stands next to you, and doesn't say why. Then the flint-knapper. Then a row of children. {buyer} counts heads for a while, and unpicks the tally cord.", "lost": "You stand there. Nobody comes to stand with you. They all go round you with their axes, quite politely. That night it starts to rain."}}
       }
     },
     "w10": {
@@ -155,7 +155,7 @@
       "journal": "The weir is flooding. {speaker} is there, digging.",
       "choices": {
         "dig": {"text": "Dig. All night.", "hint": "Save the weir if you can. A burned hill makes it harder.",
-                "result": "You dig with an antler pick, then a flat stone, then your hands."},
+                "result": "You dig with an antler pick, then a flat stone, then your hands.", "check": {"won": "Toward dawn the water drops by the width of a thumb. {speaker} sits down in it and laughs.", "lost": "Toward dawn the weir gives a sort of sigh, and leans, and goes."}},
         "pay": {"text": "Pay every pair of hands in {home} to dig.", "hint": "Shells buy picks. Picks buy time.",
                 "result": "Forty people by midnight. The bank holds, just. The weir stinks for a moon, but it stands."},
         "go": {"text": "Let it go.", "hint": "The weir goes under. The land has made its point.",

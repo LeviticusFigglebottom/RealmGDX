@@ -84,10 +84,10 @@
       "journal": "Watch the shrine path all night with {doubter}.",
       "choices": [
         {"id": "watch", "text": "Watch the path all night.", "hint": "A long cold night. What you noticed at the basket helps.",
-         "check": {"base": 0.4, "vars": {"watched": 0.2, "rye": 0.15, "carried": 0.1}, "win": "f5", "lose": "f5n"}},
+         "check": {"base": 0.4, "vars": {"watched": 0.2, "rye": 0.15, "carried": 0.1}, "win": "f5", "lose": "f5n"}, "result": "\"Bring a blanket,\" says {doubter}. \"And something to eat. And if you're going to talk, don't.\""},
         {"id": "boy", "text": "Pay the miller's boy to watch instead.", "cost": 10,
          "hint": "A warm bed for you and worse odds. Boys fall asleep.",
-         "check": {"base": 0.25, "vars": {"watched": 0.1}, "win": "f5", "lose": "f5n"}}
+         "check": {"base": 0.25, "vars": {"watched": 0.1}, "win": "f5", "lose": "f5n"}, "result": "The boy looks at the coin, and at the hill, and yawns. \"All night,\" he says. \"Course I will.\""}
       ]
     },
     "f5": {

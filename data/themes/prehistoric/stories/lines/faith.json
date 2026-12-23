@@ -67,8 +67,8 @@
       "body": "{doubter} has a heap of pebbles sorted into rows. 'The hunters brought in three hundred strips' worth this moon. {zealot} gave out five hundred at the spirit stone. I counted. So either two hundred strips fell from the sky, or they came from somewhere with a door-hide.' A shrug. 'I'd love it to be the sky. The sky doesn't bother me. Lies do. Sit up with me tonight on the stone path and we'll see what walks up it.'",
       "journal": "Watch the spirit stone path all night with {doubter}.",
       "choices": {
-        "watch": {"text": "Watch the path all night.", "hint": "A long cold night. What you noticed at the bag helps."},
-        "boy": {"text": "Pay the weir-keeper's boy to watch instead.", "hint": "A warm fur for you and worse odds. Boys fall asleep."}
+        "watch": {"text": "Watch the path all night.", "hint": "A long cold night. What you noticed at the bag helps.", "result": "\"Bring a fur,\" says {doubter}. \"And something to eat. And if you're going to talk, don't.\""},
+        "boy": {"text": "Pay the weir-keeper's boy to watch instead.", "hint": "A warm fur for you and worse odds. Boys fall asleep.", "result": "The boy looks at the shells, and at the hill, and yawns. \"All night,\" he says. \"Course I will.\""}
       }
     },
     "f5": {

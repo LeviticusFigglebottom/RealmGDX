@@ -39,6 +39,7 @@ const MAX_ACTIVE := 3            # lines a slot may carry at once (never a crowd
 const AFTER_DAYS := 7            # a week after an ending somebody who lives with it has a word for the player ("after")
 const AFTER_LASTS_DAYS := 21     # and is there for three weeks; then the moment has passed
 const TOWN_DAYS := 12            # so long after an ending the town has a word about it in its own talk (one a day, each once)
+const MEET_HOUR := 9.0           # who goes along with a line's people is there at this hour, where the meeting keeps none
 const LATER_DAYS := 360          # a year after an ending its "later" words are heard as talk
 const LEAD_GAP_DAYS := 2         # after a lead is taken up or turned down the next waits this long
 const MAX_HISTORY := 40          # choices kept per run
@@ -171,7 +172,7 @@ static func lines() -> Dictionary:
 # ------------------------------------------------------------------ theme words (docs/cloud/mq/STORIES.md "Theme words")
 
 ## Fields of a line whose strings are words (shown text); everything else in a line is structure and never re-worded.
-const WORD_FIELDS: Array[String] = ["title", "summary", "label", "prompt", "body", "journal", "text", "hint", "result", "later", "note", "town", "look", "prop"]
+const WORD_FIELDS: Array[String] = ["title", "summary", "label", "prompt", "body", "journal", "text", "hint", "result", "later", "note", "town", "look", "prop", "won", "lost"]
 
 static var _words_theme := ""
 static var _cache_lock := Mutex.new()      # words(), lines(), reload(): a worker may ask for a word while the main thread does
@@ -407,6 +408,11 @@ static func validate_line(def: Dictionary) -> Array[String]:
 							errs.append("%s: %s choice %s %s has no %s" % [id, where, cid, part, k])
 						else:
 							check_target.call("%s choice %s" % [where, cid], String(p[k]))
+					if part == "check":
+						for k: String in ["won", "lost"]:
+							check_text.call("%s choice %s %s" % [where, cid, k], String(p.get(k, "")))
+						if String(c.get("result", "")) == "" and (String(p.get("won", "")) == "" or String(p.get("lost", "")) == ""):
+							errs.append("%s: %s choice %s: the dice say nothing (a result, or won and lost)" % [id, where, cid])
 					if part == "fight" and not roles.has(String(p.get("role", ""))):
 						errs.append("%s: %s choice %s fights unknown role" % [id, where, cid])
 			if n_targets != 1 and not bool(c.get("stay", false)):
@@ -416,6 +422,14 @@ static func validate_line(def: Dictionary) -> Array[String]:
 			check_effects.call("%s choice %s" % [where, cid], c.get("effects", []))
 		if sid == String(def.get("start", "")):
 			refusable = can_leave
+		if st.has("along"):
+			var al: Dictionary = st["along"] if st["along"] is Dictionary else {}
+			for k: String in ["text", "note"]:
+				if String(al.get(k, "")) == "":
+					errs.append("%s: %s along has no %s" % [id, where, k])
+				check_text.call("%s along" % where, String(al.get(k, "")))
+			if int(st.get("wait_days", 0)) <= 0:
+				errs.append("%s: %s has an along and nothing to wait for" % [id, where])
 		var clock: Dictionary = st.get("clock", {})
 		if not clock.is_empty():
 			if int(clock.get("days", 0)) <= 0:
@@ -447,7 +461,7 @@ static func validate_line(def: Dictionary) -> Array[String]:
 			check_text.call("ending %s after" % en, String(af.get(k, "")))
 		var says: Array = e.get("town", []) if e.get("town") is Array else []
 		if says.is_empty() or says.any(func(x: Variant) -> bool: return not (x is String) or String(x) == "" or String(x).length() > 140):
-			errs.append("%s: ending %s has no town words of 140 letters at most (what people say of it)" % [id, en])
+			errs.append("%s: ending %s has no town words, or one over 140 characters (what people say of it)" % [id, en])
 		for x: Variant in says:
 			check_text.call("ending %s town" % en, String(x))
 		var mk: Dictionary = e.get("mark", {})
@@ -1114,6 +1128,17 @@ func ready(run: Dictionary) -> bool:
 	return minutes_to_hours(st) == 0
 
 
+## Game minutes until a run's meeting is offered (its days, then its hours; a day meeting: from the hour he would be there,
+## MEET_HOUR), 0 when it is now. What "along" passes.
+func minutes_to_meeting(run: Dictionary) -> int:
+	if now_min < 0 or ready(run):
+		return 0
+	var st := stage_of(run)
+	var from := MEET_HOUR if String(st.get("hours", "")) == "" else float(span(String(st["hours"])).get("from", MEET_HOUR)) + 0.25
+	var d := int(run.get("stage_day", 0)) + int(st.get("wait_days", 0))
+	return maxi(d * TICKS_PER_DAY + int(from * 60.0) - now_min, minutes_to_hours(st))
+
+
 ## The meetings offered to a slot today: [{line, stage, at, who: cast entry, lead}] (one lead at most).
 func meetings(s: int) -> Array:
 	var out: Array = []
@@ -1363,6 +1388,9 @@ func choose(s: int, line_id: String, choice_id: String, ctx: Dictionary = {}) ->
 	(run["vars"] as Dictionary).merge(c.get("set", {}), true)
 	res["effects"] = _apply_pure(s, run, effs)
 	res["text"] = fmt(s, run, String(c.get("result", "")), {"cost": int(c.get("cost", 0))})
+	if c.has("check"):                    # which way it went is said there and then
+		var fell := fmt(s, run, String((c["check"] as Dictionary).get("won" if bool(res["won"]) else "lost", "")))
+		res["text"] = " ".join([String(res["text"]), fell].filter(func(x: String) -> bool: return x != ""))
 	_hist(run, d, stage_id, choice_id)
 	if target != "" and not bool(c.get("stay", false)):
 		_go(s, run, target, d)

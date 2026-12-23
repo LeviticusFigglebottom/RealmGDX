@@ -116,7 +116,7 @@
         {"id": "pay", "text": "Pay men to clear the race now.", "hint": "Your coin saves the wheel. {buyer} keeps every copper.", "cost": 50,
           "result": "Six men, ropes, one broken arm. The logs go through with a crack like thunder. The wheel turns.", "next": "w7"},
         {"id": "make", "text": "Make {buyer} clear those logs.", "hint": "You may get laughed at. Then the mill is on its own.",
-          "check": {"base": 0.45, "vars": {"fair": 0.25, "axe": -0.1}, "win": "w7", "lose": "w11"},
+          "check": {"base": 0.45, "vars": {"fair": 0.25, "axe": -0.1}, "win": "w7", "lose": "w11", "won": "\"They're your logs,\" says the miller, very loud. Forty people look at {buyer}'s good boots. The good boots go in the water.", "lost": "{buyer} laughs. Somebody in the crowd laughs too, and that settles it. The water comes up another hand while they're laughing."},
           "result": "You put it plainly in front of the miller and everyone on the bank."},
         {"id": "let", "text": "Let it go. Not your mill.", "hint": "The water decides.",
           "result": "You walk back up the lane. Behind you the wheel goes quiet.", "next": "w11"}
@@ -169,7 +169,7 @@
           "needs": {"var": {"covenant": 1}},
           "result": "You read. {buyer} groans. {farmer} laughs out loud at 'nesting months'. Then {farmer} signs, and the buyer has to.", "next": "end:covenant"},
         {"id": "road", "text": "Stand in the road.", "hint": "If the crowd stands with you, the wood is kept. If not, the land answers.",
-          "check": {"base": 0.35, "vars": {"stand": 0.15, "spared": 0.1, "trusted": 0.15, "seed": 0.1, "burned": -0.2}, "win": "end:kept", "lose": "w11"},
+          "check": {"base": 0.35, "vars": {"stand": 0.15, "spared": 0.1, "trusted": 0.15, "seed": 0.1, "burned": -0.2}, "win": "end:kept", "lose": "w11", "won": "The miller comes across and stands next to you, and doesn't say why. Then the baker. Then a row of children. {buyer} counts heads for a while, and folds up the list.", "lost": "You stand there. Nobody comes to stand with you. Both carts go round you, quite politely. That night it starts to rain."},
           "effects": [{"do": "nudge", "on": "farmer", "trait": "bold", "by": 1}]}
       ]
     },
@@ -192,7 +192,7 @@
       "journal": "The mill is flooding. {speaker} is there, digging.",
       "choices": [
         {"id": "dig", "text": "Dig. All night.", "hint": "Save the mill if you can. A burned hill makes it harder.",
-          "check": {"base": 0.4, "vars": {"burned": -0.2, "spared": 0.1, "miner_owes": 0.2}, "win": "w7", "lose": "end:revenge"},
+          "check": {"base": 0.4, "vars": {"burned": -0.2, "spared": 0.1, "miner_owes": 0.2}, "win": "w7", "lose": "end:revenge", "won": "Toward dawn the water drops by the width of a thumb. {speaker} sits down in it and laughs.", "lost": "Toward dawn the wheel gives a sort of sigh, and leans, and goes."},
           "result": "You dig with a shovel, then a plank, then your hands."},
         {"id": "pay", "text": "Pay every pair of hands in {home} to dig.", "hint": "Coin buys shovels. Shovels buy time.", "cost": 70,
           "result": "Forty people by midnight. The race holds, just. The mill stinks for a month, but it stands.", "next": "w7",

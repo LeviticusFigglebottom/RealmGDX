@@ -129,7 +129,7 @@
       "choices": [
         {"id": "read", "text": "Read the old marks and find the way.",
          "hint": "Everything you heard up top helps. Fail, and you are lost in the dark.",
-         "check": {"base": 0.25, "vars": {"fragments": 0.1, "words": 0.15, "men": 0.1, "soil": 0.1}, "win": "s7", "lose": "s6b"}},
+         "check": {"base": 0.25, "vars": {"fragments": 0.1, "words": 0.15, "men": 0.1, "soil": 0.1}, "win": "s7", "lose": "s6b", "won": "The third mark is a hand, pointing down and to the left. So you go down and to the left. The air gets warmer, which is how you know.", "lost": "You read them right. You are nearly sure you did. Then the wall under your hand isn't there any more, and neither is the string."}},
         {"id": "breath", "text": "Follow the breathing.", "hint": "Quick and sure, but it will hear you coming.",
          "result": "You follow it down. It stops breathing when you get close, which is worse.",
          "next": "s7", "set": {"hurt": 1}}

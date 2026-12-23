@@ -799,6 +799,20 @@ func after_sleep(slot: int, rest_count_before: int) -> Dictionary:
 	return {"ok": bool(r.get("ok", false)), "slept_min": int(d.get("minutes", 0))}
 
 
+## Cloud MQ: days lived along with others (a march, a night in their tent: ValleyStories.go_along). They fed him what they
+## had and he slept as they did: the last night is drained as sleep, then he has eaten, drunk and rested, none of it well.
+func lived_along(slot: int) -> void:
+	var s := _session()
+	if s == null or not active():
+		return
+	_pending_min = mini(_pending_min, 8 * 60)
+	drain_to_now(slot, true)
+	s.submit_sim_command(slot, &"needs_consume", {"kind": "food", "nutrition": 60.0})
+	s.submit_sim_command(slot, &"needs_consume", {"kind": "drink", "amount": 60.0})
+	s.submit_sim_command(slot, &"needs_rest", {"hours": 8.0, "bed_quality": 0.7, "near_hearth": false})
+	_after_drain(slot)
+
+
 func buy_remedy(slot: int, remedy_id: String) -> Dictionary:
 	var s := _session()
 	if s == null or not active() or not REMEDY_PRICES.has(remedy_id):

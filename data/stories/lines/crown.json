@@ -105,7 +105,8 @@
          "hint": "You go home clean. Home is where {hand} is waiting.",
          "result": "\"Nobody's just anything this year,\" {claimant} says. \"Safe road.\"",
          "next": "cage"}
-      ]
+      ],
+      "along": {"text": "Take the hill path.", "note": "You sleep under a hedge, and wake with a sheep looking at you. Somebody has seen you coming since the first gate."}
     },
     "cage": {
       "act": 2, "at": "cottage", "who": "hand", "wait_days": 1,
@@ -156,7 +157,8 @@
       ],
       "clock": {"days": 5, "next": "hour",
                 "text": "{hand} found the claimant's letters while you dithered. The guard has been doubled.",
-                "effects": []}
+                "effects": []},
+      "along": {"text": "Go up and wait with their people.", "note": "They feed you before they feed themselves, and don't take their eyes off you while you eat."}
     },
     "raid": {
       "act": 2, "at": "terraces", "who": "farmer", "wait_days": 1,
@@ -239,7 +241,7 @@
         {"id": "doorway", "text": "Stand in the doorway yourself.",
          "hint": "{king} walks out alive, if {claimant} keeps faith and the men obey. If not, both sides draw and the realm splits.",
          "result": "You put your back to the door and your face to {claimant}'s people.",
-         "check": {"base": 0.25, "vars": {"promise": 0.3, "town": 0.15, "lords": 0.1}, "win": "last", "lose": "end:torn"}},
+         "check": {"base": 0.25, "vars": {"promise": 0.3, "town": 0.15, "lords": 0.1}, "win": "last", "lose": "end:torn", "won": "Nobody moves. Then {claimant} laughs, once, and puts the knife away. \"Walk {king} out, then. Go on. Before I change my mind.\"", "lost": "Somebody at the back throws the first stone. After that, nobody is listening to anybody."}},
         {"id": "guard", "text": "Run to the hall. Shout for the guard.",
          "hint": "The rising dies in the lane. {hand} gets the excuse of a lifetime.",
          "result": "You run with the key still in your fist. Behind you, {claimant} says your name once, like a verdict.",
@@ -248,7 +250,8 @@
          "hint": "Sixty copper for a quiet hall. {king} wakes up a prisoner, alive. The free companies taught you the price.",
          "result": "The guard captain counts it, yawns theatrically, and goes to check a horse.",
          "next": "last", "cost": 60, "hidden": true, "needs": {"var": {"past": "sellsword"}}, "set": {"promise": 1}}
-      ]
+      ],
+      "along": {"text": "Lie up with the rest till the night.", "note": "Two days in a barn, whispering. Somebody has brought a drum, and has to be asked, more than once, why."}
     },
     "hour": {
       "act": 3, "at": "yard", "who": "hand", "wait_days": 1,
@@ -283,7 +286,7 @@
         {"id": "council", "text": "\"Give it to a council. Keep the hat.\"",
          "hint": "{king} must sign the realm away. Lords at the table and the town's word make it likelier; fail and nothing changes.",
          "result": "{king} reaches for the pen, then stops, then reaches again.",
-         "check": {"base": 0.3, "vars": {"town": 0.15, "lords": 0.2, "council": 0.15, "promise": 0.1}, "win": "end:council", "lose": "end:old_king"}},
+         "check": {"base": 0.3, "vars": {"town": 0.15, "lords": 0.2, "council": 0.15, "promise": 0.1}, "win": "end:council", "lose": "end:old_king", "won": "The pen moves. It takes {king} three tries to spell \"relinquish\". {steward} would have helped, but is crying.", "lost": "{king} puts the pen down, quite gently. \"No. I'm sorry. I thought I could.\""}},
         {"id": "shrine", "text": "\"Swear it at the wayside shrine, all of you.\"",
          "hint": "An oath there binds the lords to the council. A pilgrim knows how to ask; breaking it costs any of them dearly.",
          "result": "At dawn, five lords and a ruler kneel at the shrine in the drizzle. Nobody dares be first to stand.",

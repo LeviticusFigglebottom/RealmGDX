@@ -543,6 +543,8 @@ func choose(lv: Node, id: String) -> Dictionary:
 	var line_id := String(_ctx.get("line", ""))
 	if e == null or line_id == "":
 		return {"ok": false, "why": "no_card"}
+	if id == "story:along":
+		return go_along(lv, line_id) if bool(_ctx.get("along", false)) else {"ok": false, "why": "bad_choice"}
 	var run := e.run_of(slot, line_id)
 	if not run.is_empty():
 		run["seen"] = e.day + 1
@@ -579,10 +581,54 @@ func choose(lv: Node, id: String) -> Dictionary:
 			var where := StoryEngine.where_of(nst)
 			var wait_left := maxi(0, int(nrun.get("stage_day", 0)) + int(nst.get("wait_days", 0)) - e.day)
 			var j := next_words(spk, ncast, where, when_words(wait_left))
+			var ways: Array = [_choice("close", StoryEngine.word("leave"))]
+			var al: Dictionary = nst.get("along", {})
+			if not al.is_empty() and wait_left > 0:
+				_ctx["along"] = true
+				ways.push_front(_choice("story:along", e.fmt(slot, nrun, String(al["text"])), StoryEngine.word("along_hint_one") if wait_left == 1 else StoryEngine.word("along_hint", {"days": wait_left})))
 			_card.present({"title": String(StoryEngine.line(line_id).get("title", "")), "body": (note + "\n\n" if note != "" else "") + j,
-				"choices": [_choice("close", StoryEngine.word("leave"))], "show_hints": true})
+				"choices": ways, "show_hints": true})
 	sync(lv)
 	return res
+
+
+## He goes with the line's people to its next meeting (a march, a night in the tent) instead of waiting for its day in town:
+## the days pass behind the card (ValleyPassage), he eats and sleeps as they do, and stands before the one he is to meet.
+func go_along(lv: Node, line_id: String) -> Dictionary:
+	var e := _engine(lv)
+	var slot := int(lv.get(&"local_slot"))
+	var run := e.run_of(slot, line_id)
+	var why := ValleyRest.fight_refusal(lv, slot)
+	if why != "":
+		(lv.get(&"hud") as Object).call(&"show_toast", why)
+		return {"ok": false, "why": "fight"}
+	sync(lv)
+	var minutes := e.minutes_to_meeting(run)
+	var st := e.stage_of(run)
+	_close(lv)
+	last_result = {}
+	ValleyPassage.go(lv, minutes, String(StoryEngine.line(line_id).get("title", "")), e.fmt(slot, run, String((st.get("along", {}) as Dictionary).get("note", ""))),
+		_arrive_along.bind(lv, line_id, String(run["stage"])))
+	return {"ok": true, "choice": "story:along", "minutes": minutes}
+
+
+func _arrive_along(lv: Node, line_id: String, stage: String) -> void:
+	var slot := int(lv.get(&"local_slot"))
+	ValleyNeeds.of(lv).lived_along(slot)
+	sync(lv)
+	var run := _engine(lv).run_of(slot, line_id)
+	if String(run.get("state", "")) != "active" or String(run.get("stage", "")) != stage:
+		return                                       # the world moved the line on meanwhile: he is where he was
+	var a: Dictionary = StoryEngine.anchors().get(String(_engine(lv).stage_of(run).get("at", "")), {})
+	var at := anchor_pos(String(_engine(lv).stage_of(run).get("at", "")))
+	var face: Array = a.get("face", [at.x, at.z + 1.0])
+	var out := (Vector3(float(face[0]), 0.0, float(face[1])) - at).normalized()     # on the side the other one looks to
+	var stand := StandIns.low_ground(lv.get(&"world"), at + out * 1.8)
+	(lv.get(&"world") as Object).call(&"teleport_player", lv.get(&"player_actor"), stand + Vector3(0.0, 0.1, 0.0))
+	(lv.get(&"player_actor") as Node3D).set(&"velocity", Vector3.ZERO)
+	var ctrl: Variant = lv.get(&"player_ctrl")
+	if ctrl is Object and is_instance_valid(ctrl):
+		(ctrl as Object).set(&"cam_yaw", atan2(-(at.x - stand.x), -(at.z - stand.z)))
 
 
 # ------------------------------------------------------------------ asking for work (the first hour's way in)

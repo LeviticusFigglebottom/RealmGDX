@@ -46,7 +46,8 @@
         "kit": {"text": "Trade for real boots and a thick hide coat.",
                 "hint": "Your shells, gone for good. Your feet and ribs will thank you on the trail.",
                 "result": "The hide-keeper trades you a dead man's coat. It fits. You try not to think about why it's spare."}
-      }
+      },
+      "along": {"text": "Sleep at the band's fire.", "note": "There are eleven of you round a fire for eight. Somebody talks all night, about marrow."}
     },
     "march": {
       "title": "The East Trail",
@@ -66,7 +67,8 @@
         "run": {"text": "Walk into the trees tonight.",
                 "hint": "Running. The old spear will come looking, and the old spear finds people.",
                 "result": "Nobody stops you. That is worse, somehow."}
-      }
+      },
+      "along": {"text": "Walk with the band.", "note": "You eat what the band eats and sleep where it stops. By the second day you have stopped asking where that is."}
     },
     "eve": {
       "title": "The Night Before",
@@ -75,17 +77,18 @@
       "choices": {
         "hold": {"text": "Stand in the line and hold.",
                  "hint": "Drill, a good hide coat, a friend beside you and hired spears on the flank all make it likelier. Lose, and everyone runs.",
-                 "result": "The horns blow. Then everything goes."},
+                 "result": "The horns blow. Then everything goes.", "check": {"won": "When you can see again, you are still standing on the trail. So is most of your line.", "lost": "When you can see again, there isn't a line. There are only people, and they are all running the same way."}},
         "flank": {"text": "Go round the ridge, the wanderer's way.",
                   "hint": "The old trick: it wins outright or it gets the whole flank killed.",
-                  "result": "You take twenty spears up a goat track in the dark. Nobody coughs. Mostly."},
+                  "result": "You take twenty spears up a goat track in the dark. Nobody coughs. Mostly.", "check": {"won": "You come down behind them while they're lacing their foot-wraps. Most of them never do the second one.", "lost": "Halfway along the track you meet twenty of theirs, coming the other way, with the same idea."}},
         "hire": {"text": "Hire the wandering spears for the flank.",
                  "hint": "Eighty shells to the wanderers. Better odds tomorrow, a lighter pouch tonight.",
                  "result": "The wanderers' leader counts the shells twice and smiles with three teeth. \"We'll be there. Probably.\""},
         "run": {"text": "Slip away before the horns.",
                 "hint": "Alive tomorrow, and hunted. The line has one gap more.",
                 "result": "You leave your spear stuck in the ground so it looks like someone is still there."}
-      }
+      },
+      "along": {"text": "Walk on with them.", "note": "South, then. The songs go first, then the talk. On the last day you can hear forty people breathing."}
     },
     "won": {
       "title": "The Trail Held",
@@ -102,7 +105,8 @@
         "ransom": {"text": "Trade them back to {enemy}, for a cut.",
                    "hint": "Shells in your pouch, and the name of someone who trades in people.",
                    "result": "A trader in grey hides takes them away on a line. Your cut is heavy and smells of other people's fear."}
-      }
+      },
+      "along": {"text": "Stay on the trail tonight.", "note": "You sleep where you stood. In the morning you find you were using somebody's shoulder-fur."}
     },
     "wall": {
       "title": "Outside Their Palisade",
@@ -111,7 +115,7 @@
       "choices": {
         "storm": {"text": "Tell {foe} the answer is the ditch.",
                   "hint": "Their hill falls and burns, and a lot of your friends with it. Lose, and you run home with them on your heels.",
-                  "result": "{foe} nods as if you'd mentioned the weather, and walks back inside."},
+                  "result": "{foe} nods as if you'd mentioned the weather, and walks back inside.", "check": {"won": "The first climbing pole goes over backward. The second one holds.", "lost": "The first climbing pole goes over backward. So does the second. By noon there is nobody left who wants to carry the third."}},
         "terms": {"text": "Carry the terms to the chief's fire.",
                   "hint": "A long walk back to {home}, and an argument with people above you.",
                   "result": "{foe} hands you a cord tied in careful knots. \"Don't lose it. Nobody here can tie it twice the same.\""},
@@ -121,7 +125,8 @@
         "sell": {"text": "Sell {foe} the hour of the rush.",
                  "hint": "A heavy pouch. Your own side dead in the ditch. Betrayal has a long memory.",
                  "result": "{foe} counts the shells into your palm without a flicker. \"I won't remember your face. Others will.\""}
-      }
+      },
+      "along": {"text": "Walk to their stakes.", "note": "Two days to get there. Three to dig in. Their children climb up behind the stakes to look at you, and wave."}
     },
     "lost": {
       "title": "The Rout",
@@ -141,7 +146,8 @@
                 "hint": "You live. The cold road waits for runaways, and {sergeant} has already started looking.",
                 "result": "{recruit} shouts your name once. You don't turn around."}
       },
-      "clock": {"text": "{enemy}'s painted poles came up the trail while you stood at the crossing. {home} is ringed."}
+      "clock": {"text": "{enemy}'s painted poles came up the trail while you stood at the crossing. {home} is ringed."},
+      "along": {"text": "Run with the rest.", "note": "You run, then you walk, then you only go on. Nobody says where. The crossing is where everybody stops."}
     },
     "siege": {
       "title": "Behind the Drying Racks",
@@ -150,7 +156,7 @@
       "choices": {
         "sally": {"text": "Lead the night raid on their stores.",
                   "hint": "Burn their meat and they must talk. Fail, and the stakes are open behind you. Drill and friends help; full racks help more.",
-                  "result": "Forty of you, ash on your faces, out through the gap in the thorn hedge."},
+                  "result": "Forty of you, ash on your faces, out through the gap in the thorn hedge.", "check": {"won": "Their stores go up like a second sunrise. You run home by the light of it and count heads at the hedge. Thirty-one. You count again. {captain} isn't there, either time.", "lost": "Somebody treads on a sleeping dog."}},
         "talk": {"text": "Go to the chief's fire. Back the terms.",
                  "hint": "Talking with the enemy at the stakes. Some will call it giving up, and they won't be quiet about it.",
                  "result": "\"Talk, then,\" {sergeant} says. \"I'll keep counting.\""},
@@ -177,7 +183,8 @@
         "charm": {"text": "Murmur the old words. Make {sergeant} look away.",
                   "hint": "A hedge trick. {sergeant} will swear nobody crossed the stones, and never sleep well after.",
                   "result": "{sergeant} blinks at the river for a long time. When the old spear turns back, the crossing is empty."}
-      }
+      },
+      "along": {"text": "Keep to the thickets.", "note": "You sleep in a hollow, and then in a better hollow. You eat roots, raw. Twice you hear a dog."}
     },
     "envoy": {
       "title": "The Peace Fire",
@@ -196,7 +203,8 @@
         "wreck": {"text": "Tell the fire the terms are a trap.",
                   "hint": "The war goes on. You might even be right. You won't live to find out either way.",
                   "result": "{envoy} lays the talking stick down very gently, as if it might break. \"Then we're done here.\""}
-      }
+      },
+      "along": {"text": "See it through to the lodge.", "note": "Two days, while they find the right words. You sleep across the lodge flap, and everybody who steps over you asks if it's peace yet."}
     },
     "ruler": {
       "title": "The Chief's Hand",
@@ -205,7 +213,7 @@
       "choices": {
         "truth": {"text": "Tell {ruler} who is still alive because of it.",
                   "hint": "A chief's pride against a spear-carrier's word. Friends in the line, mercy shown and an oath sworn all count. Fail, and the war goes on.",
-                  "result": "You name them. Every one you can remember, and a few you can't."},
+                  "result": "You name them. Every one you can remember, and a few you can't.", "check": {"won": "{ruler} says nothing for so long that somebody feeds the fire. Then a hand goes out, not quite steady, for the ochre.", "lost": "{ruler} hears every name. \"And the others?\" {ruler} says. \"The dead ones? You tell them it was for a red hand on a hide. I can't.\""}},
         "lean": {"text": "Remind {ruler} who the band follows now.",
                  "hint": "It works. No chief forgets being threatened at their own fire.",
                  "result": "{ruler} goes white, then presses a red hand to the terms-hide. The hand shakes."},

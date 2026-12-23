@@ -112,7 +112,7 @@
       "journal": "Find the way down through the painted dark with {scholar}.",
       "choices": {
         "read": {"text": "Read the old paintings and find the way.",
-                 "hint": "Everything you heard up top helps. Fail, and you are lost in the dark."},
+                 "hint": "Everything you heard up top helps. Fail, and you are lost in the dark.", "check": {"won": "The third mark is a hand, pointing down and to the left. So you go down and to the left. The air gets warmer, which is how you know.", "lost": "You read them right. You are nearly sure you did. Then the wall under your hand isn't there any more, and neither is the cord."}},
         "breath": {"text": "Follow the breathing.", "hint": "Quick and sure, but it will hear you coming.",
                    "result": "You follow it down. It stops breathing when you get close, which is worse."}
       }

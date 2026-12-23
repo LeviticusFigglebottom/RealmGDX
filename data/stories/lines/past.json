@@ -97,7 +97,7 @@
       "choices": [
         {"id": "pay_full", "text": "Eighty, and you never come back.", "cost": 80, "next": "end:reckoned", "hint": "The price went up. It always does.",
          "result": "{hunter} weighs the purse, then you. \"Never's a long time. But all right.\""},
-        {"id": "talk", "text": "The debt's not mine, and here's who'll swear to it.", "check": {"base": 0.25, "vars": {"knows_truth": 0.2, "confessed": 0.2, "leverage": 0.25, "elder_friend": 0.1}, "win": "s9", "lose": "s7"},
+        {"id": "talk", "text": "The debt's not mine, and here's who'll swear to it.", "check": {"base": 0.25, "vars": {"knows_truth": 0.2, "confessed": 0.2, "leverage": 0.25, "elder_friend": 0.1}, "win": "s9", "lose": "s7", "won": "{hunter} hears all of it, looking at the water. \"{elder} said that? Huh.\" A long breath. \"Then I've walked nine years after the wrong back.\"", "lost": "\"That's a good story,\" says {hunter}. \"I'll go and ask {tie} how it ends.\" And off back to town, not even hurrying."},
          "hint": "Words, the truth, and whatever you know about them. Better odds the more you have learned."},
         {"id": "fight", "text": "Draw, then.", "fight": {"role": "hunter", "hp": 85, "damage": 13, "win": "s9", "lose": "s7"},
          "hint": "They have done this more often than you. Probably."},
@@ -113,10 +113,10 @@
       "journal": "Someone was hurt because of your old name. {elder} waits on the green.",
       "choices": [
         {"id": "stand", "text": "I'll stand in front of the hall.", "effects": [{"do": "deed", "kind": "YIELD", "on": "reeve"}], "next": "end:answered",
-         "hint": "A fine, a bad name for a season, and the thing finally said out loud."},
+         "hint": "A fine, a bad name for a season, and the thing finally said out loud.", "result": "{elder} hands you the broom. \"Then you can start with this,\" and walks up to the hall beside you, all the way."},
         {"id": "again", "text": "One more try with {hunter}. Alone.", "fight": {"role": "hunter", "hp": 70, "damage": 13, "win": "s9", "lose": "s10"},
          "hint": "They are hurt too. So are you."},
-        {"id": "go", "text": "Slip away at dusk. Let them think me dead.", "next": "s10", "hint": "Easy to do once. You know; you did it before."}
+        {"id": "go", "text": "Slip away at dusk. Let them think me dead.", "next": "s10", "hint": "Easy to do once. You know; you did it before.", "result": "{elder} goes on looking at the ground. \"I'll say I didn't see you. I'm old. They'll believe it.\""}
       ]
     },
     "s8": {
@@ -125,7 +125,7 @@
       "body": "{tie} walks to the bridge beside you, because you asked, and because they always did what you asked in the end. Halfway across they stop. \"My girl's at my sister's. Tell her I went for work in the south. Tell her something good.\" {hunter} is waiting on the far side, not even looking. They know how this goes.",
       "journal": "You are taking {tie} to {hunter} on the stone bridge.",
       "choices": [
-        {"id": "through", "text": "Keep walking.", "next": "end:betrayed", "hint": "They will not come back. You will be clear of it. Clear."},
+        {"id": "through", "text": "Keep walking.", "next": "end:betrayed", "hint": "They will not come back. You will be clear of it. Clear.", "result": "Your boots are loud on the planks. {tie} falls into step with you, out of habit. {tie} always did."},
         {"id": "relent", "text": "Stop. Go home. I'll deal with this.", "set": {"forgave": true}, "next": "s6", "hint": "Back to the bridge and the collector, with their debt on your back.",
          "result": "{tie} runs. {hunter}, on the far side, finally looks up. \"Changed your mind? That costs extra.\""}
       ]
@@ -136,9 +136,9 @@
       "body": "{hunter} is gone, one way or another. {tie} has saved you a seat, which they have never done before. \"So. What now? Nobody in {home} knows the old name but me, {elder}, and {reeve}, and {reeve}'s paper.\" They push a cup across. \"You could keep it buried. Or you could stand up on market day and say it. It's yours either way. It always was.\"",
       "journal": "{hunter} is dealt with. Decide what becomes of your old name.",
       "choices": [
-        {"id": "say", "text": "I'll say it on market day. Both names.", "next": "end:named", "hint": "No more hiding. The town gets to decide what it thinks of you."},
-        {"id": "bury", "text": "Buried. Let it stay buried.", "next": "end:buried", "hint": "A quiet life. {reeve} still has the paper, unless you paid for the drawer."},
-        {"id": "cost", "text": "Square the debt with the old town anyway.", "cost": 50, "next": "end:reckoned", "hint": "Nobody makes you. That is the point."}
+        {"id": "say", "text": "I'll say it on market day. Both names.", "next": "end:named", "hint": "No more hiding. The town gets to decide what it thinks of you.", "result": "\"On market day,\" says {tie}. \"In front of the fish.\" And then, a while later: \"I'll come and stand by you. If you like.\""},
+        {"id": "bury", "text": "Buried. Let it stay buried.", "next": "end:buried", "hint": "A quiet life. {reeve} still has the paper, unless you paid for the drawer.", "result": "{tie} nods, and lifts the cup, and doesn't say what to. \"I'm good at not saying,\" says {tie}. \"I've had the practice.\""},
+        {"id": "cost", "text": "Square the debt with the old town anyway.", "cost": 50, "next": "end:reckoned", "hint": "Nobody makes you. That is the point.", "result": "{tie} watches you count it out. \"You don't owe that.\" You go on counting. \"No,\" says {tie}, after a bit. \"I do. I'll pay you back. Don't argue.\""}
       ]
     },
     "s10": {
@@ -147,8 +147,8 @@
       "body": "You meant to slip away. {hunter} is sitting on a milestone on the south road, bandaged and patient. \"Thought so. You run the same way you walk.\" They do not draw. \"I'm tired. You're tired. Here's my last offer: you go, you stay gone, and I tell my people the name's dead. Or you go back to {home} and take what's coming. I'm not chasing anybody else down this road.\"",
       "journal": "{hunter} waits on the south road. Leave for good, or go back.",
       "choices": [
-        {"id": "gone", "text": "I'm gone. Tell them I'm dead.", "next": "end:gone", "hint": "{home} will tell stories about you. You will not be there to correct them."},
-        {"id": "back", "text": "No. I'm going back to answer for it.", "next": "end:answered", "hint": "A fine, and the town's eyes on you. But it ends."}
+        {"id": "gone", "text": "I'm gone. Tell them I'm dead.", "next": "end:gone", "hint": "{home} will tell stories about you. You will not be there to correct them.", "result": "{hunter} gets up off the milestone, stiffly. \"Dead of what?\" You think about it. \"Fever,\" says {hunter}. \"Nobody asks about fever.\""},
+        {"id": "back", "text": "No. I'm going back to answer for it.", "next": "end:answered", "hint": "A fine, and the town's eyes on you. But it ends.", "result": "{hunter} looks at you for some time. \"Well, I'm not carrying you,\" and moves over, so you can sit down first."}
       ]
     }
   },

@@ -1,5 +1,5 @@
 extends SceneTree
-## Cloud MQ play, PL: one great line played as a player plays it, from New Journey to an ending, and ten days more in the
+## Cloud MQ play, PL: one great line played as a player plays it, from New Journey to an ending, and a week and more in the
 ## same journey, by keys and clicks only (story_play_lib.gd: every target is read off the screen, walking by held keys, E, the
 ## cards' buttons pressed). Asked for at the Flagon: he walks in and asks Marta "Anyone need a hand?", and again, until the
 ## matter he is after is on his map. Autosaves stay on, as they are by default.
@@ -10,7 +10,7 @@ extends SceneTree
 ##   P2  the line ends in the ending wanted (or one of those the dice may give); the journal settles it
 ##   P3  every meeting was found from the screen: no moment without a pin and a person's word
 ##   P4  the save and load in the middle kept the line
-##   P5  what the ending did to the world is there ten days later (world_check), its price term in the market's prices
+##   P5  what the ending did to the world is there a week later (world_check), its price term in the market's prices
 ##   P6  a week later one of the cast is found by the pin and has a word about it
 ##   P7  0 SCRIPT ERROR
 ##   P8  somebody of the town says something of it in his own talk, in the ending's own words
@@ -28,7 +28,7 @@ var paths: Dictionary = {}         # name -> {want, avoid, endings}
 var path := ""
 var asked := true                  # its lead has to be asked for (false: it comes of itself on the first evening)
 var save_after := 3
-var live_days := 10
+var live_days := 8
 var checks := 0
 var fails := 0
 
@@ -122,7 +122,7 @@ func _play() -> void:
 	for ef: Dictionary in en.get("effects", []):
 		term += int(ef.get("by", 0)) if String(ef.get("do", "")) == "price" else 0
 	var g := _grain(p)
-	_gate("P5", bool(w[0]) and (term == 0 or (g[0] < g[1]) == (e.price_bp < 0) and (g[0] != g[1] or e.price_bp == 0)), "ten days later the ending is in the world", "%s; the ending's price term %+d bp, all stories' %+d bp: grain %d bp, without them %d bp" % [w[1], term, e.price_bp, g[0], g[1]])
+	_gate("P5", bool(w[0]) and (term == 0 or (g[0] < g[1]) == (e.price_bp < 0) and (g[0] != g[1] or e.price_bp == 0)), "a week later the ending is in the world", "%s; the ending's price term %+d bp, all stories' %+d bp: grain %d bp, without them %d bp" % [w[1], term, e.price_bp, g[0], g[1]])
 	_gate("P6", lived["after"] != "", "a week later somebody has a word about it", lived["after"])
 	var talk: Array = (lived["said"] as Array).filter(func(l: Dictionary) -> bool: return String(l["kind"]) == "stories")
 	var own: Array = (en.get("town", []) as Array).map(func(x: String) -> String: return e.fmt(p.v.local_slot, run, x))
@@ -132,7 +132,7 @@ func _play() -> void:
 	_gate("P11", all_days.all(func(d: Array) -> bool: return d.size() < 3), "on no day do all three systems come to him", p.came_days)
 	_gate("P7", p.trap.count == 0, "0 SCRIPT ERROR", str(p.trap.lines))
 	print("  SONG %s" % lived["song"])
-	print("  PLAYED %s (%s): ending %s; %s; steps %d; in-game days %d; keys %s; wall %.0f s; static %.0f MB" % [line_id, path, ending, str(r), p.steps, p.day() - 1,
+	print("  PLAYED %s (%s): ending %s; %s; steps %d; went along %d times; in-game days %d; keys %s; wall %.0f s; static %.0f MB" % [line_id, path, ending, str(r), p.steps, p.alongs, p.day() - 1,
 		str(p.keys_used), (Time.get_ticks_msec() - wall) / 1000.0, OS.get_static_memory_usage() / 1048576.0])
 	await _end(p)
 

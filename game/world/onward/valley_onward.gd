@@ -16,6 +16,7 @@ const TICK_S := 0.5
 const TICKS_PER_DAY := 1440
 const TREE_CELL_M := 4.0
 const LATER_REACH_M := 2.8
+const TEASE_AGAIN_DAYS := 4        # the town speaks of the same thing by the road again after so long, not every day
 
 var last_outcome: Dictionary = {}
 var toast_log: Array[String] = []
@@ -453,8 +454,9 @@ func town_line(lv: Node) -> String:
 		t = WildPlaces.fill(String(OnwardThreads.end_of(newest, String(run["end"])).get("talk", "")), vars_of(lv, newest, run))
 	else:
 		var l := live(lv)
-		if not l.is_empty() and String(l["run"]["state"]) == "offer" and int(l["run"]["seen"]) == 0:
+		if not l.is_empty() and String(l["run"]["state"]) == "offer" and int(l["run"]["seen"]) == 0 and day >= int(l["run"].get("teased", -TEASE_AGAIN_DAYS)) + TEASE_AGAIN_DAYS:
 			t = tease(lv)
+			l["run"]["teased"] = day
 	if t != "":
 		st["told_day"] = day
 	return t

@@ -527,6 +527,9 @@ $godotSuites = @(
     # Cloud MQ: the great lines are sound (8-12 stages, 3+ endings, all reachable), with 9 planted faults (seconds).
     @{ Name = "test_story_fight_fall"; Script = "res://tests/stories/test_story_fight_fall.gd" },
     @{ Name = "test_story_lines"; Script = "res://tests/stories/test_story_lines.gd" },
+    # Cloud MQ: what an ended line leaves in the town (words, a thing to see), one strong voice a day, the goal line's due meeting (about 15 s); every mark on open ground, read with E (about 2 min).
+    @{ Name = "test_story_town"; Script = "res://tests/stories/test_story_town.gd" },
+    @{ Name = "test_story_marks"; Script = "res://tests/stories/test_story_marks.gd" },
     # Cloud MQ: a theme's words for the lines (data/themes/<theme>/stories): real keys, valid placeholders, full coverage, no fantasy words, 6 planted faults (seconds).
     @{ Name = "test_story_theme_words"; Script = "res://tests/stories/test_story_theme_words.gd" },
     # Cloud MQ, "the world draws him in": the rules of the town's quarrels (about 5 s), then in the walked valley: overheard, joined, saved, ended, a
@@ -556,6 +559,14 @@ $godotSuites = @(
     @{ Name = "test_story_play_faith"; Script = "res://tests/stories/test_story_play_faith.gd" },
     @{ Name = "test_story_play_guilds"; Script = "res://tests/stories/test_story_play_guilds.gd" },
     @{ Name = "test_story_play_wild"; Script = "res://tests/stories/test_story_play_wild.gd" },
+    # Cloud MQ play: the second way through each line, to its most different ending, and a week and more lived on after it (each 15 to 30 minutes, 4 GB).
+    @{ Name = "test_story_play_past_2"; Script = "res://tests/stories/test_story_play_past_2.gd" },
+    @{ Name = "test_story_play_war_2"; Script = "res://tests/stories/test_story_play_war_2.gd" },
+    @{ Name = "test_story_play_crown_2"; Script = "res://tests/stories/test_story_play_crown_2.gd" },
+    @{ Name = "test_story_play_below_2"; Script = "res://tests/stories/test_story_play_below_2.gd" },
+    @{ Name = "test_story_play_faith_2"; Script = "res://tests/stories/test_story_play_faith_2.gd" },
+    @{ Name = "test_story_play_guilds_2"; Script = "res://tests/stories/test_story_play_guilds_2.gd" },
+    @{ Name = "test_story_play_wild_2"; Script = "res://tests/stories/test_story_play_wild_2.gd" },
     # Cloud U parts 2/3: life beside the road and animals crossing it, pure model (mean, hour, season, war, fair, bounds; seconds).
     @{ Name = "test_wayside_model"; Script = "res://tests/wayside/test_wayside_model.gd" },
     # Cloud U parts 2/3: from New Journey, walk every road, ask, rest, a hanging, war, animals crossing and fleeing, save (about 3 min).

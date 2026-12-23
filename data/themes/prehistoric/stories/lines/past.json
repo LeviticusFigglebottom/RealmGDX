@@ -87,7 +87,7 @@
       "choices": {
         "pay_full": {"text": "Eighty, and you never come back.", "hint": "The price went up. It always does.",
                      "result": "{hunter} weighs the pouch, then you. \"Never's a long time. But all right.\""},
-        "talk": {"text": "The debt's not mine, and here's who'll swear to it.", "hint": "Words, the truth, and whatever you know about them. Better odds the more you have learned."},
+        "talk": {"text": "The debt's not mine, and here's who'll swear to it.", "hint": "Words, the truth, and whatever you know about them. Better odds the more you have learned.", "check": {"won": "{hunter} hears all of it, looking at the water. \"{elder} said that? Huh.\" A long breath. \"Then I've walked nine years after the wrong back.\"", "lost": "\"That's a good story,\" says {hunter}. \"I'll go and ask {tie} how it ends.\" And off back to the camp, not even hurrying."}},
         "fight": {"text": "Take up your spear, then.", "hint": "They have done this more often than you. Probably."},
         "comrade": {"text": "We both bled for the old band once. Walk away.", "hint": "An old oath, if it still means anything to them.",
                     "result": "{hunter} spits into the river. \"Curse you. Fine. I'll tell them you were dead.\""},
@@ -103,9 +103,9 @@
       "body": "There is blood on the dancing ground that was not there yesterday. {elder} stands over it with a brush of twigs nobody has the heart to use. \"They say a stranger did it. They say the stranger came for you.\" No anger in it; only tiredness. \"{reeve} is calling it a matter for the judging fire. You can stand up in front of them, or you can go. People will understand either. They won't forget either.\"",
       "journal": "Someone was hurt because of your old name. {elder} waits on the dancing ground.",
       "choices": {
-        "stand": {"text": "I'll stand at the judging fire.", "hint": "A heavy share to give, a bad name for a season, and the thing finally said out loud."},
+        "stand": {"text": "I'll stand at the judging fire.", "hint": "A heavy share to give, a bad name for a season, and the thing finally said out loud.", "result": "{elder} hands you the bundle of twigs. \"Then you can start with this,\" and walks up to the lodge beside you, all the way."},
         "again": {"text": "One more try with {hunter}. Alone.", "hint": "They are hurt too. So are you."},
-        "go": {"text": "Slip away at dusk. Let them think me dead.", "hint": "Easy to do once. You know; you did it before."}
+        "go": {"text": "Slip away at dusk. Let them think me dead.", "hint": "Easy to do once. You know; you did it before.", "result": "{elder} goes on looking at the ground. \"I'll say I didn't see you. I'm old. They'll believe it.\""}
       }
     },
     "s8": {
@@ -113,7 +113,7 @@
       "body": "{tie} walks to the crossing beside you, because you asked, and because they always did what you asked in the end. Halfway across they stop. \"My girl's at my sister's fire. Tell her I went south with the reindeer. Tell her something good.\" {hunter} is waiting on the far bank, not even looking. They know how this goes.",
       "journal": "You are taking {tie} to {hunter} on the stone crossing.",
       "choices": {
-        "through": {"text": "Keep walking.", "hint": "They will not come back. You will be clear of it. Clear."},
+        "through": {"text": "Keep walking.", "hint": "They will not come back. You will be clear of it. Clear.", "result": "The stones are loud under your feet. {tie} falls into step with you, out of habit. {tie} always did."},
         "relent": {"text": "Stop. Go home. I'll deal with this.", "hint": "Back to the crossing and the collector, with their debt on your back.",
                    "result": "{tie} runs. {hunter}, on the far bank, finally looks up. \"Changed your mind? That costs extra.\""}
       }
@@ -123,9 +123,9 @@
       "body": "{hunter} is gone, one way or another. {tie} has saved you a place by the long hearth, which they have never done before. \"So. What now? Nobody at {home} knows the old name but me, {elder}, and {reeve}, and {reeve}'s cord.\" They push a horn cup across. \"You could keep it buried. Or you could stand up on trading day and say it. It's yours either way. It always was.\"",
       "journal": "{hunter} is dealt with. Decide what becomes of your old name.",
       "choices": {
-        "say": {"text": "I'll say it on trading day. Both names.", "hint": "No more hiding. The camp gets to decide what it thinks of you."},
-        "bury": {"text": "Buried. Let it stay buried.", "hint": "A quiet life. {reeve} still has the cord, unless you paid for the pouch."},
-        "cost": {"text": "Square the debt with the old clan anyway.", "hint": "Nobody makes you. That is the point."}
+        "say": {"text": "I'll say it on trading day. Both names.", "hint": "No more hiding. The camp gets to decide what it thinks of you.", "result": "\"On the sharing day,\" says {tie}. \"In front of everybody.\" And then, a while later: \"I'll come and stand by you. If you like.\""},
+        "bury": {"text": "Buried. Let it stay buried.", "hint": "A quiet life. {reeve} still has the cord, unless you paid for the pouch.", "result": "{tie} nods, and lifts the cup, and doesn't say what to. \"I'm good at not saying,\" says {tie}. \"I've had the practice.\""},
+        "cost": {"text": "Square the debt with the old clan anyway.", "hint": "Nobody makes you. That is the point.", "result": "{tie} watches you count it out. \"You don't owe that.\" You go on counting. \"No,\" says {tie}, after a bit. \"I do. I'll pay you back. Don't argue.\""}
       }
     },
     "s10": {
@@ -133,8 +133,8 @@
       "body": "You meant to slip away. {hunter} is sitting on a marker stone on the south trail, bandaged and patient. \"Thought so. You run the same way you walk.\" They do not lift a spear. \"I'm tired. You're tired. Here's my last offer: you go, you stay gone, and I tell my people the name's dead. Or you go back to {home} and take what's coming. I'm not chasing anybody else down this trail.\"",
       "journal": "{hunter} waits on the south trail. Leave for good, or go back.",
       "choices": {
-        "gone": {"text": "I'm gone. Tell them I'm dead.", "hint": "{home} will tell stories about you. You will not be there to put them right."},
-        "back": {"text": "No. I'm going back to answer for it.", "hint": "A heavy share to give, and the camp's eyes on you. But it ends."}
+        "gone": {"text": "I'm gone. Tell them I'm dead.", "hint": "{home} will tell stories about you. You will not be there to put them right.", "result": "{hunter} gets up off the stone, stiffly. \"Dead of what?\" You think about it. \"Fever,\" says {hunter}. \"Nobody asks about fever.\""},
+        "back": {"text": "No. I'm going back to answer for it.", "hint": "A heavy share to give, and the camp's eyes on you. But it ends.", "result": "{hunter} looks at you for some time. \"Well, I'm not carrying you,\" and moves over, so you can sit down first."}
       }
     }
   },

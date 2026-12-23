@@ -80,7 +80,7 @@
       "journal": "Break into {box} behind the drying racks at night with {pip}, and take the tally sticks.",
       "choices": {
         "crack": {"text": "Do it quietly.", "hint": "A real risk. Knowing the tally-maker's hand or a willing lookout helps.",
-                  "result": "You go in through the rotten hide."},
+                  "result": "You go in through the rotten hide.", "check": {"won": "{pip} undoes the second lashing with a fish bone, humming. The watcher snores through all of it. You come out with the tally sticks under your arm, and {pip} comes out with the watcher's supper.", "lost": "The watcher's woman has been at him. He is wide awake, and he has a dog. You get out under the hide. The tally sticks don't."}},
         "pay_pip": {"text": "Pay {pip} to keep a sharp watch.", "hint": "A lookout who is paid looks harder.",
                     "result": "\"Now you're talking like a grown-up.\""},
         "back": {"text": "Walk away. Tell the watch-elder instead.", "hint": "No break-in. The watch-elder will want something for listening.",
@@ -140,7 +140,7 @@
       "choices": {
         "deal": {"text": "Take the deal. Break the Knife.", "hint": "Safer paths, the Ring alone at the trading ground, and higher prices for everyone.",
                  "result": "\"Splendid.\" A name is already being whispered to the watch-elder."},
-        "squeeze": {"text": "The sticks stay mine. You'll pay each moon.", "hint": "A threat. If it's called, the Ring is your enemy."},
+        "squeeze": {"text": "The sticks stay mine. You'll pay each moon.", "hint": "A threat. If it's called, the Ring is your enemy.", "check": {"won": "{master} counts the beads on one wrist, slowly, as if one might be missing. \"Every moon,\" {master} says at last. It sounds like a bone going down the wrong way.", "lost": "\"No,\" says {master}, really very kindly, and claps twice. You leave under the back hide. Somebody will be round to see you after dark."}},
         "lord": {"text": "No. {lord} will see this.", "hint": "A judging. And the Ring knows what you hold.",
                  "result": "The smile stays. \"Then I shall see you at the judging fire. I feed the elders who sit there.\""}
       }
@@ -152,7 +152,7 @@
       "choices": {
         "deal": {"text": "Clasp arms on it. Eat the Ring.", "hint": "Cheap goods and a cut for keeping you safe. The paths will be afraid.",
                  "result": "The hand is warm and dry. \"Mother will be thrilled.\""},
-        "mine": {"text": "They're my sticks now. You work for me.", "hint": "Take the whole pouch. A price on you and a grudge will follow."},
+        "mine": {"text": "They're my sticks now. You work for me.", "hint": "Take the whole pouch. A price on you and a grudge will follow.", "check": {"won": "{boss} looks at the tally sticks, and at you, and lets out a long breath. \"Mother's going to be so disappointed. All right. When do I start?\"", "lost": "{boss} nods to somebody behind you. When you wake there are rushes in your mouth and a log by your head, and {reeve} is sitting on it."}},
         "betray": {"text": "Clasp arms, then sell the Knife to {lord}.", "hint": "A judging, and a man who will never forgive it.",
                    "result": "A clasp of arms. Belief, real belief. That is the worst part."}
       }
@@ -164,7 +164,7 @@
       "choices": {
         "witness": {"text": "Pay the back paths to stand up and swear.", "hint": "Frightened people speak if they can afford a few days not working.",
                     "result": "Six names. Then nine. {smith} is the first."},
-        "trial": {"text": "Judge them. All of them.", "hint": "Deaths if it holds. If the watch-elder bends it, the Knife walks free."},
+        "trial": {"text": "Judge them. All of them.", "hint": "Deaths if it holds. If the watch-elder bends it, the Knife walks free.", "check": {"won": "{smith} speaks first, so quietly that the whole lodge has to lean in. After that they line up.", "lost": "The first witness has a cold. The second has moved away. The third looks across at {boss}, and can't seem to remember a thing."}},
         "charter": {"text": "No deaths. Give the back paths their own mark on the speaking stone.",
                     "hint": "No deaths. The honest folk run themselves, if they can.",
                     "result": "{lord} likes the sound of a mark on the speaking stone. It has the chief's hand beside it."}

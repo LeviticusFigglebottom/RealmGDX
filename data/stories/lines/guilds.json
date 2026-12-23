@@ -101,7 +101,7 @@
       "journal": "Break into {box} behind the granary at night with {pip}, and take the ledger.",
       "choices": [
         {"id": "crack", "text": "Do it quietly.", "hint": "A real risk. Knowing the ledger's hand or a willing lookout helps.",
-          "check": {"base": 0.45, "vars": {"knows_ledger": 0.2, "pip_owes": 0.15, "pip_hates": -0.2}, "win": "g7", "lose": "g6"},
+          "check": {"base": 0.45, "vars": {"knows_ledger": 0.2, "pip_owes": 0.15, "pip_hates": -0.2}, "win": "g7", "lose": "g6", "won": "{pip} does the second lock with a hairpin, humming. The guard snores through all of it. You come out with the book under your arm, and {pip} comes out with the guard's supper.", "lost": "The guard's wife has been at him. He is wide awake, and he has a dog. You get out by the shutter. The book doesn't."},
           "result": "You go in through the rotten shutter."},
         {"id": "pay_pip", "text": "Pay {pip} to keep a sharp watch.", "hint": "A lookout who is paid looks harder.", "cost": 20,
           "needs": {"not_var": {"pip_owes": 1}},
@@ -174,7 +174,7 @@
           "result": "\"Splendid.\" A name is already being written down for the reeve.", "next": "end:guild_rules",
           "effects": [{"do": "purse", "by": 80}, {"do": "deed", "kind": "INFORM", "on": "boss"}]},
         {"id": "squeeze", "text": "The book stays mine. You'll pay monthly.", "hint": "Blackmail. If the bluff is called, the guild is your enemy.",
-          "check": {"base": 0.4, "vars": {"knows_ledger": 0.2, "reeve_copy": 0.15}, "win": "end:yours", "lose": "g6"},
+          "check": {"base": 0.4, "vars": {"knows_ledger": 0.2, "reeve_copy": 0.15}, "win": "end:yours", "lose": "g6", "won": "{master} counts the rings on one hand, slowly, as if one might be missing. \"Monthly,\" {master} says at last. It sounds like a word in a foreign language.", "lost": "\"No,\" says {master}, really very kindly, and rings a little bell. You leave by the window. Somebody will be round to see you after dark."},
           "effects": [{"do": "deed", "kind": "THREATEN", "on": "master"}]},
         {"id": "lord", "text": "No. {lord} will see this.", "hint": "A trial. And the guild knows what you hold.",
           "result": "The smile stays. \"Then I shall see you in court. I own the bench.\"", "next": "g11"}
@@ -190,7 +190,7 @@
           "result": "The hand is warm and dry. \"Mother will be thrilled.\"", "next": "end:knife_rules",
           "effects": [{"do": "deed", "kind": "BETRAY", "on": "master"}, {"do": "purse", "by": 60}]},
         {"id": "mine", "text": "It's my book now. You work for me.", "hint": "Take the whole purse. A bounty and a grudge will follow you.",
-          "check": {"base": 0.35, "vars": {"keep": 0.15, "knows_ledger": 0.15, "reeve_copy": 0.1}, "win": "end:yours", "lose": "g8"},
+          "check": {"base": 0.35, "vars": {"keep": 0.15, "knows_ledger": 0.15, "reeve_copy": 0.1}, "win": "end:yours", "lose": "g8", "won": "{boss} looks at the book, and at you, and lets out a long breath. \"Mother's going to be so disappointed. All right. What time do I start?\"", "lost": "{boss} nods to somebody behind you. When you wake there is straw in your mouth and a bucket by your head, and {reeve} is sitting on it."},
           "effects": [{"do": "deed", "kind": "THREATEN", "on": "boss"}]},
         {"id": "betray", "text": "Shake, then sell the Knife to {lord}.", "hint": "A trial, and a man who will never forgive it.",
           "result": "A handshake. Belief, real belief. That is the worst part.", "next": "g11",
@@ -207,7 +207,7 @@
           "needs": {"not_var": {"witness": 1}},
           "result": "Six names. Then nine. {smith} is the first.", "next": "g11", "set": {"witness": 1}},
         {"id": "trial", "text": "Try them. All of them.", "hint": "Hangings if it holds. If the reeve bends it, the Knife walks free.",
-          "check": {"base": 0.35, "vars": {"witness": 0.2, "smith_speaks": 0.15, "reeve_copy": 0.15, "new_lord": 0.1}, "win": "end:justice", "lose": "end:knife_rules"},
+          "check": {"base": 0.35, "vars": {"witness": 0.2, "smith_speaks": 0.15, "reeve_copy": 0.15, "new_lord": 0.1}, "win": "end:justice", "lose": "end:knife_rules", "won": "{smith} speaks first, so quietly that the hall has to lean in. After that they queue.", "lost": "The first witness has a cold. The second has moved away. The third looks across at {boss}, and can't seem to remember a thing."},
           "effects": [{"do": "deed", "kind": "ACCUSE", "on": "master"}, {"do": "deed", "kind": "ACCUSE", "on": "boss"}]},
         {"id": "charter", "text": "Skip the rope. Give the lanes a charter.", "hint": "No hangings. The honest folk run themselves, if they can.",
           "result": "{lord} likes the sound of a charter. It has a lordly name on it.", "next": "g12"}

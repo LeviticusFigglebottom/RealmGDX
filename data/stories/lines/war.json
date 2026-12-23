@@ -65,7 +65,8 @@
          "hint": "Your coin, gone for good. Your feet and ribs will thank you on the road.",
          "result": "The quartermaster sells you a dead man's coat. It fits. You try not to think about why it's for sale.",
          "next": "march", "cost": 30, "set": {"kitted": 1}}
-      ]
+      ],
+      "along": {"text": "Sleep in the tent with the rest.", "note": "There are eleven of you in a tent for eight. Somebody talks all night, about pie."}
     },
     "march": {
       "act": 1, "at": "highroad", "who": "sergeant", "wait_days": 3,
@@ -90,7 +91,8 @@
          "hint": "Desertion. The sergeant will come looking, and the sergeant finds people.",
          "result": "Nobody stops you. That is worse, somehow.",
          "next": "hunted"}
-      ]
+      ],
+      "along": {"text": "Fall in with the column.", "note": "You eat what the levy eats and sleep where it stops. By the second day you have stopped asking where that is."}
     },
     "eve": {
       "act": 2, "at": "south_road", "hours": "night", "who": "captain", "wait_days": 3,
@@ -101,12 +103,12 @@
         {"id": "hold", "text": "Stand in the line and hold.",
          "hint": "Drill, good kit, a friend beside you and hired blades on the flank all make it likelier. Lose, and it's a rout.",
          "result": "The horns go. Then everything goes.",
-         "check": {"base": 0.3, "vars": {"drilled": 0.15, "kitted": 0.1, "trusted": 0.1, "men": 0.15}, "win": "won", "lose": "lost"}},
+         "check": {"base": 0.3, "vars": {"drilled": 0.15, "kitted": 0.1, "trusted": 0.1, "men": 0.15}, "win": "won", "lose": "lost", "won": "When you can see again, you are still standing on the road. So is most of your line.", "lost": "When you can see again, there isn't a line. There are only people, and they are all running the same way."}},
         {"id": "flank", "text": "Go round the ridge, free-company style.",
          "hint": "The old trick: it wins outright or it gets the whole flank killed.",
          "result": "You take twenty men up a goat track in the dark. Nobody coughs. Mostly.",
          "hidden": true, "needs": {"var": {"blade": 1}},
-         "check": {"base": 0.5, "vars": {"drilled": 0.1, "men": 0.15}, "win": "won", "lose": "lost"}},
+         "check": {"base": 0.5, "vars": {"drilled": 0.1, "men": 0.15}, "win": "won", "lose": "lost", "won": "You come down behind them while they're lacing their boots. Most of them never do the second one.", "lost": "Halfway along the track you meet twenty of theirs, coming the other way, with the same idea."}},
         {"id": "hire", "text": "Buy the sellswords for the flank.",
          "hint": "Eighty copper to the free company. Better odds tomorrow, an emptier purse tonight.",
          "result": "The sellsword captain counts it twice and smiles with three teeth. \"We'll be there. Probably.\"",
@@ -115,7 +117,8 @@
          "hint": "Alive tomorrow, and hunted. The line has one gap more.",
          "result": "You leave your spear stuck in the ground so it looks like someone is still there.",
          "next": "hunted"}
-      ]
+      ],
+      "along": {"text": "March on with them.", "note": "South, then. The songs go first, then the talk. On the last day you can hear forty people breathing."}
     },
     "won": {
       "act": 2, "at": "south_road", "who": "captain", "wait_days": 1,
@@ -138,7 +141,8 @@
          "result": "A trader in grey takes them away in a string. Your cut is heavy and smells of other people's fear.",
          "next": "wall", "set": {"promoted": 1},
          "effects": [{"do": "purse", "by": 40}]}
-      ]
+      ],
+      "along": {"text": "Stay on the field tonight.", "note": "You sleep where you stood. In the morning you find you were using somebody's hat."}
     },
     "wall": {
       "act": 2, "at": "south_road", "who": "foe", "wait_days": 5,
@@ -149,7 +153,7 @@
         {"id": "storm", "text": "Tell {foe} the answer is the ditch.",
          "hint": "Their town falls and burns, and a lot of your friends with it. Lose, and you run home with them on your heels.",
          "result": "{foe} nods as if you'd mentioned the weather, and walks back inside.",
-         "check": {"base": 0.4, "vars": {"drilled": 0.1, "men": 0.15, "hard": 0.1}, "win": "end:sacked", "lose": "lost"}},
+         "check": {"base": 0.4, "vars": {"drilled": 0.1, "men": 0.15, "hard": 0.1}, "win": "end:sacked", "lose": "lost", "won": "The first ladder goes over backward. The second one holds.", "lost": "The first ladder goes over backward. So does the second. By noon there is nobody left who wants to carry the third."}},
         {"id": "terms", "text": "Carry the terms to the hall.",
          "hint": "A long walk back to {home}, and an argument with people above you.",
          "result": "{foe} hands you a folded paper sealed with candle wax. \"Don't lose it. We only have the one candle.\"",
@@ -163,7 +167,8 @@
          "hint": "A fat purse. Your own side dead in the ditch. Treason has a long memory.",
          "result": "{foe} counts the coin into your palm without a flicker. \"I won't remember your face. Others will.\"",
          "next": "end:turncoat", "effects": [{"do": "purse", "by": 120}]}
-      ]
+      ],
+      "along": {"text": "March on their wall.", "note": "Two days to get there. Three to dig in. Their children come up on the wall to look at you, and wave."}
     },
     "lost": {
       "act": 2, "at": "bridge", "who": "recruit", "wait_days": 2,
@@ -190,7 +195,8 @@
       ],
       "clock": {"days": 4, "next": "siege",
                 "text": "{enemy}'s banners came up the road while you stood at the bridge. {home} is besieged.",
-                "effects": [{"do": "mood", "by": -4}, {"do": "price", "by": 600}]}
+                "effects": [{"do": "mood", "by": -4}, {"do": "price", "by": 600}]},
+      "along": {"text": "Run with the rest.", "note": "You run, then you walk, then you only go on. Nobody gives an order. The bridge is where everybody stops."}
     },
     "siege": {
       "act": 3, "at": "granary", "who": "sergeant", "wait_days": 1,
@@ -201,7 +207,7 @@
         {"id": "sally", "text": "Lead the night sally on their stores.",
          "hint": "Burn their bread and they must talk. Fail, and the gate is open behind you. Drill and friends help; full granaries help more.",
          "result": "Forty of you, soot on your faces, out through the gap in the hedge-wall.",
-         "check": {"base": 0.3, "vars": {"drilled": 0.15, "trusted": 0.15, "fed": 0.1}, "win": "command", "lose": "end:fallen"}},
+         "check": {"base": 0.3, "vars": {"drilled": 0.15, "trusted": 0.15, "fed": 0.1}, "win": "command", "lose": "end:fallen", "won": "Their stores go up like a second sunrise. You run home by the light of it and count heads at the hedge. Thirty-one. You count again. {captain} isn't there, either time.", "lost": "Somebody treads on a bucket."}},
         {"id": "talk", "text": "Go to the hall. Back the terms.",
          "hint": "Talking with the enemy at the door. Some will call it surrender, and they won't be quiet about it.",
          "result": "\"Talk, then,\" {sergeant} says. \"I'll keep counting.\"",
@@ -237,7 +243,8 @@
          "hint": "A hedge trick. {sergeant} will swear nobody crossed the bridge, and never sleep well after.",
          "result": "{sergeant} blinks at the river for a long time. When the sergeant turns back, the bridge is empty.",
          "next": "end:deserter", "hidden": true, "needs": {"var": {"past": "hedge_witch"}}}
-      ]
+      ],
+      "along": {"text": "Keep to the hedges.", "note": "You sleep in a ditch, and then in a better ditch. You eat somebody's turnips. Twice you hear a horse."}
     },
     "envoy": {
       "act": 3, "at": "hall", "who": "envoy", "wait_days": 2,
@@ -261,7 +268,8 @@
          "hint": "The war goes on. You might even be right. You won't live to find out either way.",
          "result": "{envoy} puts the pen down very gently, as if it might break. \"Then we're done here.\"",
          "next": "end:endless"}
-      ]
+      ],
+      "along": {"text": "See it through to the hall.", "note": "Two days, while they find the right words. You sleep on a bench with your boots in the way, and everybody who steps over you asks if it's peace yet."}
     },
     "ruler": {
       "act": 3, "at": "hall", "who": "ruler", "wait_days": 1,
@@ -272,7 +280,7 @@
         {"id": "truth", "text": "Tell {ruler} who is still alive because of it.",
          "hint": "A ruler's pride against a soldier's word. Friends in the ranks, mercy shown and an oath sworn all count. Fail, and the war goes on.",
          "result": "You name them. Every one you can remember, and a few you can't.",
-         "check": {"base": 0.35, "vars": {"trusted": 0.15, "merciful": 0.1, "sworn": 0.3, "public": 0.15}, "win": "end:peace_made", "lose": "end:endless"}},
+         "check": {"base": 0.35, "vars": {"trusted": 0.15, "merciful": 0.1, "sworn": 0.3, "public": 0.15}, "win": "end:peace_made", "lose": "end:endless", "won": "{ruler} says nothing for so long that somebody changes the candle. Then a hand goes out, not quite steady, for the wax.", "lost": "{ruler} hears every name. \"And the others?\" {ruler} says. \"The dead ones? You tell them it was for a piece of paper. I can't.\""}},
         {"id": "lean", "text": "Remind {ruler} who the army follows now.",
          "hint": "It works. No ruler forgets being threatened in their own hall.",
          "result": "{ruler} goes white, then signs. The pen tears the paper.",
