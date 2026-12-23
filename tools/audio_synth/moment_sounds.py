@@ -699,6 +699,132 @@ def floor_splits(n, rng):
     return x, 0.3
 
 
+# ------------------------------------------------------------------ puzzles worked by hand (puzzle_hands.json)
+
+def cut_to(x: np.ndarray, n: int) -> np.ndarray:
+    return x[:n] if x.size >= n else np.pad(x, (0, n - x.size))
+
+
+def hand_bell(n, rng):
+    """One bronze bell. The game pitches it from 0.6 to 1.7: its partials stand between 260 Hz and 4.3 kHz, so that neither
+    end leaves the ear, and it has died by itself before its end at any of them."""
+    return cut_to(ps.bell(520.0, 1.5, 0.12, rng), n), 0.35
+
+
+def hand_fire(n, rng):
+    x = breath(n, rng, 60, 420) * ramp(n, (0, 0), (0.12, 1.9), (0.3, 0.8), (1, 0.3)) + flame(n, rng, 1.0) * ramp(n, (0, 0), (0.15, 1), (1, 0.35))
+    return x, 0.3
+
+
+def hand_out(n, rng):
+    x = breath(n, rng, 1800, 9000) * ramp(n, (0, 0), (0.05, 1), (0.35, 0.35), (1, 0)) + 0.8 * breath(n, rng, 120, 700) * ramp(n, (0, 0), (0.04, 1), (0.2, 0.15), (1, 0))
+    for _ in range(7):                                                  # coals settle
+        put(x, stone(rng.uniform(0.02, 0.06), rng), rng.uniform(0.15, 0.7), rng.uniform(0.03, 0.10))
+    return x, 0.25
+
+
+def hand_grind(n, rng):
+    """One place further: it starts, runs, and falls into its notch."""
+    x = np.zeros(n)
+    m = int(0.52 * SR)
+    r = rng.uniform(48, 64)
+    gr = groan((m + 0.5) / SR, [(0, r * 0.5), (0.4, r), (1, r * 0.8)], [(150, 0.018, 1.0), (283, 0.013, 0.8), (520, 0.008, 0.6), (1010, 0.005, 0.35)], rng, 0.5)
+    put(x, (gr + 0.5 * grit(m, rng, 1200, 5500, 800)) * ramp(m, (0, 0), (0.15, 1), (0.85, 0.8), (1, 0.3)), 0.0, 0.8)
+    put(x, stone(rng.uniform(0.5, 0.7), rng, 0.25), 0.53, 0.9)
+    return x, 0.06
+
+
+def hand_metal(n, rng):
+    f = rng.uniform(410, 520)
+    ring = ps.modes(0.5, [f, f * 1.83, f * 2.9, f * 4.4, f * 6.1], [0.09, 0.06, 0.04, 0.022, 0.012], rng)
+    x = np.zeros(n)
+    put(x, ps.burst(0.03, 900, 7000, 0.004, rng) * 0.5, 0.0)
+    put(x, ring / np.max(np.abs(ring)), 0.07, 0.8)
+    put(x, ps.thud(150, 80, 0.12, rng, 1.3, 0.2), 0.07, 0.6)
+    return x, 0.1
+
+
+def hand_wood(n, rng):
+    x = np.zeros(n)
+    m = int(0.22 * SR)
+    put(x, groan((m + 0.5) / SR, [(0, 50), (1, 105)], BEAM, rng, 0.5) * ramp(m, (0, 0), (0.6, 1), (1, 0.3)), 0.0, 0.35)
+    put(x, cut_to(ps.struck("wood", "blunt", rng), int(0.45 * SR)), 0.2, 1.0)
+    return x, 0.1
+
+
+def hand_water(n, rng):
+    x = ps.lowpass(cut_to(ps.swell(1.5, 220, 4200, 0.35, rng, "pink"), n), 3800) * 0.8
+    return x + cut_to(ps.bubbles(1.5, 46, 190, 1000, rng), n) * ramp(n, (0, 0.2), (0.4, 1), (1, 0.25)), 0.3
+
+
+def hand_lift(n, rng):
+    """A small weight taken up or set down: cloth of a hand, then a touch of stone and iron."""
+    x = 0.12 * breath(n, rng, 500, 3500) / 0.2 * ramp(n, (0, 0), (0.25, 1), (0.6, 0.2), (1, 0))
+    put(x, stone(rng.uniform(0.10, 0.18), rng), 0.13, 0.9)
+    put(x, ps.modes(0.12, [rng.uniform(900, 1300), rng.uniform(2000, 2600)], [0.02, 0.012], rng), 0.135, 0.25)
+    return x, 0.06
+
+
+def hand_bones(n, rng):
+    x = np.zeros(n)
+    for j in range(13):
+        put(x, bone(rng, rng.uniform(0.1, 0.45)), 0.02 + 0.5 * (j / 13) ** 1.5 + rng.uniform(0, 0.025), (1 - 0.65 * j / 13) * rng.uniform(0.4, 1.0))
+    return x, 0.1
+
+
+def hand_plate(n, rng):
+    """It gives under the foot, scrapes down a finger's breadth and stands."""
+    x = np.zeros(n)
+    m = int(0.24 * SR)
+    put(x, 0.7 * grit(m, rng, 700, 4500, 900) * ramp(m, (0, 0.4), (0.4, 1), (1, 0.4)) / 0.4, 0.0, 0.5)
+    put(x, stone(rng.uniform(0.7, 0.9), rng, 0.35), 0.23, 1.0)
+    return x, 0.08
+
+
+def hand_darts(n, rng):
+    """Springs, then short sharp air, seven nearly at once; the last ones strike and drop."""
+    x = np.zeros(n)
+    for j in range(7):
+        at = 0.02 + 0.022 * j + rng.uniform(0, 0.012)
+        put(x, ps.modes(0.06, [rng.uniform(700, 950), rng.uniform(1700, 2300)], [0.012, 0.007], rng), at, 0.35)
+        m = int(rng.uniform(0.07, 0.1) * SR)
+        put(x, g.sos_filter(rng.standard_normal(m), 2200, 9000, order=2) * np.sin(np.linspace(0, math.pi, m)) ** 2, at + 0.012, rng.uniform(0.35, 0.6))
+        put(x, ice(rng.uniform(0.03, 0.06), rng), at + rng.uniform(0.13, 0.2), rng.uniform(0.15, 0.4))
+    return x, 0.08
+
+
+def hand_scrape(n, rng):
+    """A statue goes one pace: rollers under stone, and it rocks once when it stands."""
+    x = np.zeros(n)
+    m = int(1.0 * SR)
+    roller = groan((m + 0.5) / SR, [(0, 9), (0.3, 19), (0.8, 17), (1, 8)], [(92, 0.03, 1.0), (171, 0.022, 0.8), (330, 0.014, 0.5), (690, 0.007, 0.3)], rng, 0.35)
+    put(x, (roller + 0.35 * grit(m, rng, 600, 3800, 700)) * ramp(m, (0, 0), (0.12, 1), (0.85, 0.9), (1, 0.4)), 0.0, 0.8)
+    put(x, stone(1.1, rng, 0.35), 1.02, 0.9)
+    put(x, stone(0.8, rng, 0.25), 1.2, 0.3)
+    return x, 0.08
+
+
+def hand_solved(n, rng):
+    """Behind the wall: a bolt draws, a weight goes, and it settles. Dull, since stone is between."""
+    x = np.zeros(n)
+    put(x, hand_metal(int(0.7 * SR), rng)[0], 0.0, 0.7)
+    m = int(0.8 * SR)
+    put(x, groan((m + 0.5) / SR, [(0, 14), (0.6, 27), (1, 12)], BRASS, rng, 0.4) * ramp(m, (0, 0), (0.3, 1), (1, 0.3)), 0.3, 0.6)
+    put(x, stone(1.7, rng, 0.6), 1.12, 1.0)
+    put(x, stone(1.1, rng, 0.4), 1.38, 0.35)
+    return g.sos_filter(x, None, 1900, order=2), 0.2
+
+
+def hand_no(n, rng):
+    """Twice the same dull catch. Its weight stands at 200 to 700 Hz: a small loudspeaker must still say no."""
+    x = np.zeros(n)
+    for at, a in ((0.0, 1.0), (0.13, 0.5)):
+        put(x, stone(0.22, rng, 0.15), at, 0.8 * a)
+        put(x, cut_to(ps.struck("wood", "point", rng), int(0.12 * SR)), at, 0.5 * a)
+        put(x, ps.thud(170, 110, 0.1, rng, 1.2, 0.1), at, 0.25 * a)
+    return g.sos_filter(x, 120, 1800, order=2), 0.08
+
+
 LOOPS = {"orrery_turns", "wight_open", "queen_hum", "torch_burns", "torch_gutters"}
 
 CUES = {
@@ -740,6 +866,20 @@ CUES = {
     "ice_breaks": (ice_breaks, 2.4, -16.0, "A crack runs toward him, plates part, black water slaps"),
     "fall_surges": (fall_surges, 1.6, -20.0, "A fall of fire swells and spits"),
     "floor_splits": (floor_splits, 2.0, -16.0, "Rock splits with a dull tear, then a low roar of heat"),
+    "hand_bell": (hand_bell, 1.5, -18.0, "One bronze bell, made to be pitched from 0.6 to 1.7"),
+    "hand_fire": (hand_fire, 1.4, -21.0, "A brazier catches"),
+    "hand_out": (hand_out, 1.0, -25.0, "A brazier is smothered"),
+    **{f"hand_grind_{i}": (hand_grind, 0.8, -20.0, "A stone ring turns one place and falls into its notch") for i in (1, 2, 3)},
+    **{f"hand_metal_{i}": (hand_metal, 0.6, -21.0, "A lever is thrown, a key comes off its nail") for i in (1, 2)},
+    **{f"hand_wood_{i}": (hand_wood, 0.65, -20.0, "A beam settles with a knock") for i in (1, 2)},
+    "hand_water": (hand_water, 1.5, -23.0, "A basin fills and runs over"),
+    **{f"hand_lift_{i}": (hand_lift, 0.35, -26.0, "A small weight is taken up or set down") for i in (1, 2, 3)},
+    "hand_bones": (hand_bones, 0.75, -21.0, "A bundle of bones is laid down"),
+    **{f"hand_plate_{i}": (hand_plate, 0.6, -19.0, "A stone plate sinks under a foot") for i in (1, 2)},
+    "hand_darts": (hand_darts, 0.45, -17.0, "A volley of darts from the wall"),
+    **{f"hand_scrape_{i}": (hand_scrape, 1.5, -20.0, "A statue is moved one pace on rollers") for i in (1, 2, 3)},
+    "hand_solved": (hand_solved, 1.8, -17.0, "Something heavy unlatches behind the wall and settles"),
+    "hand_no": (hand_no, 0.3, -25.0, "A dull catch: it does not move"),
     "torch_dies": (torch_dies, 0.7, -29.0, "A torch goes out"),
 }
 
