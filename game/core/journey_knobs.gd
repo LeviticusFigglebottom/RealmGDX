@@ -79,6 +79,10 @@ const DIRECTOR_KEYS := {
 	"quests.complication_rate": "complication_rate",
 }
 
+## Rules whose reader starts from another value than the schema's default: a world that leaves them alone says them
+## outright. politics.plot_rate: the menu shows "high" (The Old Empire: will it hold?), NotablesV2Sim starts at medium.
+const SAID_OUTRIGHT: Array[String] = ["politics.plot_rate"]
+
 static var _schema_cache: Dictionary = {}
 static var _preset_cache: Dictionary = {}
 
@@ -135,6 +139,9 @@ static func preset_rules(preset: String) -> Dictionary:
 ## GameSession.config_overrides holds, so every live reader sees the world that was picked.
 static func world_rules(preset: String, own: Dictionary) -> Dictionary:
 	var out := preset_rules(preset)
+	for k: String in SAID_OUTRIGHT:
+		if not out.has(k) and (_knob_defs().get(k, {}) as Dictionary).has("default"):
+			out[k] = _knob_defs()[k]["default"]
 	for k: Variant in own:
 		out[k] = own[k]
 	return out
@@ -143,7 +150,7 @@ static func world_rules(preset: String, own: Dictionary) -> Dictionary:
 ## The rows of `ov` the player changed himself: a trip carries the whole rules (journey_state), and what the chosen world
 ## brings anyway is not kept as the player's own.
 static func own_rows(preset: String, ov: Dictionary) -> Dictionary:
-	var base := preset_rules(preset)
+	var base := world_rules(preset, {})
 	var out := {}
 	for k: Variant in ov:
 		if not (base.has(k) and RealmRng.canonical_json(base[k]) == RealmRng.canonical_json(ov[k])):
