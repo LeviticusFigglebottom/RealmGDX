@@ -116,7 +116,7 @@ SUMMARY: 8 passed, 0 failed
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_wide_bodies -- --seeds=2 --plant=deaf --only=barrow,beast_nest,catacomb,cave,crypt,cult_shrine | c9b28ceb | **FAIL** rc=1 | 688 | 2.3 | 0 |
-| test_wide_bodies -- --seeds=2 --plant=deaf --only=delve_hold,dragon_roost,fey_hollow,flooded_depth,haunted_manor,ice_cavern | c9b28ceb | **FAIL** rc=-9 | 185 | 2.2 | 0 |
+| test_wide_bodies -- --seeds=2 --plant=deaf --only=insect_hive,lair,lava_depth,mine,oubliette,ruin_hideout | c9b28ceb | **FAIL** rc=1 | 756 | 2.3 | 0 |
 
 **test_wide_bodies -- --seeds=2 --plant=deaf --only=barrow,beast_nest,catacomb,cave,crypt,cult_shrine** @ c9b28ceb (rc=1, 688 s)
 ```
@@ -137,21 +137,21 @@ test_wide_bodies -- --seeds=2 --plant=deaf --only=barrow,beast_nest,catacomb,cav
   [PASS] WB6 39 doors opened before 238 wide bodies, 0 told apart anew, 0 kept in by their width []
 ```
 
-**test_wide_bodies -- --seeds=2 --plant=deaf --only=delve_hold,dragon_roost,fey_hollow,flooded_depth,haunted_manor,ice_cavern** @ c9b28ceb (rc=-9, 185 s)
+**test_wide_bodies -- --seeds=2 --plant=deaf --only=insect_hive,lair,lava_depth,mine,oubliette,ruin_hideout** @ c9b28ceb (rc=1, 756 s)
 ```
-... last lines:
-Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
-
-  width 15 cells: ["bone_dragon", "canyon_wyvern"]
-  width 9 cells: ["chalk_giant", "crow_murder", "roc"]
-  width 6 cells: ["crystal_golem", "frost_giant", "green_man", "stone_giant"]
-  width 12 cells: ["kraken_spawn", "prism_drake", "river_drake", "salamander_drake"]
-  [PASS] WB1 103 figures in 5 widths, [] without a radius
-  [PASS] WB1 a boss of 1.13 m asks for 12 cells
+  [FAIL] WB5 277 bodies fielded, 0 wide ones, 0 stand too near a wall and are not named []
+  [FAIL] WB6 a door narrower than he is opens: he went as 12 cells, now as 12, and comes to 6.9 m of the way out
+SUMMARY: 6 passed, 2 failed
 ```
 
-test_wide_bodies -- --seeds=2 --plant=deaf --only=delve_hold,dragon_roost,fey_hollow,flooded_depth,haunted_manor,ice_cavern @ c9b28ceb, lines asked for:
+test_wide_bodies -- --seeds=2 --plant=deaf --only=insect_hive,lair,lava_depth,mine,oubliette,ruin_hideout @ c9b28ceb, lines asked for:
 ```
   [PASS] WB1 103 figures in 5 widths, [] without a radius
   [PASS] WB1 a boss of 1.13 m asks for 12 cells
+  [PASS] WB2 14 walks: 0 species shut in, 0 no more to the door
+  [PASS] WB3 112 pushes against the walls, 0 ended too near []
+  [PASS] WB4 100 put in tight places, 0 stayed there []
+  [FAIL] WB5 277 bodies fielded, 0 wide ones, 0 stand too near a wall and are not named []
+  [FAIL] WB6 a door narrower than he is opens: he went as 12 cells, now as 12, and comes to 6.9 m of the way out
+  [PASS] WB6 49 doors opened before 184 wide bodies, 0 told apart anew, 0 kept in by their width []
 ```
