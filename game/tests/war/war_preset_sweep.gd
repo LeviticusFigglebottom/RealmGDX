@@ -9,7 +9,7 @@ extends SceneTree
 ##   QUIET   the same crown left alone for two years: the wars brought to it, the calls to arms, whether the reign lasts
 ##   BELOW   one row a world and way to begin (sandbox, war): the town's realm at war on the first day and the share of days
 ##           over two years; the serjeant's banners with a war on the first evening, the days until there is one
-##   SUM     a line a preset
+##   SUM     every number of a preset; at the end three tables for docs/cloud/u/PRESETS.md
 ## Run:
 ##   godot --headless --path game --script res://tests/war/war_preset_sweep.gd
 ##   SWEEP_PRESETS=dark_age,free_cities SWEEP_SEEDS=1,2 SWEEP_PARTS=realms,war,quiet,below   (all by default)
@@ -23,6 +23,7 @@ const QUIET_DAYS := 720
 const WAR_CAP_DAYS := 90
 const D_WAR := 6                       # core_tokens.h DIR_DECLARE_WAR
 const D_LEAGUE := 14                   # DIR_CALL_LEAGUE
+const D_BREAK := 16                    # DIR_BREAK_PACT, where the Chronicle has it
 const TERMS_WON: Array[int] = [10, 8, 7]       # a town, a tribute, a plain peace: the best first
 const TERMS_LOST: Array[int] = [7, 9, 11]      # a plain peace, a tribute, a town: the cheapest first
 
@@ -44,6 +45,15 @@ var _menu: MainMenu = null
 var _host: StubHost = null
 var _service: ValleyService = null
 var _sum := {}
+var _tables: Array[String] = [
+	"| Realm | Realms | Crowns offered (great, middling, beset) | Median men | Wars a crown can declare | Bound to all / at war already | League where one is feared | Neighbours answer a great crown |",
+	"| --- | --- | --- | --- | --- | --- | --- | --- |"]
+var _tables2: Array[String] = [
+	"| Realm | First battle, median h (fought before 08:00) | First battle won: weakest foe / strongest foe | War over, median days | How it ends | Attacked in 2 years, a crown | Reigns that last |",
+	"| --- | --- | --- | --- | --- | --- | --- |"]
+var _tables3: Array[String] = [
+	"| Realm | Way | Town at war on day 0 | A company to march with on day 0 | Days of 2 years: town at war | with a company to march with |",
+	"| --- | --- | --- | --- | --- | --- |"]
 
 
 func _initialize() -> void:
@@ -82,6 +92,7 @@ func _run() -> void:
 			print("  (%s %d: %.1f s)" % [preset, int(sd), (Time.get_ticks_msec() - t0) / 1000.0])
 			await process_frame
 		_tell_sum(preset)
+	print("\n".join(_tables + [""] + _tables2 + [""] + _tables3))
 	_service.free()
 	quit(0)
 
@@ -101,7 +112,47 @@ func _tell_sum(preset: String) -> void:
 		for x: float in a:
 			tot += x
 		out.append("%s mean %.2f median %.1f min %.1f max %.1f n %d" % [k, tot / a.size(), a[a.size() / 2], a[0], a[-1], a.size()])
+	_table_rows(preset)
 	print("SUM | %s\n    %s" % [preset, "\n    ".join(out)])
+
+
+func _mean(k: String) -> float:
+	var tot := 0.0
+	for x: float in _sum.get(k, []):
+		tot += x
+	return tot / maxi(1, (_sum.get(k, []) as Array).size())
+
+
+func _median(k: String) -> float:
+	var a: Array = (_sum.get(k, []) as Array).duplicate()
+	a.sort()
+	return a[a.size() / 2] if not a.is_empty() else 0.0
+
+
+func _pc(k: String) -> String:
+	return "%d%%" % roundi(100.0 * _mean(k)) if _sum.has(k) else "-"
+
+
+func _table_rows(preset: String) -> void:
+	var worlds := (_sum.get("realms", []) as Array).size()
+	var count := func(k: String) -> int: return (_sum.get(k, []) as Array).size()
+	if worlds > 0:
+		var crowns := (count.call("great offered") as int) + (count.call("middling offered") as int) + (count.call("beset offered") as int)
+		_tables.append("| %s | %.1f | %d, %d, %d of %d | %d, %d, %d | %.1f, %.1f, %.1f | %s / %s of %d | %s | %s |" % [preset, _mean("realms"), count.call("great offered"), count.call("middling offered"), count.call("beset offered"), worlds,
+			_median("great men"), _median("middling men"), _median("beset men"), _mean("great can declare"), _mean("middling can declare"), _mean("beset can declare"), _pc("bound to all"), _pc("at war already"), crowns, _pc("league"), _pc("answered")])
+	if _sum.has("war battle"):
+		var wars: int = count.call("war battle")
+		var ends: Array[String] = []
+		for k: String in ["terms_take_town", "terms_take_tribute", "terms_white", "terms_pay_tribute", "terms_cede_town", "other"]:
+			if count.call("end " + k) > 0:
+				ends.append("%s %d%%" % [k.trim_prefix("terms_").replace("_", " "), roundi(100.0 * count.call("end " + k) / wars)])
+		var brought: Array = (_sum.get("quiet great brought", []) as Array) + (_sum.get("quiet middling brought", []) as Array) + (_sum.get("quiet beset brought", []) as Array)
+		var hit := brought.filter(func(x: float) -> bool: return x > 0.0).size()
+		_tables2.append("| %s | %d (%s) | %s / %s | %.1f | %s | %s of %d | %s |" % [preset, _median("war hours to battle"), _pc("battle before the morning"), _pc("war easy won"), _pc("war hard won"), _median("war days to its end"), ", ".join(ends),
+			"%d%%" % roundi(100.0 * hit / maxi(1, brought.size())), brought.size(), _pc("quiet reign lasts")])
+	for way: String in ["sandbox", "war"]:
+		if _sum.has("%s town at war on day 0" % way):
+			_tables3.append("| %s | %s | %s | %s | %s | %s |" % [preset, way, _pc("%s town at war on day 0" % way), _pc("%s banner to march with on day 0" % way), _pc("%s share of days town at war" % way), _pc("%s share of days with a banner to march with" % way)])
 
 
 ## New Journey's own world for this preset, way to begin and seed; the snapshot's path.
@@ -194,6 +245,8 @@ func _above(preset: String, sd: int, parts: Array) -> void:
 	_add("a ruler who lives away", (picked["rows"] as Array).filter(func(r: Dictionary) -> bool: return bool(r["away"])).size())
 	_add("crowns", (picked["rows"] as Array).size())
 	for r: Dictionary in picked["rows"]:
+		_add("%s offered" % r["id"], 1.0)
+		_add("%s men" % r["id"], int(r["men_full"]))
 		if parts.has("war"):
 			_crown_war(preset, sd, path, r, false)
 			_crown_war(preset, sd, path, r, true)
@@ -226,6 +279,20 @@ func _crown_war(preset: String, sd: int, path: String, crown: Dictionary, hard: 
 			targets.size(), open.size(), str(why) if not why.is_empty() else "", answered, feared, leagues, bound])
 		_add("%s borders" % crown["id"], targets.size())
 		_add("%s can declare" % crown["id"], open.size())
+		_add("bound to all", 1.0 if open.is_empty() and not why.has("at_war") and not why.has("cant_feed") else 0.0)
+		_add("at war already", 1.0 if why.has("at_war") else 0.0)
+		if feared > 0:
+			_add("league", 1.0 if leagues + bound > 0 else 0.0)
+		if crown["id"] == CrownPicker.GREAT and not open.is_empty():
+			_add("answered", 1.0 if answered > 0 else 0.0)
+	var oath := ""
+	if open.is_empty() and Array(ch.call(&"directive_kinds")).has("break_pact"):      # a Chronicle that lets a ruler break a pact (PRESETS.md)
+		for t: Dictionary in targets:
+			if String(t["reason"]) == "pacted" and _order(ch, pid, D_BREAK, int(t["settlement"])):
+				oath = "a pact broken, "
+				break
+		targets = DirectiveDesk.targets_of(ch, pid)
+		open = targets.filter(func(t: Dictionary) -> bool: return bool(t["ok"]))
 	if open.is_empty():
 		if not hard:
 			print("WAR | %s | %d | %s | none can be declared" % [preset, sd, crown["id"]])
@@ -283,11 +350,13 @@ func _crown_war(preset: String, sd: int, path: String, crown: Dictionary, hard: 
 	if ends == "":
 		ends = "STILL AT WAR after %d days" % WAR_CAP_DAYS
 	var days := (int(ch.call(&"get_tick")) - t0) / float(DAY)
-	print("WAR | %s | %d | %s %s | %d men, %s, on %d men and %d who answer | first battle %s | %s, day %.1f | treasury %d -> %d" % [preset, sd, crown["id"], "hard" if hard else "easy", int(t["own_men"]), league,
+	print("WAR | %s | %d | %s %s | %d men, %s, on %d men and %d who answer | first battle %s | %s, day %.1f | treasury %d -> %d" % [preset, sd, crown["id"], "hard" if hard else "easy", int(t["own_men"]), oath + league,
 		int(t["enemy_levy"]), _men(t["answer"]), "after %d h, %s" % [battle_h, first] if battle_h >= 0 else "NEVER", ends, days, coin0, int(_realm_of(ch, pid).get("treasury", 0))])
 	_add("war battle", 1.0 if battle_h >= 0 else 0.0)
+	_add("end " + ends.get_slice(" ", 0) if ends.begins_with("terms_") else "end other", 1.0)
 	if battle_h >= 0:
 		_add("war hours to battle", battle_h)
+		_add("battle before the morning", 1.0 if battle_h < 16 else 0.0)
 		_add("war %s won" % ("hard" if hard else "easy"), 1.0 if first == "won" else 0.0)
 	_add("war days to its end", days)
 
@@ -361,6 +430,9 @@ func _below(preset: String, sd: int, way: String) -> void:
 		if rows.any(_can_fight):
 			any_days += 1
 			until = d if until < 0 else until
+	for b: Dictionary in first:
+		print("BANNER | %s | %d | %s | %s | %s: %d men, %s, %.1f km, lines %s %.1f km" % [preset, sd, way, b["name"], ValleyService.calls_to(b), int(b["troops"]),
+			"%d of %s" % [int(b["enemy_troops"]), b["enemy_name"]] if int(b["enemy_army"]) != 0 else "no enemy host", float(b["km"]) if int(b["enemy_army"]) != 0 else 0.0, b["lines_name"], float(b["lines_km"])])
 	print("BELOW | %s | %d | %s | year %d | realms %d, at war %d | the town's realm: %s | banners on the first evening %d, with a host in the field %d | first such banner %s | 2 years: town's realm at war %d%%, a banner to march with %d%%, no banner at all %d%%" % [
 		preset, sd, way, year, realms.size(), warring, "NONE" if first.is_empty() else ("at war" if int(first[0]["enemy"]) != 0 else "at peace"), first.size(), first_war,
 		"never" if until < 0 else "day %d" % until, roundi(100.0 * home_days / QUIET_DAYS), roundi(100.0 * any_days / QUIET_DAYS), roundi(100.0 * none_days / QUIET_DAYS)])

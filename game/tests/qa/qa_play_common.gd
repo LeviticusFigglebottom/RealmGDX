@@ -117,6 +117,10 @@ func boot(experience_id: String, seed_val := 11, crown := "", preset := "") -> D
 	if eb != null:
 		eb.pressed.emit()
 	await frames(2)
+	if preset != "" and String(menu.schema_config.active_preset_id) != preset:      # "A Land at War" set its own realm: this one's card again
+		(menu._preset_cards_buttons.get(preset) as Button).pressed.emit()
+		await frames(3)
+	info["preset"] = String(menu.schema_config.active_preset_id)
 	var pitch := menu.find_child("ExperiencePitch", true, false) as Label
 	info["pitch"] = pitch.text if pitch != null else ""
 	info["experience_id"] = String(menu.get(&"experience_id"))

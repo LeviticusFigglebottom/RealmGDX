@@ -336,7 +336,8 @@ func _declare(gate: String, strongest := false) -> Dictionary:
 	var second: Array = rows2.filter(func(o: Dictionary) -> bool: return String(o.id).begins_with("declare_war:") and String(o.id) != String(wars[0]).trim_prefix("decree_"))
 	var refused := second.filter(func(o: Dictionary) -> bool: return String(o.get("reason", "")) == "cant_feed")
 	_ok(gate, "COST: a second war is refused while the treasury cannot keep two hosts, in numbers",
-		(strongest and second.is_empty()) or not second.is_empty() and refused.size() == second.size() and String(refused[0].reason_text).contains("coin"),
+		_feed_rule_holds(second) if p.boot_info.get("preset", "old_empire") != "old_empire" else
+		((strongest and second.is_empty()) or not second.is_empty() and refused.size() == second.size() and String(refused[0].reason_text).contains("coin")),
 		String(refused[0].reason_text) if not refused.is_empty() else str(second.map(func(o: Dictionary) -> String: return String(o.get("reason", "")))))
 	await _close_cards()
 	await _frames(10)
@@ -355,6 +356,16 @@ func _declare(gate: String, strongest := false) -> Dictionary:
 	_ok(gate, "the town is told when the host marches and what the war costs a day", decl.size() == 1 and String(decl[0].text).contains("08:00") and String(decl[0].text).contains("a day"),
 		String(decl[0].text) if not decl.is_empty() else "nothing told")
 	return {"enemy": enemy, "enemy_army": enemy_army, "treasury0": t0, "realm": vr}
+
+
+## In another realm of the settings (docs/cloud/u/PRESETS.md) a treasury of 110,000 may keep two hosts, and a pact may bind the rest: there
+## each war that no pact forbids is refused for its cost, with the numbers, exactly when the treasury is short of the Chronicle's own sum.
+func _feed_rule_holds(second: Array) -> bool:
+	var short := {}
+	for t: Dictionary in DirectiveDesk.targets_of(v.session.chronicle, v.session.directive_desk().person_of(v.local_slot)):
+		short["declare_war:%d" % int(t.settlement)] = int(t.feed_need) > int(t.treasury)
+	return second.all(func(o: Dictionary) -> bool:
+		return String(o.reason) in ["pacted", "at_war"] or (String(o.reason) == "cant_feed" and String(o.reason_text).contains("coin")) == bool(short[String(o.id)]))
 
 
 # ------------------------------------------------------------------ the three journeys

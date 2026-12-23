@@ -451,7 +451,14 @@ func _war_step(slot: int, w: Dictionary, war: Dictionary) -> void:
 	# 1. the declaration
 	if not _told(slot, "decl|" + key):
 		_mark(slot, "decl|" + key)
-		if bool((war.row as Dictionary).get("brought", false)):
+		if int(war.won) + int(war.lost) > 0 and _now() - int(war.since) > 1440:
+			# A war older than this life (a crown taken up in the middle of it, or a place come to): its battles are history,
+			# not news. Told once with its count; the terms the count gives are offered as after any battle.
+			_mark(slot, "battles|%s|%d|%d" % [key, int(war.won), int(war.lost)])
+			@warning_ignore("integer_division")
+			_tell(slot, "war_old", words("war_old") % [vars.realm, vars.enemy, (_now() - int(war.since)) / 1440, int(war.won), int(war.lost), vars.men, vars.their_men])
+			_offer_terms(slot, w, war, "old|" + key)
+		elif bool((war.row as Dictionary).get("brought", false)):
 			_tell(slot, "declared", words("brought") % [vars.enemy, vars.realm, vars.capital, vars.men, vars.their_men, vars.a_day])
 			_offer_brought(slot, w, war)
 		elif bool(war.decree):
