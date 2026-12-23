@@ -1227,7 +1227,8 @@ static func bond_mods(cp: CompanionParty, wb: ValleyWarBand, slot: int, mods: Di
 			out["backstab_mult"] = 1.0 + float(p["backstab_bonus"])
 		for k: String in ["block_stamina_mult", "stamina_regen_mult", "loot_coin_mult"]:
 			if p.has(k):                               # two who give the same: the better of them, never both
-				out[k] = (minf if k == "block_stamina_mult" else maxf).call(float(out.get(k, 1.0)), float(p[k]))
+				var was := float(out.get(k, 1.0))
+				out[k] = minf(was, float(p[k])) if k == "block_stamina_mult" else maxf(was, float(p[k]))
 	return out
 
 

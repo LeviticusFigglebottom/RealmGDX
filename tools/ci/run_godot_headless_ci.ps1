@@ -390,6 +390,11 @@ $godotSuites = @(
     @{ Name = "test_life_family_home"; Script = "res://tests/life/test_life_family_home.gd" },
     # Cloud X LIFE_GAPS plan 3: a loyal companion killed at the crag leaves you their house (will, tenth, bed, F5/F9, upkeep); at 25 it is sold; faults.
     @{ Name = "test_life_inheritance"; Script = "res://tests/life/test_life_inheritance.gd" },
+    # Cloud X friends (docs/cloud/x/companions.md): the rules in seconds; a neighbour asked along, wishes, the band crouching;
+    # a companion wronged too often, warned of twice, who goes to the watch or off with a share of the purse; planted faults.
+    @{ Name = "test_friends_rules"; Script = "res://tests/life/test_friends_rules.gd" },
+    @{ Name = "test_life_friends"; Script = "res://tests/life/test_life_friends.gd" },
+    @{ Name = "test_life_betrayal"; Script = "res://tests/life/test_life_betrayal.gd" },
     # Every fall of a day makes the next blade likelier to be the last; warned, on the card, mended by a night; planted fault.
     @{ Name = "test_life_companion_falls"; Script = "res://tests/life/test_life_companion_falls.gd" },
     @{ Name = "test_pack_swim_words"; Script = "res://tests/life/test_pack_swim_words.gd" },

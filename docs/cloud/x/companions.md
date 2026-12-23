@@ -167,3 +167,63 @@ Each fall since the morning (six o'clock) adds 15 to the overkill of the next bl
 clubs, fists and shoves still only knock down. At the second fall the player is told; the companion's card says how badly they are hurt; a
 night mends it. "Hold here" and "Fall back" keep them out of it. With `player.companion_death` off they are wounded, as before.
 Saved with the member (`falls`, `fall_day`, optional). Test: `test_life_companion_falls` (aimed light cuts), planted fault: no wear.
+
+# Friends, wishes and one who turns (ledger P17, P18, P19, A44; branch `claude/cloud-x-friends`)
+
+New: `game/scenes/valley/x/valley_friends.gd` (neighbours asked along), `valley_companion_heart.gd` (what companions ask, and what
+they hold against him), `data/progression/companion_friends.json` (every number and word). Both belong to `ValleyCompanionLife`.
+
+## What the player meets
+- **"Will you come along with me?"** stands in the talk of any grown resident of Belorgard who thinks well of him (opinion 15 of
+  100 or more), once a person and day. A yes comes with terms: for friendship (opinion 45, or 30 of the loyal), or a daily wage
+  by trade (guard 8, trader 9, carter or baker 6, more for the greedy; 4 to 14), the first day in hand; six days, nine of the
+  loyal; and who has the post meanwhile. A no is the first of these that is true of them: a post the town leans on (smith, innkeeper, factor, clerk,
+  priest, knight, captain, healer, stable: each in their own words), age, wed to him, a child in the house or on the
+  way, a burial, fear, a crime of his the honest know of, contentment, his party or band full, one of their own trade away already.
+- **They are themselves**: the same Person, name, face and traits. A guard fights as one, townsfolk with less; a carter carries his pack (stamina back a tenth
+  faster, from the first day); a guard's or trader's gift is felt at loyalty like the others'. Card: terms, days left, and on the last day "Ask them to stay on".
+- **Home again**: days up (told the day before), sent home, unpaid three days (they do not forget it), or wounded. The post is theirs the same day. One who dies on the
+  road is dead in the town: burial, stone and heir are `TownLives`'.
+- **One deed, two minds**: each judges by their traits, aloud; the card's "Last judged" line says which deed and by how much.
+- **They ask something**: some days apart one of them wants a thing that fits them (grain for the granary, one of the crag's men, a night by a fire,
+  something stolen, a lesson at the ring). Said aloud, in the journal, on the card with a yes and a no. Kept: +10. Promised and
+  forgotten in three days: -8, and it is a wrong done. No, or no answer: nothing.
+- **One who turns.** Each deed that costs 5 approval or more and each broken word is a wrong; a deed they like takes one away. At three, and approval -20 or less, one with the nature for it
+  shows it. *First sign*: their own words, a notice, a line on the card with two answers. *Second sign*, a day later: another companion names them (alone, they
+  give themselves away), the card says how. Until two in the morning at least eight hours on he can have it out (once in ten days; two more wrongs undo it), give 20 coppers, do what they like, or part ways.
+  Then: the **honest** (50) and not too loyal (60) who saw a crime nobody has put to his name go to the captain with it
+  (`ValleyLaw.inform`: the true deed, on the sheet, with them as eyewitness; it is fined, tried or answered like any other). The **greedy** (40) who owe him no
+  loyalty (20) go with a quarter of his purse, 60 at most. If the crime is answered first, there is nothing to tell and it is over. The loyal only ever leave.
+- **Met again** two days later in the old place (a neighbour: in talk): half of the coppers back, once; let it lie, and they may be asked again (from approval 0).
+- **He goes low, they go low** (within 7 m of him, told to follow, nobody to fight). One of his upright within 6 m undoes the crouch: `ValleyStealth.share`
+  is what every witness, the eye and the crag's men read, so they are judged by the same rule.
+
+## Bounds
+Party cap 4 and the band's cap as before. At most two of the town away, one of the watch, one stall-keeper, one pair of hands; the keepers never. A levy
+does not take whoever walks with him, nor do the town's own deaths. One wish at a time, four days between two. One grudge turns at a time and never without two signs on two days.
+A walk-out at approval -60 stays as it was. No random draw but which companion asks for which fitting thing (RealmRng by day).
+
+## Where it touches the rest
+- `CompanionParty`: residents are catalogue rows `res_<key>#<holder>` (saved like the notables'); `heart(slot)`, `note_member`, `move_approval`, `forgive`, `dismiss_companion(.., status)`.
+  `recruit_gate` refuses them by any other door.
+- `TownLives.plan`: `lives.away` {key: {slot, cid, since, minds}} is an empty bed, and `minds` stands at the stall (the stand-in of a new parent).
+- `WarBand`: a companion may carry `wage_cp`; the dawn settles it like a retainer's. Kits `town_blade`, `town_staff`.
+- The `_any` and trade voices share one memory by pool, so no two companions say one line in a day.
+
+## Saves
+`PROG` companion slot: optional `heart` {wish, wish_from, wish_last, wish_by, asked, saw, met}; member: optional `stay`, `grudge`. `CRIM` `PersonStore.lives`: optional `away`. Old saves load.
+
+## Orders (A44, QA PLAY_2: "no visible change logged")
+The orders were obeyed; the driver read no bodies. FA12 reads them: told to hold she stays where she stands while he walks off, told to follow she comes. Doors, ladders and loot sharing are not here.
+
+## Tests
+`test_friends_rules` (seconds), `test_life_friends` (FA0 to FA13), `test_life_betrayal` (BT0 to BT11), from New Journey by keys, F5/F9; what is staged is said at the head of each.
+
+## For the PC to look at
+1. Belorgard in the afternoon: talk to Harl Tenpenny once he likes you; the row, his answer and terms in the panel; then he walks behind you with a spear and his own face.
+2. Any follower's card with a wish open and with a first sign: how many rows it holds at 1080p and at the largest text.
+3. Crouch by the key with two companions behind you, on the green at dusk: their crouch, their pace, and standing up again.
+4. A trader away: the neighbour at the stall by day.
+
+## Not done
+Only Belorgard's people can be asked, not the other towns'. Companions do not marry. A thief companion's own theft is not a charge the player can bring.

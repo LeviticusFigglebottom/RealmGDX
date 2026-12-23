@@ -424,7 +424,10 @@ func catalog_row(lv: Node, npc: int, cid: String, f: Dictionary) -> Dictionary:
 	if a != null:
 		for k: String in ["person_seed", "lineage_seed", "role", "wealth", "sex", "age_band", "named", "culture"]:
 			var v: Variant = r._look_person(a).get(k, null)
-			look[k] = int(v) if v is int else String(v)
+			if v is int:
+				look[k] = v
+			else:
+				look[k] = String(v)
 	return {"companion_id": cid, "person_id": npc, "name": String(dl.store.display_name(npc)), "archetype": group, "weapon_family": String(who.get("weapon", "")),
 		"quirk": String(sec("quirks")[group]), "initial_approval": clampi(int(f["opinion"]) / 10, num("ask", "start_min"), num("ask", "start_max")), "traits": traits,
 		"loyalty_perk": perk, "barks": sec("barks").duplicate(true), "voice": "res_" + group, "look": look, "kit": "guard" if group == "guard" else "town"}
@@ -455,7 +458,12 @@ static func look_in(cp: CompanionParty, cid: String) -> Dictionary:
 	var out := {}
 	var lk: Dictionary = (cp.catalog.get(cid, {}) as Dictionary).get("look", {})
 	for k: String in lk:
-		out[k] = int(lk[k]) if k.ends_with("_seed") else (String(lk[k]) if k == "named" else StringName(String(lk[k])))
+		if k.ends_with("_seed"):
+			out[k] = int(lk[k])
+		elif k == "named":
+			out[k] = String(lk[k])
+		else:
+			out[k] = StringName(String(lk[k]))
 	return out
 
 

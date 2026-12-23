@@ -13,7 +13,6 @@ extends RefCounted
 ##     them, make it good, please them, or part ways. Then they go: to the captain of the watch with what they truly saw
 ##     (ValleyLaw.inform), or down the road with a share of his purse. They are in their old place again some days later.
 
-const Friends := preload("res://scenes/valley/x/valley_friends.gd")
 const E := preload("res://people/people_enums.gd")
 const TICK_S := 0.5
 
@@ -30,7 +29,7 @@ var events: Array = []
 
 
 static func _num(section: String, key: String) -> int:
-	return Friends.num(section, key)
+	return ValleyFriends.num(section, key)
 
 
 func _pick(lv: Node, slot: int, pool: String, lines: Array, cid: String, vars := {}) -> String:
@@ -39,7 +38,7 @@ func _pick(lv: Node, slot: int, pool: String, lines: Array, cid: String, vars :=
 
 ## A line from one of the wish or grudge pools, said aloud by `cid`.
 func _speak(lv: Node, slot: int, cid: String, nm: String, kind: String, section: String, key: String, vars := {}, sub := "") -> String:
-	var v: Variant = Friends.sec(section).get(key, [])
+	var v: Variant = ValleyFriends.sec(section).get(key, [])
 	var lines: Array = (v as Dictionary).get(sub, []) if v is Dictionary else v
 	var said := _pick(lv, slot, "%s.%s%s" % [section, key, "." + sub if sub != "" else ""], lines, cid, vars)
 	life._say(lv, slot, cid, nm, kind, life._line("reaction_toast", "%s: \"%s\"") % [nm, said], null, said)
@@ -70,7 +69,7 @@ static func pole(traits: Dictionary, name: String) -> int:
 # ------------------------------------------------------------------ a wish
 
 static func wish_row(id: String) -> Dictionary:
-	for w: Dictionary in Friends.doc().get("wishes", []):
+	for w: Dictionary in ValleyFriends.doc().get("wishes", []):
 		if String(w["id"]) == id:
 			return w
 	return {}
@@ -79,7 +78,7 @@ static func wish_row(id: String) -> Dictionary:
 ## The wishes that fit somebody of these traits: one of its poles as strong as it asks (none named: anybody's).
 static func fitting(traits: Dictionary) -> Array[String]:
 	var out: Array[String] = []
-	for w: Dictionary in Friends.doc().get("wishes", []):
+	for w: Dictionary in ValleyFriends.doc().get("wishes", []):
 		var poles: Dictionary = w["poles"]
 		var fits := poles.is_empty()
 		for p: String in poles:
@@ -144,8 +143,8 @@ func ask(lv: Node, cp: CompanionParty, slot: int, m: Dictionary, id: String, day
 	h["wish_last"] = id
 	h["wish_by"] = cid
 	life._say(lv, slot, cid, nm, "wish", life._line("reaction_toast", "%s: \"%s\"") % [nm, said], null, said)
-	_note(lv, slot, Friends.word("wish", "asked_toast", {"name": nm, "title": _title(row)}))
-	_journal(lv, slot, Friends.word("wish", "journal", {"name": nm, "title": _title(row)}), said)
+	_note(lv, slot, ValleyFriends.word("wish", "asked_toast", {"name": nm, "title": _title(row)}))
+	_journal(lv, slot, ValleyFriends.word("wish", "journal", {"name": nm, "title": _title(row)}), said)
 	events.append({"kind": "wish", "cid": cid, "id": id, "day": day})
 
 
@@ -164,9 +163,9 @@ func answer_wish(lv: Node, slot: int, cid: String, yes: bool) -> String:
 	var said := _speak(lv, slot, cid, String(m["name"]), "wish_answer", "wish", "said_yes" if yes else "said_no")
 	if yes:
 		w["yes"] = true
-		w["due"] = Friends._day(lv) + int(wish_row(String(w["id"])).get("days", 3))
+		w["due"] = ValleyFriends._day(lv) + int(wish_row(String(w["id"])).get("days", 3))
 	else:
-		_close_wish(cp, slot, Friends._day(lv))
+		_close_wish(cp, slot, ValleyFriends._day(lv))
 	events.append({"kind": "wish_yes" if yes else "wish_no", "cid": cid})
 	return said
 
@@ -196,7 +195,7 @@ func _mind_wish(lv: Node, cp: CompanionParty, slot: int, day: int) -> void:
 	if bool(w["yes"]):
 		cp.move_approval(slot, cid, _num("wish", "forgot"))
 		_speak(lv, slot, cid, nm, "wish_forgot", "wish", "said_forgot")
-		_note(lv, slot, Friends.word("wish", "forgot_toast", {"name": nm}))
+		_note(lv, slot, ValleyFriends.word("wish", "forgot_toast", {"name": nm}))
 		_wronged(cp, slot, cid)
 	else:
 		_speak(lv, slot, cid, nm, "wish_dropped", "wish", "said_dropped")
@@ -216,10 +215,10 @@ func done(lv: Node, slot: int, kind: String, sub: String) -> void:
 		return
 	cp.move_approval(slot, cid, _num("wish", "kept"))
 	_speak(lv, slot, cid, String(m["name"]), "wish_kept", "wish", "said_kept")
-	_note(lv, slot, Friends.word("wish", "kept_toast", {"name": String(m["name"])}))
+	_note(lv, slot, ValleyFriends.word("wish", "kept_toast", {"name": String(m["name"])}))
 	_eased(cp, slot, cid, 1)
 	events.append({"kind": "wish_kept", "cid": cid})
-	_close_wish(cp, slot, Friends._day(lv))
+	_close_wish(cp, slot, ValleyFriends._day(lv))
 
 
 # ------------------------------------------------------------------ a grudge
@@ -280,7 +279,7 @@ func saw(lv: Node, slot: int, rec: Dictionary) -> void:
 ## The gravest crime `cid` saw that nobody has yet put to his name, 0 for none.
 func unsaid(lv: Node, cp: CompanionParty, slot: int, cid: String) -> int:
 	var law := ValleyLaw.of(lv.get(&"session") as Object)
-	var st: Object = Friends._deeds(lv).store
+	var st: Object = ValleyFriends._deeds(lv).store
 	if law == null or st == null:
 		return 0
 	var open := law.open_charges(slot).map(func(c: Dictionary) -> int: return int(c["ev"]))
@@ -298,7 +297,7 @@ func unsaid(lv: Node, cp: CompanionParty, slot: int, cid: String) -> int:
 
 ## How somebody of this nature would turn: "watch", "purse", or "" (they only leave).
 static func way(traits: Dictionary, has_unsaid: bool) -> String:
-	var g := Friends.sec("grudge")
+	var g := ValleyFriends.sec("grudge")
 	if has_unsaid and int(traits.get("honest", 0)) >= int((g["watch"] as Dictionary)["honest"]) and int(traits.get("loyal", 0)) <= int((g["watch"] as Dictionary)["loyal"]):
 		return "watch"
 	if int(traits.get("greedy", 0)) >= int((g["purse"] as Dictionary)["greedy"]) and int(traits.get("loyal", 0)) <= int((g["purse"] as Dictionary)["loyal"]):
@@ -322,7 +321,7 @@ func _mind_grudges(lv: Node, cp: CompanionParty, slot: int, day: int, minute: in
 		if st > 0 and how == "":                 # what they knew is known and answered: nothing left to carry anywhere
 			g["stage"] = 0
 			cp.note_member(slot, cid, "grudge", g)
-			_note(lv, slot, Friends.word("grudge", "mended_toast", {"name": String(m["name"])}))
+			_note(lv, slot, ValleyFriends.word("grudge", "mended_toast", {"name": String(m["name"])}))
 			continue
 		if how == "" or int(g.get("n", 0)) < _num("grudge", "wrongs") and st == 0 or int(m["approval"]) > _num("grudge", "shows_at") and st == 0:
 			continue
@@ -336,7 +335,7 @@ func _mind_grudges(lv: Node, cp: CompanionParty, slot: int, day: int, minute: in
 			g["how"] = how
 			cp.note_member(slot, cid, "grudge", g)
 			_speak(lv, slot, cid, String(m["name"]), "sign", "grudge", "sign_1", {}, how)
-			_note(lv, slot, Friends.word("grudge", "sign_1_toast", {"name": String(m["name"])}))
+			_note(lv, slot, ValleyFriends.word("grudge", "sign_1_toast", {"name": String(m["name"])}))
 			events.append({"kind": "sign", "n": 1, "cid": cid, "day": day, "how": how})
 		elif st == 1 and awake and day > int(g["day"]):
 			g["stage"] = 2
@@ -361,17 +360,17 @@ func _second_sign(lv: Node, cp: CompanionParty, slot: int, m: Dictionary, how: S
 	for o: Dictionary in cp.get_party(slot):
 		if String(o["companion_id"]) != cid and ValleyCompanionLife.beside(ValleyWarBand.of(lv), slot, String(o["companion_id"]), 60.0):
 			_speak(lv, slot, String(o["companion_id"]), String(o["name"]), "hint", "grudge", "hint", {"other": _first(String(m["name"]))}, how)
-			_note(lv, slot, Friends.word("grudge", "sign_2_toast", {"name": String(m["name"])}))
+			_note(lv, slot, ValleyFriends.word("grudge", "sign_2_toast", {"name": String(m["name"])}))
 			return
 	_speak(lv, slot, cid, String(m["name"]), "hint", "grudge", "alone", {}, how)
-	_note(lv, slot, Friends.word("grudge", "sign_2_toast", {"name": String(m["name"])}))
+	_note(lv, slot, ValleyFriends.word("grudge", "sign_2_toast", {"name": String(m["name"])}))
 
 
 ## The night they do it.
 func _turn(lv: Node, cp: CompanionParty, slot: int, m: Dictionary, how: String) -> void:
 	var cid := String(m["companion_id"])
 	var nm := String(m["name"])
-	var dl := Friends._deeds(lv)
+	var dl := ValleyFriends._deeds(lv)
 	var pid := ValleyWarBand.of(lv).member_person(slot, ValleyWarBand.of(lv).band().member(slot, cid))
 	var coin := 0
 	var line := ""
@@ -382,21 +381,21 @@ func _turn(lv: Node, cp: CompanionParty, slot: int, m: Dictionary, how: String) 
 		var e: Dictionary = dl.store.event(ev)
 		what = ValleyLaw._crime_word(String(E.DEED_KINDS[int(e["deed_kind"])]), String(dl.store.token(int(e["subkind"]))) if int(e["subkind"]) != 0 else "")
 		law.inform(slot, ev, pid)
-		line = Friends.word("grudge", "watch_toast", {"name": nm, "what": what, "fine": VoiceWords.money(law.fine_due(slot))})
+		line = ValleyFriends.word("grudge", "watch_toast", {"name": nm, "what": what, "fine": VoiceWords.money(law.fine_due(slot))})
 	else:
 		coin = clampi(life._purse(lv, slot) / maxi(1, _num("grudge", "share")), 0, _num("grudge", "take_max"))
 		if coin > 0:
 			dl.reconcile_purse(slot)
 			PeopleSim._move_coin(dl.store, dl.join_slot(slot), pid, coin)       # out of the one purse, into theirs
 			dl.reconcile_purse(slot)
-		line = Friends.word("grudge", "purse_toast" if coin > 0 else "bare_toast", {"name": nm, "coin": VoiceWords.money(coin)})
+		line = ValleyFriends.word("grudge", "purse_toast" if coin > 0 else "bare_toast", {"name": nm, "coin": VoiceWords.money(coin)})
 	var h := cp.heart(slot, true)
 	var met_all: Dictionary = h.get("met", {})
-	met_all[cid] = {"how": how, "coin": coin, "day": Friends._day(lv), "name": nm, "told": false}
+	met_all[cid] = {"how": how, "coin": coin, "day": ValleyFriends._day(lv), "name": nm, "told": false}
 	h["met"] = met_all
 	(h.get("saw", {}) as Dictionary).erase(cid)
 	cp.dismiss_companion(slot, cid, "betrayed_" + how, "walked_out")
-	_journal(lv, slot, Friends.word("grudge", "journal", {"name": nm}), line)
+	_journal(lv, slot, ValleyFriends.word("grudge", "journal", {"name": nm}), line)
 	events.append({"kind": "turned", "cid": cid, "how": how, "coin": coin, "what": what})
 	_note(lv, slot, line)
 	life._reconcile_departures(lv, cp, slot)
@@ -408,11 +407,11 @@ func card_facts(m: Dictionary, wish_now: Dictionary, day: int) -> Array:
 	var out: Array = []
 	if String(wish_now.get("cid", "")) == String(m["companion_id"]):
 		var n := int(wish_now["due"]) - day
-		out.append({"k": Friends.word("wish", "fact"), "v": Friends.word("wish", "fact_yes" if bool(wish_now["yes"]) else "fact_open", {"title": String(wish_row(String(wish_now["id"]))["title"]),
-			"left": Friends.word("words", "left", {"days": VoiceWords.count(n, "day")}) if n > 0 else "the last day"})})
+		out.append({"k": ValleyFriends.word("wish", "fact"), "v": ValleyFriends.word("wish", "fact_yes" if bool(wish_now["yes"]) else "fact_open", {"title": String(wish_row(String(wish_now["id"]))["title"]),
+			"left": ValleyFriends.word("words", "left", {"days": VoiceWords.count(n, "day")}) if n > 0 else ValleyFriends.word("wish", "last_day")})})
 	var st := stage(m)
 	if st > 0:
-		out.append({"k": Friends.word("grudge", "fact"), "v": Friends.word("grudge", "fact_1" if st == 1 else "fact_2_" + String((m["grudge"] as Dictionary)["how"]))})
+		out.append({"k": ValleyFriends.word("grudge", "fact"), "v": ValleyFriends.word("grudge", "fact_1" if st == 1 else "fact_2_" + String((m["grudge"] as Dictionary)["how"]))})
 	return out
 
 
@@ -422,14 +421,14 @@ func card_choices(lv: Node, slot: int, m: Dictionary) -> Array:
 	var first := _first(String(m["name"]))
 	var w := wish(cp, slot)
 	if String(w.get("cid", "")) == String(m["companion_id"]) and not bool(w["yes"]):
-		out.append({"id": "wish_yes", "text": Friends.word("wish", "yes", {"first": first}), "hint": String(w.get("line", "")), "enabled": true})
-		out.append({"id": "wish_no", "text": Friends.word("wish", "no", {"first": first}), "hint": "", "enabled": true})
+		out.append({"id": "wish_yes", "text": ValleyFriends.word("wish", "yes", {"first": first}), "hint": String(w.get("line", "")), "enabled": true})
+		out.append({"id": "wish_no", "text": ValleyFriends.word("wish", "no", {"first": first}), "hint": "", "enabled": true})
 	if stage(m) > 0:
-		var fresh := Friends._day(lv) - int((m["grudge"] as Dictionary).get("talked", -9999)) >= _num("grudge", "talk_again_days")
+		var fresh := ValleyFriends._day(lv) - int((m["grudge"] as Dictionary).get("talked", -9999)) >= _num("grudge", "talk_again_days")
 		var cost := _num("grudge", "mend_cost")
 		var words := {"first": first, "cost": VoiceWords.money(cost)}
-		out.append({"id": "grudge_talk", "text": Friends.word("grudge", "row_talk", words), "hint": "" if fresh else Friends.word("grudge", "row_talk_shut"), "enabled": fresh})
-		out.append({"id": "grudge_gift", "text": Friends.word("grudge", "row_gift", words), "hint": "" if life._purse(lv, slot) >= cost else Friends.word("grudge", "row_gift_shut", words),
+		out.append({"id": "grudge_talk", "text": ValleyFriends.word("grudge", "row_talk", words), "hint": "" if fresh else ValleyFriends.word("grudge", "row_talk_shut"), "enabled": fresh})
+		out.append({"id": "grudge_gift", "text": ValleyFriends.word("grudge", "row_gift", words), "hint": "" if life._purse(lv, slot) >= cost else ValleyFriends.word("grudge", "row_gift_shut", words),
 			"enabled": life._purse(lv, slot) >= cost})
 	return out
 
@@ -447,9 +446,9 @@ func choose(lv: Node, slot: int, cid: String, id: String) -> String:
 			var g := _grudge(cp, slot, cid)
 			var by_word := id == "grudge_talk"
 			if by_word:
-				if Friends._day(lv) - int(g.get("talked", -9999)) < _num("grudge", "talk_again_days"):
+				if ValleyFriends._day(lv) - int(g.get("talked", -9999)) < _num("grudge", "talk_again_days"):
 					return ""
-				g["talked"] = Friends._day(lv)
+				g["talked"] = ValleyFriends._day(lv)
 			elif not life._debit(lv, slot, _num("grudge", "mend_cost")):
 				return ""
 			g["stage"] = 0
@@ -457,7 +456,7 @@ func choose(lv: Node, slot: int, cid: String, id: String) -> String:
 			cp.note_member(slot, cid, "grudge", g if g.has("talked") else {})
 			cp.move_approval(slot, cid, _num("grudge", "talk_approval" if by_word else "mend_approval"), 0)
 			var said := _speak(lv, slot, cid, String(m["name"]), "mended", "grudge", "said_talk" if by_word else "said_gift")
-			_note(lv, slot, Friends.word("grudge", "mended_toast", {"name": String(m["name"])}))
+			_note(lv, slot, ValleyFriends.word("grudge", "mended_toast", {"name": String(m["name"])}))
 			events.append({"kind": "mended", "cid": cid, "by": id})
 			return said
 	return ""
@@ -468,21 +467,21 @@ func choose(lv: Node, slot: int, cid: String, id: String) -> String:
 ## What stands open with one who turned on him and is about again; {} for nobody, or while they keep away.
 func met(cp: CompanionParty, slot: int, cid: String) -> Dictionary:
 	var r: Dictionary = (cp.heart(slot).get("met", {}) as Dictionary).get(cid, {})
-	return r if not r.is_empty() and Friends._day(life._lv) >= int(r["day"]) + _num("grudge", "meet_after_days") else {}
+	return r if not r.is_empty() and ValleyFriends._day(life._lv) >= int(r["day"]) + _num("grudge", "meet_after_days") else {}
 
 
 func met_rows(lv: Node, cid: String) -> Array:
 	var r := met(life.party(lv), life._slot(lv), cid)
 	var out: Array = []
 	if int(r.get("coin", 0)) / maxi(1, _num("grudge", "back_share")) > 0:
-		out.append({"id": "met_back", "text": Friends.word("grudge", "met_row_back"), "hint": "", "enabled": true})
-	out.append({"id": "met_forgive", "text": Friends.word("grudge", "met_row_forgive"), "hint": "", "enabled": true})
+		out.append({"id": "met_back", "text": ValleyFriends.word("grudge", "met_row_back"), "hint": "", "enabled": true})
+	out.append({"id": "met_forgive", "text": ValleyFriends.word("grudge", "met_row_forgive"), "hint": "", "enabled": true})
 	return out
 
 
 func met_greeting(lv: Node, cid: String) -> String:
 	var how := String(met(life.party(lv), life._slot(lv), cid).get("how", "purse"))
-	return _pick(lv, life._slot(lv), "met." + how, (Friends.sec("grudge")["met"] as Dictionary)[how], cid)
+	return _pick(lv, life._slot(lv), "met." + how, (ValleyFriends.sec("grudge")["met"] as Dictionary)[how], cid)
 
 
 ## Half of it back, once; or let it lie, and they may be asked again as before.
@@ -500,14 +499,14 @@ func met_choice(lv: Node, cid: String, id: String) -> String:
 			return ""
 		(cp.heart(slot)["met"][cid] as Dictionary)["coin"] = 0
 		law.pay(slot, back)
-		_note(lv, slot, Friends.word("grudge", "met_back_toast", {"name": nm, "coin": VoiceWords.money(back)}))
+		_note(lv, slot, ValleyFriends.word("grudge", "met_back_toast", {"name": nm, "coin": VoiceWords.money(back)}))
 		events.append({"kind": "met_back", "cid": cid, "coin": back})
-		return _pick(lv, slot, "met_back", Friends.sec("grudge")["met_back"], cid)
+		return _pick(lv, slot, "met_back", ValleyFriends.sec("grudge")["met_back"], cid)
 	cp.forgive(slot, cid, 0)
 	(cp.heart(slot)["met"] as Dictionary).erase(cid)
-	_note(lv, slot, Friends.word("grudge", "met_forgive_toast", {"name": nm}))
+	_note(lv, slot, ValleyFriends.word("grudge", "met_forgive_toast", {"name": nm}))
 	events.append({"kind": "met_forgive", "cid": cid})
-	return _pick(lv, slot, "met_forgive", Friends.sec("grudge")["met_forgive"], cid)
+	return _pick(lv, slot, "met_forgive", ValleyFriends.sec("grudge")["met_forgive"], cid)
 
 
 # ------------------------------------------------------------------ twice a second
@@ -518,13 +517,13 @@ func _quiet(lv: Node, slot: int) -> bool:
 
 
 func tick(lv: Node, cp: CompanionParty, slot: int) -> void:
-	var day := Friends._day(lv)
+	var day := ValleyFriends._day(lv)
 	var minute := FlagonDoor.valley_minute_of_day(lv)
 	for cid: String in cp.heart(slot).get("met", {}):
 		var r: Dictionary = cp.heart(slot)["met"][cid]
 		if not bool(r["told"]) and not met(cp, slot, cid).is_empty():
 			r["told"] = true
-			_note(lv, slot, Friends.word("grudge", "told_note", {"name": String(r["name"])}))
+			_note(lv, slot, ValleyFriends.word("grudge", "told_note", {"name": String(r["name"])}))
 	if cp.get_party(slot).is_empty():
 		return
 	_mind_wish(lv, cp, slot, day)

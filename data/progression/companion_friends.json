@@ -389,6 +389,7 @@
   "yes": "Tell {first} yes",
   "no": "Tell {first} no",
   "fact": "Asks of you",
+  "last_day": "today is the last day",
   "fact_open": "{title}: they wait for your answer",
   "fact_yes": "{title}: you gave your word, {left}",
   "asked_toast": "{name} asks something of you: {title}. Speak with them to answer.",
