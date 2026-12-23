@@ -11,6 +11,7 @@
     "politics.minor_realms": [0, 2],
     "politics.max_realm_share": 0.12,
     "politics.admin_capacity_mult": 1.0,
+    "politics.government_mix": {"monarchy": 0.85, "theocracy": 0.1, "chiefdom": 0.05},
     "politics.war_frequency": "high",
     "politics.war_curve": "flat",
     "monsters.pressure": "medium",
