@@ -232,3 +232,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 11:17 UTC: INBOX 11:17 read: 102741_motion and its core are dropped; of 111547_motion test_out_of_the_water and test_swim_pose go first.
 - 2026-12-23 11:19 UTC: GT3 takes 1223_111843_creatures (e7513099).
 - 2026-12-23 11:21 UTC: GT3 takes 1223_112103_worldgen (1d81c291).
+- 2026-12-23 11:23 UTC: GT3 takes 1223_112238_worldgen (a7d32472).
