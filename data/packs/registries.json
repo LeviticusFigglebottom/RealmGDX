@@ -3423,6 +3423,17 @@
    ]
   },
   {
+   "id": "surfacing.wild_evenings",
+   "match": "surfacing/wild_evenings.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
    "id": "surfacing.nature_acts",
    "match": "surfacing/nature_acts.json",
    "collections": []

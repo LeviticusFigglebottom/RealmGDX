@@ -447,6 +447,10 @@ $godotSuites = @(
     @{ Name = "test_wild_director"; Script = "res://tests/wild/test_wild_director.gd" },
     # Cloud Y part 1: an encounter on the road from New Journey by player commands (walk, prompt, card, trace, save).
     @{ Name = "test_wild_encounters_journey"; Script = "res://tests/wild/test_wild_encounters_journey.gd" },
+    # Cloud Y: one road meeting in each of the six worlds that only it has: rules, words, pacing, saves (under a minute).
+    @{ Name = "test_wild_evenings"; Script = "res://tests/wild/test_wild_evenings.gd" },
+    # Cloud Y: the first evening of each of the six worlds from New Journey, by keys and card buttons (about 5 min a world).
+    @{ Name = "test_wild_evenings_journey"; Script = "res://tests/wild/test_wild_evenings_journey.gd" },
     # Play review 22: ten seconds standing still beside two toll-takers met on the road costs health; measures the time to fall.
     @{ Name = "test_toll_takers_strike"; Script = "res://tests/wild/test_toll_takers_strike.gd" },
     # Cloud U part 1: road life, pure (the mean by class and hour, war, fair, night camps, rain, flight, caps; planted faults).

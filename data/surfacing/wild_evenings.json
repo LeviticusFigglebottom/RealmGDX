@@ -1,0 +1,616 @@
+{
+  "format": "realm-wild-evenings",
+  "schema_version": 1,
+  "doc": "The one road meeting that only this kind of world has (docs/cloud/y/EVENINGS.md). Read with wild_encounters.json, whose kinds and looks these join (WildEncounterDirector.doc); same fields and effects. They have no weight, so the ordinary draw, fast travel and older journeys never bring them: WildEvening puts the world's own in the place of the first ordinary meeting of a journey begun with New Journey. `world.when`: every term must hold in the journey's rules (data/config/schema.json keys; what a rule is left at counts as its default): [rule, at_least | at_most | is | has, value]; a range counts whole (at_least: its low end, at_most: its high end). A world of the player's own making gets the meeting whose terms it meets (one of them by its seed if several), or an ordinary first meeting if none. Two more effects: `echo` (what people met later on the road tell of it, once, in their {news}) and `place` (a rumour teller's kind: a real place near goes on his map, its line fills {place}).",
+  "pacing": {
+    "window_days": 3,
+    "window_doc": "The world's own meeting is kept for him this many game days after the journey begins, then no longer.",
+    "place_none": "It is a hill you have heard of already."
+  },
+  "kinds": {
+    "evening_milestone": {
+      "who": "road-wardens",
+      "world": {
+        "doc": "One realm may hold nearly everything (politics.max_realm_share 0.85) and there is but one: The Old Empire. Will it hold? The milestones have stopped believing it.",
+        "when": [["politics.realm_count", "at_least", 1], ["politics.realm_count", "at_most", 2], ["politics.max_realm_share", "at_least", 0.7]]
+      },
+      "weight": {"base": 0.0, "add": {}, "mult": {}, "need": [], "never": ["in_town"]},
+      "cast": {"role": "warden", "count": [3, 3]},
+      "amounts": {"wage": {"pct": 0.0, "min": 6, "max": 10}, "fee": {"pct": 0.08, "min": 9, "max": 24}, "spoils": {"pct": 0.0, "min": 9, "max": 18}},
+      "texts": {
+        "prompt": "[@interact] Speak with the road-wardens",
+        "title": "The third name on the stone",
+        "body": "On {road} a milestone lies on its side in a cradle of rope. Two wardens in the colours of {realm} wait while a mason knocks a dead ruler's name off it. {ruler} goes on in its place. This is the third name the stone has carried, says the mason, who has stopped cutting them deep.",
+        "travel": "Passed wardens cutting a new name on an old milestone.",
+        "rumour_seen": "There is a milestone lying on its side on {road}, with half a name on it."
+      },
+      "choices": [
+        {
+          "id": "help",
+          "label": "Hold the stone steady while they cut {ruler}'s name",
+          "hint": "Half an hour. The wardens pay for steady hands.",
+          "minutes": 30,
+          "money": "+wage",
+          "standing": "civic_service",
+          "standing_mag": 0.6,
+          "law": "Repair",
+          "law_report": "tessa_road",
+          "trace": "helped",
+          "outcome": "Tap, tap, tap. The dust gets into everything. The senior warden counts out {wage} {money}, steps back, and asks how you would have spelled it.",
+          "rumour": "The milestone on {road} has {ruler}'s name on it now. A stranger held it still for the mason.",
+          "echo": "The milestone behind them says {ruler}, cut so shallow that one of them had to read it with a thumbnail."
+        },
+        {
+          "id": "pay",
+          "label": "Pay the mason to cut {home} instead ({fee} {money})",
+          "hint": "A town outlasts a throne. The wardens would have to admire the view for a while.",
+          "needs": {"money": "fee"},
+          "money": "-fee",
+          "minutes": 20,
+          "standing": "bribe",
+          "law": "Bribe",
+          "law_report": "marta_quillfeather",
+          "trace": "bribed",
+          "outcome": "The wardens find a great deal to look at in the other direction. When they turn round, the stone says {home}, and has been cut deep.",
+          "rumour": "The milestone on {road} says {home} where a ruler's name should be. Whoever paid for that is drinking free, if they ever own up to it.",
+          "echo": "One of them wants to know if {home} has crowned itself. It says so on the milestone."
+        },
+        {
+          "id": "talk",
+          "label": "Ask them to leave the stone blank",
+          "hint": "It would be honest. It would not be loyal.",
+          "odds": {"base": 0.5, "fame": 0.003},
+          "win": {
+            "minutes": 10,
+            "standing": "betray_ally",
+            "standing_mag": 0.2,
+            "trace": "talked",
+            "outcome": "\"Blank,\" says the mason. \"That one I could cut all day.\" The wardens write in their book that the light failed.",
+            "rumour": "There is a milestone on {road} with no name on it at all. Some touch it for luck. Some cross over.",
+            "echo": "They all touched the blank stone as they passed it, and none of them would say what for."
+          },
+          "lose": {
+            "minutes": 15,
+            "standing": "betray_ally",
+            "standing_mag": 0.5,
+            "trace": "declined",
+            "outcome": "The senior warden asks for your name. Yours, unlike the other, is to be written down at once and in ink.",
+            "rumour": "Somebody on {road} spoke against {ruler} to a warden's face.",
+            "echo": "The wardens at the milestone are asking every traveller about a stranger with opinions."
+          }
+        },
+        {
+          "id": "rob",
+          "label": "Make off with the silver for the letters",
+          "hint": "There is leaf in the mason's box, and it belongs to {realm}.",
+          "money": "+spoils",
+          "standing": "steal",
+          "standing_mag": 1.4,
+          "law": "Theft",
+          "law_report": "torwald_reed",
+          "law_mag": 1.2,
+          "trace": "robbed",
+          "outcome": "You are over the ditch with the box before the wardens have their hands free of the rope. Behind you, something heavy comes down the wrong way up.",
+          "rumour": "The silver was stolen off {ruler}'s milestone on {road} before it was ever on it.",
+          "echo": "The milestone is standing on its head, they say, and nobody will own to having done it."
+        },
+        {
+          "id": "avoid",
+          "label": "Step over the rope and go on",
+          "hint": "Names come and go.",
+          "trace": "avoided",
+          "outcome": "Tap, tap, tap, behind you, for longer than so short a name should take."
+        }
+      ]
+    },
+    "evening_ember": {
+      "who": "ember-bearer",
+      "world": {
+        "doc": "Monsters at their worst and towns thin on the ground (monsters.pressure very_high, settlement.density 0.5): the Dark Age. A fire that goes out must be fetched from the next hearth, on foot, past what lives between.",
+        "when": [["monsters.pressure", "at_least", "very_high"], ["settlement.density", "at_most", 0.6]]
+      },
+      "weight": {"base": 0.0, "add": {}, "mult": {}, "need": [], "never": ["in_town"]},
+      "cast": {"role": "farmer", "count": [1, 1]},
+      "amounts": {"bed": {"pct": 0.05, "min": 8, "max": 16}, "pelt": {"pct": 0.0, "min": 10, "max": 18}},
+      "texts": {
+        "prompt": "[@interact] Speak with the woman carrying fire",
+        "title": "Fire, carried by hand",
+        "body": "A woman comes along {road} with both arms round an iron pot, walking as if a child slept in it. It holds one live coal from a hearth in {home}. Her own fire has been out for two nights, and there is not another to borrow from within a day's walk. Well behind her something stops each time she stops.",
+        "travel": "Passed a woman carrying a live coal in a pot.",
+        "rumour_seen": "A woman was out on {road} with a live coal in a pot, and something was keeping pace with her."
+      },
+      "choices": [
+        {
+          "id": "help",
+          "label": "Walk behind her to her door",
+          "hint": "Better than an hour, with your back to whatever it is.",
+          "minutes": 75,
+          "standing": "help_poor",
+          "standing_mag": 1.2,
+          "law": "Escort",
+          "law_report": "marta_quillfeather",
+          "odds": {"base": 0.6, "skill": 0.03},
+          "win": {
+            "trace": "helped",
+            "outcome": "Twice it comes near enough for you to hear it breathe, and twice it thinks better of you. Then there is a door, and a child with a fist full of straw, and smoke.",
+            "rumour": "There is smoke again from the farm beyond {road}. Somebody walked the coal there with her.",
+            "echo": "They steered by a lit window that had been dark all week, and one of them wept to see it."
+          },
+          "lose": {
+            "hp": -14,
+            "trace": "helped",
+            "outcome": "It comes in low, for the pot and not for her. You put your arm in the way. The coal is still red when you reach the door, and so is your sleeve.",
+            "rumour": "There is smoke again from the farm beyond {road}. Somebody bled for it on the way.",
+            "echo": "There is a lit window out there again, they say, and blood on the road all the way up to it."
+          }
+        },
+        {
+          "id": "pay",
+          "label": "Buy her a bed at the Flagon ({bed} {money})",
+          "hint": "She can try again by daylight. Her house stays dark until then.",
+          "needs": {"money": "bed"},
+          "money": "-bed",
+          "minutes": 10,
+          "standing": "help_poor",
+          "standing_mag": 0.5,
+          "law": "Gift",
+          "law_report": "marta_quillfeather",
+          "trace": "helped",
+          "outcome": "She looks at the coal for a long time before she turns round. \"They have blankets,\" she says, to the pot.",
+          "rumour": "The woman who came for fire slept at the Flagon, on a stranger's money. Her house went a third night without.",
+          "echo": "They came by a farm with no smoke. Somebody inside was singing, to keep the others awake."
+        },
+        {
+          "id": "fight",
+          "label": "Go back along {road} and meet what follows",
+          "hint": "She walks on. It has to choose.",
+          "minutes": 15,
+          "standing": "defend_town",
+          "standing_mag": 0.5,
+          "odds": {"base": 0.42, "skill": 0.05},
+          "win": {
+            "hp": -12,
+            "money": "+pelt",
+            "trace": "killed_beast",
+            "outcome": "It is thinner than it sounded, and it fights as things do that have nowhere warmer to be. The hide will bring {pelt} {money}.",
+            "rumour": "What was following folk on {road} is dead. It had been living on candle ends and boots.",
+            "echo": "They walked abreast the last mile, and talked out loud. It is weeks since anybody dared."
+          },
+          "lose": {
+            "hp": -26,
+            "trace": "mauled",
+            "outcome": "It chooses you, and is quick about it. When you can stand, the road is empty both ways and the pot lies on its side, the coal gone grey.",
+            "rumour": "A pot was found on {road} with a dead coal in it. Nobody has come for it.",
+            "echo": "They found an iron pot in the road and left it lying. One of them had seen it before, on a hob."
+          }
+        },
+        {
+          "id": "rob",
+          "label": "Take the pot from her",
+          "hint": "Iron is dear, and she cannot fight you without letting go.",
+          "goods": {"iron": 1},
+          "standing": "steal",
+          "standing_mag": 2.0,
+          "law": "Theft",
+          "law_report": "torwald_reed",
+          "law_mag": 1.4,
+          "trace": "robbed",
+          "outcome": "She does not scream. She looks at the pot, and then past you at the dip in the road, and starts to run.",
+          "rumour": "Somebody took the fire from a woman on {road}. Her purse they left. The fire.",
+          "echo": "There is a house out there with the door standing open and rain on the hearth. They did not go in."
+        },
+        {
+          "id": "avoid",
+          "label": "Wish her a short road",
+          "hint": "It is not following you.",
+          "trace": "avoided",
+          "outcome": "She nods without lifting her eyes from the coal. A little later the steps behind her go by you as well."
+        }
+      ]
+    },
+    "evening_bill": {
+      "who": "factors",
+      "world": {
+        "doc": "City-states stand on their own and the guilds are many (politics.independents city_states, factions.guilds many): Free Cities. Business is done outside the gate, where no clerk takes his share.",
+        "when": [["politics.independents", "has", "city_states"], ["factions.guilds", "at_least", "many"]]
+      },
+      "weight": {"base": 0.0, "add": {}, "mult": {}, "need": [], "never": ["in_town"]},
+      "cast": {"role": "merchant", "count": [2, 2]},
+      "amounts": {
+        "fee": {"pct": 0.0, "min": 8, "max": 14},
+        "bribe": {"pct": 0.0, "min": 22, "max": 36},
+        "finder": {"pct": 0.0, "min": 16, "max": 26},
+        "spoils": {"pct": 0.0, "min": 14, "max": 28}
+      },
+      "texts": {
+        "prompt": "[@interact] Step up to the folding table",
+        "title": "A table in the road",
+        "body": "Two factors have unfolded a table in the middle of {road}, a comfortable distance from any clerk who might want his share. One deals in dyed cloth, the other in the hulls that carry it. The bill wants a third name. While the dyer warms the wax, the shipper leans across and tells you, very kindly, what a small mistake of yours would be worth.",
+        "travel": "Passed two factors doing business at a table in the road.",
+        "rumour_seen": "Two guild factors were seen at a table in the middle of {road}, waiting for somebody honest."
+      },
+      "choices": [
+        {
+          "id": "help",
+          "label": "Witness the bill as it stands",
+          "hint": "A witness is owed {fee} {money}. Your name goes into a guild's chest.",
+          "minutes": 15,
+          "money": "+fee",
+          "standing": "civic_service",
+          "standing_mag": 0.6,
+          "law": "Mediate",
+          "law_report": "tessa_road",
+          "trace": "helped",
+          "outcome": "You sign where the finger points. Sand, wax, two seals. They fold up the table and leave by different roads, each quite sure of having robbed the other.",
+          "rumour": "A cloth bargain was sealed on {road} with a stranger's name under it, and both guilds are being polite about it.",
+          "echo": "Blue cloth is coming in at half what it was. Two guilds shook hands on it out here, over a borrowed name."
+        },
+        {
+          "id": "bribe",
+          "label": "Witness it, and misread the measure",
+          "hint": "Worth {bribe} {money}. The dyer finds out at the first weighing.",
+          "minutes": 15,
+          "money": "+bribe",
+          "standing": "bribe",
+          "standing_mag": 1.2,
+          "law": "Bribe",
+          "law_report": "torwald_reed",
+          "trace": "bribed",
+          "outcome": "\"Forty bales,\" you read, in a clear voice, off a page that says sixty. The shipper's hand, when it shakes yours, leaves {bribe} {money} behind in it.",
+          "rumour": "A dyer is twenty bales short over a bill signed on {road}. He has the witness's name. He is asking which face goes with it.",
+          "echo": "A dyer stopped them to look at their hands. He is after a witness with ink on the thumb."
+        },
+        {
+          "id": "talk",
+          "label": "Read it aloud first, all of it",
+          "hint": "If there is a trick in it, somebody will pay to have it out.",
+          "odds": {"base": 0.5, "fame": 0.003},
+          "win": {
+            "minutes": 25,
+            "money": "+finder",
+            "standing": "mediate_feud",
+            "standing_mag": 0.8,
+            "law": "Mediate",
+            "law_report": "tessa_road",
+            "trace": "talked",
+            "outcome": "\"Or such measure as the carrier thinks fit,\" you read. The shipper stops smiling. The dyer strikes out nine words and pays you for each.",
+            "rumour": "Somebody on {road} read a guild bill to the end before signing it. The guilds are looking into how that was allowed.",
+            "echo": "The factors all carry shorter bills this week. Somebody has begun reading them."
+          },
+          "lose": {
+            "minutes": 40,
+            "trace": "declined",
+            "outcome": "It runs to eleven pages. By the fifth the two of them have agreed, for the first time, on something: you. They wave down a carter who cannot read.",
+            "rumour": "Two guild factors on {road} have sworn never again to ask a stranger who knows their letters.",
+            "echo": "A carter was showing off a coin he had for writing his name. It was not much like a name."
+          }
+        },
+        {
+          "id": "rob",
+          "label": "Lift the earnest money while the wax is hot",
+          "hint": "Two purses on the table, four hands busy.",
+          "money": "+spoils",
+          "standing": "steal",
+          "standing_mag": 1.5,
+          "law": "Theft",
+          "law_report": "torwald_reed",
+          "law_mag": 1.2,
+          "trace": "robbed",
+          "outcome": "The candle goes one way, the table the other, and you the third. Each of them is already accusing the other.",
+          "rumour": "Two guilds are at law over a purse that walked off a table on {road}. Neither will hear that it was somebody else.",
+          "echo": "The dyers and the shippers are not speaking. It was a purse on a table, and each says the other's sleeve had it."
+        },
+        {
+          "id": "avoid",
+          "label": "Say you cannot write",
+          "hint": "The oldest way out of a contract.",
+          "trace": "avoided",
+          "outcome": "\"Lucky,\" says the dyer, and seems to mean it."
+        }
+      ]
+    },
+    "evening_drums": {
+      "who": "recruiters",
+      "world": {
+        "doc": "Many lords and war as a habit (politics.realm_count 10 or more, politics.war_frequency high): Shattered Provinces. Work for any sword, and for some who have none.",
+        "when": [["politics.realm_count", "at_least", 6], ["politics.war_frequency", "at_least", "high"]]
+      },
+      "weight": {"base": 0.0, "add": {}, "mult": {}, "need": [], "never": ["in_town"]},
+      "cast": {"role": "soldier", "count": [3, 3]},
+      "amounts": {"bounty": {"pct": 0.1, "min": 12, "max": 30}, "wage": {"pct": 0.0, "min": 10, "max": 16}, "both": {"pct": 0.0, "min": 20, "max": 32}},
+      "fighters": {"brains": ["bandit_cleaver", "bandit_skirmisher"], "kit": "sergeant", "hostile": true, "names": ["Recruiting sergeant", "Rival sergeant"]},
+      "texts": {
+        "prompt": "[@interact] Step between the drums",
+        "title": "Two drums, two tunes",
+        "body": "A drum is beating on either side of {road}, and not the same march. The colours over one are those of {realm}, over the other those of {rival}. Between them stands a farm lad with a coin in each fist, who has sworn himself to both and only now thought it through. The two sergeants see you, and see a way to settle it.",
+        "travel": "Passed two recruiting drums shouting each other down.",
+        "rumour_seen": "There is a drum for {realm} and a drum for {rival} on {road}, and one poor lad between them."
+      },
+      "choices": [
+        {
+          "id": "help",
+          "label": "Buy the lad back from both ({bounty} {money})",
+          "hint": "Two coins, two sergeants, and something over for their pride.",
+          "needs": {"money": "bounty"},
+          "money": "-bounty",
+          "minutes": 10,
+          "standing": "help_poor",
+          "law": "Gift",
+          "law_report": "marta_quillfeather",
+          "trace": "helped",
+          "outcome": "You pay the one what he gave, and the other what he says he gave. The lad goes home over the fields at a dead run with nothing in his hands at all.",
+          "rumour": "Someone bought a farm lad back from two armies on {road}. His mother sets a loaf on the sill each night, for whoever it was.",
+          "echo": "They were given bread at a farm, and asked if any of them was the one. None of them was. They ate it all the same."
+        },
+        {
+          "id": "serve",
+          "label": "Stand a watch for {realm} in his place",
+          "hint": "Two hours at a picket for {wage} {money}. {rival} will have seen your face.",
+          "minutes": 120,
+          "money": "+wage",
+          "standing": "civic_service",
+          "law": "Escort",
+          "law_report": "torwald_reed",
+          "trace": "helped",
+          "outcome": "You hold a spear beside a ditch that both sides claim, until somebody comes to hold it after you. The lad has carried your water, and been told to go home.",
+          "rumour": "A stranger stood a watch for {realm} by {road}, so a farm lad need not. {rival} took it down in a book.",
+          "echo": "They passed the ditch by {road}. Both lords say it is theirs. It has a frog in it."
+        },
+        {
+          "id": "both",
+          "label": "Take a coin from each, as he did",
+          "hint": "It pays {both} {money}, if they are as slow as they look.",
+          "odds": {"base": 0.45, "infamy": 0.003},
+          "win": {
+            "minutes": 15,
+            "money": "+both",
+            "standing": "betray_ally",
+            "standing_mag": 0.7,
+            "trace": "bribed",
+            "outcome": "One sergeant has your right hand and the other your left, and each marches off to fetch a pen. The lad is over the hedge. A moment later so are you.",
+            "rumour": "{realm} and {rival} each have a new recruit from {road}. It is the same recruit, and nobody can find them.",
+            "echo": "Two sergeants went through their packs, one after the other, hunting for the same deserter."
+          },
+          "lose": {
+            "hp": -12,
+            "minutes": 15,
+            "trace": "beaten",
+            "outcome": "It turns out they can keep step after all, as far as you and back. The lad has the sense to be gone by then.",
+            "rumour": "For as long as it took to thrash one traveller, {realm} and {rival} were at peace on {road}.",
+            "echo": "The two drums on {road} have learned the same tune. Somebody taught them it, they say, by accident."
+          }
+        },
+        {
+          "id": "fight",
+          "label": "Put a boot through both drums",
+          "hint": "Two sergeants, armed and suddenly allies.",
+          "fight": true,
+          "trace": "fought",
+          "outcome": "The nearer drum goes in with a sound like a door. The lad is already running.",
+          "won": {
+            "standing": "deed.Defeat",
+            "trace": "fought",
+            "law_report": "marta_quillfeather",
+            "rumour": "There is no drumming on {road} any more. {realm} blames {rival}, and {rival} blames {realm}.",
+            "echo": "It is quiet on {road}. They had not known how loud it was."
+          }
+        },
+        {
+          "id": "avoid",
+          "label": "Walk straight on between them",
+          "hint": "In step with neither.",
+          "trace": "avoided",
+          "outcome": "For a dozen paces both drums keep time with your feet, hoping."
+        }
+      ]
+    },
+    "evening_frame": {
+      "who": "settlers",
+      "world": {
+        "doc": "No realm at all, only young colonies (politics.realm_count none): Frontier Colonies. No lord to send carpenters, so whoever comes by is one.",
+        "when": [["politics.realm_count", "at_most", 0]]
+      },
+      "weight": {"base": 0.0, "add": {}, "mult": {}, "need": [], "never": ["in_town"]},
+      "cast": {"role": "family", "count": [6, 6]},
+      "amounts": {"find": {"pct": 0.0, "min": 12, "max": 24}, "price": {"pct": 0.0, "min": 9, "max": 15}, "spoils": {"pct": 0.0, "min": 3, "max": 8}},
+      "texts": {
+        "prompt": "[@interact] Get to the people under the wall",
+        "title": "Six pairs of hands",
+        "body": "Here by {road} six people are holding up a house. It is one wall of it, green oak, two thirds of the way to upright, and there it has stuck. The seventh had the prop, and has gone down the post hole, prop and all, with a yell. No lord sends carpenters out this far. None of the six can let go to see what she fell on.",
+        "travel": "Passed six settlers under a wall, and gave it a shove.",
+        "rumour_seen": "Folk were holding up a wall by {road} with nobody free to prop it."
+      },
+      "choices": [
+        {
+          "id": "help",
+          "label": "Get your shoulder under the oak",
+          "hint": "Heavy, and an hour of it. They pay in meal.",
+          "minutes": 50,
+          "hp": -4,
+          "goods": {"grain": 1},
+          "standing": "civic_service",
+          "standing_mag": 1.2,
+          "law": "Build",
+          "law_report": "tessa_road",
+          "trace": "helped",
+          "outcome": "It goes up all at once, as things do that were only just too heavy. They haul up the seventh, cursing and whole, give you a sack of meal, and hand you the first nail to drive.",
+          "rumour": "A new house stands by {road}. The first nail in it is a stranger's, so the stranger may sleep there. That is the rule.",
+          "echo": "They slept dry in a house with no door. One nail had nothing hung on it, and they were told whose it was."
+        },
+        {
+          "id": "talk",
+          "label": "Go down the hole after her",
+          "hint": "Something is hollow down there. The wall will have to wait.",
+          "minutes": 30,
+          "standing": "help_poor",
+          "standing_mag": 0.8,
+          "odds": {"base": 0.55, "skill": 0.02},
+          "win": {
+            "money": "+find",
+            "trace": "helped",
+            "outcome": "She is sitting in a dead stranger's cellar with a lap full of old silver, asking if anyone has a light. They share it out in seven. Then they look at you, and share it out again.",
+            "rumour": "The new folk by {road} have a cellar older than any town here, and paid a passer-by a share of what was in it.",
+            "echo": "They were shown a cellar out there with a face carved over the door. The settlers keep turnips in it."
+          },
+          "lose": {
+            "hp": -16,
+            "trace": "helped",
+            "outcome": "Her ankle is broken, and the old stair has not finished falling. You come up with her under one arm and a good deal of the stair on your back.",
+            "rumour": "Somebody went down a hole by {road} after a woman they had never met, and brought her up out of it.",
+            "echo": "A woman with a splinted leg was sawing planks, sitting down, and would not hear of stopping."
+          }
+        },
+        {
+          "id": "sell",
+          "label": "Name your price first ({price} {money})",
+          "hint": "They cannot very well walk away.",
+          "minutes": 50,
+          "money": "+price",
+          "standing": "steal",
+          "standing_mag": 0.4,
+          "trace": "sold",
+          "outcome": "They agree to it through their teeth, all six. The wall goes up. The first nail lies on the sill, and nobody hands it to you.",
+          "rumour": "Someone took {price} {money} to help hold up a wall by {road}. Out here that is remembered longer than a theft.",
+          "echo": "There is a price scratched into a doorpost out there, and nothing to say what it was for. They were told not to ask."
+        },
+        {
+          "id": "rob",
+          "label": "Go through their wagon",
+          "hint": "Twelve hands, and every one of them busy.",
+          "money": "+spoils",
+          "goods": {"timber": 1},
+          "standing": "steal",
+          "standing_mag": 1.8,
+          "law": "Theft",
+          "law_report": "torwald_reed",
+          "law_mag": 1.4,
+          "trace": "robbed",
+          "outcome": "They watch you do it. One of the children, very quietly, describes you to the others, so that they will all have it right.",
+          "rumour": "Settlers were robbed by {road} with a wall in their hands. They have got the thief's face by heart, down to the smallest of them.",
+          "echo": "A child stopped them and looked up at each in turn, and then said, no, none of these."
+        },
+        {
+          "id": "avoid",
+          "label": "Tell them it is nearly there, and go on",
+          "hint": "Somebody else will be along.",
+          "trace": "avoided",
+          "outcome": "\"Nearly,\" says someone from under the oak. It does not sound like thanks."
+        }
+      ]
+    },
+    "evening_map": {
+      "who": "delver",
+      "world": {
+        "doc": "Twice the dungeons and half as much work again as elsewhere (world.dungeon_density 2.0, quests.density 1.5): The Wide Country. Every hill has a door in it, and somebody has been through.",
+        "when": [["world.dungeon_density", "at_least", 1.8], ["quests.density", "at_least", 1.4]]
+      },
+      "weight": {"base": 0.0, "add": {}, "mult": {}, "need": [], "never": ["in_town"]},
+      "cast": {"role": "delver", "count": [1, 1]},
+      "amounts": {"map": {"pct": 0.05, "min": 9, "max": 18}, "spoils": {"pct": 0.0, "min": 8, "max": 16}},
+      "texts": {
+        "prompt": "[@interact] Speak with the delver",
+        "title": "Nine doors out of ten",
+        "body": "A delver is sitting on somebody's shield on {road}, eating an onion like an apple. Every hill in this country has a door in it, says the delver, and the two of them had been through nine. The partner went first through the tenth. So here is a map going cheap, and here is a ring that ought to go home to {home}, and there is the hill. Nobody present is going back into it.",
+        "travel": "Shared an onion with a delver who had given it up.",
+        "rumour_seen": "There is a delver on {road} selling a map, and not going back for a better price."
+      },
+      "choices": [
+        {
+          "id": "buy",
+          "label": "Buy the map ({map} {money})",
+          "hint": "One place on it is ringed twice.",
+          "needs": {"money": "map"},
+          "money": "-map",
+          "minutes": 5,
+          "place": "traveller",
+          "trace": "traded",
+          "outcome": "It is drawn on the back of a funeral sermon. \"That one,\" says the delver, and puts an oniony thumb on it. {place}",
+          "rumour": "A delver on {road} sold a map to somebody who had not asked why it was cheap.",
+          "echo": "They met a delver with no map, walking away from the hills and whistling."
+        },
+        {
+          "id": "help",
+          "label": "Take the ring home to {home}",
+          "hint": "It pays nothing. Someone there is still setting two places.",
+          "minutes": 5,
+          "standing": "help_poor",
+          "law": "Gift",
+          "law_report": "odile_vane",
+          "trace": "helped",
+          "outcome": "It is a plain thing, and warm from the delver's glove. You are given a name to go with it, and made to say it back, twice, until you have it right.",
+          "rumour": "A ring came home to {home} out of the tenth door. Sister Odile read the name out, and one place at a table was cleared away.",
+          "echo": "The bell in {home} rang for someone with no grave. A ring had come instead, they heard, by a stranger's hand."
+        },
+        {
+          "id": "talk",
+          "label": "Ask what was behind the tenth door",
+          "hint": "Free, and you will have to live with it.",
+          "minutes": 15,
+          "trace": "talked",
+          "outcome": "\"Stairs,\" says the delver, and eats for a while. \"Then stairs. Then somebody at the bottom, counting them.\"",
+          "rumour": "There is a door in a hill off {road}, and something behind it that counts.",
+          "echo": "One of them was counting under his breath the whole way, and could not say when he had begun."
+        },
+        {
+          "id": "rob",
+          "label": "Take the map, the ring and the shield",
+          "hint": "One tired delver, who has already lost today.",
+          "money": "+spoils",
+          "standing": "steal",
+          "standing_mag": 1.6,
+          "law": "Theft",
+          "law_report": "torwald_reed",
+          "law_mag": 1.3,
+          "trace": "robbed",
+          "outcome": "The delver lets you have it all, and keeps the onion. \"You will want the shield,\" you are told. \"She did.\"",
+          "rumour": "A delver was robbed on {road} of a dead friend's ring. It has not been offered for sale. Folk are watching for it.",
+          "echo": "They were each asked to turn out their hands. Someone is looking for a plain ring, and does not mean to buy it."
+        },
+        {
+          "id": "avoid",
+          "label": "Leave the delver to the onion",
+          "hint": "There are other hills.",
+          "trace": "avoided",
+          "outcome": "\"Wise,\" says the delver, with a full mouth."
+        }
+      ]
+    }
+  },
+  "looks": {
+    "doc": "Who stands there, as in wild_encounters.json, with two more fields: `things` ([voxel prop, metres toward him, metres aside, turn]) and `watcher` ([creature, coat, size, pose, metres behind them]).",
+    "evening_milestone": {
+      "people": [
+        [{"role": "commoner", "wealth": "common", "sex": "m"}, "hammer"],
+        [{"role": "guard", "gear_kit": "sergeant"}, "staff"],
+        [{"role": "guard", "gear_kit": "watch"}, "spear"]
+      ],
+      "things": [["waycairn", 0.9, 1.1, 0.4]]
+    },
+    "evening_ember": {"people": [[{"role": "farmer", "wealth": "poor", "sex": "f"}, "pail"]], "watcher": ["wolf", 1, 1.15, "alert", 14.0]},
+    "evening_bill": {
+      "people": [[{"role": "merchant", "wealth": "wealthy", "sex": "m"}, "ledger"], [{"role": "merchant", "wealth": "wealthy", "sex": "f"}, ""]],
+      "things": [["table", 1.0, 0.6, 0.0]]
+    },
+    "evening_drums": {
+      "robed": true,
+      "people": [
+        [{"role": "commoner", "wealth": "poor", "sex": "m"}, ""],
+        [{"role": "guard", "gear_kit": "sergeant", "sex": "m"}, "spear"],
+        [{"role": "guard", "gear_kit": "sergeant", "sex": "m"}, "staff"]
+      ],
+      "things": [["banner_red", -0.8, 2.4, 0.0], ["banner_blue", -0.8, -2.4, 0.0]]
+    },
+    "evening_frame": {
+      "people": [
+        [{"role": "farmer", "sex": "m"}, ""],
+        [{"role": "farmer", "sex": "f"}, ""],
+        [{"role": "commoner", "sex": "m"}, ""],
+        [{"role": "commoner", "age_band": "child"}, ""],
+        [{"role": "commoner", "sex": "f"}, ""],
+        [{"role": "commoner", "age_band": "elder"}, ""]
+      ],
+      "things": [["works_scaffold", -2.0, 0.0, 0.0]]
+    },
+    "evening_map": {"people": [[{"role": "hunter", "wealth": "poor"}, "sack"]]}
+  }
+}
