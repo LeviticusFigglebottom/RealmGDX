@@ -50,8 +50,9 @@ const REPEATS := 3
 const LOOK_S := 2.5
 ## Save sections that count real seconds (the wet and cold of the body, a bark's timer, a patrol's step), not the clock.
 const REAL_TIME := ["/needs", "/valley_people", "/valley_player", "/valley_surfaces", "/valley_state"]
-## And single fields that do, in sections that must otherwise be the same: the road's own minutes of play (lane Y's pacing).
-const REAL_TIME_FIELDS := {"wild_encounters": ["play_ms"]}
+## And single fields that do, in sections that must otherwise be the same: the road's own minutes of play and the
+## sky's minute at which its quiet stretch began (lane Y's pacing).
+const REAL_TIME_FIELDS := {"wild_encounters": ["play_ms", "last_min"]}
 
 var checks := 0
 var fails := 0
@@ -111,7 +112,11 @@ func up() -> bool:
 
 
 ## What the world holds: the Chronicle, its minute, the sky's, the purse, the people.
+## Both worlds are brought to the same minute first, half an hour past the Chronicle's own: the sky runs on by real seconds
+## while the test looks, and the minute it has asked the Chronicle to run to is part of the hash (chunk SCHD). Under load one
+## run was a minute further, and nothing else in 1.3 MB of world was different.
 func world_state() -> Dictionary:
+	ValleyOrientation.pass_minutes(v, tick() + 30 - ValleyOrientation.visible_minute(v))
 	v.session.flush_p5_day()
 	return {"hash": String(v.session.chronicle.call(&"state_hash")), "tick": tick(),
 		"visible": ValleyOrientation.visible_minute(v), "purse": int(v.session.surfaces.coin_of(v.local_slot)),
