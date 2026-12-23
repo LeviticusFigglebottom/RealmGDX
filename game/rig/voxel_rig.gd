@@ -1308,11 +1308,14 @@ func _arm_off_hilt() -> void:
 
 ## An arm that swings back stops short of what is slung there: elbow, forearm and hand keep before the board and the bow.
 const ARM_ROUND := 0.07
+const OFF_BACK_TICK := 0.05          # rad
+var _off_back := PackedFloat32Array([0.0, 0.0])      # how far each arm is held forward of what hangs on the back
 var reaching := Vector2.ZERO          # right, left: how far a hand is on its way to what is there (RigActor._put_away)
 
 
 func _arm_off_back() -> void:
 	if not _pinned:
+		_off_back.fill(0.0)
 		return
 	var on: Array[Node3D] = []
 	for name in OVER_CLOAK:
@@ -1320,8 +1323,10 @@ func _arm_off_back() -> void:
 		if at != null and at.get_child_count() > 0:
 			on.append(at)
 	var trunk := _body_space(bones[&"torso"] as Node3D)
-	for sfx: String in ["_r", "_l"]:
+	for side in 2:
+		var sfx: String = ["_r", "_l"][side]
 		var arm := bones[StringName("upper_arm" + sfx)] as Node3D
+		var given := 0.0
 		for pass_ in 2:
 			var sh := _body_space(arm).origin
 			var el := _body_space(bones[StringName("lower_arm" + sfx)] as Node3D).origin
@@ -1337,7 +1342,16 @@ func _arm_off_back() -> void:
 			if want < 0.004:
 				break
 			var right := _body.global_basis.x.normalized() if arm.is_inside_tree() else Vector3.RIGHT
-			_set_gbasis(arm, Basis(right, -minf(want, 0.8)) * _gbasis_of(arm))
+			want = minf(want, 0.8)
+			_set_gbasis(arm, Basis(right, -want) * _gbasis_of(arm))
+			given += want
+		# An arm that comes down past a crossbow is pushed forward by it until it is past, and then not at all: it is let go
+		# over some ticks (14.7 cm in one, robe and crossbow).
+		var eased := maxf(given, _off_back[side] - OFF_BACK_TICK)
+		if eased > given:
+			var right := _body.global_basis.x.normalized() if arm.is_inside_tree() else Vector3.RIGHT
+			_set_gbasis(arm, Basis(right, given - eased) * _gbasis_of(arm))
+		_off_back[side] = eased
 
 
 ## The lines a hand must not go through, in the thing's own axes: from its pommel to its point, and across its outer side at

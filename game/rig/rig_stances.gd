@@ -64,7 +64,7 @@ const _R_POINT_FWD := {fist = Vector3(-0.73, 1.77, 5.48), fwd = Vector3(0.49, 0.
 const _L_READY := {wrist = Vector3(4.6, 4.4, 4.2), out = Vector3(0.85, 0.15, 0.50), pole = Vector3(0.25, -1.0, -0.55)}
 ## In his own blow it goes back and out to his left, against the weapon's swing (RigAnimator._key_spec).
 const L_BALANCE := {l = {wrist = Vector3(9.0, 1.4, -2.4), out = Vector3(0.75, 0.55, -0.35), pole = Vector3(0.25, -0.2, -1.0)}}
-const L_WARD := {l = {wrist = Vector3(3.4, 8.1, 5.6), out = Vector3(0.45, 0.25, 0.85), pole = Vector3(0.9, -1.0, 0.1)}}
+const L_WARD := {l = {wrist = Vector3(3.4, 8.7, 5.6), out = Vector3(0.45, 0.25, 0.85), pole = Vector3(0.9, -1.0, 0.1)}}
 # The free hand on guard: low and easy by the left hip, a little forward (it used to float out at the belt).
 const _L_GUARD := {wrist = Vector3(6.0, 2.6, 2.0), out = Vector3(1.0, 0.0, 0.1), pole = Vector3(0.3, -0.3, -1.0)}
 const _L_SHIELD_UP := {wrist = Vector3(4.0, 4.4, 4.2), out = Vector3(0.1, 0.0, 1.0), pole = Vector3(1.0, -0.5, 0.3), shoulder = Vector3(0.0, -0.3, 1.4)}
