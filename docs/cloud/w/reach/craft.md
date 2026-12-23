@@ -223,11 +223,62 @@ yard, stand at about (23.2, 13.6), E, buy a lot, "Choose the recipe and material
 
 Owner (P146): does he like the forge game: the speed of the swing, five blows, the heat in words only?
 
-### One more craft: what it needs (not built)
+### One more craft
 
-The nearest is **weaving**: `EnchantingReservedCrafts.craft_reserved_item` ("weaving": fibre, pattern, product, quality) makes a
-real ledger item, more ready than the tannery sim (12-month pits, no goods in the walked purse). But it takes no materials,
-no time and no place, and its cloaks cannot be worn (`weave.travel_cloak` is not in GearCatalog) or sold to a craft buyer.
-A true station needs: fibre taken from the purse (the `cloth` good, or a new wool or flax good with a price: the money
-lane's word), a buyer with StationCraft's bounds, a wearable product row, and a loom model (none in `voxel_props.json`).
-With those it is one row each in `STATION_SPECS`, `RECIPES`, `MATERIALS`, `SUPPLY`, `REHOSTS` and `ValleyGroundedProps.SPECS`.
+Built since: section 7.
+
+## 7. The weaver's loom and the potter's wheel (A112)
+
+Branch `claude/cloud-w-crafts-two`. Checked headless only; the props were looked at in the tool's own flat render, not in
+the game.
+
+**Why pottery and not tanning.** The tannery sim works by twelve-month pits, and nothing in the walked valley gives a hide.
+Pottery has a full catalogue (clays, glazes, kilns, products) in `EnchantingReservedCrafts`, and its fuel and stone are goods
+of the one purse.
+
+| Station | Where (Belorgard, seed 11) | Prompt | Buys and sells |
+|---|---|---|---|
+| The weaver's loom (`weavers_loom`: loom, bench, yarn basket, dye tub) | east of the market, use point (8.6, -23.6) | `[E] Weave at the loom` | the weaver, Mistress Vela Ashcombe by name on the card: a hank of yarn and a bunch of dye plants, 6 a day |
+| The potter's wheel (`potters_yard`: wheel, kiln, drying shelf) | by the south cottage, use point (-5.7, 31.1) | `[E] Work at the potter's wheel` | the potter (a role, no townsperson): three lumps of clay and a sack of charcoal, 5 a day |
+
+- **Simple**: one press, "Weave a cloak (3 hours)", "Throw a pitcher (2 hours)".
+- **Standard**: recipe (cloak, tunic, wall hanging; pitcher, storage jar, table bowl), stuff (flax or heavy wool; red clay or clay
+  with ground stone) and process (undyed, yellow, blue, red; unglazed, yellow slip, white glaze). A dye or a glaze takes its own
+  dye plants, clay or charcoal and half an hour more.
+- **By hand**: hold the threads between slack and too tight, or the wheel between slow and too fast, and take five passes; each
+  pass slips it. The card says in words where it stands. A crooked pass spoils the work.
+- **Goods**: yarn is the purse's `cloth` (the flax strip gives it too), dye plants are gathered or bought `herbs`, clay is ledger
+  goods, sold by the potter only.
+- **The piece** is minted by `craft_reserved_item` with its fibre, dye, clay or glaze. A cloak or tunic is the wearable `clo.cloak` or
+  `clo.tunic` in its own colour (`items.json` cuts `woven_*`), put on off the card; a pitcher is a thing to drink from.
+- **Worth**: the stuff at what it cost here, 0.7 to 1.0 of it by the care of the work, and 14 coppers for each hour, by the same care.
+  A full shelf takes only from the hours. Measured in three worlds over every recipe, stuff and process (126): careful and
+  practised 14.0 an hour for the first piece of a day, 10.8 to 10.9 over three; a careful beginner 10.2 to 10.9; one press on
+  the first day 1.5 to 10.9; rough work -29.0 to -0.9.
+- **Bounds**: three a day a buyer, a day purse (160 and 150 copper at the realm's prices, more in a dear town), the glut. The market's
+  keeper pays for them out of the same purse and count.
+- **People**: the weaver in the cast (Vela Ashcombe) speaks of her loom when asked about herself; when she is away with the levy a
+  neighbour minds it and buys from half a purse.
+- Things of these two crafts made on the ledger page (`m13_craft_reserved`) now sell to these buyers, not at the old flat rule.
+
+Tests: `test_w_crafts_two_live` (New Journey, E, card rows, F5/F9; planted: care nobody hears, a buyer who forgets his count and purse),
+`test_w_crafts_two_pays` (the hours' pay; planted: hours nobody pays for), and NL5 of `test_w_no_money_loop` covers both buyers.
+
+### Photograph (PC, GPU)
+
+New Journey, "A Merchant's Life", seed 11; sleep a night at the Flagon; 07:00 to 10:00, and once at 21:00.
+
+1. **The loom** from about (6, -20) facing south-east to (8.6, -23.6): do the frame, the hung heddles and the blue cloth read as a loom at
+   5 m and at 15 m? Do the bench, basket and tub stand on the ground, clear of the market's stalls?
+2. **The wheel, the kiln and the shelf** from about (-6, 27) facing south to (-5.7, 31.1): the kiln's embers at 21:00, and whether the thin
+   shaft and flywheel read.
+3. **The card** at each, simple, standard and by hand (press "Work it by hand", "Start the work by hand", then "Tighten the threads" twice):
+   are the bar and its word clear at 1920x1080 and 2560x1080?
+4. **The clothes**: weave a cloak, "Put on the undyed flax cloak", close the card, third person. Then red and blue ones, and a tunic of each: is
+   the colour the dye's?
+5. Nobody works at the loom or the wheel yet: the player stands beside the card. A weaving and a throwing pose are owed (`game/rig`).
+
+### Not built
+
+Glass, carpentry and tanning have no station. Clay cannot be dug by the player. Vela does not walk to her loom to work
+(her day is `data/ai/belorgard_residents.json`'s).

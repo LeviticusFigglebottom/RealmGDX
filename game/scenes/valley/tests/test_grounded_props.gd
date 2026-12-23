@@ -16,7 +16,8 @@ extends SceneTree
 
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
 const PROPS := ["sparring_ring", "guild_strongbox", "war_council_table", "hunters_trailhead", "herbalist_glade",
-	"hunters_blind", "road_patrol", "wandering_minstrel", "flagon_kitchen", "wise_bench"]   # cloud W craft: + kitchen, bench
+	"hunters_blind", "road_patrol", "wandering_minstrel", "flagon_kitchen", "wise_bench",   # cloud W craft: + kitchen, bench
+	"weavers_loom", "potters_yard"]   # W crafts two
 
 var _passed := 0
 var _failed := 0
