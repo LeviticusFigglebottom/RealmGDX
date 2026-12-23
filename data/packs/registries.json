@@ -508,6 +508,11 @@
    ]
   },
   {
+   "id": "audio.people",
+   "match": "audio/people.json",
+   "collections": []
+  },
+  {
    "id": "audio.sound_requests",
    "match": "audio/sound_requests.json",
    "collections": []
