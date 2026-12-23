@@ -1,4 +1,4 @@
-# Result 1223_141409_weapons-slopes6 (part, 1 to come, 15:07 UTC, by GT8)
+# Result 1223_141409_weapons-slopes6 (final, 15:11 UTC, by GT8)
 - branch: claude/prod-slopes-keep@f81463df; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_another_ground | 1 | 365 | 0 | 1 |
 | test_every_place_stands | 0 | 1477 | 0 | 1 |
 | test_every_place_stands_b | 0 | 1600 | 0 | 1 |
+| test_every_place_stands_c | 124 | 1800 | 0 | 0 |
 | test_n_water_e2e | 1 | 370 | 0 | 2 |
 | test_out_of_the_water | 4 | 1121 | 0 | 1 |
 | test_valley_ground | 1 | 168 | 0 | 0 |
@@ -34,6 +35,20 @@ SUMMARY PASS
 **test_every_place_stands_b** (rc=0, 1600 s)
 ```
 SUMMARY PASS
+```
+
+**test_every_place_stands_c** (rc=124, 1800 s)
+```
+FAIL home land 987654321 of ground 2: no finder gives up ["ValleyMounts: no clear ground for the stable near (13.0, 38.0); standing it there anyway"]
+(tail)
+ok   home land 987654321 of ground 2: each on the ground, none floats []
+ok   home land 987654321 of ground 2: the ferry's landing at (-56.67, -1.0, 27.99), by the jetty and the water
+ok   home land 2000000011 of ground 2: the travel places and the lord's stand on it within 5 s
+ok   home land 2000000011 of ground 2: no finder gives up []
+ok   home land 2000000011 of ground 2: 21 things of the lists stand, 4 plots and the stable []
+ok   home land 2000000011 of ground 2: each on the ground, none floats []
+ok   home land 2000000011 of ground 2: the ferry's landing at (-56.67, -1.0, 27.99), by the jetty and the water
+ok   home land 1 of ground 1: the travel places and the lord's stand on it within 5 s
 ```
 
 **test_n_water_e2e** (rc=1, 370 s)
