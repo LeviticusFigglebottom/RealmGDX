@@ -340,8 +340,54 @@
    ]
   },
   {
+   "id": "matters",
+   "match": "matters/matters.json",
+   "collections": [
+    {
+     "path": "matters",
+     "kind": "map",
+     "required": [
+      "ground",
+      "a",
+      "b",
+      "talk",
+      "work",
+      "ends",
+      "after"
+     ]
+    }
+   ]
+  },
+  {
    "id": "stories.words",
    "match": "stories/stories.json",
+   "collections": [
+    {
+     "path": "anchors",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.stories.lines",
+   "match": "themes/*/stories/lines/*.json",
+   "collections": [
+    {
+     "path": "stages",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "endings",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.stories.words",
+   "match": "themes/*/stories/stories.json",
    "collections": [
     {
      "path": "anchors",

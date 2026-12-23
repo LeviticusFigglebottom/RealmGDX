@@ -40,6 +40,7 @@ var paid_dues := 0
 
 func _initialize() -> void:
 	AudioServer.set_bus_mute(0, true)
+	TownMatters.planted_silent = true          # cloud MQ: here the player alone puts motions; the town's own (test_valley_matters_2) would lie there first
 	_run.call_deferred()
 
 
