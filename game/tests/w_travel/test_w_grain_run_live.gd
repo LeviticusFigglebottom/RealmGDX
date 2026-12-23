@@ -7,6 +7,7 @@ extends SceneTree
 ##   GR3  measures bought one after the other are one line in the journal
 ##   GR4  the granary burnt, everything sold, the fine paid: less than an honest day (HONEST_DAY_CP)
 ##   GR6  the fire is in the stalls' price at once, though the clock was last moved to a minute between two hours
+##   GR7  cloth and luxury, whose board stands high in any year, are not pressed by the hungry town's rule
 ##   GR5  a town in want is not kept from buying: the relief of a famine has no day's bound
 ## Planted by W_GRAIN_PLANT=1 (the market as it was: no day's stock, grain's old steps): GR1, GR2 and GR4 must fail.
 ##   godot --headless --path game --script res://tests/w_travel/test_w_grain_run_live.gd
@@ -156,6 +157,8 @@ func _run() -> void:
 	await p.frames(90)
 	var law := ValleyLaw.of(p.v.session)
 	_ok("GR6", _sf().buy_price(&"grain") > 20, "the fire is in the stalls' price at once", "%d" % _sf().buy_price(&"grain"))
+	_ok("GR7", not land.in_want("cloth") and not land.in_want("luxury"), "only grain is wanted so: cloth and luxury, dear in any year, sell as before",
+		"cloth %s, luxury %s" % [str(_sf().market.price_mult_bp.get(&"cloth")), str(_sf().market.price_mult_bp.get(&"luxury"))])
 	_ok("GR5", land.in_want("grain") and land.day_stock_left("grain") == -1, "the granary burnt, the town is in want, and buying for it has no day's bound",
 		"buy %d sell %d" % [_sf().buy_price(&"grain"), _sf().sell_price(&"grain")])
 	await _at_stall()

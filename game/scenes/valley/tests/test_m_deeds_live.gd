@@ -28,6 +28,8 @@ func _settle(n := 3) -> void:
 func _stand(lv: LivingValley, x: float, z: float) -> void:
 	var y := float(lv.world.landscape.ground_y_at(x, z)) + 0.1
 	lv.world.teleport_player(lv.player_actor, Vector3(x, y, z))
+	lv.player_actor.velocity = Vector3.ZERO
+	lv.player_actor.face_yaw = atan2(ValleyDeeds.GRANARY_POS.x - x, ValleyDeeds.GRANARY_POS.z - z)      # the key takes what he looks at (InteractPick)
 
 
 func _press(lv: LivingValley, id: String) -> bool:

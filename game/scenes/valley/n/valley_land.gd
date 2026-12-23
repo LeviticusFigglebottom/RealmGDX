@@ -887,9 +887,10 @@ func glut_bp(good: StringName) -> int:
 	return int((shared.get("glut", {}) as Dictionary).get(String(good), 0))
 
 
-## Is the town in want of `g`: does the Chronicle's own board ask market.short_at_bp of its base price or more?
+## Is the town in want of `g`: does the Chronicle's own board ask market.short_at_bp of its base price or more? Asked of the
+## day_stock_goods alone (grain): cloth or luxury may stand that high in any good year.
 func in_want(g: String) -> bool:
-	return int((shared.get("base_bp", {}) as Dictionary).get(g, BP)) >= int(cfg("market").get("short_at_bp", 15000))
+	return g in (cfg("market").get("day_stock_goods", []) as Array) and int((shared.get("base_bp", {}) as Dictionary).get(g, BP)) >= int(cfg("market").get("short_at_bp", 15000))
 
 
 ## What one unit sold takes off `g`'s price, and the most all of them take (bp): one by one and by the lot alike. A town in
@@ -904,7 +905,7 @@ func sale_fall(g: String) -> Vector2i:
 ## How many more of `g` the stalls sell today (market.day_stock_goods: until its dearth is full); -1: no such bound.
 func day_stock_left(g: String) -> int:
 	var m := cfg("market")
-	if not (g in (m.get("day_stock_goods", []) as Array)) or in_want(g):
+	if in_want(g) or not (g in (m.get("day_stock_goods", []) as Array)):
 		return -1
 	var dearth := maxi(0, -int((shared.get("glut", {}) as Dictionary).get(g, 0)))
 	return maxi(0, step_of(m, "dearth_max_bp", g, 3000) - dearth) / maxi(1, step_of(m, "dearth_step_bp", g, 300))
