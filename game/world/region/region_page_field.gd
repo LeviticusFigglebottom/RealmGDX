@@ -637,8 +637,8 @@ func _page_material(ci: int, cj: int, x: float, z: float, h: float, road: float,
 		if moss > 0.02 and moss * 0.55 + moist * 0.5 > 0.5:
 			mat = Mat.MOSS
 		# Needles and litter lie where the wood stands level: on a cut bank they slide off, and grass and earth hold it. The
-		# edge between the two breaks cell by cell, so that no patch lies on a slope like a cut cloth.
-		elif forest * (1.0 - 0.45 * _sstep(0.45, 0.95, slope)) + e * 0.7 + (_h2(ci, cj, s + 623) - 0.5) * 0.18 > 0.3 + blotch * 0.45:
+		# edge between the two frays by a cell or two, so that no patch lies on a slope like a cut cloth.
+		elif forest * (1.0 - 0.7 * _sstep(0.35, 0.9, slope)) + e * 0.7 + (_h2(ci, cj, s + 623) - 0.5) * 0.09 > 0.3 + blotch * 0.45:
 			mat = Mat.FOREST
 		elif moist > 0.26:
 			mat = Mat.LUSH

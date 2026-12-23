@@ -124,7 +124,7 @@ int RegionKernel::material(int64_t ci, int64_t cj, double x, double z, double hh
 		}
 		double blotch = vnoise(x * 0.07 - 3.0, z * 0.07 + 8.0, s + 517);
 		if (ms > 0.02 && ms * 0.55 + moist * 0.5 > 0.5) mat = MOSS;
-		else if (fl * (1.0 - 0.45 * sstep(0.45, 0.95, sl)) + e * 0.7 + (h2(ci, cj, s + 623) - 0.5) * 0.18 > 0.3 + blotch * 0.45) mat = FOREST;
+		else if (fl * (1.0 - 0.7 * sstep(0.35, 0.9, sl)) + e * 0.7 + (h2(ci, cj, s + 623) - 0.5) * 0.09 > 0.3 + blotch * 0.45) mat = FOREST;
 		else if (moist > 0.26) mat = LUSH;
 		else if (parched > 0.3) mat = DRY;
 	}
