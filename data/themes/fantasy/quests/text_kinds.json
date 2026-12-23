@@ -168,7 +168,7 @@
       },
       "notice": [
         "Notice of seizure: by writ of the #official#, the goods and chattels of #subject# at #place# are forfeit for unpaid debt. All claims before the #due_day#.",
-        "DEBTOR'S WRIT: #subject# of #place# stands in default. None shall buy, shelter or conceal their tools or stock upon pain of fine."
+        "DEBTOR'S WRIT: #subject# stands in default. None shall buy, shelter or conceal their tools or stock upon pain of fine."
       ],
       "bark": [
         "A man's debts follow him to the grave.",
@@ -199,7 +199,7 @@
         ]
       },
       "notice": [
-        "MISSING: #subject#. Last seen on the #place# road. Any word to the #giver# family."
+        "MISSING: #subject#. Last seen on the #place# road. Any word to #giver#."
       ],
       "bark": [
         "Poor soul. Lost, or taken?",
