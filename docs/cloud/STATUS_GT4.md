@@ -167,3 +167,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 05:24 UTC: **051828_spider5: species_hooks 17 of 17, lurk_lock 6 of 6; missed bites cost 0 now (78 at first), the drop and the silk can be stepped away from.** test_ws8b_barrow_save runs.
 - 2026-12-23 05:24 UTC: 050839_guard final, 7 of 7 green.
 - 2026-12-23 05:28 UTC: 052236_answers: the first two bosses load and read sensibly, 9 of 9; all 25 run.
+- 2026-12-23 05:30 UTC: **045734_aldric: test_aldric_answers runs, AA0, AA1 and AA3 red: he is staggered only 15 % without his answer (the row wants over 45), and the mixed bout's hero never throws a heavy (0 of 0). Every line and what it wants in the RES.**
