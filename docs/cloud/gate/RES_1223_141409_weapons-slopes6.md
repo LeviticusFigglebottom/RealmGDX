@@ -1,9 +1,37 @@
-# Result 1223_141409_weapons-slopes6 (part, 7 to come, 14:25 UTC, by GT8)
+# Result 1223_141409_weapons-slopes6 (part, 5 to come, 14:30 UTC, by GT8)
 - branch: claude/prod-slopes-keep@f81463df; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
+| test_another_ground | 1 | 365 | 0 | 1 |
+| test_n_water_e2e | 1 | 370 | 0 | 2 |
 | test_valley_ground | 1 | 168 | 0 | 0 |
+
+**test_another_ground** (rc=1, 365 s)
+```
+FAIL and the same when it is opened inside another journey: 317 differ
+SUMMARY 1 FAILED
+(tail)
+     /ValleySellswords~1/SellswordCamp~1/Tent~1/Solid~1/CollisionShape3D~33:here  <null>, by itself (21.92311, 3.375, 31.08378)
+     /ValleySellswords~1/SellswordCamp~1/Tent~1/Solid~1/CollisionShape3D~34:here  <null>, by itself (22.14318, 3.4375, 31.34786)
+     /ValleySellswords~1/SellswordCamp~1/Tent~1/Solid~1/CollisionShape3D~35:here  <null>, by itself (22.09516, 3.4375, 31.38787)
+     /ValleySellswords~1/SellswordCamp~1/Tent~1/Solid~1/CollisionShape3D~36:here  <null>, by itself (24.12375, 2.9375, 31.03977)
+ok   planted: the stable where the other ground had it is found
+SUMMARY 1 FAILED
+WARNING: 610 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_n_water_e2e** (rc=1, 370 s)
+```
+  [FAIL] SADDLE :: a gallop's run-up with the spear couches a lance that strikes him -- {  }
+  [FAIL] SADDLE :: its point is in him when it strikes -- inf m from his body
+  [FAIL] SADDLE :: the charge costs her stamina; the rider stays up -- 100.0 -> 100.0
+  [FAIL] SADDLE :: riding by, the attack key strikes him with the ash_spear, the rider's right -- { "handled": true, "ok": true, "kind": "swing", "damage_mult": 1.088, "speed_mps": 1.95, "weapon_id": "wpn.polearm.spear", "hit": true, "target_id": "field_man", "damage": 38.7, "horse_stamina": 96.1 } lance=0.0
+  [FAIL] SADDLE :: riding by, the attack key strikes him with the arming_sword, the rider's right -- { "handled": true, "ok": true, "kind": "swing", "damage_mult": 1.239, "speed_mps": 1.7, "weapon_id": "wpn.blade.arming", "hit": true, "target_id": "field_man", "damage": 38.1, "horse_stamina": 96.2 } lance=0.0
+  [FAIL] SADDLE :: riding by, the attack key strikes him with the arming_sword, the rider's left -- { "handled": true, "ok": true, "kind": "swing", "damage_mult": 1.251, "speed_mps": 1.95, "weapon_id": "wpn.blade.arming", "hit": true, "target_id": "field_man", "damage": 44.7, "horse_stamina": 96.2 } lance=0.0
+N_WATER_E2E_SUMMARY: passed=54 failed=6
+```
 
 **test_valley_ground** (rc=1, 168 s)
 ```
