@@ -1,11 +1,79 @@
 # STATUS PR
 
+## HANDOFF 23 Dec
+
+Written 20:00 UTC for a stranger who takes over this lane. Where the parts below differ, this holds.
+
+**Branches** (all pushed)
+| Branch | Sha | State |
+| --- | --- | --- |
+| `claude/cloud-pr-whole` | `8bc56a587` | **What I offer to Z for next5.** Next + `cloud-z-next3` ae3aa30a + lords, feasts, lairs, years, household, memory, lands; errands out. Green by its named suites (below). New since `b8ba11975`: news of the world is said in words (`582dee9fa`, `8bc56a587`) |
+| `claude/cloud-pr-past` | `120ede33a` | **For the batch after next5.** Whole + `kin` + `anyone` + `cities`. Gate 14 of 14, then 12 of 12 with the cities; the last merge from whole (the news in words) has not had its own gate run |
+| `claude/cloud-pr-dark` | in work, WIP | on past: Dark Age's hungry night and its want. Test: `test_hungry_night`. Not proved |
+| `claude/cloud-pr-wide` | in work, WIP | on past: The Wide Country's ways down into dungeons, Shattered Provinces' work for any sword. Tests: `test_wide_country_down`, `test_any_sword`. Not proved |
+| `claude/cloud-pr-blind` | `1ecd4cd73` and later | on past: the player by keys `game/tests/pr/pr_play_blind.gd`, `tools/pr_worlds/blind_dossier.py`, `docs/cloud/pr/PLAY_3DAYS.md`. Tools and a paper; seed 23 is being played |
+| `claude/cloud-pr-errand` | `3abf1b7f9` | the presets' own errands, test mended. Left out of whole by the lead's decision; MQ's to take |
+| `cloud-pr-next` 7af02f757, `-kin` bb31b60f6, `-anyone` 28bec6aa7, `-memory` 7327ccb47, `-cities` 69469851c, `-lands` 5853f508c | | finished parts, all inside whole or past; nothing to do on them |
+
+**Finished:** the brief's points 1 to 5 (looked at; differ by data; own settings act or say that they wait for the open country; the centuries; his mark in year ten) and the first reading of point 6. SP's S05, S01, V03, V15, G023.
+
+**The blind test, first reading: 12 of 12.** Two readers who had not seen the key read three days of each world, names taken out (seed 11), and each named all six right. That is by talk. By what he does and suffers the paper is stricter: **Free Cities keep their promise, the other five half.** Plainly not kept: Dark Age's hungry night (health lost by night: 0) and its want (full barns, a feast); Provinces' "work for any sword"; The Wide Country's dungeons. `cloud-pr-dark` and `cloud-pr-wide` are for exactly these.
+
+**Next three steps, in order**
+1. Finish `dark` and `wide`, merge both into `past`, run `--import`, then the gate: `test_every_script_loads`, `test_hungry_night`, `test_wide_country_down`, `test_any_sword`, `test_free_cities`, `test_news_has_words`, `test_town_talk`, `test_voice_lines`, `data_tools_ci`, `breadth.py --quick`. If a preset's Chronicle data moved: soak all six again and bless the goldens only with the reason.
+2. Bring `past` onto the new trunk `claude/one` 5db69a54a, once next5 is in.
+3. Second blind reading with seed 23 on the tree of step 1, by readers who have seen neither key nor `PLAY_3DAYS.md`.
+
+**Which tests prove what**
+- `tools/world_vitality/world_vitality.py`, all presets, 10 seeds, 300 years: the bands. 6 of 6 within.
+- `chronicle/` suites: same_history (24 of 24, on 1 and 8 threads and across a save), lairs, feast, fates, rise, war_terms, goldens (6) and goldens_long (18); each with a planted fault.
+- `tools/gauges/world_events.py` and `breadth.py --quick` (on `claude/cloud-sp-gauges`): famines, feasts, plots; how far the presets differ.
+- In the game: `test_news_has_words`, `test_free_cities`, and the suites under `game/tests/pr/`.
+
+**A hundred years move every suite that begins with a New Journey. Run on whole: 73 of 76; 53 green, 20 red.**
+| Red | Whose, and what |
+| --- | --- |
+| `w_fix_trade_live` T5, `w_fix_luxury_live` L6, `w_fix_forge_live` F2/F4, `w_craft_live` SELL | W: prices, purses and keepers on the new date |
+| `w_fix_ruler_live` R7, `three_crowns` (not in the 73), `walked_siege_journey` (red on next too) | U: the picker for great realms; the siege |
+| `n_week_e2e` WK01 | N and W, see below |
+| `n_rv_plots_e2e` BACKED | N, U: a claimant now agrees where the test wants a refusal |
+| `n_weave_e2e` BUILD, FAMILY | N: the house is not finished in time; N reports it red on its own base |
+| `town_work_time` WT3, WT6 | CT: the smithy is shut on day one |
+| `wild_road_party` RP4 | Y, old |
+| `z_e_rule` E3, `inn_purse` IP09 | Z: by your word mended in next4 and next5 |
+| `health_and_minute` HM2 | red on `claude/one` too |
+| `ws9_census_valley` | a budget that depends on who stands in the square |
+| `valley_saddle`, `esc_takes_the_top` (only its planted row), `defeat_frame`, `ai_round_three`, `delve_e2e` (killed for memory) | **no verdict yet**: perhaps load on this box; to be run again alone |
+
+**For N and W: a week of honest work does not feed a man here.** `n_week_e2e` in autumn, year 100: at the farm the purse goes 150 to 90 and at the quarry 150 to 99, though the farm earns 45 a day; fish (565) and the hunt (472) are ample, the forge gains a little. Grain stands at a quarter of its base in his town, with 325 days in store. I have changed nothing: the lead has forbidden another cure for iron's price, and poorer land empties worlds in the soak. My proposal: N raises the yield of a shift (`data/ai/land.json`), not the price.
+
+**Finds of the blind readers, for other lanes**
+- MQ: jobs whose target changes or that stay on the list after "settled by others"; "nothing there for me to do"; the same first errand of the teacher in every world; "We're clearing the ruin tomorrow" said every day; "20 left today" after buying; dates on the board.
+- People: stage directions spoken aloud ("Fidgets"); he and she used beside names that do not say so.
+- U: rumours such as "The standing stones makes" and "the shrine at the wayside shrine".
+- Combat: a wolf's "Crushing blow".
+
+**Traps**
+- 4 cores and a hard 14 GB: at most three engines at once. Exit 137 is the memory killer and no verdict.
+- After a new `class_name` arrives, run a real `--import`; otherwise you get false reds. Do not edit files while suites load.
+- Many files are CRLF; keep their line endings. The `.uid` files that an import makes do not belong in a commit.
+- A history begins with a hundred years; `is_living()` on the Chronicle says whether a world lives. Do not derive it from settings.
+- Empires only where `politics.max_realm_share` is at least 0.5; famine sends craftsmen to the plough only where hands are wanting. Both were found by the soak; do not simplify them away.
+- `CHRONICLE` changed in its binding: both DLLs must be rebuilt on the PC for whole, and again for past.
+- Every number in this file is counted from a log. Two of mine were wrong today and corrected.
+
+**I wait for**
+- Z: next5 with `8bc56a587`. It still holds `b8ba11975`, where a townsman says "Something bad happened... I couldn't tell you".
+- U: plots and coups on one tree (gauge: 0.5 plots in a hundred years, 0 coups).
+- The lead: may "A Merchant's Life" go back on the list of ways to begin?
+- The PC: rebuilt DLLs, and somebody's eyes. No frame of any of this has been seen.
+
 **2026-12-23, 17:30 UTC (this session holds the lane since 10:00).**
 
-**`claude/cloud-pr-whole` `b8ba11975` is what I offer** = next + next3 ae3aa30a + lords, feasts, lairs, years, household, memory, lands. **The errands are out, as you decided**; they stay on `claude/cloud-pr-errand` (its test mended there, for MQ). Since your 2da4fd38: the errands out, two test repairs, `WORLD_VITALITY.md` run AB. `cloud-pr-next` 7af02f757 is inside it.
+**`claude/cloud-pr-whole` `b8ba11975` (now `8bc56a587`) is what I offer** = next + next3 ae3aa30a + lords, feasts, lairs, years, household, memory, lands. **The errands are out, as you decided**; they stay on `claude/cloud-pr-errand` (its test mended there, for MQ). Since your 2da4fd38: the errands out, two test repairs, `WORLD_VITALITY.md` run AB. `cloud-pr-next` 7af02f757 is inside it.
 **The DLLs:** its `chronicle/` moved once more after 5fb7009e1, in the game's binding only (`is_living`); agreed to wait for U.
 
-**Z: take `b8ba11975`.** Three reds of mine that were in your 2da4fd38 are mended there and green: `test_pad_first_hour` (the clerk now stands at the first stall and answers first; the test leaves the talk), `test_your_place` Y1, `test_voice_lines` VL1. The fourth, `test_three_crowns`, is U's: `cloud-u-next` rewrites the picker for these worlds, so I do not touch it. **For U:** on a hundred years The Old Empire's "Great Crown" can be a principality of one town (seed 11: 120 men beside the Empire's 372), because its ruler sits in the largest town; `_great` should pass over a realm that a playable neighbour besets.
+**Z: take `8bc56a587` (it holds `b8ba11975`).** Three reds of mine that were in your 2da4fd38 are mended there and green: `test_pad_first_hour` (the clerk now stands at the first stall and answers first; the test leaves the talk), `test_your_place` Y1, `test_voice_lines` VL1. The fourth, `test_three_crowns`, is U's: `cloud-u-next` rewrites the picker for these worlds, so I do not touch it. **For U:** on a hundred years The Old Empire's "Great Crown" can be a principality of one town (seed 11: 120 men beside the Empire's 372), because its ruler sits in the largest town; `_great` should pass over a realm that a playable neighbour besets.
 **A hundred years move every test that begins with New Journey.** 82 such suites had never run on this tree; they run here now, one after another, reds named here as they come. A GT session on the core list of next5 would find the same sooner. **So far 30 green, 9 red of 39.** Red: `w_fix_luxury_live` L6 (known, W's: the fixed route no longer pays); `w_fix_trade_live` T5, **for W:** on the new date two of the five keepers are on the road all day and a third checks her caravan at noon, so two stalls are kept where the test wants three on any day; `w_fix_ruler_live` R7, **for U:** it begins as the one-town "Great Crown", whose 120 men are gone after a night; `walked_siege_journey`, **for U:** its seed's siege is over in three days (red on `cloud-pr-next` too, by another check). Not faults of the tree: `ai_round_three` (timing beside two other engines), `valley_saddle` (a cut worth 29.3 where it was 21.7; green on `next`) and `esc_takes_the_top` (90 real checks pass, the planted one misfired); these two run again at the end. **For CT:** `town_work_time` WT3 and WT6, the smithy is shut on this first day (as you have from Z for `town_trade_rooms`). `defeat_frame` DF3 (104 ms, timing) and DF1b (the notice feed differs between its two runs): to be repeated on a quiet machine.
 
 **Proved on it**
