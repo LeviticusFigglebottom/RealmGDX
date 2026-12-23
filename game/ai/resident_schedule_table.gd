@@ -188,7 +188,8 @@ func at_person(person: Dictionary, minute: int, market_day: bool = false) -> Dic
 	var sky := _sky_for(person, minute)
 	if not sky.is_empty():
 		var first := reasons.filter(func(r: Variant) -> bool: return String(r) in BEFORE_SKY)
-		reasons = first + sky + reasons.filter(func(r: Variant) -> bool: return not String(r) in BEFORE_SKY)
+		# In hard weather nothing else calls people out of doors (a time of plenty filled the square in a storm).
+		reasons = first + sky + ([] if "weather_hard" in sky else reasons.filter(func(r: Variant) -> bool: return not String(r) in BEFORE_SKY))
 	if reasons.is_empty():
 		return res
 	return _town_act(person, res, reasons, posmod(minute - int(person.get("shift_min", 0)), 1440))
