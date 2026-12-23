@@ -38,7 +38,7 @@ const MAX_FALL := 15.0        # m/s terminal fall speed: 0.25 m a 60 Hz tick, un
 const MAX_STEP := 4           # voxels climbed without jumping (smoothly)
 const AIR_STEP := 8           # voxels mantled when in the air against a ledge
 const LEAP_OVER := 1.0        # m: a jump from the water takes him onto an edge so high over it,
-const LEAP_UP := 3.2          # and so high over his feet (from the bed, or afloat)
+const LEAP_UP := 3.3          # and so high over his feet (from the bed, or afloat; the millpond's bent bed lies 3.27 under its bank)
 const LEAP_FAR: Array[float] = [0.45, 0.8]      # m ahead of him where there must be room to stand
 const LEAP_TURN: Array[float] = [0.0, 0.6, -0.6]     # rad: past goods that stand on the edge right before him
 const LEAP_SPEED := 2.2       # m/s towards it
@@ -521,7 +521,7 @@ func dodge(dir: Vector3) -> bool:
 ## One simulation step (public so hosts and tests can step deterministically).
 func tick(dt: float) -> void:
 	_clock += dt
-	vitals.tick(dt, float(CombatRules.stance_mods(stance).stamina_regen) * float(athletic_mods.get("wind_mult", 1.0)))  # cloud SK
+	vitals.tick(dt, float(CombatRules.stance_mods(stance).stamina_regen) * float(athletic_mods.get("wind_mult", 1.0)) * float(skill_mods.get("stamina_regen_mult", 1.0)))  # cloud SK; X: Maren's bond
 	_stance_switch = maxf(0.0, _stance_switch - dt)
 	_riposte = maxf(0.0, _riposte - dt)
 	if fsm.state == ActionFSM.State.BLOCK:
@@ -1840,6 +1840,7 @@ func receive_hit(info: Dictionary) -> StringName:
 				hit_taken.emit(info)
 				return &"parried"
 			var bc := CombatRules.block_cost(float(info.damage), family, stance, mode, caught_on())
+			bc.cost = float(bc.cost) * float(skill_mods.get("block_stamina_mult", 1.0))   # X: Alden's bond
 			var breaks: bool = info.get("guard_break", false) or vitals.is_winded() or float(bc.cost) > vitals.stamina
 			if breaks and _pressed_home():
 				# A guard beaten down again and again, and nothing done about it: this one comes through it and shoves him
@@ -1894,7 +1895,7 @@ func receive_hit(info: Dictionary) -> StringName:
 		hit_taken.emit(info)
 		return r
 	var hyper := float(CombatData.family_heavy(family).get("hyper_armour_active", 1.5)) if fsm.hyper_armour() else 1.0
-	var pr := vitals.poise_hit(float(info.get("poise", 10.0)), hyper)
+	var pr := vitals.poise_hit(float(info.get("poise", 10.0)) * float(skill_mods.get("poise_taken_mult", 1.0)), hyper)   # X: Bram's bond
 	if pr == &"knockdown":
 		fsm.stagger(vitals.knockdown_time)
 	elif info.heavy or info.kind == &"shove" or pr == &"stagger":

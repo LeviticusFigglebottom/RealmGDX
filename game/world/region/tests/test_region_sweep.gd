@@ -74,7 +74,9 @@ func _run() -> void:
 	await _settle(rg, start, 240000)
 	at[0] = Vector3(1.0e6, 5, 0)
 	await _empty(rg, 120000)
-	# The sites' prefabs are grown once a world and kept (RegionSites): the baseline is taken once they all are.
+	# Nothing is drawn here, so no house goes to disk and none is let go (test_country_holds judges that, drawn): the baseline
+	# is taken once every kind of the country has grown.
+	rg.hold_all = true
 	var tw := Time.get_ticks_msec()
 	while not rg.site_prefabs_ready() and Time.get_ticks_msec() - tw < 300000:
 		await process_frame

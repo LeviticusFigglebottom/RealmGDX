@@ -80,8 +80,6 @@ func _m13_crafts() -> EnchantingReservedCrafts:
 	if session == null:
 		return null
 	var m13_v: Variant = session.get(&"m13_session")
-	if m13_v == null and session.has_method(&"ensure_m13_session"):
-		m13_v = session.call(&"ensure_m13_session", player_slot)
 	if m13_v == null:
 		return null
 	if m13_v is M13Session:

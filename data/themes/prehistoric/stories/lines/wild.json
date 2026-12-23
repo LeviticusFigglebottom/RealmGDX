@@ -1,0 +1,231 @@
+{
+  "schema": "realm-story-words/1",
+  "id": "wild",
+  "_doc": "Prehistoric words for data/stories/lines/wild.json (StoryEngine.themed). Words only.",
+  "title": "The Wild",
+  "summary": "The land's own side against the axe and the first fields: a sower needs ground, a trader needs logs, the wood needs nobody, and the land answers.",
+  "args": {
+    "stag": "the white stag",
+    "mother": "the Green Mother",
+    "slope": "the deepwood slope"
+  },
+  "roles": {
+    "farmer": {"label": "the sower"},
+    "speaker": {"label": "the one who speaks for the wood"},
+    "buyer": {"label": "the log trader"},
+    "miner": {"label": "the digger"},
+    "land": {"label": "the old place of the wood"}
+  },
+  "stages": {
+    "w1": {
+      "title": "Four Mouths, Three Patches",
+      "body": "{farmer} kicks the terrace dirt and it goes up as dust. \"Third year of thin seed-grass. Four mouths. Three patches, and they're tired.\" A thumb at the dark line of trees above. \"Good black soil up there under the deepwood. I set stakes, they're pulled out by morning. Wood-people. Go and tell them a field is no wrong. Or tell me who to pay, and I'll pay them.\"",
+      "journal": "{farmer} wants new fields from {slope}. The wood-people keep pulling the stakes. Their speaker is on the deepwood trail.",
+      "choices": {
+        "talk": {"text": "I'll talk to the wood-people.", "hint": "You go as the sower's messenger. They'll know it.",
+                 "result": "\"Take them acorn cakes,\" says {farmer}. \"Or don't. They'd only count them.\""},
+        "seed": {"text": "Here. Trade for better seed before you trade for axes.", "hint": "It buys a season. It does not buy a field.",
+                 "result": "{farmer} looks at the shells as if they might bite. \"A season. All right. A season.\""},
+        "later": {"text": "Not today. Ask me after the gathering."},
+        "no": {"text": "Your patches, your trouble.", "hint": "The slope will be decided without you."}
+      }
+    },
+    "w2": {
+      "title": "The Stake-Puller",
+      "body": "{speaker} is sitting on a stump, mending a snare, and does not get up. \"Every spring, one more of you. You're taller than last year's.\" Snap of sinew. \"It's not about the trees. I don't love trees. It's the water. Forty-one springs come out of that slope. I counted. Cut it, and the rain runs off it like off a hide roof, straight down to the weir.\" A shrug. \"I've told your lot that. They hear 'grandmother's story'.\"",
+      "journal": "{speaker} says cutting {slope} will kill the springs and flood the weir. The old place above the wood may show you why.",
+      "choices": {
+        "show": {"text": "Then show me.", "hint": "A long walk to the stones, and maybe nothing at the end of it.",
+                 "result": "\"Not me. I'm busy. Go to the stones at dusk and stand still for once.\""},
+        "eat": {"text": "Children eat. Your springs don't.", "hint": "You side with the digging stick. The wood-people will remember.",
+                "result": "{speaker} nods as if you'd said it would rain. \"Then go and see who's trading.\""},
+        "witch": {"text": "I know whose mark is on your door-pole.", "hint": "Your old craft opens a way the camp can't.",
+                  "result": "{speaker} looks at you properly for the first time. \"Huh. One of the hedge lot.\" A long breath. \"Then you'll want to see {mother}'s place. Come. I'll walk you.\""}
+      }
+    },
+    "w3": {
+      "prompt": "Stand still among the stones",
+      "title": "What the Land Says",
+      "body": "Dusk at {land}. No voice. There never is. A stream that should be running is a string of puddles. Three dead starlings in a row on the stone, neat as a trader's mat. Then, between the trees, {stag}: white as bleached bone, too big, too still. It looks at you the way an elder looks at a guest who has stayed too long. Then it turns and walks downhill, slowly, so you can follow.",
+      "journal": "At {land}: dead birds, a dry stream, and {stag}. It wants to be followed.",
+      "choices": {
+        "follow": {"text": "Follow the stag.", "hint": "Away from the trail, toward the quarry, in the dark.",
+                   "result": "It never hurries. It never lets you close. It stops at the quarry trail and is simply not there."},
+        "gift": {"text": "Leave something of yours on the stone.", "hint": "The land doesn't take shells. You leave them anyway.",
+                 "result": "In the morning the shells are gone and there is water in the stream again. Probably rain. Probably."},
+        "pretty": {"text": "Pretty animal. Back to camp.", "hint": "You trust a trader's tally over a deer.",
+                   "result": "Behind you something big breathes out, once."}
+      }
+    },
+    "w4": {
+      "title": "Shells Grow on Trees",
+      "body": "{buyer} has the promise of {realm}'s chief, pressed in red on a hide, a hand like a squashed toad. \"Canoe logs. Dugouts, lodge posts, long poles. The chief pays me by the log. I pay the sower by the log. Logs don't pay anybody, that's the beauty of them.\" A beam. \"Now. Those wood-people are a bit of a snag. Clear the path for my cutters, and there's a log's worth in it for you. A big log.\"",
+      "journal": "{buyer} holds {realm}'s promise for the logs and wants {slope} cleared.",
+      "choices": {
+        "coin": {"text": "Take the shells. Clear the path.", "hint": "Paid now. The first trees fall, and the wood-people know who helped.",
+                 "result": "\"Splendid. Cutters start at the bottom tomorrow. Top's always more fun.\""},
+        "fair": {"text": "Pay the sower double, and plant back.", "hint": "Agreed, to shame you. The cutting goes on, just slower.",
+                 "result": "{buyer} sighs like someone being cast out. \"Double. Plant back. Next you'll want me to say sorry to the squirrels.\""},
+        "not": {"text": "The slope isn't for trading.", "hint": "The chief's red hand beats an opinion. The cutting goes on.",
+                "result": "\"Everything's for trading,\" says {buyer}, kindly. \"Some of it just doesn't know yet.\""}
+      }
+    },
+    "w5": {
+      "title": "Wolves on the Quarry Trail",
+      "body": "{miner} has a bound forearm and a dog with three legs. \"Wolves. Back since they started cutting the low slope. Nowhere else to go, see, so they come here.\" A scratch for the dog. \"Took two dogs and a boy's fur. Boy wasn't in the fur. Lucky.\" A nod at the brush. \"Burn the hill, the wolves go, I get at the flint. Or I get eaten. Choices.\"",
+      "journal": "{miner} wants to burn the brush on the hill to drive the wolves off.",
+      "choices": {
+        "burn": {"text": "Burn the brush. Drive them off.", "hint": "Wolves gone, flint open. Fire on the hill is fire on the springs.",
+                 "result": "The fire runs uphill faster than anyone likes. By morning the wolves are gone, and so is a lot else.",
+                 "effects": {"1": {"text": "Smoke on the quarry trail. They burned the hill for the wolves."}}},
+        "spare": {"text": "Leave the wolves. Move your dogs.", "hint": "More dogs lost, maybe worse. The wood stays whole.",
+                  "result": "{miner} spits. \"Easy said by someone with all their dogs.\" But the dogs get moved."},
+        "heal": {"text": "Let me see that bite.", "hint": "Your old craft. The arm heals clean, and the digger listens.",
+                 "result": "Moss, spit, a word you don't say by the fire. The swelling goes down by evening. \"All right,\" says {miner}. \"I'll leave the hill be. For now.\""}
+      }
+    },
+    "w6": {
+      "title": "Water at the Weir",
+      "body": "The first logs from the low slope were floated down. Now they're jammed in the weir like teeth in a bad mouth, and last night's rain is piling up behind them. The stakes groan. {buyer} stands on the bank in good hide boots, frowning at the water as if it owed shells. \"Bad luck. Rivers are like that.\" The weir-keeper is shouting. Nobody is listening to the weir-keeper.",
+      "journal": "Logs from the cut slope have jammed the weir. The water is rising.",
+      "choices": {
+        "pay": {"text": "Pay people to clear the weir now.", "hint": "Your shells save the weir. {buyer} keeps every one of theirs.",
+                "result": "Six of them, ropes of bark, one broken arm. The logs go through with a crack like thunder. The weir holds."},
+        "make": {"text": "Make {buyer} clear those logs.", "hint": "You may get laughed at. Then the weir is on its own.",
+                 "result": "You put it plainly in front of the weir-keeper and everyone on the bank."},
+        "let": {"text": "Let it go. Not your weir.", "hint": "The water decides.",
+                "result": "You walk back up the path. Behind you the stakes go quiet."}
+      },
+      "clock": {"text": "The rain kept on. In the night the stream burst its banks and the weir went out."}
+    },
+    "w7": {
+      "title": "Black in the Seed-Grass",
+      "body": "{farmer}'s new patch at the wood's edge has come up black. Rot from the root. A stalk held out like proof. \"First good soil in years, and it goes like this. My man says it's the wood's curse. I say it's damp.\" A jaw working. \"I don't care which. Tell me what to do. Burn the whole slope and dig it, or go crawling to the wood-people. I'll do either. I won't do nothing.\"",
+      "journal": "Blight on {farmer}'s new patch. An answer is wanted: dig the whole slope, or make terms with the wood.",
+      "choices": {
+        "plough": {"text": "Cut it all. Dig it all.", "hint": "Fields for every family. The springs pay later.",
+                   "result": "\"Right,\" says {farmer}. \"Right.\" It sounds as if the other answer was the one hoped for."},
+        "terms": {"text": "Go to the wood-people with an offer.", "hint": "Slower fields, rules on cutting. Nobody gets all they want.",
+                  "result": "\"Terms. Fine. Not on my knees.\""},
+        "stones": {"text": "Ask the stones what they want.", "hint": "The land may ask more of you than of the sower.",
+                   "result": "{farmer} stares. \"Ask the stones. Right. You do that. I'll sharpen my axe.\""}
+      }
+    },
+    "w8": {
+      "title": "Terms",
+      "body": "{speaker} hears the offer out, chewing a grass stem. \"Rules. Not chants. Rules I can hold someone to.\" Fingers count it off. \"One tree down, two trees in. Nothing cut above the springs. Nothing cut in the nesting moons. And one day a year {home} comes up here and sees what it's eating.\" The stem gets spat out. \"Or buy the slope outright from the chief's log trader, and nobody cuts at all. Dearer. Simpler.\"",
+      "journal": "{speaker} offers terms for cutting, or a price to keep the slope whole.",
+      "choices": {
+        "covenant": {"text": "Mark the rules on a post. Bring them to the dancing ground.", "hint": "The trader and the sower must swallow it in front of everyone.",
+                     "result": "{speaker} marks it in charcoal on bark, in signs much neater than yours."},
+        "buy": {"text": "Buy out the log promise.", "hint": "Nobody cuts. Your pouch is empty and the sower has no field.",
+                "result": "{buyer} takes your shells and tears the promise-hide with real grief. \"Canoes. They'd have been beautiful canoes.\""},
+        "nothing": {"text": "No terms. Not one more tree.", "hint": "You stand on the trail with nothing but your body.",
+                    "result": "\"That's not terms,\" says {speaker}. \"That's a fight. All right. I'll bring cousins.\""}
+      },
+      "clock": {"text": "{buyer} stopped waiting. The cutters are gathering on the dancing ground with axes."}
+    },
+    "w9": {
+      "title": "The Axe Day",
+      "body": "Two sledges of axes and adzes on the dancing ground, and cutters eating breakfast on them. {buyer} has a tally stick. {farmer} has a hoe and a face like a laced door-hide. Wood-people stand at the edge of the ground in a line, saying nothing, which is louder than saying something. \"Lovely morning for it,\" says {buyer}, to nobody. Then, to you: \"Well? Are we cutting, or are we sitting round a fire talking?\"",
+      "journal": "The cutters are on the dancing ground. Cut, make terms, or stand on the trail.",
+      "choices": {
+        "cut": {"text": "Let them cut.", "hint": "Fields, trade shells, full bellies. The springs fail later.",
+                "result": "The sledges move off. By evening you can hear the slope coming down, one long crack at a time."},
+        "rules": {"text": "Call out the rules for cutting.", "hint": "Everyone gets less than they wanted, in front of everyone.",
+                  "result": "You call them out. {buyer} groans. {farmer} laughs out loud at 'nesting moons'. Then {farmer} presses a red hand to the post, and the trader has to."},
+        "road": {"text": "Stand on the trail.", "hint": "If the crowd stands with you, the wood is kept. If not, the land answers."}
+      }
+    },
+    "w10": {
+      "prompt": "Put your hand on the warm stone",
+      "title": "The Keeper's Stone",
+      "body": "{land} at midnight. The stone under your hand is warm, like a sleeping animal. {stag} is there, closer than before, close enough to smell: moss and wet stone. Nobody says anything. Then you understand anyway: somebody has to stand between the camp and the wood, and listen to both, and be blamed by both. {mother} does not ask twice. You will not be thanked.",
+      "journal": "At {land}, the land offers you the keeping of the wood.",
+      "choices": {
+        "warden": {"text": "Keep your hand on the stone.", "hint": "You become the wood's keeper. Both sides will blame you forever.",
+                   "result": "The stag lowers its head. When you look again, it's a white rock in the moonlight. It always was."},
+        "no": {"text": "Take your hand away. It's theirs to settle.", "hint": "You go back to the people instead.",
+               "result": "The stone is cold at once. Somewhere a wolf laughs."}
+      }
+    },
+    "w11": {
+      "title": "Downhill",
+      "body": "The weir is a brown river and the fish traps are gone in it. Baskets float past. {speaker} is knee-deep, hauling a child's goat by the horns. \"It doesn't hate you,\" {speaker} shouts over the water. \"It's not that clever. It's just downhill.\" The goat is shoved at you. \"Dig, or don't. The next rain's tomorrow.\"",
+      "journal": "The weir is flooding. {speaker} is there, digging.",
+      "choices": {
+        "dig": {"text": "Dig. All night.", "hint": "Save the weir if you can. A burned hill makes it harder.",
+                "result": "You dig with an antler pick, then a flat stone, then your hands."},
+        "pay": {"text": "Pay every pair of hands in {home} to dig.", "hint": "Shells buy picks. Picks buy time.",
+                "result": "Forty people by midnight. The bank holds, just. The weir stinks for a moon, but it stands."},
+        "go": {"text": "Let it go.", "hint": "The weir goes under. The land has made its point.",
+               "result": "You carry the goat up the hill. It is the only thing anybody thanks you for."}
+      }
+    }
+  },
+  "endings": {
+    "kept": {
+      "title": "The Wood Kept",
+      "text": "The slope stays whole. {buyer} takes the promise to another valley, sulking. {farmer} sows the tired patches again and does not speak to you at the long hearth. In the deepwood, at night, the wolves start singing again.",
+      "later": "A year later logs are dear and seed is dearer; the springs run clear and the weir fills fat and slow. Half of {home} says you saved the valley. The other half says you starved it.",
+      "after": {"title": "Not Speaking to You",
+        "body": "{farmer} keeps digging. \"Third sowing. It won't come to much.\" The stick hits a stone. \"My youngest went up to hear the wolves. Came back with eyes like full moons. I haven't seen that child so happy since the thin years started.\" Nothing for a while but the digging stick. \"So I'm not speaking to you. I just thought somebody should tell you that as well.\""},
+      "effects": {
+        "5": {"text": "Wolves on the deepwood trail again. Some folk are pleased about it."},
+        "6": {"text": "Not a tree fell and not a field grew, and the wolves came home, and the springs ran true."}
+      }
+    },
+    "plough": {
+      "title": "The Digging Stick Wins",
+      "text": "The slope comes down. The logs go off to be canoes, the stumps are burned, and {farmer}'s children eat cakes from black soil. There are shells at the long hearth and fat in the broth. {speaker} is not seen at the camp again.",
+      "later": "A year later {home} is fat and loud. Three years later the first spring on the slope runs dry, then the second. The weir fills thinner every summer. Nobody can say exactly when it started.",
+      "after": {"title": "Two Hundred and Six",
+        "body": "{speaker} is sitting on a fresh stump, counting rings. \"Two hundred and six. This one was here before {home} was.\" A thumb on the sap. \"I went round the springs this morning. Forty-one, all running. They don't know yet.\" The thumb is wiped on a legging. \"It takes a while to reach the water. Winters, maybe. Come up and look at them now and then. I'd want to have seen it, if I were you.\""},
+      "effects": {"6": {"text": "Good black soil up where the deepwood was. Plenty for everybody."}}
+    },
+    "covenant": {
+      "title": "The Promise of the Slope",
+      "text": "The rules are cut into a post at the trail head: one down, two in; nothing above the springs; nothing in the nesting moons. {farmer} gets two fields, not five. {buyer} gets half the canoes. And once a year, on the Green Day, {home} walks up into the deepwood and eats there, and looks.",
+      "later": "A year later the Green Day is the camp's favourite feast, mostly for the berry mash. The post at the trail head has been argued over, kicked, and painted again. Nobody has broken it. The springs run.",
+      "after": {"title": "Is That a Tree or a Bush?",
+        "body": "{farmer} and one of the wood-people are arguing at the post, and both turn on you. \"Is that a tree or a bush? If it's a bush it doesn't count.\" It is a very large bush. \"One down, two in, it says. It doesn't say how big a two.\" A sapling is waved. \"Seven sleeps we've had this rule, and I've been up here for six of them. I've never talked so much to wood-people in my life.\" The thought seems to arrive late. \"They've good honey.\""},
+      "effects": {
+        "5": {"title": "The Promise of the Slope", "text": "On the deepwood slope: one tree down, two in. Nothing cut above the springs nor in the nesting moons. The Green Day is kept by all of {home}."},
+        "6": {"text": "One down, two in, and none by the spring, and come the Green Day we go up and we sing."}
+      }
+    },
+    "revenge": {
+      "title": "The Land's Answer",
+      "text": "The weir is gone: stakes on their sides in the mud and the weir-keeper sitting on one. The low terraces silt over. The water that came off the cut slope had nowhere else to go, and it went through {home}. {speaker} says nothing. There is no need.",
+      "later": "A year later the weir is a tangle the children dare each other into. Fish come in by sledge from the next valley, dear. The slope above it is bare and gullied, and every hard rain, people look up.",
+      "after": {"title": "Only Rain",
+        "body": "The weir stakes lie in the mud with a duck on them. {farmer} is digging for anything with a handle. \"Found the weir-keeper's good spear. Found somebody's goat.\" The stick goes in. \"I set those markers up on the slope myself. One by one. You can see from here where they were. I can't stop looking up.\" Another heave of mud. \"It's only rain, they say. It's only rain.\""},
+      "effects": {
+        "4": {"text": "The weir went under in one night. They say the wood did it. They say it quietly."},
+        "5": {"text": "We cut the hill and the hill came down, and the weir went under, and half the camp."}
+      }
+    },
+    "warden": {
+      "title": "Keeper of the Wood",
+      "text": "You come down from the stones different, and people can tell. Wood-people nod to you on the trail. {farmer} brings you quarrels with the slope; {buyer} brings you promises, and complaints. You say yes to some and no to more. Both sides blame you. That is the task.",
+      "later": "A year later the slope is cut a little, carefully, by your say-so. {stag} has been seen twice, once at the edge of the dancing ground. Children ask you if you talk to it. You tell them the truth: no. It talks to you.",
+      "after": {"title": "One Log",
+        "body": "{buyer} has walked all the way up here in the good boots. \"One log. I'm asking for one log. I was promised that I might ask.\" A notched stick is produced to prove it. \"Everyone says, go and see the keeper. The sower says it. The wood-people say it. My own haulers say it, and they pull their hoods back.\" A puzzled look, almost respectful. \"What in the world happened to you up there? You look just the same. Nearly.\""},
+      "effects": {
+        "4": {"title": "The wood has a keeper", "text": "{you} keeps the deepwood now. Ask before you cut."},
+        "5": {"text": "Ask the keeper, ask the stone, and the stag goes white where the wood is grown."}
+      }
+    },
+    "reclaimed": {
+      "title": "The Wood Walks In",
+      "text": "{home} fell, and the people who could leave, left. Nobody cuts a slope for a camp that isn't there. By the next spring there are saplings in the terraces and fox-tracks on the dancing ground.",
+      "later": "A year later the deepwood has taken the first row of huts. {speaker} was seen on the old dancing ground, counting saplings, not smiling, not sad.",
+      "after": {"title": "Acorns",
+        "body": "{speaker} has a pouch full of acorns and is not planting them. \"No need. Jays do it.\" A look down the trail toward {home}, where there is no smoke. \"I wanted them off the slope. I never said off the earth.\" A fox crosses the path, in no hurry. \"Somebody down there used to leave a bone out for my dog. I never asked the name.\""},
+      "effects": {"1": {"text": "The camp went down and the wood came in, and the ground grew green the way it had been."}}
+    }
+  },
+  "adapt": {
+    "dead:speaker": {"note": "{speaker} was found dead on the deepwood trail. Nobody speaks for the wood now. {buyer}'s cutters are already knapping new axes."}
+  }
+}

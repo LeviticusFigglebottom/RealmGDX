@@ -18,6 +18,18 @@ and who answers the interact key) and `game/tests/z/test_z_long_play.gd` (30 day
 | Toasts | **`ValleyHUD.show_toast`**: a toast that comes before the last one could be read stacks above it (three lines, newest first) | - | Done (0 of 198 erased in 30 days) |
 | Theme dialogue | **`data/themes/<theme>/dialogue`** (T's B5 data theme) | P's pack folder `game/themes/<theme>/data/dialogue` is gone; its town talk moved | Done |
 | The war band's muster and the drill-master | The muster stands at the training yard's south rail, level with Ser Aldric's post; the drill-master keeps the ground west of the drill ring | - | Done (INBOX_Z item 6) |
+| The war band's muster and the recruiting serjeant (U enlist) | The muster is the player's own men, at the yard's south rail; the serjeant hires the player out to a realm's host and stands east of the yard at (51, 25.5), nothing else within 4 m. One card at a time: the campaign's cards come first | - | Measured on `cloud-z-next3` |
+
+| A war's decree: X's price and U's war | The host is **U's** `war_levy_estimate`; its price is **X's** `directive_cost`; the card shows that sum and the treasury | - | Done |
+| A bed in town | **`TownLife.no_bed`** holds the Flagon's two rules (from dusk; not while the watch is after you) for every inn; the clock is `ValleyOrientation.after_rest` | CT's inns ask before they take the money | Done |
+| A place found on foot | **Y's sight** (past thin trunks and passers-by) | SK's scouting lengthens it | Done |
+| What a forged piece sells for | **W's** worth and glut | SK's perks multiply it once; no second town factor | Done |
+| The fine on a crime | **X's** `fine_for` | SK's perk multiplies it (`bounty_for`) | Done |
+| A trip's hours | one pace, `ValleyRoadTravel._pace_of`, for the card and the clock | - | Done |
+| A fall in a dungeon | **DB** tells the story | **X** draws the fade and passes the hours | Done |
+| Somebody runs up with news: the war's man (U) and the town's (MQ) | **`WarMessenger.afoot`** says whether the war's is about; he goes first | `ValleyMatters` sends nobody meanwhile; one of the town already on his way finishes, and the war's man waits (`runner_out`) | Done (VM16, planted) |
+| New systems in the first hour | **`ValleyFirstHour.may_meet`** and `data/ui/first_hour.json`; what was met is saved in the guided road's own state (`met`) | Every system that reads the key gives its name to `ValleyKeyGate.yields`; life providers are named in the data | One before Marta's welcome, then one in ten minutes (`test_z_one_on_the_way`) |
+| Notices | **`ValleyFirstHour.tell`** paces them: one new system in ten minutes at first, one paced notice on arriving in a town (CT) | - | Done |
 
 ## One purse
 
@@ -44,5 +56,4 @@ played life by `game/tests/w_ledger/test_w_one_ledger_journey.gd` (buy, steal, g
 ## Open, for the PC and the owner
 
 - Soak: classic 5 of 6 and v2 5 of 6 with `160c803b` (see `docs/WORLD_VITALITY.md` run Z).
-- `test_walked_valley_soak` (P) needs recalibrating on the fixed clock (it was tuned on a Chronicle that ran twice a day).
-- Memory: a night's autosave keeps about 3 MB in the walked scene (`STATUS_Z.md`).
+- The purse: Belorgard starts with 2000 and gets 160 a day, and that stays (the lead, 22 December); demand for the same goods is to fall instead (N, W).
