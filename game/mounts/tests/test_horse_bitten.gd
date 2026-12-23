@@ -5,7 +5,8 @@ extends SceneTree
 ##   HB2  in the saddle, standing: within 25 s she is bitten, he is not; he is told; she shies and is slower for it
 ##   HB3  left standing there she throws him in the end: he is alive on his feet's side of her, she runs, and she is not dead
 ##   HB4  with nothing left she carries nobody, and says why; rested a little she does
-##   HB5  he who gallops away gets away
+##   HB5  he who gallops away gets away, on a sound horse and on one that is nearly spent
+##   HB9  the HUD can ask how she fares while he rides
 ##   HB6  the save: her wounds come back; a sound horse is written as she always was
 ##   HB7  Maud dresses her wounds for coin; a night in the stall does it without
 ##   HB8  in a lair: what is lower than her belly has the horse, a bear or a troll has him
@@ -148,23 +149,38 @@ func _run() -> void:
 	hb.wounds.rest(240.0, false)
 	_ok("HB4", String(no["error"]) == "hurt" and vm.last_toast == MountData.prompt("spent") and bool(vm.can_mount(0)["ok"]), "\"%s\": \"%s\"; four hours later %s" % [prompt, vm.last_toast, vm.can_mount(0)])
 
+	for left: float in [1.0, 0.01]:                    # sound, and with next to nothing left
+		await _meet(true)
+		bites.clear()
+		for i in 600:                                    # until they are after him
+			await physics_frame
+			if ce._wolves.any(func(w: Dictionary) -> bool: return bool(w["aggro"]) and String(w["state"]) == "circle"):
+				break
+		hb.wounds.hp = HorseWounds.most() * left
+		var bitten0 := bites.size()
+		var away := a.global_position - (ce._wolves[0]["pos"] as Vector3)
+		hb.heading = atan2(away.x, away.z)
+		lv.player_ctrl.cam_yaw = hb.heading + PI
+		Input.action_press(&"move_forward")
+		Input.action_press(&"sprint")
+		var start := a.global_position
+		var fastest := 0.0
+		for i in 720:
+			await physics_frame
+			fastest = maxf(fastest, hb.speed)
+		Input.action_release(&"move_forward")
+		Input.action_release(&"sprint")
+		var wolf := float(ce._brain.pack("deepwood").get("chase_speed_mps", 5.4))
+		_ok("HB5", vm.is_mounted(0) and bites.size() - bitten0 <= 1 and _pack_dist() > 20.0 and fastest > wolf + 1.0,
+			"with %.0f %% of her strength, twelve seconds at a gallop: %.1f m/s (a wolf %.1f), %.0f m on, the nearest wolf %.0f m behind, %d bites" % [left * 100.0, fastest, wolf, a.global_position.distance_to(start), _pack_dist(), bites.size() - bitten0])
 	await _meet(true)
-	bites.clear()
-	on_him[0] = 0
-	for i in 600:                                    # until they are after him
-		await physics_frame
-		if ce._wolves.any(func(w: Dictionary) -> bool: return bool(w["aggro"]) and String(w["state"]) == "circle"):
-			break
-	var away := a.global_position - (ce._wolves[0]["pos"] as Vector3)
-	hb.heading = atan2(away.x, away.z)
-	lv.player_ctrl.cam_yaw = hb.heading + PI
-	Input.action_press(&"move_forward")
-	Input.action_press(&"sprint")
-	var start := a.global_position
-	await _ticks(720)
-	Input.action_release(&"move_forward")
-	Input.action_release(&"sprint")
-	_ok("HB5", vm.is_mounted(0) and bites.size() <= 1 and _pack_dist() > 20.0, "twelve seconds at a gallop: %.0f m on, the nearest wolf %.0f m behind, %d bites" % [a.global_position.distance_to(start), _pack_dist(), bites.size()])
+	var shown: Array[StringName] = []
+	for left: float in [1.0, 0.5, 0.2]:
+		hb.wounds.hp = HorseWounds.most() * left
+		shown.append(vm.ridden_hurt(0))
+	vm.dismount(0, true)
+	shown.append(vm.ridden_hurt(0))
+	_ok("HB9", shown == ([&"", &"hurt", &"badly", &""] as Array[StringName]), "what the HUD may show: sound, hurt, badly, on foot: %s" % [shown])
 
 	await _meet(false)
 	var sound := vm.capture_slot(0)

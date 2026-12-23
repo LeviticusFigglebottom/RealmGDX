@@ -729,6 +729,14 @@ func _on_bitten(lost: float, push: Vector3, point: Vector3, slot: int, horse_id:
 		_toast(MountData.prompt(["bitten", "hurt", "badly"][stage - 1]))
 
 
+## For the HUD: how the horse he is riding fares: &"" (on foot, or she is sound), &"hurt" (slower), &"badly" (she may throw him).
+func ridden_hurt(slot: int) -> StringName:
+	var hb := body(slot, String(riding[slot])) if riding.has(slot) else null
+	if hb == null:
+		return &""
+	return &"badly" if hb.wounds.badly() else &"hurt" if hb.wounds.hurt() else &""
+
+
 func _throws_after(slot: int) -> int:
 	var gear := ValleySaddle.find(host)
 	return int(HorseWounds.rf("throws_after", 2.0)) + int(gear != null and gear.can_fight(slot))
