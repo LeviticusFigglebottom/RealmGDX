@@ -312,7 +312,7 @@ func _actions() -> void:
 	u.check(none.is_empty() and strip.said == ["Tra-la, tra-lee..."], "A2 no action is captioned as speech", [none, strip.said])
 	strip.free()
 	if (gate as Object) is Node:
-		(gate as Object).call(&"free")
+		((gate as Object) as Node).free()
 	var rig := VoxelRig.new()
 	rig.say([["*Takes a swig from a flask*", "rest"]])
 	var still: bool = rig._talk_ms <= Time.get_ticks_msec()

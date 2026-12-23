@@ -641,13 +641,21 @@ static func _chron_opts(q: Dictionary, run: Dictionary, e: Dictionary) -> Dictio
 	return opts
 
 
-## The Chronicle's cart of a quest about late wagons, while it is on the road (0: it is not).
+## The Chronicle's cart of a quest about late wagons, while it is on the road; else another bound for the same town, whose
+## coming in answers the notice as well (0: there is none).
 static func _cart_of(s: ValleySession, q: Dictionary) -> int:
 	var id := int((q["subject_ids"] as Array)[0]) if not (q["subject_ids"] as Array).is_empty() else 0
+	var other := 0
 	for c: Variant in s.chronicle.call(&"view").call(&"get_active_caravans"):
-		if c is Dictionary and int((c as Dictionary).get("id", 0)) == id and String((c as Dictionary).get("status", "idle")) != "idle" and int((c as Dictionary).get("destination", 0)) != 0:
+		var row: Dictionary = c if c is Dictionary else {}
+		var to := int(row.get("destination", 0))
+		if to == 0:
+			continue
+		if int(row.get("id", 0)) == id and String(row.get("status", "idle")) != "idle":
 			return id
-	return 0
+		if other == 0 and to == int(q.get("settlement_id", 0)) and String(row.get("order_token", "")) in ["trade", "return"]:
+			other = int(row["id"])
+	return other
 
 
 ## What he did, as the town knows it (whoever saw it), with the Chronicle's own deed when `more` names one.

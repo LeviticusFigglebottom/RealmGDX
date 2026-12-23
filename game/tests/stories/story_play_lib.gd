@@ -974,6 +974,18 @@ func greet() -> Array:
 	return out
 
 
+## Passes the nights until the map says so, and hears it. "" when nobody came in sixteen nights.
+func hear_after(title: String) -> String:
+	want_span = ""
+	for _n in 16:
+		var said := await _hear_after_now(title)
+		if said != "":
+			return said
+		await sleep_flagon("(a week after the ending)")
+	lost_here("after", "nobody had a word about it")
+	return ""
+
+
 ## If the map says "X has a word for you (title)": goes there, hears it. The words on the card, or "".
 func _hear_after_now(title: String) -> String:
 	for p: Dictionary in pins():
