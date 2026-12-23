@@ -1,4 +1,4 @@
-# Result 1223_191357_dungeons (part, 2 to come, 19:21 UTC, by GT8)
+# Result 1223_191357_dungeons (part, 2 to come, 19:22 UTC, by GT8)
 - branch: claude/prod-ladders@b3aa7e76; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -98,5 +98,9 @@ SUMMARY test_site_ladders: 1 passed, 4 failed
 ```
 
 Run on claude/prod-ladders b3aa7e76, as the text asks; the header names another branch.
+
+**test_ladder_in_play: 4 of 4 green on its first run** (whole output below); `--plant=guard`: LP1 red as asked, LP2 and LP3 with it. op_lint and lambda_lint clean.
+
+**test_site_ladders: LA1 to LA4 green, LA5 and LA6 red,** both at the rigging of the Widow's Light. LA5: he takes it, reaches its foot and can climb out, but the key at the foot of level 1's ladder leads to **level 0**, not on to level 2. LA6: "no ladder in level 2 of the slot (laid_widows_light)". The place's data has the link once, `{"from": "rigging", "to": "rig_foot", "kind": "ladder"}`; so either rig_foot does not lie where the test looks for it (level 2), or the link is found at the wrong level. `--plant=bare`: LA2, LA3, LA5, LA6 red, though LA5 and LA6 are so without it too and prove nothing yet.
 
 
