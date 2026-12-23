@@ -46,6 +46,7 @@ static func come_home(host: Node, road: Dictionary) -> Dictionary:
 		res = JourneyPurse.apply_return(session, p_slot, road["purse_out"] as Dictionary)
 		if bool(road.get("taken", false)) and session.get("journey") is Dictionary:
 			(session.get("journey") as Dictionary)[MARK] = {"taken": true}
+	ValleyUpland.come_home(host, p_slot, road)      # lane N: what he did with his pines above Halungard
 	var gone := int(road.get("minutes", 0))
 	var from := place_words(String(road.get("from", "dungeon")))
 	if gone > 0:
