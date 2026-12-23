@@ -6,6 +6,8 @@
 
 GT4 also added two prints (no change of what he does): `GT4 long: ...` when no blow has fallen for 15 s, and `GT4 left: ...` for every foe alive at the end; from the second own-knife run on.
 
+**So far:** in every run that asked, the one foe "left" is the same: `barrow_skeleton_1` in `hero_room`, never woken (`awake` false to the end). He walks the round of the rooms and passes without waking it; every foe that came for him is dead. So "1 left" here means he got through all that met him, and the driver ended by itself. The runs own1, staff1 and sword1 ended before that print was in; there too one was left. **Only the staff that stands still does badly: 24 downs in still1.**
+
 | run | who | end | downs | by whom | bandages, food used | lowest health after a fight | longest fight | below, s | casts begun, left, broken, given up, longest without a spell | stood still |
 |---|---|---|---|---|---|---|---|---|---|---|
 | own1 | own knife | **round of the rooms ended**, 1 of 7 left | 0 | - | 0, 1 | 24 | 75.0 s | 234 | - | 1 fights to the time limit without a loss of health |
