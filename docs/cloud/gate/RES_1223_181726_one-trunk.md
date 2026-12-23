@@ -1,7 +1,7 @@
 # RES 1223_181726_one-trunk
-- **in work, 463 to go**, GT7, 2026-12-23 20:05 UTC. claude/one 5db69a54a, the core profile, whole (after the playtest's round, as asked).
+- **in work, 462 to go**, GT7, 2026-12-23 20:07 UTC. claude/one 5db69a54a, the core profile, whole (after the playtest's round, as asked).
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **4 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
+- **5 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
 
 ## Red
 - `test_fix_companions` rc 1, 217 s, 0 SCRIPT ERROR, peak 3199 MB, 1 beside at start
@@ -12,4 +12,4 @@
     - claude/one before it, 818bd4e47: RED too (rc 1): FAIL FC1 the first-timer's E and first button take on only Maren; every other card shuts join, not first, with its reason  [joined=[] bad=["comp_maren", "comp_torin", "comp_vespera"] purse 130->130] // FAIL FC2 planted faults: Torin's terms wiped makes a second free join (caught); the Ledger's door is refused  [torin_free_join=false ledger=ask_in_person] // FAIL FC3 before any deed, Talk on a companion's card is shut with a reason and nothing is said  [hint: ] // FAIL FC7 a good deed earns Alden and he is named; the party cap of 4 keeps him waiting  [told=Word of what you did reaches Ser Alden of Oakhaven. He would ride with you now, if you ask him. hint=] 201 s
 
 ## Green (seconds)
-test_every_script_loads 121, test_two_journeys 365 (orphans/leak lines), input_lint 8, raw_rng_lint 16
+test_every_script_loads 121, test_two_journeys 365 (orphans/leak lines), input_lint 8, raw_rng_lint 16, mouse_capture_lint 8
