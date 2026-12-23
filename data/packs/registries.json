@@ -3254,6 +3254,11 @@
    "collections": []
   },
   {
+   "id": "surfacing.scenic",
+   "match": "surfacing/scenic.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.onward",
    "match": "surfacing/onward.json",
    "collections": []
