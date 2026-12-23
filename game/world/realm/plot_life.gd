@@ -240,7 +240,7 @@ func _doom(lv: Node, s: int, t: Dictionary, before: Dictionary) -> void:
 	elif kind in ["prison", "gallows"] and not _sat:  # judged, and never led away
 		_serve(lv, s, kind, {"ruler": String(_st.get("sentence_ruler_name", ""))})
 	elif kind == "" and String(before.get("sentence", "")) == "exile":
-		lw.answer_all(s)
+		_lift(lv, s)
 		_say(lv, W("border.over"))
 	elif kind == "" and _sat and String(before.get("sentence", "")) != "":      # a new ruler has opened the prisons
 		ValleyLawLife.of(lv)._check_release(lv, true)
@@ -663,7 +663,7 @@ func answer(lv: Node, s: int, kind: String, id: String) -> void:
 		"border:pardon":
 			var bv := _border_vars(_st, now)
 			if bool(desk.way_out(s, "pardon", 0, int(_st.get("pardon_cp", 0))).ok):
-				ValleyLaw.of(lv.get(&"session")).answer_all(s)
+				_lift(lv, s)
 				_st = desk.state(s)
 				_say(lv, W("border.said.pardon", bv))
 		"meet:tonight":
@@ -852,9 +852,29 @@ func _watch_border(lv: Node) -> void:
 		open(lv, "border")
 
 
+## A guard has a banished man by the collar: the border's card, not the arrest's. False when he is not banished.
+static func stopped(lv: Node, guard: String) -> bool:
+	var me := of(lv)
+	if me == null or String(me._st.get("sentence", "")) != "exile":
+		return false
+	if me.card_kind() == "":
+		me._guard = guard
+		me.open(lv, "border")
+	return true
+
+
 func _border_vars(st: Dictionary, now: int) -> Dictionary:
 	return {"guard": _guard, "ruler": String(st.get("sentence_ruler_name", "")), "realm": String(st.get("sentence_realm_name", "")), "sum": VoiceWords.money(int(st.get("pardon_cp", 0))),
 		"days": VoiceWords.count(maxi(1, ceili(float(int(st.get("sentence_due", 0)) - now) / float(PlotThread.DAY))), "day")}
+
+
+## The price is off his head: every charge is answered; what he broke out of is forgiven, and the watch gives back what it kept.
+static func _lift(lv: Node, s: int) -> void:
+	var lw := ValleyLaw.of(lv.get(&"session"))
+	lw.answer_all(s)
+	if lw.owed_hours(s) > 0:
+		lw.start_sentence(s, 0, "")
+		lw.release(s, true)
 
 
 func _border_card(lv: Node, s: int, out: Dictionary) -> void:

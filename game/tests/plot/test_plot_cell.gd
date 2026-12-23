@@ -112,15 +112,18 @@ func _ways_out(_was: int) -> void:
 	# The bars: F9 after each try, an hour later each time, until he has been both caught and out.
 	var caught := false
 	var out := false
-	for i in 9:
+	for i in 12:
 		if caught and out:
 			break
 		await _close_cards()
-	await _press(&"quick_load")
+		await _press(&"quick_load")
 		await _frames(30)
-		for _h in i:
+		if i > 0:                                     # another hour, another throw
 			await _cell_card()
 			await _click("wait_hour")
+			await _frames(4)
+			await _close_cards()
+			await _press(&"quick_save")
 			await _frames(4)
 		await _cell_card()
 		had = p.purse()
@@ -156,9 +159,10 @@ func _border(lw: ValleyLaw) -> void:
 	seen = await _find_guard()
 	had = p.purse()
 	var price := int(_plot().pardon_cp)
+	var why := "seen %s, open: %s, card %s, at %s, hour %d" % [str(seen), _open_things(), str(_card_ids()), str(v.player_actor.global_position), _hour()]
 	await _click("pardon")
 	await _frames(20)
-	_ok("EXILE", "a pardon bought: of the realm again, nobody's outlaw, no price on his head", seen and String(_plot().sentence) == "" and not bool(_plot().outlaw) and int(_plot().realm) != 0 and lw.bounty(0) == 0 and p.purse() == had - price, "%d -> %d, bounty %d" % [had, p.purse(), lw.bounty(0)])
+	_ok("EXILE", "a pardon bought: of the realm again, nobody's outlaw, no price on his head", seen and String(_plot().sentence) == "" and not bool(_plot().outlaw) and int(_plot().realm) != 0 and lw.bounty(0) == 0 and p.purse() == had - price, "%d -> %d, bounty %d, %s, %s" % [had, p.purse(), lw.bounty(0), why, str(_life().said.slice(-2))])
 
 
 ## Walks up to a guard who is about.

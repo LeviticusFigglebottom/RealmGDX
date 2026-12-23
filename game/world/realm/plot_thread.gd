@@ -35,7 +35,7 @@ const DARK_TO_H := 4
 const STRIKE_H := 2
 const WATCH_DAYS := 7               # a ruler who has them watched is told again after this many days
 const KEEP := 16
-const KEY_COME := 0x504C            # "PL"
+const DRAW_COME := 0x504C            # "PL"
 const STAGES: Array[String] = ["", "offer", "warn", "task", "meet", "strike", "idle", "news"]
 const INTS: Array[String] = ["plot", "by", "target", "due", "until", "asked", "misses", "won", "tries", "rest", "since", "ev", "realm"]
 
@@ -109,7 +109,7 @@ static func comes(t: Dictionary, st: Dictionary, now: int, seed_val: int, s: int
 		return false
 	if now - int(t.since) < GRACE_H * 60 or now < int(t.rest) or not in_hours(now, FROM_H, TO_H):
 		return false
-	return RealmRng.draw_chance(seed_val, s + 1, RealmRng.STREAM_POL_PLOT, KEY_COME ^ plot, now / DAY, come_chance(float(st.get("standing", 1.0))))
+	return RealmRng.draw_chance(seed_val, s + 1, RealmRng.STREAM_POL_PLOT, DRAW_COME ^ plot, now / DAY, come_chance(float(st.get("standing", 1.0))))
 
 
 ## Who of the plot's people (Chronicle.plot_people, the leader first) speaks to a stranger: not its leader when there is another; of

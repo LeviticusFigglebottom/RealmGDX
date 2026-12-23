@@ -24,14 +24,17 @@ func _cell_card() -> void:
 	await _frames(4)
 
 
-## F9, then `h` hours by the guard's card: another hour, another throw.
+## F9; not the first try (`h` > 0): an hour by the guard's card, and F5: another hour, another throw.
 func _again(h: int) -> void:
 	await _close_cards()
 	await _press(&"quick_load")
 	await _frames(30)
-	for _i in h:
+	if h > 0:
 		await _cell_card()
 		await _click("wait_hour")
+		await _frames(4)
+		await _close_cards()
+		await _press(&"quick_save")
 		await _frames(4)
 	await _cell_card()
 
