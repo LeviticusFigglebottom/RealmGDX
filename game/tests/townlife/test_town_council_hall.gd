@@ -16,7 +16,8 @@ extends SceneTree
 ##   CH11 he stays for the vote: said in the room with the count, and his word named as it counted
 ##   CH12 the outcome is felt outside: the stalls' prices or the watch's pay, as the council's own data say
 ##   CH13 the turn of the day does not vote again, and the next sitting is a week on
-##   CH14 no word, no difference (planted): the vote counted without his word is what his word is measured against
+##   CH14 his word decided it (planted: the vote counted without it goes the other way)
+##   CH15 the room is drawn as one mesh of its own size, its flames in the glowing surface (headless: built, not looked at)
 ##   godot --headless --path game --script res://tests/townlife/test_town_council_hall.gd
 
 const TD := preload("res://tests/townlife/town_drive.gd")
@@ -196,6 +197,15 @@ func _run() -> void:
 		"%d councillors at their places, those for on one side and those against on the other, %d hearers" % [n_c, hearers],
 		"'%s' put by %s; %s" % [ms[0]["title"] if not ms.is_empty() else "", ms[0].get("tabled_by", "") if not ms.is_empty() else "", str(sides)])
 
+	# Scaffolding: members are talked round by a lobby's own sway until the motion stands one vote short, so that one word can decide it.
+	while mid != "" and bool(vote0["passed"]):
+		var b: Dictionary = (vote0["aye"] as Array)[-1]
+		c.ledger().sway_councillor(fid, mid, int(b["id"]), -ceili(float(b["score"]) + FactionLedger.VOTE_AT + 0.01))
+		var next := c.standing_vote(fid, mid)
+		if int(next["ayes"]) >= int(vote0["ayes"]):
+			break
+		vote0 = next
+
 	# ---- the floor, with every place taken
 	var walked := [await _stroll(listen_at), await _stroll(speak_at), await _stroll(listen_at)]
 	var clear := _blocked(r)
@@ -311,8 +321,8 @@ func _run() -> void:
 	_gate("CH11", c.sittings == sittings + 1 and ch.card_open() and bool(o.get("passed", false)) == bool(full["passed"]) and int(o["ayes"]) == int(full["ayes"]) and int(o["nays"]) == int(full["nays"])
 		and String(ch.last_card["title"]).contains(str(int(o["ayes"]))) and ch.last_text.contains(line) and words.size() == 1 and bool(words[0]["counted"]) == counted,
 		"he stays for the vote: said in the room, with what his word did", "%s | %s" % [ch.last_card.get("title", ""), ch.last_text.replace("\n", " / ")])
-	_gate("CH14", int(bare["ayes"]) == int(vote0["ayes"]) and int(bare["nays"]) == int(vote0["nays"]) and (would.is_empty() or int(bare["ayes"]) != int(full["ayes"]) or int(bare["nays"]) != int(full["nays"])),
-		"planted: with his word taken out the vote is the one he walked in on", "%d to %d without, %d to %d with; it %s" % [bare["ayes"], bare["nays"], full["ayes"], full["nays"], "decided" if counted else "did not decide"])
+	_gate("CH14", counted and int(bare["ayes"]) == int(vote0["ayes"]) and int(bare["nays"]) == int(vote0["nays"]) and (would.is_empty() or int(bare["ayes"]) != int(full["ayes"]) or int(bare["nays"]) != int(full["nays"])),
+		"his word decided it (planted: with it taken out the vote is the one he walked in on, and goes the other way)", "%d to %d without, %d to %d with; it %s" % [bare["ayes"], bare["nays"], full["ayes"], full["nays"], "decided" if counted else "did not decide"])
 	await D.click("leave")
 	await _stroll(Vector3(0, 0, 5.6))
 	await _look(CouncilRoom.DOOR)
@@ -337,6 +347,17 @@ func _run() -> void:
 	await _wait_until(func() -> bool: return _c().today() > d0 and TownCouncilHall.state_of(v) == "open", 12)
 	_gate("CH13", _c().sittings == sittings and _c().sits_in_days() == ValleyCouncil.sits_every() and _c().open_motions(fid).is_empty(),
 		"the turn of the day does not vote again; it sits a week on", "day %d, in %d days" % [_c().today(), _c().sits_in_days()])
+
+	var probe := CouncilRoom.new()
+	var t0 := Time.get_ticks_msec()
+	probe._draw(StandardMaterial3D.new(), StandardMaterial3D.new())
+	var ms_drawn := Time.get_ticks_msec() - t0
+	var drawn := probe.get_node_or_null("Drawn") as MeshInstance3D
+	var box := drawn.mesh.get_aabb() if drawn != null else AABB()
+	var glows := drawn != null and range(drawn.mesh.get_surface_count()).any(func(i: int) -> bool: return (drawn.mesh as ArrayMesh).surface_get_name(i) == "glow")
+	_gate("CH15", drawn != null and glows and absf(box.position.y + 0.25) < 0.01 and box.size.x > CouncilRoom.HALF_X * 2.0 and box.size.z > CouncilRoom.FRONT_Z - CouncilRoom.BACK_Z,
+		"the room is drawn as one mesh", "%s in %d ms" % [str(box), ms_drawn])
+	probe.free()
 
 	print("TOWN COUNCIL HALL: %d/%d passed" % [checks - fails, checks])
 	hall = null

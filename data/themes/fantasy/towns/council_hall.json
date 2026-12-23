@@ -12,7 +12,7 @@
  "speech": {"votes": 1, "votes_member": 2, "member_rank": 2, "reach": 45},
  "looks": {"ruler": "noble", "heir": "noble", "noble": "noble", "official": "official", "priest": "priest", "guard": "guard", "merchant": "merchant", "scholar": "scholar", "other": "noble"},
  "hearer_looks": ["farmer", "merchant", "commoner", "baker"],
- "materials": {"floor": "dflag", "board": "dplank", "wall": "dcobble", "post": "dtimber", "metal": "iron", "fitting": "brass", "cloth": "damask", "trim": "gold", "carpet": "rug", "candle": "wax", "records": "book", "joint": "dmortar", "flame": "lamp", "light": "#ffb86b"},
+ "materials": {"floor": "cstone", "board": "plank", "wall": "dplaster", "post": "dtimber", "metal": "iron", "fitting": "brass", "cloth": "damask", "trim": "gold", "carpet": "rug", "candle": "wax", "records": "book", "joint": "dmortar", "flame": "lamp", "light": "#ffb86b"},
  "words": {
   "way_in": "Go down to the council chamber",
   "way_in_sits": "The council is sitting. Any may hear it, and speak once",
@@ -27,7 +27,7 @@
   "keeper_sub": "Keeper of the council chamber",
   "keeper_body": "\"The council sits {when}. Come down and hear it. You may speak too, once.\"",
   "keeper_nothing": "\"Nothing is before the council. It sits again {when}.\"",
-  "keeper_sitting": "\"They are sitting now. Stand at the rail end of the carpet and listen.\"",
+  "keeper_sitting": "\"They are sitting now. Stand on the carpet and listen.\"",
   "keeper_waits": "\"They will not vote on the town's own business in an empty room. If nobody comes, it waits.\"",
   "fact_table": "On the table",
   "fact_does": "If it passes",
@@ -80,13 +80,13 @@
  },
  "speakers": {
   "lower_tariff": {
-   "aye": ["Carts turn round at our gate and sell in the next town. Take less and they will stay.", "Bread is dear because the road to the stall is dear.", "My neighbours pay this toll twice, in the price and in the queue."],
-   "nay": ["The toll mends the bridge. Who pays when it falls?", "Cut it once and they will ask again by harvest.", "The chest is not so full that we can give it away."],
+   "aye": ["Carts turn round at our gate and sell in the next town. Take less and they will stay.", "Bread is dear because the road to the stall is dear.", "My neighbours pay this toll twice, in the price and in the queue.", "A full market pays us more than a dear one.", "I would sooner count carts than coppers."],
+   "nay": ["The toll mends the bridge. Who pays when it falls?", "Cut it once and they will ask again by harvest.", "The chest is not so full that we can give it away.", "The traders will keep the difference. You will not see it.", "Ask me again when the wall is mended."],
    "abstain": ["I would hear what the stalls say first.", "Both of you are right, and that is no help."]
   },
   "fund_watch": {
-   "aye": ["Two men cannot hold a road and a gate in one night.", "Pay a guard badly and he looks the other way.", "I sleep by the east wall. I want to hear boots."],
-   "nay": ["More spears, and who feeds them? We do.", "A quiet winter, and you want to pay for a loud one.", "The watch has coin enough for ale."],
+   "aye": ["Two men cannot hold a road and a gate in one night.", "Pay a guard badly and he looks the other way.", "I sleep by the east wall. I want to hear boots.", "The road was safe once. It was also watched.", "One robbed cart costs us more than a guard's winter."],
+   "nay": ["More spears, and who feeds them? We do.", "A quiet winter, and you want to pay for a loud one.", "The watch has coin enough for ale.", "A longer spear never caught a thief.", "Mend the lamps first. They cost less."],
    "abstain": ["Show me the nights they were short.", "I could be brought to it, if somebody made the case."]
   }
  }

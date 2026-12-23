@@ -118,6 +118,11 @@ static func candles() -> Array[Vector3]:
 	return [Vector3(-4.3, 1.7, -4.3), Vector3(4.3, 1.7, -4.3), Vector3(4.3, 1.7, 3.9), Vector3(-3.6, 0.95, 4.7)]
 
 
+## The two rings of lights hung from the beams: over the council, and over those who listen.
+static func rings() -> Array[Vector3]:
+	return [Vector3(0.0, 2.45, -1.31), Vector3(0.0, 2.45, 3.69)]
+
+
 func _stand() -> void:
 	body = StaticBody3D.new()
 	body.name = "Walls"
@@ -148,7 +153,7 @@ func _draw(material: Material, glow: Material) -> void:
 		var a := (p[0] as Vector3i) - lo
 		var b := (p[1] as Vector3i) - lo - Vector3i.ONE
 		var g := look(pal, p[2])
-		var k := int(VoxelVolume.hash3(a.x, a.y, a.z) * g.size()) % g.size()
+		var k := g.size() - 2 if p[2] in [&"carpet", &"cloth"] else int(VoxelVolume.hash3(a.x, a.y, a.z) * g.size()) % g.size()
 		vol.fill_box(a, b, g[k])
 	_course(vol, pal, lo, hi)
 	for c: Vector3 in candles():
@@ -159,7 +164,19 @@ func _draw(material: Material, glow: Material) -> void:
 			vol.fill_box(Vector3i(v.x - 2, v.y - 3, v.z - 2), Vector3i(v.x + 2, v.y - 3, v.z + 2), look(pal, &"metal")[1])
 		vol.fill_box(Vector3i(v.x, v.y - 2, v.z), Vector3i(v.x, v.y - 1, v.z), look(pal, &"candle")[1])
 		vol.set_voxel(v.x, v.y, v.z, look(pal, &"flame")[0])
-	vol.bake_sky()
+	for c: Vector3 in rings():
+		var v := Vector3i((c / S).round()) - lo
+		vol.fill_box(Vector3i(v.x, v.y, v.z), Vector3i(v.x, 4 + roundi(HIGH_M / S) - 8, v.z), look(pal, &"metal")[0])
+		for dx in range(-9, 10):
+			for dz in range(-9, 10):
+				var d := Vector2(dx, dz).length()
+				if (d >= 7.5 and d <= 9.2) or ((dx == 0 or dz == 0) and d < 8.0):
+					vol.set_voxel(v.x + dx, v.y, v.z + dz, look(pal, &"metal")[1])
+		for k in 8:
+			var o := Vector2.from_angle(TAU * (k + 0.5) / 8.0) * 8.2
+			var f := v + Vector3i(roundi(o.x), 1, roundi(o.y))
+			vol.set_voxel(f.x, f.y, f.z, look(pal, &"candle")[1])
+			vol.set_voxel(f.x, f.y + 1, f.z, look(pal, &"flame")[0])
 	var mesh: ArrayMesh = vol.build_mesh(Vector2i.ZERO, Vector2i(hi.x - lo.x, hi.z - lo.z), S, Vector3(lo))
 	if mesh != null and mesh.get_surface_count() > 0:
 		var mi := MeshInstance3D.new()
@@ -168,12 +185,13 @@ func _draw(material: Material, glow: Material) -> void:
 		for i in mesh.get_surface_count():
 			mi.set_surface_override_material(i, glow if mesh.surface_get_name(i) == "glow" else material)
 		add_child(mi)
-	for c: Vector3 in candles():
+	for c: Vector3 in rings() + candles():
+		var high := c.x == 0.0
 		var l := OmniLight3D.new()
-		l.position = c + Vector3(-signf(c.x) * 0.3, 0.25, 0.0)
+		l.position = c + (Vector3(0.0, -0.35, 0.0) if high else Vector3(-signf(c.x) * 0.3, 0.25, 0.0))
 		l.light_color = Color.html(String((TownCouncilHall.cfg().get("materials", {}) as Dictionary).get("light", "#ffffff")))
-		l.light_energy = 1.5
-		l.omni_range = 7.5
+		l.light_energy = 3.0 if high else 1.2
+		l.omni_range = 9.0 if high else 5.0
 		l.omni_attenuation = 1.2
 		l.distance_fade_enabled = true
 		l.distance_fade_begin = 9.0
