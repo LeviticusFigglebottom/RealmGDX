@@ -101,6 +101,7 @@ const TRIES_SMALL := 36     # more for a small one: it has fewer rooms to lay a 
 static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}, theme: Dictionary = {}) -> Dictionary:
 	var best := {}
 	var least := 1 << 20
+	var far := INF
 	for t in (TRIES_SMALL if int(record.get("tier", 1)) <= 2 else TRIES):
 		var p := _draw(record, knobs, p_rules, theme, t)
 		if String(p.get("preset", "")) != "" or (p.get("levels", []) as Array).is_empty():
@@ -110,10 +111,14 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 			have.erase("ways")
 			have.erase("bare")
 		var lacks := SiteContent.lacks(p, have).size()
-		if lacks < least:
+		if lacks > least:
+			continue
+		var round := SiteContent.longest_round(p)      # of two that lack as little, the one whose ways round are nearer
+		if lacks < least or round < far:
 			least = lacks
+			far = round
 			best = p
-		if lacks == 0:
+		if lacks == 0 and round <= SiteContent.round_m():
 			break
 	return best
 
