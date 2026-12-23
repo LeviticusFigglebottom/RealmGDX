@@ -71,9 +71,12 @@ func _frames(n := 2) -> void:
 		await process_frame
 
 
+## Seconds of the game's own time (its physics steps), and no less than that on the clock: on a loaded machine the game
+## runs behind the clock, and a wait by the clock alone was over before the game had moved.
 func _secs(t: float) -> void:
 	var end := Time.get_ticks_msec() + int(t * 1000.0)
-	while Time.get_ticks_msec() < end:
+	var steps := Engine.get_physics_frames() + int(t * Engine.physics_ticks_per_second)
+	while Time.get_ticks_msec() < end or Engine.get_physics_frames() < steps:
 		await process_frame
 
 
@@ -218,15 +221,17 @@ func _turn_to(to: Vector3, max_frames := 240) -> float:
 
 
 ## Walks toward `to` with the left stick, the right stick keeping the camera on it. Returns the distance left.
-func _walk_to(to: Vector3, stop := 1.6, max_s := 40.0) -> float:
-	var end := Time.get_ticks_msec() + int(max_s * 1000.0)
+## `max_s` is game time. `where` () -> Vector3: someone who walks about; he goes to where they are now.
+func _walk_to(to: Vector3, stop := 1.6, max_s := 40.0, where := Callable()) -> float:
+	var steps := int(max_s * Engine.physics_ticks_per_second)
+	var n := 0
 	var best := INF
 	var since_best := 0
-	var flat := func() -> float:
-		var p := v.player_actor.global_position
-		return Vector2(to.x - p.x, to.z - p.z).length()
-	while Time.get_ticks_msec() < end:
-		var d: float = flat.call()
+	while n < steps:
+		n += 1
+		if where.is_valid():
+			to = where.call()
+		var d: float = Vector2(to.x - v.player_actor.global_position.x, to.z - v.player_actor.global_position.z).length()
 		if d <= stop:
 			break
 		var err := wrapf(_yaw_to(to) - v.player_ctrl.cam_yaw, -PI, PI)
@@ -249,7 +254,7 @@ func _walk_to(to: Vector3, stop := 1.6, max_s := 40.0) -> float:
 	_axis(JOY_AXIS_LEFT_Y, 0.0)
 	_axis(JOY_AXIS_RIGHT_X, 0.0)
 	await _frames(4)
-	return flat.call()
+	return Vector2(to.x - v.player_actor.global_position.x, to.z - v.player_actor.global_position.z).length()
 
 
 # ------------------------------------------------------------------ the hour
@@ -348,6 +353,14 @@ func _prompt_cap() -> String:
 	return String(k.get("key")) if k != null and k.visible else ""
 
 
+## Where the townsperson `key` stands now, `last` when they are not about any more.
+func _where_is(key: String, last: Vector3) -> Vector3:
+	for c: Dictionary in ValleyTalk.of(v).call(&"_candidates"):
+		if String(c.key) == key:
+			return c.pos
+	return last
+
+
 func _talk() -> void:
 	var talk := ValleyTalk.of(v)
 	var cands: Array = talk.call(&"_candidates")
@@ -355,9 +368,10 @@ func _talk() -> void:
 		return v.player_actor.global_position.distance_to(a.pos) < v.player_actor.global_position.distance_to(b.pos))
 	_note("townsfolk to talk to: %d (nearest %s)" % [cands.size(), ("%s %.0f m" % [String(cands[0].name), v.player_actor.global_position.distance_to(cands[0].pos)]) if not cands.is_empty() else "-"])
 	var opened := false
-	for c: Dictionary in cands.slice(0, 4):
-		var left := await _walk_to(c.pos, 1.4)
-		await _turn_to(c.pos)
+	for c: Dictionary in cands.slice(0, 6):
+		# Townsfolk walk on while he comes: he steers to where they are, not to where they stood when he set out.
+		var left := await _walk_to(c.pos, 1.4, 40.0, _where_is.bind(String(c.key), c.pos))
+		await _turn_to(_where_is(String(c.key), c.pos))
 		await _frames(3)
 		var tgt := v.interact_target()
 		_note("by %s: %.1f m left, target %s, prompt '%s' cap '%s'" % [String(c.name), left, String(tgt.get("id", "")), v.interact_prompt(), _prompt_cap()])
