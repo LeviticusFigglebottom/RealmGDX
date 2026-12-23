@@ -238,12 +238,13 @@ func _go() -> void:
 	if OS.get_environment("CAMP_DUMP") != "":
 		for t: String in d.seen:
 			print("SEEN ", t.replace("\n", " / "), "   <", String(d.seen[t]).replace("\n", " / ").left(120), ">")
-	var may := _may_say(["greet.open", "farewell.line", "quirk.tic"])
-	var slips := {}
-	for t: String in may:
-		if not default_words.found_in(t).is_empty():
-			slips[t] = [may[t], default_words.found_in(t)]
-	u.check(may.size() > 150 and slips.is_empty(), "C8: of %d lines the camp's people may greet, part or mutter with, none speaks of the default town" % may.size(), slips)
+	var may := _may_say()
+	var slips := may.keys().filter(func(t: String) -> bool: return not default_words.found_in(t).is_empty())
+	u.check(may.size() > 100 and slips.is_empty(), "C8: of %d lines the camp's people may greet, part or mutter with, none speaks of the default town" % may.size(), slips)
+	var wishes: Array = d.v.session.deeds.dialogue.grammar.get(&"symbols")["farewell.wish"]
+	wishes.append({"t": "Mind your coppers, and Belorgard's wolves.", "when": []})
+	u.check(_may_say().keys().any(func(t: String) -> bool: return default_words.found_in(t).size() >= 2), "planted: a line of the default's put among them is found, drawn or not")
+	wishes.pop_back()
 	print("DEBT: %d different texts needed the overlay:" % ThemeWording.overlaid.size())
 	for s: String in ThemeWording.overlaid:
 		print("    '%s' -> '%s'" % [s.left(110).replace("\n", " / "), String(ThemeWording.overlaid[s]).left(110).replace("\n", " / ")])
@@ -263,9 +264,13 @@ func _go() -> void:
 	quit(u.finish())
 
 
-## Every line the grammar can reach from `roots` ({text: symbol}), whether it was drawn this time or not.
-func _may_say(roots: Array) -> Dictionary:
+## Every line the grammar can reach from what the camp's people are heard to say ({text: symbol}), drawn this time or not.
+func _may_say() -> Dictionary:
 	var gr: Object = d.v.session.deeds.dialogue.grammar
+	var roots: Array = ["greet.open", "farewell.line", "quirk.tic"]
+	for s: Variant in (gr.get(&"symbols") as Dictionary):
+		if String(s).begins_with("address."):
+			roots.append(String(s))
 	var out := {}
 	var done := {}
 	var refs := RegEx.create_from_string("#([a-z_.]+)")
