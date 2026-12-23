@@ -685,7 +685,7 @@ void fragment() {
 			// As voxel_water.gdshader draws it from far off.
 			vec3 shallow = vec3(0.033, 0.119, 0.084);
 			vec3 deep = vec3(0.0035, 0.0194, 0.0232);
-			float clear = look_water(world_pos.xz, shallow, deep).x;
+			float clear = look_water(world_pos, shallow, deep).x;
 			vec3 up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
 			alb = mix(alb, mix(shallow, deep, 1.0 - exp(-UV2.x * mix(2.6, 0.95, clear))) * 0.6 / albedo_gain, water);
 			float fres = 0.02 + 0.98 * pow(1.0 - clamp(dot(up, VIEW), 0.0, 1.0), 4.5);

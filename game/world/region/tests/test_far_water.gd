@@ -21,6 +21,30 @@ func _ok(c: bool, what: String) -> void:
 		fails += 1
 
 
+## Past the open pages' edge the far ring carries the river on (RegionDesign.river_past_edge, VoxelOverworld._ring_stream): it
+## leaves the design's own water without a step, and the ring's cells there hold it from side to side.
+func _past_edge(d: RegionDesign, s: String) -> void:
+	var streams := d.river_past_edge()
+	var step := 0.0
+	var seen := 0
+	var dry := 0
+	var held := 0
+	for st: Array in streams:
+		var line: PackedVector3Array = st[0]
+		for k in line.size():
+			var far := maxf(absf(line[k].x), absf(line[k].y)) - d.extent().end.x
+			if far < 0.0:
+				step = maxf(step, absf(line[k].z - d.water_at(line[k].x, line[k].y)))
+				seen += 1
+			elif far > 16.0 and far < RegionDesign.RIM_FROM_M:
+				var cell := VoxelOverworld._ring_stream(d, streams, line[k].x - 8.0, line[k].y - 8.0, 16.0)
+				var mid := cell[2 * (VoxelOverworld.RING_FINE + 1) + 2]
+				held += 1
+				dry += 0 if mid.y > 0.0 and absf(mid.x - line[k].z) < 0.3 else 1
+	_ok(streams.size() == 2 and seen >= 2 and step < 0.3, "world %s: the river leaves the pages at both ends at its own level (%d points, worst step %.2f m)" % [s, seen, step])
+	_ok(held > 20 and dry == 0, "world %s: the far ring holds the river on past the edge: %d of %d points are dry" % [s, dry, held])
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -209,6 +233,7 @@ func _run() -> void:
 		_ok(float(sum[2]) / n < 0.005, "world %s: far water with no near water within %.0f m of it: %d samples" % [s, NEAR_M, sum[2]])
 		_ok(int(sum[3]) > 0 and float(sum[4]) / maxf(float(sum[3]), 1.0) < 0.01, "world %s: open water lies at its level where no block stands: %d of %d samples are over 0.3 m off (worst %.2f m)" % [s, sum[4], sum[3], sum[5]])
 		print("     world %s: besides these, off their level in a cell at a named falls %d, in a cell at the shore %d; far water past the near in a shore's or falls' cell %d; the worst of the shore cells %.2f m, %s" % [s, sum[6], sum[7], sum[8], sum[9], sum[10]])
+		_past_edge(d, String(s))
 		_ok(planted[0] > 0 and planted[1] == planted[0], "planted, a far page without its water: %d of %d samples are missed" % [planted[1], planted[0]])
 	print("FAR WATER: %s (%d checks)" % ["PASS" if fails == 0 else "%d FAILED" % fails, passes + fails])
 	quit(0 if fails == 0 else 1)

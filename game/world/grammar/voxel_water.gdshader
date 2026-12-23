@@ -134,7 +134,7 @@ void fragment() {
 	float clear = clarity;
 	float icy = 0.0;
 	if (region_look) {
-		vec2 more = look_water(wpos.xz, sc_, dc_);   // region water only (RegionBiomeLook)
+		vec2 more = look_water(wpos, sc_, dc_);   // region water only (RegionBiomeLook)
 		clear = more.x;
 		icy = more.y;
 	}

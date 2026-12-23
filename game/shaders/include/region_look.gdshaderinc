@@ -293,14 +293,20 @@ vec4 look_skin(vec2 xz, out float damp) {
 }
 
 // Water tints for the biomes at wp (shallow, deep), mixed toward the material's own where Belorgard holds. Returns
-// (clarity 0..1, 1 where the biome has snow: its slack water freezes at the edge).
-vec2 look_water(vec2 xz, inout vec3 shallow, inout vec3 deep) {
+// (clarity 0..1, how far its slack water freezes at the edge: where the snow line runs near the water's own height, and never
+// because the land has snow on its far peaks).
+float lk_ice(int s, float y) {
+	return lk_pal(s, 147).w * (1.0 - smoothstep(45.0, 110.0, lk_pal(s, 146).x - y));
+}
+
+vec2 look_water(vec3 wp, inout vec3 shallow, inout vec3 deep) {
+	vec2 xz = wp.xz;
 	vec2 home = vec2(0.7, 0.0);
 	if (look_home_row >= 0) {
 		shallow = lk_pal(look_home_row, 143).rgb;
 		vec4 hd = lk_pal(look_home_row, 144);
 		deep = hd.rgb;
-		home = vec2(hd.a, lk_pal(look_home_row, 147).w);
+		home = vec2(hd.a, lk_ice(look_home_row, wp.y));
 	}
 	if (look_home_only) {
 		return home;
@@ -321,7 +327,7 @@ vec2 look_water(vec2 xz, inout vec3 shallow, inout vec3 deep) {
 		vec4 da = lk_pal(a, 144);
 		vec4 db = lk_pal(b, 144);
 		vec3 dp = mix(da.rgb, db.rgb, tx.b);
-		more += mix(vec2(mix(da.a, db.a, tx.b), mix(lk_pal(a, 147).w, lk_pal(b, 147).w, tx.b)), home, tx.a) * wgt;
+		more += mix(vec2(mix(da.a, db.a, tx.b), mix(lk_ice(a, wp.y), lk_ice(b, wp.y), tx.b)), home, tx.a) * wgt;
 		s_acc += mix(sh, shallow, tx.a) * wgt;
 		d_acc += mix(dp, deep, tx.a) * wgt;
 	}
