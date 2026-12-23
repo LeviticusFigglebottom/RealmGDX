@@ -1,4 +1,4 @@
-# Result 1223_144359_worldgen (part, 5 to come, 14:50 UTC, by GT3)
+# Result 1223_144359_worldgen (part, 5 to come, 14:53 UTC, by GT3)
 - branch: claude/prod-worldgen-water @ d2c1757f6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_great_water does not parse on d2c1757f: line 128 uses `RegionPlanInputs`, which nothing declares** (it is no class_name; test_region_plan.gd:7 has `const RegionPlanInputs := preload("res://world/region/region_plan_inputs.gd")`). All four runs end after 2 s with it. Rows named REPAIRED_COPY are the same file with that one line added, a scratch copy of mine that is not committed.

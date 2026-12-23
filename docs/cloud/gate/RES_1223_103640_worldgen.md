@@ -1,4 +1,4 @@
-# Result 1223_103640_worldgen (final, 14:45 UTC, by GT3)
+# Result 1223_103640_worldgen (final, 14:53 UTC, by GT3)
 - branch: claude/prod-worldgen-lands @ 8fc3b4b54; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Against 7c1422a0 (100935): much better, not yet green.** Lands that never come: six over all sizes before, now only lakeland (and fen in huge). Medium 7 red rows (was 11), huge 5 (was 8). Huge now has more lands than medium: temperate and warm 7 to 9, hot 5 to 9 (7 wanted).

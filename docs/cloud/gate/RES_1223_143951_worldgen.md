@@ -1,4 +1,4 @@
-# Result 1223_143951_worldgen (final, 14:51 UTC, by GT3)
+# Result 1223_143951_worldgen (final, 14:53 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ e40c79f5e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_town_duties is not on e40c79f5** (it lives on claude/prod-worldgen-duty 3a37f108, which this branch does not contain). I run it, and test_settlement_tiers beside it, on a merge of the two that exists only on this box. **The merge has two conflicts, region_planner.gd and test_region_lands.gd;** for both I took the home branch's file as it stands, since the lands are newer there and the duty branch's own work does not touch them. settlement_city.gd merges by itself.

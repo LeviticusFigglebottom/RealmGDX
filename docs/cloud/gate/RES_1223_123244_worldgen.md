@@ -1,4 +1,4 @@
-# Result 1223_123244_worldgen (final, 14:45 UTC, by GT3)
+# Result 1223_123244_worldgen (final, 14:53 UTC, by GT3)
 - branch: claude/prod-worldgen-land @ 83245ec2c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 test_region_sweep, test_region_sites and the huge worlds are run on the newer 1f092a55 (1223_125532), which replaces this commit.
