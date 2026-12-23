@@ -110,6 +110,13 @@ func sweep(pos: Vector3, yaw: float, targets: Array, untouchable: Dictionary, at
 		var t := t_v as RigActor
 		if t == null or not is_instance_valid(t) or t.is_down() or seen.has(t):
 			continue
+		var bite := _bite_mount(t, pos, yaw, prev, seg, space, untouchable.has(t))
+		if not bite.is_empty():
+			seen[t] = true
+			_hit = {fsm.swing_id: seen}
+			if not untouchable.has(t):
+				out.append(bite)
+			continue
 		var tp := t.global_position
 		var near := Geometry3D.get_closest_points_between_segments(seg[0], seg[1], tp, tp + Vector3(0.0, 1.75, 0.0))
 		var near0 := Geometry3D.get_closest_points_between_segments(prev[0], prev[1], tp, tp + Vector3(0.0, 1.75, 0.0))
@@ -148,3 +155,20 @@ func sweep(pos: Vector3, yaw: float, targets: Array, untouchable: Dictionary, at
 			fsm.hitstop = float(hs.get("block", 30) if result == &"blocked" else hs.get("light", 45)) / 1000.0
 		out.append(info)
 	return out
+
+
+## The horse under a rider has a body of her own, and it is what a beast on the ground gets its teeth into. {}: not reached.
+func _bite_mount(t: RigActor, pos: Vector3, yaw: float, prev: Array, seg: Array, space: PhysicsDirectSpaceState3D, spared: bool) -> Dictionary:
+	var hb := t.carrier as HorseBody
+	if hb == null:
+		return {}
+	var at := hb.wounds.met(prev, seg, JAW_RADIUS)
+	if not at.is_finite() or (space != null and HitSweeper.world_blocks(space, pos + Vector3(0.0, 0.6, 0.0), at)):
+		return {}
+	var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
+	var lost := 0.0
+	if not spared:
+		lost = hb.wounds.bite(float(spec.get("damage", 10.0)), fwd, at)
+		var hs: Dictionary = CombatData.combat("feedback").get("hit_stop_ms", {})
+		fsm.hitstop = float(hs.get("light", 45)) / 1000.0
+	return {target = t, mount = hb, point = at, from = pos, dir = fwd, attack_id = String(spec.get("id", "")), result = &"mount", hp_lost = 0.0, mount_lost = lost}

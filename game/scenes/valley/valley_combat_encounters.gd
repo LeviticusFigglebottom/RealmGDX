@@ -1750,6 +1750,12 @@ func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
 	var result := String(info.get("result", "hit"))
 	if result == "dead":
 		return
+	if result == "mount":                             # the horse has it, not her rider: what it does is hers (HorseWounds, ValleyMounts)
+		src["attack_connected"] = true
+		src["lunge_left"] = 0.0
+		swept_blows += 1
+		swing_results[result] = int(swing_results.get(result, 0)) + 1
+		return
 	var target := info.get("target") as RigActor
 	if target != null and is_instance_valid(target) and target.has_meta(&"warband_member"):
 		# A war band member took it: RigActor.receive_hit has resolved it on his body and his band hears it there
@@ -2896,7 +2902,7 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 				pos += ldir * step_m
 				w["yaw"] = atan2(ldir.x, ldir.z)
 			var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state if (is_inside_tree() and get_world_3d() != null) else null
-			for info: Dictionary in striker.sweep(pos, float(w["yaw"]), _row_actors(rows), _untouchables(rows), String(w["display_name"]), space):
+			for info: Dictionary in striker.sweep(pos + Vector3(0.0, _wolf_leap(w, row), 0.0), float(w["yaw"]), _row_actors(rows), _untouchables(rows), String(w["display_name"]), space):
 				_report_blow(info, w, "")
 		elif state == "recover":
 			frame = "stand"
@@ -3026,8 +3032,19 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 	w["frame"] = frame
 	var wn: Node3D = w.get("node", null) as Node3D
 	if wn != null and is_instance_valid(wn):
-		wn.position = pos
+		wn.position = pos + Vector3(0.0, _wolf_leap(w, row), 0.0)
 		wn.rotation = Vector3(0.0, float(w["yaw"]), 0.0)
+
+
+## At a rider the wolf springs up, at the horse's flank (m over the ground, now); at a man on foot it goes low, as ever.
+const LEAP_M := 0.5
+func _wolf_leap(w: Dictionary, row: Dictionary) -> float:
+	var up := 0.0
+	if String(w["state"]) == "active" and float(w.get("lunge_path", 0.0)) > _NIP_HOP_M:
+		var a: Variant = row.get("actor")
+		if is_instance_valid(a) and (a as RigActor).carrier is HorseBody:
+			up = LEAP_M * sin(PI * clampf(1.0 - float(w.get("lunge_left", 0.0)) / float(w["lunge_path"]), 0.0, 1.0))
+	return up
 
 
 ## The id of the wolf already running in for its lunge ("" when the ring is whole).

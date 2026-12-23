@@ -83,6 +83,7 @@ var refusals := {}                   # reason -> count
 var rider: RigActor = null
 var call_target := Vector3.INF
 var call_t := 0.0
+var wounds: HorseWounds = null       # what beasts have done to her
 var comes: HorseComes = null          # on her way to whoever called her
 var _room: PhysicsShapeQueryParameters3D = null
 var exclude: Array[RID] = []
@@ -121,6 +122,7 @@ var _detour_clear := 0.0
 
 func _init() -> void:
 	add_to_group(&"horses")              # YardAnimals keeps the dogs out from under her
+	wounds = HorseWounds.new(self)
 	process_physics_priority = 20        # after the actors (RigActor ticks at 0): the rider is placed last
 
 
@@ -336,7 +338,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 				g = &"gallop" if sprint_t >= MountData.rf("gallop_after_s", 1.2) else &"canter"
 			else:
 				sprint_t = 0.0
-			want = MountData.gait_speed(g) * gear_speed * rider_speed
+			want = MountData.gait_speed(g) * gear_speed * rider_speed * wounds.pace()
 			if absf(err) > 1.3:
 				want = minf(want, MountData.gait_speed(&"trot"))     # a hard turn is taken gathered, not flat out
 			want_rate = clampf(err * 2.5, -max_turn, max_turn)

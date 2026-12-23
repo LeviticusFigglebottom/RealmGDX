@@ -91,6 +91,7 @@ static func apply_to(hb: HorseBody, fitted: Dictionary) -> void:
 	hb.gear_speed = float(st["speed"])
 	hb.gear_drain = float(st["drain"])
 	hb.gear_turn = float(st["turn"])
+	hb.wounds.ward = float(st["ward"])
 
 
 ## Whether a rider in the saddle with `fitted` is thrown by a blow: {thrown, force, seat}. `rider_seat_bonus` is the

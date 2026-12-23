@@ -325,6 +325,7 @@ func _ensure_bodies(slot: int) -> Dictionary:
 			var hv := HorseVoice.new()           # mount-b: hoofbeats, breath, snort, neigh, dust
 			hb.add_child(hv)
 			hv.setup(hb, self, slot, _world_seed())
+			hb.wounds.bitten.connect(_on_bitten.bind(slot, hid))
 			hb.owner_slot = slot if (owned.get(slot, {}) as Dictionary).has(hid) else -1
 			_stall(hb)
 			d[hid] = hb
@@ -503,6 +504,8 @@ func can_mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 		return {"ok": false, "error": "not_owned"}
 	if hb.mode == &"stabled":
 		return {"ok": false, "error": "stabled"}
+	if hb.wounds.spent():
+		return {"ok": false, "error": "hurt"}
 	if a.is_down() or a.dead or a.is_swimming or a.fsm.is_busy():
 		return {"ok": false, "error": "busy"}
 	if _reach(a.global_position, hb) > MountData.rf("mount_reach_m", 2.4):
@@ -600,13 +603,13 @@ func _room_at(q: Vector3, hb: HorseBody) -> bool:
 	return space.intersect_shape(qp, 1).is_empty()
 
 
-func dismount(slot: int, force := false) -> Dictionary:
+func dismount(slot: int, force := false, thrown := false) -> Dictionary:
 	if not riding.has(slot):
 		return {"ok": false, "error": "not_mounted"}
 	var hid := String(riding[slot])
 	var hb := body(slot, hid)
 	var a := _actor(slot)
-	var struck := force and a != null and a.fsm.state in [ActionFSM.State.STAGGER, ActionFSM.State.HITSTUN]      # knocked out of the saddle
+	var struck := force and a != null and (thrown or a.fsm.state in [ActionFSM.State.STAGGER, ActionFSM.State.HITSTUN])      # knocked out of the saddle
 	var at := dismount_spot(slot, a.last_hit.get("push", Vector3.ZERO) as Vector3 if struck else Vector3.ZERO)
 	if at == Vector3.INF:
 		if not force:
@@ -699,6 +702,97 @@ func _refusal_line(slot: int) -> String:
 	return MountData.prompt("on_foot" if gear != null and gear.can_fight(slot) else "fight")
 
 
+# ------------------------------------------------------------------ her wounds (HorseWounds)
+
+signal horse_bitten(slot: int, horse_id: String, lost: float)
+signal thrown(slot: int, horse_id: String)
+var _told_hurt: Dictionary = {}      # slot -> how much of it he has been told (1 bitten, 2 hurt, 3 badly)
+var _mend_min := -1
+
+
+func _on_bitten(lost: float, push: Vector3, point: Vector3, slot: int, horse_id: String) -> void:
+	var hb := body(slot, horse_id)
+	var vfx: Variant = host.get("combat_feedback_vfx") if host != null else null
+	if vfx is CombatFeedbackVfx and is_instance_valid(vfx):
+		(vfx as CombatFeedbackVfx).spawn_hit(point, (Vector3.UP - push).normalized(), "flesh", "horse")
+	var ab: Variant = host.get("audio_bridge") if host != null else null
+	if ab is WorldAudioBridge and is_instance_valid(ab):
+		(ab as WorldAudioBridge).on_combat_hit("flesh", point, slot)
+	horse_bitten.emit(slot, horse_id, lost)
+	var w := hb.wounds
+	if riding.has(slot) and w.badly() and (w.hp <= 0.0 or w.bad_bites >= _throws_after(slot)):
+		_throw_rider(slot, hb, push)
+		return
+	var stage := 3 if w.badly() else 2 if w.hurt() else 1
+	if stage > int(_told_hurt.get(slot, 0)):
+		_told_hurt[slot] = stage
+		_toast(MountData.prompt(["bitten", "hurt", "badly"][stage - 1]))
+
+
+func _throws_after(slot: int) -> int:
+	var gear := ValleySaddle.find(host)
+	return int(HorseWounds.rf("throws_after", 2.0)) + int(gear != null and gear.can_fight(slot))
+
+
+## She rears, he comes off on the far side of what bit her, and she runs from it.
+func _throw_rider(slot: int, hb: HorseBody, push: Vector3) -> void:
+	var a := _actor(slot)
+	if a != null:
+		a.last_hit = a.last_hit.duplicate()
+		a.last_hit["push"] = push
+	dismount(slot, true, true)
+	if a != null and a.vitals != null:
+		a.vitals.hp = maxf(1.0, a.vitals.hp - MountGear.rule("fall_hp", 10.0))
+	hb.wounds.bad_bites = 0
+	var way := Vector3(push.x, 0.0, push.z).normalized() * HorseWounds.rf("bolt_m", 28.0)
+	for turn: float in [0.0, 0.7, -0.7, 1.4, -1.4]:
+		var to := hb.global_position + way.rotated(Vector3.UP, turn)
+		if terrain.inside(to.x, to.z):
+			hb.call_to(Vector3(to.x, terrain.ground_y(to.x, to.z), to.z))
+			break
+	_toast(MountData.prompt("threw"))
+	thrown.emit(slot, hb.horse_id)
+
+
+## What the world's clock has moved since the last call mends every horse: a night slept beside her stall is a night for her.
+func _mend_horses() -> void:
+	var now := _clock_minute()
+	var gone := posmod(now - _mend_min, 1440) if _mend_min >= 0 else 0
+	_mend_min = now
+	if gone == 0 or gone > 1400:                       # (a clock set back a little is no day gone by)
+		return
+	for slot: int in bodies:
+		for hb: HorseBody in (bodies[slot] as Dictionary).values():
+			if hb.wounds.hp >= HorseWounds.most():
+				continue
+			hb.wounds.rest(float(gone), hb.mode == &"stabled")
+			if not hb.wounds.hurt():
+				_told_hurt.erase(slot)
+
+
+## Maud sees to her, for coin.
+func dress_wounds(slot: int, horse_id: String = "bramble") -> Dictionary:
+	var hb := body(slot, horse_id)
+	var sess := _session()
+	if hb == null or sess == null or not (owned.get(slot, {}) as Dictionary).has(horse_id):
+		return {"ok": false, "error": "not_owned"}
+	var cp := hb.wounds.dressing_cp()
+	if hb.wounds.share() >= 0.99:
+		return {"ok": false, "error": "sound"}
+	if hb.global_position.distance_to(stable_anchor()) > STABLE_NEAR_M:
+		return {"ok": false, "error": "too_far"}
+	if sess.surfaces.coin_of(slot) < cp:
+		return {"ok": false, "error": "short"}
+	sess.surfaces.credit_coin(slot, -cp)
+	sess.purse.reconcile(slot)
+	var deeds: Variant = sess.get(&"deeds")
+	if deeds != null and (deeds as Object).has_method(&"reconcile_purse"):
+		(deeds as Object).call(&"reconcile_purse", slot)
+	hb.wounds.mend(HorseWounds.most())
+	_told_hurt.erase(slot)
+	return {"ok": true, "error": "", "paid": cp}
+
+
 # ------------------------------------------------------------------ calling, stabling
 
 func call_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
@@ -716,6 +810,11 @@ func call_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 		_toast(MountData.prompt("call_far"))
 		return {"ok": false, "error": "too_far", "distance_m": d}
 	hb.call_to(a.global_position, a)
+	if hb.wounds.spent():
+		_toast(MountData.prompt("spent"))
+		a.play_gesture(&"whistle")
+		horse_called.emit(slot, horse_id)
+		return {"ok": true, "error": "", "distance_m": d}
 	a.play_gesture(&"whistle")                     # combat-anim: two fingers to the lips
 	_toast(MountData.prompt("call"))
 	horse_called.emit(slot, horse_id)
@@ -789,6 +888,9 @@ func try_interact(slot: int) -> bool:
 		"mount":
 			mount(slot, String(t["horse"]))
 			return true
+		"spent":
+			_toast(MountData.prompt("spent"))
+			return true
 		"card":
 			open_stable_card(slot)
 			return true
@@ -816,11 +918,12 @@ func _own_interact_target(slot: int) -> Dictionary:
 	var best := {}
 	var best_d := INF
 	for hid: String in (owned.get(slot, {}) as Dictionary).keys():
-		if bool(can_mount(slot, hid)["ok"]):
+		var can := can_mount(slot, hid)
+		if bool(can["ok"]) or String(can["error"]) == "hurt":
 			var d := _reach(a.global_position, body(slot, hid))
-			if d < best_d:
+			if d < best_d and d <= MountData.rf("mount_reach_m", 2.4):
 				best_d = d
-				best = {"kind": "mount", "horse": hid, "distance_m": d}
+				best = {"kind": "mount" if bool(can["ok"]) else "spent", "horse": hid, "distance_m": d}
 	if not best.is_empty() and host != null and host.has_method(&"legacy_use"):      # left at the barrow's arch: the nearer of the two
 		var by: Dictionary = host.call(&"legacy_use", a.global_position)
 		if StringName(by.get("act", &"")) == &"barrow" and float(by["distance_m"]) < best_d:
@@ -937,6 +1040,8 @@ func prompt_for(slot: int) -> String:
 	match String(interact_target(slot).get("kind", "")):
 		"mount":
 			return "[@interact] %s" % MountData.prompt("mount")
+		"spent":
+			return "[@interact] %s" % MountData.prompt("see_to")
 		"card":
 			return "[@interact] %s" % String(MountData.stable().get("name", "The Stable"))
 		"maud":
@@ -1003,6 +1108,15 @@ func card_choices(slot: int) -> Array:
 		else:
 			var near := hb != null and hb.global_position.distance_to(stable_anchor()) <= STABLE_NEAR_M
 			out.append({"id": "stable", "text": "Stable %s" % hname, "hint": ("Maud rubs her down and feeds her" if awake else "You bed her down yourself; Maud sleeps on") if near else "Bring her to the yard first", "enabled": near})
+	var her := body(slot, hid)
+	if owns_horse(slot) and her != null and her.wounds.share() < 0.99:
+		var cp := her.wounds.dressing_cp()
+		var s2 := _session()
+		var purse := s2.surfaces.coin_of(slot) if (s2 != null and s2.surfaces != null and s2.surfaces.has_player(slot)) else 0
+		var by := her.global_position.distance_to(stable_anchor()) <= STABLE_NEAR_M
+		out.append({"id": "dress", "text": "Have %s's wounds dressed (%s)" % [hname, VoiceWords.money(cp)],
+			"hint": shut if not awake else "Bring her to the yard first" if not by else MountData.line("dressing_hint") if purse >= cp else "Your purse holds %s" % VoiceWords.money(purse),
+			"enabled": awake and by and purse >= cp})
 	if awake:
 		out.append({"id": "talk", "text": "Talk with %s" % String(MountData.master().get("name", "Maud")), "hint": "", "enabled": true})
 	var gear := ValleySaddle.find(host)
@@ -1036,7 +1150,7 @@ func _present_card(notice: Dictionary) -> void:
 
 func choose(slot: int, choice_id: String) -> Dictionary:
 	var out: Dictionary = {}
-	if choice_id in ["buy", "earn"] and not master_awake():
+	if choice_id in ["buy", "earn", "dress"] and not master_awake():
 		return {"ok": false, "error": "closed", "line": MountData.line("asleep")}
 	match choice_id:
 		"buy":
@@ -1045,6 +1159,9 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 		"earn":
 			quest_offer_taken.emit(slot, "bramble")
 			out = {"ok": true, "line": ""}
+		"dress":
+			out = dress_wounds(slot)
+			out["line"] = MountData.line("dressed") if bool(out.get("ok", false)) else ""
 		"stable":
 			out = stable_horse(slot)
 			out["line"] = MountData.line("stable") if bool(out.get("ok", false)) else ""
@@ -1238,6 +1355,7 @@ func _physics_process(dt: float) -> void:
 		_accum = 0.0
 		_tick_master(step)
 		_apply_rider_skill(slot)
+		_mend_horses()
 		for k: Variant in _remark_cool.keys():
 			_remark_cool[k] = float(_remark_cool[k]) - step
 
@@ -1371,6 +1489,8 @@ func capture_slot(slot: int) -> Dictionary:
 		var gy := terrain.ground_y(float(xc) / 100.0, float(zc) / 100.0)
 		var rec := ValleyMountSave.make_horse(String(hid), st, Vector3(float(xc) / 100.0, gy, float(zc) / 100.0), hb.heading, hb.stamina)
 		rec["how"] = String(mine[hid])
+		if hb.wounds.hp < HorseWounds.most() - 0.05:
+			rec["wounds_x10"] = roundi((HorseWounds.most() - hb.wounds.hp) * 10.0)
 		horses.append(rec)
 	return ValleyMountSave.make_slot(horses)
 
@@ -1382,11 +1502,15 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 		riding.erase(slot)
 		_restore_camera(slot)
 	owned.erase(slot)
+	_told_hurt.erase(slot)
+	_mend_min = -1
 	for hb_v: Variant in _ensure_bodies(slot).values():
 		var hb0 := hb_v as HorseBody
 		hb0.owner_slot = -1
 		hb0.stamina = MountData.rf("stamina_max", 100.0)
 		hb0.blown = false
+		hb0.wounds.hp = HorseWounds.most()
+		hb0.wounds.bad_bites = 0
 		_stall(hb0)
 	var ride_id := ""
 	for h_v: Variant in (d.get("horses", []) as Array):
@@ -1400,6 +1524,7 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 		var hb := body(slot, hid)
 		hb.owner_slot = slot
 		hb.stamina = ValleyMountSave.horse_stamina(h)
+		hb.wounds.hp = clampf(HorseWounds.most() - ValleyMountSave.horse_wounds(h), 0.0, HorseWounds.most())
 		hb.blown = hb.stamina < MountData.rf("blown_until", 35.0) and hb.stamina <= 0.0
 		match String(h["state"]):
 			"stabled":

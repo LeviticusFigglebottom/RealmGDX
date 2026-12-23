@@ -1607,6 +1607,8 @@ func _apply_venom(ai: MonsterAI, rows: Array) -> void:
 			actor.vitals.hp = maxf(1.0, actor.vitals.hp - 2.0)
 
 
+const UNDER_RIDER_M := 1.4
+
 func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) -> Dictionary:
 	var at := cell_to_world(rec.cell)
 	var tp := target.global_position
@@ -1636,6 +1638,16 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 			rec.reel_t = float(rec.recover_s)
 			rec.reel_kind = "recover"
 		enemy_attack_resolved.emit(base)
+		return base
+	# A beast no taller than her belly has the horse, not the man on her; a bear or a troll reaches him.
+	var mount := target.carrier as HorseBody
+	if mount != null and h < UNDER_RIDER_M:
+		base["result"] = "mount"
+		base["hp_lost"] = 0.0
+		base["mount_lost"] = mount.wounds.bite(dmg, push.normalized() if dist > 0.01 else Vector3.FORWARD, mount.global_position + Vector3(0.0, 0.9, 0.0) - push.normalized() * 0.3)
+		if float(rec.recover_s) > 0.0:
+			rec.reel_t = float(rec.recover_s)
+			rec.reel_kind = "recover"
 		return base
 	var counter := EncounterTuning.counter_mult(target, sim_time - float(rec.get("windup_at", sim_time - float(rec.windup_s))))   # P3: caught mid-swing
 	dmg *= counter * float(rec.get("deal_k", 1.0))     # cloud DB: a boss's phase and signature blow (DbBossLive)

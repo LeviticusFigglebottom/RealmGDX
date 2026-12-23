@@ -27,6 +27,12 @@
     "call_radius_m": 160.0, "call_arrive_m": 3.0, "call_speed_gait": "gallop", "call_near_gait": "trot",
     "make_way_m": 2.8, "remark_m": 5.0, "remark_every_s": 9.0, "remark_chance": 0.45
   },
+  "wounds": {
+    "doc": "What a beast's bite does to the horse (HorseWounds). hp: her strength in points of a wolf's damage. Under hurt_below she loses pace, down to `slowest` of it at nothing; a gallop still outruns a wolf (5.4 m/s). Under badly_below every bite may throw her rider: the `throws_after`th one does, one later from a war saddle, and the one that leaves her nothing always. Under spent_below she carries nobody. She never dies. Per minute of the world's clock she mends stall_hp_min in her stall (a night heals her) and field_hp_min elsewhere, there no further than field_up_to. Maud dresses her wounds for dressing_cp_per_hp. bolt_m: how far she runs from what bit her when she has thrown him.",
+    "hp": 160.0, "hurt_below": 0.7, "badly_below": 0.35, "spent_below": 0.12, "slowest": 0.72,
+    "throws_after": 2, "bolt_m": 28.0,
+    "stall_hp_min": 0.36, "field_hp_min": 0.12, "field_up_to": 0.6, "dressing_cp_per_hp": 0.15
+  },
   "stable": {
     "id": "belorgard_stable", "name": "Harrow's Stable", "prop": "belorgard_stable",
     "want": [13.0, 38.0], "search": 14.0, "face": "road", "road_min": 2.0,
@@ -51,6 +57,8 @@
       "stable": "I'll rub her down and see she's fed. She'll be here when you want her.",
       "saddle": "Saddled and waiting. Off you go.",
       "asleep": "From the loft, thick with sleep: \"We're shut, whoever you are. Bramble's asleep, and so was I. Come back at first light; I open at half past five.\"",
+      "dressed": "Teeth, was it? Hold her head. There: clean, and bound. She'll do.",
+      "dressing_hint": "She mends by herself too: a night in her stall does it",
       "shut_hint": "Maud is asleep in the loft. She opens at half past five.",
       "war_saddle_hint": "A war saddle ({price} copper) lets you fight from her back. Bridles and barding too"
     },
@@ -110,6 +118,12 @@
     "blown": "Bramble is blown. Let her walk.",
     "refuse_slope": "Bramble will not climb that.",
     "refuse_water": "Bramble will not go into deep water.",
-    "talk_maud": "Talk with Maud"
+    "talk_maud": "Talk with Maud",
+    "see_to": "Look Bramble over",
+    "bitten": "They go for Bramble. Ride clear, or get down and fight.",
+    "hurt": "Bramble is bleeding, and slower for it.",
+    "badly": "Bramble is badly hurt. She may throw you.",
+    "threw": "Bramble throws you and bolts.",
+    "spent": "Bramble is too badly hurt to carry you. Rest her, or whistle her along to Harrow's Stable."
   }
 }
