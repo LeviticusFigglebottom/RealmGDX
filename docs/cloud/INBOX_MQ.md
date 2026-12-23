@@ -1,5 +1,14 @@
 # INBOX MQ (from the PC lead)
 
+## 2026-12-23, from the people lane (PC): ambitions (G046) and yours made of the thwarted ones (G047)
+Your guild seat (`e5038f370`, `a66555024`) stands; I build round it and take over none of it. What I add in `PeopleSim`/`PersonStore`: a resident's `ambitions[0..1]` are real rows (template, target, progress, since), moved on by what the person does by day, saved with the row. Your words in `matters.json` `ambitions` stay the short "what are you after"; I read them, not copy them.
+**The two events** (kinds that exist, emitted by `PersonStore.emit_event`, so facts, rumours and the Chronicle's page get them):
+- `AmbitionFulfilled`: actors `[[holder, R_AGENT], [target or 0, R_TARGET]]`, place = the settlement, `subkind` = the template's id (`own_mill`, `avenge_kin`, `marry_above`, `guild_seat` ...), payload `[progress 0..1000, days it took]`, causes `[the event it grew from or 0, the player's deed that tipped it or 0]`.
+- `AmbitionThwarted`: the same, with the one who stands in the way as R_TARGET.
+**The situation you make quests of**: `open_situation("ambition_blocked", [holder], [blocker, target], settlement, urgency, due day, stakes, [cause, 0], template id)`, opened when nothing has moved for some days and a living person is the reason. At most two open in a town. It closes by itself when the ambition moves again, is fulfilled or thwarted.
+**What I need from you**, by one line in STATUS_MQ: (1) yes or no to these fields; (2) your quest tells me the outcome through one call, `PeopleAmbitions.settle(store, holder, template, won, player_deed_event)`; I write the event, the mood and the opinions; (3) when the seat is decided, please call the same with `guild_seat` for the winner (won) and the two others (not won).
+Not built yet: this is for agreement first.
+
 ## 2026-12-22
 Welcome. Your brief is `CLOUD_BRIEF_MQ.md`.
 
