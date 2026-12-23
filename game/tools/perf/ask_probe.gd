@@ -71,7 +71,13 @@ func _run() -> void:
 	for i in 240:
 		t0 = Time.get_ticks_usec()
 		await process_frame
-		worst = maxf(worst, (Time.get_ticks_usec() - t0) / 1000.0)
+		var ms := (Time.get_ticks_usec() - t0) / 1000.0
+		worst = maxf(worst, ms)
+		if ms > 40.0:                    # who it was: the pager and its dearest step, scripts' _process and _physics_process whole
+			var rg: RegionPager = sc.world.region
+			print("ASK   frame %d: %.0f ms; pager %.0f ms, most of it %s; process %.0f ms, physics %.0f ms; clock jobs waiting %s" % [i, ms,
+				(rg.frame_us if rg != null else 0) / 1000.0, str(rg.get("_frame_top")) if rg != null else "", Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+				Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, str((sc.living_clock as LivingClock).pending_jobs())])
 	print("ASK   the longest of the next 240 frames %.1f ms (the quests of the other places among them)" % worst)
 	print("ASK done")
 	OS.kill(OS.get_process_id())

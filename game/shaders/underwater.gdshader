@@ -24,8 +24,26 @@ uniform float clarity = 1.0;
 uniform float shafts = 1.0;
 uniform float caustics = 1.0;
 
+// The outdoor rivers (voxel_water.gdshader): `river` on, the colours the water shader's own (region_look for the country's).
+uniform bool river = false;
+uniform vec3 deep_color : source_color = vec3(0.045, 0.150, 0.165);
+uniform vec3 shallow_color : source_color = vec3(0.20, 0.38, 0.32);
+uniform float river_clarity = 0.7;
+#include "res://shaders/include/region_look.gdshaderinc"
+#include "res://shaders/include/river_body.gdshaderinc"
+
+varying flat vec3 river_s;
+varying flat vec3 river_d;
+varying flat float river_c;
+
 void vertex() {
 	POSITION = vec4(VERTEX.xy * 2.0, 1.0, 1.0);
+	river_s = shallow_color;
+	river_d = deep_color;
+	river_c = river_clarity;
+	if (river && region_look) {
+		river_c = look_water(INV_VIEW_MATRIX[3].xz, river_s, river_d).x;
+	}
 }
 
 float caustic(vec2 p, float t) {
@@ -54,7 +72,7 @@ void fragment() {
 		discard;
 	}
 	// Wobble.
-	vec2 uv = SCREEN_UV + vec2(sin(SCREEN_UV.y * 14.0 + t * 1.2), cos(SCREEN_UV.x * 11.0 + t * 0.9)) * 0.0015;
+	vec2 uv = SCREEN_UV + vec2(sin(SCREEN_UV.y * 14.0 + t * 1.2), cos(SCREEN_UV.x * 11.0 + t * 0.9)) * (river ? 0.0 : 0.0015);      // a river's surface is drawn after this pass, unmoved: slits of light stood round every post
 	float d = texture(depth_tex, uv).r;
 	vec4 vp = INV_PROJECTION_MATRIX * vec4(uv * 2.0 - 1.0, d, 1.0);
 	vec3 view_pos = vp.xyz / vp.w;
@@ -73,10 +91,15 @@ void fragment() {
 	vec2 cp = world.xz + to_sun.xz / max(to_sun.y, 0.2) * below;
 	scene += scene * caustic(cp * 0.7, t) * caustics * sky_sun.rgb * lit * 1.4 * exp(-below * 0.5);
 	// Absorption along the path, and light scattered into it (dimmer the deeper the camera).
-	vec3 trans = exp(-absorption / clarity * dist);
+	vec3 trans = river ? river_left(dist, river_c) : exp(-absorption / clarity * dist);
 	float cam_depth = max(water_level - cam.y, 0.0);
 	vec3 amb = (sky_sun.rgb * 0.25 + sky_zenith * 0.6) * exp(-cam_depth * 0.3);
 	vec3 col = scene * trans + scatter_color * amb * 0.35 * (1.0 - dot(trans, vec3(0.333)));
+	vec3 lit_c = scatter_color;
+	if (river) {
+		col = scene * trans + river_glow(river_s, river_d, cam_depth) * (1.0 - trans);
+		lit_c = mix(river_d, river_s, 0.7);
+	}
 	// Light shafts: march a few steps and gather the caustic pattern cast down the sun's slant.
 	if (shafts > 0.0 && sky_sun.a > 0.0) {
 		float acc = 0.0;
@@ -89,7 +112,7 @@ void fragment() {
 			acc += smoothstep(0.0, 0.6, caustic(q * 0.22, t * 0.5)) * exp(-b * 0.35) * exp(-s * 0.25);
 		}
 		float facing = 0.4 + 0.6 * pow(max(dot(ray, to_sun), 0.0), 3.0);
-		col += sky_sun.rgb * scatter_color * acc / 12.0 * march * 0.35 * shafts * facing * lit;
+		col += sky_sun.rgb * lit_c * acc / 12.0 * march * (river ? 1.1 : 0.35) * shafts * facing * lit;
 	}
 	ALBEDO = col;
 }

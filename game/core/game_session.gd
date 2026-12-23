@@ -809,10 +809,13 @@ func take_for_save(chron_tmp: String, opts: Dictionary = {}, own: bool = false) 
 	if opts.has("wallclock_unix"):
 		header["wallclock_unix"] = int(opts["wallclock_unix"])
 	if is_chronicle_ready():
-		var took := SaveGame.take_chronicle(chron_tmp, chronicle)
+		var took := SaveGame.take_chronicle(chron_tmp, chronicle, own)
 		if not bool(took["ok"]):
 			return took
-		taken["chronicle"] = took["bytes"]
+		if own:
+			taken["chronicle_file"] = took["file"]
+		else:
+			taken["chronicle"] = took["bytes"]
 	else:                                       # pure GDScript test or lightweight session
 		header.merge({
 			"world_seed": world_seed,
@@ -831,6 +834,8 @@ func take_for_save(chron_tmp: String, opts: Dictionary = {}, own: bool = false) 
 static func write_taken(path: String, taken: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	if not bool(taken["ok"]):
 		return taken
+	if taken.has("chronicle_file"):
+		taken["chronicle"] = SaveGame.chronicle_bytes(String(taken["chronicle_file"]))
 	var game_chunks: Array = []
 	var plan: Array = taken["plan"]
 	taken.erase("plan")                         # hundreds of megabytes in a long journey: each part goes once it is in words

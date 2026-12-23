@@ -8,6 +8,7 @@ extends SceneTree
 ##   5 two viewers far apart each get life near them;
 ##   6 a herd bolts from a viewer who comes close, to a spot where every member may stand;
 ##   7 night and weather: nocturnal kinds at night, fewer birds in a storm, none in a blizzard;
+##   9 a gallop: the short list of near groups gives the very choice that walking every planned cell gives, frame by frame;
 ##   8 region off: the AI director makes no fauna node; region on it does.
 ## godot --headless --path game --script res://world/region/tests/test_biome_fauna.gd
 
@@ -188,6 +189,37 @@ func _run() -> void:
 		_ok(off.length() > 5.0 and stand_ok, "a %s herd bolts %.1f m from a sprinting viewer, every member to good ground" % [herd["kind"], off.length()])
 	else:
 		_ok(false, "a ground herd is drawn near the viewers")
+	# ---- 9 the short list: a gallop past the herds and back, one viewer standing, night falling on the way
+	var other := 0
+	var asked := 0
+	var bolts := 0
+	for f7 in 480:
+		var along := float(f7 if f7 < 240 else 480 - f7) * 14.0 / 30.0
+		var at := Vector3(spot.x - 56.0 + along, 0.0, spot.y + 4.0 * sin(float(f7) * 0.05))
+		hour[0] = 12.0 if f7 < 400 else 23.5
+		view.tick(1.0 / 30.0, [{"pos": at, "gait": "sprint"}, v2])
+		var pts: Array[Vector3] = [at, v2]
+		asked += 1
+		if _ids(view._choose(_all_groups(view), pts)) != _ids(view._choose(view._near, pts)):
+			other += 1
+		for hs2: Dictionary in view._herds.values():
+			bolts += 1 if bool(hs2["moving"]) else 0
+		await process_frame
+	hour[0] = 12.0
+	_ok(other == 0 and bolts > 0, "at a gallop the short list chooses the very groups the whole grid would, in %d frames (%d differ; herds were running in them: %s)" % [asked, other, bolts > 0])
+	for f8 in 60:
+		view.tick(1.0 / 30.0, [vp, v2])
+		await process_frame
+	var planned := int(view.counts["planned"])
+	var held_cells := view._cells.size()
+	view._scan_at.clear()
+	for f9 in 30:
+		view.tick(1.0 / 30.0, [vp, v2])
+		await process_frame
+	_ok(int(view.counts["planned"]) == planned and view._cells.size() == held_cells, "and with the viewers at rest a new walk of the grid finds nothing missing (%d cells)" % held_cells)
+	var short_us := _cost(view, [vp, v2], false)
+	var whole_us := _cost(view, [vp, v2], true)
+	print("  choosing for two viewers at rest: %d us a frame, walking everything %d us (a hint: this PC is shared)" % [short_us, whole_us])
 	# ---- 7 night and weather
 	var day_kinds := _kinds_drawn(view)
 	hour[0] = 23.5
@@ -290,6 +322,34 @@ static func _busy_spot(a: RegionFauna, d: RegionDesign, other := Vector2.INF, ap
 			best_n = n
 			best = p
 	return best
+
+
+static func _all_groups(view: RegionFaunaView) -> Array:
+	var out: Array = []
+	for k: int in view._cells:
+		out.append_array(view._cells[k] as Array)
+	return out
+
+
+static func _ids(chosen: Array) -> Array:
+	return chosen.map(func(e: Array) -> int: return int((e[1] as Dictionary)["id"]))
+
+
+## The middle cost of _stream and _pick over 200 frames, `whole` = with the grid walked and the list made anew each frame.
+static func _cost(view: RegionFaunaView, at: Array, whole: bool) -> int:
+	var pts: Array[Vector3] = []
+	pts.assign(at)
+	var us: Array[int] = []
+	for i in 200:
+		if whole:
+			view._scan_at.clear()
+			view._near_at.clear()
+		var t := Time.get_ticks_usec()
+		view._stream(pts)
+		view._pick(pts, 1.0 / 60.0)
+		us.append(Time.get_ticks_usec() - t)
+	us.sort()
+	return us[100]
 
 
 static func _group(view: RegionFaunaView, id: int) -> Dictionary:

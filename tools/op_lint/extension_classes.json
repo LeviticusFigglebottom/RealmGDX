@@ -3297,6 +3297,30 @@
     {
      "arguments": [
       {
+       "name": "field",
+       "type": "Dictionary"
+      }
+     ],
+     "name": "bend_nodes",
+     "return_value": {
+      "type": "PackedFloat32Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "field",
+       "type": "Dictionary"
+      }
+     ],
+     "name": "bent_cells",
+     "return_value": {
+      "type": "PackedByteArray"
+     }
+    },
+    {
+     "arguments": [
+      {
        "name": "tiles_h",
        "type": "Array"
       },
@@ -5034,6 +5058,34 @@
      "name": "build_mesh",
      "return_value": {
       "type": "ArrayMesh"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "from",
+       "type": "Vector2i"
+      },
+      {
+       "name": "to",
+       "type": "Vector2i"
+      },
+      {
+       "name": "scale",
+       "type": "float"
+      },
+      {
+       "name": "offset",
+       "type": "Vector3"
+      },
+      {
+       "name": "merged",
+       "type": "bool"
+      }
+     ],
+     "name": "mesh_surfaces",
+     "return_value": {
+      "type": "Array"
      }
     },
     {
