@@ -11,6 +11,8 @@ extends SceneTree
 ##   SD5  it never closes on anyone: a foe in the frame, a body, the hero's own body, a heap
 ##   SD6  one with hands who goes home opens what was shut between
 ##   SD7  what lies behind a shut door has no word on the screen, and has it again when the door stands open
+##   SD8  who must beat it down takes a way round first, if one is within his reach; who has hands opens it when that is sooner
+##   SD9  he who gives him up looks about, goes back to his post, and rouses whom he passes on the way
 ##   SDF  planted: a foe with hands whom nobody lets work the door stays outside
 ## godot --headless --path game --script res://scenes/valley/tests/test_shut_door.gd
 
@@ -256,6 +258,34 @@ func _run() -> void:
 		if not bool(wolf.awake):
 			gave_up = t2
 	_ok("SD3", SiteDoors.is_shut(_site(), id) and gave_up > 0.0, "a wolf before it: the door holds, and it gives him up after %.1f s" % gave_up)
+	# SD9 he walks home past another of the level
+	var other: Dictionary = {}
+	for rec: Dictionary in best.occupants:
+		if rec != wolf and not rec.has("db_boss") and not bool(rec.get("lurk", false)) and not bool(rec.get("dormant", false)):
+			other = rec
+	var had := 0.0
+	if not other.is_empty():
+		other.alive = true
+		other.awake = false
+		other.reel_t = 0.0
+		other.hurt_by_slot = -1
+		other.cell = best.world_to_cell(_spot(1.0, 3.2))
+		other.home = other.cell
+		other["hunt"] = {}
+		had = best.wake_radius(other, {})
+	var home_at := -1.0
+	var t9 := 0.0
+	while t9 < 14.0 and home_at < 0.0:
+		await physics_frame
+		wolf.hurt_by_slot = -1
+		t9 += 1.0 / Engine.physics_ticks_per_second
+		if not wolf.has("tells") and Vector3(wolf.cell).distance_to(Vector3(wolf.home)) * ValleySiteDungeons.S < 1.5:
+			home_at = t9
+	_ok("SD9", gave_up > 0.0 and home_at > 3.0, "he looks about and is at his post again after %.1f s" % home_at)
+	_ok("SD9", not other.is_empty() and best.wake_radius(other, {}) > had * 1.4, "and one he passed is roused: notices from %.1f m, before %.1f m" % [best.wake_radius(other, {}), had])
+	if not other.is_empty():
+		other.erase("told_until")
+		other.alive = false
 	_ok("SD3", best.paths.way(best.world_to_cell(sides[0]), best.world_to_cell(sides[1]))[-1].distance_to(best.world_to_cell(sides[1])) * ValleySiteDungeons.S > 0.6, "no way leads through")
 	lv.site_dungeon_interact()
 	await _frames(3)
@@ -264,21 +294,24 @@ func _run() -> void:
 
 	# SD7 a snare laid just behind the door
 	var mps: Dictionary = (sd.state(slot).built as Dictionary).mission_points
+	wolf.alive = false                                     # (he came through the open door and stood in the frame)
+	wolf.cell = best.world_to_cell(_spot(1.0, 3.2))
 	await _reset()
 	await _put(sides[1])
 	var snare := best.world_to_cell(_spot(1.0, 0.3))
 	mps["trap:test"] = {pos = Vector3i(snare) + ((sd.state(slot).built as Dictionary).origin as Vector3i), kind = "trap"}
 	var reach := sd._stand_world(slot, (mps["trap:test"] as Dictionary).pos as Vector3i).distance_to(a.global_position)
 	var seen := String(sd.nearest_use(slot, a.global_position).get("id", ""))
-	SiteDoors.work(sd, slot, lv.local_slot, id)
+	var closed := bool(SiteDoors.work(sd, slot, lv.local_slot, id).ok)
 	var hidden := String(sd.nearest_use(slot, a.global_position).get("id", ""))
-	_ok("SD7", seen == "trap:test" and hidden == "d|" + id, "a snare %.1f m off, the door open: %s; shut: %s" % [reach, seen, hidden])
+	_ok("SD7", closed and seen == "trap:test" and hidden == "d|" + id, "a snare %.1f m off, the door open: %s; shut: %s" % [reach, seen, hidden])
 	mps.erase("trap:test")
 	await _reset()
 
 	# SD5 nobody shut into the leaf
 	var mid := Vector3((box[0].x + box[1].x) * 0.5, box[0].y + 0.05, (box[0].z + box[1].z) * 0.5)
 	await _put(sides[1])
+	wolf.alive = true
 	wolf.cell = best.world_to_cell(mid)
 	wolf.reel_t = 1.0e9
 	var r1 := SiteDoors.work(sd, slot, lv.local_slot, id)
@@ -309,6 +342,30 @@ func _run() -> void:
 		best._search(home)
 		steps += 1
 	_ok("SD6", not SiteDoors.is_shut(_site(), id) and steps > 5, "on his way home one with hands opens it (%d steps of a tenth of a second)" % steps)
+	await _reset()
+
+	# SD8 a way round of a given length, laid into the ways of the level (the choice is asked for, nobody walks it)
+	await _put(sides[1])
+	var chooser := _foe("great_beast", _spot(1.0, 1.6), _spot(1.0, 3.2))
+	chooser.reel_t = 1.0e9
+	SiteDoors.work(sd, slot, lv.local_slot, id)
+	var g := best.paths.graph
+	var from := best.world_to_cell(sides[0])
+	var to := best.world_to_cell(sides[1])
+	var ends := [best.paths._near(from), best.paths._near(to)]
+	var chose := {}
+	for round_m: float in [0.0, 12.0, 60.0]:
+		var pid := g.get_available_point_id()
+		if round_m > 0.0:
+			g.add_point(pid, (g.get_point_position(ends[0]) + g.get_point_position(ends[1])) * 0.5 + Vector3.UP * round_m * 0.5 / ValleySiteDungeons.S)
+			g.connect_points(ends[0], pid)
+			g.connect_points(pid, ends[1])
+		for kind: String in ["great_beast", "outlaw_band"]:
+			(chooser.ai as MonsterAI).species_data["archetype_id"] = kind
+			chose["%s %d" % [kind, int(round_m)]] = not best._rather_the_door(chooser, best.paths.way(Vector3(chooser.cell), to), to).is_empty()
+		if round_m > 0.0:
+			g.remove_point(pid)
+	_ok("SD8", chose == {"great_beast 0": true, "outlaw_band 0": true, "great_beast 12": false, "outlaw_band 12": true, "great_beast 60": true, "outlaw_band 60": true}, "to the door (metres of the way round, 0 none): %s" % str(chose))
 	await _reset()
 
 	# SD4 the great beast; iron; the lord of the place
