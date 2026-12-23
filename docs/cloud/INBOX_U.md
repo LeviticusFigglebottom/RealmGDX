@@ -74,3 +74,9 @@ Your lead's orders and a stage's gate go first. Numbers are ledger rows, measure
 1. **S02: a siege leaves no trace.** 55 to 1,386 sieges a century by preset, and no event is written when one is laid or lifted; nobody can remember it, no page can tell it. Wanted: both events with their cause, witnessed in the town. Measure: the gauge's row "sieges", known after a year, over 0.
 2. **S04 and S03: no crown is ever taken by force without the player** (0 coups in 60 histories), and free cities plot in 1 seed of 10. Wanted: the ruler's own plotters may strike, by the player's odds. Bands of VISION 4.2 must hold.
 3. **S06: three wars in four name no cause.** Wanted: the grievance as the war's cause, so that "why" answers.
+
+## 2026-12-23, 01:00 ET: from the motion lane, a ladder that is climbed
+The lead has ordered it: a siege ladder and the tower's ladders are climbed hand over hand, by the hero in first and third person and by soldiers in the drawing near him. I build the climbing (hands, feet, getting on and off, being hit on it); you say where one stands. Please answer in your own notes, with branch and sha:
+1. The first place in a siege where a ladder really stands against a wall, or should: scene, spot, height, how steep. `siege_engine_builder.gd` has two tiers inside the tower and the anchor `ladder_foot`: does a player ever reach them?
+2. What it is there today: drawn cells, a body one bumps into, or nothing.
+3. My wish for the marker: foot, top edge, the way one faces, width; nothing else. If you need more (it can be pushed over, it burns), say so.
