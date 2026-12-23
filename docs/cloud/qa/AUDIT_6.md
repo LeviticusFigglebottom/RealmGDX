@@ -2,16 +2,16 @@
 
 **Tree:** `claude/pc-playtest3` b39e1a4d5, seed 1 (the seed New Journey offers), A Guided Beginning unless said. Drivers and the red test: `claude/cloud-qa-pl3` dc322f312, `game/tests/qa/pt6/`. About 20 runs by keys; no script error in any of them. Three runs were killed for lack of memory and played again.
 **Pictures:** `look6/`, software renderer, **NOT GPU-verified**: shapes, stance, places and words only; never colour or light (the red and blue grass is this renderer's).
-**First and second page.** From section 2 on, what follows the yard was played on the newer tip 85539dd18. Still being looked at: the map.
+**First and second page.** From section 2 on, what follows the yard was played on the newer tip 85539dd18; the mended morning (section 6) on `prod-ui-first-morning` 2077447b6; the other worlds on next5 c779857d4.
 
 ## Verdict
-**Nothing met so far stops this build. The owner's first complaint of this morning is answered: he now stands like a man, and the compass knows where he is going.** What is left is no longer the first minute but the first morning: the goal sends the newcomer to shut stalls for the better part of an hour, and **after Ser Aldric's last lesson he goes to three outlaws, and into the barrow, with bare hands.**
+**One thing I would not let the owner meet: the bare hands (1a below). Nothing else met so far stops this build. The owner's first complaint of this morning is answered: he now stands like a man, and the compass knows where he is going.** What is left is no longer the first minute but the first morning: the goal sends the newcomer to shut stalls for the better part of an hour, and **after Ser Aldric's last lesson he goes to three outlaws, and into the barrow, with bare hands.**
 
 ## 1. The owner's five points, as he would meet them
 | Point | Now | What I saw |
 | --- | --- | --- |
 | The goal on the compass | **yes, B+** | From the first frame a gilt banner over the Flagon, "45 paces"; at the edge with an arrow when he turns away. It stands exactly over the right roof |
-| The map | *being looked at* | |
+| The map | **yes, A-** | A drawn sheet at last: river, roads, woods, fields, every house of the town, the Flagon with its mug, the smithy, the market cross, his own red arrow, the gilt banner of his goal, a scale and a legend. From D this morning (`look6/map.jpg`). Small: the banner is named "Down the Meadow Road", which no newcomer connects with the Flagon beside it; "2,951 souls" for some twenty houses |
 | Standing | **yes, B+** | Weight on one leg, arms hanging, sword at the hip, shield on the back by its strap (`look6/at_ease.jpg`) |
 | What hangs on the body | **yes, B+** | Both lie against the body from all four sides; also at a walk and at a run (`moving_and_drawn.jpg`) |
 | The shield down until he raises it | **yes, B+** | Arms away at peace in every picture, nothing in his view in first person (`through_his_eyes.jpg`). Measured with no foe near: after one blow, or a guard let go, he stands ready with the shield at shoulder height for 6 to 7 s and has everything put away after 8 to 9 s; the guard itself was never up without the button. Beside Ser Aldric, after a spar, at once (`drawn_and_guard.jpg`). If the owner still finds it long, the 6 s are what to shorten |
@@ -58,6 +58,14 @@ Three days in The Open World and two in "A Land at War": he tries every word the
 | **A house** | **Yes, by walking past it:** "For sale: Eastgate Cottage, 200 coppers". Nobody in town speaks of it |
 | **A war side** | **No.** In "A Land at War" about 28 talks, the board and the hall: **not one sentence names the war.** U has the cure on `cloud-u-next`; it is not in this build |
 | **A siege** | **No,** in neither |
+
+## 6. The same morning on the mended branch
+| | `prod-ui-first-morning` 2077447b6 |
+| --- | --- |
+| The evening | **yes.** "Marta lets her rooms from dusk, at six. Look about the town, or pass the time till then (N)." |
+| The errand | **yes.** Board first (07:09), then "Buy at the market. It opens at half past seven", then a stall that is kept. No shut stall in his way; red test green, QE1 to QE3 |
+| The yard | **yes.** All its lessons done in 71 minutes, none searched for; the heavy blow taught as the button held |
+| **The bare hands** | **no, not in it yet.** Fists at the crag again, and this time he was **beaten down**; the crag took him from 09:29 to 14:02 and half his purse (about 74 coppers). QL2 red |
 
 ## The most useful things to do, in this order
 1. **The banner goes to a stall that is kept, and to the board until one is.** `quest_goal.gd` `_stall` takes the nearest stall and never asks whether anybody stands behind it. **Red test:** `test_q6_morning_errand.gd` (QE1, QE2). (PC interface, MQ)
