@@ -9,6 +9,10 @@ extends RefCounted
 
 static var _cache := {}
 static var _mutex := Mutex.new()
+## One plan at a time: several workers prepare levels at once, and the engine's operator cache is not safe the first time
+## two threads meet the same untyped operator (tools/op_lint, coming with trial). The rooms' furnishing, clues and
+## puzzles are only ever made in here.
+static var _build := Mutex.new()
 
 
 ## {furnish, secrets, puzzles} of a plan, cached by its digest.
@@ -19,6 +23,19 @@ static func site(plan: Dictionary) -> Dictionary:
 	_mutex.unlock()
 	if have is Dictionary:
 		return have
+	_build.lock()
+	_mutex.lock()
+	have = _cache.get(key) if key != "" else null      # somebody made it while this one waited
+	_mutex.unlock()
+	if have is Dictionary:
+		_build.unlock()
+		return have
+	var out := _make(plan, key)
+	_build.unlock()
+	return out
+
+
+static func _make(plan: Dictionary, key: String) -> Dictionary:
 	var f := SiteFurnish.furnish(plan)
 	var out := {furnish = f, secrets = SiteSecrets.plan_secrets(plan, f), puzzles = SitePuzzles.generate(plan)}
 	if key != "":
