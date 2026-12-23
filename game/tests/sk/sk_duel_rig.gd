@@ -377,7 +377,10 @@ func _buy(buy: Array, g: PlayerGear, ctx: Dictionary) -> String:
 	var r := {}
 	match String(buy[0]):
 		"schools", "forms":
-			r = craft.learn(SLOT, String(buy[0]), String(buy[1]), String(craft.row(String(buy[0]), String(buy[1])).get("at", "")))
+			# A school is taught by a person now, at a stranger's price, or what he regards him by who will not teach a stranger.
+			var lesson: Dictionary = craft.row(String(buy[0]), String(buy[1]))
+			r = craft.learn(SLOT, String(buy[0]), String(buy[1]), String(lesson.get("at", "")),
+				craft.tutor_terms(SLOT, maxi(0, int(lesson.get("regard", 0)))) if String(lesson.get("at", "")) == "tutor" else {})
 		"write":
 			r = craft.write(SLOT, String(buy[1]), String(buy[2]))
 		"gear":
