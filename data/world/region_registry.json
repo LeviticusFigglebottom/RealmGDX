@@ -27,6 +27,26 @@
     }
   ],
   "placement": {
+    "alpine": {
+      "temperature_c": [
+        -18,
+        6
+      ],
+      "rainfall": [
+        0.3,
+        0.9
+      ],
+      "elevation_m": [
+        520,
+        3000
+      ]
+    },
+    "crystal_barrens": {
+      "temperature_c": [
+        -18,
+        25
+      ]
+    },
     "desert_dunes": {
       "temperature_c": [
         22,
@@ -37,6 +57,12 @@
       "temperature_c": [
         -2,
         12
+      ]
+    },
+    "lakeland": {
+      "temperature_c": [
+        -2,
+        14
       ]
     },
     "jungle": {

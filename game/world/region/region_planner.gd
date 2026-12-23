@@ -580,6 +580,22 @@ func _biome_scores(d: Dictionary, w: float, fidelity: float, patch_wl: float, st
 				(quality as Array).append(s / w)
 
 
+## The share of the map a land must lead on to be worth walking to: an area, so less of a greater country.
+func _least_share() -> float:
+	var rb: Dictionary = rules["biomes"]
+	return clampf(float(rb["min_km2"]) * 1.0e6 / (4.0 * half * half), float(rb["min_share_valid"]) * 1.25, float(rb["min_share"]))
+
+
+## A value by [[at, value], ...], straight between and level beyond.
+static func _along(by: Array, at: float) -> float:
+	var v := float(by[0][1])
+	for q in range(1, by.size()):
+		var a := float(by[q - 1][0])
+		if at > a:
+			v = lerpf(float(by[q - 1][1]), float(by[q][1]), minf((at - a) / (float(by[q][0]) - a), 1.0))
+	return v
+
+
 ## Which lands this world has, as indices into `elig`: the basin's own first, then again and again the one that adds most to
 ## what is already there. What a land adds is how far its score rises over the best so far, on the mean over the map, so
 ## that strong ground in one corner counts and an all-rounder that is second everywhere does not; among those that add nearly as
@@ -593,12 +609,7 @@ func _choose_lands(elig: Array, elig_w: PackedFloat64Array, fidelity: float, pat
 	var want := int(knobs.get("biome_target_count", 0))
 	var auto := want <= 0
 	if auto:                               # by the length of a side: [[km, lands]], straight between
-		var by: Array = rb["auto_count"]
-		var km := half * 2.0 / 1000.0
-		var c := float(by[0][1])
-		for q in range(1, by.size()):
-			c = lerpf(float(by[q - 1][1]), float(by[q][1]), clampf((km - float(by[q - 1][0])) / (float(by[q][0]) - float(by[q - 1][0])), 0.0, 1.0)) if km > float(by[q - 1][0]) else c
-		want = int(floorf(c + _f01(RealmRng.STREAM_WG_BIOMES, LANDS_KEY, 0)))
+		want = int(floorf(_along(rb["auto_count"], half * 2.0 / 1000.0) + _f01(RealmRng.STREAM_WG_BIOMES, LANDS_KEY, 0)))
 	want = clampi(want, 1, ne)
 	var step := maxi(3, n / 60)
 	var fits: Array = []
@@ -633,7 +644,7 @@ func _choose_lands(elig: Array, elig_w: PackedFloat64Array, fidelity: float, pat
 		var strong := 0
 		for v: float in fits[b3]:
 			strong += 1 if v >= float(rb["strong_fit"]) else 0
-		if not all or not auto or float(strong) >= float(rb["min_share"]) * float(m):
+		if not all or not auto or float(strong) >= _least_share() * float(m):
 			pool.append(b3)
 	for turn in range(sel.size(), want):
 		var left := want - turn
@@ -713,6 +724,11 @@ func _build_biomes() -> Dictionary:
 	var temp_n := LatticeNoise.new(seed, RealmRng.STREAM_WG_CLIMATE, 1, half, 700.0)
 	var rain_n := LatticeNoise.new(seed, RealmRng.STREAM_WG_CLIMATE, 2, half, 600.0)
 	var h_ref := float(r_sy[r_sy.size() - 1])
+	# The longer the country, the further apart its ends in warmth and rain; how wet a world is goes by its climate and a draw,
+	# and another says which side lies in the rain shadow.
+	var ends := _along(rc["ends_by_km"], half * 2.0 / 1000.0)
+	var rain_mean := _along(rc["rain_by_c"], mean_c) + float(rc["rain_draw"]) * (_f01(RealmRng.STREAM_WG_CLIMATE, 1, 1) * 2.0 - 1.0)
+	var lee := float(rc["rain_gradient"]) * ends * (1.0 if _f01(RealmRng.STREAM_WG_CLIMATE, 1, 2) < 0.5 else -1.0)
 	g_t.resize(n * n)
 	g_r.resize(n * n)
 	g_e.resize(n * n)
@@ -728,10 +744,10 @@ func _build_biomes() -> Dictionary:
 			elif axis == "noise":
 				g = temp_n.at(z, x) * 2.0 - 1.0
 			g_e[o] = e
-			g_t[o] = mean_c + spread * (float(rc["gradient_c"]) * g + float(rc["noise_c"]) * (temp_n.at(x, z) * 2.0 - 1.0)) \
+			g_t[o] = mean_c + spread * (float(rc["gradient_c"]) * ends * g + float(rc["noise_c"]) * (temp_n.at(x, z) * 2.0 - 1.0)) \
 					- lapse * (e - alt_base) / 1000.0
-			g_r[o] = clampf(float(rc["rain_mean"]) * rain_mul
-					+ spread * (float(rc["rain_noise"]) * (rain_n.at(x, z) * 2.0 - 1.0) - float(rc["rain_gradient"]) * x / half)
+			g_r[o] = clampf(rain_mean * rain_mul
+					+ spread * (float(rc["rain_noise"]) * (rain_n.at(x, z) * 2.0 - 1.0) - lee * x / half)
 					+ float(rc["rain_orographic"]) * clampf((e - alt_base) / 600.0, 0.0, 1.0), 0.0, 1.0)
 
 	# Score of every eligible biome at every node: lerp(patchwork noise, climate fit, fidelity) x weight.
@@ -769,7 +785,7 @@ func _build_biomes() -> Dictionary:
 	bias.fill(1.0)
 	var win := PackedInt32Array()
 	win.resize(n * n)
-	var min_share := minf(float(rb["min_share"]), 0.6 / float(k))
+	var min_share := minf(_least_share(), 0.6 / float(k))
 	var counts := PackedInt32Array()
 	var tally := PackedInt32Array()
 	tally.resize(k)

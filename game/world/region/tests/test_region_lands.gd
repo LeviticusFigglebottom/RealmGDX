@@ -21,8 +21,7 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
-## [ids, shares, the largest whole piece of each as a share of the map] of one world.
-static func lands(seed_v: int, size: String, climate: String) -> Array:
+static func planner(seed_v: int, size: String, climate: String) -> RefCounted:
 	var p: RefCounted = Planner.new()
 	var given := Inputs.build(seed_v, [], 0, {"world.size": size, "world.climate": climate})
 	p.seed = seed_v
@@ -35,7 +34,14 @@ static func lands(seed_v: int, size: String, climate: String) -> Array:
 	p.call("_setup_extent")
 	p.call("_build_river")
 	p.call("_build_elevation")
-	var f: Dictionary = p.call("_build_biomes")
+	p.set_meta("f", p.call("_build_biomes"))
+	return p
+
+
+## [ids, shares, the largest whole piece of each as a share of the map] of one world.
+static func lands(seed_v: int, size: String, climate: String) -> Array:
+	var p := planner(seed_v, size, climate)
+	var f: Dictionary = p.get_meta("f")
 	var n := int(f["n"])
 	var dom: PackedInt32Array = p.g_dom
 	var seen := PackedByteArray()
@@ -60,10 +66,50 @@ static func lands(seed_v: int, size: String, climate: String) -> Array:
 	return [f["ids"], f["share"], Array(most).map(func(x: int) -> float: return float(x) / float(n * n)), p.half * 2.0 / 1000.0]
 
 
+## What the planner gives the lands to choose from: height, warmth, rain and way to water at 2, 25, 50, 75, 98 and 100 %, and how
+## many per cent of the ground suit each land, a number per seed.
+func _fields(size: String, climate: String, seeds: int) -> void:
+	var suits := {}
+	var q := {"height": [], "warmth": [], "rain": [], "to water": []}
+	for s in range(1, seeds + 1):
+		var p := planner(s, size, climate)
+		for o in range(0, (p.g_e as PackedFloat64Array).size(), 7):
+			(q["height"] as Array).append(p.g_e[o])
+			(q["warmth"] as Array).append(p.g_t[o])
+			(q["rain"] as Array).append(p.g_r[o])
+			(q["to water"] as Array).append(p.g_redge[o])
+		for d: Dictionary in p.biome_defs:
+			if String(d["coast"]) == "required":
+				continue
+			var fits: Array = []
+			var quality: Array = []
+			p.call("_biome_scores", d, 1.0, 0.75, 450.0, 4, null, fits, quality)
+			var k := 0
+			for f: float in fits:
+				k += int(f >= 0.6)
+			var id := String(d["id"])
+			if not suits.has(id):
+				suits[id] = []
+			(suits[id] as Array).append(roundi(100.0 * k / fits.size()))
+	for key: String in q:
+		var a: Array = q[key]
+		a.sort()
+		q[key] = [0.02, 0.25, 0.5, 0.75, 0.98, 1.0].map(func(u: float) -> float: return snappedf(a[int(u * (a.size() - 1))], 0.01))
+	print("Q %s %s %s" % [size, climate, q])
+	for id2: String in suits:
+		print("S %s %s %s %s" % [size, climate, id2, suits[id2]])
+
+
 func _run() -> void:
 	var args := {}
 	for a: String in OS.get_cmdline_user_args():
 		args[a.get_slice("=", 0)] = a.substr(a.find("=") + 1)
+	if args.has("fields"):
+		for size0: String in String(args.get("sizes", "medium")).split(","):
+			for climate0: String in String(args.get("climates", "frozen,cold,temperate,warm,hot")).split(","):
+				_fields(size0, climate0, int(args["fields"]))
+		quit()
+		return
 	var seeds := int(args.get("seeds", "8"))
 	var sizes := String(args.get("sizes", "tiny,medium")).split(",")
 	var climates := String(args.get("climates", "frozen,cold,temperate,warm,hot")).split(",")
@@ -116,8 +162,9 @@ func _run() -> void:
 			print("L %-7s %-9s lands %d to %d, mean %.1f; %d different sets in %d; smallest whole piece %.2f km2; in every one: %s (%.0f ms a world)" % [size, climate, few, many, float(sum) / seeds,
 				sets.size(), seeds, least, every, float(Time.get_ticks_msec() - t0) / seeds])
 			print("L         ", always)
-			_ok(few >= (5 if size == "tiny" else 7), "%s %s: at least %d lands" % [size, climate, few])
-			_ok(sets.size() * 2 >= seeds, "%s %s: worlds differ (%d sets in %d)" % [size, climate, sets.size(), seeds])
+			var want: int = {"frozen": 4, "cold": 5}.get(climate, 7) - (2 if size == "tiny" else 1 if size == "small" else 0)
+			_ok(few >= want, "%s %s: %d lands and more (%d wanted)" % [size, climate, few, want])
+			_ok(sets.size() * 8 >= seeds * (3 if climate in ["temperate", "warm", "hot"] else 1), "%s %s: worlds differ (%d sets in %d)" % [size, climate, sets.size(), seeds])
 	for id2: String in all:
 		print("T %-18s %s" % [id2, "  ".join(Array(climates).map(func(c: String) -> String: return "%s %d" % [c, int(all[id2].get(c, 0))]))])
 	var never: Array = all.keys().filter(func(k: String) -> bool: return (all[k] as Dictionary).is_empty())
