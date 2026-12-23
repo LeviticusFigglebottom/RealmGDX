@@ -241,6 +241,8 @@ func _body_uses(r: Dictionary) -> void:
 			v.stamina = minf(v.max_stamina, v.stamina + float(r["food"]))
 	var words := {"eat": "You eat: %s.", "drink": "You drink: %s.", "bind": "You bind your wounds with a %s.", "whet": "You whet the edge."}
 	var w := String(words.get(String(r.get("use", "")), ""))
+	if String(r.get("use", "")) == "light":
+		_say(HungryNight.lit(host, String(r.get("base", ""))))      # cloud PR: a light keeps the night's things off
 	if w != "":
 		_say(w % String(r.get("title", "")).to_lower() if w.contains("%s") else w)
 

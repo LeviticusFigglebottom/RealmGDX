@@ -1,0 +1,492 @@
+class_name HungryNight
+extends RefCounted
+## Cloud PR (PLAY_3DAYS, "the dark between them is hungry"): the ValleyLife provider "hungry_night". In a world whose rules let
+## the dead walk (monsters.undead) or the wild press hardest (monsters.pressure), the roads after dark are not empty.
+## Words and numbers: data/surfacing/hungry_night.json. The rules decide, never a preset's name; elsewhere this does nothing.
+##
+## One night, for him who walks outside the lamps between 20:30 and 05:00:
+##   told     once in a journey, at the lamps or on the road, before anything ever comes (never on that evening without it);
+##   a sign   some way into the dark they stand on the road ahead of him, set down out of his sight; it is heard and said;
+##   it comes real bodies (NightPack, a WildBestiary), fought with the same hands as any lair;
+##   ways out a torch or a lantern lit (E, or its key on the quick bar): they circle its light and in the end go; the town's
+##            lamps; any door; his legs. Or he puts them down.
+## The most of a night is `night_max`, metres of walking apart. While the road's own encounter waits, or a fight goes on, they
+## hold off; while they are out nobody else is met.
+##
+## State: WildEncounterLog's slot, key "night" (plain ints and texts), so it is saved with the road's own and nothing is
+## kept here that a load has to undo: a slot whose record is another object than last tick was loaded, and what stood on the
+## road is set down again from the record (never drawn anew).
+##   {told (minute or -1), night (index of the evening), walked_mm, next_mm, n (met tonight), out (said tonight),
+##    lit {base, until}, live {kind, seed, centre, rows, born, near, held, id}}
+
+const Pack := preload("res://world/wild/night/night_pack.gd")
+const JK := preload("res://core/journey_knobs.gd")
+const DOC := "surfacing/hungry_night.json"
+const STREAM := RealmRng.STREAM_TRV_ENCOUNTER
+const SALT := 0x4E495445        # "NITE"
+const LIGHT_ID := "hungry_night:light"
+const VISITOR := "hungry_night_%d"
+
+static var _doc: Dictionary = {}
+
+var met: Array = []              # tests and probes: {kind, how it ended, minute}
+var _packs: Dictionary = {}      # slot -> NightPack
+var _seen: Dictionary = {}       # slot -> the record he had last tick (a load brings another)
+var _last: Dictionary = {}       # slot -> Vector3
+var _wait := 0.0
+var _host: WildMonsters = null   # the valley without its country has no WildMonsters: an empty one of our own
+var _lamp: OmniLight3D = null
+
+
+static func doc() -> Dictionary:
+	if _doc.is_empty():
+		var d: Variant = DataRoot.load_json(DOC)
+		_doc = d if d is Dictionary else {}
+	return _doc
+
+
+static func pacing(key: String, dflt: float) -> float:
+	return float((doc().get("pacing", {}) as Dictionary).get(key, dflt))
+
+
+## One idea of dark: 20:30 to 05:00.
+static func is_dark(hour: float) -> bool:
+	var d: Dictionary = doc().get("dark", {})
+	return hour >= float(d.get("from_h", 20.5)) or hour < float(d.get("to_h", 5.0))
+
+
+## What walks at night under these rules: the kinds of the data whose need is met, sorted.
+static func kinds_for(ov: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	if float(ov.get("monsters.night_bonus", 1.0)) <= 0.0:
+		return out
+	var lv := TownWorld.levels(ov)
+	var set_v: Variant = ov.get("monsters.species_set")
+	for k: String in (doc().get("kinds", {}) as Dictionary):
+		var row: Dictionary = doc()["kinds"][k]
+		var fits := true
+		for n: String in row.get("need", {}):
+			fits = fits and int(lv.get(n, 0)) >= int(row["need"][n])
+		if set_v is Array and not (set_v as Array).has(String((WildEncounterDirector.species_doc().get(String(row["species"]), {}) as Dictionary).get("family", ""))):
+			fits = false
+		if fits:
+			out.append(k)
+	out.sort()
+	return out
+
+
+static func of(lv: Node) -> HungryNight:
+	var vl := ValleyLife.of(lv)
+	return vl.provider("hungry_night") as HungryNight if vl != null else null
+
+
+## The night's record of the slot; made on first use, only in a world that has such nights.
+static func record(session: Object, slot: int) -> Dictionary:
+	var st := WildEncounterLog.of(session).slot(slot)
+	if not (st.get("night") is Dictionary) or (st["night"] as Dictionary).is_empty():
+		st["night"] = {"told": -1, "night": -1, "walked_mm": 0, "next_mm": 0, "n": 0, "out": false}
+	return st["night"]
+
+
+# ------------------------------------------------------------------ ValleyLife provider
+
+func interact_candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
+	var slot := WildEncounters._slot(lv)
+	if not _packs.has(slot) or _is_lit(lv, slot) or _light_item(lv) == null:
+		return []
+	return [{"id": LIGHT_ID, "pos": pos + Vector3(fwd.x, 0.0, fwd.z).normalized() * 0.8, "reach": 2.0, "fixed": true, "bias_deg": 40.0}]
+
+
+func interact_prompt(lv: Node, _t: Dictionary) -> String:
+	var it := _light_item(lv)
+	return _w("prompt").replace("{light}", GearCatalog.title(it).to_lower()) if it != null else ""
+
+
+func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	var it := _light_item(lv)
+	if String(t.get("id", "")) != LIGHT_ID or it == null:
+		return false
+	(lv.get(&"valley_gear") as ValleyGear).use(it.item_id)      # the same as its key on the quick bar
+	return true
+
+
+func on_valley_tick(lv: Node, dt: float) -> void:
+	_wait -= dt
+	if _wait > 0.0:
+		return
+	_wait = pacing("tick_s", 0.25)
+	var s: Object = lv.get(&"session")
+	var pa := lv.get(&"player_actor") as RigActor
+	if s == null or pa == null or not is_instance_valid(pa):
+		return
+	var slot := WildEncounters._slot(lv)
+	var ov := JK.overrides_of(s)
+	var kinds := kinds_for(ov)
+	var st := WildEncounterLog.of(s).slot(slot)
+	if kinds.is_empty() and not (st.get("night") is Dictionary):
+		_drop(lv, slot)
+		return
+	var n := record(s, slot)
+	var pos := pa.global_position
+	var now := roundi(WildEncounters.now_min(lv))
+	if not is_same(_seen.get(slot), n):                 # a journey begun or loaded: what stands here is of another one
+		_drop(lv, slot)
+		_seen[slot] = n
+		_last.erase(slot)
+		if n.get("live") is Dictionary:
+			_set_down_again(lv, slot, n)
+	_tick_light(lv, pa, n, now)
+	var dark := is_dark(WildEncounters.hour_of(lv))
+	var safe := in_the_lamps(lv, pos)
+	var prev: Vector3 = _last.get(slot, pos)
+	_last[slot] = pos
+	var step := Vector2(pos.x - prev.x, pos.z - prev.z).length()
+	if n.get("live") is Dictionary:
+		_tick_live(lv, slot, n, pa, now, dark, safe)
+		return
+	if kinds.is_empty():
+		return
+	_tell(lv, n, now, dark, safe)
+	if not dark or safe or int(n["told"]) < 0:
+		return
+	var night := floori(float(now - 720) / 1440.0)       # one evening and the morning after it
+	if int(n["night"]) != night:
+		n.merge({"night": night, "walked_mm": 0, "n": 0, "out": false}, true)
+		n["next_mm"] = _gap(s, slot, n, ov)
+	if not bool(n["out"]):
+		n["out"] = true
+		if now - int(n["told"]) > 60:
+			WildEncounters._toast_to(lv, _w("out"))
+	if step < WildEncounters.TELEPORT_M:
+		n["walked_mm"] = int(n["walked_mm"]) + roundi(step * 1000.0)
+	if int(n["n"]) >= int(pacing("night_max", 3)) or int(n["walked_mm"]) < int(n["next_mm"]) or now - int(n["told"]) < int(pacing("told_min", 18)):
+		return
+	if _busy(lv, slot, pa):
+		return
+	_bring(lv, slot, n, kinds, pos, now)
+
+
+# ------------------------------------------------------------------ the road and the lamps
+
+## Safe: the town's lamps (WildEncounters.town_at), or any place that is not the open country.
+static func in_the_lamps(lv: Node, pos: Vector3) -> bool:
+	return bool(lv.get(&"_in_dungeon")) or bool(WildEncounters.town_at(lv, pos)["in_town"])
+
+
+## Something else has him: a card or a page, a fight, the road's own encounter near him, or he is down.
+static func _busy(lv: Node, slot: int, pa: RigActor) -> bool:
+	if pa.is_down() or (lv.has_method(&"_is_any_modal_open") and bool(lv.call(&"_is_any_modal_open"))):
+		return true
+	var ce: Variant = lv.get(&"combat_encounters")
+	if ce is Object and is_instance_valid(ce) and bool((ce as Object).call(&"is_player_in_combat", slot)):
+		return true
+	if not WildEncounters.road_party_of(lv, slot).is_empty():
+		return true
+	var wild := ValleyLife.of(lv).provider("wild") as WildEncounters
+	var e: Dictionary = wild.live_of(slot) if wild != null else {}
+	return String(e.get("state", "")) == "fighting" or (String(e.get("state", "")) == "waiting" and (e["pos"] as Vector3).distance_to(pa.global_position) < 45.0)
+
+
+func _tell(lv: Node, n: Dictionary, now: int, dark: bool, safe: bool) -> void:
+	if int(n["told"]) >= 0:
+		return
+	var h := WildEncounters.hour_of(lv)
+	if not dark and h < pacing("tell_from_h", 19.5) or bool(lv.get(&"_in_dungeon")):
+		return
+	n["told"] = now
+	WildEncounters._toast_to(lv, _w("told" if safe else "told_outside"), 9.0)
+
+
+## Metres of dark road until the next of them (drawn from the seed, the night and how many it has been).
+static func _gap(s: Object, slot: int, n: Dictionary, ov: Dictionary) -> int:
+	var band: Array = (doc().get("pacing", {}) as Dictionary).get("first_m" if int(n["n"]) == 0 else "again_m", [60, 140])
+	var m := RealmRng.draw_int_range(WildEncounters._seed(s), SALT ^ slot, STREAM, int(n["night"]), 10 + int(n["n"]), int(band[0]), int(band[1]))
+	return int(n["walked_mm"]) + roundi(float(m) * 1000.0 / clampf(float(ov.get("monsters.night_bonus", 1.0)), 0.25, 3.0))
+
+
+## Where they are set down: on his road ahead, or somewhere round him, on ground they can stand on, outside every town, and
+## not where he is looking unless it is too far to see by night. INF when there is no such place now.
+func _place(lv: Node, pos: Vector3) -> Vector3:
+	var w := lv.get(&"world") as ValleyWorld
+	var pa := lv.get(&"player_actor") as RigActor
+	if w == null:
+		return Vector3.INF
+	var at: Array[Vector2] = []
+	var wild := ValleyLife.of(lv).provider("wild") as WildEncounters
+	var ahead := Vector2(sin(pa.face_yaw), cos(pa.face_yaw))
+	var ms: Array = (doc().get("pacing", {}) as Dictionary).get("place_m", [62, 72, 56])
+	var here := wild.place_info(lv, pos)
+	var road: Dictionary = wild.roads(lv).get(String(here.get("road", "")), {})
+	if not road.is_empty():
+		var along := here["dir"] as Vector2
+		var sgn := 1.0 if along.dot(ahead) >= 0.0 else -1.0
+		for m: Variant in ms:
+			var to := float(here["s"]) + sgn * float(m)
+			if to > float(road["s0"]) + 2.0 and to < float(road["s1"]) - 2.0:
+				at.append(WildEncounters._road_xz(road, to))
+	for i in 12:                                         # off the road, nearest to straight ahead first
+		at.append(Vector2(pos.x, pos.z) + ahead.rotated(PI * float((i + 1) / 2) / 6.0 * (1.0 if i % 2 == 0 else -1.0)) * float(ms[0]))
+	for q: Vector2 in at:
+		var p := Vector3(q.x, w.ground_y_at(q.x, q.y), q.y)
+		var d := q.distance_to(Vector2(pos.x, pos.z))
+		if d < 34.0 or in_the_lamps(lv, p) or not w.is_walkable(p) or absf(p.y - pos.y) > 14.0:
+			continue
+		if d < pacing("sight_m", 54.0) and ahead.dot((q - Vector2(pos.x, pos.z)).normalized()) > 0.2:
+			continue
+		return p
+	return Vector3.INF
+
+
+# ------------------------------------------------------------------ they come
+
+func _bring(lv: Node, slot: int, n: Dictionary, kinds: Array[String], pos: Vector3, now: int) -> void:
+	var at := _place(lv, pos)
+	if not at.is_finite():
+		return
+	var s: Object = lv.get(&"session")
+	var seed := WildEncounters._seed(s)
+	var key := int(n["night"]) * 8 + int(n["n"])
+	var ws: Array = kinds.map(func(k: String) -> float: return float(doc()["kinds"][k].get("weight", 1.0)))
+	var kind := kinds[RealmRng.pick_weighted(ws, seed, SALT ^ slot, STREAM, key, 1)]
+	var row: Dictionary = doc()["kinds"][kind]
+	var c := RealmRng.draw_int_range(seed, SALT ^ slot, STREAM, key, 2, int(row["count"][0]), int(row["count"][1]))
+	var st := WildEncounterLog.of(s).slot(slot)
+	var id := int(st["seq"])
+	st["seq"] = id + 1
+	var bodies: Array = []
+	for i in c:
+		var a := TAU * float(i) / float(c) + float(key)
+		bodies.append({"at": _mm(_foot(lv, at + Vector3(cos(a), 0.0, sin(a)) * 2.2))})
+	n["live"] = {"kind": kind, "id": id, "seed": absi(seed * 31 + key * 7 + slot) & 0x7fffffff, "centre": _mm((at + pos) * 0.5), "born": now, "held": 0, "near": false, "rows": bodies,
+		"road": String((ValleyLife.of(lv).provider("wild") as WildEncounters).place_info(lv, pos).get("road", ""))}
+	n["n"] = int(n["n"]) + 1
+	var b := _raise(lv, slot, n["live"])
+	if b == null:
+		n.erase("live")
+		return
+	b.seek = pos
+	WildEncounters._toast_to(lv, _kw(kind, "sign"), 6.0)
+	_cry(lv, String(row["species"]), at)
+
+
+func _set_down_again(lv: Node, slot: int, n: Dictionary) -> void:
+	var b := _raise(lv, slot, n["live"])
+	if b == null:
+		n.erase("live")
+	else:
+		b.restore_rows(n["live"]["rows"])
+
+
+## The bodies of a record, on the world's ground, among the lairs the hero fights (WildMonsters.visitors).
+func _raise(lv: Node, slot: int, live: Dictionary) -> Pack:
+	var row: Dictionary = (doc().get("kinds", {}) as Dictionary).get(String(live.get("kind", "")), {})
+	var wm := _wilds(lv)
+	if row.is_empty() or wm == null:
+		return null
+	var bodies: Array = []
+	for r: Dictionary in live["rows"]:
+		var p := _foot(lv, _at(r["at"])) if r.has("at") else _at(live["centre"])
+		bodies.append({"species": String(row["species"]), "pos": p, "yaw": 0.0, "leads": false})
+	var b := Pack.new()
+	b.species = String(row["species"])
+	b.wake_m = pacing("wake_m", 24.0)
+	b.stand_off_m = pacing("stand_off_m", 7.5)
+	wm.add_child(b)
+	b.setup_wild(wm.world, "night_%d_%d" % [slot, int(live["id"])], bodies, _foot(lv, _at(live["centre"])), int(live["seed"]), wm.visuals, wm._data())
+	for rec: Dictionary in b.occupants:
+		rec["leash_m"] = pacing("leash_m", 46.0)
+		b.come_mps = maxf(1.6, float(rec.pace) * DungeonBestiary.AI_WALK_MPS * 0.6)
+	wm.visitors[VISITOR % slot] = b
+	_packs[slot] = b
+	return b
+
+
+func _tick_live(lv: Node, slot: int, n: Dictionary, pa: RigActor, now: int, dark: bool, safe: bool) -> void:
+	var live: Dictionary = n["live"]
+	var b := _packs.get(slot) as Pack
+	if b == null or not is_instance_valid(b):            # the valley was built anew under them (a trip): they are behind him
+		_packs.erase(slot)
+		_over(lv, slot, n, "fled", now, false)
+		return
+	var kind := String(live["kind"])
+	WildEncounterLog.of(lv.get(&"session")).hold(slot, 6.0)      # one thing at a time on the road
+	var rows := b.rows()
+	for i in rows.size():                                # the fallen keep no place; the record is what a save holds
+		live["rows"][i] = rows[i]
+	var pos := pa.global_position
+	var gap := b.nearest_m(pos)
+	if live.has("end"):                                  # it is over: they go off, and are gone out of his sight
+		b.leaving = true
+		b.seek = pos
+		if gap > pacing("gone_m", 42.0) or now - int(live["end"]) > 45 or b.alive_count() == 0:
+			_drop(lv, slot)
+			n.erase("live")
+		return
+	if b.alive_count() == 0:
+		_over(lv, slot, n, "fought", now)
+		return
+	if pa.is_down():
+		_over(lv, slot, n, "beaten", now)
+		return
+	if gap < 30.0:
+		live["near"] = true
+	if safe:
+		_over(lv, slot, n, "home", now)
+		return
+	if not dark:
+		_over(lv, slot, n, "dawn", now)
+		return
+	if gap > pacing("lose_m", 62.0) and (bool(live["near"]) or now - int(live["born"]) > 30):
+		_over(lv, slot, n, "fled", now)
+		return
+	var lit := _is_lit(lv, slot) and String(n["lit"]["base"]) in (doc()["kinds"][kind]["held_by"] as Array)
+	if lit and not b.held and gap < 26.0:
+		WildEncounters._toast_to(lv, _kw(kind, "held"), 5.0)
+	b.held = lit
+	b.seek = pos
+	if lit and gap < 14.0:
+		if int(live["held"]) == 0:
+			live["held"] = now
+		elif now - int(live["held"]) > int(pacing("bored_min", 40)):
+			_over(lv, slot, n, "bored", now)
+
+
+## How it ended: the words, the journal, the town's talk and the watch's count (as any meeting on the road), and the next.
+func _over(lv: Node, slot: int, n: Dictionary, how: String, now: int, told := true) -> void:
+	var s: Object = lv.get(&"session")
+	var live: Dictionary = n["live"]
+	var kind := String(live["kind"])
+	n["next_mm"] = _gap(s, slot, n, JK.overrides_of(s))
+	met.append({"kind": kind, "how": how, "min": now, "near": bool(live["near"])})
+	if told and (bool(live["near"]) or how in ["fought", "beaten"]):
+		var wild := ValleyLife.of(lv).provider("wild") as WildEncounters
+		var text := _kw(kind, how)
+		if how != "beaten":                              # what became of him who fell is told when he wakes
+			WildEncounters._toast_to(lv, text, 5.0)
+		var rn := (WildEncounterDirector.doc().get("road_names", {}) as Dictionary)
+		var e := {"id": int(live["id"]), "kind": "hungry_night", "road": String(live.get("road", "")), "hook": {}, "ground": {},
+			"cast": {"species": String(doc()["kinds"][kind]["species"]), "count": (live["rows"] as Array).size()},
+			"vars": {"road": String(rn.get(String(live.get("road", "")), rn.get("", "the road")))}}
+		var rum := WildEncounterDirector.fill(_kw(kind, "rumour_fought" if how == "fought" else "rumour_seen"), e["vars"])
+		wild._trace(lv, slot, e, how, {"fought": "fought", "beaten": "beaten"}.get(how, "fled"), rum, 0, text)
+	if _packs.has(slot):
+		live["end"] = now
+	else:
+		n.erase("live")
+
+
+## Their bodies go (a load, another journey, the end of it).
+func _drop(lv: Node, slot: int) -> void:
+	var b: Variant = _packs.get(slot)
+	_packs.erase(slot)
+	var w := lv.get(&"world") as ValleyWorld if lv != null else null
+	var wm := w.wild_monsters if w != null else null
+	if wm != null and is_instance_valid(wm):
+		wm.visitors.erase(VISITOR % slot)
+	if b != null and is_instance_valid(b):
+		(b as Pack).prepare_for_teardown()
+		(b as Pack).get_parent().remove_child(b as Pack)
+		(b as Pack).free()
+
+
+## The monsters of the open country, whose bodies the hero's hands, his lock and the combat frame already know.
+func _wilds(lv: Node) -> WildMonsters:
+	var w := lv.get(&"world") as ValleyWorld
+	if w == null or not is_instance_valid(w):
+		return null
+	if w.wild_monsters == null or not is_instance_valid(w.wild_monsters):
+		_host = WildMonsters.new()                       # Belorgard's own valley has none: this one holds only the night's
+		_host.name = "NightHost"
+		w.add_child(_host)
+		var ce: Variant = lv.get(&"combat_encounters")
+		_host.setup(w, {"world_seed": WildEncounters._seed(lv.get(&"session")), "visuals": ce is Object and is_instance_valid(ce) and bool((ce as Object).get(&"visuals_built"))})
+		w.wild_monsters = _host
+	return w.wild_monsters
+
+
+# ------------------------------------------------------------------ a light in the hand
+
+static func _is_lit(lv: Node, slot: int) -> bool:
+	var lit: Variant = record(lv.get(&"session"), slot).get("lit")
+	return lit is Dictionary
+
+
+## The first thing he carries that gives light: a torch before the lantern when both are there is no choice of ours, so the one
+## that is not used up.
+static func _light_item(lv: Node) -> ItemModel:
+	var vg: Variant = lv.get(&"valley_gear")
+	if not (vg is ValleyGear) or not is_instance_valid(vg) or (vg as ValleyGear).gear == null or not (vg as ValleyGear).gear.active():
+		return null
+	var g := (vg as ValleyGear).gear
+	var best: ItemModel = null
+	for it: ItemModel in g.ledger.list_items(g.slot):
+		if GearCatalog.use_of(it) == "light" and not g.ledger.is_away(g.slot, it.item_id):
+			if best == null or bool(GearCatalog.thing_row(it.base_id).get("keeps", false)):
+				best = it
+	return best
+
+
+## He lit it (ValleyGear, for whatever has `use`: light), or put the lantern out. The words to say.
+static func lit(lv: Node, base_id: String) -> String:
+	var base := base_id.trim_prefix("kit.")
+	var row: Dictionary = (doc().get("lights", {}) as Dictionary).get(base, {})
+	var s: Object = lv.get(&"session")
+	if row.is_empty() or s == null:
+		return ""
+	var n := record(s, WildEncounters._slot(lv))
+	if float(row["burns_min"]) <= 0.0 and n.get("lit") is Dictionary and String(n["lit"]["base"]) == base:
+		n.erase("lit")
+		return String(row["out"])
+	var now := roundi(WildEncounters.now_min(lv))
+	var burns := int(row["burns_min"])
+	n["lit"] = {"base": base, "until": now + burns if burns > 0 else now + posmod(300 - now % 1440, 1440)}
+	return String(row["lit"])
+
+
+func _tick_light(lv: Node, pa: RigActor, n: Dictionary, now: int) -> void:
+	if n.get("lit") is Dictionary and now >= int(n["lit"]["until"]):
+		var row: Dictionary = (doc().get("lights", {}) as Dictionary).get(String(n["lit"]["base"]), {})
+		n.erase("lit")
+		WildEncounters._toast_to(lv, String(row.get("out", "")))
+	var on := n.get("lit") is Dictionary
+	if _lamp != null and (not is_instance_valid(_lamp) or not on or _lamp.get_parent() != pa):
+		if is_instance_valid(_lamp):
+			_lamp.queue_free()
+		_lamp = null
+	if on and _lamp == null:
+		_lamp = OmniLight3D.new()
+		_lamp.name = "HandLight"
+		_lamp.light_color = Color(1.0, 0.72, 0.38)
+		_lamp.light_energy = 1.7
+		_lamp.omni_range = 11.0
+		_lamp.shadow_enabled = false
+		_lamp.position = Vector3(0.35, 1.5, 0.3)
+		pa.add_child(_lamp)
+
+
+# ------------------------------------------------------------------ small things
+
+static func _w(key: String) -> String:
+	return String((doc().get("words", {}) as Dictionary).get(key, ""))
+
+
+static func _kw(kind: String, key: String) -> String:
+	return String((((doc().get("kinds", {}) as Dictionary).get(kind, {}) as Dictionary).get("words", {}) as Dictionary).get(key, ""))
+
+
+static func _mm(p: Vector3) -> Array:
+	return [roundi(p.x * 1000.0), roundi(p.y * 1000.0), roundi(p.z * 1000.0)]
+
+
+static func _at(a: Array) -> Vector3:
+	return Vector3(float(a[0]), float(a[1]), float(a[2])) / 1000.0
+
+
+static func _foot(lv: Node, p: Vector3) -> Vector3:
+	return Vector3(p.x, WildEncounters._ground(lv, p.x, p.z, p.y), p.z)
+
+
+static func _cry(lv: Node, species: String, at: Vector3) -> void:
+	var ad: Variant = lv.get(&"ai_director")
+	if ad is Object and is_instance_valid(ad) and (ad as Object).get(&"voices") is CreatureVoices:
+		((ad as Object).get(&"voices") as CreatureVoices).cry(species, "notice", at)

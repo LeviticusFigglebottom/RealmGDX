@@ -418,7 +418,7 @@ func _track_direction(slot: int, place: Dictionary) -> void:
 	_last_s[slot] = [road, s, float(place["s_dir"])]
 
 
-func _road_xz(r: Dictionary, s: float) -> Vector2:
+static func _road_xz(r: Dictionary, s: float) -> Vector2:
 	var pts: PackedVector2Array = r["pts"]
 	var cum: PackedFloat32Array = r["cum"]
 	for i in range(1, pts.size()):
@@ -814,6 +814,9 @@ func apply_effects(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: D
 	if hd != 0 and has_p:
 		var hp := int((sf.call(&"player_state", slot) as Dictionary).get("hp", 100))
 		sf.call(&"set_hp", slot, maxi(1, hp + hd))     # the road wounds; it does not kill outside a fight
+		var body := lv.get(&"player_actor") as RigActor   # ... and it is his body that bleeds (cloud PR: it was told and not dealt)
+		if body != null and is_instance_valid(body) and body.vitals != null and not body.is_down():
+			body.vitals.hp = clampf(body.vitals.hp + float(hd), minf(1.0, body.vitals.hp), body.vitals.max_hp)
 		out["hp_delta"] = hd
 	# Goods.
 	for g: Variant in (eff.get("goods", {}) as Dictionary).keys():
@@ -1343,8 +1346,12 @@ static func _texts(kind: String) -> Dictionary:
 
 
 func _toast(lv: Node, text: String) -> void:
+	_toast_to(lv, text)
+
+
+static func _toast_to(lv: Node, text: String, duration := 3.5) -> void:
 	if text == "":
 		return
 	var hud: Variant = lv.get(&"hud")
 	if hud is Object and hud != null and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast"):
-		(hud as Object).call(&"show_toast", text)
+		(hud as Object).call(&"show_toast", text, duration)

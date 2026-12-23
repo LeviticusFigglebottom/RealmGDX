@@ -438,6 +438,35 @@ static func first_town(ch: Object, at_war := false) -> Dictionary:
 	return best
 
 
+## Where a journey begins in a world whose wild is at its worst (monsters.pressure very_high, whoever set it): not in the
+## largest town, which a lucky founding made as large as an empire's (PLAY_3DAYS: 2,505 souls where "few hearths are left
+## alight"), but in a small one that has people enough to fill the valley and of these the one where food is dearest. Not one
+## that starves, burns or is besieged: want, not ruin. 0: this world's rules are others, or no town is of that size.
+const HARD_HOME_MOST := 600
+
+
+static func hard_home(ch: Object, schema_config: Object) -> int:
+	if ch == null or schema_config == null or String(schema_config.call(&"get_value", "monsters.pressure")) != "very_high":
+		return 0
+	var best := 0
+	var dearest := -1.0
+	for t_v: Variant in ch.call(&"get_settlements"):
+		if not (t_v is Dictionary):
+			continue
+		var t: Dictionary = t_v
+		var n := int(t.get("population", 0))
+		if n < HOME_MIN_PEOPLE or n > HARD_HOME_MOST or bool(t.get("famine", false)) or bool(t.get("besieged", false)) or bool(t.get("fire", false)):
+			continue
+		var dear := 0.0
+		for g: Variant in (ch.call(&"get_settlement_prices", int(t["id"])) as Dictionary).get("goods", []):
+			if g is Dictionary:
+				dear += float((g as Dictionary).get("index_ratio", 1.0)) * float({"grain": 2.0, "meat_fish": 1.0}.get(String((g as Dictionary).get("theme_id", "")), 0.0))
+		if dear > dearest or (is_equal_approx(dear, dearest) and int(t["id"]) < best):
+			dearest = dear
+			best = int(t["id"])
+	return best
+
+
 ## The culture whose holidays set the opening day, as the valley will read it (ValleySession.settlement_culture).
 static func _culture_of(ch: Object, sid: int) -> String:
 	var vm: Object = (load("res://scenes/valley/valley_map.gd") as GDScript).new()

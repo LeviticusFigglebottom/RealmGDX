@@ -3423,6 +3423,11 @@
    ]
   },
   {
+   "id": "surfacing.hungry_night",
+   "match": "surfacing/hungry_night.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.wild_nests",
    "match": "surfacing/wild_nests.json",
    "collections": []

@@ -76,6 +76,9 @@ func _lay_out() -> void:
 	ctx["place"] = session.recorded_name(place)
 	ctx["person"] = place & 0x7FFFFFFF
 	var plan := ItemSources.shop_plan(keeper, place & 0x7FFFFFFF, _week(), session.world_seed, population(), String(ctx["biome"]), String(ctx["culture"]))
+	if keeper == "market" and not HungryNight.kinds_for(HungryNight.JK.overrides_of(session)).is_empty() and not plan.any(func(e: Dictionary) -> bool: return String(e["base"]) == "torch"):
+		for i in 3:                             # where the night is hungry nobody's stall is without them (cloud PR)
+			plan.append({"base": "torch", "opts": {}, "salt": 900})
 	var rec := _record()
 	var gone := {}
 	for n: Variant in rec["sold"]:

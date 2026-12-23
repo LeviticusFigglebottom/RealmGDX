@@ -15,6 +15,7 @@ extends RefCounted
 ##   trade    0..1: a land that lives by trade (trade_level: many guilds, a council or a free city, many caravans)
 ##   quarrel  open | settled, with quarrel_a, quarrel_b (the two guilds), quarrel_over and quarrel_end: the quarrel of the
 ##            town's guilds, while the stories hold one (StoryEngine.town_facts); absent otherwise
+##   hungry   the roads are walked by night (monsters.pressure very_high or monsters.undead plentiful)
 ##   magic    culture | free | licensed | feared | banned        climate   frozen .. hot
 ##
 ## Keyed to facts and rules, never to a preset's name: a world of the player's own making speaks the same way.
@@ -100,6 +101,7 @@ static func facts(realms: int, realm: Dictionary, held: int, ov: Dictionary, all
 				out["far_b"] = String(r["name"])
 				break
 	out["dread"] = int(out["wild"]) >= 4 or int(out["undead"]) >= 3 or int(out["bandits"]) >= 3 or int(out["wars"]) > 0 or out.has("far_a")   # theme-lint: ok (a level, not shown)
+	out["hungry"] = int(out["wild"]) >= 4 or int(out["undead"]) >= 3      # the dark is hungry here (HungryNight): nobody is easy about anything
 	return out
 
 

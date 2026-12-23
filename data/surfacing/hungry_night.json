@@ -1,0 +1,63 @@
+{
+  "format": "realm-hungry-night",
+  "schema_version": 1,
+  "doc": "What comes to the roads after dark in a world whose rules say so (game/world/wild/night/hungry_night.gd). Keyed to the rules, never to a preset: a kind walks where its `need` holds (TownWorld.levels: wild = monsters.pressure 0..4, undead = monsters.undead 0..3), so the same rules set by hand bring the same nights, and a world without them has none. The dark is one idea everywhere: from_h to to_h. The order is always the same: he is told once in his journey before anything comes; a sign of what is ahead (heard and said) while it is still far; then it comes; and the way out is a light, the town's lamps, any door, or his legs.",
+  "dark": {"from_h": 20.5, "to_h": 5.0},
+  "pacing": {
+    "doc": "told_min: game minutes between the first telling and the first danger. first_m: metres walked in the dark before the first of a night (least, most: drawn); again_m: between one and the next. night_max: how many a night. monsters.night_bonus divides the metres. place_m: how far ahead they stand when they are set down; sight_m: nearer than this they are never set down where he is looking. reach_m of a light: they stand off this far. bored_min: game minutes they circle a light before they go. lose_m: he is this far from all of them and out of their hunting ground: he has got away.",
+    "tell_from_h": 19.5, "told_min": 18, "first_m": [50, 130], "again_m": [220, 340], "night_max": 3, "place_m": [62, 72, 56], "sight_m": 54.0,
+    "wake_m": 24.0, "leash_m": 46.0, "stand_off_m": 7.5, "bored_min": 40, "lose_m": 62.0, "gone_m": 42.0, "tick_s": 0.25
+  },
+  "lights": {
+    "doc": "Things a hand lights (game/items/data/items.json `use`: light): how long they burn in game minutes, 0 is until dawn.",
+    "torch": {"burns_min": 75, "lit": "You light a torch. The road comes back out of the dark, forty paces of it.", "out": "The torch gutters and goes out."},
+    "lantern": {"burns_min": 0, "lit": "You light the horn lantern and hang it at your belt.", "out": "You shutter the lantern."}
+  },
+  "kinds": {
+    "dead": {
+      "need": {"undead": 3}, "species": "ghoul", "count": [2, 3], "held_by": ["torch", "lantern"], "weight": 1.0,
+      "words": {
+        "who": "dead",
+        "sign": "Something drags its feet on the road ahead. More than one of them, and none of them speaks.",
+        "held": "They stop where the light stops. You can hear them, and they do not go away.",
+        "bored": "The shuffling draws off across the field. They have given you up.",
+        "home": "They come as far as the lamps and no farther.",
+        "fled": "The dragging feet fall behind you, and then you cannot hear them.",
+        "dawn": "The sky greys. What was on the road lies down in the ditch and is only bones.",
+        "fought": "The last of them lies down, and this time it stays down.",
+        "beaten": "The dead of the road pulled you down in the dark.",
+        "rumour_fought": "Somebody put the dead down on {road} last night. Put them down to stay.",
+        "rumour_seen": "The dead were up on {road} again. A stranger met them and came home."
+      }
+    },
+    "hounds": {
+      "need": {"wild": 4}, "species": "carrion_hound", "count": [2, 3], "held_by": ["torch", "lantern"], "weight": 1.0,
+      "words": {
+        "who": "hounds",
+        "sign": "Eyes on the road ahead, low down. They have your scent, and they are not in any hurry.",
+        "held": "The hounds will not come into the light. They walk round it, and round it.",
+        "bored": "One hound turns away, then the rest. The dark is quiet again.",
+        "home": "The hounds stop short of the lamps and lie down to wait.",
+        "fled": "The hounds let you go. You hear them quarrel over something else.",
+        "dawn": "The sky greys, and the hounds slink off to the wood.",
+        "fought": "The last hound drops. Nothing else on the road breathes but you.",
+        "beaten": "The hounds of the road pulled you down in the dark.",
+        "rumour_fought": "There are dead hounds on {road}. Somebody had a bad night and a good arm.",
+        "rumour_seen": "The hounds were out on {road} last night. They nearly had a stranger."
+      }
+    }
+  },
+  "food": {
+    "doc": "Where such nights are and food costs dear_at_bp of its fair price or more, a stall sells a stranger a_day measures of each of `goods` a day (valley_deeds_presenter.gd).",
+    "goods": ["grain", "meat_fish"], "dear_at_bp": 15000, "a_day": 2
+  },
+  "words": {
+    "stall_bare": "A bare board on two trestles. Nobody has traded here since the carts stopped coming.",
+    "spoken_for": "Not for sale. \"What is left is spoken for. I have to look these people in the face all winter.\"",
+    "told": "A watchman calls after the last cart: \"Lamps are lit. Whoever stays out now is out with them. Carry a torch if you must go. They will not come into firelight.\"",
+    "told_outside": "Behind you the town's lamps are lit, one after another. Nobody else is on the road. A bar drops across a farm door, and a voice behind it says: \"Get a torch lit, whoever you are.\"",
+    "out": "The last lamp is behind you.",
+    "prompt": "[@interact] Light the {light}",
+    "journal": "The road by night"
+  }
+}

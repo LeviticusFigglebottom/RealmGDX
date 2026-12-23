@@ -927,7 +927,7 @@ func _grow_world_if_needed() -> Dictionary:
 
 
 ## The history before the player, then, in a world of frequent wars, on until one has begun (JourneyKnobs.wait_for_war).
-var _war_home := 0                     # the first place on offer in a land at war, when the largest town keeps out of it
+var _war_home := 0                     # the first place on offer when it is not the largest town: in a land at war that town keeps out of; in a dark age
 var _opening_near := -1                 # days before a holiday this world's journey begins (-1: as the rule says)
 
 
@@ -941,6 +941,8 @@ func _grow_prologue() -> Dictionary:
 	var war := JourneyKnobsT.wait_for_war(watch_mode.ch, schema_config)
 	_opening_near = int(war["near"]) if int(war["tick"]) > 0 else -1
 	_war_home = int(war["home"]) if not bool(war["own"]) else 0
+	if _war_home == 0 and int(war["tick"]) == 0 and not bool(war["own"]):
+		_war_home = JourneyKnobsT.hard_home(watch_mode.ch, schema_config)
 	if int(war["tick"]) > 0 and int(war["tick"]) < int(watch_mode.ch.get_tick()):
 		res = start_watch_world(years)                      # his own realm never was: the same world again, up to a day others were
 		if not bool(res.get("ok", false)):
@@ -2261,7 +2263,7 @@ func _build_new_game_view() -> void:
 	_wizard_quick_begin_btn = Button.new()
 	_wizard_quick_begin_btn.name = "WizardQuickBeginButton"
 	_wizard_quick_begin_btn.text = "Begin Journey"
-	_wizard_quick_begin_btn.tooltip_text = "Begin now in the realm's largest settlement."
+	_wizard_quick_begin_btn.tooltip_text = "Begin now in the first place on offer."
 	_wizard_quick_begin_btn.theme_type_variation = &"PrimaryButton"
 	_wizard_quick_begin_btn.pressed.connect(func() -> void:
 		_play_menu_foley(&"button_click")
@@ -2827,7 +2829,7 @@ func _build_experience_row() -> void:
 func _build_crown_row() -> void:
 	_crown_box = null
 	if _wizard_quick_begin_btn != null:
-		_wizard_quick_begin_btn.tooltip_text = _crown_words("new_game.reign.begin_tip") if _ruling() else "Begin now in the realm's largest settlement."
+		_wizard_quick_begin_btn.tooltip_text = _crown_words("new_game.reign.begin_tip") if _ruling() else "Begin now in the first place on offer."
 	if not _ruling():
 		return
 	_crown_box = VBoxContainer.new()
