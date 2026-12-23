@@ -2,7 +2,7 @@
   "schema": "realm-combat/1",
   "id": "profiles",
   "version": 1,
-  "doc": "Combat timing profiles from docs/COMBAT_CONTROLS_AUDIT_SPEC.md section 4: profile (tp third person, fp first person) -> family -> parameter, plus the 12 archetypes. ActionFSM reads every timing from here (CombatProfiles). Reach and arc are measured on the voxel weapons (see reach_doc). Check with tools/combat_profiles/profiles.py.",
+  "doc": "Combat timing profiles from docs/COMBAT_CONTROLS_AUDIT_SPEC.md section 4: profile (tp third person, fp first person) -> family -> parameter, plus the 12 archetypes. ActionFSM reads every timing from here (CombatProfiles). What protects the hero (parry_f, block, dodge.iframes_f) stands in tp alone and holds in both views: the view is a matter of taste, never of advantage. Reach and arc are measured on the voxel weapons (see reach_doc). Check with tools/combat_profiles/profiles.py.",
   "units": {
     "frames": "at 60 fps; 1 frame = 16.7 ms",
     "ms": "milliseconds",
@@ -14,60 +14,35 @@
   "reach_offset_m": 0.55,
   "reach_doc": "archetypes[].reach_m is the farthest the weapon's Tip gets from the hero's axis (flat, metres) within 30 degrees of the aim during the ACTIVE frames of the cuts he plays (right, left, overhead), thrust_reach_m the same for his thrusts; both measured on the scale-1.0 hero with the voxel weapon by game/combat/tests/measure_weapon_reach.gd into docs/combat-profiles/measured_reach.json and rounded to 0.05; profiles.py check P07 fails when the two drift more than 0.05 m apart. families[].arc_deg is the full hit cone (centred on the facing) the Tip sweeps while it is at least 60% of that reach out. A target is hit when its axis is within reach_m + its radius (+ half the third-person lunge, + the first-person forgiveness capsule) and inside the cone. weapons.json reach_m is the nominal design reach the voxel grid lengths derive from (tools/gear_grids), not the hit reach. reach_offset_m is only the fallback for a weapon with no archetype row.",
   "knockback_doc": "WeaponKit.FAMILY.knock (m/s) moves a standing target about 0.19 m per m/s. Rule: a heavy from 80% of reach must leave the target inside reach of the next swing from the same spot, so moved <= 0.2 x reach + 0.15 m: blade [1.0, 2.0] (0.19 / 0.38 m), heavy [1.4, 2.2] (0.27 / 0.42 m). The third-person lunge_m covers the rest for short weapons (dagger).",
-  "rounding": "frames are rounded half away from zero after multiplying (GDScript roundi)",
   "profiles": {
     "tp": {
       "label": "Third person (Souls-like)",
-      "windup_cancel": "family table",
-      "stamina_model": "every swing costs",
       "movement": "planted with lunge in ACTIVE",
-      "poise_model": "light chips, hyper armour decides trades",
       "dodge": "roll",
-      "hit_test": "swept weapon hurtbox",
       "forgiveness_capsule_m": 0.0,
-      "lock_on": "camera_follows",
-      "block_arc_deg": 120,
-      "block_arc_cos": 0.5
+      "lock_on": "camera_follows"
     },
     "fp": {
       "label": "First person (Skyrim-like)",
-      "windup_cancel": "any frame into block or dodge",
-      "stamina_model": "light almost free, heavy costly",
       "movement": "walk while swinging, no lunge",
-      "poise_model": "light barely, heavy staggers, no hyper armour",
       "dodge": "step",
-      "hit_test": "swept hurtbox plus crosshair capsule",
       "forgiveness_capsule_m": 0.15,
-      "lock_on": "marker_only",
-      "block_arc_deg": 140,
-      "block_arc_cos": 0.34
+      "lock_on": "marker_only"
     }
   },
-  "npc_profile": "tp",
   "shared": {
     "tp": {
       "dodge_stamina": 18,
       "dodge_cooldown_f": 15,
-      "shove": {
-        "w": 10,
-        "a": 7,
-        "r": 15
-      },
-      "shove_stamina": 14,
       "swap_f": 18
     },
     "fp": {
-      "dodge_stamina": 12,
+      "dodge_stamina": 18,
       "dodge_cooldown_f": 21,
-      "shove": {
-        "w": 8,
-        "a": 7,
-        "r": 10
-      },
-      "shove_stamina": 8,
       "swap_f": 12
     },
     "block_stamina_regen_scale": 0.5,
+    "guard_arc_deg": 120,
     "stance_parry_scale": {
       "guard": 1.0,
       "flow": 0.67,
@@ -79,7 +54,6 @@
   },
   "families": {
     "one_hand_shield": {
-      "clip_set": "one_hand",
       "label": "One-handed + shield",
       "arc_deg": 140,
       "tp": {
@@ -147,13 +121,7 @@
           "light": 40,
           "heavy": 70
         },
-        "parry_f": 7,
-        "block": {
-          "chip": 0.08,
-          "stamina": 10
-        },
         "dodge": {
-          "iframes_f": 6,
           "distance_m": 0.9,
           "kind": "step"
         },
@@ -175,7 +143,6 @@
       ]
     },
     "two_hand_heavy": {
-      "clip_set": "two_hand_heavy",
       "label": "Two-handed heavy",
       "arc_deg": 150,
       "tp": {
@@ -249,13 +216,7 @@
           "light": 65,
           "heavy": 95
         },
-        "parry_f": 4,
-        "block": {
-          "chip": 0.12,
-          "stamina": 14
-        },
         "dodge": {
-          "iframes_f": 5,
           "distance_m": 0.8,
           "kind": "step"
         },
@@ -276,7 +237,6 @@
       ]
     },
     "polearm": {
-      "clip_set": "polearm",
       "label": "Polearm (light thrust, heavy sweep)",
       "arc_deg": 150,
       "tp": {
@@ -349,13 +309,7 @@
           "light": 50,
           "heavy": 75
         },
-        "parry_f": 5,
-        "block": {
-          "chip": 0.11,
-          "stamina": 12
-        },
         "dodge": {
-          "iframes_f": 6,
           "distance_m": 0.9,
           "kind": "step"
         },
@@ -381,7 +335,6 @@
       ]
     },
     "dagger": {
-      "clip_set": "dagger",
       "label": "Dagger",
       "arc_deg": 120,
       "tp": {
@@ -456,13 +409,7 @@
           "light": 25,
           "heavy": 45
         },
-        "parry_f": 7,
-        "block": {
-          "chip": 0.2,
-          "stamina": 16
-        },
         "dodge": {
-          "iframes_f": 8,
           "distance_m": 1.0,
           "kind": "step"
         },
@@ -485,7 +432,6 @@
       ]
     },
     "unarmed": {
-      "clip_set": "unarmed",
       "label": "Bare hands",
       "arc_deg": 110,
       "tp": {
@@ -556,13 +502,7 @@
           "light": 25,
           "heavy": 45
         },
-        "parry_f": 4,
-        "block": {
-          "chip": 0.45,
-          "stamina": 18
-        },
         "dodge": {
-          "iframes_f": 8,
           "distance_m": 1.0,
           "kind": "step"
         },
@@ -581,7 +521,6 @@
       "notes": "Items lane, 2026-12-21: fists are a real way to fight. Fast, short, cheap; no edge to parry steel with, so the parry is narrow and a block leaks."
     },
     "bow": {
-      "clip_set": "bow",
       "label": "Bow",
       "ranged": true,
       "tp": {
@@ -641,12 +580,7 @@
         "hitstop_ms": {
           "hit": 20
         },
-        "parry_f": 0,
-        "block": {
-          "efficiency": 0.25
-        },
         "dodge": {
-          "iframes_f": 7,
           "distance_m": 0.9,
           "kind": "step"
         },
@@ -662,7 +596,6 @@
       ]
     },
     "staff": {
-      "clip_set": "staff",
       "label": "Staff (bolt, charged bolt, jab)",
       "arc_deg": 30,
       "ranged": true,
@@ -749,13 +682,7 @@
           "light": 30,
           "heavy": 50
         },
-        "parry_f": 6,
-        "block": {
-          "chip": 0.1,
-          "stamina": 12
-        },
         "dodge": {
-          "iframes_f": 6,
           "distance_m": 0.9,
           "kind": "step"
         },

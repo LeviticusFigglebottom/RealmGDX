@@ -2,20 +2,26 @@ extends SceneTree
 ## A measure, not a gate: every kind of blow of every boss, met by a parry and by a dodge in first and in third person,
 ## with the SAME weapons, by the player's own rules (CombatProfiles). For the balance paper: how long is a parry open, how
 ## long does a dodge protect, and how much of the time a blow is shown is left to see it and answer.
-## Three ways: `tp` third person, `fp` first person as it is, `eq` first person protecting as long as third (the proposal:
-## put into the resolved tables of this run only, no data changed). The hero stays on the spot when he dodges: only the
-## roll's own protection counts, not where it takes him.
+## Two ways: `tp` third person, `fp` first person (since 2026-12-23 they protect alike; the numbers of before are in the
+## balance paper). The hero stays on the spot when he dodges: only the dodge's own protection counts, not where it takes him.
 ##   V|boss|phase|blow|shown s|weapon|way|parry from s|to s|dodge from s|to s|chance parry %|chance dodge %
+## And what a held guard costs by what it is held with (third person; the views have one rule), shield and steel really in
+## his hands, --only_guard=1 for nothing else:
+##   G|boss|phase|blow|held with|what came of it|health lost %|wind lost %        GS|held with|blows held|broken|means
 ## The chance: a hand that aims at the middle of the open time and errs by HAND_S (one standard deviation) meets it.
-##   BV1 (tp and eq) every blow can be dodged            BV2 every blow a guard holds can be parried
+##   BV1 every blow can be dodged                        BV2 every blow a guard holds can be parried
 ##   BV3 the last moment to answer comes REACT_S or more after it is shown
-##   BVF planted: with no window at all it is noticed
+##   BV4 first person answers every blow from and to the same moment as third (within a tick)
+##   BG1 a bare sword's guard costs more than one with a shield, a bare dagger lets more through than the sword
+##   BVF planted: with no window at all, and with first person's old table, it is noticed
 ## godot --headless --path game --script res://world/dungeons/db/tests/measure_boss_views.gd -- [--part=1/6] [--only=<boss>,..]
 
 const A := preload("res://world/dungeons/db/tests/test_db_boss_answers.gd")
 const Duels := preload("res://world/dungeons/db/tests/test_db_boss_duels.gd")
 const ARMS: Array[String] = ["arming_sword", "rondel_dagger", "great_dane_axe", "ash_spear"]
-const WAYS: Array[String] = ["tp", "fp", "eq"]
+const WAYS: Array[String] = ["tp", "fp"]
+const HELD: Array = [["arming_sword", "shd.heater"], ["arming_sword", ""], ["rondel_dagger", ""]]
+const Views := preload("res://combat/tests/test_view_defence.gd")
 const HAND_S := 0.05
 const STEP := 1.0 / 60.0
 
@@ -54,15 +60,15 @@ static func arm(bot: DelveBot, arch: String, way: String) -> void:
 	bot.loadout.equip_slot(1, arch, String(w.get("tier", "")), "")
 	bot.loadout.select_slot(1)
 	CombatProfiles.reload()
-	if way == "eq":
-		var t := CombatProfiles.resolve(bot._key(), "tp")
-		var f := CombatProfiles.resolve(bot._key(), "fp")       # (the kept row itself: this run's copy, not the file's)
-		f["parry_f"] = t["parry_f"]
-		f["parry_ms"] = t["parry_ms"]
-		(f["dodge"] as Dictionary)["iframes_f"] = (t["dodge"] as Dictionary)["iframes_f"]
-		(f["dodge"] as Dictionary)["iframes_ms"] = (t["dodge"] as Dictionary)["iframes_ms"]
 	bot.hero.fsm.tuning_key = ""
 	bot._tune()
+
+
+## The steel and the shield themselves in his hands: RigActor.caught_on asks them, not the loadout.
+static func in_hands(bot: DelveBot, arch: String, shield: String) -> void:
+	bot.hero.weapon = WeaponMeshFactory.build_weapon(arch)
+	bot.hero.rig.hold(&"weapon_r", bot.hero.weapon)
+	bot.hero.rig.hold(&"weapon_l", WeaponMeshFactory.build_shield_item(shield, WeaponMeshFactory.map_shield_id_to_kind(shield)) if shield != "" else null)
 
 
 ## From when to when (seconds before the blow lands) `how` answers it: [first, last], [] when never.
@@ -84,6 +90,16 @@ static func span(bot: DelveBot, bl: DbBossLive, home: Vector3, spot: Vector3, i:
 				break
 		lead += A.DT
 	return out
+
+
+## Are [parry, dodge] spans the same but for a tick?
+static func alike(x: Array, y: Array) -> bool:
+	for k in 2:
+		var p: Array = x[k]
+		var q: Array = y[k]
+		if p.is_empty() != q.is_empty() or (not p.is_empty() and (absf(float(p[0]) - float(q[0])) > A.DT * 1.01 or absf(float(p[1]) - float(q[1])) > A.DT * 1.01)):
+			return false
+	return true
 
 
 static func chance(s: Array) -> float:
@@ -117,6 +133,8 @@ func _run() -> void:
 	var done := 0
 	var none: Array[String] = []
 	var sum := {}
+	var cost := {}
+	var spans := {}
 	for def: Dictionary in DbBossBook.data().get("bosses", []):
 		if String(def.get("host", "")) != "" or (not only.is_empty() and not only.has(String(def.id))):
 			continue
@@ -138,6 +156,24 @@ func _run() -> void:
 				if String(sh.name) == "gaze":
 					continue                              # turned from, in either view alike
 				var nm := "%s%s" % [sh.name, " (dark)" if bool(sh.dark) else ""]
+				for g: Array in HELD:
+					arm(bot, String(g[0]), "tp")
+					in_hands(bot, String(g[0]), String(g[1]))
+					var with := "%s%s" % [g[0], " and shield" if String(g[1]) != "" else ", bare"]
+					var on := bot.hero.caught_on()
+					if String(on.get("id", "")) != (String(g[1]) if String(g[1]) != "" else String(WeaponLoadoutController.ARCHETYPE_DEFAULT_WEAPON_ID[g[0]])):
+						_note("BG0", "%s caught on %s" % [with, on.get("id", "")])
+					var m := A.meet(bot, bl, home, spot, i, sh, "guard", 0.45)
+					print("G|%s|%d|%s|%s|%s|%.1f|%.1f" % [id, i + 1, nm, with, m.result, float(m.hp) * 100.0, float(m.wind) * 100.0])
+					var c: Array = cost.get_or_add(with, [0, 0, 0.0, 0.0])
+					if String(m.result) == "blocked":
+						c[0] += 1
+						c[2] += float(m.hp) * 100.0
+						c[3] += float(m.wind) * 100.0
+					else:
+						c[1] += 1
+				if _arg("only_guard") != "":
+					continue
 				for arch: String in ARMS:
 					for way: String in WAYS:
 						arm(bot, arch, way)
@@ -147,6 +183,9 @@ func _run() -> void:
 						var dg := span(bot, bl, home, spot, i, sh, "dodge", bot.hero.fsm.iframes_sec())
 						print("V|%s|%d|%s|%.2f|%s|%s|%s|%s|%s|%.0f" % [id, i + 1, nm, float(st.tell), arch, way, _s(pa), _s(dg), ("%.0f" % (chance(pa) * 100.0)) if held else "no guard", chance(dg) * 100.0])
 						var at := "%s/%d %s, %s" % [id, i + 1, nm, arch]
+						spans[way] = [pa, dg]
+						if way == "fp" and not alike(spans.tp, spans.fp):
+							_note("BV4", "%s: %s" % [at, str(spans)])
 						if dg.is_empty():
 							_note("BV1" + way, at)
 						if held and pa.is_empty():
@@ -165,6 +204,13 @@ func _run() -> void:
 			(bot.hero.fsm.tuning["dodge"] as Dictionary)["iframes_ms"] = 0
 			var sh0: Dictionary = A.shapes(def, 0)[0]
 			_ok(span(bot, bl, home, spot, 0, sh0, "dodge", 0.3).is_empty(), "BVF planted: a dodge that protects for no time is noticed")
+			var two: Array = []
+			for way: String in WAYS:
+				arm(bot, "arming_sword", way)
+				if way == "fp":
+					(bot.hero.fsm.tuning["dodge"] as Dictionary)["iframes_ms"] = roundi(float(Views.WAS.one_hand_shield[1]) * 1000.0 / 60.0)
+				two.append([[], span(bot, bl, home, spot, 0, sh0, "dodge", 0.4)])
+			_ok(not alike(two[0], two[1]), "BVF planted: first person's old step is told apart from the roll", str(two))
 		done += 1
 		print("  %s done" % id)
 		CombatProfiles.reload()
@@ -173,13 +219,20 @@ func _run() -> void:
 		var r: Array = sum[key]
 		print("S|%s|blows %d|dodge met %.0f %%|parry met %.0f %%" % [key, r[0], float(r[1]) / maxf(1.0, float(r[0])) * 100.0, float(r[3]) / maxf(1.0, float(r[2])) * 100.0])
 	_ok(none.is_empty() and done > 0, "BV0 the bosses could be stood before (%d)" % done, str(none))
-	for b: String in ["BV1", "BV2", "BV3"]:
-		for way: String in WAYS:
-			var l: Array = _bad.get(b + way, [])
-			if way == "fp":
-				print("  as it is in first person, %s: %d not answered %s" % [b, l.size(), str(l)])
-			else:
+	for with: String in cost:
+		var c: Array = cost[with]
+		print("GS|%s|%d|%d|health %.1f %%|wind %.1f %%" % [with, c[0], c[1], float(c[2]) / maxf(1.0, c[0]), float(c[3]) / maxf(1.0, c[0])])
+	_ok((_bad.get("BG0", []) as Array).is_empty(), "BG0 his guard is held with what is in his hands", str(_bad.get("BG0", [])))
+	if cost.size() == 3:
+		var mean := func(with: String, k: int) -> float: return float(cost[with][k]) / maxf(1.0, float(cost[with][0]))
+		_ok(mean.call("arming_sword, bare", 3) > mean.call("arming_sword and shield", 3) and mean.call("rondel_dagger, bare", 2) > mean.call("arming_sword, bare", 2),
+			"BG1 what the guard is held with tells")
+	if _arg("only_guard") == "":
+		for b: String in ["BV1", "BV2", "BV3"]:
+			for way: String in WAYS:
+				var l: Array = _bad.get(b + way, [])
 				_ok(l.is_empty(), "%s %s" % [b, way], str(l))
+		_ok((_bad.get("BV4", []) as Array).is_empty(), "BV4 both views answer alike", str(_bad.get("BV4", [])))
 	world.release()
 	root.remove_child(world)
 	world.free()

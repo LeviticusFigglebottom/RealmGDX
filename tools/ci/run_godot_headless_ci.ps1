@@ -246,6 +246,8 @@ $godotSuites = @(
     @{ Name = "test_rig"; Script = "res://actors/player/tests/test_rig.gd" },
     @{ Name = "test_guard_held"; Script = "res://combat/tests/test_guard_held.gd" },
     @{ Name = "test_view_defence"; Script = "res://combat/tests/test_view_defence.gd" },
+    @{ Name = "test_combat_profiles"; Script = "res://combat/tests/test_combat_profiles.gd" },
+    @{ Name = "test_combat_rules"; Script = "res://combat/tests/test_combat_rules.gd" },
     @{ Name = "test_swing_contact"; Script = "res://rig/tests/test_swing_contact.gd" },
     @{ Name = "test_village"; Script = "res://actors/player/tests/test_village.gd" },
     # Bow draw pose and NPC / inn-patron kits (WS10).

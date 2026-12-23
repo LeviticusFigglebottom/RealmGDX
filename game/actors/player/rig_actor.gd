@@ -59,7 +59,6 @@ const JUMP_BUFFER_TIME := 0.12  # pre-landing jump input buffer window (s)
 const LANDING_ABSORB_SEC := 0.08 # brief horizontal velocity absorption after hard landings (s)
 const SLOPE_MAX_ANGLE_DEG := 48.0
 const FLOOR_SNAP_LEN := 0.35
-const FRONT_ARC_COS := 0.5    # blocks cover a 120 degree front arc (vitals.guard.back_and_flanks)
 const STATE_VERSION := 1      # snapshot / delta encoder version
 const CHAIN_RESET := 1.2      # simple: idle this long and the family's cut chain starts over
 
@@ -192,7 +191,7 @@ var _guard_kept := false      # it came up by itself, the button still down
 var _riposte := 0.0           # seconds left of the riposte window after a parry
 ## The one parry authority for a player body (P3 combat-feel ruling, docs/prod/combat-feel/README.md): when the host
 ## sets it (LivingValley: CombatSys.parry_open for this slot: profiles.json frames x stance, no re-raise mashing),
-## receive_hit asks it instead of the stance window below. Unset (NPC duels, rig tests): CombatRules.parry_window.
+## receive_hit asks it instead of his weapon's own time. Unset (NPC duels, rig tests): parry_sec().
 var parry_judge: Callable = Callable()
 ## A host that resolves this body's melee blows itself (the valley's hero, P3 combat-feel MeleeContact): called on every
 ## physics tick of the strike's active frames with (actor, clip time before, clip time now, end of the active frames),
@@ -1802,6 +1801,22 @@ func caught_on() -> Dictionary:
 	return CombatData.weapon(id) if id != "" else {}
 
 
+## How long a guard he has just raised parries: his weapon's own time in his stance (profiles.json), the same for everyone who
+## holds it. A body no table was given to (a duel's, a villager's) goes by the weapon in his hand, else by his fists.
+func parry_sec() -> float:
+	if fsm.tuning.has("parry_ms"):
+		return CombatProfiles.stance_parry_sec(fsm.tuning, stance)
+	var arch := "unarmed"
+	if weapon != null and is_instance_valid(weapon):
+		arch = CombatProfiles.held_key(String(weapon.get_meta(&"archetype", arch)), String(weapon.get_meta(&"weapon_id", "")))
+	return CombatProfiles.parry_window_sec(arch, "tp", stance)
+
+
+func _fresh_guard() -> bool:
+	var open := parry_sec()
+	return open > 0.0 and _block_t <= open       # (a bow turns no blow, however quick the hand)
+
+
 ## Resolves a blow against this actor. Returns &"hit", &"blocked", &"guard_break", &"parried", &"dodged",
 ## &"downed", &"killed", or &"dead" (already down).
 func receive_hit(info: Dictionary) -> StringName:
@@ -1815,7 +1830,7 @@ func receive_hit(info: Dictionary) -> StringName:
 	push = push.normalized() if push.length() > 0.001 else -global_transform.basis.z
 	var to_attacker := -push
 	var faces := global_transform.basis.z if saddle == null else global_transform.basis.z.rotated(Vector3.UP, saddle.twist)   # a rider guards where he has turned to
-	var front := faces.dot(to_attacker) > FRONT_ARC_COS
+	var front := faces.dot(to_attacker) > CombatProfiles.guard_arc_cos()
 	var attacker: RigActor = info.get("attacker")
 	var flags := CombatDeeds.FLAG_DISHONOUR if yielded else 0
 	if armour_turn.is_valid():
@@ -1837,7 +1852,7 @@ func receive_hit(info: Dictionary) -> StringName:
 				matched = true
 				mode = &"assist"
 		if not needs_match or matched:
-			var in_window := false if _guard_kept else bool(parry_judge.call()) if parry_judge.is_valid() else _block_t <= CombatRules.parry_window(family, stance)
+			var in_window := false if _guard_kept else bool(parry_judge.call()) if parry_judge.is_valid() else _fresh_guard()
 			if in_window and not info.get("guard_break", false):
 				_guard_broken_row = 0
 				_riposte = float((CombatData.vitals().get("parry", {}).get("result", {}) as Dictionary).get("riposte_window", 0.6))

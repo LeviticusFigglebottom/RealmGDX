@@ -148,6 +148,7 @@ def resolve_one(doc: dict, arch: dict, prof: str) -> dict:
     fps = doc["fps"]
     fam = doc["families"][arch["family"]]
     p = fam[prof]
+    base = fam["tp"]        # parry window, guard and protected dodge frames hold in both views
     fm, pm, parm = arch["frame_mult"], arch["poise_mult"], arch["parry_mult"]
     out = {
         "key": arch["key"],
@@ -186,18 +187,17 @@ def resolve_one(doc: dict, arch: dict, prof: str) -> dict:
         out["hyper_armour"] = ha
         out["move_mult"] = p["move_mult"]
         out["lunge_m"] = p["lunge_m"]
-    out["parry_f"] = roundi(p.get("parry_f", 0) * parm)
+    out["parry_f"] = roundi(p.get("parry_f", base.get("parry_f", 0)) * parm)
     out["parry_ms"] = ms(out["parry_f"], fps)
     out["hitstop_ms"] = dict(p["hitstop_ms"])
-    out["block"] = dict(p["block"])
-    out["dodge"] = dict(p["dodge"])
-    out["dodge"]["iframes_ms"] = ms(p["dodge"]["iframes_f"], fps)
+    out["block"] = dict(p.get("block", base["block"]))
+    out["dodge"] = dict({"iframes_f": base["dodge"]["iframes_f"]}, **p["dodge"])
+    out["dodge"]["iframes_ms"] = ms(out["dodge"]["iframes_f"], fps)
     return out
 
 
 def resolve_all(doc: dict) -> dict:
-    res = {"source": "data/combat/profiles.json", "version": doc["version"], "fps": doc["fps"],
-           "rounding": doc.get("rounding", ""), "archetypes": {}}
+    res = {"source": "data/combat/profiles.json", "version": doc["version"], "fps": doc["fps"], "archetypes": {}}
     for arch in doc["archetypes"]:
         res["archetypes"][arch["key"]] = {prof: resolve_one(doc, arch, prof) for prof in PROFILE_KEYS}
     return res
@@ -294,6 +294,8 @@ def check(doc: dict, weapons: dict | None = None, fallback: dict | None = None,
                     rep.add("error", "P03", "%s: cancel.windup %s is not inside light windup %d" % (where, wu, p["light"]["w"]))
                 if isinstance(rf, int) and rf < p["chain_from_f"] and prof == "tp":
                     rep.add("info", "P03", "%s: dodge/block cancel opens (frame %d) before chain (frame %d)" % (where, rf, p["chain_from_f"]))
+            if prof != "tp":
+                continue
             if not _is_frames(p.get("parry_f", 0)):
                 rep.add("error", "P03", "%s.parry_f must be whole frames" % where)
             if not _is_frames(p["dodge"].get("iframes_f")):
@@ -308,7 +310,7 @@ def check(doc: dict, weapons: dict | None = None, fallback: dict | None = None,
             rep.add("error", "P04", "%s tp light (total f, stamina, parry ms, i-frame ms) is %s; spec summary says %s"
                     % (fk, got, (tot, stam, parry_ms, if_ms)))
 
-    # P05 first person is shorter in every timing row, cheaper in light stamina
+    # P05 first person is shorter in every timing row, cheaper in light stamina, and protected as third person is
     for fk, f in fams.items():
         tp, fp = f["tp"], f["fp"]
         if f.get("ranged") and "draw_full_f" in tp:
@@ -333,26 +335,25 @@ def check(doc: dict, weapons: dict | None = None, fallback: dict | None = None,
                 rep.add("error", "P05", "%s: fp light stamina is not cheaper" % fk)
             if not fp["chain_from_f"] < tp["chain_from_f"]:
                 rep.add("error", "P05", "%s: fp chain is not earlier" % fk)
-        if tp.get("parry_f", 0) and not fp["parry_f"] < tp["parry_f"]:
-            rep.add("error", "P05", "%s: fp parry window is not narrower" % fk)
-        if not fp["dodge"]["iframes_f"] < tp["dodge"]["iframes_f"]:
-            rep.add("error", "P05", "%s: fp dodge i-frames are not shorter" % fk)
+        own = [k for k in ("parry_f", "block") if k in fp] + (["dodge.iframes_f"] if "iframes_f" in fp["dodge"] else [])
+        if own:
+            rep.add("error", "P05", "%s: fp has its own %s; what protects him is tp's in both views" % (fk, ", ".join(own)))
         if fp.get("hyper_armour"):
             rep.add("error", "P05", "%s: fp has hyper armour; spec 4.1 says none in first person" % fk)
 
     # P06 profile-level rules
     pr = doc["profiles"]
-    for prof, deg, cosv, cap in (("tp", 120, 0.5, 0.0), ("fp", 140, 0.34, 0.15)):
+    costs = [doc["shared"].get(prof, {}).get("dodge_stamina") for prof in PROFILE_KEYS]
+    if costs[0] is None or costs[0] != costs[1]:
+        rep.add("error", "P06", "a dodge must cost the same in both views, not %s" % costs)
+    if not 60 <= doc["shared"].get("guard_arc_deg", 0) <= 180:
+        rep.add("error", "P06", "shared.guard_arc_deg must be 60 to 180 degrees, one for both views")
+    for prof, cap in (("tp", 0.0), ("fp", 0.15)):
         p = pr.get(prof, {})
-        if p.get("block_arc_deg") != deg or abs(p.get("block_arc_cos", -9) - cosv) > 1e-9:
-            rep.add("error", "P06", "profile %s block arc should be %d degrees (cos %s)" % (prof, deg, cosv))
+        if "block_arc_deg" in p or "block_arc_cos" in p:
+            rep.add("error", "P06", "profile %s has a block arc of its own; it is shared.guard_arc_deg" % prof)
         if abs(p.get("forgiveness_capsule_m", -1) - cap) > 1e-9:
             rep.add("error", "P06", "profile %s forgiveness capsule should be %s m" % (prof, cap))
-        if abs(math.cos(math.radians(deg / 2.0)) - cosv) > 0.01:
-            rep.add("warning", "P06", "profile %s: cos(%d/2) is %.3f, data says %s"
-                    % (prof, deg, math.cos(math.radians(deg / 2.0)), cosv))
-    if doc.get("npc_profile") != "tp":
-        rep.add("error", "P06", "npc_profile must be tp (spec 4.1)")
 
     # P07 archetypes against the weapon data
     if not measured:

@@ -38,8 +38,7 @@
     "offscreen_doc": "enemies off screen hold the ring or move into view; an archer already firing may loose one shot from off screen with the draw sound still at its full windup"
   },
   "tokens": {
-    "doc": "Spec 5.6. One pool per target player slot. Counts come from data/combat/group_fights.json attack_tokens; they are copied here so the check can catch a drift.",
-    "source": "data/combat/group_fights.json",
+    "doc": "Spec 5.6. One pool per target player slot. Checked by tools/ai_combat (E04).",
     "melee_by_difficulty": {"story": 1, "easy": 2, "normal": 3, "hard": 4, "brutal": 5},
     "ranged": 2,
     "max_in_windup_or_active_per_target": 1,

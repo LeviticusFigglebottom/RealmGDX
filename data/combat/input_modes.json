@@ -7,18 +7,6 @@
   "modes": {
     "simple": {
       "pitch": "Barony / Minecraft immediacy: click to hit, hold to hit hard, right-click to block.",
-      "bindings": {
-        "attack_tap": "LMB tap: next light in the family chain",
-        "attack_hold": "LMB hold > 0.22 s: family heavy",
-        "thrust": "E: thrust (or the family's thrust entry)",
-        "block": "RMB hold",
-        "dodge": "Alt + move",
-        "shove": "F",
-        "grapple": "F + LMB",
-        "stance": "R cycles Guard -> Flow -> Press (or 1/2/3)",
-        "yield": "hold Y 1 s",
-        "order": "Z hold / X follow / C charge (war band)"
-      },
       "block": {
         "directions": "all",
         "stamina_mult": 1.25,
@@ -125,10 +113,6 @@
           "thrust": 0.8
         }
       }
-    },
-    "arcade": {
-      "status": "unavailable (reserved in schema)",
-      "pitch": "later: twin-stick style, auto-face, larger hit arcs."
     }
   },
   "camera": {

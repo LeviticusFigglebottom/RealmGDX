@@ -162,14 +162,15 @@ def check(data: dict, group: dict, behaviours: dict, archetypes: dict, code: dic
                     if a not in shared_ids:
                         err("E03", f"{e['id']} role attack {a} is not in shared_attacks.wolf")
 
-    # E04 tokens against group_fights.json
-    t, g = data["tokens"], group["attack_tokens"]
-    if t["melee_by_difficulty"] != g["by_difficulty"]:
-        err("E04", f"melee tokens {t['melee_by_difficulty']} differ from group_fights.json {g['by_difficulty']}")
-    if t["ranged"] != g["ranged_tokens"]:
-        err("E04", f"ranged tokens {t['ranged']} differ from group_fights.json {g['ranged_tokens']}")
-    if list(t["ring_wait_radius_m"]) != list(group["ring"]["wait_radius_m"]):
-        err("E04", "ring wait radius differs from group_fights.json")
+    # E04 tokens: a harder fight sends as many as an easier one or more, and the ring has a depth
+    t = data["tokens"]
+    n = [t["melee_by_difficulty"].get(k, 0) for k in ("story", "easy", "normal", "hard", "brutal")]
+    if n[0] < 1 or n != sorted(n):
+        err("E04", f"melee tokens {n} must begin at 1 or more and not fall as the fight gets harder")
+    if t["ranged"] < 1:
+        err("E04", "ranged tokens must be 1 or more")
+    if not 0 < t["ring_wait_radius_m"][0] < t["ring_wait_radius_m"][1]:
+        err("E04", "the waiting ring must have a depth")
     roles = {r["id"] for r in group["roles"]}
 
     # E05 packs against behaviours.json

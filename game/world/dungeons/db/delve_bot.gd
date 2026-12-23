@@ -287,7 +287,7 @@ func _key() -> String:
 	return CombatProfiles.held_key(_arch(), String(loadout.get_active_moveset().get("weapon_id", "")))
 
 
-## How long a fresh guard of his parries: the player's own window (it was CombatRules.parry_window, which no player has).
+## How long a fresh guard of his parries: the player's own window.
 func _parry_s() -> float:
 	return CombatProfiles.parry_window_sec(_key(), fight_profile(pslot), hero.stance)
 

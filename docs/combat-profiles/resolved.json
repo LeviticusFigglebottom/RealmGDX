@@ -2,7 +2,6 @@
   "source": "data/combat/profiles.json",
   "version": 1,
   "fps": 60,
-  "rounding": "frames are rounded half away from zero after multiplying (GDScript roundi)",
   "archetypes": {
     "arming_sword": {
       "tp": {
@@ -98,21 +97,21 @@
         "hyper_armour": {},
         "move_mult": 0.75,
         "lunge_m": 0.0,
-        "parry_f": 7,
-        "parry_ms": 117,
+        "parry_f": 10,
+        "parry_ms": 167,
         "hitstop_ms": {
           "light": 40,
           "heavy": 70
         },
         "block": {
-          "chip": 0.08,
-          "stamina": 10
+          "chip": 0.1,
+          "stamina": 16
         },
         "dodge": {
-          "iframes_f": 6,
+          "iframes_f": 18,
           "distance_m": 0.9,
           "kind": "step",
-          "iframes_ms": 100
+          "iframes_ms": 300
         }
       }
     },
@@ -210,21 +209,21 @@
         "hyper_armour": {},
         "move_mult": 0.75,
         "lunge_m": 0.0,
-        "parry_f": 6,
-        "parry_ms": 100,
+        "parry_f": 9,
+        "parry_ms": 150,
         "hitstop_ms": {
           "light": 40,
           "heavy": 70
         },
         "block": {
-          "chip": 0.08,
-          "stamina": 10
+          "chip": 0.1,
+          "stamina": 16
         },
         "dodge": {
-          "iframes_f": 6,
+          "iframes_f": 18,
           "distance_m": 0.9,
           "kind": "step",
-          "iframes_ms": 100
+          "iframes_ms": 300
         }
       }
     },
@@ -322,21 +321,21 @@
         "hyper_armour": {},
         "move_mult": 0.75,
         "lunge_m": 0.0,
-        "parry_f": 4,
-        "parry_ms": 67,
+        "parry_f": 6,
+        "parry_ms": 100,
         "hitstop_ms": {
           "light": 40,
           "heavy": 70
         },
         "block": {
-          "chip": 0.08,
-          "stamina": 10
+          "chip": 0.1,
+          "stamina": 16
         },
         "dodge": {
-          "iframes_f": 6,
+          "iframes_f": 18,
           "distance_m": 0.9,
           "kind": "step",
-          "iframes_ms": 100
+          "iframes_ms": 300
         }
       }
     },
@@ -434,21 +433,21 @@
         "hyper_armour": {},
         "move_mult": 0.75,
         "lunge_m": 0.0,
-        "parry_f": 4,
-        "parry_ms": 67,
+        "parry_f": 6,
+        "parry_ms": 100,
         "hitstop_ms": {
           "light": 40,
           "heavy": 70
         },
         "block": {
-          "chip": 0.08,
-          "stamina": 10
+          "chip": 0.1,
+          "stamina": 16
         },
         "dodge": {
-          "iframes_f": 6,
+          "iframes_f": 18,
           "distance_m": 0.9,
           "kind": "step",
-          "iframes_ms": 100
+          "iframes_ms": 300
         }
       }
     },
@@ -552,21 +551,21 @@
         "hyper_armour": {},
         "move_mult": 0.55,
         "lunge_m": 0.0,
-        "parry_f": 4,
-        "parry_ms": 67,
+        "parry_f": 6,
+        "parry_ms": 100,
         "hitstop_ms": {
           "light": 65,
           "heavy": 95
         },
         "block": {
-          "chip": 0.12,
-          "stamina": 14
+          "chip": 0.15,
+          "stamina": 22
         },
         "dodge": {
-          "iframes_f": 5,
+          "iframes_f": 15,
           "distance_m": 0.8,
           "kind": "step",
-          "iframes_ms": 83
+          "iframes_ms": 250
         }
       }
     },
@@ -670,21 +669,21 @@
         "hyper_armour": {},
         "move_mult": 0.55,
         "lunge_m": 0.0,
-        "parry_f": 4,
-        "parry_ms": 67,
+        "parry_f": 7,
+        "parry_ms": 117,
         "hitstop_ms": {
           "light": 65,
           "heavy": 95
         },
         "block": {
-          "chip": 0.12,
-          "stamina": 14
+          "chip": 0.15,
+          "stamina": 22
         },
         "dodge": {
-          "iframes_f": 5,
+          "iframes_f": 15,
           "distance_m": 0.8,
           "kind": "step",
-          "iframes_ms": 83
+          "iframes_ms": 250
         }
       }
     },
@@ -788,21 +787,21 @@
         "hyper_armour": {},
         "move_mult": 0.55,
         "lunge_m": 0.0,
-        "parry_f": 8,
-        "parry_ms": 133,
+        "parry_f": 12,
+        "parry_ms": 200,
         "hitstop_ms": {
           "light": 65,
           "heavy": 95
         },
         "block": {
-          "chip": 0.12,
-          "stamina": 14
+          "chip": 0.15,
+          "stamina": 22
         },
         "dodge": {
-          "iframes_f": 5,
+          "iframes_f": 15,
           "distance_m": 0.8,
           "kind": "step",
-          "iframes_ms": 83
+          "iframes_ms": 250
         }
       }
     },
@@ -900,21 +899,21 @@
         "hyper_armour": {},
         "move_mult": 0.65,
         "lunge_m": 0.0,
-        "parry_f": 5,
-        "parry_ms": 83,
+        "parry_f": 7,
+        "parry_ms": 117,
         "hitstop_ms": {
           "light": 50,
           "heavy": 75
         },
         "block": {
-          "chip": 0.11,
-          "stamina": 12
+          "chip": 0.14,
+          "stamina": 20
         },
         "dodge": {
-          "iframes_f": 6,
+          "iframes_f": 16,
           "distance_m": 0.9,
           "kind": "step",
-          "iframes_ms": 100
+          "iframes_ms": 267
         }
       }
     },
@@ -1012,21 +1011,21 @@
         "hyper_armour": {},
         "move_mult": 0.65,
         "lunge_m": 0.0,
-        "parry_f": 4,
-        "parry_ms": 67,
+        "parry_f": 6,
+        "parry_ms": 100,
         "hitstop_ms": {
           "light": 50,
           "heavy": 75
         },
         "block": {
-          "chip": 0.11,
-          "stamina": 12
+          "chip": 0.14,
+          "stamina": 20
         },
         "dodge": {
-          "iframes_f": 6,
+          "iframes_f": 16,
           "distance_m": 0.9,
           "kind": "step",
-          "iframes_ms": 100
+          "iframes_ms": 267
         }
       }
     },
@@ -1127,21 +1126,21 @@
         "hyper_armour": {},
         "move_mult": 0.9,
         "lunge_m": 0.0,
-        "parry_f": 7,
-        "parry_ms": 117,
+        "parry_f": 9,
+        "parry_ms": 150,
         "hitstop_ms": {
           "light": 25,
           "heavy": 45
         },
         "block": {
-          "chip": 0.2,
-          "stamina": 16
+          "chip": 0.25,
+          "stamina": 24
         },
         "dodge": {
-          "iframes_f": 8,
+          "iframes_f": 22,
           "distance_m": 1.0,
           "kind": "step",
-          "iframes_ms": 133
+          "iframes_ms": 367
         }
       }
     },
@@ -1242,21 +1241,21 @@
         "hyper_armour": {},
         "move_mult": 0.9,
         "lunge_m": 0.0,
-        "parry_f": 4,
-        "parry_ms": 67,
+        "parry_f": 6,
+        "parry_ms": 100,
         "hitstop_ms": {
           "light": 25,
           "heavy": 45
         },
         "block": {
-          "chip": 0.45,
-          "stamina": 18
+          "chip": 0.5,
+          "stamina": 26
         },
         "dodge": {
-          "iframes_f": 8,
+          "iframes_f": 22,
           "distance_m": 1.0,
           "kind": "step",
-          "iframes_ms": 133
+          "iframes_ms": 367
         }
       }
     },
@@ -1317,10 +1316,10 @@
           "efficiency": 0.25
         },
         "dodge": {
-          "iframes_f": 7,
+          "iframes_f": 19,
           "distance_m": 0.9,
           "kind": "step",
-          "iframes_ms": 117
+          "iframes_ms": 317
         }
       }
     },
@@ -1422,21 +1421,21 @@
         "hyper_armour": {},
         "move_mult": 0.7,
         "lunge_m": 0.0,
-        "parry_f": 6,
-        "parry_ms": 100,
+        "parry_f": 8,
+        "parry_ms": 133,
         "hitstop_ms": {
           "light": 30,
           "heavy": 50
         },
         "block": {
-          "chip": 0.1,
-          "stamina": 12
+          "chip": 0.12,
+          "stamina": 18
         },
         "dodge": {
-          "iframes_f": 6,
+          "iframes_f": 18,
           "distance_m": 0.9,
           "kind": "step",
-          "iframes_ms": 100
+          "iframes_ms": 300
         }
       }
     }

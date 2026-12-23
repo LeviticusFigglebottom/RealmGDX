@@ -114,7 +114,7 @@ static func shove() -> Dictionary:
 
 static func dodge() -> Dictionary:
 	var d: Dictionary = combat("movesets").get("dodge", {})
-	return d if not d.is_empty() else {time = 0.28, iframes = 0.28, hop_m = 1.35, stamina = 18, cooldown = 0.25}
+	return d if not d.is_empty() else {iframes = 0.28, stamina = 18, cooldown = 0.25}
 
 
 static func _family(f: StringName) -> StringName:
