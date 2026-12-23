@@ -1169,6 +1169,8 @@ func _pose(pose: Dictionary) -> void:
 
 const EARTH_IN_M := 0.03             # so far the steel goes into the ground
 const EARTH_FREE := 0.45             # held till this share of the recovery, then drawn out over the rest
+const EARTH_PULL := 3.0              # no faster than this many times the recovery's own pace
+var _earth_out := Vector2.ZERO        # [share of the recovery, how far drawn out] in the last tick
 var _earth_pose := {}                # how he stood when it stuck; empty: it does not stick
 var _earth_was := {}
 var _earth_on := false               # the steel was on the ground in the last live tick
@@ -1208,6 +1210,7 @@ func _earth(pose: Dictionary) -> void:
 	if _earth_on:                                    # the blow is spent, and the steel is in the ground
 		_earth_on = false
 		_earth_pose = _earth_was
+		_earth_out = Vector2(EARTH_FREE, 0.0)
 		rig.set_pose(_earth_pose)
 		anim._last = _earth_pose                      # whatever he does next begins from here
 		var seg := _segment()
@@ -1218,7 +1221,9 @@ func _earth(pose: Dictionary) -> void:
 		return
 	var c := style.clip(fsm.clip)
 	var a1 := float((c.active as Array)[1])
-	var out := smoothstep(EARTH_FREE, 1.0, (fsm.clip_t - a1) / maxf(float(c.length) - a1, 0.001))
+	var u := (fsm.clip_t - a1) / maxf(float(c.length) - a1, 0.001)
+	# (what held it back a moment is not made up for in one jerk)
+	var out := minf(smoothstep(EARTH_FREE, 1.0, u), _earth_out.y + EARTH_PULL * maxf(0.0, u - _earth_out.x))
 	var now := RigAnimator._lerp_pose(_earth_pose, pose, out)
 	rig.set_pose(now)
 	while out > 0.01 and _steel_y() < -EARTH_IN_M - 0.005:      # (drawn out, never through)
@@ -1226,6 +1231,7 @@ func _earth(pose: Dictionary) -> void:
 		now = RigAnimator._lerp_pose(_earth_pose, pose, out if out > 0.01 else 0.0)
 		rig.set_pose(now)
 	anim._last = now
+	_earth_out = Vector2(u, out if out > 0.01 else 0.0)
 
 
 func _steel_y() -> float:
