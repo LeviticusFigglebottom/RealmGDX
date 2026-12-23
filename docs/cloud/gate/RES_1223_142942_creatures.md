@@ -1,9 +1,9 @@
-# Result 1223_142942_creatures (part, 4 to come, 14:36 UTC, by GT3)
+# Result 1223_142942_creatures (part, 3 to come, 14:38 UTC, by GT3)
 - branch: claude/prod-roost-beast @ a9c881235; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_fauna_life 1972 of 1974:** the new warmth rows, "the warmth is the planner's own, 0.101 C off at most", where under 0.05 is wanted, in the frozen and in the warm world alike (one figure in both: a steady offset, not chance). The antelope has its body. A second run follows.
 
-8 pass, 1 not; SCRIPT ERROR 0; leaks at exit: test_biome_fauna
+9 pass, 1 not; SCRIPT ERROR 0; leaks at exit: test_biome_fauna, test_yard_animals
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -16,6 +16,7 @@
 | test_hero_framing | PASS | 2 | 0 | 3 |
 | test_roost_beast | PASS | 67 | 2.5 | 2 |
 | test_wild_monsters | PASS | 66 | 1.9 | 3 |
+| test_yard_animals | PASS | 103 | 3.2 | 2 |
 
 test_fauna_life:
 ```
