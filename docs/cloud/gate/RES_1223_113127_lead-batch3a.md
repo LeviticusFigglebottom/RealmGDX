@@ -1,6 +1,6 @@
-# Result 1223_113127_lead-batch3a (part, 11:59 UTC)
+# Result 1223_113127_lead-batch3a (part, 12:02 UTC)
 - branch: claude/pc-one-batch3 @ 31a91c20; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 9 pass, 2 red; SCRIPT ERROR 0
+- 9 pass, 3 red; SCRIPT ERROR 0
 
 **The one that matters for the batch: test_home_land is red on 31a91c20, six rows. An old journey (home_land_seed7) does not keep the ground and the 35 houses it was played on.**
 - "the old save: its own ground but for the places repaired since": besides the 10 named squares about 240 others have changed; "its own 35 houses" is red as well; both again after saving and loading.
@@ -30,6 +30,7 @@
 | test_valley_site_dungeon_mount | - | PASS | 174 | 4.2 | 0 | 244 | 31a91c20 |
 | test_z_e_rule | - | PASS | 248 | 2.9 | 0 | 122 | 31a91c20 |
 | test_home_land | - | RED (exit 1) | 1132 | 3.8 | 0 | 2562 | 31a91c20 |
+| test_z_belorgard_fit | - | RED (exit 1) | 557 | 3.0 | 0 | 122 | 31a91c20 |
 
 data_tools, the failing lines:
 ```
@@ -76,4 +77,10 @@ FAIL who stands on the ground of today is left there (1678 of 1792 places)
 SUMMARY 6 FAILED
 ```
 
-To come: home_land_on_9037f89c, test_z_belorgard_fit
+test_z_belorgard_fit, the failing lines:
+```
+FAIL FIT7 planted fault: the gate off, a key reader takes the key from the nearer pick  [{  }]
+Z BELORGARD FIT: 8/9 passed
+```
+
+To come: home_land_on_9037f89c
