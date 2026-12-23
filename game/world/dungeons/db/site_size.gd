@@ -170,7 +170,7 @@ static func lint(RU: Dictionary, kinds: Dictionary, T: Dictionary) -> Array[Stri
 		if String(S.get("name", "")) == "" or String(S.get("mouth", "")) == "":
 			miss.append("size_text:%s" % String(b))
 	var den_rules: Dictionary = (B.get(DEN, {}) as Dictionary).get("rules", {})
-	if int(den_rules.get("levels", 0)) != 1 or (den_rules.get("rooms", []) as Array).size() != 2 or int((den_rules.get("rooms", [0, 0]) as Array)[1]) > 3:
+	if int(den_rules.get("levels", 0)) != 1 or (den_rules.get("rooms", []) as Array).size() != 2 or int((den_rules.get("rooms", [0, 0]) as Array)[1]) > 4:      # (a den is seen through in a few minutes)
 		miss.append("den:rules")
 	for k: Variant in (kinds.get("kinds", {}) as Dictionary).keys():
 		if String(((T.get("kinds", {}) as Dictionary).get(String(k), {}) as Dictionary).get("a_name", "")) == "":

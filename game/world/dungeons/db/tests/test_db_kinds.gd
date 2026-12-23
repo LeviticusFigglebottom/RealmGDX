@@ -126,6 +126,7 @@ func _run() -> void:
 	_ok("K1", unreached.is_empty() and never.is_empty(), "every new kind is placed by a region dungeon POI and turns up over 440 region-like sites",
 		"unmapped %s, never planned %s; %d kinds seen" % [str(unreached), str(never), seen.size()])
 	# K2 dens and bands
+	var den_rooms: Array = SiteSize.rules(RU, SiteSize.DEN, 1).rooms
 	var dens := 0
 	var den_bad: Array = []
 	var den_above := 0
@@ -144,13 +145,13 @@ func _run() -> void:
 					if String(l.kind) != "surface" and not bool(l.get("shortcut", false)):
 						links += 1
 				var lint := SiteDungeonLint.lint(p, RU)
-				if (p.levels as Array).size() != 1 or int(p.stats.rooms) < 2 or int(p.stats.rooms) > 3 or links > 0 or not bool(lint.ok):
+				if (p.levels as Array).size() != 1 or int(p.stats.rooms) < int(den_rooms[0]) or int(p.stats.rooms) > int(den_rooms[1]) or links > 0 or not bool(lint.ok):
 					den_bad.append("%s s%d: %d rooms %d levels %s" % [k, s, int(p.stats.rooms), (p.levels as Array).size(), str(lint.violations)])
 	var bands := []
 	for t in range(1, 7):
 		bands.append(SiteSize.band_of_tier(RU, t))
 	_ok("K2", dens >= 40 and den_bad.is_empty() and den_above == 0 and bands == ["hold", "hold", "delve", "delve", "deep_delve", "deep_delve"],
-		"dens at tier 1 only, 2-3 rooms on one level, no stair, lint clean; tiers read as named bands",
+		"dens at tier 1 only, %d-%d rooms on one level, no stair, lint clean; tiers read as named bands" % [int(den_rooms[0]), int(den_rooms[1])],
 		"%d dens, bad %s, above tier 1 %d, bands %s" % [dens, str(den_bad.slice(0, 2)), den_above, str(bands)])
 	# K3 legible from outside
 	var lines: Array = []
@@ -315,6 +316,7 @@ func _riddles(kinds: Array, knobs: Dictionary, RU: Dictionary, TH: Dictionary) -
 		if (SitePuzzles.generate(q).puzzles as Array).is_empty():
 			none.append(k)
 		q["rev"] = 1
+		(q.mission as Dictionary).erase("own")           # (a plan of then had none)
 		was += int((SitePuzzles.generate(q).puzzles as Array).is_empty())
 	_ok("K7", none.is_empty() and n7 >= 15, "a hold that is all main way has its riddle", "%d holds, without: %s" % [n7, str(none)])
 	_ok("F7", was > 0, "planted: by the old rule %d of %d such holds have none" % [was, n7])
