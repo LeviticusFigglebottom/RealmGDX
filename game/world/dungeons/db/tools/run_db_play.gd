@@ -377,7 +377,10 @@ func _keys_to(to: Vector3, stop: float) -> bool:
 			since = 0
 		since += 1
 		# something waist-high in the way, a pit, a pool's rim: he jumps at it
-		if since > 20 and since % 24 == 0:
+		if since > 20 and p.v.player_actor.in_water:
+			Input.action_press(&"jump")                # in the water the key is held against the bank (SwimController)
+			jumped = true
+		elif since > 20 and since % 24 == 0:
 			Input.action_press(&"jump")
 			jumped = true
 		elif since % 24 == 3:
@@ -398,7 +401,24 @@ func _keys_to(to: Vector3, stop: float) -> bool:
 			var a := p.v.player_actor
 			print("PLAY_STUCK in %s at %s, wants %s (%.2f m, %.2f up), on floor %s, wall %s, busy %s, water %s, %s" % [sd.room_at(slot, _me()), _me(), to, Vector2(to.x - _me().x, to.z - _me().z).length(),
 				to.y - _me().y, str(a.is_on_floor()), str(a.is_on_wall()), str(a.fsm.is_busy()), str(a.in_water), _doing])
+			_profile(to)
 	return ok
+
+
+## The ground before him toward `to`, a hand's breadth at a time: floor heights over his feet, the water, how he moves.
+func _profile(to: Vector3) -> void:
+	var a := p.v.player_actor
+	var dir := Vector3(to.x - _me().x, 0.0, to.z - _me().z).normalized()
+	var space := a.get_world_3d().direct_space_state
+	var row: Array[String] = []
+	for i in range(-4, 17):
+		var at := _me() + dir * 0.1 * i
+		var q := PhysicsRayQueryParameters3D.create(at + Vector3(0.0, 1.9, 0.0), at + Vector3(0.0, -2.0, 0.0))
+		q.exclude = [a.get_rid()]
+		var hit := space.intersect_ray(q)
+		row.append("%.2f" % ((hit.position as Vector3).y - _me().y) if not hit.is_empty() else "-")
+	var wy: float = a.swim_controller.query_water_y(_me()) if a.swim_controller != null else -INF
+	print("PLAY_GROUND ahead, 0.1 m each from 0.4 behind: %s; water %.2f over his feet, swimming %s, speed %s, hero %.2f wide" % [" ".join(row), wy - _me().y, str(a.is_swimming), str(a.velocity.snapped(Vector3.ONE * 0.01)), RigActor.RADIUS * 2.0])
 
 
 ## E where the HUD shows words, and what came of it is his to find; no words, no key.

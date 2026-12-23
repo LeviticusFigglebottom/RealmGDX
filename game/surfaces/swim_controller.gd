@@ -216,8 +216,12 @@ func step_actor(slot_key: int, actor: CharacterBody3D, want_xz: Vector3, vertica
 		st["min_y_in_water"] = minf(float(st["min_y_in_water"]), pos.y)
 		st["max_y_in_water"] = maxf(float(st["max_y_in_water"]), pos.y)
 
+	# Hauling himself out: who swam up against a sheer bank and holds "up" goes on up it until his feet are clear of the
+	# water, where the ledge climb takes over. Without this he fell back the moment his chest rose out of it, for ever: a
+	# dungeon's pool with its rim a hand above the water had no way out (DB, found by playing by keys).
+	var hauling := bool(st["swimming"]) and bool(st["in_water"]) and (vcmd > 0.05 or want_jump) and actor.is_on_wall() and wxz.length() > 0.1
 	# Negative control / disabled mode: no buoyancy; normal gravity sinks the body straight to the bed.
-	if not enabled or not bool(st["in_water"]) or sub < SWIM_SUBMERSION:
+	if not enabled or not bool(st["in_water"]) or (sub < SWIM_SUBMERSION and not hauling):
 		st["swimming"] = false
 		st["near_surface"] = false
 		return st
@@ -237,7 +241,7 @@ func step_actor(slot_key: int, actor: CharacterBody3D, want_xz: Vector3, vertica
 	if vcmd < -0.05:
 		target_vy = vcmd * DIVE_SPEED - heavy_sink
 	elif vcmd > 0.05 or want_jump:
-		if bool(st["near_surface"]) and actor.is_on_wall() and wxz.length() > 0.1:
+		if (bool(st["near_surface"]) or sub < SWIM_SUBMERSION) and actor.is_on_wall() and wxz.length() > 0.1:
 			# Shore climb assist: clean exit onto bank lip without getting stuck (reduced by heavy armour).
 			target_vy = EXIT_HOP_V - heavy_sink
 		elif pos.y < surface_feet_y + 0.08:
