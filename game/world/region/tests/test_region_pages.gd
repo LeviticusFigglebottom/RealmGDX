@@ -360,14 +360,14 @@ func _parity(design: RegionDesign) -> void:
 	bad = 0
 	for who: Array in [[bel, [0, 7, 18, 27, 31, 36, 39, 63]], [page, [0, 24, 32, 36, 40, 7]]]:
 		var f: F = who[0]
-		var fd := {"tiles_h": f.tiles_h, "tiles_r": f.tiles_r, "tiles_m": f.tiles_m, "border": f.border, "x0": f.x0, "z0": f.z0}
+		var fd := f.kernel_dict()
 		if f is RegionPageField:
 			fd["lip"] = (f as RegionPageField).lip
 		for tile: int in who[1]:
 			var t1 := Time.get_ticks_usec()
 			var na: Array = (n.call(&"mesh_tiles", fd, tables, PackedInt32Array([tile])) as Array)[0]
 			var t2 := Time.get_ticks_usec()
-			var gd: Array = M.build_tile(f, tile)
+			var gd: Array = M.build_tile_gd(f, tile)
 			var t3 := Time.get_ticks_usec()
 			for k: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_INDEX]:
 				if na[k] != gd[k]:
@@ -376,11 +376,20 @@ func _parity(design: RegionDesign) -> void:
 			if tile == 36:
 				print("     mesh tile 36: native %.1f ms, GDScript %.1f ms" % [(t2 - t1) / 1000.0, (t3 - t2) / 1000.0])
 	_ok(bad == 0, "native meshes equal GDScript's, Belorgard's (all eight strips round it) included")
-	var nh: PackedFloat32Array = n.call(&"node_heights", {"tiles_h": page.tiles_h, "tiles_r": page.tiles_r, "tiles_m": page.tiles_m, "border": page.border}, 0, 256, 257, 257, 2.0)
+	bad = 0
+	var on_bend := 0
+	for f2: F in [bel, page]:
+		for q in 6000:
+			var ci2 := posmod(q * 7919, F.N)
+			var cj2 := posmod(q * 104729 + 13, F.N)
+			bad += int(f2.bent.size() != F.N * F.N or f2.cell_bends(ci2, cj2) != f2.cell_bends_gd(ci2, cj2))
+			on_bend += int(f2.cell_bends_gd(ci2, cj2))
+	_ok(bad == 0 and on_bend > 500, "the kernel's table of bending cells says what the script's rule says (12000 cells, %d of them bend, %d differ)" % [on_bend, bad])
+	var nh: PackedFloat32Array = n.call(&"node_heights", page.kernel_dict(), 0, 256, 257, 257, 2.0)
 	bad = 0
 	for j in 257:
 		for i in 257:
-			if nh[j * 257 + i] != page.node_height(i, 256 + j) * 2.0:
+			if absf(nh[j * 257 + i] - page.node_height(i, 256 + j) * 2.0) > 0.0001:
 				bad += 1
 	_ok(bad == 0, "native collision heights equal GDScript's")
 

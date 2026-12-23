@@ -87,6 +87,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	_add_furniture_obstacles()
 	WalkRound.town(nav)
 	table = ResidentScheduleTable.new(world_seed, true)
+	AwayTown.recast(table, valley)   # cloud Y: another town's posts are kept by its own people
 	var gen_names: Array = []
 	for tp: Dictionary in table.people:
 		gen_names.append(String(tp["name"]))
@@ -409,16 +410,21 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 	# encounter; this is the fallback for a caller that hands it none.
 	if combat != null and is_instance_valid(combat) and not threats.is_empty() and &"player_gait" in combat:
 		combat.set(&"player_gait", String((threats[0] as Dictionary)["gait"]))
+	var tr := tp                       # "residents" is the sum of the four below it
 	if residents != null:
 		_sync_duelist()
 		residents.set_player_sitters(sitters)
 		residents.tick(dt, pts)
+	tr = _part(parts, "residents.valley", tr)
 	if settlements != null:
 		settlements.tick(dt, pts)
+	tr = _part(parts, "residents.settlements", tr)
 	if roadside_travellers != null:
 		roadside_travellers.tick(dt, pts)
+	tr = _part(parts, "residents.roadside", tr)
 	if poi_people != null:
 		poi_people.tick(dt, pts)
+	_part(parts, "residents.places", tr)
 	tp = _part(parts, "residents", tp)
 	if traffic != null:
 		traffic.tick(dt, pts)
@@ -570,7 +576,7 @@ func _sync_duelist() -> void:
 		return
 	if not combat.has_method(&"set_duelist_present"):
 		return
-	var on_post := residents.is_duelist_on_post()
+	var on_post := residents.is_duelist_on_post() and not AwayTown.is_away(valley)   # cloud Y: he drills the home town's yard only
 	residents.duelist_proxy = bool(combat.call(&"set_duelist_present", on_post))
 
 

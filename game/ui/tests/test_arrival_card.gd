@@ -34,8 +34,8 @@ class FakeHost extends Node:
 	var player_actor: Node3D = null
 	var second: Node3D = null
 
-	func local_player_bodies() -> Array:
-		return [player_actor, second]
+	func is_local(b: Node) -> bool:
+		return b == player_actor or b == second
 
 
 func _ok(c: bool, what: String) -> void:
@@ -79,6 +79,7 @@ func _run() -> void:
 	host.player_actor = me
 	host.second = mate
 	var card: Node = ArrivalCardT.of(host)
+	card.set(&"is_local", host.is_local)     # two players on one screen
 	await process_frame
 	_ok(ArrivalCardT.of(host) == card and card.get(&"veil") != null, "C2 one card per host, with its loading card")
 	card.call(&"watch", w)

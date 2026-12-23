@@ -4,6 +4,8 @@ extends SceneTree
 ##       roles the spawn picker ranks
 ##   X2  "How you want to begin" on New Journey's first page: one toggle per way and the chosen one's pitch; A Land at
 ##       War sets the Shattered Provinces preset
+##       A Merchant's Life lives by the roads to other towns: not on the page while the country is off (as shipped), back by
+##       itself when it is on; a journey begun so still knows its way. PLANTED: every way offered fails the same check
 ##   X3  Rule a Realm takes over the highest-born resident of the place you begin (its ruler when the court sits
 ##       there); Serve a Household one of its guards, clerks or hands; going back to A Guided Beginning sets the
 ##       take-over aside
@@ -61,6 +63,7 @@ func _role_of(menu: MainMenu, pid: int) -> String:
 
 func _go() -> void:
 	var u = U.new("journey_experiences")
+	OS.set_environment("REALM_REGION", "0")
 	_tmp_root = OS.get_user_data_dir().path_join("journey_experiences")
 	DirAccess.make_dir_recursive_absolute(_tmp_root)
 	# X1
@@ -85,8 +88,24 @@ func _go() -> void:
 	var row := menu.find_child("ExperienceRow", true, false)
 	var pitch := menu.find_child("ExperiencePitch", true, false) as Label
 	var none_pressed := row != null and row.get_children().all(func(b: Node) -> bool: return not (b as Button).button_pressed)
-	u.check(row != null and row.get_child_count() == 6 and none_pressed and pitch != null and pitch.text.begins_with("Choose one, or leave it"),
+	u.check(row != null and row.get_child_count() == 5 and none_pressed and pitch != null and pitch.text.begins_with("Choose one, or leave it"),
 		"X2: the first page offers %d ways to begin, none pressed until chosen" % (row.get_child_count() if row != null else -1))
+	var here := JourneyPlaces.region_on()
+	var off := row != null and not here and menu.find_child("Experience_trade", true, false) == null
+	JourneyExperiences.offer_all = true
+	menu._rebuild_wizard_step_body()
+	await _frames(2)
+	var planted := menu.find_child("Experience_trade", true, false) != null
+	JourneyExperiences.offer_all = false
+	OS.set_environment("REALM_REGION", "1")
+	menu._rebuild_wizard_step_body()
+	await _frames(2)
+	var on := menu.find_child("Experience_trade", true, false) != null
+	OS.set_environment("REALM_REGION", "0")
+	menu._rebuild_wizard_step_body()
+	await _frames(2)
+	u.check(off and planted and on and menu.find_child("Experience_trade", true, false) == null and not JourneyExperiences.find("trade").is_empty(),
+		"X2: A Merchant's Life is offered with the country on and only then", [off, planted, on])
 	var war_btn := menu.find_child("Experience_war", true, false) as Button
 	if war_btn != null:
 		war_btn.pressed.emit()

@@ -17,7 +17,7 @@ var _entries: Array = [null]  # index 0 = air; entries are [Color linear, sway, 
 
 ## Surface kinds (UV.y in the mesh). shaders/voxel.gdshader holds the matching table:
 ## how rough and shiny each is, and how it takes rain (porous things darken, hard things gloss).
-enum Surface { MATTE, LEAF, STONE, WOOD, METAL, GLASS, SOIL, CLOTH, SKIN, MUD, GRASS, HANG, SEEP }
+enum Surface { MATTE, LEAF, STONE, WOOD, METAL, GLASS, SOIL, CLOTH, SKIN, MUD, GRASS, HANG, SEEP, PANE }
 const HANG_SWAY := 0.95       # the sway every hanging strand group uses (voxel.gdshader: sway_hang_root)
 const SURFACE := {
 	&"grass": Surface.GRASS, &"tuft": Surface.GRASS, &"crop": Surface.GRASS, &"fern": Surface.LEAF,
@@ -34,7 +34,7 @@ const SURFACE := {
 	&"bush": Surface.LEAF, &"reed": Surface.LEAF, &"flower": Surface.LEAF, &"lily": Surface.LEAF, &"moss": Surface.GRASS,
 	&"capred": Surface.SKIN, &"capbrown": Surface.SKIN, &"stem": Surface.SKIN,
 	&"iron": Surface.METAL, &"lead": Surface.METAL,
-	&"pane": Surface.GLASS, &"glass": Surface.GLASS, &"lamp": Surface.GLASS, &"eye": Surface.GLASS,
+	&"pane": Surface.PANE, &"glass": Surface.GLASS, &"lamp": Surface.GLASS, &"eye": Surface.GLASS,
 	&"skin": Surface.SKIN,
 	&"dcobble": Surface.STONE, &"dmortar": Surface.STONE, &"dflag": Surface.STONE, &"drock": Surface.STONE,
 	&"dtimber": Surface.WOOD, &"dplank": Surface.WOOD, &"ddirt": Surface.SOIL, &"dmoss": Surface.GRASS,
@@ -147,7 +147,7 @@ func _init(kit := &"overworld") -> void:
 		_add(&"ridge", ["#8a7034", "#76602c"])
 		_add(&"ligger", ["#cdb68a"])
 		_add(&"lead", ["#2e2c2a"])
-		_add(&"pane", ["#ffd98c", "#f2c870"], 0.0, true)
+		_add(&"pane", ["#ffd98c", "#d99a50"], 0.0, true)   # the room's light through glass; the same with a curtain drawn before it
 		_add(&"trunk", ["#4c3220", "#5a3c26", "#43301e"])
 		_add(&"leaf", ["#3f6a24", "#4a7a2a", "#355c1f", "#568a32", "#6a9c3c"], 0.5)
 		_add(&"autumn", ["#b8642c", "#c87a34", "#9a4e22", "#d08a3c"], 0.5)
@@ -437,6 +437,12 @@ func apply_to(volume: VoxelVolume) -> void:
 		var e: Array = _entries[i]
 		volume.set_palette_entry(i, e[0], e[1], e[2])
 		volume.set_palette_surface(i, e[3])
+
+
+## A group's second colour, or its only one: a biome's ground may have a single shade (asking for the second ended a wall half built).
+func second(group: StringName) -> int:
+	var g: Array = groups[group]
+	return g[mini(1, g.size() - 1)]
 
 
 ## Random shade (stable per position).

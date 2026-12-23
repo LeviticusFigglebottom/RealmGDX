@@ -212,6 +212,24 @@ def rubble():
     return s
 
 
+def siege_ladder():
+    """A scaling ladder leaning on a wall behind it (-z): two ash poles on a prop, lashed rungs, iron hooks over the top."""
+    s = _place()
+    for x in (-5, 5):
+        s.line((x + 0.5, 0.5, 14.5), (x + 0.5, 62.5, 0.5), "wood_l")
+        s.line((x + 0.5, 0.5, 15.5), (x + 0.5, 62.5, 1.5), "wood")
+        s.box(x, 62, -2, x, 63, 0, "iron_d")
+        s.box(x, 0, 14, x, 1, 16, "iron_d")
+        s.line((x + 0.5, 0.5, 0.5), (x + 0.5, 30.5, 7.5), "wood_d")            # the prop that holds it while men are on it
+    for k in range(12):
+        y = 4 + k * 5
+        z = int(round(14.5 - 14.0 * y / 62.0))
+        s.box(-6, y, z, 6, y, z, "wood_d")
+        for x in (-6, 6):
+            s.box(x, y, z, x, y + 1, z, "rope")
+    return s
+
+
 # ------------------------------------------------------------------ the town
 
 def lockup():
@@ -752,7 +770,7 @@ def build():
     out = {
         "camp_tent": camp_tent(), "palisade": palisade(), "trebuchet": trebuchet(), "ram_shed": ram_shed(),
         "banner_red": _banner("red", "wine_d", CHEVRON), "banner_blue": _banner("blue", "blue_d", TOWER),
-        "banner_grey": _banner("grey", "grey_d", HELM), "rubble": rubble(), "lockup": lockup(),
+        "banner_grey": _banner("grey", "grey_d", HELM), "rubble": rubble(), "siege_ladder": siege_ladder(), "lockup": lockup(),
         "wanted_post": wanted_post(), "planter": planter(), "dice_table": dice_table(), "boat_hire": boat_hire(),
         "waycairn": waycairn(), "gibbet": gibbet(), "altar": altar(), "barrow_mouth": barrow_mouth(),
         "tower_stump": tower_stump(), "hut": hut(), "mine_mouth": mine_mouth(), "fairy_ring": fairy_ring(), "windmill": windmill(),
@@ -762,7 +780,7 @@ def build():
 
 
 SHEETS = [
-    ("pl_camp", "Camps: tent, palisade, trebuchet, ram, rubble", ["camp_tent", "palisade", "trebuchet", "ram_shed", "rubble"]),
+    ("pl_camp", "Camps: tent, palisade, trebuchet, ram, rubble, ladder", ["camp_tent", "palisade", "trebuchet", "ram_shed", "rubble", "siege_ladder"]),
     ("pl_banners", "Banners: the besiegers, the realm's muster, the free company", ["banner_red", "banner_blue", "banner_grey"]),
     ("pl_town", "Town: lock-up, wanted post, planter, dice, Wade's board", ["lockup", "wanted_post", "planter", "dice_table", "boat_hire"]),
     ("pl_wild_a", "Wild places: cairn, gibbet, altar, barrow, tower", ["waycairn", "gibbet", "altar", "barrow_mouth", "tower_stump"]),

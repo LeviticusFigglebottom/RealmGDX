@@ -146,6 +146,9 @@ var _status_toast_timer: float = 0.0
 var _goal_panel: PanelContainer
 var _goal_lbl: Label
 var _goal_text := ""
+## Cloud MQ play: where the goal line's next meeting is (world metres), drawn on the compass ribbon as a larger gilt
+## mark; Vector3.INF for none. ValleyStories writes it (docs/cloud/mq/PLAY.md).
+var goal_point := Vector3.INF
 ## Called with each new line the feedback line shows (ValleyFirstHour counts what reaches the screen).
 var shown_hook: Callable = Callable()
 
@@ -954,8 +957,44 @@ func _process(dt: float) -> void:
 	# A remap or a pad press while a prompt is up: its key cap and words follow at once (InputPrompt.epoch).
 	if _prompt_text != "" and InputPrompt.epoch() != _prompt_epoch:
 		_apply_prompt(_prompt_text)
-	_sync_compass_and_prompt_from_parent()
+	_sync_heading()
+	_ask_t += dt
+	var now := _prompt_state()
+	if _ask_t >= ASK_EVERY_S or now != _ask_state or _moved_since_asked():
+		_ask_state = now
+		_sync_prompt()
 	_update_lock_marker()
+
+
+## The heading follows the lens every frame; what is in reach is asked of the world ten times a second, and at once when he has
+## gone ASK_STEP_M or turned ASK_TURN, goes below or up, falls or gets up, or a prompt set on purpose comes or goes. The key asks for itself before it acts
+## (LivingValley.action_context_interact), so the words on the screen are always those of the act. It was asked twice a frame,
+## 1.2 ms of every one at a village's square and up to 7 in the slowest.
+const ASK_EVERY_S := 0.1
+const ASK_STEP_M := 0.5
+const ASK_TURN := 0.2
+var asked := 0                         # how often the world was asked (test_key_as_told KT8)
+var _ask_t := ASK_EVERY_S
+var _ask_state := -1
+var _ask_at := Vector3.INF
+var _ask_yaw := 0.0
+
+
+func _moved_since_asked() -> bool:
+	var a: Variant = get_parent().get("player_actor") if get_parent() != null else null
+	if not (a is Node3D) or not is_instance_valid(a):
+		return false
+	var yaw: Variant = (a as Node3D).get("face_yaw")
+	return (a as Node3D).global_position.distance_squared_to(_ask_at) > ASK_STEP_M * ASK_STEP_M \
+		or (yaw is float and absf(angle_difference(float(yaw), _ask_yaw)) > ASK_TURN)
+
+
+## What changes the prompt's rule itself.
+func _prompt_state() -> int:
+	var p := get_parent()
+	var a: Variant = p.get("player_actor") if p != null else null
+	var down := a is Node3D and is_instance_valid(a) and (a as Node3D).has_method(&"is_down") and bool((a as Node3D).call(&"is_down"))
+	return int(_in_dungeon) + 2 * int(down) + 4 * int(_manual_prompt_active)
 
 
 ## Clockwise bearing in radians (0 north, PI/2 east) of something `delta` metres away.
@@ -964,6 +1003,16 @@ static func compass_bearing(delta: Vector3) -> float:
 
 
 func _sync_compass_and_prompt_from_parent() -> void:
+	_sync_heading()
+	_sync_prompt()
+
+
+## The prompt as the world stands now, without waiting for the next asking.
+func ask_prompt_now() -> void:
+	_sync_prompt()
+
+
+func _sync_heading() -> void:
 	var p := get_parent()
 	if p == null or not is_instance_valid(p):
 		return
@@ -997,9 +1046,25 @@ func _sync_compass_and_prompt_from_parent() -> void:
 					if Vector2(delta.x, delta.z).length() > 4.0:
 						var bearing := compass_bearing(delta)
 						landmarks.append({"bearing": bearing, "kind": ak})
+	if goal_point != Vector3.INF and Vector2(goal_point.x - actor.global_position.x, goal_point.z - actor.global_position.z).length() > 4.0:
+		landmarks.append({"bearing": compass_bearing(goal_point - actor.global_position), "kind": "goal"})
 	if _compass_ribbon != null:
 		_compass_ribbon.set_heading(yaw, landmarks)
 
+
+func _sync_prompt() -> void:
+	_ask_t = 0.0
+	var p := get_parent()
+	if p == null or not is_instance_valid(p):
+		return
+	var actor_v: Variant = p.get("player_actor")
+	if not (actor_v is Node3D) or not is_instance_valid(actor_v):
+		return
+	var actor := actor_v as Node3D
+	asked += 1
+	_ask_at = actor.global_position
+	var yaw_v: Variant = actor.get("face_yaw")
+	_ask_yaw = float(yaw_v) if yaw_v is float else 0.0
 	# Auto proximity prompt (<= 3.0 m) when no explicit manual prompt override is set
 	if actor.has_method(&"is_down") and bool(actor.call(&"is_down")):
 		if _prompt_text != "":
@@ -1024,7 +1089,9 @@ func _prompt_to_target_side(parent_scene: Node, player_pos: Vector3) -> void:
 		return
 	var at: Variant = null
 	if parent_scene.has_method(&"interact_target"):
-		var t: Variant = parent_scene.call(&"interact_target")
+		var t: Variant = parent_scene.get(&"last_interact_target")       # the one the words were just made from
+		if t == null:
+			t = parent_scene.call(&"interact_target")
 		if t is Dictionary and not (t as Dictionary).is_empty():
 			at = (t as Dictionary).get("pos")
 	if at == null:
@@ -2043,7 +2110,7 @@ class _CompassRibbon extends Control:
 				continue
 			var fade := clampf(1.0 - absf(x - mid_x) / (sz.x * 0.47), 0.0, 1.0)
 			var py := blade_y
-			var r := 3.6 * _s
+			var r := (5.4 if String(lm.get("kind", "")) == "goal" else 3.6) * _s
 			var pts := PackedVector2Array([Vector2(x, py - r), Vector2(x + r, py), Vector2(x, py + r), Vector2(x - r, py)])
 			var rim := PackedVector2Array([Vector2(x, py - r - 1.2), Vector2(x + r + 1.2, py), Vector2(x, py + r + 1.2), Vector2(x - r - 1.2, py)])
 			draw_colored_polygon(rim, Color(dark.r, dark.g, dark.b, 0.9 * fade))

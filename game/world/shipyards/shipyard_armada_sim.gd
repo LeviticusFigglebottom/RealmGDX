@@ -427,16 +427,6 @@ func sync_from_chronicle(chronicle: Object) -> Dictionary:
 	# Establish deterministic naval war between Crown rids[0] and Rival rids[1] (while rids[2] remains NEUTRAL!)
 	warring_pairs.clear()
 	warring_pairs[_war_pair_key(rids[0], rids[1])] = true
-	if chronicle.has_method(&"get_wars"):
-		var raw_w: Variant = chronicle.call(&"get_wars")
-		if raw_w is Array:
-			for wv: Variant in (raw_w as Array):
-				if wv is Dictionary:
-					var ra := int((wv as Dictionary).get("attacker", (wv as Dictionary).get("realm_a", 0)))
-					var rb := int((wv as Dictionary).get("defender", (wv as Dictionary).get("realm_b", 0)))
-					if ra > 0 and rb > 0 and ra != rb and ra != rids[2] and rb != rids[2]:
-						warring_pairs[_war_pair_key(ra, rb)] = true
-
 	chronicle_bound = true
 	_rebuild_dockyards()
 	return {
@@ -1884,9 +1874,7 @@ func export_state_dict(include_checksum: bool = true) -> Dictionary:
 		"blockade_log": blockade_log.duplicate(true),
 		"command_history": command_history.duplicate(true),
 	}
-	if include_checksum:
-		body["checksum_sha256"] = RealmRng.hash_variant(body)
-	return body
+	return RealmRng.sealed(body, "checksum_sha256") if include_checksum else body
 
 
 ## Transactional state restore validating format, schema version, SHA-256 checksum & exact int64 fields.

@@ -136,6 +136,16 @@ func _actor(slot: int) -> RigActor:
 
 # ------------------------------------------------------------------ building
 
+const RAIL_M := 7.9                  # the hitching rail stands no further from the road's edge
+
+var _stale := false                   # the ground under it is another (ValleyWorld.ground_is_another)
+
+
+func _on_ground() -> void:
+	_stale = true
+	build.call_deferred(world, visuals)
+
+
 ## Places the stable, the stablemaster and the horses on `p_world` (idempotent per world), wires the save capture,
 ## and puts back what the last load restored.
 func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
@@ -145,9 +155,12 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	var ad := ValleyMountSave.adapter_of(sess) if sess != null else null
 	if ad != null:
 		ad.capture_slot = Callable(self, &"capture_slot")
-	if p_world != world or stable.is_empty():
+	if not p_world.ground_is_another.is_connected(_on_ground):
+		p_world.ground_is_another.connect(_on_ground)
+	if p_world != world or stable.is_empty() or _stale:
 		var lt := Time.get_ticks_usec()       # P1 perf round nine: load-trace spans for the parts of the build
 		_clear()
+		_stale = false
 		world = p_world
 		visuals = p_visuals
 		terrain = HorseTerrain.new(world)
@@ -206,9 +219,13 @@ func _place_stable() -> void:
 	var spec := {"id": String(sd.get("prop", "belorgard_stable")), "kind": "stable", "mech": "stable", "prop": String(sd.get("name", "")),
 		"want": Vector2(float(want_a[0]), float(want_a[1])), "search": float(sd.get("search", 14.0)),
 		"face": String(sd.get("face", "road")), "road_min": float(sd.get("road_min", 2.0))}
+	if world.landscape.land_rev >= VoxelTerrainField.SLOPES_REV:
+		spec["road_max"] = RAIL_M        # on the slopes level ground lies in more places, some far from the road; an old journey's stays where it is
+		spec["further"] = 26.0
 	var gp := ValleyGroundedProps.of(host)
 	var rec: Dictionary = {}
 	var lt := Time.get_ticks_usec()
+	gp.build(world, visuals)               # they come first, on this ground
 	if gp.world == world:
 		rec = gp._place(spec)
 	LoadTrace.add("mounts.stable_place", lt)
@@ -368,7 +385,7 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 	match s:
 		VoxelPalette.Surface.GRASS, VoxelPalette.Surface.LEAF:
 			return &"dirt" if on_road else &"turf"
-		VoxelPalette.Surface.STONE, VoxelPalette.Surface.METAL, VoxelPalette.Surface.GLASS:
+		VoxelPalette.Surface.STONE, VoxelPalette.Surface.METAL, VoxelPalette.Surface.GLASS, VoxelPalette.Surface.PANE:
 			return &"stone"
 		VoxelPalette.Surface.WOOD:
 			return &"wood"
@@ -553,7 +570,8 @@ func mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 
 ## A safe place to step down: beside her (left, then right), behind, in front; on walkable ground within a step of
 ## hers, out of deep water, and with room for a standing body (a capsule test on world collision). Vector3.INF: none.
-func dismount_spot(slot: int) -> Vector3:
+## `toward`: where a blow drives him (he comes down on that side of her); else her left, as one gets down.
+func dismount_spot(slot: int, toward := Vector3.ZERO) -> Vector3:
 	var hid := String(riding.get(slot, "bramble"))
 	var hb := body(slot, hid)
 	if hb == null:
@@ -561,6 +579,8 @@ func dismount_spot(slot: int) -> Vector3:
 	var c := hb.global_position
 	var f := hb.forward()
 	var r := Vector3(f.z, 0.0, -f.x)
+	if toward.dot(r) > 0.0:
+		r = -r
 	var side := MountData.rf("dismount_side_m", 1.2)
 	var cands: Array[Vector3] = [c - r * side, c + r * side, c - r * (side + 0.6), c + r * (side + 0.6),
 		c - f * (HorseBody.BODY_HALF + 1.0), c + f * (HorseBody.BODY_HALF + 1.0)]
@@ -602,13 +622,14 @@ func dismount(slot: int, force := false) -> Dictionary:
 		return {"ok": false, "error": "not_mounted"}
 	var hid := String(riding[slot])
 	var hb := body(slot, hid)
-	var at := dismount_spot(slot)
+	var a := _actor(slot)
+	var struck := force and a != null and a.fsm.state in [ActionFSM.State.STAGGER, ActionFSM.State.HITSTUN]      # knocked out of the saddle
+	var at := dismount_spot(slot, a.last_hit.get("push", Vector3.ZERO) as Vector3 if struck else Vector3.ZERO)
 	if at == Vector3.INF:
 		if not force:
 			_toast(MountData.prompt("no_room"))
 			return {"ok": false, "error": "no_room"}
 		at = hb.global_position + Vector3(0.0, 0.1, 0.0)
-	var a := _actor(slot)
 	var hips_before := _hips_world(a) if a != null else Vector3.ZERO
 	_release_rider(slot)
 	riding.erase(slot)
@@ -620,7 +641,10 @@ func dismount(slot: int, force := false) -> Dictionary:
 		else:
 			a.global_position = at
 		a.face_yaw = hb.heading
-		a.begin_mount_clip(&"dismount", hips_before)  # combat-anim: down out of the saddle, not a cut
+		if struck:
+			a.fsm.hitstop = 0.0               # (the blow's beat would hold the old pose at the new place)
+			a.fsm.stagger(a.vitals.knockdown_time)
+		a.begin_mount_clip(&"thrown" if struck else &"dismount", hips_before)  # combat-anim: down out of the saddle, not a cut
 	_restore_camera(slot)
 	dismounted.emit(slot, hid)
 	return {"ok": true, "error": "", "at": at}
@@ -819,7 +843,7 @@ func _own_interact_target(slot: int) -> Dictionary:
 		if StringName(by.get("act", &"")) == &"barrow" and float(by["distance_m"]) < best_d:
 			best = {}
 			best_d = INF
-	if not stable.is_empty():
+	if not stable.is_empty() and not AwayTown.is_away(host):   # cloud Y: Harrow's Stable is the home town's
 		var dc := Vector2(a.global_position.x - stable_anchor().x, a.global_position.z - stable_anchor().z).length()
 		if dc <= STABLE_REACH_M and dc < best_d:
 			best_d = dc
@@ -971,7 +995,7 @@ func open_stable_card(slot: int) -> void:
 ## mount-b: whether Maud is up and about (her schedule has her somewhere in the yard, not asleep in the loft). She
 ## trades only then.
 func master_awake() -> bool:
-	return String(master_entry_at(_clock_minute()).get("at", "")) != ""
+	return not AwayTown.is_away(host) and String(master_entry_at(_clock_minute()).get("at", "")) != ""
 
 
 func card_choices(slot: int) -> Array:
@@ -1161,7 +1185,7 @@ static func _door_x(x: float) -> float:
 
 func _tick_master(dt: float) -> void:
 	master_entry = master_entry_at(_clock_minute())
-	var at := String(master_entry.get("at", ""))
+	var at := String(master_entry.get("at", "")) if not AwayTown.is_away(host) else ""
 	var goal := at if at != "" else "stall_l"
 	var target: Vector3 = stable.get(goal + "_groom", stable.get(goal, master_pos))
 	if goal != _master_goal or master_path.is_empty():
