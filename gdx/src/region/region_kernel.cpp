@@ -105,7 +105,14 @@ int RegionKernel::material(int64_t ci, int64_t cj, double x, double z, double hh
 		double bare = sstep(0.35, 0.95, sl) * 0.95 + rk * 0.55 + sh * (0.12 + rk * 0.3) - hw2 * 0.45 + e;
 		double moist = hw2 * 0.55 + nw * 0.6 + (drift - 0.5) * 0.55 - dr * 0.25 - sl * 0.3 + e;
 		double parched = sh * 0.45 + sl * 0.6 + dr * 0.42 - (drift - 0.5) * 0.7 - hw2 * 0.4 - nw * 0.5 + e;
-		if (unit >= 6 || sl > 1.0 || bare > 0.62) mat = ROCK;
+		if (unit >= 6) mat = ROCK;
+		else if (sl > 1.0 + e * 0.8 || bare > 0.62) {
+			double warp = (vnoise(x * 0.07 + 4.0, z * 0.07 - 6.0, s + 615) - 0.5) * 5.0;
+			double ledge = vnoise(hh * 0.85 + warp, 7.5, s + 617) * 0.6 + vnoise(x * 0.31, z * 0.31, s + 619) * 0.4;
+			double hold = 0.50 + 0.28 * sstep(0.9, 1.9, sl) + rk * 0.12;
+			if (ledge < hold) mat = ROCK;
+			else if (ledge < hold + 0.05) mat = SCREE;
+		}
 		else if (bare > 0.52) mat = SCREE;
 		if (mat == ROCK || mat == SCREE) {
 			// Its greys lie in beds, one over the other, never in squares.

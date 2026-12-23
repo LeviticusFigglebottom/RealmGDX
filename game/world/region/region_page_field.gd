@@ -613,8 +613,17 @@ func _page_material(ci: int, cj: int, x: float, z: float, h: float, road: float,
 		var bare := _sstep(0.35, 0.95, slope) * 0.95 + rock * 0.55 + sh * (0.12 + rock * 0.3) - hw2 * 0.45 + e
 		var moist := hw2 * 0.55 + nw * 0.6 + (drift - 0.5) * 0.55 - dry * 0.25 - slope * 0.3 + e
 		var parched := sh * 0.45 + slope * 0.6 + dry * 0.42 - (drift - 0.5) * 0.7 - hw2 * 0.4 - nw * 0.5 + e
-		if unit >= 6 or slope > 1.0 or bare > 0.62:
+		if unit >= 6:
 			mat = Mat.ROCK
+		elif slope > 1.0 + e * 0.8 or bare > 0.62:
+			# Rock breaks in ledges along its own beds, uneven, with scree, earth and grass lying on the treads between.
+			var warp := (ValleyLandscapeBuilder._vnoise(x * 0.07 + 4.0, z * 0.07 - 6.0, s + 615) - 0.5) * 5.0
+			var ledge := ValleyLandscapeBuilder._vnoise(h * 0.85 + warp, 7.5, s + 617) * 0.6 + ValleyLandscapeBuilder._vnoise(x * 0.31, z * 0.31, s + 619) * 0.4
+			var hold := 0.50 + 0.28 * _sstep(0.9, 1.9, slope) + rock * 0.12
+			if ledge < hold:
+				mat = Mat.ROCK
+			elif ledge < hold + 0.05:
+				mat = Mat.SCREE
 		elif bare > 0.52:
 			mat = Mat.SCREE
 		if mat == Mat.ROCK or mat == Mat.SCREE:
