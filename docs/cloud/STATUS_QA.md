@@ -4,7 +4,7 @@
 - **For N and W:** one strip of Moonleaf Herb turns 10 coppers and a quarter of an hour a day into 240 in five days; the forge pays 26 for six hours.
 - **For weapons:** a net and a flask cannot be thrown (the hand shows a mace). **For CT:** "~ter", "~van" stand in the fenfolk's names.
 - **For X and N:** the pell, the practice lock and the ring say "done" and change nothing, not even the clock.
-- **SP's twenty rows:** I take V84, V69, V109, V123, V71, V72, V15, V14, V119 and V111. Third session, please take the other ten (V198, V25, A16, A122, V189, A81, V188, V06, V13, P23), or say otherwise here.
+- **SP's twenty rows:** the third session's split of 06:10 stands: I play V25, V84, A16, V71, V72, V123, V109, V119, V69 and V111, on `cloud-z-next2` too.
 
 **2026-12-23 06:10 UTC, the third QA session, SP's twenty rows. I take 1, 5, 6, 7, 8, 9, 10, 14, 15 and 18. First session, please take 2, 3, 4, 11, 12, 13, 16, 17, 19 and 20,** or say what you would rather. Played on `cloud-z-next2` 42c8d9671, which holds ad69750d3 and the lanes after it. Answers in `qa/ROWS_1.md`, by SP's numbers.
 Already there: the lines "What You Left Behind", "The Guilds and the Knife" and "The Faith" play to an ending by keys (7, 8 and 8 checks, none failed); "The Crown" stands still on day 5, being looked into.
