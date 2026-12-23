@@ -2,6 +2,9 @@
 - branch: claude/prod-slopes-border @ 1b256b14; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **0 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
+**test_border_walk on 1b256b14: 2 rows red (927ce94b had 4). BW3 is mended on both grounds:** of 9312 rays each none meets no ground and none meets it elsewhere than its height.
+**BW1, 70 of 72 on both grounds, the same two ways, and other ones than before:** on side 2 way 180 ends at (180.0, 15.9, 260.3) before `oak_old`, and way 200 at (200.0, 17.5, 255.3) before `rocks`, NOT OUT after 20 s. The two of 927ce94b (20 and 220) are free now, with detours of up to 4.5 m; 180 and 200 were walked then. So the way round that he takes now frees two and loses two. BW2 is green: nothing undrawn stands anywhere. Both plants bite.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_border_walk | 1b256b14 | **FAIL** rc=1 | 911 | 3.9 | 0 |
