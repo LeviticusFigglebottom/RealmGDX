@@ -211,8 +211,9 @@ a small crown mostly loses the wars it begins.
   fear the attacker and his own league in his host, a battle, a siege, terms. "Call a league tonight" stands on the card where somebody would answer.
 - **A league partner calls to arms:** a rider's card with three hosts by number and the last hour for an answer. March (his war too, border or not), stay at home (out of the league, and
   remembered), or let the rider wait: asked again a day later, and after three days the silence is the answer. The decrees page has the same two roads.
-- Tests: `war_terms_test` [13], [14], [15]; `game/tests/war/test_war_brought.gd` CALL and BROUGHT (the attacker's order is a labelled setup, `Chronicle.debug_declare_war`).
-- **Not done:** a partner cannot be sent coin instead of men; an ally's host does not march at his side as bodies of its own colours; the enemy can still let a war go without asking him.
+- **A realm that is losing to him cannot end the war for nothing:** it sues, and he names the price. One that is ahead or even may still let it go.
+- Tests: `war_terms_test` [13] to [16]; `game/tests/war/test_war_brought.gd` CALL and BROUGHT (the attacker's order is a labelled setup, `Chronicle.debug_declare_war`).
+- **Not done:** a partner cannot be sent coin instead of men; an ally's host does not march at his side as bodies of its own colours.
 - **Photograph:** the herald's card; the rider's card. **Missing bodies:** a herald at the gate, the rider and his horse.
 
 ## Planted faults of the league, the card, the messenger and the reign (one copy of the game, 2026-12-23)
@@ -233,3 +234,4 @@ a small crown mostly loses the wars it begins.
 | His league stays at home when he is attacked | [14] `his_league_stands_in_his_host` |
 | No answer never lapses | [14] three days' silence |
 | A called war still needs a common border | [14] beyond the border |
+| The losing side may draw its peace | [16]: 24 wars ended for nothing |

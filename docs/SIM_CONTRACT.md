@@ -1909,7 +1909,7 @@ annexed in peace. No draw anywhere; only worlds with a decree war or a player on
 worse of him. It is the answer "no" to a **call to arms** (`war_calls`: a league partner of a realm a player rules is at war with their threat). `declare_war` is the
 answer "yes", and for a called war it needs no common border. Three days (`kCallDays`, counted from the war, the treaty or the reign, whichever is last) without an answer leave the
 league for him: the same event with payload[1] = 0. Refusal: `DR_NO_PARTNER`. **A realm a player rules draws as before but acts only by decree:** no war, league, union or peace of
-its own (`faction_decide`, `played`). **A war another ruler declares on it** (`war_brought`) stands as that ruler's `declare_war` directive on its capital, so the rules of
+its own (`faction_decide`, `played`). A realm behind in the score of a war with a player's draws no peace either: its terms are the ruler's to take. **A war another ruler declares on it** (`war_brought`) stands as that ruler's `declare_war` directive on its capital, so the rules of
 a decree war hold for both sides, and `war_answer` also brings the player's own league. No format change: directives, treaties and events as before.
 
 ### 20.9 Live politics cadence (staged, 2026-12-18)

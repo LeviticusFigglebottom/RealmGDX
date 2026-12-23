@@ -265,7 +265,10 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
         if (by) p = fx_add(p, w.P.dir_peace_bonus);
         p = fx_max(F(5, 1000), p);
         if (peace_boost != FX_ONE) p = fx_mul(p, peace_boost);
-        if (rdp.chance(p) && (!played || by)) { c.emit(OP_MAKE_PEACE, war.other, (i64)by, 0, 0, 0, war.cause); break; }
+        // A realm that is losing to a player's cannot end the war by itself: it sues, and he names the price (players.cpp
+        // terms_check). One that is ahead or even may still let it go.
+        const bool his_to_end = !played && faction_alive(w, war.other) && w.is_player(w.faction(war.other).leader) && war_score(w, war.other, f.id) > 0;
+        if (rdp.chance(p) && (!played || by) && !his_to_end) { c.emit(OP_MAKE_PEACE, war.other, (i64)by, 0, 0, 0, war.cause); break; }
     }
     // Roads up 1 and 3 (politics.model=living): leagues against the strongest, and the ruler's standing.
     const bool living = w.P.politics_living;

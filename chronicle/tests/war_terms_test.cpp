@@ -17,6 +17,7 @@
 //       by treaty, costs coin and the strong neighbour's good will, and their men march in the caller's host.
 //   [12] a player's ruler is not killed by the dice of a battle he never saw.   [13] a war another ruler brings to a player's
 //       realm is held like a decree war.   [14] a league partner's call to arms: answered, refused, or left three days.
+//   [16] a realm that is losing to him does not end the war for nothing.
 //   [15] sixty years on, a player's realm has begun no war, league or union its ruler did not order.
 // Planted faults (by hand, reverted; docs/cloud/u/WAR.md): no enemy host -> [1]/[2] fail; no hold -> [1] fails;
 // no upkeep -> [3] fails; no feed rule -> [4] fails; terms ignoring the score -> [5] fails; war_answer not called -> [7] fails; war_dictate returning false -> [8] fails; the floor left at 40 -> [9] fails;
@@ -609,6 +610,30 @@ int main() {
             }
         }
         check(runs > 0 && behind == 0 && others > 0, "played.no_war_union_or_league_he_did_not_order", n(runs) + " reigns of 60 years: " + n(behind) + " by his realm" + what + ", " + n(others) + " by others");
+    }
+    // ---------------------------------------------------------------- [16] the loser does not end a player's war for nothing
+    {
+        int months = 0, ended = 0, runs = 0, let_go = 0;
+        for (int k = 0; k < 24; ++k) {                              // the same war with its enemy's peace drawn on other months
+            Chronicle b(nullptr, 64); std::string err;
+            if (!b.load_bytes(eve, kSchema, err)) { check(false, "price.load", err); break; }
+            World& m = b.world_mut();
+            const bool ahead = k % 2 == 0;
+            for (EntityId x : {fid, enemy}) if (army_alive(m, x)) { m.party_died(m.party(m.faction(x).army)); m.faction(x).army = 0; }   // no more battles: only the score decides
+            m.faction(fid).treasury = 0; m.faction(enemy).treasury = 0;
+            m.faction(enemy).war_weariness = FX_ONE;
+            for (int r = 0; r < 8; ++r) m.emit(EK_BATTLE, 0, {{ahead ? fid : enemy, AR_AGENT}, {ahead ? enemy : fid, AR_VICTIM}}, 0, 0, FX_ONE, FXR(3, 10), 10);
+            m.person(m.faction(enemy).leader).traits[T_KIND] = (i8)(40 + 2 * k);
+            ++runs;
+            for (int d = 0; d < 18 && m.at_war(fid, enemy); ++d) {
+                const i32 sc = war_score(m, fid, enemy);
+                b.run_until(m.tick + TICKS_PER_MONTH, nullptr);
+                if (sc > 0) { ++months; if (!m.at_war(fid, enemy) && (m.faction(enemy).flags & FF_ALIVE) && (m.faction(fid).flags & FF_ALIVE)) ++ended; }
+                else if (!m.at_war(fid, enemy)) ++let_go;
+            }
+        }
+        check(months >= 20 && ended == 0, "price.a_losing_realm_waits_for_his_terms", n(runs) + " wars, " + n(months) + " months ahead, " + n(ended) + " ended for nothing");
+        check(let_go > 0, "price.one_that_is_ahead_may_let_it_go", n(let_go));
     }
     std::printf("war_terms: %s (%d failures)\n", g_fails ? "FAILED" : "ok", g_fails);
     return g_fails ? 1 : 0;
