@@ -1050,7 +1050,7 @@ func _render_entry_list() -> void:
 		btn.name = "ChronRow_%d" % i
 		Page.list_row(btn, page_theme(), text_scale, is_sel)
 		# The title reads as the chronicler's line; the kind of entry is named in the inspector, not as a prefix.
-		btn.text = "%s%s" % [wl_mark, title_s if title_s != "" else Page.plain_name(tag_s)]
+		btn.text = "%s%s" % [wl_mark, VoiceWords.say(title_s) if title_s != "" else Page.plain_name(tag_s)]
 		btn.pressed.connect(select_entry_by_id.bind(rid))
 		_left_list.add_child(btn)
 
@@ -1077,7 +1077,7 @@ func _render_inspector() -> void:
 	var t_lbl := Label.new()
 	t_lbl.name = "InspectorTitle"
 	t_lbl.theme_type_variation = "HeadingLabel"
-	t_lbl.text = String(_selected_entry.get("title", ""))
+	t_lbl.text = VoiceWords.say(String(_selected_entry.get("title", "")))
 	t_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	t_lbl.custom_minimum_size = Vector2(80, 0)
 	_right_box.add_child(t_lbl)
@@ -1095,7 +1095,7 @@ func _render_inspector() -> void:
 	var body_txt := String(_selected_entry.get("body", ""))
 	if body_txt != "" and body_txt != title_txt:
 		var body_lbl := Label.new()
-		body_lbl.text = body_txt
+		body_lbl.text = VoiceWords.say(body_txt)
 		body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body_lbl.custom_minimum_size = Vector2(80, 0)
 		_right_box.add_child(body_lbl)
@@ -1114,7 +1114,7 @@ func _render_inspector() -> void:
 	var details: Array = _selected_entry.get("details", []) if _selected_entry.get("details") is Array else []
 	for d_v in details:
 		var dl := Label.new()
-		dl.text = "• " + String(d_v)
+		dl.text = "• " + VoiceWords.say(String(d_v))
 		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		dl.custom_minimum_size = Vector2(80, 0)
 		_right_box.add_child(dl)

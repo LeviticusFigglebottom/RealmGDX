@@ -264,7 +264,7 @@ func _money_words(window: String, n: Node = root) -> void:
 		var t := String(n.get("text")).strip_edges()
 		if VoiceWords.say(t) != t and not money.has(t):
 			money[t] = window
-			print("  MONEY at %s: %s" % [window, t.left(160).replace("\n", " / ")])
+			print("  MONEY at %s: %s   (%s)" % [window, t.left(160).replace("\n", " / "), String(n.get_path()).right(120)])
 	for c: Node in n.get_children():
 		_money_words(window, c)
 
