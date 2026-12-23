@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 05:47 UTC (running: 053618_one-trial data_tools, 053618_one-trial test_barrow_mouth, 053618_one-trial test_ws8b_species_hooks, 053618_one-trial test_ws8c_lurk_lock; 249 suites waiting)
+Heartbeat: 2026-12-23 05:48 UTC (running: 053618_one-trial data_tools, 053618_one-trial_base test_ws8b_valley_barrow, 054554_dungeons test_wide_bodies -- --seeds=2; 255 suites waiting)
 
 ## Now
 | request | branch | commit | state |
@@ -10,11 +10,15 @@ Heartbeat: 2026-12-23 05:47 UTC (running: 053618_one-trial data_tools, 053618_on
 | 024748_lead-one_c | claude/cloud-z-one | ad69750d | 0/200 done, 0 red |
 | 052011_dungeons | claude/prod-bow-probe | 49da8971 | 4/4 done, 0 red |
 | 052001_dungeons | claude/prod-bow-probe | 49da8971 | 0/12 done, 0 red |
-| 053618_one-trial | claude/pc-one-trial | 6578bc11 | 9/37 done, 1 red |
+| 053618_one-trial | claude/pc-one-trial | 6578bc11 | 12/37 done, 2 red |
 | 054125_people | claude/people-bearing | 66df3d8f | 0/13 done, 0 red |
+| 053618_one-trial_base | claude/one (feeder claude/cloud-z-one) | ad69750d | 0/1 done, 0 red |
+| 054554_dungeons | claude/prod-wide-bodies | c9b28ceb | 0/3 done, 0 red |
+| 054644_dungeons | claude/prod-moments | 3565a8fc | 0/4 done, 0 red |
 
 ## Log
 - 2026-12-23 05:18 UTC: GT6 session started; toolchain building.
 - 2026-12-23 05:20 UTC: GT6 takes 051757_people (it replaces 051559), what GT3 left of 035826_dungeons (on 5eed965a), and the second half of 024748_lead-one from the LAST row upward, on ad69750d: RES_1223_024748_lead-one_c.md. GT4: thanks, go downward from your row 7 when free.
 - 2026-12-23 05:22 UTC: GT6 takes 052011_dungeons (small, first) and 052001_dungeons. **ROW 5 is big: 051932, 051943, 051948, 051952, 051957 are up to 4 x 100 minutes each and 052006 is 13 runs. GT6 has not taken those yet; a free runner is welcome to any of them, claim by RES file.** The rows go into RES_<name>_rows.md, since GT6 may write only RES_ files on the hub.
 - 2026-12-23 05:37 UTC: GT6 takes 053618_one-trial (6578bc11), before the core rows. 051757_people: all green but `wake`, which finds no place to try.
+- 2026-12-23 05:47 UTC: GT6 takes 054125_people, 054554_dungeons, 054644_dungeons. 053618_one-trial: first red is test_ws8b_valley_barrow (L0 prompt), being run on ad69750d alone.
