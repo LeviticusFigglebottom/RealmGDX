@@ -9,12 +9,14 @@ shader_type spatial;
 render_mode diffuse_lambert, specular_schlick_ggx;
 
 #include "res://shaders/include/clouds.gdshaderinc"
+#include "res://shaders/include/body_marks.gdshaderinc"
 
 uniform float glow_energy = 1.7;
 instance uniform float glow_boost = 1.0;   // VoxelGear.StaffRig: the crystal brightens with charge
 // 0 = solid .. 1 = gone: an ordered-dither cut (no blending, no sorting, no extra draw), set per character
 // by ActorFader when the figure stands between a third-person camera and its hero. Shadows stay whole.
 instance uniform float fade = 0.0;
+instance uniform vec4 body_marks = vec4(0.0);   // soot, frost, rot, light on bare skin (BodyMarks, VoxelRig.set_marks)
 // Wood and leather: a hint of sheen only. At 0.25 the side of a brown boot in a low sun turned as pale as a bare foot.
 // No test sees a highlight: after a change look at rig/figure/tools/heads.gd only=leather.
 uniform float leather_spec = 0.06;
@@ -34,6 +36,7 @@ const float KIND_SKIN = 8.0;
 varying vec3 world_pos;
 varying float kind;
 varying float glow;
+varying flat float reach;  // a hand's faces: how far along the arm (0: not a bare hand)
 varying float v_spec;
 varying float v_rough;
 varying float v_warm;      // hair: how much of the sun wraps round into its shade (fragment -> light)
@@ -41,6 +44,7 @@ varying float v_warm;      // hair: how much of the sun wraps round into its sha
 void vertex() {
 	kind = UV.y;
 	glow = UV.x;
+	reach = UV.x;
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
@@ -77,6 +81,10 @@ void fragment() {
 	} else {
 		// The sky fills shadows with blue, which turns a pale cheek grey: skin gives some of it back as warmth.
 		ALBEDO = abs(kind - KIND_SKIN) < 0.5 ? COLOR.rgb * vec3(1.0, 0.91, 0.80) : COLOR.rgb;
+		ALBEDO = marked_skin(ALBEDO, reach, body_marks.xyz);
+		if (body_marks.w > 0.0 && abs(kind - KIND_SKIN) < 0.5) {
+			EMISSION = skin_light(ALBEDO, body_marks.w);
+		}
 		// Hair (MATTE): a little of the sun wraps round into its shade, warm, as light does through a mass of strands.
 		// Without it the sky alone lights the shaded side, and grey or white hair there reads as slate, a mail coif
 		// (creator sheet 27), fair hair as olive. Grey hair is warmed a little in its own colour too.

@@ -70,7 +70,7 @@ public:
     bool submit_tax(int64_t actor_id, int64_t slot, int64_t realm_id, int64_t paid_cp, int64_t outcome, int64_t settlement_id, int64_t client_seq);
     Array tax_rejections(int64_t since_index) const;
     Dictionary realm_standing(int64_t realm_id, int64_t person_id) const;
-    // A player's place (OP_P_PLACE, SIM_CONTRACT §20.14; chronicle/src/places.cpp). action = PlaceAction (1 found, 2 state,
+    // A player's place (OP_P_PLACE, SIM_CONTRACT §20.19; chronicle/src/places.cpp). action = PlaceAction (1 found, 2 state,
     // 3 rename, 4 give); args = its words without the name (core_tokens.h). Journaled like every player command.
     bool submit_place(int64_t actor_id, int64_t slot, int64_t place_id, int64_t action, const PackedInt64Array& args, const String& name, int64_t client_seq);
     String place_check(int64_t actor_id, int64_t place_id, int64_t action, const PackedInt64Array& args, const String& name) const;   // "ok" or why not
@@ -84,6 +84,7 @@ public:
     Array plot_rejections(int64_t since_index) const;
     PackedStringArray plot_actions() const;
     // Succession by claim (OP_P_SEAT, SIM_CONTRACT §20.13; chronicle/src/players.cpp). Journaled like every player command.
+    bool submit_succeed(int64_t actor_id, int64_t slot, const String& name, bool died, int64_t client_seq);   // OP_P_SUCCEED
     bool submit_seat(int64_t actor_id, int64_t slot, int64_t realm_id, int64_t claimant_id, int64_t cause_event, int64_t client_seq);
     Dictionary seat_check(int64_t actor_id, int64_t realm_id, int64_t claimant_id) const;
     Array seat_rejections(int64_t since_index) const;
@@ -133,13 +134,20 @@ public:
     // Worldgen / Cloud K & L pure read-only site & positioned-event views (RECORDS.md §4; world_sites.h).
     Array get_sites(const String& kind = String()) const;
     Array get_poi_events() const;
+    Array get_fates(int64_t settlement_id, int64_t max_days) const;   // §20.15: thrones, fallen realms and plagues still remembered there
+    bool is_living() const;                                            // politics.model or economy.model is living
 
     // Commands (journaled)
     bool nudge(int64_t target, int64_t trait, int64_t delta);   // target 0 => ruler of realm #1; <0 => ruler of realm #-target
     // Debug fire (host journal entry, OP_FIRE_IGNITE at the next tick), as chronicle_cli --ignite.
     bool debug_ignite(int64_t settlement_id, int64_t intensity, int64_t delay_hours);
     bool debug_declare_war(int64_t realm_id, int64_t on_realm_id);   // cloud U: journaled test setup (a war another ruler brings)
+    Array envoys(int64_t actor_id) const;                     // cloud U: the courts a ruler may send to
+    Array embassies(int64_t actor_id) const;                  // cloud U: those that wait for a ruler's answer
     Array war_calls(int64_t actor_id) const;                  // cloud U: calls to arms not yet answered
+    bool set_road_weather(bool known, int64_t pass, const godot::String &why, double haul_loss, double host_loss);   // cloud WE, §20.18
+    godot::Dictionary get_road_weather() const;
+    bool road_over_mountain(int64_t from_id, int64_t to_id) const;
     bool debug_set_host_troops(int64_t army_id, int64_t troops);   // cloud U: journaled test setup (a stronger host)
 
 protected:
@@ -184,6 +192,7 @@ public:
     String get_site_descriptor_json(int64_t settlement_id) const;
     Array get_sites(const String& kind = String()) const;
     Array get_poi_events() const;
+    Array get_fates(int64_t settlement_id, int64_t max_days) const;   // §20.15: thrones, fallen realms and plagues still remembered there
 
 protected:
     static void _bind_methods();

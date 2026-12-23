@@ -516,7 +516,8 @@ func set_carts(points: Array) -> void:
 	_carts = points
 
 
-## `threats`: [{pos: Vector3, gait: String}] one per player slot.
+## `threats`: [{pos: Vector3, gait: String, scent (optional): how well a beast finds him in this weather, 0..1}] one
+## per player slot.
 func tick(p_dt: float, threats: Array) -> void:
 	if _torn_down:
 		return
@@ -560,7 +561,7 @@ func tick(p_dt: float, threats: Array) -> void:
 			var tp: Vector3 = th["pos"]
 			var d := a.pos.distance_to(Vector2(tp.x, tp.z))
 			a.away = minf(a.away, d)
-			var r := flee_radius(a.species, String(th.get("gait", "run")))
+			var r := flee_radius(a.species, String(th.get("gait", "run"))) * float(th.get("scent", 1.0))
 			if d - r < near - radius:
 				near = d
 				radius = r

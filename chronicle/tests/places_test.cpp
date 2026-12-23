@@ -1,4 +1,4 @@
-// A player's place (OP_P_PLACE, SIM_CONTRACT §20.14, src/places.cpp).
+// A player's place (OP_P_PLACE, SIM_CONTRACT §20.19, src/places.cpp).
 //   [1] neutral     no place: no PLCE chunk, not in the hash; the table appears with the first place
 //   [2] validation  every rejection reaches diagnostics as 600 + PlaceReject and changes no settlement
 //   [3] founding    an ordinary settlement: province, realm, roads, site, name; old towns keep their streets

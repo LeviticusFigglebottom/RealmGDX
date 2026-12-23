@@ -80,6 +80,7 @@ var world_bounds: Rect2 = _LandscapeBuilderT.WORLD_BOUNDS
 var ground_carpet: GroundCarpet = null   # the small plants and small life near every lens (world/nature)
 var nature_voice: NatureVoice = null     # birds, bees and far wolves (world/nature)
 var wild_monsters: WildMonsters = null  # the lairs of the open country (AiDirector owns it), null with the region off
+var ice: RiverIce = null              # cloud SK magic: ice a spell laid on open water, null when there is none
 var region: RegionPager = null      # the streamed country round Belorgard (world/region), null when off
 var player_spawn: Vector3 = Vector3.ZERO
 var spawn_point: Vector3 = Vector3.ZERO
@@ -389,7 +390,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 			carpet.heads_fn = player_heads
 			_terrain_root.add_child(carpet)
 			ground_carpet = carpet
-		if build_visuals_enabled and DisplayServer.get_name() != "headless":
+		if build_visuals_enabled and WorldSound.on():
 			var voice := WaterVoice.new()
 			voice.flows.append(WaterFlow.belorgard(landscape))
 			if region != null and region.water_flow != null:
@@ -692,6 +693,13 @@ func natural_y_at(x: float, z: float) -> float:
 	if is_instance_valid(landscape):
 		return landscape.ground_y_at(x, z)
 	return float(GROUND_Y + 1) * S
+
+
+## Cloud SK magic: what bears a body at (x, z): the ice a spell laid on the water, else the ground. For whoever walks
+## without physics. Main thread only (ground_y_at is asked by workers, and they want the ground).
+func stand_y_at(x: float, z: float) -> float:
+	var top: float = ice.top_at(x, z) if is_instance_valid(ice) else -INF
+	return top if top > -INF else ground_y_at(x, z)
 
 
 # B1 callers (docs/slice/b1/CALLERS.md): the voxel ground's answers by world position, right on any page. Inside
@@ -1136,6 +1144,26 @@ func prefetch_site_dungeon(slot: int) -> bool:
 	if site_dungeons == null:
 		site_dungeons = ValleySiteDungeons.new(self)
 	return site_dungeons.prefetch(slot)
+
+
+## The inside of a named house of the walked town (towns/homes.json), in the world, as its walls stand:
+## {door (the doorway's centre on its sill), out (unit, outward), w, h, looks: [{kind, pos (floor under a body that
+## looks at the piece, reachable from the door), floor ("g" | "u")}]}; a trade's house also has the look "keeper", where
+## its keeper stands at work, with `yaw` (face_yaw's sense: 0 looks along +Z); {} for a site that has none.
+func home_inside(site_id: String) -> Dictionary:
+	var ins: Dictionary = overworld.insides.get(site_id, {}) if is_instance_valid(overworld) else {}
+	var fd: Dictionary = ins.get("front_door", {})
+	if fd.is_empty():
+		return {}
+	var xf: Transform3D = ins["xf"]
+	var looks: Array[Dictionary] = []
+	for l: Dictionary in ins["looks"]:
+		var look := {"kind": String(l["kind"]), "pos": xf * (l["pos"] as Vector3), "floor": String(l["floor"])}
+		if l.has("way"):
+			var way: Vector3 = xf.basis * (l["way"] as Vector3)
+			look["yaw"] = atan2(way.x, way.z)
+		looks.append(look)
+	return {"door": xf * (fd["at"] as Vector3), "out": xf.basis * Vector3(0, 0, 1), "w": float(fd["w"]), "h": float(fd["h"]), "looks": looks}
 
 
 ## Where a body is set down on going into dungeon slot `slot` (its entry, world): today the barrow's entrance moved to
@@ -1704,6 +1732,8 @@ func _physics_process(dt: float) -> void:
 
 ## Unified water surface query across the entire Valley River, Millpond & Flooded Reliquary dungeon!
 func query_water_y(w_pos: Vector3) -> float:
+	if not w_pos.is_finite() or (ice != null and ice.covers(w_pos)):
+		return -INF
 	var dw := EarthWaysDitch.water_y(self, w_pos.x, w_pos.z)   # lane DG ways: a ditch the river has found
 	return dw if dw > -INF and not in_dungeon(w_pos) else natural_water_y(w_pos)
 
@@ -1897,7 +1927,7 @@ func _build_embedded_dungeon() -> void:
 	dungeon_bestiary = DungeonBestiary.new()
 	_dungeon_root.add_child(dungeon_bestiary)
 	dungeon_bestiary.pre_planned = d_pre_best
-	dungeon_bestiary.setup(dungeon_built, d_reach, d_seed, DUNGEON_WORLD_OFFSET, d_off, build_visuals_enabled)
+	dungeon_bestiary.setup(dungeon_built, d_reach, d_seed, DUNGEON_WORLD_OFFSET, d_off, build_visuals_enabled, _barrow_roster)
 	DungeonBarrowSave.bind(session, dungeon_bestiary)  # WS8b: a loaded (or carried-over) faction state
 	LoadTrace.add("dungeon.bestiary", lt)
 	lt = Time.get_ticks_usec()
@@ -2012,6 +2042,9 @@ static var dungeon_spec: Dictionary = {}
 
 ## Starts the dungeon's plan, voxel build and walk lint on a worker (they read only the plan, the dungeon palette
 ## and the locked M4 data tables, and touch no node). Same seed and theme as _build_embedded_dungeon uses.
+var _barrow_roster: Array = []          # who stands in the barrow in this world ([]: as usual)
+
+
 func _start_dungeon_prefetch() -> void:
 	if _dungeon_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_dungeon_task)
@@ -2020,6 +2053,8 @@ func _start_dungeon_prefetch() -> void:
 	var d_theme := StringName(dungeon_spec.get("grammar_theme", dz.get("dungeon_theme", &"reliquary")))
 	var d_biome := StringName(dungeon_spec.get("grammar_biome", &"lakeland"))
 	var d_pack: Array = dungeon_spec.get("pack", [])       # tools only, like the rest of dungeon_spec
+	_barrow_roster = DungeonOccupants.world_roster(TownWorld.levels(preload("res://core/journey_knobs.gd").overrides_of(session))) if session != null and d_pack.is_empty() else []
+	var d_roster := _barrow_roster
 	var out: Array = [null, {}, {}, {}]
 	_dungeon_pre = out
 	var mesh_out: Array = [[], null]
@@ -2052,7 +2087,7 @@ func _start_dungeon_prefetch() -> void:
 		out[2] = DungeonWalkability.lint(built, {keep_reach = true})
 		# P1 perf (round six): the bestiary's data, stand columns and occupant plan here too (were 400-1000 ms of
 		# dungeon.bestiary on the main thread at Continue); DungeonBestiary.setup takes them as pre_planned.
-		out[3] = DungeonBestiary.plan_data(built, (out[2] as Dictionary).get("reach", {}), d_seed)
+		out[3] = DungeonBestiary.plan_data(built, (out[2] as Dictionary).get("reach", {}), d_seed, d_roster)
 		WorkerThreadPool.wait_for_task_completion(geo),
 		true, "valley dungeon prefetch")
 

@@ -33,8 +33,9 @@ var _prey_at := Vector2.INF
 
 
 ## One frame. `deeds` ValleyDeeds, `residents` ValleyResidents (or null), `player_pos` the slot's body (INF if none).
-## Returns {pursuing, guard_key, distance}.
-func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3) -> Dictionary:
+## `sight` (cloud WE: the share of his sight the weather and the dark leave him) shortens how far off he keeps you in
+## view. Returns {pursuing, guard_key, distance}; {pursuing: false, lost: true} when only the weather lost you to him.
+func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3, sight := 1.0) -> Dictionary:
 	var g: Dictionary = deeds.arrest_goal(player_slot) if deeds != null else {}
 	if g.is_empty() or residents == null or not is_instance_valid(residents) or player_pos == Vector3.INF:
 		release(residents)
@@ -48,9 +49,10 @@ func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3) -> D
 	var here := Vector2((a.pos as Vector3).x, (a.pos as Vector3).z)
 	var goal := Vector2(player_pos.x, player_pos.z)
 	var dist := here.distance_to(goal)
-	if dist > LEASH_M:
+	if dist > WeatherActs.loses_at(LEASH_M, sight, "watch_loses"):
+		var lost := guard_key != "" and dist <= LEASH_M
 		release(residents)
-		return {"pursuing": false}
+		return {"pursuing": false, "lost": lost}
 	if guard_key == "":
 		_take(residents, a, key)
 	repath_t -= dt

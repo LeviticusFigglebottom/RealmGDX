@@ -114,12 +114,28 @@ bash tests/rise.sh > $OUT/m1_rise.txt; rirc=$?
 cat $OUT/m1_rise.txt
 (( rirc == 0 )) || fail "rise"
 
+echo "== (4k) lairs (tests/lairs.sh): dens grow, breed out, raid a town, are hunted and cleared; the guard against a standstill"
+bash tests/lairs.sh > $OUT/m1_lairs.txt; larc=$?
+cat $OUT/m1_lairs.txt
+(( larc == 0 )) || fail "lairs"
+
 echo "== (4j) world sites (tests/world_sites.sh): read-only POI/dungeon view, no wet sites, a dungeon in every v2 world, planted faults"
 bash tests/world_sites.sh > $OUT/m1_world_sites.txt; wsrc=$?
 tail -6 $OUT/m1_world_sites.txt
 (( wsrc == 0 )) || fail "world_sites"
 
-echo "== (4k) a player's place (tests/places.sh): founding, one household at a time with a true reason, leaving, levy, raid, help, save/load + delta, 22 planted faults"
+echo "== (4k) same seed and same deeds, same history (tests/same_history.sh): living politics and economy, 6 presets x 2 seeds, threads 1 = 8, a save in mid-war and mid-plot, a planted fault"
+bash tests/same_history.sh > $OUT/m1_same_history.txt; shrc=$?
+tail -14 $OUT/m1_same_history.txt
+(( shrc == 0 )) || fail "same_history"
+bash tests/same_history.sh --plant > /dev/null && fail "same_history does not catch its planted fault"
+
+echo "== (4l) older saves keep every name (tests/old_names.sh); a new living world has names of its own; a planted fault"
+bash tests/old_names.sh > $OUT/m1_old_names.txt; onrc=$?
+cat $OUT/m1_old_names.txt
+(( onrc == 0 )) || fail "old_names"
+bash tests/old_names.sh --plant > /dev/null && fail "old_names does not catch its planted fault"
+echo "== (4m) a player's place (tests/places.sh): founding, one household at a time with a true reason, leaving, levy, raid, help, save/load + delta, 22 planted faults"
 bash tests/places.sh > $OUT/m1_places.txt; plcrc=$?
 tail -12 $OUT/m1_places.txt
 (( plcrc == 0 )) || fail "places"

@@ -402,7 +402,8 @@ func _test_valley_hud_and_orchestrator_detox() -> void:
 	_ok("HUD", prompt_init_hidden and prompt_shown and prompt_cleared,
 		"Contextual [E] prompt starts hidden, displays on proximity, and hides cleanly")
 
-	# 2C. Vitals auto-fade to 0.35 (UI spec 3.3) when full & calm, brighten to 1.0 in combat / sprint / low-stat
+	# 2C. Vitals rest a shade paler when full & calm, brighten to 1.0 in combat / sprint / low-stat, and fade back.
+	# At rest at most 0.80 (it was 0.40; the lead's decision after the playtest of 12-23): the bars were lost against bright ground.
 	hud.set_vitals(1.0, 1.0, 1.0, "Iron Sword", false, false)
 	hud.tick_hud_effects(1.5)
 	var calm_alpha := hud.vitals_opacity()
@@ -412,7 +413,7 @@ func _test_valley_hud_and_orchestrator_detox() -> void:
 	hud.set_vitals(1.0, 1.0, 1.0, "Iron Sword", false, false)
 	hud.tick_hud_effects(1.5)
 	var faded_back_alpha := hud.vitals_opacity()
-	_ok("HUD", calm_alpha <= 0.40 and active_alpha >= 0.95 and faded_back_alpha <= 0.40,
+	_ok("HUD", calm_alpha <= 0.80 and active_alpha >= 0.95 and faded_back_alpha <= 0.80,
 		"Vitals auto-fade cleanly (calm=%.2f -> combat=%.2f -> calm=%.2f)" % [calm_alpha, active_alpha, faded_back_alpha])
 
 	# 2D. Transient Location/Time-of-Day banner displays on arrival and fades completely away after 3.5s

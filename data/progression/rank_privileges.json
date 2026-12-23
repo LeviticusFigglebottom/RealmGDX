@@ -36,6 +36,25 @@
       "page": true
     },
     {
+      "id": "draw_rations",
+      "min_rank": 1,
+      "host": "hall:realm",
+      "label": "Draw your bread at the hall",
+      "hint": "",
+      "effect": "a loaf from the realm's stores, once a day",
+      "cooldown_days": 1,
+      "page": true
+    },
+    {
+      "id": "warden_room",
+      "min_rank": 3,
+      "host": "inn:sunken_flagon",
+      "label": "Take a room at the Flagon on the realm's word",
+      "hint": "",
+      "effect": "a night at half the price",
+      "page": true
+    },
+    {
       "id": "requisition_gear",
       "min_rank": 2,
       "host": "station:sparring_ring",
@@ -97,6 +116,14 @@
     "refused": "Refused: needs rank {rank} in {realm} (you are {have}).",
     "refused_standing": "Refused: a {rank} of {realm} must hold standing {need} (you have {have}).",
     "refused_cooldown": "Not yet: again in {days|day}.",
+    "hall_ready": "You have earned it. Go to the Hall of {realm}, under the banner by the square: the reeve hears your oath, and the dues for {rank} are {dues|money}.",
+    "hall_not_yet": "Rank is given at the Hall of {realm}, under the banner by the square. {rank} asks standing {standing}, trust {trust}, {deeds|good deed} and {dues|money} in dues.",
+    "hall_elsewhere": "{realm} keeps its book in another town. Ask there.",
+    "rations_drawn": "The reeve hands you {what} from the stores of {realm}. There is more tomorrow.",
+    "rations_had": "You have had today's bread. Come back tomorrow.",
+    "rations_wanted": "\"Not a crust, with a warrant out on you.\"",
+    "fall_told": "Your standing with {realm} has fallen to {have}, and a {rank} must hold {need}. You keep the title, but its doors and duties are shut to you until you mend it. Stand a watch, or help where help is wanted.",
+    "recovery_told": "Your standing with {realm} holds a {rank} again ({have}). What was shut to you is open.",
     "refused_night": "You have stood your watch for this night. They will have you again at the next dusk.",
     "refused_by_day": "The night watch goes out at dusk ({from}) and walks until dawn. Come back then.",
     "night_badge": "Watch stood",

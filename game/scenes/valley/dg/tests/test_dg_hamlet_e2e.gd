@@ -351,7 +351,7 @@ func _play(lv: LivingValley) -> void:
 	var heard := 0
 	for ev_v: Variant in (st.get(&"events") as Dictionary).values() if st.get(&"events") is Dictionary else (st.get(&"events") as Array):
 		var ev: Dictionary = ev_v
-		if str(ev.get("kind", "")) in ["PlaceFounded", "HouseholdCame", "105", "106"]:
+		if str(ev.get("kind", "")) in ["PlaceFounded", "HouseholdCame", "107", "108"]:
 			var pl: Dictionary = (st.get(&"places") as Dictionary).get(int(ev.get("place", 0)) if ev.get("place", 0) is int else 0, {})
 			if str(pl.get("name", "")) == "Emberwick":
 				heard += 1

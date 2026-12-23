@@ -1,5 +1,5 @@
 {
- "id": "temple",
+ "id": "temple", "look_role": "priest",
  "doc": "The town's house of the gods: a village chapel or a city's great temple. Candles and blessings, the infirmarian's simples, the bread dole, a night vigil for those who cannot sleep. The priest buys grain for the dole and cloth for the poor.",
  "types": ["chapel", "temple", "cathedral", "monastery", "twin_temple", "grove_sanctuary", "ancestor_hall", "sky_altar", "stone_circle", "holy_well", "temple_citadel"],
  "frontage": true,
@@ -43,10 +43,10 @@
   {
    "id": "pray", "minutes": 30,
    "label": "Kneel and pray (leave 3 copper in the box)",
-   "hint": "A quiet half hour. The gods' favour lasts the day.",
+   "hint": "A quiet half hour, and a blessing for half the day. One a day, at whichever shrine.",
    "cost": 3,
    "once_per_day": true,
-   "effects": [{"buff": {"id": "blessed", "label": "Blessed at the altar", "hours": 16}}, {"friend": 1}],
+   "effects": [{"bless": "altar"}, {"friend": 1}],
    "text": "The stone is cold under your knees and the incense thick. You rise lighter than you knelt."
   },
   {

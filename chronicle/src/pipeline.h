@@ -141,11 +141,20 @@ void intent_faction(Ctx&);      // P7 monthly  : admin, cohesion, legitimacy, wa
 void intent_injector(Ctx&);     // P7 monthly  : plague, drought, ore strike (also the live passes, §20.9)
 void intent_faction_live(Ctx&); // live pass (§20.9): the faction's draws only, every time.live_politics_days
 void intent_demography(Ctx&);   // P8 yearly   : births, deaths, splits, migration
+void intent_feast(Ctx&);        // P7 yearly   : the harvest feast of a town (kFeastDay; economy.model=living only)
 void intent_reaction(Ctx&);     // P1          : succession, response to revolt
 void intent_animal_season(Ctx&);     // P7 seasonal : livestock grazing/growth + wild biome packs/predation (animals.cpp)
 void intent_situation_detect(Ctx&);  // P5 daily-sl : detect M4 6-kind Situations from world conditions (situations.cpp)
 void intent_situation_tick(Ctx&);    // P5 daily    : advance visible clocks, strikes, organic moot transitions (situations.cpp)
 void situation_tick_serial_pass(World& w, Tick tick, u32 pass, Sink& out, u64& inline_cmds);
+
+// The day of the year (0-based) the harvest feast begins, at midnight: the day data/cultures sets harvest_home on
+// (year_frac 0.55), which the walked town's calendar keeps too (game: TownFeast). Poorer than kFeastFood keeps none
+// (that calendar's own gate); fewer than kFeastHouses is no town to hold one.
+constexpr i64 kFeastDay = 198;
+constexpr fx kFeastFood = FXR(35, 100);
+constexpr i64 kFeastPlenty = 75;          // days of food in store that make a feast a rich one: about one town in three
+constexpr size_t kFeastHouses = 5;
 
 // Applier (apply*.cpp): validate against the current state, then mutate. Serial only.
 // `ext` points at the command's payload (n_ext words) or is null.
@@ -189,10 +198,27 @@ LeagueCall league_check(const World& w, EntityId faction, EntityId threat);   //
 std::vector<EntityId> league_with(const World& w, EntityId faction, EntityId threat);   // those already bound to it against that realm
 std::vector<EntityId> league_marchers(const World& w, const std::vector<EntityId>& bound);   // those of them who send men to a partner's war
 // The calls to arms a player's realm has not answered: a league partner is at war with the realm they are leagued against.
-struct WarCall { EntityId partner = 0, threat = 0; Tick since = 0, until = 0; };
+struct WarCall { EntityId partner = 0, threat = 0; Tick since = 0, until = 0; bool pact = false; };   // pact: a friend attacked, not a league
+struct Envoy { DirectiveReject why = DR_OK; fxl cost = 0; i32 opinion = 0, wants = 0; Tick again = 0; };
+Envoy envoy_check(const World& w, EntityId faction, EntityId other, u8 kind);   // a gift, a pact or its breaking: may he, and at what price
+std::vector<EntityId> pact_friends(const World& w, EntityId faction);           // the realms a TK_PACT binds to it
+struct Embassy { EntityId from = 0; bool demand = false; i64 coin = 0; Tick since = 0, until = 0; EventId event = 0; };
+std::vector<Embassy> embassies(const World& w, EntityId faction);                // those that wait for a player's answer
+void court_initiative(World& w, Tick t);                        // monthly, serial: a neighbour's court turns to a player's
+void embassies_lapse(World& w, Tick t);                         // daily, serial: five days without an answer
 std::vector<WarCall> war_calls(const World& w, EntityId faction);
 void war_calls_lapse(World& w, Tick t);                         // daily, serial: a call left unanswered ends the league for him
 void war_brought(World& w, EntityId attacker, EntityId defender, EventId ev);   // a war declared on a player's realm is held like a decree war
+std::vector<EntityId> defenders_of(const World& w, EntityId faction, EntityId attacker);   // who comes when it is attacked
+void siege_lifted(World& w, EntityId town, u8 how);              // the lines are struck: the event, and the town free of its besieger
+void sieges_day(World& w);                                       // daily, serial: hosts that went away from a town they held
+void apply_strike(World& w, const Command& c);                  // OP_STRIKE
+bool plot_holds_land(const World& w, const Situation& s);        // a town outside the capital that would rise with it
+bool plot_may_strike(const World& w, EntityId faction);         // a plot old and strong enough, with no player in it
+EventId town_grievance(const World& w, EntityId town, EntityId crown);   // what a rising town holds against its crown (0: nothing)
+EventId war_grievance(const World& w, EntityId a, EntityId b);  // what a holds against b, from the history (0: nothing)
+void news_day(World& w, Tick t);                                // daily, serial: a player's deeds reach the towns they are told in
+i64 news_days(const World& w, EntityId from, EntityId to);      // how many days word takes between two towns
 i64 war_answer_men(const World& w, EntityId faction);         // the men it sends to a neighbour's side
 // The neighbours who would answer a declaration together with `enemy` (at most politics.war_answer_max), and their men.
 std::vector<EntityId> war_answerers(const World& w, EntityId faction, EntityId enemy);
@@ -218,6 +244,7 @@ void apply_player_plot(World& w, const Command& c);
 // applier and the bindings; the applier pushes {tick, slot, seq, 500 + SeatReject} to diagnostics.
 SeatReject seat_check(const World& w, EntityId actor, EntityId faction, EntityId claimant);
 void apply_player_seat(World& w, const Command& c);
+void apply_player_succeed(World& w, const Command& c);           // OP_P_SUCCEED: the slot's heir takes up the road
 const char* seat_reject_token(u8 reason);        // "dead" | "rules" | "player" | ...
 const char* plot_action_token(u8 action);         // "start" | "join" | "back" | ...
 const char* plot_reject_token(u8 reason);         // "standing" | "no_plot" | ...
@@ -241,7 +268,7 @@ fx player_standing(const World& w, EntityId person);   // deed_standing (1..4): 
 // price on their head). Returns true when the plot's leader is a player (the applier's own sentence is skipped).
 bool plot_reveal_players(World& w, EntityId faction, EntityId plot, EventId reveal, const std::vector<EntityId>& members, EntityId leader);
 void release_plot_prisoners(World& w, Tick t);    // daily, serial, only with player slots: prison terms end
-// A player's place (places.cpp, OP_P_PLACE, §20.14). place_check is the whole validation rule, shared by the applier and
+// A player's place (places.cpp, OP_P_PLACE, §20.19). place_check is the whole validation rule, shared by the applier and
 // the bindings; the applier pushes {tick, slot, seq, 600 + PlaceReject} to diagnostics. `a` = the ext words after the action.
 PlaceReject place_check(const World& w, EntityId actor, EntityId place, u8 action, const std::vector<i64>& a);
 void apply_player_place(World& w, EntityId actor, u8 slot, u32 seq, const std::vector<i64>& ext);
@@ -254,7 +281,8 @@ const char* place_reason_token(u8 reason);        // "hunger" | "fire" | ...
 // Live caravan hazards (sys_economy.cpp, §20.11): serial, daily before the caravan pass, only while a player slot
 // is active (the caller checks World::live_player). Weather, war detours and road raids on TRV_* streams.
 void caravan_hazards(World& w, Tick t);
-const char* caravan_hazard_token(u8 hazard);      // "weather" | "war" | "bandits" | "beasts"
+fx outlaw_danger(const World& w, const Settlement& s);   // 0..1: outlaws on the way to a town (§20.11)
+const char* caravan_hazard_token(u8 hazard);      // "weather" | "war" | "bandits" | "beasts" | "mud" | "snow" | "storm" | "pass_shut"
 const char* directive_kind_token(u8 kind);        // "raise_taxes" ...
 const char* directive_reject_token(u8 reason);    // "not_officer" ...
 // The realm's monthly tax rate (sys_politics.cpp): the ruler's greed, then an active tax directive.

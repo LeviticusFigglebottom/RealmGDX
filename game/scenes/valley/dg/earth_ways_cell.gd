@@ -185,7 +185,7 @@ func go_out(lv: Node, slot: int, pack: bool) -> Dictionary:
 	var owed := lw.minutes_left(slot)
 	var heard := pack and EarthWays.draw(lv, slot, PACK, num("pack_hear"))
 	var now := EarthWays.tick_of(lv)
-	lw.break_out(slot, pack)
+	lw.dig_out(slot, pack)
 	var ss := EarthWays.state(lv).of_slot(slot)
 	ss["spoon"] = 0
 	ss["no_pick"] = 0
@@ -214,8 +214,7 @@ func tick(lv: Node, slot: int, ew: EarthWays) -> void:
 	if int(ss.get("no_pick", 0)) == 1 and not lw.serving(slot):
 		ss["no_pick"] = 0                      # let out: his pick comes off the bars with his other things
 	if not gone.is_empty() and lw.serving(slot):
-		# taken again: the hours he owes go on top
-		lw.add_hours(slot, ceili(float(int(gone.get("owed", 0))) / 60.0), int(num("max_left_hours")))
+		# taken again: the hours he owes are in the new sentence already (ValleyLaw.start_sentence)
 		ss["gone"] = {}
 	elif not gone.is_empty() and int(gone.get("found", 0)) == 0 and now >= int(gone.get("round", 0)):
 		gone["found"] = 1

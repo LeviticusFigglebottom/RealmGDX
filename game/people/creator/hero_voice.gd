@@ -23,6 +23,12 @@ const LINES := {
 }
 ## Kinds that are breath, not words: no caption (a caption line per swing would bury the log).
 const NO_CAPTION := [&"effort"]
+## Breath and pain are no speech: they sound among the blows (SFX). On the Voice bus the mix desk would take every third
+## swing for a talk and turn the fight's music down.
+const BREATH: Array[StringName] = [&"effort", &"hurt", &"winded", &"downed"]
+## What each kind is turned to; a bark comes out of the synthesis at about -16 LUFS, 6 dB over a blow.
+const LEVEL_DB := {&"effort": -11.0, &"hurt": -7.0, &"winded": -12.0, &"downed": -5.0, &"greet": -6.0}
+const MOUTH := Vector3(0.0, 1.55, 0.0)
 
 var actor: RigActor
 var slot := 0
@@ -63,8 +69,6 @@ static func mount(player_actor: RigActor, slot_id: int, bank: SoundBank = null) 
 func _ready() -> void:
 	_player = AudioStreamPlayer3D.new()
 	_player.name = "VoicePlayer"
-	_player.bus = &"Voice" if AudioServer.get_bus_index(&"Voice") != -1 else &"Master"
-	_player.position = Vector3(0.0, 1.55, 0.0)
 	_player.unit_size = 6.0
 	add_child(_player)
 	if actor != null:
@@ -123,7 +127,21 @@ func _on_noise(kind: StringName, _at: Vector3) -> void:
 		speak(&"winded")
 
 
+## This is a plain Node: a 3D player under it does not inherit the body's place and stood at the world's origin, 190 m
+## from a fight at the crag. It is put to his mouth when he speaks and goes with him while he does.
+func _follow() -> void:
+	if actor != null and is_instance_valid(actor) and actor.is_inside_tree():
+		_player.global_position = actor.global_position + MOUTH
+
+
+static func bus_of(kind: StringName) -> StringName:
+	var bus: StringName = SoundBank.BUS_SFX if kind in BREATH else SoundBank.BUS_VOICE
+	return bus if AudioServer.get_bus_index(bus) != -1 else &"Master"
+
+
 func _process(dt: float) -> void:
+	if _player.playing:
+		_follow()
 	_cool = maxf(0.0, _cool - dt)
 	_effort_cool = maxf(0.0, _effort_cool - dt)
 	_greet_cool = maxf(0.0, _greet_cool - dt)
@@ -193,6 +211,9 @@ func _sound(job: Dictionary) -> void:
 	WorkerThreadPool.wait_for_task_completion(int(job.task))        # (it is done: this gives the task back)
 	if _player != null and _player.is_inside_tree():
 		_player.stream = (job.out as Array)[0]
+		_player.bus = bus_of(job.kind)
+		_player.volume_db = float(LEVEL_DB.get(job.kind, -6.0))
+		_follow()
 		_player.play()
 
 

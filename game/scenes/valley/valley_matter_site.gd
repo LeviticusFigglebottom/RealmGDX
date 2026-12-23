@@ -19,6 +19,7 @@ const MARGIN_X := 4           # voxels added either side (the prefab has its own
 const HEADROOM := 10          # voxels kept above the highest prefab voxel (the region is cropped there)
 const BUTT := Vector3i(14, 7, 9)   # the water butt's outer size (x, y, z) in voxels
 const Craft := preload("res://world/grammar/voxel_craft.gd")
+const HomeDwellers := preload("res://world/grammar/home_dwellers.gd")
 
 var site_id := ""
 var kind := "cottage"
@@ -32,6 +33,9 @@ var actors: MatterActors
 var deeds: MatterDeeds
 var watch: MatterWatch
 var fire: FireResponse
+var rain := ValleySiteRain.new()    # cloud WE: what falls on it while it burns
+var lit_tick := -1000               # when the wind or a bolt last lit it (ValleyFireWind.light)
+var rain_now := 0.0                 # WeatherActs.damp01 of this step (ValleySpellCaster sets it before the step)
 var door := {}                      # {from, to} cells of the front door leaf
 var footprint := {}                 # {from, to} cells of the house
 var butt := Vector3.ZERO            # local m: the water butt (the fire crew's water source)
@@ -64,6 +68,7 @@ func build(opts: Dictionary = {}) -> ValleyMatterSite:
 	var plan := CottageGrammar.plan_for({type = kind, plan_seed = plan_seed}, ctx)
 	if CottageGrammar.plan_refused(plan) != "":
 		plan = CottageGrammar.plan_for({type = "cottage", plan_seed = plan_seed}, ctx)
+	HomeDwellers.settle(plan, opts.get("home", {}))
 	var pf: Dictionary = CottageGrammar.prefab(plan)
 	timings["prefab"] = Time.get_ticks_msec() - t0
 	pal = pf.pal
@@ -351,9 +356,16 @@ func contains_local(p: Vector3) -> bool:
 	return region.inside_world(p)
 
 
+## One tick of the matter and the rain on it: all of a step that a worker thread may run.
+func step_matter() -> void:
+	region.step_once()
+	if rain_now > 0.0:
+		rain.fall(region, rain_now)
+
+
 ## Steps sim + bodies + watches + fire response once (1/30 s).
 func step_once(dt := 1.0 / 30.0) -> void:
-	region.step_once()
+	step_matter()
 	actors.step(dt)
 	watch.step()
 	fire.step(dt)

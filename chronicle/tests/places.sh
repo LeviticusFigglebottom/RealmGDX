@@ -1,5 +1,5 @@
 #!/bin/bash
-# A player's place (SIM_CONTRACT §20.14, OP_P_PLACE): builds and runs tests/places_test.cpp, then runs it once with each
+# A player's place (SIM_CONTRACT §20.19, OP_P_PLACE): builds and runs tests/places_test.cpp, then runs it once with each
 # planted fault and wants the check that looks at it to fail.
 cd "$(dirname "$0")/.."
 make -s -j"${JOBS:-2}" places_test >/dev/null || { echo "places: build FAILED"; exit 1; }

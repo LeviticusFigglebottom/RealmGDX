@@ -288,14 +288,14 @@ func _figure_for(look: StringName) -> Dictionary:
 
 ## Joins a player: a Person in the store, a PlayerSlot on the host bus, a body at the inn door, the opening tie.
 ## Returns {person, actor, source, opening}.
-func join_player(slot: int, display_name: String, look_phrase: String, mat: Material, glow: Material, at := Vector3.INF, preset := "") -> Dictionary:
+func join_player(slot: int, display_name: String, look_phrase: String, mat: Material, glow: Material, at := Vector3.INF, preset := "", tie_partner := "*") -> Dictionary:
 	if players.is_empty():
 		# the session starts with its first player: arrival stamps (and the journal) count from here, so a
 		# replay does not depend on how many frames the load took
 		host.frame = 0
 		host.bus.journal.clear()
 	var pid: int = store.player_join(slot, display_name, {"location": store.venue, "look_phrase": look_phrase})
-	var op: Dictionary = OpeningT.apply(store, pid, "preset" if preset != "" else "", preset)
+	var op: Dictionary = OpeningT.apply(store, pid, "preset" if preset != "" else "", preset, tie_partner)
 	store.advance_ticks(0)
 	var pos := spawn_at + spawn_offset(slot) if at == Vector3.INF else at
 	var a := RigWorld.spawn_actor(self, pos, 0.0, mat, glow, CreatorJourney.slot_desc_or(slot, RigParts.villager(RigWorld.look(0))), InnDiscipline.spawn_family(slot), pid)

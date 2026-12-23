@@ -1,7 +1,7 @@
 class_name ValleyHamlet
 extends Node3D
 ## Lane DG hamlet (docs/cloud/dg/HAMLET.md): three buildings and a hearth of the player's make a place with a name.
-## The place is no system of its own: naming it founds a settlement of the Chronicle (SIM_CONTRACT 20.14, OP_P_PLACE),
+## The place is no system of its own: naming it founds a settlement of the Chronicle (SIM_CONTRACT 20.19, OP_P_PLACE),
 ## and the Chronicle feeds, taxes, robs, helps and remembers it as it does every town, and decides which household comes
 ## or goes, one at a time, and why. This node is the valley's side:
 ##   COUNTS   what stands round a hearth: ValleyWorks' closed and roofed groups and lane N's finished house (read only),
@@ -41,12 +41,12 @@ const FIRE_BIAS_DEG := 12.0
 const EK_FAMINE := 17
 const EK_FIRE_STARTED := 33
 const EK_CAPTURED := 7
-const EK_FOUNDED_PLACE := 105
-const EK_CAME := 106
-const EK_LEFT := 107
-const EK_RAIDED := 108
-const EK_HELPED := 109
-const EK_HELD := 110
+const EK_FOUNDED_PLACE := 107
+const EK_CAME := 108
+const EK_LEFT := 109
+const EK_RAIDED := 110
+const EK_HELPED := 111
+const EK_HELD := 112
 const REASONS: Array[String] = ["none", "hunger", "fire", "war", "levy", "fear", "land", "regard", "no_roof", "sickness"]
 const HAZARDS: Array[String] = ["none", "weather", "war", "bandits", "beasts"]
 const SAFE_STEPS: Array[float] = [0.25, 0.4, 0.55, 0.7]

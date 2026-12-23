@@ -170,7 +170,8 @@ struct Settlement {
     bool buildings_dirty = true;         // [derived] true when settle_buildings needs to run for this touched settlement
     Tick next_worker_tick = 0;           // [derived] earliest tick any member crosses age 15 or 60 (0 = unknown)
 };
-enum SettlementFlag : u32 { SF_FAMINE = 1 };
+// SF_FAMINE_YEAR, _LONG (economy.model=living): the famine has seen one turn of the year, two (Chronicle::step). APPEND-ONLY.
+enum SettlementFlag : u32 { SF_FAMINE = 1, SF_FAMINE_YEAR = 2, SF_FAMINE_LONG = 4 };
 enum FireFlag : u8 { FIRE_FOUGHT = 1, FIRE_BREAK = 2 };
 
 // §6.5 Building history row. The contract field is `history: EventId list`; M3 proposes typed rows
@@ -259,7 +260,13 @@ struct Faction {
     EntityId origin = 0;                 // realm it seceded from
     std::vector<War> treaties;           // sorted by other (marriage pacts)
 };
-enum FactionFlag : u32 { FF_ALIVE = 1 };
+enum FactionFlag : u32 {
+    FF_ALIVE = 1,
+    FF_KINGDOM = 2,   // the opening map's first realm holds under half the towns (living politics): styled a kingdom, not
+                      // the Empire a first realm always was. Set at worldgen only, so a world from before keeps its names.
+    FF_MANDATE = 4,   // a world made of one vast realm (politics.max_realm_share 0.75 or more, living politics): the first realm's
+                      // court holds it for its first century, in which the player arrives. Set at worldgen only, as above.
+};
 
 struct Party {
     EntityId id = 0; u32 flags = 0; Tick created = 0;
@@ -364,6 +371,14 @@ struct Deed {
     u8 trace = 0; u8 attribution = 0; u8 slot = 0; u32 bubble_seq = 0;
 };
 
+// News on the road (NEWS, optional table; cloud U, SPEC_LEDGER G052): a player's deed told beyond the town where it was done. The province's
+// notables (from standing 2) and the realm's court (from 3) hear of it when word has come as far as they live, not at once. In order of
+// the telling; gone when it has reached everybody it goes to. Absent from a world without one.
+struct News { EventId event = 0; EntityId agent = 0, place = 0; Tick since = 0; i32 change = 0; u8 salience = 0, reach = 0; };
+// An heir who plays on (HEIR, optional table; cloud U, SPEC_LEDGER V95): the slot's person keeps its id and is somebody else from
+// `since` on. `name`: what the family calls him (0-padded UTF-8); `was`: the name seed of whoever the id meant before, for events
+// older than `since`; `parent`: the parent's own record. In the order they happened; absent from a world without one.
+struct Heir { EntityId person = 0, parent = 0; Tick since = 0; u64 was = 0; u64 name[3] = {}; };
 // Directive (DIRV, staged optional contract table; P5 leader verbs): one active row per faction, sorted by
 // faction. A row lives from `since` (the tick the directive was taken) until `until` (it lapses at the first
 // daily pass at or after it). `target` is the settlement of a build_wall (0 otherwise); `event` is the
@@ -374,7 +389,7 @@ struct Directive {
     EventId event = 0;
 };
 
-// A player's place (PLCE, staged optional contract table; places.cpp, §20.14): one row per settlement a player
+// A player's place (PLCE, staged optional contract table; places.cpp, §20.19): one row per settlement a player
 // founded, in founding order. The settlement itself is an ordinary row at the end of SETL; this row holds what only a
 // founded place has: who founded it, the name they chose, what stands there, and who came and why. The table is empty
 // in every world where no player founded a place, and an empty PLCE is neither hashed nor saved (save.cpp).
@@ -402,6 +417,7 @@ struct Params {
     i32 realm_lo, realm_hi, minor_lo, minor_hi;
     bool succ_primo = true, succ_elective = true;
     bool inj_plague = true, inj_drought = true, inj_ore = true;
+    bool inj_migration = true, inj_prophet = true;
     bool fire_in_towns = true, firebreaks = true;
     u8 fire_response = FRS_ORGANISED;
     i32 culture_count = 5;
@@ -419,8 +435,17 @@ struct Params {
     // A ruler's war (politics.war_*, staged like the directive knobs; players.cpp "a ruler's war").
     fx war_upkeep = FX_ONE, war_tribute = FXR(1, 10), war_fear = FXR(3, 2), war_floor = 0;
     i32 war_feed_days = 90, war_white_days = 7, war_march_hour = 8, war_answer_max = 2, war_siege_days = 6, war_league_max = 3;
+    fx court_initiative = FX_ONE;                                 // how often a neighbour's court turns to a player's by itself
     // world.generator = v2 (worldgen lane): the map v2 climate and hydrology knobs.
     bool gen_v2 = false;
+    fx gov_mix[5] = {FX_ONE, 0, 0, 0, 0};   // politics.government_mix (monarchy, council, theocracy, free_city, chiefdom), living politics
+    fx hearth = FX_ONE;           // economy.model=living, classic map: firewood a head by world.climate (cold 1.5, hot 0.5)
+    fx wild = 0;                  // monsters.pressure over its ordinary 0.5 (0..2), living economy: what the wild takes
+    fx guilds = FX_ONE;           // factions.guilds as a share of the ordinary (off 0, few 0.5, many 1.8), living economy
+    // Lairs (lairs.h; living economy only): monsters.pressure and monsters.lair_growth as they stand, and how long an
+    // emptied den stays empty (monsters.recolonize_years). sim.stagnation_guard: shocks rise when no border moves.
+    fx lair_pressure = 0, lair_growth = FX_ONE; Tick lair_empty_ticks = 0;
+    bool stagnation_guard = true;
     bool economy_living = false;  // economy.model=living: surplus wears down and glutted trades move (sys_economy, sys_people)
     bool politics_v2 = false;   // living politics (uprisings, wars for a few towns, share cap in play): v2 or politics.model=living
     // politics.model=living only (not the v2 map alone, so the v2 goldens keep their meaning): the roads up for a
@@ -446,6 +471,14 @@ struct Params {
     // weather hold-up, a war detour and a road raid (banditry / beasts) of a caravan on the road while a player is
     // joined. 0 switches that hazard off.
     fx car_weather = FX_ONE, car_war = FX_ONE, car_raid = FX_ONE;
+};
+
+// The weather that lies on the roads round the players, as the host's own sky has it (OP_ROAD_WEATHER, §20.18).
+struct RoadWeather {
+    u8 known = 0;                        // 0: nobody has told it: caravans take the season's dice, hosts march as ever
+    u8 pass = RP_OPEN, why = CH_WEATHER; // RoadPass; the CaravanHazard a hold-up is put down to
+    u16 haul_loss = 0, host_loss = 0;    // basis points of a day's way lost on it
+    Tick since = 0;
 };
 
 class Knobs;
@@ -475,11 +508,16 @@ struct World {
     size_t journal_cursor = 0;
     std::vector<PlayerSlot> slots;       // PSLT (§20.1), sorted by slot
     std::vector<Directive> directives;   // DIRV (staged, optional): active directives, sorted by faction, kind, target
+    std::vector<Heir> heirs;                                      // HEIR: players whose child has taken up the road
+    std::vector<News> news;                                       // NEWS: deeds on their way to other towns
+    RoadWeather road_weather;            // RWTH (staged, optional): absent until a host tells it
     std::vector<Place> places;           // PLCE (staged, optional): settlements founded by players, in founding order
     std::vector<EntityId> lairs;         // lair Sites (MONSTERS); empty until the monster tables land
     std::vector<i64> diagnostics;        // rejected inputs {tick, slot, seq, reason} (not saved, not hashed, §8.1)
     std::string knob_text;               // canonical resolved knob table
     std::vector<EntityId> touched;       // settlements whose [derived] cache needs a rebuild after the pass
+
+    Tick border_moved = 0;               // [derived] tick of the last event that moved a border (lairs.h moves_a_border)
 
     // Map (regenerated from seed + knobs; immutable in M1, so not saved and not hashed).
     Map map;
@@ -791,6 +829,13 @@ struct World {
     bool is_player(EntityId person) const { return person && person_exists(person) && (this->person(person).flags & PF_PLAYER); }
     // Region scope (§1.1, §20.4): the union over active slots of the focus province and its neighbours.
     std::vector<EntityId> region_provinces() const;
+    // The host's road weather (OP_ROAD_WEATHER) holds at (x, z): it is known, a player is joined and the place lies in
+    // the players' region. Elsewhere nobody's sky is known, and the old rules stand.
+    bool road_weather_at(i32 x, i32 z) const;
+    // The way from a to b (voxels) goes over a mountain: the line meets a map cell of BC_MOUNTAIN, or a quarter of a
+    // kilometre and more of high ground on end (upland or mountain, 4096 voxels); two cells at either end are the towns'
+    // own ground and left out. False without a map.
+    bool over_mountain(i32 ax, i32 az, i32 bx, i32 bz) const;
     u16 compression_factor() const;                  // §20.6: smallest open request if every active slot has one, else 1
 };
 

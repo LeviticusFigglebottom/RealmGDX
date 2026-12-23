@@ -99,6 +99,7 @@ func glow_material() -> ShaderMaterial:
 	if not is_instance_valid(_glow):
 		_glow = ShaderMaterial.new()
 		_glow.shader = load("res://shaders/voxel_glow.gdshader")
+		_glow.set_shader_parameter(&"day", 1.0 - night_t)
 	return _glow
 
 
@@ -428,6 +429,7 @@ const RING_COLS: Array[String] = ["#4c6a28", "#456226", "#3c5624", "#344c28", "#
 var _far := {}
 var _far_q := {}
 var _pf_job: CraftJob = null
+var insides := {}                    # named houses: site id -> {xf, front_door, looks} (prefab space; ValleyWorld.home_inside)
 var flora_k := 1.0                   # content.flora_density: trees, undergrowth and grass (LookKnobs; 1 on a default journey)
 
 
@@ -1407,7 +1409,8 @@ func _process(dt: float) -> void:
 ## across the valley, and each building's own window light reaches NIGHT_LIGHT_REACH times as far, so its pool lies
 ## out on the road. Only the range: CraftCellPatch owns the lights' energy (a burnt house goes dark). The perf lane's
 ## culling rules stand: no shadows, the same distance_fade_begin (LIGHT_FADE_M) and fade length, and no new lights.
-## By day nothing changes.
+## By day the lamp glass and the panes are out (QA LOOK_1: at three in the afternoon every window burned): the glow shader's
+## `day`; the coals of a forge are not touched, and neither is the light inside a house.
 const NIGHT_GLOW_ENERGY := 1.8
 const NIGHT_LIGHT_REACH := 1.6
 var night_t := 0.0                  # what the window lights were last set to (0 by day, 1 in full night)
@@ -1503,6 +1506,7 @@ func set_night(t: float, force := false) -> void:
 		return
 	night_t = t
 	glow_material().set_shader_parameter(&"energy", lerpf(1.0, NIGHT_GLOW_ENERGY, t))
+	glow_material().set_shader_parameter(&"day", 1.0 - smoothstep(0.0, 0.35, t))     # lit early in the dusk, out with the dawn
 	var reach := lerpf(1.0, NIGHT_LIGHT_REACH, t)
 	if not is_inside_tree():
 		return
@@ -1802,6 +1806,9 @@ func _build_dressing(between := Callable()) -> void:
 		var y := float(st["y"]) if st.has("y") else field.height_at(pos.x, pos.y)
 		var xf := Transform3D(Basis(Vector3.UP, float(int(st["rot"])) * PI * 0.5), Vector3(pos.x, y, pos.y))
 		xf_of.append(xf)
+		if st.has("home"):
+			var hp: Dictionary = prefab_of[CraftJob.key_of(st)]
+			insides[String(st["id"])] = {"xf": xf, "front_door": hp.get("front_door", {}), "looks": hp.get("looks", [])}
 		var key := _cell_key(pos.x, pos.y)
 		if not by_cell.has(key):
 			by_cell[key] = []
@@ -1822,7 +1829,7 @@ func _build_dressing(between := Callable()) -> void:
 		var faces := PackedVector3Array()
 		for si: int in by_cell[cell_keys[ci]]:
 			var st2: Dictionary = sites[si]
-			var pf2: Dictionary = prefab_of["%s|%s|%d" % [st2["kind"], st2["type"], int(st2["seed"])]]
+			var pf2: Dictionary = prefab_of[CraftJob.key_of(st2)]
 			if pf2.is_empty():
 				continue
 			for sf: Array in pf2["surfaces"]:
@@ -1867,7 +1874,7 @@ func _build_dressing(between := Callable()) -> void:
 	for i in sites.size():
 		var st: Dictionary = sites[i]
 		var pos: Vector2 = st["pos"]
-		var pf: Dictionary = prefab_of["%s|%s|%d" % [st["kind"], st["type"], int(st["seed"])]]
+		var pf: Dictionary = prefab_of[CraftJob.key_of(st)]
 		if pf.is_empty():
 			continue
 		var xf: Transform3D = xf_of[i]

@@ -359,7 +359,98 @@
     },
     {
      "arguments": [],
-     "name": "get_provinces",
+     "name": "province_raster",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "map_layers",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "x_vox",
+       "type": "int"
+      },
+      {
+       "name": "z_vox",
+       "type": "int"
+      }
+     ],
+     "name": "cell_at",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "target",
+       "type": "int"
+      },
+      {
+       "name": "trait",
+       "type": "int"
+      },
+      {
+       "name": "delta",
+       "type": "int"
+      }
+     ],
+     "name": "nudge",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      },
+      {
+       "name": "intensity",
+       "type": "int"
+      },
+      {
+       "name": "delay_hours",
+       "type": "int"
+      }
+     ],
+     "name": "debug_ignite",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "realm_id",
+       "type": "int"
+      },
+      {
+       "name": "on_realm_id",
+       "type": "int"
+      }
+     ],
+     "name": "debug_declare_war",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      }
+     ],
+     "name": "envoys",
      "return_value": {
       "type": "Array"
      }
@@ -367,7 +458,86 @@
     {
      "arguments": [
       {
-       "name": "faction_id",
+       "name": "actor_id",
+       "type": "int"
+      }
+     ],
+     "name": "embassies",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      }
+     ],
+     "name": "war_calls",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "known",
+       "type": "bool"
+      },
+      {
+       "name": "pass",
+       "type": "int"
+      },
+      {
+       "name": "why",
+       "type": "String"
+      },
+      {
+       "name": "haul_loss",
+       "type": "float"
+      },
+      {
+       "name": "host_loss",
+       "type": "float"
+      }
+     ],
+     "name": "set_road_weather",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_road_weather",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "from_id",
+       "type": "int"
+      },
+      {
+       "name": "to_id",
+       "type": "int"
+      }
+     ],
+     "name": "road_over_mountain",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "army_id",
+       "type": "int"
+      },
+      {
+       "name": "troops",
        "type": "int"
       }
      ],
@@ -1005,6 +1175,29 @@
     {
      "arguments": [
       {
+       "name": "settlement_id",
+       "type": "int"
+      },
+      {
+       "name": "max_days",
+       "type": "int"
+      }
+     ],
+     "name": "get_fates",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "is_living",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
        "name": "actor_id",
        "type": "int"
       },
@@ -1211,7 +1404,35 @@
        "type": "int"
       },
       {
-       "name": "place_id",
+       "name": "name",
+       "type": "String"
+      },
+      {
+       "name": "died",
+       "type": "bool"
+      },
+      {
+       "name": "client_seq",
+       "type": "int"
+      }
+     ],
+     "name": "submit_succeed",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "slot",
+       "type": "int"
+      },
+      {
+       "name": "realm_id",
        "type": "int"
       },
       {
@@ -1542,6 +1763,22 @@
     {
      "arguments": [],
      "name": "get_poi_events",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      },
+      {
+       "name": "max_days",
+       "type": "int"
+      }
+     ],
+     "name": "get_fates",
      "return_value": {
       "type": "Array"
      }

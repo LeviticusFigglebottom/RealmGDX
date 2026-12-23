@@ -15,7 +15,7 @@ Every such event is a toast, a line in his journal and an entry in the Chronicle
 ## Which layer owns what
 | Layer | Owns |
 | --- | --- |
-| Chronicle, `chronicle/src/places.cpp`, SIM_CONTRACT 20.14 | The place as an ordinary settlement at the end of `SETL`: realm, store, people, levy, wars, fires, demography come from the code every town uses. Only here: founding, who comes or goes and why, its safety, raids, help. Op `OP_P_PLACE`, optional chunk `PLCE`, events 105 to 109 |
+| Chronicle, `chronicle/src/places.cpp`, SIM_CONTRACT 20.19 | The place as an ordinary settlement at the end of `SETL`: realm, store, people, levy, wars, fires, demography come from the code every town uses. Only here: founding, who comes or goes and why, its safety, raids, help. Op `OP_P_PLACE`, optional chunk `PLCE`, events 107 to 112 |
 | `game/scenes/valley/dg/valley_hamlet.gd` | Counting what stands (one function, `standing()`, reads the builders), the card, telling the news, the rent |
 | `valley_hamlet_people.gd`, `_save.gd`, `_name_box.gd` | The people seen and spoken to; the hearth's spot (`TRVL`, `valley_hamlet`); the line for a name |
 | `data/ai/player_hamlet.json` | Every number and word |
@@ -27,7 +27,7 @@ The proposals to lanes N and PR are in their inboxes; no answer read yet.
 the Chronicle's raids fall at midnight, so whoever slept the night at home still meets them in the morning.
 Whoever is within 70 m of the hearth in that time meets them: two men and one more for every six people, six at most, of the encounters' own bodies, arms and brains
 (`spawn_battle_fighter`), off the road. All but one go to the store and carry; the third or later one holds a torch to a house that is not the player's own. They turn on whoever comes near.
-- A carrier who falls or runs leaves his share. The share kept goes to the Chronicle once (`OP_P_PLACE` action `answer 5`, event `EK_PLACE_HELD 110`, both appended): the food is in the store
+- A carrier who falls or runs leaves his share. The share kept goes to the Chronicle once (`OP_P_PLACE` action `answer 5`, event `EK_PLACE_HELD 112`, both appended): the food is in the store
   again, the place feels safer, the towns hear of it.
 - Nobody there, or nobody stopped: the raid stays as the Chronicle told it. The dead stay dead either way.
 - A journey saved in the middle of a raid finds them still there.

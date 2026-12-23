@@ -1712,6 +1712,7 @@ non-overlap invariant `lot_overlaps() == 0` across all settlements (§6.5, §6.9
 | 0.3 | 2026-12-10 | Registry integration pass (DESIGN_DATA_INDEX §5/§6a, STRUCTURES, CRAFTING, GAPS, MULTIPLAYER_READY, M1_TRACK_S). **Multiplayer made concrete (§20)**: PlayerSlot table + `PSLT` chunk, `PlayerCommand {actor_id, slot, client_seq}`, journal sorted by `(arrival, slot, seq)`, union focus set, per-slot bubbles, delta encoders, `Standing` replaces `standing_with_player`, knob `scope`. **Streams**: 28 constants appended (97 → 125) (WG 0x0E–0x11, GEN 0x0A–0x0B, POL 0x0B, MON 0x06–0x07, QST 0x07–0x08, CNT 0x0B–0x0F, MAG 0x04–0x07, new domains CRF 0x0E and PLR 0x0F) with §13.3 rows; `QST_Reward` split to `quests.rewards`. **Tables**: entity type 16 Animal (§6.13); staged-field rule; NameRef lineage/parent seeds; Person flag bits, accepted extensions, genesis `resource_nudge`/`hardship`; Settlement accepted extensions, `workers` as state, `CraftProfile`; Building `style_culture`, `district`, roles; Site `hoard_value`, `sanctity`, `last_entered_tick`, `stage`, player-hamlet path; Item craft fields + per-player ledger + promotion caps; Situation kinds enumerated (fire = 12, opportunity = 13), `subkind`/`strikes`/`ladder`; Quest `variant`/`credit`/predicates; BuildIntent `convert`; bonds companion/life_debt; Party orders aligned with M1 code. **Enums**: EventKind numbered (0–46 = M1 code, 47–103 appended) with aliases; Event `deed_kind`; DeedKind numbered 0–40. **Scheduler**: monthly-sliced lairs, weekly stir. **API**: `players()`, `submit(actor_id, …, client_seq)`, `craft_preview`, commands craft/eat/dig/build_piece/RequestCompression. **Tokens**: building roles, `reagent`, `air`, damage types, weapon families blunt/thrown, monster families, light kinds, 19 skills, content-token rule. **Gates**: divergence wording, two-player gate. All nine Track S deviations accepted. Goldens must be re-blessed when Chronicle conforms (§19.1). |
 | 0.4 | 2026-12-12 | M3 Chronicle deviation reconciliation (M1_TRACK_S §9–§11) + M4 wire formats pinned. **Adopted deviations:** `MON_Migrate` confirmed bound to `monsters.migration_rate` (§13.3, §19.1 item 3); `DLT2` delta wire header with per-table `u16 chunk_version` and version-mismatch refusal codified (§15.3, §19.1 item 17, §20.5); `Building.history` adopted as `BuildingMark {event, tick, change, detail}` with `BuildingChange` 0–9 and M3 conversion/burn event staging (§6.5); `BF_CLEARED = 64` / `cleared` history mark and cleared-plot reuse adopted (§6.5, §12); settlement `Site` `biome` (`u16` on `SITE` v1 wire, widening §5.2 `BiomeId = u8`) / zero `population`/`threat` conventions and global cross-settlement lot non-overlap invariant `lot_overlaps() == 0` adopted (§5.2, §6.5, §6.9). **M4 wire formats pinned:** `ANML` v1 76-byte fixed-width binary layout with bare `u32 name_seed`, herd/flock `count: u16`, `HERD 16` / `PENNED 32` flags, and Chronicle-derived per-head Bubble seeds (`GEN_AnimalTraits` `key = head_index + 1`, exposed via `plan_seed` / `animal_head_seed`; §4.3, §6.13, §15.2, §17.2); basic-8 `Good` wire order, `economy.price_band` formula, and `prices(settlement)` price-board feed (§6.4, §17.2); caravan `Party` `cargo[G]`, `depart`/`arrive` leg interpolation and encounter/escort/raid hooks (§6.8, §17.2); `SchedulePhase` (`0..7`), `_vocab.hours` + `_vocab.rooms` `slots {work, sleep, sit, store, owner_scope}` anchor resolution and `schedule_of(person, tick)` view schema (§6.2, §11.4, §17.2). Schema remains v2 (275 knobs, 125 streams). See §19.2. |
 | 0.4+ | 2026-12-18 | **Player directives (§20.8), hash-neutral.** `OP_P_DIRECTIVE` appended; `DirectiveKind`/`DirectiveReject` core tokens; staged optional `DIRV` chunk (not hashed, saved or delta-encoded while empty, §15.2); staged world knobs (`"staged": true`, omitted from `KNOB` at their default, §13.1): 10 `politics.directive_*` knobs (schema 285 knobs). `PolicyEnacted`/`PolicyRepealed` emitted. Every golden and long golden unchanged (no re-bless). |
+| 0.4+ | 2026-12-23 | **The players' own sky on the roads (§20.14), hash-neutral.** `OP_ROAD_WEATHER`, `RoadPass` and `CaravanHazard` 5-8 appended; staged optional `RWTH` chunk between `DIRV` and `SCHD` (not hashed, saved or delta-encoded while nobody told the weather). Every golden and long golden unchanged (no re-bless). |
 
 ### 19.1 Conformance list for Chronicle (v0.3)
 
@@ -1912,6 +1913,29 @@ league for him: the same event with payload[1] = 0. Refusal: `DR_NO_PARTNER`. **
 its own (`faction_decide`, `played`). A realm behind in the score of a war with a player's draws no peace either: its terms are the ruler's to take. **A war another ruler declares on it** (`war_brought`) stands as that ruler's `declare_war` directive on its capital, so the rules of
 a decree war hold for both sides, and `war_answer` also brings the player's own league. No format change: directives, treaties and events as before.
 
+**Envoys in peace** (cloud U; a1 = a town of the realm they ride to; the crown's alone; applied at once; `players.cpp` `envoy_check`): `envoy_gift 16` moves a twentieth of the treasury (60 to 500 coin) and warms that ruler by 120, once in 30 days
+for each realm (`active`); `envoy_pact 17` binds both by a treaty of kind `TK_PACT 3` when that ruler thinks at least +100 of this one, +250 when his realm outweighs it by `politics.war_answer_fear` (19 `cold`), nothing binds them yet and they are at peace; `break_pact 18` ends it:
+that ruler thinks 300 the worse of him and no better than -100, every other ruler 60, legitimacy falls by 0.03. A pact counts for `pacted` (no war between the two). When a friend is attacked (he did not declare the war) `war_calls` calls the
+player as a league does; `leave_league` or three days' silence ends the pact (event payload[1] of 2 or 3). When the player is attacked, his friends with a free hand march in his host with his league (`defenders_of`).
+A league called with a friend in it replaces the pact.
+**Embassies at a player's court** (`court_initiative`, monthly, only for a realm a player rules, at peace, `politics.model` living, `politics.court_initiative` > 0; a counter draw on `POL_Diplomacy` at keys of its own):
+`AllianceCall` `subkind` 4 (a pact offered) or 5 (a tribute asked; payload the coin), actors the realm that sends, the player's, its ruler. Open for five days (`embassies`) until `envoy_pact`, `pay_demand 19`,
+`send_home 20` or the daily lapse (`send_home` with the player's silence). A tribute sent home costs 100 of that ruler's opinion and, by a draw keyed on the embassy (a half, by Bold and Kind), brings his war.
+
+**Fame travels** (cloud U; SPEC_LEDGER G052). A player's deed is judged at once in the town where it was done. The province's notables (standing 2) and the realm's court (standing 3) hear of it on the day word reaches
+their town: a day for every 15 km begun (`news_days`, at most 40), and think of him then. The words under way are `World::news` (chunk `NEWS`, optional: absent while empty, so worlds without a player and older saves are
+unchanged). `news_day` runs daily, serial, without a draw.
+
+**What the history remembers** (cloud U; SPEC_LEDGER S02, S03, S04, S06; `politics.model` living only, so the goldens keep their meaning):
+- `EK_SIEGE_LAID` (105): place the town, actors {the besieging realm, the town's realm, the host}, cause the war, payload {men, tier}. The first host before a town keeps the siege; a second one helps it on.
+  `EK_SIEGE_LIFTED` (106): actors {the town's realm, the besieger, the host}, cause the laying, payload {days}, `subkind` `SiegeEnd` (`marched off 0, host gone 1, peace 2, driven off 3`). A town taken is `SettlementCaptured` alone.
+  A daily pass (`sieges_day`) lifts the siege of a host that has gone. Both are witnessed: they frighten or gladden the town, and are talked of.
+- `EK_WAR_DECLARED` without a cause of its own names one (`war_grievance`): the last town taken or sacked, rising, claim, league, siege, battle or peace between the two within 30 years, else hunger in the attacker's
+  realm within a year, else its new ruler within five. No draw; it does not change who declares war.
+- `OP_STRIKE`: the leader of a plot of 60 days and two people strikes for the seat (6 % a month by Bold and Ambitious) at `plot_odds`' strike, the odds a player has. Won: a coup (`Succession` `subkind` coup, without
+  `EF_PLAYER` when no player is in it); lost: the plot is revealed and judged. A plot with a player in it waits for the player. A player put down this way keeps his life and his place in the town, not the crown.
+- Nobles and officials without a governor's office may plot too where the seat is elected or the realm is one town, and there ambition counts for more. A plot with no land outside the capital no longer calls a rising that nobody follows.
+
 ### 20.9 Live politics cadence (staged, 2026-12-18)
 
 At the live time scale (1 game day ≈ 30 real minutes) the monthly faction/injector pass (P7) runs once every ~15 real
@@ -1987,6 +2011,11 @@ runs every midnight **before** the caravan pass (`caravan_hazards`, `sys_economy
 - A road raid is `EK_CARAVAN_LOST` with `subkind` = bandits or beasts and actor 1 = the town it was lost near (the
   army raid keeps subkind 0 and actor 1 = the enemy realm); the cargo is gone, the caravan rests 30 days at home and a
   `caravan_missing` Situation opens as for the army raid.
+- **Detours (2026-12-23).** With a player joined and `economy.caravan_raid_rate` above 0, the caravan pass takes 2.5 x the
+  outlaws' danger of a trip off its worth: half the province's danger + max(0, 0.5 - the town's safety), the worse of
+  home and goal. To a town whose safety is at its floor nobody sets out; its carts go to the next best town. The same
+  serial pass lets a town's safety grow back to 0.6 (4 % of what it lacks every ten days) while no `threat` Situation is
+  open there: a captain killed, or an outlaw time run out, opens the road again. `get_settlements` gives `road_danger`.
 - No player: the pass never runs, so the six goldens and every world without a player are unchanged at any knob value
   (only `KNOB` differs when a knob is set). History before the first join is the same. Tests:
   `chronicle/tests/caravan_delay.sh` (neutrality, delays move arrivals and caravans land no earlier, war detours name
@@ -2104,7 +2133,67 @@ realm_id, claimant_id)` -> {ok, reason, reason_code}, `seat_rejections(since_ind
 `{"do": "seat", "on": <role>}` (`game/world/stories/valley_stories.gd`) asks it. Tests: `chronicle/tests/claim.sh`
 (29 checks), `game/tests/stories/test_story_claim.gd`.
 
-### 20.14 A player's place (2026-12-23)
+### 20.14 Lairs that live, and the guard against a standstill (2026-12-23)
+
+`chronicle/src/lairs.cpp`. Under `economy.model=living` only: a classic world and a save from before it have no lair rows, draw nothing and keep their hashes.
+
+- **State** is the existing SITE row, kind `lair`, no new chunk: `population` = beasts, `threat` = what §20.11's caravans fear, `history` = its last 16 raids, `last_entered_tick` = when it was emptied. The town it hunts round is the one nearest to it (`map.nearest`).
+- **World making** (`WG_Lairs`): dens for 0.3 x `monsters.pressure` of the towns, one a town at most, 300 to 900 m out on dry ground.
+- **Each month** (P5, serial, on day `mix64(id) % 30`; one counter draw per den, stream and tick): it grows (`MON_LairGrowth`, `monsters.lair_growth`); a full one breeds out into an empty den or a new one round the next town (`MON_Migrate`), up to 0.5 x pressure of the towns; it raids (`MON_Raid`), twice as often in winter; the garrison hunts a den that has raided within the year (`MON_Response`, 3 men or more; a quiet one is let be), and one hunt, like the moot's, brings down 1 + men / 16 beasts (`lair_hunt_bag`), so a strong den is thinned and not emptied at a stroke; an empty one is found again after `monsters.recolonize_years` (`MON_Spawn`).
+- **A raid** (`EK_MONSTER_RAID`, actors {town victim, lair agent}, payload {food lost, herd head lost}) takes up to a twentieth of the food in store, a head of an unpenned herd and some safety, is witnessed, and opens a `threat` Situation with the lair as subject 1 when none is open. A strike of such a threat is a raid of that lair.
+- **Cleared** by the garrison (month or moot) or by a player: deed `DEED_CLEAR_LAIR` (`DK_KILL`, subkind `DS_CLEAR_LAIR` 9, place = the town). It answers a threat about beasts (subkind 1), never one about brigands. `EK_SITE_CLEARED`, actor 1 = the lair.
+- **Views:** `get_sites("lair")` lists the living dens with `beasts`; the invented ones of older worlds are left out where dens live, the other sites keep their ids.
+- **Standstill** (`sim.stagnation_guard`, `politics.model=living`): when no border has moved for 50 years (capture, annexation, revolt, fall of a realm, a colony founded or joined) the monthly plague, drought and ore chances are doubled, and one more times for every ten further years, up to four times.
+
+### 20.15 The fates of realms are remembered (2026-12-23)
+
+Under `politics.model=living` only: a classic world and its goldens do not change, nor does the save's shape (the rows are ordinary `INFO`). An older living save opens as it was and remembers what happens from then on.
+
+- **Which.** `EK_SUCCESSION` (by right, a coup, a claim), `EK_REALM_FELL` and `EK_PLAGUE` are *fates*. `World::witness` runs for each when it happens: the notables of the capital and the realm's ruler, heir and office holders learn it at once, at salience 230 (`kFateSalience`, a war's) or the event's own if higher. The weekly rumours (`PPL_Rumour`) carry it on among the people it concerns (`fact_valence` is not 0: those sworn to the realm, or to the conqueror of a fallen one, and those who live at the place; the plague only for the latter).
+- **What they do not do.** Their `fact_subject` is 0, so no opinion moves by them; no draw is made.
+- **Room.** A mind keeps `FACT_CAP` (8) rows and at most `kFateFacts` (2) of them are fates: a third takes the older one's place. In a full mind a fate takes the least salient row like any other memory.
+- **View.** `fates_remembered(world, settlement, max_age)` (`m4_views.h`), bound as `get_fates(settlement_id, max_days)`: newest first, what a living notable of the town, or sworn to the realm that holds it, still has in mind: `what` (`heir | coup | claim | fallen | plague`), `how` the old ruler went (`died | battle | gallows | driven_out`), `realm`, `ruler`, `old_ruler`, `conqueror` with their names, `place`, `here`, `days`, `holders`, `holders_here`, `ruler_is_player`.
+- **In the walked town** (`game/people/town_fates.gd`, `DialogueService.fates_fn`): one in four of the townsfolk brings it up unasked for 90 days, anyone tells it when asked for news for 360, each once to each player (`fate.*` lines, `data/themes/fantasy/dialogue/world.json`). A binary without `get_fates` leaves the talk as it was.
+- **Tests.** `chronicle/tests/fates.sh` (`--plant 1|2`), `game/tests/pr/test_fallen_ruler_told.gd` (`--plant`).
+
+### 20.16 A famine that lasts, and an Empire where one may be (2026-12-23)
+
+- `Settlement.flags` gains `SF_FAMINE_YEAR` (2) and `SF_FAMINE_LONG` (4), set at the turn of the year (`Chronicle::step`, `economy.model=living` only) while `SF_FAMINE` holds; the row's format is the same, a classic world never sets them.
+- In a famine half the craft households a year take to the land (§ demography, `short_hands`) only where the hands on it would grow under two thirds of what the town eats, or where the famine has seen two turns of the year. A passing drought leaves the crafts alone.
+- A first realm with half the towns is an Empire only where `politics.max_realm_share` is 0.5 or more; elsewhere its government is drawn like any other's and it bears `FF_KINGDOM`.
+
+### 20.17 A player's heir plays on (2026-12-23)
+
+`OP_P_SUCCEED` (appended `Op`, a `PlayerCommand`): target = 1 when the parent died of it, 0 when they step down; `a0..a2` = the heir's name, UTF-8, 24 bytes at most, low byte first. No draw beyond `spawn_person`'s own; a world
+without it is unchanged (goldens).
+
+- The slot's person keeps its id and is the heir: twenty years old, unwed, child of the parent. The seat, the decrees in force, the treasury and what people think of the house stay with the id.
+- The parent gets a new Person record with their name, birth, sex, spouse, parents and traits; dead when they died of it.
+- A crown handed on is an `EK_SUCCESSION`, subkind `SH_RIGHT`, actors {realm, heir, parent}, cause: the realm's last succession, `EF_PLAYER`, witnessed.
+- `HEIR` (staged optional contract chunk, v1, between `NEWS` and `SCHD`): {person, parent, since, was, name[3]}, absent while empty. `theme::person_name_at(id, tick)` reads it: an event is told with the name of its day.
+- Binding: `submit_succeed(actor_id, slot, name, died, client_seq)`; `ValleyFamily.hand_on` sends it. Tests: `chronicle/tests/succeed.sh`, `game/world/realm/tests/test_ruler_save.gd` RS9 to RS11.
+
+### 20.18 The players' own sky on the roads (staged, 2026-12-23, cloud WE)
+
+The host plays the weather the player sees (`WeatherClimateSim`); until told, the Chronicle rolled another one for the
+caravans (§20.11). `OP_ROAD_WEATHER` (appended `Op`; host/system input only, slot 255, a player's own command is ignored)
+tells it: `a0` = 1 known / 0 forgotten, `a1` = pass (`RoadPass`: open 0, hard 1, shut 2) | why (`CaravanHazard`) << 8 |
+cart loss << 16 | host loss << 32 (basis points of a day's way, 0..10000). Godot: `Chronicle.set_road_weather(known, pass,
+why, haul_loss, host_loss)`, `get_road_weather()`, `road_over_mountain(from, to)`.
+
+- **Where it holds** (`World::road_weather_at`): known, and the place lies in an active slot's focus province or one next to
+  it. Everywhere else, and in a world nobody told, §20.11 stands as it was.
+- **Over a mountain** (`World::over_mountain`): the straight line between two towns meets a `BC_MOUNTAIN` map cell,
+  or 4096 voxels and more of upland on end; two cells at either end are left out.
+- **Caravans.** Shut pass: none sets out over it (`run_caravan_chunk`, `intent_caravan`: that destination is passed over, so
+  it trades elsewhere or stays at home); one on the road waits 3 days, then looks again (`pass_shut`). Else the daily chance
+  of a hold-up is the cart loss x `economy.caravan_weather_delay` (x2 over a hard pass), 1 day (storm 1-2), on the draw the
+  dice used (`TRV_Weather`, tick). `CaravanHazard` appended: mud 5, snow 6, storm 7, pass_shut 8.
+- **Hosts.** Marching in the region an army makes `1 - host loss` of its step, a siege there as much less headway, and in
+  snow the besieger loses `host loss / 500` of its men an hour more.
+- **State.** `World::road_weather`, optional chunk `RWTH` v1 (as `DIRV`: absent, unhashed and unsaved while nobody told it),
+  its own delta row. Goldens and every world that never sees the op are unchanged. Tests: `chronicle/tests/road_weather.sh`.
+### 20.19 A player's place (2026-12-23)
 
 Houses and a hearth that a player raised become an **ordinary settlement**: a new row at the end of `SETL` with its `SITE`,
 sworn to the realm of the nearest town, in that town's province. The economy, the monthly levy (§7 `intent_faction`), wars,
@@ -2134,13 +2223,13 @@ heaviest true push of that town (war 10, fire 9, hunger 8, sickness 7, a host ne
 and why. Yearly migration (P8) never picks such a place as its goal. Draws: `DEM_Migration` and `TRV_Encounter`, entity =
 the place, key = tick ^ "PLCE" << 32.
 
-**Events (appended).** `EK_PLACE_FOUNDED 105`, `EK_HOUSEHOLD_CAME` and `EK_HOUSEHOLD_LEFT` (subkind = `PlaceReason`, first cause = what
+**Events (appended).** `EK_PLACE_FOUNDED 107`, `EK_HOUSEHOLD_CAME` and `EK_HOUSEHOLD_LEFT` (subkind = `PlaceReason`, first cause = what
 drove them, payload = heads, people there now), `EK_PLACE_RAIDED` (subkind = `CaravanHazard`, payload = food lost, dead),
 `EK_PLACE_HELPED` (payload = food, regard).
 
 **A raid answered (2026-12-23, appended).** While a raid of the place is less than a day old the founder may meet the robbers in the
 Bubble, and `answer` says once how it went: that share of the food in the raid's payload goes back into the store, safety rises by
-up to 0.25 and unrest falls by up to 0.10. `EK_PLACE_HELD 110` (first cause = the raid, payload = food kept, permille) tells it and
+up to 0.25 and unrest falls by up to 0.10. `EK_PLACE_HELD 112` (first cause = the raid, payload = food kept, permille) tells it and
 is what makes the raid answered, so `PLCE` stays v1. Without `answer` everything is as the raid left it. The dead stay dead.
 
 **No player's place, no change:** goldens 6/6 and 18/18 as they were. Tests: `chronicle/tests/places.sh`.

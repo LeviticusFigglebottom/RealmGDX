@@ -1,5 +1,5 @@
 {
-  "doc": "Lane DG hamlet (docs/cloud/dg/HAMLET.md): three buildings and a hearth of the player's become a place with a name (game/scenes/valley/dg/valley_hamlet.gd), a real settlement of the Chronicle (SIM_CONTRACT 20.14). Rules and every word the player reads.",
+  "doc": "Lane DG hamlet (docs/cloud/dg/HAMLET.md): three buildings and a hearth of the player's become a place with a name (game/scenes/valley/dg/valley_hamlet.gd), a real settlement of the Chronicle (SIM_CONTRACT 20.19). Rules and every word the player reads.",
   "rules": {
     "buildings": 3,
     "place_m": 45.0,
