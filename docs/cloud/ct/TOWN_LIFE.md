@@ -130,7 +130,7 @@ market_day, feast, curfew, bells}`.
 | `bank` | `parts/town_bank.gd` | `kinds/bank.json`, `kinds/money_changer.json` (`bank` objects) | accounts per town with interest, the guarantee, loans and default, letters of credit, ventures, vault robberies (likelier in unrest and war), marks between towns, the weighing game |
 | `brew` | `parts/town_brew.gd` | `kinds/alchemist.json` (an act's `brew` block) | rent the alchemist's bench and brew through StationCraft (simple mode); the item lands in ItemLedger |
 | `blessing` | `parts/town_blessing.gd` | `blessings.json` | what a prayer gives (section 8) |
-| `own` | `parts/town_own.gd` | `own.json` | buy or found a business, markup, staff with traits, the rival, the levy, weekly takings, a buyer after a bad run |
+| `own` | `parts/town_own.gd` | `own.json` | buy or found a business, markup, staff with traits, the rival, the levy, weekly takings (the first week counts from the day it began), a buyer after a bad run. In Belorgard a founded one stands by the market cross (`found.valley_frontage`, kept free by market day's traders) with the goods of `found.stand`; whoever is hired stands behind it in the kind's hours (`look`). Lint O01, O02 |
 | `rhythm` | `parts/town_rhythm.gd` | `rhythm.json` | market days, rest days, feasts (the culture's calendar), curfew, bells, the watch's shifts; hours overrides; feast and market-stall choices |
 | (sizes) | `town_sizes.gd` | `sizes.json` | a settlement record and its Chronicle row as a town record with facts (water, coast, walls, temple, garrison, war, unrest, prosperity); synthetic towns for tests |
 

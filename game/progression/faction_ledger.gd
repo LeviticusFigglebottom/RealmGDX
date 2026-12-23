@@ -1236,6 +1236,82 @@ func propose_motion(player_slot: int, faction_id: String, motion_kind: String, t
 	return {"ok": true, "motion_id": mid, "motion": motion.duplicate(true)}
 
 
+## Cloud MQ (docs/cloud/mq/DRAWN_IN.md): somebody of the realm, not a player, puts `motion_kind` before its council. It is
+## nobody's slot (TOWN_SPONSOR: no standing sways it) and is resolved, voted on and saved like any other.
+const TOWN_SPONSOR := 254
+
+
+func table_motion(faction_id: String, motion_kind: String) -> Dictionary:
+	var why := table_why(faction_id, motion_kind)
+	if why != "":
+		return {"ok": false, "error": why}
+	var mid := "mot_%s_%03d" % [faction_id, _next_motion_seq]
+	_next_motion_seq += 1
+	((factions[faction_id] as Dictionary)["motions"] as Dictionary)[mid] = {"motion_id": mid, "faction_id": faction_id, "motion_kind": motion_kind,
+		"title": String((MOTION_CATALOG[motion_kind] as Dictionary)["title"]), "sponsor_slot": TOWN_SPONSOR, "status": "open", "lobby_sway": {}, "player_votes": {}, "result": {}}
+	return {"ok": true, "motion_id": mid}
+
+
+## Why `motion_kind` cannot be put before the council now ("" when it can): propose_motion's reasons without the slot's.
+func table_why(faction_id: String, motion_kind: String) -> String:
+	if not factions.has(faction_id) or not MOTION_CATALOG.has(motion_kind):
+		return "unknown"
+	var fac: Dictionary = factions[faction_id]
+	if not is_faction_category_enabled(String(fac.get("kind", "realm"))):
+		return "faction_category_off"
+	if (fac["councillors"] as Array).is_empty():
+		return "no_council"
+	for m: Variant in (fac["motions"] as Dictionary).values():
+		if String((m as Dictionary).get("motion_kind", "")) == motion_kind and String((m as Dictionary).get("status", "")) == "open":
+			return "duplicate_open_motion"
+	for ep: Variant in fac["enacted_policies"]:
+		if String((ep as Dictionary).get("motion_kind", "")) == motion_kind:
+			return "policy_already_enacted"
+	return ""
+
+
+## What was said or handed in before the vote: every councillor leans by `sway` (within the lobby's own bounds).
+func petition(faction_id: String, motion_id: String, sway: int) -> bool:
+	if not factions.has(faction_id):
+		return false
+	var fac: Dictionary = factions[faction_id]
+	var mot: Dictionary = (fac["motions"] as Dictionary).get(motion_id, {})
+	if String(mot.get("status", "")) != "open":
+		return false
+	var lmap: Dictionary = mot["lobby_sway"]
+	for c: Variant in fac["councillors"]:
+		var k := str(int((c as Dictionary)["id"]))
+		lmap[k] = clampi(int(lmap.get(k, 0)) + sway, -60, 60)
+	return true
+
+
+## How many councillors would vote aye and nay as things stand (resolve_council_vote's own sum, nothing changed).
+func leaning(faction_id: String, motion_id: String) -> Vector2i:
+	if not factions.has(faction_id):
+		return Vector2i.ZERO
+	var fac: Dictionary = factions[faction_id]
+	var mot: Dictionary = (fac["motions"] as Dictionary).get(motion_id, {})
+	if String(mot.get("status", "")) != "open":
+		return Vector2i.ZERO
+	var out := Vector2i.ZERO
+	for c: Variant in fac["councillors"]:
+		var b := councillor_score(c as Dictionary, mot, faction_id)
+		out += Vector2i(int(b >= 4.0), int(b <= -4.0))
+	return out
+
+
+func councillor_score(cd: Dictionary, mot: Dictionary, faction_id: String) -> float:
+	var mdef: Dictionary = MOTION_CATALOG[String(mot["motion_kind"])]
+	var t := float(mdef["base_score"])
+	var weights: Dictionary = mdef["trait_weights"]
+	for tk: Variant in weights.keys():
+		t += float(weights[tk]) * float((cd["traits"] as Dictionary).get(String(tk), 0))
+	t += RealmRng.draw_bell(world_seed, int(cd["id"]), RealmRng.STREAM_POL_SUCCESSION, RealmRng.hash_string(String(mot["motion_id"])), 1.5, 0)
+	var sp := int(mot["sponsor_slot"])
+	var st := int(((_slots[sp]["factions"] as Dictionary)[faction_id] as Dictionary)["standing"]) if has_slot(sp) else 0
+	return t + clampf(float(st) / 80.0, -10.0, 12.0) + float(int((mot["lobby_sway"] as Dictionary).get(str(int(cd["id"])), 0)))
+
+
 func lobby_councillor(player_slot: int, faction_id: String, motion_id: String, councillor_id: int, method: String = "persuade") -> Dictionary:
 	if not has_slot(player_slot):
 		return {"ok": false, "error": "unregistered or invalid player_slot"}

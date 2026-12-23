@@ -37,6 +37,11 @@ and of `towns/matters.json` (what goes on in a town over days, TownMatter), when
     M09 fewer than three matters any town can have (a quiet town would run dry or repeat itself)
     M10 a matter about a crisis without `over` (text and about: what is said when the crisis ends first), or `over` on another
 
+and of `towns/own.json` (a business of the player's own, TownOwn), when the folder has one:
+
+    O01 a kind that can be founded is no kind of house, or has no goods in `found.stand`
+    O02 `found.stand` names a prop that is not in data/ai/voxel_props.json, or no counter
+
 and of `towns/blessings.json` (what a prayer gives, TownBlessing), when the folder has one:
 
     B01 a blessing without a name, its words or hours 1..24
@@ -485,6 +490,23 @@ def council_motions(path: Path = FACTION_HALL) -> set[str]:
     return set(json.loads(path.read_text(encoding="utf-8"))["council"]["motions"])
 
 
+def prop_models() -> set[str]:
+    return set(json.loads((ROOT / "data/ai/voxel_props.json").read_text(encoding="utf-8"))["models"])
+
+
+def validate_own(own: dict, kinds: dict, models: set[str]) -> list[str]:
+    out = []
+    found = own.get("found", {})
+    stand = found.get("stand", {})
+    for k in found.get("kinds", []):
+        if k not in kinds or k not in stand:
+            out.append(f"O01 {k}: can be founded, but is {'no kind' if k not in kinds else 'without goods in found.stand'}")
+    for k, props in stand.items():
+        if not props or set(props) - models:
+            out.append(f"O02 {k}: {sorted(set(props) - models) or 'no counter'}")
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true")
@@ -505,6 +527,9 @@ def main(argv=None) -> int:
     mp = root / "matters.json"
     if mp.exists():
         found += validate_matters(json.loads(mp.read_text(encoding="utf-8")), top, kinds)
+    op = root / "own.json"
+    if op.exists():
+        found += validate_own(json.loads(op.read_text(encoding="utf-8")), kinds, prop_models())
     bp = root / "blessings.json"
     if bp.exists():
         found += validate_blessings(json.loads(bp.read_text(encoding="utf-8")), blessings_named(kinds))

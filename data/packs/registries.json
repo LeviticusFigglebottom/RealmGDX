@@ -324,6 +324,25 @@
    ]
   },
   {
+   "id": "matters",
+   "match": "matters/matters.json",
+   "collections": [
+    {
+     "path": "matters",
+     "kind": "map",
+     "required": [
+      "ground",
+      "a",
+      "b",
+      "talk",
+      "work",
+      "ends",
+      "after"
+     ]
+    }
+   ]
+  },
+  {
    "id": "themes.cultures.culture",
    "match": "themes/*/cultures/*.json",
    "underscore": "exclude",
@@ -4012,6 +4031,11 @@
   {
    "id": "themes.towns.home_words",
    "match": "themes/*/towns/home_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.blessings",
+   "match": "themes/*/towns/blessings.json",
    "collections": []
   },
   {

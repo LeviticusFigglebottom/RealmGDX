@@ -33,8 +33,12 @@ const K_SAB := 0x0A40
 
 static var _doc: Dictionary = {}
 
+const NODE := "TownOwnStalls"
+
 var _last_day := -1
 var _inj_t := 0.0
+var _drawn := ""
+var look: Dictionary = {}       # the founded stalls that stand now, for tests and the PC's pictures: {bid: {pos, yaw, minded}}
 
 
 # ------------------------------------------------------------------ data
@@ -291,6 +295,13 @@ static func rival_share_bp(e: Dictionary) -> int:
 	return clampi(s, 0, 7000)
 
 
+## The part of `week` the business was the player's, in bp: the first week begins on the day it was bought or founded.
+static func open_days_bp(e: Dictionary, week: int) -> int:
+	var since := int(e.get("since", 0))
+	var days := maxi(1, int(cfg("week").get("days", 7)))
+	return BP if week != week_of(since) else (BP * (days - posmod(since, days))) / days
+
+
 ## One week of `e` (pure, does not change `e`): {week, takings, wages, tax, theft, net, rival_bp}. `ctx`: {seed, slot,
 ## crises [..], lord (bool)}.
 static func week_result(e: Dictionary, week: int, ctx: Dictionary) -> Dictionary:
@@ -313,13 +324,15 @@ static func week_result(e: Dictionary, week: int, ctx: Dictionary) -> Dictionary
 	var rbp := rival_share_bp(e)
 	f *= float(BP - rbp) / BP
 	f *= 1.0 + RealmRng.draw_bell(seed, ent, RealmRng.STREAM_TWN_ACT, K_NOISE, float(wk.get("noise", 0.12)) * 0.5, week)
+	var open_bp := open_days_bp(e, week)
+	f *= float(open_bp) / BP
 	var takings := clampi(roundi(f), 0, _arr_i(wk.get("takings_cap", []), w, 200))
 	var traits := cfg("staff").get("traits", {}) as Dictionary
 	var wages := 0
 	var theft := 0
 	var i := 0
 	for s: Dictionary in (e.get("staff", []) as Array):
-		wages += int(s.get("wage", 0))
+		wages += int(s.get("wage", 0)) * open_bp / BP
 		var sp := float((traits.get(String(s.get("trait", "honest")), {}) as Dictionary).get("steal_p", 0.0))
 		if sp > 0.0 and RealmRng.draw_f01(seed, ent, RealmRng.STREAM_TWN_ACT, K_THEFT + i, week) < sp:
 			theft += (takings * int(cfg("staff").get("steal_bp", 3000))) / BP
@@ -615,6 +628,62 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 		_last_day = day
 		sync(tl, lv, rec)
 	inject(tl, lv, rec)
+	_stand(lv, rec)
+
+
+## A business founded where no house was free is a stall of its own: its table and goods, and whoever is hired behind it
+## from opening to closing. With nobody hired the table stands alone.
+func _stand(lv: Node, rec: Dictionary) -> void:
+	var here: Array = []
+	var hour := TownLife.hour_of(lv)
+	for e: Dictionary in (rec.get("owned", {}) as Dictionary).values():
+		if bool(e.get("founded", false)) and String(e.get("building_id", "")) == valley_front_id():
+			var minded := not (e.get("staff", []) as Array).is_empty() and TownModel.is_open(e, hour)
+			here.append([e, minded])
+	var key := "%d;" % lv.get_instance_id() + ",".join(PackedStringArray(here.map(func(r: Array) -> String: return "%s:%s:%s" % [(r[0] as Dictionary)["bid"], (r[0] as Dictionary)["pos"], r[1]])))
+	if key == _drawn:
+		return
+	_drawn = key
+	look = {}
+	var old := lv.get_node_or_null(NODE)
+	if old != null:
+		old.name = NODE + "Gone"
+		old.queue_free()
+	if here.is_empty():
+		return
+	var f := cfg("found")
+	var stand := f.get("stand", {}) as Dictionary
+	var si := StandIns.make(lv, NODE)
+	var w: Object = lv.get(&"world")
+	var yaw := deg_to_rad(float((f.get("valley_frontage", {}) as Dictionary).get("yaw_deg", 0.0)))
+	var out := Vector3(sin(yaw), 0.0, cos(yaw))      # the side the customers stand on
+	var side := Vector3(out.z, 0.0, -out.x)
+	for r: Array in here:
+		var e: Dictionary = r[0]
+		var p: Array = e["pos"] as Array
+		var at := StandIns.low_ground(w, Vector3(float(p[0]), float(p[1]), float(p[2])), 0.6)
+		look[String(e["bid"])] = {"pos": at, "yaw": yaw, "minded": bool(r[1])}
+		if bool(r[1]):
+			si.person("hand:" + String(e["bid"]), {"role": &"merchant", "wealth": &"common"}, StandIns.low_ground(w, at - out * 1.1), yaw, &"idle_look")
+		var props: Array = stand.get(String(e["kind"]), stand.get("other", [])) as Array
+		var where := [Vector3.ZERO, side * 1.5, -side * 1.4]
+		for i in mini(props.size(), where.size()):
+			si.prop(String(props[i]), StandIns.low_ground(w, at + (where[i] as Vector3)), yaw, i == 0)
+
+
+static func valley_front_id() -> String:
+	return "%s:%s:frontage" % [TownLife.VALLEY_SID, PART]
+
+
+## Where a stall founded in the walked town stands: kept free by others who set up there (TownVisitors). [] without a world.
+static func valley_front(lv: Node) -> Array:
+	var vf := cfg("found").get("valley_frontage", {}) as Dictionary
+	var w: Object = lv.get(&"world")
+	if w == null or not w.has_method(&"get_landmarks"):
+		return []
+	var at: Variant = (w.call(&"get_landmarks") as Dictionary).get(String(vf.get("landmark", "")), null)
+	var off: Array = vf.get("off", [0.0, 0.0]) as Array
+	return [(at as Vector3) + Vector3(float(off[0]), 0.0, float(off[1]))] if at is Vector3 else []
 
 
 ## The town's host for founding: the first of found.host_kinds the town has.
@@ -976,15 +1045,9 @@ func frontage(tl: Object, lv: Node, town: Dictionary) -> Dictionary:
 			if String(b.get("type", "")) == String(t_v) and not used.has(String(b.get("id", ""))):
 				return {"building_id": String(b.get("id", "")), "pos": b.get("pos", Vector3.ZERO)}
 	if String(town.get("sid", "")) == TownLife.VALLEY_SID:
-		var vf := cfg("found").get("valley_frontage", {}) as Dictionary
-		var bid := "%s:%s:frontage" % [TownLife.VALLEY_SID, PART]
-		var w: Object = lv.get(&"world")
-		if used.has(bid) or w == null or not w.has_method(&"get_landmarks"):
-			return {}
-		var at: Variant = (w.call(&"get_landmarks") as Dictionary).get(String(vf.get("landmark", "")), null)
-		if at is Vector3:
-			var off: Array = vf.get("off", [0.0, 0.0]) as Array
-			return {"building_id": bid, "pos": (at as Vector3) + Vector3(float(off[0]), 0.0, float(off[1]))}
+		var at := valley_front(lv)
+		if not used.has(valley_front_id()) and not at.is_empty():
+			return {"building_id": valley_front_id(), "pos": at[0]}
 	return {}
 
 

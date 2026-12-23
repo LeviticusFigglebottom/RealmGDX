@@ -28,8 +28,10 @@ static func tag(site: Dictionary) -> String:
 	if not (v is Dictionary) or (v as Dictionary).is_empty():
 		return ""
 	var h: Dictionary = v
-	return "|h:%s%s,%s,%s,%d,%s" % ["%s:" % h["trade"] if h.has("trade") else "", String(h.get("wealth", "")), String(h.get("role", "")), "+".join(PackedStringArray(h.get("also", []))),
-		int(h.get("household", 0)), "+".join(PackedStringArray(h.get("nature", [])))]
+	var trade := String(h.get("trade", ""))
+	var people := int(h.get("household", 0))
+	return "|h:" + (trade + ":" if h.has("trade") else "") + String(h.get("wealth", "")) + "," + String(h.get("role", "")) + "," + "+".join(PackedStringArray(h.get("also", []))) \
+		+ "," + str(people) + "," + "+".join(PackedStringArray(h.get("nature", [])))
 
 
 ## Puts the home over the household the grammar drew. A house nobody lives in (burnt, ruined) stays empty.
