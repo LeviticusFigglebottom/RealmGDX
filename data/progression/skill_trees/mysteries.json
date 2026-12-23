@@ -75,6 +75,7 @@
       "id": "mysteries_1a",
       "tier": 1,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_cost_mult",
@@ -87,6 +88,7 @@
       "id": "mysteries_1b",
       "tier": 1,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_regen_mult",
@@ -99,6 +101,7 @@
       "id": "mysteries_2a",
       "tier": 2,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_pool_mult",
@@ -111,6 +114,7 @@
       "id": "mysteries_2b",
       "tier": 2,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.regen_wait_mult",
@@ -123,6 +127,7 @@
       "id": "mysteries_3a",
       "tier": 3,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_regen_mult",
@@ -135,6 +140,7 @@
       "id": "mysteries_3b",
       "tier": 3,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_cost_mult",
@@ -147,6 +153,7 @@
       "id": "mysteries_4a",
       "tier": 4,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.regen_wait_mult",
@@ -159,6 +166,7 @@
       "id": "mysteries_4b",
       "tier": 4,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_pool_mult",
@@ -171,6 +179,7 @@
       "id": "mysteries_5a",
       "tier": 5,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_cost_mult",
@@ -188,6 +197,7 @@
       "id": "mysteries_5b",
       "tier": 5,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_regen_mult",
@@ -205,6 +215,7 @@
       "id": "mysteries_6a",
       "tier": 6,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_regen_mult",
@@ -217,6 +228,7 @@
       "id": "mysteries_6b",
       "tier": 6,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_cost_mult",
@@ -229,6 +241,7 @@
       "id": "mysteries_7a",
       "tier": 7,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_pool_mult",
@@ -241,6 +254,7 @@
       "id": "mysteries_7b",
       "tier": 7,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_regen_mult",
@@ -253,6 +267,7 @@
       "id": "mysteries_8a",
       "tier": 8,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_cost_mult",
@@ -270,6 +285,7 @@
       "id": "mysteries_8b",
       "tier": 8,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_pool_mult",
@@ -287,6 +303,7 @@
       "id": "mysteries_9a",
       "tier": 9,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.regen_wait_mult",
@@ -299,6 +316,7 @@
       "id": "mysteries_9b",
       "tier": 9,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_cost_mult",
@@ -311,6 +329,7 @@
       "id": "mysteries_10a",
       "tier": 10,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_pool_mult",
@@ -323,6 +342,7 @@
       "id": "mysteries_10b",
       "tier": 10,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_regen_mult",

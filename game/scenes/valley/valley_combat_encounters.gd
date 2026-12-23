@@ -1115,6 +1115,7 @@ func apply_player_melee_hit(
 		"kill_stamina": SkWeaponFx.fx(sk_host, attacker_slot, ".kill_stamina"),
 		"shove_m": SkWeaponFx.fx(sk_host, attacker_slot, ".shove_m"),
 		"guard_break": bool(moveset.get("heavy", false)) and SkWeaponFx.fx(sk_host, attacker_slot, ".guard_break") >= 1.0,
+		"split": bool(moveset.get("heavy", false)) and SkWeaponFx.fx(sk_host, attacker_slot, ".act_split") >= 1.0,
 		"through_guard": bool(moveset.get("riposte", false)) and SkWeaponFx.fx(sk_host, attacker_slot, ".riposte_through_guard") >= 1.0,
 	}
 
@@ -1345,6 +1346,9 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 		guarded = CombatRules.npc_guards(from_side, float(params.get("windup_s", 1.0)), float(target.get("skill", 0.5)),
 			StringName(String(target.get("last_cut", ""))), hash([tid, int(target.get("hits_taken", 0))]))
 		target["last_cut"] = String(from_side)
+	if guarded and bool(sk_p.get("split", false)) and SkFoeActs.split_shield(target):
+		guard_break = true                          # cloud SK act: heavy.act_split: the shield is in two, and gone
+		sk_p["shield_split"] = true
 	if guarded and String(target.get("state", "")) != "staggered":
 		if guard_break or poise_dmg >= 28.0:
 			_stagger_target(target, float(CombatImpactFeel.stagger_rule().get("guard_break_s", 1.0)) + sk_stagger)
@@ -2173,6 +2177,7 @@ func _brain_select_attack(f: Dictionary, forced_id: String) -> void:
 	f["attack_heavy"] = bool(a.get("guard_break", false)) or aid == "overhead_chop"
 	if forced_id == "":
 		_brain_react(f)
+	SkFoeActs.bare_hands(f)                          # cloud SK acts: a man whose weapon was taken
 
 
 ## b-combat-sys: the answer to what the player keeps doing (data/combat/combat_systems.json ai_reactions). The
@@ -2365,7 +2370,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	# Play review 7: a player with a card open is held from (f.held: no blow begins, _brain_begin_windup); the crag's
 	# own men leave be a player at their chief's parley (truce_zones).
 	var held := has_target and bool(row.get("held", false))
-	f["held"] = held
+	f["held"] = SkFoeActs.tick(f, dt) or held     # cloud SK acts: with dirt in his eyes he begins no blow
 	var truce := is_bandit and not f.has("side") and has_target and in_truce(player_pos)
 
 	# Bandits notice a player within 22 m; the camp then takes its ALERT beat before anybody attacks.
@@ -2605,6 +2610,11 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 		pos = round_it.next(was, pos, dt, player_pos if engaged and closing else (f["home_pos"] as Vector3 if state in ["return", "flee"] else Vector3.INF))
 	if round_it.bent and move_speed_actual > 0.3 and (closing or door != Vector2.INF or not engaged or state in ["return", "flee"]):
 		f["yaw"] = _lerp_angle_step(float(f["yaw"]), atan2(pos.x - was.x, pos.z - was.z), 12.0 * dt)
+	if SkFoeActs.pinned(f):
+		pos = f["pos"]                              # cloud SK acts: an arrow through his foot
+	elif SkFoeActs.blind(f):
+		pos = (f["pos"] as Vector3).lerp(pos, 0.35)
+		f["blocking"] = false
 	if f.has("sf_pace"):
 		pos = (f["pos"] as Vector3).lerp(pos, float(f["sf_pace"]))   # cloud SK magic: a slowed body
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
@@ -3279,6 +3289,7 @@ func start_sparring_duel() -> Dictionary:
 	duelist["state_t"] = 0.0
 	duelist["cooldown_t"] = 0.65
 	duelist["blocking"] = false
+	SkFoeActs.mend(duelist)                          # cloud SK acts: a split shield is another one for the next bout
 	return {
 		"ok": true,
 		"kind": "sparring_duelist",
@@ -3342,6 +3353,7 @@ func _spawn_loot_drop(bandit: Dictionary) -> Dictionary:
 		"material_tier": tier,
 		"shield_kind": sh,
 		"foe_no": foe_no,
+		"disarmed": bool(bandit.get("disarmed", false)),       # cloud SK acts: his weapon is no longer on him
 		"name": String(bandit.get("display_name", "the fallen")),
 		"pos": pos,
 		"picked_up": false,

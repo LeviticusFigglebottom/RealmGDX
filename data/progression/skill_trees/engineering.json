@@ -110,6 +110,7 @@
       "id": "engineering_1a",
       "tier": 1,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "engineering.wage_mult",
@@ -122,6 +123,7 @@
       "id": "engineering_1b",
       "tier": 1,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "engineering.days_mult",
@@ -134,6 +136,7 @@
       "id": "engineering_2a",
       "tier": 2,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "engineering.salvage_frac",
@@ -146,6 +149,7 @@
       "id": "engineering_2b",
       "tier": 2,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "engineering.furnish_mult",
@@ -158,6 +162,7 @@
       "id": "engineering_3a",
       "tier": 3,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "engineering.relief_add",
@@ -170,6 +175,7 @@
       "id": "engineering_3b",
       "tier": 3,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "engineering.plan_fee_mult",
@@ -182,6 +188,7 @@
       "id": "engineering_4a",
       "tier": 4,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "engineering.wage_mult",
@@ -194,6 +201,7 @@
       "id": "engineering_4b",
       "tier": 4,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "engineering.salvage_frac",
@@ -206,6 +214,7 @@
       "id": "engineering_5a",
       "tier": 5,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "engineering.furnish_mult",
@@ -218,6 +227,7 @@
       "id": "engineering_5b",
       "tier": 5,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "engineering.relief_add",
@@ -230,6 +240,7 @@
       "id": "engineering_6a",
       "tier": 6,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "engineering.plan_fee_mult",
@@ -247,6 +258,7 @@
       "id": "engineering_6b",
       "tier": 6,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "engineering.salvage_frac",
@@ -264,6 +276,7 @@
       "id": "engineering_7a",
       "tier": 7,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "engineering.wage_mult",
@@ -276,6 +289,7 @@
       "id": "engineering_7b",
       "tier": 7,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "engineering.relief_add",
@@ -288,6 +302,7 @@
       "id": "engineering_8a",
       "tier": 8,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "engineering.days_mult",
@@ -300,6 +315,7 @@
       "id": "engineering_8b",
       "tier": 8,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "engineering.furnish_mult",
@@ -312,6 +328,7 @@
       "id": "engineering_9a",
       "tier": 9,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "engineering.salvage_frac",
@@ -324,6 +341,7 @@
       "id": "engineering_9b",
       "tier": 9,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "engineering.wage_mult",
@@ -336,6 +354,7 @@
       "id": "engineering_10a",
       "tier": 10,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "engineering.relief_add",
@@ -353,6 +372,7 @@
       "id": "engineering_10b",
       "tier": 10,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "engineering.wage_mult",

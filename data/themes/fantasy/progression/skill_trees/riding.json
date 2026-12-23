@@ -20,8 +20,8 @@
       "doc": "Your whistle carries twice as far: call her from 320 m, not 160."
     },
     "riding_2b": {
-      "name": "Deep Seat",
-      "doc": "A blow must hit 12 harder to throw you from the saddle."
+      "name": "Ride Him Down",
+      "doc": "Shove from the saddle at a trot or faster and she goes shoulder first into the man before you: he is down, she loses way and wind. A levelled spear turns her. You also sit deeper: a blow must hit 12 harder to throw you."
     },
     "riding_3a": {
       "name": "Rough Rider",
@@ -87,5 +87,12 @@
       "name": "Thunder of Hooves",
       "doc": "Blows from the saddle do a quarter more, and it takes 10 more to throw you."
     }
+  },
+  "lines": {
+    "act.riding.down": "She rides him down.",
+    "act.riding.down.slow": "She has no way on: she needs a trot to ride a man down.",
+    "act.riding.down.blown": "She has no wind left for that.",
+    "act.riding.down.nobody": "There is nobody before her.",
+    "act.riding.down.spear": "She will not go onto a levelled spear."
   }
 }

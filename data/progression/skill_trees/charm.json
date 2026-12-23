@@ -82,6 +82,7 @@
       "id": "charm_1a",
       "tier": 1,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "charm.persuade_add",
@@ -94,6 +95,7 @@
       "id": "charm_1b",
       "tier": 1,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "charm.threaten_add",
@@ -106,6 +108,7 @@
       "id": "charm_2a",
       "tier": 2,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "charm.opinion_mult",
@@ -118,6 +121,7 @@
       "id": "charm_2b",
       "tier": 2,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "charm.patience_add",
@@ -130,6 +134,7 @@
       "id": "charm_3a",
       "tier": 3,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "charm.court_add",
@@ -142,6 +147,7 @@
       "id": "charm_3b",
       "tier": 3,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "charm.persuade_add",
@@ -154,6 +160,7 @@
       "id": "charm_4a",
       "tier": 4,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "charm.threaten_add",
@@ -166,6 +173,7 @@
       "id": "charm_4b",
       "tier": 4,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "charm.opinion_mult",
@@ -178,6 +186,7 @@
       "id": "charm_5a",
       "tier": 5,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "charm.persuade_add",
@@ -195,6 +204,7 @@
       "id": "charm_5b",
       "tier": 5,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "charm.threaten_add",
@@ -212,6 +222,7 @@
       "id": "charm_6a",
       "tier": 6,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "charm.court_add",
@@ -224,6 +235,7 @@
       "id": "charm_6b",
       "tier": 6,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "charm.patience_add",
@@ -236,6 +248,7 @@
       "id": "charm_7a",
       "tier": 7,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "charm.persuade_add",
@@ -248,6 +261,7 @@
       "id": "charm_7b",
       "tier": 7,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "charm.threaten_add",
@@ -260,6 +274,7 @@
       "id": "charm_8a",
       "tier": 8,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "charm.opinion_mult",
@@ -272,6 +287,7 @@
       "id": "charm_8b",
       "tier": 8,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "charm.court_add",
@@ -284,6 +300,7 @@
       "id": "charm_9a",
       "tier": 9,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "charm.patience_add",
@@ -301,6 +318,7 @@
       "id": "charm_9b",
       "tier": 9,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "charm.threaten_add",
@@ -318,6 +336,7 @@
       "id": "charm_10a",
       "tier": 10,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "charm.persuade_add",
@@ -330,6 +349,7 @@
       "id": "charm_10b",
       "tier": 10,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "charm.threaten_add",

@@ -194,6 +194,8 @@ var ward_judge: Callable = Callable()
 ## physics tick of the strike's active frames with (actor, clip time before, clip time now, end of the active frames),
 ## so the blow is decided when the blade gets there and the hit-stop holds that pose. Unset: nothing.
 var strike_host: Callable = Callable()
+## cloud SK: (actor) on a shove's active frames: what the hand does by the skill trees' acts (SkActs)
+var shove_host: Callable = Callable()
 var _stance_switch := 0.0     # seconds left of a stance change (no attacks)
 var _pending_knock := Vector3.ZERO
 var _pending_react := []      # [local_dir, strength] applied when the hit-stop ends
@@ -1449,6 +1451,8 @@ func _combat(_dt: float) -> void:
 		var chest := global_transform * Vector3(0, 1.0, float(sh.get("reach", 0.55)))
 		for r: Dictionary in sweeper.overlap_sphere(space, chest, float(sh.get("radius", 0.28)), _hurt_rids):
 			_try_hit(r, {}, _segment(), space)
+		if shove_host.is_valid():
+			shove_host.call(self)
 	_seg_prev = _segment()
 
 

@@ -78,6 +78,7 @@
       "id": "trade_1a",
       "tier": 1,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "trade.buy_mult",
@@ -90,6 +91,7 @@
       "id": "trade_1b",
       "tier": 1,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "trade.sell_mult",
@@ -102,6 +104,7 @@
       "id": "trade_2a",
       "tier": 2,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "trade.station_sales_add",
@@ -114,6 +117,7 @@
       "id": "trade_2b",
       "tier": 2,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "trade.glut_mult",
@@ -126,6 +130,7 @@
       "id": "trade_3a",
       "tier": 3,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "trade.sell_mult",
@@ -138,6 +143,7 @@
       "id": "trade_3b",
       "tier": 3,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "trade.buy_mult",
@@ -150,6 +156,7 @@
       "id": "trade_4a",
       "tier": 4,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "trade.glut_mult",
@@ -162,6 +169,7 @@
       "id": "trade_4b",
       "tier": 4,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "trade.station_sales_add",
@@ -174,6 +182,7 @@
       "id": "trade_5a",
       "tier": 5,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "trade.buy_mult",
@@ -191,6 +200,7 @@
       "id": "trade_5b",
       "tier": 5,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "trade.station_sales_add",
@@ -208,6 +218,7 @@
       "id": "trade_6a",
       "tier": 6,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "trade.sell_mult",
@@ -220,6 +231,7 @@
       "id": "trade_6b",
       "tier": 6,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "trade.buy_mult",
@@ -232,6 +244,7 @@
       "id": "trade_7a",
       "tier": 7,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "trade.station_sales_add",
@@ -244,6 +257,7 @@
       "id": "trade_7b",
       "tier": 7,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "trade.glut_mult",
@@ -256,6 +270,7 @@
       "id": "trade_8a",
       "tier": 8,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "trade.buy_mult",
@@ -268,6 +283,7 @@
       "id": "trade_8b",
       "tier": 8,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "trade.sell_mult",
@@ -280,6 +296,7 @@
       "id": "trade_9a",
       "tier": 9,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "trade.glut_mult",
@@ -297,6 +314,7 @@
       "id": "trade_9b",
       "tier": 9,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "trade.station_sales_add",
@@ -314,6 +332,7 @@
       "id": "trade_10a",
       "tier": 10,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "trade.buy_mult",
@@ -326,6 +345,7 @@
       "id": "trade_10b",
       "tier": 10,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "trade.sell_mult",

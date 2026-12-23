@@ -108,6 +108,7 @@
       "id": "stewardship_1a",
       "tier": 1,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "stewardship.rent_add",
@@ -120,6 +121,7 @@
       "id": "stewardship_1b",
       "tier": 1,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "stewardship.upkeep_mult",
@@ -132,6 +134,7 @@
       "id": "stewardship_2a",
       "tier": 2,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "stewardship.furnish_price_mult",
@@ -144,6 +147,7 @@
       "id": "stewardship_2b",
       "tier": 2,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "stewardship.grace_weeks_add",
@@ -156,6 +160,7 @@
       "id": "stewardship_3a",
       "tier": 3,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "stewardship.max_sets_add",
@@ -168,6 +173,7 @@
       "id": "stewardship_3b",
       "tier": 3,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "stewardship.rent_add",
@@ -180,6 +186,7 @@
       "id": "stewardship_4a",
       "tier": 4,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "stewardship.upkeep_mult",
@@ -192,6 +199,7 @@
       "id": "stewardship_4b",
       "tier": 4,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "stewardship.furnish_price_mult",
@@ -204,6 +212,7 @@
       "id": "stewardship_5a",
       "tier": 5,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "stewardship.grace_weeks_add",
@@ -221,6 +230,7 @@
       "id": "stewardship_5b",
       "tier": 5,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "stewardship.rent_add",
@@ -233,6 +243,7 @@
       "id": "stewardship_6a",
       "tier": 6,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "stewardship.max_sets_add",
@@ -245,6 +256,7 @@
       "id": "stewardship_6b",
       "tier": 6,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "stewardship.upkeep_mult",
@@ -257,6 +269,7 @@
       "id": "stewardship_7a",
       "tier": 7,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "stewardship.rent_add",
@@ -274,6 +287,7 @@
       "id": "stewardship_7b",
       "tier": 7,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "stewardship.grace_weeks_add",
@@ -286,6 +300,7 @@
       "id": "stewardship_8a",
       "tier": 8,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "stewardship.upkeep_mult",
@@ -298,6 +313,7 @@
       "id": "stewardship_8b",
       "tier": 8,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "stewardship.rent_add",
@@ -310,6 +326,7 @@
       "id": "stewardship_9a",
       "tier": 9,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "stewardship.furnish_price_mult",
@@ -327,6 +344,7 @@
       "id": "stewardship_9b",
       "tier": 9,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "stewardship.grace_weeks_add",
@@ -344,6 +362,7 @@
       "id": "stewardship_10a",
       "tier": 10,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "stewardship.rent_add",
@@ -356,6 +375,7 @@
       "id": "stewardship_10b",
       "tier": 10,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "stewardship.upkeep_mult",
