@@ -1,6 +1,6 @@
-# Result 1223_053618_one-trial (part, 2 to come, by GT6)
+# Result 1223_053618_one-trial (final, by GT6)
 - branch: claude/pc-one-trial @ 6578bc11; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly unless said
-- **29 pass, 11 red, 2 to come**; SCRIPT ERROR lines: 0; leaks at exit: test_leaving_asks, test_barrow_end, test_two_journeys, test_barrow_no_standstill --fixed-fps 60, test_ws8b_valley_barrow, test_barrow_mouth, test_ws5c_one_purse, test_w_ledger_law, test_flagon_door, test_key_as_told, test_valley_site_dungeon_mount, test_vault_journey, test_z_first_hour, test_press_every_button, test_flagon_night_counts, test_z_belorgard_fit, test_flagon_night_counts (changed copy: presses ValleyRest card), test_flagon_night_counts (changed copy, prints the hour and the purse), test_wave9_realm_travel, test_flagon_night_counts (changed copy, sits until night, then takes the room), test_town_life_journey, test_road_life_journey
+- **31 pass, 11 red, 0 to come**; SCRIPT ERROR lines: 0; leaks at exit: test_leaving_asks, test_barrow_end, test_two_journeys, test_barrow_no_standstill --fixed-fps 60, test_ws8b_valley_barrow, test_barrow_mouth, test_ws5c_one_purse, test_w_ledger_law, test_flagon_door, test_key_as_told, test_valley_site_dungeon_mount, test_vault_journey, test_z_first_hour, test_press_every_button, test_flagon_night_counts, test_z_belorgard_fit, test_flagon_night_counts (changed copy: presses ValleyRest card), test_flagon_night_counts (changed copy, prints the hour and the purse), test_wave9_realm_travel, test_flagon_night_counts (changed copy, sits until night, then takes the room), test_town_life_journey, test_road_life_journey, test_road_life_journey (run 3), test_road_life_journey (run 2)
 
 **In short: the join is sound. Of the suites asked for these are red, each explained below:** barrow prompts and three data_tools causes (all mended on b6d58511 but for test lines, see 1223_060123_one-trial2), test_dungeon_puzzles_integrated (two old test lines), test_flagon_night (rooms by night only; FN4 perhaps a fault of the game), test_wave7_dungeon_reliquary and test_db_boss_duels (old, same on ad69750d). test_road_life_journey RJ5 (one body popped up in plain view) was not asked for; it is green on ad69750d, and two more runs on b6d58511 tell whether it comes by chance. No SCRIPT ERROR anywhere.
 
@@ -71,6 +71,8 @@ test_flagon_night_counts is green on trial-s4b 427dbe9d (it does not exist on ad
 | test_flagon_night_counts (changed copy, sits until night, then takes the room) | **FAIL** rc=1 | 193 | 0 |
 | test_town_life_journey | pass | 118 | 0 |
 | test_road_life_journey | **FAIL** rc=1 | 368 | 0 |
+| test_road_life_journey (run 3) | pass | 370 | 0 |
+| test_road_life_journey (run 2) | pass | 372 | 0 |
 
 **test_ws8b_valley_barrow** (rc=1, 88 s)
 ```

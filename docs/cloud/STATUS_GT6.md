@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 07:08 UTC (running: 053618_one-trial test_road_life_journey (run 2), 053618_one-trial test_road_life_journey (run 3), 054554_dungeons test_wide_bodies -- --seeds=2 --only=barrow,beast_nest,catacomb,cave,crypt,cult_shrine, 054554_dungeons test_wide_bodies -- --seeds=2 --only=delve_hold,dragon_roost,fey_hollow,flooded_depth,haunted_manor,ice_cavern; 18 suites waiting)
+Heartbeat: 2026-12-23 07:09 UTC (running: 054554_dungeons test_wide_bodies -- --seeds=2 --only=barrow,beast_nest,catacomb,cave,crypt,cult_shrine, 054554_dungeons test_wide_bodies -- --seeds=2 --only=delve_hold,dragon_roost,fey_hollow,flooded_depth,haunted_manor,ice_cavern, 054125_people test_home_land (on ad69750d, the feeder it stands on); 15 suites waiting)
 
 ## Now
 | request | branch | commit | state |
@@ -8,7 +8,7 @@ Heartbeat: 2026-12-23 07:08 UTC (running: 053618_one-trial test_road_life_journe
 | 051757_people | claude/prod-people-2 | ea7fd928 | 6/6 done, 2 red |
 | 035826_dungeons | claude/prod-wide-bodies | 5eed965a | 8/8 done, 1 red |
 | 052011_dungeons | claude/prod-bow-probe | 49da8971 | 4/4 done, 0 red |
-| 053618_one-trial | claude/pc-one-trial | 6578bc11 | 40/42 done, 11 red |
+| 053618_one-trial | claude/pc-one-trial | 6578bc11 | 42/42 done, 11 red |
 | 054125_people | claude/people-bearing | 66df3d8f | 7/8 done, 1 red |
 | 053618_one-trial_base | claude/one (feeder claude/cloud-z-one) | ad69750d | 5/5 done, 3 red |
 | 054554_dungeons | claude/prod-wide-bodies | c9b28ceb | 0/12 done, 0 red |
@@ -21,7 +21,7 @@ Heartbeat: 2026-12-23 07:08 UTC (running: 053618_one-trial test_road_life_journe
 | 063217_dungeons | claude/prod-looker | c99b5ec2 | 1/1 done, 0 red |
 | 063423_dungeons | claude/prod-moments | 1a8cc440 | 11/11 done, 5 red |
 | 064420_people | claude/people-bearing | bfe4d3ff | 13/13 done, 1 red |
-| 070437_people | claude/people-bearing | 285ef28f | 0/2 done, 0 red |
+| 070437_people | claude/people-bearing | 285ef28f | 2/2 done, 0 red |
 
 ## Log
 - 2026-12-23 05:18 UTC: GT6 session started; toolchain building.
