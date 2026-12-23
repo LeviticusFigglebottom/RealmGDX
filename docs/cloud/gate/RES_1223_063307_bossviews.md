@@ -1,6 +1,6 @@
-# Result 1223_063307_bossviews (part, 07:00 UTC)
+# Result 1223_063307_bossviews (part, 07:04 UTC)
 - branch: claude/prod-weapons-both-views @ ac0fc425; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 3 pass, 0 red; SCRIPT ERROR 0; leaks at exit: none
+- 4 pass, 0 red; SCRIPT ERROR 0; leaks at exit: none
 
 **1. The measure is sound:** barrow_king alone runs through; its rows are below, the six parts follow.
 
@@ -247,6 +247,36 @@ test_db_boss_answers:
 SUMMARY: 10/10 PASS, 0 FAIL
 ```
 
+test_vault_warden_answers_--player-session:
+```
+  [PASS] BA0 he is taken on
+  [PASS] BA0 there is floor before him
+| boss | phase | blow | shown s | stands | guards | parry, s before | dodge, s before | walks back | broken guard: free / next blow s | time s |
+|---|---|---|---|---|---|---|---|---|---|---|
+| vault_warden | 1 | overhead | 0.94 | hit, 19% health, 0% wind | blocked, 5% health, 8% wind | 0.08 to 0.03 | 0.13 to 0.03 | missed, 0% health, 0% wind | - | 0.91 |
+| vault_warden | 1 | left_cut | 0.68 | hit, 13% health, 0% wind | blocked, 3% health, 5% wind | 0.08 to 0.03 | 0.13 to 0.03 | missed, 0% health, 0% wind | - | 0.65 |
+| vault_warden | 1 | thrust | 0.79 | hit, 17% health, 0% wind | blocked, 4% health, 6% wind | 0.08 to 0.03 | 0.13 to 0.03 | hit, 16% health, 0% wind | - | 0.76 |
+| vault_warden | 1 | right_cut | 0.68 | hit, 13% health, 0% wind | blocked, 3% health, 5% wind | 0.08 to 0.03 | 0.13 to 0.03 | missed, 0% health, 0% wind | - | 0.65 |
+| vault_warden | 1 | great_sweep | 1.35 | hit, 24% health, 0% wind | guard_break, 0% health, 29% wind | none | 0.13 to 0.03 | missed, 0% health, 0% wind | 0.90 / 1.90 | 1.32 |
+| vault_warden | 2 | great_sweep | 1.19 | hit, 26% health, 0% wind | guard_break, 0% health, 35% wind | none | 0.13 to 0.03 | missed, 0% health, 0% wind | 0.90 / 1.60 | 1.16 |
+| vault_warden | 2 | thrust | 0.69 | hit, 19% health, 0% wind | blocked, 5% health, 8% wind | 0.08 to 0.03 | 0.13 to 0.03 | hit, 19% health, 0% wind | - | 0.66 |
+| vault_warden | 2 | left_cut | 0.59 | hit, 15% health, 0% wind | blocked, 4% health, 6% wind | 0.08 to 0.03 | 0.13 to 0.03 | missed, 0% health, 0% wind | - | 0.56 |
+| vault_warden | 2 | right_cut | 0.59 | hit, 14% health, 0% wind | blocked, 4% health, 6% wind | 0.08 to 0.03 | 0.13 to 0.03 | missed, 0% health, 0% wind | - | 0.56 |
+| vault_warden | 2 | overhead | 0.83 | hit, 23% health, 0% wind | blocked, 6% health, 9% wind | 0.08 to 0.03 | 0.13 to 0.03 | missed, 0% health, 0% wind | - | 0.80 |
+| vault_warden | 2 | overhead, turns to great_sweep | 0.78 | hit, 27% health, 0% wind | guard_break, 0% health, 32% wind | none | 0.13 to 0.03 | missed, 0% health, 0% wind | 0.90 / 2.10 | 0.75 |
+  [PASS] BA1 every blow hurts one who stands (11 blows)
+  [PASS] BA2 every blow can be dodged (11 blows)
+  [PASS] BA3 what is not shown as unguardable can be held and parried (11 blows)
+  [PASS] BA4 in every phase a parry, a dodge and a guard each answer something (11 blows)
+  [PASS] BA5 a broken guard is up again before the next blow lands (11 blows)
+  [PASS] BA6 every blow is seen in time to answer it (11 blows)
+  [PASS] BA7 no blow is shown for less than 0.51 s (11 blows)
+  [PASS] BP the false overhead is drawn as the great sweep once it has turned
+  [PASS] BF1 planted: a Warden no guard and no parry holds is named
+  [PASS] BF2 planted: a Warden who shows nothing is named
+SUMMARY: 12/12 PASS, 0 FAIL
+```
+
 test_db_bots:
 ```
   [PASS] BT1 the full sample is every kind x every size band (25 x 4)
@@ -423,6 +453,7 @@ S|ash_spear|eq|blows 8|dodge met 100 %|parry met 82 %
 |---|---|---|---|---|
 | test_db_boss_answers | PASS | 642 | 2.3 |  |
 | test_db_bots | PASS | 405 | 2.7 |  |
+| test_vault_warden_answers:--player-session | PASS | 82 | 4.2 |  |
 | views_barrow_king | PASS | 133 | 2.1 |  |
 
-To come: test_vault_warden_answers:--player-session, views_part_1_of_6, views_part_2_of_6, views_part_3_of_6, views_part_4_of_6, views_part_5_of_6, views_part_6_of_6
+To come: views_part_1_of_6, views_part_2_of_6, views_part_3_of_6, views_part_4_of_6, views_part_5_of_6, views_part_6_of_6
