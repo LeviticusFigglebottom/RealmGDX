@@ -498,6 +498,14 @@ $godotSuites = @(
     @{ Name = "test_enlist_walk"; Script = "res://tests/war/test_enlist_walk.gd" },
     @{ Name = "test_enlist_frontier"; Script = "res://tests/war/test_enlist_frontier.gd" },
     @{ Name = "test_enlist_absent"; Script = "res://tests/war/test_enlist_absent.gd" },
+    # Cloud U laws: the laws of a realm (pure, seconds); the book over a live Chronicle (a real succession cried, prices, beds, slips,
+    # saves; a minute); then a law that costs and a law that forbids, met by keys from New Journey, with F5/F9.
+    @{ Name = "test_realm_laws"; Script = "res://tests/laws/test_realm_laws.gd" },
+    @{ Name = "test_realm_law_book"; Script = "res://tests/laws/test_realm_law_book.gd" },
+    @{ Name = "test_laws_journey"; Script = "res://tests/laws/test_laws_journey.gd" },
+    # G075: the bridge-warden and the collector stop the player, name the law, wait for yes or no; walking on is a refusal.
+    @{ Name = "test_stop_and_ask_toll"; Script = "res://tests/laws/test_stop_and_ask_toll.gd" },
+    @{ Name = "test_stop_and_ask_tithe"; Script = "res://tests/laws/test_stop_and_ask_tithe.gd" },
     # Cloud CT: town life, pure (catalogue, plan, hours, crises, the restock loop, prices in the band, acts, save; planted faults).
     @{ Name = "test_town_model"; Script = "res://world/townlife/tests/test_town_model.gd" },
     # Cloud CT days: what goes on in a town over days, pure (choice by the world, beats, endings, marks, the regular, the save; planted faults).

@@ -28,6 +28,9 @@ var _m9_world: M9WorldState = null
 var world_seed: int = 909
 var current_tick: int = 0
 var law_regime: String = "free"
+## Cloud U laws: the regime of the realm that holds the walked town (RealmLawBook.apply), used while the world's
+## magic.legality is "culture" (each people decides).
+var realm_regime: String = "free"
 var systems_magic_enabled: bool = true
 var knob_wild_surges: float = 1.0
 var rng_salt_mag: int = 0
@@ -92,7 +95,7 @@ func sync_knobs(knobs: Dictionary) -> void:
 	if not cfg.is_empty():
 		composer.configure(cfg)
 	if knobs.has("magic.legality"):
-		set_law_regime(String(knobs["magic.legality"]))
+		set_law_regime(realm_regime if String(knobs["magic.legality"]) == "culture" else String(knobs["magic.legality"]))
 	elif knobs.has("magic.law"):
 		set_law_regime(String(knobs["magic.law"]))
 	if knobs.has("systems.magic"):
@@ -496,7 +499,7 @@ func _is_cast_illegal(player_slot: int, recipe: Dictionary) -> bool:
 		"feared":
 			return lcls in ["harmful", "destructive", "feared", "forbidden"]
 		"licensed":
-			return not bool(_slot_licensed.get(player_slot, false)) and (lcls in ["harmful", "destructive", "feared"])
+			return not bool(_slot_licensed.get(player_slot, false))     # legality.json: "unlicensed:*", whatever the spell
 		_:
 			return false
 

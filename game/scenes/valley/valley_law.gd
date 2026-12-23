@@ -504,6 +504,19 @@ func post_bounty(slot: int, ev: int) -> int:
 func fine_for(ev: int) -> int:
 	var s: Object = store()
 	var e: Dictionary = s.events.get(ev, {})
+	var usual := _usual_fine(ev)
+	# Cloud U laws: a realm that writes a price for the crime (a licence, the wood, a hurt) is asked first. Laying hands
+	# on the watch is no family's quarrel.
+	var book := RealmLawBook.of(session)
+	var dk := int(e.get("deed_kind", -1))
+	if book == null or dk < 0 or dk >= E.DEED_KINDS.size() or String(s.token(int(e.get("subkind", 0)))) == RESIST_SUBKIND:
+		return usual
+	return book.fine(String(E.DEED_KINDS[dk]), usual)
+
+
+func _usual_fine(ev: int) -> int:
+	var s: Object = store()
+	var e: Dictionary = s.events.get(ev, {})
 	if int(e.get("deed_kind", -1)) == E.deed_kind(&"Arson"):
 		if String(s.token(int(e.get("subkind", 0)))) != "granary":
 			return ARSON_CP
@@ -645,6 +658,10 @@ static func _crime_word(kind: String, subtype: String = "") -> String:
 	if subtype == ValleyService.DEED_SUBKIND:
 		return ServiceTerms.words("charge")
 	match kind:
+		"IllegalCasting":
+			return "casting without a licence"
+		"Poach":
+			return "poaching"
 		"Theft", "Pickpocket":
 			return "theft"
 		"Arson":
@@ -822,6 +839,9 @@ func refuses_rest(slot: int) -> bool:
 	var d := deeds()
 	if d == null or d.get(&"store") == null:
 		return false
+	var book := RealmLawBook.of(session)
+	if book != null and book.stands("guest_right"):
+		return false                              # cloud U laws: nobody is taken from under an inn's roof
 	return not (d.call(&"arrest_goal", slot) as Dictionary).is_empty() and not disguised(slot)
 
 

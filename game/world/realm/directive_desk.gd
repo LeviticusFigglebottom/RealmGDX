@@ -492,7 +492,7 @@ func issue(player_slot: int, directive_id: String, opts: Dictionary = {}) -> Dic
 		if String(_event_kind_name(int(ev.get("kind", 0)))) == "PolicyEnacted":
 			res["ok"] = true
 			res["event_id"] = int(ev.get("id", 0))
-			res["text"] = _body(String(ev.get("text", "")), int(ev.get("tick", 0)))
+			res["text"] = RealmLawBook.with_motive(session, ev, _body(String(ev.get("text", "")), int(ev.get("tick", 0))))
 			res["place"] = int(ev.get("place", 0))
 	if not bool(res["ok"]):
 		var rej: Array = ch.call(&"directive_rejections", 0)

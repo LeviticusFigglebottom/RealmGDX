@@ -721,7 +721,7 @@ func try_interact(slot: int) -> bool:
 func _use(slot: int, kind: String) -> bool:
 	match kind:
 		"well":
-			drink(slot, true)
+			drink(slot, true, RealmLawLife.at_well(host, slot))      # cloud U laws: a water right asks its copper
 			return true
 		"river":
 			drink(slot, false)
@@ -736,13 +736,13 @@ func _use(slot: int, kind: String) -> bool:
 
 
 ## Water: the well is clean; the river is not (FullNeedsDiseaseSim may give the ague).
-func drink(slot: int, clean: bool) -> Dictionary:
+func drink(slot: int, clean: bool, law_line := "") -> Dictionary:
 	var s := _session()
 	if s == null or not active():
 		return {"ok": false}
 	drain_to_now(slot, false)
 	var r := s.submit_sim_command(slot, &"needs_consume", {"kind": "water", "amount": 60.0 if clean else 50.0, "tainted": not clean})
-	_toast(L["drank_well"] if clean else L["drank_river"])
+	_toast((L["drank_well"] if clean else L["drank_river"]) + (" " + law_line if law_line != "" else ""))
 	_after_drain(slot)
 	return r
 

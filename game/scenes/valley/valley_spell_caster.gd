@@ -440,6 +440,7 @@ func _attach_site(site: ValleyMatterSite, meshes: Dictionary = {}) -> ValleyMatt
 	var magic := MagicSystem.new(data, site.region, site.actors, site.deeds)
 	magic.apply_knobs(knobs)
 	magic.will = will
+	magic.legality = _plain_cast_illegal     # cloud U laws: a plain spell stands under the same law as a composed one
 	magic.knobs["magic.will_regen"] = 0.0     # Will is the caster's (charge_will / _regen_will), with or without a site
 	magic.cast_refused.connect(func(actor: int, spell: String, why: String) -> void:
 		cast_refused.emit(_slot_of_actor(actor), spell, why))
@@ -458,6 +459,22 @@ func _attach_site(site: ValleyMatterSite, meshes: Dictionary = {}) -> ValleyMatt
 		_add_view(site, magic, meshes)
 	site_added.emit(site)
 	return site
+
+
+## Cloud U laws: whether the actor's plain spell `row` is against the law here (MagicSystem.legality).
+func _plain_cast_illegal(actor_id: int, row: Dictionary) -> bool:
+	var ps := _slot_of_actor(actor_id)
+	return ps >= 0 and m9_bridge != null and m9_bridge._is_cast_illegal(ps, row)
+
+
+## A spell that meets no matter site is no less seen: against the law here, the deed sink hears it as MagicSystem would
+## have told it (kind, agent, slot, place).
+func _law_on_bare_ground(player_slot: int, actor_id: int, spell: String, at: Vector3) -> void:
+	var row: Dictionary = data.spell(spell)
+	if not deed_sink.is_valid() or not _plain_cast_illegal(actor_id, row):
+		return
+	deed_sink.call({"kind": MatterDeeds.Kind.ILLEGAL_CASTING, "kind_name": "IllegalCasting", "slot": player_slot, "agent": actor_id,
+		"place": at, "magnitude": 1.0, "subkind": StringName(String(row.get("act_tag", ""))), "targets": []})
 
 
 ## The site whose box holds a world point, else the nearest within `reach` metres of its centre (or null).
@@ -602,6 +619,7 @@ func cast(player_slot: int, world_origin: Vector3, world_point: Vector3, touch :
 	if site == null:
 		out.ok = true
 		out.why = "still waking" if not _pending.is_empty() else "no matter here"
+		_law_on_bare_ground(player_slot, int(p.actor), spell, world_origin)
 		cast_submitted.emit(player_slot, out)
 		return out
 	var n := int(_seq.get(player_slot, 0)) + 1
