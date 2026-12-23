@@ -5,6 +5,8 @@ Start a New Journey; you arrive in Belorgard at three in the afternoon, with the
 ## Living in town
 - **Hard times show.** In a famine people queue at the granary and argue on the square; after a fire a crowd
   gathers at the ruin. Talk, prices and the notice board mention it.
+- **The town quarrels.** From your second day two people have it out on the square over grain, tolls or the watch's pay.
+  Step up (E) to say a word or do a piece of work for either; somebody runs up to tell you how it ended, and prices follow.
 - **A house.** Eastgate Cottage (east side), 200 coppers: sleep, store, furnish or let it.
 - **Needs.** Drink at the well, eat at the Flagon's hatch, and see Matron Edyth if fever goes round.
 
@@ -21,14 +23,16 @@ Start a New Journey; you arrive in Belorgard at three in the afternoon, with the
 ## Family and home
 - **Build a home.** The land agent sits on the south road past the stable. Buy a plot, pick a plan and pay the
   builders; it rises over days and can hold a shop.
-- **Courtship.** "Court" a resident, marry on the green, raise up to three children; an heir carries on.
+- **Courtship.** "Court" a resident, marry on the green, raise up to three children; an heir carries on. After the wedding they live in the house you bought.
 - **Pets and fun.** A stray hound and a cat wait at the Flagon. Evenings bring dice and a performer's barrel.
 - **Companions.** Six wait in town (Hilda and Alden at the Flagon door, Bram at the yard); they follow, talk, camp.
+  One who is loyal fights better beside you, and may leave you a house.
 
 ## Law and crime
 - **Factions.** The hall north of the notice board: join, rise, vote on motions that change prices.
 - **Crime.** A theft somebody saw brings the watch within the hour. Caught thieves sit in the lock-up east of town; a hooded fence works behind the Flagon at night;
   the wanted can face the assize.
+- **Long hours pass behind a card**: a sleep, a shift, the cell.
 - **Losing a fight costs you.** You may be robbed, captured, left in debt or wounded.
 
 ## War and the realm
@@ -61,6 +65,10 @@ Start a New Journey; you arrive in Belorgard at three in the afternoon, with the
 - **Road encounters** at 3, to meet things quickly.
 - **A Merchant's Life** is offered only with the wide country on: his trade is on the roads.
 - **Permadeath**, if you want to play on as your heir.
+
+## The first hour
+- Ask to be shown the valley and new things come one at a time: before Marta welcomes you at the Flagon, only one of the
+  companions, strays or stories on the way speaks to you. Say you know these roads, and everything answers at once.
 
 ## Known gaps
 - Many figures are stand-ins and beasts are fought by odds. Nothing has been checked on a real graphics card yet.

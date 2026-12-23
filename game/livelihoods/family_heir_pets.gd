@@ -364,6 +364,11 @@ func designate_heir(player_slot: int, heir_id: String) -> Dictionary:
 ## Atomic Heir Succession: transfers deeds, homesteads, heirlooms, taxed coin,
 ## faction standing fraction & surname cleanly on retirement or permadeath!
 ## Negative control: rejects cleanly with ZERO mutation if no eligible heir exists.
+## Lane N: Callable(player_slot, child) -> bool, whether a child is grown enough to take up the road; set by the walked
+## valley (ValleyFamily.is_grown), so that neither the talk, the ledger page nor a death seats a newborn. Not saved.
+var heir_ready := Callable()
+
+
 func execute_heir_succession(
 	player_slot: int,
 	cause: String = "retirement",
@@ -391,6 +396,8 @@ func execute_heir_succession(
 	if heir_idx < 0:
 		heir_idx = 0
 	var heir: Dictionary = (children[heir_idx] as Dictionary).duplicate(true)
+	if heir_ready.is_valid() and not bool(heir_ready.call(player_slot, heir)):
+		return {"ok": false, "error": "heir_too_small"}
 
 	# Stage every transferred value cleanly
 	var tax_rate := clampf(_finite_float(inheritance_tax_rate, DEFAULT_INHERITANCE_TAX), 0.0, 0.50)

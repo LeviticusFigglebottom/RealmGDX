@@ -216,6 +216,8 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		stray_pos[String(sd["pet_id"])] = _ground(_off(door, out, side, sd.get("offset", [4.0, 0.0])))
 	green_pos = _ground(world.world_pos(Vector3(world.anchors.green_centre))) if world.anchors.has("green_centre") else door
 	_name_lineage(_slot())
+	if _family() != null:
+		_family().heir_ready = func(_s: int, c: Dictionary) -> bool: return is_grown(c)
 	_place_pets(_slot())
 	_build_visuals()
 	_day_seen = day()
@@ -405,7 +407,7 @@ func _add_child_person(slot: int, child: Dictionary) -> int:
 # ------------------------------------------------------------------ the spouse at home
 
 ## Where the spouse sleeps: a home lane's lot when it gives one the residents can walk to
-## (`ValleyHomestead.resident_home_lot(slot)`, lane N part home; read at runtime), else the Flagon.
+## (`ValleyWeave.resident_home_lot(slot)`: the finished homestead, or a house bought in town), else the Flagon.
 func home_lot(slot: int) -> String:
 	var hm := _home_node()
 	if hm != null and hm.has_method(&"resident_home_lot"):
@@ -458,6 +460,13 @@ func _keep_spouse_home(slot: int) -> void:
 		if not _orig_home.has(key):
 			_orig_home[key] = String(ag.person.get("home", ""))
 		ag.person["home"] = lot
+		# Out of sight behind the old door, or on the way to it: the new door is theirs from now on.
+		if r.places != null and r.places.homes.has(lot):
+			var door := (r.places.homes[lot] as Dictionary)["door"] as Vector2
+			if ag.phase == ValleyResidents.PH_INDOORS:
+				ag.pos = r.places.ground(door)
+			elif ag.phase == ValleyResidents.PH_WALK and ag.final_phase == ValleyResidents.PH_INDOORS:
+				r._route(ag, door)
 
 
 func spouse_home(slot: int) -> String:
@@ -504,9 +513,20 @@ func is_kin(slot: int, npc: int) -> bool:
 	return false
 
 
-## Whether child `c` is old enough for the road to be handed to it by choice (`children.grown_after_days`).
+## The child who would take up the road now: the named heir when grown, else the eldest who is; {} when none is.
+func grown_heir(slot: int) -> Dictionary:
+	var h := heir_of(slot)
+	if not h.is_empty() and is_grown(h):
+		return h
+	for c_v: Variant in (state(slot).get("children", []) as Array):
+		if is_grown(c_v as Dictionary):
+			return c_v as Dictionary
+	return {}
+
+
+## Whether child `c` is old enough to take up the road, by choice or after a death (`children.grown_after_days`).
 func is_grown(c: Dictionary) -> bool:
-	return day() - int(c.get("born_day", -999999)) >= int(sec("children").get("grown_after_days", 20))
+	return planted_any_age or day() - int(c.get("born_day", -999999)) >= int(sec("children").get("grown_after_days", 20))
 
 
 ## Whether `npc` may be courted by `slot`: {"ok", "why"}. Grown, not wed to another, not set against the player,
@@ -880,10 +900,19 @@ func hold_wedding(slot: int) -> Dictionary:
 
 ## Hands the family's road to the heir ("retirement" by choice, "permadeath" on death): the sim's atomic succession
 ## through the bus (the causal ripple moves deeds, items and heirlooms), then the store's records and the town's word.
+## Planted fault for the tests: a newborn may take the seat (QA AUDIT_5 no. 4: wedding on day 4, emperor on day 6).
+static var planted_any_age := false
+
+
 func hand_on(slot: int, cause: String) -> Dictionary:
 	var before := state(slot)
 	if (before.get("children", []) as Array).is_empty():
 		return {"ok": false, "error": "no_eligible_heir"}
+	var next := grown_heir(slot)
+	if next.is_empty():
+		return {"ok": false, "error": "heir_too_small"}
+	if String(next["heir_id"]) != String(before.get("designated_heir_id", "")):
+		submit(slot, &"family_designate_heir", {"heir_id": String(next["heir_id"])})     # the named one is still small: the grown one takes it up
 	var parent := String(before.get("full_name", ""))
 	var r := submit(slot, &"heir_succeed", {"cause": cause})
 	last_result = r
@@ -924,18 +953,18 @@ func hand_on(slot: int, cause: String) -> Dictionary:
 
 
 func _on_player_died() -> void:
-	if not (state(_slot()).get("children", []) as Array).is_empty():
+	if not grown_heir(_slot()).is_empty():
 		_death_pending = 0.0
 
 
 ## combat.permadeath (an ironman journey): "death ends the character". The valley's hero is downed rather than killed
-## (RigActor reads the combat defaults), so under permadeath a fall with an heir to follow is that death; without an
-## heir, or without permadeath, the hero gets up as before.
+## (RigActor reads the combat defaults), so under permadeath a fall with a grown heir to follow is that death; without
+## one, or without permadeath, the hero gets up as before.
 func _on_player_downed(_info: Variant = null) -> void:
 	var s := _session()
 	if s == null or s.game_session == null or not AutosaveManager.is_ironman_session(s.game_session):
 		return
-	if not (state(_slot()).get("children", []) as Array).is_empty():
+	if not grown_heir(_slot()).is_empty():
 		_death_pending = 0.0
 
 

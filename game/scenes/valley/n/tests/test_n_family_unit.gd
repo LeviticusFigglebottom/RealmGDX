@@ -121,6 +121,14 @@ func _run() -> void:
 	talk.choose("family:household")
 	var heir0: Dictionary = (vf._live_state(slot)["children"] as Array)[0]
 	_ok("RETIRE", "a child of a few days is too small for the road", not ValleyFamily.has_menu_row(talk.last_response, "family:retire") and str(talk.last_response.get("lines", [])).contains("too small"))
+	var early := vf.hand_on(slot, "permadeath")
+	ValleyFamily.planted_any_age = true
+	var newborn := not vf.grown_heir(slot).is_empty()
+	ValleyFamily.planted_any_age = false
+	_ok("RETIRE", "nor does he take the seat by a death (AUDIT_5 no. 4); without the rule he would", String(early.get("error", "")) == "heir_too_small" and newborn
+		and int(vf.state(slot).get("generation", 1)) == 1)
+	var page: Dictionary = sess.submit_sim_command(slot, &"heir_succeed", {"cause": "retirement"})
+	_ok("RETIRE", "nor by the ledger's page", not bool(page.get("ok", true)) and int(vf.state(slot).get("generation", 1)) == 1, str(page.get("error", "")))
 	heir0["born_day"] = vf.day() - int(ValleyFamily.sec("children")["grown_after_days"])       # the days it takes to grow, not waited out
 	talk.choose("family:household")
 	_ok("RETIRE", "it offers to hand the road on", ValleyFamily.has_menu_row(talk.last_response, "family:retire"))

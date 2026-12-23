@@ -489,6 +489,7 @@ func award_bandit_loot(slot: int, drop: Dictionary) -> Dictionary:
 	if led == null or not led.is_slot_active(slot):
 		return {"ok": false, "error": "no ledger"}
 	var body := LootBody.of_drop(session, drop)
+	body.coin_cp = ValleyCompanionLife.loot_coin(host, slot, body.coin_cp)
 	var got := body.take_all(slot)
 	var out := {"ok": true, "source_id": String(drop.get("source_id", drop.get("id", "bandit"))), "weapon_item_id": 0, "items": got["item_ids"],
 		"hoard": {"ok": true, "coin_cp": got["coin_cp"], "commodities_count": got["spoil"], "item_ids": got["item_ids"]}}
@@ -547,10 +548,11 @@ func award_hoard_result(slot: int, loot: Dictionary) -> Dictionary:
 		else:
 			comms[key] = {"id": String((c as Dictionary).get("id", "")), "count": n, "freshness_state": "fresh",
 				"quality_band": "common", "unit_kg": 0.25}
-	st["coin"] = int(st.get("coin", 0)) + int(loot.get("coin_cp", 0))
+	var coin := ValleyCompanionLife.loot_coin(host, slot, int(loot.get("coin_cp", 0)))
+	st["coin"] = int(st.get("coin", 0)) + coin
 	if session.purse != null:
 		session.purse.reconcile(slot)
-	return {"ok": true, "slot": slot, "item_ids": ids, "coin_cp": int(loot.get("coin_cp", 0)),
+	return {"ok": true, "slot": slot, "item_ids": ids, "coin_cp": coin,
 		"source": String(loot.get("occupant_id", ""))}
 
 
