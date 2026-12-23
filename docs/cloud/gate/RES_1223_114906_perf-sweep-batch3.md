@@ -1,4 +1,4 @@
-# Result 1223_114906_perf-sweep-batch3 (partial, 12:23 UTC, by GT5; 5 of 7)
+# Result 1223_114906_perf-sweep-batch3 (partial, 13:35 UTC, by GT5; 6 of 7)
 - taken by GT5, 2026-12-23 11:49 UTC
 - branch: claude/pc-one-batch3 @ f4168316; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -9,8 +9,9 @@
 | test_region_sweep_on_022f03905 | PASS | 296 | 2.8 | 0 | 0 |
 | test_region_sweep_alone | **red** (exit 1) | 317 | 3.8 | 0 | 0 |
 | test_region_sweep_on_10e2deb5c | **red** (exit 1) | 341 | 3.7 | 0 | 0 |
+| test_region_sweep_on_ce0dafb82 | **red** (exit 1) | 308 | 2.8 | 0 | 0 |
 
-Still to come: test_region_sweep_on_ce0dafb82, test_region_sweep_on_dffc4183a
+Still to come: test_region_sweep_on_dffc4183a
 
 ### test_region_sweep: 1 lines
 ```
@@ -63,6 +64,17 @@ ok   static memory is back where it began: 2129 MB before, 2657 MB at the peak o
 FAIL east to west (2120 m in 64 s): the ground under the focus was live at every one of 321 looks (17 misses) and so was the ground 250 m ahead (163 misses)
 FAIL corner to corner (2998 m in 91 s): the ground under the focus was live at every one of 454 looks (0 misses) and so was the ground 250 m ahead (99 misses)
 REGION SWEEP: 2 FAILED
+```
+
+### test_region_sweep_on_ce0dafb82: 1 lines
+```
+FAIL static memory is back where it began: 1170 MB before, 1709 MB at the peak of the sweep, 1230 MB after
+```
+
+### test_region_sweep_on_ce0dafb82: failing lines
+```
+FAIL static memory is back where it began: 1170 MB before, 1709 MB at the peak of the sweep, 1230 MB after
+REGION SWEEP: 1 FAILED
 ```
 
 ## Notes
