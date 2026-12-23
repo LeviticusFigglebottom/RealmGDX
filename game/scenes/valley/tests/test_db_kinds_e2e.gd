@@ -172,6 +172,10 @@ func _run() -> void:
 			continue
 		vw.teleport_player(lv.player_actor, sd._stand_world(slot, (st.built.mission_points[id] as Dictionary).pos as Vector3i))
 		await _frames(4)
+		for _i in 60:                    # (the HUD asks again a few times a second, not every frame)
+			if hud_words(lv) == lv.interact_prompt():
+				break
+			await _frames(1)
 		used[lv.interact_prompt()] = hud_words(lv)
 	used.erase("")
 	print("     below ground: \"%s\"; %s" % [way, str(used)])
