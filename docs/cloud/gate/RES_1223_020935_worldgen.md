@@ -1,7 +1,7 @@
 # Result 1223_020935_worldgen: the ways rule on one commit (02:29 UTC, by GT3; 1 runs done)
 - branch: claude/prod-worldgen2 @ 05c7bd30; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, 3 other jobs beside; SCRIPT ERROR 0
 
-**Final: sets 0, 1, 3, 4, 5 and 6 without a place, set 2 with one: a slope of 0.33 at a gate of the hearthfolk village hamlet_3, (522.0, -197.2). All suites and data_tools green.**
+**Set 2 is green (it was red on f0249184 at a village gate), so the others follow.**
 
 ## test_ways_ridden
 | set | verdict | seconds | lines with 9 leading blanks |
