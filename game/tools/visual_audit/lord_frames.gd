@@ -1,0 +1,113 @@
+extends "res://tools/visual_audit/dungeon_kind_frames.gd"
+## The lords of the halls (data/creatures/boss_*.json) in their own hall and its light, beside a man, at every moment that
+## matters: standing, each tell, struck, staggered, dying, and through a man's own eyes from behind his shield.
+##   godot --path game --script res://tools/visual_audit/lord_frames.gd -- out=<dir> kinds=barrow,cave tier=3 [lords=a,b] [only=rear,dead]
+
+const LORDS := {"barrow": "boss_barrow_king", "cave": "boss_pillar_troll", "lair": "boss_roost_dragon"}
+
+
+func _kind(kind: String) -> void:
+	if kind == "lair":
+		((SiteDungeonPlanner.theme_kinds().kinds as Dictionary)[kind] as Dictionary)["last_style"] = "roost"
+	await super._kind(kind)
+
+
+func _level(kind: String, lv: int, nl: int, _want: Array, _seen: Dictionary) -> void:
+	if lv < nl - 1:
+		return
+	var st := _lv.world.site_dungeons.state(SLOT)
+	var b: Dictionary = st.built
+	var best: DungeonBestiary = st.bestiary
+	var id := String(LORDS[kind])
+	var room := ""
+	for r: Dictionary in (st.plan.levels[lv] as Dictionary).rooms.values():
+		if String(r.role) == "boss":
+			room = String(r.id)
+	best.occupants.clear()                       # nobody else in it
+	best.visible = false
+	var sp := CreatureLibrary.spec_of(id)
+	var tall := float(sp["stature"]["height"])
+	var off := float(sp["stature"]["radius"]) + (2.3 if tall < 5.0 else 8.0)
+	var rm: Dictionary = b.rooms[room]
+	var fy := float((rm.lo as Vector3i).y)
+	# he stands where there is most room round him, and looks the way it is longest
+	var at := Vector3.ZERO
+	var yaw := 0.0
+	var most := -1.0
+	for z in range(rm.lo.z + 16, rm.hi.z - 15, 12):
+		for x in range(rm.lo.x + 16, rm.hi.x - 15, 12):
+			var c := Vector3(x, fy + 14.0, z)
+			if not _open(b, c) or _open(b, Vector3(x, fy - 2.0, z)):
+				continue
+			var rays: Array[float] = []
+			for i in 16:
+				var d := 0.0
+				while d < 160.0 and _open(b, c + Vector3(sin(TAU * i / 16.0), 0.0, cos(TAU * i / 16.0)) * d):
+					d += 4.0
+				rays.append(d)
+			var s := minf(float(rays.min()), 70.0) * 3.0 + float(rays.max())
+			if s > most:
+				most = s
+				at = Vector3(x, fy, z)
+				yaw = TAU * rays.find(rays.max()) / 16.0
+	var here := _w(b, at)
+	var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
+	var side := Vector3(fwd.z, 0.0, -fwd.x)
+	print("LORD %s in %s: at %s, room to %.0f" % [id, room, here, most])
+	var crowd := CreatureCrowd.make("Lord", id, [], 1, true)
+	crowd.layers |= InteriorView.BODY_LAYER
+	best.get_parent().add_child(crowd)
+	var play := CreatureCrowd.Play.new()
+	var show := func(clip: String, phase: float, coat := 0, over := 0.0) -> void:
+		play.clip = int((crowd.motion_clips[clip] as Dictionary)["i"])
+		play.phase = phase
+		play.fade = 0.0
+		play.over = over
+		crowd.begin()
+		crowd.add(Transform3D(Basis(Vector3.UP, yaw), crowd.to_local(here)), play, coat)
+		crowd.finish()
+	var a := _lv.player_actor
+	_args["hero"] = "1"
+	var man := here + fwd * 0.2 + side * -(float(sp["stature"]["radius"]) + 1.3)      # to his right
+	_lv.world.teleport_player(a, man + Vector3(0, 0.1, 0))
+	a.face_yaw = yaw
+	a.rotation.y = yaw
+	await _frames(4)
+	var far := off + 1.6 + tall * 0.55
+	var eye := here + fwd * far + side * 0.8 + Vector3(0, 1.75, 0)
+	var look := here + Vector3(0, minf(tall * 0.5, 5.0), 0)
+	var only: Array = Array(String(_args.only).split(",")) if _args.has("only") else []
+	var shots := [["stand", 0.0], ["rear", 1.0], ["strike", 0.58], ["rear2", 1.0], ["strike2", 0.55], ["blow", 0.5], ["feint", float(sp["feint"]["turn"])], ["hurt", 0.35], ["reel", 0.5], ["rest", 0.0], ["dead", 0.25], ["dead", 0.45], ["dead", 0.65], ["dead", 1.0]]
+	for q: Array in shots:
+		if not only.is_empty() and not only.has(q[0]):
+			continue
+		show.call(q[0], q[1])
+		await _shoot(eye, look, "%s_%s_%02d" % [id, q[0], roundi(float(q[1]) * 100.0)])
+	if only.is_empty() or only.has("dead"):
+		var body := here + fwd * tall * 0.3
+		show.call("dead", 1.0)
+		await _shoot(body + fwd * (tall * 0.9 + 0.8) + side * 0.9 + Vector3(0, 1.75 + tall * 0.1, 0), body, id + "_end_lit")
+		show.call("dead", 1.0, 0, 5.0)
+		await _shoot(body + fwd * (tall * 0.9 + 0.8) + side * 0.9 + Vector3(0, 1.75 + tall * 0.1, 0), body, id + "_end_out")
+		show.call("dead", 1.0, LordShow.coat(sp, 0, true, false), 5.0)
+		await _shoot(body + fwd * (tall * 0.9 + 0.8) + side * 0.9 + Vector3(0, 1.75 + tall * 0.1, 0), body, id + "_end_taken")
+	if not only.is_empty() and not only.has("fp"):
+		crowd.queue_free()
+		return
+	# through his eyes, the shield up
+	_lv.call("action_equip_weapon_in_slot", 1, "arming_sword", "steel", "heater_shield")
+	_lv.call("action_select_weapon_slot", 1)
+	_lv.world.teleport_player(a, here + fwd * off + Vector3(0, 0.1, 0))
+	a.face_yaw = yaw + PI
+	a.rotation.y = a.face_yaw
+	_lv.player_ctrl.set_view(&"fp")
+	_lv.player_ctrl.set("cam_yaw", wrapf(a.face_yaw + PI, -PI, PI))
+	_lv.player_ctrl.set("cam_pitch", 0.0 if tall < 5.0 else 0.16)
+	await _frames(30)
+	a.get("fsm").call("set_block", true)
+	for q: Array in [["stand", 0.0], ["rear", 1.0], ["rear2", 1.0], ["blow", 0.5], ["feint", float(sp["feint"]["turn"])]]:
+		show.call(q[0], q[1])
+		await _hero_shot("%s_fp_%s" % [id, q[0]], 24)
+	a.get("fsm").call("set_block", false)
+	_lv.player_ctrl.set_view(&"tp")
+	crowd.queue_free()

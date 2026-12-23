@@ -2982,13 +2982,17 @@ func _sync_crowds(dt: float) -> void:
 		var kit := float(rec.height_m) > 0.0             # a monster of the kit: rests, notices, runs, has a second attack
 		var speed := metres / dt if dt > 0.0 else 0.0
 		rec.gait_mps = lerpf(float(rec.get("gait_mps", 0.0)), speed, minf(1.0, dt * 8.0))
+		var shows := CreatureLibrary.spec_of(String(rec.figure))
+		var lord := kit and LordShow.is_lord(shows)
+		if lord and float(rec.reel_t) <= 0.0:
+			rec["reel_all"] = 0.0
 		var mends := crowd.has_clip("reassemble")       # bones: they lie as a heap, fall apart, and stand again
 		if not bool(rec.alive) and mends and bool(rec.get("dormant", false)):
 			clip = "heap"
 		elif not bool(rec.alive) and mends and float(rec.rise_at) >= 0.0 and not bool(rec.bones_broken):
 			clip = "dead"                                 # waiting to knit: it lies as it fell, and does not sink
 		elif not bool(rec.alive):
-			if float(rec.corpse_t) > CORPSE_S:
+			if float(rec.corpse_t) > CORPSE_S and not lord:
 				continue
 			clip = "dead"
 			if kit and MonsterRemains.kind_of(String(rec.figure)) != "":
@@ -2998,7 +3002,11 @@ func _sync_crowds(dt: float) -> void:
 				lie[int(rec.uid)] = clampf((float(rec.corpse_t) - (CORPSE_S - 2.0)) / 2.0, 0.0, 1.0)
 				remains.leave(int(rec.uid), String(rec.figure), world_base + pos, float(rec.height_m), world_seed, floor_under,
 					float((MonsterLook.clips(String(rec.figure)).get("dead", {}) as Dictionary).get("cycle_s", 1.2)), float(rec.corpse_t))
-			at.y -= clampf((float(rec.corpse_t) - (CORPSE_S - 2.0)) / 2.0, 0.0, 1.0) * 0.5
+			if not lord:
+				at.y -= clampf((float(rec.corpse_t) - (CORPSE_S - 2.0)) / 2.0, 0.0, 1.0) * 0.5
+			elif bool(rec.get("alone", false)):           # the body is long gone; what nobody took lies there yet
+				phase = 1.0
+				at.y -= float((shows["trophy"] as Dictionary)["low"]) * float(rec.size_k)
 		elif mends and float(rec.rise_anim_t) >= 0.0:
 			clip = "reassemble" if bool(rec.get("risen", false)) else "rise"
 			phase = clampf(float(rec.rise_anim_t) / RISE_ANIM_S, 0.0, 1.0)
@@ -3021,6 +3029,12 @@ func _sync_crowds(dt: float) -> void:
 			clip = "strike"
 			phase = lerpf(STRIKE_LANDS, 1.0, clampf(float(rec.attack_t) / 0.35, 0.0, 1.0))
 			lunge = float(rec.get("lunged", 0.0))
+		elif lord and float(rec.reel_t) > 0.0 and String(rec.reel_kind) != "recover":
+			rec["reel_all"] = maxf(float(rec.get("reel_all", 0.0)), float(rec.reel_t))
+			clip = "reel"
+			phase = 1.0 - float(rec.reel_t) / float(rec.reel_all)
+		elif lord and float(rec.hurt_t) < 0.0 and float(rec.reel_t) > 0.0:
+			clip = "stand"                                # his blow is spent: he gathers himself, he is not struck
 		elif float(rec.hurt_t) >= 0.0 or float(rec.reel_t) > 0.0:
 			clip = "hurt"
 			phase = clampf(float(rec.hurt_t) / 0.25, 0.0, 1.0) if float(rec.hurt_t) >= 0.0 else 0.4
@@ -3055,7 +3069,14 @@ func _sync_crowds(dt: float) -> void:
 			basis = basis * Basis(Vector3.FORWARD, PI)      # clinging to the ceiling, belly up, until it drops
 		if bool(_crowd_2h.get(key, false)) and clip in ["rear", "strike"] and crowd.has_clip(clip + "_2h"):
 			clip += "_2h"
-		if kit and int(rec.swing_n) % 2 == 0 and clip in ["rear", "strike"] and crowd.has_clip(clip + "2"):
+		if lord:
+			if clip in ["rear", "strike"]:
+				var st := LordShow.stroke(shows, String(rec.get("tell", "")), float(rec.get("turns_s", 0.0)), clip, phase, float(rec.hold_t), _cur_windup(rec), OccupantBody.STRIKE_S)
+				clip = String(st[0])
+				phase = float(st[1])
+			elif clip == "notice" and not crowd.has_clip("notice"):
+				clip = "signature"
+		elif kit and int(rec.swing_n) % 2 == 0 and clip in ["rear", "strike"] and crowd.has_clip(clip + "2"):
 			clip += "2"
 		if not crowd.has_clip(clip):
 			clip = "stand"
@@ -3077,6 +3098,9 @@ func _sync_crowds(dt: float) -> void:
 		if kit and _as_person(rec, key, Transform3D(basis, at), clip, play.phase, dt):
 			continue
 		var solid := 1.0 - _ghost(rec, world_base + at, dt)
+		if lord:
+			rec["lies_at"] = Transform3D(basis, at)
+			rec.coat = LordShow.coat(shows, int(rec.coat), bool(rec.get("taken", false)), bool(rec.get("alone", false)))
 		crowd.add(Transform3D(basis, at), play, int(rec.coat) if kit else int(_crowd_coat.get(key, 0)), Color(Color.WHITE, solid))
 	for sid: String in _crowds:
 		(_crowds[sid] as CreatureCrowd).finish()

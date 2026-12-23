@@ -682,7 +682,7 @@ def some_wear(spec):
     """The pieces not every look has: each coat cuts the other looks' out of itself."""
     import fnmatch
     globs = set()
-    for c in (spec.get("coats") or {}).values():
+    for c in [v for n, v in (spec.get("coats") or {}).items() if n not in ("taken", "alone")]:      # what is left of a lord is no look
         for q in c.get("paint", []):
             if q.get("mode") == "cut" and set(q) == {"mode", "parts"}:
                 globs |= set(q["parts"])

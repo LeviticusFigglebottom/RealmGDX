@@ -15,6 +15,7 @@ uniform bool crowd = false;
 uniform int samples = 32;
 uniform int loop_mask = 0;
 uniform int hot_mask = 0;        // the clips in which an ember brightens ...
+uniform int dead_clip = -1;      // the clip it dies in: a while after it has ended the light goes out of its eyes, and of whatever glowed
 uniform float hot_peak = 1.0;    // ... till this far through them (where a blow lands), and dies down after
 uniform float glow_energy = 1.7;
 uniform float rim = 0.0;         // how far the sky pales the edges that face it: a share of the light there is, never a glow
@@ -35,6 +36,7 @@ varying flat vec3 tinted;
 varying flat float ghost;                 // how far this one is faded for the lens (ActorFader)
 varying float loose;
 varying float heat;
+varying float gone;              // 0 alive .. 1 out
 varying flat float own;          // 0..1, its own number: no two in step
 varying float v_sheen;
 varying float v_spec;
@@ -121,6 +123,7 @@ void vertex() {
 	ghost = fade;
 	own = fract(dot(MODEL_MATRIX[3].xyz, vec3(0.131, 0.0, 0.173)));
 	heat = 0.0;
+	gone = 0.0;
 	if (crowd) {
 		int code = int(INSTANCE_CUSTOM.w + 0.5);
 		mat4 m = posed(int(UV2.x + 0.5), code, INSTANCE_CUSTOM);
@@ -144,6 +147,10 @@ void vertex() {
 			heat = (ph <= hot_peak ? smoothstep(0.0, 1.0, ph / hot_peak) : 1.0 - smoothstep(hot_peak, 1.0, ph)) * (1.0 - INSTANCE_CUSTOM.z);
 		} else if (((hot_mask >> ((code >> 4) & 15)) & 1) == 1) {
 			heat = INSTANCE_CUSTOM.z;
+		}
+		if (dead_clip >= 0 && (code & 15) == dead_clip && INSTANCE_CUSTOM.y >= 2.0) {       // 2 + the seconds since the fall ended
+			float since = INSTANCE_CUSTOM.y - 2.0 - (int(kind) == 5 ? 0.35 : 0.5 + loose * 2.2);   // an ember from its root to its tip
+			gone = smoothstep(0.0, int(kind) == 5 ? 0.9 : 1.1, since);
 		}
 	}
 	if (loose > 0.001) {
@@ -282,6 +289,16 @@ void fragment() {
 		discard;             // it hardly stops the light
 	}
 #endif
+	if (gone > 0.0) {
+		if (k == 5) {            // a film over it
+			ALBEDO = mix(ALBEDO, vec3(dot(ALBEDO, vec3(0.3, 0.6, 0.1))) * 0.35 + vec3(0.012), gone * 0.9);
+			EMISSION *= 1.0 - gone;
+			spec *= 1.0 - gone * 0.7;
+		} else if (k == 6 || k == 10 || k == 17) {
+			EMISSION *= 1.0 - gone;
+			ALBEDO = mix(ALBEDO, c.rgb * 0.10 + vec3(0.015), gone);      // slag, dead glass
+		}
+	}
 	ROUGHNESS = rough;
 	SPECULAR = spec;
 	v_spec = spec;

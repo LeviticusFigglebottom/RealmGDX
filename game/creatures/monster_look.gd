@@ -55,6 +55,8 @@ static func stand_in(species: String, uid := 0, leads := false) -> Array:
 ## In a kind that goes with the year (`seasons`) it is one of the looks it has now.
 static func coat(creature: String, uid: int, leads: bool) -> int:
 	var spec := CreatureLibrary.spec_of(creature)
+	if LordShow.is_lord(spec):
+		return 0                                  # its other coats are what is left of it (LordShow)
 	var names: Array = (spec.get("coats", {"plain": {}}) as Dictionary).keys()
 	var year := spec.get("seasons", []) as Array
 	if season >= 0 and season < year.size():

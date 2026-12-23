@@ -4,7 +4,8 @@ A death is a few tracks in time (what gives way, when, and whether it drops or i
 at every key the body is held to the ground: it drops until something of it touches, a neck or a tail lies along the floor
 joint by joint, an arm or a wing is never under it. Nothing ends on straight legs, and it lies where it fell.
 
-    long bodies   the neck and head go first, a wave runs back through the coils, the tail is last
+    long bodies   the neck gives from its root, the head is the last of it to come down; a wave runs back through the coils;
+                  it lies in curves, half on its side
     four legs     the forelegs give, the chest strikes, the haunches follow, the neck comes down in an arc; then it rolls
                   onto its flank with its legs drawn up, or, if it is winged, great or low, lies on its breast with the legs
                   bent under it, one wing half open over the ground and the other folded
@@ -197,12 +198,13 @@ class Fall:
             if not ids:
                 continue
             sg = 1 if s == "l" else -1
+            firm = 2.4 if (self.g.held & (self.g.b == ids[-1])).any() else .6      # a fist with something in it is down on the ground
 
             def bad():
                 M = self.M(key)
                 lo = self.g.low(M, ids)
                 turned = sum(abs(a - b) for n in was for a, b in zip(key["pose"][n], was[n]))
-                return self.g.mean(M, ids) + .6 * max(0.0, self.g.low(M, ids[-1:])) + 6 * max(0.0, -lo - .5 * self.sink) + turned * 4e-4 * self.high
+                return self.g.mean(M, ids) + firm * max(0.0, self.g.low(M, ids[-1:])) + 6 * max(0.0, -lo - .5 * self.sink) + turned * 4e-4 * self.high
             for n in ("upper_arm_" + s, "lower_arm_" + s):
                 key["pose"].setdefault(n, [0.0] * 6)
             was = {n: list(key["pose"][n]) for n in ("upper_arm_" + s, "lower_arm_" + s)}
@@ -414,6 +416,13 @@ class Fall:
             if q < 35:
                 break
         self.keys = best[1]
+        # what it holds and the tips of a wing give a little into grass or sand rather than flick from one way out to another
+        self.soften(30.0, lambda n: n.startswith(("hand", "wing2")))
+        for q in self.keys[1:]:                                       # and a wing that would now go too deep is held up at its elbow
+            for i, n in enumerate(self.names):
+                if n.startswith("wing2") and self.low(q, [i]) < -1.6 * self.sink:
+                    self._lift(q, i, "wing1_" + n[-1], -1.6 * self.sink)
+        self.soften(34.0, lambda n: n.startswith("wing1"))
         return self._write(cycle)
 
     def snap(self):
@@ -430,11 +439,11 @@ class Fall:
                 under = max(under, -self.g.low_all(self.M(k), mine, True) - 1.6 * self.sink)
         return worst + 900 * max(0.0, under) / max(1.0, self.high / 1.4)
 
-    def soften(self, most=26.0):
+    def soften(self, most=26.0, who=lambda n: True):
         """No joint snaps round between two keys: a turn that is too quick is shared with the moments beside it (how it
         lies at the end stays as it is)."""
         K = [q["pose"] for q in self.keys]
-        for n in sorted({n for p in K for n in p if n != "body"}):
+        for n in sorted({n for p in K for n in p if n != "body" and who(n)}):
             E = [p.get(n, [0.0] * 6) for p in K]
             R = [rot(e) for e in E]
             touched = set()
@@ -577,56 +586,95 @@ def seconds(h, slow=1.0):
 # ------------------------------------------------------------------ long bodies
 
 def long_fall(f):
-    fore = sorted((n for n in f.names if n.startswith("neck") and n[4:].isdigit()), key=lambda n: int(n[4:]))
-    aft = sorted((n for n in f.names if n.startswith("tail") and n[4:].isdigit()), key=lambda n: int(n[4:]))
-    front = fore + ["head"]
+    """The strength goes out of the neck from its root: piece by piece it is let down along the ground while the head is
+    still held up, until there is nothing left that holds it. A wave runs back through the coils meanwhile. It lies in
+    curves, rolled half onto its side. Every piece is turned in the world's own frame: heading, pitch, roll."""
+    def chain(stem):
+        return sorted((n for n in f.names if n.startswith(stem) and n[len(stem):].isdigit()), key=lambda n: int(n[len(stem):]))
+    front, aft = chain("neck") + ["head"], chain("tail")
     nf, na = len(front), len(aft)
     L = abs(float(f.g.mo.bones[f.names.index(aft[1])][2][2] - f.g.mo.bones[f.names.index(aft[0])][2][2]))
     high = max(float((f.M({"pose": {n: list(v) for n, v in f.stand.items()}})[f.names.index("head")][1, 3])), .2)
-    flat = {n: f.stand.get(n, [0.0] * 6)[1] * (.75 if i % 2 else 1.1) + (5 if i % 3 == 0 else -4) for i, n in enumerate(aft)}
-    side = {n: [12, -20, -16, 14, 10, -12][i % 6] for i, n in enumerate(front)}
-    hit = .46
-    cyc = 1.5 + .75 * math.sqrt(high) + .035 * na * math.sqrt(f.size)
+    legless = nf < 4                                                  # a fish has no neck to speak of
+    roll = 88 if legless else 62
+    curve = 18 if legless else 50
+
+    def upright(names, ch):
+        """How each piece stands, summed from the body on."""
+        out, a = [], 0.0
+        for n in names:
+            a += f.stand.get(n, [0.0] * 6)[ch]
+            out.append(a)
+        return out
+    pf, hf, ha = upright(front, 0), upright(front, 1), upright(aft, 1)
+    ends = [curve * math.sin(math.tau * (j + .6) / max(6.5, nf + 2.6)) - 4 * j for j in range(nf)]
+    enda = [-(curve + 4) * math.sin(math.tau * (j + .6) / 8.6) - 3.5 * j for j in range(na)]
+    first, hit = .30, .64                                             # the root of the neck is down; the head strikes
+    cyc = 1.9 + .85 * math.sqrt(high) + .04 * na * math.sqrt(f.size)
+    near = {}
+    last = {}
+
+    def turned(h, p, r_):
+        return rot([0, h, 0]) @ rot([p, 0, 0]) @ rot([0, 0, r_])
     for i in range(N):
         t = i / (N - 1)
-        p = {n: list(v) for n, v in f.stand.items()}
-        for j, n in enumerate(front):
-            back = nf - 1 - j                                         # 0: the head
-            a = .05 + .24 * back / nf
-            give = at([(a, 0), (min(hit, a + .30), 1, "in")], t)
-            s = f.stand.get(n, [0.0] * 6)
-            p[n] = [s[0] * (1 - give), s[1] + side[n] * at([(a, 0), (hit + .14, 1, "soft")], t), 0, 0, 0, 0]
-            # the last of its will: the throat arches before the strength goes out of it
-            p[n][0] += -9 * at([(0, 0), (.09, 1, "out"), (.22, 0, "soft")], t) * (1 if back else -1.5)
-        p["head"][2] = 34 * at([(hit - .1, 0), (hit + .1, 1, "soft")], t)
-        if fore:
-            p[fore[-1]][2] = 16 * at([(hit - .1, 0), (hit + .14, 1, "soft")], t)
-        if "jaw" in f.has:
-            p["jaw"] = [at([(0, 0), (.1, 30, "out"), (.4, 12, "soft"), (hit + .06, 27, "out"), (1, 22)], t), 0, 0, 0, 0, 0]
-        # the wave: a hump and a sway that run back along it from the blow of the head, and each coil is slack behind it
-        lead = at([(hit - .06, -2.0), (.97, na + 2.0, "soft")], t)
-        slope = []
-        for j, n in enumerate(aft):
+        pose = {n: list(v) for n, v in f.stand.items()}
+        pose.setdefault("body", [0.0] * 6)
+        gb = at([(.10, 0), (first + .12, 1, "soft")], t)
+        pose["body"][:3] = eul(turned(0, 0, roll * gb))
+        key = {"t": t, "pose": pose, "attach": 0}
+        f.drop(key, f.ids("body"), .012 - .014 * gb)
+        lead = at([(first - .10, -2.0), (.96, na + 2.0, "soft")], t)
+
+        def place(names, want, lies):
+            W = rot(pose["body"])
+            for j, n in enumerate(names):
+                h, p, r_ = want[j]
+                me = [f.names.index(n)]
+                aim = me + ([f.names.index(names[j + 1])] if j + 1 < len(names) else [])
+
+                def put(x):
+                    pose[n][:3] = eul(W.T @ turned(h, x, r_), last.get(n, (0, 0, 0)))
+                    return f.M(key)
+                pose[n] = [0.0] * 6
+                M = put(p)
+                if f.low(key, me) < 8 and (lies[j] or any(f.g.low(M, [k]) < f.floor[k] - .004 for k in aim)):
+                    best, at0 = None, near.get(n, p) if lies[j] else p
+                    for grid in (range(-60, 61, 6), (-3, 3), (-1.5, 1.5), (-.7, .7)):
+                        c = at0 if best is None else best[1]
+                        for a in grid:
+                            q = f._off(put(c + a), me, aim, .012) + (abs(c + a - at0) * 3e-3) * f.size
+                            if best is None or q < best[0]:
+                                best = (q, c + a)
+                    p = best[1]
+                    put(p)
+                near[n] = p
+                last[n] = tuple(pose[n][:3])
+                W = turned(h, p, r_)
+        want, lies = [], []
+        for j in range(nf):
+            a = .07 + (hit - .30) * (j / max(1, nf - 1)) ** .8
+            g = at([(a, 0), (min(hit, a + .30), 1, "in")], t)
+            s = at([(a + .04, 0), (min(hit + .16, a + .44), 1, "soft")], t)
+            arch = -10 * at([(0, 0), (.09, 1, "out"), (.24, 0, "soft")], t)              # the last of its will
+            nod = (22 if j == nf - 1 else 8) * at([(a - .04, 0), (a + .16, 1, "soft"), (hit, 0, "in")], t)
+            want.append((hf[j] + (ends[j] - hf[j]) * s, pf[j] * (1 - g) + arch * (j + 1) / nf + nod, roll * (.85 if j < nf - 1 else 1.0 if legless else .8) * s))
+            lies.append(g > .999)
+        place(front, want, lies)
+        if t > hit:                                                   # again, now that the head lies as it will: the last of the neck comes down to it
+            place(front, want, lies)
+        want, lies = [], []
+        for j in range(na):
             d = lead - j
             done = at([(-1.5, 0), (1.8, 1, "soft")], d)
-            s = f.stand.get(n, [0.0] * 6)
-            p[n] = [0, s[1] + (flat[n] - s[1]) * done + 21 * math.exp(-d * d / 1.6) * (1 if j % 2 else -1), 0, 0, 0, 0]
-            slope.append(-19 * d * math.exp(-d * d / 1.8) * (1 - .4 * j / na))
-        for j, n in enumerate(aft):
-            p[n][0] = slope[j] - (slope[j - 1] if j else 0)
-        key = {"t": t, "pose": p, "attach": 0}
-        p.setdefault("body", [0.0] * 6)
-        f.lay(key, front, both=t > hit + .02)
-        if t > hit + .02:                                             # again, now that the head is level at the end of it
-            f.lay(key, front[-2:])
-        cut = [max(0, min(na, int(math.ceil(lead + d)))) for d in (-1.7, 1.8)]      # it lies before the wave and behind it
-        if na < 5:                                                    # a short one has no room for a wave between the two
-            cut = [0, na] if -1.4 <= lead <= na + 1.2 else [na, na]
-        for part, lies in ((aft[:cut[0]], True), (aft[cut[0]:cut[1]], False), (aft[cut[1]:], True)):
-            f.lay(key, part, both=lies)
+            want.append((ha[j] + (enda[j] - ha[j]) * done + 13 * math.exp(-d * d / 1.6) * (1 if j % 2 else -1), -13 * d * math.exp(-d * d / 1.8) * (1 - .4 * j / na), roll * done * (1 - .5 * j / na)))
+            lies.append(d > 1.8 or d < -1.7 or na < 5)
+        place(aft, want, lies)
+        if "jaw" in f.has:
+            pose["jaw"] = [at([(0, 0), (.1, 26, "out"), (.4, 9, "soft"), (hit, 12), (hit + .05, 25, "out"), (1, 20)], t), 0, 0, 0, 0, 0]
         f.keys.append(key)
     reach = L * (nf - .5) * f.size / 16
-    f.falls = [[hit, 1.0, round(reach * .75, 2)], [.86, .35, round(-L * na * .7 * f.size / 16, 2)]]
+    f.falls = [[first, .5, round(L * f.size / 16, 2)], [hit, 1.0, round(reach * .8, 2)], [.9, .3, round(-L * na * .7 * f.size / 16, 2)]]
     return f.write(cyc, ((1, 200),))                                  # its wave is its own softness
 
 
@@ -782,6 +830,7 @@ def man_fall(f, back):
     tails = sorted((n for n in f.names if n.startswith("tail") and n[4:].isdigit()), key=lambda n: int(n[4:]))
     hand, prev, keys, end = None, {}, {}, None
     knees, down = (.30, .66) if not back else (.24, .56)
+    sd, L_, R_ = (-1, "r", "l") if spec.get("falls_right") else (1, "l", "r")       # to which side it goes over
     body = g.np.isin(g.b, f.ids("body", "spine", "chest"))
     deep = float(np.percentile(np.abs(f.at[body][:, 2]), 85)) * 16 / f.size
     tail = None
@@ -808,20 +857,20 @@ def man_fall(f, back):
             lies = {"leg_l": [.10 * hip, .46 * hip, -deep * .7, 62], "leg_r": [-.30 * hip, .22 * hip, -deep * .5, 40]}
         else:                                                         # on its knees, a breath there, and over onto its side
             tip = at([(knees + .06, 0), (down, 1.03, "in"), (down + .1, .98, "out"), (1, 1)], t)
-            f.add(p, "body", [at([(.05, 0), (knees, 10, "in"), (.42, 5)], t) * (1 - tip) + 30 * tip, -64 * tip, -90 * tip, 0,
+            f.add(p, "body", [at([(.05, 0), (knees, 10, "in"), (.42, 5)], t) * (1 - tip) + 30 * tip, -64 * tip * sd, -90 * tip * sd, 0,
                               at([(.05, 0), (knees, -hip * .50, "in"), (knees + .08, -hip * .47, "out"), (down, -hip * 1.3, "in")], t), at([(.05, 0), (knees, -hip * .10), (down, hip * .22, "in")], t)])
-            f.add(p, "chest", [at([(0, 0), (.08, -8, "out"), (knees, 22, "in"), (.44, 14), (down, 6)], t), 0, -4 * tip])
-            f.add(p, "head", [at([(0, 0), (.08, -12, "out"), (knees + .03, 30, "in"), (.46, 24), (down, 4, "in")], t), 12 * tip, at([(down - .12, 0), (down + .03, -14, "in"), (down + .1, -4, "out"), (.85, -9)], t)])
+            f.add(p, "chest", [at([(0, 0), (.08, -8, "out"), (knees, 22, "in"), (.44, 14), (down, 6)], t), 0, -4 * tip * sd])
+            f.add(p, "head", [at([(0, 0), (.08, -12, "out"), (knees + .03, 30, "in"), (.46, 24), (down, 4, "in")], t), 12 * tip * sd, sd * at([(down - .12, 0), (down + .03, -14, "in"), (down + .1, -4, "out"), (.85, -9)], t)])
             f.add(p, "jaw", [at([(0, 0), (.1, 16, "out"), (.6, 12)], t), 0, 0])
             reach = at([(.10, 0), (knees, .5, "soft"), (down, 1, "in")], t)
-            f.add(p, "upper_arm_l", [-96 * reach, 0, 12 * reach])
-            f.add(p, "upper_arm_r", [-52 * reach, 0, 20 * reach])
-            f.add(p, "lower_arm_l", [-22 * reach, 0, 0])
-            f.add(p, "lower_arm_r", [-30 * reach, 0, 0])
+            f.add(p, "upper_arm_" + L_, [-96 * reach, 0, 12 * reach * sd])
+            f.add(p, "upper_arm_" + R_, [-52 * reach, 0, 20 * reach * sd])
+            f.add(p, "lower_arm_" + L_, [-22 * reach, 0, 0])
+            f.add(p, "lower_arm_" + R_, [-30 * reach, 0, 0])
             o = at([(.40, 0), (down, 1, "soft")], t)
             a = at([(.05, 0), (knees, 1, "in")], t)
-            stood = {"leg_l": [0, 0, -.44 * hip * a, 66 * a], "leg_r": [0, 0, -.34 * hip * a, 58 * a]}
-            lies = {"leg_l": [0, .16 * hip, -.10 * hip, 36], "leg_r": [0, .36 * hip, .22 * hip, 30]}
+            stood = {"leg_" + L_: [0, 0, -.44 * hip * a, 66 * a], "leg_" + R_: [0, 0, -.34 * hip * a, 58 * a]}
+            lies = {"leg_" + L_: [0, .16 * hip, -.10 * hip, 36], "leg_" + R_: [0, .36 * hip, .22 * hip, 30]}
         feet = {n: [x * (1 - o) + y * o for x, y in zip(stood[n], lies[n])] for n in stood}
         if end:                                                       # how it lies was found on the last key: it comes to that
             q = at([(knees, 0), (down + .04, 1, "in")], t)
@@ -927,7 +976,8 @@ def dress(spec):
             out["falls"] = [[round(x, 3) for x in q] for q in f.falls]
             v = {n: (clip if n == "dead" else lain if n == "rest" and lain else c) for n, c in v.items()}
         out[k] = v
-    return out
+    import monsters_lords
+    return monsters_lords.after(out, old.get("before"))                                # and what still happens where a lord lies
 
 
 def _span(s, key, start=0):

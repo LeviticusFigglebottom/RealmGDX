@@ -280,8 +280,10 @@ func _floor(id: String, spec: Dictionary, m: CreatureMotion) -> void:
 ## The pieces not every look has: what a coat cuts out whole.
 static func _some_wear(spec: Dictionary) -> Dictionary:
 	var out := {}
-	for c: Variant in (spec.get("coats", {}) as Dictionary).values():
-		for q: Dictionary in ((c as Dictionary).get("paint", []) as Array):
+	for n: String in (spec.get("coats", {}) as Dictionary):
+		if n in ["taken", "alone"]:                       # what is left of a lord is no look (LordShow)
+			continue
+		for q: Dictionary in ((spec["coats"][n] as Dictionary).get("paint", []) as Array):
 			if q.get("mode", "") == "cut" and q.size() == 2:
 				for p: Dictionary in (spec.get("parts", []) as Array):
 					for g: String in (q["parts"] as Array):

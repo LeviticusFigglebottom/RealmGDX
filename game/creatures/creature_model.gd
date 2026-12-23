@@ -64,6 +64,7 @@ func _material(crowd: bool, through := false) -> ShaderMaterial:
 		if String(clip_names[i]) in ["rear", "strike", "rear2", "strike2", "breath", "signature"] or (spec.get("hot", []) as Array).has(String(clip_names[i])):
 			hot |= 1 << i
 	m.set_shader_parameter(&"hot_mask", hot)
+	m.set_shader_parameter(&"dead_clip", clip_names.find("dead"))
 	for k: Variant in (spec.get("look", {}) as Dictionary):      # {"rim", "eye_shine"}: a beast of the dark woods
 		m.set_shader_parameter(StringName(String(k)), float(spec["look"][k]))
 	if crowd:
