@@ -914,6 +914,8 @@ static func _types_used(r: Dictionary, tr: Dictionary, cr: Dictionary) -> Array:
 	var out: Array = (r.get("crafts", []) as Array).duplicate()
 	out.append_array(tr.get("classic_works", []))
 	out.append_array(tr.get("tier_works", []))
+	for duty: Array in tr.get("duties", []):
+		out.append(String(duty[0]))
 	var rows: Array = (cr.get("homes", []) as Array).duplicate()
 	rows.append_array((cr.get("district_homes", {}) as Dictionary).values())
 	for row: Array in rows:
@@ -993,6 +995,11 @@ static func _works(r: Dictionary, tr: Dictionary, cplan: Dictionary, pwork: Arra
 		if not has.has(String(t3)) and String(t3) != lodging:
 			has[String(t3)] = true
 			out.append({"type": String(t3), "role": "work"})
+	# What no place of its size is without (rules "duties"): a smith, a house of the gods, a watch, a stable. The plan's own
+	# building of the kind is it; if it has none the first of the row is built, before the workshops.
+	for duty: Array in tr.get("duties", []):
+		if not out.any(func(x: Dictionary) -> bool: return duty.has(x["type"])):
+			out.append({"type": String(duty[0]), "role": "work", "duty": true})
 	# "craft x11" of a plan names no trade: the workshops of the craft quarter, each trade once before any twice.
 	var crafts := int(tr.get("crafts", 0))
 	for st: Variant in cplan.get("structures", []):

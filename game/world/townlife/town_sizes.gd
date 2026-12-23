@@ -154,7 +154,7 @@ static func from_record(rec: Dictionary, chron: Dictionary = {}) -> Dictionary:
 		if pos is Vector2:
 			pos = Vector3((pos as Vector2).x, float(rec.get("ground_y", 0.0)), (pos as Vector2).y)
 		bs.append({"id": String(b.get("id", "")), "type": String(b.get("type", "")), "pos": pos if pos is Vector3 else Vector3.ZERO,
-			"district": String(b.get("district", ""))})
+			"district": String(b.get("district", "")), "role": String(b.get("role", ""))})
 	var cid := String(chron.get("culture", rec.get("culture", "")))
 	return {"sid": "s%d" % sid_n, "entity": sid_n + 7, "name": String(rec.get("name", "")), "tier": String(rec.get("tier", "hamlet")),
 		"wealth": wealth_of(rec, chron), "culture": cid, "family": family_of(cid), "trades": trades, "facts": facts,
