@@ -90,6 +90,7 @@ func _run() -> void:
 	var w := DelveBotWorld.new()
 	v.add_child(w)
 	w.setup(vs)
+	(plan.occupants as Dictionary)["packs"] = []      # nobody strikes him off it: this is about the ladder
 	w.set_sites([{site_id = String(plan.site_id), plan = plan, slot = SLOT}])
 	hero = Rig.hero(v, 0, 9001)
 	hero.set_physics_process(true)
@@ -122,7 +123,7 @@ func _run() -> void:
 		var toward := start + (out if down else -out) * 3.0
 		print("   he stands at %s of the ladder (up, aside, out), on the floor: %s, high %.2f, top_out %s" % [str(c.of(hero.global_position)), hero.is_on_floor(), c.high, c.top_out])
 		var took: bool = await _go(toward, 240, on)
-		print("   after walking at it: %s, move_dir %s" % [str(c.of(hero.global_position)), str(hero.move_dir)])
+		print("   after walking at it: %s, move_dir %s; state %s, down %s, yielded %s, the ladder known %s seen %s" % [str(c.of(hero.global_position)), str(hero.move_dir), hero.fsm.state, hero.is_down(), hero.yielded, c.is_in_group(ClimbLine.GROUP), c.is_visible_in_tree()])
 		# up is toward the ladder, down is away from it
 		var arrived: bool = await _go(hero.global_position + (out if down else -out) * 30.0, 60 * 12, func() -> bool: return sd.climbed_to(SLOT, hero.global_position) != "")
 		await _phys(2)
