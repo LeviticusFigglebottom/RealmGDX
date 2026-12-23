@@ -185,3 +185,20 @@ It shows on the shrine's card and on every business's card, and as words in the 
 words; the blessing is refused, the button says so, and the temple takes no copper. The next day's takes the place of what is left. Saved in `town_life`
 (buff `day_blessing`, part `blessing`). Lint B01-B03. Proof: `test_town_blessing` (pure), `test_town_blessing_live` (one quick save, played without a prayer and with each).
 The temple's other timed words ("A candle burns for you", "Warded") are still words only.
+
+## 11. The fair (`fair`, ledger row A110)
+
+Once in each season Belorgard's market day nearest that season's feast is a fair (`parts/town_fair.gd`, words and numbers `towns/fair.json`). The day is no
+calendar of its own: the culture's holidays (`TownRhythm`, `data/cultures`) give the feast and the name ("the Harvest Home Fair"), the market day is TownRhythm's; a
+season without a feast of its own has its fair at its middle.
+
+- **Told**: from three days before by the keepers and the notice board, the evening before with the traders' names and the games (cards and the dusk bell).
+- **The traders**: four instead of three, each with the one rare thing of his file (`rare` in `visitors/<id>.json`), one of it, on no market's table (`TownModel.rows_of`).
+- **The butts** (08:00 to 17:00, 5 coppers, one try): three arrows, each at the white (3), the gold (6) or the peg (10); the button tells the chance, by the archer's own
+  level and the wind; once he may wait for the wind. To beat: what the town's best has shot, by the same rules.
+- **The ring** (5 coppers, one try): a bout of the arena's own rules (`TownArena.duel_round`, `kinds/arena.json`) with one of the town, whose habit is told; the card says how
+  often such a bout is won by who reads the man and by who does not (bouts fought out by the same rules).
+- **Prizes**: 40 coppers, a keepsake and a name in town for each; what he does not win, one of the town wins, and at 17:00 it is told who.
+- Not under siege or in a plague (the traders' `stay_away`). Every draw is of the seed and the day: a load finds the same wind and the same arrows.
+
+Lint F01-F06. Proof: `test_town_fair` (pure), `test_town_fair_day` (from New Journey by player commands; the weeks between pass on the valley's clock as scaffolding).

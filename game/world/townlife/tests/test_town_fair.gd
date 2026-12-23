@@ -138,7 +138,7 @@ func _run() -> void:
 		"weak %s, even %s, strong %s; fought %.1f in 10" % [weak, even, strong, fought / 60.0])
 
 	var pz: Dictionary = TownFair.doc()["prize"]
-	_ok("FA6", int(pz["coin"]) * 8 <= 400 and int(TownFair.doc()["entry"]) > 0 and int(pz["fame"]) <= 6, "a year's eight prizes are at most %d" % (int(pz["coin"]) * 8))
+	_ok("FA6", int(pz["purse"]) * 8 <= 400 and int(TownFair.doc()["entry"]) > 0 and int(pz["fame"]) <= 6, "a year's eight prizes are at most %d" % (int(pz["purse"]) * 8))
 
 	var log := TownLifeLog.new()
 	var r := TownFair.record(log, 0, 100)

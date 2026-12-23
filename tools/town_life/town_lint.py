@@ -54,7 +54,7 @@ and of `towns/fair.json` (the season's fair, TownFair), when the folder has one:
     F02 hours out of order, no days' notice, or fewer than four seasons' names
     F03 a mark that is not worth more and surer missed than the one before, or a chance outside 0..1
     F04 a rival who is no resident, or whose habit the arena does not know; fewer rivals than the field
-    F05 no entry, a prize that is not bounded (coin 1..60, fame 1..6), or a skill that is no weapon skill
+    F05 no entry, a prize that is not bounded (purse 1..60, fame 1..6), or a skill that is no weapon skill
     F06 words: a game, mark, move, habit or wind without its words; a prop that is no model
 
     python3 -I -B tools/town_life/town_lint.py --check [--min-kinds 30]
@@ -487,12 +487,12 @@ def validate_fair(d: dict, visitors: dict, kinds: dict, residents: set[str], mod
     if len(b.get("rivals", {})) < b.get("field", 0) + 1 or len(r.get("rivals", {})) < 3:
         out.append("F04 too few to choose from")
     pz = d.get("prize", {})
-    if not d.get("entry", 0) > 0 or not 1 <= pz.get("coin", 0) <= 60 or not 1 <= pz.get("fame", 0) <= 6 \
+    if not d.get("entry", 0) > 0 or not 1 <= pz.get("purse", 0) <= 60 or not 1 <= pz.get("fame", 0) <= 6 \
             or not {b.get("skill"), r.get("skill")} <= {"ranged", "unarmed", "blade", "heavy", "polearm", "short"}:
         out.append(f"F05 entry {d.get('entry')}, prize {pz}")
     w = d.get("words", {})
     need = [f"{a}_{g}" for g in ("butts", "ring") for a in ("title", "body", "prompt", "won", "lost")]
-    need += [f"{a}_{m['id']}" for m in marks for a in ("mark", "hit")] + [f"wind{i}" for i in range(len(b.get("wind", [])))]
+    need += [f"{a}_{m['id']}" for m in marks for a in ("mark", "hit")] + [f"wind{i}" for i in range(len(b.get("wind", [])))] + [f"miss{i}" for i in range(3)]
     need += [f"{a}_{m}" for m in arena.get("duel", {}).get("moves", []) for a in ("move", "hint")] + [f"habit_{x}" for x in arena.get("habits", {})]
     out += [f"F06 word {k}" for k in need if not w.get(k)]
     out += [f"F06 prop {p}" for ps in d.get("stand", {}).values() for p in ps if p not in models]

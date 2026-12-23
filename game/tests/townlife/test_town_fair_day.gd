@@ -175,10 +175,14 @@ func _run() -> void:
 
 func _fair() -> void:
 	print("  day %d, %d days to %s" % [TownLife.today(v), _left(), TownFair.coming(tl, v, TownLife.today(v))])
-	var nights := 0
-	while _left() > 4 and nights < 100:
-		await _night()
-		nights += 1
+	if _left() < 4:                    # some worlds open on a fair, or just before one: the next is lived through
+		while _left() < 20:
+			await _night()
+	while _left() > 5:                 # scaffolding: the weeks between go by on the valley's own clock, five days at a time
+		ValleyOrientation.pass_minutes(v, mini(5, _left() - 5) * 1440)
+		await D.frames(20)
+	print("  day %d, %d days to %s, %d ms" % [TownLife.today(v), _left(), TownFair.coming(tl, v, TownLife.today(v)), Time.get_ticks_msec()])
+	await _night()
 	var name := String(TownFair.coming(tl, v, TownLife.today(v))["name"])
 	await _open(_inn())
 	var before := _left()
@@ -274,7 +278,7 @@ func _fair() -> void:
 	var again := await _shoot_out()
 	var took := ValleyOrientation.visible_minute(v) - t0
 	var won: bool = TownFair._took_butts(_rec(), TownFair.field(int(v.session.world_seed), TownLife.today(v), fa._names(v)))
-	_gate("FD6", back == one and m4 == m2 and shots.size() == 3 and _rec()["shots"] == shots and again == first and _purse() == m3 and m3 - m2 == (int(TownFair.doc()["prize"]["coin"]) if won else 0) and took >= 28,
+	_gate("FD6", back == one and m4 == m2 and shots.size() == 3 and _rec()["shots"] == shots and again == first and _purse() == m3 and m3 - m2 == (int(TownFair.doc()["prize"]["purse"]) if won else 0) and took >= 28,
 		"loaded, one arrow is shot and the same arrows fly; %s" % ("the prize is his" if won else "one of the town keeps it"), "%s -> %s; %s; %d min" % [one, shots, again.back() if not again.is_empty() else "", took])
 	var last := D.card_ids() as PackedStringArray
 	await D.click("leave")
@@ -290,7 +294,7 @@ func _fair() -> void:
 		rounds += 1
 		print("  round %d: %s" % [rounds, _body()])
 	var ring_won := bool(_rec()["ring_won"])
-	_gate("FD7", prr.contains("The ring") and odds.contains(" in 10") and rounds >= 2 and bool(_rec()["duel"]["over"]) and _purse() - m5 == (int(TownFair.doc()["prize"]["coin"]) if ring_won else 0) - int(TownFair.doc()["entry"]),
+	_gate("FD7", prr.contains("The ring") and odds.contains(" in 10") and rounds >= 2 and bool(_rec()["duel"]["over"]) and _purse() - m5 == (int(TownFair.doc()["prize"]["purse"]) if ring_won else 0) - int(TownFair.doc()["entry"]),
 		"%d rounds with %s: %s" % [rounds, opp["name"], "thrown" if ring_won else "he keeps the ring"], "%s | %s" % [odds, _body()])
 	var ring_last := D.card_ids() as PackedStringArray
 	await D.click("leave")
