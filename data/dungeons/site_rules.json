@@ -152,7 +152,7 @@
   }
  },
  "size_bands": {
-  "doc": "Size bands of a site dungeon, read from outside (the mouth's prompt names the band, the entrance piece is scaled by it: entrances.json `sizes`). A band is a span of depth tiers; `den` is the smallest, below tier 1: one or two chambers past the mouth, one level, no stair, no lock, no secret; a kind's `sizes.den` (themes/<theme>/dungeons/kinds.json) is the share of its tier-1 sites that are dens. `minutes` is the time a careful first visit takes (docs/cloud/db/KINDS.md). Names and lines: the theme's site_text.json `sizes`. Read by game/world/dungeons/db/site_size.gd.",
+  "doc": "Size bands of a site dungeon, read from outside (the mouth's prompt names the band, the entrance piece is scaled by it: entrances.json `sizes`). A band is a span of depth tiers; `den` is the smallest, below tier 1: two or three chambers past the mouth (three rooms at least, so that it holds a choice and a find), one level, no stair, no lock, no secret; a kind's `sizes.den` (themes/<theme>/dungeons/kinds.json) is the share of its tier-1 sites that are dens. `minutes` is the time a careful first visit takes (docs/cloud/db/KINDS.md). Names and lines: the theme's site_text.json `sizes`. Read by game/world/dungeons/db/site_size.gd.",
   "order": [
    "den",
    "hold",
