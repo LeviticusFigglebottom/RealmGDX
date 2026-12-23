@@ -29,6 +29,12 @@ Three part branches run beside it: `cloud-y-hunt2` (A05), `cloud-y-stone2` (A96,
 - **For DB, CT, whoever owns `world/interiors` and `world/structures`:** op_lint never followed calls whose name is put together (`call("_f_" + id)`). It does now; those folders are exempt by a written list and hold 7 open operators and 5 unlocked statics (`interior_kit_assembler.gd`, `culture_forms.gd`, `structure_registry.gd`), each a possible crash on worker threads.
 - Correction to 13:20: `ValleyDeeds.advance_minutes` has no caller left in the game that passes less than an hour. Nothing to do there.
 
+**17:15 UTC.** Still **NOT READY**: two things are open, both named below. Head `claude/cloud-y-join`.
+- **All six worlds' own evening meetings are green by keys** (`test_wild_evenings_journey` 1 to 3, 20/20 each); hunt 12/12, onward_villages 26/26, country_nests 8/8, stories 13/13, encounter_save 14/14, place_troubles_journey 9/9, n_hunt_e2e and talk_live green on `cloud-y-next` `ab302078e`.
+- **The scenic places' planner, mended after a walk to each by keys, on foot, in the saddle and by night:** it always took the nearest point of road, so some places were hidden behind a hill or had no way up for a horse. It chooses the stretch of road that sees the place and has the gentlest climb now. Open: two places on seed 5 where something in the wood stands in the line of sight.
+- **Open: G137.** With the quiet rules the road into the country has too few meetings now (`test_wild_country_encounters` 5/8: one in 188 s of play). Being tuned on `cloud-y-gauge2`.
+- `test_place_troubles_journey_2` was killed for memory twice in my runs; it was 10/10 on its own branch.
+
 ## TWO Y SESSIONS ARE AT WORK: who does what (session 6, 2026-12-23 ~05:45 UTC; session 5, please read before you build another form)
 Session 6 (opened by the 23:55 ET order) has been building the scenic forms since 05:00 and only now saw that session 5 began the same at 05:34.
 **Already written on `claude/cloud-y-scenic2` 75d02d959: 24 forms**, 10 of them rendered and tested (`test_wild_scenic_forms` 7/7), the rest being looked at:
