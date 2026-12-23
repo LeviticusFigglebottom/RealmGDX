@@ -19,3 +19,10 @@ One line a choice. "PT" is the playtest line, "cloud" the cloud tree. Chronicle:
 - **Worker code** (`op_lint`, `lambda_lint`, `signal_fit` over the cloud's scripts, which had never met them): the war saddle's list of foes is a named method (a lambda outlived its owner); five open operators typed; `ValleySiegeProps.tent`/`banner`, `valley_homes_life._piece` and the battle's `on_close` renamed, because only their names were shared with worker code; `PropSolids` and `StoryEngine` statics marked main thread only. The table of our native classes (`tools/op_lint/extension_classes.json`) now knows the cloud's Chronicle.
 - **Shipped caches**: neither side's; baked again on the join.
 - **`theme_lint` baseline**: the cloud's total and PT's reasoned raises (12978 + 80 = 13058).
+
+## Red on the join, and red on a parent too
+
+- `test_home_land`, 3 checks ("its own ground" of the seed-7 save, three times): the same 3 fail on `trial-s4b` 1a96e6f7 by itself (Linux headless). PT changed the
+  ground's making after the fixture was recorded (fe8d2a5c6): the watering place, the mill road's bed (03d50cde6, 247dcdadd), the switchback's grade; which of them it is
+  was not taken apart. Houses and hero stand where they stood, none sunk. The fixture is left as it was: whether an old journey keeps its old ground to the cell,
+  or takes such repairs, is for the playtest line to say.
