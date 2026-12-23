@@ -1,4 +1,4 @@
-# Result 1223_181729_motion-shoulder (part, 1 to come, 18:28 UTC, by GT3)
+# Result 1223_181729_motion-shoulder (final, 18:57 UTC, by GT3)
 - branch: claude/prod-motion-shoulder @ f68ea6ab6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **f68ea6ab: the long sword is mended; one row of test_at_ease is left (1219 of 1220):**
@@ -11,13 +11,14 @@ small, crossbow : stand, he draws: the right hand does not jump -- 14.9 cm in a 
 - The crossbow is as it was on c804cc80, to the millimetre, for all four: 14.9 small, 12.8 tall and plate, 11.9 robe, at tick 3 (reach 0.07), right hand, standing; 14 allowed. The rows step by 1/60 s themselves, so it is not load, and I do not repeat it.
 - The other fifteen suites are green. plant=3 (it must fail) follows.
 
-15 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+15 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_arm_clear | PASS | 25 | 0.3 | 3 |
 | test_arms_worn | PASS | 4 | 0.2 | 3 |
 | test_at_ease | **red** | 255 | 2.0 | 3 |
+| test_at_ease_plant_3.MUST_FAIL | **red** | 259 | 2.0 | 3 |
 | test_bow_draw_pose | PASS | 5 | 0.3 | 3 |
 | test_every_script_loads | PASS | 139 | 2.1 | 3 |
 | test_figures | PASS | 5 | 0.2 | 3 |
@@ -35,4 +36,33 @@ small, crossbow : stand, he draws: the right hand does not jump -- 14.9 cm in a 
 test_at_ease:
 ```
   [FAIL] small, crossbow : stand, he draws: the right hand does not jump -- 14.9 cm in a tick (tick 3, reach 0.07)
+```
+
+test_at_ease_plant_3.MUST_FAIL:
+```
+  [FAIL] small, arming_sword heater_shield: run, he draws: the arm by the hilt goes no faster than an arm does -- 0.27 rad in a tick
+  [FAIL] small, falchion buckler: run, he draws: the arm by the hilt goes no faster than an arm does -- 0.27 rad in a tick
+  [FAIL] small, battle_axe kite_shield: stand, he draws: the arm by the hilt goes no faster than an arm does -- 0.21 rad in a tick
+  [FAIL] small, battle_axe kite_shield: run, he draws: the arm by the hilt goes no faster than an arm does -- 0.17 rad in a tick
+  [FAIL] small, flanged_mace round_shield: stand, he draws: the arm by the hilt goes no faster than an arm does -- 0.60 rad in a tick
+  [FAIL] small, flanged_mace round_shield: stand, he draws: the left hand does not jump -- 27.7 cm in a tick (tick 13, reach 0.23)
+  [FAIL] small, flanged_mace round_shield: stand, he puts away: the arm by the hilt goes no faster than an arm does -- 0.60 rad in a tick
+  [FAIL] small, flanged_mace round_shield: stand, he puts away: the left hand does not jump -- 25.8 cm in a tick (tick 133, reach 0.23)
+  [FAIL] small, flanged_mace round_shield: run, he draws: the arm by the hilt goes no faster than an arm does -- 0.60 rad in a tick
+  [FAIL] small, flanged_mace round_shield: run, he draws: the left hand does not jump -- 19.0 cm in a tick (tick 13, reach 0.23)
+  [FAIL] small, flanged_mace round_shield: run, he puts away: the arm by the hilt goes no faster than an arm does -- 0.60 rad in a tick
+  [FAIL] small, flanged_mace round_shield: run, he puts away: the left hand does not jump -- 26.3 cm in a tick (tick 133, reach 0.23)
+  [FAIL] small, rondel_dagger tower_shield: stand, he draws: the arm by the hilt goes no faster than an arm does -- 0.36 rad in a tick
+  [FAIL] small, rondel_dagger tower_shield: stand, he draws: the left hand does not jump -- 17.0 cm in a tick (tick 13, reach 0.23)
+  [FAIL] small, rondel_dagger tower_shield: stand, he puts away: the arm by the hilt goes no faster than an arm does -- 0.33 rad in a tick
+  [FAIL] small, rondel_dagger tower_shield: run, he draws: the arm by the hilt goes no faster than an arm does -- 0.30 rad in a tick
+  [FAIL] small, rondel_dagger tower_shield: run, he puts away: the arm by the hilt goes no faster than an arm does -- 0.44 rad in a tick
+  [FAIL] small, rondel_dagger tower_shield: run, he puts away: the left hand does not jump -- 18.3 cm in a tick (tick 139, reach 0.33)
+  [FAIL] small, bastard_longsword : stand, he draws: the left hand does not jump -- 70.2 cm in a tick (tick 19, reach 0.33)
+  [FAIL] small, bastard_longsword : run, he draws: the left hand does not jump -- 67.5 cm in a tick (tick 19, reach 0.33)
+  [FAIL] small, bastard_longsword : run, he draws: the right hand does not jump -- 20.5 cm in a tick (tick 8, reach 0.15)
+  [FAIL] small, bastard_longsword : run, he puts away: the right hand does not jump -- 15.0 cm in a tick (tick 149, reach 0.50)
+  [FAIL] small, war_hammer : run, he draws: the arm by the hilt goes no faster than an arm does -- 0.27 rad in a tick
+  [FAIL] small, recurve_bow : stand, he draws: the left hand does not jump -- 37.7 cm in a tick (tick 9, reach 0.17)
+  [FAIL] small, recurve_bow : stand, he puts away: the left hand does not jump -- 37.6 cm in a tick (tick 146, reach 0.45)
 ```
