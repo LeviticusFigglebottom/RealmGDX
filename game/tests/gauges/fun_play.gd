@@ -451,7 +451,7 @@ func below() -> void:
 	for k in 4:
 		if not p.v._in_dungeon or p.v.player_actor.is_down():
 			return
-		if not p.nearest_foe(14.0).is_empty():
+		if p._foe_on_him() or not p.nearest_foe(6.0).is_empty():     # one that only stands there farther off does not keep him from looking round
 			await p.duel("guard", 60.0, "below ground", 14.0)
 			continue
 		var a := TAU * float(k) / 4.0
@@ -576,6 +576,8 @@ func goal_step() -> void:
 			var b: Vector3 = p.v.world.barrow_pos
 			await p.go(b, 2.5)
 			await p.pass_s(2.0)
+			if step() == "barrow" and p.hud_prompt().containsn("go down"):
+				await use()
 		_:
 			await free_goal()
 

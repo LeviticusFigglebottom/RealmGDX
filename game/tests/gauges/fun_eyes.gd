@@ -145,6 +145,11 @@ func _foe_on_him() -> bool:
 	return false
 
 
+## Nobody strolls on with a wolf at his heels.
+func foe_stops() -> bool:
+	return _fighting
+
+
 ## What changed for him since the last look: words on the screen, his purse and pack, his errands, his health, his foes.
 func _look() -> void:
 	observe()
