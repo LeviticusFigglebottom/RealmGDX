@@ -735,6 +735,8 @@ $godotSuites = @(
 
 if ($Profile -eq "full") {
     $godotSuites += @(
+        # Cloud WE: a horse taken, ridden, saved and tied up again, saddlebags, a licence and a hunt, all by keys.
+        @{ Name = "test_we_horse_keys"; Script = "res://scenes/valley/we/tests/test_we_horse_keys.gd" },
         @{ Name = "test_we_house_e2e"; Script = "res://tests/life/test_we_house_e2e.gd" },
         @{ Name = "test_we_sight_journey"; Script = "res://scenes/valley/tests/test_we_sight_journey.gd" },
         # Out of play (data/ui/out_of_play.json, docs/cloud/ct/LEDGER.md): their systems stay and so do their tests, outside the core list.
