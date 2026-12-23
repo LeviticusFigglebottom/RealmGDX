@@ -118,6 +118,15 @@ func boot_clicks(experience_id := "", seed_val := 11) -> bool:
 			eb.pressed.emit()
 		for _i in 2:
 			await tree.process_frame
+	for arg: String in OS.get_cmdline_user_args():             # preset=dark_age: the world's card on New Journey, clicked
+		if arg.begins_with("preset="):
+			var wc := menu.find_child("RealmCard_" + arg.trim_prefix("preset="), true, false)
+			var cb := wc.find_child("Choose", true, false) as Button if wc != null else null
+			boot_info["world_card"] = arg if cb != null else "NO CARD " + arg
+			if cb != null:
+				cb.pressed.emit()
+			for _i in 3:
+				await tree.process_frame
 	var qb := menu.find_child("WizardQuickBeginButton", true, false) as Button
 	boot_info["begin_button"] = qb != null and qb.visible
 	if qb == null:
