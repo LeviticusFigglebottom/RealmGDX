@@ -540,22 +540,42 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 	var off: Vector3 = prep.local_off
 	var view: Variant = world.get(&"dungeon_view")
 	var built: Dictionary = prep.built
+	var view_rooms: Array[AABB] = []
 	if view is InteriorView:
 		for rm: Dictionary in (built.rooms as Dictionary).values():
-			(view as InteriorView).rooms.append(root.transform * AABB((Vector3(rm.lo as Vector3i) + off) * S + rel, Vector3((rm.hi as Vector3i) - (rm.lo as Vector3i)) * S))
+			var rb := root.transform * AABB((Vector3(rm.lo as Vector3i) + off) * S + rel, Vector3((rm.hi as Vector3i) - (rm.lo as Vector3i)) * S)
+			(view as InteriorView).rooms.append(rb)
+			view_rooms.append(rb)
 	slots[slot] = {site_id = String(site.site_id), plan = site.plan, near = site.near, level = int(prep.level), built = built,
 		reach_n = int(prep.reach_n), walk_ok = bool(prep.walk_ok), occupants = prep.occupants, lights = prep.lights,
 		local_off = off, node = n, cleared = prep.cleared, rel = rel, root = root, bestiary = ctx.bestiary, water_field = prep.get("water_field", null),
-		pack_bodies = (prep.get("pack_bodies", {}) as Dictionary).duplicate(true)}
+		pack_bodies = (prep.get("pack_bodies", {}) as Dictionary).duplicate(true), view_rooms = view_rooms}
 	var works := SitePuzzleStage.make(self, slot, built, site.plan)
 	if works != null:
 		n.add_child(works)
 		slots[slot]["works"] = works
+	if view is InteriorView:
+		(view as InteriorView).blocks[slot] = _whole_things(built, off, root.transform * Transform3D(Basis.IDENTITY, rel), works)
 	# cloud DB: the level's boss fight, its book, survivor, anchors and other ways out (DbBossLive; none without a boss)
 	var boss := DbBossLive.make(self, slot, prep, site, ctx.bestiary, world.get(&"session"))
 	if boss != null:
 		n.add_child(boss)
 		slots[slot]["boss"] = boss
+
+
+## What the lens lets go whole when it stands before him: the pillars and the things of the puzzles, with what hangs on them.
+static func _whole_things(built: Dictionary, off: Vector3, to_world: Transform3D, works: SitePuzzleStage) -> Array:
+	var out: Array = []
+	for c: Array in built.get("columns", []):
+		var lo := Vector3(c[0] as Vector3i)
+		out.append({box = to_world * AABB((lo + off) * S, (Vector3(c[1] as Vector3i) - lo) * S), host = null, gone = 0.0})
+	for w: Dictionary in built.get("works", []):
+		for p: Dictionary in w.pieces:
+			var along := (p.out as Vector2i).x == 0
+			var half := Vector3((float(p.w) if along else float(p.d)) * 0.5 + 1.0, 0.0, (float(p.d) if along else float(p.w)) * 0.5 + 1.0)
+			var host: Node3D = works.get_node_or_null("%s_%s" % [String(w.id), String(p.id)]) if works != null else null
+			out.append({box = to_world * AABB(((p.at as Vector3) + off - half) * S, Vector3(half.x * 2.0, float(p.high) + 14.0, half.z * 2.0) * S), host = host, gone = 0.0})
+	return out
 
 
 static func _vis_node(i: int, mesh: ArrayMesh, view: Variant) -> MeshInstance3D:
@@ -636,6 +656,11 @@ func unmount(slot: int) -> void:
 		if (n as Node3D).get_parent() != null:
 			(n as Node3D).get_parent().remove_child(n)
 		(n as Node3D).free()
+	var view: Variant = world.get(&"dungeon_view") if is_instance_valid(world) else null
+	if view is InteriorView:
+		(view as InteriorView).blocks.erase(slot)
+		for rb: AABB in st.get("view_rooms", []):
+			(view as InteriorView).rooms.erase(rb)
 	slots.erase(slot)
 
 

@@ -145,6 +145,7 @@ class _B extends RefCounted:
 	var blockers: Array = []
 	var water_pools: Array = []
 	var dark_anchors: Array = []
+	var columns: Array = []          # [lo, hi] cells of every pillar: what the lens lets go whole (InteriorView.blocks)
 	var corr_boxes: Array = []
 	var fam: Dictionary = {}
 	var ids_cache := {}
@@ -2229,6 +2230,7 @@ class _B extends RefCounted:
 						else:
 							put_id(p.x + dx, y, p.y + dz, wall_id(p.x + dx, y, p.y + dz, dx + dz * 3, rm.wall_g, rm.wall_pat))
 		(rm.props as Array).append(fp)
+		columns.append([Vector3i(fp.position.x, fy, fp.position.y), Vector3i(fp.end.x, top, fp.end.y)])
 		return true
 
 	func _tile_band(rm: Dictionary) -> void:
@@ -3704,5 +3706,5 @@ class _B extends RefCounted:
 			entrance_pos = Vector3i(int(ent_rm.c.x), int(ent_rm.fy), int(ent_rm.c.y)) + origin,
 			hero_room_pos = Vector3i(int(hero_rm.c.x), int(hero_rm.fy), int(hero_rm.c.y)) + origin,
 			doors = dr, stair_links = st, blockers = bl, water_pools = wp, dark_anchors = da, anchors = an,
-			link_points = lp, mission_points = mp, floors = fl, voxel_hash = hx, hash = hx, ms = prof,
+			link_points = lp, mission_points = mp, floors = fl, voxel_hash = hx, hash = hx, ms = prof, columns = columns,
 		}

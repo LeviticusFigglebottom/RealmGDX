@@ -5,7 +5,7 @@ extends SceneTree
 ## down (`ladders`) the floor's, where a well carries it on.
 ##   CL1 the hand-made places, every level   CL2 every kind, a hold and a delve, every level   CL3 planted: one voxel out of
 ##   the floor and one out of the roof beside a shaft are found, the one above the shaft is not
-##   godot --headless --path game --script res://world/dungeons/tests/test_site_closed.gd -- [kinds=a,b]
+##   godot --headless --path game --script res://world/dungeons/tests/test_site_closed.gd -- [kinds=a,b] [seeds=6]
 
 var _p := 0
 var _f := 0
@@ -23,9 +23,12 @@ func _ok(id: String, ok: bool, what: String) -> void:
 
 func _run() -> void:
 	var only: Array = []
+	var seeds := 1
 	for s: String in OS.get_cmdline_user_args():
 		if s.begins_with("kinds="):
 			only = Array(s.trim_prefix("kinds=").split(","))
+		elif s.begins_with("seeds="):
+			seeds = s.trim_prefix("seeds=").to_int()
 	var planted := {}
 	var bad: Array[String] = []
 	var n := 0
@@ -46,13 +49,14 @@ func _run() -> void:
 	for kind: String in kinds:
 		if not only.is_empty() and not only.has(kind):
 			continue
-		for tier: int in [1, 4]:
-			var q := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "closed_%s" % kind, seed = 5471 + tier, kind = kind, tier = tier}), DungeonRoster.resolve_knobs({}))
+		for i in seeds * 2:
+			var tier := 4 if i % 2 == 1 else 1
+			var q := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "closed_%s" % kind, seed = 5471 + tier + (i >> 1) * 7919, kind = kind, tier = tier}), DungeonRoster.resolve_knobs({}))
 			for lv2 in (q.levels as Array).size():
 				var b2 := SiteDungeonBuilder.build_level(q, lv2)
 				SitePuzzlePieces.lay(b2, q, lv2)
 				n += 1
-				_look(b2, "%s t%d level %d" % [kind, tier, lv2], bad)
+				_look(b2, "%s t%d seed %d level %d" % [kind, tier, (i >> 1) + 1, lv2], bad)
 	_ok("CL2", n > 0 and bad.is_empty(), "%d levels of the kinds; open: %s" % [n, "; ".join(bad.slice(0, 12))])
 	var vol: VoxelVolume = planted.volume
 	var sz := vol.get_size()

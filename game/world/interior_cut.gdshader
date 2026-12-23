@@ -8,6 +8,9 @@ uniform float cut = 0.0;                 // 0: whole walls. 1: cut away
 uniform vec3 hero = vec3(0.0);           // the hero's feet
 uniform vec3 foe = vec3(0.0);            // the chest of whoever he is locked on (or his own)
 uniform float glow = 0.0;
+uniform int blocks = 0;                  // whole things in the way (InteriorView.blocks): each goes entirely, not where the
+uniform vec4 block_lo[4];                // tube happens to touch it. xyz: its lower corner; w: how far it is gone
+uniform vec4 block_hi[4];
 
 varying vec3 wp;
 
@@ -40,6 +43,13 @@ void fragment() {
 		float a = 0.0;
 		if (up > 0.15) {
 			a = max(a, max(between(wp, lens, hero + vec3(0.0, 1.0, 0.0)), between(wp, lens, foe)));
+		}
+		if (up > 0.15) {
+			for (int i = 0; i < blocks; i++) {
+				if (all(greaterThan(wp, block_lo[i].xyz)) && all(lessThan(wp, block_hi[i].xyz))) {
+					a = max(a, block_lo[i].w);
+				}
+			}
 		}
 		if (a * cut > grain(FRAGCOORD.xy) * 0.98 + 0.01) {
 			discard;
