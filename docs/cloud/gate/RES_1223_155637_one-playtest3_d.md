@@ -1,6 +1,6 @@
-# Result 1223_155637_one-playtest3_d (part, 17 to come, by GT6)
+# Result 1223_155637_one-playtest3_d (part, 16 to come, by GT6)
 - branch: claude/pc-playtest3 @ c6f5dee3; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **23 pass, 6 red, 17 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 23
+- **23 pass, 7 red, 16 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 24
 
 **Core rows 344 (test_world_furnished_inn) to 381 (test_drop_words), taken by GT6 at the lead's word of 13:23 ET.** Counted as in GT7's and GT4's files: the list of b39e1a4d, 457 rows, the five lints first (306 test_wild_scenic_reach, 343 test_z_stations_purse). The row's number stands behind each suite. A red one runs once more alone, then on claude/one 818bd4e4.
 
@@ -38,6 +38,7 @@
 | test_waystone_stones (row 366) | c6f5dee3 | pass | 72 | 3.2 | 0 |
 | test_w_craft_live (row 367) | c6f5dee3 | pass | 102 | 3.3 | 0 |
 | test_w_ledger_goods (row 368) | c6f5dee3 | pass | 6 | 0.4 | 0 |
+| test_w_fix_forge_live (row 369) | c6f5dee3 | **FAIL** rc=1 | 138 | 3.2 | 0 |
 | test_health_and_minute (trunk_818bd4e4) | 818bd4e4 | **FAIL** rc=1 | 263 | 3.7 | 0 |
 | test_ws9_census_inn (trunk_818bd4e4) | 818bd4e4 | pass | 48 | 4.0 | 0 |
 | test_ws9_census_valley (trunk_818bd4e4) | 818bd4e4 | **FAIL** rc=1 | 76 | 3.3 | 0 |
@@ -73,6 +74,11 @@ HEALTH AND MINUTE: FAIL (5 checks, 1 failed)
 ```
   [FAIL][materials] materials = 10 (budget 9)
   [FAIL][materials] materials = 10 (budget 9)
+```
+
+**test_w_fix_forge_live (row 369)** @ c6f5dee3 (rc=1, 138 s)
+```
+  [FAIL] [F2] WORTH: the piece's worth follows that cost and its quality; the smith pays the offer on the card -- [{ "offer": -1, "paid": 178, "fair": 178, "cost": 157, "town_cost": 157, "q": 0.627 }, { "offer": -1, "paid": 177, "fair": 177, "cost": 157, "town_cost": 157, "q": 0.62 }, { "offer": -1, "paid": 133, "fair": 179, "cost": 157, "town_cost": 157, "q": 0.631 }]
 ```
 
 **test_health_and_minute (trunk_818bd4e4)** @ 818bd4e4 (rc=1, 263 s)
