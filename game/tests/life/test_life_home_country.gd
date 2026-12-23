@@ -9,6 +9,8 @@ extends SceneTree
 ##   HC5  a second house in the town; both are on the roll, and a week later the upkeep of both is paid
 ##   HC6  PLANTED FAULT: a house whose people live there is not for sale (the vacancy emptied, no row is made)
 ##   HC7  Belorgard's three rows are as they were
+##   HC8  the realm's hall: in a town that has a fitting house, a row on its card opens the hall's card
+##   HC9  behind the town's tavern the hooded man deals after dark
 ##   godot --headless --path game --script res://tests/life/test_life_home_country.gd
 
 const LC := preload("res://tests/life/life_country.gd")
@@ -41,6 +43,8 @@ func _run() -> void:
 	_prices()
 	await _village(village)
 	await _town(town)
+	await _hall()
+	await _alley(town)
 	var data := SettlementPeople._data(SettlementPeople.PEOPLE_REL)
 	var keep: Variant = data["vacant"]
 	data["vacant"] = {}
@@ -123,6 +127,41 @@ func _village(rec: Dictionary) -> void:
 		await c.D.frames(1)
 	c.gate("HC4", slept and c.tick() - t0 >= 180 and c.hour() >= 5.0 and c.hour() < 12.0 and held > 0, "a night in his own bed, and money in the chest",
 		"%d min, %.1f h, %d in the chest, %s" % [c.tick() - t0, c.hour(), held, hl().last_text])
+
+
+func _hall() -> void:
+	var at: Dictionary = {}
+	var where: Dictionary = {}
+	for r: Dictionary in SettlementServices.design_of(c.v).settlement_recs:
+		var d: Dictionary = c.life().towns_of(c.v).duty(int(r.get("settlement_id", 0)), "hall")
+		if int(r.get("settlement_id", 0)) != 0 and bool(d.get("ok", false)):
+			at = d
+			where = r
+	if at.is_empty():
+		print("    no town of this country has a hall for the realm")
+		return
+	await c.into(where)
+	await c.pass_to_hour(11.0)
+	for b: Dictionary in c.tl().businesses(c.v):
+		if String(b.get("building_id", "")) == String(at["building_id"]):
+			await c.D.go_to(b)
+	await c.D.press(&"interact")
+	await c.D.frames(3)
+	var ids: PackedStringArray = c.D.card_ids()
+	var ok: bool = await c.D.click("duty:hall")
+	var ids2: PackedStringArray = c.D.card_ids()
+	c.gate("HC8", ok and ("rank" in ids2 or "leave" in ids2) and not c.tl().card_open(), "the realm's hall of %s is %s" % [where["name"], at["name"]], "%s -> %s | %s" % [str(ids), str(ids2), c.card_text().left(300)])
+	(ValleyLife.of(c.v).provider(ValleyFactionHall.NAME) as ValleyFactionHall).close_card()
+
+
+func _alley(rec: Dictionary) -> void:
+	await c.into(rec)
+	await c.pass_to_hour(21.0)
+	var pl: Dictionary = c.life().places(c.v)
+	var words: String = await c.walk_and_press(pl["fence"], 0.6)
+	c.gate("HC9", int(pl.get("sid", 0)) == int(rec["settlement_id"]) and "take_job" in c.D.card_ids() and c.card_text().contains(String(pl["fence_house"])), "the hooded man behind %s" % pl["fence_house"],
+		"%s | %s" % [words, c.card_text().left(200)])
+	c.life().close_card()
 
 
 func _town(rec: Dictionary) -> void:
