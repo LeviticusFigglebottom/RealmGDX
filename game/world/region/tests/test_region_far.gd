@@ -448,6 +448,7 @@ func _run() -> void:
 		same = same and _sha(arrays[p]) == _sha(RegionPager.far_ground_arrays(design, p, rg._ring_cols))
 	_ok(same, "a page's far ground is the same made twice (%d pages, %.0f ms each)" % [pages.size(), t_native / float(pages.size())])
 	# Belorgard's own, told to the ground shader as the pages' is: its river lies where the field has it.
+	_ok(rg.look != null and rg.home_far != null, "Belorgard's far ground is there to be looked at")
 	if rg.look != null and rg.home_far != null:
 		var ha: Array = (rg.home_far.mesh as ArrayMesh).surface_get_arrays(0)
 		var hv: PackedVector3Array = ha[Mesh.ARRAY_VERTEX]
