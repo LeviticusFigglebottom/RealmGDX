@@ -710,6 +710,7 @@ func _register_session_subsystems() -> void:
 	WildPlacesStore.register(self)  # cloud Y parts 3/4: wild places, nests and hunting grounds (LAIR, wild_places)
 	StationCraft.register_save(self)  # cloud W craft: the town stations' modes, practice and buyers (ECON, valley_craft)
 	RealmCollectors.register(self)  # lane M: tax collector, bridge toll, refugees in person (NOTB, realm_collectors)
+	EnteringLog.register(self)  # cloud Y: the troubles opened when a slot came into a town (PLYR, entering)
 	VillagesLog.register(self)  # cloud Y: what each slot did in the towns away from home (PLYR, villages)
 	VillainRoll.register(self)  # cloud Y: villains with a life, shared and per-slot grudges (LAIR, villains)
 	TownMatters.register(self)  # cloud MQ: what the town quarrels about, shared (LAIR, matters)
