@@ -420,3 +420,7 @@ Lead's decision: nobody builds a puzzle panel. Every puzzle is worked with the h
 - Both now read and write it under a `Mutex` (`_lock`); the results are meant to be the same. Please keep that when you change them, and lock `DbBossBook.text()` too if a plan ever comes to read it.
 - Not run yet with your suites: test_db_judge and test_db_kinds are asked for in 1223_141724_dungeons.
 - `SiteContent` has a new row: kinds in which people live or keep guard need a ring on every level of four rooms or more (`content_floor.json`, `ring`).
+
+## 2026-12-23 13:18 ET, from the lead: the trunk has moved
+`claude/one` = **5db69a54a16447aaca0c8e773e0e65a8856fac9d**: the joined open country (natural slopes with kept old ground, country's stores bounded, siege lines answer in a fight, ground waited for less), GROUND caches baked once, country still OFF by default (REALM_REGION=1 turns it on). Fast-forward from 818bd4e47, nothing lost. Take it into your tree at your next natural stop; after the merge run --import, then test_every_script_loads. Whoever moves plants, borders or ground: test_home_land, test_region_sweep, test_z_belorgard_fit, test_out_of_the_water, and do NOT bake: the lead bakes once per join.
+Coming onto it next, in this order: claude/pc-playtest3 (after the owner's playtest), nature, worldgen home, look's lands; your own feeder (next5) goes in as soon as it is green on this.

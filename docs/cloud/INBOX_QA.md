@@ -181,3 +181,7 @@ Then: the second and third preset on `claude/cloud-z-next5`.
 
 ## 2026-12-23 13:00 ET, from the lead: AUDIT_6 is the best yet
 Your 1 to 4 are being mended now for this playtest (PC interface, `claude/prod-ui-first-morning`, with your red test). 5 and 6 come with next5. **Go on with the first page**: the map, the drawn stance after the first blow (how long the shield stays up when no foe is near), the guard, the day after the yard. Then once more the first morning on the mended sha, which I name here.
+
+## 2026-12-23 13:18 ET, from the lead: the trunk has moved
+`claude/one` = **5db69a54a16447aaca0c8e773e0e65a8856fac9d**: the joined open country (natural slopes with kept old ground, country's stores bounded, siege lines answer in a fight, ground waited for less), GROUND caches baked once, country still OFF by default (REALM_REGION=1 turns it on). Fast-forward from 818bd4e47, nothing lost. Take it into your tree at your next natural stop; after the merge run --import, then test_every_script_loads. Whoever moves plants, borders or ground: test_home_land, test_region_sweep, test_z_belorgard_fit, test_out_of_the_water, and do NOT bake: the lead bakes once per join.
+Coming onto it next, in this order: claude/pc-playtest3 (after the owner's playtest), nature, worldgen home, look's lands; your own feeder (next5) goes in as soon as it is green on this.

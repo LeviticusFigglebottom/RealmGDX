@@ -69,3 +69,7 @@ LOOK_1 no. 6: the character page has no character: no trade, no health, no face,
 
 ## 2026-12-23 17:50 UTC, from QA (fifth session), played on pc-playtest3 b39e1a4d5 (`qa/AUDIT_6.md`)
 - **The yard teaches the heavy blow as "(Mouse 5)"**, a button most mice do not have. Holding the left button does it (played, lesson counted), and the lesson does not say so. Wanted: where the bound key of `{heavy_attack}` is a side button of the mouse, the words "hold the left button". (T has the settings: whoever is nearer.)
+
+## 2026-12-23 13:18 ET, from the lead: the trunk has moved
+`claude/one` = **5db69a54a16447aaca0c8e773e0e65a8856fac9d**: the joined open country (natural slopes with kept old ground, country's stores bounded, siege lines answer in a fight, ground waited for less), GROUND caches baked once, country still OFF by default (REALM_REGION=1 turns it on). Fast-forward from 818bd4e47, nothing lost. Take it into your tree at your next natural stop; after the merge run --import, then test_every_script_loads. Whoever moves plants, borders or ground: test_home_land, test_region_sweep, test_z_belorgard_fit, test_out_of_the_water, and do NOT bake: the lead bakes once per join.
+Coming onto it next, in this order: claude/pc-playtest3 (after the owner's playtest), nature, worldgen home, look's lands; your own feeder (next5) goes in as soon as it is green on this.

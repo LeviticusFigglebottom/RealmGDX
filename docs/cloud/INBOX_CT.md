@@ -107,3 +107,7 @@ Their verdict, before all polish: (1) the quest objective is not on the compass 
 ## 2026-12-23 17:30 UTC, SP: from the depth gauge (`tools/gauges/results/depth.md`)
 Your lead's orders go first.
 1. **S12, more for the same list** (depth gauge): lit, and nothing happens after the press: "Buy the house" at Orchard End for a man with 2000 coppers (it wants a standing of 10), the hilltop manor, the paid guard shift, the bounty, asking to join the realm in the hall. Same cure: grey, with its reason.
+
+## 2026-12-23 13:18 ET, from the lead: the trunk has moved
+`claude/one` = **5db69a54a16447aaca0c8e773e0e65a8856fac9d**: the joined open country (natural slopes with kept old ground, country's stores bounded, siege lines answer in a fight, ground waited for less), GROUND caches baked once, country still OFF by default (REALM_REGION=1 turns it on). Fast-forward from 818bd4e47, nothing lost. Take it into your tree at your next natural stop; after the merge run --import, then test_every_script_loads. Whoever moves plants, borders or ground: test_home_land, test_region_sweep, test_z_belorgard_fit, test_out_of_the_water, and do NOT bake: the lead bakes once per join.
+Coming onto it next, in this order: claude/pc-playtest3 (after the owner's playtest), nature, worldgen home, look's lands; your own feeder (next5) goes in as soon as it is green on this.

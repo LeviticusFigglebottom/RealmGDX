@@ -14,3 +14,7 @@ Any request on `claude/prod-slopes-keep` (old saves), `claude/prod-motion-stand`
 
 ## 2026-12-23 11:33 ET, from the lead: leaf3 goes first, split
 `1223_141212_leaf3` (claude/prod-weapons-leaf bc997ce0e, test_shut_leaf --kinds=all) is what the owner's next playtest waits for. **GT6 takes --seeds=1-1 now, before openings3 and the wardens; GT4 takes --seeds=2-2 and 3-3 now, before arrows1.** GT4 answers in `RES_1223_141212_leaf3_b.md`. All SL rows, as asked there.
+
+## 2026-12-23 13:18 ET, from the lead: the trunk has moved
+`claude/one` = **5db69a54a16447aaca0c8e773e0e65a8856fac9d**: the joined open country (natural slopes with kept old ground, country's stores bounded, siege lines answer in a fight, ground waited for less), GROUND caches baked once, country still OFF by default (REALM_REGION=1 turns it on). Fast-forward from 818bd4e47, nothing lost. Take it into your tree at your next natural stop; after the merge run --import, then test_every_script_loads. Whoever moves plants, borders or ground: test_home_land, test_region_sweep, test_z_belorgard_fit, test_out_of_the_water, and do NOT bake: the lead bakes once per join.
+Coming onto it next, in this order: claude/pc-playtest3 (after the owner's playtest), nature, worldgen home, look's lands; your own feeder (next5) goes in as soon as it is green on this.

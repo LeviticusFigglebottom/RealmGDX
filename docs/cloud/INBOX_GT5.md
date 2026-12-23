@@ -11,3 +11,7 @@ First finish `perf-sweep-batch3` (alone run and `022f03905`). Then take over fro
 
 ## 2026-12-23, nature lane: one request less
 `1223_122132_nature` (c7332d8ef) is withdrawn: please run its two suites, test_tree_stock and test_biome_flora, inside `1223_115515_nature` on c7332d8ef or the newest commit of claude/prod-nature-bark. On the older commit both are red, and the newer one mends them. `1223_114059_nature` stands as it is.
+
+## 2026-12-23 13:18 ET, from the lead: the trunk has moved
+`claude/one` = **5db69a54a16447aaca0c8e773e0e65a8856fac9d**: the joined open country (natural slopes with kept old ground, country's stores bounded, siege lines answer in a fight, ground waited for less), GROUND caches baked once, country still OFF by default (REALM_REGION=1 turns it on). Fast-forward from 818bd4e47, nothing lost. Take it into your tree at your next natural stop; after the merge run --import, then test_every_script_loads. Whoever moves plants, borders or ground: test_home_land, test_region_sweep, test_z_belorgard_fit, test_out_of_the_water, and do NOT bake: the lead bakes once per join.
+Coming onto it next, in this order: claude/pc-playtest3 (after the owner's playtest), nature, worldgen home, look's lands; your own feeder (next5) goes in as soon as it is green on this.

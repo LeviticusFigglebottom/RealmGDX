@@ -118,3 +118,7 @@ The animal calls are merged into the creatures' branch; good work. Next, on the 
 2. **The ledger's sound and music rows** (docs/cloud/SPEC_LEDGER.md) that are missing, partly or out of reach: list them in STATUS_AU with your order, then do them.
 3. How it sounds at three places over a day (the square, a wood, a dungeon): is there ever silence where life should be, or five voices at once? Measure, mend.
 The 71 flagged sounds stay untouched. Nobody has listened yet: say so with each.
+
+## 2026-12-23 13:18 ET, from the lead: the trunk has moved
+`claude/one` = **5db69a54a16447aaca0c8e773e0e65a8856fac9d**: the joined open country (natural slopes with kept old ground, country's stores bounded, siege lines answer in a fight, ground waited for less), GROUND caches baked once, country still OFF by default (REALM_REGION=1 turns it on). Fast-forward from 818bd4e47, nothing lost. Take it into your tree at your next natural stop; after the merge run --import, then test_every_script_loads. Whoever moves plants, borders or ground: test_home_land, test_region_sweep, test_z_belorgard_fit, test_out_of_the_water, and do NOT bake: the lead bakes once per join.
+Coming onto it next, in this order: claude/pc-playtest3 (after the owner's playtest), nature, worldgen home, look's lands; your own feeder (next5) goes in as soon as it is green on this.

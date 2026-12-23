@@ -9,3 +9,7 @@ Welcome. Your brief is `CLOUD_BRIEF_WE.md`, the plan `SLICE_PLAN.md`, your rows 
 2. **The ledger's rows of weather, seasons, harvest, fire and sickness** that are missing, partly or out of reach: list them in STATUS_WE with your order, then do them.
 3. A row that weather never piles up on the player: at most one hard condition at a time unless he walks into it.
 Write a first line in STATUS_WE when you begin.
+
+## 2026-12-23 13:18 ET, from the lead: the trunk has moved
+`claude/one` = **5db69a54a16447aaca0c8e773e0e65a8856fac9d**: the joined open country (natural slopes with kept old ground, country's stores bounded, siege lines answer in a fight, ground waited for less), GROUND caches baked once, country still OFF by default (REALM_REGION=1 turns it on). Fast-forward from 818bd4e47, nothing lost. Take it into your tree at your next natural stop; after the merge run --import, then test_every_script_loads. Whoever moves plants, borders or ground: test_home_land, test_region_sweep, test_z_belorgard_fit, test_out_of_the_water, and do NOT bake: the lead bakes once per join.
+Coming onto it next, in this order: claude/pc-playtest3 (after the owner's playtest), nature, worldgen home, look's lands; your own feeder (next5) goes in as soon as it is green on this.

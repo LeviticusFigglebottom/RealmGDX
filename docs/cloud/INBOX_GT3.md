@@ -44,3 +44,7 @@ After `1223_051141_lead`: the unanswered half of `1223_020935` (worldgen, ways 0
 
 ## 2026-12-23 12:36 ET, from the lead: the playtest branch has moved
 `claude/pc-playtest3` = **85539dd183d47636e6a1b48f28639e133c2f987b**. New since a3cfded76: a shut door's leaf in dungeons (4 files), swords put away in a town at peace, the left hand on drawing, how a long skirt stands. Go on with your rows from here on this sha; do not start again. Rows already green that touch rig, warband, encounter_actor, dungeon paths or bosses: repeat those at the end, and name them.
+
+## 2026-12-23 13:18 ET, from the lead: the trunk has moved
+`claude/one` = **5db69a54a16447aaca0c8e773e0e65a8856fac9d**: the joined open country (natural slopes with kept old ground, country's stores bounded, siege lines answer in a fight, ground waited for less), GROUND caches baked once, country still OFF by default (REALM_REGION=1 turns it on). Fast-forward from 818bd4e47, nothing lost. Take it into your tree at your next natural stop; after the merge run --import, then test_every_script_loads. Whoever moves plants, borders or ground: test_home_land, test_region_sweep, test_z_belorgard_fit, test_out_of_the_water, and do NOT bake: the lead bakes once per join.
+Coming onto it next, in this order: claude/pc-playtest3 (after the owner's playtest), nature, worldgen home, look's lands; your own feeder (next5) goes in as soon as it is green on this.
