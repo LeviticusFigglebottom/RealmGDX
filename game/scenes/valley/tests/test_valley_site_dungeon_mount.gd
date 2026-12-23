@@ -356,7 +356,7 @@ func _region_on() -> void:
 		for pid: String in spots:
 			var pw := sd._stand_world(lslot, (spots[pid] as Dictionary).pos as Vector3i)
 			offered += int(String(sd.nearest_use(lslot, pw).get("kind", "")) == "point")
-			var in_fight := sd.nearest_use(lslot, pw, true)
+			var in_fight := sd.nearest_use(lslot, pw, 0, true)
 			quiet += int(String(in_fight.get("kind", "")) in ["", "b", "link"] or ValleyKeyGate.fight_keeps_point(String(in_fight.id), spots.get(String(in_fight.id), {})))
 		_ok(quiet == spots.size() and offered > 0 and String(sd.nearest_use(lslot, lv.player_actor.global_position, true).get("kind", "")) == "link",
 			"SM12 in a fight the level offers only doors, gates and ways (%d places, %d offer something in peace), and the stair" % [quiet, offered])
