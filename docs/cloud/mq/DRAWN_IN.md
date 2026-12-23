@@ -89,6 +89,26 @@ A side's work moves only what is real (the granary, the purse, the council's vot
 
 The sixth matter is the grain for the war (Torwald / Edyth), when the realm is at war. The lord's messenger is U's (`claude/cloud-u-messenger`).
 
-## 4. Proof
+## 4. Proof: thirty days by keys
 
-A man with no rank lives thirty days in each of two presets by keys and never opens a quest page: what he heard, what he could have joined, what came of it. Planted: the engine silent. Then QA plays it blind.
+`game/tests/matters/play_thirty_days.gd`: New Journey by its buttons, then a man with no rank who waits for midday, stands on the green, greets whoever is near, sleeps. Nothing arranged; the board, the journal and the quest pages never opened.
+Linux headless, on `claude/one` 53349156 with this branch (llvmpipe / NOT GPU-verified).
+
+| | A Land at War (shattered_provinces), seed 11 | sandbox (the default world), seed 7 |
+| --- | --- | --- |
+| The quarrels | the stall toll (day 2), the iron (day 11), the watch's pay (day 22) | dear bread (day 2), the iron (day 13), the stall toll (day 24) |
+| Heard with his own ears | 6 times, 4 lines each | 6 |
+| Could step up | 8 times (2 of them at the hall's door) | 7 (1 at the hall) |
+| Told by others he greeted | 7 | 12 |
+| Somebody ran up to him | 4 | 3 |
+| He took a side / did a side's work | 2 / 2 | 2 / 2 |
+| What came of it | the toll lowered, as he spoke; the iron to the forge, without him; the watch paid, as he spoke | the bread stayed shut up, and he had stood at that door; the iron to the watch, without him; the toll left, **against** his word |
+| Named a week later | 1 (the driver greets one or two people a day, in turn) | 1: "You stood at his door. I saw you. So did they." |
+| SCRIPT ERROR | 0 | 0 |
+
+**What a player would have said, and what was changed for it:** the winner sent a runner even to the man who had stood against him (now his own side sends, won or lost); it was Tessa every time (now never the same twice running);
+three people in a row began "You'll have heard ..." (six openings, taken in turn); the word a week later was easily missed (its owner now calls him over). The counts above are from before these four.
+**Found only by living it:** a situation in the Chronicle broke the day's reading, and two people still stood quarrelling the noon after a night; both have a check now (VM14).
+
+The driver's own part: it carried Vela's paper but asked nobody for a name, so in the three votes only his word counted, and whether it turned any of them was not measured; that names turn a vote is `test_valley_matters_2` VM10 and VM12.
+Next: QA plays it blind and says in plain words what the realm's quarrel was about.
