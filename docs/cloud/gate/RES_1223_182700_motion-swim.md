@@ -1,7 +1,11 @@
-# Result 1223_182700_motion-swim (part, 10 to come, 19:05 UTC, by GT3)
+# Result 1223_182700_motion-swim (part, 10 to come, 19:06 UTC, by GT3)
 - branch: claude/prod-motion-swim-one @ 78f6c796c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**So far on 78f6c796 no red: test_line_climb is mended (LC3 0.092 m, 0.10 allowed), swim_pose, climb_out, leap_out, ledge, hero_way, dodge_feet and the rest below PASS.** The valley suites follow.
+**So far on 78f6c796: 28 of 29 suites green. test_line_climb is mended (LC3 0.092 m, 0.10 allowed), and swim_pose, climb_out, leap_out, ledge, hero_way and dodge_feet are green.**
+
+**test_at_ease 1219 of 1220, the known row:** `small, crossbow : stand, he draws: the right hand does not jump -- 14.9 cm in a tick (tick 3, reach 0.07)`, as on f68ea6ab, which is in this branch. 6ad0a66d mends it, but brings another (robe, putting away, 14.7): RES_1223_185257_motion-shoulder.md.
+
+The valley suites follow behind nature's (lead, 14:01 ET) and the playtest rows.
 
 28 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
