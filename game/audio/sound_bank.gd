@@ -604,7 +604,7 @@ func _take_warm(wait: bool) -> void:
 		var row: Dictionary = _warm_out[n]
 		var got: Dictionary = row.get("got", {})
 		if got.get("stream", null) != null and not _stream_cache.has("disk:%s" % n):
-			_stream_cache["disk:%s" % n] = {"stream": got["stream"], "source": "disk", "path": String(got["path"]), "kind": row["kind"]}
+			_stream_cache["disk:%s" % n] = {"stream": got["stream"], "source": "disk", "path": String(got["path"]), "kind": row["kind"], "lent": true}
 	_warm_out = {}
 
 
