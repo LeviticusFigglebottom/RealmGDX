@@ -32,7 +32,7 @@ static func open_blockers(save: SiteDungeonSave, site_id: String, built: Diction
 			"lock": open = (st.get("locks_opened", []) as Array).has(parts[1])
 			"secret": open = (st.get("secrets_opened", []) as Array).has(parts[1])
 			"oneway": open = (st.get("oneways_opened", []) as Array).has(parts[1])
-		if open:
+		if open and not SiteDoors.is_shut(st, id):
 			out.append(id)
 	for b: Dictionary in built.get("breakables", []):
 		if (st.get("broken", []) as Array).has(String(b.id)):

@@ -28,6 +28,21 @@
     "door": { "class": "timber", "whole": 6.0, "bites": 0.7, "noise_m": 9.0, "noise_broken_m": 18.0 },
     "crate": { "class": "furniture", "whole": 1.6, "bites": 0.0, "noise_m": 4.0, "noise_broken_m": 7.0 },
     "barrel": { "class": "furniture", "whole": 1.6, "bites": 0.0, "noise_m": 4.0, "noise_broken_m": 7.0 },
+    "shut": {
+      "doc": "A door he has unlocked and shut behind him (SiteDoors). hands: the kinds (data/monsters/archetypes.json) that open it, opens_after_s after they stand at it. beats: what each throw of a heavy beast against it does to the door (whole 6), one every beats_every_s; any other beast cannot, and gives him up. An iron-bound door holds against every beast but the lord of the place (boss_beats). noise_m: how far the door is heard when he works it.",
+      "opens_after_s": 1.2,
+      "beats_every_s": 1.5,
+      "noise_m": 4.0,
+      "boss_beats": 2.0,
+      "hands": ["goblinkin", "outlaw_band", "cult", "hag", "restless_dead", "barrow_lord", "arch_undead", "bloodsucker", "trickster_fey", "horse_folk"],
+      "beats": {"giant": 3.0, "troll": 2.4, "great_beast": 2.0, "construct": 2.0, "wild_guardian": 2.0, "dread_hound": 1.5, "drake": 3.0, "great_wyrm": 6.0, "wyvern": 2.4, "elemental": 1.5, "plant_horror": 1.2},
+      "text": {
+        "shut": "[@interact] Shut the door",
+        "open": "[@interact] Open the door",
+        "somebody": "Somebody stands in the doorway.",
+        "something": "Something lies in the doorway."
+      }
+    },
     "least_blows_share": 0.25,
     "holds": { "share_pct": 45, "spoils_pct": 50, "things": ["torch", "torch", "bandages", "bread", "cheese", "salted_provisions", "small_beer", "rope"] },
     "text": {

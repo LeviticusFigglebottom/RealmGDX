@@ -153,6 +153,8 @@ static func blow(sd: ValleySiteDungeons, slot: int, player_slot: int, row: Dicti
 	dents[id] = float(dents.get(id, 0.0)) + done
 	out.share = clampf(1.0 - float(dents[id]) / whole, 0.0, 1.0)
 	if float(dents[id]) < whole - 0.001:
+		if kind == "door":
+			notch(sd, slot, row, float(out.share))
 		return out
 	var looked: Array = ValleySiteDungeons.save_of(sd.world.get(&"session")).site_state(String(st.site_id)).get("broken", [])
 	out.broken = _break(sd, st, slot, player_slot, id, kind)
@@ -163,6 +165,64 @@ static func blow(sd: ValleySiteDungeons, slot: int, player_slot: int, row: Dicti
 			out.spoiled = what == SPOILED
 			out.found = "" if out.spoiled else what
 	return out
+
+
+const NOTCH_MIN := 5                # voxels: less than this is no mark one sees
+
+## A blow that bites a door is seen in it (the lead's film: "The planks are splitting", and not a mark on them): a gash along
+## the plank where the edge went in, chips' depth at first in thick wood, clean through it once the door is half done, so that
+## the light of the room behind stands in the slit. A door one board thick shows a narrow slit at the first blow and a wide one
+## later. Every blow takes wood of its own: one that would fall into the last gash goes in beside it.
+## Only the wood standing now: a door left half done is whole again when he comes back.
+static func notch(sd: ValleySiteDungeons, slot: int, row: Dictionary, share: float) -> int:
+	var st: Dictionary = sd.slots[slot]
+	var built: Dictionary = st.built
+	var origin: Vector3i = built.get("origin", Vector3i.ZERO)
+	for b: Dictionary in built.get("blockers", []):
+		if String(b.id) != String(row.id):
+			continue
+		var lo: Vector3i = (b.lo as Vector3i) - origin
+		var hi: Vector3i = (b.hi as Vector3i) - origin
+		var thin := 0 if hi.x - lo.x < hi.z - lo.z else 2          # the axis through the door
+		var wide := 2 - thin
+		var a := sd.cell_world(slot, Vector3(lo))
+		var z := sd.cell_world(slot, Vector3(hi))
+		var into: Vector3 = (row.feet as Vector3) - (row.point as Vector3)      # row_near sets the feet into the wood
+		var from_low := into[thin] >= 0.0
+		var p: Vector3 = row.point
+		var thick := hi[thin] - lo[thin]
+		var half := share <= 0.5
+		var vol: VoxelVolume = built["volume"]
+		var gone := 0
+		for again in 6:
+			var h := absi(hash("%s %.3f %d" % [row.id, share, again]))
+			var at := lo[wide] + int(clampf((p[wide] - a[wide]) / maxf(z[wide] - a[wide], 0.01), 0.0, 0.999) * (hi[wide] - lo[wide])) + h % 7 - 3
+			var mid := lo.y + int(clampf((p.y - a.y) / maxf(z.y - a.y, 0.01), 0.0, 0.999) * (hi.y - lo.y)) + (h / 7) % 7 - 3
+			for w in 3:
+				if thick == 1 and not half and w != 1:
+					continue
+				var long: int = int([3, 5, 2][w]) + (h / (49 * (w + 1))) % 3
+				var deep := thick if half and w == 1 else 1
+				for y in range(mid - long, mid + long + 1):
+					for d in deep:
+						var c := Vector3i.ZERO
+						c[thin] = lo[thin] + d if from_low else hi[thin] - 1 - d
+						c[wide] = at + w - 1
+						c.y = y
+						if c[wide] <= lo[wide] or c[wide] >= hi[wide] - 1 or y <= lo.y or y >= hi.y - 1 or vol.get_voxel(c.x, c.y, c.z) == 0:
+							continue
+						vol.fill_box(c, c, 0)
+						gone += 1
+			if gone >= NOTCH_MIN:
+				break
+		if gone > 0:
+			var chunks := {}
+			for cz in range(floori(float(lo.z - 1) / ValleySiteDungeons.CHUNK), floori(float(hi.z) / ValleySiteDungeons.CHUNK) + 1):
+				for cx in range(floori(float(lo.x - 1) / ValleySiteDungeons.CHUNK), floori(float(hi.x) / ValleySiteDungeons.CHUNK) + 1):
+					chunks[Vector2i(maxi(cx, 0), maxi(cz, 0))] = true
+			sd._rebuild_chunks(slot, chunks.keys())
+		return gone
+	return 0
 
 
 ## Over the bus, as the key would have done it; then the wood is gone from the level.
@@ -177,6 +237,7 @@ static func _break(sd: ValleySiteDungeons, st: Dictionary, slot: int, player_slo
 				steps.append(["open_shortcut", ""])
 		else:
 			steps = [["open_lock", ref]]
+		steps.append(["break_thing", id])               # no leaf is left to shut
 	for s: Array in steps:
 		if not _said(sd, st, player_slot, String(s[0]), String(s[1])):
 			return false

@@ -9,6 +9,7 @@ extends SceneTree
 ##        the same each time and lands in the pack; an old save without the set reads as before
 ##   SB8  looking into a crate gives what it holds and calls nobody; once only, and a blow after it finds nothing. Breaking
 ##        never gives more than looking: it spoils about half
+##   SB10 a blow that bites is seen in the door, and at half it is split through
 ##   SB9  a door a riddle guards, and the last one before the lord, is bound with iron: it looks it, no axe opens it, the
 ##        key does; the others have no iron and give. Whoever is in the room behind a door hears the blow on it
 ##   SB6  a foe in reach comes before the door
@@ -23,6 +24,24 @@ var _f := 0
 var lv: LivingValley
 var sd: ValleySiteDungeons
 var a: RigActor
+
+
+## [voxels of the door still there, lines of sight through it].
+func _wood(slot: int, t: Dictionary) -> Array[int]:
+	var built: Dictionary = sd.state(slot).built
+	var lo: Vector3i = (t.lo as Vector3i) - (built.origin as Vector3i)
+	var hi: Vector3i = (t.hi as Vector3i) - (built.origin as Vector3i)
+	var along_x := hi.x - lo.x < hi.z - lo.z
+	var n := 0
+	var through := 0
+	for y in range(lo.y, hi.y):
+		for w in range(lo.z if along_x else lo.x, hi.z if along_x else hi.x):
+			var here := 0
+			for d in range(lo.x if along_x else lo.z, hi.x if along_x else hi.z):
+				here += int((built.volume as VoxelVolume).get_voxel(d if along_x else w, y, w if along_x else d) != 0)
+			n += here
+			through += int(here == 0)
+	return [n, through]
 
 
 func _ok(id: String, c: bool, what: String) -> void:
@@ -336,8 +355,16 @@ func _run() -> void:
 		_ok("SBF", int(none[0]) == 6 and (none[1] as Dictionary).is_empty() and not save.is_lock_open(site, id.substr(5)), "planted: kept from the swing, the door stands after six blows of the axe")
 		ov.erase("combat.destruction")
 		var had := save.has_key(lv.local_slot, site, id.substr(5))
-		s = await _swing(d, 9)
 		var origin: Vector3i = (sd.state(slot).built as Dictionary).origin
+		var whole := _wood(slot, d.thing)
+		var one := await _swing(d, 1)
+		var bitten := _wood(slot, d.thing)
+		var two := await _swing(d, 1)
+		var split := _wood(slot, d.thing)
+		_ok("SB10", bitten[0] < whole[0] and split[0] < bitten[0] and split[0] > whole[0] * 0.8, "each blow is seen in the door: %d voxels of wood, %d, %d" % [whole[0], bitten[0], split[0]])
+		_ok("SB10", whole[1] == 0 and split[1] > bitten[1] and split[1] - bitten[1] >= SiteBreak.NOTCH_MIN, "a slit through it, wider with the next blow (%.2f whole: %d, %d)" % [float(two[1].share), bitten[1], split[1]])
+		s = await _swing(d, 9)
+		s[0] = int(s[0]) + int(one[0]) + int(two[0])
 		var c := (d.thing.lo as Vector3i) - origin
 		_ok("SB2", not had and save.is_lock_open(site, id.substr(5)) and (sd.state(slot).built.volume as VoxelVolume).get_voxel(c.x, c.y, c.z) == 0,
 			"%d blows of an axe and the door is down, without the key" % int(s[0]))
