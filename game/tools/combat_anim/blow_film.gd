@@ -61,7 +61,7 @@ func _main() -> void:
 		at.y = float(lv.world.ground_y_at(at.x, at.z))
 		var man: Dictionary = lv.combat_encounters.spawn_battle_fighter({"id": "film_" + part, "display_name": "", "kind": "bandit", "faction": "wild_highwaymen", "role": &"bandit",
 			"gear_kit": &"outlaw", "archetype": "falchion", "material_tier": "iron", "shield_kind": "", "armor_dr": 0.1, "impact_material": "flesh", "hp": 200.0, "poise": 30.0,
-			"attack_damage": 0.1, "attack_poise": 0.1, "windup_sec": 30.0, "active_sec": 0.15, "recover_sec": 0.6, "guard_break": false, "move_speed": 0.0, "hostile": false, "pos": at,
+			"attack_damage": 0.1, "attack_poise": 0.1, "windup_sec": 30.0, "active_sec": 0.15, "recover_sec": 0.6, "guard_break": false, "move_speed": 0.0, "hostile": true, "pos": at,
 			"patrol_points": [at], "person_seed": 77, "loot_index": 0, "with_trail": false, "side": "b", "friendly": false, "brain_id": "bandit_skirmisher"})
 		lv.world.teleport_player(a, at + Vector3(0.0, 0.3, 1.55))
 		a.face_yaw = PI
