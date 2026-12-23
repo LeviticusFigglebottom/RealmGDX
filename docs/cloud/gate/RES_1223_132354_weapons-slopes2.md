@@ -1,6 +1,6 @@
-# Result 1223_132354_weapons-slopes2 (part, 14:27 UTC)
+# Result 1223_132354_weapons-slopes2 (final)
 - branch: claude/prod-slopes-keep @ 5f029402; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 5 pass, 4 red; SCRIPT ERROR 0
+- 5 pass, 5 red; SCRIPT ERROR 0
 
 **test_another_ground: red in one row, "369 differ", and by what it prints most of that is order, not place.** `AiDirector.nav.boxes[71]` to `[75]` hold the same five centres in both openings, only in another order; the rows of `_corners` and `_open` printed below follow from those boxes. The test compares by index; compared as a set these would fall away. Apart from them only the camera is printed (its pivot 0.10 m lower, `_tp_pivot_pos`). It prints 40 of the 369, the others were not seen. Whole output:
 ```
@@ -83,6 +83,7 @@ The planted row is green (10 words heard). The other eleven grounds run in two h
 | test_z_belorgard_fit | - | PASS | 784 | 3.1 | 0 | 122 | 5f029402 |
 | test_every_place_stands | - | TIME LIMIT | 1501 | 3.6 | 0 | - | 5f029402 |
 | every_place_stands_lands_10_to_14 | - | RED (exit 1) | 1388 | 3.6 | 0 | 122 | 5f029402 |
+| every_place_stands_lands_15_to_19 | - | RED (exit 1) | 1687 | 3.5 | 0 | 122 | 5f029402 |
 
 test_another_ground, the failing lines:
 ```
@@ -117,4 +118,11 @@ FAIL home land 1933379175 of ground 2: each on the ground, none floats ["works_r
 SUMMARY 4 FAILED
 ```
 
-To come: every_place_stands_lands_15_to_19
+every_place_stands_lands_15_to_19, the failing lines:
+```
+FAIL home land 88888888 of ground 2: each on the ground, none floats ["tax_notice", "works_rampart", "stocks"]
+FAIL home land 123456789 of ground 2: each on the ground, none floats ["tax_notice", "works_rampart"]
+FAIL home land 2000000011 of ground 2: each on the ground, none floats ["tax_notice", "works_rampart"]
+FAIL home land 719970635 of ground 2: each on the ground, none floats ["tax_notice", "works_rampart"]
+SUMMARY 4 FAILED
+```
