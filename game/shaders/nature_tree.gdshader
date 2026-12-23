@@ -157,8 +157,8 @@ void vertex() {
 		vec4 sn = snow_here(org);
 		if (sn.a > 0.01) {
 			float up_k = smoothstep(0.05, 0.55, normalize(mat3(MODEL_MATRIX) * NORMAL).y);
-			bool own = dot(UV2, UV2) > 1e-6;               // a far tree's sides are no single leaves
-			float held = leafy > 0.5 && own ? smoothstep(hold - 0.15, hold + 0.05, sn.a * 0.92) * smoothstep(0.15, 0.65, openness) : sn.a * (own ? 0.8 : 0.62);
+			bool own = dot(UV2, UV2) > 1e-6;               // a far crown's mass is no single leaf
+			float held = leafy > 0.5 && own ? smoothstep(hold - 0.15, hold + 0.05, sn.a * 0.92) * smoothstep(0.15, 0.65, openness) : sn.a * (own ? 0.8 : 0.58);
 			snow_on = vec4(sn.rgb * 0.96, up_k * held);
 		}
 	}
@@ -179,7 +179,9 @@ void fragment() {
 		// From below a bough is dark: snow only on the side that looks up.
 		vec3 face = normalize(cross(dFdx(world_pos), dFdy(world_pos)));
 		face *= sign(dot(face, CAMERA_POSITION_WORLD - world_pos));
-		shade_c = mix(shade_c, snow_on.rgb, snow_on.a * smoothstep(-0.02, 0.22, face.y));
+		// A far fir's side is many boughs: white at their rim, dark in under them, with an edge between.
+		float lies = leafy > 0.5 && kind < 0.9 ? smoothstep(0.50, 0.64, snow_on.a) : snow_on.a;
+		shade_c = mix(shade_c, snow_on.rgb, lies * smoothstep(-0.02, 0.22, face.y));
 	}
 	ALBEDO = shade_c * albedo_gain;
 	ROUGHNESS = kind > 1.5 && kind < 2.5 ? 0.82 : 0.92;

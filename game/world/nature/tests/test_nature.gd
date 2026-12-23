@@ -16,6 +16,7 @@ const BloomMap := preload("res://world/nature/bloom_map.gd")
 ##   N12 each land its own: enchanted patches are rare, a land without meadows grows no meadow flowers, glowing caps keep to theirs.
 ## godot --headless --path game --script res://world/nature/tests/test_nature.gd
 
+const Burial := preload("res://world/nature/burial_ground.gd")
 const Plants := preload("res://world/nature/plant_meshes.gd")
 const Pieces := preload("res://world/nature/nature_pieces.gd")
 const FloraSet := preload("res://world/foliage/biome_flora_set.gd")
@@ -47,6 +48,7 @@ func _run() -> void:
 	_limbs()
 	_clear_view()
 	_own_lands()
+	_graves()
 	var vw := ValleyWorld.new()
 	root.add_child(vw)
 	vw.build_valley(null, 0, {"region": true, "build_visuals": false, "build_dungeon": false, "build_nav": false})
@@ -154,6 +156,39 @@ func _own_lands() -> void:
 				glows.append(id2)
 	glows.sort()
 	_ok(glows == ["deepwood", "fungal_forest", "witchwood"], "N12 glowing caps grow in %s only" % [glows])
+	# What only one land has: at least three small plants, one of them in the far ground's tint.
+	var homes := {}
+	for id3: String in data["biomes"]:
+		for hab3: String in data["biomes"][id3]:
+			if hab3 == "grass" or hab3 == "air" or not (data["biomes"][id3][hab3] is Dictionary):
+				continue
+			for k3: String in data["biomes"][id3][hab3]:
+				if not homes.has(k3):
+					homes[k3] = {}
+				homes[k3][id3] = true
+	var poor := func(lands: Array) -> Array:
+		var out2: Array = []
+		for id4: String in lands:
+			var own4 := homes.keys().filter(func(k: String) -> bool: return (homes[k] as Dictionary).size() == 1 and (homes[k] as Dictionary).has(id4))
+			if own4.size() < 3 or not own4.any(func(k: String) -> bool: return (data["far"] as Dictionary).has(k)):
+				out2.append("%s %s" % [id4, own4])
+		return out2
+	var asked := ["pine_upland", "mixed_forest", "lakeland", "blossom_vale", "taiga", "crystal_barrens", "obsidian_fields", "blighted_land", "jungle"]
+	_ok((poor.call(asked) as Array).is_empty(), "N13 nine lands have three small plants of their own each, one seen from afar: %s" % [poor.call(asked)])
+	for id5: String in ["desert_dunes", "steppe"]:
+		(homes.get("cowberry", {}) as Dictionary)[id5] = true
+	_ok((poor.call(asked) as Array).size() == 1, "N13 ... with the cowberry in other lands too the check names %s" % [poor.call(asked)])
+
+
+## A burial plain's plants follow its graves (burial_ground.gd).
+func _graves() -> void:
+	var f := {"way": {"pts": PackedVector2Array([Vector2(0, 0), Vector2(0, 50)]), "width": 4.0}, "rows": [{"pos": Vector2(12, 25), "dir": Vector2(0, 1), "length": 20.0}],
+		"barrows": [{"pos": Vector2(-20, 25), "r": 5.0, "h": 2.0}]}
+	_ok(Burial.at([f], Vector2(1.0, 20.0)).x < 0.0 and is_equal_approx(Burial.at([f], Vector2(5.0, 20.0)).x, 3.0), "N14 metres from the way's edge, negative on it")
+	_ok(Burial.at([f], Vector2(12.0, 30.0)).y > 0.99 and Burial.at([f], Vector2(12.0, 40.0)).y == 0.0, "N14 the row is where its graves are and ends where they end")
+	_ok(Burial.at([f], Vector2(-14.0, 25.0)).y > 0.3 and Burial.at([f], Vector2(-20.0, 25.0)).y == 0.0, "N14 flowers at a barrow's foot, none on its top")
+	_ok(Burial.bars_tree([f], Vector2(5.0, 20.0)) and Burial.bars_tree([f], Vector2(12.0, 25.0)) and not Burial.bars_tree([f], Vector2(8.0, 25.0)) and not Burial.bars_tree([], Vector2(0.0, 20.0)),
+		"N14 no tree within a rider's reach of the way or on a grave, and room for one between")
 
 
 func _riders_way() -> void:

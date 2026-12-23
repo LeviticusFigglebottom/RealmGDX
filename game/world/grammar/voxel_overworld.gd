@@ -730,6 +730,7 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 			if mat == F.Mat.SOIL or mat == F.Mat.STUBBLE or mat == F.Mat.YARD or mat == F.Mat.COBBLE or mat == F.Mat.COBBLE_Z or mat == F.Mat.FLAG or mat == F.Mat.KERB or mat == F.Mat.WET:
 				continue
 			var vname := ""
+			var stands_as := ""             # the kind whose hold on a slope counts
 			var is_tree := false
 			# Region pages: each point's biome picks its own trees, shrubs and rocks (RegionFlora). Belorgard: none.
 			var pf: Array = page_flora.call(&"choose", x, z, gi, gj, s, b, road, clump, copse) if is_instance_valid(page_flora) else (home_flora.call(&"choose_home", x, z, gi, gj, s, b, road, clump, copse) if is_instance_valid(home_flora) else [])
@@ -738,6 +739,7 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 					continue
 				vname = pf[0]
 				is_tree = bool(pf[1])
+				stands_as = String(pf[2]) if pf.size() > 2 else vname
 				if not _clear_of_keepouts(x, z, 3.5 if is_tree else 1.5):
 					continue
 			elif roll < p_tree:
@@ -768,9 +770,9 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 				# On a slope only what can hold there, never on bare rock nor on a road's cut bank.
 				if steep and (not climbers or road < 8.0 or mat == F.Mat.ROCK or mat == F.Mat.SCREE or mat == F.Mat.GRAVEL):
 					continue
-				if steep and rise > float(flora_of.call(&"climb", vname)):
+				if steep and rise > float(flora_of.call(&"climb", stands_as)):
 					continue
-			elif not field.is_flat(x, z, 1.5, 1.5) and not (climbers and rise > 0.0 and float(flora_of.call(&"climb", vname)) > 0.0 and road >= 8.0):
+			elif not field.is_flat(x, z, 1.5, 1.5) and not (climbers and rise > 0.0 and float(flora_of.call(&"climb", stands_as)) > 0.0 and road >= 8.0):
 				continue
 			var xf := _xf(x, z, int(_h2(gi, gj, s + 7) * 4.0))
 			# A tree stands with its downhill foot in the ground, a shrub half way up its step.
