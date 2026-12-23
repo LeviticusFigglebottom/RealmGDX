@@ -1245,6 +1245,24 @@
     "There is a chair down there with a woman asleep in it. If the red ones shut, get out of the way."
    ]
   },
+  "boss_ember_wyrm": {
+   "name": "Ember Wyrm",
+   "plural": "Ember Wyrms",
+   "collective": "hall",
+   "blurb": "A hill of slag, until it opens its eyes.",
+   "rumours": [
+    "The old smelter never went cold. Something lies in the vent and keeps it warm."
+   ]
+  },
+  "boss_rime_wight": {
+   "name": "Rime Wight",
+   "plural": "Rime Wights",
+   "collective": "hall",
+   "blurb": "A dead king in a bell of ice, and the ice walks.",
+   "rumours": [
+    "They never found the last king of the ice. The crown froze, and he froze under it."
+   ]
+  },
   "boss_roost_dragon": {
    "name": "Roost Dragon",
    "plural": "Roost Dragons",

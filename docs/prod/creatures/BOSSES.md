@@ -60,7 +60,7 @@ goes into the pack as ever.
 | 6 | house_founder | his own tomb slab is his shield; his name can be read on it | the slab goes up, and he slides low behind it: he turns the name towards himself | he lies down on his back and draws the slab over him |
 | 6 | cult_hierophant | a mask with three faces, turned for each phase | the third face looks at you, and the staff comes down: the hand on the mask does not let go | the mask falls and lies on its last face; under it a very plain old one |
 | 6 | gaoler (person) | a ring of keys as a flail, a cell door on his back | the keys go up, and he turns and swings the door: the keys do not ring | he falls on the door, and the keys slide away over the floor |
-| 7 | ember_wyrm | a crust that cracks open as it rages | the head rises, and it rolls its flank over: the cracks open on that side | the crust closes over it, grey, from the tail to the eyes |
+| 7 | ember_wyrm | a crust that cracks open as it rages | the head rises and the left flank will not stay shut: its plates stand on edge over the fire and that spade is down; then it rolls over that side, down and wide | the crust closes over it, grey, from the tail to the eyes |
 | 7 | basilisk | the stone men it made stand about it; its eyes are blank and white, and the lids open one after the other only when it is about to gaze | the tail goes out wide, but the beak gapes red (in the true sweep it is shut hard); then it rears and the bite comes down from above | the eyes turn to stone themselves |
 | 7 | rime_wight | a crown frozen into the brow; long arms of ice | an arm goes up, breaks, and the stump sweeps: a crack runs down the arm | the ice falls off, and a small dead king is left with a crown too large for him |
 | 8 | grey_lady | a wedding dress that hangs in still water, one bare hand without its ring | she looks up, and the bare hand strikes: the dress stops floating | the dress sinks down, empty, over an outstretched hand |
@@ -100,6 +100,8 @@ Every pose keeps under the lowest roof of its halls: troll 4.1 m, roost 18 m, th
 | house_founder | 2.4 / 3.9 | the chain with the first key |
 | rat_king | 1.5 / 2.75 | the crown |
 | thorn_queen | 3.1 / 3.8 | the white flower |
+| ember_wyrm | 2.3 / 3.6 | the last ember, where it rolled to |
+| rime_wight | 2.8 / 3.8 | the crown |
 
 ## Open
 

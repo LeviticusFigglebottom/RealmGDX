@@ -7374,6 +7374,75 @@
       "night_only": false,
       "biome_hook_text": []
     },
+    "boss_ember_wyrm": {
+      "archetype": "drake",
+      "tone": {
+        "whimsy": 0.1,
+        "dread": 0.8
+      },
+      "family": "beast",
+      "fielded_by": "dungeons",
+      "doc": "A lord of a hall, one body for one boss (data/dungeons/db/bosses.json `body`, data/creatures/boss_ember_wyrm.json). Lives in no land: only a dungeon's plan fields it.",
+      "hooks": [],
+      "loot": [],
+      "tells": [
+        "slag broken from the inside",
+        "a floor too warm for boots, and claw marks set hard in it"
+      ],
+      "marks": [
+        "scar",
+        "torn_ear",
+        "missing_eye"
+      ],
+      "palette": [
+        "magmascale",
+        "magmaglow"
+      ],
+      "sim_responses": [],
+      "habitat": {},
+      "lairs": [],
+      "night_only": false,
+      "biome_hook_text": [],
+      "body": {
+        "plan": "serpentine",
+        "grid": [
+          14,
+          14,
+          200
+        ]
+      }
+    },
+    "boss_rime_wight": {
+      "archetype": "barrow_lord",
+      "tone": {
+        "whimsy": 0.1,
+        "dread": 0.8
+      },
+      "family": "undead",
+      "fielded_by": "dungeons",
+      "doc": "A lord of a hall, one body for one boss (data/dungeons/db/bosses.json `body`, data/creatures/boss_rime_wight.json). Lives in no land: only a dungeon's plan fields it.",
+      "hooks": [],
+      "loot": [],
+      "tells": [
+        "hand prints in the frost, each as broad as a shield, and never a foot",
+        "an icicle as thick as a man, worn to a point from below"
+      ],
+      "marks": [
+        "scar",
+        "torn_ear",
+        "missing_eye"
+      ],
+      "palette": [
+        "frostskin",
+        "ice",
+        "wightglow"
+      ],
+      "sim_responses": [],
+      "habitat": {},
+      "lairs": [],
+      "night_only": false,
+      "biome_hook_text": []
+    },
     "boss_roost_dragon": {
       "archetype": "drake",
       "tone": {
