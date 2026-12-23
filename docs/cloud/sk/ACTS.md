@@ -54,3 +54,14 @@ start gives (tier 1), and all of these but Dirty Boxing (a start with 25 in fist
 
 `test_sk_acts_keys.gd` (weapons, at the foe's own brain and body), `test_sk_acts_rules.gd` (the rest at the rule that
 carries each, and the count), `test_sk_acts.gd` (from New Journey, by keys), `tools/skill_trees/tests` (ST13).
+
+## For the PC to look at (nothing here is GPU-verified)
+
+1. The yard, a bout with Ser Aldric, empty hands, **shove** on turf: the hero's shove clip plays, Aldric flinches and lowers
+   his guard for a breath and a half. There is no dust drawn for the dirt, and a man rubbing his eyes has no pose of his own.
+2. The crag, a sword, parry an outlaw and **shove**: his weapon goes from his hand and lies on the ground by the hero.
+3. An axe, a **heavy** on a raised buckler: the shield vanishes from his arm (no splinters are drawn).
+4. A war saddle or the stock one, a trot, **shove**: the man goes back 1.6 m and reels; Bramble has no pose for the shoulder.
+5. The square at eleven, **crouch** behind a resident and **steal**: the hero has no reaching pose.
+6. The arrest card, the home card, the plot's table, the forge's card and the road's card each with their new row at the
+   largest text size.

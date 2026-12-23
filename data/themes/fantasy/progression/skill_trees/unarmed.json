@@ -9,7 +9,7 @@
   "perks": {
     "unarmed_1a": {
       "name": "Dirty Boxing",
-      "doc": "With empty hands, your shove is a dirty one: a man who reels is kicked back and is slower to find his feet; any other gets a handful of soft ground in his eyes and begins no blow while he blinks."
+      "doc": "With empty hands, shove a man who reels and he is kicked back, slower to rise. Any other gets soft ground in his eyes, and begins no blow while he blinks."
     },
     "unarmed_1b": {
       "name": "Heavy Hands",

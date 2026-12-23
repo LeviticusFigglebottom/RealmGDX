@@ -21,7 +21,7 @@
     },
     "trade_2b": {
       "name": "Many Buyers",
-      "doc": "Those you meet on the road will buy from your pack: up to three measures of what you carry most of, at what the stall would give. And a craft buyer's glut lowers his price to you a quarter less."
+      "doc": "Travellers on the road will buy from your pack: three measures of what you have most of, at the stall's price. A craft buyer's glut also lowers his price a quarter less."
     },
     "trade_3a": {
       "name": "Good Patter",
