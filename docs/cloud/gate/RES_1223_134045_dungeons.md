@@ -143,4 +143,6 @@ op_lint: MORE  world/dungeons/site/site_mission.gd::apply: 9, was 0
 
 loops.gd plain and with `-- old`: 51 LOOP lines each, whole in the rows file (first the plain run, then old).
 
+**test_site_dungeon_plan: 109 of 109.** The too big dens and N2 of 9d3e7139 and 0e2da5ade are mended.
+
 
