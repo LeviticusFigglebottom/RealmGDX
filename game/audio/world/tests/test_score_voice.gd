@@ -74,6 +74,7 @@ func _run() -> void:
 	_why()
 	await _day()
 	await _danger()
+	await _pauses_end()
 	await _bears()
 	await _news()
 	await _others()
@@ -253,6 +254,20 @@ func _danger() -> void:
 	await _play(st, [[5, siege.merged({"in_fight": true}, true)]])
 	var lay := s.log_.filter(func(e: Dictionary) -> bool: return e["what"] == "layer")
 	_check(lay.size() == 1 and float((s._layers["drums"] as Array)[0]) == 1.0 and _off_the_line(s, "war", float(lay[0]["at"]), false) < 0.002 and String(s.now["id"]) == "war", "the drums enter at a bar line, the piece goes on")
+	st["host"].queue_free()
+
+
+## A siege does not wait till the road's pause is over; the wood does.
+func _pauses_end() -> void:
+	var st: Dictionary = await _stage(3)
+	var s := st["s"] as ScoreVoice
+	for r: Array in [["war", {"town": "home", "town_near": 1.0, "siege": true}, true], ["wild", {}, false]]:
+		await _play(st, [[30, COUNTRY.merged({"town": "home", "town_near": 0.3}, true)]])
+		if not s.now.is_empty():
+			s._end("its end")
+		s.wait_s = 200.0
+		await _play(st, [[25, COUNTRY.merged(r[1], true)]])
+		_check((String(s.now.get("id", "")) == r[0]) == r[2], "%s after 25 s of a long pause: %s" % [r[0], s.row()])
 	st["host"].queue_free()
 
 

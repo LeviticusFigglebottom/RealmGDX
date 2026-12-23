@@ -228,8 +228,9 @@ func _settle(dt: float, f: SoundFacts) -> void:
 	_note({"what": "state", "state": state, "was": was, "reason": reason})
 	if now.is_empty():
 		var first := _draw(_rule(state).get("first_s", [5, 20]), "first")
-		var danger := String(_rule(state).get("enter", "end")) == "beat"
-		wait_s = first if danger or _rule(state).get("once", false) else maxf(first, minf(wait_s, first + 60.0))
+		var enter := String(_rule(state).get("enter", "end"))
+		var danger := enter in ["beat", "bar"]
+		wait_s = maxf(first, minf(wait_s, first + 60.0)) if enter == "end" else first      # only what may wait inherits a pause
 		if not danger:
 			wait_s = maxf(wait_s, float(rules.get("least_between_s", 80.0)) - _since_begin)
 			if _fought and not _rule(state).get("once", false):
