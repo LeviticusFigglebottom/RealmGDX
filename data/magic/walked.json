@@ -103,7 +103,7 @@
   "schools": {
    "heat": {"hurt": 1.0, "pierce": 0.3, "poise": 14.0, "dtype": ["heat"], "on_wet": 0.6},
    "cold": {"hurt": 0.95, "pierce": 0.3, "poise": 10.0, "dtype": ["cold"]},
-   "charge": {"hurt": 0.95, "pierce": 0.6, "poise": 12.0, "dtype": ["charge", "shock"], "on_wet": 1.35, "leap_m": 4.0, "leap_wet_m": 8.0, "leap_hurt": 0.6},
+   "charge": {"iron": 1.38, "iron_pierce": 0.9, "hurt": 0.95, "pierce": 0.6, "poise": 12.0, "dtype": ["charge", "shock"], "on_wet": 1.35, "leap_m": 4.0, "leap_wet_m": 8.0, "leap_hurt": 0.6},
    "water": {"hurt": 0.25, "pierce": 0.1, "poise": 10.0, "dtype": ["water"], "shove_m": 1.6},
    "earth": {"hurt": 0.9, "pierce": 0.1, "poise": 60.0, "dtype": ["earth", "crush"], "breaks_guard": true},
    "rot": {"hurt": 0.75, "pierce": 0.5, "poise": 6.0, "dtype": ["rot"], "bite_hp": 6.0},

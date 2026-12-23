@@ -248,6 +248,11 @@ func strike(sp: Dictionary, target: RigActor, at: Vector3, from: Vector3, attack
 	if bool(w.turned) and float(info.damage) <= 0.5:
 		info.result = &"turned"
 		return info
+	if SpellField.wears_iron(lv, target.slot):                 # cloud SK magic: iron draws the storm on the hero too
+		var iron := SpellField.on_iron(String(sp.school), "iron")
+		if not iron.is_empty():
+			info.damage = float(info.damage) * float(iron.mult)
+			info.dtype = String(sp.school)                     # (no plate turns it)
 	var before := target.hp
 	info.result = target.receive_hit(info)
 	info.hp_lost = maxf(0.0, before - target.hp)
