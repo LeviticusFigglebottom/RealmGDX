@@ -47,7 +47,7 @@ func tick(at: Vector3, dt: float) -> void:
 	if _at.is_finite():
 		var m := Vector2(at.x - _at.x, at.z - _at.z).length()
 		speed = lerpf(speed, 0.0 if m > LEAP_M else m / dt, clampf(dt * 12.0, 0.0, 1.0))
-		_rest = _rest + 1 if m < REST_M else 0
+		_rest = _rest + 1 if m < maxf(REST_M, float(rules.get("still_mps", 0.6)) * dt) else 0      # slower than any gait: he is stopping
 		if m > LEAP_M or _rest >= REST_FRAMES:                  # not a step in two frames: he has stopped, whatever the average says
 			speed = 0.0
 	_at = at

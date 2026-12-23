@@ -157,7 +157,7 @@ static func road_busy(lv: Node, rate: float) -> bool:
 		return false
 	var q := ValleyLife.of(lv).quiet
 	var d := WildEncounterDirector.doc()
-	return q.since_words() < WildEncounterDirector.hold_s(d, "words", rate) or q.near_ahead(float(_pacing().get("hold_ahead_m", 0.0)))
+	return q.since_words() < WildEncounterDirector.hold_s(d, "words", rate) or q.near_ahead(WildEncounterDirector.hold_ahead_m(d, rate))
 
 
 ## Metres until the words of each place by a road can be heard, for the places looked at so far: one more is measured each call.
@@ -204,7 +204,7 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 	var rate := rate_of(s) * scout_rate(s, slot)   # cloud SK: scouting.encounter_rate_mult
 	var view := {"walked_m": st["walked_m"], "now_min": now, "last_m": st["last_m"], "last_min": st["last_min"],
 		"checks": st["checks"], "memory": st["memory"], "play_s": float(st.get("play_s", 0.0)), "last_play_s": float(st.get("last_play_s", 0.0)),
-		"hold_until_s": float(st.get("hold_until_s", 0.0))}
+		"hold_until_s": float(st.get("hold_until_s", 0.0)), "eager": float(d["pacing"].get("country_eager", 1.0)) if is_country(lv) else 1.0}
 	var place := place_info(lv, pos)
 	_track_direction(slot, place)
 	var own := WildEvening.turn(st, WildEncounterDirector.due(d, view, rate, seed, slot), WildEncounterDirector.check_p(d, rate),
