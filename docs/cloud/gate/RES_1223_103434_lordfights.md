@@ -1,4 +1,4 @@
-# Result 1223_103434_lordfights (part, 1 to come, 11:18 UTC, by GT3)
+# Result 1223_103434_lordfights (final, 11:58 UTC, by GT3)
 - branch: claude/prod-lord-probe @ 5e4a8599b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_lord_bodies 220 of 223 and one SCRIPT ERROR (it was green on 09573912): boss_rat_king has no `feint` clip**, so READ (breaks its habit once) and SHOW (every clip of a lord) are red and `test_lord_bodies.gd:122` in `_shows` reads a missing key. Third row, END: boss_house_founder leaves what one takes at (-0.89, -0.05, 0.63), 5 cm under the floor.
@@ -6,7 +6,7 @@
 **test_lord_fights 99 of 100: LF4 again, the bog hag is 4.54 m high in a hall 3.6 m high**, the same row as twice on 09573912 (100128), so not run again; the founder's and rat king's added rows pass.
 A second run of test_lord_bodies gives the same three rows and the same SCRIPT ERROR.
 
-test_db_boss_duels was killed for memory by this box twice (my jobs beside it, no verdict of the test; the guard is mended) and runs again.
+test_db_boss_duels gave no verdict on 5e4a8599: this box killed it twice for memory (my jobs beside it) and the third run gave way to three urgent ones. It runs on the newer 642e7f5a: RES_1223_115642_creatures.md. Its verdict on 09573912 stands in RES_1223_100128_creatures.md.
 
 0 pass, 3 not; SCRIPT ERROR 2; leaks at exit: none
 
