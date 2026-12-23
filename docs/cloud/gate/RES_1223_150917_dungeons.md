@@ -1,4 +1,4 @@
-# Result 1223_150917_dungeons (part, 22 to come, 17:03 UTC, by GT8)
+# Result 1223_150917_dungeons (part, 21 to come, 17:03 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@8ecc7f9d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | byhand_drowned | 0 | 198 | 0 | 0 |
 | byhand_house | 0 | 109 | 0 | 0 |
 | byhand_last | 1 | 129 | 0 | 0 |
+| byhand_widows | 0 | 81 | 0 | 0 |
 | closed_1 | 0 | 831 | 0 | 0 |
 | closed_2 | 0 | 931 | 0 | 0 |
 | closed_3 | 0 | 1104 | 0 | 0 |
@@ -48,6 +49,14 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 === PUZZLES BY HAND ===
   [FAIL] PH6 last_shift delve_hold: 1 puzzles, 21 rooms, 6 min -- ["pz1 counterweight_scales L0 L0R04", "lock lock3", "never in L0R06"] ["not to be got at: L0 pz1/weight1 (27 places near it)", "puzzle stopped: L0 pz1 counterweight_scales at weight1 (no way to it)"] (72266 ms)
 SUMMARY: 0/1 PASS, 1 FAIL
+```
+
+**byhand_widows** (rc=0, 81 s)
+```
+PASS lines: 1
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+SUMMARY: 1/1 PASS, 0 FAIL
 ```
 
 **closed_1** (rc=0, 831 s)
