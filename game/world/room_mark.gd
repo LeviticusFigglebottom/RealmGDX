@@ -145,7 +145,7 @@ static func parts_of(text: String, names: Array) -> String:
 			continue
 		if not names.has("*") and not l.begins_with("\t") and not l.begins_with(")") and not l.begins_with("}") and not l.begins_with("]"):
 			var m := head.search(l)
-			on = typeof(m) != TYPE_NIL and names.has(m.get_string(1))
+			on = is_instance_valid(m) and names.has(m.get_string(1))
 			if on:
 				found[m.get_string(1)] = true
 		if on:
