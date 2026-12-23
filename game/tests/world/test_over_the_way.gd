@@ -10,6 +10,7 @@ extends SceneTree
 ## test_ways_ridden and test_home_roads_ridden feel what bars a horse's trunk).
 ##   godot --headless --path game --script res://tests/world/test_over_the_way.gd
 
+const CraftT := preload("res://world/grammar/voxel_craft.gd")
 const Lab := preload("res://world/settlement/tools/town_lab.gd")
 const Ridden := preload("res://world/region/tests/test_ways_ridden.gd")
 const SitePlanT := preload("res://world/grammar/valley_site_plan.gd")
@@ -20,7 +21,7 @@ const POST_M := 0.32                 # what is this near a post's own axis is th
 const S := 1.0 / 16.0
 
 var fails := 0
-var craft: VoxelCraft = null
+var craft: CraftT = null
 var _bands: Dictionary = {}          # type|seed -> PackedVector2Array: the columns with something in the band
 
 
@@ -78,7 +79,7 @@ static func deep(band: PackedVector2Array, pos: Vector2, rot: int, ways: Array) 
 
 
 func _run() -> void:
-	craft = VoxelCraft.new()
+	craft = CraftT.new()
 	var ls := ValleyLandscapeBuilder.new()
 	ls.prepare(1)
 	_belorgard(ls)
