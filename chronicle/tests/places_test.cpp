@@ -1,6 +1,6 @@
-// A player's place (OP_P_PLACE, SIM_CONTRACT §20.13, src/places.cpp).
+// A player's place (OP_P_PLACE, SIM_CONTRACT §20.14, src/places.cpp).
 //   [1] neutral     no place: no PLCE chunk, not in the hash; the table appears with the first place
-//   [2] validation  every rejection reaches diagnostics as 500 + PlaceReject and changes no settlement
+//   [2] validation  every rejection reaches diagnostics as 600 + PlaceReject and changes no settlement
 //   [3] founding    an ordinary settlement: province, realm, roads, site, name; old towns keep their streets
 //   [4] settlers    one household at a time, at least six days apart, never more than the houses, with a reason that is
 //                   true of the town they left; without a hearth, food, safety or a road nobody comes
@@ -70,7 +70,7 @@ struct Game {
         act(0, PLA_FOUND, founding(homes, 1, road));
         return w().places.empty() ? 0 : w().places.back().settlement;
     }
-    i64 reject() const { return w().diagnostics.empty() ? 0 : w().diagnostics.back() - 500; }
+    i64 reject() const { return w().diagnostics.empty() ? 0 : w().diagnostics.back() - 600; }
     void days(i64 n) { ch.run_until(w().tick + n * TICKS_PER_DAY, nullptr); }
     std::vector<const Event*> events(u16 kind) const {
         std::vector<const Event*> out;

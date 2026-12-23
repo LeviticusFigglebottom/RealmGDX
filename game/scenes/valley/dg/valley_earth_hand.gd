@@ -80,6 +80,10 @@ func cycle() -> StringName:
 	return held
 
 
+static func busy_hand(h: ValleyEarthHand) -> bool:
+	return is_instance_valid(h) and h.held != &""
+
+
 func hold(tool_id: StringName) -> void:
 	if tool_id == held:
 		return
@@ -252,7 +256,9 @@ func _show_hint() -> void:
 			_other_use = _host().has_method(&"key_use") and not (_host().call(&"key_use") as Dictionary).is_empty()
 		if not _other_use:
 			var nm: String = EarthStrata.NAMES.get(int(target["mat"]), "")
-			txt = ValleyEarth.word("prompt", {"tool": String(held).capitalize(), "ground": String((ValleyEarth.data().get("ground", {}) as Dictionary).get(nm, nm))})
+			var y: Variant = (ValleyEarth.data()["yields"] as Dictionary).get(nm)
+			txt = ValleyEarth.word("prompt" if y == null else "prompt_part", {"tool": String(held).capitalize(), "ground": String((ValleyEarth.data().get("ground", {}) as Dictionary).get(nm, nm)),
+				"n": int(part.get(nm, 0)), "of": int((y as Array)[1]) if y != null else 0})
 	if txt == _hint:
 		return
 	if txt != "":
@@ -310,8 +316,8 @@ func stroke(heavy := false) -> Dictionary:
 	last = {"ok": bool(res["ok"]), "broken": true, "mat": nm, "dug": res["dug"], "goods": _take_goods(res["dug"]), "deed": res["deed"]}
 	if StringName(res["deed"]) != &"":
 		_deed(res, target["at"])
-	if m == EarthStrata.STAINED:
-		say("stained")
+	if m == EarthStrata.STAINED or m == EarthStrata.PALED:
+		say("stained" if m == EarthStrata.STAINED else "paled")
 	return last
 
 
@@ -323,7 +329,7 @@ func _take_goods(dug: Dictionary) -> Dictionary:
 	for nm: String in dug:
 		var n := int(dug[nm])
 		var rock := y.has(nm) or nm == "set_stone"
-		minutes += n * int(mins["rock" if rock else "loose"])
+		minutes += n * int(mins.get(nm, mins["rock" if rock else "loose"]))
 		if not y.has(nm):
 			if nm != "set_wood" and nm != "set_stone":
 				spoil = mini(spoil + n, int(ValleyEarth.limit("spoil_max")))
@@ -369,23 +375,31 @@ func put_back() -> Dictionary:
 	var d := Vector3i.ZERO
 	d[ax] = 1 if n[ax] > 0.0 else -1
 	var c: Vector3i = (target["cell"] as Vector3i) + d
-	var use := _block_at_hand()
-	if use == 0:
+	if not can_place(block):
 		return {"ok": false}
-	var res := earth.set_block(slot, c, use)
-	if bool(res["ok"]):
-		_spend_block(use)
-		_feel(target["at"], use, true)
-	elif String(res.get("reason", "")) != "":
+	var res := place(c, block)
+	if not bool(res["ok"]) and String(res.get("reason", "")) != "":
 		say("refused", String(res["reason"]))
 	return res
 
 
-func _block_at_hand() -> int:
-	if block == EarthStrata.SET_EARTH:
-		return block if spoil > 0 else 0
-	var good := &"stone" if block == EarthStrata.SET_STONE else &"timber"
-	return block if int(part.get("block_" + String(good), 0)) > 0 or ValleyLand.of(_host())._goods(slot, good) > 0 else 0
+## Has he what one block of `use` takes: a clod, or stone or timber (one good makes several, blocks.per)?
+func can_place(use: int) -> bool:
+	if use == EarthStrata.SET_EARTH:
+		return spoil > 0
+	var good := &"stone" if use == EarthStrata.SET_STONE else &"timber"
+	return int(part.get("block_" + String(good), 0)) > 0 or ValleyLand.of(_host())._goods(slot, good) > 0
+
+
+## Sets one block and takes what it costs: the one way for the tool in hand and for the builder's card (ValleyWorks).
+func place(c: Vector3i, use: int) -> Dictionary:
+	if not can_place(use):
+		return {"ok": false, "reason": ValleyEarth.word("no_block_%s" % EarthStrata.NAMES[use])}
+	var res := earth.set_block(slot, c, use)
+	if bool(res["ok"]):
+		_spend_block(use)
+		_feel(EarthLedger.centre(c), use, true)
+	return res
 
 
 func _spend_block(use: int) -> void:

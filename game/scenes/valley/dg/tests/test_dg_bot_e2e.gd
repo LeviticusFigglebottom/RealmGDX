@@ -201,7 +201,12 @@ func _hut() -> void:
 	await _key(KEY_BRACKETRIGHT)
 	# no hole under his own wall
 	var under := e.may_dig(slot, EarthLedger.cell_of(c + Vector3(1.0, -0.1, 0.02)))
-	_ok("HUT", "and nobody digs its walls away", not bool(under["ok"]), bool(e.may_dig(slot, EarthLedger.cell_of(c + Vector3(1.0, -0.1, -6.0)))["ok"]) == false, str(under.get("reason")))
+	var open_ground := false                                     # the fault: ground without a wall on it, near by, is his to dig
+	for r in range(3, 16):
+		for a in 16:
+			var q := Vector2(c.x + 2.0, c.z + 2.0) + Vector2.from_angle(TAU * float(a) / 16.0) * float(r)
+			open_ground = open_ground or bool(e.may_dig(slot, Vector3i(floori(q.x * 4.0), e.ledger.top(floori(q.x * 4.0), floori(q.y * 4.0)) - 1, floori(q.y * 4.0)))["ok"])
+	_ok("HUT", "and nobody digs its walls away, where the ground beside it can be dug", not bool(under["ok"]) and open_ground, bool(under["ok"]) or not open_ground, str(under.get("reason")))
 	# to bed
 	var bed := {}
 	for r: Dictionary in w.here(slot):

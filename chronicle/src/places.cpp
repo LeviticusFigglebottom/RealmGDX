@@ -1,4 +1,4 @@
-// A player's place (SIM_CONTRACT §20.13, OP_P_PLACE): houses and a hearth a player raised become an ordinary settlement.
+// A player's place (SIM_CONTRACT §20.14, OP_P_PLACE): houses and a hearth a player raised become an ordinary settlement.
 //
 // FOUND appends one Settlement (tier 0, empty, sworn to the realm of the nearest town), its Site and a Place row
 // (PLCE). From then on every system treats it as any other town: the economy feeds and prices it, the realm taxes it
@@ -425,7 +425,7 @@ void apply_player_place(World& w, EntityId actor, u8 slot, u32 seq, const std::v
     PlaceReject why = place_check(w, actor, target, action, a);
     if (why == PX_OK && action == PLA_FOUND && !w.map.water.empty() && w.map.water[(size_t)w.map.cell_of((i32)a[0], (i32)a[1])] == 1) why = PX_WATER;
     if (why != PX_OK) {
-        w.diagnostics.push_back(w.tick); w.diagnostics.push_back(slot); w.diagnostics.push_back(seq); w.diagnostics.push_back(500 + (i64)why);
+        w.diagnostics.push_back(w.tick); w.diagnostics.push_back(slot); w.diagnostics.push_back(seq); w.diagnostics.push_back(600 + (i64)why);
         return;
     }
     switch (action) {

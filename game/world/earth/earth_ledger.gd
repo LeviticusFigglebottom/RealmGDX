@@ -20,6 +20,9 @@ var height_fn := Callable()           # (x, z) -> float, the ground's height whe
 var plots := {}                       # Vector2i -> {int key: int material}
 var tops := {}                        # Vector2i column -> int: first air cell above the highest ground open to the sky
 var count := 0
+var lodes := {}                       # Vector2i plot -> Array[EarthLode]: the ore bodies near it (set_lodes)
+var live := {}                        # Vector2i plot -> EarthSnap: what plot_copy hands out, kept up to date cell by cell
+var outcrop := {}                     # Vector2i column -> true: a lode lies bare there
 const NONE := -(1 << 30)
 var _lock := Mutex.new()              # over `tops`: walkers' workers ask for the ground's height while a hand changes it
 
@@ -62,7 +65,33 @@ func base_mat(cx: int, cz: int) -> int:
 
 
 func natural(c: Vector3i) -> int:
-	return EarthStrata.natural(c.x, c.y, c.z, base_top(c.x, c.z), base_mat(c.x, c.z), seed_val)
+	return EarthStrata.natural(c.x, c.y, c.z, base_top(c.x, c.z), base_mat(c.x, c.z), seed_val, lodes_near(plot_of(c.x, c.z)))
+
+
+static var _none: Array[EarthLode] = []   # op_lint: static ok, empty for good
+
+func lodes_near(p: Vector2i) -> Array[EarthLode]:
+	var l: Variant = lodes.get(p)
+	return l as Array[EarthLode] if l != null else _none
+
+
+## The ore bodies of this world, before the first cell is changed or read back.
+func set_lodes(all: Array[EarthLode]) -> void:
+	lodes = {}
+	outcrop = {}
+	live = {}
+	for l: EarthLode in all:
+		for p: Vector2i in l.plots():
+			for q in 9:                         # a plot's copy has a ring of its neighbours' cells
+				var r := p + Vector2i(q % 3 - 1, q / 3 - 1)
+				var at: Array[EarthLode] = lodes_near(r).duplicate()
+				if not at.has(l):
+					at.append(l)
+				lodes[r] = at
+		for z in range(floori(l.c.z - l.reach), ceili(l.c.z + l.reach) + 1):
+			for x in range(floori(l.c.x - l.reach), ceili(l.c.x + l.reach) + 1):
+				if l.at(x, base_top(x, z) - 1, z) > 0:
+					outcrop[Vector2i(x, z)] = true
 
 
 func material(c: Vector3i) -> int:
@@ -90,7 +119,8 @@ func set_cell(c: Vector3i, m: int) -> bool:
 	var p := plot_of(c.x, c.z)
 	var k := key_of(c.x, c.y, c.z)
 	var pl: Dictionary = plots.get(p, {})
-	if natural(c) == m:
+	var back := natural(c) == m
+	if back:
 		if pl.erase(k):
 			count -= 1
 		if pl.is_empty():
@@ -101,6 +131,8 @@ func set_cell(c: Vector3i, m: int) -> bool:
 		pl[k] = m
 		plots[p] = pl
 	_retop(c.x, c.z)
+	if not live.is_empty():
+		_to_live(c, -1 if back else m)
 	return true
 
 
@@ -150,6 +182,7 @@ func _retop(cx: int, cz: int) -> void:
 
 
 func retop_all() -> void:
+	live.clear()
 	_lock.lock()
 	tops.clear()
 	_lock.unlock()
@@ -246,32 +279,49 @@ func from_dict(d: Dictionary) -> String:
 # ------------------------------------------------------------------ for the workers
 
 ## All a worker needs to mesh plot `p`: the natural columns and the edits of the plot and one cell round it, on a
-## 34 x 34 grid. Nothing in it is shared with the ledger.
-func plot_copy(p: Vector2i) -> EarthSnap:
+## 34 x 34 grid. Nothing in it is shared with the ledger. The first copy of a plot reads its edits; from then on `live`
+## holds them and every change is written there too, so a copy costs the main thread one duplicate however much is dug.
+## Nature's columns are read once, by the worker itself (EarthSnap.fill) where the plot and its ring lie on one field.
+func plot_copy(p: Vector2i, whole := true) -> EarthSnap:
 	const W := EarthSnap.W
+	if not live.has(p):
+		live[p] = _read_plot(p)
+	var l: EarthSnap = live[p]
 	var s := EarthSnap.new()
 	s.plot = p
 	s.seed_val = seed_val
-	s.h.resize(W * W)
-	s.m.resize(W * W)
+	s.lodes = lodes_near(p)
+	s.e = l.e.duplicate()
+	s.t = l.t
+	if l.h.is_empty():
+		var ox := p.x * PLOT - 1
+		var oz := p.y * PLOT - 1
+		var f := _field(ox, oz)
+		if f != null and f == _field(ox + W - 1, oz) and f == _field(ox, oz + W - 1) and f == _field(ox + W - 1, oz + W - 1):
+			s.field = f
+			if whole:
+				s.fill()
+		else:
+			s.h.resize(W * W)
+			s.m.resize(W * W)
+			for j in W:
+				for i in W:
+					s.h[j * W + i] = base_top(ox + i, oz + j)
+					var g := _field(ox + i, oz + j)
+					if g != null:
+						s.m[j * W + i] = g.cell_m(ox + i - roundi(g.x0 / CELL), oz + j - roundi(g.z0 / CELL))
+			s.bare()
+	else:
+		s.h = l.h
+		s.m = l.m
+		s.o = l.o
+	return s
+
+
+func _read_plot(p: Vector2i) -> EarthSnap:
+	const W := EarthSnap.W
+	var s := EarthSnap.new()
 	s.t.resize(W * W)
-	var ox := p.x * PLOT - 1
-	var oz := p.y * PLOT - 1
-	var mid := _field(ox + 17, oz + 17)      # a plot lies whole on one field; the ring round it may not
-	for j in W:
-		for i in W:
-			var cx := ox + i
-			var cz := oz + j
-			var f := _field(cx, cz) if i == 0 or j == 0 or i == W - 1 or j == W - 1 else mid
-			var k := j * W + i
-			if f != null:
-				var ci := cx - roundi(f.x0 / CELL)
-				var cj := cz - roundi(f.z0 / CELL)
-				s.h[k] = f.cell_h(ci, cj)
-				s.m[k] = f.cell_m(ci, cj)
-			else:
-				s.h[k] = base_top(cx, cz)
-			s.t[k] = 1 if tops.has(Vector2i(cx, cz)) else 0
 	for dz in range(-1, 2):
 		for dx in range(-1, 2):
 			var q := p + Vector2i(dx, dz)
@@ -281,6 +331,37 @@ func plot_copy(p: Vector2i) -> EarthSnap:
 			for k2: int in pl:
 				var i2 := (k2 & 31) + dx * PLOT + 1
 				var j2 := ((k2 >> 5) & 31) + dz * PLOT + 1
-				if i2 >= 0 and j2 >= 0 and i2 < W and j2 < W:
-					s.e[((k2 >> 10) << 12) | (j2 << 6) | i2] = pl[k2]
+				if i2 < 0 or j2 < 0 or i2 >= W or j2 >= W:
+					continue
+				s.e[((k2 >> 10) << 12) | (j2 << 6) | i2] = pl[k2]
+				if tops.has(Vector2i(q.x * PLOT + (k2 & 31), q.y * PLOT + ((k2 >> 5) & 31))):
+					s.t[j2 * W + i2] = 1
 	return s
+
+
+## A changed cell in every live copy it lies in (its plot's, and a neighbour's ring). `m` -1: nature's again.
+func _to_live(c: Vector3i, m: int) -> void:
+	const W := EarthSnap.W
+	for dz: int in [-1, 1]:
+		for dx: int in [-1, 1]:
+			var p := plot_of(c.x + dx, c.z + dz)
+			var s: EarthSnap = live.get(p)
+			if s == null:
+				continue
+			var i := c.x - p.x * PLOT + 1
+			var j := c.z - p.y * PLOT + 1
+			var k := ((c.y + Y0) << 12) | (j << 6) | i
+			if m < 0:
+				s.e.erase(k)
+			else:
+				s.e[k] = m
+			s.t[j * W + i] = 1 if tops.has(Vector2i(c.x, c.z)) else 0
+
+
+## Nature's part of a plot a worker has read, for the next copy.
+func keep_base(s: EarthSnap) -> void:
+	var l: EarthSnap = live.get(s.plot)
+	if l != null and l.h.is_empty():
+		l.h = s.h
+		l.m = s.m
+		l.o = s.o

@@ -117,7 +117,7 @@ mismatch; `spikes/chronicle_view/hash_check.gd` + `tests/compare_dll.sh`). The e
 - tax at the collector (`tests/tax.sh`, `tests/tax_test.cpp`, SIM_CONTRACT §20.10): `OP_P_TAX` paid cp reach the
   treasury as cp / `politics.tax_cp_per_coin` coin, a refusal raises the town's unrest and lowers the officers'
   opinion of the refuser, rejections (300 + code), staged knobs neutral, save/load and `DLT2` round trips;
-- a player's place (`tests/places.sh`, `tests/places_test.cpp`, SIM_CONTRACT §20.13): validation (500 + code), a founded
+- a player's place (`tests/places.sh`, `tests/places_test.cpp`, SIM_CONTRACT §20.14): validation (600 + code), a founded
   settlement in its realm, province and road net while the old towns' streets stay, settlers one household at a time with
   a reason true of the town they left, leaving, the monthly levy, raids, help, threads 1 = 4, save/load and `DLT2`; 22
   planted faults, each caught by its check;

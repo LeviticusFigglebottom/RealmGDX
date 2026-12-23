@@ -612,14 +612,20 @@ func _use(_o: Vector3) -> void:
 	await _look(fire)
 	w._credit(slot, {"meat_fish": 1}, 1)
 	await _key(KEY_E)
+	var hm := ValleyHamlet.of(lv)
+	if hm._card != null and hm._card.is_open():      # a house stands by it: the hearth's card is the place's, with a row for the fire
+		hm._card.choice_selected.emit("fire")
+		await _frames(2)
 	var card := w.card_open() and w._card_kind == "hearth"
 	var m0 := w.goods_of(slot, "meat_fish")
 	var before := ValleyOrientation.visible_minute(lv)
-	w._card.choice_selected.emit("eat:meat_fish")
+	if card:
+		w._card.choice_selected.emit("eat:meat_fish")
 	await _frames(2)
 	var ate := w.goods_of(slot, "meat_fish") == m0 - 1
 	var minutes := ValleyOrientation.visible_minute(lv) - before
-	w._card.choice_selected.emit("eat:meat_fish")
+	if card:
+		w._card.choice_selected.emit("eat:meat_fish")
 	await _frames(2)
 	_ok("FIRE", "a meal is cooked on it from the pack", card and ate and minutes != 0, w.goods_of(slot, "meat_fish") == m0 - 2, "%s; card %s, meat %d -> %d, %d minutes" % [w.last_toast, card, m0, w.goods_of(slot, "meat_fish"), minutes])
 	w._card.choice_selected.emit("leave")
@@ -706,45 +712,43 @@ func _undo(o: Vector3) -> void:
 
 
 ## Stands in for the earth lane's node (CONTRACT.md's calls): what it is asked and told.
-class EarthStub extends Node:
-	var guards := {}
-	var blocks: Array = []
-	func add_guard(id: StringName, fn: Callable) -> void:
-		guards[id] = fn
-	func set_block(slot: int, cell: Vector3i, mat: int) -> Dictionary:
-		blocks.append([slot, cell, mat])
-		return {"ok": true, "reason": ""}
-
-
+## The real ground (ValleyEarth): the footing is kept, and the card's simple block is set in it and paid as the hand pays.
 func _earth() -> void:
-	var real := lv.get_node_or_null(^"ValleyEarth")
-	if real != null:
-		real.name = "ValleyEarthReal"
-	var e := EarthStub.new()
-	e.name = "ValleyEarth"
-	lv.add_child(e)
-	await _frames(20)
+	var e := ValleyEarth.of(lv)
 	var c := _corner(w.here(slot))
-	var under := Vector3i(roundi((c.x + 3.0) * 4.0), roundi(c.y * 4.0) - 1, roundi(c.z * 4.0))
-	var fn: Callable = e.guards.get(&"works", Callable())
-	var held: Dictionary = fn.call(slot, under) if fn.is_valid() else {}
-	var beside: Dictionary = fn.call(slot, under + Vector3i(0, 0, -4)) if fn.is_valid() else {"ok": false}
-	_ok("EARTH", "the ground under a wall may not be dug, the ground a stride off may", held.get("ok", true) == false and String(held.get("reason", "")) != "", not beside.is_empty(),
-		String(held.get("reason", "")))
+	var under := EarthLedger.cell_of(c + Vector3(3.0, -0.1, 0.0))
+	under.y = e.ledger.top(under.x, under.z) - 1
+	var held := e.may_dig(slot, under)
+	var far := under + Vector3i(0, 0, -6)
+	far.y = e.ledger.top(far.x, far.z) - 1
+	var beside := e.may_dig(slot, far)
+	_ok("EARTH", "the ground under a wall may not be dug, the ground a stride off may", not bool(held["ok"]) and bool(beside["ok"]), not bool(beside["ok"]), "%s / %s" % [held.get("reason"), beside])
 	await _stand(c + Vector3(6.0, 0.0, 6.0))
 	await _look(c + Vector3(6.0, 0.0, 8.0))
+	var h := e.hand(slot)
+	var had := e.ledger.count
+	h.spoil = 0
+	await _key(KEY_BRACKETRIGHT)
+	w._card.choice_selected.emit("block:block_earth")
+	await _frames(3)
+	var for_nothing := e.ledger.count != had
+	h.spoil = 1                                     # the fault: with a clod in hand the same press would set one
+	_ok("EARTH", "no earth to put down, no block of it", not for_nothing, not h.can_place(EarthStrata.SET_EARTH), w.last_toast)
+	h.spoil = 0
+	if w.card_open():
+		w._card.dismiss()
+		await _frames(2)
+	if w.active():
+		await _key(KEY_BRACKETRIGHT)
+	await _look(c + Vector3(6.0, 0.0, 8.0))
+	h.part.erase("block_stone")
 	var stone := w.goods_of(slot, "stone")
 	await _key(KEY_BRACKETRIGHT)
 	w._card.choice_selected.emit("block:block_stone")
 	await _frames(3)
-	var set_ok: bool = e.blocks.size() == 1 and int(e.blocks[0][2]) == 18 and w.goods_of(slot, "stone") == stone - 1
-	lv.remove_child(e)
-	e.free()
-	if real != null:
-		real.name = "ValleyEarth"
-	var ids: Array = w.build_choices(slot).map(func(r: Dictionary) -> String: return String(r["id"]))
-	_ok("EARTH", "the simple block is offered with the earth's node and set where he looks, for a stone", set_ok, real == null and ids.has("block:block_stone"), w.last_toast)
-	w._guarded = 0
+	var put := e.ledger.count == had + 1
+	_ok("EARTH", "the simple block goes into the real ground where he looks; one stone makes four of them",
+		put and w.goods_of(slot, "stone") == stone - 1 and int(h.part.get("block_stone", 0)) == 3, e.ledger.count == had, "%d cells, stone %d -> %d; %s" % [e.ledger.count - had, stone, w.goods_of(slot, "stone"), w.last_toast])
 
 
 func _save(_o: Vector3) -> void:

@@ -260,7 +260,7 @@ const ChunkDef kChunks[] = {
     {"ANML", 1, anml<Out>, anml<In>, true},   // v1 (M4, §6.13): 76-byte fixed width, 16 scalars
     {"PSLT", 1, pslt<Out>, pslt<In>, true},   // v0.3
     {"DIRV", 1, dirv<Out>, dirv<In>, true, true},   // staged optional (player directives): absent while empty
-    {"PLCE", 1, plce<Out>, plce<In>, true, true},   // staged optional (a player's place, §20.13): absent while empty
+    {"PLCE", 1, plce<Out>, plce<In>, true, true},   // staged optional (a player's place, §20.14): absent while empty
     {"SCHD", 1, schd<Out>, schd<In>, true},
     {"JRNL", 2, jrnl<Out>, jrnl<In>, false},  // v2: slot, ext
 };

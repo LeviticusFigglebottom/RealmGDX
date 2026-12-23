@@ -40,7 +40,7 @@ public:
     void submit(const JournalEntry& e);
     // Players (§20). Every call journals an entry; nothing touches the world until P0 of `arrival`.
     void submit_command(const PlayerCommand& pc, Tick arrival);
-    // A player's place (OP_P_PLACE, §20.13): `words` = the action's own words (core_tokens.h PlaceAction).
+    // A player's place (OP_P_PLACE, §20.14): `words` = the action's own words (core_tokens.h PlaceAction).
     void submit_place(u8 slot, EntityId actor, u32 client_seq, EntityId place, u8 action, const std::vector<i64>& words, Tick arrival);
     void player_join(u8 slot, EntityId settlement, EntityId adopt, Tick arrival);
     void player_leave(u8 slot, u32 client_seq, Tick arrival);

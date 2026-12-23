@@ -6,6 +6,7 @@ extends RefCounted
 ## gone, by the card or by his own strokes.
 
 const COIN := 31
+const FISH := "meat_fish"
 
 var _hoard := Vector3.INF
 var _world := 0
@@ -80,13 +81,15 @@ func candidates(lv: Node, pos: Vector3) -> Array:
 	var slot := EarthWays.slot_of(lv)
 	var out: Array = []
 	for c: Dictionary in _caches(lv, slot):
+		if int(c.get("room", 0)) == 1 and EarthWays.of(lv).cellar.stands(lv, c):
+			continue                       # it lies in a cellar, which has its own card
 		var p := _cache_pos(c)
 		if Vector2(p.x - pos.x, p.z - pos.z).length() <= num("reach_m"):
 			out.append({"ref": "own:%d" % int(c.id), "pos": Vector3(p.x, pos.y, p.z), "reach": num("reach_m"), "words": EarthWays.word("cache_prompt_own")})
 	var h := hoard_pos(lv)
 	if h.is_finite() and Vector2(h.x - pos.x, h.z - pos.z).length() <= num("reach_m"):
 		out.append({"ref": "hoard", "pos": Vector3(h.x, pos.y, h.z), "reach": num("reach_m"), "words": EarthWays.word("hoard_prompt")})
-	if out.is_empty() and not _others_ground(lv, pos):
+	if out.is_empty() and not _others_ground(lv, pos) and EarthWays.of(lv).cellar.room_at(lv, pos).is_empty():
 		var k := [Vector2i(floori(pos.x * 4.0), floori(pos.z * 4.0)), ew_changes(lv)]      # asked every frame: looked at again when he or the ground has moved
 		if k != _hole_key:
 			_hole_key = k
@@ -234,17 +237,10 @@ func bury(lv: Node, slot: int, at: Vector3, cp: int, goods: Dictionary) -> Strin
 	if not at.is_finite() or list.size() >= int(num("own_max")) or (cp <= 0 and goods.is_empty()) \
 			or EarthWaysEarth.dug_depth(lv, at.x, at.z) < num("own_depth_m") - 0.01:
 		return ""
-	if cp > 0 and not EarthWays.pay(lv, slot, -cp):
-		return ""
-	var surf: ValleySurfaces = (lv.get(&"session") as Object).get(&"surfaces")
-	for g: Variant in goods:
-		surf.credit_goods(slot, StringName(String(g)), -int(goods[g]))
-	EarthWays.pay(lv, slot, 0)
-	var ss := EarthWays.state(lv).of_slot(slot)
-	ss["cache_seq"] = int(ss.get("cache_seq", 0)) + 1
 	var floor_y := EarthWaysEarth.base_y(lv, at.x, at.z) - EarthWaysEarth.dug_depth(lv, at.x, at.z)
 	var cell := EarthWaysEarth.cell_of(Vector3(at.x, floor_y + 0.05, at.z))
-	list.append({"id": int(ss["cache_seq"]), "x": cell.x, "y": cell.y, "z": cell.z, "cp": cp, "goods": goods.duplicate(), "tick": EarthWays.tick_of(lv)})
+	if not _lay_down(lv, slot, cell, cp, goods, 0):
+		return ""
 	_beside(lv, at)
 	var cells := EarthWaysEarth.in_ground(lv, EarthWaysEarth.slab(at, Vector3(1.0, 0.0, 0.0), -1.6, 1.6, 1.6, EarthWaysEarth.base_y(lv, at.x, at.z) + 0.5, floor_y))
 	cells.reverse()
@@ -252,12 +248,58 @@ func bury(lv: Node, slot: int, at: Vector3, cp: int, goods: Dictionary) -> Strin
 	return EarthWays.word("cache_buried")
 
 
+## Coin and goods leave the pack for the place `cell`. `room` 1: it is a cellar, and nothing is put over them.
+func _lay_down(lv: Node, slot: int, cell: Vector3i, cp: int, goods: Dictionary, room: int) -> bool:
+	if cp > 0 and not EarthWays.pay(lv, slot, -cp):
+		return false
+	var fish := mini(ValleyLand.of(lv)._unsalted(slot), int(goods.get(FISH, 0)))
+	var surf: ValleySurfaces = (lv.get(&"session") as Object).get(&"surfaces")
+	for g: Variant in goods:
+		surf.credit_goods(slot, StringName(String(g)), -int(goods[g]))
+	EarthWays.pay(lv, slot, 0)
+	var ss := EarthWays.state(lv).of_slot(slot)
+	ss["cache_seq"] = int(ss.get("cache_seq", 0)) + 1
+	var rec := {"id": int(ss["cache_seq"]), "x": cell.x, "y": cell.y, "z": cell.z, "cp": cp, "goods": goods.duplicate(), "tick": EarthWays.tick_of(lv)}
+	if room == 1:
+		rec["room"] = 1
+	if fish > 0:
+		rec["fish"] = fish                    # of the meat, what was caught and not salted away: it goes on ageing in his hands
+	_caches(lv, slot).append(rec)
+	return true
+
+
+## Puts coin and goods by in the cellar he stands in.
+func put_by(lv: Node, slot: int, at: Vector3, cp: int, goods: Dictionary) -> String:
+	if _caches(lv, slot).size() >= int(num("own_max")) or (cp <= 0 and goods.is_empty()) or EarthWays.of(lv).cellar.room_at(lv, at).is_empty():
+		return ""
+	if not _lay_down(lv, slot, EarthWaysEarth.cell_of(at + Vector3(0.0, 0.05, 0.0)), cp, goods, 1):
+		return ""
+	return EarthWays.word("cellar_put")
+
+
+## Has the food in it gone bad? In a cellar it keeps; in a hole in the ground it has some days.
+func spoilt(lv: Node, c: Dictionary) -> bool:
+	if int((c.goods as Dictionary).get(FISH, 0)) <= 0 or EarthWays.tick_of(lv) - int(c.tick) < int(num("hole_days") * 1440.0):
+		return false
+	return int(c.get("room", 0)) != 1 or not EarthWays.of(lv).cellar.stands(lv, c)
+
+
+func what_words(c: Dictionary) -> String:
+	var parts: Array[String] = []
+	if int(c.cp) > 0:
+		parts.append(VoiceWords.money(int(c.cp)))
+	for g: Variant in (c.goods as Dictionary):
+		parts.append("%d %s" % [int(c.goods[g]), ValleySurfaces.display_name(StringName(String(g))).to_lower()])
+	return ", ".join(parts)
+
+
 func take(lv: Node, slot: int, id: int) -> String:
 	var c := _own(lv, slot, id)
 	if c.is_empty():
 		return ""
 	var pit := _own_pit(lv, c)
-	if EarthWaysEarth.gone(lv, pit) < 0.6:
+	var cellar := int(c.get("room", 0)) == 1 and EarthWays.of(lv).cellar.stands(lv, c)
+	if not cellar and EarthWaysEarth.gone(lv, pit) < 0.6:
 		var t := EarthWays.best_tool(lv, slot)
 		if t == "":
 			return EarthWays.word("cache_need")
@@ -266,15 +308,19 @@ func take(lv: Node, slot: int, id: int) -> String:
 		if EarthWaysEarth.gone(lv, pit) < 0.6:
 			return EarthWays.word("hoard_dug_blind")
 	var surf: ValleySurfaces = (lv.get(&"session") as Object).get(&"surfaces")
-	var parts: Array[String] = []
-	if int(c.cp) > 0:
-		parts.append(VoiceWords.money(int(c.cp)))
+	var bad := spoilt(lv, c)
+	if bad:
+		(c.goods as Dictionary).erase(FISH)
+	var words := what_words(c)
+	var fish := mini(int(c.get("fish", 0)), int((c.goods as Dictionary).get(FISH, 0)))
 	for g: Variant in (c.goods as Dictionary):
-		surf.credit_goods(slot, StringName(String(g)), int(c.goods[g]))
-		parts.append("%d %s" % [int(c.goods[g]), ValleySurfaces.display_name(StringName(String(g))).to_lower()])
+		surf.credit_goods(slot, StringName(String(g)), int(c.goods[g]) - (fish if String(g) == FISH else 0))
 	EarthWays.pay(lv, slot, int(c.cp))
+	ValleyLand.of(lv)._land_catch(slot, fish)
 	_caches(lv, slot).erase(c)
-	return EarthWays.word("cache_taken") % ", ".join(parts)
+	if bad:
+		return EarthWays.word("cache_spoilt") + ("" if words == "" else " " + EarthWays.word("cache_taken") % words)
+	return EarthWays.word("cache_taken") % words
 
 
 func _beside(lv: Node, at: Vector3) -> void:

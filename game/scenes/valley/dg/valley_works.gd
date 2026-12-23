@@ -1517,35 +1517,34 @@ func build_choices(slot: int) -> Array:
 		out.append({"id": "piece:" + String(p["id"]), "text": word("choice", {"name": word(String(p["id"])), "cost": cost_words(p["cost"] as Dictionary)}),
 			"hint": word("hint_" + String(p["id"])) if short == "" else word("hint_short", {"what": short}), "enabled": short == ""})
 	# The simple block of earth, wood or stone is the earth's (CONTRACT.md: ValleyEarth.set_block).
-	var e := _earth()
-	if e != null and e.has_method(&"set_block"):
+	var hand := _digger(slot)
+	if hand != null:
 		for b: Dictionary in (cfg().get("blocks", []) as Array):
-			if int(b.get("mat", 0)) > 0:
-				var bc: Dictionary = b.get("cost", {})
-				var short_b := short_of(slot, bc)
-				out.append({"id": "block:" + String(b["id"]), "text": word("block_choice" if bc.is_empty() else "choice", {"name": word(String(b["id"])), "cost": cost_words(bc)}),
-					"hint": word("hint_block") if short_b == "" else word("hint_short", {"what": short_b}), "enabled": short_b == ""})
+			var can := hand.can_place(int(b["mat"]))
+			out.append({"id": "block:" + String(b["id"]), "text": word("choice", {"name": word(String(b["id"])), "cost": word("cost_" + String(b["id"]))}),
+				"hint": word("hint_block" if can else "hint_none_" + String(b["id"])), "enabled": can})
 	out.append({"id": "leave", "text": word("leave"), "hint": "", "enabled": true})
 	return out
 
 
-## Sets the earth's simple block where the player looks (ValleyEarth.set_block). {ok, line}.
-func set_block(slot: int, block_id: String) -> Dictionary:
+## The hands that dig, dug earth and all: the simple block is theirs (what it takes too), null without the earth's node.
+func _digger(slot: int) -> ValleyEarthHand:
 	var e := _earth()
+	return (e as ValleyEarth).hand(slot) if e is ValleyEarth else null
+
+
+## Sets the earth's simple block where the player looks (ValleyEarthHand.place). {ok, line}.
+func set_block(slot: int, block_id: String) -> Dictionary:
+	var hand := _digger(slot)
 	var look := look_at_ground(slot)
-	if e == null or not e.has_method(&"set_block") or look.is_empty():
+	if hand == null or look.is_empty():
 		return {"ok": false, "line": ""}
 	for b: Dictionary in (cfg().get("blocks", []) as Array):
 		if String(b["id"]) == block_id:
-			var bc: Dictionary = b.get("cost", {})
-			if short_of(slot, bc) != "":
-				return {"ok": false, "line": word("hint_short", {"what": short_of(slot, bc)})}
 			var at: Vector3 = look["at"]
 			var cell := Vector3i(floori(at.x * 4.0), floori(at.y * 4.0 + 0.5), floori(at.z * 4.0))
-			var r: Variant = e.call(&"set_block", slot, cell, int(b["mat"]))
-			var d: Dictionary = r if r is Dictionary else {}
+			var d := hand.place(cell, int(b["mat"]))
 			if bool(d.get("ok", false)):
-				_credit(slot, bc, -1)
 				return {"ok": true, "line": word("set", {"the": word("the_block")})}
 			return {"ok": false, "line": String(d.get("reason", "")) if String(d.get("reason", "")) != "" else word("block_no")}
 	return {"ok": false, "line": ""}

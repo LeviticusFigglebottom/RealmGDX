@@ -185,11 +185,11 @@ func _run() -> void:
 	_ok("GW5", "FAULT held: only once", not r5.has("open") and not r5.has("dig") and purse() == c4, str(r5))
 
 	# ---- GW6
-	var at := EarthWays.find_ground(v, "old_quarry", [-26.0, 20.0], 1.5)
+	var at := _soft_ground()
 	var blows := await _dig_by_hand(at)
 	await settle_ground()
 	_ok("GW6", "he digs a hole with the spade in his hands (dig_tool, attack)", EarthWaysEarth.dug_depth(v, at.x, at.z) >= 0.49, "%d blows, %.2f m deep" % [blows, EarthWaysEarth.dug_depth(v, at.x, at.z)])
-	if blows == 0:
+	if EarthWaysEarth.dug_depth(v, at.x, at.z) < 0.49:
 		_dig_box(at, 0.4, 0.75)                  # (no hand in this tree)
 	var c5 := purse()
 	await use(at, EarthWays.word("cache_title"), 1.1)
@@ -294,13 +294,40 @@ func _tap(action: StringName) -> void:
 		await frames(1)
 
 
+## A place west of the quarry where a spade bites as deep as the hole goes, and nobody minds.
+func _soft_ground() -> Vector3:
+	var e := ValleyEarth.of(v)
+	for r in range(0, 60, 4):
+		for a in 12:
+			var o := Vector2(-26.0, 20.0) + Vector2.from_angle(TAU * float(a) / 12.0) * float(r)
+			var p := EarthWays.find_ground(v, "old_quarry", [o.x, o.y], 1.5)
+			if not p.is_finite():
+				continue
+			var c := EarthWaysEarth.cell_of(p)
+			var soft := true
+			for k in 12:
+				var x := c.x - k % 2
+				var z := c.z - (k / 2) % 2
+				var q := Vector3i(x, e.ledger.top(x, z) - 1 - k / 4, z)
+				var may := e.may_dig(slot, q)
+				soft = soft and EarthStrata.is_loose(e.material(q)) and bool(may["ok"]) and StringName(may["deed"]) == &""
+			if soft:
+				return p
+	return EarthWays.find_ground(v, "old_quarry", [-26.0, 20.0], 1.5)
+
+
 ## A hole half a metre square and as deep, blow by blow: the tool taken out, the eye on each cell, the attack key.
 func _dig_by_hand(at: Vector3) -> int:
 	var e := EarthWaysEarth.node(v)
 	if e == null or not e.has_method(&"hand") or not InputMap.has_action(&"dig_tool"):
 		return 0
-	await close_all()
-	await go(at, 1.5)
+	for _i in 5:                             # he robbed a grave today: the captain may walk up and stop him on the way
+		await close_all()
+		await go(at, 1.5)
+		if v.player_ctrl.input_enabled:
+			break
+		print("  (info) stopped by '%s': %s" % [card_title(), LJ.card_ids(v)])
+		await press("arrest:pay")            # and has his answer, or he asks again at the next step
 	var h: Object = e.call(&"hand", slot)
 	for _i in 4:
 		if StringName(h.get(&"held")) == &"spade":
@@ -309,6 +336,9 @@ func _dig_by_hand(at: Vector3) -> int:
 		await frames(20)
 	var n0 := int(h.get(&"strokes"))
 	var c0 := EarthWaysEarth.cell_of(at)
+	var view: StringName = v.player_ctrl.view
+	v.player_ctrl.set_view(&"fp")
+	await frames(10)
 	for _round in 40:
 		var aim := Vector3i.ZERO
 		var best := -1000
@@ -326,7 +356,7 @@ func _dig_by_hand(at: Vector3) -> int:
 			var d := (EarthWaysEarth.centre_of(aim) + Vector3(0.0, 0.12, 0.0) - from).normalized()
 			v.player_ctrl.cam_yaw = atan2(-d.x, -d.z)
 			v.player_ctrl.cam_pitch = asin(clampf(d.y, -1.0, 1.0))
-			await frames(1)
+			await frames(6)
 		for _w in 400:
 			if not v.player_actor.fsm.is_busy() and v.player_actor.vitals.stamina > 12.0:
 				break
@@ -338,7 +368,14 @@ func _dig_by_hand(at: Vector3) -> int:
 				break
 			await frames(1)
 		await frames(2)
+		if _round < 4:
+			print("  (info) wanted %s, the eye on %s, struck %s: %s" % [aim, (h.get(&"target") as Dictionary).get("cell"), (h.get(&"_mark") as Dictionary).get("cell"), h.get(&"last")])
+	v.player_ctrl.set_view(view)
 	var blows := int(h.get(&"strokes")) - n0
+	print("  (info) %d blows at %s on %s; he said '%s'" % [blows, at, EarthStrata.NAMES.get(ValleyEarth.of(v).material(c0 + Vector3i.DOWN), "?"), h.get(&"last_line")])
+	if blows == 0:
+		print("  (info) no blow: at %s, he %s, held '%s', target %s, awake %s, stamina %.0f, said '%s', input %s, stowed %s" % [at, v.player_actor.global_position, h.get(&"held"),
+			h.get(&"target"), h.call(&"_awake"), v.player_actor.vitals.stamina, h.get(&"last_line"), v.player_ctrl.input_enabled, v.hands_stowed_by])
 	for _i in 4:
 		if StringName(h.get(&"held")) == &"":
 			break

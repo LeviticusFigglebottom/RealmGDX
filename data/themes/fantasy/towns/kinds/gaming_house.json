@@ -74,7 +74,7 @@
     "lose_text": "The dice tumble and stop short of glory. The pot grows by five copper."}
   },
   {
-   "id": "watch_table",
+   "id": "watch_table", "minutes": 30,
    "label": "Watch the high table",
    "hint": "Merchants, a captain, a masked lady: the big stakes. Watching is free, and loose tongues lose more than coin.",
    "once_per_day": true,
@@ -102,7 +102,7 @@
   "text": "The proprietor counts it out with a smile that does not reach his eyes."
  },
  "friend": {
-  "id": "private_game",
+  "id": "private_game", "minutes": 60,
   "label": "Sit in at the proprietor's private game (stake 20)",
   "hint": "Only for friends of the house: an honest table, no rake, and the proprietor plays badly.",
   "min_friend": 50,

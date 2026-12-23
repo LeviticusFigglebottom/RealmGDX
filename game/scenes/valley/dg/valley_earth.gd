@@ -20,6 +20,9 @@ const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const VLB := preload("res://scenes/valley/valley_landscape_builder.gd")
+const OUTCROP_M := 150.0                # an outcrop is drawn once somebody is this near
+const SHARE := 4                        # a plot's collision lies in SHARE x SHARE parts
+const STEP_BUDGET_US := 1500            # a frame, for putting finished ground in place
 const LIPS_US := 700                    # a frame, for telling the walkers of new pits
 ## Tests only: the rule of this name does not hold.
 static var planted: StringName = &""
@@ -30,21 +33,32 @@ var world: ValleyWorld = null
 var visuals := true
 var ledger := EarthLedger.new()
 var guards := {}                        # id -> Callable(slot, cell) -> Dictionary
-var stats := {"jobs": 0, "swap_us_max": 0, "job_ms_max": 0.0, "opened": 0}
+var stats := {"jobs": 0, "swap_us_max": 0, "start_us_max": 0, "job_ms_max": 0.0, "opened": 0, "by": {}}
 
 var _open := {}                         # Vector2i plot -> true: live in the world
 var _want := {}                         # Vector2i plot -> true: to be opened
+var _opening := {}                      # Vector2i plot -> bool: being opened by the job under way; true when changed since
 var _dirty := {}                        # Vector2i plot -> true: open, and changed since it was meshed
 var _own := {}                          # Vector2i plot -> EarthMesher.Quads: nature's faces
 var _nodes := {}                        # Vector2i plot -> {"body", "shape", "mi"}
 var _tiles := {}                        # Vector2i tile (64 m) -> its mesh arrays, kept while a plot in it is open
 var _cut_roots := {}                    # Vector2i block (128 m) -> instance id of the terrain node it was cut in
 var _task := -1
+var _steps: Array = []                  # [kind, ...]: a finished job still to be put in place (_run_steps)
 var _job := {}
 var _root: Node3D = null
-var _cleared := 0                       # altered columns the plants were last told of
 var _lips := {}                         # Vector2i column -> true: to be looked at for the walkers (HandBars)
+var _told_bare := {}                    # Vector2i column -> true: where the plants know that nothing stands
+var _fresh := {}                        # ... and columns laid bare since
 var hands := {}                         # slot -> ValleyEarthHand
+var lodes: Array[EarthLode] = []        # the ore bodies of this world, one a row of the data's `lodes`
+var _seam_key := Vector3i.ZERO          # where he stood when the seam at his feet was last looked for
+var _seam := {}
+var _shown := {}                        # lode id -> true: its outcrop's plots have been asked for
+var _idle := {}                         # Vector2i plot -> true: wanted for the look of it only
+var _floors := {}                       # Vector2i plot -> metres, _country_floor's answers
+var _way_key := []
+var _way := Vector3.INF
 
 
 static func of(p_host: Node) -> ValleyEarth:
@@ -85,6 +99,8 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	ledger.field_fn = world.terrain_field_at
 	ledger.height_fn = world.natural_y_at
 	world.earth = self
+	lodes = _find_lodes()
+	ledger.set_lodes(lodes)
 	var s := _session()
 	if s != null:
 		var got := ValleyEarthSave.take_restored(s)
@@ -116,6 +132,8 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 
 func clear() -> void:
 	_wait()
+	_steps.clear()
+	_opening = {}
 	_job = {}
 	_lips.clear()
 	if world != null and HandBars.edge_owner == get_instance_id():
@@ -126,6 +144,14 @@ func clear() -> void:
 		if is_instance_valid(hands[sl]):
 			(hands[sl] as Node).queue_free()
 	hands.clear()
+	lodes = []
+	_seam = {}
+	_seam_key = Vector3i.ZERO
+	_floors.clear()
+	_shown = {}
+	_idle = {}
+	_told_bare = {}
+	_fresh = {}
 	var ad := ValleyEarthSave.adapter(_session())
 	if ad != null and ad.capture_shared == Callable(self, &"capture_shared"):
 		ad.save_shared_dict()               # what stood last is what a save made without a world writes
@@ -157,12 +183,167 @@ func hand(slot: int) -> ValleyEarthHand:
 	return hands.get(slot) as ValleyEarthHand
 
 
-## Down where he cannot climb out by himself: hands and feet will do it (interact).
+# ------------------------------------------------------------------ the ore bodies
+
+## Every row of the data's `lodes` in its place: the steepest open slope near its landmark, its sheets running along the
+## hill and down into it, so the stripe shows from below. The same world gives the same place.
+func _find_lodes() -> Array[EarthLode]:
+	var out: Array[EarthLode] = []
+	for row: Dictionary in data().get("lodes", []):
+		var near: Variant = world.landscape.landmarks.get(String(row["near"])) if world.landscape != null else null
+		if not (near is Vector3):
+			continue
+		var want := Vector2((near as Vector3).x + float(row["offset"][0]), (near as Vector3).z + float(row["offset"][1]))
+		var best := Vector2.INF
+		var most := -INF
+		var r := float(row.get("search_m", 12.0))
+		for j in range(-6, 7):
+			for i in range(-6, 7):
+				var p := want + Vector2(float(i), float(j)) * r / 6.0
+				if not _lode_room(p):
+					continue
+				var hr := world.landscape.sample_grid_height(p.x + 2.5, p.y) - world.landscape.sample_grid_height(p.x - 2.5, p.y)
+				var hz := world.landscape.sample_grid_height(p.x, p.y + 2.5) - world.landscape.sample_grid_height(p.x, p.y - 2.5)
+				var v := minf(Vector2(hr, hz).length(), 4.0) - p.distance_to(want) * 0.02
+				if v > most:
+					most = v
+					best = p
+		if best == Vector2.INF:
+			continue
+		var gx := world.landscape.sample_grid_height(best.x + 2.5, best.y) - world.landscape.sample_grid_height(best.x - 2.5, best.y)
+		var gz := world.landscape.sample_grid_height(best.x, best.y + 2.5) - world.landscape.sample_grid_height(best.x, best.y - 2.5)
+		var s := ledger.seed_val + hash(String(row["id"])) % 100000
+		var turn := (EarthStrata.hash3(1, 2, 3, s) - 0.5) * 40.0
+		var cx := floori(best.x * 4.0)
+		var cz := floori(best.y * 4.0)
+		var mid := Vector3(float(cx), float(ledger.base_top(cx, cz)) - float(row.get("half_deep", 14.0)) * 0.3, float(cz))
+		var ore: Variant = EarthStrata.NAMES.find_key(String(row["ore"]))
+		out.append(EarthLode.make(String(row["id"]), int(ore), mid, rad_to_deg(atan2(-gx, gz)) + turn, 60.0 + EarthStrata.hash3(4, 5, 6, s) * 20.0, row, s))
+	return out
+
+
+## Open ground for three metres round, no road, water, house or story near.
+func _lode_room(p: Vector2) -> bool:
+	if not VLB.WORLD_BOUNDS.grow(-12.0).has_point(p) or p.length() < limit("town_r") + 6.0 \
+			or world.road_edge_at(p.x, p.y) < 4.0 or world.river_edge_at(p.x, p.y) < 4.0:
+		return false
+	for id: String in data().get("story_sites", []):
+		var lm: Variant = world.landscape.landmarks.get(id)
+		if lm is Vector3 and p.distance_to(Vector2(lm.x, lm.z)) < limit("story_r") + 5.0:
+			return false
+	for k in 9:
+		var q := p + Vector2(float(k % 3 - 1), float(k / 3 - 1)) * 3.0
+		if not world.landscape._is_building_clear(q.x, q.y):
+			return false
+	return true
+
+
+## The plots a lode shows in are opened when somebody comes within sight of it: their bare stone is drawn by its cells.
+## Not before, and behind other work (`_idle`): a world that has just been entered has its country to load.
+func _want_outcrops() -> void:
+	var a: Variant = host.get("player_actor") if host != null else null
+	if not (a is Node3D) or not is_instance_valid(a):
+		return
+	var at := (a as Node3D).global_position * 4.0
+	for l: EarthLode in lodes:
+		if _shown.has(l.id) or Vector2(l.c.x - at.x, l.c.z - at.z).length() > OUTCROP_M * 4.0:
+			continue
+		_shown[l.id] = true
+		for p: Vector2i in l.plots():
+			if not _open.has(p) and not _want.has(p) and _has_outcrop(p):
+				_want[p] = true
+				_idle[p] = true
+
+
+func _has_outcrop(p: Vector2i) -> bool:
+	for z in range(p.y * 32, p.y * 32 + 32):
+		for x in range(p.x * 32, p.x * 32 + 32):
+			if ledger.outcrop.has(Vector2i(x, z)):
+				return true
+	return false
+
+
+func lode(id: String) -> EarthLode:
+	for l: EarthLode in lodes:
+		if l.id == id:
+			return l
+	return null
+
+
+## How much of a lode is gone (0..1), against what such a body holds by its measures.
+func worked(l: EarthLode) -> float:
+	var n := 0
+	for p: Vector2i in l.plots():
+		var pl: Dictionary = ledger.plots.get(p, {})
+		for k: int in pl:
+			var c := EarthLedger.cell_of_key(p, k)
+			n += int(pl[k] == EarthStrata.AIR and l.at(c.x, c.y, c.z) == 2)
+	return clampf(float(n) / maxf(1.0, l.holds()), 0.0, 1.0)
+
+
+## The bare seam within reach of a man standing at `pos`: {"lode", "at"}, or {}.
+func seam_at(pos: Vector3) -> Dictionary:
+	var here := EarthLedger.cell_of(pos)
+	if here == _seam_key:
+		return _seam
+	_seam_key = here
+	_seam = {}
+	for l: EarthLode in lodes:
+		if Vector2(l.c.x - float(here.x), l.c.z - float(here.z)).length() > l.reach + 8.0:
+			continue
+		var best := 7.0
+		for dz in range(-7, 8):
+			for dx in range(-7, 8):
+				var col := Vector2i(here.x + dx, here.z + dz)
+				var d := Vector2(float(dx), float(dz)).length()
+				if d < best and ledger.outcrop.has(col) and l.at(col.x, ledger.base_top(col.x, col.y) - 1, col.y) > 0:
+					best = d
+					_seam = {"lode": l, "at": Vector3((float(col.x) + 0.5) * 0.25, pos.y, (float(col.y) + 0.5) * 0.25)}
+	return _seam
+
+
+func prompt_for(t: Dictionary) -> String:
+	return word("way_out_prompt" if t.has("to") else "seam_prompt")
+
+
+func interact(slot: int, t: Dictionary) -> bool:
+	if t.has("to"):
+		climb_out(slot, t["to"])
+	elif hands.has(slot) and lode(String(t.get("seam", ""))) != null:
+		var l := lode(String(t["seam"]))
+		var w := worked(l)
+		(hands[slot] as ValleyEarthHand).say("", word("seam_" + l.id) + " " + word("seam_new" if w < 0.02 else ("seam_begun" if w < 0.45 else ("seam_half" if w < 0.85 else "seam_out"))))
+	return true
+
+
+## What the foreman says of the ore when he is asked: both places, and it is written down in the journal.
+func tell_ore(slot: int) -> String:
+	var s := _session()
+	if s != null and s.surfaces != null and s.surfaces.has_player(slot):
+		s.surfaces.submit(slot, &"add_journal", {"kind": "deed", "title": word("ore_journal"), "body": word("ore_told_short")})
+		s.surfaces.flush()
+	return word("ore_told")
+
+
+# ------------------------------------------------------------------ out of a pit
+
+## Down where he cannot climb out by himself: hands and feet will do it (interact). And the stone of a seam, to look at.
 func interact_candidates(pos: Vector3) -> Array:
-	if world == null or dug_depth(pos.x, pos.z) < 1.0:
+	if world == null:
 		return []
-	var out := way_out(pos)
-	return [] if out == pos else [{"id": "earth:out", "kind": "earth_out", "to": out, "pos": pos, "reach": INF, "fixed": true}]
+	if world.natural_y_at(pos.x, pos.z) - pos.y < 1.0 or not dug_at(pos):
+		var sm := seam_at(pos)
+		if sm.is_empty() or hands.values().any(ValleyEarthHand.busy_hand):      # with a tool in hand its own line says what lies there
+			return []
+		return [{"id": "earth:seam", "kind": "earth_out", "seam": (sm["lode"] as EarthLode).id, "pos": sm["at"], "reach": 2.2, "fixed": true, "bias_deg": -InteractPick.PRIORITY_DEG}]
+	var key := [EarthLedger.cell_of(pos), ledger.count]      # asked every frame, and a search: again only when he or the ground has moved
+	if key != _way_key:
+		_way_key = key
+		_way = way_out(pos)
+		if _way == pos:
+			_way = Vector3.INF
+	var out := _way if _way != Vector3.INF else pos
+	return [] if out == pos else [{"id": "earth:out", "kind": "earth_out", "to": out, "pos": pos, "reach": INF, "fixed": true, "bias_deg": -20.0}]     # a cellar's own card goes first
 
 
 func climb_out(slot: int, to: Vector3) -> void:
@@ -209,6 +390,15 @@ func dug_depth(x: float, z: float) -> float:
 	return maxf(float(ledger.base_top(floori(x * 4.0), floori(z * 4.0))) * EarthLedger.CELL - y, 0.0) if not is_nan(y) else 0.0
 
 
+## Is `p` in ground that hands have opened: below nature's top, in a cell that is gone?
+func dug_at(p: Vector3) -> bool:
+	for up: float in [0.1, 0.9]:
+		var c := EarthLedger.cell_of(p + Vector3(0.0, up, 0.0))
+		if ledger.plots.has(EarthLedger.plot_of(c.x, c.z)) and not ledger.solid(c):
+			return true
+	return false
+
+
 ## True when nothing round `p` still waits to be opened (an arrival is held until then).
 func ready_at(p: Vector3) -> bool:
 	var pl := EarthLedger.plot_of(floori(p.x * 4.0), floori(p.z * 4.0))
@@ -237,6 +427,8 @@ func may_dig(slot: int, c: Vector3i) -> Dictionary:
 		return _no("too_deep")
 	if world.terrain_field_at(p.x, p.z) == null:
 		return _no("not_ready")
+	if not VLB.WORLD_BOUNDS.has_point(Vector2(p.x, p.z)) and p.y - 0.2 < _country_floor(EarthLedger.plot_of(c.x, c.z)):
+		return _no("too_deep")
 	if world.road_edge_at(p.x, p.z) < limit("road_m"):
 		return _no("road")
 	if world.river_edge_at(p.x, p.z) < limit("water_m"):
@@ -272,6 +464,15 @@ func may_dig(slot: int, c: Vector3i) -> Dictionary:
 		if at.length() < limit("town_r") or (world.region != null and not VLB.WORLD_BOUNDS.has_point(at) and world.region.design.pads_mat(p.x, p.z) >= 0):
 			return {"ok": true, "reason": word("town"), "key": "town", "deed": &"Dig", "who": ""}
 	return out
+
+
+## How deep the country can be opened: its far ground (RegionPager.far_ground_arrays) lies under every page, a step of
+## two metres and at least FAR_SINK below the lowest ground of each 8 m square, and must not show in a pit.
+func _country_floor(p: Vector2i) -> float:
+	if not _floors.has(p):
+		var hr := world.height_range_at((float(p.x) + 0.5) * EarthLedger.PLOT_M, (float(p.y) + 0.5) * EarthLedger.PLOT_M, 4.0, 4.0)
+		_floors[p] = floorf((hr.x - RegionPager.FAR_SINK) / RegionPager.FAR_STEP) * RegionPager.FAR_STEP
+	return _floors[p]
 
 
 ## Something that is not ground (a wall, a trunk, a fence, a prop) stands on or beside this cell.
@@ -453,12 +654,17 @@ func _tell_walkers(budget_us: int) -> void:
 
 ## The plots a cell's change shows in: its own, and any whose edge it is near.
 func _touch(c: Vector3i) -> void:
-	_note_lip(Vector2i(c.x, c.z))
+	var col := Vector2i(c.x, c.z)
+	_note_lip(col)
+	if visuals and not _told_bare.has(col) and ledger.altered(col.x, col.y):
+		_fresh[col] = true
 	for p: Vector2i in _plots_round(c):
 		if _open.has(p):
 			_dirty[p] = true
 		else:
 			_want[p] = true
+			if _opening.has(p):
+				_opening[p] = true          # its first mesh is being made without this stroke: once more after it
 
 
 static func _plots_round(c: Vector3i) -> Array[Vector2i]:
@@ -484,6 +690,7 @@ func _needed() -> Dictionary:
 ## Opens the plots round a place a tool is held at, before the first stroke: nothing changes to the eye.
 func warm(c: Vector3i) -> void:
 	for p: Vector2i in _plots_round(c):
+		_idle.erase(p)
 		if not _open.has(p):
 			_want[p] = true
 
@@ -499,6 +706,8 @@ func _process(_dt: float) -> void:
 			return
 		_wait()
 		_swap()
+	if _run_steps(STEP_BUDGET_US):
+		return                              # the rest of it next frame; nothing new is begun before
 	_look_for_new_ground()
 	_start()
 
@@ -511,12 +720,47 @@ func settle() -> void:
 		if _task >= 0:
 			_wait()
 			_swap()
+		_run_steps(1 << 40)
 		if not _start():
 			return
 
 
 func busy() -> bool:
-	return _task >= 0 or not _dirty.is_empty() or _want.keys().any(_can_open)
+	return _task >= 0 or not _steps.is_empty() or not _dirty.is_empty() or _want.keys().any(_can_open)
+
+
+## Puts a finished job in place, step after step, for `us` microseconds at most (one step at least). True while some are left.
+func _run_steps(us: int) -> bool:
+	if _steps.is_empty():
+		return false
+	var t0 := Time.get_ticks_usec()
+	while not _steps.is_empty():
+		var one := Time.get_ticks_usec()
+		var what: Array = _steps.pop_front()
+		match what[0]:
+			"plot":
+				_put_plot(what[1], what[2])
+			"floor":
+				_put_floor(what[1], what[2])
+			"sink":
+				_put_sunk(what[1])
+			"cut":
+				_show_cut(what[1])
+			"done":
+				_done(what[1])
+			"plants":
+				_clear_plants()
+		_note(String(what[0]), Time.get_ticks_usec() - one)
+		if Time.get_ticks_usec() - t0 > us:
+			break
+	stats["swap_us_max"] = maxi(int(stats["swap_us_max"]), Time.get_ticks_usec() - t0)
+	return not _steps.is_empty()
+
+
+## The longest each kind of step has held the main thread (us).
+func _note(kind: String, us: int) -> void:
+	var by: Dictionary = stats["by"]
+	by[kind] = maxi(int(by.get(kind, 0)), us)
 
 
 func _wait() -> void:
@@ -534,7 +778,8 @@ func _can_open(p: Vector2i) -> bool:
 	if world.region == null or world.region.page_field(x, z) == null:
 		return false
 	var b: Object = world.region.block_at(x, z)
-	return b != null and bool(b.get("ground_live"))
+	# With something to see, not before the block's own meshes hang in the tree: they are what is cut.
+	return b != null and bool(b.get("ground_live")) and (not visuals or int(b.get("state")) == RegionPager.LIVE)
 
 
 static func _block_of(p: Vector2i) -> Vector2i:
@@ -547,6 +792,8 @@ static func _tile_of(p: Vector2i) -> Vector2i:
 
 ## A block of the country that came back since its plots were opened stands whole again: open them anew.
 func _look_for_new_ground() -> void:
+	if _shown.size() < lodes.size() and Engine.get_process_frames() % 20 == 0:
+		_want_outcrops()
 	if world.region == null or Engine.get_process_frames() % 20 != 0:
 		return
 	for p: Vector2i in _open.keys():
@@ -561,6 +808,8 @@ func _look_for_new_ground() -> void:
 			_open.erase(p)
 			_want[p] = true
 			_drop(p)
+			if not _open.keys().any(func(q: Vector2i) -> bool: return _tile_of(q) == _tile_of(p)):
+				_tiles.erase(_tile_of(p))
 
 
 func _drop(p: Vector2i) -> void:
@@ -568,6 +817,7 @@ func _drop(p: Vector2i) -> void:
 	if n.has("body") and is_instance_valid(n["body"]):
 		(n["body"] as Node).queue_free()
 	_nodes.erase(p)
+	ledger.live.erase(p)
 	_own.erase(p)
 	_dirty.erase(p)
 
@@ -575,6 +825,15 @@ func _drop(p: Vector2i) -> void:
 func _start() -> bool:
 	if _task >= 0:
 		return true
+	if _want.is_empty() and _dirty.is_empty():
+		return false
+	var t0 := Time.get_ticks_usec()
+	var on := _start_job()
+	stats["start_us_max"] = maxi(int(stats["start_us_max"]), Time.get_ticks_usec() - t0)
+	return on
+
+
+func _start_job() -> bool:
 	var opens: Array[Vector2i] = []
 	var tile := Vector2i(1 << 20, 0)
 	for p: Vector2i in _want:
@@ -596,9 +855,15 @@ func _start() -> bool:
 		return false
 	var snaps: Array[EarthSnap] = []
 	var owns: Array = []
+	_opening = {}
+	if not opens.is_empty():
+		for p: Vector2i in opens:
+			_opening[p] = false
+	var t0 := Time.get_ticks_usec()
 	for p: Vector2i in plots:
-		snaps.append(ledger.plot_copy(p))
+		snaps.append(ledger.plot_copy(p, false))
 		owns.append(_own.get(p))
+	_note("copy", Time.get_ticks_usec() - t0)
 	var job := {"plots": plots, "snaps": snaps, "owns": owns, "opens": not opens.is_empty(), "tile": tile, "visuals": visuals, "out": []}
 	if not opens.is_empty():
 		var holes := {}
@@ -613,6 +878,9 @@ func _start() -> bool:
 		var fz := (float(tile.y) + 0.5) * 64.0
 		var f := world.terrain_field_at(fx, fz)
 		job["field"] = f
+		t0 = Time.get_ticks_usec()
+		job["sinks"] = _pieces(opens)
+		_note("pieces", Time.get_ticks_usec() - t0)
 		job["t"] = (floori((fz - f.z0) / 64.0)) * F.TILES + floori((fx - f.x0) / 64.0)
 		if visuals:
 			var tn := _terrain_nodes(tile, f, int(job["t"]))
@@ -620,10 +888,19 @@ func _start() -> bool:
 			job["nodes"] = tn
 	if visuals:
 		job["mat"] = _material(tile if not opens.is_empty() else _tile_of(plots[0]))
+	var had: Array = []
 	for p: Vector2i in plots:
 		_dirty.erase(p)
+		had.append((_nodes[p] as Dictionary)["parts"] if _nodes.has(p) else [])
+	job["had"] = had
 	_job = job
-	_task = WorkerThreadPool.add_task(_work.bind(job), true, "earth")
+	t0 = Time.get_ticks_usec()
+	var hurry := opens.is_empty()            # a stroke, or ground about to be struck; an outcrop far off can wait its turn
+	for p: Vector2i in opens:
+		hurry = hurry or not _idle.has(p)
+		_idle.erase(p)
+	_task = WorkerThreadPool.add_task(_work.bind(job), hurry, "earth")
+	_note("task", Time.get_ticks_usec() - t0)
 	stats["jobs"] = int(stats["jobs"]) + 1
 	return true
 
@@ -634,11 +911,19 @@ static func _work(job: Dictionary) -> void:
 	var plots: Array[Vector2i] = job["plots"]
 	var snaps: Array[EarthSnap] = job["snaps"]
 	var owns: Array = job["owns"]
+	for s: EarthSnap in snaps:
+		s.fill()
 	var show: bool = job["visuals"]
 	var mat: Material = job.get("mat")
 	if bool(job["opens"]):
 		var f: VoxelTerrainField = job["field"]
 		var arrays: Array = job["arrays"]
+		for sk: Array in job["sinks"]:
+			var data: PackedFloat32Array = sk[1]
+			var from: Vector2i = sk[2]
+			var hw: int = sk[3]
+			var hd: int = sk[4]
+			sk[1] = EarthMesher.sink(data.duplicate(), from, hw, hd, sk[5], 2.0)
 		if arrays.is_empty():
 			arrays = M.build_tile(f, int(job["t"]))
 			job["arrays"] = arrays
@@ -659,10 +944,14 @@ static func _work(job: Dictionary) -> void:
 	var out: Array = []
 	for i in plots.size():
 		var r: Dictionary = EarthMesher.patch(snaps[i], owns[i], true)
-		var sh := ConcavePolygonShape3D.new()
-		var tris: PackedVector3Array = r["tris"]
-		sh.set_faces(tris)
-		out.append([sh, _mesh(r["arrays"], mat) if show else null, int(r["faces"])])
+		var parts: Array = EarthMesher.parts(r["tris"], snaps[i].plot, SHARE)
+		var had: Array = (job["had"] as Array)[i]
+		var new: Array = []                 # [which part, its triangles]: only those that differ from what stands
+		for k: int in parts.size():
+			var now: PackedVector3Array = parts[k]
+			if had.is_empty() or now != (had[k] as PackedVector3Array):
+				new.append([k, now])
+		out.append([new, _mesh(r["arrays"], mat) if show else null, parts])
 	job["out"] = out
 	job["ms"] = float(Time.get_ticks_usec() - t0) / 1000.0
 
@@ -676,68 +965,105 @@ static func _mesh(a: Array, mat: Material) -> ArrayMesh:
 	return m
 
 
-## Main thread: the finished job goes into the world in one step, the new floor before the old one leaves.
+## Main thread: a finished job becomes steps. A plot's own floor stands before the height map under it sinks, and where a
+## plot is only meshed anew its shape is changed in one step, so there is never a frame without a floor.
 func _swap() -> void:
 	if _job.is_empty() or not is_instance_valid(world):
 		return
-	var t0 := Time.get_ticks_usec()
 	var job := _job
 	_job = {}
-	var plots: Array[Vector2i] = job["plots"]
-	for i in plots.size():
-		var p := plots[i]
-		var row: Array = job["out"][i]
-		var n: Dictionary = _nodes.get(p, {})
-		if n.is_empty():
-			var body := StaticBody3D.new()
-			body.name = "EarthPlot_%d_%d" % [p.x, p.y]
-			body.set_meta(&"earth", true)
-			body.collision_layer = 1
-			body.collision_mask = 0
-			var cs := CollisionShape3D.new()
-			cs.shape = row[0]
-			body.add_child(cs)
-			n = {"body": body, "shape": cs}
-			if row[1] != null:
-				var mi := MeshInstance3D.new()
-				mi.name = "Mesh"
-				mi.mesh = row[1]
-				body.add_child(mi)
-				n["mi"] = mi
-			_root.add_child(body)
-			_nodes[p] = n
-		else:
-			(n["shape"] as CollisionShape3D).shape = row[0]
-			if row[1] != null:
-				(n["mi"] as MeshInstance3D).mesh = row[1]
-	if bool(job["opens"]):
-		var tile: Vector2i = job["tile"]
-		_tiles[tile] = job["arrays"]
-		for i in plots.size():
-			_own[plots[i]] = (job["cut"] as Dictionary)[plots[i]]
-			_open[plots[i]] = true
-			_want.erase(plots[i])
-		stats["opened"] = _open.size()
-		_sink(plots)
-		if visuals:
-			_show_cut(job)
-	_clear_plants()
 	stats["job_ms_max"] = maxf(float(stats["job_ms_max"]), float(job.get("ms", 0.0)))
-	stats["swap_us_max"] = maxi(int(stats["swap_us_max"]), Time.get_ticks_usec() - t0)
+	var plots: Array[Vector2i] = job["plots"]
+	for s: EarthSnap in job["snaps"]:
+		ledger.keep_base(s)
+	for i in plots.size():
+		var row: Array = job["out"][i]
+		_steps.append(["plot", plots[i], row])
+		for part: Array in row[0]:
+			_steps.append(["floor", plots[i], part])
+	if bool(job["opens"]):
+		for sk: Array in job["sinks"]:
+			_steps.append(["sink", sk])
+		if visuals:
+			_steps.append(["cut", job])
+		_steps.append(["done", job])
+	_steps.append(["plants"])
 
 
-## No blade of grass over a hole: the carpets hear of the altered columns when their count has changed.
-func _clear_plants() -> void:
-	if ledger.tops.size() == _cleared or not visuals:
+func _put_plot(p: Vector2i, row: Array) -> void:
+	var n: Dictionary = _nodes.get(p, {})
+	if n.is_empty():
+		var body := StaticBody3D.new()
+		body.name = "EarthPlot_%d_%d" % [p.x, p.y]
+		body.set_meta(&"earth", true)
+		body.collision_layer = 1
+		body.collision_mask = 0
+		n = {"body": body, "shapes": {}}
+		if row[1] != null:
+			var mi := MeshInstance3D.new()
+			mi.name = "Mesh"
+			mi.mesh = row[1]
+			body.add_child(mi)
+			n["mi"] = mi
+		_root.add_child(body)
+		_nodes[p] = n
+	elif row[1] != null:
+		(n["mi"] as MeshInstance3D).mesh = row[1]
+	n["parts"] = row[2]
+
+
+## One part of a plot's floor and walls (two metres square). Making a shape is the main thread's (the physics server builds
+## its tree there), and it costs by the triangle: a stroke changes one part or two, never the plot.
+func _put_floor(p: Vector2i, part: Array) -> void:
+	var n: Dictionary = _nodes[p]
+	var shapes: Dictionary = n["shapes"]
+	var cs: CollisionShape3D = shapes.get(part[0])
+	var tris: PackedVector3Array = part[1]
+	if tris.is_empty():
+		if cs != null:
+			cs.queue_free()
+			shapes.erase(part[0])
 		return
-	_cleared = ledger.tops.size()
-	var cols := {}
-	for c: Vector2i in ledger.tops:
-		cols[c] = true
+	var sh := ConcavePolygonShape3D.new()
+	sh.set_faces(tris)
+	if cs == null:
+		cs = CollisionShape3D.new()
+		cs.shape = sh
+		(n["body"] as Node).add_child(cs)
+		shapes[part[0]] = cs
+	else:
+		cs.shape = sh
+
+
+## The plots of a finished opening are live: strokes in them mesh them anew.
+func _done(job: Dictionary) -> void:
+	var plots: Array[Vector2i] = job["plots"]
+	_tiles[job["tile"]] = job["arrays"]
+	for p: Vector2i in plots:
+		_own[p] = (job["cut"] as Dictionary)[p]
+		_open[p] = true
+		_want.erase(p)
+		if bool(_opening.get(p, false)):
+			_dirty[p] = true
+	_opening = {}
+	stats["opened"] = _open.size()
+
+
+## No blade of grass over a hole or on bare stone: the carpets hear of the columns that are new since they were last told.
+func _clear_plants() -> void:
+	if not visuals or (_fresh.is_empty() and _told_bare.size() >= ledger.outcrop.size()):
+		return
+	if _told_bare.is_empty():
+		for c: Vector2i in ledger.outcrop:
+			_fresh[c] = true
+		for c: Vector2i in ledger.tops:
+			_fresh[c] = true
+	_told_bare.merge(_fresh)
 	if is_instance_valid(world.ground_carpet):
-		world.ground_carpet.clear_ground(cols)
+		world.ground_carpet.clear_ground(_told_bare, _fresh)
 	if world.overworld != null and is_instance_valid(world.overworld.field_nodes):
-		world.overworld.field_nodes.clear_ground(cols)
+		world.overworld.field_nodes.clear_ground(_told_bare)
+	_fresh = {}
 
 
 func _ground_body(x: float, z: float) -> StaticBody3D:
@@ -750,34 +1076,57 @@ func _ground_body(x: float, z: float) -> StaticBody3D:
 	return null
 
 
-## The height map's nodes inside the open plots go down. A piece keeps its first heights, so it is always sunk afresh.
-func _sink(plots: Array[Vector2i]) -> void:
+## The pieces of the height map the plots lie on, for the worker to sink: [shape node, its first heights, its first node in
+## the world, width, depth, the open plots in it]. A piece keeps its first heights, so it is always sunk afresh.
+func _pieces(plots: Array[Vector2i]) -> Array:
 	var done := {}
+	var out: Array = []
 	for p: Vector2i in plots:
 		var r := Rect2(Vector2(p) * EarthLedger.PLOT_M, Vector2.ONE * EarthLedger.PLOT_M)
 		var body := _ground_body(r.get_center().x, r.get_center().y)
 		if body == null:
 			continue
 		_cut_roots[_block_of(p)] = body.get_instance_id()
-		for ch: Node in body.get_children():
-			var cs := ch as CollisionShape3D
-			var hm := cs.shape as HeightMapShape3D if cs != null else null
-			if hm == null or done.has(cs):
+		for row: Array in _map_of(body):
+			var hr: Rect2 = row[1]
+			if not hr.grow(0.01).intersects(r) or done.has(row[0]):
 				continue
-			var half := Vector2(float(hm.map_width - 1), float(hm.map_depth - 1)) * 0.25
-			var at := body.transform * cs.position
-			var hr := Rect2(Vector2(at.x, at.z) - half, half * 2.0)
-			if not hr.grow(0.01).intersects(r):
-				continue
+			var cs := row[0] as CollisionShape3D
+			var hm := cs.shape as HeightMapShape3D
 			done[cs] = true
 			if not cs.has_meta(&"earth_base"):
 				cs.set_meta(&"earth_base", hm.map_data)
 			var holes := {}
+			var near := hr.grow(8.0)
 			for q: Vector2i in _open:
-				if hr.grow(8.0).has_point((Vector2(q) + Vector2(0.5, 0.5)) * EarthLedger.PLOT_M):
+				if near.has_point((Vector2(q) + Vector2(0.5, 0.5)) * EarthLedger.PLOT_M):
 					holes[q] = true
-			var base: PackedFloat32Array = cs.get_meta(&"earth_base")
-			hm.map_data = EarthMesher.sink(base.duplicate(), Vector2i(roundi(hr.position.x * 2.0), roundi(hr.position.y * 2.0)), hm.map_width, hm.map_depth, holes, 2.0)
+			for q: Vector2i in plots:
+				holes[q] = true
+			out.append([cs, cs.get_meta(&"earth_base"), Vector2i(roundi(hr.position.x * 2.0), roundi(hr.position.y * 2.0)), hm.map_width, hm.map_depth, holes])
+	return out
+
+
+## The pieces of a ground body and where each lies: [[shape node, rect], ...], read once a body (Belorgard's has 128).
+func _map_of(body: StaticBody3D) -> Array:
+	if body.has_meta(&"earth_map"):
+		return body.get_meta(&"earth_map")
+	var out: Array = []
+	for ch: Node in body.get_children():
+		var cs := ch as CollisionShape3D
+		var hm := cs.shape as HeightMapShape3D if cs != null else null
+		if hm == null:
+			continue
+		var half := Vector2(float(hm.map_width - 1), float(hm.map_depth - 1)) * 0.25
+		var at := body.transform * cs.position
+		out.append([cs, Rect2(Vector2(at.x, at.z) - half, half * 2.0)])
+	body.set_meta(&"earth_map", out)
+	return out
+
+
+func _put_sunk(sk: Array) -> void:
+	if is_instance_valid(sk[0]) and (sk[0] as CollisionShape3D).shape is HeightMapShape3D:      # else its block went away meanwhile
+		((sk[0] as CollisionShape3D).shape as HeightMapShape3D).map_data = sk[1]
 
 
 # ------------------------------------------------------------------ the terrain's own meshes
@@ -808,13 +1157,15 @@ func _terrain_nodes(tile: Vector2i, f: VoxelTerrainField, t: int) -> Dictionary:
 	if root == null:
 		return out
 	out["root"] = root
+	if not home:
+		out["name"] = "Tile_%d" % t             # RegionPager's names
 	out["tile"] = root.get_node_or_null(String(out["name"]))
 	if out["tile"] == null:
 		out["block"] = root.get_node_or_null(bname)
 		var others := PackedInt32Array()
 		for k in 4:
 			var o := (tj / 2 * 2 + (k >> 1)) * F.TILES + ti / 2 * 2 + (k & 1)
-			if o != t and root.get_node_or_null("Tile_%d_%d" % [o % F.TILES, o / F.TILES]) == null:
+			if o != t and root.get_node_or_null("Tile_%d_%d" % [o % F.TILES, o / F.TILES] if home else "Tile_%d" % o) == null:
 				others.append(o)
 		out["others"] = others
 	return out
@@ -822,17 +1173,17 @@ func _terrain_nodes(tile: Vector2i, f: VoxelTerrainField, t: int) -> Dictionary:
 
 func _show_cut(job: Dictionary) -> void:
 	var tn: Dictionary = job["nodes"]
-	var root := tn["root"] as Node3D
-	if root == null or not is_instance_valid(root):
+	if not is_instance_valid(tn["root"]):      # the block went away while the job ran (it is opened anew when it is back)
 		return
+	var root := tn["root"] as Node3D
 	var mi := tn["tile"] as MeshInstance3D if is_instance_valid(tn["tile"]) else null
 	if mi == null:
 		mi = MeshInstance3D.new()
 		mi.name = tn["name"]
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(mi)
-		var block := tn["block"] as MeshInstance3D
-		if block != null and is_instance_valid(block):
+		var block := tn["block"] as MeshInstance3D if is_instance_valid(tn["block"]) else null
+		if block != null:
 			block.mesh = job.get("others_mesh")
 			block.custom_aabb = AABB()
 	mi.mesh = job["tile_mesh"]

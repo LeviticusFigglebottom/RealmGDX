@@ -15,7 +15,7 @@ Every such event is a toast, a line in his journal and an entry in the Chronicle
 ## Which layer owns what
 | Layer | Owns |
 | --- | --- |
-| Chronicle, `chronicle/src/places.cpp`, SIM_CONTRACT 20.13 | The place as an ordinary settlement at the end of `SETL`: realm, store, people, levy, wars, fires, demography come from the code every town uses. Only here: founding, who comes or goes and why, its safety, raids, help. Op `OP_P_PLACE`, optional chunk `PLCE`, events 105 to 109 |
+| Chronicle, `chronicle/src/places.cpp`, SIM_CONTRACT 20.14 | The place as an ordinary settlement at the end of `SETL`: realm, store, people, levy, wars, fires, demography come from the code every town uses. Only here: founding, who comes or goes and why, its safety, raids, help. Op `OP_P_PLACE`, optional chunk `PLCE`, events 105 to 109 |
 | `game/scenes/valley/dg/valley_hamlet.gd` | Counting what stands (one function, `standing()`, reads the builders), the card, telling the news, the rent |
 | `valley_hamlet_people.gd`, `_save.gd`, `_name_box.gd` | The people seen and spoken to; the hearth's spot (`TRVL`, `valley_hamlet`); the line for a name |
 | `data/ai/player_hamlet.json` | Every number and word |

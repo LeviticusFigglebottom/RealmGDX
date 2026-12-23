@@ -18,6 +18,7 @@ var _passed := 0
 var _failed := 0
 var _root_dir := ""
 var _launcher: Node = null
+var summary := "DG_EARTH_E2E_SUMMARY"
 
 
 func _initialize() -> void:
@@ -201,7 +202,7 @@ func _run() -> void:
 	var leaked := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) - base_orphans
 	_ok("CLEAN", "0 orphan nodes at teardown", leaked <= 0, "orphans=%d" % leaked)
 	_rm(_root_dir)
-	print("DG_EARTH_E2E_SUMMARY: passed=%d failed=%d" % [_passed, _failed])
+	print("%s: passed=%d failed=%d" % [summary, _passed, _failed])
 	quit(_failed)
 
 
@@ -340,15 +341,15 @@ func _play(lv: LivingValley) -> void:
 		elif not is_nan(before[k]):
 			worst = maxf(worst, absf(y - float(before[k])))
 	_ok("GROUND", "opening the ground moves no floor", fell == 0 and worst < 0.02 and not e._open.is_empty(), "%d rays, %d fell through, worst %.3f m; %d plots open" % [before.size(), fell, worst, e._open.size()])
-	var orphan := e._nodes.keys()[0] as Vector2i          # planted: the same rays with one plot's floor away
-	var cs := e._nodes[orphan]["shape"] as CollisionShape3D
-	cs.disabled = true
+	var orphan := EarthLedger.plot_of(floori(at.x * 4.0), floori(at.y * 4.0))          # planted: the same rays with one plot's floor away
+	var floor_of := e._nodes[orphan]["body"] as StaticBody3D
+	floor_of.collision_layer = 0
 	await _frames(3)
 	var gone := 0
 	for k: Vector2i in before:
 		var y2 := _floor(lv, at.x + float(k.x) * 0.5, at.y + float(k.y) * 0.5)
 		gone += int(is_nan(y2) or absf(y2 - float(before[k])) > 1.0)
-	cs.disabled = false
+	floor_of.collision_layer = 1
 	await _frames(3)
 	_ok("GROUND", "planted: a plot without its floor is seen", gone > 0, "%d rays" % gone)
 
@@ -397,22 +398,28 @@ func _play(lv: LivingValley) -> void:
 
 	# Into the hole on his own feet.
 	var dp := (Vector2(o) + Vector2(2.5, 2.5)) * 0.25      # a cell's middle, not the line between four
-	await _stand(lv, dp.x, dp.y + 1.6)
+	var pm := (Vector2(o) + Vector2(2.0, 2.0)) * 0.25      # the pit's own middle: a hand's breadth off it he rests on the lip
+	await _stand(lv, pm.x, dp.y + 1.6)
 	var y_was := lv.world.natural_y_at(dp.x, dp.y)
-	await _look(lv, Vector3(dp.x, y_was + 1.4, dp.y))
+	await _look(lv, Vector3(pm.x, y_was + 1.4, pm.y))
 	await _wait_until(func() -> bool: return not lv.player_actor.fsm.is_busy(), 5.0)
-	var fwd := InputEventAction.new()
-	fwd.action = &"move_forward"
-	fwd.pressed = true
-	fwd.strength = 0.4                       # a walk: at a run a man clears a metre's pit a step deep without touching its floor
-	Input.parse_input_event(fwd)
-	var down := await _wait_until(func() -> bool: 
+	for _step in 90:                        # step by step, as one goes down into a hole: at a stride he is over a metre's pit before he falls
 		var b := lv.player_actor.global_position
-		return b.y < y_was - 0.15 and absf(b.x - dp.x) < 0.6 and absf(b.z - dp.y) < 0.6, 8.0)
-	var fup := InputEventAction.new()
-	fup.action = &"move_forward"
-	Input.parse_input_event(fup)
-	_ok("GROUND", "he walks down into it", down, "%.2f m, %s off its middle" % [lv.player_actor.global_position.y - y_was, Vector2(lv.player_actor.global_position.x, lv.player_actor.global_position.z) - dp])
+		var left := Vector2(b.x, b.z).distance_to(pm)
+		if left < 0.1 or b.y < y_was - 0.15:      # to its middle: he is 0.7 m wide, and a little off it he rests on the rim
+			break
+		lv.player_ctrl.cam_yaw = atan2(b.x - pm.x, b.z - pm.y)
+		for pressed: bool in [true, false]:
+			var fwd := InputEventAction.new()
+			fwd.action = &"move_forward"
+			fwd.pressed = pressed
+			fwd.strength = float(pressed)
+			Input.parse_input_event(fwd)
+			await _frames(3 if left > 0.6 else 1)
+	var down := await _wait_until(func() -> bool:
+		var b := lv.player_actor.global_position
+		return b.y < y_was - 0.15 and absf(b.x - dp.x) < 0.6 and absf(b.z - dp.y) < 0.6, 4.0)
+	_ok("GROUND", "he walks down into it", down, "%.2f m (its floor %.2f), %s off its middle" % [lv.player_actor.global_position.y - y_was, e.ground_y(dp.x, dp.y) - y_was, Vector2(lv.player_actor.global_position.x, lv.player_actor.global_position.z) - pm])
 
 	# LAW
 	await _stand(lv, at.x, at.y)
@@ -463,13 +470,13 @@ func _play(lv: LivingValley) -> void:
 		await _stand(lv, qs.x, qs.y + 1.0)
 		var stone0 := lv.session.surfaces.goods_of(0, &"stone")
 		var n0 := e.ledger.count
-		for k in 90:
+		for k in 170:
 			if lv.session.surfaces.goods_of(0, &"stone") > stone0:
 				break
 			if h.target.is_empty() or bool(h.last.get("broken", false)) or k == 0:
 				await _look(lv, Vector3(qs.x + float(k % 3 - 1) * 0.25, e.ground_y(qs.x, qs.y), qs.y + float((k / 3) % 3 - 1) * 0.25))
 			await _strike(lv, h)
-		_ok("GOODS", "a dozen cells of stone are a measure in the pack", lv.session.surfaces.goods_of(0, &"stone") > stone0, "%d cells, parts %s" % [e.ledger.count - n0, str(h.part)])
+		_ok("GOODS", "twenty-eight cells of stone are a measure in the pack", lv.session.surfaces.goods_of(0, &"stone") > stone0, "%d cells, parts %s" % [e.ledger.count - n0, str(h.part)])
 		_ok("GOODS", "and the world's clock has moved", land.now_minutes() > t0, "%d min" % (land.now_minutes() - t0))
 
 	# BLOCK
@@ -494,7 +501,7 @@ func _play(lv: LivingValley) -> void:
 		land.card().dismiss()
 		await _frames(4)
 	print("  (info) %s" % str(e.stats))
-	_ok("HITCH", "finished ground is put in place within 8 ms", int(e.stats["swap_us_max"]) < 8000, "%d us" % int(e.stats["swap_us_max"]))
+	_ok("HITCH", "finished ground is put in place within 8 ms", int(e.stats["swap_us_max"]) < 8000 and int(e.stats["start_us_max"]) < 8000, "%d us, a job begun in %d us" % [int(e.stats["swap_us_max"]), int(e.stats["start_us_max"])])
 
 	# SAVE
 	await _wait_until(func() -> bool: return not e.busy(), 10.0)

@@ -124,7 +124,7 @@ func _run() -> void:
 
 	# ---- CW4: again, with a pick
 	EarthWays.give_thing(v, slot, "quarry_pick")          # setup: the foreman sells it (test_n_land_e2e buys one by key)
-	law().lift_goods(slot, "setup")
+	law().ledger(slot).add_goods(slot, ValleyLaw.GOODS_ID, 1, {"stolen": false})   # setup: a ware of his own; stolen ones the watch keeps when it lets him out
 	var whole := EarthWaysEarth.way_through(v, ways().cell.path(v))
 	var n4 := 0
 	var held := 0
