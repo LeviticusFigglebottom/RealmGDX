@@ -73,6 +73,7 @@ var wind: Vector3 = Vector3.ZERO       # m/s2, set by the shooter's host before 
 var base_damage: float = 22.0
 var armor_pierce: float = 0.10
 var poise := -1.0                      # what it takes from the footing of whom it strikes; -1: the host's own number
+var damage_type := ""                  # what a thrown weapon does ("cut", "crush", "pierce"); "" leaves it to whoever is struck
 var headshot_mult: float = 1.5         # cloud SK: a head shot's bonus (the shooter's ranged.headshot_mult raises it)
 var shooter_id: int = 0
 var collision_mask: int = DEFAULT_COLLISION_MASK
@@ -446,6 +447,7 @@ func lodge_at(
 		"collider": collider,
 		"damage": eff_damage,
 		"armor_pierce": armor_pierce,
+		"damage_type": damage_type,
 		"impact_material": eff_mat,
 		"is_headshot": eff_headshot,
 		"variant": variant,

@@ -98,6 +98,8 @@ $godotSuites = @(
     @{ Name = "test_sk_no_will"; Script = "res://tests/sk/test_sk_no_will.gd" },
     @{ Name = "test_every_foe_hurts"; Script = "res://scenes/valley/tests/test_every_foe_hurts.gd" },
     @{ Name = "test_bare_foes_aim"; Script = "res://scenes/valley/tests/test_bare_foes_aim.gd" },
+    @{ Name = "test_throwing"; Script = "res://combat/tests/test_throwing.gd" },
+    @{ Name = "test_thrown_each"; Script = "res://combat/tests/test_thrown_each.gd" },
     @{ Name = "test_shots_and_shrubs"; Script = "res://combat/tests/test_shots_and_shrubs.gd" },
     @{ Name = "test_shots_fly_through"; Script = "res://world/foliage/tests/test_shots_fly_through.gd" },
     @{ Name = "test_plant_bodies"; Script = "res://world/nature/tests/test_plant_bodies.gd" },

@@ -635,6 +635,8 @@ func _press_attack(d: StringName) -> void:
 		throwing = fsm.swing_id if throws else -1
 		fsm.patient = throws
 		_paid_swing = fsm.swing_id
+		if throws:
+			fsm.wind = Throwing.wind(Throwing.model(weapon))
 		vitals.spend(cost * float(skill_mods.get("stamina_mult", 1.0)))
 		_last_attack_clock = _clock
 	elif fsm.state in [ActionFSM.State.RECOVER, ActionFSM.State.ACTIVE]:

@@ -68,6 +68,7 @@ var tuning_shared: Dictionary = {}   # profiles.json shared.<profile> (dodge coo
 var draw_speed_mult := 1.0
 var is_npc := false           # NPC actors: third-person table and the telegraph floor
 var telegraph_min := 0.0      # seconds; windups shorter than this are stretched (NPCs only)
+var wind := 1.0               # the thing being thrown is slower or quicker to bring back than the arm alone (Throwing.wind)
 var patient := false          # the wind-up is held as long as the button is down (a throw being aimed)
 var stay := false             # hold the wound-up pose though the button is up (SaddleFight: the foe is not alongside yet)
 var haste := 1.0              # a wind-up cut short: 1 as the table has it, less is quicker (SaddleFight: the foe is alongside too soon)
@@ -259,6 +260,7 @@ func begin_attack(d: StringName, is_charging := false, is_heavy := false) -> boo
 	heavy = is_heavy
 	charging = is_charging
 	hold = 0.0
+	wind = 1.0
 	clip = StringName("%s_%s" % [family, d])
 	clip_t = 0.0
 	clip_t_prev = 0.0
@@ -394,7 +396,7 @@ func _scale() -> float:
 	if is_attack():
 		var c := style.clip(clip)
 		if state == State.WINDUP and clip_t < float(c.windup):
-			k *= next_windup * haste
+			k *= next_windup * haste * wind
 	if not heavy or not is_attack():
 		return k
 	var c := style.clip(clip)
@@ -414,7 +416,7 @@ func _tuned_scale() -> float:
 	var a1 := float(c.active[1])
 	var k := 1.0 / maxf(stance_speed, 0.05)
 	if clip_t < w - EPS:
-		return k * next_windup * haste * maxf(float(row.get("w", 12)) * FRAME, telegraph_min) / maxf(w, 0.001)
+		return k * next_windup * haste * wind * maxf(float(row.get("w", 12)) * FRAME, telegraph_min) / maxf(w, 0.001)
 	if clip_t < a1 - EPS:
 		return k * float(row.get("a", 6)) * FRAME / maxf(a1 - w, 0.001)
 	return k * float(row.get("r", 12)) * FRAME / maxf(float(c.length) - a1, 0.001)
@@ -424,8 +426,8 @@ func _heavy_min_hold() -> float:
 	if not heavy:
 		return 0.0
 	if not tuning.is_empty():
-		return windup_sec() / maxf(stance_speed, 0.05) - EPS
-	return float(style.clip(clip).windup) * style.t(&"heavy_windup", 1.8) / maxf(speed, 0.05)
+		return windup_sec() * wind / maxf(stance_speed, 0.05) - EPS
+	return float(style.clip(clip).windup) * wind * style.t(&"heavy_windup", 1.8) / maxf(speed, 0.05)
 
 
 ## Seconds until the wind-up in hand is done, at the table's own pace.
