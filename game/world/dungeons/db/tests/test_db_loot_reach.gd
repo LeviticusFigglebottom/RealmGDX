@@ -97,10 +97,15 @@ func _use(lv: LivingValley, vw: ValleyWorld, slot: int, pid: String) -> Dictiona
 		await physics_frame
 	if lv.has_meta(&"db_loot_last"):
 		lv.remove_meta(&"db_loot_last")
+	# (nobody at him: with a foe at his side the key opens no chest, ValleyKeyGate; that is test_bout_and_guard's matter)
+	var foes := lv.player_ctrl.lock.providers.duplicate()
+	lv.player_ctrl.lock.providers.clear()
+	await process_frame
 	var near := sd.nearest_use(slot, lv.player_actor.global_position)
 	var used := lv.site_dungeon_interact()
 	if not used:
 		print("     the key does nothing: slot here %d, at the mouth %s, prompt '%s', held %s, in the dungeon %s, he at %s, last defeat %s" % [lv.site_dungeon_slot_here(), sd.at_mouth(slot, lv.player_actor.global_position), sd.use_prompt(slot, near), vw.is_held(lv.player_actor), lv._in_dungeon, str(lv.player_actor.global_position), str(lv.last_defeat).left(300)])
+	lv.player_ctrl.lock.providers.assign(foes)
 	await _frames(2)
 	return {used = used, nearest = String(near.get("id", "")), loot = lv.get_meta(&"db_loot_last", {})}
 

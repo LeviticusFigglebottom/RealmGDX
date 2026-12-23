@@ -268,6 +268,12 @@ static func hoard_told(lines: Array) -> bool:
 	return took != "" and lines.any(func(l: String) -> bool: return l.contains(took) and not l.contains(" falls. "))
 
 
+## True when one of the lines shown says what the hoard was (SiteLoot's own words for a find).
+static func hoard_told(lines: Array) -> bool:
+	var took := SiteLootCatalog.get_default().text("took").get_slice("{list}", 0).strip_edges()
+	return took != "" and lines.any(func(l: String) -> bool: return l.contains(took) and not l.contains(" falls. "))
+
+
 func _live(slot: int) -> DbBossLive:
 	var b: Variant = vw.site_dungeons.state(slot).get("boss", null)
 	return b as DbBossLive if b is DbBossLive and is_instance_valid(b) else null
