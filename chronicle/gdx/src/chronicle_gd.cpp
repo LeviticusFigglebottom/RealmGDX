@@ -12,6 +12,7 @@
 #include "animals.h"
 #include "situations.h"
 #include "m4_views.h"
+#include "lairs.h"
 #include "pipeline.h"
 
 using namespace godot;
@@ -190,6 +191,7 @@ Array Chronicle::get_settlements() const {
         d["fire"] = s.fire_active != 0; d["ruined"] = (int64_t)s.ruined; d["famine"] = (s.flags & chr::SF_FAMINE) != 0;
         d["besieged"] = s.besieger != 0 && (w.party(s.besieger).flags & chr::PTF_ALIVE) && w.party(s.besieger).goal == s.id;
         d["food_security"] = fxd(s.food_security); d["prosperity"] = fxd(s.prosperity); d["unrest"] = fxd(s.unrest);
+        d["food_days"] = s.population ? (double)(s.stock[chr::GOOD_STAPLE] + s.stock[chr::GOOD_FARE]) / 65536.0 / (double)s.population : 0.0;
         d["founding_reason"] = (int64_t)s.founding_reason; d["caravans"] = (int64_t)s.caravans;
         d["besieger"] = bool(d["besieged"]) ? (int64_t)s.besieger : (int64_t)0;     // cloud U: the host before it, and how far its siege is
         d["siege_progress"] = bool(d["besieged"]) ? (double)s.siege_progress / (double)chr::FX_ONE : 0.0;
@@ -651,6 +653,7 @@ bool Chronicle::submit_deed(const Dictionary& deed) {
         else if (nm == "DEED_KILL_BANDIT_CAPTAIN" || nm == "kill_bandit_captain") { d.kind = chr::DK_KILL; d.subkind = chr::DS_KILL_BANDIT_CAPTAIN; }
         else if (nm == "DEED_MEDIATE_FEUD" || nm == "mediate_feud") { d.kind = chr::DK_MEDIATE; d.subkind = chr::DS_MEDIATE_FEUD; }
         else if (nm == "DEED_SETTLE_DEBT" || nm == "settle_debt") { d.kind = chr::DK_GIFT; d.subkind = chr::DS_SETTLE_DEBT; }
+        else if (nm == "DEED_CLEAR_LAIR" || nm == "clear_lair") { d.kind = chr::DK_KILL; d.subkind = chr::DS_CLEAR_LAIR; }
         else if (nm == "DEED_RESCUE_MISSING" || nm == "rescue_missing") { d.kind = chr::DK_RESCUE; d.subkind = chr::DS_RESCUE_MISSING; }
         else return false;
     } else {
@@ -1037,6 +1040,7 @@ Array Chronicle::get_sites(const String& kind) const {
             d["depth_tier"] = (int64_t)r.depth_tier;
         } else if (r.kind == chr::SR_LAIR) {
             d["depth_tier"] = (int64_t)r.depth_tier;
+            if (chr::lair_alive(w, r.id)) d["beasts"] = (int64_t)w.site(r.id).population;   // a den that lives (lairs.cpp)
         }
         Array hist;
         for (const chr::PoiSiteHistory& h : r.history) {

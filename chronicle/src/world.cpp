@@ -1,5 +1,6 @@
 // World helpers. Query helpers are pure; mutation helpers run only in APPLY/REDUCE (serial).
 #include <algorithm>
+#include "lairs.h"
 #include "world.h"
 
 namespace chr {
@@ -258,6 +259,7 @@ EventId World::emit(u16 kind, EntityId place, std::initializer_list<Actor> actor
     e.magnitude = magnitude; e.base_importance = importance;
     e.payload[0] = p0; e.payload[1] = p1; e.flags = flags; e.origin = origin;
     events.push_back(e);
+    if (moves_a_border(kind)) border_moved = tick;
     if (!sites.empty()) site_event(events.back());   // M3: settlement events that change the place (sites.cpp)
     return e.id;
 }
@@ -601,6 +603,8 @@ void World::ensure_party_rng() {
 }
 
 void World::rebuild_derived() {
+    border_moved = 0;
+    for (size_t i = events.size(); i-- > 0;) if (moves_a_border(events[i].kind)) { border_moved = events[i].tick; break; }
     sett_rng.clear();
     party_rng.clear();
     for (auto& s : settlements) s.households.clear();
@@ -892,9 +896,10 @@ static EntityId fact_subject(const World& w, const Person& p, const Event& e) {
     case EK_FAMINE: case EK_FIRE_CONTAINED: case EK_CARAVAN_LOST: case EK_REBUILT:
         return e.place && id_type(e.place) == T_SETTLEMENT ? leader_of(w, w.settlement(e.place).owner) : 0;
     case EK_FELL_IN_BATTLE: return e.actors[0].id;
+    case EK_INJECTOR_STARTED: return e.subkind == INK_PROPHET ? e.actors[0].id : 0;
     case EK_DEED: return e.actors[0].id;
     case EK_SITUATION_OPENED: case EK_SITUATION_CLOSED:
-    case EK_SITE_CLEARED: case EK_THREAT_ESCALATED: case EK_CARAVAN_RECOVERED:
+    case EK_SITE_CLEARED: case EK_THREAT_ESCALATED: case EK_MONSTER_RAID: case EK_CARAVAN_RECOVERED:
     case EK_RECONCILED: case EK_FEUD_ESCALATED: case EK_DEBT_FORGIVEN:
     case EK_DEBT_COLLECTED: case EK_MISSING_PRESUMED_DEAD:
         if (e.actors[0].id && id_type(e.actors[0].id) == T_PERSON) return e.actors[0].id;
@@ -926,6 +931,9 @@ i8 fact_valence(const World&, const Person& p, const Event& e) {
     case EK_EXECUTION: return (i8)cl(-t[T_KIND] / 2 - t[T_HONEST] / 5 + (t[T_LOYAL] > 0 ? t[T_LOYAL] / 5 : 0));
     case EK_PLOT_REVEALED: return p.liege == e.actors[0].id ? (i8)cl(t[T_LOYAL] / 3) : 0;
     case EK_FAMINE: return home ? (i8)-35 : 0;
+    case EK_INJECTOR_STARTED:                    // a prophet moves the pious and annoys the rest; beasts on the move frighten
+        if (!home) return 0;
+        return e.subkind == INK_PROPHET ? (i8)(t[T_PIOUS] >= 0 ? 25 : -15) : (i8)-25;
     case EK_FIRE_CONTAINED: return home ? (i8)cl(15 - (i32)(e.magnitude * 50 / 65536)) : 0;
     case EK_REBUILT: return home ? (i8)20 : 0;
     case EK_CARAVAN_LOST: return home ? (i8)-12 : 0;
@@ -938,6 +946,7 @@ i8 fact_valence(const World&, const Person& p, const Event& e) {
             return (i8)cl((home || direct ? 35 : 15) + t[T_KIND] / 5);
         case DK_KILL:
             if (e.subkind == DS_KILL_BANDIT_CAPTAIN) return (i8)cl((home ? 45 : 20) + t[T_BOLD] / 5);
+            if (e.subkind == DS_CLEAR_LAIR) return (i8)cl((home ? 35 : 15) + t[T_BOLD] / 5);
             return (i8)cl(-(home || direct ? 55 : 25) - t[T_KIND] / 4);
         case DK_ARSON: case DK_THEFT: case DK_ASSAULT: case DK_VANDALISM: case DK_POISON: case DK_DESECRATE:
             return (i8)cl(-(home || direct ? 60 : 25) - t[T_HONEST] / 5);
@@ -952,7 +961,7 @@ i8 fact_valence(const World&, const Person& p, const Event& e) {
         return (i8)-20;
     case EK_SITE_CLEARED: case EK_CARAVAN_RECOVERED: case EK_RECONCILED: case EK_DEBT_FORGIVEN:
         return home ? (i8)25 : 0;
-    case EK_THREAT_ESCALATED: case EK_FEUD_ESCALATED: case EK_MISSING_PRESUMED_DEAD:
+    case EK_THREAT_ESCALATED: case EK_MONSTER_RAID: case EK_FEUD_ESCALATED: case EK_MISSING_PRESUMED_DEAD:
         return home ? (i8)-25 : 0;
     case EK_DEBT_COLLECTED:
         return home ? (i8)(t[T_KIND] > 0 ? -10 : 10) : 0;

@@ -1,3 +1,4 @@
+#include "lairs.h"
 #include "chronicle.h"
 #include <algorithm>
 #include "knobs.h"
@@ -1166,6 +1167,7 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
             }
             run_pass(slice, intent_situation_detect, SYS_SITUATION_DETECT);
         }
+        lairs_day(w, t);                                      // lairs.cpp: serial, over the SR_LAIR rows of w.sites
         // Lairs (§19.1 item 20, §8.2 P5): monthly growth/raid pass, sliced so a lair runs on the day of
         // the month mix64(site_id) % 30. No lair rows exist until the monster tables land (WG_Lairs), so
         // the list is empty and the pass costs nothing (no pass index is used).
@@ -1175,6 +1177,11 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
             for (EntityId l : w.lairs) if ((i64)(mix64(l) % 30) == day_of_month(t)) lm.push_back(l);
             run_pass(lm, intent_lair_month, SYS_LAIR_MONTH);
         }
+    }
+    if (day && w.P.economy_living && day_of_year(t) == kFeastDay) {         // the harvest feast, town by town
+        ids.clear();
+        for (auto& s : w.settlements) if (s.households.size() >= kFeastHouses) ids.push_back(s.id);
+        run_pass(ids, intent_feast, SYS_INJECTOR);
     }
     // P6 World.WeeklySliced: notables whose slot is this hour of the week.
     // On non-monthly, non-decade days with no fires/reactions/lairs, batch hour 0 together with hours 1..K-1.

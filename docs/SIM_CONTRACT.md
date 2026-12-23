@@ -2103,3 +2103,16 @@ the realm's own succession reaction (`RK_SUCCESSION`) sees a living ruler seated
 realm_id, claimant_id)` -> {ok, reason, reason_code}, `seat_rejections(since_index)`. The story provider's effect
 `{"do": "seat", "on": <role>}` (`game/world/stories/valley_stories.gd`) asks it. Tests: `chronicle/tests/claim.sh`
 (29 checks), `game/tests/stories/test_story_claim.gd`.
+
+### 20.14 Lairs that live, and the guard against a standstill (2026-12-23)
+
+`chronicle/src/lairs.cpp`. Under `economy.model=living` only: a classic world and a save from before it have no lair rows, draw nothing and keep their hashes.
+
+- **State** is the existing SITE row, kind `lair`, no new chunk: `population` = beasts, `threat` = what §20.11's caravans fear, `history` = its last 16 raids, `last_entered_tick` = when it was emptied. The town it hunts round is the one nearest to it (`map.nearest`).
+- **World making** (`WG_Lairs`): dens for 0.3 x `monsters.pressure` of the towns, one a town at most, 300 to 900 m out on dry ground.
+- **Each month** (P5, serial, on day `mix64(id) % 30`; one counter draw per den, stream and tick): it grows (`MON_LairGrowth`, `monsters.lair_growth`); a full one breeds out into an empty den or a new one round the next town (`MON_Migrate`), up to 0.5 x pressure of the towns; it raids (`MON_Raid`), twice as often in winter; the garrison hunts it (`MON_Response`, 3 men or more); an empty one is found again after `monsters.recolonize_years` (`MON_Spawn`).
+- **A raid** (`EK_MONSTER_RAID`, actors {town victim, lair agent}, payload {food lost, herd head lost}) takes up to a twentieth of the food in store, a head of an unpenned herd and some safety, is witnessed, and opens a `threat` Situation with the lair as subject 1 when none is open. A strike of such a threat is a raid of that lair.
+- **Cleared** by the garrison (month or moot) or by a player: deed `DEED_CLEAR_LAIR` (`DK_KILL`, subkind `DS_CLEAR_LAIR` 9, place = the town). It answers a threat about beasts (subkind 1), never one about brigands. `EK_SITE_CLEARED`, actor 1 = the lair.
+- **Views:** `get_sites("lair")` lists the living dens with `beasts`; the invented ones of older worlds are left out where dens live, the other sites keep their ids.
+- **Standstill** (`sim.stagnation_guard`, `politics.model=living`): when no border has moved for 50 years (capture, annexation, revolt, fall of a realm, a colony founded or joined) the monthly plague, drought and ore chances are doubled, and one more times for every ten further years, up to four times.
+

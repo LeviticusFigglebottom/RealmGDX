@@ -243,6 +243,7 @@ int main() {
             w.faction(f).treasury = fxl_from_int(100000);
             for (EntityId s : w.faction(f).settlements)
                 if (t) { Settlement& st = w.settlement(s); st.tier = std::max<u8>(st.tier, 2); st.caravans = std::max<u8>(st.caravans, 1); st.prosperity = FX_ONE; }
+                else w.settlement(s).caravans = 0;       // the twin: the same towns without a trade (they may prosper by themselves)
             ch.run_until(w.tick + TICKS_PER_MONTH + 1, nullptr);
             const World& w2 = ch.world();
             host[t] = w2.faction(f).army ? w2.party(w2.faction(f).army).troops : 0;

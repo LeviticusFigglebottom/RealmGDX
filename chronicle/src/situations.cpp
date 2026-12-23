@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cstdio>
 #include "animals.h"
+#include "lairs.h"
 #include "pipeline.h"
 
 namespace chr {
@@ -491,7 +492,8 @@ void intent_situation_tick(Ctx& c) {
             break;
         }
         case SK_THREAT: {
-            bool target_gone = (s.subjects[1] && id_type(s.subjects[1]) == T_PERSON && !w.person_alive(s.subjects[1])) ||
+            bool target_gone = (s.subjects[1] && id_type(s.subjects[1]) == T_SITE && !lair_alive(w, s.subjects[1])) ||
+                               (s.subjects[1] && id_type(s.subjects[1]) == T_PERSON && !w.person_alive(s.subjects[1])) ||
                                (s.subjects[1] && id_type(s.subjects[1]) == T_ANIMAL && w.animal_exists(s.subjects[1]) &&
                                 !(w.animal(s.subjects[1]).flags & AF_ALIVE));
             if (target_gone || (st.garrison >= 3 && rm.chance(F(10, 100)))) {
@@ -595,7 +597,8 @@ void situation_tick_serial_pass(World& w, Tick tick, u32 pass, Sink& out, u64& i
                 break;
             }
             case SK_THREAT: {
-                bool target_gone = (s.subjects[1] && id_type(s.subjects[1]) == T_PERSON && !w.person_alive(s.subjects[1])) ||
+                bool target_gone = (s.subjects[1] && id_type(s.subjects[1]) == T_SITE && !lair_alive(w, s.subjects[1])) ||
+                               (s.subjects[1] && id_type(s.subjects[1]) == T_PERSON && !w.person_alive(s.subjects[1])) ||
                                    (s.subjects[1] && id_type(s.subjects[1]) == T_ANIMAL && w.animal_exists(s.subjects[1]) &&
                                     !(w.animal(s.subjects[1]).flags & AF_ALIVE));
                 if (target_gone || (st.garrison >= 3 && moot_chance(F(10, 100)))) { moot = true; effect = 2; }
@@ -681,7 +684,11 @@ bool apply_m4(World& w, const Command& c, const i64* ext) {
             // Attach a local wolf pack or outlaw notable if present.
             EntityId threat_ent = 0;
             TagId sub = 0;
-            if (s.province && id_index(s.province) < w.province_wolves.size() && !w.province_wolves[id_index(s.province)].empty()) {
+            const EntityId den = lair_of_town(w, sid);         // the den that hunts here comes first (lairs.cpp)
+            if (den) {
+                threat_ent = den;
+                sub = 1;
+            } else if (s.province && id_index(s.province) < w.province_wolves.size() && !w.province_wolves[id_index(s.province)].empty()) {
                 threat_ent = w.province_wolves[id_index(s.province)][0];
                 sub = 1;
             }
@@ -772,6 +779,7 @@ bool apply_m4(World& w, const Command& c, const i64* ext) {
                 st.safety = fx_max(F(15, 100), fx_sub(st.safety, F(8, 100)));
                 sev = w.emit(EK_THREAT_ESCALATED, s.place, {{s.place, AR_VICTIM}, {s.subjects[1], AR_AGENT}},
                              s.event, 0, s.stakes, F(25, 100), (i64)s.strikes, 0);
+                if (lair_alive(w, s.subjects[1])) lair_raid(w, s.subjects[1], sev);
                 // First strike may raid an unpenned settlement herd by 1 head.
                 if (s.strikes == 1 && id_index(s.place) < w.settlement_animals.size()) {
                     const auto& herds = w.settlement_animals[id_index(s.place)];
@@ -845,8 +853,10 @@ bool apply_m4(World& w, const Command& c, const i64* ext) {
             ev = w.emit(EK_CARAVAN_RECOVERED, place, {{place, AR_BENEFICIARY}, {sub0, AR_TARGET}},
                         open_ev, 0, FX_ONE, F(25, 100), g, 30);
         } else if (effect == 2 && valid_settlement(w, place)) {
+            const bool den = lair_alive(w, sub1);           // the watch thinned the den out; the last beasts may be left
+            if (den) lair_cull(w, sub1, 2 + (u32)w.settlement(place).garrison / 4);
             w.settlement(place).safety = fx_min(FX_ONE, fx_add(w.settlement(place).safety, F(12, 100)));
-            ev = w.emit(EK_SITE_CLEARED, place, {{place, AR_AGENT}, {sub0, AR_TARGET}},
+            ev = w.emit(EK_SITE_CLEARED, place, {{place, AR_AGENT}, {den ? sub1 : sub0, AR_TARGET}},
                         open_ev, 0, FX_ONE, F(25, 100));
         } else if (effect == 3) {
             if (w.person_alive(sub0) && w.person_alive(sub1)) {
@@ -862,6 +872,18 @@ bool apply_m4(World& w, const Command& c, const i64* ext) {
     }
     default: return false;
     }
+}
+
+// A den's raid puts the town's need on the board, when no threat stands there already (lairs.cpp).
+void open_lair_threat(World& w, EntityId sid, EntityId lair, EventId cause) {
+    if (!valid_settlement(w, sid) || has_open_situation(w, sid, SK_THREAT)) return;
+    const Settlement& s = w.settlement(sid);
+    const EntityId guard = find_local_notable(w, sid, ROLE_GUARD);
+    const EntityId ruler = s.owner && (w.faction(s.owner).flags & FF_ALIVE) ? w.faction(s.owner).leader : 0;
+    if (!guard && !ruler) return;
+    const fx stakes = fx_clamp(fx_add(F(4, 10), fx_sub(FX_ONE, s.safety)), F(3, 10), FX_ONE);
+    SituationPredicate pred{0, sid, PF_SETTLEMENT_SAFETY, CMP_GE, F(80, 100)};
+    open_m4_situation(w, SK_THREAT, sid, guard ? guard : ruler, 0, 0, s.site ? s.site : sid, lair, 0, cause, 0, stakes, 1, pred);
 }
 
 std::string situation_json(const World& w, const Situation& s) {
