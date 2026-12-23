@@ -285,6 +285,7 @@ into the journal, buys or brings the goods, and hands them in at the board for t
 the rules in `data/config/schema.json`. A preset that cannot be read, names a rule that does not exist, or gives a value
 that is not allowed is not offered, and the page says which and why. A pack with `"themes"` offers it under those
 settings only, and only when the default setting is one of them (the page is drawn before another is chosen).
+`mod_lint` checks the file's shape; which rules exist and what they may be is checked by the game's page.
 Keep the pack on while you play a journey begun in it: the save names the preset, and reads its rules from the pack.
 
 ## 9. Conflicts, refusals and load order in practice

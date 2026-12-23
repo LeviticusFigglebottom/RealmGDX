@@ -98,3 +98,17 @@ def test_planted_row_missing_required_key_is_refused(tmp_path):
     write(kit / "data" / "quests" / "errands.json", {"errands": [{"id": "no_reward", "title": "x", "objective": "y", "goal": {}}]})
     code, text, _ = run([str(kit)], tmp_path)
     assert code != 0 and "reward" in text, text
+
+
+def test_kit_adds_a_world_preset_and_planted_change_of_the_games_own_is_refused(tmp_path):
+    """V173: config/ is closed to packs but for new files in config/presets/."""
+    code, text, _ = run([KIT, "--strict"], tmp_path)
+    assert code == 0 and "config/presets/burnt_moors.json" in text, text
+    kit = copy_kit(tmp_path)
+    with open(os.path.join(KIT, "data", "config", "presets", "burnt_moors.json"), encoding="utf-8") as f:
+        doc = json.load(f)
+    write(kit / "data" / "config" / "presets" / "dark_age.json", dict(doc, id="dark_age"))
+    write(kit / "data" / "config" / "schema.json", {})
+    code, text, _ = run([str(kit), "--strict"], tmp_path, "rep2")
+    assert code != 0, text
+    assert "the game's own and stays as it is" in text and "config is closed to packs" in text, text
