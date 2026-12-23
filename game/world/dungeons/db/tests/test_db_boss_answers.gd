@@ -14,13 +14,16 @@ extends SceneTree
 ##   BA3 what is not shown as unguardable can be held and parried
 ##   BA4 in every phase of every boss each of the three answers something
 ##   BA5 a guard broken by an unguardable blow is up again before the next one lands
+##   BA7 no blow is shown for less than TELL_S, none in the dark for less than TELL_DARK_S (the lead's word)
 ##   BA6 there is time to see it: at no blow does the last working moment come sooner than a man can move (REACT_S)
-## Planted: BF1 the same boss with every blow unguardable is named by BA3 and BA4; BF2 one that shows nothing by BA6.
+## Planted: BF1 the same boss with every blow unguardable is named by BA3 and BA4; BF2 one that shows nothing by BA6 and BA7.
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_boss_answers.gd [-- --only=<boss id>,...] [--tier=N]
 
 const Duels := preload("res://world/dungeons/db/tests/test_db_boss_duels.gd")
 const DT := 1.0 / 40.0
 const REACT_S := 0.25                    # a quick hand on a thing it waits for: nothing shorter can be answered by seeing it
+const TELL_S := 0.51
+const TELL_DARK_S := 0.55
 const PARRY_AT: Array[float] = [0.03, 0.055, 0.08, 0.105, 0.13, 0.155, 0.18, 0.205, 0.255, 0.305]
 const DODGE_AT: Array[float] = [0.03, 0.055, 0.08, 0.13, 0.18, 0.23, 0.28, 0.33, 0.43]
 const HELD_S := 1.0e9
@@ -88,6 +91,11 @@ static func meet(bot: DelveBot, bl: DbBossLive, home: Vector3, spot: Vector3, i:
 	var ai: MonsterAI = rec.ai
 	# both as they were: he whole, on his feet and free, the boss at home and about to strike
 	hero.command(&"block", {"on": false, "dir": &""})
+	for r: Dictionary in bl.best.occupants:                # (those he calls to him in a phase bite too: they wait)
+		if String(r.id) != bl.boss_id:
+			r.reel_t = HELD_S
+			r.reel_kind = ""
+			r.hold_t = 0.0
 	rec.hold_t = 0.0
 	rec.reel_t = HELD_S
 	for _k in 160:
@@ -255,7 +263,7 @@ static func time_of(r: Dictionary) -> float:
 
 ## What is wrong with the rows of one boss: {BA1: [...], ...} (empty lists: nothing).
 static func judge(id: String, rows: Array) -> Dictionary:
-	var bad := {BA1 = [], BA2 = [], BA3 = [], BA4 = [], BA5 = [], BA6 = []}
+	var bad := {BA1 = [], BA2 = [], BA3 = [], BA4 = [], BA5 = [], BA6 = [], BA7 = []}
 	var by_phase := {}
 	for r: Dictionary in rows:
 		var at := "%s/%d %s" % [id, int(r.phase) + 1, String(r.name)]
@@ -273,6 +281,9 @@ static func judge(id: String, rows: Array) -> Dictionary:
 			(bad.BA5 as Array).append("%s: free %.2f, next %.2f" % [at, float(r.free), float(r.next)])
 		if time_of(r) < REACT_S:
 			(bad.BA6 as Array).append("%s: %.2f s" % [at, time_of(r)])
+	for r: Dictionary in rows:
+		if float(r.tell) < (TELL_DARK_S if String(r.name).ends_with("(dark)") else TELL_S) - 0.026:      # (one step of the clock)
+			(bad.BA7 as Array).append("%s/%d %s: %.2f s" % [id, int(r.phase) + 1, String(r.name), float(r.tell)])
 	for i: int in by_phase:
 		for a: String in ["parry", "dodge", "guard"]:
 			if not bool(by_phase[i][a]):
@@ -361,7 +372,7 @@ func _run() -> void:
 	var knobs := DungeonRoster.resolve_knobs({})
 	var only := _arg("only").split(",", false)
 	var tier := int(_arg("tier"))
-	var bad := {BA1 = [], BA2 = [], BA3 = [], BA4 = [], BA5 = [], BA6 = []}
+	var bad := {BA1 = [], BA2 = [], BA3 = [], BA4 = [], BA5 = [], BA6 = [], BA7 = []}
 	var none: Array = []
 	var bosses := 0
 	var blows := 0
@@ -398,9 +409,10 @@ func _run() -> void:
 	_ok((bad.BA4 as Array).is_empty(), "BA4 in every phase a parry, a dodge and a guard each answer something", str(bad.BA4))
 	_ok((bad.BA5 as Array).is_empty(), "BA5 a broken guard is up again before the next blow lands", str(bad.BA5))
 	_ok((bad.BA6 as Array).is_empty(), "BA6 every blow is seen %.2f s before the last moment to answer it" % REACT_S, str(bad.BA6))
+	_ok((bad.BA7 as Array).is_empty(), "BA7 no blow is shown for less than %.2f s, none in the dark for less than %.2f" % [TELL_S, TELL_DARK_S], str(bad.BA7))
 	if plants.size() == 2:
 		_ok(not (plants[0].BA3 as Array).is_empty() and not (plants[0].BA4 as Array).is_empty(), "BF1 planted: a boss no guard and no parry holds is named", str(plants[0].BA4))
-		_ok(not (plants[1].BA6 as Array).is_empty(), "BF2 planted: a boss who shows nothing is named", str(plants[1].BA6))
+		_ok(not (plants[1].BA6 as Array).is_empty() and not (plants[1].BA7 as Array).is_empty(), "BF2 planted: a boss who shows nothing is named", str(plants[1].BA6))
 	world.release()
 	root.remove_child(world)
 	world.free()
