@@ -111,7 +111,7 @@
     },
     "weight_scale": {"light": 0.75, "medium": 1.0, "heavy": 1.25, "colossal": 1.5},
     "classes": {
-      "sparks": {"count": 9, "cone_deg": 62, "speed": 5.6, "life_s": 0.26, "size_vox": 1.0, "gravity": 11.0, "sliver": true, "thick": 0.35, "colors": ["#fff0c0", "#ffb040", "#ff7a1a"]},
+      "sparks": {"count": 3, "cone_deg": 62, "speed": 5.6, "life_s": 0.13, "size_vox": 1.0, "gravity": 11.0, "sliver": true, "thick": 0.3, "stretch": 0.5, "colors": ["#f6ead0", "#e0b070", "#c08a58"]},
       "chips":  {"count": 6, "cone_deg": 74, "speed": 3.6, "life_s": 0.5, "size_vox": 1.0, "gravity": 11.0, "sliver": true, "colors": ["#d8b07a", "#b88450", "#8a5a2e"]},
       "shards": {"count": 6, "cone_deg": 74, "speed": 3.6, "life_s": 0.45, "size_vox": 1.0, "gravity": 11.0, "sliver": true, "colors": ["#efe6cc", "#cfc29c", "#a89b78"]},
       "dust":   {"count": 6, "cone_deg": 90, "speed": 2.4, "life_s": 0.4, "size_vox": 1.0, "gravity": 0.4, "colors": ["#cbbf9f", "#b8a88c", "#9c8c74"]},
@@ -123,6 +123,10 @@
       "low":  {"particles": "spray", "count": 5, "cone_deg": 46, "speed": 3.8, "life_s": 0.38, "size_vox": 1.0, "gravity": 10.0, "sliver": true, "thick": 0.45, "colors": ["#4a1a16", "#3a1a14", "#2a110e"]},
       "full": {"particles": "spray_drops", "count": 11, "cone_deg": 58, "speed": 4.2, "life_s": 0.45, "size_vox": 1.0, "gravity": 10.0, "sliver": true, "drops": 3, "colors": ["#6a1c18", "#501410", "#380d0a"]}
     },
+    "metal_doc": "Sparks fly only where metal meets metal: a blow of one of these on mail or plate raises dust. no_edge: metal, but with no edge to glint.",
+    "not_metal": ["unarmed", "spell_staff", "wpn.blunt.club", "wpn.blunt.staff", "wpn.thrown.net", "wpn.thrown.flask", "wpn.thrown.rock"],
+    "no_edge": ["flanged_mace", "lucerne_warhammer", "wpn.blunt.warhammer", "wpn.blunt.maul", "wpn.unarmed.knuckles"],
+    "glint": {"doc": "In the dark a blade that lands shows a thin cold line along its edge for two frames, so that the blow is read.", "length_m": 0.45, "thick_m": 0.012, "life_s": 0.03, "color": "#9fb6cc", "from_hour": 20.0, "to_hour": 6.0},
     "riposte_ring": {"cubes": 8, "radius_m": 0.5, "life_s": 0.35, "color": "#ffe7a8"},
     "heavy_burst": {"doc": "A heavy attack, a riposte or a kill throws more of the material, wider and faster, along the blow (count x factor); no second flash.", "heavy": 1.7, "riposte": 2.1, "kill": 1.5},
     "heel_dust": {"doc": "A body driven back at least min_knock_m scuffs up dust from under its heels.", "min_knock_m": 0.3, "cubes": 8, "life_s": 0.45, "size_vox": 1.0, "color": "#8c7c62"},

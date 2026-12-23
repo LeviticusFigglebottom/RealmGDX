@@ -552,7 +552,7 @@ func _build_bandit_outpost(anchor: Dictionary) -> void:
 			"shield_kind": "",
 			"armor_type": "mail",
 			"armor_dr": 0.25,
-			"impact_material": "metal",
+			"impact_material": "leather",
 			"hp": 105.0,
 			"poise": 52.0,
 			"attack_damage": 26.0,

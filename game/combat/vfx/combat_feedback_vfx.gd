@@ -282,6 +282,18 @@ func _core(at: Vector3, heavy: bool) -> int:
 	return 1
 
 
+## A thin cold line along the blade's edge `from` -> `to` as it lands, for a blow in the dark (impact_feel.json vfx.glint).
+func spawn_glint(from: Vector3, to: Vector3, spec: Dictionary) -> int:
+	var way := to - from
+	if _cubes.size() >= MAX_BURST_CUBES or way.length() < 0.05:
+		return 0
+	var life := float(spec.get("life_s", 0.03))
+	var size := Vector3(float(spec.get("thick_m", 0.012)), float(spec.get("thick_m", 0.012)), minf(way.length(), float(spec.get("length_m", 0.45))))
+	_cubes.append({"pos": to - way.normalized() * size.z * 0.5, "vel": Vector3.ZERO, "life": life, "max_life": life, "size": size.z,
+		"color": Color.html(String(spec.get("color", "#9fb6cc"))), "hang": 1.0, "line": size, "way": way.normalized()})
+	return 1
+
+
 func _flash_cube(at: Vector3, size_vox := 4.0, life := 0.12) -> void:
 	if _cubes.size() >= MAX_BURST_CUBES:
 		return
@@ -479,6 +491,7 @@ func _dress(start: int, material_class: String, spec: Dictionary, floor_y: float
 		c["min_screen"] = float(spec.get("min_screen", SPLINTER_SCREEN))
 		c["streak"] = bool(spec.get("sliver", false))
 		c["thick"] = float(spec.get("thick", 0.6))
+		c["stretch"] = float(spec.get("stretch", 1.0))
 		c["matter"] = not (material_class in ["sparks", "runes"])
 		match material_class:
 			"sparks":
@@ -721,13 +734,17 @@ func step(dt: float) -> void:
 				at = c["pos"] as Vector3
 				edge = maxf(cap, 0.0001)
 		var v: Vector3 = c["vel"]
+		if c.has("line"):
+			var line_way: Vector3 = c["way"]
+			_put(mm, i, 0, Basis.looking_at(line_way, Vector3.UP if absf(line_way.y) < 0.95 else Vector3.RIGHT), c["line"] as Vector3, c["pos"] as Vector3, c["color"] as Color)
+			continue
 		if bool(c.get("core", false)):
 			_put(mm, i, 0, CORE_TURN, Vector3.ONE * edge, c["pos"] as Vector3, Color(col.r, col.g, col.b, 1.0))
 			continue
 		if bool(c.get("streak", false)) and v.length() > 0.5:
 			var fwd := v.normalized()
 			var b := Basis.looking_at(fwd, Vector3.UP if absf(fwd.y) < 0.95 else Vector3.RIGHT)
-			_put(mm, i, 0, b, Vector3(edge * float(c.get("thick", 0.6)), edge * float(c.get("thick", 0.6)), maxf(edge, minf(v.length() * SPARK_STRETCH, minf(edge * 4.0, 2.0 * VOXEL)))), at, Color(col.r, col.g, col.b, 1.0))
+			_put(mm, i, 0, b, Vector3(edge * float(c.get("thick", 0.6)), edge * float(c.get("thick", 0.6)), maxf(edge, minf(v.length() * SPARK_STRETCH * float(c.get("stretch", 1.0)), minf(edge * 4.0, 2.0 * VOXEL)))), at, Color(col.r, col.g, col.b, 1.0))
 		else:
 			_put(mm, i, 0, Basis.IDENTITY, Vector3.ONE * edge, at, Color(col.r, col.g, col.b, 1.0))
 	glow.visible_instance_count = _cubes.size()

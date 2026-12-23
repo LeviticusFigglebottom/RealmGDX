@@ -271,7 +271,7 @@ func _run() -> void:
 	for i in 4:
 		vfx.step(1.0 / 60.0)
 	var core_left := vfx._cubes.any(func(c4: Dictionary) -> bool: return bool(c4.get("core", false)))
-	_gate("FEEL-09b", flying >= 8 and with_it >= flying - 1 and core > 0.0 and core <= 0.13 and not core_left, "Splinters fly on along the blow; the core is a fist at most and gone in four frames",
+	_gate("FEEL-09b", flying >= 3 and flying <= 5 and with_it >= flying - 1 and core > 0.0 and core <= 0.13 and not core_left, "Three to five sparks fly on along the blow; the core is a fist at most and gone in four frames",
 		"%d of %d with the blow, core %.3f m, still there %s" % [with_it, flying, core, core_left])
 	# Only steel on steel is bright: no core and nothing near white on flesh, cloth, wood, bone or stone.
 	var bright: Array[String] = []
@@ -285,6 +285,16 @@ func _run() -> void:
 		if vfx._matter_mmi.visible != (c5 != "sparks"):
 			by_own_light.append(c5)
 	_gate("FEEL-09d", bright == ["sparks"] and by_own_light.is_empty(), "Only metal flashes, and only sparks shine in the dark", "bright: %s, in the wrong light: %s" % [bright, by_own_light])
+	# The glint: a line, thin and cold, for two frames.
+	vfx.clear_all()
+	var glint: Dictionary = CombatImpactFeel.doc().vfx.glint
+	var drawn := vfx.spawn_glint(Vector3(0, 1, -4), Vector3(0.9, 1.2, -4), glint)
+	var line: Vector3 = vfx._cubes[0]["line"]
+	var cold: Color = vfx._cubes[0]["color"]
+	vfx.step(1.0 / 60.0)
+	var there := vfx._cubes.size()
+	vfx.step(1.0 / 60.0)
+	_gate("FEEL-09e", drawn == 1 and line.x < 0.02 and line.z > 0.3 and cold.b > cold.r and cold.get_luminance() < 0.8 and there == 1 and vfx._cubes.is_empty(), "A blade that lands in the dark glints along its edge, two frames", "%s, %s" % [line, cold])
 	# Drops lie on the floor at gore full only.
 	var lain := {}
 	for lvl: String in ["off", "low", "full"]:

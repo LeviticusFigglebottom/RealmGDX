@@ -127,6 +127,12 @@ func on_player_hit(hit_info: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 		"hit_stop_scale": _hit_stop_scale(),
 	}
 	var feel := CombatImpactFeel.resolve(ev)
+	var vfx_doc: Dictionary = CombatImpactFeel.doc().get("vfx", {})
+	var wid := String(ctx.get("weapon_id", ""))
+	var metal := source != "spell_bolt" and not arch in (vfx_doc.get("not_metal", []) as Array) and not wid in (vfx_doc.get("not_metal", []) as Array)
+	if not metal and String((feel.vfx as Dictionary).get("class", "")) == "sparks":
+		(feel.vfx as Dictionary)["class"] = "dust"
+	var edge := metal and source == "melee" and not arch in (vfx_doc.get("no_edge", []) as Array) and not wid in (vfx_doc.get("no_edge", []) as Array)
 	var tid := String(hit_info.get("target_id", ""))
 	var at: Vector3 = hit_info.get("spark_pos", Vector3.ZERO)
 	var dir: Vector3 = ctx.get("dir", hit_info.get("hit_dir", Vector3.FORWARD))
@@ -137,6 +143,8 @@ func on_player_hit(hit_info: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 	var yaw_sign := float(ctx.get("swing_side", 0.0))
 	_apply_camera(float(feel.kick_deg), float(feel.kick_deg) * 0.45 * yaw_sign, float(feel.shake), float(feel.fov_punch))
 	_spawn_vfx(feel, at, tid, ctx.get("swing_dir", Vector3.UP * 0.5 - dir) as Vector3, dir)      # (an arrow, a bolt: back the way it came)
+	if edge and in_the_dark():
+		_glint(vfx_doc.get("glint", {}) as Dictionary)
 	_play(feel.audio, at)
 	if float(feel.knock_m) > 0.0 and tid != "" and not bool(ev.kill):
 		_knock(tid, dir, float(feel.knock_m))
@@ -381,6 +389,29 @@ func _spawn_vfx(feel: Dictionary, at: Vector3, tid: String, swing_dir: Vector3, 
 			(body as RigAnimator).hit_turn(inv * sd, inv * knock_dir, 1.1 if float(v.get("burst", 1.0)) > 1.0 else 0.7)
 		elif target_node != null:
 			vfx.call("flash_target", target_node, 0.12 if String(feel.get("word", "")) == "Riposte!" else 0.07)
+
+
+## Under the ground, or by night.
+func in_the_dark() -> bool:
+	if host == null or not is_instance_valid(host):
+		return false
+	if _prop("_in_dungeon") == true:
+		return true
+	var rig: Variant = _prop("atmosphere_rig")
+	if rig == null or not is_instance_valid(rig) or not (rig as Object).has_method(&"get_hour"):
+		return false
+	var g: Dictionary = (CombatImpactFeel.doc().get("vfx", {}) as Dictionary).get("glint", {})
+	var h := float((rig as Object).call(&"get_hour"))
+	return h >= float(g.get("from_hour", 20.0)) or h < float(g.get("to_hour", 6.0))
+
+
+func _glint(spec: Dictionary) -> void:
+	var vfx: Variant = _prop("combat_feedback_vfx")
+	var a: Variant = _prop("player_actor")
+	if vfx == null or not is_instance_valid(vfx) or not (a is RigActor) or not is_instance_valid(a):
+		return
+	var seg := (a as RigActor).weapon_segment()
+	vfx.call("spawn_glint", seg[0], seg[1], spec)
 
 
 func _target_node(tid: String) -> Node:
