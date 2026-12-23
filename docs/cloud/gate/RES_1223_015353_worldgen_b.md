@@ -1,5 +1,5 @@
-# Result 1223_015353_worldgen, all but test_finished_houses (in parts, 02:23 UTC, by GT3; that one is GT4's)
-- branch: claude/prod-worldgen-near @ cbc5deff; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 other jobs beside; SCRIPT ERROR 0
+# Result 1223_015353_worldgen, all but test_finished_houses (in parts, 02:34 UTC, by GT3; that one is GT4's)
+- branch: claude/prod-worldgen-near @ cbc5deff; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 other jobs beside; SCRIPT ERROR 4
 - It compiles: region_pager.gd and the 427 other scripts of game/world, scenes, ui, ai and combat (without tests and tools) load and can be instantiated, 47 s in one process.
 - test_loading_veil is not on this branch. test_region_sweep runs on 5a25641f instead (020322).
 
@@ -19,6 +19,7 @@
 | test_region_safety | PASS | 355 | 3.4 |
 | test_settlement_doors | PASS | 303 | 3.3 |
 | test_country_holds | **red** | 387 | 5.1 |
+| memory_walks~2 | PASS | 667 | 0.0 |
 
 test_finished_houses, every line:
 ```
@@ -116,4 +117,103 @@ ok   C7 the card says what is being built, in 14 different lines, and nothing on
 ok   C7 set down in settlement_hamlet_1_c after 13.2 s, and it stands whole
 FAIL C5 planted, each house four seconds slow to read: whole only 0 m off, and its silhouette till then
 COUNTRY HOLDS: FAIL (14/18)
+```
+
+memory_walk, the M lines without "card buffers":
+```
+=== place=home 02:23
+M menu |  | static 709 (peak so far 709) video 0 (peak 0) buffers 0 textures 0 | nodes 1463 objects 6525
+M before (home) |  | static 1901 (peak so far 1953) video 0 (peak 0) buffers 0 textures 0 | nodes 6856 objects 24567
+M    pager keeps (MB): [[278, "pages"], [278, "_all_blocks"], [278, "_near_blocks"], [278, "_quads"], [219, "site_runs"], [219, "_by_need"], [40, "look"], [39, "places"], [39, "roadside"], [33, "bel"]]
+M    sites_kit keeps (MB): [[138, "_surfs"], [52, "_prefabs"], [27, "_shapes"]]
+M    overworld keeps (MB): [[87, "bank"], [40, "ring_look"], [38, "home_flora"], [33, "landscape"], [31, "field"], [8, "dress"]]
+M    design keeps (MB): [[33, "bel"]]
+M    kinds: 158 in the country's plan, 105 within 600 m of the player, 98 grown; growth or cache read median 406 ms, one in ten over 831, worst 1393; packed away 0 MB
+M    houses held whole now: 98 of 98 known
+M    prefabs 98, with their own mesh still 9; live blocks 34
+rc 137
+=== place=village:hearthfolk 02:25
+M menu |  | static 709 (peak so far 709) video 0 (peak 0) buffers 0 textures 0 | nodes 1463 objects 6525
+M before (home) |  | static 1904 (peak so far 1955) video 0 (peak 0) buffers 0 textures 0 | nodes 6856 objects 24584
+M    pager keeps (MB): [[279, "pages"], [279, "_all_blocks"], [279, "_near_blocks"], [279, "_quads"], [220, "site_runs"], [220, "_by_need"], [40, "look"], [39, "places"], [39, "roadside"], [33, "bel"]]
+M    sites_kit keeps (MB): [[138, "_surfs"], [53, "_prefabs"], [27, "_shapes"]]
+M    overworld keeps (MB): [[87, "bank"], [40, "ring_look"], [39, "home_flora"], [33, "landscape"], [31, "field"], [8, "dress"]]
+M    design keeps (MB): [[33, "bel"]]
+M    kinds: 171 in the country's plan, 106 within 600 m of the player, 109 grown; growth or cache read median 161 ms, one in ten over 325, worst 1026; packed away 0 MB
+M    houses held whole now: 109 of 109 known
+M    prefabs 109, with their own mesh still 8; live blocks 34
+M place village:hearthfolk hearthfolk village, 34 buildings, 652 m from home
+M whole: true
+M in the place |  | static 2148 (peak so far 2167) video 0 (peak 0) buffers 0 textures 0 | nodes 7394 objects 28614
+M    pager keeps (MB): [[308, "pages"], [308, "_all_blocks"], [308, "_quads"], [217, "_near_blocks"], [190, "site_runs"], [190, "_by_need"], [40, "look"], [39, "places"], [39, "roadside"], [33, "bel"]]
+M    sites_kit keeps (MB): [[220, "_surfs"], [66, "_prefabs"], [38, "_shapes"]]
+M    overworld keeps (MB): [[87, "bank"], [40, "ring_look"], [39, "home_flora"], [33, "landscape"], [31, "field"], [8, "dress"]]
+M    design keeps (MB): [[33, "bel"]]
+M    kinds: 171 in the country's plan, 54 within 600 m of the player, 156 grown; growth or cache read median 166 ms, one in ten over 1081, worst 6497; packed away 0 MB
+M    houses held whole now: 156 of 156 known
+M    prefabs 156, with their own mesh still 12; live blocks 46
+M after leaving |  | static 2102 (peak so far 2167) video 0 (peak 0) buffers 0 textures 0 | nodes 7108 objects 27446
+M    pager keeps (MB): [[279, "pages"], [279, "_all_blocks"], [279, "_near_blocks"], [279, "_quads"], [220, "site_runs"], [220, "_by_need"], [40, "look"], [39, "places"], [39, "roadside"], [33, "bel"]]
+M    sites_kit keeps (MB): [[220, "_surfs"], [66, "_prefabs"], [38, "_shapes"]]
+M    overworld keeps (MB): [[87, "bank"], [40, "ring_look"], [39, "home_flora"], [33, "landscape"], [31, "field"], [8, "dress"]]
+M    design keeps (MB): [[33, "bel"]]
+M    kinds: 171 in the country's plan, 106 within 600 m of the player, 156 grown; growth or cache read median 166 ms, one in ten over 1081, worst 6497; packed away 0 MB
+M    houses held whole now: 156 of 156 known
+M    prefabs 156, with their own mesh still 12; live blocks 37
+rc 137
+=== place=town:fjordfolk 02:28
+M menu |  | static 709 (peak so far 709) video 0 (peak 0) buffers 0 textures 0 | nodes 1463 objects 6525
+M before (home) |  | static 2018 (peak so far 2165) video 0 (peak 0) buffers 0 textures 0 | nodes 6856 objects 24639
+M    pager keeps (MB): [[281, "pages"], [281, "_all_blocks"], [281, "_near_blocks"], [281, "_quads"], [222, "site_runs"], [222, "_by_need"], [41, "look"], [40, "places"], [40, "roadside"], [33, "bel"]]
+M    sites_kit keeps (MB): [[228, "_surfs"], [63, "_prefabs"], [27, "_shapes"]]
+M    overworld keeps (MB): [[88, "bank"], [41, "ring_look"], [40, "home_flora"], [33, "landscape"], [31, "field"], [8, "dress"]]
+M    design keeps (MB): [[33, "bel"]]
+M    kinds: 200 in the country's plan, 128 within 600 m of the player, 133 grown; growth or cache read median 131 ms, one in ten over 568, worst 2114; packed away 0 MB
+M    houses held whole now: 133 of 133 known
+M    prefabs 133, with their own mesh still 8; live blocks 34
+M place town:fjordfolk fjordfolk town, 92 buildings, 652 m from home
+M whole: true
+M in the place |  | static 2281 (peak so far 2303) video 0 (peak 0) buffers 0 textures 0 | nodes 7334 objects 32609
+M    pager keeps (MB): [[310, "pages"], [310, "_all_blocks"], [310, "_quads"], [219, "_near_blocks"], [192, "site_runs"], [192, "_by_need"], [41, "look"], [40, "places"], [40, "roadside"], [33, "bel"]]
+M    sites_kit keeps (MB): [[254, "_surfs"], [81, "_prefabs"], [52, "_shapes"]]
+M    overworld keeps (MB): [[88, "bank"], [41, "ring_look"], [40, "home_flora"], [33, "landscape"], [31, "field"], [8, "dress"]]
+M    design keeps (MB): [[33, "bel"]]
+M    kinds: 200 in the country's plan, 97 within 600 m of the player, 191 grown; growth or cache read median 131 ms, one in ten over 664, worst 2114; packed away 0 MB
+M    houses held whole now: 191 of 191 known
+M    prefabs 191, with their own mesh still 18; live blocks 46
+M after leaving |  | static 2222 (peak so far 2303) video 0 (peak 0) buffers 0 textures 0 | nodes 7089 objects 30551
+M    pager keeps (MB): [[281, "pages"], [281, "_all_blocks"], [281, "_near_blocks"], [281, "_quads"], [222, "site_runs"], [222, "_by_need"], [41, "look"], [40, "places"], [40, "roadside"], [33, "bel"]]
+M    sites_kit keeps (MB): [[254, "_surfs"], [81, "_prefabs"], [52, "_shapes"]]
+M    overworld keeps (MB): [[88, "bank"], [41, "ring_look"], [40, "home_flora"], [33, "landscape"], [31, "field"], [8, "dress"]]
+M    design keeps (MB): [[33, "bel"]]
+M    kinds: 200 in the country's plan, 128 within 600 m of the player, 191 grown; growth or cache read median 131 ms, one in ten over 664, worst 2114; packed away 0 MB
+M    houses held whole now: 191 of 191 known
+M    prefabs 191, with their own mesh still 18; live blocks 37
+rc 137
+=== place=city:imperial 02:30
+M menu |  | static 709 (peak so far 709) video 0 (peak 0) buffers 0 textures 0 | nodes 1463 objects 6525
+M before (home) |  | static 2091 (peak so far 2141) video 0 (peak 0) buffers 0 textures 0 | nodes 6852 objects 24835
+M    pager keeps (MB): [[282, "pages"], [282, "_all_blocks"], [282, "_near_blocks"], [282, "_quads"], [223, "site_runs"], [223, "_by_need"], [42, "look"], [40, "places"], [40, "roadside"], [33, "bel"]]
+M    sites_kit keeps (MB): [[311, "_surfs"], [57, "_prefabs"], [27, "_shapes"]]
+M    overworld keeps (MB): [[89, "bank"], [42, "ring_look"], [40, "home_flora"], [33, "landscape"], [31, "field"], [8, "dress"]]
+M    design keeps (MB): [[33, "bel"]]
+M    kinds: 230 in the country's plan, 138 within 600 m of the player, 145 grown; growth or cache read median 114 ms, one in ten over 1114, worst 1566; packed away 0 MB
+M    houses held whole now: 145 of 145 known
+M    prefabs 145, with their own mesh still 8; live blocks 34
+M place city:imperial imperial city, 169 buildings, 652 m from home
+SCRIPT ERROR: Invalid access of index '1' on a base object of type: 'Array[int]'.
+SCRIPT ERROR: Invalid access of index '1' on a base object of type: 'Array[int]'.
+SCRIPT ERROR: Invalid access of index '1' on a base object of type: 'Array[int]'.
+SCRIPT ERROR: Invalid access of index '1' on a base object of type: 'Array[int]'.
+M whole: true
+M in the place |  | static 2378 (peak so far 2412) video 0 (peak 0) buffers 0 textures 0 | nodes 7283 objects 32300
+M    pager keeps (MB): [[311, "pages"], [311, "_all_blocks"], [311, "_quads"], [220, "_near_blocks"], [193, "site_runs"], [193, "_by_need"], [42, "look"], [40, "places"], [40, "roadside"], [33, "bel"]]
+M    sites_kit keeps (MB): [[391, "_surfs"], [69, "_prefabs"], [38, "_shapes"]]
+M    overworld keeps (MB): [[89, "bank"], [42, "ring_look"], [40, "home_flora"], [33, "landscape"], [31, "field"], [8, "dress"]]
+M    design keeps (MB): [[33, "bel"]]
+M    kinds: 230 in the country's plan, 126 within 600 m of the player, 230 grown; growth or cache read median 118 ms, one in ten over 1184, worst 1699; packed away 0 MB
+M    houses held whole now: 230 of 230 known
+M    prefabs 230, with their own mesh still 26; live blocks 46
+M after leaving |  | static 2286 (peak so far 2412) video 0 (peak 0) buffers 0 textures 0 | nodes 7083 objects 28087
+M    pager keeps (MB): [[282, "pages"], [282, "_all_blocks"], [282, "_near_blocks"], [282, "_quads"], [223, "site_runs"], [223, "_by_need"], [42, "look"], [40, "places"], [
 ```
