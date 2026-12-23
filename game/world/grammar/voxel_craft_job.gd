@@ -238,6 +238,15 @@ func _pf_lookup(key: String) -> Dictionary:
 	return pf
 
 
+## True when the finished prefab is on disk. It counts as used by this journey, so that prune leaves it.
+func pf_known(key: String) -> bool:
+	var path := _pf_path(key)
+	if path == "" or not FileAccess.file_exists(path):
+		return false
+	_note_use(path, true)
+	return true
+
+
 ## Any worker: a grown prefab with its surfaces read back, kept on disk (RegionSites.store_finished).
 func pf_store(key: String, pf: Dictionary, surfs: Array, coarse: Array) -> void:
 	if _src_hash != "" and not _Shipped.baking():

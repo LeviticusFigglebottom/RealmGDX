@@ -75,6 +75,7 @@ var _inst_mesh := {}                   # variant prefab key -> WeakRef of its sh
 var _keep := {}                        # prefab keys drawn by their own mesh (SettlementDress): never let go
 var decode_ms := {}                    # prefab key -> ms its raw surfaces took to decode (once, on a site's worker)
 var drop_meshes := false               # let a prefab's own mesh go once read (when sites are merged, nothing draws it)
+var _stored := {}                      # prefab keys written to disk by this process (stored)
 var _ready := {}                       # key -> true once its surfaces are all read
 
 
@@ -625,14 +626,14 @@ func prefab(part: Dictionary) -> Dictionary:
 		_key_locks[key] = Mutex.new()
 	var kl: Mutex = _key_locks[key]
 	_mutex.unlock()
-	if typeof(pf) != TYPE_NIL:
+	if typeof(pf) != TYPE_NIL and not (pf as Dictionary).has("dropped"):
 		return pf
 	kl.lock()
 	_mutex.lock()
 	pf = _prefabs.get(key)
 	var src := _src_hash
 	_mutex.unlock()
-	if typeof(pf) != TYPE_NIL:
+	if typeof(pf) != TYPE_NIL and not (pf as Dictionary).has("dropped"):
 		kl.unlock()
 		return pf
 	var t0 := Time.get_ticks_usec()
@@ -745,7 +746,7 @@ func store_finished(part: Dictionary) -> bool:
 	var pf: Dictionary = (_prefabs.get(key, {}) as Dictionary).duplicate()
 	var src := _src_hash
 	_mutex.unlock()
-	if pf.is_empty() or bool(pf.get("pf_cached", false)) or src == "-" or src == "":
+	if pf.is_empty() or pf.has("dropped") or bool(pf.get("pf_cached", false)) or src == "-" or src == "":
 		return false
 	var surfs: Array = []
 	for sf: Array in _surfaces(key):
@@ -755,6 +756,11 @@ func store_finished(part: Dictionary) -> bool:
 	var job := CraftJob.new()
 	job._src_hash = src
 	job.pf_store(_disk_key(part), pf, surfs, _surfaces(key + "|coarse") if pf.has("coarse") else [])
+	if not job.pf_known(_disk_key(part)):
+		return false                         # a full disk, or a kind the format does not keep: it is never let go
+	_mutex.lock()
+	_stored[key] = true
+	_mutex.unlock()
 	return true
 
 
@@ -1401,19 +1407,6 @@ static func _boundaries(st: Dictionary, craft: Craft, batch: Kit.Batch, faces: P
 
 # ------------------------------------------------------------------ the far stand-in (on a page's far worker job)
 
-## Where each chimney of a site's buildings lets out its smoke (world), as Belorgard's dressing finds them: a part
-## whose prefab has a chimney-sized cap on top (VoxelCraft._chimney_top).
-func chimneys(st: Dictionary) -> Array[Vector3]:
-	var out: Array[Vector3] = []
-	for p: Dictionary in st["parts"]:
-		if String(p["kind"]) != "structure" or p.has("wall"):
-			continue
-		var pf := prefab(p)
-		if pf.has("top") and (pf["top"] as Vector3).is_finite():
-			out.append(part_xf(p) * (pf["top"] as Vector3))
-	return out
-
-
 ## The far stand-ins of `sts` (one page's sites) as one set of mesh arrays: each site a coloured height field in
 ## FAR_GRID cells of everything it stands up (its parts' own faces and its hedge, read from their meshes: the top
 ## of each cell and its colour, the colour of the walls in it), its yard at the yard's level in the YARD ground's
@@ -1421,54 +1414,130 @@ func chimneys(st: Dictionary) -> Array[Vector3]:
 ## posts, pos, half and y. UV.x carries `bidx[i]`, site i's slot among its page's sites (0..127), for far_site.gdshader
 ## to fold the site away while it is live. Needs `site_ready` for every site; deterministic.
 func far_arrays(sts: Array, bidx: PackedInt32Array) -> Array:
+	var fars: Array = []
+	for st: Dictionary in sts:
+		var f := FarSite.new(st)
+		for key: String in f.todo.duplicate():
+			far_add(f, key)
+		fars.append(far_end(f))
+	return far_page(fars, bidx)
+
+
+## One site's silhouette at work: its columns so far, and the prefab keys still to be added, each once, in any number of
+## steps. A site is made kind by kind so that no more than a few of its houses are ever held together for it.
+class FarSite:
+	var st: Dictionary
+	var parts := {}                        # prefab key -> the parts that use it, by their place in the plan
+	var todo: Array[String] = []
+	var cells := {}                        # Vector2i -> index into the columns below
+	var top := PackedFloat32Array()
+	var tc := PackedColorArray()           # sum of the top faces' colours at the top (a = count)
+	var sc := PackedColorArray()           # sum of the side faces' colours (a = count)
+	var tops := {}                         # a part's place in the plan -> where its chimney smokes
+	var kinds := {}                        # prefab key -> its light facts (RegionSites.light_of)
+
+	func _init(site: Dictionary) -> void:
+		st = site
+		var ps: Array = site["parts"]
+		for k in ps.size():
+			var key := RegionSites.part_key(ps[k])
+			if not parts.has(key):
+				parts[key] = []
+				todo.append(key)
+			(parts[key] as Array).append(k)
+
+
+## Adds every part of `f` that stands for the prefab `key` (a worker; the prefab grown and read).
+func far_add(f: FarSite, key: String) -> void:
+	for k: int in f.parts[key]:
+		var p: Dictionary = f.st["parts"][k]
+		var xf := part_xf(p)
+		var pf := prefab(p)
+		f.kinds[key] = light_of(pf)
+		if String(p["kind"]) == "structure" and not p.has("wall") and (pf.get("top", Vector3.INF) as Vector3).is_finite():
+			f.tops[k] = xf * (pf["top"] as Vector3)
+		var surfs := _surfaces(key)
+		if surfs.is_empty() and is_instance_valid(pf.get("mesh")):      # tools: grown and not read back yet
+			surfs = mesh_arrays(pf["mesh"])
+		for sf: Array in surfs:
+			if bool(sf[1]):
+				continue
+			if sf[0] is Dictionary:
+				_rasterise_raw((sf[0] as Dictionary)["raw"], xf, f.cells, f.top, f.tc, f.sc)
+			else:
+				_rasterise(sf[0] as Array, xf, f.cells, f.top, f.tc, f.sc)
+	f.todo.erase(key)
+
+
+## The finished silhouette of a site: {arrays, tops, kinds}, its hedge and yard added.
+func far_end(f: FarSite) -> Dictionary:
+	var st := f.st
+	var hb := Kit.Batch.new()
+	_boundaries(st, Craft.new(), hb, PackedVector3Array())
+	var ha: Array = []
+	ha.resize(Mesh.ARRAY_MAX)
+	ha[Mesh.ARRAY_VERTEX] = hb.v
+	ha[Mesh.ARRAY_NORMAL] = hb.n
+	ha[Mesh.ARRAY_COLOR] = hb.c
+	_rasterise(ha, Transform3D.IDENTITY, f.cells, f.top, f.tc, f.sc)
+	# The yard: its own level and colour wherever nothing stands taller.
+	var y := float(st["y"])
+	var c: Vector2 = st["pos"]
+	var h: Vector2 = st["half"]
+	var yard := Color(FAR_YARD).srgb_to_linear()
+	for j in range(int(floor((c.y - h.y) / FAR_GRID)), int(ceil((c.y + h.y) / FAR_GRID))):
+		for i in range(int(floor((c.x - h.x) / FAR_GRID)), int(ceil((c.x + h.x) / FAR_GRID))):
+			var key := Vector2i(i, j)
+			var k: int = f.cells.get(key, -1)
+			if k < 0:
+				k = f.top.size()
+				f.cells[key] = k
+				f.top.append(y - FAR_YARD_SINK)
+				f.tc.append(Color(yard.r, yard.g, yard.b, 1.0))
+				f.sc.append(Color(0, 0, 0, 0))
+			elif f.top[k] <= y + 0.05:
+				f.top[k] = y - FAR_YARD_SINK
+				f.tc[k] = Color(yard.r, yard.g, yard.b, 1.0)
+	var a: Array = []
+	a.resize(Mesh.ARRAY_MAX)
 	var v := PackedVector3Array()
 	var nr := PackedVector3Array()
 	var cl := PackedColorArray()
 	var uv := PackedVector2Array()
 	var ix := PackedInt32Array()
-	var craft := Craft.new()
-	for si in sts.size():
-		var st: Dictionary = sts[si]
-		var cells := {}                    # Vector2i -> index into the columns below
-		var top := PackedFloat32Array()
-		var tc := PackedColorArray()       # sum of the top faces' colours at the top (a = count)
-		var sc := PackedColorArray()       # sum of the side faces' colours (a = count)
-		for p: Dictionary in st["parts"]:
-			var xf := part_xf(p)
-			for sf: Array in _surfaces(part_key(p)):
-				if bool(sf[1]):
-					continue
-				if sf[0] is Dictionary:
-					_rasterise_raw((sf[0] as Dictionary)["raw"], xf, cells, top, tc, sc)
-				else:
-					_rasterise(sf[0] as Array, xf, cells, top, tc, sc)
-		var hb := Kit.Batch.new()
-		_boundaries(st, craft, hb, PackedVector3Array())
-		var ha: Array = []
-		ha.resize(Mesh.ARRAY_MAX)
-		ha[Mesh.ARRAY_VERTEX] = hb.v
-		ha[Mesh.ARRAY_NORMAL] = hb.n
-		ha[Mesh.ARRAY_COLOR] = hb.c
-		_rasterise(ha, Transform3D.IDENTITY, cells, top, tc, sc)
-		# The yard: its own level and colour wherever nothing stands taller.
-		var y := float(st["y"])
-		var c: Vector2 = st["pos"]
-		var h: Vector2 = st["half"]
-		var yard := Color(FAR_YARD).srgb_to_linear()
-		for j in range(int(floor((c.y - h.y) / FAR_GRID)), int(ceil((c.y + h.y) / FAR_GRID))):
-			for i in range(int(floor((c.x - h.x) / FAR_GRID)), int(ceil((c.x + h.x) / FAR_GRID))):
-				var key := Vector2i(i, j)
-				var k: int = cells.get(key, -1)
-				if k < 0:
-					k = top.size()
-					cells[key] = k
-					top.append(y - FAR_YARD_SINK)
-					tc.append(Color(yard.r, yard.g, yard.b, 1.0))
-					sc.append(Color(0, 0, 0, 0))
-				elif top[k] <= y + 0.05:
-					top[k] = y - FAR_YARD_SINK
-					tc[k] = Color(yard.r, yard.g, yard.b, 1.0)
-		_far_mesh(cells, top, tc, sc, y - FAR_BASE, float(bidx[si]), v, nr, cl, uv, ix)
+	_far_mesh(f.cells, f.top, f.tc, f.sc, y - FAR_BASE, 0.0, v, nr, cl, uv, ix)
+	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_NORMAL] = nr
+	a[Mesh.ARRAY_COLOR] = cl
+	a[Mesh.ARRAY_TEX_UV] = uv
+	a[Mesh.ARRAY_INDEX] = ix
+	var ks := f.tops.keys()
+	ks.sort()
+	return {"arrays": a, "tops": ks.map(func(k2: int) -> Vector3: return f.tops[k2]), "kinds": f.kinds}
+
+
+## The silhouettes of one page's sites as one mesh, each with its slot in UV.x.
+static func far_page(fars: Array, bidx: PackedInt32Array) -> Array:
+	var v := PackedVector3Array()
+	var nr := PackedVector3Array()
+	var cl := PackedColorArray()
+	var uv := PackedVector2Array()
+	var ix := PackedInt32Array()
+	for k in fars.size():
+		var a: Array = (fars[k] as Dictionary)["arrays"]
+		var at := v.size()
+		var av: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var ax: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		v.append_array(av)
+		nr.append_array(a[Mesh.ARRAY_NORMAL] as PackedVector3Array)
+		cl.append_array(a[Mesh.ARRAY_COLOR] as PackedColorArray)
+		var tag := PackedVector2Array()
+		tag.resize(av.size())
+		tag.fill(Vector2(float(bidx[k]), 0.0))
+		uv.append_array(tag)
+		for i in ax.size():
+			ax[i] += at
+		ix.append_array(ax)
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = v
@@ -1477,6 +1546,111 @@ func far_arrays(sts: Array, bidx: PackedInt32Array) -> Array:
 	arrays[Mesh.ARRAY_TEX_UV] = uv
 	arrays[Mesh.ARRAY_INDEX] = ix
 	return arrays
+
+
+## A silhouette's name on disk: everything of the site it is made from. (The builders' and this script's own sources are in
+## the cache's hash, as for a house.)
+static func far_key(st: Dictionary) -> String:
+	var h := HashingContext.new()
+	h.start(HashingContext.HASH_SHA256)
+	h.update(var_to_bytes([st["parts"], st["hedge"], st["posts"], st["pos"], st["half"], st["y"], st["seed"]]))
+	return "far|" + h.finish().hex_encode()
+
+
+func _disk_job() -> CraftJob:
+	_mutex.lock()
+	var src := _src_hash
+	_mutex.unlock()
+	if src == "-":
+		src = CraftJob._sources_hash()
+		_mutex.lock()
+		_src_hash = src
+		_mutex.unlock()
+	var job := CraftJob.new()
+	job._src_hash = src
+	return job
+
+
+## Low-priority worker: the site's silhouette from disk ({} when it has none), and the kinds of it that are not on disk
+## (`missing`, prefab keys). The kinds' light facts are known from then on, grown or not.
+func far_find(st: Dictionary) -> Dictionary:
+	var job := _disk_job()
+	var missing: Array[String] = []
+	var seen := {}
+	for p: Dictionary in st["parts"]:
+		var key := part_key(p)
+		if not seen.has(key):
+			seen[key] = true
+			if not job.pf_known(_disk_key(p)):
+				missing.append(key)
+	var got := job._pf_lookup(far_key(st))
+	if got.is_empty() or (got["surfaces"] as Array).size() != 1:
+		return {"missing": missing}
+	var kinds: Dictionary = got["kinds"]
+	_mutex.lock()
+	for key2: String in kinds:
+		if not _prefabs.has(key2):
+			_prefabs[key2] = _dropped(kinds[key2])
+	_mutex.unlock()
+	return {"arrays": got["surfaces"][0][0], "tops": got["tops"], "kinds": kinds, "missing": missing}
+
+
+func far_store(st: Dictionary, far: Dictionary) -> void:
+	_disk_job().pf_store(far_key(st), {"tops": far["tops"], "kinds": far["kinds"]}, [[far["arrays"], false]], [])
+
+
+## What stays known of a prefab without its meshes and faces: its door, chimney, lamps, hooks and size.
+static func light_of(pf: Dictionary) -> Dictionary:
+	var out := {}
+	for k: String in pf:
+		if k not in CraftJob.PF_META_SKIP and k != "dropped" and CraftJob._pf_supported(pf[k]):
+			out[k] = pf[k]
+	return out
+
+
+static func _dropped(light: Dictionary) -> Dictionary:
+	var out := light.duplicate()
+	out["dropped"] = true
+	return out
+
+
+## Main thread: a prefab let go, all but its light facts (SettlementDoors and the crowd ask for its door whenever they
+## like). The next prefab() for it reads it from disk. What stands in the world keeps its own meshes and shapes.
+func forget(key: String) -> void:
+	_mutex.lock()
+	if _prefabs.has(key):
+		_prefabs[key] = _dropped(light_of(_prefabs[key]))
+	for d: Dictionary in [_surfs, _zipped, _used]:
+		d.erase(key)
+		d.erase(key + "|coarse")
+	for d2: Dictionary in [_ready, _keep, _shapes, _stored]:
+		d2.erase(key)
+	_mutex.unlock()
+
+
+## True when the prefab is on disk, so that it can be let go.
+func stored(key: String) -> bool:
+	_mutex.lock()
+	var yes := _stored.has(key) or bool((_prefabs.get(key, {}) as Dictionary).get("pf_cached", false))
+	_mutex.unlock()
+	return yes
+
+
+## The prefabs held whole (not counting those of which only the light facts are left).
+func held() -> int:
+	_mutex.lock()
+	var n := 0
+	for pf: Dictionary in _prefabs.values():
+		n += 0 if bool(pf.get("dropped", false)) else 1
+	_mutex.unlock()
+	return n
+
+
+func idle_ms(key: String) -> int:
+	_mutex.lock()
+	var at := maxi(int(_used.get(key, 0)), int(_used.get(key + "|coarse", 0)))
+	_mutex.unlock()
+	return Time.get_ticks_msec() - at
 
 
 ## Every quad (four vertices, as the voxel meshers write them) of `a` placed by `xf` into the cells it covers: an
