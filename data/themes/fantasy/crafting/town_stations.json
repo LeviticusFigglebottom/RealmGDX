@@ -6,7 +6,7 @@
   "stations": {
     "loom": {
       "title": "The Weaver's Loom", "craft": "weaving", "kinds": ["weaving", "dyeing"], "keeper": "vela_loom",
-      "buyer": "the weaver", "trade_good": "cloth", "purse_cp": 160,
+      "buyer": "the weaver", "trade_good": "cloth", "purse_cp": 140,
       "supply": {"label": "a hank of yarn and a bunch of dye plants", "goods": {"cloth": 1}, "flora": {"herbs": 1}, "per_day": 6},
       "recipes": [
         {"id": "cloak", "label": "a cloak", "name": "{process} {material} cloak", "minutes": 180, "goods": {"cloth": 1}, "spec": {"product": "travel_cloak", "pattern": "twill"}, "base": "clo.cloak", "kg": 1.5, "cut": "woven_cloak_{process}"},
@@ -43,7 +43,7 @@
     },
     "wheel": {
       "title": "The Potter's Wheel", "craft": "pottery", "kinds": ["pottery"], "keeper": "",
-      "buyer": "the potter", "trade_good": "stone", "purse_cp": 150,
+      "buyer": "the potter", "trade_good": "stone", "purse_cp": 140,
       "supply": {"label": "three lumps of clay and a sack of charcoal", "goods": {"timber": 1}, "flora": {"clay": 3}, "per_day": 5},
       "recipes": [
         {"id": "pitcher", "label": "a pitcher", "name": "{material} pitcher, {process}", "minutes": 120, "goods": {"timber": 1}, "flora": {"clay": 2}, "spec": {"product": "pitcher"}},

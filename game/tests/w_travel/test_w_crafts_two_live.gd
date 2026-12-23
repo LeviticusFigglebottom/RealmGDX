@@ -224,7 +224,7 @@ func _weave() -> void:
 			_ok("CT5", p.purse() - coin == int(sold["price_cp"]) and ask.contains(VoiceWords.money(int(sold["price_cp"]))) and _item({"item_id": sold["sold_item_id"]}) == null, "sold for the price named, the coin in his purse and the piece gone", ask)
 	var purse := _sc().buyer_purse(p.v.session, "loom")
 	var refused: Dictionary = p.v.session.submit_sim_command(slot, &"station_sell", {"station": "loom"}).get("result", {})
-	_ok("CT5", prices.size() >= 2 and _bounded(prices, purse) and String(refused.get("error", "")) in ["day cap", "buyer purse"], "he stops at three a day or an empty purse", "%s of %d; %s" % [prices, purse, refused.get("error")])
+	_ok("CT5", prices.size() >= 1 and _bounded(prices, purse) and String(refused.get("error", "")) in ["day cap", "buyer purse"], "he stops at three a day or an empty purse", "%s of %d; %s" % [prices, purse, refused.get("error")])
 	StationCraft.planted_loose_cap = true
 	for _i in 4:
 		var over: Dictionary = p.v.session.submit_sim_command(slot, &"station_sell", {"station": "loom"}).get("result", {})

@@ -255,7 +255,7 @@ of the one purse.
   A full shelf takes only from the hours. Measured in three worlds over every recipe, stuff and process (126): careful and
   practised 14.0 an hour for the first piece of a day, 10.8 to 10.9 over three; a careful beginner 10.2 to 10.9; one press on
   the first day 1.5 to 10.9; rough work -29.0 to -0.9.
-- **Bounds**: three a day a buyer, a day purse (160 and 150 copper at the realm's prices, more in a dear town), the glut. The market's
+- **Bounds**: three a day a buyer, a day purse (140 copper at the realm's prices, like the smith's, more in a dear town), the glut. The market's
   keeper pays for them out of the same purse and count.
 - **People**: the weaver in the cast (Vela Ashcombe) speaks of her loom when asked about herself; when she is away with the levy a
   neighbour minds it and buys from half a purse.
