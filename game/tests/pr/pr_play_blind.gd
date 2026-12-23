@@ -36,6 +36,7 @@ var day := 1
 var talked := {}
 var spoke_names := {}
 var took := ""                 # the errand's title
+var took_line := ""            # when what he took on is somebody's affair in the town ("Ask so-and-so, by the fountain")
 
 
 func _initialize() -> void:
@@ -249,6 +250,8 @@ func read_board(take: bool) -> void:
 				for n: Dictionary in v.session.quest_board.notices(v.local_slot):
 					if "accept:" + String(n.quest_id) == id:
 						took = String(n.title)
+				if id.begins_with("accept:story:"):
+					took_line = id.trim_prefix("accept:story:")
 				note("act", "", "I took on: " + took)
 				break
 	await close()
@@ -451,6 +454,9 @@ var _answered := false
 func try_errand() -> void:
 	if took == "":
 		return
+	if took_line != "":
+		await follow_errand()
+		return
 	p.doing = "trying the errand"
 	var pin := {}
 	for q: Dictionary in v.session.surfaces.player_state(v.local_slot).get("map_pins", []):
@@ -480,6 +486,62 @@ func try_errand() -> void:
 		await p.go(to, 3.0)
 	note("act", "", "I went to the mark of my errand (%d m from where I stood). %s" % [roundi(from), "I could do there: " + p.hud_prompt() if p.hud_prompt() != "" else "There was nothing there for me to do."])
 	await p.idle(4.0)
+
+
+## The notice said whom to ask and where, and the screen says who asks for him next: he goes there, hears it out and gives the
+## first answer that takes him on (never "later" or "leave it"). At most four people at a time; whom he misses he misses.
+func follow_errand() -> void:
+	if took_line == "":
+		return
+	p.doing = "following the errand"
+	var stories: Object = ValleyLife.of(v).provider("stories")
+	var heard := {}
+	for _k in 6:
+		var spot := {}
+		for s: Dictionary in stories.call(&"spots", v):
+			if String(s.get("line", "")) == took_line and not heard.has(String(s["at"]) + str(s.get("who", {}))):
+				spot = s
+		if spot.is_empty():
+			break
+		var at: Vector3 = spot["pos"]
+		heard[String(spot["at"]) + str(spot.get("who", {}))] = true
+		await come(at, 1.6)
+		var ok := false
+		for k in 9:
+			p.look_at(at)
+			await p.frames(4)
+			if String(v.interact_target().get("id", "")).ends_with(took_line) and p.hud_prompt() != "":
+				ok = true
+				break
+			var a := TAU * k / 8.0
+			await p.walk_keys(at + Vector3(sin(a), 0, cos(a)) * 1.8, 0.5, 2.0)
+		if not ok:
+			note("act", "", "I went to where %s should be and could not speak with them." % String((spot.get("who", {}) as Dictionary).get("name", "somebody")))
+			continue
+		var pr := p.hud_prompt()
+		await p.key("E")
+		await p.frames(10)
+		var before: Array = []
+		for _d in 5:
+			var w := card_words()
+			if w.is_empty():
+				break
+			show("My errand (%s)" % pr, w.filter(func(t: String) -> bool: return t.length() < 12 or not before.has(t)))
+			before = w
+			var pick := ""
+			var said := ""
+			for id: String in p.card_ids():
+				var b: Button = v.hud_orchestrator.interaction_card.call(&"choice_button", id) as Button
+				if pick == "" and b != null and not b.disabled and not id in ["no", "refuse"] and not ["leave", "close", "later", "give_up"].any(func(x: String) -> bool: return id.contains(x)):
+					pick = id
+					said = b.text
+			if pick == "":
+				break
+			if not await p.press_card(pick):
+				break
+			note("act", "", "I said: " + said)
+			await p.frames(10)
+		await close()
 
 
 # ------------------------------------------------------------------ the roads
@@ -741,6 +803,7 @@ func _run() -> void:
 	await wait_until(18.0)
 	await p.go(Vector3(0, 0, -8), 3.0)
 	await talk_round(2, 60.0)
+	await follow_errand()
 	print("== DAY 1 done %s, wall %d s" % [p.clock_str(), (Time.get_ticks_msec() - wall) / 1000])
 	await bed()
 	# ---- the second
@@ -763,12 +826,14 @@ func _run() -> void:
 	await talk_round(4, 120.0)
 	await wait_until(8.0)
 	await read_stall(true)
+	await follow_errand()
 	await road_walk(1, road_s)
 	await read_pages()
 	await wait_until(18.5)
 	await p.go(Vector3(0, 0, -8), 3.0)
 	await talk_round(3, 90.0)
 	await answer_caller()
+	await follow_errand()
 	probe("day3")
 	await bed()
 	write_all()
