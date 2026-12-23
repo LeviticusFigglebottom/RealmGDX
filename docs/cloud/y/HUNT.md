@@ -1,6 +1,6 @@
 # Cloud Y: the hunt (ledger A05, with N's G150)
 
-Branch `claude/cloud-y-hunt`, on `claude/cloud-y-scenic2` `25c198912`. Linux headless; NOT GPU-verified.
+Branch `claude/cloud-y-hunt2`, on `claude/cloud-y-next` `df987def4`. Linux headless; NOT GPU-verified.
 
 Hunting was a row of cards. Now it is one hunt, with bow and body, for every ground whose beast has a body in the game: Stag Hollow
 and the warren in the valley; red and roe deer, rabbits, hares and wild boar in the wide country.
@@ -22,6 +22,9 @@ and the warren in the valley; red and roe deer, rabbits, hares and wild boar in 
 5. **He dresses it.** E, 40 minutes: two or three measures of meat and a hide.
 6. **He sells.** The produce buyer at the market cross takes the meat and, new, the hides and all game (also what snares and dens gave,
    which no buyer in town took before).
+
+The day's herd is set down beyond its ground as one comes from the nearest town, so that the prints are met before the beasts, and a
+frightened herd runs as one: each for itself, two frights had strewn five deer over 140 m and there was nothing left to follow.
 
 A beast taken is one fewer in the ground: Stag Hollow holds ten to begin with and never falls below its two hidden pairs. Hunted that
 low its prints are old and no herd stands there until the seasonal logistic (PLACES.md, "The population") has brought some back.
@@ -86,3 +89,19 @@ A new beast is one word in `bodies` once `WildlifeHerds` has a species and `land
 from standing height, and lead the eye? (2) Beside the herd, crouched, 15 m off: heads up in the wind. (3) A deer hit on the run: is the
 blood seen at dusk, and is it right for gore "low"? (4) The dead deer on level and sloping ground. (5) A red stag shot: 40 s after the
 fall the encounter takes its body and the carcass takes its place; is there a jump?
+
+## What is proved
+
+On `f138d188f` (after it only this document), headless Linux, 0 script errors:
+
+| Test | Result |
+| --- | --- |
+| `test_wild_hunt_journey` (New Journey, keys: warden, prints, wind, stalk, shot, F5/F9, dressing, buyer, a hollow hunted out) | 12/12; one arrow from 14 m; planted: no nose, no growth |
+| `test_wild_places_journey` / `test_wild_country_nests` | 13/13 / 8/8 |
+| `test_n_hunt_e2e` / `test_ws7_economy` / `test_grounded_props` | 7/7 / 57/57 / 62/62 |
+| `test_wild_places_data` / `test_n_land_unit` (before the herd's repair, which touches neither) | 14/14 / 32/32 |
+
+Set by code in the journey, and said there: the hour, a fresh west wind, one placing upwind, the arrow that only wounds.
+
+**Not proved:** any frame; the hunt in the country by keys (only its grounds and rules); a hunt from the saddle or with a crossbow or
+spear by keys; the noise of a gait by keys at its three distances (the wind has its planted fault, the ears only the unit test).
