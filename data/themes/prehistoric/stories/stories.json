@@ -2,8 +2,8 @@
   "schema": "realm-stories-words/1",
   "_doc": "Prehistoric words over data/stories/stories.json (StoryEngine.themed; docs/cloud/mq/STORIES.md \"Theme words\"): shared words, anchor names, site names and figure names. Anchor places, schema and structure stay the base file's; a figure list keeps its length.",
   "you": "you",
-  "prompt": "[E] Speak with {who}",
-  "prompt_custom": "[E] {text}",
+  "prompt": "[@interact] Speak with {who}",
+  "prompt_custom": "[@interact] {text}",
   "leave": "Go",
   "later": "Not now",
   "put_aside": "Put this business aside",
@@ -62,7 +62,7 @@
   },
   "singer": {
     "name": "the story-singer",
-    "prompt": "[E] Listen to the story-singer",
+    "prompt": "[@interact] Listen to the story-singer",
     "title": "What they sing at the long hearth",
     "subtitle": "Songs of {home}",
     "none": "Old songs, about old hunts. Nobody has made a new one in many winters."
