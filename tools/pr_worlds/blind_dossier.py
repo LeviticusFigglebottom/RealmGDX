@@ -11,7 +11,7 @@ chooses. A talk's answer is given whole, also where it repeats itself. A row alr
 import hashlib, json, re, sys
 
 MOST = 2300
-TALK = 1000
+TALK = 1000                     # fewer when the rest that is always given is long
 FORBIDDEN = ["Old Empire", "Dark Age", "Free Cities", "Frontier Colonies", "Shattered Provinces", "Wide Country", "daggerfall", "preset",
              "One vast realm rules", "Few hearths are left", "Rich trading cities", "Young settlements cut", "A dozen feuding", "A wide land thick"]
 CHROME = re.compile(r"^(Leave|Close|Not now|Q / E.*|‹.*|›.*|Pages|Active \(.*|Settled \(.*|Full|Light|None|HINTS|All Entries|Clear|Inventory|Map|Market|Crafting|Chronicle|Realm >|"
@@ -84,7 +84,8 @@ def rows(run):
                 road = src.startswith("On the road") or src == "Then"
                 if src != "Then":
                     group[0] += 1
-                got = new(parts, 9 if road else 40, 600)
+                mine = src.startswith("My errand")             # what he answered stands below it; the other answers are left out
+                got = new(parts, 9 if road else 3 if mine else 40, 420 if mine else 600)
                 if got:
                     add("road" if road else "card", "%s: %s" % (src.replace("[@interact] ", ""), " · ".join(got)))
         elif k == "said":
@@ -143,8 +144,9 @@ def main():
     draw = lambda r: hashlib.sha1(r["line"].encode()).hexdigest()
     total = sum(words(r["line"]) for r in rs if r["tag"] not in SPOKEN and r["tag"] not in LOOSE)
     spoken = 0
+    talk = min(TALK, MOST - total)
     for r in sorted((r for r in rs if r["tag"] in SPOKEN), key=lambda r: (SPOKEN[r["tag"]], draw(r))):
-        r["gone"] = spoken >= TALK
+        r["gone"] = spoken >= talk
         spoken += 0 if r["gone"] else words(r["line"])
     total += spoken
     loose = {}
