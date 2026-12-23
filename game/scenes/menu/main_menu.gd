@@ -2356,8 +2356,9 @@ func _build_realm_page() -> void:
 	grid.columns = 3
 	_realm_cards = grid
 	_fit_realm_cards()
-	if not get_viewport().size_changed.is_connected(_fit_realm_cards):
-		get_viewport().size_changed.connect(_fit_realm_cards)
+	var cards_vp := get_viewport()      # null when the page is built before the menu is in the tree
+	if cards_vp != null and not cards_vp.size_changed.is_connected(_fit_realm_cards):
+		cards_vp.size_changed.connect(_fit_realm_cards)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override(&"h_separation", 12)
 	grid.add_theme_constant_override(&"v_separation", 12)
