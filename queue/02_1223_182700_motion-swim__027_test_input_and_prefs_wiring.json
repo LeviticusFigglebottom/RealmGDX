@@ -1,1 +1,0 @@
-{"req": "1223_182700_motion-swim", "name": "test_input_and_prefs_wiring", "wt": "/home/user/w/swim", "cmd": "exec $G --headless --path game --script res://actors/player/tests/test_input_and_prefs_wiring.gd", "guard": 1500, "mem": 2.4}

@@ -3,7 +3,7 @@
 **Branches of mine:** only `claude/cloud-gt3-runner`: the scripts I run with and the queue as it stood (README there; works as it is, no game code, nothing to merge). `claude/cloud-gt3-peoples` is an older session's.
 
 **Next three steps, in this order**
-1. `1223_181003_nature_b` (claude/prod-nature-join 48a763c1), on the lead's word (14:01 ET) ahead of everything: it gates the next join of the ground. Order: region_sweep, home_land, z_belorgard_fit, out_of_the_water, every_script_loads, biome_flora, home_plants, nature, caches.
+1. (done, 19:33 UTC: `1223_181003_nature_b`, claude/prod-nature-join 48a763c1, nine of nine green; it gated the next join of the ground.)
 2. `1223_155637_one-playtest3_b`: rows test_sk_might to test_wild_scenic of the core list on the FROZEN claude/pc-playtest3 5ab9c11b (GT7 1 to 228, GT4, GT6, GT8, GT5 the rest). Greens on b39e1a4d and c6f5dee3 are not repeated.
 3. Then, newest commit first: motion-swim 78f6c796, creatures 999af14f, worldgen-home 200a955b (181215, 181347), worldgen-water 43174f3a (174337, 162523), the leftovers of 161446 and 163937.
 

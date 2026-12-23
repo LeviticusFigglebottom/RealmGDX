@@ -544,3 +544,17 @@
 19:18:01 1223_181003_nature_b {'name': 'test_region_sweep', 'verdict': 'PASS', 'rc': 0, 'sec': 668, 'peak': 3.3, 'se': 0, 'leak': False, 'beside': 2, 'end': '19:18'}
 19:18:03 1223_180636_creatures {'name': 'test_beast_tracks.on_999af14f', 'verdict': 'PASS', 'rc': 0, 'sec': 2, 'peak': 0, 'se': 0, 'leak': False, 'beside': 2, 'end': '19:18'}
 19:20:28 1223_181003_nature_b {'name': 'test_home_land', 'verdict': 'PASS', 'rc': 0, 'sec': 1019, 'peak': 3.6, 'se': 0, 'leak': True, 'beside': 3, 'end': '19:20'}
+19:21:36 1223_181003_nature_b {'name': 'test_z_belorgard_fit', 'verdict': 'PASS', 'rc': 0, 'sec': 863, 'peak': 3.2, 'se': 0, 'leak': True, 'beside': 2, 'end': '19:21'}
+19:25:27 1223_181003_nature_b {'name': 'test_biome_flora', 'verdict': 'PASS', 'rc': 0, 'sec': 298, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '19:25'}
+19:26:42 1223_155637_one-playtest3_b {'name': 'test_w_dear_morning.on_5ab9c11b', 'verdict': 'PASS', 'rc': 0, 'sec': 74, 'peak': 3.2, 'se': 0, 'leak': True, 'beside': 2, 'end': '19:26'}
+19:28:47 1223_181003_nature_b {'name': 'test_home_plants', 'verdict': 'PASS', 'rc': 0, 'sec': 430, 'peak': 3.7, 'se': 0, 'leak': True, 'beside': 2, 'end': '19:28'}
+19:30:23 1223_181003_nature_b {'name': 'test_nature', 'verdict': 'PASS', 'rc': 0, 'sec': 95, 'peak': 4.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '19:30'}
+19:31:04 1223_191548_creatures {'name': 'test_db_kinds', 'verdict': 'PASS', 'rc': 0, 'sec': 41, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 3, 'end': '19:31'}
+19:32:26 1223_155637_one-playtest3_b {'name': 'test_fix_defeat.on_5ab9c11b', 'verdict': 'PASS', 'rc': 0, 'sec': 343, 'peak': 3.3, 'se': 0, 'leak': True, 'beside': 2, 'end': '19:32'}
+19:32:30 1223_155637_one-playtest3_b {'name': 'test_region_defeat_wake.on_5ab9c11b', 'verdict': 'PASS', 'rc': 0, 'sec': 127, 'peak': 3.2, 'se': 0, 'leak': True, 'beside': 2, 'end': '19:32'}
+19:33:18 1223_181003_nature_b {'name': 'test_out_of_the_water', 'verdict': 'PASS', 'rc': 0, 'sec': 914, 'peak': 2.9, 'se': 0, 'leak': True, 'beside': 2, 'end': '19:33'}
+19:33:52 1223_182700_motion-swim {'name': 'test_input_and_prefs_wiring', 'verdict': 'PASS', 'rc': 0, 'sec': 32, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 3, 'end': '19:33'}
+19:34:25 1223_182700_motion-swim {'name': 'test_player_screens', 'verdict': 'PASS', 'rc': 0, 'sec': 32, 'peak': 2.0, 'se': 0, 'leak': False, 'beside': 3, 'end': '19:34'}
+19:34:32 1223_155637_one-playtest3_b {'name': 'test_voice_names.on_5ab9c11b', 'verdict': 'PASS', 'rc': 0, 'sec': 74, 'peak': 3.1, 'se': 0, 'leak': True, 'beside': 2, 'end': '19:34'}
+19:34:57 1223_182700_motion-swim {'name': 'test_horse_ride', 'verdict': 'PASS', 'rc': 0, 'sec': 30, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 3, 'end': '19:34'}
+19:36:05 1223_155637_one-playtest3_b {'name': 'test_defeat_frame.on_5ab9c11b', 'verdict': 'PASS', 'rc': 0, 'sec': 219, 'peak': 3.3, 'se': 0, 'leak': True, 'beside': 2, 'end': '19:36'}
