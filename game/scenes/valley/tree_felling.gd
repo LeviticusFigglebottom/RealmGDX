@@ -540,7 +540,7 @@ func interact(c: Dictionary) -> bool:
 	a.vitals.spend(float(R.get("stamina", 25.0)))
 	ValleyLand.of(host)._reconcile(slot)
 	ValleyLand.of(host).pass_time(int(R.get("minutes", 40)))
-	rec.left = int((r as Dictionary)["left"])
+	rec.left = int((_store().felled[id] as Dictionary)["left"])
 	var b := (rec.pivot as Node3D).global_transform
 	var end := b * Vector3(0.0, keep_m(rec), 0.0)
 	_chips(end, a.global_position - end, 1.6)
