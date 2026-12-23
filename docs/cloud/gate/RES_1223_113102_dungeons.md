@@ -1,4 +1,4 @@
-# Result 1223_113102_dungeons (final, 18:15 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 1 to come, 18:16 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -500,5 +500,7 @@ test_db_kinds is 21 of 21 on the base: the reds are this branch's. **test_db_jud
 **BT5 is this branch's:** claude/one 022f0390 has test_db_bots 21 of 21 here.
 
 **test_site_dungeon_build on a6cbcbc2: 99 of 100; red is beast_nest,** seed 8919, tier 2, level 0: link K00 at (381, 36, 416) and the top of its stair out of reach. That one kind runs on claude/one too (BASE_). test_site_dungeon_play green (29, `--seeds 2`).
+
+beast_nest builds clean on claude/one (4 of 4), so that stair is this branch's as well. test_site_dungeon_entrance: all 25 entrances green. The missed note (SR3 of test_s_site_dungeon_reach, red at 9d3e7139 and 0e2da5ade) runs once more on a6cbcbc2.
 
 
