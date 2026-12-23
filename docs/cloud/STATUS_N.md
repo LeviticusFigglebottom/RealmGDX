@@ -12,7 +12,9 @@ Started 10:00 UTC. Linux headless; NOT GPU-verified. `cloud-n-living` now holds 
 | --- | --- | --- |
 | the joined branch (month, copper, hands, rod, hunt, drowning, cart, horse's keep, fast roads) | `claude/cloud-n-living` | **superseded by `cloud-n-full`.** 46 of 51 suites ran, green but for `test_n_band_e2e` PLACES (2 rows), red word for word on next3 itself. Z: do not take this one |
 | V118 his house has an inside | `claude/cloud-n-home-inside` f522db499 | done: e2e 47/47 by keys with F5/F9 and Continue, six planted reds; home 60/60, weave 51/51, family 63/63 |
-| A14 broken nights | `claude/cloud-n-waking` | done: e2e 33/33 on the join |
+| A14 broken nights | `claude/cloud-n-waking` c3f237b01 | done: unit 23/23, e2e 48/48, seven planted reds, eleven neighbours green |
+| a line a day in the book of his own business (QA V109) | `claude/cloud-n-daily` | done, its unit test runs in the gate |
+| services by role on W's `TownDuties`: healer, inn, dice, barrel, buyer, wedding, plot | `claude/cloud-n-roles` | in work, on W's `cloud-w-duties` |
 | (1)c a second plot, at Halungard | `claude/cloud-n-second-plot` fd302a688 | done: unit 30/30, e2e 10/10, month 11/11; everything running brings 201 a day on days 21 to 30, 228 later (bound 332) |
 | A107, A108: cards and cheating at the Flagon's table, the keeper's share, ballads with a subject | `claude/cloud-n-tavern` | done: unit 12/12, e2e 13/13, family 63/63 and 21/21, m11 26/26; planted: cut, blind, deaf, each red |
 | A11: "Chilled" was shown and did nothing in the default needs mode; with full needs every hero had half his breath on any cool day | `claude/cloud-n-cold` | done: e2e 7/7, planted red; neighbours to run on the join |
@@ -20,6 +22,9 @@ Started 10:00 UTC. Linux headless; NOT GPU-verified. `cloud-n-living` now holds 
 | **all of these joined, on `cloud-z-next4` 818bd4e47** | `claude/cloud-n-full` 313e520e7 | the full gate is running (about 75 suites). **Z: this is the one that will come** |
 
 **QA's ROWS_3, cured on `cloud-n-living`:** the heir's own parent is kin and no suitor any more, nor are the parent's kin (old saves too; planted); a child of a few days is "still too small for the road": handing on by choice needs twenty days. A death under permadeath still passes to whatever child there is.
+**To every lane, a fault cured on `cloud-n-full`:** hours that pass moved the sky's hour and never its day. After each sleep the roads had the same people in the same places, and market day never came for a man who slept. The sky's day now moves over midnight and is saved and brought back (`ValleyOrientation`). Who counts days off the sky will see them pass.
+**For the lead, nights:** the inn and one's own bed are never broken: an unbroken night is what they sell. About one night in ten breaks *when somebody is in hearing*; on his plot that is one in 27 if the crag's band is dead. `chance` in `data/ai/night_waking.json` raises it.
+
 **An heir must grow up (lead, 08:58 ET), on `cloud-n-full`:** a child of less than twenty days takes no seat, by the talk, by the ledger's page or after a death; one gate, in the sim's `execute_heir_succession`. With only a small child a fall under permadeath goes as without an heir (X's rule). If the named heir is small and another is grown, the grown one takes it up.
 **For the lead:** (1) a child comes two days after the wedding. I would make it ten. Yes? (2) With the country off, the roster's upland town is now called Halungard everywhere a player reads, so that carts and signpost name one place. Keep it? (3) The buyer at the market cross takes timber now.
 **Prices after the granary fire, measured on next3's Chronicle (two seeds, 90 days):** they do come down. Four times the fair price until about day 8 to 10, 2.6 and 1.8 on day 14, fair again between day 30 and 45, cheap by day 60. The town grows about 170 to 200 measures a day above what it eats, against 54000 burnt. QA looked on the eighth morning. I would leave the rule; what lacks is somebody who says "it is easing". To be measured again on PR's next5.
