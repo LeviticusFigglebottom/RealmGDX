@@ -657,6 +657,8 @@ $godotSuites = @(
     # commands on a sim clock; bands (steady clears tier 1, expert deaths, no untold deaths, dead ends, repeats, stuck,
     # time) each with a planted fault (~8 min). Full mode: world/dungeons/db/tools/run_db_bots.gd (docs/cloud/db/BOTS.md).
     @{ Name = "test_db_bots"; Script = "res://world/dungeons/db/tests/test_db_bots.gd" },
+    @{ Name = "test_dungeon_roost"; Script = "res://world/dungeons/tests/test_dungeon_roost.gd" },
+    @{ Name = "test_roost_beast"; Script = "res://world/dungeons/tests/test_roost_beast.gd" },
     @{ Name = "test_l10n_locale_pack_override"; Script = "res://polish/tests/test_l10n_locale_pack_override.gd" },
     @{ Name = "test_m12_structure_registry_planner_coverage"; Script = "res://world/structures/tests/test_m12_structure_registry_planner_coverage.gd" },
     @{ Name = "test_m13_sdk_scaffold_roundtrip"; Script = "res://core/tests/test_m13_sdk_scaffold_roundtrip.gd" },

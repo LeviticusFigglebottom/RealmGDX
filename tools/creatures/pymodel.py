@@ -10,7 +10,7 @@ import numpy as np
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "creatures")
 S = 1 / 16.0
-KINDS = {"matte": 0, "coat": 1, "hair": 2, "leather": 3, "metal": 4, "eye": 5, "glow": 6}
+KINDS = {k: i for i, k in enumerate("matte coat hair leather metal eye glow cloth veil slime flame water leaf scale membrane chitin air ember crystal stone".split())}
 
 
 def V(*a):
@@ -534,7 +534,8 @@ class Motion:
             while i < len(ks) - 2 and ph > ks[i + 1]["t"]:
                 i += 1
             a, b = ks[i], ks[min(i + 1, len(ks) - 1)]
-            u = smooth((ph - a["t"]) / max(1e-4, b["t"] - a["t"]))
+            u = (ph - a["t"]) / max(1e-4, b["t"] - a["t"])
+            u = min(1, max(0, u)) if c.get("even") else smooth(u)
             for k, w in ((a, 1 - u), (b, u)):
                 addp(k.get("pose", {}), w)
                 for j, q in enumerate(self.legs):

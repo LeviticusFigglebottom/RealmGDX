@@ -1,0 +1,58 @@
+class_name LordShow
+extends RefCounted
+## What a lord of a hall shows of his fight: which clip answers to the stroke he is making, and what is left on his body.
+##
+## The rules put two things in his record: `tell`, the shape of the wind-up now on him (`heavy` PARRY, `sweep` NO PARRY,
+## `gaze` LOOK AWAY, "" a plain blow; a named stroke has a clip of its own name), and `turns_s`, how long before it lands
+## a false stroke turns into its other shape (0: it is what it seems). `tell` may already have changed when it has turned.
+## A body made for this has the clips `rear`/`strike`, `rear2`/`strike2`, `blow` (wind-up to 0.5, then the stroke),
+## `feint` and `reel`; any other body is not touched.
+##
+## Its file also says what one takes from it by hand: `trophy` {parts, bone, at: metres in the body's own frame as it lies,
+## low: how high its lowest point is then}, with a coat `taken` (the body without it) and a coat `alone` (it without the body).
+
+
+static func is_lord(spec: Dictionary) -> bool:
+	return spec.has("trophy")
+
+
+## Which clip and how far in it, for `clip` "rear" or "strike" at `phase` (a strike's phase: 0.55 is the landing).
+## `left_s` until it lands, `whole_s` the whole wind-up, `strike_s` the part of it that is drawn as the stroke itself.
+static func stroke(spec: Dictionary, tell: String, turns_s: float, clip: String, phase: float, left_s: float, whole_s: float, strike_s: float) -> Array:
+	var clips := spec.get("clips", {}) as Dictionary
+	var fe := spec.get("feint", {}) as Dictionary
+	if turns_s > 0.0 and not fe.is_empty():
+		var turn := float(fe["turn"])
+		var end := float(fe["end"])
+		if clip == "strike":
+			return [String(fe["hit"]), phase] if fe.has("hit") else ["feint", lerpf(end, 1.0, phase)]
+		if left_s > turns_s:
+			return ["feint", turn * clampf((whole_s - left_s) / maxf(whole_s - turns_s, 0.05), 0.0, 1.0)]
+		return ["feint", lerpf(turn, end, clampf((turns_s - left_s) / maxf(turns_s - strike_s, 0.05), 0.0, 1.0))]
+	match tell:
+		"heavy":
+			return [clip, phase]
+		"sweep":
+			return [clip + "2", phase]
+		"gaze":
+			if clips.has("gaze"):
+				return ["gaze", phase * 0.8 if clip == "rear" else lerpf(0.8, 1.0, phase)]
+	if clips.has("blow"):
+		return ["blow", phase * 0.5 if clip == "rear" else 0.5 + phase * 0.5]
+	return [clip, phase]
+
+
+## The coat of a lord's body: whole, without what was taken from it, or only that.
+static func coat(spec: Dictionary, now: int, taken: bool, alone: bool) -> int:
+	if not taken and not alone:
+		return now
+	return maxi(0, (spec.get("coats", {}) as Dictionary).keys().find("alone" if alone else "taken"))
+
+
+## Where the thing lies that is taken by hand, for a body drawn at `at` (its transform): where a hand reaches for it.
+static func trophy_at(spec: Dictionary, at: Transform3D, alone: bool) -> Vector3:
+	var t := spec.get("trophy", {}) as Dictionary
+	if t.is_empty():
+		return at.origin
+	var p := t["at"] as Array
+	return at * Vector3(float(p[0]), float(p[1]) - (float(t["low"]) if alone else 0.0), float(p[2]))
