@@ -109,8 +109,8 @@ func _go(at: Vector3i, low := false) -> bool:
 
 
 ## He fell, or went back up, while he was at it: the level he was on is no longer there.
-func _gone(pl: SitePostsLive) -> bool:
-	return not is_instance_valid(pl) or not pl.is_inside_tree() or bot.hero.is_down()
+func _gone(pl: Variant) -> bool:
+	return not is_instance_valid(pl) or not (pl as Node).is_inside_tree() or bot.hero.is_down()
 
 
 func _low(on: bool) -> void:
