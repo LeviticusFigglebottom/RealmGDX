@@ -305,7 +305,8 @@ func use_item(iid: int) -> Dictionary:
 	if not bool(r.get("ok", false)):
 		return r
 	out["spent"] = true
-	var ate: Dictionary = (r.get("effect", {}) as Dictionary).get("meal", {}) if r.get("effect") is Dictionary else {}
+	var done: Dictionary = r["result"] if r.get("result") is Dictionary else r
+	var ate: Dictionary = (done.get("effect", {}) as Dictionary).get("meal", {}) if done.get("effect") is Dictionary else {}
 	if not ate.is_empty():               # cloud W: what a cooked dish did (TableRules)
 		out["food"] = float(out["food"]) * float(ate["food_share"])
 		out["meal_line"] = String(ate["line"])

@@ -85,12 +85,18 @@ static func effect(led: ItemLedger, it: ItemModel, now: int) -> Dictionary:
 			_:
 				continue
 		minutes = maxf(minutes, float(b.get("minutes", 0.0)))
+	var hours := float(heat["hours"])
+	for inp: Variant in (it.craft_spec.get("inputs", []) as Array):
+		var bend: Dictionary = (d["ingredients"] as Dictionary).get(String((inp as Dictionary).get("ingredient", "")), {})
+		stamina *= float(bend.get("stamina", 1.0))
+		warmth *= float(bend.get("warmth", 1.0))
+		hours *= float(bend.get("hours", 1.0))
 	stamina = clampf(stamina * k, 0.0, float(d["stamina_most"]))
 	warmth = clampf(warmth * k, 0.0, float(d["warmth_most"]))
 	if stamina < 0.005 and warmth < 0.02:
 		return {}
 	return {"id": it.base_id, "label": word("fed_warm" if stamina >= 0.005 and warmth >= 0.02 else ("fed" if stamina >= 0.005 else "warm")), "slot": MEAL,
-		"stamina_bonus": snappedf(stamina, 0.001), "warmth_bonus": snappedf(warmth, 0.001), "remaining_hours": snappedf(minutes / 60.0 * float(heat["hours"]), 0.1)}
+		"stamina_bonus": snappedf(stamina, 0.001), "warmth_bonus": snappedf(warmth, 0.001), "remaining_hours": snappedf(minutes / 60.0 * hours, 0.1)}
 
 
 ## How much of its food a dish still gives.

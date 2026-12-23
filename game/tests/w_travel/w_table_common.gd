@@ -79,6 +79,16 @@ func row(id: String) -> Dictionary:
 	return {}
 
 
+## Clicks the card's row of exactly this id ("eat:" = the first that begins so).
+func choose(id: String) -> bool:
+	var r := row(id)
+	if r.is_empty() or not _press_on(card(), String(r.id)):
+		return false
+	keys_pressed += 1
+	await frames(4)
+	return true
+
+
 ## The pack's page opened by its key and a thing on it clicked. The page, or null.
 func look_at_thing(iid: int) -> InventoryScreen:
 	await close_all()

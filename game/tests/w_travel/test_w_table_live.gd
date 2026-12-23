@@ -62,9 +62,9 @@ static func _quicker(now: float, plain: float) -> bool:
 ## Cooks at the open kitchen card; the item id (0 when it did not come off).
 func _cook() -> int:
 	if p.row("make").is_empty() or not bool(p.row("make").get("on", false)):
-		await p.click_choice(["buy"])
-	var got := await p.click_choice(["make"])
-	return int(StationCraft.of(p.v.session).last_by_slot.get(p.v.local_slot, {}).get("item_id", 0)) if got == "make" else 0
+		await p.choose("buy")
+	var got: bool = await p.choose("make")
+	return int(StationCraft.of(p.v.session).last_by_slot.get(p.v.local_slot, {}).get("item_id", 0)) if got else 0
 
 
 func _meal() -> Dictionary:
@@ -83,6 +83,7 @@ func _eat_from_pack(iid: int) -> String:
 		return ""
 	b.pressed.emit()
 	await p.frames(3)
+	print("    clicked %s; the page says: \"%s\"; notice: %s; still there: %s" % [b.text, page.get_error(), p.toast().replace("\n", " | "), p.ledger().get_item(p.v.local_slot, iid) != null])
 	return said
 
 
@@ -115,27 +116,27 @@ func _run() -> void:
 		await _finish()
 		return
 	for _i in 3:
-		await p.click_choice(["buy"])
+		await p.choose("buy")
 	var stew := await _cook()
 	var said := String(p.read_card().get("notice", ""))
 	_ok("TB1", stew != 0 and said.contains("Eaten now") and said.contains("Fresh"), "a pot of stew: the card says what it does and how it keeps", said)
-	await p.click_choice(["mode:standard"])
+	await p.choose("mode:standard")
 	var kept := await _cook()                 # one to keep in the pack
-	await p.click_choice(["cycle:process"])
+	await p.choose("cycle:process")
 	var hot := await _cook()
 	await p.close_all()
 	p.v.session.submit_sim_command(slot, &"buy", {"item": "luxury", "qty": 1})      # the Market page's own command
 	await p.station("kitchen")
-	await p.click_choice(["buy"])
-	await p.click_choice(["cycle:process"])
-	await p.click_choice(["cycle:material"])
+	await p.choose("buy")
+	await p.choose("cycle:process")
+	await p.choose("cycle:material")
 	var spiced := await _cook()
 	var rp := _rule(kept)
 	var rh := _rule(hot)
 	var rs := _rule(spiced)
 	_ok("TB5", kept != 0 and hot != 0 and float(rh["stamina_bonus"]) > float(rp["stamina_bonus"]) and float(rh["remaining_hours"]) < float(rp["remaining_hours"]),
 		"a hot, quick fire: stronger and sooner gone", "steady %s, hot %s" % [rp, rh])
-	_ok("TB5", spiced != 0 and (float(rs.get("stamina_bonus", 0.0)) != float(rp["stamina_bonus"]) or float(rs.get("warmth_bonus", 0.0)) != float(rp["warmth_bonus"])), "spice and honey change it", "%s" % rs)
+	_ok("TB5", spiced != 0 and float(rs.get("warmth_bonus", 0.0)) > float(rp["warmth_bonus"]) * 1.3 and float(rs.get("remaining_hours", 0.0)) > float(rp["remaining_hours"]) + 1.0, "spice and honey: warmer, and it lasts longer", "%s" % rs)
 
 	# ---- eaten from the pack
 	var regen0 := p.v.player_actor.vitals.regen_per_s
@@ -206,7 +207,7 @@ func _run() -> void:
 	var c0 := p.purse()
 	var sells := p.row("sell")
 	if bool(sells.get("on", false)):
-		await p.click_choice(["sell"])
+		await p.choose("sell")
 	_ok("TB8", p.ledger().get_item(slot, kept) != null, "the innkeeper does not take it", "%s, purse %d -> %d" % [sells, c0, p.purse()])
 	var hp0 := p.v.player_actor.vitals.hp
 	p.v.player_actor.vitals.hp = minf(hp0, p.v.player_actor.vitals.max_hp - 20.0)        # (hurt a little, to see that it mends nothing)
@@ -238,10 +239,10 @@ func _setting(mode: String) -> void:
 	await p.frames(20)
 	var plain := await _breath()
 	var up := await p.station("kitchen")
-	await p.click_choice(["buy"])
+	await p.choose("buy")
 	var iid := await _cook()
 	var eat := p.row("eat:")
-	await p.click_choice(["eat:"])
+	await p.choose("eat:")
 	var note := String(p.read_card().get("notice", ""))
 	await p.close_all()
 	await create_timer(0.6).timeout
