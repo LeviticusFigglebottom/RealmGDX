@@ -711,6 +711,8 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 			"windup_sec": _cur_windup(rec),
 			"swing": String(rec.get("side", "")) if winding else "",
 			"heavy": winding and bool(rec.get("guard_break_blow", false)),   # cloud DB: no guard holds it, shown in the other colour
+			"tell": String(rec.get("tell", "")) if winding else "",           # cloud DB: a boss's stroke by name (DbBossLive._shape)
+			"gaze_s": maxf(0.0, float(rec.get("gaze_until", 0.0)) - sim_time),    # cloud DB: a gaze lands in so long (the lock lets go)
 			"hostile": true,
 			"aggro": bool(rec.awake),
 			"node": null,

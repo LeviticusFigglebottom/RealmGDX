@@ -270,6 +270,18 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 		for want: String in ["parry", "dodge"]:
 			if not reads.has(want):
 				errs.append("%s:no_%s_read" % [id, want])
+		for i in ph.size():
+			var fe: Dictionary = (ph[i] as Dictionary).get("feint", {}) if ph[i] is Dictionary else {}
+			if fe.is_empty():
+				continue
+			var row: Dictionary = ph[i]
+			var shown: Array = [String(row.get("sig", "")), String(row.get("sig2", ""))] if (row.get("strokes", []) as Array).is_empty() else row.strokes
+			var into := String(fe.get("into", ""))
+			var gone := sigs if (row.get("strokes", []) as Array).is_empty() else strokes
+			if i == 0 or not shown.has(String(fe.get("of", ""))) or not gone.has(into) or into in ["gaze", String(fe.get("of", ""))] or String(fe.get("of", "")) == "gaze":
+				errs.append("%s:phase_%d_feint_unknown" % [id, i])
+			if float(fe.get("turns_s", 0.0)) < float((R.get("feint", {}) as Dictionary).get("turns_min_s", 0.6)):
+				errs.append("%s:phase_%d_feint_too_late" % [id, i])
 		var last := 2.0
 		for i in ph.size():
 			var p: Dictionary = ph[i] if ph[i] is Dictionary else {}

@@ -5,13 +5,17 @@
  "rules": {
   "doc": "Seconds, metres, multipliers. `tell_s` bounds every wind-up a boss shows (a signature wind-up included). `phase_reel_s`: a boss staggers this long as it passes into a new phase (the breath the player gets). `known`: what knowing the weakness changes (blows landed while it winds up deal open_k more when the weakness is `open`; blows of its weak damage type deal weak_k more; its signature wind-ups are shown tell_extra_s longer and the tell line names the answer; a ward needs one anchor fewer). `room`: the room actions a phase may start. `arena`: the fair-arena check against data/dungeons/play_space.json boss_clear and boss_h_min. `endings`: the other ways out. `region`: a boss with region set (the dragon) over the towns about its roost.",
   "tell_s": [0.45, 2.6],
+  "feint_doc": "A phase's feint {of, into, turns_s}: once he has struck `of` in earnest, in this phase or before, his next `of` turns into `into`, and so by turns, turns_s seconds before it lands (at least turns_min_s, and shown as `of` at least show_min_s); the answer is the second shape's. Never in the first phase, in the dark, or under tier_min. A signature's tell_min_s: its wind-up is never shorter (a gaze: time to look away).",
+  "feint": {"tier_min": 2, "turns_min_s": 0.6, "show_min_s": 0.5},
   "signature_every": 3,
   "reads_doc": "What a signature or a named stroke asks for (read): parry (a guard holds it at a price, a parry opens the boss parry_reel_k times as long), dodge (no guard and no parry holds it: its wind-up is shown in the unguardable colour), turn (look away). Every boss has at least one parry and one dodge (lint no_parry_read, no_dodge_read); a phase's sig2 takes turns with its sig.",
   "phase_reel_s": 1.4,
   "body_band": {
    "doc": "What a body may bring to a boss fight, by the site's tier 1..6: the same boss may wear a rat's body or a wyrm's, and the place decides how hard the fight is, not the body's own scale. health [lo, hi]: the body's health x hp_k, kept inside; damage [lo, hi]: the weight of the body's plain blow, kept inside (phases and signatures weigh on it); poise_min: no boss reels at every blow. A boss's own band_k (0.5 to 2.5) multiplies the health he is left with, for a body whose matter breaks under the right weapon.",
-   "health": [[200, 330], [280, 540], [340, 700], [420, 900], [520, 1150], [620, 1450]],
-   "damage": [[10, 15], [14, 24], [16, 28], [18, 33], [20, 38], [22, 43]],
+   "health": [[200, 330], [280, 540], [330, 640], [380, 760], [450, 920], [530, 1100]],
+   "damage": [[10, 15], [14, 24], [15, 26], [16, 28], [18, 31], [20, 34]],
+   "deal_k_doc": "deal_k_max: no stroke weighs more than so many plain blows, phase and signature together: a tell missed once hurts, it does not end the fight from full health.",
+   "deal_k_max": 2.0,
    "escort_doc": "escort: those who come when he calls are his household, not his equals: their health at most this share of the band's low end, their blow at most this share of its low end.",
    "escort": {"health": 0.3, "damage": 0.8},
    "poise_min": 60,
@@ -23,7 +27,7 @@
   "signatures": {
    "heavy": {"read": "parry", "parry_reel_k": 2.2, "windup_k": 1.7, "damage_k": 1.8, "guard_break": false},
    "sweep": {"read": "dodge", "windup_k": 1.5, "damage_k": 1.35, "guard_break": true},
-   "gaze": {"read": "turn", "windup_k": 1.6, "damage_k": 0.0, "hurt": 20.0, "cone_deg": 70.0, "range_m": 14.0, "stamina_k": 0.5}
+   "gaze": {"read": "turn", "tell_min_s": 1.2, "windup_k": 1.6, "damage_k": 0.0, "hurt": 20.0, "cone_deg": 70.0, "range_m": 14.0, "stamina_k": 0.5}
   },
   "known": {"open_k": 1.6, "weak_k": 1.5, "tell_extra_s": 0.3, "ward_less": 1},
   "room": {
@@ -60,8 +64,8 @@
    "named": true, "hp_k": 3.4, "poise": 70,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
-    {"at": 0.66, "windup_k": 0.92, "damage_k": 1.15, "sig": "sweep", "room": ["adds"]},
-    {"at": 0.33, "windup_k": 0.85, "damage_k": 1.3, "sig": "heavy", "room": ["dark"]}
+    {"at": 0.66, "windup_k": 0.92, "damage_k": 1.15, "sig": "sweep", "sig2": "heavy", "room": ["adds"]},
+    {"at": 0.33, "windup_k": 0.85, "damage_k": 1.3, "sig": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["dark"]}
    ],
    "weakness": {"dtype": "heat", "open": true, "from": ["record", "survivor"]},
    "endings": [{"id": "rest", "kind": "rest", "needs_known": true, "forfeit_reward": true, "result": "gone"}]
@@ -72,7 +76,7 @@
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 0.8, "sig": "heavy", "room": []},
     {"at": 0.6, "windup_k": 0.95, "damage_k": 0.9, "sig": "gaze", "room": ["ward"]},
-    {"at": 0.3, "windup_k": 0.88, "damage_k": 1.0, "sig": "sweep", "room": ["collapse"]}
+    {"at": 0.3, "windup_k": 0.88, "damage_k": 1.0, "sig": "sweep", "sig2": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["collapse"]}
    ],
    "weakness": {"dtype": "crush", "open": false, "from": ["record"]},
    "endings": [{"id": "bargain", "kind": "bargain", "needs_known": true, "cost_cp": 0, "forfeit_reward": true, "result": "gone"}]
@@ -82,8 +86,8 @@
    "named": true, "hp_k": 3.0, "poise": 55,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
-    {"at": 0.65, "windup_k": 0.92, "damage_k": 1.1, "sig": "sweep", "room": ["adds"]},
-    {"at": 0.3, "windup_k": 0.85, "damage_k": 1.25, "sig": "heavy", "room": ["fire"]}
+    {"at": 0.65, "windup_k": 0.92, "damage_k": 1.1, "sig": "sweep", "sig2": "heavy", "room": ["adds"]},
+    {"at": 0.3, "windup_k": 0.85, "damage_k": 1.25, "sig": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["fire"]}
    ],
    "weakness": {"dtype": "", "open": true, "from": ["survivor", "rumour"]},
    "endings": [
@@ -117,7 +121,7 @@
      "at": 0.62,
      "windup_k": 0.95,
      "damage_k": 1.1,
-     "sig": "sweep",
+     "sig": "sweep", "sig2": "heavy",
      "room": [
       "ward"
      ]
@@ -127,7 +131,7 @@
      "windup_k": 0.88,
      "damage_k": 1.25,
      "sig": "heavy",
-     "room": [
+     "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": [
       "adds"
      ]
     }
@@ -169,7 +173,7 @@
      "at": 1.0,
      "windup_k": 1.05,
      "damage_k": 1.0,
-     "sig": "sweep",
+     "sig": "sweep", "sig2": "heavy",
      "room": []
     },
     {
@@ -185,8 +189,8 @@
      "at": 0.3,
      "windup_k": 0.9,
      "damage_k": 1.2,
-     "sig": "sweep",
-     "room": [
+     "sig": "sweep", "sig2": "heavy",
+     "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": [
       "fire",
       "collapse"
      ]
@@ -215,9 +219,9 @@
    "id": "smuggler_queen", "sim_archetype": "troll_matriarch", "kinds": ["sewer", "smugglers_cove"], "factions": ["smugglers"], "bodies": ["smugglers", "wreckers", "pirates"],
    "named": true, "hp_k": 3.0, "poise": 45,
    "phases": [
-    {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "room": []},
+    {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "sig2": "heavy", "room": []},
     {"at": 0.6, "windup_k": 0.92, "damage_k": 1.15, "sig": "heavy", "room": ["flood"]},
-    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.25, "sig": "sweep", "room": ["adds"]}
+    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.25, "sig": "sweep", "sig2": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["adds"]}
    ],
    "weakness": {"dtype": "", "open": true, "from": ["rumour"]},
    "endings": [{"id": "take_a_cut", "kind": "bargain", "needs_known": false, "cost_cp": -40, "forfeit_reward": true, "result": "gone"}]
@@ -227,8 +231,8 @@
    "named": true, "hp_k": 3.4, "poise": 40,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
-    {"at": 0.65, "windup_k": 0.9, "damage_k": 1.1, "sig": "sweep", "room": ["adds", "fire"]},
-    {"at": 0.3, "windup_k": 0.82, "damage_k": 1.2, "sig": "heavy", "room": []}
+    {"at": 0.65, "windup_k": 0.9, "damage_k": 1.1, "sig": "sweep", "sig2": "heavy", "room": ["adds", "fire"]},
+    {"at": 0.3, "windup_k": 0.82, "damage_k": 1.2, "sig": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": []}
    ],
    "weakness": {"dtype": "pierce", "open": true, "from": ["rumour"]},
    "endings": [{"id": "tribute", "kind": "bargain", "needs_known": false, "cost_cp": 30, "forfeit_reward": true, "result": "gone"}]
@@ -239,7 +243,7 @@
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
     {"at": 0.6, "windup_k": 0.95, "damage_k": 1.1, "sig": "heavy", "room": ["collapse"]},
-    {"at": 0.3, "windup_k": 0.9, "damage_k": 1.2, "sig": "sweep", "room": ["collapse"]}
+    {"at": 0.3, "windup_k": 0.9, "damage_k": 1.2, "sig": "sweep", "sig2": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["collapse"]}
    ],
    "weakness": {"dtype": "heat", "open": false, "from": ["rumour", "record"]},
    "endings": [
@@ -251,7 +255,7 @@
    "id": "rat_king", "kinds": ["sewer", "warren", "oubliette"], "factions": ["vermin"], "bodies": ["rat_king", "giant_rat"],
    "named": false, "hp_k": 3.0, "poise": 30,
    "phases": [
-    {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "room": ["adds"]},
+    {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "sig2": "heavy", "room": ["adds"]},
     {"at": 0.5, "windup_k": 0.9, "damage_k": 1.15, "sig": "heavy", "room": ["dark"]}
    ],
    "weakness": {"dtype": "heat", "open": false, "from": ["rumour", "survivor"]},
@@ -262,7 +266,7 @@
    "named": false, "hp_k": 2.7, "poise": 80,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
-    {"at": 0.45, "windup_k": 0.85, "damage_k": 1.3, "sig": "sweep", "room": ["adds"]}
+    {"at": 0.45, "windup_k": 0.85, "damage_k": 1.3, "sig": "sweep", "sig2": "heavy", "room": ["adds"]}
    ],
    "weakness": {"dtype": "", "open": true, "from": ["survivor"]},
    "endings": [{"id": "leave_her_be", "kind": "leave", "needs_known": false, "forfeit_reward": true, "result": "gone"}]
@@ -271,9 +275,9 @@
    "id": "deep_serpent", "band_k": 0.72, "kinds": ["cave", "lair", "sunken_temple", "flooded_depth", "beast_nest", "smugglers_cove"], "factions": ["beasts", "great_beast", "drowned"], "bodies": ["giant_serpent", "swamp_croc", "crocodile", "sea_serpent", "pike_monster"],
    "named": false, "hp_k": 2.9, "poise": 60,
    "phases": [
-    {"at": 1.0, "windup_k": 1.0, "damage_k": 0.8, "sig": "sweep", "room": []},
+    {"at": 1.0, "windup_k": 1.0, "damage_k": 0.8, "sig": "sweep", "sig2": "heavy", "room": []},
     {"at": 0.6, "windup_k": 0.92, "damage_k": 0.9, "sig": "heavy", "room": ["flood"]},
-    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.0, "sig": "sweep", "room": []}
+    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.0, "sig": "sweep", "sig2": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": []}
    ],
    "weakness": {"dtype": "cold", "open": false, "from": ["rumour"]},
    "endings": [{"id": "leave_it_the_lake", "kind": "leave", "needs_known": false, "forfeit_reward": true, "result": "gone"}]
@@ -283,8 +287,8 @@
    "named": true, "hp_k": 3.1, "poise": 45,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "gaze", "sig2": "heavy", "room": []},
-    {"at": 0.6, "windup_k": 0.94, "damage_k": 1.1, "sig": "sweep", "room": ["ward"]},
-    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.2, "sig": "gaze", "sig2": "heavy", "room": ["flood"]}
+    {"at": 0.6, "windup_k": 0.94, "damage_k": 1.1, "sig": "sweep", "sig2": "heavy", "room": ["ward"]},
+    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.2, "sig": "gaze", "sig2": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["flood"]}
    ],
    "weakness": {"dtype": "shock", "open": false, "from": ["record"]},
    "endings": [{"id": "offering", "kind": "bargain", "needs_known": false, "cost_cp": 50, "forfeit_reward": false, "result": "gone"}]
@@ -293,8 +297,8 @@
    "id": "flood_spirit", "kinds": ["flooded_depth", "sunken_temple", "sewer"], "factions": ["drowned"], "bodies": ["flood_spirit", "nixie", "kelpie", "marsh_kelpie", "drowned_dead"],
    "named": false, "hp_k": 2.8, "poise": 35,
    "phases": [
-    {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "room": ["flood"]},
-    {"at": 0.5, "windup_k": 0.9, "damage_k": 1.15, "sig": "heavy", "room": ["dark"]}
+    {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "sig2": "heavy", "room": ["flood"]},
+    {"at": 0.5, "windup_k": 0.9, "damage_k": 1.15, "sig": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["dark"]}
    ],
    "weakness": {"dtype": "heat", "open": false, "from": ["record"]},
    "endings": [{"id": "open_the_sluice", "kind": "free", "needs_known": true, "forfeit_reward": false, "result": "gone"}]
@@ -304,8 +308,8 @@
    "named": false, "hp_k": 3.1, "poise": 120,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
-    {"at": 0.6, "windup_k": 0.95, "damage_k": 1.15, "sig": "sweep", "room": ["fire"]},
-    {"at": 0.3, "windup_k": 0.9, "damage_k": 1.25, "sig": "heavy", "room": ["collapse"]}
+    {"at": 0.6, "windup_k": 0.95, "damage_k": 1.15, "sig": "sweep", "sig2": "heavy", "room": ["fire"]},
+    {"at": 0.3, "windup_k": 0.9, "damage_k": 1.25, "sig": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["collapse"]}
    ],
    "weakness": {"dtype": "cold", "open": true, "from": ["record"]},
    "endings": [{"id": "command_word", "kind": "trick", "needs_known": true, "forfeit_reward": false, "result": "gone"}]
@@ -314,9 +318,9 @@
    "id": "ember_wyrm", "kinds": ["lava_depth"], "factions": ["elementals", "great_beast"], "bodies": ["magma_wyrm", "salamander_drake", "fire_elemental", "hearth_drake"],
    "named": false, "hp_k": 3.0, "poise": 70,
    "phases": [
-    {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "room": []},
+    {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "sig2": "heavy", "room": []},
     {"at": 0.6, "windup_k": 0.92, "damage_k": 1.15, "sig": "heavy", "room": ["fire"]},
-    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.25, "sig": "sweep", "room": ["fire", "collapse"]}
+    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.25, "sig": "sweep", "sig2": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["fire", "collapse"]}
    ],
    "weakness": {"dtype": "cold", "open": false, "from": ["rumour", "record"]},
    "endings": [{"id": "quench_the_vent", "kind": "starve", "needs_known": true, "forfeit_reward": false, "result": "sealed"}]
@@ -327,7 +331,7 @@
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
     {"at": 0.6, "windup_k": 0.95, "damage_k": 1.1, "sig": "gaze", "sig2": "sweep", "room": []},
-    {"at": 0.3, "windup_k": 0.9, "damage_k": 1.2, "sig": "gaze", "sig2": "sweep", "room": ["collapse"]}
+    {"at": 0.3, "windup_k": 0.9, "damage_k": 1.2, "sig": "gaze", "sig2": "sweep", "feint": {"of": "sweep", "into": "heavy", "turns_s": 0.8}, "room": ["collapse"]}
    ],
    "weakness": {"dtype": "", "open": true, "from": ["survivor"]},
    "endings": [{"id": "mirror_its_gaze", "kind": "trick", "needs_known": true, "forfeit_reward": false, "result": "slain"}]
@@ -338,7 +342,7 @@
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "gaze", "sig2": "sweep", "room": []},
     {"at": 0.6, "windup_k": 0.92, "damage_k": 1.1, "sig": "heavy", "room": ["dark"]},
-    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.2, "sig": "gaze", "sig2": "sweep", "room": ["adds"]}
+    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.2, "sig": "gaze", "sig2": "sweep", "feint": {"of": "sweep", "into": "heavy", "turns_s": 0.8}, "room": ["adds"]}
    ],
    "weakness": {"dtype": "heat", "open": false, "from": ["rumour"]},
    "endings": [{"id": "her_price", "kind": "bargain", "needs_known": false, "cost_cp": 40, "forfeit_reward": false, "result": "gone"}]
@@ -347,9 +351,9 @@
    "id": "roost_dragon", "sim_archetype": "ashwing_wyrm", "kinds": ["dragon_roost"], "factions": [], "bodies": ["bone_dragon", "frost_wyrm", "magma_wyrm", "sand_wyrm", "hearth_drake", "canyon_wyvern", "prism_drake", "river_drake"], "any_body": true,
    "named": true, "region": true, "hp_k": 4.0, "poise": 140,
    "phases": [
-    {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "room": []},
+    {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "sig2": "heavy", "room": []},
     {"at": 0.66, "windup_k": 0.94, "damage_k": 1.15, "sig": "heavy", "room": ["fire", "collapse"]},
-    {"at": 0.33, "windup_k": 0.88, "damage_k": 1.3, "sig": "sweep", "room": ["dark", "fire"]}
+    {"at": 0.33, "windup_k": 0.88, "damage_k": 1.3, "sig": "sweep", "sig2": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["dark", "fire"]}
    ],
    "weakness": {"dtype": "", "open": true, "from": ["rumour", "record", "survivor"]},
    "endings": [{"id": "tribute", "kind": "bargain", "needs_known": false, "cost_cp": 120, "forfeit_reward": true, "result": "gone"}]
@@ -358,8 +362,8 @@
    "id": "hive_queen", "band_k": 0.7, "kinds": ["insect_hive"], "factions": [], "bodies": ["wasp_queen", "giant_termite", "giant_spider", "ettercap", "gloom_moth"], "any_body": true,
    "named": false, "hp_k": 2.8, "poise": 35,
    "phases": [
-    {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "room": ["adds"]},
-    {"at": 0.5, "windup_k": 0.88, "damage_k": 1.2, "sig": "heavy", "room": ["dark"]}
+    {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "sig2": "heavy", "room": ["adds"]},
+    {"at": 0.5, "windup_k": 0.88, "damage_k": 1.2, "sig": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["dark"]}
    ],
    "weakness": {"dtype": "heat", "open": false, "from": ["rumour"]},
    "endings": [{"id": "smoke_it_out", "kind": "starve", "needs_known": false, "forfeit_reward": false, "result": "sealed"}]
@@ -369,8 +373,8 @@
    "named": true, "hp_k": 3.0, "poise": 70,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
-    {"at": 0.6, "windup_k": 0.92, "damage_k": 1.1, "sig": "sweep", "room": ["adds"]},
-    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.2, "sig": "heavy", "room": ["dark"]}
+    {"at": 0.6, "windup_k": 0.92, "damage_k": 1.1, "sig": "sweep", "sig2": "heavy", "room": ["adds"]},
+    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.2, "sig": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["dark"]}
    ],
    "weakness": {"dtype": "", "open": true, "from": ["survivor"]},
    "endings": [{"id": "open_the_cells", "kind": "free", "needs_known": true, "forfeit_reward": false, "result": "slain"}]
@@ -380,8 +384,8 @@
    "named": true, "hp_k": 2.8, "poise": 30,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "gaze", "sig2": "heavy", "room": []},
-    {"at": 0.6, "windup_k": 0.92, "damage_k": 1.1, "sig": "sweep", "room": ["dark"]},
-    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.2, "sig": "gaze", "sig2": "heavy", "room": ["adds"]}
+    {"at": 0.6, "windup_k": 0.92, "damage_k": 1.1, "sig": "sweep", "sig2": "heavy", "room": ["dark"]},
+    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.2, "sig": "gaze", "sig2": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["adds"]}
    ],
    "weakness": {"dtype": "sanctity", "open": false, "from": ["record"]},
    "endings": [{"id": "return_the_ring", "kind": "rest", "needs_known": true, "forfeit_reward": false, "result": "gone"}]
@@ -391,8 +395,8 @@
    "named": false, "hp_k": 3.0, "poise": 80,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
-    {"at": 0.6, "windup_k": 0.92, "damage_k": 1.15, "sig": "sweep", "room": ["collapse"]},
-    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.25, "sig": "heavy", "room": ["dark"]}
+    {"at": 0.6, "windup_k": 0.92, "damage_k": 1.15, "sig": "sweep", "sig2": "heavy", "room": ["collapse"]},
+    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.25, "sig": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["dark"]}
    ],
    "weakness": {"dtype": "heat", "open": false, "from": ["rumour"]},
    "endings": [{"id": "return_the_crown", "kind": "rest", "needs_known": true, "forfeit_reward": true, "result": "gone"}]
@@ -402,8 +406,8 @@
    "named": true, "hp_k": 2.9, "poise": 40,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "gaze", "sig2": "heavy", "room": []},
-    {"at": 0.6, "windup_k": 0.92, "damage_k": 1.1, "sig": "sweep", "room": ["adds"]},
-    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.2, "sig": "gaze", "sig2": "heavy", "room": ["dark"]}
+    {"at": 0.6, "windup_k": 0.92, "damage_k": 1.1, "sig": "sweep", "sig2": "heavy", "room": ["adds"]},
+    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.2, "sig": "gaze", "sig2": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["dark"]}
    ],
    "weakness": {"dtype": "cut", "open": false, "from": ["rumour", "record"]},
    "endings": [{"id": "answer_the_riddle", "kind": "trick", "needs_known": true, "forfeit_reward": false, "result": "gone"}]
@@ -413,8 +417,8 @@
    "named": true, "hp_k": 3.0, "poise": 60,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
-    {"at": 0.6, "windup_k": 0.92, "damage_k": 1.1, "sig": "sweep", "room": ["collapse"]},
-    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.2, "sig": "heavy", "room": ["adds"]}
+    {"at": 0.6, "windup_k": 0.92, "damage_k": 1.1, "sig": "sweep", "sig2": "heavy", "room": ["collapse"]},
+    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.2, "sig": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["adds"]}
    ],
    "weakness": {"dtype": "", "open": true, "from": ["survivor"]},
    "endings": [{"id": "spare", "kind": "spare", "needs_known": false, "from_phase": 2, "forfeit_reward": false, "result": "gone"}]
@@ -425,11 +429,11 @@
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
     {"at": 0.6, "windup_k": 0.92, "damage_k": 1.1, "sig": "gaze", "room": ["ward"]},
-    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.2, "sig": "sweep", "room": ["adds", "dark"]}
+    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.2, "sig": "sweep", "sig2": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["adds", "dark"]}
    ],
    "weakness": {"dtype": "sanctity", "open": true, "from": ["record", "rumour"]},
    "endings": [{"id": "spare", "kind": "spare", "needs_known": false, "from_phase": 2, "forfeit_reward": false, "result": "gone"}]
   },
-    {"id": "vault_warden", "host": "vault", "kinds": [], "factions": [], "bodies": ["draugr"], "named": false, "hp_k": 2.0, "poise": 80, "strokes": {"overhead": {"read": "parry", "parry_reel_k": 1.8, "windup_k": 1.25, "damage_k": 1.3, "cone_deg": 44.0, "commit_s": 0.42, "reach_add_m": 0.5}, "left_cut": {"windup_k": 0.9, "damage_k": 0.85, "cone_deg": 170.0, "commit_s": 0.35, "reach_add_m": 0.2}, "right_cut": {"windup_k": 0.9, "damage_k": 0.85, "cone_deg": 170.0, "commit_s": 0.35, "reach_add_m": 0.2}, "thrust": {"windup_k": 1.05, "damage_k": 1.1, "cone_deg": 26.0, "commit_s": 0.4, "reach_add_m": 1.0}, "great_sweep": {"read": "dodge", "windup_k": 1.8, "damage_k": 1.6, "guard_break": true, "cone_deg": 0.0, "commit_s": 0.6, "reach_add_m": -0.1, "big": true}}, "phases": [{"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "", "strokes": ["overhead", "left_cut", "thrust", "right_cut", "overhead", "great_sweep"], "room": []}, {"at": 0.5, "windup_k": 0.88, "damage_k": 1.15, "sig": "", "strokes": ["great_sweep", "thrust", "left_cut", "right_cut", "great_sweep", "overhead"], "room": []}], "weakness": {"dtype": "", "open": true, "from": ["rumour"]}, "endings": []}
+    {"id": "vault_warden", "host": "vault", "kinds": [], "factions": [], "bodies": ["draugr"], "named": false, "hp_k": 2.0, "poise": 80, "strokes": {"overhead": {"read": "parry", "parry_reel_k": 1.8, "windup_k": 1.25, "damage_k": 1.3, "cone_deg": 44.0, "commit_s": 0.42, "reach_add_m": 0.5}, "left_cut": {"windup_k": 0.9, "damage_k": 0.85, "cone_deg": 170.0, "commit_s": 0.35, "reach_add_m": 0.2}, "right_cut": {"windup_k": 0.9, "damage_k": 0.85, "cone_deg": 170.0, "commit_s": 0.35, "reach_add_m": 0.2}, "thrust": {"windup_k": 1.05, "damage_k": 1.1, "cone_deg": 26.0, "commit_s": 0.4, "reach_add_m": 1.0}, "great_sweep": {"read": "dodge", "windup_k": 1.8, "damage_k": 1.6, "guard_break": true, "cone_deg": 0.0, "commit_s": 0.6, "reach_add_m": -0.1, "big": true}}, "phases": [{"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "", "strokes": ["overhead", "left_cut", "thrust", "right_cut", "overhead", "great_sweep"], "room": []}, {"at": 0.5, "windup_k": 0.88, "damage_k": 1.15, "sig": "", "strokes": ["great_sweep", "thrust", "left_cut", "right_cut", "great_sweep", "overhead"], "feint": {"of": "overhead", "into": "great_sweep", "turns_s": 0.8}, "room": []}], "weakness": {"dtype": "", "open": true, "from": ["rumour"]}, "endings": []}
   ]
 }

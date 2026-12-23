@@ -84,6 +84,9 @@ func _step(n := 1) -> void:
 	for _i in n:
 		await p.frames(1)
 		frames_below += 1
+		if frames_below % 1800 == 0:
+			print("PLAY_AT %.1f min (%d s of real time) level %d, %s, health %.0f, swings %d, falls %d" % [frames_below / 3600.0, Time.get_ticks_msec() / 1000,
+				bot.level if bot != null else -1, sd.room_at(slot, _me()) if sd != null else "", p.v.player_actor.hp, int(out.swings), int(out.falls)])
 
 
 func _run() -> void:
@@ -395,6 +398,21 @@ func _fight() -> bool:
 			continue
 		quiet = 0
 		last_foe = String(tgt.name)
+		# a gaze about to land: he turns his back to it (as the words on the HUD say)
+		var stare := {}
+		for f: Dictionary in p.foes():
+			if float(f.get("gaze_s", 0.0)) > 0.0 and float(f.gaze_s) < 0.6:
+				stare = f
+		if not stare.is_empty():
+			Input.action_release(&"move_forward")
+			p.look_at(a.global_position * 2.0 - (stare.feet as Vector3))
+			Input.action_press(&"move_forward")          # (the body turns where it walks)
+			await _step(2)
+			Input.action_release(&"move_forward")
+			out.gazes = int(out.get("gazes", 0)) + 1
+			continue
+		if threat.is_empty() and await _break_ward():
+			continue
 		if not threat.is_empty():
 			Input.action_release(&"move_forward")
 			p.look_at(threat.feet as Vector3)
@@ -444,6 +462,39 @@ func _fight() -> bool:
 			t += 1
 		await p.frames(60)
 	last_progress = frames_below
+	return true
+
+
+## A boss behind his ward: the nearest stone that holds it, by W and E. True when he went for one.
+func _break_ward() -> bool:
+	var bl := bot.boss_live()
+	if bl == null or bl.fight == null or not bl.fight.warded or not bl.engaged or bl.finished:
+		return false
+	var fl := bot._flood_from(bot._key_of(_me()))
+	var goal := Vector3i(-999, -999, -999)
+	var bd := INF
+	var pts: Dictionary = bl.use_points()
+	for id: String in pts.keys():
+		if not id.begins_with("anchor:"):
+			continue
+		var g := bot._key_of(pts[id] as Vector3)
+		if (fl.dist as Dictionary).has(g) and float(fl.dist[g]) < bd:
+			bd = float(fl.dist[g])
+			goal = g
+	if goal.x == -999:
+		return false
+	var path: Array = bot._path_to(fl, goal)
+	var i := 0
+	while i < path.size():
+		i = mini(i + 3, path.size())
+		if not await _keys_to(bot._world_of(bot._nodes[path[i - 1]]), 0.45 if i == path.size() else 0.9):
+			return false
+	await _step(3)
+	if p.hud_prompt() == "":
+		return false
+	(out.prompts as Dictionary)["(ward)"] = int((out.prompts as Dictionary).get("(ward)", 0)) + 1
+	await p.key("E")
+	await _step(4)
 	return true
 
 

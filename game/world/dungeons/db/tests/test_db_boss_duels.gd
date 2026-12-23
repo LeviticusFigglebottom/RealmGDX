@@ -8,6 +8,7 @@ extends SceneTree
 ##   DD3 no boss is only a number: in a won fight it passed through every phase and showed a signature or a named
 ##       stroke, and it does something with its room or offers another way out
 ##   DD4 a won fight lasts between duels.seconds
+##   DD5 the false strokes of the later phases are seen      DD6 a gaze has its two answers: the guard and the turned face
 ## Planted faults: DF1 a boss whose blows weigh nothing does not fell the stranger; DF2 one phase, no room and no ending
 ## is only a number.
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_boss_duels.gd [-- --only=<boss id>,...] [--tier=N]
@@ -128,6 +129,10 @@ static func duel(world: DelveBotWorld, plan0: Dictionary, style: String, cfg: Di
 			at = w
 	if at.is_finite():
 		bot.hero.global_position = at
+	if style == "gaze":
+		out["gaze"] = _three_gazes(bot, bl)
+		bot._teardown()
+		return out
 	bot._force_id = bl.boss_id
 	var w1 := Time.get_ticks_msec()
 	var t0 := bot.t
@@ -168,12 +173,39 @@ static func duel(world: DelveBotWorld, plan0: Dictionary, style: String, cfg: Di
 	out.ended = "won" if out.won else ("fell" if bot.hero.is_down() else "stood")
 	out["hero"] = bot._frac()
 	out["used"] = int(bot.out.supplies_used)
+	out["turned"] = bl.turned_n
 	out["hits"] = int(bot.out.swing_hits)
 	out["taken"] = int(bot.out.blows_taken)
 	if OS.get_environment("REALM_BOTS_VERBOSE") == "1":
 		print("    %s %s: %d ms, mount+refresh %d ms, %s" % [String(plan.site_id), String(out.ended), Time.get_ticks_msec() - w0, w1 - w0, str(bot.prof)])
 	bot._teardown()
 	return out
+
+
+## The boss's gaze met three ways: {open, guard, away: [health lost, share of the wind left]}.
+static func _three_gazes(bot: DelveBot, bl: DbBossLive) -> Dictionary:
+	var got := {}
+	var hero := bot.hero
+	bl.best._rows = [{slot = bot.pslot, actor = hero, untouchable = false}]
+	for how: String in ["open", "guard", "away"]:
+		var to := bl.best.cell_to_world(bl.boss_rec().cell) - hero.global_position
+		hero.face_yaw = atan2(to.x, to.z) + (PI if how == "away" else 0.0)
+		hero.vitals.hp = hero.vitals.max_hp
+		hero.vitals.stamina = hero.vitals.max_stamina
+		if how == "guard":
+			hero.command(&"block", {"on": true, "dir": &""})
+		var w0 := hero.vitals.stamina
+		bl._gaze(bl.boss_rec())
+		got[how] = [hero.vitals.max_hp - hero.vitals.hp, hero.vitals.stamina / w0]
+		if how == "guard":
+			hero.command(&"block", {"on": false, "dir": &""})
+			for _i in 20:
+				bot._tick(0.05)
+	return got
+
+
+static func gazes_fair(g: Dictionary) -> bool:
+	return not g.is_empty() and float(g.open[0]) > 0.0 and float(g.guard[0]) <= 0.0 and float(g.guard[1]) < 0.9 and float(g.away[0]) <= 0.0 and float(g.away[1]) >= 0.99
 
 
 static func only_a_number(def: Dictionary, r: Dictionary) -> bool:
@@ -196,6 +228,9 @@ func _run() -> void:
 	var beat: Array = []
 	var numb: Array = []
 	var slow: Array = []
+	var feints := [0, 0]                       # bosses that may, false strokes seen
+	var stares: Array = []
+	var stared := 0
 	var n := 0
 	var band: Array = D.get("seconds", [15, 240])
 	print("| boss | body | tier | parry | dodge | guard | phases | signatures | room | ways out | stranger |\n|---|---|---|---|---|---|---|---|---|---|---|")
@@ -218,8 +253,10 @@ func _run() -> void:
 		n += 1
 		var cells: Array[String] = []
 		var best_r := {}
+		var turned := 0
 		for style: String in STYLES:
 			var a := duel(world, job.plan, style, cfg, int(D.get("seed", 7)), job.out)
+			turned += int(a.get("turned", 0))
 			cells.append("%s %.0f s, %d%% left, %d used" % [String(a.ended), float(a.seconds), int(100.0 * float(a.get("hero", 0.0))), int(a.get("used", 0))])
 			if not bool(a.won):
 				lost.append("%s/%s:%s boss %d%%" % [String(def.id), style, String(a.ended), int(100.0 * float(a.hp))])
@@ -229,6 +266,14 @@ func _run() -> void:
 				slow.append("%s/%s:%.0f" % [String(def.id), style, float(a.seconds)])
 			if best_r.is_empty() and style == STYLES.back():
 				best_r = a
+		if (def.phases as Array).any(func(p: Dictionary) -> bool: return p.has("feint")) and int(job.tier) >= 2:
+			feints[0] += 1
+			feints[1] += turned
+		if (def.phases as Array).any(func(p: Dictionary) -> bool: return String(p.get("sig", "")) == "gaze"):
+			stared += 1
+			var gz: Dictionary = duel(world, job.plan, "gaze", cfg, 7, job.out).get("gaze", {})
+			if not gazes_fair(gz):
+				stares.append("%s:%s" % [String(def.id), str(gz)])
 		var b := duel(world, job.plan, "stranger", cfg, int(D.get("seed", 7)), job.out)
 		job.out = []
 		print("| %s | %s | %d | %s | %s | %s | %d/%d | %s | %s | %d | %s %.0f s, boss %d%% |" % [String(def.id), String(DbBossBook.boss_pack(job.plan).species), int(job.tier),
@@ -242,6 +287,9 @@ func _run() -> void:
 	_ok(beat.is_empty() and n > 0, "DD2 the one who does not loses to every boss", str(beat))
 	_ok(numb.is_empty(), "DD3 no boss is only a number: every phase, a signature, its room or a way out", str(numb))
 	_ok(slow.is_empty(), "DD4 a won fight lasts %d to %d s" % [int(band[0]), int(band[1])], str(slow))
+	_ok(feints[0] == 0 or feints[1] > 0 or not only.is_empty(), "DD5 false strokes come in the fights (%d in the duels of %d bosses that have one)" % [feints[1], feints[0]])
+	_ok(stares.is_empty(), "DD6 a gaze (%d bosses): met openly it hurts, a raised guard gives up wind and no health, a turned face nothing" % stared, str(stares))
+	_ok(not gazes_fair({open = [20.0, 0.5], guard = [20.0, 0.5], away = [0.0, 1.0]}), "DF3 planted: a gaze that hurts through the guard is named")
 	# planted: a boss that cannot hurt, and one that is only health
 	var toy := DbBossBook.def_of("bandit_captain")
 	var pt := plan_for(toy, 1, knobs)

@@ -1498,6 +1498,8 @@ func _incoming(foes: Array, pw: float) -> String:
 			continue
 		var id := String(row.id)
 		var left := float(row.windup_sec) * (1.0 - float(row.windup_frac))
+		if _answer.has(id) and bool((_answer[id] as Dictionary).get("heavy", false)) != bool(row.get("heavy", false)):
+			_answer.erase(id)                      # the stroke has turned into another: he reads it anew, or does not
 		if not _answer.has(id):
 			var read := R.chance(float(skill.get("read_tell", 0.5)))
 			var how := "block"
@@ -1509,7 +1511,7 @@ func _incoming(foes: Array, pw: float) -> String:
 			if bool(row.get("heavy", false)) and skill.get("heeds_colour", true):
 				how = "dodge"                          # shown in the colour no guard holds
 			var jit := (R.f() * 2.0 - 1.0) * float(skill.get("react_jitter_s", 0.1))
-			_answer[id] = {read = read, how = how, jit = jit}
+			_answer[id] = {read = read, how = how, jit = jit, heavy = bool(row.get("heavy", false))}
 		var a: Dictionary = _answer[id]
 		if not bool(a.read):
 			continue
