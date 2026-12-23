@@ -25,6 +25,7 @@ var seed_v := 0
 var cur: Dictionary = {}          # {id, began, decide, lean, talked_day, heard, said: {slot: side}, worked: {slot: side}, names: {slot: [keys]}, motion}
 var rest_until := -1
 var count := 0                    # matters begun so far (which talk, which matter next)
+var news: Dictionary = {}         # {slot: [{kind: "sits"|"ends", id, day, row}]}: what somebody still has to come and tell him
 var past: Array = []              # newest last: {id, day, won, said, worked, told: {slot: [sides]}, text}
 ## Tests only: true is the town as it was, saying nothing (the planted silence of the thirty days).
 static var planted_silent := false
@@ -169,7 +170,7 @@ var _counted: Array[int] = []
 
 
 func _end(won: String) -> Dictionary:
-	var row := {"id": String(cur["id"]), "day": day, "won": won, "said": (cur["said"] as Dictionary).duplicate(), "worked": (cur["worked"] as Dictionary).duplicate(),
+	var row := {"id": String(cur["id"]), "day": day, "won": won, "heard": int(cur["heard"]), "said": (cur["said"] as Dictionary).duplicate(), "worked": (cur["worked"] as Dictionary).duplicate(),
 		"told": {}, "text": String(((matter(String(cur["id"])).get("ends", {}) as Dictionary).get(won, {}) as Dictionary).get("text", ""))}
 	past.append(row)
 	if past.size() > rule("kept"):
@@ -263,12 +264,40 @@ func names_on(slot: int) -> Array:
 	return (cur.get("names", {}) as Dictionary).get(str(slot), []) if not cur.is_empty() else []
 
 
-## Would resident `key` sign for `s`? The two sides' own never; the rest by their own mind, the same all the matter long.
+## Would resident `key` sign for `s`? The two sides' own never; the rest hold with one of them, the same all the matter long.
 func would_sign(key: String, s: String) -> bool:
 	var m := matter(String(cur.get("id", "")))
 	if m.is_empty() or key in [String((m["a"] as Dictionary)["key"]), String((m["b"] as Dictionary)["key"])]:
 		return false
-	return RealmRng.draw_chance(seed_v, RealmRng.hash_string(key) & 0x7fffffff, RealmRng.STREAM_QST_COMPLICATION, int(cur["began"]), 0 if s == "a" else 1, 0.62)
+	return RealmRng.draw_chance(seed_v, RealmRng.hash_string(key) & 0x7fffffff, RealmRng.STREAM_QST_COMPLICATION, int(cur["began"]), 0, 0.5) == (s == "a")
+
+
+# ------------------------------------------------------------------ word brought to him
+
+func add_news(slot: int, kind: String, id: String, won := "") -> void:
+	if not news.has(str(slot)):
+		news[str(slot)] = []
+	(news[str(slot)] as Array).append({"kind": kind, "id": id, "day": day, "won": won})
+
+
+## The oldest word nobody has brought `slot` yet, {} when none; what is past its days (a sitting: its day) is let go.
+func next_news(slot: int) -> Dictionary:
+	var ns: Array = news.get(str(slot), [])
+	while not ns.is_empty():
+		var n: Dictionary = ns[0]
+		if day <= int(n["day"]) + (0 if String(n["kind"]) == "sits" else rule("news_days")):
+			return n
+		ns.pop_front()
+	return {}
+
+
+func news_told(slot: int) -> void:
+	(news.get(str(slot), []) as Array).pop_front()
+
+
+## Did `slot` put himself into the matter that is on (a word, a work, a paper)?
+func involved(slot: int) -> bool:
+	return not cur.is_empty() and ((cur["said"] as Dictionary).has(str(slot)) or (cur["worked"] as Dictionary).has(str(slot)) or task_of(slot) != "")
 
 
 # ------------------------------------------------------------------ afterwards
@@ -370,7 +399,7 @@ func on_leave_slot(_slot: int) -> void:
 
 
 func save_shared_dict() -> Dictionary:
-	return {"schema_version": SCHEMA_VERSION, "day": day, "seed": str(seed_v), "cur": cur.duplicate(true), "rest_until": rest_until, "count": count, "past": past.duplicate(true)}
+	return {"schema_version": SCHEMA_VERSION, "day": day, "seed": str(seed_v), "cur": cur.duplicate(true), "rest_until": rest_until, "count": count, "past": past.duplicate(true), "news": news.duplicate(true)}
 
 
 func load_shared_dict(d_in: Variant) -> Dictionary:
@@ -386,6 +415,9 @@ func load_shared_dict(d_in: Variant) -> Dictionary:
 	rest_until = int(d.get("rest_until", -1))
 	count = int(d.get("count", 0))
 	past = (d.get("past", []) as Array).filter(func(p: Variant) -> bool: return p is Dictionary and not matter(String((p as Dictionary).get("id", ""))).is_empty())
+	news = {}
+	for k: Variant in (d.get("news", {}) as Dictionary if d.get("news") is Dictionary else {}).keys():
+		news[String(k)] = ((d["news"] as Dictionary)[k] as Array).filter(func(n: Variant) -> bool: return n is Dictionary and not matter(String((n as Dictionary).get("id", ""))).is_empty())
 	return {"ok": true, "error": ""}
 
 

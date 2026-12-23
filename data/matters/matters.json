@@ -2,7 +2,7 @@
   "schema": "realm-matters/1",
   "doc": "What the town quarrels about (docs/cloud/mq/DRAWN_IN.md). A matter is one true thing with two sides. 'ground' is what must be true in the Chronicle or the council; 'a' and 'b' are residents (data/ai/belorgard_residents.json keys). 'talk' is what is overheard, line and answer, at most 'Name: ' + the line = 48 letters. Words may claim only what the effects do.",
   "rules": {"decide_days": 6, "rest_days": 5, "after_days": 7, "effect_days": 14, "first_day": 1, "from_hour": 9, "to_hour": 17, "kept": 12,
-    "lean": 2, "weight": {"word": [1, 2, 3], "work": 4}},
+    "lean": 2, "weight": {"word": [1, 2, 3], "work": 4}, "sway": {"word": [4, 8, 12], "work": 20}, "hearing_from": 17, "hearing_to": 22, "news_days": 3, "runner_not": ["guard", "tavernkeep", "noble"]},
   "words": {
     "prompt": "Put in a word with {a} and {b}",
     "subtitle": "{a} and {b}",
@@ -12,20 +12,26 @@
     "leave": "Leave them to it",
     "done_side": "You have spoken for {who}.",
     "work_hint": "{want}",
-    "why_coin": "You have not the coin.",
+    "why_cost": "You have not the coin.",
     "why_grain": "You have not the grain.",
     "why_other": "You are doing the other's business.",
     "why_done": "That is done.",
     "names_row": "Would you put your name to {who}'s paper?",
     "names_yes": "Give it here. {who} has the right of it.",
     "names_no": "Not to that paper. I'd sign the other.",
-    "names_count": "{n} names of {need}. The paper is for {who}.",
+    "names_count": "That makes {n} of the {need} {who} needs.",
     "names_full": "That is the last name {who} needed. The council will read it.",
     "days": "It is settled in {n} days.", "tomorrow": "It is settled tomorrow.", "today": "It is settled today.",
+    "about_row": "What is it between you and {other}?", "side_row": "I'll speak up for you.", "side_said": "{who} nods. \"I'll not forget it.\"",
+    "rumour": "{a} and {b} are at odds over {title}.",
+    "fact_when": "Settled", "fact_money": "Your coin", "fact_grain": "Your grain", "fact_council": "The council",
+    "leans_a": "More of them stand with {a} than with {b}.", "leans_b": "More of them stand with {b} than with {a}.", "leans_even": "They are evenly split.",
+    "hearing_prompt": "Step up beside {a} and {b}", "hearing": "The realm's council sits tonight. Before it does, anyone may be heard at the hall's door. {leans}",
+    "vote": "Cast your own vote for {who}", "vote_hint": "You sit on this council.", "voted": "Your vote is written down for {who}.",
     "runner_prompt": "Hear {who} out",
     "runner_bark": "Hold on! Word for you.",
     "runner_title": "Word from the Town",
-    "runner_sits": "\"The council sits on it today, about {title}. {who} says you ought to know, since you spoke up.\"",
+    "runner_sits": "\"The council sits tonight, about {title}. {who} says to come to the hall this evening if you want to be heard.\"",
     "runner_ends": "\"It's settled. {text} {who} said to find you first.\"",
     "runner_close": "Thank {who}",
     "deed_side": "spoke for {who} over {title}"
@@ -41,8 +47,8 @@
       ],
       "about": "The barns are full and nobody wants grain. Wendel cannot get for a measure what it cost him to grow. Dain will buy all of it at that price and keep it in his barn until the price turns. If the farmers hold out together they may get more. If they break, Dain has it all.",
       "work": {
-        "a": {"label": "Buy ten measures from Wendel at his price", "do": "buy_grain", "coin": 40, "grain": 10, "text": "Wendel counts it twice. \"That's a price. I'll tell them somebody paid it.\""},
-        "b": {"label": "Tell the farmers the price will only fall", "do": "lie", "pay": 20, "text": "You say it at three gates. Two of them believe you. Dain pays without looking up."}
+        "a": {"label": "Buy ten measures from Wendel at his price", "do": "buy_grain", "cost": 40, "grain": 10, "text": "Wendel counts it twice. \"That's a price. I'll tell them somebody paid it.\""},
+        "b": {"label": "Tell the farmers the price will only fall", "do": "lie", "pay": 20, "text": "You say it to three of them, one after another. Two believe you. Dain pays without looking up."}
       },
       "ends": {
         "a": {"text": "The farmers held out. Grain sells dearer at the stalls for a while, and Dain's barn is half empty.", "price": {"grain": 2000}},
@@ -64,7 +70,7 @@
       "about": "Grain is dear and there is little of it. Dain bought early and is selling slowly. Matron Edyth says a full store in a hungry town is a wrong, whoever paid for it. If enough comes to the granary, Dain's sacks are worth less and he will let them go.",
       "work": {
         "a": {"label": "Give six measures to the granary", "do": "give_grain", "grain": 6, "text": "Six measures go in. Edyth writes it down, with your name. \"That is a week for somebody.\""},
-        "b": {"label": "Stand by Dain's door for an evening", "do": "guard", "pay": 25, "text": "Nobody breaks in. Two people come, look at the door, look at you, and go home. Dain pays you."}
+        "b": {"label": "Stand in Dain's doorway a while", "do": "guard", "pay": 25, "text": "Nobody pushes past you. Two people come, look at the door, look at you, and go home. Dain pays you."}
       },
       "ends": {
         "a": {"text": "Dain has opened his store. Grain is cheaper at the stalls for a while.", "price": {"grain": -1500}},
@@ -85,8 +91,8 @@
       ],
       "about": "Iron is dear and there is little of it on the road. When the next load comes there will be enough for the forge's ploughs or for the watch's blades, not both. Orin and Torwald have both promised to buy it. Whoever has the coin ready when the cart stops will have it.",
       "work": {
-        "a": {"label": "Put 30 coppers toward the forge's iron", "do": "give_coin", "coin": 30, "text": "Orin turns the coins over with a black thumb. \"That's a plough-share. I'll put your mark on it.\""},
-        "b": {"label": "Put 30 coppers toward the watch's iron", "do": "give_coin", "coin": 30, "text": "Torwald nods once. \"That's a blade on the north road. I'll see it's a good one.\""}
+        "a": {"label": "Put 30 coppers toward the forge's iron", "do": "pay_in", "cost": 30, "text": "Orin turns the coins over with a black thumb. \"That's a plough-share. I'll put your mark on it.\""},
+        "b": {"label": "Put 30 coppers toward the watch's iron", "do": "pay_in", "cost": 30, "text": "Torwald nods once. \"That's a blade on the north road. I'll see it's a good one.\""}
       },
       "ends": {
         "a": {"text": "The forge has the iron. Tools are cheaper at the stalls for a while.", "price": {"tools_weapons": -1500}},
