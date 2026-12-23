@@ -236,7 +236,14 @@ Files: `data/surfacing/dark_places.json` (every word, number and mark), `game/wo
 shades in the theme's `scenic_palette.json`). Tests: `test_valley_memory_data`, `test_valley_memory_journey` (`-- preset=x seed=n short=1` for another world).
 Pictures: `docs/cloud/y/scenic/dark_forms.jpg`, `dark_stone.jpg` (llvmpipe / NOT GPU-verified; the crows are white pegs there, the ground is a plain sheet).
 
-PHOTOS_HERE
+### Photo list (PC; valley x, z in metres; an "act" is done at the card)
+
+1. old_empire seed 11, the picture stone at (48, 72), a peace of year 2: at 10:00 from 6 m, moss on; again after "Scrape the moss off it"; again the next day (candles).
+   Does the relief read at eye height, and does the red show from the road?
+2. old_empire seed 11, the burnt farm at (-24, 84), raiders in year 5: 16:00; again after "Rake it out with him, and stand a post" (new posts).
+3. old_empire seed 1, the gibbet at (-120, 12): 18:30 (whoever brings the flowers is there from 17:00 to 21:00), against the evening sky; does the chain swing?
+4. old_empire seed 1, the picture stone at (12, 96), hunger in year 4: 10:00.
+5. free_cities seed 5: the gibbet at (72, 84), 18:30; the picture stone at (-24, 108) tells a peace of the year 0 (a ring instead of strokes).
 
 ## Country (REALM_REGION=1) (owner's order 2026-12-22 07:05 ET, item 2)
 
