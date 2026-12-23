@@ -319,6 +319,9 @@ func _curfew() -> void:
 # ------------------------------------------------------------------ WELL
 
 func _well() -> void:
+	_ok("WELL", "where nobody thirsts no realm sells its water", not _b().stands("water_rights"))
+	v.session.player_needs_mode = FullNeedsDiseaseSim.MODE_FULL
+	print("[SETUP] hunger and thirst are played (player.needs full)")
 	_need("water_rights")
 	var pt: Dictionary = (ValleyNeeds.of(v)._points as Dictionary).get("well", {})
 	if not _ok("WELL", "the town has a well", not pt.is_empty()):
