@@ -78,7 +78,7 @@ def _by(row: dict, x: dict, season: str, weather: str) -> float:
 def recipe(d: dict, place: str) -> tuple[dict, bool]:
     """`place`: a biome's id, or "under:<kind>"."""
     if place.startswith("under:"):
-        return d["dungeons"].get(place[6:], d["dungeons"]["cave"]), True
+        return d["dungeons"].get(place, d["dungeons"]["under:cave"]), True
     row = d["biomes"].get(place, d["biomes"]["temperate_meadow"])
     return row, bool(row.get("under", False))
 
@@ -203,7 +203,7 @@ def apart(row: tuple) -> float:
 # ------------------------------------------------------------------------------------------------ the two readers agree
 def agree_rows(d: dict) -> list[dict]:
     r = k.rng("agree")
-    places = list(d["biomes"]) + ["under:" + n for n in d["dungeons"]] + ["no_such_biome", "under:no_such_kind"]
+    places = list(d["biomes"]) + list(d["dungeons"]) + ["no_such_biome", "under:no_such_kind"]
     out = []
     for i, p in enumerate(places * 3):
         f = {"hour": round(float(r.uniform(0, 24)), 2), "wind": round(float(r.uniform(0, 1)), 3), "rain": round(float(r.uniform(0, 1)), 3), "temp": round(float(r.uniform(-15, 38)), 1),
@@ -225,7 +225,7 @@ def main() -> int:
         AGREE.write_text(json.dumps({"_doc": "What place_mix.py makes of data/audio/places.json at 198 made-up moments; places_rule.gd must say the same (test_places_voice.gd). Rewritten by: python tools/audio_synth/place_mix.py agree",
                                      "rows": agree_rows(d)}, separators=(",", ":")) + "\n", encoding="utf-8")
         return 0
-    for places in (list(d["biomes"]), ["under:" + n for n in d["dungeons"]]):
+    for places in (list(d["biomes"]), list(d["dungeons"])):
         rows = sorted((apart(v), a, b, v) for (a, b), v in likeness(d, places).items())
         print(f"{len(places)} places, {len(rows)} pairs; the nearest:")
         for s, a, b, v in rows[:8]:

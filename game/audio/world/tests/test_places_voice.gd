@@ -39,8 +39,8 @@ func _missing(doc: Dictionary) -> Array[String]:
 	for row: Dictionary in (DataRoot.load_json("biomes/_index.json") as Dictionary)["biomes"]:
 		want.append("biomes/" + String(row["id"]))
 	for kind: String in (DataRoot.load_json("themes/fantasy/dungeons/moods.json") as Dictionary)["kinds"]:
-		want.append("dungeons/" + kind)
-	want.append_array(["dungeons/hollowbone", "dungeons/vault"] as Array[String])
+		want.append("dungeons/under:" + kind)
+	want.append_array(["dungeons/under:hollowbone", "dungeons/under:vault"] as Array[String])
 	var bank := SoundBank.new()
 	bank.setup()
 	for f: String in ["res://audio/place_sounds.json", "res://audio/creature_sounds.json"]:
@@ -71,10 +71,10 @@ func _recipes(rule: PlacesRule) -> void:
 	var gone := _missing(rule.doc)
 	_check(gone.is_empty(), "every place has its recipe and every cue its file: %s" % [gone.slice(0, 8)])
 	var bad := rule.doc.duplicate(true)
-	(bad["dungeons"] as Dictionary).erase("sewer")
+	(bad["dungeons"] as Dictionary).erase("under:sewer")
 	bad["layers"]["surf"]["cue"] = "pl_no_such"
 	gone = _missing(bad)
-	_check(gone.has("dungeons/sewer") and gone.has("surf: no cue pl_no_such"), "planted: a kind without a recipe and a cue without a file are found")
+	_check(gone.has("dungeons/under:sewer") and gone.has("surf: no cue pl_no_such"), "planted: a kind without a recipe and a cue without a file are found")
 
 
 ## The worst difference between this rule and what place_mix.py wrote down.

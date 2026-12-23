@@ -20,7 +20,7 @@ ROWS = json.loads((m.AUDIO / "place_sounds.json").read_text(encoding="utf-8"))["
 AMB = [r["name"] for r in ROWS if r["kind"] == "amb"]
 SFX = [r["name"] for r in ROWS if r["kind"] == "sfx"]
 BIOMES = list(D["biomes"])
-KINDS = ["under:" + n for n in D["dungeons"]]
+KINDS = list(D["dungeons"])
 # au_kit.repeat_strength looks from half a second on: there every slow swell is like itself. A pattern a listener would
 # notice is still there four seconds later; a swell is not. Below 0.7 of the loop's own variance is no pattern.
 FROM_S, MOST = 4.0, 0.7
@@ -81,7 +81,7 @@ def test_no_two_places_sound_the_same(places):
 
 def test_planted_a_copied_recipe_is_caught():
     bad = copy.deepcopy(D)
-    bad["dungeons"]["sewer"] = bad["dungeons"]["warren"]
+    bad["dungeons"]["under:sewer"] = bad["dungeons"]["under:warren"]
     assert m.apart(m.likeness(bad, KINDS)[("under:sewer", "under:warren")]) < 0.01
     bad["biomes"]["fen"] = bad["biomes"]["lakeland"]
     assert m.apart(m.likeness(bad, ["lakeland", "fen"])[("lakeland", "fen")]) < NEAREST

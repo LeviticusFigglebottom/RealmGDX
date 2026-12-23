@@ -77,7 +77,7 @@ def render(d: dict, place: str, seconds: float, now: Callable[[float], dict], se
         if 0.0 <= t < seconds:
             v = str(r.choice(_variants(cue)))
             y = np.mean(_pitched(m.sound(v), pitch), axis=1) * math.sqrt(2.0)      # k.read lays a mono file on both sides
-            g.add_mono(out, y, t, pan * 0.8, 10.0 ** ((db - 20.0 * math.log10(max(dist / 2.5, 0.35))) / 20.0))
+            g.add_mono(out, y, t, pan * 0.8, 10.0 ** ((db + rule["call_db"] - 20.0 * math.log10(max(dist / 2.5, 0.35))) / 20.0))
             if log is not None:
                 log.append((round(t, 1), v))
 
@@ -122,7 +122,7 @@ def render(d: dict, place: str, seconds: float, now: Callable[[float], dict], se
                     wait = float(r.exponential(1.0))
                     thunder.append((i * STEP - warm, th["km"][0] + (th["km"][1] - th["km"][0]) * float(r.uniform()) ** m.curve(th["skew"], x["lightning"])))
         for t, km in thunder:
-            say("pl_thunder_" + ("near" if km < th["near_km"] else "mid" if km < th["mid_km"] else "far"), t + km / th["sound_km_s"], -0.9 * km, 3.4, float(r.uniform(-0.6, 0.6)), 1.0)
+            say("pl_thunder_" + ("near" if km < th["near_km"] else "mid" if km < th["mid_km"] else "far"), t + km / th["sound_km_s"], th["db"] - 0.9 * km, 3.4, float(r.uniform(-0.6, 0.6)), 1.0)
     k2 = STEP / rule["shut_s"] / 1.2                                            # the wall, and the echo of the land or the hall
     line = np.interp(at, np.arange(steps), signal.lfilter([k2], [1.0, k2 - 1.0], shut))
     if float(line.max()) > 0.02:
@@ -200,8 +200,8 @@ def dungeons(d: dict, out: Path) -> None:
     for part in range(0, len(names), 14):
         rows = []
         for q in names[part:part + 14]:
-            y, say = _piece(d, "under:" + q, {"hour": 12.0}, "d", 8.5, 60.0)
-            rows.append({"x": _edge(y), "say": f"{q.replace('_', ' ')}, {say}", "gap": 0.4})
+            y, say = _piece(d, q, {"hour": 12.0}, "d", 8.5, 60.0)
+            rows.append({"x": _edge(y), "say": f"{q[6:].replace('_', ' ')}, {say}", "gap": 0.4})
         k.sheet(rows, out / f"{5 + part // 14}_dungeons", f"The dungeon kinds, sheet {1 + part // 14} of 2: eight seconds each", NOTE + PICKED)
 
 

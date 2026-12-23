@@ -386,7 +386,7 @@ func _call(cue: StringName, at: Vector3, db: float, pitch: float, reach: float) 
 	if ready.is_empty() or ws.bank == null:
 		return
 	var v: StringName = ready[mini(int(_u(11) * ready.size()), ready.size() - 1)]
-	db += linear_to_db(maxf(PlacesRule.curve(rule.c["shut_gain"], x[PlacesRule.X_SHUT]), 0.001))
+	db += float(rule.rule.get("call_db", 0.0)) + linear_to_db(maxf(PlacesRule.curve(rule.c["shut_gain"], x[PlacesRule.X_SHUT]), 0.001))
 	played.append([v, at, _t])
 	if played.size() > 24:
 		played.pop_front()
@@ -402,7 +402,7 @@ func _storm(dt: float, f: SoundFacts) -> void:
 			var km := float(_thunder[i][1])
 			var cue := &"pl_thunder_near" if km < float(th.get("near_km", 1.2)) else (&"pl_thunder_mid" if km < float(th.get("mid_km", 4.0)) else &"pl_thunder_far")
 			_n += 1
-			_call(cue, f.pos + (_thunder[i][2] as Vector3) * 3.0 + Vector3.UP * 1.5, -0.9 * km, lerpf(0.94, 1.05, _u(12)), 90.0)
+			_call(cue, f.pos + (_thunder[i][2] as Vector3) * 3.0 + Vector3.UP * 1.5, float(th.get("db", 0.0)) - 0.9 * km, lerpf(0.94, 1.05, _u(12)), 90.0)
 			_thunder.remove_at(i)
 	if f.lightning <= 0.0 or rule.is_under(place):
 		return
