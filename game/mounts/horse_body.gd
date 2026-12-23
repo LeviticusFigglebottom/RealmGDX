@@ -688,7 +688,8 @@ func _blocked_along(d: Vector3, reach: float, from_p := Vector3.INF) -> StringNa
 	var wy0 := terrain.water_y(Vector3(p.x, g0, p.z))
 	var in_water := scramble and is_finite(wy0) and wy0 - g0 > 0.1
 	if in_water:
-		_wet_at = Vector2(p.x, p.z)
+		if not from_p.is_finite():              # her own feet, not a place she only thinks of going through
+			_wet_at = Vector2(p.x, p.z)
 	else:
 		in_water = scramble and _wet_at.distance_squared_to(Vector2(p.x, p.z)) < SCRAMBLE_M * SCRAMBLE_M
 	var ledge := in_water and ga - g0 <= MountData.rf("max_drop_m", 1.1)      # only the ledge before her: a wall beyond it stops her there
