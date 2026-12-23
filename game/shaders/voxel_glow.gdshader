@@ -7,6 +7,8 @@ render_mode unshaded;
 uniform vec3 tint = vec3(1.0);
 uniform float energy = 1.0;              // 1 by day, VoxelOverworld.NIGHT_GLOW_ENERGY at night
 
+uniform vec4 within[4];                  // the local cameras under a roof: where, and how far in (VoxelOverworld._within_step)
+
 const float PANE = 13.0;
 const vec2 QUARRY = vec2(0.125, 0.17);   // a lozenge, metres across and high
 const float CAME = 0.0065;               // half a came's width, metres
@@ -47,7 +49,27 @@ void fragment() {
 		// The light behind it is a candle's, not a white sheet: amber, each window's its own strength, fuller toward the sill.
 		float room = fract(sin(dot(floor(at.xz * 0.4 + 0.2) + floor(at.y * 0.4) * 7.0, vec2(41.3, 17.9))) * 9341.7);
 		vec3 candle = lit * vec3(0.86, 0.60, 0.33) * (0.62 + 0.34 * room) * (1.06 - 0.16 * fract(at.y * 0.4));
-		lit = mix(day * tint, candle, dusk);
+		vec3 from_out = mix(day * tint, candle, dusk);
+		// From the room: the sky itself by day, the brightest thing there, fading with the evening; at night a black pane
+		// with the lamp caught in a few of its quarries.
+		vec3 eye = CAMERA_POSITION_WORLD;
+		vec3 spot = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		float inside = 0.0;
+		for (int i = 0; i < 4; i++) {
+			inside = max(inside, within[i].w * step(distance(within[i].xyz, eye), 3.0));
+		}
+		inside *= 1.0 - smoothstep(11.0, 14.0, distance(spot, eye));
+		if (inside > 0.0) {
+			float eve = clamp((energy - 1.0) / 0.6, 0.0, 1.0);
+			float high = fract(at.y * 0.5);
+			vec3 pale = mix(vec3(0.98, 0.93, 0.82), vec3(0.86, 0.94, 1.0), smoothstep(-0.25, 0.35, -dir.y + 0.4 * (high - 0.5)));
+			pale *= 1.12 + 0.20 * (n - 0.5) * (1.0 - far);
+			vec3 dark = vec3(0.012, 0.016, 0.026) + vec3(0.42, 0.24, 0.09) * smoothstep(0.62, 0.95, n) * smoothstep(0.02, 0.22, dir.y) * (1.0 - smoothstep(0.35, 0.6, dir.y));
+			vec3 mid = vec3(0.34, 0.27, 0.30);
+			vec3 view = eve < 0.5 ? mix(pale, mid, smoothstep(0.0, 0.5, eve)) : mix(mid, dark, smoothstep(0.5, 1.0, eve));
+			from_out = mix(from_out, view * tint, inside);
+		}
+		lit = from_out;
 		lit = mix(lit, LEAD * tint, came);
 	}
 	ALBEDO = lit;
