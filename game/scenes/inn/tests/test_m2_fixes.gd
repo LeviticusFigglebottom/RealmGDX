@@ -2,7 +2,7 @@ extends SceneTree
 ## Gates for the M2 verifier's findings (2026-12-10 recheck) in "One Evening at the Inn", with the window's own
 ## PlayerController (Input actions and the mouse, the real path) for slot 0 and a second slot driven by commands.
 ##   godot --headless --fixed-fps 60 --path game --script res://scenes/inn/tests/test_m2_fixes.gd -- [only=a,b]
-## Parts (each prints "ok"/"x" lines; the exit code is the number of failed checks):
+## Parts (each prints "ok" or "[FAIL]" lines; the exit code is the number of failed checks):
 ##   stair    M1  walk up the inn stair and back down at every lateral offset -11..+11 of its 26-voxel width, and
 ##               sprinting / backwards at the edges (the newel caps stopped offsets +8, +-9, +-10: 36 of 55)
 ##   twoshot  M2  the dialogue camera round every regular (8 bearings at 1.6 m and 1.1 m): 0.9 m from both heads,
@@ -37,7 +37,7 @@ func _initialize() -> void:
 
 
 func check(ok: bool, msg: String) -> void:
-	print(("    ok " if ok else "    x ") + msg)
+	print(("    ok " if ok else "    [FAIL] ") + msg)
 	if not ok:
 		fails += 1
 
