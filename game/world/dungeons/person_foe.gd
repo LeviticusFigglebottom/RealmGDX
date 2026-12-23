@@ -54,7 +54,8 @@ static func make(parent: Node3D, species: String, look: String, uid: int, world_
 	var p := PersonFoe.new()
 	p.row = r
 	p._parent = parent
-	p._got = [null, absi(world_seed * 7919 + uid * 104729 + look.hash()) & 0x3fffffff]
+	# `person.seed` in his row: one certain person, the same wherever he is met; else another in every place
+	p._got = [null, int((r.get("person", {}) as Dictionary).get("seed", absi(world_seed * 7919 + uid * 104729 + look.hash()) & 0x3fffffff))]
 	return p
 
 
@@ -140,6 +141,14 @@ static func _describe(r: Dictionary, seed_v: int) -> Dictionary:
 	for k: String in (r.get("acc", {}) as Dictionary):
 		var v: Variant = r.acc[k]
 		acc[StringName(k)] = StringName(v as String) if v is String else v
+	var wear: Dictionary = r.get("wear", {})           # what hangs on him: back (FigureGear._back), belt (a list, _belt_item)
+	if wear.has("back"):
+		acc[&"back"] = StringName(String(wear["back"]))
+	if wear.has("belt"):
+		var belt: Array[StringName] = []
+		for it: Variant in wear["belt"]:
+			belt.append(StringName(String(it)))
+		acc[&"belt_items"] = belt
 	var face: Dictionary = (look.face.get(&"sculpt", {}) as Dictionary).duplicate()
 	face.merge(r.get("sculpt", {}) as Dictionary, true)
 	look.face[&"sculpt"] = face

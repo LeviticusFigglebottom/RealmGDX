@@ -244,6 +244,11 @@ func _ears() -> void:
 	var out := float(n.ear_out)
 	for s: int in [-1, 1]:
 		var c := v(s * (2.62 * w + 0.08 + out * 0.25), 3.45, -0.2)
+		if str(f.get("ear_gone", "")) == ("l" if s > 0 else "r"):      # cut off: the hole, and the healed rim round it
+			o.ell(HEAD, skin, c + Vector3(-s * 0.05, -0.1, 0.1), Vector3(0.2, 0.55 * big, 0.4 * big), {k = 0.2, shade = -0.35})
+			o.ell(HEAD, blush, c + Vector3(s * 0.15, -0.1, 0.15), Vector3(0.4, 0.34 * big, 0.26 * big), {mode = FigureOps.PAINT, shade = 0.3})
+			o.ell(HEAD, blush, c + Vector3(s * 0.15, -0.15, 0.2), Vector3(0.4, 0.15, 0.13), {mode = FigureOps.PAINT, shade = 1.2})
+			continue
 		o.ell(HEAD, skin, c, Vector3(0.3, 0.88 * big, 0.62 * big), {shade = -0.2, rot = Vector3(0.12, s * (-0.45 - out * 0.7), 0)})
 		o.ell(HEAD, skin, c + Vector3(s * 0.1, -0.7 * big, 0.12), Vector3(0.22, 0.28, 0.26), {k = 0.2, shade = -0.1})
 		o.ell(HEAD, blush, c + Vector3(s * 0.34, 0.08, 0.16), Vector3(0.28, 0.5 * big, 0.3 * big), {mode = FigureOps.PAINT, shade = 0.1})

@@ -8,6 +8,8 @@ extends SceneTree
 ##   PF5 a long body bites from its jaws and is struck at its flank: a dragon's reach is not its belly's
 ##   PF7 he wears his own: every garment the sculptor is given has the colours his row states, his hat is his row's, a cloth
 ##       hat has a colour stated, and nobody else's clothes (the items lane's worn_kit) are put over them
+##   PF8 a row may ask for one certain person (person.seed), an ear cut off (sculpt.ear_gone "l" | "r"), and things on the
+##       back and at the belt (wear); a row that asks for none has none
 ##   PF6 dragons are met young, grown and ancient; none is taller than its roof; a leader is no hatchling
 ## godot --headless --path game --script res://ai/tests/test_person_foe.gd
 
@@ -100,6 +102,7 @@ func _run() -> void:
 			if hat != "" and not hat in ["helmet", "nasal_helm", "mail_coif", "great_helm"] and not (r["kit"]["ramps"] as Dictionary).has("hat"):
 				strange.append("%s:%s no colour for his %s" % [sp, l, hat])
 	_ok("PF7 every one wears his own kit in its own colours", strange.is_empty(), str(strange.slice(0, 8)))
+	_one_person(world)
 	# PF3
 	var nodes0 := world.get_child_count()
 	var q := PersonFoe.make(world, "bandit", "baron", 1, 5)
@@ -156,6 +159,40 @@ func _run() -> void:
 		tall = maxf(tall, float(MonsterLook.age("salamander_drake", r, true, 5.0)[1]) * float(MonsterLook.stature("salamander_drake")["height"]))
 	_ok("PF6 young, grown and ancient, and none through the roof", seen.size() == 3 and not young_lead and tall <= 5.0 and MonsterLook.age("bandit", 4, false, INF) == ["", 1.0], "%s, %.1f m under 5 m" % [str(seen.keys()), tall])
 	_end()
+
+
+## How far the head reaches out to the right and to the left (his own), at the height of the ears.
+func _ears(d: Dictionary) -> Vector2:
+	var at := (d["figure_model"] as FigureModel).bone_arrays(&"head")[Mesh.ARRAY_VERTEX] as PackedVector3Array
+	var out := Vector2.ZERO
+	for v: Vector3 in at:
+		out = Vector2(maxf(out.x, -v.x), maxf(out.y, v.x))
+	return out
+
+
+func _one_person(world: Node3D) -> void:
+	var r: Dictionary = (PersonFoe.rows()["bandit"]["cutter"] as Dictionary).duplicate(true)
+	var free: Array = [PersonFoe.make(world, "bandit", "cutter", 1, 5)._got[1], PersonFoe.make(world, "bandit", "cutter", 2, 6)._got[1]]
+	(r["person"] as Dictionary)["seed"] = 4711
+	(PersonFoe.rows()["bandit"] as Dictionary)["_one"] = r
+	var one: Array = [PersonFoe.make(world, "bandit", "_one", 1, 5)._got[1], PersonFoe.make(world, "bandit", "_one", 2, 6)._got[1]]
+	(PersonFoe.rows()["bandit"] as Dictionary).erase("_one")
+	_ok("PF8 a row's own seed is one person everywhere", free[0] != free[1] and one == [4711, 4711], "%s, without it %s" % [str(one), str(free)])
+	(r["sculpt"] as Dictionary)["hair_style"] = "bald"
+	var whole := _ears(PersonFoe._describe(r, 4711)["desc"] as Dictionary)
+	var cut := {}
+	for side: String in ["l", "r"]:
+		(r["sculpt"] as Dictionary)["ear_gone"] = side
+		cut[side] = _ears(PersonFoe._describe(r, 4711)["desc"] as Dictionary)
+	var l: Vector2 = cut["l"]
+	var rt: Vector2 = cut["r"]
+	_ok("PF8b the ear that is gone is his own left or right, the other stays", absf(whole.x - whole.y) < 0.004 and l.y < whole.y - 0.008 and absf(l.x - whole.x) < 0.002
+		and rt.x < whole.x - 0.008 and absf(rt.y - whole.y) < 0.002, "metres out, right and left: whole %s, left gone %s, right gone %s" % [str(whole), str(l), str(rt)])
+	var bare := FigureSpec.from_desc(PersonFoe._describe(r, 4711)["desc"] as Dictionary, FigureOps.new())
+	r["wear"] = {"back": "axe", "belt": ["purse", "dirk"]}
+	var hung := FigureSpec.from_desc(PersonFoe._describe(r, 4711)["desc"] as Dictionary, FigureOps.new())
+	_ok("PF8c what his row hangs on him is on him, and nothing else", String(bare.back) == "" and (bare.belt_items as Array).is_empty()
+		and String(hung.back) == "axe" and hung.belt_items == ["purse", "dirk"], "%s %s, without it '%s' %s" % [hung.back, hung.belt_items, bare.back, bare.belt_items])
 
 
 func _end() -> void:
