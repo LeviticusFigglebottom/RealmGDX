@@ -17,3 +17,6 @@ It is the sound mixer thread: `AudioServer.set_bus_send()` writes without the au
 Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, your row in sections 1 and 3. The path to the slice comes first; nothing loses quality for it; what is put off goes into section 5 with its owner. What you have in work goes on unless it says otherwise below.
 
 **You:** No change: test runner. `claude/one` goes before all lanes' own requests, after the playtest's.
+
+## 2026-12-23 00:25 ET, lead: four runners now
+GT5 and GT6 start. The split is in `gate/QUEUE.md` and replaces every older one; what you have in work stays yours. Take requests by pushing the RES file first.
