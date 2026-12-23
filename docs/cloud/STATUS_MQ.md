@@ -1,5 +1,16 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
+## Now (fourth session, 2026-12-23 ~05:30 UTC)
+
+Base of all four: `9bc6ff90d` = `cloud-mq-drawn-in` 766f8afb + `cloud-z-next2` 42c8d9671 (3 conflicts, all "both sides"). In work, nothing proved yet:
+
+| Part | Branch | What |
+| --- | --- | --- |
+| The errand that cannot be done (your 00:05 ET) | `claude/cloud-mq-carter` | grain into a carter's hands, the cart drives, the village is credited; no notice without a way, ten seeds, every kind |
+| Drawn in, part two (row 12) | `claude/cloud-mq-drawn-in2` | the guild seat with three sides, the usurper spoken of, the great events argued over, more for the known man and the man of rank, one runner at a time with U |
+| Generated quests (row 8) | `claude/cloud-mq-errands` | each kind that is offered can be done, two ways, and is named a week later; also the bribe that costs a fine, "Fidgets" spoken aloud |
+| The great lines (row 8) | `claude/cloud-mq-lines2` | a second, most different ending of each by keys, the week after, the dullest repaired; the goal line shows a meeting that is due |
+
 ## READY for the playtest: the memory of autosaves
 
 **`claude/cloud-mq-save-memory` = `edfe3f036173bb3ab5e8b895c7c839834d78bf3b`** (`claude/trial-stage3` 4822f529 + my commits + `claude/trial-s4b`
