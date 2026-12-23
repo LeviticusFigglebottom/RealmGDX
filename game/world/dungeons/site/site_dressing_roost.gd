@@ -16,6 +16,7 @@ const LEDGE_IN := 14.0           # it stands out over the floor by this ...
 const LEDGE_DEEP := 84.0         # ... and goes back into the rock by this
 const LEDGE_HALF := 0.62         # half its arc, radians either side of the back
 const LEDGE_AIR := 104
+const BOULDER_OUT := 1.55        # a boulder reaches this many times its half width from its middle, corners and all
 
 
 ## How far the wall stands from the middle in direction `a` (radians), at the foot.
@@ -165,6 +166,8 @@ static func _cover(b: RefCounted, rm: Dictionary) -> void:
 		var wall_z: int = c.y + int(sqrt(maxf(0.0, float(DungeonSpace.ROOST_FLOOR * DungeonSpace.ROOST_FLOOR - (p.x - c.x) * (p.x - c.x)))))
 		var lane: int = int(d.w) / 2 + 6
 		var spots: Array[Vector3i] = [Vector3i(-out * (lane + 22), 0, 60), Vector3i(out * (lane + 14), 0, 104), Vector3i(-out * (lane + 20), 0, 148)]
+		var in_most := Vector2(float(p.x + spots[2].x - c.x), float(wall_z - spots[2].z - c.y))       # the one that stands furthest in
+		var free_mid: Vector2 = -in_most.normalized() * float(DungeonSpace.ROOST_FLOOR - DungeonSpace.ROOST_R - 4)
 		for i: int in spots.size():
 			var s: Vector3i = spots[i]
 			var at := Vector3i(p.x + s.x, fy, wall_z - s.z)
@@ -174,6 +177,12 @@ static func _cover(b: RefCounted, rm: Dictionary) -> void:
 				from_mid = from_mid.normalized() * most
 				at = Vector3i(c.x + int(from_mid.x), fy, c.y + int(from_mid.y))
 			var half := Vector3(17.0 + float(b.R.i(0, 5)), 22.0 + float(b.R.i(0, 5)), 13.0 + float(b.R.i(0, 4)))
+			# none may stand in the open floor: that round lies as far to the other side of the roost as its walls allow
+			var off: Vector2 = Vector2(float(at.x - c.x), float(at.z - c.y)) - free_mid
+			var least: float = float(DungeonSpace.ROOST_R) + maxf(half.x, half.z) * BOULDER_OUT + 4.0
+			if off.length() < least:
+				off = free_mid + off.normalized() * least
+				at = Vector3i(c.x + int(off.x), fy, c.y + int(off.y))
 			boulder(b, at, half, at.x * 7 + at.z)
 			(rm.props as Array).append(Rect2i(at.x - 26, at.z - 22, 52, 44))
 			K.anchor(b, "cover", Vector3(at))
