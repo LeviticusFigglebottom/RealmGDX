@@ -60,7 +60,7 @@ func _aside() -> void:
 func _watchman() -> ValleyResidents.Agent:
 	var res := ValleyNightLife.residents_of(v)
 	for a: ValleyResidents.Agent in res.agents:
-		if String(a.person.get("role", "")) == "guard" and (a.phase == ValleyResidents.PH_AT or a.phase == ValleyResidents.PH_WALK) and not res.external_hold.has(a.eid):
+		if ValleyNightLife.on_duty(a) and (a.phase == ValleyResidents.PH_AT or a.phase == ValleyResidents.PH_WALK) and not res.external_hold.has(a.eid):
 			return a
 	return null
 
@@ -73,41 +73,66 @@ func _before_watch(m: float, until: Callable, secs := 40.0) -> bool:
 			return true
 		var a := _watchman()
 		if a != null and night().mode == "":
-			LJ.stand(v, a.pos + Vector3(sin(a.yaw), 0.0, cos(a.yaw)) * m, a.pos)
+			for turn: float in [0.0, 0.5, -0.5, 1.0, -1.0]:      # in the open, not in somebody's wall
+				var q := a.pos + Vector3(sin(a.yaw + turn), 0.0, cos(a.yaw + turn)) * m
+				if ValleyNightLife.residents_of(v).nav.box_index_at(Vector2(q.x, q.z), 0.6) < 0:
+					LJ.stand(v, q, a.pos)
+					break
 		await _frames(20)
 	return bool(until.call())
 
 
-## Runs from where he stands, away from `from`, at a sprint (RigActor's 5 m/s), until `until` holds: the way that keeps him in
-## the town and leads past nobody's arm.
-func _sprint(from: Vector3, until: Callable, secs := 40.0) -> void:
-	var t0 := Time.get_ticks_msec()
+## A way out: along the town's own ways, round its houses, to the open place farthest from the watchman, not past him. Looked
+## up before he runs (it takes longer than a frame).
+func _way_out(foe3: Vector3) -> PackedVector2Array:
+	var res := ValleyNightLife.residents_of(v)
 	var p := v.player_actor.global_position
-	var off := Vector2(p.x - from.x, p.z - from.z).normalized()
-	var dir := off
+	var here := Vector2(p.x, p.z)
+	var foe := Vector2(foe3.x, foe3.z)
+	var path := PackedVector2Array()
+	var best := -INF
+	for loop: String in ["A", "B"]:
+		for post: Vector2 in res.places.loop_posts(loop):
+			var way := res.nav.find_path(here, post)
+			if post.distance_to(here) < 25.0 or way.is_empty():
+				continue
+			var near := INF                       # how near the way leads past him, but for its first steps
+			var at := here
+			for q: Vector2 in way:
+				if at.distance_to(here) > 3.0 or q.distance_to(here) > 3.0:
+					near = minf(near, Geometry2D.get_closest_point_to_segment(foe, at.move_toward(q, 2.5), q).distance_to(foe))
+				at = q
+			var sc := post.distance_to(foe) + minf(near, 5.0) * 20.0
+			if sc > best:
+				best = sc
+				path = way
+	return path
+
+
+## Runs it at a sprint (RigActor's 5 m/s) until `until` holds.
+func _sprint(path: PackedVector2Array, until: Callable, secs := 40.0) -> void:
+	var t0 := Time.get_ticks_msec()
 	var told := 0
-	var best := INF
-	for k in 24:
-		var d := Vector2.from_angle(TAU * float(k) / 24.0)
-		var out := (Vector2(p.x, p.z) + d * 40.0).length()
-		if d.dot(off) > 0.3 and out < best:
-			best = out
-			dir = d
 	while Time.get_ticks_msec() - t0 < int(secs * 1000.0) and not bool(until.call()):
 		await process_frame
-		var dt := v.get_process_delta_time()      # the frame's own time, which the watchman runs by: a full machine drops physics steps
-		p = v.player_actor.global_position
-		var q := Vector3(p.x + dir.x * 5.0 * dt, 0.0, p.z + dir.y * 5.0 * dt)
-		LJ.stand(v, q, q + Vector3(dir.x, 0.0, dir.y))
+		var step := 5.0 * v.get_process_delta_time()      # the frame's own time, which the watchman runs by: a full machine drops physics steps
+		var p := v.player_actor.global_position
+		var here := Vector2(p.x, p.z)
+		while step > 0.0 and not path.is_empty():
+			var d := here.distance_to(path[0])
+			if d <= step:
+				here = path[0]
+				step -= d
+				path.remove_at(0)
+			else:
+				here = here.move_toward(path[0], step)
+				step = 0.0
+		var ahead := Vector3(path[0].x, 0.0, path[0].y) if not path.is_empty() else Vector3(here.x, 0.0, here.y + 1.0)
+		LJ.stand(v, Vector3(here.x, 0.0, here.y), ahead)
 		if Time.get_ticks_msec() - t0 > 1000 * (told + 1):
 			told += 1
-			print("    %d s: %.1f m off, the frame %.0f ms" % [told, _flat2(q, _guard_pos()), dt * 1000.0])
-	var g := _guard_pos()
-	print("  ran to %s, the watch at %s: %s" % [str(v.player_actor.global_position), str(g), night().last_stop])
-
-
-static func _flat2(a: Vector3, b: Vector3) -> float:
-	return Vector2(a.x - b.x, a.z - b.z).length()
+			var g := _guard_pos()
+			print("    %d s: at %s, the watchman %.1f m off" % [told, str(here.snapped(Vector2(0.1, 0.1))), here.distance_to(Vector2(g.x, g.z))])
 
 
 func _stopped() -> bool:
@@ -262,9 +287,9 @@ func _live() -> void:
 	st()["on"] = false
 	var c5 := purse()
 	var came5 := await _before_watch(9.0, _stopped)
-	var g := _guard_pos()
+	var way := _way_out(_guard_pos())
 	LJ.press_card(v, "run")                     # and off at once
-	await _sprint(g, func() -> bool: return night().mode == "")
+	await _sprint(way, func() -> bool: return night().mode == "")
 	_gate("CF5", came5 and night().last_stop == "away" and purse() == c5 and law().posted_fines(slot) == 20 and "posted on your name" in night().last_line,
 		"his heels: he gets away with his coin, but his face was known and the sum is posted", "%s; %s" % [night().last_stop, night().last_line])
 

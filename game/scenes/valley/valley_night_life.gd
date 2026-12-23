@@ -122,11 +122,21 @@ func _abroad(lv: Node) -> bool:
 		return false
 	if p.length() > TOWN_M or ValleyRest.fight_refusal(lv, _slot(lv)) != "" or _dp(lv) == null:
 		return false
+	var pc: Variant = lv.get(&"player_ctrl")
+	var nav: TownNav = residents_of(lv).nav if residents_of(lv) != null else null
+	if (pc is PlayerController and (pc as PlayerController).interior != null) or (nav != null and nav.box_index_at(Vector2(p.x, p.z), 0.0) >= 0):
+		return false                    # under a roof: nobody is asked what he does at home
 	return ((_session(lv).get(&"deeds") as ValleyDeeds).arrest_goal(_slot(lv)) as Dictionary).is_empty()
 
 
+## A watchman at his work, not on the bench at the Flagon.
+static func on_duty(a: ValleyResidents.Agent) -> bool:
+	return String(a.person.get("role", "")) == "guard" and (bool(a.act.get("patrol", false)) or String(a.act.get("anchor", "")) == "watch_post")
+
+
 ## The watchman nearest the player of those who see him now (CrimeWitness: sight line, cone, the weather's and the dark's
-## share, the notice die): {id, key, pos} or {}.
+## share, the notice die), of those on their round or at their post, and with nothing between them (a step heard through a
+## wall is no man in the street): {id, key, pos} or {}.
 func _seen_by_watch(lv: Node, within: float) -> Dictionary:
 	var dp := _dp(lv)
 	var s := _store(lv)
@@ -135,11 +145,11 @@ func _seen_by_watch(lv: Node, within: float) -> Dictionary:
 	var res := residents_of(lv)
 	var watch := dp.observers().filter(func(o: Dictionary) -> bool:
 		var a := res.agent(String(o.key))
-		return a != null and String(a.person.get("role", "")) == "guard" and not a.summoned and not res.external_hold.has(a.eid) and _flat(o.pos, p) <= within)
+		return a != null and on_duty(a) and not a.summoned and not res.external_hold.has(a.eid) and _flat(o.pos, p) <= within)
 	var saw := CrimeWitness.witnesses(s, pid, 0, p, watch, dp._los)
 	var best := {}
 	for o: Dictionary in watch:
-		if int(o.id) in saw and (best.is_empty() or _flat(o.pos, p) < _flat(best.pos, p)):
+		if int(o.id) in saw and dp._los(o.pos, p) and (best.is_empty() or _flat(o.pos, p) < _flat(best.pos, p)):
 			best = o
 	return best
 
@@ -246,7 +256,7 @@ func _look_out(lv: Node) -> void:
 func _tick_watch(lv: Node, dt: float) -> void:
 	if mode == "":
 		return
-	_t += dt
+	_t += minf(dt, 0.25)                # a hitch of the machine is no head start gone
 	if not _abroad(lv):
 		_end_stop(lv, "off")
 		return

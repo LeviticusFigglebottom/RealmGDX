@@ -141,8 +141,8 @@ What a player meets now (QA PLAY_2 chaos findings 1-4, 7, 8 and round 2 item 8):
 | Theft | 4 coppers | a share of the till: 1/8 of what the keeper holds, 4..20 coppers |
 | The lock-up | "0 things back in your pack", a stale "47 hours left" after sitting it out | "Time served. Off you go." when nothing was held; sitting it out ends the sentence |
 
-Not changed, with evidence: the watch only coming at the hue and cry or the night's report (finding 5) and the curfew
-never being enforced are the watch's schedule, not the record; the fence's hours (finding 9) are right (round 2
+Not changed, with evidence: the watch only coming at the hue and cry or the night's report (finding 5; the curfew, then
+never enforced, is kept since [night.md](night.md)) is the watch's schedule, not the record; the fence's hours (finding 9) are right (round 2
 corrected it); striking townsfolk (finding 10, `living_valley.gd` `_melee_foes`: blows resolve only against combat
 encounters and the wild) is an owner decision: it would need the residents as melee targets (lock-on candidates and
 `apply_player_melee_hit` on `ValleyResidents` agents), an Assault/Wound deed through `ValleyDeeds.record` on a hit
