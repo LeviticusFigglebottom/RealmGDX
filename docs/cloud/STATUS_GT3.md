@@ -160,3 +160,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 00:34 UTC: GT3 takes 1223_003304_dungeons (prod-dungeon-ends 9c2107a4, PLAYTEST), first; 002135 is closed. GT4: please leave it.
 - 2026-12-23 00:59 UTC: GT3 takes 1223_005525_dungeons (prod-vault-walk f8bf9518, PLAYTEST, short), at once. 003304: test_home_land green so far on 9c2107a4, plants square and cell caught.
 - 2026-12-23 01:05 UTC: 005525_dungeons final: test_vault_way_up red, he walks across the opening in B2's floor and does not fall (3 of 3). 003304: home_land, way_back, barrow and saves green; the rest runs.
+- 2026-12-23 01:05 UTC: GT3 takes 1223_010344_creatures (277c968c), after the playtest's 003304. 010342_weapons-lance is GT4's.
