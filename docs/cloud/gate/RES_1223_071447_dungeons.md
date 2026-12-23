@@ -1,4 +1,4 @@
-# Result 1223_071447_dungeons (part, 4 to come, 10:43 UTC, by GT8)
+# Result 1223_071447_dungeons (part, 3 to come, 10:47 UTC, by GT8)
 - branch: claude/prod-moments-one@92923f95; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | test_db_bots | 0 | 766 | 0 | 0 |
 | test_shipped_cache | 0 | 41 | 0 | 0 |
 | test_site_dungeon_build | 124 | 1501 | 0 | 0 |
+| test_site_dungeon_entrance | 124 | 1501 | 0 | 0 |
 | test_site_dungeon_plan | 0 | 275 | 0 | 0 |
 | test_site_dungeon_play | 124 | 1500 | 0 | 0 |
 | test_site_dungeon_story | 0 | 111 | 0 | 0 |
@@ -38,6 +39,19 @@ PROD_PERF_SHIPPED_CACHE_SUMMARY: passed=6 failed=0 total=6
   [PASS] [O:lair] every pack placed reachable in its room (or the nearest standable one), deterministic -- 82 bodies, 0 spilled to a neighbouring room, 0 trimmed in tight rooms, occupants mean 1573 ms
   [PASS] [D:lair] same plan same voxel_hash, next seed differs -- e13ef56e3c22 / 1021dfe6863d
   [PASS] [X:lair] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 12809 ms (180385 cells) vs fast 2226 ms (180377 stands)
+```
+
+**test_site_dungeon_entrance** (rc=124, 1501 s)
+```
+(tail)
+  [PASS] [V:manor_steps] every seed/tier/family gives different voxels -- 240 distinct / 240
+  [PASS] [D:manor_steps] same plan, same voxels -- 8679a844273f2e62
+  [PASS] [W:manor_steps] 24 walks: capsule from the front edge to door_pos; centreline >= 20 x 40, rise <= 4, going >= 6
+  [PASS] [B:mausoleum_door] 240 builds (4 families x tiers 1/3/5 x 20 seeds), door and trigger inside
+  [PASS] [U:mausoleum_door] inside budget -- max 6821892 cells, 2213749 solid, 10.1 m wide; build mean 465 ms max 911 ms
+  [PASS] [V:mausoleum_door] every seed/tier/family gives different voxels -- 240 distinct / 240
+  [PASS] [D:mausoleum_door] same plan, same voxels -- 06acdb11c6a3931a
+  [PASS] [W:mausoleum_door] 24 walks: capsule from the front edge to door_pos; centreline >= 20 x 40, rise <= 4, going >= 6
 ```
 
 **test_site_dungeon_plan** (rc=0, 275 s)
