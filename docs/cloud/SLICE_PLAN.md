@@ -105,12 +105,12 @@ Kept here so that nothing is forgotten; each is taken up when the slice stands, 
 If a lane finds something intended that stands neither in section 1 nor here, it adds it here and tells the lead.
 
 ## 6. Where it stands
-| Stage | State, 2026-12-23 00:55 ET |
+| Stage | State, 2026-12-23 05:45 ET |
 |---|---|
-| S0 | built: trial-s4b 427dbe9da, 173583566 bytes. Finished exe: 8 of 8 checks, whole journey with graphics, 17 of 17 combat suites. **Open: 2 of the first 60 starts ended with "invalid handle" (0xC0000008) under the test's debugger; cause sought, catcher names it now.** Then the owner's yes |
-| S1 | `claude/one` = ad69750d3. The playtest line is joined on `claude/pc-one-trial` 6578bc119, 37 rows at GT6. Then Z's next2 (goldens and DLLs on the PC), then the batch below |
+| S0 | **DONE: published 23 December, `playtest-2026-12-23`, 34a68b2fa, 173582280 bytes, 100 of 100 starts clean** |
+| S1 | `claude/one` = 022f03905. Next candidate `cloud-z-next4` (war, siege, league, the world draws him in); its Windows DLLs are being built. PC batches 1 (5bd352fbf) and 2 (natural slopes, beasts near the hero, music) at GT7. Then the six worlds that differ (`cloud-pr-next`) before everything else |
 | Batch | ways 05c7bd30e READY; crowns bf9fac189; wide-bodies 5eed965ae; lance b9208294d; people-2 91221f037 (six suites out); masonry 0d8f357bb (rebake); spider 2a0dec577 (spider7 out, my look); hit 42cae4e84 (film); apothecary 5c17e1cff; U's league ed11a46af; HUD prompt f721f6dd5 |
 | Held | near bda6c70a6 (town shown twice for some frames); far woods a21135094 (one view left); nature (thorns, trunks); ten peoples (skirts, hands, sack, hats) |
 | S2 | the ledger is out: 660 demands, 18 met, 426 partial, 95 not reachable, 73 missing, 48 not measured. Every missing row has a lane or stands in section 5 |
-| S3 | ways ridden by cart measure on seven sets; great water with harbour, castles in fortress towns, near: worldgen |
+| S3 | ways ridden by cart measure on seven sets; great water with harbour, castles in fortress towns, near: worldgen. **What keeps the country off now:** the hero held 6.0 and 7.5 s with a window (perf, first task); far ground and silhouettes (look, one mend to run); no hour's ride measured. The planner showed only 7 of 37 lands: new choice and climate in work |
 | S4, S5 | the Vault's Warden becomes a live fight (weapons); 25 bosses measured blow by blow; twelve bosses' bodies, 14 to come; about 25 beasts of their own; new lanes DG (digging, building, hamlet) and WE (weather that acts) |
