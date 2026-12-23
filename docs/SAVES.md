@@ -438,7 +438,7 @@ folders) to a chunk.
 | `game/depth/m13_session.gd` | `ENVELOPE` | - | M13 composite depth coordinator (`TRVL`, `LDGR`, `NOTB`, `VOXD`, `PLYR`) |
 | `game/depth/mounted_combat.gd` | `TRVL` | mixed | M13 mount barding, saddlebags, lance poise & directional horseback combat state |
 | `game/depth/sailing_naval.gd` | `TRVL` | mixed | M13 longship/cog hulls, wind physics, crew stations & naval combat state |
-| `game/surfaces/needs_sim.gd` | `PLYR` | slot | per-slot `wet_cold` wetness, cold, and chill bark state |
+| `game/surfaces/needs_sim.gd` | `PLYR` | slot | per-slot `wet_cold` wetness, cold, and chill bark state; cloud WE: `heat` (0..100, optional: a save without it opens with 0; schema unchanged) |
 | `game/surfaces/swim_controller.gd` | `PLYR` | slot | per-slot breath, submerged depth, and swim state |
 | `game/surfaces/valley_surfaces.gd` | `ENVELOPE` | - | composite valley surface state (`PLYR` coin/rent/journal/pins/fines + `ECON` local prices); outlying markets and inns (`load_places`; a market's optional `day` is when it was last refilled) |
 | `game/world/dungeons/dungeon_grammar.gd` | `none:plan-cache` | - | §15.4 deterministic dungeon plan cache |

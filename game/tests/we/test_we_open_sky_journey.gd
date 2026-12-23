@@ -141,10 +141,13 @@ func _story() -> void:
 	_gate("OJ0", top != Vector3.INF, "an open height in the country, and he stands highest on it", "%s of %d: %s" % [str(top), hs.size(), str(_sky().stand)])
 	if top == Vector3.INF:
 		return
+	var o := _sky()
+	await _run_hot(a, o)
+	v.set_live_weather("storm")
 	var at := await _to_bolt(14)
+	var had := float(v.session.needs.state_of(0)["heat"])
 	await LJ.press(self, v, &"quick_save")
 	await _frames(40)
-	var o := _sky()
 	o.said.clear()
 	var hp := a.vitals.hp
 	var hummed := await _until(func() -> bool: return o.said.any(func(t: String) -> bool: return t == ValleyOpenSky.word("hum")), 40.0)
@@ -158,7 +161,10 @@ func _story() -> void:
 	# ---- the same bolt again
 	var ch := v.session.chronicle.get_instance_id()
 	await LJ.press(self, v, &"quick_load")
+	v.session.needs.ensure_slot(0)["heat"] = 0.0
 	await _loaded(ch)
+	var back := float(v.session.needs.state_of(0)["heat"])
+	_gate("OJ5", had > 15.0 and back > had - 12.0 and back <= had, "a save and a load keep the heat in him", "%.0f, %.0f" % [had, back])
 	a = v.player_actor
 	o = _sky()
 	o.said.clear()
@@ -185,14 +191,18 @@ func _story() -> void:
 	var vm := ValleyMounts.of(v)
 	vm.grant_horse(0)
 	var hb := vm.body(0)
-	hb.place(LJ.ground(v, a.global_position + Vector3(1.6, 0.0, 0.0)), 0.0)
-	await _frames(6)
-	var up: Dictionary = vm.mount(0)
+	var up := {}
+	for side: Vector3 in [Vector3(1.4, 0, 0), Vector3(-1.4, 0, 0), Vector3(0, 0, 1.4), Vector3(0, 0, -1.4)]:
+		hb.place(LJ.ground(v, a.global_position + side), 0.0)
+		await _frames(90)                    # on his feet again after the bolt
+		up = vm.mount(0)
+		if bool(up["ok"]):
+			break
 	await _frames(10)
 	await _to_bolt(9)
 	o.said.clear()
 	var shied := await _until(func() -> bool: return hb._shy_t > 0.0, 40.0)
-	_gate("OJ4", bool(up.get("ok", false)) and shied and vm.is_mounted(0) and o.said.has(ValleyOpenSky.word("hum_ride")), "the horse shies at the hum and he keeps his seat", str(o.said))
+	_gate("OJ4", bool(up.get("ok", false)) and shied and vm.is_mounted(0) and o.said.has(ValleyOpenSky.word("hum_ride")), "the horse shies at the hum and he keeps his seat", "%s %s" % [str(up), str(o.said)])
 	vm.dismount(0, true)
 	v.set_live_weather("clear")
 	await _frames(20)
@@ -206,40 +216,40 @@ func _story() -> void:
 	_gate("OJ9", o.danger == &"" and not o.said.any(func(t: String) -> bool: return t.contains("hums")), "in a settlement nothing hums", str(o.said))
 	# ---- the road in the storm
 	await _road()
-	# ---- heat
+	await _put(top)
 	v.set_live_weather("heatwave")
 	ValleyOrientation.pass_minutes(v, posmod(13 * 60 - posmod(_now(), 1440), 1440))
-	await _put(top)
-	o.said.clear()
-	v.session.needs.ensure_slot(0)["heat"] = 0.0
-	Engine.time_scale = 3.0
-	Input.action_press(&"move_forward")
-	Input.action_press(&"sprint")
-	var hot := await _until(func() -> bool: return float(v.session.needs.state_of(0)["heat"]) >= 45.0, 60.0)
-	Input.action_release(&"sprint")
-	Input.action_release(&"move_forward")
-	Engine.time_scale = 1.0
-	await _frames(80)
-	_gate("OJ5", hot and a.heat_wind < 0.97 and o.said.has(ValleyOpenSky.word("heat_felt")), "running at a hot noon the heat gathers, he is told, it costs him wind",
-		"heat %.0f, load %.2f, wind x%.2f at %.0f C, %s" % [float(v.session.needs.state_of(0)["heat"]), o.heat_load, a.heat_wind, float(v.session.weather_sim.ambient_temp_dc) / 10.0, str(o.said)])
-	v.hud.refresh(v.session, v.world, "", false)
-	var had := float(v.session.needs.state_of(0)["heat"])
-	await LJ.press(self, v, &"quick_save")
 	await _frames(20)
-	v.session.needs.ensure_slot(0)["heat"] = 0.0
-	ch = v.session.chronicle.get_instance_id()
-	await LJ.press(self, v, &"quick_load")
-	for _i in 2400:
-		await process_frame
-		if v.session.chronicle != null and v.session.chronicle.get_instance_id() != ch and v._ready_done:
-			break
-	var back := float(v.session.needs.state_of(0)["heat"])
-	_gate("OJ5", absf(back - had) < 12.0 and back > 20.0, "a save and a load keep the heat in him", "%.0f, %.0f" % [had, back])
 	await _until(func() -> bool: return not v.world.is_held(v.player_actor), 30.0)
 	a = v.player_actor
 	o = _sky()
 	await _shade(a, o)
 	await _lands(a, o)
+
+
+## Running to and fro on the height at one o'clock of a day of great heat.
+func _run_hot(a: RigActor, o: ValleyOpenSky) -> void:
+	v.set_live_weather("heatwave")
+	ValleyOrientation.pass_minutes(v, posmod(13 * 60 - posmod(_now(), 1440), 1440))
+	await _frames(20)
+	o.said.clear()
+	v.session.needs.ensure_slot(0)["heat"] = 0.0
+	Engine.time_scale = 3.0
+	Input.action_press(&"move_forward")
+	Input.action_press(&"sprint")
+	var hot := false
+	for leg in 40:
+		v.player_ctrl.cam_yaw = PI * float(leg % 2)
+		hot = await _until(func() -> bool: return float(v.session.needs.state_of(0)["heat"]) >= 60.0, 1.0)
+		if hot:
+			break
+	Input.action_release(&"sprint")
+	Input.action_release(&"move_forward")
+	Engine.time_scale = 1.0
+	await _frames(70)
+	_gate("OJ5", hot and a.heat_wind < 0.97 and o.said.has(ValleyOpenSky.word("heat_felt")), "running at a hot noon the heat gathers, he is told, it costs him wind",
+		"heat %.0f, load %.2f, wind x%.2f at %.0f C, %s" % [float(v.session.needs.state_of(0)["heat"]), o.heat_load, a.heat_wind, float(v.session.weather_sim.ambient_temp_dc) / 10.0, str(o.said)])
+	_gate("OJ5", ValleyOpenSky.hud_word(v.session.needs.state_of(0)) != "" and ValleyOpenSky.hud_word({"heat": 0.0}) == "", "and his condition says so")
 
 
 func _shade(a: RigActor, o: ValleyOpenSky) -> void:

@@ -57,7 +57,7 @@ static func wind_kept(heat: float) -> float:
 
 ## How much more a gait costs a horse under the same sky (1.0 = as ever).
 static func horse_drain(from: Variant, hour: float, shade: bool, water: bool) -> float:
-	return 1.0 + _f(rules("heat"), "horse", 0.45) * heat_load(from, {"hour": hour, "shade": shade, "water": water, "work": &"hard"})
+	return 1.0 + _f(rules("heat"), "mount", 0.45) * heat_load(from, {"hour": hour, "shade": shade, "water": water, "work": &"hard"})
 
 
 ## The air as his thirst has it (C): cooler in the shade.
@@ -108,7 +108,7 @@ static func danger(stand: Dictionary, trees: PackedFloat32Array, crouched: bool,
 	var near := INF
 	for d in trees:
 		near = minf(near, d)
-	var rise := float(stand["rise"]) + (_f(s, "saddle_m", 1.5) if mounted else 0.0)
+	var rise := float(stand["rise"]) + (_f(s, "mounted_m", 1.5) if mounted else 0.0)
 	if near <= _f(s, "tree_m", 4.5):
 		return &"tree" if rise > _f(s, "hollow_m", -2.5) else &""
 	if near < INF or crouched and not mounted:
