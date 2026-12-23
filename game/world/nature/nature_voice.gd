@@ -19,6 +19,7 @@ var focus_fn := Callable()
 var night_fn := Callable()              # () -> 0 by day, 1 in full night
 var carpet: GroundCarpet = null          # its `calm`: 0 in a storm
 var bank_fn := Callable()                # () -> SoundBank
+var places_sing := false                 # the places' layer (game/audio/world) sings of the biome: here only what stands here, the bees at a hive
 var played: Array = []                   # the last calls [cue, place] (tests)
 var _wait: Array = []
 var _n := 0
@@ -50,6 +51,8 @@ func _sing(at: Vector3, slot: int) -> float:
 		woods = region.design.woods(at.x, at.z)
 	if BARREN.has(biome) or (carpet != null and is_instance_valid(carpet) and carpet.calm < 0.25):
 		return 14.0
+	if places_sing:
+		return _bees(at, slot) if night < 0.4 and _u(4) < 0.35 else 6.0
 	var a := _u(1) * TAU
 	var d := lerpf(8.0, 26.0, _u(2))
 	var p := at + Vector3(cos(a) * d, 3.0 + 5.0 * _u(3), sin(a) * d)
@@ -64,14 +67,23 @@ func _sing(at: Vector3, slot: int) -> float:
 	if stark:
 		_play(CROW[int(_u(5) * 2.99)], p + Vector3(cos(a), 0.4, sin(a)) * 18.0, slot, -8.0, 0.92 + 0.1 * _u(7), 80.0)
 		return 11.0 + 16.0 * _u(6)
-	if region != null and region.places != null and _u(4) < 0.35:
+	if _u(4) < 0.35:
+		var hummed := _bees(at, slot)
+		if hummed < 6.0:
+			return hummed
+	_play(SONG[int(_u(5) * 2.99)], p, slot, lerpf(-13.0, -6.0, _u(8)), 0.88 + 0.26 * _u(7), 42.0)
+	return lerpf(7.5, 2.2, clampf(woods * 1.2, 0.0, 1.0)) * (0.5 + 1.1 * _u(6))
+
+
+## Bees where hives and orchards stand within 14 m; answers the seconds to the next call, 6 when there are none.
+func _bees(at: Vector3, slot: int) -> float:
+	if region != null and region.places != null:
 		for it: Dictionary in region.places.items_in(Rect2(at.x - 14.0, at.z - 14.0, 28.0, 28.0)):
 			if it["kind"] == "hives" or it["kind"] == "orchard" or it["kind"] == "blossom_ring":
 				var q: Vector2 = it["pos"]
 				_play(&"flies_buzz", Vector3(q.x, at.y, q.y), slot, -14.0, 0.8, 16.0)
 				return 4.0
-	_play(SONG[int(_u(5) * 2.99)], p, slot, lerpf(-13.0, -6.0, _u(8)), 0.88 + 0.26 * _u(7), 42.0)
-	return lerpf(7.5, 2.2, clampf(woods * 1.2, 0.0, 1.0)) * (0.5 + 1.1 * _u(6))
+	return 6.0
 
 
 func _play(cue: StringName, p: Vector3, slot: int, db: float, pitch: float, reach: float) -> void:

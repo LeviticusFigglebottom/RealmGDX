@@ -64,6 +64,13 @@ build/linux/war_terms_test: tests/war_terms_test.cpp $(LIB_LOBJ) $(HDR)
 war_terms_test: build/linux/war_terms_test
 .PHONY: war_terms_test
 
+# An heir takes up the road (cloud U): the slot's person is the child, the parent has a record of their own (tests/succeed.sh)
+build/linux/succeed_test: tests/succeed_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/succeed_test.cpp $(LIB_LOBJ) -o $@ -pthread
+succeed_test: build/linux/succeed_test
+.PHONY: succeed_test
+
 # The instanced battle (OP_P_BATTLE): the hold, the close's numbers, save/load with a held pair, no draw (tests/battle.sh)
 build/linux/battle_test: tests/battle_test.cpp $(LIB_LOBJ) $(HDR)
 	@mkdir -p build/linux

@@ -42,6 +42,8 @@ var coin_word := "crowns"
 ## {settlement, goods: [{good, now_cp, base_cp, delta_pct, band, cause_kind, cause_place}], mover, cheap_good,
 ## dear_place, dear_place_pays_more}). Unset (the inn, headless tests without a Chronicle): the people's own facts.
 var price_board_fn: Callable = Callable()
+## (teller) -> [{text}]: what troubles the town and why, from the Chronicle's causes (TownReasons; ValleyDeeds sets it).
+var reasons_fn: Callable = Callable()
 ## The weather people see over their heads: Callable() -> String (a WeatherClimateSim state). Unset: `overrides`, else clear.
 var weather_fn: Callable = Callable()
 ## () -> Dictionary: the feast the town keeps today or speaks of beforehand (TownFeast.at), the `feast` scope of a line.
@@ -482,6 +484,8 @@ func _menu(player_id: int, npc: int, c: Dictionary, sess: Dictionary) -> Array:
 			m.append({"id": "topic:prices", "label": _label(c, "menu.prices", "Prices")})
 		if not _wanted_situation(npc).is_empty():
 			m.append({"id": "topic:work", "label": _label(c, "menu.work", "Work")})
+		if reasons_fn.is_valid() and TownReasons.knows(role, String(c.place.building_role)):
+			m.append({"id": "topic:reasons", "label": ValleyWarCampaign.words("reasons.menu")})
 		if _town_troubled():
 			m.append({"id": "topic:town", "label": _label(c, "menu.town", "How are things here?")})
 	if not _about_player_rows(player_id, npc).is_empty():
@@ -542,6 +546,12 @@ func _choose(player_id: int, npc: int, choice: String) -> Dictionary:
 					_topic_work(player_id, npc, c, lines)
 				"why":
 					_topic_why(player_id, npc, c, sess, lines)
+				"reasons":
+					var told: Array = reasons_fn.call(npc) if reasons_fn.is_valid() else []
+					for r: Dictionary in told:
+						_line(lines, npc, String(r.text), "topic")
+					if told.is_empty():
+						_line(lines, npc, ValleyWarCampaign.words("reasons.quiet"), "topic")
 				"town":
 					_topic_town(player_id, npc, lines)
 				"ruler":

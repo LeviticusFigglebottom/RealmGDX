@@ -547,8 +547,13 @@ func _test_ten_screens_host(fx: Dictionary) -> void:
 	# is never narrower than its text needs, and the window stays inside the safe frame and its maximum size.
 	var fit_1280: bool = await _hub_tabs_fit(host, box, Vector2i(1280, 720), expected_order)
 	var fit_1600: bool = await _hub_tabs_fit(host, box, Vector2i(1600, 900), expected_order)
+	var was_scale := host.text_scale
+	host.set_culture_context(host.origin_culture, host.settlement_culture, host.is_dark_place, host.is_rot_site, 1.5)
+	var map_big: bool = await _hub_tabs_fit(host, box, Vector2i(1280, 720), [&"map"] as Array[StringName])
+	host.set_culture_context(host.origin_culture, host.settlement_culture, host.is_dark_place, host.is_rot_site, was_scale)
+	_ok("TEN", map_big, "The map's larger window stays inside the safe frame at 1280x720 with large text")
 	_ok("TEN", fit_1280 and fit_1600 and _all_upright(host),
-		"One tab row fits inside the hub window (<= 1180 x 780, inside the safe frame) at BOTH 1280x720 and 1600x900")
+		"One tab row fits inside the hub window (<= 1180 x 780, the map <= 1480 x 850, inside the safe frame) at BOTH 1280x720 and 1600x900")
 
 	# Cross-screen navigation & cycling across all 10 tabs
 	host.open_screen(&"journal")
@@ -586,7 +591,9 @@ func _hub_tabs_fit(host: PlayerScreensHost, vp: SubViewport, canvas: Vector2i, o
 			await process_frame
 		var win: Control = host.get_node("HubWindow/Window") as Control
 		var wr: Rect2 = win.get_global_rect()
-		var win_ok: bool = wr.size.x <= 1180.5 and wr.size.y <= 780.5 and wr.position.x >= 31.5 and wr.position.y >= 31.5 \
+		# The map is looked at, not read: its chart shall have three quarters of the page, so it alone may be larger.
+		var most := Vector2(1480, 850) if sid == &"map" else Vector2(1180, 780)
+		var win_ok: bool = wr.size.x <= most.x + 0.5 and wr.size.y <= most.y + 0.5 and wr.position.x >= 31.5 and wr.position.y >= 31.5 \
 			and wr.end.x <= float(canvas.x) - 31.5 and wr.end.y <= float(canvas.y) - 31.5
 		var tb: Button = host.get_tab_button(sid)
 		var gr: Rect2 = tb.get_global_rect()

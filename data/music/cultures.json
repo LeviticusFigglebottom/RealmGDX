@@ -1,0 +1,377 @@
+{
+ "_doc": "The peoples of data/cultures, each with its mode, its instruments (ensemble: by role, for any score that is given to them), its rhythm, its motif and its own tune for data/music/scores/town.json. Every motif holds a piece of 'home' (motifs.json): the rising fifth 1 5, the neighbour 5 6 5, or the way down 6 5 3 and 3 2 1. A culture added by a mod adds its row here.",
+ "cultures": {
+  "fjordfolk": {
+   "title": "The Long Hall",
+   "about": "a horn, low voices and a skin drum: slow oars, few words",
+   "tonic": "D",
+   "mode": "aeolian",
+   "meter": "4/4",
+   "bpm": 84,
+   "motif": "1q 1 5q. 6e | 5h 4q 3",
+   "rhythm": "even and heavy, two strokes to the bar",
+   "ensemble": {"lead": "horn", "second": "low_fiddle", "bass": "low_fiddle", "figure": "drone", "drum": "war_drum", "pad": "low_choir", "colour": "harp"},
+   "players": {
+    "lead": {"instrument": "horn", "octave": 3, "pan": -0.1, "gain": 0},
+    "other": {"instrument": "fiddle", "octave": 4, "pan": 0.25, "gain": -1},
+    "second": {"instrument": "low_fiddle", "octave": 4, "pan": 0.4, "gain": -5},
+    "bass": {"instrument": "low_fiddle", "octave": 3, "pan": 0, "gain": -5},
+    "pad": {"instrument": "low_choir", "octave": 3, "pan": 0, "gain": -9, "far": 1.5},
+    "fig": {"instrument": "harp", "octave": 3, "pan": -0.4, "gain": -6},
+    "drum": {"instrument": "war_drum", "octave": 3, "pan": 0.05, "gain": -10, "far": 1.3}
+   },
+   "figures": {"fig": "r - f - R - f -", "pad": "r+f", "drum": "Dq -q Kq De Te"},
+   "sections": {
+    "intro": {"bars": 4, "chords": "1o 1o 6 1o"},
+    "A": {
+     "bars": 8,
+     "tune": "1q 1 5q. 6e | 5h 4q 3 | 4q 3 1 2 | 3w /? | 1q 1 5q. 6e | 7h 5q 6 | 5q 4 3 2 | 1w /",
+     "bass": "1h 1 | 3,h 2q 1 | 4,q 1 6, 5, | 1w | 1h 1 | 5,h 3,q 4, | 1h 5, | 1w /",
+     "chords": "1 3:2_7:1_1:1 4:1_1:1_6:1_5:1 1 1 5:2_3:1_4:1 1:2_5:2 1o"
+    },
+    "B": {
+     "bars": 8,
+     "tune": "5h 1' | 7q 6 5h | 6q 5 4 3 | 5w /? | 5h 1' | 2'q 1' 7 5 | 6h 7 | 5w /?",
+     "bass": "3,h 6, | 5,q 4, 3,h | 4,h 2q 1 | 3,w | 1h 6, | 5,h 3, | 4,h 5, | 1w /",
+     "chords": "3:2_6:2 5:1_4:1_3:2 4:2_7:1_1:1 3 1:2_6:2 5:2_3:2 4:2_5:2 1o"
+    }
+   }
+  },
+  "clanfolk": {
+   "title": "Three Glens and a Grudge",
+   "about": "shawm over its drone, a frame drum and a harp: the short note first",
+   "tonic": "G",
+   "mode": "mixolydian",
+   "meter": "4/4",
+   "bpm": 92,
+   "motif": "1s 1e. 3e. 5s 6q 5",
+   "rhythm": "the snap: a short note, then a long",
+   "ensemble": {"lead": "shawm", "second": "fiddle", "bass": "low_fiddle", "figure": "harp", "drum": "frame_drum", "pad": "drone", "colour": "harp"},
+   "players": {
+    "lead": {"instrument": "shawm", "octave": 4, "pan": -0.1, "gain": -1},
+    "other": {"instrument": "fiddle", "octave": 4, "pan": 0.3, "gain": 0},
+    "second": {"instrument": "fiddle", "octave": 4, "pan": 0.45, "gain": -6},
+    "bass": {"instrument": "low_fiddle", "octave": 3, "pan": 0.05, "gain": -6},
+    "pad": {"instrument": "drone", "octave": 2, "pan": -0.2, "gain": -10},
+    "fig": {"instrument": "harp", "octave": 3, "pan": 0.4, "gain": -6},
+    "drum": {"instrument": "frame_drum", "octave": 3, "pan": 0.1, "gain": -8}
+   },
+   "figures": {"fig": "r f R f T f R f", "pad": "r+f", "drum": "De. Ks Tq De. Ks Te Ke"},
+   "sections": {
+    "intro": {"bars": 4, "chords": "1o 1o 7 1o"},
+    "A": {
+     "bars": 8,
+     "tune": "1s 1e. 3e. 5s 6q 5 | 3e. 5s 6q 5e. 3s 2q | 1s 1e. 3e. 5s 6q 1' | 6e. 5s 3q 2h /? | 1s 1e. 3e. 5s 6q 5 | 6s 1'e. 6e. 5s 3q 2 | 3s 5e. 3e. 2s 1q 2 | 1w /",
+     "bass": "1h 4,q 1 | 1q 4, 1 5, | 1h 4,q 6, | 4,q 1 5,h | 1h 4,q 1 | 6,h 1q 5, | 1h 6,q 5, | 1w /",
+     "chords": "1:2_4:1_1:1 1:1_4:1_1:1_5:1 1:2_4:1_6:1 4:1_1:1_5:2 1:2_4:1_1:1 6:2_1:1_5:1 1:2_6:1_5:1 1o"
+    },
+    "B": {
+     "bars": 8,
+     "tune": "1's 1'e. 6e. 5s 6q 1' | 2's 1'e. 6q 5h /? | 1's 1'e. 6e. 5s 3q 5 | 6e. 5s 3q 2h /? | 1's 1'e. 6e. 5s 6q 1' | 2's 1'e. 6e. 5s 3q 2 | 3s 5e. 3e. 2s 1q 2 | 1w /",
+     "bass": "6,h 4,q 6, | 4,h 1 | 6,h 1 | 4,q 1 5,h | 6,h 4,q 6, | 4,h 1q 5, | 1h 6,q 5, | 1w /",
+     "chords": "6:2_4:1_6:1 4:2_1:2 6:2_1:2 4:1_1:1_5:2 6:2_4:1_6:1 4:2_1:1_5:1 1:2_6:1_5:1 1o"
+    }
+   },
+   "drone": true
+  },
+  "fenfolk": {
+   "title": "Dike and Reed",
+   "about": "a small organ and a flute, rocking like a moored boat",
+   "tonic": "G",
+   "mode": "ionian",
+   "meter": "6/8",
+   "bpm": 58,
+   "motif": "3q 4e 5q 3e | 6q 5e 3q.",
+   "rhythm": "rocking, long and short",
+   "ensemble": {"lead": "flute", "second": "fiddle", "bass": "low_fiddle", "figure": "organ", "drum": "frame_drum", "pad": "organ", "colour": "bells"},
+   "players": {
+    "lead": {"instrument": "flute", "octave": 4, "pan": -0.15, "gain": 0},
+    "other": {"instrument": "fiddle", "octave": 4, "pan": 0.3, "gain": -1},
+    "second": {"instrument": "low_flute", "octave": 4, "pan": 0.4, "gain": -5},
+    "bass": {"instrument": "low_fiddle", "octave": 3, "pan": 0.1, "gain": -6},
+    "fig": {"instrument": "organ", "octave": 3, "pan": -0.3, "gain": -6},
+    "pad": {"instrument": "organ", "octave": 3, "pan": 0.2, "gain": -10}
+   },
+   "figures": {"fig": "r f R f R f", "pad": "r+f"},
+   "sections": {
+    "intro": {"bars": 4, "chords": "1 4 1 5"},
+    "A": {
+     "bars": 8,
+     "tune": "3q 4e 5q 3e | 6q 5e 3q. | 2q 3e 4q 2e | 5h. /? | 3q 4e 5q 3e | 6q 7e 1'q. | 6q 5e 4e 3 2 | 1h. /",
+     "bass": "1q. 1 | 4,q. 1 | 5,q. 2 | 1q. 3, | 1q. 3, | 4,q. 6, | 4,q. 5, | 1h. /",
+     "chords": "1 4_1 5_2 1_3 1_3 4_6 4_5 1"
+    },
+    "B": {
+     "bars": 8,
+     "tune": "5q. 1' | 7q 6e 5q. | 4q 5e 6q 4e | 3h. /? | 5q. 2' | 1'q 7e 6q. | 5q 3e 2q 7,e | 1h. /",
+     "bass": "3,q. 6, | 5,q. 3, | 2q. 4, | 6,h. | 5,q. 7, | 6,q. 4, | 1q. 5, | 1h. /",
+     "chords": "3_6 5_3 2_4 6 5 6_4 1_5 1"
+    }
+   }
+  },
+  "forgefolk": {
+   "title": "Names in the Doorpost",
+   "about": "low voices to the stroke of a hammer",
+   "tonic": "D",
+   "mode": "aeolian",
+   "meter": "4/4",
+   "bpm": 80,
+   "motif": "1q 5, 1 2 | 3q 2 1h",
+   "rhythm": "the hammer: on two and on four",
+   "ensemble": {"lead": "low_choir", "second": "low_fiddle", "bass": "low_fiddle", "figure": "drone", "drum": "war_drum", "pad": "drone", "colour": "great_bell"},
+   "players": {
+    "lead": {"instrument": "low_choir", "octave": 3, "pan": 0, "gain": 0},
+    "other": {"instrument": "horn", "octave": 3, "pan": 0.2, "gain": -1},
+    "second": {"instrument": "low_fiddle", "octave": 3, "pan": 0.35, "gain": -5},
+    "bass": {"instrument": "low_fiddle", "octave": 2, "pan": -0.1, "gain": -4},
+    "pad": {"instrument": "drone", "octave": 3, "pan": 0.1, "gain": -11},
+    "drum": {"instrument": "war_drum", "octave": 3, "pan": 0, "gain": -9, "far": 1.3},
+    "bells": {"instrument": "bells", "octave": 4, "pan": -0.4, "gain": -15, "far": 1.4}
+   },
+   "figures": {"pad": "r+f", "drum": "Dq Tq Dq Te Ke", "bells": "-q 5q_ -q 5q_"},
+   "sections": {
+    "intro": {"bars": 4, "chords": "1o 1o 6 5o"},
+    "A": {
+     "bars": 8,
+     "tune": "1q 5, 1 2 | 3q 2 1h | 4q 3 2 1 | 2w /? | 1q 5, 1 2 | 3h 5 | 4q 3 2 7, | 1w /",
+     "bass": "1h 1 | 1h 4 | 2h 5q 6 | 5w | 1h 1 | 1h 3 | 2h 5 | 1w /",
+     "chords": "1 1:2_4:2 7:2_5:1_6:1 5o 1 1:2_3:2 7:2_5:2 1o"
+    },
+    "B": {
+     "bars": 8,
+     "tune": "5q 5 6 5 | 4h 3 | 2q 3 4 2 | 3w /? | 5q 5 6 5 | 1'h 7q 5 | 6q 5 4 2 | 1w /",
+     "bass": "1h 4q 3 | 2h 1 | 5h 2h | 6w | 1h 4q 3 | 6h 5q 3 | 4h 2q 5 | 1w /",
+     "chords": "1:2_4:1_3:1 7:2_1:2 5:2_7:2 6 1:2_4:1_3:1 6:2_5:1_3:1 4:2_7:1_5:1 1o"
+    }
+   }
+  },
+  "imperial": {
+   "title": "The Counted Road",
+   "about": "horns and organ in a straight line, bells on the hour",
+   "tonic": "F",
+   "mode": "ionian",
+   "meter": "4/4",
+   "bpm": 92,
+   "motif": "1q. 2e 3q 5 | 6h 5",
+   "rhythm": "dotted, a procession",
+   "ensemble": {"lead": "horn", "second": "fiddle", "bass": "low_fiddle", "figure": "organ", "drum": "frame_drum", "pad": "organ", "colour": "bells"},
+   "players": {
+    "lead": {"instrument": "horn", "octave": 3, "pan": -0.2, "gain": 0},
+    "other": {"instrument": "fiddle", "octave": 4, "pan": 0.25, "gain": 0},
+    "second": {"instrument": "horn", "octave": 3, "pan": 0.3, "gain": -5},
+    "bass": {"instrument": "low_fiddle", "octave": 3, "pan": 0.05, "gain": -5},
+    "pad": {"instrument": "organ", "octave": 3, "pan": 0, "gain": -7},
+    "drum": {"instrument": "frame_drum", "octave": 3, "pan": 0.1, "gain": -9},
+    "bells": {"instrument": "bells", "octave": 5, "pan": 0.4, "gain": -15}
+   },
+   "figures": {"pad": "r+f+R", "drum": "Dq. Ke Tq Tq", "bells": "1w | -w"},
+   "sections": {
+    "intro": {"bars": 4, "chords": "1 4 1 5"},
+    "A": {
+     "bars": 8,
+     "tune": "1q. 2e 3q 5 | 6h 5 | 4q. 3e 2h | 3w /? | 1q. 2e 3q 5 | 1'h 6 | 5q 4 3 2 | 1w /",
+     "bass": "1h 6,q 3, | 4,h 1 | 2h 5, | 1w | 1h 6,q 3, | 6,h 4, | 1h 1q 5, | 1,w /",
+     "chords": "1:2_6:1_3:1 4:2_1:2 2:2_5:2 1 1:2_6:1_3:1 6:2_4:2 1:3_5:1 1"
+    },
+    "B": {
+     "bars": 8,
+     "tune": "3h 5q 3 | 6q 5 4h | 2h 4q 2 | 5w /? | 6h 1' | 7q 6 5 3 | 4h 2 | 1w /",
+     "bass": "6,h 3, | 4,h 2 | 5,h 2 | 3,w | 4,h 6, | 5,h 1 | 2h 5, | 1w /",
+     "chords": "6:2_3:2 4:2_2:2 5:2_2:2 3 4:2_6:2 5:2_1:2 2:2_5:2 1"
+    }
+   }
+  },
+  "hedgefolk": {
+   "title": "Never Say Thank You",
+   "about": "a flute that limps on purpose, a hurdy-gurdy behind the hedge",
+   "tonic": "E",
+   "mode": "dorian",
+   "meter": "7/8",
+   "bpm": 220,
+   "motif": "1q 5 6e 5 3",
+   "rhythm": "seven: two, two and three",
+   "ensemble": {"lead": "flute", "second": "hurdy_gurdy", "bass": "low_fiddle", "figure": "lute", "drum": "frame_drum", "pad": "drone", "colour": "harp"},
+   "players": {
+    "lead": {"instrument": "flute", "octave": 4, "pan": -0.2, "gain": 0},
+    "other": {"instrument": "hurdy_gurdy", "octave": 4, "pan": 0.25, "gain": -3},
+    "second": {"instrument": "low_flute", "octave": 4, "pan": 0.4, "gain": -6},
+    "bass": {"instrument": "low_fiddle", "octave": 3, "pan": 0.05, "gain": -7},
+    "fig": {"instrument": "lute", "octave": 3, "pan": -0.4, "gain": -2},
+    "drum": {"instrument": "frame_drum", "octave": 3, "pan": 0.15, "gain": -10}
+   },
+   "figures": {"fig": "r - f - R f R", "drum": "Dq Tq De Ke Te"},
+   "sections": {
+    "intro": {"bars": 4, "chords": "1 4 1 7"},
+    "A": {
+     "bars": 8,
+     "tune": "1q 5 6e 5 3 | 2q 3 1q. | 1q 5 6e 5 3 | 4q 3 2q. /? | 1'q 7 6e 5 6 | 5q 3 4q. | 3e 2 1q 2e 1 7, | 1h 1q. /",
+     "bass": "1q 1 4,q. | 5,q 1 6,q. | 1q 1 4,q. | 2q 1 5,q. | 6,q 5, 4,q. | 1q 1 2q. | 6,q 6, 5,q. | 1h 1q. /",
+     "chords": "1:2_4:1.5 5:1_1:1_4:1.5 1:2_4:1.5 2:1_1:1_5:1.5 4:1_5:1_4:1.5 1:2_2:1.5 4:2_5:1.5 1o"
+    },
+    "B": {
+     "bars": 8,
+     "tune": "5q 1' 2'q. | 1'q 7 5q. | 6q 5 3q. | 5h 5q. /? | 5q 1' 3'q. | 2'q 1' 7q. | 6e 5 4q 3e 4 2 | 1h 1q. /",
+     "bass": "3,q 6, 5,q. | 6,q 3, 3,q. | 4,q 3, 1q. | 1h 1q. | 3,q 6, 1q. | 7,q 6, 3,q. | 4,q 2 5,q. | 1h 1q. /",
+     "chords": "3:1_4:1_5:1.5 4:1_3:2.5 4:1_3:1_1:1.5 1 3:1_4:1_1:1.5 7:1_4:1_3:1.5 4:1_2:1_5:1.5 1o"
+    }
+   }
+  },
+  "wellfolk": {
+   "title": "A Guest for Three Days",
+   "about": "an oud, a reed flute and a frame drum in a courtyard",
+   "tonic": "D",
+   "mode": "hijaz",
+   "meter": "4/4",
+   "bpm": 88,
+   "motif": "3e 4 3 2 1h",
+   "rhythm": "dum tak, tak dum tak",
+   "ensemble": {"lead": "oud", "second": "low_flute", "bass": "oud", "figure": "oud", "drum": "frame_drum", "pad": "drone", "colour": "harp"},
+   "players": {
+    "lead": {"instrument": "oud", "octave": 4, "pan": -0.15, "gain": 0},
+    "other": {"instrument": "low_flute", "octave": 4, "pan": 0.25, "gain": 1},
+    "second": {"instrument": "fiddle", "octave": 4, "pan": 0.4, "gain": -7},
+    "bass": {"instrument": "oud", "octave": 3, "pan": 0.05, "gain": -3},
+    "pad": {"instrument": "drone", "octave": 3, "pan": -0.1, "gain": -12},
+    "drum": {"instrument": "frame_drum", "octave": 3, "pan": 0.2, "gain": -6}
+   },
+   "figures": {"pad": "r+f", "drum": "De Te -e Te De Ke Te Ke"},
+   "sections": {
+    "intro": {"bars": 4, "chords": "1o 1o 7 1o"},
+    "A": {
+     "bars": 8,
+     "tune": "1q 2e 3 5q. 4e | 3e 4 3 2 1h | 5q 6e 5 4q 3 | 2w /? | 1q 2e 3 5q. 6e | 5e 6 5 4 3h | 4e 3 2 3 2 1 7,q | 1w /",
+     "bass": "1h 1 | 1h 1q 5, | 1h 1 | 7,h 7, | 1h 1 | 1h 1 | 4,h 5, | 1w /",
+     "chords": "1o 1o 1o 7o 1o 1o 4:2_7:2 1o"
+    },
+    "B": {
+     "bars": 8,
+     "tune": "5q 1'h 7q | 6e 7 6 5 4h | 5q. 4e 3q 4 | 5w /? | 5q 1'h 2'q | 1'e 7 6 5 6h | 5e 4 3 4 3 2 7,q | 1w /",
+     "bass": "1h 1 | 4,h 4, | 1h 1 | 1h 1 | 1h 1q 7, | 4,h 4, | 1h 1q 5, | 1w /",
+     "chords": "1o 4o 1o 1o 1o 4o 1o 1o"
+    }
+   },
+   "drone": true
+  },
+  "steppe_riders": {
+   "title": "Nobody Steps on the Threshold",
+   "about": "a fiddle that rides and a throat that holds one note",
+   "tonic": "A",
+   "mode": "aeolian",
+   "meter": "4/4",
+   "bpm": 108,
+   "motif": "1q 5h 7q | 5q 4 3 1",
+   "rhythm": "the gallop: long, short short",
+   "ensemble": {"lead": "fiddle", "second": "low_fiddle", "bass": "low_fiddle", "figure": "lute", "drum": "frame_drum", "pad": "low_choir", "colour": "low_flute"},
+   "players": {
+    "lead": {"instrument": "fiddle", "octave": 4, "pan": -0.1, "gain": 0},
+    "other": {"instrument": "low_flute", "octave": 3, "pan": 0.25, "gain": 0},
+    "second": {"instrument": "fiddle", "octave": 4, "pan": 0.4, "gain": -6},
+    "bass": {"instrument": "low_fiddle", "octave": 3, "pan": 0.1, "gain": -5},
+    "pad": {"instrument": "low_choir", "octave": 2, "pan": 0, "gain": -8, "as": {"vowel": "mm", "vib": 3}},
+    "drum": {"instrument": "frame_drum", "octave": 3, "pan": 0.1, "gain": -7}
+   },
+   "figures": {"pad": "r+f", "drum": "De Ks Ks De Ks Ks De Ks Ks Te Ks Ks"},
+   "sections": {
+    "intro": {"bars": 4, "chords": "1o 1o 1o 1o"},
+    "A": {
+     "bars": 8,
+     "tune": "1q 5h 7q | 5q 4 3 1 | 3q 4h 5q | 4w /? | 1q 5h 7q | 1'h 7q 5 | 4q 5 3 1 | 1w /",
+     "bass": "1h. 3,q | 1h 1 | 1h. 3,q | 4,w | 1h. 3,q | 6,h 3, | 7,h 1 | 1w /",
+     "chords": "1o:3_3:1 1o 1o:3_3:1 4o 1o:3_3:1 6:2_3:2 7o:2_1o:2 1o"
+    },
+    "B": {
+     "bars": 8,
+     "tune": "1'h 1' | 7h 1'q 5 | 7q 5 4 5 | 4w /? | 1'h 1' | 7q 1' 7 5 | 5q 7 5 4 | 5w /?",
+     "bass": "1w | 3,h 1 | 3,h 1 | 1w | 1w | 3,q 1 3,h | 3,h 1 | 1w /",
+     "chords": "1o 3:2_1o:2 3:2_1o:2 1o 1o 3:1_1:1_3:2 3:2_1o:2 1o"
+    }
+   },
+   "drone": true
+  },
+  "canopy_kin": {
+   "title": "News of the River",
+   "about": "slit drums that answer each other, many voices, a flute above",
+   "tonic": "D",
+   "mode": "ionian",
+   "meter": "4/4",
+   "bpm": 104,
+   "motif": "5e 6 5 3 5q 1'",
+   "rhythm": "hocket: what one hand leaves out the other plays",
+   "ensemble": {"lead": "flute", "second": "choir", "bass": "low_choir", "figure": "slit_drum", "drum": "slit_drum", "pad": "hum", "colour": "bells"},
+   "players": {
+    "lead": {"instrument": "flute", "octave": 4, "pan": -0.1, "gain": 0},
+    "other": {"instrument": "choir", "octave": 4, "pan": 0.1, "gain": 0},
+    "second": {"instrument": "choir", "octave": 4, "pan": 0.3, "gain": -5},
+    "bass": {"instrument": "low_choir", "octave": 3, "pan": 0, "gain": -3},
+    "fig": {"instrument": "slit_drum", "octave": 4, "pan": -0.45, "gain": -7},
+    "drum": {"instrument": "frame_drum", "octave": 3, "pan": 0.1, "gain": -9},
+    "bells": {"instrument": "slit_drum", "octave": 5, "pan": 0.45, "gain": -9}
+   },
+   "figures": {"fig": "r - f r - T - f", "drum": "Dq -e Ke -e De Tq", "bells": "-e 5e -e 6e 5e -e 3e -e"},
+   "sections": {
+    "intro": {"bars": 4, "chords": "1 1 6 1"},
+    "A": {
+     "bars": 8,
+     "tune": "5e 6 5 3 5q 1' | 6q 5 3h | 2e 3 5 3 2q 1 | 2w /? | 5e 6 5 3 5q 1' | 2'q 1' 6h | 5e 6 5 3 2q 3 | 1w /",
+     "bass": "1h 3,q 6, | 4,q 1 1h | 5,h 5,q 6, | 5,h 6, | 1h 3,q 6, | 5,q 6, 4,h | 1h 5, | 1w /",
+     "chords": "1:2_3:1_6:1 4:1_1:3 5:3_6:1 5 1:2_3:1_6:1 5:1_6:1_4:2 1:2_5:2 1"
+    },
+    "B": {
+     "bars": 8,
+     "tune": "3q 5h 6q | 5w | 3q 2h 1q | 2w /? | 3q 5h 6q | 1'h. 6q | 5q 3 2 3 | 1w /",
+     "bass": "1h. 4,q | 1h 3, | 6,h 5,q 6, | 5,w | 1h. 4,q | 6,h. 4,q | 1h 5, | 1w /",
+     "chords": "1:3_4:1 1:2_3:2 6:2_5:1_6:1 5 1:3_4:1 6:3_4:1 1:2_5:2 1"
+    }
+   }
+  },
+  "goblin_warren": {
+   "title": "All Stolen",
+   "about": "a hurdy-gurdy and a shawm with one leg shorter than the other",
+   "tonic": "G",
+   "mode": "dorian_sharp4",
+   "meter": "5/8",
+   "bpm": 176,
+   "motif": "1q 5e 4 3 | 2e 3 2 1q",
+   "rhythm": "five: a step and a limp",
+   "ensemble": {"lead": "hurdy_gurdy", "second": "shawm", "bass": "low_fiddle", "figure": "lute", "drum": "frame_drum", "pad": "drone", "colour": "slit_drum"},
+   "players": {
+    "lead": {"instrument": "hurdy_gurdy", "octave": 4, "pan": -0.15, "gain": 0},
+    "other": {"instrument": "shawm", "octave": 4, "pan": 0.25, "gain": -1},
+    "second": {"instrument": "low_flute", "octave": 4, "pan": 0.4, "gain": -6},
+    "bass": {"instrument": "low_fiddle", "octave": 3, "pan": 0.05, "gain": -6},
+    "pad": {"instrument": "drone", "octave": 2, "pan": -0.1, "gain": -11},
+    "drum": {"instrument": "frame_drum", "octave": 3, "pan": 0.15, "gain": -6},
+    "fig": {"instrument": "oud", "octave": 3, "pan": -0.4, "gain": -5}
+   },
+   "figures": {"pad": "r+f", "fig": "r - f R f", "drum": "Dq Te Ke Te"},
+   "sections": {
+    "intro": {"bars": 4, "chords": "1o 1o 5o 1o"},
+    "A": {
+     "bars": 8,
+     "tune": "1q> 5e 4 3 | 2e> 3 2 1q | 1q> 5e 4 3 | 2q 5q. /? | 1'q> 7e 6 5 | 4e> 5 4 3q | 2e> 3 4 3 2 | 1q 1q. /",
+     "bass": "1q 1q. | 5,q 1q. | 1q 1q. | 5,q 5,q. | 6,q 5,q. | 1q 1q. | 5,q 5,q. | 1q 1q. /",
+     "chords": "1o 5o:1_1o:1.5 1o 5o 1o:1_5o:1.5 1o 5o 1o"
+    },
+    "B": {
+     "bars": 8,
+     "tune": "5e> 5 5 1'q | 7e> 6 7 5q | 5e> 5 5 2'q | 1'q 5q. /? | 3e> 3 3 5q | 4e> 3 4 2q | 2e> 3 4 3 2 | 1q 1q. /",
+     "bass": "1q. 6,q | 3,q. 3,q | 1q. 5,q | 6,q 1q. | 1q. 3,q | 2q. 5,q | 5,q 5,q. | 1q 1q. /",
+     "chords": "1o 3o 1o 1o:1_1o:1.5 1o 5o 5o 1o"
+    }
+   },
+   "drone": true
+  },
+  "hearthfolk": {
+   "title": "The Pump on the Green",
+   "about": "the home piece is theirs",
+   "tonic": "D",
+   "mode": "dorian",
+   "meter": "3/4",
+   "bpm": 88,
+   "motif": "1q 5h | 6q 5 3 | 2h.",
+   "rhythm": "three, unhurried",
+   "ensemble": {"lead": "flute", "second": "fiddle", "bass": "low_fiddle", "figure": "lute", "drum": "frame_drum", "pad": "hum", "colour": "harp"},
+   "piece": "home"
+  }
+ }
+}

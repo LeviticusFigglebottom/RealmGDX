@@ -17,11 +17,15 @@
 //       by treaty, costs coin and the strong neighbour's good will, and their men march in the caller's host.
 //   [12] a player's ruler is not killed by the dice of a battle he never saw.   [13] a war another ruler brings to a player's
 //       realm is held like a decree war.   [14] a league partner's call to arms: answered, refused, or left three days.
+//   [20] a player's deed is known at once where it was done, and elsewhere when word has come (SPEC_LEDGER G052).
+//   [19] sieges, causes of war and coups in worlds without a player (SPEC_LEDGER S02, S04, S06).
+//   [18] embassies at his court: a tribute asked, a pact offered, silence, politics.court_initiative 0.
+//   [17] envoys: a gift, a pact, a friend's defence both ways, a broken word.
 //   [16] a realm that is losing to him does not end the war for nothing.
 //   [15] sixty years on, a player's realm has begun no war, league or union its ruler did not order.
 // Planted faults (by hand, reverted; docs/cloud/u/WAR.md): no enemy host -> [1]/[2] fail; no hold -> [1] fails;
 // no upkeep -> [3] fails; no feed rule -> [4] fails; terms ignoring the score -> [5] fails; war_answer not called -> [7] fails; war_dictate returning false -> [8] fails; the floor left at 40 -> [9] fails;
-// a storm that gains nothing, a sally that never raises, no rest for the beaten host, gates open at any time -> [10] fails.
+// a storm that gains nothing, a sally that never raises, a fresh host driven off by one sally, no rest for the beaten host, gates open at any time -> [10] fails.
 #include <algorithm>
 #include <cstdio>
 #include <string>
@@ -393,6 +397,13 @@ int main() {
             const i32 rx = a2.world().party(h2).x, rz = a2.world().party(h2).z;
             a2.run_until(a2.world().tick + 12 * TICKS_PER_HOUR, nullptr);
             check(a2.world().party(h2).x == rx && a2.world().party(h2).z == rz, "siege.the_beaten_host_rests_before_it_comes_again");
+            Chronicle a5(nullptr, 64);
+            auto [h5, t5] = besiege(a5, fid, enemy, F0(1, 10));
+            siege_day(a5, h5, t5, SA_SALLY, BO_OURS, true, 6, 1, 8, 8);
+            check(a5.world().settlement(t5).besieger == h5 && a5.world().settlement(t5).siege_progress < F0(2, 100), "siege.a_fresh_host_is_not_driven_off_by_one_sally",
+                  n(a5.world().settlement(t5).siege_progress * 100 / FX_ONE) + "%");
+            siege_day(a5, h5, t5, SA_SALLY, BO_OURS, true, 6, 1, 8, 8);
+            check(a5.world().settlement(t5).besieger == 0, "siege.the_second_drives_it_off");
             Chronicle a3(nullptr, 64), a4(nullptr, 64);
             check(a3.load_bytes(mid, kSchema, err) && a4.load_bytes(mid, kSchema, err), "siege.load_mid", err);
             siege_day(a3, h2, t2, SA_SALLY, BO_THEIRS, true, 6, 6, 8, 1); siege_day(a4, h2, t2, SA_SALLY, BO_THEIRS, true, 6, 6, 8, 1);
@@ -652,6 +663,208 @@ int main() {
         }
         check(months >= 20 && ended == 0, "price.a_losing_realm_waits_for_his_terms", n(runs) + " wars, " + n(months) + " months ahead, " + n(ended) + " ended for nothing");
         check(let_go > 0, "price.one_that_is_ahead_may_let_it_go", n(let_go));
+    }
+    // ---------------------------------------------------------------- [17] envoys in peace: a gift, a pact, a friend's defence, a broken word
+    {
+        Chronicle g(nullptr, 64), g2(nullptr, 64); std::string err;
+        check(g.load_bytes(peace, kSchema, err), "envoy.load", err);
+        World& m = g.world_mut();
+        m.faction(fid).treasury = fxl_from_int(1000);
+        const EntityId them = m.faction(enemy).leader;
+        m.set_opinion(m.person(them), pid, 0);
+        directive(g, pid, fid, DIR_ENVOY_PACT, town);
+        check(pact_friends(m, fid).empty() && m.diagnostics.back() == 100 + DR_COLD, "envoy.a_cold_court_swears_nothing");
+        const fxl c0 = m.faction(fid).treasury, t0 = m.faction(enemy).treasury;
+        directive(g, pid, fid, DIR_ENVOY_GIFT, town);
+        check(m.faction(fid).treasury == c0 - fxl_from_int(60) && m.faction(enemy).treasury == t0 + fxl_from_int(60) && m.opinion(m.person(them), pid) == 120, "envoy.a_gift_costs_coin_and_warms");
+        directive(g, pid, fid, DIR_ENVOY_GIFT, town);
+        check(m.faction(fid).treasury == c0 - fxl_from_int(60) && m.diagnostics.back() == 100 + DR_ACTIVE, "envoy.not_twice_in_a_month");
+        directive(g, pid, fid, DIR_ENVOY_PACT, town);
+        check(pact_friends(m, fid).size() == 1 && pact_friends(m, enemy).size() == 1, "envoy.a_pact_binds_both");
+        check(directive_check(m, pid, fid, DIR_DECLARE_WAR, town) == DR_PACTED, "envoy.no_war_on_a_friend");
+        EntityId third = 0;                                        // somebody with no part in it attacks: first the friend, then us
+        for (auto& f : m.factions) if ((f.flags & FF_ALIVE) && f.kind == FK_REALM && f.leader && f.capital && f.id != fid && f.id != enemy && f.wars.empty() && !m.pacted(f.id, enemy) && !m.pacted(f.id, fid)) { third = f.id; break; }
+        check(third != 0, "envoy.a_third_realm");
+        const std::vector<u8> sworn = g.save_bytes();
+        if (third) {
+            Command a1{0, 0, OP_DEBUG_HOST, 0, third, {(i64)enemy, 0, 0, 0}, 0, 0, 0, 0};
+            apply_command(m, a1, nullptr);
+            const std::vector<WarCall> k = war_calls(m, fid);
+            check(k.size() == 1 && k[0].pact && k[0].partner == enemy && k[0].threat == third, "envoy.a_friend_attacked_calls");
+            const i32 op1 = m.opinion(m.person(them), pid);
+            directive(g, pid, fid, DIR_LEAVE_LEAGUE, m.faction(third).capital);
+            check(pact_friends(m, fid).empty() && war_calls(m, fid).empty() && m.opinion(m.person(them), pid) < op1, "envoy.staying_home_ends_the_pact");
+            check(g2.load_bytes(sworn, kSchema, err), "envoy.reload", err);
+            World& x = g2.world_mut();
+            Command a2{0, 0, OP_DEBUG_HOST, 0, enemy, {(i64)third, 0, 0, 0}, 0, 0, 0, 0};      // the friend is the one who attacks
+            Chronicle g3(nullptr, 64); g3.load_bytes(sworn, kSchema, err);
+            apply_command(g3.world_mut(), a2, nullptr);
+            check(g3.world().at_war(enemy, third) && war_calls(g3.world(), fid).empty(), "envoy.a_friend's_own_war_calls_nobody");
+            Command a3{0, 0, OP_DEBUG_HOST, 0, third, {(i64)fid, 0, 0, 0}, 0, 0, 0, 0};
+            apply_command(x, a3, nullptr);
+            const Tick dawn1 = war_march_tick(x, x.tick);
+            const std::vector<EntityId> come = defenders_of(x, fid, third);
+            g2.run_until(dawn1 - 1, nullptr);
+            const i64 own = army_alive(x, fid) ? (i64)x.party(x.faction(fid).army).troops : 0, men = war_answer_men(x, enemy);
+            g2.run_until(dawn1 + 1, nullptr);
+            check(come.size() == 1 && come[0] == enemy && army_alive(x, fid) && (i64)x.party(x.faction(fid).army).troops >= own + men, "envoy.a_friend_stands_with_us", n(own) + " + " + n(men));
+        }
+        Chronicle g4(nullptr, 64); g4.load_bytes(sworn, kSchema, err);
+        World& y = g4.world_mut();
+        const fx leg = y.faction(fid).legitimacy;
+        y.set_opinion(y.person(them), pid, 700);                    // the dearest of friends
+        directive(g4, pid, fid, DIR_BREAK_PACT, town);
+        check(pact_friends(y, fid).empty() && pact_friends(y, enemy).empty() && y.faction(fid).legitimacy < leg && y.opinion(y.person(them), pid) < 0, "envoy.a_broken_word_is_remembered");
+        Chronicle s1(nullptr, 64), s2(nullptr, 64);
+        s1.load_bytes(sworn, kSchema, err); s1.run_until(s1.world().tick + 40 * TICKS_PER_DAY, nullptr);
+        s2.load_bytes(sworn, kSchema, err); s2.run_until(s2.world().tick + 11 * TICKS_PER_DAY, nullptr);
+        Chronicle s3(nullptr, 64); s3.load_bytes(s2.save_bytes(), kSchema, err);
+        Chronicle s0(nullptr, 64); s0.load_bytes(sworn, kSchema, err);
+        s3.run_until(s0.world().tick + 40 * TICKS_PER_DAY, nullptr);
+        check(s1.save_bytes() == s3.save_bytes(), "envoy.save_and_load_the_same");
+    }
+    // ---------------------------------------------------------------- [18] courts that come to him: a tribute asked, a pact offered
+    {
+        int months = 0, demands = 0, offers = 0, wars = 0, home = 0, small = 0, none = 0;
+        std::vector<u8> asked; EntityId af = 0, ap = 0;
+        for (u64 seed = 1; seed <= 8; ++seed)
+            for (int quiet = 0; quiet < 2; ++quiet) {
+                Knobs k; std::string err;
+                if (!k.load(kSchema, kPreset, {{"politics.model", "living"}, {"politics.court_initiative", quiet ? "0" : "1"}}, err)) return 2;
+                Chronicle g(nullptr, 64);
+                g.create(k, seed);
+                g.run_until(T0, nullptr);
+                EntityId f0 = 0, big = 0;                              // the weakest crown with a neighbour that outweighs it
+                for (auto& f : g.world().factions) {
+                    if (!(f.flags & FF_ALIVE) || f.kind != FK_REALM || !f.capital || !f.wars.empty() || f0) continue;
+                    for (EntityId sid : f.settlements) for (u32 j : g.world().routes[id_index(sid)]) {
+                        const EntityId o = g.world().settlements[j].owner;
+                        if (!f0 && o && o != f.id && faction_alive_test(g.world(), o) && war_power(g.world(), o) > 2 * war_power(g.world(), f.id) && !g.world().pacted(o, f.id)) { f0 = f.id; big = o; }
+                    }
+                }
+                if (!f0) continue;
+                (void)big;
+                if (!quiet) ++small;
+                const EntityId who = crown_player(g, f0);
+                World& m = g.world_mut();
+                const Tick from = m.tick;
+                for (int d = 0; d < 36 * 30 && (m.faction(f0).flags & FF_ALIVE); d += 5) {
+                    g.run_until(from + d * TICKS_PER_DAY, nullptr);
+                    if (!quiet && asked.empty()) for (auto& e : embassies(m, f0)) if (e.demand) { asked = g.save_bytes(); af = f0; ap = who; }
+                }
+                if (!quiet) months += (int)((m.tick - from) / TICKS_PER_MONTH);
+                for (auto& ev : m.events) {
+                    if (ev.tick < from) continue;
+                    const bool emb = ev.kind == EK_ALLIANCE_CALL && ev.actors[1].id == f0 && (ev.subkind == AC_PACT_OFFERED || ev.subkind == AC_TRIBUTE_ASKED);
+                    if (quiet) { none += emb; continue; }
+                    demands += emb && ev.subkind == AC_TRIBUTE_ASKED; offers += emb && ev.subkind == AC_PACT_OFFERED;
+                    home += ev.kind == EK_POLICY_ENACTED && ev.subkind == DIR_SEND_HOME;
+                    wars += ev.kind == EK_WAR_DECLARED && ev.actors[1].id == f0;
+                }
+            }
+        check(demands > 0 && none == 0, "court.a_strong_neighbour_asks_a_tribute", n(small) + " small crowns, " + n(months) + " months: " + n(demands) + " demands, " + n(offers) + " offers, " + n(home) + " sent home by silence, " + n(wars) + " wars brought");
+        check(home > 0 && wars > 0, "court.silence_is_an_answer_and_may_be_war");
+        check(!asked.empty(), "court.a_demand_to_answer");
+        if (!asked.empty()) {
+            std::string err;
+            Chronicle a(nullptr, 64), b(nullptr, 64), c(nullptr, 64), d(nullptr, 64);
+            a.load_bytes(asked, kSchema, err); b.load_bytes(asked, kSchema, err);
+            World& x = a.world_mut();
+            const Embassy e = embassies(x, af)[0];
+            const EntityId t = x.faction(e.from).settlements[0];
+            x.faction(af).treasury = fxl_from_int(e.coin);
+            const i32 op0 = x.opinion(x.person(x.faction(e.from).leader), ap);
+            directive(a, ap, af, DIR_PAY_DEMAND, t);
+            check(x.faction(af).treasury == 0 && embassies(x, af).empty() && !x.at_war(af, e.from) && x.opinion(x.person(x.faction(e.from).leader), ap) > op0, "court.a_tribute_paid_buys_peace", n(e.coin) + " coin");
+            x.set_opinion(x.person(x.faction(e.from).leader), ap, 249);
+            const bool cold = directive_check(x, ap, af, DIR_ENVOY_PACT, t) == DR_COLD;
+            x.set_opinion(x.person(x.faction(e.from).leader), ap, 250);
+            check(cold && directive_check(x, ap, af, DIR_ENVOY_PACT, t) == DR_OK, "court.a_great_court_is_harder_to_win");
+            World& y = b.world_mut();
+            directive(b, ap, af, DIR_SEND_HOME, t);
+            check(embassies(y, af).empty() && y.opinion(y.person(y.faction(e.from).leader), ap) < op0, "court.sent_home_is_a_grievance", y.at_war(af, e.from) ? "and war" : "no war this time");
+            c.load_bytes(asked, kSchema, err); d.load_bytes(asked, kSchema, err);
+            const Tick t0 = c.world().tick;
+            c.run_until(t0 + 12 * TICKS_PER_DAY, nullptr);
+            d.run_until(t0 + 2 * TICKS_PER_DAY, nullptr);
+            Chronicle d2(nullptr, 64); d2.load_bytes(d.save_bytes(), kSchema, err); d2.run_until(t0 + 12 * TICKS_PER_DAY, nullptr);
+            check(embassies(c.world(), af).empty() && c.save_bytes() == d2.save_bytes(), "court.save_and_load_the_same");
+        }
+    }
+    // ---------------------------------------------------------------- [19] the history remembers sieges, says why, and takes crowns by force
+    {
+        int laid = 0, lifted = 0, open_end = 0, wars = 0, named = 0, coups = 0, taught = 0, stale = 0, taken = 0, player_flag = 0;
+        for (u64 seed = 1; seed <= 4; ++seed) {
+            Chronicle g(nullptr, 64);
+            Knobs k; std::string err;
+            if (!k.load(kSchema, kPreset, {{"politics.model", "living"}}, err)) return 2;
+            g.create(k, seed);
+            const World& m = g.world();
+            for (int y = 10; y <= 150; y += 10) {
+                g.run_until((Tick)y * TICKS_PER_YEAR, nullptr);
+                for (auto& st : m.settlements)                      // a town said to be besieged has a host before it, or lost it today
+                    if (st.besieger && (!(m.party(st.besieger).flags & PTF_ALIVE) || m.party(st.besieger).goal != st.id) && m.tick - m.party(st.besieger).created > TICKS_PER_DAY) ++stale;
+            }
+            for (auto& ev : m.events) {
+                if (ev.kind == EK_SIEGE_LAID) { ++laid; if (ev.causes[0] && m.event(ev.causes[0]).kind == EK_WAR_DECLARED) ++named; }
+                if (ev.kind == EK_SETTLEMENT_CAPTURED) ++taken;
+                if (ev.kind == EK_SIEGE_LIFTED) { ++lifted; if (!ev.causes[0] || m.event(ev.causes[0]).kind != EK_SIEGE_LAID) ++open_end; }
+                if (ev.kind == EK_WAR_DECLARED) { ++wars; if (ev.causes[0]) ++taught; }
+                if (ev.kind == EK_SUCCESSION && ev.subkind == SH_COUP) { ++coups; if (ev.flags & EF_PLAYER) ++player_flag; }
+            }
+        }
+        check(laid > 20 && lifted > 10 && named * 10 >= laid * 9 && std::abs(laid - lifted - taken) * 5 <= laid, "history.sieges_are_told_with_their_war", n(laid) + " laid, " + n(lifted) + " lifted, " + n(taken) + " towns taken");
+        check(open_end * 20 <= lifted && stale <= 2, "history.a_siege_given_up_is_lifted", n(open_end) + " without a beginning, " + n(stale) + " stale");
+        check(wars > 20 && taught * 10 >= wars * 7, "history.most_wars_say_why", n(taught) + " of " + n(wars));
+        check(coups > 0 && player_flag == 0, "history.a_crown_is_taken_by_force", n(coups) + " in 600 years");
+    }
+    // ---------------------------------------------------------------- [20] a name travels with the news
+    {
+        Chronicle g(nullptr, 64); std::string err;
+        check(g.load_bytes(peace, kSchema, err), "news.load", err);
+        World& m = g.world_mut();
+        const EntityId here = m.faction(fid).capital;
+        m.settlement(here).fire_active = 0;
+        Deed d; d.kind = DK_ARSON; d.agent = pid; d.place = here; d.magnitude = FX_ONE; d.slot = 0; d.bubble_seq = 1;
+        d.subkind = DS_BURN_BUILDING; d.targets[0] = here; d.payload[0] = GOOD_FARE; d.payload[1] = 90; d.witness_count = 1; d.witnesses[0] = pid;   // an evil deed of a man everybody watches
+        std::vector<std::pair<i64, EntityId>> far;                 // the realm's notables of other towns, by the days word needs
+        std::vector<i32> was;
+        m.each_living([&](const Person& p) {
+            if ((p.flags & PF_NOTABLE) && p.liege == fid && p.residence != here && p.role != ROLE_CHILD && p.id != pid && p.residence) far.push_back({news_days(m, here, p.residence), p.id});
+        });
+        std::sort(far.begin(), far.end());
+        check(far.size() >= 2, "news.notables_elsewhere", n((i64)far.size()));
+        const auto heard = [&](const World& w0, EntityId x, EventId ev) { for (auto& f : w0.person(x).facts) if (f.event == ev) return true; return false; };
+        g.submit_deed(d, m.tick + 1);
+        g.run_until(m.tick + 2, nullptr);
+        EventId ev = 0;
+        for (auto& e : m.events) if (e.kind == EK_DEED && e.actors[0].id == pid && e.deed_kind == DK_ARSON) ev = e.id;
+        check(ev != 0 && !m.news.empty(), "news.a_ruler's_deed_is_on_the_road");
+        const Tick told = m.tick;
+        int early = 0;
+        for (auto& x : far) if (heard(m, x.second, ev)) ++early;
+        check(early == 0, "news.the_court_does_not_know_yet", n(early));
+        if (ev && !far.empty()) {
+            const std::vector<u8> road = g.save_bytes();
+            const i64 first = far.front().first, last = far.back().first;
+            // Midnight ends the first day: whoever lives d days away hears at the d-th midnight.
+            const auto midnight = [&](i64 k) { return (told / TICKS_PER_DAY + k) * TICKS_PER_DAY + 1; };
+            int before = 0, after = 0;
+            g.run_until(midnight(first) - 2, nullptr);
+            for (auto& x : far) if (x.first >= first && heard(m, x.second, ev)) ++before;
+            g.run_until(midnight(first), nullptr);
+            for (auto& x : far) if (x.first == first && (heard(m, x.second, ev) || !(m.person(x.second).flags & PF_ALIVE))) ++after;
+            check(before == 0 && after > 0, "news.it_comes_on_the_day_of_the_road", "nearest " + n(first) + ", farthest " + n(last) + " days");
+            int ahead = 0, waiting = 0;
+            for (auto& x : far) if (x.first > first) { ++waiting; if (heard(m, x.second, ev)) ++ahead; }
+            check(waiting > 0 && ahead == 0, "news.farther_towns_do_not_know_yet", n(waiting) + " still to hear");
+            Chronicle h(nullptr, 64);
+            check(h.load_bytes(road, kSchema, err) && h.world().news.size() >= 1, "news.the_road_is_saved", err);
+            h.run_until(midnight(first), nullptr);
+            check(h.save_bytes() == g.save_bytes(), "news.save_and_load_the_same");
+            g.run_until(midnight(41), nullptr);
+            check(m.news.empty(), "news.gone_when_everybody_has_heard");
+        }
     }
     std::printf("war_terms: %s (%d failures)\n", g_fails ? "FAILED" : "ok", g_fails);
     return g_fails ? 1 : 0;

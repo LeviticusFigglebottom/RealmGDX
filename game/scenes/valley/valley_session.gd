@@ -713,6 +713,7 @@ func _register_session_subsystems() -> void:
 	ValleyHomes.register(self)  # B2 property: furnishings, lodger, weekly reckoning of the walked town's houses (PLYR, valley_homes)
 	WildPlacesStore.register(self)  # cloud Y parts 3/4: wild places, nests and hunting grounds (LAIR, wild_places)
 	StationCraft.register_save(self)  # cloud W craft: the town stations' modes, practice and buyers (ECON, valley_craft)
+	RealmLawBook.register(self)  # cloud U laws: the realm's laws last cried, licences and leaves (NOTB, realm_laws)
 	RealmCollectors.register(self)  # lane M: tax collector, bridge toll, refugees in person (NOTB, realm_collectors)
 	VillagesLog.register(self)  # cloud Y: what each slot did in the towns away from home (PLYR, villages)
 	VillainRoll.register(self)  # cloud Y: villains with a life, shared and per-slot grudges (LAIR, villains)
@@ -2496,6 +2497,9 @@ func _sync_market_prices_from_chronicle(settlement_id: int) -> void:
 		surfaces.market.price_mult_bp[tid] = mult_bp
 		var st_units := clampi(int(round(float(gd.get("stock", 40.0)) / 50.0)), 4, 250)
 		surfaces.market.stock[tid] = st_units
+	var law_book := RealmLawBook.of(self)
+	if law_book != null and settlement_id == active_settlement_id:
+		law_book.apply_market(surfaces.market)  # cloud U laws: an open market or a guild charter
 	ValleySiege.apply_market(self)  # a siege of the walked town: dearer food, thinner stock, a shut stall
 	TownMatters.apply_market(self)  # cloud MQ: how the town's last quarrels ended, in its prices
 	ValleyStories.apply_market(self)  # cloud MQ: what the great stories' endings left in the town's prices

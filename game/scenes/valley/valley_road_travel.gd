@@ -665,7 +665,7 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 		return _done({"ok": false, "error": String(cmd.get("error", "")), "cmd": cmd})
 	var res: Dictionary = cmd.get("result", {})
 	# The walked world: the destination's ground, the body set down on the road in.
-	host.call(&"_travel_to_hamlet", idx)
+	host.call(&"_travel_to_hamlet", idx, false)
 	var arrive := _arrival_point(idx)
 	var hc := host.get(&"hud_orchestrator") as Object
 	if hc != null and hc.has_method(&"close_screens"):
@@ -677,6 +677,7 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 		"date": date_said(int(clk["to"])), "arrival_notices": (res.get("arrival_notices", []) as Array).duplicate(true)}
 	out["news"] = _news(slot, out, home_board)
 	_note_trip(slot, {"mode": mode, "fare_cp": fare, "encounter_outcome": "none" if enc == "none" else "met"})
+	host.call(&"save_the_arrival")      # where he stands now: Continue wakes him on this road
 	# Cloud Z: the wild director (cloud Y) chose who is met; its kinds map onto the road scenes staged here.
 	var stage := String(cfg("director_stage").get(enc, enc))
 	if enc != "none" and stage in ENCOUNTER_KINDS:

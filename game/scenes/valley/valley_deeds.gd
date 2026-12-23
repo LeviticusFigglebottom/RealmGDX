@@ -100,6 +100,7 @@ func ensure() -> Object:
 	dialogue = Svc.new(store)
 	dialogue.coin_word = VoiceWords.unit(2)
 	dialogue.price_board_fn = Callable(self, &"dialogue_prices")   # lane M: the Prices topic reads the live board
+	dialogue.reasons_fn = Callable(self, &"dialogue_reasons")    # cloud U: why the carts have stopped
 	dialogue.feast_fn = func() -> Dictionary: return TownFeast.at(session)      # cloud PR: a feast kept or looked forward to
 	dialogue.fates_fn = func() -> Array: return TownFates.of(session)           # cloud PR: thrones and realms still remembered
 	dialogue.weather_fn = func() -> String:
@@ -122,6 +123,18 @@ func dialogue_prices() -> Dictionary:
 	if s == null or not (s is ValleySession) or s.get(&"chronicle") == null:
 		return {}
 	return ValleyEconomyNews.new(s as ValleySession).dialogue_prices()
+
+
+## What troubles the town the slot stands in, and why (TownReasons, from the Chronicle's own causes).
+func dialogue_reasons(teller: int) -> Array:
+	var s: Object = session
+	if s == null or not is_instance_valid(s.get(&"chronicle")):
+		return []
+	var out := TownReasons.rows(s.get(&"chronicle"), int(s.get(&"active_settlement_id")), teller)
+	var war := ValleyService.war_word_of(s)          # the war at the door comes before the town's own troubles
+	if war != "":
+		out.push_front({"event": 0, "kind": "war_near", "cause": 0, "root": 0, "text": war})
+	return out
 
 
 ## The player's Person in Belorgard's store for `slot` (joined on first use).

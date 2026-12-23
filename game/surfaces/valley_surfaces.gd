@@ -125,6 +125,9 @@ var market: Dictionary = {
 ##   inns:    inn id -> {name, rate}
 var markets: Dictionary = {}
 var inns: Dictionary = {}
+## Cloud U laws: the town's own inn under the realm's guest right (basis points of INN_ROOM_RATE; RealmLawBook.apply
+## sets it from the law in force, so it is not saved).
+var inn_rate_bp := BP
 ## The exchange rule of the active theme (B5), or null for coin. When set (ValleySession.set_theme_id, from the theme's
 ## `economy/exchange.json` mode "barter"), a market buy is paid and a market sale is paid out in goods through it
 ## (`can_pay(slot, cp)`, `settle_buy(slot, cp)`, `settle_sell(slot, cp)`; ThemeSitesLedger) and no coin moves on either
@@ -548,7 +551,7 @@ var room_terms: Callable = Callable()
 
 ## A night's price at `inn_id`; with a slot, what that slot pays.
 func room_rate(inn_id: StringName, player_slot := -1) -> int:
-	var rate := int((inns.get(inn_id, {}) as Dictionary).get("rate", INN_ROOM_RATE))
+	var rate := int((inns[inn_id] as Dictionary).get("rate", INN_ROOM_RATE)) if inns.has(inn_id) else maxi(1, INN_ROOM_RATE * inn_rate_bp / BP)      # guest right (cloud U)
 	return maxi(1, int(room_terms.call(player_slot, inn_id, rate))) if player_slot >= 0 and room_terms.is_valid() else rate
 
 
