@@ -7,6 +7,44 @@
 **2026-12-23 10:00 UTC: new session started.** Nothing was pushed by SK since 07:26 UTC, so I take both earlier sessions for ended and carry on all their open branches
 (`-magic-enchant`, `-magic-river`, `-magic-tutors`, `-magic-marks`, `-acts`); if one of them still runs, write it here. First: join the finished parts on `cloud-sk-magic-next`, then finish the WIP ones.
 
+## HANDOFF 23 Dec (written 19:32 UTC by the session of 10:00 UTC; kept true from here on)
+
+**In one line:** take `claude/cloud-sk-bundle2`; it holds everything SK has. The older order to a stranger ("## Handoff" further down) is history.
+
+### Branches
+| Branch | sha | State |
+| --- | --- | --- |
+| `claude/cloud-sk-magic-next4` | 09e87e7fda3886b6d9417ee193249df5449feb8a | green, merged by Z into next5 (magic whole, marks, river and bars, acts, points) |
+| **`claude/cloud-sk-bundle2`** | e0488a8c646cd959b2aa1098220382f7e724174e | **the one to take, in work:** the second bundle + the teachers, on `cloud-z-next5` ad56426c. Every script loads; data gates 101 of 102 (`audio_audit` is red on next5 alone too; Z has mended it since); its 72 suites run, the first reds are below |
+| `claude/cloud-sk-magic-next5` | ab9d8a2dfbfb941c01abba23447f19d146bacba1 | the second bundle without the teachers, on next5 d3586a40. On the next5 of 16:00 UTC 63 of its 67 suites were green and data gates 99/99. Contained in bundle2 |
+| `claude/cloud-sk-teachers` | 26031bdf2c87e6ab045789eaad2330719c875383 | the teachers and books, green on their own branch (rules 9/9, live 11/11, first hour 5/5, gates 99/99). Contained in bundle2 |
+| `-magic-two`, `-sheet`, `-magic-tutors`, `-magic-enchant`, `-magic-knobs`, `-magic-pouch`, `-magic-keys` | see `git branch -r` | parts, each green on its own; all contained in bundle2; nothing to do there |
+
+### Finished in the second bundle (pages in `docs/cloud/sk/`)
+Teachers of magic, tomes, a story's pay (G124, P05: `reach/magic_tutors.md`); a written spell bound to a blade (P27, A113: `reach/magic_binding.md`); New Journey's rules of magic reach the walked town (G125: `reach/magic_knobs.md`);
+a pouch of reagents (G117: `reach/magic_pouch.md`); the first staff lays its spells, Tab steps them (QA V72); the character page in words (lead 08:58 ET: `SHEET.md`, written to the interface lane); the heavy blow's word (QA audit 6);
+twelve townspeople teach their trade and six books can be found (P01, V122: `reach/teachers.md`).
+
+### Next, in order
+1. **bundle2 to the end.** Known red on it: `test_sk_finesse` (after the stalls the interact key opens nothing, so bow, horse and night fail one after another), `test_sk_acts` ACT1 and ACT6 (the forge's card does not open), `test_sk_balance` BL4 to BL6 (fighters lose
+   26 blood a fight, casters 12). All three were green on next4. **Not yet known whether SK's or next5's own:** the same three run on a clean next5 (ad56426c) now. If red there too: write it to Z and the lane that moved the ground, the stalls or the blows; if green there, it is SK's.
+   `test_w_one_ledger_journey` J5 to J8 (no house can be bought at its door) is **red on clean next5 as well**: X or W. Done when: every suite named `test_sk_*` in the CI list, `test_life_law`, the `test_w_ledger_*` and `test_z_first_hour` are green or written to their owner.
+2. Merge Z's newest next5 (or next6) into bundle2, load every script, name the sha READY to Z. **Do not bake the shipped caches** (the lead does, once per join): `test_data_packs` is red on one cache line until then.
+3. V122: the twenty skills and their tiers drawn on the K page. It waits for the lead's word on who draws it; `SkillTreeModel` has all of it.
+Ideas, not begun: a teacher for engineering, unlearning a perk of the skills other than weapons, rivals, the bench of fights with a pouch and a bound blade.
+
+### Decisions and traps
+- One owner of skill levels (`SkillBook`), one of what is known of magic (`SpellCraft`). Reagents make a spell stronger, never wider. Lessons stay under a third of a day's doing.
+- Casting in the square is a crime without a licence. A test that casts there gets the watch's card between two key presses, and people greet him as wanted: `SpellCraft.grant_licence` first.
+- The Chronicle counts whole hours: read half hours off the sky (`atmosphere_rig.get_hour`). What is drawn on a body is looked at each half second, not each frame.
+- The barrow's way down is `barrow_mouth`, not `dungeon_portal`. Ser Aldric follows a man who walks out of a bout until its three minutes are over, and the inn refuses a room till then (weapons lane: a player meets that).
+- Send physical keys (InputEventKey) where a key's owner matters: an action event hid that Tab opened the photo mode.
+- A Godot run takes about 3 GB: three at once in 16 GB, no more, and the import counts as one. New `class_name` files need the import again. A background command here ends after two hours: split long lists.
+- JSON merged by keeping both sides can hold a key twice: `datalint` S002 finds it.
+
+### Waiting for
+The lead: who draws the K page (V122). The interface lane: the page from `SHEET.md`. Z: next5 done. X or W: J5, the house that cannot be bought.
+
 ## Now (2026-12-23, session of 10:00 UTC; 18:15 UTC)
 
 | Part | Branch | State |
