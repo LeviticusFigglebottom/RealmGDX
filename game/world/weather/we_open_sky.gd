@@ -82,13 +82,13 @@ static func ground_shades(ground: Callable, at: Vector3, hour: float) -> bool:
 
 # ------------------------------------------------------------------ lightning on a height
 
-## How he stands against the land round him: {rise (m above the mean of the ground 40 and 80 m off), over (m by which the
-## highest ground within 80 m stands above his)}.
+## How he stands against the land round him: {rise (m above the mean of the ground 40 and 60 m off), over (m by which the
+## highest ground within 60 m stands above his)}.
 static func standing(ground: Callable, at: Vector3) -> Dictionary:
 	var here := float(ground.call(at.x, at.z))
 	var sum := 0.0
 	var top := -INF
-	for r: float in [20.0, 40.0, 80.0]:
+	for r: float in [20.0, 40.0, 60.0]:
 		for i in 8:
 			var a := TAU * float(i) / 8.0
 			var y := float(ground.call(at.x + sin(a) * r, at.z + cos(a) * r))
@@ -108,12 +108,13 @@ static func danger(stand: Dictionary, trees: PackedFloat32Array, crouched: bool,
 	var near := INF
 	for d in trees:
 		near = minf(near, d)
-	var rise := float(stand["rise"]) + (_f(s, "mounted_m", 1.5) if mounted else 0.0)
+	var tall := _f(s, "mounted_m", 1.0) if mounted else 0.0
+	var rise := float(stand["rise"]) + tall
 	if near <= _f(s, "tree_m", 4.5):
 		return &"tree" if rise > _f(s, "hollow_m", -2.5) else &""
 	if near < INF or crouched and not mounted:
 		return &""
-	return &"height" if rise >= _f(s, "rise_m", 4.0) and float(stand["over"]) <= _f(s, "over_m", 2.0) else &""
+	return &"height" if rise >= _f(s, "rise_m", 1.5) and float(stand["over"]) <= _f(s, "over_m", 1.8) + tall else &""
 
 
 ## The minute (absolute) in the stretch of `slot_min` minutes that holds `minute` at which lightning comes down close by if

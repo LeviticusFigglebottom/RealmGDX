@@ -358,18 +358,19 @@ func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: Re
 	var turn := now / 360
 	var hour := float(posmod(now, 1440)) / 60.0
 	# The land he has come into, once a day for each.
+	var p := a.global_position
+	var ground := design.biome_at(p.x, p.z)
 	var land := ws.surface_land()
-	if land != _land:
-		_land = land
+	if land != _land and land == ground:             # (its weather follows him over the border some seconds late)
 		var st := WeatherActs.state(ws)
-		_sign(lv, "land:" + land, day, word("enter").format([String(ws.get_biome_meta(land).get("name", land)), String(_row("sky").get(st, st))]))
+		if int(_told.get("land:" + land, -1)) == day or _sign(lv, "land:" + land, day, word("enter").format([String(ws.get_biome_meta(land).get("name", land)), String(_row("sky").get(st, st))])):
+			_land = land
 	# What stands over the land he goes toward.
 	var hb := a.carrier as HorseBody
 	var way := hb.velocity() if hb != null else a.velocity
 	if Vector2(way.x, way.z).length() < 0.5:
 		way = hb.forward() if hb != null else Vector3(sin(a.face_yaw), 0.0, cos(a.face_yaw))
-	var p := a.global_position
-	var next := WeOpenSky.land_ahead(Callable(design, &"biome_at"), p, way, design.biome_at(p.x, p.z))
+	var next := WeOpenSky.land_ahead(Callable(design, &"biome_at"), p, way, ground)
 	var over := ""
 	if not next.is_empty():
 		var key := "%s %s" % [next["land"], WeatherActs.state(ws)]

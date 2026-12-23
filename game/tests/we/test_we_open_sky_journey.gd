@@ -85,7 +85,7 @@ func _heights() -> Array[Vector3]:
 			if absf(p.x) < 290.0 and absf(p.z) < 290.0 or v.world.hamlet_containing(p) >= 0:
 				continue
 			var st := WeOpenSky.standing(g, p)
-			if float(st["rise"]) >= 6.0 and float(st["over"]) <= 0.5 and d.woods(p.x, p.z) < 0.35:
+			if float(st["rise"]) >= 4.0 and float(st["over"]) <= 0.5 and d.woods(p.x, p.z) < 0.35:
 				got.append([p.length(), p])
 	got.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	var out: Array[Vector3] = []
@@ -144,6 +144,7 @@ func _story() -> void:
 	var o := _sky()
 	await _run_hot(a, o)
 	v.set_live_weather("storm")
+	await _put(top)
 	var at := await _to_bolt(14)
 	var had := float(v.session.needs.state_of(0)["heat"])
 	await LJ.press(self, v, &"quick_save")
@@ -193,6 +194,7 @@ func _story() -> void:
 	var hb := vm.body(0)
 	var up := {}
 	for side: Vector3 in [Vector3(1.4, 0, 0), Vector3(-1.4, 0, 0), Vector3(0, 0, 1.4), Vector3(0, 0, -1.4)]:
+		hb.mode = &"idle"                    # led out of the stable
 		hb.place(LJ.ground(v, a.global_position + side), 0.0)
 		await _frames(90)                    # on his feet again after the bolt
 		up = vm.mount(0)
