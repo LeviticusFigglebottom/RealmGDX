@@ -3909,6 +3909,11 @@ func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forw
 	var chest := player_actor.global_position + Vector3(0.0, 1.20, 0.0)
 	var ap := AimSolver.aim_point(space, origin, fwd, exclude, chest)
 	var aim_pt: Vector3 = ap["point"]
+	var bare := _bare_body_on(origin + fwd * maxf(0.0, (chest - origin).dot(fwd)), aim_pt)
+	if not bare.is_empty():
+		aim_pt = bare["position"]
+		if (aim_pt - chest).dot(fwd) < BARE_NEAR_M:      # his skin may lie abreast of the hand: the shot would leave sideways
+			aim_pt -= (bare["normal"] as Vector3) * BARE_IN_M
 	var soft := false
 	# Soft-lock (spec 5.3): locked in third person the shot goes to the lock point; otherwise a target within
 	# 2.5 degrees of the crosshair pulls the aim point onto itself. The camera never turns.
@@ -3931,7 +3936,41 @@ func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forw
 	var muzzle := AimSolver.clear_muzzle(space, chest, wanted, exclude)
 	var vel := AimSolver.launch_velocity(muzzle, aim_pt, speed, gravity)
 	return {"muzzle": muzzle, "velocity": vel, "aim_point": aim_pt, "aim_hit": bool(ap["hit"]), "soft_locked": soft,
-		"on_body": soft or _is_body(ap["collider"])}
+		"on_body": soft or not bare.is_empty() or _is_body(ap["collider"]), "on_ground": not soft and bare.is_empty() and not _is_body(ap["collider"]) and (ap.get("normal", Vector3.ZERO) as Vector3).y >= 0.7}
+
+
+## The barrow's and the wild's foes have no collider (a missile is told of them by projectile_sweep, WS8b), so the
+## crosshair passed through them onto the wall behind: a cast at one before a wall was the harmless touch, and in third
+## person a shot at one near by went past him. The first of them on the crosshair's way, or {}. One whose body the way
+## begins in counts when he is before the hero, not when he is at his back.
+const BARE_NEAR_M := 1.2
+const BARE_IN_M := 0.4
+func _bare_body_on(from: Vector3, to: Vector3) -> Dictionary:
+	var best := {}
+	if not is_inside_tree():
+		return best
+	for n: Node in get_tree().get_nodes_in_group(DungeonBestiary.PROJECTILE_GROUP):
+		if n.has_method(&"projectile_sweep"):
+			var sw: Dictionary = n.call(&"projectile_sweep", from, to, null)
+			if not sw.is_empty() and (float(sw["t"]) > 0.0 or (sw["normal"] as Vector3).dot(to - from) < 0.0) and (best.is_empty() or float(sw["t"]) < float(best["t"])):
+				best = sw
+	return best
+
+
+## Where the staff's head is seen, for what is drawn of a cast; the shot itself leaves from _solve_shot's muzzle.
+## In first person it lies on the eye's line through the head he sees, SEEN_HEAD_M off: at the head's own place, a hand
+## before the lens, a stroke filled the picture.
+const SEEN_HEAD_M := 1.4
+func _staff_head(else_at: Vector3, aim_at: Vector3) -> Vector3:
+	var in_view := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp" and is_instance_valid(_equipped_vm_weapon)
+	var staff := _equipped_vm_weapon if in_view else _equipped_world_weapon
+	var tip := staff.get_node_or_null(^"Tip") as Node3D if is_instance_valid(staff) and staff.is_inside_tree() else null
+	if tip == null:
+		return else_at
+	if not in_view:
+		return tip.global_position
+	var eye := player_ctrl.cam.global_position
+	return eye + (ViewModel.seen_at(player_ctrl.cam, tip.global_position) - eye).normalized() * minf(SEEN_HEAD_M, eye.distance_to(aim_at) * 0.6)
 
 
 ## Something a missile wounds: a combat target's hit body (a straw man too) or somebody's own.
@@ -4400,7 +4439,7 @@ func action_cast_spell_touch() -> Dictionary:
 	if bool(res.get("ok", false)):
 		# Seen and heard where it touches, also on bare stone that does not burn.
 		var el := String(res.get("element", "fire"))
-		spell_form_vfx().play(el, "touch", from, at, {quiet = true})
+		spell_form_vfx().play(el, "touch", from, at, {quiet = true, seen_from = _staff_head.bind(from, at), marks = bool(shot["on_ground"])})
 		if audio_bridge != null and is_instance_valid(audio_bridge) and DisplayServer.get_name() != "headless":
 			audio_bridge.on_spell_event(String(res.get("school", el)), "cast", at, local_slot, String(res.get("spell", "")), player_actor.actor_id)
 	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
@@ -4447,11 +4486,13 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 	proj.impacted.connect(_on_player_projectile_impacted)
 	player_projectiles_root.add_child(proj)
 	_active_projectiles.append(proj)
+	var head := _staff_head.bind(shot["muzzle"], shot["aim_point"])
+	proj.show_from(head.call() as Vector3, 1.8)
 	# The spell itself: a cast command for this slot onto the MatterSim site the bolt lands on (if any).
 	var spell_res := _valley_spells().cast(local_slot, shot["muzzle"] as Vector3, shot["aim_point"] as Vector3)
 
 	if bool(spell_res.get("ok", false)):
-		spell_form_vfx().play(element, "bolt", shot["muzzle"], shot["aim_point"], {speed = speed, quiet = true})
+		spell_form_vfx().play(element, "bolt", shot["muzzle"], shot["aim_point"], {speed = speed, quiet = true, seen_from = head, marks = bool(shot["on_ground"])})
 	_set_staff_rig_charge(0.0)
 	_staff_charge_t = 0.0
 	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):

@@ -32,7 +32,7 @@ static func aim_point(space: PhysicsDirectSpaceState3D, origin: Vector3, forward
 		var hit := space.intersect_ray(q)
 		if not hit.is_empty():
 			var p: Vector3 = hit["position"]
-			return {"point": p, "hit": true, "collider": hit.get("collider", null), "distance": origin.distance_to(p)}
+			return {"point": p, "hit": true, "collider": hit.get("collider", null), "normal": hit.get("normal", Vector3.ZERO), "distance": origin.distance_to(p)}
 	return {"point": far, "hit": false, "collider": null, "distance": max_range}
 
 
