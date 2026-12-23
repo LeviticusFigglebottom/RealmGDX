@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 07:06 UTC (running: 063217_dungeons test_db_bots, 053618_one-trial test_road_life_journey (run 2), 053618_one-trial test_road_life_journey (run 3), 054554_dungeons test_wide_bodies -- --seeds=2 --only=barrow,beast_nest,catacomb,cave,crypt,cult_shrine; 16 suites waiting)
+Heartbeat: 2026-12-23 07:07 UTC (running: 053618_one-trial test_road_life_journey (run 2), 053618_one-trial test_road_life_journey (run 3), 054554_dungeons test_wide_bodies -- --seeds=2 --only=barrow,beast_nest,catacomb,cave,crypt,cult_shrine, 054554_dungeons test_wide_bodies -- --seeds=2 --only=delve_hold,dragon_roost,fey_hollow,flooded_depth,haunted_manor,ice_cavern; 15 suites waiting)
 
 ## Now
 | request | branch | commit | state |
@@ -18,7 +18,7 @@ Heartbeat: 2026-12-23 07:06 UTC (running: 063217_dungeons test_db_bots, 053618_o
 | 061124_dungeons | claude/prod-hoard-call | 507462ce | 13/13 done, 2 red |
 | 062433_dungeons | claude/prod-moments | 6676012c | 4/4 done, 4 red |
 | 063208_dungeons | claude/prod-looker | c99b5ec2 | 1/6 done, 0 red |
-| 063217_dungeons | claude/prod-looker | c99b5ec2 | 0/1 done, 0 red |
+| 063217_dungeons | claude/prod-looker | c99b5ec2 | 1/1 done, 0 red |
 | 063423_dungeons | claude/prod-moments | 1a8cc440 | 11/11 done, 5 red |
 | 064420_people | claude/people-bearing | bfe4d3ff | 13/13 done, 1 red |
 

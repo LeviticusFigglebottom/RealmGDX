@@ -1,6 +1,10 @@
-# Result 1223_063217_dungeons (part, 1 to come, by GT6)
+# Result 1223_063217_dungeons (final, by GT6)
 - branch: claude/prod-looker @ c99b5ec2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly unless said
-- **0 pass, 0 red, 1 to come**; SCRIPT ERROR lines: 0; leaks at exit: none
+- **1 pass, 0 red, 0 to come**; SCRIPT ERROR lines: 0; leaks at exit: none
 
 op_lint: this branch has no tools/op_lint/op_lint.py, so it was not run.
+
+| suite | verdict | s | SCRIPT ERROR |
+|---|---|---|---|
+| test_db_bots | pass | 372 | 0 |
 
