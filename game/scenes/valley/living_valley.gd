@@ -1094,6 +1094,13 @@ func _mount_audio_stack() -> void:
 func _mount_autosave() -> void:
 	autosave_manager = AutosaveManager.new(prefs_store, _effective_saves_root(), true)
 	autosave_manager.autosave_completed.connect(_on_autosave_completed)
+	if _initial_load_path == "" and String(session_config.get("mode", "")) != "realm_travel" and session.game_session != null:
+		# A new journey is never written into another one's folder: the seed alone names no journey.
+		var named := session.game_session.world_id
+		var n := 2
+		while DirAccess.dir_exists_absolute(String(autosave_manager.resolve_world_dir(session.game_session.world_id).get("path", ""))):
+			session.game_session.world_id = "%s-%d" % [named, n]
+			n += 1
 
 
 func _mount_hud_and_pause() -> void:

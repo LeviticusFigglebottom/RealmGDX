@@ -622,6 +622,7 @@ $godotSuites = @(
     @{ Name = "test_save_scale_recovery_and_migration"; Script = "res://tests/saves/test_save_scale_recovery_and_migration.gd" },
     # B9 (cloud T): every released save format (proto-0.1 .. playtest-2026-12-18) refused with a reason or loaded and played on.
     @{ Name = "test_save_released_formats"; Script = "res://tests/saves/test_save_released_formats.gd" },
+    @{ Name = "test_two_journeys"; Script = "res://tests/saves/test_two_journeys.gd" },
     # B9 (cloud T): no string-table key leaks to the player in a live 2-slot session, both themes, ids built at run time.
     @{ Name = "test_l10n_runtime_leak_audit"; Script = "res://tests/l10n/test_l10n_runtime_leak_audit.gd" },
     # Track 2 / Track 5 pure-backend headless coverage (start.place, SiteDungeonSave+Roster, G-35 l10n packs, M12 132-structure planner, M13 SDK scaffold).
