@@ -1,9 +1,10 @@
-# Result 1223_103330_creatures (part, 2 to come, 10:48 UTC, by GT3)
+# Result 1223_103330_creatures (part, 3 to come, 10:49 UTC, by GT3)
 - branch: claude/prod-roost-beast @ 1911b53f1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_dungeon_roost is green on 1911b53f: the fight room has its floor again** (it was red on 9066083b and on the probe 09573912).
 **test_fauna_life 1945 of 1946: the antelope has no body `wild_antelope`.**
 Its file is there (`data/themes/fantasy/lands/fauna_creatures/wild_antelope.json`); of the eight kinds in that folder it is the only one that extends `deer`, the other seven are found. `data/creatures/deer.json` differs between the two sides of the merge 575fb6ac. That is where I would look; the cause is not proven here. A second run follows.
+**test_biome_fauna: one row, "none of 2642 ground animals in water", finds otters and swans in water at (-79, -271) to (-83, -277).** Both are kinds that live by the water; whether the row should leave out kinds whose `home` is water, or they are placed where they should not be, is for the lane to say. 13 objects leak at exit.
 
 5 pass, 2 not; SCRIPT ERROR 0; leaks at exit: test_biome_fauna
 
