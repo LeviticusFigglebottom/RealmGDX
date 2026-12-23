@@ -181,7 +181,7 @@ func hero_body() -> Dictionary:
 		"family": SkWeaponFx.family_in_hand(host, _slot()), "mods": a.skill_mods.duplicate(), "moves": a.athletic_mods.duplicate(),
 		"breath": v.regen_per_s / maxf(0.01, usual) * float(a.athletic_mods.get("wind_mult", 1.0)) * float(a.skill_mods.get("stamina_regen_mult", 1.0))}
 	var lo := host.get(&"weapon_loadout") as WeaponLoadoutController
-	if String(out["family"]) != "" and lo != null:
+	if String(out["family"]) != "" and lo != null and String(lo.get_active_loadout().get("archetype", "")) != "spell_staff":     # (a staff's row is its bolt's)
 		var plain := 0.25 if String(out["family"]) == "ranged" else 0.10       # as the blow and the arrow have it (DungeonFight, LivingValley)
 		out["pierce"] = clampf(float(lo.get_active_moveset().get("armor_pierce", plain)) + float(a.skill_mods.get("pierce_add", 0.0)), 0.0, 0.9)
 	var b := SkillBook.of(session)

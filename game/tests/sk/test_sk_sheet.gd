@@ -98,7 +98,7 @@ func _run() -> void:
 	_gate("SH1", who["name"] == "Osric Tarn" and who["trade"] == "Sword for hire" and String(who["origin"]).contains("farm") and String(who["origin"]).contains("smith's apprentice")
 		and String(who["way"]).contains("sword and shield") and String(who["goal"]).contains("debt") and m.health_card()["state"] == "whole"
 		and (good["skills"] as Array).size() >= 3 and good["skills"][0]["skill"] == "blade" and text.contains("Blades") and text.contains("(level %d)" % int(good["skills"][0]["level"]))
-		and int(m.means_card()["coin"]) == s.purse.coin(0) and m.trouble_card().is_empty() and who["goal"] != other["goal"] and who["origin"] == other["origin"],
+		and not str(good["learning"]).contains("scouting") and int(m.means_card()["coin"]) == s.purse.coin(0) and m.trouble_card().is_empty() and who["goal"] != other["goal"] and who["origin"] == other["origin"],
 		"a made-up hero is told in his own words", "best %s, planted goal: %s" % [good["skills"].map(func(r: Dictionary) -> String: return "%s %d" % [r["skill"], r["level"]]), other["goal"]])
 
 	var s2 := _made("mage")

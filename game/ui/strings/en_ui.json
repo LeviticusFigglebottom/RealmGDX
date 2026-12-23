@@ -3637,7 +3637,7 @@
     "sheet.trouble.wages": "You owe your fighters {money} in pay.",
     "sheet.trouble.home_late": "You owe {money} for the upkeep of {label}.",
     "sheet.trouble.home_seized": "{label} is shut to you until you pay the {money} you owe.",
-    "sheet.numbers.hand": "With what you hold now ({skill}):",
+    "sheet.numbers.hand": "What you hold now goes by this skill: {skill}.",
     "sheet.numbers.line": "{name}: {value}. {note}",
     "sheet.numbers.pct": "{pct}%",
     "sheet.numbers.harder": "{pct}% harder",

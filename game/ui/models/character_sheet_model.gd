@@ -20,6 +20,7 @@ const FORMAT := "realm-character-sheet-model/1"
 const WORDS_SUB := "progression/sheet.json"
 const BEST_MIN := 3
 const BEST_MAX := 5
+const BEST_FROM := 10          # the least a start's own calling gives a skill
 const NAMES_MAX := 4
 ## Health left, as a share of what he can have now: [at least, id, status].
 const HEALTH_STEPS := [[0.97, "whole", "ready"], [0.7, "scratched", "info"], [0.35, "hurt", "caution"], [0.0, "badly", "critical"]]
@@ -291,8 +292,8 @@ func good_at_card() -> Dictionary:
 			return lx > ly or (lx == ly and b.skill_order.find(x) < b.skill_order.find(y)))
 		for s: String in ids.slice(0, BEST_MAX):
 			var lv := b.level(player_slot, s)
-			if rows.size() >= BEST_MIN and lv * 3 < int(rows[0]["level"]):
-				break                                        # far behind his best: not what he is good at
+			if rows.size() >= BEST_MIN and lv < BEST_FROM:
+				break                                        # past the first three, a bare start is not what he is good at
 			var w := t("sheet.good.word." + String(_step(GOOD_STEPS, float(lv))[1]))
 			rows.append({"skill": s, "name": b.word("skills", s), "level": lv, "limit": b.limit(player_slot, s), "word": w,
 				"line": t("sheet.good.line", {"skill": b.word("skills", s), "word": w, "level": lv})})
@@ -305,7 +306,8 @@ func good_at_card() -> Dictionary:
 	return _done("good_at", "sheet.title.good", lines, status("info"), {"skills": rows, "learning": learning})
 
 
-## The skill that last rose by doing; before any has, the one with the most practice toward its next level.
+## The skill that last rose by doing; before any has, one he already has with the most practice toward its next level (never one he has not begun: the first
+## steps on the road alone put a little into Scouting).
 func _learning(b: SkillBook) -> Dictionary:
 	var pick := ""
 	var seen := b.recent(player_slot)
@@ -317,7 +319,7 @@ func _learning(b: SkillBook) -> Dictionary:
 	var most := 0.0
 	for s: String in (b.skill_order if pick == "" else []):
 		var lv0 := b.level(player_slot, s)
-		var part := (b.xp(player_slot, s) - float(b.total_xp_for(lv0))) / maxf(1.0, float(b.xp_step(lv0)))
+		var part := 0.0 if lv0 <= 0 else (b.xp(player_slot, s) - float(b.total_xp_for(lv0))) / maxf(1.0, float(b.xp_step(lv0)))
 		if part > most + 0.0001:
 			most = part
 			pick = s
@@ -421,8 +423,8 @@ func trouble_card() -> Dictionary:
 
 # ------------------------------------------------------------------ the numbers
 
-## {family, weapon, rows: [{id, name, value, note, line}]}. Only what differs from anybody's body is a row, but the armour
-## his weapon goes through and his time to answer, which every fighter wants to know.
+## {family, weapon, rows: [{id, name, value, note, line}]}. Only what differs from anybody's body is a row, but for the
+## armour his weapon goes through and his time to answer, which every fighter wants to know.
 func numbers_card() -> Dictionary:
 	var b := _body()
 	var fam := String(b.get("family", ""))
