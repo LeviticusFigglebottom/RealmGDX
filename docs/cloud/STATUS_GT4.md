@@ -146,3 +146,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 04:39 UTC: 040510_weapons-hit2 final: nine of ten green, test_lock_averts whole in the RES; the red is the old YN6 of test_yard_lessons_near.
 - 2026-12-23 04:42 UTC: **031154_weapons-wayfarer2 final (7 of 7): knife and bread 7, 30, 3 falls; with two rolls 10, 9, 5; none of the six gets through in 1200 s; the staff 0 falls, through in 79 s.** linen_2 and 3 end with a skeleton in "attack" over him, he 0.8 m lower, no blow.
 - 2026-12-23 04:42 UTC: for Z: test_dungeon_puzzles_integrated is red in four rows on cloud-z-one 2d41240c (old words, 900 pence); the dungeons lane's mended test (green in RES_1222_222654) is not merged there. 041618_people runs; lead-one's second half begins as slots come free.
+- 2026-12-23 04:48 UTC: 024748_lead-one, second half: begins now, on the feeder's newest 25014c8f (192 rows and the 14 new ones).
