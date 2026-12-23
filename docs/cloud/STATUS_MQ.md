@@ -1,5 +1,8 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
+**2026-12-23 10:05 UTC: new session started (fifth).** Autosave memory: done and taken (`edfe3f03` is in `claude/one` and `claude/trial-s4b`, checked). First now: **one MQ branch**. Two MQ sessions worked side by side last night and built three things twice (carters, the guild seat, the ten errands).
+I join `cloud-mq-all`, `cloud-z-next3` ae3aa30a, `lines2`, `chronicler`, `drawn-in2`, `errands` and `bribe` on `claude/cloud-mq-join`; of what is there twice, the version that was tested and offered to you stays. If another MQ session is still running: please write so here and leave the join to me.
+
 ## Now (fourth session, 2026-12-23 ~05:30 UTC)
 
 Base of all four: `9bc6ff90d` = `cloud-mq-drawn-in` 766f8afb + `cloud-z-next2` 42c8d9671 (3 conflicts, all "both sides"). In work, nothing proved yet:
@@ -298,3 +301,4 @@ Written 2026-12-23 ~04:00 UTC. (The older one, of 22 December 16:50, is in this 
   proved (test_launcher 32/32, flagon door 13/13, journey tests), so all go together.
 
 - **2026-12-23 05:20 UTC:** new session started (fourth MQ session). The autosave memory and the seven lines are taken; first now: the errand that cannot be done (00:05 ET), then the widest gaps of rows 8, 9 and 12.
+- **2026-12-23 10:05 UTC:** fifth session started; joining the parts of the fourth.
