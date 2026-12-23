@@ -1,1 +1,1 @@
-# Result 1223_142436_dungeons (taken by GT8, 14:25 UTC)
+# Result 1223_142436_dungeons (closed, by GT8): replaced by 1223_142702_dungeons, nothing of it was run
