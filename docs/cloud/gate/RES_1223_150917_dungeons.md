@@ -1,13 +1,33 @@
-# Result 1223_150917_dungeons (part, 34 to come, 15:31 UTC, by GT8)
+# Result 1223_150917_dungeons (part, 32 to come, 15:52 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@8ecc7f9d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | near_things | 0 | 64 | 0 | 0 |
+| near_things_plant_tube | 1 | 71 | 0 | 0 |
+| op_lint | 0 | 82 | 0 | 0 |
 
 **near_things** (rc=0, 64 s)
 ```
 SUMMARY: 4/4 PASS, 0 FAIL
+```
+
+**near_things_plant_tube** (rc=1, 71 s)
+```
+  [FAIL] NT1 on the line 0 (boxes 0, first (0.0, 0.0, 0.0, 0.0), what hangs on it 0), before a hand 0, beside the lens 0
+SUMMARY: 3/4 PASS, 1 FAIL
+(tail)
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+  [FAIL] NT1 on the line 0 (boxes 0, first (0.0, 0.0, 0.0, 0.0), what hangs on it 0), before a hand 0, beside the lens 0
+  [PASS] NT2 before him 0, at his side 0, behind the lens 0, across the room 0, his own view 0
+  [PASS] NT3 on the way back 0.60, then 0, what hangs on it 0, boxes 0
+  [PASS] NT4 337 things in three places; []
+SUMMARY: 3/4 PASS, 1 FAIL
+```
+
+**op_lint** (rc=0, 82 s)
+```
 ```
 
 byhand_pure is the test as pushed with REALM_PZ_PURE=1 (PH0 to PH5). PH6 runs one process a seed (s1 to s12) and one a hand-made place, from a copy that builds only the seed it plays and leaves PH0 to PH5 to byhand_pure; the play is unchanged. test_site_dungeon_play with `--seeds 2`.
