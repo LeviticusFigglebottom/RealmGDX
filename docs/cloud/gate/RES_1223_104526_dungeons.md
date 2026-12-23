@@ -284,4 +284,6 @@ Parts named BASE_ ran on claude/one 022f03905. The plants eternal and still are 
 
 **test_crafting_integrated C1: red on the base too** (claude/one 022f03905, the same three numbers): light_damage of worked examples C, F and G in examples.json (9.3, 11.8, 22.5) is not what craft_profile.gd gives now (11.3, 14.4, 25.9). Not the light's doing; somebody owns either the examples or the formula.
 
+**data_tools 98 of 99: `mod_lint tests` is red through this branch.** test_spec_covers_every_open_data_file: `themes/fantasy/dungeons/watch.json`, which is new here, is not named in mod_lint's spec. It needs its line there.
+
 
