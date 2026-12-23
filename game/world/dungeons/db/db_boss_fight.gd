@@ -132,7 +132,8 @@ func windup(n: int, base_s: float, known: bool) -> Dictionary:
 		s -= float(((R.get("room", {}) as Dictionary).get("dark", {}) as Dictionary).get("windup_less_s", 0.0))
 	s += tell_add_s
 	var band: Array = R.get("tell_s", [0.45, 2.6])
-	s = clampf(s, maxf(float(band[0]), float(out.tell_min_s)), float(band[1]))
+	var least := maxf(float(band[0]), float(R.get("tell_dark_min_s", 0.55))) if dark else float(band[0])
+	s = clampf(s, maxf(least, float(out.tell_min_s)), float(band[1]))
 	out["into"] = {}
 	out["turns_s"] = 0.0
 	var fe: Dictionary = row.get("feint", {})

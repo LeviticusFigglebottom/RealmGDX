@@ -20,6 +20,7 @@ func _initialize() -> void:
 	_defeat()
 	_vitals()
 	_input()
+	_guard_let_go()
 	_deeds()
 	print("COMBAT RULES: %d checks, %d failed" % [checks, fails])
 	quit(fails)
@@ -146,6 +147,22 @@ func _input() -> void:
 	check(o.size() == 1 and o[0][0] == &"block" and o[0][1].on and o[0][1].dir == &"left", "directional block carries the mouse direction (%s)" % [o])
 	for c: Array in o:
 		check(CommandOps.check_args(c[0], c[1]) == "", "%s args valid for the command bus" % c[0])
+
+
+## The player lets go of the guard while a blow still shakes it: he says so once (CombatInput sends changes only), so it must
+## come down by itself when the shaking is over; taken up again meanwhile, it stays.
+func _guard_let_go() -> void:
+	for again: bool in [false, true]:
+		var f := ActionFSM.new(RigWorld.style(&"default"))
+		f.set_block(true)
+		f.blocked_hit()
+		f.set_block(false)
+		var held := f.state == ActionFSM.State.BLOCK
+		if again:
+			f.set_block(true)
+		for i in 15:
+			f.tick(1.0 / 60.0)
+		check(held and (f.state == ActionFSM.State.BLOCK) == again, "a guard let go under a blow %s" % ("and taken up again stays up" if again else "comes down after it"))
 
 
 func _deeds() -> void:
