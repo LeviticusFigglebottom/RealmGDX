@@ -116,7 +116,10 @@ func _place(id: String) -> int:
 			by_room[r] = [w, d]
 	print("BOW %s: %s in %s, seen from %s" % [id, String((st.boss as DbBossLive).card.name), room, by_room])
 	var n := 0
+	var from := Array(_arg("from", "").split(",", false))       # (after a death the next mount finds no boss: one place a run)
 	for r2: String in by_room:
+		if not from.is_empty() and not from.has(r2):
+			continue
 		st = _mount(id)                         # each time a whole level and a whole boss
 		await _phys(6)
 		await _shoot(id, r2, st, by_room[r2][0])
@@ -169,6 +172,8 @@ func _shoot(id: String, from_room: String, st: Dictionary, at: Vector3) -> void:
 		if t < next:
 			continue
 		next = t + EVERY_S
+		if _arg("why", "") != "":
+			_why(best, rec, a.global_position, t)
 		looks += 1
 		var eye := a.global_position + Vector3(0.0, 1.3, 0.0)
 		var chest := bw + Vector3(0.0, 1.1, 0.0)
@@ -186,3 +191,24 @@ func _shoot(id: String, from_room: String, st: Dictionary, at: Vector3) -> void:
 		lv.add_child(arrow)
 	print("BOW ROW %s from %s (%.1f m): %s after %.0f s, health %.0f %%, %d shots, %d told (last at %.0f s), in sight %d of %d looks, engaged %s, he went %.1f m from his place, came within 3 m at %.0f s, nearest %.1f m, struck the archer %d times, arrows ended %s" % [
 		id, from_room, at.distance_to(best.cell_to_world(home)), "DEAD" if not bool(rec.alive) else "alive", t, 100.0 * ai.hp / maxf(ai.max_hp, 1.0), shots, hits, last_hit_t, in_sight, looks, live.engaged, farthest, came, nearest, struck, ends])
+
+
+## What holds him where he stands: the way to the archer as the level's bodies know it, and the doors shut on it.
+func _why(best: DungeonBestiary, rec: Dictionary, hero_w: Vector3, t: float) -> void:
+	var me := Vector3(rec.cell)
+	var hero := best.world_to_cell(hero_w)
+	var pts := best.paths.way(me, hero, DungeonBestiary._wide(rec))
+	var end := pts[-1] if not pts.is_empty() else me
+	var free := PackedVector3Array()
+	var held := best.paths.shut.duplicate(true)
+	if not held.is_empty():
+		for k: Variant in held:                  # the same way with every door open, and shut again
+			best.paths.open_door(String(k))
+		free = best.paths.way(me, hero, DungeonBestiary._wide(rec))
+		for k: Variant in held:
+			var b: Array = held[k]
+			best.paths.shut_door(String(k), b[0], b[1])
+	print("BOW WHY %.0f s: he is in %s at %s (floor %.1f m; the archer's %.1f m), state %s awake %s, wall between %s, way %d points %.1f m long ends %.1f m from the archer in %s; with all doors open %.1f m long, ends %.1f m from him; shut: %s" % [
+		t, sd.room_at(slot, best.cell_to_world(me)), me.round(), me.y / 16.0, hero.y / 16.0, String((rec.ai as MonsterAI).state), bool(rec.awake),
+		best.wall_between(me, hero), pts.size(), DungeonPaths.length_of(pts) / 16.0, end.distance_to(hero) / 16.0, sd.room_at(slot, best.cell_to_world(end)),
+		DungeonPaths.length_of(free) / 16.0, (free[-1] if not free.is_empty() else me).distance_to(hero) / 16.0, held.keys()])
