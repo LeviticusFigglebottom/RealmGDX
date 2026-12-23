@@ -9,8 +9,8 @@ extends "res://tests/wild/test_wild_scenic_reach.gd"
 ##   ST7  from the road itself, looking up the gap: made out and found without leaving it, when it lies within its sight
 ##   ST5  F5 and F9 beside it: it stands again, found, its act as it was left
 ##   ST6  no SCRIPT ERROR, never through the floor
-## Env: Y_COUNTRY_SEED (5), Y_SCENIC_ONLY=<form,form>, Y_LANDS=alpine,redrock_canyon,... (these lands and no others are picked in the
-## wizard's options, "biomes.enabled"; only their places are tried)
+## Env: Y_COUNTRY_SEED (5), Y_SCENIC_ONLY=<form,form>, Y_LANDS=alpine,redrock_canyon,... (these lands, and two that people can
+## live in, are picked in the wizard's options, "biomes.enabled"; only the asked lands' places are tried)
 ## Run: godot --headless --path game --script res://tests/wild/test_wild_scenic_stand.gd   (some minutes)
 
 const OFF_M := 45.0
@@ -86,7 +86,7 @@ func _run() -> void:
 	var wall := Time.get_ticks_msec()
 	var seed_s := OS.get_environment("Y_COUNTRY_SEED")
 	var lands := OS.get_environment("Y_LANDS").split(",", false)
-	var booted: bool = await p.boot(true, "old_empire", int(seed_s) if seed_s.is_valid_int() else 5, {"biomes.enabled": Array(lands), "biomes.overlay_rate": 4.0} if not lands.is_empty() else {})
+	var booted: bool = await p.boot(true, "old_empire", int(seed_s) if seed_s.is_valid_int() else 5, {"biomes.enabled": Array(lands) + ["temperate_meadow", "mixed_forest"], "biomes.target_count": lands.size() + 2, "biomes.overlay_rate": 4.0} if not lands.is_empty() else {})
 	var v: LivingValley = p.v if booted else null
 	if v == null or v.world == null or v.world.region == null:
 		_gate("ST0", false, "New Journey boots with the country on")
