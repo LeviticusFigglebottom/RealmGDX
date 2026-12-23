@@ -49,7 +49,7 @@ func _in_the_way(lv: LivingValley, all: Array) -> Dictionary:
 	var space := lv.world.get_world_3d().direct_space_state
 	var skip: Array[RID] = []
 	for body: Node in lv.world.find_children("*", "StaticBody3D", true, false):
-		if body.get_parent().name == &"FloraCollision" or String(body.name).begins_with("Terrain") or body.name == &"Ground" or body.name == &"FallNet":
+		if body.get_parent().name == &"FloraCollision" or String(body.name).begins_with("Flora_") or String(body.name).contains("Terrain") or body.name == &"Ground" or body.name == &"FallNet":
 			skip.append((body as StaticBody3D).get_rid())
 	var round := CylinderShape3D.new()
 	round.height = 0.8
@@ -79,11 +79,13 @@ func _in_the_way(lv: LivingValley, all: Array) -> Dictionary:
 				say.call("a thing laid down", p)
 		var r := fld.surface_range(at.x, at.z, 0.35, 0.35)
 		if at.y < r.x - 0.15 or at.y > r.y + 0.02:
-			say.call("the air or the earth", p)
+			say.call("the air or the earth (%+.2f)" % snappedf(at.y - r.x, 0.05), p)
 		round.radius = 1.0 + foot
 		q.transform = Transform3D(Basis.IDENTITY, at + Vector3.UP * 1.0)
 		for hit: Dictionary in space.intersect_shape(q, 4):
 			var n := hit["collider"] as Node
+			if n != null and String(n.name).begins_with("HitBody"):
+				continue                                 # a deer walks where it likes
 			var who := String(n.name) if n != null else "?"
 			var up := n
 			while up != null and up != lv.world and up != lv and up.get_parent() != null and up.get_parent() != lv.world:

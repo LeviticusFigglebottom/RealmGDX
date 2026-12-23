@@ -366,6 +366,15 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		if session != null and hamlet_idx == 0:
 			KeptPlaces.take_up(session, self)
 			overworld.kept = session.kept_places
+		var built: RefCounted = (load("res://world/nature/built_ground.gd") as GDScript).new()
+		built.call(&"setup", landscape.site_plan, landscape.voxel_field)
+		if hamlet_idx == 0:
+			built.call(&"add_pens", AiData.load_doc("yard_animals").get("pens", []), landscape.landmarks)
+			for spec: Dictionary in ValleyGroundedProps.SPECS + ValleyTravelPlaces.PLACE_SPECS + ValleyLordPlaces.LORD_SPECS:
+				var spot: Vector2 = spec["want"]
+				var wide := ValleyGroundedProps.footprint_of(String(spec["id"])).size.length()
+				built.call(&"add_thing", Transform3D(Basis.IDENTITY, Vector3(spot.x, 0.0, spot.y)), Vector2(wide, wide))
+		overworld.built = built
 		var ow_stats := overworld.build(landscape, landscape.voxel_field, {"seed": ground_seed, "visuals": build_visuals_enabled})
 		mill_wheel = overworld.mill_wheel
 		if region != null:

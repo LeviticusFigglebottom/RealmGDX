@@ -376,6 +376,8 @@ func _blocked(p: Vector2, spec: Dictionary) -> String:
 			return "patrol"
 	if _tree_near(p.x, p.y):
 		return "tree"
+	if world.overworld != null and world.overworld.plant_within(p.x, p.y, 1.0):
+		return "plant"                                   # a shrub, a stone or a fallen trunk
 	return ""
 
 

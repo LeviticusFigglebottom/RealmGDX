@@ -40,6 +40,8 @@ var _shadow_focus: Array[Vector3] = []
 var _shadow_used := {}             # species -> slots written at the last refresh
 var keep_clear: Array = []          # [Vector3(x, z, radius)] circles flora and cover stay out of (vignettes, buildings)
 var kept: Array[Vector3] = []       # KeptPlaces: where his things lie in an older journey; no plant, but the grass grows
+var built: RefCounted = null         # nature/built_ground.gd: no plant in a fence, a pen, a prop's place or a field, nor within a metre of it
+var _plant_spots := {}              # Belorgard: lattice cell (SCATTER_M) -> Vector3(x, z, half its foot) of every tree, shrub and stone
 var keep_lanes: Array = []          # [[Vector2 a, Vector2 b, half width]] lanes flora stays out of (a wild place's way from the road)
 var keep_rects: Array = []          # [Rect2] lots and yards flora and cover stay out of
 var mill_wheel: Node3D = null       # the watermill's wheel (ValleyWorld turns it)
@@ -744,6 +746,8 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 					vname = "rocks" if pk < 0.15 + rw * 0.5 else ("deadfall" if (pk > 0.86 and fw > 0.3) else "thicket")
 			if vname == "":
 				continue
+			if is_instance_valid(built) and bool(built.call(&"bars", x, z, is_tree)):
+				continue
 			var hr := field.height_range(x, z, 0.7, 0.7)
 			# Trees may straddle a step (the trunk foot is buried); undergrowth stands on one plateau, or a terrace
 			# would cut it into loose bits.
@@ -758,7 +762,7 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 			elif not field.is_flat(x, z, 1.5, 1.5) and not (climbers and rise > 0.0 and float(flora_of.call(&"climb", stands_as)) > 0.0 and road >= 8.0):
 				continue
 			var xf := _xf(x, z, int(_h2(gi, gj, s + 7) * 4.0))
-			var foot := field.surface_range(x, z, 0.35, 0.35)
+			var foot := field.surface_range(xf.origin.x, xf.origin.z, 0.35, 0.35)      # where it stands, not where it was drawn: a step may lie between
 			xf.origin.y = foot.x - (0.0 if foot.x == foot.y else 0.06)
 			if is_tree:
 				xf.basis = xf.basis.scaled(Vector3.ONE * Bank.TREE_SCALE)
@@ -787,6 +791,8 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 			(buckets[key] as Array).append(e[1])
 			var x := float(e[3])
 			var z := float(e[4])
+			if not _page:
+				_plant_spots[Vector2i(int(floor((x + 256.0) / G)), int(floor((z + 256.0) / G)))] = Vector3(x, z, 0.75 if bool(e[2]) else 0.35)
 			if bool(e[2]):
 				tree_n += 1
 				_tree_cells[Vector2i(int(floor(x / 4.0)), int(floor(z / 4.0)))] = true
@@ -795,6 +801,17 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 				under_n += 1
 				_count(x, z, "undergrowth")
 	return Vector2i(tree_n, under_n)
+
+
+## True if one of Belorgard's trees, shrubs or stones has its foot within `way` of (x, z): for what is put up after them.
+func plant_within(x: float, z: float, way: float) -> bool:
+	var at := Vector2i(int(floor((x + 256.0) / SCATTER_M)), int(floor((z + 256.0) / SCATTER_M)))
+	for j in range(-1, 2):
+		for i in range(-1, 2):
+			var p: Variant = _plant_spots.get(at + Vector2i(i, j))
+			if p is Vector3 and Vector2((p as Vector3).x - x, (p as Vector3).y - z).length() < way + (p as Vector3).z:
+				return true
+	return false
 
 
 ## True if a shrub at `p` would stand in a tree's foot. A page's block knows nothing of the trees beyond its edge, which belong to the
@@ -1854,6 +1871,8 @@ func _build_dressing(between := Callable()) -> void:
 		elif not bool(st.get("over_road", false)):
 			var fp: Vector3 = pf["size"]
 			keep_clear.append(Vector3(pos.x, pos.y, maxf(float(st["radius"]), minf(maxf(fp.x, fp.z) * 0.4, 6.0))))
+			if is_instance_valid(built):
+				built.call(&"add_thing", xf, Vector2(fp.x, fp.z))
 		if pf.has("top") and (pf["top"] as Vector3).is_finite() and String(st["id"]) in smokers:
 			chimneys.append(xf * (pf["top"] as Vector3))
 		if visuals and pf.has("wheel") and mill_wheel == null:

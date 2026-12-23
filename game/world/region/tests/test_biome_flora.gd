@@ -158,7 +158,7 @@ func _climates(ow: VoxelOverworld) -> void:
 		# An open land leaves places empty; a shrub may then stand where a tree's foot was in the way.
 		var gaps: bool = (table[land] as Dictionary).values().any(func(to: Array) -> bool: return to.any(func(k: String) -> bool: return k == "" or k.begins_with(".")))
 		var other := (got[0] as Dictionary).keys().filter(func(at: Vector3) -> bool: return not (mild[0] as Dictionary).has(at))
-		var strange := other.filter(func(at: Vector3) -> bool: return not (mild[0] as Dictionary).keys().any(func(m: Vector3) -> bool: return Vector2(m.x - at.x, m.z - at.z).length() < VoxelOverworld.FOOT_M))
+		var strange := other.filter(func(at: Vector3) -> bool: return not (mild[0] as Dictionary).keys().any(func(m: Vector3) -> bool: return Vector2(m.x - at.x, m.z - at.z).length() < VoxelOverworld.FOOT_M + 0.1))      # both are set on the 1/16 m lattice after they are drawn
 		var n := (got[0] as Dictionary).size()
 		_ok((got[0] as Dictionary) == (mild[0] as Dictionary) if not gaps else (n < (mild[0] as Dictionary).size() and strange.is_empty()), "A2 %s: every plant stands where the temperate one does (%d of %d, %d in a tree's foot)" % [land, n, (mild[0] as Dictionary).size(), other.size()])
 		print("     %s %s; also temperate: %s" % [land, got[1], left])
