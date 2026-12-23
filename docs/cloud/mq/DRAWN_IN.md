@@ -170,6 +170,23 @@ The driver now stands about for a great event too, speaks for the first side in 
 | In his journal | "Orin and the guild seat": failed | "Orin and the guild seat": completed; "Vela and the stall toll": failed |
 | SCRIPT ERROR | 0 | 0 |
 
+### After the join, A Land at War seed 11 again (2026-12-23, Linux headless, NOT GPU-verified)
+
+The same driver, on the seat's join with next4, the market day, the story hooks and QA's mends. It counts now what came to him of itself each day.
+
+| | |
+| --- | --- |
+| The quarrels | the guild seat (day 2), the iron (day 13), the grain for the war (day 24) |
+| Heard with his own ears | 5 quarrels, 1 hearing, 2 great events (Harvest Home, the Fortnight Fair) |
+| Could step up / told by others he greeted / somebody ran up to him | 8 / 6 / 4 |
+| He took a side / did a side's work | 4 / 2 |
+| What came of it | the seat to Orin, as he spoke; the iron to the forge, without him; the sacks sent, as he paid |
+| Named a week later | 4, three of them his |
+| Strong voices a day | none on 19 days, one on 10, two on one: the runner who calls him to the evening's hearing, and that hearing |
+| SCRIPT ERROR | 0 |
+
+The run before it had a feast announced on the day of such a call, and a whole quarrel nobody heard because Rowan was away with the levy: both are mended ("Who is not there", and the call goes before anything else that day; TM22, VM37).
+
 **What this does not show.** In neither world did a host, a peace, a new ruler, a lost caravan or people on the road come within the thirty days (section 1 says how rare they are): only the feasts were lived.
 That each of the others is found where the world tells it, and is played out, is `test_valley_matters_4` VM35 and `test_valley_matters_3` VM27 (a host cried by the herald's own code).
 The driver takes a paper and asks nobody for a name. Its man has no rank: the acts of rank are `test_valley_matters_4` VM31 to VM34.
