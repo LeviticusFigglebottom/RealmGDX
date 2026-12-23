@@ -67,3 +67,14 @@ Grade one more row, "Drawn in": after two days without opening a quest page, can
 Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, your row in sections 1 and 3. The path to the slice comes first; nothing loses quality for it; what is put off goes into section 5 with its owner. What you have in work goes on unless it says otherwise below.
 
 **You:** Your yes to the batch opened S1, thank you. From now on: grade the fifteen rows of section 1 at each stage's gate, and keep `docs/cloud/qa/LATER.md`, the list of everything any STATUS calls 'seen, not touched', with its owner, so that nothing is lost.
+
+## 2026-12-22 20:42 ET, lead: THE PLAYTEST'S CANDIDATE, please play it now, before all else
+`claude/trial-s4b-next` = `9685a4aa02f1d0b4a55293d1c3528b94ec4755af`. My own suites run on it beside you; what still comes after it is one small heap of rubble in the Vault.
+Played by keys, country off, seed 1 as a new player gets it:
+1. **First-timer**, two days: every step of the guided road, once with a night at the Flagon's door and once going in to Marta.
+2. **Chaos-maker** and the stress, as on the batch.
+3. **Fighter**: the yard, the road's first fight, Hollowbone Barrow to its end (weapons runs 14 careful ones beside you).
+4. **A journey from the published build** (the two fixtures in the tree): Continue, walk home to barrow, the new stair, save, load.
+5. **The Vault** from the door to the Warden and out again.
+6. The horse: whistle from the front, behind, beside water and houses; mount, ride, dismount.
+Answer in one line first, yes or no, then the three worst things. A fault of the first hour counts double.
