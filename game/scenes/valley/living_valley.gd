@@ -1398,13 +1398,13 @@ func _bind_pad_pages() -> void:
 	var host: PlayerScreensHost = hud_orchestrator.screens_host if hud_orchestrator != null else null
 	if host == null:
 		return
-	if not host.chronicle_book_requested.is_connected(_on_hub_book_requested):
+	if ThemeTown.offers("page:book") and not host.chronicle_book_requested.is_connected(_on_hub_book_requested):
 		host.chronicle_book_requested.connect(_on_hub_book_requested)
-	if not host.worldline_requested.is_connected(_on_hub_worldline_requested):
+	if ThemeTown.offers("page:worldline") and not host.worldline_requested.is_connected(_on_hub_worldline_requested):
 		host.worldline_requested.connect(_on_hub_worldline_requested)
-	if not host.ledger_requested.is_connected(_on_hub_ledger_requested):
+	if ThemeTown.offers("page:ledger") and not host.ledger_requested.is_connected(_on_hub_ledger_requested):
 		host.ledger_requested.connect(_on_hub_ledger_requested)
-	if not host.codex_requested.is_connected(_on_hub_codex_requested):
+	if ThemeTown.offers("page:codex") and not host.codex_requested.is_connected(_on_hub_codex_requested):
 		host.codex_requested.connect(_on_hub_codex_requested)
 
 
@@ -3124,7 +3124,8 @@ func interact_candidates() -> Array:
 					"pos": dp.stall_front_at(shut, pos.y), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true,
 					"bias_deg": -InteractPick.PRIORITY_DEG})     # it only says "closed": anything that answers goes first
 	if ThemeTown.on():                               # B5: a theme with a town of its own names what is offered in it
-		out = out.filter(func(c: Dictionary) -> bool: return ThemeTown.offers(String(c["id"])))
+		out = out.filter(func(c: Dictionary) -> bool: return ThemeTown.offers(String(c["id"])) \
+			and not (tsites != null and String(c["kind"]) == "talk" and tsites.keeps(String(c.get("key", "")))))
 	return out
 
 

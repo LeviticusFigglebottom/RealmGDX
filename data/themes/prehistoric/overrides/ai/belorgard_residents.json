@@ -99,7 +99,7 @@
   },
   {
    "key": "ama_rivers",
-   "name": "Ama Two-Rivers",
+   "name": "ama_rivers",
    "speaker": "Ama Two-Rivers",
    "role": "merchant",
    "pious": 0,
@@ -116,7 +116,7 @@
   },
   {
    "key": "nira_hunt",
-   "name": "Hunt-Mother Nira",
+   "name": "nira_hunt",
    "speaker": "Hunt-Mother Nira",
    "role": "noble",
    "pious": 0,
@@ -133,7 +133,7 @@
   },
   {
    "key": "kael_seer",
-   "name": "Bone-Seer Kael",
+   "name": "kael_seer",
    "speaker": "Bone-Seer Kael",
    "role": "priest",
    "pious": 0,
@@ -150,7 +150,7 @@
   },
   {
    "key": "ketu_out",
-   "name": "Ketu of the Crag",
+   "name": "ketu_out",
    "speaker": "Ketu",
    "role": "guard",
    "pious": 0,
@@ -170,7 +170,7 @@
   },
   {
    "key": "ketu_in",
-   "name": "Ketu, flint-worker",
+   "name": "ketu_in",
    "speaker": "Ketu",
    "role": "guard",
    "pious": 0,
@@ -190,7 +190,7 @@
   },
   {
    "key": "ketu_north",
-   "name": "Ketu in the lee",
+   "name": "ketu_north",
    "speaker": "Ketu",
    "role": "guard",
    "pious": 0,
@@ -210,8 +210,8 @@
   },
   {
    "key": "ketu_girl",
-   "name": "The small girl",
-   "speaker": "The small girl",
+   "name": "ketu_girl",
+   "speaker": "Ketu's girl",
    "role": "child",
    "pious": 0,
    "pious_source": "theme",

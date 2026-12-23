@@ -151,7 +151,8 @@ func build() -> Dictionary:
 		var off_a: Array = spec.get("offset", [0.0, 0.0])
 		var want := Vector2(anchor.x + float(off_a[0]), anchor.z + float(off_a[1]))
 		var at := _find_clear(land, want, half, taken)
-		taken.append(Rect2(at - half - Vector2.ONE, half * 2.0 + Vector2.ONE * 2.0))
+		if not spec.has("when"):       # places that take turns (a full rack for a bare one) share their ground
+			taken.append(Rect2(at - half - Vector2.ONE, half * 2.0 + Vector2.ONE * 2.0))
 		var gy := _ground(at.x, at.y)
 		var b := ThemePlannerCore.build_structure_in_volume(null, plan, pk, _ops, Vector3i.ZERO)
 		if not bool(b.get("ok", false)):
@@ -379,6 +380,14 @@ func interact_candidates(pos: Vector3) -> Array:
 	return out
 
 
+## Whether the resident `key` keeps a place that stands now (`person`): the place's card is how one talks to them.
+func keeps(key: String) -> bool:
+	for s: Dictionary in sites:
+		if bool(s.get("on", true)) and String((s.get("spec", {}) as Dictionary).get("person", "")) == key:
+			return true
+	return false
+
+
 ## The place at site `s` where its keeper is found (`spot`, metres from the centre), on the ground.
 func spot_of(s: Dictionary) -> Vector3:
 	var c: Vector3 = s["pos"]
@@ -508,16 +517,16 @@ func card_spec(site_id: String) -> Dictionary:
 			var q := l.quote_offer(_settlement_id(), i)
 			if not bool(q.get("ok", false)):
 				continue
-			var hint := String((offers[i] as Dictionary).get("text", words.get("trade_hint", "{give_qty} {give} for {take_qty} {take}")))
-			hint = hint.replace("{give_qty}", _num(float(q.give_qty))).replace("{give}", l.good_name(l.good_index(String(q.give_id)))) \
-				.replace("{take_qty}", _num(float(q.take_qty))).replace("{take}", l.good_name(l.good_index(String(q.take_id))))
+			var hint := String((offers[i] as Dictionary).get("text", words.get("trade_hint", "{give} for {take}")))
+			hint = hint.replace("{give}", l.good_count_words(l.good_index(String(q.give_id)), float(q.give_qty))) \
+				.replace("{take}", l.good_count_words(l.good_index(String(q.take_id)), float(q.take_qty)))
 			var enough := l.carried(slot, String(q.give_id)) >= float(q.give_qty) - 0.0001
 			choices.append({"id": "barter:%d" % i, "text": hint, "enabled": enough, "hint": "" if enough else _words(s, "short", "")})
 	if goods_seen and l != null:
 		var xw: Dictionary = ThemeSitesLedger.exchange_rule().get("words", {})
 		var have: Array = []
 		for g: Dictionary in l.carried_list(slot):
-			have.append("%s %s" % [_num(float(g.qty)), String(g.name)])
+			have.append(l.good_count_words(l.good_index(String(g.id)), float(g.qty)))
 		facts.append({"k": String(xw.get("you_carry", "")), "v": ", ".join(PackedStringArray(have)) if not have.is_empty() else String(xw.get("nothing", ""))})
 	return {"title": title, "subtitle": String(s.get("keeper", "")), "body": body.strip_edges(), "facts": facts, "choices": choices, "show_hints": true}
 
@@ -643,10 +652,6 @@ func _sleep(sl: Dictionary) -> Dictionary:
 func _settlement_id() -> int:
 	var s := _session()
 	return int(s.get(&"active_settlement_id")) if s != null and s.get(&"active_settlement_id") != null else 0
-
-
-static func _num(q: float) -> String:
-	return str(int(round(q))) if absf(q - round(q)) < 0.05 else "%.1f" % q
 
 
 func _toast(line: String) -> void:

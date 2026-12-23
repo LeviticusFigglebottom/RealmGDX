@@ -23,7 +23,7 @@
    "when": {
     "not": ["slept", "taken:bare_racks"]
    },
-   "text": "Eat with the camp at the long hearth, then lie down on the guest furs."
+   "text": "Eat at the long hearth, then ask Nira at the bone lodge for work. The furs are for the night."
   },
   {
    "id": "find_nira",
@@ -70,7 +70,7 @@
    },
    "text": "Nira wants you at the bone lodge. She has slept on it."
   },
-  {"id": "free", "text": "The day is yours: ask Nira or Ukko for work, trade at the ring, or hear Kael at the totems."}
+  {"id": "free", "text": "The day is yours: work for Nira or Ukko, trade at the ring, hear Kael at the totems."}
  ],
  "works": [
   {
@@ -83,7 +83,7 @@
    "taken": "{keeper} presses an ochre mark on your wrist. \"Now the clan knows you carry it.\"",
    "need": {"good": "river_fish", "count": 3},
    "objective": "Work the weir by the river, south-west of the camp: {have} of {count} baskets of fish.",
-   "ready": "Three baskets: hang them on the drying racks. On the way, a child is watching from the fire beside the path.",
+   "ready": "Hang the three baskets on the drying racks. By the path, a child is watching them.",
    "ends": [
     {
      "id": "hang",
@@ -123,7 +123,7 @@
    "accept": "I will go after them",
    "taken": "{keeper} goes back to his fish. \"North,\" he says to a trout.",
    "need": {"good": "mammoth_hide", "count": 2},
-   "objective": "Bring two cured hides ({have} of {count}); Ama trades them. Then follow the tracks north.",
+   "objective": "Bring two hides ({have} of {count}; Ama trades them), then follow the tracks north.",
    "ready": "Follow the small tracks north, past the last tents, with the two hides.",
    "ends": [
     {
@@ -164,7 +164,7 @@
    "taken": "{keeper} hands you her own flint. \"That comes back,\" she says.",
    "need": {"good": "bone_poles", "count": 3},
    "objective": "Cut poles at the birch stand, south-east of the camp: {have} of {count} bundles.",
-   "ready": "Raise the tent: beside Keri's pit-house, among the clan, or out by the path where Ketu has his fire.",
+   "ready": "Raise the tent: among the clan, beside Keri's pit-house, or out by the path at Ketu's fire.",
    "ends": [
     {
      "id": "raise_in",

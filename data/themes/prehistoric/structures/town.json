@@ -99,19 +99,15 @@
  "offers": [
   "theme_site:*",
   "talk:*",
-  "!talk:ama_rivers",
-  "!talk:nira_hunt",
-  "!talk:kael_seer",
-  "!talk:ketu_*",
-  "!talk:wendel_marsh",
-  "!talk:edyth_barrow",
   "line:greet",
   "line:life",
   "line:farewell",
   "line:deed_consequence",
   "line:topic",
   "talk_row:farewell",
-  "notice:own"
+  "notice:own",
+  "page:journal",
+  "page:inventory"
  ],
  "keys": [
   "move_*",

@@ -238,7 +238,7 @@ static func grow_type(type_id: String, seed_v: int, with: Dictionary = {}, plus:
 	var pal: Variant = res.get("palette")
 	if pal is VoxelPalette:
 		vol.set_meta(&"m4_palette", pal)
-	var col := Color(1.0, 0.62, 0.3)
+	var col := Color.WHITE
 	var ember: Variant = (((_pack.get("palettes", {}) as Dictionary).get("groups", {}) as Dictionary).get("ember", {}) as Dictionary).get("hex", [])
 	if ember is Array and not (ember as Array).is_empty():
 		col = Color.html(String((ember as Array)[0]))

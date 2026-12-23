@@ -1126,6 +1126,8 @@ var _start_who := {}                  # player_slot -> {creator, background}, se
 
 
 func _grant_starting_gear(player_slot: int, person_id: int) -> Dictionary:
+	if not ThemeTown.runs("start_gear"):
+		return {"ok": true, "kind": "none", "items": []}    # B5: this theme's newcomer carries its goods, not the default kit
 	var who: Dictionary = (_start_who.get(player_slot, {}) as Dictionary).duplicate()
 	who["person"] = person_id
 	who["seed"] = world_seed

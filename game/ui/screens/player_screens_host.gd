@@ -782,7 +782,7 @@ func set_culture_context(
 
 func open_screen(screen_id: StringName) -> bool:
 	_ensure_ui()
-	if _scr(screen_id) == null:
+	if _scr(screen_id) == null or not ThemeTown.offers("page:" + String(screen_id)):   # B5: a page the theme's town has not
 		return false
 	var was_open: bool = _open
 	_open = true
@@ -916,7 +916,10 @@ func cycle_tab(delta: int) -> StringName:
 
 
 func get_tab_order() -> Array[StringName]:
-	return SCREEN_ORDER.duplicate() if _m7_tabs_active else CORE_SCREEN_ORDER.duplicate()
+	var order: Array[StringName] = SCREEN_ORDER.duplicate() if _m7_tabs_active else CORE_SCREEN_ORDER.duplicate()
+	if ThemeTown.on():
+		order.assign(order.filter(func(s: StringName) -> bool: return ThemeTown.offers("page:" + String(s))))
+	return order
 
 
 func get_all_screen_order() -> Array[StringName]:
@@ -1313,10 +1316,10 @@ func _sync_tab_bar() -> void:
 		var tb: Button = _tab_buttons[sid]
 		tb.text = String(spec["label"])
 		tb.tooltip_text = _format_tab_text(spec)
-		tb.visible = _is_realm_page(sid) == realm_group
+		tb.visible = _is_realm_page(sid) == realm_group and ThemeTown.offers("page:" + String(sid))
 		tb.add_theme_font_size_override(&"font_size", tab_px)
 	if _group_btn != null:
-		_group_btn.visible = _m7_tabs_active
+		_group_btn.visible = _m7_tabs_active and M7_SCREEN_ORDER.any(func(s: StringName) -> bool: return ThemeTown.offers("page:" + String(s)))
 		_group_btn.text = "< Journey" if realm_group else "Realm >"
 		_group_btn.tooltip_text = "Journal, Inventory, Map, Market, Crafting, Chronicle" if realm_group \
 			else "Character, Companions, Council, Crime"

@@ -1658,7 +1658,7 @@ func _mount_realm_travel_for_world(world_inst: Node, scene_id: String, eff_slot:
 	_teardown_realm_travel_ui(false)
 	_teardown_realm_travel_waypost()
 
-	if enable_realm_travel_ui:
+	if enable_realm_travel_ui and ThemeTown.runs("waypost"):      # B5: other realms are not this theme's to travel to
 		var sp := RealmTravelSignpostT.new()
 		sp.active_slot = eff_slot
 		sp.current_scene_id = scene_id
@@ -1672,7 +1672,7 @@ func _mount_realm_travel_for_world(world_inst: Node, scene_id: String, eff_slot:
 		realm_travel_signpost = sp
 		_travel_journal_state = sp.export_state_dict()
 
-	if enable_realm_travel_waypost_3d and world_inst != null and is_instance_valid(world_inst):
+	if enable_realm_travel_waypost_3d and ThemeTown.runs("waypost") and world_inst != null and is_instance_valid(world_inst):
 		var placement := RealmTravelWaypost3DT.compute_grounded_placement(scene_id, world_inst)
 		if bool(placement.get("ok", false)):
 			var wp := RealmTravelWaypost3DT.new()

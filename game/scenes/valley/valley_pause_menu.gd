@@ -167,6 +167,7 @@ func _build() -> void:
 			scene.call(&"action_open_codex"))
 	_btn_codex.name = "CodexMenuButton"
 	_main_view.add_child(_btn_codex)
+	_btn_codex.visible = ThemeTown.offers("page:codex")
 	_menu_buttons.append(_btn_codex)
 
 	# Stage 3: the Realm Ledger (every page of the realm: crafts, homestead, court, the fight, mods) from the pause menu.
@@ -176,6 +177,7 @@ func _build() -> void:
 			scene.call(&"action_toggle_realm_ledger"))
 	_btn_ledger.name = "LedgerMenuButton"
 	_main_view.add_child(_btn_ledger)
+	_btn_ledger.visible = ThemeTown.offers("page:ledger")
 	_menu_buttons.append(_btn_ledger)
 
 	_btn_almanac = _make_button("Almanac", func() -> void:
@@ -184,6 +186,7 @@ func _build() -> void:
 			scene.call(&"action_toggle_season_almanac", true))
 	_btn_almanac.name = "AlmanacMenuButton"
 	_main_view.add_child(_btn_almanac)
+	_btn_almanac.visible = ThemeTown.offers("page:almanac")
 	_menu_buttons.append(_btn_almanac)
 
 	_btn_settings = _make_button("Settings", func() -> void: _show_settings_view(not is_settings_open()))

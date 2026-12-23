@@ -110,6 +110,8 @@ func arrow_to(target: Control, max_moves := 80) -> bool:
 			note("no arrow path from %s to %s" % [f.name, target.name])
 			return false
 		await tap(path[0])
+		if focus() == f and f is LineEdit:
+			await tap(KEY_TAB)              # a number field keeps the arrows for itself: Tab leaves it, as it does for a player
 		if focus() == f:
 			note("the arrow key did not move the focus from %s" % f.name)
 			return false
@@ -344,6 +346,12 @@ func shut() -> void:
 
 ## Goes to the site, opens its card and picks each of `ids` in turn; closes it. {ok, at, ids}
 func at_site(id: String, ids: Array) -> Dictionary:
+	var r := await _at_site(id, ids)
+	await shut()
+	return r
+
+
+func _at_site(id: String, ids: Array) -> Dictionary:
 	var out := {"ok": false, "at": "walk", "ids": []}
 	if not await go_to(id):
 		return out
@@ -358,7 +366,6 @@ func at_site(id: String, ids: Array) -> Dictionary:
 		if not await pick(c):
 			out.ids = choice_ids()
 			return out
-	await shut()
 	out.ok = true
 	return out
 

@@ -1,0 +1,14 @@
+{
+ "offers": [
+  {
+   "id": "shells_for_hide",
+   "give": "mammoth_hide",
+   "qty": 1,
+   "take": "amber",
+   "when": {
+    "has": ["met:shell_shelter"]
+   },
+   "text": "From the shore: {give} for {take}"
+  }
+ ]
+}

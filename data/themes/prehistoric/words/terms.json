@@ -31,7 +31,7 @@
   {"id": "village", "from": "village", "to": "camp"},
   {
    "id": "coppers",
-   "from": ["coppers", "copper", "crowns", "silver"],
+   "from": ["coppers"],
    "to": "goods"
   },
   {"id": "purse", "from": "purse", "to": "bundle"}
