@@ -1156,7 +1156,7 @@ func _render_item_card() -> void:
 	for st: Dictionary in gear.stacks():
 		if (st["ids"] as Array).has(it.item_id):
 			n = int(st["count"])
-	ItemCard.fill(_card_box, it, {"rival": gear.rival_of(it), "count": n, "slot": player_slot})
+	ItemCard.fill(_card_box, it, {"rival": gear.rival_of(it), "count": n, "slot": player_slot, "ledger": _ledger})
 	var on := gear.slot_of(it.item_id)
 	var kind := GearCatalog.kind(it)
 	var btn_row := HFlowContainer.new()

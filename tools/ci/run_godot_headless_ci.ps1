@@ -666,6 +666,9 @@ $godotSuites = @(
     # Cloud W: weaving and pottery at the town's loom and wheel from New Journey, and what an hour at them is worth.
     @{ Name = "test_w_crafts_two_live"; Script = "res://tests/w_travel/test_w_crafts_two_live.gd" },
     @{ Name = "test_w_crafts_two_pays"; Script = "res://tests/w_travel/test_w_crafts_two_pays.gd" },
+    # Cloud W: a cooked dish acts, keeps and goes off at every needs setting; worn gear mended at the forge, by hand or by the smith.
+    @{ Name = "test_w_table_live"; Script = "res://tests/w_travel/test_w_table_live.gd" },
+    @{ Name = "test_w_mend_live"; Script = "res://tests/w_travel/test_w_mend_live.gd" },
     @{ Name = "test_w_ledger_goods"; Script = "res://tests/w_ledger/test_w_ledger_goods.gd" },
     # Audit 1 round 2 (cloud W): the forge's honest worth, its hours and its day bound, played from New Journey.
     @{ Name = "test_w_fix_forge_live"; Script = "res://tests/w_travel/test_w_fix_forge_live.gd" },

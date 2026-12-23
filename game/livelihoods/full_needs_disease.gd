@@ -470,16 +470,44 @@ func eat_meal(player_slot: int, nutrition: float, spoiled: bool = false, cooked_
 		var buff := {
 			"id": String(cooked_buff.get("id", "hearty_stew")),
 			"label": String(cooked_buff.get("label", "Hearty Meal")),
-			"stamina_bonus": clampf(_finite_float(cooked_buff.get("stamina_bonus", 0.12), 0.12), 0.0, 0.45),
+			"stamina_bonus": clampf(_finite_float(cooked_buff.get("stamina_bonus", 0.12), 0.12), -0.5, 0.45),   # cloud W: a spoilt dish slows him
 			"warmth_bonus": clampf(_finite_float(cooked_buff.get("warmth_bonus", 0.15), 0.15), 0.0, 0.50),
 			"remaining_hours": clampf(_finite_float(cooked_buff.get("remaining_hours", 6.0), 6.0), 0.5, 48.0),
 		}
+		# Cloud W (CRAFTING section 9: one meal at a time): a meal that names its place takes it from the one before.
+		if String(cooked_buff.get("slot", "")) != "":
+			buff["slot"] = String(cooked_buff["slot"])
+			st["cooked_buffs"] = (st["cooked_buffs"] as Array).filter(func(b: Dictionary) -> bool: return String(b.get("slot", buff["slot"])) != String(buff["slot"]))
 		(st["cooked_buffs"] as Array).append(buff)
 	var sick := false
 	if spoiled and mode == MODE_FULL:
 		var ex := expose_slot(player_slot, "swamp_ague", 0.85, tick + 7, settlement_id)
 		sick = bool(ex.get("contracted", false))
 	return {"ok": true, "hunger": float(st["hunger"]), "cooked_buffs": (st["cooked_buffs"] as Array).size(), "food_sickness": sick}
+
+
+## Cloud W: what the meals eaten do together now: {stamina, warmth, rows}. At every needs setting.
+func meal_bonus(player_slot: int) -> Dictionary:
+	var out := {"stamina": 0.0, "warmth": 0.0, "rows": []}
+	if not has_slot(player_slot):
+		return out
+	for b: Dictionary in _slots[player_slot]["cooked_buffs"]:
+		out["stamina"] += float(b.get("stamina_bonus", 0.0))
+		out["warmth"] += float(b.get("warmth_bonus", 0.0))
+		(out["rows"] as Array).append(b)
+	return out
+
+
+## Cloud W: runs the meals' hours down and nothing else (a journey whose needs do not drain: off, wet_cold).
+func tick_meals(player_slot: int, hours_dt: float) -> void:
+	if not has_slot(player_slot) or hours_dt <= 0.0:
+		return
+	var left: Array = []
+	for b: Dictionary in _slots[player_slot]["cooked_buffs"]:
+		b["remaining_hours"] = float(b.get("remaining_hours", 0.0)) - hours_dt
+		if float(b["remaining_hours"]) > 0.0:
+			left.append(b)
+	_slots[player_slot]["cooked_buffs"] = left
 
 
 func drink_water(player_slot: int, hydration: float, clean: bool = true, tick: int = 0, settlement_id: int = 1) -> Dictionary:

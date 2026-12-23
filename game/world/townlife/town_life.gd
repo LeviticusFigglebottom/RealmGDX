@@ -810,7 +810,7 @@ static func _buff_arg(v: Dictionary) -> Dictionary:
 	if v.get("buff", null) is Dictionary:
 		var bd: Dictionary = v["buff"]
 		return {"cooked_buff": {"id": String(bd.get("id", "")), "label": String(bd.get("label", "")), "stamina_bonus": float(bd.get("stamina", 0.05)),
-			"warmth_bonus": float(bd.get("warmth", 0.05)), "remaining_hours": float(bd.get("hours", 4.0))}}
+			"warmth_bonus": float(bd.get("warmth", 0.05)), "remaining_hours": float(bd.get("hours", 4.0)), "slot": TableRules.MEAL}}
 	return {}
 
 

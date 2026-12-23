@@ -389,6 +389,15 @@ func compute_item_freshness(
 	return CraftProfile.compute_freshness(data, spoil_days, elapsed_days, ambient_c, container_key, eff_spoil)
 
 
+## Cloud W: the world's clock, for what a page says of a dish (func() -> int; not saved). `current_tick` is only as new
+## as the last command.
+var now_fn: Callable = Callable()
+
+
+func now_tick() -> int:
+	return int(now_fn.call()) if now_fn.is_valid() else current_tick
+
+
 ## Decode the minting slot & per-slot sequence number from a minted 64-bit item_id.
 static func item_id_slot(iid: int) -> int:
 	return (iid >> 42) & 0xFFFFF
@@ -1310,7 +1319,8 @@ func _cmd_repair_item(st: Dictionary, args: Dictionary) -> Dictionary:
 	if it == null:
 		return {"ok": false, "error": "item %d not found" % iid}
 	return it.repair(int(args.get("smith_id", st["person_id"])), String(args.get("smith_name", st["name"])),
-			String(args.get("settlement", st["settlement"])), current_tick, current_year)
+			String(args.get("settlement", st["settlement"])), current_tick, current_year,
+			float(args.get("reach", 1.0)), bool(args.get("remake", false)))  # cloud W: MendRules, set by StationCraft only
 
 
 func _cmd_name_item(st: Dictionary, args: Dictionary) -> Dictionary:

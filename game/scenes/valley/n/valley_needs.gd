@@ -19,7 +19,9 @@ extends Node3D
 ##   - Belorgard's fever (NeedsOutbreak): a bounded outbreak a day or two into the journey; a sick resident coughs
 ##     and can pass it on; the healer's draught for it costs more while it lasts; notices tell its start and end.
 ## With `player.needs` off or wet_cold this node does nothing: no drain, no prompts, no readout, no change to the
-## hero's stamina, no outbreak (test_n_needs_e2e proves it).
+## hero's stamina, no outbreak (test_n_needs_e2e proves it). The one thing it does at every setting (cloud W, spec A13):
+## a cooked meal acts for its hours (TableRules): the stamina's pace, the cold, the HUD's words with the time left, and a
+## line when it has worn off.
 ##
 ## One node under LivingValley (`of()`), built from ValleyEconomyBinding.after_world_ready. Per player slot; its places
 ## are candidates of the valley's one interact pick (`interact_candidates`), which writes the HUD's words and takes
@@ -128,6 +130,10 @@ var _accum := 0.0
 var _seen_load := 0
 var _prompt_owned := false
 var _last_day := -1
+var meal_warmth := 0.0             # cloud W: what the meal adds to the local hero's insulation (LivingValley._process)
+var _meal_tick: Dictionary = {}    # slot -> the game minute the meals were last run down to
+var _meal_had: Dictionary = {}     # slot -> the meals acting at the last look, to tell when one has worn off
+static var planted_idle_meal := false   # the planted fault of test_w_table_live: the meal is written down and does nothing
 
 
 static func of(p_host: Node) -> ValleyNeeds:
@@ -205,6 +211,10 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 			_seen_load = ad.load_seq
 			apply_restored(ad.take_restored())
 	_pending_min = 0          # a load or a new world: drain from now, never across the jump
+	_meal_tick.clear()
+	_meal_had.clear()
+	if sess != null and sess.m9_world != null:
+		TableRules.stamp_all(sess.m9_world.item_ledger, _slot(), _tick_now())   # cloud W: an older journey's dishes keep from now
 	var lc: Variant = host.get("living_clock") if host != null else null
 	if lc is Node and is_instance_valid(lc) and (lc as Node).has_signal(&"chronicle_advanced"):
 		if _clock != null and is_instance_valid(_clock) and _clock != lc and _clock.is_connected(&"chronicle_advanced", _on_clock_advanced):
@@ -260,12 +270,11 @@ func _exit_tree() -> void:
 # ------------------------------------------------------------------ the clock
 
 func _process(dt: float) -> void:
+	_meal_accum += dt
+	if _meal_accum >= SAMPLE_S:
+		_meal_accum = 0.0
+		_run_meals(_slot())
 	if not active():
-		if not _base_regen.is_empty():
-			_restore_regen_all()
-		if _readout.size() > 0:
-			_readout.clear()
-			_poke_hud()
 		return
 	var slot := _slot()
 	var a := _actor(slot)
@@ -282,6 +291,56 @@ func _process(dt: float) -> void:
 	_apply_effects(slot, a)
 	_sync_readout(slot)
 	_sync_prompt()
+
+
+var _meal_accum := 0.0
+
+
+## Cloud W: the meals' own clock at every needs setting: with the needs full they run down with the drain, else by the
+## game minutes gone since the last look. Then what they do is made felt, and the end of one is told.
+func _run_meals(slot: int) -> void:
+	var sim := _sim()
+	if sim == null:
+		return
+	var now := _tick_now()
+	var from := int(_meal_tick.get(slot, now))
+	_meal_tick[slot] = now
+	if not active():
+		sim.tick_meals(slot, float(now - from) / 60.0)
+	var m := sim.meal_bonus(slot)
+	var had: Array = _meal_had.get(slot, [])
+	var have: Array = (m["rows"] as Array).map(func(b: Dictionary) -> String: return String(b.get("label", "")))
+	_meal_had[slot] = have
+	if not had.is_empty() and have.is_empty():
+		_toast(TableRules.word("ended_queasy") if String(had[0]) == TableRules.word("queasy") else TableRules.word("ended", {"label": String(had[0])}))
+	meal_warmth = 0.0 if planted_idle_meal else clampf(float(m["warmth"]), 0.0, 0.5)
+	if not active():
+		var a := _actor(slot)
+		if a != null:
+			_apply_effects(slot, a)
+		_sync_readout(slot)
+
+
+## ValleyGear, when a dish has been eaten: it acts from this moment.
+func after_meal(slot: int) -> void:
+	var sim := _sim()
+	if sim == null:
+		return
+	if active():
+		drain_to_now(slot, false)
+		sim.tick_hours(slot, 0.0, _env(slot, 1.0))     # no time: only the pace is told anew
+		_after_drain(slot)
+	_run_meals(slot)
+
+
+## The meals' words for the HUD's condition line: "Well fed and warm (5 hours)".
+func _meal_parts(slot: int) -> PackedStringArray:
+	var out := PackedStringArray()
+	var sim := _sim()
+	if sim != null:
+		for b: Dictionary in sim.meal_bonus(slot)["rows"]:
+			out.append(TableRules.hud_words(b))
+	return out
 
 
 ## How hard the player is working right now: 0.7 idle, 1 walking, 2 sprinting or fighting, 2.2 swimming.
@@ -468,7 +527,9 @@ static func _shown_diseases(st: Dictionary) -> Array[String]:
 func _apply_effects(slot: int, a: RigActor) -> void:
 	if a.vitals == null:
 		return
-	var mult := clampf(pace_for(LoreSk.book(_session()), slot, float(_state(slot).get("stamina_regen_mult", 1.0))), EFFECT_FLOOR, EFFECT_CEIL)   # cloud SK
+	var pace := pace_for(LoreSk.book(_session()), slot, float(_state(slot).get("stamina_regen_mult", 1.0))) if active() \
+		else 1.0 + (0.0 if planted_idle_meal else float(_sim().meal_bonus(slot)["stamina"]) if _sim() != null else 0.0)   # cloud SK, cloud W
+	var mult := clampf(pace, EFFECT_FLOOR, EFFECT_CEIL)
 	if is_equal_approx(mult, 1.0):
 		_restore_regen(slot)
 		return
@@ -499,13 +560,13 @@ static func hud_parts(valley: Node, slot: int) -> PackedStringArray:
 	if valley == null or not is_instance_valid(valley):
 		return out
 	var n := valley.get_node_or_null(NODE_NAME)
-	if not (n is ValleyNeeds) or not (n as ValleyNeeds).active():
+	if not (n is ValleyNeeds):
 		return out
 	return (n as ValleyNeeds).readout_parts(slot)
 
 
 func readout_parts(slot: int) -> PackedStringArray:
-	var out := PackedStringArray()
+	var out := _meal_parts(slot)
 	if not active():
 		return out
 	var st := _state(slot)
@@ -772,7 +833,7 @@ func buy_meal(slot: int) -> Dictionary:
 		return {"ok": false, "error": "short", "line": L["short"]}
 	drain_to_now(slot, false)
 	var r := s.submit_sim_command(slot, &"needs_consume", {"kind": "food", "nutrition": 70.0,
-		"cooked_buff": {"id": "hearty_stew", "label": "Hearty Stew", "stamina_bonus": 0.10, "warmth_bonus": 0.15, "remaining_hours": 6.0}})
+		"cooked_buff": {"id": "hearty_stew", "label": "Hearty Stew", "stamina_bonus": 0.10, "warmth_bonus": 0.15, "remaining_hours": 6.0, "slot": TableRules.MEAL}})
 	s.submit_sim_command(slot, &"needs_consume", {"kind": "drink", "amount": 40.0})
 	_after_drain(slot)
 	return {"ok": bool(r.get("ok", false)), "paid": MEAL_PRICE, "line": L["ate"]}

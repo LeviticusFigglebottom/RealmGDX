@@ -1998,6 +1998,7 @@ func _process(dt: float) -> void:
 			submersion = float(sst.get("submersion", 0.0)),
 			rain = rain_lvl,
 			ambient_temp_c = amb_temp,
+			insulation = 0.15 + ValleyNeeds.of(self).meal_warmth,   # cloud W: a hot meal keeps the cold out (NeedsSim's own 0.15 without)
 			near_hearth = near_h,
 			hearth_strength = 1.5 if near_h else 0.0,
 		})
