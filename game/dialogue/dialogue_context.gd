@@ -57,7 +57,7 @@ static func speaker(store: Object, id: int) -> Dictionary:
 		"faith": String(store.token(int(p.faith))), "culture": int(p.culture), "wealth_tier": tier,
 		"age_band": String(ex.get("age_band", "adult")), "sex": ["f", "m", "x"][clampi(int(p.sex), 0, 2)],
 		"health": health, "drunk": drunk, "employer": int(p.employer), "liege": int(p.liege),
-		"ambition": {"template": int(amb.template), "target": ""}, "ambition.target": "the guild seat",
+		"ambition": {"template": int(amb.template), "target": ""}, "ambition.target": TownWorld.hope(store.settlement_info["world"], id) if store.settlement_info.has("world") else "the guild seat",
 		"ambition_flags": [], "household.size": 3, "household.food_days": 12,
 		"is_companion": (int(p.flags) & E.P_COMPANION) != 0, "fame": float(p.fame) / 65536.0,
 		"infamy": float(p.infamy) / 65536.0, "kin_name": kin if kin != "" else "my old mother",
@@ -118,8 +118,8 @@ static func time_word(hour: int) -> String:
 	return "night"
 
 
-static func season_word(day: int) -> String:
-	return ["spring", "summer", "autumn", "winter"][(posmod(day, 360) / 90) % 4]
+static func season_word(day: int, days_per := 90) -> String:
+	return ["spring", "summer", "autumn", "winter"][(posmod(day, 360) / maxi(1, days_per)) % 4]
 
 
 ## place + settlement + politics + knob scopes. `overrides` (weather, building_role...) come from the Bubble.
@@ -131,7 +131,7 @@ static func world(store: Object, overrides: Dictionary = {}) -> Dictionary:
 		"ruler": String(si.get("ruler", "the lord")), "ruler_role": String(si.get("government", "monarchy")),
 		"faction": String(si.get("faction", "the Crown")), "biome": String(si.get("biome", "")),
 		"biome_family": "", "ambience": si.get("ambience", []), "dread": 0.2, "whimsy": 0.6,
-		"weather": String(overrides.get("weather", "clear")), "season": season_word(store.day_of(store.tick)),
+		"weather": String(overrides.get("weather", "clear")), "season": season_word(store.day_of(store.tick), int(store.knob("time.days_per_season", 90))),
 		"time": time_word(store.hour_of(store.tick)), "festival": "none",
 		"building_role": String(overrides.get("building_role", venue.get("role", "tavern"))), "dark_site": ["execution"],
 		"biome_quirks": [], "landmark": "Gallows Hill", "region": String(si.get("region", "the vale")),
@@ -149,8 +149,10 @@ static func world(store: Object, overrides: Dictionary = {}) -> Dictionary:
 		knob[k] = store.knob(k)
 	for k in overrides.get("knobs", {}):
 		knob[k] = overrides.knobs[k]
-	return {"place": place, "settlement": settlement, "knob": knob,
-		"politics": {"law_harshness": float(store.knob("politics.law_harshness", 1.0)), "enemy": "the hill clans", "plotter": ""}}
+	var tn: Variant = store.get(&"town_names")
+	var enemy := String((tn as Dictionary).get("enemy", "")) if tn is Dictionary else ""
+	return {"place": place, "settlement": settlement, "knob": knob, "world": si.get("world", {}),   # cloud PR: TownWorld.facts
+		"politics": {"law_harshness": float(store.knob("politics.law_harshness", 1.0)), "enemy": enemy if enemy != "" else "the hill clans", "plotter": ""}}
 
 
 ## Full conversation context for `speaker_id` talking to `player_id`.
@@ -238,7 +240,7 @@ static func fact(store: Object, holder: int, row: Dictionary, viewer: int, gramm
 		"age_days": age_days, "hops": int(row.get("hops", 0)), "confidence": int(row.get("confidence", 255)),
 		"distortion": int(row.get("distortion", 0)), "source": store.first_name(int(row.get("source", 0))) if int(row.get("source", 0)) != 0 else "someone",
 		"magnitude": float(ev.magnitude) / 65536.0, "flags": flags, "about_player": viewer != 0 and agent == viewer,
-		"age_ago": days_ago_key(age_days), "season": season_word(store.day_of(int(ev.tick))),
+		"age_ago": days_ago_key(age_days), "season": season_word(store.day_of(int(ev.tick)), int(store.knob("time.days_per_season", 90))),
 		"item": sub.replace("_", " ") if sub != "" else "purse", "good": sub if sub != "" else "drink",
 		"instrument_dramatic": "a cursed blade", "monstrous_trait": "smoke for breath", "far_place": "Mossby",
 		"victim_bond": "", "agent_id": agent, "victim_id": victim, "target_id": target,

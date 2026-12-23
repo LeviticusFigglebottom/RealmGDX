@@ -1,0 +1,510 @@
+{
+ "format": "realm-dialogue/1",
+ "kind": "grammar",
+ "doc": "What people say of the kind of world they live in (cloud PR; game/people/town_world.gd `world` facts). Conditions, never a preset's name, so a world of the player's own rules speaks too. A line says only what the walked world keeps.",
+ "symbols": {
+  "world.rule.none": [
+   "Nobody rules here. We settle things among ourselves, loudly.",
+   "Ruler? The nearest crown couldn't find us with a map.",
+   "We've no lord over us. No lord's soldiers either, when we need them.",
+   "The elders talk, and we do as we meant to anyway."
+  ],
+  "world.rule.colony": [
+   "{place.faction} is all of us, and that's not many. {place.ruler} leads because somebody must.",
+   "We came out here to be shot of kings. {place.ruler} is one of us.",
+   "There's no crown behind us. If the wall falls, nobody rides to mend it.",
+   "{place.ruler} speaks for the colony. On a good day we even listen."
+  ],
+  "world.rule.free_city": [
+   "We're a free city. {place.ruler} holds the chair, and we hold the purse.",
+   "No crown here. {place.faction} makes its own law and sells it dear.",
+   "{place.ruler}? Chosen, not born to it. We could choose again.",
+   "The guilds put {place.ruler} there. The guilds could take the chair away."
+  ],
+  "world.rule.council": [
+   "The council decides. Then it decides again. {place.ruler} keeps the seal.",
+   "Many voices rule {place.faction}. {place.ruler} is only the loudest.",
+   "You want a thing done, you need four of the council and a good supper.",
+   "{place.ruler} sits first at the table, not above it."
+  ],
+  "world.rule.theocracy": [
+   "{place.ruler} rules, and says the gods agree.",
+   "In {place.faction} the law and the sermon are one book.",
+   "Mind your tongue on holy days. {place.ruler} has pious ears.",
+   "We pay our tithe and our tax to the same hand."
+  ],
+  "world.rule.chiefdom": [
+   "{place.ruler} is chief, for as long as {place.ruler} is strongest.",
+   "We follow {place.ruler}. There's no paper about it.",
+   "A chief who loses a fight isn't chief. It keeps them honest.",
+   "{place.faction} is kin, mostly. {place.ruler} is the head of it."
+  ],
+  "world.rule.vast": [
+   "{place.faction} holds more towns than I could name. {place.ruler} will never see this one.",
+   "One realm, nearly everywhere you can walk. People ask how long it'll hold.",
+   "{place.ruler} rules from so far off that the orders arrive stale.",
+   "My grandfather said {place.faction} would last for ever. He said it less often towards the end."
+  ],
+  "world.rule.feuding": [
+   "{place.ruler} is our lord this year. There are {world.realms_said} realms, and every one wants its neighbour's mill.",
+   "Learn the banners before you walk far. There are {world.realms_said} realms out there.",
+   "We belong to {place.faction}. Ask me again after the harvest.",
+   "Lords fight and we change flags. {place.ruler} is no worse than the others."
+  ],
+  "world.rule.crown": [
+   "{place.ruler} rules {place.faction}, and it's one of {world.realms_said} realms. They all watch each other.",
+   "{place.faction} is our realm. It's big enough to tax us and small enough to lose.",
+   "{place.ruler}'s word is law here. The neighbours have words of their own.",
+   "We're {place.faction}'s people. It could be worse, and over the border it is."
+  ],
+  "world.fear": [
+   {
+    "t": "I bar the door at dusk. Everyone does. What walks out there is hungry.",
+    "when": [
+     "world.wild >= 4"
+    ],
+    "w": 3
+   },
+   {
+    "t": "There are more dens than farms now. We don't go out to look for lost sheep.",
+    "when": [
+     "world.wild >= 4"
+    ],
+    "w": 3
+   },
+   {
+    "t": "My aunt's village stopped sending letters. Nobody has gone to ask why.",
+    "when": [
+     "world.wild >= 4"
+    ],
+    "w": 3
+   },
+   {
+    "t": "Keep to the road and be in by dark. That's the only law that matters.",
+    "when": [
+     "world.wild >= 4"
+    ],
+    "w": 3
+   },
+   {
+    "t": "The dead don't stay where we put them. We bury deep now.",
+    "when": [
+     "world.undead >= 3"
+    ],
+    "w": 3
+   },
+   {
+    "t": "The woods aren't ours yet. Something else was here first.",
+    "when": [
+     "world.wild == 3"
+    ],
+    "w": 3
+   },
+   {
+    "t": "We clear a field, and by spring something has moved into the hedge.",
+    "when": [
+     "world.wild == 3"
+    ],
+    "w": 3
+   },
+   {
+    "t": "Go armed past the last fence. Even for berries.",
+    "when": [
+     "world.wild == 3"
+    ],
+    "w": 3
+   },
+   {
+    "t": "It isn't beasts that worry me. It's men with no lord and no supper.",
+    "when": [
+     "world.bandits >= 3"
+    ],
+    "w": 3
+   },
+   {
+    "t": "Every war leaves soldiers behind, and they've still got their swords.",
+    "when": [
+     "world.bandits >= 3"
+    ],
+    "w": 3
+   },
+   {
+    "t": "Count your purse before the bridge and after it.",
+    "when": [
+     "world.bandits >= 3"
+    ],
+    "w": 3
+   },
+   {
+    "t": "There are people who pray to the wrong things. They smile at you in the market.",
+    "when": [
+     "world.cults >= 3"
+    ],
+    "w": 2
+   },
+   {
+    "t": "There are old holes under half these hills, and fools who climb down them.",
+    "when": [
+     "world.wild == 2"
+    ],
+    "w": 2
+   },
+   {
+    "t": "Wolves in winter, the odd thing in a cellar. You learn to live with it.",
+    "when": [
+     "world.wild <= 2"
+    ]
+   },
+   {
+    "t": "The roads are fair by day. I'd not walk them alone at night.",
+    "when": [
+     "world.wild <= 2"
+    ]
+   },
+   {
+    "t": "Nothing out there that a good dog can't smell.",
+    "when": [
+     "world.wild <= 1"
+    ]
+   },
+   {
+    "t": "The wild keeps its side of the fence, mostly.",
+    "when": [
+     "world.wild <= 1"
+    ]
+   }
+  ],
+  "world.ways": [
+   {
+    "t": "Nothing's sold here but a guild has had its thumb on the scale.",
+    "when": [
+     "world.guilds >= 3"
+    ],
+    "w": 3
+   },
+   {
+    "t": "Find a guild if you want to rise. Alone, you're only a customer.",
+    "when": [
+     "world.guilds >= 3"
+    ],
+    "w": 3
+   },
+   {
+    "t": "Two guilds want the same quay. That's all politics is, really.",
+    "when": [
+     "world.guilds >= 3",
+     "world.rule in [free_city, council]"
+    ],
+    "w": 3
+   },
+   {
+    "t": "The guild halls have better roofs than the chapel. That tells you who's praying to what.",
+    "when": [
+     "world.guilds >= 3"
+    ],
+    "w": 3
+   },
+   {
+    "t": "If you've any magic, keep your hands in your pockets. People are frightened of it.",
+    "when": [
+     "world.magic == feared"
+    ],
+    "w": 3
+   },
+   {
+    "t": "They look twice at anyone who mutters. Don't mutter.",
+    "when": [
+     "world.magic == feared"
+    ],
+    "w": 3
+   },
+   {
+    "t": "Magic's lawful here, if you've the paper for it. The paper costs more than the magic.",
+    "when": [
+     "world.magic == licensed"
+    ],
+    "w": 3
+   },
+   {
+    "t": "Magic's forbidden. Not frowned on. Forbidden.",
+    "when": [
+     "world.magic == banned"
+    ],
+    "w": 3
+   },
+   {
+    "t": "Cold, isn't it? My mother talked of warm summers. We thought she was making it up.",
+    "when": [
+     "world.climate in [cold, frozen]"
+    ],
+    "w": 3
+   },
+   {
+    "t": "Work, eat, mend the roof. The great folk can look after themselves."
+   },
+   {
+    "t": "A pair of good hands won't go hungry here. Not for long, anyway."
+   },
+   {
+    "t": "Be fair with people and they'll mostly be fair with you."
+   },
+   {
+    "t": "Everyone knows everyone here. By tomorrow they'll know you as well."
+   }
+  ],
+  "+town.quiet": [
+   {
+    "t": "#world.fear#",
+    "w": 3,
+    "when": [
+     "world.wild >= 3"
+    ]
+   },
+   {
+    "t": "#world.fear#",
+    "w": 2,
+    "when": [
+     "world.bandits >= 3"
+    ]
+   },
+   {
+    "t": "#world.ways#",
+    "w": 2
+   },
+   {
+    "t": "#world.far_war#",
+    "when": [
+     "world.far_a"
+    ],
+    "w": 3
+   }
+  ],
+  "+town.bark.quiet": [
+   {
+    "t": "In before dark, all of you.",
+    "when": [
+     "world.wild >= 4"
+    ],
+    "w": 4
+   },
+   {
+    "t": "Did you bar the back gate?",
+    "when": [
+     "world.wild >= 4"
+    ],
+    "w": 4
+   },
+   {
+    "t": "Stay inside the fence, I said.",
+    "when": [
+     "world.wild == 3"
+    ],
+    "w": 4
+   },
+   {
+    "t": "Another stump out. Ten more to go.",
+    "when": [
+     "world.rule in [colony, none]"
+    ],
+    "w": 4
+   },
+   {
+    "t": "Whose banner is it this week?",
+    "when": [
+     "world.rule == feuding"
+    ],
+    "w": 4
+   },
+   {
+    "t": "Is that rider one of ours?",
+    "when": [
+     "world.rule == feuding"
+    ],
+    "w": 4
+   },
+   {
+    "t": "The guild won't like that price.",
+    "when": [
+     "world.guilds >= 3"
+    ],
+    "w": 4
+   },
+   {
+    "t": "Another order from the capital. Last month's, by the date.",
+    "when": [
+     "world.rule == vast"
+    ],
+    "w": 4
+   },
+   {
+    "t": "Any word of the fighting?",
+    "when": [
+     "world.far_a"
+    ],
+    "w": 4
+   }
+  ],
+  "world.hold.shaky": [
+   "It was one realm in my mother's day. Now every bailiff has a banner sewn and hidden.",
+   "They say {place.faction} can't pay its own soldiers. You didn't hear that from me.",
+   "{place.ruler} gives orders. Fewer people read them each year.",
+   "Towns have walked out before. Someone will be next, and I'd like it not to be us."
+  ],
+  "world.hold.firm": [
+   "{place.ruler} has a firm hand. You'll not hear loose talk about it here.",
+   "The roads are mended and the taxes are counted twice. That's {place.faction} for you.",
+   "Nobody's fool enough to raise a banner against {place.ruler}. Not this year.",
+   "Say what you like about {place.ruler}, the seal still means something."
+  ],
+  "world.hello": [
+   {
+    "t": "You'll be new. #world.rule_any#"
+   },
+   {
+    "t": "Not from here, are you? #world.rule_any#"
+   },
+   {
+    "t": "A stranger. Well, know this much. #world.fear#"
+   },
+   {
+    "t": "You picked a time to come. #world.fear#"
+   },
+   {
+    "t": "Come to get away from the war? #world.far_war#",
+    "when": [
+     "world.far_a"
+    ],
+    "w": 3
+   },
+   {
+    "t": "You've come at a bad time. #politics.war#",
+    "when": [
+     "world.wars >= 1"
+    ],
+    "w": 4
+   }
+  ],
+  "world.rule_any": [
+   {
+    "t": "#world.rule.none#",
+    "when": [
+     "world.rule == none"
+    ]
+   },
+   {
+    "t": "#world.rule.colony#",
+    "when": [
+     "world.rule == colony"
+    ]
+   },
+   {
+    "t": "#world.rule.free_city#",
+    "when": [
+     "world.rule == free_city"
+    ]
+   },
+   {
+    "t": "#world.rule.council#",
+    "when": [
+     "world.rule == council"
+    ]
+   },
+   {
+    "t": "#world.rule.theocracy#",
+    "when": [
+     "world.rule == theocracy"
+    ]
+   },
+   {
+    "t": "#world.rule.chiefdom#",
+    "when": [
+     "world.rule == chiefdom"
+    ]
+   },
+   {
+    "t": "#world.rule.vast#",
+    "when": [
+     "world.rule == vast"
+    ]
+   },
+   {
+    "t": "#world.rule.feuding#",
+    "when": [
+     "world.rule == feuding"
+    ]
+   },
+   {
+    "t": "#world.rule.crown#",
+    "when": [
+     "world.rule == crown"
+    ]
+   }
+  ],
+  "+town.plenty.here": [
+   {
+    "t": "The barns are full. That's why we bar the doors.",
+    "when": [
+     "world.wild >= 4"
+    ],
+    "w": 8
+   },
+   {
+    "t": "We're fed, and we're still here. Not every village can say both.",
+    "when": [
+     "world.wild >= 4"
+    ],
+    "w": 8
+   },
+   {
+    "t": "Good harvest. I only wish we could sleep through a night of it.",
+    "when": [
+     "world.wild >= 4"
+    ],
+    "w": 8
+   },
+   {
+    "t": "A full barn and a guild clerk counting it. That's prosperity.",
+    "when": [
+     "world.guilds >= 3"
+    ],
+    "w": 5
+   },
+   {
+    "t": "Plenty this year, and nobody's steward here to carry it off.",
+    "when": [
+     "world.rule in [colony, none]"
+    ],
+    "w": 5
+   }
+  ],
+  "+town.bark.plenty.here": [
+   {
+    "t": "Full barns, barred doors.",
+    "when": [
+     "world.wild >= 4"
+    ],
+    "w": 8
+   },
+   {
+    "t": "Eat up and get inside.",
+    "when": [
+     "world.wild >= 4"
+    ],
+    "w": 8
+   },
+   {
+    "t": "Sun's low. Leave it till morning.",
+    "when": [
+     "world.wild >= 4"
+    ],
+    "w": 8
+   }
+  ],
+  "world.far_war": [
+   "{world.far_a} and {world.far_b} are at each other's throats. It isn't our war. It wasn't last time, at first.",
+   "There's fighting between {world.far_a} and {world.far_b}. We count our grain and keep quiet.",
+   "{world.far_a} is at war with {world.far_b}. Their deserters will be ours to feed.",
+   "Every rider asks which side we're on, {world.far_a} or {world.far_b}. We say good day."
+  ]
+ }
+}

@@ -9,7 +9,7 @@
     "settlement.density": 1.2,
     "politics.realm_count": [10, 14],
     "politics.minor_realms": [0, 2],
-    "politics.max_realm_share": 0.25,
+    "politics.max_realm_share": 0.12,
     "politics.admin_capacity_mult": 1.0,
     "politics.war_frequency": "high",
     "politics.war_curve": "flat",

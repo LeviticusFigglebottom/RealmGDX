@@ -2849,8 +2849,8 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 			for o: Dictionary in _wolves:
 				if not bool(o["alive"]) or float(o["hp"]) < float(o["max_hp"]) * float(pk.get("break_off_hp_frac", 0.4)):
 					wounded += 1
-			if not has_target or _flat_dist(player_pos, _wolf_home) > float(lz.get("leash_target_from_home_m", 35.0)) \
-					or wounded >= int(pk.get("break_off_wounded_count", 2)):
+			if not has_target or _flat_dist(player_pos, _wolf_home) > float(lz.get("leash_target_from_home_m", 35.0)) * wolf_hunger() \
+					or wounded >= int(pk.get("break_off_wounded_count", 2)) + (1 if wolf_hunger() >= 1.5 else 0):
 				_wolf_pack_break_off()
 			else:
 				w["yaw"] = _lerp_angle_step(float(w["yaw"]), yaw_to_p, 7.0 * dt)
@@ -3512,8 +3512,23 @@ func _alert_bandit_camp(spotter_id: String = "") -> void:
 			f["alert_t"] = _brain.alert_time(int(f["eid"]), n) + (0.0 if String(f["id"]) == spotter_id else _brain.wake_delay(int(f["eid"]), n))
 
 
+## How hungry this world's wolves are (monsters.pressure; cloud PR): 1 where the wild is as usual or less, 1.6 at its worst.
+var _wolf_hunger := 0.0
+
+
+func wolf_hunger() -> float:
+	if _wolf_hunger <= 0.0 and is_inside_tree():
+		_wolf_hunger = 1.0 + 0.2 * float(maxi(0, int(TownWorld.levels(preload("res://core/journey_knobs.gd").of_node(self))["wild"]) - 1))
+		for w: Dictionary in _wolves:
+			w["attack_damage"] = float(w["attack_damage"]) * _wolf_hunger
+			if w.has("base_damage"):                      # what each strike is reckoned from (_brain_init)
+				w["base_damage"] = float(w["base_damage"]) * _wolf_hunger
+	return maxf(1.0, _wolf_hunger)
+
+
 func _alert_wolf_pack(spotter_id: String = "") -> void:
 	var n := 0
+	wolf_hunger()
 	for w: Dictionary in _wolves:
 		if not bool(w["alive"]):
 			continue

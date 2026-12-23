@@ -685,7 +685,43 @@ func _uninject(tl: Object, lv: Node, bid: String) -> void:
 				bs.remove_at(i)
 
 
+## The shop a merchant's journey starts with (experiences.json `own_business`; cloud PR): the first business of the
+## first kind named that the walked town has. {} when this journey brings none.
+static func start_shop(tl: Object, lv: Node) -> Dictionary:
+	var s: Object = lv.get(&"session") if lv != null else null
+	var j: Variant = s.get(&"journey") if s != null else null
+	if tl == null or not (j is Dictionary) or not (j as Dictionary).has("experience_business"):
+		return {}
+	var had := String((j as Dictionary)["experience_business"])
+	var ts: Array = tl.call(&"towns", lv) as Array
+	if ts.is_empty():
+		return {}
+	var bs: Array = (ts[0] as Dictionary)["businesses"]
+	for kind: Variant in JourneyExperiences.find(String(((j as Dictionary).get("experience", {}) as Dictionary).get("id", ""))).get("own_business", []):
+		for b: Dictionary in bs:
+			if (had == "" and String(b["kind"]) == String(kind)) or (had != "" and String(b["bid"]) == had):
+				return b
+	return {}
+
+
+## Hands it over once: the entry a purchase makes, the keeper staying on, nothing taken from the purse.
+func _hand_over(tl: Object, lv: Node) -> void:
+	var j: Variant = lv.get(&"session").get(&"journey")
+	if not (j is Dictionary) or String((j as Dictionary).get("experience_business", "-")) != "":
+		return
+	var b := start_shop(tl, lv)
+	if b.is_empty():
+		return
+	(j as Dictionary)["experience_business"] = String(b["bid"])
+	var rec := record(lv)
+	if not owns(rec, String(b["bid"])):
+		(rec["owned"] as Dictionary)[String(b["bid"])] = new_entry(_seed(lv), _slot(lv), b, sale_price(b), TownLife.today(lv), false,
+			_rival_biz(tl, lv, String(b["sid"]), String(b["kind"]), String(b["bid"])))
+
+
 func tick(tl: Object, lv: Node, dt: float) -> void:
+	if lv != null and lv.get(&"session") != null:
+		_hand_over(tl, lv)
 	if lv == null or lv.get(&"session") == null or not _has_rec(lv):
 		return
 	_inj_t -= dt

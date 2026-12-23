@@ -635,6 +635,10 @@ void intent_demography(Ctx& c) {
     fx mort = fx_add(FX_ONE, fx_mul(fx_from_int(4), fx_max(0, fx_sub(F(1, 2), fs))));   // hunger kills below half a month
     if (plague) mort = fx_mul(mort, fx_from_int(4));
     fx birth_p = fx_mul(fx_mul(F(24, 100), fx_add(F(35, 100), fx_mul(F(65, 100), fs))), w.P.growth_rate);
+    // economy.model=living weighs a land against the ordinary land for that good (the mean site's yield: ore 0.36, stone
+    // 0.60, fields 0.95): by the bare yield a mine at the price ceiling still paid less than any other trade, so the pits
+    // emptied while every town wanted iron (docs/WORLD_VITALITY.md, the ceiling).
+    static constexpr fx kOrdinaryYield[NUM_GOODS] = {F(95, 100), F(82, 100), F(88, 100), F(60, 100), F(36, 100), FX_ONE, F(85, 100), FX_ONE};
     // Split-off households take the most rewarding trade here: price over base, times local yield.
     u8 need_good = GOOD_STAPLE; fx bestv = 0;
     // v2: a hungry town's new households take to the fields and flocks. Below a month of food in store the land's
@@ -642,7 +646,7 @@ void intent_demography(Ctx& c) {
     // farmers back instead of drifting into crafts while it starves (docs/WORLD_VITALITY.md, run F).
     const fx hunger_w = w.P.gen_v2 ? fx_add(FX_ONE, fx_mul(fx_from_int(3), fx_sub(FX_ONE, fx_clamp(fs, 0, FX_ONE)))) : FX_ONE;
     for (u8 g = 0; g < NUM_GOODS; ++g) {
-        fx v = fx_mul(fx_div(s.price_smoothed[g], kGoodBase[g]), s.yield[g]);
+        fx v = fx_mul(fx_div(s.price_smoothed[g], kGoodBase[g]), w.P.economy_living ? fx_div(s.yield[g], kOrdinaryYield[g]) : s.yield[g]);
         if (g == GOOD_STAPLE) v = fx_mul(v, F(13, 10));                         // the fields always need hands
         if ((g == GOOD_STAPLE || g == GOOD_FARE) && hunger_w != FX_ONE) v = fx_mul(v, hunger_w);
         if (s.workers[g] >= s.land[g]) v = v / 4;                               // no land left: a quarter yield
@@ -657,7 +661,7 @@ void intent_demography(Ctx& c) {
     const bool trades_move = w.P.economy_living && (need_good != GOOD_STAPLE || w.P.gen_v2);   // v2: a sunk trade may take to the fields
     if (trades_move) {
         for (u8 g = 0; g < NUM_GOODS; ++g) {
-            fx v = fx_mul(fx_div(s.price_smoothed[g], kGoodBase[g]), s.yield[g]);
+            fx v = fx_mul(fx_div(s.price_smoothed[g], kGoodBase[g]), w.P.economy_living ? fx_div(s.yield[g], kOrdinaryYield[g]) : s.yield[g]);
             if (g == GOOD_STAPLE) v = fx_mul(v, F(13, 10));
             if ((g == GOOD_STAPLE || g == GOOD_FARE) && hunger_w != FX_ONE) v = fx_mul(v, hunger_w);
             if (s.workers[g] >= s.land[g]) v = v / 4;

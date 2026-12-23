@@ -1199,11 +1199,26 @@ func _texts() -> Dictionary:
 	return _text
 
 
+func _colony(rid: int) -> bool:
+	var ch: Object = session.get(&"chronicle") as Object if session != null else null
+	if rid == 0 or ch == null or not ch.has_method(&"get_realms"):
+		return false
+	for r: Variant in ch.call(&"get_realms"):
+		if r is Dictionary and int((r as Dictionary).get("id", 0)) == rid:
+			return String((r as Dictionary).get("government", "")) == "colony"
+	return false
+
+
 func _title(k: String) -> String:
+	if (_texts().get("titles", {}) as Dictionary).has(k + "_colony") and _colony(int(visit.get("realm", 0))):
+		k += "_colony"
 	return String((_texts().get("titles", {}) as Dictionary).get(k, k))
 
 
 func _line(k: String) -> String:
+	var own := k + "_colony"      # a colony has no crown: its own folk pass the bowl (cloud PR)
+	if (_texts().get("lines", {}) as Dictionary).has(own) and _colony(int(visit.get("realm", 0))):
+		k = own
 	return String((_texts().get("lines", {}) as Dictionary).get(k, k))
 
 
