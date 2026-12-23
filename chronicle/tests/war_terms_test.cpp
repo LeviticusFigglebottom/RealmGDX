@@ -685,6 +685,7 @@ int main() {
         Chronicle g4(nullptr, 64); g4.load_bytes(sworn, kSchema, err);
         World& y = g4.world_mut();
         const fx leg = y.faction(fid).legitimacy;
+        y.set_opinion(y.person(them), pid, 700);                    // the dearest of friends
         directive(g4, pid, fid, DIR_BREAK_PACT, town);
         check(pact_friends(y, fid).empty() && pact_friends(y, enemy).empty() && y.faction(fid).legitimacy < leg && y.opinion(y.person(them), pid) < 0, "envoy.a_broken_word_is_remembered");
         Chronicle s1(nullptr, 64), s2(nullptr, 64);

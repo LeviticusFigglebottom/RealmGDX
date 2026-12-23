@@ -1995,7 +1995,7 @@ static void apply_envoy(World& w, const Command& c, EntityId fid, EntityId other
         return;
     } else {
         drop_pact(w, fid, other);
-        warm(them, -kPactBroken);
+        warm(them, -std::max(kPactBroken, q.opinion + kPactWants));    // however dear he was, he is not forgiven
         for (auto& g : w.factions)                               // the other courts take note of a broken word
             if ((g.flags & FF_ALIVE) && g.kind == FK_REALM && g.id != fid && g.id != other) warm(g.leader, -kFaithless);
         w.faction(fid).legitimacy = fx_clamp(fx_sub(w.faction(fid).legitimacy, kRecallLoss), 0, FX_ONE);

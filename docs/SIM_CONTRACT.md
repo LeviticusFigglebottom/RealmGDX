@@ -1914,7 +1914,7 @@ a decree war hold for both sides, and `war_answer` also brings the player's own 
 
 **Envoys in peace** (cloud U; a1 = a town of the realm they ride to; the crown's alone; applied at once; `players.cpp` `envoy_check`): `envoy_gift 16` moves a twentieth of the treasury (60 to 500 coin) and warms that ruler by 120, once in 30 days
 for each realm (`active`); `envoy_pact 17` binds both by a treaty of kind `TK_PACT 3` when that ruler thinks at least +100 of this one, +250 when his realm outweighs it by `politics.war_answer_fear` (19 `cold`), nothing binds them yet and they are at peace; `break_pact 18` ends it:
-that ruler thinks 300 the worse of him, every other ruler 60, legitimacy falls by 0.03. A pact counts for `pacted` (no war between the two). When a friend is attacked (he did not declare the war) `war_calls` calls the
+that ruler thinks 300 the worse of him and no better than -100, every other ruler 60, legitimacy falls by 0.03. A pact counts for `pacted` (no war between the two). When a friend is attacked (he did not declare the war) `war_calls` calls the
 player as a league does; `leave_league` or three days' silence ends the pact (event payload[1] of 2 or 3). When the player is attacked, his friends with a free hand march in his host with his league (`defenders_of`).
 A league called with a friend in it replaces the pact.
 **Embassies at a player's court** (`court_initiative`, monthly, only for a realm a player rules, at peace, `politics.model` living, `politics.court_initiative` > 0; a counter draw on `POL_Diplomacy` at keys of its own):
