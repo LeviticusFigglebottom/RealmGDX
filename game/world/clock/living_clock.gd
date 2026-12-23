@@ -354,6 +354,13 @@ var _quest_places: Array[int] = []      # places whose quests the day's job has 
 var _quest_ctx := {}
 const QUESTS_FRAME_USEC := 4000
 
+## The quests of every place brought up to the present minute, in the day's small shares from the next frame on (a round
+## already under way begins again).
+func refresh_quests() -> void:
+	_quest_places.clear()
+	_queue(&"quests")
+
+
 ## The day's quests, a few places a frame: the realm's 700 worded at once were a frame of 2 s and more every morning.
 func _sync_quests() -> void:
 	var qd := session.quest_director

@@ -17,14 +17,11 @@ const FILE := "voxel_props"
 static func voxel_m(m: Dictionary) -> float:
 	return float(m.get("voxel_m", S))
 
-static var _doc: Dictionary = {}
 static var _meshes: Dictionary = {}
 
 
 static func doc() -> Dictionary:
-	if _doc.is_empty():
-		_doc = AiData.load_doc(FILE)
-	return _doc
+	return AiData.load_doc(FILE)      # kept there, under its lock: workers ask for it (FineFlora.boxes)
 
 
 static func names() -> Array:
@@ -47,7 +44,6 @@ static func size_m(model_name: String) -> Vector3:
 
 static func clear_cache() -> void:
 	_meshes.clear()
-	_doc = {}
 
 
 ## The model's mesh: one surface, RigBake.material(). Null for an unknown name.

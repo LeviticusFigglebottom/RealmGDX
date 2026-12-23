@@ -443,6 +443,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	# Bind unified water query across BOTH Valley River/Millpond AND Flooded Reliquary dungeon basins!
 	if session != null and session.swim != null:
 		session.swim.water_query = query_water_y
+		session.swim.drawn_ground = func(x: float, z: float) -> float: return landscape.sample_grid_height(x, z) if is_instance_valid(landscape) and _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)) else -INF
 
 	# 10. Initialize native MatterSim material table for live physics-to-deed arson proof.
 	_setup_matter_sim()

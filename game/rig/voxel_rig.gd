@@ -122,6 +122,7 @@ var reins := false       # in the saddle: an empty hand closes on the reins (Rig
 var _soft := false       # an idle hand with bent fingers (IdleManners)
 var _grip_l := false     # the pose itself closes a hand: on a haft, on a bowstring
 var _grip_r := false
+var haft_out := 0.0      # metres a couched lance is run forward through the hand, which then holds it by the butt (RigActor._pose, SaddleFight)
 var slide_l := 0.0       # 0..1: the forward hand slid down the haft toward the rear one (RigActor._pose, a swing key's `slide_l`)
 var fists := false       # bare hands on guard: closed (RigActor._pose)
 
@@ -1360,7 +1361,7 @@ func _gear_ik(g: Vector3) -> void:
 			if up > 0.5:
 				var hand_h := (global_transform.affine_inverse() * sock.origin).y
 				slide = clampf(float(carried.get_meta(&"butt_m")) - hand_h / up, -0.4, 0.4) * minf(g.z / PLANT_FULL, 1.0)
-		carried.position = Vector3(0.0, slide, 0.0)
+		carried.position = Vector3(0.0, slide + haft_out, 0.0)
 	if g.x > 0.001:
 		var main := held(&"weapon_r")
 		if main != null and main.has_meta(&"in_hand"):

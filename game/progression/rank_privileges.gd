@@ -10,6 +10,7 @@ const DATA_PATH := "progression/rank_privileges.json"
 
 static var _data: Dictionary = {}
 static var _schema_defaults: Dictionary = {}
+static var _defaults_lock := Mutex.new()      # workers may ask first
 
 
 static func data() -> Dictionary:
@@ -120,6 +121,13 @@ static func lines_for(ledger: FactionLedger, slot: int, faction_id: String) -> A
 # ------------------------------------------------------------------ live knobs
 
 static func _schema_default(key: String) -> Variant:
+	_defaults_lock.lock()
+	var got: Variant = _schema_default_locked(key)
+	_defaults_lock.unlock()
+	return got
+
+
+static func _schema_default_locked(key: String) -> Variant:
 	if _schema_defaults.is_empty():
 		var sch: Variant = DataRoot.load_json("config/schema.json")
 		if sch is Dictionary and (sch as Dictionary).get("knobs") is Array:

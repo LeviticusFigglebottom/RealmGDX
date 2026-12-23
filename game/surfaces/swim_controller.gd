@@ -47,6 +47,7 @@ const MAX_ARMOUR_KG := 1000.0
 
 var enabled := true                    # false = negative control (no buoyancy, sinks to lakebed)
 var water_query: Callable              # func(world_pos: Vector3) -> float (surface Y in metres, or -INF if dry)
+var drawn_ground: Callable              # func(x: float, z: float) -> float: the ground as it is drawn (blocks), where its collider is smoother; unset: as it is hit
 var _states: Dictionary = {}           # valid player_slot (0..254) -> Dictionary
 var _npc_states: Dictionary = {}       # disjoint npc_key (< 0) -> Dictionary (ephemeral)
 
