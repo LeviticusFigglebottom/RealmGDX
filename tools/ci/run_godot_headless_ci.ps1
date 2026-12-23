@@ -690,6 +690,9 @@ $godotSuites = @(
     @{ Name = "test_works_unit"; Script = "res://world/works/tests/test_works_unit.gd" },
     @{ Name = "test_dg_bot_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_bot_e2e.gd" },
     @{ Name = "test_dg_works_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_works_e2e.gd" },
+    # lane DG alive: what a player built or dug is in the way of all who walk (HandBars; seconds), and the walked valley proves it from New Journey (~5 min).
+    @{ Name = "test_hand_bars"; Script = "res://ai/tests/test_hand_bars.gd" },
+    @{ Name = "test_dg_alive_walls_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_alive_walls_e2e.gd" },
     # lane N water: rowboats, swimming, horse gear and fighting from the saddle (rules fast; the e2e from New Journey ~4 min).
     @{ Name = "test_n_water_rules"; Script = "res://scenes/valley/n/tests/test_n_water_rules.gd" },
     @{ Name = "test_n_water_e2e"; Script = "res://scenes/valley/n/tests/test_n_water_e2e.gd" },

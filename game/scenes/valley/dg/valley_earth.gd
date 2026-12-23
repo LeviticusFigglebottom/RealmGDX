@@ -106,6 +106,8 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	add_child(h)
 	for p: Vector2i in _needed():
 		_want[p] = true
+	HandBars.clear("earth")                  # whatever another valley left there
+	HandBars.edge_owner = get_instance_id()
 	for c: Vector2i in ledger.tops:
 		_note_lip(c)
 	_tell_walkers(-1)
@@ -116,7 +118,7 @@ func clear() -> void:
 	_wait()
 	_job = {}
 	_lips.clear()
-	if world != null:
+	if world != null and HandBars.edge_owner == get_instance_id():
 		HandBars.clear("earth")
 	for d: Dictionary in [_open, _want, _dirty, _own, _nodes, _tiles, _cut_roots]:
 		d.clear()
@@ -139,6 +141,8 @@ func clear() -> void:
 
 func _exit_tree() -> void:
 	_wait()
+	if HandBars.edge_owner == get_instance_id():
+		HandBars.clear("earth")
 
 
 func capture_shared() -> Dictionary:

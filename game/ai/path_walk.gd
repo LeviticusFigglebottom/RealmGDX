@@ -109,6 +109,10 @@ func step(dt: float, want: float) -> bool:
 		return not done()
 	if _asked != HandBars.version and not _plan.is_empty():
 		ask_again()
+		if _asked != HandBars.version and HandBars.crosses(pos, pos + dir * 0.7, hands):
+			v = 0.0                            # the others are thinking about it first: not into the new wall meanwhile
+			speed = 0.0
+			return true
 	if HandBars.at(pos) == HandBars.CLIMB:
 		want = minf(want, HandBars.CLIMB_MPS)
 	if hands and HandBars.about(pos):

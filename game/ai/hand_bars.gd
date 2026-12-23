@@ -17,7 +17,7 @@ enum { M_WIDE = 1, M_LANE, M_EDGE, M_RAIL, M_WALL }      # what a square is, who
 
 const C := 0.25
 const BODY_M := 0.36               # nobody's middle comes nearer to a wall
-const SOLID_M := 0.09              # nearer than this is in the wall itself, door bay or not
+const SOLID_M := 0.2               # nearer than this is in the wall itself, door bay or not: a doorpost keeps its shoulder's width
 const WIDE_M := 0.72
 const SECT := 32                   # squares in a sector (8 m): pieces in touching sectors are looked at together
 const EDGE_CELLS := 3              # a step of so many squares is no step any more
@@ -47,6 +47,7 @@ static var _doors_v := 0                         # op_lint: static ok, main thre
 static var _touched: Dictionary = {}             # op_lint: static ok, main thread only; sectors changed since the clusters were made
 static var _clusters: Array[Dictionary] = []     # op_lint: static ok, main thread only; {r: Rect2i, sect: {}, grids: {}}
 static var _clusters_v := -1                     # op_lint: static ok, main thread only
+static var edge_owner := 0                       # op_lint: static ok, main thread only; the ValleyEarth whose pits these are
 static var _ask_end := 0                         # op_lint: static ok, main thread only
 static var _ask_us := 0                          # op_lint: static ok, main thread only
 static var knocks: Dictionary = {}               # op_lint: static ok, main thread only; key of a door -> msec somebody last went for it
@@ -322,11 +323,25 @@ static func or_else(p: Vector2, other: Vector2) -> Vector2:
 	return other if barred(p) else p
 
 
+## In a door bay, the middle of it: nobody brushes along a doorpost. The nearer the leaf the narrower. Elsewhere `p`.
+static func _in_door(p: Vector2, spare := 0.08) -> Vector2:
+	var key: String = _lane.get(cell(p), "")
+	if key == "":
+		return p
+	var l: Rect2 = (_src[key] as Dictionary)["lane"]
+	var m := l.get_center()
+	var a := 0 if l.size.x < l.size.y else 1           # across the opening
+	var room := spare + maxf(0.0, absf(p[1 - a] - m[1 - a]) - 0.35) * 0.5 if spare > 0.0 else 0.0
+	p[a] = clampf(p[a], m[a] - room, m[a] + room)
+	return p
+
+
 ## One step of somebody without a planned way: along a wall, never into it; out of it if one was put round them. A fence
 ## or a pit's side stops them unless `over` (their way leads there) or they are on it already.
 static func slide(a: Vector2, b: Vector2, dt: float, hands := true, over := false) -> Vector2:
 	if nothing():
 		return b
+	b = _in_door(b)
 	var to := state(cell(b), hands)
 	if to < CLIMB:
 		return b
@@ -492,8 +507,8 @@ static func _grid(cl: Dictionary, window: Rect2i, hands: bool) -> AStarGrid2D:
 				elif b.has_area():
 					g.fill_solid_region(b)
 	for k3: Vector2i in _lane:
-		if window.has_point(k3) and state(k3, hands) != WALL:
-			g.set_point_solid(k3, false)
+		if window.has_point(k3):
+			g.set_point_solid(k3, state(k3, hands) == WALL)
 			g.set_point_weight_scale(k3, COST_WIDE)
 	# The town's houses and what else stands about (TownNav's boxes) are walls too.
 	var town := {}
@@ -594,11 +609,46 @@ static func _way(cl: Dictionary, a: Vector2, b: Vector2, hands: bool) -> Array:
 			out.append(b)
 		else:
 			out[out.size() - 1] = b
+	if not _lane.is_empty():
+		out = _through_doors(out, a)
 	_ask_end = Time.get_ticks_usec()
 	_ask_us = _ask_end - t0
 	stats["ways"] = int(stats["ways"]) + 1
 	stats["way_us_max"] = maxi(int(stats["way_us_max"]), Time.get_ticks_usec() - t0)
 	return [out, short]
+
+
+## A way through a door bay goes straight through the middle of it, from before the wall to behind it: a walker's corners
+## are rounded (PathWalk), and one that lay in the opening would be cut through the doorpost.
+static func _through_doors(way: PackedVector2Array, from: Vector2) -> PackedVector2Array:
+	var out := way
+	for key: String in _src:
+		var l: Rect2 = (_src[key] as Dictionary)["lane"]
+		if l.size == Vector2.ZERO:
+			continue
+		var m := l.get_center()
+		var th := 1 if l.size.x < l.size.y else 0      # the axis one goes through along
+		var p := from
+		for i in out.size():
+			var q := out[i]
+			if (p[th] < m[th]) != (q[th] < m[th]):
+				var x := p.lerp(q, (m[th] - p[th]) / (q[th] - p[th]))
+				if absf(x[1 - th] - m[1 - th]) < l.size[1 - th] * 0.5:
+					var step := Vector2.ZERO
+					step[th] = l.size[th] * 0.5 * signf(q[th] - p[th])
+					var made := PackedVector2Array()
+					for j in i:
+						if not l.has_point(out[j]):
+							made.append(out[j])
+					made.append(m - step)
+					made.append(m + step)
+					for j in range(i, out.size()):
+						if j == out.size() - 1 or not l.has_point(out[j]):
+							made.append(out[j])
+					out = made
+					break
+			p = q
+	return out
 
 
 ## The squares of a way as its corners: a straight line wherever none of it is worse than what it leaves out.
@@ -689,6 +739,8 @@ static func bend(path: PackedVector2Array, from: Vector2, hands := true, marks: 
 				out.append(a)
 			var got := _way(list[first], a, b, hands)
 			out.append_array(got[0])
+			if out.is_empty():
+				out.append(a)                    # there already, or no step can be taken
 			p = out[out.size() - 1]
 			if bool(got[1]):
 				ended = true

@@ -301,7 +301,7 @@ func _clear_nodes() -> void:
 		if c != _card and c != _ghost_node:
 			remove_child(c)
 			c.free()
-	HandBars.clear("works:")
+	HandBars.clear(_bars())
 	_opened.clear()
 	_door_keys.clear()
 	_views.clear()
@@ -344,13 +344,19 @@ func _stand(slot: int) -> void:
 		if k2.begins_with("%d:" % slot) and not k2.begins_with("%d:roof" % slot) and not keep.has(k2):
 			_free_node(_bodies[k2])
 			_bodies.erase(k2)
-			HandBars.gone("works:" + k2)
+			HandBars.gone(_bars() + k2)
 			if _fires.has(k2):
 				world.fire_sources.erase(_fires[k2] as Vector3)
 				_fires.erase(k2)
 	_stand_roofs(slot, recs)
 	if visuals:
 		_look(slot, recs)
+
+
+## What this node calls its pieces in HandBars. Its own name is in it: the node of the valley that was left goes late, and
+## must not take the walls of the one now walked with it.
+func _bars() -> String:
+	return "works:%d:" % get_instance_id()
 
 
 ## Tells whoever walks without physics (HandBars: residents, foes, bands, beasts) where the piece stands: what of it is
@@ -373,10 +379,10 @@ func _bar(k: String, r: Dictionary) -> void:
 		var c := Vector2(hp.x, hp.z) + Vector2(al.x, al.z) * WorksCraft.DOOR_W * WorksCraft.S * 0.5
 		var half := (Vector2(al.x, al.z).abs() * WorksCraft.DOOR_W * WorksCraft.S * 0.5) + Vector2(ot.x, ot.z).abs() * DOOR_LANE_M
 		lane = Rect2(c - half, half * 2.0)
-	HandBars.stand("works:" + k, rows, lane)
+	HandBars.stand(_bars() + k, rows, lane)
 	if String(r["kind"]) == "door":
-		HandBars.set_shut("works:" + k, true)
-		_door_keys["works:" + k] = true
+		HandBars.set_shut(_bars() + k, true)
+		_door_keys[_bars() + k] = true
 
 
 ## A door somebody without a body goes for swings open before them, and to again when they are through.
@@ -405,7 +411,7 @@ func _doors() -> void:
 
 
 func _door_node(key: String) -> WorksDoor:
-	var b: Variant = _bodies.get(key.trim_prefix("works:"))
+	var b: Variant = _bodies.get(key.trim_prefix(_bars()))
 	return (b as Node).get_node_or_null(^"Door") as WorksDoor if b is Node and is_instance_valid(b) else null
 
 

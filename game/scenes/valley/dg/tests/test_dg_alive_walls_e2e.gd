@@ -181,9 +181,10 @@ func _again() -> void:
 	var down := func() -> void:
 		for id in ids:
 			w.take_down(slot, id)
+	var stood := _walk(from, to)
 	var g := _walk(from, to, 60.0, down)
-	ok("AGAIN", "taken down while they are on their way round it, it is walked straight through again", int(g["arrived"]) == 2 and float(g["metres"]) < float(r["metres"]) and w.piece(slot, ids[0]).is_empty(),
-		float(g["metres"]) < float(f["metres"]) - 0.5, "%.1f m, round it %.1f m, straight %.1f m" % [g["metres"], r["metres"], f["metres"]])
+	ok("AGAIN", "taken down while they are on their way round it, it is walked straight through again", int(g["arrived"]) == 2 and float(g["metres"]) < float(stood["metres"]) - 0.2 and w.piece(slot, ids[0]).is_empty(),
+		float(g["metres"]) < float(f["metres"]) - 0.5, "%.1f m, round it %.1f m, straight %.1f m" % [g["metres"], stood["metres"], f["metres"]])
 
 
 func _stand_in_it() -> void:
@@ -249,7 +250,10 @@ func _foes() -> void:
 			w._doors()
 			for f: Dictionary in them:
 				var p := Vector2((f["pos"] as Vector3).x, (f["pos"] as Vector3).z)
-				n += 1 if inside_one(rects, p) else 0
+				if inside_one(rects, p):
+					n += 1
+					if on and n < 6:
+						print("    in a wall: %s of the house, square %d, over %s, way %s, state %s" % [p - Vector2(o.x, o.z), HandBars.at(p), WalkRound.of(f)._over, WalkRound.of(f).path, f["state"]])
 				if Rect2(o.x + 0.2, o.z + 0.2, 3.6, 3.6).has_point(p):
 					near = minf(near, p.distance_to(_c(3.0, 1.4)))
 		for f: Dictionary in them:
@@ -420,10 +424,11 @@ func _pit() -> void:
 	ok("PIT", "a pit in the way is walked round", int(got[true][0]) == 0 and int(got[true][1]) == 3, int(got[false][0]) == 0, "%d ticks over it (without: %d)" % [got[true][0], got[false][0]])
 
 
+## Measured on this thread's own time (AiDirector.thread_busy_usec: without the wait for a core, which other runs hold).
 func _hitch() -> void:
 	HandBars.stats = {"ways": 0, "way_us_max": 0, "grids": 0, "grid_us_max": 0}
 	# a hamlet of 300 pieces, as the walkers' register alone
-	var t0 := Time.get_ticks_usec()
+	var t0 := AiDirector.thread_busy_usec()
 	var n := 0
 	var one := 0
 	for hx in 5:
@@ -433,23 +438,23 @@ func _hitch() -> void:
 				var u := 1.0 + 2.0 * (k % 3)
 				var c := _c(20.0 + hx * 10.0, hz * 10.0)
 				var r: Rect2 = [Rect2(c.x + u - 1.0, c.y - 0.1, 2.0, 0.2), Rect2(c.x + u - 1.0, c.y + 5.9, 2.0, 0.2), Rect2(c.x - 0.1, c.y + u - 1.0, 0.2, 2.0), Rect2(c.x + 5.9, c.y + u - 1.0, 0.2, 2.0)][side]
-				var t1 := Time.get_ticks_usec()
+				var t1 := AiDirector.thread_busy_usec()
 				HandBars.stand("test:%d" % n, [[r, false]])
-				one = maxi(one, Time.get_ticks_usec() - t1)
+				one = maxi(one, AiDirector.thread_busy_usec() - t1)
 				n += 1
-	var all := Time.get_ticks_usec() - t0
-	var first := Time.get_ticks_usec()
+	var all := AiDirector.thread_busy_usec() - t0
+	var first := AiDirector.thread_busy_usec()
 	var path := HandBars.bend(PackedVector2Array([_c(75.0, 48.0)]), _c(16.0, -3.0))
-	first = Time.get_ticks_usec() - first
+	first = AiDirector.thread_busy_usec() - first
 	var later := 0
 	for i in 20:
-		var t2 := Time.get_ticks_usec()
+		var t2 := AiDirector.thread_busy_usec()
 		HandBars.bend(PackedVector2Array([_c(75.0, 47.0 - i)]), _c(16.0, -3.0 + i))
-		later = maxi(later, Time.get_ticks_usec() - t2)
-	var none := Time.get_ticks_usec()
+		later = maxi(later, AiDirector.thread_busy_usec() - t2)
+	var none := AiDirector.thread_busy_usec()
 	for i in 1000:
 		HandBars.bend(PackedVector2Array([Vector2(-200.0, -200.0)]), Vector2(-200.0, 200.0))
-	none = (Time.get_ticks_usec() - none) / 1000
+	none = (AiDirector.thread_busy_usec() - none) / 1000
 	HandBars.clear("test:")
 	ok("HITCH", "a piece set costs the walkers' register under 1.5 ms, the first way through a hamlet of 25 houses under 25 ms, every later one under 8", one < 1500 and first < 25000 and later < 8000 and path.size() > 2,
 		all < 1500, "%d us the longest piece of %d, %d us the first way (grid %d us), %d us the longest of 20 more, %d us for a walk elsewhere" % [one, n, first, int(HandBars.stats["grid_us_max"]), later, none])
@@ -464,11 +469,12 @@ func _save() -> void:
 		ok("SAVE", "save, title and Continue", false, false)
 		return
 	var same := HandBars._near.size() == near and HandBars._edge.size() == lip and near > 0 and lip > 0
+	print("    at once: %d squares of wall, %d of lip, %d doors, %d pieces" % [HandBars._near.size(), HandBars._edge.size(), w._door_keys.size(), w.here(slot).size()])
 	ValleyWorks.planted = &"no_bars"
 	w._clear_nodes()
 	w._stand(slot)
-	var gone := HandBars._near.size() == near
+	var gone := HandBars._near.size() == near and near > 0
 	ValleyWorks.planted = &""
 	w._clear_nodes()
 	w._stand(slot)
-	ok("SAVE", "after save, title and Continue the same squares are barred, walls and pit", same, gone, "%d squares of wall, %d of lip" % [HandBars._near.size(), HandBars._edge.size()])
+	ok("SAVE", "after save, title and Continue the same squares are barred, walls and pit", same, gone, "%d squares of wall (%d before), %d of lip (%d)" % [HandBars._near.size(), near, HandBars._edge.size(), lip])

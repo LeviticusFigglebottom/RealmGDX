@@ -41,11 +41,23 @@ used LB + R3 as a free chord, which is `build_mode`'s now (the test uses LB + RB
 
 Each check is asked twice: as it is, and with a fault planted that it must catch.
 
+## Walls are walls for all
+`game/ai/hand_bars.gd` (HandBars) is the one register of what hands have put in the way: every piece but the roof (`ValleyWorks._bar`, from the same boxes the
+player bumps into) and the lips of whatever is dug or heaped up (`ValleyEarth._tell_walkers`, a step of 0.75 m or more). Whoever walks without physics asks it in one of
+three places, none of them a creature's own: `TownNav.find_path`, `PathWalk` (every planned walk: residents, the other towns' people, arrivals, settlers) and `WalkRound`
+(foes, bands, companions, wolves, stags). The herds and the yard animals have a line each. The horse goes by the solid bodies and by the ground, as before.
+- A wall stops everybody. A man goes in at a door: it opens before him and shuts after. A beast needs it open. A fence stops beasts; a man climbs it when there is no other way.
+- A pit is walked round. Whoever is in one climbs out of it, on the ground all the while.
+- When a piece is set or taken down, or ground is dug, every walk that crosses it is asked again, not all in one frame.
+- Ways are found by the engine's grid search on quarter-metre squares, over one cluster of pieces at a time.
+
 ## What is not proved
 - **No picture from the game.** No GPU here. The pieces were looked at only as raw voxels outside the engine. The ghost's look (colours, cross), the fire's light and the door leaf's
   mesh have never been seen in the game.
 - The frame time on a real renderer: measured is the main thread's part on this machine without one.
-- Residents, beasts and carts do not know the new walls: their paths are not asked again. Places they use, and the watch's rounds, are kept clear; a wanderer may still walk into a wall, or stand in it.
+- Carts keep to the roads, where nothing may be built; a road dug through by a way of its own (a ditch) does not turn them.
+- A man walled in on all sides with no door stands and waits until a wall comes down. No path tells him so in words.
+- How it looks when somebody climbs a fence or a pit's side: he is slowed there, with no climbing motion of his own.
 - Building outside Belorgard's own page (the country) goes by the same rules, but no suite builds there.
 - Fire does not burn a player's house, no siege or raid breaks it, and no smoke rises from its stack.
 - The simple block (`ValleyEarth.set_block`) and the guard against digging under walls (`add_guard`) are wired by name; they were run against a stand-in with

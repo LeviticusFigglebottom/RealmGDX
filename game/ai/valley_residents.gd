@@ -451,7 +451,7 @@ func _route(a: Agent, target: Vector2) -> void:
 	a.target = target
 	var from := Vector2(a.pos.x, a.pos.z)
 	var tp := Time.get_ticks_usec()
-	a.path = nav.find_path(from, target) if nav != null else PackedVector2Array([target])
+	a.path = nav.plain_path(from, target) if nav != null else PackedVector2Array([target])
 	if not _fs.is_empty():
 		_fs["path"] = int(_fs["path"]) + 1
 		_fs["path_us"] = int(_fs["path_us"]) + Time.get_ticks_usec() - tp
