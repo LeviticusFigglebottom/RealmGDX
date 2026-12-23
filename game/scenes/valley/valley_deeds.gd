@@ -130,7 +130,11 @@ func dialogue_reasons(teller: int) -> Array:
 	var s: Object = session
 	if s == null or not is_instance_valid(s.get(&"chronicle")):
 		return []
-	return TownReasons.rows(s.get(&"chronicle"), int(s.get(&"active_settlement_id")), teller)
+	var out := TownReasons.rows(s.get(&"chronicle"), int(s.get(&"active_settlement_id")), teller)
+	var war := ValleyService.war_word_of(s)          # the war at the door comes before the town's own troubles
+	if war != "":
+		out.push_front({"event": 0, "kind": "war_near", "cause": 0, "root": 0, "text": war})
+	return out
 
 
 ## The player's Person in Belorgard's store for `slot` (joined on first use).
