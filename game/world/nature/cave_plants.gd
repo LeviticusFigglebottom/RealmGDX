@@ -11,20 +11,20 @@ const Small := preload("res://world/nature/plant_meshes.gd")
 const CEILING_M := 2.6                # nothing but a great_ kind stands taller
 const FOOT_M := 0.3                   # what stands lower than this counts as its foot
 
-## kind -> [the variant of biome_flora.json it is grown from, what is told otherwise, the colour of its light]
+## kind -> [the variant of biome_flora.json it is grown from, what is told otherwise, the name of its light (nature_palette.json `lights`)]
 const TALL := {
-	"giant_cap": ["giant_cap", {"height": 28.0, "cap": 13.0, "stem": 2.9, "caps": 3, "spread": 13.0, "young": 8}, Color(0.78, 0.50, 0.95)],
-	"giant_cap_teal": ["giant_cap_teal", {"height": 24.0, "cap": 12.0, "stem": 2.6, "caps": 4, "spread": 12.0, "young": 8}, Color(0.35, 0.90, 0.85)],
-	"cap_cluster": ["cap_cluster", {}, Color(0.78, 0.50, 0.95)],
-	"mossy_stones": ["mossy_stones", {}, Color.BLACK],
-	"crystal_spire": ["crystal_spire", {"height": 34.0, "thick": 4.0}, Color(0.45, 0.70, 1.0)],
-	"crystal_bush": ["crystal_bush", {}, Color(1.0, 0.55, 0.75)],
-	"great_cap": ["giant_cap", {}, Color(0.78, 0.50, 0.95)],
-	"great_cap_teal": ["giant_cap_teal", {}, Color(0.35, 0.90, 0.85)],
-	"great_spire": ["crystal_spire", {}, Color(0.45, 0.70, 1.0)],
+	"giant_cap": ["giant_cap", {"height": 28.0, "cap": 13.0, "stem": 2.9, "caps": 3, "spread": 13.0, "young": 8}, "violet"],
+	"giant_cap_teal": ["giant_cap_teal", {"height": 24.0, "cap": 12.0, "stem": 2.6, "caps": 4, "spread": 12.0, "young": 8}, "teal"],
+	"cap_cluster": ["cap_cluster", {}, "violet"],
+	"mossy_stones": ["mossy_stones", {}, "none"],
+	"crystal_spire": ["crystal_spire", {"height": 34.0, "thick": 4.0}, "blue"],
+	"crystal_bush": ["crystal_bush", {}, "rose"],
+	"great_cap": ["giant_cap", {}, "violet"],
+	"great_cap_teal": ["giant_cap_teal", {}, "teal"],
+	"great_spire": ["crystal_spire", {}, "blue"],
 }
 ## kind -> the colour of its light, of the plants no higher than a hand
-const LOW := {"caps_glow": Color(0.40, 0.95, 0.75), "caps_brown": Color.BLACK, "moss": Color.BLACK}
+const LOW := {"caps_glow": "caps", "caps_brown": "none", "moss": "none"}
 ## Hangs on an upright face: its back lies on z = 0, it grows toward +z and its middle is the origin.
 const WALL := "wall_moss"
 
@@ -50,11 +50,11 @@ static func grow(kind: String, seed_v: int) -> Dictionary:
 	var small := false
 	if TALL.has(kind):
 		var row: Array = TALL[kind]
-		light = row[2]
+		light = Small.light(String(row[2]))
 		whole = _tall(String(row[0]), row[1], seed_v)
 	elif LOW.has(kind) or kind == WALL:
 		small = true
-		light = LOW.get(kind, Color.BLACK)
+		light = Small.light(String(LOW.get(kind, "none")))
 		var m: RefCounted = Small.new()
 		m.set(&"sd", int(Small.KINDS.get(kind, 90)) + seed_v * 131)
 		m.call(&"_make", kind)

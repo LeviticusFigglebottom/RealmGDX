@@ -8,6 +8,7 @@ extends "res://world/nature/fine_mesh.gd"
 ##   far   faceted masses of the same outline and colours (beyond).
 ## Lengths are metres before VoxelFloraBank.TREE_SCALE. Pure: seeded hashes only; any thread.
 
+const Small := preload("res://world/nature/plant_meshes.gd")
 const FINE := ["round", "birch", "spire", "windbent", "snag", "twisted", "weeping", "bearded", "knees", "stilts", "flat_crown", "palm", "tree_fern", "buttress", "cap",  # theme-lint: ok (a tree's crown)
 	"mound", "clump", "tangle", "bigleaf", "rounded", "tor", "shards", "oak", "pine", "thicket", "rocks", "deadfall",
 	"column", "paddles", "rosette", "whips"]
@@ -1289,7 +1290,7 @@ func _ribbed(pts: PackedVector3Array, rad: PackedFloat32Array, ribs: int) -> voi
 					var out := (at - mid - (pts[i + 1] - pts[i]) * (at - mid).dot(pts[i + 1] - pts[i]) / maxf((pts[i + 1] - pts[i]).length_squared(), 0.0001)).normalized()
 					for j in 2:
 						var tip := at + out * 0.055 + Vector3(0, 0.030 * (float(j) * 2.0 - 1.0), 0)
-						var pale := Color(0.72, 0.64, 0.44, 1.0)
+						var pale := Small.pc("thorns", 0)
 						tri(at - Vector3(0, 0.007, 0), at + Vector3(0, 0.007, 0), tip, nm, pale, pale, pale, Vector3.ZERO, WOOD, m2, true)
 
 
@@ -1397,7 +1398,7 @@ func _paddles() -> void:
 					var b := 2.4 * float(k)
 					var o := sqrt((float(k) + 0.5) / 7.0) * 0.72
 					var at := ce + broad * cos(b) * o * q + way * sin(b) * o * q * 1.2 + thin * s * q * 0.20 * (1.0 - o)
-					var pale := Color(0.74, 0.66, 0.44, 1.0)
+					var pale := Small.pc("thorns", 1)
 					for j in 2:
 						tri(at - way * 0.006, at + way * 0.006, at + thin * s * 0.050 + way * 0.024 * (float(j) * 2.0 - 1.0), thin * s, pale, pale, pale, Vector3.ZERO, EVER, Vector2(ce.x, ce.z), true)
 		if has("fruit") and lod != FAR and kids[i] == 0:
@@ -1441,10 +1442,10 @@ func _rosette() -> void:
 			if lod == NEAR:
 				for k in 3:                                       # teeth along the edge
 					var at := f1.lerp(b1, 0.3 + 0.3 * float(k))
-					var dark := Color(0.20, 0.12, 0.08, 1.0)
+					var dark := Small.pc("thorns", 2)
 					tri(at, at + way * 0.022, at + across * s * 0.022 + way * 0.004, high, dark, dark, dark, Vector3.ZERO, EVER, m2, true)
 		if lod != FAR:
-			var thorn := Color(0.14, 0.08, 0.06, 1.0)
+			var thorn := Small.pc("thorns", 3)
 			tri(tip - across * 0.010, tip + across * 0.010, tip + way * 0.055, high, thorn, thorn, thorn, Vector3.ZERO, EVER, m2, true)
 	if num("stalk", 0.0) < 0.5:
 		return

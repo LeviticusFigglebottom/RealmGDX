@@ -31,7 +31,7 @@ static func of_save(session: ValleySession) -> Array[Vector3]:
 	var mounts := ValleyMountSave.adapter_of(session)
 	if mounts != null:
 		for m: Dictionary in mounts.restored.values():
-			for h: Dictionary in m.get("horses", []):
+			for h: Dictionary in m.get("horses", []):  # theme-lint: ok (the save's own key)
 				if String(h.get("state", "")) != "stabled":
 					out.append(ValleyMountSave.horse_pos(h))
 	var ledger: ItemLedger = session.m9_world.item_ledger if session.m9_world != null else null

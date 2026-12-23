@@ -14,9 +14,9 @@ extends RefCounted
 ## An id is the kind and the place on the 1/16 m lattice every plant stands on ("oak_a@-512,1840"), so it is the same in every
 ## session of a world. A page without visuals lays no trees to look at and gives none here.
 
+const Small := preload("res://world/nature/plant_meshes.gd")
 const _META := &"tree_stock"
 const FloraField := preload("res://world/nature/flora_field.gd")
-const HEART := Color(0.60, 0.42, 0.24)          # fresh wood
 
 var _world: WeakRef = null
 var _gone := {}                       # id -> the tree's Transform3D (null until its page has shown it)
@@ -239,7 +239,7 @@ static func parts(world: Object, id: String, cut_m: float) -> Dictionary:
 static func sawn(m: Mesh, y: float) -> Dictionary:
 	var out := {}
 	var tools := {}
-	for part: String in ["stump", "trunk", "crown"]:
+	for part: String in ["stump", "trunk", "crown"]:  # theme-lint: ok (a tree's crown)
 		tools[part] = Soup.new()
 	var arr := m.surface_get_arrays(0)
 	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
@@ -257,7 +257,7 @@ static func sawn(m: Mesh, y: float) -> Dictionary:
 			var i := ix[t + j]
 			tri.append([v[i], n[i], c[i], u[i], w[i]])
 		if (tri[0][3] as Vector2).y < 1.5 and (tri[0][3] as Vector2).y > 0.5:
-			_put(tools["crown"], tri)
+			_put(tools["crown"], tri)  # theme-lint: ok (a tree's crown)
 			continue
 		var low: Array = []
 		var high: Array = []
@@ -292,7 +292,7 @@ static func sawn(m: Mesh, y: float) -> Dictionary:
 					b2 = keep
 				var tri2: Array = []
 				for q: Vector3 in [a2, b2, mid2]:
-					tri2.append([q, Vector3(0.0, up, 0.0), HEART if q != mid2 else HEART.darkened(0.25), Vector2(0.0, 0.0), Vector2.ZERO])
+					tri2.append([q, Vector3(0.0, up, 0.0), Small.pc("heartwood", 0) if q != mid2 else Small.pc("heartwood", 0).darkened(0.25), Vector2(0.0, 0.0), Vector2.ZERO])
 				_put(tools["stump" if up > 0.0 else "trunk"], tri2)
 	for part2: String in tools:
 		var d: Soup = tools[part2]

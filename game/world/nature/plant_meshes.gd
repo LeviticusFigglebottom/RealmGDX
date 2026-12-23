@@ -55,6 +55,12 @@ static func hx(plant: String, i: int) -> String:
 	return String(((palette()["plants"] as Dictionary)[plant] as Array)[i])
 
 
+## The light a plant of the deep gives off, by its name in the palette.
+static func light(shade: String) -> Color:
+	var e: Array = (palette()["lights"] as Dictionary)[shade]
+	return Color(e[0], e[1], e[2], e[3])
+
+
 static func dim(q: Color, k: float) -> Color:
 	return Color(q.r * k, q.g * k, q.b * k, q.a)
 
@@ -220,10 +226,10 @@ const KINDS := {"hang": 611, "hang_wood": 613,
 	"daisy": 40, "buttercup": 41, "poppy": 42, "cornflower": 43, "bluebell": 44, "foxglove": 45, "cowslip": 46, "violet": 47,
 	"anemone": 48, "lupin": 49, "thistle": 50, "yarrow": 51, "marigold": 52, "orchid": 53, "edelweiss": 54, "moonflower": 55,
 	"lily": 56, "cotton": 57, "deadstalk": 58, "pebbles": 59, "sprout": 60, "saltwort": 61, "succulent": 62, "papyrus": 63, "sea_lavender": 64,
-	"marram": 65, "sage": 66, "prickly_pear": 67, "paintbrush": 68, "fireweed": 69, "gentian": 70, "saxifrage": 71, "dwarf_willow": 72, "reindeer_moss": 73, "frost_flower": 74, "feather_grass": 75, "red_grass": 76, "harebell": 77, "bog_asphodel": 78, "bilberry": 79, "flag_iris": 80, "sky_bell": 81, "asphodel": 82, "hartstongue": 83, "fen_lamp": 84, "flints": 85,
+	"marram": 65, "sage": 66, "prickly_pear": 67, "paintbrush": 68, "fireweed": 69, "gentian": 70, "saxifrage": 71, "creeping_willow": 72, "reindeer_moss": 73, "frost_flower": 74, "feather_grass": 75, "red_grass": 76, "harebell": 77, "bog_asphodel": 78, "bilberry": 79, "flag_iris": 80, "sky_bell": 81, "asphodel": 82, "hartstongue": 83, "fen_lamp": 84, "flints": 85,
 	# the plants only one land has
-	"stubble": 116, "millet": 117, "cowberry": 86, "goldenrod": 87, "cones": 88, "ramsons": 89, "acorns": 90, "shelf_log": 91, "meadowsweet": 92, "water_mint": 93, "shells": 94, "peony": 95, "grape_bell": 96, "petal_drift": 97, "cloudberry": 98, "horsetail": 99, "labrador_tea": 100, "antler": 101, "glass_grass": 102, "moonwort": 103, "shard_bloom": 104, "ember_moss": 105, "iron_fern": 106, "ash_lily": 107, "rot_bell": 108, "puffsore": 109, "hanged_sun": 110, "heliconia": 111, "pitcher": 112, "taro": 113, "snow_lichen": 114, "frozen_reed": 115,
-	"quaking_grass": 118, "knapweed": 119, "molehill": 120, "birch_bolete": 121, "wood_sorrel": 122, "birch_bark": 123, "mandrake": 124, "nightshade": 125, "witch_knot": 126, "herb_paris": 127, "cuckoo_pint": 128, "nurse_log": 129, "peat_stack": 130, "alpenrose": 131, "cairn": 132, "horseshoe_vetch": 133, "veil_cap": 134, "coral_fungus": 135, "giant_puffball": 136, "thyme": 137, "spurge": 138, "olive_fall": 139,
+	"stubble": 116, "millet": 117, "cowberry": 86, "goldenrod": 87, "cones": 88, "ramsons": 89, "acorns": 90, "shelf_log": 91, "meadowsweet": 92, "water_mint": 93, "shells": 94, "peony": 95, "grape_bell": 96, "petal_drift": 97, "cloudberry": 98, "horsetail": 99, "labrador_tea": 100, "antler": 101, "glass_grass": 102, "moonwort": 103, "shard_bloom": 104, "ember_moss": 105, "rust_fern": 106, "ash_lily": 107, "rot_bell": 108, "puffsore": 109, "hanged_sun": 110, "heliconia": 111, "pitcher": 112, "taro": 113, "snow_lichen": 114, "frozen_reed": 115,
+	"quaking_grass": 118, "knapweed": 119, "molehill": 120, "birch_bolete": 121, "wood_sorrel": 122, "birch_bark": 123, "mandrake": 124, "nightshade": 125, "stick_knot": 126, "herb_paris": 127, "cuckoo_pint": 128, "nurse_log": 129, "peat_stack": 130, "alpenrose": 131, "cairn": 132, "down_vetch": 133, "veil_cap": 134, "coral_fungus": 135, "giant_puffball": 136, "thyme": 137, "spurge": 138, "olive_fall": 139,
 }
 
 
@@ -554,7 +560,7 @@ func _make(kind: String) -> void:
 				for k in 6:
 					for j in 3:
 						var b := a + TAU * float(j) / 3.0 + 0.9 * float(k)
-						leaf(t - Vector3(0, 0.032 * float(k), 0), Vector3(cos(b), 0.6, sin(b)), 0.030, 0.020, 0.4, pc("sage", 2), pc("sage", 3), PETAL, 1.0), 0, 0.1, "#8a9a88")
+						leaf(t - Vector3(0, 0.032 * float(k), 0), Vector3(cos(b), 0.6, sin(b)), 0.030, 0.020, 0.4, pc("sage", 2), pc("sage", 3), PETAL, 1.0), 0, 0.1, hx("sage", 4))
 		"prickly_pear":                                     # flat pads one on the other, spined at the rim by their colour, a flower on the highest
 			for i in 3:
 				var foot := _spot(0.14)
@@ -585,7 +591,7 @@ func _make(kind: String) -> void:
 				for k in 5:
 					for j in 4:
 						var b := a + TAU * float(j) / 4.0 + 0.7 * float(k)
-						leaf(t - Vector3(0, 0.024 * float(k), 0), Vector3(cos(b), 1.5, sin(b)), 0.052, 0.018, 0.3, pc("paintbrush", 2), pc("paintbrush", 3), PETAL, 1.0), 3, 0.09, "#8a9a58")
+						leaf(t - Vector3(0, 0.024 * float(k), 0), Vector3(cos(b), 1.5, sin(b)), 0.052, 0.018, 0.3, pc("paintbrush", 2), pc("paintbrush", 3), PETAL, 1.0), 3, 0.09, hx("paintbrush", 1))
 		"fireweed":                                         # the first to come after a fire: tall spires of rose, open below, in bud above
 			_stalks(3, 0.13, 0.85, 1.25, func(t: Vector3, a: float, h: float) -> void:
 				for k in 11:
@@ -593,7 +599,7 @@ func _make(kind: String) -> void:
 					var at := t - Vector3(0, h * 0.036 * float(k), 0)
 					for j in (2 if k < 4 else 4):
 						var b := a + TAU * float(j) / 4.0 + 1.1 * float(k)
-						leaf(at, Vector3(cos(b), 0.35, sin(b)), lerpf(0.022, 0.062, low), lerpf(0.012, 0.040, low), 0.3, pc("fireweed", 2), pc("fireweed", 3), PETAL, 1.0), 7, 0.13, "#7a8a4a")
+						leaf(at, Vector3(cos(b), 0.35, sin(b)), lerpf(0.022, 0.062, low), lerpf(0.012, 0.040, low), 0.3, pc("fireweed", 2), pc("fireweed", 3), PETAL, 1.0), 7, 0.13, hx("fireweed", 4))
 		"gentian":                                          # deep blue trumpets, low over a mat of leaves
 			for i in 12:
 				var p := _spot(0.13)
@@ -618,19 +624,19 @@ func _make(kind: String) -> void:
 					var q := p + Vector3(cos(a), 0, sin(a)) * rad * rr(0.1, 0.7)
 					stem(q + Vector3(0, rad * 0.3, 0), q + Vector3(0, rad * 0.5 + 0.04, 0), 0.003, 0.002, pc("saxifrage", 1), pc("saxifrage", 1), 3, 0.3)
 					head(q + Vector3(0, rad * 0.5 + 0.04, 0), 5, 0.017, 0.013, 0.3, pc("saxifrage", 2), pc("saxifrage", 3), pc("saxifrage", 4), 0.004)
-		"dwarf_willow":                                     # a tree a hand high: wood that creeps, round leaves half turned to rust, upright catkins
+		"creeping_willow":                                     # a tree a hand high: wood that creeps, round leaves half turned to rust, upright catkins
 			for i in 5:
 				var a := TAU * float(i) / 5.0 + rr(-0.4, 0.4)
 				var last := Vector3(0, 0.012, 0)
 				for k in 3:
 					a += rr(-0.5, 0.5)
 					var next := last + Vector3(cos(a) * 0.10, rr(-0.004, 0.012), sin(a) * 0.10)
-					stem(last, next, 0.010 - 0.002 * float(k), 0.008 - 0.002 * float(k), pc("dwarf_willow", 0), pc("dwarf_willow", 0), 3, 0.0)
+					stem(last, next, 0.010 - 0.002 * float(k), 0.008 - 0.002 * float(k), pc("creeping_willow", 0), pc("creeping_willow", 0), 3, 0.0)
 					for j in 4:
 						var b := r() * TAU
-						leaf(last.lerp(next, r()), Vector3(cos(b), rr(0.3, 0.9), sin(b)), 0.042, 0.032, 0.2, dim(pc("dwarf_willow", 1), 0.75), pc("dwarf_willow", 1).lerp(pc("dwarf_willow", 2), r()), PETAL, 0.2)
+						leaf(last.lerp(next, r()), Vector3(cos(b), rr(0.3, 0.9), sin(b)), 0.042, 0.032, 0.2, dim(pc("creeping_willow", 1), 0.75), pc("creeping_willow", 1).lerp(pc("creeping_willow", 2), r()), PETAL, 0.2)
 					last = next
-				stem(last, last + Vector3(0, 0.05, 0), 0.008, 0.005, pc("dwarf_willow", 3), pc("dwarf_willow", 3), 5, 0.1)
+				stem(last, last + Vector3(0, 0.05, 0), 0.008, 0.005, pc("creeping_willow", 3), pc("creeping_willow", 3), 5, 0.1)
 		"reindeer_moss":                                    # lichen like small pale corals, crisp and branching
 			for i in 9:
 				var p := _spot(0.20)
@@ -689,7 +695,7 @@ func _make(kind: String) -> void:
 				for k in 6:
 					for j in 3:
 						var b := a + TAU * float(j) / 3.0 + 1.0 * float(k)
-						leaf(t - Vector3(0, 0.022 * float(k), 0), Vector3(cos(b), 0.5, sin(b)), 0.028, 0.012, 0.2, pc("bog_asphodel", 2), pc("bog_asphodel", 3), PETAL, 1.0), 1, 0.07, "#a08a40")
+						leaf(t - Vector3(0, 0.022 * float(k), 0), Vector3(cos(b), 0.5, sin(b)), 0.028, 0.012, 0.2, pc("bog_asphodel", 2), pc("bog_asphodel", 3), PETAL, 1.0), 1, 0.07, hx("bog_asphodel", 1))
 		"bilberry":                                         # a knee-low bush, small leaves here and there gone red, dark berries under them
 			for i in 7:
 				var a := TAU * float(i) / 7.0 + rr(-0.3, 0.3)
@@ -730,7 +736,7 @@ func _make(kind: String) -> void:
 				for k in 6:
 					for j in 2:
 						var b := a + PI * float(j) + 1.3 * float(k)
-						head(t - Vector3(0, 0.042 * float(k), 0) + Vector3(cos(b), 0, sin(b)) * 0.022, 5, 0.036, 0.015, 0.35, pc("asphodel", 2), pc("asphodel", 3), pc("asphodel", 4), 0.004, Vector3(cos(b), 0.0, sin(b)) * 0.9), 0, 0.1, "#a0ac8c")
+						head(t - Vector3(0, 0.042 * float(k), 0) + Vector3(cos(b), 0, sin(b)) * 0.022, 5, 0.036, 0.015, 0.35, pc("asphodel", 2), pc("asphodel", 3), pc("asphodel", 4), 0.004, Vector3(cos(b), 0.0, sin(b)) * 0.9), 0, 0.1, hx("asphodel", 1))
 		"hartstongue":                                      # undivided straps of fern out of the cracks of the stone
 			for i in 9:
 				var a := TAU * float(i) / 9.0 + rr(-0.2, 0.2)
@@ -998,7 +1004,7 @@ func _make(kind: String) -> void:
 				for k in 3:
 					var b := a + TAU * float(k) / 3.0
 					leaf(p + Vector3(cos(b), 0, sin(b)) * rad * 0.30 + Vector3(0, rad * 0.42, 0), Vector3(cos(b), -0.46, sin(b)), rad * 0.60, 0.012, 0.0, pc(kind, 2), pc(kind, 2), GLOW, 0.0)
-		"iron_fern":                                        # stiff black fronds, rust along the edge
+		"rust_fern":                                        # stiff black fronds, rust along the edge
 			for i in 7:
 				var a := TAU * float(i) / 7.0 + rr(-0.2, 0.2)
 				var way := Vector3(cos(a), 1.1, sin(a)).normalized()
@@ -1183,7 +1189,7 @@ func _make(kind: String) -> void:
 						head(q - Vector3(0, 0.035, 0), 5, 0.040, 0.020, 0.9, pc(kind, 2), pc(kind, 3), pc(kind, 2), 0.0, Vector3(0, -1.9, 0) + way * 0.3)
 					else:
 						gemlet(q + Vector3(0, 0.014, 0), 0.015, pc(kind, 5))
-		"witch_knot":                                       # three peeled sticks bound with red thread, small bones hung in them. Who?
+		"stick_knot":                                       # three peeled sticks bound with red thread, small bones hung in them. Who?
 			var top := Vector3(0, 0.46, 0)
 			for i in 3:
 				var a := TAU * float(i) / 3.0
@@ -1273,7 +1279,7 @@ func _make(kind: String) -> void:
 				y += thick * 0.94
 			for i in 5:
 				gemlet(_spot(0.26) + Vector3(0, 0.012, 0), rr(0.018, 0.030), pc(kind, 0))
-		"horseshoe_vetch":                                  # mats of yellow over the thin turf, blue butterflies' only bread
+		"down_vetch":                                  # mats of yellow over the thin turf, blue butterflies' only bread
 			for i in 12:
 				var p := _spot(0.25)
 				var a := r() * TAU
