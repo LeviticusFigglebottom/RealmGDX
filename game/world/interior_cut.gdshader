@@ -9,10 +9,55 @@ uniform vec3 hero = vec3(0.0);           // the hero's feet
 uniform vec3 foe = vec3(0.0);            // the chest of whoever he is locked on (or his own)
 uniform float glow = 0.0;
 
+// Up to two round rooms this piece of wall belongs to: middle x, z and half sizes x, z; then floor, ceiling and 1 when it has
+// eight flat sides, all in the mesh's own metres (ValleySiteDungeons.mark_rounds). 0 = none.
+instance uniform vec4 round_a = vec4(0.0);
+instance uniform vec4 round_a_up = vec4(0.0);
+instance uniform vec4 round_b = vec4(0.0);
+instance uniform vec4 round_b_up = vec4(0.0);
+
+const float VOX = 0.0625;
+
 varying vec3 wp;
+
+// A round wall goes round in steps, and a lamp beside it lit one face of every step and left the other dark: corrugated iron.
+// The faces of the ring itself, and no other, take their light as the curve they stand for. Whatever stands in the room (stairs,
+// pillars) or lies further into the wall (a doorway's cheeks) keeps its edges, and so does every room with straight walls.
+vec3 round_normal(vec3 v, vec3 n, vec4 r, vec4 up) {
+	if (r.z <= 0.0 || v.y < up.x - 0.001 || v.y > up.y + 0.001) {
+		return n;
+	}
+	vec2 d = v.xz - r.xy;
+	vec2 inward;
+	float off;                                    // metres past the ideal wall
+	if (up.z > 0.5) {
+		if (abs(d.x) > r.z - 1.5 * VOX || abs(d.y) > r.w - 1.5 * VOX) {
+			return n;                             // one of the four walls that stand straight
+		}
+		vec2 g = sign(d) / r.zw;
+		inward = -normalize(g);
+		off = (abs(d.x) / r.z + abs(d.y) / r.w - 1.42) / length(g);
+	} else {
+		vec2 g = d / (r.zw * r.zw);
+		float q = length(d / r.zw);
+		inward = -normalize(g);
+		off = (q - 1.0) * q / max(length(g), 0.001);
+	}
+	if (abs(off) > 1.6 * VOX || dot(inward, n.xz) < 0.0) {
+		return n;
+	}
+	return vec3(inward.x, 0.0, inward.y);
+}
 
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	if (abs(NORMAL.y) < 0.1) {
+		vec3 n = NORMAL;
+		NORMAL = round_normal(VERTEX, n, round_a, round_a_up);
+		if (NORMAL == n) {
+			NORMAL = round_normal(VERTEX, n, round_b, round_b_up);
+		}
+	}
 }
 
 // 1 where p stands between the lens and a body whose chest is at `c`.

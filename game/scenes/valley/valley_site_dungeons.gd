@@ -447,13 +447,15 @@ func _assembly(slot: int, prep: Dictionary, ctx: Dictionary) -> Array:
 		if not (faces[i] as PackedVector3Array).is_empty():
 			steps.append(["shape", _as_shape.bind(body, i, faces[i])])
 	var meshes: Array = prep.get("meshes", [])
+	var rounds := rounds_of(prep.built, prep.local_off)
+	var wide := ((prep.built as Dictionary).volume as VoxelVolume).get_size().x
 	if not meshes.is_empty():
 		var vis := Node3D.new()
 		vis.name = "DungeonVisuals"
 		n.add_child(vis)
 		for i2 in meshes.size():
 			if meshes[i2] != null:
-				steps.append(["mesh", func() -> void: vis.add_child(_vis_node(i2, meshes[i2], world.get(&"dungeon_view")))])
+				steps.append(["mesh", func() -> void: vis.add_child(mark_rounds(_vis_node(i2, meshes[i2], world.get(&"dungeon_view")), i2, wide, rounds, prep.local_off))])
 		steps.append(["dressing", _as_dressing.bind(vis, prep)])
 		if prep.get("water_mesh", null) != null:
 			steps.append(["water", _as_water.bind(n, prep)])
@@ -557,6 +559,39 @@ static func _vis_node(i: int, mesh: ArrayMesh, view: Variant) -> MeshInstance3D:
 	mi.name = "Vis_%d" % i
 	mi.mesh = mesh
 	_dress_mesh(mi, view)
+	return mi
+
+
+## The round rooms of a level: [[middle x, z, half x, half z], [floor, ceiling, 1 with eight sides, 0]] each, in the mesh's metres.
+static func rounds_of(built: Dictionary, off: Vector3) -> Array[PackedVector4Array]:
+	var out: Array[PackedVector4Array] = []
+	for r: Dictionary in (built.get("rooms", {}) as Dictionary).values():
+		var shape := String(r.get("shape", ""))
+		if not (shape in ["round", "tower", "octagon"]):
+			continue
+		var lo := (Vector3(r.lo as Vector3i) + off) * S
+		var hi := (Vector3(r.hi as Vector3i) + off) * S
+		out.append(PackedVector4Array([Vector4((lo.x + hi.x) * 0.5, (lo.z + hi.z) * 0.5, (hi.x - lo.x) * 0.5, (hi.z - lo.z) * 0.5),
+			Vector4((float(r.floor_y) + off.y) * S, hi.y, 1.0 if shape == "octagon" else 0.0, 0.0)]))
+	return out
+
+
+## Tells drawn piece `i` of a level `wide` voxels across which round rooms' walls it holds (interior_cut.gdshader, round_a and round_b).
+static func mark_rounds(mi: MeshInstance3D, i: int, wide: int, rounds: Array[PackedVector4Array], off: Vector3) -> MeshInstance3D:
+	var row := ceili(float(wide) / VIS_CHUNK)
+	var x0 := (float(posmod(i, row) * VIS_CHUNK) + off.x) * S
+	var z0 := (float(floori(float(i) / float(row)) * VIS_CHUNK) + off.z) * S
+	var w := VIS_CHUNK * S
+	var n := 0
+	for r: PackedVector4Array in rounds:
+		var a := r[0]
+		if a.x + a.z < x0 or a.x - a.z > x0 + w or a.y + a.w < z0 or a.y - a.w > z0 + w:
+			continue
+		if n == 2:
+			break
+		mi.set_instance_shader_parameter(&"round_a" if n == 0 else &"round_b", a)
+		mi.set_instance_shader_parameter(&"round_a_up" if n == 0 else &"round_b_up", r[1])
+		n += 1
 	return mi
 
 
@@ -1079,7 +1114,7 @@ func _rebuild_chunks(slot: int, chunks: Array) -> void:
 			if mi != null:
 				mi.queue_free()
 		elif mi == null:
-			vis.add_child(_vis_node(i, m, world.get(&"dungeon_view")))
+			vis.add_child(mark_rounds(_vis_node(i, m, world.get(&"dungeon_view")), i, sz.x, rounds_of(st.built, off), off))
 		else:
 			mi.mesh = m
 			_dress_mesh(mi, world.get(&"dungeon_view"))
