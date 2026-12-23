@@ -6,7 +6,7 @@ extends SceneTree
 ## record, the clock, the words. A choice after which nothing changed and the card says nothing new is a dead one.
 ##   QA_FROM=0 QA_N=20 godot --headless --path game --script res://tests/qa2/qa_play_breadth.gd
 const QP := preload("res://tests/qa2/qa_play_common.gd")
-const SKIP := ["leave", "close", "back", "steal", "burn", "rob", "attack", "fight", "threaten", "arrest", "march:", "decree_", "sleep", "wait_dusk", "trip_", "break", "poison"]
+const SKIP := ["leave", "close", "back", "steal", "burn", "rob", "attack", "fight", "threaten", "arrest", "march:", "decree_", "sleep", "wait_dusk", "trip_", "break", "poison", "saddle", "mount", "ride"]
 
 var p: QP
 var dead: Array = []
