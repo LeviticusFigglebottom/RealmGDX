@@ -402,6 +402,9 @@ $godotSuites = @(
     # Cloud SK magic, foes: the rules, bodies and the bone lich without a valley; then a hedge-caster met on the road, live.
     @{ Name = "test_sk_magic_foes_keys"; Script = "res://tests/sk/test_sk_magic_foes_keys.gd" },
     @{ Name = "test_sk_magic_foes"; Script = "res://tests/sk/test_sk_magic_foes.gd" },
+    # Cloud SK magic, balance: casters and fighters of the third hour against the same foes, on the game's own fight code
+    # with no valley (docs/cloud/sk/MAGIC_CURVES.md; about two and a half minutes; the wide sweep is SK_BALANCE="hours=...").
+    @{ Name = "test_sk_balance"; Script = "res://tests/sk/test_sk_balance.gd" },
     # Cloud SK part finesse: short blades, bows, riding learned by doing and their perks felt live, from New Journey.
     @{ Name = "test_sk_finesse"; Script = "res://tests/sk/test_sk_finesse.gd" },
     # Cloud SK part finesse: the finesse keys' consumers called with and without each perk (no valley).

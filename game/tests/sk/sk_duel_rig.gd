@@ -418,6 +418,8 @@ func fight(fight_id: String, p_seed: int, style := {}) -> Dictionary:
 	_seed = p_seed
 	_chain = ((FIGHTS[fight_id] as Dictionary).get("chain", [fight_id]) as Array).duplicate()
 	_pause = 0.0
+	_t = 0.0
+	_fought = 0.0
 	ce.sim_time = 0.0
 	ce._brain = CombatBrain.new(p_seed)
 	ce.world_seed = p_seed
@@ -426,6 +428,24 @@ func fight(fight_id: String, p_seed: int, style := {}) -> Dictionary:
 	hero.revive(AT + Vector3(0.0, 0.05, 0.0), 0.0)
 	hero.vitals.reset()
 	hero.velocity = Vector3.ZERO
+	hero.knock = Vector3.ZERO
+	hero._pending_knock = Vector3.ZERO
+	hero._pending_react = []
+	hero._hit_ids = {}
+	hero._chain = 0
+	hero._clock = 0.0
+	hero._last_attack_clock = -10.0
+	hero._block_t = 99.0
+	hero._riposte = 0.0
+	hero.sprint_ramp = 0.0
+	hero.fsm.hitstop = 0.0
+	hero.fsm.dodge_cd = 0.0
+	hero.fsm.next_windup = 1.0
+	hero.fsm._queued = []
+	(hero as Hero)._skip = 0
+	(hero as Hero)._late = 0.0
+	lv._staff_charge_t = 0.0
+	lv.weapon_loadout.reset_combo()
 	hero.command(&"block", {"on": false})
 	hero.command(&"move", {"dir": Vector3.ZERO})
 	for it: ItemModel in lv.valley_gear.gear.ledger.list_items(SLOT):
@@ -437,9 +457,8 @@ func fight(fight_id: String, p_seed: int, style := {}) -> Dictionary:
 	w["cur"] = w["max"]
 	w["last_cast"] = -1e9
 	w["hushed_until"] = -1e9
+	sp.selection[SLOT] = 0
 	(craft._st(SLOT))["rot_day"] = -1
-	_t = 0.0
-	_fought = 0.0
 	_res = {}
 	bot = Bot.new(self, style)
 	await _over
