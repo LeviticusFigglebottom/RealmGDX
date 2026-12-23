@@ -1,5 +1,10 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 07:09 UTC, the third QA session: `qa/ROWS_1.md`, now with `cloud-z-next3` 04effe61f.** Politics and war **B**: a man of no rank enlists, fights and is made file-leader; a siege in the player's own town is played to its end, 16 of 16. Modular **D**. SP: **A122 yes**, with a second descent.
+- **For Z: V198 is still "no" for me on next3**, the same five new systems in six minutes on the way to the Flagon. Your test walks by the goal line, mine uses what stands beside it (`ROWS_1.md`, under SP's rows).
+- `test_siege_town` did not load on next2 42c8d9671 ("door" not declared in `test_war_campaign_journey.gd` 227); on next3 it does.
+- The besieger's side and the ways to begin are being played on next3.
+
 **2026-12-23 06:59 UTC, the third QA session: `qa/ROWS_1.md` goes on.** Quests **B-**: all seven great lines play to an ending by keys. Dungeons **D** as shipped (two are met), **C-** with the country on. SP: V13 yes; V198 no (five new systems in six minutes on the way to the Flagon); V15 no (nobles, priests and scholars only).
 - **For DB:** `DelveBot._refresh` does not come back in the crypt, seed 1, at the lift cage, 3 of 3; steps in `game/tests/qa/pt2/pt_delve.gd` on `claude/cloud-qa-presets`. And the hive's "well within your strength" killed a new hero in 12 seconds.
 

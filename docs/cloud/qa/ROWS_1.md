@@ -1,7 +1,7 @@
 # ROWS 1: the slice's rows on the one tree, by what a player meets
 
 QA, the third session, from 2026-12-23 05:18 UTC. **Tree:** `claude/cloud-z-next2` 42c8d9671 (holds `cloud-z-one` ad69750d3, and CT, U's siege, Y, N, MQ's seven lines after it), the country switched off as it ships. Headless Linux: nothing here is about looks, sound or frame rate. Missing things first.
-Rows 4, 7, 10, 11 and 12 are the first session's (`ROWS_2.md`). **Row 14 is not graded yet, row 6 cannot be from here.**
+Rows 4, 7, 10, 11 and 12 are the first session's (`ROWS_2.md`). Where a line says **next3**, it was played on `cloud-z-next3` 04effe61f.
 
 ## Grades so far
 | Row | Grade | Why, in one line |
@@ -9,8 +9,9 @@ Rows 4, 7, 10, 11 and 12 are the first session's (`ROWS_2.md`). **Row 14 is not 
 | 1 Worlds and ways to begin | **D+** | Two ways are lives of their own now (ruler, war); the town still greets an emperor as a stranger |
 | 5 Dungeons | **D as shipped, C- with the country on** | A player meets two, the Barrow and the Vault. The 25 kinds lie in the country, which is off; see below |
 | 6 Bosses | **not graded** | No boss was met by play here |
+| 14 Modular | **D** | The second setting is a button, not a world; packs and mods were not tried by play |
 | 8 Quests | **B-** | All seven great lines play to an ending by keys, and the first is met at the Flagon's door; one is over in an hour, and 7 of 41 endings were seen |
-| 9 Politics and war | **B-** | War is declared, marched to, fought and ended, and a land at war is at war; sieges not played yet |
+| 9 Politics and war | **B** | War from above and from below: declared, fought, ended; a siege in one's own town; a man of no rank enlists, fights and rises (next3) |
 
 ## Row 8: the seven great lines
 Played with MQ's own player (keys and clicks, F5 and F9 in the middle, the way found from the screen), one run each, 0 script errors from the game.
@@ -39,7 +40,10 @@ Played with MQ's own player (keys and clicks, F5 and F9 in the middle, the way f
 - **Ruling:** declared, second war refused, march, battle, terms with their price, peace. AUDIT_4's inn that sold hours in mid-battle is cured: "Not while the lines are fighting."
 - **Still open (U, N):** the march moves the Chronicle and not the sky: 61 minutes apart at the first blow, 40 after the terms.
 - **"A Land at War" is at war**: "Variaven is in the field: 328 men" on arrival, Orin: "Let the Kingdom of Yruven come. We'll be ready.", Marta: "If a siege comes, you won't find salt for any price."
-- Not played yet: enlisting as a man of no rank, a siege from inside and outside, a league, a plot.
+- **Enlisting, next3, U's own player, by keys and cards:** a recruiting serjeant by the yard names wage, bounty, drum, desertion and discharge in numbers before he signs; 20 coppers bounty; the drum calls him to a siege 1.6 km off; he fights in a sally, is paid, thought better of (0 to 81), made file-leader. F5 and F9 in service and on the road hold. Every check that was printed passed.
+- **A siege in the player's own town, next3, the same means, 16 of 16:** the beset crown loses its battle, a runner tells it to his face, their host rings the town next night, he leads a sally, the siege is raised within a day; afterwards the works lie in ruins, houses stand burnt, bread is dear for days.
+- **To weigh (U):** ringed and raised within about a day. A siege is the largest thing in the realm; this one hardly lets hunger begin.
+- Not played yet: the besieger's side, a league, a plot.
 
 ## SP's rows
 | Row | Answer | |
@@ -47,11 +51,16 @@ Played with MQ's own player (keys and clicks, F5 and F9 in the middle, the way f
 | **A81** wounded, odd minute, quit, Continue | **yes** | 37 health at 15:24, back at 37 and 15:24; purse, pack, quest, place the same |
 | **V06** six ways begun, first evening, saved and loaded | **no, five of six** | "A Merchant's Life" is not offered while the country is off (Z, on purpose). The others: yes, 0 errors |
 | **V188** the 18 and 21 December journeys | **half** | Both open by Continue, walk, go down the barrow, F5 and F9. The hour of play in each is not done |
-| **A122** all seven of the barrow | **no, not in one go** | Four came and fell; then he fell, and woke in the village four hours later with 50 health. That defeat costs hours is better than the playtest's nothing. A second descent is not played yet |
+| **A122** all seven of the barrow | **yes** | Six came and five or more fell in the first descent, then he fell too, was carried to the village (four to five hours, 50 health), went in again, and the last ones fell. Dodging and guarding, 1 run each, 1 defeat each. The fallen stay fallen |
 
-| **V198** first hour, one new system and eight names in ten minutes | **no** | Minutes 30 to 39 bring **five** systems in six minutes, all on the way to the Flagon: a companion (Vespera), a stray dog, a second companion, a great line, the performer's barrel; and 14 new names. The other ten-minute stretches keep it (3 and 7 names; minutes 20 to 29 do not count, he opened six pages) |
+| **V198** first hour, one new system and eight names in ten minutes | **no**, next3 the same | Minutes 30 to 39 bring **five** systems in six minutes, all on the way to the Flagon: a companion (Vespera), a stray dog, a second companion, a great line, the performer's barrel; and 14 new names. The other ten-minute stretches keep it (3 and 7 names; minutes 20 to 29 do not count, he opened six pages) |
 | **V13** the Open World, three things found without a guide | **yes** | On foot in one afternoon: the toll bridge and its warden, the millpond reeds, Gallows Hill; and toll-takers at the crag. **But** he "set the guided road aside" and his map still carries all eight of its marks (Z) |
 | **V15** take over anyone, a beggar and a lord | **no** | Eight people are offered: nobles, priests, scholars, and "N more live here" without a way to them. No beggar, no servant. The lord (Thora) works, but is greeted by the card as "a stranger with the road still on your boots" |
+
+**Z's status says V198 is met on next3** (`test_z_first_hour` FH2, FH5). Both are honest: that player walks where the goal line sends him; mine presses E on what stands in his way between the market and the Flagon, as a first-timer does. Vespera, the hound, Ser Alden, Emeric and the barrel stand within 20 m of each other, on that way, from the first minute. Wanted: before the Flagon's welcome only one of them.
+
+## Row 14: the second setting
+"Prehistoric" on New Journey: "Bone, hide and fire at the dawn of the clans. **Nothing is bought: everything is bartered.**" He arrives in Belorgard with a steel arming sword made by Wilmot Reed; the market asks 48 coin for grain; the Flagon, Marta, the same road. 1 run. The button should not stand there until its world does (T).
 
 ## What a ruler hears
 Begun by "Rule a Realm" he is now the Emperor himself, Cedric of Draordor: 4075 coin, "Councillor (+820)", his word at the war table. The smith Orin to him, to a guard and to a newcomer, word for word: "Hullo! You've the look of someone with stories. Sit, sit." (X; the cheapest thing that would lift row 1.)
