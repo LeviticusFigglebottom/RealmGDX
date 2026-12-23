@@ -4679,6 +4679,7 @@ func action_cast_composed(index: int = -1) -> Dictionary:
 	var recipe := sp.select_composed_spell(local_slot, index) if index >= 0 else (sp.m9_bridge.selected_composed_of(local_slot) if sp.m9_bridge != null else {})
 	if recipe.is_empty():
 		return {"ok": false, "why": "no composed spell"}
+	recipe = ValleyMagicLife.feed(self, local_slot, recipe)      # cloud SK: what the reagent pouch adds
 	var shot := _solve_shot(34.0, 0.0, 0.4)
 	var from: Vector3 = shot["muzzle"]
 	var to: Vector3 = shot["aim_point"]

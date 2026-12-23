@@ -50,6 +50,14 @@
  "staff": {"base_id": "wpn.blunt.staff", "tier": "iron", "price_cp": 45},
  "hint_after_casts": 5,
  "flourish_level": 20,
+ "pouch": {
+  "doc": "Reagents (docs/MAGIC.md: they multiply strength, never reach). At the writing table one measure of a school's stuff goes from the pack into the caster's pouch and is good for `casts` written spells of that school, each `strength` times as strong and `lasts` times as lasting. most: casts of one school a pouch holds. level: the practice it asks. from: what feeds a school (goods of the stalls, or what is gathered). The spells every staff knows take none.",
+  "casts": 6, "most": 12, "strength": 1.35, "lasts": 1.5, "level": 8,
+  "from": {
+   "heat": {"goods": "timber"}, "cold": {"goods": "stone"}, "charge": {"goods": "iron"}, "water": {"flora": "herbs"},
+   "earth": {"goods": "stone"}, "rot": {"flora": "mushrooms"}, "sanctity": {"goods": "cloth"}
+  }
+ },
  "journey": {
   "doc": "What the journey's own rules make of learning (New Journey). price: a lesson's price by magic.prevalence; none teaches nobody. lore_price: the least and the most that magic.lore_density (0.5 = dear, 2 = cheap, 0 = no teacher, shrine or tome) multiplies it by. magic.learning_speed quickens practice and shortens lessons; magic.spellmaking tutor_only moves the writing to the teacher's card.",
   "price": {"none": 1.0, "rare": 1.5, "common": 1.0, "everywhere": 0.7}, "lore_price": [0.6, 2.0]

@@ -299,5 +299,27 @@
   "refuse_full": "You hold {max} bindings already. Let go of one first.",
   "refuse_unknown": "You have not learned that school.",
   "refuse_goods": "You are short of {goods}. The smithy trades metal, the wise-woman's bench herbs."
+ },
+ "pouch": {
+  "menu": "Fill the bag of powders",
+  "menu_hint": "A measure of the right stuff makes the next marked callings of a power hit harder and last longer.",
+  "holds": "Your bag of powders",
+  "empty": "empty",
+  "row": "{stuff} for {name}",
+  "hint": "You carry {have}. One measure feeds {casts} marked callings. The bag holds {now} for it.",
+  "full": "There is room for no more of it.",
+  "lacks": "You carry none.",
+  "level": "You need more practice first: {skill} {level}.",
+  "filled": "{stuff}, ground small and tied in gut: {now} marked callings of {name} will take it.",
+  "spent": "The last of the {stuff} is gone from your bag.",
+  "stuff": {
+   "heat": "Charred pine",
+   "cold": "River pebble",
+   "charge": "Sky-stone dust",
+   "water": "Crushed mint",
+   "earth": "Rock dust",
+   "rot": "Black mushroom",
+   "sanctity": "White ash"
+  }
  }
 }
