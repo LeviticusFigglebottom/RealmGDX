@@ -182,6 +182,8 @@ var skill_mods: Dictionary = {}
 ## much a hard landing checks the stride).
 var athletic_mods: Dictionary = {}
 var _block_t := 99.0          # seconds since the guard went up (parry window)
+var _guard_broken_row := 0      # his guard beaten down so often without his having answered a blow or landed one
+var _guard_broken_at := -1e9    # when last
 var _guard_kept := false      # it came up by itself, the button still down
 var _riposte := 0.0           # seconds left of the riposte window after a parry
 ## The one parry authority for a player body (P3 combat-feel ruling, docs/prod/combat-feel/README.md): when the host
@@ -995,7 +997,27 @@ func emit_anim_event(kind: StringName, extra := {}) -> void:
 
 
 ## A host resolved this actor's blow itself (valley melee vs encounter fighters): the contact beat.
+## How often his guard has been beaten down running (see _pressed_home).
+func guard_broken_row() -> int:
+	return _guard_broken_row
+
+
+## His guard is beaten down once more. True when that is once too often: the player's own guard, `in_row` times with no
+## blow blocked, parried, rolled from or landed between, none longer than `forget_s` after the last.
+func _pressed_home() -> bool:
+	if not is_player():
+		return false
+	var ph: Dictionary = (CombatData.vitals().get("guard", {}) as Dictionary).get("press_home", {})
+	_guard_broken_row = _guard_broken_row + 1 if _clock - _guard_broken_at <= float(ph.get("forget_s", 12.0)) else 1
+	_guard_broken_at = _clock
+	if _guard_broken_row < int(ph.get("in_row", 3)):
+		return false
+	_guard_broken_row = 0
+	return true
+
+
 func notify_contact(result: StringName, point: Vector3, target_id: Variant = 0) -> void:
+	_guard_broken_row = 0
 	emit_anim_event(&"contact", {result = result, point = point, target_id = target_id})
 
 
@@ -1779,6 +1801,7 @@ func receive_hit(info: Dictionary) -> StringName:
 	if is_down():
 		return &"dead"
 	if fsm.invulnerable():
+		_guard_broken_row = 0
 		return &"dodged"
 	last_hit = info
 	var push: Vector3 = info.push
@@ -1809,6 +1832,7 @@ func receive_hit(info: Dictionary) -> StringName:
 		if not needs_match or matched:
 			var in_window := false if _guard_kept else bool(parry_judge.call()) if parry_judge.is_valid() else _block_t <= CombatRules.parry_window(family, stance)
 			if in_window and not info.get("guard_break", false):
+				_guard_broken_row = 0
 				_riposte = float((CombatData.vitals().get("parry", {}).get("result", {}) as Dictionary).get("riposte_window", 0.6))
 				noise.emit(&"parry", global_position)
 				anim.block_impact(1.2)
@@ -1816,7 +1840,17 @@ func receive_hit(info: Dictionary) -> StringName:
 				hit_taken.emit(info)
 				return &"parried"
 			var bc := CombatRules.block_cost(float(info.damage), family, stance, mode, caught_on())
-			if info.get("guard_break", false) or vitals.is_winded() or float(bc.cost) > vitals.stamina:
+			var breaks: bool = info.get("guard_break", false) or vitals.is_winded() or float(bc.cost) > vitals.stamina
+			if breaks and _pressed_home():
+				# A guard beaten down again and again, and nothing done about it: this one comes through it and shoves him
+				# aside, out of the corner he stood in (vitals.json guard.press_home).
+				var ph: Dictionary = (CombatData.vitals().get("guard", {}) as Dictionary).get("press_home", {})
+				vitals.spend(float(bc.cost))
+				push = push.rotated(Vector3.UP, deg_to_rad(float(ph.get("aside_deg", 60.0))) * (1.0 if actor_id % 2 == 0 else -1.0))
+				info.knock = float(info.knock) + float(ph.get("knock_add", 1.6))
+				info.pressed = true
+				noise.emit(&"guard_break", global_position)
+			elif breaks:
 				vitals.spend(float(bc.cost))
 				fsm.stagger(float((CombatData.vitals().get("guard", {}).get("guard_break", {}) as Dictionary).get("time", 0.9)))
 				_pending_knock += push * float(info.knock) * 0.8
@@ -1824,21 +1858,23 @@ func receive_hit(info: Dictionary) -> StringName:
 				emit_anim_event(&"block_impact", {result = &"guard_break", point = info.get("point", global_position), heavy = info.heavy})
 				hit_taken.emit(info)
 				return &"guard_break"
-			vitals.spend(float(bc.cost))
-			vitals.hp -= float(info.damage) * float(bc.pass_frac)
-			info.passed = float(info.damage) * float(bc.pass_frac)
-			fsm.blocked_hit()
-			if stance == &"guard":
-				fsm.next_windup = 0.6             # Guard: after a block the next windup is x0.6 (counter)
-			_pending_knock += push * float(info.knock) * 0.35
-			_pending_react = [global_transform.basis.inverse() * push, 0.35]
-			anim.block_impact(1.4 if info.heavy else 0.8)
-			emit_anim_event(&"block_impact", {result = &"blocked", point = info.get("point", global_position), heavy = info.heavy})
-			noise.emit(&"block", global_position)
-			hit_taken.emit(info)
-			if vitals.hp <= 0.0:
-				_fall(info, push, flags)
-			return &"blocked"
+			else:
+				_guard_broken_row = 0
+				vitals.spend(float(bc.cost))
+				vitals.hp -= float(info.damage) * float(bc.pass_frac)
+				info.passed = float(info.damage) * float(bc.pass_frac)
+				fsm.blocked_hit()
+				if stance == &"guard":
+					fsm.next_windup = 0.6             # Guard: after a block the next windup is x0.6 (counter)
+				_pending_knock += push * float(info.knock) * 0.35
+				_pending_react = [global_transform.basis.inverse() * push, 0.35]
+				anim.block_impact(1.4 if info.heavy else 0.8)
+				emit_anim_event(&"block_impact", {result = &"blocked", point = info.get("point", global_position), heavy = info.heavy})
+				noise.emit(&"block", global_position)
+				hit_taken.emit(info)
+				if vitals.hp <= 0.0:
+					_fall(info, push, flags)
+				return &"blocked"
 	var dmg := float(info.damage)
 	var before := vitals.hp
 	vitals.hp -= dmg

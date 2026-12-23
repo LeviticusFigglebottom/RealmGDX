@@ -113,6 +113,8 @@ func _run() -> void:
 	var b := sd.banner(slot, entry_room, lv.local_slot)
 	print("     banner: %s | %s | %s" % [b.get("room_label", ""), b.get("purpose_label", ""), b.get("story_line", "")])
 	_ok(String(b.get("purpose_label", "")) != "" and String(b.get("story_line", "")).length() > 20, "SR2 the entry banner names the room's purpose and the dungeon's story")
+	# (nobody at him from here on: with a foe at his side the key reads no clue, ValleyKeyGate, test_bout_and_guard)
+	lv.player_ctrl.lock.providers.clear()
 	# SR3: clues by the interact key
 	var save := SiteDungeonSave.of(lv.session)
 	var sid := String(st0.site_id)
