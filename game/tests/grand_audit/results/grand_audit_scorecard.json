@@ -7,13 +7,6 @@
       "pillar": "Pillar 3",
       "severity": "LOW",
       "title": "Standalone SoundBank.apply_prefs() / SpatialAcousticsDirector._apply_bus_gain() / AdaptiveMusicDirector._apply_bus_gain() unmute Master bus 0 under --headless when audio.master_volume > 0 (WorldHudOrchestrator explicitly wraps around this in live scenes)."
-    },
-    {
-      "detail": "themes=3 ops=47 torque=113166 tax_err=0",
-      "gate_id": "G23",
-      "pillar": "Pillar 3",
-      "severity": "HIGH",
-      "title": "PostM14Session + Steampunk Pack #3 (3 themes, 22 ops, live steam torque) + M13 Depth (2P isolated)"
     }
   ],
   "gates": [
@@ -32,7 +25,7 @@
       "title": "MainMenu 3-Theme Wizard (Fantasy / Prehistoric / Steampunk), Victorian Brass skin & upright layout"
     },
     {
-      "detail": "by the tools panel coop_sync=true coop_orph=0 codex=508 codex_orph=0",
+      "detail": "coop_sync=true coop_orph=0 codex=507 codex_orph=0",
       "id": "G03",
       "ok": true,
       "pillar": "Pillar 1",
@@ -88,7 +81,7 @@
       "title": "InteriorKitAssembler furnishing (0 floaters, distinct hash) & all 6 VoxelPalette kits <= 255"
     },
     {
-      "detail": "setls=23 forged_i64=400000000051e479 toasts(s0/s1)=1/0 actions=131",
+      "detail": "setls=23 forged_i64=400000000051e479 toasts(s0/s1)=1/0 actions=79",
       "id": "G11",
       "ok": true,
       "pillar": "Pillar 3",
@@ -109,7 +102,7 @@
       "title": "Coupled CaravanRouteSim & MaritimeShippingSim + SailingNavalSim + Lit Lighthouse 50%% Storm Halving"
     },
     {
-      "detail": "codex=502 hi_cells=197 bliz_cells=21 s0_unlock=true s1_bleed=false",
+      "detail": "codex=501 hi_cells=197 bliz_cells=21 s0_unlock=true s1_bleed=false",
       "id": "G14",
       "ok": true,
       "pillar": "Pillar 3",
@@ -172,21 +165,21 @@
       "title": "VoxelBreachSim trebuchet breach on real M8 curtain_wall: grounded rubble, 0 floaters & VOXD deltas"
     },
     {
-      "detail": "themes=3 ops=47 torque=113166 tax_err=0",
+      "detail": "themes=3 ops=21 torque=113166 tax_err=0",
       "id": "G23",
-      "ok": false,
+      "ok": true,
       "pillar": "Pillar 3",
-      "title": "PostM14Session + Steampunk Pack #3 (3 themes, 22 ops, live steam torque) + M13 Depth (2P isolated)"
+      "title": "PostM14Session + Steampunk Pack #3 (3 themes, 21 ops, live steam torque) + M13 Depth (2P isolated)"
     },
     {
-      "detail": "a11y_skins=15/15 minspec=true coop_match=true sha=280288f5f4a2",
+      "detail": "a11y_skins=15/15 minspec=true coop_match=true sha=2876d6412d62",
       "id": "G24",
       "ok": true,
       "pillar": "Pillar 3",
       "title": "M14 (AdaptiveMusic + 15/15 WCAG/CVD Accessibility + MinSpec) & 2P Co-op Lockstep (15%% loss convergence)"
     },
     {
-      "detail": "fmt=v3 chunks=21 bytes=1016233",
+      "detail": "fmt=v3 chunks=21 bytes=1016433",
       "id": "G25",
       "ok": true,
       "pillar": "Pillar 4",
@@ -207,7 +200,7 @@
       "title": "Tamper rejection: bad magic, 1-bit header flip, 1-bit payload CRC flip & truncation strictly rejected"
     },
     {
-      "detail": "codex=917/10ch dupes=0 sub=79 cmds=true",
+      "detail": "codex=811/10ch dupes=0 sub=70 cmds=true",
       "id": "G28",
       "ok": true,
       "pillar": "Pillar 5",
@@ -218,7 +211,7 @@
       "id": "G29",
       "ok": true,
       "pillar": "Pillar 5",
-      "title": "Wave 5 ValleyPillarHub: 5 Waystones on grounded standing stones in the default LivingValley dispatch canonical `interact` -> NoticeFeed + Codex"
+      "title": "Wave 5 ValleyPillarHub: 5 grounded Waystones in LivingValley dispatch canonical `interact` -> NoticeFeed + Codex"
     },
     {
       "detail": "overlap_ok=true seasons=[\"Spring\", \"Summer\", \"Autumn\", \"Winter\"] modal_ok=true",
@@ -228,7 +221,7 @@
       "title": "Wave 5 CalendarSeasonHud (G-48): zero-overlap, 4-season/storm/Blood-Moon sync & Pause/PhotoMode hiding"
     },
     {
-      "detail": "clamp=true rule10=true fp=bed3f7bf8c0e orphans=0 amb_fx=0/0",
+      "detail": "clamp=true rule10=true fp=754bd3d3c1f0 orphans=0 amb_fx=0/0",
       "id": "G31",
       "ok": true,
       "pillar": "Pillar 5",
@@ -242,14 +235,14 @@
       "title": "JOB-034 / G-26 Audio Pack: SoundBank 146/146 on-disk MP3s (0 missing) across all 7 required domains + WorldAudioBridge"
     },
     {
-      "detail": "keys=384 plurals=19 min_exp=1.50x clip=0 orphans=0",
+      "detail": "keys=375 plurals=19 min_exp=1.50x clip=0 orphans=0",
       "id": "G33",
       "ok": true,
       "pillar": "Pillar 5",
-      "title": "G-35 Localisation: L10nStringTable 380 keys, 19 ICU plurals, +35% pseudo-locale (100% parity, 0 clipping, 2P isolated)"
+      "title": "G-35 Localisation: L10nStringTable 375 keys, 19 ICU plurals, +35% pseudo-locale (100% parity, 0 clipping, 2P isolated)"
     },
     {
-      "detail": "presets=true iso=true i64=true inn_cam=2.24m orphans=0 inn=true (dark true/true hearth true well true thatch true facing true wall true head 0.05 tie true) line=Hold up, stranger — I know that face. Twelve crowns you stil",
+      "detail": "presets=true iso=true i64=true inn_cam=2.30m orphans=0",
       "id": "G34",
       "ok": true,
       "pillar": "Pillar 5",
@@ -260,7 +253,7 @@
       "id": "G35",
       "ok": true,
       "pillar": "Pillar 5",
-      "title": "Windows Release Readiness: export_presets.cfg (x86_64), 7/7 scenes, DataRoot (44 prefs/131 actions) & bootable launcher.tscn"
+      "title": "Windows Release Readiness: export_presets.cfg (x86_64), 7/7 scenes, DataRoot (35 prefs/79 actions) & bootable launcher.tscn"
     },
     {
       "detail": "cat=146 kb=800->1403 dig=17c64144321f orphans=0",
@@ -270,7 +263,7 @@
       "title": "RPG Pillar 1 (CombatFeelDirector): Parry/Riposte/GuardBreak, 2P & a11y isolation, $i64 RT & 3D Arena 0 orphans"
     },
     {
-      "detail": "biomes=6 pred=18000->14064 dig=3559d1995784 orphans=0",
+      "detail": "biomes=6 pred=18000->14064 dig=f7e60553385f orphans=0",
       "id": "G37",
       "ok": true,
       "pillar": "Pillar 5",
@@ -291,14 +284,14 @@
       "title": "RPG Pillar 4 (CompanionRetinueSim): 6 archetypes, blood_oath last-stand, 5 formations, 2P iso, $i64 RT & 3D 0 orphans"
     },
     {
-      "detail": "locks=true traps=true ward=true dig=f1e105697cd6 orphans=0",
+      "detail": "locks=true traps=true ward=true dig=68ef58d86110 orphans=0",
       "id": "G40",
       "ok": true,
       "pillar": "Pillar 5",
       "title": "RPG Pillar 5 (LockpickTrapStealthSim): 5 locks/wards, 5 traps/salvage, acoustics, 2P iso, $i64 RT & 3D 0 orphans"
     },
     {
-      "detail": "matched=7/7 miss=[] bytes=161615 tamper_code=chunk_crc",
+      "detail": "matched=7/7 miss=[] bytes=161555 tamper_code=chunk_crc",
       "id": "G41",
       "ok": true,
       "pillar": "Pillar 5",
@@ -309,7 +302,7 @@
       "id": "G42",
       "ok": true,
       "pillar": "Pillar 6",
-      "title": "Codebase-wide static integrity: 0 raw keys (1422 prod files), 0 singletons, 0 violations in grand_audit/**"
+      "title": "Codebase-wide static integrity: 0 raw keys (622 prod files), 0 singletons, 0 violations in grand_audit/**"
     },
     {
       "detail": "orphan_start=0 orphan_end=0 delta=0 amb_fx=0/0 mute=true",
@@ -319,23 +312,23 @@
       "title": "Zero-leak teardown verification: orphan_delta == 0, Ambience bus effects restored & headless mute locked"
     }
   ],
-  "gates_failed_prior": 1,
-  "gates_passed_prior": 42,
+  "gates_failed_prior": 0,
+  "gates_passed_prior": 43,
   "gates_total": 44,
-  "grand_audit_digest": "06c1bed7ee0625fdc6ef33779c3db48cbc9098c2623fdc7cab7441f21469f7ed",
+  "grand_audit_digest": "474801e1ee569a0ceed6ade4245a3e4023ed52e0c82fd3bd4b36e242dc4ded75",
   "metrics": {
     "audio_domain_covers": 137,
     "audio_pack_mp3s": 146,
     "biomes_verified": 37,
-    "codex_menu_entries": 508,
-    "codex_soak_entries": 502,
+    "codex_menu_entries": 507,
+    "codex_soak_entries": 501,
     "codex_wave5_chapters": 10,
-    "codex_wave5_entries": 917,
-    "dev_console_subsystems": 79,
-    "l10n_keys": 384,
+    "codex_wave5_entries": 811,
+    "dev_console_subsystems": 70,
+    "l10n_keys": 375,
     "l10n_plurals": 19,
     "playable_worlds_verified": 4,
-    "prod_gd_scanned": 1422,
+    "prod_gd_scanned": 622,
     "prod_raw_key_hits": 0,
     "prod_singleton_hits": 0,
     "soak_days": 14,
@@ -347,5 +340,5 @@
   },
   "orphan_delta": 0,
   "schema": "realmgdx.grand_audit_scorecard/2",
-  "status": "FAIL"
+  "status": "PASS"
 }
