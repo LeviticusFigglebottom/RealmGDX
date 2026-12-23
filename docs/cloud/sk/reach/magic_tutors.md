@@ -14,8 +14,8 @@ Path from the title: Title -> New Journey -> The Open World -> any discipline ->
 | reading it | the pack: choose it, "Read it"; or its quick key | I, the button; the page says what it teaches and asks; "Read it through" |
 | a story's pay | The Guilds and the Knife, the guild master's offer on the realm hall's steps (third meeting) | "Keep the coin. That book on the pledge shelf." beside "Take the coin." |
 
-Three tomes: *Borrowed Stone* (earth, Mysteries 1, three hours), *The Patient Trap* (the sigil, practice 3; the table asks 6),
-*The Kept Door* (the mantle, practice 4; the table asks 10). **The book stays** when read: it is sold, dropped, put in a
+Three tomes: *Borrowed Stone* (earth, Mysteries 1, three hours), *The Patient Trap* (the sigil, practice 3, two hours; the
+table asks 6), *The Kept Door* (the mantle, practice 4, three hours; the table asks 10). **The book stays** when read: it is sold, dropped, put in a
 chest or read by another person; what is spent is the hours. One out of a grave is another's: it reads as well, and an honest
 stall will not have it (as with all grave goods). Not in a fight, not underground.
 
@@ -31,6 +31,13 @@ tier each 13 levels at 0.5, 25 at 1, 50 at 2, where the last tiers lie past what
 
 Found on the way: the pack's page had no body behind it in the walked valley (`gear_host` went to the roadside cards only),
 so eating from the pack fed nobody and nothing could be laid down from it. `living_valley.gd` hands it over now.
+
+The war's sergeant and one meeting of The Crown stood 0.7 m from the smith's rack in the training yard, and the rack always
+won E: the lead could be neither taken nor refused, and no later story came, the guilds' among them. The yard's anchor in
+`data/stories/stories.json` stands now where the stories' own lane has put it since (40.5, 21.5).
+
+The second theme (`data/themes/prehistoric/magic/walked.json`) lacked the words of the tutor and the tomes, and those of
+the river's ice, the bars and the marks too. It has them all; `test_sk_magic_words` compares the two files.
 
 ## Proof
 

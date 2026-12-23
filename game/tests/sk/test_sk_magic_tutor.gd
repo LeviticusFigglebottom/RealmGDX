@@ -8,6 +8,7 @@ extends SceneTree
 ##   MT1  the tutor is a person met in talk: the row is there, the card opens, a beginner is refused in words
 ##   MT2  a lesson costs what the regard makes it: 40 to a stranger, 20 to a friend, and nothing is taught to one disliked,
 ##        nor to one the watch wants, nor to a hand that did rot today; Cold is learned for coin and an hour
+##        MT2c: what takes half an hour adds up: the Chronicle and the sky stay together
 ##   MT3  Earth is not for strangers; six herbs are a favour: they go, the regard warms, Earth is taught for no coin
 ##   MT4  a grave in the barrow, a chest and the market can hold a tome; one from the barrow's hoard is in the pack
 ##   MT5  it is read from the pack by its button: too hard, then not in the dark below, then read: the shape known, three
@@ -48,7 +49,7 @@ func _gate(id: String, ok: bool, what: String, detail: Variant = "") -> void:
 func _end(j: Dictionary) -> void:
 	await LJ.finish(self, j)
 	print("sk_magic_tutor: %d checks, %d failed" % [checks, fails])
-	quit(1 if fails > 0 or checks < 18 else 0)
+	quit(1 if fails > 0 or checks < 19 else 0)
 
 
 func _c() -> SpellCraft:
@@ -134,6 +135,11 @@ func _person() -> void:
 	await J.frames(self, 3)
 	_gate("MT2b", asked and took and c.knows(slot, "schools", "cold") and c.coin(slot) == coin0 - 40 and c.now_tick() - t0 >= 50, "Cold is learned of a person for coin and an hour",
 		"coin %d -> %d, %d minutes, '%s'" % [coin0, c.coin(slot), c.now_tick() - t0, _ml().last_line])
+	t0 = c.now_tick()
+	for _i in 4:
+		ValleyLawLife.pass_minutes(v, 30)
+	var apart := posmod(ValleyLawLife.of(v).minute_of_day(v) - c.now_tick() % 1440, 1440)
+	_gate("MT2c", c.now_tick() - t0 >= 60 and apart < 60, "half an hour four times (a spell written, Rot learned) is two hours for the town too, not for the sky alone", "%d minutes, the sky %d ahead" % [c.now_tick() - t0, apart])
 
 
 func _favour() -> void:
@@ -375,6 +381,9 @@ func _boards() -> ExchangeWindow:
 			LJ.press_card(v, "wares")
 			await J.frames(self, 5)
 			return v.valley_gear._exchange if v.valley_gear.is_exchange_open() else null
+		if ValleyTalk.of(v).is_open():            # somebody stands before the stall and has the key
+			ValleyTalk.of(v).close()
+			await J.frames(self, 3)
 		if not LJ.card_ids(v).is_empty():
 			dp.close_card()
 			await J.frames(self, 3)
@@ -422,6 +431,7 @@ func _stall() -> void:
 		ValleyLawLife.pass_minutes(v, mini(left, 720))
 		left -= 720
 		await J.frames(self, 20)
+	ValleyLawLife.pass_minutes(v, posmod(600 - ValleyLawLife.of(v).minute_of_day(v), 1440))      # ten in the morning by the sky
 	await J.frames(self, 80)
 	v.session.surfaces.credit_coin(slot, maxi(0, 300 - c.coin(slot)))
 	v.session.purse.reconcile(slot)
