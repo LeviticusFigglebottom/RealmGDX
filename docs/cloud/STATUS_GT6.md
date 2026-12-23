@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 06:44 UTC (running: 053618_one-trial test_town_life_journey, 053618_one-trial test_road_life_journey, 061124_dungeons test_barrow_end; 263 suites waiting)
+Heartbeat: 2026-12-23 06:45 UTC (running: 053618_one-trial test_road_life_journey, 061124_dungeons test_barrow_end -- plant=asleep, 061124_dungeons test_hoard_wakes; 261 suites waiting)
 
 ## Now
 | request | branch | commit | state |
@@ -10,14 +10,14 @@ Heartbeat: 2026-12-23 06:44 UTC (running: 053618_one-trial test_town_life_journe
 | 024748_lead-one_c | claude/cloud-z-one | ad69750d | 0/200 done, 0 red |
 | 052011_dungeons | claude/prod-bow-probe | 49da8971 | 4/4 done, 0 red |
 | 052001_dungeons | claude/prod-bow-probe | 49da8971 | 0/12 done, 0 red |
-| 053618_one-trial | claude/pc-one-trial | 6578bc11 | 38/40 done, 10 red |
+| 053618_one-trial | claude/pc-one-trial | 6578bc11 | 39/40 done, 10 red |
 | 054125_people | claude/people-bearing | 66df3d8f | 1/13 done, 0 red |
 | 053618_one-trial_base | claude/one (feeder claude/cloud-z-one) | ad69750d | 4/4 done, 3 red |
 | 054554_dungeons | claude/prod-wide-bodies | c9b28ceb | 0/12 done, 0 red |
 | 054644_dungeons | claude/prod-moments | 3565a8fc | 4/4 done, 4 red |
 | 053618_one-trial_s4b | claude/trial-s4b | 427dbe9d | 4/4 done, 0 red |
 | 060123_one-trial2 | claude/pc-one-trial | b6d58511 | 8/8 done, 3 red |
-| 061124_dungeons | claude/prod-hoard-call | 507462ce | 3/13 done, 0 red |
+| 061124_dungeons | claude/prod-hoard-call | 507462ce | 4/13 done, 0 red |
 | 062433_dungeons | claude/prod-moments | 6676012c | 4/4 done, 4 red |
 | 063208_dungeons | claude/prod-looker | c99b5ec2 | 0/6 done, 0 red |
 | 063217_dungeons | claude/prod-looker | c99b5ec2 | 0/1 done, 0 red |
