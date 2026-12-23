@@ -35,6 +35,28 @@ func _row(plan: Dictionary) -> Dictionary:
 func _run() -> void:
 	var seeds := 12
 	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--dump="):               # --dump=seed:slot  the plan of one site: its ways, locks, secrets
+			var q := a.trim_prefix("--dump=").split(":")
+			var b0 := ValleyLandscapeBuilder.new()
+			b0.prepare(int(q[0]))
+			var d0 := RegionDesign.new()
+			d0.setup(b0, int(q[0]), D.make_plan(int(q[0]), [], 0, {}), true)
+			var r0 := SiteDungeonRoster.from_region_plan(d0.plan, DungeonRoster.resolve_knobs({}), {}, {})
+			for id: Variant in (r0.slots_by_site_id as Dictionary).keys():
+				if int(r0.slots_by_site_id[id]) != int(q[1]):
+					continue
+				var pl: Dictionary = r0.plans_by_site_id[id]
+				for L: Dictionary in pl.levels:
+					for e: Dictionary in L.edges:
+						print("DUMP edge %s %s-%s %s" % [e.id, e.a, e.b, e.kind])
+				print("DUMP locks %s" % JSON.stringify(pl.mission.get("locks", [])))
+				print("DUMP secrets %s" % JSON.stringify(pl.mission.get("secrets", [])))
+				print("DUMP links %s" % JSON.stringify(pl.links))
+				print("DUMP boss %s spine %s" % [JSON.stringify(pl.mission.get("boss", {})), str(pl.mission.get("spine", []))])
+				print("DUMP puzzles %s" % JSON.stringify(_puzzles(pl)))
+			quit(0)
+			return
+	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--seeds="):
 			seeds = int(a.trim_prefix("--seeds="))
 	for id: String in SitePreset.ids():
