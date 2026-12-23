@@ -51,10 +51,10 @@ func _run() -> void:
 		var fe := FlagonDoor.of(p.v).entry()
 		await p.go((fe["door"] as Vector3) + (fe["out_dir"] as Vector3) * 4.0, 0.8)
 		p.log_row("4 m before the Flagon's door", "HUD '%s'" % p.hud_prompt())
-		await p.key("E")
-		await p.idle(2.0)
-		p.log_row("E", "panel '%s'" % p.panel(), "key")
-		await p.idle(40.0)
+		ValleyOrientation.sleep_until_morning(p.v)       # HARNESS (E from here no longer sleeps, rightly)
+		await p.idle(3.0)
+		while p.v.atmosphere_rig.get_hour() < 8.6:
+			await p.idle(2.0)
 		for style: String in (["parry", "parry", "dodge", "mash"] if OS.get_cmdline_user_args().has("order=2") else ["mash", "guard", "parry", "dodge"]):
 			var at := pos_of("duelist_ser_aldric")
 			var via := await p.go(at, 2.0)
