@@ -12,3 +12,6 @@
   [FAIL] DD1 whoever reads it beats every boss (25), by parry, by dodge and by guard -- ["barrow_king/dodge:fell boss 27%", "barrow_king/guard:fell boss 49%", "house_founder/guard:fell boss 4%", "gaoler/dodge:fell boss 6%", "grey_lady/guard:fell boss 7%"]
 SUMMARY: 10/11 PASS, 1 FAIL
 ```
+
+## Notes
+- test_db_boss_duels: DD1 is a known red of the trees: barrow_king, house_founder and grey_lady are in the lists of claude/pc-one-trial and its base (RES 053618_one-trial, _base), gaoler/dodge in this branch's own at 6cc5e994 and 09573912. Nothing new is red here. test_lord_fights, the suite you asked for, is green.
