@@ -37,6 +37,14 @@ const JUMP_V := 3.6           # m/s: about 0.65 m (10 voxels)
 const MAX_FALL := 15.0        # m/s terminal fall speed: 0.25 m a 60 Hz tick, under the capsule radius (fall-through fix)
 const MAX_STEP := 4           # voxels climbed without jumping (smoothly)
 const AIR_STEP := 8           # voxels mantled when in the air against a ledge
+const LEAP_OVER := 1.0        # m: a jump from the water takes him onto an edge so high over it,
+const LEAP_UP := 3.2          # and so high over his feet (from the bed, or afloat)
+const LEAP_FAR: Array[float] = [0.45, 0.8]      # m ahead of him where there must be room to stand
+const LEAP_TURN: Array[float] = [0.0, 0.6, -0.6]     # rad: past goods that stand on the edge right before him
+const LEAP_SPEED := 2.2       # m/s towards it
+const LEAP_S := 2.2           # s at most
+const LEAP_BACK: Array[float] = [0.0, 0.35, 0.7, 1.1, 1.5]     # m he goes back first, from under a landing's lip
+const SCRAMBLE := 1.6         # m/s up a bank under water that is too steep to walk
 const WALK := 2.8
 const SPRINT := 5.0
 const CROUCH := 1.3
@@ -121,6 +129,13 @@ var swim_vertical := 0.0      # -1 dive .. +1 surface (set via &"swim" command)
 var swim_controller: SwimController = null   # optional SwimController keyed by player_slot (no singleton)
 var is_swimming := false
 var in_water := false
+var leap_out := true          # (a test plants false: the jump from the water as it was, which the water's drag eats)
+var _leap_left := 0.0         # s left of a jump out of the water; its way and the edge's height
+var _leap_wait := 0.0
+var _leap_dir := Vector3.ZERO
+var _leap_top := 0.0
+var _leap_back := 0.0
+var _leap_from := Vector3.ZERO
 
 # ---- state ----
 var crouched := false
@@ -278,6 +293,7 @@ func set_swim_controller(sc: SwimController) -> void:
 	if sc == null:
 		is_swimming = false
 		in_water = false
+		_leap_left = 0.0
 		swim_vertical = 0.0
 		floor_snap_length = FLOOR_SNAP_LEN
 
@@ -603,7 +619,15 @@ func _move(dt: float) -> void:
 		swim_info = swim_controller.step_actor(slot_key, self, want, swim_vertical, want_jump, dt)
 	in_water = bool(swim_info.get("in_water", false))
 	is_swimming = bool(swim_info.get("swimming", false))
-	if is_swimming:
+	if _leap(md, want_jump or swim_vertical > 0.5, float(swim_info.get("water_y", -INF)), dt):
+		is_swimming = false                   # in the air above all: the jump's pose, and the water does not brake it
+		floor_snap_length = 0.0
+		coyote_t = 0.0
+		jump_buffer_t = 0.0
+		_jumped_this_air = true
+		_peak_fall_speed = 0.0
+	elif is_swimming:
+		_scramble(md, want_jump or swim_vertical > 0.5)
 		floor_snap_length = 0.0
 		coyote_t = 0.0
 		jump_buffer_t = 0.0
@@ -644,7 +668,7 @@ func _move(dt: float) -> void:
 		# Water exit assist: step cleanly onto a low bank when swimming into shore.
 		if is_on_wall() and bool(swim_info.get("near_surface", false)):
 			_step_up(before, want, dt, true)
-	else:
+	elif not leaping():
 		# A 1-tick riser-corner graze while walking on a stair (never jumped, floor right under centre)
 		# stays a ground step rather than a mid-air mantle.
 		var grounded_step := was_floor or (not _jumped_this_air and coyote_t >= COYOTE_TIME - dt * 1.5 and absf(vy_before) < 0.25 and _floor_under_centre())
@@ -735,6 +759,91 @@ func _fall_guard(before: Vector3) -> void:
 	velocity.y = 0.0
 	fall_guards += 1
 	apply_floor_snap()
+
+
+## Out of the water with the ordinary jump: with the stick at an edge he cannot walk up, and jump pressed or held, it carries until
+## his feet are over the edge, never faster than JUMP_V. True while it lasts.
+func _leap(dir: Vector3, asked: bool, water_y: float, dt: float) -> bool:
+	if _leap_left <= 0.0:
+		_leap_wait = maxf(0.0, _leap_wait - dt)
+		if not leap_out or not asked or not in_water or _leap_wait > 0.0 or dir == Vector3.ZERO or crouched or yielded or is_down() or sitting != &"":
+			return false
+		_leap_wait = 0.1                      # (held, he looks for an edge ten times a second)
+		for turn in LEAP_TURN:
+			_leap_dir = dir.rotated(Vector3.UP, turn)
+			_leap_top = _edge_over(_leap_dir, water_y)
+			if _leap_top != INF:
+				break
+		if _leap_top == INF:
+			return false
+		_leap_left = LEAP_S
+		_leap_from = global_position
+		noise.emit(&"jump", global_position)
+	_leap_left -= dt
+	if _leap_left <= 0.0 or is_down() or (is_on_floor() and global_position.y > _leap_top - 2.0 * S):
+		_leap_left = 0.0
+		return false
+	var up := _leap_top + 1.5 * S - global_position.y
+	if _leap_back > 0.0 and up > 0.1:         # out from under the lip, then up before it, then over it
+		var gone := (_leap_from - global_position).dot(_leap_dir)
+		velocity = _leap_dir * (-LEAP_SPEED if gone < _leap_back - 0.02 else 0.0) + Vector3.UP * (JUMP_V if gone > _leap_back - 0.05 else 0.0)
+		return true
+	velocity.y = minf(JUMP_V, sqrt(2.0 * GRAVITY * up)) if up > 0.0 else maxf(velocity.y, -MAX_FALL) - GRAVITY * dt
+	velocity.x = _leap_dir.x * LEAP_SPEED
+	velocity.z = _leap_dir.z * LEAP_SPEED
+	return true
+
+
+## Under water a bank is no wall. One he could walk on land he walks (in plate his weight drove him into it, and 45 degrees held him
+## fast); a steeper one, up to about 78 degrees, he goes up with hands and feet while jump is held, until a jump takes him out or it lies dry.
+func _scramble(dir: Vector3, asked: bool) -> void:
+	if not leap_out or not (asked or is_on_floor()) or not in_water or dir == Vector3.ZERO or crouched or yielded or is_down() or sitting != &"":
+		return
+	var kc := KinematicCollision3D.new()
+	if test_move(global_transform.translated(Vector3.UP * 1.5 * S), dir * 0.2, kc):      # (not the bed he stands on)
+		var n := kc.get_normal()
+		var along := dir - n * n.dot(dir)
+		if n.y > (0.2 if asked else cos(deg_to_rad(SLOPE_MAX_ANGLE_DEG))) and along.y > 0.0:
+			velocity = along.normalized() * SCRAMBLE
+
+
+func leaping() -> bool:
+	return _leap_left > 0.0
+
+
+## The height of the lowest floor he can stand on just beyond what stops him, or INF: nothing stops him, nothing within reach, no room.
+## Under a landing's lip it is looked for from a little further back (_leap_back).
+func _edge_over(dir: Vector3, water_y: float) -> float:
+	var kc := KinematicCollision3D.new()
+	var steep := cos(deg_to_rad(SLOPE_MAX_ANGLE_DEG))
+	var here := global_transform
+	var step := Vector3.UP * (MAX_STEP * S)
+	var foot := here if test_move(here, step) else here.translated(step)       # (what he can step up needs no jump)
+	if not test_move(foot, dir * LEAP_FAR[-1], kc) or kc.get_normal().y > steep:
+		return INF
+	var reach := minf(LEAP_UP, water_y + LEAP_OVER - here.origin.y) + S
+	if reach < S:
+		return INF
+	for back in LEAP_BACK:
+		if back > 0.0 and test_move(here, -dir * back):
+			break
+		var from := here.translated(-dir * back)
+		var most := reach
+		if test_move(from, Vector3.UP * most, kc):
+			most = kc.get_travel().y              # a deck over his head
+		for h in range(MAX_STEP, int(most / S) + 1):
+			for far in LEAP_FAR:
+				var up := from.translated(Vector3.UP * (h * S))
+				if test_move(up, dir * far):
+					break
+				up.origin += dir * far
+				if not test_move(up, Vector3.DOWN * (h * S), kc) or kc.get_normal().y < steep:
+					continue
+				var top := up.origin.y + kc.get_travel().y
+				if top > water_y - 0.3 and top > here.origin.y + 2.0 * S:
+					_leap_back = back
+					return top
+	return INF
 
 
 ## Up a 1..MAX_STEP voxel ledge without jumping: if we were stopped by a wall while trying to move, try
@@ -1926,6 +2035,7 @@ func revive(at: Vector3, yaw: float) -> void:
 	swim_vertical = 0.0
 	is_swimming = false
 	in_water = false
+	_leap_left = 0.0
 	sprint_ramp = 0.0
 	sprint_blend = 0.0
 	coyote_t = 0.0

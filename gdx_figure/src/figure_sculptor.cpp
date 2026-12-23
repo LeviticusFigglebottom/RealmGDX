@@ -948,7 +948,7 @@ int FigureSculptor::read(const PackedFloat32Array &ops, std::vector<Op> &list) c
 		o.p = f + at;
 		at += o.n;
 		o.soft = o.bone == 2 && round_head && (o.mat < 0 || o.mat >= (int)mats.size() || mats[o.mat].surface != 4.0f);
-		if (o.bone < 0 || o.bone > 63) {
+		if (o.bone < 0 || o.bone > 127) {
 			continue;
 		}
 		if (o.prim == P_ELL || o.prim == P_BOX) {
@@ -969,27 +969,9 @@ int FigureSculptor::read(const PackedFloat32Array &ops, std::vector<Op> &list) c
 	return top;
 }
 
-// More of the same on a figure that stands already: the painted face of the far meshes.
-void FigureSculptor::add(const PackedFloat32Array &ops) {
-	std::vector<Op> list;
-	read(ops, list);
-	for (const Op &o : list) {
-		if (o.bone < (int)grids.size()) {
-			if (o.prim == P_STAMP) {
-				stamp(o);
-			} else if (o.prim < P_STAMP) {
-				run(o, 0);
-			}
-		}
-	}
-}
-
-int FigureSculptor::sculpt(const PackedFloat32Array &ops, int p_res) {
-	res = std::max(1, std::min(p_res, 8));
-	regions.clear();
-	std::vector<Op> list;
-	const int top = read(ops, list);
-	grids.assign((size_t)top, Grid());
+// Grids for the bones these shapes are on, as large as the shapes; a bone that stands already keeps the one it has.
+void FigureSculptor::make_room(const std::vector<Op> &list) {
+	const int top = (int)grids.size();
 	std::vector<Vector3> lo((size_t)top, Vector3(FAR_D, FAR_D, FAR_D)), hi((size_t)top, Vector3(-FAR_D, -FAR_D, -FAR_D));
 	for (const Op &o : list) {
 		if (o.prim > P_TUBE || o.mode == M_CUT || o.mode == M_PAINT) {
@@ -1018,7 +1000,7 @@ int FigureSculptor::sculpt(const PackedFloat32Array &ops, int p_res) {
 		}
 	}
 	for (int b = 0; b < top; b++) {
-		if (lo[b].x > hi[b].x) {
+		if (grids[b].used || lo[b].x > hi[b].x) {
 			continue;
 		}
 		Grid &g = grids[b];
@@ -1043,6 +1025,37 @@ int FigureSculptor::sculpt(const PackedFloat32Array &ops, int p_res) {
 			g.by.assign(c, 0);
 		}
 	}
+}
+
+// More of the same on a figure that stands already: the painted face of the far meshes, a tool laid against the back.
+void FigureSculptor::add(const PackedFloat32Array &ops) {
+	std::vector<Op> list;
+	const int top = read(ops, list);
+	if (top > (int)grids.size()) {
+		grids.resize((size_t)top);
+	}
+	make_room(list);
+	for (Grid &g : grids) {
+		std::vector<int16_t>().swap(g.by); // (these are not of the list the figure was carved from)
+	}
+	for (const Op &o : list) {
+		if (o.bone < (int)grids.size()) {
+			if (o.prim == P_STAMP) {
+				stamp(o);
+			} else if (o.prim < P_STAMP) {
+				run(o, 0);
+			}
+		}
+	}
+}
+
+int FigureSculptor::sculpt(const PackedFloat32Array &ops, int p_res) {
+	res = std::max(1, std::min(p_res, 8));
+	regions.clear();
+	std::vector<Op> list;
+	const int top = read(ops, list);
+	grids.assign((size_t)top, Grid());
+	make_room(list);
 	live = &list;
 	int number = 0;
 	for (const Op &o : list) {
@@ -1961,7 +1974,11 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 	}
 	float cell = 1.0f / (float)cell_res;
 	const float size = S * (bone < (int)scales.size() ? scales[bone] : 1.0f);
-	const float grow = 0.012f; // faces overlap their neighbours by a hair, so merged edges never let light through
+	// Faces overlap their neighbours by a hair, so merged edges never let light through. Hanging cloth bends between its panels:
+	// a long face stays straight where its small neighbours follow the bend (a dark dash on a pale apron), so there they are
+	// short and overlap by a millimetre.
+	const float grow = skinned ? 0.07f : 0.012f;
+	const int longest = skinned ? 4 : 1 << 20;
 	std::vector<uint16_t> mask;
 	int dims[3] = { g.sx, g.sy, g.sz }, org[3] = { g.ox, g.oy, g.oz };
 	const ptrdiff_t strides[3] = { 1, slab, row }; // in occ
@@ -2078,10 +2095,10 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 							continue;
 						}
 						int ww = 1, hh = 1;
-						while (a + ww < nu && mask[(size_t)b * nu + a + ww] == t) {
+						while (ww < longest && a + ww < nu && mask[(size_t)b * nu + a + ww] == t) {
 							ww++;
 						}
-						for (; b + hh < nw; hh++) {
+						for (; hh < longest && b + hh < nw; hh++) {
 							bool ok = true;
 							for (int k = 0; k < ww && ok; k++) {
 								ok = mask[(size_t)(b + hh) * nu + a + k] == t;
