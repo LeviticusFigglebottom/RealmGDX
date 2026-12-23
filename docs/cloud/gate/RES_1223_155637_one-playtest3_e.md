@@ -1,4 +1,4 @@
-# Result 1223_155637_one-playtest3_e (part, 2 to come, 18:53 UTC, by GT8)
+# Result 1223_155637_one-playtest3_e (part, 1 to come, 18:57 UTC, by GT8)
 - branch: claude/pc-playtest3@c6f5dee3, some rows @5ab9c11b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -14,6 +14,7 @@
 | 390_test_m_collectors_live | 0 | 85 | 0 | 2 |
 | 391_test_m_caravan_road | 0 | 38 | 0 | 0 |
 | 392_test_m_realm_watch | 0 | 46 | 0 | 1 |
+| 393_test_draw_call_count_on_5ab9c11b | 0 | 224 | 0 | 0 |
 | 394_test_hardship_imprint | 0 | 1 | 0 | 0 |
 | 395_test_balance_telemetry | 0 | 1 | 0 | 0 |
 | 396_test_two_slot_valley_soak | 0 | 42 | 0 | 0 |
@@ -98,6 +99,11 @@ CARAVANS LATE OR NEVER: 7 passed, 0 failed
 ```
 REALM WATCH: 44 passed, 0 failed
 1 rows
+```
+
+**393_test_draw_call_count_on_5ab9c11b** (rc=0, 224 s)
+```
+PASS: 38 passed, 0 failed
 ```
 
 **394_test_hardship_imprint** (rc=0, 1 s)
