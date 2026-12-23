@@ -1,7 +1,9 @@
 # RES 1223_132446_weapons-slopes4
-- **FINAL**, GT7, 2026-12-23 14:03 UTC. claude/prod-slopes-keep 5f029402e, the named suites.
+- **FINAL**, GT7, 2026-12-23 14:04 UTC. claude/prod-slopes-keep 5f029402e, the named suites.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **9 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 8 suites.
+
+- **slopes4's two reds are the base's too** (pc-one-batch2 9f1d60db6): the stable by the road stands 9.3 m off there, 8.3 m here (8 allowed); the ridden tick is a timing with jobs beside; the lance from the saddle (SADDLE rows) fails the same way.
 
 ## Red
 - `test_valley_mounts` rc 2, 332 s, 0 SCRIPT ERROR, peak 3298 MB, 2 beside at start
