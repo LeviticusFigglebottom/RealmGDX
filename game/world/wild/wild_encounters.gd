@@ -37,6 +37,7 @@ const TELEPORT_M := 20.0
 ## Junctions of two roads closer than this are a crossroads; a player within CROSSROADS_NEAR_M of one is at it.
 const JUNCTION_M := 6.0
 const CROSSROADS_NEAR_M := 25.0
+const LATE_WORDS_S := 30.0            # overdue: only words just gone keep a meeting away
 ## A placed encounter never lands closer to the player than this (it is ahead, not on top of him).
 const MIN_AHEAD_M := 12.0
 ## Spacing of placeholder bodies around the encounter's centre.
@@ -167,9 +168,10 @@ static func road_busy(lv: Node, rate: float) -> String:
 		return ""
 	var q := ValleyLife.of(lv).quiet
 	var d := WildEncounterDirector.doc()
-	if q.since_words() < WildEncounterDirector.calm(d, "hold_words_s", rate):
+	var late := overdue(lv)
+	if q.since_words() < (LATE_WORDS_S if late else WildEncounterDirector.calm(d, "hold_words_s", rate)):
 		return "words"
-	if overdue(lv):
+	if late:
 		return ""
 	return "ahead" if q.near_ahead(WildEncounterDirector.calm(d, "hold_ahead_m", rate)) else ""
 
@@ -218,7 +220,7 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 	var rate := rate_of(s) * scout_rate(s, slot)   # cloud SK: scouting.encounter_rate_mult
 	var view := {"walked_m": st["walked_m"], "now_min": now, "last_m": st["last_m"], "last_min": st["last_min"],
 		"checks": st["checks"], "memory": st["memory"], "play_s": float(st.get("play_s", 0.0)), "last_play_s": float(st.get("last_play_s", 0.0)),
-		"hold_until_s": float(st.get("hold_until_s", 0.0)), "eager": float(d["pacing"].get("country_eager", 1.0)) if is_country(lv) else 1.0}
+		"hold_until_s": float(st.get("hold_until_s", 0.0)), "eager": (INF if overdue(lv) else float(d["pacing"].get("country_eager", 1.0))) if is_country(lv) else 1.0}
 	var place := place_info(lv, pos)
 	_track_direction(slot, place)
 	var asked := WildEncounterDirector.due(d, view, rate, seed, slot)

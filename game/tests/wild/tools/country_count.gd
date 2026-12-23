@@ -70,6 +70,7 @@ var _town := ""
 var _set_pieces: Array = []      # {id, kind, pos: Vector2}
 var _passed := {}
 var _travellers := {}            # group id -> played s last passed
+var _why := ""
 var _enc_seen := {}              # id -> {drawn, sight, met}
 var _party_id := ""
 var _found_n := -1
@@ -195,6 +196,10 @@ func watch() -> void:
 	# wild encounters
 	var wild := ValleyLife.of(v).provider("wild") as WildEncounters
 	if wild != null:
+		var why := String(wild.last_draw.get("reason", ""))
+		if why != _why:
+			_why = why
+			print("COUNT ASKED %.1f s: %s at %s" % [played_s(), why, str(xz.round())])     # why the road is empty just now
 		var e := wild.live_of(slot)
 		if not e.is_empty():
 			var id := str(e.get("id", ""))

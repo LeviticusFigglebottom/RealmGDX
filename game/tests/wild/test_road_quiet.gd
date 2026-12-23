@@ -163,11 +163,12 @@ func _run() -> void:
 	var wait := RoadQuiet.new()
 	var wx := 0.0
 	var seen: Array = []
-	for who: Array in [["roadlife", 200], ["wild", 1], ["", 1]]:         # 200 s past travellers; an encounter; a townsman, not ValleyLife's
+	for who: Array in [["roadlife", 200], ["wild", 3], ["", 3]]:         # 200 s past travellers; an encounter; a townsman, not ValleyLife's
 		for i in int(who[1]) * 30:
 			wx += WALK * DT
 			wait.tick(Vector3(wx, 0, 0), DT)
-			wait.filter([_c(String(who[0]), "w", Vector3(wx, 0, 0))] if String(who[0]) != "" else [], Vector3(wx, 0, 0))
+			if i > 20 or String(who[0]) == "roadlife":     # the words outlive the offer by some frames
+				wait.filter([_c(String(who[0]), "w", Vector3(wx, 0, 0))] if String(who[0]) != "" else [], Vector3(wx, 0, 0))
 			wait.heard()
 		seen.append(roundi(wait.since_deed()))
 		if String(who[0]) == "wild":

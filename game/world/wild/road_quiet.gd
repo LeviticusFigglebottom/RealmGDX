@@ -14,6 +14,7 @@ extends RefCounted
 const REL := "surfacing/road_quiet.json"
 const REST_M := 0.002
 const REST_FRAMES := 2
+const LINGER_S := 1.0                 # the words of an offer stand on the screen a moment longer than it is made
 const LEAP_M := 3.0                   # farther than this in one tick is a trip, not a walk
 
 static var planted_open := false      # tests only: every offer at every step, as it was
@@ -25,7 +26,7 @@ var _rest := 0                        # frames in a row without a step
 var _now := 0.0
 var _last := -INF
 var _deed := 0.0
-var _only_everyday := false
+var _day := -INF                      # when everyday life alone last offered itself
 var _any := -INF                      # when words of any kind were last up
 var _ahead_m := PackedFloat32Array()   # how far each town and each place with words by the road is, and whether it comes closer
 var _nearing: Array[bool] = []
@@ -59,7 +60,7 @@ func tick(at: Vector3, dt: float) -> void:
 ## Words are up, whoever's they are. When everyday life alone has offered itself they are no deed.
 func heard() -> void:
 	_any = _now
-	if not _only_everyday:
+	if _now - _day > LINGER_S:
 		_deed = _now
 
 
@@ -107,7 +108,8 @@ func standing() -> bool:
 ## The candidates that may show their words now (ValleyLife's: provider, id, pos).
 func filter(cands: Array, pos: Vector3) -> Array:
 	var out := _filter(cands, pos)
-	_only_everyday = not out.is_empty() and out.all(_everyday)
+	if not out.is_empty() and out.all(_everyday):
+		_day = _now
 	return out
 
 
