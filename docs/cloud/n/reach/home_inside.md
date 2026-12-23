@@ -49,7 +49,23 @@ overrides `_hearth`, `_fire`, `_furnish` and `_rescan`).
 buttons, F5, F9 and Continue. Coin, the stuff on site, the spouse and the child are given by code (other tests earn and court
 them).
 
-@@PROOF@@
+| Check | What is measured |
+|---|---|
+| HI01, HI02 | the shut door stops a walker; no step to the sill over 0.25 m; E leads him in, on his own floor; the old card still answers two strides off |
+| HI03, HI11 | every place reached on foot from the door with the held movement key; an empty one sells its piece; each piece set in its second place (up the stairs in the townhouse), solid there and gone from the first |
+| HI04, HI05, HI10 | grain, money and a thing into the chest and out; dry and fed at the hearth; dry in a storm |
+| HI06 | the spouse in at their hours and not at others; spouse and child spoken to |
+| HI07 | F5 inside, then money and grain moved and the furniture shifted, F9: he, the pieces (their nodes in the world), chest, purse and pack as at F5, nothing lost or doubled |
+| HI12 | F5, the title, Continue: the same again |
+| HI08, HI09 | a night in the bed; out by E, on his feet, the family behind the door |
+
+Shopfront 47 of 47 (building by nights, 6 min on a quiet box). With `N_INSIDE_FAST=1` (the four stages delivered by the sim's own
+op) the cottage 45 of 45 and the workshop 46 of 46 (`N_INSIDE_PLAN`).
+
+Planted faults, each red (`N_INSIDE_PLANT`): `box` (one solid house again: HI01, HI03, HI11), `nohold` (the spouse left outside:
+HI06), `nochest` (a measure lost from the chest: HI07), `twochest` (the chest outside the save, so goods moved after F5 are lost
+and doubled: HI07, HI12), `unset` (the save forgets where the furniture was set: HI07), `stay` (no way out: HI09).
+`test_n_home_unit` refuses three planted bad `places` records and checks that who moved nothing keeps his old bytes.
 
 ## Shared files touched
 
