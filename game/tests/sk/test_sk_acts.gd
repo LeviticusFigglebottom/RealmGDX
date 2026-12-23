@@ -255,17 +255,24 @@ func _raise_wall() -> void:
 	_wall.global_position = at + Vector3(0.0, 0.7, 0.0)
 
 
+## In a bout the town offers him nothing (ValleyKeyGate), and nobody sleeps. Ser Aldric comes after a man who walks off, so it
+## lasts its three minutes out.
+func _bout_over() -> void:
+	if not bool(_aldric()["spar_active"]):
+		return
+	var until := Time.get_ticks_msec() + 600000
+	await LJ.walk_to(self, v, v.player_actor.global_position + Vector3(-40.0, 0.0, 0.0), 0.0)
+	while bool(_aldric()["spar_active"]) and Time.get_ticks_msec() < until:
+		await _frames(10)
+
+
 func _rest() -> bool:
 	var s := v.session
 	var r0 := int(s.surfaces.player_state(slot).get("rest_count", 0))
 	if s.surfaces.coin_of(slot) < 60:
 		s.surfaces.credit_coin(slot, 60)
 		s.purse.reconcile(slot)
-	# Nobody sleeps with a bout on. Ser Aldric comes after a man who walks off, so the bout lasts its three minutes out.
-	var until := Time.get_ticks_msec() + 600000
-	await LJ.walk_to(self, v, v.player_actor.global_position + Vector3(-40.0, 0.0, 0.0), 0.0)
-	while bool(_aldric()["spar_active"]) and Time.get_ticks_msec() < until:
-		await _frames(10)
+	await _bout_over()
 	print("INFO he walked off to %s, Aldric at %s: bout %s, far for %.1f s, %.1f s old" % [v.player_actor.global_position.round(), (_aldric()["pos"] as Vector3).round(), str(_aldric()["spar_active"]), float(_aldric().get("spar_far_t", 0.0)), float(_aldric().get("spar_t", 0.0))])
 	await _to_hour(21)
 	var door := FlagonDoor.of(v).rest_point(v.world.world_pos(Vector3(v.world.anchors.tavern_door)))
@@ -327,6 +334,7 @@ func _run() -> void:
 	await _press(&"cast_bolt")
 	await _frames(20)
 	var w1 := float(v._valley_spells().will_of(v.player_actor.actor_id).cur)
+	await _bout_over()
 	var forge0 := await _open_forge()
 	var rows0 := LJ.card_ids(v)
 	LJ.press_card(v, "leave")
@@ -396,6 +404,7 @@ func _run() -> void:
 	# ---- ACT6 the forge
 	v.session.surfaces.credit_coin(slot, 60)
 	v.session.purse.reconcile(slot)
+	await _bout_over()
 	var open := await _open_forge()
 	LJ.press_card(v, "buy")
 	await _frames(6)

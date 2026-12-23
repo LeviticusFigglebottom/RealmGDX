@@ -19,20 +19,21 @@ extends SceneTree
 ## The wide sweep, by argument: SK_BALANCE="hours=0,1,3,6,10;seeds=4;out=<file>" (builds=, fights=, from=, sees=, feet=,
 ## practice=live, walked=<another walked.json>, set=<path>:<value>|..., hear=1, serve=<directory of jobs>): one JSON line a
 ## fight, no gates; an hour and more. The tables of the document are these.
-## Run: godot --headless --path game --script res://tests/sk/test_sk_balance.gd   (about two and a half minutes)
+## Run: godot --headless --path game --script res://tests/sk/test_sk_balance.gd   (about five minutes)
 
 const Rig := preload("res://tests/sk/sk_duel_rig.gd")
 
-## [build, fight, how many seeds]
+## [build, fight, how many seeds]. A day of fights and a duel are met three times: one seed alone swings by as much as the
+## sides differ (docs/cloud/sk/MAGIC_CURVES.md, the +- of its tables), and flipped the verdict when the ground under it moved.
 const CARD := [
-	["sword", "one", 1], ["sword", "three", 1], ["sword", "mail", 1], ["sword", "bones", 1], ["sword", "day", 1],
-	["axe", "one", 1], ["axe", "three", 1], ["axe", "mail", 1], ["axe", "bones", 1], ["axe", "day", 1],
-	["mace", "one", 1], ["mace", "three", 1], ["mace", "mail", 1], ["mace", "bones", 1], ["mace", "day", 1],
-	["flame", "one", 1], ["flame", "three", 1], ["flame", "mail", 1], ["flame", "bones", 1], ["flame", "day", 1],
-	["storm", "one", 1], ["storm", "three", 1], ["storm", "mail", 1], ["storm", "bones", 1], ["storm", "day", 1],
-	["stone", "one", 1], ["stone", "three", 1], ["stone", "mail", 1], ["stone", "bones", 1],
-	["frost", "one", 1], ["frost", "mail", 1], ["tide", "one", 1], ["tide", "mail", 1],
-	["rot", "one", 1], ["rot", "mail", 1], ["sanctity", "one", 1], ["sanctity", "mail", 1], ["sanctity", "bones", 1],
+	["sword", "one", 3], ["sword", "three", 1], ["sword", "mail", 1], ["sword", "bones", 1], ["sword", "day", 3],
+	["axe", "one", 3], ["axe", "three", 1], ["axe", "mail", 1], ["axe", "bones", 1], ["axe", "day", 3],
+	["mace", "one", 3], ["mace", "three", 1], ["mace", "mail", 1], ["mace", "bones", 1], ["mace", "day", 3],
+	["flame", "one", 3], ["flame", "three", 1], ["flame", "mail", 1], ["flame", "bones", 1], ["flame", "day", 3],
+	["storm", "one", 3], ["storm", "three", 1], ["storm", "mail", 1], ["storm", "bones", 1], ["storm", "day", 3],
+	["stone", "one", 3], ["stone", "three", 1], ["stone", "mail", 1], ["stone", "bones", 1],
+	["frost", "one", 3], ["frost", "mail", 1], ["tide", "one", 3], ["tide", "mail", 1],
+	["rot", "one", 3], ["rot", "mail", 1], ["sanctity", "one", 3], ["sanctity", "mail", 1], ["sanctity", "bones", 1],
 ]
 const HOUR := 3.0
 const OWN := {"flame": "heat", "frost": "cold", "storm": "charge", "tide": "water", "stone": "earth", "rot": "rot", "sanctity": "sanctity"}
