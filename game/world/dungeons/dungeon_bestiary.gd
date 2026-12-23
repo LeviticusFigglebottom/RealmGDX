@@ -431,7 +431,13 @@ func _along(rec: Dictionary, w: Dictionary, mps: float) -> bool:
 		to.y = 0.0
 		if to.length() < 0.5:
 			break
-		var next := _move_clamped(rec, at, at + to.normalized() * minf(minf(left, STRIDE_CELLS), to.length()))
+		var step := to.normalized() * minf(minf(left, STRIDE_CELLS), to.length())
+		var next := _move_clamped(rec, at, at + step)
+		if next.distance_to(at) < 0.01 and _wide(rec) > DungeonPaths.TIGHT:
+			var own := _wide(rec)                # between two places with room for it there is a corner without: it squeezes by
+			rec["room_c"] = DungeonPaths.TIGHT
+			next = _move_clamped(rec, at, at + step)
+			rec["room_c"] = own
 		if next.distance_to(at) < 0.01:
 			break
 		rec.yaw = atan2(next.x - at.x, next.z - at.z)

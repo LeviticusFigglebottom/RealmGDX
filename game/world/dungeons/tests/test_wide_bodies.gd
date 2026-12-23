@@ -8,7 +8,9 @@ extends SceneTree
 ##   WB3  walked against the walls to eight sides, a wide body stops where it has room for itself
 ##   WB4  one that stands in a tight place (an old save, a shove) walks out of it to where it has room
 ##   WB5  the bodies the level really fields: each stands where it has room, or is named in `cramped`
-## Plant (`-- --plant=narrow`): every body as narrow as a man; WB3 and WB5 must go red.
+## Told: how much of a way each squeezed through a corner narrower than itself (DungeonBestiary._along).
+## Plants: `-- --plant=narrow`, every body as narrow as a man: WB3 must go red. `-- --plant=stood`, the wide ones of the level
+## shoved against a wall by the old rule before they are looked at: WB5 must go red.
 ##   godot --headless --path game --script res://world/dungeons/tests/test_wide_bodies.gd [-- --seeds=1 --only=cave,mine --plant=narrow]
 
 const S := 1.0 / 16.0
@@ -33,6 +35,7 @@ var wide_fielded := 0
 var build_ms := 0.0
 var toggle_us := 0
 var no_place: Dictionary = {}
+var squeezed: Dictionary = {}         # "species place" -> [steps in a tight place, steps]
 
 
 func _initialize() -> void:
@@ -76,6 +79,8 @@ func _run() -> void:
 		print("  SHUT IN its room: %s in %s" % [sp2, out_lost[sp2]])
 	for sp3: String in door_lost:
 		print("  NO MORE TO THE DOOR of the level: %s from %s" % [sp3, door_lost[sp3]])
+	for sq: String in squeezed:
+		print("  SQUEEZED %s: %d of %d steps" % [sq, squeezed[sq][0], squeezed[sq][1]])
 	for n: String in named:
 		print("  CRAMPED %s" % n)
 	_ok("WB2", walks > 0 and out_lost.is_empty() and door_lost.is_empty(), "%d walks: %d species shut in, %d no more to the door" % [walks, out_lost.size(), door_lost.size()])
@@ -160,6 +165,11 @@ func _level(label: String, p: Dictionary, lv: int, pool: Dictionary) -> void:
 		var w := DungeonPaths.width_of(float(r.radius))
 		if w > DungeonPaths.TIGHT and not bool(r.lurk):
 			wide_fielded += 1
+			if plant == "stood":
+				var old := {cell = r.cell, yaw = 0.0, room_c = DungeonPaths.TIGHT}
+				for t in 200:
+					old.cell = b._move_clamped(old, Vector3(old.cell), Vector3(old.cell) + Vector3(3.0, 0.0, 0.0))
+				r.cell = old.cell
 			if not b.paths.room_at(Vector3(r.cell), w) and not b.cramped.any(func(c2: Dictionary) -> bool: return String(c2.id) == String(r.id)):
 				bad_stand.append("%s %s" % [label, r.id])
 	var o: Vector3i = built.get("origin", Vector3i.ZERO)
@@ -188,12 +198,16 @@ func _to(b: DungeonBestiary, from: Vector3, to: Vector3, w: int, box: Array) -> 
 	var rec := {cell = from, yaw = 0.0, room_c = w}
 	var way := {way = b.paths.way(from, to, w), i = 0}
 	var out := false
+	var tight := 0
+	var steps := 0
 	for t in TICKS:
 		if not b._along(rec, way, PACE):
 			break
 		var c: Vector3 = rec.cell
+		steps += 1
+		tight += int(w > DungeonPaths.TIGHT and not b.paths.room_at(c, w))
 		out = out or c.x < box[0].x or c.z < box[0].z or c.x > box[1].x or c.z > box[1].z
-	return {left = Vector3(rec.cell).distance_to(to) * S, out = out, cell = rec.cell}
+	return {left = Vector3(rec.cell).distance_to(to) * S, out = out, cell = rec.cell, tight = tight, steps = steps}
 
 
 func _walk_out(label: String, b: DungeonBestiary, from: Vector3, box: Array, door: Vector3, w: int, who: Array) -> void:
@@ -213,6 +227,8 @@ func _walk_out(label: String, b: DungeonBestiary, from: Vector3, box: Array, doo
 	walks += 1
 	var old := _to(b, at, door, DungeonPaths.TIGHT, box)
 	var new := _to(b, at, door, goes, box)
+	if int(new.tight) > 0:
+		squeezed["%s %s" % [label, who]] = [new.tight, new.steps]
 	for sp2: String in who:
 		if bool(old.out) and not bool(new.out):
 			(out_lost.get_or_add(sp2, []) as Array).append("%s (%.1f m before the door)" % [label, new.left])
