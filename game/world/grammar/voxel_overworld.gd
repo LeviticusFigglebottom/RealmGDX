@@ -1115,12 +1115,13 @@ func _notification(what: int) -> void:
 
 
 func release_flora_collision() -> void:
-	var croot := get_node_or_null(^"FloraCollision")
-	if croot == null:
-		return
-	for b: Node in croot.get_children():
-		if b is CollisionObject3D:
-			release_shapes(b as CollisionObject3D)
+	for path: NodePath in [^"FloraCollision", ^"FloraWood"]:
+		var croot := get_node_or_null(path)
+		if croot == null:
+			continue
+		for b: Node in croot.get_children():
+			if b is CollisionObject3D:
+				release_shapes(b as CollisionObject3D)
 
 
 static func release_shapes(b: CollisionObject3D) -> void:
@@ -1133,10 +1134,13 @@ static func release_shapes(b: CollisionObject3D) -> void:
 ## between every instance of a variant. No child nodes: the shapes hang on the body's shape owners.
 func _build_flora_collision(buckets: Dictionary) -> void:
 	var shapes := {}                    # "name|k" -> BoxShape3D
-	var bodies := {}                    # "rx|rz" -> StaticBody3D
+	var bodies := {}                    # "rx|rz" -> StaticBody3D; what a shot flies through on another, "rx|rz|open"
 	var croot := Node3D.new()
 	croot.name = "FloraCollision"
 	add_child(croot)
+	var woods := Node3D.new()           # boxes for shots alone, inside the others: apart, so that whoever reads the plants there finds each once
+	woods.name = "FloraWood"
+	add_child(woods)
 	var n := 0
 	for key: String in buckets:
 		var parts := key.split("|")
@@ -1146,19 +1150,23 @@ func _build_flora_collision(buckets: Dictionary) -> void:
 			continue
 		var sc := Bank.TREE_SCALE if vname in Bank.TREES else 1.0
 		var fine := Bank.Fine.on()
-		var bkey := parts[0] + "|" + parts[1]
-		if not bodies.has(bkey):
-			var body := StaticBody3D.new()
-			body.name = "Flora_%s_%s" % [parts[0], parts[1]]
-			body.collision_layer = 1
-			body.collision_mask = 0
-			croot.add_child(body)
-			bodies[bkey] = body
-		var b: StaticBody3D = bodies[bkey]
 		for xf: Transform3D in buckets[key]:
 			var rot := xf.basis.orthonormalized()
 			var qs := xf.basis.x.length() if fine else sc
 			for k in bl.size():
+				var open := Bank.lets_through(bl[k])
+				var wood := not open and (bl[k] as Array).size() > 2
+				var bkey := parts[0] + "|" + parts[1] + ("|open" if open else ("|wood" if wood else ""))
+				if not bodies.has(bkey):
+					var body := StaticBody3D.new()
+					body.name = "Flora_%s_%s%s" % [parts[0], parts[1], "_open" if open else ("_wood" if wood else "")]
+					body.collision_layer = 1
+					body.collision_mask = 0
+					if open:
+						body.set_meta(Bank.SHOTS_PASS, true)
+					(woods if wood else croot).add_child(body)
+					bodies[bkey] = body
+				var b: StaticBody3D = bodies[bkey]
 				var skey := "%s|%d|%.2f" % [vname, k, qs]
 				if not shapes.has(skey):
 					var bs := BoxShape3D.new()
@@ -1167,7 +1175,7 @@ func _build_flora_collision(buckets: Dictionary) -> void:
 				var o := b.create_shape_owner(b)
 				b.shape_owner_add_shape(o, shapes[skey] as BoxShape3D)
 				b.shape_owner_set_transform(o, Transform3D(rot, xf * (bl[k][0] as Vector3)))
-				n += 1
+				n += 0 if wood else 1
 	stats["flora_col_boxes"] = n
 
 
