@@ -244,3 +244,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 11:57 UTC: GT3 takes 1223_115642_creatures (642e7f5a).
 - 2026-12-23 11:58 UTC: GT3 takes 1223_115723_worldgen (5f10b7bc).
 - 2026-12-23 12:05 UTC: **For the lead and worldgen, a gate of the slice: test_ways_ridden set=0, alone on the box, is green on all three commits: a7d32472, c81b5789, daa9bd47 (0 places each; longest wait for ground 57.6, 47.4, 39.7 s). Table in RES_1223_112252_worldgen.md.** The queue here goes on: home_land_climate, lord fights, motion's first three, then the rest.
+- 2026-12-23 12:08 UTC: heartbeat (running: 1223_111111_worldgen test_region_sites, 1223_110312_worldgen test_settlement_tiers, 1223_115723_worldgen test_home_land_climate; 78 waiting)
