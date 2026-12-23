@@ -7,14 +7,18 @@ extends SceneTree
 ##   WC4  and comes: the arrest card is before him while he stands in the square
 ##   WF1  PLANTED FAULT: the granary's fire is no word to the town
 ##   WF2  the same evening the town's trouble is the fire, and most of whom he asks speak of it
+##   WF4  with the granary gone nobody praises the harvest; and only who knows it was he says so
 ##   WF3  two days on they still speak of it, as of something past
 ## godot --headless --path game --script res://tests/life/test_w_watch_comes.gd
 
-const FIRE_WORDS := ["fire", "smoke", "burn", "ash", "flame", "bucket"]
+const FIRE_WORDS := ["fire", "smoke", "burn", "ash", "flame", "bucket", "nobody was in there", "got it out", "how it started"]
 
 var _p := 0
 var _f := 0
 var lv: LivingValley
+var _know := 0          # of those asked last: who holds the deed as his; who said so to his face; did any praise the harvest
+var _blame := 0
+var _praise := false
 
 
 func _initialize() -> void:
@@ -46,7 +50,10 @@ func _speak_of_fire() -> Array:
 	var said := 0
 	var asked := 0
 	var one := ""
-	for k: String in ["marta_kettle", "maelis_coin", "vela_loom", "dain_copper", "orin_forge", "wendel_marsh", "tessa_reed", "harl_tenpenny"]:
+	_know = 0
+	_blame = 0
+	_praise = false
+	for k: String in ["marta_quillfeather", "maelis_coin", "vela_loom", "dain_copper", "orin_forge", "wendel_marsh", "tessa_road", "harl_tenpenny"]:
 		var npc: int = lv.session.deeds.person_by_key(k)
 		if npc == 0:
 			continue
@@ -59,8 +66,16 @@ func _speak_of_fire() -> Array:
 		t.close()
 		if lines.is_empty():
 			continue
-		asked += 1
 		for l: Dictionary in lines:
+			var low := String(l.get("text", "")).to_lower()
+			_praise = _praise or low.contains("harvest i can remember") or low.contains("barns are full") or low.contains("we'll feast")
+			_blame += int(low.contains("since you put the torch"))
+			print("      %s [%s] %s" % [k, String(l.get("kind", "")), String(l.get("text", ""))])
+		asked += 1
+		_know += int(ValleyDeedConsequences.knows_newest(lv.session, 0, npc))
+		for l: Dictionary in lines:
+			if not (String(l.get("kind", "")) in ["town", "topic"]):      # (the talk of what grain costs since is another's)
+				continue
 			var hit := false
 			for w: String in FIRE_WORDS:
 				hit = hit or String(l.get("text", "")).to_lower().contains(w)
@@ -125,17 +140,21 @@ func _run() -> void:
 	await _to_hour(16)
 	ValleyDeeds.planted_mute_fire = true
 	d.burn_granary(0, ValleyDeeds.GRANARY_POS + Vector3(-5.0, 0.0, 1.0), [])
-	await _to_hour(19)
-	d.sync()
+	await _to_hour(18)
+	d.update_town_pressure()
 	var mute := await _speak_of_fire()
 	_ok("WF1", not (&"fire" in d.store.town_reasons or "fire" in d.store.town_reasons), "PLANTED FAULT: the granary's fire is no word to the town", "%d of %d; %s" % [mute[0], mute[1], str(d.store.town_reasons)])
 	ValleyDeeds.planted_mute_fire = false
-	d.sync()
+	d.update_town_pressure()                             # it burns
+	await _to_hour(20)
+	d.update_town_pressure()                             # it is out
+	var stage := String(preload("res://people/town_story.gd").stage_of(d.store.town_story, "fire"))
 	var said := await _speak_of_fire()
-	_ok("WF2", "fire" in d.store.town_reasons and int(said[0]) * 2 >= int(said[1]) and int(said[1]) >= 5 and int(said[0]) > int(mute[0]), "the same evening the town speaks of the fire", "%d of %d; \"%s\"" % [said[0], said[1], said[2]])
+	_ok("WF2", stage in ["here", "easing"] and int(said[0]) * 2 >= int(said[1]) and int(said[1]) >= 5 and int(said[0]) > int(mute[0]), "the same evening the town speaks of the fire", "%d of %d; \"%s\"; reasons %s, fire %s" % [said[0], said[1], said[2], str(d.store.town_reasons), preload("res://people/town_story.gd").stage_of(d.store.town_story, "fire")])
+	_ok("WF4", not _praise and _blame == _know, "nobody praises the harvest, and he is named for it only by who knows it was he", "%d name him, %d know" % [_blame, _know])
 	ValleyOrientation.pass_minutes(lv, 2 * 1440 - 180)
 	await _frames(30)
-	d.sync()
+	d.update_town_pressure()
 	var later := await _speak_of_fire()
 	_ok("WF3", not ("fire" in d.store.town_reasons) and int(later[0]) >= 1, "two days on it is past, and still spoken of", "%d of %d; \"%s\"" % [later[0], later[1], later[2]])
 

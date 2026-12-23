@@ -258,10 +258,10 @@ func take_town_news(from_tick: int, to_tick: int) -> int:
 ## fire, ruins, war or unrest there pulls every mood in Belorgard down, plenty lifts it a little (TownPressure).
 ## Returns the TownPressure result, or {} with no Chronicle.
 static var planted_mute_fire := false          # tests only (test_w_watch_comes)
-const GRANARY_FIRE_MIN := 1440          # so long the burning granary is the town's fire (TownStory goes on from there: "since the fire ...")
+const GRANARY_FIRE_MIN := 180          # so long it burns; then TownStory goes on by itself: "The fire's out", later "Since the fire ..."
 
 
-## Did the granary of `sid` burn within the last day?
+## Is the granary of `sid` on fire?
 func granary_fire(sid: int) -> bool:
 	if planted_mute_fire or not is_instance_valid(session) or not (session as Object).has_method(&"get_structure_state"):
 		return false

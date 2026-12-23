@@ -40,6 +40,9 @@ const ROLE_CARE := {
 	"role.noble": {"war": 2.0, "unrest": 2.0, "siege": 1.5},
 	"role.official": {"unrest": 2.0, "famine": 1.5, "war": 1.5},
 }
+## A fire is what a town talks of that evening and the next day, before its other cares.
+const FRESH_FIRE_DAYS := 2
+const FRESH_FIRE_W := 16.0
 ## Matters a death in the family makes personal.
 const GRIEF := ["siege", "fire", "ruins", "war", "famine"]
 const LOSS_DAYS := 60
@@ -77,6 +80,8 @@ static func pick_matter(store: Object, speaker: int, seed: int) -> Dictionary:
 			w *= 1.3
 		if (st == "easing" or st == "over") and E.pole(tr, &"kind") >= 40:
 			w *= 1.3
+		if r == "fire" and st in ["here", "easing"] and int(m.get("since", 99)) < FRESH_FIRE_DAYS:
+			w *= FRESH_FIRE_W
 		if lost and r in GRIEF and st != "coming":
 			w *= 1.6
 		ws.append(w)
