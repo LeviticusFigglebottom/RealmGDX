@@ -126,7 +126,7 @@ static func plan(design: RegionDesign) -> void:
 	var gates := _gates_of(design)
 	for gt: Dictionary in gates:
 		if not own.is_empty() and bool(gt["road"]):         # the road is the town's to a little way outside its gate
-			own.append(gt["ground"])
+			own.append_array(gt["grounds"])
 	if not own.is_empty():
 		design.give_ground(own, towns)
 	# The places of interest (cloud L pois, docs/cloud/l/POIS.md): set pieces with a story, clear of all the above.
@@ -155,11 +155,13 @@ static func _gates_of(design: RegionDesign) -> Array[Dictionary]:
 			var way := PackedVector2Array()
 			var hw := 2.0
 			var road := false
+			var rid := ""
 			for rd: Dictionary in design.plan.get("roads", []):
 				if SettlementPlanner.poly_dist(p, rd["points"]) < 2.0:
 					way = rd["points"]
 					hw = float(rd["half_width"])
 					road = true
+					rid = String(rd["id"])
 			if way.is_empty():
 				for st: Dictionary in rec["streets"]:
 					if SettlementPlanner.poly_dist(p, st["points"]) < 2.0:
@@ -182,12 +184,46 @@ static func _gates_of(design: RegionDesign) -> Array[Dictionary]:
 					if float(i) > GATE_RUN_M and not (own_bed and (bare or (q - p).dot(w["dir"]) > 0.0)):
 						continue                                  # past the run only where the road comes to its point: the way beside it
 					var outside := (q - p).dot(w["dir"]) > 0.0
-					at.append([q, sg * float(i), o[RegionDesign.O_BED] if road and (outside or bare) and o[RegionDesign.O_ROAD] < 0.9 else INF])
+					at.append([q, sg * float(i), o[RegionDesign.O_BED] if road and (outside or bare) and o[RegionDesign.O_ROAD] < 0.9 else INF, int(sg)])
+			# A crossing nearer than that: the way runs on along each road that begins there, or their beds would stand cut off beside it.
+			var grounds: Array[PackedVector2Array] = []
+			var reach := GATE_RUN_M - 0.5                       # how far out the road gives up its strip
+			var on := 1.0 if ((SettlementPlanner.poly_at(way, minf(k0 + 1.0, L))[0] as Vector2) - (SettlementPlanner.poly_at(way, maxf(k0 - 1.0, 0.0))[0] as Vector2)).dot(w["dir"] as Vector2) > 0.0 else -1.0
+			var branch := 1
+			var dn := L - k0 if on > 0.0 else k0
+			if road and dn < GATE_RUN_M - 1.0:
+				var node: Vector2 = way[way.size() - 1] if on > 0.0 else way[0]
+				for rd2: Dictionary in design.plan.get("roads", []):
+					var pts: PackedVector2Array = rd2["points"]
+					if String(rd2["id"]) == rid or minf(pts[0].distance_to(node), pts[pts.size() - 1].distance_to(node)) > 0.1:
+						continue
+					branch += 1
+					if pts[0].distance_to(node) > 0.1:
+						pts = pts.duplicate()
+						pts.reverse()
+					var hw2 := float(rd2["half_width"])
+					var far := minf(GATE_RUN_M - dn, SettlementPlanner.poly_len(pts))
+					var arm: Array = []
+					for i2 in range(int(far + ceilf(hw2 + RegionDesign.END_VERGE_M)), 0, -1):
+						if float(i2) > SettlementPlanner.poly_len(pts):
+							continue
+						var q2: Vector2 = SettlementPlanner.poly_at(pts, float(i2))[0]
+						design._road(q2.x, q2.y, o)
+						if dn + float(i2) > GATE_RUN_M and o[RegionDesign.O_ROAD] >= 0.9:
+							continue
+						arm.append([q2, dn + float(i2), o[RegionDesign.O_BED] if o[RegionDesign.O_ROAD] < 0.9 else INF, branch])
+					at = arm + at                               # the way through the gate itself is laid last
+					var d2: Vector2 = ((SettlementPlanner.poly_at(pts, far)[0] as Vector2) - node).normalized()
+					var s2 := Vector2(-d2.y, d2.x) * (hw2 + 2.0)
+					grounds.append(PackedVector2Array([node - s2, node + s2, node + d2 * (far - 0.5) + s2, node + d2 * (far - 0.5) - s2]))
+				if branch > 1:                                  # (its own last bit goes with it)
+					reach = dn + 0.5
 			var dv: Vector2 = w["dir"]                          # what the road gives up: its own strip to where the way has met it
 			var sv := Vector2(-dv.y, dv.x) * (hw + 2.0)
 			var back := dv * (GATE_RUN_M - 0.5 if bare else 4.0)        # within, a town's streets have it already; a hamlet's street is the road
-			var ground := PackedVector2Array([p - back - sv, p - back + sv, p + dv * (GATE_RUN_M - 0.5) + sv, p + dv * (GATE_RUN_M - 0.5) - sv])
-			out.append({"y": float(w["y"]), "at": at, "hw": hw, "road": road, "ground": ground})
+			var ground := PackedVector2Array([p - back - sv, p - back + sv, p + dv * reach + sv, p + dv * reach - sv])
+			grounds.push_front(ground)
+			out.append({"y": float(w["y"]), "at": at, "hw": hw, "road": road, "grounds": grounds, "on": int(on), "dn": dn if branch > 1 else INF})
 	return out
 
 
@@ -196,11 +232,23 @@ static func _gate_ways(design: RegionDesign, gates: Array[Dictionary]) -> Packed
 	var add := PackedFloat64Array()
 	var pins := PackedInt32Array()                      # the pads whose height stands: at the gate, and where the road takes over
 	for gt: Dictionary in gates:
-		var ends := {}                                      # side -> [how far the way was followed, its height there]
+		var ends := {}                                      # side, or road past a crossing -> [how far the way was followed, its height there]
 		for e: Array in gt["at"]:
-			var side := signf(float(e[1]))
-			if side != 0.0 and absf(float(e[1])) <= GATE_RUN_M and absf(float(e[1])) > float((ends.get(side, [0.0]) as Array)[0]):
+			var side := int(e[3])
+			if float(e[1]) != 0.0 and absf(float(e[1])) <= GATE_RUN_M and absf(float(e[1])) > float((ends.get(side, [0.0]) as Array)[0]):
 				ends[side] = [absf(float(e[1])), float(e[2]) if is_finite(e[2]) else design.sample_height((e[0] as Vector2).x, (e[0] as Vector2).y)]
+		# A crossing just outside lies on the even slopes from the gate to where each road is itself again: their mean there.
+		var dn := float(gt["dn"])
+		var node_y := INF
+		if is_finite(dn):
+			var sum := 0.0
+			var arms := 0
+			for key: int in ends:
+				if key > 1:
+					var e2: Array = ends[key]
+					sum += lerpf(float(gt["y"]), float(e2[1]), clampf((dn - GATE_FLAT_M) / maxf(float(e2[0]) - GATE_FLAT_M, 0.5), 0.0, 1.0))
+					arms += 1
+			node_y = sum / float(maxi(arms, 1))
 		for a: Array in gt["at"]:
 			var q: Vector2 = a[0]
 			var mat := float(VoxelTerrainField.Mat.DIRT) + RegionPageField.WAY
@@ -214,8 +262,13 @@ static func _gate_ways(design: RegionDesign, gates: Array[Dictionary]) -> Packed
 			if off > GATE_RUN_M:
 				y = float(a[2])
 			elif off > GATE_FLAT_M:
-				var end: Array = ends[signf(float(a[1]))]
-				y = lerpf(y, float(end[1]), (off - GATE_FLAT_M) / maxf(float(end[0]) - GATE_FLAT_M, 0.5))
+				var end: Array = ends[int(a[3])]
+				if int(a[3]) > 1:                                    # past the crossing, from the height all its roads share
+					y = lerpf(node_y, float(end[1]), clampf((off - dn) / maxf(float(end[0]) - dn, 0.5), 0.0, 1.0))
+				else:
+					if is_finite(node_y) and int(a[3]) == int(gt["on"]):
+						end = [dn, node_y]
+					y = lerpf(y, float(end[1]), (off - GATE_FLAT_M) / maxf(float(end[0]) - GATE_FLAT_M, 0.5))
 			var pad := PackedFloat64Array([snappedf(q.x, 0.25), snappedf(q.y, 0.25), float(gt["hw"]) + 0.9, y, mat, 0.0, 0.0, 2.5])
 			if pad_allowed(design, pad, 0):
 				if off <= GATE_FLAT_M or (is_finite(a[2]) and off >= GATE_RUN_M):

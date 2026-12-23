@@ -252,7 +252,7 @@ func _ride(set_i: int, only: String) -> void:
 				if bar != "" and p.distance_to(barred) > 2.0:
 					barred = p
 					_note(faults, p, "%s in the way" % bar, way, d, gates)
-			if not is_finite(plant_at.x) and looked > 30.0:
+			if not is_finite(plant_at.x) and looked > 30.0 and bulk(space, p, pa[1], float((hs[0] as Array)[-1])) == "":      # where nothing stands yet
 				plant_at = p
 				await _planted(vw, space, p, pa[1], y)
 			k += STEP_M
@@ -269,7 +269,7 @@ func _ride(set_i: int, only: String) -> void:
 		await physics_frame
 		await physics_frame
 		var bars := gate_bars(space, gp, gd, rg.ground_y(gp.x, gp.y))
-		while bars.any(func(b0: Array) -> bool: return String(b0[1]).contains("SiteFence")) and Time.get_ticks_msec() - t2 < 180000:      # the pager's own barrier, till the site's walls are in
+		while bars.any(func(b0: Array) -> bool: return String(b0[1]).contains(", 90.0, ")) and Time.get_ticks_msec() - t2 < 180000:      # the pager's own barrier, till the site's walls are in
 			await physics_frame
 			bars = gate_bars(space, gp, gd, rg.ground_y(gp.x, gp.y))
 		through += 1
@@ -301,6 +301,7 @@ func _ride(set_i: int, only: String) -> void:
 			print("         %s: %s" % [kind, faults[kind][q]])
 	print("       %.0f m of way felt, three tracks" % looked)
 	_ok(looked > (40.0 if only == "gates" else 500.0) and float(judged) * STEP_M > looked * 2.5, "every track felt was judged (%d heights)" % judged)
+	_ok(is_finite(plant_at.x), "a clear place was found for the planted sills")
 	_ok(late == 0, "the ground was there under every step (%d places it was not)" % late)
 	for kind2: String in ["gate", "bridge", "town", "road"]:
 		_ok((faults.get(kind2, []) as Array).is_empty(), "%s: %d places a cart would stop at" % [kind2, (faults.get(kind2, []) as Array).size()])
