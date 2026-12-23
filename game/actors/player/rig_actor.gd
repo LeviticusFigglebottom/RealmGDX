@@ -95,6 +95,7 @@ var want_crouch := false
 var ahead := false           # the forward key, not the back key, asks for move_dir: a horse tells "turn round" from "back up" by it
 var face_yaw := 0.0           # the yaw the body turns toward (forward = +z rotated by yaw)
 var turn_rate := 12.0         # rad/s
+const SWIM_TURN := Vector2(7.0, 4.2)         # the fastest he comes round in the water, upright and lying flat (rad/s)
 var aim_pitch := 0.0
 var sitting := &""
 var carrier: Node = null      # lane prod-mount: a mount carrying this body (HorseBody): it places the body, _move steps aside
@@ -575,12 +576,15 @@ func _move(dt: float) -> void:
 	if knock.length() < 0.02:
 		knock = Vector3.ZERO
 	var swim_info := {}
+	if is_swimming:
+		want *= _stroke(dt)
 	if swim_controller != null:
 		var slot_key := SwimController.actor_key(slot, actor_id)
 		swim_info = swim_controller.step_actor(slot_key, self, want, swim_vertical, want_jump, dt)
 	in_water = bool(swim_info.get("in_water", false))
 	is_swimming = bool(swim_info.get("swimming", false))
 	if is_swimming:
+		_swim_info = swim_info
 		floor_snap_length = 0.0
 		coyote_t = 0.0
 		jump_buffer_t = 0.0
@@ -669,6 +673,10 @@ func _move(dt: float) -> void:
 		var c2 := turn_velocity + omega * x
 		var next_x := (c1 + c2 * dt) * e
 		var next_v := (c2 - omega * (c1 + c2 * dt)) * e
+		if is_swimming:                          # a body lying in the water comes round, it does not spin on the spot
+			var most := lerpf(SWIM_TURN.x, SWIM_TURN.y, anim.swim_flat)
+			next_x = x + clampf(next_x - x, -most * dt, most * dt)
+			next_v = clampf(next_v, -most, most)
 		rotation.y = wrapf(rotation.y + (next_x - x), -PI, PI)
 		turn_velocity = next_v
 		if absf(next_x) < 0.0005 and absf(turn_velocity) < 0.001:
@@ -1033,7 +1041,7 @@ func _animate(dt: float) -> void:
 	var hv := Vector3(velocity.x, 0, velocity.z)
 	anim.speed = hv.length() if is_on_floor() else 0.0
 	anim.local_vel = global_transform.basis.inverse() * hv
-	anim.on_floor = is_on_floor() or carrier != null or held_still or climbing()
+	anim.on_floor = is_on_floor() or carrier != null or held_still or climbing() or is_swimming
 	anim.climb = float(climb.t) / float(climb.dur) if climbing() else -1.0
 	if climbing():
 		var edge: Vector3 = climb.edge
@@ -1048,7 +1056,8 @@ func _animate(dt: float) -> void:
 	anim.sit = sitting
 	anim.ride = is_riding()
 	_put_away(dt)
-	anim.yaw_rate = _yaw_rate if is_on_floor() else 0.0
+	anim.yaw_rate = _yaw_rate if is_on_floor() or is_swimming else 0.0
+	_swim_look(dt)
 	anim.aim_pitch = aim_pitch
 	anim.move_bank_rad = move_bank_rad
 	anim.torso_lead_rad = torso_lead_rad
@@ -1086,6 +1095,107 @@ func _step_room() -> void:
 ## animator's ride layer (combat-anim round two).
 func is_riding() -> bool:
 	return carrier != null and is_instance_valid(carrier)
+
+
+# ---------- in the water ----------
+
+## The stroke's clock (SwimPose): it runs here, on the tick, because each stroke's push is felt in the speed; the pose, the
+## splash and the sound all read it. `stroked` tells the instant a hand goes in: where, and how hard (0..1).
+signal stroked(at: Vector3, strength: float)
+const STROKE_TREAD_S := 2.1
+const STROKE_BREAST_S := 1.35
+const STROKE_CRAWL_S := 0.95
+const STROKE_PLATE := 0.68           # what plate leaves of his way
+const STROKE_WIND := 4.5             # what one arm's stroke of the crawl costs
+var stroke_ph := 0.0
+var swims_lying := true              # false: the body stays as on land (test_swim_pose's planted fault)
+var stroke_n := 0                    # hands that went in so far; the last one's place and strength
+var stroke_at := Vector3.ZERO
+var stroke_k := 0.0
+var _swim_info := {}
+var _wake: SwimWake = null
+
+
+func _stroke(dt: float) -> float:
+	var under := bool(_swim_info.get("head_under", false))
+	var going := smoothstep(0.3, 1.2, Vector3(velocity.x, velocity.y if under else 0.0, velocity.z).length())
+	var fast := smoothstep(0.35, 0.8, sprint_blend)
+	var kg := float(_swim_info.get("armour_mass_kg", 0.0))
+	var was := stroke_ph
+	stroke_ph += dt / lerpf(STROKE_TREAD_S, lerpf(STROKE_BREAST_S, STROKE_CRAWL_S, fast), going) * (1.0 + 0.25 * smoothstep(15.0, 45.0, kg))
+	var crawls := fast > 0.5 and going > 0.5
+	var enters := SwimPose.ENTERS_CRAWL if crawls else SwimPose.ENTERS_BREAST
+	for i in enters.size():
+		if floorf(stroke_ph - enters[i]) <= floorf(was - enters[i]):
+			continue
+		var side := 1.0 - 2.0 * float(i) if crawls else 0.0
+		if crawls:
+			vitals.spend(minf(vitals.stamina, STROKE_WIND))
+		if not under:
+			stroke_n += 1
+			stroke_k = lerpf(0.15, lerpf(0.55, 1.0, fast), going)
+			# where that hand is (treading water, the one that is further ahead): ring, drops and sound are one with it
+			var l := (rig.bones[&"hand_l"] as Node3D).global_position
+			var r := (rig.bones[&"hand_r"] as Node3D).global_position
+			if side == 0.0 and going <= 0.5:
+				side = signf((l - r).dot(global_transform.basis.z) + 1e-4)
+			var at := (l + r) * 0.5 if side == 0.0 else (l if side > 0.0 else r)
+			stroke_at = Vector3(at.x, float(_swim_info.get("water_y", global_position.y)), at.z)
+			stroked.emit(stroke_at, stroke_k)
+			if _wake != null and is_instance_valid(_wake):
+				_wake.hand_in(stroke_at, stroke_k)
+	if _wake != null and is_instance_valid(_wake) and not under and going > 0.5:
+		_kicks(was, crawls)
+	stroke_ph = fposmod(stroke_ph, 1.0)
+	var away := smoothstep(0.2, 0.7, -global_transform.basis.z.dot(velocity))
+	return lerpf(1.0, lerpf(SwimPose.push(stroke_ph, fast), 0.82 + 0.36 * SwimPose.bump(stroke_ph, 0.36, 0.3), away), going) * lerpf(1.0, STROKE_PLATE, smoothstep(15.0, 40.0, kg))
+
+
+## White water where the feet are: at each beat of the crawl, once behind the kick of the breast stroke and less of it.
+func _kicks(was: float, crawls: bool) -> void:
+	var beats := 6.0 if crawls else 1.0
+	var at := 0.0 if crawls else 0.62
+	var n := floorf(stroke_ph * beats - at)
+	if n <= floorf(was * beats - at):
+		return
+	var foot := rig.bones[&"foot_l" if fposmod(n, 2.0) < 0.5 or not crawls else &"foot_r"] as Node3D
+	var level := float(_swim_info.get("water_y", global_position.y))
+	var p := foot.global_position
+	if not crawls:                                       # both feet together
+		p = (p + (rig.bones[&"foot_r"] as Node3D).global_position) * 0.5
+	_wake.kick(Vector3(p.x, level, p.z), 1.0 if crawls else 0.35)
+
+
+func _swim_look(dt: float) -> void:
+	anim.swim = is_swimming and not is_down() and swims_lying
+	rig.cloth_wet = move_toward(rig.cloth_wet, 1.0 if anim.swim else 0.0, dt * 2.0)
+	if is_swimming or rig.wetness > 0.0:
+		rig.soak(is_swimming, dt)
+	if not anim.swim:
+		return
+	# the cloak lies along the water he goes through (his way, in the trunk's own frame), and each kick lifts it
+	rig.cloth_flow = velocity
+	rig.cloth_roof = float(_swim_info.get("water_y", INF))
+	rig.cloth_kick = SwimPose.bump(stroke_ph, 0.62, 0.2) if anim.swim_fast < 0.5 else 0.5 + 0.5 * sin(stroke_ph * TAU * 6.0)
+	anim.swim_v = global_transform.basis.inverse() * velocity
+	anim.swim_ph = stroke_ph
+	anim.swim_top = (float(_swim_info.get("water_y", global_position.y + 1.07)) - global_position.y) / maxf(rig.scale.y, 0.01)
+	anim.swim_fast = sprint_blend
+	anim.swim_low = smoothstep(15.0, 40.0, float(_swim_info.get("armour_mass_kg", 0.0)))
+	var air := float(_swim_info.get("breath", 100.0)) / maxf(float(_swim_info.get("max_breath", 100.0)), 1.0)
+	anim.swim_spent = maxf(1.0 if vitals.is_winded() else smoothstep(0.35, 0.05, vitals.stamina / maxf(vitals.max_stamina, 1.0)), smoothstep(0.5, 0.15, air))
+	anim.swim_drown = smoothstep(0.12, 0.0, air)
+	var hv := Vector3(velocity.x, 0.0, velocity.z)
+	if _wake == null and is_inside_tree() and DisplayServer.get_name() != "headless":
+		_wake = SwimWake.of(get_parent())
+	if _wake != null and is_instance_valid(_wake) and not bool(_swim_info.get("head_under", false)):
+		_wake.goes(get_instance_id(), Vector3(global_position.x, float(_swim_info.get("water_y", 0.0)), global_position.z) + hv.normalized() * 0.18, Vector2(hv.x, hv.z))
+	anim.swim_room = INF
+	if hv.length() > 0.3 and is_inside_tree():               # a bank before him: he comes upright to it
+		var from := global_position + Vector3.UP * HEIGHT * 0.6
+		var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + hv.normalized() * 1.3, 1, [get_rid()]))
+		if not hit.is_empty():
+			anim.swim_room = from.distance_to(hit.position as Vector3) - RADIUS
 
 
 ## A rider has his weapon put away: he sheathes it before his foot goes to the stirrup, it comes out the moment he fights

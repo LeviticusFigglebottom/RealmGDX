@@ -617,6 +617,8 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 	var actor := EncounterActor.new()
 	actor.name = "Fighter_" + String(spec["id"])
 	actor.encounter_id = String(spec["id"])
+	if _world != null and is_instance_valid(_world):
+		actor.water_at = _world.query_water_y
 	parent.add_child(actor)
 	var foe_no := (RealmRng.hash_string("%s|%d" % [String(spec["id"]), world_seed]) & 0x7FFFFFFFFFFF)
 	var weapon_id := ItemSources.foe_weapon(arch, foe_no, world_seed) if kind == "bandit" else ""
@@ -2405,6 +2407,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 				f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, 4.0 * dt)
 
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
+	pos = actor.afloat(pos, dt)
 	f["pos"] = pos
 
 	# The body: placed where the brain says, then one step of its FSM, its pose and its swept blow.
@@ -2428,7 +2431,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	var step := actor.encounter_tick(pose_dt)
 	if step != Vector3.ZERO:
 		pos += step
-		pos.y = _ground_y(pos.x, pos.z, pos.y)
+		pos.y = _ground_y(pos.x, pos.z, pos.y) if not actor.is_swimming else actor.global_position.y
 		f["pos"] = pos
 		actor.global_position = pos
 	_sync_fighter(f, actor, pool, dist, engaged)

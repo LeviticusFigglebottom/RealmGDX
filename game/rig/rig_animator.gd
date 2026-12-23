@@ -100,6 +100,30 @@ var ride_gait := &"halt"      # the mount's gait: halt | walk | trot | canter | 
 var ride_phase := 0.0         # her stride, 0..1 per full stride (both diagonals / all four feet)
 var ride_turn := 0.0          # her yaw rate, rad/s (+ = turning left): the rider leans into the bend
 
+# ---- in the water (lane prod-motion; RigActor sets them while he swims) ----
+var swim := false
+var swim_v := Vector3.ZERO    # m/s in the body's frame (z ahead), the climb and the dive with it
+var swim_ph := 0.0            # the stroke's clock, 0..1
+var swim_top := 1.07          # the surface over his soles (m, this rig's own)
+var swim_fast := 0.0          # 0 breast stroke .. 1 the crawl
+var swim_low := 0.0           # 0 cloth .. 1 plate: low in the water, the legs hang
+var swim_spent := 0.0         # 0 fresh .. 1 out of wind or nearly out of breath
+var swim_drown := 0.0         # 0 .. 1 no breath left
+var swim_room := INF          # m of water before him: against a bank he does not lie flat into it
+var swim_w := 0.0             # smoothed: 0 on land .. 1 in the water
+var swim_flat := 0.0          # smoothed: 0 upright, treading .. 1 lying in his stroke
+var swim_pitch := 0.0         # smoothed: how far the trunk lies forward (degrees; past 90 head down)
+var swim_eyes := 0.0          # 1: seen out of his own eyes
+var _swim_turn := 0
+var _swim_was := 0.0
+var _swim_bank := 0.0          # degrees he leans into a turn: he comes into it, it is not there at once
+var _swim_left := 0.0          # swim_w as he found his feet, and how far he is up since (0..1, in SWIM_UP_S)
+var _swim_up := 0.0
+const SWIM_UP_S := 0.6
+var _swim_crawl := 0.0
+var _swim_back := 0.0
+var _swim_deep := 0.0
+
 # ---- the walk (lane prod-motion): how this person goes, WalkStyle's numbers; empty = a grown, easy walker ----
 var walk := {}
 var load_k := 0.0             # 0..1 how heavy what they carry is: shorter steps, bent under it
@@ -301,6 +325,8 @@ const RUN_DUTY := 0.36             # ... and running
 var _way := Vector2(0.0, 1.0)      # the way of travel in the body's frame; it swings round, it does not flip
 var _phase_rate := 0.0             # rad/s of the phase at the last evaluate()
 var _legs_ahead := 0.0             # rad legs_on() has put on the phase since then
+const LAND_IN := 0.09        # s in which the knees give at a landing
+const STRIDE_IN := 7.0             # m/s at most by which a stride shortens
 var _stride_m := 0.0               # metres the body travels in one full stride of the phase, now
 
 
@@ -314,17 +340,26 @@ func fit(rig: VoxelRig) -> RigAnimator:
 ## Where each foot is in its step, for VoxelRig.walk_legs: "step_r" / "step_l" = (metres before the hip, metres off the
 ## ground, degrees the toe points down), "step_w" = (how far the legs step, the way of travel in the body's frame x, z).
 ## A foot that stands goes back under the body exactly as fast as the body goes on, so it stays where it was set down.
+var _last_steps: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+
+
 func _step_legs(p: Dictionary, dead: bool) -> void:
 	for k: StringName in [&"step_r", &"step_l", &"step_w"]:
 		p.erase(k)                        # (a cross-fade brings the last pose's along)
-	var w := leg_w * (1.0 - sit_w) * (1.0 - air_w) * (1.0 - ride_w) * (1.0 - authored_w) * (1.0 - yield_w)
+	var w := leg_w * (1.0 - sit_w) * (1.0 - air_w) * (1.0 - ride_w) * (1.0 - authored_w) * (1.0 - yield_w) * (1.0 - swim_w)
 	if dead or _mclip != &"" or (fsm != null and fsm.state in [ActionFSM.State.DODGE, ActionFSM.State.DOWNED, ActionFSM.State.YIELDED]):
 		w = 0.0
 	if w < 0.002:
 		return
 	var u := fposmod((phase - PI * 0.5) / TAU, 1.0)       # the right foot is set down at phase PI / 2
-	p[&"step_r"] = _foot_at(u)
-	p[&"step_l"] = _foot_at(fposmod(u + 0.5, 1.0))
+	if swim and swim_w > 0.0:                    # the bed is gone under him: from the step he was in into the stroke
+		p[&"step_r"] = _last_steps[0]
+		p[&"step_l"] = _last_steps[1]
+	else:
+		_last_steps[0] = _foot_at(u)
+		_last_steps[1] = _foot_at(fposmod(u + 0.5, 1.0))
+		p[&"step_r"] = _last_steps[0]
+		p[&"step_l"] = _last_steps[1]
 	p[&"step_w"] = Vector3(w, _way.x, _way.y)
 
 
@@ -392,6 +427,8 @@ func evaluate(dt: float) -> Dictionary:
 	_clip_layer(p, dt)
 	if _mclip != &"":
 		_mount_layer(p, dt)
+	if swim or swim_w > 0.001:
+		_swim_layer(p, dt)
 	if climb >= 0.0:
 		_climb_layer(p)
 	if reach_t >= 0.0:
@@ -402,13 +439,13 @@ func evaluate(dt: float) -> Dictionary:
 		var free_w := (1.0 - sit_w) * (1.0 - authored_w)
 		var bank_deg := rad_to_deg(move_bank_rad) * free_w
 		var lead_deg := rad_to_deg(torso_lead_rad) * free_w
-		_add(p, &"torso", Vector3(-rad_to_deg(aim_pitch) * style.t(&"aim_torso", 0.35), lead_deg, bank_deg))
+		_add(p, &"torso", Vector3(-rad_to_deg(aim_pitch) * style.t(&"aim_torso", 0.35), lead_deg, bank_deg) * (1.0 - swim_w))
 		_look = move_toward(_look, look_yaw, 4.0 * dt)
 		if absf(_look) > 0.001:
 			var trunk := clampf(rad_to_deg(_look) * 0.3, -26.0, 26.0)
 			_add(p, &"torso", Vector3(0.0, trunk, 0.0))
 			_add(p, &"head", Vector3(0.0, rad_to_deg(_look) - trunk, 0.0))
-		_add(p, &"head", Vector3(-rad_to_deg(aim_pitch) * style.t(&"aim_head", 0.65), clampf(-yaw_rate * 4.0 + lead_deg * 0.45, -24.0, 24.0), -bank_deg * 0.45))
+		_add(p, &"head", Vector3(-rad_to_deg(aim_pitch) * style.t(&"aim_head", 0.65) * (1.0 - swim_w * swim_flat), clampf(-yaw_rate * 4.0 + lead_deg * 0.45, -24.0, 24.0), -bank_deg * 0.45))
 	# Hit reaction: an underdamped spring kicked by the blow (hit_react): the trunk is knocked along it, the head
 	# whips further, the hips are shoved, the knees give under a heavy one and the arms fly out; it overshoots
 	# once and settles.
@@ -446,7 +483,7 @@ func evaluate(dt: float) -> Dictionary:
 		p[&"step_w"] = _climb_soles[0]
 		p[&"step_r"] = _climb_soles[1]
 		p[&"step_l"] = _climb_soles[2]
-	standing *= (1.0 - leg_w) * (1.0 - sit_w) * (1.0 - air_w) * (1.0 - ride_w) * (1.0 - authored_w) * (1.0 if plant_on else 0.0)
+	standing *= (1.0 - leg_w) * (1.0 - sit_w) * (1.0 - air_w) * (1.0 - ride_w) * (1.0 - authored_w) * (1.0 - swim_w) * (1.0 if plant_on else 0.0)
 	plant_w = standing if dt <= 0.0 else lerpf(plant_w, standing, 1.0 - exp(-16.0 * dt))
 	if plant_w > 0.001:
 		# How far the body may sink onto its legs: a little, but deep in a heavy two-handed blow or a spear's lunge.
@@ -483,7 +520,8 @@ func _base(dt: float) -> Dictionary:
 		g.g(&"run_stride", 1.7) * leg_m / 0.75, run_w)
 	if crouch_w > 0.5:
 		stride = minf(stride, g.g(&"crouch_stride", 0.6))
-	_stride_m = stride * (clampf(speed / eff, 0.0, 1.0) if eff > 0.01 else 0.0)
+	# (Stopped dead, by a wall, the feet draw in over a quarter of a second: they leapt under him in one tick, half a metre.)
+	_stride_m = maxf(stride * (clampf(speed / eff, 0.0, 1.0) if eff > 0.01 else 0.0), _stride_m - STRIDE_IN * minf(dt, 0.05))
 	leg_w = move_toward(leg_w, smoothstep(0.04, 0.3, eff), minf(dt, 0.034) * 6.0)
 	var go := Vector2(local_vel.x, local_vel.z)
 	if go.length() > 0.15:
@@ -612,7 +650,9 @@ func _base(dt: float) -> Dictionary:
 		var ap := _lerp_pose(style.pose(&"jump"), style.pose(&"fall"), fall_k)
 		_blend_into(p, ap, air_w, false)
 	if land_t > 0.0:
-		var lw := sin(land_t / style.t(&"land_time", 0.3) * PI * 0.5) * land_k
+		# (The knees give over the first LAND_IN seconds: all of it in the tick he touched dropped the whole body 0.3 m.)
+		var whole := style.t(&"land_time", 0.3)
+		var lw := sin(land_t / whole * PI * 0.5) * land_k * smoothstep(0.0, LAND_IN, whole - land_t)
 		_blend_into(p, style.pose(&"land"), lw, false)
 	return p
 
@@ -1553,6 +1593,81 @@ static func _key_way(keys: Array[Vector3], u: float) -> Vector2:
 			var f3 := f2 * f
 			return va * (2.0 * f3 - 3.0 * f2 + 1.0) + ma * (f3 - 2.0 * f2 + f) + vb * (3.0 * f2 - 2.0 * f3) + mb * (f3 - f2)
 	return Vector2(keys[n - 1].y, keys[n - 1].z)
+
+
+## In the water: the trunk lies by his speed (upright still, flat under way, along his path under water), the hips hang from
+## the surface instead of standing over the soles, and the limbs are SwimPose's. Nothing of it runs for one who is dry.
+func _swim_layer(p: Dictionary, dt: float) -> void:
+	if swim:
+		swim_w = move_toward(lerpf(swim_w, 1.0, 1.0 - exp(-7.0 * dt)), 1.0, dt * 0.4)
+		_swim_left = swim_w
+		_swim_up = 0.0
+	elif swim_w > 0.0:                           # his feet have the ground: he gets up out of the stroke, slowly at first
+		_swim_up = minf(_swim_up + dt / SWIM_UP_S, 1.0)
+		swim_w = _swim_left * (1.0 - smoothstep(0.0, 1.0, _swim_up))
+	var k := 1.0 - exp(-4.5 * dt)
+	if not swim:
+		swim_v = Vector3.ZERO
+	_swim_deep = lerpf(_swim_deep, smoothstep(0.12, 0.6, swim_top - 1.07) if swim else 0.0, k)
+	var ahead := maxf(swim_v.z, 0.0) + absf(swim_v.x) * 0.5
+	var way := Vector2(ahead, swim_v.y * _swim_deep)
+	var flat := smoothstep(0.3, 1.3, way.length()) * smoothstep(0.35, 0.9, swim_room) * (1.0 - swim_drown)
+	swim_flat = lerpf(swim_flat, flat, k)
+	_swim_crawl = lerpf(_swim_crawl, smoothstep(0.35, 0.8, swim_fast) * (1.0 - swim_low * 0.6) * (1.0 - _swim_deep), k)
+	_swim_back = lerpf(_swim_back, smoothstep(0.25, 0.8, -swim_v.z), k)
+	var lie := lerpf(lerpf(80.0, 83.0, _swim_crawl), 58.0, swim_low)
+	if _swim_deep > 0.01 and way.length() > 0.2:
+		lie = lerpf(lie, clampf(rad_to_deg(atan2(way.x, way.y)), 8.0, 150.0), _swim_deep)
+	var upright := lerpf(9.0, -4.0, maxf(swim_drown, swim_spent * 0.5)) - 32.0 * _swim_back
+	swim_pitch = lerpf(swim_pitch, lerpf(upright, lie, flat), k)
+	if swim_w <= 0.0:
+		if not _arm_turn.is_empty():
+			_arms_ashore(p, {}, dt)
+		return
+	_swim_bank = lerpf(_swim_bank, clampf(rad_to_deg(yaw_rate) * 0.10 + swim_v.x * 5.0, -16.0, 16.0) if swim else 0.0, k)
+	if swim_ph < _swim_was - 0.5:
+		_swim_turn = (_swim_turn + 1) % 6
+	_swim_was = swim_ph
+	var q := SwimPose.pose(swim_ph, t, swim_flat, _swim_crawl, _swim_back, swim_spent, swim_drown, swim_pitch,
+		_swim_bank * swim_flat, _swim_deep, _swim_turn, swim_eyes)
+	var had := VoxelRig.real_hips(p.get(&"hips_offset", Vector3.ZERO), leg_k, hips_rest)
+	if p.has(&"gear_ik"):
+		var g: Vector3 = p[&"gear_ik"]
+		p[&"gear_ik"] = Vector3(g.x * (1.0 - swim_w), g.y * (1.0 - swim_w), g.z)
+	_arms_ashore(p, q, dt)
+	for b: StringName in q:
+		if not SWIM_ARMS.has(b):
+			p[b] = _lerp_near(p.get(b, Vector3.ZERO), q[b], swim_w)
+	# (Under way in cloth the shoulders and the upper back are out of the water, the seat just under; plate lies a hand deeper.)
+	var under_top := lerpf(0.40, 0.11, swim_flat) + lerpf(0.10, 0.21, swim_flat) * swim_low + 0.05 * swim_spent * (1.0 - swim_flat) + 0.10 * swim_drown
+	var bob := 0.018 * sin(swim_ph * TAU * 2.0) * (1.0 - swim_flat) + 0.05 * SwimPose.bump(swim_ph, 0.44, 0.2) * swim_flat * (1.0 - _swim_crawl)
+	var hips := lerpf(swim_top - under_top + bob, hips_rest + 0.06, _swim_deep)
+	p[&"hips_offset"] = had.lerp(Vector3(0.0, hips - hips_rest, -0.18 * swim_flat * sin(deg_to_rad(swim_pitch))), swim_w)
+	p[&"hips_abs"] = Vector3.ONE
+
+
+## Between the walk and the stroke an arm may turn half round, and which way is shorter changes while it does: so here the
+## arms are blended as turns, and none turns faster than ARM_TURN until it is where the walk (or the stroke) has it.
+const SWIM_ARMS: Array[StringName] = [&"upper_arm_l", &"lower_arm_l", &"hand_l", &"upper_arm_r", &"lower_arm_r", &"hand_r"]
+const ARM_TURN := 9.0                  # radians a second
+var _arm_turn: Dictionary[StringName, Quaternion] = {}
+
+
+func _arms_ashore(p: Dictionary, stroke: Dictionary, dt: float) -> void:
+	var there := true
+	for b in SWIM_ARMS:
+		var to := Quaternion.from_euler((p.get(b, Vector3.ZERO) as Vector3) * (PI / 180.0))
+		if stroke.has(b):
+			to = to.slerp(Quaternion.from_euler((stroke[b] as Vector3) * (PI / 180.0)), swim_w)
+		if swim_w < 1.0 and _arm_turn.has(b):
+			var far := _arm_turn[b].angle_to(to)
+			if far > ARM_TURN * dt:
+				to = _arm_turn[b].slerp(to, ARM_TURN * dt / far)
+				there = false
+		_arm_turn[b] = to
+		p[b] = to.get_euler() * (180.0 / PI)
+	if stroke.is_empty() and there:
+		_arm_turn.clear()
 
 
 func _climb_layer(p: Dictionary) -> void:

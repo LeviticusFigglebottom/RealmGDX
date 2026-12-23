@@ -137,6 +137,38 @@ func place(pos: Vector3, yaw: float) -> void:
 	_prev_yaw = yaw
 
 
+## Water under him (set by whoever placed him in the world: func(world_pos) -> surface height, -INF dry). He is carried by
+## the encounter, not by his own legs, so the encounter asks `afloat` where he is to be: over deep water he swims, no
+## faster than a body can, with the hero's own strokes; dry, this is one test every eighth step.
+var water_at := Callable()
+const AFLOAT_M := 0.95                 # chest deep: his feet leave the bed
+const SWIM_MPS := 2.1
+var _wet_y := -INF
+var _wet_ask := 0
+
+
+func afloat(pos: Vector3, dt: float) -> Vector3:
+	if not water_at.is_valid():
+		return pos
+	_wet_ask += 1
+	if is_swimming or (_wet_ask + actor_id) % 8 == 0:
+		_wet_y = float(water_at.call(pos))
+	var bed := pos.y
+	if not is_finite(_wet_y) or _wet_y - bed < (AFLOAT_M - 0.15 if is_swimming else AFLOAT_M) or is_down():
+		is_swimming = false
+		if _wet_s <= 0.0:
+			return pos
+		pos.y = move_toward(maxf(global_position.y, bed), bed, 2.0 * dt)      # his feet find the bed again
+		return pos
+	if not is_swimming:
+		is_swimming = true
+		_swim_info = {"armour_mass_kg": 0.0, "breath": 100.0, "max_breath": 100.0, "head_under": false}
+	_swim_info["water_y"] = _wet_y
+	var from := Vector2(global_position.x, global_position.z)
+	var to := from + (Vector2(pos.x, pos.z) - from).limit_length(SWIM_MPS * SwimPose.push(stroke_ph, 0.0) * dt)
+	return Vector3(to.x, maxf(bed, move_toward(global_position.y, _wet_y - 1.07, 2.0 * dt)), to.y)
+
+
 ## One step: clocks, the FSM, the pose, then the swept hit. Returns the metres the swing stepped forward (the
 ## encounter adds it to where it keeps the fighter).
 func encounter_tick(dt: float) -> Vector3:
@@ -179,6 +211,18 @@ func encounter_tick(dt: float) -> Vector3:
 		anim.speed = _went.length() if _went.length() > 0.06 else 0.0
 		anim.local_vel = global_transform.basis.inverse() * _went
 		anim.on_floor = true
+		if is_swimming or _wet_s > 0.0:
+			velocity = _went
+			if is_swimming:
+				_stroke(dt)
+			_put_away(dt)
+			_swim_look(dt)
+			if is_swimming:
+				anim.speed = 0.0
+			else:
+				velocity = Vector3.ZERO
+		elif rig.wetness > 0.0:
+			rig.soak(false, dt)
 		if is_ranged():
 			var draw := fsm.draw_amount() if (fsm.state == ActionFSM.State.WINDUP and bool(spec.get("ranged", false))) else 0.0
 			anim.bow_draw_weight = draw

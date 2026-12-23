@@ -589,6 +589,7 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 	if lg.length() < 1.0 and lg.length() > 0.001:
 		pos = Vector3(lp.x, pos.y, lp.z) + lg.normalized() * 1.0
 	pos.y = _ground(pos.x, pos.z, pos.y)
+	pos = actor.afloat(pos, dt)
 	bd["pos"] = pos
 	bd["yaw"] = yaw
 	bd["state"] = state
@@ -949,6 +950,9 @@ func _spawn_body(slot: int, m: Dictionary, at: Vector3, yaw: float) -> void:
 	var actor := EncounterActor.new()
 	actor.name = "WarBand_%d_%s" % [slot, String(m["id"])]
 	actor.encounter_id = String(m["id"])
+	var w: Variant = host.get(&"world") if host != null else null
+	if w is ValleyWorld:
+		actor.water_at = (w as ValleyWorld).query_water_y
 	add_child(actor)
 	actor.setup_fighter(NpcAssembler.build_rig_desc(look), _style, String(m["archetype"]), String(m["tier"]), String(m["shield"]),
 		AiData.key_id("warband:%d:%s" % [slot, String(m["id"])]))

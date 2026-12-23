@@ -113,6 +113,10 @@ const SPRINT_FOV_BOOST_DEG := 3.0
 const TP_FOLLOW_HORIZ_RATE := 18.0
 const TP_FOLLOW_VERT_RATE := 9.0
 const TP_RECOVER_RATE := 4.0
+const SWIM_CAM_NEARER := 1.0      # m, over a swimmer at the surface
+const SWIM_CAM_DOWN := 0.22       # rad the lens looks further down on him
+const SWIM_CAM_S := 0.5
+const SWIM_CAM_DEEP := 1.7        # m of water over his feet: beyond it he dives, and the lens goes with him as it was
 
 var actor: RigActor
 var source: CommandSource
@@ -661,10 +665,15 @@ func _update_vm(dt: float) -> void:
 	if actor.hands_wet():
 		vm.draw_again()                          # on land again he draws it, it is not simply there
 	# Climbing out of the water his own arms are seen at the edge, not the drawn hands before the lens.
-	var own := view == &"fp" and actor.climbing()
-	if own != _own_arms:
-		_own_arms = own
-		actor.rig.set_part_layers(ARM_PARTS, 1 if own else FP_HIDE_LAYER)
+	var own := view == &"fp" and (actor.climbing() or actor.is_swimming)
+	actor.anim.swim_eyes = 1.0 if view == &"fp" else 0.0
+	if own and not _own_arms:
+		_own_arms = actor.rig.show_part_layers(ARM_PARTS, 1)
+	elif _own_arms and not own:
+		_own_arms = false
+		actor.rig.set_part_layers(ARM_PARTS, FP_HIDE_LAYER)
+	elif not own and view == &"fp" and actor.in_water:
+		actor.rig.show_part_layers(ARM_PARTS, 1, true)      # he wades: the arms he swims with are made ready
 	vm.update(cam, dt)
 	# Handed over to his own view indoors, the hands come up from below the frame over the blend's last part, and go
 	# down the same way on the way out, instead of appearing whole in one frame.
@@ -1542,6 +1551,18 @@ func _room_cap(feet: Vector3, from: Vector3, want: Vector3) -> float:
 	return INF
 
 
+## In the water the head goes up and down with every stroke; the eye follows it slowly, so the horizon stays calm.
+var _wet_eye := INF
+var _swim_cam := 0.0
+func _calm_eye(h: float, dt: float) -> float:
+	var w := actor.anim.swim_w
+	if w < 0.01 or _wet_eye == INF:
+		_wet_eye = h
+		return h
+	_wet_eye = lerpf(_wet_eye, h, 1.0 - exp(-(1.5 if motion_reduction else 4.0) * dt))
+	return lerpf(h, _wet_eye, w)
+
+
 ## Places the camera: the eye inside the hidden head (1st person), or the spring arm (3rd person): smoothed
 ## pivot, sub-profile blend, probe pull-in on world collision, delayed recovery, and a last check that the
 ## lens itself is clear.
@@ -1564,6 +1585,7 @@ func update_camera(dt: float = -1.0) -> void:
 		var cb_fp := Basis.from_euler(Vector3(cam_pitch, cam_yaw, cam_roll_rad))
 		var head: Node3D = actor.rig.bones[&"head"]
 		var eye := drawn * head.global_transform * FP_EYE
+		eye.y = _calm_eye(eye.y - body.origin.y, eff_dt) + body.origin.y
 		if head_bob_offset != Vector3.ZERO or absf(landing_dip_offset) > 0.00001:
 			eye += cb_fp.x * head_bob_offset.x + cb_fp.y * (head_bob_offset.y + landing_dip_offset)
 		# Bow drawn past 60%: a short zoom (spec 2.6).
@@ -1629,6 +1651,11 @@ func update_camera(dt: float = -1.0) -> void:
 	# The numbers are for a scale-1.0 hero (head top 1.625 m). A host that stretches the rig gets the same
 	# framing: pivot, boom and shoulder grow with the body, so the hero fills the same share of the frame.
 	body_scale = clampf(absf(actor.rig.scale.y), 0.5, 2.5) if actor.rig != null else 1.0
+	# In the water only his head and back are seen: the lens comes nearer and looks down on him, and gives both back on land.
+	var afloat := actor.is_swimming and actor.anim.swim_top < SWIM_CAM_DEEP and not is_locked() and tp_profile != &"aim"
+	_swim_cam = float(afloat) if snap else move_toward(_swim_cam, float(afloat), eff_dt / SWIM_CAM_S)
+	var wet := smoothstep(0.0, 1.0, _swim_cam)
+	want_dist = maxf(want_dist - SWIM_CAM_NEARER * wet, minf(want_dist, 2.0))
 	want_pivot_h *= body_scale
 	want_dist *= body_scale
 	want_shoulder *= body_scale
@@ -1654,7 +1681,7 @@ func update_camera(dt: float = -1.0) -> void:
 	else:
 		_int_walk_off = 0.0
 	cam_pitch = clampf(cam_pitch, TP_PITCH_MIN, TP_PITCH_MAX)
-	var cb := Basis.from_euler(Vector3(cam_pitch, cam_yaw + _int_walk_off + _fight_turn, 0.0))
+	var cb := Basis.from_euler(Vector3(maxf(cam_pitch - SWIM_CAM_DOWN * wet, minf(cam_pitch, TP_PITCH_MIN)), cam_yaw + _int_walk_off + _fight_turn, 0.0))
 
 	# 3. Pivot: follows the head, tighter side to side than up and down (steps and landings do not bob).
 	var target_base := body.origin + Vector3(0.0, _tp_pivot_h_cur + actor.step_smooth + landing_dip_offset * 0.65, 0.0)
