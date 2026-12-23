@@ -172,8 +172,8 @@ func _run_habit(m: Dictionary) -> void:
 	var keep := ValleyLand.keep_of(m, "stone", 1)
 	var sf := ValleySurfaces.new()
 	var lot := func(good: String, qty: int, path: PackedInt32Array) -> int:
-		sf.path_rule = func(_g: StringName, _q: int, _b: bool) -> PackedInt32Array: return path
-		return sf.lot_payout(0, StringName(good), qty)
+		sf.unit_mult = func(_op: StringName, _g: StringName, _m: StringName, _bp: int, k: int) -> int: return path[k]
+		return sf.trade_total(0, &"sell", StringName(good), qty)
 	var f := habit_faults(m, keep, lot)
 	_ok("HABIT", "the same goods day after day pay less, down to about half; a cartload is not paid at the first unit's price", f.is_empty(),
 		"%s | three a day %s" % [str(f), str(habit(m, "stone", 3, 7, keep, lot).map(func(x: float) -> String: return "%.2f" % x))])

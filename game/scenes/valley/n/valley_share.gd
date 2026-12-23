@@ -112,7 +112,7 @@ static func count(goods: Dictionary) -> int:
 static func sale(good: String, path: PackedInt32Array, coin: int) -> Dictionary:
 	var sum := 0
 	for i in path.size() - 1:
-		var unit := ValleySurfaces._stall_pays(StringName(good), path[i])
+		var unit := ValleySurfaces._stall_pays(StringName(good), path[i + 1])      # the price this one leaves
 		if sum + unit > coin:
 			return {"sold": i, "sum": sum}
 		sum += unit
@@ -459,7 +459,7 @@ func _put_rows(slot: int, cart: String, o: Dictionary, free: int) -> Array:
 		var n := mini(free, s.surfaces.goods_of(slot, g))
 		if n > 0:
 			var there := worth_there(to, String(g), n)
-			var here := s.surfaces.lot_payout(slot, g, n)
+			var here := s.surfaces.trade_total(slot, &"sell", g, n)
 			mine.append({"g": String(g), "n": n, "there": there, "here": here})
 	mine.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["there"]) - int(a["here"]) > int(b["there"]) - int(b["here"]))
 	for r: Dictionary in mine.slice(0, most):
@@ -482,9 +482,9 @@ func best_buy(slot: int, to: int, free: int) -> Dictionary:
 	var best_net := 0
 	for g: StringName in ValleySurfaces.BASE_PRICES:
 		var most := mini(mini(free, int(doc().get("coin_units", 6))), int(s.surfaces.market.stock.get(g, 0)))
-		most = s.surfaces.lot_within(slot, g, most, s.surfaces.coin_of(slot), true)
+		most = s.surfaces.units_for(slot, &"buy", g, most, s.surfaces.coin_of(slot))
 		for n in range(1, most + 1):
-			var cost := s.surfaces.lot_cost(slot, g, n)
+			var cost := s.surfaces.trade_total(slot, &"buy", g, n)
 			var there := worth_there(to, String(g), n)
 			var net := there - carriage(there) - cost
 			if net > best_net:

@@ -212,6 +212,7 @@ func market_state() -> Dictionary:
 		"closed": session.surfaces != null and session.surfaces.market_closed_reason != "",
 		"merchant_coin": int(sm.get("merchant_coin", 0)),
 		"goods": goods,
+		"total_of": func(op: StringName, gid: String, qty: int) -> int: return session.surfaces.trade_total(_slot(), op, StringName(gid), qty),
 	}, true)
 	var rcol := RealmCollectors.of(session)   # lane M: the bridge toll and the refugees' food prices, with reasons
 	if rcol != null:

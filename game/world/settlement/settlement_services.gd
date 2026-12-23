@@ -266,7 +266,8 @@ static func open_market(surfaces: ValleySurfaces, rec: Dictionary, chronicle: Ob
 		stock[g] = int(cf.get("stock_own", 30)) if String(g) in own else int(cf.get("stock_other", 4))
 	var coins: Array = cf.get("merchant_coin_by_wealth", [300, 600, 1200, 2400])
 	var mid := market_id(rec)
-	surfaces.open_market(mid, place_name(rec), mult, stock, int(coins[clampi(int(rec.get("wealth", 1)), 0, coins.size() - 1)]))
+	var mk := surfaces.open_market(mid, place_name(rec), mult, stock, int(coins[clampi(int(rec.get("wealth", 1)), 0, coins.size() - 1)]))
+	mk["settlement"] = int(rec.get("settlement_id", 0))      # whose stock a trade here moves (ValleyTradeFlow), and whose glut its prices bear (ValleyLand.unit_bp)
 	if chronicle != null and chronicle.has_method(&"get_tick"):
 		surfaces.refill_market(mid, int(chronicle.call(&"get_tick")) / 1440, int(coins[clampi(int(rec.get("wealth", 1)), 0, coins.size() - 1)]), stock,
 			int(cf.get("funds_back_bp", 800)), int(cf.get("stock_back_bp", 2500)))

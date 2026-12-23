@@ -139,7 +139,7 @@ func _rest() -> int:
 
 
 ## Waits for a manned stall `want` accepts (score >= 0, best first). {i, front, keeper, obs} or {}.
-func _manned_stall(want: Callable, timeout_s := 240.0) -> Dictionary:
+func _manned_stall(want: Callable, timeout_s := 700.0) -> Dictionary:      # the day must come round to the stalls' hours, by the living clock
 	var t0 := Time.get_ticks_msec()
 	var seen := {}
 	while float(Time.get_ticks_msec() - t0) / 1000.0 < timeout_s:

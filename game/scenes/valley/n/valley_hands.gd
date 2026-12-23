@@ -788,7 +788,7 @@ func _crop(_slot_id: int, rec: Dictionary) -> String:
 	if String(rec["crop"]) in can:
 		return String(rec["crop"])
 	for c: String in can:
-		if String(ValleyLand.measures_of(FarmingFishingSim.CROPS[c])[0]) == "grain":
+		if ValleyLand.good_of(FarmingFishingSim.CROPS[c]) == "grain":
 			return c
 	return String(can[0]) if not can.is_empty() else ""
 
@@ -816,9 +816,9 @@ func _do_task(slot: int, rec: Dictionary, h: Dictionary, t: String) -> bool:
 			var r := farm.harvest_plot(slot, ValleyLand.PLOT_ID, d)
 			if not bool(r.get("ok", false)):
 				return false
-			var m := ValleyLand.measures_of(r)
-			h["brought"] = int(h["brought"]) + int(m[1])
-			_shed_add(rec, String(m[0]), int(m[1]))
+			var n := ValleyLand.measures_cut(lr, r)
+			h["brought"] = int(h["brought"]) + n
+			_shed_add(rec, ValleyLand.good_of(r), n)
 			return true
 		"till":
 			var cid := String(land._plot(slot).get("crop_id", ""))
@@ -861,9 +861,9 @@ func _work_stall(slot: int, h: Dictionary) -> Array[String]:
 	_shed_add(rec, good, -n)
 	var sf := s.surfaces
 	if n < want and sf.exchange == null and sf.market_closed_reason == "" and sf.buy_price_for(slot, StringName(good)) * 11 < int(biz["unit_price_cp"]) * per * 10:
-		var more := sf.lot_within(slot, StringName(good), mini(want - n, hs.market_has(good)), int(biz["treasury_cp"]), true)
+		var more := sf.units_for(slot, &"buy", StringName(good), mini(want - n, hs.market_has(good)), int(biz["treasury_cp"]))
 		if more > 0:
-			var cost := sf.lot_cost(slot, StringName(good), more)
+			var cost := sf.trade_total(slot, &"buy", StringName(good), more)
 			biz["treasury_cp"] = int(biz["treasury_cp"]) - cost
 			sf.credit_coin(slot, cost)
 			var had := sf.goods_of(slot, StringName(good))

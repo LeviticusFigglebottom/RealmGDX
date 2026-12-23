@@ -311,11 +311,22 @@ func open_card(lv: Node, b: Dictionary) -> Dictionary:
 	_lv = lv
 	_talk = b
 	_page = "main"
-	return _present_main(lv, "")
+	var news := ""
+	for hn: String in handlers.keys():        # what a part has to tell him on his next visit to this town, once
+		if (handlers[hn] as Object).has_method(&"news_at"):
+			news = String((handlers[hn] as Object).call(&"news_at", lv, String(b["sid"])))
+	return _present_main(lv, news)
 
 
 func card_open() -> bool:
 	return _card != null and is_instance_valid(_card) and _card.is_open()
+
+
+## The card goes down as by "leave" (a part opens a card of its own).
+func put_down() -> void:
+	_talk = {}
+	if card_open():
+		_card.dismiss()
 
 
 ## The business's main page again, with `extra` words above the greeting (parts redraw with this after a choice).
@@ -401,7 +412,7 @@ func _present_buy(lv: Node, extra: String) -> Dictionary:
 	var choices: Array = []
 	for r: Dictionary in TownModel.rows_of(b, crises):
 		var left := int((st["stock"] as Dictionary).get(String(r["id"]), 0))
-		var price := TownModel.price_of(b, r, crises, int(st.get("friend", 0)), buffs, extra_price_bp(lv, b))
+		var price := row_price(lv, b, r, crises, int(st.get("friend", 0)), buffs)
 		var v := {"item": String(r["words"]), "price": price, "money": String(TownCatalog.top().get("money_word", "")), "left": left}
 		var shut := bed if TownModel.sleeps(r.get("use", {})) else ""
 		choices.append({"id": "buy:" + String(r["id"]), "text": TownModel.fill(TownCatalog.word("buy_row"), v), "enabled": left > 0 and money >= price and shut == "",
@@ -504,6 +515,18 @@ func show_page(lv: Node, page: String, spec: Dictionary) -> Dictionary:
 
 # ------------------------------------------------------------------ buying, selling, doing
 
+## What a stock row costs now: its own price, and for a row that is one of the market's goods never less than the town's
+## stalls ask for as much of it (a shop would sell there itself).
+func row_price(lv: Node, b: Dictionary, r: Dictionary, crises: Array, friend: int, buffs: Array) -> int:
+	var price := TownModel.price_of(b, r, crises, friend, buffs, extra_price_bp(lv, b))
+	var g: Variant = (r.get("use", {}) as Dictionary).get("good") if r.get("use") is Dictionary else null
+	var s: Object = lv.get(&"session")
+	var sf: Object = s.get(&"surfaces") if s != null else null
+	if g is Array and (g as Array).size() == 2 and sf != null and sf.has_method(&"buy_price"):
+		price = maxi(price, int((g as Array)[1]) * int(sf.call(&"buy_price", StringName(String((g as Array)[0])))))
+	return price
+
+
 func buy(lv: Node, b: Dictionary, row_id: String) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var slot := _slot(lv)
@@ -516,7 +539,7 @@ func buy(lv: Node, b: Dictionary, row_id: String) -> Dictionary:
 	var left := int((st["stock"] as Dictionary).get(row_id, 0))
 	if left <= 0:
 		return {"ok": false, "text": TownCatalog.word("sold_out")}
-	var price := TownModel.price_of(b, r, crises, int(st.get("friend", 0)), TownLifeLog.of(s).buffs_at(slot, now_min(lv)), extra_price_bp(lv, b))
+	var price := row_price(lv, b, r, crises, int(st.get("friend", 0)), TownLifeLog.of(s).buffs_at(slot, now_min(lv)))
 	if money_of(s, slot) < price:
 		return {"ok": false, "text": TownModel.fill(TownCatalog.word("short"), {"price": price, "money": mw})}
 	if TownModel.sleeps(r.get("use", {})) and no_bed(lv) != "":      # asked before the money is taken
@@ -572,6 +595,7 @@ func sell(lv: Node, b: Dictionary, good: String) -> Dictionary:
 	if int(st.get("till", 0)) < price:
 		return {"ok": false, "text": TownModel.fill(TownCatalog.word("till_short"), vars_of(lv, b))}
 	sf.call(&"credit_goods", slot, StringName(good), -1)
+	sf.emit_signal(&"sold_aside", slot, StringName(good), 1)     # the town has one more of it: the next fetches less, here and at the stalls
 	pay(lv, price)
 	st["till"] = int(st.get("till", 0)) - price
 	TownLifeLog.of(s).set_biz(slot, String(b["bid"]), st)

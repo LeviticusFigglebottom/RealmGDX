@@ -22,6 +22,30 @@
   },
   "lot": {"origin_x": 40000000, "origin_z": 40000000, "size": 128, "stride": 256},
   "building_id_base": 9000000000,
+  "dues": {
+    "doc": "Cloud W: the manor's tax day (game/scenes/valley/valley_manor_dues.gd). The reeve brings the week's rents and produce money to the lord between from_minute and to_minute; in hard times, or at raised rents, one household is short by half its share. rent_step_bp: how far the lord may set next week's rents either way. opinion_*: what a household thinks of the lord for it (-1000..1000): forgiven or pressed, its neighbours (kin), and all of them each week the rents stand high or low.",
+    "from_minute": 480, "to_minute": 1200, "rent_step_bp": 2500,
+    "opinion_forgiven": 120, "opinion_pressed": 180, "opinion_kin": 20, "opinion_high": -40, "opinion_low": 25,
+    "reeves": ["Aldous Thorn", "Piers Hallow", "Wat Underhill"],
+    "words": {
+      "prompt": "Hear {name}, your reeve",
+      "subtitle": "Reeve of {estate}",
+      "body": "\"The week's dues from {estate}: {sum|money}, from {n|household}. Counted twice, once by candle.\"",
+      "body_short": "\"But {name} came up short by {short|money}. It is a lean week, and there are mouths at that table. What do I tell them?\"",
+      "k_brought": "Brought", "k_chest": "In the chest", "k_rents": "Rents",
+      "rents_high": "a quarter dearer", "rents_low": "a quarter lighter", "rents_fair": "the old rents",
+      "chest": "Put it in the chest", "chest_hint": "You can take it from there at the assize stone.",
+      "forgive": "Let {name} off this week", "forgive_hint": "The chest is lighter for it. They will not forget.",
+      "press": "They pay like everybody else", "press_hint": "{short|money} more in the chest, and hard looks in the square.",
+      "raise": "Ask a quarter more from next week", "raise_hint": "Every household feels it, and somebody will fall short.",
+      "lower": "Ask a quarter less from next week", "lower_hint": "A lighter chest and a warmer town.",
+      "said_raise": "He writes it down slowly. \"A quarter more. I will tell them.\"",
+      "said_lower": "He nearly smiles. \"A quarter less. That I will tell them gladly.\"",
+      "said_forgive": "\"{name} will weep. I may have to stand there for it.\"",
+      "said_press": "\"As you say. I will go back to {name} tonight.\"",
+      "said_chest": "He bows and carries {sum|money} to the chest."
+    }
+  },
   "words": {
     "offer": "Buy the deed to a {tier} in {place} ({price|money})",
     "offer_hint": "{holdings} · upkeep {upkeep|money} a week · {retainers|retainer}",

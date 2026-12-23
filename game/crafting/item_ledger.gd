@@ -86,6 +86,15 @@ func _init(p_data: CraftingData = null, p_world_seed: int = 1, p_year: int = 100
 	register_command_ops()
 
 
+## The Chronicle's hour and year (QA rows 3: a blade forged at the anvil in year 5 was dated year 100, where a ledger
+## starts): whoever makes, wears or trades a thing outside the command router asks this first.
+func keep_time(chronicle: Object) -> ItemLedger:
+	if chronicle != null and chronicle.has_method(&"get_year") and chronicle.has_method(&"get_tick"):
+		current_year = int(chronicle.call(&"get_year"))
+		current_tick = int(chronicle.call(&"get_tick"))
+	return self
+
+
 ## Register crafting CommandOps at load time (never modifies game/core/commands/command_ops.gd).
 static func register_command_ops() -> void:
 	CommandOps.register(&"forge_item", CommandOps.Route.SIM, ["base", "inputs"])

@@ -726,7 +726,7 @@ func table_choices(slot: int) -> Array:
 				var each := s.surfaces.buy_price_for(slot, StringName(g)) if s != null else 99
 				var avail := market_has(g)
 				var afford := can_buy(s.surfaces, slot, g, have, mini(want, avail), night_cp(s)) if s != null else 0
-				var lot := s.surfaces.lot_cost(slot, StringName(g), afford) if s != null else 0
+				var lot := s.surfaces.trade_total(slot, &"buy", StringName(g), afford) if s != null else 0
 				out.append({"id": "buy:" + g, "text": word("buy_good", {"good": word(g), "n": afford, "cost": lot}),
 					"enabled": afford > 0, "hint": word("buy_good_hint", {"each": each}) if avail > 0 else word("market_out", {"good": word(g)})})
 			if int(st.get("paid_stage", -1)) != stg:
@@ -746,8 +746,8 @@ func table_choices(slot: int) -> Array:
 				var s2 := _session()
 				var each := s2.surfaces.buy_price_for(slot, StringName(good)) if s2 != null else 99
 				var nb := mini(int((cfg().get("shop", {}) as Dictionary).get("stock_max_per_visit", 10)), market_has(good))
-				nb = s2.surfaces.lot_within(slot, StringName(good), nb, have, true) if s2 != null else 0
-				var lot2 := s2.surfaces.lot_cost(slot, StringName(good), nb) if s2 != null else 0
+				nb = s2.surfaces.units_for(slot, &"buy", StringName(good), nb, have) if s2 != null else 0
+				var lot2 := s2.surfaces.trade_total(slot, &"buy", StringName(good), nb) if s2 != null else 0
 				out.append({"id": "buy_stock", "text": word("buy_stock", {"good": word(good), "n": nb, "cost": lot2}), "enabled": nb > 0,
 					"hint": word("buy_good_hint", {"each": each})})
 				var band := price_band(slot)
@@ -946,7 +946,7 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 			if biz3.is_empty():
 				return {"ok": false, "error": "no_shop"}
 			var good3 := shop_good(String(biz3["kind"]))
-			var n4 := s.surfaces.lot_within(slot, StringName(good3), mini(int((cfg().get("shop", {}) as Dictionary).get("stock_max_per_visit", 10)), market_has(good3)), _coin(slot), true)
+			var n4 := s.surfaces.units_for(slot, &"buy", StringName(good3), mini(int((cfg().get("shop", {}) as Dictionary).get("stock_max_per_visit", 10)), market_has(good3)), _coin(slot))
 			if n4 <= 0:
 				return {"ok": false, "error": "short", "line": word("short")}
 			s.surfaces.submit(slot, &"buy", {source = &"market", good = StringName(good3), qty = n4})
@@ -1013,8 +1013,8 @@ static func night_cp(s: ValleySession) -> int:
 static func can_buy(sf: ValleySurfaces, slot: int, good: String, have: int, most: int, keep: int) -> int:
 	if sf == null or most <= 0:
 		return 0
-	var n := sf.lot_within(slot, StringName(good), most, maxi(0, have - keep), true)
-	return n if n > 0 else sf.lot_within(slot, StringName(good), 1, have, true)
+	var n := sf.units_for(slot, &"buy", StringName(good), most, maxi(0, have - keep))
+	return n if n > 0 else sf.units_for(slot, &"buy", StringName(good), 1, have)
 
 
 ## Lane N time (QA audit 1 item 8): beds are for the night (ValleyOrientation.may_sleep); true without a valley.
