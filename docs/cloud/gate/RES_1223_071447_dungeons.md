@@ -1,4 +1,4 @@
-# Result 1223_071447_dungeons (part, 17 to come, 07:22 UTC, by GT8)
+# Result 1223_071447_dungeons (part, 17 to come, 07:24 UTC, by GT8)
 - branch: claude/prod-moments-one @ 92923f95; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **0 exit 0, 0 not 0, 17 to come**
 
@@ -6,7 +6,7 @@
 
 | lint | verdict |
 |---|---|
-| op_lint | **FAIL**: `MORE world/dungeons/blueprint/site_live.gd::points: 1, was 0`, at site_live.gd:57 `==` (base b6d58511c being run) |
+| op_lint | **FAIL**: `MORE world/dungeons/blueprint/site_live.gd::points: 1, was 0`, at site_live.gd:57 `==` ; **not on the base**: green on claude/pc-one-trial b6d58511c (0 open operators). site_live.gd is the same on both. The branch adds a caller, site_moments.gd:200 `SiteLive.points(plan, level)`, so the likely cause is that worker code now reaches `points`, whose `c.get("pos") == null` compares a Variant |
 | lambda_lint | pass |
 | theme_lint check | pass (0 T01, 0 T02; 13048 = baseline) |
 | public_lint | pass (0 findings) |
