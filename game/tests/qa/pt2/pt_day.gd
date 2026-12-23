@@ -11,6 +11,15 @@ func after(what: String) -> void:
 
 func lessons() -> void:
 	var a := p.v.player_actor
+	await p.go(Vector3(29.9, 0, 13.3), 0.3, false)      # "nothing on that post stands up to it": the heavy blow at the straw man
+	for _k in 3:
+		p.look_at(Vector3(31.4, 0, 13.3))
+		await p.frames(4)
+		p.mouse(MOUSE_BUTTON_LEFT, true)
+		await p.idle(0.8)
+		p.mouse(MOUSE_BUTTON_LEFT, false)
+		await p.idle(1.5)
+	await after("three heavy blows at the straw man: %s" % JSON.stringify(ValleyOrientation.of(p.v).line().state(0).get("progress", {})))
 	for bout in 6:
 		if step() != "yard":
 			return
@@ -356,22 +365,32 @@ func _run() -> void:
 	var e := FlagonDoor.of(p.v).entry()
 	var dr: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
-	await p.go(dr + od * 9.0, 0.8, false)
-	await p.walk_keys(dr - od * 1.0, 0.2, 9.0)
-	var la: RealmLauncher = p.j.launcher
-	var t := Time.get_ticks_msec()
-	while la.active_scene_id != "inn" and Time.get_ticks_msec() - t < 60000:
-		await process_frame
-	for _i in 300:
-		await process_frame
-	la.leave_interior_veiled({})                  # HARNESS: out by the door (the driver has no eyes for the taproom)
-	t = Time.get_ticks_msec()
-	while la.active_scene_id != "valley" and Time.get_ticks_msec() - t < 60000:
-		await process_frame
-	p.v = la.active_world as LivingValley
-	await after("out of the Flagon")
+	if not OS.get_cmdline_user_args().has("inn=no"):          # inn=no: the night at the door, never gone in
+		await p.go(dr + od * 9.0, 0.8, false)
+		await p.walk_keys(dr - od * 1.0, 0.2, 9.0)
+		var la: RealmLauncher = p.j.launcher
+		var t := Time.get_ticks_msec()
+		while la.active_scene_id != "inn" and Time.get_ticks_msec() - t < 60000:
+			await process_frame
+		for _i in 300:
+			await process_frame
+		la.leave_interior_veiled({})                  # HARNESS: out by the door (the driver has no eyes for the taproom)
+		t = Time.get_ticks_msec()
+		while la.active_scene_id != "valley" and Time.get_ticks_msec() - t < 60000:
+			await process_frame
+		p.v = la.active_world as LivingValley
+		await after("out of the Flagon")
+	else:
+		await p.go(dr + od * 9.0, 0.8, false)
+		await p.idle(10.0)
 	await p.go(dr + od * 2.0, 0.5)
 	p.look_at(dr)
+	for _k in 12:                                  # somebody may stand in the way of the words: he waits or steps aside
+		if p.hud_prompt().containsn("rest at"):
+			break
+		await p.walk_keys(dr + od * (2.0 + 0.2 * (_k % 4)) + Vector3(0.3 * (_k % 3 - 1), 0, 0), 0.2, 2.0)
+		p.look_at(dr)
+		await p.idle(1.5)
 	var asked := p.hud_prompt()
 	await p.key("E")
 	await p.idle(1.0)
@@ -450,6 +469,25 @@ func _run() -> void:
 			await p.walk_keys(p.v.player_actor.global_position + dv, 1.5, 4.0)
 	await after("at the barrow's mouth, %.0f m off, mounted %s" % [Vector2(bp.x - p.v.player_actor.global_position.x, bp.z - p.v.player_actor.global_position.z).length(), str(m.is_mounted(0))])
 	note("the end of the road", "card %s | journal quests %s" % [card(), str(p.quests())])
+	if m.is_mounted(0):
+		await p.key("E")
+		await p.idle(2.0)
+	note("down from her: mounted %s" % str(m.is_mounted(0)), "HUD '%s'" % p.hud_prompt())
+	for off: Vector3 in [Vector3.ZERO, Vector3(0, 0, 2), Vector3(0, 0, -2), Vector3(2, 0, 0), Vector3(-2, 0, 0), Vector3(0, 0, 4), Vector3(0, 0, -4)]:
+		if p.hud_prompt().containsn("barrow"):
+			break
+		await p.walk_keys(Vector3(bp.x, 0, bp.z) + off, 0.6, 5.0)
+		await p.idle(0.5)
+	note("at the arch on foot", "HUD '%s' at %s" % [p.hud_prompt(), str(p.v.player_actor.global_position)])
+	await p.key("E")
+	await p.idle(4.0)
+	note("E", "below %s, HUD '%s', %s" % [str(p.v._in_dungeon), p.hud_prompt(), card()])
+	print("    F5 below: %s | F9: %s" % [await p.save_key(), await p.load_key()])
+	await p.idle(2.0)
+	note("after F5, F9 below", str(p.body_state()) + " HUD '%s'" % p.hud_prompt())
+	await p.key("E")
+	await p.idle(4.0)
+	note("E to go up", "below %s, at %s, HUD '%s'" % [str(p.v._in_dungeon), str(p.v.player_actor.global_position), p.hud_prompt()])
 	print("\nSTEPS %s" % JSON.stringify(step_log))
 	print("errors %d %s" % [p.trap.count, str(p.trap.lines)])
 	quit(0)

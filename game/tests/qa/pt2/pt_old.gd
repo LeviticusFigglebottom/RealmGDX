@@ -21,7 +21,7 @@ func step() -> String:
 
 
 func stair() -> Vector3:
-	return p.v.world.world_pos(Vector3(p.v.world.anchors.dungeon_portal))
+	return p.v.world.world_pos(Vector3(p.v.world.anchors.get("barrow_mouth", p.v.world.anchors.dungeon_portal)))
 
 
 func say(label: String) -> void:
@@ -105,7 +105,7 @@ func take_up() -> void:
 				break
 			await p.seek(p.v.player_actor.global_position + Vector3(0, 0, -4 if _k % 2 == 0 else 4), 1.0, 6.0)
 		say("the way up")
-	for at: Vector3 in [stair(), p.v.world.barrow_pos]:        # both places, and E where there is a word
+	for at: Vector3 in [p.v.world.world_pos(Vector3(p.v.world.anchors.dungeon_portal)), stair()]:        # both places, and E where there is a word
 		if p.v._in_dungeon:
 			break
 		await p.teleport(at + Vector3(0, 0, 12.0))
@@ -119,5 +119,9 @@ func take_up() -> void:
 			await p.key("E")
 			await p.idle(3.0)
 			say("E there")
+	print("[old] F5: %s" % await p.save_key())
+	print("[old] F9: %s" % await p.load_key())
+	await p.idle(2.0)
+	say("after F5, F9")
 	print("[old] notices %s" % str(p.toasts.slice(-8).map(func(x: Dictionary) -> String: return String(x.text))))
 	print("[old] whistle: the horse %s" % str(ValleyMounts.of(p.v).body(0) != null))
