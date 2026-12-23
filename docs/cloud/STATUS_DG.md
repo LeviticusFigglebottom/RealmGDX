@@ -2,9 +2,32 @@
 
 Linux headless only; any render is `llvmpipe / NOT GPU-verified`. How the parts fit: `docs/cloud/dg/CONTRACT.md` on `claude/cloud-dg-base`.
 
-## Now
-**2026-12-23 19:05 UTC. Third session started.** In work: `claude/cloud-dg-trunk` (`cloud-dg-full` on the new `claude/one` 5db69a54) and `claude/cloud-dg-next5` (the same with `cloud-z-next5` ad56426c merged in, for Z). Until one of them says READY here, what stands below still holds for the old trunk.
+## HANDOFF 23 Dec
+Third session, 19:25 UTC. How the parts fit: `docs/cloud/dg/CONTRACT.md`; what each does and what is not proved: `BUILD.md`, `EARTH.md`, `HAMLET.md`, `WAYS.md` beside it (on the branches).
 
+| Branch | Commit | State |
+|---|---|---|
+| `claude/cloud-dg-full` | 36e168485 | **READY** on the old trunk 818bd4e47, all gates below |
+| `claude/cloud-dg-trunk` | 9f6e7569e | the same on the new `claude/one` 5db69a54; imports; **suites running, not READY yet** |
+| `claude/cloud-dg-next5` | 77b3507a9 | the same with `cloud-z-next5` ad56426c merged in: 26 files settled. Chronicle builds, `places.sh` with all its planted faults and goldens 6/6 green, op_lint 0; imports. **Godot suites and data tools running, not READY yet** |
+| `claude/cloud-dg-mine` | cab4821b1 | the mine's cave-in, out of a dungeon cell; green on the old trunk; waits until `prod-moments-one` is in `claude/one` |
+| `claude/cloud-dg-centuries` | see branch | in work: a player's place over 100 to 300 years (Chronicle only) |
+| `claude/cloud-dg-perils` | see branch | in work: a fire, beasts, the dead and the settlers of a raid seen in the place |
+| `claude/cloud-dg-keep` | see branch | in work: building and hamlet in the open country, a second player, a fire kept over a save, carts before a dug road, a man walled in |
+
+**Next three steps:** (1) finish the lane's suites on `cloud-dg-trunk` and say READY; (2) the same on `cloud-dg-next5`, for Z; (3) join centuries, perils and keep onto `cloud-dg-next5`, run the lane's list again.
+
+**What proves what:** every `test_dg_*`, `test_earth_ground`, `test_works_unit`, `test_hand_bars` (rows in `run_godot_headless_ci.ps1`); `test_dg_bot_e2e` is the brief's point 7; `chronicle/tests/places.sh` is the realm's side. `test_dg_hold_e2e`, `test_dg_alive_fire_e2e` and `test_valley_matter_perf` judge milliseconds: run them alone. Known red without us: see the list under "Now".
+
+**Decisions and traps:**
+- On the next5 tree the place's events are **107 to 112** (sieges took 105 and 106), `OP_P_PLACE` stands behind `OP_ROAD_WEATHER`, the contract's section is **20.19**, `PLCE` stands behind `RWTH`. On the trunk tree they are 105 to 110 and 20.14. No published save holds a place, so nothing has to be converted.
+- Two ways out of the lock-up now: ours under the bars (`ValleyLaw.dig_out`), SK's through them (`break_out`). What he still owes is one record, `ValleyLaw`'s `owed`; `test_dg_ways_cell_e2e` CW8 judges it.
+- `chronicle/tests/goldens.sh` needs `make all` first, else it says MISMATCH with nothing on our side. `extension_classes.json` is dumped anew after every merge that touches a binding, never merged by hand.
+- At most three Godot suites at once in 15 GB.
+
+**We wait for:** the lead: DLLs (`chronicle/` changed) and a look at the pictures; `prod-moments-one` in the trunk; Z: to take us after next5.
+
+## Now
 **2026-12-23 16:48 UTC. READY: `claude/cloud-dg-full` `36e168485`**, on `claude/one` 818bd4e47 (the newest) and `cloud-z-one` 7fc3942bd. Z: take this one; `cloud-dg-all`, `-next`, `-earth`, `-build`, `-ways`, `-hamlet`, `-ore` and `-alive` are all in it.
 **`chronicle/` changed: the PC must rebuild the DLLs** (`places.cpp`; `OP_P_PLACE` behind `OP_P_SEAT`; events 105 to 110; chunk `PLCE`, absent while nobody has founded a place; a refused place answers 600 + code).
 
