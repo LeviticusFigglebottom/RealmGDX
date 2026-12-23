@@ -114,7 +114,8 @@ func _kill_alden() -> bool:
 
 
 func _written() -> String:
-	return str(v.session.surfaces.player_state(v.local_slot).get("journal", []))
+	var bodies := (v.session.surfaces.player_state(v.local_slot).get("journal", []) as Array).map(func(e: Dictionary) -> String: return String(e["body"]))
+	return "\n".join(PackedStringArray(bodies))
 
 
 func _run() -> void:
