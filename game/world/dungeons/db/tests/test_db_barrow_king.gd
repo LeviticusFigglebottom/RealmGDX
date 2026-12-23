@@ -222,11 +222,27 @@ func _his_row(seed_v: int) -> void:
 	var here := DbBarrow.plan_in(vs, DbBarrow.site_id_of())
 	_ok(here.seed == seed_v and DbBossBook.card(here, DbBarrow.near_in(vs)).name == bl.card.name, "BK2 the session knows the same place by its site id, and nobody else's",
 		str(DbBarrow.plan_in(vs, "elsewhere")))
+	var rest: Vector3i = bl.points["end:rest"].cell
+	_ok(in_his_way(world.place, rest) == 0 and Vector3(rest).distance_to(Vector3(rec.cell)) < 80.0 and in_his_way(world.place, world.place.found.seat.cell) > 0,
+		"BK2 where his name is spoken takes the key from neither the stone nor the chest (planted: at his seat it would)", "%.1f m from his seat" % (Vector3(rest).distance_to(Vector3(rec.cell)) / 16.0))
 	world.fault = "nobody"
 	world.mount(HERE, 0)
 	var none := (world.site_dungeons as DbBarrow).boss_live()
 	_ok(none == null or none.boss_rec().is_empty(), "BF4 planted: without his row nobody stands there (BK2 would name it)")
 	world.fault = ""
+
+
+## The places before the stone and the chest where the key would be his: none, or the barrow's end cannot be read or opened.
+static func in_his_way(p: Dictionary, at: Vector3i) -> int:
+	var bier: Dictionary = (p.built.plan as DungeonGrammar.Plan).rooms[&"hero_room"].get("bier", {})
+	var n := 0
+	for q: Vector3i in p.reach:
+		if Vector3(q).distance_to(Vector3(at)) > DbBarrow.POINT_REACH_M * 16.0:
+			continue
+		for t: Array in [["stone", BarrowEnd.STONE_REACH_M], ["chest", BarrowEnd.CHEST_REACH_M]]:
+			var b: Vector3i = bier[t[0]]
+			n += int(Vector2(q.x - b.x, q.z - b.z).length() < float(t[1]) * 16.0)
+	return n
 
 
 func _own_save() -> void:

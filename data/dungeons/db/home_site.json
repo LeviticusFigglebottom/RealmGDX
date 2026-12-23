@@ -15,5 +15,26 @@
   "from_ways_m": 9.0,
   "from_others_m": 1.6
  },
- "rise_s": 1.2
+ "rise_s": 1.2,
+ "traps": {
+  "doc": "The web across the way into the web hollow and the spiders that let go over whoever walks in under them (DbBarrowTraps). species: the lodger whose hall it is. look_m, look_deg: from how far, and how nearly ahead, a sign is told of. under_m: how near under it one must be to be felt (flat). held_s: how long the web holds. dazed_s: how long one brought down lies there. burn_s: a web burns no longer. edges: what in hand cuts silk (the beginning of an item's base). stone, stones_max: what is taken from the loose stones, and how many one carries.",
+  "species": "giant_spider",
+  "look_m": 12.0,
+  "look_deg": 32.0,
+  "under_m": 3.0,
+  "web_high_vox": 38,
+  "held_s": 1.1,
+  "dazed_s": 3.0,
+  "burn_s": 8.0,
+  "edges": ["wpn.blade.", "wpn.short.", "wpn.heavy.", "wpn.polearm.", "wpn.thrown.knife", "wpn.thrown.axe"],
+  "stone": "wpn.thrown.rock",
+  "stones_max": 3
+ },
+ "secret": {
+  "doc": "The one secret (DbBarrowSecret): a false wall before the alcove. id: its key in the save (secrets_found, clues_read, rewards_looted). turn_s: how long the leaves take. finds, cp: what lies behind, a slice of the loot's manifest (loot.json rows).",
+  "id": "the_ninth",
+  "turn_s": 1.4,
+  "finds": [{"cls": "unique", "id": "u_ninth_mace"}],
+  "cp": 60
+ }
 }

@@ -2214,6 +2214,9 @@ func _begin_special(rec: Dictionary, rows: Array) -> bool:
 	if bool(rec.lurk):
 		if q.is_empty():
 			return true
+		if rec.has("feels") and not bool((rec["feels"] as Callable).call(rec, q)):   # cloud DB: the thread it hangs by (DbBarrowTraps)
+			rec["stir_t"] = -1.0
+			return true
 		var drop := _attack(ai.species_data, "drop")
 		var d := float(q.dist)
 		if _another_down(rec):

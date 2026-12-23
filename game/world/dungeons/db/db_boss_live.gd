@@ -785,6 +785,8 @@ func _place_points(reach: Dictionary, settled: bool) -> void:
 			points["record"] = {kind = "record", cell = c3}
 			avoid.append(c3)
 	var dais: Vector3i = ((built.get("mission_points", {}) as Dictionary).get("boss", {}) as Dictionary).get("pos", (rooms.get(String(card.room), {}) as Dictionary).get("centre", Vector3i.ZERO))
+	if (built.get("mission_points", {}) as Dictionary).has("rest"):
+		dais = (built.mission_points["rest"] as Dictionary).pos      # (a hall where other things have the key by his seat: DbBarrow)
 	var k := 0
 	for e: Variant in def.get("endings", []):
 		var ed: Dictionary = e
