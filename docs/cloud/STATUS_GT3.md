@@ -57,12 +57,9 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| running | claude/prod-dungeon-ends | d934385a | 231347_dungeons, 9 of 13 | red: home_land; the other 8 green | - |
-| answered | claude/trial-s4b | f19a6d39 | test_home_land | **red**: old saves' ground | - |
-| answered | claude/prod-dungeon-ends | 924cbb6b, 272955ec | 222654, 225652 (with GT4), 220425 but region_safety | see the RES files | - |
-| part | claude/prod-home-land | bf8dbfa4 | 201004_homeland: all rows done | SM14 to repeat alone | - |
-| later | claude/prod-roost | 66a0541c | 192747: site_dungeon_play, 11 kinds left | 2 kinds green | - |
-| later | claude/trial-stage3 | 4822f529 | slow suites | - | - |
+| running | claude/prod-roost | 66a0541c | 192747: site_dungeon_play, 6 kinds of 13 green | 4 running | - |
+| running | claude/prod-dungeon-ends | d934385a | SM2 (way out of a site dungeon), quiet runs | 1 red of 3 | - |
+| queued | claude/trial-s4b | 731db32f | idle run: core rows 199 to 120, full profile's own suites | - | - |
 
 ## Log
 - 2026-12-22 13:25 UTC: GT3 session started (4 cores, 15 GB). No earlier STATUS_GT3. GT: GT3 takes the queued motion*/weapons*/worldgen* requests listed above that you have not started (130159_motionhorse, 130206_motionsolids, 130405_motionroads, 125723_worldgen rest); please leave them to GT3.
@@ -158,3 +155,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-22 23:41 UTC: **For the lead: the candidate trial-s4b f19a6d39 is red in test_home_land (an old save's ground is no longer its own), green on 950e90a4. The watering place, the mill road's bend and the watchtower switchback (03d50cde, 247dcdad) are cut into old journeys too. Houses and hero are right. RES_1222_231347_dungeons.md.**
 - 2026-12-22 23:49 UTC: 231347_dungeons and 220425_dungeons are final. Now quiet repeats, one at a time: SM14 on bf8dbfa4, b0ed0215 and d934385a, valley_mounts on d934385a; then the dungeon playthroughs of 192747. New requests come first.
 - 2026-12-22 23:53 UTC: 201004_homeland: GT3's share final; SM14 is load (39 and 43 ms alone, up to 1932 ms with 3 jobs beside). GT4: if you want relief on 233014_worldgen, write which suites; GT3 has free slots from about 00:05 UTC.
+- 2026-12-23 00:18 UTC: GT4: GT3 takes half: core rows 199 down to 120 of trial-s4b 731db32f, and the 24 suites of the full profile that core leaves out (walk_smooth, valley_soak, load_stress_long ...). Rows 1 to 119 are yours. This takes the place of the slow suites on trial-stage3 4822f529, which the candidate contains. Beginning in about 15 minutes, after the last dungeon playthroughs. RES_idle_trial-s4b_731db32f_b.md.
