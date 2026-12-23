@@ -88,9 +88,9 @@ static func hold_s(d: Dictionary, what: String, rate: float) -> float:
 	return maxf(0.0, float(pacing(d).get("hold_%s_s" % what, 0.0))) / maxf(1.0, clamp_rate(rate))
 
 
-## How far before a town, or a place by the road, nobody is set down at `rate`.
-static func hold_ahead_m(d: Dictionary, rate: float) -> float:
-	return maxf(0.0, float(pacing(d).get("hold_ahead_m", 0.0))) / maxf(1.0, clamp_rate(rate))
+## The holds of G137 (pacing.hold_leave_s, hold_words_s, hold_ahead_m) at `rate`: whole up to 1, none on the densest journey.
+static func calm(d: Dictionary, key: String, rate: float) -> float:
+	return maxf(0.0, float(pacing(d).get(key, 0.0))) * clampf((RATE_MAX - clamp_rate(rate)) / (RATE_MAX - 1.0), 0.0, 1.0)
 
 
 ## The chance one check (every check_m walked, once the stretch is over) brings an encounter.

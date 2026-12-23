@@ -543,8 +543,8 @@ func _quiet_play(d: Dictionary) -> void:
 	var far := {"walked_m": 5000.0, "last_m": 0.0, "now_min": 5000.0, "last_min": 0.0}
 	var eager := far.merged({"eager": 3.0})
 	_gate("WD17b", is_equal_approx(float(D.due(d, eager, 1.0, 7, 0)["p"]), minf(3.0 * float(D.due(d, far, 1.0, 7, 0)["p"]), float(d["pacing"]["max_check_p"])))
-		and not bool(D.due(d, eager.merged({"walked_m": 10.0}, true), 1.0, 7, 0)["due"]) and is_equal_approx(D.hold_ahead_m(d, 3.0), D.hold_ahead_m(d, 1.0) / 3.0),
-		"the wide country's checks are more eager, never past the quiet stretch; a denser journey holds less far ahead", "p %.2f" % float(D.due(d, eager, 1.0, 7, 0)["p"]))
+		and not bool(D.due(d, eager.merged({"walked_m": 10.0}, true), 1.0, 7, 0)["due"]) and D.calm(d, "hold_ahead_m", 1.0) >= 300.0 and is_equal_approx(D.calm(d, "hold_ahead_m", 2.0) * 2.0, D.calm(d, "hold_ahead_m", 1.0)) and D.calm(d, "hold_words_s", 3.0) == 0.0,
+		"the wide country's checks are more eager, never past the quiet stretch; the holds about a town fade on a denser journey", "p %.2f" % float(D.due(d, eager, 1.0, 7, 0)["p"]))
 	_gate("WD17", hold >= 45.0 and D.hold_s(d, "town", 1.0) >= 30.0 and is_equal_approx(D.hold_s(d, "place", 3.0), hold / 3.0)
 		and String(D.due(d, held, 1.0, 11, 0)["reason"]) == "quiet" and String(D.due(d, over, 1.0, 11, 0)["reason"]) != "quiet"
 		and is_equal_approx(float(lg17.slot(0)["hold_until_s"]), 1.0 + hold),

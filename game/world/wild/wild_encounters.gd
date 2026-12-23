@@ -103,8 +103,10 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	log.add_play(slot, _dt)                          # the slot's play clock (the no-repeat window runs on it)
 	var town := town_at(lv, pos)
 	var in_town := bool(town["in_town"])
-	if in_town and int(town["town_idx"]) >= 0:        # the wide country's towns: the road out of each starts quiet
+	if in_town and int(town["town_idx"]) > 0:         # an outlying town: the road out of it starts quiet
 		log.hold(slot, WildEncounterDirector.hold_s(WildEncounterDirector.doc(), "town", rate_of(s)))
+	if in_town and int(town["town_idx"]) >= 0:        # and out of every town of the wide country, home's too
+		log.hold(slot, WildEncounterDirector.calm(WildEncounterDirector.doc(), "hold_leave_s", rate_of(s)))
 	var jumped := false
 	if prev.is_finite():
 		var step := Vector2(pos.x - prev.x, pos.z - prev.z).length()
@@ -145,19 +147,23 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	if walked < float(_next_check[slot]):
 		return
 	_next_check[slot] = walked + cm
-	if road_busy(lv, rate_of(s)):
+	var busy := road_busy(lv, rate_of(s))
+	if busy != "":
+		last_draw = {"kind": "", "reason": busy, "from": pos}
 		return
 	check(lv, pos, now)
 	last_draw["from"] = pos                         # where the player stood for this check
 
 
 ## Somebody's words were up a moment ago, or a town or a place by the road is just ahead (the wide country only): nobody is set down now.
-static func road_busy(lv: Node, rate: float) -> bool:
+static func road_busy(lv: Node, rate: float) -> String:
 	if not is_country(lv):
-		return false
+		return ""
 	var q := ValleyLife.of(lv).quiet
 	var d := WildEncounterDirector.doc()
-	return q.since_words() < WildEncounterDirector.hold_s(d, "words", rate) or q.near_ahead(WildEncounterDirector.hold_ahead_m(d, rate))
+	if q.since_words() < WildEncounterDirector.calm(d, "hold_words_s", rate):
+		return "words"
+	return "ahead" if q.near_ahead(WildEncounterDirector.calm(d, "hold_ahead_m", rate)) else ""
 
 
 ## Metres until the words of each place by a road can be heard, for the places looked at so far: one more is measured each call.

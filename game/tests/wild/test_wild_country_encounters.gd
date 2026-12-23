@@ -34,6 +34,7 @@ var draws: Array = []          # {id, kind, ground, facts, vars, play_s, in_pad_
 var checks_seen := 0
 var on_country_road := 0
 var road_classes := {}
+var _asked := ""                      # what the director last answered, and where: printed as it changes
 var _last_checks := -1
 var checks_in_pad := 0         # director checks made while the player stood inside a hamlet's pad (radius_m)
 var pad_where: Array = []
@@ -72,6 +73,10 @@ func _watch() -> void:
 		return
 	var slot := _v.local_slot
 	var st := WildEncounterLog.of(_v.session).slot(slot)
+	var asked := "%s %s" % [String(_wild.last_draw.get("reason", "")), str((_wild.last_draw.get("from", Vector3.ZERO) as Vector3).round())]
+	if asked != _asked:
+		_asked = asked
+		print("  asked: %s, %.0f s of play" % [asked, _played(_v)])
 	if int(st["checks"]) != _last_checks:
 		_last_checks = int(st["checks"])
 		checks_seen += 1
