@@ -102,10 +102,12 @@ def diff(old, new):
 
 
 def arrived(rows, ref, root=ROOT):
-    """[(row, sha)] for every commit named under "next" that `ref` holds. Unknown commits are left out."""
+    """[(row, what)] for every commit or branch named under "next" that `ref` holds. Unknown ones are left out."""
     out, known = [], {}
     for r in rows:
-        for sha in re.findall(r"\b(?=[0-9a-f]*\d)[0-9a-f]{7,40}\b", r["next"]):
+        named = re.findall(r"\b(?=[0-9a-f]*\d)[0-9a-f]{7,40}\b", r["next"])
+        named += ["origin/" + b for b in re.findall(r"\bclaude/[\w-]+", r["next"]) if b != "claude/one"]
+        for sha in named:
             if sha not in known:
                 known[sha] = subprocess.run(["git", "merge-base", "--is-ancestor", sha, ref], cwd=root, stderr=subprocess.DEVNULL).returncode == 0
             if known[sha]:
@@ -126,9 +128,13 @@ def self_test():
         print(("PASS" if fine else "FAIL"), f"[{name}]", got)
     twice = any("used twice" in g for g in faults([good, good]))
     up, down = diff([good], [{**good, "state": "partial"}])
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    waits = [{**good, "next": "waits on " + head}, {**good, "next": "waits on deadbeef1"}, {**good, "next": "waits on claude/no-such-branch"}]
+    came = [r["next"] for r, _ in arrived(waits, "HEAD")] == [waits[0]["next"]]
     print("PASS" if twice else "FAIL", "[a number used twice]")
+    print("PASS" if came else "FAIL", "[a commit that has arrived is named, one that has not is not]")
     print("PASS" if down and not up else "FAIL", "[a row that falls back is named]")
-    return ok and twice and bool(down) and not up
+    return ok and twice and came and bool(down) and not up
 
 
 def main():
