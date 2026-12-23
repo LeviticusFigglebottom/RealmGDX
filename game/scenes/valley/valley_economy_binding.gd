@@ -417,6 +417,7 @@ func after_world_ready() -> void:
 	if ThemeTown.runs("land"):
 		ValleyLand.of(host).build(host.get("world") as ValleyWorld)  # lane N land: the strip, the race, the quarry, the wood, the pen, the buyer
 		ValleyShare.of(host).build()  # lane N share: the player's goods on the carts
+	TreeFelling.of(host).build(host.get("world") as ValleyWorld)  # weapons: trees that lie felled, in this world and in its save
 	ValleyNeeds.of(host).build(host.get("world") as ValleyWorld)  # lane N needs: well, river, hatch, healer, the fever
 	if ThemeTown.runs("homestead"):
 		ValleyHomestead.of(host).build(host.get("world") as ValleyWorld)  # lane N home: the plot, the build, the home and shop

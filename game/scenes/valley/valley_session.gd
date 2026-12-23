@@ -744,6 +744,7 @@ func _register_session_subsystems() -> void:
 	game_session.register_subsystem("valley_player", player_save)
 	ValleyPeopleSave.register(self)  # WS5b: Belorgard's people, the notice board and M5 director, Council and Crime pages
 	ValleyMountSave.register(self)  # prod-mount: the slot's horses (TRVL, valley_mounts)
+	TreeFellingSave.of(self)  # weapons: which trees lie felled (LAIR, felled_trees)
 	ValleyLandSave.register(self)  # lane N land: tools, the strip's lease, the pen, the places' stocks, the market's glut (ECON, valley_land)
 	ValleyEarthSave.register(self)  # lane DG: the cells of ground hands have changed, and the digger's clods (ECON, valley_earth)
 	ValleyWaterSave.register(self)  # lane N water: boat hire and horse gear (TRVL, n_water)
@@ -3312,6 +3313,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	player_save.begin_staged_load()
 	ValleyPeopleSave.begin_load(self)
 	ValleyMountSave.begin_load(self)  # prod-mount
+	TreeFellingSave.of(self).begin_staged_load()
 	ValleyLandSave.begin_load(self)  # lane N land
 	ValleyEarthSave.begin_load(self)  # lane DG
 	ValleyWaterSave.begin_load(self)  # lane N water
