@@ -377,6 +377,7 @@ func _run() -> void:
 
 	# ---- LW14-LW15: a disguised theft nobody can name; the honest stall refuses ----
 	await _rest()
+	print("  morning %02d:%02d, weather %s" % [life().minute_of_day(v) / 60, life().minute_of_day(v) % 60, WeatherActs.state(v)])
 	var st2 := await _manned_stall(func(r: Dictionary) -> float: return float(_near(r, 10.0)) if _near(r, ValleyLaw.IDENTIFY_M + 0.6) == 0 else -1.0)
 	var b14 := law().bounty(slot)
 	var crimes14: int = (v.session.hub_cc.trials.crimes_by_slot.get(slot, []) as Array).size()

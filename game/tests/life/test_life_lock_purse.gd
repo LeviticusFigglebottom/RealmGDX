@@ -1,8 +1,8 @@
 extends "res://tests/life/test_fix_crime.gd"
-## Light fingers in the walked town, from New Journey in one evening (docs/cloud/x/stealth.md; ledger G154, A30, A31), by
+## Light fingers in the walked town, from New Journey in one evening and the days after (docs/cloud/x/stealth.md; ledger G154, A30, A31), by
 ## the real keys (crouch held, steal, interact) and the cards' own buttons. Walking is LifeJourney's step walk. STAGED:
 ## the hour (the valley's one way of passing time) and, for the purses, that the person tried stays where he stands while
-## he is walked up to (he is chosen among those out of doors, and nothing about who sees is staged).
+## he is walked up to, and that the watch is put off once LP8 is charged (he is chosen among those out of doors, and nothing about who sees is staged).
 ##   LP0  New Journey boots; it is evening
 ##   LP1  the steal key does nothing upright (it says so) and names nobody in front; crouched behind, the prompt shows it
 ##   LP2  a purse lifted unseen: coin from his real purse, the deed names nobody, no charge; a belonging bears the mark
@@ -12,7 +12,7 @@ extends "res://tests/life/test_fix_crime.gd"
 ##   LP5  F5 and F9 keep it: the box empty, the purse tried, the marks, and what is still to be missed
 ##   LP6  some hours later their owners miss it, and still nobody is charged
 ##   LP7  the hooded man buys all of it and sells picks
-##   LP8  a purse tried before eyes (or felt): charged by the law with its witnesses, no coin
+##   LP8  the same evening another purse is tried before eyes: charged by the law, with its witnesses
 ##   LP9  days later the box is full and locked again; broken open by day before the square: charged
 ##   LP10 PLANTED FAULT: with the crouch and the dark ignored the same lift at the same place has a witness
 ##   CR12 zero script errors, zero orphan nodes
@@ -189,6 +189,14 @@ func _live() -> void:
 	await _let_go(got.a)
 	_gate("LP3", "today" in twice and shut, "the same person twice in a day is refused", twice)
 
+	# ---- LP8: seen, the same evening ----
+	var seen := await _one(false, tried)
+	var r8: Dictionary = seen.get("rec", {})
+	var on_sheet := law().open_charges(slot).filter(func(c: Dictionary) -> bool: return int(c.ev) == int(r8.get("event", -1)))
+	_gate("LP8", not r8.is_empty() and not (r8.witnesses as Array).is_empty() and bool(r8.identified) and on_sheet.size() == 1 and law().bounty(slot) > 0 and _agree(_readers())
+		and "saw you" in String(seen.line), "a purse before eyes: charged once by the law, with its witnesses", "%s | %s | felt before: %s" % [String(seen.get("line", "")), _charges(), String(felt.get("line", "none"))])
+	law().answer_all(slot)                            # (STAGED: the watch is put off, so that the evening goes on)
+
 	# ---- LP4: the strongbox ----
 	await _hour(23.75)
 	var box := ValleyThiefLife.box_at(v)
@@ -258,7 +266,7 @@ func _live() -> void:
 	await _frames(8)
 	dl = v.session.deeds
 	var th1 := law().thief(slot)
-	_gate("LP5", bool(th1.box_empty) and str(th1) == str(th0) and _stolen() == m0 and (th1.missing as Array).size() >= 1, "saved and loaded: the box empty, the purse tried, the marks, what is still to be missed",
+	_gate("LP5", bool(th1.box_empty) and th1 == th0 and _stolen() == m0 and (th1.missing as Array).size() >= 1, "saved and loaded: the box empty, the purse tried, the marks, what is still to be missed",
 		"%s" % str(th1))
 
 	# ---- LP6: missed ----
@@ -290,15 +298,6 @@ func _live() -> void:
 	_gate("LP7", n7 >= 3 and paid > 0 and _stolen() == 0 and sells and ValleyThiefLife.picks_left(v) == p7 + 2, "the hooded man buys all of it and sells picks",
 		"%d things for %d; picks %d -> %d: %s" % [n7, paid, p7, ValleyThiefLife.picks_left(v), ValleyLawLife.of(v).last_line])
 	await _esc()
-
-	# ---- LP8: seen ----
-	await _hour(17.25)
-	law().answer_all(slot)
-	var seen := await _one(false, {})
-	var r8: Dictionary = seen.get("rec", {})
-	var on_sheet := law().open_charges(slot).filter(func(c: Dictionary) -> bool: return int(c.ev) == int(r8.get("event", -1)))
-	_gate("LP8", not r8.is_empty() and not (r8.witnesses as Array).is_empty() and bool(r8.identified) and on_sheet.size() == 1 and law().bounty(slot) > 0 and _agree(_readers())
-		and "saw you" in String(seen.line), "a purse before eyes: charged once by the law, with its witnesses", "%s | %s | felt before: %s" % [String(seen.get("line", "")), _charges(), String(felt.get("line", "none"))])
 
 	# ---- LP9: the box broken before the watchman ----
 	await _hour(12.0)
