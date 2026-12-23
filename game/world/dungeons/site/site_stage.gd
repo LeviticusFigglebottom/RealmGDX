@@ -252,7 +252,7 @@ func _collapse_tick() -> void:
 			_write("begun:%d" % way)
 			_go("run")
 	elif phase == "run":
-		if t <= 0.05 or not m.has("fallen"):
+		if not m.has("fallen"):   # lane DG: once. (Three frames long it fell again, and shut_door forgot which ways it had cut: dug free, no one of the level went through)
 			if not _way_free(way):                 # (written by another; one of ours stands there: it waits for him)
 				t = 0.0
 				return
