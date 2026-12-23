@@ -4,6 +4,23 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-22 16:58 UTC: new session started.** Handoff shas checked against the repository: `cloud-n-review` 6986c59e and the six parts match.
 
+### Third session, 2026-12-23: read this first
+
+**READY: `claude/cloud-n-month` `f87f9363123d2b135efcb9d6de5773b446a5c163`. Z: take this one**, it holds `cloud-n-week` and `cloud-z-nextfix` `31d22bf7`.
+
+New in it, the month (`docs/cloud/n/reach/month.md`):
+- A neighbour's order at the produce buyer (`ValleyOrders`): who, what for, by when, at the good's worth, for a good the player is not selling. Promise it or turn it down; kept and broken promises move that neighbour's opinion, and they tell him to his face what came of it. `test_n_orders_e2e` 9/9, planted.
+- A month lived (`test_n_month_e2e` 7/7): the mare on day 1, land on day 2, a house by day 14, furnished and a stall open by day 19, 4 of 5 promises kept, 2687 copper at the end.
+- **Fault cured: food of one's own was never used up**; one measure of grain fed a man for ever.
+- The building site's buy button leaves a room and a meal; at dusk the wait card offers first light.
+
+Gates on that sha: week 28/28, orders 9/9, month 7/7 and land unit 32/32 (both before the merge of `31d22bf7`, which changes three tests only), battle rest 8/8, away markets 8/8, weave 51/51, time 13/13, needs 16/16, cards 43/43, words 23/23, audit2 11/11, home unit 22/22, W's land 22/22 and
+one-ledger journey 10/10, released saves exit 0, data_tools 93/93. Land e2e 45/45 and home e2e 60/60 ran before the turn-down button. The walked week was 7/7 on `cloud-n-week` and is running again here. Not run: the full core profile; a GPU.
+
+**For the lead to decide:** (1) after about day 20 nothing is left to work for and the purse grows by 100 or more a day: which of a second plot, hired hands, a caravan share, the boat, a wedding or a town office should take it up? (2) Is 166 a day for mixed work wanted? (3) Should a horse cost something to keep?
+**SK and W, by reading only:** with trade perks that bring a buyer's price to three quarters, one unit bought and sold again may come out a copper ahead.
+**Next steps:** the lead's answer to (1); the PC photographs in `month.md` and `market_habit.md`.
+
 **2026-12-23 00:56 UTC: third session.** Branch `claude/cloud-n-week`, on `cloud-z-nextfix` `bb7e9ebd`. **READY at `3a50c6e19d726ac686094043779055ab1ec10c28`** (small: game code in 13 files). Next: the month, on `claude/cloud-n-month`.
 Neighbours on this tree: land 45/45, needs 16/16, time 13/13, home 60/60, weave 51/51 and 34/34, audit2 11/11, W's land 22/22, luxury 9/9, trade 10/10, craft 39/39, siege 18/18, settlement services 106/106; property, town life, SK presence, released saves
 exit 0; data_tools 93/93. **Red here and on the base alike:** `test_w_fix_forge_live` F2 (5/6), W's. Not run: the full core profile; a GPU.
