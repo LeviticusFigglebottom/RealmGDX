@@ -2,6 +2,12 @@
 - branch: claude/pc-one-batch3 @ 31a91c20; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 9 pass, 2 red; SCRIPT ERROR 0
 
+**The one that matters for the batch: test_home_land is red on 31a91c20, six rows. An old journey (home_land_seed7) does not keep the ground and the 35 houses it was played on.**
+- "the old save: its own ground but for the places repaired since": besides the 10 named squares about 240 others have changed; "its own 35 houses" is red as well; both again after saving and loading.
+- "a journey looks only at what moved after it" and "who stands on the ground of today is left there (1678 of 1792 places)": revision 2 of `ValleySitePlan.MOVED_GROUND` names five squares (all "eebbc7618", the natural slopes).
+- GT7 has the suite green on 5bd352fb (batch 1). The merge right after it, 9037f89c (claude/look-slopes-wip, natural slopes), is the likely source, by the history and by those five squares; the suite runs on 9037f89c now (row home_land_on_9037f89c) and settles it.
+- New journeys (seeds 1, 7 and a rolled one) and the barrow's rows are green.
+
 **data_tools 92 of 99 gates on 31a91c20. The seven red gates have four causes, all small:**
 
 | red gates | cause | mend |
@@ -70,4 +76,4 @@ FAIL who stands on the ground of today is left there (1678 of 1792 places)
 SUMMARY 6 FAILED
 ```
 
-To come: test_z_belorgard_fit
+To come: home_land_on_9037f89c, test_z_belorgard_fit

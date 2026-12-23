@@ -223,3 +223,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 11:38 UTC: 111854_press11 final, z_belorgard_fit green too (575 s).
 - heartbeat 2026-12-23 11:49 UTC (running: 113127_lead-batch3a data_tools,113127_lead-batch3a test_home_land,113127_lead-batch3a test_two_journeys; 39 waiting)
 - 2026-12-23 11:50 UTC: **for the lead, 113127_lead-batch3a: data_tools 92 of 99; the seven red gates have four small causes, two of them (save_audit, l10n key_usage) in the new game/tools/perf/slow_frames.gd; table with mends in the RES.** Suites so far: fix_forge, horse_ride, key_as_told, shots_fly_through green.
+- 2026-12-23 11:59 UTC: **for the lead, batch 3: test_home_land is red on 31a91c20 (six rows): old saves lose their own ground (about 240 squares not named) and their 35 houses. Green on batch 1 5bd352fb; the natural slopes (9037f89c) are the likely source, being run there now.**
