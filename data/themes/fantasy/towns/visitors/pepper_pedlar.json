@@ -1,0 +1,289 @@
+{
+ "id": "pepper_pedlar",
+ "doc": "A folding table, forty twists of paper, and a scale no bigger than a hand. You smell it before you see it.",
+ "types": [],
+ "frontage": false,
+ "tier_min": "village",
+ "rarity": 0.0,
+ "needs": {},
+ "why": "Pepper goes where people are tired of turnips, and comes to {town} one day in seven.",
+ "stand": [
+  "table",
+  "sack",
+  "basket_goods",
+  "banner_red"
+ ],
+ "words": {
+  "noun": "spice table",
+  "verb": "Lean over",
+  "names": [
+   "{owner}'s Forty Papers",
+   "The Little Scale",
+   "{owner} of the Long Road"
+  ],
+  "greet": [
+   "\"Smell first. Pay after. That is the only honest order.\"",
+   "\"This one came over two mountains and one bad ferry. You can taste the ferry.\"",
+   "\"Here a week ago, here in a week. In between, everybody's supper is dull.\""
+  ],
+  "crisis": {
+   "famine": "\"Pepper on nothing is still nothing. But it is a better nothing.\"",
+   "war": "\"Three roads shut. That is why it costs what it costs.\""
+  }
+ },
+ "staff": [
+  {
+   "role": "spice pedlar",
+   "shift": "day",
+   "n": 1
+  }
+ ],
+ "hours": {
+  "open": 7,
+  "close": 17
+ },
+ "stock": [
+  {
+   "id": "long_pepper",
+   "words": "a twist of long pepper",
+   "price": 6,
+   "qty": [
+    3,
+    8
+   ],
+   "use": {
+    "keep": "long_pepper"
+   }
+  },
+  {
+   "id": "hot_ginger",
+   "words": "a knob of candied ginger, hot as a slap",
+   "price": 4,
+   "qty": [
+    4,
+    10
+   ],
+   "use": {
+    "eat": {
+     "nutrition": 6.0,
+     "buff": {
+      "id": "ginger_warm",
+      "label": "Ginger in the belly",
+      "hours": 6,
+      "stamina": 0.05,
+      "warmth": 0.15
+     }
+    }
+   }
+  },
+  {
+   "id": "clove_oil",
+   "words": "a thimble of clove oil for a sore tooth",
+   "price": 8,
+   "qty": [
+    2,
+    5
+   ],
+   "use": {
+    "heal": 0.12
+   }
+  },
+  {
+   "id": "spiced_honey",
+   "words": "a comb of spiced honey",
+   "price": 7,
+   "qty": [
+    2,
+    6
+   ],
+   "use": {
+    "eat": {
+     "nutrition": 22.0,
+     "buff": {
+      "id": "spiced_honey",
+      "label": "Spiced honey",
+      "hours": 8,
+      "stamina": 0.1,
+      "warmth": 0.08
+     }
+    }
+   }
+  }
+ ],
+ "buys": [],
+ "buy_bp": 9000,
+ "till": [
+  40,
+  80,
+  140,
+  220
+ ],
+ "acts": [
+  {
+   "id": "name_the_spice",
+   "minutes": 10,
+   "label": "Shut your eyes and name the spice (2 copper)",
+   "hint": "Five papers under your nose. Everybody gets the first one.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.4,
+    "friend_bp": 20,
+    "win": [
+     {
+      "coin": 6
+     },
+     {
+      "fame": 1
+     }
+    ],
+    "lose": [],
+    "win_text": "\"Grains of paradise!\" the pedlar cries. \"In this town! Somebody knew it!\"",
+    "lose_text": "You say cinnamon. It is always cinnamon, says the pedlar kindly. This time it was bark."
+   },
+   "cost": 2
+  },
+  {
+   "id": "road_supper",
+   "minutes": 30,
+   "label": "Ask what they eat where the road ends",
+   "hint": "The pedlar has been there. The pedlar is still thinking about the soup.",
+   "once_per_day": true,
+   "effects": [
+    {
+     "rumour": true
+    },
+    {
+     "friend": 2
+    }
+   ],
+   "text": "\"Red soup, so hot that the cook weeps. And nobody leaves until the pot is empty.\""
+  }
+ ],
+ "thief": {
+  "id": "palm_paper",
+  "label": "Close your hand over a paper twist",
+  "hint": "Forty of them. Who counts forty?",
+  "chance": {
+   "p": 0.4,
+   "friend_bp": 0,
+   "busy_bp": 1500,
+   "win": [
+    {
+     "keep": "long_pepper"
+    }
+   ],
+   "lose": [
+    {
+     "friend": -50
+    },
+    {
+     "law": "Theft"
+    },
+    {
+     "fame": -3
+    }
+   ],
+   "win_text": "It is in your sleeve, and your sleeve smells wonderful.",
+   "lose_text": "\"Thirty-nine,\" says the pedlar, without looking up."
+  }
+ },
+ "lord": {
+  "id": "stall_fee",
+  "label": "Ask for the lord's stall fee",
+  "hint": "A market pays for its ground.",
+  "minutes": 10,
+  "effects": [
+   {
+    "till_take": 0.15
+   },
+   {
+    "friend": -10
+   },
+   {
+    "standing": "Threaten"
+   }
+  ],
+  "text": "The copper is weighed out on the little scale, to the grain.",
+  "rank_min": 3,
+  "once_per_day": true
+ },
+ "friend": {
+  "id": "under_the_cloth",
+  "label": "Ask what is under the cloth",
+  "hint": "There is always something under the cloth.",
+  "minutes": 20,
+  "effects": [
+   {
+    "eat": {
+     "nutrition": 10.0,
+     "buff": {
+      "id": "ginger_warm",
+      "label": "A pinch of something very old",
+      "hours": 12,
+      "stamina": 0.12,
+      "warmth": 0.12
+     }
+    }
+   }
+  ],
+  "text": "\"One pinch. I have had this jar since I was a girl, and I will die with some left.\"",
+  "min_friend": 50,
+  "once_per_day": true
+ },
+ "wealth": [
+  {
+   "price_bp": 9500,
+   "stock_bp": 8000
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 11500,
+   "stock_bp": 11500,
+   "add": [
+    {
+     "id": "saffron_threads",
+     "words": "nine threads of saffron, counted twice",
+     "price": 30,
+     "qty": [
+      1,
+      2
+     ],
+     "use": {
+      "keep": "saffron"
+     }
+    }
+   ]
+  },
+  {
+   "price_bp": 13000,
+   "stock_bp": 12500,
+   "add": [
+    {
+     "id": "saffron_threads",
+     "words": "nine threads of saffron, counted twice",
+     "price": 30,
+     "qty": [
+      1,
+      2
+     ],
+     "use": {
+      "keep": "saffron"
+     }
+    }
+   ]
+  }
+ ],
+ "culture": {},
+ "crisis": {
+  "famine": {
+   "price_bp": 12500
+  },
+  "war": {
+   "price_bp": 12500,
+   "stock_bp": 7000
+  }
+ }
+}

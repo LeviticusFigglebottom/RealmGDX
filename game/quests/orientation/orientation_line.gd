@@ -31,6 +31,7 @@ static var _data_cache: Dictionary = {}
 
 var _slots: Dictionary = {}         # player_slot -> state Dictionary (see _new_state)
 var _session_ref: WeakRef = null
+var _road_tracked: Dictionary = {}      # slot -> the step just closed was the quest he tracked (between two steps only)
 ## Live world positions of the line's places (id -> Vector3), set by the scene; data fallbacks otherwise.
 var places: Dictionary = {}
 ## A horse grant for the skip and the earn path: Callable(slot) -> bool (ValleyOrientation wires prod-mount's API).
@@ -416,6 +417,7 @@ func _new_state(flavour: String) -> Dictionary:
 		"offer_pending": true,    # the start choice is still on the card (Show me the valley / I know these roads)
 		"drive": "",              # the creator's lifepath drive (why you came), for the arrival's line
 		"marta": MARTA_NEW,       # what Marta knows of him
+		"met": {},                # the first hour's new systems he has met -> played minute (ValleyFirstHour); absent in older saves
 	}
 
 
@@ -501,6 +503,23 @@ func begin(slot: int) -> bool:
 
 func offer_pending(slot: int) -> bool:
 	return bool((_slots.get(slot, {}) as Dictionary).get("offer_pending", false))
+
+
+func first_met(slot: int) -> Dictionary:
+	return ((_slots.get(slot, {}) as Dictionary).get("met", {}) as Dictionary).duplicate()
+
+
+func set_first_met(slot: int, met: Dictionary) -> void:
+	if _slots.has(slot):
+		_slots[slot]["met"] = met.duplicate()
+
+
+## Marta's welcome is behind him: had, passed over with the evening, or set aside with the road.
+func is_welcomed(slot: int) -> bool:
+	if not is_active(slot) or marta_knows(slot) != MARTA_NEW:
+		return true
+	var st: Dictionary = _slots[slot]
+	return "welcome" in (st["done"] as Array) or "welcome" in (st["set_aside"] as Array) or int(st["night_over"]) > 0 or count(slot, "welcome", "welcomed") > 0
 
 
 ## "I know these roads" (at the start), or "Set the guided road aside" (in the journal): every step not yet done is
@@ -781,7 +800,11 @@ func _journal_accept(slot: int, sid: String, tick: int) -> void:
 	var ql: PlayerQuestLog = s.get(&"quest_log")
 	if ql.get_entry(slot, QUEST_PREFIX + sid).is_empty():
 		ql.accept_quest(slot, quest_dict(slot, sid), tick)
-	ql.pin_quest(slot, QUEST_PREFIX + sid)
+	# The road's next step is tracked while the road is; a quest he chose to follow in the journal stays chosen.
+	var cur := ql.get_pinned_quest_id(slot)
+	if cur == "" or cur.begins_with(QUEST_PREFIX) or bool(_road_tracked.get(slot, false)):
+		ql.pin_quest(slot, QUEST_PREFIX + sid)
+	_road_tracked.erase(slot)
 
 
 func _journal_complete(slot: int, sid: String, tick: int, outcome: String) -> void:
@@ -789,6 +812,7 @@ func _journal_complete(slot: int, sid: String, tick: int, outcome: String) -> vo
 	if s == null or s.get(&"quest_log") == null:
 		return
 	var ql: PlayerQuestLog = s.get(&"quest_log")
+	_road_tracked[slot] = ql.get_pinned_quest_id(slot) == QUEST_PREFIX + sid
 	ql.complete_quest(slot, QUEST_PREFIX + sid, tick, outcome, [], true, slot)
 
 

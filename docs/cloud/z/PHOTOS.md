@@ -30,6 +30,14 @@ apart (30); boat post and ferry landing (37); two justice spots ~12 m apart (31,
 - **The Flagon's step**: words "Enter the Sunken Flagon" on it, "Rest at the tavern" one pace back.
 - **The war**: the declaration's card at the map table, the host mustering, the march at 08:00, the battle, the terms.
 - **The defeat's fade** in the open and in a dungeon: the card "Darkness" in and out, no black frame left behind.
+- **The quarrel on the square** (next4, MQ): from day 2 in the morning, two residents near the market cross; how they walk up, face each
+  other and speak; then the card at E. Later the runner who comes to you: does it feel like being told, or followed?
+- **The card over long hours** (next4, X): a sleep at the Flagon 21:00 to 07:00 ("Night"), a forge shift ("Work"), the cell ("Waiting").
+- **A companion's card** (next4, X) with its two new lines "Bond" and "What it gives": do they wrap? At 1080p and with the largest text.
+- **The family at Eastgate Cottage** (next4, X), (32.75, -11.75), after a wedding: the door card at 22:00, the spouse on the seat by the door.
+- **The way to the Flagon** (next4, Z), guided road, day 1: walk past Vespera, the hound and the barrel; only the first one shows words.
+- **Windows and lamps by day** (next5, Z): the square at 15:00, at 19:15 and at 21:00. Lamp glass and panes are out by day (`voxel_glow.gdshader`
+  `day_pane` 0.22: too dark, too bright?) and burn from early dusk; the forge's coals glow as before. In all six presets and in the country's towns.
 - **Travellers on the roads** on their own legs; prop solids beside the road (nobody walks through a cart).
 - **The country's towns** (`REALM_REGION=1`): what each is known for, a keeper in every house of a trade, the road post that leads on.
 - **The road post and the waystone** while the country is off: they say why no trip is offered.

@@ -27,6 +27,7 @@ extends "res://scenes/dungeon/dungeon.gd"
 const BubbleT := preload("res://scenes/inn/inn_bubble.gd")
 const ViewT := preload("res://scenes/inn/inn_matter_view.gd")
 const HudT := preload("res://scenes/inn/inn_hud.gd")
+const InnCompass := preload("res://scenes/inn/inn_compass.gd")
 const MenuT := preload("res://scenes/inn/pause_menu.gd")
 const PrefsT := preload("res://scenes/inn/player_prefs.gd")
 const ProcessPriorityT := preload("res://core/process_priority.gd")
@@ -1717,8 +1718,12 @@ func _blp_join_body() -> void:
 	input_binder.apply_slot_to_input_map(local_slot)
 	_ensure_screen_actions()
 	var lt := Time.get_ticks_usec()
-	var p: Dictionary = bubble.join_player(local_slot, local_name, "a road-stained cloak and a short sword", _mat_voxel, _mat_glow, Vector3.INF, local_preset, local_journey)
+	var p: Dictionary = bubble.join_player(local_slot, local_name, "a road-stained cloak and a short sword", _mat_voxel, _mat_glow, Vector3.INF, local_preset, local_journey, String(interior_purse.get("tie_partner", "*")))
 	LoadTrace.add("inn.people_join_player", lt)
+	var kv: Node = FlagonDoor.launcher_of(self) if is_interior() else null      # cloud X rank: the Flagon's people know who he is
+	var pv: Variant = kv.get(&"_parked_valley") if kv != null else null
+	if pv is LivingValley and is_instance_valid(pv):
+		ValleyRegard.mark((pv as LivingValley).session, local_slot, bubble.store, int(p.person))
 	var a: RigActor = p.actor
 	a.rotation.y = OLD_SPAWN_YAW if control_oldspawn else SPAWN_YAW
 	a.face_yaw = a.rotation.y
@@ -2717,6 +2722,7 @@ func _process(delta: float) -> void:
 		elif activity_open or tales_open:
 			_enforce_activity_modal_hud_suppression()
 		# Station prompts ("Read the bounty notices") come from InnHud.update_from in player words (P4 ui).
+		InnCompass.tick(self, vpos(DOORWAY_V))
 	if world_hud != null and bubble != null and bubble.store != null:
 		var cur_tick := int(bubble.store.tick)
 		if cur_tick != _last_calendar_tick:
@@ -3273,9 +3279,9 @@ func _room_choice(choice: String) -> void:
 	var sf: ValleySurfaces = vs.surfaces if vs != null else null
 	var jp := InnJourneyPurse.find(self)
 	var minute := int((launcher.get(&"active_interior") as Dictionary).get("minute", 1080)) + interior_elapsed_minutes()
-	panel.show_response(FlagonRoom.answer(_marta_resp, choice, _marta_resp.get("menu", []), sf.room_rate(FlagonRoom.INN_ID) if sf != null else ValleySurfaces.INN_ROOM_RATE,
+	panel.show_response(FlagonRoom.answer(_marta_resp, choice, _marta_resp.get("menu", []), sf.room_rate(FlagonRoom.INN_ID, local_slot) if sf != null else ValleySurfaces.INN_ROOM_RATE,
 		int(jp.readings()["authority"]) if jp != null and jp.is_active() else (sf.coin_of(local_slot) if sf != null else 0), FlagonRoom.wake_at(minute),
-		FlagonRoom.refusal(vs, local_slot, minute)))
+		FlagonRoom.refusal(vs, local_slot, minute), ValleyRegard.room_words(vs, local_slot, "room_said") if vs != null else ""))
 
 
 ## `to_room`: he has taken Marta's room: the way out leads through the night (RealmLauncher.leave_interior).

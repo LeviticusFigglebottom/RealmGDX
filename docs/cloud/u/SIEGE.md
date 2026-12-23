@@ -37,7 +37,7 @@ The war band and the muster work as before: whoever follows the player fights be
 | Order | What |
 | --- | --- |
 | Man the walls | Won: an eighth of their work undone, a day's relief for the stalls. Lost: a third gained, a breach |
-| Lead a sally | Won: the engines burn and a third of their work with them; with no more than that done **the siege is raised**, which counts as a battle won. Lost: an eighth gained |
+| Lead a sally | Won: the engines burn and a third of their work with them; with no more than that done, and the host beaten back here once before (a sally or the walls; 2026-12-23, QA: one first morning ended it), **the siege is raised**, which counts as a battle won. Lost: an eighth gained |
 | Mend the works (40 copper) | A twelfth undone |
 | Their terms | The Chronicle's own terms of peace, on the same card |
 

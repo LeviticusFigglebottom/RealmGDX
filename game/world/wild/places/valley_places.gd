@@ -398,7 +398,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	return out
 
 
-func interact_prompt(_lv: Node, t: Dictionary) -> String:
+func interact_prompt(lv: Node, t: Dictionary) -> String:
 	var id := String(t.get("id", "")).trim_prefix(CAND)
 	var vt := vantage_by_id(id)
 	if not vt.is_empty():
@@ -408,7 +408,8 @@ func interact_prompt(_lv: Node, t: Dictionary) -> String:
 		return "[@interact] " + String((wp.places.get(String(p["poi"]), {}) as Dictionary).get("prompt", ""))
 	var r := wn.rec(id)
 	if not r.is_empty():
-		return "[@interact] " + String((r.get("words", {}) as Dictionary).get("prompt", ""))
+		var hl := ValleyHuntingLaw.of(lv)          # cloud WE: whose game it is, before he shoots
+		return "[@interact] " + String((r.get("words", {}) as Dictionary).get("prompt", "")) + (hl.prompt_tail(lv, id) if hl != null else "")
 	return ""
 
 
@@ -482,11 +483,13 @@ func _discover(lv: Node) -> void:
 		return
 	var found: Dictionary = st.slot(_slot(lv))["discovered"]
 	var keen := discover_m(lv) - DISCOVER_M      # cloud SK: the scout's eye sees a place from farther off
+	var we := WeWeatherLife.on(lv)
+	var air := we.eyes() if we != null else 1.0          # cloud WE: fog, rain and the dark shorten the player's sight too
 	for p: Dictionary in plan_list:
-		if not found.has(String(p["id"])) and bool(sees(lv, p["pos"], sight_m_of(String(p["id"])) + keen)["seen"]):
+		if not found.has(String(p["id"])) and bool(sees(lv, p["pos"], (sight_m_of(String(p["id"])) + keen) * air)["seen"]):
 			discover(lv, String(p["id"]))
 	for n: Dictionary in nest_list:                     # a nest or a ground is found the same way (QA: the den's wolves
-		if not found.has(String(n["id"])) and bool(sees(lv, n["pos"], sight_m_of(String(n["id"])))["seen"]):   # bit first)
+		if not found.has(String(n["id"])) and bool(sees(lv, n["pos"], maxf(sight_m_of(String(n["id"])) * air, reach_of(String(n["id"])) + 2.0))["seen"]):   # bit first)
 			discover(lv, String(n["id"]))
 
 
@@ -876,7 +879,11 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 		var hint := String(c.get("hint", ""))
 		if can_reveal and bool((c.get("effect", {}) as Dictionary).get("reveal", false)):
 			hint = (hint + " " + String(w.get("reveal_hint", ""))).strip_edges()
+		if String((c.get("effect", {}) as Dictionary).get("bless", "")) != "" and TownBlessing.had_now(lv):
+			hint = TownBlessing.word("refused")
 		choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": hint, "enabled": true})
+	if String(e.get("template", "")) == "shrine":          # cloud SK magic: a vigil teaches one school
+		choices = choices.slice(0, choices.size() - 1) + ValleyMagicLife.shrine_choices(lv) + choices.slice(choices.size() - 1)
 	return {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
 		"body": String(e.get("line", "")), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
 
@@ -886,6 +893,9 @@ func _active_boons(lv: Node) -> Array[String]:
 	var st := store(lv)
 	var b: Dictionary = st.slot(_slot(lv))["boons"]
 	var d := today(lv)
+	var prayed := TownBlessing.line_now(lv)
+	if prayed != "":
+		out.append(prayed)
 	var ks := b.keys()
 	ks.sort()
 	for k: Variant in ks:
@@ -936,7 +946,9 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 	var type := String(_open.get("type", ""))
 	var id := String(_open.get("id", ""))
 	var res: Dictionary
-	if type == "place":
+	if choice_id.begins_with(ValleyMagicLife.VIGIL):       # cloud SK magic
+		res = ValleyMagicLife.keep_vigil(lv, choice_id)
+	elif type == "place":
 		res = _place_choice(lv, id, choice_id)
 	elif type == "ground":
 		res = _ground_choice(lv, id, choice_id)
@@ -986,6 +998,9 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 		if not bool(got.get("ok", false)):
 			r["text"] = String(r["text"]) + " " + String(w.get("no_pack", ""))
 	_heal(lv, float(r.get("heal", 0.0)) - float(r.get("hurt", 0.0)))
+	if String(r.get("bless", "")) != "":                 # a prayer's own gift, one a day at whichever shrine (cloud CT, TownBlessing)
+		r["blessing"] = TownBlessing.pray(lv, String(r["bless"]))
+		r["text"] = (String(r["text"]) + " " + String((r["blessing"] as Dictionary)["text"])).strip_edges()
 	if String(r.get("boon", "")) != "":
 		var b: Dictionary = st.slot(slot)["boons"]
 		b[String(r["boon"])] = maxi(int(b.get(String(r["boon"]), -1)), day + int(r.get("boon_days", 1)) - 1)
@@ -1221,6 +1236,9 @@ func _nest_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 		facts.append({"k": String(w.get("facts_season", "")), "v": String((w.get("season", {}) as Dictionary).get(season, season))})
 		facts.append({"k": String(w.get("facts_hour", "")), "v": _hour_word(hour(lv))})
 		facts.append({"k": String(w.get("facts_tracked", "")), "v": "yes" if int((slot_st["tracked"] as Dictionary).get(id, -1)) == day else "no"})
+		var wood_law := RealmLawLife.hunt_fact(lv, _slot(lv))      # cloud U laws: whose game it is
+		if not wood_law.is_empty():
+			facts.append(wood_law)
 		choices.append({"id": "stalk", "text": WildPlaces.fill(String(w.get("stalk", "")), vars), "hint": String(w.get("stalk_hint", "")), "enabled": true})
 		choices.append({"id": "track", "text": String(w.get("track", "")), "hint": String(w.get("track_hint", "")), "enabled": true})
 		if bool(wn.rec(id).get("snares", false)):
@@ -1236,8 +1254,11 @@ func _nest_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 			choices.append({"id": String(c[0]), "text": String(w.get(String(c[1]), "")), "hint": String(w.get(String(c[2]), "")) if String(c[2]) != "" else "", "enabled": true})
 	var title_key := "ground_title" if String(wn.rec(id)["kind"]) == "ground" else "nest_title"
 	var body_key := "ground_body" if String(wn.rec(id)["kind"]) == "ground" else "nest_body"
-	return {"title": WildPlaces.fill(String(w.get(title_key, "{Name}")), vars), "subtitle": "", "body": WildPlaces.fill(String(w.get(body_key, "{sign}")), vars),
+	var spec := {"title": WildPlaces.fill(String(w.get(title_key, "{Name}")), vars), "subtitle": "", "body": WildPlaces.fill(String(w.get(body_key, "{sign}")), vars),
 		"facts": facts, "notice": notice, "choices": choices, "show_hints": true}
+	if ValleyHuntingLaw.of(lv) != null:
+		ValleyHuntingLaw.of(lv).on_spec(lv, id, spec)        # cloud WE: the law of the ground, the licence, the forester
+	return spec
 
 
 func _raids_word(id: String, ns: Dictionary, day: int) -> String:
@@ -1288,6 +1309,11 @@ func _ground_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 				out["taken"] = 1
 				out["goods"] = goods
 				out["text"] = WildPlaces.fill(String(w.get("stalk_ok", "")), {"yield": _yield_words(goods)})
+				if ValleyHuntingLaw.of(lv) != null and ValleyHuntingLaw.kept(id):
+					out["law"] = ValleyHuntingLaw.of(lv).on_kill(lv, slot, id, (lv.get(&"player_actor") as Node3D).global_position)   # cloud WE
+					out["text"] = String(out["text"]) + " " + ValleyHuntingLaw.of(lv).last_line
+				else:
+					out["text"] = (String(out["text"]) + " " + RealmLawLife.took_game(lv, slot)).strip_edges()      # the realm's forest law, where nobody keeps the ground
 				if float(ns.get("n", 0.0)) <= wn.floor_of(id) + 0.5:
 					_rumour(lv, "wild_ground:%s:thin:%d" % [id, day], WildPlaces.fill(String(w.get("hunted_rumour", "")), vars))
 			else:
@@ -1316,7 +1342,7 @@ func _ground_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 					give(lv, goods)
 					out["taken"] = caught
 					out["goods"] = goods
-					out["text"] = WildPlaces.fill(String(w.get("snare_take_ok", "")), {"yield": _yield_words(goods)})
+					out["text"] = (WildPlaces.fill(String(w.get("snare_take_ok", "")), {"yield": _yield_words(goods)}) + " " + RealmLawLife.took_game(lv, slot)).strip_edges()
 				else:
 					out["text"] = String(w.get("snare_take_none", ""))
 		_:

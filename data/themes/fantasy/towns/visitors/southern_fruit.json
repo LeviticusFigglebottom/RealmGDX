@@ -1,0 +1,324 @@
+{
+ "id": "southern_fruit",
+ "doc": "Things in baskets that nobody here has a word for. One of them is looking at you.",
+ "types": [],
+ "frontage": false,
+ "tier_min": "village",
+ "rarity": 0.0,
+ "needs": {},
+ "why": "Nothing yellow grows in {town}.",
+ "stand": [
+  "table",
+  "basket_goods",
+  "basket_goods",
+  "banner_red"
+ ],
+ "words": {
+  "noun": "fruit baskets",
+  "verb": "Bend down to",
+  "names": [
+   "{owner}'s Sun in Baskets",
+   "The Far Orchard",
+   "{owner}, Fruit from Away"
+  ],
+  "greet": [
+   "\"You peel it. No. The other way. No.\"",
+   "\"It was green when I set out. That is how I know how long the road is.\"",
+   "\"Do not ask what it is. Ask whether you want another.\""
+  ],
+  "crisis": {
+   "famine": "\"One each. One each! I have never had to say that before.\"",
+   "war": "\"Two baskets went to a captain. He said thank you. He had a great many men with him.\""
+  }
+ },
+ "staff": [
+  {
+   "role": "fruit seller",
+   "shift": "day",
+   "n": 1
+  }
+ ],
+ "hours": {
+  "open": 7,
+  "close": 17
+ },
+ "stock": [
+  {
+   "id": "sun_apple",
+   "words": "a sun-apple, sharp and bright",
+   "price": 3,
+   "qty": [
+    6,
+    16
+   ],
+   "use": {
+    "eat": {
+     "nutrition": 10.0,
+     "buff": {
+      "id": "sharp_fruit",
+      "label": "Sharp and bright",
+      "hours": 6,
+      "stamina": 0.12,
+      "warmth": 0.0
+     }
+    }
+   }
+  },
+  {
+   "id": "date_box",
+   "words": "a box of dates, pressed flat",
+   "price": 6,
+   "qty": [
+    3,
+    8
+   ],
+   "use": {
+    "eat": {
+     "nutrition": 34.0,
+     "buff": {
+      "id": "sweet_dates",
+      "label": "Dates",
+      "hours": 8,
+      "stamina": 0.08,
+      "warmth": 0.03
+     }
+    }
+   }
+  },
+  {
+   "id": "dried_fig_string",
+   "words": "a string of figs to wear and to eat",
+   "price": 5,
+   "qty": [
+    3,
+    9
+   ],
+   "use": {
+    "eat": {
+     "nutrition": 26.0
+    }
+   }
+  },
+  {
+   "id": "sour_cordial",
+   "words": "a cup of sour cordial",
+   "price": 2,
+   "qty": [
+    8,
+    20
+   ],
+   "use": {
+    "drink": 35.0
+   }
+  }
+ ],
+ "buys": [],
+ "buy_bp": 9000,
+ "till": [
+  35,
+  70,
+  120,
+  190
+ ],
+ "acts": [
+  {
+   "id": "stone_spit",
+   "minutes": 10,
+   "label": "Spit a stone further than the seller (2 copper)",
+   "hint": "The line is that crack. The seller's line is that other crack, over there.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.38,
+    "friend_bp": 20,
+    "win": [
+     {
+      "coin": 6
+     },
+     {
+      "fame": 2
+     }
+    ],
+    "lose": [],
+    "win_text": "It rings on the well. There is applause, and somebody's mother is looking.",
+    "lose_text": "It goes down your own collar."
+   },
+   "cost": 2
+  },
+  {
+   "id": "taste_the_green",
+   "minutes": 10,
+   "label": "Taste the green one",
+   "hint": "Everybody laughs before you have even bitten.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.5,
+    "friend_bp": 20,
+    "win": [
+     {
+      "eat": {
+       "nutrition": 14.0
+      }
+     },
+     {
+      "friend": 2
+     }
+    ],
+    "lose": [
+     {
+      "tire": 10.0
+     },
+     {
+      "fame": 1
+     }
+    ],
+    "win_text": "It is sweet. The seller is astonished. The seller has never dared.",
+    "lose_text": "Your face does something it has never done before, and the whole square is grateful."
+   }
+  }
+ ],
+ "thief": {
+  "id": "roll_an_apple",
+  "label": "Let one roll under the cart and follow it",
+  "hint": "Fruit rolls. It is nobody's fault.",
+  "chance": {
+   "p": 0.4,
+   "friend_bp": 0,
+   "busy_bp": 1500,
+   "win": [
+    {
+     "keep": "sun_apple"
+    }
+   ],
+   "lose": [
+    {
+     "friend": -50
+    },
+    {
+     "law": "Theft"
+    },
+    {
+     "fame": -3
+    }
+   ],
+   "win_text": "It is warm from the basket, and it is yours.",
+   "lose_text": "It rolls back. The seller has a foot out."
+  }
+ },
+ "lord": {
+  "id": "stall_fee",
+  "label": "Ask for the lord's stall fee",
+  "hint": "A market pays for its ground.",
+  "minutes": 10,
+  "effects": [
+   {
+    "till_take": 0.15
+   },
+   {
+    "friend": -10
+   },
+   {
+    "standing": "Threaten"
+   }
+  ],
+  "text": "The fee is paid. The fruit that comes with it is not quite ripe.",
+  "rank_min": 3,
+  "once_per_day": true
+ },
+ "friend": {
+  "id": "bottom_basket",
+  "label": "Ask for one from the bottom basket",
+  "hint": "That is where the ones for the road home are.",
+  "minutes": 20,
+  "effects": [
+   {
+    "eat": {
+     "nutrition": 30.0,
+     "buff": {
+      "id": "sharp_fruit",
+      "label": "The seller's own supper",
+      "hours": 12,
+      "stamina": 0.15,
+      "warmth": 0.05
+     }
+    }
+   }
+  ],
+  "text": "\"These I do not sell. These are why I do it.\"",
+  "min_friend": 50,
+  "once_per_day": true
+ },
+ "wealth": [
+  {
+   "price_bp": 9500,
+   "stock_bp": 8000
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 11500,
+   "stock_bp": 11500,
+   "add": [
+    {
+     "id": "honey_melon",
+     "words": "a honey melon, the only one",
+     "price": 18,
+     "qty": [
+      1,
+      1
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 48.0,
+       "buff": {
+        "id": "honey_melon",
+        "label": "The only melon",
+        "hours": 12,
+        "stamina": 0.18,
+        "warmth": 0.0
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "price_bp": 13000,
+   "stock_bp": 12500,
+   "add": [
+    {
+     "id": "honey_melon",
+     "words": "a honey melon, the only one",
+     "price": 18,
+     "qty": [
+      1,
+      1
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 48.0,
+       "buff": {
+        "id": "honey_melon",
+        "label": "The only melon",
+        "hours": 12,
+        "stamina": 0.18,
+        "warmth": 0.0
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "culture": {},
+ "crisis": {
+  "famine": {
+   "price_bp": 12500
+  },
+  "war": {
+   "price_bp": 12500,
+   "stock_bp": 7000
+  }
+ }
+}

@@ -100,6 +100,7 @@ var _bandit_home := Vector3.ZERO
 var _wolf_home := Vector3.ZERO
 var wolves_lie_low := false
 var _wolf_front_angle := 0.0
+var _water: FoeWater = null        # cloud SK magic: rivers, ice and bridges as the foes see them
 ## Set by the AiDirector from the player's RigActor each tick: sneak, walk, run or sprint ("" = use the sprint flag).
 var player_gait := ""
 var _stag_flee_m: Dictionary = {"sneak": 6.0, "walk": 11.0, "run": 14.0, "sprint": 22.0}
@@ -116,6 +117,10 @@ var ally_rows_fn: Callable = Callable()
 ## Lane M instanced battle (game/world/realm/valley_battle.gd): (fighter, rows) -> the rows a battle soldier (a fighter
 ## with a "side") fights: the other side's soldiers as rows, and the player/war band rows for the side against them.
 var battle_rows_fn: Callable = Callable()
+## Cloud WE: how much of their sight those who look at a player keep now is on his target row ("eyes" for people,
+## "scent" for beasts: the better of eyes and nose; absent = 1.0). When a foe would have noticed him on a clear day and
+## does not, it is noted here for the valley to tell him ({kind, id}, taken by WeWeatherLife); {} otherwise.
+var weather_hid := {}
 var _rows: Array = []
 ## Play review 7 (lane N fights): places where the crag's own men leave a player be (name -> [Vector3, radius m]): the
 ## chief's lookout while he parleys there (ValleyVillains). They do not notice a player inside, and a chase that
@@ -269,7 +274,7 @@ func _init_shared_resources() -> void:
 
 func _ground_y(x: float, z: float, fallback_y: float = 0.0) -> float:
 	if _world != null and is_instance_valid(_world):
-		return _world.ground_y_at(x, z)
+		return _world.stand_y_at(x, z)
 	return fallback_y
 
 
@@ -1115,6 +1120,7 @@ func apply_player_melee_hit(
 		"kill_stamina": SkWeaponFx.fx(sk_host, attacker_slot, ".kill_stamina"),
 		"shove_m": SkWeaponFx.fx(sk_host, attacker_slot, ".shove_m"),
 		"guard_break": bool(moveset.get("heavy", false)) and SkWeaponFx.fx(sk_host, attacker_slot, ".guard_break") >= 1.0,
+		"split": bool(moveset.get("heavy", false)) and SkWeaponFx.fx(sk_host, attacker_slot, ".act_split") >= 1.0,
 		"through_guard": bool(moveset.get("riposte", false)) and SkWeaponFx.fx(sk_host, attacker_slot, ".riposte_through_guard") >= 1.0,
 	}
 
@@ -1245,11 +1251,12 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 	var hit_dir := -(hit_info.get("normal", Vector3.FORWARD) as Vector3)
 	if hit_dir.length_squared() < 1e-6:
 		hit_dir = Vector3.FORWARD
+	var iron: Dictionary = SpellField.on_iron(SpellField.school_of(String(hit_info.get("element", ""))), String(target.get("armor_type", ""))) if variant == "spell_bolt" else {}   # cloud SK magic
 	return _apply_damage_to_target(target, {
-		"raw_damage": float(hit_info.get("damage", 22.0)),
-		"armor_pierce": float(hit_info.get("armor_pierce", 0.25)),
-		"poise_damage": 22.0 if variant == "spell_bolt" else 16.0,
-		"guard_break": variant == "spell_bolt",
+		"raw_damage": float(hit_info.get("damage", 22.0)) * float(iron.get("mult", 1.0)),
+		"armor_pierce": maxf(float(hit_info.get("armor_pierce", 0.25)), float(iron.get("pierce", 0.0))),
+		"poise_damage": float(SpellCraft.known_bolt("poise", 22.0)) if variant == "spell_bolt" else 16.0,   # cloud SK magic
+		"guard_break": variant == "spell_bolt" and bool(SpellCraft.known_bolt("breaks_guard", true)),
 		"hit_stop_ms": 50,
 		"hit_pos": hit_pos,
 		"hit_dir": hit_dir.normalized(),
@@ -1304,7 +1311,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	var kind := String(target["kind"])
 	var raw_dmg := maxf(1.0, float(params.get("raw_damage", 18.0)))
 	var ap := clampf(float(params.get("armor_pierce", 0.10)), 0.0, 0.90)
-	var armor_dr := clampf(float(target.get("armor_dr", 0.0)), 0.0, 0.85)
+	var armor_dr := clampf(float(target.get("armor_dr", 0.0)) - float(target.get("sf_bare", 0.0)), 0.0, 0.85)   # cloud SK magic: eaten armour
 	var poise_dmg := float(params.get("poise_damage", 16.0))
 	var guard_break := bool(params.get("guard_break", false))
 	var is_hs := bool(params.get("is_headshot", false))
@@ -1345,6 +1352,9 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 		guarded = CombatRules.npc_guards(from_side, float(params.get("windup_s", 1.0)), float(target.get("skill", 0.5)),
 			StringName(String(target.get("last_cut", ""))), hash([tid, int(target.get("hits_taken", 0))]))
 		target["last_cut"] = String(from_side)
+	if guarded and bool(sk_p.get("split", false)) and SkFoeActs.split_shield(target):
+		guard_break = true                          # cloud SK act: heavy.act_split: the shield is in two, and gone
+		sk_p["shield_split"] = true
 	if guarded and String(target.get("state", "")) != "staggered":
 		if guard_break or poise_dmg >= 28.0:
 			_stagger_target(target, float(CombatImpactFeel.stagger_rule().get("guard_break_s", 1.0)) + sk_stagger)
@@ -1414,6 +1424,9 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 			target["poise"] = float(target["max_poise"])
 			var pb_s := float(CombatImpactFeel.stagger_rule().get("poise_break_s", 0.95))
 			_stagger_target(target, (maxf(pb_s, _brain.stagger_min_s()) if _brain != null else pb_s) + sk_stagger)
+			staggered = true
+		if FoeCaster.hit(target, final_dmg, staggered) and not staggered:   # cloud SK magic: a real blow breaks his spell and opens him
+			_stagger_target(target, FoeCaster.of(target).open_s() + sk_stagger)
 			staggered = true
 
 		# Ser Aldric friendly spar yield at <= 15% HP (NEVER fatal!)
@@ -1582,7 +1595,8 @@ func _target_rows(player_pos: Vector3, blocking: bool, parry_window: bool, sprin
 			continue
 		out.append({"slot": int(r.get("slot", a.slot)), "actor": a, "pos": a.global_position,
 			"sprinting": bool(r.get("sprinting", a.sprint)), "gait": String(r.get("gait", "")),
-			"untouchable": bool(r.get("untouchable", false)), "held": bool(r.get("held", false)), "down": a.is_down(), "proxy": false})
+			"untouchable": bool(r.get("untouchable", false)), "held": bool(r.get("held", false)), "down": a.is_down(), "proxy": false,
+			"eyes": float(r.get("eyes", 1.0)), "scent": float(r.get("scent", 1.0))})
 	var allies: Array = []
 	if ally_rows_fn.is_valid():
 		var a_rows: Variant = ally_rows_fn.call()
@@ -1801,6 +1815,11 @@ func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
 	elif res == "dodged":       # b-combat-sys: rolls in a row draw a delayed strike (combat_systems.json ai_reactions)
 		src["player_dodges"] = int(src.get("player_dodges", 0)) + 1
 		src["player_blocks"] = 0
+	if res in ["blocked", "parried", "parry", "dodged"] and bool(src.get("spar_active", false)):
+		src["met"] = int(src.get("met", 0)) + 1
+	if res == "guard_broken" and bool(src.get("spar_active", false)) and target != null and target.guard_broken_row() == 2 and not bool(src.get("said_press", false)):
+		src["said_press"] = true
+		duelist_said.emit("\"Twice I have beaten that guard down. The third time I come through it. Move your feet.\"", false)
 	src["attack_connected"] = true
 	if res == "parry":
 		_parry_seq += 1
@@ -1905,12 +1924,76 @@ func nudge_target(id: String, delta: Vector3) -> void:
 		actor.global_position = p
 
 
+## cloud SK magic: a spell stops this body for `seconds` (frozen fast). False when it is not one that can be stopped.
+func spell_stagger(id: String, seconds: float) -> bool:
+	var t: Dictionary = _targets_by_id.get(id, {})
+	if t.is_empty() or not bool(t.get("alive", false)) or String(t.get("kind", "")) in ["dummy", "stag"]:
+		return false
+	_stagger_target(t, seconds)
+	return true
+
+
+## Thrown off his feet by something he cannot stand against (a couched lance at the gallop): down for `secs`, or for good if
+## the blow has killed him, and `metres` along `way`, short of a wall. False: he keeps his feet (a beast, a straw man, one
+## taller than THROWN_MAX_M): he reels.
+const THROWN_MAX_M := 2.2
+const THROWN_REEL_S := 1.2
+func throw_down(id: String, way: Vector3, metres: float, secs := 2.9) -> bool:
+	var t: Dictionary = _targets_by_id.get(id, {})
+	if t.is_empty() or String(t.get("kind", "")) == "dummy" or String(t.get("state", "")) in ["yielded", "parted"]:
+		return false
+	var standing := bool(t.get("alive", false))
+	if t.get("actor", null) == null or float(t.get("height", 1.7)) > THROWN_MAX_M:
+		if standing:
+			_stagger_target(t, THROWN_REEL_S)
+		return false
+	if standing:
+		_stagger_target(t, secs)
+	t["thrown_left"] = metres
+	t["thrown_way"] = Vector3(way.x, 0.0, way.z).normalized()
+	return true
+
+
+func _tick_thrown(f: Dictionary, dt: float) -> void:
+	var left := float(f.get("thrown_left", 0.0))
+	if left <= 0.0:
+		return
+	var way: Vector3 = f["thrown_way"]
+	var go := minf(left, maxf(left, 0.25) * 8.0 * dt)
+	var p: Vector3 = f["pos"]
+	var chest := p + Vector3(0.0, 0.8, 0.0)
+	if is_inside_tree() and HitSweeper.world_blocks(get_world_3d().direct_space_state, chest, chest + way * (go + 0.5)):
+		f["thrown_left"] = 0.0
+		return
+	f["thrown_left"] = left - go
+	p += way * go
+	p.y = _ground_y(p.x, p.z, p.y)
+	f["pos"] = p
+	var actor := f.get("actor", null) as EncounterActor
+	if actor != null and is_instance_valid(actor):
+		actor.global_position = p
+
+
 ## P3: a riposte ends the opening it punished: the target stops reeling within `left` seconds.
 func cut_stagger(id: String, left: float) -> void:
 	var t: Dictionary = _targets_by_id.get(id, {})
 	if not t.is_empty() and String(t.get("state", "")) == "staggered":
 		t["stagger_t"] = minf(float(t.get("stagger_t", 0.0)), left)
 		t["poise"] = float(t.get("max_poise", t.get("poise", 0.0)))
+
+
+## cloud SK magic: one who is in the water strikes at nobody until he is out (FoeWater).
+func keep_reeling(t: Dictionary, left: float) -> void:
+	if String(t.get("state", "")) != "staggered":
+		_stagger_target(t, left)
+	t["stagger_t"] = maxf(float(t.get("stagger_t", 0.0)), left)
+
+
+## cloud SK magic: what these foes make of water (null before there is a world to ask).
+func water() -> FoeWater:
+	if _water == null and _world != null and is_instance_valid(_world):
+		_water = FoeWater.new(_world)
+	return _water
 
 
 ## Deterministic tick for all four encounters with 95 m distance culling. `player_pos` and the two guard booleans
@@ -1952,6 +2035,7 @@ func tick_encounters(
 
 	# 2. Step Humanoid Fighters (Ser Aldric + 3 Watchtower Bandits) with <= 95 m culling
 	for f: Dictionary in _fighters:
+		_tick_thrown(f, safe_dt)
 		if not bool(f["alive"]):
 			_tick_corpse(f, safe_dt)
 			continue
@@ -2008,7 +2092,9 @@ func tick_encounters(
 			var proj := _live_arrow(arec)
 			if proj == null or proj.state == RangedArrowProjectile.State.EXPIRED:
 				continue
-			if proj.is_flying():
+			if arec.has("spell"):
+				FoeCaster.step_bolt(self, arec, proj, safe_dt, space, rows)   # cloud SK magic: a foe's spell
+			elif proj.is_flying():
 				proj.step_ballistic(safe_dt, space)
 				var ppos := proj.global_position if proj.is_inside_tree() else proj.position
 				for row: Dictionary in rows:
@@ -2142,6 +2228,12 @@ func _brain_init(f: Dictionary) -> void:
 ## Loads the next attack of the enemy's pattern into the fighter record (wind-up with the 0.40 s floor applied).
 func _brain_select_attack(f: Dictionary, forced_id: String) -> void:
 	var id := String(f["id"])
+	if forced_id == "":
+		var every: Dictionary = _brain.enemy(id).get("every", {})      # a blow that comes each so-manieth time (Ser Aldric's sweep)
+		var ready := int(f.get("met", 0)) >= int(_brain.enemy(id).get("every_after_met", 0))
+		for e: String in every:
+			if ready and (int(f.get("swings", 0)) + 1) % maxi(1, int(every[e])) == 0:
+				forced_id = e
 	var a: Dictionary = _brain.attack(id, forced_id) if forced_id != "" else _brain.next_attack(id, String(f.get("last_attack", "")), int(f.get("player_blocks", 0)))
 	if a.is_empty():
 		f["windup_sec"] = maxf(float(f["windup_sec"]), _brain.floor_s)
@@ -2159,6 +2251,7 @@ func _brain_select_attack(f: Dictionary, forced_id: String) -> void:
 	f["attack_heavy"] = bool(a.get("guard_break", false)) or aid == "overhead_chop"
 	if forced_id == "":
 		_brain_react(f)
+	SkFoeActs.bare_hands(f)                          # cloud SK acts: a man whose weapon was taken
 
 
 ## b-combat-sys: the answer to what the player keeps doing (data/combat/combat_systems.json ai_reactions). The
@@ -2197,7 +2290,7 @@ func _attack_spec(f: Dictionary) -> Dictionary:
 	var spec := {
 		"id": aid,
 		"windup_s": float(f["windup_sec"]), "active_s": float(f["active_sec"]), "recover_s": float(f["recover_sec"]),
-		"damage": float(f["attack_damage"]), "poise": float(f["attack_poise"]),
+		"damage": float(f["attack_damage"]) * float(f.get("sf_deal", 1.0)), "poise": float(f["attack_poise"]),   # sf_deal: cloud SK magic
 		"guard_break": bool(f.get("guard_break", false)),
 		"dir": "right", "heavy": false, "kind": &"swing", "seg": &"", "ranged": false,
 	}
@@ -2209,6 +2302,8 @@ func _attack_spec(f: Dictionary) -> Dictionary:
 		"overhead_chop":
 			spec["dir"] = "overhead"
 			spec["heavy"] = true
+		"sweep":
+			spec["heavy"] = bool(spec["guard_break"])    # the one no guard holds is drawn back as far as a heavy cut goes
 		"buckler_bash":
 			spec["dir"] = "thrust"
 			spec["seg"] = EncounterActor.SEG_SHIELD
@@ -2218,6 +2313,9 @@ func _attack_spec(f: Dictionary) -> Dictionary:
 			spec["kind"] = &"shove"
 		"bow_loose":
 			spec["ranged"] = true
+		"cast":                                      # cloud SK magic: a spell (FoeCaster), no swing of the staff
+			spec["ranged"] = true
+			spec["dir"] = "thrust"
 	return spec
 
 
@@ -2254,6 +2352,9 @@ func _brain_begin_windup(f: Dictionary, pool: CombatBrain.TokenPool) -> bool:
 	f["blocking"] = false
 	f["attack_connected"] = false
 	f["swings"] = int(f.get("swings", 0)) + 1
+	if bool(f.get("spar_active", false)) and String(f["attack_id"]) == "sweep" and not bool(f.get("said_sweep", false)):
+		f["said_sweep"] = true
+		duelist_said.emit("\"Now the wide one. No guard holds it and no blade turns it. Step out of it!\"", false)
 	peak_simultaneous_swings = maxi(peak_simultaneous_swings, pool.swinging.size())
 	return true
 
@@ -2314,6 +2415,8 @@ func set_duelist_present(on: bool) -> bool:
 			f["state"] = "idle"
 			if actor != null and is_instance_valid(actor):
 				actor.place(f["pos"] as Vector3, float(f["yaw"]))
+				if not bool(f.get("spar_active", false)):
+					actor.at_peace(true, true)           # he comes to the yard with his blade in its scabbard
 	return want and visuals_built
 
 
@@ -2326,6 +2429,8 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	var actor := f.get("actor", null) as EncounterActor
 	if actor == null or not is_instance_valid(actor):
 		return
+	if f.has("caster"):
+		FoeCaster.of(f).tick(self, f, dt)            # cloud SK magic: his Will, and the light at his hand
 	if f.has("side") and battle_rows_fn.is_valid():
 		rows = battle_rows_fn.call(f, rows)          # a battle soldier: its side's foes (lane M instanced battle)
 	var id := String(f["id"])
@@ -2346,13 +2451,16 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	# Play review 7: a player with a card open is held from (f.held: no blow begins, _brain_begin_windup); the crag's
 	# own men leave be a player at their chief's parley (truce_zones).
 	var held := has_target and bool(row.get("held", false))
-	f["held"] = held
+	f["held"] = SkFoeActs.tick(f, dt) or held     # cloud SK acts: with dirt in his eyes he begins no blow
 	var truce := is_bandit and not f.has("side") and has_target and in_truce(player_pos)
 
 	# Bandits notice a player within 22 m; the camp then takes its ALERT beat before anybody attacks.
 	if is_bandit and not held and not truce and not bool(f["aggro"]) and state != "return" and dist <= BANDIT_AGGRO_RADIUS_M:
-		_alert_bandit_camp(id)
-		state = String(f["state"])
+		if dist <= BANDIT_AGGRO_RADIUS_M * float(row.get("eyes", 1.0)):
+			_alert_bandit_camp(id)
+			state = String(f["state"])
+		elif bool(f["alive"]):
+			weather_hid = {"kind": kind, "id": id}
 
 	var engaged := (kind == "duelist" and bool(f["spar_active"])) or ((is_bandit or kind in ["soldier", "chief"]) and bool(f["aggro"]))
 	var move_speed_actual := 0.0
@@ -2444,7 +2552,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 			# Leash: the camp does not follow a player across the valley.
 			if is_bandit:
 				var lz: Dictionary = _brain.leash("bandit")
-				f["far_t"] = float(f["far_t"]) + dt if dist > 30.0 else 0.0
+				f["far_t"] = float(f["far_t"]) + dt if dist > WeatherActs.loses_at(30.0, float(row.get("eyes", 1.0)), "foe_loses") else 0.0
 				if truce or _flat_dist(player_pos, home) > float(lz.get("leash_target_from_home_m", 40.0)) \
 						or float(f["far_t"]) >= float(lz.get("leash_no_sight_no_damage_s", 10.0)):
 					_release_tokens(id)
@@ -2460,6 +2568,11 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					left = true
 			if left:
 				pass
+			elif f.has("caster"):
+				var went := FoeCaster.of(f).drive(self, f, dt, row, dir_p, dist, pool)   # cloud SK magic
+				pos = went[0]
+				move_speed_actual = went[1]
+				closing = went[2]
 			elif is_ranged:
 				var keep: Array = beh.get("keep_m", [10.0, 22.0]) as Array
 				var kick_m := float(beh.get("kick_within_m", 2.5))
@@ -2581,7 +2694,25 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 		pos = round_it.next(was, pos, dt, player_pos if engaged and closing else (f["home_pos"] as Vector3 if state in ["return", "flee"] else Vector3.INF))
 	if round_it.bent and move_speed_actual > 0.3 and (closing or door != Vector2.INF or not engaged or state in ["return", "flee"]):
 		f["yaw"] = _lerp_angle_step(float(f["yaw"]), atan2(pos.x - was.x, pos.z - was.z), 12.0 * dt)
+	if SkFoeActs.pinned(f):
+		pos = f["pos"]                              # cloud SK acts: an arrow through his foot
+	elif SkFoeActs.blind(f):
+		pos = (f["pos"] as Vector3).lerp(pos, 0.35)
+		f["blocking"] = false
+	if f.has("sf_pace"):
+		pos = (f["pos"] as Vector3).lerp(pos, float(f["sf_pace"]))   # cloud SK magic: a slowed body
+	var fw := water()
+	if fw != null:                                     # cloud SK magic: no deeper than he can wade, over ice, or cut off
+		var hunts := engaged and has_target and not (state in ["return", "flee"]) and not (f.has("side") and battle_rows_fn.is_valid())
+		var before := pos
+		pos = fw.step(self, f, was, pos, player_pos if hunts else Vector3.INF, speed * float(f.get("sf_pace", 1.0)), dt)
+		if pos != before:
+			move_speed_actual = Vector2(pos.x - was.x, pos.z - was.z).length() / maxf(dt, 0.001)
+		if fw.gives_up(f) and String(f["state"]) == "chase":
+			_give_up(f)
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
+	if fw != null:
+		pos.y = fw.feet_y(pos, pos.y)
 	f["pos"] = pos
 
 	# The body: placed where the brain says, then one step of its FSM, its pose and its swept blow.
@@ -2591,7 +2722,10 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	actor.move_speed_now = move_speed_actual
 	actor.anim.shield_raised = bool(f.get("blocking", false))
 	# The drill master is on his guard only while a bout is on; before and after it blade and shield hang.
-	actor.anim.ready = kind != "duelist" or bool(f["spar_active"])
+	if kind == "duelist" or bool(f.get("at_ease", false)):
+		actor.at_peace(not bool(f["spar_active"]) and not (kind != "duelist" and bool(f["aggro"])))
+	else:
+		actor.anim.ready = true
 	actor.overlay = _fighter_overlay(f)
 	# Lane M battle perf: a soldier not swinging, struck or staggered is posed every other tick (alternating), as the
 	# war band's walking members are; the skipped tick's time goes into the next one.
@@ -2607,7 +2741,11 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	var step := actor.encounter_tick(pose_dt)
 	if step != Vector3.ZERO:
 		pos = round_it.next(pos, pos + step, 0.0)
+		if fw != null:
+			pos = fw._hold(f["pos"], pos)
 		pos.y = _ground_y(pos.x, pos.z, pos.y)
+		if fw != null:
+			pos.y = fw.feet_y(pos, pos.y)
 		f["pos"] = pos
 		actor.global_position = pos
 	_sync_fighter(f, actor, pool, dist, engaged)
@@ -2615,6 +2753,21 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	var trail: WeaponTrailVfx = f.get("trail", null) as WeaponTrailVfx
 	if trail != null and is_instance_valid(trail):
 		trail.step_trail(dt)
+
+
+## cloud SK magic: the river is between them and no way over it: he says so and goes home. A blow wakes him again.
+func _give_up(f: Dictionary) -> void:
+	f.erase("fw_cut")
+	_release_tokens(String(f["id"]))
+	f["state"] = "return"
+	f["state_t"] = 0.0
+	f["aggro"] = false
+	f["far_t"] = 0.0
+	var d: Variant = DataPacks.theme_json("magic/walked.json")
+	var lines: Array = ((d as Dictionary).get("ice", {}) as Dictionary).get("cut_off", []) if d is Dictionary else []
+	if not lines.is_empty() and sim_time >= _call_out_at:
+		_call_out_at = sim_time + 7.0
+		BarkLabel.spawn(_encounters_root, (f["pos"] as Vector3) + Vector3(0.0, 1.9, 0.0), String(lines[int(f["eid"]) % lines.size()]), 3.0, 30, int(f["eid"]))
 
 
 ## Is the bout over without his yielding? The man he fights is down, the time is up, or the hero has gone.
@@ -2665,7 +2818,9 @@ func _sync_fighter(f: Dictionary, actor: EncounterActor, pool: CombatBrain.Token
 			min_windup_played_s = minf(min_windup_played_s, actor.last_windup_s)
 			if ranged:
 				var row := _row_for_slot(int(f.get("target_slot", -1)))
-				if not row.is_empty():
+				if f.has("caster"):
+					FoeCaster.of(f).loose(self, f, row)      # cloud SK magic
+				elif not row.is_empty():
 					_fire_marksman_arrow(f, row["pos"] as Vector3)
 				f["attack_connected"] = true
 				f["shots"] = int(f["shots"]) + 1
@@ -2772,8 +2927,11 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 	w["held"] = has_target and bool(row.get("held", false))
 
 	if not wolves_lie_low and not bool(w["held"]) and not bool(w["aggro"]) and state != "return" and dist <= WOLF_AGGRO_RADIUS_M:
-		_alert_wolf_pack(id)
-		state = String(w["state"])
+		if dist <= WOLF_AGGRO_RADIUS_M * float(row.get("scent", 1.0)):
+			_alert_wolf_pack(id)
+			state = String(w["state"])
+		elif bool(w["alive"]):
+			weather_hid = {"kind": "wolf", "id": id}
 
 	w["cooldown_t"] = maxf(0.0, float(w["cooldown_t"]) - dt)
 	w["state_t"] = float(w["state_t"]) + dt
@@ -2959,7 +3117,17 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 			w["cooldown_t"] = 1.4 if role == "runner" else (3.2 if role == "alpha" else 2.4)
 
 	pos = WalkRound.of(w).next(w["pos"], pos, dt)
+	if w.has("sf_pace"):
+		pos = (w["pos"] as Vector3).lerp(pos, float(w["sf_pace"]))   # cloud SK magic: a slowed body
+	var fw := water()
+	if fw != null:                                     # cloud SK magic: as the fighters
+		pos = fw.step(self, w, w["pos"], pos, player_pos if bool(w["aggro"]) and has_target and String(w["state"]) != "return" else Vector3.INF, 4.0 * float(w.get("sf_pace", 1.0)), dt)
+		if fw.gives_up(w):
+			w.erase("fw_cut")
+			_wolf_pack_break_off()
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
+	if fw != null:
+		pos.y = fw.feet_y(pos, pos.y)
 	w["pos"] = pos
 	w["gait_phase"] = fmod(float(w["gait_phase"]) + dt * (2.2 + move_spd * 2.4), TAU * 16.0)
 	if frame == "stand" and move_spd > 0.3:
@@ -3082,10 +3250,11 @@ func _fire_marksman_arrow(f: Dictionary, player_pos: Vector3) -> void:
 		aim_vel,
 		"arrow",
 		"steel",
-		float(f.get("attack_damage", 16.0)),
+		float(f.get("attack_damage", 16.0)) * float(f.get("sf_deal", 1.0)),   # cloud SK magic: a weakened arm
 		0.15,
 		9000 + _fighters.find(f)
 	)
+	proj.wind = WeatherActs.arrow_push(get_parent())      # cloud WE: the wind takes his shots as it takes the hero's
 	var col: StaticBody3D = f.get("collider", null) as StaticBody3D
 	if col != null and is_instance_valid(col):
 		proj.exclude_rids.append(col.get_rid())
@@ -3114,7 +3283,7 @@ func _tick_stag(s: Dictionary, dt: float, near: Dictionary) -> void:
 		gait = player_gait if player_gait != "" else "walk"
 	if bool(near.get("sprinting", false)):
 		gait = "sprint"
-	var flee_thresh := float(_stag_flee_m.get(gait, _stag_flee_m.get("run", 14.0)))
+	var flee_thresh := float(_stag_flee_m.get(gait, _stag_flee_m.get("run", 14.0))) * float(near.get("scent", 1.0))
 
 	if dist <= flee_thresh:
 		var away := Vector3(pos.x - player_pos.x, 0.0, pos.z - player_pos.z)
@@ -3271,12 +3440,19 @@ func start_sparring_duel() -> Dictionary:
 	duelist["hp"] = float(duelist["max_hp"])
 	duelist["poise"] = float(duelist["max_poise"])
 	duelist["spar_active"] = true
+	duelist["said_press"] = false
+	duelist["said_sweep"] = false
+	duelist["swings"] = 0
+	duelist["met"] = 0
+	if _brain != null and duelist.has("brain_ready"):
+		_brain_select_attack(duelist, "")
 	duelist["spar_t"] = 0.0
 	duelist["spar_far_t"] = 0.0
 	duelist["state"] = "chase"
 	duelist["state_t"] = 0.0
 	duelist["cooldown_t"] = 0.65
 	duelist["blocking"] = false
+	SkFoeActs.mend(duelist)                          # cloud SK acts: a split shield is another one for the next bout
 	return {
 		"ok": true,
 		"kind": "sparring_duelist",
@@ -3340,6 +3516,7 @@ func _spawn_loot_drop(bandit: Dictionary) -> Dictionary:
 		"material_tier": tier,
 		"shield_kind": sh,
 		"foe_no": foe_no,
+		"disarmed": bool(bandit.get("disarmed", false)),       # cloud SK acts: his weapon is no longer on him
 		"name": String(bandit.get("display_name", "the fallen")),
 		"pos": pos,
 		"picked_up": false,
@@ -3379,6 +3556,14 @@ func is_player_in_combat(slot: int = -1) -> bool:
 	return false
 
 
+## A bout with a sparring partner is on.
+func bout_on() -> bool:
+	for f: Dictionary in _fighters:
+		if bool(f.get("spar_active", false)):
+			return true
+	return false
+
+
 func get_active_combat_target() -> Dictionary:
 	if not _last_hit_target_id.is_empty() and _targets_by_id.has(_last_hit_target_id):
 		return get_target_status(_last_hit_target_id)
@@ -3404,6 +3589,7 @@ func get_target_status(target_id: String) -> Dictionary:
 		"last_damage": float(t.get("last_damage", 0.0)),
 		"spar_active": bool(t.get("spar_active", false)),
 		"height": float(t.get("height", 1.6)),
+		"figure_m": (t["actor"] as EncounterActor).figure_height if is_instance_valid(t.get("actor")) and t["actor"] is EncounterActor else float(t.get("height", 1.6)),      # his body's own height
 		"target_slot": int(t.get("target_slot", -1)),
 		"present": bool(t.get("present", true)),
 	}
@@ -3548,7 +3734,8 @@ func wolf_hunger() -> float:
 	if _wolf_hunger <= 0.0 and is_inside_tree():
 		_wolf_hunger = 1.0 + 0.2 * float(maxi(0, int(TownWorld.levels(preload("res://core/journey_knobs.gd").of_node(self))["wild"]) - 1))
 		for w: Dictionary in _wolves:
-			w["attack_damage"] = float(w["attack_damage"]) * _wolf_hunger
+			if w.has("attack_damage"):                    # a wolf that has not struck yet may not carry one
+				w["attack_damage"] = float(w["attack_damage"]) * _wolf_hunger
 			if w.has("base_damage"):                      # what each strike is reckoned from (_brain_init)
 				w["base_damage"] = float(w["base_damage"]) * _wolf_hunger
 	return maxf(1.0, _wolf_hunger)

@@ -131,6 +131,14 @@ func rowboats() -> RowboatSim:
 
 # ------------------------------------------------------------------ building
 
+var _stale := false                   # the ground under it is another (ValleyWorld.ground_is_another)
+
+
+func _on_ground() -> void:
+	_stale = true
+	build.call_deferred(world, visuals)
+
+
 ## Places the post and the boats' carriers on `p_world` (idempotent per world), wires the save capture and puts back
 ## what the last load restored.
 func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
@@ -140,8 +148,11 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	var ad := ValleyWaterSave.adapter_of(sess) if sess != null else null
 	if ad != null:
 		ad.capture_boats = Callable(self, &"capture_slot")
-	if p_world != world:
+	if not p_world.ground_is_another.is_connected(_on_ground):
+		p_world.ground_is_another.connect(_on_ground)
+	if p_world != world or _stale:
 		_clear()
+		_stale = false
 		world = p_world
 		visuals = p_visuals
 		post_pos = _find_post()
@@ -478,6 +489,8 @@ func can_board(slot: int, bid: int) -> Dictionary:
 	var d := Vector2(a.global_position.x - p.x, a.global_position.z - p.z).length()
 	if d > rf("row", "board_reach_m", 3.0) or absf(a.global_position.y - p.y) > 2.5:
 		return {"ok": false, "error": "too_far", "distance_m": d}
+	if ValleyWeIce.over_pond(p) and ValleyWeIce.state(_session()) != "":
+		return {"ok": false, "error": "ice"}      # cloud WE
 	return {"ok": true, "error": ""}
 
 
@@ -750,12 +763,13 @@ func _own_interact_target(slot: int) -> Dictionary:
 	var best := {}
 	var best_d := INF
 	for bid: int in boats_of(slot):
-		if bool(can_board(slot, bid)["ok"]):
+		var may := can_board(slot, bid)
+		if bool(may["ok"]) or String(may["error"]) == "ice":
 			var p: Vector3 = rowboats().state_of_boat(bid)["pos"]
 			var d := Vector2(a.global_position.x - p.x, a.global_position.z - p.z).length()
 			if d < best_d:
 				best_d = d
-				best = {"kind": "board", "boat": bid, "distance_m": d}
+				best = {"kind": "board" if bool(may["ok"]) else "iced", "boat": bid, "distance_m": d}
 	if post_pos.is_finite() and not a.is_riding():
 		var dp := Vector2(a.global_position.x - post_pos.x, a.global_position.z - post_pos.z).length()
 		if dp <= POST_REACH_M and absf(a.global_position.y - post_pos.y) < 2.5 and dp < best_d:
@@ -772,6 +786,9 @@ func try_interact(slot: int) -> bool:
 			return true
 		"board":
 			board(slot, int(t["boat"]))
+			return true
+		"iced":
+			_toast(ValleyRoadTravel.word("ice_boat"))
 			return true
 		"post":
 			open_card(slot)
@@ -807,6 +824,8 @@ func prompt_for(slot: int) -> String:
 			return "[@interact] %s" % prompt("disembark")
 		"board":
 			return "[@interact] %s" % prompt("board")
+		"iced":
+			return ValleyRoadTravel.word("ice_boat")
 		"post":
 			return "[@interact] %s" % prompt("post")
 	return ""

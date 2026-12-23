@@ -117,11 +117,14 @@ static func of(p_session: Object) -> StoryEngine:
 # ------------------------------------------------------------------ data
 
 static func words() -> Dictionary:
-	_theme_fresh()
+	_cache_lock.lock()
+	_theme_fresh_locked()
 	if _words.is_empty():
 		var raw: Variant = DataRoot.load_json(WORDS_PATH)
 		_words = themed(raw, WORDS_PATH) if raw is Dictionary else {}
-	return _words
+	var out := _words
+	_cache_lock.unlock()
+	return out
 
 
 static func word(path: String, args: Dictionary = {}) -> String:
@@ -134,15 +137,22 @@ static func word(path: String, args: Dictionary = {}) -> String:
 
 
 static func reload() -> void:
+	_cache_lock.lock()
+	_drop_locked()
+	_cache_lock.unlock()
+
+
+static func _drop_locked() -> void:
 	_words = {}
 	_lines = {}
-	_line_order.clear()
+	_line_order = []
 
 
 ## Every line in data/stories/lines, by id. A file that does not parse or has the wrong schema is skipped here and
 ## reported by validate_all().
 static func lines() -> Dictionary:
-	_theme_fresh()
+	_cache_lock.lock()
+	_theme_fresh_locked()
 	if _lines.is_empty():
 		var dir := DataRoot.path(LINES_DIR)
 		var files: Array[String] = []
@@ -159,7 +169,9 @@ static func lines() -> Dictionary:
 				if id != "" and not _lines.has(id):
 					_lines[id] = themed(raw, LINES_DIR.path_join(f))
 					_line_order.append(id)
-	return _lines
+	var out := _lines
+	_cache_lock.unlock()
+	return out
 
 
 # ------------------------------------------------------------------ theme words (docs/cloud/mq/STORIES.md "Theme words")
@@ -168,12 +180,13 @@ static func lines() -> Dictionary:
 const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "prompt", "body", "journal", "text", "hint", "result", "later", "note"]
 
 static var _words_theme := ""
+static var _cache_lock := Mutex.new()      # words(), lines(), reload(): a worker may ask for a word while the main thread does
 
 
 ## The cached words and lines follow the active theme: a theme change drops them so they are read again.
-static func _theme_fresh() -> void:
+static func _theme_fresh_locked() -> void:
 	if _words_theme != ThemeData.active_id():
-		reload()
+		_drop_locked()
 		_words_theme = ThemeData.active_id()
 
 

@@ -235,6 +235,22 @@ static func start_hour_from_config(cfg: Dictionary) -> float:
 	return float(START_HOUR)
 
 
+## What the loading card says of the road's end, by the hour the journey opens at (QA LOOK_1: it spoke of dusk and lit lamps,
+## and the curtain rose on a sunny afternoon). The bounds are the light's own: AtmosphereRig.night_factor_for_hour.
+static func opening_line(hour: float) -> String:
+	if hour < 4.5 or hour >= 20.5:
+		return "The road ends in the dark, at a village with one lamp still lit."
+	if hour < 6.5:
+		return "The road ends at first light, at a village with its lamps going out."
+	if hour < 11.5:
+		return "The road ends in the morning, at a village already at work."
+	if hour < 14.0:
+		return "The road ends at midday, at a village sitting down to eat."
+	if hour < 18.5:
+		return "The road ends in the afternoon, at a village with its market still open."
+	return "The road ends at dusk, at a village with its lamps already lit."
+
+
 ## The OPENING start moment at or after `now_tick`: `start_hour` (default START_HOUR) on the day `near_days` before the
 ## next core holiday of `culture_id`. {tick, day, hour, holiday_id, holiday_name, days_before}
 static func opening_start(now_tick: int, culture_id: String, near_days: int = DEFAULT_NEAR_HOLIDAY_DAYS,

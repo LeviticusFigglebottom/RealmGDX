@@ -402,7 +402,7 @@ func _add_child_person(slot: int, child: Dictionary) -> int:
 # ------------------------------------------------------------------ the spouse at home
 
 ## Where the spouse sleeps: a home lane's lot when it gives one the residents can walk to
-## (`ValleyHomestead.resident_home_lot(slot)`, lane N part home; read at runtime), else the Flagon.
+## (`ValleyWeave.resident_home_lot(slot)`: the finished homestead, or a house bought in town), else the Flagon.
 func home_lot(slot: int) -> String:
 	var hm := _home_node()
 	if hm != null and hm.has_method(&"resident_home_lot"):
@@ -455,6 +455,13 @@ func _keep_spouse_home(slot: int) -> void:
 		if not _orig_home.has(key):
 			_orig_home[key] = String(ag.person.get("home", ""))
 		ag.person["home"] = lot
+		# Out of sight behind the old door, or on the way to it: the new door is theirs from now on.
+		if r.places != null and r.places.homes.has(lot):
+			var door := (r.places.homes[lot] as Dictionary)["door"] as Vector2
+			if ag.phase == ValleyResidents.PH_INDOORS:
+				ag.pos = r.places.ground(door)
+			elif ag.phase == ValleyResidents.PH_WALK and ag.final_phase == ValleyResidents.PH_INDOORS:
+				r._route(ag, door)
 
 
 func spouse_home(slot: int) -> String:
@@ -570,7 +577,7 @@ func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool
 	var first := _first(npc)
 	if is_spouse(slot, npc):
 		row = {"id": "family:household", "label": word("household_row")}
-	elif not AwayTown.is_away(host) and court_status(slot, npc)["ok"]:   # cloud Y: he courts where he can wed
+	elif not AwayTown.is_away(host) and not _strangers(slot, npc) and court_status(slot, npc)["ok"]:   # cloud Y: he courts where he can wed
 		row = {"id": "family:court", "label": word("court_row") % first}
 	if row.is_empty():
 		return resp
@@ -584,6 +591,14 @@ func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool
 	m.insert(at, row)
 	resp["menu"] = m
 	return resp
+
+
+## Nobody is asked to walk out with him in the first talk they ever have (AUDIT_6 no. 6): from the second one on. A life
+## taken up here has known them for years and counts as met.
+func _strangers(slot: int, npc: int) -> bool:
+	var s := _session()
+	var svc: Object = s.deeds.dialogue if s != null and s.deeds != null else null
+	return svc != null and bool(svc.call(&"is_first_meeting", _player_person(slot), npc))
 
 
 func _remembrance(slot: int, npc: int, resp: Dictionary) -> void:
@@ -683,7 +698,7 @@ func talk_choice(talk: ResidentTalk, choice: String) -> Dictionary:
 		var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
 		return _resp(talk, npc, [], svc.call(&"_menu", pid, npc, c, sess))
 	if arg == "household":
-		return _resp(talk, npc, [household_line(slot)], _household_menu(slot))
+		return _resp(talk, npc, [household_line(slot), ValleyUpbringing.heir_line(_session(), slot, String(heir_of(slot).get("given_name", "")))], _household_menu(slot))
 	if arg.begins_with("heir:"):
 		var r := submit(slot, &"family_designate_heir", {"heir_id": arg.trim_prefix("heir:")})
 		last_result = r
@@ -836,6 +851,7 @@ func hold_wedding(slot: int) -> Dictionary:
 	_notice(slot, "event.Wedding", word("notice_wed") % [String(live.get("full_name", "")), name])
 	_toast(word("toast_wed") % [name, _first(npc), home_label(slot)])
 	_crowd_remark("wedding", green_pos)
+	WorldSound.tell(host, "wedding", green_pos)   # cloud AU: the bells, and people cheer
 	return r
 
 
@@ -871,10 +887,31 @@ func hand_on(slot: int, cause: String) -> Dictionary:
 		(store.get(&"persons") as Dictionary)[pid]["spouse"] = 0
 		(store.get(&"persons") as Dictionary)[pid]["parent"] = parent_id
 		store.call(&"_touch", "persons", pid)
+	_tell_chronicle(slot, heir_full if heir_full.to_utf8_buffer().size() <= 24 else String(st.get("given_name", "")), cause == "permadeath")
 	_notice(slot, "event.Remembrance", word("notice_remember") % [parent, heir_full])
 	_toast(word("toast_heir") % [heir_full, parent])
 	_keep_spouse_home(slot)
 	return r
+
+
+## The Chronicle's person of `slot` is the heir from now on (OP_P_SUCCEED, cloud U: the realm went on speaking of the parent; QA V95):
+## a crown passes by right, and the council, the decrees and the annals have the new name. True when it was taken.
+func _tell_chronicle(slot: int, heir_name: String, died: bool) -> bool:
+	var s := _session()
+	var ch: Object = s.get(&"chronicle") if s != null else null
+	if ch == null or not ch.has_method(&"submit_succeed") or heir_name == "":
+		return false
+	for row_v: Variant in ch.call(&"players"):
+		var row: Dictionary = row_v
+		if int(row.get("slot", -1)) != slot or not bool(row.get("active", false)):
+			continue
+		if not bool(ch.call(&"submit_succeed", int(row.person), slot, heir_name, died, int(row.get("last_client_seq", 0)) + 1)):
+			return false
+		if s.get(&"deeds") != null:
+			(s.get(&"deeds") as Object).call(&"take_in_deed")
+		s.call(&"sync_all")
+		return true
+	return false
 
 
 func _on_player_died() -> void:

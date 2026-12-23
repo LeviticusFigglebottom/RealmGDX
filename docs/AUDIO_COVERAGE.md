@@ -1,17 +1,17 @@
 # Audio coverage audit report (audio_audit 1.0)
 
-**Status: PASS** — 0 errors, 0 warnings, 17 info.
+**Status: PASS** — 0 errors, 0 warnings, 2 info.
 
 ## Asset inventory
 
 - Existing `sounds.json`: **146** entries (137 base cues after `_1`/`_2` variant folding): music 4, amb 20, loop 15, sfx 107
-- On-disk audio files (`--assets`): **146** (missing: 0, orphan: 0)
+- On-disk audio files (`--assets`): **1372** (missing: 0, orphan: 0)
 - Requested `sound_requests.json`: **0** sounds — ; by priority: P1=0, P2=0, P3=0
 - Requested by category: 
 
 ## Sources cross-referenced
 
-- Combat: 8 weapon families (`combat/families.json`), 49 weapon/ammo rows (`combat/weapons.json`), 12 armour/flesh hit targets (`combat/gear_materials.json` + flesh), 4 hit zones
+- Combat: 8 weapon families (`combat/families.json`), 50 weapon/ammo rows (`combat/weapons.json`), 12 armour/flesh hit targets (`combat/gear_materials.json` + flesh), 4 hit zones
 - Magic: 9 spell schools (`magic/substances.json`), 8 forms (`magic/forms.json`), 42 MatterSim interactions (`magic/interactions.json`)
 - Monsters: 19 body types (`monsters/bodies.json` + humanoid)
 - Biomes: 12 biome families across 37 biomes (`biomes/_index.json`)
@@ -28,7 +28,7 @@
 | Creature & humanoid body types (hurt/death) | required | 38 | 38 | 0 | 38 | 0 |
 | Biome family ambience beds | required | 12 | 12 | 0 | 12 | 0 |
 | Short UI cue set | required | 7 | 7 | 0 | 7 | 0 |
-| Material surfaces (`material_audio.gd`) | backlog | 26 | 11 | 0 | 11 | 15 |
+| Material surfaces (`material_audio.gd`) | backlog | 26 | 26 | 0 | 26 | 0 |
 | Spell forms (`magic/forms.json`) | backlog | 8 | 8 | 0 | 8 | 0 |
 
 ## Weapon family coverage
@@ -144,14 +144,14 @@
 
 | Surface | step | land | hit |
 |---|---|---|---|
-| `STONE` | `step_stone` (existing) | `land_stone` (existing) | `impact_stone` (MISSING) |
+| `STONE` | `step_stone` (existing) | `land_stone` (existing) | `impact_stone` (existing) |
 | `WOOD` | `step_wood` (existing) | `land_wood` (existing) | `impact_wood` (existing) |
-| `SOIL` | `step_dirt` (existing) | `land_dirt` (MISSING) | `impact_dirt` (MISSING) |
-| `MUD` | `step_mud` (MISSING) | `land_mud` (MISSING) | `impact_mud` (MISSING) |
-| `METAL` | `step_metal` (MISSING) | `land_metal` (MISSING) | `clang_metal` (existing) |
-| `GLASS` | `step_glass` (MISSING) | `land_glass` (MISSING) | `clink_glass` (MISSING) |
-| `CLOTH` | `step_cloth` (MISSING) | `land_cloth` (MISSING) | `thud_cloth` (existing) |
-| `GRASS` | `step_grass` (existing) | `land_grass` (MISSING) | `rustle_leaf` (MISSING) |
+| `SOIL` | `step_dirt` (existing) | `land_dirt` (existing) | `impact_dirt` (existing) |
+| `MUD` | `step_mud` (existing) | `land_mud` (existing) | `impact_mud` (existing) |
+| `METAL` | `step_metal` (existing) | `land_metal` (existing) | `clang_metal` (existing) |
+| `GLASS` | `step_glass` (existing) | `land_glass` (existing) | `clink_glass` (existing) |
+| `CLOTH` | `step_cloth` (existing) | `land_cloth` (existing) | `thud_cloth` (existing) |
+| `GRASS` | `step_grass` (existing) | `land_grass` (existing) | `rustle_leaf` (existing) |
 | `SEEP` | `step_water` (existing) | `splash` (existing) | `splash` (existing) |
 
 ## Errors (0)
@@ -162,23 +162,8 @@
 
 - none
 
-## Info (17)
+## Info (2)
 
 - `I03` `sounds.json:no_music`: 58 legacy non-music entries in sounds.json omit 'no music' (read-only baseline)
 - `I03` `sounds.json:loopable`: 9 legacy looping entries in sounds.json omit 'loopable' (read-only baseline)
-- `I01` `surface:impact_stone`: deferred material_audio.gd surface cue: not in sounds.json or Batch 1 sound_requests.json
-- `I01` `surface:land_dirt`: deferred material_audio.gd surface cue: not in sounds.json or Batch 1 sound_requests.json
-- `I01` `surface:impact_dirt`: deferred material_audio.gd surface cue: not in sounds.json or Batch 1 sound_requests.json
-- `I01` `surface:step_mud`: deferred material_audio.gd surface cue: not in sounds.json or Batch 1 sound_requests.json
-- `I01` `surface:land_mud`: deferred material_audio.gd surface cue: not in sounds.json or Batch 1 sound_requests.json
-- `I01` `surface:impact_mud`: deferred material_audio.gd surface cue: not in sounds.json or Batch 1 sound_requests.json
-- `I01` `surface:step_metal`: deferred material_audio.gd surface cue: not in sounds.json or Batch 1 sound_requests.json
-- `I01` `surface:land_metal`: deferred material_audio.gd surface cue: not in sounds.json or Batch 1 sound_requests.json
-- `I01` `surface:step_glass`: deferred material_audio.gd surface cue: not in sounds.json or Batch 1 sound_requests.json
-- `I01` `surface:land_glass`: deferred material_audio.gd surface cue: not in sounds.json or Batch 1 sound_requests.json
-- `I01` `surface:clink_glass`: deferred material_audio.gd surface cue: not in sounds.json or Batch 1 sound_requests.json
-- `I01` `surface:step_cloth`: deferred material_audio.gd surface cue: not in sounds.json or Batch 1 sound_requests.json
-- `I01` `surface:land_cloth`: deferred material_audio.gd surface cue: not in sounds.json or Batch 1 sound_requests.json
-- `I01` `surface:land_grass`: deferred material_audio.gd surface cue: not in sounds.json or Batch 1 sound_requests.json
-- `I01` `surface:rustle_leaf`: deferred material_audio.gd surface cue: not in sounds.json or Batch 1 sound_requests.json
 

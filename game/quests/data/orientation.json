@@ -18,7 +18,7 @@
     "doc": "VISION P2: the card a journey opens with when New Journey already chose how to begin (data/config/experiences.json id): who you are, why you are here, and where to go first, with one plaque to begin. {name} is the hero, {hook} the opening tie. A take-over uses its own summary as the body and offer_takeover's hint for its standing.",
     "guided": {"title": "The Road In", "body": "You are {name}, and you come to Belorgard with the afternoon half gone, a stranger with the road still on your boots. {hook}", "act": "Walk in", "hint": "Make for the lamp over the door of the Sunken Flagon. Every step after that is in your journal ({open_journal})."},
     "sandbox": {"title": "The Open World", "body": "You are {name}, and you come to Belorgard with the afternoon half gone, with nobody waiting for you and nobody to tell you no. {hook}", "act": "Go my own way", "hint": "The notice board by the market cross pays for work, and the Sunken Flagon has beds and news. {horse}"},
-    "war": {"title": "A Land at War", "body": "You are {name}. You passed the toll-gates of more than one lord to reach Belorgard, and no two flew the same banner. {hook}", "act": "Walk in", "hint": "The notice board hires any sword, and word of the fighting reaches the Sunken Flagon first. {horse}"},
+    "war": {"title": "A Land at War", "body": "You are {name}. You passed the toll-gates of more than one lord to reach Belorgard, and no two flew the same banner. {hook}", "act": "Walk in", "hint": "A recruiting serjeant stands by the training yard with a drum and a roll; the war is close, and he is short of hands. {horse}"},
     "takeover": {"title": "Your Place", "body": "{summary} {hook}", "act": "Take up my life", "hint": "{duty}"},
     "takeover_guided": {"title": "Your Place", "body": "{summary} {hook}", "act": "Take up my life", "hint": "{duty} Your first day is set out in your journal ({open_journal})."}
   },
@@ -449,7 +449,7 @@
         "staff": "Ser Aldric of Belorgard eyes your staff the way a farmer eyes a sky. \"A hedge-witch. Then learn to keep a blade off you long enough to be useful.\" Spar with him ({interact}), then the straw men.",
         "hybrid": "Ser Aldric of Belorgard looks from your sword to your staff and back. \"Both hands full. Then you had better be twice as quick.\" He takes up a waster. Spar with him ({interact}), then the straw men."
       },
-      "hint": "Spar with Ser Aldric ({interact}): he keeps his yard {hours:ser_aldric:drilling_recruits}.",
+      "hint": "Go to Ser Aldric in his yard and spar with him ({interact}): he keeps it {hours:ser_aldric:drilling_recruits}.",
       "lessons": true,
       "requires": {
         "default": {
@@ -555,18 +555,18 @@
       },
       "past_with": ["barrow"],
       "place": "crag",
-      "eyebrow": "Second day · The north road",
+      "eyebrow": "Second day · The south road",
       "title": "Smoke over the Watchtower Crag",
-      "objective": "Clear the outlaws from the Watchtower Crag on the north road.",
+      "objective": "Clear the outlaws from the Watchtower Crag on the south road.",
       "giver": "Captain Torwald Reed",
       "body": {
-        "default": "Three outlaws have made a nest of the old watchtower on the crag above the north road, and the carters have stopped coming. Ser Aldric thinks you are ready. Captain Torwald thinks you are cheap. Both may be right.",
-        "blade": "Three outlaws hold the old watchtower on the crag above the north road: a skirmisher with a buckler, a marksman on the tower, and Gorm Ironhand with his cleaver. Close the distance behind your shield; the marksman cannot shoot what he cannot see.",
-        "bow": "Three outlaws hold the old watchtower on the crag above the north road. The tower gives them height; take it from them. The marksman first, from the trees, before he knows you are there.",
-        "staff": "Three outlaws hold the old watchtower on the crag above the north road. Their camp is straw and old timber, which is either a gift or a warning. Mind what you burn; the wind comes off the crag toward the farms.",
-        "hybrid": "Three outlaws hold the old watchtower on the crag above the north road. Steel for the skirmisher, fire for the man on the tower, and whatever you have left for Gorm Ironhand."
+        "default": "Three outlaws have made a nest of the old watchtower on the crag above the south road, and the carters have stopped coming. Ser Aldric thinks you are ready. Captain Torwald thinks you are cheap. Both may be right.",
+        "blade": "Three outlaws hold the old watchtower on the crag above the south road: a skirmisher with a buckler, a marksman on the tower, and Gorm Ironhand with his cleaver. Close the distance behind your shield; the marksman cannot shoot what he cannot see.",
+        "bow": "Three outlaws hold the old watchtower on the crag above the south road. The tower gives them height; take it from them. The marksman first, from the trees, before he knows you are there.",
+        "staff": "Three outlaws hold the old watchtower on the crag above the south road. Their camp is straw and old timber, which is either a gift or a warning. Mind what you burn; the wind comes off the crag toward the farms.",
+        "hybrid": "Three outlaws hold the old watchtower on the crag above the south road. Steel for the skirmisher, fire for the man on the tower, and whatever you have left for Gorm Ironhand."
       },
-      "hint": "Follow the north road to the Watchtower Crag.",
+      "hint": "Follow the south road to the Watchtower Crag.",
       "requires": {
         "default": {
           "crag_clear": 1
@@ -629,7 +629,7 @@
       "place": "barrow",
       "eyebrow": "Second day · Hollowbone Barrow",
       "title": "The Barrow Mouth",
-      "objective": "Ride Bramble north to the mouth of Hollowbone Barrow.",
+      "objective": "Ride Bramble south to the mouth of Hollowbone Barrow.",
       "giver": "Ser Aldric of Belorgard",
       "body": {
         "default": "North of the crag, where the road gives out into heather, Hollowbone Barrow opens its mouth in the hillside: a stone archway older than any name in the valley, cold air breathing out of it at the warmest noon. Ride there and see it with your own eyes.",
@@ -638,7 +638,7 @@
         "bow": "North of the crag, where the road gives out into heather, Hollowbone Barrow opens its mouth in the hillside. No birds nest on the stones and no hare runs the heather near it; a hunter notices that. Ride there and see it with your own eyes.",
         "hybrid": "North of the crag, where the road gives out into heather, Hollowbone Barrow opens its mouth in the hillside: a stone archway older than any name in the valley, cold air breathing out of it at noon. Steel will not help you in there and fire may not. Ride there and look."
       },
-      "hint": "Saddle Bramble and ride north past the crag to the archway of Hollowbone Barrow.",
+      "hint": "Saddle Bramble and take the south road to the archway of Hollowbone Barrow, below the crag.",
       "requires": {
         "default": {
           "barrow_reached": 1

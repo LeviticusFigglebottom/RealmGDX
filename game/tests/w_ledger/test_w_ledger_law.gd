@@ -135,6 +135,8 @@ func _rest() -> int:
 	await LJ.press(self, v, &"interact")
 	await LJ.answer_inn(self, v)
 	await _frames(3)
+	if tick() == t0:
+		print("  rest: he did not sleep: %s; card %s" % [v.hud._status_toast_lbl.text, str(LJ.card_ids(v))])
 	return tick() - t0
 
 
@@ -299,7 +301,14 @@ func _run() -> void:
 		await _frames(2)
 	var at_fence := life().card_kind() == "fence" and life().fence_here(v)
 	var n9 := int(wares().stolen)
-	var l9 := law().launder_start(slot)
+	# Cloud X: by his card, as a player does it. PLANTED: with an empty purse the row is shut and says what you have.
+	var had9 := purse()
+	v.session.surfaces.credit_coin(slot, -had9)
+	life().open_fence(v)
+	var shut9 := not await _press_card("launder")
+	v.session.surfaces.credit_coin(slot, had9)
+	life().open_fence(v)
+	var l9 := {"ok": shut9 and await _press_card("launder"), "error": "shut %s, '%s'" % [str(shut9), life().last_line]}
 	var w9 := wares()
 	_gate("WL9", at_fence and bool(l9.get("ok", false)) and int(w9.stolen) == n9 - 1 and old_store().is_empty()
 		and (v.session.hub_cc.underworld.launder_jobs_by_slot.get(slot, {}) as Dictionary).size() == 1,
@@ -313,15 +322,27 @@ func _run() -> void:
 	await _clear_cards()
 
 	# ---- WL11: laundered, the mark is gone and the honest stall buys ----
-	await _rest()
-	var col := law().launder_collect(slot)
+	ValleyLawLife.pass_minutes(v, 90)                       # he said an hour (the Chronicle counts whole ones)
+	await _walk_use(fence_at, 1.2)
+	var said11 := "%s %s at tick %d of %s" % [life().card_kind(), str(LJ.card_ids(v)), law().now_tick(), str(v.session.hub_cc.underworld.launder_jobs_by_slot.get(slot, {}).values().map(func(x: Dictionary) -> int: return int(x["ready_tick"])))]
+	var col := {"ok": await _press_card("launder_collect")}
+	await _clear_cards()
+	# The keeper robbed first may have counted his till meanwhile and named him: the Flagon lets a wanted man no room.
+	# What he owes the law is not this test's: it is answered here by code.
+	if law().refuses_rest(slot):
+		law().answer_charges(slot, law().open_charges(slot))
+	if await _rest() == 0 and LJ.card_ids(v).has("arrest:pay"):      # the watch has just found him at the Flagon's door
+		law().answer_charges(slot, law().open_charges(slot))
+		await _clear_cards()
+		await _rest()
 	var w11 := wares()
 	var c11 := purse()
 	var st11 := await _manned_stall(func(r: Dictionary) -> float: return 100.0 - float(_near(r, 10.0)))
 	var sold := not st11.is_empty() and await _at_stall(st11, "offer_goods")
+	said11 += "; stall %s at %d, sold %s: %s" % [str(st11.get("i", "none")), posmod(tick(), 1440), str(sold), v.hud._status_toast_lbl.text]
 	await _clear_cards()
 	_gate("WL11", bool(col.get("ok", false)) and int(w11.honest) == 1 and int(w11.stolen) == 0 and sold and int(wares().honest) == 0 and purse() > c11,
-		"collected from the fence the ware has no mark, and the honest stall buys it", "honest %d, purse %d -> %d" % [int(w11.honest), c11, purse()])
+		"collected from the fence the ware has no mark, and the honest stall buys it", "honest %d, purse %d -> %d, %s" % [int(w11.honest), c11, purse(), said11])
 
 	# ---- WL12: PLANTED FAULT ----
 	led().add_goods(slot, ValleyLaw.GOODS_ID, 1, {"src": ValleyLaw.GOODS_SRC})    # a lifted ware whose mark was stripped

@@ -8,7 +8,7 @@
     "one",
     "other"
   ],
-  "doc": "Canonical English (en) UI string table for RealmGDX (Gap G-35). Covers all player-facing menus, pause overlay, HUD, 12 RPG screens, all 44 client_prefs.json labels & 7 groups, and opening arrival hooks with named {placeholders} and ICU-style singular/plural rules.",
+  "doc": "Canonical English (en) UI string table for RealmGDX (Gap G-35). Covers all player-facing menus, pause overlay, HUD, 12 RPG screens, all 45 client_prefs.json labels & 7 groups, and opening arrival hooks with named {placeholders} and ICU-style singular/plural rules.",
   "strings": {
     "menu.game_title": "RealmGDX",
     "menu.subtitle": "A Living Chronicle of Hearth, Crown, and Cold Iron",
@@ -451,6 +451,7 @@
     "prefs.gameplay.always_on_guard": "Always On Guard",
     "prefs.gameplay.guard_linger_s": "Stay On Guard After a Fight ({s} s)",
     "prefs.gameplay.gore": "Gore Presentation",
+    "prefs.gameplay.quest_marks": "Quest Marks",
     "prefs.gameplay.aim_assist": "Aim Assist ({pct}%)",
     "prefs.save.autosave_slots": "Rotating Autosave Slots",
     "prefs.save.autosave_interval_min": "Autosave Interval ({minutes} min)",

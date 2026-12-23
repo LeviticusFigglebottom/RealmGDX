@@ -145,6 +145,11 @@ func _armour_turn(zone: StringName, dtype: String) -> float:
 	return gear.turned({&"head": "head", &"arm": "arms", &"leg": "legs"}.get(zone, "torso"), dtype)
 
 
+## Something other than his clothes has changed his body (BodyMarks: a scar, a thicker arm): make it again in the same ones.
+func body_changed() -> void:
+	_want_look = WornLook.kit_of(gear)
+
+
 ## The body the hero spawns with already wears what he owns.
 func spawn_desc(desc: Dictionary) -> Dictionary:
 	if gear == null or not gear.active():
@@ -239,6 +244,9 @@ func _body_uses(r: Dictionary) -> void:
 		v.hp = minf(v.max_hp, v.hp + heal)
 		if float(r.get("food", 0.0)) > 0.0:
 			v.stamina = minf(v.max_stamina, v.stamina + float(r["food"]))
+	if String(r.get("use", "")) == "light":
+		_say(WeHandLight.of(host).toggle(gear.item(int(r.get("item_id", 0)))))      # cloud WE: a torch or a lantern
+		return
 	var words := {"eat": "You eat: %s.", "drink": "You drink: %s.", "bind": "You bind your wounds with a %s.", "whet": "You whet the edge."}
 	var w := String(words.get(String(r.get("use", "")), ""))
 	if w != "":
@@ -340,6 +348,7 @@ func search_body(rec: Dictionary) -> Dictionary:
 	var id := String(rec["id"])
 	if not rec.get("body") is LootBody:
 		rec["body"] = LootBody.of_drop(host.get("session"), rec)      # what is left on him stays with him
+		(rec["body"] as LootBody).coin_cp = ValleyCompanionLife.loot_coin(host, slot, (rec["body"] as LootBody).coin_cp)   # X: Vespera's bond
 	var b: LootBody = rec["body"]
 	if DisplayServer.get_name() == "headless" or bool((host.get("session_config") as Dictionary).get("loot_without_page", false)):
 		var r := b.take_all(slot)

@@ -91,6 +91,12 @@ func on_valley_tick(v: Node, _dt: float) -> void:
 	if not c.is_clock_bound():
 		c.bind_clock(v.get(&"living_clock") as Object)
 	c.apply_effects()
+	var rv := c.rank_verbs()
+	if rv != null:
+		rv.regard_row(_slot())          # cloud X rank: what the town knows of him begins with the rank he comes with
+	var w := v.get(&"world") as ValleyWorld
+	if w != null and not w.ground_is_another.is_connected(_on_ground):
+		w.ground_is_another.connect(_on_ground)
 	if not _props_built:
 		_build_banner(v)
 	if _seen_seq < 0 or c.outcome_seq < _seen_seq:
@@ -201,9 +207,13 @@ func open_hall() -> Dictionary:
 	var need := ValleyCouncil.rank_label(int(ValleyCouncil.data().get("door_min_rank", 2)))
 	choices.append({"id": "door", "text": W("door"), "hint": W("door_hint_open") if bool(door.get("ok", false)) else W("door_hint_shut", {"rank": need}),
 		"enabled": true})
+	if ridx > 0:          # cloud X rank: the realm's bread for its own, once a day (page K's requisition, made real)
+		choices.append({"id": "rations", "text": W("rations"), "hint": W("rations_hint"), "enabled": true})
 	choices.append({"id": "leave", "text": W("leave"), "enabled": true})
+	var rg := ValleyRegard.of(_session(), slot)
+	var body := String({"ruler": "body_ruler", "fallen": "body_fallen", "wanted": "body_wanted"}.get(rg, "body_member" if ridx > 0 else ("body_served" if int(r.get("standing", 0)) > 0 else "body_outsider")))
 	return _present({"title": W("title", {"realm": realm}), "subtitle": W("subtitle", {"place": c.place_name()}),
-		"body": W("body_member" if ridx > 0 else ("body_served" if int(r.get("standing", 0)) > 0 else "body_outsider"), {"rank": ValleyCouncil.rank_label(ridx), "realm": realm}),
+		"body": W(body, {"standing": int(r.get("standing", 0)), "need": RankPrivileges.rank_min_standing(ridx), "rank": ValleyCouncil.rank_label(ridx), "realm": realm}),
 		"facts": facts, "choices": choices})
 
 
@@ -310,6 +320,11 @@ func _on_choice(id: String) -> void:
 		"vote":
 			_open_vote_card()
 			return
+		"rations":
+			last_result = c.rank_verbs().perform("draw_rations", slot)
+			_say("", String(last_result.get("detail", last_result.get("reason_text", ""))))
+			open_hall()
+			return
 		"door":
 			last_result = c.door_check(slot)
 			if not bool(last_result.get("ok", false)):
@@ -320,14 +335,14 @@ func _on_choice(id: String) -> void:
 			_open_room()
 			return
 		"sleep":
-			last_result = sleep_until(_next_morning_tick())
-			_say(W("room_title"), W("slept"))
-			_open_room()
+			last_result = sleep_until(_next_morning_tick(), func() -> void:
+				_say(W("room_title"), W("slept"))
+				_open_room())
 			return
 		"wait":
-			last_result = sleep_until(_sitting_morning_tick())
-			_say(W("room_title"), W("waited") + (" " + last_crier if last_crier != "" else ""))
-			_open_room()
+			last_result = sleep_until(_sitting_morning_tick(), func() -> void:
+				_say(W("room_title"), W("waited") + (" " + last_crier if last_crier != "" else ""))
+				_open_room())
 			return
 		"records":
 			var lines: PackedStringArray = []
@@ -373,33 +388,36 @@ func _sitting_morning_tick() -> int:
 	return day * 1440 + _wake_minute()
 
 
-## Runs the living clock on to `target` (the sky follows), as a night's rest does (ValleyOrientation).
-func sleep_until(target: int) -> Dictionary:
-	var s := _session()
-	var ch: Object = s.get(&"chronicle") as Object
-	var t0 := int(ch.call(&"get_tick"))
-	if target <= t0:
+## Runs the living clock on to `target` (the sky follows), as a night's rest does (ValleyOrientation.pass_then), then
+## calls `then`: at once, or when the hours have passed behind the card.
+func sleep_until(target: int, then := Callable()) -> Dictionary:
+	var minutes := target - ValleyOrientation.visible_minute(lv)
+	if minutes <= 0:
+		if then.is_valid():
+			then.call()
 		return {"ok": true, "advanced_min": 0}
-	var clock: Variant = lv.get(&"living_clock")
-	if clock is LivingClock and is_instance_valid(clock):
-		(clock as LivingClock).advance_minutes(target - t0)
-		(clock as LivingClock).flush_jobs()
-	else:
-		ch.call(&"run_to_tick", target)
-		s.call(&"sync_all")
+	return ValleyOrientation.pass_then(lv, minutes, ValleyOrientation.SLEEP_TITLE, ValleyOrientation.SLEEP_LINE, _slept.bind(then))
+
+
+func _slept(then: Callable) -> void:
+	var s := _session()
 	if s.has_method(&"flush_p5_day"):
 		s.call(&"flush_p5_day")
-	var t1 := int(ch.call(&"get_tick"))
-	var rig: Variant = lv.get(&"atmosphere_rig")
-	if rig is AtmosphereRig and is_instance_valid(rig):
-		var r := rig as AtmosphereRig
-		r.set_hour(float(posmod(t1, 1440)) / 60.0, r.is_clock_held())
-		r.acknowledge_tick(t1)
 	on_valley_tick(lv, 0.0)
-	return {"ok": true, "from_tick": t0, "to_tick": t1, "advanced_min": t1 - t0}
+	if then.is_valid():
+		then.call()
 
 
 # ------------------------------------------------------------------ the banner at the door
+
+## The door stands on another ground (ValleyWorld.ground_is_another): the banner is set there again.
+func _on_ground() -> void:
+	var old := lv.get_node_or_null(PROPS_NODE) if lv != null and is_instance_valid(lv) else null
+	if old != null:
+		lv.remove_child(old)
+		old.queue_free()
+	_props_built = false
+
 
 func _build_banner(v: Node) -> void:
 	_props_built = true

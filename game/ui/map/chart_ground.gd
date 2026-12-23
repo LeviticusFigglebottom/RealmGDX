@@ -1,0 +1,406 @@
+extends RefCounted
+## The ground of the map: the real one, read once on a worker and drawn once into a texture that is kept.
+## A sheet is a square of country. "valley": Belorgard's 512 m. "country": the whole plan, region on only.
+## The worker reads heights, the water's edge and the woods into two small images, and makes the penman's strokes
+## (hachures, trees, walls, roads, bridges, houses) as one coloured mesh in sheet metres. The main thread only hands
+## both over; chart_ground.gdshader lays paper, relief, water and fields under the strokes in a SubViewport.
+## Names, the hero, the goal and what he has not seen are drawn live over it (chart_canvas.gd).
+
+const NODE := "ChartGround"
+const TEX := 2048
+const N := 257                        # samples a side
+const SHADER := preload("res://ui/map/chart_ground.gdshader")
+const TABLE := "lands/chart.json"
+
+static var INK := colour("ink")
+
+signal drawn
+
+var kind := "valley"
+var rect := Rect2(-256, -256, 512, 512)      # world metres (x, z)
+var texture: ViewportTexture = null          # the drawn sheet, null until it is there
+var heights := PackedFloat32Array()          # N x N
+var waters := PackedFloat32Array()           # N x N: metres to the water's edge, negative in it
+var roads: Array[Dictionary] = []            # {pts: PackedVector2Array, half, rank (1 highroad, 2 lane or trail)}
+var houses: Array[Rect2] = []                # footprints, world metres
+var build_ms := 0.0                          # on the worker
+var hand_ms := 0.0                           # on the main thread
+var _col: Dictionary[String, Color] = {}     # the inks, looked up before the worker starts
+var _world: ValleyWorld = null
+var _task := -1
+var _vp: SubViewport = null
+var _wood := PackedFloat32Array()
+var _field := PackedFloat32Array()
+var _v := PackedVector2Array()
+var _c := PackedColorArray()
+var _i := PackedInt32Array()
+
+
+static func colour(id: String) -> Color:
+	return Color(String((ThemeData.table(TABLE)["colours"] as Dictionary)[id]))
+
+
+## The world's sheet of this kind, its reading started; null when there is no such country.
+static func of(world: ValleyWorld, p_kind := "valley") -> RefCounted:
+	if not is_instance_valid(world) or world.landscape == null or (p_kind == "country" and world.region == null):
+		return null
+	var key := StringName("chart_" + p_kind)
+	if world.landscape.has_meta(key):
+		return world.landscape.get_meta(key)
+	var g: RefCounted = load("res://ui/map/chart_ground.gd").new()
+	g.call(&"_start", world, p_kind)
+	world.landscape.set_meta(key, g)
+	return g
+
+
+func _start(world: ValleyWorld, p_kind: String) -> void:
+	kind = p_kind
+	_world = world
+	for id: String in ["road", "hedge", "roof", "thatch", "leaf"]:
+		_col[id] = colour(id)
+	if kind == "country":
+		var h := world.region.design.half
+		rect = Rect2(-h, -h, h * 2.0, h * 2.0)
+	_task = WorkerThreadPool.add_task(_read, false, "the map's ground")
+	world.get_tree().process_frame.connect(_poll)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+
+
+func to_sheet(p: Vector2) -> Vector2:
+	return (p - rect.position) / rect.size
+
+
+func _at(arr: PackedFloat32Array, p: Vector2) -> float:
+	var q := (to_sheet(p) * float(N - 1)).clamp(Vector2.ZERO, Vector2(N - 1.001, N - 1.001))
+	var i := int(q.x)
+	var j := int(q.y)
+	var f := q - Vector2(i, j)
+	return lerpf(lerpf(arr[j * N + i], arr[j * N + i + 1], f.x), lerpf(arr[(j + 1) * N + i], arr[(j + 1) * N + i + 1], f.x), f.y)
+
+
+func height_at(p: Vector2) -> float:
+	return _at(heights, p)
+
+
+func water_at(p: Vector2) -> float:
+	return _at(waters, p)
+
+
+func _slope(p: Vector2, d: float) -> Vector2:
+	return Vector2(height_at(p + Vector2(d, 0)) - height_at(p - Vector2(d, 0)), height_at(p + Vector2(0, d)) - height_at(p - Vector2(0, d))) / (2.0 * d)
+
+
+# ------------------------------------------------------------------ the worker
+
+func _read() -> void:
+	var t0 := Time.get_ticks_usec()
+	var ls := _world.landscape
+	var design: RegionDesign = _world.region.design if kind == "country" else null
+	heights.resize(N * N)
+	waters.resize(N * N)
+	_wood.resize(N * N)
+	_field.resize(N * N)
+	var step := rect.size.x / float(N - 1)
+	for j in N:
+		for i in N:
+			var x := rect.position.x + i * step
+			var z := rect.position.y + j * step
+			var k := j * N + i
+			var b: Dictionary
+			if design:
+				heights[k] = design.sample_height(x, z)
+				waters[k] = design._query_river_info(x, z).x
+				b = design.sample_biome(x, z)
+			else:
+				x = clampf(x, -255.9, 255.9)
+				z = clampf(z, -255.9, 255.9)
+				heights[k] = ls.voxel_field.height_at(x, z)
+				waters[k] = ls.voxel_field.river_edge_at(x, z)
+				b = ls.sample_biome(x, z)
+				_field[k] = 1.0 if x > 78.0 and x < 172.0 and z > 26.0 and z < 80.0 else 0.0      # the wheat (ValleyLandscapeBuilder.sample_biome)
+			_wood[k] = float(b["forest_weight"]) if bool(b["building_clear"]) else 0.0
+	_read_ways(ls, design)
+	_draw_fields(ls)
+	_draw_hachures()
+	_draw_roads()
+	_draw_houses(ls, design)
+	_draw_trees()
+	build_ms = (Time.get_ticks_usec() - t0) / 1000.0
+
+
+func _read_ways(ls: ValleyLandscapeBuilder, design: RegionDesign) -> void:
+	for id: String in ls.road_splines:
+		var hw := 2.3
+		var rank := 2
+		for s: Dictionary in ls._road_segments:
+			if (s["a"] as Vector2) == (ls.road_splines[id] as PackedVector2Array)[0] and (s["b"] as Vector2) == (ls.road_splines[id] as PackedVector2Array)[1]:
+				hw = float(s["hw"])
+				rank = int(s["kind"])
+		roads.append({"pts": ls.road_splines[id], "half": hw, "rank": rank})
+	if design:
+		for id: String in design.road_ids:
+			var rank: int = int(design.road_kinds[id])
+			roads.append({"pts": design.road_splines[id] as PackedVector2Array, "half": 3.0 if rank == 1 else 2.0, "rank": rank})
+
+
+func _rand(i: int, j: int, s: int) -> float:
+	return ValleyLandscapeBuilder._hash2(i, j, s)
+
+
+## The width of a stroke, in sheet metres, from texture pixels.
+func _px(px: float) -> float:
+	return px * rect.size.x / TEX
+
+
+## One pen stroke: full ink in its middle, none at its edges, so the texture needs no smoothing.
+func _stroke(a: Vector2, b: Vector2, wa: float, wb: float, col: Color) -> void:
+	var n := (b - a).orthogonal().normalized()
+	var clear := Color(col, 0.0)
+	var k := _v.size()
+	_v.append_array([a - n * wa, a, a + n * wa, b - n * wb, b, b + n * wb])
+	_c.append_array([clear, col, clear, clear, col, clear])
+	_i.append_array([k, k + 1, k + 3, k + 1, k + 4, k + 3, k + 1, k + 2, k + 4, k + 2, k + 5, k + 4])
+
+
+func _line(pts: PackedVector2Array, w: float, col: Color, dash := 0.0) -> void:
+	var run := 0.0
+	for i in pts.size() - 1:
+		var a := pts[i]
+		var b := pts[i + 1]
+		if dash <= 0.0:
+			_stroke(a, b, w, w, col)
+			continue
+		var l := a.distance_to(b)
+		var at := 0.0
+		while at < l:
+			var on := fmod(run + at, dash * 1.7)
+			var to := minf(l, at + ((dash - on) if on < dash else (dash * 1.7 - on)) + 0.001)
+			if on < dash:
+				_stroke(a.lerp(b, at / l), a.lerp(b, to / l), w, w, col)
+			at = to
+		run += l
+
+
+## A way of even width, full colour to its edge: laid wider in ink first, it has two clean borders.
+func _band(pts: PackedVector2Array, w: float, col: Color) -> void:
+	var k := _v.size()
+	for i in pts.size():
+		var n := (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]).orthogonal().normalized() * w
+		_v.append_array([pts[i] - n, pts[i] + n])
+		_c.append_array([col, col])
+		if i > 0:
+			var j := k + i * 2
+			_i.append_array([j - 2, j - 1, j, j - 1, j + 1, j])
+
+
+func _fill(pts: PackedVector2Array, col: Color) -> void:
+	var idx := Geometry2D.triangulate_polygon(pts)
+	var k := _v.size()
+	_v.append_array(pts)
+	for _n in pts.size():
+		_c.append(col)
+	for i in idx:
+		_i.append(k + i)
+
+
+## Hachures: strokes down the fall of the ground, thicker and longer the steeper it is, thick at their head.
+func _draw_hachures() -> void:
+	var gap := rect.size.x / 118.0
+	for j in 118:
+		for i in 118:
+			var p := rect.position + Vector2(i + 0.15 + 0.7 * _rand(i, j, 31), j + 0.15 + 0.7 * _rand(i, j, 37)) * gap
+			var g := _slope(p, gap * 0.7)
+			var s := g.length()
+			if s < 0.2 or water_at(p) < gap * 0.5:
+				continue
+			var t := clampf((s - 0.2) / 0.75, 0.0, 1.0)
+			var d := -g / s
+			var side := d.orthogonal() * gap * 0.42
+			var l := gap * lerpf(0.55, 1.25, t)
+			for k: int in ([-1, 0, 1] if t > 0.3 else [0]):
+				var a := p + side * k - d * l * 0.5
+				if water_at(a + d * l) > 0.0:
+					_stroke(a, a + d * l, _px(lerpf(1.4, 2.6, t)), _px(0.5), Color(INK, lerpf(0.3, 0.62, t)))
+
+
+## Highroads: two ink edges with pale stone between. Lanes and trails: a broken line.
+func _draw_roads() -> void:
+	for pass_n in 2:
+		for r: Dictionary in roads:
+			var pts: PackedVector2Array = r["pts"]
+			if int(r["rank"]) == 1:
+				var w := maxf(float(r["half"]), _px(5.0))
+				_band(pts, w + _px(3.5) if pass_n == 0 else w, INK if pass_n == 0 else _col["road"])
+			elif pass_n == 0:
+				_line(pts, _px(4.2), Color(_col["road"], 0.8))
+				_line(pts, _px(3.4), INK, _px(13.0))
+
+
+## The furrows of the ploughland, and the walls and hedges along the ways.
+func _draw_fields(ls: ValleyLandscapeBuilder) -> void:
+	if kind != "valley":
+		return
+	for r: Dictionary in ls.site_plan.runs:
+		var hedge := String(r["type"]) == "hedge"
+		_line(r["pts"], _px(1.7), Color(INK, 0.5) if not hedge else Color(_col["hedge"], 0.75), _px(7.0) if hedge else 0.0)
+
+
+func _box(c: Vector2, half: Vector2, rot := 0.0) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for q: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		out.append(c + (q * half).rotated(rot))
+	return out
+
+
+func _house(c: Vector2, half: Vector2, big: bool) -> void:
+	houses.append(Rect2(c - half, half * 2.0))
+	half = half.max(Vector2.ONE * _px(5.0))
+	var box := _box(c, half)
+	_fill(_box(c + Vector2.ONE * _px(3.5), half), Color(INK, 0.35))            # its shadow, south-east as the hills'
+	_fill(box, _col["roof"] if big else _col["thatch"])
+	box.append(box[0])
+	_line(box, _px(3.4), INK)
+	var along := Vector2(half.x, 0) if half.x >= half.y else Vector2(0, half.y)
+	_stroke(c - along, c + along, _px(1.8), _px(1.8), Color(INK, 0.8))           # the ridge
+
+
+func _draw_houses(ls: ValleyLandscapeBuilder, design: RegionDesign) -> void:
+	var br := ValleyLandscapeBuilder.BRIDGE_CENTER
+	var bl := maxf(ValleyLandscapeBuilder.BRIDGE_HALF_LEN, _px(16.0))
+	for sd: float in [-1.0, 1.0]:
+		var y := br.y + sd * maxf(ValleyLandscapeBuilder.BRIDGE_HALF_W, _px(7.0))
+		_stroke(Vector2(br.x - bl, y), Vector2(br.x + bl, y), _px(3.4), _px(3.4), INK)
+	for s: Dictionary in ls.site_plan.sites:
+		if String(s["kind"]) == "structure" and not String(s["type"]).contains("bridge"):
+			var half: Vector2 = s["half"]
+			if String(s["type"]) == "market_cross" or half == Vector2.ZERO:
+				continue
+			_house(s["pos"], half * (0.9 if kind == "valley" else 1.0), String(s["type"]) != "cottage")
+	if design:
+		for s: Dictionary in design.sites:
+			for part: Variant in s.get("parts", []):
+				if part is Dictionary and (part as Dictionary).get("pos") is Vector2 and (part as Dictionary).get("half") is Vector2 and ((part as Dictionary)["half"] as Vector2).x > 2.0:
+					_house(part["pos"], part["half"], false)
+
+
+## Woods: single trees, drawn from the north down so that the nearer stands before the farther.
+func _draw_trees() -> void:
+	var gap := rect.size.x / 62.0
+	var ls := _world.landscape
+	var design: RegionDesign = _world.region.design if kind == "country" else null
+	for j in 62:
+		for i in 62:
+			var p := rect.position + Vector2(i + 0.5 + 0.8 * (_rand(i, j, 5) - 0.5) + 0.5 * (j % 2), j + 0.5 + 0.7 * (_rand(i, j, 9) - 0.5)) * gap
+			if not rect.grow(-gap * 0.6).has_point(p):
+				continue
+			var w := _at(_wood, p)
+			if _rand(i, j, 13) > w * 1.15 - 0.06 or water_at(p) < gap * 0.45 or _near_way(p, gap * 0.42):
+				continue
+			var b: Dictionary = design.sample_biome(p.x, p.y) if design else ls.sample_biome(p.x, p.y)
+			_tree(p, gap * lerpf(0.36, 0.52, _rand(i, j, 17)), String(b["tree_species"]) in ["pine", "spruce"])
+
+
+func _near_way(p: Vector2, d: float) -> bool:
+	for r: Dictionary in roads:
+		var pts: PackedVector2Array = r["pts"]
+		for k in pts.size() - 1:
+			if Geometry2D.get_closest_point_to_segment(p, pts[k], pts[k + 1]).distance_to(p) < d + float(r["half"]):
+				return true
+	for h: Rect2 in houses:
+		if h.grow(d).has_point(p):
+			return true
+	return false
+
+
+func _tree(p: Vector2, r: float, fir: bool) -> void:
+	var out := PackedVector2Array()
+	var green := _col["leaf"]
+	_stroke(p + Vector2(-r * 0.7, r * 0.12), p + Vector2(r * 1.2, r * 0.12), r * 0.16, r * 0.05, Color(INK, 0.35))      # its shadow on the ground
+	if fir:
+		out = PackedVector2Array([p + Vector2(-r * 0.62, 0), p + Vector2(0, -r * 2.1), p + Vector2(r * 0.62, 0)])
+		_fill(out, green.darkened(0.16))
+		_fill(PackedVector2Array([out[1], out[2], p + Vector2(r * 0.12, 0)]), Color(INK, 0.32))
+	else:
+		_stroke(p, p + Vector2(0, -r * 0.6), _px(2.2), _px(1.8), INK)
+		for k in 9:
+			var a := TAU * k / 9.0
+			out.append(p + Vector2(cos(a) * r * 0.86, -r * 1.15 + sin(a) * r * 0.74) * 1.0)
+		_fill(out, green)
+		_fill(PackedVector2Array([out[8], out[0], out[1], out[2], out[3]]), Color(INK, 0.26))
+	out.append(out[0])
+	_line(out, _px(2.5), INK)
+
+
+# ------------------------------------------------------------------ the main thread
+
+func _poll() -> void:
+	if not is_instance_valid(_world) or not _world.is_inside_tree():
+		return
+	if _task >= 0:
+		if not WorkerThreadPool.is_task_completed(_task):
+			return
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+		if DisplayServer.get_name() == "headless":
+			_world.get_tree().process_frame.disconnect(_poll)
+			_forget()
+			drawn.emit()
+			return
+		var t0 := Time.get_ticks_usec()
+		_hand_over()
+		hand_ms = (Time.get_ticks_usec() - t0) / 1000.0
+		return
+	_world.get_tree().process_frame.disconnect(_poll)
+	texture = _vp.get_texture()
+	_forget()
+	drawn.emit()
+
+
+func _forget() -> void:
+	_v.clear()
+	_c.clear()
+	_i.clear()
+	_wood.clear()
+	_field.clear()
+
+
+func _hand_over() -> void:
+	_vp = SubViewport.new()
+	_vp.name = "ChartSheet_" + kind
+	_vp.size = Vector2i(TEX, TEX)
+	_vp.disable_3d = true
+	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var mask := PackedByteArray()
+	mask.resize(N * N * 3)
+	var reach := rect.size.x / 32.0                        # metres of water distance either side the mask holds
+	for k in N * N:
+		mask[k * 3] = int(clampf(waters[k] / reach * 0.5 + 0.5, 0.0, 1.0) * 255.0)
+		mask[k * 3 + 1] = int(clampf(_wood[k], 0.0, 1.0) * 255.0)
+		mask[k * 3 + 2] = int(_field[k] * 255.0)
+	var paper := ColorRect.new()
+	paper.size = Vector2(TEX, TEX)
+	var mat := ShaderMaterial.new()
+	mat.shader = SHADER
+	mat.set_shader_parameter("heights", ImageTexture.create_from_image(Image.create_from_data(N, N, false, Image.FORMAT_RF, heights.to_byte_array())))
+	mat.set_shader_parameter("mask", ImageTexture.create_from_image(Image.create_from_data(N, N, false, Image.FORMAT_RGB8, mask)))
+	mat.set_shader_parameter("span_m", rect.size.x)
+	mat.set_shader_parameter("reach_m", reach)
+	paper.material = mat
+	_vp.add_child(paper)
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = _v
+	arrays[Mesh.ARRAY_COLOR] = _c
+	arrays[Mesh.ARRAY_INDEX] = _i
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var pen := MeshInstance2D.new()
+	pen.mesh = mesh
+	pen.scale = Vector2.ONE * (TEX / rect.size.x)
+	pen.position = -rect.position * pen.scale
+	_vp.add_child(pen)
+	_world.add_child(_vp)

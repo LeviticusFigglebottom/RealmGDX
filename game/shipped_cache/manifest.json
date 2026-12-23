@@ -1,66 +1,66 @@
 {
-	"bytes": 30820784,
-	"content_version": 2,
+	"bytes": 16033539,
+	"content_version": 3,
 	"files": {
-		"craft_36244d1729e41cc32bb44dfd.bin": {
-			"bytes": 90448,
-			"sha256": "b5f479da3bd1c3925da4c77125065b02e6883fea97a3e09a1567c636a84a1c25"
+		"craft_0a63d63dfc162d8511fbf916.bin": {
+			"bytes": 89825,
+			"sha256": "1df29f83990bca5936d76d2e35581793bac58ca9f681bbc4ed7ba0b00ec1ddc0"
 		},
-		"craft_3640d0d85abbbebc929baeb3.bin": {
-			"bytes": 63742,
-			"sha256": "f5e3e623169641341eec0aa021769522928be1ba2acb71d85f4adf0213150a87"
+		"craft_364781c4b26373ed92e6ae6c.bin": {
+			"bytes": 99100,
+			"sha256": "3257b64d43d4e84309b89d83e97ccd419686fa2173e7dcdd48cd42581526343d"
 		},
-		"craft_3ae0454c4b4f2a8ae6e9ac2e.bin": {
-			"bytes": 46662,
-			"sha256": "4c0ba22377e10b4a6b3b6742438dfd86b31a8b25537fb2897f88602dab5b2642"
+		"craft_566856d0b64d1d2777d89829.bin": {
+			"bytes": 46335,
+			"sha256": "b1a0c80c0d290d03a3ff4b68118442fb70d7cdf32cee25375e3f5507113ea3d6"
 		},
-		"craft_5cf1fb3ca873fe75a602dff6.bin": {
-			"bytes": 43083,
-			"sha256": "4679a070ea465c8e5f6633fbb6aa8e62542bb10eab4f2550a36f6bd1b94352da"
+		"craft_885a13776e4913e188b11788.bin": {
+			"bytes": 83058,
+			"sha256": "f54c8bf7ea08ddc3e2f55f5c856a6a9a357597ec11a720f8bcdf6a6cc24f4988"
 		},
-		"craft_752a7cacccc25ed20b70f063.bin": {
-			"bytes": 72793,
-			"sha256": "823b04f0d9897438bc61e439440c185c2cc9de90e34bda547c1c9372265a027c"
+		"craft_9440a42aaba6a6bb792638b9.bin": {
+			"bytes": 72809,
+			"sha256": "cd07216918fe700d0605f8a9af5e750e70abdfc355233a13c16de3bb68b84a40"
 		},
-		"craft_8503e25a335ba13d22042ba6.bin": {
-			"bytes": 90448,
-			"sha256": "b5f479da3bd1c3925da4c77125065b02e6883fea97a3e09a1567c636a84a1c25"
-		},
-		"craft_a701e57ed433b8e17fd68aca.bin": {
-			"bytes": 48590,
-			"sha256": "89ed73b06b1f282681d6774470a555adfcf27dd91912f33cc3a6b6bb11a7080f"
-		},
-		"craft_ae084c5f6f4be999a95f0c8b.bin": {
-			"bytes": 72801,
-			"sha256": "af2421ee8d2a1c1c84e21f15837456cebe6237f88518a8d4718fea279185ad14"
-		},
-		"craft_b52f0e00aea8fa84cc417c7c.bin": {
-			"bytes": 83491,
-			"sha256": "2f559a501c3da94b8758e0e4dbbca2a441fbecc87a5a02a90c98f6894c34982a"
-		},
-		"craft_be4d7e96433a76063a5ddb29.bin": {
-			"bytes": 51712,
-			"sha256": "a0326b8d4b78bce02cf3ab6a34446361581a05d0c3151b12eebce29b267c366a"
-		},
-		"craft_c4302140c8f6a804f3e55eab.bin": {
+		"craft_9a893cc8314cda3cfa54fa34.bin": {
 			"bytes": 20100,
 			"sha256": "a948140d6ca8cdce0de4c082a597462273cb436f849ee33522d9d1a098348e33"
 		},
-		"craft_dec2761ae86607e579c9a886.bin": {
-			"bytes": 99795,
-			"sha256": "ca78a14bd83cb939499155663f2ebec99698e0cdf8c0af7056d760f8a6d502e9"
+		"craft_ad090b747f5a9621b8564de5.bin": {
+			"bytes": 42839,
+			"sha256": "aeb0d7519a0d665b515c96aa353a44d517050c0272d20c5c1921bb1966073226"
 		},
-		"dungeon_db29e2fb73c09d28f26e86cb.bin": {
-			"bytes": 1661513,
-			"sha256": "ec475422d440e9b011b2bc3987d4f4896a541fdd49049673d532d9bf61e877ca"
+		"craft_b9bc515b0b16ba18bfcb69d1.bin": {
+			"bytes": 89825,
+			"sha256": "1df29f83990bca5936d76d2e35581793bac58ca9f681bbc4ed7ba0b00ec1ddc0"
 		},
-		"field_652d9584dfeb2decc2161e3d.bin": {
-			"bytes": 3424252,
-			"sha256": "d7c3244142779163a7176637a4cddfefdad80ea789318955c26e70457a595a34"
+		"craft_e31caf471324665189bc4f9c.bin": {
+			"bytes": 48253,
+			"sha256": "57b0ef69e8f381119e1f3f6d582fd28c0754bcaf0ab1e10a76abda0b04eb442f"
 		},
-		"terrain_c48fd8ee18488e18c74a4920.bin": {
-			"bytes": 24951354,
-			"sha256": "455f85fde44be018ccc4ec2b84e7c591a3f048a89a48ea542530435da2f75216"
+		"craft_e994858ffcae9f043efa0581.bin": {
+			"bytes": 72331,
+			"sha256": "e0dc74a0ce21a5290c3710df8950edd30bb0d87d6ce0dd93e2be32fc2e0bf65f"
+		},
+		"craft_ea5a63febf488bd1aedabd69.bin": {
+			"bytes": 51640,
+			"sha256": "2709f4e7d187180d649efd0bf76fe19be6ffa93fdf6b38c1df431ee7aee3ee33"
+		},
+		"craft_f2be01ad31215bc3d7851931.bin": {
+			"bytes": 63667,
+			"sha256": "17c313e5ce22c1f924c4bef9da4893f0d87d865ce2b2e6d327bac9d0922e813c"
+		},
+		"dungeon_152559f9542b98b6d2abfa35.bin": {
+			"bytes": 1660209,
+			"sha256": "3e3bd9ab1ebc42948465917ba241f32bd0fe0d7ca7481431c956054507002fd9"
+		},
+		"field_5637dd0586825e854d20f927.bin": {
+			"bytes": 3457069,
+			"sha256": "38caab4e2a9f12537bf2bb0322a5e9c7223dba94bb91e6e71b73938361a8a956"
+		},
+		"terrain_7dc32e87795af4548d875f0c.bin": {
+			"bytes": 10136479,
+			"sha256": "c6f63768e1f3d81a3f073868db908afec8789c1d14e217e28496e23e6b55f854"
 		}
 	},
 	"seed": 1

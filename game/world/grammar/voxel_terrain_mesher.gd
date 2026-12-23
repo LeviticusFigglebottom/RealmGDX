@@ -195,7 +195,19 @@ static func road_grade_flags(field: F, t: int) -> PackedByteArray:
 
 
 ## Mesh arrays for tile `t` (index tj * TILES + ti) in world space. Call ensure_tables() on the main thread first.
+## The region's kernel does it where it is there (the same arrays, test_region_pages); a tile of the bend is seconds of script.
 static func build_tile(field: F, t: int) -> Array:
+	if not field.tiles_r.is_empty() and ClassDB.class_exists(&"RegionKernel") and ClassDB.class_has_method(&"RegionKernel", &"bend_nodes"):
+		var d := field.kernel_dict()
+		var lip_v: Variant = field.get(&"lip")
+		if lip_v is PackedFloat64Array:
+			d["lip"] = lip_v
+		return (ClassDB.class_call_static(&"RegionKernel", &"mesh_tiles", d, {"top": _top, "strata": _strata, "earth": _earth, "wet": _wet, "kind": _kind, "cls": _class},
+			PackedInt32Array([t])) as Array)[0]
+	return build_tile_gd(field, t)
+
+
+static func build_tile_gd(field: F, t: int) -> Array:
 	const T := F.TILE
 	const W := T + 2
 	var ti := posmod(t, F.TILES)
@@ -213,6 +225,12 @@ static func build_tile(field: F, t: int) -> Array:
 	var grade := _road_grade(field, gi0, gj0, hh)
 	var sm: PackedByteArray = grade[0]
 	var ch: PackedFloat32Array = grade[1]
+	var rc := PackedByteArray()
+	if not field.bends.is_empty() and not field.tiles_r.is_empty():
+		var bend := _bend_cells(field, gi0, gj0, hh, sm, ch)
+		sm = bend[0]
+		ch = bend[1]
+		rc = bend[2]
 	# Grass over the lip (region pages only: RegionPageField.lip; Belorgard's field has none and meshes as before).
 	var lp := PackedFloat64Array()
 	var lip_v: Variant = field.get(&"lip")
@@ -245,6 +263,8 @@ static func build_tile(field: F, t: int) -> Array:
 			keys[j * T + i] = ((c + 4096) << 16) | (int(own_m[j * T + i]) << 8) | ao
 	var done := PackedByteArray()
 	done.resize(T * T)
+	if not rc.is_empty():
+		_emit_bends(buf, field, gi0, gj0, own_m, sm, ch, rc, done, x_org, z_org)
 	for j in T:
 		for i in T:
 			if sm[(j + 1) * W + i + 1] != 0:
@@ -449,13 +469,13 @@ static func _road_grade(field: F, gi0: int, gj0: int, hh: PackedInt32Array) -> A
 	# Cheap exit: no road cell within reach of this tile.
 	var any := false
 	for k in tr.size():
-		if tr[k] != 0:
+		if tr[k] == F.LIES_WAY:
 			any = true
 			break
 	if not any:
 		# The one-cell ring round the tile (its cells' flags decide which risers this tile skips).
 		for k in range(-1, T + 1):
-			if field.cell_r(gi0 + k, gj0 - 1) != 0 or field.cell_r(gi0 + k, gj0 + T) != 0 or field.cell_r(gi0 - 1, gj0 + k) != 0 or field.cell_r(gi0 + T, gj0 + k) != 0:
+			if field.cell_r(gi0 + k, gj0 - 1) == F.LIES_WAY or field.cell_r(gi0 + k, gj0 + T) == F.LIES_WAY or field.cell_r(gi0 - 1, gj0 + k) == F.LIES_WAY or field.cell_r(gi0 + T, gj0 + k) == F.LIES_WAY:
 				any = true
 				break
 		if not any:
@@ -475,10 +495,10 @@ static func _road_grade(field: F, gi0: int, gj0: int, hh: PackedInt32Array) -> A
 			var gi := o_i + i
 			var gj := o_j + j
 			if gi >= gi0 and gi < gi0 + T and gj >= gj0 and gj < gj0 + T:
-				if tr[(gj - gj0) * T + (gi - gi0)] != 0:
+				if tr[(gj - gj0) * T + (gi - gi0)] == F.LIES_WAY:
 					rs += float(field.cell_h(gi, gj))
 					rf += 1
-			elif field.cell_r(gi, gj) != 0:
+			elif field.cell_r(gi, gj) == F.LIES_WAY:
 				rs += float(field.cell_h(gi, gj))
 				rf += 1
 			sh[(j + 1) * (P + 1) + i + 1] = sh[j * (P + 1) + i + 1] + rs
@@ -499,7 +519,7 @@ static func _road_grade(field: F, gi0: int, gj0: int, hh: PackedInt32Array) -> A
 		for i in W:
 			var gi := gi0 - 1 + i
 			var gj := gj0 - 1 + j
-			if field.cell_r(gi, gj) == 0:
+			if field.cell_r(gi, gj) != F.LIES_WAY:
 				continue
 			var c := float(hh[j * W + i])
 			var ok := true
@@ -514,6 +534,167 @@ static func _road_grade(field: F, gi0: int, gj0: int, hh: PackedInt32Array) -> A
 			if ok and differs:
 				sm[j * W + i] = 1
 	return [sm, ch]
+
+
+const PIN := 1.0                         # units: how far a corner of the bend goes to meet ground that stands
+
+
+## Natural cells on the field's bend (VoxelTerrainField.bend_nodes): `sm` 2 and their corners in `ch`; a corner a graded road cell
+## touches keeps the road's height, so the two surfaces meet. [sm, ch, corners a road touches].
+static func _bend_cells(field: F, gi0: int, gj0: int, hh: PackedInt32Array, sm: PackedByteArray, ch: PackedFloat32Array) -> Array:
+	const W := F.TILE + 2
+	const cw := W + 1
+	var road := not ch.is_empty()
+	if not road:
+		ch.resize(cw * cw)
+	var rc := PackedByteArray()
+	rc.resize(cw * cw)
+	var used := PackedByteArray()          # corners the bend draws; 2: held where they are
+	used.resize(cw * cw)
+	if road:
+		for j in W:
+			for i in W:
+				if sm[j * W + i] == 1:
+					for q: int in [j * cw + i, j * cw + i + 1, (j + 1) * cw + i, (j + 1) * cw + i + 1]:
+						rc[q] = 1
+	var any := false
+	for j in W:
+		for i in W:
+			var ci := gi0 - 1 + i
+			var cj := gj0 - 1 + j
+			if sm[j * W + i] != 0 or not field.cell_bends(ci, cj):
+				continue
+			var c := float(hh[j * W + i])
+			var y: Array[float] = [field.bend_at(ci, cj), field.bend_at(ci + 1, cj), field.bend_at(ci, cj + 1), field.bend_at(ci + 1, cj + 1)]
+			if not y.any(func(v: float) -> bool: return absf(v - c) > 0.0005):
+				continue                       # level ground stays in the greedy mesh
+			sm[j * W + i] = 2
+			any = true
+			var qs: Array[int] = [j * cw + i, j * cw + i + 1, (j + 1) * cw + i, (j + 1) * cw + i + 1]
+			for k in 4:
+				if rc[qs[k]] == 0:
+					ch[qs[k]] = y[k]
+					used[qs[k]] = 1
+	# Where the bend ends at ground that stands (a pad's lawn, a crag), a corner within PIN of the standing top takes its height:
+	# a hand's breadth between the two was a dark slit in the grass. First the tops the bend meets as it is: they stay met.
+	for pass_n in 2:
+		if not any:
+			break
+		for j in W:
+			for i in W:
+				if sm[j * W + i] != 0:
+					continue
+				var top := float(hh[j * W + i])
+				for q2: int in [j * cw + i, j * cw + i + 1, (j + 1) * cw + i, (j + 1) * cw + i + 1]:
+					if used[q2] != 1:
+						continue
+					var d := absf(ch[q2] - top)
+					if pass_n == 0:
+						if d <= 0.0005:
+							used[q2] = 2
+					elif d <= PIN:
+						used[q2] = 2
+						ch[q2] = top
+						rc[q2] = 1
+	return [sm, ch, rc if any else PackedByteArray()]
+
+
+static func _bend_node_normal(field: F, a: int, b: int) -> Vector3:
+	var bn := field.bends
+	var k := (b + 2) * F.BN + a + 2
+	var c := bn[k]
+	if is_nan(c):
+		return Vector3.UP
+	var g: Array[float] = [0.0, 0.0]
+	for ax in 2:
+		var o := 1 if ax == 0 else F.BN
+		var p := bn[k - o]
+		var q := bn[k + o]
+		var m := 2
+		if is_nan(p):
+			p = c
+			m -= 1
+		if is_nan(q):
+			q = c
+			m -= 1
+		g[ax] = (q - p) / float(m * F.BL) if m > 0 else 0.0
+	return Vector3(-g[0], 1.0, -g[1]).normalized()
+
+
+static func _bend_normal(field: F, cx: int, cz: int) -> Vector3:
+	var a := int(floor(float(cx) / float(F.BL)))
+	var b := int(floor(float(cz) / float(F.BL)))
+	var fx := float(cx - a * F.BL) / float(F.BL)
+	var fz := float(cz - b * F.BL) / float(F.BL)
+	return _bend_node_normal(field, a, b).lerp(_bend_node_normal(field, a + 1, b), fx).lerp(
+		_bend_node_normal(field, a, b + 1).lerp(_bend_node_normal(field, a + 1, b + 1), fx), fz).normalized()
+
+
+## Whether the tile's cell (i, j) of material byte `mb` lies on the bend and is not drawn yet.
+static func _bend_free(sm: PackedByteArray, done: PackedByteArray, own_m: PackedByteArray, i: int, j: int, mb: int) -> bool:
+	return sm[(j + 1) * (F.TILE + 2) + i + 1] == 2 and done[j * F.TILE + i] == 0 and own_m[j * F.TILE + i] == mb
+
+
+## Whether a graded road cell touches one of its corners.
+static func _bend_by_road(rc: PackedByteArray, i: int, j: int) -> bool:
+	const cw := F.TILE + 3
+	var q := (j + 1) * cw + i + 1
+	return rc[q] != 0 or rc[q + 1] != 0 or rc[q + cw] != 0 or rc[q + cw + 1] != 0
+
+
+## The bend's tops: rectangles of one material inside a lattice cell (the surface is bilinear there: no cracks), lit by the bend.
+static func _emit_bends(buf: _Buf, field: F, gi0: int, gj0: int, own_m: PackedByteArray, sm: PackedByteArray, ch: PackedFloat32Array, rc: PackedByteArray,
+		done: PackedByteArray, x_org: float, z_org: float) -> void:
+	const T := F.TILE
+	const W := T + 2
+	const cw := W + 1
+	const BL := F.BL
+	var cs := F.CELL
+	for j in T:
+		for i in T:
+			var mb := int(own_m[j * T + i])
+			if not _bend_free(sm, done, own_m, i, j, mb):
+				continue
+			var wd := 1
+			var dp := 1
+			if not _bend_by_road(rc, i, j):
+				var ie := (i / BL + 1) * BL
+				var je := (j / BL + 1) * BL
+				while i + wd < ie and _bend_free(sm, done, own_m, i + wd, j, mb) and not _bend_by_road(rc, i + wd, j):
+					wd += 1
+				while j + dp < je:
+					var q := 0
+					while q < wd and _bend_free(sm, done, own_m, i + q, j + dp, mb) and not _bend_by_road(rc, i + q, j + dp):
+						q += 1
+					if q < wd:
+						break
+					dp += 1
+			for dj in dp:
+				for q2 in wd:
+					done[(j + dj) * T + i + q2] = 1
+			var k0 := (j + 1) * cw + i + 1
+			var k2 := (j + dp + 1) * cw + i + 1
+			var y00 := ch[k0] * cs
+			var y10 := ch[k0 + wd] * cs
+			var y01 := ch[k2] * cs
+			var y11 := ch[k2 + wd] * cs
+			var x0 := x_org + float(i) * cs
+			var x1 := x0 + float(wd) * cs
+			var z0 := z_org + float(j) * cs
+			var z1 := z0 + float(dp) * cs
+			var col := _top[mb]
+			buf.quad(Vector3(x0, y00, z0), Vector3(x1, y10, z0), Vector3(x1, y11, z1), Vector3(x0, y01, z1), Vector3.UP, col, col, col, col, _kind[mb >> 2], absf(y00 - y11) > absf(y10 - y01), mb)
+			var e := buf.n.size()
+			if (mb >> 2) == int(F.Mat.ROCK):          # rock breaks in planes: half the light is the lattice cell's own
+				var fl := _bend_normal(field, gi0 + int(floor(float(i) / float(BL))) * BL + (BL >> 1), gj0 + int(floor(float(j) / float(BL))) * BL + (BL >> 1))
+				var at: Array[Vector2i] = [Vector2i(i, j), Vector2i(i + wd, j), Vector2i(i + wd, j + dp), Vector2i(i, j + dp)]
+				for k in 4:
+					buf.n[e - 4 + k] = fl.lerp(_bend_normal(field, gi0 + at[k].x, gj0 + at[k].y), 0.5).normalized()
+				continue
+			buf.n[e - 4] = _bend_normal(field, gi0 + i, gj0 + j)
+			buf.n[e - 3] = _bend_normal(field, gi0 + i + wd, gj0 + j)
+			buf.n[e - 2] = _bend_normal(field, gi0 + i + wd, gj0 + j + dp)
+			buf.n[e - 1] = _bend_normal(field, gi0 + i, gj0 + j + dp)
 
 
 ## A graded road cell: one sloped top from its corner heights, and a seam down (or up) to every neighbour that
@@ -535,7 +716,8 @@ static func _emit_graded(buf: _Buf, i: int, j: int, ch: PackedFloat32Array, c: i
 	var col := _top[mb]
 	var kd := _kind[mb >> 2]
 	var nrm := Vector3(-((y10 + y11) - (y00 + y01)) * 0.5 / cs, 1.0, -((y01 + y11) - (y00 + y10)) * 0.5 / cs).normalized()
-	buf.quad(Vector3(x0, y00, z0), Vector3(x1, y10, z0), Vector3(x1, y11, z1), Vector3(x0, y01, z1), nrm, col, col, col, col, kd, absf(y00 - y11) > absf(y10 - y01), mb)
+	if sm[pj * W + pi] == 1:                    # the bend's own tops: _emit_bends
+		buf.quad(Vector3(x0, y00, z0), Vector3(x1, y10, z0), Vector3(x1, y11, z1), Vector3(x0, y01, z1), nrm, col, col, col, col, kd, absf(y00 - y11) > absf(y10 - y01), mb)
 	var seam := Color(col.r * 0.82, col.g * 0.82, col.b * 0.82, 1.0)
 	# [neighbour offset, edge end A, edge end B, outward normal]
 	var p := pj * W + pi

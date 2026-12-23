@@ -102,6 +102,10 @@ var _active_listener_slot: int = 0
 
 var _pool_3d: Array[AudioStreamPlayer3D] = []
 var _pool_3d_next: int = 0
+var _pool_3d_cues: Array[StringName] = []
+## The mix desk's say (game/audio/world/mix_desk.gd): (pool, cues, cue, bus, at, volume_db, reach) -> the player's index, or
+## -1: not begun. Without it the first free player, else the oldest.
+var voice_fn := Callable()
 var _pool_ui: Array[AudioStreamPlayer] = []
 var _pool_ui_next: int = 0
 var _voice_player: AudioStreamPlayer = null
@@ -113,6 +117,15 @@ var _amb_fade_rates: Array[float] = [0.5, 0.5]
 var _amb_active_idx: int = 0
 var _amb_current_cue: StringName = &""
 
+## Cue -> dB that brings an older file to the plan of loudness (data/audio/mix.json, trim_db): the mix desk hands it over.
+## The files themselves are not touched. "voice": what play_voice speaks.
+var trim_db: Dictionary = {}
+## Where the player of `slot` stands (WorldAudioBridge): a sound without a place of its own (a shift's stroke, a coin) is
+## his, and was played at the world's origin, out of his hearing.
+var body_fn := Callable()
+## PeopleVoice, asked first about such a sound: (cue, pos, slot) -> true when it has made its own of it.
+var ask_fn := Callable()
+var music_yields := false                  # ScoreVoice plays the music (world/score_voice.gd): set_music begins nothing
 var _music_players: Array[AudioStreamPlayer] = []
 var _music_ch_cues: Array[StringName] = [&"", &""]
 var _music_targets: Array[float] = [0.0, 0.0]
@@ -318,6 +331,37 @@ func load_manifests(sounds_json_path: String = DEFAULT_SOUNDS_JSON, requests_rel
 	}
 
 
+## Takes in a manifest that lies beside sounds.json (place_sounds.json, people_sounds.json ...): same schema, its kinds,
+## variants and covers are known from then on. The pinned catalogue of sounds.json is not touched. Before warm().
+func add_manifest(path: String) -> int:
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	if not (doc is Dictionary and (doc as Dictionary).get("sounds") is Array):
+		return 0
+	var before := _entries.size()
+	for item: Variant in ((doc as Dictionary)["sounds"] as Array):
+		if item is Dictionary:
+			_register_entry(item as Dictionary, path.get_file())
+	for bk: Variant in _variants:
+		(_variants[bk] as Array).sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	return _entries.size() - before
+
+
+## The entries that are variants of `cue` (crow_caw -> crow_caw_1 ...), or itself.
+func variants_of(cue: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	if _entries.has(cue):
+		out.append(cue)
+	else:
+		out.assign(_variants.get(cue, []))
+	return out
+
+
+## A sound that somebody else's thread has read already: play_3d finds it as if it had read it itself.
+func take_stream(cue: StringName, stream: AudioStream, path: String) -> void:
+	if stream != null and not _stream_cache.has("disk:%s" % cue):
+		_stream_cache["disk:%s" % cue] = {"stream": stream, "source": "disk", "path": path, "kind": String((_entries.get(cue, {}) as Dictionary).get("kind", "sfx")), "lent": true}
+
+
 func _register_entry(raw: Dictionary, manifest_tag: String) -> void:
 	var name_str := String(raw.get("name", "")).strip_edges().to_lower()
 	if name_str == "":
@@ -333,7 +377,7 @@ func _register_entry(raw: Dictionary, manifest_tag: String) -> void:
 
 	if manifest_tag == "sounds.json":
 		_existing_order.append(sname)
-	else:
+	elif manifest_tag == "sound_requests.json":
 		_request_order.append(sname)
 
 	# Variant folding matching DungeonAudio & audio_audit.py (step_stone_1..3 -> base step_stone)
@@ -527,6 +571,17 @@ func warm() -> void:
 		for n: String in want:
 			var row: Dictionary = _warm_out[n]
 			row["got"] = _try_load_disk_asset(n, String(row["kind"]), String(row["kind"]) == "loop"), false, "SoundBank.warm")
+
+
+## A layer that reads its own files on a worker (WorldSound's) hands them over: play_3d then never reads them itself.
+func lend(cue: StringName, stream: AudioStream, path: String, kind := "sfx") -> void:
+	_stream_cache["disk:%s" % String(cue)] = {"stream": stream, "source": "disk", "path": path, "kind": kind, "lent": true}
+
+
+## Stops the pool's player `index` if it still plays `stream` (its place was asked for by something that matters more).
+func hush(index: int, stream: AudioStream) -> void:
+	if index >= 0 and index < _pool_3d.size() and _pool_3d[index].stream == stream:
+		_pool_3d[index].stop()
 
 
 func is_warm() -> bool:
@@ -783,6 +838,7 @@ func _ensure_players() -> void:
 			p3.max_distance = 24.0
 			add_child(p3)
 			_pool_3d.append(p3)
+			_pool_3d_cues.append(&"")
 	if _pool_ui.is_empty():
 		for i in maxi(1, pool_ui_size):
 			var p2 := AudioStreamPlayer.new()
@@ -887,6 +943,23 @@ func _should_throttle_cue(cue: StringName) -> bool:
 	return false
 
 
+## A pooled player sounds once. Nobody holds it and so nobody can stop it: a loop begun here ran for ever, and a burning
+## house, which asks every 2.4 s, had all 32 players within 75 s (docs/cloud/au/HEARD.md, fault 1). The same data, not looped.
+func _once(info: Dictionary, stream: AudioStream) -> AudioStream:
+	if stream == null or not (String(info["kind"]) in ["loop", "amb", "music"]):
+		return stream
+	var key := "once:%d" % stream.get_instance_id()
+	if not _stream_cache.has(key):
+		var copy := stream.duplicate() as AudioStream
+		_apply_loop_mode(copy, false)
+		_stream_cache[key] = {"stream": copy, "source": info["source"], "path": info["path"], "kind": info["kind"]}
+	return _stream_cache[key]["stream"]
+
+
+func _trimmed(cue: StringName, volume_db: float) -> float:
+	return (volume_db if is_finite(volume_db) else 0.0) + float(trim_db.get(String(cue), 0.0))
+
+
 ## Plays a 3D spatial sound cue from the bounded AudioStreamPlayer3D pool.
 func play_3d(
 	cue: StringName,
@@ -922,16 +995,24 @@ func play_3d(
 			"caption_emitted": false,
 			"stream": stream,
 		}
-	var p_idx := _acquire_3d_player()
+	volume_db = _trimmed(info["resolved_name"], volume_db)
+	var p_idx := _acquire_3d_player() if not voice_fn.is_valid() else int(voice_fn.call(_pool_3d, _pool_3d_cues, cue, safe_bus, pos, volume_db, max_distance))
+	if p_idx < 0:                                       # not begun; its words are still shown to who reads them
+		var said := caption_text.strip_edges() != "" and emit_caption(slot, info["resolved_name"], caption_text, safe_bus, "", safe_bus == BUS_VOICE)
+		return {"ok": stream != null, "mode": &"3d", "cue": cue, "resolved_name": info["resolved_name"], "source": info["source"], "path": info["path"], "bus": safe_bus,
+			"pos": pos, "slot": slot, "slot_seq": sseq, "player_index": -1, "playing": false, "refused": true, "caption_emitted": said, "stream": stream}
+	_pool_3d_cues[p_idx] = cue
 	var p := _pool_3d[p_idx]
 	p.stop()
-	p.stream = stream
+	p.stream = _once(info, stream)
 	p.bus = safe_bus
 	p.volume_db = clampf(volume_db if is_finite(volume_db) else 0.0, SILENT_DB, 12.0)
 	p.pitch_scale = clampf(pitch_scale if is_finite(pitch_scale) else 1.0, 0.25, 4.0)
 	p.max_distance = maxf(1.0, max_distance if is_finite(max_distance) else 24.0)
 	if p.is_inside_tree():
 		p.global_position = pos
+		if voice_fn.is_valid():
+			voice_fn.get_object().call(&"reach_ear", p)
 		p.play()
 	else:
 		p.position = pos
@@ -998,7 +1079,7 @@ func play_ui(
 	p.stop()
 	p.stream = stream
 	p.bus = safe_bus
-	p.volume_db = clampf(volume_db if is_finite(volume_db) else 0.0, SILENT_DB, 12.0)
+	p.volume_db = clampf(_trimmed(info["resolved_name"], volume_db), SILENT_DB, 12.0)
 	p.pitch_scale = clampf(pitch_scale if is_finite(pitch_scale) else 1.0, 0.25, 4.0)
 	if p.is_inside_tree():
 		p.play()
@@ -1054,7 +1135,7 @@ func play_voice(
 
 	_voice_player.bus = _normalize_bus(BUS_VOICE)
 	_voice_player.stream = stream
-	_voice_player.volume_db = clampf(volume_db if is_finite(volume_db) else 0.0, SILENT_DB, 12.0)
+	_voice_player.volume_db = clampf(_trimmed(&"voice", volume_db), SILENT_DB, 12.0)
 	if _voice_player.is_inside_tree() and stream != null:
 		_voice_player.play()
 
@@ -1183,6 +1264,8 @@ func set_music(
 	seed: int = 0,
 	volume_db: float = -9.0
 ) -> Dictionary:
+	if music_yields and cue != &"":
+		return {"ok": true, "cue": cue, "resolved_name": &"", "source": "yields", "crossfading": false}
 	_ensure_players()
 	ensure_buses()
 	var target_lin := db_to_linear(clampf(volume_db if is_finite(volume_db) else -9.0, SILENT_DB, 6.0))
@@ -1412,6 +1495,12 @@ func _on_material_sfx_played(ev: Dictionary) -> void:
 	var pos_v: Variant = ev.get("pos", Vector3.ZERO)
 	var pos := pos_v as Vector3 if pos_v is Vector3 else Vector3.ZERO
 	var pitch := float(ev.get("pitch", 1.0))
+	if pos == Vector3.ZERO and body_fn.is_valid():       # MaterialAudio.play_sfx was not told where
+		var at: Variant = body_fn.call(slot)
+		if at is Vector3:
+			pos = at
+	if ask_fn.is_valid() and bool(ask_fn.call(cue, pos, slot)):
+		return
 	play_3d(cue, pos, BUS_SFX, 0, slot, pitch)
 
 

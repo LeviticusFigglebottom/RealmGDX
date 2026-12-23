@@ -122,6 +122,10 @@ static func _default() -> RigStyle:
 	p[&"kd_down"] = {hips_offset = _v(0, -9.4, -3.0), torso = _v(-30), head = _v(20),
 		upper_arm_r = _v(38, 0, -28), lower_arm_r = _v(-10), upper_arm_l = _v(38, 0, 28), lower_arm_l = _v(-10),
 		upper_leg_r = _v(-84, 0, -8), lower_leg_r = _v(40), foot_r = _v(-12), upper_leg_l = _v(-60, 0, 10), lower_leg_l = _v(80), foot_l = _v(-20)}
+	# Struck down flat (a couched lance): on his back, the arms flung wide, the blade along the ground, one knee drawn up.
+	p[&"kd_flat"] = {hips_offset = _v(0, -9.0, -4.0), hips = _v(-84, 0, 0), torso = _v(-2, 0, 4), head = _v(4, 24, 0),
+		upper_arm_r = _v(4, 0, -64), lower_arm_r = _v(-4), hand_r = _v(86), upper_arm_l = _v(-8, 0, 52), lower_arm_l = _v(-22),
+		upper_leg_r = _v(-3, 0, -10), lower_leg_r = _v(7), foot_r = _v(12), upper_leg_l = _v(-34, 0, 8), lower_leg_l = _v(62), foot_l = _v(-26)}
 	p[&"kd_kneel"] = {hips_offset = _v(0, -5.0, -1.0), torso = _v(24), head = _v(-6),
 		upper_leg_r = _v(-90, 0, -4), lower_leg_r = _v(90), foot_r = _v(0),
 		upper_leg_l = _v(-20, 0, 4), lower_leg_l = _v(120), foot_l = _v(-30),
@@ -187,6 +191,10 @@ static func _default() -> RigStyle:
 		keys = [[0.0, &"stagger_a"], [0.2, &"stagger_a"], [0.48, &"stagger_b"], [0.66, &"stagger_b"], [0.85, &"stagger_c"]]}
 	c[&"knockdown"] = {mask = &"full", loop = false, length = 1.4, fade = 0.12,
 		keys = [[0.0, &"stagger_a"], [0.12, &"stagger_a"], [0.42, &"kd_fall"], [0.78, &"kd_down"], [1.12, &"kd_kneel"], [1.4, &"stagger_c"]]}
+	# `lie`: where a longer fall waits before he gets up (ActionFSM).
+	c[&"laid_out"] = {mask = &"full", loop = false, length = 2.1, fade = 0.12, lie = 0.8,
+		keys = [[0.0, &"stagger_a"], [0.08, &"stagger_a"], [0.34, &"kd_fall"], [0.58, &"kd_flat"], [0.95, &"kd_flat"], [1.38, &"kd_down"],
+			[1.8, &"kd_kneel"], [2.1, &"stagger_c"]]}
 	c[&"dodge"] = {mask = &"full", loop = false, length = 0.42, fade = 0.08,
 		keys = [[0.0, &"dodge"], [0.42, &"dodge"]]}
 	c[&"death"] = {mask = &"full", loop = false, length = 0.9, fade = 0.06,

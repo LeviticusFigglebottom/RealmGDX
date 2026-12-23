@@ -1,0 +1,39 @@
+{
+  "schema": "realm-ai/1",
+  "id": "horse_goods",
+  "version": 1,
+  "doc": "Cloud WE, horses as goods (docs/cloud/we/horse.md). Read by game/mounts/horse_stock.gd (HorseStock) for game/scenes/valley/valley_mounts.gd and game/scenes/valley/we/valley_horse_dealings.gd. Names, breeds' words and every line spoken are the theme's (themes/<theme>/realm/horses.json). Distances in metres, prices in copper, times in minutes of the game clock.",
+  "breeds": {
+    "doc": "What a breed does to a horse: speed and turn multiply every gait's, drain multiplies the stamina a gait costs (a lower number lasts longer), seat is how steady she stands under a blow (added to the rider's seat against a fall), load_kg what her saddlebags may weigh. The plain riding horse is the measure (all 1.0, 30 kg); each other breed gives something up for what it has.",
+    "vale":   {"culture": "hearthfolk",    "speed": 1.0,  "drain": 1.0,  "turn": 1.0,  "seat": 0.0,  "load_kg": 30.0},
+    "runner": {"culture": "steppe_riders", "speed": 1.12, "drain": 0.95, "turn": 1.08, "seat": -8.0, "load_kg": 16.0},
+    "cob":    {"culture": "fjordfolk",     "speed": 0.9,  "drain": 0.8,  "turn": 0.92, "seat": 8.0,  "load_kg": 48.0},
+    "courser":{"culture": "imperial",      "speed": 1.1,  "drain": 1.25, "turn": 1.0,  "seat": 3.0,  "load_kg": 24.0},
+    "garron": {"culture": "clanfolk",      "speed": 0.94, "drain": 0.85, "turn": 1.1,  "seat": 4.0,  "load_kg": 38.0}
+  },
+  "horses": [
+    {"id": "sale_runner", "breed": "runner", "coat": "dun", "price_cp": 240, "for_sale": true},
+    {"id": "sale_cob", "breed": "cob", "coat": "skewbald", "price_cp": 190, "for_sale": true},
+    {"id": "own_factor", "breed": "courser", "coat": "grey", "price_cp": 280, "owner": "maelis_coin",
+     "rail": {"want": [-31.0, -15.0], "search": 14.0, "road_min": 1.2}},
+    {"id": "own_knight", "breed": "vale", "coat": "chestnut", "price_cp": 220, "owner": "ser_aldric",
+     "rail": {"want": [31.0, 27.0], "search": 14.0, "road_min": 1.2}},
+    {"id": "own_caravaner", "breed": "garron", "coat": "black", "price_cp": 200, "owner": "tessa_road",
+     "rail": {"want": [33.0, -13.0], "search": 14.0, "road_min": 1.2}}
+  ],
+  "taking": {
+    "doc": "Another's horse. magnitude: the deed's weight (the watch's fine follows it). notice_min: how long before the owner misses her. know_m: how near the owner knows her in clear daylight (the weather and the dark shorten it, WeatherActs.sight). alone_m: a taken horse left this far from her rider, with her owner by, is led home. ask_every_min: how often the owner asks aloud. reward_share: what the owner offers for her back, of her price (once per horse). buy_share: what the owner asks to let the one found under him keep her. fence_notoriety: how well known a horse is to a buyer of stolen goods. back_days: how long until a sold horse is bought back and stands at her rail again. lead_m: she must be this near to be handed over.",
+    "magnitude": 1.5, "notice_min": 45, "know_m": 16.0, "alone_m": 9.0, "ask_m": 30.0, "ask_every_min": 180,
+    "reward_share": 0.12, "buy_share": 1.2, "fence_notoriety": 0.6, "back_days": 14, "lead_m": 30.0, "rail_m": 9.0
+  },
+  "stolen": {
+    "doc": "The player's own horse. She is only at risk loose at night (from_h to to_h), town_m or more from the middle of the town, in a lawless time, with nobody within watch_m of her. The sign always comes first (sign_from_h on, at least warn_min before) and holds for sign_days. chance: per such night. rest_days: after one theft nobody tries again for so long. den_m: how far off she is kept. buy_share: what the man who has her asks, of her price. asleep: the hours he sleeps. found_days: after so long the stablemaster has bought her back, and asks found_share of her price for her.",
+    "from_h": 21, "to_h": 5, "sign_from_h": 16, "warn_min": 120, "sign_days": 3, "sign_m": 9.0, "town_m": 42.0, "watch_m": 45.0,
+    "chance": 0.35, "rest_days": 20, "den_m": [85.0, 150.0], "tracks_m": 7.0, "buy_share": 0.4, "asleep": [23, 4],
+    "found_days": 10, "found_share": 0.25, "den_reach_m": 3.2
+  },
+  "bags": {
+    "doc": "Saddlebags, a pair to a horse. laden_drain: what full bags add to the stamina a gait costs her. reach_m and behind_m: they are opened at her side behind the saddle (she is mounted at the shoulder).",
+    "price_cp": 35, "laden_drain": 0.25, "reach_m": 2.2, "behind_m": 0.35
+  }
+}

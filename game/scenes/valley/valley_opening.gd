@@ -87,6 +87,9 @@ func apply_slot(slot: int) -> Dictionary:
 	op["preset"] = preset
 	director.register_player(slot, pid, op)
 	results[slot] = op
+	var known: Dictionary = (s as Object).get_meta(&"tie_partners") if (s as Object).has_meta(&"tie_partners") else {}
+	known[slot] = partner_key(slot)          # JourneyPurse.capture takes it along: the Flagon knows whose old pupil he is
+	(s as Object).set_meta(&"tie_partners", known)
 	return op
 
 

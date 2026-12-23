@@ -214,6 +214,32 @@ void World::party_pos(const Party& p, Tick t, i32& x, i32& z) const {
     z = p.z + (i32)((i64)(g.z - p.z) * el / span);
 }
 
+bool World::road_weather_at(i32 x, i32 z) const {
+    if (!road_weather.known || map.empty()) return false;
+    const size_t pi = map.province_at(x, z);
+    if (pi >= provinces.size()) return false;
+    for (auto& s : slots) {
+        if (!(s.flags & PSF_ACTIVE) || !s.focus_province) continue;
+        if (id_index(s.focus_province) == pi) return true;
+        for (EntityId n : province(s.focus_province).neighbours) if (id_index(n) == pi) return true;
+    }
+    return false;
+}
+
+bool World::over_mountain(i32 ax, i32 az, i32 bx, i32 bz) const {
+    if (map.empty()) return false;
+    const i64 dx = (i64)bx - ax, dz = (i64)bz - az;
+    const i64 len = (i64)isqrt_u64((u64)(dx * dx + dz * dz)), step = map.cell_vox, end = 2 * step;
+    i64 high = 0;
+    for (i64 d = end; d <= len - end; d += step) {
+        const u8 b = map.biome[(size_t)map.cell_of((i32)(ax + dx * d / len), (i32)(az + dz * d / len))];
+        if (b == BC_MOUNTAIN) return true;
+        high = b == BC_UPLAND ? high + step : 0;
+        if (high >= 4096) return true;
+    }
+    return false;
+}
+
 // Home province of an issuer (§8.1). Partition index; -1 = homeless partition.
 i32 World::province_index_of(EntityId e) const {
     switch (id_type(e)) {
@@ -956,6 +982,12 @@ i8 fact_valence(const World& w, const Person& p, const Event& e) {
         if (p.liege == e.actors[0].id) return (i8)cl(15 + t[T_AMBITIOUS] / 5);
         return 0;
     case EK_SACKED: return p.liege == e.actors[1].id ? (i8)(home ? -70 : -30) : (i8)cl(t[T_KIND] < 0 ? 10 : -10);
+    case EK_SIEGE_LAID:
+        if (p.liege == e.actors[1].id) return (i8)(home ? -55 : -20);
+        return p.liege == e.actors[0].id ? (i8)cl(10 + t[T_BOLD] / 5) : 0;
+    case EK_SIEGE_LIFTED:
+        if (p.liege == e.actors[0].id) return (i8)(home ? 50 : 20);
+        return p.liege == e.actors[1].id ? (i8)-10 : 0;
     case EK_EXECUTION: return (i8)cl(-t[T_KIND] / 2 - t[T_HONEST] / 5 + (t[T_LOYAL] > 0 ? t[T_LOYAL] / 5 : 0));
     case EK_PLOT_REVEALED: return p.liege == e.actors[0].id ? (i8)cl(t[T_LOYAL] / 3) : 0;
     case EK_FAMINE: return home ? (i8)-35 : 0;

@@ -37,7 +37,7 @@ class RegionKernel : public RefCounted {
 	std::vector<float> job_f[11];
 	std::vector<uint8_t> job_kind, job_dir;
 
-	int material(int64_t ci, int64_t cj, double x, double z, double hh, double rd, double rv, double sl, int unit, int k, double w, double wl, double fl, double dr, double rk, double ms) const;
+	int material(int64_t ci, int64_t cj, double x, double z, double hh, double rd, double rv, double sl, int unit, int k, double w, double wl, double fl, double dr, double rk, double ms, double cv) const;
 
 protected:
 	static void _bind_methods();
@@ -52,13 +52,15 @@ public:
 	// Returns [mesh arrays, lowest y, highest y].
 	static Array mesh_tiles(const Dictionary &field, const Dictionary &tables, const PackedInt32Array &tiles);
 	static PackedFloat32Array node_heights(const Dictionary &field, int ni0, int nj0, int nw, int nh, double mul);
+	static PackedFloat32Array bend_nodes(const Dictionary &field);
+	static PackedByteArray bent_cells(const Dictionary &field);
 	static double vnoise(double x, double z, int64_t s);
 	// VoxelTerrainField._find_bumps for a page (RegionPageField): single cells standing above or sunk below all four
 	// neighbours in the tiles `ids`, never within `apron` cells of the page's border; flat [ci, cj, new height, ...]
 	// in the GDScript's order (tile by tile as listed, row by row).
 	static PackedInt32Array find_bumps(const Array &tiles_h, const PackedInt32Array &ids, int apron);
 	// The version of this kernel's contract with the scripts (RegionPageField.KERNEL_ABI). Raise both together.
-	static int abi() { return 9; }   // 9: rock steps up to a metre; 8: small steps in rock too; 7: small steps in the colour of their top (and the shore, water lane); 6: banks that lie back, a waterline that wanders; 5: jointed tors; 4: mesa caps in ledges, landforms eased on the shoulders (3: landforms, lakes and pools)
+	static int abi() { return 12; }   // 12: the open ground's cover follows the land; 11: bare rock bends too, in planes (cell flag 3); 10: natural ground bends (bend_nodes); 9: rock steps up to a metre; 8: small steps in rock too; 7: small steps in the colour of their top (and the shore, water lane); 6: banks that lie back, a waterline that wanders; 5: jointed tors; 4: mesa caps in ledges, landforms eased on the shoulders (3: landforms, lakes and pools)
 
 	// The design grids of a page (or any lattice of `step` metres), filled on any number of threads:
 	//   design_begin(...)       sizes the grids; nodes i0..i1 x j0..j1 will be filled, node (i, j) at

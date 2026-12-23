@@ -180,7 +180,7 @@ func card_spec() -> Dictionary:
 	var body := ""
 	if _mode == "inn":
 		var s := _session()
-		var rate := int(s.surfaces.room_rate(&"sunken_flagon")) if s != null and s.surfaces != null else 0
+		var rate := int(s.surfaces.room_rate(&"sunken_flagon", _slot())) if s != null and s.surfaces != null else 0
 		var purse := int(s.surfaces.coin_of(_slot())) if s != null and s.surfaces != null and s.surfaces.has_player(_slot()) else 0
 		facts.append({"k": word("fact_purse"), "v": "%d" % purse})
 		title = word("inn_title")
@@ -190,6 +190,9 @@ func card_spec() -> Dictionary:
 			# instead of offering a room action_rest_tavern would refuse (one rule, ValleyLaw.refuses_rest).
 			var law := ValleyLaw.of(s) if s != null else null
 			var wanted := law != null and law.refuses_rest(_slot())
+			var terms := ValleyRegard.room_words(s, _slot(), "room_card") if s != null else ""   # cloud X rank: said at the door
+			if terms != "":
+				body += " " + terms
 			choices.append({"id": "sleep", "text": word("inn_sleep", {"rate": rate, "wake": clock_text(ValleyOrientation.WAKE_HOUR * 60)}),
 				"enabled": purse >= rate and not wanted,
 				"hint": word("inn_wanted") if wanted else ("" if purse >= rate else word("inn_short", {"rate": rate, "purse": purse}))})
@@ -253,14 +256,17 @@ func wait(minutes: int) -> Dictionary:
 		_toast(why)
 		return {"ok": false, "error": why}
 	var m := clampi(minutes, 0, MAX_WAIT_MIN)
-	var res := ValleyOrientation.pass_minutes(host, m)
+	var res := ValleyOrientation.pass_then(host, m, ValleyOrientation.WAIT_TITLE, ValleyOrientation.WAIT_LINE, _waited.bind(m))
+	res["id"] = "wait"
+	return res
+
+
+func _waited(m: int) -> void:
 	var now := ValleyOrientation.visible_minute(host)
 	_toast(word("waited", {"h": m / 60, "m": m % 60, "now": clock_text(now)}) if m % 60 != 0 else word("waited_h", {"h": m / 60, "now": clock_text(now)}))
 	var hud: Variant = host.get(&"hud")
 	if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"refresh") and host.has_method(&"current_camera_label"):
 		(hud as Object).call(&"refresh", _session(), host.get(&"world"), host.call(&"current_camera_label"), bool(host.get("_in_dungeon")))
-	res["id"] = "wait"
-	return res
 
 
 func _on_dismissed() -> void:

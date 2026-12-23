@@ -253,8 +253,9 @@ static func board_ratios(rec: Dictionary, chronicle: Object) -> Dictionary:
 	return out
 
 
-## Opens (or re-prices) the settlement's market in ValleySurfaces from its prices. Returns the market id.
-static func open_market(surfaces: ValleySurfaces, rec: Dictionary, chronicle: Object = null) -> StringName:
+## Opens (or re-prices) the settlement's market in ValleySurfaces from its prices, in the season of `sky` (cloud WE: the session,
+## or whatever carries the weather; null: a price over the year). Returns the market id.
+static func open_market(surfaces: ValleySurfaces, rec: Dictionary, chronicle: Object = null, sky: Object = null) -> StringName:
 	var cf := cfg()
 	var pr := SettlementPeople.prices_for(rec, chronicle)
 	var own: Array = rec.get("goods", [])
@@ -262,7 +263,7 @@ static func open_market(surfaces: ValleySurfaces, rec: Dictionary, chronicle: Ob
 	var stock := {}
 	var board := board_ratios(rec, chronicle)
 	for g: StringName in ValleySurfaces.BASE_PRICES:
-		mult[g] = int(round(float(board.get(String(g), pr.get(String(g), 1.0))) * float(ValleySurfaces.BP)))
+		mult[g] = int(round(float(board.get(String(g), pr.get(String(g), 1.0))) * ValleyWeSeasons.worth(sky, String(g)) * float(ValleySurfaces.BP)))
 		stock[g] = int(cf.get("stock_own", 30)) if String(g) in own else int(cf.get("stock_other", 4))
 	var coins: Array = cf.get("merchant_coin_by_wealth", [300, 600, 1200, 2400])
 	var mid := market_id(rec)
@@ -285,16 +286,16 @@ static func bed_rate(rec: Dictionary, service: Dictionary, chronicle: Object = n
 	return maxi(1, int(round(float(service.get("price_hint", ValleySurfaces.INN_ROOM_RATE)) * m)))
 
 
-static func buy(surfaces: ValleySurfaces, slot: int, rec: Dictionary, good: String, qty := 1, chronicle: Object = null) -> Dictionary:
-	return _trade(surfaces, slot, rec, &"buy", good, qty, chronicle)
+static func buy(surfaces: ValleySurfaces, slot: int, rec: Dictionary, good: String, qty := 1, chronicle: Object = null, sky: Object = null) -> Dictionary:
+	return _trade(surfaces, slot, rec, &"buy", good, qty, chronicle, sky)
 
 
-static func sell(surfaces: ValleySurfaces, slot: int, rec: Dictionary, good: String, qty := 1, chronicle: Object = null) -> Dictionary:
-	return _trade(surfaces, slot, rec, &"sell", good, qty, chronicle)
+static func sell(surfaces: ValleySurfaces, slot: int, rec: Dictionary, good: String, qty := 1, chronicle: Object = null, sky: Object = null) -> Dictionary:
+	return _trade(surfaces, slot, rec, &"sell", good, qty, chronicle, sky)
 
 
-static func _trade(surfaces: ValleySurfaces, slot: int, rec: Dictionary, op: StringName, good: String, qty: int, chronicle: Object) -> Dictionary:
-	var mid := open_market(surfaces, rec, chronicle)
+static func _trade(surfaces: ValleySurfaces, slot: int, rec: Dictionary, op: StringName, good: String, qty: int, chronicle: Object, sky: Object = null) -> Dictionary:
+	var mid := open_market(surfaces, rec, chronicle, sky)
 	var c0 := surfaces.coin_of(slot)
 	var g0 := surfaces.goods_of(slot, StringName(good))
 	var err := surfaces.submit(slot, op, {source = &"market", good = StringName(good), qty = qty, market = mid})
@@ -346,7 +347,7 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 	var sf: ValleySurfaces = s.get(&"surfaces")
 	var slot := _slot()
 	var rec: Dictionary = pt["rec"]
-	var mid := open_market(sf, rec, _chronicle())
+	var mid := open_market(sf, rec, _chronicle(), s)
 	var m := sf.market_of(mid)
 	var goods := tradable((pt["stall"] as Dictionary).get("goods", []), rec)
 	var choices: Array = []
@@ -427,7 +428,7 @@ func _on_choice(id: String) -> void:
 		return
 	var op := id.get_slice(":", 0)
 	var good := id.get_slice(":", 1)
-	var r := buy(sf, slot, pt["rec"], good, 1, _chronicle()) if op == "buy" else sell(sf, slot, pt["rec"], good, 1, _chronicle())
+	var r := buy(sf, slot, pt["rec"], good, 1, _chronicle(), _session()) if op == "buy" else sell(sf, slot, pt["rec"], good, 1, _chronicle(), _session())
 	_reconcile(slot)
 	_foley(&"coin_clink" if bool(r["ok"]) else &"button_click")
 	var line := ""
@@ -450,13 +451,16 @@ func rest_here(pt: Dictionary) -> Dictionary:
 	var r := rest(sf, slot, pt["rec"], pt["service"], _chronicle())
 	_reconcile(slot)
 	if bool(r["ok"]):
-		ValleyOrientation.after_rest(host, int(r["rest_count_before"]))
-		_toast(word("rested") % [place_name(pt["rec"]), int(r["paid"])])
-		if host.has_method(&"request_valley_autosave"):
-			host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_SLEEP, word("rest_save") % place_name(pt["rec"]), true)
+		ValleyOrientation.after_rest(host, int(r["rest_count_before"]), _woken.bind(pt, int(r["paid"])))
 	else:
 		_toast(word("no_bed") % [place_name(pt["rec"]), int(r["rate"])])
 	return r
+
+
+func _woken(pt: Dictionary, paid: int) -> void:
+	_toast(word("rested") % [place_name(pt["rec"]), paid])
+	if host.has_method(&"request_valley_autosave"):
+		host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_SLEEP, word("rest_save") % place_name(pt["rec"]), true)
 
 
 func _reconcile(slot: int) -> void:

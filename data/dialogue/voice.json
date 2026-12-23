@@ -666,6 +666,14 @@
         "symbol": "address.friend"
       },
       {
+        "when": "listener.local",
+        "symbol": "address.local"
+      },
+      {
+        "when": "listener.rank >= 1",
+        "symbol": "address.local"
+      },
+      {
         "when": "speaker.role in [role.ruler, role.noble]",
         "symbol": "address.from_noble"
       },

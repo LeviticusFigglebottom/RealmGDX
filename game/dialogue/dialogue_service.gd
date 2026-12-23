@@ -42,6 +42,8 @@ var coin_word := "crowns"
 ## {settlement, goods: [{good, now_cp, base_cp, delta_pct, band, cause_kind, cause_place}], mover, cheap_good,
 ## dear_place, dear_place_pays_more}). Unset (the inn, headless tests without a Chronicle): the people's own facts.
 var price_board_fn: Callable = Callable()
+## (teller) -> [{text}]: what troubles the town and why, from the Chronicle's causes (TownReasons; ValleyDeeds sets it).
+var reasons_fn: Callable = Callable()
 ## The weather people see over their heads: Callable() -> String (a WeatherClimateSim state). Unset: `overrides`, else clear.
 var weather_fn: Callable = Callable()
 ## () -> Dictionary: the feast the town keeps today or speaks of beforehand (TownFeast.at), the `feast` scope of a line.
@@ -59,6 +61,13 @@ var attitude_seq := 0
 ## (player_id, cause) -> int: the fine the arrest card asks, when a host keeps a charge sheet (the valley's law asks
 ## for every charge it holds, not only the warrant's own crime). Unset: arrest_fine(cause).
 var arrest_fine_fn: Callable = Callable()
+## (player_id, npc) -> what this one could tell of the player's crimes, for a host that keeps a charge sheet (the
+## valley's law): {bribe: {events, price, label, grave, victim}, threaten: {events, label, ...}}, a verb left out when
+## it has nothing to be about. With it Bribe and Threaten are about that knowledge (_silence). Unset or {}: as ever.
+var stake_fn: Callable = Callable()
+## (player_id, npc, verb, ok, told, stake) -> String: the deed just submitted is applied and answered for; what the
+## player is told of it.
+var silence_fn: Callable = Callable()
 
 
 func _init(p_store: Object, p_grammar: Object = null) -> void:
@@ -207,12 +216,18 @@ func _label(c: Dictionary, symbol: String, fallback: String) -> String:
 
 # ---------------------------------------------------------------- open
 
+## Whether the talk now going on is the first these two ever had (courting is offered from the second on, cloud Z).
+func is_first_meeting(player_id: int, npc: int) -> bool:
+	return bool((sessions.get(_key(player_id, npc), {}) as Dictionary).get("first_meeting", false))
+
+
 func _open(player_id: int, npc: int) -> Dictionary:
 	var sess := {"player": player_id, "npc": npc, "turn": 0, "strikes": 0, "topic": "greet", "last_fact": {}}
 	sessions[_key(player_id, npc)] = sess
 	var lines: Array = []
 	var c := _ctx(player_id, npc, sess)
 	var first_meeting := not bool(c.rel.met_before)
+	sess["first_meeting"] = first_meeting
 	var mem := memory(player_id)
 	# A guard with an arrest goal on this player skips the chat (deed_surfacing mention_rules guard_exception).
 	var goal: Dictionary = store.goals_of(npc)
@@ -477,6 +492,8 @@ func _menu(player_id: int, npc: int, c: Dictionary, sess: Dictionary) -> Array:
 			m.append({"id": "topic:prices", "label": _label(c, "menu.prices", "Prices")})
 		if not _wanted_situation(npc).is_empty():
 			m.append({"id": "topic:work", "label": _label(c, "menu.work", "Work")})
+		if reasons_fn.is_valid() and TownReasons.knows(role, String(c.place.building_role)):
+			m.append({"id": "topic:reasons", "label": ValleyWarCampaign.words("reasons.menu")})
 		if _town_troubled():
 			m.append({"id": "topic:town", "label": _label(c, "menu.town", "How are things here?")})
 	if not _about_player_rows(player_id, npc).is_empty():
@@ -484,8 +501,10 @@ func _menu(player_id: int, npc: int, c: Dictionary, sess: Dictionary) -> Array:
 	if not (sess.get("last_fact", {}) as Dictionary).is_empty() and int(sess.last_fact.get("cause_event", 0)) != 0:
 		m.append({"id": "topic:why", "label": _label(c, "menu.why", "Why?")})
 	m.append({"id": "attitude:charm", "label": _label(c, "menu.charm", "Charm")})
-	m.append({"id": "attitude:bribe", "label": _label(c, "menu.bribe", "Bribe (10 crowns)")})
-	m.append({"id": "attitude:threaten", "label": _label(c, "menu.threaten", "Threaten")})
+	var hush := _stake(player_id, npc, "bribe", sess)
+	var cow := _stake(player_id, npc, "threaten", sess)
+	m.append({"id": "attitude:bribe", "label": String(hush.label) if not hush.is_empty() else _label(c, "menu.bribe", "Bribe (10 crowns)")})
+	m.append({"id": "attitude:threaten", "label": String(cow.label) if not cow.is_empty() else _label(c, "menu.threaten", "Threaten")})
 	m.append({"id": "farewell", "label": _label(c, "menu.farewell", "Farewell")})
 	return m
 
@@ -535,6 +554,12 @@ func _choose(player_id: int, npc: int, choice: String) -> Dictionary:
 					_topic_work(player_id, npc, c, lines)
 				"why":
 					_topic_why(player_id, npc, c, sess, lines)
+				"reasons":
+					var told: Array = reasons_fn.call(npc) if reasons_fn.is_valid() else []
+					for r: Dictionary in told:
+						_line(lines, npc, String(r.text), "topic")
+					if told.is_empty():
+						_line(lines, npc, ValleyWarCampaign.words("reasons.quiet"), "topic")
 				"town":
 					_topic_town(player_id, npc, lines)
 				"ruler":
@@ -971,7 +996,7 @@ func _term(expr: String, vars: Dictionary, c: Dictionary) -> float:
 
 
 func attitude_p(verb: String, player_id: int, npc: int, c: Dictionary, extra: Dictionary = {}) -> float:
-	var s := attitude_score(verb, player_id, npc, c, extra)
+	var s := attitude_score(verb, player_id, npc, c, extra) + float(extra.get("add", 0.0))
 	var diff := maxf(float(store.knob("dialogue.persuasion_difficulty", 1.0)), 0.01)
 	var p := clampf(clampf(0.5 + s / 200.0, 0.03, 0.97) / diff, 0.0, 1.0)
 	# cloud SK: a charm perk adds to the chance of its own verb (never past 0.97 unless it already was).
@@ -992,6 +1017,10 @@ func sk_fx(player_id: int, key: String, ident: float) -> float:
 func _witnesses(agent: int, target: int) -> Array:
 	if witness_fn.is_valid():
 		return witness_fn.call(agent, target)
+	return venue_witnesses(agent, target)
+
+
+func venue_witnesses(agent: int, target: int) -> Array:
 	var out: Array = []
 	for id in store.people_at(store.venue):
 		if id == agent or id == target or store.is_player(id):
@@ -1002,8 +1031,83 @@ func _witnesses(agent: int, target: int) -> Array:
 	return out
 
 
+## What `verb` would be about with this one now (stake_fn), {} when nothing, or when they have said no this talk.
+func _stake(player_id: int, npc: int, verb: String, sess: Dictionary) -> Dictionary:
+	if not stake_fn.is_valid() or sess.has("no_" + verb):
+		return {}
+	return (stake_fn.call(player_id, npc) as Dictionary).get(verb, {})
+
+
+## The chance that they agree to keep quiet. Coin: the asking price is already fair, so more of it than four days'
+## living adds nothing; an honest one is hard to buy, harder over a grave crime or one done to them. Fear: Threaten's own.
+func silence_p(verb: String, player_id: int, npc: int, c: Dictionary, st: Dictionary) -> float:
+	if verb != "bribe":
+		return attitude_p(verb, player_id, npc, c)
+	var income := maxf(float(store.persons[npc].wealth) / 65536.0 / 30.0, 0.5)
+	var add := -0.6 * float(maxi(grammar.pole_value(c, "honest"), 0)) - (20.0 if bool(st.get("grave", false)) else 0.0) - (10.0 if bool(st.get("victim", false)) else 0.0)
+	return attitude_p(verb, player_id, npc, c, {"r": minf(float(st.price) / income, 4.0), "add": add})
+
+
+## "Silencing a witness" (docs/cloud/x/law.md): Bribe and Threaten when they are about what this one knows. Taken, the
+## deed carries the crimes they will keep quiet about (PeopleSim.apply_deed). Refused, an honest one or a guard, and
+## anyone threatened, tells the watch: a crime of its own. The answer is the same all day, so asking again is no new throw.
+func _silence(player_id: int, npc: int, verb: String, st: Dictionary, c: Dictionary, sess: Dictionary, lines: Array) -> bool:
+	var pays := verb == "bribe"
+	var coin := int(st.price) if pays else 0
+	if pays and int(store.persons[player_id].wealth) < coin * E.FX_ONE:
+		_line(lines, npc, _say(c, "haggle.no_coin", _seed(npc, "nocoin"), player_id), "attitude")
+		return false
+	var p := silence_p(verb, player_id, npc, c, st)
+	var ok := R.Local.new(_seed(npc, "silence_" + verb, int(st.events[0]), player_id)).unit() < p
+	attitude_seq += 1
+	last_attitude = {"seq": attitude_seq, "verb": verb, "ok": ok, "npc": npc, "player": player_id, "p": p}
+	var watch := String(c.speaker.role) in ["role.guard", "role.soldier"]
+	var honest: int = grammar.pole_value(c, "honest")
+	var told := not ok and (not pays or watch or honest >= 30)
+	var ends := false
+	var sym := "attitude.bribe.taken" if pays else "attitude.threaten.cowed"
+	var feel := "sly" if pays else "afraid"
+	if not ok:
+		if pays:
+			sym = "attitude.bribe.insulted" if told else "attitude.bribe.refused"
+			feel = "angry" if told else "stern"
+		elif watch:
+			sym = "attitude.threaten.arrest"
+			feel = "stern"
+		else:
+			ends = grammar.pole_value(c, "timid") >= 50
+			sym = "attitude.threaten.flees" if ends else "attitude.threaten.defiant"
+			feel = "afraid" if ends else "angry"
+		sess["no_" + verb] = true
+	_line(lines, npc, _say(c, sym, _seed(npc, sym, int(sess.turn)), player_id), "attitude", feel)
+	if ok or told:
+		var d := {"kind": "Bribe" if pays else "Threaten", "subkind": "silence" if ok else "refused", "agent": player_id, "targets": [npc],
+			"place": store.venue, "magnitude": 0.3 if pays else 0.3 + 0.5 * float(c.listener.infamy), "payload": [coin if ok else 0, 0],
+			"witnesses": _witnesses(player_id, npc) + ([npc] if told else []), "trace": 2 if told else 1, "cause": int(st.events[0]),
+			"slot": store.slot_of(player_id)}
+		if ok:
+			d["silences"] = (st.events as Array).duplicate()
+		store.submit_deed(d)
+	if silence_fn.is_valid():
+		_line(lines, 0, String(silence_fn.call(player_id, npc, verb, ok, told, st)), "law")
+	return ends or (not ok and _strike(player_id, npc, c, sess, lines))
+
+
+## A failed try is a strike; at the last the speaker has had enough. True when that ends the talk.
+func _strike(player_id: int, npc: int, c: Dictionary, sess: Dictionary, lines: Array) -> bool:
+	sess.strikes = int(sess.strikes) + 1
+	if int(sess.strikes) < int(attitudes.get("strikes", {}).get("max", 3)) + int(sk_fx(player_id, "charm.patience_add", 0.0)):  # cloud SK
+		return false
+	c.refusal = {"reason": "fed_up"}
+	_line(lines, npc, _say(c, "refusal.fed_up", _seed(npc, "fed_up"), player_id), "refusal", "angry")
+	return true
+
+
 ## Returns true if the conversation ends.
 func _attitude(player_id: int, npc: int, verb: String, c: Dictionary, sess: Dictionary, lines: Array) -> bool:
+	var about := _stake(player_id, npc, verb, sess)
+	if not about.is_empty():
+		return _silence(player_id, npc, verb, about, c, sess, lines)
 	var rng := R.Local.new(_seed(npc, "persuade_" + verb, int(sess.turn), player_id))   # dialogue.persuasion (local)
 	var roll := rng.unit()
 	var coin := 10
@@ -1060,13 +1164,7 @@ func _attitude(player_id: int, npc: int, verb: String, c: Dictionary, sess: Dict
 				"trace": 2 if sym3 == "attitude.threaten.flees" else 1, "slot": store.slot_of(player_id)})
 			if ends:
 				return true
-	if not ok:
-		sess.strikes = int(sess.strikes) + 1
-		if int(sess.strikes) >= int(attitudes.get("strikes", {}).get("max", 3)) + int(sk_fx(player_id, "charm.patience_add", 0.0)):  # cloud SK
-			c.refusal = {"reason": "fed_up"}
-			_line(lines, npc, _say(c, "refusal.fed_up", _seed(npc, "fed_up"), player_id), "refusal", "angry")
-			return true
-	return false
+	return not ok and _strike(player_id, npc, c, sess, lines)
 
 
 # ---------------------------------------------------------------- arrest (crime chain: guard response)

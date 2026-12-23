@@ -9,7 +9,7 @@ const E := preload("res://people/people_enums.gd")
 const Judge := preload("res://people/deed_judge.gd")
 
 ## How a player looks to the people around them (morphology, kit, how witnesses saw them): the store's per-person
-## extras, key "player_look" = {morph: {soot, glow, scars}, armed, armour, wet, bloodied, look_phrase}, written by
+## extras, key "player_look" = {morph: {soot, rot, glow, scars}, armed, armour, wet, bloodied, look_phrase}, written by
 ## the Bubble when a player joins. It travels with the store's snapshot and delta (MULTIPLAYER_READY rule 1: no
 ## process-wide per-player state).
 static func player_look(store: Object, player_id: int) -> Dictionary:
@@ -76,8 +76,9 @@ static func listener(store: Object, player_id: int, speaker_id: int = 0) -> Dict
 	var d := {
 		"id": player_id, "name": store.display_name(player_id), "epithet": "the stranger",
 		"fame": clampf(float(p.fame) / 65536.0, 0.0, 1.0), "infamy": clampf(float(p.infamy) / 65536.0, 0.0, 1.0),
-		"rank": 0, "bounty": 0, "background": String(ex.get("background", "nobody")),
+		"rank": int(ex.get("rank", 0)), "rank_title": String(ex.get("rank_title", "")), "local": bool(ex.get("local", false)), "bounty": 0, "background": String(ex.get("background", "nobody")),
 		"morph.soot": bool(morph.get("soot", false)), "morph.glow": bool(morph.get("glow", false)),
+		"morph.rot": bool(morph.get("rot", false)),
 		"morph.scars": int(morph.get("scars", 0)), "armed": bool(look.get("armed", false)),
 		"armour": String(look.get("armour", "none")), "bloodied": bool(look.get("bloodied", false)),
 		"wet": bool(look.get("wet", false)), "outlaw": (int(p.flags) & E.P_OUTLAW) != 0,
@@ -101,8 +102,8 @@ static func rel(store: Object, speaker_id: int, player_id: int, memory: Object =
 	var days := 999
 	if memory != null:
 		days = memory.days_since_talk(speaker_id, store.day_of(store.tick))
-	if days >= 999 and not KnownHere.of(store, player_id).is_empty():
-		days = 1                           # they spoke only the other day, before the journey began
+	if days >= 999 and (not KnownHere.of(store, player_id).is_empty() or bool((store.extra.get(player_id, {}) as Dictionary).get("local", false))):
+		days = 1                         # cloud X rank: a journey that took up a life here: they have known each other for years
 	return {"opinion": int(r.get("opinion", 0)) / 10, "familiarity": int(r.get("familiarity", 0)), "bonds": bonds,
 		# Met = this player has talked with them (per-player memory); seeing someone commit a crime is not meeting.
 		"met_before": days < 999 if memory != null else int(r.get("familiarity", 0)) >= 12, "days_since_last_talk": days}

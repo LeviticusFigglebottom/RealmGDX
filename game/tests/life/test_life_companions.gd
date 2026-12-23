@@ -220,7 +220,13 @@ func _run() -> void:
 	var before := {}
 	for m: Dictionary in cp.get_party(slot):
 		before[String(m["companion_id"])] = int(m["approval"])
+	LJ.dry_sky(v)                             # this is of what they think of a fire, not of rain
 	var n5 := life.spoken.size()
+	# The fine is in the purse before the fire: whoever looks on calls the watch at once, and its card reads the purse as
+	# it opens (a short one leaves only the cells, and the party camps without him).
+	if _purse(v) < 900:
+		v.session.surfaces.credit_coin(slot, 900 - _purse(v))
+		v.session.purse.reconcile(slot)
 	await LJ.walk_to(self, v, ValleyDeeds.GRANARY_POS, 2.0)
 	await LJ.press(self, v, &"interact")
 	var granary_ok := "burn" in LJ.card_ids(v)

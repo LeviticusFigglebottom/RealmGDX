@@ -84,7 +84,7 @@ static func nightly(s: Object) -> void:
 			var keen := victim == id or E.pole(t, &"honest") >= 30 or E.pole(t, &"kind") >= 40 or E.pole(t, &"loyal") >= 50
 			if E.pole(t, &"fickle") >= 60 or s.token(int(s.persons[id].role)) == &"role.criminal":
 				keen = false
-			if not keen:
+			if not keen or keeps_quiet(s, id, int(r.event)):
 				continue
 			for g: int in guards:
 				if s.info_row(g, int(r.event)).is_empty():
@@ -111,6 +111,9 @@ static func nightly(s: Object) -> void:
 				cmds.append(c)
 	_sort_apply(s, cmds)
 	_fade_opinions_of_players(s, ids)
+	for k: Variant in s.silenced.keys():
+		if int(s.silenced[k]) > 0 and int(s.silenced[k]) <= int(s.tick) and not planted_fear_forever:
+			s.silenced.erase(k)                        # the fear has worn off
 	s.forget_events()
 
 
@@ -197,6 +200,39 @@ static func _actor(ev: Dictionary, role: int) -> int:
 		if int(a[1]) == role:
 			return int(a[0])
 	return 0
+
+
+## `who` took coin to see nothing (a Bribe that was taken: its payload holds the coin): they neither act on it nor tell it.
+## (QA: the sergeant pocketed ten coppers and fined the player for the bribe next morning.) Whoever else saw it may.
+static func is_bought(ev: Dictionary, who: int) -> bool:
+	if ev.is_empty() or int(ev.kind) != E.event_kind(&"Deed") or E.DEED_KINDS[int(ev.deed_kind)] != &"Bribe":
+		return false
+	var pay: Variant = ev.get("payload", [])
+	return pay is Array and not (pay as Array).is_empty() and int((pay as Array)[0]) > 0 \
+		and (ev.get("actors", []) as Array).any(func(a: Array) -> bool: return int(a[0]) == who and int(a[1]) != E.R_AGENT and int(a[1]) != E.R_WITNESS)
+
+
+## Tests only (test_life_silence, the planted faults): the mark is ignored by whoever tells; fear never ends.
+static var planted_mark_ignored := false
+static var planted_fear_forever := false
+const FEAR_MIN_DAYS := 1
+const FEAR_MAX_DAYS := 7
+
+
+## `who` says nothing of crime `ev_id`: they took coin over it, or are still afraid to speak (PersonStore.silence).
+## They neither tell it, nor act on it, nor stand up in court with it; what they know they still know.
+static func keeps_quiet(s: Object, who: int, ev_id: int) -> bool:
+	if is_bought(s.events.get(ev_id, {}), who):
+		return true
+	if planted_mark_ignored:
+		return false
+	var until := int(s.silenced.get("%d:%d" % [who, ev_id], -1))
+	return until == 0 or until > int(s.tick) or (until > 0 and planted_fear_forever)
+
+
+## How long a threat keeps this one quiet, in days: the timid longer, the bold hardly at all.
+static func fear_days(traits: Array) -> int:
+	return clampi(2 + maxi(E.pole(traits, &"timid"), 0) / 20 - maxi(E.pole(traits, &"bold"), 0) / 50, FEAR_MIN_DAYS, FEAR_MAX_DAYS)
 
 
 static func _is_crime_event(ev: Dictionary, s: Object = null) -> bool:
@@ -408,6 +444,8 @@ static func _tell_intent(s: Object, sp: int, members: Array, base_pm: int) -> Di
 		var agent := _actor(ev, E.R_AGENT)
 		if agent == sp and Judge.is_harmful(E.DEED_KINDS[int(ev.deed_kind)]):
 			continue                                   # nobody spreads their own crime
+		if keeps_quiet(s, sp, int(r.event)):
+			continue
 		if agent == listener:
 			continue                                   # nor tells the culprit about it
 		if (int(ev.flags) & E.E_SECRET) and E.pole(t, &"loyal") >= 40:
@@ -457,7 +495,7 @@ static func _guard_intent(s: Object, g: int) -> Dictionary:
 		if int(r.confidence) < ARREST_CONFIDENCE:
 			continue
 		var ev: Dictionary = s.events.get(int(r.event), {})
-		if not _is_crime_event(ev, s):
+		if not _is_crime_event(ev, s) or keeps_quiet(s, g, int(r.event)):
 			continue
 		if s.handled.has("%d:%d" % [g, int(r.event)]) or _warrant_holder(s, int(r.event)) != 0:
 			continue                                   # one warrant per crime, however many guards heard of it
@@ -532,6 +570,13 @@ static func apply_deed(s: Object, d: Dictionary) -> void:
 			_on_defeat(s, ev_id, agent, victim, d)
 		&"Yield":
 			_on_yield(s, ev_id, agent, victim)
+	# A witness silenced (DialogueService): the crimes the coin or the threat was about. Coin is for good, fear for days.
+	if s.persons.has(victim) and (kname == &"Threaten" or (kname == &"Bribe" and coin > 0)):
+		var about: Array = d.get("silences", [])
+		for q: Variant in about:
+			s.silence(victim, int(q), 0 if kname == &"Bribe" else int(s.tick) + fear_days(s.persons[victim].traits) * 1440)
+		if kname == &"Threaten" and not about.is_empty():
+			s.silence(victim, ev_id, int(s.tick) + fear_days(s.persons[victim].traits) * 1440)   # nor of the threat itself
 	if agent != 0 and s.is_player(agent) and Judge.is_crime(kname) and witnesses.size() > 0:
 		s.persons[agent].infamy = int(s.persons[agent].infamy) + mag / 4
 		s._touch("persons", agent)
