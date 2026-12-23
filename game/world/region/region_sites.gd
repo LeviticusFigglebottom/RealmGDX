@@ -75,7 +75,7 @@ var _used := {}                        # prefab key -> when its surfaces were la
 var _zipped := {}                      # prefab key -> its surfaces compressed (_zip)
 var _read := {}                        # ArrayMesh -> its surfaces read back once (mesh_arrays)
 var _inst_mesh := {}                   # variant prefab key -> WeakRef of its shared mesh (_instance_layer)
-var _props := {}                       # key -> part of the small props sites asked for (prop), and those named for the disk
+var _props := {}                       # key -> part of the small props sites asked for (prop_surfaces), and those named for the disk
 var _asked := {}
 var decode_ms := {}                    # prefab key -> ms its raw surfaces took to decode (once, on a site's worker)
 var drop_meshes := false               # let a prefab's own mesh go once read (when sites are merged, nothing draws it)
@@ -784,7 +784,7 @@ func mark_key_ready(key: String, no_visuals := false) -> void:
 ## A small prop for a site to merge by hand (SettlementDress; on the site's worker): {"pf", "arrays": [[arrays, glow]]}.
 ## Its surfaces are held once, no mesh stays, and RegionPager stores it and lets it go like a house (props_to_store,
 ## forget_idle_props).
-func prop(part: Dictionary) -> Dictionary:
+func prop_surfaces(part: Dictionary) -> Dictionary:
 	var key := part_key(part)
 	_mutex.lock()
 	_used[key] = Time.get_ticks_msec()        # before it is looked for: forget_idle_props leaves it alone from here on

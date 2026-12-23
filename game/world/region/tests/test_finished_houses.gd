@@ -140,14 +140,14 @@ func _props() -> void:
 	DirAccess.remove_absolute(_path(kit, p))
 	var plain := RegionSites.new()
 	var want := plain.mesh_arrays(plain.prefab(p)["mesh"])
-	var got := kit.prop(p)
+	var got := kit.prop_surfaces(p)
 	_ok(not want.is_empty() and _merged(got["arrays"]) == _merged(want) and (kit._prefabs[k] as Dictionary)["mesh"] == null, "F7 a prop's surfaces make what its mesh made in a town's merged dressing, and no mesh stays")
 	_ok(kit.forget_idle_props(0) == 0 and kit.held() == 1, "F7 planted, not on disk: it stays")
 	var todo := kit.props_to_store()
 	_ok(todo.size() == 1 and kit.props_to_store().is_empty() and kit.store_finished(todo[0]), "F7 it is named once for the disk, and goes there")
 	_ok(kit.forget_idle_props(60000) == 0 and kit.held() == 1, "F7 planted, asked for just now: it stays")
 	_ok(kit.forget_idle_props(0) == 1 and kit.held() == 0 and not kit._surfs.has(k), "F7 idle and on disk: it goes")
-	var again: Array = kit.prop(p)["arrays"]
+	var again: Array = kit.prop_surfaces(p)["arrays"]
 	_ok(again == got["arrays"] and _merged(again) == _merged(want) and kit.from_disk(k), "F7 asked for again it comes from disk, the same")
 
 
