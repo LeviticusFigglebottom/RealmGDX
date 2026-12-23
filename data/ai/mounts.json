@@ -31,7 +31,12 @@
     "doc": "What a beast's bite does to the horse (HorseWounds). hp: her strength in points of a wolf's damage. Under hurt_below she loses pace, down to `slowest` of it at nothing; a gallop still outruns a wolf (5.4 m/s). Under badly_below every bite may throw her rider: the `throws_after`th one does, one later from a war saddle, and the one that leaves her nothing always. Under spent_below she carries nobody. She never dies. Per minute of the world's clock she mends stall_hp_min in her stall (a night heals her) and field_hp_min elsewhere, there no further than field_up_to. Maud dresses her wounds for dressing_cp_per_hp. bolt_m: how far she runs from what bit her when she has thrown him.",
     "hp": 160.0, "hurt_below": 0.7, "badly_below": 0.35, "spent_below": 0.12, "slowest": 0.72,
     "throws_after": 2, "bolt_m": 28.0,
-    "stall_hp_min": 0.36, "field_hp_min": 0.12, "field_up_to": 0.6, "dressing_cp_per_hp": 0.15
+    "stall_hp_min": 0.36, "field_hp_min": 0.12, "field_up_to": 0.6, "dressing_cp_per_hp": 0.15,
+    "sounds": {
+      "doc": "when -> [cue, dB, heard to so many metres] (game/audio/deed_sounds.json). bite: the teeth, at the bite; cry: hers at a bite (not twice in 1.6 s); cry_badly: when she is badly hurt; throws: as she throws him; lands: as he strikes the ground; bolts: with the first beat of her run from it, in place of the gait's breath.",
+      "bite": ["bite_hide", 0.0, 24.0], "cry": ["horse_bitten", -2.0, 60.0], "cry_badly": ["horse_bitten", 1.0, 70.0],
+      "throws": ["horse_throws", 0.0, 80.0], "lands": ["rider_thrown", 0.0, 24.0], "bolts": ["horse_bolts", 0.0, 60.0]
+    }
   },
   "stable": {
     "id": "belorgard_stable", "name": "Harrow's Stable", "prop": "belorgard_stable",

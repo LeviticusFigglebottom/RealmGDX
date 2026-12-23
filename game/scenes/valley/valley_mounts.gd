@@ -717,7 +717,7 @@ func _on_bitten(lost: float, push: Vector3, point: Vector3, slot: int, horse_id:
 		(vfx as CombatFeedbackVfx).spawn_hit(point, (Vector3.UP - push).normalized(), "flesh", "horse")
 	var ab: Variant = host.get("audio_bridge") if host != null else null
 	if ab is WorldAudioBridge and is_instance_valid(ab):
-		(ab as WorldAudioBridge).on_combat_hit("flesh", point, slot)
+		_wound_sound("bite", point, slot)
 	horse_bitten.emit(slot, horse_id, lost)
 	var w := hb.wounds
 	if riding.has(slot) and w.badly() and (w.hp <= 0.0 or w.bad_bites >= _throws_after(slot)):
@@ -749,6 +749,11 @@ func _throw_rider(slot: int, hb: HorseBody, push: Vector3) -> void:
 		a.last_hit = a.last_hit.duplicate()
 		a.last_hit["push"] = push
 	dismount(slot, true, true)
+	var hv := voice(slot, hb.horse_id)
+	if hv != null:
+		hv.throws()
+	if a != null and not a.anim_event.is_connected(_on_rider_beat):
+		a.anim_event.connect(_on_rider_beat)
 	if a != null and a.vitals != null:
 		a.vitals.hp = maxf(1.0, a.vitals.hp - MountGear.rule("fall_hp", 10.0))
 	hb.wounds.bad_bites = 0
@@ -767,6 +772,21 @@ func _throw_rider(slot: int, hb: HorseBody, push: Vector3) -> void:
 	hb.call_to(Vector3(to.x, terrain.ground_y(to.x, to.z), to.z))
 	_toast(MountData.prompt("threw"))
 	thrown.emit(slot, hb.horse_id)
+
+
+## He strikes the ground: heard then, not when he leaves the saddle.
+func _on_rider_beat(kind: StringName, info: Dictionary) -> void:
+	if kind != &"body_fall":
+		return
+	var a := info["actor"] as RigActor
+	a.anim_event.disconnect(_on_rider_beat)
+	_wound_sound("lands", a.global_position, int(info["slot"]))
+
+
+func _wound_sound(when: String, at: Vector3, slot: int) -> void:
+	var row: Array = ((MountData.doc().get("wounds", {}) as Dictionary).get("sounds", {}) as Dictionary).get(when, [])
+	if row.size() >= 3:
+		play_mount(StringName(String(row[0])), at, slot, float(row[1]), float(row[2]))
 
 
 ## What the world's clock has moved since the last call mends every horse: a night slept beside her stall is a night for her.

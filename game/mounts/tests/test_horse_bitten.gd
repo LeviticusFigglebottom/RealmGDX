@@ -11,6 +11,8 @@ extends SceneTree
 ##   HB7  Maud dresses her wounds for coin; a night in the stall does it without
 ##   HB8  in a lair: what is lower than her belly has the horse, a bear or a troll has him
 ##   HB10 the spring at a rider is a leap, at a man on foot the low lunge
+##   HB11 each bite is heard as teeth in hide, with her cry; as she throws him her scream, then his fall as he strikes the
+##        ground, and her flight with the first beat of her run: each once, in this order (planted: his fall heard as he leaves the saddle)
 ##   HBP  planted: a jaw that passes over her back or a yard before her nose has nothing
 ##   godot --headless --path game --script res://mounts/tests/test_horse_bitten.gd
 
@@ -117,6 +119,25 @@ func _pack_dist() -> float:
 	return out
 
 
+var heard: Array = []                 # [cue, tick]
+
+func _on_heard(r: Dictionary) -> void:
+	if r.get("cue") is StringName:
+		heard.append([String(r["cue"]), Engine.get_physics_frames()])
+
+
+func _of(cue: String) -> Array:
+	return heard.filter(func(h: Array) -> bool: return h[0] == cue).map(func(h: Array) -> int: return int(h[1]))
+
+
+## The order she throws him in: "" or what is wrong with it.
+static func _wrong_order(throws: Array, lands: Array, bolts: Array) -> String:
+	if throws.size() != 1 or lands.size() != 1 or bolts.size() != 1:
+		return "thrown %d, landed %d, bolted %d times" % [throws.size(), lands.size(), bolts.size()]
+	var air := int(lands[0]) - int(throws[0])
+	return "" if air >= 12 and air <= 90 and int(bolts[0]) > int(throws[0]) else "in the air %d ticks, she runs %d after" % [air, int(bolts[0]) - int(throws[0])]
+
+
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "1")
 	lv = (ResourceLoader.load(VALLEY_SCENE) as PackedScene).instantiate() as LivingValley
@@ -149,6 +170,7 @@ func _run() -> void:
 	_ok("HB1", int(on_him[0]) >= 1 and bites.is_empty(), "on foot: %d blows on him, %d on her" % [on_him[0], bites.size()])
 
 	await _meet(true)
+	lv.audio_bridge.bridge_event.connect(_on_heard)
 	on_him[0] = 0
 	bites.clear()
 	var first := -1.0
@@ -175,6 +197,13 @@ func _run() -> void:
 	_ok("HB3", int(thrown[0]) == 1 and not vm.is_mounted(0) and said == MountData.prompt("threw") and a.vitals.hp >= 1.0 and hb.wounds.hp >= 0.0,
 		"after %d bites she throws him: \"%s\", he has %.0f, she %.0f" % [bites.size(), said, a.vitals.hp, hb.wounds.hp])
 	_ok("HB3", hb.global_position.distance_to(from) > 8.0, "she has run %.1f m in 6 s" % hb.global_position.distance_to(from))
+
+	var cries := _of("horse_bitten").size()
+	_ok("HB11", _of("bite_hide").size() == bites.size() and cries >= 1 and cries <= bites.size() and _of("horse_alarm_1").is_empty(), "%d bites: %d times teeth in hide, %d cries, no other blow of her nose" % [bites.size(), _of("bite_hide").size(), cries])
+	var wrong := _wrong_order(_of("horse_throws"), _of("rider_thrown"), _of("horse_bolts"))
+	_ok("HB11", wrong == "", "she screams, he strikes the ground, she runs: %s %s %s %s" % [_of("horse_throws"), _of("rider_thrown"), _of("horse_bolts"), wrong])
+	_ok("HBP", _wrong_order(_of("horse_throws"), _of("horse_throws"), _of("horse_bolts")) != "", "planted: his fall heard as he leaves the saddle is found")
+	lv.audio_bridge.bridge_event.disconnect(_on_heard)
 
 	await _meet(false)
 	hb.wounds.hp = 0.0

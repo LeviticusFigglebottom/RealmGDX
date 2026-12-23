@@ -130,7 +130,11 @@ func _on_footfall(beat: int, gait: StringName) -> void:
 				dust_puffs += 1
 	_note({"cue": String(cue), "gait": String(gait), "beat": beat, "kind": String(kind), "wet": wet, "dust": puffed,
 		"frame": body.frame(), "phase": snappedf(fposmod(body.stride_phase(), 1.0), 0.001)})
-	if beat == 0 and fast:
+	if beat == 0 and fast and _bolts > 0:
+		if _bolts == BOLT_BREATHS:
+			wound("bolts")
+		_bolts -= 1
+	elif beat == 0 and fast:
 		breaths += 1
 		var bcue := StringName("horse_breath_%d" % (1 + breaths % 2))
 		_play(bcue, body.global_position + body.forward() * 1.3 + Vector3(0.0, 1.6, 0.0), -3.0 if gait == &"gallop" else -9.0, HOOF_REACH_M)
@@ -158,10 +162,30 @@ func _on_flinched(hard: bool) -> void:
 	if _clock - _flinched_at < FLINCH_EVERY_S:
 		return
 	_flinched_at = _clock
-	if hard:
+	if body.wounds != null and body.wounds.by_teeth:
+		wound("cry_badly" if hard else "cry")
+	elif hard:
 		neigh(&"hurt")
 	else:
 		alarm()
+
+
+## What her wounds sound like (data/ai/mounts.json `wounds.sounds`): `when` cry, cry_badly, throws, bolts, from her mouth.
+func wound(when: String) -> void:
+	var row: Array = ((MountData.doc().get("wounds", {}) as Dictionary).get("sounds", {}) as Dictionary).get(when, [])
+	if row.size() < 3:
+		return
+	_play(StringName(String(row[0])), body.global_position + body.forward() * 1.3 + Vector3(0.0, 1.8, 0.0), float(row[1]), float(row[2]))
+	_note({"cue": String(row[0]), "gait": String(body.gait), "wound": when})
+
+
+## She has thrown him: the scream now, and the breath of her flight on the first beat of it.
+const BOLT_BREATHS := 3              # so many strides are breathed in horse_bolts
+var _bolts := 0
+func throws() -> void:
+	_neigh_due = -1.0
+	_bolts = BOLT_BREATHS
+	wound("throws")
 
 
 ## Something near has frightened her (a wolf's howl, a fight beside her): one hard blow through the nose.
