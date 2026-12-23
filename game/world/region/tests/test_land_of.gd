@@ -50,7 +50,7 @@ func _run() -> void:
 	_session()
 	var ch: Object = ClassDB.instantiate("Chronicle")
 	ch.call(&"set_threads", 2)
-	_ok(bool(ch.call(&"create_with", DataRoot.preset_path("old_empire"), 7, DataRoot.schema_path(), PackedStringArray())), "a world to ask of")
+	_ok(bool(ch.call(&"create_with", DataRoot.preset_path("old_empire"), 7, DataRoot.schema_path(), {})), "a world to ask of")
 	_atlas(ch)
 	_roads(ch)
 	_talk()
