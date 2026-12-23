@@ -87,14 +87,14 @@ void FigureCloth::need(const PackedVector3Array &p, float *a, float *b) const {
 	};
 	Round high[10], deep[16];
 	Vector3 back;
-	const float tip = 0.07f * kneels(p, back); // on the knees the head of the shin stands out before the joint
+	const float knees = kneels(p, back), tip = 0.07f * knees, cap = 0.02f * knees; // on the knees the head of the shin stands out before the joint
 	for (int l = 0; l < 2; l++) {
 		const Vector3 hip = p[l * 3], knee = p[l * 3 + 1], ankle = p[l * 3 + 2];
 		high[l * 3] = { hip.lerp(knee, 0.6f), thigh * 1.08f };
 		high[l * 3 + 1] = { knee, thigh };
 		high[l * 3 + 2] = { knee.lerp(ankle, 0.35f), shin };
 		high[6 + l * 2] = { knee.lerp(ankle, 0.2f), shin };
-		high[7 + l * 2] = { knee + (knee - ankle).normalized() * tip, shin };
+		high[7 + l * 2] = { knee + (knee - ankle).normalized() * tip, shin + cap };
 		Round *q = deep + l * 8;
 		q[0] = { knee.lerp(ankle, 0.2f), shin };
 		q[1] = { knee.lerp(ankle, 0.45f), shin };
@@ -103,7 +103,7 @@ void FigureCloth::need(const PackedVector3Array &p, float *a, float *b) const {
 		q[4] = { hip.lerp(knee, 0.6f), thigh * 1.08f }; // under a short skirt's bend there is still thigh
 		q[5] = { hip.lerp(knee, 0.8f), thigh * 1.04f };
 		q[6] = { knee, thigh };
-		q[7] = { knee + (knee - ankle).normalized() * tip, shin };
+		q[7] = { knee + (knee - ankle).normalized() * tip, shin + cap };
 	}
 	float rest_a[PANELS], rest_b[PANELS], want[PANELS];
 	Vector3 d[PANELS], w[PANELS], k[PANELS];

@@ -166,8 +166,9 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			_put(p, &"upper_leg_l", Vector3(4.0, 0.0, 3.0))
 			_put(p, &"lower_leg_r", Vector3(88.0, 0.0, 0.0))
 			_put(p, &"lower_leg_l", Vector3(88.0, 0.0, 0.0))
-			_put(p, &"foot_r", Vector3(40.0, 0.0, 0.0))
-			_put(p, &"foot_l", Vector3(40.0, 0.0, 0.0))
+			# the backs of the feet lie along the ground: on their toes the heels stood up through the skirt
+			_put(p, &"foot_r", Vector3(78.0, 0.0, 0.0))
+			_put(p, &"foot_l", Vector3(78.0, 0.0, 0.0))
 			_put(p, &"upper_arm_r", Vector3(-38.0, 22.0, -4.0))
 			_put(p, &"lower_arm_r", Vector3(-96.0, 0.0, 0.0))
 			_put(p, &"upper_arm_l", Vector3(-38.0, -22.0, 4.0))
