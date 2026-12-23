@@ -1,4 +1,4 @@
-# Result 1223_113753_worldgen (part, 4 to come, 12:57 UTC, by GT3)
+# Result 1223_113753_worldgen (part, 3 to come, 12:59 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 5f10b7bcc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 Run on the branch's newer 5f10b7bc (1223_115723) instead of 77091d61, of which nothing had begun; test_home_land_climate stands in RES_1223_115723_worldgen.md.
@@ -10,7 +10,7 @@ Run on the branch's newer 5f10b7bc (1223_115723) instead of 77091d61, of which n
 
 **test_region_far 27 of 28:** on page (-1, 1) one far cell lies level with the field cell it should lie under (-0.00 m, at (-420, 572); 1.42 m under on average). It is green on 31a91c20. A run on 1f092a55, which contains this branch, follows (RES_1223_125532_worldgen.md).
 
-4 pass, 6 not; SCRIPT ERROR 0; leaks at exit: test_home_land, test_two_journeys
+5 pass, 6 not; SCRIPT ERROR 0; leaks at exit: test_home_land, test_two_journeys
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -19,6 +19,7 @@ Run on the branch's newer 5f10b7bc (1223_115723) instead of 77091d61, of which n
 | test_biome_looks.run2 | **red** | 94 | 1.9 | 3 |
 | test_config_live_world | PASS | 31 | 2.0 | 2 |
 | test_home_land | **red** | 1410 | 3.8 | 2 |
+| test_nature | PASS | 145 | 4.4 | 2 |
 | test_preset_rules_reach | PASS | 65 | 2.0 | 2 |
 | test_region_far | **red** | 367 | 4.3 | 2 |
 | test_save_behind_play | PASS | 44 | 2.1 | 2 |
