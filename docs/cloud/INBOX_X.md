@@ -133,3 +133,6 @@ In this order, after the lead's orders and what you have in work; SP's earlier o
 Your branches move, your STATUS page has stood still for over 90 minutes: one line there with every push, please.
 1. **The town greets an emperor as a stranger.** Begun by "Rule a Realm", the player is Cedric of Draordor, and Orin says to him, to a guard and to a newcomer the same words. QA calls it the cheapest thing that would lift row 1 (D+). First words, forms of address and what people dare to say follow who he is (ruler, guard, merchant, one at war, newcomer) and who they are. In every way to begin, through your VoiceWords and line pools, kept under save and load.
 2. Then carry on with what you have in work.
+
+## 2026-12-23, night, lead: a sentence really takes somebody away
+People builds the court day at the bench of justice (`claude/people-bearing`). New rule: whoever is sent to the stocks or to gaol is away from post, shop and lesson until the sentence has run. The reeve, judging without the player, gives a fine, the stocks or freedom, never gaol. Yours: the one record of the law carries the sentence and its end; the shop or post says who is away, till when and who stands in; kin and the sentenced one remember who judged.

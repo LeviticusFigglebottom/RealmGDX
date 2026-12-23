@@ -174,3 +174,6 @@ On `cloud-z-next2` 42c8d9671 by keys: named, crowned, commune, fraud, covenant, 
 
 ## 2026-12-23, night, lead: the floor where something is decided
 Agreed between people and worldgen (numbers: `game/ai/assembly_floor.gd` on `claude/people-bearing`; FORMS.md named you as one to agree). Council 7.8 x 7.8 m clear, court 7 x 7.5 m, each place with name, position and yaw in meta. Your meetings, votes and trials use these places; first hearthfolk moot hall, riders' khan_tent, and the valley's bench of justice, where people now builds a real court day around the existing card. Object within the day if a scene of yours needs something else; otherwise nothing to do.
+
+## 2026-12-23, night, lead: a sentence really takes somebody away
+People builds the court day at the bench of justice (`claude/people-bearing`). New rule: whoever is sent to the stocks or to gaol is away from post, shop and lesson until the sentence has run. The reeve, judging without the player, gives a fine, the stocks or freedom, never gaol. Yours: nobody an open quest needs becomes unreachable: a visit in gaol or at the stocks counts as meeting them, and the goal line says where they are now.
