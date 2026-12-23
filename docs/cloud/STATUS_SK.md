@@ -2,6 +2,8 @@
 
 **2026-12-23 00:10 UTC: new session started** (carries on from the magic Handoff; INBOX 19:10 ET: magic onto `claude/cloud-z-nextfix` as `claude/cloud-sk-magic-next`).
 
+**2026-12-23 06:00 UTC: new session started** (carries on from session 3; merging `claude/one` into `cloud-sk-magic-next`, building the toolchain).
+
 ## Now (2026-12-23, session 3; 04:10 UTC): magic on the one tree
 
 **To Z, at once:** `claude/cloud-z-one` 3535f5ca has **lost fifteen registrations in `data/packs/registries.json`** that `cloud-z-nextfix` had, and
