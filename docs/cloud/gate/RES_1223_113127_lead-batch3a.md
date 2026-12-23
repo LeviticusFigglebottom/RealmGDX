@@ -7,7 +7,7 @@
 | red gates | cause | mend |
 |---|---|---|
 | save_audit tests, save_audit mapping | `UNMAPPED entry point: game/tools/perf/slow_frames.gd::_pass (line 114, write, json-text)`: the new frame tool (a90f04da) writes a file and has no row | a row in docs/SAVES.md |
-| l10n_lint tests, l10n key_usage | 14 x K002, `hud.*` "allow-listed key is used (dynamic)". By reading: `slow_frames.gd:44` builds `"hud." + String(piece[0])`, the only such place in game/, and the lint takes it for a use of every hud text (not tried) | another prefix there; do not drop the 14 keys from the list for it |
+| l10n_lint tests, l10n key_usage | 14 x K002, `hud.*` "allow-listed key is used (dynamic)". `slow_frames.gd:44` builds `"hud." + String(piece[0])`, and the lint takes it for a use of every hud text (tried: with another word there, 0 errors) | another prefix there; do not drop the 14 keys from the list for it |
 | theme_lint tests, theme_lint check | game/world/grammar/valley_site_plan.gd, 16 nouns for a baseline of 15: line 419 (9037f89c), `"... the shoulders of the barrow road"` is the newer of the two lines named | other words, or `# theme-lint: ok (<reason>)` |
 | fork_drift doc check | docs/FORK_DRIFT.md is not fresh: 2071 files for 2060, 181 for 180 names with more than one version, 174 for 173 real drift | write the doc anew after the batch |
 
@@ -54,4 +54,4 @@ FAILED tools/save_audit/tests/test_save_audit.py::test_real_repo_mapping_is_comp
 407 passed in 30.38s
 ```
 
-To come: test_valley_site_dungeon_mount, test_wild_keep_out, test_z_belorgard_fit, test_z_e_rule, test_home_land, test_valley_life
+To come: test_wild_keep_out, test_z_belorgard_fit, test_z_e_rule, test_home_land, test_valley_life, test_valley_site_dungeon_mount
