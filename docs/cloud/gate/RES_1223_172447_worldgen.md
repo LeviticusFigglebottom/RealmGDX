@@ -1,7 +1,9 @@
-# Result 1223_172447_worldgen (part, 2 to come, 18:03 UTC, by GT3)
+# Result 1223_172447_worldgen (part, 2 to come, 18:04 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 03c938348; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 03c93834 differs from f115f6dc in three tests and one number of biome_looks.json only.
+
+**test_region_sweep: the three known rows of this base, not of the lands:** the ground comes late from east to west (9 looks under the rider, 131 at 250 m ahead) and corner to corner (72 ahead), and 52 MB are not given back (48 allowed). The same rows were red on earlier commits of this branch (125532, 133233: 82 to 125 ahead, 51 to 56 MB). Perf's keep 3bc13753 mends them and is not in 03c93834: the suite is green on 3bc13753 and on batch 5 78d49c98 (RES 163800, 164226; 0 misses). Not repeated for that reason; two other jobs ran beside it.
 
 1 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
