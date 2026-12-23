@@ -47,6 +47,7 @@ var lost: Array = []              # {step, stage, saw, missing}: moments a playe
 var _tmp := ""
 
 
+var sit_out := false                # he means to let a clock run out: a night instead of the meeting that is due
 var chooser: Callable               # (ids on the card) -> the one to press: a player who has made up his mind where it shall end
 
 
@@ -794,6 +795,11 @@ func play_line(line_id: String, title: String, want: Array, avoid: Array, max_it
 			break
 		if save_after_stage >= 0 and meetings >= save_after_stage and not saved:
 			saved = await quick_save_load()
+		if sit_out:
+			sit_out = false
+			sleeps += 1
+			await sleep_flagon("(he lets the days run out)")
+			continue
 		var t := read_target_for(title)
 		if t.is_empty():
 			lost_here("iter %d" % it, "no pin or goal line says where %s goes on" % title)

@@ -127,6 +127,7 @@ func _pick(ids: Array) -> String:
 	var w := way(e, line_id, String(run["stage"]), run["vars"], want_end)
 	var id := "" if w.is_empty() else String(w[0]["id"])
 	print("  MIND %s at %s: %s" % [want_end, run["stage"], steps_of(w) if not w.is_empty() else "no way there from here"])
+	p.sit_out = id == "(waits)"
 	if id in ids:
 		return id
 	if id == "" and String(run["state"]) == "active":     # it cannot be had any more: to any ending, so that the run says where it went
