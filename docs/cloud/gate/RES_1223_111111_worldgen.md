@@ -1,4 +1,4 @@
-# Result 1223_111111_worldgen (part, 3 to come, 12:09 UTC, by GT3)
+# Result 1223_111111_worldgen (part, 4 to come, 12:10 UTC, by GT3)
 - branch: claude/prod-worldgen-lands @ 9d396fd33; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 Huge was suspended for three urgent runs (1223_112238 and its two) and ran into its time limit asleep: it runs again.
@@ -8,6 +8,8 @@ seed1_default fadcdd973f750a582bb1ad560936152ab0ffe24f135fa78d050b633fe7829f19
 seed7_default d5f7ba8acea06a03a8e00509073d48a175b1766d9b3aae7a4588fbcb4a7984c8
 seed424242_tiny_cold 63d186f1753ab1d006cb10ae8214ed45c8427e69395ae999d50d17097e28c1e1
 ```
+
+**test_region_sites, one row, a time:** with prefabs slowed by 6 s the arrival off the site was set down after 8758 ms (its block live at 8738 ms) where the usual hold was 3476 ms; four or five jobs ran beside it. The first run gives no verdict on that row; a second follows.
 
 0 pass, 7 not; SCRIPT ERROR 0; leaks at exit: none
 
