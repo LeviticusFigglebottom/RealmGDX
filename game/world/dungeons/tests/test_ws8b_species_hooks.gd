@@ -5,6 +5,7 @@ extends SceneTree
 ##   S3  Its fallen bones smashed with a mace, or burned by Flame, before the 20 s are up: it does not rise.
 ##   S4  A giant spider lurks on the ceiling and drops on a quarry within its `drop` reach (6 m): it lands at the
 ##       hero's side and its blow lands through RigActor.receive_hit.
+##   S4d He leaves while she comes: her shadow goes with the place, and is there again at the next visit
 ##   S5  An awake spider spits silk (`web_shot`) at a quarry beyond biting range: the quarry is snared (MonsterAI's
 ##       +35 %), after the spit's readable wind-up.
 ##   S5b A bite he stepped away from leaves no venom and costs nothing; one that lands leaves its venom.
@@ -219,6 +220,36 @@ func _run() -> void:
 		b4b.free()
 	_ok("S4b", fair, "She lands where he stood when she let go: one step away saves him, half a step does not", "; ".join(fell))
 	_ok("S4c", shows == 1 and left == 0, "Her shadow is there while she comes, and gone when she has landed", "at most %d at once, %d left over" % [shows, left])
+
+	# ---------------------------------------------------------------- S4d he leaves while she comes, twice
+	var kept: Array[WeakRef] = []
+	var orphans: Array[int] = []
+	var again := true
+	for visit in 3:                             # (the first fills what is kept for good; the next two must add nothing)
+		var bv := Rig.bestiary(holder, main)
+		var sv: Dictionary = Rig.first(bv, "giant_spider")
+		Rig.freeze_others(bv, [String(sv.id)])
+		hero.global_position = bv.cell_to_world(Vector3(Rig.stand_at_range(main.reach, Vector3i(sv.cell), 3.0, 5.5, 4.0)))
+		hero.hp = hero.vitals.max_hp if hero.vitals != null else hero.hp
+		var up: Array = []
+		for _i in 40:
+			bv.tick_combat(0.1, Rig.rows(hero))
+			hero.fsm.hitstop = 0.0
+			up = bv.get_children().filter(func(n: Node) -> bool: return n is DropWarning)
+			if not up.is_empty():
+				break
+		again = again and up.size() == 1
+		for n: Node in up:
+			kept.append(weakref(n))
+		up.clear()
+		bv.prepare_for_teardown()
+		holder.remove_child(bv)
+		bv.free()
+		await process_frame
+		orphans.append(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)))
+	var alive := kept.filter(func(w: WeakRef) -> bool: return w.get_ref() != null).size()
+	_ok("S4d", again and alive == 0 and orphans[1] == orphans[0] and orphans[2] == orphans[1], "Her shadow goes with the place when he leaves while she comes, and is there anew at the next visit",
+		"%d of 3 visits showed it, %d still alive, orphans %s" % [kept.size(), alive, str(orphans)])
 
 	# ---------------------------------------------------------------- S5b a bite that misses leaves no venom, one that lands does
 	for lands: bool in [false, true]:
