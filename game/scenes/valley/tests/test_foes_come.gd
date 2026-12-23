@@ -101,6 +101,13 @@ func _level(slot: int) -> void:
 	if b == null:
 		_ok("FC1", false, "slot %d has no foes to meet" % slot)
 		return
+	# The barrow's king keeps his seat until a hero stands in his hall, and then his household stands back until he calls: that is
+	# his fight's own rule (test_db_barrow_king). Here the ways are asked about, so he and his fight are taken out of the slot.
+	var king: DbBossLive = lv.world.barrow.boss_live() if slot == 0 and lv.world.barrow != null else null
+	if king != null:
+		(lv.world.barrow.slots[DbBarrow.HERE] as Dictionary).erase("boss")
+		b.occupants = b.occupants.filter(func(r: Dictionary) -> bool: return not bool(r.get("db_seated", false)))
+		king.free()
 	var foes: Array = b.occupants.filter(func(r: Dictionary) -> bool: return bool(r.alive) and not bool(r.get("lurk", false)) and not bool(r.get("dormant", false)))
 	var door := b.world_to_cell(a.global_position)
 	var cut_off: Array = []
