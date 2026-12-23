@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 06:13 UTC (running: 054554_dungeons test_wide_bodies -- --seeds=2 --plant=deaf, 054554_dungeons test_wide_bodies -- --seeds=2 --plant=stood, 060123_one-trial2 data_tools, 060123_one-trial2 test_ws8b_valley_barrow; 248 suites waiting)
+Heartbeat: 2026-12-23 06:14 UTC (running: 060123_one-trial2 data_tools, 060123_one-trial2 test_ws8b_valley_barrow, 060123_one-trial2 test_barrow_mouth, 060123_one-trial2 test_barrow_end; 246 suites waiting)
 
 ## Now
 | request | branch | commit | state |
@@ -13,7 +13,7 @@ Heartbeat: 2026-12-23 06:13 UTC (running: 054554_dungeons test_wide_bodies -- --
 | 053618_one-trial | claude/pc-one-trial | 6578bc11 | 16/37 done, 3 red |
 | 054125_people | claude/people-bearing | 66df3d8f | 1/13 done, 0 red |
 | 053618_one-trial_base | claude/one (feeder claude/cloud-z-one) | ad69750d | 1/1 done, 0 red |
-| 054554_dungeons | claude/prod-wide-bodies | c9b28ceb | 1/3 done, 1 red |
+| 054554_dungeons | claude/prod-wide-bodies | c9b28ceb | 3/3 done, 3 red |
 | 054644_dungeons | claude/prod-moments | 3565a8fc | 4/4 done, 4 red |
 | 053618_one-trial_s4b | claude/trial-s4b | 427dbe9d | 2/2 done, 0 red |
 | 060123_one-trial2 | claude/pc-one-trial | b6d58511 | 0/5 done, 0 red |
