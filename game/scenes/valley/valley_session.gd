@@ -3791,11 +3791,11 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		if _session.weather_sim != null:
 			out["weather_state"] = _session.weather_sim.export_state_dict(true)
 		if _session.m9_world != null and not _session.m9_world.active_slots().is_empty():
-			out["m9_world_json"] = _session.m9_world.save_json()
+			out["m9_world_json"] = RealmRng.json_text(_session.m9_world.to_dict(true))
 		if _session.m9_spell_bridge != null:
-			out["m9_bridge_json"] = RealmRng.canonical_json(_session.m9_spell_bridge.export_state_dict())
+			out["m9_bridge_json"] = RealmRng.json_text(_session.m9_spell_bridge.export_state_dict())
 		if _session.livelihoods != null and not _session.livelihoods.slot_ids().is_empty():
-			out["livelihoods_json"] = RealmRng.canonical_json(_session.livelihoods.export_state_dict())
+			out["livelihoods_json"] = RealmRng.json_text(_session.livelihoods.export_state_dict())
 		if _session.maritime_sim != null:
 			out["maritime_state"] = _session.maritime_sim.export_state_dict(true)
 		elif not _session._staged_maritime_state.is_empty():

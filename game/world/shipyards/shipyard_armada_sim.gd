@@ -1884,9 +1884,7 @@ func export_state_dict(include_checksum: bool = true) -> Dictionary:
 		"blockade_log": blockade_log.duplicate(true),
 		"command_history": command_history.duplicate(true),
 	}
-	if include_checksum:
-		body["checksum_sha256"] = RealmRng.hash_variant(body)
-	return body
+	return RealmRng.sealed(body, "checksum_sha256") if include_checksum else body
 
 
 ## Transactional state restore validating format, schema version, SHA-256 checksum & exact int64 fields.
