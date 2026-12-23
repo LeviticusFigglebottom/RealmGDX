@@ -1,7 +1,7 @@
 extends SceneTree
 ## Cloud SK magic, spec G124 (docs/cloud/sk/reach/magic_tutors.md): a school learned from a person, from a book and as a
 ## story's pay, in the walked valley from New Journey (hybrid), by keys, talk rows, pack and card buttons.
-## Helps, said here: Elements and Mysteries go to 5 once a beginner has been refused; the purse to 200; six herbs are put
+## Helps, said here: Elements and Mysteries are put to 0, and to 5 once a beginner has been refused; the purse to 200; six herbs are put
 ## in the pack as gathered; the hour is moved on (pass_minutes, the clock every wait uses) until the tutor is out of doors;
 ## how the tutor regards him is set where a check is about regard; who is dead is said to the town's people store.
 ##   MT0  the table teaches no school and says who does, and where the day has them
@@ -11,7 +11,7 @@ extends SceneTree
 ##   MT3  Earth is not for strangers; six herbs are a favour: they go, the regard warms, Earth is taught for no coin
 ##   MT4  a grave in the barrow, a chest and the market can hold a tome; one from the barrow's hoard is in the pack
 ##   MT5  it is read from the pack by its button: too hard, then not in the dark below, then read: the shape known, three
-##        hours gone, the book still there; it sells
+##        hours gone, the book still there; an honest one sells, one from a grave is another's
 ##   MT6  quick save and load keep the favour, the regard, what was learned and the book
 ##   MT7  when the tutor is dead the next one teaches; when all are, nobody does
 ##   MT8  the story of the guilds, taken up by its own meetings, pays with a book as a choice beside the coin
@@ -77,12 +77,10 @@ func _run() -> void:
 		return
 	await J.frames(self, 10)
 	slot = v.local_slot
-	await _person()
-	await _favour()
-	await _tome()
-	await _saved()
-	await _dead()
-	await _story()
+	var only := OS.get_environment("SK_TUTOR_ONLY")      # one part by itself, while working on it (then it cannot pass)
+	for part: String in ["_person", "_favour", "_tome", "_saved", "_dead", "_story"]:
+		if only == "" or part in only.split(","):
+			await call(part)
 	await _end(j)
 
 
@@ -98,6 +96,7 @@ func _person() -> void:
 
 	v.session.surfaces.credit_coin(slot, 200 - c.coin(slot))
 	v.session.purse.reconcile(slot)
+	SkillBook.of(v.session).seed_slot(slot, {"levels": {"elements": 0, "mysteries": 0}})
 	_regard(int(who["id"]), 0)
 	var asked := await J.ask_tutor(self, v)
 	var cold := _row("learn:schools:cold")
@@ -169,6 +168,7 @@ func _use_from_pack(iid: int) -> Dictionary:
 		out["verb"] = b.text
 		b.pressed.emit()
 		await J.frames(self, 6)
+	out["held"] = v.hud_orchestrator.get_active_suppression_reasons()
 	out["card"] = _ml().card() != null and _ml().step() == "tome"
 	return out
 
@@ -238,7 +238,12 @@ func _tome() -> void:
 		and c.now_tick() - t0 >= int(row["minutes"]) - 10 and c.coin(slot) == coin0 and led.get_item(slot, it.item_id) != null,
 		"%s is read from the pack: the page says what it teaches, the hours go, the book stays" % it.display_name, [use, page, c.now_tick() - t0, _ml().last_line])
 	var shop := ItemTrade.open(v.session, slot, "market")
-	_gate("MT5c", shop.refuses(it) == "" and shop.pays(it) >= 10 and GearCatalog.quickable(it), "the stall would buy it, and it can stand on the quick bar", shop.pays(it))
+	var mine := led.get_item(slot, c.give_thing(slot, id))
+	var marked := shop.refuses(it)
+	coin0 = c.coin(slot)
+	var sold := shop.sell(mine.item_id)
+	_gate("MT5c", marked.contains("mark") and bool(sold.get("ok", false)) and c.coin(slot) > coin0 and led.get_item(slot, mine.item_id) == null and GearCatalog.quickable(it),
+		"the stall buys an honest one, and will not have one out of a grave: it is another's", "'%s' %s" % [marked, sold])
 
 
 func _spec() -> Dictionary:

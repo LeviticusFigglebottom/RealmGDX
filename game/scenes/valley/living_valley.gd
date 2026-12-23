@@ -1416,6 +1416,7 @@ func _bind_hud_orchestrator() -> void:
 		"storage_dir": prefs_dir,
 		"save_dir": _effective_saves_root(),
 		"manage_mouse_mode": false,
+		"gear_host": valley_gear,     # the pack's page: eating, reading and laying down act on this body (it had no host here)
 	}
 	ctx.merge(ValleyEconomyBinding.of(self).hub_ctx(), true)  # WS7: ledger, crafting, progression, one purse
 	if hud_orchestrator.acoustics_director != null and is_instance_valid(hud_orchestrator.acoustics_director):
@@ -3994,6 +3995,9 @@ func _ensure_gear() -> void:
 		valley_gear = ValleyGear.new()
 		add_child(valley_gear)
 		valley_gear.bind(self, local_slot)
+		if hud_orchestrator != null and is_instance_valid(hud_orchestrator) and hud_orchestrator.screens_host != null:      # made after the hub was bound
+			var host_gear := valley_gear
+			hud_orchestrator.screens_host.with_screen(&"inventory", func(s: Control) -> void: (s as InventoryScreen).gear_host = host_gear, "gear_host")
 
 
 func action_cycle_weapon_slot(delta: int = 1) -> Dictionary:
