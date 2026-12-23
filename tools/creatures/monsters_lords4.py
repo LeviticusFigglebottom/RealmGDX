@@ -29,7 +29,7 @@ def boss_den_mother():
     ear = [q for q in k.parts if q["name"] == "ear_l"][0]             # the left one is whole, of the right there is a rim
     k.parts.remove(ear)
     x, y, z = ear["at"]
-    k.parts += [dict(copy.deepcopy(ear), name="ear_whole", mirror=False), dict(copy.deepcopy(ear), name="ear_stump", mirror=False, bone="head", mat="skin", at=[-x, y, z], rot=[0, 0, 30], rings=[dict(q, s=v) for q, v in zip(ear["rings"][:2], (-.4, .45))])]
+    k.parts += [dict(copy.deepcopy(ear), name="ear_whole", mirror=False, lopsided=True), dict(copy.deepcopy(ear), name="ear_stump", mirror=False, lopsided=True, bone="head", mat="skin", at=[-x, y, z], rot=[0, 0, 30], rings=[dict(q, s=v) for q, v in zip(ear["rings"][:2], (-.4, .45))])]
     # an old one's back: the hump stands higher, the shag hangs to the wrist
     k.along("hump2", "fur", "chest", [(-1.0, 0, 20.6, 2.4, 1.2), (4.0, 0, 22.9, 3.6, 2.2), (8.6, 0, 23.0, 3.4, 2.2), (12.2, 0, 20.8, 2.2, 1.2)], c=1.0)
     k.bone("mantle", [0, 18.6, 5.5], "chest")
@@ -500,7 +500,7 @@ def _oracle_clips(k):
     P.once("gaze", [s0, dict(calm, t=.24), dict(calm, t=.62), dict(see, t=.68), dict(see, t=.86), end], 2.2)
     # the plain blow: the flat of the blade, from her left
     cock = down({"pose": mix({"body": [0, 20, 0, 0, 0, -.8 * u], "chest": [0, 26, 0], "head": [2, -40, 0]}, coil, hood(50), seers()), "R": (5.0, 24.0, 8.0), "L": (8.0, 22.0, 3.0), "blade": ((.86, .20, -.46), (.4, 0, .9))})
-    slash = down({"pose": mix({"body": [8, -18, 0, 0, -1.2 * u, 1.8 * u], "chest": [4, -22, 0], "head": [-8, 36, 0], "jaw": [10, 0, 0]}, coil, hood(36), seers()), "R": (-10.0, 20.0, 13.5), "L": (7.5, 20.0, 1.0), "blade": ((-.55, 0, .83), (-.83, 0, -.55))})
+    slash = down({"pose": mix({"body": [20, -16, 0, 0, -4.0 * u, 3.4 * u], "spine": [8, 0, 0], "chest": [10, -20, 0], "head": [-26, 34, 0], "jaw": [10, 0, 0]}, coil, hood(36), seers()), "R": (-6.5, 13.0, 15.5), "L": (7.5, 20.0, 1.0), "blade": ((-.34, -.16, .93), (-.93, 0, -.34))})
     P.once("blow", [s0, dict(cock, t=.32), dict(cock, t=.5), dict(slash, t=.5 + LAND / 2), dict(slash, t=.86), end], 1.1)
     winced = dict(stand, pose=mix({q: v for q, v in stand["pose"].items() if not q.startswith("lid")}, {b: v for b, v in seers((.3, .1, .3)).items() if b.startswith("lid")}, {"body": [-8, 10, 6, 0, 0, -1.0 * u], "chest": [-12, 12, 8], "head": [-10, -20, 14], "jaw": [26, 0, 0], "hood_l": [0, 40, 0], "hood_r": [0, -40, 0]}))
     P.once("hurt", [s0, dict(winced, t=.35), end], .38)

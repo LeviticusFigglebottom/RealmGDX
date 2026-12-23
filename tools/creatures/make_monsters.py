@@ -39,12 +39,17 @@ for kin, who in {
 GROUPS = ["monsters_goblins", "monsters_dead", "monsters_beasts", "monsters_wild", "monsters_made", "monsters_folk", "monsters_boss", "monsters_lords", "monsters_lords2", "monsters_lords3", "monsters_lords4"]
 GROUPS += sorted(f[:-3] for f in os.listdir(HERE) if f.startswith("lord_of_") and f.endswith(".py"))      # and one file for each lord after those
 
+BROKEN = []
+
 
 def every():
     out = {}
     for g in GROUPS:
         if os.path.exists(os.path.join(HERE, g + ".py")):
-            out.update(__import__(g).SPECIES)
+            try:
+                out.update(__import__(g).SPECIES)
+            except Exception as e:                        # one lord half written does not hold up the others; main() says so
+                BROKEN.append("%s: %s: %s" % (g, type(e).__name__, e))
     return out
 
 
@@ -61,14 +66,24 @@ def one(sid):
     if sid in SEASONS:
         d["seasons"] = SEASONS[sid]
     import falls
-    return mk.dump(falls.dress(d))
+    if not d.get("grand"):
+        return mk.dump(falls.dress(d))
+    import tuck                                           # a great one: nothing that hangs on it goes into the floor, and how far it reaches
+    tuck.dress(d)
+    d = tuck.clear_fall(falls.dress(d))
+    if "strike2" in d["clips"]:
+        d["reach"] = tuck.reaches(d)
+        d["needs"] = tuck.needs(d)
+    return mk.dump(d)
 
 
 def main():
     check = "--check" in sys.argv
     want = [a for a in sys.argv[1:] if not a.startswith("-")]
     sp = every()
-    bad = 0
+    bad = len(BROKEN)
+    for b in BROKEN:
+        print("BROKEN  " + b)
     for w in want:
         if w not in sp:
             print("no such monster: " + w)

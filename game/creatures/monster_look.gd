@@ -20,6 +20,17 @@ static func stature(creature: String) -> Dictionary:
 	return CreatureLibrary.spec_of(creature).get("stature", {}) as Dictionary
 
 
+## How far before its middle each drawn blow of a great one comes, metres at size 1: {plain, heavy, sweep}; {} when its file
+## says nothing. A fight that lets a blow hurt just so far is never unfair to the eye.
+static func reach(creature: String) -> Dictionary:
+	return CreatureLibrary.spec_of(creature).get("reach", {}) as Dictionary
+
+
+## {high, half}: its tallest moment and its widest to a side in all it does, metres at size 1, for whoever lays out its hall.
+static func needs(creature: String) -> Dictionary:
+	return CreatureLibrary.spec_of(creature).get("needs", {}) as Dictionary
+
+
 static func impact(creature: String, fallback := "flesh") -> String:
 	return String(CreatureLibrary.spec_of(creature).get("impact", fallback))
 

@@ -513,7 +513,7 @@ def _light_looks_for_a_way(spec, clip, A):
 def boss_deep_serpent():
     from monsters_wild import scaled, snake_head
     from odd_kit import serpent
-    k = Kit("boss_deep_serpent", "The deep serpent: black above and drowned-white beneath, blind, from water no light ever went down to. It brought its own: a lantern of living light that it carries in its throat and moves as it likes. One sees that first, under the water, and it is always nearer than one thought.", .55, 1.12)
+    k = Kit("boss_deep_serpent", "The deep serpent: black above and drowned-white beneath, blind, from water no light ever went down to. It brought its own: a lantern of living light that it carries in its throat and moves as it likes. One sees that first, under the water, and it is always nearer than one thought.", .55, 1.08)
     k.colors.update({"skin": "#1d2a2f", "deep": "#0e1518", "light": "#50666a", "belly": "#b4b7a4", "belly_deep": "#7c8577", "fin": "#31454a", "fin_deep": "#18262a", "eye": "#c9cfc4", "pupil": "#aab1a8", "lamp": "#d9f27c", "maw": "#4a2329", "tooth": "#dcd9c2", "scar": "#8f9c98", "weed": "#3a4526"})
     girth = lambda t: (2.1 + 1.1 * math.sin(math.pi * min(1, t / .9) ** .8) * .8 if t > 0 else lerp(2.1, .5, (-t) ** 1.3) + 1.1 * math.sin(math.pi * (-t) ** .7))      # noqa: E731
     front, back = 5, 10

@@ -35,7 +35,7 @@ func _run() -> void:
 	var missing: Array = []
 	for id: String in ["vault_warden", "vault_warden_bare"]:
 		var c := MonsterLook.clips(id)
-		for s: String in ["plinth", "step_down", "stand", "walk", "reel", "shield_falls", "kneel"] + VaultWardenBody.STROKES:
+		for s: String in ["plinth", "step_down", "stand", "walk", "reel", "shield_falls", "kneel", "feint"] + VaultWardenBody.STROKES:
 			if not c.has(s):
 				missing.append(id + "." + s)
 	b.show_moment("plinth", 0.0, 0.016)
@@ -76,6 +76,29 @@ func _run() -> void:
 			if says != s:
 				muddled.append("%s%s reads as %s" % [s, " bare" if two else "", says])
 	_ok("WB7 each wind-up can be told by eye", muddled.is_empty(), str(muddled))
+	# WB8: the false overhead is up like the true one until it turns, then it is the great sweep, wound up whole
+	var wrong: Array = []
+	for two: bool in [false, true]:
+		b.two_handed = two
+		for total: float in [1.0, 1.6]:
+			b.show_false(total - 0.85, total, 0.8, 0.0)
+			var before := (b.global_transform.affine_inverse() * b.point("halberd_edge")).y
+			b.show_false(total - VaultWardenBody.SWING_S - 0.01, total, 0.8, 0.0)
+			var inv8 := b.global_transform.affine_inverse()
+			var says8 := told(inv8 * b.point("halberd_edge"), inv8 * b.point("halberd_tip"), Vector3.INF if two else inv8 * b.point("shield"))
+			if (total > 1.2 and before < 2.4) or says8 != "great_sweep":
+				wrong.append("%s %.1f s: %.2f high before the turn, then %s" % ["bare" if two else "shield", total, before, says8])
+	_ok("WB8 the false overhead goes up, turns, and is the great sweep", wrong.is_empty() and b.light_in("feint", 0.2) == "cold" and b.light_in("feint", 0.9) == "amber" and b.light_in("overhead", 0.4) == "cold", str(wrong))
+	var coats := b._bare.model.coats
+	var all := true
+	for l: String in VaultWardenBody.LIGHTS:
+		all = all and coats.has(String(VaultWardenBody.LIGHTS[l]))
+	b.two_handed = true
+	b.show_moment("kneel", 1.0, 0.0)
+	var seal := b.global_transform.affine_inverse() * b.point("seal")
+	b.visor("out")
+	_ok("WB9 four lights, and on his knee he holds the seal out", all and b.light_in("kneel", 1.0) == "out" and seal.z > 0.6 and seal.y > 0.7, "seal %.2f before him, %.2f high" % [seal.z, seal.y])
+	b.visor("")
 	b.two_handed = false
 	b.show_moment("left_cut", VaultWardenBody.HELD, 0.0)
 	var inv := b.global_transform.affine_inverse()
@@ -104,7 +127,7 @@ func _run() -> void:
 	var stood := b.point("head").y
 	for i in 80:
 		b.show_moment("kneel", minf(1.0, i / 40.0), 0.04)
-	_ok("WB5 steps are felt, and he kneels", steps.size() >= 5 and steps.size() <= 8 and turn and walked == steps.size() and b.point("head").y < stood - 0.5 and b._spent > 0.99, "%d steps in 4.5 m, head %.2f m lower" % [steps.size(), stood - b.point("head").y])
+	_ok("WB5 steps are felt, and he kneels", steps.size() >= 5 and steps.size() <= 8 and turn and walked == steps.size() and b.point("head").y < stood - 0.5 and b.light_in("kneel", 1.0) == "green", "%d steps in 4.5 m, head %.2f m lower" % [steps.size(), stood - b.point("head").y])
 	var draws := 0
 	for c: Node in b.get_children():
 		if (c as Node3D).visible and c is MultiMeshInstance3D:

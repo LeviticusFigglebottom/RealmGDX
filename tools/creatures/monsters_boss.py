@@ -4,6 +4,9 @@ still inside; a cape that is stone to the waist and cloth below it; moss where t
 
 Two figures from one maker: `vault_warden` with his tower shield, and `vault_warden_bare`, both hands on the haft, from
 the moment he lets it fall. VaultWardenBody (game/scenes/dungeon/) shows the one or the other."""
+import copy
+import math
+
 from monster_kit import *                                           # noqa: F401,F403
 from odd_kit import *                                               # noqa: F401,F403
 
@@ -161,7 +164,20 @@ def _body(sid, doc, shield):
     k.tint("iron_deep", .6, mats=["iron"], spots={"scale": 1.3, "min": .55, "seed": 45})
     k.tint("verdigris", .4, mats=["iron"], spots={"scale": .8, "min": .72, "seed": 47})
     k.tint("deep", .6, ["face"], y=[hy - 1.0, hy - .55], spots={"scale": .6, "min": .4, "seed": 49})
-    k.coats = {"wakeful": {}, "spent": {"colors": {"visor": "#20343c", "vein": "#22313a"}}}
+    # -------- the iron seal he kept: nobody sees it before he gives it up
+    sx, sy_, sz = wx, wyy - 1.6, wz + .4                    # it hangs from his fist by its cord, and turns its face to one (_aim levels it)
+    k.bone("sealbone", [sx, sy_, sz], "hand_l")
+    kw = dict(mirror=False, lopsided=True)
+    k.tube("sealcord", "rope", "sealbone", [[sx - .5, sy_, sz, .16, .16], [sx - .15, sy_ - 3.2, sz, .14, .14]], **kw)
+    k.tube("sealcord2", "rope", "sealbone", [[sx + .5, sy_, sz, .16, .16], [sx + .15, sy_ - 3.2, sz, .14, .14]], **kw)
+    k.slices("sealdisc", "iron", "sealbone", [(sy_ - 3.0, sx, sz, 1.5, .34), (sy_ - 4.1, sx, sz, 2.7, .42), (sy_ - 6.0, sx, sz, 2.7, .42), (sy_ - 7.1, sx, sz, 1.5, .34)], c=.3, **kw)
+    k.slices("sealrim", "gold", "sealbone", [(sy_ - 4.2, sx, sz, 2.95, .28), (sy_ - 5.9, sx, sz, 2.95, .28)], c=.2, **kw)
+    k.block("sealcross_up", "gold", "sealbone", [sx, sy_ - 5.05, sz], (.34, 1.7, .60), **kw)
+    k.block("sealcross_bar", "gold", "sealbone", [sx, sy_ - 4.6, sz], (1.4, .34, .60), **kw)
+    k.life["points"]["seal"] = {"bone": "sealbone", "at": [r(sx), r(sy_ - 5.0), r(sz)]}
+    unseen = [{"mode": "cut", "parts": ["sealdisc", "sealrim", "sealcross_*", "sealcord", "sealcord2"]}]
+    # the light behind the visor says what he is about (VaultWardenBody.visor): cold on watch, amber at the great sweep, green when he yields
+    k.coats = {"wakeful": {"paint": unseen}, "spent": {"colors": {"visor": "#20343c", "vein": "#22313a"}, "paint": copy.deepcopy(unseen)}, "amber": {"colors": {"visor": "#ffa52e", "vein": "#d8781a"}, "paint": copy.deepcopy(unseen)}, "green": {"colors": {"visor": "#6fe39a", "vein": "#3fa86c"}}}
     k.look = {"rim": .30, "glow_energy": 2.6, "hot_peak": .6}
     k.extra["grand"] = True
     k.extra["hot"] = ["overhead", "left_cut", "right_cut", "thrust", "great_sweep"]
@@ -197,6 +213,7 @@ AIM = {
     "thrust": [None, ((.32, -.20, .92), (-.7, -.7, 0)), ((.32, -.20, .92), (-.7, -.7, 0)), ((.32, -.19, .92), (-.7, -.7, 0)), ((0, -.02, 1), (0, -1, 0)), ((0, -.04, .99), (0, -1, 0)), None],
     "step_down": [((0, 1, .03), (0, 0, 1)), ((-.05, .99, .05), (0, 0, 1)), ((-.2, .93, .3), (0, 0, 1)), None, None],
     "reel": [None, ((-.74, .55, -.38), (0, 0, 1)), ((-.35, .75, .55), (0, 0, 1)), None], "shield_falls": [None, ((-.3, .93, .2), (0, 0, 1)), ((-.2, .95, .2), (0, 0, 1)), None], "shield_falls_two": [None, ((.55, .42, .72), (.2, -.85, .5)), None],
+    "feint": [None, ((.12, .42, -.9), (0, .9, .42)), ((.12, .36, -.93), (0, .93, .36)), ((-.80, .30, -.52), (0, -.9, .4)), ((-.93, -.30, -.02), (0, -.9, .4)), ((-.93, -.32, -.06), (0, -.9, .4))],
     "kneel": [None, ((-.25, .9, .35), (0, 0, 1)), ((-.12, .99, .1), (0, 0, 1)), ((0, 1, .02), (0, 0, 1)), ((0, 1, .02), (0, 0, 1)), ((0, 1, .02), (0, 0, 1))],
 }
 GUARD = {False: ((-.12, .97, .2), (0, 0, 1)), True: ((.42, .62, .66), (.3, -.75, .58))}
@@ -238,6 +255,8 @@ def _aim(k, two):
             W = np.stack([np.cross(y, d), y, d], 1)
             M = mo.pose(name, t) / mo.size
             q["pose"]["hand_r"] = euler(M[F][:, :3].T @ W)
+            if two and name == "kneel":                      # what hangs, hangs straight down
+                q["pose"]["sealbone"] = euler(M[names.index("hand_l")][:, :3].T)
             if not two or name in ("plinth", "kneel", "reel", "step_down") or (name == "shield_falls" and t < .5):
                 continue
             mo.spec["clips"][name] = c
@@ -333,6 +352,12 @@ def _strokes(k, two):
            mix({"body": [20, 16, 0, 0, -4.4 * u, 3.6 * u], "spine": [8, 8, 0], "chest": [10, 14, 0], "head": [-26, -28, 0], "upper_arm_r": [-88, 0, 4], "lower_arm_r": [-6, 0, 0], "hand_r": [4, 0, 0]}, shield(26, 22, -44), left(-60, -26, -40)), fd,
            mix({"body": [18, 14, 0, 0, -4.2 * u, 3.2 * u], "spine": [8, 8, 0], "chest": [10, 12, 0], "head": [-24, -26, 0], "upper_arm_r": [-82, 0, 2], "lower_arm_r": [-14, 0, 0], "hand_r": [8, 0, 0]}, shield(24, 22, -46), left(-56, -26, -44)), fd,
            early=[(.2, aim, fc)])                             # levelled first and drawn back after: half-way up it must not pass for the overhead
+    # the false overhead: up it goes like the true one, but his eyes are on the floor where the blade will be; then he drops behind it
+    q, w = k.clips["overhead"]["keys"], k.clips["great_sweep"]["keys"]
+    lie = mix(copy.deepcopy(q[1]["pose"]), {"head": [26, 0, 0], "chest": [4, 0, 0]})
+    down = copy.deepcopy(w[1]["pose"])
+    half = {b: [r(lerp(x, y, .5), 2) for x, y in zip((lie.get(b, []) + [0] * 6)[:max(3, len(lie.get(b, [])), len(down.get(b, [])))], (down.get(b, []) + [0] * 6)[:6])] for b in sorted(lie.keys() | down.keys())}
+    k.once("feint", [(0, guard, gf), (.28, lie, fa), (.45, copy.deepcopy(lie), fa), (.62, half, copy.deepcopy(w[1]["feet"])), (.78, down, copy.deepcopy(w[1]["feet"])), (1, copy.deepcopy(w[2]["pose"]), copy.deepcopy(w[2]["feet"]))], 1.7)
     return guard, gf
 
 
@@ -353,6 +378,8 @@ def _clips(k, two):
                     (.6, mix(guard, {"body": [14, 6, 4, 0, -4.4 * u, -1.0 * u], "chest": [22, 6, 4], "head": [18, 0, 8], "upper_arm_r": [-20, 0, -30]}), {"leg_l": [.6, 0, 2.0], "leg_r": [-1.2, 0, -5.4]}), (1, guard, gf)], 1.2)
     knee = {"body": [6, 0, 0, 0, -8.6 * u, -1.6 * u], "spine": [8, 0, 0], "chest": [14, 0, 0], "neck": [10, 0, 0], "head": [30, 0, 0], "upper_arm_r": [-104, 0, -16], "lower_arm_r": [-26, 0, 0], "hand_r": [4, 0, 0], "upper_arm_l": [-38, 0, -2], "lower_arm_l": [-46, 0, 0], "sway0": [40, 0, 0], "sway1": [-36, 0, 0]}
     kf = {"leg_l": [.2, 0, 6.2], "leg_r": [-.2, .9, -8.2, 58]}
+    if two:                                                # with the shield gone the hand is free: it holds the seal out to one
+        knee.update({"upper_arm_l": [-128, 0, -8], "lower_arm_l": [-8, 0, 0], "hand_l": [0, 0, 0], "head": [-6, 0, 0], "neck": [-6, 0, 0]})
     k.once("kneel", [(0, guard, gf), (.16, mix(guard, {"body": [-8, 0, 4, 0, -1.0 * u, -.8 * u], "head": [-18, 0, 6]}), gf), (.42, mix(knee, {"body": [16, 0, -4, 0, 3.2 * u, 2.0 * u], "head": [-24, 0, 0]}), {"leg_l": [.2, 0, 6.0], "leg_r": [-.2, 0, -5.4, 24]}),
                      (.62, mix(knee, {"body": [8, 0, 0, 0, -.3 * u, .4 * u]}), kf), (.8, knee, kf), (1, knee, kf)], 1.6)
     if not two:
