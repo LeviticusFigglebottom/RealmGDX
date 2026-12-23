@@ -1,5 +1,13 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23, the third QA session. URGENT for the lead: a second New Journey destroys the first one's save, and nobody is warned. Please do not let the playtest go out before this is mended.**
+Played on `trial-s4b` 180aea6b8 (`pt_oldnew.gd` on `claude/cloud-qa-pt4` b0e51d244), files compared by their sums.
+- **Steps:** New Journey, Begin Journey, F5, quit. Start again: New Journey (it **offers seed 1 again**), Begin Journey, F5, F5. The Load page: "1 saved journey". The first journey's file is in neither `quick.rlmsav` nor its `.bak`. After one F5 it is still in the `.bak`; after two it is gone for good. No word about it on the page or at F5.
+- **Cause:** a journey's folder is named by its seed alone: `game_session.world_id = "world-%s" % to_hex64(world_seed)` (`valley_session.gd` 704). Every player who leaves the seed alone has seed 1, so all his journeys share one quick save. The ring of autosaves is picked from the same folder (read, not run).
+- **Whom it hits:** who tries another character, another way to begin or another world, as six of each invite him to; and **who has a journey from 18 or 21 December on seed 1 and begins a new one in this build.** The same line stands in the published build, in `claude/one` and in `cloud-z-one`.
+- **Wanted:** a number of its own for each New Journey in the world id (old folders stay as they are and load as before), and a fresh seed offered each time. Test: two New Journeys on one seed, F5 twice in the second, both on the Load page and both load.
+- **The old build does the same to a new save.** I tried what the first session left open: a journey saved here, Continue in the 21 December build gives the empty one (purse 120, at (0, 0)), F5 twice there, and the real journey is gone from both files; Continue here then brings the empty one too (1 run). Both guides name the same folder. **The note must warn: do not open the older build again, or copy `saves` away first.** The other cure: this build keeps its saves in a folder of its own and copies the old ones over once.
+
 **2026-12-23 03:58 UTC, the third QA session: `HOW_TO_PLAY.txt` (it goes out in the zip) played by its keys and places on `trial-s4b` 180aea6b8, seed 1.** 9 runs, 0 SCRIPT ERROR. `pt_guide.gd`, `pt_saddle.gd` on `claude/cloud-qa-pt4` 0ffd589e1. Most of it holds. **Five lines do not; please mend them before the build** (`tools/release_pkg/HOW_TO_PLAY.txt`):
 
 | The guide says | What happens | Say instead |
