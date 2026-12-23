@@ -225,6 +225,7 @@ func _play(lv: LivingValley) -> void:
 	_ok("COUNT", "there is a spot for a place", fire != Vector3.INF, str(fire))
 	if fire == Vector3.INF:
 		return
+	s.deeds.ensure()                      # he has spoken to somebody in town before this: its people keep their own memory
 	var works := StandIn.put_on(lv)
 	works.call(&"add_work", slot, "hearth", fire)
 	await _frames(40)
@@ -326,9 +327,10 @@ func _play(lv: LivingValley) -> void:
 	var who: ValleyHamletPeople.Folk = null
 	for f: ValleyHamletPeople.Folk in hm.people.folk:
 		var alone := hm.people.folk.all(func(o: ValleyHamletPeople.Folk) -> bool: return o == f or o.pos.distance_to(f.pos) > 3.0)
-		if f.age != "child" and f.walk == null and f.reason != "born" and alone:
+		if f.age != "child" and f.walk == null and (alone or who == null):
 			who = f
-			break
+			if alone:
+				break
 	var said := ""
 	var offers := []
 	if who != null:
@@ -336,13 +338,14 @@ func _play(lv: LivingValley) -> void:
 		await _press_interact()
 		var talk := ValleyTalk.of(lv)
 		await _wait_until(func() -> bool: return talk.is_open(), 5.0)
-		_ok("TALK", "E speaks with them", talk.is_open() and hm.people.by_key(talk.talking_key) != null and hm.people.by_key(talk.talking_key).age != "child", "%s: %s" % [who.full_name, talk.talking_key])
+		_ok("TALK", "E speaks with them", talk.is_open() and hm.people.by_key(talk.talking_key) != null, "%s: %s" % [who.full_name, talk.talking_key])
 		who = hm.people.by_key(talk.talking_key) if hm.people.by_key(talk.talking_key) != null else who
 		var ans := talk._scene_choice("hamlet:why" if _plant != "TALK" else "farewell")
-		offers = (ans.get("menu", []) as Array).map(func(r: Dictionary) -> String: return String(r["id"]))
+		offers = (hm.people.decorate_talk(talk, {"menu": [], "lines": []}, talk.talking, true)["menu"] as Array).map(func(r: Dictionary) -> String: return String(r["id"]))
 		said = String(((ans.get("lines", [{}]) as Array)[0] as Dictionary).get("text", "")) if not (ans.get("lines", []) as Array).is_empty() else ""
 		talk.close()
 		await _frames(4)
+	_ok("TALK", "he can ask how they live, and a grown one why they came", offers == (["hamlet:life"] if who != null and who.age == "child" else ["hamlet:why", "hamlet:life"]), str(offers))
 	_ok("TALK", "they say what brought them", who != null and said != "" and said == ValleyHamlet.why("say", who.reason, {"town": who.from_name, "place": "Emberwick"}), said)
 	var st: Object = s.get(&"deeds").get(&"store")
 	var heard := 0

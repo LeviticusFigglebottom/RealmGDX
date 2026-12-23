@@ -171,9 +171,12 @@ func _living() -> bool:
 
 ## Takes the Chronicle's news with a tick in (from_tick, to_tick] into the people's store. Returns how many facts.
 func take_town_news(from_tick: int, to_tick: int) -> int:
-	if store == null or session == null or session.get(&"chronicle") == null or not _living():
+	if store == null or session == null or session.get(&"chronicle") == null:
 		return 0
 	var ch: Object = session.chronicle
+	var living := _living()
+	if not living and not ValleyHamlet.any_founded(ch):       # lane DG: a place the player founded is talked of in every journey
+		return 0
 	var total := int(ch.call(&"event_count"))
 	if total <= _news_cursor:
 		_news_cursor = mini(_news_cursor, total)
@@ -197,6 +200,8 @@ func take_town_news(from_tick: int, to_tick: int) -> int:
 			continue
 		var here := int(ev.get("place", 0)) == sid or int(ev.get("home", 0)) == sid
 		var founded := ValleyHamlet.founded_row(ch, int(ev.get("place", 0))) if k >= ValleyHamlet.EK_FOUNDED_PLACE else {}   # lane DG: the player's place next door is the town's talk
+		if founded.is_empty() and not living:
+			continue
 		if founded.is_empty() and not here and (owner == 0 or not (owner in (ev.get("realms", []) as Array)) or float(ev.get("importance", 0.0)) < NEWS_REALM_FLOOR):
 			continue
 		picked.append({"ev": ev, "here": here, "founded": founded, "w": float(ev.get("importance", 0.0)) + (1.0 if here or not founded.is_empty() else 0.0)})

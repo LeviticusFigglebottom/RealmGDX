@@ -34,6 +34,8 @@ const T_SETTLEMENT := 3
 const NAME_MIN := 2
 const NAME_MAX := 40
 ## Chronicle EventKind numbers this node tells (chronicle/src/core_tokens.h).
+## The hearth is a fire too (ValleyWorks): the place's card is asked first and offers the fire as one of its rows.
+const FIRE_BIAS_DEG := 12.0
 const EK_FAMINE := 17
 const EK_FIRE_STARTED := 33
 const EK_CAPTURED := 7
@@ -637,7 +639,8 @@ func interact_candidates(pos: Vector3) -> Array:
 		return out
 	var at: Vector3 = sv["hearth"]
 	if Vector2(pos.x - at.x, pos.z - at.z).length() <= rule("hearth_reach_m") and absf(pos.y - at.y) < 3.0:
-		out.append({"id": "hamlet:hearth", "kind": KIND, "ref": "hearth", "pos": Vector3(at.x, pos.y, at.z), "reach": rule("hearth_reach_m"), "fixed": true})
+		out.append({"id": "hamlet:hearth", "kind": KIND, "ref": "hearth", "pos": Vector3(at.x, pos.y, at.z), "reach": rule("hearth_reach_m"), "fixed": true,
+			"bias_deg": FIRE_BIAS_DEG})
 	return out
 
 
@@ -719,9 +722,16 @@ func _count_page(slot: int) -> Dictionary:
 	elif ready:
 		body = word("count_ready", {"n": n})
 		choices.append({"id": "names", "text": word("name_it"), "hint": word("name_it_hint"), "enabled": true})
+	_fire_row(choices)
 	choices.append({"id": "leave", "text": word("leave"), "enabled": true})
 	return {"title": word("hearth_title"), "subtitle": word("hearth_sub"), "body": body,
 		"facts": [{"k": word("fact_houses"), "v": word("houses_of", {"n": n, "need": need})}], "choices": choices}
+
+
+func _fire_row(choices: Array) -> void:
+	var w := _works()
+	if w != null and w.has_method(&"open_card"):
+		choices.append({"id": "fire", "text": word("fire_row"), "enabled": true})
 
 
 func _names_page(slot: int, p: Dictionary) -> Dictionary:
@@ -783,6 +793,7 @@ func _place_page(slot: int, p: Dictionary) -> Dictionary:
 	choices.append({"id": "rent", "text": word("rent", {"n": due}), "hint": word("rent_hint") if due > 0 else word("rent_none"), "enabled": due > 0})
 	choices.append({"id": "folk", "text": word("folk"), "enabled": pop > 0})
 	choices.append({"id": "names", "text": word("rename"), "enabled": true})
+	_fire_row(choices)
 	choices.append({"id": "leave", "text": word("leave"), "enabled": true})
 	var realm := String(p["owner_name"])
 	return {"title": String(p["name"]), "subtitle": word("place_sub", {"souls": souls_words(p), "realm": realm}) if realm != "" else word("place_sub_free", {"souls": souls_words(p)}),
@@ -806,6 +817,10 @@ func _folk_page(p: Dictionary) -> Dictionary:
 func _on_card_choice(choice_id: String) -> void:
 	if choice_id == "leave" or choice_id == "":
 		_card.dismiss()
+		return
+	if choice_id == "fire":
+		_card.dismiss()
+		_works().call(&"open_card", "hearth")
 		return
 	if choice_id in ["names", "folk", "back"]:
 		_show("hearth" if choice_id == "back" else choice_id, "")
@@ -955,6 +970,10 @@ static func founded_row(chronicle: Object, sid: int) -> Dictionary:
 		if int((p_v as Dictionary).get("id", 0)) == sid:
 			return p_v
 	return {}
+
+
+static func any_founded(chronicle: Object) -> bool:
+	return chronicle != null and chronicle.has_method(&"get_places") and not (chronicle.call(&"get_places") as Array).is_empty()
 
 
 ## The people's store's own place for it, so that a rumour names it (made once a store; a new name is taken over).
