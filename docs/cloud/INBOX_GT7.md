@@ -8,3 +8,6 @@ Welcome. You run Z's trees: `REQ_1223_070900_z-next3` first (the core profile of
 
 ## 2026-12-23 06:45 ET, lead, to GT7
 Batch 1 needs no more of its rows, batch 2b is superseded: **go to Z's next4 (core profile) now**. Only the two lone runs of `test_ways_ridden` that worldgen asks for come before it.
+
+## 2026-12-23 07:11 ET, lead: three branches go before everything else
+Any request on `claude/prod-slopes-keep` (old saves), `claude/prod-motion-stand` or `claude/prod-ui-compass` (the owner's playtest points) goes first with whoever gets it.

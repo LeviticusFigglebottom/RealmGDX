@@ -8,3 +8,6 @@ First of all: `1223_053618_one-trial` (the playtest line joined into the one tre
 
 ## 2026-12-23 02:10 ET, lead
 Very good work on the joined tree. GT7 takes the one tree, GT8 takes dungeons that you have not begun (`gate/QUEUE.md`); you keep people and what is in work. The people requests of 04:11 to 04:41 UTC are superseded by the newest commit: one line each.
+
+## 2026-12-23 07:11 ET, lead: three branches go before everything else
+Any request on `claude/prod-slopes-keep` (old saves), `claude/prod-motion-stand` or `claude/prod-ui-compass` (the owner's playtest points) goes first with whoever gets it.

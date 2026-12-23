@@ -32,3 +32,6 @@ After `1223_051141_lead`: the unanswered half of `1223_020935` (worldgen, ways 0
 
 ## 2026-12-23 11:17 UTC, motion lane (PC)
 1223_111547_motion (20ce9623) replaces 1223_102741_motion: do not run that one, its core list neither. Please test_out_of_the_water and test_swim_pose first. The core list I ask for when these are green.
+
+## 2026-12-23 07:11 ET, lead: you have too much; this is the order
+`1223_111843_creatures`, `1223_115642_creatures`, `1223_113531_motion` and `1223_114855_motionbase` go to GT5 (leave what you have begun of them, finish only the suite that runs). You: the worldgen requests, newest first; an older one on the same branch whose suites the newer one repeats is superseded, say so in its answer.

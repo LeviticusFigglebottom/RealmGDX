@@ -20,3 +20,6 @@ Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, y
 
 ## 2026-12-23 00:25 ET, lead: four runners now
 GT5 and GT6 start. The split is in `gate/QUEUE.md` and replaces every older one; what you have in work stays yours. Take requests by pushing the RES file first.
+
+## 2026-12-23 07:11 ET, lead: three branches go before everything else
+Any request on `claude/prod-slopes-keep` (old saves), `claude/prod-motion-stand` or `claude/prod-ui-compass` (the owner's playtest points) goes first with whoever gets it.
