@@ -267,7 +267,7 @@ func _hear(gate: String) -> void:
 	var text := _card_text()
 	var news := String(_told("battle")[0].text) if not _told("battle").is_empty() else "?"
 	_ok(gate, "MESSENGER: a runner from the host finds the ruler, and his own mouth tells the battle", said.contains("messenger") and m.is_card_open() and text.contains(news)
-		and from != Vector3.INF and from.distance_to(v.player_actor.global_position) > 15.0, "prompt '%s', from %s, state '%s', %s" % [said, str(from), m.state, text.left(260)])
+		and from != Vector3.INF and from.distance_to(v.player_actor.global_position) > 15.0, "prompt '%s', from %s, state '%s', %s | told %s, word %s" % [said, str(from), m.state, text.left(260), str(_wc().log_lines.map(func(l: Dictionary) -> String: return "%s@%d" % [l.kind, int(l.t) % 1440])), str(_wc().slot_state(v.local_slot).get("word", {}))])
 	await _click("messenger_go")
 	await _frames(6)
 	_ok(gate, "MESSENGER: heard once; then the board has it", not _told("word_heard").is_empty() and (v.session.quest_board.get(&"proclamations") as Array).size() >= board0 and not m.is_card_open(), str(_told("word_heard")).left(200))

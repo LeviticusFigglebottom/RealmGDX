@@ -102,6 +102,7 @@ static func pick(seed_v: int, realm: Dictionary) -> Array:
 		ranked.append([pow(u, 1.0 / w), tag])
 	ranked.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] or (a[0] == b[0] and String(a[1]) < String(b[1])))
 	var out: Array = [{"tag": CASTING, "own": false}] if String(realm.get("casting", "")) == "licensed" else []
+	n_old += out.size()                      # beside the drawn customs, not in the place of one: a toll or a tithe is met every week
 	for r: Array in ranked:
 		if out.size() >= n_old:
 			break

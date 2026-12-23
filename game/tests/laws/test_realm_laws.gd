@@ -95,6 +95,14 @@ func _count() -> void:
 		rr["without"] = ["water_rights"]
 		dry += int(RealmLaws.pick(sd, rr).any(func(l: Dictionary) -> bool: return String(l.tag) == "water_rights"))
 	_ok("COUNT", "a law nobody could feel in this journey is never drawn", dry == 0, "%d of 200" % dry)
+	var aside := 0
+	for sd in 100:
+		var plain: Dictionary = _realm(sd + 1, "hearthfolk", _traits(sd, 2)).duplicate()
+		plain["casting"] = ""
+		var held := plain.duplicate()
+		held["casting"] = "licensed"
+		aside += int(_tags(RealmLaws.pick(sd, held)) == ["magic_license"] + _tags(RealmLaws.pick(sd, plain)))
+	_ok("COUNT", "the law on spells stands beside the others and pushes none out", aside == 100, "%d of 100" % aside)
 	_ok("COUNT", "every law stands somewhere", seen.size() == RealmLaws.tags().size(), str(seen))
 	_ok("PLANTED", "three laws, a law twice and a pair that excludes are all caught", book_fault([{"tag": "tolls", "own": true}]) != ""
 		and book_fault(_fake(["tolls", "tolls", "alms", "curfew"])) != "" and book_fault(_fake(["open_market", "guild_charter", "alms", "curfew"])) != "")

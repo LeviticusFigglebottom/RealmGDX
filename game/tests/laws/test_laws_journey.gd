@@ -134,7 +134,7 @@ func _read() -> void:
 		return
 	var sp := _spec()
 	var fs: Array = sp.get("facts", [])
-	_ok("READ", "four to six laws, each by its name", fs.size() == _b().here().size() and fs.size() >= 4 and fs.size() <= 6, String(sp.title))
+	_ok("READ", "four to six laws, and the one on spells where that people has it, each by its name", fs.size() == _b().here().size() and fs.size() >= 4 and fs.size() <= 6 + int(_b().stands("magic_license")), String(sp.title))
 	for f: Dictionary in fs:
 		print("       %s: %s" % [f.k, f.v])
 	_ok("READ", "what it asks, why it stands, whom it pleases", fs.all(func(f: Dictionary) -> bool: return String(f.v).contains("It pleases") and String(f.v).contains("galls") and not String(f.v).contains("{")))

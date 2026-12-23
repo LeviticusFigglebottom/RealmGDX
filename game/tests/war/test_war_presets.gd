@@ -76,7 +76,10 @@ func _journey_there(gate: String, preset: String, seed_val: int, crown: String, 
 		if _told("battle").is_empty():
 			await _quit_journey()
 			return
-		await _hear(gate)
+		if _told("word_left").is_empty():
+			await _hear(gate)
+		else:                                    # fought the evening it was declared: he slept, and the runner could not wait till morning
+			_ok(gate, "MESSENGER: the runner found him asleep and left word at the board", String(_told("word_left")[0].text).contains(String(_told("battle")[0].text)), str(_told("word_left")).left(300))
 	await _envoy(gate)                            # since 2026-12-23 the terms come with a man under a white branch
 	var ids := _card_ids()
 	var end := Array(ids).filter(func(id: String) -> bool: return id.begins_with("terms_take_tribute:") or id.begins_with("terms_pay_tribute:") or id.begins_with("terms_white:"))
@@ -163,5 +166,5 @@ func _journey_bound() -> void:
 	_ok("BOUND", "the card says before the start that no war can be declared", card.contains("no war can be declared between you"), card)
 	await _decrees_page()
 	var rows := _pact_rows()
-	_ok("BOUND", "the decrees page names the bound neighbour, not enabled, with the reason", rows.size() == 1 and not bool(rows[0].enabled) and _card_text().contains(String(rows[0].realm_name)), str(rows).left(400))
+	_ok("BOUND", "the decrees page names every bound neighbour, not enabled, with the reason", not rows.is_empty() and rows.all(func(o: Dictionary) -> bool: return not bool(o.enabled) and _card_text().contains(String(o.realm_name))), "%s | %s" % [_card_text().left(900), str(rows).right(500)])
 	await _quit_journey()
