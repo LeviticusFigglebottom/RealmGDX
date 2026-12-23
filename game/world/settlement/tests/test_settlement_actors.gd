@@ -246,14 +246,16 @@ func _run() -> void:
 		_ok(walks > 0 and off == 0, "seed %d: %d walking samples between 07:00 and 08:00, %d off the streets %s" % [s, walks, off, str(off_at) if off > 0 else ""])
 		# ... and leg by leg: within 16 m of the centre the look above lets everything pass.
 		var tw0: SettlementCrowd.Town = sc.towns.filter(func(t: SettlementCrowd.Town) -> bool: return t.live)[0]
+		for mi in 180:                                    # the whole day's ways, not the morning's only
+			sc.roster_at(7.0 * 60.0 + float(mi) * 5.0)
 		var stray := _astray(rec, tw0)
 		var kept_adj := tw0.adj
 		tw0.adj = kept_adj.map(func(_x: Variant) -> PackedInt32Array: return PackedInt32Array())     # planted: a net without links
 		tw0.trees.clear()
 		for a3: SettlementCrowd.Agent in tw0.agents:
 			a3.routes.clear()
-		for mi in 60:
-			sc.roster_at(7.0 * 60.0 + float(mi))
+		for mi in 180:
+			sc.roster_at(7.0 * 60.0 + float(mi) * 5.0)
 		var cut := _astray(rec, tw0)
 		tw0.adj = kept_adj
 		tw0.trees.clear()
