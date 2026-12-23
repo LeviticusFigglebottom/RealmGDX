@@ -1101,6 +1101,7 @@ func _sync_compass_and_prompt_from_parent() -> void:
 						landmarks.append({"bearing": bearing, "kind": LANDMARK_SIGNS[ak]})
 	if _compass_ribbon != null:
 		_compass_ribbon.set_goals(_goal_on_ribbon(goal, actor), _goal_on_ribbon(goal_pin, actor))
+		_compass_ribbon.no_distance = _target_panel != null and _target_panel.visible       # a foe's bar has that place
 		_compass_ribbon.set_heading(yaw, landmarks)
 
 	# Auto proximity prompt (<= 3.0 m) when no explicit manual prompt override is set
@@ -1359,7 +1360,7 @@ func _build_hud() -> void:
 	_target_panel.visible = false
 	_target_panel.modulate.a = 0.0
 	_holder(_Layout.COMPASS).add_child(_target_panel)
-	_pin(_target_panel, 0.5, 0.0, Vector2(0, 68))
+	_pin(_target_panel, 0.5, 0.0, Vector2(0, 48))
 	var tv := VBoxContainer.new()
 	tv.add_theme_constant_override(&"separation", 2)
 	tv.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2143,6 +2144,13 @@ class _CompassRibbon extends Control:
 		if changed:
 			queue_redraw()
 
+	## The paces are not said while the bar of a foe stands where they would.
+	var no_distance := false:
+		set(on):
+			if on != no_distance:
+				no_distance = on
+				queue_redraw()
+
 	func set_goals(p_goal: Dictionary, p_pin: Dictionary) -> void:
 		if _moved(goal, p_goal) or _moved(pin, p_pin):
 			queue_redraw()
@@ -2183,7 +2191,7 @@ class _CompassRibbon extends Control:
 			_GoalMark.arrow(self, foot + Vector2(19.0 * _s * int(sp["edge"]), -h * 0.5), Vector2(int(sp["edge"]), 0.0), 6.0 * _s, col)
 		elif int(g["level"]) != 0:
 			_GoalMark.arrow(self, foot + Vector2(17.0 * _s, -h * 0.5), Vector2(0.0, -float(g["level"])), 5.0 * _s, col)
-		if absf(float(sp["off"])) <= NEAR_MIDDLE_DEG and float(g["dist_m"]) > 3.0:
+		if absf(float(sp["off"])) <= NEAR_MIDDLE_DEG and float(g["dist_m"]) > 3.0 and not no_distance:
 			var words := distance_words(float(g["dist_m"]))
 			var fsz := _Metrics.font(17.0, _s, _Metrics.FLOOR_HUD_NUMBER)
 			var tw := _font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x
@@ -2224,6 +2232,9 @@ class _CompassRibbon extends Control:
 			if x < edge or x > sz.x - edge:
 				continue
 			var fade := clampf(1.0 - absf(x - mid_x) / (sz.x * 0.47), 0.0, 1.0)
+			if not goal.is_empty():             # the banner stands before it
+				var clear := absf(x - float(_spot(float(goal["bearing"]))["x"])) - (GOAL_H * 0.55 + 8.0) * _s
+				fade *= smoothstep(0.0, 8.0 * _s, clear)
 			_GoalMark.place(self, String(lm.get("kind", "")), Vector2(x, blade_y + 2.0 * _s), 11.0 * _s, _ink, 0.85 * fade)
 
 		var f := _font
