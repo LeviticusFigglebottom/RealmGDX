@@ -618,6 +618,7 @@ func _tide_tick(dt: float) -> void:
 			_sound("creak", _hull.global_position)
 			_shake(0.15, _hull.global_position)
 		if _tide >= 1.0:
+			_set_tide(Engine.get_physics_frames() / float(Engine.physics_ticks_per_second))
 			_say(String(row.get("after", "")))
 			_go("done")
 			happened.emit("over")
