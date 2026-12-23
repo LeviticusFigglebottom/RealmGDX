@@ -21,6 +21,7 @@
     "doc": "What each work needs, who sells it, and its price. A bought tool is a thing in the pack (ItemLedger item `kit.<thing>`, items.json things): carried, it does the work; sold, lost or left in a chest, it does not.",
     "rod": {"name": "a hazel rod and a tin of worms", "price_cp": 12, "seller": "The miller's boy", "gear": "rod_worm", "thing": "fishing_rod"},
     "pick": {"name": "a quarry pick", "price_cp": 30, "seller": "The quarry's foreman", "thing": "quarry_pick"},
+    "spade": {"name": "a long-handled spade", "price_cp": 14, "seller": "The quarry's foreman", "thing": "spade"},
     "bow": {"name": "a hunting bow and arrows", "price_cp": 45, "seller": "The warden at the spoor post", "thing": "hunting_bow"},
     "hoe": {"name": "a hoe", "price_cp": 0, "seller": "The barn's farmer", "doc": "Comes with the strip."}
   },

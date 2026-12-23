@@ -340,6 +340,43 @@ func _want(focus: Array[Vector3]) -> void:
 		_jobs.append([WorkerThreadPool.add_task(_cells_job.bind(list, out, _q), arriving, "ground plants"), list, out])
 
 
+var _bare := {}                               # lane DG: Vector2i (0.25 m column) -> true where the ground was dug: nothing stands there
+
+## Lane DG: these columns' ground is no longer nature's; what stood on them goes. `cols`: Vector2i -> true, all of them.
+func clear_ground(cols: Dictionary) -> void:
+	_bare = cols
+	for ring: String in _cells:
+		var have: Dictionary = _cells[ring]
+		for c: Vector2i in cells_of(cols, CELL):
+			if have.has(c):
+				have[c] = _without_bare(have[c])
+				_dirty = true
+
+
+## The cells of `size` metres that hold these columns.
+static func cells_of(cols: Dictionary, size: float) -> Array:
+	var out := {}
+	for c: Vector2i in cols:
+		out[Vector2i(floori((float(c.x) + 0.5) * 0.25 / size), floori((float(c.y) + 0.5) * 0.25 / size))] = true
+	return out.keys()
+
+
+func _without_bare(plants: Dictionary) -> Dictionary:
+	var out := {}
+	for kind: String in plants:
+		out[kind] = thin(plants[kind], STRIDE, _bare)
+	return out
+
+
+## A buffer of instances (origin at floats 3 and 11) without those over the bare columns.
+static func thin(buf: PackedFloat32Array, stride: int, bare: Dictionary) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	for o in range(0, buf.size(), stride):
+		if not bare.has(Vector2i(floori(buf[o + 3] * 4.0), floori(buf[o + 11] * 4.0))):
+			out.append_array(buf.slice(o, o + stride))
+	return out
+
+
 func _gather() -> void:
 	for k in range(_jobs.size() - 1, -1, -1):
 		var j: Array = _jobs[k]
@@ -352,6 +389,8 @@ func _gather() -> void:
 			var e: Array = j[1][i]
 			_busy.erase(Vector3i((e[1] as Vector2i).x, RINGS.keys().find(e[0]), (e[1] as Vector2i).y))
 			(_cells[e[0]] as Dictionary)[e[1]] = out[i]
+			if not _bare.is_empty():
+				_cells[e[0]][e[1]] = _without_bare(out[i])
 		_dirty = true
 	if _pack_task >= 0 and WorkerThreadPool.is_task_completed(_pack_task):
 		WorkerThreadPool.wait_for_task_completion(_pack_task)

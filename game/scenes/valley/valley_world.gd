@@ -646,7 +646,7 @@ func _populate_world_anchors_and_structures() -> void:
 ## Authoritative walkable ground elevation at (x, z) across the 512 m x 512 m valley (including bridge deck!), with
 ## what hands have dug away or heaped up there (lane DG).
 func ground_y_at(x: float, z: float) -> float:
-	if earth != null:
+	if is_instance_valid(earth):
 		var ey := earth.changed_y(x, z)
 		if not is_nan(ey):
 			return ey
@@ -676,7 +676,7 @@ func terrain_field_at(x: float, z: float) -> VoxelTerrainField:
 
 ## Top of the voxel ground (m) at (x, z): VoxelTerrainField.height_at, else the design's height.
 func terrain_y_at(x: float, z: float) -> float:
-	if earth != null:                     # lane DG
+	if is_instance_valid(earth):          # lane DG
 		var ey := earth.changed_y(x, z)
 		if not is_nan(ey):
 			return ey
@@ -1118,7 +1118,7 @@ func dungeon_entry(slot: int) -> Transform3D:
 func ground_live_at(x: float, z: float) -> bool:
 	if region == null or _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)):
 		return true
-	return region.collision_live(x, z) and (earth == null or earth.ready_at(Vector3(x, 0.0, z)))   # lane DG: dug ground is open
+	return region.collision_live(x, z) and (not is_instance_valid(earth) or earth.ready_at(Vector3(x, 0.0, z)))   # lane DG: dug ground is open
 
 
 ## True where there is, or can come to be, ground: Belorgard, or an open page inside the playable country (the

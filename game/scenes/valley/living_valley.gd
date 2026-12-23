@@ -1962,7 +1962,7 @@ func _process(dt: float) -> void:
 	if player_actor != null and is_instance_valid(player_actor):
 		var sst: Dictionary = session.swim.state_of(local_slot)
 		var hearth_w := ValleyGround.on_ground(world, ValleyWorld.SWIM_HEARTH_VOX)   # B1 readers: on the ground, not at GROUND_Y
-		var near_h := (not _in_dungeon) and player_actor.global_position.distance_to(hearth_w) < 4.5
+		var near_h := (not _in_dungeon) and (player_actor.global_position.distance_to(hearth_w) < 4.5 or ValleyWorks.of(self).near_hearth(player_actor.global_position))  # lane DG: or a fire he built
 		var amb_temp := 8.0 if _in_dungeon else (float(session.weather_sim.ambient_temp_dc) / 10.0 if session.weather_sim != null else 10.0)
 		var rain_lvl := 0.0
 		if (not _in_dungeon) and session.weather_sim != null and (session.weather_sim.weather_state in ["rain", "storm"]):
@@ -3232,6 +3232,7 @@ func interact_candidates() -> Array:
 	out.append_array(ValleyLordWorks.of(self).interact_candidates(pos))   # W lord play: tax notice, levy, wall works
 	out.append_array(ValleyLand.of(self).interact_candidates(pos))  # lane N land: the strip, the race, the quarry, the wood, the pen, the buyer
 	out.append_array(ValleyEarth.of(self).interact_candidates(pos))  # lane DG: out of a pit too deep to climb
+	out.append_array(ValleyWorks.of(self).interact_candidates(pos))  # lane DG: the doors, beds and fires players built
 	out.append_array(ValleyNeeds.of(self).interact_candidates(pos))  # lane N needs: the well, the river, the hatch, the healer
 	# A region settlement's inn bed or stall (region on only; worldgen: the start settlement's inn shows its prompt).
 	if SettlementServices.design_of(self) != null:
@@ -3376,7 +3377,7 @@ func pick_words(t: Dictionary) -> String:
 			return RealmArrivalsView.prompt_for(t)
 		ValleyLife.KIND:
 			return ValleyLife.of(self).prompt(self, t)
-		"w_travel", "w_lord":
+		"w_travel", "w_lord", "works":  # lane DG: works
 			return String(t.get("prompt", ""))
 		"land":  # lane N land
 			return ValleyLand.prompt_for(t)
@@ -3468,6 +3469,8 @@ func use_interact_target(t: Dictionary) -> bool:
 			return ValleyRoadTravel.of(self).interact(t)
 		"w_lord":
 			return ValleyLordWorks.of(self).interact(t)
+		"works":  # lane DG: a door, a bed or a fire somebody built
+			return ValleyWorks.of(self).interact(t)
 		"land":  # lane N land
 			return ValleyLand.of(self).interact(t)
 		"earth_out":                                # lane DG

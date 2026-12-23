@@ -26,6 +26,13 @@ const SET_EARTH := 16
 const SET_WOOD := 17
 const SET_STONE := 18
 const MAX_ID := 18
+## The key of each in data/ai/earth.json.
+const NAMES := {
+	TURF: "turf", EARTH: "earth", CLAY: "clay", SAND: "sand",
+	GRAVEL: "gravel", STONE: "stone", STAINED: "stained", ORE_IRON: "iron_ore",
+	ORE_SILVER: "silver_ore", COAL: "coal", SET_EARTH: "set_earth",
+	SET_WOOD: "set_wood", SET_STONE: "set_stone",
+}
 
 const VEIN_HALF := 0.050             # half width of a vein in each field
 const STAIN_HALF := 0.115            # ... and of the stained stone round it

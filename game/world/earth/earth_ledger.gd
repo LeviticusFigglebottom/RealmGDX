@@ -1,7 +1,7 @@
 class_name EarthLedger
 extends RefCounted
 ## Every cell of ground that a hand has changed, and nothing else (lane DG). Main thread only; workers get a copy
-## (`snapshot`). A cell is a 0.25 m cube on the world's own grid (VoxelTerrainField's), so it means the same in
+## (`plot_copy`). A cell is a 0.25 m cube on the world's own grid (VoxelTerrainField's), so it means the same in
 ## Belorgard and on every page of the country, loaded or not.
 ##
 ## Edits lie by plot (8 m x 8 m, 32 x 32 columns). In a save a plot is a string of runs, about a byte a cell.
@@ -20,6 +20,8 @@ var height_fn := Callable()           # (x, z) -> float, the ground's height whe
 var plots := {}                       # Vector2i -> {int key: int material}
 var tops := {}                        # Vector2i column -> int: first air cell above the highest ground open to the sky
 var count := 0
+const NONE := -(1 << 30)
+var _lock := Mutex.new()              # over `tops`: walkers' workers ask for the ground's height while a hand changes it
 
 
 static func cell_of(p: Vector3) -> Vector3i:
@@ -104,8 +106,16 @@ func set_cell(c: Vector3i, m: int) -> bool:
 
 ## First air cell above the highest ground open to the sky.
 func top(cx: int, cz: int) -> int:
-	var t: int = tops.get(Vector2i(cx, cz), -(1 << 30))
-	return t if t > -(1 << 30) else base_top(cx, cz)
+	var t := changed_top(cx, cz)
+	return t if t > NONE else base_top(cx, cz)
+
+
+## `top` where a hand has changed it, else NONE. Any thread may ask.
+func changed_top(cx: int, cz: int) -> int:
+	_lock.lock()
+	var t: int = tops.get(Vector2i(cx, cz), NONE)
+	_lock.unlock()
+	return t
 
 
 ## True where the ground's surface is no longer nature's (a tunnel under whole turf does not count).
@@ -130,14 +140,19 @@ func _retop(cx: int, cz: int) -> void:
 			break
 		y -= 1
 	# A block set down in the place of nature's own top cell is an altered surface too.
-	if y + 1 == bt and not pl.has(key_of(cx, bt - 1, cz)):
+	var whole := y + 1 == bt and not pl.has(key_of(cx, bt - 1, cz))
+	_lock.lock()
+	if whole:
 		tops.erase(col)
 	else:
 		tops[col] = y + 1
+	_lock.unlock()
 
 
 func retop_all() -> void:
+	_lock.lock()
 	tops.clear()
+	_lock.unlock()
 	count = 0
 	for p: Vector2i in plots:
 		var cols := {}
@@ -232,7 +247,7 @@ func from_dict(d: Dictionary) -> String:
 
 ## All a worker needs to mesh plot `p`: the natural columns and the edits of the plot and one cell round it, on a
 ## 34 x 34 grid. Nothing in it is shared with the ledger.
-func snapshot(p: Vector2i) -> EarthSnap:
+func plot_copy(p: Vector2i) -> EarthSnap:
 	const W := EarthSnap.W
 	var s := EarthSnap.new()
 	s.plot = p

@@ -16,22 +16,6 @@ const DARK := 0.40                     # light left in a covered passage
 const DIRS: Array[Vector3i] = [Vector3i(-1, 0, 0), Vector3i(1, 0, 0), Vector3i(0, -1, 0), Vector3i(0, 1, 0), Vector3i(0, 0, -1), Vector3i(0, 0, 1)]
 const NODE_DOWN := 60.0                # an opened plot's height-map nodes sink this far (EarthMesher.sink)
 
-## sRGB, light to dark; the ground's own earth and strata where nature shows them (VoxelTerrainMesher).
-const TONES := {
-	EarthStrata.TURF: ["#6b4a2b", "#5c3f24"],
-	EarthStrata.EARTH: ["#6b4a2b", "#63452a", "#5c3f24", "#553a21"],
-	EarthStrata.CLAY: ["#8a5f43", "#80573d", "#775038", "#6e4a34"],
-	EarthStrata.SAND: ["#b8a066", "#b39a60", "#a89058", "#9c8550"],
-	EarthStrata.GRAVEL: ["#8e8a82", "#7a7670", "#837e76", "#68645e"],
-	EarthStrata.STONE: ["#8c7a64", "#807870", "#7c6a54", "#746452"],
-	EarthStrata.STAINED: ["#8f6648", "#80583c", "#865f45", "#714c34"],
-	EarthStrata.ORE_IRON: ["#8a3f22", "#6f2f1a", "#7b3720", "#9a5330"],
-	EarthStrata.ORE_SILVER: ["#b9c0c8", "#8f98a3", "#a4adb7", "#cdd3d9"],
-	EarthStrata.COAL: ["#26262a", "#1c1c20", "#2e2e33", "#222226"],
-	EarthStrata.SET_EARTH: ["#74512f", "#6b4a2b", "#63452a", "#5c3f24"],
-	EarthStrata.SET_WOOD: ["#8a6a44", "#7d5f3c", "#836440", "#775a38"],
-	EarthStrata.SET_STONE: ["#8c877c", "#827d73", "#7a766c", "#94908a"],
-}
 const TOP_MAT := {                      # what a trodden floor of it is to the terrain shader (VoxelTerrainField.Mat)
 	EarthStrata.TURF: F.Mat.SOIL, EarthStrata.EARTH: F.Mat.SOIL, EarthStrata.CLAY: F.Mat.MUD, EarthStrata.SAND: F.Mat.SAND,
 	EarthStrata.GRAVEL: F.Mat.GRAVEL, EarthStrata.STONE: F.Mat.ROCK, EarthStrata.STAINED: F.Mat.ROCK,
@@ -46,9 +30,11 @@ static func ensure_tables() -> void:
 	if not _tone.is_empty():
 		return
 	var t := {}
-	for id: int in TONES:
+	# sRGB, light to dark, by material name (data/ai/earth.json `tones`).
+	var tones: Dictionary = AiData.load_doc("earth")["tones"]
+	for id: int in EarthStrata.NAMES:
 		var row := PackedColorArray()
-		for hx: String in TONES[id]:
+		for hx: String in tones[EarthStrata.NAMES[id]]:
 			var c := Color(hx).srgb_to_linear()
 			row.append(Color(c.r * M.TONE, c.g * M.TONE, c.b * M.TONE, 1.0))
 		t[id] = row
@@ -281,7 +267,7 @@ static func patch(s: EarthSnap, own: Quads, open: bool) -> Dictionary:
 	var out := Quads.new()
 	var ox: float = float(s.plot.x * 32 - 1) * CS
 	var oz: float = float(s.plot.y * 32 - 1) * CS
-	if own != null:
+	if is_instance_valid(own):
 		for q in own.flip.size():
 			var cc: int = own.col[q]
 			if s.t[((cc >> 5) + 1) * W + (cc & 31) + 1] != 0:
@@ -310,7 +296,7 @@ static func patch(s: EarthSnap, own: Quads, open: bool) -> Dictionary:
 		var mt: int = s.mat(i, y, j)
 		var row: PackedColorArray = _tone[mt]
 		var hs: float = EarthStrata.hash3(s.plot.x * 32 + i, y, s.plot.y * 32 + j, 77)
-		var cl: Color = row[int(hs * 3.999)]
+		var cl: Color = row[int(hs * (float(row.size()) - 0.001))]
 		# Daylight: the open sky, or a passage's dusk that falls off with the depth of the roof over it.
 		var ai: int = i + o.x
 		var aj: int = j + o.z

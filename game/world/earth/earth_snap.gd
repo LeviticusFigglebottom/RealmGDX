@@ -1,6 +1,6 @@
 class_name EarthSnap
 extends RefCounted
-## A copy of one plot's ground for a worker (EarthLedger.snapshot): 34 x 34 columns, the plot and one cell round it.
+## A copy of one plot's ground for a worker (EarthLedger.plot_copy): 34 x 34 columns, the plot and one cell round it.
 
 const W := 34
 

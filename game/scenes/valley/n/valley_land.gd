@@ -1281,6 +1281,10 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 					"enabled": purse >= int(tq.get("price_cp", 30)), "hint": String(tq.get("seller", ""))})
 			else:
 				choices.append({"id": "dig", "text": "Work the face", "enabled": true, "hint": "Hard work: it tires you"})
+			if not has_tool(slot, "spade"):          # lane DG: a spade for the open ground (ValleyEarthHand)
+				var ts := tool_row("spade")
+				choices.append({"id": "buy:spade", "text": "Buy %s (%d)" % [String(ts["name"]), int(ts["price_cp"])],
+					"enabled": purse >= int(ts["price_cp"]), "hint": String(ts["seller"])})
 		"hunt":
 			var hc := cfg("hunt")
 			facts.append({"k": "Game in the wood", "v": _stock_word(stock("hunt"), int(hc.get("stock_max", 6)))})

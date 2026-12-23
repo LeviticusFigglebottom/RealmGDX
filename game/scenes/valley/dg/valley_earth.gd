@@ -21,12 +21,6 @@ const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const VLB := preload("res://scenes/valley/valley_landscape_builder.gd")
 const RIM := 3                          # cells: digging this near a plot's edge opens the next plot too
-const NAMES := {
-	EarthStrata.TURF: "turf", EarthStrata.EARTH: "earth", EarthStrata.CLAY: "clay", EarthStrata.SAND: "sand",
-	EarthStrata.GRAVEL: "gravel", EarthStrata.STONE: "stone", EarthStrata.STAINED: "stained", EarthStrata.ORE_IRON: "iron_ore",
-	EarthStrata.ORE_SILVER: "silver_ore", EarthStrata.COAL: "coal", EarthStrata.SET_EARTH: "set_earth",
-	EarthStrata.SET_WOOD: "set_wood", EarthStrata.SET_STONE: "set_stone",
-}
 
 var host: Node = null
 var world: ValleyWorld = null
@@ -45,6 +39,7 @@ var _cut_roots := {}                    # Vector2i block (128 m) -> instance id 
 var _task := -1
 var _job := {}
 var _root: Node3D = null
+var _cleared := 0                       # altered columns the plants were last told of
 var hands := {}                         # slot -> ValleyEarthHand
 
 
@@ -184,10 +179,10 @@ func material(c: Vector3i) -> int:
 	return ledger.material(c)
 
 
-## The ground's height where a hand has changed it; NAN where it is nature's still.
+## The ground's height where a hand has changed it; NAN where it is nature's still. Any thread may ask.
 func changed_y(x: float, z: float) -> float:
-	var t: Variant = ledger.tops.get(Vector2i(floori(x * 4.0), floori(z * 4.0)))
-	return float(t) * EarthLedger.CELL if t != null else NAN
+	var t: int = ledger.changed_top(floori(x * 4.0), floori(z * 4.0))
+	return float(t) * EarthLedger.CELL if t > EarthLedger.NONE else NAN
 
 
 func ground_y(x: float, z: float) -> float:
@@ -239,6 +234,11 @@ func may_dig(slot: int, c: Vector3i) -> Dictionary:
 			return _no("story")
 	if VLB.WORLD_BOUNDS.has_point(at) and not world.landscape._is_building_clear(p.x, p.z):
 		return _no("footing")
+	for b: Dictionary in world.landscape.building_records:
+		var bp: Vector3 = b["pos"]
+		var bs: Vector3 = b["size"]
+		if absf(p.x - bp.x) < bs.x * 0.5 + 0.6 and absf(p.z - bp.z) < bs.z * 0.5 + 0.6:
+			return _no("footing")
 	if _stands_on(p, bt):
 		return _no("footing")
 	var out := {"ok": true, "reason": "", "key": "", "deed": &"", "who": ""}
@@ -255,7 +255,7 @@ func may_dig(slot: int, c: Vector3i) -> Dictionary:
 			var o: Variant = world.landscape.landmarks.get(String(row["near"]))
 			if o is Vector3 and at.distance_to(Vector2(o.x, o.z)) < float(row["r"]):
 				return {"ok": true, "reason": word("owned", {"who": row["who"]}), "key": "owned", "deed": &"Dig", "who": row["who"]}
-		if at.length() < limit("town_r"):
+		if at.length() < limit("town_r") or (world.region != null and not VLB.WORLD_BOUNDS.has_point(at) and world.region.design.pads_mat(p.x, p.z) >= 0):
 			return {"ok": true, "reason": word("town"), "key": "town", "deed": &"Dig", "who": ""}
 	return out
 
@@ -360,7 +360,7 @@ func dig(slot: int, cells: Array[Vector3i], _tool: StringName = &"") -> Dictiona
 		if StringName(may["deed"]) != &"":
 			deed = may["deed"]
 			reason = String(may["reason"])
-		var nm: String = NAMES[ledger.material(c)]
+		var nm: String = EarthStrata.NAMES[ledger.material(c)]
 		if ledger.set_cell(c, EarthStrata.AIR):
 			dug[nm] = int(dug.get(nm, 0)) + 1
 			gone.append(c)
@@ -550,7 +550,7 @@ func _start() -> bool:
 	var snaps: Array[EarthSnap] = []
 	var owns: Array = []
 	for p: Vector2i in plots:
-		snaps.append(ledger.snapshot(p))
+		snaps.append(ledger.plot_copy(p))
 		owns.append(_own.get(p))
 	var job := {"plots": plots, "snaps": snaps, "owns": owns, "opens": not opens.is_empty(), "tile": tile, "visuals": visuals, "out": []}
 	if not opens.is_empty():
@@ -674,13 +674,28 @@ func _swap() -> void:
 		_sink(plots)
 		if visuals:
 			_show_cut(job)
+	_clear_plants()
 	stats["job_ms_max"] = maxf(float(stats["job_ms_max"]), float(job.get("ms", 0.0)))
 	stats["swap_us_max"] = maxi(int(stats["swap_us_max"]), Time.get_ticks_usec() - t0)
 
 
+## No blade of grass over a hole: the carpets hear of the altered columns when their count has changed.
+func _clear_plants() -> void:
+	if ledger.tops.size() == _cleared or not visuals:
+		return
+	_cleared = ledger.tops.size()
+	var cols := {}
+	for c: Vector2i in ledger.tops:
+		cols[c] = true
+	if is_instance_valid(world.ground_carpet):
+		world.ground_carpet.clear_ground(cols)
+	if world.overworld != null and is_instance_valid(world.overworld.field_nodes):
+		world.overworld.field_nodes.clear_ground(cols)
+
+
 func _ground_body(x: float, z: float) -> StaticBody3D:
 	if VLB.WORLD_BOUNDS.has_point(Vector2(x, z)):
-		return world.find_child("ValleyTerrainCollision", true, false) as StaticBody3D
+		return world._col_root.get_node_or_null("ValleyTerrainCollision") as StaticBody3D if is_instance_valid(world._col_root) else null
 	var b: Object = world.region.block_at(x, z) if world.region != null else null
 	for g: StaticBody3D in (b.get("bodies") if b != null else []):
 		if is_instance_valid(g) and String(g.name).begins_with("Ground_"):

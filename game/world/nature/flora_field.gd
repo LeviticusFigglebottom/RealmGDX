@@ -200,6 +200,19 @@ func remove(variant: String, cells: Dictionary) -> void:
 	_dirty = true
 
 
+var _bare := {}                       # lane DG: columns whose ground was dug (GroundCarpet.clear_ground)
+
+## Lane DG: undergrowth over dug columns is not drawn. The packs stay as the blocks handed them over (`remove` finds them
+## by value); they are thinned on the way to the MultiMeshes. Trees stay: nobody may dig at their foot.
+func clear_ground(cols: Dictionary) -> void:
+	_bare = cols.duplicate()
+	_dirty = true
+
+
+func _thinned(packs_of: Array, k: Vector2i, at: Dictionary) -> Array:
+	return packs_of.map(func(b: PackedFloat32Array) -> PackedFloat32Array: return GroundCarpet.thin(b, STRIDE, _bare)) if at.has(k) else packs_of
+
+
 ## Every plant in reach stands in its MultiMesh (tools and tests wait on this).
 func settled() -> bool:
 	return not _dirty and _task < 0 and _far_task < 0 and _far_dirty.is_empty() and _far_out.is_empty()
@@ -256,6 +269,9 @@ func _process(_dt: float) -> void:
 	_at = focus.duplicate()
 	var jobs: Array = []                      # [variant, mid buffers, near buffers]
 	var half := CELL_M * 0.7072
+	var dug := {}
+	for dk: Vector2i in GroundCarpet.cells_of(_bare, CELL_M):
+		dug[dk] = true
 	for v: String in _cells:
 		var mid: Array = []
 		var near: Array = []
@@ -269,11 +285,12 @@ func _process(_dt: float) -> void:
 			for f in focus:
 				d = minf(d, c.distance_to(Vector2(f.x, f.z)))
 			if d < reach + half:
-				mid.append_array(mine[k])
+				var stand: Array = mine[k] if tree else _thinned(mine[k], k, dug)
+				mid.append_array(stand)
 				if d < NEAR_M * reach_k + half:
-					near.append_array(mine[k])
+					near.append_array(stand)
 				if d < (SHADE_M if tree else NEAR_M) * reach_k + half * 0.3:
-					dusk.append_array(mine[k])
+					dusk.append_array(stand)
 		jobs.append([v, mid, near, bank.call(&"shade_of", v), bank.call(&"mid_of", v), dusk])
 	_out = {}
 	_task = WorkerThreadPool.add_task(_fill.bind(jobs, _at.duplicate(), NEAR_M * reach_k, _out), true, "flora field")

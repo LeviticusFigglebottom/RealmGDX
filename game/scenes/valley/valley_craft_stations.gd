@@ -191,6 +191,10 @@ func choices(station: String) -> Array:
 		out.append({"id": "sell", "text": "Sell %s your %s (%s)" % [String(StationCraft.STATION_SPECS[station]["buyer"]), best.display_name, VoiceWords.money(int(q["price"]))],
 			"hint": "Fair worth %d; the buyer pays x%.2f; %d sold here today of %d" % [int(q["fair"]), float(q["glut_factor"]), int(q["sold_today"]), int(q.get("sales_cap", StationCraft.SALES_PER_DAY))],
 			"enabled": int(q["sold_today"]) < int(q.get("sales_cap", StationCraft.SALES_PER_DAY)) and int(q["price"]) <= int(q["purse_left"])})
+	if station == "forge" and host != null and is_instance_valid(host):  # lane DG: the smith sells a mallet and a saw
+		var tools := ValleyWorks.of(host).tool_choice(slot)
+		if not tools.is_empty():
+			out.append(tools)
 	for md: String in StationCraft.MODES:
 		if md != mode:
 			out.append({"id": "mode:" + md, "text": {"simple": "Keep it simple", "standard": "Choose the recipe and materials", "deep": "Work it by hand"}[md],
@@ -286,6 +290,11 @@ func _on_choice(id: String) -> void:
 	var res: Dictionary = {}
 	if id == "leave":
 		close()
+		return
+	if id == "works_tool":  # lane DG
+		last_result = ValleyWorks.of(host).buy_tool(_slot())
+		last_line = String(last_result["line"])
+		_present({"title": String(StationCraft.STATION_SPECS[st]["title"]), "text": last_line})
 		return
 	if id.begins_with("mode:"):
 		res = send(&"station_mode", {"station": st, "mode": id.substr(5)})

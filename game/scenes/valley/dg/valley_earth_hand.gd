@@ -121,10 +121,10 @@ static func _spade_mesh() -> ArrayMesh:
 	if _spade != null:
 		return _spade
 	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color("#7c6446")
+	wood.albedo_color = Color(String((ValleyEarth.data()["tones"] as Dictionary)["haft"]))
 	wood.roughness = 0.9
 	var iron := StandardMaterial3D.new()
-	iron.albedo_color = Color("#494b4f")
+	iron.albedo_color = Color(String((ValleyEarth.data()["tones"] as Dictionary)["iron"]))
 	iron.metallic = 0.6
 	iron.roughness = 0.55
 	var m := ArrayMesh.new()
@@ -156,14 +156,20 @@ func _awake() -> bool:
 	var c := _ctrl()
 	if a == null or c == null or not c.input_enabled or a.is_down() or a.dead or a.is_riding() or a.is_swimming:
 		return false
-	return earth.world != null and not ValleyWorld.in_dungeon(a.global_position)
+	return earth.world != null and _hands_free() and not ValleyWorld.in_dungeon(a.global_position)
+
+
+## His hands are not wanted elsewhere: at the oars, in the lock-up, building.
+func _hands_free() -> bool:
+	var by: Variant = _host().get("hands_stowed_by")
+	return not (by is Dictionary) or (by as Dictionary).is_empty()
 
 
 func _physics_process(_dt: float) -> void:
 	if held == &"":
 		return
 	if not _awake():
-		if _actor() == null or _actor().is_riding() or _actor().is_swimming or ValleyWorld.in_dungeon(_actor().global_position):
+		if _actor() == null or not _hands_free() or _actor().is_riding() or _actor().is_swimming or ValleyWorld.in_dungeon(_actor().global_position):
 			hold(&"")
 		return
 	if not has(held):
@@ -189,9 +195,17 @@ func _look() -> void:
 	var a := _actor()
 	var eye := a.global_position + Vector3(0.0, 1.45, 0.0)
 	var reach := ValleyEarth.limit("reach_m")
-	var q := PhysicsRayQueryParameters3D.create(from, from + fwd * (reach + from.distance_to(eye) + 0.5), 1)
+	var q := PhysicsRayQueryParameters3D.create(from, from + fwd * (reach + from.distance_to(eye) + 2.5), 1)
 	q.exclude = [a.get_rid()]
-	var hit := a.get_world_3d().direct_space_state.intersect_ray(q)
+	var space := a.get_world_3d().direct_space_state
+	var hit := space.intersect_ray(q)
+	# From behind his shoulder the eye often rests a step too far off: the tool bites as near to it as it can reach.
+	if not hit.is_empty() and (hit["position"] as Vector3).distance_to(eye) > reach:
+		var to: Vector3 = (hit["position"] as Vector3) - eye
+		var flat := Vector3(to.x, 0.0, to.z).limit_length(1.5)
+		q.from = eye
+		q.to = eye + flat + Vector3(0.0, -reach, 0.0)
+		hit = space.intersect_ray(q)
 	if hit.is_empty() or (hit["position"] as Vector3).distance_to(eye) > reach or not ValleyEarth._is_ground(hit["collider"] as Node):
 		return
 	var at: Vector3 = hit["position"]
@@ -212,7 +226,7 @@ func _look() -> void:
 
 
 func _show_hint() -> void:
-	var nm: String = ValleyEarth.NAMES.get(int(target["mat"]), "")
+	var nm: String = EarthStrata.NAMES.get(int(target["mat"]), "")
 	var txt := ValleyEarth.word("prompt", {"tool": String(held).capitalize(), "ground": String((ValleyEarth.data().get("ground", {}) as Dictionary).get(nm, nm))})
 	if txt == _hint:
 		return
@@ -234,7 +248,7 @@ func stroke(heavy := false) -> Dictionary:
 		return last
 	var c: Vector3i = target["cell"]
 	var m := earth.material(c)
-	var nm: String = ValleyEarth.NAMES.get(m, "")
+	var nm: String = EarthStrata.NAMES.get(m, "")
 	var loose := EarthStrata.is_loose(m)
 	var power := float(t["loose"] if loose or m == EarthStrata.SET_WOOD else t["rock"])
 	strokes += 1
@@ -350,7 +364,7 @@ func _spend_block(use: int) -> void:
 	var k := "block_" + String(good)
 	if int(part.get(k, 0)) <= 0:
 		ValleyLand.of(_host())._take_good(slot, good, 1)
-		part[k] = int(ValleyEarth.data()["blocks"][ValleyEarth.NAMES[use]]["per"])
+		part[k] = int(ValleyEarth.data()["blocks"][EarthStrata.NAMES[use]]["per"])
 	part[k] = int(part[k]) - 1
 
 

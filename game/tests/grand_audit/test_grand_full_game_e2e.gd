@@ -6,7 +6,7 @@ extends SceneTree
 ## in ONE live Godot session:
 ##   Pillar 1 (G01..G07): Native DLLs, MainMenu (3 themes, Co-op Lobby, World Codex) & ALL 4
 ##                        Playable Worlds (LivingValley, Hamlet, SunkenFlagon Inn, SunkenVaultDungeon)
-##   Pillar 2 (G08..G10): 132/132 StructureRegistry Bijection, All-9-Builder Live Multi-Rollout
+##   Pillar 2 (G08..G10): 133/133 StructureRegistry Bijection, All-9-Builder Live Multi-Rollout
 ##                        Builds on Shared Palette (<=255), InteriorKitAssembler & VoxelPalette Audit
 ##   Pillar 3 (G11..G24): Live C++ Chronicle + GameSession + 2P Slots + 14-Day Cross-System
 ##                        Coupled Living-World Soak (Weather/Acoustics/Fauna/Botany/Astronomy,
@@ -208,7 +208,7 @@ func _run() -> void:
 	# Pillar 1: Playable Entry & All 4 Playable Worlds (G01..G07)
 	await _run_pillar_1_playable_worlds()
 
-	# Pillar 2: 132/132 Structure Catalog & Palette/Voxel Integrity (G08..G10)
+	# Pillar 2: 133/133 Structure Catalog & Palette/Voxel Integrity (G08..G10)
 	_run_pillar_2_structures_and_voxels()
 
 	# Pillar 3: Live C++ Chronicle + 14-Day Cross-System Coupling Soak (G11..G24)
@@ -669,7 +669,7 @@ func _run_pillar_1_playable_worlds() -> void:
 
 
 # ==============================================================================
-# PILLAR 2: 132/132 Structure Catalog & Palette/Voxel Integrity (G08..G10)
+# PILLAR 2: 133/133 Structure Catalog & Palette/Voxel Integrity (G08..G10)
 # ==============================================================================
 
 func _solid_table(pal: VoxelPalette) -> PackedByteArray:
@@ -765,9 +765,9 @@ func _check_floating_voxels(vol: VoxelVolume, solid: PackedByteArray, origin: Ve
 
 
 func _run_pillar_2_structures_and_voxels() -> void:
-	print("\n=== PILLAR 2: 132/132 Structure Catalog & Palette/Voxel Integrity (G08..G10) ===")
+	print("\n=== PILLAR 2: 133/133 Structure Catalog & Palette/Voxel Integrity (G08..G10) ===")
 
-	# G08: Exact 132/132 StructureRegistry Bijection across 7 rollouts & 9 builders
+	# G08: Exact 133/133 StructureRegistry Bijection across 7 rollouts & 9 builders
 	var cov := StructureRegistry.verify_catalog_coverage()
 	var exp_rollouts := {"M3": 5, "M4": 13, "M5": 15, "M7": 16, "M8": 45, "M9": 2, "M12": 36}
 	var rollout_match := true
@@ -792,7 +792,7 @@ func _run_pillar_2_structures_and_voxels() -> void:
 		and rollout_match and builders_ok
 	)
 	_gate("G08", "Pillar 2", g08_ok,
-		"StructureRegistry exact 132/132 bijection across all 7 rollouts & 9 native builders (0 dups, 18 dark)",
+		"StructureRegistry exact 133/133 bijection across all 7 rollouts & 9 native builders (0 dups, 18 dark)",
 		"cat=%d impl=%d builders=%d rollouts=%s" % [int(cov.catalog_count), int(cov.implemented_count), (cov.by_builder as Dictionary).size(), str(got_r)])
 	_metrics["structures_catalog"] = int(cov.catalog_count)
 	_metrics["structures_implemented"] = int(cov.implemented_count)
@@ -2695,11 +2695,11 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 
 	var g35_ok := (
 		main_sc == LAUNCHER_SCENE and preset_ok and sc7_present == 7
-		and rel_pref_cnt == 44 and rel_act_cnt == 131   # Stage 3: open_ledger made it 132, then the touch-cast key and the dev hints toggle went (130); Ctrl+F1 dev chord (c2a39d6a) made it 127 and the P5 war band orders (warband_*) 131, as the label and InputBinder say
+		and rel_pref_cnt == 44 and rel_act_cnt == 133   # Stage 3: open_ledger made it 132, then the touch-cast key and the dev hints toggle went (130); Ctrl+F1 dev chord (c2a39d6a) made it 127 and the P5 war band orders (warband_*) 131, as the label and InputBinder say
 		and rel_boot_ok and rel_orph_delta == 0
 	)
 	_gate("G35", "Pillar 5", g35_ok,
-		"Windows Release Readiness: export_presets.cfg (x86_64), 7/7 scenes, DataRoot (44 prefs/131 actions) & bootable launcher.tscn",
+		"Windows Release Readiness: export_presets.cfg (x86_64), 7/7 scenes, DataRoot (44 prefs/133 actions) & bootable launcher.tscn",
 		"main=%s preset=%s scenes=%d/7 boot=%s orphans=%d" % [main_sc, str(preset_ok), sc7_present, str(rel_boot_ok), rel_orph_delta])
 	_metrics["windows_release_ready"] = g35_ok
 	_digest_records["g35_windows_release"] = {"main_scene": main_sc, "preset_ok": preset_ok, "scenes": sc7_present, "boot_ok": rel_boot_ok}
@@ -3317,7 +3317,7 @@ func _run_pillar_6_static_audit_and_reports(t0_ms: int) -> void:
 		"- **Deterministic Master SHA-256 (`GRAND_AUDIT_DIGEST`):** `%s`" % master_digest,
 		"- **Gates Executed:** `%d` (`%d` passed prior to export, `%d` failed)" % [_gates.size() + 1, _passed, _failed],
 		"- **Orphan Node Delta:** `%d` (`start=%d`, `end=%d`)" % [orphan_delta, _base_orphans, final_orphans],
-		"- **Verified Coverage:** `132/132` Structures · `37/37` Biomes · `%d` Live Codex Entries (`%d` Ch) · `%d` DevConsole Subsystems · `%d/146` On-Disk MP3s · `%d` L10n Keys (`%d` Plurals, +35%% Pseudo) · `G-32` Onboarding · `G-48` Calendar · `Gap #10` Config Validator · `Windows x86_64` Release Ready · `5` Playable RPG Pillars · `14`-Day Soak · `2P` Co-op · `Format-3 RLMSAVE`" % [
+		"- **Verified Coverage:** `133/133` Structures · `37/37` Biomes · `%d` Live Codex Entries (`%d` Ch) · `%d` DevConsole Subsystems · `%d/146` On-Disk MP3s · `%d` L10n Keys (`%d` Plurals, +35%% Pseudo) · `G-32` Onboarding · `G-48` Calendar · `Gap #10` Config Validator · `Windows x86_64` Release Ready · `5` Playable RPG Pillars · `14`-Day Soak · `2P` Co-op · `Format-3 RLMSAVE`" % [
 			int(_metrics.get("codex_wave5_entries", 0)),
 			int(_metrics.get("codex_wave5_chapters", 0)),
 			int(_metrics.get("dev_console_subsystems", 0)),
