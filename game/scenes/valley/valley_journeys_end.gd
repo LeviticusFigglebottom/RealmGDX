@@ -71,7 +71,14 @@ static func wake(host: Node, plan: Dictionary) -> bool:
 	var n := _need(host)
 	n.told = n._story(plan)
 	if _has_heir(host):
-		n._hand_on(plan)
+		var w := ThemeData.table(WORDS)
+		var minutes := int((CombatData.defeat().get("permadeath", {}) as Dictionary).get("heir_hours", 6)) * 60
+		if bool(host.get(&"defeat_behind_fade")):      # the hours, the succession and its save, a part a frame (ValleyPassage)
+			host.set(&"_rising", true)
+			ValleyPassage.go(host, minutes, String(w.get("hours_title", "")), String(w.get("hours_line", "")).format({"name": n.told["name"]}), n._hand_on.bind(plan))
+		else:
+			ValleyOrientation.pass_minutes(host, minutes)
+			n._hand_on(plan)
 	else:
 		n._close_file()
 		n._show(false, "")
@@ -113,7 +120,8 @@ func _hand_on(plan: Dictionary) -> void:
 	j["defeats"] = log
 	if not bool(_host.get(&"_in_save")):
 		_host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_EXIT, "The heir takes up the road", true, {"force": true})
-	_show(true, String(fam.state(slot).get("full_name", "")))
+	_host.set(&"_rising", false)
+	_show.call_deferred(true, String(fam.state(slot).get("full_name", "")))
 
 
 # ------------------------------------------------------------------ what is told

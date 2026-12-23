@@ -29,7 +29,7 @@ func _to_camp_and_fall() -> bool:
 	return await stand_until_down()
 
 
-func _wait_card(sec := 20.0) -> bool:
+func _wait_card(sec := 120.0) -> bool:
 	var end := Time.get_ticks_msec() + int(sec * 1000.0)
 	var last := Time.get_ticks_usec()
 	var longest := 0

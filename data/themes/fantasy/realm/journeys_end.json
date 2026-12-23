@@ -82,6 +82,8 @@
    "{n} palms crossed"
   ]
  },
+ "hours_title": "Darkness",
+ "hours_line": "Word of {name} is carried home.",
  "end": {
   "title": "Here the road ends",
   "line": "No child follows, and nobody takes up the pack. The journey is over; it cannot be gone back to.",

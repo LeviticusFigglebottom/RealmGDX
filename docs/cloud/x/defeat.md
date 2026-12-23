@@ -32,12 +32,13 @@ fists and Ser Aldric's bout are none. `ValleyJourneysEnd`:
 - **No heir:** one second into the fall the file is closed (`AutosaveManager.on_player_death_ironman`): archived, no
   longer loadable. A card tells his name, how and where he died, his days, his purse and up to five deeds from the town's
   own record. Its one choice is the title.
-- **An heir:** the sim's own succession (`ValleyFamily.succeed_on_death`), at home, whole; the same card names both; the
+- **An heir:** the sim's own succession (`ValleyFamily.succeed_on_death`), at home, whole, six hours
+  later behind the dark card; the same card names both; the
   save is written at once, whatever the gap. The parent's wounds are not the heir's.
 - F5 and F9 do nothing; leaving by the menu while he lies there settles the death first.
 - The rule's hint said a defeat before there is an heir "still leaves you robbed". It says now what happens.
 
-Limits: with an heir, a game *killed* within the 2.5 s of the fall comes back to the last autosave, and so does one
+Limits: with an heir, a game *killed* within the 2.5 s of the fall (or the few seconds of the dark card) comes back to the last autosave, and so does one
 killed in the 3 s of a fall in the Vault. The archive is the last write before the fall. Deeds are those the town still
 remembers (`PersonStore` lets old ones go).
 
