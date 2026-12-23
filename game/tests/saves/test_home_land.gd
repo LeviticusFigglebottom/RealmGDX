@@ -187,7 +187,7 @@ func _on_moved_ground(tmp: String, lv: LivingValley) -> void:
 			lv.valley_gear.sync(true)
 			var thing: ItemModel = lv.valley_gear.gear.ledger.list_items(lv.local_slot)[0]
 			var laid := bool(lv.valley_gear.gear.drop(thing.item_id, lv.valley_gear._place(was)).get("ok", false))
-			var beside := was + Vector3(0.5, 0.0, 0.5)
+			var beside := was + Vector3(-0.5, 0.0, -0.5)       # away from the water
 			beside.y = w.terrain_y_at(beside.x, beside.z) + off
 			m = ValleyMounts.of(lv)
 			m.saddle_horse(lv.local_slot)
@@ -214,8 +214,8 @@ func _on_moved_ground(tmp: String, lv: LivingValley) -> void:
 				var over := at.y - w.terrain_y_at(at.x, at.z) if at.is_finite() else INF
 				var aside := Vector2(at.x - (one[2] as Vector3).x, at.z - (one[2] as Vector3).z).length()
 				var off_it := _way_off(w, at) if at.is_finite() else 0.0
-				if one[0] == "the hero":
-					said = "; the hero %.2f m aside, %.2f m over the river, walks %.0f m from there" % [aside, at.y - w.water_level, off_it]
+				if one[0] != "the thing":
+					said += "; %s %.2f m aside, %.2f m over the river, walks %.0f m from there" % [one[0], aside, at.y - w.water_level, off_it]
 				if absf(over) > float(one[3]) or aside > 2.2 or off_it < 10.0:
 					bad += " %s %.2f m over it, %.2f m off;" % [one[0], over, aside]
 			_ok(laid and saved and not wet and bad == "", "%s, saved %.2f m over today's ground: all stand on it%s%s%s" % [place[1], off, said, " BUT" if bad != "" else "", bad])

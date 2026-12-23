@@ -2038,12 +2038,13 @@ func settled(pos: Vector3) -> Vector3:
 			return Vector3(pos.x, g + 0.05, pos.z)       # the bed has risen under a swimmer
 	elif pos.y <= g + 0.35 or (g < water_level and pos.y < water_level + 0.1) or _held_up(pos):
 		return pos
-	for r: float in [0.0, 0.5, 1.0, 1.5, 1.9]:
-		for k in (1 if r == 0.0 else 12):
-			var p := pos + Vector3(cos(TAU * k / 12.0), 0.0, sin(TAU * k / 12.0)) * r
-			p.y = landscape.voxel_field.height_at(p.x, p.z)
-			if is_walkable(p):
-				return p + Vector3.UP * 0.05
+	for dry: bool in [true, false]:                      # beside the race the bank first, not its bed
+		for r: float in [0.0, 0.5, 1.0, 1.5, 1.9]:
+			for k in (1 if r == 0.0 else 12):
+				var p := pos + Vector3(cos(TAU * k / 12.0), 0.0, sin(TAU * k / 12.0)) * r
+				p.y = landscape.voxel_field.height_at(p.x, p.z)
+				if is_walkable(p) and (p.y > water_level or not dry):
+					return p + Vector3.UP * 0.05
 	return Vector3(pos.x, g + 0.05, pos.z)
 
 
