@@ -572,6 +572,8 @@ func refresh() -> void:
 		if _selected_site_id == 0 and not _sites.is_empty():
 			_selected_site_id = int(_sites[0].get("id", 0))
 
+	if visible and _chart_source.is_valid():          # the window opens after the page is laid out: read now, it is laid out once
+		_chart = _chart_source.call(_sites)
 	_render_all()
 
 
