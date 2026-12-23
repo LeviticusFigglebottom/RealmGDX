@@ -1,6 +1,6 @@
-# Result 1223_030604_weapons-ways (part, 03:34 UTC)
+# Result 1223_030604_weapons-ways (part, 03:39 UTC)
 - branch: claude/fix-barrow-stone @ 143437a9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 7 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 3 runs, 244 objects in 1 runs, 366 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 7 pass, 2 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 3 runs, 244 objects in 1 runs, 366 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 **A and B say what the lane expects: the ground behind the stone was the cause, and the fix holds.**
 - A, on 143437a9: test_barrow_ways_round 3 of 3 green. test_barrow_nowhere_safe with seed=11, which was red at 37 places on d32fce20, is green, 2 of 2.
@@ -57,11 +57,14 @@ BARROW_WAYS_ROUND_SUMMARY: passed=1 failed=2
 | test_barrow_nowhere_safe:seed=42 | PASS | 138 | 2.4 |  |
 | test_barrow_ways_round | PASS | 312 | 1.7 |  |
 | test_barrow_ways_round_on_a62d002e | **FAIL** (exit 1) | 308 | 1.7 |  |
+| test_dungeon_roster | **FAIL** (exit 1) | 502 | 1.7 |  |
 
 ```
 test_barrow_ways_round_on_a62d002e
   [FAIL] [WR1] 14 barrows; without a way to the bier: 1233533940 barrow_skeleton_1 at (138, 24, 622)
   [FAIL] [WR2] round behind the stone, more than 9 m or no way: 1233533940 29.1 m, 1930790595 28.9 m, 4075 28.9 m, 4112 28.9 m, 4149 29.1 m, 4186 29.1 m, 4223 29.1 m, 4260 29.1 m, 4371 29.1 m, 4408 29.1 m, 4445 28.9 m
+test_dungeon_roster
+  [FAIL] [R2] site_kinds matches the biome, era, template and bestiary registries -- ["unknown_biome:cactus_scrub", "unknown_biome:laurel_forest", "unknown_biome:olive_terraces"]
 ```
 
-To come: test_dungeon_roster, test_dungeon_space, test_every_foe_hurts, test_foes_come, test_living_valley_integrated, test_out_of_the_water, test_valley_site_dungeon_mount, test_way_back, test_ws8_dungeon_occupants, test_ws8_valley_dungeon_combat, test_ws8b_barrow_save, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8b_valley_barrow, test_ws8c_barrow_fire_save, test_ws8c_lurk_lock
+To come: test_dungeon_space, test_every_foe_hurts, test_foes_come, test_living_valley_integrated, test_out_of_the_water, test_valley_site_dungeon_mount, test_way_back, test_ws8_dungeon_occupants, test_ws8_valley_dungeon_combat, test_ws8b_barrow_save, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8b_valley_barrow, test_ws8c_barrow_fire_save, test_ws8c_lurk_lock
