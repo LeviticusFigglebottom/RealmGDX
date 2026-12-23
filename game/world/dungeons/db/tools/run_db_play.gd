@@ -431,6 +431,7 @@ func _fight() -> bool:
 		var tgt := {}
 		var td := INF
 		var threat := {}
+		var coming := false                        # somebody near has begun a blow: no swing is started into it
 		for f: Dictionary in p.foes():
 			if not bool(f.get("aggro", false)) or frames_below < int(_let_be.get(String(f.id), 0)):
 				continue
@@ -438,8 +439,12 @@ func _fight() -> bool:
 			if d < td:
 				td = d
 				tgt = f
-			if DungeonBestiary.telegraph_shown(f) and d < 5.0 and float(f.windup_sec) * (1.0 - float(f.windup_frac)) < 0.4:
-				threat = f
+			if DungeonBestiary.telegraph_shown(f) and d < 5.0:
+				var left := float(f.windup_sec) * (1.0 - float(f.windup_frac))
+				if left < 0.4:
+					threat = f
+				elif left < 0.85 and d < 3.5:
+					coming = true
 		if tgt.is_empty() or td > 14.0:
 			quiet += 1
 			if quiet > 30:
@@ -519,6 +524,9 @@ func _fight() -> bool:
 						break
 				continue
 			Input.action_press(&"move_forward")
+			await _step()
+		elif coming:
+			Input.action_release(&"move_forward")
 			await _step()
 		else:
 			Input.action_release(&"move_forward")
