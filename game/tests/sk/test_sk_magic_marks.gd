@@ -481,7 +481,13 @@ func _people() -> void:
 	var rot := _greets(words)
 	var hard := _charm()
 	var shown := bool(_seen()["morph.rot"])
-	var face_to_face := await _meet_one(words)
+	var face_to_face := ""
+	for _i in 10:                                    # who is about and what he would say changes with the hour
+		face_to_face = await _meet_one(words)
+		if face_to_face != "":
+			break
+		ValleyLawLife.pass_minutes(v, 60)
+		await J.frames(self, 20)
 	law()._slots[slot]["deeds"]["rot_corruptions"] = 0
 	law().marks_of(slot).erase("rot")
 	seeded("glow", 1)

@@ -481,6 +481,7 @@ $godotSuites = @(
     @{ Name = "test_sk_points"; Script = "res://tests/sk/test_sk_points.gd" },
     # Cloud SK, the character sheet: what each card says of several starts, no valley; then the page itself from New Journey by
     # keys, a real blow changes its words, a save keeps them (minutes).
+    @{ Name = "test_sk_heavy_word"; Script = "res://tests/sk/test_sk_heavy_word.gd" },
     @{ Name = "test_sk_sheet"; Script = "res://tests/sk/test_sk_sheet.gd" },
     @{ Name = "test_sk_sheet_live"; Script = "res://tests/sk/test_sk_sheet_live.gd" },
     # Cloud SK magic, marks on the body: the count, the wearing off, the saved form (no valley); then from New Journey by keys,

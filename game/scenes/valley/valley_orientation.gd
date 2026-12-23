@@ -945,6 +945,8 @@ func _resolve_tokens(t: String) -> String:
 	return out
 
 
+const WORD_HOLD := "hold %s"
+
 ## What the player presses for `act` on the device in hand: the pad's button when a pad is connected, else the keys.
 func _bound_name(binder: InputBinder, act: String) -> String:
 	var eff := binder.get_effective_binding(slot, act)
@@ -952,6 +954,12 @@ func _bound_name(binder: InputBinder, act: String) -> String:
 		return ""
 	if eff["gamepad"] != null and UiKeycapT.pad_connected():
 		return InputBinder.human_label(eff["gamepad"])
+	# The heavy blow has a button of its own only on a mouse with side buttons, and few have them. Holding the attack does the
+	# same on every mouse, so that is what he is told (QA audit 6); a key the player chose himself is named.
+	if act == "heavy_attack" and not (eff["keys"] as Array).is_empty() \
+			and (eff["keys"] as Array).all(func(k: Variant) -> bool: return String(k).begins_with("MOUSE_BUTTON_XBUTTON")):
+		var plain := _bound_name(binder, "attack")
+		return WORD_HOLD % plain if plain != "" else ""
 	var names := PackedStringArray()
 	for k: Variant in (eff["keys"] as Array):
 		names.append(InputBinder.human_label(k))
