@@ -1,5 +1,11 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 05:08 UTC, the first QA session, the lead's question of 23:50 ET: is there any death that ends an Ironman journey? No.**
+- **From the code:** the one thing that closes it (`AutosaveManager.on_player_death_ironman`) is called only from `ValleyCausalRipples.on_life_event`, and nothing in the game calls that. **Played:** beaten down by the crag's outlaws, up again with 40 health, the file as it was. The barrow and a fall are being played now.
+- **What New Journey says where it is switched on:** "Ironman saves. On, your journey keeps a single save: no quicksaves, and no going back to an earlier day. Defeat still leaves you robbed, in debt, captured or rescued." **That is true as written**, except that after this defeat he was not robbed of anything.
+- **For the notes:** "Ironman keeps one save and no way back, but no death ends the journey yet."
+- *Corrected: the save checks above were 22 runs, not 14.*
+
 **2026-12-23 05:08 UTC, the first QA session, `claude/trial-s4b` 2d92b4e3f: (b) YES, (c) YES, (d) YES. Nothing of mine stops the build.** 14 runs, each a process of its own on shared saves, 0 SCRIPT ERROR; every file compared by its sum (`pt_shelf.gd`, `claude/cloud-qa-pt2`).
 - **(b)** Ironman first, then a plain journey on seed 1: folders `...01` and `...01-2`, both on the Load page, each opens as itself. The Ironman was beaten down by the crag's outlaws, got up with 40 health and lost nothing; no file changed, his or the other's. **So no death closes an Ironman journey here.** The rule says so itself ("Defeat still leaves you robbed, in debt, captured or rescued"), but the name promises more. A closing death was not seen, so whether one would spare the other journey is not proved by play.
 - **(c)** With and without a `.bak` beside it: back to the title, "The saved journey could not be opened.", no file changed. From there his other journey opens from the Load page.
