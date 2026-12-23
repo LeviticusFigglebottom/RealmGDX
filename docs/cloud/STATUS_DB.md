@@ -1,6 +1,56 @@
 # Cloud DB -> lead status (dungeon kinds and sizes, bosses, loot, difficulty, life after)
 
-## Handoff
+## HANDOFF 23 Dec
+Written 2026-12-23 20:00 UTC on the lead's call (14:30 ET). A stranger can go on from here; the older "Handoff" further down is history.
+
+### Branches (all pushed, nothing held back)
+| Branch | sha | State |
+|---|---|---|
+| `claude/cloud-db-content` | `26db4862c` | **The one to take: READY but for the known reds below.** All of DB + `claude/prod-content` `a6cbcbc27` + `claude/one` `5db69a54a` |
+| `claude/cloud-db-cures` | `2a45c7ead` | READY, small, on `cloud-z-next5`: low beasts can be struck, the hoard is told, dressings to hand, and the rule of a lord's household they need |
+| `claude/cloud-db-play` | `e604607ef` | green, contained in `-content`; DB without the PC's layouts and without the new trunk. Not needed any more |
+| `claude/cloud-db-size`, `-posts`, `-barrow2`, `-bodies` | `43fe22c8a`, `6782ecfb2`, `91413de41`, `cdb88c337` | finished, contained in `-content` |
+
+### Finished in this session (what a player meets)
+- **The Barrow, in the default game:** the king in the last room beside the bier (beaten by keys by parry and by dodge); webs and hanging spiders that are seen first and can be cut, burnt or stoned; one secret by drawn clues only (HOME_SITE.md).
+- **The Vault, in the default game:** an ooze that eats metal, a drake that lights its own straw, an ice wight and a storm eel in the crypt that can be turned on each other. The crypt could not be walked to at all; now it can (VAULT.md).
+- **Country's dungeons (country is off by default):** riddles 1 / 3 / 4 by size, never two of one family, one answered in another room; 200 things of their own (`own.json`, OWN.md); a side room with a price, held rooms, a fire that brings the next watch, a den's decision (POSTS.md); one relic a place that tells a true killing.
+- **Bosses:** blows reach as far as a body draws them, the face turns with the phase, the phase is in the save, no hall under 4 m, whoever is shot at from afar comes or hides; in hand-made places the lord sits where the first view looks.
+
+### Which test proves what (on `26db4862c`, or on `4dcf0cc13`, two test files earlier)
+- Whole: data_tools_ci **99/99**, op_lint 0, every_script_loads.
+- By player commands or keys: db_kinds_e2e 13/13, bosses_e2e 12/12, posts_e2e 31/31, delve_e2e 24/24, barrow_e2e 11/11, barrow_traps_e2e 17/17, loot_reach 8/8, after_reach 22/22, s_reach 7/7, mount 24/24, vault_crypt_walk 3/3, door_in_a_fight 5/5.
+- Rules: kinds 52/52, plan 134/134, presets 91/91, first_room 5/5, archer 5/5, foes_come 11/11, hoard_wakes, trophy 48/48, bosses_unit 36/36, boss_bodies 18/18, barrow_king 28/28, secret_search 5/5, bots 24/24, vault cold, fight, fire, lodgers, way_up, barrow_end, barrow_mouth, ws8b.
+- On the head before the new trunk (`14acb8dc3` or earlier) and not since: own 22/22, posts 23/23, story, entrance, secrets, loot_ten, roller, rules, history, delve_settings, site_after, judge, vault_journey 15/15, site_kept 16/16.
+
+### Known red, each with its owner
+1. `test_db_boss_duels` DD1: barrow_king by guard loses two of three. **PC weapons lane** (they have the row).
+2. `test_site_content` SC1: 8 of 2100 plans (seven without a ring, one fey hollow without a hidden thing). **PC dungeons.**
+3. `test_site_dungeon_build` W: beast_nest, seed 8919, tier 2, L0: the way down cannot be reached. **PC dungeons.**
+4. `test_site_puzzles` T1: 134 to 156 s of the 90 allowed, on this machine beside two others; all else in it passes. DB: time it alone.
+5. `test_site_dungeon_play`: not finished on this tree; it was killed for memory once (12 minutes in), and is running again now.
+
+### Next three steps, in order
+1. **Measure `-content` with the looker** (`run_db_bots.gd --skills=looker,steady`, holds first: 25 holds to 10 delves to 1 den in seeds 1 to 12): minutes, falls, `spent`. Last numbers, before the PC's layouts: hold 3.7 minutes against 12 meant, delve 26 against 35. **The size gap is still open.** Done when a table by kind stands in BOTS.md and the PC knows it may measure.
+2. **The watch at the resting fire may be too strong:** the mine delve, seed 11, was won before the posts and is given up after three falls with them. Play it, then ease the watch (`data/dungeons/db/posts.json`). Done when the looker clears it.
+3. **Join `claude/prod-puzzles-by-hand`** when it is in: it replaces "one press a move by the key alone" (`SiteLive.next_press`). Keep `SitePuzzles.rev`, the clue in another room and what a riddle guards. With it decide on the bots' `search` (dungeons' note: a secret's `room` is the room behind it, so a bot never searches the right wall).
+
+After that: fight the crypt's pair to the death by keys; the real bodies with `show_phase` and `MonsterLook.reach` once `prod-roost-beast` is in (tested with stand-ins only).
+
+### Decisions and traps
+- **Plans are kept in the save** (`SiteKept`). Whatever is new must be written INTO the plan before `p.digest`, or ask the plan's mark (`rev`, `posts.rev`): an old plan keeps its old riddles and gets no posts.
+- **A duel is best of three** in other halls (BOSSES.md): one fight is luck. Do not tune a boss on one lost duel; use `--shift=N`.
+- In hand-made places level numbers say nothing about depth: the last stair goes DOWN into level 0.
+- Tier 1: whoever keeps the first room stands there alone (`SitePosts._first_alone`).
+- `own.json`'s things are drawn as a plain block, the posts' things as plain boxes; the held bowman shows no bow. Nobody has looked at any of this on a GPU.
+- **After every merge that brings `class_name` files run the toolchain script again**, or tests fail with "not declared in the current scope" (it cost an hour here, twice).
+- **Memory, 13 GB for everybody:** three Godot runs at once at most. test_vault_journey (5 GB) and test_db_bosses_e2e alone. A run that ends with rc 137 was killed, not failed. Do not wrap `timeout` round a queue.
+- Do not edit a tree while its regression runs: use a second worktree.
+
+### Waiting for
+Weapons: barrow_king by guard. Dungeons: the two rows above, the puzzles by hand. Creatures: the bodies on the trunk. Z or the lead: to take `-content` and `-cures`. Lead: the country's switch, without which most of this lane is not reachable.
+
+## Handoff of 23 December, 01:30 UTC (history)
 Written 2026-12-23 ~01:30 UTC at the PC lead's call (INBOX_DB 10:40 ET). A stranger can go on from here.
 
 ### Branches (full sha, base, state)
@@ -175,7 +225,7 @@ written by hand in `data/themes/fantasy/dungeons/handmade/<id>.json`. Branch `cl
 | Branch | sha | What | State |
 |---|---|---|---|
 | `claude/cloud-db-cures` | `2a45c7ead` | **For Z, a small batch on `cloud-z-next5`:** low beasts can be struck in third person, the boss's hoard is told, dressings found below come to hand | **READY**: low_foes 4/4, delve_e2e 24/24, bosses_e2e 12/12, on the branch itself. The lints and the rest of the list are not run there |
-| `claude/cloud-db-content` | `4dcf0cc13` | **the candidate:** all of DB, `prod-content` `a6cbcbc27`, `claude/one` `5db69a54a` | last round running since 18:30 UTC (42 suites and the lints) |
+| `claude/cloud-db-content` | `26db4862c` | **the candidate:** all of DB, `prod-content` `a6cbcbc27`, `claude/one` `5db69a54a` | **READY** but for the known reds in HANDOFF 23 Dec |
 | `claude/cloud-db-play` | `227ed9f91` | barrow, history, riddles, bodies, `claude/one` | gates below; whole regression after the last parts |
 | `claude/cloud-db-posts` | `6782ecfb2` | side room with a price, held posts, resting fire, the den's decision | merged into both; posts 23/23, e2e 31/31, bots 21/21 before the merge |
 | `claude/cloud-db-barrow2` | `91413de41` | A55, V55: webs seen, cut, burnt or stoned; a secret with clues drawn only | merged; traps 56/56, by keys 17/17, a searcher who only looks finds three secrets 5/5 |
