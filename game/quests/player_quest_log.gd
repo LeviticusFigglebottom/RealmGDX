@@ -95,6 +95,15 @@ func set_objective(player_slot: int, quest_id: String, objective: String) -> voi
 		(accepted[quest_id] as Dictionary)["objective"] = objective
 
 
+## Marks an active entry with a tick under `key` (an errand's word was given). Saved with the entry. False when there is none.
+func mark_entry(player_slot: int, quest_id: String, key: String, tick: int) -> bool:
+	var accepted: Dictionary = (_slots.get(player_slot, {}) as Dictionary).get("accepted", {})
+	if not accepted.has(quest_id) or String((accepted[quest_id] as Dictionary).get("status", "")) != "active":
+		return false
+	(accepted[quest_id] as Dictionary)[key] = tick
+	return true
+
+
 func accept_quest(player_slot: int, quest: Dictionary, tick: int) -> bool:
 	if int(player_slot) < 0:
 		return false

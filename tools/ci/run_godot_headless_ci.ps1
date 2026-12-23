@@ -193,6 +193,12 @@ $godotSuites = @(
     @{ Name = "test_pack_story_play"; Script = "res://tests/modkit/test_pack_story_play.gd" },
     # V176: the example mod's own kind of dungeon, placed by the region (REALM_REGION=1, seed 1), found and entered (~3 min).
     @{ Name = "test_pack_dungeon_e2e"; Script = "res://tests/modkit/test_pack_dungeon_e2e.gd" },
+    # V174: one table of culture numbers, a mod's people founded by the Chronicle (v2 and classic), saved and opened without the mod (~3 min).
+    @{ Name = "test_pack_people_table"; Script = "res://tests/modkit/test_pack_people_table.gd" },
+    # V174, V175 walked: the mod's town and its heath in the wide country, from the title by the buttons (sets REALM_REGION=1 itself).
+    @{ Name = "test_pack_country_e2e"; Script = "res://tests/modkit/test_pack_country_e2e.gd" },
+    # L-248: a mod's errands of all four kinds (bring, word, look, clear), taken, done and handed in in play.
+    @{ Name = "test_pack_errands_e2e"; Script = "res://tests/modkit/test_pack_errands_e2e.gd" },
     # Stage 3 C2: the 14 secondary screens print no slot handles or simulation names (CLAUDE_VISUAL_HOOKUP_MAP §2.5).
     @{ Name = "test_screen_jargon_scrub"; Script = "res://ui/tests/test_screen_jargon_scrub.gd" },
     @{ Name = "test_valley_extended_wiring_save"; Script = "res://scenes/valley/tests/test_valley_extended_wiring_save.gd" },

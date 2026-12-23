@@ -179,7 +179,11 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 		var n3 := _notice(q3, "errand", bool(q3.accepted), sid)
 		n3["ready"] = bool(q3.ready)
 		out.append(n3)
+	# The card shows five: an errand that can be handed in comes first, one still being done last.
+	var turn := func(n: Dictionary) -> int: return 1 if String(n.source) != "errand" or not bool(n.accepted) else (0 if bool(n.ready) else 2)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if turn.call(a) != turn.call(b):
+			return int(turn.call(a)) < int(turn.call(b))
 		if bool(a.local) != bool(b.local):
 			return bool(a.local)
 		if int(a.days_remaining) != int(b.days_remaining):

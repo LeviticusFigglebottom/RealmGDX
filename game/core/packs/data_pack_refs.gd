@@ -49,19 +49,28 @@ static func known(ref: Dictionary, rel: String, doc: Variant, spec: DataPackSpec
 	if at["value"] is Array:
 		var ids: Array = []
 		for r: Variant in at["value"]:
-			if r is Dictionary and (r as Dictionary).get("id") is String:
-				ids.append(r["id"])
+			if r is Dictionary and (r as Dictionary).get(ref.get("key", "id")) is String:
+				ids.append(r[ref.get("key", "id")])
 		return ids
 	return null
 
 
 ## "" when everything the row names exists, else the reason in plain words.
 static func problem(row: Variant, col: Dictionary, rel: String, doc: Variant, spec: DataPackSpec, load_doc: Callable, memo: Dictionary) -> String:
+	for ch: Dictionary in col.get("choices", []):
+		var why := _choice(row, ch)
+		if why != "":
+			return why
 	for ref: Dictionary in col.get("refs", []):
 		var names := named(row, String(ref["field"]))
 		if names.is_empty():
 			continue
-		var key := "%s\n%s" % [ref.get("doc", ""), ref.get("at", "")]
+		if ref.has("file"):
+			for n: Variant in names:
+				if not (ref["file"] as Array).any(func(f: String) -> bool: return typeof(load_doc.call(f.replace("{}", String(n)))) != TYPE_NIL):
+					return "the %s '%s' has no file %s" % [ref["what"], n, String((ref["file"] as Array)[0]).replace("{}", String(n))]
+			continue
+		var key := "%s\n%s\n%s" % [ref.get("doc", ""), ref.get("at", ""), ref.get("market", false)]
 		if not memo.has(key):
 			memo[key] = known(ref, rel, doc, spec, load_doc)
 		if not (memo[key] is Array):
@@ -74,6 +83,25 @@ static func problem(row: Variant, col: Dictionary, rel: String, doc: Variant, sp
 	return ""
 
 
+## "" when the row is of a kind there is and says what that kind needs, else the reason.
+static func _choice(row: Variant, ch: Dictionary) -> String:
+	var parts := String(ch["field"]).split(".")
+	var at: Variant = row
+	for i in parts.size() - 1:
+		at = (at as Dictionary).get(parts[i]) if at is Dictionary else null
+	if not (at is Dictionary):
+		return ""
+	var of: Dictionary = ch["of"]
+	var got: Variant = (at as Dictionary).get(parts[-1], ch["default"])
+	if not (got is String) or not of.has(got):
+		return "there is no %s '%s' (%s); there are: %s" % [ch["what"], str(got), ch["field"], ", ".join(PackedStringArray(of.keys()))]
+	for need: String in of[got]:
+		var v: Variant = (at as Dictionary).get(need)
+		if typeof(v) == TYPE_NIL or (v is String and String(v) == ""):
+			return "a row of the %s '%s' needs \"%s\" (%s)" % [ch["what"], got, need, ".".join(parts.slice(0, -1))]
+	return ""
+
+
 ## Takes every pack-written row that names something that is not there out of `doc` (a row of the game's goes back to what
 ## the game ships), and says so in the report. `load_doc` (rel) answers the merged document at another path.
 static func refuse_unknown(doc: Variant, rel: String, owners: Dictionary, file_owner: String, spec: DataPackSpec, load_doc: Callable, rep: DataPackMerge.Report) -> void:
@@ -82,7 +110,7 @@ static func refuse_unknown(doc: Variant, rel: String, owners: Dictionary, file_o
 		return
 	var memo := {}
 	for col: Dictionary in (reg as Dictionary).get("collections", []):
-		if not col.has("refs"):
+		if not col.has("refs") and not col.has("choices"):
 			continue
 		var path := String(col["path"])
 		var rows: Variant = DataPackSpec.dig(doc, path)["value"]
