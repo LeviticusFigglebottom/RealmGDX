@@ -13,7 +13,7 @@
   "court":    {"pieces": ["court"], "enter": "phrase", "hold_s": 2, "first_s": [2, 5], "pause_s": [60, 120]},
   "vault":    {"pieces": ["vault", "dread"], "enter": "phrase", "hold_s": 4, "first_s": [8, 25], "pause_s": [120, 260]},
   "dread":    {"pieces": ["dread"], "enter": "phrase", "hold_s": 6, "first_s": [10, 30], "pause_s": [150, 300]},
-  "dungeon":  {"pieces": ["dungeon"], "enter": "phrase", "hold_s": 4, "first_s": [8, 25], "pause_s": [120, 260]},
+  "dungeon":  {"pieces": ["dungeon"], "enter": "phrase", "hold_s": 4, "first_s": [8, 25], "pause_s": [170, 330]},
   "holy":     {"pieces": ["holy"], "enter": "end", "hold_s": 5, "first_s": [2, 6], "pause_s": [300, 420]},
   "home":     {"pieces": ["home"], "enter": "end", "hold_s": 8, "first_s": [4, 15], "pause_s": [200, 380]},
   "home_night": {"pieces": ["home_night"], "enter": "end", "hold_s": 8, "first_s": [10, 40], "pause_s": [300, 540]},

@@ -302,4 +302,4 @@ func _read_occasion(lv: Node, below: bool) -> void:
 func row() -> Dictionary:
 	return {"slot": slot, "pos": [snappedf(pos.x, 0.1), snappedf(pos.y, 0.1), snappedf(pos.z, 0.1)], "place": String(place), "biome": biome, "hour": snappedf(hour, 0.01),
 		"season": season, "weather": weather, "rain": snappedf(rain, 0.01), "wind": snappedf(wind, 0.01), "roof": snappedf(roof, 0.01), "walls": snappedf(walls, 0.01),
-		"room_m": snappedf(room_m, 0.1), "mouth": snappedf(mouth, 0.01), "town": town, "town_near": snappedf(town_near, 0.01), "dungeon": dungeon_kind, "fight": in_fight, "danger": snappedf(danger, 0.01), "siege": siege}
+		"room_m": snappedf(room_m, 0.1), "woods": snappedf(woods, 0.01), "mouth": snappedf(mouth, 0.01), "town": town, "town_near": snappedf(town_near, 0.01), "dungeon": dungeon_kind, "fight": in_fight, "danger": snappedf(danger, 0.01), "siege": siege}

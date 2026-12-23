@@ -21,7 +21,7 @@ SIBLINGS = {      # manifest beside sounds.json: its cues
     "mount_sounds.json": 20,        # prod-mount-b
     "creature_sounds.json": 86,     # creatures
     "moment_sounds.json": 71,       # AU, for the dungeon kinds' moments, two lords and the torch
-    "place_sounds.json": 314,       # AU places
+    "place_sounds.json": 346,       # AU places (32 more songs for thirteen birds: day_rule.json, "again")
     "people_sounds.json": 702,      # cloud AU people
     "score_sounds.json": 33,        # cloud AU, music: 32 pieces and the war's drums
 }

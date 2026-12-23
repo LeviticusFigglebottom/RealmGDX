@@ -111,6 +111,9 @@ def warbler(r, v):                                                 # falls down 
 
 def tit(r, v):                                                     # two notes, a saw, over and over
     hi, lo = r.uniform(4600, 5200), r.uniform(3300, 3700)
+    if v > 2:                                                      # each tit has a few songs of his own: other counts, other beats
+        n, beat, word = ((3, 0.27, "hl"), (3, 0.46, "hll"), (6, 0.24, "lh"))[(v - 3) % 3]
+        return seq([(i * beat + j * 0.13, tone(0.10, [(0, f * 1.02), (1, f)], (1, 0.14)), 1 - 0.25 * j) for i in range(n) for j, f in enumerate(hi if c == "h" else lo for c in word)])
     return seq([(i * 0.34 + j * 0.15, tone(0.11, [(0, f * 1.02), (1, f)], (1, 0.14)), 1 - 0.3 * j) for i in range(4) for j, f in ((0, hi), (1, lo))])
 
 
@@ -152,6 +155,9 @@ def woodpecker(r, v):                                              # a dead limb
 
 
 def yaffle(r, v):                                                  # the green one laughs
+    if v > 2:                                                      # shorter, or longer and lower, and the last ones fall away
+        n, beat, up = ((7, 0.142, 1.06), (15, 0.112, 0.93))[(v - 3) % 2]
+        return far(seq([(i * beat + r.uniform(0, 0.012), tone(0.09, [(0, up * (1500 - 24 * i)), (0.3, up * (2300 - 50 * i)), (1, up * (1500 - 34 * i))], (1, 0.5, 0.25)), 1 - 0.8 * i / n) for i in range(n)]), r, 1.2, 0.3)
     return far(seq([(i * 0.125, tone(0.09, [(0, 1500 - 20 * i), (0.3, 2300 - 45 * i), (1, 1500 - 30 * i)], (1, 0.5, 0.25)), 1 - 0.05 * i) for i in range(11)]), r, 1.2, 0.3)
 
 
@@ -170,6 +176,9 @@ def owl(r, v):                                                     # hoo ... hu,
 
 
 def owlet(r, v):                                                   # the hen answers: ke-wick
+    if v > 2:                                                      # once and higher; or three times, impatient
+        up, at = ((1.08, ((0, 1),)), (0.94, ((0, 0.8), (0.62, 1), (1.3, 0.7))))[(v - 3) % 2]
+        return far(seq([(t, tone(0.24, [(0, up * 1050), (0.35, up * 1250), (0.55, up * 2100), (1, up * 1500)], (1, 0.5, 0.2)), a) for t, a in at]), r, 1.8, 0.4, 4500)
     return far(seq([(t, tone(0.24, [(0, 1050), (0.35, 1250), (0.55, 2100), (1, 1500)], (1, 0.5, 0.2)), a) for t, a in ((0, 1), (0.9, 0.8))]), r, 1.8, 0.4, 4500)
 
 
@@ -697,15 +706,15 @@ def _t(d):
 
 # name -> (how many variants, LUFS, how, what it is)
 CALLS: dict[str, tuple] = {
-    "lark": (3, -20, lark, "a lark climbing"), "thrush": (3, -20, thrush, "a thrush that repeats itself"),
-    "blackbird": (3, -20, blackbird, "a blackbird's flute"), "finch": (3, -21, finch, "goldfinches"),
-    "warbler": (2, -21, warbler, "a wren's falling stair"), "tit": (2, -21, tit, "a tit's two notes"),
+    "lark": (6, -20, lark, "a lark climbing"), "thrush": (6, -20, thrush, "a thrush that repeats itself"),
+    "blackbird": (6, -20, blackbird, "a blackbird's flute"), "finch": (6, -21, finch, "goldfinches"),
+    "warbler": (5, -21, warbler, "a wren's falling stair"), "tit": (5, -21, tit, "a tit's two notes"),
     "swift": (2, -22, swift, "swifts screaming past"), "swiftlet": (2, -23, swiftlet, "swiftlets clicking in a cleft"),
     "chip": (2, -22, chip, "crossbills on the wing"), "kingfisher": (1, -22, kingfisher, "a kingfisher"),
     "bee_eater": (2, -21, bee_eater, "bee-eaters"), "bunting": (2, -21, bunting, "a snow bunting"),
-    "woodpecker": (3, -20, woodpecker, "a woodpecker drumming"), "yaffle": (2, -20, yaffle, "a green woodpecker laughing"),
-    "jay": (2, -20, jay, "a jay"), "owl": (3, -20, owl, "a tawny owl"), "owlet": (2, -21, owlet, "an owl's answer"),
-    "barn_owl": (2, -21, barn_owl, "a barn owl's shriek"), "eagle_owl": (2, -20, eagle_owl, "a great owl of the north"),
+    "woodpecker": (5, -20, woodpecker, "a woodpecker drumming"), "yaffle": (4, -20, yaffle, "a green woodpecker laughing"),
+    "jay": (4, -20, jay, "a jay"), "owl": (5, -20, owl, "a tawny owl"), "owlet": (4, -21, owlet, "an owl's answer"),
+    "barn_owl": (4, -21, barn_owl, "a barn owl's shriek"), "eagle_owl": (2, -20, eagle_owl, "a great owl of the north"),
     "nightjar": (2, -23, nightjar, "a nightjar churring"), "curlew": (3, -20, curlew, "a curlew"),
     "bittern": (2, -20, bittern, "a bittern booming"), "snipe": (2, -21, snipe, "a snipe drumming with its tail"),
     "heron": (2, -20, heron, "a heron"), "duck": (2, -21, duck, "ducks"), "gull": (3, -20, gull, "gulls"),
@@ -720,7 +729,7 @@ CALLS: dict[str, tuple] = {
     "coyote": (2, -20, coyote, "coyotes"), "hyena": (2, -20, hyena, "a hyena"), "lion": (2, -20, lion, "a lion, far"),
     "jaguar": (2, -20, jaguar, "a jaguar, sawing"), "howler": (2, -20, howler, "howler monkeys"),
     "monkey": (2, -20, monkey, "monkeys"), "seal": (2, -20, seal, "a seal"), "marmot": (2, -21, marmot, "a marmot's whistle"),
-    "squirrel": (2, -22, squirrel, "a squirrel scolding"), "elk": (2, -20, elk, "an elk bugling"),
+    "squirrel": (4, -22, squirrel, "a squirrel scolding"), "elk": (2, -20, elk, "an elk bugling"),
     "toad": (2, -22, toad, "a toad"), "bullfrog": (2, -20, bullfrog, "a bullfrog"), "gecko": (1, -22, gecko, "a gecko"),
     "rattler": (1, -24, rattler, "a rattlesnake"), "bats": (2, -25, bats, "bats"),
     "herd_far": (2, -22, herd_far, "a wild herd crossing the next rise"), "splash_far": (2, -21, splash_far, "something slid into the water"),

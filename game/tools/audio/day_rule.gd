@@ -80,6 +80,7 @@ func measure(frames: Array) -> Dictionary:
 	var rest := 0.0
 	var rest_max := 0.0
 	var bare := 0
+	var still := 0
 	var music := 0
 	var once: Array[int] = []
 	var front: Array[int] = []
@@ -116,6 +117,7 @@ func measure(frames: Array) -> Dictionary:
 		rest = 0.0 if event or plays else rest + step
 		rest_max = maxf(rest_max, rest)
 		bare += 0 if event or plays else 1
+		still += 0 if event else 1
 		music += 1 if plays else 0
 		once.append(names.size())
 		front.append(asks.size())
@@ -132,7 +134,7 @@ func measure(frames: Array) -> Dictionary:
 		if most > int(of(cue).get("again", 3)):
 			again[cue] = most
 	var secs := step * n
-	return {"s": snappedf(secs, 0.1), "gap_s": snappedf(gap_max, 0.1), "gap_at": snappedf(gap_at - float(frames[0][0]), 0.1), "rest_s": snappedf(rest_max, 0.1), "bare": snappedf(float(bare) / n, 0.001),
+	return {"s": snappedf(secs, 0.1), "gap_s": snappedf(gap_max, 0.1), "gap_at": snappedf(gap_at - float(frames[0][0]), 0.1), "rest_s": snappedf(rest_max, 0.1), "bare": snappedf(float(bare) / n, 0.001), "still": snappedf(float(still) / n, 0.001),
 		"music": snappedf(float(music) / n, 0.001), "at_once": once[int(0.95 * (n - 1))], "at_once_top": once[-1], "front": front[int(0.95 * (n - 1))], "front_top": front[-1],
 		"front_by": front_by, "events_min": snappedf(events * 60.0 / secs, 0.1), "again": again, "bed_db": snappedf(10.0 * log(maxf(bed, 1e-12)) / log(10.0), 0.1), "starts": starts}
 
@@ -161,8 +163,8 @@ func judge(m: Dictionary, place: String, hour: float, long := false) -> Array[St
 		out.append("dead: %.1f s without an event (at most %.0f)" % [m["gap_s"], l["gap_s"]])
 	if float(m["rest_s"]) < float(l["rest_s"]) and float(m["music"]) < 0.5:      # (under a piece of music the air has no turn)
 		out.append("no rest: the bed alone for %.1f s at the longest (at least %.1f)" % [m["rest_s"], l["rest_s"]])
-	if float(m["bare"]) < float(l["bare"][0]) and float(m["music"]) < 0.5:
-		out.append("busy: bed alone %.0f%% of the time (at least %.0f%%)" % [100.0 * float(m["bare"]), 100.0 * float(l["bare"][0])])
+	if float(m["still"]) < float(l["bare"][0]):                              # (the music's share has its own rule)
+		out.append("busy: no event %.0f%% of the time (at least %.0f%%)" % [100.0 * float(m["still"]), 100.0 * float(l["bare"][0])])
 	if float(m["bare"]) > float(l["bare"][1]):
 		out.append("empty: bed alone %.0f%% of the time (at most %.0f%%)" % [100.0 * float(m["bare"]), 100.0 * float(l["bare"][1])])
 	if int(m["at_once"]) > int(l["at_once"]):

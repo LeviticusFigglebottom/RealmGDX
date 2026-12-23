@@ -827,6 +827,39 @@
    "bytes": 13845
   },
   {
+   "name": "pl_lark_4",
+   "kind": "sfx",
+   "seconds": 3.683,
+   "prompt": "a lark climbing",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 14444
+  },
+  {
+   "name": "pl_lark_5",
+   "kind": "sfx",
+   "seconds": 3.631,
+   "prompt": "a lark climbing",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 14016
+  },
+  {
+   "name": "pl_lark_6",
+   "kind": "sfx",
+   "seconds": 3.698,
+   "prompt": "a lark climbing",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 13899
+  },
+  {
    "name": "pl_thrush_1",
    "kind": "sfx",
    "seconds": 6.76,
@@ -858,6 +891,39 @@
    "ext": "ogg",
    "generator": "tools/audio_synth/place_sounds.py",
    "bytes": 25023
+  },
+  {
+   "name": "pl_thrush_4",
+   "kind": "sfx",
+   "seconds": 6.372,
+   "prompt": "a thrush that repeats itself",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 18897
+  },
+  {
+   "name": "pl_thrush_5",
+   "kind": "sfx",
+   "seconds": 7.552,
+   "prompt": "a thrush that repeats itself",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 23006
+  },
+  {
+   "name": "pl_thrush_6",
+   "kind": "sfx",
+   "seconds": 7.004,
+   "prompt": "a thrush that repeats itself",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 25969
   },
   {
    "name": "pl_blackbird_1",
@@ -893,6 +959,39 @@
    "bytes": 9159
   },
   {
+   "name": "pl_blackbird_4",
+   "kind": "sfx",
+   "seconds": 2.348,
+   "prompt": "a blackbird's flute",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 9574
+  },
+  {
+   "name": "pl_blackbird_5",
+   "kind": "sfx",
+   "seconds": 1.981,
+   "prompt": "a blackbird's flute",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 8296
+  },
+  {
+   "name": "pl_blackbird_6",
+   "kind": "sfx",
+   "seconds": 2.066,
+   "prompt": "a blackbird's flute",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 9174
+  },
+  {
    "name": "pl_finch_1",
    "kind": "sfx",
    "seconds": 1.249,
@@ -926,6 +1025,39 @@
    "bytes": 6908
   },
   {
+   "name": "pl_finch_4",
+   "kind": "sfx",
+   "seconds": 1.309,
+   "prompt": "goldfinches",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 6956
+  },
+  {
+   "name": "pl_finch_5",
+   "kind": "sfx",
+   "seconds": 1.162,
+   "prompt": "goldfinches",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 6683
+  },
+  {
+   "name": "pl_finch_6",
+   "kind": "sfx",
+   "seconds": 1.261,
+   "prompt": "goldfinches",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 6744
+  },
+  {
    "name": "pl_warbler_1",
    "kind": "sfx",
    "seconds": 2.156,
@@ -948,6 +1080,39 @@
    "bytes": 8752
   },
   {
+   "name": "pl_warbler_3",
+   "kind": "sfx",
+   "seconds": 2.159,
+   "prompt": "a wren's falling stair",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 8796
+  },
+  {
+   "name": "pl_warbler_4",
+   "kind": "sfx",
+   "seconds": 2.153,
+   "prompt": "a wren's falling stair",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 8922
+  },
+  {
+   "name": "pl_warbler_5",
+   "kind": "sfx",
+   "seconds": 2.161,
+   "prompt": "a wren's falling stair",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 8788
+  },
+  {
    "name": "pl_tit_1",
    "kind": "sfx",
    "seconds": 1.277,
@@ -968,6 +1133,39 @@
    "ext": "ogg",
    "generator": "tools/audio_synth/place_sounds.py",
    "bytes": 5823
+  },
+  {
+   "name": "pl_tit_3",
+   "kind": "sfx",
+   "seconds": 0.768,
+   "prompt": "a tit's two notes",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 5178
+  },
+  {
+   "name": "pl_tit_4",
+   "kind": "sfx",
+   "seconds": 1.277,
+   "prompt": "a tit's two notes",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 5927
+  },
+  {
+   "name": "pl_tit_5",
+   "kind": "sfx",
+   "seconds": 1.428,
+   "prompt": "a tit's two notes",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 6676
   },
   {
    "name": "pl_swift_1",
@@ -1124,6 +1322,28 @@
    "bytes": 12386
   },
   {
+   "name": "pl_woodpecker_4",
+   "kind": "sfx",
+   "seconds": 1.997,
+   "prompt": "a woodpecker drumming",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 12992
+  },
+  {
+   "name": "pl_woodpecker_5",
+   "kind": "sfx",
+   "seconds": 2.107,
+   "prompt": "a woodpecker drumming",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 13610
+  },
+  {
    "name": "pl_yaffle_1",
    "kind": "sfx",
    "seconds": 2.08,
@@ -1146,6 +1366,28 @@
    "bytes": 9434
   },
   {
+   "name": "pl_yaffle_3",
+   "kind": "sfx",
+   "seconds": 1.658,
+   "prompt": "a green woodpecker laughing",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 8287
+  },
+  {
+   "name": "pl_yaffle_4",
+   "kind": "sfx",
+   "seconds": 2.329,
+   "prompt": "a green woodpecker laughing",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 9857
+  },
+  {
    "name": "pl_jay_1",
    "kind": "sfx",
    "seconds": 1.388,
@@ -1166,6 +1408,28 @@
    "ext": "ogg",
    "generator": "tools/audio_synth/place_sounds.py",
    "bytes": 8970
+  },
+  {
+   "name": "pl_jay_3",
+   "kind": "sfx",
+   "seconds": 1.454,
+   "prompt": "a jay",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 9295
+  },
+  {
+   "name": "pl_jay_4",
+   "kind": "sfx",
+   "seconds": 1.401,
+   "prompt": "a jay",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 9044
   },
   {
    "name": "pl_owl_1",
@@ -1201,6 +1465,28 @@
    "bytes": 12346
   },
   {
+   "name": "pl_owl_4",
+   "kind": "sfx",
+   "seconds": 4.908,
+   "prompt": "a tawny owl",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 12172
+  },
+  {
+   "name": "pl_owl_5",
+   "kind": "sfx",
+   "seconds": 5.055,
+   "prompt": "a tawny owl",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 12510
+  },
+  {
    "name": "pl_owlet_1",
    "kind": "sfx",
    "seconds": 2.37,
@@ -1223,6 +1509,28 @@
    "bytes": 9809
   },
   {
+   "name": "pl_owlet_3",
+   "kind": "sfx",
+   "seconds": 1.598,
+   "prompt": "an owl's answer",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 7692
+  },
+  {
+   "name": "pl_owlet_4",
+   "kind": "sfx",
+   "seconds": 2.754,
+   "prompt": "an owl's answer",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 10858
+  },
+  {
    "name": "pl_barn_owl_1",
    "kind": "sfx",
    "seconds": 2.154,
@@ -1243,6 +1551,28 @@
    "ext": "ogg",
    "generator": "tools/audio_synth/place_sounds.py",
    "bytes": 15553
+  },
+  {
+   "name": "pl_barn_owl_3",
+   "kind": "sfx",
+   "seconds": 2.199,
+   "prompt": "a barn owl's shriek",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 15807
+  },
+  {
+   "name": "pl_barn_owl_4",
+   "kind": "sfx",
+   "seconds": 2.164,
+   "prompt": "a barn owl's shriek",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 15713
   },
   {
    "name": "pl_eagle_owl_1",
@@ -2002,6 +2332,28 @@
    "ext": "ogg",
    "generator": "tools/audio_synth/place_sounds.py",
    "bytes": 7190
+  },
+  {
+   "name": "pl_squirrel_3",
+   "kind": "sfx",
+   "seconds": 1.176,
+   "prompt": "a squirrel scolding",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 7207
+  },
+  {
+   "name": "pl_squirrel_4",
+   "kind": "sfx",
+   "seconds": 1.175,
+   "prompt": "a squirrel scolding",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 7108
   },
   {
    "name": "pl_elk_1",

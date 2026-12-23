@@ -117,7 +117,7 @@
   "burrow": {"cue": "pl_burrow", "db": 0, "by": [["hush", [0, 1, 0.2, 0.05]]]}
  },
  "calls": {
-  "lark": {"cue": "pl_lark", "kind": "bird", "db": 3, "dist": [14, 26], "up": [12, 24], "phrases": [2, 5], "gap": [1.0, 3.0], "by": [["hour", [4, 0, 5.5, 1.4, 8, 1, 12, 0.7, 18, 0.5, 20, 0]], ["temp", [0, 0, 6, 1]]], "season": {"spring": 1.4, "autumn": 0.3, "winter": 0}},
+  "lark": {"cue": "pl_lark", "kind": "bird", "db": 3, "dist": [14, 26], "up": [12, 24], "phrases": [2, 5], "gap": [1.0, 3.0], "by": [["woods", [0.55, 1, 0.8, 0]], ["hour", [4, 0, 5.5, 1.4, 8, 1, 12, 0.7, 18, 0.5, 20, 0]], ["temp", [0, 0, 6, 1]]], "season": {"spring": 1.4, "autumn": 0.3, "winter": 0}},
   "thrush": {"cue": "pl_thrush", "kind": "bird", "db": 3, "dist": [12, 28], "up": [5, 10], "phrases": [2, 4], "gap": [2.0, 6.0], "by": [["hour", [3.7, 0, 4.7, 2.2, 7, 1.2, 10, 0.4, 16.5, 0.4, 19, 1.3, 20.8, 0]]], "season": {"spring": 1.4, "autumn": 0.4, "winter": 0.1}},
   "blackbird": {"cue": "pl_blackbird", "kind": "bird", "db": 3, "dist": [10, 26], "up": [4, 9], "phrases": [3, 6], "gap": [2.5, 6.0], "by": [["hour", [3.5, 0, 4.4, 2.4, 6.5, 1.2, 9, 0.35, 17, 0.4, 19.3, 1.8, 21.2, 0]]], "season": {"spring": 1.3, "autumn": 0.3, "winter": 0.1}},
   "finch": {"cue": "pl_finch", "kind": "bird", "db": 2, "dist": [7, 18], "up": [2, 7], "phrases": [2, 5], "gap": [0.8, 3.0], "by": [["hour", [5, 0, 6.5, 1.2, 11, 1, 17, 0.7, 19, 0]]], "season": {"winter": 0.35}},
@@ -176,8 +176,8 @@
   "stag": {"cue": "stag_roar", "kind": "beast", "db": 0, "dist": [28, 55], "up": [0, 2], "phrases": [1, 3], "gap": [7.0, 18.0], "by": [["hour", [3, 0.5, 6, 1.3, 9, 0.1, 17, 0.2, 19.5, 1.2, 22, 0.5]]], "season": {"spring": 0, "summer": 0, "autumn": 1.6, "winter": 0}},
   "wolf": {"cue": "wolf_howl", "kind": "beast", "db": 0, "dist": [34, 60], "up": [0, 8], "phrases": [1, 3], "gap": [6.0, 16.0], "by": [["night", [0.6, 0, 1, 1]]], "season": {"summer": 0.6, "winter": 1.3}},
   "fox": {"cue": "fox_bark", "kind": "beast", "db": -3, "dist": [22, 44], "up": [0, 1], "phrases": [1, 3], "gap": [4.0, 12.0], "by": [["night", [0.5, 0, 0.9, 1]]], "season": {"winter": 1.4}},
-  "sheep": {"cue": "sheep_baa", "kind": "beast", "db": -5, "dist": [24, 50], "up": [0, 1], "phrases": [1, 3], "gap": [3.0, 9.0], "by": [["hour", [5, 0, 7, 1, 18, 0.8, 20, 0.05]]]},
-  "cow": {"cue": "cow_moo", "kind": "beast", "db": -5, "dist": [30, 55], "up": [0, 1], "phrases": [1, 2], "gap": [6.0, 16.0], "by": [["hour", [4.5, 0, 6.5, 1.2, 17, 0.7, 19.5, 0]]], "season": {"winter": 0.2}},
+  "sheep": {"cue": "sheep_baa", "kind": "beast", "db": -5, "dist": [24, 50], "up": [0, 1], "phrases": [1, 3], "gap": [3.0, 9.0], "by": [["woods", [0.55, 1, 0.8, 0]], ["hour", [5, 0, 7, 1, 18, 0.8, 20, 0.05]]]},
+  "cow": {"cue": "cow_moo", "kind": "beast", "db": -5, "dist": [30, 55], "up": [0, 1], "phrases": [1, 2], "gap": [6.0, 16.0], "by": [["woods", [0.55, 1, 0.8, 0]], ["hour", [4.5, 0, 6.5, 1.2, 17, 0.7, 19.5, 0]]], "season": {"winter": 0.2}},
   "boar": {"cue": "boar_grunt", "kind": "beast", "db": -6, "dist": [14, 30], "up": [0, 1], "phrases": [1, 3], "gap": [2.0, 6.0], "by": [["night", [0, 0.2, 1, 1]]]},
   "cat": {"cue": "cat_yowl", "kind": "beast", "db": -7, "dist": [20, 40], "up": [0, 2], "phrases": [1, 2], "gap": [6.0, 14.0], "by": [["night", [0.6, 0, 1, 1]]]},
   "toad": {"cue": "pl_toad", "kind": "beast", "db": 1, "dist": [8, 20], "up": [0, 0.3], "phrases": [2, 5], "gap": [2.0, 6.0], "by": [["night", [0.3, 0, 0.8, 1]], ["temp", [4, 0, 8, 1]]], "season": {"autumn": 0.5, "winter": 0}},
@@ -196,6 +196,14 @@
   "rockfall": {"cue": "pl_rockfall", "kind": "land", "db": 3, "dist": [18, 42], "up": [0, 14]},
   "twig": {"cue": "pl_twig", "kind": "land", "db": 1, "dist": [8, 22], "up": [0, 0.4], "by": [["night", [0, 0.6, 1, 1.2]]]},
   "bough": {"cue": "pl_bough", "kind": "land", "db": 3, "dist": [8, 22], "up": [4, 9], "by": [["gust", [0, 0.3, 0.3, 0.9, 1, 1.5]]]},
+  "tit_wood": {"cue": "pl_tit", "kind": "bird", "db": 2, "dist": [8, 20], "up": [3, 8], "phrases": [2, 6], "gap": [1.5, 4.0], "by": [["woods", [0.5, 0, 0.8, 1]], ["hour", [5, 0, 6.2, 1.5, 10, 0.9, 16, 0.6, 18.8, 0]]], "season": {"spring": 1.4, "winter": 0.6}},
+  "woodpecker_wood": {"cue": "pl_woodpecker", "kind": "bird", "db": 5, "dist": [16, 34], "up": [5, 11], "phrases": [2, 4], "gap": [4.0, 10.0], "by": [["woods", [0.5, 0, 0.8, 1]], ["hour", [5.5, 0, 7, 1.4, 11, 0.9, 17, 0.5, 18.8, 0]]], "season": {"spring": 1.5, "summer": 0.7, "autumn": 0.4, "winter": 0.5}},
+  "jay_wood": {"cue": "pl_jay", "kind": "bird", "db": 2, "dist": [14, 30], "up": [4, 9], "phrases": [1, 3], "gap": [3.0, 8.0], "by": [["woods", [0.5, 0, 0.8, 1]], ["hour", [6, 0, 8, 1, 17, 0.8, 19, 0]]], "season": {"autumn": 1.5}},
+  "squirrel_wood": {"cue": "pl_squirrel", "kind": "beast", "db": 2, "dist": [7, 18], "up": [4, 9], "phrases": [1, 3], "gap": [1.5, 5.0], "by": [["woods", [0.5, 0, 0.8, 1]], ["hour", [6.5, 0, 8, 1, 16.5, 0.8, 18.5, 0]]], "season": {"winter": 0.3}},
+  "owlet_wood": {"cue": "pl_owlet", "kind": "bird", "db": 4, "dist": [20, 42], "up": [5, 10], "phrases": [1, 3], "gap": [6.0, 15.0], "by": [["woods", [0.5, 0, 0.8, 1]], ["night", [0.4, 0, 0.8, 1, 1, 0.7]]]},
+  "twig_wood": {"cue": "pl_twig", "kind": "land", "db": 1, "dist": [8, 22], "up": [0, 0.4], "by": [["woods", [0.5, 0, 0.8, 1]], ["night", [0, 0.6, 1, 1.2]]]},
+  "bough_wood": {"cue": "pl_bough", "kind": "land", "db": 3, "dist": [8, 22], "up": [4, 9], "by": [["woods", [0.5, 0, 0.8, 1]], ["gust", [0, 0.3, 0.3, 0.9, 1, 1.5]]]},
+  "leaf_gust_wood": {"cue": "pl_leaf_gust", "kind": "land", "db": 3, "dist": [6, 14], "up": [2, 6], "by": [["woods", [0.5, 0, 0.8, 1]]]},
   "tree_fall": {"cue": "pl_tree_fall", "kind": "land", "db": 7, "dist": [30, 55], "up": [0, 2]},
   "leaf_gust": {"cue": "pl_leaf_gust", "kind": "land", "db": 3, "dist": [6, 14], "up": [2, 6]},
   "dune_song": {"cue": "pl_dune_song", "kind": "land", "db": 7, "dist": [24, 45], "up": [0, 4], "by": [["wind", [0.1, 0.2, 0.4, 1]]]},
@@ -243,7 +251,7 @@
   "step_above": {"cue": "pl_step_above", "kind": "land", "db": 5, "dist": [5, 12], "up": [3, 5]}
  },
  "biomes": {
-  "temperate_meadow": {"echo": [0.05, 0.2], "layers": {"wind_grass": 0.9, "wind_leaf": 0.5, "wind_bare": 0.5, "grasshoppers": 0.9, "bees": 0.6, "crickets": 1}, "calls": {"lark": 1, "thrush": 0.5, "blackbird": 0.8, "finch": 0.4, "crow": 0.2, "cow": 0.12, "barn_owl": 0.45, "owl": 0.2, "fox": 0.15}},
+  "temperate_meadow": {"echo": [0.05, 0.2], "layers": {"wind_grass": 0.9, "wind_leaf": 0.5, "wind_bare": 0.5, "grasshoppers": 0.9, "bees": 0.6, "crickets": 1}, "calls": {"lark": 1, "thrush": 0.5, "blackbird": 0.8, "finch": 0.4, "crow": 0.2, "cow": 0.12, "barn_owl": 0.45, "owl": 0.2, "fox": 0.15, "tit_wood": 0.8, "woodpecker_wood": 0.5, "jay_wood": 0.3, "squirrel_wood": 0.25, "owlet_wood": 0.4, "twig_wood": 0.6, "bough_wood": 0.4, "leaf_gust_wood": 0.3}},
   "mixed_forest": {"echo": [0.13, 0.4], "layers": {"wind_leaf": 1, "wind_needle": 0.2, "wind_bare": 0.9, "drips": 0.2, "bees": 0.15, "crickets": 0.35}, "calls": {"woodpecker": 0.7, "tit": 0.8, "thrush": 0.6, "blackbird": 0.6, "jay": 0.35, "owl": 0.8, "owlet": 0.45, "squirrel": 0.3, "stag": 0.3, "fox": 0.12, "boar": 0.1, "twig": 0.6, "bough": 0.4, "leaf_gust": 0.3}},
   "pine_upland": {"echo": [0.14, 0.5], "layers": {"wind_needle": 1, "wind_rock": 0.3, "crickets": 0.12}, "calls": {"chip": 0.8, "raven": 0.4, "woodpecker": 0.35, "squirrel": 0.25, "wolf": 0.35, "owl": 0.35, "elk": 0.3, "bough": 0.5, "rockfall": 0.25}},
   "lakeland": {"echo": [0.09, 0.35], "layers": {"lap": 1, "wind_reed": 0.6, "wind_leaf": 0.35, "wind_bare": 0.2, "frogs": 0.9, "crickets": 0.4, "bees": 0.2, "rain_water": 1}, "calls": {"duck": 0.8, "heron": 0.45, "kingfisher": 0.5, "warbler": 0.6, "blackbird": 0.25, "owl": 0.25, "bullfrog": 0.3, "fish_jump": 0.5, "leaf_gust": 0.2}},

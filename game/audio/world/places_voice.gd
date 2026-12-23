@@ -64,6 +64,7 @@ var _own: Dictionary = {}                  # layers_of(place)
 var _wants: Dictionary = {}                # layer -> amplitude without its weight
 var _streams: Dictionary = {}              # path -> AudioStream, or null while a thread reads it
 var _variants: Dictionary = {}             # a call's cue -> Array[StringName] that are ready
+var _said: Dictionary = {}                 # a call's cue -> the variants said last, newest first: not again so soon
 var _n := 0
 var _rest := {"life": 3.0, "land": 9.0}
 var _active := {"life": 0.0, "land": 0.0}
@@ -369,6 +370,8 @@ func _choose(choir: String, whole: float, f: SoundFacts) -> void:
 		left -= float(_calls[key])
 		if left > 0.0:
 			continue
+		if singers.any(func(o: Singer) -> bool: return o.call == key):
+			return                                        # his kind sings already: another kind, or a breath of air
 		var row: PlacesRule.Row = rule.calls[key]
 		if (_variants.get(row.cue, []) as Array).is_empty():
 			return                                        # not read yet: somebody else, later
@@ -384,11 +387,25 @@ func _choose(choir: String, whole: float, f: SoundFacts) -> void:
 		return
 
 
+## One of the variants that are read, but none of the last few: of six files at least four others come between.
+func _variant(cue: StringName, ready: Array) -> StringName:
+	var last: Array = _said.get_or_add(cue, [])
+	var free := ready.filter(func(c: StringName) -> bool: return not last.has(c))
+	if free.is_empty():
+		free = ready
+	var v: StringName = free[mini(int(_u(11) * free.size()), free.size() - 1)]
+	last.erase(v)
+	last.push_front(v)
+	if last.size() > maxi(ready.size() - 2, 1):
+		last.resize(maxi(ready.size() - 2, 1))
+	return v
+
+
 func _call(cue: StringName, at: Vector3, db: float, pitch: float, reach: float) -> void:
 	var ready: Array = _variants.get(cue, [])
 	if ready.is_empty() or ws.bank == null:
 		return
-	var v: StringName = ready[mini(int(_u(11) * ready.size()), ready.size() - 1)]
+	var v := _variant(cue, ready)
 	db += float(rule.rule.get("call_db", 0.0)) + linear_to_db(maxf(PlacesRule.curve(rule.c["shut_gain"], x[PlacesRule.X_SHUT]), 0.001))
 	played.append([v, at, _t])
 	if played.size() > 24:
