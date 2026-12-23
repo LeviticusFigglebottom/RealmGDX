@@ -2,7 +2,7 @@
  "format": "realm-carter/1",
  "schema_version": 1,
  "theme": "prehistoric",
- "doc": "Grain for another village (ValleyCarter): the rules and every word said of it, by the active theme. load_hours + distance / cart_kph = the cart's hours; risk_share: the road's danger times this is the chance that men fall on the cart, times guarded_mult when he walked beside it out of the valley; rode_* and hand_*: what the town gives him who rode with it or brought it himself (money, and how they greet him there); valley_minutes: the minutes after which a cart has left the valley's roads whatever the player did meanwhile.",
+ "doc": "Grain for another village (ValleyCarter): the rules and every word said of it, by the active theme. load_hours + distance / cart_kph = the cart's hours; risk_share: the road's danger times this is the chance that men fall on the cart, times guarded_mult when he walked beside it out of the valley; rode_* and hand_*: what the town gives him who rode with it or brought it himself (money, and how they greet him there); valley_minutes: the minutes after which a cart has left the valley's roads whatever the player did meanwhile. own_max: the most measures an errand asks of the player himself; the home town's tithe lays the rest to his (0: never).",
  "rules": {
   "load_hours": 1.0,
   "cart_kph": 4.0,
@@ -15,7 +15,10 @@
   "hand_per_measure_max": 24,
   "hand_pay_max": 120,
   "hand_regard": 2,
-  "valley_minutes": 240
+  "valley_minutes": 240,
+  "stalls_open_min": 450,
+  "spare_min": 60,
+  "own_max": 4
  },
  "words": {
   "way_shut": "{n|measure} of food for {town}. The trails are shut: give it to the sledge man by the racks.",
@@ -28,7 +31,7 @@
   "ask_home": "Ours, for {home}",
   "ask_home_hint": "It goes on the racks here. Nobody in {town} will eat it.",
   "ask_send": "For {town}: send it with the sledge man",
-  "ask_send_hint": "{give|measure} of the {n} they want. The sledge man is there {when}. The trail is {risk}.",
+  "ask_send_hint": "{give|measure} of the {n} they want of you. The sledge man is there {when}. The trail is {risk}.",
   "ask_ride": "For {town}: ride with the sledge man",
   "ask_ride_hint": "{hours} hours on the trail. Nobody robs a guarded sledge, and they pay the guard {pay|money}.",
   "ask_none_hint": "They want {n|measure}, and you carry none. The trading ground has it.",
@@ -40,9 +43,9 @@
   "fact_v": "{n|measure} wanted",
   "fact_road": "{n|measure} on the trail, there {when}",
   "sent_title": "On the Trail",
-  "sent": "The sledge man ties down {n|measure} of food. \"{town}. I'm there {when}, if the trail lets me.\"",
-  "sent_part": "The sledge man ties down {n|measure} of food. They want {want}. \"It's a start. I'm there {when}.\"",
-  "hand": "They carry in {n|measure} of food, and nobody says anything for a while.",
+  "sent": "The sledge man ties down {all|measure} of food. \"{town}. I'm there {when}, if the trail lets me.\"",
+  "sent_part": "The sledge man ties down {all|measure} of food. \"It's a start. I'm there {when}, and I'll go again for more.\"",
+  "hand": "They carry in {all|measure} of food, and nobody says anything for a while.",
   "no_grain": "You carry no food. {town} wants {n|measure}.",
   "no_want": "{town} is not short of food.",
   "enough_on_road": "{town} has enough coming already.",
@@ -64,8 +67,8 @@
   "board_rode": "The food came from {home}, and {who} rode guard on it.",
   "board_hand": "{who} brought the food from {home} by hand.",
   "board_part_title": "Food for {town}",
-  "board_part": "{n|measure} of food from {home} came in at {town}. {more|measure} more would end the hunger.",
-  "board_late": "{n|measure} of food from {home} came in at {town}, too late for the worst of it.",
+  "board_part": "{all|measure} of food from {home} came in at {town}. {more|measure} more would end the hunger.",
+  "board_late": "{all|measure} of food from {home} came in at {town}, too late for the worst of it.",
   "board_lost_title": "The Sledge for {town}",
   "board_lost": "The sledge with food for {town} was robbed on the trail. They are still short of food.",
   "board_lost_you": "The sledge with food for {town} was stripped on our own trail. They are still short of food.",
@@ -74,7 +77,7 @@
   "came_sent": "Your food came in at {town}. They have food again.",
   "came_rode": "You and the sledge came in at {town}. They have food again.",
   "came_hand": "{town} has food again, and they know who carried it.",
-  "came_part": "{n|measure} of your food came in at {town}. {more|measure} more would end the hunger.",
+  "came_part": "{all|measure} of your sending came in at {town}. {more|measure} more from you would end the hunger.",
   "came_late": "Your food came in at {town}, but late. The worst was over by then.",
   "came_paid": "They gave you {pay|money}.",
   "lost": "The sledge for {town} was robbed on the trail. Your food is gone. {again}",
@@ -91,6 +94,9 @@
   "when_tomorrow_afternoon": "tomorrow afternoon",
   "when_tomorrow_evening": "tomorrow evening",
   "when_days": "in {days|day}",
-  "way_walk": "Look for a sledge bound for {town} on the valley's trail, and walk with it past the first bends."
+  "way_walk": "Look for a sledge bound for {town} on the valley's trail, and walk with it past the first bends.",
+  "cost": "A measure is {price|money} at the trading ground today.",
+  "cost_parts": "A measure is {price|money} at the trading ground today. Send it in parts if you must: a sledge goes every time.",
+  "tithe": "They want {all} in all: for every measure you give, the clan sends {share} more."
  }
 }

@@ -1,0 +1,67 @@
+{
+ "format": "realm-home-work/1",
+ "schema_version": 1,
+ "theme": "prehistoric",
+ "doc": "Work the town itself posts when its board is thin (ValleyErrands.home_offer, docs/cloud/mq/BOARD_REACH.md): goods brought to the board, bought at a stall or fetched from the land. rules.period_days: one new piece of work in so many days; rules.min_offers: it is posted while fewer notices than this can be taken. Row: id, good, count, pay (money), days, and the words.",
+ "rules": {
+  "period_days": 3,
+  "min_offers": 2
+ },
+ "rows": [
+  {
+   "id": "timber",
+   "good": "timber",
+   "count": 3,
+   "pay": 62,
+   "days": 7,
+   "title": "Poles Wanted",
+   "offer": "Three loads of poles. We raise a hide roof before the wet. The clan gives fair worth.",
+   "objective": "Bring {count|load} of poles to the speaking stone.",
+   "done_line": "That will hold the hides up. Here."
+  },
+  {
+   "id": "stone",
+   "good": "stone",
+   "count": 3,
+   "pay": 78,
+   "days": 7,
+   "title": "Flat Stones",
+   "offer": "The path to the water is all mud. Three loads of flat stones, and the clan gives fair worth.",
+   "objective": "Bring {count|load} of stone to the speaking stone.",
+   "done_line": "Nobody will thank you. But I do. Here."
+  },
+  {
+   "id": "larder",
+   "good": "meat_fish",
+   "count": 2,
+   "pay": 56,
+   "days": 7,
+   "title": "Meat or Fish, Fresh",
+   "offer": "Two measures of meat or fish for the long hearth. We do not ask which river.",
+   "objective": "Bring {count|measure} of meat or fish to the speaking stone.",
+   "done_line": "Still cold. Good. Here is what I promised."
+  },
+  {
+   "id": "cloth",
+   "good": "cloth",
+   "count": 2,
+   "pay": 74,
+   "days": 7,
+   "title": "Hides for the Sick",
+   "offer": "Two soft hides, clean ones. The healer has cut up her own cloak.",
+   "objective": "Bring {count|hide} to the speaking stone.",
+   "done_line": "She will have these in strips by dark. Good."
+  },
+  {
+   "id": "iron",
+   "good": "iron",
+   "count": 2,
+   "pay": 86,
+   "days": 7,
+   "title": "Good Flint",
+   "offer": "Two cores of good flint. The knapper has asked all week.",
+   "objective": "Bring {count|core} of flint to the speaking stone.",
+   "done_line": "Heavier than it looks. Here you are."
+  }
+ ]
+}

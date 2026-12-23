@@ -15,11 +15,13 @@ func _run() -> void:
 		if a.begins_with("days="):
 			days = int(a.trim_prefix("days="))
 	var tally := {}
+	var roads := EV.Roads.new()
 	for seed in range(1, 11):
 		var s: ValleySession = await EV.open(self, seed)
 		if s == null:
 			continue
 		var seen := {}
+		s.road_gate = roads.why
 		for _d in days:
 			for pair: Array in [["chronicle", s.quest_director.get_quests_by_state("active")], ["m5", s.quest_board.density.beat_engine.get_quests_by_state("active") if s.quest_board.density != null else []]]:
 				for q: Dictionary in pair[1]:
@@ -33,9 +35,9 @@ func _run() -> void:
 					seen[qid] = true
 					var t: Dictionary = tally[k]
 					t["n"] = int(t["n"]) + 1
-					s.road_gate = func() -> String: return "shut"
+					roads.shut = true
 					var a := QuestWays.of_quest(s, 0, q, pair[0])
-					s.road_gate = func() -> String: return ""
+					roads.shut = false
 					var b := QuestWays.of_quest(s, 0, q, pair[0])
 					t["shut"] = int(t["shut"]) + (1 if bool(a["ok"]) else 0)
 					t["open"] = int(t["open"]) + (1 if bool(b["ok"]) else 0)

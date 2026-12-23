@@ -16,6 +16,11 @@ const REL := "quests/errands.json"
 const ERRAND_PREFIX := "errand_"
 const QUEST_KIND := "errand"
 const DEFAULT_DAYS := 7
+## The town's own work (cloud MQ): rows of the theme's quests/home_work.json, posted while the board is thin. An errand id is
+## HOME_PREFIX + row id + "_" + the period it was posted in, so its row is worked out again from the id alone.
+const HOME_REL := "quests/home_work.json"
+const HOME_PREFIX := "home_"
+const STREAM_KEY_HOME := 0x484F4D45
 
 var _session_ref: WeakRef = null
 var _rows: Array = []
@@ -48,10 +53,44 @@ func rows() -> Array:
 
 
 func row(errand_id: String) -> Dictionary:
+	if errand_id.begins_with(HOME_PREFIX):
+		return _home_row(errand_id)
 	for r: Dictionary in rows():
 		if String(r["id"]) == errand_id:
 			return r
 	return {}
+
+
+static func home_rule(key: String, dflt: int) -> int:
+	return int((ThemeData.table(HOME_REL).get("rules", {}) as Dictionary).get(key, dflt))
+
+
+static func _home_row(errand_id: String) -> Dictionary:
+	var parts := errand_id.trim_prefix(HOME_PREFIX).rsplit("_", false, 1)
+	for r: Dictionary in ThemeData.table(HOME_REL).get("rows", []):
+		if parts.size() == 2 and String(r["id"]) == parts[0]:
+			var v := {"count": int(r["count"]), "pay": int(r["pay"])}
+			return {"id": errand_id, "title": String(r["title"]), "offer": VoiceWords.fill(String(r["offer"]), v), "objective": VoiceWords.fill(String(r["objective"]), v),
+				"done_line": String(r["done_line"]), "days": int(r["days"]), "goal": {"good": String(r["good"]), "count": int(r["count"])}, "reward": {"pay": int(r["pay"])}}
+	return {}
+
+
+## The piece of work the town itself has for `slot` in these days ({} once he has taken it): one every rules.period_days,
+## drawn from the seed and the period.
+func home_offer(slot: int) -> Dictionary:
+	var rs: Array = ThemeData.table(HOME_REL).get("rows", [])
+	var s := session
+	if rs.is_empty() or s == null:
+		return {}
+	var period := _tick() / (1440 * maxi(1, home_rule("period_days", 3)))
+	var i := RealmRng.draw_int_range(int(s.get(&"world_seed")), period, RealmRng.STREAM_CNT_TEXT, STREAM_KEY_HOME, 0, 0, rs.size() - 1)
+	var id := "%s%s_%d" % [HOME_PREFIX, String((rs[i] as Dictionary)["id"]), period]
+	if not _entry(slot, id).is_empty():
+		return {}
+	var q := quest_of(_home_row(id))
+	q["accepted"] = false
+	q["ready"] = false
+	return q
 
 
 static func quest_id_of(errand_id: String) -> String:
@@ -96,7 +135,14 @@ func _entry(slot: int, errand_id: String) -> Dictionary:
 ## (accepted and the goal is in the player's pack).
 func open_for(slot: int) -> Array:
 	var out: Array = []
-	for r: Dictionary in rows():
+	var all := rows().duplicate()
+	if session != null and session.get(&"quest_log") != null:
+		for h: Dictionary in session.quest_log.get_entries(slot, "active"):      # the town's own work he has taken
+			if String(h.get("quest_id", "")).begins_with(ERRAND_PREFIX + HOME_PREFIX):
+				all.append(_home_row(String(h["quest_id"]).trim_prefix(ERRAND_PREFIX)))
+	for r: Dictionary in all:
+		if r.is_empty():
+			continue
 		var e := _entry(slot, String(r["id"]))
 		if not e.is_empty() and String(e.get("status", "")) != "active":
 			continue

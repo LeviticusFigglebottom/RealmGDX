@@ -10,7 +10,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	QuestWays.planted_offer_all = true
+	QuestWays.planted_offer_all = "all" in OS.get_cmdline_user_args()
 	for seed in range(1, 11):
 		var t0 := Time.get_ticks_msec()
 		var s: ValleySession = await EV.open(self, seed)
@@ -32,5 +32,5 @@ func _run() -> void:
 			var extra := ""
 			if kind == "shortage":
 				extra = str(ValleyDeedConsequences.shortage(s, int(n.settlement_id))) + str(s.plan_settlement_travel(0, int(n.settlement_id)))
-			print("   %s %s [%s/%s] at %s local=%s %s | %s | %s" % [n.quest_id, n.title, n.source, kind, n.settlement_name, n.local, n.clock, n.objective, extra])
+			print("   %s [%s/%s] at %s | %s | %s" % [n.title, n.source, kind, n.settlement_name, n.clock, n.offer])
 	quit(0)

@@ -97,9 +97,25 @@ func hours_to(slot: int, sid: int) -> float:
 	return snappedf(rule("load_hours", 1.0) + float(plan.get("distance_km", 10.0)) / maxf(0.5, rule("cart_kph", 4.0)), 0.5)
 
 
+## The measures `slot` has to find himself for `sid`: what it wants (`all_wanted`), less what the home town's tithe sends with
+## every measure of his (`tithe_share`). 0 when nothing more is wanted.
+func measures_wanted(slot: int, sid: int, hours := -1.0) -> int:
+	return ceili(float(all_wanted(slot, sid, hours)) / float(1 + tithe_share(slot, sid, hours)))
+
+
+## How many measures the home town's tithe lays to each one a player gives for `sid`, so that no errand asks more of one
+## purse than rules.own_max measures. None while the home town goes short itself.
+func tithe_share(slot: int, sid: int, hours := -1.0) -> int:
+	var own := roundi(rule("own_max", 4.0))
+	var s := _s()
+	if own <= 0 or bool(ValleyDeedConsequences.shortage(s, s.valley_map.hub_settlement_id())["open"]):
+		return 0
+	return maxi(0, ceili(float(all_wanted(slot, sid, hours)) / float(own)) - 1)
+
+
 ## The measures `sid` still wants to end its hunger: today's want, and what they will eat while the cart rolls, less what
 ## `slot` already has on the road to it. 0 when it is not short of bread.
-func measures_wanted(slot: int, sid: int, hours := -1.0) -> int:
+func all_wanted(slot: int, sid: int, hours := -1.0) -> int:
 	var s := _s()
 	var snap := ValleyDeedConsequences.snapshot(s, sid)
 	if snap.is_empty() or not bool(snap["shortage"]):
@@ -110,7 +126,7 @@ func measures_wanted(slot: int, sid: int, hours := -1.0) -> int:
 	var on_road := 0
 	for r: Dictionary in runs(slot):
 		if int(r["sid"]) == sid and String(r["state"]) in ["road", "there"]:
-			on_road += int(r["n"])
+			on_road += int(r["n"]) + int(r["tithe"])
 	return maxi(0 if on_road > 0 else 1, ceili(need / float(ValleyDeedConsequences.UNITS_PER_MEASURE)) - on_road)
 
 
@@ -194,6 +210,20 @@ func any_cart() -> bool:
 	return (c.call(&"parties") as Array).any(func(p: Dictionary) -> bool: return String(p["status"]) != "raided")
 
 
+## Whether a cart sent for errand `q` would still be there before its clock is out: from now when he has grain, else from when
+## the stalls sell it.
+func in_time(slot: int, q: Dictionary) -> bool:
+	var due := int((q.get("clock", {}) as Dictionary).get("due_tick", 0))
+	if due <= 0:
+		return true
+	var now := _now()
+	var start := now
+	if _pack(slot) <= 0 and not ValleyDeedsPresenter.stalls_kept_at(now % TICKS_PER_DAY):
+		var open := now / TICKS_PER_DAY * TICKS_PER_DAY + roundi(rule("stalls_open_min", 450.0))
+		start = open if open > now else open + TICKS_PER_DAY
+	return start + roundi(hours_to(slot, int(q["settlement_id"])) * 60.0) + roundi(rule("spare_min", 60.0)) <= due
+
+
 ## The way goods for `sid` are seen safely there from here: a cart bound for it, walked with along the valley's road (the
 ## Chronicle's escort deed). "" while no caravan is on its way there.
 func cart_to_walk_with(sid: int) -> String:
@@ -228,6 +258,7 @@ func send(slot: int, quest_id: String, n := -1, cart := NO_CART) -> Dictionary:
 		if tid == NO_CART:
 			return {"ok": false, "error": word("no_cart")}
 	var give := mini(have, want if n < 0 else n)
+	var tithe := mini(all_wanted(slot, sid) - give, give * tithe_share(slot, sid))
 	var hours := hours_to(slot, sid)
 	var plan := s.plan_settlement_travel(slot, sid, "walk")
 	var now := _now()
@@ -237,6 +268,7 @@ func send(slot: int, quest_id: String, n := -1, cart := NO_CART) -> Dictionary:
 		arrive = int(party["arrive"])                  # the Chronicle's own caravan: its own hour
 	var r := _open(slot, quest_id, sid, give, "sent", tid, now, arrive)
 	r["hired"] = hired_here
+	r["tithe"] = tithe
 	r["caravan"] = int(party.get("caravan_id", 0))
 	r["risk"] = clampi(roundi(float(plan.get("danger", 0.2)) * rule("risk_share", 0.35) * 10000.0), 0, 6000)
 	s.deeds._pack_adjust(slot, 0, -give, word("j_sent_title", {"town": s.settlement_name(sid)}), word("j_sent", _vars(slot, r)))
@@ -249,7 +281,7 @@ func send(slot: int, quest_id: String, n := -1, cart := NO_CART) -> Dictionary:
 func _open(slot: int, quest_id: String, sid: int, n: int, way: String, cart: int, depart: int, arrive: int) -> Dictionary:
 	var st := _st(slot)
 	var s := _s()
-	var r := {"id": int(st["next"]), "quest": quest_id, "sid": sid, "from": int(s.slot_locations.get(slot, s.active_settlement_id)), "n": n, "way": way,
+	var r := {"id": int(st["next"]), "quest": quest_id, "sid": sid, "from": int(s.slot_locations.get(slot, s.active_settlement_id)), "n": n, "tithe": 0, "way": way,
 		"cart": cart, "hired": false, "caravan": 0, "depart": depart, "arrive": arrive, "back": arrive + (arrive - depart), "risk": 0,
 		"looked": false, "guarded": false, "state": "road", "why": "", "closed": -1, "lifted": false, "late": false, "more": 0, "pay": 0,
 		"told": false, "said": false, "s_mm": -1}
@@ -310,7 +342,10 @@ func give_by_hand(slot: int, sid: int) -> Dictionary:
 		if String(q.get("situation_kind", "")) == "shortage" and int(q.get("settlement_id", 0)) == sid:
 			qid = String(q["quest_id"])
 	var now := _now()
+	var tithe := mini(all_wanted(slot, sid, 0.0) - give, give * tithe_share(slot, sid, 0.0)) if String(s.quest_log.get_entry(slot, qid).get("status", "")) == "active" else 0
 	var r := _open(slot, qid, sid, give, "hand", NO_CART, now, now)
+	r["tithe"] = tithe                 # the cart with the tithe's part came in behind him
+	r["from"] = s.valley_map.hub_settlement_id()
 	s.deeds._pack_adjust(slot, 0, -give, word("j_hand_title", {"town": s.settlement_name(sid)}), word("j_hand", _vars(slot, r)))
 	_give_over(slot, r)
 	return {"ok": true, "run": r, "line": word("hand", _vars(slot, r))}
@@ -402,7 +437,7 @@ func _give_over(slot: int, r: Dictionary) -> Dictionary:
 	r["late"] = String(s.quest_director.get_quest(String(r["quest"])).get("state", "active")) != "active"
 	r["state"] = "there"
 	var before := ValleyDeedConsequences.snapshot(s, sid)
-	var res := s.perform_deed(slot, "deliver_grain", {"settlement_id": sid, "amount": int(r["n"]) * ValleyDeedConsequences.UNITS_PER_MEASURE,
+	var res := s.perform_deed(slot, "deliver_grain", {"settlement_id": sid, "amount": (int(r["n"]) + int(r["tithe"])) * ValleyDeedConsequences.UNITS_PER_MEASURE,
 		"advance_days": 0, "witnessed": false, "sync": false})
 	if not bool(res.get("ok", false)):
 		push_warning("ValleyCarter: the Chronicle refused the grain (%s)" % String(res.get("error", "")))
@@ -523,14 +558,15 @@ func _risk_key(slot: int, sid: int) -> String:
 func _vars(slot: int, r: Dictionary) -> Dictionary:
 	var s := _s()
 	var sid := int(r["sid"])
-	return {"town": s.settlement_name(sid), "home": s.settlement_name(int(r["from"])), "n": int(r["n"]), "more": int(r["more"]), "pay": int(r["pay"]),
+	return {"town": s.settlement_name(sid), "home": s.settlement_name(int(r["from"])), "n": int(r["n"]), "all": int(r["n"]) + int(r["tithe"]), "more": int(r["more"]), "pay": int(r["pay"]),
 		"who": _PlayerWords.name_for(slot), "when": when_words(int(r["arrive"])), "again": word("again_open" if roads_open(s) else "again_shut", {"town": s.settlement_name(sid), "more": int(r["more"])})}
 
 
 ## An hour to come as people say it: "tonight", "tomorrow about noon", "in 3 days".
 func when_words(tick: int) -> String:
 	var now := _now()
-	var days := tick / TICKS_PER_DAY - now / TICKS_PER_DAY
+	var turn := 5 * 60                                  # the small hours belong to the night before
+	var days := (tick - turn) / TICKS_PER_DAY - (now - turn) / TICKS_PER_DAY
 	var h := (tick % TICKS_PER_DAY) / 60
 	var part := "night" if h < 5 or h >= 21 else ("morning" if h < 11 else ("noon" if h < 14 else ("afternoon" if h < 18 else "evening")))
 	if days <= 0:
@@ -589,6 +625,20 @@ func way_words(slot: int, quest_id: String, sid: int, here: int) -> String:
 		v["want"] = measures_wanted(slot, sid)
 		return word("way_on_road" if int(v["want"]) <= 0 else "way_on_road_more", v)
 	return word("way_open" if roads_open(s) else "way_shut", {"n": measures_wanted(slot, sid), "town": s.settlement_name(sid), "home": s.settlement_name(here)})
+
+
+## What the grain for `sid` costs here today, said with the way on the board and by the giver ("" where goods are bartered).
+func cost_words(slot: int, sid: int) -> String:
+	var s := _s()
+	var n := measures_wanted(slot, sid)
+	var price: int = s.surfaces.buy_price_for(slot, &"grain")
+	if n <= 0:
+		return ""
+	var share := tithe_share(slot, sid)
+	if s.surfaces.exchange != null:
+		return word("tithe", {"all": all_wanted(slot, sid), "share": share}) if share > 0 else ""
+	return ((word("tithe", {"all": all_wanted(slot, sid), "share": share}) + " ") if share > 0 else "") \
+		+ word("cost" if n * price <= s.surfaces.coin_of(slot) else "cost_parts", {"price": price})
 
 
 ## The errand's line in the slot's journal and on the HUD goes with the roads and the cart.
@@ -662,7 +712,7 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 		var o := {"quest": String(r.get("quest", "")), "way": String(r["way"]), "state": String(r["state"]), "why": String(r.get("why", ""))}
 		for k: String in WIDE:
 			o[k] = String(r.get(k, "0")).to_int()
-		for k: String in ["id", "n", "depart", "arrive", "back", "risk", "closed", "more", "pay", "s_mm"]:
+		for k: String in ["id", "n", "tithe", "depart", "arrive", "back", "risk", "closed", "more", "pay", "s_mm"]:
 			o[k] = int(r.get(k, 0))
 		for k: String in ["hired", "looked", "guarded", "lifted", "late", "told", "said"]:
 			o[k] = bool(r.get(k, false))

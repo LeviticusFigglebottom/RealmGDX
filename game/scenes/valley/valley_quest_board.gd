@@ -16,6 +16,8 @@ const _DensityDirector = preload("res://quests/density_director.gd")
 const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 
 const TICKS_PER_DAY := 1440
+## A planted fault for the tests: a board with nothing that can be done is bare, as before 2026-12-23.
+static var planted_bare := false
 const MAX_PROCLAMATIONS := 12
 
 ## The ValleySession, held weakly (the session owns this object; a strong ref back would be a leaked cycle).
@@ -182,14 +184,36 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 	for q3: Dictionary in errand_book().open_for(slot):
 		var n3 := _notice(q3, "errand", bool(q3.accepted), sid)
 		n3["ready"] = bool(q3.ready)
+		n3["way"] = "board"
 		out.append(n3)
+	_town_work(out, slot, sid)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if bool(a.get("town_work", false)) != bool(b.get("town_work", false)):
+			return bool(b.get("town_work", false))        # what the world wants comes before what the town pays for
 		if bool(a.local) != bool(b.local):
 			return bool(a.local)
 		if int(a.days_remaining) != int(b.days_remaining):
 			return int(a.days_remaining) < int(b.days_remaining)
 		return String(a.quest_id) < String(b.quest_id))
 	return out
+
+
+## The home board is never bare: while fewer than home_work.json's `min_offers` notices can be taken, the town posts a piece
+## of work of its own (ValleyErrands.home_offer).
+func _town_work(out: Array, slot: int, sid: int) -> void:
+	if planted_bare or AwayTown.is_away(session) or sid != int(session.active_settlement_id):
+		return
+	var free := 0
+	for n: Dictionary in out:
+		free += 0 if bool(n["accepted"]) else 1
+	if free >= ValleyErrands.home_rule("min_offers", 2):
+		return
+	var q := errand_book().home_offer(slot)
+	if not q.is_empty():
+		var n := _notice(q, "errand", false, sid)
+		n["town_work"] = true
+		n["way"] = "board"
+		out.append(n)
 
 
 ## Adds `q` to the notices when `slot` could end it from where he can go today (QuestWays), or has taken it already. The
@@ -200,9 +224,9 @@ func _offer(out: Array, slot: int, q: Dictionary, source: String, accepted: bool
 		return
 	var n := _notice(q, source, accepted, sid)
 	n["way"] = String(way["way"])
-	n["way_words"] = String(way["words"])
-	if String(way["words"]) != "":
-		n["offer"] = (String(n["offer"]) + " " + String(way["words"])).strip_edges()
+	n["way_words"] = (String(way["words"]) + " " + QuestWays.more_words(session, slot, String(way["way"]), q)).strip_edges()
+	if String(n["way_words"]) != "":
+		n["offer"] = (String(n["offer"]) + " " + String(n["way_words"])).strip_edges()
 	out.append(n)
 
 

@@ -1,0 +1,67 @@
+{
+ "format": "realm-home-work/1",
+ "schema_version": 1,
+ "theme": "fantasy",
+ "doc": "Work the town itself posts when its board is thin (ValleyErrands.home_offer, docs/cloud/mq/BOARD_REACH.md): goods brought to the board, bought at a stall or fetched from the land. rules.period_days: one new piece of work in so many days; rules.min_offers: it is posted while fewer notices than this can be taken. Row: id, good, count, pay (money), days, and the words.",
+ "rules": {
+  "period_days": 3,
+  "min_offers": 2
+ },
+ "rows": [
+  {
+   "id": "timber",
+   "good": "timber",
+   "count": 3,
+   "pay": 62,
+   "days": 7,
+   "title": "Timber Wanted",
+   "offer": "Three loads of timber, sawn or not. We've a roof to mend before the wet. {pay|money} on the nail.",
+   "objective": "Bring {count|load} of timber to the notice board.",
+   "done_line": "That'll keep the rain off. Here's your money."
+  },
+  {
+   "id": "stone",
+   "good": "stone",
+   "count": 3,
+   "pay": 78,
+   "days": 7,
+   "title": "Stone for the Lane",
+   "offer": "The lane by the well eats a boot a week. Three loads of stone, and {pay|money} for whoever hauls them.",
+   "objective": "Bring {count|load} of stone to the notice board.",
+   "done_line": "Nobody will thank you. But I do. Here."
+  },
+  {
+   "id": "larder",
+   "good": "meat_fish",
+   "count": 2,
+   "pay": 56,
+   "days": 7,
+   "title": "Meat or Fish, Fresh",
+   "offer": "Two measures of meat or fish for the Flagon's kitchen. We don't ask which river. {pay|money}.",
+   "objective": "Bring {count|measure} of meat or fish to the notice board.",
+   "done_line": "Still cold. Good. Here's what I promised."
+  },
+  {
+   "id": "cloth",
+   "good": "cloth",
+   "count": 2,
+   "pay": 74,
+   "days": 7,
+   "title": "Cloth for the Sick",
+   "offer": "Two lengths of plain cloth, clean ones. The healer tears up her own sheets. {pay|money}.",
+   "objective": "Bring {count|length} of cloth to the notice board.",
+   "done_line": "She'll have these in strips by supper. Bless you."
+  },
+  {
+   "id": "iron",
+   "good": "iron",
+   "count": 2,
+   "pay": 86,
+   "days": 7,
+   "title": "Bar Iron",
+   "offer": "Two bars of iron. The smith wants them today and has wanted them all week. {pay|money}.",
+   "objective": "Bring {count|bar} of iron to the notice board.",
+   "done_line": "Heavier than it looks, isn't it? Here you are."
+  }
+ ]
+}

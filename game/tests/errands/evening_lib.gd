@@ -50,3 +50,12 @@ static func open(tree: SceneTree, seed_val: int, experience := "") -> ValleySess
 	s.deeds.join_slot(0)
 	s.quest_board.on_sync({})
 	return s
+
+
+## The state of the roads, for a session with no walked valley round it: `s.road_gate = roads.why`. (A lambda of the test's own
+## SceneTree there outlives the engine's libraries and corrupts the heap at exit.)
+class Roads extends RefCounted:
+	var shut := true
+
+	func why() -> String:
+		return "shut" if shut else ""

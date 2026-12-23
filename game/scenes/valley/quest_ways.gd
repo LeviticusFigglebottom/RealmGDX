@@ -49,7 +49,7 @@ static func check(session: Object, slot: int, id: String, q: Dictionary) -> Dict
 	var carter := ValleyCarter.of(session)
 	match id:
 		"granary", "carter", "road_post":
-			var ok := id != "carter" or carter.any_cart()
+			var ok := id == "granary" or (carter.in_time(slot, q) and (id == "road_post" or carter.any_cart()))
 			return {"ok": ok, "words": carter.way_words(slot, String(q.get("quest_id", "")), sid, here) if ok else ""}
 		"walk_cart":
 			var w := carter.cart_to_walk_with(sid)
@@ -57,3 +57,8 @@ static func check(session: Object, slot: int, id: String, q: Dictionary) -> Dict
 		"board":
 			return {"ok": true, "words": ""}
 	return {"ok": false, "words": ""}
+
+
+## What else is said with the way when the work is offered (not in the journal's one line): what the grain costs.
+static func more_words(session: Object, slot: int, way: String, q: Dictionary) -> String:
+	return ValleyCarter.of(session).cost_words(slot, int(q.get("settlement_id", 0))) if way in ["granary", "carter", "road_post"] else ""
