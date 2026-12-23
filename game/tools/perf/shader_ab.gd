@@ -12,6 +12,7 @@ var _new := {}          # Shader -> its text
 var _old := {}          # Shader -> the older text
 var _far := false
 var _turn := false
+var _what := ""
 
 
 func _run() -> void:
@@ -103,8 +104,34 @@ func _turned() -> void:
 func _ridden(name: String) -> void:
 	var cam := root.get_viewport().get_camera_3d()
 	var home := cam.global_transform
-	(_valley().get("player_actor") as Node3D).visible = false
 	var rg: RegionPager = (_valley().get("world") as ValleyWorld).region
+	var plants: Array = []                                # [name, the text that must show]
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("from="):                        # x,z,metres over the ground: there, and the ride from there
+			var q := a.get_slice("=", 1).split_floats(",")
+			var vw := _valley().get("world") as ValleyWorld
+			var who := _valley().get("player_actor") as Node3D
+			Engine.time_scale = 1.0
+			paused = false
+			vw.arrive(who, Vector3(q[0], vw.ground_y_at(q[0], q[1]) + 0.3, q[1]))
+			var till := Time.get_ticks_msec() + 60000
+			while vw.is_held(who) and Time.get_ticks_msec() < till:
+				await process_frame
+			home = Transform3D(Basis.IDENTITY, Vector3(q[0], vw.ground_y_at(q[0], q[1]) + q[2], q[1]))
+			# The lens goes along while the world still runs: Belorgard's own ground is drawn for a lens within reach only, and from
+			# the last view, frozen, its coarse stand-in was all there was.
+			var t1 := Time.get_ticks_msec() + 4000
+			while Time.get_ticks_msec() < t1:
+				cam.global_transform = home
+				await process_frame
+			paused = true
+			Engine.time_scale = 0.0
+			print("AB from %s, held still %s" % [home.origin, vw.is_held(who)])
+		elif a.begins_with("planted="):                   # name@file, a text with something left out: the pictures must show it
+			var text := _new.duplicate()
+			text[text.keys()[0]] = FileAccess.get_file_as_string(a.get_slice("@", 1))
+			plants.append(["planted " + a.trim_prefix("planted=").get_slice("@", 0), text])
+	(_valley().get("player_actor") as Node3D).visible = false
 	print("AB %s: the light stands %.0f degrees high" % [name, _sun_height()])
 	var casts: Array[GeometryInstance3D] = []
 	var ff: FloraField = (_valley().get("world") as ValleyWorld).overworld.field_nodes
@@ -118,8 +145,9 @@ func _ridden(name: String) -> void:
 	var most := {}
 	var n := {}
 	var shots := 0
-	for side in 4:
-		await _look([_old, _new, _old, _new][side])
+	for side in 4 + plants.size():
+		_what = plants[side - 4][0] if side > 3 else ["", "old against new", "old against old", "new without the woods' shade"][side]
+		await _look([_old, _new, _old, _new][side] if side < 4 else plants[side - 4][1])
 		for mi: GeometryInstance3D in casts:
 			mi.visible = side != 3
 		for i in 20:
@@ -128,7 +156,7 @@ func _ridden(name: String) -> void:
 			for k in 8:
 				cam.global_transform = Transform3D(Basis(Vector3.UP, TAU * ((k * 3) % 8) / 8.0), home.origin + Vector3.UP * up)
 				await _held(kept, "%.0f m up, %d degrees" % [up, ((k * 3) % 8) * 45], side, most, worst, n)
-		for f in (451 if side < 3 else 0):           # 15 s at 14 m/s, thirty frames a second, every one drawn, one in 12 kept
+		for f in (451 if side != 3 else 0):           # 15 s at 14 m/s, thirty frames a second, every one drawn, one in 12 kept
 			var at := home.origin + Vector3(0.0, 0.0, -14.0 / 30.0 * f)
 			at.y = rg.ground_y(at.x, at.z) + 2.6
 			cam.global_transform = Transform3D(Basis(Vector3.UP, 1.9 * sin(f / 30.0 * 1.6)), at)
@@ -138,7 +166,7 @@ func _ridden(name: String) -> void:
 				await process_frame
 		shots = kept.size()
 		if side == 1:            # to be looked at: the old left, the new right
-			for key: String in ["1 m up, 180 degrees", "0 m up, 90 degrees", "67 m on at a gallop", "140 m on at a gallop"]:
+			for key: String in ["0 m up, 0 degrees", "1 m up, 180 degrees", "0 m up, 90 degrees", "67 m on at a gallop", "140 m on at a gallop"]:
 				var two: Array = kept.get(key, [])
 				if two.size() == 2:
 					var a0: Image = two[0]
@@ -170,8 +198,10 @@ func _held(kept: Dictionary, key: String, side: int, most: Dictionary, worst: Di
 		(kept.get_or_add(key, []) as Array).append(img)
 	if side == 0:
 		return
-	var what: String = ["", "old against new", "old against old", "new without the woods' shade"][side]
-	var from: Image = kept[key][1 if side == 3 else 0]
+	var what := _what
+	if not worst.has(what):
+		worst[what] = ""
+	var from: Image = kept[key][1 if side >= 3 else 0]
 	var over := _over(from, img)
 	if over == 0:
 		return
