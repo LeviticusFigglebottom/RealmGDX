@@ -41,7 +41,7 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 
 **Waits for:** nothing and nobody.
 
-## Now
+## Now (of the first session, until 07:41 UTC; for the present see the HANDOFF above and the end of the log)
 | request | branch | commit | state |
 |---|---|---|---|
 | 051757_people | claude/prod-people-2 | ea7fd928 | 6/6 done, 2 red |
@@ -103,3 +103,4 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - 2026-12-23 18:25 UTC: **playtest round: GT6 runs core rows 344 (test_world_furnished_inn) to 381 (test_drop_words) on pc-playtest3 c6f5dee3, before all else; answer in RES_1223_155637_one-playtest3_d.md.** 171147_people final, all green (961739ce). 181856_openings7 is in work here as well (it began while the build was importing).
 - 2026-12-23 18:58 UTC: **playtest rows 344 to 381: 37 of 38 through. New against the trunk 818bd4e4 are only the drawing budgets of the inn (363) and the hamlet (365); the valley (364) is further over than the trunk. Old, on the trunk too: 357 (HM2), 369 (the test's wording), 374 (a theft in the Flagon is never known).** The reds run once more alone on the frozen 5ab9c11b.
 - 2026-12-23 19:10 UTC: **playtest rows 344 to 381 FINAL (RES_1223_155637_one-playtest3_d.md): 32 of 38 green; the six reds came again alone on 5ab9c11b. New against the trunk only the drawing budgets of the inn and the hamlet. Nothing stands against the playtest.** Next: slopesB3, 190737_people, 185811_key-looks.
+- 2026-12-23 19:22 UTC: lead's word on the usage limit read: HANDOFF written, the runner's scripts are on claude/cloud-gt6-runner; every answer is pushed after each suite. Going on.
