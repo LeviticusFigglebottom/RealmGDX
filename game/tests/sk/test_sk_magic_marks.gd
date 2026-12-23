@@ -485,15 +485,27 @@ func _people() -> void:
 	var words := PackedStringArray(GREY)
 	var none := _greets(words)
 	var plain := _charm()
+	var folk := _count()
 	seeded("rot", 1)
 	await settle(40)
 	var rot := _greets(words)
 	var hard := _charm()
 	var shown := bool(_seen()["morph.rot"])
-	# The fires he laid in town made him a wanted man, and that is spoken of before any hand: he has answered for them here.
+	law()._slots[slot]["deeds"]["rot_corruptions"] = 0
+	law().marks_of(slot).erase("rot")
+	seeded("glow", 1)
+	await settle(40)
+	var lit := hero()
+	var kind := _charm()
+	var bless := _greets(PackedStringArray(LIGHT))
+	# Last, for the days it may take move people's hearts as well. The fires he laid in town made him a wanted man, and that is
+	# spoken of before any hand: he has answered for them here.
 	SpellCraft.of(v.session).grant_licence(slot, 90)
 	var lw := ValleyLaw.of(v.session)
 	lw.answer_charges(slot, lw.open_charges(slot))
+	law().marks_of(slot).erase("glow")
+	seeded("rot", 1)
+	await settle(40)
 	var face_to_face := ""
 	for _i in 14:                                    # who is about changes with the hour, and what each would say with the day
 		face_to_face = await _meet_one(words)
@@ -504,13 +516,11 @@ func _people() -> void:
 		await settle(40)
 	law()._slots[slot]["deeds"]["rot_corruptions"] = 0
 	law().marks_of(slot).erase("rot")
+	law().marks_of(slot).erase("glow")
 	seeded("glow", 1)
-	await settle(40)
-	var lit := hero()
-	var kind := _charm()
-	var bless := _greets(PackedStringArray(LIGHT))
+	await settle(60)
 	var people := none.x
-	_gate("MK11", face_to_face != "" and shown and none.y == 0 and rot.y * 12 > rot.x and rot.y * 2 < rot.x and bless.y > 0 and is_equal_approx(float(plain["all"]) - float(hard["all"]), 20.0 * _count())
+	_gate("MK11", face_to_face != "" and shown and none.y == 0 and rot.y * 12 > rot.x and rot.y * 2 < rot.x and bless.y > 0 and is_equal_approx(float(plain["all"]) - float(hard["all"]), 20.0 * folk)
 		and lit.w > 0.0 and lit.z == 0.0 and float(kind["pious"]) > float(plain["pious"]), "a rotted hand is spoken of and trusted less, a light on him moves the devout",
 		"by the interact key: %s. %d greetings: %d speak of a clean hand, %d of a grey one, %d of the light; charm in all %.0f, rotted %.0f, lit %.0f" % [face_to_face, people, none.y, rot.y, bless.y, plain["all"], hard["all"], kind["all"]])
 
