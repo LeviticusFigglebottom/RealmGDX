@@ -4,7 +4,7 @@
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
 | runner | - | - | at most 4 jobs, 13.4 GB, own XDG_DATA_HOME each; GT4's lanes: weapons, motion, people, worldgen, lead | - | - |
-| running | claude/prod-worldgen2 | 6743e2e0 | 233014_worldgen | - | - |
+| running | claude/prod-weapons-saddle-alone | 056f638a | 000323_weapons-saddle-alone | - | - |
 | answered | claude/fix-bare-foes | 47e62627 | 232220_weapons-barewall2: 33/33 and 6/6, EF4/EF5 red only with loose foes | - | a caster in the pack gets no spell off |
 | answered | claude/trial-s4b | b0ed0215 | 193734_lead: 15 of 15, but 122 objects leak a world: SoundBank.warm() (f24d5a31) | - | - |
 | open finding | claude/trial-s4b | b0ed0215 and before | `settlement_crowd.gd:883` appends to a copy: streets are never joined to each other | - | townsfolk's ways in a town |
@@ -80,3 +80,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-22 23:34 UTC: **232220_weapons-barewall2 final: the build need not wait for it any longer** (47e62627 green but for EF4/EF5 with loose foes, explained in the RES). 233014_worldgen is running.
 - heartbeat 2026-12-22 23:52 UTC (running: 1222_233014_worldgen test_settlement_tiers, 1222_233014_worldgen test_ways_ridden:set=0, 1222_233014_worldgen test_settlement_doors; 5 suites waiting)
 - 2026-12-23 00:04 UTC: GT4 takes 000323_weapons-saddle-alone.
+- 2026-12-23 00:07 UTC: 233014_worldgen final: 22 of 27 green; ways set 0, 1, 4 clean, set 2 one place, set 3 the three expected, set 5 eight at two gates of a clanfolk town, set 6 no place but a red plant; field cache to be baked.
