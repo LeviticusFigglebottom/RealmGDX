@@ -121,25 +121,33 @@ static func _surname(name: String) -> String:
 	return "" if w.size() < 2 or " of " in name else w[w.size() - 1]
 
 
-static func _taken(st: Dictionary, store: Object) -> Dictionary:
+## First names spoken for: everybody living here, and with `dead` those who lie in the burying ground or lived here once.
+static func _taken(st: Dictionary, store: Object, dead: bool) -> Dictionary:
 	var t := {}
 	for key: String in st["base"]:
 		t[String(holder(st, key)["first"])] = true
-		t[ValleyNames.first_of(String((st["base"][key] as Dictionary).get("speaker", "")))] = true
-	for list: String in ["graves", "babies", "kids", "grown", "funerals"]:
+		if dead:
+			t[ValleyNames.first_of(String((st["base"][key] as Dictionary).get("speaker", "")))] = true
+	for list: String in ["babies", "kids", "grown"] + (["graves", "funerals"] if dead else []):
 		for r: Dictionary in st[list]:
 			t[String(r["first"])] = true
 	for r: Dictionary in st["expect"]:
 		t[ValleyNames.first_of(String(r["parent"]))] = true
 	if store != null:
 		for id: int in store.names:
-			t[ValleyNames.first_of(String((store.names[id] as Dictionary).get("name", "")))] = true
+			if dead or (int(store.persons.get(id, {"flags": 0}).flags) & E.P_ALIVE) != 0:
+				t[ValleyNames.first_of(String((store.names[id] as Dictionary).get("name", "")))] = true
 	return t
 
 
+## A name nobody has or had; when the town has used them all, one that nobody living has.
 static func _pick_name(st: Dictionary, store: Object, seed: int, sex: String, day: int, n: int) -> String:
 	var pool: Array = (cfg()["names"] as Dictionary)[sex]
-	return ValleyNames.pick(pool, _draw(seed, "name", day, n, 0, pool.size() - 1), _taken(st, store))
+	var start := _draw(seed, "name", day, n, 0, pool.size() - 1)
+	var taken := _taken(st, store, true)
+	if pool.all(func(nm: String) -> bool: return taken.has(nm)):
+		taken = _taken(st, store, false)
+	return ValleyNames.pick(pool, start, taken)
 
 
 # ------------------------------------------------------------------ the days

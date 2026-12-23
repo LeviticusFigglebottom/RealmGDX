@@ -2,7 +2,7 @@ extends "res://tests/life/test_fix_crime.gd"
 ## People with lives (docs/cloud/x/lives.md, V129), from New Journey: a neighbour dies, the town speaks of it, the player
 ## stands at the graveside, an heir takes the post and the house, a child is born and he leaves a few coppers. Keys, the
 ## Flagon's bed and card, the talk panel. The rules' years are in test_lives_rules (seconds).
-## STAGED: which day. The rules are asked for the next death and birth (TownLives.next_death, on a copy) and the days
+## STAGED: which day. The rules are asked for the next death and birth (TownLives.next_death, on a copy; asked again on the way) and the days
 ## up to the eve pass by the valley's one way (ValleyLawLife.pass_minutes); no death or birth is made or moved.
 ##   LB0  New Journey: the town's lives begin, nineteen posts kept, nobody spoken of
 ##   LB1  after a night at the Flagon a neighbour has died: the toast and the journal say who, why and when the burial is;
@@ -135,7 +135,14 @@ func _live() -> void:
 	print("  next: %s; today %d, head count %d" % [str(nx), _today(), int(dl.lives_ctx().get("pop", 0))])
 	if not _gate("LB1a", not nx.is_empty(), "the rules know whom the town loses next"):
 		return
-	var key := String(nx["key"])
+	# The answer holds while hunger, sickness and the head count stand as they are: asked again on the way there.
+	for _i in 60:
+		if nx.is_empty() or int(nx["day"]) <= _today() + 1:
+			break
+		await _until(_today() + maxi(1, (int(nx["day"]) - _today() - 1) / 2), 12 * 60)
+		nx = TownLives.next_death(_st(), dl.lives_ctx())
+	print("  the eve: %s; today %d" % [str(nx), _today()])
+	var key := String(nx.get("key", ""))
 	var late := String(TownLives.holder(_st(), key)["name"])
 	await _until(int(nx["day"]) - 1, 20 * 60)
 	var slept := await _rest()

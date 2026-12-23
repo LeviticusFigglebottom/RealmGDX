@@ -42,8 +42,8 @@
  "sworn": {"doc": "Posts nobody inherits by blood: a new hand is named to them.", "keys": ["torwald_reed", "garren_pike", "lyra_fenwick", "night_watch", "odile_vane", "rowan_ash"]},
  "stand_in": {"doc": "Who may mind a post while its keeper is at home with a child, in order.", "keys": ["tessa_road", "dain_copper", "vela_loom", "harl_tenpenny", "maelis_coin"], "work": ["stall_front", "closing_stall", "smith_hammering", "lighting_forge", "tallying"]},
  "names": {
-  "f": ["Thirza", "Damaris", "Ysolt", "Philippa", "Amabel", "Clemence", "Edony", "Avice", "Sidony", "Petronel", "Bettris", "Idony", "Marjory", "Lettice", "Sibley", "Ellota"],
-  "m": ["Aubrey", "Bartram", "Colman", "Diggory", "Jocelin", "Miles", "Noll", "Warin", "Jankin", "Crispin", "Clement", "Osbern", "Gamel", "Emmot"]
+  "f": ["Thirza", "Damaris", "Ysolt", "Philippa", "Amabel", "Clemence", "Edony", "Avice", "Sidony", "Petronel", "Bettris", "Idony", "Marjory", "Lettice", "Sibley", "Ellota", "Aldith", "Orabel", "Rohese", "Melisent", "Muriel", "Agace", "Elfreda", "Heloise", "Isolda", "Osanna"],
+  "m": ["Aubrey", "Bartram", "Colman", "Diggory", "Jocelin", "Miles", "Noll", "Warin", "Jankin", "Crispin", "Clement", "Osbern", "Gamel", "Emmot", "Everard", "Lucas", "Thorold", "Hubert", "Reynold", "Nicol", "Symond", "Elyas", "Gerold", "Leofwin", "Norris", "Quentin"]
  },
  "surnames": ["Stroud", "Thacker", "Wickham", "Garside", "Marlow", "Penhallow", "Dray", "Sallow", "Mott", "Hurst"],
  "relations": [
