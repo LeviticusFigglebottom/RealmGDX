@@ -1,5 +1,15 @@
 # STATUS U (cloud lead U: roads that live, rumours, the map)
 
+**2026-12-23, 10:00 UTC: new session started** (the one before stopped at about 07:25 UTC). Its six open branches (`-history`, `-envoys`, `-fame`, `-heralds`, `-presets`, `-laws`) are
+joined on Z's newest batch `cloud-z-next3` ae3aa30aa: **`claude/cloud-u-joined` 361c305e3, WIP, gates not run yet; do not merge.** `chronicle/` changed on it.
+
+| Now | Branch | State |
+| --- | --- | --- |
+| the join of the six, with all gates | `claude/cloud-u-joined` | toolchain being built, then `chronicle_ci`, data tools, the war, siege, enlist, laws and news rows |
+| sky and Chronicle on the march (lead); a league and a plot by keys (QA) | on the join | next |
+| A70, the map draws what the hero knows | `claude/cloud-u-map` | next, side by side |
+| G080, a conspirator who comes to him; P13 | `claude/cloud-u-plot` | next, side by side |
+
 **2026-12-22: session of 16:55 UTC finished its list.**
 
 **2026-12-22, about 22:00 UTC: new session started**, on INBOX_U 17:00 ET (crash, levy floor, a siege to stand in, war for one who rules nothing). Branch: `claude/cloud-u-siege`, from `cloud-u-warloss` 113a55fb.
