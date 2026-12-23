@@ -89,6 +89,9 @@ var settlement_id := 0
 var plan_sites: Array = []          # the valley site plan's structures (live): {id, kind, type, pos, y, rot, seed}
 var ground_fn: Callable             # (x, z) -> ground height (live)
 var crew_sync: Callable             # (caster) -> void, after every matter step (ValleyFireCrew)
+var own_sites: Callable             # lane DG: (at, reach) -> rows of what players raised near there (ValleyWorksFire)
+var own_job: Callable               # lane DG: (row) -> what a worker needs to build it
+var after_step: Callable            # lane DG: (caster) -> void, after every matter step
 var visuals := false
 var view_parent: Node3D = null
 var drive_bodies := true            # FireResponse walks responders itself (the valley crew mirrors it)
@@ -372,7 +375,7 @@ func _site_opts(opts: Dictionary) -> Dictionary:
 ## Live: starts building the site of the valley cottage nearest `world_p` (within PREWARM_M) on a worker thread.
 ## One build at a time; the registry is shared, so two builds never run together.
 func prewarm_near(world_p: Vector3) -> String:
-	if not _pending.is_empty() or plan_sites.is_empty():
+	if not _pending.is_empty() or (plan_sites.is_empty() and not own_sites.is_valid()):
 		return ""
 	var pick := _nearest_plan_site(world_p, PREWARM_M)
 	if pick.is_empty():
@@ -397,7 +400,7 @@ func _start_build(pick: Dictionary) -> bool:
 	if sites.size() >= MAX_SITES and not _drop_cold_site():
 		return false
 	var sid := String(pick["id"])
-	var o := _site_opts({id = sid, kind = String(pick["type"]), seed = int(pick["seed"]), xf = site_xf(pick)})
+	var o := _site_opts(_plan_opts(pick))
 	var site := ValleyMatterSite.new()
 	var holder := {}
 	var want_meshes := visuals and async_step
@@ -407,6 +410,34 @@ func _start_build(pick: Dictionary) -> bool:
 			holder["meshes"] = ValleyMatterView.build_all(site.region), false, "valley matter site")
 	_pending[sid] = {task = task, site = site, holder = holder}
 	return true
+
+
+func _plan_opts(pick: Dictionary) -> Dictionary:
+	if String(pick["type"]) == "works":     # lane DG: what a player raised
+		return {id = String(pick["id"]), kind = "works", seed = 0, works = own_job.call(pick)}
+	return {id = String(pick["id"]), kind = String(pick["type"]), seed = int(pick["seed"]), xf = site_xf(pick)}
+
+
+## Lane DG: the live site whose box holds `world_p`, or null; and the player's house there woken on a worker.
+func site_holding(world_p: Vector3) -> ValleyMatterSite:
+	for s in sites:
+		if s.contains_local(s.to_local(world_p)):
+			return s
+	return null
+
+
+func wake_near(world_p: Vector3) -> void:
+	if not _pending.is_empty() or not own_sites.is_valid():
+		return
+	var best := {}
+	for r: Dictionary in own_sites.call(world_p, 1.0):
+		if best.is_empty() or float(r["near"]) < float(best["near"]):
+			best = r
+	for s in sites:
+		if not best.is_empty() and s.site_id == String(best["id"]):
+			return
+	if not best.is_empty():
+		_start_build(best)
 
 
 func _finish_pending(sid: String) -> ValleyMatterSite:
@@ -433,6 +464,11 @@ func _nearest_plan_site(world_p: Vector3, reach: float) -> Dictionary:
 		if d < bd:
 			bd = d
 			pick = st
+	if own_sites.is_valid():
+		for r: Dictionary in own_sites.call(world_p, bd):
+			if float(r["near"]) < bd:
+				bd = float(r["near"])
+				pick = r
 	return pick
 
 
@@ -485,7 +521,7 @@ func ensure_site_near(world_p: Vector3) -> ValleyMatterSite:
 	if pick.is_empty():
 		return null
 	if sync_build:
-		return add_site({id = String(pick["id"]), kind = String(pick["type"]), seed = int(pick["seed"]), xf = site_xf(pick)})
+		return add_site(_plan_opts(pick))
 	_start_build(pick)
 	return null
 
@@ -585,7 +621,7 @@ func cast(player_slot: int, world_origin: Vector3, world_point: Vector3, touch :
 	if p.is_empty():
 		out.why = "slot %d has no body" % player_slot
 		return out
-	var site := ensure_site_near(world_point) if not plan_sites.is_empty() else site_near(world_point)
+	var site := ensure_site_near(world_point) if not plan_sites.is_empty() or own_sites.is_valid() else site_near(world_point)
 	# Will is spent on every cast, whether or not it lands on a matter site (a bolt in the barrow costs the same as one
 	# at a cottage). A site's own MagicSystem checks the cast first, so a cast it would refuse costs nothing.
 	var pre := (magic_of[site.site_id] as MagicSystem)._validate(int(p.actor), data.spell(spell)) if site != null else _validate_free(spell)
@@ -650,7 +686,7 @@ func cast_composed(
 	if p.is_empty():
 		out["why"] = "slot %d has no body" % player_slot
 		return out
-	var site := ensure_site_near(world_point) if not plan_sites.is_empty() else site_near(world_point)
+	var site := ensure_site_near(world_point) if not plan_sites.is_empty() or own_sites.is_valid() else site_near(world_point)
 	var actor_id := int(p.actor)
 	var body := site.actors.body(actor_id) if (site != null and site.actors != null) else {}
 	var pre := m9_bridge.validate_recipe(recipe, knobs, body)
@@ -876,7 +912,7 @@ func tick(delta: float) -> void:
 	_in_tick = true
 	if not _pending.is_empty():
 		_poll_pending()
-	if prewarm and not plan_sites.is_empty():
+	if prewarm and (not plan_sites.is_empty() or own_sites.is_valid()):
 		_prewarm_t += delta
 		if _prewarm_t >= PREWARM_EVERY_S:
 			_prewarm_t = 0.0
@@ -1065,6 +1101,8 @@ func _post_step(stepped: Array, results: Dictionary) -> void:
 		_part("meshes_queued", t)
 	if crew_sync.is_valid():
 		_part("crew", Time.get_ticks_usec(), crew_sync)
+	if after_step.is_valid():
+		_part("works", Time.get_ticks_usec(), after_step)
 	steps += 1
 
 
@@ -1145,6 +1183,9 @@ func _on_deed(site: ValleyMatterSite, d: Dictionary) -> void:
 	rec["person"] = int(players[ps].person) if ps >= 0 else 0
 	rec["cause"] = {player_slot = ps, actor = agent, act = d.subkind, blame_slot = _cast_slot(site, agent) if ps >= 0 else 0}
 	rec["chronicle"] = {}
+	if ps >= 0 and not site.works.is_empty() and int(site.works["slot"]) == ps and int(d.kind) in [MatterDeeds.Kind.ARSON, MatterDeeds.Kind.BUILDING_DAMAGED, MatterDeeds.Kind.VANDALISM]:
+		deed_log.append(rec)                # lane DG: his own house and nobody else's: a folly, no crime
+		return
 	var burn := int(d.kind) == MatterDeeds.Kind.ARSON or int(d.kind) == MatterDeeds.Kind.BUILDING_DAMAGED
 	var key := "%d:%s" % [agent, site.site_id]
 	var first_burn := ps >= 0 and burn and not _reported.has(key)

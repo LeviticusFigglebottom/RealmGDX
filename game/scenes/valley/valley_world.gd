@@ -301,6 +301,8 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 
 	# 2. Prepare the valley's design, its site plan and the voxel ground (ValleyLandscapeBuilder.prepare).
 	landscape = _LandscapeBuilderT.new()
+	if session != null and session.get(&"chronicle") != null:
+		landscape.burnt = ValleySiege.burnt_sites(session, int(session.active_settlement_id))
 	landscape.prepare(ground_seed, biome_id, build_visuals_enabled or (build_collision and not legacy_no_collision))
 	water_level = _LandscapeBuilderT.WATER_LEVEL
 	world_bounds = _LandscapeBuilderT.WORLD_BOUNDS
@@ -1344,7 +1346,8 @@ func _tick_holds(dt: float) -> void:
 					if h.body is CharacterBody3D:
 						(h.body as CharacterBody3D).velocity = Vector3.ZERO
 				continue
-			_release(h, Vector3(h.want.x, maxf(h.want.y, gy + ARRIVAL_LIFT), h.want.z), false)
+			var under := is_instance_valid(earth) and h.want.y < gy and earth.dug_at(h.want)      # lane DG: into his own cellar, not onto its roof
+			_release(h, Vector3(h.want.x, h.want.y if under else maxf(h.want.y, gy + ARRIVAL_LIFT), h.want.z), false)
 		elif h.t >= arrival_timeout_s:
 			var to := nearest_live_ground(h.at)
 			_arrival_note("the ground at %s did not come in %.0f s; %s goes to the nearest live ground" % [_FallNetT.pos_str(h.at), h.t, (h.rider if h.rider != null else h.body).name])
@@ -1564,7 +1567,7 @@ func out_of_world(w: Vector3) -> String:
 		if not region.ground_live(w.x, w.z):
 			return "in country that is not loaded"
 		terr_y = region.ground_y(w.x, w.z)
-	if w.y < terr_y - 2.0:
+	if w.y < terr_y - 2.0 and not (is_instance_valid(earth) and earth.dug_at(w)):   # lane DG: a man in his own cellar is not lost
 		return "%.2f m under ground" % (terr_y - w.y)
 	return ""
 
@@ -1647,7 +1650,7 @@ func _physics_process(dt: float) -> void:
 			if in_dungeon(at):
 				_keep_in_level(a)
 				continue
-			if region != null and at.is_finite() and ground_can_be_at(at.x, at.z) and not ground_live_at(at.x, at.z):
+			if region != null and at.is_finite() and ground_can_be_at(at.x, at.z) and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(at.x, at.z)) and not region.collision_live(at.x, at.z):   # lane DG: the block itself; a man whose own spade has a plot opening under him is not held
 				arrive(a, at)                # set down by a direct write where the ground is still to come: held, not thrown back
 				continue
 			fall_net.check(a)

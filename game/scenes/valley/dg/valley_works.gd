@@ -29,6 +29,8 @@ const TICK_S := 0.1
 const REFRESH_S := 0.35
 const DOOR_REACH_M := 1.7
 const USE_REACH_M := 1.9
+const DOOR_LANE_M := 0.85                # so far before and behind the leaf the way through a door bay is kept
+const DOOR_AFTER_MS := 1800
 const MUTED: Array[StringName] = [&"attack", &"heavy_attack", &"stance_cycle", &"shove", &"swap_weapon"]
 const STOW := &"works"
 const GOODS: Array[String] = ["timber", "stone"]
@@ -74,6 +76,11 @@ var _ghost_mat_no: StandardMaterial3D = null
 var _keep_near: Array[Vector3] = []
 var _keep_at := Vector2(INF, INF)
 var _guarded := 0
+var fire := ValleyWorksFire.new(self)
+var changes := 0                         # counts up whenever a piece comes or goes
+var _burning_looks: Dictionary = {}      # matter site id -> {piece id: true}: the matter draws these, not we
+var _door_keys: Dictionary = {}          # HandBars keys of the door bays that stand
+var _opened: Dictionary = {}             # door (HandBars key) -> true: opened by somebody who walked through, shut after them
 var _fires: Dictionary = {}              # "slot:id" -> Vector3 put into world.fire_sources
 
 
@@ -173,6 +180,28 @@ func buildings(slot: int) -> Array:
 	return WorksRules.buildings(here(slot))
 
 
+## Where one stands before a house's outer door and just inside it: {door_out: Vector2, door_in: Vector2}, {} for none.
+func door_spots(slot: int, house: Dictionary) -> Dictionary:
+	var ids: Array = house.get("pieces", [])
+	var cells: Array = house.get("cells", [])
+	for id_v: Variant in ids:
+		var r := piece(slot, int(id_v))
+		if r.is_empty() or String(r["kind"]) != "door":
+			continue
+		var sides := WorksRules.cells_of(WorksRules.edge_key(r))
+		if cells.has(sides[0]) and cells.has(sides[1]):
+			continue                             # a door between two rooms
+		var h := WorksCraft.hinge_of(r)
+		var hp: Vector3 = h["hinge"]
+		var al: Vector3i = h["along"]
+		var at := Vector2(hp.x, hp.z) + Vector2(al.x, al.z) * WorksCraft.DOOR_W * WorksCraft.S * 0.5
+		var over := Vector2(1, 0) if al.x == 0 else Vector2(0, 1)      # toward the second of the two squares
+		if cells.has(sides[1]):
+			over = -over
+		return {"door_out": at + over * 1.3, "door_in": at - over * 1.0}
+	return {}
+
+
 ## The records of `slot` that stand in the valley now built (region off: each hamlet has a valley of its own).
 func here(slot: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -225,8 +254,13 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		_clear_nodes()
 		for s_v: Variant in ad.restored.keys():
 			apply_restored(int(s_v), ad.take_restored(int(s_v)))
+	if not fire.caught.is_connected(_on_caught):
+		fire.caught.connect(_on_caught)
+		fire.went_out.connect(_on_went_out)
+	HandBars.walk_fn = Callable(p_world, &"is_walkable")
 	for s2: Variant in state.keys():
 		_stand(int(s2))
+	HandBars.warm()                        # behind the loading card
 	_guard_earth()
 
 
@@ -273,6 +307,9 @@ func _clear_nodes() -> void:
 		if c != _card and c != _ghost_node:
 			remove_child(c)
 			c.free()
+	HandBars.clear(_bars())
+	_opened.clear()
+	_door_keys.clear()
 	_views.clear()
 	_wanted.clear()
 	_bodies.clear()
@@ -298,6 +335,7 @@ func _stand(slot: int) -> void:
 	if world == null:
 		return
 	var recs := here(slot)
+	changes += 1
 	var keep := {}
 	for r: Dictionary in recs:
 		var k := "%d:%d" % [slot, int(r["id"])]
@@ -305,6 +343,7 @@ func _stand(slot: int) -> void:
 		if String(r["kind"]) == "roof" or _bodies.has(k):
 			continue
 		_bodies[k] = _make_body(slot, r)
+		_bar(k, r)
 		if String(r["kind"]) == "hearth":
 			_fires[k] = WorksCraft.fire_of(r)
 			world.fire_sources.append(_fires[k] as Vector3)
@@ -312,12 +351,136 @@ func _stand(slot: int) -> void:
 		if k2.begins_with("%d:" % slot) and not k2.begins_with("%d:roof" % slot) and not keep.has(k2):
 			_free_node(_bodies[k2])
 			_bodies.erase(k2)
+			HandBars.gone(_bars() + k2)
 			if _fires.has(k2):
 				world.fire_sources.erase(_fires[k2] as Vector3)
 				_fires.erase(k2)
 	_stand_roofs(slot, recs)
 	if visuals:
 		_look(slot, recs)
+
+
+## What this node calls its pieces in HandBars. Its own name is in it: the node of the valley that was left goes late, and
+## must not take the walls of the one now walked with it.
+func _bars() -> String:
+	return "works:%d:" % get_instance_id()
+
+
+## The matter site `sid` (ValleyWorksFire) draws its house from now on, or no longer.
+func hide_look(sid: String, hide: bool) -> void:
+	if hide:
+		var ids := {}
+		var first := int(sid.get_slice(":", 2))
+		for g: Array in WorksRules.clusters(here(int(sid.get_slice(":", 1)))):
+			if g.any(func(r: Dictionary) -> bool: return int(r["id"]) == first):
+				for r2: Dictionary in g:
+					ids[int(r2["id"])] = true
+		_burning_looks[sid] = ids
+	else:
+		_burning_looks.erase(sid)
+	for k: String in _views:
+		_sync_look(k)
+
+
+func _sync_look(k: String) -> void:
+	var n: Variant = (_views[k] as Dictionary)["node"]
+	if not (n is Node3D and is_instance_valid(n)):
+		return
+	var ours := true
+	for sid: String in _burning_looks:
+		if sid.get_slice(":", 1) == k.get_slice("|", 0):
+			for id: String in k.get_slice("|", 1).split(",", false):
+				ours = ours and not (_burning_looks[sid] as Dictionary).has(int(id))
+	(n as Node3D).visible = ours
+
+
+func _on_caught(slot: int, _house: int) -> void:
+	if slot == _slot():
+		_toast(word("fire_caught"))
+
+
+func _on_went_out(slot: int, lost: int) -> void:
+	var line := word("fire_out_none") if lost == 0 else word("fire_out_one") if lost == 1 else word("fire_out", {"n": lost})
+	if lost > 0 and buildings(slot).is_empty() and not here(slot).any(func(r: Dictionary) -> bool: return not ValleyWorksFire.is_stone(r)):
+		line = word("fire_out_all")
+	if slot == _slot():
+		_toast(line)
+	if lost > 0:
+		_journal(slot, word("fire_journal", {"n": lost}))
+
+
+## The fire has had this piece (ValleyWorksFire): it is gone from the records, and so from the save, with whatever roof
+## leaned on it. Nothing of it is worth keeping. The records that went.
+func burn_down(slot: int, id: int) -> Array[Dictionary]:
+	var dead: Array[Dictionary] = []
+	var r := piece(slot, id)
+	if r.is_empty():
+		return dead
+	dead.append(r)
+	_all(slot).erase(r)
+	for roof: Dictionary in WorksRules.unheld_roofs(here(slot)):
+		dead.append(roof)
+		_all(slot).erase(roof)
+	_stand(slot)
+	for d: Dictionary in dead:
+		work_removed.emit(slot, public_of(slot, d))
+	return dead
+
+
+## Tells whoever walks without physics (HandBars: residents, foes, bands, beasts) where the piece stands: what of it is
+## between a step's height and a head's. Under a roof one walks.
+func _bar(k: String, r: Dictionary) -> void:
+	if planted == &"no_bars":
+		return
+	var rows: Array = []
+	var floor_y := float(int(r["y"])) * Q
+	var low := String(r["kind"]) == "fence"
+	for b: AABB in WorksCraft.boxes_of(r):
+		if b.end.y > floor_y + 0.34 and b.position.y < floor_y + 1.8:
+			rows.append([Rect2(b.position.x, b.position.z, b.size.x, b.size.z), low])
+	var lane := Rect2()
+	if String(r["kind"]) == "door":
+		var h := WorksCraft.hinge_of(r)
+		var hp: Vector3 = h["hinge"]
+		var al: Vector3i = h["along"]
+		var ot: Vector3i = h["out"]
+		var c := Vector2(hp.x, hp.z) + Vector2(al.x, al.z) * WorksCraft.DOOR_W * WorksCraft.S * 0.5
+		var half := (Vector2(al.x, al.z).abs() * WorksCraft.DOOR_W * WorksCraft.S * 0.5) + Vector2(ot.x, ot.z).abs() * DOOR_LANE_M
+		lane = Rect2(c - half, half * 2.0)
+	HandBars.stand(_bars() + k, rows, lane)
+	if String(r["kind"]) == "door":
+		HandBars.set_shut(_bars() + k, true)
+		_door_keys[_bars() + k] = true
+
+
+## A door somebody without a body goes for swings open before them, and to again when they are through.
+func _doors() -> void:
+	var now := Time.get_ticks_msec()
+	for key: String in HandBars.knocks.keys():
+		var d := _door_node(key)
+		if d == null:
+			HandBars.knocks.erase(key)
+			continue
+		var gone_ms := now - int(HandBars.knocks[key])
+		if not d.is_open and gone_ms < 400:
+			d.toggle()
+			_opened[key] = true
+		elif gone_ms > DOOR_AFTER_MS:
+			HandBars.knocks.erase(key)
+			if d.is_open and _opened.has(key):
+				d.toggle()
+			_opened.erase(key)
+	for k: String in _door_keys.keys():
+		var w := _door_node(k)
+		if w == null:
+			_door_keys.erase(k)
+		else:
+			HandBars.set_shut(k, not w.is_open)
+
+
+func _door_node(key: String) -> WorksDoor:
+	var b: Variant = _bodies.get(key.trim_prefix(_bars()))
+	return (b as Node).get_node_or_null(^"Door") as WorksDoor if b is Node and is_instance_valid(b) else null
 
 
 func _free_node(n: Variant) -> void:
@@ -454,6 +617,7 @@ func _poll() -> void:
 				v2["node"] = _mesh_node(res.get("mesh"), res.get("at", Vector3.ZERO))
 				(v2["out"] as Dictionary).clear()
 				redraws += 1
+				_sync_look(w2)
 		for k2: String in _views.keys():
 			if k2.begins_with("%d|" % int(slot_v)) and not want.has(k2) and int((_views[k2] as Dictionary)["task"]) < 0:
 				_free_node((_views[k2] as Dictionary)["node"])
@@ -702,6 +866,8 @@ func may_set(slot: int, rec: Dictionary) -> Dictionary:
 		if pw != "":
 			return _no(pw)
 	var recs := here(slot)
+	if fire.burning_at(slot, WorksMatter.box_of(rec).get_center()):
+		return _no("fire")
 	if not WorksRules.clash(recs, rec).is_empty():
 		return _no("yours")
 	var lv := _level_why(rec)
@@ -1276,6 +1442,8 @@ func _physics_process(dt: float) -> void:
 	if _accum < TICK_S:
 		return
 	_accum = 0.0
+	_doors()
+	fire.tick()
 	_guard_earth()                         # the earth may come after the works do, and anew with each valley
 	if visuals:
 		_poll()
@@ -1349,35 +1517,34 @@ func build_choices(slot: int) -> Array:
 		out.append({"id": "piece:" + String(p["id"]), "text": word("choice", {"name": word(String(p["id"])), "cost": cost_words(p["cost"] as Dictionary)}),
 			"hint": word("hint_" + String(p["id"])) if short == "" else word("hint_short", {"what": short}), "enabled": short == ""})
 	# The simple block of earth, wood or stone is the earth's (CONTRACT.md: ValleyEarth.set_block).
-	var e := _earth()
-	if e != null and e.has_method(&"set_block"):
+	var hand := _digger(slot)
+	if hand != null:
 		for b: Dictionary in (cfg().get("blocks", []) as Array):
-			if int(b.get("mat", 0)) > 0:
-				var bc: Dictionary = b.get("cost", {})
-				var short_b := short_of(slot, bc)
-				out.append({"id": "block:" + String(b["id"]), "text": word("block_choice" if bc.is_empty() else "choice", {"name": word(String(b["id"])), "cost": cost_words(bc)}),
-					"hint": word("hint_block") if short_b == "" else word("hint_short", {"what": short_b}), "enabled": short_b == ""})
+			var can := hand.can_place(int(b["mat"]))
+			out.append({"id": "block:" + String(b["id"]), "text": word("choice", {"name": word(String(b["id"])), "cost": word("cost_" + String(b["id"]))}),
+				"hint": word("hint_block" if can else "hint_none_" + String(b["id"])), "enabled": can})
 	out.append({"id": "leave", "text": word("leave"), "hint": "", "enabled": true})
 	return out
 
 
-## Sets the earth's simple block where the player looks (ValleyEarth.set_block). {ok, line}.
-func set_block(slot: int, block_id: String) -> Dictionary:
+## The hands that dig, dug earth and all: the simple block is theirs (what it takes too), null without the earth's node.
+func _digger(slot: int) -> ValleyEarthHand:
 	var e := _earth()
+	return (e as ValleyEarth).hand(slot) if e is ValleyEarth else null
+
+
+## Sets the earth's simple block where the player looks (ValleyEarthHand.place). {ok, line}.
+func set_block(slot: int, block_id: String) -> Dictionary:
+	var hand := _digger(slot)
 	var look := look_at_ground(slot)
-	if e == null or not e.has_method(&"set_block") or look.is_empty():
+	if hand == null or look.is_empty():
 		return {"ok": false, "line": ""}
 	for b: Dictionary in (cfg().get("blocks", []) as Array):
 		if String(b["id"]) == block_id:
-			var bc: Dictionary = b.get("cost", {})
-			if short_of(slot, bc) != "":
-				return {"ok": false, "line": word("hint_short", {"what": short_of(slot, bc)})}
 			var at: Vector3 = look["at"]
 			var cell := Vector3i(floori(at.x * 4.0), floori(at.y * 4.0 + 0.5), floori(at.z * 4.0))
-			var r: Variant = e.call(&"set_block", slot, cell, int(b["mat"]))
-			var d: Dictionary = r if r is Dictionary else {}
+			var d := hand.place(cell, int(b["mat"]))
 			if bool(d.get("ok", false)):
-				_credit(slot, bc, -1)
 				return {"ok": true, "line": word("set", {"the": word("the_block")})}
 			return {"ok": false, "line": String(d.get("reason", "")) if String(d.get("reason", "")) != "" else word("block_no")}
 	return {"ok": false, "line": ""}

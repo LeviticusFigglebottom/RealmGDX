@@ -37,3 +37,7 @@ Code `game/scenes/valley/dg/earth_ways*.gd`, one ValleyLife provider (`earth_way
 **The buried chest:** a leaning cairn west of the old quarry. The paper in the dead man's pocket tells of it; whoever digs there finds it without. A metre down: coin (60 to 110) and a chest's finds, once for the world.
 **His own cache:** any hole he has dug half a metre deep takes coin or all his goods; the earth goes back over it as it was, and he alone knows the place (six at most, per player). It is there after a load. "Dig it up again" gives back what went in.
 
+## (g) A cellar: LIVE
+**What it is:** a room by its shape alone (`EarthWaysCellar.measure`): a floor two metres down, headroom of 1.5 m, 36 columns or more under whole ground, dry. Food put by there keeps. The same food in a plain hole is spoilt after three days. It is the cache's own store with `room` set, not a second one, and shares its limit of six.
+**Under his own house** (one he raised with ValleyWorks): E inside with a pick or spade offers to dig one, three spells of two hours. A stair along one side, a room beside it. Of eight ways to lay it the one that spares the house's things most is taken, and no cell that `ValleyWorks.guard` speaks for. With a spade alone he stops at the stone. Lane N's bought house has none yet.
+**The forgotten one:** a square of footings south-west of the fishing jetty. It hollows under the heel; a pick opens it. Coin on a shelf (70 to 130), a chest's finds, once for the world, and then it is anybody's cellar.

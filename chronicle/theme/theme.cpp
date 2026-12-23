@@ -107,6 +107,9 @@ std::string describe(const World& w, const Event& e) {
         if (e.subkind == SH_COUP)   // a plot seated a new ruler by force (players.cpp, §20.12)
             std::snprintf(b, sizeof b, "COUP      %s seizes the rule of %s from %s", person_name(w, A(1)).c_str(), realm_name(w, A(0)).c_str(),
                           person_name(w, A(2)).c_str());
+        else if (e.subkind == SH_CLAIM)   // a player seated a chosen claimant (players.cpp OP_P_SEAT, §20.13)
+            std::snprintf(b, sizeof b, "CLAIM     %s takes the rule of %s from %s, raised by %s", person_name(w, A(1)).c_str(),
+                          realm_name(w, A(0)).c_str(), person_name(w, A(2)).c_str(), person_name(w, A(3)).c_str());
         else std::snprintf(b, sizeof b, "CROWN     %s succeeds %s in %s%s", person_name(w, A(1)).c_str(), person_name(w, A(2)).c_str(),
                            realm_name(w, A(0)).c_str(), e.payload[0] ? " (elected)" : "");
         break;
@@ -295,6 +298,8 @@ std::string describe(const World& w, const Event& e) {
                                                 realm.c_str(), realm_name(w, A(2)).c_str(), town(w, e.place).c_str()); break;
         case DIR_TERMS_CEDE_TOWN: std::snprintf(b, sizeof b, "PEACE     %s buys peace for %s from %s with the town of %s", who.c_str(),
                                                 realm.c_str(), realm_name(w, A(2)).c_str(), town(w, e.place).c_str()); break;
+        case DIR_LEAVE_LEAGUE: std::snprintf(b, sizeof b, e.payload[1] ? "LEAGUE    %s leaves the league against %s" : "LEAGUE    %s does not answer the call to arms, and stands no longer in the league against %s", who.c_str(), realm_name(w, A(2)).c_str()); break;
+        case DIR_CALL_LEAGUE: std::snprintf(b, sizeof b, "LEAGUE    %s calls a league of %lld realms against %s", who.c_str(), (long long)e.payload[0], realm_name(w, A(2)).c_str()); break;
         case DIR_RECALL_WAR: std::snprintf(b, sizeof b, "PEACE     %s calls the heralds of %s back from %s before a blow is struck", who.c_str(),
                                            realm.c_str(), realm_name(w, A(2)).c_str()); break;
         case DIR_TERMS_DICTATED:                 // payload 1: coin; actor 3: the town given up (0: none)
@@ -340,6 +345,11 @@ std::string describe(const World& w, const Event& e) {
                       e.subkind < CH_COUNT ? who[e.subkind] : who[0], town(w, e.place).c_str());
         break;
     }
+    case EK_PLACE_HELD:
+        std::snprintf(b, sizeof b, e.payload[1] >= 1000 ? "RAID      the robbers of %s are met at its doors and leave everything" : e.payload[1] > 0
+                      ? "RAID      the robbers of %s are met at its doors and leave a part of it" : "RAID      the robbers of %s get away with what they took",
+                      town(w, e.place).c_str());
+        break;
     case EK_PLACE_HELPED: std::snprintf(b, sizeof b, "HELP      %s sends carts of food to %s", town(w, A(0)).c_str(), town(w, e.place).c_str()); break;
     case EK_CARAVAN_DELAYED: {
         static const char* why[] = {"the road", "the weather", "a host at war on the road", "brigands", "beasts"};

@@ -24,6 +24,12 @@ func water_y(p: Vector3) -> float:
 	return -INF
 
 
+## lane DG: true where hands have dug the ground away: she gets out over a ledge there, as out of water.
+func dug(x: float, z: float) -> bool:
+	var e: Variant = world.get(&"earth") if world != null else null
+	return e is ValleyEarth and is_instance_valid(e) and (e as ValleyEarth).dug_depth(x, z) > 0.2
+
+
 ## True on a road bed (VoxelTerrainField.road_edge_at <= 0: inside the road's edge).
 func on_road(x: float, z: float) -> bool:
 	if world == null:

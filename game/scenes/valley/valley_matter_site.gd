@@ -41,6 +41,7 @@ var timings := {}                   # build stage -> ms
 var opening_name := &""
 var footprint_name := &""
 var has_butt := false               # the cottage yard's water butt (FireResponse's water source); M4 structures have none
+var works := {}                     # lane DG: a player's own house: {slot, sig, fuel {piece id -> its burnable cells}}
 var door_anchor := Vector3.ZERO     # cell: the M4 builder's door anchor, when there is no watched door leaf
 
 
@@ -53,6 +54,8 @@ func build(opts: Dictionary = {}) -> ValleyMatterSite:
 	kind = String(opts.get("kind", "cottage"))
 	plan_seed = int(opts.get("seed", 22))
 	xf = opts.get("xf", Transform3D.IDENTITY)
+	if opts.has("works"):
+		return _build_works(opts, t0)   # lane DG
 	var ctx := {culture = String(opts.get("culture", "hearthfolk")), biome = String(opts.get("biome", "temperate_meadow"))}
 	if StringName(kind) in M4StructureBuilder.ALL_TYPES:
 		return _build_m4(opts, ctx, t0)
@@ -99,6 +102,35 @@ func build(opts: Dictionary = {}) -> ValleyMatterSite:
 	butt = region.cell_to_world(Vector3(bx + BUTT.x * 0.5, y0 + 3, bz + BUTT.z * 0.5))
 	has_butt = true
 	return _finish(opts, t0)
+
+
+## Lane DG: a house a player raised (WorksMatter), the piece records in opts.works. A water butt stands by its east side.
+func _build_works(opts: Dictionary, t0: int) -> ValleyMatterSite:
+	var row: Dictionary = opts["works"]
+	var m := WorksMatter.build(row)
+	timings["prefab"] = Time.get_ticks_msec() - t0
+	vol = m["vol"]
+	pal = m["pal"]
+	xf = m["xf"]
+	ground_y = int(m["ground"])
+	footprint = m["footprint"]
+	var size: Vector3i = m["size"]
+	var plank: Array = pal.groups.get(&"plank", pal.groups.get(&"wood", [1]))
+	var bx := size.x - BUTT.x - 2
+	var bz := clampi(((footprint.from as Vector3i).z + (footprint.to as Vector3i).z) / 2, 2, size.z - BUTT.z - 2)
+	var y0 := ground_y
+	while y0 > 2 and vol.get_voxel(bx + BUTT.x / 2, y0 - 1, bz + BUTT.z / 2) == 0:
+		y0 -= 1
+	vol.fill_box(Vector3i(bx, y0, bz), Vector3i(bx + BUTT.x - 1, y0 + BUTT.y - 1, bz + BUTT.z - 1), int(plank[0]))
+	vol.fill_box(Vector3i(bx + 1, y0 + 1, bz + 1), Vector3i(bx + BUTT.x - 2, y0 + BUTT.y - 1, bz + BUTT.z - 2), 0)
+	_make_region(opts, m["offset"])
+	region.paint_box(0, Vector3i(bx + 1, y0 + 1, bz + 1), Vector3i(bx + BUTT.x - 2, y0 + BUTT.y - 2, bz + BUTT.z - 2), "water", false)
+	butt = region.cell_to_world(Vector3(bx + BUTT.x * 0.5, y0 + 3, bz + BUTT.z * 0.5))
+	door_anchor = Vector3((footprint.from as Vector3i) + (footprint.to as Vector3i)) * 0.5
+	_finish(opts, t0)
+	fire.add_water_source(butt, butt + Vector3(BUTT.x * 0.5 + 6.0, -3.0, 0.0) * region.voxel_m)
+	works = {"slot": int(row["slot"]), "sig": String(row["sig"]), "fuel": WorksMatter.fuel_samples(region, m["boxes"], row["stone"])}
+	return self
 
 
 func _make_region(opts: Dictionary, voxel_offset: Vector3) -> void:

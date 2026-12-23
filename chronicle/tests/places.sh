@@ -1,5 +1,5 @@
 #!/bin/bash
-# A player's place (SIM_CONTRACT §20.13, OP_P_PLACE): builds and runs tests/places_test.cpp, then runs it once with each
+# A player's place (SIM_CONTRACT §20.14, OP_P_PLACE): builds and runs tests/places_test.cpp, then runs it once with each
 # planted fault and wants the check that looks at it to fail.
 cd "$(dirname "$0")/.."
 make -s -j"${JOBS:-2}" places_test >/dev/null || { echo "places: build FAILED"; exit 1; }
@@ -28,6 +28,7 @@ alone.no_safety alone.no_safety
 alone.no_road alone.no_road
 fed leave.hunger
 peace raid.robbers_of_the_road_rob_it
+late answer.what_they_dropped_comes_back
 cold help.neighbours_he_stood_by
 drift save.twenty_years_the_same
 delta delta.round_trip

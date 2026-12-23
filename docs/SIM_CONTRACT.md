@@ -1891,12 +1891,26 @@ At that hour at most `politics.war_answer_max` neighbours join the named realm's
 either side, are at peace with everyone, hold no pact with the declaring realm, whose ruler thinks no better than +300 of
 its ruler, and that it outweighs by `politics.war_answer_fear`; a named realm that is not itself outweighed so gets no
 help. Each joining emits `AllianceCall` (`subkind` 3; actors the named realm, the declaring realm, the one that answers;
-payload its men). Upkeep, the second war, the plain peace and the tribute read `politics.war_upkeep`, `war_feed_days`,
+payload its men). A decree war calls out at least 40 hands a realm, or `politics.war_levy_floor_share` of its people, up to
+120; a neighbour that answers sends its plain levy only.
+`call_league 14` (cloud U; a1 = a town of the realm it is against; applied at once): a ruler whose realm a neighbour outweighs by
+`politics.war_answer_fear` binds up to `politics.war_league_max` realms that border either, fear the same neighbour, are at peace,
+hold no pact with it and whose rulers think no worse of the caller than -300 (and every member of a league they already stand in) by
+`TK_LEAGUE` treaties through `OP_LEAGUE`; 25 coin a realm, and the strong neighbour's ruler thinks 200 the worse of the caller. Needs
+`politics.model` living. At the march of a decree war against it at most `politics.war_league_max` of those bound (at peace, the strongest first; a league the realms formed by themselves counts) send their plain levies to the caller's host (`AllianceCall`
+`subkind` 3, the caller first). Rejections: 17 `no_partner`, 18 `not_feared`. Upkeep, the second war, the plain peace and the tribute read `politics.war_upkeep`, `war_feed_days`,
 `war_white_peace_days`, `war_tribute_share`. A town of a realm whose host is gone falls within `politics.war_siege_days` of siege in
 a decree war. When the siege of a **player's** capital succeeds while the realm still has another town or
 50 coin, the victor dictates a peace instead (a town, the tribute of a score of 3, legitimacy 0.15) and the realm lives;
 otherwise the town falls and the realm with it (`RealmFell`), and the player lives on as a subject. A player's realm is not
 annexed in peace. No draw anywhere; only worlds with a decree war or a player on a throne are touched.
+
+`leave_league 15` (cloud U; a1 = a town of the realm it is against; applied at once): the ruler's treaties of that league go, and each partner's ruler thinks 150 the
+worse of him. It is the answer "no" to a **call to arms** (`war_calls`: a league partner of a realm a player rules is at war with their threat). `declare_war` is the
+answer "yes", and for a called war it needs no common border. Three days (`kCallDays`, counted from the war, the treaty or the reign, whichever is last) without an answer leave the
+league for him: the same event with payload[1] = 0. Refusal: `DR_NO_PARTNER`. **A realm a player rules draws as before but acts only by decree:** no war, league, union or peace of
+its own (`faction_decide`, `played`). A realm behind in the score of a war with a player's draws no peace either: its terms are the ruler's to take. **A war another ruler declares on it** (`war_brought`) stands as that ruler's `declare_war` directive on its capital, so the rules of
+a decree war hold for both sides, and `war_answer` also brings the player's own league. No format change: directives, treaties and events as before.
 
 ### 20.9 Live politics cadence (staged, 2026-12-18)
 
@@ -2063,7 +2077,34 @@ bounty with the walked town's watch (`TrialSim.record_crime`). The war-council m
 ruler" page and the plot's line (`valley_activity_stations.gd`). Words: `game/ui/strings/en_ui.json` `plot.*`.
 Test: `game/world/realm/tests/test_plot_live.gd`.
 
-### 20.13 A player's place (2026-12-23)
+### 20.13 Succession by claim (2026-12-22)
+
+A player's act seats a chosen living claimant on a realm's throne: the lever a story's ending uses when it names who
+is crowned ("The Crown", ending `crowned`, cloud MQ). `OP_P_SEAT` (appended `Op`) is a `PlayerCommand`: target =
+the realm, `a0` = the claimant, `a1` = a cause event (the act that opened the way; 0 = none). Nothing calls it unasked:
+a world without it is unchanged (goldens 6/6 and 18/18).
+
+**Who may be crowned (`seat_check`, `chronicle/src/players.cpp`).** The actor is a living player; the realm is a
+living realm with a ruler; the claimant is a living person sworn to it, not its ruler already, and not a player's
+person (a player takes a seat only through a plot, by standing, §20.12). A refusal is logged as
+`{tick, slot, seq, 500 + SeatReject}` (`no_actor 1, bad_realm 2, dead 3, rules 4, player 5, not_sworn 6`); the
+binding's `seat_check(actor, realm, claimant)` answers the same rule before a submit.
+
+**Outcome (no draw).** The claimant becomes the ruler (role ruler; their plot membership ends; a plot they lead or
+mean to sit through closes); `EK_SUCCESSION` subkind `SH_CLAIM` (2) with actors {realm, claimant, the old ruler, the
+player}, causes {the named cause, else the realm's open plot or its last succession; the plot or last succession},
+`EF_PLAYER`; legitimacy -0.12, cohesion -0.08, unrest +0.08 in each of the realm's towns; the old ruler, if alive,
+exiled and outlawed (`EK_EXILE` caused by the succession, offices passed on); the heir becomes the new ruler's eldest
+child sworn to the realm when there is one; officers who thought well of the old ruler lose 150 of regard for the
+new; the new ruler gains 300 of regard for the player. When the old ruler died first (a killing in the same hour),
+the realm's own succession reaction (`RK_SUCCESSION`) sees a living ruler seated by a claim and does not unseat them.
+
+**Binding.** `submit_seat(actor_id, slot, realm_id, claimant_id, cause_event, client_seq)`, `seat_check(actor_id,
+realm_id, claimant_id)` -> {ok, reason, reason_code}, `seat_rejections(since_index)`. The story provider's effect
+`{"do": "seat", "on": <role>}` (`game/world/stories/valley_stories.gd`) asks it. Tests: `chronicle/tests/claim.sh`
+(29 checks), `game/tests/stories/test_story_claim.gd`.
+
+### 20.14 A player's place (2026-12-23)
 
 Houses and a hearth that a player raised become an **ordinary settlement**: a new row at the end of `SETL` with its `SITE`,
 sworn to the realm of the nearest town, in that town's province. The economy, the monthly levy (§7 `intent_faction`), wars,
@@ -2071,10 +2112,11 @@ sieges, fires, situations and demography then treat it as they treat every town.
 
 **Op.** `OP_P_PLACE` (appended `Op`) is a player command whose journal `ext` is `{place, action, words...}`
 (`Chronicle::submit_place`, binding `submit_place`): `found 1 {x, z, houses | hearth << 8 | fence << 16, metres to the road,
-name}`, `state 2 {houses | hearth << 8 | fence << 16, metres}`, `rename 3 {name}`, `give 4 {good, units}`. A name is at most 40
+name}`, `state 2 {houses | hearth << 8 | fence << 16, metres}`, `rename 3 {name}`, `give 4 {good, units}`, `answer 5
+{the raid's event id, permille of the loot taken back}`. A name is at most 40
 bytes of UTF-8. The Bubble counts houses, hearth, fence and road by geometry; houses leave out the founder's own. A refusal is
-logged as `{tick, slot, seq, 500 + PlaceReject}` (`no_actor 1, bad_action 2, has_place 3, too_close 4` (60 m from another
-green)`, off_map 5, water 6, no_houses 7, no_hearth 8, name 9, not_yours 10, bad_goods 11`).
+logged as `{tick, slot, seq, 600 + PlaceReject}` (`no_actor 1, bad_action 2, has_place 3, too_close 4` (60 m from another
+green)`, off_map 5, water 6, no_houses 7, no_hearth 8, name 9, not_yours 10, bad_goods 11, no_raid 12`).
 
 **State.** `PLCE` v1, a staged optional chunk like `DIRV`: absent, unsaved and unhashed while empty. One row a founded place:
 founder, slot, name, houses, hearth, fence, road, and who came from where and why. The place's roads (to the three nearest older
@@ -2095,5 +2137,10 @@ the place, key = tick ^ "PLCE" << 32.
 **Events (appended).** `EK_PLACE_FOUNDED 105`, `EK_HOUSEHOLD_CAME` and `EK_HOUSEHOLD_LEFT` (subkind = `PlaceReason`, first cause = what
 drove them, payload = heads, people there now), `EK_PLACE_RAIDED` (subkind = `CaravanHazard`, payload = food lost, dead),
 `EK_PLACE_HELPED` (payload = food, regard).
+
+**A raid answered (2026-12-23, appended).** While a raid of the place is less than a day old the founder may meet the robbers in the
+Bubble, and `answer` says once how it went: that share of the food in the raid's payload goes back into the store, safety rises by
+up to 0.25 and unrest falls by up to 0.10. `EK_PLACE_HELD 110` (first cause = the raid, payload = food kept, permille) tells it and
+is what makes the raid answered, so `PLCE` stays v1. Without `answer` everything is as the raid left it. The dead stay dead.
 
 **No player's place, no change:** goldens 6/6 and 18/18 as they were. Tests: `chronicle/tests/places.sh`.

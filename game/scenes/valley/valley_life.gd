@@ -39,6 +39,8 @@ func register_all(_lv: Node) -> void:
 	add_provider("earth_ways", EarthWays.new())  # lane DG: the ways digging matters (game/scenes/valley/dg/)
 	add_provider("factions", ValleyFactionHall.new())  # the realm's hall: join, rank, council, members' door
 	add_provider("law", ValleyLawLife.new())  # cloud X B2 part 5: lock-up, assize, fence (valley_law_life.gd)
+	add_provider("onward", ValleyOnward.new())  # cloud Y: short threads for days two to four (game/world/onward)
+	add_provider("matters", ValleyMatters.new())  # cloud MQ: the town's quarrel, heard, joined, decided (game/world/matters)
 	add_provider("places", ValleyPlaces.new())  # cloud Y parts 3/4: wild places, nests and hunting grounds (game/world/wild/places)
 	add_provider("property", ValleyHomesLife.new())  # B2 property: houses for sale, home, chest, furnishings, lodger (valley_homes_life.gd)
 	add_provider("roadlife", RoadLife.new())  # cloud U part 1: everyday traffic on every road (game/world/roadlife/)
@@ -48,6 +50,7 @@ func register_all(_lv: Node) -> void:
 	add_provider("townlife", TownLife.new())  # cloud CT: the businesses inside a town's buildings (game/world/townlife/)
 	add_provider("stories", ValleyStories.new())  # cloud MQ: the great stories, cast from the living world (game/world/stories/)
 	add_provider("villains", ValleyVillains.new())  # cloud Y part 2: villains with a life (game/world/wild/villains/)
+	add_provider("villages", ValleyVillages.new())  # cloud Y: the towns down the road, each with its own people and trouble (game/world/wild/villages)
 	add_provider("wayside", WaysideLife.new())  # cloud U parts 2/3: life beside the road, animals crossing (game/world/wayside)
 	add_provider("wild", WildEncounters.new())  # cloud Y part 1: encounters on the road and in the wild
 

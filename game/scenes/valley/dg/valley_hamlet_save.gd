@@ -2,12 +2,13 @@ class_name ValleyHamletSave
 extends RefCounted
 ## Lane DG hamlet: what the walked valley remembers of a slot's place, a GameSession subsystem adapter `valley_hamlet`
 ## in the TRVL chunk (docs/SAVES.md). The place itself (its name, people, store, safety, realm) is a settlement of the
-## Chronicle and is saved with it (SIM_CONTRACT 20.13); here are only the hearth's spot in the valley, the town whose
+## Chronicle and is saved with it (SIM_CONTRACT 20.14); here are only the hearth's spot in the valley, the town whose
 ## valley it is, how far the Chronicle's news of it has been told, and the ground rent. Whole numbers only. A save
 ## without the adapter (from before it) loads as a slot without a place.
 
 const SCHEMA_VERSION := 1
-const FIELDS: Array[String] = ["hearth_x_cm", "hearth_z_cm", "town_serial", "seen_event", "rent_tick", "name_rolls"]
+const FIELDS: Array[String] = ["hearth_x_cm", "hearth_z_cm", "town_serial", "seen_event", "rent_tick", "name_rolls",
+	"raid_event", "raid_tick", "raid_who"]      # a raid still to be met (ValleyHamletRaid); 0 none, and absent in older saves
 const META := &"lane_dg_hamlet_save"
 const SUB_NAME := "valley_hamlet"
 

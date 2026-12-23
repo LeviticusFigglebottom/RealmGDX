@@ -203,7 +203,7 @@ func _spawn(spec: Dictionary, now: int, rc: RealmCollectors) -> Walker:
 	if walk_in:
 		var nav := _nav()
 		var town := road_path[road_path.size() - 1]
-		var tail := nav.find_path(town, stand) if nav != null else PackedVector2Array([stand])
+		var tail := nav.plain_path(town, stand) if nav != null else PackedVector2Array([stand])
 		w.path = road_path
 		w.path.append_array(tail)
 		var p0 := w.path[0]
@@ -258,7 +258,7 @@ func _leave(w: Walker) -> void:
 	var nav := _nav()
 	var here := Vector2(w.pos.x, w.pos.z)
 	var town := road_path[road_path.size() - 1]
-	var out := nav.find_path(here, town) if nav != null else PackedVector2Array([town])
+	var out := nav.plain_path(here, town) if nav != null else PackedVector2Array([town])
 	road_path.reverse()
 	out.append_array(road_path)
 	w.path = out

@@ -6,6 +6,7 @@ extends RefCounted
 ##   siege   a sap under the besiegers' palisade (EarthWaysSiege)
 ##   grave   a man nobody has buried, and mounds to rob or to leave (EarthWaysGrave)
 ##   cache   a buried chest, and what the player buries himself (EarthWaysCache)
+##   cellar  a room under his own house, or one everybody forgot (EarthWaysCellar)
 ##   ditch   what fire and water make of dug ground (EarthWaysDitch)
 ##   (EarthWaysHeap, in the site dungeons: a pick or spade at the dungeons lane's fallen passage)
 ## The ground is asked through EarthWaysEarth only. Numbers and words: data/ai/earth_ways.json. State: EarthWaysSave.
@@ -22,6 +23,7 @@ var siege := EarthWaysSiege.new()
 var grave := EarthWaysGrave.new()
 var cache := EarthWaysCache.new()
 var ditch := EarthWaysDitch.new()
+var cellar := EarthWaysCellar.new()
 var last_line := ""               # tests: the last thing a way said
 var lines: Array[String] = []     # tests: the last few, newest last
 var _card: InteractionCardPresenter = null
@@ -221,7 +223,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	if lw != null and lw.serving(slot_of(lv)):
 		return []                                 # in the lock-up its own card has the rows
 	var out: Array = []
-	for nm: String in ["siege", "grave", "cache"]:
+	for nm: String in ["siege", "grave", "cellar", "cache"]:
 		for c: Dictionary in _part(nm).call(&"candidates", lv, pos):
 			c["part"] = nm
 			c["id"] = "earth_ways:%s:%s" % [nm, String(c.get("ref", ""))]
@@ -238,6 +240,8 @@ func _part(nm: String) -> Object:
 			return grave
 		"cache":
 			return cache
+		"cellar":
+			return cellar
 	return null
 
 
@@ -358,4 +362,5 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	siege.tick(lv, slot, self)
 	grave.tick(lv, slot, self)
 	cache.tick(lv, slot, self)
+	cellar.tick(lv, slot, self)
 	ditch.tick(lv, slot, self)

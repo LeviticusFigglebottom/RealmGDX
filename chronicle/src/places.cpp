@@ -1,4 +1,4 @@
-// A player's place (SIM_CONTRACT §20.13, OP_P_PLACE): houses and a hearth a player raised become an ordinary settlement.
+// A player's place (SIM_CONTRACT §20.14, OP_P_PLACE): houses and a hearth a player raised become an ordinary settlement.
 //
 // FOUND appends one Settlement (tier 0, empty, sworn to the realm of the nearest town), its Site and a Place row
 // (PLCE). From then on every system treats it as any other town: the economy feeds and prices it, the realm taxes it
@@ -275,6 +275,30 @@ void keep_watch(World& w, const Place& p, Tick t) {
     if (hostile_host_near(w, s.owner, s.x, s.z, 64000)) target = fx_sub(target, F(35, 100));
     s.safety = fx_smooth(s.safety, fx_clamp(target, F(10, 100), FX_ONE), F(1, 10));
 }
+// The raid of this place that a founder may still answer: the event `id`, of the last day, not answered yet. Null for none.
+const Event* open_raid(const World& w, const Place& p, i64 id) {
+    if (id_type((EntityId)id) != T_EVENT || !id_serial((EntityId)id) || id_index((EntityId)id) >= w.events.size()) return nullptr;
+    const Event& e = w.event((EventId)id);
+    if (e.kind != EK_PLACE_RAIDED || e.place != p.settlement || w.tick - e.tick > TICKS_PER_DAY) return nullptr;
+    if (last_event_at(w, w.settlement(p.settlement), EK_PLACE_HELD, e.tick)) return nullptr;
+    return &e;
+}
+// The robbers were met: what they dropped goes back into the store, and the place is the less afraid for it. The dead stay dead.
+void answer_raid(World& w, Place& p, i64 id, i64 permille) {
+    const Event raid = *open_raid(w, p, id);
+    Settlement& s = w.settlement(p.settlement);
+    const i64 back = raid.payload[0] * permille / 1000;
+    const fxl staple = s.stock[GOOD_STAPLE], fare = s.stock[GOOD_FARE];
+    const fxl got = fxl_from_int(back);
+    const fxl part = staple + fare > 0 ? fxl_mul(got, fx_ratio(staple, staple + fare)) : got;   // as the two stood, so they were taken
+    s.stock[GOOD_STAPLE] += part; s.stock[GOOD_FARE] += got - part;
+    s.food_security = fx_clamp(fx_ratio(s.stock[GOOD_STAPLE] + s.stock[GOOD_FARE], fxl_from_int((i64)s.population * 30) + FX_ONE), 0, FX_ONE);
+    s.safety = fx_min(FX_ONE, fx_add(s.safety, FXR(permille * 25, 100000)));     // a raid beaten off leaves it surer than before
+    s.unrest = fx_max(0, fx_sub(s.unrest, FXR(permille * 10, 100000)));
+    const EventId ev = w.emit(EK_PLACE_HELD, p.settlement, {{p.founder, AR_AGENT}, {p.settlement, AR_BENEFICIARY}}, (EventId)id, 0, FXR(permille, 1000), F(40, 100),
+                              back, permille, EF_PLAYER, EO_PLAYER);
+    w.witness(ev);
+}
 void forget_the_gone(World& w, Place& p) {
     p.settlers.erase(std::remove_if(p.settlers.begin(), p.settlers.end(), [&](const Settler& s) {
         const Household& h = w.household(s.household);
@@ -285,7 +309,7 @@ void forget_the_gone(World& w, Place& p) {
 
 const char* place_reject_token(u8 r) {
     static const char* n[] = {"ok", "no_actor", "bad_action", "has_place", "too_close", "off_map", "water", "no_houses", "no_hearth",
-                              "name", "not_yours", "bad_goods"};
+                              "name", "not_yours", "bad_goods", "no_raid"};
     return r < PX_COUNT ? n[r] : "unknown";
 }
 const char* place_reason_token(u8 r) {
@@ -335,6 +359,7 @@ PlaceReject place_check(const World& w, EntityId actor, EntityId place, u8 actio
     if (!p || p->founder != actor) return PX_NOT_YOURS;
     if (action == PLA_RENAME) return name_ok(unpack_name(a, 0)) ? PX_OK : PX_NAME;
     if (action == PLA_GIVE && (word(a, 0) < 0 || word(a, 0) >= NUM_GOODS || word(a, 1) <= 0 || word(a, 1) > 100000)) return PX_BAD_GOODS;
+    if (action == PLA_ANSWER && (!open_raid(w, *p, word(a, 0)) || word(a, 1) < 0 || word(a, 1) > 1000)) return PX_NO_RAID;
     return PX_OK;
 }
 
@@ -400,13 +425,14 @@ void apply_player_place(World& w, EntityId actor, u8 slot, u32 seq, const std::v
     PlaceReject why = place_check(w, actor, target, action, a);
     if (why == PX_OK && action == PLA_FOUND && !w.map.water.empty() && w.map.water[(size_t)w.map.cell_of((i32)a[0], (i32)a[1])] == 1) why = PX_WATER;
     if (why != PX_OK) {
-        w.diagnostics.push_back(w.tick); w.diagnostics.push_back(slot); w.diagnostics.push_back(seq); w.diagnostics.push_back(500 + (i64)why);
+        w.diagnostics.push_back(w.tick); w.diagnostics.push_back(slot); w.diagnostics.push_back(seq); w.diagnostics.push_back(600 + (i64)why);
         return;
     }
     switch (action) {
     case PLA_FOUND: found_place(w, actor, slot, a); return;
     case PLA_STATE: set_standing(*w.place_of(target), word(a, 0), word(a, 1)); return;
     case PLA_RENAME: w.place_of(target)->name = unpack_name(a, 0); return;
+    case PLA_ANSWER: answer_raid(w, *w.place_of(target), word(a, 0), word(a, 1)); return;
     case PLA_GIVE: {
         Settlement& s = w.settlement(target);
         s.stock[a[0]] += fxl_from_int(a[1]);

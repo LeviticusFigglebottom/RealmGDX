@@ -295,6 +295,8 @@ func _at_home(b: Beast, p: Vector2) -> bool:
 
 
 func _open(p: Vector2) -> bool:
+	if HandBars.barred(p, false):              # lane DG: what a player built or dug
+		return false
 	if nav != null and nav.box_index_at(p) >= 0:
 		return false
 	if _keep_out.is_valid() and bool(_keep_out.call(p)):
@@ -375,7 +377,7 @@ func _walk_somewhere(b: Beast) -> void:
 func _can_go(b: Beast, p: Vector2) -> bool:
 	if not _in_pen(b, p):
 		return false
-	if nav != null and not nav.is_clear(b.pos, p):
+	if nav != null and not nav.is_clear(b.pos, p) or HandBars.crosses(b.pos, p, false):
 		return false
 	var n := maxi(2, ceili(b.pos.distance_to(p) / 0.8))
 	for i in n:
@@ -442,6 +444,14 @@ func tick(dt: float, threats: Array) -> void:
 
 
 func _live(b: Beast, dt: float, d: float, who: Vector2, gait: String) -> void:
+	if HandBars.about(b.pos):                  # lane DG: a wall put round it, or across its way
+		if HandBars.barred(b.pos, false):
+			b.pos = HandBars.slide(b.pos, b.pos, dt, false)
+			b.y = _ground(b.pos)
+			b.mode = Mode.DO
+		elif b.mode in [Mode.GO, Mode.FLEE] and HandBars.crosses(b.pos, b.goal, false):
+			b.mode = Mode.DO
+			b.left = 0.0
 	b.left -= dt
 	b.rest = maxf(0.0, b.rest - dt)
 	var shy := float(b.habit.get("shy_m", 0.0)) * (0.5 if gait == "sneak" else 1.0)
@@ -488,7 +498,7 @@ func _live(b: Beast, dt: float, d: float, who: Vector2, gait: String) -> void:
 					_choose(b)
 			elif d > stop + (0.08 if b.clip == String(b.habit.get("run_clip", "run")) else 0.9):
 				var to := b.pos + (who - b.pos).normalized() * minf(0.6, d)
-				if (nav != null and not nav.is_clear(b.pos, to)) or not _in_pen(b, to):
+				if (nav != null and not nav.is_clear(b.pos, to)) or not _in_pen(b, to) or HandBars.crosses(b.pos, to, false):
 					_choose(b)
 				else:
 					_step(b, dt, float(b.habit.get("run_mps", 2.0)), String(b.habit.get("run_clip", "run")), stop)
@@ -515,7 +525,7 @@ func _step(b: Beast, dt: float, speed: float, clip: String, short: float) -> boo
 	b.clip = clip
 	# It walks the way it is facing, so it turns in an arc and never slides sideways.
 	var fwd := Vector2(sin(b.yaw), cos(b.yaw))
-	b.pos += (fwd if off > 0.12 else to / dist) * minf(dist - short, speed * dt * clampf(1.2 - off, 0.15, 1.0))
+	b.pos = HandBars.slide(b.pos, b.pos + (fwd if off > 0.12 else to / dist) * minf(dist - short, speed * dt * clampf(1.2 - off, 0.15, 1.0)), dt, false)
 	b.y = _ground(b.pos)
 	return false
 

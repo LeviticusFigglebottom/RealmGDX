@@ -93,6 +93,7 @@ class Agent extends RefCounted:
 	var glide_to := Vector3.INF   # held: where the holder walks them (glide), at glide_v
 	var glide_v := 0.0
 	var glide_yaw := NAN
+	var short_v := -1              # lane DG: HandBars.version at which there was no way to their place
 	var mood_now := -1000
 	var near_last := false
 	var bark_t := 0.0
@@ -450,7 +451,7 @@ func _route(a: Agent, target: Vector2) -> void:
 	a.target = target
 	var from := Vector2(a.pos.x, a.pos.z)
 	var tp := Time.get_ticks_usec()
-	a.path = nav.find_path(from, target) if nav != null else PackedVector2Array([target])
+	a.path = nav.plain_path(from, target) if nav != null else PackedVector2Array([target])
 	if not _fs.is_empty():
 		_fs["path"] = int(_fs["path"]) + 1
 		_fs["path_us"] = int(_fs["path_us"]) + Time.get_ticks_usec() - tp
@@ -737,9 +738,13 @@ func _tick_agent(a: Agent, dt: float) -> void:
 		a.aside.want = Vector2.ZERO          # whoever sits, sits
 		a.aside.shove_s = 0.0
 	var off := a.aside.step(dt)
-	var now := a.base + off
-	if now != was:
+	if a.phase == PH_AT and a.seat_id == "" and HandBars.barred(a.base):
+		a.base = HandBars.slide(a.base, a.base, dt)      # lane DG: a wall went up round them, or the ground was dug away
+	var now := HandBars.or_else(a.base + off, a.base)
+	if now != was or HandBars.about(now):
+		var y := a.pos.y
 		a.pos = places.ground(now)
+		a.pos.y = HandBars.height(y, a.pos.y, now, dt)
 	a.put = a.pos
 	if dt > 0.0 and now.distance_to(was) < 1.0:
 		a.vel = (now - was) / dt
@@ -811,7 +816,7 @@ func _live(a: Agent, dt: float) -> void:
 		a.hidden_as_duelist = true
 	if a.seat_id != "":
 		a.base = a.base.move_toward((places.seats[a.seat_id] as Dictionary)["pos"] as Vector2, 0.8 * dt)      # onto the bench
-	elif a.base.distance_to(a.target) > 0.6 and not bool(a.act.get("patrol", false)) and a.row.is_empty():
+	elif a.base.distance_to(a.target) > 0.6 and not bool(a.act.get("patrol", false)) and a.row.is_empty() and a.short_v != HandBars.version:
 		_route(a, a.target)      # moved off their place: walk back
 		return
 	if bool(a.act.get("patrol", false)):
@@ -864,6 +869,7 @@ func _live(a: Agent, dt: float) -> void:
 
 
 func _arrive(a: Agent) -> void:
+	a.short_v = HandBars.version if a.base.distance_to(a.target) > 0.6 else -1
 	a.path = PackedVector2Array()
 	a.path_i = 0
 	a.speed_now = 0.0

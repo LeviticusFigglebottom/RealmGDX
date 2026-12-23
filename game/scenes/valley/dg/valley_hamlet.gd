@@ -1,7 +1,7 @@
 class_name ValleyHamlet
 extends Node3D
 ## Lane DG hamlet (docs/cloud/dg/HAMLET.md): three buildings and a hearth of the player's make a place with a name.
-## The place is no system of its own: naming it founds a settlement of the Chronicle (SIM_CONTRACT 20.13, OP_P_PLACE),
+## The place is no system of its own: naming it founds a settlement of the Chronicle (SIM_CONTRACT 20.14, OP_P_PLACE),
 ## and the Chronicle feeds, taxes, robs, helps and remembers it as it does every town, and decides which household comes
 ## or goes, one at a time, and why. This node is the valley's side:
 ##   COUNTS   what stands round a hearth: ValleyWorks' closed and roofed groups and lane N's finished house (read only),
@@ -31,6 +31,7 @@ const ACT_FOUND := 1
 const ACT_STATE := 2
 const ACT_RENAME := 3
 const ACT_GIVE := 4
+const ACT_ANSWER := 5
 const T_SETTLEMENT := 3
 const NAME_MIN := 2
 const NAME_MAX := 40
@@ -45,6 +46,7 @@ const EK_CAME := 106
 const EK_LEFT := 107
 const EK_RAIDED := 108
 const EK_HELPED := 109
+const EK_HELD := 110
 const REASONS: Array[String] = ["none", "hunger", "fire", "war", "levy", "fear", "land", "regard", "no_roof", "sickness"]
 const HAZARDS: Array[String] = ["none", "weather", "war", "bandits", "beasts"]
 const SAFE_STEPS: Array[float] = [0.25, 0.4, 0.55, 0.7]
@@ -54,6 +56,7 @@ var world: ValleyWorld = null
 ## slot -> ValleyHamletSave.make_slot shape
 var state: Dictionary = {}
 var people: ValleyHamletPeople = null
+var raid := ValleyHamletRaid.new(self)      # the raid the Chronicle tells of, met while it lasts
 var last_toast := ""
 var last_result: Dictionary = {}
 var told: Array[Dictionary] = []          # what the player was told of the place, newest last ({kind, text, tick})
@@ -199,6 +202,7 @@ func _on_advanced(_from: int, _to: int, _days: int) -> void:
 
 
 func _process(dt: float) -> void:
+	raid.tick(dt)
 	_accum += dt
 	if _accum < TICK_S or world == null:
 		return
@@ -253,7 +257,10 @@ func standing(slot: int) -> Dictionary:
 			for p: Vector3 in beds:
 				if absf(p.x - c.x) <= h.x and absf(p.z - c.z) <= h.y:
 					bed = true
-			(out["houses"] as Array).append({"id": "w:" + str(b.get("id", "")), "centre": c, "half": h, "bed": bed, "own": false})
+			var row := {"id": "w:" + str(b.get("id", "")), "centre": c, "half": h, "bed": bed, "own": false}
+			if w.has_method(&"door_spots"):
+				row.merge(w.call(&"door_spots", slot, b))
+			(out["houses"] as Array).append(row)
 	var hs: Variant = host.get_node_or_null("ValleyHomestead") if host != null else null
 	if hs is ValleyHomestead:
 		var home := hs as ValleyHomestead
@@ -567,6 +574,8 @@ func tell_news(slot: int) -> int:
 		if int(ev.get("place", 0)) != pid:
 			continue
 		var line := news_line(slot, p, ev)
+		if int(ev["kind"]) == EK_RAIDED and raid.told(slot, ev):
+			line = word("raid_now_dead" if int(ev.get("payload1", 0)) > 0 else "raid_now", {"place": p["name"], "who": word("who_" + HAZARDS[clampi(int(ev.get("subkind", 0)), 0, HAZARDS.size() - 1)])})
 		if line == "":
 			continue
 		n += 1
@@ -600,6 +609,8 @@ func news_line(_for_slot: int, p: Dictionary, ev: Dictionary) -> String:
 				"town": town_name(_actor_id(ev, 1)), "why": why("come" if came else "leave", reason)})
 		EK_RAIDED:
 			return word("raided_dead" if int(ev.get("payload1", 0)) > 0 else "raided", {"place": nm, "who": word("who_" + HAZARDS[clampi(sub, 0, HAZARDS.size() - 1)])})
+		EK_HELD:
+			return word("held_all" if int(ev.get("payload1", 0)) >= 1000 else "held_part", {"place": nm, "n": maxi(1, roundi(float(ev.get("payload0", 0)) / rule("units_per_measure")))})
 		EK_HELPED:
 			return word("helped", {"place": nm, "town": town_name(_actor_id(ev, 0))})
 		EK_FAMINE:
@@ -1009,6 +1020,7 @@ func capture_slot(slot: int) -> Dictionary:
 
 
 func apply_restored(slot: int, d: Dictionary) -> void:
+	raid.clear()
 	state.erase(slot)
 	if not d.is_empty():
 		state[slot] = ValleyHamletSave.make_slot(d)

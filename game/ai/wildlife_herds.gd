@@ -53,6 +53,8 @@ class Animal extends RefCounted:
 	var drawn_at := Vector2.INF
 	var drawn_yaw := 0.0
 	var pitch := 0.0
+	var way: WalkRound = null # lane DG: their way round what a player built, once there is some near
+	var pushed := 0.0         # seconds it has got no further
 	var stand_yaw := INF      # the heading in which all four feet are on one level where it stops (INF = as it comes)
 
 
@@ -163,6 +165,8 @@ func _place_ok(p: Vector2, species := "", edges := true) -> bool:
 	for k: Dictionary in keep_out:
 		if p.distance_to(k["c"] as Vector2) < float(k["r"]):
 			return false
+	if HandBars.barred(p, false):          # lane DG: no beast stands in a wall a player set
+		return false
 	if world != null:
 		var ls: Variant = world.get(&"landscape")
 		if streamed and not ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(p):
@@ -520,6 +524,9 @@ func tick(dt: float, threats: Array) -> void:
 	var day := not towns.is_empty() and not twilight()
 	for a: Animal in animals:
 		a.t += dt
+		if a.lift <= 0.0 and HandBars.barred(a.pos, false):
+			a.pos = HandBars.slide(a.pos, a.pos, dt, false)      # lane DG: a wall was put round it
+			a.y = _ground(a.pos.x, a.pos.y)
 		var near := INF
 		var near_p := Vector2.ZERO
 		var radius := 0.0
@@ -621,7 +628,8 @@ func tick(dt: float, threats: Array) -> void:
 				var dir := to / dist
 				if a.species == "rabbit":
 					dir = dir.rotated(sin(a.t * 9.0 + float(a.id)) * 0.7)     # the zig-zag dash
-				a.pos += dir * minf(dist, a.flee_speed * dt)
+				if not _go(a, a.pos + dir * minf(dist, a.flee_speed * dt), a.flee_to, dt):
+					a.flee_to = a.pos          # no way on: it stands at bay here
 				a.yaw = lerp_angle(a.yaw, atan2(dir.x, dir.y), clampf(dt * 14.0, 0.0, 1.0))
 				a.y = _ground(a.pos.x, a.pos.y)
 				if a.species == "birds" or a.species == "crow":
@@ -713,6 +721,22 @@ func _leave_town(a: Animal) -> void:
 	a.t = 0.0                    # nowhere level to go: looks again in two seconds
 
 
+## One step to `to` on the way to `goal`, round the walls and pits hands have made (lane DG). False once it has come no
+## further for a second.
+func _go(a: Animal, to: Vector2, goal: Vector2, dt: float) -> bool:
+	if a.lift > 1.5 or a.species in ["birds", "crow"] and a.state == FLEE or not HandBars.about(a.pos):
+		a.pos = to
+		return true
+	if a.way == null:
+		a.way = WalkRound.new()
+		a.way.hands = false
+	var was := a.pos
+	var q := a.way.next(Vector3(a.pos.x, 0.0, a.pos.y), Vector3(to.x, 0.0, to.y), dt, Vector3(goal.x, 0.0, goal.y))
+	a.pos = Vector2(q.x, q.z)
+	a.pushed = a.pushed + dt if a.pos.distance_to(was) < was.distance_to(to) * 0.3 else 0.0
+	return a.pushed < 1.0
+
+
 ## One step of an amble: turn, walk, arrive and put the head back down.
 func _amble(a: Animal, dt: float) -> void:
 	var amb: Array = AMBLE[a.species]
@@ -724,7 +748,8 @@ func _amble(a: Animal, dt: float) -> void:
 		return
 	var dir := to / dist
 	var step := minf(dist, float(amb[0]) * dt)
-	a.pos += dir * step
+	if not _go(a, a.pos + dir * step, a.walk_to, dt):
+		a.walk_to = a.pos
 	a.walked += step
 	a.yaw = lerp_angle(a.yaw, atan2(dir.x, dir.y), clampf(dt * 4.0, 0.0, 1.0))
 	a.y = _ground(a.pos.x, a.pos.y)

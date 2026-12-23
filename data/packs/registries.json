@@ -324,6 +324,25 @@
    ]
   },
   {
+   "id": "matters",
+   "match": "matters/matters.json",
+   "collections": [
+    {
+     "path": "matters",
+     "kind": "map",
+     "required": [
+      "ground",
+      "a",
+      "b",
+      "talk",
+      "work",
+      "ends",
+      "after"
+     ]
+    }
+   ]
+  },
+  {
    "id": "themes.cultures.culture",
    "match": "themes/*/cultures/*.json",
    "underscore": "exclude",
@@ -3723,6 +3742,71 @@
    ]
   },
   {
+   "id": "themes.stories.lines",
+   "match": "themes/*/stories/lines/*.json",
+   "collections": [
+    {
+     "path": "stages",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "endings",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.stories.words",
+   "match": "themes/*/stories/stories.json",
+   "collections": [
+    {
+     "path": "anchors",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.towns.identity",
+   "match": "themes/*/towns/identity.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.matters",
+   "match": "themes/*/towns/matters.json",
+   "collections": [
+    {
+     "path": "matters",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "name",
+      "tell",
+      "step",
+      "end"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "surfacing.scenic",
+   "match": "surfacing/scenic.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.onward",
+   "match": "surfacing/onward.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.villages",
+   "match": "surfacing/villages.json",
+   "collections": []
+  },
+  {
    "id": "stories.lines",
    "match": "stories/lines/*.json",
    "collections": [
@@ -3942,6 +4026,16 @@
   {
    "id": "themes.towns.sizes",
    "match": "themes/*/towns/sizes.json",
+   "collections": []
+  },
+  {
+   "id": "combat.service",
+   "match": "combat/service.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.service_words",
+   "match": "themes/*/realm/service_words.json",
    "collections": []
   }
  ]

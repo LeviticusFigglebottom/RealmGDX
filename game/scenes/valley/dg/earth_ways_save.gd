@@ -4,9 +4,10 @@ extends RefCounted
 ## chunk, mixed scope, as `valley_siege` is). Whole numbers and words only. The holes themselves are ValleyEarth's; here
 ## is what became of them.
 ##   shared: {schema_version, cell {found, found_tick, paved}, siege {since, sid, down, raided, relieved},
-##            dead {state, by, tick}, mounds {id: {state, by, cp}}, hoard {spells, taken}}
+##            dead {state, by, tick}, mounds {id: {state, by, cp}}, hoard {spells, taken},
+##            old_cellar {made, found, taken, by}}
 ##   slot:   {schema_version, seq, spoon, no_pick, gone {tick}, curse {left, day, id}, clue,
-##            caches [{id, x, y, z (cells), cp, tick}]}
+##            caches [{id, x, y, z (cells), cp, goods, tick, room (1: in a cellar), fish (of the meat, fresh catch)}]}
 
 const SUB_NAME := "earth_ways"
 const SCHEMA_VERSION := 1

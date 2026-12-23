@@ -2,6 +2,7 @@
  "id": "tavern",
  "doc": "The town's drinking room: ale, a pie, a fiddle in the corner and dice on the back table. Opens at noon, roars in the evening, shuts late. Buys grain for the brewing and meat for the pies.",
  "types": ["tavern", "inn", "gaming_house"],
+ "roles": ["inn"],
  "frontage": true,
  "districts": ["market", "docks", "slum"],
  "tier_min": "hamlet",
@@ -53,7 +54,7 @@
     "lose_text": "The carter throws the vulture and grins. \"Again?\""}
   },
   {
-   "id": "arm_wrestle",
+   "id": "arm_wrestle", "minutes": 10,
    "label": "Arm-wrestle the champion of the bench",
    "hint": "The blacksmith's lad hasn't lost all month. Beat him and the room drinks your health; lose and your arm aches till morning.",
    "once_per_day": true,
@@ -64,7 +65,7 @@
     "lose_text": "Your knuckles hit the boards. He's polite about it, which is worse."}
   },
   {
-   "id": "sing_for_supper",
+   "id": "sing_for_supper", "minutes": 45,
    "label": "Stand on the bench and sing",
    "hint": "In the evening crowd, a good song fills the hat. The fiddler might even keep up.",
    "once_per_day": true,
@@ -112,8 +113,18 @@
  "culture": {
   "norse": {"drop": ["brown_ale"], "add": [{"id": "mead_horn", "words": "a horn of mead", "price": 3, "qty": [16, 30], "use": {"drink": 35.0}}], "words": {"greet": ["\"Horns on the hooks, mead in the vat. Skal, stranger.\"", "\"Sit on the bench. The skald starts when he's drunk enough.\""]}},
   "latin": {"drop": ["strong_ale"], "add": [{"id": "watered_wine", "words": "a cup of watered wine", "price": 2, "qty": [16, 30], "use": {"drink": 35.0}}, {"id": "olives_bread", "words": "a dish of olives and flatbread", "price": 3, "qty": [6, 14], "use": {"eat": {"nutrition": 30.0}}}], "words": {"greet": ["\"Wine, bread, olives. Dice are at the corner table and the gods watch them.\""]}},
-  "fenfolk": {"add": [{"id": "eel_pie", "words": "an eel pie", "price": 4, "qty": [6, 14], "use": {"eat": {"nutrition": 45.0}}}], "words": {"greet": ["\"Wipe the mud off. Eel pie's fresh — the eels were, this morning.\""]}},
-  "fey": {"add": [{"id": "dew_wine", "words": "a thimble of dew-wine", "price": 6, "qty": [3, 8], "use": {"drink": 20.0, "buff": {"id": "light_step", "label": "Light on your feet", "hours": 3}}}]}
+  "fenfolk": {"price_bp": 9500, "stock_bp": 10500, "add": [{"id": "eel_pie", "words": "an eel pie", "price": 4, "qty": [6, 14], "use": {"eat": {"nutrition": 45.0}}}], "words": {"greet": ["\"Wipe the mud off. Eel pie's fresh — the eels were, this morning.\""]}},
+  "fey": {"add": [{"id": "dew_wine", "words": "a thimble of dew-wine", "price": 6, "qty": [3, 8], "use": {"drink": 20.0, "buff": {"id": "light_step", "label": "Light on your feet", "hours": 3}}}]},
+  "hearthfolk": {"price_bp": 9500, "stock_bp": 11000, "add": [{"id": "rough_cider", "words": "a mug of rough farmhouse cider", "price": 2, "qty": [16, 30], "use": {"drink": 35.0}}, {"id": "ploughmans", "words": "bread, cheese, pickle and an onion", "price": 4, "qty": [6, 14], "use": {"eat": {"nutrition": 40.0}}}], "words": {"greet": ["\"Cider's from the orchard and the pickle's my mum's. The fiddler starts after his third.\""]}},
+  "fjordfolk": {"price_bp": 10000, "stock_bp": 9500, "drop": ["brown_ale"], "add": [{"id": "skald_mead", "words": "a horn of mead, poured while the skald sings", "price": 3, "qty": [16, 30], "use": {"drink": 35.0, "buff": {"id": "dutch_courage", "label": "Mead and a hero's song", "hours": 2}}}, {"id": "herring_rye", "words": "pickled herring on rye", "price": 3, "qty": [6, 14], "use": {"eat": {"nutrition": 30.0}}}], "words": {"greet": ["\"Sit where you like, but not where the old men sit. Mind the horn, it won't stand up on its own.\""]}},
+  "imperial": {"price_bp": 10500, "stock_bp": 11000, "drop": ["strong_ale"], "add": [{"id": "honeyed_wine", "words": "a cup of honeyed wine, measured to the line", "price": 3, "qty": [16, 30], "use": {"drink": 35.0}}, {"id": "bread_oil_cheese", "words": "a plate of bread, cheese and oil", "price": 3, "qty": [6, 14], "use": {"eat": {"nutrition": 30.0}}}], "words": {"greet": ["\"Wine is measured to the line, by order of the City. Dice are permitted after the tenth hour.\""]}},
+  "clanfolk": {"price_bp": 9500, "stock_bp": 9000, "add": [{"id": "smoky_dram", "words": "a dram of smoky barley spirit", "price": 4, "qty": [8, 20], "use": {"drink": 15.0, "buff": {"id": "dutch_courage", "label": "A dram of the clan's own", "hours": 3}}}, {"id": "butter_bannock", "words": "a hot oat bannock with butter", "price": 2, "qty": [6, 14], "use": {"eat": {"nutrition": 30.0}}}], "words": {"greet": ["\"A dram for the stranger, and the next one's for the chief. Stay for the piping, if your ears can bear it.\""]}},
+  "steppe_riders": {"price_bp": 10000, "stock_bp": 8500, "drop": ["brown_ale"], "add": [{"id": "kumis_bowl", "words": "a bowl of fermented mare's milk", "price": 2, "qty": [16, 30], "use": {"drink": 35.0}}, {"id": "fried_dough", "words": "a twist of fried dough", "price": 2, "qty": [6, 14], "use": {"eat": {"nutrition": 20.0}}}], "words": {"greet": ["\"Kumis, sharp and cold. Drink the whole bowl, or the host is shamed.\""]}},
+  "wellfolk": {"price_bp": 10500, "stock_bp": 10500, "drop": ["strong_ale"], "add": [{"id": "mint_tea", "words": "a glass of sweet mint tea", "price": 1, "qty": [16, 30], "use": {"drink": 30.0}}, {"id": "spiced_nuts", "words": "a dish of spiced nuts and dates", "price": 2, "qty": [6, 14], "use": {"eat": {"nutrition": 20.0}}}], "words": {"greet": ["\"Tea first, always tea first. Then the stories, then the trading.\""]}},
+  "canopy_kin": {"price_bp": 9500, "stock_bp": 9000, "add": [{"id": "palm_toddy", "words": "a gourd of palm toddy", "price": 2, "qty": [16, 30], "use": {"drink": 35.0}}, {"id": "cane_fish", "words": "river fish grilled on a skewer of cane", "price": 4, "qty": [6, 14], "use": {"eat": {"nutrition": 40.0}}}], "words": {"greet": ["\"Sit on the mat, here by the rail. We drink to the rain, which is every night.\""]}},
+  "hedgefolk": {"price_bp": 10500, "stock_bp": 9500, "add": [{"id": "mushroom_beer", "words": "a cup of cloudy mushroom beer", "price": 3, "qty": [8, 20], "use": {"drink": 30.0, "buff": {"id": "light_step", "label": "The floor tilts kindly", "hours": 2}}}], "words": {"greet": ["\"Drinks are cheap. Wagers are dearer. Never, ever wager your name.\""]}},
+  "forgefolk": {"price_bp": 10500, "stock_bp": 9000, "add": [{"id": "ember_stout", "words": "a stout as dark as a cold forge", "price": 3, "qty": [16, 30], "use": {"drink": 35.0, "buff": {"id": "dutch_courage", "label": "Ember stout courage", "hours": 2}}}, {"id": "salt_goat", "words": "a slab of salted goat on black bread", "price": 5, "qty": [6, 14], "use": {"eat": {"nutrition": 45.0}}}], "words": {"greet": ["\"Raise your mug to the names on the pillar outside. Then drink. In that order.\""]}},
+  "goblin_warren": {"price_bp": 8500, "stock_bp": 7000, "drop": ["small_beer"], "add": [{"id": "pit_grog", "words": "a mug of pit grog (do not smell it)", "price": 1, "qty": [16, 40], "use": {"drink": 25.0, "buff": {"id": "dutch_courage", "label": "Grog courage", "hours": 1}}}], "words": {"greet": ["\"Grog's one copper. The fight's free. Bets on the fight, see the boss.\"", "\"You buying? Everyone's your friend if you're buying.\""]}}
  },
  "crisis": {
   "siege": {"price_bp": 17000, "stock_bp": 4000, "drop": ["meat_pie", "small_beer"]},

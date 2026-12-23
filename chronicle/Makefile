@@ -92,7 +92,7 @@ build/linux/tax_test: tests/tax_test.cpp $(LIB_LOBJ) $(HDR)
 tax_test: build/linux/tax_test
 .PHONY: tax_test
 
-# A player's place (OP_P_PLACE, §20.13): founding, one household at a time, leaving, levy, raid, help, save/load (tests/places.sh)
+# A player's place (OP_P_PLACE, §20.14): founding, one household at a time, leaving, levy, raid, help, save/load (tests/places.sh)
 build/linux/places_test: tests/places_test.cpp $(LIB_LOBJ) $(HDR)
 	@mkdir -p build/linux
 	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/places_test.cpp $(LIB_LOBJ) -o $@ -pthread
@@ -105,6 +105,12 @@ build/linux/plots_test: tests/plots_test.cpp $(LIB_LOBJ) $(HDR)
 	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/plots_test.cpp $(LIB_LOBJ) -o $@ -pthread
 plots_test: build/linux/plots_test
 .PHONY: plots_test
+# Succession by claim (OP_P_SEAT, §20.13): validation, the named claimant crowned, killed-then-crowned, save/load (tests/claim.sh)
+build/linux/claim_test: tests/claim_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/claim_test.cpp $(LIB_LOBJ) -o $@ -pthread
+claim_test: build/linux/claim_test
+.PHONY: claim_test
 
 # Roads up for a small realm (politics.model=living): leagues, momentum, claims by marriage, able rulers, rich towns (tests/rise.sh)
 build/linux/rise_test: tests/rise_test.cpp $(LIB_LOBJ) $(HDR)

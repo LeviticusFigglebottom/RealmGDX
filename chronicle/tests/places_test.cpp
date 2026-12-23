@@ -1,6 +1,6 @@
-// A player's place (OP_P_PLACE, SIM_CONTRACT §20.13, src/places.cpp).
+// A player's place (OP_P_PLACE, SIM_CONTRACT §20.14, src/places.cpp).
 //   [1] neutral     no place: no PLCE chunk, not in the hash; the table appears with the first place
-//   [2] validation  every rejection reaches diagnostics as 500 + PlaceReject and changes no settlement
+//   [2] validation  every rejection reaches diagnostics as 600 + PlaceReject and changes no settlement
 //   [3] founding    an ordinary settlement: province, realm, roads, site, name; old towns keep their streets
 //   [4] settlers    one household at a time, at least six days apart, never more than the houses, with a reason that is
 //                   true of the town they left; without a hearth, food, safety or a road nobody comes
@@ -70,7 +70,7 @@ struct Game {
         act(0, PLA_FOUND, founding(homes, 1, road));
         return w().places.empty() ? 0 : w().places.back().settlement;
     }
-    i64 reject() const { return w().diagnostics.empty() ? 0 : w().diagnostics.back() - 500; }
+    i64 reject() const { return w().diagnostics.empty() ? 0 : w().diagnostics.back() - 600; }
     void days(i64 n) { ch.run_until(w().tick + n * TICKS_PER_DAY, nullptr); }
     std::vector<const Event*> events(u16 kind) const {
         std::vector<const Event*> out;
@@ -270,6 +270,23 @@ int main(int argc, char** argv) {
         if (!raids.empty()) stole = raids[0]->payload[0];
         check(!raids.empty() && stole >= 100 && r.w().settlement(pl).stock[GOOD_STAPLE] < fxl_from_int(500), "raid.robbers_of_the_road_rob_it",
               raids.empty() ? "no raid" : theme::describe(r.w(), *raids[0]) + ", " + num(stole) + " of food");
+        // The founder meets them (PLA_ANSWER): half of it comes back, once, and only of a raid of this last day.
+        if (!raids.empty()) {
+            const i64 id = (i64)raids[0]->id;
+            const auto food = [&] { return r.w().settlement(pl).stock[GOOD_STAPLE] + r.w().settlement(pl).stock[GOOD_FARE]; };
+            const fxl was = food(); const fx safe = r.w().settlement(pl).safety;
+            r.act(pl, PLA_ANSWER, {id + 1, 500});
+            check(r.reject() == PX_NO_RAID && food() == was, "answer.no_such_raid");
+            if (plant("late")) r.days(3);
+            r.act(pl, PLA_ANSWER, {id, 500});
+            const auto held = r.events(EK_PLACE_HELD);
+            const i64 back = fxl_floor(food() - was);
+            check(held.size() == 1 && held[0]->causes[0] == (EventId)id && back >= stole / 2 - 1 && back <= stole / 2 + 1 && r.w().settlement(pl).safety > safe,
+                  "answer.what_they_dropped_comes_back", num(back) + " of " + num(stole) + (held.empty() ? "" : "; " + theme::describe(r.w(), *held[0])));
+            const fxl now = food();
+            r.act(pl, PLA_ANSWER, {id, 1000});
+            check(r.reject() == PX_NO_RAID && food() == now && r.events(EK_PLACE_HELD).size() == held.size(), "answer.once_a_raid");
+        }
 
         for (int liked = 0; liked < 2; ++liked) {
             Game h;

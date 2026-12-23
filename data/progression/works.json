@@ -24,11 +24,11 @@
     {"id": "fence", "kind": "fence", "form": "", "mat": "timber", "cost": {"timber": 1}},
     {"id": "fence_stone", "kind": "fence", "form": "", "mat": "stone", "cost": {"stone": 1}}
   ],
-  "blocks_doc": "The simple block that fills a hole is ValleyEarth's (set_block). A row is offered when the valley has a ValleyEarth (`mat`: EarthStrata.SET_EARTH, SET_WOOD, SET_STONE).",
+  "blocks_doc": "The simple block that fills a hole belongs to the hands that dig (ValleyEarthHand.place), and so does its price (data/ai/earth.json, blocks). `mat`: EarthStrata.SET_EARTH, SET_WOOD, SET_STONE.",
   "blocks": [
-    {"id": "block_earth", "mat": 16, "cost": {}},
-    {"id": "block_wood", "mat": 17, "cost": {"timber": 1}},
-    {"id": "block_stone", "mat": 18, "cost": {"stone": 1}}
+    {"id": "block_earth", "mat": 16},
+    {"id": "block_wood", "mat": 17},
+    {"id": "block_stone", "mat": 18}
   ],
   "words": {
     "card_title": "Mallet and saw",
@@ -53,7 +53,12 @@
     "block_wood": "Block of wood",
     "block_stone": "Block of stone",
     "the_block": "the block",
-    "block_choice": "{name}",
+    "cost_block_earth": "a clod you dug",
+    "cost_block_wood": "1 timber for four",
+    "cost_block_stone": "1 stone for four",
+    "hint_none_block_earth": "You carry no earth. Dig some first.",
+    "hint_none_block_wood": "You have no timber.",
+    "hint_none_block_stone": "You have no stone.",
     "block_no": "It will not hold there.",
     "the_wall": "the wall",
     "the_door": "the door",
@@ -109,6 +114,13 @@
     "why_long": "one frame will carry no more. Begin another house beside it.",
     "why_many": "you have as much standing as one pair of hands can keep up.",
     "why_goods": "you are short of {what}.",
+    "why_fire": "it is on fire.",
+    "fire_caught": "Your house is burning.",
+    "fire_out_none": "The fire is out. Every beam still holds.",
+    "fire_out_one": "The fire is out. It took one piece of your house, and you can build it again.",
+    "fire_out": "The fire is out. It took {n} pieces of your house. What it left will bear new timber.",
+    "fire_out_all": "The fire is out. There is nothing left of the house but the stones.",
+    "fire_journal": "Fire took {n} pieces of a house I had raised. Ash washes off. I have a mallet and a saw.",
     "buy_tool": "Buy a mallet and a saw ({cost})",
     "buy_tool_hint": "With these you may raise a house of your own: [@build_mode] opens the choice.",
     "tool_have": "You have a mallet and a saw already.",

@@ -133,7 +133,7 @@
  ],
  "acts": [
   {
-   "id": "petition",
+   "id": "petition", "minutes": 60,
    "label": "Petition the council about the broken bridge",
    "hint": "Stand before the council and make your case. A good speech can move the reeve; a dull one moves him to sleep.",
    "once_per_day": true,
@@ -262,7 +262,7 @@
   }
  },
  "lord": {
-  "id": "audit_books",
+  "id": "audit_books", "minutes": 120,
   "label": "Audit the town's books",
   "hint": "Your right as lord: the tax rolls opened and every copper counted. The council will not enjoy it.",
   "rank_min": 3,

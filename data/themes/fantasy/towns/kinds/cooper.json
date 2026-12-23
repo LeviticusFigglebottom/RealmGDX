@@ -1,0 +1,346 @@
+{
+ "id": "cooper",
+ "doc": "Staves, hoops and the sound of somebody walking round and round a barrel with a hammer.",
+ "types": [
+  "cooperage"
+ ],
+ "frontage": false, "over_cap": true,
+ "tier_min": "village",
+ "rarity": 0.0,
+ "needs": {},
+ "why": "Whatever {town} sells down the road goes in something, and the something is made here.",
+ "words": {
+  "noun": "cooperage",
+  "verb": "Step into",
+  "names": [
+   "{owner}'s Barrels",
+   "The Tight Hoop",
+   "The Bung and Stave",
+   "The Round House"
+  ],
+  "greet": [
+   "\"If it leaks, bring it back. Nobody's brought one back.\"",
+   "\"Beer, salt fish, flour, black powder. It all travels in me.\"",
+   "\"Listen. Hear that? That's tight.\""
+  ],
+  "crisis": {
+   "siege": "\"Water casks. Fill them while there's water.\"",
+   "famine": "\"Empties. I've a yard full of empties.\"",
+   "fire": "\"Buckets first. Pay me after.\"",
+   "plague": "\"I scald every one three times. Tell people that.\"",
+   "war": "\"Biscuit barrels. I dream of biscuit barrels.\"",
+   "unrest": "\"They stood one on end and made speeches off it. My barrel!\""
+  }
+ },
+ "staff": [
+  {
+   "role": "cooper",
+   "shift": "day",
+   "n": 1
+  },
+  {
+   "role": "hoop boy",
+   "shift": "day",
+   "n": [
+    1,
+    2
+   ]
+  }
+ ],
+ "hours": {
+  "open": 7,
+  "close": 18
+ },
+ "stock": [
+  {
+   "id": "ale_cask",
+   "words": "an ale cask, steamed and sweet",
+   "price": 11,
+   "qty": [
+    3,
+    9
+   ],
+   "use": {
+    "good": [
+     "timber",
+     1
+    ]
+   }
+  },
+  {
+   "id": "wash_tub",
+   "words": "a washing tub",
+   "price": 6,
+   "qty": [
+    2,
+    8
+   ],
+   "use": {
+    "buff": {
+     "id": "bathed",
+     "label": "A tub of your own",
+     "hours": 12
+    }
+   }
+  },
+  {
+   "id": "bucket",
+   "words": "a bucket that holds water",
+   "price": 3,
+   "qty": [
+    5,
+    14
+   ],
+   "use": {
+    "keep": "bucket"
+   }
+  },
+  {
+   "id": "tight_box",
+   "words": "a tight little cask for salt or letters",
+   "price": 7,
+   "qty": [
+    2,
+    7
+   ],
+   "use": {
+    "keep": "little_cask"
+   }
+  }
+ ],
+ "buys": [
+  "timber",
+  "iron"
+ ],
+ "buy_bp": 9000,
+ "till": [
+  80,
+  170,
+  330,
+  560
+ ],
+ "acts": [
+  {
+   "id": "raise_cask", "minutes": 90,
+   "label": "Raise a cask with the cooper",
+   "hint": "Thirty staves, one hoop, and every one of them wants to lie down.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.55,
+    "friend_bp": 20,
+    "win": [
+     {
+      "coin": 11
+     },
+     {
+      "friend": 4
+     },
+     {
+      "tire": 45.0
+     }
+    ],
+    "lose": [
+     {
+      "coin": 4
+     },
+     {
+      "tire": 45.0
+     }
+    ],
+    "win_text": "The last stave goes in with a kiss of wood on wood. It is rolled to the door, and it goes straight.",
+    "lose_text": "They all lie down at once. The cooper has seen it before, though never so loud."
+   }
+  },
+  {
+   "id": "barrel_ride",
+   "label": "Ride a barrel down the lane (2 copper)",
+   "hint": "From the shop to the well. Standing up. The children have a song about the last person who tried.",
+   "cost": 2,
+   "chance": {
+    "p": 0.26,
+    "win": [
+     {
+      "coin": 7
+     },
+     {
+      "fame": 3
+     }
+    ],
+    "lose": [
+     {
+      "fame": 1
+     },
+     {
+      "tire": 15.0
+     }
+    ],
+    "win_text": "You step off at the well as if it were a carriage.",
+    "lose_text": "There is a new verse to the song."
+   }
+  },
+  {
+   "id": "sound_the_row", "minutes": 20,
+   "label": "Find the leaker by its note",
+   "hint": "Twelve full casks. Knock.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.45,
+    "win": [
+     {
+      "coin": 6
+     },
+     {
+      "friend": 2
+     }
+    ],
+    "lose": [],
+    "win_text": "\"Seventh.\" The cooper pulls the bung, tips it, swears, and pays.",
+    "lose_text": "\"That's the only one I'd have drunk from.\""
+   }
+  }
+ ],
+ "thief": {
+  "id": "roll_away",
+  "label": "Roll a cask out of the back",
+  "hint": "It is round. It wants to go.",
+  "chance": {
+   "p": 0.4,
+   "friend_bp": 0,
+   "busy_bp": 1200,
+   "win": [
+    {
+     "good": [
+      "timber",
+      1
+     ]
+    }
+   ],
+   "lose": [
+    {
+     "friend": -50
+    },
+    {
+     "law": "Theft"
+    },
+    {
+     "fame": -3
+    }
+   ],
+   "win_text": "It hums along beside you like a friend.",
+   "lose_text": "It wants to go faster than you do, and it goes past the cooper."
+  }
+ },
+ "lord": {
+  "id": "cask_levy",
+  "label": "Take casks for the garrison's stores",
+  "hint": "An army marches behind its barrels.",
+  "effects": [
+   {
+    "good": [
+     "timber",
+     1
+    ]
+   },
+   {
+    "till_take": 0.1
+   },
+   {
+    "friend": -9
+   },
+   {
+    "standing": "Threaten"
+   }
+  ],
+  "text": "They are handed over one by one, with a knock on each, so that you hear how good they are.",
+  "rank_min": 3,
+  "once_per_day": true
+ },
+ "friend": {
+  "id": "angels_share",
+  "label": "Taste what the casks remember",
+  "hint": "Old wine wood comes here to be mended. It is never quite empty.",
+  "effects": [
+   {
+    "drink": 25.0
+   },
+   {
+    "buff": {
+     "id": "warmed",
+     "label": "A memory of good wine",
+     "hours": 5
+    }
+   },
+   {
+    "rumour": true
+   }
+  ],
+  "text": "A finger of something forty years old. \"The angels had the rest.\"",
+  "min_friend": 50,
+  "once_per_day": true
+ },
+ "wealth": [
+  {
+   "price_bp": 9000,
+   "stock_bp": 7500,
+   "add": []
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 11500,
+   "stock_bp": 11500
+  },
+  {
+   "price_bp": 13000,
+   "stock_bp": 12500,
+   "add": [
+    {
+     "id": "wine_tun",
+     "words": "a wine tun with a carved head",
+     "price": 42,
+     "qty": [
+      1,
+      2
+     ],
+     "use": {
+      "good": [
+       "timber",
+       3
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "culture": {},
+ "crisis": {
+  "siege": {
+   "price_bp": 15000,
+   "stock_bp": 5000
+  },
+  "famine": {
+   "price_bp": 11000
+  },
+  "fire": {
+   "stock_bp": 5000
+  },
+  "plague": {
+   "hours": {
+    "open": 9,
+    "close": 14
+   }
+  },
+  "war": {
+   "price_bp": 12500,
+   "stock_bp": 7000
+  },
+  "unrest": {
+   "hours": {
+    "open": 9,
+    "close": 15
+   }
+  }
+ }
+}

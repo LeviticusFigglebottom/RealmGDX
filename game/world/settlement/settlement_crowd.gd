@@ -362,7 +362,9 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 		if a.phase != PH_INDOORS:
 			if a.tier == TIER_A and (Engine.get_process_frames() + a.eid) % 4 == 0:
 				_look_round(a)
-			a.pos2 = a.base + a.aside.step(dt)
+			a.pos2 = HandBars.or_else(a.base + a.aside.step(dt), a.base)
+			if a.walk == null and HandBars.barred(a.base):
+				a.base = HandBars.slide(a.base, a.base, dt)      # lane DG: a wall went up round them
 		a.vel = (a.pos2 - was) / dt if dt > 0.0 and a.synced and was.distance_to(a.pos2) < 1.0 else Vector2.ZERO
 		a.speed_now = a.vel.length()
 		if a.speed_now < 0.03:

@@ -1,0 +1,253 @@
+class_name ValleyWorksFire
+extends RefCounted
+## Lane DG alive: a house the player raised can burn (docs/cloud/dg/BUILD.md "Fire"). It is a ValleyMatterSite like a
+## cottage of the town: ValleySpellCaster asks here which of the player's frames are near (`rows_near`), wakes one on a
+## worker when a player with a spell is near it or somebody sets it alight, and steps it. After each step this node looks
+## at one piece: once most of its wood is gone the piece is gone from ValleyWorks' records too, and so from the save.
+## Stone stands. What leans on a burnt wall comes down with it. When the fire is out and cold the site goes and what is
+## left is drawn as always; he mends it by building again.
+## Nothing but the slot's own pieces is touched: the site holds his frame and the ground it stands on, no more.
+
+signal caught(slot: int, house: int)
+signal burnt(slot: int, id: int, kind: String)
+signal went_out(slot: int, lost: int)
+
+const GONE_AT := 0.4                   # of its wood left: it stands no longer
+const COLD_S := 12.0                   # after the last flame, until it is his house again and no fire's
+const TORCH_C := 900.0
+const TORCH_S := 14.0                  # a torch is held to a wall so long at most
+
+## Tests only: the rule of this name does not hold.
+static var planted: StringName = &""
+
+var works: ValleyWorks = null
+var caster: ValleySpellCaster = null
+var _live := {}                        # site id -> {slot, ids, fuel, look, lost, cold, burning, sig, turn}
+var _torches: Array[Dictionary] = []   # {slot, id (piece), left, actor}
+var _kept := {}                        # slot -> [works.changes, its frames]
+
+
+func _init(p_works: ValleyWorks) -> void:
+	works = p_works
+
+
+func bind(p_caster: ValleySpellCaster) -> void:
+	if caster == p_caster:
+		return
+	caster = p_caster
+	_live.clear()
+	caster.own_sites = Callable(self, &"rows_near")
+	caster.own_job = Callable(self, &"job_of")
+	caster.after_step = Callable(self, &"_after_step")
+	caster.site_added.connect(_on_site)
+	caster.site_removed.connect(_off_site)
+
+
+# ------------------------------------------------------------------ what can burn
+
+## The player's frames as rows of the caster's plan: {id, kind, type, pos, works: {...}} nearest within `reach`.
+func rows_near(at: Vector3, reach: float) -> Array:
+	var out: Array = []
+	if works.world == null or planted == &"no_fire":
+		return out
+	for slot: int in works.state:
+		for g: Array in _groups(slot):
+			var r := _row(slot, g, at, reach)
+			if not r.is_empty():
+				out.append(r)
+	return out
+
+
+## The slot's frames; counted again only when a piece came or went.
+func _groups(slot: int) -> Array:
+	var k: Array = _kept.get(slot, [-1, []])
+	if int(k[0]) != works.changes:
+		k = [works.changes, WorksRules.clusters(works.here(slot))]
+		_kept[slot] = k
+	return k[1]
+
+
+func _row(slot: int, g: Array, at: Vector3, reach: float) -> Dictionary:
+	var box := AABB()
+	var first := 1 << 40
+	var sig := ""
+	var wood := false
+	for r: Dictionary in g:
+		var b := WorksMatter.box_of(r)
+		box = b if box.size == Vector3.ZERO else box.merge(b)
+		first = mini(first, int(r["id"]))
+		sig += "%d," % int(r["id"])
+		wood = wood or not is_stone(r)
+	if not wood:
+		return {}
+	var m := box.get_center()
+	var near := Vector2(clampf(at.x, box.position.x, box.end.x), clampf(at.z, box.position.z, box.end.z))
+	if near.distance_to(Vector2(at.x, at.z)) > reach:
+		return {}
+	var sid := "works:%d:%d" % [slot, first]
+	return {"id": sid, "kind": "structure", "type": "works", "pos": Vector2(m.x, m.z), "seed": 0, "near": near.distance_to(Vector2(at.x, at.z)),
+		"slot": slot, "sig": sig, "recs": g, "box": box}
+
+
+static func is_stone(r: Dictionary) -> bool:
+	return String(r["mat"]) == "stone" or String(r["kind"]) == "hearth"
+
+
+## What the worker needs, read from the world here on the main thread: the pieces and the ground's heights under them.
+func job_of(row: Dictionary) -> Dictionary:
+	var box: AABB = (row["box"] as AABB).grow(3.0)
+	var h0 := Vector2(floorf(box.position.x), floorf(box.position.z))
+	var hx := ceili((box.end.x - h0.x) / WorksMatter.HEIGHT_M) + 1
+	var hz := ceili((box.end.z - h0.y) / WorksMatter.HEIGHT_M) + 1
+	var heights := PackedFloat32Array()
+	heights.resize(hx * hz)
+	# One field holds the whole of it nearly always: read there directly, with what hands have dug laid over it.
+	var world := works.world
+	var field := world.terrain_field_at(h0.x, h0.y)
+	for c: Vector2 in [Vector2(box.end.x, h0.y), Vector2(h0.x, box.end.z), Vector2(box.end.x, box.end.z)]:
+		if world.terrain_field_at(c.x, c.y) != field:
+			field = null
+	var earth := world.earth if is_instance_valid(world.earth) and not world.earth.ledger.tops.is_empty() else null
+	for j in hz:
+		var z := h0.y + (float(j) + 0.5) * WorksMatter.HEIGHT_M
+		for i in hx:
+			var x := h0.x + (float(i) + 0.5) * WorksMatter.HEIGHT_M
+			if field == null:
+				heights[j * hx + i] = world.terrain_y_at(x, z)
+				continue
+			var dug := earth.changed_y(x, z) if earth != null else NAN
+			heights[j * hx + i] = dug if not is_nan(dug) else field.height_at(x, z)
+	var recs: Array[Dictionary] = []
+	var stone := {}
+	for r: Dictionary in row["recs"]:
+		recs.append(r.duplicate())
+		if is_stone(r):
+			stone[int(r["id"])] = true
+	return {"recs": recs, "culture": works._culture(), "biome": works._biome(), "heights": heights, "hx": hx, "hz": hz, "h0": h0, "stone": stone,
+		"slot": int(row["slot"]), "sig": String(row["sig"])}
+
+
+# ------------------------------------------------------------------ a site comes and goes
+
+func _on_site(site: ValleyMatterSite) -> void:
+	if site.works.is_empty():
+		return
+	var w: Dictionary = site.works
+	_live[site.site_id] = {"slot": int(w["slot"]), "fuel": w["fuel"], "sig": String(w["sig"]), "lost": 0, "cold": 0.0, "burning": false, "turn": 0,
+		"ids": (w["fuel"] as Dictionary).keys()}
+	works.hide_look(site.site_id, true)
+
+
+func _off_site(site: ValleyMatterSite) -> void:
+	if _live.erase(site.site_id):
+		works.hide_look(site.site_id, false)
+
+
+func burning(slot := -1) -> bool:
+	for sid: String in _live:
+		if bool(_live[sid]["burning"]) and (slot < 0 or int(_live[sid]["slot"]) == slot):
+			return true
+	return false
+
+
+## Whether a piece at `at` (world metres) would be set into a fire: the slot's own house there burns now.
+func burning_at(slot: int, at: Vector3) -> bool:
+	for site: ValleyMatterSite in (caster.sites if is_instance_valid(caster) else []):
+		var l: Dictionary = _live.get(site.site_id, {})
+		if not l.is_empty() and bool(l["burning"]) and int(l["slot"]) == slot and site.contains_local(site.to_local(at)):
+			return true
+	return false
+
+
+## Whose house a site is: its slot, or -1.
+func slot_of(site_id: String) -> int:
+	return int((_live[site_id] as Dictionary)["slot"]) if _live.has(site_id) else -1
+
+
+# ------------------------------------------------------------------ after each step of the matter
+
+func _after_step(_c: ValleySpellCaster) -> void:
+	_hold_torches()
+	for site: ValleyMatterSite in caster.sites.duplicate():
+		var l: Dictionary = _live.get(site.site_id, {})
+		if l.is_empty():
+			continue
+		var on := not site.watch.fires.is_empty()
+		if on and not bool(l["burning"]):
+			l["burning"] = true
+			caught.emit(int(l["slot"]), int(site.site_id.get_slice(":", 2)))
+		l["cold"] = 0.0 if on else float(l["cold"]) + ValleySpellCaster.STEP_DT
+		var ids: Array = l["ids"]
+		if bool(l["burning"]) and not ids.is_empty():
+			l["turn"] = (int(l["turn"]) + 1) % ids.size()
+			var id := int(ids[int(l["turn"])])
+			if WorksMatter.left_of(site.region, (l["fuel"] as Dictionary)[id]) < GONE_AT and planted != &"never_gone":
+				ids.erase(id)
+				_gone(int(l["slot"]), id, l)
+		if not bool(l["burning"]):
+			if _torches.is_empty() and _changed(site.site_id, l):
+				caster.remove_site(site)        # he built on: the site is of the house as it was
+		elif float(l["cold"]) >= COLD_S:
+			l["burning"] = false
+			went_out.emit(int(l["slot"]), int(l["lost"]))
+			caster.remove_site(site)
+
+
+func _changed(sid: String, l: Dictionary) -> bool:
+	if int(l.get("seen", -1)) == works.changes:
+		return false
+	l["seen"] = works.changes
+	for g: Array in WorksRules.clusters(works.here(int(l["slot"]))):
+		var first := 1 << 40
+		var sig := ""
+		for r: Dictionary in g:
+			first = mini(first, int(r["id"]))
+			sig += "%d," % int(r["id"])
+		if "works:%d:%d" % [int(l["slot"]), first] == sid:
+			return sig != String(l["sig"])
+	return true
+
+
+func _gone(slot: int, id: int, l: Dictionary) -> void:
+	for dead: Dictionary in works.burn_down(slot, id):
+		l["lost"] = int(l["lost"]) + 1
+		(l["ids"] as Array).erase(int(dead["id"]))
+		burnt.emit(slot, int(dead["id"]), String(dead["kind"]))
+
+
+# ------------------------------------------------------------------ somebody sets it alight
+
+## `actor` (a Chronicle or body id, 0 nobody's) holds a torch to the piece `id` of `slot`. False when it will not burn.
+func set_alight(slot: int, id: int, actor := 0) -> bool:
+	var r := works.piece(slot, id)
+	if not is_instance_valid(caster) and works.host != null and works.host.has_method(&"_valley_spells"):
+		works.host.call(&"_valley_spells")       # nobody has cast a spell yet: the valley makes its matter on demand (and binds us)
+	if not is_instance_valid(caster) or r.is_empty() or is_stone(r) or planted == &"no_fire":
+		return false
+	_torches.append({"slot": slot, "id": id, "left": TORCH_S, "actor": actor})
+	return true
+
+
+func _hold_torches() -> void:
+	for t: Dictionary in _torches.duplicate():
+		var r := works.piece(int(t["slot"]), int(t["id"]))
+		var b := WorksMatter.box_of(r) if not r.is_empty() else AABB()
+		var site := caster.site_holding(b.get_center()) if not r.is_empty() else null
+		if site == null and not r.is_empty():
+			caster.wake_near(b.get_center())    # on a worker: it takes when it is there
+			continue
+		t["left"] = float(t["left"]) - ValleySpellCaster.STEP_DT
+		if r.is_empty() or float(t["left"]) <= 0.0 or site.watch.fires.size() > 1:
+			_torches.erase(t)
+			continue
+		var at := b.get_center()
+		at.y = b.position.y + (0.6 if String(r["kind"]) != "roof" else 0.2)
+		if not t.has("blame"):
+			t["blame"] = site.region.begin_act(int(t["actor"]), &"torch")
+		site.region.add_heat(int(t["blame"]), site.to_local(at), 4.0, TORCH_C * ValleySpellCaster.STEP_DT * 4.0)
+
+
+## Torches wait for their house to wake even while no site steps.
+func tick() -> void:
+	if is_instance_valid(caster) and not _torches.is_empty() and caster.sites.is_empty():
+		_hold_torches()
