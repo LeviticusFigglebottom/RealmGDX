@@ -67,6 +67,10 @@ func _physics_process(dt: float) -> void:
 			continue
 		seen[a.slot] = true
 		step(a, PlayerGear.of(host.get(&"session"), a.slot), here, dt)
+	var mine: Variant = host.get(&"player_actor")
+	var view := (host.get(&"world") as ValleyWorld).dungeon_view
+	if view != null and mine is RigActor and is_instance_valid(mine):
+		view.lit = lerpf(view.lit, here.light_at((mine as RigActor).global_position + Vector3(0.0, 1.2, 0.0)), 1.0 - exp(-4.0 * dt))
 	for s: int in _lamps.keys():
 		if not seen.has(s):
 			_out(s, here)
@@ -93,12 +97,12 @@ func step(a: RigActor, gear: PlayerGear, here: LightHere, dt: float) -> void:
 	if lamp == null:
 		lamp = OmniLight3D.new()
 		lamp.name = "Carried_%d" % a.slot
-		lamp.omni_attenuation = 1.3
+		lamp.omni_attenuation = 1.0
 		lamp.light_specular = 0.3
 		add_child(lamp)
 		_lamps[a.slot] = lamp
 	lamp.light_color = Color.html(String(row.get("color", "ff9446")))
-	lamp.omni_range = reach * 1.25 * low
+	lamp.omni_range = reach * 1.7 * low
 	lamp.light_energy = float(row.get("energy", 2.4)) * low * (1.0 + 0.08 * sin(_t * 9.3 + a.slot) + 0.05 * sin(_t * 17.9))
 	lamp.global_position = at
 	_burn(a.slot, gear, it, row, dt)

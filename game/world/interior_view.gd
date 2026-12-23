@@ -12,11 +12,15 @@ extends RefCounted
 
 const SHADER := preload("res://world/interior_cut.gdshader")
 const RATE := 8.0
+const RIM_ENERGY := 5.0
+const FILL_ENERGY := 2.0
+const DARK_K := 0.12             # what is left of both where no light falls: an outline, no more
 
 var boom := 3.3                  # metres behind the hero (a scale-1.0 body)
 var lean := 0.38                 # a locked fight: how far from the hero to the foe the lens is centred
 var yaw_rate := 3.0              # rad/s at most while locked
 var cut := 0.0
+var lit := 1.0                   # how bright it is where the hero stands (CarriedLight sets it from LightHere): in the dark the view's own lights sink, and what stands there is dark too
 var _own := 0.0                  # how far the view is his own (own_view): nothing stands between him and what he looks at then
 
 ## Bodies on this render layer (the hero's rig, the foes' meshes) are lit by two small lights that go with the view:
@@ -52,8 +56,8 @@ func glow_material() -> ShaderMaterial:
 ## The view's lights, and the dark the room stands in (a black floor `floor_y` under it, so nothing shines through
 ## where walls are cut away). `host` owns them.
 func furnish(host: Node3D, floor_y: float, centre: Vector3, half: float) -> void:
-	_rim = _body_light(host, "InteriorRim", Color(0.66, 0.78, 1.0), 5.0, 9.0)
-	_fill = _body_light(host, "InteriorFill", Color(1.0, 0.84, 0.68), 2.0, 12.0)
+	_rim = _body_light(host, "InteriorRim", Color(0.66, 0.78, 1.0), RIM_ENERGY, 9.0)
+	_fill = _body_light(host, "InteriorFill", Color(1.0, 0.84, 0.68), FILL_ENERGY, 12.0)
 	_key = _body_light(host, "InteriorHeroKey", Color(1.0, 0.90, 0.78), 2.2, 12.0)
 	_key.light_cull_mask = HERO_LAYER
 	_near = _body_light(host, "InteriorOwnView", Color(1.0, 0.74, 0.50), 0.0, OWN_VIEW_REACH_M)
@@ -170,6 +174,9 @@ func follow(hero_feet: Vector3, on: bool, dt: float, look_yaw: float = 0.0, foe:
 		_rim.global_position = hero_feet + away * 3.6 + Vector3(0.0, 3.4, 0.0)
 		_fill.global_position = hero_feet - away * 4.0 + Vector3(0.0, 4.0, 0.0)
 		_key.global_position = _fill.global_position
+		var k := lerpf(DARK_K, 1.0, smoothstep(0.05, 0.6, lit))
+		_rim.light_energy = RIM_ENERGY * k
+		_fill.light_energy = FILL_ENERGY * k
 	var want := 1.0 if on and _own <= 0.0 else 0.0     # (cut, the wall before his eyes let him see into the next hall)
 	cut = move_toward(cut, want, RATE * dt) if dt > 0.0 else want
 	for m: ShaderMaterial in [_mat, _glow]:

@@ -3066,6 +3066,11 @@
    "collections": []
   },
   {
+   "id": "themes.dungeons.watch",
+   "match": "themes/*/dungeons/watch.json",
+   "collections": []
+  },
+  {
    "id": "dungeons.puzzle_rules",
    "match": "dungeons/puzzle_rules.json",
    "collections": []
