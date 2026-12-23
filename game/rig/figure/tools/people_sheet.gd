@@ -534,11 +534,11 @@ func _floor(stage: Node3D, plan: Dictionary, folk: String) -> Array:
 			things.append(_box(stage, Vector3(0.95, 0.025, 0.95), r.pos, r.yaw, Color("#9a3f34") if under == "carpet" else Color("#a68a62")))
 	if plan.rail:
 		for sd: int in [-1, 1]:
-			things.append(_box(stage, Vector3(2.4, 0.07, 0.07), Vector3(sd * 1.95, 0.88, AssemblyFloor.RAIL_Z), 0.0, Color("#6d4c2f")))
+			things.append(_box(stage, Vector3(2.4, 0.07, 0.07), Vector3(sd * (AssemblyFloor.GAP + 1.2), 0.88, AssemblyFloor.RAIL_Z), 0.0, Color("#6d4c2f")))
 			for k in 3:
-				things.append(_box(stage, Vector3(0.09, 0.95, 0.09), Vector3(sd * (0.8 + 1.15 * k), 0, AssemblyFloor.RAIL_Z), 0.0, Color("#5c3f27")))
+				things.append(_box(stage, Vector3(0.09, 0.95, 0.09), Vector3(sd * (AssemblyFloor.GAP + 0.05 + 1.15 * k), 0, AssemblyFloor.RAIL_Z), 0.0, Color("#5c3f27")))
 	else:
-		things.append(_box(stage, Vector3(0.8, 0.12, 0.8), Vector3(0, 0, -0.75), 0.0, Color("#5a5753"), true))      # the fire
+		things.append(_box(stage, Vector3(0.8, 0.12, 0.8), plan.mid, 0.0, Color("#5a5753"), true))      # the fire
 	return things
 
 
@@ -568,13 +568,13 @@ func _meet(stage: Node3D, cam: Camera3D) -> void:
 		a.fill(plan, ids)
 		for id: String in rigs:
 			(rigs[id] as Node3D).position = a.stand(id).pos
-		cam.look_at_from_position(Vector3(3.9, 4.1, 6.6) if kind == "council" else Vector3(4.6, 3.6, 6.2), Vector3(0, 0.6, -0.4))
+		cam.look_at_from_position(Vector3(3.9, 4.1, 6.6) if kind == "council" else Vector3(0.35, 2.3, 6.0), Vector3(0, 0.95, -0.4))      # the player's own eye, in the gap
 		for id: String in rigs:
 			await _near(rigs[id])
 		var cells: Array = []
-		var calls: Array = [["quiet talk", "speak", "speaker0", 0.2, "", [1.6, 3.0]], ["another answers, hotly", "speak", "speaker1", 0.95, "", [2.0, 3.0]], ["a vote", "vote", "", 0.0, "", [1.2, 2.0]], ["silence", "hush", "", 0.0, "", [1.15, 3.0]]] if kind == "council" else \
+		var calls: Array = [["quiet talk", "speak", "speaker0", 0.2, "", [1.6, 3.0]], ["another answers, hotly", "speak", "speaker1", 0.95, "", [2.4, 3.6]], ["a vote", "vote", "", 0.0, "", [1.2, 2.0]], ["silence", "hush", "", 0.0, "", [1.15, 3.0]]] if kind == "council" else \
 				[["a witness swears", "oath", "witness0", 0.0, "", [2.2]], ["the wronged one accuses", "speak", "wronged0", 0.9, "", [2.4]], ["silence", "hush", "", 0.0, "", [1.15]],
-				["guilty", "verdict", "accused0", 0.0, "guilty", [3.4, 2.0, 3.0]], ["set free", "verdict", "accused0", 0.0, "free", [3.6, 2.4]]]
+				["guilty", "verdict", "accused0", 0.0, "guilty", [3.4, 2.0, 3.0]], ["set free", "verdict", "accused0", 0.0, "free", [3.8, 2.6, 2.6]]]
 		for c: Array in calls:
 			if c[4] == "free":                    # from the beginning again
 				a = Assembly.new(kind, 5)

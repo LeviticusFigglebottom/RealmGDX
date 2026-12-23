@@ -167,7 +167,7 @@ func _run() -> void:
 	var cut := rad_to_deg(Quaternion(Basis.from_euler(down.get(&"upper_arm_r", Vector3.ZERO))).angle_to(Quaternion(Basis.from_euler(now.get(&"upper_arm_r", Vector3.ZERO)))))
 	_ok("AS5 cut short in the middle, the hand still comes down slowly", _hand(down) > 0.5 and cut < 24.0, "%.0f degrees" % cut)
 	var wide: Array = []
-	for row: Dictionary in Assembly.SPEAK.values() + Assembly.LISTEN.values() + [Assembly.AYE, Assembly.NAY, Assembly.OATH, Assembly.KNOCK, Assembly.HOLD_STILL, Assembly.BOUND]:
+	for row: Dictionary in Assembly.SPEAK.values() + Assembly.LISTEN.values() + [Assembly.NAY, Assembly.OATH, Assembly.KNOCK, Assembly.HOLD_STILL, Assembly.BOUND, Assembly.TAKE_ARMS]:
 		for k: String in ["r", "l", "both"]:
 			if row.has(k):
 				var s := 1 if k != "r" else -1
@@ -176,6 +176,10 @@ func _run() -> void:
 				if (y.x * s > 0.5 and y.y > 0.2) or y.y > 0.7:
 					wide.append(row)
 	_ok("AS5 no arm goes over sideways", wide.is_empty(), str(wide))
+
+	var aye := RigPoseKit.arm(-1, {wrist = RigPoseKit.to_board(Assembly.AYE.r[0]), out = Assembly.AYE.r[2], pole = Assembly.AYE.r[1]}, 0.5)
+	var high := -Basis.from_euler((aye[&"upper_arm_r"] as Vector3) * PI / 180.0).y
+	_ok("AS5 a vote is an arm stretched up, the hand over the hats", (Assembly.AYE.r[0] as Vector3).y > 11.0 and high.y > 0.7, "upper arm %s" % high)
 
 	var tight: Array = []
 	for kind: String in ["council", "court"]:
@@ -210,6 +214,9 @@ func _run() -> void:
 		var held := false
 		var pointed := false
 		var knees := 0.0
+		var open := 9.0
+		var hides := ""
+		var met := false
 		var was_at := {}
 		for k in int(15.5 / DT):
 			h.tick(DT)
@@ -219,7 +226,11 @@ func _run() -> void:
 				var at: Vector3 = h.stand(id).pos
 				fast = maxf(fast, at.distance_to(was_at.get(id, at)) / DT - float(h.stand(id).speed))
 				was_at[id] = at
-				held = held or h.does(id) == Assembly.HOLD_BACK
+				open = minf(open, (at * Vector3(1, 0, 1)).distance_to(AssemblyFloor.places(run[0], "hearthfolk").player_listen.pos))
+				if run[0] == "council" and id != "judge0" and absf(at.x) < 0.45 and at.z < -0.6:
+					hides = id
+				met = met or (id == run[2] and h.does(id) == Assembly.TAKE_ARMS and h.does(h.kin()) == Assembly.TAKE_ARMS)
+				held = held or h.does(id) in [Assembly.HOLD_BACK, Assembly.HOLD_BACK_L]
 				pointed = pointed or (id == run[2] and h.does(id) == Assembly.POINT)
 				for o: String in all:
 					if o < id and (h.seats[o].pos as Vector3).distance_to(at) < near:
@@ -230,6 +241,7 @@ func _run() -> void:
 		var gone: Array = h.seats.keys().filter(func(id: String) -> bool: return h.seats[id].gone)
 		var how := "nearest %.2f m (%s), gone %s" % [near, pair, gone]
 		_ok("AS8 %s %s: nobody through another, nobody slides" % [run[1], run[4]], near > 0.42 and fast < 0.9, how)
+		_ok("AS8 %s %s: the player's place stays free, nobody stands before the head" % [run[1], run[4]], open > 0.55 and hides == "", "%.2f m, %s" % [open, hides])
 		if run[1] == "speak":
 			_ok("AS8 the hot one points and is held back", held and pointed, "%s %s" % [held, pointed])
 			h.call_for("rest", 8.0)
@@ -239,7 +251,13 @@ func _run() -> void:
 		elif run[4] == "guilty":
 			_ok("AS9 guilty: to his knees, led off between two, somebody walks out", knees > 0.95 and gone.has("accused0") and gone.has("guard0") and gone.has("guard1") and gone.any(func(id: String) -> bool: return id.begins_with("hearer")), str(gone))
 		else:
-			_ok("AS9 free: he goes, the watch stays", knees == 0.0 and gone.has("accused0") and not gone.has("guard0"), str(gone))
+			var apart := h.seats.values().filter(func(e: Dictionary) -> bool: return e.place == "hearer" and not e.gone)
+			var least := INF
+			for e: Dictionary in apart:
+				if e != h.seats[h.kin()]:
+					least = minf(least, absf(e.pos.x))
+			var back := wrapf(float(h.seats["wronged0"].yaw) - atan2(-h.seats["wronged0"].pos.x, 0.5), -PI, PI)
+			_ok("AS9 free: he goes to his own and they have him back, the watch stays, she turns away, the crowd is in two halves", knees == 0.0 and met and not gone.has("accused0") and not gone.has("guard0") and absf(back) > 1.7 and least > 2.0, "met %s, gone %s, turned %.1f, %.2f m from the middle" % [met, gone, back, least])
 	var q := _floor("court", "hearthfolk")
 	q.floor_to("wronged0", 4.0, 0.9)
 	q.tick(3.9)

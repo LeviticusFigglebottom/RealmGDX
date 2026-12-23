@@ -108,10 +108,12 @@ static func dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
 		salt += 1
 		chosen[r] = _pick(tint[r], sd, salt)
 	# Never one cloth from head to hem: what has a choice takes another colour than the gown.
+	var gown := String(chosen.get("tunic", ""))
 	for r: String in ["hat", "trim", "sash"]:
-		var may := String(tint.get(r, "")).split("|")
-		if may.size() > 1 and chosen[r] == chosen.get("tunic", ""):
-			chosen[r] = may[(may.find(chosen[r]) + 1) % may.size()]
+		var may: PackedStringArray = String(tint.get(r, "")).split("|")
+		var its := String(chosen.get(r, ""))
+		if may.size() > 1 and its == gown:
+			chosen[r] = may[(may.find(its) + 1) % may.size()]
 	for r: String in tint:
 		var c := String(chosen[r])
 		if beggar and r != "trim":
