@@ -1,4 +1,4 @@
-# Result 1223_113221_dungeons-batch3c (part, 2 to come, 12:18 UTC, by GT8)
+# Result 1223_113221_dungeons-batch3c (part, 1 to come, 12:21 UTC, by GT8)
 - branch: claude/pc-one-batch3@31a91c20; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -10,6 +10,7 @@
 | test_nature | 0 | 142 | 0 | 0 |
 | test_settlement_dress | 0 | 90 | 0 | 0 |
 | test_settlement_looks | 0 | 70 | 0 | 0 |
+| test_settlement_reasons | 0 | 233 | 0 | 1 |
 | test_shipped_cache | 1 | 54 | 0 | 0 |
 | test_shipped_cache_fresh | 0 | 160 | 0 | 1 |
 | test_stealth_gather_integrated | 0 | 3 | 0 | 0 |
@@ -44,6 +45,12 @@ FIRST_LOOK_SUMMARY: passed=15 failed=0
 **test_settlement_looks** (rc=0, 70 s)
 ```
 SUMMARY 10/10
+```
+
+**test_settlement_reasons** (rc=0, 233 s)
+```
+SETTLEMENT REASONS: PASS (53 passed, 0 failed)
+SUMMARY 53/53
 ```
 
 **test_shipped_cache** (rc=1, 54 s)
