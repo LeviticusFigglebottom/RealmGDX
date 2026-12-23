@@ -942,6 +942,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		journey["experience_goods"] = _give_experience_goods(int(join_slots[0]) if not join_slots.is_empty() else 0, String(journey["experience"].get("id", "")))
 
 	sync_weather_to_world("", _current_chronicle_tick(), false)
+	if overrides.has("time.start_season"):  # cloud WE: the season he chose holds for the day he begins on, not for the calendar's first
+		weather_sim.apply_knobs({"time.start_season": overrides["time.start_season"]})
 	weather_sim.prime_ground()             # cloud WE: a winter start opens on its snow, a wet spring on its mud
 	var req_weather := String(opts.get("weather", "")).strip_edges().to_lower()
 	if req_weather != "" and req_weather != "auto":

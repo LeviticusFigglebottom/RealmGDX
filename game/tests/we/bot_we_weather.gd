@@ -10,6 +10,7 @@ extends SceneTree
 ##   WB2  in foul weather at least two people fewer are out than at the same hours in fair weather, hour against hour
 ##   WB3  the journey over the hills asks longer, or is shut, on some day, and the screen says why
 ##   WB4  F5 and F9 half way: the same weather, ground and forecast
+##   WB6  the season chosen in the menu is the one he meets
 ##   WB5  no script errors in his way, no orphan nodes
 
 const LJ := preload("res://tests/life/life_journey.gd")
@@ -185,6 +186,8 @@ func _run() -> void:
 	if not bool(j["ok"]):
 		quit(1)
 		return
+	var chosen := "winter" if mode == "month" else "autumn"
+	_gate("WB6", v.session.weather_sim.season.to_lower() == chosen, "the season he chose is the one he begins in", [chosen, v.session.weather_sim.season])
 	await _frames(30)
 	var days := 30 if mode == "month" else (2 if mode == "save" else 7)
 	var looks := [9, 15] if mode == "month" else [6, 9, 12, 15, 18, 21]

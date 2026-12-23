@@ -102,6 +102,7 @@ func _let_go() -> void:
 ## to the side first when it lies behind her. True when she came within `near`.
 ## The way a rider with eyes takes toward `want`: straight on, or round what stands before her, keeping to the side he chose.
 var _side := 1.0
+var _trail: Array[Vector3] = []          # where he rode, a point every two metres
 
 func _round(hb: HorseBody, want: Vector3) -> Vector3:
 	if hb._blocked_along(want, 2.5) == &"":
@@ -117,6 +118,8 @@ func _round(hb: HorseBody, want: Vector3) -> Vector3:
 func _ride(to: Vector3, near: float, seconds := 60.0) -> bool:
 	var hb := _vm().body(slot, String(_vm().riding.get(slot, "")))
 	for i in int(seconds * 60.0):
+		if _trail.is_empty() or _trail.back().distance_to(hb.global_position) > 2.0:
+			_trail.append(hb.global_position)
 		var want := Vector3(to.x - hb.global_position.x, 0.0, to.z - hb.global_position.z)
 		if want.length() <= near:
 			_let_go()
@@ -219,6 +222,11 @@ func _take_ride_tie() -> void:
 		and _vm().body(slot, HID).global_position.distance_to(at) < 1.5, "moved %.1f, now %.2f off, riding %s" % [moved, _vm().body(slot, HID).global_position.distance_to(at), _vm().riding])
 	_ok("SAVE", "and she is still not his", not _vm().owns_horse(slot) and String(HorseBook.of(v.session).other(slot, HID)["st"]) == "taken")
 	home = _vm().rails[HID]["stand"]
+	var way := _trail.duplicate()            # home by the way he came
+	way.reverse()
+	for p: Vector3 in way:
+		if _vm().body(slot, HID).global_position.distance_to(home) > 6.0:
+			await _ride(p, 1.6, 12.0)
 	var back := await _ride(home, 6.0)
 	_ok("TIE", "the move keys bring her home", back)
 	await _key(&"interact")
@@ -302,7 +310,7 @@ func _hollow() -> void:
 	await _frames(6)
 	_ok("HOLLOW", "the post at Stag Hollow has words", _words().contains("Read the post"), _words())
 	await _key(&"interact")
-	_ok("HOLLOW", "and can be read", LJ.card_ids(v).size() == 1 and String(v.hud_orchestrator.interaction_card.get(&"visible")) == "true")
+	_ok("HOLLOW", "and can be read", LJ.card_ids(v).size() == 1 and bool(v.hud_orchestrator.interaction_card.get(&"visible")))
 	await _card("leave")
 	await LJ.walk_to(self, v, hl._ground_pos(v, "stag_hollow"), 0.0)
 	await _frames(6)
