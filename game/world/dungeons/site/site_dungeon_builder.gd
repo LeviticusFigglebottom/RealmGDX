@@ -3506,15 +3506,16 @@ class _B extends RefCounted:
 
 	func _life() -> void:
 		var growth := String(amb.get("growth", ""))
+		var hang := float(KD.get("hang", 0.5))          # how far growth hangs in this kind of place: a kept hall has none, a drowned one its fill; under 0 never, not by the way in either
 		for id: String in room_ids:
 			var rm: Dictionary = rooms[id]
 			if moist > 0.35:
 				_moss_floor(rm, moist)
 				_puddles(rm, int(moist * 4.0))
-				_hang(rm, &"hmoss", moist * 0.03, 7)
+				_hang(rm, &"hmoss", moist * 0.03, 7, maxf(hang, 0.2) if hang >= 0.0 and id == String(L.get("entry", "")) else hang)     # by the way in the damp comes in
 				_seeps(rm, int(moist * 6.0))
 			if growth == "root":
-				_hang(rm, &"root", 0.02, 8)
+				_hang(rm, &"root", 0.02, 8, maxf(hang, 0.15) if hang >= 0.0 else hang)        # roots come through any roof, in few places
 			if fluid == "ice" or bool(amb.get("cold", false)):
 				_frost(rm)
 			if moist > 0.5:
@@ -3564,7 +3565,11 @@ class _B extends RefCounted:
 					put(x, y, z, &"seep")
 			(anchors.seeps as Array).append(Vector3(x, fy + 30, z))
 
-	func _hang(rm: Dictionary, g: StringName, p: float, maxlen: int) -> void:
+	## `share` 0..1: of the roof that could bear a curtain, how much does (fewer curtains, not thinner ones).
+	func _hang(rm: Dictionary, g: StringName, p: float, maxlen: int, share := 1.0) -> void:
+		if share <= 0.0:
+			return
+		var bare := lerpf(0.88, 0.68, share)
 		var lo: Vector3i = rm.lo
 		var hi: Vector3i = rm.hi
 		var fy := int(rm.fy)
@@ -3572,14 +3577,14 @@ class _B extends RefCounted:
 		for z in range(lo.z, hi.z):
 			for x in range(lo.x, hi.x):
 				var clump := VoxelVolume.value_noise(x / 7.0, z / 7.0, 53)
-				if clump < 0.68 or VoxelVolume.hash3(x, z, 51) >= p * 14.0:
+				if clump < bare or VoxelVolume.hash3(x, z, 51) >= p * 14.0:
 					continue
 				var y := fy + HEAD
 				if not air(x, y, z):
 					continue
 				while y < size.y - 1 and air(x, y, z):
 					y += 1
-				var ln := mini(int(maxlen * clampf((clump - 0.6) * 4.0, 0.3, 1.0)) - int(VoxelVolume.hash3(x, z, 52) * 3.0), y - fy - (DungeonSpace.FIGHT_H + 1 if _on_fight(rm, x, z) else HEAD + 2))
+				var ln := mini(int(maxlen * clampf((clump - bare + 0.08) * 4.0, 0.3, 1.0)) - int(VoxelVolume.hash3(x, z, 52) * 3.0), y - fy - (DungeonSpace.FIGHT_H + 1 if _on_fight(rm, x, z) else HEAD + 2))
 				for k in range(1, ln):
 					put(x, y - k, z, g)
 

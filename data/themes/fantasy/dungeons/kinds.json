@@ -1,6 +1,7 @@
 {
  "kinds": {
   "barrow": {
+   "hang": 0.8,
    "origin_story": "crypt",
    "style": "axial",
    "entrance": "barrow_mound",
@@ -128,6 +129,7 @@
    "links": "stair"
   },
   "catacomb": {
+   "hang": 0.35,
    "origin_story": "crypt",
    "style": "lattice",
    "entrance": "crypt_stair",
@@ -253,6 +255,7 @@
    }
   },
   "cave": {
+   "hang": 1,
    "origin_story": "cave",
    "style": "organic",
    "entrance": "cave_mouth",
@@ -376,6 +379,7 @@
    }
   },
   "mine": {
+   "hang": 0.12,
    "origin_story": "mine",
    "style": "drift",
    "entrance": "mine_adit",
@@ -506,6 +510,7 @@
    }
   },
   "ruin_hideout": {
+   "hang": 0.9,
    "origin_story": "ruin_keep",
    "style": "compound",
    "entrance": "ruined_stair",
@@ -629,6 +634,7 @@
    "links": "stair"
   },
   "sunken_temple": {
+   "hang": 1,
    "origin_story": "crypt",
    "style": "concentric",
    "entrance": "temple_steps",
@@ -758,6 +764,7 @@
    }
   },
   "delve_hold": {
+   "hang": 0,
    "origin_story": "mine",
    "style": "great_halls",
    "entrance": "hold_gate",
@@ -891,6 +898,7 @@
    }
   },
   "spire": {
+   "hang": 0.1,
    "origin_story": "ruin_keep",
    "style": "stack",
    "entrance": "tower_door",
@@ -1013,6 +1021,7 @@
    "links": "spiral"
   },
   "sewer": {
+   "hang": 0.5,
    "origin_story": "sewer",
    "style": "channel_grid",
    "entrance": "sewer_grate",
@@ -1131,6 +1140,7 @@
    "links": "ladder"
   },
   "warren": {
+   "hang": 0.4,
    "origin_story": "cave",
    "style": "burrow",
    "entrance": "warren_hole",
@@ -1244,6 +1254,7 @@
    "links": "drop"
   },
   "flooded_depth": {
+   "hang": 1,
    "origin_story": "cave",
    "style": "terraced",
    "entrance": "drowned_shaft",
@@ -1369,6 +1380,7 @@
    }
   },
   "lava_depth": {
+   "hang": -1,
    "origin_story": "cave",
    "style": "terraced",
    "entrance": "smoking_vent",
@@ -1494,6 +1506,7 @@
    }
   },
   "lair": {
+   "hang": 0.5,
    "origin_story": "cave",
    "style": "den",
    "entrance": "lair_mouth",
@@ -1612,6 +1625,7 @@
    }
   },
   "crypt": {
+   "hang": 0.4,
    "origin_story": "crypt",
    "style": "compound",
    "entrance": "mausoleum_door",
@@ -1746,6 +1760,7 @@
    }
   },
   "dragon_roost": {
+   "hang": -1,
    "origin_story": "cave",
    "style": "den",
    "entrance": "roost_ledge",
@@ -1871,6 +1886,7 @@
    "merge": 0.35
   },
   "beast_nest": {
+   "hang": 0.5,
    "origin_story": "cave",
    "style": "den",
    "entrance": "nest_hole",
@@ -1996,6 +2012,7 @@
    "merge": 0.4
   },
   "insect_hive": {
+   "hang": 0.15,
    "origin_story": "cave",
    "style": "burrow",
    "entrance": "hive_mound",
@@ -2117,6 +2134,7 @@
    }
   },
   "oubliette": {
+   "hang": 0.2,
    "origin_story": "ruin_keep",
    "style": "lattice",
    "entrance": "gaol_hatch",
@@ -2250,6 +2268,7 @@
    }
   },
   "smugglers_cove": {
+   "hang": 0.6,
    "origin_story": "cave",
    "style": "terraced",
    "entrance": "sea_cave_mouth",
@@ -2384,6 +2403,7 @@
    }
   },
   "haunted_manor": {
+   "hang": 0,
    "origin_story": "ruin_keep",
    "style": "great_halls",
    "entrance": "manor_steps",
@@ -2516,6 +2536,7 @@
    }
   },
   "ice_cavern": {
+   "hang": -1,
    "origin_story": "cave",
    "style": "terraced",
    "entrance": "ice_mouth",
@@ -2653,6 +2674,7 @@
    }
   },
   "fey_hollow": {
+   "hang": 1,
    "origin_story": "cave",
    "style": "organic",
    "entrance": "root_door",
@@ -2776,6 +2798,7 @@
    "merge": 0.55
   },
   "cult_shrine": {
+   "hang": 0.1,
    "origin_story": "cult_den",
    "style": "concentric",
    "entrance": "shrine_porch",
@@ -2914,6 +2937,7 @@
    }
   },
   "siege_tunnel": {
+   "hang": 0.12,
    "origin_story": "mine",
    "style": "drift",
    "entrance": "sap_head",
@@ -3046,6 +3070,7 @@
    }
   },
   "vault_library": {
+   "hang": 0,
    "origin_story": "ruin_keep",
    "style": "lattice",
    "entrance": "library_door",
