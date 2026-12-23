@@ -60,7 +60,7 @@
  },
  "bosses": [
   {
-   "id": "barrow_king", "body": "boss_barrow_king", "sim_archetype": "barrow_wight", "kinds": ["barrow", "catacomb", "crypt"], "factions": ["restless_dead"], "bodies": ["barrow_wight", "draugr", "mummy", "kurgan_guardian"],
+   "id": "barrow_king", "sim_archetype": "barrow_wight", "kinds": ["barrow", "catacomb", "crypt"], "factions": ["restless_dead"], "bodies": ["barrow_wight", "draugr", "mummy", "kurgan_guardian"],
    "named": true, "hp_k": 3.4, "poise": 70,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
@@ -369,7 +369,7 @@
    "endings": [{"id": "smoke_it_out", "kind": "starve", "needs_known": false, "forfeit_reward": false, "result": "sealed"}]
   },
   {
-   "id": "gaoler", "body": "boss_gaoler", "sim_archetype": "troll_matriarch", "kinds": ["oubliette"], "factions": [], "bodies": ["bandit", "revenant_soldier", "tyrant_guard", "deserters", "rot_hulk"], "any_body": true,
+   "id": "gaoler", "sim_archetype": "troll_matriarch", "kinds": ["oubliette"], "factions": [], "bodies": ["bandit", "revenant_soldier", "tyrant_guard", "deserters", "rot_hulk"], "any_body": true,
    "named": true, "hp_k": 3.0, "poise": 70,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
@@ -380,7 +380,7 @@
    "endings": [{"id": "open_the_cells", "kind": "free", "needs_known": true, "forfeit_reward": false, "result": "slain"}]
   },
   {
-   "id": "grey_lady", "band_k": 0.7, "body": "boss_grey_lady", "sim_archetype": "barrow_wight", "kinds": ["haunted_manor", "crypt"], "factions": [], "bodies": ["restless_ghost", "shard_wraith", "echo_spirit", "revenant_soldier"], "any_body": true,
+   "id": "grey_lady", "band_k": 0.7, "sim_archetype": "barrow_wight", "kinds": ["haunted_manor", "crypt"], "factions": [], "bodies": ["restless_ghost", "shard_wraith", "echo_spirit", "revenant_soldier"], "any_body": true,
    "named": true, "hp_k": 2.8, "poise": 30,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 0.9, "sig": "gaze", "sig2": "heavy", "room": []},
