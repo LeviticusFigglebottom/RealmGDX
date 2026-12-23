@@ -95,6 +95,11 @@ Struck from the candidate list, because they work (read): the heir (`n/valley_fa
 
 ## Plan 3: a loyal companion who falls leaves you their house
 
+**Built (`claude/cloud-x-life-heir`, `test_life_inheritance`, rules H8-H11 in `test_m_valley_homes_rules`).** Differences from the plan below:
+- A claimed house becomes the hearth only if it is the first; else the family stays where it lives until you sleep there.
+- An heir's succession already claims an open will (`valley_causal_ripples.gd:1347`) without the door; `reckon` now starts the weeks for such a house.
+- The board's line is `record_notable_death`'s own notice, reworded; no second one is written.
+
 - **Exists:** a live death, `ValleyWarBand._member_fell` (`game/combat/warband/valley_war_band.gd:1027`) -> `resolve_companion_defeat` (:1044); each companion has a `person_id`; the whole will: `npc_owner_id`, `will_heir_slot`, `record_notable_death`, `claim_inheritance` with its tax, all saved in `PROG`; houses as data rows (`data/progression/valley_homes.json`).
 - **Link:**
   1. A third row: `{"site": "cottage_back_ne", "label": "Alden's Cottage", "price": 260, "upkeep": 14, "holder": "comp_alden"}`. That cottage has no resident and no other reader (`valley_site_plan.gd:250`). `ensure_houses` (`valley_homes.gd:182`) writes the holder's `person_id` and name and `available_for_sale: false`. Old saves gain the row by themselves (:179).
