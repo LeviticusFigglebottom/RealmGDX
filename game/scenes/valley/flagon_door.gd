@@ -335,6 +335,8 @@ func arrive_from_interior(entry_minute: int, elapsed_min: int) -> Dictionary:
 	res["placed"] = _stand_outside()
 	res["ok"] = true
 	last_arrival = res
+	if elapsed_min > 0 and host is LivingValley:
+		(host as LivingValley)._unsaved_s += LeaveQuestion.NOTHING_LOST_S     # what he did inside is not in the last save
 	ValleyOrientation.on_flagon_return(host, elapsed_min)
 	return res
 

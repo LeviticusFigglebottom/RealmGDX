@@ -15,7 +15,7 @@ const BY_SLOT := {"head": "helm", "torso": "tunic", "arms": "glove", "hands": "g
 const BY_THING := {
 	"cheese": "cheese", "apple": "apple", "smoked_venison": "meat", "salted_provisions": "meat", "small_beer": "flask", "waterskin": "flask", "healing_draught": "draught",
 	"bandages": "bandage", "arrow_quiver": "quiver", "bolt_case": "quiver", "torch": "torch", "lantern": "lantern", "rope": "rope", "bedroll": "rope", "ledger": "book", "books": "book",
-	"ink_quills": "quill", "quill_and_ink": "quill", "herb_satchel": "herb", "papers": "letter", "writ": "letter", "debt_note": "letter", "kin_letter": "letter", "torn_broadsheet": "letter",
+	"ink_quills": "quill", "quill_and_ink": "quill", "herb_satchel": "herb", "papers": "letter", "writ": "letter", "debt_note": "letter", "barony_chronicle_codex": "book", "silver_groat_coffer": "coins", "saint_aldric_reliquary_chalice": "flask", "kin_letter": "letter", "torn_broadsheet": "letter",
 	"lockpicks": "tools", "forge_tongs": "tools", "work_tools": "tools", "whetstone": "tools", "spade": "tools",
 }
 

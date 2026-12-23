@@ -55,6 +55,7 @@ class Func:
         self.cls, self.name, self.line = cls, name, line
         self.params, self.ret, self.static, self.body = [], None, False, []
         self.outer = None          # a lambda: the function it stands in
+        self.rest = False          # its last parameter takes all that is left (...args)
 
 
 class Cls:
@@ -63,6 +64,7 @@ class Cls:
         self.extends, self.global_name = None, None
         self.vars, self.consts, self.funcs, self.inner, self.enums = {}, {}, {}, {}, {}
         self.signals, self.enum_values = set(), set()
+        self.signal_params = {}    # signal -> [(name, type)], for tools/signal_fit
 
     def label(self):
         return self.path if self.outer is None else self.outer.label() + "." + self.name
@@ -138,9 +140,11 @@ class Parser:
                 if self.accept("extends"):
                     c.extends = self.type_name()
             elif v == "signal":
-                c.signals.add(self.next().v)
+                sig = Func(c, self.next().v, t.line)
+                c.signals.add(sig.name)
                 if self.is_("("):
-                    self.skip_parens()
+                    self.signature(sig)
+                c.signal_params[sig.name] = [(n, ty) for n, ty, _d in sig.params]
             elif v == "enum":
                 self.enum(c)
             elif v == "class":
@@ -236,7 +240,8 @@ class Parser:
         self.expect("(")
         self.depth += 1
         while self.at().v != ")":
-            self.accept("...")
+            if self.accept("..."):
+                f.rest = True
             name = self.next().v
             typ, default = None, None
             if self.accept(":="):
