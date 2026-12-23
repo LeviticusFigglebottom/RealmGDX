@@ -471,6 +471,7 @@ func lodge_at(
 		"shooter_id": shooter_id,
 		"element": spell_element,
 		"dir": flight_dir,
+		"tier": material_tier,
 	}
 	if poise >= 0.0:
 		last_hit_info["poise"] = poise

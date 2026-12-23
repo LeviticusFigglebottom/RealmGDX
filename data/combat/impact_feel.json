@@ -162,6 +162,9 @@
   "words": {
     "doc": "The target bar's line for a blow: words, not numbers (no damage-number spam). The tier is the share of the target's max health the blow took.",
     "tiers": [[0.0, "Grazed"], [0.08, "Hit"], [0.16, "Solid hit"], [0.28, "Crushing blow"]],
+    "bite_doc": "bite: how much of the blow this body feels of that way of being hurt (1 as any). At most `glances` it says so instead of the tier, stops the hand less and throws less; at least `deep` the other way.",
+    "glances": [0.5, "Glances off"],
+    "deep": [1.3, "Bites deep"],
     "blocked": "Blocked",
     "guard_break": "Guard broken!",
     "staggered": "Staggered - strike!",

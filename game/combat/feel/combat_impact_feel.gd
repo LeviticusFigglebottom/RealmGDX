@@ -99,6 +99,8 @@ static func hitstop_s(ev: Dictionary) -> float:
 			ms = float(hs.get("player_guard_broken", 140))
 		"parry":
 			ms = float(hs.get("parry", 150))
+	if glances(ev):
+		ms *= 0.4
 	ms = minf(ms, float(hs.get("max", 200)))
 	if bool(ev.get("reduced_motion", false)):
 		ms = minf(ms, float(hs.get("reduced_motion_max", 90)))
@@ -181,6 +183,9 @@ static func vfx(ev: Dictionary) -> Dictionary:
 			burst = float(hb.get("heavy", 1.0))
 		elif bool(ev.get("kill", false)):
 			burst = float(hb.get("kill", 1.0))
+	if glances(ev):                    # little goes in, little comes out
+		sc *= 0.5
+		burst = minf(burst, 0.5)
 	return {"class": cls, "scale": sc, "streak": String(ev.get("kind", "")) == "hit_dealt", "ring": ring, "burst": burst}
 
 
@@ -240,6 +245,11 @@ static func audio(ev: Dictionary) -> Array:
 	return out
 
 
+## Steel slides off a body that hardly feels it (`bite`, from the body's own weak and resist rows).
+static func glances(ev: Dictionary) -> bool:
+	return String(ev.get("kind", "hit_dealt")) == "hit_dealt" and float(ev.get("bite", 1.0)) <= float(((doc().get("words", {}) as Dictionary).get("glances", [0.0]) as Array)[0])
+
+
 ## The target bar's word for a blow on an enemy (no number).
 static func word(ev: Dictionary) -> String:
 	var w: Dictionary = doc().get("words", {})
@@ -256,6 +266,10 @@ static func word(ev: Dictionary) -> String:
 		return String(w.get("riposte", "Riposte!"))
 	if bool(ev.get("staggered", false)):
 		return String(w.get("staggered", "Staggered"))
+	if glances(ev):
+		return String((w["glances"] as Array)[1])
+	if w.has("deep") and float(ev.get("bite", 1.0)) >= float((w["deep"] as Array)[0]):
+		return String((w["deep"] as Array)[1])
 	var frac := float(ev.get("damage_frac", 0.0))
 	var best := "Hit"
 	for t_v: Variant in w.get("tiers", []):
