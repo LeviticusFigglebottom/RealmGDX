@@ -11,12 +11,14 @@ extends SceneTree
 ##           the realm's regard falls; the drum and the pay stop; he goes back into the ranks and serves what he owes.
 ##   MISS    the first war again: he does not answer the drum: a fine out of his pay and a mark; the next drum's card says
 ##           what a second time is; he stays away again: struck off.
+##   FELL    the first war again: he walks into theirs and does not strike: brought down, carried off; that is no desertion;
+##           the card says so, and life goes on at the inn.
 ##   PEACE   "The Open World" (the default world, no war): the garrison honestly said; the roll and the pay; a drum never
 ##           beats; a term served to its end: the discharge, the sum on top, the regard.
 ##   WALK    the default world: walks out at the post, after the card named the price; wanted; F5/F9 as a deserter; pays
 ##           the fine: struck clean, the watch's charge gone, the coin in the realm's treasury; may sign again.
 ##   ABSENT  the default world: never answers the roll; warned; struck off without a word at the post.
-## U_ENLIST_ONLY=serve|field|miss|peace|walk|absent runs one. U_ENLIST_SEED sets another world seed for serve and field.
+## U_ENLIST_ONLY=serve|field|miss|fell|peace|walk|absent runs one. U_ENLIST_SEED sets another world seed for serve and field.
 ##   godot --headless --path game --script res://tests/war/test_enlist_journey.gd
 ## Setup that is not a player act is printed as [SETUP]. Planted faults: docs/cloud/u/ENLIST.md.
 
@@ -55,7 +57,7 @@ func _frames(n: int) -> void:
 func _run() -> void:
 	print("== war for one who rules nothing: enlist, march, be paid, rise, desert, make good ==")
 	var only := OS.get_environment("U_ENLIST_ONLY")
-	for j: String in ["serve", "field", "miss", "peace", "walk", "absent"]:
+	for j: String in ["serve", "field", "miss", "fell", "peace", "walk", "absent"]:
 		if only == "" or only == j:
 			print("-- %s" % j.to_upper())
 			await call("_journey_" + j)
@@ -520,6 +522,34 @@ func _journey_miss() -> void:
 			break
 	_ok("MISS", "struck off as a deserter, on a card", String(_st().status) == "deserter" and _card_text().contains("Twice the drum beat"), _card_text().left(400))
 	await _close_cards()
+
+
+func _journey_fell() -> void:
+	if await _war_boot("fell", "FELL", WAR_SEED) == 0:
+		return
+	if not _ok("FELL", "the drum", await _await_drum("FELL")):
+		return
+	await _click("call_go")
+	if not _ok("FELL", "the battle opens", await _await_battle()):
+		return
+	var vb := ValleyBattle.of(v)
+	var falls0 := v._defeat_seq
+	var t_end := Time.get_ticks_msec() + 240000
+	while vb.is_active() and v._defeat_seq == falls0 and Time.get_ticks_msec() < t_end:
+		var c: Vector3 = vb.battle.center + (vb.battle.dir as Vector3) * 5.0
+		if v.player_actor.global_position.distance_to(c) > 2.0:
+			await p.run_to(c)                          # into their line, and stands there
+		await _frames(10)
+	for _i in 6000:
+		await _frames(1)
+		if _sv().card_kind() == "notice":
+			break
+	_ok("FELL", "brought down in the line and carried off: no desertion, a battle stood, the card says so", v._defeat_seq > falls0 and String(_st().status) == "serving" and int(_st().battles) == 1
+		and _card_text().contains("You were carried off it senseless"), "falls %d, %s, %s" % [v._defeat_seq - falls0, str(vb.history.back()).left(260), _card_text().left(400)])
+	await _click("go_on")
+	var t0 := p.tick()
+	await _wait(func() -> bool: return p.tick() - t0 >= 26 * 60, 30)
+	_ok("FELL", "and a day goes by at the inn as for any man", p.tick() - t0 >= 26 * 60 and String(_st().status) == "serving", p.clock())
 
 
 func _journey_peace() -> void:
