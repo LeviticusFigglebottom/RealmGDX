@@ -184,6 +184,10 @@ func _road_deeds(max_met: int) -> Dictionary:
 	var steps := 0
 	while int(out["met"]) < max_met and not _elder_earned() and steps < 1200:
 		steps += 1
+		# Lane Y keeps minutes of real play between two meetings (pacing quiet_play_s); standing is what is tested here, so
+		# each stretch of road counts as twenty seconds more of play. Which meeting comes, and where, stays Y's.
+		var ws: Dictionary = WildEncounterLog.of(v.session).slot(v.local_slot)
+		ws["play_s"] = float(ws.get("play_s", 0.0)) + 20.0
 		sc += dir * 8.0
 		if sc >= s_hi or sc <= s_lo:
 			dir = -dir
