@@ -112,7 +112,7 @@ func _first_evening(p: Variant) -> void:
 	var ids: PackedStringArray = p.card_ids()
 	p.step("E at the notice board", "%s %s" % [p.card_line(), str(ids)])
 	var top := String(ids[0]) if not ids.is_empty() else ""
-	var words := str((p.card_spec().get("choices", [{}]) as Array)[0]) if p.card_open() else ""
+	var words := str((p.card_spec().get("choices", []) as Array).slice(0, 1)) if p.card_open() else ""
 	if top == "accept:story:halls":
 		await p.press_card(top)
 	await p.idle(1.5)
