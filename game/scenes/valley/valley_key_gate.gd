@@ -63,9 +63,18 @@ static func _fight_now(host: Object) -> StringName:
 		var d := p.distance_to(a.global_position)
 		if bool(r.get("boss", false)) and d <= BOSS_M:
 			return &"boss"
-		if d <= FIGHT_M:
+		if d <= FIGHT_M and out == &"" and int(r.get("target_slot", 0)) >= 0 and not _walled_off(a, r["point"]):
 			out = &"foes"
 	return out
+
+
+## A wall stands between them: someone awake in the next room is no fight yet, and the player could not know why the key is dead.
+static func _walled_off(a: Node3D, p: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(a.global_position + Vector3.UP * 1.4, p, 1)
+	if a is CollisionObject3D:
+		q.exclude = [(a as CollisionObject3D).get_rid()]
+	var hit := a.get_world_3d().direct_space_state.intersect_ray(q)
+	return not hit.is_empty() and (hit["position"] as Vector3).distance_to(p) > 0.8
 
 
 ## May `t` (an InteractPick candidate) be used in the fight he is in?

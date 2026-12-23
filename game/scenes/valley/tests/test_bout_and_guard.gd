@@ -137,6 +137,21 @@ func _bouts() -> void:
 			await process_frame
 			await process_frame
 			by["%s %d m" % ["boss" if boss else "foe", int(at)]] = [String(ValleyKeyGate.fight_on(lv)), lv.interact_prompt() == ""]
+	foe["boss"] = false
+	foe["feet"] = a.global_position + Vector3(3.0, 0.0, 0.0)
+	foe["point"] = (foe["feet"] as Vector3) + Vector3.UP
+	var wall := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	cs.shape = BoxShape3D.new()
+	(cs.shape as BoxShape3D).size = Vector3(0.2, 6.0, 8.0)
+	wall.add_child(cs)
+	lv.add_child(wall)
+	wall.global_position = a.global_position + Vector3(1.4, 0.0, 0.0)
+	await _phys(3)
+	await process_frame
+	_ok("BT4", ValleyKeyGate.fight_on(lv) == &"", "a foe awake behind a wall is no fight")
+	wall.queue_free()
+	await _phys(3)
 	# the Flagon's door, with the same foe two metres behind him
 	var stood := a.global_position
 	var fd := FlagonDoor.of(lv).entry()
