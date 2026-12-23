@@ -56,13 +56,19 @@ and more, and she does not.
 - `tests/we/test_we_water_unit.gd`: rise and fall; on one page of river, at three heights, each half metre compared between drawn sheet and rule,
   and the brim against the bank; the current; the horse's own answers metre by metre.
 - `tests/we/test_we_water_e2e.gd`: a journey by keys, on foot and mounted, with F5 and F9 in the flood.
-- `RESULTS`
+- Neighbours run: `test_horse_river`, `test_horse_ride` 71/71, `test_n_water_e2e` 60/60, `test_far_water` 12, `test_we_ice_e2e` 22/22, `test_water`,
+  `test_swim_and_needs` 36/36, `test_hub_bridge_ridden`: all pass.
+@@MORE
 
 ## Not proved, and open
-- **Look.** Headless only; no picture was rendered. The PC should look at the flood's colour, the brim along the banks at half height, the
+- **Look.** One stretch was rendered at three heights with OpenGL on llvmpipe (NOT GPU-verified, plain grass for ground, and with the shader's
+  depth-reading branch off, since it does not work there): the shader compiles, the brim climbs the bank without a gap, green turns to brown. The
+  brown was made lighter after that. The PC should look at the flood's colour, the brim along the banks at half height, the
   60 m where it changes at Belorgard's border, and the far water: past the near pages it keeps its old colour and level.
 - **Sound** was not listened to.
 - **A thaw alone hardly shows.** Deep snow melting in spring brings the river to 0.16, which still counts as low. `_step_ground` gives it
   `mini(300, melted / 3)` an hour, and that is the lane lead's number.
 - 14 of 16 places on the tested page let a horse over within 24 m. At the other two the rider has to look farther.
+- **Cost.** A page of river has 11 % more water corners and takes some 10 to 25 % longer to mesh, on a worker (measured on a busy box). No frame
+  time was measured in the country.
 - The horse's swim is her walking clip with her back at the water; there is no swimming clip.
