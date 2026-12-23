@@ -14,6 +14,7 @@ extends SceneTree
 ##   VW8       some days on: what came of the choice is told once, with its thanks
 ##   VW9       the old rule planted back: the same survey finds the home town's people (the survey can fail)
 ##   VW10      no SCRIPT ERROR
+##   VW11      grain given in a famine (by code) is the Chronicle's own relief
 ##
 ## Run: godot --headless --path game --script res://tests/wild/test_onward_villages.gd   (some minutes)
 
@@ -245,7 +246,7 @@ func _follower_m() -> float:
 ## Walks up to somebody out and about and presses E when the HUD says their name: {who, said (lines and menu)}.
 func _talk() -> Dictionary:
 	for a: ValleyResidents.Agent in v.ai_director.residents.agents:
-		if a.phase != ValleyResidents.PH_AT or a.activity == "stall_front" or a.age == "child":
+		if a.phase != ValleyResidents.PH_AT or a.activity == "stall_front" or a.age == "child" or a.zone.begins_with("inn") or a.pos.length() > 50.0:
 			continue
 		var want := "Talk to " + a.speaker
 		for _i in 2:
@@ -262,9 +263,9 @@ func _talk() -> Dictionary:
 				for m: Dictionary in t.last_response.get("menu", []):
 					said += "[%s] " % String(m.get("label", ""))
 				var open := t.is_open()
-				await p.close_all()
-				return {"who": a.speaker if open else "", "said": said}
-	return {"who": "", "said": ""}
+				var shut: int = await p.close_all()          # Esc leaves the talk (it opened the menu over it after any trip)
+				return {"who": a.speaker if open else "", "said": said, "shut": shut < 99 and not t.is_open()}
+	return {"who": "", "said": "", "shut": false}
 
 
 ## Meets the elder of the town stood in: everything asked, the first trouble answered with `prefer` when it can be.
@@ -335,11 +336,9 @@ func _run() -> void:
 		"at home the home town's people are met and no elder", "%d names, waiting %s, %d prompts" % [home_names.size(), str(home0["waiting"]), (home0["words"] as Dictionary).size()])
 	# One of them joins him first (his terms are another test's: the asking is by code), to see him come along.
 	var cl := ValleyLife.of(v).provider("companions") as ValleyCompanionLife
-	cl.set(&"_asking", "comp_bram")
-	var joined := bool(v.session.progression.companion_party.recruit_companion(0, "comp_bram").get("ok", false))
-	cl.set(&"_asking", "")
-	home_names.erase("Bram Ironheel")
-	(home0["waiting"] as Array).erase("comp_bram")
+	var joined := bool(cl.try_recruit(v, "comp_maren").get("ok", false))
+	home_names.erase("Sister Maren")
+	(home0["waiting"] as Array).erase("comp_maren")
 	await p.frames(150)
 	var got := {}
 	for leg: Array in [["a", 1, ["measure", "keep"]], ["b", 3, ["days", "row"]]]:
@@ -355,15 +354,16 @@ func _run() -> void:
 		var bad := _of_home(s)
 		_gate("VW2." + tag, (s["people"] as Array).size() == home0["people"].size() and bad.is_empty() and String(ValleyMounts.of(v).prompt_for(0)) == "" and v._last_district_name.contains("Belorgard") == false,
 			"nobody of the home town stands there or is on the HUD", "met %s | there: %s | %d prompts | '%s'" % [str(bad), ", ".join((s["people"] as Array).slice(0, 6)), (s["words"] as Dictionary).size(), v._last_district_name])
-		_gate("VW2c." + tag, joined and _follower_m() < 25.0, "who travels with him has come along", "Bram Ironheel %.0f m from him" % _follower_m())
-		var talk := await _talk()
-		_gate("VW2d." + tag, String(talk["who"]) != "" and String(talk["who"]) in (s["people"] as Array) and not String(talk["said"]).contains("Belorgard"),
-			"somebody of that town talks, and speaks of that town", str(talk).left(420))
+		_gate("VW2c." + tag, joined and _follower_m() < 25.0, "who travels with him has come along", "Sister Maren %.0f m from him" % _follower_m())
 		if tag == "a":
 			print("  prompts there: ", (s["words"] as Dictionary).keys())
 		var m := await _meet(tag, leg[2])
 		m["people_there"] = s["people"]
 		got[tag] = m
+		if tag == "b":                              # the morning: people are out of doors
+			var talk := await _talk()
+			_gate("VW2d." + tag, bool(talk["shut"]) and String(talk["who"]) != "" and String(talk["who"]) in (s["people"] as Array) and not String(talk["said"]).contains("Belorgard"),
+				"somebody of that town talks and speaks of that town, and Esc leaves the talk", str(talk).left(420))
 		if tag == "a":
 			var rec: Dictionary = VillagesLog.of(v.session).town(0, sid).duplicate()
 			await p.key("F5")
@@ -423,6 +423,26 @@ func _run() -> void:
 	_gate("VW8", near2 and who2 == String(a.get("who", "")) and first.contains(later) and not _card().contains(later),
 		"some days on the same person tells what came of it, once", first.left(300))
 	await p.close_all()
+	# A hungry town, by code: this valley has bread, so the famine's own trouble is put first in the words and answered.
+	var real: Dictionary = ValleyVillages.doc()
+	var hungry := real.duplicate(true)
+	var tk := AwayTown.town_key(v)
+	var fam: Array = (hungry["towns"][tk]["troubles"] as Array).filter(func(d: Dictionary) -> bool: return String(d["when"]) == "famine")
+	(fam[0] as Dictionary)["when"] = "any"
+	hungry["towns"][tk]["troubles"] = fam
+	ValleyVillages._doc = hungry
+	var rec2: Dictionary = VillagesLog.of(v.session).town(0, v.session.active_settlement_id)
+	rec2["day"] = -1
+	var gc: Dictionary = (fam[0]["choices"] as Array)[0]
+	var no0 := _villages().why_not(v.session, 0, gc)
+	v.session.surfaces.credit_goods(0, &"grain", 2 - v.session.surfaces.goods_of(0, &"grain"))
+	var food0 := float(ValleyVillages.row_of(v.session, v.session.active_settlement_id).get("food_security", 0.0))
+	var o2 := _villages().answer(v, String(fam[0]["id"]), String(gc["id"]))
+	v.session.chronicle.call(&"run_to_tick", p.chron() + 1)
+	_gate("VW11", no0 != "" and bool(o2.get("deed", false)) and v.session.surfaces.goods_of(0, &"grain") == 0 and _villages().answer(v, String(fam[0]["id"]), String(gc["id"])).is_empty(),
+		"grain given in a famine leaves the pack, is the Chronicle's own relief, and is given once", "without grain: '%s' | %s | food %.3f -> %.3f" % [no0, str(o2), food0, float(ValleyVillages.row_of(v.session, v.session.active_settlement_id).get("food_security", 0.0))])
+	ValleyVillages._doc = real
+	await p.frames(10)
 	_gate("VW10", p.trap.count == 0, "no SCRIPT ERROR", str(p.trap.lines.slice(0, 6)))
 	_end()
 
