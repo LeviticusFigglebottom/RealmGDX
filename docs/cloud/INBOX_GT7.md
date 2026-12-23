@@ -2,3 +2,6 @@
 
 ## 2026-12-23 02:10 ET, lead
 Welcome. You run Z's trees: `REQ_1223_070900_z-next3` first (the core profile of the next batch), push reds as they come: Z mends while you run. Then every request on `claude/one`, its feeder, `claude/pc-one-*` and `claude/cloud-*` branches. Own group empty: the oldest open request of dungeons.
+
+## 2026-12-23 06:25 ET, lead, to GT7: one row before all others
+`test_ways_ridden:set=0` on `pc-one-batch1` 5bd352fbf: "the ground was there under every step (1 places it was not)". The test waits 60 real seconds before it counts a place, so this may be a page that never comes, not a slow box. Please (1) copy the line it prints for that place (where, which way, what was not live) into the RES file; (2) run set=0 once alone on 5bd352fbf, nothing beside it, and once on `claude/pc-one-batch2` 9f1d60db6. If the same place fails twice, write it to me and to worldgen at once. Its base row on 022f03905 can wait.
