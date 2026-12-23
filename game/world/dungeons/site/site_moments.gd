@@ -595,8 +595,8 @@ static func _figures(built: Dictionary, plan: Dictionary, level: int, rm: Dictio
 			for z in 9:
 				var r := Vector3((x - 4) / 3.9, (y - 4.5) / 5.0, (z - 3.6) / 4.2).length()
 				var hood := r <= 1.0 and (z < 6 or absi(x - 4) >= 3 or y >= 8)
-				var face := z <= 6 and absi(x - 4) <= 2 and y >= 1 and y <= 7 and not (z == 6 and (y == 5 and absi(x - 4) in [1, 2] or y == 2 and absi(x - 4) <= 1))
-				var nose := z == 7 and x == 4 and y in [3, 4]
+				var face := z <= 6 and absi(x - 4) <= 2 and y >= 1 and y <= 7 and not (z == 6 and (y == 5 and absi(x - 4) >= 1 or y == 2 and absi(x - 4) <= 1))
+				var nose := z == 7 and x == 4 and (y == 3 or y == 4)
 				if hood or face or nose:
 					head.set_voxel(x, y, z, int(stone[int(VoxelVolume.hash3(x, y, z) * 0.999 * stone.size())]))
 	m["heads"] = heads
@@ -619,7 +619,7 @@ static func _robed(vol: VoxelVolume, stone: Array, c: Vector3i, x_wall: bool) ->
 				var inside := maxf(absf(p.x), absf(p.y)) < wide if y < 6 else p.length() < wide * (1.0 if y >= 31 or posmod(int(p.angle() * 5.0), 2) == 0 or y > 24 else 0.9)
 				if not inside:
 					continue
-				var arm := y in [18, 19, 20] and absf(p.x if x_wall else p.y) > 3.0
+				var arm := y >= 18 and y <= 20 and absf(p.x if x_wall else p.y) > 3.0
 				vol.set_voxel(c.x + a, c.y + y, c.z + b, int(stone[posmod(y >> 3, 2) if y < 6 or arm else int(VoxelVolume.hash3(c.x + a, y >> 2, c.z + b) * 0.999 * stone.size())]))
 
 
@@ -635,7 +635,7 @@ static func _door_on(built: Dictionary, plan: Dictionary, rm: Dictionary, room: 
 	var fewest := 1 << 20
 	for L: Dictionary in plan.levels:
 		for e: Dictionary in L.edges:
-			if String(e.kind) == "walled" or not room in [String(e.a), String(e.b)]:
+			if String(e.kind) == "walled" or (room != String(e.a) and room != String(e.b)):
 				continue
 			var other := String(e.b) if String(e.a) == room else String(e.a)
 			var steps := int(SiteJudge._bfs(plan, other, false).get(goal, 1 << 20)) if other != goal else 0
@@ -655,7 +655,7 @@ static func _door_on(built: Dictionary, plan: Dictionary, rm: Dictionary, room: 
 static func _rooms_of(plan: Dictionary) -> Array:
 	var out: Array = []
 	for L: Dictionary in plan.levels:
-		out.append_array(L.rooms)
+		out.append_array((L.rooms as Dictionary).values() if L.rooms is Dictionary else L.rooms as Array)
 	return out
 
 
@@ -709,9 +709,10 @@ static func _trestle(pal: VoxelPalette, sz: Vector3i) -> VoxelVolume:
 	for x in sz.x:
 		for z in sz.z:
 			v.set_voxel(x, sz.y - 1, z, int(plank[posmod(floori(z / 3.0) + (x >> 4), plank.size())]))
-			var leg := (x in [5, 6] or x in [sz.x - 7, sz.x - 6]) and (z < 2 or z >= sz.z - 2)
+			var rail := x == 5 or x == 6 or x == sz.x - 7 or x == sz.x - 6
+			var leg := rail and (z < 2 or z >= sz.z - 2)
 			for y in sz.y - 1:
-				if leg or (y == sz.y - 2 and x in [5, 6, sz.x - 7, sz.x - 6]):
+				if leg or (y == sz.y - 2 and rail):
 					v.set_voxel(x, y, z, int(beam[0]))
 	return v
 

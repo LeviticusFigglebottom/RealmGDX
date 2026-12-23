@@ -484,11 +484,12 @@ func _watchers(plan: Dictionary) -> void:
 	if st.best != null:
 		Rig.freeze_others(st.best, [])
 	var hero: RigActor = x.hero
-	hero.global_position = _stand(x, st._middle(), 0.5)
+	var mid := Vector3(st._middle().x, _way_in(x).y, st._middle().z)
+	hero.global_position = _stand(x, mid, 0.5)
 	await _until(st, "watch", 6.0)
 	await _frames(60 * 6)
 	var one := st.off_from(hero.global_position)
-	hero.global_position = _stand(x, st._middle(), 3.0)
+	hero.global_position = _stand(x, mid, 3.0)
 	await _frames(60 * 4)
 	var two := st.off_from(hero.global_position)
 	var over := await _until(st, "over", 24.0)
