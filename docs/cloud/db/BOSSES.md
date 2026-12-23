@@ -80,8 +80,6 @@ id); words: `data/themes/fantasy/dungeons/boss_text.json`; code: `game/world/dun
   the last phase, never in the dark or at tier 1; the bosses a beginner meets (`beginner`: bandit_captain, goblin_warchief, rat_king, den_mother) have none, and the lint holds it. The lint holds it to 0.6 s.
 - The rows' `tell` names the shape now on the body, for whoever draws it.
 - No stroke takes more than half of a fit hero's health at any tier (`deal_k_max`; BU15 names one that does).
-- **Shot at from outside:** until somebody has stood in his room no shot takes him past his first phase, and he says so ("Go
-  in"). Without it he could be shot dead from a window or a loft (DD7). That he steps out of the line is not built yet.
 - The place decides how hard the fight is, not the body's own scale (`body_band`): before, health ran from 11 (a
   gloom moth) to 9600 (a great wyrm). `band_k` adjusts one boss.
 - His household comes later and is weaker (`escort`): when a phase calls it (`adds`), else with the first later phase

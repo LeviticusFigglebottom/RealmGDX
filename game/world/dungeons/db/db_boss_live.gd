@@ -55,8 +55,6 @@ var hazards: Array = []               # live stones and fire: {kind, at (world),
 var sealed := false
 var _last_windup_at := -1.0
 var _gaze_at := -1.0
-var met := false                       # somebody has stood in his room (until then no shot from outside takes him past his first phase)
-var _said_afar := false
 var turned_n := 0                      # false strokes shown so far
 var _told: Dictionary = {}            # named strokes whose tell has been said (each once: the body shows it after that)
 var _cur: Dictionary = {}
@@ -203,22 +201,8 @@ func _session() -> Object:
 func _taken_k(rec: Dictionary, dtype: String, striker: int) -> float:
 	if fight == null:
 		return 1.0
-	if _afar_done(rec):
-		return 0.0
 	return fight.taken_k(dtype, float(rec.hold_t) > 0.0 and float(rec.hold_t) < 50.0, known(striker))
 
-
-## Nobody has stood in his room yet and he is at the end of his first phase: from out there he is not worn down further
-## (a window, a loft, a stair with a clear line to him: he could be shot dead without ever being met).
-func _afar_done(rec: Dictionary) -> bool:
-	if met or fight == null or fight.phases().size() < 2:
-		return false
-	var ai: MonsterAI = rec.ai
-	return ai.hp <= ai.max_hp * _afar_floor() + 0.5
-
-
-func _afar_floor() -> float:
-	return float(fight.phase_row(1).get("at", 0.5)) + 0.02
 
 
 # ------------------------------------------------------------------ the frame
@@ -250,11 +234,6 @@ func step() -> void:
 		_finish(rec)
 		return
 	var who := _nearest_row(rec)
-	if not met:
-		for row: Dictionary in best._rows:
-			var a := row.get("actor") as Node3D
-			if a != null and is_instance_valid(a) and sd.room_at(slot, a.global_position) == String(card.room):
-				met = true
 	if not engaged:
 		if who.is_empty() or sd.room_at(slot, (who.actor as Node3D).global_position) != String(card.room):
 			return
@@ -364,12 +343,6 @@ func on_hit(hit: Dictionary) -> void:
 		engaged = true
 		_say(DbBossBook.line(card, "intro"))
 	var ai: MonsterAI = rec.ai
-	if not met and not bool(hit.get("defeated", false)) and ai.hp < ai.max_hp * _afar_floor():
-		ai.hp = ai.max_hp * _afar_floor()
-		hit["hp"] = snappedf(ai.hp, 0.1)
-		if not _said_afar:
-			_said_afar = true
-			_say(DbBossBook.line(card, "from_afar"))
 	for ev: Dictionary in fight.on_hp(ai.hp / maxf(ai.max_hp, 1.0)):
 		if bool(hit.get("defeated", false)):
 			break

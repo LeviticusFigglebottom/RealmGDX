@@ -25,13 +25,17 @@ const MIN_BOSSES := 15
 static var _data: Dictionary = {}
 static var _text: Dictionary = {}
 static var _text_theme := ""
+static var _lock := Mutex.new()      # the levels' workers ask for the bosses too (own_body): one fills the table, the others wait
 
 
 static func data() -> Dictionary:
+	_lock.lock()
 	if _data.is_empty():
 		var v: Variant = DataRoot.load_json(DATA_REL)
 		_data = v if v is Dictionary else {}
-	return _data
+	var out: Dictionary = _data
+	_lock.unlock()
+	return out
 
 
 static func rules() -> Dictionary:
@@ -40,11 +44,14 @@ static func rules() -> Dictionary:
 
 ## The active theme's boss text (cached; a theme change reloads it).
 static func text() -> Dictionary:
+	_lock.lock()
 	if _text_theme != ThemeData.active_id() or _text.is_empty():
 		_text_theme = ThemeData.active_id()
 		var v: Variant = ThemeData.load_json(TEXT_SUB)
 		_text = v if v is Dictionary else {}
-	return _text
+	var out: Dictionary = _text
+	_lock.unlock()
+	return out
 
 
 ## The boss's own body: `rows` (SiteDungeonOccupants.plan's, one a body) with the boss of `plan` standing in the figure its
