@@ -1286,11 +1286,11 @@ void apply_strike(World& w, const Command& c) {
 fx player_standing(const World& w, EntityId person) { return deed_standing(w, person); }
 
 // Below a great lord's standing one may still take the seat oneself when most of the court has sworn to it: kAcclaimSworn people at least,
-// and half or more of the realm's officers (cloud U; politics.model living). The strike's own odds are drawn as ever.
+// and half or more of the realm's officers, or nobody left who would stand up for the ruler (the strike's odds at 1) (cloud U; politics.model living). The strike's own odds are drawn as ever.
 bool acclaimed(const World& w, EntityId actor, EntityId fid) {
     if (!w.P.politics_living) return false;
     const PlotOdds o = plot_odds(w, actor, fid);
-    return o.members >= kAcclaimSworn && o.officers_in * 2 >= o.officers;
+    return o.members >= kAcclaimSworn && (o.officers_in * 2 >= o.officers || o.strike >= FX_ONE);
 }
 
 // What a player in a revealed plot would suffer, by standing (sentence_plotter's own rule).

@@ -85,7 +85,7 @@ most four bodies. The Chronicle is read once an hour of its clock. One draw of i
 `start` (standing 2, so a noble or official taken over in New Journey), win the court, `strike`. It stopped at the last step for
 everybody one can begin as: `standing`, 3 needed to sit oneself, 2.0 to 2.55 at hand (64 lives tried in four presets). A claimant could be seated, never
 oneself. Now (`acclaimed`) the seat is also open from standing 2 when at least four are sworn and they are half or more of the
-realm's officers. In a great empire (30 to 50 officers) that is a long campaign; in a realm of one to four towns a few days. A nobody
+realm's officers, or nobody is left to stand up for the ruler (the strike's odds at 1). In a great empire (30 to 50 officers) that is a long campaign; in a realm of one to four towns a few days. A nobody
 cannot start one at all: he must first have a name (deeds) or an office. The odds are the strike's own.
 
 ## chronicle/

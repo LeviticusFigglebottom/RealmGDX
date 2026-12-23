@@ -2105,8 +2105,8 @@ frees a prisoner on their day (`Pardon`, caused by the sentence). NPC plotters a
   each on `POL_Plot`, as every act. Reads: `plot_state` `sentence*`, `ransom_cp`, `pardon_cp`, `escape`, `plea`, `tried_*`,
   `friends_asked`; `plot_friends(actor_id)`.
 - In a player's realm (daily, slots only) a plot whose leader has died or left the realm passes to the most ambitious of its people, or ends.
-- `strike` seats the organiser below standing 3 too (from 2, as ever) when at least 4 are sworn and they are half or more of the
-  realm's officers (`acclaimed`; `politics.model living`): the court has chosen him. The odds are the strike's own.
+- `strike` seats the organiser below standing 3 too (from 2, as ever) when at least 4 are sworn and either they are half or more of
+  the realm's officers or the strike's odds are 1 (`acclaimed`; `politics.model living`): the court has chosen him. The odds are the strike's own.
 - A coup thanks a player who stood in it without leading or sitting: fame 0.3, 400 of the new ruler's regard, and the informer's sum
   from the treasury (`plot_reward`). An informer loses 400 of the regard of each plotter given up.
 - A ruler who is a player may `expose` the plot against them (`a2` = 1: its leader hangs, else is exiled): `PlotRevealed.subkind`
