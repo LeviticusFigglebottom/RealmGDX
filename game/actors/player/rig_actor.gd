@@ -1209,6 +1209,7 @@ func _earth(pose: Dictionary) -> void:
 		_earth_on = false
 		_earth_pose = _earth_was
 		rig.set_pose(_earth_pose)
+		anim._last = _earth_pose                      # whatever he does next begins from here
 		var seg := _segment()
 		var tip: Vector3 = seg[0] if (seg[0] as Vector3).y < (seg[1] as Vector3).y else seg[1]
 		emit_anim_event(&"earth_struck", {point = tip, heavy = fsm.heavy})
@@ -1218,10 +1219,13 @@ func _earth(pose: Dictionary) -> void:
 	var c := style.clip(fsm.clip)
 	var a1 := float((c.active as Array)[1])
 	var out := smoothstep(EARTH_FREE, 1.0, (fsm.clip_t - a1) / maxf(float(c.length) - a1, 0.001))
-	rig.set_pose(RigAnimator._lerp_pose(_earth_pose, pose, out))
+	var now := RigAnimator._lerp_pose(_earth_pose, pose, out)
+	rig.set_pose(now)
 	while out > 0.01 and _steel_y() < -EARTH_IN_M - 0.005:      # (drawn out, never through)
 		out *= 0.7
-		rig.set_pose(RigAnimator._lerp_pose(_earth_pose, pose, out if out > 0.01 else 0.0))
+		now = RigAnimator._lerp_pose(_earth_pose, pose, out if out > 0.01 else 0.0)
+		rig.set_pose(now)
+	anim._last = now
 
 
 func _steel_y() -> float:
