@@ -474,14 +474,18 @@ func _composed_is_cast(sp: ValleySpellCaster) -> bool:
 	v.action_select_weapon_slot(1)
 	info["staff_in_hand"] = v._active_archetype() == "spell_staff"
 	info["composed_ok"] = bool(rec.get("ok", false))
-	sp._last_composed_exec = {}
-	var first := sp.spells_of(SLOT).size() == ValleySpellCaster.SPELLS.size()
+	var said: Array = []                         # every cast the caster was asked for: a composed one names its `form`
+	var ear := func(_slot: int, out: Dictionary) -> void: said.append("composed" if out.has("form") else "readied")
+	sp.cast_submitted.connect(ear)
 	v.action_press_cast()
 	v.action_cast_spell(1.0)
 	v.action_cast_spell_touch()
-	var by_key := not sp._last_composed_exec.is_empty() or not first
+	info["casts_by_key"] = said.duplicate()
+	var by_key := said.has("composed")
+	said.clear()
 	v.action_cast_composed(0)                    # the control: the code behind it does cast, only no key asks for it
-	info["composed_casts_in_code"] = not sp._last_composed_exec.is_empty()
+	info["composed_casts_in_code"] = said.has("composed")
+	sp.cast_submitted.disconnect(ear)
 	return by_key
 
 
