@@ -96,6 +96,16 @@ def test_through_another_class_a_bound_method_and_an_override(tmp_path):
     assert list(hits) == ["c.gd::work"]
 
 
+def test_a_namesake_that_takes_other_values_is_not_meant(tmp_path):
+    """MatterRegion's sim.discharge(cell, power, s) once led to ValleyService.discharge(slot), and through it to half the game."""
+    (tmp_path / "b.gd").write_text("class_name Other\nextends RefCounted\nfunc work(d: Dictionary) -> void:\n\td.n += 1\n", encoding="utf-8")
+    src = "extends Node\nvar b: Variant\nfunc run() -> void:\n\tb.work(%s)\nfunc go() -> void:\n\tWorkerThreadPool.add_task(run)\n"
+    for args, found in (("{}", ["b.gd::work"]), ("{}, 1", []), ("", [])):
+        (tmp_path / "a.gd").write_text(src % args, encoding="utf-8")
+        _, hits, _, _, _ = op_lint.scan(str(tmp_path), os.path.join(op_lint.ROOT, "gdx", "extension_api.json"))
+        assert list(hits) == found, args
+
+
 def test_the_baseline_may_only_shrink(tmp_path):
     base = tmp_path / "base.json"
     g = tmp_path / "g"
