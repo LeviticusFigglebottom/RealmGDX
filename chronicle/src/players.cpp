@@ -718,6 +718,17 @@ EntityId directive_war_target(const World& w, EntityId target) {
     return (e.flags & FF_ALIVE) && e.kind == FK_REALM ? target : 0;
 }
 
+// The realm a war decree is a war with. The decree names a town, and its owner is the enemy until that town changes hands:
+// then the war is known by the hour it was declared (War::since is the decree's own tick). Without this a decree war was one no
+// more once the named town had been taken: its hosts were fed by nobody, and a lost siege stood for months.
+EntityId directive_enemy(const World& w, const Directive& d) {
+    if (d.kind != DIR_DECLARE_WAR || !d.faction || id_index(d.faction) >= w.factions.size()) return 0;
+    const EntityId t = directive_war_target(w, d.target);
+    if (t && w.at_war(d.faction, t)) return t;
+    for (const War& x : w.faction(d.faction).wars) if (x.since == d.since) return x.other;
+    return 0;
+}
+
 DirectiveReject directive_check(const World& w, EntityId issuer, EntityId fid, u8 kind, EntityId target) {
     const Person* p = w.find_person(issuer);
     if (!p || !(p->flags & PF_ALIVE) || (p->flags & PF_CAPTIVE)) return DR_NO_ACTOR;
@@ -873,7 +884,7 @@ void expire_directives(World& w, Tick t) {
     for (size_t i = 0; i < w.directives.size();) {
         const Directive d = w.directives[i];
         const bool alive = id_index(d.faction) < w.factions.size() && (w.faction(d.faction).flags & FF_ALIVE);
-        if (alive && d.until > t) { ++i; continue; }
+        if (alive && (d.until > t || (d.kind == DIR_DECLARE_WAR && directive_enemy(w, d)))) { ++i; continue; }   // a war decree holds until its peace
         w.directives.erase(w.directives.begin() + (long)i);
         if (!alive) continue;
         const Faction& f = w.faction(d.faction);
@@ -1610,7 +1621,7 @@ bool directive_war(const World& w, EntityId a, EntityId b) {
     if (w.directives.empty() || !w.at_war(a, b)) return false;
     for (const Directive& d : w.directives) {
         if (d.kind != DIR_DECLARE_WAR) continue;
-        const EntityId t = directive_war_target(w, d.target);
+        const EntityId t = directive_enemy(w, d);
         if ((d.faction == a && t == b) || (d.faction == b && t == a)) return true;
     }
     return false;
@@ -1651,7 +1662,7 @@ WarTerms terms_check(const World& w, EntityId fid, u8 kind, EntityId enemy_town)
         i32 nw = 0, nl = 0;
         war_score(w, fid, enemy, &nw, &nl);
         for (const Directive& d : w.directives)
-            if (d.faction == fid && d.kind == DIR_DECLARE_WAR && directive_war_target(w, d.target) == enemy && nw + nl == 0 &&
+            if (d.faction == fid && d.kind == DIR_DECLARE_WAR && directive_enemy(w, d) == enemy && nw + nl == 0 &&
                 w.tick < war_march_tick(w, d.since)) r.why = DR_OK;
         break;
     }
@@ -1947,7 +1958,7 @@ void war_answer(World& w, Tick t) {
     for (size_t i = 0; i < w.directives.size(); ++i) {
         const Directive d = w.directives[i];
         if (d.kind != DIR_DECLARE_WAR || t != war_march_tick(w, d.since)) continue;
-        const EntityId enemy = directive_war_target(w, d.target);
+        const EntityId enemy = directive_enemy(w, d);
         if (!enemy || !w.at_war(d.faction, enemy) || !party_alive_u(w, w.faction(enemy).army)) continue;
         const std::vector<EntityId> afraid = war_answerers(w, d.faction, enemy), bound = league_marchers(w, league_with(w, d.faction, enemy));
         std::vector<std::pair<EntityId, EntityId>> come;               // {the side it joins, who comes}
@@ -2006,7 +2017,7 @@ bool war_dictate(World& w, EntityId winner, EntityId loser, EventId cause) {
 EntityId war_intercept(const World& w, const Party& a) {
     if (w.directives.empty() || !faction_alive_u(w, a.owner)) return 0;
     for (const Directive& d : w.directives) {                     // a realm a decree made war on goes out to meet the host
-        if (d.kind != DIR_DECLARE_WAR || directive_war_target(w, d.target) != a.owner || !w.at_war(a.owner, d.faction)) continue;
+        if (d.kind != DIR_DECLARE_WAR || directive_enemy(w, d) != a.owner || !w.at_war(a.owner, d.faction)) continue;
         const EntityId o = faction_alive_u(w, d.faction) ? w.faction(d.faction).army : 0;
         if (party_alive_u(w, o) && !(w.party(o).flags & PTF_IN_BUBBLE)) return o;
     }
@@ -2018,7 +2029,7 @@ void war_upkeep(World& w, Tick t) {
     std::vector<EntityId> paid;
     for (const Directive& d : w.directives) {
         if (d.kind != DIR_DECLARE_WAR) continue;
-        const EntityId enemy = directive_war_target(w, d.target);
+        const EntityId enemy = directive_enemy(w, d);
         if (!enemy || !w.at_war(d.faction, enemy)) continue;
         for (EntityId x : {d.faction, enemy}) {
             if (std::find(paid.begin(), paid.end(), x) != paid.end()) continue;
@@ -2040,7 +2051,7 @@ void war_upkeep(World& w, Tick t) {
 void drop_war_directives(World& w, EntityId a, EntityId b) {
     for (size_t i = 0; i < w.directives.size();) {
         const Directive& d = w.directives[i];
-        const EntityId t = d.kind == DIR_DECLARE_WAR ? directive_war_target(w, d.target) : 0;
+        const EntityId t = directive_enemy(w, d);
         if (t && ((d.faction == a && t == b) || (d.faction == b && t == a))) { w.directives.erase(w.directives.begin() + (long)i); continue; }
         ++i;
     }

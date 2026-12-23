@@ -272,4 +272,13 @@ meets nobody.** So "travel until robbers appear" means "repeat trips until the d
     save reloads onto the new map. Source: STATUS_V part 5. While in town: T moved the hand cart 1.5 m off the walk
     to the guild waystone; check it sits well (`docs/cloud/t/CI_LIST.md`).
 
-(60 entries: the in-world list first, then menus, themes and maps, which can be done in any order.)
+## 14. War, from the third batch (`cloud-z-next3`; chronicle DLLs rebuilt first)
+
+61. **The recruiting serjeant** (U). NJ "A Land at War". (51, 25.5) east of the training yard: his banner, his stance, the terms card;
+    then the drum's card and the line on the field. Source: `docs/cloud/u/ENLIST.md`, "Photograph".
+62. **Siege lines and walls** (U). "Rule a Realm", great crown, seed 11: declare, win, "Fight on", ride. The lines, a ladder climbed,
+    the breach, the town twenty days after. Source: `docs/cloud/u/SIEGE.md`, "Photograph".
+63. **The runner, the herald, the league** (U). The runner on the square by night, his card and his walk away; the card "how the war stands";
+    the league's row at the map table. Source: `docs/cloud/u/WAR.md`, three "Photograph" lines.
+
+(63 entries: the in-world list first, then menus, themes and maps, which can be done in any order.)
