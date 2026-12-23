@@ -3,6 +3,7 @@ extends RefCounted
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
+const _JourneyStart := preload("res://scenes/valley/journey_start.gd")
 ## Integrated M6 Multiplayer-Ready Jump-In Spawn Picker with Deterministic Generated Backgrounds.
 ## Built on canonical Step 0 `DataRoot`, `MenuFormat` (`RealmRng`), and live `Chronicle` DLL.
 ## Strictly obeys `docs/MULTIPLAYER_READY.md`:
@@ -315,17 +316,17 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 	var primary_notable_name := ruler_name
 	var primary_notable_role := "ruler"
 	# A made-up life is tied to grown townsfolk, not to the ruler (who is a tie only as a lord): they are met there (TownKin).
-	var folk := notables.filter(func(n: Dictionary) -> bool: return not String(n.get("role", "")) in ["ruler", "child"] and int(n.get("age", 16)) >= 16)
-	if folk.is_empty():
-		folk = notables
+	var folk := _JourneyStart.townsfolk(notables)
 	if not folk.is_empty():
-		var n0: Dictionary = folk[0]
+		var n0 := _JourneyStart.eldest(folk)
 		primary_notable_name = String(n0.get("name", ruler_name))
 		primary_notable_role = String(n0.get("role", "elder"))
 
 	var second_notable_name := ruler_name
-	if folk.size() >= 2:
-		second_notable_name = String((folk[1] as Dictionary).get("name", ruler_name))
+	var others := folk.filter(func(n: Dictionary) -> bool: return String(n.get("name", "")) != primary_notable_name)
+	var lenders := others.filter(func(n: Dictionary) -> bool: return String(n.get("role", "")) in ["merchant", "artisan"])
+	if not others.is_empty():
+		second_notable_name = String(((lenders if not lenders.is_empty() else others)[0] as Dictionary).get("name", ruler_name))
 
 	var hook_event := "Founded as a %s in %s under %s." % [founding_lbl, biome_lbl, realm_name]
 	if not recent_evs.is_empty():

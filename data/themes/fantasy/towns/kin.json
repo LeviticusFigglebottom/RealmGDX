@@ -1,7 +1,7 @@
 {
  "format": "realm-town-kin",
  "schema_version": 1,
- "doc": "Cloud PR part `kin` (game/world/townlife/parts/town_kin.gd, TownKin; the body is parts/kin_caller.gd): somebody of the past the player chose comes to them on the first evening, says their name, says what is between them and wants one thing. `kinds` goes by the kind of the opening tie (JourneyStart.resolve_opening_tie: debt_owed, kin, mentor, rival, heirloom, counsel); one who took over a life and answers to a lord (liege) is met by whoever they are wed to (wed), else by the one their household owes (tally). A kind: `tie` (the card's second line), `op` (what the caller thinks of the player at first, -100..100), `greets` (one is chosen by the world and the person; each says {name} and the tie), `ask` (the want), then either `pay` (coppers; `pay_word`, `later_word`, `later_said`) or `step` (a place of data/ai/belorgard_places.json: zone, anchor, index; `how` key by the interact key, pass by going there) with `accept`, `report` and `gift` (coppers given back); `item` is a thing handed over. `refuse`, `refused`, `thanks`, `after_done`, `after_refused` are the rest of the talk; `fame_done`, `fame_refused` move the name the player has in the town. `townsmen`: keys of data/ai/belorgard_residents.json, who stands in where the history knows nobody living there. Tokens: {name} the player's first name, {full} the whole of it, {caller} the caller's name, {who} the name and trade, {sum}, {gift}. A goal is at most 96 letters.",
+ "doc": "Cloud PR part `kin` (game/world/townlife/parts/town_kin.gd, TownKin; the body is parts/kin_caller.gd): somebody of the past the player chose comes to them on the first evening, says their name, says what is between them and wants one thing. `kinds` goes by the kind of the opening tie (JourneyStart.resolve_opening_tie: debt_owed, kin, mentor, rival, heirloom, counsel); one who took over a life and answers to a lord (liege) is met by whoever they are wed to (wed; wed_high for those of high_roles), else by the one their household owes (tally). A kind: `tie` (the card's second line), `op` (what the caller thinks of the player at first, -100..100), `greets` (one is chosen by the world and the person; each says {name} and the tie), `ask` (the want), then either `pay` (coppers; `pay_word`, `later_word`, `later_said`) or `step` (a place of data/ai/belorgard_places.json: zone, anchor, index; `how` key by the interact key, pass by going there) with `accept`, `report` and `gift` (coppers given back); `item` is a thing handed over. `refuse`, `refused`, `thanks`, `after_done`, `after_refused` are the rest of the talk; `fame_done`, `fame_refused` move the name the player has in the town. `townsmen`: keys of data/ai/belorgard_residents.json, who stands in where the history knows nobody living there. Tokens: {name} the player's first name, {full} the whole of it, {caller} the caller's name, {who} the name and trade, {sum}, {gift}. A goal is at most 96 letters.",
  "from_hour": 17,
  "until_hour": 22,
  "day_from_hour": 8,
@@ -21,10 +21,11 @@
  "spot": ["well", "stand", 1],
  "looks": {"ruler": "noble", "heir": "noble", "noble": "noble", "official": "noble", "scholar": "noble", "priest": "priest", "merchant": "merchant", "artisan": "smith", "guard": "guard", "soldier": "guard", "farmer": "farmer", "miner": "miner"},
  "tally_roles": ["merchant", "artisan", "farmer", "fisher", "herder", "laborer"],
+ "high_roles": ["ruler", "heir", "noble"],
  "townsmen": {"debt_owed": ["marta_quillfeather", "harl_tenpenny"], "kin": ["wendel_marsh", "edyth_barrow"], "mentor": ["odile_vane", "edyth_barrow"], "rival": ["harl_tenpenny", "dain_copper"], "heirloom": ["dain_copper", "harl_tenpenny"], "counsel": ["rowan_ash", "ser_aldric"], "tally": ["marta_quillfeather", "maelis_coin"]},
  "kinds": {
   "debt_owed": {
-   "tie": "You owe {caller} money",
+   "tie": "You owe money to {caller}",
    "op": -15,
    "pay": 24,
    "greets": [
@@ -58,7 +59,7 @@
    "report": "The candle is lit",
    "refuse": "I can't help you with that",
    "refused": "No. Well. You were always busy, even at knee height.",
-   "thanks": "Good. She would have said you are too thin. Here is {gift}. She left it for whoever came back.",
+   "thanks": "Good. She would have said you are too thin. Here, {gift}. She left it for whoever came back.",
    "after_done": "I went up as far as the first bend and saw the light. That will do for this year.",
    "after_refused": "Somebody else lit it in the end. Kin is kin, {name}, and I still have the candle's twin.",
    "fame_done": 2,
@@ -135,10 +136,10 @@
     "{name}. Forgive me, in the open street. I keep your counsel, so hear some of it: the town says that you are ill.",
     "{name}! I have looked for you in three rooms. I keep your counsel, and I would rather give it before somebody else does."
    ],
-   "ask": "Nobody has seen you at the crossroads for a month, and an empty place fills up with talk. Go and stand there, by the watch's post, only long enough to be seen.",
+   "ask": "Nobody has seen you at the granary for a month, and people who count sacks also count absences. Go and stand before the door, only long enough to be seen.",
    "accept": "Then they shall see me",
-   "step": {"at": ["crossroads", "watch_post", 1], "how": "pass", "goal": "Be seen at the crossroads, by the watch's post.", "said": "Two carters take their hats off, and a third pretends that he has none. You have been seen."},
-   "remind": "The crossroads, by the watch's post. You need not say anything. It is better if you don't.",
+   "step": {"at": ["granary", "door", 0], "how": "pass", "goal": "Be seen before the door of the granary.", "said": "Two carters take their hats off, and a third pretends that he has none. You have been seen."},
+   "remind": "The door of the granary. You need not say anything. It is better if you don't.",
    "report": "I have been seen",
    "refuse": "Let them talk",
    "refused": "As you like. Then I shall go on saying that you are well.",
@@ -169,8 +170,29 @@
    "fame_done": 2,
    "fame_refused": -2
   },
+  "wed_high": {
+   "tie": "You are wed to {caller}",
+   "op": 60,
+   "gift": 10,
+   "greets": [
+    "{name}! There you are, in the street, on foot, and alone. I am wed to you, and I had to ask a carter where you were.",
+    "{name}. We are wed, and I hear of your doings from the baker. I thought that I would come and hear them from you."
+   ],
+   "ask": "My mother's lamp hangs at the wayside shrine, and nobody of this house has been up to it since the thaw. Go yourself. When we send a servant, people see that we sent a servant.",
+   "accept": "I'll go myself",
+   "step": {"at": ["shrine", "kneel", 0], "how": "key", "prompt": "Trim the lamp", "goal": "Trim the lamp of your household at the wayside shrine, up the highroad.", "said": "You trim the wick and fill the bowl. An old woman watches you do it, and nods as if she had won something."},
+   "remind": "The wayside shrine, up the highroad. Trim the wick and fill the bowl. You have seen it done.",
+   "report": "The lamp is burning",
+   "refuse": "Send a servant",
+   "refused": "Then a servant it is, and the talk that goes with one.",
+   "thanks": "I know. There were three people at the door to tell me before you were down the hill. Here, {gift}: the old woman would have you keep it.",
+   "after_done": "The lamp was still burning this morning. I went and looked.",
+   "after_refused": "The servant spilt the oil, {name}. The lamp is still dark.",
+   "fame_done": 3,
+   "fame_refused": -2
+  },
   "tally": {
-   "tie": "Your household owes {caller} money",
+   "tie": "Your household owes money to {caller}",
    "op": 0,
    "pay": 14,
    "greets": [

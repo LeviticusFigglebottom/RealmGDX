@@ -3,4 +3,4 @@ extends "res://tests/pr/test_kin_greets.gd"
 
 
 func _part() -> String:
-	return "b"
+	return "servant"

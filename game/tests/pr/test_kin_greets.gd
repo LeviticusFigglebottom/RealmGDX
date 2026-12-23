@@ -10,9 +10,10 @@ extends SceneTree
 ##   KG05 put off or taken up, F5 and F9 keep it, and it can be finished after the load
 ##   KG06 the guided road's goal stays first; a word given has a goal line of its own where there is none
 ##   KG07 a save from before this part (no record, no `journey.kin`) opens and nobody comes
+##   KG09 where the history knows nobody of his past in the town, a townsman stands in, and waits where he is
 ##   KG08 planted fault: nobody comes, and KG01 says so
-## Split so that a run is minutes: this file (seed 11), _b and _c (seeds 23 and 5): every background; _lives: the lives taken
-## over and the compass; _refused: KG04 to KG08.
+## Split so that a run is minutes and holds few journeys: this file and _2 to _5 (every background, seeds 11, 23 and 5, three
+## a run), _servant and _ruler (the ways that take a life over, the guided one, the compass), _refused (KG04 to KG08).
 ##
 ##   godot --headless --path game --script res://tests/pr/test_kin_greets.gd   (exit = failures)
 
@@ -21,12 +22,13 @@ const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 ## What a greeting must say of each tie: written here, not read from the data.
 const SAYS := {"debt_owed": "you owe me|I lent you", "kin": "kin", "mentor": "taught you", "rival": "crossed before", "heirloom": "your grandfather's", "counsel": "I keep your counsel",
-	"wed": "wed", "tally": "you owe me"}
+	"wed": "wed", "wed_high": "wed", "tally": "you owe me"}
 const FAMILIES: Array[String] = ["history_forged", "market_craft", "culture_kin", "local_calling", "adopt_notable"]
 
 var v: LivingValley
 var la: RealmLauncher
 var u: Object
+var _said_so := ""                   # the words on his screen when he was called
 
 
 func _initialize() -> void:
@@ -95,9 +97,12 @@ func _wait_for_caller(at_hour := 17.05, most_s := 60.0) -> float:
 	await _hour(at_hour)
 	LJ.stand(v, Vector3(4.9, 0, 9.0), Vector3(0, 0, 0))
 	var t := 0.0
+	_said_so = ""
 	while t < most_s:
 		await physics_frame
 		await process_frame
+		if v.hud._status_toast_lbl != null and v.hud._status_toast_lbl.text.contains("calls your name"):
+			_said_so = v.hud._status_toast_lbl.text
 		t += maxf(root.get_process_delta_time(), 0.001)
 		var b := v.get_node_or_null(KinCaller.NODE_NAME) as KinCaller
 		if b != null and b.state == "here":
@@ -170,16 +175,16 @@ func _whole(label: String, lord := false, reload := false) -> void:
 	var came := await _wait_for_caller()
 	var rec := _rec()
 	var hour := TownLife.hour_of(v)
-	u.check(came >= 0.0 and int(rec.get("start", -1)) == TownLife.today(v) and hour >= 17.0 and hour < 22.0 and String(rec["state"]) == "due",
-		"KG01 %s: somebody comes on the first evening" % label, [came, hour, rec])
+	u.check(came >= 0.0 and int(rec.get("start", -1)) == TownLife.today(v) and hour >= 17.0 and hour < 22.0 and String(rec["state"]) == "due" and _said_so.contains(String(rec["caller"])),
+		"KG01 %s: somebody comes on the first evening" % label, [came, hour, _said_so, rec])
 	if came < 0.0:
 		return
 	var heard := await _hear()
 	var text := _card_text()
 	var full := TownKin.full_name(v)
-	print("%s | %s | %s" % [label, op.get("hook", ""), text.replace("\n", " / ")])
+	print("CHECK .... %s | %s | %s" % [label, op.get("hook", ""), text.replace("\n", " / ")])
 	var kind := String(rec["kind"])
-	var same := String(rec["caller"]) == String(op.get("partner_name", "")) and int(String(rec["pid"])) == int(op.get("partner_id", 0)) if not lord else kind in ["wed", "tally"]
+	var same := String(rec["caller"]) == String(op.get("partner_name", "")) and int(String(rec["pid"])) == int(op.get("partner_id", 0)) if not lord else kind in ["wed", "wed_high", "tally"]
 	var living := false
 	for n: Dictionary in v.session.chronicle.call(&"get_notables", 0):
 		living = living or (int(n["id"]) == int(String(rec["pid"])) and int(n["residence"]) == int(v.session.active_settlement_id) and String(n["name"]) == String(rec["caller"]))
@@ -215,62 +220,76 @@ func _whole(label: String, lord := false, reload := false) -> void:
 func _reloaded(label: String) -> bool:
 	await LJ.press(self, v, &"quick_save")
 	await _frames(10)
-	var kept := str(_rec())
+	var kept := JSON.stringify(_rec(), "", true)
 	_rec()["state"] = "over"
 	await LJ.press(self, v, &"quick_load")
 	await _frames(30)
 	ValleyOrientation.of(v).set_process(false)
-	u.check(kept == str(_rec()), "KG05 %s: F5 and F9 keep it" % label, [kept, str(_rec())])
-	return kept == str(_rec())
+	u.check(kept == JSON.stringify(_rec(), "", true), "KG05 %s: F5 and F9 keep it" % label, [kept, JSON.stringify(_rec(), "", true)])
+	return kept == JSON.stringify(_rec(), "", true)
 
 
-func _families(seed_val: int, preset: String) -> void:
-	for f: String in FAMILIES:
-		if await _begin(seed_val, f, "", preset):
+const WORLDS := {11: "old_empire", 23: "dark_age", 5: "shattered_provinces"}
+
+
+## A third of the fifteen: a journey's memory is not all given back, so a run holds few.
+func _families(from: int) -> void:
+	for i in range(from, from + 3):
+		var seed_val: int = WORLDS.keys()[i / FAMILIES.size()]
+		var f := FAMILIES[i % FAMILIES.size()]
+		if await _begin(seed_val, f, "", String(WORLDS[seed_val])):
 			var bg: Dictionary = v.session.journey["background"]
 			u.check(String(bg.get("archetype", "")) == f, "KG00 seed %d %s: that background" % [seed_val, f], bg.get("archetype", ""))
-			await _whole("seed %d %s" % [seed_val, f], f == "adopt_notable" and String((v.session.journey["opening"] as Dictionary).get("kind", "")) == "liege")
+			await _whole("seed %d %s" % [seed_val, f], String((v.session.journey["opening"] as Dictionary).get("kind", "")) == "liege")
 		else:
 			u.check(false, "KG00 seed %d %s: the journey begins" % [seed_val, f], "")
 
 
 ## Which part this run is: the other files of this name extend this one.
 func _part() -> String:
-	return "a"
+	return "1"
 
 
 func _go() -> void:
 	await process_frame
 	var part := _part()
 	u = U.new("kin_greets_" + part)
+	var t0 := Time.get_ticks_msec()
 	match part:
-		"a":
-			await _families(11, "old_empire")
-		"b":
-			await _families(23, "dark_age")
-		"c":
-			await _families(5, "shattered_provinces")
-		"lives":
-			await _lives()
+		"servant":
+			for sd: int in WORLDS:
+				await _life("servant", sd)
+			await _life("guided", 11)
+		"ruler":
+			for sd: int in WORLDS:
+				await _life("ruler", sd)
+			await _compass()
 		"refused":
 			await _refusal()
+		_:
+			await _families((int(part) - 1) * 3)
+	print("seconds: ", (Time.get_ticks_msec() - t0) / 1000)
 	quit(u.finish())
 
 
-## The ways that take a life over, and the creator's own five drives' ties that no background has (the compass).
-func _lives() -> void:
-	for way: String in ["servant", "ruler", "guided"]:
-		for sd: int in ([11, 23, 5] if way != "guided" else [11]):
-			if not await _begin(sd, "", way):
-				u.check(false, "KG00 %s seed %d: the journey begins" % [way, sd], "")
-				continue
-			await _whole("%s seed %d" % [way, sd], String((v.session.journey["opening"] as Dictionary).get("kind", "")) == "liege")
-	if await _begin(11, "history_forged"):
-		var j: Dictionary = v.session.journey
-		j["opening"] = JourneyStart_.resolve_opening_tie(v.session.chronicle, int(v.session.active_settlement_id), int(j["person_id"]), {"archetype": "adopt_notable", "id": "nobody"})
-		await _whole("the compass, seed 11")
-		var led: ItemLedger = v.session.m9_world.item_ledger
-		u.check(led.list_items(v.local_slot).any(func(it: ItemModel) -> bool: return it.base_id == "kit.compass"), "KG03 the compass is in his pack", "")
+## A way to begin that takes a life over, or leaves the guided road to the player.
+func _life(way: String, sd: int) -> void:
+	if await _begin(sd, "", way):
+		await _whole("%s seed %d" % [way, sd], String((v.session.journey["opening"] as Dictionary).get("kind", "")) == "liege")
+	else:
+		u.check(false, "KG00 %s seed %d: the journey begins" % [way, sd], "")
+
+
+## The tie only the creator's fifth drive has.
+func _compass() -> void:
+	await _begin(11, "history_forged")
+	var j: Dictionary = v.session.journey
+	(TownLifeLog.of(v.session).slot(v.local_slot)["parts"] as Dictionary).erase(TownKin.PART)
+	j["kin"] = "due"
+	j["opening"] = JourneyStart_.resolve_opening_tie(v.session.chronicle, int(v.session.active_settlement_id), int(j["person_id"]), {"archetype": "nobody", "id": "nobody"})
+	await _whole("the compass, seed 11")
+	var led: ItemLedger = v.session.m9_world.item_ledger
+	u.check(led.list_items(v.local_slot).any(func(it: ItemModel) -> bool: return it.base_id == "kit.compass"), "KG03 the compass is in his pack", "")
 
 
 const JourneyStart_ := preload("res://scenes/valley/journey_start.gd")
@@ -331,6 +350,18 @@ func _refusal() -> void:
 	await _frames(30)
 	var old := await _wait_for_caller(17.05, 15.0)
 	u.check(old < 0.0 and _rec().is_empty(), "KG07 an older save plays on without it", [old, _rec()])
+
+	v.session.journey["opening"] = {"kind": "debt_owed", "partner_id": 0, "partner_name": ""}
+	v.session.journey["kin"] = "due"
+	var in_s := await _wait_for_caller()
+	rec = _rec()
+	var spoke := in_s >= 0.0 and await _hear()
+	words = _card_text()
+	p0 = _purse()
+	await _press("pay")
+	await _close()
+	u.check(spoke and String(rec["key"]) != "" and words.contains(TownKin.full_name(v).get_slice(" ", 0)) and String(_rec()["state"]) == "done" and _purse() < p0,
+		"KG09 where the history knows nobody, a townsman of the walked town stands in", [in_s, words, _rec()])
 
 	TownKin.planted_nobody = true
 	await _begin(11, "market_craft")

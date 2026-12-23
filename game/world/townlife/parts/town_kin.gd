@@ -93,16 +93,18 @@ static func caller_of(s: Object, lv: Node) -> Dictionary:
 	var kind := String(op.get("kind", ""))
 	var me := int(j.get("person_id", 0))
 	var spouse := 0
+	var high := false
 	for n: Variant in s.get(&"chronicle").call(&"get_notables", 0):
 		if n is Dictionary and int((n as Dictionary).get("id", 0)) == me:
 			spouse = int((n as Dictionary).get("spouse", 0))
+			high = String((n as Dictionary).get("role", "")) in (doc().get("high_roles", []) as Array)
 	var folk: Array = _JourneyStart.settlement_residents(s.get(&"chronicle"), int(s.get(&"active_settlement_id")), me).filter(
 		func(p: Dictionary) -> bool: return not String(p.get("role", "")) in ["ruler", "child"] and int(p.get("age", 0)) >= 16)
 	if not kinds.has(kind):                       # a lord's own (liege), or a tie this part has no words for
 		kind = "tally"
 		for p: Dictionary in folk:
 			if spouse != 0 and int(p["id"]) == spouse:
-				return _row("wed", p)
+				return _row("wed_high" if high else "wed", p)
 		for want: Variant in doc().get("tally_roles", []):
 			for p: Dictionary in folk:
 				if String(p.get("role", "")) == String(want):
