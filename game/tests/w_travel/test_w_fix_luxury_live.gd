@@ -196,8 +196,8 @@ func _run() -> void:
 	if mm != null:
 		for g: StringName in ValleySurfaces.BASE_PRICES:
 			if ValleySurfaces.display_name(g).to_lower() == mm.get_string(1).to_lower():
-				here_ok = int(mm.get_string(3)) == _sf().sell_price(g)
-				here_detail = "%s: here %s, stall %d | %s" % [String(g), mm.get_string(3), _sf().sell_price(g), hint]
+				here_ok = int(mm.get_string(3)) == _sf().sell_price_for(p.v.local_slot, g)
+				here_detail = "%s: here %s, stall %d | %s" % [String(g), mm.get_string(3), _sf().sell_price_for(p.v.local_slot, g), hint]
 	_gate("L2", here_ok, "HERE: the waystone's 'here' is the stall's price now", here_detail)
 	var plan: Dictionary = {}
 	for d: Dictionary in ValleyRoadTravel.find(p.v).destinations(p.v.local_slot):

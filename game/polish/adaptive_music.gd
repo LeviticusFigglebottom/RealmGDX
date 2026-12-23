@@ -270,8 +270,7 @@ func _ensure_buses() -> void:
 	if _sound_bank != null:
 		_sound_bank.ensure_buses()
 		return
-	for bus_name: StringName in SoundBank.SUB_BUSES:
-		SoundBank.ensure_bus(bus_name)
+	AudioBuses.need(SoundBank.SUB_BUSES)
 
 
 func _ensure_players() -> void:

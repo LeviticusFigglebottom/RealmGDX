@@ -1318,7 +1318,7 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 				var have := _goods(slot, g)
 				if have <= 0:
 					continue                       # play review item 15: only what is in the pack
-				var unit := s.surfaces.sell_price(g) if (s != null and s.surfaces != null) else 0
+				var unit := s.surfaces.sell_price_for(slot, g) if (s != null and s.surfaces != null) else 0
 				var gl := glut_bp(g)
 				facts.append({"k": ValleySurfaces.display_name(g), "v": "%d each%s" % [unit, " (glutted)" if gl >= int(cfg("market").get("notice_at_bp", 1200)) else ""]})
 				choices.append({"id": "sell:" + String(g), "text": "Sell %d %s at %d each" % [have, ValleySurfaces.display_name(g), unit], "enabled": unit > 0, "hint": ""})
@@ -1640,7 +1640,7 @@ func _sell(slot: int, good: StringName) -> Dictionary:
 	if s == null or s.surfaces == null or have <= 0 or not (good in LAND_GOODS):
 		return {"ok": false, "line": "You have none to sell."}
 	var c0 := _purse(slot)
-	var unit := s.surfaces.sell_price(good)
+	var unit := s.surfaces.sell_price_for(slot, good)
 	var carried := have
 	if s.surfaces.exchange == null:          # a theme that barters pays in goods: no purse to run dry
 		have = mini(have, int(int(s.surfaces.market.get("merchant_coin", 0)) / maxi(1, unit)))     # as many as the purse stretches to
@@ -1656,7 +1656,7 @@ func _sell(slot: int, good: StringName) -> Dictionary:
 	if have < carried:
 		said += " " + line("buyer_part") % [have, carried]
 	if glut_bp(good) >= int(cfg("market").get("notice_at_bp", 1200)):
-		said += " " + line("buyer_glut") % [ValleySurfaces.display_name(good), s.surfaces.sell_price(good)]
+		said += " " + line("buyer_glut") % [ValleySurfaces.display_name(good), s.surfaces.sell_price_for(slot, good)]
 		s.surfaces.submit(slot, &"add_journal", {"kind": "prices", "title": "Prices: %s" % ValleySurfaces.display_name(good),
 			"body": line("glut") % ValleySurfaces.display_name(good)})
 		s.surfaces.flush()

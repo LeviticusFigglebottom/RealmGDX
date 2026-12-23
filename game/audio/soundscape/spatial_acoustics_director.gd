@@ -437,8 +437,7 @@ func _ensure_buses() -> void:
 	if _sound_bank != null:
 		_sound_bank.ensure_buses()
 		return
-	for bus_name: StringName in SoundBank.SUB_BUSES:
-		SoundBank.ensure_bus(bus_name)
+	AudioBuses.need(SoundBank.SUB_BUSES)
 
 
 func _ensure_bus_effects() -> void:
@@ -450,7 +449,7 @@ func _ensure_bus_effects() -> void:
 		_lpf_fx = AudioEffectLowPassFilter.new()
 		_lpf_fx.cutoff_hz = _cur_lpf_hz
 		_lpf_fx.resonance = 0.5
-		SoundBank.add_effect(amb_idx, _lpf_fx)
+		AudioServer.add_bus_effect(amb_idx, _lpf_fx)
 	if _reverb_fx == null:
 		_reverb_fx = AudioEffectReverb.new()
 		_reverb_fx.room_size = _cur_room_size
@@ -458,7 +457,7 @@ func _ensure_bus_effects() -> void:
 		_reverb_fx.wet = _cur_wet
 		_reverb_fx.dry = _cur_dry
 		_reverb_fx.predelay_msec = _cur_predelay_msec
-		SoundBank.add_effect(amb_idx, _reverb_fx)
+		AudioServer.add_bus_effect(amb_idx, _reverb_fx)
 
 
 func _remove_bus_effects() -> void:
@@ -467,7 +466,11 @@ func _remove_bus_effects() -> void:
 		for fx: AudioEffect in [_reverb_fx, _lpf_fx]:
 			if fx == null:
 				continue
-			SoundBank.remove_effect(amb_idx, fx)
+			var cnt := AudioServer.get_bus_effect_count(amb_idx)
+			for ei in range(cnt - 1, -1, -1):
+				if AudioServer.get_bus_effect(amb_idx, ei) == fx:
+					AudioServer.remove_bus_effect(amb_idx, ei)
+					break
 	_reverb_fx = null
 	_lpf_fx = null
 

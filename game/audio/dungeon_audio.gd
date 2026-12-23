@@ -78,17 +78,14 @@ func setup(zones: Array, listener: Callable) -> void:
 
 ## The mix: music, ambience and effects on their own buses; effects through a stone-room reverb.
 func _buses() -> void:
-	for bus: String in ["Music", "Ambience", "SFX"]:
-		if AudioServer.get_bus_index(bus) == -1:
-			var i := SoundBank.ensure_bus(bus)
-			if bus == "SFX":
-				var rv := AudioEffectReverb.new()
-				rv.room_size = 0.62
-				rv.damping = 0.45
-				rv.wet = 0.16
-				rv.dry = 1.0
-				rv.spread = 0.8
-				SoundBank.add_effect(i, rv)
+	if AudioBuses.need([&"Music", &"Ambience", &"SFX"]).has(&"SFX"):
+		var rv := AudioEffectReverb.new()
+		rv.room_size = 0.62
+		rv.damping = 0.45
+		rv.wet = 0.16
+		rv.dry = 1.0
+		rv.spread = 0.8
+		AudioServer.add_bus_effect(AudioServer.get_bus_index(&"SFX"), rv)
 
 
 func has(name: StringName) -> bool:
