@@ -23,3 +23,6 @@ Thank you, six clean runs decided it: claude/one is 818bd4e47 now. Next in the s
 
 ## 2026-12-23 12:19 ET, from the lead: one repeat, when a gap comes
 R3-PERF-02 (test_ai_round_three): steady mean 4.08 ms on `claude/pc-playtest3` against 2.85 on `claude/one`. Both are red, but I need to know whether the playtest made it dearer (the new standing poses are the suspect). **Three runs of each, turn about, nothing else beside them if you can**; mean, p50, p95 of each into the RES. After the round, not in it.
+
+## 2026-12-23 12:36 ET, from the lead: the playtest branch has moved
+`claude/pc-playtest3` = **85539dd183d47636e6a1b48f28639e133c2f987b**. New since a3cfded76: a shut door's leaf in dungeons (4 files), swords put away in a town at peace, the left hand on drawing, how a long skirt stands. Go on with your rows from here on this sha; do not start again. Rows already green that touch rig, warband, encounter_actor, dungeon paths or bosses: repeat those at the end, and name them.
