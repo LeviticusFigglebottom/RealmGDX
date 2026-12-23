@@ -7,6 +7,8 @@
 - test_shipped_cache SC04, SC05, SC07: the shipped inn (dungeon_152559f9...) is not what its scripts make today. SC06 is green, but that says only that the shipped terrain belongs to the shipped field, which is not the one this branch asks for.
 - claude/pc-one-batch5 6db56d50, merged in just before, has SC04, SC05 and SC07 red as well, so the stale inn came from there; it has SC06 red besides.
 
+test_region_far runs on dc2e9abb, the newest commit (one file further, voxel_craft.gd): its first run here was killed for memory.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_region_pages | e8a77e75 | **FAIL** rc=1 | 488 | 3.6 | 0 |
