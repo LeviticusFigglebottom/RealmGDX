@@ -1,11 +1,15 @@
-# Result 1223_114207_dungeons (part, 29 to come, 11:53 UTC, by GT8)
+# Result 1223_114207_dungeons (part, 25 to come, 11:56 UTC, by GT8)
 - branch: claude/prod-moments-one@96cb3763; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | moments_crypt | 0 | 165 | 0 | 0 |
+| moments_cult_shrine | 0 | 138 | 0 | 0 |
 | moments_delve_hold | 0 | 110 | 0 | 0 |
+| moments_fey_hollow | 0 | 149 | 0 | 0 |
 | moments_haunted_manor | 0 | 133 | 0 | 0 |
+| moments_insect_hive | 0 | 150 | 0 | 0 |
+| moments_lair | 0 | 156 | 0 | 0 |
 | moments_mine | 1 | 180 | 0 | 0 |
 | moments_siege_tunnel | 1 | 169 | 0 | 0 |
 | moments_vault_library | 0 | 130 | 0 | 0 |
@@ -15,12 +19,32 @@
 SUMMARY test_site_moments: 4 passed, 0 failed
 ```
 
+**moments_cult_shrine** (rc=0, 138 s)
+```
+SUMMARY test_site_moments: 4 passed, 0 failed
+```
+
 **moments_delve_hold** (rc=0, 110 s)
 ```
 SUMMARY test_site_moments: 3 passed, 0 failed
 ```
 
+**moments_fey_hollow** (rc=0, 149 s)
+```
+SUMMARY test_site_moments: 3 passed, 0 failed
+```
+
 **moments_haunted_manor** (rc=0, 133 s)
+```
+SUMMARY test_site_moments: 4 passed, 0 failed
+```
+
+**moments_insect_hive** (rc=0, 150 s)
+```
+SUMMARY test_site_moments: 4 passed, 0 failed
+```
+
+**moments_lair** (rc=0, 156 s)
 ```
 SUMMARY test_site_moments: 4 passed, 0 failed
 ```
