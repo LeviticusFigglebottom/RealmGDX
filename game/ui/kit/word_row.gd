@@ -208,6 +208,7 @@ func _place() -> void:
 			fit_child_in_rect(line[i], Rect2(at, y, widths[i], tall))
 			x += widths[i] + float(separation)
 		y += tall + gap
+		_link(line)
 	_lines = starts.size()
 	var want := y - gap
 	if starts.size() == 1:
@@ -218,3 +219,32 @@ func _place() -> void:
 		_height = want
 		if LayoutGuard.may(self, &"height"):
 			update_minimum_size()
+
+
+## Left and right step from one button to the next of its line. The engine goes by the shortest gap between edges: right
+## of a button, a long one a few du above it was nearer than the one beside it, and the last of a line was never reached.
+## A neighbour the page has set itself stays, and the two ends of a line stay the engine's.
+const LINKED := &"word_row_link"
+
+func _link(line: Array[Control]) -> void:
+	var prev: Control = null
+	for c: Control in line:
+		if not (c is BaseButton) or c.focus_mode == Control.FOCUS_NONE:
+			continue
+		if prev != null:
+			_lead(prev, &"focus_neighbor_right", c)
+		_lead(c, &"focus_neighbor_left", prev)
+		prev = c
+	_lead(prev, &"focus_neighbor_right", null)
+
+
+static func _lead(from: Control, side: StringName, to: Control) -> void:
+	if from == null or from is OptionButton:       # left and right step an option list
+		return
+	var now: NodePath = from.get(side)
+	if not now.is_empty() and now != from.get_meta(LINKED + side, NodePath()):
+		return
+	var path := from.get_path_to(to) if to != null else NodePath()
+	if now != path:
+		from.set(side, path)
+	from.set_meta(LINKED + side, path)

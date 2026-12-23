@@ -90,3 +90,17 @@ Every one is opened by walking up and pressing E / X unless said. All of them: C
 | Sunken Vault | pause menu, altar and its five seals, trap, Warden, alcove, folio | L | L | L |
 | Barrow, generated dungeons | prompts and the HUD only; no page of their own | - | - | - |
 
+
+## 5. The joined tree's reds, repaired (lane T fix)
+
+| What a player met | Cause | Now | Checked by |
+| --- | --- | --- | --- |
+| Return to Title with play unsaved: the question ran below the screen at every size (1016 high on 900), and after Stay the pad had no focus | the question stood under the buttons' list, which kept its height | question and buttons share the arch's scroll; Stay gives the focus back to the button that asked | `test_every_place_page*`, "leave?" rows, PF2 |
+| Inn, text 1.75 on 914x514: the pause menu was 761 high | no scroll | the buttons scroll in the arch | `test_every_place_page_inn` |
+| Vault: the pause menu's line was cut in half at every size | one line, clipped | it wraps; on the lowest canvas the small words over the name give way | `test_every_place_page_vault` |
+| Vault, 1.75 on 914x514: the prompt lay over the vitals | the prompt is wider than its column there | it stands over the bottom plates when it would touch them | `test_every_place_page_vault`, HUD rows |
+| Travel folio at 1.75: over the edge, wider with every realm seen | lines measured without the page's left border; the seen realms on one line | measured inside the frame; the realms wrap | `test_every_place_page`, `_inn` |
+| Atlas at 1.75: pins without any height, the foot cut; a second pin at 1.0 cut the foot | the pin list scrolled inside a page that scrolls; the page's height was taken before the last rows | the whole atlas scrolls, and grows with its rows | `test_every_place_page` |
+| Hub at 1.75: the d-pad passed over the button beside the focused one, or the focused row stood out of sight | the engine takes the shortest gap (a long button above wins); the outer scroll was asked before the inner list had moved | a `WordRow` links the buttons of a line; the outer scroll waits for the inner | `test_every_place_page`, PF3 |
+
+A look at one page: `PLACE_ONLY="the atlas,the hub / map" PLACE_TEXT=1.75` with any of the four suites (its count of pages then stays red).
