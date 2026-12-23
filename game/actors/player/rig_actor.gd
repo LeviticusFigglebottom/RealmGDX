@@ -947,6 +947,7 @@ func _line_step(dt: float) -> void:
 		velocity = out * 1.8 + Vector3.UP * 2.0
 		return
 	var was := l.s
+	var slid := l.slides
 	var ended := l.step(push, want_crouch, vitals.is_winded(), dt)
 	var rock := l.line as RockFace
 	if rock != null:
@@ -963,6 +964,12 @@ func _line_step(dt: float) -> void:
 				ended = &"top"
 		elif push < 0.0 and l.held() >= 1.0 and test_move(global_transform, Vector3.DOWN * 0.12):
 			ended = &"foot"
+	if l.caught and l.line.stuff != &"":
+		noise.emit(StringName("rung_%s" % l.line.stuff), global_position + Vector3.UP)
+	if l.slides != slid and ended == &"":
+		noise.emit(&"slide_on" if l.slides else &"slide_off", global_position)
+	elif slid and ended != &"":
+		l.slides = true                              # (`_leave_line` ends it)
 	vitals.spend(minf(vitals.stamina, (maxf(l.s - was, 0.0) * float(LineClimb.WIND[l.line.kind]) + float(LineClimb.HOLD_WIND[l.line.kind]) * dt) * (1.0 + l.kg / 45.0)))
 	var to := l.where()
 	if l.held() < 1.0:
@@ -993,6 +1000,9 @@ func _line_step(dt: float) -> void:
 
 func _leave_line(how: StringName) -> void:
 	var c := on_line.line
+	if on_line.slides:
+		on_line.slides = false
+		noise.emit(&"slide_off", global_position)
 	_line_was = on_line
 	_line_fade = on_line.held()
 	on_line = null

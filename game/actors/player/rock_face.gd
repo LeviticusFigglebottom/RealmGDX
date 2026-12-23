@@ -29,6 +29,7 @@ var _last := 3
 static func on_wall(parent: Node, a: RigActor, hit: Vector3, normal: Vector3) -> RockFace:
 	var f := RockFace.new()
 	f.kind = &"rock"
+	f.stuff = &""                          # (hands on stone: nothing rings)
 	f.high = 200.0
 	f.rung = 0.3
 	f.rough = a.rough_wall

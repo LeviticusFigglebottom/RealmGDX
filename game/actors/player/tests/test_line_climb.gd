@@ -10,6 +10,8 @@ extends SceneTree
 ##   LC8  in the air beside it (a save loaded there) he has it again without a key
 ##   LC9  a floor closed over the ladder keeps him under it
 ##   LC11 the hero's own blade cuts it, a spell of fire beside it lights it
+##   LC12 a hold on a rung is heard as hand and foot come to rest on it, up and down, by what the ladder is of, not while he hangs
+##        still; sliding is heard from its beginning to its end (planted: a hold heard half a rung late is found)
 ##   LC10 planted: without the rule he stands before the ladder
 ##   godot --headless --path game --script res://actors/player/tests/test_line_climb.gd
 
@@ -27,6 +29,8 @@ var _slip := 0.0
 var _off := 0.0
 var _most := 0.0
 var _what := ""
+var _heard: Array = []                 # [what, whether a pair of limbs had just come to rest, m up it]
+var _lifts := [0.0, 0.0]               # how far off its rung each pair was in the tick before
 
 
 func _initialize() -> void:
@@ -70,11 +74,27 @@ func _man(at: Vector3, kg := 0.0) -> RigActor:
 	return a
 
 
+func _on_noise(kind: StringName, _p: Vector3, a: RigActor) -> void:
+	if kind == &"land" or a.on_line == null and kind != &"slide_off":
+		return
+	_heard.append([kind, a.on_line != null and _rested(a.on_line, _lifts), a.on_line.s if a.on_line != null else -1.0])
+
+
+## Has a pair of limbs that was on its way come to a rung?
+static func _rested(l: LineClimb, before: Array) -> bool:
+	for i in 2:
+		if float(before[i]) > 0.0 and l.lifted(0.5 * i) < 0.35 and l.lifted(0.5 * i) <= float(before[i]):
+			return true
+	return false
+
+
 ## `s` seconds with the stick at `dir`; ends when `until` is true.
 func _go(a: RigActor, s: float, dir: Vector3, until := Callable()) -> float:
 	var was := {}
 	for i in int(s / DT + 0.5):
 		a.move_dir = dir
+		if a.on_line != null:
+			_lifts = [a.on_line.lifted(0.0), a.on_line.lifted(0.5)]
 		a.tick(DT)
 		await physics_frame
 		for b: StringName in [&"hand_l", &"hand_r", &"foot_l", &"foot_r", &"head"]:
@@ -99,6 +119,22 @@ func _go(a: RigActor, s: float, dir: Vector3, until := Callable()) -> float:
 	return -1.0
 
 
+## The holds heard on the way: two to each reach of his limbs (0.5 m), each as limbs came to rest.
+func _holds(way: String, metres: float) -> void:
+	var holds := _heard.filter(func(h: Array) -> bool: return h[0] == &"rung_wood")
+	var late := holds.filter(func(h: Array) -> bool: return not bool(h[1])).size()
+	_ok("LC12", holds.size() >= int(metres / 0.25) - 2 and holds.size() <= int(metres / 0.25) + 3 and late == 0 and holds.size() == _heard.size(), "%s: %d holds on %.1f m, %d of them with no limb come to rest" % [way, holds.size(), metres, late])
+	var l := LineClimb.new()
+	l.stride = 0.5
+	var missed := 0
+	for i in 20:                                    # planted: heard half a rung later than the limb came
+		l.s = 0.25 * i + 0.5 * 0.5 * LineClimb.SWING + 0.0625 + 0.001
+		missed += int(not _rested(l, [l.lifted(0.0), l.lifted(0.5)]))
+	if way == "up":
+		_ok("LC12", missed == 20, "planted: holds heard half a rung late are found (%d of 20)" % missed)
+	_heard.clear()
+
+
 func _run() -> void:
 	_root3 = Node3D.new()
 	root.add_child(_root3)
@@ -109,12 +145,16 @@ func _run() -> void:
 		_yard(3.0)
 		var a := _man(Vector3(_at - 1.2, 0.02, 0), kg)
 		var up := func() -> bool: return a.global_position.y > 2.98 and not a.climbing()
+		a.noise.connect(_on_noise.bind(a))
+		_heard.clear()
 		took.append(await _go(a, 16.0, east, up))
 		_ok("LC1", took[-1] > 0.0 and a.global_position.x > _at, "3 m, %.0f kg: on the floor above after %.1f s, at %.2f" % [kg, took[-1], a.global_position.y])
 		if kg == 0.0:
+			_holds("up", 2.05)
 			await _go(a, 0.4, Vector3.ZERO)
 			var down := func() -> bool: return a.global_position.y < 0.05 and a.on_line == null and a.global_position.x < _at - 0.8
 			var t := await _go(a, 14.0, -east, down)
+			_holds("down", 2.05)
 			_ok("LC4", t > 0.0, "from above: over the edge, down, and off from its foot after %.1f s (y %.2f)" % [t, a.global_position.y])
 		a.queue_free()
 	_ok("LC1", took[1] > took[0] * 1.1, "plate is slower: %.1f and %.1f s" % [took[0], took[1]])
@@ -125,12 +165,22 @@ func _run() -> void:
 	var b := _man(Vector3(_at - 1.0, 0.02, 0))
 	await _go(b, 3.5, east)
 	var high := b.global_position.y
+	b.on_line.line.stuff = &"iron"
+	b.noise.connect(_on_noise.bind(b))
+	_heard.clear()
 	await _go(b, 0.6, Vector3.ZERO)
 	_ok("LC5", b.on_line != null and high > 1.0 and absf(b.global_position.y - high) < 0.31, "he hangs there (his feet settle on the next rung) with the stick let go (%.2f, %.2f)" % [high, b.global_position.y])
+	var still := _heard.size()
 	b.want_crouch = true
 	await _go(b, 0.4, Vector3.ZERO)
 	b.want_crouch = false
 	_ok("LC5", b.global_position.y < high - 0.4, "crouch slides him down to %.2f" % b.global_position.y)
+	await _go(b, 0.3, Vector3.ZERO)
+	var slid := _heard.map(func(h: Array) -> StringName: return h[0])
+	_ok("LC12", still <= 1 and slid.slice(still).slice(0, 2) == [&"slide_on", &"slide_off"], "hanging still %d holds; sliding %s" % [still, slid])
+	_heard.clear()
+	await _go(b, 1.0, east)
+	_ok("LC12", not _heard.is_empty() and _heard.all(func(h: Array) -> bool: return h[0] == &"rung_iron"), "iron rungs: %s" % [_heard.map(func(h: Array) -> StringName: return h[0])])
 	await _go(b, 2.0, east)
 	b.command(&"jump", {})
 	await _go(b, 0.1, Vector3.ZERO)

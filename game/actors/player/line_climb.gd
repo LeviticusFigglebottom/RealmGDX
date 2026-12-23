@@ -26,6 +26,8 @@ var from := Vector3.ZERO
 var stride := 0.25                # m a limb goes at once: whole rungs
 var over := false                 # he came onto it from the floor above
 var goes := 0.0                   # m/s now
+var caught := false               # in this tick a hand and the foot across from it came to rest on the next rung
+var slides := false               # he goes down it with his soles outside the rails
 var kg := 0.0
 var slips := 0.0                  # s his hands have been slipping (a rock, no wind left)
 const SLIPS_S := 1.1
@@ -109,6 +111,24 @@ func faces() -> float:
 ## One tick. `push` 1 up .. -1 down. Returns what ended it (&"" while he stays): &"foot", &"top", &"fell".
 func step(push: float, slide: bool, winded: bool, dt: float) -> StringName:
 	t += dt
+	var was := s
+	var how := _step(push, slide, winded, dt)
+	slides = slide and goes < -1.0 and how == &""
+	caught = not slides and held() >= 1.0 and rests(was, s, stride)
+	return how
+
+
+## Whether, on the way from `a` to `b` metres up, a pair of limbs has come to its next rung: up, at the end of its reach; down,
+## as it is let down onto the one below (see `hold`).
+static func rests(a: float, b: float, p_stride: float) -> bool:
+	for turn: float in [0.0, 0.5]:
+		var off := turn - (SWING if b > a else 0.0)
+		if floorf(a / p_stride + off) != floorf(b / p_stride + off):
+			return true
+	return false
+
+
+func _step(push: float, slide: bool, winded: bool, dt: float) -> StringName:
 	var heavy := 1.0 + minf(kg, 60.0) / 90.0
 	var v := 0.0
 	if slide:
