@@ -61,6 +61,7 @@ var _cool := 0.0
 var _lv_ref: WeakRef = null
 var _pair: Array[Walker] = []            # [a, b] (and c) while they are at it
 var _of_ev := false                      # what they are at is the great event, not the quarrel
+var _over := ""                          # which matter or event it is (its id)
 var _spot: Array[Vector2] = []           # where each of them stands
 var _phase := ""                         # "" | gather | wait | talk | linger
 var _hearing := false
@@ -676,6 +677,7 @@ func _call_pair(lv: Node) -> void:
 	_spot = at
 	_hearing = hearing
 	_of_ev = ev
+	_over = String(it["id"])
 	_phase = "gather"
 	_since = _now(lv)
 	_t = 0.0
@@ -789,7 +791,7 @@ func _tick_pair(lv: Node, dt: float) -> void:
 	var me := _player(lv)
 	var mid := _middle(_spot)
 	var held := res != null and _pair.all(func(w: Walker) -> bool: return _held(res, w))
-	if res == null or t == null or _it(t).is_empty() or not held or me.distance_to(mid) > LEAVE_M \
+	if res == null or t == null or String(_it(t).get("id", "")) != _over or not held or me.distance_to(mid) > LEAVE_M \
 			or (_hearing != hearing_now(lv) and not (_of_ev and not _hearing) and _phase in ["gather", "wait"] and _ctx.is_empty()) \
 			or (_hearing and not hearing_now(lv) and _ctx.is_empty()) or (_now(lv) - _since > STALE_MIN and _ctx.is_empty()):
 		_let_go(lv, "off: held %s, %.0f m, %d min" % [held, me.distance_to(mid), _now(lv) - _since])  # the watch or the bucket crew took one of them, he walked off, or the night is over

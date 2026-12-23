@@ -58,8 +58,12 @@ var _rows := PackedStringArray()
 
 
 ## They come, speak to the end, and he steps up to them: the prompt he sees ("" when they never came).
+## Nobody of the town has come to him today, and no runner does now: the town comes once a day (VM37), and here it is these two.
 func _hear_them(max_s := 200.0) -> String:
 	vm._cool = 0.0
+	vm._end_run(v)
+	vm._run_cool = 300.0
+	t.came = {}
 	if not await _until(func() -> bool: return String(vm.state()["phase"]) == "linger", max_s):
 		return ""
 	var m := ValleyMatters._middle(vm._spot)
