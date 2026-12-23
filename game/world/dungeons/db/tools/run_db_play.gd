@@ -599,12 +599,40 @@ func _back_in(ent: Dictionary) -> bool:
 	return true
 
 
+## The one thing left on the boss's body, by W and E.
+func _take_trophy() -> void:
+	var bl := bot.boss_live()
+	if bl == null or not bl.use_points().has("trophy"):
+		return
+	bot._dirty = true
+	bot._refresh()
+	var at: Vector3 = bl.use_points()["trophy"]
+	var fl := bot._flood_from(bot._key_of(_me()))
+	var g := Vector3i(-999, -999, -999)
+	var bd := INF
+	for k: Vector3i in (fl.dist as Dictionary).keys():
+		var d := bot._world_of(bot._nodes[k]).distance_to(at)
+		if d < bd:
+			bd = d
+			g = k
+	if bd > 1.0 or not await _walk({goal = g, fl = fl, id = "trophy", kind = "point"}):
+		out["trophy"] = "could not get to it (%.1f m)" % bd
+		return
+	await _step(6)
+	var words := p.hud_prompt()
+	if words != "":
+		await p.key("E")
+		await _step(30)
+	out["trophy"] = words if not bl.use_points().has("trophy") else "still there after: " + words
+
+
 ## After the clear: the kind's way out from the boss room if he can reach it, then out by the mouth.
 func _leave(plan: Dictionary) -> void:
 	var t0 := frames_below
 	if sd.state(slot).is_empty() or not p.v._in_dungeon:
 		out.out_by_mouth = not p.v._in_dungeon
 		return
+	await _take_trophy()
 	var lid := String(((plan.get("mission", {}) as Dictionary).get("way_out", {}) as Dictionary).get("link", ""))
 	bot._dirty = true
 	bot._refresh()
