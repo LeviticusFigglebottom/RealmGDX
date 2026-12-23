@@ -20,6 +20,7 @@ const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const VLB := preload("res://scenes/valley/valley_landscape_builder.gd")
+const OUTCROP_M := 150.0                # an outcrop is drawn once somebody is this near
 const SHARE := 4                        # a plot's collision lies in SHARE x SHARE parts
 const STEP_BUDGET_US := 1500            # a frame, for putting finished ground in place
 const RIM := 3                          # cells: digging this near a plot's edge opens the next plot too
@@ -49,6 +50,8 @@ var hands := {}                         # slot -> ValleyEarthHand
 var lodes: Array[EarthLode] = []        # the ore bodies of this world, one a row of the data's `lodes`
 var _seam_key := Vector3i.ZERO          # where he stood when the seam at his feet was last looked for
 var _seam := {}
+var _shown := {}                        # lode id -> true: its outcrop's plots have been asked for
+var _idle := {}                         # Vector2i plot -> true: wanted for the look of it only
 var _floors := {}                       # Vector2i plot -> metres, _country_floor's answers
 var _way_key := []
 var _way := Vector3.INF
@@ -116,7 +119,6 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	for p: Vector2i in _needed():
 		_want[p] = true
 	settle()                                # behind the loading card: what was dug is open before anyone stands on it
-	_want_outcrops()
 
 
 func clear() -> void:
@@ -134,6 +136,8 @@ func clear() -> void:
 	_seam = {}
 	_seam_key = Vector3i.ZERO
 	_floors.clear()
+	_shown = {}
+	_idle = {}
 	_told_bare = {}
 	_fresh = {}
 	var ad := ValleyEarthSave.adapter(_session())
@@ -220,12 +224,29 @@ func _lode_room(p: Vector2) -> bool:
 	return true
 
 
-## The plots a lode shows in are opened as soon as the world stands: their bare stone is drawn by its cells.
+## The plots a lode shows in are opened when somebody comes within sight of it: their bare stone is drawn by its cells.
+## Not before, and behind other work (`_idle`): a world that has just been entered has its country to load.
 func _want_outcrops() -> void:
-	for col: Vector2i in ledger.outcrop:
-		var p := EarthLedger.plot_of(col.x, col.y)
-		if not _open.has(p):
-			_want[p] = true
+	var a: Variant = host.get("player_actor") if host != null else null
+	if not (a is Node3D) or not is_instance_valid(a):
+		return
+	var at := (a as Node3D).global_position * 4.0
+	for l: EarthLode in lodes:
+		if _shown.has(l.id) or Vector2(l.c.x - at.x, l.c.z - at.z).length() > OUTCROP_M * 4.0:
+			continue
+		_shown[l.id] = true
+		for p: Vector2i in l.plots():
+			if not _open.has(p) and not _want.has(p) and _has_outcrop(p):
+				_want[p] = true
+				_idle[p] = true
+
+
+func _has_outcrop(p: Vector2i) -> bool:
+	for z in range(p.y * 32, p.y * 32 + 32):
+		for x in range(p.x * 32, p.x * 32 + 32):
+			if ledger.outcrop.has(Vector2i(x, z)):
+				return true
+	return false
 
 
 func lode(id: String) -> EarthLode:
@@ -623,6 +644,7 @@ func _needed() -> Dictionary:
 ## Opens the plots round a place a tool is held at, before the first stroke: nothing changes to the eye.
 func warm(c: Vector3i) -> void:
 	for p: Vector2i in _plots_round(c):
+		_idle.erase(p)
 		if not _open.has(p):
 			_want[p] = true
 
@@ -723,6 +745,8 @@ static func _tile_of(p: Vector2i) -> Vector2i:
 
 ## A block of the country that came back since its plots were opened stands whole again: open them anew.
 func _look_for_new_ground() -> void:
+	if _shown.size() < lodes.size() and Engine.get_process_frames() % 20 == 0:
+		_want_outcrops()
 	if world.region == null or Engine.get_process_frames() % 20 != 0:
 		return
 	for p: Vector2i in _open.keys():
@@ -824,7 +848,11 @@ func _start_job() -> bool:
 	job["had"] = had
 	_job = job
 	t0 = Time.get_ticks_usec()
-	_task = WorkerThreadPool.add_task(_work.bind(job), true, "earth")
+	var hurry := opens.is_empty()            # a stroke, or ground about to be struck; an outcrop far off can wait its turn
+	for p: Vector2i in opens:
+		hurry = hurry or not _idle.has(p)
+		_idle.erase(p)
+	_task = WorkerThreadPool.add_task(_work.bind(job), hurry, "earth")
 	_note("task", Time.get_ticks_usec() - t0)
 	stats["jobs"] = int(stats["jobs"]) + 1
 	return true

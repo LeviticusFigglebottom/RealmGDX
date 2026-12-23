@@ -120,6 +120,7 @@ func _play(lv: LivingValley) -> void:
 	_ok("TELL", "and it stands in the journal", jr.any(func(r: Dictionary) -> bool: return String(r.get("title", "")) == ValleyEarth.word("ore_journal")), "%d entries" % jr.size())
 	await _leave(land)
 	await _wait_until(func() -> bool: return not e.busy(), 60.0)
+	_ok("PLACE", "far off none of it is opened yet: the silver waits for him", e.lodes.size() == 2 and not e._shown.has("silver"), str(e._shown.keys()))
 	_ok("PLACE", "two lodes of two ores", e.lodes.size() == 2 and e.lodes[0].ore != e.lodes[1].ore, str(e.lodes.map(func(l: EarthLode) -> String: return "%s at %s" % [l.id, l.c * 0.25])))
 	if e.lodes.size() != 2:
 		return
@@ -179,6 +180,12 @@ func _at_seam(lv: LivingValley, e: ValleyEarth, h: ValleyEarthHand, l: EarthLode
 	_ok("PLACE", "eight metres off the %s can be seen" % l.id, seen >= 12, "%d bare columns in sight" % seen)
 	# On foot beside it, the tool away: what is it?
 	await _stand(lv, at.x, at.y)
+	await _frames(25)
+	await _wait_until(func() -> bool: return not e.busy(), 60.0)
+	var drawn := 0
+	for c: Vector2i in ore:
+		drawn += int(e._open.has(EarthLedger.plot_of(c.x, c.y)))
+	_ok("PLACE", "near by, its bare stone is drawn by its cells (%s)" % l.id, drawn == ore.size(), "%d of %d columns" % [drawn, ore.size()])
 	h.hold(&"")
 	var t := e.interact_candidates(lv.player_actor.global_position)
 	_ok("DIG", "interact has the %s seam" % l.id, not t.is_empty() and String((t[0] as Dictionary).get("seam", "")) == l.id and e.prompt_for(t[0]) != "")
