@@ -1,4 +1,6 @@
 extends SceneTree
+
+const BloomMap := preload("res://world/nature/bloom_map.gd")
 ## Gates for the living country (world/nature):
 ##   N1 every small plant, set piece and fine tree builds, twice the same, and stands on the ground;
 ##   N2 a rider's way: the passage of the arches is free of collision, and no leaf of a tree hangs under a rider's hat;
@@ -268,7 +270,63 @@ func _country(vw: ValleyWorld, rg: RegionPager) -> void:
 		counts.append(m)
 	_ok(int(counts[0]) * 2 < int(counts[1]) and int(counts[1]) * 1.4 < int(counts[2]), "N5 density 0.35, 1, 1.75: %s plants on the same 32 m" % [counts])
 	_ok(cp.cell_plants("near", c0, f, false, 1.0) == cp.cell_plants("near", c0, f, false, 1.0), "N5 a cell twice is the same")
+	_far_flowers(cp, f)
 	cp.free()
+
+
+## N11: the flowers in the far ground's tint (BloomMap) lie where the plants themselves would stand: over the open cells of the page the
+## picture's thickness goes with the count of flowers. Read some 40 m beside its place, it does not.
+func _far_flowers(cp: GroundCarpet, f: VoxelTerrainField) -> void:
+	for i in 6000:
+		if cp.bloom.ready():
+			break
+		OS.delay_msec(20)
+	_ok(cp.bloom.ready(), "N11 the picture of the far flowers stands (%d x %d, %.0f ms on its worker)" % [cp.bloom.size, cp.bloom.size, cp.bloom.ms])
+	var far: Dictionary = cp._data["far"]
+	var grown: PackedFloat32Array = []
+	var here: PackedFloat32Array = []
+	var beside: PackedFloat32Array = []
+	for j in range(1, 60, 2):
+		for i in range(1, 60, 2):
+			var o := Vector2(f.x0, f.z0) + Vector2(i, j) * GroundCarpet.CELL
+			var open := true
+			for q in 9:
+				open = open and f.mat_at(o.x + 1.0 + float(q % 3) * 3.0, o.y + 1.0 + float(q / 3) * 3.0) <= VoxelTerrainField.Mat.DRY
+			if not open or f.road_edge_at(o.x + 4.0, o.y + 4.0) < 8.0:
+				continue
+			var out := cp.cell_plants("mid", Vector2i((o / GroundCarpet.CELL).floor()), f, false, 1.0)
+			var n := 0.0
+			for kind: String in out:
+				if far.has(kind):
+					n += float((out[kind] as PackedFloat32Array).size() / GroundCarpet.STRIDE) * float(far[kind][1])
+			grown.append(n)
+			here.append(_thick(cp.bloom, o))
+			beside.append(_thick(cp.bloom, o + Vector2(40.0, 24.0)))
+	var k := _goes_with(grown, here)
+	var k2 := _goes_with(grown, beside)
+	_ok(grown.size() > 40 and k > 0.6, "N11 it is thick where the flowers grow (%.2f over %d open cells)" % [k, grown.size()])
+	_ok(k2 < k * 0.6, "N11 ... and read beside its place it is not (%.2f)" % k2)
+
+
+func _thick(b: BloomMap, o: Vector2) -> float:
+	return b.at(o.x + 2.0, o.y + 2.0).a + b.at(o.x + 6.0, o.y + 2.0).a + b.at(o.x + 2.0, o.y + 6.0).a + b.at(o.x + 6.0, o.y + 6.0).a
+
+
+## Pearson's r.
+func _goes_with(a: PackedFloat32Array, b: PackedFloat32Array) -> float:
+	var ma := 0.0
+	var mb := 0.0
+	for i in a.size():
+		ma += a[i] / float(a.size())
+		mb += b[i] / float(a.size())
+	var ab := 0.0
+	var aa := 0.0
+	var bb := 0.0
+	for i in a.size():
+		ab += (a[i] - ma) * (b[i] - mb)
+		aa += (a[i] - ma) * (a[i] - ma)
+		bb += (b[i] - mb) * (b[i] - mb)
+	return ab / maxf(sqrt(aa * bb), 0.000001)
 
 
 ## N7: a body set down a long way off is held until the plants round it are on show, for no longer than PLANTS_WAIT_S; where
