@@ -1,8 +1,9 @@
 extends SceneTree
 ## The scenic places' forms by themselves, for judging outline and colour before walking to them. Needs a display.
-##   godot --path game --script res://world/wild/places/tools/scenic_studio.gd -- out=<dir> [only=a,b] [hour=day|night] [key=7] [size=1280x720] [near=1]
+##   godot --path game --script res://world/wild/places/tools/scenic_studio.gd -- out=<dir> [only=a,b] [spec={..}] [tag=x] [hour=day|night] [key=7] [size=1280x720] [near=1]
 
 const Forms := preload("res://world/wild/places/scenic_forms.gd")
+const Dark := preload("res://world/wild/places/scenic_forms_dark.gd")
 const GROUND := {"door_in_sand": "#c8a26a", "one_tree": "#8a8a72", "scarecrow_wedding": "#6f8a3c", "long_swing": "#d8b088", "down_moon": "#64843e", "stray_field": "#5e5844",
 	"eleven_shirts": "#5c6440", "returned_things": "#c4ccd2", "glass_shore": "#6a8050", "lamp_trees": "#4e5a3a",
 	"acorn_bank": "#7a6a48", "gourd_council": "#4a4038", "hay_cathedral": "#a8a050", "borrowed_axe": "#4e6a34", "letter_trees": "#7c9448", "crooked_house": "#453c38",
@@ -54,11 +55,12 @@ func _run() -> void:
 	var stand := ScenicStand.new()
 	Forms.warm()
 	var only := String(a.get("only", "")).split(",", false)
-	for id: String in Forms.FORMS:
+	var spec: Variant = JSON.parse_string(String(a.get("spec", "{}")).replace("'", "\""))        # the dark places' forms: only=told_stone spec={'scene':'battle','stage':0}
+	for id: String in Forms.FORMS.keys() + Dark.DARK.keys():
 		if not only.is_empty() and not only.has(id):
 			continue
 		var t0 := Time.get_ticks_usec()
-		var made := Forms.make_form(id, int(a.get("key", "7")))
+		var made := Forms.make_form(id, int(a.get("key", "7"))) if Forms.has_form(id) else Dark.make_dark(id, int(a.get("key", "7")), PackedFloat32Array(), Dark.sample(spec))
 		var ms := float(Time.get_ticks_usec() - t0) / 1000.0
 		var node := ScenicStand.build(made, true, stand.material(), stand.pool_material())
 		root.add_child(node)
@@ -105,7 +107,7 @@ func _run() -> void:
 			for _f in 2:
 				await process_frame
 			RenderingServer.force_draw()
-			root.get_texture().get_image().save_jpg(out.path_join("%s%s%s.jpg" % [id, vw[0], "_night" if night else ""]), 0.9)
+			root.get_texture().get_image().save_jpg(out.path_join("%s%s%s%s.jpg" % [id, String(a.get("tag", "")), vw[0], "_night" if night else ""]), 0.9)
 		node.queue_free()
 		await process_frame
 	stand.free()

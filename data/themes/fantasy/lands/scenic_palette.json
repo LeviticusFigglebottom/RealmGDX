@@ -17,6 +17,9 @@
   "obelisk": ["#26262c", "#2e2e36", "#1e1e24"], "gilt": ["#f0c040", "#f8d060"], "slab": ["#c4c0b6", "#d0ccc2", "#b6b2a8"], "gravel": ["#a89cb0", "#b4a8ba"],
   "karst": ["#a8aca4", "#b8bbb2", "#949a92"], "karstrust": ["#b08a68", "#a07c5c"], "ficus": ["#4a8a44", "#5a9a50", "#3c7638"], "wicker": ["#b48c50", "#a47e46"], "slate": ["#3c4448", "#465054"],
   "iron": ["#5a5650", "#66605a", "#6e4e3a"], "skyrock": ["#8a8494", "#9a94a4", "#7a7484"],
-  "boot": ["#5a3e2a", "#4a3222", "#6a4a34", "#3e2e24"], "bootred": ["#b8342c"], "marigold": ["#f4c81c", "#fcd838"], "blackmud": ["#2a2620", "#34302a"]
+  "boot": ["#5a3e2a", "#4a3222", "#6a4a34", "#3e2e24"], "bootred": ["#b8342c"], "marigold": ["#f4c81c", "#fcd838"], "blackmud": ["#2a2620", "#34302a"],
+  "told": ["#b9b2a0", "#c2bba9", "#aea795"], "told_red": ["#8e4630", "#9a5038", "#7f3d2a"], "told_cut": ["#e6e0d0", "#d8d2c2"], "told_wall": ["#c2bcaa", "#cdc7b4", "#b4ae9c", "#bdb8a8"], "told_moss": ["#b4c088", "#a6b27c", "#c0ca96", "#acb686"],
+  "gibbet_wood": ["#85755f", "#917f68", "#786955"], "newwood": ["#ddc8a0", "#d2bc92", "#e6d2ae"],
+  "told_earth": ["#a58e6c", "#b09976", "#998362"], "trodden": ["#aaa27a", "#b4ac84", "#a09870"], "ash": ["#9c978f", "#aaa59d", "#8c8780"], "charred": ["#5e564e", "#6a6158", "#524a43"], "sooty": ["#938e84", "#a09b91", "#837e75", "#77726a"]
  }
 }

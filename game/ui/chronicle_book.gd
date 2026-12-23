@@ -153,6 +153,22 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 			break
 		annals.append(e)
 
+	# What the land itself still tells of (a stone, a field: ValleyMemory sets it on the Chronicle) stands in the book whatever its age.
+	for kv: Variant in chronicle.get_meta(&"kept_events", []):
+		var ki := int((kv as Array)[0])
+		if ki < 0 or ki >= all_events.size():
+			continue
+		var kept_ev: Dictionary = all_events[ki]
+		var row_k := {}
+		for e in annals:
+			if int(e["id"]) == int(kept_ev.get("id", -1)):
+				row_k = e
+		if row_k.is_empty():
+			row_k = _decorate_event(kept_ev, view, setl_names, bool(view.worldline(int(kept_ev.get("id", 0)))))
+			annals.append(row_k)
+		row_k["kept"] = String((kv as Array)[1])
+		row_k["index"] = ki
+
 	# Chapter 2: Local Ledger (8-good live prices, supply/famine indicators, active caravans)
 	var price_board: Dictionary = view.prices(settlement_id)
 	var goods_rows: Array[Dictionary] = []
@@ -394,6 +410,17 @@ func set_page(page_idx: int, player_slot: int = -1) -> void:
 	_save_bookmark(slot)
 	if _ui_built:
 		_render_ui()
+
+
+## Turns to the leaf of the annals on which a kept event stands (its index in the Chronicle's log). False when it is not in the book.
+func show_event(index: int) -> bool:
+	var annals: Array = (book_data.get("chapters", {}) as Dictionary).get("annals", [])
+	for i in annals.size():
+		if int((annals[i] as Dictionary).get("index", -1)) == index:
+			set_chapter(0)
+			set_page(int(float(i) / float(ITEMS_PER_PAGE["annals"])))
+			return true
+	return false
 
 
 ## Lane b-pad: the shoulder buttons (menu_tab_prev / menu_tab_next) step the chapter ribbons, wrapping.
@@ -743,7 +770,7 @@ func _render_annals(items: Array) -> void:
 		var why_arr: Array = e.get("why", [])
 		for wi in range(1, mini(3, why_arr.size())):
 			why.append("Because of this: %s" % _Words.dated(_ChronicleFormat.format_why_prose(String(why_arr[wi]))))
-		_entry(head, String(e.get("prose", e.get("body", ""))), why, "Your doing" if bool(e.get("worldline", false)) else "")
+		_entry(head, String(e.get("prose", e.get("body", ""))), why, "Your doing" if bool(e.get("worldline", false)) else String(e.get("kept", "")))
 
 
 func _render_ledger(ledger: Dictionary) -> void:

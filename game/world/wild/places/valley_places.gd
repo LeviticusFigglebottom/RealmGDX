@@ -79,6 +79,7 @@ var _card: InteractionCardPresenter = null
 var _open: Dictionary = {}       # {type: place | nest | ground, id}
 var _markers: Node3D = null
 var scenic: ScenicStand = null      # the scenic places' own forms (the country on)
+var memory := ValleyMemory.new()    # the picture stone and the dark place: this world's past, near home
 var _wolf_alive: Dictionary = {}
 
 
@@ -170,6 +171,7 @@ func ensure_plan(lv: Node) -> void:
 	plan_list.append_array(country_list)
 	for r: Dictionary in country_nests:
 		nest_list.append({"id": String(r["id"]), "kind": String(r["kind"]), "pos": r["pos"]})
+	memory.refresh(lv, self)
 	_build_markers(lv)
 
 
@@ -192,7 +194,8 @@ func layout(landscape: Object, s: ValleySession) -> Dictionary:
 	var rows: Array = s.chronicle.call(&"get_sites", "") if s != null and s.chronicle != null else []
 	var home := _home_row(s)
 	var places := wp.plan(int(s.world_seed) if s != null else 1, t, rows, int(s.active_settlement_id) if s != null else 0,
-		Vector2(float(home.get("x", 0)), float(home.get("z", 0))), reserved)
+		Vector2(float(home.get("x", 0)), float(home.get("z", 0))), reserved, ValleyMemory.own_places(int(s.active_settlement_id)) if s != null else [])
+	ValleyMemory.face_roads(places, landscape)
 	return {"places": places, "nests": nests}
 
 
@@ -242,8 +245,12 @@ func _tend_scenic(lv: Node) -> void:
 	var eyes: Array[Vector3] = []
 	if a != null and is_instance_valid(a):
 		eyes.append(a.global_position)
-	var h := hour(lv)
-	scenic.tend(eyes, clampf(maxf((h - 18.5) / 1.5, (6.5 - h) / 1.5), 0.0, 1.0))
+	scenic.tend(eyes, darkness(hour(lv)))
+
+
+## How dark it is out of doors, 0 to 1, for the lamps.
+static func darkness(h: float) -> float:
+	return clampf(maxf((h - 18.5) / 1.5, (6.5 - h) / 1.5), 0.0, 1.0)
 
 
 func place_by_id(id: String) -> Dictionary:
@@ -458,6 +465,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	_watch_wolves(lv)
 	_calm_pack(lv)
 	_tend_scenic(lv)
+	memory.tick(lv, self, darkness(hour(lv)))
 	var rig: Variant = lv.get(&"atmosphere_rig")
 	if _markers is StandIns and is_instance_valid(_markers) and rig is AtmosphereRig and is_instance_valid(rig):
 		var h := (rig as AtmosphereRig).get_hour()
@@ -475,7 +483,7 @@ func _discover(lv: Node) -> void:
 	var found: Dictionary = st.slot(_slot(lv))["discovered"]
 	var keen := discover_m(lv) - DISCOVER_M      # cloud SK: the scout's eye sees a place from farther off
 	for p: Dictionary in plan_list:
-		if not found.has(String(p["id"])) and bool(sees(lv, p["pos"], sight_m_of(String(p["id"])) + keen, ScenicStand.tall_m(String(p["poi"])))["seen"]):
+		if not found.has(String(p["id"])) and bool(sees(lv, p["pos"], sight_m_of(String(p["id"])) + keen, maxf(ScenicStand.tall_m(String(p["poi"])), ValleyMemory.tall_m(p)))["seen"]):
 			discover(lv, String(p["id"]))
 	for n: Dictionary in nest_list:                     # a nest or a ground is found the same way (QA: the den's wolves
 		if not found.has(String(n["id"])) and bool(sees(lv, n["pos"], sight_m_of(String(n["id"])))["seen"]):   # bit first)
@@ -488,6 +496,8 @@ func sight_m_of(id: String) -> float:
 	var base := float((wp.valley.get("sight", {}) as Dictionary).get("sight_m", DISCOVER_M))
 	var p := plan_row(id)
 	if not p.is_empty():
+		if ValleyMemory.seen_m(p) > 0.0:
+			return ValleyMemory.seen_m(p)
 		if ScenicStand.seen_m(String(p["poi"])) > 0.0:         # a form is made out as far as it is tall and strange
 			return ScenicStand.seen_m(String(p["poi"]))
 		return float((wp.data.get("country", {}) as Dictionary).get("sight_m", base)) if String(p.get("source", "")) == WildCountry.SOURCE else base
@@ -551,7 +561,8 @@ func _wall_ray(from: Vector3, to: Vector3, actor: Node3D) -> bool:
 		if hit.is_empty():
 			return false
 		var hp: Vector3 = hit["position"]
-		if Vector2(hp.x - to.x, hp.z - to.z).length() <= 2.5 or (is_instance_valid(scenic) and scenic.is_ancestor_of(hit["collider"] as Node)):
+		if Vector2(hp.x - to.x, hp.z - to.z).length() <= 2.5 or (is_instance_valid(scenic) and scenic.is_ancestor_of(hit["collider"] as Node)) \
+				or (is_instance_valid(memory.stand) and memory.stand.is_ancestor_of(hit["collider"] as Node)):
 			return false
 		if not _is_thin(hit, float(rules.get("thin_m", 0.0))):
 			return true
@@ -812,6 +823,7 @@ func open_card(lv: Node, type: String, id: String, notice: Dictionary) -> void:
 	_card.bind(lv.get(&"hud_orchestrator"), _slot(lv))
 	_open = {"type": type, "id": id}
 	live_to_today(lv)
+	memory.freshen(lv, self)
 	discover(lv, id)                                    # what you open a card on you have seen
 	if type == "place":
 		_card.present(_place_spec(lv, id, notice))
@@ -1023,6 +1035,8 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 		if not rs2.is_empty():
 			r["revealed"] = (r.get("revealed", []) as Array) + rs2
 			r["text"] = (String(r["text"]) + " " + WildPlaces.fill(String(w.get("boon_reveal", "")), {"list": _titles(rs2)})).strip_edges()
+	if poi.begins_with(ValleyMemory.POI):
+		memory.after(lv, self, id, choice_id, r)
 	return r
 
 
@@ -1486,6 +1500,7 @@ func encounter_hooks(lv: Node, pos: Vector3) -> Array:
 	if not is_equal_approx(mult, 1.0):                  # a boon on the slot: the director scales these kinds
 		for k: String in HOSTILE_KINDS:
 			out.append({"kind": k, "mult": mult, "weight": 0.0, "source": PROVIDER, "ref": "boon"})
+	out.append_array(memory.hooks(lv, self, pos, radius))
 	for n: Dictionary in nest_list:
 		var at: Vector3 = n["pos"]
 		if Vector2(at.x - pos.x, at.z - pos.z).length() > radius or String(n["kind"]) != "nest":
@@ -1567,7 +1582,7 @@ func _build_markers(lv: Node) -> void:
 	var by_nest: Dictionary = props.get("nests", {})
 	var plain := String(by_tpl.get("wonder", ""))
 	for p: Dictionary in plan_list:
-		if bool(p.get("anchor", false)) or String(p["poi"]).begins_with("site:") or ScenicStand.seen_m(String(p["poi"])) > 0.0:     # these stand already
+		if bool(p.get("anchor", false)) or String(p["poi"]).begins_with("site:") or String(p["poi"]).begins_with(ValleyMemory.POI) or ScenicStand.seen_m(String(p["poi"])) > 0.0:     # these stand already
 			continue
 		var poi := String(p["poi"])
 		var tpl := String((wp.places.get(poi, {}) as Dictionary).get("template", ""))

@@ -3360,6 +3360,11 @@
    "collections": []
   },
   {
+   "id": "surfacing.dark_places",
+   "match": "surfacing/dark_places.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.scenic",
    "match": "surfacing/scenic.json",
    "collections": []
