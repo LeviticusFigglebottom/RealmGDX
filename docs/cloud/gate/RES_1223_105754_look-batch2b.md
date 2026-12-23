@@ -1,4 +1,4 @@
-# Result 1223_105754_look-batch2b (partial, 16:06 UTC, by GT5; 17 of 18)
+# Result 1223_105754_look-batch2b (final, 16:55 UTC, by GT5; 18 of 18)
 - taken by GT5, 2026-12-23 10:59 UTC
 - branch: claude/pc-one-batch2 @ 9f1d60db; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -21,8 +21,9 @@
 | test_out_of_the_water | **red** (exit 5) | 1120 | 2.9 | 0 | 1 |
 | test_settlement_reasons | PASS | 196 | 3.8 | 0 | 1 |
 | test_nature | PASS | 155 | 4.5 | 0 | 0 |
+| test_walk_smooth | **red** (exit 4) | 1187 | 6.9 | 0 | 0 |
 
-Still to come: test_walk_smooth
+
 
 ### test_settlement_actors: failing lines
 ```
@@ -38,6 +39,14 @@ FAILED (1)
   [FAIL] OW6 :: in plate at 1, 0 at most
   [FAIL] OW2 :: 54 places in plate, 1 hold him, the longest 60.0 s, 40 leaps
 OUT OF THE WATER: 5 FAILED
+```
+
+### test_walk_smooth: failing lines
+```
+  [FAIL] crowds@30 settlement at a gallop 60-125 m feet -- the standing foot moves at 1.38 of the body's speed, 30 frames a foot jumps
+  [FAIL] crowds@60 settlement at a gallop 60-125 m feet -- the standing foot moves at 1.62 of the body's speed, 148 frames a foot jumps
+  [FAIL] crowds@144 settlement at a gallop 60-125 m feet -- the standing foot moves at 1.76 of the body's speed, 193 frames a foot jumps
+  [FAIL] load@60 settlement at a gallop 60-125 m feet -- the standing foot moves at 1.23 of the body's speed, 11 frames a foot jumps
 ```
 
 ## Notes
