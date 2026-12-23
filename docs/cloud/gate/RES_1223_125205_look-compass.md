@@ -323,5 +323,8 @@ test_orientation_live, test_your_place, line, never_sticks, save_and_multislot a
 - L9 in numbers: the bar reaches y 195 where the region ends at 182, 13 px too low.
 - **test_overhaul_p6b_live_combat, alone: 10 of 10 green.** test_player_screens, test_settlement_reasons, test_z_e_rule green.
 - test_flagon_first_minute FF01: red on the base too, the same numbers. Not the compass.
+- test_valley_polish INPUT: red on the base too, the same line. Not the compass.
+
+**In all, of 26 suites:** the compass's own reds are test_compass_goal (does not load; mended, CG2 and the ones that want a screen) and test_hud_layout L9. Red on the base as well: card_moves_on, card_height CH1, flagon FF01, valley_polish INPUT. The other 20 are green.
 
 
