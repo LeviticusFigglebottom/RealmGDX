@@ -215,6 +215,7 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	_bel_h = bel.voxel_field.d_h
 	assert(_bel_h.size() == 513 * 513)
 	_gap_rays = []
+	_river_ends = []
 	_gtab = PackedFloat64Array()
 	road_beds = {}
 	_lakes = PackedFloat64Array()
@@ -533,6 +534,7 @@ func _setup_river() -> void:
 		# the river with it.
 		var gi := _add_gap(float(pts[a].x), float(pts[a].y), dx, dz, 22.0, 150.0, 0.94, 70.0, -1.0)
 		var w_end := float(hw[a])
+		_river_ends.append([pts[a], Vector2(dx, dz), gi, s2[a], grade if end == 0 else -grade, w_end])
 		for k in range(1, steps + 1):
 			var d := float(k) * 16.0
 			var off := _gap_off(gi, d)
@@ -565,6 +567,27 @@ func _setup_river() -> void:
 	for i in _rx.size():
 		river_spline.append(Vector2(_rx[i], _rz[i]))
 		river_widths.append(_rw[i])
+
+
+var _river_ends: Array = []            # both ends of the river on the bounds: [point, direction out, gap, level, grade out, half width]
+
+
+## The river's course beyond the open pages, for the far ring: two lines of [(x, z, level)], from just inside the pages' edge to
+## where the closing mountains stand, and their half widths. The design's own ground knows the river only 96 m past the edge.
+func river_past_edge() -> Array:
+	var out: Array = []
+	for e: Array in _river_ends:
+		var from: Vector2 = e[0]
+		var dir: Vector2 = e[1]
+		var line := PackedVector3Array()
+		for k in int(ceil((ext - half + RIM_FROM_M + 100.0) / 16.0)) + 1:
+			var d := float(k) * 16.0
+			var off := _gap_off(int(e[2]), d)
+			var at := Vector2(from.x + dir.x * d + dir.y * off, from.y + dir.y * d - dir.x * off)
+			if maxf(absf(at.x), absf(at.y)) > ext - 32.0:
+				line.append(Vector3(at.x, at.y, _level_f(float(e[3]) + float(e[4]) * d)))
+		out.append([line, float(e[5])])
+	return out
 
 
 ## Belorgard's own river above its falls. Its channel there is a dry bed in Belorgard's frozen cells (its own water

@@ -460,6 +460,9 @@ func _start_far_rows() -> void:
 	var gone: Array = []                # where the ring is open, a flag a cell
 	gone.resize(n)
 	tops.resize(n)
+	var streams: Array = L.call(&"river_past_edge") if is_instance_valid(lk) and L.has_method(&"river_past_edge") else []
+	var wet: Array = []                 # a row's cells that a river crosses: {cell: _ring_stream}
+	wet.resize(n)
 	var cols := PackedColorArray()
 	var haze := Color("#b9cbd8").srgb_to_linear()
 	for hx in RING_COLS:
@@ -477,6 +480,7 @@ func _start_far_rows() -> void:
 		var tc := PackedColorArray()
 		tc.resize(n)
 		var z := (float(j) + 0.5) * cell - half0
+		var wj := {}
 		for i in n:
 			var x := (float(i) + 0.5) * cell - half0
 			var open := absf(x) < 256.0 and absf(z) < 256.0
@@ -491,10 +495,13 @@ func _start_far_rows() -> void:
 			if is_instance_valid(lk):
 				c0 = _ring_told(L, x, z, float(step) * RING_STEP)
 			tc[i] = c0
+			if not streams.is_empty() and _ring_river(streams, x, z).x < cell * 1.5:
+				wj[i] = _ring_stream(L, streams, x - cell * 0.5, z - cell * 0.5, cell)
+		wet[j] = wj
 		gone[j] = no
 		tops[j] = tc,
 		n + 1, -1, true, "voxel far ring")
-	_far = {"grp": grp, "rows": rows, "tops": tops, "gone": gone, "n": n, "cell": cell, "half0": half0, "told": is_instance_valid(lk)}
+	_far = {"grp": grp, "rows": rows, "tops": tops, "gone": gone, "n": n, "cell": cell, "half0": half0, "told": is_instance_valid(lk), "wet": wet}
 
 
 func _build_far_ring() -> void:
@@ -514,12 +521,13 @@ func _start_far_quads() -> void:
 	var cell: float = _far["cell"]
 	var half0: float = _far["half0"]
 	var told: bool = _far["told"]
+	var wet: Array = _far["wet"]
 	_far = {}
 	var lt := Time.get_ticks_usec()
 	LoadTrace.wait_group(grp)
 	LoadTrace.add("far_ring.rows_wait", lt)
 	var out: Array = [null]
-	var task := WorkerThreadPool.add_task(func() -> void: out[0] = _far_quads(rows, tops, gone, n, cell, half0, told), true, "voxel far ring quads")
+	var task := WorkerThreadPool.add_task(func() -> void: out[0] = _far_quads(rows, tops, gone, n, cell, half0, told, wet), true, "voxel far ring quads")
 	_far_q = {"task": task, "out": out}
 
 
@@ -544,7 +552,7 @@ func _finish_far_ring() -> void:
 
 ## The ring's facets as mesh arrays, from its corners, with a skirt down behind the edge of the ground that lies open. Pure (a
 ## worker runs it). `told`: the ground shader lays the cover (RegionPager.FAR_KIND), light and cover run on from cell to cell.
-static func _far_quads(rows: Array, tops: Array, gone: Array, n: int, cell: float, half0: float, told := false) -> Array:
+static func _far_quads(rows: Array, tops: Array, gone: Array, n: int, cell: float, half0: float, told := false, wet: Array = []) -> Array:
 	var v := PackedVector3Array()
 	var nr := PackedVector3Array()
 	var cl := PackedColorArray()
@@ -571,6 +579,9 @@ static func _far_quads(rows: Array, tops: Array, gone: Array, n: int, cell: floa
 			var up := Vector3((a.y + d.y - b.y - c.y) * 0.5, cell, (a.y + b.y - c.y - d.y) * 0.5).normalized()
 			var parts: Array[PackedVector3Array] = [PackedVector3Array([a, b, c, d])]
 			var drop := Vector3(0.0, RING_SKIRT_M, 0.0)
+			if told and not wet.is_empty() and (wet[j] as Dictionary).has(i):
+				_ring_wet_cell(wet, gone, tops, rows, n, i, j, cell, half0, v, nr, cl, uv, uv2, ix)
+				continue
 			if i > 0 and no[i - 1] == 1:
 				parts.append(PackedVector3Array([a, d, d - drop, a - drop]))
 			if i < n - 1 and no[i + 1] == 1:
@@ -606,6 +617,110 @@ static func _far_quads(rows: Array, tops: Array, gone: Array, n: int, cell: floa
 	return arrays
 
 
+const RING_FINE := 4                  # a cell that a river crosses is laid in so many a side
+
+
+## (metres from a river's edge, under 0 in the water; its level) at the nearest of the ring's rivers (RegionDesign.river_past_edge).
+static func _ring_river(streams: Array, x: float, z: float) -> Vector2:
+	var out := Vector2(INF, 0.0)
+	var p := Vector2(x, z)
+	for st: Array in streams:
+		var line: PackedVector3Array = st[0]
+		for k in line.size() - 1:
+			var a := Vector2(line[k].x, line[k].y)
+			var ab := Vector2(line[k + 1].x, line[k + 1].y) - a
+			var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+			var e := p.distance_to(a + ab * t) - float(st[1])
+			if e < out.x:
+				out = Vector2(e, lerpf(line[k].z, line[k + 1].z, t))
+	return out
+
+
+## The corners of a ring cell's finer lattice, row by row: x its height, y the water over the ground there (under 0: dry). The bed
+## is the river's own, and the banks come down to it from the ground beside.
+static func _ring_stream(L: ValleyLandscapeBuilder, streams: Array, x0: float, z0: float, cell: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for b in RING_FINE + 1:
+		for a in RING_FINE + 1:
+			var x := x0 + cell * float(a) / RING_FINE
+			var z := z0 + cell * float(b) / RING_FINE
+			var g := L.sample_vista_height(x, z)
+			var r := _ring_river(streams, x, z)
+			if r.x < 0.0:
+				out.append(Vector2(r.y, clampf(-r.x * 0.4, 0.05, 2.5)))
+			else:
+				var bank := clampf(g, r.y + 0.3, r.y + 0.6 + r.x * 1.1)
+				out.append(Vector2(lerpf(bank, g, smoothstep(6.0, 30.0, r.x)), -clampf(r.x * 0.4, 0.05, 4.0)))
+	return out
+
+
+## The quads of a ring cell that a river crosses. Along a neighbour that is one plain facet its edge runs as that facet's does.
+static func _ring_wet_cell(wet: Array, gone: Array, tops: Array, rows: Array, n: int, i: int, j: int, cell: float, half0: float, v: PackedVector3Array,
+		nr: PackedVector3Array, cl: PackedColorArray, uv: PackedVector2Array, uv2: PackedVector2Array, ix: PackedInt32Array) -> void:
+	const F := RING_FINE
+	var fine: PackedVector2Array = ((wet[j] as Dictionary)[i] as PackedVector2Array).duplicate()
+	var y00: float = (rows[j] as PackedFloat32Array)[i]
+	var y10: float = (rows[j] as PackedFloat32Array)[i + 1]
+	var y01: float = (rows[j + 1] as PackedFloat32Array)[i]
+	var y11: float = (rows[j + 1] as PackedFloat32Array)[i + 1]
+	var side: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
+	var open: Array[bool] = [false, false, false, false]
+	for s in 4:
+		var ni := i + side[s].x
+		var nj := j + side[s].y
+		if ni < 0 or nj < 0 or ni >= n or nj >= n:
+			continue
+		open[s] = (gone[nj] as PackedByteArray)[ni] == 1
+		if open[s] or (wet[nj] as Dictionary).has(ni):
+			continue
+		for k in F + 1:
+			var t := float(k) / F
+			match s:
+				0: fine[k] = Vector2(lerpf(y00, y10, t), -4.0)
+				1: fine[k * (F + 1) + F] = Vector2(lerpf(y10, y11, t), -4.0)
+				2: fine[F * (F + 1) + k] = Vector2(lerpf(y01, y11, t), -4.0)
+				3: fine[k * (F + 1)] = Vector2(lerpf(y00, y01, t), -4.0)
+	var own: Color = (tops[j] as PackedColorArray)[i]
+	var c00 := _ring_cover(tops, gone, n, i, j, own)
+	var c10 := _ring_cover(tops, gone, n, i + 1, j, own)
+	var c01 := _ring_cover(tops, gone, n, i, j + 1, own)
+	var c11 := _ring_cover(tops, gone, n, i + 1, j + 1, own)
+	var step := cell / F
+	var o := v.size()
+	for b in F + 1:
+		for a in F + 1:
+			var q := b * (F + 1) + a
+			var a0 := maxi(a - 1, 0)
+			var a1 := mini(a + 1, F)
+			var b0 := maxi(b - 1, 0)
+			var b1 := mini(b + 1, F)
+			v.append(Vector3(float(i) * cell - half0 + float(a) * step, fine[q].x, float(j) * cell - half0 + float(b) * step))
+			nr.append(Vector3(-(fine[b * (F + 1) + a1].x - fine[b * (F + 1) + a0].x) / (float(a1 - a0) * step), 1.0,
+				-(fine[b1 * (F + 1) + a].x - fine[b0 * (F + 1) + a].x) / (float(b1 - b0) * step)).normalized())
+			cl.append(c00.lerp(c10, float(a) / F).lerp(c01.lerp(c11, float(a) / F), float(b) / F))
+			uv.append(Vector2(0.0, RegionPager.FAR_KIND))
+			uv2.append(Vector2(fine[q].y, 0.0))
+	for b2 in F:
+		for a2 in F:
+			var p := o + b2 * (F + 1) + a2
+			ix.append_array(PackedInt32Array([p, p + 1, p + F + 2, p, p + F + 2, p + F + 1]))
+	for s2 in 4:
+		if not open[s2]:
+			continue
+		for k2 in F:                    # the skirt behind the edge of the open pages, seen from there
+			var m := k2 + 1
+			var at: Array = [[m, k2], [m * (F + 1) + F, k2 * (F + 1) + F], [F * (F + 1) + k2, F * (F + 1) + m], [k2 * (F + 1), m * (F + 1)]][s2]
+			var w := v.size()
+			for d: Array in [[at[0], 0.0], [at[1], 0.0], [at[1], RING_SKIRT_M], [at[0], RING_SKIRT_M]]:
+				var from: int = o + int(d[0])
+				v.append(v[from] - Vector3(0.0, float(d[1]), 0.0))
+				nr.append(nr[from])
+				cl.append(cl[from])
+				uv.append(uv[from])
+				uv2.append(Vector2(-4.0, 0.0))
+			ix.append_array(PackedInt32Array([w, w + 1, w + 2, w, w + 2, w + 3]))
+
+
 ## What a cell of the ring is told to the ground shader (voxel_terrain's far_cover: forest, dry, rock, moss): the land's own woods
 ## in great stands up to the tree line, bare rock above it. The snow on top is the look's, by each land's own line.
 static func _ring_told(L: ValleyLandscapeBuilder, x: float, z: float, y: float) -> Color:
@@ -613,6 +728,13 @@ static func _ring_told(L: ValleyLandscapeBuilder, x: float, z: float, y: float) 
 	var stand := ValleyLandscapeBuilder._vnoise(x * 0.006 + 5.0, z * 0.006 - 3.0, 907)
 	var line := RING_TREE_Y + (ValleyLandscapeBuilder._vnoise(x * 0.011 - 8.0, z * 0.011 + 2.0, 911) - 0.5) * 70.0
 	var over := smoothstep(line - 25.0, line + 35.0, y)
+	if over > 0.0:
+		# Grass goes on over the rock's shoulders and along its broken ledges; only the steep faces are bare.
+		var here := L.sample_vista_height(x, z)
+		var slope := Vector2(L.sample_vista_height(x + 10.0, z) - here, L.sample_vista_height(x, z + 10.0) - here).length() / 10.0
+		var ledge := smoothstep(0.62, 0.78, ValleyLandscapeBuilder._vnoise(y * 0.055, x * 0.006 + z * 0.006, 913))
+		var green := maxf(1.0 - smoothstep(0.35, 0.75, slope), ledge * (1.0 - smoothstep(0.9, 1.5, slope)))
+		over *= 1.0 - 0.8 * green * (1.0 - smoothstep(line + 70.0, line + 130.0, y))
 	return Color(clampf(wood * 0.6 + (stand - 0.45) * 1.4 * smoothstep(0.05, 0.3, wood), 0.0, 0.9) * (1.0 - over), 0.25, 0.1 + 0.9 * over, 0.0)
 
 
