@@ -6,3 +6,6 @@
 |---|---|---|---|---|---|
 
 Still to come: test_lord_bodies, test_beast_tracks, test_beast_hunt, test_dungeon_roost, test_roost_beast, test_wide_bodies, test_ws8_dungeon_occupants, test_fauna_life, test_biome_fauna, test_wild_monsters
+
+## Notes
+- test_valley_combat_encounters does not exist at e7513099 (GT3's finding): not run.
