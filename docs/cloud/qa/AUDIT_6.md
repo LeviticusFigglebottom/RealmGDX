@@ -23,7 +23,7 @@ What it costs, from the same spot with 100 health, the same careful player:
 | | Seconds | Health left |
 | --- | --- | --- |
 | His own sword, three fights | 47, 58, 40 | 38, 58, 90 |
-| Bare hands, two fights | 101, 96 | 5, 9 |
+| Bare hands, three fights | 101, 96, 150 and one outlaw still standing | 5, 9, 1 |
 
 - **The cure:** `game/items/valley_gear.gd` `return_loans`: when what he holds is the loan, his own weapon goes back in his hand. Red test `test_q6_lent_arms.gd`, QL2.
 - **Or the notes:** "After Ser Aldric's last lesson your hands are empty: press 1 to take up your sword." (Tried: 1 and Q both do it.)
