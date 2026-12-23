@@ -78,6 +78,10 @@ var kind_cooldown_days: int = 3
 var settlement_kind_cooldown_days: int = 10
 var template_repeat_window_days: int = 30
 var max_dark_share: float = 0.55
+## The situation kinds that may be spawned; empty: every core kind. The walked valley names those it has people for (PleaBook).
+var kinds_allowed: Array[String] = []
+## The one settlement quests are spawned at; 0: any of the valley's. The walked valley names the town the player can walk in.
+var spawn_only_at: int = 0
 var director_bypass: bool = false  # ONLY set true for Gate Q3 negative control!
 
 # Valley settlements & world stress
@@ -653,6 +657,13 @@ func resolve_quest_moot(quest_id: String, solver_label: String, cause_summary: S
 		return res
 	_sync_moot_or_fail_to_slots(quest_id, "moot", String(res["branch_hash"]))
 	return res
+
+
+## Which town and which goods the words of a quest about late wagons name (drawn as M5BeatEngine draws them for its words).
+func load_of(q: Dictionary) -> Dictionary:
+	var sid := int(q.get("situation_id", 0))
+	var sub := _Rng.draw_int_range(world_seed, sid, _Rng.STREAM_QST_DETECT, int(q.get("materialized_tick", 0)), 0, 0, 1)
+	return {"origin": beat_engine._pick_other_settlement(_build_world_context().get("settlement_names", {}), int(q.get("settlement_id", 0)), sid), "good": beat_engine.drawn_good(sid, sub)}
 
 
 func get_slot_state(player_slot: int) -> Dictionary:
@@ -1768,6 +1779,8 @@ func _pick_settlement_for_spawn(setl_counts: Dictionary, day: int) -> int:
 		var cur := int(setl_counts.get(sid, 0))
 		if not director_bypass and cur >= per_settlement_cap:
 			continue
+		if spawn_only_at != 0 and sid != spawn_only_at:
+			continue
 		var w := 1.0 / (1.0 + float(cur) * 1.4)
 		if sid in focus_union:
 			w *= 1.45 * max_rep_weight
@@ -1803,7 +1816,7 @@ func _pick_kind_for_spawn(settlement_id: int, active_qs: Array[Dictionary], day:
 	for k: String in _Catalog.CORE_12_SITUATION_KINDS:
 		if not director_bypass and _is_kind_on_cooldown(settlement_id, k, day):
 			continue
-		if k == KIND_WISH and real_wishes_only:
+		if (k == KIND_WISH and real_wishes_only) or (not kinds_allowed.is_empty() and not (k in kinds_allowed)):
 			continue
 		var w := 1.0
 		for skey: String in STRESS_KIND_BOOSTS.keys():

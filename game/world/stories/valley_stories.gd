@@ -279,6 +279,8 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 			point = where
 		if state == "active":
 			_tell_when_due(lv, e, e.run_of(slot, line_id), j)
+	if point == Vector3.INF:
+		point = ValleyPleas.goal_point(lv, goal)     # the goal line names somebody a notice is about
 	if point == Vector3.INF and goal == UiPanelModel.shared_strings().tr_key("hud.goal.free"):
 		point = lead_point
 	if hud is Object and is_instance_valid(hud) and "goal_point" in (hud as Object):

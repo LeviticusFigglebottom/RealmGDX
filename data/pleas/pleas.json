@@ -1,0 +1,1578 @@
+{
+ "schema": "realm-pleas/1",
+ "doc": "The asked-for work a player can end where he stands (docs/cloud/mq/GENERATED.md): per situation kind who waits where, what each says, the ways out with what they cost, and what somebody says a week later. PleaBook holds the state, ValleyPleas the people. 'if' / 'not': marks of the run; met_<role> is set by talking. 'chron': the Chronicle's own deed that settles it; 'dk': a plain deed there; 'people': the town's deed; 'm5': the branch of a density-director quest. Words claim only what the effects do. A theme's words lie over these at data/themes/<theme>/pleas/pleas.json.",
+ "rules": {
+  "after_days": 7,
+  "after_for": 14,
+  "from_hour": 6,
+  "to_hour": 21,
+  "kept": 16,
+  "ring_m": 4.5,
+  "left_days": 6,
+  "left_call_hour": 8
+ },
+ "words": {
+  "prompt": "[@interact] Speak with {who}",
+  "prompt_after": "[@interact] Hear what {who} has to say",
+  "from": "from {town}",
+  "bound": "bound for {town}",
+  "see": "Ask for {who}: {where}, by day.",
+  "grain_here": "Buy grain at the market and give it at the tithe granary.",
+  "take": "I'll see what I can do",
+  "take_hint": "It goes in your journal.",
+  "taken": "You have given your word.",
+  "leave": "Leave",
+  "close": "Go",
+  "later": "Not now",
+  "why_cost": "You have not that much on you.",
+  "fact_money": "Your purse",
+  "fact_where": "Where",
+  "fact_time": "Time left",
+  "objective": "{who}, {where}. {why}",
+  "objective_day": "{who}, {where}, by day. {why}",
+  "pin": "{who} ({title})",
+  "pin_asks": "{who} asks for help ({title})",
+  "pin_after": "{who} has a word for you ({title})",
+  "after_told": "{who} is looking for you: {where}.",
+  "after_sub": "{title}, a week on",
+  "fight_won": "It is over. You are standing; they are not.",
+  "fight_lost": "You broke off. They are still there.",
+  "answered": "Let it be known in {place}: \"{title}\" is answered. {text}",
+  "gave": "({money} for you.)",
+  "took": "({money} paid.)",
+  "days_one": "1 day",
+  "days_many": "{n} days",
+  "days_none": "less than a day"
+ },
+ "kinds": {
+  "debt": {
+   "money": {
+    "sum": [
+     24,
+     30
+    ],
+    "pay": [
+     8,
+     10
+    ]
+   },
+   "people": {
+    "a": {
+     "name": "s0",
+     "at": [
+      "cottage",
+      "jetty",
+      "mill"
+     ],
+     "look": {
+      "wealth": "poor"
+     },
+     "pose": "idle_look"
+    },
+    "b": {
+     "name": "s1",
+     "at": [
+      "fountain",
+      "hall",
+      "granary"
+     ],
+     "look": {
+      "wealth": "rich"
+     },
+     "pose": "idle_look"
+    }
+   },
+   "first": [
+    "a",
+    "b"
+   ],
+   "goal": [
+    {
+     "if": [
+      "met_a"
+     ],
+     "who": "b",
+     "why": "{a} owes {sum}. {b} wants it now."
+    },
+    {
+     "who": "a",
+     "why": "A debt of {sum} to {b}, and a door with a number chalked on it."
+    }
+   ],
+   "says": {
+    "a": {
+     "body": "There is a number chalked on the door behind {a}. \"{sum}. I borrowed it in a bad month and I meant to pay it back. {b} says it is that or the loom.\""
+    },
+    "b": {
+     "body": "{b} has the ledger open before you have said a word. \"{sum}, since spring. I've a household as well, you know. I'm paid, or I take the loom. Which of us are you here for?\""
+    }
+   },
+   "ways": [
+    {
+     "id": "hear",
+     "at": "a",
+     "label": "Ask what the money was for",
+     "hint": "{a} may not thank you for asking.",
+     "text": "\"Seed. Then a cow, and the cow died. I can find a bit each month. {b} never asked if I could. {b} just sent the chalk.\"",
+     "marks": [
+      "heard"
+     ]
+    },
+    {
+     "id": "seize",
+     "at": "a",
+     "label": "Take the loom for {b}",
+     "hint": "{b} gives you {pay}. {a} has no living without it.",
+     "text": "{a} holds the door for you. Nobody says anything until you are in the lane.",
+     "pay": "pay",
+     "end": "seized"
+    },
+    {
+     "id": "pay",
+     "at": "b",
+     "label": "Pay the {sum} yourself",
+     "hint": "{a} keeps the loom. Nobody pays you back.",
+     "text": "{b} counts it, twice, and strikes out the page. \"You're either kind or related.\"",
+     "cost": "sum",
+     "end": "paid"
+    },
+    {
+     "id": "surety",
+     "at": "b",
+     "label": "Stand surety for {a}",
+     "hint": "Nothing to pay today. If {a} cannot find it in a week, you owe {b} the {sum}.",
+     "text": "{b} looks you over as if you were the cow. \"A week, then. I know where to find you.\"",
+     "if": [
+      "heard"
+     ],
+     "locked": "Hear {a} out first.",
+     "end": "surety"
+    }
+   ],
+   "ends": {
+    "paid": {
+     "chron": "settle_debt",
+     "people": "Gift",
+     "m5": "settle_coin",
+     "sum": "You paid {b} the {sum}. {a} keeps the loom.",
+     "after": {
+      "who": "a",
+      "body": "{a} has been waiting, hands in an apron. \"You paid it, and you never came by to be thanked. I've put {give} by. It isn't {sum}. But it's {give}.\"",
+      "give": 4
+     }
+    },
+    "seized": {
+     "chron": "settle_debt",
+     "people": "",
+     "m5": "collect_force",
+     "sum": "You took the loom from {a}. {b} calls it settled.",
+     "after": {
+      "who": "a",
+      "body": "\"I hire out by the day now,\" says {a}. \"{b} has my loom in the barn with a sheet over it. Doesn't even weave.\" That seems to be all. {a} only wanted you to know."
+     }
+    },
+    "surety": {
+     "chron": "settle_debt",
+     "people": "Trade",
+     "m5": "persuade_forgive",
+     "sum": "You stand surety for {a}: {sum}, in a week, if {a} cannot find it.",
+     "after": {
+      "p": 0.6,
+      "yes": {
+       "who": "a",
+       "body": "\"Paid,\" says {a}. \"All of it. I sold the calf. {b} said your word was worth more than mine, so I thought you'd better hear it from me.\""
+      },
+      "no": {
+       "who": "b",
+       "body": "\"{a} came up short,\" says {b}, and opens the ledger at your name. \"You said you'd stand for it. {sum}.\"",
+       "ways": [
+        {
+         "id": "honour",
+         "at": "b",
+         "label": "Pay the {sum}",
+         "hint": "You said you would.",
+         "text": "{b} strikes out your name. \"Well. That's one of you.\"",
+         "cost": "sum",
+         "people": "Trade"
+        },
+        {
+         "id": "break",
+         "at": "b",
+         "label": "Refuse",
+         "hint": "{b} will tell people what your word is worth.",
+         "text": "\"I thought as much,\" says {b}, and writes something down.",
+         "people": "Betray"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "feud": {
+   "money": {
+    "pay": [
+     18,
+     20
+    ],
+    "cost": [
+     10,
+     6
+    ]
+   },
+   "people": {
+    "a": {
+     "name": "s0",
+     "at": [
+      "granary",
+      "green",
+      "mill"
+     ],
+     "look": {},
+     "pose": "idle_look"
+    },
+    "b": {
+     "name": "s1",
+     "at": [
+      "cottage",
+      "flagon",
+      "jetty"
+     ],
+     "look": {},
+     "pose": "idle_look"
+    }
+   },
+   "first": [
+    "a",
+    "b"
+   ],
+   "goal": [
+    {
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "who": "a",
+     "why": "You have heard them both. Settle it."
+    },
+    {
+     "if": [
+      "met_a"
+     ],
+     "who": "b",
+     "why": "Hear the other side."
+    },
+    {
+     "who": "a",
+     "why": "A boundary stone, and two houses that both moved it."
+    }
+   ],
+   "says": {
+    "a": {
+     "body": "\"That strip by the wall was my grandfather's,\" says {a}. \"{b} moved the stone. In the night, like a thief. Swear to it before the reeve and there's {pay} in it for you.\""
+    },
+    "b": {
+     "body": "\"I moved nothing,\" says {b}. \"The stone's been wrong since the flood, and {a} knows it. My geese have had that grass for years. Tell the reeve so. {pay}, and no hard feelings.\""
+    }
+   },
+   "ways": [
+    {
+     "id": "back_a",
+     "at": "a",
+     "label": "Swear before the reeve for {a}",
+     "hint": "{a} gives you {pay} and has the strip. {b} will not forget who swore.",
+     "text": "You swear to it. You were not there, and the reeve does not ask. {a} pays you on the steps.",
+     "pay": "pay",
+     "end": "for_a"
+    },
+    {
+     "id": "back_b",
+     "at": "b",
+     "label": "Swear before the reeve for {b}",
+     "hint": "{b} gives you {pay} and has the strip. {a} will not forget who swore.",
+     "text": "You swear to it. You were not there, and the reeve does not ask. {b} pays you on the steps.",
+     "pay": "pay",
+     "end": "for_b"
+    },
+    {
+     "id": "peace_a",
+     "at": "a",
+     "label": "Sit them down at one table",
+     "hint": "They split the strip. The supper is {cost}, and it is yours to pay. Nobody pays you.",
+     "text": "It takes the whole supper. Near the end one of them laughs at something, and the other one looks insulted, and then does not.",
+     "cost": "cost",
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "locked": "Hear {b} first.",
+     "end": "peace"
+    },
+    {
+     "id": "peace_b",
+     "at": "b",
+     "label": "Sit them down at one table",
+     "hint": "They split the strip. The supper is {cost}, and it is yours to pay. Nobody pays you.",
+     "text": "It takes the whole supper. Near the end one of them laughs at something, and the other one looks insulted, and then does not.",
+     "cost": "cost",
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "locked": "Hear {a} first.",
+     "end": "peace"
+    }
+   ],
+   "ends": {
+    "peace": {
+     "chron": "mediate_feud",
+     "people": "Mediate",
+     "m5": "broker_peace",
+     "sum": "You sat {a} and {b} down at one table. They split the strip.",
+     "after": {
+      "who": "b",
+      "body": "\"Half the grass each,\" says {b}. \"Nobody's told the geese. {a} came round to complain and stayed for an hour. I thought you should know what you've done.\""
+     }
+    },
+    "for_a": {
+     "dk": "ACCUSE",
+     "target": "b",
+     "people": "Accuse",
+     "m5": "win_by_law",
+     "sum": "You swore for {a} before the reeve. {a} has the strip.",
+     "after": {
+      "who": "b",
+      "body": "\"{a} has put a fence up,\" says {b}. \"You swore to it, so I suppose it's true now. I've to go round by the lane to get to my own well.\""
+     }
+    },
+    "for_b": {
+     "dk": "ACCUSE",
+     "target": "a",
+     "people": "Accuse",
+     "m5": "win_by_law",
+     "sum": "You swore for {b} before the reeve. {b} has the strip.",
+     "after": {
+      "who": "a",
+      "body": "\"There are geese on my grandfather's grass,\" says {a}. \"Forty. I counted. I've nothing else to do of an evening, now I don't speak to anyone on that side.\""
+     }
+    }
+   }
+  },
+  "missing_person": {
+   "variants": [
+    "left",
+    "hurt",
+    "held"
+   ],
+   "money": {
+    "pay": [
+     16,
+     18
+    ],
+    "cost": [
+     12,
+     8
+    ],
+    "sum": [
+     22,
+     22
+    ]
+   },
+   "people": {
+    "k": {
+     "name": "giver",
+     "at": [
+      "flagon",
+      "green",
+      "fountain"
+     ],
+     "look": {},
+     "pose": "idle_look"
+    },
+    "x": {
+     "name": "s0",
+     "at": [
+      "mill",
+      "shrine",
+      "jetty",
+      "deepwood"
+     ],
+     "show": [
+      "met_k"
+     ],
+     "always": true,
+     "look": {},
+     "pose": "idle_look"
+    },
+    "h": {
+     "name": "rough",
+     "near": "x",
+     "variant": "held",
+     "show": [
+      "met_k"
+     ],
+     "always": true,
+     "look": {
+      "role": "guard",
+      "gear_kit": "outlaw"
+     },
+     "pose": "idle_look"
+    }
+   },
+   "first": [
+    "k"
+   ],
+   "goal": [
+    {
+     "if": [
+      "word"
+     ],
+     "who": "k",
+     "why": "Tell {k} what you found."
+    },
+    {
+     "if": [
+      "met_x"
+     ],
+     "who": "h",
+     "why": "{h} is holding {x}."
+    },
+    {
+     "if": [
+      "met_k"
+     ],
+     "who": "x",
+     "why": "{x} was last seen there."
+    },
+    {
+     "who": "k",
+     "why": "{x} has not come home."
+    }
+   ],
+   "says": {
+    "k": {
+     "body": "\"{x} has been gone three nights,\" says {k}. \"Somebody saw a light, {where_x}. I'd go myself. I've been told not to, by everyone, twice. There's {pay} for you if you bring {x} home.\"",
+     "if": {
+      "word": "{k} looks past you first, to see who is walking behind you. Nobody is."
+     }
+    },
+    "x": {
+     "variant": {
+      "left": "{x} is quite well, and not pleased to see you. \"I'm not lost. I left. {k} had my whole life settled and told me about it over soup. Say I'm well, if you like. But don't march me home.\"",
+      "hurt": "{x} is sitting against a stone with one foot turned the wrong way. \"I've been shouting since yesterday,\" says {x}. \"There's a crow that answers. Is {k} very angry?\"",
+      "held": "{x} is sitting on a stump with both hands tied and a split lip. \"I lost at dice,\" says {x}. \"Then I said something about it.\""
+     }
+    },
+    "h": {
+     "body": "\"That one owes us {sum} and an apology,\" says {h}. \"The apology we've had. Bring the {sum}, or find out what we do when we're bored.\""
+    }
+   },
+   "ways": [
+    {
+     "id": "home",
+     "at": "x",
+     "label": "Bring {x} home, willing or not",
+     "hint": "{k} gives you {pay}. {x} comes because you leave no choice.",
+     "text": "{x} walks ten paces ahead of you the whole way, and does not look round once.",
+     "variant": "left",
+     "pay": "pay",
+     "end": "home_left"
+    },
+    {
+     "id": "word",
+     "at": "x",
+     "label": "Agree to carry word instead",
+     "hint": "{x} goes free. {k} will not pay you for that news.",
+     "text": "\"Tell {k} I'm eating,\" says {x}. \"That's all {k} will want to know, in the end.\"",
+     "variant": "left",
+     "marks": [
+      "word"
+     ]
+    },
+    {
+     "id": "tell",
+     "at": "k",
+     "label": "Say that {x} is well, and is not coming back",
+     "hint": "The truth. {k} will not like it, or pay for it.",
+     "text": "{k} says nothing for a while. \"Eating?\" says {k} at last. You say yes.",
+     "if": [
+      "word"
+     ],
+     "end": "let_go"
+    },
+    {
+     "id": "lie",
+     "at": "k",
+     "label": "Say you found nothing",
+     "hint": "{k} gives you {pay} for the search, and goes on waiting. {x} gets a head start.",
+     "text": "\"Thank you for looking,\" says {k}, and pays you, and that is the worst of it.",
+     "if": [
+      "word"
+     ],
+     "pay": "pay",
+     "end": "lied"
+    },
+    {
+     "id": "carry",
+     "at": "x",
+     "label": "Carry {x} home on your back",
+     "hint": "Three hours, and it costs you nothing. The foot will set as it sets. {k} gives you {pay}.",
+     "text": "{x} is heavier than {x} looks, and apologises at every stile.",
+     "variant": "hurt",
+     "hours": 3,
+     "pay": "pay",
+     "end": "carried"
+    },
+    {
+     "id": "bonesetter",
+     "at": "x",
+     "label": "Fetch the bonesetter out to {x}",
+     "hint": "{cost}, from your own purse. The foot will be set straight. {k} still gives you {pay}.",
+     "text": "It takes one pull. {x} faints, and wakes, and asks if it is done.",
+     "variant": "hurt",
+     "cost": "cost",
+     "pay": "pay",
+     "end": "healed"
+    },
+    {
+     "id": "ransom",
+     "at": "h",
+     "label": "Pay the {sum}",
+     "hint": "{x} walks away with you. {k} gives you {pay}, which is less.",
+     "text": "{h} cuts the cord and counts the money, in that order, which you had not expected.",
+     "variant": "held",
+     "cost": "sum",
+     "pay": "pay",
+     "end": "ransomed"
+    },
+    {
+     "id": "draw",
+     "at": "h",
+     "label": "Draw on them",
+     "hint": "One of them stands up to you. If you win, {x} is free and {k} gives you {pay}.",
+     "text": "",
+     "variant": "held",
+     "fight": {
+      "won": "freed",
+      "name": "h"
+     }
+    }
+   ],
+   "ends": {
+    "home_left": {
+     "chron": "rescue_missing",
+     "people": "Rescue",
+     "m5": "broker_return",
+     "sum": "You brought {x} home to {k}, against {x}'s will.",
+     "after": {
+      "who": "x",
+      "body": "\"I'm still here,\" says {x}. \"{k} put a bolt on the door and then felt bad and took it off again. I'll go in spring. I wanted you to know it didn't take.\""
+     }
+    },
+    "let_go": {
+     "dk": "INFORM",
+     "target": "k",
+     "people": "Inform",
+     "m5": "broker_return",
+     "sum": "You told {k} the truth: {x} is well and has gone.",
+     "after": {
+      "who": "k",
+      "body": "\"There was a letter,\" says {k}. \"Two lines. One of them was about the weather. I've read it so often I could tell you the weather.\""
+     }
+    },
+    "lied": {
+     "dk": "LIE",
+     "target": "k",
+     "people": "Lie",
+     "m5": "deceive_kin_dark",
+     "sum": "You told {k} you found nothing of {x}, and were paid for it.",
+     "after": {
+      "who": "k",
+      "body": "\"I still put the lamp in the window,\" says {k}. \"You looked, and I'm grateful. I only wanted to ask if you were sure about the ditch by the road. If you looked in the ditch.\""
+     }
+    },
+    "carried": {
+     "chron": "rescue_missing",
+     "people": "Rescue",
+     "m5": "rescue_steel",
+     "sum": "You carried {x} home to {k}.",
+     "after": {
+      "who": "x",
+      "body": "{x} comes to meet you, leaning on a stick. \"It set crooked. I go round in a circle if I don't mind myself. But I go. That's yours, that is.\""
+     }
+    },
+    "healed": {
+     "chron": "rescue_missing",
+     "people": "Heal",
+     "m5": "rescue_steel",
+     "sum": "You had {x}'s foot set and brought {x} home to {k}.",
+     "after": {
+      "who": "x",
+      "body": "{x} walks up to you, turns, walks away, and walks back. \"See that? Straight. {k} makes me show people.\""
+     }
+    },
+    "ransomed": {
+     "chron": "rescue_missing",
+     "people": "Free",
+     "m5": "rescue_steel",
+     "sum": "You paid {h} {sum} and brought {x} home to {k}.",
+     "after": {
+      "who": "x",
+      "body": "\"I've given up dice,\" says {x}. \"It's been a week. {k} says a week isn't giving up, it's losing. Anyway. That was a lot of money. I know that.\""
+     }
+    },
+    "freed": {
+     "chron": "rescue_missing",
+     "people": "Rescue",
+     "m5": "rescue_steel",
+     "sum": "You fought {h} for {x} and brought {x} home to {k}.",
+     "after": {
+      "who": "x",
+      "body": "\"I hear {h} fall down whenever I shut my eyes,\" says {x}. \"I'm not complaining. I'd sooner hear that than the dice.\""
+     }
+    }
+   }
+  },
+  "caravan_missing": {
+   "variants": [
+    "stuck",
+    "robbed"
+   ],
+   "money": {
+    "pay": [
+     26,
+     24
+    ],
+    "cost": [
+     14,
+     8
+    ],
+    "sum": [
+     24,
+     18
+    ],
+    "share": [
+     34,
+     20
+    ]
+   },
+   "people": {
+    "g": {
+     "name": "giver",
+     "at": [
+      "granary",
+      "fountain",
+      "hall"
+     ],
+     "look": {
+      "wealth": "rich"
+     },
+     "pose": "idle_look"
+    },
+    "d": {
+     "name": "driver",
+     "at": [
+      "highroad",
+      "south_road",
+      "bridge"
+     ],
+     "show": [
+      "met_g"
+     ],
+     "always": true,
+     "prop": "wagon_body",
+     "look": {},
+     "pose": "idle_look"
+    },
+    "h": {
+     "name": "rough",
+     "near": "d",
+     "variant": "robbed",
+     "show": [
+      "met_g"
+     ],
+     "always": true,
+     "look": {
+      "role": "guard",
+      "gear_kit": "outlaw"
+     },
+     "pose": "idle_look"
+    }
+   },
+   "first": [
+    "g"
+   ],
+   "goal": [
+    {
+     "if": [
+      "met_d"
+     ],
+     "who": "h",
+     "why": "{h} is holding the wagons."
+    },
+    {
+     "if": [
+      "met_g"
+     ],
+     "who": "d",
+     "why": "The wagons were last seen there."
+    },
+    {
+     "who": "g",
+     "why": "Wagons {haul}, days late."
+    }
+   ],
+   "says": {
+    "g": {
+     "body": "\"Two wagons of {good} {haul},\" says {g}. \"Four days late. The last anyone saw of them was {where_d}. Get them in and there's {pay} for you. I've stopped sleeping, so any hour will do.\""
+    },
+    "d": {
+     "variant": {
+      "stuck": "The driver, {d}, is sitting on the shaft beside a wheel that has come apart. \"Axle,\" says {d}. \"Four days. I've eaten nothing but what I'm hauling, and you can't tell {g} that.\"",
+      "robbed": "{d} is standing by the wagons with empty hands. \"They took the horses first,\" says {d}, quietly. \"They're waiting to see what we're worth. Talk to that one. I've tried.\""
+     }
+    },
+    "h": {
+     "body": "\"It's a toll,\" says {h}. \"It's always been a toll. {sum}, and the wagons roll. {g} can afford it. I've seen the hat.\""
+    }
+   },
+   "ways": [
+    {
+     "id": "axle",
+     "at": "d",
+     "label": "Send to the smith for an axle",
+     "hint": "{cost}, from your own purse. The wagons roll at once, and {g} gives you {pay}.",
+     "text": "The smith's boy brings it on his shoulder, whistling. An hour later the wagons are moving.",
+     "variant": "stuck",
+     "cost": "cost",
+     "pay": "pay",
+     "end": "in"
+    },
+    {
+     "id": "lift",
+     "at": "d",
+     "label": "Unload, prop it, and load again",
+     "hint": "Five hours of it. It costs you nothing but your back, and {g} gives you {pay}.",
+     "text": "Every sack off. A trimmed post under the axle. Every sack on. {d} talks the whole time.",
+     "variant": "stuck",
+     "hours": 5,
+     "pay": "pay",
+     "end": "in"
+    },
+    {
+     "id": "skim",
+     "at": "d",
+     "label": "Tell {d} to look the other way",
+     "hint": "You sell part of the load for {share}. It is theft, and {d} has a face that tells everything.",
+     "text": "{d} studies a tree. You take what you can carry.",
+     "pay": "share",
+     "end": "skimmed",
+     "variant": "stuck"
+    },
+    {
+     "id": "toll",
+     "at": "h",
+     "label": "Pay the {sum}",
+     "hint": "The wagons roll, and {g} gives you {pay}. The next wagon will pay as well.",
+     "text": "{h} lifts a hand, and somebody leads the horses out of the trees.",
+     "variant": "robbed",
+     "cost": "sum",
+     "pay": "pay",
+     "end": "tolled"
+    },
+    {
+     "id": "draw",
+     "at": "h",
+     "label": "Draw on them",
+     "hint": "One of them stands up to you. If you win, the road is clear and {g} gives you {pay}.",
+     "text": "",
+     "variant": "robbed",
+     "fight": {
+      "won": "cleared",
+      "name": "h"
+     }
+    }
+   ],
+   "ends": {
+    "in": {
+     "chron": "escort_caravan",
+     "people": "Escort",
+     "m5": "ransom_recover",
+     "sum": "You got the wagons {haul} moving again.",
+     "after": {
+      "who": "d",
+      "at": "fountain",
+      "body": "\"{g} counted the sacks,\" says {d}. \"Then counted me. One short, says {g}. I said mice. I just wanted you to know I never said you.\""
+     }
+    },
+    "skimmed": {
+     "dk": "THEFT",
+     "target": "g",
+     "people": "Theft",
+     "m5": "keep_cargo_dark",
+     "sum": "You sold part of {g}'s load. The rest went on its way.",
+     "after": {
+      "who": "g",
+      "body": "\"Nine sacks,\" says {g}. \"I've been through it with the driver, and I've been through it with the driver's wife. Nobody seems to know anything. You were out that way. Did you see anyone?\"",
+      "ways": [
+       {
+        "id": "own",
+        "at": "g",
+        "label": "Pay back what you took",
+        "hint": "{share}. {g} may still tell people.",
+        "text": "{g} takes the money and looks at it. \"I'd rather it had been a stranger,\" says {g}.",
+        "cost": "share",
+        "people": "Gift"
+       },
+       {
+        "id": "deny",
+        "at": "g",
+        "label": "Say you saw nobody",
+        "hint": "It costs you nothing today.",
+        "text": "\"No,\" says {g}. \"No, nobody ever does.\"",
+        "people": "Lie"
+       }
+      ]
+     }
+    },
+    "tolled": {
+     "chron": "escort_caravan",
+     "people": "Trade",
+     "m5": "ransom_recover",
+     "sum": "You paid {h} the {sum}, and the wagons {haul} are rolling again.",
+     "after": {
+      "who": "g",
+      "body": "\"I put it on the price,\" says {g}. \"The toll. I'm not made of money. There were men on the road again this week, asking after mine by name. I suppose we're regulars now.\""
+     }
+    },
+    "cleared": {
+     "chron": "escort_caravan",
+     "people": "Escort",
+     "m5": "retake_by_steel",
+     "sum": "You fought {h} for the wagons {haul}, and they are rolling again.",
+     "after": {
+      "who": "d",
+      "at": "fountain",
+      "body": "\"I drove that stretch again,\" says {d}. \"Nobody. Not a soul. I sang the whole way so they'd know I wasn't nervous.\""
+     }
+    },
+    "other": {
+     "dk": "INFORM",
+     "people": "",
+     "m5": "ransom_recover",
+     "sum": "You saw a cart safely in to {place}.",
+     "after": {
+      "who": "g",
+      "body": "\"They came in,\" says {g}. \"I'd been going to send you to ask about them, and then I looked up and there you were, walking beside the horses. I'd made up my mind what to pay. Here.\" It is {give}.",
+      "give": 30
+     }
+    }
+   }
+  },
+  "threat": {
+   "variants": [
+    "band"
+   ],
+   "money": {
+    "pay": [
+     34,
+     26
+    ],
+    "sum": [
+     30,
+     24
+    ]
+   },
+   "people": {
+    "w": {
+     "name": "giver",
+     "at": [
+      "hall",
+      "yard",
+      "green"
+     ],
+     "look": {
+      "role": "guard"
+     },
+     "pose": "idle_look"
+    },
+    "s": {
+     "name": "rough",
+     "at": [
+      "south_road",
+      "highroad",
+      "quarry"
+     ],
+     "show": [
+      "met_w"
+     ],
+     "always": true,
+     "look": {
+      "role": "guard",
+      "gear_kit": "outlaw"
+     },
+     "pose": "idle_look"
+    }
+   },
+   "first": [
+    "w"
+   ],
+   "goal": [
+    {
+     "if": [
+      "met_w"
+     ],
+     "who": "s",
+     "why": "The one who speaks for the band."
+    },
+    {
+     "who": "w",
+     "why": "Somebody out there is living off this town."
+    }
+   ],
+   "says": {
+    "w": {
+     "body": "\"I've people for the gate and none for the road,\" says {w}. \"The one who speaks for them shows himself {where_s}. End it, however you end it, and there's {pay} from the common chest.\""
+    },
+    "s": {
+     "body": "\"We don't want your town,\" says {s}. \"We've seen your town. We want to eat. {sum}, and we go over the hill. Or you can try it the other way. People do.\""
+    }
+   },
+   "ways": [
+    {
+     "id": "draw",
+     "at": "s",
+     "label": "Draw on {s}",
+     "hint": "If {s} falls the rest will scatter, and {w} gives you {pay}.",
+     "text": "",
+     "fight": {
+      "won": "slain",
+      "name": "s"
+     }
+    },
+    {
+     "id": "buy",
+     "at": "s",
+     "label": "Pay them the {sum} to go",
+     "hint": "{w} gives you {pay} when they are gone. Nobody can promise they stay gone.",
+     "text": "{s} counts it and seems almost disappointed. By dusk there is no smoke on that side.",
+     "cost": "sum",
+     "pay": "pay",
+     "end": "bought"
+    }
+   ],
+   "ends": {
+    "slain": {
+     "chron": "kill_bandit_captain",
+     "people": "Kill",
+     "outlaw": true,
+     "m5": "slay_captain",
+     "sum": "{s} is dead, and the band has scattered.",
+     "after": {
+      "who": "w",
+      "body": "\"Somebody came in to ask for the body,\" says {w}. \"Young. Wouldn't say who was asking. I let them have it. The road's quiet. I thought you'd want both halves of that.\""
+     }
+    },
+    "bought": {
+     "dk": "TRADE",
+     "people": "Trade",
+     "m5": "bribe_redirect",
+     "sum": "You paid {s}'s band to leave. They left.",
+     "after": {
+      "who": "w",
+      "body": "\"There's smoke again, two hills over,\" says {w}. \"Not our hill. I've written to the town whose hill it is. I didn't say how we managed ours.\""
+     }
+    },
+    "other": {
+     "dk": "INFORM",
+     "people": "",
+     "m5": "slay_captain",
+     "sum": "You ended the danger to {place} your own way.",
+     "after": {
+      "who": "w",
+      "body": "\"I'd a purse put by for whoever talked to {s},\" says {w}. \"Then you went and did it from the other end. I haven't seen {s} since. I haven't seen anyone. Take it, before the council asks what it was for.\" It is {give}.",
+      "give": 30
+     }
+    }
+   }
+  },
+  "lost_item": {
+   "money": {
+    "sum": [
+     16,
+     14
+    ],
+    "pay": [
+     18,
+     14
+    ],
+    "worth": [
+     30,
+     18
+    ]
+   },
+   "people": {
+    "g": {
+     "name": "giver",
+     "at": [
+      "cottage",
+      "green",
+      "flagon"
+     ],
+     "look": {},
+     "pose": "idle_look"
+    },
+    "h": {
+     "name": "s1",
+     "at": [
+      "jetty",
+      "mill",
+      "bridge"
+     ],
+     "show": [
+      "met_g"
+     ],
+     "look": {
+      "wealth": "poor"
+     },
+     "pose": "idle_look"
+    }
+   },
+   "first": [
+    "g"
+   ],
+   "goal": [
+    {
+     "if": [
+      "have"
+     ],
+     "who": "g",
+     "why": "You have what was lost."
+    },
+    {
+     "if": [
+      "met_g"
+     ],
+     "who": "h",
+     "why": "{h} has been seen with it."
+    },
+    {
+     "who": "g",
+     "why": "Something is gone from the shelf."
+    }
+   ],
+   "says": {
+    "g": {
+     "body": "\"It was my mother's,\" says {g}. \"{Item}. You'd walk past it. It went from the shelf the night of the dance, and {h} has been seen with it, {where_h}. There's {pay} if you bring it.\"",
+     "if": {
+      "have": "{g} sees your hand go to your pack, and stops talking."
+     }
+    },
+    "h": {
+     "body": "{h} has it out before you can ask. {Item}. \"I gave {sum} for it, fair, to a man with a tray. If {g} wants it, {g} can give me my {sum}. I've been robbed too, if you think about it.\"",
+     "if": {
+      "have": "\"That's us done, then,\" says {h}."
+     }
+    }
+   },
+   "ways": [
+    {
+     "id": "buy",
+     "at": "h",
+     "label": "Give {h} the {sum}",
+     "hint": "Your money. {g} has {pay} waiting for you.",
+     "text": "{h} hands it over, and then holds on a moment longer. \"I'd got used to it,\" says {h}.",
+     "cost": "sum",
+     "marks": [
+      "have",
+      "bought"
+     ],
+     "not": [
+      "have"
+     ]
+    },
+    {
+     "id": "lean",
+     "at": "h",
+     "label": "Say you will be back with the watch",
+     "hint": "It costs you nothing. {h} loses the {sum}, and will say how.",
+     "text": "{h} puts it down on the wall between you, and steps back from it.",
+     "marks": [
+      "have",
+      "leant"
+     ],
+     "not": [
+      "have"
+     ],
+     "people": "Lie"
+    },
+    {
+     "id": "give",
+     "at": "g",
+     "label": "Give it back",
+     "hint": "{g} gives you {pay}.",
+     "text": "{g} does not look at it. {g} just closes a hand round it, and nods, several times.",
+     "if": [
+      "have"
+     ],
+     "pay": "pay",
+     "end": "back"
+    },
+    {
+     "id": "sell",
+     "at": "g",
+     "label": "Say you never found it",
+     "hint": "A pedlar gives you {worth} for it. {g} goes on looking.",
+     "text": "\"Well,\" says {g}. \"You looked.\"",
+     "if": [
+      "have"
+     ],
+     "pay": "worth",
+     "end": "sold"
+    }
+   ],
+   "ends": {
+    "back": {
+     "dk": "GIFT",
+     "target": "g",
+     "people": "Gift",
+     "m5": "buy_or_persuade",
+     "sum": "You brought {g} what was lost.",
+     "after": {
+      "who": "h",
+      "if": {
+       "bought": "\"I saw it in the window,\" says {h}. \"On the sill, where it gets the sun. I'd had it in a drawer. So.\"",
+       "leant": "\"The man with the tray never came back,\" says {h}. \"I've told people you're with the watch. Are you? Only I've told a lot of people.\""
+      }
+     }
+    },
+    "sold": {
+     "dk": "LIE",
+     "target": "g",
+     "people": "Lie",
+     "m5": "fence_heirloom_dark",
+     "sum": "You sold what {g} had lost, and said you never found it.",
+     "after": {
+      "who": "g",
+      "body": "\"You'll laugh,\" says {g}. \"There was one just like it on a pedlar's tray. The same chip in it and everything. I said to him, my mother had that. He said everybody's mother did.\""
+     }
+    }
+   }
+  },
+  "ambition_blocked": {
+   "money": {
+    "cost": [
+     22,
+     14
+    ],
+    "pay": [
+     16,
+     14
+    ]
+   },
+   "people": {
+    "a": {
+     "name": "giver",
+     "at": [
+      "mill",
+      "green",
+      "fountain"
+     ],
+     "look": {},
+     "pose": "idle_look"
+    },
+    "b": {
+     "name": "s0",
+     "at": [
+      "granary",
+      "bridge",
+      "cottage"
+     ],
+     "look": {},
+     "pose": "idle_look"
+    }
+   },
+   "first": [
+    "a",
+    "b"
+   ],
+   "goal": [
+    {
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "who": "b",
+     "why": "You have heard them both. Settle it."
+    },
+    {
+     "if": [
+      "met_a"
+     ],
+     "who": "b",
+     "why": "{b} will not sell."
+    },
+    {
+     "who": "a",
+     "why": "{a} wants the lease on the mill, and {b} will not sell it."
+    }
+   ],
+   "says": {
+    "a": {
+     "body": "\"I've made {b} three offers for the mill lease,\" says {a}. \"Fair ones. Half the week that wheel stands still. I'd have it turning. Make {b} see it, and there's {pay} for you.\""
+    },
+    "b": {
+     "body": "\"My father cut that wheel,\" says {b}. \"{a} would have it grinding day and night. And I'd do what, all day? Watch? {a} is {cost} short of what it's worth, besides, and calls it a fair offer.\""
+    }
+   },
+   "ways": [
+    {
+     "id": "share",
+     "at": "b",
+     "label": "Put it to them to share the wheel",
+     "hint": "It takes four hours of talking. Neither pays you, and neither gets all of it.",
+     "text": "{b} keeps the mornings. {a} gets the rest. They shake on it like two people picking up something heavy.",
+     "hours": 4,
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "locked": "Hear {a} first.",
+     "end": "shared"
+    },
+    {
+     "id": "gap",
+     "at": "b",
+     "label": "Make up the {cost} {a} is short",
+     "hint": "{b} sells for the full worth. {a} has the wheel, and you are out of pocket.",
+     "text": "{b} signs, and stands there with the pen. \"Well, that's that,\" says {b}, to the wheel.",
+     "cost": "cost",
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "locked": "Hear {a} first.",
+     "end": "bought"
+    },
+    {
+     "id": "lean",
+     "at": "b",
+     "label": "Lean on {b} until the lease is signed",
+     "hint": "{a} gives you {pay}. It is a threat: if the watch hears of it, it is a fine.",
+     "text": "You do not have to raise your voice. {b} signs.",
+     "pay": "pay",
+     "end": "leant"
+    }
+   ],
+   "ends": {
+    "shared": {
+     "dk": "MEDIATE",
+     "target": "b",
+     "people": "Mediate",
+     "m5": "broker_partnership",
+     "sum": "{a} and {b} share the mill.",
+     "after": {
+      "who": "a",
+      "body": "\"{b} is there every afternoon,\" says {a}. \"In my half. Oiling things. I said something about it and {b} said the wheel likes it. The awful part is, it does.\""
+     }
+    },
+    "bought": {
+     "dk": "GIFT",
+     "target": "a",
+     "people": "Gift",
+     "m5": "fund_buyout",
+     "sum": "You made up the price, and {b} sold {a} the mill.",
+     "after": {
+      "who": "b",
+      "body": "\"I went to visit my sister,\" says {b}. \"Two days. I'd never been. She said, who's minding the mill? And I said, nobody I need to think about. I didn't sleep. But I said it.\""
+     }
+    },
+    "leant": {
+     "dk": "THREATEN",
+     "target": "b",
+     "people": "Threaten",
+     "m5": "coerce_holding",
+     "sum": "You made {b} sign the mill over to {a}.",
+     "after": {
+      "who": "b",
+      "body": "\"I can hear it from my bed,\" says {b}. \"All night. It never used to run at night. I thought you might like to know what it sounds like.\""
+     }
+    }
+   }
+  },
+  "threat_wolves": {
+   "money": {
+    "pay": [
+     24,
+     20
+    ],
+    "cost": [
+     12,
+     8
+    ]
+   },
+   "people": {
+    "w": {
+     "name": "giver",
+     "at": [
+      "hall",
+      "yard",
+      "green"
+     ],
+     "look": {},
+     "pose": "idle_look"
+    },
+    "s": {
+     "name": "herd",
+     "at": [
+      "terraces",
+      "deepwood",
+      "south_road"
+     ],
+     "show": [
+      "met_w"
+     ],
+     "look": {
+      "wealth": "poor"
+     },
+     "pose": "idle_look"
+    }
+   },
+   "first": [
+    "w"
+   ],
+   "goal": [
+    {
+     "if": [
+      "met_w"
+     ],
+     "who": "s",
+     "why": "The flock the wolves have been at."
+    },
+    {
+     "who": "w",
+     "why": "Wolves have been in among the sheep."
+    }
+   ],
+   "says": {
+    "w": {
+     "body": "\"Wolves,\" says {w}. \"Seven sheep, and now a dog. {s} has the flock {where_s} and hasn't slept since. See it ended and there's {pay} from the common chest.\""
+    },
+    "s": {
+     "body": "\"I don't hate them,\" says {s}. \"They've young somewhere, this time of year. But I've young too. There's a powder the smith sells. Or somebody sits up all night with a fire and a pan. I can't do another one.\""
+    }
+   },
+   "ways": [
+    {
+     "id": "bait",
+     "at": "s",
+     "label": "Buy the powder and lay bait",
+     "hint": "{cost}, from your own purse. The pack dies of it. {w} gives you {pay}.",
+     "text": "It is a small packet. {s} shows you where they come through the hedge, and does not stay to watch.",
+     "cost": "cost",
+     "pay": "pay",
+     "end": "baited"
+    },
+    {
+     "id": "sit",
+     "at": "s",
+     "label": "Sit up with the flock",
+     "hint": "Ten hours by a fire, beating a pan. They will go and hunt elsewhere. {w} gives you {pay}.",
+     "text": "Twice there are eyes at the edge of the light. You beat the pan. Towards morning there are none.",
+     "hours": 10,
+     "pay": "pay",
+     "end": "sat_up"
+    }
+   ],
+   "ends": {
+    "baited": {
+     "chron": "kill_bandit_captain",
+     "quarry": true,
+     "people": "Trade",
+     "m5": "slay_captain",
+     "sum": "You laid bait for the wolves. The pack is dead.",
+     "after": {
+      "who": "s",
+      "body": "\"It's quiet,\" says {s}. \"I found the den. I'd not have gone looking, only it was very quiet. Anyway. The sheep are well. I thought somebody ought to tell you both parts.\""
+     }
+    },
+    "sat_up": {
+     "dk": "SPARED",
+     "people": "Rescue",
+     "m5": "parley_relocate",
+     "sum": "You sat up with the flock, and the wolves went elsewhere.",
+     "after": {
+      "who": "s",
+      "body": "\"I heard them,\" says {s}. \"Over the river, a long way off. I counted the sheep anyway. All there. Then I went and slept until noon, and they thought I was dead.\""
+     }
+    },
+    "other": {
+     "chron": "kill_bandit_captain",
+     "quarry": true,
+     "people": "Rescue",
+     "m5": "slay_captain",
+     "sum": "You cleared the wolves out of their den.",
+     "after": {
+      "who": "w",
+      "body": "\"You went to the den,\" says {w}. \"I'd have sent four people, and I'd have worried about all of them. {s} slept a whole night and came in to complain about it. This was put by for whoever did it.\" It is {give}.",
+      "give": 30
+     }
+    }
+   }
+  }
+ },
+ "names": {
+  "rough": [
+   "Dunn Crake",
+   "Hollis Reave",
+   "Marl",
+   "Tansy Vick",
+   "Old Corrow",
+   "Bask"
+  ],
+  "driver": [
+   "Pell Harrow",
+   "Joss Tarrant",
+   "Wilmot Tay",
+   "Ede Carter",
+   "Nan Sallow"
+  ],
+  "herd": [
+   "Bram Tolley",
+   "Hew Marrable",
+   "Osk Fenner",
+   "Dod Larch"
+  ]
+ },
+ "left": {
+  "debt": {
+   "moot": [
+    "You left that business of {a}'s debt. {By} saw to it in the end. {a} still has the loom.",
+    "{a}'s debt? {By}."
+   ],
+   "own": [
+    "You left that business of {a}'s debt. {b} let it go, would you believe. Nobody had to do a thing.",
+    "{a}'s debt? {b} let it go."
+   ],
+   "failed": [
+    "You left that business of {a}'s debt. Nobody came, and the day went by. {b} has the loom now.",
+    "{a}'s loom is gone. Nobody came."
+   ]
+  },
+  "feud": {
+   "moot": [
+    "{a} and {b}, over that boundary stone. You left it, and {by} sat them down instead. Neither will say who asked first.",
+    "{a} and {b}? {By}."
+   ],
+   "own": [
+    "{a} and {b} have made it up, over that boundary stone. All by themselves. Half the town had money on it.",
+    "{a} and {b} have made it up."
+   ],
+   "failed": [
+    "Nobody got between {a} and {b}, over that boundary stone. You didn't, and nobody else did. It's worse now.",
+    "{a} and {b}? It's worse now."
+   ]
+  },
+  "missing_person": {
+   "moot": [
+    "You saw the notice about {x}. {By} went and looked, and {x} is home. {k} hasn't let go of that sleeve since.",
+    "{x} is found. {By}."
+   ],
+   "own": [
+    "{x} is home. Nobody fetched anybody. In at the door at suppertime, and asked what there was.",
+    "{x} is home again."
+   ],
+   "failed": [
+    "They've stopped looking for {x}. {k} hasn't said so. But nobody went, and the lamp's out of the window.",
+    "Nobody went to look for {x}."
+   ]
+  },
+  "caravan_missing": {
+   "moot": [
+    "{g}'s wagons are rolling again. You left it, so {by} went. Had the reward for it, too.",
+    "{g}'s wagons? {By}."
+   ],
+   "own": [
+    "{g}'s wagons are in. A bit late and a bit light, and nobody had to go and fetch them.",
+    "{g}'s wagons are in."
+   ],
+   "failed": [
+    "{g}'s wagons never came. Nobody went out to look, and {g} has taken the notice down.",
+    "{g}'s wagons never came."
+   ]
+  },
+  "threat": {
+   "moot": [
+    "That band on the road is gone. {By} saw to it.",
+    "The road's clear. {By}."
+   ],
+   "own": [
+    "That band on the road is gone. The town saw to it by itself, and didn't enjoy it.",
+    "The road's clear again."
+   ],
+   "failed": [
+    "Nobody went out to that band on the road. They've come at us three times now. Folk bar their doors.",
+    "Nobody went. They've been back."
+   ]
+  },
+  "threat_wolves": {
+   "moot": [
+    "The wolves are gone. {By} saw to it.",
+    "The wolves are gone. {By}."
+   ],
+   "own": [
+    "The wolves have stopped coming. Nobody you'd know did anything about it. There's just fewer of them.",
+    "The wolves have stopped coming."
+   ],
+   "failed": [
+    "Nobody went after those wolves. They've been in among the sheep three times now.",
+    "The wolves have been back."
+   ]
+  },
+  "lost_item": {
+   "moot": [
+    "{g} has that keepsake back. {Item}, you'll remember the notice. {By} turned it up.",
+    "{g} has it back. {By}."
+   ],
+   "own": [
+    "{g} has that keepsake back. It was behind the bench.",
+    "{g} has it back."
+   ],
+   "failed": [
+    "{g} never got that keepsake back. Nobody looked. There's a cup on the shelf now, where it stood.",
+    "{g} never got it back."
+   ]
+  },
+  "ambition_blocked": {
+   "moot": [
+    "The mill's settled, between {a} and {b}. You left it to somebody else, and it was {by}.",
+    "The mill? {By} settled it."
+   ],
+   "own": [
+    "The mill's settled, between {a} and {b}. They did it themselves.",
+    "The mill's settled."
+   ],
+   "failed": [
+    "{a} has given up on the mill. Nobody would get between them. {b} is still sitting in it.",
+    "{a} has given up on the mill."
+   ]
+  },
+  "shortage": {
+   "moot": [
+    "They've grain again in {place}. You'll have seen the notice. {By} saw to it.",
+    "{place} has grain again."
+   ],
+   "own": [
+    "They've grain again in {place}. You'll have seen the notice. It came in from somewhere else.",
+    "{place} has grain again.",
+    "{place} isn't hungry any more, they say. The carts got through. I'd been feeling bad about that one."
+   ],
+   "failed": [
+    "Nobody got grain to {place}. You'll have seen the notice. They're hungry there, and not quiet about it.",
+    "Nobody fed {place}.",
+    "They've a hungry season in {place}. There was a notice up for a week. Everybody read it.",
+    "{place} sent asking for grain, and nobody went. I meant to say something about it to somebody."
+   ]
+  }
+ }
+}

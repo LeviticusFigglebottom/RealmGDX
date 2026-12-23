@@ -1160,6 +1160,24 @@ func _build_resolution_options(sit_kind: String, sid: int, bindings: Dictionary,
 	return out
 
 
+## Whom and what the words of quest `sid` name when its situation names nobody: the two it concerns and the lost thing
+## (ValleyPleas puts the same people before the player). Drawn, not kept: the same quest always names the same.
+func drawn_names(sid: int) -> Dictionary:
+	return {
+		"s0": String(_Rng.pick_from(_QuestNames.male_given_names(), world_seed, sid, _Rng.STREAM_QST_BEAT, 3, 0)),
+		"s1": String(_Rng.pick_from(_QuestNames.female_given_names(), world_seed, sid, _Rng.STREAM_QST_BEAT, 4, 0)),
+		"item": String(_Rng.pick_from(catalog.nouns.get("tokens", ["a tin ring"]), world_seed, sid, _Rng.STREAM_QST_BEAT, 22, 0)),
+	}
+
+
+## The goods quest `sid` names, by their row in the first eight.
+func drawn_good(sid: int, good_idx: int) -> String:
+	var id: String = _Catalog.BASIC8_GOODS[clampi(good_idx, 0, _Catalog.BASIC8_GOODS.size() - 1)]
+	var by_tag: Dictionary = catalog.nouns.get("goods_by_tag", {}) if catalog.nouns.get("goods_by_tag") is Dictionary else {}
+	var pool: Array = by_tag.get(String(_Catalog.GOOD_TO_TAG.get(id, "food")), [id])
+	return "grain" if id == "grain" else String(_Rng.pick_from(pool, world_seed, sid, _Rng.STREAM_QST_BEAT, 5, 0))
+
+
 func _build_bindings(
 	sit: Dictionary,
 	sit_kind: String,
@@ -1193,16 +1211,15 @@ func _build_bindings(
 	var subj0 := String(sit.get("subject0_name", ""))
 	var subj1 := String(sit.get("subject1_name", ""))
 	if subj0.is_empty():
-		subj0 = String(_Rng.pick_from(_QuestNames.male_given_names(), world_seed, sid, _Rng.STREAM_QST_BEAT, 3, 0)) + " of " + place_name
+		subj0 = String(drawn_names(sid)["s0"]) + " of " + place_name
 	if subj1.is_empty():
-		subj1 = String(_Rng.pick_from(_QuestNames.female_given_names(), world_seed, sid, _Rng.STREAM_QST_BEAT, 4, 0)) + " of " + place_name
+		subj1 = String(drawn_names(sid)["s1"]) + " of " + place_name
 
 	var good_idx := clampi(subkind, 0, _Catalog.BASIC8_GOODS.size() - 1) if sit_kind in ["shortage", "caravan_missing", "siege"] else 0
 	var good_theme_id: String = _Catalog.BASIC8_GOODS[good_idx]
 	var good_tag := String(_Catalog.GOOD_TO_TAG.get(good_theme_id, "food"))
 	var goods_by_tag: Dictionary = catalog.nouns.get("goods_by_tag", {}) if catalog.nouns.get("goods_by_tag") is Dictionary else {}
-	var good_pool: Array = goods_by_tag.get(good_tag, [good_theme_id])
-	var good_name := "grain" if good_theme_id == "grain" else String(_Rng.pick_from(good_pool, world_seed, sid, _Rng.STREAM_QST_BEAT, 5, 0))
+	var good_name := drawn_good(sid, good_idx)
 
 	var roles_nouns: Dictionary = catalog.nouns.get("roles", {}) if catalog.nouns.get("roles") is Dictionary else {}
 	var occ_nouns: Dictionary = catalog.nouns.get("threat_occupants", {}) if catalog.nouns.get("threat_occupants") is Dictionary else {}
@@ -1223,7 +1240,7 @@ func _build_bindings(
 	var clock_words: Dictionary = catalog.nouns.get("clock_words", {}) if catalog.nouns.get("clock_words") is Dictionary else {}
 	var cw_key := stage_tok if clock_words.has(stage_tok) else "simmer"
 	var days_word := String(_Rng.pick_from(clock_words.get(cw_key, ["in a few days"]), world_seed, sid, _Rng.STREAM_QST_BEAT, 10, 0))
-	var item_token := String(_Rng.pick_from(catalog.nouns.get("tokens", ["a tin ring"]), world_seed, sid, _Rng.STREAM_QST_BEAT, 22, 0))
+	var item_token := String(drawn_names(sid)["item"])
 	var bare_item := item_token
 	if bare_item.begins_with("a "):
 		bare_item = bare_item.substr(2)

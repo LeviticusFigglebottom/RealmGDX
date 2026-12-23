@@ -209,6 +209,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 			var n := _hook_quest(npc)
 			if not n.is_empty():
 				_offer[npc] = n
+				ValleyPleas.saw(_session(), player_slot, [n])
 				_hook_lines(out, npc, n)
 	if _resident_key(npc) == "marta_quillfeather" and not String(out.get("outcome", "")).begins_with("room"):
 		out["menu"] = FlagonRoom.with_row(out.get("menu", []))
@@ -225,6 +226,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		out["menu"] = menu
 	out = SiteLoot.talk_decorate(self, out, npc)  # cloud DB loot: a keepsake's owner asks for it back
 	out = ValleyStories.talk_decorate(self, out, npc, opening)  # cloud MQ: what the town says of a great line that has ended; "Anyone need a hand?" at the innkeeper
+	out = ValleyPleas.talk_decorate(self, out, npc, opening)  # cloud MQ: how a notice he left was ended by others (said once: the road, which is spoken of every day, waits)
 	out = ValleyOnward.talk_decorate(self, out, npc, opening)  # cloud Y: what the town says of a thread on the road
 	out = ValleyRumours.talk_decorate(self, out, npc)  # cloud U part 4: a trader sells the valley's map and a book
 	out = ValleyErrandTalk.decorate(self, out, npc, opening)  # cloud MQ: a resident's errand, its two ways, what came of it
@@ -297,6 +299,8 @@ func _hook_lines(resp: Dictionary, npc: int, n: Dictionary) -> void:
 	var work := "It's on the board as \"%s\"%s." % [String(n.title), (" in " + where) if where != "" and not bool(n.get("local", false)) else ""]
 	if clock != "":
 		work += " " + clock.substr(0, 1).to_upper() + clock.substr(1) + ("" if clock.ends_with(".") else ".")
+	if String(n.get("way_words", "")) != "":
+		work += " " + String(n["way_words"])      # how it is done from here today (QuestWays)
 	lines.append({"who": npc, "text": work, "kind": "request"})
 	resp["lines"] = lines
 

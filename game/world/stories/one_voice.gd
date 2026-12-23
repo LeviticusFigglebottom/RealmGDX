@@ -37,6 +37,6 @@ static func came(lv: Node, who: String) -> bool:
 	return log != null and int(log.slot(slot).get("sign_day", -1)) == ValleyPlaces.today(lv)
 
 
-## Has this greeting already one of the three in it? (`out`: ValleyTalk's response while it is dressed)
+## Has this greeting already one of the three in it, or the end of a notice he left (ValleyPleas)? (`out`: ValleyTalk's response while it is dressed)
 static func spoken(out: Dictionary) -> bool:
-	return not planted_crowd and (out.get("lines", []) as Array).any(func(l: Variant) -> bool: return l is Dictionary and String((l as Dictionary).get("kind", "")) in ["stories", "onward", "matters"])
+	return not planted_crowd and (out.get("lines", []) as Array).any(func(l: Variant) -> bool: return l is Dictionary and String((l as Dictionary).get("kind", "")) in ["stories", "onward", "matters", "pleas"])

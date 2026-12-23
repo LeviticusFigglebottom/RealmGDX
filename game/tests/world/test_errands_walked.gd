@@ -1,9 +1,9 @@
 extends SceneTree
-## The lead's measure: three different errands reached by keys in three days (docs/cloud/mq/ENDS.md). A player from the title's
+## The lead's measure: three different errands reached by keys in three days (docs/cloud/mq/GENERATED.md). A player from the title's
 ## New Journey (tests/stories/story_play_lib.gd: W and Shift, E, clicks on rows; no teleport): each day he walks up to somebody
 ## out of doors, reads what they say first, asks, takes it, and passes the night.
 ##   EW1  three days, three errands of three people, each taken in talk and written in the journal
-##   EW2  the first is ended by going to the one it is about and choosing: the journal says "completed"
+##   EW2  one of them is ended by going to the one it is about and choosing: the journal says "completed"
 ##   EW3  days later (the clock put on by the test) what he did is named: by the one it touched, or by somebody sent after him
 ##   godot --headless --path game --script res://tests/world/test_errands_walked.gd      (about five minutes)
 
@@ -41,6 +41,9 @@ func _greet(key: String) -> String:
 	for tries in 4:
 		var a := p.v.ai_director.residents.agent(key)
 		if a == null or not (a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]):
+			return ""
+		var e := FlagonDoor.of(p.v).entry()              # in the Flagon: he sees nobody through its wall
+		if a.pos.distance_to(e["door"]) < 16.0 and (a.pos - (e["door"] as Vector3)).dot(e["out_dir"]) < 0.0:
 			return ""
 		await p.go(a.pos, 1.7)
 		for turn in 8:                                  # they walk on; somebody else may stand nearer
@@ -82,6 +85,25 @@ func _click(prefix: String) -> String:
 	return ""
 
 
+## Goes to the people of errand `r`, one after the other, and chooses its first way. True when the journal says "completed".
+func _end(r: Dictionary, log: Array) -> bool:
+	var id := String(r["id"])
+	var stops: Array = [[r["ways"][0]["at"], "say:%s:%s" % [id, r["ways"][0]["id"]]]]
+	if r.has("step") and not bool((p.v.session.quest_board.asked_state.get("0:" + id, {}) as Dictionary).get("step", false)):
+		stops.push_front([r["step"]["at"], "say:%s:step" % id])
+	if stops.any(func(s: Array) -> bool: return String(s[0]) == ValleyErrandTalk.HOSTESS):
+		log.append("she is behind her bar by day, and this player does not go in")
+		return false
+	for s: Array in stops:
+		var met := await _greet(String(s[0])) != ""
+		var said := await _click(ValleyErrandTalk.PREFIX + String(s[1])) if met else ""
+		log.append([s[0], said if met else "not about", _words(_talk().panel).left(200) if said != "" else ""])
+		await p.close_all()
+		if said == "":
+			return false
+	return String(p.v.session.quest_log.get_entry(0, ValleyErrands.quest_id_of(id)).get("status", "")) == "completed"
+
+
 func _run() -> void:
 	p = Play.new(self, "errands")
 	if not await p.boot(11):
@@ -117,29 +139,38 @@ func _run() -> void:
 	if taken.is_empty():
 		return
 
+	# He goes to whoever of the three is to be met out of doors now; when none of them is, he lets some hours go by.
 	var book2 := p.v.session.quest_board.errand_book()
-	var id := String(taken[0])
-	var r2 := book2.row(id)
+	var id := ""
 	var log: Array = []
-	if r2.has("step"):
-		log.append(await _greet(String(r2["step"]["at"])) != "")
-		log.append(await _click(ValleyErrandTalk.PREFIX + "say:%s:step" % id))
-		await p.close_all()
-	var w: Dictionary = r2["ways"][0]
-	log.append(await _greet(String(w["at"])) != "")
-	log.append(await _click(ValleyErrandTalk.PREFIX + "say:%s:%s" % [id, w["id"]]))
-	var answer := _words(_talk().panel) if _talk().panel != null else ""
-	await p.close_all()
-	var st := String(p.v.session.quest_log.get_entry(0, ValleyErrands.quest_id_of(id)).get("status", ""))
-	_ok("EW2", st == "completed", "gone to the one it is about, and chosen", [r2["title"], log, answer.left(300)])
+	for tries in 9:
+		for t: String in taken:
+			if id == "" and await _end(book2.row(t), log):
+				id = t
+		if id != "":
+			break
+		p.v.living_clock.advance_minutes(100)             # (the clock put on by the test: the wait key knows dawn and dusk, when they are all at home)
+		p.v.living_clock.flush_jobs()
+		await p.frames(10)
+	_ok("EW2", id != "", "gone to the one it is about, and chosen", [id, log])
+	if id == "":
+		return
+	var w: Dictionary = book2.row(id)["ways"][0]
 
 	var a: Dictionary = w["after"]
 	var now := p.chron()
 	p.v.living_clock.advance_minutes((now / 1440 + int(a["days"])) * 1440 + 10 * 60 - now)
 	p.v.living_clock.flush_jobs()
 	await p.frames(10)
-	var told := await _greet(String(a["who"]))
-	await p.close_all()
+	var told := ""
+	for hour in 4:
+		told = await _greet(String(a["who"]))
+		await p.close_all()
+		if told != "":
+			break
+		p.v.living_clock.advance_minutes(150)             # not about just now
+		p.v.living_clock.flush_jobs()
+		await p.frames(10)
 	var want := book2.named(String(a["text"])).trim_prefix("\"").left(40)
 	_ok("EW3", told.contains(want), "days later it is named what he did", [a["who"], want, told.left(900)])
 	await p.finish()

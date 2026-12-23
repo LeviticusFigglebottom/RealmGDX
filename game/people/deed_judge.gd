@@ -101,7 +101,7 @@ static func charge_word(store: Object, ev: Dictionary) -> String:
 ## not speak of it. Anybody else who saw it may.
 static func took_bribe(store: Object, who: int, ev: Dictionary) -> bool:
 	return int(ev.get("deed_kind", -1)) == E.deed_kind(&"Bribe") and _actor(ev, E.R_VICTIM) == who \
-		and StringName(store.token(int(ev.subkind))) != &"refused"
+		and int((ev.get("payload", [0]) as Array)[0]) > 0 and StringName(store.token(int(ev.subkind))) != &"refused"
 
 
 ## J of `judge` (a Person id) about Event `ev` (a store event row). Returns 0 for non-Deed events.

@@ -1,6 +1,6 @@
 class_name ValleyErrandTalk
 extends RefCounted
-## A resident's errand in his or her own talk (cloud MQ, docs/cloud/mq/ENDS.md): on opening, whoever wants something says so,
+## A resident's errand in his or her own talk (cloud MQ, docs/cloud/mq/GENERATED.md): on opening, whoever wants something says so,
 ## or tells what came of what he did for them; the rows ask, take, and say what there is to say to this person for the errands
 ## in hand. The rules and the state are ValleyErrands' (data/quests/errands.json). Per player slot; no state of its own.
 
