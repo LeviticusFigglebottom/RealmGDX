@@ -263,6 +263,7 @@ $godotSuites = @(
     # QA PLAY_1: a waystone trip's card says a calendar date and the HUD names the town arrived in (about 5 min).
     @{ Name = "test_arrival_truth"; Script = "res://tests/w_travel/test_arrival_truth.gd" },
     @{ Name = "test_w_lord_live"; Script = "res://tests/w_travel/test_w_lord_live.gd" },
+    @{ Name = "test_town_at_peace"; Script = "res://tests/w_travel/test_town_at_peace.gd" },
     @{ Name = "test_w_court_live"; Script = "res://tests/w_travel/test_w_court_live.gd" },
     # Audit 1 item 5 (cloud W): the merchant's trade, played from New Journey by button, key and card clicks.
     @{ Name = "test_w_fix_trade_live"; Script = "res://tests/w_travel/test_w_fix_trade_live.gd" },

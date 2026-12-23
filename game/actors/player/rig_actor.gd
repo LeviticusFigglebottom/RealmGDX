@@ -1182,6 +1182,8 @@ func _put_away(dt: float) -> void:
 		elif anim.reach_t >= RigAnimator.REACH_S * 0.5:
 			rig.stowed = want
 	anim.stowed = rig.stowed
+	anim.long_skirt = rig.long_skirt
+	anim.hilt_by_hand = rig.long_skirt and rig.hilt_at_left()
 
 
 ## Plays getting on or off a mount (RigAnimator.begin_mount) after the host has already moved the body: the hips
