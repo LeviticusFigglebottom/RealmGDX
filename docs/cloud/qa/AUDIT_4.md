@@ -13,7 +13,7 @@ the look, the frame rate or the sound.** Drivers: `claude/cloud-qa-nextfix`, `ga
 **This is the first tree in which the repairs reach the player.** The first hour is calm and starts by daylight, lessons take their hour, a seen
 crime is charged and answered, the luxury run is shut, and a war is declared, fought and ended in a night and a morning.
 **What is wrong now sits one step off the main road.** Many of the town's cards are still machines of their own: they pay into purses that do not
-exist, let a night pass in no time, and speak in degrees and kilojoules. One deed, burning the granary, earns forty times a day's work. And a rider who takes his horse into the river stays there.
+exist, let a night pass in no time, and speak in degrees and kilojoules. One deed, burning the granary, earns forty times a day's work. And a horse ridden into the river stays there.
 
 | Area | AUDIT_1 | AUDIT_2 | AUDIT_3 | Now | One line |
 | --- | --- | --- | --- | --- | --- |
@@ -46,9 +46,11 @@ exist, let a night pass in no time, and speak in degrees and kilojoules. One dee
 
 ## The ten things that would now help most, in order
 
-1. **Horse and rider must get out of the river. (Z, N's water; the mounts' PC lane)** Bramble walks in by W at (-58, 20), below the millpond, and does not come out: eight directions at a walk, eight
-   at a gallop, eight with jumps, 0 to 6 m each, only up and down the bed. E under "Dismount" leaves him in the saddle (`dismount_spot` finds no place, "no_room"). Only a load helps. One run by the probe
-   (`qa_probe_horsewater.gd`); in another run she stuck at (-59, 25). The first session saw the whistled horse stop in the same river on `trial-s4b`.
+1. **The horse must get out of the river. (Z, and the PC lane that owns the mounts; `trial-s4b` 7e57eec6b has it too)** Bramble goes in by W at about (-58, 20), below the millpond, and never comes out:
+   five rides in two trees, eight directions each, at a gallop, some with jumps: up and down the bed, never more than 5 m from where she went in. The rider can get down at some spots (3 of 5 tries) and at others
+   is told "There is no room to dismount here." The first session saw the whistled horse stop in the same river and never come again. So she is lost, and only a load brings her back.
+   Cause of the refusal: `dismount_spot` takes no place with more than 0.5 m of water. Steps: `game/tests/qa/pt2/pt_horseriver.gd`, `qa2/qa_probe_horsewater.gd`.
+   *Corrected 01:36 UTC: the first version said the rider could never get down. That was one try at one spot.*
 2. **Burning the granary must not pay. (W, X)** 60 grain at 3 copper each, burn, sell at 36 falling to 25, pay the fine of 300: purse 1875 -> 2962 in 22 minutes. The stall
    sells any amount at an unmoved price. `qa_probe_grain.gd`, QA_PART=grain.
 3. **Work in the town's houses must take its time. (CT)** "An hour's carrying" +6, "a long cold night" on the tower +8, the pots +4, the sledge +10, the night vigil: all five done
@@ -94,7 +96,7 @@ exist, let a night pass in no time, and speak in degrees and kilojoules. One dee
 3. F9 in the real build: how long?
 
 ## Not proved
-- The horse in the water on the playtest's line: being tried, see STATUS_QA.
+- Whether the rider, once down in the river, walks out on foot from every spot there.
 - A save in a talk and in mid-spar: the driver was at neither when it pressed F5. On `trial-s4b` both were right.
 - Plots, sieges from inside, loan default, a dictated peace, permadeath, the second and third day of the "Drawn in" question: not reached.
 - One seed, one realm preset. Co-op and gamepad were not touched.
