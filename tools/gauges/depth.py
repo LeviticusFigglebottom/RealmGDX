@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Gauge: depth. How many real decisions each system offers in the walked valley, and what is left of them a week later.
 
-    python3 tools/gauges/depth.py                      every point of the valley (long, see below)
+    python3 tools/gauges/depth.py                      every point of the valley (four to five hours for one Godot, see below)
     python3 tools/gauges/depth.py --jobs 2 --keep DIR  the same with two Godots at once (4.4 GB each)
                                                        (the same command again takes up a run that was stopped)
-    python3 tools/gauges/depth.py --only 'home:|law:'  only the points whose id matches (a minute, and 8 s a choice)
+    python3 tools/gauges/depth.py --only 'home:|law:'  only the points whose id matches (two minutes, and 20 s a choice)
     python3 tools/gauges/depth.py --from DIR           no run: the tables again from the files of an earlier one (--keep DIR)
     python3 tools/gauges/depth.py --roles              what a bystander, a servant and a lord can do in each world event
     python3 tools/gauges/depth.py --self-test          the planted faults (some minutes)
@@ -13,7 +13,7 @@
 The walked half is game/tests/gauges/depth_choices.gd: New Journey by its buttons, then every card, talk, shop and page
 the keys open. Each choice is taken from the same saved and restored start, seven game days run on, and the whole save
 and the Chronicle are compared with a run that opened the same card and left. It is long because every choice needs its
-own restore (3 s) and its own week (2 s), and there are some hundreds. GODOT names the program to run Godot with.
+own restore (8 s) and its own week (6 s; at war 150 s), and there are some hundreds. GODOT names the program to run Godot with.
 Exit 1 when two runs that do nothing differ in more than the masked rows, when a restore is not the saved start, when a
 point of the walk was in no half, or when an anchor of --roles is gone.
 Every Godot run has its own user folder, which is removed after it.
@@ -122,7 +122,7 @@ ASKED = ["trade", "crafting", "day labour", "home", "family", "needs", "skills",
          "magic", "combat", "quests", "dungeon", "war", "politics and decrees", "plots", "economy", "crises (siege)", "nature and gathering", "talk"]
 WHY_NOT = {
     "magic": "the spell in hand is thrown by aim, not chosen on a card; no card or page of the walk offers one",
-    "family": "the family's card did not open for a man without one",
+    "family": "the family's card did not open for a man without one; courting stands on a talk's card and is counted there",
     "companions": "the two who were asked show 'Take ... on' shut and nothing else; no other choice to try",
     "combat": "a fight is played with the mouse and the feet; the gauge has no hand for it",
     "dungeon": "below ground the key acts on rooms, not on cards; the gauge does not walk the levels",
@@ -298,6 +298,8 @@ def disrupted(runs):
             if (what, 0) not in by or ("calm", 0) not in by:
                 continue
             for p, calm in by[("calm", 0)].items():
+                if p.startswith("caravan:"):                    # a cart drives on by itself: "no coin" would seem to shut it
+                    continue
                 shut = set(calm) - set(by[(what, 0)].get(p, []))
                 n = out[system(p)].setdefault(what, [0, 0, {}])
                 n[0] += len(calm)
@@ -349,7 +351,7 @@ def tables(runs):
         cut = [(w, v) for w, v in dis.get(s, {}).items() if v[1]]
         calm = max([v[0] for v in dis.get(s, {}).values()] or [0])
         few = " (thinly sampled)" if n["real"] <= 1 and n["choices"] < 3 else ""      # too little tried to call it shallow
-        shut = "; ".join(f"{w} shuts {v[1]} of {calm}" for w, v in cut) or ("nothing tried" if calm else "not measured")
+        shut = "; ".join(f"{w} shuts {v[1]} of {calm}" for w, v in cut) or ("nothing that was tried" if calm else "not measured")
         right = "; ".join(f"{w}: of {v[1]} back " + ", ".join(f"{n} in {d} days" for d, n in v[2].items()) for w, v in cut) or "-"
         out.append(f"| {s}{few} | {n['moments']} | {n['choices']} | **{n['real']}** | {n['one']} | **{n['week']}** | {n['deep']} | "
                    f"{len(touch)}: {', '.join(k for k, _ in touch.most_common()) or 'none'} | {shut} | {right} |")
@@ -556,7 +558,7 @@ def main():
         text, _ = tables(runs)
         bad = faults(runs, () if about["only"] else WALKS)
         rows, idle, gone = depth_roles.check()
-        page = [MARK, f"\nMeasured on {about['commit']}, {about['date']}, seed {about['seed']}, The Old Empire" + (f", only `{about['only']}`" if about["only"] else f"; siege and disruptions: A Land at War, seed {WAR_SEED}") + ".\n",
+        page = [MARK, f"\nMeasured on {about['commit']}, {about['date']}, seed {about['seed']}, The Old Empire" + (f", only `{about['only']}`" if about["only"] else f"; the siege: A Land at War, seed {WAR_SEED}") + ".\n",
                 text, "\n### How sure\n\n" + noise_words(runs), "\nFaults: " + ("; ".join(bad) if bad else "none") + ".",
                 "\n### What each role can do in each event (`--roles`)\n", depth_roles.table(rows, idle),
                 "\n" + ("\n".join("FAULT " + g for g in gone) or f"All {len(rows)} verbs have their place in the code and a caller outside tests.")]

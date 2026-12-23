@@ -551,7 +551,7 @@ func disrupt(what: String) -> bool:
 		"fire":
 			if not bool(s.chronicle.call(&"debug_ignite", s.active_settlement_id, 255, 0)):
 				return false
-			ValleyLawLife.pass_minutes(v, 120)
+			ValleyLawLife.pass_minutes(v, 1440)          # read a day later: two hours later the stalls close anyway
 	await p.frames(30)
 	return true
 
