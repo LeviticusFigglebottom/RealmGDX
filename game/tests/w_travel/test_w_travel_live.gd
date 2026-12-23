@@ -224,6 +224,10 @@ func _trip_via_waystone(v: LivingValley, idx: int) -> Dictionary:
 	if rec.is_empty():
 		return {"ok": false, "error": "no wayfarers' stone"}
 	await _stand(v, rec["use"], rec["pos"])
+	for _i in 3600:                                  # off the ferry the ground may still be coming: nobody can press a key before he stands
+		if not v.world.is_held(v.player_actor):
+			break
+		await _frames(1)
 	await _press_action(&"interact")
 	var ids := _card_ids(v)
 	var rt := ValleyRoadTravel.find(v)
