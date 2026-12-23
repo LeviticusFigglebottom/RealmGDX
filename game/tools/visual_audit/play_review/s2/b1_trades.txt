@@ -6,6 +6,12 @@ note the general shop shut at dusk: shutters, a lamp
 shot shop_shut
 night
 till 8
+find 23 -22.5 loaf|baker|bread
+note bread by the granary, smoke in the morning
+shot bakery
+key interact
+shot bakery_card
+esc
 use 0.5 -23 shop
 note the shop open: a front with a sign, a keeper
 shot shop_open_card
@@ -17,12 +23,6 @@ note the smith's counter: must not read as the forge
 shot smith_counter
 key interact
 shot smith_card
-esc
-find 23 -22.5 baker|bread
-note bread by the granary, smoke in the morning
-shot bakery
-key interact
-shot bakery_card
 esc
 use 23.2 13.6 forge
 note the forge's card; the farrier's anvil is 2.6 m off
@@ -47,7 +47,9 @@ esc
 at 4.2 -26 10 -31
 note counting house and the realm hall's banner side by side: neither in the other
 shot bank_hall
-use 10 -31 counting|bank
+go counting_house
+shot bank
+key interact
 shot bank_card
 esc
 go hall 5
@@ -57,7 +59,7 @@ go hall 1.3
 key interact
 shot hall_card
 esc
-use 106 18 stable
+use 106 18 horseshoe|stable
 note the farmland's stable: hay, trough, a horse
 shot stable_card
 esc

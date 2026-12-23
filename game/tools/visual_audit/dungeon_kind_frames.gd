@@ -648,6 +648,9 @@ func _walk(b: Dictionary, slot: int, tag: String, seconds: float) -> void:
 
 
 func _save(nm: String) -> void:
+	if DisplayServer.get_name() == "headless":              # a dry run: every place found and stood at, no picture
+		print("dungeon_frames: DRY %s" % nm)
+		return
 	await RenderingServer.frame_post_draw
 	var img := root.get_texture().get_image()
 	img.save_jpg("%s/%s.jpg" % [_out, nm], 0.92)

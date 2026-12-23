@@ -24,8 +24,7 @@ note those who joined behind you: beside, not in, one another
 cam 0 1.8 -13 0 1 -5 55
 shot band_front
 cam off
-talk maren 1.8
-key interact
+use -0.5 -6 speak with sister maren
 shot follower_card
 pick weapon|give
 note a weapon given
@@ -40,8 +39,7 @@ cam off
 till 21
 at 70 -6 90 -8
 wait 2
-talk maren 1.6
-key interact
+use 70 -6 speak with sister maren
 pick camp
 wait 2.5
 note a fire ahead of you and the party round it

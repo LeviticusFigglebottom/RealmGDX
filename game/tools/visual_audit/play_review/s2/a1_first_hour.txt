@@ -49,7 +49,7 @@ shot hilda
 use -29 -16.8 hilda|hearthguard|brennick
 shot hilda_card
 esc
-use -17.5 -14.5 dice
+use -26.7 -13.2 dice table
 note the dice card
 shot dice_card
 esc
@@ -60,7 +60,7 @@ key interact
 wait 1
 shot barrel_card
 esc
-find -19 -9 hound|stray|dog
+find -13.7 -16 stray hound
 note the stray hound
 shot hound
 till 21

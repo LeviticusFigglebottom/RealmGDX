@@ -551,8 +551,12 @@ func _esc() -> void:
 		await _frames(4)
 	if v.pause_menu != null and v.pause_menu.visible:
 		await _act(&"ui_cancel")
+	for _i in 60:                      # a talk says its farewell and fades
+		if not v._is_any_modal_open():
+			return
+		await _frames(1)
 	if v._is_any_modal_open():
-		print("play_review: EXPECT MISS something stays open after Esc")
+		print("play_review: EXPECT MISS something stays open after Esc: orientation %s, exchange %s, hud %s, cards %s" % [ValleyOrientation.is_asking(v), v._exchange_open(), v.hud_orchestrator != null and v.hud_orchestrator.is_any_modal_open(), _choices().size()])
 		_miss += 1
 
 
@@ -791,6 +795,14 @@ func _place(n: String) -> Array:
 			return [v.world.smithy_pos, Vector3(-1, 0, 0)]
 		"board":
 			return [ValleyDeeds.NOTICE_BOARD_POS, Vector3(0, 0, 1)]
+	for node_name: String in [ValleyTravelPlaces.PLACES_NODE, ValleyGroundedProps.NODE_NAME]:
+		var gp := v.find_child(node_name, true, false) as ValleyGroundedProps
+		if gp != null and gp.placed.has(n):
+			var rec: Dictionary = gp.placed[n]
+			var use: Vector3 = rec["use"]
+			var back := use - Vector3(rec["pos"])
+			var from := Vector3(back.x, 0, back.z).normalized()
+			return [use - from * 1.4, from]
 	for part: String in ["law"]:
 		var pr: Object = ValleyLife.of(v).provider(part)
 		if pr != null and pr.has_method(&"places"):

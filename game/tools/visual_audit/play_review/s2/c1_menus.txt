@@ -37,6 +37,10 @@ note the same at 21:9
 shot nj_crowns_wide
 size 1920x1080
 click Experience_sandbox
+click prehistoric|ochre
+note the second theme chosen
+shot nj_prehistoric
+click ThemeSelectButton_fantasy
 click AdvancedWorldRulesButton
 note the rules: "The places below", needs, encounters
 shot nj_rules
@@ -44,6 +48,3 @@ scroll 600
 shot nj_rules_2
 scroll 600
 shot nj_rules_3
-click prehistoric
-note the second theme chosen
-shot nj_prehistoric
