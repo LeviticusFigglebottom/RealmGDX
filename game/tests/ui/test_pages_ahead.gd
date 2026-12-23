@@ -3,6 +3,7 @@ extends SceneTree
 ## the other seven are built behind play, a piece at a time.
 ##   PA1  after the arrival, before any key, the three are built and none of the seven
 ##   PA2  behind play never two pieces in one frame, and in the end all ten stand
+##   PA4  the journal's chronicle tab has its book ready, and reads it anew after a new day
 ##   PA3  the builder then sleeps, and the open window still wakes
 ## The planted fault (`-- --planted`): the builder asleep, as it was while the window was closed. PA1 and PA2 must fail.
 ##   godot --headless --path game --script res://tests/ui/test_pages_ahead.gd [-- --planted]   (exit = failures)
@@ -57,6 +58,7 @@ func _go() -> void:
 	var first := PlayerScreensHost.PREBUILD_FIRST
 	var late := PlayerScreensHost.PREBUILD_ORDER.filter(func(s: StringName) -> bool: return not s in first)
 	print("      the journey was made in %d ms; pages: %s" % [t1 - t0, host.page_build_ms])
+	print("      its phases, ms: %s" % v.ready_timings)
 	u.check(first.all(func(s: StringName) -> bool: return host.is_screen_built(s)), "PA1: journal, pack and map stand before the first key", (host.get(&"_screens") as Dictionary).keys())
 	u.check(not late.any(func(s: StringName) -> bool: return host.is_screen_built(s)), "PA1: the seven others wait until he has stood in the world a while")
 
@@ -92,6 +94,24 @@ func _go() -> void:
 	var awake := host.is_processing()
 	host.close()
 	u.check(asleep and awake and not host.is_processing(), "PA3: then it sleeps with the window closed, and wakes with it", [asleep, awake])
+	# PA4
+	var js := host.journal_screen
+	var read := js.books_read
+	host.open_screen(&"journal")
+	await _frames(2)
+	var t2 := Time.get_ticks_usec()
+	js.select_tab(&"chronicle")
+	print("      the journal's chronicle tab, first press: %.1f ms" % ((Time.get_ticks_usec() - t2) / 1000.0))
+	u.check(js.books_read == read and read > 0, "PA4: the chronicle tab finds its book ready", [read, js.books_read])
+	js.select_tab(&"active")
+	v.session.chronicle.call(&"advance_days", 1)
+	await _frames(3)
+	js.refresh()
+	js.select_tab(&"chronicle")
+	var fresh: Dictionary = ChronicleBook.build_book_data(v.session.chronicle, int(js.get(&"_settlement_id")), 0, null)
+	u.check(js.books_read == read + 1 and int(js.get_chronicle_summary()["annals_count"]) == (fresh["chapters"]["annals"] as Array).size()
+		and str(js.get_chronicle_summary()["recent_annals"]) == str((fresh["chapters"]["annals"] as Array).slice(0, 4)), "PA4: a new day, and the book is read anew", [read, js.books_read])
+	host.close()
 	launcher.queue_free()
 	await _frames(4)
 	quit(u.finish())

@@ -423,6 +423,10 @@ func prebuild_step() -> bool:
 		else:
 			_scr(sid)
 		return false
+	if not _book_ahead and _screens.has(&"journal"):
+		_book_ahead = true
+		journal_screen.get_chronicle_summary()          # the last piece: the book behind the journal's chronicle tab
+		return false
 	return true
 
 
@@ -438,6 +442,7 @@ var page_build_ms := {}            # page -> ms its build took (and "<page>.node
 var _pre_made := {}                # page -> its node, made by prebuild_step and not in the tree yet
 var _pb_left := PREBUILD_AFTER_S   # seconds to the next step
 var _pb_done := false
+var _book_ahead := false
 
 
 ## Runs `call` on the page now if it is built, else when it is.

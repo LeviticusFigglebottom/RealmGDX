@@ -88,6 +88,8 @@ var _cached_settled: Array[Dictionary] = []
 var _cached_rumours: Array[Dictionary] = []
 var _cached_chronicle: Dictionary = {}
 var _chronicle_read := true
+var _book_key := []                  # what the book was put together from: [chronicle, place, slot, day, events]
+var books_read := 0                  # times it was put together (tests)
 var _selected_entry: Dictionary = {}
 
 var _ui_built: bool = false
@@ -305,7 +307,6 @@ func refresh() -> void:
 	_cached_active.clear()
 	_cached_settled.clear()
 	_cached_rumours.clear()
-	_cached_chronicle.clear()
 
 	if player_slot < 0:
 		set_error("Invalid player slot %d." % player_slot)
@@ -435,18 +436,31 @@ func refresh() -> void:
 		return String(a.get("_row_id", "")) < String(b.get("_row_id", ""))
 	)
 
-	_chronicle_read = false              # the book is put together when its own tab asks for it, not at every opening
+	_chronicle_read = false              # the book is read when its own tab asks for it, not at every opening
 
 	_update_header_text()
 	_render_current_view()
 
 
-## The chronicle book's summary (read-only, ChronicleBook.build_book_data), read when it is first asked for after a refresh.
+## The chronicle book's summary (read-only, ChronicleBook.build_book_data). It takes some fifty milliseconds, so it is put
+## together anew only when the book can have changed: another place, a new event or a new day. The window's host reads it
+## ahead behind play (PlayerScreensHost.prebuild_step).
 func _read_chronicle() -> void:
 	if _chronicle_read:
 		return
 	_chronicle_read = true
-	if _chronicle != null and _chronicle.has_method(&"view"):
+	var has_book := _chronicle != null and _chronicle.has_method(&"view")
+	var key := [_chronicle.get_instance_id(), _settlement_id, player_slot, int(_chronicle.call(&"get_tick")) / 1440, int(_chronicle.call(&"event_count"))] \
+		if has_book and _chronicle.has_method(&"event_count") and _chronicle.has_method(&"get_tick") else []
+	if not key.is_empty() and key == _book_key:
+		var mark: Dictionary = _quest_log.get_chronicle_bookmark(player_slot, int(_cached_chronicle["settlement_id"])) if _quest_log != null else {}
+		_cached_chronicle["bookmark_chapter"] = int(mark.get("chapter", 0))
+		_cached_chronicle["bookmark_page"] = int(mark.get("page", 0))
+		return
+	_book_key = key
+	_cached_chronicle = {}
+	if has_book:
+		books_read += 1
 		var bdata: Dictionary = BookLib.build_book_data(_chronicle, _settlement_id, player_slot, _quest_log)
 		var chapters: Dictionary = bdata.get("chapters", {})
 		var annals: Array = chapters.get("annals", [])
