@@ -237,3 +237,14 @@ static func click(tree: SceneTree, v: LivingValley, id: String) -> bool:
 			await frames(tree, 3)
 			return true
 	return false
+
+
+## Down into the barrow by its own mouth and the key (the arch stands off the green since the one tree's fourth line).
+static func into_barrow(tree: SceneTree, v: LivingValley) -> void:
+	var at := v.world.barrow_pos + v.world.barrow_out() * 4.5
+	at.y = v.world.ground_y_at(at.x, at.z)
+	await LJ.walk_to(tree, v, at, 0.9)
+	LJ.face(v, v.world.barrow_pos)
+	await frames(tree, 3)
+	await press(tree, &"interact")
+	await frames(tree, 40)

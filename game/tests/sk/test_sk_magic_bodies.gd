@@ -396,10 +396,7 @@ func _run() -> void:
 		"sanctity does not answer a hand that used rot today, and takes no Will", "why '%s', Will %.0f -> %.0f" % [no.get("why", "(no cast)"), had_w, will.cur])
 	(c._st(slot)["rot_day"]) = -1                # (a night, taken as slept)
 
-	var door := v.world.world_pos(Vector3(v.world.anchors.dungeon_portal))
-	await LJ.walk_to(self, v, door, 1.2)
-	await J.press(self, &"interact")
-	await J.frames(self, 40)
+	await J.into_barrow(self, v)
 	var df := v._dungeon_foes()
 	var dead: Array = df.occupants.filter(func(o: Dictionary) -> bool: return bool(o.alive) and SpellField._is_dead(SpellField._row(df, o))) if df != null else []
 	if dead.is_empty():
