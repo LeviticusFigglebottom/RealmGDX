@@ -1,4 +1,4 @@
-# Result 1223_124437_perf-keep (partial, 14:39 UTC, by GT5; 15 of 21)
+# Result 1223_124437_perf-keep (partial, 14:45 UTC, by GT5; 16 of 21)
 - taken by GT5, 2026-12-23 12:46 UTC
 - branch: claude/prod-perf-keep @ c2b24555; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -19,8 +19,9 @@
 | test_ways_ridden_set_2 | PASS | 681 | 3.7 | 0 | 0 |
 | test_ways_ridden_set_3 | PASS | 382 | 3.7 | 0 | 0 |
 | test_region_safety | **red** (exit 1) | 462 | 4.2 | 0 | 1 |
+| test_ways_ridden_set_4 | PASS | 381 | 3.3 | 0 | 0 |
 
-Still to come: test_region_safety_again, test_ways_ridden_set_1_on_batch4, test_ways_ridden_set_1_again, test_ways_ridden_set_4, test_ways_ridden_set_5, test_ways_ridden_set_6
+Still to come: test_region_safety_again, test_ways_ridden_set_1_on_batch4, test_ways_ridden_set_1_again, test_ways_ridden_set_5, test_ways_ridden_set_6
 
 ### test_region_sweep: 4 lines
 ```
