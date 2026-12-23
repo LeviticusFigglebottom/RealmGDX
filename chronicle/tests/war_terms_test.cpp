@@ -329,6 +329,23 @@ int main() {
             }
             check(days > 0 && days <= m.P.war_siege_days + 1, "siege.a_realm_without_a_host_loses_the_town_in_days", n(days));
         }
+        {                                                               // the town the decree named has been taken: still the same war
+            Chronicle ca(nullptr, 64);
+            check(ca.load_bytes(eve, kSchema, err), "named_town.load", err);
+            World& m = ca.world_mut();
+            check(directive_war(m, fid, enemy), "named_town.a_decree_war_before");
+            EntityId other = 0;
+            for (EntityId s : m.faction(enemy).settlements) if (s != town) { other = s; break; }
+            m.set_settlement_owner(town, fid, 0);
+            check(other && directive_war(m, fid, enemy) && directive_war(m, enemy, fid), "named_town.taken_and_still_a_decree_war");
+            const Directive* d0 = m.directive_of(fid, DIR_DECLARE_WAR);
+            const Tick until = d0 ? d0->until : 0;
+            for (Directive& d : m.directives) if (d.kind == DIR_DECLARE_WAR) d.until = m.tick + 60;
+            expire_directives(m, m.tick + 2 * TICKS_PER_DAY);
+            check(until && m.directive_of(fid, DIR_DECLARE_WAR), "named_town.the_decree_holds_until_the_peace");
+            drop_war_directives(m, fid, enemy);
+            check(!m.directive_of(fid, DIR_DECLARE_WAR), "named_town.and_ends_with_it");
+        }
         {                                                               // [10] a player's days at the walls
             auto siege_day = [&](Chronicle& x, EntityId host, EntityId at, u8 act, u8 out, bool with_town, i64 n0, i64 l0, i64 n1, i64 l1) {
                 u32 seq = 0;

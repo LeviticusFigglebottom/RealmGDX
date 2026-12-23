@@ -18,6 +18,7 @@ and who answers the interact key) and `game/tests/z/test_z_long_play.gd` (30 day
 | Toasts | **`ValleyHUD.show_toast`**: a toast that comes before the last one could be read stacks above it (three lines, newest first) | - | Done (0 of 198 erased in 30 days) |
 | Theme dialogue | **`data/themes/<theme>/dialogue`** (T's B5 data theme) | P's pack folder `game/themes/<theme>/data/dialogue` is gone; its town talk moved | Done |
 | The war band's muster and the drill-master | The muster stands at the training yard's south rail, level with Ser Aldric's post; the drill-master keeps the ground west of the drill ring | - | Done (INBOX_Z item 6) |
+| The war band's muster and the recruiting serjeant (U enlist) | The muster is the player's own men, at the yard's south rail; the serjeant hires the player out to a realm's host and stands east of the yard at (51, 25.5), nothing else within 4 m. One card at a time: the campaign's cards come first | - | Measured on `cloud-z-next3` |
 
 | A war's decree: X's price and U's war | The host is **U's** `war_levy_estimate`; its price is **X's** `directive_cost`; the card shows that sum and the treasury | - | Done |
 | A bed in town | **`TownLife.no_bed`** holds the Flagon's two rules (from dusk; not while the watch is after you) for every inn; the clock is `ValleyOrientation.after_rest` | CT's inns ask before they take the money | Done |
