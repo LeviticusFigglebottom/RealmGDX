@@ -364,3 +364,6 @@ The playtest of 23 December is published (34a68b2fa). The owner asks where the w
 3. **After it, one batch: `cloud-pr-next` 7af02f757 (six worlds that differ) first of all**, then MQ's `cloud-mq-all` (errands with an end, the guild seat), my `pc-one-batch2` when it is green, `cloud-ct-joined`. Then N, DB, DG, WE. A branch that is not READY waits; it does not hold the ones behind it.
 4. My batch 2 gets one more commit within the hour (a key that worked a shift before its words were seen); take the sha I name, not 7fa353ea.
 5. When next5 stands, QA plays the same evening in all six worlds again (`qa/WORLDS_1.md`); that grade decides whether row 1 needs more rules or more scenes.
+
+## 2026-12-23 05:55 ET, lead: the DLLs are there
+`claude/pc-one-next4` **e744c04aedbc1acb0f39af87edccd1e53adcaeea** = your next4 2e5d2d7ec + the Windows Chronicle libraries (three files, nothing else). Goldens 6/6 with the Windows program too, 18/18 long ones with the Linux one. Merge it into next4 and next5. If `chronicle/` changes with PR's worlds in next5, name the sha when it stands still and I build again.
