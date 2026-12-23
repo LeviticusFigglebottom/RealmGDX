@@ -1,1 +1,23 @@
-# Result 1223_141409_weapons-slopes6 (taken by GT8, 14:15 UTC)
+# Result 1223_141409_weapons-slopes6 (part, 7 to come, 14:23 UTC, by GT8)
+- branch: claude/prod-slopes-keep@f81463df; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
+
+| part | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|
+| test_valley_ground | 1 | 168 | 0 | 0 |
+
+**test_valley_ground** (rc=1, 168 s)
+```
+  [FAIL] no 0.25 m stair drawn across a road bed (road_ledges=1)
+VALLEY_GROUND_SUMMARY: passed=15 failed=1 total=16
+(tail)
+  [PASS] every chute has the upper river, two ledges and the pool (0 columns off)
+  [PASS] two rock ribs split the falls (44 cells), each over half a metre proud of the sheet (0 low)
+  [PASS] spray-wet rock round the falls (726 1 m samples)
+-- (d) field determinism
+field_digest=c2808792468e6465
+  [PASS] a fresh build equals the first (cached or not) cell for cell (c2808792468e6465 / c2808792468e6465)
+  [PASS] seed 2 gives a different field
+VALLEY_GROUND_SUMMARY: passed=15 failed=1 total=16
+```
+
+
