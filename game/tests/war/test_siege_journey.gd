@@ -255,6 +255,7 @@ func _journey_town() -> void:
 	var saved := false
 	# Eight days he fights; every won day undoes a day of their work, so a stout defence can hold them off for longer than that
 	# (2026-12-23: 81 in a hundred after the eighth). Then he leaves the walls to themselves, and it has to end.
+	var fights := 8 if OS.get_environment("U_SIEGE_FIGHTS") == "" else int(OS.get_environment("U_SIEGE_FIGHTS"))      # fewer, for a quick look at the end
 	while days < 16 and _vs().is_besieged() and int(_pol().get("wars", 0)) > 0:
 		if not await _lines():
 			break
@@ -264,6 +265,8 @@ func _journey_town() -> void:
 				_enabled("wall") and _enabled("sally") and Array(_card_ids()).any(func(id: String) -> bool: return id.begins_with("terms_")), t.left(500))
 		var before := _done()
 		var act := "sally" if _enabled("sally") and days % 2 == 0 else ("wall" if _enabled("wall") else "rest")
+		if days >= fights:
+			act = "rest"
 		await _click(act)
 		acts[act] = int(acts.get(act, 0)) + 1
 		if act != "rest":
@@ -291,7 +294,7 @@ func _journey_town() -> void:
 	print("  %d swings; %s" % [_swings, str(ValleyBattle.of(v).history.map(func(h: Dictionary) -> String: return "%s %s, %d by his hand" % [h.outcome, str(h.lost), int(h.get("player_kills", 0))]))])
 	_ok("TOWN", "what the player does on the walls moves the Chronicle's own siege", moved, str(acts))
 	var a := ValleySiege.aftermath(v.session, home)
-	_ok("TOWN", "the siege comes to its end within the week: raised by the defenders, or a peace under the walls", not a.is_empty(), "after %d days: %s; told %s" % [days, str(a), str(_told("dictated"))])
+	_ok("TOWN", "the siege comes to its end: raised by the defenders, or, the walls left alone after eight days of it, a peace under them", not a.is_empty(), "after %d days: %s; told %s" % [days, str(a), str(_told("dictated"))])
 	if not a.is_empty():
 		await _after("TOWN", home, false)
 	await _quit_journey()
