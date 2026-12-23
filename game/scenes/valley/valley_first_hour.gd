@@ -451,6 +451,8 @@ func goal() -> String:
 	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation
 	if g == "" and o != null:
 		g = o.goal_line()
+	if g == "":
+		g = TownKin.goal(host)      # a word given to the one of his past who called him (cloud PR)
 	var s: Variant = host.get(&"session")
 	var ql: Variant = (s as Object).get(&"quest_log") if s != null else null
 	var slot := int(host.get(&"local_slot"))

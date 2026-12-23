@@ -943,6 +943,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		journey["creator"] = (opts["creator"] as Dictionary).duplicate(true)
 	if TownDuty.serves(String(bg_in.get("role", ""))) and bool(bg_in.get("takeover", false)):
 		journey["service"] = String(bg_in["role"])      # somebody gives him his day's work (TownDuty), from a fresh journey on
+	if opening_start and not bg_in.is_empty():
+		journey["kin"] = "due"      # somebody of the past they chose comes on the first evening (TownKin), once, on a fresh journey only
 	# VISION P2: the way the journey began ({id, road}); ValleyOrientation reads the road.
 	if opts.get("experience") is Dictionary and not (opts["experience"] as Dictionary).is_empty():
 		journey["experience"] = (opts["experience"] as Dictionary).duplicate(true)

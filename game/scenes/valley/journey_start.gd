@@ -33,6 +33,8 @@ const DAYS_PER_SEASON := 90
 const DEFAULT_NEAR_HOLIDAY_DAYS := 2
 const NEAR_HOLIDAY_KNOB := "start.near_holiday_days"
 
+const ELDER_AGE := 45
+
 const FAMILY_TO_PRESET := {
 	"history_forged": "pilgrim",
 	"market_craft": "sellsword",
@@ -43,8 +45,8 @@ const FAMILY_TO_PRESET := {
 
 const _HOOKS := {
 	"kin": "%s is your kin; they have not seen you since you were small.",
-	"debt_owed": "You owe %s twelve crowns, and they know your face.",
-	"debt_due": "%s owes you twelve crowns from the last time you passed through.",
+	"debt_owed": "You owe money to %s, and they know your face.",
+	"debt_due": "There is money owed you by %s from the last time you passed through.",
 	"rival": "You and %s have crossed before, and neither of you came out of it well.",
 	"mentor": "%s taught you once; they will want to know what you made of it.",
 	"heirloom": "%s has your grandfather's compass. You saw it on the table.",
@@ -90,6 +92,27 @@ static func settlement_residents(chronicle: Object, settlement_id: int, exclude_
 	return out
 
 
+## Who of `people` a stranger may have a past with: the grown townsfolk; the court only where nobody else is.
+static func townsfolk(people: Array) -> Array:
+	var grown := people.filter(func(p: Dictionary) -> bool: return String(p.get("role", "")) != "child" and int(p.get("age", 16)) >= 16)
+	for court: Array in [["ruler", "heir", "noble"], ["ruler"]]:
+		var out := grown.filter(func(p: Dictionary) -> bool: return not String(p.get("role", "")) in court)
+		if not out.is_empty():
+			return out
+	return people
+
+
+## Old enough to have known the player as a child, or to have taught them: the first of ELDER_AGE, else the oldest there is.
+static func eldest(people: Array) -> Dictionary:
+	var best := {}
+	for p: Dictionary in people:
+		if int(p.get("age", 0)) >= ELDER_AGE:
+			return p
+		if best.is_empty() or int(p.get("age", 0)) > int(best.get("age", 0)):
+			best = p
+	return best
+
+
 ## The personal tie for the player `person_id` who starts in `settlement_id` with wizard background `bg`.
 ## {preset, kind, partner_id, partner_name, partner_role, source, hook, background_id, background_title, character_name}
 static func resolve_opening_tie(chronicle: Object, settlement_id: int, person_id: int, bg: Dictionary) -> Dictionary:
@@ -111,12 +134,21 @@ static func resolve_opening_tie(chronicle: Object, settlement_id: int, person_id
 		kind = "liege" if want_name != "" else "counsel"
 		if kind == "counsel":
 			tie_spec = {"partner": TAKEOVER_COUNSEL_ROLES}
+	# A stranger's kin or creditor is one of the townsfolk, who can come to them in the street (TownKin); a lord is a tie
+	# only to those who already live under him.
+	var old := {}
+	if not taken_over:
+		residents.assign(townsfolk(residents))
+		old = eldest(residents) if kind in ["kin", "mentor"] else {}
 	if want_name != "":
 		for r: Dictionary in residents:
-			if String(r.get("name", "")) == want_name:
+			if String(r.get("name", "")) == want_name and (old.is_empty() or int(r.get("age", 0)) >= mini(ELDER_AGE, int(old["age"]))):
 				partner = r
 				source = "wizard_tie"
 				break
+	if partner.is_empty() and not old.is_empty():
+		partner = old
+		source = "eldest"
 	if partner.is_empty():
 		for want_role: Variant in (tie_spec.get("partner", []) as Array):
 			for r: Dictionary in residents:
