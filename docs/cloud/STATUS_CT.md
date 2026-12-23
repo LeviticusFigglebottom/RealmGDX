@@ -2,6 +2,15 @@
 
 **2026-12-22 17:05 UTC: new session started.** Shas of the Handoff checked against the repository: `cloud-ct-ready`, `cloud-ct-ledger`, `cloud-ct-towns-culture` match; `cloud-ct-towns` is one commit further, `5f659536` (a probe's uid file). Next: steps 2 to 6 on `claude/cloud-z-step34`.
 
+### 23 December, 07:20 UTC, first session: homes (P50) and trade rooms (V45) work; last checks before READY
+Branch `claude/cloud-ct-trade` (from `cloud-ct-worktime` 409b0077, so it holds everything of CT). From a default New Journey, by the interact key:
+- **P50, homes: `test_town_home_journey` 22/22.** Four lived-in cottages in Belorgard. The door names the house and says who lives there and whether anybody is in, from the residents' real day. Inside stand things of the people who live there (the guards' weapon rack and Ser Aldric's harness, a shrine and toys at the Marsh house, a shelf of bones at Tessa Merrow's), each with words of its own. Three looked at, and the journal says who lives there. At night, on sleepers, going in is a Trespass. The country's ordinary houses do the same by their own records (`test_town_home_country` 7/7).
+- **V45, trade rooms: `test_town_trade_rooms` 33/33.** Shop, bakery, chapel, watch house, smithy and stable have a room behind a door that keeps the business's hours; the keeper stands at work inside and one job was done in each. The Flagon keeps its own. Shop, bakery, chapel and watch house moved into four cottages that stood empty; their old spots outside still answer.
+- **A48, shrine blessing:** committed on `cloud-ct-market`, checks running. **A110, market day:** in work.
+- **V104:** the assembly floor suits us, no objection; people builds the court day, so CT does nothing there.
+**Mended on the way:** a town matter reached the journal only with the next command, now at once.
+**Not judged:** how the rooms and keepers look (nothing here has a GPU). **For QA or the PC:** pictures of the four homes and six trade rooms, please.
+
 ### 23 December, 06:19 UTC, first session: P50 half done; SP's five rows shared out
 **P50, measured before building:** the ledger is out of date here. In the country every ordinary house tried in Quenuven (21) can already be walked into, and so can Belorgard's cottages: the rooms, hearths and beds were there. What lacked was a door that answers, the right people's things in the rooms, and words. `claude/cloud-ct-homes` (WIP): the country's houses answer the key, name their household, let the player in while somebody is home and shut at night: `test_town_home_country` 7/7. Belorgard's four lived-in cottages follow (furnished for the people the residents' file puts there: `cloud-ct-homes-dwellers`).
 **SP's five rows, so that nothing is done twice (second session: please object here if you began one):**
