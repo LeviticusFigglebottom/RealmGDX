@@ -290,12 +290,12 @@ func _run() -> void:
 		var beside := Vector3(f.z, 0.0, -f.x)
 		var body := StaticBody3D.new()
 		body.collision_layer = 1
-		for w: Array in ([] if place == "open" else [[f * 2.3, 12.0]] if place != "a corner" else [[f * 2.3, 12.0], [beside * 1.6, 8.0]]):
+		for wall: Array in ([] if place == "open" else [[f * 2.3, 12.0]] if place != "a corner" else [[f * 2.3, 12.0], [beside * 1.6, 8.0]]):
 			var cs := CollisionShape3D.new()
 			var bx := BoxShape3D.new()
-			bx.size = Vector3(float(w[1]), 3.0, 0.3)
+			bx.size = Vector3(float(wall[1]), 3.0, 0.3)
 			cs.shape = bx
-			var at: Vector3 = w[0]
+			var at: Vector3 = wall[0]
 			cs.transform = Transform3D(Basis(Vector3.UP, atan2(at.x, at.z)), hb.global_position + at)
 			body.add_child(cs)
 		root.add_child(body)
