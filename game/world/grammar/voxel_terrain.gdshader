@@ -380,7 +380,7 @@ void fragment() {
 	}
 	if (world_nrm.y > 0.04) {
 		vec4 far_bloom = bloom_far(world_pos.xz, length(VERTEX), mat, px);     // the flowers past the reach of their plants
-		alb = mix(alb, far_bloom.rgb, far_bloom.a);
+		alb = mix(alb, far_bloom.rgb, far_bloom.a * (1.0 - white));        // none show over snow
 	}
 	if (region_look && abs(world_nrm.y) <= 0.04 && (face_kind - floor(face_kind + 0.05) > 0.1 || (face_kind > 9.5 && face_kind < 10.5))) {
 		// Turf and soil round over their steps: the face takes most of the sky and sun its top does. A small step is a fold in
@@ -539,6 +539,7 @@ void fragment() {
 		}
 		if (region_look && (mat < 7 || mat == M_SAND || mat == M_GRAVEL || mat == M_SCREE || mat == M_MOSS)) {
 			alb = bare_skin(alb, world_pos, v, mat, px, fade, white, skin, lean);
+			damp *= 1.0 - white;         // under snow it is frozen and covered: no black pool stands open in a white field
 			if (damp > 0.02 && (mat < 2 || mat == M_MOSS)) {
 				// Standing water between the hummocks: black, its rim soaked, the sky in it.
 				float low = vnoise(world_pos.xz * 0.21 + 80.0) * 0.55 + vnoise(world_pos.xz * 0.83 + 14.0) * 0.45 + (mat == 1 ? 0.13 : 0.0) - 1.6 * steep;

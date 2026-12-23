@@ -232,9 +232,10 @@ func _run() -> void:
 			_ok(int(wet[wc][1]) * 4 >= int(wet[wc][0]), "%s: a fen in %d of %d worlds with a wet side" % [wc, wet[wc][1], wet[wc][0]])
 			_ok(int(wet[wc][2]) > 0, "%s: lakeland in %d of %d worlds with a wet side" % [wc, wet[wc][2], wet[wc][0]])
 	_ok(odd_wide <= 0.22, "a strange land is a place in its country: %.2f of it at most (%s)" % [odd_wide, odd_of])
-	_ok(widest <= 0.5, "no land takes half a country of five lands and more: %.2f (%s)" % [widest, widest_of])
+	var why := ""
 	if widest > 0.5:
 		var wp := planner(int(widest_at[0]), String(widest_at[1]), String(widest_at[2]))
-		print("WIDE ", wp.get_meta("f")["ids"], " ", wp.get_meta("f")["share"], " ", wp.stats)
+		why = " %s %s %s" % [wp.get_meta("f")["ids"], wp.get_meta("f")["share"], wp.stats]
+	_ok(widest <= 0.5, "no land takes half a country of five lands and more: %.2f (%s)%s" % [widest, widest_of, why])
 	print("SUMMARY %s (%d worlds)" % ["PASS" if fails == 0 else "%d FAILED" % fails, worlds])
 	quit(0 if fails == 0 else 1)

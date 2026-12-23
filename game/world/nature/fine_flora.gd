@@ -573,6 +573,7 @@ func _birch() -> void:
 	roots(4, girth * 2.0, girth * 1.05, girth * 1.6, "bark", 0.0)            # of its own pale wood: dark ones stood round it like a trivet
 	stream(200)
 	const NB := 9
+	var bare := num("bare", 0.0) > 0.5          # in its winter: twigs where the leaves were
 	for i in NB:
 		var f := float(i) / float(NB - 1)
 		var from := along(pts, lerpf(0.44, 0.97, f))
@@ -581,9 +582,32 @@ func _birch() -> void:
 		var to := from + Vector3(cos(a) * reach, reach * 0.72, sin(a) * reach)
 		bough(from, to, 0.038, 0.014, "bark", 4, 0.08, 2)
 		var q := lerpf(0.72, 0.46, f) * rr(0.85, 1.15)
+		if bare:
+			_twigs(from, to, q)
+			continue
 		to.y = maxf(to.y, CLEAR_M + q * 1.0)
 		crown(to, Vector3(q, q * 0.92, q), "leaf", 22.0, 0.17, 0.55, 0.66, 0.7, rr(0.95, 1.12))
+	if bare:
+		_twigs(pts[pts.size() - 2], pts[pts.size() - 1], 0.6)
+		return
 	crown(pts[pts.size() - 1] + Vector3(0, 0.1, 0), Vector3(0.42, 0.62, 0.42), "leaf", 22.0, 0.17, 0.5, 0.66, 0.7, 1.12)
+
+
+## A bough in winter: it forks into a spray of thin twigs `q` long, each with a shorter one from its middle.
+func _twigs(from: Vector3, to: Vector3, q: float) -> void:
+	var on := (to - from).normalized()
+	var n := 3 if lod == FAR else 6
+	for k in n:
+		var a := TAU * (float(k) + rr(-0.3, 0.3)) / float(n)
+		var side := on.cross(Vector3.UP)
+		side = Vector3.RIGHT if side.length() < 0.1 else side.normalized()
+		var out := side.rotated(on, a)
+		var root := from.lerp(to, rr(0.55, 1.0))
+		var tip := root + (on * rr(0.6, 1.0) + out * rr(0.45, 0.8) + Vector3(0, 0.18, 0)) * q
+		bough(root, tip, 0.030 if lod == FAR else 0.015, 0.006, "bark", 3, 0.05, 1)
+		if lod != FAR:
+			var mid := root.lerp(tip, rr(0.35, 0.6))
+			bough(mid, mid + (on * rr(0.2, 0.6) - out * rr(0.1, 0.5) + Vector3(0, 0.15, 0)) * q * 0.7, 0.010, 0.005, "bark", 3, 0.03, 1)
 
 
 ## Conifers: whorls of drooping fronds that shorten to a spire. Data: height, width, tiers, droop, snow, taper.

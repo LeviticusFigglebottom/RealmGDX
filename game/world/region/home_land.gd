@@ -49,6 +49,13 @@ static func lands_of(climate: String) -> Array:
 	return ((basin as Dictionary).get("home_lands", {}) as Dictionary).get(climate, [])
 
 
+## What else of the basin follows its land (`home_wear`), {} where nothing does.
+static func wear(land: String) -> Dictionary:
+	var basin: Variant = DataRoot.load_json(BASIN_REL) if land != "" else null
+	var row: Variant = ((basin as Dictionary).get("home_wear", {}) as Dictionary).get(land, {}) if basin is Dictionary else {}
+	return row if row is Dictionary else {}
+
+
 ## Every land the basin can wear.
 static func known_lands() -> Array:
 	var basin: Variant = DataRoot.load_json(BASIN_REL)

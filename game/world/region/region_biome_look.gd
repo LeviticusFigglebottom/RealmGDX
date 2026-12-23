@@ -19,6 +19,7 @@ extends RefCounted
 const LOOKS_REL := "lands/biome_looks.json"   # under the active theme (ThemeData)
 const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
+const HomeLand := preload("res://world/region/home_land.gd")
 const VLB := preload("res://scenes/valley/valley_landscape_builder.gd")
 
 ## Palette columns (one row per biome slot; the last row is Belorgard's default tables).
@@ -62,6 +63,7 @@ var _pal_tex: ImageTexture = null
 var _map_tex: ImageTexture = null
 var blend := {}
 var _pal_f := PackedColorArray()       # the palette as colours, read by the CPU mirror
+var wear := {}                         # what else follows it (HomeLand.wear): hedge, graze, leaf, peaks_y, haze, winter
 var worn := ""                         # the land Belorgard's basin wears (HomeLand): "" its own temperate meadow
 var climate_c := 9.0                   # the world's mean temperature: in a frozen one snow lies down to the valley floor
 const FROZEN_C := -8.0                 # colder than this the snowline comes down,
@@ -81,6 +83,7 @@ func start(p_design: RegionDesign, wait_now := false, remap := {}) -> void:
 	looks = load_looks()
 	blend = looks.get("blend", {})
 	worn = design.home_land
+	wear = HomeLand.wear(worn)
 	climate_c = float((design.plan.get("knobs", {}) as Dictionary).get("climate_c", 9.0))
 	slot_ids = []
 	for id: Variant in design.biome_ids:
@@ -109,6 +112,7 @@ static func of_home(land: String, p_climate_c: float, p_seed: int) -> RegionBiom
 	l.looks = load_looks()
 	l.blend = l.looks.get("blend", {})
 	l.worn = land
+	l.wear = HomeLand.wear(land)
 	l.climate_c = p_climate_c
 	l.slot_ids = [land]
 	l._load_registry()
@@ -200,6 +204,8 @@ func _build_palette() -> void:
 		var g: Dictionary = e.get("ground", {})
 		var snow: Dictionary = e.get("snow", {})
 		var snow_on: Array = snow.get("on", [])
+		if worn != "" and id == worn and not snow.is_empty():
+			snow_on = snow_on + ["soil", "stubble"]      # the basin is farmed: snow lies on its ploughland as on the meadow beside it
 		for cls: String in CLASS_MATS:
 			if not g.has(cls):
 				continue
@@ -213,6 +219,12 @@ func _build_palette() -> void:
 					pal.set_pixel(C_PATCH + m * 2, s, _lin(String(hx[4]), tone))
 				if hx.size() > 5:
 					pal.set_pixel(C_PATCH + m * 2 + 1, s, _lin(String(hx[5]), tone))
+		var graze := float(wear.get("graze", 0.0)) if id == worn else 0.0
+		if graze > 0.0:                    # no lawn in a dry land: the paddock is its own grass, cropped short
+			for sh2 in 4:
+				var lush := pal.get_pixel(F.Mat.LUSH * 4 + sh2, s)
+				var own := pal.get_pixel(F.Mat.MEADOW * 4 + sh2, s) * 0.94
+				pal.set_pixel(F.Mat.LUSH * 4 + sh2, s, Color(lerpf(lush.r, own.r, graze), lerpf(lush.g, own.g, graze), lerpf(lush.b, own.b, graze), lush.a))
 		var st: Dictionary = e.get("strata", {})
 		var sh_hex: Array = st.get("hex", [])
 		for k in mini(sh_hex.size(), 8):
@@ -229,7 +241,7 @@ func _build_palette() -> void:
 		var sn: Array = snow.get("hex", ["#eef0f4"])
 		pal.set_pixel(C_SNOW, s, _lin(String(sn[0]), tone))
 		var sk: Dictionary = e.get("skin", {})
-		pal.set_pixel(C_SNOW_HOW, s, Color(float(snow.get("least", 0.0)), float(snow.get("most", 1.0)), float(sk.get("wet", 0.0)), float(sk.get("scars", 0.0))))
+		pal.set_pixel(C_SNOW_HOW, s, Color(maxf(float(snow.get("least", 0.0)), (1.05 if bool(wear.get("winter", false)) else WORN_SNOW) if worn != "" and id == worn and not snow.is_empty() else 0.0), float(snow.get("most", 1.0)), float(sk.get("wet", 0.0)), float(sk.get("scars", 0.0))))
 		pal.set_pixel(C_SKIN, s, Color(float(sk.get("grass", 1.0)), float(sk.get("ripples", 0.0)), float(sk.get("cracks", 0.0)), float(sk.get("ice", 0.0))))
 		var layered := String(st.get("mode", "hash")) == "layers"
 		pal.set_pixel(C_BEDS, s, Color(float(st.get("tilt", 0.07 if layered else 0.03)), float(st.get("warp_m", 2.2 if layered else 0.8)),
@@ -244,7 +256,7 @@ func _build_palette() -> void:
 		pal.set_pixel(C_PARAM_A, s, Color(line, maxf(float(snow.get("soft_m", 1.0)), 0.5),
 			float(st.get("band_m", 0.5)), 1.0 if String(st.get("mode", "hash")) == "layers" else 0.0))
 		pal.set_pixel(C_PARAM_B, s, Color(float(mo.get("scale_m", 9.0)), float(mo.get("contrast", 0.0)),
-			float(maxi(sh_hex.size(), 1) if not sh_hex.is_empty() else M._strata.size()), 1.0 if not snow.is_empty() else 0.0))
+			float(maxi(sh_hex.size(), 1) if not sh_hex.is_empty() else M._strata.size()), (2.0 if id == worn and bool(wear.get("winter", false)) else 1.0) if not snow.is_empty() else 0.0))
 	_pal_f = PackedColorArray()
 	_pal_f.resize(PAL_W * rows)
 	for r in rows:
@@ -268,6 +280,14 @@ func belorgard_weight(x: float, z: float) -> float:
 	if d <= hold:
 		return 1.0
 	return 1.0 - smoothstep(0.0, 1.0, clampf(u, 0.0, 1.0))
+
+
+## 1 on Belorgard's own ground, 0 from 160 m past its edge: the open farmland that a land's own mist and thin snow are not made for.
+const OPEN_FOG := 0.0009
+const WORN_SNOW := 0.7
+
+func belorgard_ground(x: float, z: float) -> float:
+	return 1.0 - smoothstep(0.0, 160.0, maxf(absf(x), absf(z)) - RegionDesign.HALF_B)
 
 
 ## The ground map's texel for a world point: [slot a, slot b, t toward b (0..1), Belorgard weight].
@@ -383,6 +403,9 @@ func dress_plants(m: ShaderMaterial) -> void:
 	for s in slot_ids.size():
 		any = any or _pc(s, C_PARAM_B).a > 0.5
 	m.set_shader_parameter(&"snowy", any)
+	var leaf: Array = wear.get("leaf", [])
+	if leaf.size() == 4:
+		m.set_shader_parameter(&"leaf_hue", Vector4(float(leaf[0]), float(leaf[1]), float(leaf[2]), float(leaf[3])))
 
 
 # ------------------------------------------------------------------ CPU mirror (pictures, tests, far ground)
@@ -539,6 +562,15 @@ func far_tint(c: Color, x: float, z: float, y: float, rocky: bool) -> Color:
 	# The land's own colour at the cell's lightness: by ratios alone a snowfield over green bands came out lavender.
 	var lit := clampf((c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722) / maxf(ref.r * 0.2126 + ref.g * 0.7152 + ref.b * 0.0722, 0.0001), 0.35, 1.5)
 	var own := Color(minf(tgt.r * lit, 1.0), minf(tgt.g * lit, 1.0), minf(tgt.b * lit, 1.0), c.a)
+	var peaks := float(wear.get("peaks_y", 0.0))
+	if peaks > 0.0 and white <= 0.0:       # bare rock to near the top, and snow on the highest heads alone
+		var bare := clampf(lit * 0.62, 0.5, 0.80)        # sunlit rock, no chalk: at full lightness it was as white as the snow
+		var own_rock := String(wear.get("peak_rock", ""))
+		if own_rock != "" and rocky:
+			var pr := Color(own_rock).srgb_to_linear()
+			tgt = Color(tgt.r, tgt.g, tgt.b).lerp(pr, 0.75)
+		var rock := Color(minf(tgt.r * bare, 1.0), minf(tgt.g * bare, 1.0), minf(tgt.b * bare, 1.0), c.a)
+		return c.lerp(rock.lerp(c, smoothstep(peaks - 8.0, peaks + 14.0, y)), k)
 	return c.lerp(tinted.lerp(own, lerpf(0.8, 1.0, clampf(white / tot, 0.0, 1.0))), k)
 
 
@@ -588,6 +620,7 @@ static func _mix_hex(pairs: Array) -> String:
 func atmosphere_at(pos: Vector3) -> Dictionary:
 	var ws := weights_at(pos)
 	var bl: Dictionary = looks.get("biomes", {})
+	var open := belorgard_ground(pos.x, pos.z) if worn != "" else 0.0
 	var sky: Array = []
 	var light: Array = []
 	var fogc: Array = []
@@ -599,9 +632,15 @@ func atmosphere_at(pos: Vector3) -> Dictionary:
 		sky.append([String(at.get("sky_tint", reg_w.get("sky_tint", "#9cc8ee"))), wv])
 		light.append([String(at.get("light_tint", reg_w.get("light_tint", "#fff2d8"))), wv])
 		fogc.append([String(at.get("fog_color", "#c8d8e4")), wv])
-		dens += float(at.get("fog_density", 0.0008)) * wv
+		var thick := float(at.get("fog_density", 0.0008))
+		dens += lerpf(thick, minf(thick, OPEN_FOG + maxf(thick - OPEN_FOG, 0.0) * 0.25), open) * wv
+	var fog := _mix_hex(fogc)
+	if open > 0.0 and wear.has("mist"):          # [colour, share]: the basin's own mist where the wood's would lie on its fields
+		var mist: Array = wear["mist"]
+		fog = "#" + Color(fog).lerp(Color(String(mist[0])), open).to_html(false)
+		dens *= lerpf(1.0, float(mist[1]), open)
 	return {"biome": biome_at(pos), "weights": ws, "sky_tint": _mix_hex(sky), "light_tint": _mix_hex(light),
-		"fog_color": _mix_hex(fogc), "fog_density": dens}
+		"fog_color": fog, "fog_density": dens}
 
 
 ## Weather front odds (Weather.FRONTS names) at a point: the registry's fronts blended by weight, plus specials.
