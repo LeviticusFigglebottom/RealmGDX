@@ -1,7 +1,8 @@
 extends SceneTree
 ## Out of the home land on foot, with the country on: nobody is stopped at Belorgard's border by nothing. On today's ground and on the
 ## stepped ground of an old journey, 72 ways of ten metres straight across it, 18 a side.
-##   BW1  every one is walked: the stick straight ahead, and along whatever stands in the way when it holds him half a second
+##   BW1  every one is walked: the stick straight ahead, and when something holds him half a second round it over the open ground he
+##        sees, none with a detour of more than ten metres: no wall of shrubs stands along the line
 ##   BW2  what holds a straight walk is a plant (its drawing and its box come out of one list) or a thing built, never the ground, a
 ##        fence or a body without a name; planted: a box nobody drew, across one way, is told
 ##   BW3  the ground is there: once the country says it is live, a ray down through the plants meets it where the ground's own height
@@ -14,7 +15,9 @@ const IN_M := 4.0
 const OUT_M := 6.0
 const FROM: Array[float] = [-200.0, -120.0, -40.0, 40.0, 120.0, 200.0]
 const BESIDE: Array[float] = [-20.0, 0.0, 20.0]
-const MOST_S := 20.0                  # ten metres are 3.5 s; the rest is for the way round a tree or two
+const MOST_S := 20.0                  # ten metres are 3.5 s; the rest is for the way round a clump
+const SIDE_M := 12.0
+const DETOUR_M := 10.0
 const LIVE_S := 60.0
 
 var fails := 0
@@ -67,7 +70,7 @@ func _name_of(o: Object, k: int) -> String:
 	if c == null:
 		return ""
 	var path := str(c.get_path())
-	if path.contains("/FloraCollision/"):
+	if path.contains("/FloraCollision/") or path.contains("/FloraWood/"):
 		return "a plant of the valley"
 	if path.contains("/RegionPager/") and k >= 0:
 		var plant: String = lv.world.region.plant_of(c.shape_owner_get_shape(c.shape_find_owner(k), 0))
@@ -76,25 +79,64 @@ func _name_of(o: Object, k: int) -> String:
 	return "a thing built" if path.contains("CraftCollision") or path.contains("PropBody") else ""
 
 
-## {there, s, held: what stopped the straight walk ("" nothing did, "? ..." nobody can say)}
+## The way round, as one who sees what stands there takes it: over open ground on a lattice of half metres, no further to the side than
+## SIDE_M. [] when there is none.
+func _round(from: Vector2, to: Vector2) -> PackedVector2Array:
+	var space := root.get_world_3d().direct_space_state
+	var q := PhysicsShapeQueryParameters3D.new()
+	var body := CapsuleShape3D.new()
+	body.radius = 0.36
+	body.height = 1.6
+	q.shape = body
+	q.collision_mask = 1
+	q.exclude = [a.get_rid()]
+	var ahead := (to - from).normalized()
+	var came := {Vector2i.ZERO: Vector2i.ZERO}
+	var line: Array[Vector2i] = [Vector2i.ZERO]
+	var k := 0
+	while k < line.size():
+		var c := line[k]
+		k += 1
+		var at := from + Vector2(c) * 0.5
+		if at.distance_to(to) < 0.5:
+			var out := PackedVector2Array([to])
+			while c != Vector2i.ZERO:
+				out.append(from + Vector2(c) * 0.5)
+				c = came[c]
+			out.reverse()
+			return out
+		for d: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]:
+			var n := c + d
+			var p := from + Vector2(n) * 0.5
+			if came.has(n) or absf((p - to).cross(ahead)) > SIDE_M or absf((p - to).dot(ahead)) > IN_M + OUT_M + 2.0:
+				continue
+			q.transform = Transform3D(Basis.IDENTITY, Vector3(p.x, lv.world.ground_y_at(p.x, p.y) + 1.2, p.y))
+			if n.length_squared() > 2 and not space.intersect_shape(q, 1).is_empty():
+				continue
+			came[n] = c
+			line.append(n)
+	return PackedVector2Array()
+
+
+## {there, s, m: how far he went, held: what stopped the straight walk ("" nothing did, "? ..." nobody can say)}
 func _walk(side: int, t: float) -> Dictionary:
 	var to := _at(side, t, OUT_M)
-	var out := {there = false, s = 0.0, held = ""}
+	var out := {there = false, s = 0.0, m = 0.0, held = ""}
 	var last := _flat()
-	var round_way := Vector2.ZERO
-	var round_left := 0
-	var turn := 1.0
+	var was := last
+	var way := PackedVector2Array()
 	Input.action_press(&"move_forward")
 	for n in int(MOST_S * 60.0):
-		var d := to - _flat()
-		if d.length() < 0.6:
+		var here := _flat()
+		out.m += here.distance_to(was)
+		was = here
+		if here.distance_to(to) < 0.6:
 			out.there = true
 			break
-		var way := d
-		if round_left > 0:
-			round_left -= 1
-			way = round_way
-		lv.player_ctrl.cam_yaw = atan2(-way.x, -way.y)
+		while way.size() > 1 and here.distance_to(way[0]) < 0.35:
+			way.remove_at(0)
+		var d := (to if way.is_empty() else way[0]) - here
+		lv.player_ctrl.cam_yaw = atan2(-d.x, -d.y)
 		await physics_frame
 		out.s = float(n) / 60.0
 		if n % 30 != 29:
@@ -108,9 +150,7 @@ func _walk(side: int, t: float) -> Dictionary:
 					said = who if who != "" else "? %s at %s" % [str((c.get_collider() as Node).get_path()).right(60), c.get_position().snappedf(0.1)]
 			if out.held == "" or said.begins_with("?"):
 				out.held = said if said != "" else "? no body touches him at %s" % a.global_position.snappedf(0.1)
-			turn = -turn if round_left > 0 or round_way != Vector2.ZERO else turn
-			round_way = d.normalized().rotated(turn * PI * 0.45)
-			round_left = 75
+			way = _round(_flat(), to)
 		last = _flat()
 	Input.action_release(&"move_forward")
 	return out
@@ -126,8 +166,8 @@ func _rays(side: int, t0: float, sink := 0.0) -> Array:
 			var p := _at(side, clampf(t, -B + 1.5, B - 1.5), o)
 			var lo := INF
 			var hi := -INF
-			for e: Vector2 in [Vector2.ZERO, Vector2(0.5, 0.0), Vector2(-0.5, 0.0), Vector2(0.0, 0.5), Vector2(0.0, -0.5)]:
-				var h := lv.world.ground_y_at(p.x + e.x, p.y + e.y)
+			for k in 9:                                   # (its collision has a node every half metre)
+				var h := lv.world.ground_y_at(p.x + float(k % 3 - 1) * 0.5, p.y + float(k / 3 - 1) * 0.5)
 				lo = minf(lo, h)
 				hi = maxf(hi, h)
 			var skip: Array[RID] = [a.get_rid()]
@@ -165,6 +205,7 @@ func _land(rev: int) -> void:
 	var walks := 0
 	var there := 0
 	var longest := 0.0
+	var furthest := 0.0
 	var held := {}
 	var nameless: Array[String] = []
 	var rays := [0, 0, 0]
@@ -186,13 +227,14 @@ func _land(rev: int) -> void:
 				walks += 1
 				there += int(w.there)
 				longest = maxf(longest, w.s)
+				furthest = maxf(furthest, float(w.m) - IN_M - OUT_M)
 				if w.held != "":
 					held[w.held] = int(held.get(w.held, 0)) + 1
 				if String(w.held).begins_with("?"):
 					nameless.append("side %d, %.0f: %s" % [side, t, w.held])
 				if not w.there or talk:
 					print("     side %d, %.0f: %s after %.1f s, at %s; %s" % [side, t, "out" if w.there else "NOT OUT", w.s, a.global_position.snappedf(0.1), "nothing in the way" if w.held == "" else "in the way " + w.held])
-	_ok(walks == 72 and there == walks, "BW1 %s: %d of %d ways across the border are walked, the longest %.1f s" % [name, there, walks, longest])
+	_ok(walks == 72 and there == walks and furthest < DETOUR_M, "BW1 %s: %d of %d ways across the border are walked, the longest %.1f s, the greatest detour %.1f m" % [name, there, walks, longest, maxf(furthest, 0.0)])
 	_ok(nameless.is_empty(), "BW2 %s: straight on, plants and things built hold him %s %s" % [name, str(held), str(nameless)])
 	_ok(rays[0] > 9000 and rays[1] == 0 and rays[2] == 0, "BW3 %s: %d rays, %d meet no ground, %d meet it elsewhere than its height" % [name, rays[0], rays[1], rays[2]])
 	if rev == ValleySession.GROUND_REV:
