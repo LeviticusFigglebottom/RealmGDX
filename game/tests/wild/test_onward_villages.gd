@@ -197,7 +197,7 @@ func _villages() -> ValleyVillages:
 func _walk_to_prompt(at: Vector3, want: String) -> bool:
 	for _i in 6:
 		await p.go(at, 1.8)
-		if p.card_open() and "refuse" in Array(p.card_ids()):      # a realm's toll (cloud U laws): the bridge warden stops him; he answers
+		if "refuse" in Array(p.card_ids()):      # a realm's toll (cloud U laws): the bridge warden stops him; he answers
 			await p.press_card("pay" if "pay" in Array(p.card_ids()) else "refuse")
 			await p.frames(20)
 			continue
