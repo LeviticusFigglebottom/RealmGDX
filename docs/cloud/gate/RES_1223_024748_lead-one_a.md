@@ -1,5 +1,5 @@
 # Result 1223_024748_lead-one, FIRST half (rows 1 to 192 of 384; 23 Dec 06:19 UTC, by GT3)
-- **FINAL. IN SHORT: all 192 rows are run (the rows still open at 05:25 on ad69750d, the others on 2d41240c). No new fault of the game is left red. What is red on ad69750d: test_valley_deeds_live (the test wants the farewell of 57df1f0f), test_ws8_dungeon_occupants W3 and test_valley_matter_perf p95 (both red on a62d002e too; the second is a time under load), and test_biome_flora, which is not on the list (renewed digests on claude/prod-nature-bark).**
+- **FINAL. IN SHORT: of the 192 rows 186 suites and 5 Python checks are run (those still open at 05:25 on ad69750d, the others on 2d41240c); test_key_as_told was left out, named green in STATUS_Z. No new fault of the game is left red. What is red on ad69750d: test_valley_deeds_live (the test wants the farewell of 57df1f0f), test_ws8_dungeon_occupants W3 and test_valley_matter_perf p95 (both red on a62d002e too; the second is a time under load), and test_biome_flora, which is not on the list (renewed digests on claude/prod-nature-bark).**
 - branch: claude/cloud-z-one @ 2d41240c
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 other jobs beside; extensions built from the branch's own sources; SCRIPT ERROR 2
 - **137 green, 7 red of the rows to run; 144 done.** The 5 Python checks are green.
