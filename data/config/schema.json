@@ -284,6 +284,7 @@
     },
     {
       "key": "world.landmass",
+      "option_rest": "inland",
       "type": "enum",
       "default": "coastline",
       "tier": "basic",
@@ -2571,6 +2572,7 @@
     },
     {
       "key": "monsters.species_set",
+      "options_in": ["data/monsters/species.json"],
       "type": "set",
       "default": [
         "beast",
@@ -2765,6 +2767,7 @@
     },
     {
       "key": "magic.schools",
+      "options_in": ["data/magic/spells.json"],
       "type": "set",
       "default": [
         "heat",
@@ -3772,7 +3775,7 @@
         "custom"
       ],
       "reach": "pending",
-      "reach_waits_on": "nothing on the New Journey path: the origin page's background decides it"
+      "reach_waits_on": "never: the origin page itself offers all three (a life of the place, a ready-made hero, one of your own), so a rule for it would do nothing"
     },
     {
       "key": "travel.encounter_rate",
@@ -6992,6 +6995,7 @@
     },
     {
       "key": "dungeon.delve_setting",
+      "options_in": ["data/dungeons/db/delve_settings.json"],
       "type": "enum",
       "default": "wayfarer",
       "tier": "basic",

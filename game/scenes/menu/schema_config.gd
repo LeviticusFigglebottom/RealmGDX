@@ -257,9 +257,32 @@ func is_offered(key: String) -> bool:
 		return true
 	if String(kd.get("tier", "advanced")) == "hidden":
 		return false
+	if OutOfPlay.country_knob(key):  # does something only in the wide country
+		return region_offered()
 	if String(kd.get("reach", "")) in ["live", "chronicle"]:
 		return true
 	return String(kd.get("reach_region", "")) == "live" and region_offered()
+
+
+## Whether what `key` (or its choice `option`) waits for is set (OutOfPlay.needs: another rule at one of some values).
+func needs_met(key: String, option := "") -> bool:
+	var when := OutOfPlay.needs(key, option)
+	for other: Variant in when:
+		if not (when[other] as Array).has(_values.get(String(other))):
+			return false
+	return true
+
+
+## The choices New Journey lists for a rule: those of the schema that something reads, and always the one it holds now
+## (a world may bring a choice the page does not offer).
+func offered_options(kd: Dictionary) -> Array[String]:
+	var key := String(kd["key"])
+	var held: Variant = _values.get(key)
+	var out: Array[String] = []
+	for o: String in _allowed_options(kd):
+		if not OutOfPlay.option_hidden(key, o) or (held is String and String(held) == o):
+			out.append(o)
+	return out
 
 
 ## Whether this journey's world has the region (the country round Belorgard), whose rules are then offered too.
@@ -1358,7 +1381,7 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 			ob.custom_minimum_size = Vector2(138, 24)
 			(load("res://polish/pad_controls.gd") as GDScript).call(&"wire_option", ob)   # B9: d-pad steps it
 			ob.add_theme_font_size_override(&"font_size", 14)
-			var allowed := _allowed_options(kd)
+			var allowed := offered_options(kd)
 			for opt_s: String in allowed:
 				ob.add_item(option_label(opt_s))
 			ob.item_selected.connect(func(idx: int) -> void:
@@ -1372,7 +1395,7 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 			controls["options"] = allowed
 
 		"set":
-			var allowed := _allowed_options(kd)
+			var allowed := offered_options(kd)
 			var set_cbs := {}
 			var wrap := HBoxContainer.new()
 			wrap.add_theme_constant_override(&"separation", 4)
@@ -1384,6 +1407,9 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 					if bool(state_box["syncing"]):
 						return
 					var chosen: Array[String] = []
+					for held: Variant in _values.get(key, []):
+						if not allowed.has(String(held)):
+							chosen.append(String(held))      # what the page does not list is kept as it was
 					for a_opt: String in allowed:
 						if (set_cbs[a_opt] as CheckBox).button_pressed:
 							chosen.append(a_opt)
@@ -1493,8 +1519,13 @@ func refresh_ui(ui_handle: Dictionary, do_forecast := false) -> void:
 				var ob: OptionButton = ctrls["option"]
 				var opts_arr: Array = ctrls["options"]
 				var idx := opts_arr.find(String(val))
-				if idx >= 0:
-					ob.select(idx)
+				if idx < 0:                       # a world brought a choice the page leaves out: shown while it is held
+					opts_arr.append(String(val))
+					ob.add_item(option_label(String(val)))
+					idx = opts_arr.size() - 1
+				for oi in opts_arr.size():
+					ob.set_item_disabled(oi, oi != idx and not needs_met(ks, String(opts_arr[oi])))
+				ob.select(idx)
 			"set":
 				var chosen: Array = val if val is Array else []
 				var boxes: Dictionary = ctrls["set_boxes"]
@@ -1560,6 +1591,8 @@ func apply_ui_filter(ui_handle: Dictionary) -> void:
 					or String((groups_by_id.get(String(entry["group"]), {}) as Dictionary).get("label", entry["group"])).to_lower().find(search) != -1
 					or String(entry["doc_lower"]).find(search) != -1)
 
+		if show and not _user_overrides.has(key) and not needs_met(key):
+			show = false                     # waits for another rule: it comes to the page when that one is set
 		if show:
 			matched_count += 1
 			if max_rows > 0 and visible_count >= max_rows:

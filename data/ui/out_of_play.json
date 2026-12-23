@@ -1,7 +1,7 @@
 {
  "format": "realm-out-of-play/1",
  "version": 1,
- "doc": "What a player cannot meet in the walked world, in one list (CT ledger work, docs/cloud/ct/LEDGER.md). Each entry here disappears from the Realm Ledger, the hub, world prompts and New Journey's knobs. Nothing is deleted: the code and its tests stay, a save that holds the state still loads and keeps it, and an entry comes back by taking it off this list. 'joined_into' names the town business that now carries a sim's best rules (data/themes/<theme>/towns/kinds/<kind>.json). Realm houses and pillars with a copy in the walked world (the atlas, the deeds card, herb beds, the quarry, the road watch, the Flagon's peddler and skald, the hamlet butts, the Wave 6 stations) are kept and are not on this list.",
+ "doc": "What a player cannot meet in the walked world, in one list (CT ledger work, docs/cloud/ct/LEDGER.md). Each entry here disappears from the Realm Ledger, the hub, world prompts and New Journey's knobs. 'knob_options' leaves out a single choice of a rule, 'country_knobs' a rule met only in the wide country (offered when the journey has it), 'knob_needs' names the other rule a rule waits for. Nothing is deleted: the code and its tests stay, a save that holds the state still loads and keeps it, and an entry comes back by taking it off this list. 'joined_into' names the town business that now carries a sim's best rules (data/themes/<theme>/towns/kinds/<kind>.json). Realm houses and pillars with a copy in the walked world (the atlas, the deeds card, herb beds, the quarry, the road watch, the Flagon's peddler and skald, the hamlet butts, the Wave 6 stations) are kept and are not on this list.",
  "pages": {
   "site_dungeons": "Site dungeons have mouths only in the generated country, which is off; nothing in the valley leads to them.",
   "spells": "Spells composed here have no key that casts them in the world.",
@@ -280,6 +280,68 @@
   "systems.dynamic_roads": "Read only by a system no player meets (docs/cloud/ct/LEDGER.md).",
   "systems.naval": "Read only by a system no player meets (docs/cloud/ct/LEDGER.md).",
   "content.lock_rate": "Read only by a system no player meets (docs/cloud/ct/LEDGER.md).",
-  "monsters.named_rate": "Read only by a system no player meets (docs/cloud/ct/LEDGER.md)."
+  "monsters.named_rate": "Read only by a system no player meets (docs/cloud/ct/LEDGER.md).",
+  "economy.goods_set": "The Chronicle, the stalls and the crafts know eight goods; 'extended' names six more that nobody makes or sells. Comes back with a ninth good (SPEC_LEDGER G058)."
+ },
+ "knob_options": {
+  "sim.injector_set": {
+   "monster_migration": "No such event is written yet: the Chronicle knows plague, drought and a found vein of ore (chronicle/src/worldgen.cpp, inj_*).",
+   "omen": "No such event is written yet: the Chronicle knows plague, drought and a found vein of ore (chronicle/src/worldgen.cpp, inj_*).",
+   "prophet": "No such event is written yet: the Chronicle knows plague, drought and a found vein of ore (chronicle/src/worldgen.cpp, inj_*).",
+   "flood": "No such event is written yet: the Chronicle knows plague, drought and a found vein of ore (chronicle/src/worldgen.cpp, inj_*).",
+   "blight_spread": "No such event is written yet: the Chronicle knows plague, drought and a found vein of ore (chronicle/src/worldgen.cpp, inj_*)."
+  },
+  "settlement.size_distribution": {
+   "one_metropolis": "The founding of towns has no such curve: it grew the balanced one, town for town (chronicle/src/worldgen.cpp, tier_w)."
+  },
+  "settlement.max_tier": {
+   "metropolis": "The Chronicle's towns end at a city: it grew the same world as 'city'."
+  },
+  "travel.fast_travel": {
+   "anywhere": "Every trip goes by road from town to town; 'anywhere' was the same as 'roads'."
+  }
+ },
+ "country_knobs": {},
+ "knob_needs": {
+  "world.landmass=archipelago": {
+   "when": {
+    "world.generator": [
+     "v2"
+    ]
+   },
+   "why": "The first map cannot draw islands: it grew the lakes of 'inland' for it, cell for cell."
+  },
+  "world.river_density": {
+   "when": {
+    "world.generator": [
+     "v2"
+    ]
+   },
+   "why": "The first map lays no rivers by rule; the same world came of the lowest and the highest."
+  },
+  "world.lake_density": {
+   "when": {
+    "world.generator": [
+     "v2"
+    ]
+   },
+   "why": "The first map fills no lakes by rule; the same world came of the lowest and the highest."
+  },
+  "world.wilderness_share": {
+   "when": {
+    "world.generator": [
+     "v2"
+    ]
+   },
+   "why": "The first map keeps no wild land free by rule; the same world came of the lowest and the highest."
+  },
+  "politics.government_mix": {
+   "when": {
+    "world.generator": [
+     "v2"
+    ]
+   },
+   "why": "With the first map every realm is given its rule by its origin; five opposite mixes grew the same realms in five kinds of world."
+  }
  }
 }
