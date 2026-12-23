@@ -34,6 +34,14 @@ its occupants, its `DungeonBestiary`), and the bot plays it from the mouth:
   puzzle move 3 s). "Minutes" in the tables are minutes of play in the dungeon, not counting the night outside after
   a fall. Deterministic by seed: each skill plays in its own dungeon slot, the same every time (BT5).
 
+- **No loop without an end**: `DelveBot._pick_room` gives a room's id and nothing else. It gave "id|spot" once, and a driver
+  that looked for a room of that name stood where he was, found himself arrived, and asked again with no frame between: that
+  was QA's stand-still at the crypt's lift cage (it looked as if `_refresh` never returned; each call did, for ever anew).
+  Besides that, whoever asks him `STALL_MAX` (60) times while neither his clock, his feet nor the frame has moved is given no
+  task and no room more (`stalled`), so any loop round him ends. The floods themselves (his grid, `SiteDungeonWalk`,
+  `DungeonPaths`) mark each cell once and cannot run on. BT8.
+- **The first fight** (`first_fight` in a row): who it was, the seconds, the share of his health it cost.
+
 ## The three skills (bots.json `skills`)
 
 | | novice | steady | expert |

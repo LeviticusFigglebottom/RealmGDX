@@ -6,6 +6,7 @@ extends RefCounted
 ## warning post) and one line for the mouth's prompt and the nearest settlement's talk.
 ##
 ##   threat = (base + per_danger x plan.danger) x (1 + per_level x (levels - 1)) x setting.danger_k x the party's growth of the packs
+##            x how much worse than its tier its worst pack is (DelveNumbers.worst_pack: the words and the first room agree)
 ##   might  = players x (1 + best weapon skill level / skill_full)
 ##   band   = how many of danger.bands the ratio threat / might passes (0 well within .. 4 death waits)
 ##   size   = the plan's size band (SiteSize; the first band its levels and rooms fit for a plan without one)
@@ -24,7 +25,7 @@ static func reading(plan: Dictionary, profile: Dictionary, players := 1, skill :
 	var n := clampi(players, 1, int((profile.get("party", {}) as Dictionary).get("max_players", 4)))
 	var numbers := DelveNumbers.pack_mult(profile, n) / maxf(DelveNumbers.pack_mult(profile, 1), 0.01)   # the party's growth (danger_k holds the rest)
 	var threat := (float(D.get("base", 0.5)) + float(D.get("per_danger", 2.5)) * clampf(float(plan.get("danger", 0.3)), 0.0, 1.0)) \
-		* (1.0 + float(D.get("per_level", 0.12)) * float(levels - 1)) * float(profile.get("danger_k", 1.0)) * numbers
+		* (1.0 + float(D.get("per_level", 0.12)) * float(levels - 1)) * float(profile.get("danger_k", 1.0)) * numbers * DelveNumbers.worst_pack(plan)
 	var might := float(n) * (1.0 + clampf(float(skill) / maxf(1.0, float(D.get("skill_full", 40.0))), 0.0, 1.0))
 	var ratio := threat / maxf(might, 0.1)
 	var band := 0
@@ -87,10 +88,15 @@ const WEAK_OTHER := 1.5
 const ARMS := ["crush", "cut", "pierce"]
 static var _md: MonsterData = null
 
-static func weakness_of(plan: Dictionary) -> String:
+static func monsters() -> MonsterData:
 	if _md == null:
 		_md = MonsterData.new()
 		_md.load_all()
+	return _md
+
+
+static func weakness_of(plan: Dictionary) -> String:
+	monsters()
 	var sum := {}
 	var n := 0.0
 	for pk: Dictionary in (plan.get("occupants", {}) as Dictionary).get("packs", []):

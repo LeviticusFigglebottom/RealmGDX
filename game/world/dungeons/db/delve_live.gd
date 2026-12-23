@@ -69,7 +69,7 @@ static func reading_at(lv: Node, e: Dictionary) -> Dictionary:
 		return {}
 	var session: Object = lv.get(&"session")
 	var prof := profile_for_world(world as Object)
-	return DelveDanger.reading(site.plan, prof, int(prof.players), skill_of(session, int(lv.get(&"local_slot"))), SettlementEntrances.site_name(e))
+	return DelveDanger.reading(site.plan, prof, int(prof.players), skill_of(session, int(lv.get(&"local_slot"))), SiteDungeonStory.name(site.plan, site.get("near", {})))
 
 
 ## The line under the mouth's prompt ("" when the mouth has no planned dungeon).
@@ -193,9 +193,7 @@ static func fall_story(lv: Node, vp: Dictionary) -> Dictionary:
 	var surf: Variant = session.get(&"surfaces")
 	var coin := int((surf as Object).call(&"coin_of", ps)) if surf is Object and (surf as Object).has_method(&"coin_of") else 0   # theme-lint: ok (the purse's method name)
 	var bound := SettlementEntrances.bound_for(lv)
-	var site := String(bound.get("site", ""))
-	if site == "":
-		site = SiteDungeonStory.title_name(st.plan, st.near)
+	var site := SiteDungeonStory.name(st.plan, st.near)      # one place, one name: the banner's, as it reads in a sentence
 	var near := String(bound.get("near", (st.near as Dictionary).get("name", "")))
 	var fall := DelveDefeat.resolve(profile_for_world(world), st.plan, {
 		enabled = _VD.enabled_outcomes(_JK.overrides_of(session)), companion = companion, coin = coin,
@@ -245,7 +243,7 @@ static func seed_rumours(session: Object, slot: int, settlement_id: int) -> int:
 		var near: Dictionary = nears[sid]
 		if SiteDungeonStory._near_id(near) != settlement_id or not plans.has(sid):
 			continue
-		var r := DelveDanger.reading(plans[sid], prof, players, skill, _town_name(session, roster as Dictionary, String(sid), plans[sid], near))
+		var r := DelveDanger.reading(plans[sid], prof, players, skill, _town_name(plans[sid], near))
 		if String(r.rumour) == "":
 			continue
 		SitePreset.heard(session, slot, plans[sid])          # a place laid out by hand is on no list before it is spoken of
@@ -258,18 +256,11 @@ static func seed_rumours(session: Object, slot: int, settlement_id: int) -> int:
 	return n
 
 
-## How a town names its dungeon: its own name and the place it is known by at the mouth ("Padruig's Hall, the haunted
-## manor by Draunbrook"; theme `rumour_site`), else its own name alone.
-static func _town_name(session: Object, roster: Dictionary, sid: String, plan: Dictionary, near: Dictionary) -> String:
-	var own := SiteDungeonStory.title_name(plan, near)
-	var slot := int((roster.get("slots_by_site_id", {}) as Dictionary).get(sid, 0))
-	var w: Variant = SettlementReasons.world_of(session) if slot > 0 else null
-	var r: Variant = (w as Object).get(&"region") if w is Object else null
-	var d: Variant = (r as Object).get(&"design") if r is Object else null
-	if not (d is RegionDesign) or String(near.get("name", "")) == "":
+## How a town names its dungeon: by the name it bears everywhere, and where it lies ("Padruig's Hall, by Draunbrook,", "the Old Comb";
+## theme `rumour_site`).
+static func _town_name(plan: Dictionary, near: Dictionary) -> String:
+	var own := SiteDungeonStory.name(plan, near)
+	var town := String(near.get("name", ""))
+	if town == "" or own.contains(town):
 		return own
-	for e: Dictionary in (d as RegionDesign).entrances:
-		if int(e.get("slot", 0)) == slot and SettlementEntrances.site_name(e) != "":
-			return DelveSettings.fill(String(DelveSettings.text().get("rumour_site", "{name}")), {name = own,
-				poi = SettlementEntrances.site_name(e).to_lower(), near = String(near.get("name", ""))})
-	return own
+	return DelveSettings.fill(String(DelveSettings.text().get("rumour_site", "{name}")), {name = own, near = town})

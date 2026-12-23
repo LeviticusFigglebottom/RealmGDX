@@ -7,6 +7,7 @@ extends SceneTree
 ##   DK3 the mouth's key takes the player down into that site's level 0
 ##   DK4 the entry room's banner names the kind and the band (kind_label), and the size band is the plan's
 ##   DK5 the entry toast the player reads carries it
+##   DK8 one place, one name: the toasts, the fall below, the town's talk and the banner
 ##   DK7 a stair or door that holds the player stops his foes too
 ##   DK6 below ground the HUD shows what the key does (it showed nothing there from 17 to 23 December)
 ## Planted faults: a plan of a kind the theme has no words for gives no mouth line (the check fails), and a banner
@@ -153,6 +154,16 @@ func _run() -> void:
 		line = line.trim_suffix(".") + ". " + String(b.kind_label) + "."
 	print("     toast: %s" % (toast if toast != "" else line))
 	_ok(names_kind_and_size(toast if toast != "" else line, plan), "DK5 the way-in toast names the kind and the size")
+	# DK8: one place, one name: going in, coming out, the fall below, the town's talk and the mouth all say the banner's
+	var near_d: Dictionary = reader.site_for_slot(slot).get("near", {})
+	var said := {toast_in = SettlementEntrances.enter_line(lv, "FALLBACK"), place = SettlementEntrances.place_name(lv, pick),
+		town = DelveLive._town_name(plan, near_d), fall = String(DelveLive.fall_story(lv, {}).get("text", "")), banner = String(b.get("title", ""))}
+	var own := SiteDungeonStory.name(plan, near_d)
+	print("     names: %s" % str(said))
+	_ok(_not_named(said, own).is_empty(), "DK8 one place, one name (\"%s\"): not said by %s" % [own, _not_named(said, own)])
+	SettlementEntrances.by_plan = false
+	_ok(_not_named({toast_in = SettlementEntrances.enter_line(lv, "FALLBACK")}, own) == ["toast_in"], "planted: a toast that names the POI instead is caught (%s)" % SettlementEntrances.enter_line(lv, "FALLBACK"))
+	SettlementEntrances.by_plan = true
 	# DK6: below ground too the HUD says what the key does: at the mouth the way out, at a thing that can be used its words
 	var way := hud_words(lv)
 	var used := {}
@@ -190,6 +201,11 @@ func _run() -> void:
 	bad_b["kind"] = other
 	_ok(not names_kind_and_size(SiteSize.label(bad_b), plan), "planted: a banner naming another kind fails the banner check")
 	_end(lv)
+
+
+## Which of `said` do not say the name `own`.
+static func _not_named(said: Dictionary, own: String) -> Array:
+	return said.keys().filter(func(k: Variant) -> bool: return not String(said[k]).to_lower().contains(own.to_lower()))
 
 
 ## The words on the player's screen for the interact key ("" when none are shown).

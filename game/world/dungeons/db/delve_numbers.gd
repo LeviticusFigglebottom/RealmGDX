@@ -162,6 +162,8 @@ static func dweller_band(occupants: Array, tier: int, boss_id: String) -> int:
 		if ai == null or String(rec.id) == boss_id:
 			continue
 		var dmg := dmg_at * float(rec.get("dmg_k", 1.0))     # the delve setting's weight stays on top
+		# what goes on hurting after the bite is part of its weight (a termite of 9 with 6 of venom was heavier than any guard)
+		dmg = maxf(dmg - venom_of(ai.species_data) * float(rec.get("dmg_k", 1.0)), dmg * 0.4)
 		var was := float((ai.species_data.get("stats", {}) as Dictionary).get("damage", 12.0))
 		if ai.max_hp <= hp and was <= dmg:
 			continue
@@ -172,3 +174,70 @@ static func dweller_band(occupants: Array, tier: int, boss_id: String) -> int:
 			ai.species_data = ai.species_data.duplicate(true)
 			(ai.species_data["stats"] as Dictionary)["damage"] = dmg
 	return n
+
+
+const VENOM_HP := 6.0            # what one bite's venom takes after it (MonsterAI marks 3 steps, DungeonBestiary._apply_venom 2 a step)
+static var count_venom := true   # (a test plants false)
+
+static func venom_of(species: Dictionary) -> float:
+	return VENOM_HP if count_venom and (species.get("attacks", []) as Array).any(func(a: Variant) -> bool: return a is Dictionary and String((a as Dictionary).get("applies", "")) == "venom") else 0.0
+
+
+# ------------------------------------------------------------------ what a pack costs
+
+const HERO_DPS := 18.0           # what a new hero's blade does to them a second, his misses in it (run_db_play: 25 a hit)
+const STEP_IN_S := 0.4           # from one blow to the next wind-up, beside what its numbers say
+
+## What a pack of `n` takes from a hero who only strikes, in health: they strike by turns (the gap of the barrow's rule),
+## each as heavy and as hard to fell as the tier's band lets it be, until the last of them is down.
+static func pack_cost(species: String, n: int, tier: int) -> float:
+	var md := DelveDanger.monsters()
+	var res := md.resolve_species(species)
+	if not bool(res.get("ok", false)) or n < 1:
+		return 0.0
+	var tn := EncounterTuning.species(species)
+	if tn.is_empty():
+		tn = EncounterTuning.kind(String(res.get("archetype_id", "")))
+	var st: Dictionary = res.get("stats", {})
+	var band := _band_of(tier)
+	var venom := venom_of(res)
+	return _cost(n, minf(float(tn.get("hp", st.get("health", 60.0))), band.x) / _steel_through(res), minf(float(tn.get("damage", st.get("damage", 12.0))), maxf(band.y - venom, band.y * 0.4)) + venom,
+		float(tn.get("windup_s", 0.6)), float(tn.get("recover_s", 0.8)))
+
+
+## The share of a blow of common steel that gets through to them, whatever he happens to carry: the mean of the three ways it
+## wounds, none under the floor a site gives them (weapon_floor), never better than a man's.
+static func _steel_through(species: Dictionary) -> float:
+	var m: Dictionary = species.get("matter", {})
+	var low := float((SiteDungeonPlanner.rules().get("tier_rules", {}) as Dictionary).get("weapon_floor", 0.5))
+	var sum := 0.0
+	for dt: String in ["cut", "pierce", "crush"]:
+		sum += maxf(low, float((m.get("resist", {}) as Dictionary).get(dt, 1.0)) * float((m.get("weak", {}) as Dictionary).get(dt, 1.0)))
+	return clampf(sum / 3.0, low, 1.0)
+
+
+static func _cost(n: int, hp: float, blow: float, windup: float, recover: float) -> float:
+	var gap := float(EncounterTuning.encounter("barrow").get("gap_between_attackers_s", 0.7))   # theme-lint: ok (an encounter id of the tuning data)
+	var out := 0.0
+	for left in range(n, 0, -1):
+		out += minf(float(left) / (windup + recover + STEP_IN_S), 1.0 / (windup + gap)) * blow * hp / HERO_DPS
+	return out
+
+
+static func _band_of(tier: int) -> Vector2:
+	var B: Dictionary = (SiteDungeonPlanner.rules().get("tier_rules", {}) as Dictionary).get("dweller_band", {})
+	var i := clampi(tier, 1, 6) - 1
+	return Vector2(float((B.health as Array)[i]), float((B.damage as Array)[i])) if not B.is_empty() else Vector2(80.0, 11.0)
+
+
+## How much worse than its tier the worst pack of a place is, the boss's aside (1: no worse). The tier's own measure is a full
+## pack of what the band allows, as many as the planner gives a hall there.
+static func worst_pack(plan: Dictionary) -> float:
+	var tier := int(plan.get("tier", 1))
+	var band := _band_of(tier)
+	var full := _cost(2 + tier / 3 if tier >= 3 else 2 + tier / 2, band.x, band.y, 0.55, 0.8)
+	var worst := 0.0
+	for pk: Dictionary in (plan.get("occupants", {}) as Dictionary).get("packs", []):
+		if String(pk.get("role", "")) != "boss":
+			worst = maxf(worst, pack_cost(String(pk.get("species", "")), int((pk.get("count", [1, 1]) as Array)[1]), tier))
+	return maxf(1.0, worst / maxf(full, 1.0))

@@ -91,6 +91,8 @@ var _look_next := ""                # a room just entered for the first time
 var _look_from := Vector3i.ZERO
 var _pace_k := 1.0                  # how much of his walk he goes at
 var _looked: Dictionary = {}        # [level, room] -> true once he has looked it over (skill `look`)
+var _first_on := false
+var only_first := false              # the run ends with the first fight (test_db_first_room)
 var _hops := 0                      # levels changed since anything new happened (a guard against shuttling)
 
 
@@ -135,7 +137,7 @@ func _blank_result() -> Dictionary:
 		rooms_seen = 0, empty_in_a_row = 0, puzzles = 0, puzzles_solved = 0, puzzles_forced = 0, puzzles_skipped = 0,
 		clues_read = 0, secrets_found = 0, traps_sprung = 0, traps_disarmed = 0, loot_found = 0, kill_loot = 0,
 		blows_taken = 0, blows_parried = 0, blows_blocked = 0, untold_hits = 0, untold_deaths = 0, unexplained_hp = 0.0,
-		kills = 0, faction = "", packs = [], weapon = "", armoured = false, swings = 0, swing_hits = 0, ended = "", spent = {}, notes = []}
+		kills = 0, faction = "", packs = [], weapon = "", armoured = false, swings = 0, swing_hits = 0, ended = "", first_fight = {}, spent = {}, notes = []}
 
 
 # ------------------------------------------------------------------ the run
@@ -165,6 +167,9 @@ func run() -> Dictionary:
 				int(out.rooms_seen), hero.hp, int(out.deaths), Time.get_ticks_msec()], " ", str(prof))
 		if _is_cleared():
 			out.ended = "cleared"
+			break
+		if only_first and float((out.first_fight as Dictionary).get("s", 0.0)) > 0.0:
+			out.ended = "first_fight"
 			break
 		if t > cap_s:
 			out.ended = "time_cap"
@@ -650,6 +655,8 @@ func _tick_now(dt: float) -> void:
 		if hero.is_down():
 			_last_down_untold = not told
 	var lost_all := maxf(0.0, hp0 - hero.hp)
+	if _first_on:
+		(out.first_fight as Dictionary).lost = float((out.first_fight as Dictionary).lost) + lost_all / maxf(hero.max_hp, 1.0)
 	if lost_all > explained + 0.01:
 		if OS.get_environment("REALM_BOTS_VERBOSE") == "1":
 			print("     other t=%.1f hp %.0f lost %.1f, %s" % [t, hero.hp, lost_all - explained, str(boss_live().hazards.map(func(h: Dictionary) -> String: return "%s@%.1f in %.1f" % [String(h.kind), (h.at as Vector3).distance_to(hero.global_position), float(h.lands) - t_fight()])) if boss_live() != null else "-"])
@@ -703,9 +710,25 @@ func _take_supplies() -> void:
 		out.supplies_found = int(out.supplies_found) + int(a[1])
 
 
+## Whoever drives him asks again and again and neither his clock, nor his feet, nor the frame has moved: after STALL_MAX of
+## it he has nothing more to do (`stalled`: no task, no room), so no loop round him can go on for ever.
+const STALL_MAX := 60
+static var stall_guard := true              # (a test plants false)
+var stalled := false
+var _still := [0.0, Vector3.INF, -1, 0]     # his clock, his place, the frame, how often it was so
+
 func _refresh() -> void:
 	if not _dirty:
 		return
+	var fr := Engine.get_process_frames()
+	if is_equal_approx(float(_still[0]), t) and hero.global_position == _still[1] and int(_still[2]) == fr:
+		_still[3] = int(_still[3]) + 1
+		if int(_still[3]) == STALL_MAX and stall_guard:
+			stalled = true
+			push_warning("DelveBot: asked %d times on one spot and nothing moved; he stops" % STALL_MAX)
+	else:
+		_still = [t, hero.global_position, fr, 0]
+		stalled = false
 	var t0 := Time.get_ticks_msec()
 	_refresh_now()
 	prof["refresh"] = int(prof.get("refresh", 0)) + Time.get_ticks_msec() - t0
@@ -944,6 +967,8 @@ func _enter_room(room: String) -> void:
 
 ## The nearest thing worth doing that he knows of and can reach: {kind: "point"|"s", id, room, target key}.
 func _next_task() -> Dictionary:
+	if stalled:
+		return {}
 	var m: Dictionary = mem[level]
 	var here := _key_of(hero.global_position)
 	var fl := _flood_from(here)
@@ -1195,7 +1220,11 @@ func _clues_known(pz: Dictionary) -> bool:
 
 # ------------------------------------------------------------------ choosing where to go
 
+## The room he goes to next, by its id ("" when there is none). (It was "id|spot" once: a driver that looked for a room of
+## that name stood still, found itself there, marked it seen and asked again for ever, no frame between.)
 func _pick_room() -> String:
+	if stalled:
+		return ""
 	var m: Dictionary = mem[level]
 	var here := _key_of(hero.global_position)
 	var fl := _flood_from(here)
@@ -1246,7 +1275,7 @@ func _pick_room() -> String:
 				if spine.has(String(f[0])) and float(f[1]) <= float((front[0] as Array)[1]) * 1.6 + 4.0:
 					pick = f
 					break
-	return String(pick[0]) + "|" + str(pick[2])
+	return String(pick[0])
 
 
 func _adjacent_to_seen(room: String) -> bool:
@@ -1257,8 +1286,7 @@ func _adjacent_to_seen(room: String) -> bool:
 	return false
 
 
-func _walk_to_room(pick: String) -> void:
-	var room := pick.get_slice("|", 0)
+func _walk_to_room(room: String) -> void:
 	var fl := _flood_from(_key_of(hero.global_position))
 	_walk_to(room, fl)
 
@@ -1487,7 +1515,19 @@ func _foes_awake() -> bool:
 func _fight() -> void:
 	var was := _doing
 	_doing = "fight"
+	var first: Dictionary = out.first_fight
+	if first.is_empty():                          # what the first of them cost him, for the reading at the mouth to be judged by
+		first.merge({who = _foes().map(func(f: Dictionary) -> String: return String(f.get("species", f.get("name", "")))), from = t, share = _frac(), room = _cur_room, lost = 0.0, s = 0.0, fell = false})
+		_first_on = true
 	_fight_on()
+	if _first_on:
+		_first_on = false
+		first.s = t - float(first.from)
+		var with := boss_live()
+		first["boss"] = with != null and with.engaged
+		first.fell = hero.is_down() or int(out.deaths) > 0
+		if float(first.s) < 1.0 and is_zero_approx(float(first.lost)) and not bool(first.fell):
+			first.clear()                         # one who only showed himself: the first fight is still to come
 	_doing = was
 
 
