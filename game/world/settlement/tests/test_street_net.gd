@@ -171,6 +171,7 @@ func _frames(d: AiDirector, viewers: Array) -> Dictionary:
 
 
 func _run() -> void:
+	# (what an append through a cast does is copy_write_lint's to say: the copy is thrown away)
 	var seeds: Array = [1, 4]
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("seeds="):

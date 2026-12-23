@@ -104,6 +104,10 @@ func _new_journey(tag: String) -> bool:
 	if o.line().offer_pending(0):
 		o.choose("begin")
 	await _frames(30)
+	# A journey opens at 15:00 and Marta lets her rooms from dusk: he comes to the door at seven in the evening.
+	if v != null:
+		ValleyOrientation.pass_minutes(v, posmod(19 * 60 - ValleyOrientation.visible_minute(v), 1440))
+		await _frames(6)
 	return _line().current_step_id(0) == "arrival"
 
 

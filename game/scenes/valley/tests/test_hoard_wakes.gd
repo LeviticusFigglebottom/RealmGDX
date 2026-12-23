@@ -185,11 +185,15 @@ func _site() -> void:
 		var slot := int(e["slot"])
 		if vw.ensure_dungeon(slot, vw.roster_spec(slot)) == null or vw.site_dungeons == null:
 			continue
-		tried += 1
-		if _reward_of(vw.site_dungeons, slot, lv.local_slot):
-			await _down(lv)
-			return
-	# none of this country's own sites keeps a pack by its hoard on the first level: one that does is laid in the first of them
+		# every level of the place: in the made ones the hoards lie below the first
+		for lvl in ((vw.site_dungeons.state(slot).plan as Dictionary).levels as Array).size():
+			if vw.site_dungeon_slot(slot, lvl) == null:
+				continue
+			tried += 1
+			if _reward_of(vw.site_dungeons, slot, lv.local_slot):
+				await _down(lv)
+				return
+	# none of this country's own sites keeps a pack by its hoard: one that does is laid in the first of them
 	var at := int((vw.region.design.entrances[0] as Dictionary)["slot"])
 	var sid := String(vw.site_dungeons.site_for_slot(at).get("site_id", "")) if vw.site_dungeons != null else ""
 	var plans: Dictionary = lv.session.site_dungeon_roster.get("plans_by_site_id", {})

@@ -87,8 +87,7 @@ func _set_purse(lv: LivingValley, cp: int) -> void:
 
 
 func _herbs(lv: LivingValley) -> int:
-	var sg: Variant = StationCraft._gather(lv.session, lv.local_slot)
-	return (sg as SgSession).get_slot_item_qty(lv.local_slot, "herbs") if sg != null else -1
+	return StationCraft.flora_count(lv.session, lv.local_slot, "herbs")   # the one ledger's count
 
 
 func _run() -> void:
@@ -134,10 +133,7 @@ func _run() -> void:
 	_ok("APPLY", "the purse drops by the rent", coin1 - coin2 == rent, "%d -> %d" % [coin1, coin2])
 	_ok("APPLY", "friendship rises", int(st.get("friend", 0)) > f0)
 	# SHORT: no herbs, no coin.
-	var sg: Variant = StationCraft._gather(lv.session, slot)
-	if sg != null:
-		var items: Dictionary = ((sg as SgSession).ledgers_by_slot[slot] as Dictionary).items
-		items.erase("herbs")
+	StationCraft.take_flora(lv.session, slot, "herbs", _herbs(lv))
 	_set_purse(lv, rent)
 	var made2 := int((StationCraft.of(lv.session).made_by_slot.get(slot, {}) as Dictionary).get("bench", 0))
 	var r2: Dictionary = tl.handlers["brew"].call(&"handle", tl, lv, biz, act, {"money": rent})
