@@ -251,6 +251,8 @@ func is_offered(key: String) -> bool:
 	var kd: Dictionary = knobs_by_key.get(key, {})
 	if kd.is_empty():
 		return false
+	if OutOfPlay.knob_hidden(key):   # read only by a system no player meets (data/ui/out_of_play.json)
+		return false
 	if _dynamic_keys.has(key):
 		return true
 	if String(kd.get("tier", "advanced")) == "hidden":

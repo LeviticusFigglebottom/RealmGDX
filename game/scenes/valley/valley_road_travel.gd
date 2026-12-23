@@ -458,11 +458,12 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 		"date": String(res.get("date", "")), "arrival_notices": (res.get("arrival_notices", []) as Array).duplicate(true)}
 	out["news"] = _news(slot, out, home_board)
 	_note_trip(slot, {"mode": mode, "fare_cp": fare, "encounter_outcome": "none" if enc == "none" else "met"})
-	last_trip = out.duplicate(true)
 	# Cloud Z: the wild director (cloud Y) chose who is met; its kinds map onto the road scenes staged here.
 	var stage := String(cfg("director_stage").get(enc, enc))
 	if enc != "none" and stage in ENCOUNTER_KINDS:
 		out["stage"] = stage
+	last_trip = out.duplicate(true)   # the trip as the card and the tests read it (with the staged scene, if any; as fb9c58bb)
+	if out.has("stage"):
 		_stage(slot, stage, out, arrive)
 		open_road(slot)
 	else:
@@ -853,14 +854,19 @@ func road_act(slot: int, choice: String) -> Dictionary:
 					var odds := power / (power + float(guards))
 					var roll := RealmRng.draw_f01(s.world_seed, (cid if cid != 0 else int(p["key"])) ^ (slot << 40), RealmRng.STREAM_TRV_ENCOUNTER, STREAM_KEY_ROAD, 2)
 					var bounty := int(cfg("caravan").get("raid_bounty_cp", 60))
-					_fine(slot, "valley_road", bounty, "falling on a caravan")
 					out["faction"] = _faction_deed(slot, "raid_caravan")
-					out["bounty_cp"] = bounty
 					out["odds"] = snappedf(odds, 0.0001)
 					out["roll"] = snappedf(roll, 0.0001)
 					if roll < odds:
+						var posted := int(s.surfaces.player_state(slot).get("bounty", 0))
 						var deed2 := s.perform_deed(slot, "raid_caravan", {"caravan_id": cid, "advance_days": 0}) if cid != 0 else {}
 						out["chronicle_deed_ok"] = bool(deed2.get("ok", false))
+						# One act, one charge: the deed's own (a theft that was seen), or the guards' word when it brought none.
+						var charged := int(s.surfaces.player_state(slot).get("bounty", 0)) - posted
+						if charged > 0:
+							bounty = charged
+						else:
+							_fine(slot, "valley_road", bounty, "falling on a caravan")
 						var led: ItemLedger = s.m9_world.item_ledger if s.m9_world != null else null
 						if led != null and led.is_slot_active(slot):
 							out["loot"] = led.submit_command(slot, "add_loot_hoard", {"hoard_id": ValleyCaravanParties.RAID_HOARD,
@@ -873,9 +879,11 @@ func road_act(slot: int, choice: String) -> Dictionary:
 						out["dest_price_after"] = _price_of(dest_id, _top_cargo(cv))
 						line = word("caravan_plundered", {"bounty": bounty, "dest": dest})
 					else:
+						_fine(slot, "valley_road", bounty, "falling on a caravan")
 						_wound(slot, int(cfg("caravan").get("raid_wound_hp", 12)) * guards)
 						out["outcome"] = "repelled"
 						line = word("caravan_repelled", {"bounty": bounty})
+					out["bounty_cp"] = bounty
 					_clear_party(slot)
 				"news":
 					var said := _market_line(dest_id, "caravan_said", "caravan_said_none", {"dest": dest})

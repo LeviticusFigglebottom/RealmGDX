@@ -261,6 +261,10 @@ func update_town_pressure() -> Dictionary:
 	if vr != null and vr.fear_of(sid) > 0.0:
 		row = row.duplicate()
 		row["tyrant_fear"] = vr.fear_of(sid)
+	var se := StoryEngine.of(session)   # cloud MQ stories: what the great stories' endings left in the town's mood
+	if se != null and se.mood != 0:
+		row = row.duplicate()
+		row["story_mood"] = se.mood
 	var tp := TownPressure.from_settlement(row, at_war)
 	store.town_pressure = int(tp.value)
 	store.town_reasons = (tp.reasons as Array).duplicate()

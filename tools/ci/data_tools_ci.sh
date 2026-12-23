@@ -39,6 +39,8 @@
 #  (22) mod_lint tests + example packs  pack resolver twin, hostile fixtures; example_pack and heathland_kit lint clean (--strict)
 #                                       and the Python/GDScript parity fixture is current
 #  (23) world_vitality tests            the Rise and fall table's per-realm rise measure (planted histories)
+#  (24) town_life tests + check         the business catalogue (docs/cloud/ct/TOWN_LIFE.md): rules C01-C12,
+#                                       planted faults, and the lane's coverage floor (--min-kinds)
 #  (24) dungeon_blueprints tests + lint room blueprints B01-B10 (planted faults; docs/cloud/s/BLUEPRINTS.md) and the
 #                                       shipped programmes and blueprints lint clean
 #  (24b) dungeon_loot tests + lint      site dungeon loot L01-L09: caps per room, site, tier and hoard (planted faults;
@@ -281,6 +283,8 @@ gate "world_grammar check"                                        $PY -I -B tool
 gate "combat_profiles tests"                                      pytest_suite tools/combat_profiles/tests
 gate "combat_profiles check"                                      $PY -I -B tools/combat_profiles/profiles.py check
 gate "world_vitality rise measure tests (Rise and fall, per realm)" pytest_suite tools/world_vitality/tests
+gate "town_life tests (planted faults C01-C12)"                    pytest_suite tools/town_life/tests
+gate "town_life --check (rules C01-C12, coverage floor)"            $PY -I -B tools/town_life/town_lint.py --check --min-kinds 30
 gate "dungeon_blueprints tests (planted faults B01-B10)"           pytest_suite tools/dungeon_blueprints/tests
 gate "dungeon_blueprints lint (programmes and room blueprints)"    $PY -I -B tools/dungeon_blueprints/blueprint_lint.py --root "$ROOT" --report "$OUT/dungeon_blueprints.md"
 gate "dungeon_loot tests (planted faults L01-L09)"                pytest_suite tools/dungeon_loot/tests

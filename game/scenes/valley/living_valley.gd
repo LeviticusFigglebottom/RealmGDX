@@ -1607,6 +1607,8 @@ func _wake_from_defeat() -> void:
 	if not fall.is_empty():
 		defeat_plan = fall
 	last_defeat = _ValleyDefeat.apply(defeat_plan, player_actor, session, local_slot, self)  # lane N time: the hours pass on the sky too
+	# (DB's own ValleyLawLife.pass_minutes here was the same fix as lane N's: apply(..., self) passes the hours on the
+	# sky once; calling both would pass them twice.)
 	defeat_plan = {}
 	DelveLive.after_fall(self, last_defeat)   # cloud DB: out by the mouth, remembered
 	if hud != null:
@@ -1643,7 +1645,12 @@ func _wake_clear_of_foes() -> void:
 					and ((r as Dictionary)["pos"] as Vector3).distance_to(p) < DEFEAT_SAFE_M * 2.0:
 				foe_at.append((r as Dictionary)["pos"])
 		var to := Vector3.INF
-		if String(last_defeat.get("outcome", "")) in ["rescued", "debt"]:
+		# One owner of where he wakes: a fall in a site dungeon is that place's story (cloud DB, DelveLive.after_fall
+		# brought him out by the mouth he went in by); only foes in sight still move him on.
+		var delve := not (last_defeat.get("delve", {}) as Dictionary).is_empty()
+		if delve:
+			woke = "site_mouth"
+		if String(last_defeat.get("outcome", "")) in ["rescued", "debt"] and not delve:
 			to = town
 			woke = "town"
 		elif not foe_at.is_empty():

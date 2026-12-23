@@ -1,0 +1,451 @@
+{
+ "id": "guard_tower",
+ "doc": "A tower with a ladder, a brazier and someone always on top of it. The watch changes at dawn and dusk; the night man sees what the town does not.",
+ "types": [
+  "watchtower",
+  "wall_tower",
+  "beacon",
+  "watch_house"
+ ],
+ "tier_min": "village",
+ "rarity": 0.2,
+ "needs": {},
+ "why": "{town} keeps a lookout, because the last time it did not, the raiders came at night.",
+ "words": {
+  "noun": "guard tower",
+  "verb": "Climb",
+  "names": [
+   "The {town} Lookout",
+   "{owner}'s Tower",
+   "The Brazier Tower",
+   "The Long Watch",
+   "The Crow's Perch"
+  ],
+  "greet": [
+   "\"Mind the fourth rung, it's loose. What brings you up?\"",
+   "\"Quiet up here. Too quiet, my old sergeant would say. He said that a lot.\"",
+   "\"You can see three villages and a wolf from here, if you know where to look.\""
+  ],
+  "crisis": {
+   "siege": "\"Down! Get off the ladder! Arrows from the east, every few breaths!\"",
+   "fire": "\"I rang the bell for an hour. Now I just watch it burn and point.\"",
+   "plague": "\"I've been up here a week. Safer. Leave food at the bottom.\"",
+   "famine": "\"I watch the roads for grain carts. None. Not one.\"",
+   "war": "\"Double watch. Banners on the ridge two days ago, and the brazier's kept hot.\"",
+   "unrest": "\"I'm counting torches in the lanes for the sergeant. Too many tonight.\""
+  }
+ },
+ "staff": [
+  {
+   "role": "watch captain",
+   "shift": "day",
+   "n": 1
+  },
+  {
+   "role": "dawn watch",
+   "shift": "day",
+   "n": 1
+  },
+  {
+   "role": "dusk watch",
+   "shift": "evening",
+   "n": 1
+  },
+  {
+   "role": "night watch",
+   "shift": "night",
+   "n": [
+    1,
+    2
+   ]
+  }
+ ],
+ "hours": {
+  "open": 0,
+  "close": 24
+ },
+ "stock": [
+  {
+   "id": "brazier_coals",
+   "words": "a pot of brazier coals",
+   "price": 3,
+   "qty": [
+    2,
+    6
+   ],
+   "use": {
+    "buff": {
+     "id": "warm_coals",
+     "label": "A pot of coals",
+     "hours": 6
+    }
+   }
+  },
+  {
+   "id": "watchmans_tea",
+   "words": "a cup of the watchman's strong tea",
+   "price": 2,
+   "qty": [
+    3,
+    8
+   ],
+   "use": {
+    "drink": 20.0
+   }
+  },
+  {
+   "id": "signal_horn",
+   "words": "an old signal horn",
+   "price": 14,
+   "qty": [
+    0,
+    2
+   ],
+   "use": {
+    "keep": "signal_horn"
+   }
+  }
+ ],
+ "buys": [
+  "timber",
+  "grain"
+ ],
+ "buy_bp": 8500,
+ "till": [
+  40,
+  90,
+  180,
+  320
+ ],
+ "acts": [
+  {
+   "id": "night_watch",
+   "label": "Stand a night watch for pay",
+   "hint": "Wrap up, stay awake, watch the dark. Eight copper by dawn, a long tired day after, and a chance to spot something nobody else did.",
+   "once_per_day": true,
+   "open_only": false,
+   "chance": {
+    "p": 0.35,
+    "friend_bp": 20,
+    "win": [
+     {
+      "coin": 8
+     },
+     {
+      "tire": 300.0
+     },
+     {
+      "rumour": true
+     },
+     {
+      "fame": 3
+     }
+    ],
+    "lose": [
+     {
+      "coin": 8
+     },
+     {
+      "tire": 300.0
+     }
+    ],
+    "win_text": "At the fourth hour: lanterns where no lanterns should be, out by the old barrow road. You ring it in. By noon the whole town knows who spotted it.",
+    "lose_text": "Owls, wind, one fox. A long cold night and eight copper at dawn."
+   }
+  },
+  {
+   "id": "climb_view",
+   "label": "Climb to the top for the view",
+   "hint": "From the top you can see the whole valley. Some folk say it clears the head.",
+   "once_per_day": true,
+   "effects": [
+    {
+     "tire": 15.0
+    },
+    {
+     "buff": {
+      "id": "clear_head",
+      "label": "A clear head and a long view",
+      "hours": 6
+     }
+    },
+    {
+     "friend": 1
+    }
+   ],
+   "text": "Wind in your face, the town small beneath you, the roads running off to places you haven't been yet."
+  },
+  {
+   "id": "spot_contest",
+   "label": "Play 'spot the rider' with the watchman (2 copper)",
+   "hint": "First to name what's coming up the road wins the pot. The watchman has younger eyes than he looks.",
+   "cost": 2,
+   "once_per_day": true,
+   "open_only": false,
+   "chance": {
+    "p": 0.45,
+    "friend_bp": 25,
+    "win": [
+     {
+      "coin": 5
+     },
+     {
+      "friend": 2
+     }
+    ],
+    "lose": [
+     {
+      "friend": 1
+     }
+    ],
+    "win_text": "\"A tinker with a lame mule!\" It is. The watchman groans and pays up.",
+    "lose_text": "\"Three pilgrims and a goat,\" says the watchman, before you've even seen the dust."
+   }
+  }
+ ],
+ "thief": {
+  "id": "pinch_horn",
+  "label": "Pocket something while the watchman looks out",
+  "hint": "He is paid to look the other way, in a sense. Get caught and the whole watch hears.",
+  "chance": {
+   "p": 0.6,
+   "friend_bp": 0,
+   "busy_bp": 0,
+   "win": [
+    {
+     "steal": 1
+    }
+   ],
+   "lose": [
+    {
+     "friend": -45
+    },
+    {
+     "law": "Theft"
+    },
+    {
+     "fame": -3
+    }
+   ],
+   "win_text": "He was watching the road. You were watching him.",
+   "lose_text": "\"I watch for a living, friend.\" He has you by the collar before you reach the ladder."
+  }
+ },
+ "lord": {
+  "id": "light_beacon",
+  "label": "Order the beacon lit as a muster drill",
+  "hint": "Your right as lord: light the beacon, see how fast the countryside answers. They won't thank you for the fright.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [
+   {
+    "fame": 3
+   },
+   {
+    "standing": "Recruit"
+   },
+   {
+    "friend": -3
+   },
+   {
+    "toast": "The beacon flares. Far off, another answers."
+   }
+  ],
+  "text": "Fire on the tower top. One by one the hills answer. Your muster is sound; the farmers are furious."
+ },
+ "friend": {
+  "id": "watch_log",
+  "label": "Read the watch log with the captain",
+  "hint": "Friends of the watch see what the night men wrote down: who came, who left, what moved in the dark.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "open_only": false,
+  "effects": [
+   {
+    "rumour": true
+   },
+   {
+    "rumour": true
+   },
+   {
+    "drink": 20.0
+   }
+  ],
+  "text": "Tea, and the log book open on the parapet. \"Now this entry here, this one's odd.\""
+ },
+ "wealth": [
+  {
+   "price_bp": 10000,
+   "stock_bp": 6000,
+   "drop": [
+    "signal_horn"
+   ]
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 11000,
+   "stock_bp": 12000,
+   "add": [
+    {
+     "id": "spyglass_hire",
+     "words": "an hour with the captain's spyglass",
+     "price": 6,
+     "qty": [
+      1,
+      2
+     ],
+     "use": {
+      "buff": {
+       "id": "far_sight",
+       "label": "Looked through the spyglass",
+       "hours": 3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "price_bp": 12000,
+   "stock_bp": 13000,
+   "add": [
+    {
+     "id": "spyglass_hire",
+     "words": "an hour with the captain's spyglass",
+     "price": 6,
+     "qty": [
+      1,
+      3
+     ],
+     "use": {
+      "buff": {
+       "id": "far_sight",
+       "label": "Looked through the spyglass",
+       "hours": 3
+      }
+     }
+    },
+    {
+     "id": "old_spyglass",
+     "words": "an old brass spyglass",
+     "price": 90,
+     "qty": [
+      0,
+      1
+     ],
+     "use": {
+      "good": [
+       "luxury",
+       0
+      ],
+      "keep": "spyglass"
+     }
+    }
+   ]
+  }
+ ],
+ "culture": {
+  "norse": {
+   "words": {
+    "greet": [
+     "\"Sails or smoke, I'll see them first. Ran here from the fjord in my youth.\""
+    ]
+   },
+   "add": [
+    {
+     "id": "whale_oil",
+     "words": "a flask of whale oil for the lamp",
+     "price": 5,
+     "qty": [
+      2,
+      5
+     ],
+     "use": {
+      "buff": {
+       "id": "lit_lamp",
+       "label": "Oil for the lamp",
+       "hours": 12
+      }
+     }
+    }
+   ]
+  },
+  "anglo": {
+   "words": {
+    "greet": [
+     "\"Hue and cry starts here. One blow on the horn and the hundred comes running.\""
+    ]
+   }
+  },
+  "fey": {
+   "drop": [
+    "brazier_coals"
+   ],
+   "add": [
+    {
+     "id": "glowmoth_lantern",
+     "words": "a lantern of tame glowmoths",
+     "price": 9,
+     "qty": [
+      1,
+      3
+     ],
+     "use": {
+      "buff": {
+       "id": "lit_lamp",
+       "label": "Glowmoth light",
+       "hours": 16
+      }
+     }
+    }
+   ],
+   "words": {
+    "greet": [
+     "\"The trees whisper what comes. I just listen from higher up.\""
+    ]
+   }
+  },
+  "hedgefolk": {
+   "words": {
+    "greet": [
+     "\"Hedges are walls if you watch them. I watch them.\""
+    ]
+   }
+  }
+ },
+ "crisis": {
+  "siege": {
+   "price_bp": 15000,
+   "stock_bp": 4000,
+   "drop": [
+    "signal_horn"
+   ]
+  },
+  "fire": {
+   "stock_bp": 6000
+  },
+  "plague": {
+   "price_bp": 12000
+  },
+  "famine": {
+   "price_bp": 13000,
+   "drop": [
+    "watchmans_tea"
+   ]
+  },
+  "war": {
+   "price_bp": 12000,
+   "stock_bp": 8000
+  },
+  "unrest": {
+   "price_bp": 11000
+  }
+ },
+ "frontage": true,
+ "districts": [
+  "garrison",
+  "market"
+ ]
+}

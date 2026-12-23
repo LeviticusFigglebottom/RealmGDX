@@ -717,6 +717,7 @@ func _refresh_filter_pills() -> void:
 		_style_word(b, filter_mode == mode_id)
 		b.pressed.connect(func() -> void: set_filter_mode(mode_id))
 		_filter_pills_box.add_child(b)
+	_chain_pills(_filter_pills_box)
 
 
 func _refresh_sub_pills() -> void:
@@ -736,6 +737,19 @@ func _refresh_sub_pills() -> void:
 			rollout_filter = ""
 			set_sub_filter(key))
 		_sub_pills_box.add_child(b)
+	_chain_pills(_sub_pills_box)
+
+
+## Left and right walk the words of a wrapped row in reading order: by place alone the d-pad left a second line's last
+## words out of reach.
+func _chain_pills(box: HFlowContainer) -> void:
+	var n := box.get_child_count()
+	for i in n:
+		var b := box.get_child(i) as Button
+		if i > 0:
+			b.focus_neighbor_left = b.get_path_to(box.get_child(i - 1))
+		if i < n - 1:
+			b.focus_neighbor_right = b.get_path_to(box.get_child(i + 1))
 
 
 func _refresh_entries_and_detail() -> void:

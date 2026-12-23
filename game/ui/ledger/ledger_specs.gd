@@ -66,7 +66,26 @@ const CHAPTER_PAGES := {
 const BEFORE_THE_JOURNEY: Array[StringName] = [&"new_journey", &"theme_choice", &"mods"]
 
 
+## The pages in play, chapter by chapter: every page of CHAPTER_PAGES but those on the out-of-play list
+## (data/ui/out_of_play.json, docs/cloud/ct/LEDGER.md: a page about something no player meets in the walked world).
 static func page_ids() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for ch: StringName in CHAPTERS:
+		out.append_array(pages_of_chapter(ch))
+	return out
+
+
+## A chapter's pages in play, in order.
+static func pages_of_chapter(ch: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for pid_v: Variant in CHAPTER_PAGES.get(ch, []):
+		if not OutOfPlay.page_hidden(StringName(pid_v)):
+			out.append(StringName(pid_v))
+	return out
+
+
+## Every page the code can draw, out of play or not (the hidden pages' own model tests).
+static func all_page_ids() -> Array[StringName]:
 	var out: Array[StringName] = []
 	for ch: StringName in CHAPTERS:
 		for pid: StringName in CHAPTER_PAGES[ch]:

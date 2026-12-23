@@ -1,0 +1,453 @@
+{
+ "id": "bank",
+ "doc": "A counting house with a vault: keep your coin where a road's bandits cannot reach it, borrow against your good name, buy a letter of credit to carry wealth safely to another town. The vault can be robbed (more often in unrest and war); a depositor who paid for the house's guarantee loses nothing. Its services are the code part `bank` (game/world/townlife/parts/town_bank.gd); its tunables and words are the `bank` object below.",
+ "types": [
+  "exchange"
+ ],
+ "frontage": true,
+ "districts": [
+  "market",
+  "noble"
+ ],
+ "tier_min": "town",
+ "needs": {
+  "wealth_min": 1
+ },
+ "why": "{town} has trade enough that merchants want a strongroom and a ledger.",
+ "words": {
+  "noun": "counting house",
+  "verb": "Do business at",
+  "names": [
+   "{owner} and Sons, Bankers",
+   "The House of {owner}",
+   "The Strongroom of {town}",
+   "{owner}'s Counting House",
+   "The Sealed Ledger"
+  ],
+  "greet": [
+   "\"Name and town, please. The ledger likes to know who it is talking to.\"",
+   "\"Wipe your boots. Coin goes in the slot, not on the counter.\"",
+   "\"A deposit, a draft, or a favour? The first is easiest.\""
+  ],
+  "crisis": {
+   "siege": "\"No drafts paid out while the gates are shut. Deposits, gladly.\"",
+   "fire": "\"The vault is stone. The ledgers we carried out ourselves.\"",
+   "plague": "\"Coin through the grille, please. We wash it in vinegar.\"",
+   "famine": "\"Everyone wants to borrow and nobody wants to repay. Forgive me if I look twice.\"",
+   "war": "\"The guards are doubled and the rates are up. Wars are expensive for everyone.\"",
+   "unrest": "\"There are men outside who think a vault is a larder. Be quick.\""
+  }
+ },
+ "staff": [
+  {
+   "role": "banker",
+   "shift": "day",
+   "n": 1
+  },
+  {
+   "role": "clerk",
+   "shift": "day",
+   "n": [
+    1,
+    2
+   ]
+  },
+  {
+   "role": "vault guard",
+   "shift": "always",
+   "n": [
+    1,
+    2
+   ]
+  }
+ ],
+ "hours": {
+  "open": 9,
+  "close": 16
+ },
+ "stock": [
+  {
+   "id": "money_belt",
+   "words": "a money belt worn under the shirt",
+   "price": 14,
+   "qty": [
+    2,
+    5
+   ],
+   "use": {
+    "keep": "money_belt"
+   }
+  },
+  {
+   "id": "wax_seal",
+   "words": "a stick of sealing wax and a signet",
+   "price": 8,
+   "qty": [
+    3,
+    8
+   ],
+   "use": {
+    "keep": "signet"
+   }
+  }
+ ],
+ "buys": [
+  "luxury"
+ ],
+ "buy_bp": 8500,
+ "till": [
+  300,
+  600,
+  1200,
+  2400
+ ],
+ "acts": [
+  {
+   "id": "count_takings",
+   "label": "Help the clerks count the day's takings",
+   "hint": "An hour of stacking and tallying. Find the error in the ledger and the banker remembers you.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.4,
+    "friend_bp": 40,
+    "win": [
+     {
+      "coin": 12
+     },
+     {
+      "friend": 4
+     },
+     {
+      "fame": 1
+     },
+     {
+      "tire": 30.0
+     }
+    ],
+    "lose": [
+     {
+      "coin": 5
+     },
+     {
+      "friend": 1
+     },
+     {
+      "tire": 30.0
+     }
+    ],
+    "win_text": "You find a column that does not add up. The banker checks it twice, then pays you double.",
+    "lose_text": "The stacks are right, the columns are right, your back is sore. Five copper."
+   }
+  },
+  {
+   "id": "venture",
+   "label": "Buy a share in a caravan venture",
+   "hint": "Your stake rides with a caravan. In three days its return (nothing, or more than double) is credited to your account here.",
+   "once_per_day": true,
+   "cost": 20,
+   "handler": "bank"
+  },
+  {
+   "id": "debtors_board",
+   "label": "Read the board of debtors and defaulters",
+   "hint": "Who owes whom in this town. The clerks talk while you read.",
+   "once_per_day": true,
+   "effects": [
+    {
+     "rumour": true
+    }
+   ],
+   "text": "Names, sums, dates. A clerk leans over: \"That one? Ran off to the hills.\""
+  }
+ ],
+ "thief": {
+  "id": "crack_vault",
+  "label": "Try the vault at night",
+  "hint": "Very hard. Win and you carry away a share of the town's wealth (and the depositors' savings, yours too); lose and the whole realm hears.",
+  "once_per_day": true,
+  "open_only": false,
+  "handler": "bank",
+  "chance": {
+   "p": 0.12,
+   "friend_bp": 0,
+   "busy_bp": 0,
+   "win": [
+    {
+     "fame": -2
+    }
+   ],
+   "lose": [
+    {
+     "friend": -60
+    },
+    {
+     "law": "Theft"
+    },
+    {
+     "law": "Trespass"
+    },
+    {
+     "fame": -10
+    }
+   ],
+   "win_text": "The lock gives. You fill a sack and are gone before the guard turns his lamp.",
+   "lose_text": "A bell, boots, a lantern in your face. The vault guard has you."
+  }
+ },
+ "lord": {
+  "id": "audit",
+  "label": "Audit the house's books for the crown's share",
+  "hint": "Your right as the town's lord: a tenth of what passes the counter. The banker will lend to you less gladly.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [
+   {
+    "till_take": 0.1
+   },
+   {
+    "friend": -8
+   },
+   {
+    "standing": "civic_service"
+   }
+  ],
+  "text": "The banker opens the ledger with a thin smile and counts out the share."
+ },
+ "friend": {
+  "id": "grace",
+  "label": "Ask for a week's grace on what you owe",
+  "hint": "Only for friends of the house: the due day of your debt here moves a week later.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "handler": "bank"
+ },
+ "wealth": [
+  {
+   "price_bp": 11000,
+   "stock_bp": 6000,
+   "drop": [
+    "wax_seal"
+   ]
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 10500,
+   "stock_bp": 12000
+  },
+  {
+   "price_bp": 12000,
+   "stock_bp": 14000,
+   "add": [
+    {
+     "id": "lockbox",
+     "words": "a small iron lockbox",
+     "price": 40,
+     "qty": [
+      1,
+      2
+     ],
+     "use": {
+      "keep": "lockbox"
+     }
+    }
+   ]
+  }
+ ],
+ "culture": {
+  "latin": {
+   "price_bp": 9500,
+   "words": {
+    "greet": [
+     "\"Interest is not a sin here, friend. Sit.\""
+    ]
+   }
+  },
+  "norse": {
+   "words": {
+    "greet": [
+     "\"Hack-silver or coin, we weigh it all the same.\""
+    ]
+   }
+  },
+  "fey": {
+   "price_bp": 11000,
+   "words": {
+    "greet": [
+     "\"Your coin is safe with us. Your name, we keep too.\""
+    ]
+   }
+  }
+ },
+ "crisis": {
+  "siege": {
+   "price_bp": 13000,
+   "hours": {
+    "open": 10,
+    "close": 13
+   }
+  },
+  "fire": {
+   "stock_bp": 5000
+  },
+  "plague": {
+   "hours": {
+    "open": 10,
+    "close": 14
+   }
+  },
+  "famine": {
+   "price_bp": 12000
+  },
+  "war": {
+   "price_bp": 12500
+  },
+  "unrest": {
+   "hours": {
+    "open": 10,
+    "close": 14
+   }
+  }
+ },
+ "bank": {
+  "doc": "The part `bank` reads this object (TownBank): services shown on the card, tunables (copper, basis points of 10000, days) and the words of its pages.",
+  "services": [
+   "account",
+   "credit",
+   "note"
+  ],
+  "amounts": [
+   10,
+   50
+  ],
+  "balance_cap": 5000,
+  "interest_bp_week": 50,
+  "interest_cap": 2000,
+  "guard_fee_bp": 200,
+  "guard_fee_min": 5,
+  "guard_days": 28,
+  "rob_p_day": 0.003,
+  "rob_crisis_x": {
+   "unrest": 4.0,
+   "war": 5.0,
+   "siege": 2.0
+  },
+  "rob_share_bp": 2500,
+  "rob_quiet_days": 30,
+  "rob_lookback_days": 90,
+  "credit_base": [
+   20,
+   40,
+   80,
+   120
+  ],
+  "credit_per_fame": 4,
+  "credit_per_friend": 2,
+  "credit_cap": 400,
+  "credit_amounts": [
+   20,
+   50,
+   100,
+   200,
+   400
+  ],
+  "credit_fee_bp": 1000,
+  "credit_days": 14,
+  "late_bp_week": 1000,
+  "late_cap_bp": 20000,
+  "late_friend": -5,
+  "default_days": 28,
+  "default_law": "Theft",
+  "default_friend": -30,
+  "grace_days": 7,
+  "note_amounts": [
+   50,
+   100,
+   250
+  ],
+  "note_fee_bp": 500,
+  "note_fee_min": 3,
+  "notes_max": 5,
+  "venture_days": 3,
+  "venture_fail_p": 0.4,
+  "venture_win_bp": [
+   12000,
+   22500
+  ],
+  "ventures_max": 3,
+  "vault": [
+   80,
+   200,
+   400,
+   800
+  ],
+  "words": {
+   "account": "Your account",
+   "account_hint": "Deposit, withdraw, buy the house's guarantee.",
+   "account_title": "{name}: your account",
+   "account_body": "Coin kept here is safe from the road. It earns {rate} in the hundred each week.",
+   "credit": "Borrow or repay",
+   "credit_hint": "The house lends on your good name.",
+   "credit_title": "{name}: borrowing",
+   "credit_body": "The house will lend you up to {limit} {money} for {days} days, at a fee of {fee} in the hundred. Late, it grows each week; long unpaid, the law hears of it.",
+   "credit_owed": "You owe {owed} {money} here, due {due}.",
+   "credit_late": "You owe {owed} {money} here. It was due {due} and is late.",
+   "note": "Letters of credit",
+   "note_hint": "Carry wealth to another town as paper: no bandit can spend it.",
+   "note_title": "{name}: letters of credit",
+   "note_body": "Pay here, and any house in another town pays the bearer the sum. The fee is {fee} in the hundred.",
+   "fact_balance": "In your account",
+   "fact_guard": "Guaranteed until",
+   "fact_owed": "You owe",
+   "fact_limit": "They will lend",
+   "fact_notes": "Letters you carry",
+   "deposit": "Deposit {n} {money}",
+   "deposit_all": "Deposit all you carry",
+   "withdraw": "Withdraw {n} {money}",
+   "withdraw_all": "Withdraw everything",
+   "guard": "Buy the house's guarantee for {days} days ({fee} {money})",
+   "guard_hint": "If the vault is robbed, the house makes your account whole.",
+   "borrow": "Borrow {n} {money}",
+   "borrow_hint": "Repay {owed} by {due}.",
+   "repay": "Repay {n} {money}",
+   "repay_all": "Repay all ({n} {money})",
+   "write": "A letter for {n} {money} ({cost} with the fee)",
+   "cash": "Cash the letter from {from} for {n} {money}",
+   "cash_here": "The letter from here for {n} {money} (only another town's house pays it)",
+   "day_fmt": "day {d}",
+   "done_deposit": "The clerk counts {n} {money} into the ledger under your name.",
+   "done_withdraw": "The clerk counts out {n} {money}.",
+   "done_guard": "Your account is guaranteed until {until}.",
+   "done_borrow": "{n} {money} slides across the counter. You owe {owed} by {due}.",
+   "done_repay": "You repay {n} {money}. {left} {money} still owed.",
+   "done_repaid": "You repay {n} {money}. The debt is struck from the ledger.",
+   "done_write": "The banker writes and seals a letter for {n} {money}.",
+   "done_cash": "The clerk reads the seal twice and counts out {n} {money}.",
+   "no_money": "You do not carry that much.",
+   "no_balance": "Your account does not hold that much.",
+   "balance_full": "The house will not keep more than {n} {money} for one depositor.",
+   "credit_refused": "\"Not today. Not on that name.\"",
+   "credit_open": "\"Settle what you owe first.\"",
+   "credit_none": "You owe nothing here.",
+   "notes_full": "You carry as many letters as one traveller should.",
+   "note_same_town": "\"This is our own letter. Another town's house pays it, not us.\"",
+   "note_unknown": "\"That seal is not one of ours. Good day.\"",
+   "news_interest": "Interest: {n} {money} added to your account.",
+   "news_robbed": "The vault was robbed while you were away. Your account lost {n} {money}.",
+   "news_guarded": "The vault was robbed while you were away. The house's guarantee kept your account whole.",
+   "news_venture": "A caravan venture came home: {n} {money} credited to your account.",
+   "news_venture_lost": "A caravan venture came to nothing. The stake is gone.",
+   "news_late": "Your debt here is late. It has grown to {n} {money} and the banker's smile has gone.",
+   "news_default": "Your debt here has gone to the law.",
+   "venture_full": "You have as many ventures on the road as the house will take.",
+   "venture_done": "Your {n} {money} rides with the next caravan. Ask again in {days} days.",
+   "grace_done": "\"For you, a week.\" Your debt here is now due {due}.",
+   "grace_none": "\"You owe us nothing. Come back when you do.\"",
+   "vault_take": "You carry off {n} {money}.",
+   "vault_hit_you": "Your own account here lost {n} {money} with the rest."
+  }
+ },
+ "rarity": 0.3
+}
