@@ -814,7 +814,12 @@ func _own_interact_target(slot: int) -> Dictionary:
 			if d < best_d:
 				best_d = d
 				best = {"kind": "mount", "horse": hid, "distance_m": d}
-	if not stable.is_empty():
+	if not best.is_empty() and host != null and host.has_method(&"legacy_use"):      # left at the barrow's arch: the nearer of the two
+		var by: Dictionary = host.call(&"legacy_use", a.global_position)
+		if StringName(by.get("act", &"")) == &"barrow" and float(by["distance_m"]) < best_d:
+			best = {}
+			best_d = INF
+	if not stable.is_empty() and not AwayTown.is_away(host):   # cloud Y: Harrow's Stable is the home town's
 		var dc := Vector2(a.global_position.x - stable_anchor().x, a.global_position.z - stable_anchor().z).length()
 		if dc <= STABLE_REACH_M and dc < best_d:
 			best_d = dc
@@ -966,7 +971,7 @@ func open_stable_card(slot: int) -> void:
 ## mount-b: whether Maud is up and about (her schedule has her somewhere in the yard, not asleep in the loft). She
 ## trades only then.
 func master_awake() -> bool:
-	return String(master_entry_at(_clock_minute()).get("at", "")) != ""
+	return not AwayTown.is_away(host) and String(master_entry_at(_clock_minute()).get("at", "")) != ""
 
 
 func card_choices(slot: int) -> Array:
@@ -1156,7 +1161,7 @@ static func _door_x(x: float) -> float:
 
 func _tick_master(dt: float) -> void:
 	master_entry = master_entry_at(_clock_minute())
-	var at := String(master_entry.get("at", ""))
+	var at := String(master_entry.get("at", "")) if not AwayTown.is_away(host) else ""
 	var goal := at if at != "" else "stall_l"
 	var target: Vector3 = stable.get(goal + "_groom", stable.get(goal, master_pos))
 	if goal != _master_goal or master_path.is_empty():
@@ -1394,7 +1399,14 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 				_stall(hb)
 			_:
 				hb.mode = &"idle"
-				hb.place(ValleyMountSave.horse_pos(h), ValleyMountSave.horse_yaw(h))
+				var at := ValleyMountSave.horse_pos(h)
+				if terrain != null and host != null and host.get("world") is ValleyWorld:
+					var w := host.get("world") as ValleyWorld
+					if w.in_barrow_before_stair(at):           # she stood in the barrow's mouth before its stair was dug: before the arch
+						at = w.barrow_pos + w.barrow_out() * 3.5
+					else:
+						at = w.settled(at)
+				hb.place(at, ValleyMountSave.horse_yaw(h))
 				if String(h["state"]) == "ridden":
 					ride_id = hid
 	restored_echo[slot] = capture_slot(slot)

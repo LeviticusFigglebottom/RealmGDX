@@ -200,6 +200,8 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 			out["lines"] = lines
 		out["menu"] = _maud_menu(out.get("menu", []))
 		return out
+	if opening and _resident_key(npc) == "marta_quillfeather":
+		out = ValleyOrientation.marta_opens(host, out, _store())
 	if opening:
 		_offer.erase(npc)
 		_consequence_line(out, npc)
@@ -222,6 +224,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		menu.insert(at, {"id": "hook:accept", "label": ACCEPT_LABEL})
 		out["menu"] = menu
 	out = SiteLoot.talk_decorate(self, out, npc)  # cloud DB loot: a keepsake's owner asks for it back
+	out = ValleyOnward.talk_decorate(self, out, npc, opening)  # cloud Y: what the town says of a thread on the road
 	out = ValleyRumours.talk_decorate(self, out, npc)  # cloud U part 4: a trader sells the valley's map and a book
 	out = ValleyStories.talk_decorate(self, out, npc)  # cloud MQ: "Anyone need a hand?" at the innkeeper (the first hour's way in)
 	out = ValleyErrandTalk.decorate(self, out, npc, opening)  # cloud MQ: a resident's errand, its two ways, what came of it
@@ -237,7 +240,7 @@ func _consequence_line(resp: Dictionary, npc: int) -> void:
 	var d := _deeds()
 	if d == null:
 		return
-	var knows := not d.fact_about_player(player_slot, npc).is_empty()
+	var knows := ValleyDeedConsequences.knows_newest(_session(), player_slot, npc)
 	var t := ValleyDeedConsequences.talk_line(_session(), player_slot, knows)
 	if t == "":
 		return
@@ -257,7 +260,7 @@ func _speaker_rig(npc: int) -> VoxelRig:
 func _is_giver(npc: int) -> bool:
 	var st := _store()
 	var key := String((st.get(&"extra") as Dictionary).get(npc, {}).get("key", ""))
-	if key in GIVER_KEYS:
+	if AwayTown.post_of(key) in GIVER_KEYS:
 		return true
 	var svc := _service()
 	return svc != null and not (svc.call(&"_wanted_situation", npc) as Dictionary).is_empty()

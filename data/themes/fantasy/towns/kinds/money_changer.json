@@ -44,7 +44,7 @@
    "handler": "bank"
   },
   {
-   "id": "coin_tray",
+   "id": "coin_tray", "minutes": 15,
    "label": "Rummage the tray of old foreign coin",
    "hint": "Five copper for a fistful. Mostly worthless; now and then something old and good.",
    "once_per_day": true,
@@ -64,7 +64,7 @@
    "text": "\"Up the road they pay more for marks. Down the river, less. Don't tell them I told you.\""
   },
   {
-   "id": "assay_purse",
+   "id": "assay_purse", "minutes": 15,
    "label": "Have your purse assayed on the touchstone (3 copper)",
    "hint": "The assayer streaks each coin on the black stone and weighs the doubtful ones. A full-weight old piece is worth more than its face; a clipped one is worth less, and it is cut in half before you get it back.",
    "cost": 3,
@@ -87,7 +87,7 @@
     "lose_text": "The coin goes on the pan and the pan does not lie. \"Ten copper fine for the bench, and your name to the watch.\""}
   },
   {
-   "id": "pyx_wager",
+   "id": "pyx_wager", "minutes": 30,
    "label": "Lay a wager on the trial of the pyx (10 copper)",
    "hint": "Once a year sample coins from the mint's sealed chest are melted and weighed against the standard. Back the mint to pass and win if it does; if the coin proves short, the master of the mint is in trouble and your stake is gone.",
    "cost": 10,

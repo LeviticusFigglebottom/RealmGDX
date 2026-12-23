@@ -160,7 +160,7 @@
  ],
  "acts": [
   {
-   "id": "haul_cargo",
+   "id": "haul_cargo", "minutes": 240,
    "label": "Haul cargo off a coaster",
    "hint": "Crates, barrels, a protesting goat. A few hours on the gangplank for a docker's pay.",
    "once_per_day": true,
@@ -178,7 +178,7 @@
    "text": "The gangplank bounces under every crate. Ten copper, and you smell of tar for a day."
   },
   {
-   "id": "fish_pier",
+   "id": "fish_pier", "minutes": 60,
    "label": "Borrow a line and fish off the end of the pier",
    "hint": "An hour with a line and a bucket. The old men on the pier have opinions about your bait.",
    "once_per_day": true,
@@ -216,7 +216,7 @@
    }
   },
   {
-   "id": "boat_race",
+   "id": "boat_race", "minutes": 30,
    "label": "Bet on the evening boat race (5 copper)",
    "hint": "The fishing crews race the harbour each evening for the honour of the quay. Pick a boat.",
    "cost": 5,
@@ -291,7 +291,7 @@
   "text": "Skipper by skipper, coin by coin. The wharfinger keeps the tally and a carefully neutral face."
  },
  "friend": {
-  "id": "boatmans_favour",
+  "id": "boatmans_favour", "minutes": 45,
   "label": "Ask the boatman for a free crossing and the harbour news",
   "hint": "Friends of the quay ride free, and hear which ships came in with what.",
   "min_friend": 50,

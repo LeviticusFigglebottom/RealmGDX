@@ -10,7 +10,8 @@ extends SceneTree
 ##        held; the crime's bounty is answered
 ##   LW6  the gate is locked: walking off puts you back in the cell
 ##   LW7  quick save and quick load mid-sentence keep the sentence (release time, held goods)
-##   LW8  waiting it out on the game clock lets you out with your goods
+##   LW8  waiting it out on the game clock lets you out with your own goods; what you stole stays with the watch (cloud Z,
+##        QA audit 3: given back, theft paid; until then this check wanted it back)
 ##   LW9  after dark the hooded man is behind the Flagon
 ##   LW10 PLANTED FAULT: the disguise is refused when the purse cannot pay it (purse and disguise unchanged)
 ##   LW11 the syndicate's job: a parcel to the well, a bounded reward, the heat rises (below lockdown)
@@ -158,6 +159,25 @@ static func _near(st: Dictionary, r: float) -> int:
 	return n
 
 
+## Others than the keeper who look the thief's way with a clear line, within `r` m of the stall front.
+func _lookers(st: Dictionary, r := 12.0) -> int:
+	var n := 0
+	for o: Dictionary in st.obs:
+		var to := Vector2(st.front.x - o.pos.x, st.front.z - o.pos.z)
+		if int(o.id) != int(st.keeper) and to.length() <= r and Vector2(o.facing.x, o.facing.z).dot(to.normalized()) > -0.1 \
+				and dp()._los(o.pos, st.front):
+			n += 1
+	return n
+
+
+## A stall for a theft that is meant to be seen: somebody is looking that way (a player sees who faces them), the more
+## the better. Counting heads alone chose stalls among turned backs, and in the first hour, with four keepers and two
+## watchmen in the square, there may truly be nobody to see: then the player waits.
+func _in_view(st: Dictionary) -> float:
+	var n := _lookers(st)
+	return -1.0 if n == 0 else float(n * 100 + _near(st, 4.0) * 10 + _near(st, 10.0))
+
+
 ## Walks to the stall, faces its keeper, opens the stall card and presses `choice`. Returns the deed record or {}.
 func _at_stall(st: Dictionary, choice: String) -> Dictionary:
 	var kp := _keeper_pos(st)
@@ -191,15 +211,15 @@ func _at_stall(st: Dictionary, choice: String) -> Dictionary:
 	return v.session.deeds.log[-1] if v.session.deeds.log.size() > n0 else {"pressed": true}
 
 
-## Lifts from stalls until someone sees it (whether a bystander notices is drawn once per person and hour, so each
-## try goes to another manned stall, the best placed first). Returns the last deed record.
+## Lifts from stalls until someone sees it (whether a bystander notices is drawn per person and deed; each try goes to
+## another manned stall, the best watched first). Returns the last deed record.
 func _named_theft(first: Dictionary) -> Dictionary:
 	var rec := await _at_stall(first, "steal")
 	var tried := {int(first.i): true}
 	for _try in 6:
 		if not (rec.get("witnesses", []) as Array).is_empty():
 			break
-		var nxt := await _manned_stall(func(r: Dictionary) -> float: return -1.0 if tried.has(int(r.i)) else float(_near(r, 4.0) * 10 + _near(r, 10.0)), 30.0)
+		var nxt := await _manned_stall(func(r: Dictionary) -> float: return -1.0 if tried.has(int(r.i)) else _in_view(r), 30.0)
 		if nxt.is_empty():
 			tried.clear()
 			await _frames(60)
@@ -237,7 +257,7 @@ func _run() -> void:
 	# ---- LW1-LW3: morning, a stall, a named theft ----
 	var slept := await _rest()
 	_gate("LW1", slept >= 6 * 60, "a night at the Flagon runs the clock on", "%d min, now %02d:%02d" % [slept, posmod(tick(), 1440) / 60, posmod(tick(), 1440) % 60])
-	var st := await _manned_stall(func(r: Dictionary) -> float: return float(_near(r, 4.0) * 10 + _near(r, 10.0)))
+	var st := await _manned_stall(_in_view)
 	if not _gate("LW2", not st.is_empty(), "a market stall opens with its keeper behind it", "stall %s" % str(st.get("i", -1))):
 		await _end(j, base_orphans)
 		return
@@ -295,9 +315,9 @@ func _run() -> void:
 	var same_inv := true
 	for gd: Variant in inv_before.keys():
 		same_inv = same_inv and int(inv_after.get(gd, 0)) == int(inv_before[gd])
-	_gate("LW8", waited and not law().serving(slot) and tick() >= rel0 and law().stolen_goods(slot).size() == stolen1 and same_inv
+	_gate("LW8", waited and not law().serving(slot) and tick() >= rel0 and stolen1 > 0 and law().stolen_goods(slot).is_empty() and same_inv
 		and LJ.ground(v, cell).distance_to(v.player_actor.global_position) > ValleyLawLife.CELL_R,
-		"sitting out the sentence on the clock lets you out with your goods", "prompt '%s', waited %d min, goods back %d" % [p8, tick() - t8, law().stolen_goods(slot).size()])
+		"sitting out the sentence on the clock lets you out with your own goods and without the stolen", "prompt '%s', waited %d min, stolen still carried %d" % [p8, tick() - t8, law().stolen_goods(slot).size()])
 
 	# ---- LW9-LW13: the fence after dark ----
 	var fence_at: Vector3 = life().places(v).fence
@@ -332,6 +352,8 @@ func _run() -> void:
 	var syn: Dictionary = v.session.hub_cc.underworld.get_syndicate(ValleyLaw.SYNDICATE)
 	_gate("LW11", dropped and reward >= ValleyLaw.JOB_REWARD_MIN_CP and reward <= ValleyLaw.JOB_REWARD_MAX_CP and law().heat() > h0 and law().heat() < float(syn.lockdown_cap),
 		"the syndicate's job: a parcel to the well, a bounded reward, the heat rises", "job=%s reward=%d heat %.2f->%.2f" % [str(job.get("contract_id", 0)), reward, h0, law().heat()])
+	# Another day's lifting to sell: the watch kept what it found on him.
+	law().ledger(slot).add_goods(slot, ValleyLaw.GOODS_ID, 2, {"stolen": true, "src": ValleyLaw.GOODS_SRC})
 	await _walk_use(fence_at, 1.2)
 	var q := law().fence_quote(slot)
 	var c12 := purse()
@@ -362,12 +384,18 @@ func _run() -> void:
 	await _walk_use(fence_at, 1.2)
 	await _press_card("take_off")
 	var undisguised := not law().disguised(slot)
-	var st3 := await _manned_stall(func(r: Dictionary) -> float: return float(_near(r, 4.0) * 10 + _near(r, 10.0)))
+	var st3 := await _manned_stall(_in_view)
 	var rec3: Dictionary = await _named_theft(st3) if not st3.is_empty() else {}
 	var b16 := law().bounty(slot)
 	_gate("LW16", undisguised and bool(rec3.get("identified", false)) and b16 > 0, "undisguised, the next theft is named and posts a bounty", "bounty %d" % b16)
 
 	# ---- LW17-LW18: disguised again, the watch leaves you be; the fence after dark ----
+	# A named theft in daylight sends the captain at once, and he won the race to the alley as often as not. The gate asks
+	# what the hood does, not who runs faster: he starts from the far side of the town (he must still come: `warrant`).
+	var cap: Object = v.ai_director.residents.agent(String(v.session.deeds.arrest_goal(slot).get("guard_key", "")))
+	if cap != null:
+		var away := (v.player_actor.global_position - fence_at).normalized() * 90.0
+		cap.pos = LJ.ground(v, Vector3(fence_at.x + away.x, 0.0, fence_at.z + away.z))
 	await _walk_use(fence_at, 1.2)
 	await _press_card("put_on")
 	await _walk_use(fence_at, 1.2)

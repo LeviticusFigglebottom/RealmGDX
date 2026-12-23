@@ -45,7 +45,10 @@ EntityId open_plot(World& w, EntityId leader, EntityId fid, EventId cause, u16 k
 // The realm's commander: a Bold adult ruler leads in person, else the boldest office holder.
 EntityId commander(const World& w, EntityId fid) {
     const Faction& f = w.faction(fid);
-    if (f.leader) {
+    // A player who wears the crown (cloud U) rides to a battle on his own feet or not at all: his host is led by an
+    // officer, or by nobody. The dice of a battle he never saw may not kill him.
+    const bool played = f.leader && (w.person(f.leader).flags & PF_PLAYER);
+    if (f.leader && !played) {
         const Person& r = w.person(f.leader);
         i64 age = w.age_years(r.birth_tick);
         if (r.traits[T_BOLD] > 0 && age >= 18 && age <= 65) return r.id;
@@ -54,7 +57,7 @@ EntityId commander(const World& w, EntityId fid) {
     w.each_faction_living(fid, [&](const Person& p) {
         if ((p.flags & PF_ALIVE) && p.liege == fid && p.office && p.id != f.leader && p.traits[T_BOLD] > bb) { best = p.id; bb = p.traits[T_BOLD]; }
     });
-    return best ? best : f.leader;
+    return best ? best : played ? 0 : f.leader;
 }
 fx command_mult(const World& w, const Party& p) {
     if (!p.leader || !w.person_exists(p.leader) || !(w.person(p.leader).flags & PF_ALIVE)) return FX_ONE;
@@ -84,6 +87,79 @@ static u32 slice_loss(u32 troops, u32 n, u32 lost) {
     if (lost > n) lost = n;
     return (u32)((u64)troops * lost * 45 / ((u64)n * 100));
 }
+// BP_SIEGE (cloud U): what a player did at the walls today moves the Chronicle's own siege (OP_SIEGE's progress), so a
+// siege can be won, lost and broken by play. The town falls, and the peace is dictated, only by OP_SIEGE as ever.
+//   STORM  the besiegers go at the walls. Theirs: a third of the siege is done; thrown back: an eighth is lost.
+//   SALLY  the town comes out at the camp. Theirs: a third of the work burns; thrown back: an eighth is gained.
+//   PRESS  the engines and the hunger do a day's more work (a twelfth); MEND: the town makes good as much.
+//   YIELD  the town opens its gates to a besieger halfway through; earlier it is refused.
+// A ruler of either realm moves it so far, anyone else a third as far. Besiegers beaten in their own camp with no more than a third of the siege done are
+// thrown back: the siege is raised, a battle won for the town (war_score), and in a decree war the host rests a day before it
+// comes again. No draw. Rejections: 6 no such siege, 7 not theirs to order, or refused.
+static constexpr u32 kSiegeSliceShare = 3;    // a day's fight costs a third of what a battle costs
+static void apply_player_siege(World& w, const Command& c, Party& a) {
+    auto reject = [&](i64 why) {
+        w.diagnostics.push_back(w.tick); w.diagnostics.push_back(w.slot_of(c.issuer));
+        w.diagnostics.push_back(c.seq); w.diagnostics.push_back(200 + why);
+    };
+    const EntityId sid = (EntityId)c.a[0];
+    if (!sid || id_type(sid) != T_SETTLEMENT || id_serial(sid) == 0 || id_index(sid) >= w.settlements.size() ||
+        w.settlement(sid).besieger != a.id || a.goal != sid || !w.at_war(a.owner, w.settlement(sid).owner)) { reject(6); return; }
+    Settlement& s = w.settlement(sid);
+    const EntityId town_realm = s.owner, host_realm = a.owner;
+    const u8 outcome = (u8)((c.a[1] >> 4) & 15), act = (u8)((c.a[1] >> 8) & 15);
+    const bool with_town = (c.a[1] >> 12) & 1;
+    const bool leads_host = w.faction(host_realm).leader == c.issuer, leads_town = w.faction(town_realm).leader == c.issuer;
+    const auto part = [&](fx x) { return leads_host || leads_town ? x : x / 3; };
+    if (act == SA_PRESS || act == SA_YIELD || act == SA_MEND) {
+        if (act == SA_MEND ? !leads_town : !leads_host) { reject(7); return; }
+        if (act == SA_YIELD && s.siege_progress < F(1, 2)) { reject(7); return; }
+        s.siege_progress = act == SA_YIELD ? FX_ONE - 1                    // the host's next hour opens the gates
+                         : act == SA_PRESS ? fx_min(FX_ONE - 1, fx_add(s.siege_progress, F(1, 12)))
+                                           : fx_max(0, fx_sub(s.siege_progress, F(1, 12)));
+        ++w.faction_gen;
+        return;
+    }
+    if (act != SA_STORM && act != SA_SALLY) { reject(7); return; }
+    if (outcome != BO_OURS && outcome != BO_THEIRS && outcome != BO_UNDECIDED) return;
+    const u64 cnt = (u64)c.a[2];
+    const u32 n0 = (u32)(cnt & 0xFFFF), l0 = (u32)((cnt >> 16) & 0xFFFF), n1 = (u32)((cnt >> 32) & 0xFFFF), l1 = (u32)((cnt >> 48) & 0xFFFF);
+    const u32 host_n = with_town ? n1 : n0, host_l = with_town ? l1 : l0, town_n = with_town ? n0 : n1, town_l = with_town ? l0 : l1;
+    const u32 lost = slice_loss(a.troops, host_n, host_l) / kSiegeSliceShare;
+    const u32 fell = slice_loss(s.garrison, town_n, town_l) / kSiegeSliceShare;
+    a.troops -= lost; s.garrison = (u16)(s.garrison - fell);
+    a.strength = fx_mul(fx_from_int((i32)a.troops), a.morale);
+    ++w.faction_gen;
+    if (outcome == BO_UNDECIDED) return;
+    const bool host_won = (outcome == BO_OURS) != with_town;
+    const bool storm = act == SA_STORM;
+    if (host_won) {
+        s.siege_progress = fx_min(FX_ONE - 1, fx_add(s.siege_progress, part(storm ? F(1, 3) : F(1, 8))));
+        a.morale = fx_min(F(12, 10), fx_add(a.morale, F(5, 100)));
+    } else {
+        const fx back = part(storm ? F(1, 8) : F(1, 3));
+        const bool raised = !storm && s.siege_progress < back;
+        s.siege_progress = raised ? 0 : fx_sub(s.siege_progress, back);
+        a.morale = fx_max(F(2, 10), fx_sub(a.morale, F(1, 10)));
+        if (raised) {
+            const Settlement& home = w.settlement(a.home);
+            const i64 dx = home.x - a.x, dz = home.z - a.z, d = (i64)isqrt_u64((u64)(dx * dx + dz * dz));
+            if (d > 0) { const i64 st = d < 32000 ? d : 32000; a.x += (i32)(dx * st / d); a.z += (i32)(dz * st / d); }
+            a.goal = 0; a.created = w.tick + TICKS_PER_DAY; s.besieger = 0;
+            const EventId ev = w.emit(EK_BATTLE, sid, {{town_realm, AR_AGENT}, {host_realm, AR_VICTIM}, {a.id, AR_INSTRUMENT}, {0, AR_INSTRUMENT}, {c.issuer, AR_WITNESS}},
+                                      0, 0, fx_from_int((i32)(lost + fell)), F(4, 10), lost + fell, 1, EF_GORE | EF_PLAYER, EO_PLAYER);
+            w.witness(ev);
+        }
+    }
+    a.strength = fx_mul(fx_from_int((i32)a.troops), a.morale);
+    if (a.troops < 40) {
+        if (s.besieger == a.id) { s.besieger = 0; s.siege_progress = 0; }
+        w.party_died(a);
+        if (w.faction(host_realm).army == a.id) w.faction(host_realm).army = 0;
+        w.emit(EK_ARMY_DISBANDED, 0, {{host_realm, AR_VICTIM}, {a.id, AR_INSTRUMENT}}, 0, 0, FX_ONE, F(2, 10));
+    }
+}
+
 void apply_player_battle(World& w, const Command& c) {
     auto reject = [&](i64 why) {
         w.diagnostics.push_back(w.tick); w.diagnostics.push_back(w.slot_of(c.issuer));
@@ -95,6 +171,11 @@ void apply_player_battle(World& w, const Command& c) {
         return id && id_type(id) == T_PARTY && id_serial(id) > 0 && id_index(id) < w.parties.size() &&
                w.party(id).kind == PK_ARMY && (w.party(id).flags & PTF_ALIVE);
     };
+    if ((c.a[1] & 15) == BP_SIEGE) {
+        if (!army_ok(aid) || (w.party(aid).flags & PTF_IN_BUBBLE)) { reject(2); return; }
+        apply_player_siege(w, c, w.party(aid));
+        return;
+    }
     if (!army_ok(aid) || !army_ok(bid) || aid == bid) { reject(2); return; }
     const u8 phase = (u8)(c.a[1] & 15), outcome = (u8)((c.a[1] >> 4) & 15);
     Party& a = w.party(aid);
@@ -208,6 +289,11 @@ void apply_league(World& w, const Command& c) {
 void apply_command(World& w, const Command& c, const i64* ext) {
     if (c.op == OP_LEAGUE) { apply_league(w, c); return; }
     if (c.op == OP_DEBUG_HOST) {                                  // test setup only (Chronicle.debug_set_host_troops)
+        if (c.target && id_type(c.target) == T_FACTION && id_index(c.target) < w.factions.size() && c.a[0]) {   // Chronicle.debug_declare_war
+            Command dc{c.target, c.seq, OP_DECLARE_WAR, 0, (EntityId)c.a[0], {0, 0, 0, 0}, 0, 0, 0, 0};
+            apply_command(w, dc, nullptr);
+            return;
+        }
         if (c.target && id_type(c.target) == T_PARTY && id_index(c.target) < w.parties.size()) {
             Party& p = w.party(c.target);
             if ((p.flags & PTF_ALIVE) && p.kind == PK_ARMY && c.a[0] >= 40 && c.a[0] <= 100000) {
@@ -482,13 +568,14 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         };
         add(a, b); add(b, a);
         w.witness(ev);
+        war_brought(w, a, b, ev);                                 // players.cpp: a war on a player's realm (cloud U)
         return;
     }
     case OP_MAKE_PEACE: {
         EntityId a = c.issuer, b = c.target;
         if (!faction_alive(w, a) || !faction_alive(w, b) || !w.at_war(a, b)) return;
+        if (!w.directives.empty()) drop_war_directives(w, a, b);   // a decree war ends with its peace (cloud U); while the war still stands
         w.end_war(a, b);
-        if (!w.directives.empty()) drop_war_directives(w, a, b);   // a decree war ends with its peace (cloud U)
         if (w.P.politics_living) {
             // Roads up 4 and 6 (sys_politics.cpp), the loop back: a claim is pressed by one war. At the peace each
             // side gives up its claim on the other, so a claim drives a war, not a feud without end.
@@ -747,6 +834,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
             Party& p = w.party(k == 0 ? c.issuer : c.target);
             EntityId lid = p.leader;
             if (!lid || !w.person_exists(lid) || !(w.person(lid).flags & PF_ALIVE)) continue;
+            if (w.person(lid).flags & PF_PLAYER) continue;            // a host raised before he was a player's (cloud U)
             bool lost = p.id == lose_id;
             fx pd = fx_add(lost ? F(25, 1000) : F(5, 1000), fx_mul(lost ? F(5, 100) : F(2, 100), fx_max(0, FXR(w.person(lid).traits[T_BOLD], 100))));
             if ((fx)c.a[2 + k] >= pd) continue;
