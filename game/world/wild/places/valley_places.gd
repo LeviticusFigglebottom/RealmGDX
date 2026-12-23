@@ -60,6 +60,7 @@ var acts: Dictionary = {}        # nature_acts.json
 var country_list: Array = []     # WildCountry rows (also in plan_list), REALM_REGION=1 only
 var country_nests: Array = []    # WildCountryNests rows (also in nest_list and wn), REALM_REGION=1 only
 var wcn: WildCountryNests = null
+var hunt: WildHunt = null        # the grounds hunted with bow and body (game/world/wild/hunt)
 var country_ms := 0.0            # what planning the country took
 var nature_source: Object = null # tests: an object with items_in(Rect2) in place of the region's set pieces
 var risk_force := -1             # tests: -1 the draw decides; 0 a risk never strikes; 1 it always does
@@ -88,6 +89,7 @@ func _init() -> void:
 	wn = WildNests.new()
 	wc = WildCountry.new(wp)
 	wcn = WildCountryNests.new(wc)
+	hunt = WildHunt.new(self)
 
 
 # ------------------------------------------------------------------ readers
@@ -414,6 +416,11 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 		return true
 	var r := wn.rec(id)
 	if not r.is_empty():
+		if hunt.body_of(id) != "" and not bool(r.get("snares", false)):       # no card: the prints are read, and he goes
+			live_to_today(lv)
+			discover(lv, id)
+			last_outcome = hunt.read_sign(lv, id)
+			return true
 		open_card(lv, String(r["kind"]), id, {})
 		return true
 	return false
@@ -448,6 +455,7 @@ var _day_people: Array[String] = []     # StandIns ids of those who work or live
 func on_valley_tick(lv: Node, dt: float) -> void:
 	_lv = lv
 	_track_speed(lv, dt)
+	hunt.tick(lv, dt)
 	_acc += dt
 	if _acc < TICK_S:
 		return
@@ -1216,8 +1224,11 @@ func _nest_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 		facts.append({"k": String(w.get("facts_season", "")), "v": String((w.get("season", {}) as Dictionary).get(season, season))})
 		facts.append({"k": String(w.get("facts_hour", "")), "v": _hour_word(hour(lv))})
 		facts.append({"k": String(w.get("facts_tracked", "")), "v": "yes" if int((slot_st["tracked"] as Dictionary).get(id, -1)) == day else "no"})
-		choices.append({"id": "stalk", "text": WildPlaces.fill(String(w.get("stalk", "")), vars), "hint": String(w.get("stalk_hint", "")), "enabled": true})
-		choices.append({"id": "track", "text": String(w.get("track", "")), "hint": String(w.get("track_hint", "")), "enabled": true})
+		if hunt.body_of(id) != "":                    # its beasts walk about: they are hunted, not drawn for
+			choices.append({"id": "track", "text": WildHunt.word("read"), "hint": WildHunt.word("read_hint"), "enabled": true})
+		else:
+			choices.append({"id": "stalk", "text": WildPlaces.fill(String(w.get("stalk", "")), vars), "hint": String(w.get("stalk_hint", "")), "enabled": true})
+			choices.append({"id": "track", "text": String(w.get("track", "")), "hint": String(w.get("track_hint", "")), "enabled": true})
 		if bool(wn.rec(id).get("snares", false)):
 			var set_day := int((slot_st["snares"] as Dictionary).get(id, -1))
 			choices.append({"id": "snares", "text": String(w.get("snare_take" if set_day >= 0 else "snare_set", "")), "hint": String(w.get("snare_hint", "")), "enabled": true})
@@ -1263,6 +1274,12 @@ func _ground_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	var h := hour(lv)
 	var key := RealmRng.hash_string(id) & 0x7FFFFFFF
 	var out := {"ok": true, "choice": choice_id, "id": id, "taken": 0, "goods": []}
+	if hunt.body_of(id) != "":
+		if choice_id == "track":
+			return hunt.read_sign(lv, id)
+		if choice_id == "stalk":                      # never offered: the beasts are out there
+			out["ok"] = false
+			return out
 	match choice_id:
 		"stalk":
 			var hunts: Dictionary = slot_st["hunts"]

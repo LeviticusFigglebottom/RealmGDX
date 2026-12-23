@@ -17,7 +17,7 @@ const MAX_CULLED := 160
 
 var land: ValleyLand = null
 var hp: Dictionary = {}              # beast id -> {hp, bleed (seconds it still bleeds)}
-var carcasses: Dictionary = {}       # id -> {species, pos, yaw, at (minute), body}
+var carcasses: Dictionary = {}       # id -> {species, pos, yaw, at (minute), body, coat}
 var last_hit: Dictionary = {}
 var _beat := 0.0
 
@@ -135,14 +135,24 @@ func _fall(a: WildlifeHerds.Animal) -> void:
 	var k := kind(a.species)
 	if bool(k.get("game", false)):
 		land.shared["stock"]["hunt"] = maxi(0, land.stock("hunt") - 1)
-	var at := Vector3(a.pos.x, a.y, a.pos.y)
-	var body := {}
-	if land.visuals and StandIns.shown():
-		body = land.keepers().beast(String(k["model"]), at, a.yaw, "dead", a.herd)
-	carcasses[a.id] = {"species": a.species, "pos": at, "at": land.now_minutes(), "body": body}
-	land.places[PREFIX + str(a.id)] = {"id": PREFIX + str(a.id), "kind": "carcass", "label": String(k["name"]), "pos": at, "reach": float(cfg()["reach_m"]),
-		"row": {"prompt": {"trade": ValleyLand.with_time(ValleyLand.line("stalk_dress") % String(k["name"]), int(k["dress_min"]))}}}
+	lay(a.id, a.species, Vector3(a.pos.x, a.y, a.pos.y), a.yaw, land.now_minutes(), true, a.herd)
 	land._toast(ValleyLand.line("stalk_down") % String(k["name"]))
+
+
+## A carcass on the ground, to be dressed (also cloud Y's hunt: what lay there when the game was saved, the red stags).
+func lay(id: int, species: String, at: Vector3, yaw: float, minute: int, with_body := true, coat := 0) -> void:
+	var k := kind(species)
+	carcasses[id] = {"species": species, "pos": at, "yaw": yaw, "at": minute, "body": {}, "coat": coat}
+	land.places[PREFIX + str(id)] = {"id": PREFIX + str(id), "kind": "carcass", "label": String(k["name"]), "pos": at, "reach": float(cfg()["reach_m"]),
+		"row": {"prompt": {"trade": ValleyLand.with_time(ValleyLand.line("stalk_dress") % String(k["name"]), int(k["dress_min"]))}}}
+	if with_body:
+		show_body(id)
+
+
+func show_body(id: int) -> void:
+	var c: Dictionary = carcasses.get(id, {})
+	if not c.is_empty() and (c["body"] as Dictionary).is_empty() and land.visuals and StandIns.shown():
+		c["body"] = land.keepers().beast(String(kind(String(c["species"]))["model"]), c["pos"], float(c["yaw"]), "dead", int(c["coat"]))
 
 
 func _out(a: WildlifeHerds.Animal) -> void:
@@ -168,8 +178,10 @@ func dress(slot: int, place_id: String) -> Dictionary:
 	_clear_away(id)
 	if qty > 0:
 		land._give(slot, &"meat_fish", qty)
+	var hide := int(k.get("hide", 0))
+	WildHunt.give_hide(land.host, hide)
 	land.pass_time(int(k["dress_min"]))
-	return {"ok": true, "qty": qty, "line": ValleyLand.line("stalk_dressed" if qty > 0 else "stalk_scraps") % ([String(k["name"]), qty] if qty > 0 else [String(k["name"])])}
+	return {"ok": true, "qty": qty, "hide": hide, "line": ValleyLand.line(("stalk_dressed_hide" if hide > 0 else "stalk_dressed") if qty > 0 else "stalk_scraps") % ([String(k["name"]), qty] if qty > 0 else [String(k["name"])])}
 
 
 func _clear_away(id: int) -> void:

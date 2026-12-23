@@ -343,9 +343,24 @@ func tool_item(slot: int, tool_id: String) -> ItemModel:
 	if thing == "" or not _ledger_on(slot):
 		return null
 	for it: ItemModel in _ledger().list_items(slot):
-		if it.base_id == "kit." + thing:
+		if it.base_id == "kit." + thing or (tool_row(tool_id).has("weapon") and is_bow(it)):
 			return it
 	return null
+
+
+## Cloud Y, the hunt: a bow that looses arrows, and is his own (a lender's practice bow is not).
+static func is_bow(it: ItemModel) -> bool:
+	return GearCatalog.kind(it) == &"weapon" and GearCatalog.archetype_of(it) == "recurve_bow" and not it.craft_spec.has(ValleyGear.LOAN_KEY)
+
+
+## The slot's own bow; a bundle bought from the warden before bows were real ones is strung for him. Null: he has none.
+func string_bow(slot: int) -> ItemModel:
+	var it := tool_item(slot, "bow")
+	if it != null and not is_bow(it):
+		_ledger().remove_item(slot, it.item_id)
+		_mint_tool(slot, "bow")
+		it = tool_item(slot, "bow")
+	return it
 
 
 ## Makes the tool a thing the slot owns, into the pack (not the hand). False when there is no ledger to hold it.
@@ -357,7 +372,8 @@ func _mint_tool(slot: int, tool_id: String) -> bool:
 	var led := _ledger()
 	var g := PlayerGear.of(s, slot)
 	var ctx := GearMaker.context(s, int(led.slot_state(slot).get("person_id", 0)), "poor", posmod(_tick_now(), 100000))
-	var it := GearMaker.make(led.data, "kit." + thing, ctx)
+	var arm: Dictionary = tool_row(tool_id).get("weapon", {})          # cloud Y: the hunting bow is a bow, not a bundle
+	var it := GearMaker.make(led.data, String(arm.get("base", "kit." + thing)), ctx, {"name": String(arm["name"]), "tier": String(arm["tier"])} if not arm.is_empty() else {})
 	if it == null or g == null:
 		return false
 	return bool(g.take_new(it, false).get("ok", false))
@@ -1297,6 +1313,8 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 					"enabled": purse >= int(tb.get("price_cp", 45)), "hint": String(tb.get("seller", ""))})
 			else:
 				choices.append({"id": "hunt", "text": "Hunt the wood", "enabled": true, "hint": "The deer feed at dawn and dusk"})
+			if keeper_here(place_id):
+				choices.insert(0, WildHunt.ask_row())   # cloud Y: the way into the real hunt, first
 		"pen":
 			var pc := cfg("pen")
 			var hens := int(rec["hens"])
@@ -1336,6 +1354,9 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 				var gl := glut_bp(g)
 				facts.append({"k": ValleySurfaces.display_name(g), "v": "%d each%s" % [unit, " (glutted)" if gl >= int(cfg("market").get("notice_at_bp", 1200)) else ""]})
 				choices.append({"id": "sell:" + String(g), "text": "Sell %d %s at %d each" % [have, ValleySurfaces.display_name(g), unit], "enabled": unit > 0, "hint": ""})
+			var game := WildHunt.buyer_row(self, slot)    # cloud Y: hides and game, the hunt's one buyer
+			if not game.is_empty():
+				choices.append(game)
 			if not keeper_here(place_id):
 				body = keeper_gone_line(place_id)
 			elif choices.is_empty():
@@ -1452,6 +1473,10 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 			return _dig(slot)
 		"hunt":
 			return _hunt(slot)
+		WildHunt.ASK:
+			return WildHunt.ask(self, slot) if keeper_here(place_id) else {"ok": false, "line": keeper_gone_line(place_id)}
+		WildHunt.SELL:
+			return WildHunt.sell(self, slot)
 		"feed", "fodder":
 			var pc := cfg("pen")
 			if int(rec["hens"]) + int(rec["goats"]) <= 0:

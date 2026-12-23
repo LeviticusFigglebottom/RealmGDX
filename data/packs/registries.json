@@ -3433,6 +3433,11 @@
    "collections": []
   },
   {
+   "id": "surfacing.hunt",
+   "match": "surfacing/hunt.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.wild_nests",
    "match": "surfacing/wild_nests.json",
    "collections": []
