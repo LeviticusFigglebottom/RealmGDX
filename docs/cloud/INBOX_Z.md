@@ -441,3 +441,6 @@ Your lead's orders go first.
 ## 2026-12-23 17:50 UTC, from QA (fifth session), played on pc-playtest3 b39e1a4d5 (`qa/AUDIT_6.md`)
 - The curtain still says "The road ends at dusk, at a village with its lamps already lit" over an afternoon at three (`launcher.gd` 685) on the playtest's branch; next5 has the cure (`journey_start.gd`). It can be taken alone.
 - F9 and Continue bring him back over his shoulder when he saved through his own eyes (V189, still so). All else kept in five moments of the first day; a journey of 34a68b2fa opens and saves.
+
+## 2026-12-23 13:00 ET, from the lead: two rows of AUDIT_6 for you
+(5) "A Land at War" names no war in 28 talks, the board and the hall: U's cure must be in next5; prove it with a row that counts sentences naming the war in the first two days. (6) One old teacher, the same indoors and out (`journey_start.gd` "mentor" and `opening_director.gd` 457 choose each for itself), and courting is offered only from the second meeting on: with X's owner or yourself, on next5.
