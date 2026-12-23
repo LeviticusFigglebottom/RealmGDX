@@ -4,6 +4,7 @@
 
 Every fault of 1223_054644 is mended, no SCRIPT ERROR. **One new red in the plain run: MO7 "loaded while it rose: it stands at 38.8".** Harsh is caught (MO3).
 Walled is caught (MO4 three times).
+Forget is caught (MO7 twice). "MO7 loaded while it rose" is red with the plant and without it, so that one is the only real red.
 
 | suite | verdict | s | SCRIPT ERROR |
 |---|---|---|---|
