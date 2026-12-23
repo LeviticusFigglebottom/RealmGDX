@@ -6,7 +6,8 @@ extends SceneTree
 ##       takes it when he walks at it
 ##   LA3 where a ladder leads up he takes it by walking at it, climbs to its end, and there the key leads on
 ##   LA5, LA6 the same down and up on the rigging of the Widow's Light, a place laid out by hand
-## Planted (`-- --plant=bare`): no ClimbLine is placed. LA2 and LA3 red.
+##   LA7 what he climbs in a shaft is heard as iron, hold by hold
+## Planted (`-- --plant=bare`): no ClimbLine is placed. LA2, LA3 and LA7 red.
 ## godot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_site_ladders.gd
 
 const S := 1.0 / 16.0
@@ -99,6 +100,10 @@ func _run() -> void:
 	w.set_sites([{site_id = String(plan.site_id), plan = plan, slot = SLOT}, {site_id = String(light.site_id), plan = light, slot = SLOT + 1}])
 	hero = Rig.hero(v, 0, 9001)
 	hero.set_physics_process(true)
+	var holds := {}
+	hero.noise.connect(func(kind: StringName, _at: Vector3) -> void:
+		if String(kind).begins_with("rung_"):
+			holds[kind] = int(holds.get(kind, 0)) + 1)
 	sd = w.site_dungeons
 	await _climbs(w, SLOT, 0, ["LA2", "LA3", "LA4"], plant)
 	var upper := -1
@@ -107,6 +112,7 @@ func _run() -> void:
 			upper = int(k.from_level)
 	sd.unmount(SLOT)
 	await _climbs(w, SLOT + 1, upper, ["LA5", "LA6", ""], plant)
+	_ok("LA7", holds.size() == 1 and int(holds.get(&"rung_iron", 0)) > 12, "the shafts' rungs are heard as iron: %s" % [holds])
 	print("SUMMARY test_site_ladders: %d passed, %d failed" % [_p, _f])
 	w.release()
 	v.queue_free()
