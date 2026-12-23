@@ -352,7 +352,7 @@ static func _hearth(vol: VoxelVolume, pal: VoxelPalette, plan: BuildingPlan, r: 
 					vol.set_voxel(p.x, g + k, p.z, b._timber(p.x, g + k, p.z, false) if mantel else b._ashlar(p.x, g + k, p.z))
 	ci._fire(Vector3i(back.x, g + 1, back.z) + a * 2 - d, a, -d, 12, 4)
 	var hook := back + a * 8 - d * 3
-	var iron: Array = pal.groups[&"iron"]
+	var iron: Array = pal.groups[b._m.iron]
 	var iron0: int = iron[0]
 	for y2 in range(g + 8, g + 19):
 		vol.set_voxel(hook.x, y2, hook.z, iron0)
@@ -414,6 +414,8 @@ static func _draw_fence(r: Dictionary, culture: String, biome: String, keep_volu
 ## A door's leaf (DoorBuilder: boards, ledges and brace, strap hinges, a ring), its corner on the hinge. Worker.
 static func leaf_mesh(flip: bool) -> ArrayMesh:
 	var pal := InteriorHost.aliased(&"cottage")
+	if not pal.groups.has(&"rust"):              # the ring's old colour, which the houses' palette has not
+		pal.groups[&"rust"] = pal.groups.iron
 	var v := DoorBuilder.new(pal).build(DOOR_W, DOOR_H - 1, 0, &"plain", flip)
 	var off := Vector3(0.0, 0.0, -DoorBuilder.THICK * 0.5 - (1.0 if flip else 0.0))
 	return v.build_mesh_merged(Vector2i.ZERO, Vector2i(DOOR_W, DoorBuilder.THICK + 1), S, off) as ArrayMesh

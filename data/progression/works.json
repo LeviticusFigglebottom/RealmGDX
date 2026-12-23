@@ -9,6 +9,7 @@
   "road_clear_m": 0.6,
   "water_clear_m": 1.0,
   "grave_clear_m": 1.5,
+  "barrow_clear_m": 9.0,
   "person_clear_m": 0.35,
   "warm_m": 4.5,
   "grave_kinds": ["churchyard", "graveyard", "crypt", "barrow", "ossuary", "mass_grave", "plague_pit", "cairn", "grave"],
@@ -23,11 +24,11 @@
     {"id": "fence", "kind": "fence", "form": "", "mat": "timber", "cost": {"timber": 1}},
     {"id": "fence_stone", "kind": "fence", "form": "", "mat": "stone", "cost": {"stone": 1}}
   ],
-  "blocks_doc": "The simple block that fills a hole is ValleyEarth's (set_block). A row is offered when the valley has a ValleyEarth and its `mat` is one of EarthMat's ids (0: not offered yet).",
+  "blocks_doc": "The simple block that fills a hole is ValleyEarth's (set_block). A row is offered when the valley has a ValleyEarth (`mat`: EarthStrata.SET_EARTH, SET_WOOD, SET_STONE).",
   "blocks": [
-    {"id": "block_earth", "mat": 0},
-    {"id": "block_wood", "mat": 0},
-    {"id": "block_stone", "mat": 0}
+    {"id": "block_earth", "mat": 16, "cost": {}},
+    {"id": "block_wood", "mat": 17, "cost": {"timber": 1}},
+    {"id": "block_stone", "mat": 18, "cost": {"stone": 1}}
   ],
   "words": {
     "card_title": "Mallet and saw",
@@ -52,6 +53,8 @@
     "block_wood": "Block of wood",
     "block_stone": "Block of stone",
     "the_block": "the block",
+    "block_choice": "{name}",
+    "block_no": "It will not hold there.",
     "the_wall": "the wall",
     "the_door": "the door",
     "the_roof": "the roof",

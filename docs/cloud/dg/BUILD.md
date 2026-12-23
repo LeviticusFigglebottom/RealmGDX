@@ -1,0 +1,55 @@
+# DG build: houses raised by hand
+
+Branch `claude/cloud-dg-build`. Code: `game/scenes/valley/dg/valley_works.gd` (ValleyWorks), `valley_works_save.gd`, `game/world/works/`
+(`works_rules.gd` the grid and the houses, `works_craft.gd` the look and the solid boxes, `works_door.gd`). Numbers and words:
+`data/progression/works.json`. The interface is the one in `CONTRACT.md`.
+
+## What a player does
+1. Buys **a mallet and a saw** of the smith (the forge's card, 26 copper). They are a thing in the pack (`kit.joiners_tools`): sold or left in a
+   chest, they build nothing. Without them the build key says who sells them.
+2. Presses **]** (pad: LB + right stick press; action `build_mode`, rebindable). A card offers wall bay, wall bay with windows, stone wall bay, door, roof
+   span, hearth, bed, fence and field wall, each with its goods. When the valley has a `ValleyEarth` the card also offers its simple block of earth, wood or stone
+   (`set_block`).
+3. Sees the piece as a **ghost** where he looks, up to 8 m off. Green: it may stand. Red, with a cross over it and a line "Not here: ...": it may not, and why.
+4. **Attack or interact** sets it, **stance** turns it, **swap weapon** takes the next piece, **shove** takes down the piece of his he looks at for half its
+   goods (more with the builder's skill), **]** or **pause** puts the tools away. The weapon is stowed meanwhile.
+5. Closes a floor with walls, sets a door and a roof: it is a **house** (told, and written in the journal). The door opens and shuts; the hearth warms, dries and
+   cooks; the bed is slept in by night, and only in a whole house (`rest_at_home`, as every bed).
+
+A piece is 2 m: two of the towns' 1 m bays. The first one stands on the ground's quarter metres; every later one within 5 m falls on its grid and level. Walls
+have a sill of three voxels and a footing down to the lowest ground (1.5 m at most); a door gets a step where the ground lies one cell lower. A
+frame runs 16 m at most; a player may have 400 pieces. The walls, gables, roofs, fire, bed and door leaf are drawn by `CottageBuilder`,
+`CottageInterior`, `BedroomKit` and `DoorBuilder` in the materials `CottageGrammar` gives a cottage of the land.
+
+## What is refused, and on what knowledge
+Roads (`road_edge_at`), water, graves (the barrow, any site whose kind is in `grave_kinds`, the wayside's graves and cairns), yards and lots (the site plan's
+clearances, the country's sites and pads), the land agent's plots (for sale, another's, one's own under the builders' pegs), what another slot built (1 m), the residents' places,
+the landmarks, the fighting grounds and the watch's rounds (`ValleyGroundedProps`' own list), a person, the player himself, anything solid, ground too high or falling away, a roof with
+no wall within two squares, short goods.
+
+## What is proved
+PROVED_TABLE
+
+Each check is asked twice: as it is, and with a fault planted that it must catch.
+
+## What is not proved
+- **No picture from the game.** No GPU here. The pieces were looked at only as raw voxels outside the engine. The ghost's look (colours, cross), the fire's light and the door leaf's
+  mesh have never been seen in the game.
+- The frame time on a real renderer: measured is the main thread's part on this machine without one.
+- Residents, beasts and carts do not know the new walls: their paths are not asked again. Places they use, and the watch's rounds, are kept clear; a wanderer may still walk into a wall, or stand in it.
+- Building outside Belorgard's own page (the country) goes by the same rules, but no suite builds there.
+- Fire does not burn a player's house, no siege or raid breaks it, and no smoke rises from its stack.
+- The simple block (`ValleyEarth.set_block`) and the guard against digging under walls (`add_guard`) are wired by name; they were run against a stand-in with the contract's calls, not
+  against the earth lane's node, which is not on this branch.
+- A second player's pieces were tried as records of slot 1, not with a second player.
+- In the e2e the coin and half the stone are given by code, the player is set down where he would walk to, and the view is turned by writing the camera's angles.
+
+## Found by the way (not mine, not changed)
+- `ValleyLand._give(slot, good, -1)` returns at once for a negative amount, so what it should take is not taken: eating one's own grain, fish or meat and feeding the animals from
+  one's grain cost nothing. The hearth takes its own measure and stays right when that is mended.
+
+## The PC must look at
+1. A house at noon and at night, from outside and in: frames, corners, eaves, windows, the ridge; the hearth's fire and light; whether the sill hides grass and flowers inside.
+2. The ghost on grass, on stone and at dusk: is the refused one plain without its colour? Is the line on the HUD too long at the largest text size?
+3. The third-person camera inside a 4 x 4 m house, and the door swinging against the player.
+4. The first piece's hitch, if any: the materials' first use and the mesh's upload.

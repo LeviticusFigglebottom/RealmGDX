@@ -805,8 +805,8 @@ func _site_why(p: Vector2) -> String:
 		for st: Dictionary in ls.site_plan.sites:
 			var c: Vector2 = st["pos"]
 			var half: Vector2 = st.get("half", Vector2.ZERO)
-			var r := maxf(maxf(half.x, half.y), float(st.get("radius", 0.0)))
-			if p.distance_squared_to(c) < (r + 2.0) * (r + 2.0) and _is_grave(String(st["type"])):
+			var r := maxf(maxf(half.x, half.y) + 2.0, num("barrow_clear_m", 9.0))      # the mound stands wider than its site
+			if p.distance_squared_to(c) < r * r and _is_grave(String(st["type"])):
 				return "grave"
 	if world.region == null:
 		return ""
@@ -1276,6 +1276,7 @@ func _physics_process(dt: float) -> void:
 	if _accum < TICK_S:
 		return
 	_accum = 0.0
+	_guard_earth()                         # the earth may come after the works do, and anew with each valley
 	if visuals:
 		_poll()
 	if not active():
@@ -1352,7 +1353,10 @@ func build_choices(slot: int) -> Array:
 	if e != null and e.has_method(&"set_block"):
 		for b: Dictionary in (cfg().get("blocks", []) as Array):
 			if int(b.get("mat", 0)) > 0:
-				out.append({"id": "block:" + String(b["id"]), "text": word(String(b["id"])), "hint": word("hint_block"), "enabled": true})
+				var bc: Dictionary = b.get("cost", {})
+				var short_b := short_of(slot, bc)
+				out.append({"id": "block:" + String(b["id"]), "text": word("block_choice" if bc.is_empty() else "choice", {"name": word(String(b["id"])), "cost": cost_words(bc)}),
+					"hint": word("hint_block") if short_b == "" else word("hint_short", {"what": short_b}), "enabled": short_b == ""})
 	out.append({"id": "leave", "text": word("leave"), "hint": "", "enabled": true})
 	return out
 
@@ -1365,11 +1369,17 @@ func set_block(slot: int, block_id: String) -> Dictionary:
 		return {"ok": false, "line": ""}
 	for b: Dictionary in (cfg().get("blocks", []) as Array):
 		if String(b["id"]) == block_id:
+			var bc: Dictionary = b.get("cost", {})
+			if short_of(slot, bc) != "":
+				return {"ok": false, "line": word("hint_short", {"what": short_of(slot, bc)})}
 			var at: Vector3 = look["at"]
 			var cell := Vector3i(floori(at.x * 4.0), floori(at.y * 4.0 + 0.5), floori(at.z * 4.0))
 			var r: Variant = e.call(&"set_block", slot, cell, int(b["mat"]))
 			var d: Dictionary = r if r is Dictionary else {}
-			return {"ok": bool(d.get("ok", false)), "line": word("set", {"the": word("the_block")}) if bool(d.get("ok", false)) else String(d.get("reason", ""))}
+			if bool(d.get("ok", false)):
+				_credit(slot, bc, -1)
+				return {"ok": true, "line": word("set", {"the": word("the_block")})}
+			return {"ok": false, "line": String(d.get("reason", "")) if String(d.get("reason", "")) != "" else word("block_no")}
 	return {"ok": false, "line": ""}
 
 
@@ -1441,7 +1451,12 @@ func _fire_choice(slot: int, id: String) -> String:
 		land.pass_time(30)
 		return word("hearth_warmed")
 	if id.begins_with("eat:"):
-		return String(land._eat_own(slot, StringName(id.substr(4))).get("line", ""))
+		var good := id.substr(4)
+		var had := goods_of(slot, good)
+		var r := land._eat_own(slot, StringName(good))
+		if bool(r.get("ok", false)) and goods_of(slot, good) == had:
+			_credit(slot, {good: 1}, -1)             # ValleyLand._give lets a taking pass (docs/cloud/dg/BUILD.md): the meal is paid here
+		return String(r.get("line", ""))
 	return ""
 
 
@@ -1565,6 +1580,6 @@ func guard(_digger: int, cell: Vector3i) -> Dictionary:
 			if String(r["kind"]) == "roof":
 				continue
 			var y := int(r["y"]) - int(r["foot"])
-			if cell.y < y + 1 and cell.y >= y - 4 and WorksRules.rect_of_rec(r).grow(0.2).has_point(Vector2(float(cell.x) + 0.5, float(cell.z) + 0.5)):
-				return {"ok": false, "reason": word("guard", {"the": the(String(r["kind"]))})}
+			if cell.y <= int(r["y"]) and cell.y >= y - 4 and WorksRules.rect_of_rec(r).grow(0.2).has_point(Vector2(float(cell.x) + 0.5, float(cell.z) + 0.5)):
+				return {"ok": false, "reason": word("guard", {"the": the(String(r["kind"]))}), "deed": &""}
 	return {}
