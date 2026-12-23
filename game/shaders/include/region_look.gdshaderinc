@@ -94,6 +94,16 @@ vec3 lk_bed(int s, vec3 p, float band, int cnt, bool layers) {
 	float cyc = floor(n / float(cnt));
 	int k = layers ? int(mod(n + floor(lk_h(vec2(cyc, 5.3)) * float(cnt)) * step(0.001, bd.z), float(cnt))) : int(lk_h(vec2(n, 3.7)) * float(cnt));
 	vec3 col = lk_pal(s, 132 + k).rgb;
+	if (layers && bd.z > 0.0) {
+		// Thick beds of two or three stones, and in them bands from a hand to a whole bed wide that swell, thin and run out along
+		// the face. Every band as wide as the next, from end to end, was a contour map and no mountain.
+		float bk = b / 2.3 + (lk_n(vec2(b * 0.17, 23.0)) - 0.5) * 1.6;
+		vec3 stone = lk_pal(s, 132 + int(lk_h(vec2(floor(bk), 6.1)) * float(min(cnt, 3)))).rgb;
+		float own = lk_h(vec2(n, 14.3));
+		float wide = mix(0.08, 1.05, own * own) * smoothstep(0.30, 0.62, lk_n(p.xz * 0.021 + vec2(n * 5.7, n * -3.3)) * 0.75 + lk_n(p.xz * 0.09 + vec2(n * -2.1, n * 4.9)) * 0.25);
+		float in_band = abs(b - n - 0.5) * 2.0;
+		col = mix(col, stone, smoothstep(wide - 0.03, wide + 0.03, in_band));
+	}
 	if (bd.w > 0.0 && lk_h(vec2(n, 9.1)) < bd.w) {        // a line of dirt on the bed's foot, thick here and gone there
 		float th = 0.34 * smoothstep(0.30, 0.75, lk_n(vec2((p.x - p.z) * 0.13, n * 3.1)));
 		col = mix(col, lk_pal(s, 154).rgb, (1.0 - smoothstep(th * 0.6, th + 0.02, b - n)) * step(0.01, th) * 0.85);
@@ -123,17 +133,20 @@ vec3 lk_slot(int s, int ms, int face, vec3 wp, float steep, out float white) {
 	float m2 = lk_n(wp.xz / sc + vec2(0.3, -0.7) + wv) * 0.65 + lk_n(wp.xz / (sc * 0.37) + vec2(9.1, 3.3)) * 0.35;   // ragged, organic patches
 	int mat = ms / 4;
 	vec4 pa0 = lk_pal(s, 146);
+	// Where the ground lies nearly level a bed comes out as a wide slab: its rim is frayed like any cover's, not cut out.
+	vec2 fq = floor(wp.xz * 8.0 + 0.002) / 8.0;
+	vec3 bp = wp + vec3(0.0, ((lk_n(fq * 0.9 + 31.0) - 0.5) * 0.7 + (lk_n(fq * 3.3 - 12.0) - 0.5) * 0.45) * (1.0 - smoothstep(0.25, 0.7, steep)), 0.0);
 	if (pa0.w > 0.5 && (mat == 12 || mat == 13)) {
 		// Layered rock (badlands, desert, ash): bare tops take the band of their height, at the shade's tone.
 		int cnt = max(int(pb.z + 0.5), 1);
-		vec3 st = lk_bed(s, wp, pa0.z, cnt, true);
+		vec3 st = lk_bed(s, bp, pa0.z, cnt, true);
 		vec3 lw = vec3(0.2126, 0.7152, 0.0722);
 		float tone = dot(c.rgb, lw) / max(dot(lk_pal(s, mat * 4).rgb, lw), 0.0001);
 		c.rgb = st * tone / 0.8 * 0.85;
 	}
 	float through = lk_pal(s, 154).a;
 	if (through > 0.0 && mat != 12 && mat != 13 && mat != 3) {
-		c.rgb = mix(c.rgb, lk_bed(s, wp, pa0.z, max(int(pb.z + 0.5), 1), true) * 1.06, through * smoothstep(0.25, 0.6, m2));
+		c.rgb = mix(c.rgb, lk_bed(s, bp, pa0.z, max(int(pb.z + 0.5), 1), true) * 1.06, through * smoothstep(0.25, 0.6, m2));
 	}
 	float scars = lk_pal(s, 153).a;
 	if (scars > 0.0 && mat < 4) {

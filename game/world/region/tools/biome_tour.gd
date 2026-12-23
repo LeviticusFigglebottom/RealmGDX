@@ -36,6 +36,7 @@ const PLACES := {
 
 var _group: Array = GROUPS[0]
 var _dry := false
+var _hour := -1.0
 var _made_up := false
 
 
@@ -61,6 +62,8 @@ func _run() -> void:
 func _water_shots(d: RegionDesign, _n: int) -> Array:
 	var only: PackedStringArray = []
 	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("hour="):             # all at this hour, instead of the one that suits each
+			_hour = a.trim_prefix("hour=").to_float()
 		if a.begins_with("ids="):
 			only = a.substr(4).split(",", false)
 	var by := {}                              # "biome|kind" -> shot
@@ -92,7 +95,7 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 				var u := (to - at).normalized()
 				at -= u * (12.0 if kind != "water" else 4.0)
 				to = at + u * 75.0
-			var row := {"name": "%s%s_%s" % ["NOT_IN_GAME_" if _made_up else "", id, "wide" if wide else "near"], "at": at, "look": to, "hour": p[2],
+			var row := {"name": "%s%s_%s" % ["NOT_IN_GAME_" if _made_up else "", id, "wide" if wide else "near"], "at": at, "look": to, "hour": p[2] if _hour < 0.0 else _hour,
 				"h": float(p[3]) if wide else EYE_WALK, "lh": 2.0 if wide else 1.4, "note": "%s %s" % [kind, s.get("note", "")]}
 			out.append(row)
 			if wide and kind == "water":            # and from a height, over where the shown blocks end

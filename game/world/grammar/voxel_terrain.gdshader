@@ -259,6 +259,47 @@ vec3 bedrock(vec2 v) {
 	return vec3(gap < 0.055 + 0.05 * hs ? 1.0 : 0.0, floor(hs * 5.0) / 2.0 - 1.0, hs);
 }
 
+// Where clay has dried and cracked, 0..1.
+float clay_zone(vec2 xz) {
+	return smoothstep(0.36, 0.50, vnoise(xz * 0.085 + 19.0) * 0.85 + vnoise(xz * 0.7 - 11.0) * 0.15);
+}
+
+// Dried clay at p (metres): plates 0.4 to 1.2 m across, no two alike. x = the open joint round a plate, y = its curled rim, both
+// 0..1, z = the plate's own number.
+vec3 clay_plates(vec2 p) {
+	p += (vec2(vnoise(p * 2.3 + 3.0), vnoise(p * 2.3 - 9.0)) - 0.5) * 0.22;
+	vec2 q = p / 0.8;
+	vec2 c = floor(q);
+	float d1 = 9.0;
+	vec2 id = vec2(0.0);
+	vec2 to = vec2(0.0);
+	for (int j = -1; j <= 1; j++) {
+		for (int i = -1; i <= 1; i++) {
+			vec2 g = vec2(ivec2(c) + ivec2(i, j));
+			vec2 o = g + vec2(h2(g + 1.3), h2(g + 8.1)) * 0.9 - q;
+			float d = dot(o, o);
+			if (d < d1) {
+				d1 = d;
+				id = g;
+				to = o;
+			}
+		}
+	}
+	float edge = 9.0;                    // to the nearest border, in metres: joints of one width, whatever the plate's size
+	for (int j = -2; j <= 2; j++) {
+		for (int i = -2; i <= 2; i++) {
+			vec2 g = vec2(ivec2(id) + ivec2(i, j));
+			if (i != 0 || j != 0) {
+				vec2 o = g + vec2(h2(g + 1.3), h2(g + 8.1)) * 0.9 - q;
+				edge = min(edge, dot((to + o) * 0.5, normalize(o - to)) * 0.8);
+			}
+		}
+	}
+	float own = h2(id + 21.0);
+	float w = mix(0.012, 0.030, own);
+	return vec3(1.0 - smoothstep(w, w + 0.008, edge), smoothstep(w, w + 0.012, edge) * (1.0 - smoothstep(w + 0.02, w + 0.085, edge)), own);
+}
+
 // A crack in the ice that has long closed: water froze in it, clear blue, with a white line of air down its middle. No gap: a
 // dark one read as a hole to fall into. It asks only for the place, so it runs on down a step's riser and over the next.
 vec3 ice_seam(vec3 alb, vec2 xz, float ice) {
@@ -296,9 +337,11 @@ vec3 bare_skin(vec3 alb, vec3 wp, vec2 v, int mat, float px, float fade, float w
 		alb = mix(alb, alb * vec3(0.88, 0.93, 1.0), white * smoothstep(0.35, 0.75, vnoise(wp.xz * 0.024 + 7.0)) * 0.6);
 	}
 	if (skin.z > 0.02 && mat < 4) {
-		vec3 s = bedrock(v * 1.6);
-		float k = skin.z * open * smoothstep(0.42, 0.60, vnoise(wp.xz * 0.085 + 19.0)) * fade;
-		alb *= 1.0 + k * (s.y * 0.06 - s.x * 0.34);
+		float k = skin.z * open * clay_zone(wp.xz) * fade * (1.0 - smoothstep(0.03, 0.12, px));
+		if (k > 0.01) {
+			vec3 s = clay_plates(wp.xz);
+			alb *= 1.0 + k * ((s.z - 0.5) * 0.14 + s.y * 0.17 - s.x * 0.62);
+		}
 	}
 	if (skin.w > 0.02 && mat < 4) {
 		// Ice: blue in its depth and veined with white, with old cracks across its flow.
@@ -413,6 +456,13 @@ void fragment() {
 			mat = 2;
 			state = ms - mat * 4;
 		}
+	}
+	if (region_look && !far_ground && skin.z > 0.02 && mat < 4 && world_nrm.y > 0.04 && skin.z * clay_zone(world_pos.xz) > 0.4) {
+		// Dried clay is one tone to a plate: the cells' four shades lay across the plates like tiles.
+		int even = mat * 4 + 1;
+		alb *= lk_pal(look_def_row, even).rgb / max(lk_pal(look_def_row, ms).rgb, vec3(0.004));
+		ms = even;
+		state = 1;
 	}
 	if (region_look) {
 		alb = look_ground(alb, ms, world_pos, world_nrm, face_kind, white) * under_lip;   // region pages only (RegionBiomeLook)
