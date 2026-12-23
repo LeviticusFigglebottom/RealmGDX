@@ -203,7 +203,7 @@ func _house(e: ValleyEarth) -> void:
 	var mid: Vector3 = b["centre"]
 	await put(Vector3(mid.x + 0.6, o.y + 0.2, mid.z + 0.6))
 	var raw := 0
-	for way in 4:
+	for way in 8:
 		for c: Vector3i in cel()._plan_way(v, b, way):
 			raw += int(not w.guard(slot, c).is_empty())
 	var plan := cel().plan(v, slot, b)
@@ -211,7 +211,7 @@ func _house(e: ValleyEarth) -> void:
 	for c: Vector3i in plan:
 		under += int(not w.guard(slot, c).is_empty())
 	_ok("CE3", "nothing of the plan is under a wall or the bed", plan.size() > 500 and under == 0, "%d cells, %d refused" % [plan.size(), under])
-	_ok("CE3", "planted: before the guard is asked some would be", raw > 0, "%d" % raw)
+	_ok("CE3", "planted: before the guard is asked some of it would be", raw > 0, "%d" % raw)
 	var spells := 0
 	while spells < 6 and EarthWaysEarth.gone(v, plan) < 0.98:
 		var r := await use_here(EarthWays.word("cellar_dig_title"))

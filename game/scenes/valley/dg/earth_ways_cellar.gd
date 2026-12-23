@@ -10,6 +10,7 @@ extends RefCounted
 
 const COIN := 47
 const HEAD := 6                    # cells of headroom that make it a room
+const STAIR := 312                 # the stair's cells come first in a plan: twelve steps, four columns wide
 const LAY_CELLS := 90              # of the old cellar, a tick of the ways (half a second)
 
 var _key: Array = []
@@ -108,7 +109,7 @@ func house_at(lv: Node, slot: int, pos: Vector3) -> Dictionary:
 
 
 ## The cells of a cellar under house `b`, in the order they are dug: the stair first, then the room beside it. The one of
-## four ways to lay it that the house's own things stand least in the way of.
+## eight ways to lay it that the house's own things stand least in the way of.
 func plan(lv: Node, slot: int, b: Dictionary) -> Array[Vector3i]:
 	var key := [b["id"], b["centre"], (b["pieces"] as Array).size(), ValleyWorks.of(lv).here(slot).size()]
 	if key == _plan_key:
@@ -116,7 +117,7 @@ func plan(lv: Node, slot: int, b: Dictionary) -> Array[Vector3i]:
 	var best: Array[Vector3i] = []
 	var most := -1
 	var keep := _kept(lv, slot)
-	for way in 4:
+	for way in 8:
 		var all := _plan_way(lv, b, way)
 		var ok: Array[Vector3i] = []
 		var stair := 0
@@ -135,7 +136,7 @@ func plan(lv: Node, slot: int, b: Dictionary) -> Array[Vector3i]:
 				free = free and (c.y < s.x or c.y > s.y)
 			if free:
 				ok.append(c)
-				stair += int(i < 60)                # a stair he cannot get into is none
+				stair += int(i < STAIR)                # a stair he cannot get into is none
 		var score := ok.size() + stair * 20
 		if score > most:
 			most = score
@@ -157,8 +158,9 @@ func _kept(lv: Node, slot: int) -> Array:
 func _plan_way(lv: Node, b: Dictionary, way: int) -> Array[Vector3i]:
 	var c: Vector3 = b["centre"]
 	var h: Vector2 = b["half"]
-	var along_x := way < 2
+	var along_x := way % 4 < 2
 	var side := 1 if way % 2 == 0 else -1
+	var turn := 1 if way < 4 else -1              # which end of the wall it starts from
 	var hl := (h.x if along_x else h.y) - 0.5
 	var hw := (h.y if along_x else h.x) - 0.5
 	var mid := EarthWaysEarth.cell_of(c)
@@ -167,7 +169,7 @@ func _plan_way(lv: Node, b: Dictionary, way: int) -> Array[Vector3i]:
 	var wide := mini(floori(hw * 2.0 / EarthWaysEarth.CELL_M), 13)
 	var down := mini(int(num("floor_cells")), len)
 	var at := func(a: int, w: int, y: int) -> Vector3i:
-		var u := a - len / 2
+		var u := (a - len / 2) * turn
 		var s := (w - wide / 2) * side
 		return Vector3i(mid.x + u, y, mid.z + s) if along_x else Vector3i(mid.x + s, y, mid.z + u)
 	var out: Array[Vector3i] = []
