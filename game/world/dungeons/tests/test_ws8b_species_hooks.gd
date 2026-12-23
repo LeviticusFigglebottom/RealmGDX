@@ -185,7 +185,7 @@ func _run() -> void:
 	holder.remove_child(b4)
 	b4.free()
 
-	# ---------------------------------------------------------------- S4b she lands where he stood when she let go
+	# ---------------------------------------------------------------- S4b she lands where he stood4 when she let go
 	var fell: Array[String] = []
 	var fair := true
 	var shows := 0
@@ -194,8 +194,8 @@ func _run() -> void:
 		var b4b := Rig.bestiary(holder, main)
 		var sq: Dictionary = Rig.first(b4b, "giant_spider")
 		Rig.freeze_others(b4b, [String(sq.id)])
-		var stood := b4b.cell_to_world(Vector3(Rig.stand_at_range(main.reach, Vector3i(sq.cell), 3.0, 5.5, 4.0)))
-		hero.global_position = stood
+		var stood4 := b4b.cell_to_world(Vector3(Rig.stand_at_range(main.reach, Vector3i(sq.cell), 3.0, 5.5, 4.0)))
+		hero.global_position = stood4
 		hero.hp = hero.vitals.max_hp if hero.vitals != null else hero.hp
 		var hq := hero.hp
 		var moved := false
@@ -204,20 +204,20 @@ func _run() -> void:
 			hero.fsm.hitstop = 0.0
 			if String(sq.special) == "drop" and not moved:
 				moved = true
-				var away := (stood - b4b.cell_to_world(sq.cell)) * Vector3(1, 0, 1)
-				hero.global_position = stood + away.normalized() * off
+				var away := (stood4 - b4b.cell_to_world(sq.cell)) * Vector3(1, 0, 1)
+				hero.global_position = stood4 + away.normalized() * off
 			shows = maxi(shows, b4b.get_children().filter(func(n: Node) -> bool: return n is DropWarning).size())
 			if moved and String(sq.special) == "":
 				break
 		b4b.tick_combat(0.1, Rig.rows(hero))
 		left += b4b.get_children().filter(func(n: Node) -> bool: return n is DropWarning and not n.is_queued_for_deletion()).size()
-		var landed := Vector2(b4b.cell_to_world(sq.cell).x - stood.x, b4b.cell_to_world(sq.cell).z - stood.z).length()
+		var landed := Vector2(b4b.cell_to_world(sq.cell).x - stood4.x, b4b.cell_to_world(sq.cell).z - stood4.z).length()
 		fair = fair and moved and not bool(sq.lurk) and landed < 1.6 and (hero.hp < hq) == (off < 1.0)
 		fell.append("he %.1f m from the place: she lands %.2f m from it, health %.0f to %.0f" % [off, landed, hq, hero.hp])
 		b4b.prepare_for_teardown()
 		holder.remove_child(b4b)
 		b4b.free()
-	_ok("S4b", fair, "She lands where he stood when she let go: one step away saves him, half a step does not", "; ".join(fell))
+	_ok("S4b", fair, "She lands where he stood4 when she let go: one step away saves him, half a step does not", "; ".join(fell))
 	_ok("S4c", shows == 1 and left == 0, "Her shadow is there while she comes, and gone when she has landed", "at most %d at once, %d left over" % [shows, left])
 
 	# ---------------------------------------------------------------- S5b a bite that misses leaves no venom, one that lands does
