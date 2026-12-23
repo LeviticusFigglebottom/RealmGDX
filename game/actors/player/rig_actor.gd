@@ -1803,12 +1803,7 @@ func receive_hit(info: Dictionary) -> StringName:
 			var bc := CombatRules.block_cost(float(info.damage), family, stance, mode, caught_on())
 			if info.get("guard_break", false) or vitals.is_winded() or float(bc.cost) > vitals.stamina:
 				vitals.spend(float(bc.cost))
-				var broken := CombatData.vitals().get("guard", {}).get("guard_break", {}) as Dictionary
-				fsm.stagger(float(broken.get("time", 0.9)))
-				if vitals.is_winded():
-					# He gets a breath as he finds his feet, or a foe with a steady hand breaks the same guard for ever.
-					vitals.winded = minf(vitals.winded, float(broken.get("time", 0.9)))
-					vitals.second_wind = float(broken.get("second_wind", 0.0))
+				fsm.stagger(float((CombatData.vitals().get("guard", {}).get("guard_break", {}) as Dictionary).get("time", 0.9)))
 				_pending_knock += push * float(info.knock) * 0.8
 				noise.emit(&"guard_break", global_position)
 				emit_anim_event(&"block_impact", {result = &"guard_break", point = info.get("point", global_position), heavy = info.heavy})

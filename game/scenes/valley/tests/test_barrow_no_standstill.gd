@@ -3,10 +3,13 @@ extends SceneTree
 ## never struck, and under a guard that broke a hundred times). In the live valley, seed 11, one goblin at a time:
 ##   ST1  a goblin at the last of its health, before him in a corner: it gets away, or it turns and its blow lands; it never
 ##        begins a blow and breaks it off
+##        (Before the repair this goblin does nothing at all here. In the played run it began a blow every 1.3 s and broke it off
+##        to flee: this stands in for that, and does not show it.)
 ##   ST2  a goblin on its way round, in reach of him on uneven ground, strikes
 ##   ST2b a skeleton on the brink, he in the water below it: it strikes, or comes down to him
 ##   ST3  winded, his back to a wall, his guard just broken: before the next blow falls he can step away, dodge, shove, cut
 ##        and strike hard, each tried by itself
+##        (a guard on the rule, not on a repair: it held before too)
 ## godot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_barrow_no_standstill.gd
 
 const CORNER := Vector3(8188.4, 2.5, -18.9)
