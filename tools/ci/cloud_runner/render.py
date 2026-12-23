@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+import json,glob,time,collections,os,sys
+R='/home/user/gt7'; H='/home/user/gt7/out/docs/cloud'
+D=json.load(open(R+'/desc.json')); res=collections.defaultdict(list)
+if os.path.exists(R+'/results.jsonl'):
+    for l in open(R+'/results.jsonl'): o=json.loads(l); res[o['req']].append(o)
+left=collections.Counter()
+for f in glob.glob(R+'/jobs/*.json')+glob.glob(R+'/jobs/*.run'):
+    try: left[json.load(open(f))['req']]+=1
+    except Exception: pass
+now=time.strftime('%Y-%m-%d %H:%M UTC',time.gmtime()); status=[]
+import re
+def wide(o):
+    try: L=open(f"{R}/logs/{o['id']}.log",errors='replace').read().splitlines()
+    except Exception: return o['fails']
+    f=[l.strip()[:420] for l in L if (re.search(r'\bFAIL(ED)?\b|\bBAD\b',l) and not re.search(r'\b0 (FAIL|failed)|FAIL(S|ED)?[:=]? 0\b',l,re.I)) or l.startswith('SCRIPT ERROR') or 'Parse Error' in l]
+    return f[:14]
+SHA={'pl3':'b39e1a4d','pl3b':'a3cfded7','pl3c':'85539dd1','pl3d':'5ab9c11b'}
+def sh(o,d): return f" [{SHA[o['tree']]}]" if d.get('shas') and o['tree'] in SHA else ''
+def bad(o): return o['rc']!=0 or o['se']
+def vd(o): return 'does not exist there' if o['rc']=='absent' else ('green' if not bad(o) else f"RED too (rc {o['rc']}): "+(' // '.join(x[:200] for x in wide(o)[:4]) or 'no FAIL line'))
+for q,d in D.items():
+    rs=res[q]; base=[o for o in rs if o['id'].endswith('_base')]; own=[o for o in rs if not o['id'].endswith('_base')]
+    bb=collections.defaultdict(list)
+    for b in base: bb[b['suite']].append(b)
+    by=collections.OrderedDict()
+    for o in own: by.setdefault(o['suite'],[]).append(o)
+    v2=lambda v:[o for o in v if not (o['rc'] in(-9,137) and any(not bad(x) for x in v))]
+    red=[s for s,v in by.items() if any(bad(o) for o in v2(v)) and not (d.get('lastcounts') and not bad(v[-1]))]; green=[s for s in by if s not in red]
+    st='FINAL' if left[q]==0 else f'in work, {left[q]} to go'
+    out=[f'# RES {q}',f'- **{st}**, GT7, {now}. {d["what"]}','- Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch\'s own sources.',f'- **{len(green)+d.get("oldgreen",0)} green, {len(red)} red.** SCRIPT ERROR lines: {sum(o["se"] for o in own)}. Orphan or leak lines: {sum(1 for o in own if o["orph"])} suites.']
+    p=f'{R}/notes/{q}.md'
+    if os.path.exists(p): out+=['',open(p).read().rstrip()]
+    out+=['','## Red']
+    for s in red:
+        for o in by[s]:
+            out.append(f"- `{s}`{sh(o,d)} rc {o['rc']}{' (guard: cut for time)' if o['rc']==124 else ' (killed, memory?)' if o['rc'] in(137,-9) else ''}, {o['secs']} s, {o['se']} SCRIPT ERROR, peak {o['peak']} MB, {'alone' if o['alone'] else str(o['beside'])+' beside at start'}"+('' if bad(o) else ' **green this time**'))
+            if bad(o):
+                out+=['    - '+l.replace('/home/user/w/','') for l in wide(o)] or ['    - no FAIL line; last lines:']+['    - '+l.replace('/home/user/w/','') for l in o['tail']]
+        if d.get('base'): out.append(f"    - {d['base']}: "+('; '.join(vd(b)+f" {b['secs']} s" for b in bb[s]) if bb[s] else 'still to run'))
+    if not red: out.append('none')
+    if d.get('shas'):
+        for t in dict.fromkeys(by[s][-1]['tree'] for s in green):
+            out+=['',f'## Green on {SHA.get(t,t)} (seconds)',', '.join(f"{s} {by[s][-1]['secs']}" for s in green if by[s][-1]['tree']==t)]
+    else: out+=['','## Green (seconds)',', '.join(f"{s} {by[s][0]['secs']}"+(f" x{len(by[s])}" if len(by[s])>1 else '')+(' (orphans/leak lines)' if any(o['orph'] for o in by[s]) else '') for s in green) or 'none yet']
+    if d.get('tail'): out+=['',d['tail']]
+    open(f'{H}/gate/RES_{q}.md','w').write('\n'.join(out)+'\n')
+    if left[q]: status.append(f'{q}: {len(green)} green, {len(red)} red, {left[q]} to go')
+open(R+'/status.txt','w').write('; '.join(status) or 'queue empty')

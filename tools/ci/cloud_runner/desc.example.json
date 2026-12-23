@@ -1,0 +1,52 @@
+{
+ "1223_181525_weapons-slopesB2": {
+  "what": "claude/prod-slopes-keep ff485b58d, one suite.",
+  "base": ""
+ },
+ "1223_172749_motion-stand": {
+  "what": "claude/prod-motion-stand 4793f1edd, the named suites.",
+  "base": ""
+ },
+ "1223_155637_one-playtest3": {
+  "what": "claude/pc-playtest3, the core profile, **rows 1 to 228** (GT3 has 229 to 457 in its own file). Begun on b39e1a4d5; since 17:03 UTC on **a3cfded76** (lead, 12:02 ET), with the eight suites the lead names run there again or for the first time. Every row says its commit. Since 17:41 UTC on **85539dd18** (lead, 12:36 ET). The frozen **5ab9c11bf** (lead, 13:48 ET): the eight suites named there and the three series alone.",
+  "base": "claude/one 818bd4e47",
+  "shas": 1,
+  "lastcounts": 1
+ },
+ "1223_150748_weapons-slopesMD": {
+  "what": "claude/prod-slopes-keep dc2e9abb1, the named suites.",
+  "base": ""
+ },
+ "1223_145422_weapons-slopesMB": {
+  "what": "claude/prod-slopes-keep e8a77e759, the named suites.",
+  "base": ""
+ },
+ "1223_145409_weapons-slopesMA": {
+  "what": "claude/prod-slopes-keep e8a77e759, the named suites.",
+  "base": ""
+ },
+ "1223_132446_weapons-slopes4": {
+  "what": "claude/prod-slopes-keep 5f029402e, the named suites.",
+  "base": "the base pc-one-batch2 9f1d60db6"
+ },
+ "1223_124256_weapons-slopes": {
+  "what": "claude/prod-slopes-keep 348afa4fe, the named suites.",
+  "base": "the base pc-one-batch2 9f1d60db6"
+ },
+ "1223_181726_one-trunk": {
+  "what": "claude/one 5db69a54a, the core profile, whole (after the playtest's round, as asked).",
+  "base": "claude/one before it, 818bd4e47"
+ },
+ "z-next4_core": {
+  "what": "**Closed 18:22 UTC: claude/one has moved to 5db69a54a, whose whole core runs in RES_1223_181726_one-trunk.md.** claude/cloud-z-next4, the core profile, begun on bda6215b3 and since 12:41 UTC on **818bd4e47** (only tests differ; 457 rows; the lead's word of 06:45 ET). Left out: the 33 rows STATUS_Z names as green there (11:30 UTC). First life_law, voice_slips, war_march and small_crown, which Z wants again; last the rows that were green on next3's f8bf3087c. Not run here: the rows named neither green nor red.",
+  "base": "claude/one 022f0390",
+  "lastcounts": 1
+ },
+ "1223_072905_one-batch1": {
+  "what": "claude/pc-one-batch1 5bd352fbf, the named suites; test_ways_ridden as its seven sets. **Closed by the lead (06:45 ET): batch 3 takes its place.** What follows is all that was run.",
+  "base": "claude/one 022f0390"
+ },
+ "1223_024748_lead-one": {
+  "what": "**Closed 14:26 UTC: superseded.** claude/one is 818bd4e47 now, and its whole core profile runs in RES_z-next4_core.md. On the old 022f03905 one row of this half ran, and the rows that serve there as the base of a red."
+ }
+}
