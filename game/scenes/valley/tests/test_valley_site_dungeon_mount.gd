@@ -432,7 +432,8 @@ func _region_on() -> void:
 	await _frames(5)
 	await _held_out(lv)
 	await _frames(5)
-	_ok(prompt_at_entry == "" and not lv._in_dungeon and not ValleyWorld.in_dungeon(lv.player_actor.global_position),
+	# (it used to act without a word; since 23 December the HUD says what the key does there too)
+	_ok(prompt_at_entry == "[E] Climb out into the open" and not lv._in_dungeon and not ValleyWorld.in_dungeon(lv.player_actor.global_position),
 		"SM2 at the entry the key is the way out (prompt '%s', out at %s)" % [prompt_at_entry, lv.player_actor.global_position])
 	var had := _loose(vw)
 	sd.clear()
