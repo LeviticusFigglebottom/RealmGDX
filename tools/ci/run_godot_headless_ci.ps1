@@ -628,6 +628,8 @@ $godotSuites = @(
     @{ Name = "test_db_kinds_e2e"; Script = "res://scenes/valley/tests/test_db_kinds_e2e.gd" },
     # Whoever opens a hoard wakes its keeper: sound, turn, and two seconds before it may strike (barrow and site level).
     @{ Name = "test_hoard_wakes"; Script = "res://scenes/valley/tests/test_hoard_wakes.gd" },
+    # No body stands or walks with its shoulders in the rock, and none is shut in by its width: every kind, every pack room.
+    @{ Name = "test_wide_bodies"; Script = "res://world/dungeons/tests/test_wide_bodies.gd" },
     # Cloud DB life after: the model, caps, planted faults and the save (unit + ValleySession), then from New Journey with the
     # region on: a site cleared over the CommandBus, nights at the Flagon, the town's talk, the mouth and the banner (~4 min).
     @{ Name = "test_db_site_after"; Script = "res://world/dungeons/db/tests/test_db_site_after.gd" },

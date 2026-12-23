@@ -999,8 +999,8 @@ func sync_blockers(slot: int) -> Array:
 			cleared[String(id)] = true
 			done.append(String(id))
 			var foes: Variant = st.get("bestiary", null)
-			if foes is DungeonBestiary and is_instance_valid(foes) and (foes as DungeonBestiary).paths != null:
-				(foes as DungeonBestiary).paths.open_door(String(id))
+			if foes is DungeonBestiary and is_instance_valid(foes):
+				(foes as DungeonBestiary).door_opened(String(id))
 			for b: Dictionary in built.blockers:
 				if String(b.id) == String(id):
 					var lo: Vector3i = (b.lo as Vector3i) - origin

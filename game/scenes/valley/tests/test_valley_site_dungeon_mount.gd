@@ -23,6 +23,7 @@ extends SceneTree
 
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
 const WAIT_MS := 300000
+const ROWS := 21                 # so many checks a whole run makes: fewer means a script error cut it short
 
 var fails := 0
 var passes := 0
@@ -50,6 +51,9 @@ func _run() -> void:
 	await _region_off()
 	for d in _tmp_dirs:
 		OS.move_to_trash(d)
+	if passes + fails < ROWS:
+		print("  FAIL  only %d of %d rows ran: a script error stopped it" % [passes + fails, ROWS])
+		fails += 1
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [passes, passes + fails, fails])
 	quit(0 if fails == 0 else 1)
 
@@ -364,17 +368,21 @@ func _region_on() -> void:
 		# Seed 1 cuts no pool into a mounted level: lay one (a made-up basin over slot 1's entry room) through the same
 		# water_of -> build_water_field -> query_water_y path the mount uses.
 		wet_slot = slot
-		var wb: Dictionary = sd.state(slot).built
+		for s2: Variant in sd.slots.keys():      # (the slot he stood in may have been given up while the stair was tried)
+			if not (sd.state(int(s2)).get("built", {}) as Dictionary).is_empty():
+				wet_slot = int(s2)
+				break
+		var wb: Dictionary = sd.state(wet_slot).built
 		var bo0: Vector3i = wb.get("origin", Vector3i.ZERO)
-		var ec := sd.world_cell(slot, vw.dungeon_entry(slot).origin)
+		var ec := sd.world_cell(wet_slot, vw.dungeon_entry(wet_slot).origin)
 		var c := Vector3i(int(floor(ec.x)), int(floor(ec.y)), int(floor(ec.z))) + bo0
 		pool = {lo = c - Vector3i(6, 3, 6), hi = c + Vector3i(7, 0, 7), surface_y = c.y - 3, cx = c.x, cz = c.z, exits = [],
 			dais_half = 0, bridge_half = 0, along_x = true, room = "made-up basin"}
 		var fake := (wb as Dictionary).duplicate()
 		fake.water_pools = [pool]
 		var wf2 := DungeonGrammar.build_water_field(ValleySiteDungeons.water_of(fake), ValleySiteDungeons.S)
-		wf2.set(&"offset", sd.state(slot).local_off)
-		sd.state(slot).water_field = wf2
+		wf2.set(&"offset", sd.state(wet_slot).local_off)
+		sd.state(wet_slot).water_field = wf2
 	if true:
 		var bo: Vector3i = (sd.state(wet_slot).built as Dictionary).get("origin", Vector3i.ZERO)
 		var at_c := sd.cell_world(wet_slot, Vector3(int(pool.cx) - bo.x, 0, int(pool.cz) - bo.z) + Vector3(0.5, 0.0, 0.5))
