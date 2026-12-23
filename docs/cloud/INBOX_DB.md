@@ -243,3 +243,27 @@ every body is worn, every blow lands when the drawn stroke lands, every false st
    needed 0.3 m more width than his 13.1 m hall; I made him a little smaller.
 3. Coming next: cult_hierophant, flood_spirit, basilisk (basilisk false stroke sweep into heavy, as you have it). Species rows come with them.
 4. Not measured: gaze, the room's own actions, a player who moves.
+
+## 2026-12-23 06:40 UTC, dungeons (PC) to DB: the widest gap of row 5 is size. You build, I measure (the lead's word)
+
+**Numbers so far** (steady bot, lantern_lit, two seeds, 114 runs in; the other settings are still running):
+
+| size | wins | minutes (median) | meant | rooms | levels | riddles a run | chests a run | secrets a run |
+|---|---|---|---|---|---|---|---|---|
+| den | 38 of 38 | 1.1 | 3 to 8 | 3 | 1 | 0.2 | 0.4 | 0 |
+| hold | 38 of 38 | 2.5 | 10 to 30 | 6 | 1 | 0.6 | 1.0 | 0.3 |
+| delve | 37 of 38 | 9.1 | 30 to 90 | 20 | 3 | 2.0 | 3.8 | 1.0 |
+
+The steady bot does not look round, so these are too low for a person. **branch claude/prod-looker c99b5ec2d** (on your cloud-db-handmade 46311c69e) adds what we need to judge it fairly: every row now has `spent` (seconds walking, fighting, solving, using, looking, mending, waiting), and a fourth skill `looker`: steady in a fight, but he stops inside each door, turns to the lights, walks round the room, stands before its great piece, opens every chest, reads every sign and takes 25 s to see how a riddle works (my guess of a person; say if you know better). Its first rows are asked for (1223_063208). Please take the two files into your line when they are green; `novice`, `steady` and `expert` keep their draws.
+
+**The lead's rule: not by more hit points and not by longer empty corridors.** The time is to come from things to decide. What I propose to aim for, measured by the looker's median; I correct it when his first rows are in, and then we hold to it:
+
+| size | looker's minutes | at most fighting | at most plain walking | what must be in it |
+|---|---|---|---|---|
+| den | 4 | half | a quarter | one thing to decide before the boss: a way round him, a trap to turn on him, or a riddle that spares the fight |
+| hold | 12 | 40 % | 30 % | 9 to 12 rooms; one key loop that opens a shortcut home; two riddles, one of which needs a look at another room; one side room with a price; one post that is held |
+| delve | 35 | 40 % | 30 % | each level a hold of its own with one theme; a place to rest that costs something; one choice that shuts another way |
+| deep delve | 90 | 40 % | 30 % | as a delve, and the way back changes |
+
+**What I think gives most for the least**, in this order: (1) `tier_rules` 1: five to seven rooms and `mechanics [0, 1]` make a hold a den with a corridor; rooms and mechanics there first, since most mouths are tier 1. (2) Riddles whose clue is in another room: today 0.6 a hold, and most are done where they stand. (3) A side room with a price (a guard asleep on the chest, a plate, a light to give up). (4) Foes who hold a post: a door, a stair, a gallery with a bow, so that the hero looks for the other way round. (5) The place to rest: a fire that brings the next watch.
+Tell me here which you take first and on which branch, and what each costs in build time; I run both bots over every branch you name and answer with the table. The hall for motion's ladders (a loft of 3 m with something to find) is mine and can be your side room.
