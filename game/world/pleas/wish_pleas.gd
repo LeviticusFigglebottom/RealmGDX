@@ -204,7 +204,7 @@ static func decorate(lv: Node, vp: ValleyPleas, out: Dictionary, npc: int, key: 
 			if (h["after"] as Dictionary).is_empty() or OneVoice.spoken(out):
 				continue
 			var lines: Array = out.get("lines", [])
-			lines.append({"who": npc, "text": String(h["after"]["body"]), "kind": "pleas"})
+			lines.append({"who": npc, "text": String(h["after"]["body"]), "kind": "pleas", "wish": true})
 			out["lines"] = lines
 			vp._heard_out(lv, h["run"])
 		if here.any(func(h: Dictionary) -> bool: return String(h["run"]["state"]) == "asked" and String(h["role"]) == "a"):      # he has given his word: it is not asked again
