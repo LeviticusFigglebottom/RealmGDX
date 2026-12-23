@@ -117,6 +117,7 @@ func _run() -> void:
 		if int(roster.slots_by_site_id[id]) == slot:
 			sid = String(id)
 	var rec := SiteDungeonRecord.from_dict({site_id = sid, seed = 7000 + int(_arg("seed", "11")) * 131, kind = kind, tier = tier, size = size})
+	rec["size"] = size                         # (from_dict keeps no size; a record's own size wins: SiteSize.band_of)
 	var plan := SiteDungeonPlanner.plan(rec, DungeonRoster.resolve_knobs({}))
 	(roster.plans_by_site_id as Dictionary)[sid] = plan
 	sd = vw.site_dungeons
@@ -553,6 +554,9 @@ func _back_in(ent: Dictionary) -> bool:
 	if Vector2(_me().x, _me().z).distance_to(m) > 60.0:
 		print("PLAY_OUTSIDE woke %.0f m from the mouth" % Vector2(_me().x, _me().z).distance_to(m))
 		return false
+	var t0 := Time.get_ticks_msec()
+	while p.v.world.is_held(p.v.player_actor) and Time.get_ticks_msec() - t0 < 300000:      # (the veil is up: he waits)
+		await p.frames(1)
 	await p.go(Vector3(m.x, 0.0, m.y), 1.0, false)
 	p.look_at(Vector3((ent["pos"] as Vector2).x, 0.0, (ent["pos"] as Vector2).y))
 	await p.frames(10)
@@ -607,7 +611,7 @@ func _finish(kind: String, size: String, tier: int, plan: Dictionary) -> void:
 		out["secrets_opened"] = (st.get("secrets_opened", []) as Array).size()
 		out["puzzles_solved"] = (st.get("puzzles_solved", []) as Array).size() if st.get("puzzles_solved") is Array else 0
 	out["kind"] = kind
-	out["size"] = size
+	out["size"] = SiteSize.band(plan)          # the size that was built
 	out["tier"] = tier
 	out["levels"] = (plan.levels as Array).size()
 	out["rooms"] = "%d/%d" % [seen, rooms]
