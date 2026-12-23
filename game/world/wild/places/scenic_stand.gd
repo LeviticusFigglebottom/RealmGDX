@@ -90,6 +90,10 @@ static func middle(at: Vector3, yaw: float, form: String) -> Vector3:
 
 func tend(eyes: Array[Vector3], night: float) -> void:
 	_night = night
+	for id: String in _up:
+		var dark := (_up[id] as Node3D).get_node_or_null(ScenicView.NIGHT_PART) as Node3D
+		if dark != null:
+			dark.visible = night > 0.4
 	for r in rows:
 		var id := String(r["id"])
 		var at: Vector3 = r["at"]
@@ -130,13 +134,15 @@ func _start(r: Dictionary) -> void:
 			g[j * Forms.GRID + i] = (float(world.call(&"ground_y_at", mid.x + q.x, mid.z + q.z)) - y0) if is_instance_valid(world) else 0.0
 	var out: Array = [{}]
 	r["mid"] = Vector3(mid.x, y0, mid.z)
-	var task := WorkerThreadPool.add_task(_shape.bind(form, int(r["key"]), g, out), false, "scenic form")
+	var task := WorkerThreadPool.add_task(_shape.bind(form, int(r["key"]), g, out, visuals), false, "scenic form")
 	_busy[String(r["id"])] = {"task": task, "row": r, "out": out}
 
 
-static func _shape(form: String, key: int, g: PackedFloat32Array, out: Array) -> void:
+static func _shape(form: String, key: int, g: PackedFloat32Array, out: Array, p_visuals := false) -> void:
 	var t0 := Time.get_ticks_usec()
 	var made := Forms.make_form(form, key, g)
+	if p_visuals and made.has("kit"):
+		ScenicView.grow_trees(made)
 	made["ms"] = float(Time.get_ticks_usec() - t0) / 1000.0
 	out[0] = made
 
@@ -145,7 +151,7 @@ func _set_down(r: Dictionary, made: Dictionary) -> void:
 	var t0 := Time.get_ticks_usec()
 	if _up.has(String(r["id"])):
 		_drop(String(r["id"]))
-	var node := build(made, visuals, material(), pool_material())
+	var node := build(made, visuals, material(), pool_material(), _woods_mats() if made.has("kit") and visuals else [])
 	node.name = "Scenic_" + String(r["form"])
 	add_child(node)
 	node.global_transform = Transform3D(Basis(Vector3.UP, float(r["yaw"])), r["mid"])
@@ -175,9 +181,12 @@ func _set_down(r: Dictionary, made: Dictionary) -> void:
 
 
 ## The form's node: its mesh, its water, its walls. Used by the studio as well.
-static func build(made: Dictionary, p_visuals: bool, mat: Material, pool_mat: Material) -> Node3D:
+static func build(made: Dictionary, p_visuals: bool, mat: Material, pool_mat: Material, woods: Array = []) -> Node3D:
 	var node := Node3D.new()
-	if p_visuals:
+	if p_visuals and made.has("kit"):
+		ScenicView.dress(node, made, woods[0], woods[1], pool_mat)
+		ScenicView.stand_trees(node, made, woods[0])
+	elif p_visuals:
 		var a: Array = made["arrays"]
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
@@ -237,6 +246,12 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, pool_mat: Ma
 		body.add_child(cs)
 	node.add_child(body)
 	return node
+
+
+## The country's own materials for trees and for what glows (the second kit's forms wear them).
+func _woods_mats() -> Array:
+	var ow: Object = world.get(&"overworld")
+	return [ow.call(&"tree_material"), ow.call(&"glow_material")]
 
 
 func material() -> ShaderMaterial:

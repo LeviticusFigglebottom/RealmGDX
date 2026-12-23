@@ -187,7 +187,9 @@ func limb(pts: PackedVector3Array, rad: PackedFloat32Array, role: String, sides:
 			var b := lo[s2]
 			var e := hi[s]
 			var f := hi[s2]
-			var nm := (b - a).cross(e - a) + (f - b).cross(f - e)
+			# Both halves turned the same way: the second was (f - b) x (f - e), which took the first away again, so that a side
+			# of an even limb was lit up to 90 degrees off, or left out (cloud Y, 2026-12-23).
+			var nm := (b - a).cross(e - a) + (f - e).cross(f - b)
 			var mid := (a + b + e + f) * 0.25
 			if nm.length() < 1e-9:
 				continue

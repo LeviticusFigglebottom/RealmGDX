@@ -45,10 +45,20 @@ country has six lands (birch hills, highland moor, mixed forest, pine upland, te
 | `basket_shop` | a limestone needle 13 m tall with trees for hair | the basket and its rope | - |
 | `leashed_stone` | a rock 9 m up on a ship's chain | it rides and tugs, pebbles rise | - |
 
+## The 44 of the second kit (session 5, joined 2026-12-23)
+
+`game/world/wild/scenic/scenic_forms_a|b|c.gd`, one function a place, on `scenic_kit.gd` over the nature lane's toolkit, in the woods' own material: butter_hole, chamois_stair, clock_house, dew_mirror, drowned_light, elephants_road,
+ember_nursery, frog_choir, glass_footprints, glow_stair, horse_poles, judges_baobab, kings_picnic, ladder_tree, last_garden, listening_heads, long_table, moss_king, needle_bridge, organ_cave, palm_of_debts, petal_weir,
+piano_field, poppy_line, post_office, puffin_parliament, rose_window, salt_widow, sauna_for_the_dead, sharing_stone, ship_of_birds, silt_library, singing_slope, sky_drum, slow_drop, staircase_house, stilt_shrine,
+sulphur_garden, the_waltz, tide_chapel, tuning_field, upside_down_boat, widows_benches, wolf_mother. Nothing of these moves yet. Known to be weak: `widows_benches` (its sea reads as a lake), `horse_poles` and `piano_field`
+(low, the harpsichord is lost from afar), `moss_king` (the face reads only in profile), `poppy_line` (ends as a rectangle). None of them stands in a land the country shows today (seeds 5 and 11), so none was tried live.
+
+**In work** (session 5, `claude/cloud-y-forms-six`): agate_log, combed_gold, flowering_boots, hand_wall, lace_lady, red_thread. A cairn stands there until then.
+
 Code: `game/world/wild/places/scenic_forms.gd` and `scenic_forms_b.gd` (the shapes, on workers), `scenic_stand.gd` (up within 260 m, gone beyond 330 m), shades in
 `data/themes/fantasy/lands/scenic_palette.json`, shader `scenic_form.gdshader`. The woods keep off their ground (`NaturePlaces.hold`). They turn
 their open side to the nearest road, stand on the most level ground there is, follow what slope is left, and are found from as far off as they are tall and strange (60 to 170 m).
-To look at them: `scenic_studio.gd` (its head says how). Every other scenic place still has a plain cairn.
+Either kit is stood up by `scenic_stand.gd`. To look at them: `scenic_studio.gd` (its head says how).
 
 Sounds wanted (AU): shirts beating, the swing's rope, glass knocking on glass, crows at the wedding; later bells (`bell_field`), the blowhole's note, the
 booming dune, frogs that begin one by one.

@@ -52,6 +52,8 @@ func _run() -> void:
 	root.add_child(cam)
 	cam.make_current()
 	var stand := ScenicStand.new()
+	var ow := VoxelOverworld.new()
+	var mats: Array = [ow.tree_material(), ow.glow_material()]
 	Forms.warm()
 	var only := String(a.get("only", "")).split(",", false)
 	for id: String in Forms.forms():
@@ -59,8 +61,10 @@ func _run() -> void:
 			continue
 		var t0 := Time.get_ticks_usec()
 		var made := Forms.make_form(id, int(a.get("key", "7")))
+		if made.has("kit"):
+			ScenicView.grow_trees(made)
 		var ms := float(Time.get_ticks_usec() - t0) / 1000.0
-		var node := ScenicStand.build(made, true, stand.material(), stand.pool_material())
+		var node := ScenicStand.build(made, true, stand.material(), stand.pool_material(), mats if made.has("kit") else [])
 		root.add_child(node)
 		var floor_mi := MeshInstance3D.new()
 		var pm := PlaneMesh.new()
@@ -89,7 +93,7 @@ func _run() -> void:
 			bm.mesh = cap
 			node.add_child(bm)
 			bm.position = (b["at"] as Vector3) + Vector3(0, 0.14, 0)
-		var box := (node.get_node("Form") as MeshInstance3D).mesh.get_aabb()
+		var box := (node.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh.get_aabb()
 		var tris := (made["arrays"][Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
 		print("FORM %s: %d triangles, %.0f ms, %s, %d walls, %d beasts" % [id, tris, ms, str(box.size.snappedf(0.1)), (made["solids"] as Array).size(), (made["beasts"] as Array).size()])
 		var r := maxf(float(made["radius"]), box.size.y * 0.62)
@@ -109,4 +113,5 @@ func _run() -> void:
 		node.queue_free()
 		await process_frame
 	stand.free()
+	ow.free()
 	quit()

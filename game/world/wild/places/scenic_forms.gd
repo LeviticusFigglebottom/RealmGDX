@@ -12,8 +12,8 @@ const METAL := 6.0
 const LAMP := 7.0
 const HANGS := 0.5             # added to a material: swings from UV2 as one piece
 const RIDES := 0.75            # ... rides up and down
-const GRID := 17               # the ground's samples each way
-const GRID_M := 16.0           # ... out to so many metres from the middle
+const GRID := 33               # the ground's samples each way
+const GRID_M := 20.0           # ... out to so many metres from the middle
 
 ## A place's form: which way in, how wide, how far off it is made out (metres). Its method is `_f_<id>`.
 static var _forms: Dictionary = {}
@@ -27,8 +27,8 @@ static func forms() -> Dictionary:
 		var out := {}
 		for id: String in ((own as Dictionary).get("forms", {}) as Dictionary if own is Dictionary else {}):
 			var d: Dictionary = ((own as Dictionary)["forms"] as Dictionary)[id]
-			var sp: Array = d["spot"]
-			var f := {"spot": Vector3(float(sp[0]), float(sp[1]), float(sp[2])), "radius": float(d["radius"]), "seen": float(d["seen"]), "tall": float(d["tall"])}
+			var sp: Array = d.get("spot", [0.0, 0.0, 0.0])
+			var f := {"spot": Vector3(float(sp[0]), float(sp[1]), float(sp[2])), "radius": float(d["radius"]), "seen": float(d["seen"]), "tall": float(d["tall"]), "kit": bool(d.get("kit", false))}
 			if d.has("bare"):
 				var q: Array = d["bare"]
 				f["bare"] = Rect2(float(q[0]), float(q[1]), float(q[2]), float(q[3]))
@@ -58,6 +58,7 @@ static func has_form(id: String) -> bool:
 ## The shades, read once on the main thread before any worker asks (warm()).
 static func warm() -> void:
 	forms()
+	ScenicPieces.groups()
 	if _roles.is_empty():
 		var own: Variant = ThemeData.load_json("lands/scenic_palette.json")
 		var all: Dictionary = (Plants.palette()["pieces"] as Dictionary).duplicate()
@@ -67,6 +68,11 @@ static func warm() -> void:
 
 
 static func make_form(id: String, key: int, ground := PackedFloat32Array(), level := NEAR) -> Dictionary:
+	var f: Dictionary = forms()[id]
+	if bool(f["kit"]):                                    # one of the second kit's (world/wild/scenic): the place's own spot is its origin
+		var made := ScenicPieces.make(id, key, func(x: float, z: float) -> float: return height_in(ground, x, z), level)
+		made.merge({"kit": true, "lights": [] as Array[Dictionary], "beasts": [] as Array[Dictionary], "spot": f["spot"], "radius": f["radius"]})
+		return made
 	var m: RefCounted = (load("res://world/wild/places/scenic_forms_b.gd") as GDScript).new()
 	m.set(&"sd", key)
 	m.set(&"lod", level)
@@ -76,7 +82,6 @@ static func make_form(id: String, key: int, ground := PackedFloat32Array(), leve
 	var out: Dictionary = m.call(&"result")
 	for k: String in ["solids", "water", "lights", "beasts", "swing", "ride", "lamp"]:
 		out[k] = m.get(StringName(k))
-	var f: Dictionary = forms()[id]
 	out["spot"] = f["spot"]
 	out["radius"] = f["radius"]
 	return out
@@ -94,14 +99,18 @@ static func lamp_shade(role: String) -> Color:
 
 ## The ground's height at (x, z) of the form, against its middle.
 func gy(x: float, z: float) -> float:
-	if grid.size() < GRID * GRID:
+	return height_in(grid, x, z)
+
+
+static func height_in(hs: PackedFloat32Array, x: float, z: float) -> float:
+	if hs.size() < GRID * GRID:
 		return 0.0
 	var fx := clampf((x / GRID_M + 1.0) * 0.5 * float(GRID - 1), 0.0, float(GRID - 1) - 0.001)
 	var fz := clampf((z / GRID_M + 1.0) * 0.5 * float(GRID - 1), 0.0, float(GRID - 1) - 0.001)
 	var i := int(fx)
 	var j := int(fz)
-	var a := lerpf(grid[j * GRID + i], grid[j * GRID + i + 1], fx - float(i))
-	var b := lerpf(grid[(j + 1) * GRID + i], grid[(j + 1) * GRID + i + 1], fx - float(i))
+	var a := lerpf(hs[j * GRID + i], hs[j * GRID + i + 1], fx - float(i))
+	var b := lerpf(hs[(j + 1) * GRID + i], hs[(j + 1) * GRID + i + 1], fx - float(i))
 	return lerpf(a, b, fz - float(j))
 
 

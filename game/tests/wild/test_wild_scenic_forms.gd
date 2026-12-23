@@ -58,9 +58,10 @@ static func _faults(made: Dictionary) -> String:
 			return "a corner that is no number"
 		lo = minf(lo, q.y)
 		far = maxf(far, Vector2(q.x, q.z).length())
-	if lo > 0.05 or lo < -1.2:
+	var kit := made.has("kit")
+	if lo > 0.05 or lo < (-6.0 if kit else -1.2):
 		return "its lowest corner at %.2f" % lo
-	if far > float(made["radius"]) + 3.5:
+	if far > float(made["radius"]) + (14.0 if kit else 3.5):
 		return "reaches %.1f m of its %.1f" % [far, float(made["radius"])]
 	return ""
 
