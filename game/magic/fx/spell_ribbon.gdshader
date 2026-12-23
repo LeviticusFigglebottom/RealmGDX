@@ -238,7 +238,7 @@ void fragment() {
 	} else {
 		float band = 0.5 + 0.5 * sin(v_v * 90.0 + UV.x * 6.28 + v_seed);
 		ALBEDO = mix(c2, c1, band * 0.6 + 0.25 * v_v) * 0.9;
-		EMISSION = c0 * pow(v_v, 5.0) * 0.8 + c1 * fres * 0.35;      // the tips glow a sick green
+		EMISSION = c0 * pow(clamp(v_v, 0.0, 1.0), 5.0) * 0.8 + c1 * fres * 0.35;      // the tips glow a sick green
 		ROUGHNESS = 0.45;
 	}
 }

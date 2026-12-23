@@ -55,6 +55,7 @@ class Func:
         self.cls, self.name, self.line = cls, name, line
         self.params, self.ret, self.static, self.body = [], None, False, []
         self.outer = None          # a lambda: the function it stands in
+        self.rest = False          # its last parameter takes all that is left (...args)
 
 
 class Cls:
@@ -63,6 +64,7 @@ class Cls:
         self.extends, self.global_name = None, None
         self.vars, self.consts, self.funcs, self.inner, self.enums = {}, {}, {}, {}, {}
         self.signals, self.enum_values = set(), set()
+        self.signal_params = {}    # signal -> [(name, type)], for tools/signal_fit
 
     def label(self):
         return self.path if self.outer is None else self.outer.label() + "." + self.name
@@ -79,6 +81,7 @@ class Parser:
         self.t = tokenize(src)
         self.i = 0
         self.depth = 0
+        self.open = [-1]                                      # the indents of the blocks that are open here
         self.path = path
 
     def at(self):
@@ -137,9 +140,11 @@ class Parser:
                 if self.accept("extends"):
                     c.extends = self.type_name()
             elif v == "signal":
-                c.signals.add(self.next().v)
+                sig = Func(c, self.next().v, t.line)
+                c.signals.add(sig.name)
                 if self.is_("("):
-                    self.skip_parens()
+                    self.signature(sig)
+                c.signal_params[sig.name] = [(n, ty) for n, ty, _d in sig.params]
             elif v == "enum":
                 self.enum(c)
             elif v == "class":
@@ -235,7 +240,8 @@ class Parser:
         self.expect("(")
         self.depth += 1
         while self.at().v != ")":
-            self.accept("...")
+            if self.accept("..."):
+                f.rest = True
             name = self.next().v
             typ, default = None, None
             if self.accept(":="):
@@ -268,7 +274,10 @@ class Parser:
                 break
         else:
             ind = self.at().indent
+            self.open.append(ind)
             while ind > parent and self.at().k != "eof" and self.at().first and self.at().indent == ind:
+                if self.at().k == "op" and self.at().v in (",", ")", "]", "}"):
+                    break                                   # the call goes on, on a line of its own, as deep as the lambda's body
                 out.append(self.statement(ind))
                 while self.at().v == ";" and not self.at().first:
                     self.next()
@@ -276,6 +285,7 @@ class Parser:
                         out.append(self.statement(ind))
                 if not self.at().first:
                     break                                   # a lambda's body, closed by its call's bracket or comma
+            self.open.pop()
         self.depth = saved
         return out
 
@@ -530,8 +540,6 @@ class Parser:
             self.next()
         self.signature(f)
         self.expect(":")
-        j = self.i - 1                                       # the indent of the line the lambda opens on
-        while j > 0 and self.t[j].line == t.line and self.t[j - 1].line == t.line:
-            j -= 1
-        f.body = self.block(self.t[j].indent)
+        # Its body is deeper than the block it stands in; not always than its own line, which may be another lambda's last.
+        f.body = self.block(self.open[-1])
         return ("lambda", f)

@@ -240,6 +240,22 @@ Targets (proposed):
 - Total time: under 1 s off-thread.
 - Load: under 3 s.
 
+**What a save leaves in memory** (measured 2026-12-22, Linux headless, `tests/saves/probe_save_memory.gd`):
+
+A decoded save is about ten times its file: 4.7 MB on the disk is 37 MB decoded in the home valley, and 57 MB is
+490 MB in "A Land at War" (its quest director holds 8,243 quests, 47 MB of the file). So nobody keeps one:
+
+- The result of a save (`last_autosave_result`, `save_valley`) has an `envelope` without contents: the header, and per
+  chunk its tag, version, flags, CRC, offset and size.
+- "Is this file whole, and what is its serial?" (the ring, the next serial, the `.bak`, the check after a write) is
+  `SaveGame.check_file`: every length, flag, version and CRC, but the JSON is not decoded. Its answer is remembered
+  by the bytes (size and MD5, 32 of them, some 200 KB). A load still decodes and checks everything.
+- What `validate_file` remembers for the title and the launcher is handed to the load, not copied, and let go once a
+  journey has begun.
+- The copy of the session goes part by part as it becomes words, and is written without a second copy in between.
+
+`tests/saves/test_save_memory.gd` holds this: seven autosaves add at most 8 MB, ten saves with three F5 at most 40.
+
 **Size budget** (proposed; §15.1 already plans LZ4 per chunk above 50 MB):
 
 | Part | Budget | Notes |
@@ -375,7 +391,7 @@ folders) to a chunk.
 | `game/crime/simple_craft_sim.gd` | `LDGR` | slot | per-slot craft sessions and finished item ledger records |
 | `game/progression/progression_world.gd` | `PROG` | mixed | per-slot skills/companions/deeds/reputation + shared council votes (255) |
 | `game/scenes/valley/valley_map.gd` | `TRVL` | mixed | 2x2 km Living Valley topology, caravans, and biome seed state |
-| `game/scenes/valley/valley_session.gd` | `ENVELOPE` | - | composite Living Valley single-file Format-3 `.rlmsav` (`CHRN`, `PLYR`, `QDIR`, `TRVL`, `ECON`, `LDGR`, `PROG`, `CRIM`, `NOTB`, `VOXD`, `RSCH`, `KEYF`, `BUBL`, `GATH`, `LAIR`) |
+| `game/scenes/valley/valley_session.gd` | `ENVELOPE` | - | composite Living Valley single-file Format-3 `.rlmsav` (`CHRN`, `PLYR`, `QDIR`, `TRVL`, `ECON`, `LDGR`, `PROG`, `CRIM`, `NOTB`, `VOXD`, `RSCH`, `KEYF`, `BUBL`, `GATH`, `LAIR`). `TRVL` "home_land_seed": the seed of Belorgard's ground, decided when the journey begins (1; its own seed when the country is on) and only read afterwards; a save without it stands on the ground of its own world_seed |
 | `game/scenes/valley/valley_extended_save.gd` | `ENVELOPE` | - | Wave 6–10 extended Format-3 adapters (`VOXD` M13+gather voxels, `RSCH` Post-M14+core pillars+all 66/66 M12 sims across `InstitutionalRealmHub`/`RealmEnterpriseHub`/`RealmCivicMartialHub`/`RealmArtisansHub`/`RealmAgrarianHub`/`RealmCourtSpectacleHub`, `KEYF` EpochScrubber, `BUBL/STLH` stealth+heist, `GATH` full gather, `LAIR` lairs, `PLYR` hardship+prefs mirror) |
 | `game/world/institutions/institutional_realm_hub.gd` | `RSCH` | world | lazy facade over 12 flagship Tier-2 M12 institutional simulations (`to_dict`/`from_dict` with transactional rollback inside `ValleyExtendedSave` `RSCH`) |
 | `game/world/enterprise/realm_enterprise_hub.gd` | `RSCH` | world | lazy facade over 12 flagship Tier-2 M12 frontier/estate/craft/trade/mercenary simulations (`to_dict`/`from_dict` with transactional rollback inside `ValleyExtendedSave` `RSCH`) |
@@ -383,7 +399,7 @@ folders) to a chunk.
 | `game/world/artisans/realm_artisans_hub.gd` | `RSCH` | world | lazy facade over 12 flagship Tier-2 M12 guild & artisan craft simulations (`to_dict`/`from_dict` with transactional rollback inside `ValleyExtendedSave` `RSCH`) |
 | `game/world/agrarian/realm_agrarian_hub.gd` | `RSCH` | world | lazy facade over 9 Tier-2 M12 rural estate, harvest & agricultural works simulations (`to_dict`/`from_dict` with transactional rollback inside `ValleyExtendedSave` `RSCH`) |
 | `game/world/court_spectacle/realm_court_spectacle_hub.gd` | `RSCH` | world | lazy facade over the final 9 Tier-2 M12 court luxury, sanctuary, fauna & civic spectacle simulations (`to_dict`/`from_dict` with transactional rollback inside `ValleyExtendedSave` `RSCH`) |
-| `game/scenes/valley/valley_economy_save.gd` | `ENVELOPE` | - | WS7 valley adapters: `LDGR` (per-slot item ledger), `PROG` (progression), `TRVL` (player position, facing, loadout; road, wilderness, station and caravan state). The per-slot player record is schema 2 (`PLAYER_SCHEMA_VERSION`): `pos_mm` is a world position, `frame` says whether that is the valley of hamlet `hamlet_idx` or the paged country's one frame, and the dungeon stands at x = 8192; a schema 1 record (dungeon at x = 1400) is migrated when read (`migrate_player_slot`, docs/slice/b1/SAFETY.md). Optional `mouth` (region on, in a dungeon slot entered by a dungeon site's mouth): `{id, pos_mm, yaw_mrad, place, slot}`, the way out of that dungeon (`SettlementEntrances.to_save` / `from_save`, docs/slice/b1/ENTRANCES.md); records without it load as before |
+| `game/scenes/valley/valley_economy_save.gd` | `ENVELOPE` | - | WS7 valley adapters: `LDGR` (per-slot item ledger), `PROG` (progression), `TRVL` (player position, facing, loadout; road, wilderness, station and caravan state). The per-slot player record is schema 2 (`PLAYER_SCHEMA_VERSION`): `pos_mm` is a world position, `frame` says whether that is the valley of hamlet `hamlet_idx` or the paged country's one frame, and the dungeon stands at x = 8192; a schema 1 record (dungeon at x = 1400) is migrated when read (`migrate_player_slot`, docs/slice/b1/SAFETY.md). Optional `mouth` (region on, in a dungeon slot entered by a dungeon site's mouth): `{id, pos_mm, yaw_mrad, place, slot}`, the way out of that dungeon (`SettlementEntrances.to_save` / `from_save`, docs/slice/b1/ENTRANCES.md); records without it load as before. Optional `vitals` `{hp_c, stamina_c, down}` (hundredths; `down`: saved lying beaten, wakes as after a fall at 40 % health); a record without it wakes him whole. Shared, optional `clock` `{sky_c, ahead_c}` (hundredths of a minute): the sky's time of day and how far it has run past the Chronicle's last whole step (`LivingClock.minutes_to_save` / `restore_minutes`); a save without it stands at the Chronicle's minute |
 | `game/people/creator/creator_rules.gd` | `TRVL` | mixed | character creator chunk (`realm-creator/1`: name, appearance, lifepath, discipline, derived, digest) inside the shared section's `journey` (`creator`, `creator_slot`, per-slot `creator_slots`); docs/slice/creator/SCHEMA.md section 5 |
 | `game/scenes/valley/valley_people_save.gd` | `ENVELOPE` | - | WS5b valley adapters (shared section 255, typed canonical JSON, no `var_to_bytes`): `CRIM` (Belorgard's PersonStore, dialogue memories, barks, deed log; Crime page `CcSession`), `NOTB` (notice board proclamations + M5 `SituationDensityDirector`), `ECON` (Council `M8Session`) |
 | `game/scenes/valley/valley_deed_consequences.gd` | `none:derived` | - | read-only Chronicle settlement/situation snapshot helper (`snapshot`) for deed-consequence tracking |

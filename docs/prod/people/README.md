@@ -87,6 +87,32 @@ The gait now sets the feet from the hips as they are drawn, in every frame, and 
 `talk_moods.gd` (real talks in the real scenes), `tools/people/garb.py` (writes `garb.json`), `tools/people/ras.cpp` (draws what
 `face_dump.gd` dumps, without a window).
 
+## Round seven (2026-12-22): people do what their lines say
+
+- **Gestures** (`game/ai/said_gestures.gd`, habits in `IdleManners.SAID`). A line such as `*takes a swig from a flask*` is acted
+  by whoever says it, for as long as the talk's panel shows it. Whittling, flask, cards, candle and food come into the hands as
+  things (`knife_small`, `carving`, `flask`, `cards`, `candle`, `morsel` in `tools/ai_props`); counting, fidgeting, a hand in the
+  pocket, glances, a shudder, hair, the oath's cord, sniffing, spitting and leaning in are done with the body alone. What is only
+  heard (humming, a hiccup) leaves the body as it is; what is too small to see, or needs something that is not there (a trough, a puddle),
+  makes him stand quietly, without a habit of his own in between.
+- **Nobody does it over his work.** With a tool in the hand, or sitting, the gesture is left out of the line, or another
+  of his own lines is taken (`ResidentTalk._own_tic`).
+- **The inn.** The log's sentences ("Mags whittles at a stick of pine.") are written when Mags does it (`SaidGestures.TELLS`,
+  `InnBubble._do_tells`); a sentence waits up to 25 s for her hands and is dropped after that.
+- Whoever writes a new `*gesture*` or a new `tell` gives it a row in the table: `dialogue/tests/test_said_gestures.gd` fails without one.
+- **Worn tools** lie on the back or hang at the belt from a strap, against the cloth as it was sculpted
+  (`FigureSculpt._lay_tool`), and come off while such a tool is in the hand (`AiProps.TAKES_OFF`).
+- **Work clothes.** `trades` in `tools/people/garb.py` (exported to `people/data/garb.json`) gives the tunic of a working person
+  of common means by trade: undyed, bark, slate, moss, ochre, russet. Rose is for the well-off. Sheet: `people_sheet.gd only=twenty`.
+- **Nobody drinks or eats round a pipe or a straw** (`SaidGestures.teeth_full`): the line waits, or another is taken.
+- **An arm raised to the head goes up in front.** Lifted out to the side and up, the sculpted arm comes off its shoulder;
+  SG7 of `test_said_gestures` holds every habit to it.
+- **The hoe.** A fist holds a haft square to its forearm, so the haft leans across the body, the elbows stand out, and the blade
+  sits a quarter round from the wrist (`AiProps.FIT` `roll`). A pose may say where the forward hand's elbow goes (`grip_pole`).
+  `test_worn_tools` WT3 measures wrists, forearms and the bite on six bodies.
+- **A strap ends under the belt** (`FigureBody.band`, `to_belt`), or at a ring where there is no belt.
+- **A square with five callings in it:** `settlement_photos.gd ranks=1 folk=...`; it looks from the side on which they are least hidden.
+
 ## Round five (2026-12-21): faces that move, bodies of their own, ten peoples
 
 Sheets: `frames/faces.png`, `moods.png`, `speech.png`, `bodies.png`, `cultures.png`, `crowd.png`, `walk.png`
@@ -207,6 +233,8 @@ Round five, on the merge with trial/s4b d6028e77 (6831dc50). Every run ended wit
 
 | file | what |
 |---|---|
+| `worn.jpg`, `hoe.jpg`, `said.jpg`, `twenty.jpg` | round seven: worn tools, the stroke of the hoe, gestures, twenty hearthfolk (`trade_sheet.gd`, `people_sheet.gd`) |
+| `square_fjordfolk.jpg`, `square_wellfolk.jpg`, `square_steppe.jpg` | round seven: beggar, soldier, ruler, priest and merchant at 10 m in the real game |
 | `talk_inn.jpg`, `talk_valley.jpg` | round six: real talks in the real scenes, the faces answering the words |
 | `shawl.png` | round six: the clanfolk miner in her shawl, arms down and wound up to strike |
 | `faces.png` | round five: all 31 faces, front and three-quarter, 2.5 m |
@@ -226,9 +254,8 @@ Round five, on the merge with trial/s4b d6028e77 (6831dc50). Every run ended wit
 
 ## Not done
 
-- One short dark dash is left on a pale apron below the belt (`trades.png`, hoe raised); the long slits are gone.
-- The straw in a mouth broke off in the air on `trades.png`; it is thicker now, seen whole in the offline renderer only.
-- A farmer with a hoe in his hands may have a second one on his back.
+- Generated towns cast households and trades only: a ruler, priest, soldier or beggar of their own is not among them yet.
+- Ordinary talk goes on beside a fire, a fight or a corpse; the state that silences it is still to be written.
 - Peoples meet in one valley as single persons too: a guard of another people keeps that people's arms.
 - The Linux library of `gdx_figure` builds (`build.sh linux template_debug`) but is not committed.
 - Toes come up to the shin in `sneak` (the pose is the motion lane's); bare legs therefore wear no calf straps.

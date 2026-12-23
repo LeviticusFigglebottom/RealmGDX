@@ -171,7 +171,8 @@ func setup(p_scene: Node3D, p_region: MatterRegion, p_registry: MatterRegistry, 
 		if arrival_director != null:
 			for s_k: int in players.keys():
 				arrival_director.observe_tell(s_k, sid, cue)
-		caption.emit(InnCaptionsT.tell_prose(store.first_name(sid), cue), "tell"))   # lane scenes: prose, not "(Mags: stare)"
+		_tells.append([sid, cue, TELL_WAITS_S])
+		_do_tells(0.0))
 	arrival_director = OpeningDirectorT.new(store, store.seed)
 	# Matter + magic on the inn region.
 	mactors = MatterActors.new(region)
@@ -799,6 +800,7 @@ func _people_tick(delta: float) -> void:
 					var ev: Dictionary = ev_v
 					caption.emit("%s: %s" % [String(ev.get("speaker_name", "")), String(ev.get("text", ""))], "tell")
 	barks.update(delta, hearers, spk_map)
+	_do_tells(delta)
 	_guard_duty(delta)
 	for s: int in down_t.keys():
 		down_t[s] = float(down_t[s]) + delta
@@ -1224,8 +1226,37 @@ func _on_dialogue_response(pid: int, resp: Dictionary) -> void:
 	dialogue_response.emit(pid, enriched)
 
 
+## "Mags whittles at a stick of pine." is written when Mags does it: it waits while she walks or has her hands full, and is
+## left out when that goes on.
+const TELL_WAITS_S := 25.0
+const TELL_S := 9.0
+var _tells: Array = []
+
+
+func _do_tells(dt: float) -> void:
+	for i in range(_tells.size() - 1, -1, -1):
+		var e: Array = _tells[i]
+		var n: RigActor = npcs.get(int(e[0]))
+		var habit: StringName = SaidGestures.TELLS.get(String(e[1]), SaidGestures.STILL)
+		var does := SaidGestures.at_table(habit, n) if n != null else &"yes"
+		e[2] = float(e[2]) - dt
+		if does == &"no" or (n != null and does == &"yes" and not n.rig.act_out(habit, TELL_S)):
+			if float(e[2]) <= 0.0:
+				_tells.remove_at(i)
+			continue
+		_tells.remove_at(i)
+		caption.emit(InnCaptionsT.tell_prose(store.first_name(int(e[0])), String(e[1])), "tell")   # lane scenes: prose, not "(Mags: stare)"
+
+
 func _on_bark(sid: int, text: String, priority: int, kind: String, duration: float) -> void:
 	var n = npcs.get(sid)
+	if n != null and text.contains("*"):
+		match SaidGestures.at_table(SaidGestures.of(text), n):
+			&"yes": n.rig.act_out(SaidGestures.of(text), maxf(duration, TELL_S))
+			&"no":
+				text = SaidGestures.bare(text)
+				if text == "":
+					return
 	var at: Vector3 = (n.global_position + Vector3(0, 1.7, 0)) if n != null else Vector3.ZERO
 	if arrival_director != null:
 		for s_k: int in players.keys():

@@ -22,7 +22,7 @@
       "block": {
         "directions": "all",
         "stamina_mult": 1.25,
-        "chip_through": 0.1,
+        "chip_through": 0.0,
         "doc": "Omnidirectional, so it costs more and leaks a little."
       },
       "parry": {
