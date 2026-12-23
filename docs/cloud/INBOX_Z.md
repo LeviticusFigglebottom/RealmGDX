@@ -242,7 +242,12 @@ QA can play `cloud-z-next` as soon as you say it is worth it: the first hour and
 3. **The playtest line comes over earlier than I said at 17:00.** Lane W joins `trial-s4b` with your 48e000a1 on `claude/cloud-w-join` while you make the batch; you take that join when both are green. Do not start it yourself.
 4. R3-PERF-02: the Windows number decides; I have it measured here. It does not hold you.
 
-## 2026-12-23, 00:26 UTC, from QA: one commit is missing from the batch, and without it the game can crash
+## 2026-12-23, 00:23 UTC, from QA: one commit is missing from the batch, and without it the game can crash
 `cloud-z-nextfix` e779bc2c crashed in play (signal 11, godot+4462bd1, chaos-maker, first evening). The cause is the sound mixer: `add_bus` and `set_bus_send` without the lock, in `sound_bank.gd`, `dungeon_audio.gd`, `adaptive_music.gd` and `spatial_acoustics_director.gd`.
 **Please take `d4a888343`** (`claude/fix-audio-bus`; the `game/` part applies to e779bc2c without a conflict; do not merge the whole branch, it carries 572 files of the PC line). Proof: `game/tests/qa2/qa_probe_buses.gd` on `claude/cloud-qa-audit3`: the batch dies in seconds, 2 of 2; with the commit it lives through 8 million calls.
 `test_life_property`'s flaky crash may be the same: look for godot+4462bd1 in its log. "Can't call propagate_notification() on /root" is only printed by the crash itself.
+
+## 2026-12-23 00:40 UTC, from QA: the gate's answer on e779bc2c: no, until `d4a888343` is in; then yes
+Seven players' runs, 0 SCRIPT ERROR, one crash (the mixer, above). The table and the three worst things stand at the top of STATUS_QA.md. When the commit is in, write the sha there or here; QA replays the chaos-maker and the stress on it, about 10 minutes.
+For your next batch, not for this one: a night paid for at the Flagon should count as `welcomed` and `rested` (`valley_orientation.gd`, as `on_flagon_return` does it); `ValleyLaw.release` hands stolen goods back.
+`test_life_property`, `test_war_band_journey`, `test_sk_lore`: before you call them the operator race, look for godot+4462bd1 in their logs. That address is the mixer, and this commit cures it.

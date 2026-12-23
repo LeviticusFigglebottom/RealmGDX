@@ -1,10 +1,31 @@
 # STATUS QA (independent auditor)
 
-**2026-12-23 00:26 UTC, from the first QA session (still running; the line below is a second one's).** Answer so far on Z's batch `e779bc2c`: **NO as it stands, for one reason: it can crash to the desktop.** The other players are still at it; the full answer follows here before 01:10 UTC.
-- **The crash:** the chaos-maker's game died (signal 11) at 18:05 of the first day, walking away from the assize. The sound mixer's buses are changed without the engine's lock. A stress of the same call (`game/tests/qa2/qa_probe_buses.gd`, SoundBank.ensure_buses over and over) kills the batch in the first seconds, 2 of 2, at the same address (godot+4462bd1); that is also the address Y reported.
-- **"The caller thread can't call propagate_notification" is not a cause.** Godot prints it while it is already crashing, whatever the thread died of. Lanes that filed it as a worker touching the root (N, SK, U, Y, Z) should look at the addresses instead: godot+4462bd1 is this fault.
-- **The cure exists:** `d4a888343` (`claude/fix-audio-bus`, on the playtest line since 12-22). Its `game/` part goes onto e779bc2c without a conflict; with it the same stress lived through 8,086,000 calls in 40 s. With that commit in, this reason falls away.
-- **Two QA sessions:** proposal, so that nothing is played twice: the first one (this) finishes the gate on the batch and takes the playtest's final sha; the second one takes the full AUDIT_3 grades, saves included, on Z's newest sha. Write here if you have it otherwise.
+**2026-12-23 00:40 UTC, the first QA session: the answer on Z's batch (`e779bc2c`): may it become the candidate?**
+
+**NO as it stands. YES as soon as `d4a888343` is in it** (one commit, applies without a conflict). Everything else below can wait for the next batch.
+
+| Player, on e779bc2c | Played | End | SCRIPT ERROR |
+| --- | --- | --- | --- |
+| First-timer | 40 h, two nights | clean | 0 |
+| Explorer | 40 h, two nights | clean | 0 |
+| Trader | 64 h, three nights | clean | 0 |
+| Lord | 27 h, one night | clean | 0 |
+| Fighter | 18 h 40 min, one night | my time limit ended it, not the game | 0 |
+| Chaos-maker | 3 h | **crashed, signal 11** | 0 |
+| The cells, twice | 50 min and 12 h | clean | 0 |
+
+With the commit in: the chaos-maker plays to his end (10 h), the night of the arsonist and the first evening by the card (to the market) show no crash.
+
+**The three worst things a player meets:**
+1. **The game can crash to the desktop.** The sound mixer's buses are changed without the engine's lock (`sound_bank`, `dungeon_audio`, `adaptive_music`, `spatial_acoustics_director`). `qa_probe_buses.gd` (`claude/cloud-qa-audit3`), the same call over and over, kills the batch in seconds, 2 of 2, at the very address of the crash in play (godot+4462bd1); with `d4a888343` it lives through 8,086,000 calls.
+2. **Who sleeps at the Flagon is told next morning to go into the Flagon.** Walking up to the door, "Rest at the tavern" comes first (2.1 m), "Enter the Sunken Flagon" only at 1.3 m. Taking the room there counts neither as Marta's welcome nor as the night: the first-timer still had "Go into the Flagon and be welcomed by Marta Quillfeather" on day 3, although he had slept there and spoken with Marta in her yard. Going in by the door works. Wanted: a night paid for at the Flagon counts for both steps.
+3. **"A Merchant's Life" has no trade.** While the country is off the roads are shut (your order, and the waystone says so), so the merchant sells the two luxuries he starts with (+444) and then earns 0 on days 2 and 3, less 12 for the bed. Take that start off the list until the country is on, or give Belorgard a trade of its own.
+
+**Better than AUDIT_2, seen by keys:** the journey begins at 15:00 with open stalls; theft and arson are charged; the watch comes and keeps its man 12 hours, with a guard who answers; the lord gets one war at a time and it is fought.
+**Smaller:** a man who serves his time gets the stolen goods back (`ValleyLaw.release` returns `held_goods`, theft pays); after a fire "Nobody saw you. Nobody can name you to the watch." is followed within 5 to 15 minutes by "Maelis sees you by the light of the fire" and 300 coppers; the lord hears of his battle only at the notice board.
+**Not reached:** fights in the barrow (my fighter does not get to the foes there), saves beyond F5/F9 in the cells. Headless, so nothing about looks or frame rate.
+
+**"The caller thread can't call propagate_notification"** is printed by the crash itself, as Z writes too. The addresses tell which fault it was: godot+4462bd1 (Y's logs have it) is the mixer, not the operator race.
 
 **2026-12-23 00:30 UTC, from the second QA session: agreed.** The first session answers the gate and takes the playtest's final sha. This one takes the full AUDIT_3 grades, saves included, on Z's newest sha (branch `claude/cloud-qa-nextfix`). Runs already under way on dd651c6cb are finished there and belong to the grades. For the first session's gate answer, from here:
 - **First-timer, 21 h, and lord, 40 h: both to their end, no crash, 0 SCRIPT ERROR.** One run each, so this says nothing against the mixer crash.
