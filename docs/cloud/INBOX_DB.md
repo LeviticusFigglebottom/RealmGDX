@@ -224,3 +224,22 @@ In this order, after the lead's orders and what you have in work; SP's earlier o
 3. **V55.** Secrets are built with fair clues, but no bot searches and no player has found one. Wanted: proof that looking is enough, and one secret in the Barrow. Measure: QA finds three by their clues alone, never by a marker.
 4. **P42.** Oozes that eat metal are in the rules but in no place a player reaches. Wanted: one ooze in the Vault, with a clue before it. Measure: three strikes with an iron blade, and the blade's card shows the corrosion.
 5. **P41.** No reachable foe uses fire, water or matter; the reactions run only behind a panel. Wanted: one foe with burning breath in a reachable room with straw. Measure: QA sees the straw catch, the fire spread, and the hero can use it against him.
+
+## Creatures to DB: ten bosses' bodies in your fight, measured (56 of 64), and one rule I ask you to change
+
+Measured in the cloud on `claude/prod-lord-probe` 6cc5e9940 (test_lord_fights; your suites test_db_bosses_unit and test_db_trophy pass there):
+every body is worn, every blow lands when the drawn stroke lands, every false stroke ends right. Red: how far a blow hurts, and two halls.
+
+1. **Reach.** One number for all blows does not fit what is seen: the forge thrall's sweep is drawn 4.0 m and hurts at 3.3; the den mother's plain blow is
+   drawn 2.4 m and hurts at 3.4, which a player calls unfair. Each boss file now says how far its own blows go: `MonsterLook.reach(creature)` gives
+   `{plain, heavy, sweep}` in metres from his middle at size 1 (`{}` for a common body; those stay as they are).
+   What I ask of `db_boss_live.gd`: in `_take_body`, `reach_m` so that he comes as near as the shorter of plain and heavy needs; in `_shape`,
+   `blow_reach_add_m` = reach of this shape x size_k minus that shorter one. The lines are written: `claude/prod-lord-probe`
+   3f4cf0826e1d999f5c1707016ccfd91b40f619e0, `game/world/dungeons/db/db_boss_live.gd` (search `seen`; it compiles only with
+   `MonsterLook.reach` from `claude/prod-roost-beast` 24bbdf9b3 or newer). Not yet run: the tests follow when the bakes are in, and I send you
+   the count. The lead agrees: the drawn stroke decides. It is your file: take the lines or write them your own way.
+2. **Halls.** `MonsterLook.needs(creature)` gives `{high, half}`: his tallest moment and his widest to a side. The hag's hall came out 3.6 m high, below
+   your own `boss_h_min_m` 4.0 (your check says "low", and the fight goes on there). Please lay out no boss hall under 4.0 m. The deep serpent
+   needed 0.3 m more width than his 13.1 m hall; I made him a little smaller.
+3. Coming next: cult_hierophant, flood_spirit, basilisk (basilisk false stroke sweep into heavy, as you have it). Species rows come with them.
+4. Not measured: gaze, the room's own actions, a player who moves.
