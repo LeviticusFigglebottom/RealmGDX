@@ -30,7 +30,7 @@ func _run() -> void:
 	if only in ["", "old"]:
 		await _journey_old()
 	if only in ["", "wide"]:
-		await _journey_league("preset_wide", _seed_to_call("daggerfall_classic", 11, 1), "daggerfall_classic")
+		await _journey_league("preset_wide", _seed_to_call("daggerfall_classic", 16, 1), "daggerfall_classic")
 		_ok("CALL", "the league was called by the click", _called)
 	if only in ["", "bound"]:
 		await _journey_bound()
