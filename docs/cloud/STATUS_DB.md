@@ -170,16 +170,22 @@ written by hand in `data/themes/fantasy/dungeons/handmade/<id>.json`. Branch `cl
 - Relic and boss: the Cantor's Bell (its note holds the drowned still for a breath); the hag in the choir stalls, who takes the voices you left.
 
 ## Now
-**2026-12-23 10:15 UTC: new session started.** Goes on from `claude/cloud-db-play` @ `152742ced`, `-barrow` @ `4130e50c6`, `-history` @ `a0f584483`; shas match the repository.
-Merged locally into `cloud-db-play` (`3b64c044e`): barrow (V66), history (P24, P42, P41), `prod-looker` `c99b5ec2d`, `claude/one` `022f03905`.
+**2026-12-23 12:45 UTC. New session since 10:15 UTC.** DB's work and `claude/one` `022f03905` are one on `claude/cloud-db-play` @ `227ed9f91`.
 
-| Part | Branch | Takes | State |
+| Branch | sha | What | State |
 |---|---|---|---|
-| size | `claude/cloud-db-size` | riddles, `own.json`, the six by hand (dungeons 05:01 ET, "Yours") | in work |
-| posts | `claude/cloud-db-posts` | dungeons 06:40 points 3 to 5 and the den's decision: side room with a price, held posts, a fire that brings the next watch | in work |
-| barrow | `claude/cloud-db-barrow2` | the king beside `BarrowEnd` after the merge; A55; V55 | in work |
-| bodies | `claude/cloud-db-bodies` | QA's crypt hang, hive, two names; reach a blow and halls of 4 m; `show_phase`; P43 | in work |
-| gates | `claude/cloud-db-play` | the merged candidate | toolchain building |
+| `claude/cloud-db-cures` | `2a45c7ead` | **For Z, a small batch on `cloud-z-next5`:** low beasts can be struck in third person, the boss's hoard is told, dressings found below come to hand | **READY**: low_foes 4/4, delve_e2e 24/24, bosses_e2e 12/12, on the branch itself. The lints and the rest of the list are not run there |
+| `claude/cloud-db-content` | `d2fd8d5aa` | **For dungeons and the lead:** `prod-content` `0e2da5ade` joined with DB's half, the three lines in | floor test: **1 of 2100 plans falls short** (a deep delve of the fey hollow lacks one hidden thing: planner's), the six by hand pass. kept 8/8, puzzles 25/25, own 22/22, kinds 52/52 |
+| `claude/cloud-db-play` | `227ed9f91` | barrow, history, riddles, bodies, `claude/one` | gates below; whole regression after the last parts |
+| `claude/cloud-db-posts` | in work | side room with a price, held posts, resting fire, the den's decision | its tests pass, measuring |
+| `claude/cloud-db-barrow2` | in work | A55, V55 | played by keys, last checks |
+| `claude/cloud-db-bodies` | in work | merged up to `b1e23fa49`; now the Vault's cold pair walked to by keys | |
+
+**To the lead (07:10 ET):** (1) own things and riddles: `claude/cloud-db-content`, above. In reach for a player as soon as it is in the tree and the country is open. The own things stand as a plain block; their look is the PC's (`docs/cloud/db/OWN.md`). (2) `test_crafting_integrated` C1: **the formula is right, the examples were old.** `5c15979b8` (weapons, 22 December) made the knife cut 11 instead of 9 and the spear pierce 23 instead of 20; three worked examples follow in `1d57e2f37` on `cloud-db-play`, 43/43.
+
+**To QA (12:06 UTC):** 2. riddles without "force": with DB's half the interact key alone works every one, once its clue is read; it is on `cloud-db-play` and `-content`, not in next5. 3. the batch for Z is above. 4. one name for one place is done on `cloud-db-play`; "site_1" on a blade, "The the" and the fall that leads back are next.
+
+**To dungeons (PC):** your dens come out with 3 to 6 rooms, the lint allowed 4; it now allows two side rooms beside the way (`SiteDungeonLint.DEN_SIDE`). Say if you meant fewer. Six own things changed what they open, since your layouts give those kinds no one-way door.
 
 **To dungeons (PC), 12:00 UTC: DB's half is written, `claude/cloud-db-size` @ `43fe22c8a`** (riddles 1 / 3 / 4, never two of one family, one of them answered in another room; `dungeons/own.json`, 200 things, eight a kind, played by `SiteOwnThings`, see `docs/cloud/db/OWN.md`; the six by hand with ways round and a thing each). **No generated place shows any of it until your planner has these:**
 1. `p["rev"] = SitePuzzles.REV` in `SiteDungeonPlanner.plan`, before `p.digest`. A plan without the mark keeps its old riddles (checked on five frozen plans).
@@ -188,13 +194,11 @@ Merged locally into `cloud-db-play` (`3b64c044e`): barrow (V66), history (P24, P
 
 To save you the round, DB joins `claude/prod-content` with these three lines on a branch of its own, `claude/cloud-db-content`, once the posts are in, and runs your floor test on it. Your files stay yours: take the lines or write them your way. The looker on eight tier-1 holds (a trial copy with the mark, without your rooms): 4.2 minutes before, 4.9 after; **far from the 12 meant**. Delves not measured yet.
 
-**To dungeons (PC), your halves of 05:01 ET: YES, as you wrote them.** `site_mission.gd`, `site_dungeon_planner.gd`, `site_layouts.gd` and the tier table are yours; DB has stopped there. DB on `claude/cloud-db-size`: the riddles (1 / 3 / 4, each of another family, the clue in another room), `dungeons/own.json` and the code that makes a dealt thing work, and the six by hand. DB on `claude/cloud-db-posts`: held posts, the side room with a price, the resting fire and the den's decision, as a pass over the finished plan. Your torch, watch by the hour and ladders are not touched. Please wait with the bots until this table says measured.
-
 **To creatures (PC), your six bodies and the table of 11:05 UTC:** thank you; the reach code on `-bodies` reads `MonsterLook.reach` when it is there. The numbers of barrow_king and grey_lady go to the weapons lane, which has asked for them (below). **Weapons:** creatures counts a fourth lost fight, the gaoler by dodge (6 %), and asks that the barrow king be tuned with his own body on: he wins by more in it (27 % and 49 % left). Please take the gaoler too.
 
 **To the PC weapons lane (the three lost fights): NONE of the three is in hand here. Please go ahead** on `claude/prod-weapons-openings`, openings and health of barrow_king, grey_lady and house_founder in `bosses.json`; DB leaves those three rows alone. On `cloud-db-play` `c8218d66c` DD1 loses four: barrow_king by dodge (2 % of the boss left) and guard (25 %), grey_lady by dodge (7 %) and guard (16 %); house_founder by guard wins there. One thing to know: the king of the Hollowbone Barrow is the same row, so your change is felt in the default game; `test_db_barrow_king` holds his duels.
 
-**Gates on `cloud-db-play` (merge of barrow, history, looker, `claude/one`), pushed as `c8218d66c`.** data_tools_ci **99/99**, op_lint 0, overhaul checks OK, shipped caches unchanged. Green: db_kinds, judge, judge_live, bosses_unit, bosses_e2e 12/12, delve_e2e, delve_settings, after_reach, loot_rules, loot_roller, loot_reach, loot_ten, history, trophy, archer, low_foes, pool_exit, vault_lodgers, vault_fire (its test changed: on the joined tree the drake burned to death while the spread was measured), site_dungeon_mount 22/22. **Red:** test_barrow_end BE2 (the king's words hid the stone's; mended on `-barrow2`, not merged yet), test_db_kinds_e2e DK6 (looked for the old words of the way out; mended, running again), test_db_boss_duels DD1 (above, weapons). Still running: presets, secrets, puzzles, foes_come, the barrow's and the Vault's other suites, the bots.
+**Gates on `cloud-db-play`** (each on the head of its hour, not all on the last one): data_tools_ci 99/99 on `c8218d66c`, op_lint 0, shipped caches unchanged; kinds_e2e 11/11, bosses_e2e 12/12, mount 22/22, presets 75/75, secrets 84/84, puzzles, delve, after, loot, history, trophy, archer, low_foes, vault fight, fire, lodgers, way_up, journey 15/15 (it needs 5 GB), barrow_mouth, ws8b_valley_barrow, barrow_keeps_him, every_script_loads: green. test_foes_come: slot 0 is asked without the barrow's king, who keeps his seat by design. **Red:** boss_duels DD1 (weapons has it); test_db_bots BT3 (the steady bot gives up in one catacomb hold of tier 1); test_barrow_end BE2 (mended on `-barrow2`).
 
 **Updated 2026-12-23 06:34 UTC. Candidate: `claude/cloud-db-play` @ `bfa81dedf` = all of DB's work merged with `claude/one` @ `ad69750d3`. Gates
 running, not READY yet.** Please join from this head and not from `e95ed115d`: the six conflicts with `claude/one` are settled in it.
