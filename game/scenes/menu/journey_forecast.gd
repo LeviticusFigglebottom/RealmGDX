@@ -46,11 +46,12 @@ class Job extends RefCounted:
 	var done := false
 	var year := 0
 	var out: Dictionary = {}
+	var task := -1
 
 	func run() -> void:
 		var t0: int = Time.get_ticks_msec()
 		var ch: Object = ClassDB.instantiate(&"Chronicle")
-		if ch != null and not cancelled:
+		if is_instance_valid(ch) and not cancelled:
 			ch.call(&"set_threads", 2)
 			if bool(ch.call(&"create_with", preset_path, world_seed, schema_path, sets)):
 				_years(ch)
@@ -114,6 +115,7 @@ static func make(p_schema: Object, p_prologue: Callable) -> JourneyForecast:
 
 
 static func _gone(job: Job) -> void:
+	WorkerThreadPool.wait_for_task_completion(job.task)     # it is at its last line: nothing is waited for
 	_running -= 1
 	if not job.cancelled:
 		if _known.size() >= KEEP:
@@ -220,7 +222,7 @@ func _start(before: int) -> void:
 	_job = j
 	_running += 1
 	_say("running", {})
-	WorkerThreadPool.add_task(j.run, false, "JourneyForecast")
+	j.task = WorkerThreadPool.add_task(j.run, false, "JourneyForecast")
 
 
 func _say(p_state: String, r: Dictionary) -> void:
