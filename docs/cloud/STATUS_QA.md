@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 05:14 UTC, the third QA session takes `trial-s4b` a9bcd4343** (guard and barrow fights changed since 2d92b4e3f): the barrow guarding and dodging with the driver of 04:31, and Ser Aldric. All save answers above were given on 2d92b4e3f.
+
 **2026-12-23 05:08 UTC, the first QA session, the lead's question of 23:50 ET: is there any death that ends an Ironman journey? No.**
 - **From the code:** the one thing that closes it (`AutosaveManager.on_player_death_ironman`) is called only from `ValleyCausalRipples.on_life_event`, and nothing in the game calls that. **Played:** beaten down by the crag's outlaws, up again with 40 health, the file as it was. The barrow and a fall are being played now.
 - **What New Journey says where it is switched on:** "Ironman saves. On, your journey keeps a single save: no quicksaves, and no going back to an earlier day. Defeat still leaves you robbed, in debt, captured or rescued." **That is true as written**, except that after this defeat he was not robbed of anything.
