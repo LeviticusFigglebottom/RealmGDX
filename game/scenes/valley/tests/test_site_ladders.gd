@@ -5,6 +5,7 @@ extends SceneTree
 ##   LA4 dropped a hand over the floor a metre before a ladder that leads up, stick at rest, he stays where he landed, and
 ##       takes it when he walks at it
 ##   LA3 where a ladder leads up he takes it by walking at it, climbs to its end, and there the key leads on
+##   LA5, LA6 the same down and up on the rigging of the Widow's Light, a place laid out by hand
 ## Planted (`-- --plant=bare`): no ClimbLine is placed. LA2 and LA3 red.
 ## godot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_site_ladders.gd
 
@@ -93,28 +94,46 @@ func _run() -> void:
 	v.add_child(w)
 	w.setup(vs)
 	(plan.occupants as Dictionary)["packs"] = []      # nobody strikes him off it: this is about the ladder
-	w.set_sites([{site_id = String(plan.site_id), plan = plan, slot = SLOT}])
+	var light := SitePresetProof.plan_for("widows_light")
+	(light.occupants as Dictionary)["packs"] = []
+	w.set_sites([{site_id = String(plan.site_id), plan = plan, slot = SLOT}, {site_id = String(light.site_id), plan = light, slot = SLOT + 1}])
 	hero = Rig.hero(v, 0, 9001)
 	hero.set_physics_process(true)
 	sd = w.site_dungeons
+	await _climbs(w, SLOT, 0, ["LA2", "LA3", "LA4"], plant)
+	var upper := -1
+	for k: Dictionary in light.links:
+		if String(k.kind) == "ladder":
+			upper = int(k.from_level)
+	sd.unmount(SLOT)
+	await _climbs(w, SLOT + 1, upper, ["LA5", "LA6", ""], plant)
+	print("SUMMARY test_site_ladders: %d passed, %d failed" % [_p, _f])
+	w.release()
+	v.queue_free()
+	await _phys(3)
+	quit(int(_f > 0))
+
+
+## Down the ladder of level `upper` and up the one of the level under it; `ids` the rows: down, up, dropped before it.
+func _climbs(w: DelveBotWorld, slot: int, upper: int, ids: Array, plant: bool) -> void:
 	for down: bool in [true, false]:
 		for _wait in 180:                            # he may still be climbing out over an edge from the row before: it would carry him on
 			if hero.climb.is_empty() and hero.on_line == null:
 				break
 			await physics_frame
-		var level := 0 if down else 1
-		w.mount(SLOT, level)
+		var level := upper if down else upper + 1
+		w.mount(slot, level)
 		sd = w.site_dungeons
-		var best: Variant = (sd.state(SLOT) as Dictionary).get("bestiary", null)
+		var best: Variant = (sd.state(slot) as Dictionary).get("bestiary", null)
 		if best is DungeonBestiary:
 			(best as DungeonBestiary).hold_still = true
 		var line: Array = []
-		for l2: Array in sd.state(SLOT).get("lines", []):
+		for l2: Array in sd.state(slot).get("lines", []):
 			if (l2[0] as ClimbLine).top_out == down:
 				line = l2
-		var id := "LA2" if down else "LA3"
+		var id := String(ids[0 if down else 1])
 		if line.is_empty():
-			_ok(id, false, "no ladder in level %d of the slot (%s)" % [level, str(sd.state(SLOT).get("site_id", ""))])
+			_ok(id, false, "no ladder in level %d of the slot (%s)" % [level, str(sd.state(slot).get("site_id", ""))])
 			continue
 		var c := line[0] as ClimbLine
 		if plant:
@@ -131,15 +150,15 @@ func _run() -> void:
 		var took: bool = await _go(toward, 240, on)
 		print("   after walking at it: %s, move_dir %s; state %s, down %s, yielded %s, the ladder known %s seen %s" % [str(c.of(hero.global_position)), str(hero.move_dir), hero.fsm.state, hero.is_down(), hero.yielded, c.is_in_group(ClimbLine.GROUP), c.is_visible_in_tree()])
 		# up is toward the ladder, down is away from it
-		var arrived: bool = await _go(hero.global_position + (out if down else -out) * 30.0, 60 * 12, func() -> bool: return sd.climbed_to(SLOT, hero.global_position) != "")
+		var arrived: bool = await _go(hero.global_position + (out if down else -out) * 30.0, 60 * 12, func() -> bool: return sd.climbed_to(slot, hero.global_position) != "")
 		await _phys(2)
-		var use := sd.nearest_use(SLOT, hero.global_position)
-		var leads := int(sd.link_target(SLOT, String(use.get("id", ""))).get("level", -1)) if String(use.get("kind", "")) == "link" else -1
+		var use := sd.nearest_use(slot, hero.global_position)
+		var leads := int(sd.link_target(slot, String(use.get("id", ""))).get("level", -1)) if String(use.get("kind", "")) == "link" else -1
 		var back := true
 		if down:
 			back = await _go(hero.global_position - out * 30.0, 60 * 14, func() -> bool: return hero.on_line == null and hero.is_on_floor() and hero.global_position.y > c.at(c.high).y - 0.2)
-		_ok(id, took and arrived and leads == (1 if down else 0) and back, "level %d: takes it %s, reaches its end %s, the key there leads to level %d%s" % [level, took, arrived, leads, ", and out again %s" % back if down else ""])
-		if not down and not plant:
+		_ok(id, took and arrived and leads == (upper + 1 if down else upper) and back, "level %d: takes it %s, reaches its end %s, the key there leads to level %d%s" % [level, took, arrived, leads, ", and out again %s" % back if down else ""])
+		if not down and not plant and String(ids[2]) != "":
 			hero.on_line = null
 			var drop := c.at(0.0, 1.0)
 			hero.global_position = drop + Vector3(0.0, 0.1, 0.0)
@@ -150,9 +169,4 @@ func _run() -> void:
 			var still := absf(lies.y) < 0.1 and absf(lies.z - 1.0) < 0.1
 			var again: bool = await _go(drop - out * 3.0, 240, on)
 			var what := "dropped a metre before it he stands at %s (up, aside, out), stays there %s, takes it after %s" % [str(lies), still, again]
-			_ok("LA4", still and again, what)
-	print("SUMMARY test_site_ladders: %d passed, %d failed" % [_p, _f])
-	w.release()
-	v.queue_free()
-	await _phys(3)
-	quit(int(_f > 0))
+			_ok(String(ids[2]), still and again, what)
