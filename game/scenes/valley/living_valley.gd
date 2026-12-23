@@ -4515,6 +4515,7 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 	for rid: RID in _player_shot_exclude():
 		proj.exclude_rids.append(rid)
 	proj.impacted.connect(_on_player_projectile_impacted)
+	var sk_pin := SkActs.of(self).nock_pin(proj, clamped_draw)      # cloud SK act: ranged.act_pin
 	player_projectiles_root.add_child(proj)
 	_active_projectiles.append(proj)
 	var shooter := valley_gear.gear.in_hand() if valley_gear != null and valley_gear.gear != null else null
@@ -4546,6 +4547,7 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 		"armor_pierce": ap,
 		"draw": clamped_draw,
 		"headshot_mult": proj.headshot_mult,
+		"sk_pin": sk_pin,
 		"projectile": proj,
 		"aim_point": shot["aim_point"],
 		"muzzle": shot["muzzle"],
@@ -4820,7 +4822,21 @@ func action_cast_spell(charge_amount: float = 1.0) -> Dictionary:
 var _cast_press_id := -1
 
 
+## cloud SK act (mysteries.act_open_hand): with no staff in hand, a readied spell of the mysteries' schools still goes from
+## the open palm: its touch alone, at arm's length, for half as much Will again.
+const OPEN_HAND_WILL := 1.5
+
+func open_hand() -> bool:
+	if weapon_loadout == null or player_actor == null or _active_archetype() == "spell_staff" or not SkActs.has_act(session, local_slot, "mysteries.act_open_hand"):
+		return false
+	var sp := _valley_spells().spell_of(local_slot)
+	return not sp.has("composed") and ValleySpellCaster.sk_skill_of(SkillBook.of(session), String(sp.get("school", ""))) == "mysteries"
+
+
 func action_press_cast() -> void:
+	if open_hand() and not player_actor.is_down() and not player_actor.is_riding():
+		action_cast_spell_touch()
+		return
 	if player_actor == null or player_actor.fsm == null or _active_archetype() != "spell_staff":
 		action_cast_spell()
 		return
@@ -4834,7 +4850,8 @@ func action_press_cast() -> void:
 func action_cast_spell_touch() -> Dictionary:
 	if player_actor == null or weapon_loadout == null:
 		return {"ok": false}
-	if String(weapon_loadout.get_active_loadout().get("archetype", "")) != "spell_staff":
+	var bare := open_hand()                    # cloud SK act
+	if String(weapon_loadout.get_active_loadout().get("archetype", "")) != "spell_staff" and not bare:
 		if player_actor.anim != null:
 			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.15), 0.2)
 		return {"ok": false, "why": "no staff in hand"}
@@ -4843,7 +4860,10 @@ func action_cast_spell_touch() -> Dictionary:
 	var to: Vector3 = shot["aim_point"]
 	var reach := minf(from.distance_to(to), spell_touch_reach())     # onto the thing itself (it stopped at 1.5 m, short of what it was aimed at)
 	var at := from + (to - from).normalized() * reach
+	_valley_spells().hand_mult = OPEN_HAND_WILL if bare else 1.0
 	var res := _valley_spells().cast(local_slot, from, at, true)
+	_valley_spells().hand_mult = 1.0
+	res["open_hand"] = bare
 	_set_staff_rig_charge(0.0)
 	_staff_charge_t = 0.0
 	if bool(res.get("ok", false)):

@@ -588,6 +588,7 @@ func answer_all(slot: int) -> int:
 			PeopleSim._close_warrant(s, ev)
 			_mark_answered(slot, ev)          # served: a late report of it is old news (QA R3-C8)
 	_blaze.erase(slot)
+	_st(slot).erase("word_until")
 	return removed
 
 
@@ -671,7 +672,8 @@ func fine_due(slot: int, charges: Array = []) -> int:
 	var sum := -fires
 	for ch: Dictionary in rows:
 		sum += int(ch.bounty)
-	return mini(sum, BOUNTY_CAP_CP) + mini(fires, GRANARY_MAX_CP)
+	var due := mini(sum, BOUNTY_CAP_CP) + mini(fires, GRANARY_MAX_CP)
+	return roundi(float(due) * WORD_BROKEN_MULT) if word_broken(slot) else due       # cloud SK act: a word he did not keep
 
 
 ## Every crime of the slot the town can put a name to is on the sheet: a named deed (ValleyDeeds' log) that somebody
@@ -772,6 +774,7 @@ func answer_charges(slot: int, charges: Array) -> int:
 		ids.append(int(ch.crime_id))
 		if int(ch.get("ev", 0)) != 0 and s != null:
 			PeopleSim._close_warrant(s, int(ch.ev))
+	_st(slot).erase("word_until")
 	return c.trials.resolve_crimes(slot, ids)
 
 
@@ -922,6 +925,8 @@ func holds_watch(slot: int, player_pos: Vector3, guard_pos: Vector3 = Vector3.IN
 		return false
 	if c.trials.active_trials_by_slot.has(slot):
 		return true
+	if word_holds(slot):
+		return true                             # cloud SK act: charm.act_word
 	if not disguised(slot):
 		return false
 	if guard_pos != Vector3.INF and player_pos != Vector3.INF \
@@ -929,6 +934,35 @@ func holds_watch(slot: int, player_pos: Vector3, guard_pos: Vector3 = Vector3.IN
 		c.disguise.mark_blown(slot)
 		return false
 	return true
+
+
+# ------------------------------------------------------------------ cloud SK act (charm.act_word): his word to the watch
+
+const WORD_MINUTES := 1440
+## What a guard takes nobody's word for.
+const WORD_NOT_FOR: Array[String] = ["Kill", "Murder", "Arson", "Assault"]
+const WORD_BROKEN_MULT := 1.25
+
+## Whether the guard would let him go on his word: the act chosen, none given for these charges yet, nobody hurt or burnt.
+func may_give_word(slot: int, charges: Array) -> bool:
+	if owed_hours(slot) > 0 or not SkActs.has_act(session, slot, "charm.act_word") or int(_st(slot).get("word_until", 0)) != 0:
+		return false
+	return charges.all(func(c: Dictionary) -> bool: return not WORD_NOT_FOR.has(String(c.get("kind", ""))))
+
+
+## He is let go until the same hour tomorrow, to come and pay (at the assize, or the next guard). Not come by then, the
+## fine is a quarter more and no guard takes his word again until it is settled.
+func give_word(slot: int) -> void:
+	_st(slot)["word_until"] = now_tick() + WORD_MINUTES
+
+
+func word_holds(slot: int) -> bool:
+	return now_tick() < int(_st(slot).get("word_until", 0))
+
+
+func word_broken(slot: int) -> bool:
+	var t := int(_st(slot).get("word_until", 0))
+	return t != 0 and now_tick() >= t
 
 
 func on_arrest(slot: int, r: Dictionary) -> Dictionary:
@@ -1600,12 +1634,13 @@ func to_dict(slot: int = -1) -> Dictionary:
 	keys.sort()
 	for k: Variant in keys:
 		cr[String(k)] = int(st["crimes"][k])
+	var word := {"word_until": int(st["word_until"])} if int(st.get("word_until", 0)) != 0 else {}      # cloud SK act: only when given
 	return {"schema_version": SCHEMA_VERSION, "sentence": (st["sentence"] as Dictionary).duplicate(true),
 		"disguise_owned": bool(st["disguise_owned"]), "crimes": cr,
 		"goods_seq": int(st["goods_seq"]), "job": (st["job"] as Dictionary).duplicate(true),
 		"last_job_day": int(st["last_job_day"]), "decay_day": int(st["decay_day"]), "served_h": int(st["served_h"]),
 		"unnamed": int(st["unnamed"]), "trials": int(st["trials"]), "answered": (st["answered"] as Array).duplicate()}.merged(
-			{"owed": (st["owed"] as Dictionary).duplicate(true)} if not (st["owed"] as Dictionary).is_empty() else {})
+			{"owed": (st["owed"] as Dictionary).duplicate(true)} if not (st["owed"] as Dictionary).is_empty() else {}).merged(word)
 
 
 ## The watch's hold in a saved sentence: goods rows (`held_goods`), or a pre-cloud-W save's `held_items` converted once.
@@ -1660,6 +1695,8 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 	_slots[s] = {"sentence": sn, "disguise_owned": bool(dd.get("disguise_owned", false)), "crimes": cr, "goods_seq": int(dd.get("goods_seq", 0)), "job": jb, "last_job_day": int(dd.get("last_job_day", -1)),
 		"decay_day": int(dd.get("decay_day", -1)), "served_h": int(dd.get("served_h", 0)), "unnamed": int(dd.get("unnamed", 0)),
 		"trials": int(dd.get("trials", 0)), "answered": answered, "owed": owed}
+	if int(dd.get("word_until", 0)) > 0:
+		_slots[s]["word_until"] = int(dd["word_until"])
 	_blaze.erase(s)
 	_known_sig.erase(s)
 	return {"ok": true, "error": ""}

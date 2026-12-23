@@ -17,7 +17,7 @@
     },
     "polearm_2a": {
       "name": "Hold the Line",
-      "doc": "A braced point: your polearm breaks 25% more poise."
+      "doc": "Hold your guard and stand still, and the point is set: whoever comes on to you runs onto it and is stopped, at a cost to your arms. Your polearm also breaks 25% more poise."
     },
     "polearm_2b": {
       "name": "Short Grip",
@@ -87,5 +87,8 @@
       "name": "Wall of Spears",
       "doc": "Leader's: your war band's spearmen hit 20% harder."
     }
+  },
+  "lines": {
+    "act.polearm.set_point": "He runs onto the point."
   }
 }

@@ -506,6 +506,8 @@ func _tick_field(dt: float) -> void:
 		if float(b.clear_t) >= CORPSE_CLEAR_S:
 			clear_field()
 		return
+	if String(b.get("line", "")) == "hold" and String(b.routed) == "":
+		_stand_line(false)                         # cloud SK act: tactics.act_line
 	var lost := [0, 0]
 	var left := [0, 0]
 	var center: Vector3 = b.center
@@ -553,6 +555,49 @@ func _tick_field(dt: float) -> void:
 		close_battle(outcome)
 	elif _flat(lp, center) > RealmKnobs.f(_session(), RealmKnobs.BATTLE_LEAVE_M):
 		close_battle(RealmBattle.OUT_UNDECIDED)
+
+
+## cloud SK act (tactics.act_line): the leader's shout to the whole line of his side in a battle: "hold" stands it where
+## it is (a man fights only what comes within LINE_REACH_M of him), "charge" sends it in at once, dressed or not. One order
+## in LINE_AGAIN_S; a line that has broken hears nobody. True when the line took the order.
+const LINE_REACH_M := 5.0
+const LINE_AGAIN_S := 6.0
+
+func line_order(slot: int, order: String) -> bool:
+	if not is_active() or int(battle.get("slot", -1)) != slot or not (order in ["hold", "charge"]) or not SkActs.has_act(_session(), slot, "tactics.act_line"):
+		return false
+	if String(battle.routed) == "a" or sim_time - float(battle.get("line_at", -100.0)) < LINE_AGAIN_S:
+		return false
+	battle["line_at"] = sim_time
+	battle["line"] = order
+	battle["advanced"] = true
+	_stand_line(order == "charge")
+	_caption(SkActs.words(_session(), "act.tactics.line." + order))
+	return true
+
+
+## The player's side under its order: `go` sends every man in; else each stands until a foe is on him.
+func _stand_line(go: bool) -> void:
+	var enc := _enc()
+	if enc == null:
+		return
+	for sid: String in soldiers:
+		var rec: Dictionary = soldiers[sid]
+		if int(rec.side) != 0 or bool(rec.dead) or bool(rec.fled):
+			continue
+		var f: Dictionary = enc._targets_by_id.get(sid, {})
+		if f.is_empty() or not bool(f.get("alive", false)) or not (String(f.get("state", "")) in ["idle", "chase"]):
+			continue
+		var near := go
+		for oid: String in soldiers:
+			if near:
+				break
+			var o: Dictionary = enc._targets_by_id.get(oid, {})
+			near = int(soldiers[oid].side) == 1 and not o.is_empty() and bool(o.get("alive", false)) and _flat(o["pos"], f["pos"]) <= LINE_REACH_M
+		if near != bool(f.get("aggro", false)) or (near and String(f["state"]) == "idle"):
+			f["aggro"] = near
+			f["state"] = "chase" if near else "idle"
+			enc._release_tokens(sid)
 
 
 func _soldier_blow(enc: ValleyCombatEncounters, f: Dictionary) -> void:

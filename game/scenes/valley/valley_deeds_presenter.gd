@@ -395,6 +395,9 @@ func open_arrest() -> Dictionary:
 		if String(m.id).begins_with("arrest:"):
 			choices.append(_arrest_row(String(m.id), String(m.label), r))
 			PrisonBars.on_arrest_row(_session(), player_slot, choices[-1])   # cloud SK magic: who broke out does not pay his way
+	var law: ValleyLaw = ValleyLaw.of(_session())
+	if law != null and law.may_give_word(player_slot, r.get("charges", [])):       # cloud SK act: charm.act_word
+		choices.append({"id": "arrest:word", "text": SkActs.words(_session(), "act.charm.word"), "enabled": true, "hint": SkActs.words(_session(), "act.charm.word.hint")})
 	_card_kind = "arrest"
 	_ensure_card()
 	var facts: Array = []
@@ -470,6 +473,10 @@ func _on_choice(id: String) -> void:
 				var law: ValleyLaw = ValleyLaw.of(s)
 				if law != null:
 					_toast(String(law.offer_to_stall(player_slot, dl.store.first_name(int(_card_ctx.get("keeper", 0)))).get("line", "")))
+		"arrest" when id == "arrest:word":
+			close_card()
+			ValleyLaw.of(s).give_word(player_slot)
+			_toast(SkActs.words(s, "act.charm.word.done"))
 		"arrest":
 			var r: Dictionary = dl.arrest_choice(player_slot, id.trim_prefix("arrest:"))
 			close_card()
