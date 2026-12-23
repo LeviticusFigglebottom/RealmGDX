@@ -2,8 +2,9 @@ extends SceneTree
 ## Cloud Z, QA audit 3 (docs/cloud/STATUS_QA.md, the gate on e779bc2c): small things a player meets on the first two days.
 ## New Journey by its buttons, the valley shown (guided), seed 11.
 ##   ZL0  the journey boots
-##   ZL2  a night paid for at the Flagon by E and the card counts as Marta's welcome and as the night: the next goal is
-##        the morning's errand. PLANTED: a bed that is not the Flagon's leaves "Go into the Flagon ..." open
+##   ZL2  a night paid for at the Flagon by E and the card, without having gone in to Marta, leaves no step of the evening
+##        behind: the next goal is the morning's errand (OrientationLine passes the evening's steps once he has slept).
+##        The goal before the night is checked too, so a line that skipped the evening on its own would be seen
 ##   ZL3  no script error
 ## (Wounds kept by a save: tests/saves/test_health_and_minute.gd.) What the watch keeps of stolen goods is in tests/w_ledger/test_w_ledger_law.gd (WL7).
 ##
@@ -63,11 +64,9 @@ func _night() -> void:
 	var stood: bool = await LJ.stand_for_rest(self, v)
 	await p.frames(40)
 	var at_door := _step()
-	# Planted: the same night in another bed. The step before the paid night must still be open after it.
 	var sl := v.local_slot
-	var o := ValleyOrientation.of(v)
-	o._event("rested")
-	_gate("ZL2", _step() == at_door and at_door == "welcome", "planted: a bed that is not the Flagon's leaves the Flagon's goal open", "%s -> %s" % [at_door, _step()])
+	var st: Dictionary = LineT.of(v.session).state(sl)
+	_gate("ZL2", at_door == "welcome" and st.has("night_over"), "at the door the open goal is Marta's welcome", at_door)
 	var rests := int(v.session.surfaces.player_state(sl).get("rest_count", 0))
 	stood = await LJ.stand_for_rest(self, v) and stood
 	await LJ.press(self, v, &"interact")
@@ -75,5 +74,5 @@ func _night() -> void:
 	var slept: bool = await LJ.answer_inn(self, v)
 	await p.frames(30)
 	var rests1 := int(v.session.surfaces.player_state(sl).get("rest_count", 0))
-	_gate("ZL2", stood and slept and rests1 == rests + 1 and _step() == "errand", "a night paid for at the Flagon is Marta's welcome and the first night",
+	_gate("ZL2", stood and slept and rests1 == rests + 1 and _step() == "errand", "a night paid for at the Flagon leaves no evening goal behind",
 		"stood %s slept %s rests %d -> %d, step '%s', goal '%s'" % [str(stood), str(slept), rests, rests1, _step(), v.hud.goal_text()])

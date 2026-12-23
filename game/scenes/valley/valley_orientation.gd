@@ -89,9 +89,8 @@ static func on_flagon_return(valley: Node, elapsed_min: int) -> void:
 
 ## The rest hook (LivingValley.action_rest_tavern): when the rest went through (the surfaces' rest count grew), the
 ## living clock runs on to first light (WAKE_HOUR) through LivingClock.advance_minutes, the sky follows, and the
-## orientation counts the night. Returns the clock move. `at_flagon`: the bed is the Sunken Flagon's, so Marta let the
-## room and has welcomed him: without it the next morning sent a man who had slept there "into the Flagon" (QA audit 3).
-static func after_rest(valley: Node, rest_count_before: int, at_flagon := false) -> Dictionary:
+## orientation counts the night. Returns the clock move.
+static func after_rest(valley: Node, rest_count_before: int) -> Dictionary:
 	var s: Object = valley.get(&"session") as Object
 	if s == null or s.get(&"chronicle") == null:
 		return {}
@@ -108,9 +107,6 @@ static func after_rest(valley: Node, rest_count_before: int, at_flagon := false)
 		vit.set(&"hp", float(vit.get(&"max_hp")))
 		vit.set(&"stamina", float(vit.get(&"max_stamina")))
 	var o := of(valley)
-	if at_flagon:
-		o._event("at_flagon")
-		o._event("welcomed")
 	o._event("rested")
 	o._poll_facts()
 	return res
