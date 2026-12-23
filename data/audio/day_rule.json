@@ -1,0 +1,59 @@
+{
+ "_doc": "What 'silence where life should be' and 'too many voices at once' mean, by place and time of day (lane AU). game/tools/audio/day_rule.gd measures by it, heard_session.gd (scen=round3) samples a real session, test_day_rule.gd holds the layers' decisions to it. Nothing in play reads this file. The numbers were set from the reasons below before anything was measured.",
+ "listen": {
+  "_why": "What is truly audible. faint_db: under this at the listener (LUFS) a sound is lost in a quiet room (HeardGauge.AUDIBLE_DB). mask_db: a sound this far under all the others together is covered by them. The levels are each file's own loudness with volume, distance and bus; the narrow band of a bird against the broad band of the wind is not reckoned, so the figure errs towards 'covered'.",
+  "faint_db": -62,
+  "mask_db": 16
+ },
+ "classes": {
+  "_why": "By the head of a cue's name; the first that fits. front: it asks for the ear by itself (talk, blows, bells, music, calls, tools). together: all that sound at once are one voice to the ear (one bell's strokes, one drum). again: how often one and the same file may begin within a minute: a syllable or a laugh is known again at once, a bird has few phrases, a hammer, a step and a bell repeat by their nature.",
+  "rows": [
+   ["pe_babble", {"class": "talk", "front": true, "again": 1}],
+   ["pe_laugh", {"class": "talk", "front": true, "again": 1}],
+   ["pe_voice", {"class": "talk", "front": true, "again": 1}],
+   ["pe_bell", {"class": "bell", "front": true, "together": true, "again": 20}],
+   ["pe_toll", {"class": "bell", "front": true, "together": true, "again": 20}],
+   ["pe_horn", {"class": "horn", "front": true, "together": true, "again": 3}],
+   ["pe_drum", {"class": "drum", "front": true, "together": true, "again": 60}],
+   ["pe_tool_anvil", {"class": "tool", "front": true, "again": 24}],
+   ["pe_tool", {"class": "tool", "front": true, "again": 14}],
+   ["pe_hit", {"class": "blow", "front": true, "again": 10}],
+   ["pe_door", {"class": "door", "again": 4}],
+   ["pe_step", {"class": "step", "again": 20}],
+   ["pe_run", {"class": "step", "again": 20}],
+   ["pe_gear", {"class": "step", "again": 14}],
+   ["sc_", {"class": "music", "front": true, "together": true, "again": 1}],
+   ["pl_", {"class": "call", "front": true, "again": 3}],
+   ["", {"class": "call", "front": true, "again": 3}]
+  ]
+ },
+ "parts": {"_why": "Hours by the light (SoundFacts.night_of) and by when a village rises, works and stops.", "night": [22, 4.5], "dawn": [4.5, 8], "day": [8, 18], "dusk": [18, 22]},
+ "keys": {
+  "gap_s": "at most: the longest time without an event over the bed (music does not count: life has to be heard without it)",
+  "rest_s": "at least: somewhere the bed alone is heard for so long. Without it nothing stands out: the game is to feel alive, not to overwhelm",
+  "bare": "[least, most] share of the time with nothing but the bed, music counted as something",
+  "at_once": "at most, 95 parts of 100 of the time: sounds truly audible together, beds and all",
+  "front": "at most, 95 parts of 100 of the time: voices that ask for the ear at once. A listener can tell up to three streams apart and count them; from four on he hears a crowd (Huron 1989, on parts in music)",
+  "music": "[least, most] share of the time with music, over hours (a sample of a minute says nothing: the pauses last minutes)"
+ },
+ "places": {
+  "square": {
+   "_why": "Some fifty people live round it. By day somebody is always doing something, so ten seconds without a sign of life sound deserted; still two seconds of air must come. At dawn birds and the first doors. At dusk it empties. At night it sleeps: an owl, the watch; long silence is right, but not a dead line: forty seconds is about as long as one stands still and listens.",
+   "night": {"gap_s": 40, "rest_s": 8, "bare": [0.4, 0.97], "at_once": 6, "front": 2, "music": [0.02, 0.25]},
+   "dawn": {"gap_s": 14, "rest_s": 2.5, "bare": [0.08, 0.7], "at_once": 8, "front": 3, "music": [0.05, 0.35]},
+   "day": {"gap_s": 10, "rest_s": 2, "bare": [0.05, 0.6], "at_once": 8, "front": 3, "music": [0.05, 0.35]},
+   "dusk": {"gap_s": 20, "rest_s": 4, "bare": [0.2, 0.85], "at_once": 8, "front": 3, "music": [0.05, 0.35]}
+  },
+  "wood": {
+   "_why": "Nobody works here. At dawn the birds sing one over the other; by day one hears a bird, then leaves for a while. By night the wood is to be large and dark: more than half a minute of nothing but air, then something that makes one turn round. Three quarters of a minute with nothing at all and the night is a loop.",
+   "night": {"gap_s": 45, "rest_s": 12, "bare": [0.5, 0.97], "at_once": 6, "front": 2, "music": [0.0, 0.2]},
+   "dawn": {"gap_s": 14, "rest_s": 2.5, "bare": [0.1, 0.75], "at_once": 7, "front": 3, "music": [0.0, 0.25]},
+   "day": {"gap_s": 25, "rest_s": 5, "bare": [0.3, 0.92], "at_once": 7, "front": 2, "music": [0.0, 0.25]},
+   "dusk": {"gap_s": 25, "rest_s": 5, "bare": [0.3, 0.92], "at_once": 7, "front": 2, "music": [0.0, 0.25]}
+  },
+  "under": {
+   "_why": "Dread lives on what is not heard. Under ground there is no hour: the same measure all day. Long bare stretches, single things far off, never two that ask for the ear for long; but three quarters of a minute of a loop alone and it is a corridor, not a tomb.",
+   "*": {"gap_s": 45, "rest_s": 12, "bare": [0.5, 0.97], "at_once": 6, "front": 2, "music": [0.02, 0.35]}
+  }
+ }
+}

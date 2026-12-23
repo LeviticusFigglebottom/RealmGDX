@@ -6,7 +6,10 @@ extends SceneTree
 ##   rec=1: the mixer's own output of the whole run goes to heard_<scen>.wav, with the second each scene begins in
 ##   heard_<scen>_scenes.json (world_recorder.gd of the mix lane; effects on Master run before its mute)
 ##   seed=3 with scen=siege (it begins as "A Land at War"); REALM_REGION=1 with scen=biomes (the open country)
-##   scen: day night weather forge inn barrow vault ride fight siege biomes cost beds menu housefire
+##   scen=round3 place=square|wood|under|site hours=0,3,6 stay=80 (REALM_REGION=1): stands at one place at each of these hours,
+##   the clock running as in play; heard_round3_<place>_<hour>.json: all that sounds five times a second, and its judgement
+##   by data/audio/day_rule.json (day_rule.gd). tools/audio_synth/day_table.py makes the table and the picture.
+##   scen: day night weather forge inn barrow vault ride fight siege biomes cost beds menu housefire round3
 ##
 ## Headless hides sound that a player hears. What this driver does about each (nothing of it is reported as silence):
 ##   - Master is muted by every check and by the game itself headless: the gauge leaves that mute out.
@@ -19,6 +22,7 @@ extends SceneTree
 
 const QP := preload("res://tests/qa/qa_play_lib.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
+const DayRule := preload("res://tools/audio/day_rule.gd")
 
 var g: HeardGauge
 var p: QP
@@ -26,7 +30,7 @@ var v: LivingValley
 var carpet: GroundCarpet
 var rec: WorldRecorder
 var rec_marks: Array = []
-var args := {"preset": "old_empire", "rec": "0", "scen": "day", "out": "user://heard", "seed": "11"}
+var args := {"preset": "old_empire", "rec": "0", "scen": "day", "out": "user://heard", "seed": "11", "place": "square", "hours": "0,3,6,9,12,15,18,21", "stay": "80"}
 
 
 func _initialize() -> void:
@@ -41,7 +45,8 @@ func _initialize() -> void:
 func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(args["out"])
 	var scen: String = args["scen"]
-	g = HeardGauge.mount(self, String(args["out"]).path_join("heard_%s.jsonl" % scen))
+	var file := scen if scen != "round3" else "round3_%s_%s" % [args["place"], String(args["hours"]).replace(",", "-")]
+	g = HeardGauge.mount(self, String(args["out"]).path_join("heard_%s.jsonl" % file))
 	if args["rec"] == "1":
 		rec = WorldRecorder.new()
 		rec.start(20.0)
@@ -59,7 +64,7 @@ func _run() -> void:
 		_like_play()
 		await call("_" + scen)
 	var sums := g.finish()
-	_rec_save(scen)
+	_rec_save(file)
 	print("\n===== HEARD %s (seed %s) =====" % [scen, args["seed"]])
 	for s: Dictionary in sums:
 		if s["scene"] != "start":
@@ -504,6 +509,126 @@ func _held(when: String) -> void:
 	for k: String in by:
 		by[k] = "%.2f MB" % (int(by[k]) / 1048576.0)
 	print("COST memory %s: %s; %d players" % [when, str(by), v.find_children("*", "AudioStreamPlayer", true, false).size() + v.find_children("*", "AudioStreamPlayer3D", true, false).size()])
+
+
+# ------------------------------------------------------------------ three places over a day
+
+## One place at the hours asked for. Each stay is begun five minutes before the hour, so that a bell that rings is heard once,
+## and the clock runs as in play (20 game minutes a real one). What sounds is kept five times a second and judged at once.
+func _round3() -> void:
+	v.set_live_weather("clear")
+	var where := String(args["place"])
+	var key := "under" if where == "site" else where
+	var rule := DayRule.new(DataRoot.load_json(DayRule.DATA) as Dictionary)
+	var at := _green()
+	if where == "wood":
+		at = _deep_wood()
+	elif where != "square":
+		await _go_down(where == "site")
+	g.trace_s = 0.2
+	for h_: String in String(args["hours"]).split(","):
+		var h := float(h_)
+		var to := fposmod(h - 5.0 / 60.0, 24.0)
+		_clock(to)
+		if not v._in_dungeon:
+			await _at(at, 1.0)
+		if v.ai_director != null and v.ai_director.clock != null:
+			v.ai_director.clock.time_scale = 20.0
+			v.ai_director.clock.set_free_running(to * 60.0)
+		await p.idle(14.0)                                   # what sounded at the last hour has faded, the birds have woken
+		var name := "%s %02d" % [where, int(h)]
+		g.mark("round3", name)
+		var ears: Array = []
+		var end := Time.get_ticks_msec() + int(float(args["stay"]) * 1000.0)
+		while Time.get_ticks_msec() < end:
+			await p.idle(2.0)
+			ears.append(_who_is_there())
+		var m := rule.measure(g.trace)
+		var bad := rule.judge(m, key, h)
+		var f := FileAccess.open(String(args["out"]).path_join("heard_round3_%s_%02d.json" % [where, int(h)]), FileAccess.WRITE)
+		f.store_string(JSON.stringify({"place": where, "rule": key, "hour": h, "seed": int(args["seed"]), "facts": g.facts.row(), "layers": _layers_say(), "ears": ears, "measured": m, "outside": bad, "trace": g.trace}))
+		f.close()
+		print("ROUND3 %s: gap %.1f rest %.1f bare %.2f once %d front %d music %.2f events/min %.1f %s" % [name, m["gap_s"], m["rest_s"], m["bare"], m["at_once"], m["front"], m["music"], m["events_min"], str(bad)])
+
+
+## Who is there to be heard: people near and in the wide ring, their loop, work behind walls, birds that sing.
+func _who_is_there() -> Dictionary:
+	var ws := WorldSound.of(v)
+	var pv := ws.layer(&"people") if ws != null else null
+	if pv == null:
+		return {}
+	var e: PeopleEars = pv.get(&"ears")
+	var kinds := {}
+	for a: Object in e.folk:
+		var k := "%s/%s" % [a.get(&"phase"), a.get(&"pose_kind")]
+		kinds[k] = int(kinds.get(k, 0)) + 1
+	return {"near": e.folk_n, "wide": e.folk_wide, "works": e.works.map(func(w: Dictionary) -> String: return String(w["kind"])), "loops": [(pv.get(&"_loops") as Array)[0]["cue"], (pv.get(&"_loops") as Array)[1]["cue"]], "do": kinds, "refused": (pv.get(&"refused") as Dictionary).duplicate()}
+
+
+func _layers_say() -> Dictionary:
+	var ws := WorldSound.of(v)
+	var out := {}
+	for key: StringName in [&"places", &"score"]:
+		if ws != null and ws.layer(key) != null:
+			out[String(key)] = ws.layer(key).call(&"row")
+	return out
+
+
+## Where the trees stand thickest round about, out of the village's hearing and off the road; dry ground.
+func _deep_wood() -> Vector3:
+	var c := _green()
+	var best := Vector3(120, 0, 120)
+	var top := -1.0
+	var region: RegionPager = v.world.region
+	if region == null:
+		print("HEARD round3: no country (set REALM_REGION=1): the wood's edge")
+		return best
+	for ring in 9:
+		for k in 24:
+			var a := TAU * float(k) / 24.0
+			var r := 150.0 + 40.0 * ring
+			var q := Vector3(c.x + cos(a) * r, 0.0, c.z + sin(a) * r)
+			var road: Vector2 = region.design.call(&"_query_road_info", q.x, q.z)
+			if road.x < 30.0:
+				continue
+			var w := region.design.woods(q.x, q.z) - 0.0002 * r
+			if w > top:
+				top = w
+				best = q
+	print("HEARD round3: the wood at %s, woods %.2f, %s" % [str(best), top, region.design.biome_at(best.x, best.z)])
+	return best
+
+
+## Below: the barrow by its own door, or the first of the country's dungeons by its mouth.
+func _go_down(site: bool) -> void:
+	_clock(12.0)
+	if not site:
+		v.action_toggle_dungeon()
+		await p.idle(4.0)
+		return
+	var ents := SettlementEntrances.entrances_of(v)
+	for e: Dictionary in ents:
+		if int(e.get("slot", 0)) <= 0 or v.world.ensure_dungeon(int(e["slot"]), v.world.roster_spec(int(e["slot"]))) == null:
+			continue
+		var m: Vector2 = e["mouth"]
+		v.world.teleport_player(v.player_actor, Vector3(m.x, v.world.ground_y_at(m.x, m.y) + 0.4, m.y))
+		var t := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t < 120000 and v.world.is_held(v.player_actor):
+			await process_frame
+		await p.frames(20)
+		if not SettlementEntrances.of(v).enter(e):
+			continue
+		t = Time.get_ticks_msec()                              # (its level may still be building behind the card)
+		while Time.get_ticks_msec() - t < 120000 and not v._in_dungeon:
+			await process_frame
+		await p.idle(4.0)
+		if v._in_dungeon:
+			print("HEARD round3: below by %s, slot %d, %s" % [str(e.get("id", "")), v.site_dungeon_slot_here(), v.dungeon_place_name()])
+			return
+	print("HEARD round3: no site to go down to; the barrow")
+	if not v._in_dungeon:
+		v.action_toggle_dungeon()
+		await p.idle(4.0)
 
 
 # ------------------------------------------------------------------ without the valley

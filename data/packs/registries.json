@@ -500,6 +500,11 @@
    ]
   },
   {
+   "id": "audio.day_rule",
+   "match": "audio/day_rule.json",
+   "collections": []
+  },
+  {
    "id": "audio.fires",
    "match": "audio/fires.json",
    "collections": []

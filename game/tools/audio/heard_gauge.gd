@@ -59,7 +59,10 @@ var place := ""
 var rows: Array[Dictionary] = []          # every sound of this scene that has ended or been summed
 var sums: Array[Dictionary] = []
 var out: FileAccess = null
+var trace_s := 0.0                        # so often everything that sounds is kept with its level at the ear (0: not): `trace`
+var trace: Array = []                     # [[t, [[cue, level, loop, began], ...]], ...], as day_rule.gd reads it; mark() empties it
 
+var _trace_wait := 0.0
 var _voices: Dictionary = {}              # instance id -> Voice
 var _levels: Dictionary = {}              # file name -> LUFS
 var _wav_db: Dictionary = {}              # stream instance id -> dB
@@ -252,6 +255,9 @@ func step(dt: float) -> void:
 	var live := 0
 	var music := 0
 	var events := 0
+	_trace_wait -= dt
+	var keep := trace_s > 0.0 and _trace_wait <= 0.0
+	var kept: Array = []
 	for id: int in _voices.keys():
 		var v := _voices[id] as Voice
 		if not is_instance_valid(v.node):
@@ -261,12 +267,19 @@ func step(dt: float) -> void:
 		if v.row.is_empty() or not v.was_on:
 			continue
 		var level: float = v.row["_now"]
+		if keep and level > -90.0:
+			kept.append([String(v.row["cue"]), snappedf(level, 0.1), bool(v.row["loop"]), float(v.row["t"])])
 		if level > AUDIBLE_DB:
 			live += 1
 			if String(v.row["bus"]) == "Music":
 				music += 1
 			if not bool(v.row["loop"]):
 				events += 1
+	if keep:
+		_trace_wait += trace_s
+		if _trace_wait < 0.0:                                # a long frame: no catching up
+			_trace_wait = trace_s
+		trace.append([snappedf(_t, 0.01), kept])
 	_live_sum += live * dt
 	_live_t += dt
 	_live_max = maxi(_live_max, live)
@@ -532,6 +545,7 @@ func mark(p_scene: String, p_place := "") -> void:
 		sums.append(sum_up())
 		_write(sums[-1])
 	rows.clear()
+	trace.clear()
 	_stolen.clear()
 	_wanted.clear()
 	_captions.clear()
