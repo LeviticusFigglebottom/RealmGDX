@@ -1,6 +1,6 @@
-# Result 1223_182359_first-morning (part, 19:38 UTC)
+# Result 1223_182359_first-morning (part, 19:40 UTC)
 - branch: claude/pc-playtest3 (frozen, the first morning is inside)  @ 5ab9c11b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 7 pass, 0 red; SCRIPT ERROR 0
+- 8 pass, 0 red; SCRIPT ERROR 0
 
 **Run on the frozen playtest tree, claude/pc-playtest3 5ab9c11b, not on the lane branch (lead, 14:26 ET).** Four of the 21 were already run on this very sha in the playtest round and are green: test_z_first_hour (187 s), test_z_audit2 (261 s), test_z_leftovers (81 s), test_z_one_on_the_way (129 s), see RES_1223_155637_one-playtest3_c.md. The other 17 run now, before everything else.
 
@@ -13,5 +13,6 @@
 | test_orientation_card_moves_on | - | PASS | 85 | 3.1 | 0 | 122 | 5ab9c11b |
 | test_compass_goal | - | PASS | 83 | 3.4 | 0 | 122 | 5ab9c11b |
 | test_first_look | - | PASS | 113 | 3.5 | 0 | 122 | 5ab9c11b |
+| test_journey_experiences | - | PASS | 105 | 3.6 | 0 | 244 | 5ab9c11b |
 
-To come: test_l10n_runtime_leak_audit, test_l10n_string_table, test_map_truth, test_martas_room, test_pad_first_hour, test_player_words, test_w_dear_morning, test_orientation_live, test_flagon_night_counts, test_journey_experiences
+To come: test_l10n_string_table, test_map_truth, test_martas_room, test_pad_first_hour, test_player_words, test_w_dear_morning, test_orientation_live, test_flagon_night_counts, test_l10n_runtime_leak_audit
