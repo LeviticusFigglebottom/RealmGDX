@@ -1029,6 +1029,24 @@ func _render_entry_list() -> void:
 		btn.text = "%s%s" % [wl_mark, title_s if title_s != "" else Page.plain_name(tag_s)]
 		btn.pressed.connect(select_entry_by_id.bind(rid))
 		_left_list.add_child(btn)
+		if i == end - 1:
+			_link_page_turners(btn)
+
+
+## By pad: down from the last entry to the page turners and up again, also when they stand below what is in view (large
+## text), where the engine's own search passes over them.
+func _link_page_turners(last: Button) -> void:
+	if not last.is_inside_tree() or not _next_btn.is_inside_tree():
+		return
+	var above: Control = last
+	for turn: Button in [_prev_btn, _next_btn]:
+		turn.focus_neighbor_top = NodePath()
+		turn.focus_neighbor_bottom = NodePath()
+		if turn.disabled:
+			continue
+		above.focus_neighbor_bottom = above.get_path_to(turn)
+		turn.focus_neighbor_top = turn.get_path_to(above)
+		above = turn
 
 
 func _render_inspector() -> void:

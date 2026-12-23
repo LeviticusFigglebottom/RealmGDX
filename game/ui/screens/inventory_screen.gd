@@ -1261,7 +1261,12 @@ func _link_pack_to_tag() -> void:
 			var k := kids[i] as Button
 			var ends := i == kids.size() - 1 or (box == _bag_list and _bag_list.columns > 0 and i % _bag_list.columns == _bag_list.columns - 1) \
 				or (box != _bag_list and (kids[i + 1] as Control).position.y > k.position.y + 1.0)
-			k.focus_neighbor_right = k.get_path_to(first) if ends and first != null and k.is_inside_tree() else NodePath()
+			if not k.is_inside_tree():
+				continue
+			# Within a line each thing leads to the one beside it, whatever stands nearer above or below it in that moment.
+			k.focus_neighbor_right = (k.get_path_to(first) if first != null else NodePath()) if ends else k.get_path_to(kids[i + 1])
+			var starts := i == 0 or absf((kids[i - 1] as Control).position.y - k.position.y) > 1.0
+			k.focus_neighbor_left = NodePath() if starts else k.get_path_to(kids[i - 1])
 
 
 func _card_button(p_name: String, text: String, primary: bool) -> Button:
