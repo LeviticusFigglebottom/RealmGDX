@@ -2,6 +2,8 @@
 - branch: claude/prod-hoard-call @ 507462ce; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly unless said
 - **5 pass, 1 red, 7 to come**; SCRIPT ERROR lines: 0; leaks at exit: test_barrow_end, test_barrow_end -- plant=asleep, test_hoard_wakes
 
+The plant asleep of test_barrow_end is caught as wanted (BE9); its plain run and test_hoard_wakes are green; op_lint, lambda_lint and theme_lint are green.
+
 | suite | verdict | s | SCRIPT ERROR |
 |---|---|---|---|
 | lambda_lint | pass | 6 | 0 |
