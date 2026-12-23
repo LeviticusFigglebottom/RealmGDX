@@ -14,7 +14,11 @@ walked_siege, journey_experiences, config_chronicle_reach, data_packs, sink_chai
 eight days and the siege must still end (17/17 that way, 16/16 the other). `test_enlist_journey` ran past the runner's 900 s with nothing failed; it is seven rows now, all green.
 **Not proved:** any picture, the full core profile, a Windows build. `WAR.md`, `SIEGE.md`, `ENLIST.md` say what the PC must look at and which bodies are missing.
 
-### This session, now (2026-12-23 04:50 UTC)
+**To Z, after it: `claude/cloud-u-whole` `15126de9400bc0eb2ea76e28f8408526a402cc3c` is READY** (the league plus the wars a ruler did not begin; taking it alone brings the league too).
+Gates on it: Chronicle CI all portable gates, goldens unchanged; 20 Godot rows green (`test_war_brought` new; the war, siege, crown, save and service rows, three of the seven enlist rows, `test_z_first_hour`); data tools 96/97, and the one
+miss, `signal_fit`, passes since the lints' list of native methods was refreshed (15126de94; the whole data list was not run again). `overhaul_checks` was run on the league only.
+
+### This session, now (2026-12-23 05:25 UTC)
 
 | Order | Branch | State |
 | --- | --- | --- |
@@ -22,7 +26,8 @@ eight days and the siege must still end (17/17 that way, 16/16 the other). `test
 | 2 the levy floor, 3 a siege to stand in | `claude/cloud-u-siege` 54835a50 | **READY.** `SIEGE.md`, `CROWNS.md` |
 | 4 war for one who rules nothing; QA 00:45 UTC; the messenger | in `claude/cloud-u-league` | done: `ENLIST.md`, `WAR.md`. "A Land at War" was not at war; it is now |
 | small realms with weight, how the war stands | `claude/cloud-u-league` | **READY**: a ruler whom a neighbour outweighs calls a league (seed 6: 40 men become 246 against 247); one card tells ruler, soldier and bystander how the war stands and what is open to them |
-| the wars a ruler did not begin | `claude/cloud-u-whole` (on the league) | built, its own tests green (CALL 8, BROUGHT 4, `war_terms_test` [13]-[16]); full gates running since 04:50 UTC |
+| the wars a ruler did not begin | `claude/cloud-u-whole` (on the league) | **READY** |
+| **now (INBOX 00:20 ET), side by side** | `claude/cloud-u-envoys`, `-heralds`, `-presets` | envoys in peace (gifts, a pact, a claim pressed); the herald, the rider and the envoy as people in the town instead of cards alone; war from above and from below measured in all six presets |
 
 **Found on the way, both real for any player who rules:**
 - **The Chronicle killed the player's ruler** by the dice of battles he sat out, because it named him commander of his host; the crown went to a stranger. Fixed in `cloud-u-league`.
