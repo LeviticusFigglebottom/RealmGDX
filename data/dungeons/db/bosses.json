@@ -380,12 +380,12 @@
    "endings": [{"id": "open_the_cells", "kind": "free", "needs_known": true, "forfeit_reward": false, "result": "slain"}]
   },
   {
-   "id": "grey_lady", "body": "boss_grey_lady", "sim_archetype": "barrow_wight", "kinds": ["haunted_manor", "crypt"], "factions": [], "bodies": ["restless_ghost", "shard_wraith", "echo_spirit", "revenant_soldier"], "any_body": true,
+   "id": "grey_lady", "band_k": 0.7, "body": "boss_grey_lady", "sim_archetype": "barrow_wight", "kinds": ["haunted_manor", "crypt"], "factions": [], "bodies": ["restless_ghost", "shard_wraith", "echo_spirit", "revenant_soldier"], "any_body": true,
    "named": true, "hp_k": 2.8, "poise": 30,
    "phases": [
-    {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "gaze", "sig2": "heavy", "room": []},
-    {"at": 0.6, "windup_k": 0.92, "damage_k": 1.1, "sig": "sweep", "sig2": "heavy", "room": ["dark"]},
-    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.2, "sig": "gaze", "sig2": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["adds"]}
+    {"at": 1.0, "windup_k": 1.0, "damage_k": 0.9, "sig": "gaze", "sig2": "heavy", "room": []},
+    {"at": 0.6, "windup_k": 0.92, "damage_k": 1.0, "sig": "sweep", "sig2": "heavy", "room": ["dark"]},
+    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.05, "sig": "gaze", "sig2": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["adds"]}
    ],
    "weakness": {"dtype": "sanctity", "open": false, "from": ["record"]},
    "endings": [{"id": "return_the_ring", "kind": "rest", "needs_known": true, "forfeit_reward": false, "result": "gone"}]
