@@ -110,3 +110,22 @@ def test_runner_fails_hidden_script_errors(tmp_path):
     good = _fake_godot(tmp_path, "echo ok\nexit 0\n")
     r = subprocess.run(args + ["--godot", good], capture_output=True, text=True, env=dict(os.environ, XDG_DATA_HOME=str(tmp_path)))
     assert r.returncode == 0, r.stdout[-500:]
+
+
+def test_the_runner_gives_a_suite_the_frames_it_asks_for(tmp_path):
+    """run_godot_headless_ci.sh passes --fixed-fps from the suite's own usage line, and only from there."""
+    sh = open(os.path.join(REPO, "tools/ci/run_godot_headless_ci.sh"), encoding="utf-8").read()
+    fn = sh[sh.index("suite_fps() {"):]
+    fn = fn[: fn.index("\n}\n") + 3]
+    asked = {
+        "test_a.gd": ("extends SceneTree\n##   godot --headless --fixed-fps 60 --path game --script res://t/test_a.gd\n", "60"),
+        "test_b.gd": ("extends SceneTree\n##   godot --headless --path game --script res://t/test_b.gd\n", ""),
+        "test_c.gd": ("extends SceneTree\n## test_a runs with --fixed-fps 60, this one does not\n", ""),
+        "test_d.gd": ("extends SceneTree\n# --fixed-fps 30 test_d.gd\n", ""),
+    }
+    for name, (body, want) in asked.items():
+        p = tmp_path / name
+        p.write_text(body)
+        got = subprocess.run(["bash", "-c", fn + '\nsuite_fps "$1"', "x", str(p)], capture_output=True, text=True)
+        assert (got.returncode, got.stdout.strip()) == (0, want), name
+    assert 'suite_fps "$REPO/game/' in sh and "Get-SuiteFps $Suite.Script" in open(os.path.join(REPO, "tools/ci/run_godot_headless_ci.ps1"), encoding="utf-8-sig").read()
