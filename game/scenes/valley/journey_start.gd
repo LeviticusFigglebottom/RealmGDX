@@ -43,8 +43,8 @@ const FAMILY_TO_PRESET := {
 
 const _HOOKS := {
 	"kin": "%s is your kin; they have not seen you since you were small.",
-	"debt_owed": "You owe %s twelve crowns, and they know your face.",
-	"debt_due": "%s owes you twelve crowns from the last time you passed through.",
+	"debt_owed": "You owe %s money, and they know your face.",
+	"debt_due": "%s owes you money from the last time you passed through.",
 	"rival": "You and %s have crossed before, and neither of you came out of it well.",
 	"mentor": "%s taught you once; they will want to know what you made of it.",
 	"heirloom": "%s has your grandfather's compass. You saw it on the table.",
@@ -111,6 +111,12 @@ static func resolve_opening_tie(chronicle: Object, settlement_id: int, person_id
 		kind = "liege" if want_name != "" else "counsel"
 		if kind == "counsel":
 			tie_spec = {"partner": TAKEOVER_COUNSEL_ROLES}
+	# A stranger's kin or creditor is one of the townsfolk, who can come to them in the street (TownKin); a lord is a tie
+	# only to those who already live under him.
+	if not taken_over:
+		var folk := residents.filter(func(r: Dictionary) -> bool: return not String(r.get("role", "")) in ["ruler", "child"] and int(r.get("age", 16)) >= 16)
+		if not folk.is_empty():
+			residents.assign(folk)
 	if want_name != "":
 		for r: Dictionary in residents:
 			if String(r.get("name", "")) == want_name:

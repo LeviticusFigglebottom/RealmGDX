@@ -314,14 +314,18 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 
 	var primary_notable_name := ruler_name
 	var primary_notable_role := "ruler"
-	if not notables.is_empty():
-		var n0: Dictionary = notables[0]
+	# A made-up life is tied to grown townsfolk, not to the ruler (who is a tie only as a lord): they are met there (TownKin).
+	var folk := notables.filter(func(n: Dictionary) -> bool: return not String(n.get("role", "")) in ["ruler", "child"] and int(n.get("age", 16)) >= 16)
+	if folk.is_empty():
+		folk = notables
+	if not folk.is_empty():
+		var n0: Dictionary = folk[0]
 		primary_notable_name = String(n0.get("name", ruler_name))
 		primary_notable_role = String(n0.get("role", "elder"))
 
 	var second_notable_name := ruler_name
-	if notables.size() >= 2:
-		second_notable_name = String((notables[1] as Dictionary).get("name", ruler_name))
+	if folk.size() >= 2:
+		second_notable_name = String((folk[1] as Dictionary).get("name", ruler_name))
 
 	var hook_event := "Founded as a %s in %s under %s." % [founding_lbl, biome_lbl, realm_name]
 	if not recent_evs.is_empty():
