@@ -413,7 +413,7 @@ func step() -> void:
 		_last_windup_at = float(rec.windup_at)
 		swing_n += 1
 		var striker := int(who.get("slot", 0))
-		var w := fight.windup(swing_n, base_windup, known(striker))
+		var w := fight.windup(swing_n, base_windup, known(striker), rec.has("maimed_s"))
 		_cur = w
 		rec.hold_t = maxf(0.05, float(w.s) - (now - float(rec.windup_at)))
 		rec.windup_s = float(w.s)
