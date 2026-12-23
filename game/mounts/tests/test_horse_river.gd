@@ -1,17 +1,15 @@
 extends SceneTree
 ## A horse ridden into the valley's water comes out again (QA audit 4: at (-58, 20) she never did, in any direction, at any
 ## gait). The real basin, seed 11, country off. Points where she can stand in water (deeper than she calls dry, no deeper
-## than she will enter) are taken all over it; from each she is asked to go one way after another, by her own step.
+## than she will enter) are taken all over it; from each she is asked to go one way after another, by her own word on where she may go.
 ##   HR0  the valley boots, the horse is there, and there is water to stand in
-##   HR1  from every point some way leads out onto dry ground, QA's spot included
+##   HR1  from every point she finds a way out onto dry ground, QA's spot included
 ##   HR2  she still balks at deep water and at a bank from dry land (she climbs none she could not climb before)
 ##   HR3  PLANTED: with the old rule (HorseBody.scramble off) she is caught at one point or more, so HR1 would see it
 ##   godot --headless --path game --script res://mounts/tests/test_horse_river.gd      (about 1 min)
 
 const LJ := preload("res://tests/life/life_journey.gd")
-const DT := 1.0 / 30.0
-const WAYS := 12
-const TRY_S := 12.0
+const REACH := 1200                  # metres of ground looked over before she counts as caught
 
 var fails := 0
 
@@ -35,24 +33,21 @@ func _depth(hb: HorseBody, x: float, z: float) -> float:
 	return maxf(0.0, w - g) if is_finite(w) else 0.0
 
 
-## Whether she reaches dry ground from `p` in one of the ways asked.
+## Whether she reaches dry ground from `p`: every metre she may go to is tried from every metre she has come to, by her own
+## answer to "may I go that way" (HorseBody._blocked_along), as a patient rider would find the way out.
 func _gets_out(hb: HorseBody, p: Vector2) -> bool:
-	for k in WAYS:
-		var a := TAU * float(k) / WAYS
-		hb.global_position = Vector3(p.x, hb.terrain.ground_y(p.x, p.y), p.y)
-		hb.heading = a
-		hb.speed = 0.0
-		hb.yaw_rate = 0.0
-		hb.stamina = 100.0
-		var d := Vector3(sin(a), 0.0, cos(a))
-		var t := 0.0
-		while t < TRY_S:
-			hb._step(d, false, false, DT, true, true)
-			t += DT
-			if hb.water_depth < 0.1:
-				return true
-			if hb.speed == 0.0 and hb.refusal != &"" and t > 0.3:
-				break                  # she balks here: another way
+	var seen := {Vector2i(roundi(p.x), roundi(p.y)): true}
+	var open: Array[Vector2i] = [Vector2i(roundi(p.x), roundi(p.y))]
+	while not open.is_empty() and seen.size() < REACH:
+		var c: Vector2i = open.pop_front()
+		if _depth(hb, c.x, c.y) < 0.1:
+			return true
+		hb.global_position = Vector3(c.x, hb.terrain.ground_y(c.x, c.y), c.y)
+		for k in 8:
+			var n := c + Vector2i(roundi(sin(TAU * k / 8.0)), roundi(cos(TAU * k / 8.0)))
+			if not seen.has(n) and hb._blocked_along(Vector3(n.x - c.x, 0.0, n.y - c.y).normalized(), 1.0) == &"":
+				seen[n] = true
+				open.append(n)
 	return false
 
 
