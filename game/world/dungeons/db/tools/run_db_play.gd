@@ -7,7 +7,7 @@ extends SceneTree
 ## of rooms seen (DelveBot: nearest thing seen and not used, else the nearest room not seen). His hero is New Journey's
 ## own, at any tier.
 ##   godot --headless --fixed-fps 60 --path game --script res://world/dungeons/db/tools/run_db_play.gd -- \
-##     --kind=crypt --size=den --tier=1 [--cap=<minutes played below, 25>] [--seed=11]
+##     --kind=crypt --size=den --tier=1 [--cap=<minutes played below, 25>] [--seed=11] [--style=guard|swing]
 ## Prints one line PLAY_ROW {json}.
 
 const QP := preload("res://tests/qa/qa_play_lib.gd")
@@ -20,6 +20,7 @@ var slot := 1
 var frames_below := 0
 var last_progress := 0
 var _doing := ""
+var style := "guard"               # --style=: "guard" waits behind his guard for the opening, "swing" strikes whenever nothing is on its way
 var _let_be: Dictionary = {}       # foe id -> frames_below until which he leaves it (he cannot get at it)
 var out := {fights = 0, falls = 0, killed_by = [], found = [], no_words = 0, step_fallbacks = 0, lost_s = 0.0, prompts = {}, puzzles_seen = 0, secrets = 0,
 	drinks = 0, swings = 0, guards = 0, way_out = false, out_by_mouth = false, moment = "", toasts = 0, ended = ""}
@@ -93,6 +94,7 @@ func _step(n := 1) -> void:
 
 
 func _run() -> void:
+	style = _arg("style", "guard")
 	var kind := _arg("kind", "crypt")
 	var size := _arg("size", "den")
 	var tier := int(_arg("tier", "1"))
@@ -268,6 +270,18 @@ func _landed(hit: Dictionary) -> void:
 	row[1] = snappedf(float(row[1]) + float(hit.get("damage", 0.0)), 0.1)
 
 
+## A blow at him: how it was answered (blocked, parried, dodged, missed, hit, guard_break) and what it cost him.
+func _struck(ev: Dictionary) -> void:
+	var h: Dictionary = out.get_or_add("struck", {})
+	var how := String(ev.get("result", "")) + ("+caught" if bool(ev.get("counter", false)) else "")
+	var row: Array = h.get_or_add(how, [0, 0.0])
+	row[0] = int(row[0]) + 1
+	row[1] = snappedf(float(row[1]) + float(ev.get("hp_lost", 0.0)), 0.1)
+	if OS.get_environment("REALM_PLAY_BLOWS") == "1":
+		var a := p.v.player_actor
+		print("PLAY_BLOW %s %s lost %.0f, health %.0f, he: state %d, wind %.0f, guard %s" % [String(ev.get("attacker_name", "")), how, float(ev.get("hp_lost", 0.0)), a.hp, int(a.fsm.state), a.vitals.stamina, str(Input.is_action_pressed(&"block"))])
+
+
 ## How much of the place he knows and has done: rooms seen, packs slain, things opened.
 func _known() -> int:
 	var st := bot.save.site_state(bot.site_id)
@@ -288,6 +302,7 @@ func _enter() -> void:
 	var best: Variant = sd.state(slot).get("bestiary", null)
 	if best is DungeonBestiary and not (best as DungeonBestiary).combat_hit.is_connected(_landed):
 		(best as DungeonBestiary).combat_hit.connect(_landed)
+		(best as DungeonBestiary).enemy_attack_resolved.connect(_struck)
 	if not bot.mem.has(bot.level):
 		bot.mem[bot.level] = {visited = {}, peeked = {}, used = {}, searched = {}, spotted = {}, read = {}, dead_ends = {}}
 	bot._dirty = true
@@ -442,6 +457,7 @@ func _fight() -> bool:
 	var tried_drink := 0
 	var near_best := INF
 	var stuck_n := 0
+	var waited := 0
 	while frames_below - start < 60 * 150:
 		if a.downed_t >= 0.0 or int(p.v.get(&"_defeat_seq")) != defeats or not p.v._in_dungeon:
 			break
@@ -501,7 +517,7 @@ func _fight() -> bool:
 				out.guards = int(out.guards) + 1
 			await _step()
 			continue
-		if guard:
+		if guard and (style != "guard" or td > 4.0):
 			Input.action_release(&"block")
 			guard = false
 		if a.hp < a.max_hp * 0.35 and tried_drink < 2 and int(out.drinks) < 40:      # two tries with nothing left are enough
@@ -542,11 +558,22 @@ func _fight() -> bool:
 				continue
 			Input.action_press(&"move_forward")
 			await _step()
-		elif coming:
+		elif coming or (style == "guard" and not (String(tgt.get("state", "")) in ["recover", "staggered"]) and waited < 150):
+			# guard first: he stands behind it until the foe has struck and stands open (or for two and a half seconds)
 			Input.action_release(&"move_forward")
+			if style == "guard" and not guard:
+				Input.action_press(&"block")
+				guard = true
+				out.guards = int(out.guards) + 1
+			waited += 1
 			await _step()
 		else:
 			Input.action_release(&"move_forward")
+			if guard:
+				Input.action_release(&"block")
+				guard = false
+				await _step(2)
+			waited = 0
 			await p.click_left(3)
 			frames_below += 4
 			out.swings = int(out.swings) + 1
@@ -711,6 +738,7 @@ func _finish(kind: String, size: String, tier: int, plan: Dictionary) -> void:
 		out["secrets_opened"] = (st.get("secrets_opened", []) as Array).size()
 		out["puzzles_solved"] = (st.get("puzzles_solved", []) as Array).size() if st.get("puzzles_solved") is Array else 0
 	out["kind"] = kind
+	out["style"] = style
 	out["size"] = SiteSize.band(plan)          # the size that was built
 	out["tier"] = tier
 	out["levels"] = (plan.levels as Array).size()
