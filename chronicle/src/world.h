@@ -374,6 +374,21 @@ struct Directive {
     EventId event = 0;
 };
 
+// A player's place (PLCE, staged optional contract table; places.cpp, §20.13): one row per settlement a player
+// founded, in founding order. The settlement itself is an ordinary row at the end of SETL; this row holds what only a
+// founded place has: who founded it, the name they chose, what stands there, and who came and why. The table is empty
+// in every world where no player founded a place, and an empty PLCE is neither hashed nor saved (save.cpp).
+struct Settler { EntityId household = 0, from = 0; u8 reason = 0; Tick tick = 0; EventId event = 0; };
+struct Place {
+    EntityId settlement = 0, founder = 0; u8 slot = 0; Tick since = 0;
+    u8 homes = 0, hearth = 0, fenced = 0;  // houses let to settlers (the founder's own is not among them)
+    u32 road_m = 0;                        // metres to the nearest road, as walked
+    Tick last_came = -1, last_left = -1, last_raid = -1, last_help = -1;
+    u16 came = 0, left = 0;
+    std::vector<Settler> settlers;         // who lives there of those who came, in order of coming
+    std::string name;                      // chosen by the founder (UTF-8, at most 40 bytes)
+};
+
 // Resolved knob values the systems read (frozen at world creation, §13.1).
 struct Params {
     u64 seed = 0;
@@ -460,6 +475,7 @@ struct World {
     size_t journal_cursor = 0;
     std::vector<PlayerSlot> slots;       // PSLT (§20.1), sorted by slot
     std::vector<Directive> directives;   // DIRV (staged, optional): active directives, sorted by faction, kind, target
+    std::vector<Place> places;           // PLCE (staged, optional): settlements founded by players, in founding order
     std::vector<EntityId> lairs;         // lair Sites (MONSTERS); empty until the monster tables land
     std::vector<i64> diagnostics;        // rejected inputs {tick, slot, seq, reason} (not saved, not hashed, §8.1)
     std::string knob_text;               // canonical resolved knob table
@@ -757,6 +773,12 @@ struct World {
         for (const Directive& d : directives) if (d.faction == faction && (!kind || d.kind == kind)) return &d;
         return nullptr;
     }
+    // The founded place of a settlement, or null (places.cpp). Empty in a world no player founded a place in.
+    const Place* place_of(EntityId sid) const {
+        for (const Place& p : places) if (p.settlement == sid) return &p;
+        return nullptr;
+    }
+    Place* place_of(EntityId sid) { return const_cast<Place*>(static_cast<const World*>(this)->place_of(sid)); }
     // A player slot is active (joined and not left): the live cadence knobs apply (§20.9).
     bool live_player() const {
         for (auto& s : slots) if (s.flags & PSF_ACTIVE) return true;

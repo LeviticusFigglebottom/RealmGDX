@@ -204,6 +204,7 @@ void apply_journal_entry(World& w, const JournalEntry& e) {
         PlayerSlot* s = checked_slot(w, e, true);
         if (!s) return;
         if ((EntityId)e.payload[1] != s->person) { diag(w, e, DG_NOT_OWNER); return; }   // the slot must own the actor
+        if ((u16)e.payload[0] == OP_P_PLACE) { apply_player_place(w, s->person, e.slot, e.seq, e.ext); return; }   // places.cpp
         i64 a[4] = {};
         for (size_t i = 0; i < 4 && i < e.ext.size(); ++i) a[i] = e.ext[i];
         Command c{s->person, e.seq, (u16)e.payload[0], CF_PLAYER, (EntityId)a[0], {a[1], a[2], a[3], 0}, 0, 0, 0, 0};

@@ -114,6 +114,11 @@ bash tests/world_sites.sh > $OUT/m1_world_sites.txt; wsrc=$?
 tail -6 $OUT/m1_world_sites.txt
 (( wsrc == 0 )) || fail "world_sites"
 
+echo "== (4k) a player's place (tests/places.sh): founding, one household at a time with a true reason, leaving, levy, raid, help, save/load + delta, 22 planted faults"
+bash tests/places.sh > $OUT/m1_places.txt; plcrc=$?
+tail -12 $OUT/m1_places.txt
+(( plcrc == 0 )) || fail "places"
+
 echo "== (5) fire outcomes at default settings (3 presets x 3 seeds x 100 y)"
 bash tests/fire_stats.sh 100
 

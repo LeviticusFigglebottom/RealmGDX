@@ -2062,3 +2062,38 @@ for the slot, a rumour for every other slot when the plot is out in the open, an
 bounty with the walked town's watch (`TrialSim.record_crime`). The war-council map-table has a "Plots against the
 ruler" page and the plot's line (`valley_activity_stations.gd`). Words: `game/ui/strings/en_ui.json` `plot.*`.
 Test: `game/world/realm/tests/test_plot_live.gd`.
+
+### 20.13 A player's place (2026-12-23)
+
+Houses and a hearth that a player raised become an **ordinary settlement**: a new row at the end of `SETL` with its `SITE`,
+sworn to the realm of the nearest town, in that town's province. The economy, the monthly levy (§7 `intent_faction`), wars,
+sieges, fires, situations and demography then treat it as they treat every town. `chronicle/src/places.cpp` holds the rest.
+
+**Op.** `OP_P_PLACE` (appended `Op`) is a player command whose journal `ext` is `{place, action, words...}`
+(`Chronicle::submit_place`, binding `submit_place`): `found 1 {x, z, houses | hearth << 8 | fence << 16, metres to the road,
+name}`, `state 2 {houses | hearth << 8 | fence << 16, metres}`, `rename 3 {name}`, `give 4 {good, units}`. A name is at most 40
+bytes of UTF-8. The Bubble counts houses, hearth, fence and road by geometry; houses leave out the founder's own. A refusal is
+logged as `{tick, slot, seq, 500 + PlaceReject}` (`no_actor 1, bad_action 2, has_place 3, too_close 4` (100 m from another
+green)`, off_map 5, water 6, no_houses 7, no_hearth 8, name 9, not_yours 10, bad_goods 11`).
+
+**State.** `PLCE` v1, a staged optional chunk like `DIRV`: absent, unsaved and unhashed while empty. One row a founded place:
+founder, slot, name, houses, hearth, fence, road, and who came from where and why. The place's roads (to the three nearest older
+settlements of its province, so no realm gains a new neighbour) are a pure function of `SETL` and are laid again after a load
+(`attach_place_roads`). The old towns' street plans and site plans leave such a road out.
+
+**The day (`place_day`, serial, only while a row exists).** Safety eases by a tenth a day toward 0.75 less the country's danger
+(the same number caravans meet, §20.11), +0.1 with a fence, -0.15 for a month after a raid, -0.35 with a hostile host within 4 km. At
+most one raid a month (danger x 4 % a day, 15 % with a hostile host within 2 km, halved by a fence, scaled by
+`economy.caravan_raid_rate`) takes 30 to 60 % of the store and, one time in four, a life. At most once a month a road neighbour
+that is fed and whose notables hold the founder at 100 or more sends food when the place is hungry or was just robbed. Once a
+week one household may leave (no roof or hearth; food under 15 %; safety under 0.25 or a siege), or, when nothing is lacking
+(`place_needs`: hearth, a free house, 20 days of food, safety 0.4, a road within 250 m), one may come from a road neighbour: the
+heaviest true push of that town (war 10, fire 9, hunger 8, sickness 7, a host near 6, fear 5, levy 4 to 5, regard 3, land 1) sets who
+and why. Yearly migration (P8) never picks such a place as its goal. Draws: `DEM_Migration` and `TRV_Encounter`, entity =
+the place, key = tick ^ "PLCE" << 32.
+
+**Events (appended).** `EK_PLACE_FOUNDED 105`, `EK_HOUSEHOLD_CAME` and `EK_HOUSEHOLD_LEFT` (subkind = `PlaceReason`, first cause = what
+drove them, payload = heads, people there now), `EK_PLACE_RAIDED` (subkind = `CaravanHazard`, payload = food lost, dead),
+`EK_PLACE_HELPED` (payload = food, regard).
+
+**No player's place, no change:** goldens 6/6 and 18/18 as they were. Tests: `chronicle/tests/places.sh`.

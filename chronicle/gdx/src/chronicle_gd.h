@@ -70,6 +70,12 @@ public:
     bool submit_tax(int64_t actor_id, int64_t slot, int64_t realm_id, int64_t paid_cp, int64_t outcome, int64_t settlement_id, int64_t client_seq);
     Array tax_rejections(int64_t since_index) const;
     Dictionary realm_standing(int64_t realm_id, int64_t person_id) const;
+    // A player's place (OP_P_PLACE, SIM_CONTRACT §20.13; chronicle/src/places.cpp). action = PlaceAction (1 found, 2 state,
+    // 3 rename, 4 give); args = its words without the name (core_tokens.h). Journaled like every player command.
+    bool submit_place(int64_t actor_id, int64_t slot, int64_t place_id, int64_t action, const PackedInt64Array& args, const String& name, int64_t client_seq);
+    String place_check(int64_t actor_id, int64_t place_id, int64_t action, const PackedInt64Array& args, const String& name) const;   // "ok" or why not
+    Array place_rejections(int64_t since_index) const;
+    Array get_places() const;
     // Plots against a ruler (OP_P_PLOT, SIM_CONTRACT §20.12; chronicle/src/players.cpp). Journaled like every player command.
     bool submit_plot(int64_t actor_id, int64_t slot, int64_t action, int64_t target_id, int64_t amount_cp, int64_t client_seq);
     Dictionary plot_check(int64_t actor_id, int64_t action, int64_t target_id, int64_t amount_cp) const;

@@ -81,9 +81,13 @@ enum EventKind : u16 {
     // Live caravan hazards (SIM_CONTRACT §20.11; only while a player is joined): subkind = CaravanHazard,
     // payload {days late, new arrival tick}, place = the settlement nearest to where it was held up.
     EK_CARAVAN_DELAYED,
+    // A player's place (places.cpp, SIM_CONTRACT §20.13; only where a player founded one): actors = {household or
+    // founder, the settlement it came from / goes to / that helped, the place}, subkind = PlaceReason (came, left) or
+    // CaravanHazard (raided), causes[0] = what drove them.
+    EK_PLACE_FOUNDED, EK_HOUSEHOLD_CAME, EK_HOUSEHOLD_LEFT, EK_PLACE_RAIDED, EK_PLACE_HELPED,
     EK_COUNT
 };
-static_assert(EK_COLONY_JOINED == 46 && EK_DEED == 47 && EK_PLAYER_LEFT == 103 && EK_CARAVAN_DELAYED == 104, "EventKind numbering (§6.12)");
+static_assert(EK_COLONY_JOINED == 46 && EK_DEED == 47 && EK_PLAYER_LEFT == 103 && EK_CARAVAN_DELAYED == 104 && EK_PLACE_FOUNDED == 105, "EventKind numbering (§6.12)");
 // §10.1 DeedKind (u16, append-only). Kinds 35-40 have no judgement rows yet (DIALOGUE, M4).
 enum DeedKind : u16 {
     DK_NONE = 0, DK_KILL, DK_WOUND, DK_ASSAULT, DK_THEFT, DK_ARSON, DK_VANDALISM, DK_TRESPASS, DK_RESCUE, DK_HEAL,
@@ -137,7 +141,26 @@ enum Op : u16 {
     // Journaled host/system setup for tests (cloud U, Chronicle.debug_set_host_troops): target = an army, a0 = its
     // troops. Never emitted by the simulation; a save's journal replays it like debug_ignite's OP_FIRE_IGNITE.
     OP_DEBUG_HOST,
+    // A player's place (places.cpp, SIM_CONTRACT §20.13): target = the place (0 for PLA_FOUND), the journal entry's ext
+    // carries {target, PlaceAction, its words...}. Never emitted by the simulation.
+    OP_P_PLACE,
 };
+// OP_P_PLACE actions and rejections (diagnostics reason = 500 + code). APPEND-ONLY.
+//   FOUND  {x, z, homes | hearth << 8 | fenced << 16, metres to the road, 5 words of name}
+//   STATE  {homes | hearth << 8 | fenced << 16, metres to the road}: what stands there now, counted in the Bubble
+//   RENAME {5 words of name}          GIVE {good, units}: into the place's store, from the slot's own pack
+enum PlaceAction : u8 { PLA_NONE = 0, PLA_FOUND = 1, PLA_STATE = 2, PLA_RENAME = 3, PLA_GIVE = 4, PLA_COUNT };
+enum PlaceReject : u8 {
+    PX_OK = 0, PX_NO_ACTOR = 1, PX_BAD_ACTION = 2, PX_HAS_PLACE = 3, PX_TOO_CLOSE = 4, PX_OFF_MAP = 5, PX_WATER = 6,
+    PX_NO_HOUSES = 7, PX_NO_HEARTH = 8, PX_NAME = 9, PX_NOT_YOURS = 10, PX_BAD_GOODS = 11, PX_COUNT
+};
+// Why a household came to a player's place or left it (Event.subkind, Settler.reason). APPEND-ONLY.
+enum PlaceReason : u8 {
+    PWHY_NONE = 0, PWHY_HUNGER = 1, PWHY_FIRE = 2, PWHY_WAR = 3, PWHY_LEVY = 4, PWHY_FEAR = 5, PWHY_LAND = 6, PWHY_REGARD = 7,
+    PWHY_NO_ROOF = 8, PWHY_SICKNESS = 9, PWHY_COUNT
+};
+// What a player's place still lacks before a household will come (place_needs, bits).
+enum PlaceNeed : u8 { PN_HEARTH = 1, PN_HOMES = 2, PN_FOOD = 4, PN_SAFETY = 8, PN_ROAD = 16, PN_NOBODY = 32 };
 // OP_P_TAX outcomes (a1) and rejections (diagnostics reason = 300 + code). APPEND-ONLY.
 enum TaxOutcome : u8 { TAX_PAID = 0, TAX_PLEADED = 1, TAX_REFUSED = 2, TAX_OUTCOME_COUNT };
 enum TaxReject : u8 { TR_OK = 0, TR_NO_ACTOR = 1, TR_BAD_REALM = 2, TR_BAD_OUTCOME = 3, TR_BAD_AMOUNT = 4, TR_BAD_SETTLEMENT = 5, TR_COUNT };

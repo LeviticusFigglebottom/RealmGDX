@@ -60,6 +60,14 @@ void Chronicle::submit_command(const PlayerCommand& pc, Tick arrival) {
     e.ext.assign(pc.args, pc.args + 4);
     submit(e);
 }
+void Chronicle::submit_place(u8 slot, EntityId actor, u32 seq, EntityId place, u8 action, const std::vector<i64>& words, Tick arrival) {
+    JournalEntry e;
+    e.arrival = arrival; e.slot = slot; e.seq = seq; e.kind = JK_COMMAND;
+    e.payload[0] = OP_P_PLACE; e.payload[1] = (i64)actor;
+    e.ext = {(i64)place, (i64)action};
+    e.ext.insert(e.ext.end(), words.begin(), words.end());
+    submit(e);
+}
 void Chronicle::player_join(u8 slot, EntityId settlement, EntityId adopt, Tick arrival) {
     JournalEntry e; e.arrival = arrival; e.slot = slot; e.seq = 0; e.kind = JK_PLAYER_JOIN;
     e.payload[0] = (i64)settlement; e.payload[1] = (i64)adopt;
@@ -1132,6 +1140,7 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
         if (!w.directives.empty()) expire_directives(w, t);   // players.cpp: serial, no draw (DIRV)
         if (!w.directives.empty()) war_upkeep(w, t);          // players.cpp: decree wars' hosts are paid (cloud U)
         if (!w.slots.empty()) release_plot_prisoners(w, t);   // players.cpp: a plotter's prison term ends (§20.12)
+        if (!w.places.empty()) place_day(w, t);               // places.cpp: a player's place (§20.13)
         ensure_sett_slices();
         w.ensure_sett_rng();
         run_economy_pass();
