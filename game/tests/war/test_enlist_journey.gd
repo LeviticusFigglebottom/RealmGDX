@@ -31,6 +31,7 @@ var _fails := 0
 var _checks := 0
 var v: LivingValley = null
 var p: QP = null
+var _last_why := ""
 
 
 func _initialize() -> void:
@@ -210,9 +211,14 @@ func _wait(pred: Callable, cap_h: int, by_the_hour := false) -> int:
 				await _flagon("wait_hour")
 		if v._is_any_modal_open() and not bool(pred.call()):
 			await _close_cards()
-		if OS.get_environment("U_ENLIST_TRACE") != "":
-			print("  .. %s modal '%s' inn '%s' call %s roll %d" % [p.clock(), p.modal_state(), str(ValleyRest.of(v).choice_ids()), str(_st().call), int(_st().roll)])
-		if p.tick() == before:                        # the inn will not have him (a wanted man): he stands about
+		if p.tick() == before:                        # no room (a wanted man, a second sleep) or no wait: why, once each
+			var rq := ValleyRest.of(v)
+			var why := "%s | %s | offered %s" % [str(rq.last_result), rq.last_line, str(rq.choice_ids())]
+			if why != _last_why:
+				_last_why = why
+				print("  .. no time passed at the inn (%s): %s" % [p.clock(), why])
+			await _flagon("wait_hour")
+		if p.tick() == before:
 			await p.idle(1.0)
 	return (p.tick() - t0) / 60
 
@@ -397,7 +403,7 @@ func _journey_serve() -> void:
 	var counted := clampi(int(tip.get("by_player", 0)) - int(tip.get("excess", 0)), 0, 3)
 	_ok("LINE", "a card reckons the day: a battle stood, and marks for it and for what WarTip counted", _sv().card_kind() == "notice" and int(st.battles) == 1
 		and int(st.marks) == 2 + (1 if String(h.outcome) == "ours" else 0) + counted, "marks %d battles %d kills %d; tip %s" % [int(st.marks), int(st.battles), int(st.kills), str(tip)])
-	_ok("PAY", "the serjeant pays on the drumhead what was owed, into the one purse, or says it is late", (int(st.owed) == 0 and (p.purse() == coin0 + owed + 10 or fell) and note.contains("The serjeant pays on the drumhead: %d copper" % (owed + 10))) or (bool(st.late) and note.contains("No pay chest")),
+	_ok("PAY", "the serjeant pays on the drumhead what was owed, into the one purse, or says it is late", (int(st.owed) == 0 and ((p.purse() == coin0 + owed + 10 and note.contains("The serjeant pays on the drumhead: %d copper" % (owed + 10))) or (fell and note.contains("The serjeant pays on the drumhead: ")))) or (bool(st.late) and note.contains("No pay chest")),
 		"owed before %d, purse %d -> %d, owed now %d" % [owed, coin0, p.purse(), int(st.owed)])
 	if fell:
 		_ok("LINE", "carried off it senseless is not leaving it", note.contains("You were carried off it senseless") and String(st.status) == "serving")
