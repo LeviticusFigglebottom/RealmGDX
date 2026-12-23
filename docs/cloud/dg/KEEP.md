@@ -1,0 +1,21 @@
+# DG keep: what is done, what is in work (branch claude/cloud-dg-keep)
+
+| Item | State |
+|---|---|
+| 1. Building and the hamlet in the open country | in work: `test_dg_country_build_e2e.gd` is written, never run yet; nothing repaired yet |
+| 2. A second player | not begun |
+| 3. A fire burning at the save | not begun |
+| 4. Carts and a road dug through | code in: `game/ai/road_breaks.gd`, hooks in `road_traffic.gd`, news in `valley_caravan_parties.gd`; `game/ai/tests/test_road_breaks.gd` written, not yet green |
+| 5. A man walled in with no door | code in: `HandBars.shut_in`, calls in `valley_residents.gd`, a line in `valley_talk.gd`; no test yet |
+
+## Next, in order
+1. Run `test_road_breaks` and `test_dg_country_build_e2e`; repair what fails.
+2. The second slot's suite; the fire at the save; a test for item 5 (beside `test_dg_alive_walls_e2e`), and a cart before a real ditch.
+3. Register the new suites in `tools/ci/run_godot_headless_ci.ps1`; some rows there still have `false` for the planted fault and need a real one.
+4. BUILD.md, HAMLET.md, WAYS.md; lints; the regression suites.
+
+## Traps
+- A bark is at most 48 letters with the speaker's name: lines of 24 at most.
+- Only carts need `RoadBreaks`: people and beasts on the roads (RoadTraffic, RoadLife) go by `GroupWalk`, which asks HandBars.
+- Hands cannot dig a road; only the ways (`dig(-1, ...)`) and what is dug beside it.
+- The import makes `.uid` files: stage by name.

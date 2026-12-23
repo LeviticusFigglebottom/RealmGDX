@@ -94,6 +94,9 @@ class Agent extends RefCounted:
 	var glide_v := 0.0
 	var glide_yaw := NAN
 	var short_v := -1              # lane DG: HandBars.version at which there was no way to their place
+	var shut_v := -1               # ... at which it was last asked whether they are walled in,
+	var shut_in := false           # ... and they were: they call out, and stay where they are
+	var call_t := 99.0
 	var mood_now := -1000
 	var near_last := false
 	var bark_t := 0.0
@@ -883,7 +886,7 @@ func _arrive(a: Agent) -> void:
 	a.path = PackedVector2Array()
 	a.path_i = 0
 	a.speed_now = 0.0
-	if a.final_phase == PH_INDOORS or a.final_phase == PH_AWAY:
+	if (a.final_phase == PH_INDOORS or a.final_phase == PH_AWAY) and not (a.short_v >= 0 and HandBars.shut_in(a.base)):      # lane DG: nobody goes home through a wall
 		a.phase = a.final_phase
 		return
 	a.phase = PH_AT
@@ -1155,6 +1158,25 @@ func _head_look(a: Agent, pose: Dictionary, dt: float, pts: Array) -> void:
 		pose[&"head"] = Vector3(h.x, clampf(h.y + a.head_yaw, -HEAD_YAW_MAX, HEAD_YAW_MAX), h.z)
 
 
+## lane DG: whoever is walled in with no door calls to be let out (words: data/progression/works.json). True while they are.
+func _calls_out(a: Agent, dt: float, d: float, listener_pos: Vector3, listener_forward: Vector3) -> bool:
+	if a.shut_v != HandBars.version:
+		if a.phase == PH_WALK and a.tier == TIER_A and HandBars.about(a.base) and not a.shut_in:
+			return false                      # on their way: asked when they stand
+		if d > 40.0 or not HandBars.may_ask():
+			return a.shut_in
+		a.shut_v = HandBars.version
+		a.shut_in = HandBars.shut_in(a.base)
+	if not a.shut_in:
+		return false
+	a.call_t += dt
+	if a.call_t >= ValleyWorks.num("shut_call_s", 20.0) and d <= ValleyWorks.num("shut_call_m", 11.0):
+		if gate.say(a.speaker, ValleyWorks.shut_line("shut_call", a.eid + int(a.t)), {"speaker_pos": a.pos, "listener_pos": listener_pos, "listener_forward": listener_forward,
+				"head_node": a.rig if (a.drawn and a.rig != null) else null, "head_height": a.rig.height if a.rig != null else 1.7}):
+			a.call_t = 0.0
+	return true
+
+
 # ------------------------------------------------------------------ barks
 
 ## Lets nearby people speak through the gate: a greeting when a player comes within 3 m (chance 0.30), a hawker's
@@ -1172,6 +1194,8 @@ func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> 
 			a.near_last = false
 			continue
 		var d := Vector2(a.pos.x - listener_pos.x, a.pos.z - listener_pos.z).length()
+		if _calls_out(a, dt, d, listener_pos, listener_forward):
+			continue
 		var near := d <= float(pass_r.get("range_m", 3.0))
 		var fire := false
 		if near and not a.near_last:

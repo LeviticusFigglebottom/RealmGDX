@@ -111,6 +111,12 @@ static func word(key: String, args: Dictionary = {}) -> String:
 	return VoiceWords.fill(String((cfg().get("words", {}) as Dictionary).get(key, key)), args)
 
 
+## One of the lines of `key` (a list of the data's words): what somebody walled in with no door says.
+static func shut_line(key: String, pick: int) -> String:
+	var l: Array = (cfg().get("words", {}) as Dictionary).get(key, [""])
+	return String(l[posmod(pick, l.size())])
+
+
 static func piece_def(piece: String) -> Dictionary:
 	for p: Dictionary in (cfg().get("pieces", []) as Array):
 		if String(p["id"]) == piece:
