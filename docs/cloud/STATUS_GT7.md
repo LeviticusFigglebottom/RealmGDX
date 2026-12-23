@@ -22,3 +22,4 @@
 - 2026-12-23 12:10 UTC: **For the lead and worldgen, ways set 0 is settled: slow, not missing.** (60, -700) came after 71.5 s: hamlet_1 waits for 35 house prefabs, and the pager grows one at a time on under 12 threads (region_pager.gd:190). The test also waits its full time twice for a point inside Belorgard that can never be live. All in RES_1223_072905_one-batch1.md. next4: 4 green, 0 red (life_law, voice_slips, war_march, small_crown).
 - 2026-12-23 12:11 UTC: INBOX 07:11 ET read: requests on prod-slopes-keep, prod-motion-stand and prod-ui-compass go first here too; none is open now.
 - heartbeat 2026-12-23 12:20 UTC. z-next4_core: 32 green, 0 red, 391 to go; 1223_024748_lead-one: 1 green, 0 red, 209 to go
+- heartbeat 2026-12-23 12:36 UTC. z-next4_core: 55 green, 2 red, 366 to go; 1223_024748_lead-one: 1 green, 0 red, 209 to go

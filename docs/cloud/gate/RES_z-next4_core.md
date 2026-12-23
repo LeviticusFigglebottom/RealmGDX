@@ -1,7 +1,7 @@
 # RES z-next4_core
-- **in work, 367 to go**, GT7, 2026-12-23 12:34 UTC. claude/cloud-z-next4 bda6215b3, the core profile (456 rows; the lead's word of 06:45 ET). Left out: the 33 rows STATUS_Z names as green there (11:30 UTC). First life_law, voice_slips, war_march and small_crown, which Z wants again; last the rows that were green on next3's f8bf3087c.
+- **in work, 366 to go**, GT7, 2026-12-23 12:36 UTC. claude/cloud-z-next4 bda6215b3, the core profile (456 rows; the lead's word of 06:45 ET). Left out: the 33 rows STATUS_Z names as green there (11:30 UTC). First life_law, voice_slips, war_march and small_crown, which Z wants again; last the rows that were green on next3's f8bf3087c.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **55 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 32 suites.
+- **55 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 33 suites.
 
 - `test_pad_pages` (pad and arrest): red on both trees, not at the same place. Here `open_arrest()` finds no watch for the thief the next morning at 09:00; on claude/one the arrest opens and "Down" finds no second answer. The theft itself is booked on both. Not looked into further: is it meant (W's watch, X's law), then the test wants another hour or a second theft.
 
@@ -18,6 +18,7 @@
     -   [PASS] [JC18] the OPENING date comes from the journey, the 15:00 hour from the WS4 living clock (session_config start_hour) -- hour_set_by=living_clock clock=true
     -   [PASS] [JC17] the wizard asks for 15:00 through the shared `start_hour` key; the start moment follows it -- cfg start_hour=15.00, 06:30 -> tick 390, default -> tick 900
     - Dungeon: loaded from cache
+- `test_journey_continuity` rc 0, 164 s, 0 SCRIPT ERROR, peak 4653 MB, alone **green this time**
     - claude/one 022f0390: still to run
 
 ## Green (seconds)
