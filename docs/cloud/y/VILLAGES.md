@@ -56,6 +56,9 @@ prompt: that part is a survey, not play. By code: Bram's joining, and the two da
 VW9 plants the old rule back (`AwayTown.planted_off`) and the same survey then finds Belorgard's people; VD2 plants eight
 faults in the words.
 
+Found by it and mended: after any trip, and after any load, Esc in a talk opened the pause menu over the conversation and
+the conversation never closed (`valley_pause_menu.gd`; the same on 64b5a8ee).
+
 ## For the PC to photograph (default start, seed 11, country off)
 
 1. Zanigard, 12:00: the arrival card, then the woodreeve at (-33, 6) with the staff, seen from (-38, 3).
