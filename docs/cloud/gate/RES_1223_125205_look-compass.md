@@ -1,4 +1,4 @@
-# Result 1223_125205_look-compass (part, 9 to come, 13:09 UTC, by GT8)
+# Result 1223_125205_look-compass (part, 12 to come, 13:10 UTC, by GT8)
 - branch: claude/prod-ui-compass@c09edd67; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -180,5 +180,9 @@ Behind it stands a second one, at line 408: `Goal.call(&"_resident", ...)` on th
 - **CG15, four sizes:** banner, lock mark and talk are 1080 to 3960 px off, almost the same at every size. That smells of a window that is not really resized without a display: the number only, no verdict; please look on the PC.
 
 test_orientation_live, test_your_place, line, never_sticks, save_and_multislot and the save fuzz bot are green.
+
+- **test_orientation_card_moves_on: red on the base too** (af736fff, GT6 in 1223_125825: the same four). Not the compass.
+- test_overhaul_p6b_live_combat: rc 137 is the kernel killing it for memory beside three others, no verdict; it runs again almost alone (alone_).
+- **test_hud_layout L9** (locked target bar inside the compass region) and **test_onboarding_card_height CH1** (beat 0 is 244 high) are red; both being run on af736fff (BASE_).
 
 
