@@ -140,6 +140,10 @@ func _run() -> void:
 		for poi: Variant in sc["by_biome"][b]:
 			if int(got.get(poi, 0)) != 1:
 				wrong.append("%s stands %d times" % [poi, int(got.get(poi, 0))])
+		for r: Dictionary in a:                             # the dens keep the room their own rule asks for
+			for dn: Dictionary in dens:
+				if String(r["poi"]).begins_with(WildPlaces.SCENIC) and Vector2((r["pos"] as Vector3).x - (dn["pos"] as Vector3).x, (r["pos"] as Vector3).z - (dn["pos"] as Vector3).z).length() < 260.0:
+					wrong.append("%s crowds %s" % [r["poi"], dn["id"]])
 		var a2 := wc.plan(11, t)
 		wc.add_scenic(11, t, a2, dens)
 		if str(a) != str(a2):

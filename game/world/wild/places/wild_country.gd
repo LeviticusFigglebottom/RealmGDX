@@ -354,8 +354,8 @@ func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 
 
 ## Each biome's own scenic places (WildPlaces.SCENIC), once in the country, on the open pages that lie in it. Called last, with the dens and grounds (`nests`: rows with a pos) in place, so that
-## neither the roads' rhythm nor the dens lose their room. Returns the rows added (also appended to `out`).
-func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array) -> Array:
+## neither the roads' rhythm nor the dens lose their room (den_clear_m: how far a den keeps from any place). Returns the rows added (also appended to `out`).
+func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array, den_clear_m := 260.0) -> Array:
 	var added: Array = []
 	var lands := {}
 	for pg: Rect2 in t.pages():
@@ -387,7 +387,7 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array) ->
 				var q := _near(t, at[int(ranked[k][1])] as Vector2, 10.0, 90.0, key, world_seed)
 				if not q.is_finite() or t.biome(q.x, q.z) != bm or not _spaced(Vector2(q.x, q.z), poi, out):
 					continue
-				if nests.any(func(n: Dictionary) -> bool: return Vector2((n["pos"] as Vector3).x - q.x, (n["pos"] as Vector3).z - q.z).length() < float(_r("spacing_m", 150.0))):
+				if nests.any(func(n: Dictionary) -> bool: return Vector2((n["pos"] as Vector3).x - q.x, (n["pos"] as Vector3).z - q.z).length() < den_clear_m):
 					continue
 				var row := _row(poi, q, "scenic")
 				out.append(row)

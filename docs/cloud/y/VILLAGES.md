@@ -1,5 +1,10 @@
 # The towns down the road (cloud Y, INBOX 2026-12-22 18:05 point 3)
 
+> **Not met by a player on the one tree today (2026-12-23).** `claude/one` shuts the roads to other towns while the country is off
+> (`ValleyRoadTravel.roads_shut`, Z for QA audit 2 #2): another town was Belorgard under another name. This work takes that reason away
+> for people, trade, trouble and words, not for the ground and the houses. Whether to open the roads again is the lead's decision: one line, `roads_shut`.
+> On `cloud-z-all` 48e000a1 the roads are open and all of it is met. The test opens them by `rebuild_trips`.
+
 With the wide country off (`REALM_REGION` unset, what every player has today) the wayfarers' waystone leads to three
 other places of the roster. They are walked on the same ground as Belorgard. This note says what is met there now.
 With the country on nothing here acts: the towns are places of one world, and lane CT's `TownIdentity` has them.

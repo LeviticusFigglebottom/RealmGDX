@@ -214,7 +214,7 @@ func _plan_country(lv: Node) -> void:
 	# with the years, and a country place must not move for them).
 	country_list = wc.plan(_seed(lv), t, plan_list.filter(func(r: Dictionary) -> bool: return String(r.get("source", "")) in ["anchor", "native"]))
 	country_nests = wcn.plan(_seed(lv), t, country_list)
-	wc.add_scenic(_seed(lv), t, country_list, country_nests)
+	wc.add_scenic(_seed(lv), t, country_list, country_nests, float(wcn.rules.get("place_clear_m", 260.0)))
 	wn.set_country(country_nests)
 	country_ms = float(wc.stats.get("ms", 0.0)) + float(wcn.stats.get("ms", 0.0))
 

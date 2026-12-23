@@ -1,6 +1,10 @@
 extends SceneTree
 ## Cloud Y (docs/cloud/y/VILLAGES.md): the towns down the road are not Belorgard renamed. Played as a player does: New
 ## Journey by clicks, W held and the camera turned to the wayfarers' waystone, E, a card's button, F5, F9.
+##
+## On the one tree the roads to other towns are shut while the country is off (ValleyRoadTravel.roads_shut, Z for QA audit 2
+## #2), because another town was Belorgard under another name. VW12 says so; the rest walks the trips by the developer's
+## switch the travel tests use (rebuild_trips): what a player would meet if the lead opens the roads again.
 ##   VD1 VD2   the words (pure): every state, trouble and choice is whole, money stays small, no two towns share a line;
 ##             each fault planted in the data is found
 ##   VW0       New Journey boots; at home nothing of this is offered; the home town's people are listed
@@ -14,6 +18,7 @@ extends SceneTree
 ##   VW8       some days on: what came of the choice is told once, with its thanks
 ##   VW9       the old rule planted back: the same survey finds the home town's people (the survey can fail)
 ##   VW10      no SCRIPT ERROR
+##   VW12      without the switch the waystone offers no trip and says why: nobody meets this today
 ##   VW11      grain given in a famine (by code) is the Chronicle's own relief
 ##
 ## Run: godot --headless --path game --script res://tests/wild/test_onward_villages.gd   (some minutes)
@@ -334,6 +339,10 @@ func _run() -> void:
 	var home0 := await _survey()
 	_gate("VW0", not AwayTown.is_away(v) and (home0["waiting"] as Array).size() > 0 and not _of_home(home0).is_empty() and ValleyVillages.entry(v).is_empty(),
 		"at home the home town's people are met and no elder", "%d names, waiting %s, %d prompts" % [home_names.size(), str(home0["waiting"]), (home0["words"] as Dictionary).size()])
+	var rt := ValleyRoadTravel.of(v)
+	var why := rt.roads_shut()
+	rt.rebuild_trips = true
+	_gate("VW12", why != "" and rt.roads_shut() == "", "today the roads are shut while the country is off; opened here by the developer's switch", why)
 	# One of them joins him first (his terms are another test's: the asking is by code), to see him come along.
 	var cl := ValleyLife.of(v).provider("companions") as ValleyCompanionLife
 	var joined := bool(cl.try_recruit(v, "comp_maren").get("ok", false))
