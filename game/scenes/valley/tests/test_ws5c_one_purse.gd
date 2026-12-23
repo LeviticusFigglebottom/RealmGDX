@@ -223,6 +223,9 @@ func _run() -> void:
 	# ---- GRAIN: bought at the stall card, given to the granary ----
 	var c5 := s.purse.coin(slot)
 	var price: int = s.surfaces.buy_price(&"grain")
+	var offer := pres.grain_offer()
+	u.check(offer.contains("%d coppers" % price) and offer.contains("holds %d" % c5) and s.purse.coin(slot) == c5,
+		"GRAIN: the stall names its price and the purse before he pays", offer)
 	var said := pres.buy_grain()
 	var r5 := _readings(lv)
 	u.check(_all(r5, c5 - price) and s.surfaces.goods_of(slot, &"grain") == 1 and _ledger_grain(lv) == 1,

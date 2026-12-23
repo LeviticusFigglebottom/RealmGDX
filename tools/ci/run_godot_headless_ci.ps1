@@ -407,6 +407,11 @@ $godotSuites = @(
     # by player commands (lesson, rack, post, rest, the choice card, quick save/load; about 6 min).
     @{ Name = "test_sk_might_keys"; Script = "res://tests/sk/test_sk_might_keys.gd" },
     @{ Name = "test_sk_might"; Script = "res://tests/sk/test_sk_might.gd" },
+    # Cloud SK acts (docs/cloud/sk/ACTS.md): the weapon trees' acts at the foe's own brain and body, the rest at the rule
+    # that carries each with the count of all 400 perks (pure, about a minute each), and five of them by keys from New Journey.
+    @{ Name = "test_sk_acts_keys"; Script = "res://tests/sk/test_sk_acts_keys.gd" },
+    @{ Name = "test_sk_acts_rules"; Script = "res://tests/sk/test_sk_acts_rules.gd" },
+    @{ Name = "test_sk_acts"; Script = "res://tests/sk/test_sk_acts.gd" },
     # Cloud SK part lore: medicine, stewardship, elements, mysteries keys at their consumers (pure, seconds).
     @{ Name = "test_sk_lore_keys"; Script = "res://tests/sk/test_sk_lore_keys.gd" },
     # Cloud SK part lore: the bench, the staff, a house, the choice card after a rest, save/load (New Journey, minutes).
@@ -426,6 +431,12 @@ $godotSuites = @(
     @{ Name = "test_sk_magic_foes"; Script = "res://tests/sk/test_sk_magic_foes.gd" },
     # Cloud SK magic: statuses, Will, a mantle and a burn through quick save and quick load, on the road and in the barrow.
     @{ Name = "test_sk_magic_saves"; Script = "res://tests/sk/test_sk_magic_saves.gd" },
+    # Cloud SK: attribute points and the open perk choice spent on the Character page (K) by keys; kept by a save.
+    @{ Name = "test_sk_points"; Script = "res://tests/sk/test_sk_points.gd" },
+    # Cloud SK magic, marks on the body: the count, the wearing off, the saved form (no valley); then from New Journey by keys,
+    # read off the drawn body and the first-person arms (minutes).
+    @{ Name = "test_sk_marks_rules"; Script = "res://tests/sk/test_sk_marks_rules.gd" },
+    @{ Name = "test_sk_magic_marks"; Script = "res://tests/sk/test_sk_magic_marks.gd" },
     # Cloud SK magic, live proofs from New Journey: a spell as defence in the town and Sanctity on the war band; his spells at a
     # wild lair on foot (REALM_REGION=1 set by the test); the bone lich reached on foot and his spell met (the same); the
     # second seat (--slot=1) learning, casting, judged and saved. Minutes each.
@@ -440,8 +451,15 @@ $godotSuites = @(
     @{ Name = "test_sk_magic_binding_rules"; Script = "res://tests/sk/test_sk_magic_binding_rules.gd" },
     @{ Name = "test_sk_magic_binding_balance"; Script = "res://tests/sk/test_sk_magic_binding_balance.gd" },
     @{ Name = "test_sk_magic_binding"; Script = "res://tests/sk/test_sk_magic_binding.gd" },
+    # Cloud SK magic: a theme that brings its own magic words brings all of them.
+    @{ Name = "test_sk_magic_words"; Script = "res://tests/sk/test_sk_magic_words.gd" },
     # Soak, then shock, in the matter simulation (no special case in the code).
     @{ Name = "test_soak_shock"; Script = "res://magic/tests/test_soak_shock.gd" },
+    # Cloud SK magic, river: ice on open water, foes at the water and rot on the lock-up's bars, by rule (seconds); then
+    # the river frozen, crossed and thawed under pursuers, and the way out through the bars, from New Journey (minutes each).
+    @{ Name = "test_sk_river_keys"; Script = "res://tests/sk/test_sk_river_keys.gd" },
+    @{ Name = "test_sk_river"; Script = "res://tests/sk/test_sk_river.gd" },
+    @{ Name = "test_sk_bars"; Script = "res://tests/sk/test_sk_bars.gd" },
     # Cloud SK magic, balance: casters and fighters of the third hour against the same foes, on the game's own fight code
     # with no valley (docs/cloud/sk/MAGIC_CURVES.md; about two and a half minutes; the wide sweep is SK_BALANCE="hours=...").
     @{ Name = "test_sk_balance"; Script = "res://tests/sk/test_sk_balance.gd" },
@@ -588,6 +606,7 @@ $godotSuites = @(
     @{ Name = "test_orientation_line"; Script = "res://quests/tests/test_orientation_line.gd" },
     @{ Name = "test_orientation_save_and_multislot"; Script = "res://quests/tests/test_orientation_save_and_multislot.gd" },
     @{ Name = "test_orientation_never_sticks"; Script = "res://quests/tests/test_orientation_never_sticks.gd" },
+    @{ Name = "test_flagon_night_counts"; Script = "res://tests/prod_quest/test_flagon_night_counts.gd" },
     @{ Name = "test_orientation_card_moves_on"; Script = "res://tests/prod_quest/test_orientation_card_moves_on.gd" },
     @{ Name = "test_leaving_asks"; Script = "res://tests/ui/test_leaving_asks.gd" },
     @{ Name = "test_onboarding_card_height"; Script = "res://ui/tests/test_onboarding_card_height.gd" },
@@ -633,6 +652,7 @@ $godotSuites = @(
     # Lane scenes: the Sunken Vault puts the player's created hero (body, weapon, controller) on its floor.
     @{ Name = "test_vault_hero"; Script = "res://scenes/dungeon/tests/test_vault_hero.gd" },
     @{ Name = "test_vault_journey"; Script = "res://scenes/dungeon/tests/test_vault_journey.gd" },
+    @{ Name = "test_vault_way_up"; Script = "res://scenes/dungeon/tests/test_vault_way_up.gd" },
     # b-review regressions (docs/slice/b-review/README.md).
     @{ Name = "test_drop_words"; Script = "res://scenes/valley/tests/test_drop_words.gd" },
     @{ Name = "test_review_loot_rebuild"; Script = "res://scenes/valley/tests/test_review_loot_rebuild.gd" },
@@ -799,6 +819,9 @@ if ($Profile -eq "full") {
         @{ Name = "test_living_valley_integrated"; Script = "res://scenes/valley/tests/test_living_valley_integrated.gd" },
         @{ Name = "test_ws8_valley_dungeon_combat"; Script = "res://scenes/valley/tests/test_ws8_valley_dungeon_combat.gd" },
         # WS8b: a live arrow in the crypt and Continue after a fight, on the live valley (two boots, about a minute).
+        @{ Name = "test_way_back"; Script = "res://world/dungeons/tests/test_way_back.gd" },
+        @{ Name = "test_barrow_end"; Script = "res://scenes/valley/tests/test_barrow_end.gd" },
+        @{ Name = "test_barrow_mouth"; Script = "res://scenes/valley/tests/test_barrow_mouth.gd" },
         @{ Name = "test_ws8b_valley_barrow"; Script = "res://scenes/valley/tests/test_ws8b_valley_barrow.gd" },
         @{ Name = "test_barrow_keeps_him"; Script = "res://scenes/valley/tests/test_barrow_keeps_him.gd" },
         # WS8: the Sunken Vault scene mounts the shared WorldHudOrchestrator (generates the vault, about 40 s).

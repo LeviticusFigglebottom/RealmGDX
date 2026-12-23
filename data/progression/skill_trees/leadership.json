@@ -59,7 +59,8 @@
         "band"
       ],
       "consumer": "game/combat/warband/war_band.gd",
-      "doc": "on/off: any order you shout rallies a routed band, not only Fall back (WarBand._order)"
+      "doc": "on/off: any order you shout rallies a routed band, not only Fall back (WarBand._order)",
+      "act": "warband_hold"
     },
     "leadership.shock_mult": {
       "op": "mul",
@@ -89,6 +90,7 @@
       "id": "leadership_1a",
       "tier": 1,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "leadership.band_cap_add",
@@ -101,6 +103,7 @@
       "id": "leadership_1b",
       "tier": 1,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "leadership.wage_mult",
@@ -113,6 +116,7 @@
       "id": "leadership_2a",
       "tier": 2,
       "side": "a",
+      "kind": "act",
       "effects": [
         {
           "key": "leadership.rally_any",
@@ -125,6 +129,7 @@
       "id": "leadership_2b",
       "tier": 2,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "leadership.shock_mult",
@@ -137,6 +142,7 @@
       "id": "leadership_3a",
       "tier": 3,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "leadership.hire_mult",
@@ -149,6 +155,7 @@
       "id": "leadership_3b",
       "tier": 3,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "leadership.band_cap_add",
@@ -161,6 +168,7 @@
       "id": "leadership_4a",
       "tier": 4,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "leadership.wage_mult",
@@ -173,6 +181,7 @@
       "id": "leadership_4b",
       "tier": 4,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "leadership.shock_mult",
@@ -185,6 +194,7 @@
       "id": "leadership_5a",
       "tier": 5,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "leadership.band_cap_add",
@@ -197,6 +207,7 @@
       "id": "leadership_5b",
       "tier": 5,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "leadership.hire_mult",
@@ -214,6 +225,7 @@
       "id": "leadership_6a",
       "tier": 6,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "leadership.shock_mult",
@@ -226,6 +238,7 @@
       "id": "leadership_6b",
       "tier": 6,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "leadership.band_cap_add",
@@ -243,6 +256,7 @@
       "id": "leadership_7a",
       "tier": 7,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "leadership.wage_mult",
@@ -255,6 +269,7 @@
       "id": "leadership_7b",
       "tier": 7,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "leadership.shock_mult",
@@ -267,6 +282,7 @@
       "id": "leadership_8a",
       "tier": 8,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "leadership.band_cap_add",
@@ -279,6 +295,7 @@
       "id": "leadership_8b",
       "tier": 8,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "leadership.wage_mult",
@@ -291,6 +308,7 @@
       "id": "leadership_9a",
       "tier": 9,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "leadership.hire_mult",
@@ -308,6 +326,7 @@
       "id": "leadership_9b",
       "tier": 9,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "leadership.band_cap_add",
@@ -325,6 +344,7 @@
       "id": "leadership_10a",
       "tier": 10,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "leadership.band_cap_add",
@@ -337,6 +357,7 @@
       "id": "leadership_10b",
       "tier": 10,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "leadership.shock_mult",

@@ -40,6 +40,8 @@ var _mend_t := 0.0
 var _mark := 0                             # which journey this is about (GameSession.slots, a new one with each load)
 var _barrow := 0                           # the barrow's occupants last looked over for what a save left on them
 var _due: Dictionary = {}                  # slot -> what the save says of him, until his body stands here
+var ice: RiverIce = null                   # cold on open water, and what heat makes of it
+var _cast_due: Array[Dictionary] = []      # a bolt on its way to the water: {t, ctx, at, dir}
 var _embers := FoeCaster.new()             # burns a save left on a player: whoever lit them is not here to tend them
 
 
@@ -50,6 +52,8 @@ static func of(lv: Node) -> SpellField:
 		return lv.get_meta(META) as SpellField
 	var f := SpellField.new()
 	f._lv = weakref(lv)
+	f.ice = RiverIce.new(lv)
+	f.ice.melted.connect(f._dunk)
 	lv.set_meta(META, f)
 	return f
 
@@ -259,6 +263,7 @@ func strike(slot: int, recipe: Dictionary, from: Vector3, to: Vector3, in_matter
 	ctx["log"] = last
 	var way := to - from
 	var dir := way.normalized() if way.length_squared() > 1e-6 else Vector3.FORWARD
+	_at_water(ctx, from, to, dir)
 	match form:
 		"touch":
 			_touch(ctx, from, dir)
@@ -375,6 +380,114 @@ static func _along(a: Vector3, b: Vector3, row: Dictionary, width: float) -> flo
 	var cp := Geometry3D.get_closest_points_between_segments(a, b, feet + Vector3(0.0, lo, 0.0), feet + Vector3(0.0, maxf(h - lo, h * 0.5), 0.0))
 	var d: float = cp[0].distance_to(cp[1])
 	return maxf(0.0, a.distance_to(cp[0]) - sqrt(maxf(0.0, r * r - d * d))) if d <= r else -1.0
+
+
+# ------------------------------------------------------------------ cold and heat on open water (RiverIce)
+
+static func _ice_shape(form: String) -> Dictionary:
+	return (RiverIce.rules().get("shapes", {}) as Dictionary).get(form, {})
+
+
+static func _melt_m(form: String) -> float:
+	return float((RiverIce.rules().get("melt", {}) as Dictionary).get(form, 0.0))
+
+
+## A cold or a hot spell and the water before him: a touch, a fan and a line take it at once, a bolt when it gets there.
+func _at_water(ctx: Dictionary, from: Vector3, to: Vector3, dir: Vector3) -> void:
+	var school := String(ctx.school)
+	if _below() or not (school in ["cold", "heat"]) or not (String(ctx.form) in ["touch", "bolt", "cone", "wave"]):
+		return
+	var a := _actor(int(ctx.slot))
+	var feet := a.global_position if a != null else from
+	var flat := Vector3(dir.x, 0.0, dir.z)
+	if flat.length() < 0.05 and a != null:
+		flat = Vector3(sin(a.face_yaw), 0.0, cos(a.face_yaw))
+	flat = flat.normalized()
+	var cold := school == "cold"
+	var s := _ice_shape(String(ctx.form))
+	match String(ctx.form):
+		"bolt":
+			var end := from + dir * minf(from.distance_to(to) + 1.5, float(shape("bolt").get("reach_m", 0.0)))
+			var body := _first_on(from, end, float(shape("bolt").get("width_m", 0.0)), {})
+			if not body.is_empty():
+				end = _mid(body)
+			var at := ice.meets(from, end)
+			if at == Vector3.INF and not body.is_empty() and ice.top_at(end.x, end.z) > -INF and end.y - ice.top_at(end.x, end.z) < 2.5:
+				at = end                              # who stands on it takes the bolt, and the ice under him the heat
+			if at != Vector3.INF:
+				_cast_due.append({"t": from.distance_to(at) / maxf(1.0, float(shape("bolt").get("speed_mps", 24.0))), "ctx": ctx, "at": at, "dir": flat})
+		"touch":
+			_take(ctx, RiverIce.disc(feet + flat * 1.6, float(s.get("reach_m", 0.0)) if cold else _melt_m("touch")), feet.y)
+		"cone":
+			_take(ctx, RiverIce.disc(feet, float(s.get("reach_m", 0.0)) if cold else _melt_m("cone"), flat, float(shape("cone").get("half_deg", 40.0)) * float(ctx.width)), feet.y)
+		"wave":
+			_take(ctx, RiverIce.strip(feet, flat, 0.0, float(s.get("long_m", 0.0)), (float(s.get("wide_m", 0.0)) if cold else 2.0 * _melt_m("wave")) * float(ctx.width)), feet.y)
+
+
+func _land(dt: float) -> void:
+	for d: Dictionary in _cast_due.duplicate():
+		d.t = float(d.t) - dt
+		if float(d.t) > 0.0:
+			continue
+		_cast_due.erase(d)
+		var s := _ice_shape("bolt")
+		var at: Vector3 = d.at
+		var half := float(s.get("long_m", 0.0)) * 0.5
+		if String((d.ctx as Dictionary).school) == "cold":
+			_take(d.ctx, RiverIce.strip(at, d.dir, half, half, float(s.get("wide_m", 0.0)) * float(d.ctx.width)), at.y)
+		else:
+			_take(d.ctx, RiverIce.disc(at, _melt_m("bolt")), at.y)
+
+
+func _water_about(ctx: Dictionary, feet: Vector3, key: String) -> void:
+	if _below():
+		return
+	var cold := String(ctx.school) == "cold"
+	_take(ctx, RiverIce.disc(feet, (float(_ice_shape("aura").get("reach_m", 0.0)) if cold else _melt_m("aura")) * float(ctx.width)), feet.y, key)
+
+
+func _take(ctx: Dictionary, where: Dictionary, y: float, key := "") -> void:
+	if String(ctx.school) == "cold":
+		var p := ice.freeze(int(ctx.slot), where, y, float(ctx.lasts), key)
+		if not p.is_empty():
+			ctx.log["froze"] = (p.cells as Dictionary).size()
+	else:
+		ctx.log["thawed"] = int(ctx.log.get("thawed", 0)) + ice.thaw(where)
+
+
+## The ice went from under these square metres: whoever stood on them is in the water, wet and chilled, and pays for it.
+func _dunk(cells: Dictionary) -> void:
+	ice.fell.clear()
+	var d: Dictionary = RiverIce.rules().get("dunk", {})
+	var ce := ice._encounters()
+	if ce != null:
+		for t: Dictionary in ce._fighters + ce._wolves:
+			var p: Vector3 = t.pos
+			var c := RiverIce.cell_of(p.x, p.z)
+			var row := _row(ce, t)
+			if row.is_empty() or not cells.has(c) or absf(p.y - float(cells[c])) > 0.8:
+				continue
+			ice.fell.append(String(t.id))
+			t["in_water"] = true
+			_drop(String(t.id), "burning")
+			_put(row, _local(), "wet", 1.0)
+			_put(row, _local(), "chilled", 1.0)
+			ce.keep_reeling(t, float(d.get("reel_s", 0.0)))
+	for a: RigActor in ice._players():
+		var p := a.global_position
+		var c := RiverIce.cell_of(p.x, p.z)
+		if cells.has(c) and absf(p.y - float(cells[c])) < 0.8 and a.vitals != null:
+			ice.fell.append("slot:%d" % a.slot)
+			a.vitals.limp = maxf(a.vitals.limp, float(d.get("limp_s", 0.0)))
+			a.vitals.spend(float(d.get("wind", 0.0)))
+			var b: Dictionary = a.get_meta(FoeCaster.BURN_META, {})
+			if not b.is_empty():
+				b["s"] = 0.0                              # what burned on him is out
+
+
+func _local() -> int:
+	var host := lv()
+	return int(host.get(&"local_slot")) if host != null and host.get(&"local_slot") != null else 0
 
 
 # ------------------------------------------------------------------ bolts and waves on their way
@@ -638,7 +751,9 @@ func _lay(ctx: Dictionary, row: Dictionary, dir: Vector3) -> void:
 		return                                   # it is made of the stuff
 	match school:
 		"heat":
-			if is_wet(row):
+			if bool((row.rec as Dictionary).get("in_water", false)):
+				pass                             # nobody burns or dries in the river
+			elif is_wet(row):
 				_drop(id, "wet")                 # it dries him instead (in the rain he is wet again at once)
 			else:
 				_put(row, slot, "burning", lasts * (float(status_rule("burning").get("metal_lasts", 1.0)) if _in_metal(row) else 1.0))
@@ -1007,6 +1122,9 @@ func _journey() -> void:
 		_barrow = 0
 		_look_t = 0.0
 		_due = {}
+		_cast_due.clear()
+		if bridge() != null:
+			ice.restore(bridge().world_ice)
 		var c := SpellCraft.of(lv().get(&"session") as Object)
 		if c != null:
 			c.live = weakref(self)
@@ -1040,6 +1158,10 @@ func tick(dt: float) -> void:
 		br.drop_under()
 	_was_below = _below()
 	var stands := br != null and br.step_world(dt)
+	if not ice.is_empty():
+		ice.tick(dt)
+	if not _cast_due.is_empty():
+		_land(dt)
 	if not stands and not _walls.is_empty():
 		_sync_walls([])
 		_stood = []
@@ -1068,6 +1190,11 @@ func _tick_auras(dt: float) -> void:
 		if float(au.left) <= 0.0 or a == null or a.is_down():
 			_auras.erase(slot)
 			continue
+		if String((au.ctx as Dictionary).school) in ["cold", "heat"]:
+			au["ice_t"] = float(au.get("ice_t", 0.0)) - dt
+			if float(au.ice_t) <= 0.0:                # he walks on it: the water is asked oftener than the bodies
+				au["ice_t"] = float((RiverIce.rules().get("shapes", {}) as Dictionary).get("aura", {}).get("every_s", 0.25))
+				_water_about(au.ctx, a.global_position, "aura:%d" % slot)
 		au["wait"] = float(au.wait) - dt
 		if float(au.wait) > 0.0:
 			continue
@@ -1164,6 +1291,8 @@ func _look_at_rune(br: ValleyM9SpellBridge, r: Dictionary) -> void:
 	var ctx := _ctx(int(rec.get("caster_slot", 0)), recipe)
 	last = {"slot": int(ctx.slot), "school": String(ctx.school), "form": "rune", "hits": [], "bones": 0, "leapt": "", "rune": int(r.id)}
 	ctx["log"] = last
+	if String(ctx.school) == "heat":
+		ice.thaw(RiverIce.disc(r.pos, _melt_m("rune")))
 	_burst(ctx, r.pos, (r.pos as Vector3) + Vector3(0.0, 1.1, 0.0), float(shape("rune").get("reach_m", 0.0)) * float(ctx.width))
 
 

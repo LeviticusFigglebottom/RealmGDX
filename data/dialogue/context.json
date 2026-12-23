@@ -98,6 +98,7 @@
       "bounty": "coin on the player's head in this realm (0 if none)",
       "background": "background tag",
       "morph.soot": "bool: fire-casting soot on hands (player.morphology)",
+      "morph.rot": "bool: a hand greyed by rot magic, no glove over it (player.morphology)",
       "morph.glow": "bool: piety glow",
       "morph.scars": "0..3 scar level",
       "armed": "bool: weapon drawn",

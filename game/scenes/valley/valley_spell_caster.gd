@@ -342,6 +342,19 @@ static func sk_debt_floor(b: SkillBook, player_slot: int, substance: String) -> 
 	return 0.5 + sk_school_fx(b, player_slot, substance, ".overcast_add", 0.0)
 
 
+## cloud SK act (elements.act_blood): (slot, hp, pay) -> bool, the caster's own blood for the Will that is not there
+## (SkActs sets it: the body is the scene's). `hand_mult`: what a spell from the bare hand costs (LivingValley).
+var blood_fn: Callable = Callable()
+var hand_mult := 1.0
+
+
+## The health a cast of `sub` short by `short` Will would take, and takes it when `pay`. False: refused as ever.
+func sk_blood(ps: int, sub: String, short: float, pay: bool) -> bool:
+	if not blood_fn.is_valid() or sk_school_fx(sk_book(), ps, sub, ".act_blood", 0.0) < 1.0:
+		return false
+	return bool(blood_fn.call(ps, clampf(4.0 + 0.5 * short, 5.0, 25.0), pay))
+
+
 ## cloud SK: Will's comeback for a slot: {rate_mult (mysteries.will_regen_mult), wait_s (3 s x
 ## mysteries.regen_wait_mult)}.
 static func sk_regen(b: SkillBook, player_slot: int) -> Dictionary:
@@ -750,8 +763,11 @@ func _charge_will_cost(actor_id: int, base_cost: float, substance := "") -> Dict
 	var b := sk_book()
 	var ps := _slot_of_actor(actor_id)
 	cost *= sk_school_fx(b, ps, substance, ".will_cost_mult", 1.0)
-	if float(w.cur) - cost < -sk_debt_floor(b, ps, substance) * float(w.max):
-		return {why = "not enough will", cost = cost, over = 0.0}
+	var room := maxf(0.0, float(w.cur) + sk_debt_floor(b, ps, substance) * float(w.max))
+	if cost > room:
+		if not sk_blood(ps, substance, cost - room, true):
+			return {why = "not enough will", cost = cost, over = 0.0}
+		cost = room                                # cloud SK act: what Will there is, and blood for the rest
 	var over := maxf(0.0, cost - float(w.cur))
 	w.cur = float(w.cur) - cost
 	w.last_cast = _will_t
@@ -810,7 +826,8 @@ func will_short(player_slot: int) -> bool:
 	var b := sk_book()
 	var sub := String(row.get("substance", ""))
 	cost *= sk_school_fx(b, player_slot, sub, ".will_cost_mult", 1.0)
-	return float(w.cur) - cost < -sk_debt_floor(b, player_slot, sub) * float(w.max)
+	var short := cost - maxf(0.0, float(w.cur) + sk_debt_floor(b, player_slot, sub) * float(w.max))
+	return short > 0.0 and not sk_blood(player_slot, sub, short, false)
 
 
 ## cloud SK magic: what a row costs in the valley: the walked price of its school and shape (SpellCraft.will_cost), else the
@@ -830,9 +847,12 @@ func charge_will(actor_id: int, spell_id: String) -> Dictionary:
 	var b := sk_book()
 	var ps := _slot_of_actor(actor_id)
 	var sub := String(row.get("substance", ""))
-	cost *= sk_school_fx(b, ps, sub, ".will_cost_mult", 1.0)
-	if float(w.cur) - cost < -sk_debt_floor(b, ps, sub) * float(w.max):
-		return {why = "not enough will", cost = cost, over = 0.0}
+	cost *= sk_school_fx(b, ps, sub, ".will_cost_mult", 1.0) * hand_mult
+	var room := maxf(0.0, float(w.cur) + sk_debt_floor(b, ps, sub) * float(w.max))
+	if cost > room:
+		if not sk_blood(ps, sub, cost - room, true):
+			return {why = "not enough will", cost = cost, over = 0.0}
+		cost = room                                # cloud SK act: what Will there is, and blood for the rest
 	var over := maxf(0.0, cost - float(w.cur))
 	w.cur = float(w.cur) - cost
 	w.last_cast = _will_t

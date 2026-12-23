@@ -18,6 +18,9 @@
     },
     "heavy_8b": {
       "name": "Club Line"
+    },
+    "heavy_2a": {
+      "doc": "Your blows wreck a guard: 35% more poise broken, and a heavy blow on a raised shield splits it in two: he has no shield after that."
     }
   }
 }
