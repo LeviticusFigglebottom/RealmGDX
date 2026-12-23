@@ -4,7 +4,10 @@
 
 **Core rows 344 (test_world_furnished_inn) to 381 (test_drop_words), taken by GT6 at the lead's word of 13:23 ET.** Counted as in GT7's and GT4's files: the list of b39e1a4d, 457 rows, the five lints first (306 test_wild_scenic_reach, 343 test_z_stations_purse). The row's number stands behind each suite. A red one runs once more alone, then on claude/one 818bd4e4.
 
-- **Row 357, test_health_and_minute: HM2 red, "the Chronicle's next hour comes at 19:00 [900, 960, 960, 1141.0]"**, 4 of 5. The trunk 818bd4e4 is running; once more alone comes after the last row.
+## The red rows and their verdicts (each runs once more alone after the last row)
+- **Row 357, test_health_and_minute, HM2: old, the trunk has it with the same numbers** ([900, 960, 960, 1141.0] on 818bd4e4 too). After F9 the sky is back at the saved 18:41 (HM1 green), but the Chronicle's own clock stands at 15:00, where the journey began, not at 18:00.
+- **Row 363, test_ws9_census_inn: NEW in this build, green on 818bd4e4.** The inn is over its drawing budget: estimate_in_play 176, trunk 160 (170 allowed), materials 17, trunk 15 (15 allowed).
+- **Row 364, test_ws9_census_valley: red on the trunk too, but this build is further over**: start view 66 (trunk 51, 35 allowed), worst heading 81 (67, 48), geometry 72 (59, 49), mesh surfaces 73 (60, 50).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
