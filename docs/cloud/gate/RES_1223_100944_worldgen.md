@@ -1,4 +1,4 @@
-# Result 1223_100944_worldgen (part, 3 to come, 10:41 UTC, by GT3)
+# Result 1223_100944_worldgen (part, 5 to come, 10:42 UTC, by GT3)
 - branch: claude/prod-worldgen-forms @ f3d5b9bd8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **data_tools: 94 gates pass, 5 fail, all of them by files this commit adds or touches:**
@@ -7,6 +7,19 @@
 - op_lint: 16 open operators in functions reached by worker threads (the operator race): harbour_props.gd `_boards` 137, `_jetty` 146 147 156, `_mole` 179, `_mole_head` 286, `_quay` 100 to 112, and people_walls.gd `pieces` 37 (== object).
 
 **test_region_plan:** only the three RGN-D3 digests are red, and the branch has left the expected values empty; the new ones stand below, not blessed here.
+
+**test_region_pages:** one row: Belorgard's shipped field cache is keyed otherwise than this branch's field (read this run from user:voxel_field_6c0f2325...bin, nothing shipped): to be baked again (`tools/ci/shipped_cache_check.sh --write`).
+
+**test_settlement_tiers 20 of 21, seven places in towns of seeds 1 to 4** (a second run and one on the parent 837751e2 follow):
+```
+seed 1: settlement_hamlet_2_b3's door does not face its street (door 14.1 m, centre 16.0 m)
+seed 1: settlement_hamlet_3_b3's door does not face its street (door 14.1 m, centre 16.0 m)
+seed 2: a wall_post run stands on settlement_hamlet_1_b10
+seed 2: settlement_hamlet_2_b3's door does not face its street (door 14.1 m, centre 16.0 m)
+seed 3: a wall_post run stands on settlement_hamlet_1_b9
+seed 3: settlement_hamlet_3_b3's door does not face its street (door 14.1 m, centre 16.0 m)
+seed 4: settlement_hamlet_3_b3's door does not face its street (door 14.1 m, centre 16.0 m)
+```
 
 2 pass, 4 not; SCRIPT ERROR 0; leaks at exit: none
 
