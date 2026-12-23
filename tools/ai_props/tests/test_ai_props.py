@@ -116,6 +116,7 @@ PLACED = ["sparring_ring", "guild_strongbox", "war_council_table", "hunters_trai
           "road_patrol", "wandering_minstrel", "cart_raided",
           "belorgard_stable",     # lane prod-mount: Harrow's Stable (aip_mounts.py)
           "flagon_kitchen", "wise_bench",     # cloud W craft: the yard kitchen and the wise-woman's bench
+          "weavers_loom", "potters_yard",     # W crafts two: the loom and the potter's wheel
           "counting_house", "ferry_landing",                       # W travel (valley_travel_places.gd)
           "works_scaffold", "works_rampart", "tax_notice",         # W lord play (valley_lord_places.gd)
           "court_bench", "stocks"]                                 # W lord play, the court (valley_court.gd)
@@ -132,7 +133,7 @@ def test_every_grounded_prop_is_placed_from_known_models():
 
 
 @pytest.mark.parametrize("name", ["sparring_ring", "guild_strongbox", "war_council_table", "hunters_trailhead", "herbalist_glade",
-                                  "hunters_blind", "patrol_barrier"])
+                                  "hunters_blind", "patrol_barrier", "loom", "potters_wheel"])
 def test_station_use_points_are_on_the_ground_inside_reach(name):
     m = MODELS[name]
     u = m["markers"]["use"]

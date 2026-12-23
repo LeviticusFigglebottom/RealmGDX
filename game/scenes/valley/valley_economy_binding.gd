@@ -53,6 +53,9 @@ const REHOSTS: Array[Dictionary] = [
 	{"kind": "craft", "id": "forge", "anchor": "craft:forge", "prop": "the smithy's forge", "prompt": "Work at the forge"},
 	{"kind": "craft", "id": "kitchen", "anchor": "prop:flagon_kitchen", "prop": "the Flagon's yard kitchen", "prompt": "Cook at the yard kitchen"},
 	{"kind": "craft", "id": "bench", "anchor": "prop:wise_bench", "prop": "the wise-woman's bench", "prompt": "Brew at the wise-woman's bench"},
+	# W crafts two: the loom and the potter's wheel.
+	{"kind": "craft", "id": "loom", "anchor": "prop:weavers_loom", "prop": "the weaver's loom", "prompt": "Weave at the loom"},
+	{"kind": "craft", "id": "wheel", "anchor": "prop:potters_yard", "prop": "the potter's wheel", "prompt": "Work at the potter's wheel"},
 ]
 
 var host: Node = null
