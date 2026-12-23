@@ -9,6 +9,7 @@
   - **The ferry** (country on): who crossed by boat and *walked* home was offered a crossing to where he stood. It goes by the town he is in now; `test_w_travel_live` **28/28**.
   - **The smith turned a masterpiece away for good**, when it was worth more than his whole day's purse. He offers the purse now, if that is half its worth.
   - **To N, your week by farm** (`test_n_week_e2e` WK01): its profit was the one measure of moonleaf, the loop of V110. Now about 34 coppers a day for under an hour's work; the test counts the hens and goats at their price. If you want the strip to pay sooner, tell me. `test_n_home_e2e` asked for one price for a whole lot; it reads unit by unit now.
+- **12:15 UTC.** Reruns green: `test_w_craft_live` 39/39, `test_n_home_e2e`, `test_n_week_e2e`. **One name for money** `bf42809d6`: the walk of 51 windows and 439 buttons found four places left (journal, notice board, talk, the map's panel); mended, the walk runs again. 40 of the batch green; two reds are not ours (`test_m_deeds_live` F8, `test_player_words` PW3, both red before), two under inquiry (`test_valley_deeds_live`, `test_w_ledger_law` WL11).
 - Begun beside it: `claude/cloud-w-crafts-two` (A112: a loom and a second craft as stations), `claude/cloud-w-table` (A13, P79: what a cooked meal does, seen; spoiling; P26: mending a blade).
 
 **2026-12-22 23:02 UTC: new session started.** The lead's 18:05 ET order (join the two trees).
@@ -65,6 +66,29 @@ so that nobody runs it twice for the join's sake: first batch 26 and second 25 s
 - **To SP, already there:** G062, the carters name their load, where it is bound and what is dear there (`valley_caravan_parties.gd` `meet`). G058: I shall not add a ninth good before a quest needs one; "extended" should be hidden (T's page, one row).
 - **`claude/cloud-w-grain-n` 7107eac03 is READY** (the grain repair with N's `cloud-n-week` 3a50c6e1; take it when N's week comes in): 13 of 13 suites, the mixed week too (30 minutes on this box).
 - **`test_valley_mounts` PERF**, timed with nothing else running, twice each: ridden **117 and 122 us** on the one tree, **105 and 107** on the playtest line; the limit is 100 and this box is over it on both. The one tree is about an eighth dearer. For perf to judge on the PC; I looked no further.
+
+## For the lead: which numbers should differ by land (your 06:55 ET, step 2)
+**What the Chronicle does now** (`worldgen.cpp` 408 to 427, `sys_economy.cpp` 186 to 206 and 805): each town has a yield for each good out of six local fields (soil, pasture, wood, stone, ore, water), between about 0.3 and 1.65. Then what a town lacks is **pulled three quarters of the way back to the ordinary** (line 427). That line, more than the noise, is why iron costs the same everywhere: the land hardly shows in a yield, and so not in a price. No season touches a harvest, and a drought takes 60 % of the grain in any land alike.
+**The figures below are my proposal, reasoned from the game's goods and not measured.** 1.0 is the temperate meadow. They are what one worker brings home, after the flattening is loosened.
+
+| Land | Grain | Meat, fish | Timber | Stone | Iron | Cloth | Dear there | Cheap there |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Temperate lowland (meadow, blossom vale, chalk downs, birch hills) | 1.0 to 1.2 | 1.0 | 0.6 to 0.9 | 0.6; downs 1.2 | 0.4 | 1.1 | iron, tools | grain, cloth |
+| River delta, lakeland, oasis | 1.3 | 1.3 | 0.5 | 0.3 | 0.2 | 1.0 | stone, iron, timber | grain, fish |
+| Forest (mixed, deepwood, witchwood) | 0.6 | 1.0 | 1.6 | 0.6 | 0.5 | 0.6 | grain, cloth | timber |
+| Upland, karst, highland moor | 0.5 | 0.9 | 0.5 | 1.5 | 1.4 | 1.2 | grain | stone, wool |
+| Mountain (alpine, badlands, canyon) | 0.3 | 0.6 | 0.4 | 1.7 | 1.8 | 0.6 | grain, timber | iron, stone |
+| Cold (taiga, pine upland; tundra, glacier) | 0.4; 0.15 | 1.1 | 1.5; 0.1 | 0.8 | 0.8 | 0.8 (furs) | grain; and timber in the tundra | timber in the taiga |
+| Dry (steppe, savanna; dunes) | 0.7; 0.2 | 1.3; 0.5 | 0.2 | 0.8 | 0.7 | 1.3; 0.8 | timber, grain in the dunes | meat, wool on the steppe |
+| Wet (fen, salt marsh, mangrove, jungle) | 0.5 | 1.4 | 0.7; jungle 1.5 | 0.2 | 0.5 (bog iron) | 0.6 | stone, tools | fish |
+| Coast, archipelago | 0.7 | 1.6 | 0.6 | 0.9 | 0.4 | 0.8 | grain, iron | fish |
+| The strange ones (ashlands, crystal, obsidian, blighted, warscar, underdeep) | 0.2 to 0.4 | 0.5 | 0.2 | 1.4 | 1.5 | 0.4 | food | iron, stone, and something for the luxury trade |
+
+- **Warmth:** the grain harvest by season (nothing in winter, 0.5 in spring, 1.0 in summer, 2.5 in autumn, the year's sum unchanged), a shorter summer in the cold; hearth wood 0.5 in the hot lands to 2.0 in the cold ones, twice that in winter.
+- **Drought:** a chance and a loss by land: dry lands often, 40 to 60 % of the grain; temperate seldom, 30 to 40 %; wet lands almost never, floods instead; the cold lose theirs to frost.
+- **What a trader should then find:** two neighbouring towns on different land differ by 1.5 to 2.5 times in the two or three goods the land decides, and by less than 1.3 in the rest; tools follow iron, luxury follows cloth and metal (the recipes do that already).
+- **Bounds I must keep, please measure them with it:** the price stays within 0.25 to 4 of the base; at most half the goods at a band's edge on more than half the days (V114); **a cart between two towns pays at most about two honest days** (`test_w_no_money_loop`, now 58/58: greater differences between towns push exactly there, and I shall set the market's steps again when your numbers stand); no town starves in its first years only for its land: poor land must draw hands to the plough or carts to its gate.
+- **I build no other cure for equal prices.**
 
 ## READY for Z: `claude/cloud-w-watch` = `fda2387127a88c823cc550df44b81ddc2c443004` (05:30 UTC)
 Since b470dc024: the saddle test's staging (passes here), and the dearth's words fit the card (`test_onboarding_card_height` 6/6; its CH1 was red on your feeder at 244 because the test bound no keys). The rest below was run on b470dc024.
