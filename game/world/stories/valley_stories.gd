@@ -817,7 +817,7 @@ func start_fight(lv: Node, line_id: String, f: Dictionary) -> Dictionary:
 	if world != null and world.get(&"landscape") != null:
 		at.y = float(world.get(&"landscape").call(&"ground_y_at", at.x, at.z))
 	var fid := "story_%s_%d" % [line_id, Time.get_ticks_msec() % 100000]
-	var spec := {"id": fid, "display_name": String(cast.get("name", "")), "kind": "duelist", "faction": "story_" + line_id, "role": &"bandit",
+	var spec := {"id": fid, "display_name": String(cast.get("name", "")), "kind": "chief", "faction": "story_" + line_id, "role": &"bandit",
 		"gear_kit": StringName(String(f.get("gear", "outlaw"))), "archetype": String(f.get("archetype", "falchion")), "material_tier": "iron", "shield_kind": "",  # theme-lint: ok (combat spec keys and material tier ids)
 		"armor_type": "leather", "armor_dr": 0.1, "impact_material": "flesh", "hp": float(f.get("hp", FIGHT_HP)), "poise": 30.0,  # theme-lint: ok (combat spec keys)
 		"attack_damage": float(f.get("damage", FIGHT_DAMAGE)), "attack_poise": 12.0, "windup_sec": 0.55, "active_sec": 0.15, "recover_sec": 0.55,
