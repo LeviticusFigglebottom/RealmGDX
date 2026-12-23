@@ -1,11 +1,16 @@
-# Result 1223_140704_worldgen (part, 4 to come, 14:29 UTC, by GT3)
+# Result 1223_140704_worldgen (part, 3 to come, 14:29 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 6c4a625e7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **theme_lint: 8 findings groups in 6 files, the same files as on 83245ec2, none new by this commit:** `nature/plant_meshes.gd` (9 "dwarf", 2 "iron", 5 colours), `nature/cave_plants.gd` 16 to 27 (9 colours), `foliage/voxel_flora_bank.gd:47` ("witch"), `grammar/valley_site_plan.gd` (one "barrow" over its baseline), `region_biome_look.gd` 186 and 249, `region_pager.gd` 3091 and 3120. land_lint is green.
 op_lint green, test_settlement_people green.
 
 **test_region_lands, medium, 40 seeds, two red rows:** the old one, tundra with 0.56 of its country (frozen, seed 22), and one that ecc5410d did not have: a warm world with only 6 lands (7 wanted; 8.4 on the mean). It came after ecc5410d, most likely with c2b7f20c, by whose rule "a world with room for every land does without one or two". The squares are written out: no pow() in the planner any more.
-**test_region_plan: only the three RGN-D3 digests differ; RGN-H1 is green again.** Values below, a second run follows.
+**test_region_plan: only the three RGN-D3 digests differ; RGN-H1 is green again.** Two runs give the same new values (not blessed here):
+```
+seed1_default 6f5ebe1bda2909479b9ddce1dd3ef402dff7f00824e124002b233b63decf8b40
+seed7_default b8821ecd7f58bb3c1ee67de65849d53391282c832162f8dd30707c9096d86d24
+seed424242_tiny_cold 443ed622e825753ebc30599a8ae994c667de4a56815b19a7459c51871b6887a2
+```
 
 **test_home_land_climate PASS, the frozen mill's bay has its ice. But plant=thin PASSES too, and it must fail:** every line of the two runs is the same, the count of places that bear among them. The plant shifts only the first ice box by 40 m, and that box seems not to lie in the patch the test looks at. A scratch copy that shifts all 585 boxes by 40 m FAILS as it should ("it bears where the water stands still (3 places) and nowhere on the river (9246); wrong in 1018"), so the row itself is sound and only the plant is too small. The first box was (-91.75, -1.705, -145.75) of 585; the patch looked at is x -140 to -60, z -20 to 80. Shifting every box, or one that lies in the patch, mends the plant.
 **test_region_lands huge, 40 seeds: PASS. test_land_of: PASS.**
@@ -27,7 +32,7 @@ op_lint green, test_settlement_people green.
 
 **None of the four moved it: it had moved before ca6844cd^ already, and on the line of cc6e5360 too, otherwise.** The pin 7f492a19 was measured on claude/prod-nature-bark; 7eb64182 has that branch merged with the far ground (d3e67d8d). Two more runs follow, at aecbc483 (nature-bark as it was merged) and at the merge d3e67d8d.
 
-12 pass, 8 not; SCRIPT ERROR 0; leaks at exit: test_home_land_climate, test_home_land_climate_plant_thin
+13 pass, 8 not; SCRIPT ERROR 0; leaks at exit: test_home_land_climate, test_home_land_climate_plant_thin
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -36,6 +41,7 @@ op_lint green, test_settlement_people green.
 | test_biome_flora | **red** | 346 | 2.7 | 3 |
 | test_biome_flora_digest_only_1.at_6c4a625e | PASS | 86 | 2.6 | 3 |
 | test_biome_flora_digest_only_1.at_759862c3d | PASS | 96 | 2.6 | 3 |
+| test_biome_flora_digest_only_1.at_aecbc483_nature_bark | PASS | 40 | 2.6 | 2 |
 | test_biome_flora_digest_only_1.at_ca6844cd0 | PASS | 100 | 2.6 | 3 |
 | test_biome_flora_digest_only_1.at_ca6844cd0_parent | PASS | 100 | 2.6 | 3 |
 | test_biome_flora_digest_only_1.at_cc6e53607 | PASS | 99 | 2.6 | 3 |
