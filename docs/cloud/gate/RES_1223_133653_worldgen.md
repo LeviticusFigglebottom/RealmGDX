@@ -1,4 +1,4 @@
-# Result 1223_133653_worldgen (final, 13:49 UTC, by GT3)
+# Result 1223_133653_worldgen (final, 14:39 UTC, by GT3)
 - branch: claude/prod-worldgen-duty @ 9c3e31a85; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_settlement_actors, three red rows:** in seeds 1 and 4 nobody walks between 07:00 and 08:00 (0 walking samples), and so the planted net without links catches nobody either. On the lead's batch 3 only that planted row was red, with 46 samples. The same three in a second run and on the parent ecc5410d: **not from the duty work, older.** 5f10b7bc (home) has it too; 58325f1f (forms, without the lands and the climate) has 67 and 35 samples. So it came into the home branch with or near the lands by climate, before 5f10b7bc. Whether nobody should walk in those places (other hamlets by other lands) or somebody is missing at work I have not looked into.

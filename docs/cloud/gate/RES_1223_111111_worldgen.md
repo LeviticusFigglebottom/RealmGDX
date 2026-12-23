@@ -1,4 +1,4 @@
-# Result 1223_111111_worldgen (final, 13:02 UTC, by GT3)
+# Result 1223_111111_worldgen (final, 14:39 UTC, by GT3)
 - branch: claude/prod-worldgen-lands @ 9d396fd33; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_region_plan: only the three RGN-D3 digests differ; two runs give the same new values (not blessed here):**

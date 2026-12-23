@@ -1,4 +1,4 @@
-# Result 1223_132051_worldgen (final, 13:42 UTC, by GT3)
+# Result 1223_132051_worldgen (final, 14:39 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 730700ce4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Two names are not on 730700ce, nor on the worldgen, look, nature and pc-one branches I looked through: test_voxel_water and test_mat_surface.** For the first I run test_water (game/world/water/tests), the nearest there is. If the two are new, they have not been pushed.

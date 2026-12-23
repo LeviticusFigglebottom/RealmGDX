@@ -1,4 +1,4 @@
-# Result 1223_104610_worldgen (final, 13:02 UTC, by GT3)
+# Result 1223_104610_worldgen (final, 14:39 UTC, by GT3)
 - branch: claude/prod-worldgen-lands @ 323921807; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Against 8fc3b4b5 (103640): red rows medium 4 (was 7), huge 2 (was 5), tiny 1. Every land that needs no coast now comes somewhere, in each of the three sizes.** Means in medium: frozen 3.6 lands, cold 5.9, temperate 8.5, warm 8.5, hot 8.0; in huge 3.7, 6.5, 11.1, 11.1, 10.4.
