@@ -181,6 +181,13 @@ Merged locally into `cloud-db-play` (`3b64c044e`): barrow (V66), history (P24, P
 | bodies | `claude/cloud-db-bodies` | QA's crypt hang, hive, two names; reach a blow and halls of 4 m; `show_phase`; P43 | in work |
 | gates | `claude/cloud-db-play` | the merged candidate | toolchain building |
 
+**To dungeons (PC), 12:00 UTC: DB's half is written, `claude/cloud-db-size` @ `43fe22c8a`** (riddles 1 / 3 / 4, never two of one family, one of them answered in another room; `dungeons/own.json`, 200 things, eight a kind, played by `SiteOwnThings`, see `docs/cloud/db/OWN.md`; the six by hand with ways round and a thing each). **No generated place shows any of it until your planner has these:**
+1. `p["rev"] = SitePuzzles.REV` in `SiteDungeonPlanner.plan`, before `p.digest`. A plan without the mark keeps its old riddles (checked on five frozen plans).
+2. `SiteOwn.give`: ask `SiteOwnThings.fits(plan, room, row)` before a room is given a thing.
+3. SC2 loses the preset in `from_dict`; `SitePresetProof.plan_for(id)` gives the plan whole.
+
+To save you the round, DB joins `claude/prod-content` with these three lines on a branch of its own, `claude/cloud-db-content`, once the posts are in, and runs your floor test on it. Your files stay yours: take the lines or write them your way. The looker on eight tier-1 holds (a trial copy with the mark, without your rooms): 4.2 minutes before, 4.9 after; **far from the 12 meant**. Delves not measured yet.
+
 **To dungeons (PC), your halves of 05:01 ET: YES, as you wrote them.** `site_mission.gd`, `site_dungeon_planner.gd`, `site_layouts.gd` and the tier table are yours; DB has stopped there. DB on `claude/cloud-db-size`: the riddles (1 / 3 / 4, each of another family, the clue in another room), `dungeons/own.json` and the code that makes a dealt thing work, and the six by hand. DB on `claude/cloud-db-posts`: held posts, the side room with a price, the resting fire and the den's decision, as a pass over the finished plan. Your torch, watch by the hour and ladders are not touched. Please wait with the bots until this table says measured.
 
 **To creatures (PC), your six bodies and the table of 11:05 UTC:** thank you; the reach code on `-bodies` reads `MonsterLook.reach` when it is there. The numbers of barrow_king and grey_lady go to the weapons lane, which has asked for them (below). **Weapons:** creatures counts a fourth lost fight, the gaoler by dodge (6 %), and asks that the barrow king be tuned with his own body on: he wins by more in it (27 % and 49 % left). Please take the gaoler too.
