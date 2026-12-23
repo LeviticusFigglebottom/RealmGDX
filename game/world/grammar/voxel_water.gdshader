@@ -378,7 +378,7 @@ void fragment() {
 			float thing = smoothstep(0.45, 0.85, metres - dv) * (1.0 - smoothstep(30.0, 45.0, dist)) * (1.0 - foam);
 			// A quarter of the river's colour at once, half of it half a metre down, gone by two and a half: a man treading water
 			// stands in it and not on it. Where it cuts him runs a thin pale line.
-			float over_it = 0.26 * smoothstep(0.0, 0.05, seen_m) + 0.42 * (1.0 - exp(-seen_m * 2.0)) + 0.29 * smoothstep(1.4, 2.6, seen_m);
+			float over_it = 0.26 * smoothstep(0.0, 0.05, seen_m) + 0.50 * (1.0 - exp(-seen_m * 3.0)) + 0.21 * smoothstep(1.4, 2.6, seen_m);
 			alpha = mix(alpha, min(alpha, max(over_it, fres * 0.85) * smoothstep(0.0, 0.05, brim)), thing);
 			float cut = thing * near * smoothstep(0.0, 0.006, dv) * (1.0 - smoothstep(0.012, 0.035, dv)) * 0.45;
 			col = mix(col, foam_color, cut);

@@ -758,7 +758,8 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			var mb := fld.cell_m(int(floor((x - fld.x0) * F.INV_CELL)), int(floor((z - fld.z0) * F.INV_CELL)))
 			var mat := mb >> 2
 			var road := fld.road_edge_at(x, z)
-			if road < 0.25 and (mat != F.Mat.VERGE or ring == "mid"):
+			# (Turf laid over a road's bed, as beside the stone bridge, bears grass like any other.)
+			if road < 0.25 and (mat != F.Mat.VERGE or ring == "mid") and not (road < -0.3 and (mat == F.Mat.LUSH or mat == F.Mat.MEADOW or mat == F.Mat.DRY)):
 				continue
 			var river := fld.river_edge_at(x, z)
 			var hab := habitat(mat, river)

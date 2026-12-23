@@ -579,12 +579,14 @@ func _page_material(ci: int, cj: int, x: float, z: float, h: float, road: float,
 		var edge := ValleyLandscapeBuilder._vnoise(x * 0.33 + 2.0, z * 0.33 - 9.0, s + 61)
 		if kind == 1:
 			var worn := ValleyLandscapeBuilder._vnoise(x * 0.11, z * 0.11, s + 909)
-			if road > -0.25 - 0.7 * edge * edge:
-				mat = Mat.VERGE
-			elif absf(lat - 1.0) < 0.26:
-				mat = Mat.RUT
-			elif lat < 0.5 and worn > 0.40:
-				mat = Mat.VERGE
+			var fray := ValleyLandscapeBuilder._vnoise(x * 1.3 + 4.0, z * 1.3 - 7.0, s + 911)
+			var way := lat + (ValleyLandscapeBuilder._vnoise(x * 0.16 - 2.0, z * 0.16 + 5.0, s + 913) - 0.5) * 0.7 + (fray - 0.5) * 0.55
+			if road > -0.05 - 1.1 * edge * edge - 0.9 * fray * fray:
+				mat = Mat.VERGE                               # the grass eats into the road, never along a line
+			elif absf(way - 1.0) < 0.14 + 0.18 * worn:
+				mat = Mat.RUT                                 # ruts wander, widen and thin out
+			elif way < 0.30 + 0.5 * fray and worn > 0.30 and fray > 0.30:
+				mat = Mat.VERGE                               # tufts on the crown between them
 			else:
 				mat = Mat.DIRT
 				shade = 1 + (shade >> 1)
@@ -607,6 +609,7 @@ func _page_material(ci: int, cj: int, x: float, z: float, h: float, road: float,
 		var hw2 := hol if hol > 0.0 else 0.0
 		var nw := 1.0 - _sstep(3.0, 14.0, river) if river < 14.0 and h < wl + 4.0 else 0.0
 		var e := (ValleyLandscapeBuilder._vnoise(x * 0.9 + 1.5, z * 0.9 - 4.5, s + 601) - 0.5) * 0.24 + (ValleyLandscapeBuilder._vnoise(x * 0.23 - 6.0, z * 0.23 + 2.0, s + 603) - 0.5) * 0.36 + (_h2(ci >> 1, cj >> 1, s + 607) - 0.5) * 0.12
+		shade = clampi(int((pr + e * 0.25 - 0.2) * 6.6), 0, 3)     # the tones melt into each other as the covers do
 		var bare := _sstep(0.35, 0.95, slope) * 0.95 + rock * 0.55 + sh * (0.12 + rock * 0.3) - hw2 * 0.45 + e
 		var moist := hw2 * 0.55 + nw * 0.6 + (drift - 0.5) * 0.55 - dry * 0.25 - slope * 0.3 + e
 		var parched := sh * 0.45 + slope * 0.6 + dry * 0.42 - (drift - 0.5) * 0.7 - hw2 * 0.4 - nw * 0.5 + e

@@ -79,9 +79,11 @@ int RegionKernel::material(int64_t ci, int64_t cj, double x, double z, double hh
 		double edge = vnoise(x * 0.33 + 2.0, z * 0.33 - 9.0, s + 61);
 		if (k == 1) {
 			double worn = vnoise(x * 0.11, z * 0.11, s + 909);
-			if (rd > -0.25 - 0.7 * edge * edge) mat = VERGE;
-			else if (std::fabs(lat - 1.0) < 0.26) mat = RUT;
-			else if (lat < 0.5 && worn > 0.40) mat = VERGE;
+			double fray = vnoise(x * 1.3 + 4.0, z * 1.3 - 7.0, s + 911);
+			double way = lat + (vnoise(x * 0.16 - 2.0, z * 0.16 + 5.0, s + 913) - 0.5) * 0.7 + (fray - 0.5) * 0.55;
+			if (rd > -0.05 - 1.1 * edge * edge - 0.9 * fray * fray) mat = VERGE;
+			else if (std::fabs(way - 1.0) < 0.14 + 0.18 * worn) mat = RUT;
+			else if (way < 0.30 + 0.5 * fray && worn > 0.30 && fray > 0.30) mat = VERGE;
 			else { mat = DIRT; shade = 1 + (shade >> 1); }
 		} else {
 			if (rd > -0.5 - 0.6 * edge) mat = VERGE;
@@ -98,6 +100,8 @@ int RegionKernel::material(int64_t ci, int64_t cj, double x, double z, double hh
 		double hol = clampd(cv / 0.35, -1.0, 1.0), sh = hol < 0.0 ? -hol : 0.0, hw2 = hol > 0.0 ? hol : 0.0;
 		double nw = rv < 14.0 && hh < wl + 4.0 ? 1.0 - sstep(3.0, 14.0, rv) : 0.0;
 		double e = (vnoise(x * 0.9 + 1.5, z * 0.9 - 4.5, s + 601) - 0.5) * 0.24 + (vnoise(x * 0.23 - 6.0, z * 0.23 + 2.0, s + 603) - 0.5) * 0.36 + (h2(ci >> 1, cj >> 1, s + 607) - 0.5) * 0.12;
+		shade = (int)((pr + e * 0.25 - 0.2) * 6.6);
+		shade = shade < 0 ? 0 : (shade > 3 ? 3 : shade);
 		double bare = sstep(0.35, 0.95, sl) * 0.95 + rk * 0.55 + sh * (0.12 + rk * 0.3) - hw2 * 0.45 + e;
 		double moist = hw2 * 0.55 + nw * 0.6 + (drift - 0.5) * 0.55 - dr * 0.25 - sl * 0.3 + e;
 		double parched = sh * 0.45 + sl * 0.6 + dr * 0.42 - (drift - 0.5) * 0.7 - hw2 * 0.4 - nw * 0.5 + e;

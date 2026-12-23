@@ -201,10 +201,28 @@ void fragment() {
 			float streak = vnoise(vec2(v.x * 0.04, v.y * 0.35) + 5.0);
 			vec3 d = alb * (0.95 + 0.10 * floor(streak * 3.0) / 2.0);
 			if (mat != M_SOIL) {
-				float stone = max(pieces(v, 9.0, vec2(2.0, 2.0), 0.20, 1.0), pieces(v + 4.0, 13.0, vec2(3.0, 2.0), 0.16, 9.0));
-				float pock = pieces(v + 2.0, 7.0, vec2(2.0, 2.0), 0.12, 23.0);
-				d = mix(d, vec3(dot(alb, vec3(0.34)) * 1.5) * vec3(1.0, 0.98, 0.93), stone * (mat == M_RUT ? 0.35 : 0.75));
-				d = mix(d, alb * 0.74, pock * (1.0 - stone));
+				// Trodden earth: dust lying pale in drifts, damp in the low of it; stones of every size worked up out of it, close
+				// together here and none there, sunk to the shoulders and as brown as the road that is ground from them.
+				float dust = vnoise(v * 0.021 + 13.0) * 0.6 + vnoise(v * 0.09 - 4.0) * 0.4;
+				d *= 0.84 + 0.32 * dust;
+				if (mat == M_RUT) {
+					d = mix(d, d * vec3(1.32, 1.30, 1.27), 0.35 + 0.65 * smoothstep(0.30, 0.62, vnoise(v * vec2(0.11, 0.13) + 31.0)));     // pressed earth, dark only where the wet stands
+				}
+				float strewn = smoothstep(0.40, 0.72, vnoise(v * 0.034 + 51.0));
+				for (int lay = 0; lay < 2; lay++) {
+					float cell = lay == 0 ? 11.0 : 5.0;
+					vec2 q = v + float(lay) * 37.0;
+					vec2 c = floor(q / cell);
+					float r = h2(c + 71.0);
+					float rad = cell * (0.14 + 0.22 * r);
+					vec2 o = (c + 0.5) * cell + (vec2(h2(c + 3.0), h2(c + 9.0)) - 0.5) * (cell - rad * 2.0);
+					vec2 l = (q - o) * vec2(1.0, 1.0 + 0.6 * h2(c + 17.0));
+					if (length(l) < rad && h2(c + 5.0) < (0.06 + 0.42 * strewn) * (mat == M_RUT ? 0.35 : 1.0)) {
+						vec3 grey = vec3(dot(alb, vec3(0.34))) * vec3(1.10, 1.03, 0.92);
+						d = mix(alb, grey, 0.35 + 0.45 * h2(c + 23.0)) * (0.92 + 0.30 * h2(c + 41.0)) * (l.y > rad - 1.3 ? 0.70 : 1.0);
+					}
+				}
+				d *= 1.0 - 0.16 * pieces(v + 2.0, 9.0, vec2(3.0, 2.0), 0.16, 23.0) * (1.0 - strewn);
 			} else {
 				// Tilled soil: ridges two voxels wide along x, every other one darker.
 				d = alb * (mod(floor(v.y / 2.0), 2.0) < 1.0 ? 1.06 : 0.86);
@@ -222,8 +240,12 @@ void fragment() {
 		} else if (mat == M_ROCK || mat == M_WET) {
 			// Bedding: slabs with fine cracks.
 			vec3 s = bedrock(v);
-			alb = mix(alb, mix(alb * (1.0 + s.y * 0.05), alb * 0.70, s.x), fade);
-			if (region_look) {
+			vec2 g2 = floor(v / 2.0);
+			float grain = 0.90 + 0.12 * vnoise(g2 * 0.42 + 6.0) + 0.05 * floor(h2(g2 + 2.0) * 3.0);     // weathered: pitted, rough to the eye at one's feet
+			float lichen = smoothstep(0.58, 0.70, vnoise(g2 * 0.075 - 17.0)) * step(0.42, vnoise(g2 * 0.46 + 29.0));
+			vec3 face = mix(alb * (1.0 + s.y * 0.05) * grain, vec3(dot(alb, vec3(0.34))) * vec3(0.98, 1.10, 0.74), lichen * (mat == M_WET ? 0.55 : 0.38));
+			alb = mix(alb, mix(face, alb * 0.70, s.x), fade);
+			{
 				// The beds the hill is made of run on through it, level but for a slow swell: seen from afar as well.
 				float lie = world_pos.y * 0.9 + vnoise(world_pos.xz * 0.045) * 3.0;
 				alb *= 0.90 + 0.20 * vnoise(vec2(lie, 4.5)) * (1.0 - 0.5 * smoothstep(0.93, 1.0, world_nrm.y)) + 0.05 * vnoise(vec2(lie * 3.7, 9.5));

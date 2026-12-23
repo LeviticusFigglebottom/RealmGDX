@@ -58,7 +58,10 @@ const WATERING: Array = [
 	[Vector2(-76.7, 11.9), 0.7, F.Mat.DIRT, 1.35, 0.7], [Vector2(-76.1, 11.5), 0.8, F.Mat.DIRT, 0.85, 0.7],
 	[Vector2(-75.0, 9.5), 0.6, F.Mat.MUD, 0.35, 0.8], [Vector2(-75.3, 12.3), 0.5, F.Mat.GRAVEL, 0.35, 0.7], [Vector2(-74.7, 11.4), 0.8, F.Mat.MUD, 0.35, 0.8],
 	[Vector2(-75.3, 10.5), 0.9, F.Mat.MUD, 0.35, 0.8],
-	[Vector2(-76.9, 1.9), 0.5, F.Mat.ROCK, 2.35, 0.5], [Vector2(-76.1, 2.3), 0.5, F.Mat.ROCK, 1.35, 0.5],
+	[Vector2(-76.9, 1.9), 0.5, F.Mat.ROCK, 2.35, 0.5], [Vector2(-76.5, 2.1), 0.5, F.Mat.ROCK, 1.85, 0.5], [Vector2(-76.1, 2.3), 0.5, F.Mat.ROCK, 1.35, 0.5],
+	# The miller's way down to the head of the race: who swam into it came up against a sheer bank.
+	[Vector2(-87.4, 11.6), 0.8, F.Mat.DIRT, 2.85, 0.4], [Vector2(-87.2, 12.3), 0.8, F.Mat.DIRT, 2.35, 0.4], [Vector2(-86.9, 13.0), 0.8, F.Mat.DIRT, 1.85, 0.4], [Vector2(-86.6, 13.7), 0.8, F.Mat.DIRT, 1.35, 0.4],
+	[Vector2(-86.3, 14.4), 0.8, F.Mat.DIRT, 0.85, 0.4], [Vector2(-86.0, 15.2), 0.9, F.Mat.MUD, 0.35, 0.5], [Vector2(-85.9, 16.1), 0.7, F.Mat.GRAVEL, -0.4, 0.6],
 	[Vector2(-75.1, 1.7), 0.6, F.Mat.GRAVEL, 0.35, 0.7], [Vector2(-75.2, 2.6), 0.8, F.Mat.MUD, 0.35, 0.7]]
 ## What lies and grows round it: [kind, place, scale].
 const WATERING_DRESS: Array = [["rocks", Vector2(-76.0, 9.2), 0.45], ["rocks", Vector2(-75.9, 12.9), 0.5], ["rocks", Vector2(-74.1, 10.0), 0.3], ["rocks", Vector2(-77.3, 12.8), 0.35],

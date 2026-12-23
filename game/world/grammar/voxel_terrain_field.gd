@@ -1102,7 +1102,7 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					h = lerpf(float(pd[3]), h, _sstep(pr, pr + ap, dd))
 					if dd <= pr:
 						var laid := int(pd[4])
-						on_pad = on_pad or not (laid < 0 or laid == Mat.LUSH or laid == Mat.DIRT)
+						on_pad = on_pad or not (laid < 0 or laid == Mat.LUSH or laid == Mat.DIRT or bool(pd[8]))      # (pd[8]: a trodden path, stones and mud too)
 						unit = 1
 						if (dd <= pr - 0.5 or pr == 0.0) and not (worn and int(pd[4]) < 0):
 							pad_mat = int(pd[4])
@@ -1205,12 +1205,14 @@ func _material(ci: int, cj: int, x: float, z: float, h: float, road: float, rive
 					shade = 2                                 # moss creeping in from the kerb
 		elif kind == 1:
 			var worn := ValleyLandscapeBuilder._vnoise(x * 0.11, z * 0.11, s + 909)
-			if road > -0.25 - 0.7 * edge * edge:
-				mat = Mat.VERGE                               # ragged grass shoulder
-			elif absf(lat - 1.0) < 0.26:
-				mat = Mat.RUT
-			elif lat < 0.5 and worn > 0.40:
-				mat = Mat.VERGE                               # grassy crown between the ruts
+			var fray := ValleyLandscapeBuilder._vnoise(x * 1.3 + 4.0, z * 1.3 - 7.0, s + 911)
+			var way := lat + (ValleyLandscapeBuilder._vnoise(x * 0.16 - 2.0, z * 0.16 + 5.0, s + 913) - 0.5) * 0.7 + (fray - 0.5) * 0.55
+			if road > -0.05 - 1.1 * edge * edge - 0.9 * fray * fray:
+				mat = Mat.VERGE                               # the grass eats into the road, never along a line
+			elif absf(way - 1.0) < 0.14 + 0.18 * worn:
+				mat = Mat.RUT                                 # ruts wander, widen and thin out
+			elif way < 0.30 + 0.5 * fray and worn > 0.30 and fray > 0.30:
+				mat = Mat.VERGE                               # tufts on the crown between them
 			else:
 				mat = Mat.DIRT
 				shade = 1 + (shade >> 1)
@@ -1238,8 +1240,11 @@ func _material(ci: int, cj: int, x: float, z: float, h: float, road: float, rive
 	elif wet or (river < 2.5 and h < water_level + 0.6):
 		mat = Mat.SAND if (h > water_level + 0.3 or blob > 0.5) else Mat.GRAVEL
 		shade = 1 + (shade >> 1)
-	elif unit >= 4 or slope > 0.95:
-		mat = Mat.ROCK if (unit >= 6 or _h2(pi >> 1, pj >> 1, s + 9) > 0.35) else Mat.MOSS
+	elif slope > 0.42 and (river > 12.0 or slope > 1.25 or _in_falls(x, z)) and slope + (ValleyLandscapeBuilder._vnoise(x * 0.21 + 2.0, z * 0.21 - 6.0, s + 9) - 0.5) * 0.7 + (ValleyLandscapeBuilder._vnoise(x * 1.1 + z * 0.8, z * 1.1 - x * 0.8, s + 10) - 0.5) * 0.30 > 0.72:
+		# Rock comes through where it is steep, in ribs with ragged edges, moss in what they leave between them and loose stone at
+		# their rim. (It lay in squares of four metres, rock and moss by turns, a quilt on every bank.)
+		var rib := ValleyLandscapeBuilder._vnoise(x * 0.17 - 8.0, z * 0.17 + 3.0, s + 11) * 0.7 + ValleyLandscapeBuilder._vnoise(x * 0.8 + z * 0.6, z * 0.8 - x * 0.6, s + 12) * 0.3
+		mat = Mat.ROCK if slope > 1.1 or rib > 0.43 else (Mat.SCREE if rib > 0.38 else Mat.MOSS)
 	elif road < 0.9 and river > 0.5:
 		mat = Mat.VERGE
 	else:
