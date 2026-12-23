@@ -80,6 +80,8 @@ var cast_charge := 0.0        # 0..1 the staff's charge (the host's, as it fills
 ## An AI fighter's wind-up reads from its body alone (combat-anim r2): the coil is reached early in the wind-up and
 ## held to the blow. A light one snaps to a compact coil at the shoulder and waits; a heavy one heaves up slowly into
 ## a deep, high coil and keeps straining deeper while it holds. The wind-up's length is the host's (the table's).
+## How low what this swing goes at lies (RigCombatMotion.low_of): he bends to it. Set by the body when a swing begins.
+var strike_low := 0.0
 var telegraph := false
 var telegraph_heavy := false
 const TELE_REACH_LIGHT := 0.45    # share of the wind-up spent reaching the held coil
@@ -892,6 +894,10 @@ func _attack_body(p: Dictionary, c: Dictionary, dt: float) -> void:
 		charge = _tele_carry(c).z
 	var legs := (1.0 - gait_w) * (1.0 - crouch_w) * (1.0 - sit_w)
 	var bp := RigCombatMotion.attack_body(c, _tele_t(c), dir, heavy_body, charge, t, legs, scale)
+	if strike_low > 0.0 and _last_weapon_stance != &"staff_channel":
+		var down := RigCombatMotion.stoop_body(c, fsm.clip_t, dir, strike_low, legs)
+		for sb: StringName in down:
+			bp[sb] = (bp.get(sb, Vector3.ZERO) as Vector3) + (down[sb] as Vector3)
 	if _on_line():
 		for bn: StringName in [&"hips", &"head", &"upper_leg_l", &"upper_leg_r"]:
 			if bp.has(bn):

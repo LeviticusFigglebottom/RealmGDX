@@ -197,6 +197,8 @@ var parry_judge: Callable = Callable()
 ## physics tick of the strike's active frames with (actor, clip time before, clip time now, end of the active frames),
 ## so the blow is decided when the blade gets there and the hit-stop holds that pose. Unset: nothing.
 var strike_host: Callable = Callable()
+## The same host says, when a swing begins, how tall what it goes at stands (m; INF: nothing there, or as tall as a man).
+var strike_height: Callable = Callable()
 var _stance_switch := 0.0     # seconds left of a stance change (no attacks)
 var _pending_knock := Vector3.ZERO
 var _pending_react := []      # [local_dir, strength] applied when the hit-stop ends
@@ -1031,6 +1033,8 @@ func _on_fsm_state(from: ActionFSM.State, to: ActionFSM.State) -> void:
 	var S_ := ActionFSM.State
 	var ranged := anim != null and anim.get_effective_weapon_stance() in [&"bow_draw", &"staff_channel"]
 	if to == S_.WINDUP:
+		if anim != null:
+			anim.strike_low = RigCombatMotion.low_of(float(strike_height.call())) if strike_height.is_valid() and saddle == null and not ranged else 0.0
 		emit_anim_event(&"windup_start", {chained = from == S_.RECOVER or (from == S_.IDLE and _beat_idle_clock == _clock),
 			windup_s = fsm.windup_sec(), ranged = ranged})
 	elif from == S_.WINDUP and to == S_.ACTIVE:
