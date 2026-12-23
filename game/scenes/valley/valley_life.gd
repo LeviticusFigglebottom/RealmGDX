@@ -45,6 +45,8 @@ func register_all(_lv: Node) -> void:
 	add_provider("rumours", ValleyRumours.new())  # cloud U parts 4/5: rumours that lead somewhere, signposts, the map's knowledge (game/world/rumours)
 	add_provider("skill_book", ValleySkillBookLife.new())  # cloud SK: skill trees, learning by doing, choices by the fire (game/scenes/valley/sk)
 	add_provider("skills", ValleySkillsLife.new())  # B2 skills: felt perks, skill toasts, forge trade, the drill-master
+	add_provider("stealth", ValleyStealth.new())  # cloud X stealth: seen or not, and the eye on the HUD (x/valley_stealth.gd)
+	add_provider("thief", ValleyThiefLife.new())  # cloud X stealth: a purse lifted, a locked chest (x/valley_thief_life.gd)
 	add_provider("townlife", TownLife.new())  # cloud CT: the businesses inside a town's buildings (game/world/townlife/)
 	add_provider("stories", ValleyStories.new())  # cloud MQ: the great stories, cast from the living world (game/world/stories/)
 	add_provider("villains", ValleyVillains.new())  # cloud Y part 2: villains with a life (game/world/wild/villains/)

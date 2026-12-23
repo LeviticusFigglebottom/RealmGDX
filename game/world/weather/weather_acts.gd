@@ -11,8 +11,8 @@ const DATA_REL := "world/weather_acts.json"
 const PERSON := &"person"
 const BEAST := &"beast"
 const FOOT := &"foot"
-const HORSE := &"horse"
-const CART := &"cart"
+const HORSE := &"horse"      # theme-lint: ok (a traveller's kind, the row of weather_acts.json)
+const CART := &"cart"        # theme-lint: ok (a traveller's kind, the row of weather_acts.json)
 const HOST := &"host"
 
 static var _rules := {}

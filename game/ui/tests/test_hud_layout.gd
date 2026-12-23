@@ -204,8 +204,9 @@ func _run() -> void:
 	var valley_actions := _actions(valley_rows)
 	ok(not inn_actions.has(&"weapon_slot_1") and not inn_actions.has(&"lock_on") and inn_actions.has(&"steal") and inn_actions.has(&"rest_wait"),
 		"L4 the inn list: purse and rest, no valley weapon slots or lock-on", inn_actions)
-	ok(not valley_actions.has(&"steal") and not valley_actions.has(&"sit") and valley_actions.has(&"weapon_slot_1"),
-		"L4 the valley list: weapon slots, no inn-only purse or sit", valley_actions)
+	# (cloud X stealth: the steal key works in the walked valley too now, so its list names it)
+	ok(valley_actions.has(&"steal") and not valley_actions.has(&"sit") and valley_actions.has(&"weapon_slot_1"),
+		"L4 the valley list: weapon slots and the purse, no inn-only sit", valley_actions)
 	var f1 := KeyCapT.action_caps(&"toggle_help")
 	ok(f1.size() == 1 and f1[0] == "F1", "L4 the help names its own key from the map (F1)", f1)
 	var touch := KeyCapT.action_caps(&"cast_bolt")

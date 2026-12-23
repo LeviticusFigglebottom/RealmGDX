@@ -858,6 +858,18 @@ func set_slot_position_and_stance(
 	return {"ok": true, "slot_id": slot_id, "luminance": lum}
 
 
+## `n` more picks of the kind in hand (bought); a snapped last pick is replaced by a whole one.
+func add_picks(slot_id: int, n: int) -> void:
+	if not _slots.has(slot_id) or n <= 0:
+		return
+	var sd: Dictionary = _slots[slot_id]
+	var tier := String(sd["active_pick_tier"])
+	var inv: Dictionary = sd["pick_inventory"]
+	if int(inv.get(tier, 0)) <= 0 or int(sd["pick_durability_milli"]) <= 0:
+		sd["pick_durability_milli"] = int((PICK_TIERS[tier] as Dictionary)["max_durability_milli"])
+	inv[tier] = maxi(0, int(inv.get(tier, 0))) + n
+
+
 func equip_pick_tier(slot_id: int, pick_tier: String) -> Dictionary:
 	if not _slots.has(slot_id):
 		return {"ok": false, "error": "unknown_slot"}

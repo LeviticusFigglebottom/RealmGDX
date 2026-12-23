@@ -5343,6 +5343,13 @@
        },
        "Kettle's on."
       ],
+      "sheltering": [
+       "It'll blow over.",
+       "Stand in, there's room.",
+       "I'll wait it out here.",
+       "Listen to it come down.",
+       "Dry enough, this side."
+      ],
       "home_doors": [
        "Tag! You're it!",
        "Not fair, you peeked!",
@@ -6505,6 +6512,12 @@
        "anchor": "home_door",
        "pose": "idle_look",
        "spread_m": 1.6
+      },
+      "sheltering": {
+       "anchor": "home_door",
+       "eaves": true,
+       "pose": "idle_look",
+       "doc": "cloud WE: out of the wet, close under the house wall beside the door"
       },
       "seated_home_door": {
        "anchor": "home_seat",
@@ -15515,6 +15528,13 @@
         ]
        },
        "Kettle's on."
+      ],
+      "sheltering": [
+       "It'll blow over.",
+       "Stand in, there's room.",
+       "I'll wait it out here.",
+       "Listen to it come down.",
+       "Dry enough, this side."
       ],
       "home_doors": [
        "Tag! You're it!",

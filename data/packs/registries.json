@@ -3365,6 +3365,26 @@
    "collections": []
   },
   {
+   "id": "world.stealth",
+   "match": "world/stealth.json",
+   "collections": []
+  },
+  {
+   "id": "world.weather_acts",
+   "match": "world/weather_acts.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.stealth_words",
+   "match": "themes/*/realm/stealth_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.weather_words",
+   "match": "themes/*/realm/weather_words.json",
+   "collections": []
+  },
+  {
    "id": "travel.road_travel_live",
    "match": "travel/road_travel_live.json",
    "collections": []

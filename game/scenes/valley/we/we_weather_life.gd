@@ -96,7 +96,7 @@ func tick(dt: float) -> void:
 func read(first := false) -> void:
 	var v := _valley()
 	var m := _minute()
-	_lit = WeHandLight.burning(v)
+	_lit = WeHandLight.burning(v) or ValleyStealth.stands_lit(v)      # cloud X: a fire or a lantern beside him shows him as well
 	_eyes = WeatherActs.sight(v, m, WeatherActs.PERSON, _lit)
 	_eyes_lit = WeatherActs.sight(v)
 	_scent = WeatherActs.beast_finds(v, m, _lit)

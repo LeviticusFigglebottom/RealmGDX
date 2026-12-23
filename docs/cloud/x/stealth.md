@@ -1,0 +1,44 @@
+# Seen or not, a purse, and a strongbox (cloud X; ledger A28, G154, A30, A31)
+
+Branch `claude/cloud-x-stealth`. New: `game/scenes/valley/x/valley_stealth.gd` (the share of him there is to see, the
+eye), `valley_thief_life.gd` (purses, the strongbox), `game/ui/hud/seen_eye.gd` (the drawing). Numbers:
+`data/world/stealth.json`; words: `data/themes/fantasy/realm/stealth_words.json`.
+
+## What the player meets
+- **Crouch and dark count.** One share of the 18 m from which people see: the weather and the dark (lane WE) times his
+  own body (0.5 crouched and still, 0.6 creeping). A lit torch or lantern, a fire within 5.5 m, the Flagon's lamp or a
+  watchman's lantern undoes the dark. By night eight metres off: upright seen, crouched not. He is heard from 4 m
+  upright, 1.6 m creeping, 0.8 m crouched and still, 8 m at a run. The watch after him and the crag's men read the same
+  share (the crag's notice 22 m, the watch loses him sooner).
+- **The eye** (centre, over the feedback line) while he crouches or stands at the strongbox: shut, half open, wide. Wide
+  is `CrimeWitness.witnesses` itself: a deed done now would have a witness. Half open: somebody could notice and does
+  not just now, or would from a third nearer. Explained in one line the first time.
+- **The night watchman sees.** He walked the town and was nobody in the people's store, so every theft by night was
+  free. He joins it (and old journeys) by the name he goes by, takes warrants and can be talked to.
+- **A purse.** Crouched, behind somebody within 1.8 m: "[T] Lift something from Vela" beside the talk's words. His purse
+  (a sixth of his real coin, at most 15) and two belongings by his trade, at `PickpocketSim`'s odds, told in words.
+  Upright, or from the front, the key says what is wrong. Caught (he sees, or feels a clumsy finger): no coin, charged
+  at once. Seen by others: he has it, and is charged.
+- **The strongbox** behind the first market stall holds that stall's goods, out of the market's real stock, and an eighth
+  of its keeper's coin (at most 20). E: five places to try the pick, "further to the right"; or break it open, which
+  everybody within 20 m hears and looks round. Seen at the lock: one charge for one lock.
+- **Unseen**, the deed names nobody and there is no charge; one to three hours later the owner misses it and says so.
+- **The hooded man** buys all of it and sells two picks for 12 coppers.
+
+## Bounds
+One try a person and day, and never more coin than is his; the box is filled and locked anew (another lock) after three
+days; goods leave the market's stock; a belonging is worth 5 to 20 coppers and the fence pays his cut; the law's own caps
+hold. A sentence takes everything marked. Laundering stays for stall wares only.
+
+## Saves
+`PLYR` `valley_law` gains an optional `thief`; the lock and the picks are in the heist sim's own rows. Old saves load.
+
+## Not done
+- The other towns' and hamlets' crowds are no witnesses (they never were) and have no pockets; the eye does not count
+  them. Lairs and beasts go by scent and are not in the eye. The baker and the children of Belorgard still see nothing.
+- Nothing solid stands where the strongbox is without a display. A second player's box is his own.
+
+## For the PC to look at
+- The strongbox: behind the stall at about x -15, z -7 (Belorgard), any hour: its place, the way its lock faces, nothing through it.
+- The eye in its three states at 1080p and 21:9, crouched at the market at noon, then at 23:00, and beside the Flagon's lamp.
+- The prompt with both keys (crouched behind somebody on the green), and whether he stays down while the card is up.

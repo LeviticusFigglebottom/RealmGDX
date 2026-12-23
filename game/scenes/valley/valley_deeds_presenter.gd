@@ -79,17 +79,14 @@ func _residents() -> Object:
 
 ## The drawn residents as witnesses, each with the share of their sight the weather and the dark leave them (cloud WE:
 ## WeWeatherLife.eyes). `by_fire`: the deed lights itself (a thatch set alight), so the dark hides nothing.
-func observers(by_fire := false) -> Array:
+## Cloud X stealth: his own body counts in the same share (ValleyStealth.mark_rows: crouched, creeping, running).
+## `upright`: what is done now is done standing, whatever he did a moment ago (a chest broken open).
+func observers(by_fire := false, upright := false) -> Array:
 	var dl := _deeds()
 	if dl == null:
 		return []
-	var out: Array = People.observers_from_residents(dl.ensure(), _residents())
-	var we := WeWeatherLife.on(valley)
-	var k := we.eyes(by_fire) if we != null else 1.0
-	if k < 1.0:
-		for o: Dictionary in out:
-			o["sight"] = k
-	return out
+	dl.know_night_watch(_residents())
+	return ValleyStealth.mark_rows(valley, People.observers_from_residents(dl.ensure(), _residents()), by_fire, upright)
 
 
 ## How high above their feet the hands and chest of somebody at work are (m).
@@ -812,7 +809,7 @@ func tick(dt: float) -> void:
 		pursuit.release(_residents())
 	else:
 		var we := WeWeatherLife.on(valley)
-		if bool(pursuit.tick(dt, dl, _residents(), pos, we.eyes() if we != null else 1.0).get("lost", false)):
+		if bool(pursuit.tick(dt, dl, _residents(), pos, (we.eyes() if we != null else 1.0) * ValleyStealth.share(valley)).get("lost", false)):
 			_toast(we.word("watch_lost") % we.air())        # cloud WE: fog, rain or the dark took you out of his sight
 	_resist_grace = maxf(0.0, _resist_grace - dt)
 	_tick_acc += dt

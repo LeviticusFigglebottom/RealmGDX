@@ -318,6 +318,9 @@ func open_fence(lv: Node) -> Dictionary:
 			"hint": "In it nobody farther than an arm's length knows your face. Two crimes wear it out."})
 	else:
 		choices.append_array(_disguise_rows(lw, slot))
+	var pk := ValleyThiefLife.pick_offer(lv, slot)      # cloud X stealth: picks for the locks of others
+	if not pk.is_empty():
+		choices.append(pk)
 	if job.is_empty():
 		choices.append({"id": "take_job", "text": "Ask for work", "enabled": true, "hint": "The Nightmarket Cutpurses pay for quiet errands."})
 	elif String(job.get("stage", "")) == "delivered":
@@ -399,6 +402,8 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 					r2 = lw.put_on_disguise(slot)
 				"take_off":
 					r2 = lw.take_off_disguise(slot)
+				"buy_picks":
+					r2 = ValleyThiefLife.buy_picks(lv, slot)
 				"take_job":
 					r2 = lw.take_job(slot)
 				"collect_job":

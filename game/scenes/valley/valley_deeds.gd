@@ -529,13 +529,26 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 	# Cloud X B2 law (ValleyLaw): a disguised agent is seen, but only someone close knows the face under the hood; a
 	# deed nobody can put a name to is journaled with no agent (witnessed, not identified).
 	var law: ValleyLaw = ValleyLaw.of(session) if session != null else null
+	# Cloud X stealth (`by_stealth`: a purse lifted, a chest emptied): its victim knows the thief only if he noticed him
+	# (the witness rule asked of him alone, or `caught`: he felt the hand). Seen by nobody, it is journaled with no agent:
+	# he misses his things later (ValleyThiefLife) and nobody has a name for the watch.
+	var stealth := bool(opts.get("by_stealth", false))
+	var caught := bool(opts.get("caught", false))
+	if stealth and victim != 0 and not caught:
+		caught = not Witness.witnesses(store, agent, 0, pos, observers.filter(func(o: Dictionary) -> bool: return int(o.get("id", 0)) == victim), los, String(opts.get("mode", ""))).is_empty()
+	if stealth and caught and victim != 0:
+		wit = ([victim] + wit).slice(0, 8)
 	var ident: Dictionary = law.identify(slot, kind, pos, observers, wit) if law != null else {"identified": true, "by": wit}
+	if stealth and wit.is_empty():
+		ident = {"identified": false, "by": [], "unseen": true}
 	var named := agent if bool(ident.get("identified", true)) else 0
 	var place := int(store.place_by_key(StringName(String(opts.get("place_key", "")))))
 	if place == 0:
 		place = int(store.venue)
 	var targets: Array = [victim] if victim != 0 else []
 	var flags := int(opts.get("flags", 0))
+	if stealth and not caught:
+		flags |= E.DF_UNSEEN_BY_VICTIM
 	# A fire's victim is seldom there: one who does not see the act (the witness rule itself, asked of them alone) has
 	# no name for the watch in the night. Where the walked town gives real sight lines only.
 	if kind == &"Arson" and victim != 0 and los.is_valid() \
@@ -547,7 +560,7 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 	store.submit_deed(d)
 	store.advance_ticks(0)                      # applied now, on the Chronicle's minute
 	reconcile_purse(slot)                       # coin the deed moved (a theft, a gift) lands in the one purse
-	var ev_id := _last_deed_event(agent, E.deed_kind(kind))
+	var ev_id := _last_deed_event(named if named != 0 else victim, E.deed_kind(kind))   # (with no agent its victim is its first actor)
 	barks.on_deed(d)
 	_tell(String(opts.get("report_to", "")), ev_id, agent)
 	var ch_kind := String(opts.get("chronicle", ""))
@@ -557,7 +570,7 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 		"victim": victim, "witnesses": wit.duplicate(), "event": ev_id, "place": place, "pos": pos,
 		"tick": int(store.tick), "chronicle": ch_kind, "chronicle_ok": bool(ch_res.get("ok", ch_kind == "")),
 		"chronicle_result": ch_res, "identified": bool(ident.get("identified", true)), "identified_by": ident.get("by", wit),
-		"weather_hid": hid,
+		"weather_hid": hid, "caught": stealth and caught,
 	}
 	if law != null:
 		law.on_deed(slot, rec, observers)    # a named crime posts its bounty and the hue and cry reaches the watch
@@ -740,6 +753,34 @@ func steal_from_stall(slot: int, pos: Vector3, observers: Array, los: Callable =
 	var unnamed_line := " Under the hood, nobody knows your face." if law != null and law.disguised(slot) else " Nobody who saw stood near enough to know your face."
 	caption.emit("You lift %s from %s's stall." % [VoiceWords.money(take), store.first_name(keeper)] + ("" if named else unnamed_line), "deed")
 	return rec
+
+
+## Cloud X stealth: what was taken unseen or felt (`rec` of a `by_stealth` record) reaches the purse: a named theft's coin
+## moved with the deed, an unnamed one's went from its owner to nobody and is added here.
+func pocket_coin(rec: Dictionary, coin: int, title: String, body: String) -> void:
+	_pack_adjust(int(rec.get("slot", 0)), 0 if bool(rec.get("identified", true)) else coin, 0, title, body)
+
+
+## Cloud X stealth: the night watchman walks the town with his lantern and was nobody in the people's store, so he saw
+## and told nothing: every theft by night was free. He joins it the first time the town is drawn, by the name he goes by.
+const NIGHT_WATCH_KEY := &"night_watch"
+var _watch_store := 0
+
+
+func know_night_watch(residents: Object) -> void:
+	if store == null or residents == null or not is_instance_valid(residents) or _watch_store == hash([store.get_instance_id(), store.extra.size()]):
+		return
+	var a: Object = residents.call(&"agent", String(NIGHT_WATCH_KEY))
+	if a == null:
+		return
+	_watch_store = hash([store.get_instance_id(), store.extra.size()])      # (a load may have brought the people without him)
+	if int(store.person_by_key(NIGHT_WATCH_KEY)) != 0:
+		return
+	var nm := String(a.get(&"speaker"))
+	var home := int(store.place_by_key(&"jail"))
+	store.add_person({"key": NIGHT_WATCH_KEY, "name": nm, "first": nm.trim_prefix("Watchman ").get_slice(" ", 0), "sex": "m", "age_band": "adult",
+		"role": "role.guard", "job": "guard", "traits": [55, 10, 50, -10, 10, 20, 70, 20], "attributes": [60, 50, 50, 50, 60],
+		"wealth": 25, "home": home if home != 0 else int(store.venue), "location": int(store.venue)})
 
 
 ## Setting the tithe granary alight: Arson against its keeper (Old Wendel, whose harvest fills it) + the Chronicle's

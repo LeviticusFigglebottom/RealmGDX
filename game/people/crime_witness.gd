@@ -6,7 +6,10 @@ extends RefCounted
 ##
 ## observers: [{id, pos: Vector3 (eye), facing: Vector3 (unit, y ignored), awake: bool, sight (optional)}]
 ## `sight` (0..1, default 1.0: nothing changes): the share of their sight the weather and the dark leave them now
-## (WeatherActs.sight, put on the rows by whoever draws the people). It shortens how far they see, never how they hear.
+## (WeatherActs.sight) times what his own body leaves to be seen (ValleyStealth.share: crouched, he is seen from less
+## far). Put on the rows by whoever draws the people. It shortens how far they see, never how they hear.
+## `hear` (default 1.0) does the same for hearing: creeping is heard from less far, running from farther. `clear`
+## (default 1.0) is what `sight` would be on a clear day, for `hidden_from` to tell the weather's doing from his own.
 ## los: Callable(from: Vector3, to: Vector3) -> bool (true = clear). In game: a physics or VoxelWorld ray; in tests:
 ## `los_boxes([...AABB])`. Default: always clear.
 ##
@@ -37,25 +40,10 @@ static func witnesses(store: Object, agent: int, victim: int, act_pos: Vector3, 
 		if mode == "omniscient":
 			out.append(id)
 			continue
-		if not bool(o.get("awake", true)):
-			continue
-		var pos: Vector3 = o.pos
-		var to := act_pos - pos
-		var dist := to.length()
-		var max_d := (10.0 if mode == "lenient" else 18.0) * float(o.get("sight", 1.0))
-		if dist > max_d and (mode != "realistic" or dist > HEAR_RANGE):
-			continue
-		var facing: Vector3 = o.get("facing", Vector3.FORWARD)
-		var flat := Vector3(to.x, 0.0, to.z).normalized() if dist > 0.01 else facing
-		var cosang := Vector3(facing.x, 0.0, facing.z).normalized().dot(flat)
-		var in_cone := cosang >= (0.5 if mode == "lenient" else -0.17)
-		var heard := mode == "realistic" and dist <= HEAR_RANGE
-		if not in_cone and not heard:
-			continue
-		if los.is_valid() and not bool(los.call(pos, act_pos)) and not heard:
+		var p := notice_pm(o, act_pos, los, mode)
+		if p <= 0:
 			continue
 		if mode == "realistic":
-			var p := clampi(980 - int(dist * 30.0), 300, 980)
 			if nth < 0:
 				nth = 0 if planted_one_die else deeds_this_tick(store)
 			var cur := R.Cursor.new(store.seed, id, R.PPL_WITNESS, store.tick)
@@ -66,6 +54,45 @@ static func witnesses(store: Object, agent: int, victim: int, act_pos: Vector3, 
 		if out.size() >= 8:
 			break
 	return out
+
+
+## The chance (per mille) that `o` notices the act: 0 when they cannot see or hear it from where they stand. `stretch`:
+## as if they saw and heard this much farther (the HUD's eye asks who nearly does).
+static func notice_pm(o: Dictionary, act_pos: Vector3, los: Callable, mode: String, stretch := 1.0) -> int:
+	if not bool(o.get("awake", true)):
+		return 0
+	var pos: Vector3 = o.pos
+	var to := act_pos - pos
+	var dist := to.length()
+	var max_d := (10.0 if mode == "lenient" else 18.0) * float(o.get("sight", 1.0)) * stretch
+	var heard := mode == "realistic" and dist <= HEAR_RANGE * float(o.get("hear", 1.0)) * stretch
+	if dist > max_d and not heard:
+		return 0
+	var facing: Vector3 = o.get("facing", Vector3.FORWARD)
+	var flat := Vector3(to.x, 0.0, to.z).normalized() if dist > 0.01 else facing
+	var cosang := Vector3(facing.x, 0.0, facing.z).normalized().dot(flat)
+	if cosang < (0.5 if mode == "lenient" else -0.17) and not heard:
+		return 0
+	if los.is_valid() and not heard and not bool(los.call(pos, act_pos)):
+		return 0
+	return clampi(980 - int(dist * 30.0), 300, 980) if mode == "realistic" else 1000
+
+
+enum {UNSEEN, HALF_SEEN, SEEN}
+const NEARLY := 1.35          # whoever would notice from this much nearer half notices now
+
+
+## What the HUD's eye shows: SEEN when a deed done here and now would have a witness (the very answer of `witnesses`,
+## its notice die too), HALF_SEEN when somebody could notice and does not just now, or nearly could, else UNSEEN.
+static func eye(store: Object, agent: int, act_pos: Vector3, observers: Array, los: Callable = Callable(), mode: String = "") -> int:
+	if mode == "":
+		mode = String(store.knob("player.crime_witnesses", "realistic"))
+	if not witnesses(store, agent, 0, act_pos, observers, los, mode).is_empty():
+		return SEEN
+	for o: Dictionary in observers:
+		if int(o.id) != agent and notice_pm(o, act_pos, los, mode, NEARLY) > 0:
+			return HALF_SEEN
+	return UNSEEN
 
 
 ## How many deeds the Chronicle holds for this very tick. The store's tick moves an hour at a time in the valley, so
@@ -85,9 +112,9 @@ static func deeds_this_tick(store: Object) -> int:
 ## Who would have seen the act on a clear day and did not, for the weather or the dark (ids in id order).
 static func hidden_from(store: Object, agent: int, victim: int, act_pos: Vector3, observers: Array,
 		los: Callable = Callable(), mode: String = "") -> Array:
-	if not observers.any(func(o: Dictionary) -> bool: return float(o.get("sight", 1.0)) < 1.0):
+	if not observers.any(func(o: Dictionary) -> bool: return float(o.get("sight", 1.0)) < float(o.get("clear", 1.0))):
 		return []
-	var clear := observers.map(func(o: Dictionary) -> Dictionary: return o.merged({"sight": 1.0}, true))
+	var clear := observers.map(func(o: Dictionary) -> Dictionary: return o.merged({"sight": float(o.get("clear", 1.0))}, true))
 	var saw := witnesses(store, agent, victim, act_pos, observers, los, mode)
 	return witnesses(store, agent, victim, act_pos, clear, los, mode).filter(func(id: int) -> bool: return not id in saw)
 
