@@ -528,6 +528,7 @@ func mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 	a.collision_layer = 0
 	a.collision_mask = 0
 	var hips_before := _hips_world(a)
+	var looked := a.rotation.y
 	a.command(&"sit", {"pose": &""})     # astride is not sitting (combat-anim: RigActor.is_riding, the ride pose)
 	a.carrier = hb
 	hb.rider = a
@@ -540,11 +541,12 @@ func mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 		_exec_cb[a.get_instance_id()] = cb
 		a.executed.connect(cb)
 	hb._place_rider()
-	a.begin_mount_clip(&"mount", hips_before)      # combat-anim: the climb into the saddle, not a cut
+	a.begin_mount_clip(&"mount", hips_before, looked)      # combat-anim: the climb into the saddle, not a cut
 	var ctrl: Variant = host.get("player_ctrl")
 	if ctrl is PlayerController and is_instance_valid(ctrl):
 		var pc := ctrl as PlayerController
 		_cam_saved[slot] = {"dist": pc.tp_distance, "height": pc.tp_height, "fov": pc.tp_fov_offset}
+		pc.swing_view(hb.heading)
 	mounted.emit(slot, horse_id)
 	return {"ok": true, "error": ""}
 
@@ -706,7 +708,7 @@ func call_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 	if d > MountData.rf("call_radius_m", 160.0) * float(rider_skill(_book(), slot)["call"]):   # cloud SK: riding
 		_toast(MountData.prompt("call_far"))
 		return {"ok": false, "error": "too_far", "distance_m": d}
-	hb.call_to(a.global_position)
+	hb.call_to(a.global_position, a)
 	a.play_gesture(&"whistle")                     # combat-anim: two fingers to the lips
 	_toast(MountData.prompt("call"))
 	horse_called.emit(slot, horse_id)
@@ -812,7 +814,7 @@ func _own_interact_target(slot: int) -> Dictionary:
 			if d < best_d:
 				best_d = d
 				best = {"kind": "mount", "horse": hid, "distance_m": d}
-	if not stable.is_empty():
+	if not stable.is_empty() and not AwayTown.is_away(host):   # cloud Y: Harrow's Stable is the home town's
 		var dc := Vector2(a.global_position.x - stable_anchor().x, a.global_position.z - stable_anchor().z).length()
 		if dc <= STABLE_REACH_M and dc < best_d:
 			best_d = dc
@@ -964,7 +966,7 @@ func open_stable_card(slot: int) -> void:
 ## mount-b: whether Maud is up and about (her schedule has her somewhere in the yard, not asleep in the loft). She
 ## trades only then.
 func master_awake() -> bool:
-	return String(master_entry_at(_clock_minute()).get("at", "")) != ""
+	return not AwayTown.is_away(host) and String(master_entry_at(_clock_minute()).get("at", "")) != ""
 
 
 func card_choices(slot: int) -> Array:
@@ -1154,7 +1156,7 @@ static func _door_x(x: float) -> float:
 
 func _tick_master(dt: float) -> void:
 	master_entry = master_entry_at(_clock_minute())
-	var at := String(master_entry.get("at", ""))
+	var at := String(master_entry.get("at", "")) if not AwayTown.is_away(host) else ""
 	var goal := at if at != "" else "stall_l"
 	var target: Vector3 = stable.get(goal + "_groom", stable.get(goal, master_pos))
 	if goal != _master_goal or master_path.is_empty():

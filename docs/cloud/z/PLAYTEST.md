@@ -1,6 +1,6 @@
-# What's new to play (22 December)
+# What's new to play (23 December)
 
-Start a New Journey; you arrive in Belorgard at dusk. Living politics and the living economy are on by default.
+Start a New Journey; you arrive in Belorgard at three in the afternoon, with the stalls open and the court sitting. Living politics and the living economy are on by default.
 
 ## Living in town
 - **Hard times show.** In a famine people queue at the granary and argue on the square; after a fire a crowd
@@ -9,7 +9,10 @@ Start a New Journey; you arrive in Belorgard at dusk. Living politics and the li
 - **Needs.** Drink at the well, eat at the Flagon's hatch, and see Matron Edyth if fever goes round.
 
 ## Earning a living
-- **Skills.** Train at the yard's post, take drill-master lessons, work forge shifts. See the sheet (K).
+- **Skills.** Twenty skills under six attributes, each learned by doing, with perks to choose. Train at the yard's post,
+  take drill-master lessons, work forge shifts. See the sheet (K).
+- **One pack.** What you buy, steal, gather, fish or keep in the house chest is one inventory. An honest stall refuses
+  stolen wares, and the watch keeps them when it lets you out.
 - **Crafting** at the forge, the Flagon's yard kitchen and the wise-woman's bench; flooding the market lowers prices.
 - **The land.** Fish the mill race, farm a strip, keep goats, dig at the quarry, hunt; sell at the market cross.
 - **Banking.** A counting house in the market: deposits and loans (default means a bounty).
@@ -30,12 +33,14 @@ Start a New Journey; you arrive in Belorgard at dusk. Living politics and the li
 ## War and the realm
 - **Wages.** Soldiers want daily pay or desert. Hire sellswords at the yard.
 - **Sieges.** Travel to a besieged town for its siege camp and four ways to take part.
+- **A crown's war.** Declare it at the map table: the card says the price. The host marches next morning; you can march
+  with it. A war can be won, bought off or lost, and a realm can fall.
 - **Ruling.** Decrees show in town (tax notice, levy, walls); rulers hold court and use the stocks.
 - **Plots.** A lord can plot against the ruler from the war-council table. Small realms can rise over time.
 
 ## Travel and the wild
 - **Roads.** Highwaymen, pilgrims, refugees, a broken cart, wolves, a ghost at night: talk, help, rob or fight.
-  Fast travel from the waystone meets them too, with news on arrival.
+  Trips to other towns come with the wide country (off by default); while it is off the waystone says why there are none.
 - **Places to find:** shrines, standing stones, a wolf den, hunting grounds, a bandit camp (marked on your map).
 - **Villains.** Bandit chiefs, cult leaders and tyrants are real people. A wanted post stands by the notice board.
 - **Water and horses.** Boats and a ferry at the millpond; swimming tires you; fight from a war saddle.
@@ -49,13 +54,13 @@ Start a New Journey; you arrive in Belorgard at dusk. Living politics and the li
 - **Needs: Full** (World rules, Advanced). The default only tracks wet and cold.
 - **Crafting complexity** (simple is the default; deep is hands-on).
 - **Road encounters** at 3, to meet things quickly.
+- **A Merchant's Life** is offered only with the wide country on: his trade is on the roads.
 - **Permadeath**, if you want to play on as your heir.
 
 ## Known gaps
 - Many figures are stand-ins and beasts are fought by odds. Nothing has been checked on a real graphics card yet.
 - The drill-master has no body, homes can't be entered, and children aren't shown.
-- If you save during a road encounter, it is gone when you reload.
 - A siege's end ignores what you did there; court cases come only from the watch.
 - In tests no plot ever toppled a ruler. How fast realms rise is the owner's call.
-- Belorgard's market barely moves, and nobody in town is born or dies.
+- Nobody in Belorgard is born or dies.
 - There's no sea to sail. The Prehistoric style still uses fantasy town buildings.

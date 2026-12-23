@@ -1,0 +1,337 @@
+{
+ "id": "charcoal_burner",
+ "doc": "A clearing of smoking mounds, watched day and night, because a clamp that takes light is a month's work gone.",
+ "types": [
+  "charcoal_camp"
+ ],
+ "frontage": false, "over_cap": true,
+ "tier_min": "hamlet",
+ "rarity": 0.0,
+ "needs": {},
+ "why": "Every forge in {town} is hungry for what is made here.",
+ "words": {
+  "noun": "charcoal burner's camp",
+  "verb": "Go up to",
+  "names": [
+   "The Smoking Clamps",
+   "{owner}'s Mounds",
+   "The Black Clearing"
+  ],
+  "greet": [
+   "\"Don't step there. There's a fire under it that you can't see.\"",
+   "\"Smoke's blue. Blue's good. White's water, and black's ruin.\"",
+   "\"You get used to not sleeping.\""
+  ],
+  "crisis": {
+   "siege": "\"They can see my smoke from the walls. So can the others.\"",
+   "famine": "\"I set snares. Nobody asks what was in them.\"",
+   "fire": "\"It wasn't mine. Everybody looks at me, but it wasn't mine.\"",
+   "plague": "\"Best place there is, up here. Nobody visits.\"",
+   "war": "\"Every forge is lit. They'd burn my hut if it would char.\"",
+   "unrest": "\"I stay up here. You should too.\""
+  }
+ },
+ "staff": [
+  {
+   "role": "collier",
+   "shift": "always",
+   "n": 1
+  },
+  {
+   "role": "watcher",
+   "shift": "night",
+   "n": 1
+  }
+ ],
+ "hours": {
+  "open": 0,
+  "close": 24
+ },
+ "stock": [
+  {
+   "id": "coal_sack",
+   "words": "a sack of charcoal",
+   "price": 5,
+   "qty": [
+    6,
+    16
+   ],
+   "use": {
+    "buff": {
+     "id": "warmed",
+     "label": "A steady brazier",
+     "hours": 12
+    }
+   }
+  },
+  {
+   "id": "smith_coal",
+   "words": "a basket of hard coal for a smith",
+   "price": 9,
+   "qty": [
+    3,
+    8
+   ],
+   "use": {
+    "good": [
+     "iron",
+     1
+    ]
+   }
+  },
+  {
+   "id": "smoked_hare",
+   "words": "a hare smoked over the vent",
+   "price": 6,
+   "qty": [
+    2,
+    6
+   ],
+   "use": {
+    "eat": {
+     "nutrition": 45.0,
+     "buff": {
+      "id": "fed_warm",
+      "label": "Smoked hare inside you",
+      "hours": 5,
+      "stamina": 0.05,
+      "warmth": 0.1
+     }
+    }
+   }
+  },
+  {
+   "id": "drawing_stick",
+   "words": "a stick of drawing coal",
+   "price": 1,
+   "qty": [
+    4,
+    12
+   ],
+   "use": {
+    "keep": "drawing_coal"
+   }
+  }
+ ],
+ "buys": [
+  "timber",
+  "meat_fish"
+ ],
+ "buy_bp": 9000,
+ "till": [
+  40,
+  80,
+  140,
+  220
+ ],
+ "acts": [
+  {
+   "id": "watch_clamp",
+   "label": "Watch the clamp through the dark hours",
+   "hint": "If it breathes, stop the hole with turf. If it roars, run.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.65,
+    "friend_bp": 20,
+    "win": [
+     {
+      "coin": 11
+     },
+     {
+      "friend": 5
+     },
+     {
+      "tire": 90.0
+     }
+    ],
+    "lose": [
+     {
+      "coin": 2
+     },
+     {
+      "tire": 90.0
+     },
+     {
+      "friend": -1
+     }
+    ],
+    "win_text": "It breathed twice and you were there both times. By morning the smoke is thin and blue.",
+    "lose_text": "You blinked. One side has fallen in, glowing. Nobody shouts. That is worse."
+   }
+  },
+  {
+   "id": "ember_walk",
+   "label": "Cross the raked embers barefoot",
+   "hint": "Colliers' children do it for a laugh. Walk, they say. Do not run, and do not stop to think.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.5,
+    "win": [
+     {
+      "fame": 3
+     },
+     {
+      "friend": 2
+     }
+    ],
+    "lose": [
+     {
+      "fame": 1
+     },
+     {
+      "tire": 20.0
+     }
+    ],
+    "win_text": "Six steps, and the other side is cool grass. They cheer you as one of theirs.",
+    "lose_text": "You ran. Somebody brings a bucket, trying not to smile."
+   }
+  },
+  {
+   "id": "smoke_tales",
+   "label": "Sit by the vent and hear the wood talk",
+   "hint": "Nobody knows the forest roads better than somebody who never leaves one spot on them.",
+   "once_per_day": true,
+   "effects": [
+    {
+     "rumour": true
+    },
+    {
+     "friend": 1
+    },
+    {
+     "tire": 20.0
+    }
+   ],
+   "text": "You sit, and cough, and listen."
+  }
+ ],
+ "thief": {
+  "id": "lift_coal",
+  "label": "Lift a sack from the far stack",
+  "hint": "The smoke hides you. It hides the watcher as well.",
+  "chance": {
+   "p": 0.5,
+   "friend_bp": 0,
+   "busy_bp": 1200,
+   "win": [
+    {
+     "steal": 1
+    }
+   ],
+   "lose": [
+    {
+     "friend": -50
+    },
+    {
+     "law": "Theft"
+    },
+    {
+     "fame": -3
+    }
+   ],
+   "win_text": "Black hands, and a full sack.",
+   "lose_text": "A turf hits you between the shoulders. Then a dog."
+  }
+ },
+ "lord": {
+  "id": "forest_rent",
+  "label": "Collect the forest rent",
+  "hint": "They burn your wood.",
+  "effects": [
+   {
+    "till_take": 0.3
+   },
+   {
+    "friend": -10
+   },
+   {
+    "standing": "Threaten"
+   }
+  ],
+  "text": "The collier counts it out with black fingers. Every coin will need washing.",
+  "rank_min": 3,
+  "once_per_day": true
+ },
+ "friend": {
+  "id": "warm_bed",
+  "label": "Ask to sleep by the warm side",
+  "hint": "No softer ground in the wood, and none so well watched.",
+  "effects": [
+   {
+    "buff": {
+     "id": "warmed",
+     "label": "Slept by the clamps",
+     "hours": 16
+    }
+   },
+   {
+    "heal": 0.15
+   }
+  ],
+  "text": "\"Lie there. The ground holds the heat. I'm up anyway.\"",
+  "min_friend": 50,
+  "once_per_day": true
+ },
+ "wealth": [
+  {
+   "price_bp": 9000,
+   "stock_bp": 7500,
+   "add": []
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 11500,
+   "stock_bp": 11500
+  },
+  {
+   "price_bp": 13000,
+   "stock_bp": 12500,
+   "add": [
+    {
+     "id": "vine_coal",
+     "words": "a box of willow coal for a painter",
+     "price": 14,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "keep": "willow_coal"
+     }
+    }
+   ]
+  }
+ ],
+ "culture": {},
+ "crisis": {
+  "siege": {
+   "price_bp": 15000,
+   "stock_bp": 5000
+  },
+  "famine": {
+   "price_bp": 11000
+  },
+  "fire": {
+   "stock_bp": 5000
+  },
+  "plague": {
+   "hours": {
+    "open": 9,
+    "close": 14
+   }
+  },
+  "war": {
+   "price_bp": 12500,
+   "stock_bp": 7000
+  },
+  "unrest": {
+   "hours": {
+    "open": 9,
+    "close": 15
+   }
+  }
+ }
+}

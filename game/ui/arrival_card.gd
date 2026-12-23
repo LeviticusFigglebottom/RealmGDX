@@ -40,8 +40,8 @@ class Clock extends RefCounted:
 
 
 var host: Node = null
-## Which bodies are local players (body -> bool). Default: the host's `player_actor`, and any body in the host's
-## `local_player_bodies()` when it has one.
+## Which bodies are local players (body -> bool). Default: the host's `player_actor`; a host with more
+## players on one screen sets this.
 var is_local := Callable()
 var clock := Clock.new()
 var veil: CanvasLayer = null
@@ -91,11 +91,7 @@ func _local(body: Node) -> bool:
 		return bool(is_local.call(body))
 	if host == null:
 		return false
-	if host.get(&"player_actor") == body:
-		return true
-	if host.has_method(&"local_player_bodies"):
-		return (host.call(&"local_player_bodies") as Array).has(body)
-	return false
+	return host.get(&"player_actor") == body
 
 
 func _on_held(body: Node3D, at: Vector3) -> void:

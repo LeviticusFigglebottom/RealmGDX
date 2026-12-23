@@ -138,6 +138,32 @@ func _close_cards() -> void:
 			return
 		await _press(&"ui_cancel")
 		await _frames(2)
+	if v._is_any_modal_open():
+		print("  STILL OPEN after four cancels: %s; card %s %s" % [_open_things(), str(_card_ids()), _card_text().left(200)])
+
+
+## What holds the screen, by name (for the log: a journey that cannot go on says why).
+func _open_things() -> String:
+	var out: Array = []
+	if v.pause_menu != null and v.pause_menu.visible:
+		out.append("pause")
+	if v.hud != null and v.hud.is_any_overlay_open():
+		out.append("overlay")
+	if v.activity_stations != null and v.activity_stations.is_modal_open():
+		out.append("station")
+	if v.is_road_encounter_open():
+		out.append("road encounter")
+	if v.is_wilderness_site_open():
+		out.append("wild site")
+	var o: Object = v.hud_orchestrator
+	for q: String in ["is_screens_open", "is_dev_console_open", "is_photo_mode_open", "is_codex_open", "is_notice_board_open", "is_atlas_open", "is_interaction_card_open", "is_dialogue_open"]:
+		if o != null and o.has_method(q) and bool(o.call(q)):
+			out.append(q)
+	if v._exchange_open():
+		out.append("exchange")
+	if ValleyOrientation.is_asking(v):
+		out.append("orientation")
+	return ", ".join(out) if not out.is_empty() else "nothing"
 
 
 func _walk(to: Vector3, short := 1.2) -> void:
@@ -197,6 +223,8 @@ func _flagon(choice: String) -> bool:
 		await _close_cards()
 		return slept
 	if not rq.card_open() or not rq.choice_ids().has(choice):
+		if not rq.card_open():
+			print("  the inn did not ask: player %s, door %s, open: %s, battle %s" % [str(v.player_actor.global_position), str(door), _open_things(), str(ValleyBattle.of(v).is_active())])
 		await _close_cards()
 		return false
 	rq._card.choice_selected.emit(choice)
@@ -292,9 +320,14 @@ func _declare(gate: String, strongest := false) -> Dictionary:
 
 # ------------------------------------------------------------------ the three journeys
 
+## One journey alone: the CI rows of their own (test_war_<journey>.gd) name it, or U_WAR_ONLY; "" plays them all.
+func _only() -> String:
+	return OS.get_environment("U_WAR_ONLY")
+
+
 func _run() -> void:
 	print("== a declared war that happens: march and win, stay and win, stay and lose ==")
-	var only := OS.get_environment("U_WAR_ONLY")        # a single journey while debugging: march | stay | recall | lose | walls
+	var only := _only()                       # march | stay | recall | lose | walls
 	if only == "" or only == "march":
 		await _journey_march()
 	if only == "" or only == "stay":

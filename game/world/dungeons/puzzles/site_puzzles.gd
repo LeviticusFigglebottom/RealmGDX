@@ -19,21 +19,28 @@ const FACETS := ["builder", "age", "breach", "faction"]
 static var _rules_cache: Dictionary = {}
 static var _theme_cache: Dictionary = {}
 static var _theme_cache_id := ""
+static var _tables := Mutex.new()          # several workers plan levels at once
 
 
 static func rules() -> Dictionary:
+	_tables.lock()
 	if _rules_cache.is_empty():
 		var v: Variant = DataRoot.load_json(RULES_REL)
 		_rules_cache = v if v is Dictionary else {}
-	return _rules_cache
+	var out := _rules_cache
+	_tables.unlock()
+	return out
 
 
 static func theme() -> Dictionary:
+	_tables.lock()
 	if _theme_cache.is_empty() or _theme_cache_id != ThemeData.active_id():
 		var v: Variant = ThemeData.load_json(THEME_SUB)
 		_theme_cache = v if v is Dictionary else {}
 		_theme_cache_id = ThemeData.active_id()
-	return _theme_cache
+	var out := _theme_cache
+	_tables.unlock()
+	return out
 
 
 # ------------------------------------------------------------------------------------------------ generate
@@ -45,6 +52,9 @@ static func generate(plan: Dictionary, p_rules: Dictionary = {}, p_theme: Dictio
 	var doc := {format = FORMAT, version = VERSION, site_id = String(plan.get("site_id", "")),
 		plan_digest = String(plan.get("digest", "")), puzzles = []}
 	if (plan.get("levels", []) as Array).is_empty() or (TH.get("families", {}) as Dictionary).is_empty():
+		return doc
+	if String(plan.get("preset", "")) != "":
+		doc.puzzles = SitePreset.puzzles(plan, RU, TH)
 		return doc
 	var R := SiteRng.new(int(plan.seed), K_PUZZLES)
 	var tier := clampi(int(plan.get("tier", 1)), 1, 6)
@@ -107,7 +117,7 @@ static func generate(plan: Dictionary, p_rules: Dictionary = {}, p_theme: Dictio
 
 
 ## One puzzle of `family` in room `rid` (generate's inner step; tests call it to plant faults).
-static func build(plan: Dictionary, rid: String, family: String, pid: String, R: SiteRng, RU: Dictionary, TH: Dictionary, opens_of: Dictionary = {}) -> Dictionary:
+static func build(plan: Dictionary, rid: String, family: String, pid: String, R: SiteRng, RU: Dictionary, TH: Dictionary, opens_of: Dictionary = {}, authored: Dictionary = {}) -> Dictionary:
 	if opens_of.is_empty():
 		opens_of = _opens(plan)
 	var F: Dictionary = (TH.families as Dictionary)[family]
@@ -117,7 +127,7 @@ static func build(plan: Dictionary, rid: String, family: String, pid: String, R:
 	var c := clampi(R.fork(1).ir(cr), 1, 5)
 	var room := _room(plan, rid)
 	var main := _is_main(plan, rid, opens_of)
-	var g := _gen(model, plan, c, R.fork(2), TH)
+	var g := authored if not authored.is_empty() else _gen(model, plan, c, R.fork(2), TH)
 	var pz := {
 		id = pid, family = family, model = model, room = rid, level = int(room.level), complexity = c, main = main,
 		spine = (plan.mission.get("spine", []) as Array).has(rid), params = g.params,
@@ -135,10 +145,10 @@ static func build(plan: Dictionary, rid: String, family: String, pid: String, R:
 	var RC := R.fork(3)
 	var clue_before := String(F.get("clue", "local")) == "before"
 	for cl: Dictionary in g.clues:
-		var where := rid
-		if clue_before and not bl.is_empty():
+		var where := String(cl.get("room", rid))
+		if not cl.has("key") and clue_before and not bl.is_empty():
 			where = String(RC.pick(bl))
-		(pz.clues as Array).append({key = "puzzle.%s.clue.%s" % [family, cl.slot], args = cl.get("args", {}), room = where,
+		(pz.clues as Array).append({key = String(cl.get("key", "puzzle.%s.clue.%s" % [family, cl.slot])), args = cl.get("args", {}), room = where,
 			level = int(_room(plan, where).get("level", 0))})
 	if model == "lock":
 		if not bl.is_empty():
@@ -182,7 +192,7 @@ static func build(plan: Dictionary, rid: String, family: String, pid: String, R:
 					continue
 				pz.alts.magic = {tags = tags.duplicate()}
 				(pz.solutions as Array).append({via = "magic", cost = {time = 1, tag = String(tags[0]),
-					spells = ((TH.get("magic_tags", {}) as Dictionary).get(String(tags[0]), []) as Array).duplicate()}, steps = ["cast:%s" % tags[0]]})
+					spells = ((TH.get("magic_tags", {}) as Dictionary).get(String(tags[0]), []) as Array).duplicate()}, steps = ["cast:%s" % str(tags[0])]})
 	# the skip, priced by grade
 	var SK: Dictionary = RU.get("skip", {})
 	var scale := 1.0 + float(SK.get("scale_per_grade", 0.25)) * float(grade - 1)
@@ -307,7 +317,9 @@ static func skip(pz: Dictionary, method := "", items: Array = []) -> Dictionary:
 ## A text key's line from the theme (tokens filled from `args`); the key itself when the theme lacks it.
 static func line(key: String, args: Dictionary = {}, TH: Dictionary = {}) -> String:
 	var T: Dictionary = (TH if not TH.is_empty() else theme()).get("text", {})
-	var raw := String(T.get(key, key))
+	var raw := String(T.get(key, "")) if not key.begins_with("preset.") else SitePreset.line(key)
+	if raw == "":
+		raw = key
 	for k: String in args.keys():
 		raw = raw.replace("{%s}" % k, str(args[k]))
 	return raw

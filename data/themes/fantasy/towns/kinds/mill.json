@@ -1,0 +1,368 @@
+{
+ "id": "mill",
+ "doc": "The town's mill: the grain of every field goes under one pair of stones, and everybody suspects the miller's thumb.",
+ "types": [
+  "watermill",
+  "windmill"
+ ],
+ "frontage": false, "over_cap": true,
+ "tier_min": "hamlet",
+ "rarity": 0.0,
+ "needs": {},
+ "why": "The corn of {town} has to be ground somewhere.",
+ "words": {
+  "noun": "mill",
+  "verb": "Go into",
+  "names": [
+   "{owner}'s Mill",
+   "The Grey Stones",
+   "The Long Sail",
+   "The Patient Wheel",
+   "The Turning House"
+  ],
+  "greet": [
+   "\"Mind the belt. It took a sleeve last year, and the hand was in it.\"",
+   "\"One sack in sixteen is mine by custom. Count it if you like. They all do.\"",
+   "\"You'll be white as me in five minutes. Come in.\""
+  ],
+  "crisis": {
+   "siege": "\"The stones are still. There's nothing to put between them.\"",
+   "famine": "\"They bring me acorns. I grind acorns.\"",
+   "fire": "\"Flour dust and sparks. I've had every candle out since it began.\"",
+   "plague": "\"Leave the sack at the door. I'll leave the flour there too.\"",
+   "war": "\"The army's quartermaster has first call. And second.\"",
+   "unrest": "\"They say I hoard. Look about you. I hoard mice.\""
+  }
+ },
+ "staff": [
+  {
+   "role": "miller",
+   "shift": "day",
+   "n": 1
+  },
+  {
+   "role": "mill hand",
+   "shift": "day",
+   "n": [
+    1,
+    2
+   ]
+  }
+ ],
+ "hours": {
+  "open": 6,
+  "close": 18
+ },
+ "stock": [
+  {
+   "id": "flour_sack",
+   "words": "a sack of fine flour",
+   "price": 9,
+   "qty": [
+    4,
+    12
+   ],
+   "use": {
+    "good": [
+     "grain",
+     1
+    ]
+   }
+  },
+  {
+   "id": "bran_meal",
+   "words": "a bag of coarse meal",
+   "price": 3,
+   "qty": [
+    6,
+    16
+   ],
+   "use": {
+    "eat": {
+     "nutrition": 18.0
+    }
+   }
+  },
+  {
+   "id": "griddle_cake",
+   "words": "a griddle cake off the mill stove",
+   "price": 2,
+   "qty": [
+    6,
+    14
+   ],
+   "use": {
+    "eat": {
+     "nutrition": 25.0,
+     "buff": {
+      "id": "fed_warm",
+      "label": "A cake inside you",
+      "hours": 3,
+      "stamina": 0.05,
+      "warmth": 0.05
+     }
+    }
+   }
+  },
+  {
+   "id": "stone_chip",
+   "words": "a chip of the old millstone, for luck",
+   "price": 4,
+   "qty": [
+    1,
+    4
+   ],
+   "use": {
+    "keep": "mill_chip"
+   }
+  }
+ ],
+ "buys": [
+  "grain"
+ ],
+ "buy_bp": 9000,
+ "till": [
+  80,
+  160,
+  300,
+  520
+ ],
+ "acts": [
+  {
+   "id": "weigh_miller",
+   "label": "Set your own weight against the miller's thumb (2 copper)",
+   "hint": "Watch the scale while the miller weighs. Catch the thumb and the town will thank you.",
+   "cost": 2,
+   "once_per_day": true,
+   "chance": {
+    "p": 0.45,
+    "friend_bp": 0,
+    "win": [
+     {
+      "coin": 8
+     },
+     {
+      "fame": 2
+     }
+    ],
+    "lose": [
+     {
+      "friend": -2
+     }
+    ],
+    "win_text": "\"Is that your thumb?\" It is. The queue behind you laughs, and the miller pays up, laughing least.",
+    "lose_text": "The scale is honest, or the thumb is quicker than you. The miller looks hurt."
+   }
+  },
+  {
+   "id": "dress_stone",
+   "label": "Dress the millstone with pick and chisel",
+   "hint": "The furrows have worn smooth. An hour on your knees in the dust, one tap at a time.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.6,
+    "friend_bp": 20,
+    "win": [
+     {
+      "coin": 9
+     },
+     {
+      "friend": 4
+     },
+     {
+      "tire": 60.0
+     }
+    ],
+    "lose": [
+     {
+      "coin": 3
+     },
+     {
+      "tire": 60.0
+     },
+     {
+      "friend": 1
+     }
+    ],
+    "win_text": "The stones come together with a sound like cloth tearing. \"That's it. That's flour.\"",
+    "lose_text": "One furrow runs too deep. \"It'll grind. It'll grind gravel, but it'll grind.\""
+   }
+  },
+  {
+   "id": "sack_race",
+   "label": "Run the sack up the ladder against the mill hand",
+   "hint": "Two storeys, one sack, no hands to spare.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.4,
+    "win": [
+     {
+      "fame": 2
+     },
+     {
+      "coin": 5
+     }
+    ],
+    "lose": [
+     {
+      "tire": 30.0
+     }
+    ],
+    "win_text": "You drop the sack on the bin floor a breath ahead.",
+    "lose_text": "The mill hand is sitting on the other sack, eating an apple, when you come through the hatch."
+   }
+  }
+ ],
+ "thief": {
+  "id": "sweep_floor",
+  "label": "Sweep a little flour into your hood",
+  "hint": "Everybody's flour is on that floor. A little of it could be yours.",
+  "chance": {
+   "p": 0.5,
+   "friend_bp": 0,
+   "busy_bp": 1200,
+   "win": [
+    {
+     "good": [
+      "grain",
+      1
+     ]
+    }
+   ],
+   "lose": [
+    {
+     "friend": -50
+    },
+    {
+     "law": "Theft"
+    },
+    {
+     "fame": -3
+    }
+   ],
+   "win_text": "A hoodful, and nobody the poorer that they know of.",
+   "lose_text": "\"I weigh the sweepings too,\" says the miller, from the ladder."
+  }
+ },
+ "lord": {
+  "id": "mill_toll",
+  "label": "Take the lord's share of the grist",
+  "hint": "The mill turns by your leave, and always has.",
+  "effects": [
+   {
+    "good": [
+     "grain",
+     2
+    ]
+   },
+   {
+    "friend": -10
+   },
+   {
+    "standing": "Threaten"
+   }
+  ],
+  "text": "Two sacks go on your cart. The miller chalks them on the beam, under a long row of others.",
+  "rank_min": 3,
+  "once_per_day": true
+ },
+ "friend": {
+  "id": "night_grist",
+  "label": "Ask for the first grist of the day",
+  "hint": "The flour off fresh stones, before the town wakes.",
+  "effects": [
+   {
+    "good": [
+     "grain",
+     1
+    ]
+   },
+   {
+    "rumour": true
+   }
+  ],
+  "text": "\"For you, before the bakers get it.\" The bag is still warm, and so is the gossip.",
+  "min_friend": 50,
+  "once_per_day": true
+ },
+ "wealth": [
+  {
+   "price_bp": 9000,
+   "stock_bp": 7500,
+   "add": [
+    {
+     "id": "sweepings",
+     "words": "a bag of mill sweepings",
+     "price": 1,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 12.0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 11500,
+   "stock_bp": 11500
+  },
+  {
+   "price_bp": 13000,
+   "stock_bp": 12500,
+   "add": [
+    {
+     "id": "white_flour",
+     "words": "a sack of flour bolted through silk",
+     "price": 18,
+     "qty": [
+      2,
+      6
+     ],
+     "use": {
+      "good": [
+       "grain",
+       2
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "culture": {},
+ "crisis": {
+  "siege": {
+   "price_bp": 15000,
+   "stock_bp": 5000
+  },
+  "famine": {
+   "price_bp": 11000
+  },
+  "fire": {
+   "stock_bp": 5000
+  },
+  "plague": {
+   "hours": {
+    "open": 9,
+    "close": 14
+   }
+  },
+  "war": {
+   "price_bp": 12500,
+   "stock_bp": 7000
+  },
+  "unrest": {
+   "hours": {
+    "open": 9,
+    "close": 15
+   }
+  }
+ }
+}

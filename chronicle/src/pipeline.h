@@ -184,6 +184,7 @@ bool war_host_holds(const World& w, const Party& army);        // a decree war's
 EntityId war_intercept(const World& w, const Party& army);     // the enemy host a defender marches to meet (0: none)
 Tick war_march_tick(const World& w, Tick since);                // the morning a decree war's hosts march
 i64 war_power(const World& w, EntityId faction);               // men under arms, else the men it could call out in defence
+i64 war_answer_men(const World& w, EntityId faction);         // the men it sends to a neighbour's side
 // The neighbours who would answer a declaration together with `enemy` (at most politics.war_answer_max), and their men.
 std::vector<EntityId> war_answerers(const World& w, EntityId faction, EntityId enemy);
 i64 war_levy_cost(const World& w, EntityId faction, Tick since);   // coin its hosts cost to raise since then

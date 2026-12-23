@@ -558,12 +558,10 @@ func _handle_progression(cmd: GameCommand) -> Dictionary:
 	var prog := prog_v as ProgressionWorld
 	_reconcile_slot_purse(cmd.slot)
 	prog.current_tick = _current_tick()
-	# Enforce live JourneyKnobs on upkeep & companion cap before executing
+	# Enforce live JourneyKnobs on upkeep before executing (the companion cap: ValleySession, at the start and at a load)
 	var ov: Dictionary = _journey_overrides()
 	if ov.has("player.property_upkeep"):
 		prog.property_deeds.configure_upkeep(float(ov["player.property_upkeep"]))
-	if ov.has("player.companion_cap") and prog.companion_party.has_method(&"configure_cap"):
-		prog.companion_party.call(&"configure_cap", int(ov["player.companion_cap"]))
 	if not prog.has_slot(cmd.slot):
 		prog.on_join_slot(cmd.slot, cmd.actor_id, prog.current_tick)
 	var res: Dictionary = prog.execute_command(cmd)
@@ -1069,7 +1067,7 @@ func _consume_ledger_item(slot: int, led: ItemLedger, item_id: int, args: Dictio
 		elif kind == "drink":
 			effect = liv.needs_disease.drink_water(slot, float(prof.get("hydration", 45.0)), fresh_state != "spoiled", _current_tick(), _slot_settlement(slot))
 		elif kind != "tool":
-			var nutr := float(prof.get("nutrition", prof.get("kcal", maxf(8.0, GearCatalog.food_of(it)))))
+			var nutr := float(prof.get("nutrition", prof.get("kcal", maxf(8.0, GearCatalog.food_of(it))))) * SiteLoot.meal_k(led, slot)
 			var spoiled := fresh_state == "spoiled"
 			var buff: Dictionary = prof.get("buff", {}) if prof.get("buff") is Dictionary else {}
 			effect = liv.needs_disease.eat_meal(slot, nutr, spoiled, buff, _current_tick(), _slot_settlement(slot))

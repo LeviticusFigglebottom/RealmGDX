@@ -187,6 +187,8 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 			out["lines"] = lines
 		out["menu"] = _maud_menu(out.get("menu", []))
 		return out
+	if opening and _resident_key(npc) == "marta_quillfeather":
+		out = ValleyOrientation.marta_opens(host, out, _store())
 	if opening:
 		_offer.erase(npc)
 		_consequence_line(out, npc)
@@ -197,6 +199,8 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 				_hook_lines(out, npc, n)
 	if _resident_key(npc) == "marta_quillfeather" and not String(out.get("outcome", "")).begins_with("room"):
 		out["menu"] = FlagonRoom.with_row(out.get("menu", []))
+	if String(out.get("outcome", "")) == "room" and (out.get("menu", []) as Array).any(func(r: Dictionary) -> bool: return String(r["id"]) == FlagonRoom.TAKE):
+		return out                # she has named her price and waits for yes or no: nothing else is on the table (cloud Z)
 	if _offer.has(npc):
 		var menu: Array = (out.get("menu", []) as Array).duplicate()
 		var at := menu.size()
@@ -207,6 +211,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		menu.insert(at, {"id": "hook:accept", "label": ACCEPT_LABEL})
 		out["menu"] = menu
 	out = SiteLoot.talk_decorate(self, out, npc)  # cloud DB loot: a keepsake's owner asks for it back
+	out = ValleyOnward.talk_decorate(self, out, npc, opening)  # cloud Y: what the town says of a thread on the road
 	out = ValleyRumours.talk_decorate(self, out, npc)  # cloud U part 4: a trader sells the valley's map and a book
 	out = ValleyStories.talk_decorate(self, out, npc)  # cloud MQ: "Anyone need a hand?" at the innkeeper (the first hour's way in)
 	out = ValleyMatters.talk_decorate(self, out, npc, opening)  # cloud MQ: the town's quarrel, the paper for names, a week later
@@ -241,7 +246,7 @@ func _speaker_rig(npc: int) -> VoxelRig:
 func _is_giver(npc: int) -> bool:
 	var st := _store()
 	var key := String((st.get(&"extra") as Dictionary).get(npc, {}).get("key", ""))
-	if key in GIVER_KEYS:
+	if AwayTown.post_of(key) in GIVER_KEYS:
 		return true
 	var svc := _service()
 	return svc != null and not (svc.call(&"_wanted_situation", npc) as Dictionary).is_empty()

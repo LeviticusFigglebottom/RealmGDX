@@ -105,6 +105,9 @@ func _run() -> void:
 	root.add_child(lv)
 	await _settle(6)
 	lv.atmosphere_rig.set_hour(lv.atmosphere_rig.get_hour(), true)     # the hour moves only when something spends it
+	ValleyOrientation.pass_minutes(lv, posmod(19 * 60 - ValleyOrientation.visible_minute(lv), 1440))      # a journey opens at 15:00; rooms are let from dusk
+	lv.atmosphere_rig.set_hour(lv.atmosphere_rig.get_hour(), true)
+	await _settle(3)
 	var e := FlagonDoor.of(lv).entry()
 	var door: Vector3 = e["door"]
 	var out: Vector3 = e["out_dir"]
@@ -127,7 +130,7 @@ func _run() -> void:
 	var spec: Dictionary = card.get(&"_spec") if card != null else {}
 	var said := JSON.stringify(spec)
 	var rate := lv.session.surfaces.room_rate(&"sunken_flagon")
-	_ok("KT2", w2.ends_with("Rest at the Tavern") and card != null and _tick() == t2 and _purse() == c2 and said.contains("%d copper" % rate) and said.contains("07:00"),
+	_ok("KT2", w2.ends_with("Rest at the tavern") and card != null and _tick() == t2 and _purse() == c2 and said.contains("%d copper" % rate) and said.contains("07:00"),
 		"at the words E asks first, with the price and the hour of waking", "'%s' | %s" % [w2, said.left(420)])
 	await _choose("leave")
 	var s2b := _state()
@@ -183,7 +186,7 @@ func _run() -> void:
 	var worked := false
 	for k in 12:
 		await _stand(forge + Vector3(sin(TAU * k / 12.0), 0.0, cos(TAU * k / 12.0)) * 5.0, forge)
-		if _words().ends_with("Work at the Smithy"):
+		if _words().ends_with("Work at the smithy"):
 			var c6 := _purse()
 			await _key(KEY_E)
 			worked = _purse() > c6

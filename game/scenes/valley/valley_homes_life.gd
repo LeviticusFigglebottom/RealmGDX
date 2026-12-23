@@ -58,7 +58,7 @@ func _say(lv: Node, text: String) -> void:
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var out: Array = []
 	var h := _homes(lv)
-	if h == null:
+	if h == null or AwayTown.is_away(lv):   # cloud Y: his house and the houses for sale are the home town's
 		return out
 	for site: String in h.site_ids():
 		var hs := h.house(site)
@@ -168,7 +168,9 @@ func open_sale(lv: Node, bid: int) -> Dictionary:
 	]
 	var need := h.min_standing_of(bid)
 	if need > 0:
-		facts.append({"k": ValleyHomes.word("fact_standing"), "v": "%d (%d)" % [need, h.standing_of(slot)]})
+		# The town's standing, not the realm's the hall's book keeps: named as such (ValleyRankVerbs.standing_words).
+		facts.append({"k": ValleyHomes.word("fact_standing", {"place": String(lv.get(&"session").call(&"settlement_name"))}),
+			"v": ValleyHomes.word("fact_standing_v", {"need": need, "have": h.standing_of(slot)})})
 	_card_kind = "sale"
 	_card_bid = bid
 	_ensure_card(lv)
@@ -414,6 +416,9 @@ func rest(lv: Node, bid: int) -> Dictionary:
 		return {"ok": false, "text": ValleyHomes.word("locked")}
 	if not ValleyOrientation.may_sleep(lv):  # lane N time (QA audit 1 item 8): beds are for the night, one sleep a night
 		return {"ok": false, "text": ValleyHomes.word("not_night")}
+	var fighting := ValleyRest.fight_refusal(lv, slot)       # lane N: one rule for every bed
+	if fighting != "":
+		return {"ok": false, "text": fighting}
 	var s: Object = lv.get(&"session")
 	var t0 := int((s.get(&"chronicle") as Object).call(&"get_tick"))
 	# Cloud Z: one way to sleep. A night in an owned house takes the same path as the Flagon's room and lane N's

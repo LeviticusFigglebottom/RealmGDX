@@ -1011,7 +1011,8 @@ func held_count(slot: int) -> int:
 	return n
 
 
-## Lets the slot out when the time is served (or `force`): the held goods and wares come back. {} when not due.
+## Lets the slot out when the time is served (or `force`): the held goods and his own wares come back; what bears the
+## stolen mark stays with the watch, for whoever lost it (QA audit 3: given back, theft paid). {} when not due.
 func release(slot: int, force := false) -> Dictionary:
 	var st := _st(slot)
 	var sn: Dictionary = st["sentence"]
@@ -1027,9 +1028,16 @@ func release(slot: int, force := false) -> Dictionary:
 		if pv is ValleyPurse:
 			(pv as ValleyPurse).reconcile(slot)
 	var back := 0
+	var kept := 0
+	var own: Array = []
+	for r: Variant in (sn.get("held_goods", []) as Array):
+		if r is Dictionary and bool((r as Dictionary).get("stolen", false)):
+			kept += int((r as Dictionary).get("count", 0))
+		else:
+			own.append(r)
 	var led := ledger(slot)
 	if led != null:
-		back = led.put_goods_rows(slot, sn.get("held_goods", []) as Array)
+		back = led.put_goods_rows(slot, own)
 	var stp: Object = store()
 	var d := deeds()
 	var pid := int(d.call(&"person_of", slot)) if d != null else 0
@@ -1039,8 +1047,9 @@ func release(slot: int, force := false) -> Dictionary:
 		stp._touch("persons", pid)
 	st["served_h"] = int(st["served_h"]) + int(sn.get("hours", 0))
 	st["sentence"] = {}
-	_journal(slot, "Let out", "You served your time and the watch let you out. They gave back what they held.")
-	return {"ok": true, "held_inv": held_inv.duplicate(), "items_back": back, "hours": int(sn.get("hours", 0))}
+	_journal(slot, "Let out", "You served your time and the watch let you out. " + ("They gave back what they held." if kept == 0
+		else "They gave back what was yours and kept what was stolen."))
+	return {"ok": true, "held_inv": held_inv.duplicate(), "items_back": back, "items_kept": kept, "hours": int(sn.get("hours", 0))}
 
 
 ## A save from before cloud W kept the watch's hold as UnderworldSim item dictionaries (`held_items`): each becomes

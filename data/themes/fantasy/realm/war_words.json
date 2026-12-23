@@ -37,6 +37,17 @@
     "fallen": "%s is no more: %s holds %s now. Nothing was left to buy a peace with. You keep your life, your house and your name, but no crown.",
     "fallen_card.title": "The crown is gone",
     "fallen_card.go": "Go on without a crown",
+    "siege_ours": "The host of %s stands before %s and pitches its camp.",
+    "siege_theirs": "The host of %s stands before %s. Its gates are shut.",
+    "siege_card.title": "The siege of %s",
+    "siege_card.ours": "The captains have pitched the camp before %s and wait for your word: ladders, engines, hunger or the keys. Without you they sit it out, and the war costs what it costs.",
+    "siege_card.theirs": "%s holds, for now. With its ruler on the walls it would hold longer.",
+    "siege_card.ride": "Ride to the siege",
+    "siege_card.ride_hint": "The hours of the road, and whom you meet on it",
+    "siege_card.arrived": "You ride into %s.",
+    "siege_card.stay": "Leave it to the captains",
+    "siege_card.stay_hint": "The news will come here",
+    "siege_card.stayed": "The captains have your word to go on as they think best.",
     "fallen_card.sub": "The end of a reign"
   }
 }

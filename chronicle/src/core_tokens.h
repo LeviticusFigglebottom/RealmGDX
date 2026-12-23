@@ -148,7 +148,10 @@ enum TaxReject : u8 { TR_OK = 0, TR_NO_ACTOR = 1, TR_BAD_REALM = 2, TR_BAD_OUTCO
 // EK_CARAVAN_LOST.subkind of a road loss; 0 = the classic army raid). APPEND-ONLY.
 enum CaravanHazard : u8 { CH_NONE = 0, CH_WEATHER = 1, CH_WAR = 2, CH_BANDITS = 3, CH_BEASTS = 4, CH_COUNT };
 // OP_P_BATTLE phases (a1 & 15) and outcomes (a1 >> 4 & 15). APPEND-ONLY.
-enum BattlePhase : u8 { BP_OPEN = 0, BP_CLOSE = 1 };
+// BP_SIEGE (cloud U): a day at the walls. target = the besieging host, a0 = the town, a1 = phase | outcome << 4 |
+// SiegeAct << 8 | (1 << 12 when the player stood with the town), a2 = the counts, the player's side first.
+enum BattlePhase : u8 { BP_OPEN = 0, BP_CLOSE = 1, BP_SIEGE = 2 };
+enum SiegeAct : u8 { SA_STORM = 0, SA_SALLY = 1, SA_PRESS = 2, SA_MEND = 3, SA_YIELD = 4, SA_COUNT };
 enum BattleOutcome : u8 { BO_OURS = 0, BO_THEIRS = 1, BO_UNDECIDED = 2, BO_ABANDONED = 3 };
 // Directive kinds (OP_P_DIRECTIVE a0; Directive.kind; Event.subkind of EK_POLICY_ENACTED/REPEALED). APPEND-ONLY.
 enum DirectiveKind : u8 {

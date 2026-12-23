@@ -48,6 +48,7 @@ var _card: InteractionCardPresenter = null
 var _card_slot := 0
 var _card_kind := ""
 var _card_key := ""
+var _card_sid := 0                 # the town a siege's card asks about
 var _loads_seen := 0               # WarCampaignLog.loads when this node last looked
 var _march_wait := 0               # frames between two marching hours (ValleyBattle reads each hour)
 
@@ -179,6 +180,9 @@ func _ask_again(slot: int, w: Dictionary, kind: String, key: String, text: Strin
 			"march": _maybe_ask_march(slot, key, vars, _toward(w, war), int(w.army))
 			"terms": _offer_terms(slot, w, war, key)
 			"answer": _offer_answer(slot, w, war)
+			"siege":
+				var sid := int(text.get_slice("|", 0))
+				_offer_ride(slot, war, sid, String(((w.setl as Dictionary).get(sid, {}) as Dictionary).get("name", "")), text.ends_with("|1"))
 
 
 ## Puts a card in the line and in the slot's log, so that a save keeps it until it is answered.
@@ -220,11 +224,14 @@ func read_world() -> Dictionary:
 		setl[int(st.id)] = st
 	var here: Dictionary = setl.get(sid, {})
 	var vr := int(here.get("owner", 0))
-	if vr == 0:
-		return {}
 	var realms := {}
+	var me := _vb().realm_battle().person_of(local_slot())
 	for r: Dictionary in ch.call(&"get_realms"):
 		realms[int(r.id)] = r
+		if me != 0 and int(r.get("leader", 0)) == me and bool(r.get("alive", false)):
+			vr = int(r.id)                         # a ruler away from home (at a siege) still rules his own realm
+	if vr == 0:
+		return {}
 	var realm: Dictionary = realms.get(vr, {})
 	var armies := {}
 	for p: Dictionary in ch.call(&"get_parties"):
@@ -357,6 +364,90 @@ func _war_step(slot: int, w: Dictionary, war: Dictionary) -> void:
 		if last >= 0 and _now() - last >= TERMS_AGAIN_H * 60:
 			(slot_state(slot)["told"] as Dictionary).erase("terms_refused|" + key)
 			_offer_terms(slot, w, war, "again|%s|%d" % [key, _now()])
+	_siege_step(slot, w, war)
+
+
+## 6. The siege (docs/cloud/u/SIEGE.md): when our host stands before one of their towns, or theirs before one of ours that
+## is not this one, the ruler is told once and asked to ride there. In his own town ValleySiege's lines are the place.
+func _siege_step(slot: int, w: Dictionary, war: Dictionary) -> void:
+	var s := _session()
+	if s == null or int(war.won) + int(war.lost) == 0 or not _rules(slot, int(w.realm)):
+		return
+	for t: Dictionary in (w.setl as Dictionary).values():
+		var ours := int(t.get("besieger", 0)) != 0 and int(t.besieger) == int(w.army) and int(t.get("owner", 0)) == int(war.enemy)
+		var theirs := int(t.get("besieger", 0)) != 0 and int(t.besieger) == int(war.enemy_army) and int(t.get("owner", 0)) == int(w.realm)
+		var k := "siege|%s|%d|%d" % [String(war.key), int(t.id), int(war.won) * 100 + int(war.lost)]
+		if not (ours or theirs):
+			continue
+		var shut := int((slot_state(slot)["told"] as Dictionary).get("siege_shut|%d" % int(t.id), -1))
+		if _told(slot, k) and (shut < 0 or _now() - shut < TERMS_AGAIN_H * 60):
+			continue
+		(slot_state(slot)["told"] as Dictionary).erase("siege_shut|%d" % int(t.id))
+		_mark(slot, k)
+		var vars := _vars(w, war)
+		_tell(slot, "siege", words("siege_ours" if ours else "siege_theirs") % [String(vars.realm if ours else vars.enemy), String(t.name)])
+		if int(t.id) != int(s.get(&"active_settlement_id")):
+			_offer_ride(slot, war, int(t.id), String(t.name), ours)
+
+
+func _rules(slot: int, realm: int) -> bool:
+	var me := _vb().realm_battle().person_of(slot)
+	for r: Dictionary in _ch().call(&"get_realms"):
+		if int(r.id) == realm:
+			return me != 0 and int(r.get("leader", 0)) == me
+	return false
+
+
+func _offer_ride(slot: int, war: Dictionary, sid: int, town: String, ours: bool) -> void:
+	var plan: Dictionary = _session().call(&"plan_settlement_travel", slot, sid, "trot")
+	if not bool(plan.get("ok", false)):
+		return
+	_enqueue({"slot": slot, "kind": "siege", "key": String(war.key), "text": "%d|%d" % [sid, 1 if ours else 0], "sid": sid, "spec": {
+		"title": words("siege_card.title") % town, "subtitle": "", "body": words("siege_card.ours" if ours else "siege_card.theirs") % town,
+		"facts": [{"k": "The road", "v": "%.1f h" % float(plan.get("travel_hours", 0.0))}, {"k": "The war costs", "v": words("a_day") % int(war.upkeep_day)}],
+		"choices": [{"id": "ride:%d" % sid, "text": words("siege_card.ride"), "hint": words("siege_card.ride_hint"), "enabled": true},
+			{"id": "siege_stay", "text": words("siege_card.stay"), "hint": words("siege_card.stay_hint"), "enabled": true}],
+		"show_hints": true, "realm_material": words("card_material")}})
+
+
+## The valley map's index of settlement `sid`, -1 when it is not one of the map's own hamlets.
+static func hamlet_index(s: Object, sid: int) -> int:
+	var vm: Variant = s.get(&"valley_map") if s != null else null
+	if vm == null:
+		return -1
+	var hs: Array = (vm as Object).get(&"hamlets")
+	for i in hs.size():
+		if int((hs[i] as Dictionary).get("settlement_id", 0)) == sid:
+			return i
+	return -1
+
+
+## Rides to town `sid`. One of the valley map's hamlets is reached as any journey is (ValleyRoadTravel: the road's
+## encounters, the news). A town of the wider realm is reached as the atlas reaches it (`travel_settlement`), with the
+## living clock run on by the road's hours and the ground built again as that town's.
+func ride(slot: int, sid: int) -> Dictionary:
+	var s := _session()
+	var idx := hamlet_index(s, sid)
+	var r: Dictionary = {}
+	if idx >= 0:
+		r = ValleyRoadTravel.of(host).travel(slot, idx)
+	else:
+		var plan: Dictionary = s.call(&"plan_settlement_travel", slot, sid, "trot")
+		if bool(plan.get("ok", false)):
+			var clock: Variant = host.get(&"living_clock")
+			if clock is LivingClock and is_instance_valid(clock):
+				(clock as LivingClock).advance_minutes(maxi(30, roundi(float(plan.travel_hours) * 60.0)))
+				(clock as LivingClock).flush_jobs()
+			r = s.call(&"submit_sim_command", slot, &"travel_settlement", {"to_settlement_id": sid, "gait": "trot", "advance_chronicle": false, "mode": "road"})
+			if bool(r.get("ok", false)):
+				host.call(&"_rebuild_world_for_hamlet", 0)
+				s.call(&"sync_all")
+				_tell(slot, "ride", words("siege_card.arrived") % String(s.call(&"settlement_name", sid)))
+		else:
+			r = plan
+	r["gone"] = bool(r.get("ok", false))
+	r["line"] = String(r.get("error", ""))
+	return r
 
 
 func _peace_step(slot: int, w: Dictionary) -> void:
@@ -611,8 +702,15 @@ func _offer_news(slot: int, kind: String, key: String, text: String) -> void:
 
 func choose(slot: int, kind: String, key: String, choice_id: String) -> Dictionary:
 	_answered(slot, kind, key)
+	if kind == "siege" and not choice_id.begins_with("ride:"):
+		_tell(slot, "siege_stay", words("siege_card.stayed"))
 	if kind == "fallen" or kind == "dictated" or (kind == "answer" and choice_id == "stand"):
 		return {"ok": true}
+	if kind == "siege":
+		if not choice_id.begins_with("ride:"):
+			return {"ok": true}
+		ride.call_deferred(slot, int(choice_id.get_slice(":", 1)))      # the ride builds the ground the card stands on anew
+		return {"ok": true, "deferred": true}
 	if kind == "march":
 		var vb0 := _vb()
 		var aid := int(vb0.marching.get(slot, 0)) if vb0 != null else 0
@@ -673,6 +771,7 @@ func _show_next() -> void:
 	_card_slot = int(q.slot)
 	_card_kind = String(q.kind)
 	_card_key = String(q.key)
+	_card_sid = int(q.get("sid", 0))
 	_card.present(q.spec)
 	if host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
@@ -690,6 +789,9 @@ func _stale(q: Dictionary) -> bool:
 			war = x
 	if war.is_empty():
 		return true
+	if String(q.kind) == "siege":
+		var t: Dictionary = (w.setl as Dictionary).get(int(q.get("sid", 0)), {})
+		return int(t.get("besieger", 0)) == 0 or int(_session().get(&"active_settlement_id")) == int(q.get("sid", 0))
 	if String(q.kind) == "answer":
 		return _now() >= int((war.row as Dictionary).get("march_tick", 0))
 	if String(q.kind) == "march":
@@ -715,6 +817,7 @@ func pending() -> Array:
 
 func _on_card_choice(choice_id: String) -> void:
 	var kind := _card_kind
+	_card_sid = 0
 	_card.dismiss()
 	choose(_card_slot, kind, _card_key, choice_id)
 
@@ -723,6 +826,8 @@ func _on_card_dismissed() -> void:
 	_answered(_card_slot, _card_kind, _card_key)
 	if _card_kind == "terms":
 		_mark(_card_slot, "terms_refused|" + _card_key)      # closed without a choice: as "Fight on"
+	if _card_kind == "siege" and _card_sid != 0:
+		_mark(_card_slot, "siege_shut|%d" % _card_sid)       # closed without a word: asked again after a day
 	_card_kind = ""
 	if host != null and host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)

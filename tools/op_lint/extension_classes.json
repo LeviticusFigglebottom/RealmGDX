@@ -585,6 +585,22 @@
     {
      "arguments": [
       {
+       "name": "army_id",
+       "type": "int"
+      },
+      {
+       "name": "troops",
+       "type": "int"
+      }
+     ],
+     "name": "debug_set_host_troops",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
        "name": "settlement_id",
        "type": "int"
       }
@@ -914,6 +930,18 @@
       {
        "name": "actor_id",
        "type": "int"
+      }
+     ],
+     "name": "war_terms",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
       },
       {
        "name": "slot",
@@ -1078,6 +1106,70 @@
      "name": "plot_actions",
      "return_value": {
       "type": "PackedStringArray"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "slot",
+       "type": "int"
+      },
+      {
+       "name": "realm_id",
+       "type": "int"
+      },
+      {
+       "name": "claimant_id",
+       "type": "int"
+      },
+      {
+       "name": "cause_event",
+       "type": "int"
+      },
+      {
+       "name": "client_seq",
+       "type": "int"
+      }
+     ],
+     "name": "submit_seat",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "realm_id",
+       "type": "int"
+      },
+      {
+       "name": "claimant_id",
+       "type": "int"
+      }
+     ],
+     "name": "seat_check",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "since_index",
+       "type": "int"
+      }
+     ],
+     "name": "seat_rejections",
+     "return_value": {
+      "type": "Array"
      }
     }
    ],

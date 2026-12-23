@@ -1,0 +1,94 @@
+{
+ "format": "realm-delve-bots",
+ "schema_version": 1,
+ "doc": "Proof bots for the site dungeons (docs/cloud/db/BOTS.md): three skill levels clear a sample of every dungeon kind and size through the player's own commands (ValleySiteDungeons.use_point / use_s_point / take_link, site_dungeon_progress over the CommandBus), walking only over the stand cells SiteDungeonWalk floods (shut blockers shut) and fighting the level's own DungeonBestiary with a RigActor hero through DungeonFight (the live swing) and RigActor.receive_hit (block, parry, dodge). Kinds come from the theme's kinds.json, sizes from site_rules.json size_bands (or `sizes_fallback` while there are none), delve settings from data/dungeons/db/delve_settings.json when it exists: new kinds, sizes and settings are covered with no code change. A skill is a whole way of playing: how often a tell is read and answered, parry or block, how the next room is chosen, when to drink or bind, when to go back up, whether clues are read and puzzles solved or skipped, how carefully walls are searched and plates seen. Bands are the pass/fail rules of the CI mode (DelveBotBands, each with a planted fault in test_db_bots.gd).",
+ "player_slot": 0,
+ "boot": {"seed": 1, "preset": "old_empire", "jump_in_year": 8},
+ "weapon": {"doc": "He plays with what the journey gave him (his quick cells and worn gear in the ItemLedger); this melee weapon only when his hand holds none of his own or one in not_melee.", "archetype": "arming_sword", "tier": "steel", "profile": "tp"},
+ "not_melee": ["recurve_bow"],
+ "arsenal": ["arming_sword", "flanged_mace", "battle_axe", "ash_spear"],
+ "fit": {
+  "doc": "A hero fit for the place's tier: the highest row at or under it. vigor: the Vigor attribute (max health 100 x (0.7 + 0.006 x Vigor), combat vitals.json); kit_add: what more he carries. weapon: what he has in place of the starting dagger by then; turn_add: how much more of a blow his armour turns than the starting coat (LOOT_TEN.md: ten small places give him four to ten better pieces). Tier 1 is the fresh hero of a New Journey.",
+  "1": {"vigor": 50},
+  "3": {"vigor": 65, "weapon": "arming_sword", "turn_add": 0.12, "kit_add": {"healing_draught": 1, "bandages": 1}},
+  "5": {"vigor": 80, "weapon": "arming_sword", "turn_add": 0.2, "kit_add": {"healing_draught": 2, "bandages": 2}}
+ },
+ "kit": {"healing_draught": 2, "bandages": 3},
+ "pace": {
+  "doc": "Seconds of play. walk_mps: a careful walk; use_s: a key, lever, lock, chest; search_s: going over a wall; read_s: a clue or lore; puzzle_move_s: one move at a mechanism; drink_s / bind_s: the item's use (combat.vitals bandage time); breath_s: catching breath before a known fight; fight_dt: the sim step of a fight; walk_tick_m: the walk is ticked every this many metres (the dwellers live meanwhile).",
+  "walk_mps": 2.6, "use_s": 2.0, "search_s": 8.0, "read_s": 6.0, "puzzle_move_s": 3.0, "drink_s": 1.5, "bind_s": 2.0,
+  "breath_s": 4.0, "fight_dt": 0.05, "walk_tick_m": 0.6, "fight_cap_s": 240.0, "run_cap_min": 60.0, "come_back_hp": 0.4,
+  "return_down_s_per_level": 45.0, "max_returns": 3, "returns_per_level": 2, "restock": true
+ },
+ "skills": {
+  "novice": {
+   "doc": "Plays as a first evening: reads one tell in three, blocks late or not at all, never parries; wanders (picks rooms at random, walks back through rooms it has seen to look again), steps on plates, never searches walls, skims clues, skips puzzles, drinks only at death's door, never goes back up.",
+   "read_tell": 0.35, "parry_share": 0.0, "choose_weapon": 0.0, "dodge_share": 0.2, "react_jitter_s": 0.25,
+   "pick": "wander", "wander_back": 0.2, "peek_dead_ends": 0.0,
+   "drink_at": 0.2, "bind_at": 0.0, "breath": false, "retreat_at": 0.0,
+   "read_clues": 0.3, "puzzle": ["force", "skip"], "max_puzzle_len": 0, "search": 0.1, "spot_traps": 0.2, "loot": 0.8,
+   "swing_gap_s": 0.45
+  },
+  "steady": {
+   "doc": "Plays as most do: reads most tells and blocks them, sometimes parries; goes to the nearest room not seen, binds wounds after a fight, drinks at a third, catches breath before a known fight, goes back up at a tenth with nothing left; reads most clues, solves short puzzles and forces or skips the rest, searches walls that show a tell.",
+   "read_tell": 0.7, "parry_share": 0.3, "choose_weapon": 0.6, "dodge_share": 0.2, "react_jitter_s": 0.12,
+   "pick": "nearest", "wander_back": 0.0, "peek_dead_ends": 0.5,
+   "drink_at": 0.33, "bind_at": 0.7, "breath": true, "retreat_at": 0.12,
+   "read_clues": 0.8, "puzzle": ["solve", "force", "skip"], "max_puzzle_len": 6, "search": 0.5, "spot_traps": 0.6, "loot": 1.0,
+   "swing_gap_s": 0.3
+  },
+  "expert": {
+   "doc": "Plays as a veteran: reads nearly every tell and parries most (riposte), picks the main way and looks into side rooms from the door, binds early, drinks at two fifths, goes back up rather than die; reads every clue, solves every puzzle by its logic, searches every wall with a tell, sees most plates.",
+   "read_tell": 0.92, "parry_share": 0.7, "choose_weapon": 1.0, "dodge_share": 0.15, "react_jitter_s": 0.05,
+   "pick": "main_way", "wander_back": 0.0, "peek_dead_ends": 0.9,
+   "drink_at": 0.4, "bind_at": 0.8, "breath": true, "retreat_at": 0.2,
+   "read_clues": 1.0, "puzzle": ["solve", "force", "skip"], "max_puzzle_len": 99, "search": 0.9, "spot_traps": 0.9, "loot": 1.0,
+   "swing_gap_s": 0.2, "patient": true, "keep_breath": 0.3
+  }
+ },
+ "duels": {
+  "doc": "Every boss fought in its own room by the same hero (game/world/dungeons/db/tests/test_db_boss_duels.gd, docs/cloud/db/BOSSES.md): readers, who know its weakness and heed its tells, each with one answer of their own (parry, dodge, guard; a stroke shown in the unguardable colour is dodged by all three), and a stranger, who reads nothing and never raises his guard. Every reader wins, the stranger loses. tier: the site's tier unless tiers names another for that boss; seconds: how long a won fight may last.",
+  "seed": 7,
+  "tier": 2,
+  "tiers": {},
+  "seconds": [15, 240],
+  "reader": {
+   "read_tell": 0.95, "parry_share": 0.0, "choose_weapon": 1.0, "dodge_share": 0.0, "react_jitter_s": 0.05,
+   "drink_at": 0.45, "bind_at": 0.0, "breath": false, "retreat_at": 0.0, "swing_gap_s": 0.25, "patient": true, "keep_breath": 0.4
+  },
+  "styles": {"parry": {"parry_share": 1.0}, "dodge": {"dodge_share": 1.0}, "guard": {}},
+  "stranger": {
+   "read_tell": 0.0, "parry_share": 0.0, "choose_weapon": 1.0, "dodge_share": 0.0, "react_jitter_s": 0.25,
+   "drink_at": 0.2, "bind_at": 0.0, "breath": false, "retreat_at": 0.0, "swing_gap_s": 0.45
+  }
+ },
+ "sizes_fallback": {
+  "doc": "Size bands while site_rules.json has no size_bands: a band is a span of depth tiers.",
+  "order": ["hold", "delve", "deep_delve"],
+  "hold": {"tiers": [1, 2]},
+  "delve": {"tiers": [3, 4]},
+  "deep_delve": {"tiers": [5, 6]}
+ },
+ "sample": {
+  "doc": "ci: a small sample, a few minutes (registered in tools/ci/run_godot_headless_ci.ps1): `kinds` the first N kinds by id after rotating by `kind_offset`, each at the lowest tier of `sizes`, plus `extra` [kind index, size] rows; full: every kind x every size (the lowest and highest tier of each band when `both_ends`), every skill, `seeds` seeds each.",
+  "ci": {"kinds": 4, "kind_offset": 0, "sizes": ["den", "hold"], "extra": [], "seeds": [11], "skills": ["novice", "steady", "expert"]},
+  "full": {"both_ends": false, "seeds": [11], "skills": ["novice", "steady", "expert"]}
+ },
+ "faults": {
+  "doc": "What BOTS.md calls a fault. unfair: a death by a blow with no tell; a steady bot that cannot clear a sample (unwinnable); damage taken that no blow explains. dull: a dead end of empty rooms longer than dead_end_rooms; more than empty_rooms_in_a_row empty rooms entered one after another; a steady bot's rooms entered again over rooms seen above revisit_ratio.",
+  "dead_end_rooms": 2, "empty_rooms_in_a_row": 3, "revisit_ratio": 1.5
+ },
+ "bands": {
+  "doc": "CI pass/fail (DelveBotBands.check). Each has a planted fault in game/world/dungeons/db/tests/test_db_bots.gd. `known`: faults the bots found and handed to their owner (docs/cloud/db/BOTS.md 'Listed for their owner'); a row breaking that band for that kind and size is listed, not failed; remove the row when its owner fixes it.",
+  "known": [],
+  "steady_clears_tier1": true,
+  "expert_deaths_per_run_max": 1,
+  "expert_deaths_total_max": 2,
+  "untold_deaths_max": 0,
+  "dead_end_rooms_max": 3,
+  "empty_rooms_in_a_row_max": 4,
+  "steady_revisit_ratio_max": 2.5,
+  "stuck_max": 0,
+  "steady_minutes_over_band_max": 2.5
+ }
+}

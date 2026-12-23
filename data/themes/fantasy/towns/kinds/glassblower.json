@@ -1,0 +1,338 @@
+{
+ "id": "glassblower",
+ "doc": "A furnace that has not gone out in eleven years, and people who breathe into fire for a living.",
+ "types": [
+  "glassworks"
+ ],
+ "frontage": false, "over_cap": true,
+ "tier_min": "town",
+ "rarity": 0.0,
+ "needs": {},
+ "why": "The light in {town}'s better windows began as sand on this floor.",
+ "words": {
+  "noun": "glassworks",
+  "verb": "Go in to the furnace of",
+  "names": [
+   "{owner}'s Glass",
+   "The Blue Furnace",
+   "The Long Breath",
+   "The Bubble and Tongs"
+  ],
+  "greet": [
+   "\"In or out, but shut the door. It feels a draught.\"",
+   "\"It's sand. That's all it ever was. Look at it.\"",
+   "\"Never touch the ones that aren't glowing. Those are the ones that get you.\""
+  ],
+  "crisis": {
+   "siege": "\"Every pane in the west street is gone. I hear them go from here.\"",
+   "famine": "\"I could make you a very fine empty glass.\"",
+   "fire": "\"I keep a tame one. You learn to respect the wild sort.\"",
+   "plague": "\"Phials. A hundred phials. I don't ask what goes in them.\"",
+   "war": "\"The sand came by the coast road. It came.\"",
+   "unrest": "\"Do you know what glass is for, in a riot?\""
+  }
+ },
+ "staff": [
+  {
+   "role": "glass master",
+   "shift": "day",
+   "n": 1
+  },
+  {
+   "role": "gatherer",
+   "shift": "day",
+   "n": [
+    1,
+    2
+   ]
+  },
+  {
+   "role": "stoker",
+   "shift": "always",
+   "n": 1
+  }
+ ],
+ "hours": {
+  "open": 7,
+  "close": 18
+ },
+ "stock": [
+  {
+   "id": "phial_set",
+   "words": "three stoppered phials",
+   "price": 6,
+   "qty": [
+    3,
+    10
+   ],
+   "use": {
+    "keep": "phials"
+   }
+  },
+  {
+   "id": "window_quarry",
+   "words": "a pane for a small window",
+   "price": 12,
+   "qty": [
+    3,
+    9
+   ],
+   "use": {
+    "good": [
+     "luxury",
+     1
+    ]
+   }
+  },
+  {
+   "id": "lamp_glass",
+   "words": "a lamp glass",
+   "price": 8,
+   "qty": [
+    2,
+    8
+   ],
+   "use": {
+    "buff": {
+     "id": "good_light",
+     "label": "A clear lamp",
+     "hours": 48
+    }
+   }
+  },
+  {
+   "id": "bead_string",
+   "words": "a string of twisted beads",
+   "price": 5,
+   "qty": [
+    3,
+    10
+   ],
+   "use": {
+    "keep": "beads"
+   }
+  }
+ ],
+ "buys": [
+  "timber",
+  "stone"
+ ],
+ "buy_bp": 9000,
+ "till": [
+  100,
+  220,
+  440,
+  820
+ ],
+ "acts": [
+  {
+   "id": "blow_bubble",
+   "label": "Blow a bubble at the pipe's end (4 copper)",
+   "hint": "Turn, breathe, turn. The master holds the pipe. Mostly.",
+   "cost": 4,
+   "once_per_day": true,
+   "chance": {
+    "p": 0.4,
+    "friend_bp": 20,
+    "win": [
+     {
+      "keep": "own_glass"
+     },
+     {
+      "fame": 2
+     },
+     {
+      "friend": 3
+     }
+    ],
+    "lose": [
+     {
+      "friend": 1
+     }
+    ],
+    "win_text": "It swells, green and gold, and holds. It is yours, crooked and shining.",
+    "lose_text": "It sags, blushes and drops into the bucket with a scream like a cat."
+   }
+  },
+  {
+   "id": "stoke_shift",
+   "label": "Stoke through the hot hours",
+   "hint": "Wood in, ash out, and do not let the furnace drop.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.65,
+    "friend_bp": 20,
+    "win": [
+     {
+      "coin": 13
+     },
+     {
+      "friend": 4
+     },
+     {
+      "tire": 70.0
+     }
+    ],
+    "lose": [
+     {
+      "coin": 5
+     },
+     {
+      "tire": 80.0
+     }
+    ],
+    "win_text": "The furnace never dipped. The master taps the wall twice, which is a great compliment.",
+    "lose_text": "It dipped once, and a morning's cups went cloudy. Nobody mentions it, at length."
+   }
+  },
+  {
+   "id": "break_drop",
+   "label": "Strike the glass tear",
+   "hint": "Hit the fat end with a hammer: nothing. Now nip the tail. They sell tickets.",
+   "cost": 1,
+   "once_per_day": true,
+   "effects": [
+    {
+     "fame": 1
+    },
+    {
+     "toast": "A bang, a flash of dust, and no tear at all. Everybody jumps, and everybody says they did not."
+    }
+   ]
+  }
+ ],
+ "thief": {
+  "id": "slip_beads",
+  "label": "Let a string of beads fall up your sleeve",
+  "hint": "They are watching the furnace. Everybody always is.",
+  "chance": {
+   "p": 0.45,
+   "friend_bp": 0,
+   "busy_bp": 1200,
+   "win": [
+    {
+     "steal": 1
+    }
+   ],
+   "lose": [
+    {
+     "friend": -50
+    },
+    {
+     "law": "Theft"
+    },
+    {
+     "fame": -3
+    }
+   ],
+   "win_text": "They are still warm.",
+   "lose_text": "They were warmer than you thought."
+  }
+ },
+ "lord": {
+  "id": "chapel_window",
+  "label": "Commission a window at your own price",
+  "hint": "With your arms in it.",
+  "effects": [
+   {
+    "good": [
+     "luxury",
+     1
+    ]
+   },
+   {
+    "friend": -10
+   },
+   {
+    "standing": "Threaten"
+   }
+  ],
+  "text": "\"In blue?\" In blue. \"Blue is dear.\" You wait. \"In blue,\" says the master.",
+  "rank_min": 3,
+  "once_per_day": true
+ },
+ "friend": {
+  "id": "master_piece",
+  "label": "See what the master makes after hours",
+  "hint": "Not for sale. Not even for show.",
+  "effects": [
+   {
+    "good": [
+     "luxury",
+     1
+    ]
+   },
+   {
+    "friend": 1
+   }
+  ],
+  "text": "A fish, a leaf, a hand no bigger than your thumbnail. \"Choose one. Don't tell me which.\"",
+  "min_friend": 50,
+  "once_per_day": true
+ },
+ "wealth": [
+  {
+   "price_bp": 9000,
+   "stock_bp": 7500,
+   "add": []
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 11500,
+   "stock_bp": 11500
+  },
+  {
+   "price_bp": 13000,
+   "stock_bp": 12500,
+   "add": [
+    {
+     "id": "goblet_pair",
+     "words": "a pair of goblets with a red thread in the stem",
+     "price": 70,
+     "qty": [
+      1,
+      3
+     ],
+     "use": {
+      "good": [
+       "luxury",
+       3
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "culture": {},
+ "crisis": {
+  "siege": {
+   "price_bp": 15000,
+   "stock_bp": 5000
+  },
+  "famine": {
+   "price_bp": 11000
+  },
+  "fire": {
+   "stock_bp": 5000
+  },
+  "plague": {
+   "hours": {
+    "open": 9,
+    "close": 14
+   }
+  },
+  "war": {
+   "price_bp": 12500,
+   "stock_bp": 7000
+  },
+  "unrest": {
+   "hours": {
+    "open": 9,
+    "close": 15
+   }
+  }
+ }
+}

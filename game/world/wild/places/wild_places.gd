@@ -64,8 +64,21 @@ static func with_acts(base: Dictionary, acts: Dictionary) -> Dictionary:
 			if not m.has(ak):
 				m[ak] = add[ak]
 		out[k] = m
+	for k: String in ["by_biome"]:
+		if acts.has(k):
+			out[k] = acts[k]
 	out["acts"] = acts
 	return out
+
+
+## The scenic places by biome (data/surfacing/scenic.json, docs/cloud/y/SCENIC.md), joined as the nature acts are.
+const SCENIC_REL := "surfacing/scenic.json"
+const SCENIC := "sc:"             # a scenic place's kind: sc:<id>; each stands once in a country
+
+
+## The whole of the wild places' data: the registry's kinds, the scenic places, the nature lane's set pieces.
+static func whole(acts: Dictionary) -> Dictionary:
+	return with_acts(with_acts(load_json(DATA_REL), load_json(SCENIC_REL)), acts)
 
 
 ## The registry's POI ids (data/biomes/_pois.json), in registry order.
@@ -488,9 +501,13 @@ func snap(t: Terrain, x: float, z: float, snap_m: float) -> Vector3:
 
 # ------------------------------------------------------------------ hours and states
 
+## `night` is the dark and `day` is the rest of it (OrientationLine.is_dark, the valley's one rule), so no hour is too dark
+## for work and too bright for stars at once. Dusk and dawn keep their hours in the data's `rules`.
 func in_hours(kind: String, hour: float) -> bool:
 	if kind == "":
 		return true
+	if kind == "night" or kind == "day":
+		return OrientationLine.is_dark(floori(hour * 60.0 + 0.0001)) == (kind == "night")
 	var r: Array = rules.get(kind + "_hours", [0, 24])
 	var a := float(r[0])
 	var b := float(r[1])
@@ -581,7 +598,7 @@ func vars_of(poi: String, states: Array[String]) -> Dictionary:
 		"boon": boon, "boon_text": boon_text(boon), "item": item, "item_name": item_name(item), "item_the": item_the(item),
 		"pay": int(e.get("pay", 5)), "hours": hours, "hours_word": String((data.get("hours_word", {}) as Dictionary).get(hours, hours)),
 		"hours_hint": String((w.get("hours_hint", {}) as Dictionary).get(hours, "")), "lore": String(e.get("lore", "story")),
-		"who": occupant(poi, states),
+		"who": occupant(poi, states), "tale": String(e.get("tale", "")),
 	}
 
 
@@ -698,6 +715,7 @@ func resolve(poi: String, choice_id: String, ctx: Dictionary) -> Dictionary:
 	out["mark"] = bool(eff.get("mark", false))
 	out["rumour"] = String(eff.get("rumour", ""))
 	out["reveal"] = bool(eff.get("reveal", false))
+	out["reveal_n"] = int(eff.get("reveal_n", 0))        # scenic.json: an act that marks so many places of its own accord
 	out["drink"] = float(eff.get("drink", 0.0))          # nature_acts.json: thirst quenched (ValleyNeeds)
 	out["risk"] = (eff.get("risk", {}) as Dictionary).duplicate()   # drawn by the caller (RealmRng)
 	out["trace"] = bool(eff.get("trace", false))         # who camped here: a hook for the road director

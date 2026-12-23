@@ -14,19 +14,17 @@ extends SceneTree
 ## failing outcome too. Planted faults: an act id removed from the catalogue in memory is caught by the same check that
 ## finds the joined acts on the card; a purse off by one copper is caught by the effect check.
 ##
-## Scaffolding, said plainly (as test_town_city_walk.gd): the walked world has no city yet, so a planned city's town
-## record is laid east of Belorgard through the session meta `town_life_extra_towns`; the purse is topped up so the
-## acts can be paid for day after day; the plague is set through `town_life_crises` for the cordon watch.
+## The towns are the country's own (REALM_REGION=1, seed 5, town_drive's COUNTRY rules), in the houses the settlement
+## planner laid: the player does the city's four kinds, then walks to the town that keeps the hospital. Scaffolding, said plainly: the purse is topped up so the acts can be paid for day after day; the
+## cordon watch needs a plague, which no player command can start, so the test writes one into TownLife's reading of
+## the Chronicle's hour (test_town_crises proves that reading with a real siege and a real fire).
 ##
 ## Run: godot --headless --path game --script res://tests/townlife/test_town_joins_a.gd
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const TD := preload("res://tests/townlife/town_drive.gd")
 
-const ORIGIN := Vector3(70.0, 0.0, 60.0)
-const STEP := 9.0
-const COLS := 7
-const SID := "joinsa"
+const SEED := 5
 const MAX_DAYS := 8
 
 ## kind -> the joined acts (the crisis-only act is checked under its crisis).
@@ -49,6 +47,7 @@ var fails := 0
 
 func _initialize() -> void:
 	AudioServer.set_bus_mute(0, true)
+	OS.set_environment("REALM_REGION", "1")
 	_run.call_deferred()
 
 
@@ -57,32 +56,6 @@ func _gate(id: String, ok: bool, what: String, detail := "") -> void:
 	if not ok:
 		fails += 1
 	print("%s %s %s%s" % ["PASS" if ok else "FAIL", id, what, ("  [" + detail + "]") if detail != "" else ""])
-
-
-## A planned city that has all five kinds, its buildings laid on a grid of streets at ORIGIN.
-func _city(seed: int, v: LivingValley) -> Dictionary:
-	var best: Dictionary = {}
-	for i in 40:
-		var rec := TownSizes.synth(seed, "city", i, {"coast": true})
-		rec["wealth"] = 3
-		var town := TownSizes.from_record(rec, TownSizes.synth_chronicle(seed, rec))
-		town["sid"] = SID
-		town["name"] = "Coldharbour"
-		town["crises"] = []
-		var have: Dictionary = {}
-		for b: Dictionary in TownModel.plan_town(seed, town):
-			have[String(b["kind"])] = true
-		var all := have.has("inn")
-		for k: String in JOINS.keys():
-			all = all and have.has(k)
-		if all:
-			best = town
-			break
-	var k := 0
-	for b: Dictionary in (best.get("buildings", []) as Array):
-		b["pos"] = LJ.ground(v, ORIGIN + Vector3(float(k % COLS) * STEP, 0.0, float(k / COLS) * STEP))
-		k += 1
-	return best
 
 
 func _card() -> Control:
@@ -182,14 +155,27 @@ static func missing_on_card(kid: String, ids: PackedStringArray) -> Array:
 	return out
 
 
-func _biz(tl: TownLife, v: LivingValley, kid: String) -> Dictionary:
-	for b: Dictionary in tl.businesses(v):
-		if String(b["sid"]) == SID and String(b["kind"]) == kid:
-			return b
-	return {}
+## The places the player goes, each with an inn: the kinds of JOINS it keeps that no place before it does, the places
+## with the most kinds first. [{name, inn, bizs {kind: business}}]
+func _legs(tl: TownLife, v: LivingValley) -> Array:
+	var towns: Array = tl.towns(v).filter(func(e: Dictionary) -> bool: return bool((e["town"] as Dictionary).get("own_people", false)) and D.kinds_of(e).has("inn"))
+	towns.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["businesses"] as Array).size() > (b["businesses"] as Array).size())
+	var out: Array = []
+	var got: Dictionary = {}
+	for e: Dictionary in towns:
+		var kinds: Dictionary = D.kinds_of(e)
+		var bizs: Dictionary = {}
+		for kid: String in JOINS.keys():
+			if kinds.has(kid) and not got.has(kid):
+				bizs[kid] = kinds[kid]
+				got[kid] = true
+		if not bizs.is_empty():
+			out.append({"name": String((e["town"] as Dictionary)["name"]), "inn": kinds["inn"], "bizs": bizs})
+	return out
 
 
 func _sleep_at_inn(v: LivingValley, inn: Dictionary) -> bool:
+	await D.to_dusk()
 	var t0 := TownLife.now_min(v)
 	await D.go_to(inn)
 	await D.press(&"interact")
@@ -212,7 +198,7 @@ func _next_morning(v: LivingValley, inn: Dictionary) -> bool:
 	for _i in 4:
 		if not await _sleep_at_inn(v, inn):
 			return false
-		if TownLife.today(v) > d0 and TownLife.hour_of(v) < 10.0:
+		if TownLife.today(v) > d0 and TownLife.hour_of(v) >= 5.5 and TownLife.hour_of(v) < 10.0:
 			return true
 	return false
 
@@ -236,7 +222,7 @@ func _do(v: LivingValley, tl: TownLife, b: Dictionary, kid: String, aid: String,
 
 func _run() -> void:
 	D = TD.new(self, "town_joins_a")
-	var j: Dictionary = await D.boot()
+	var j: Dictionary = await D.boot("", SEED, TD.COUNTRY)
 	var v: LivingValley = D.v
 	_gate("JA0", bool(j.get("ok", false)), "Title -> New Journey -> Begin Journey by the buttons boots the valley", str(j))
 	if not bool(j.get("ok", false)):
@@ -247,113 +233,117 @@ func _run() -> void:
 	var seed := int(s.world_seed)
 	var tl: TownLife = ValleyLife.of(v).provider("townlife") as TownLife
 	s.surfaces.credit_coin(slot, 3000)   # scaffolding: a purse for a week of acts (the purse's arithmetic is what is checked)
-	var city := _city(seed, v)
-	_gate("JA1", not city.is_empty(), "a planned city with all five joined kinds and an inn is laid east of Belorgard")
-	if city.is_empty():
+	var orient := ValleyOrientation.of(v)
+	if orient != null and orient.has_method(&"choose"):
+		orient.choose("skip")   # the guided road's offer, set aside by its button
+	var legs := _legs(tl, v)
+	var bizs: Dictionary = {}
+	for leg: Dictionary in legs:
+		bizs.merge(leg["bizs"] as Dictionary)
+	_gate("JA1", bizs.size() == JOINS.size(), "the country's towns keep all five joined kinds, each town with an inn",
+		str(legs.map(func(l: Dictionary) -> String: return "%s: %s" % [l["name"], str((l["bizs"] as Dictionary).keys())])))
+	if bizs.size() != JOINS.size():
 		await _end()
 		return
-	s.set_meta(&"town_life_extra_towns", [city])
-	tl.replan()
-	var inn := _biz(tl, v, "inn")
-	var bizs: Dictionary = {}
-	for kid: String in JOINS.keys():
-		bizs[kid] = _biz(tl, v, kid)
 	# ---- every joined kind's data names where its rules came from
 	var from_ok := true
 	for kid: String in JOINS.keys():
 		from_ok = from_ok and String(TownCatalog.kind(kid).get("from", "")).contains("from the old")
 	_gate("JA2", from_ok, "each joined kind names the old rules its acts came from")
 	# ---- the first evening: a bed at the city's inn, then the days
-	_gate("JA3", await _sleep_at_inn(v, inn), "a night at the city's inn: the player wakes at %.1f h" % TownLife.hour_of(v))
+	_gate("JA3", await _sleep_at_inn(v, legs[0]["inn"]), "a night at the first town's inn: the player wakes at %.1f h" % TownLife.hour_of(v))
 	var lost: Dictionary = {}
 	var pressed_once: Dictionary = {}
 	var rows_bought: Dictionary = {}
 	var planted_done := false
 	var met: Dictionary = {}
-	for day in MAX_DAYS:
-		for kid: String in JOINS.keys():
-			var b: Dictionary = bizs[kid]
-			await D.go_to(b)
-			var hrs := TownModel.hours_of(b, tl.crises_at(v, SID), tl.rhythm_at(v, SID))
-			if bool(hrs.get("shut", false)):   # the town's rest day: this door stays shut until tomorrow
-				print("  day %d: %s is shut for the rest day" % [day, kid])
-				continue
-			var waited := 0
-			var h_w := TownLife.hour_of(v)
-			while not tl.is_open_now(v, b) and waited < 60:   # too early: the player idles by the door (no keys)
-				await D.frames(120)
-				waited += 1
-			if waited > 0:
-				print("  day %d: waited at the %s from %.2f h to %.2f h" % [day, kid, h_w, TownLife.hour_of(v)])
-			if not tl.is_open_now(v, b):
-				continue
-			var pr := LJ.prompt(v)
-			await D.press(&"interact")
-			var ids := LJ.card_ids(v)
-			if not met.has(kid):
-				met[kid] = day
-				var miss := missing_on_card(kid, ids)
-				_gate("JA4-" + kid, pr.contains(String(b["name"])) and miss.is_empty() and not Array(ids).has("act:" + String(CRISIS_ACT[1])),
-					"%s: at the door the HUD names %s; E opens its card with the joined acts" % [kid, String(b["name"])], "missing %s; prompt '%s'" % [str(miss), pr])
-				# a stock row joined from the same rules, bought from the Buy page
-				if ROWS.has(kid) and await _click("buy"):
-					var rid := String(ROWS[kid])
-					var row := TownModel.row_of(b, rid)
-					var before := _snap(v, b)
-					var got := await _click("buy:" + rid)
-					var after := _snap(v, b)
-					var use: Dictionary = row.get("use", {})
-					var landed := (use.has("keep") and int((after["bag"] as Dictionary).get(String(use["keep"]), 0)) == int((before["bag"] as Dictionary).get(String(use["keep"]), 0)) + 1) \
-						or (use.has("buff") and (after["buffs"] as Array).has(String((use["buff"] as Dictionary)["id"])))
-					rows_bought[kid] = got and landed and int(after["money"]) < int(before["money"])
-					_gate("JA5-" + kid, bool(rows_bought[kid]), "%s: bought %s; it lands in the bag or as a buff, paid from the purse" % [kid, String(row.get("words", rid))],
-						"%d -> %d" % [before["money"], after["money"]])
-					await _click("back")
-				# planted: one joined act removed from the catalogue in memory: the card no longer offers it and the check
-				# that passed above reports it missing
-				if kid == "money_changer" and not planted_done:
-					var acts: Array = TownCatalog.kind(kid)["acts"]
-					var idx := -1
-					for i in acts.size():
-						if String((acts[i] as Dictionary)["id"]) == "assay_purse":
-							idx = i
-					var removed: Dictionary = acts[idx] if idx >= 0 else {}
-					if idx >= 0:
-						acts.remove_at(idx)
-					await _click("leave")
-					await D.press(&"interact")
-					var miss2 := missing_on_card(kid, LJ.card_ids(v))
-					if idx >= 0:
-						acts.insert(idx, removed)
-					await _click("leave")
-					await D.press(&"interact")
-					_gate("JA6", idx >= 0 and miss2 == ["assay_purse"] and missing_on_card(kid, LJ.card_ids(v)).is_empty(),
-						"planted: with assay_purse taken out of the data, the card lacks it and the check names it; put back, it is there", str(miss2))
-					# planted: a purse off by one copper is caught by the effect check
-					var a0: Dictionary = TownModel.act_by_id(b, "rate_talk").get("act", {})
-					var snap := _snap(v, b)
-					var fake_after := snap.duplicate(true)
-					fake_after["money"] = int(snap["money"]) - 1
-					fake_after["friend"] = int(snap["friend"]) + 3
-					var fake_out := {"ok": true, "text": "words", "won": null, "applied": []}
-					_gate("JA7", effect_faults(a0, snap, fake_after, fake_out).contains("purse"), "planted: a purse one copper short of what the act says is caught")
-					planted_done = true
-			for aid: String in (JOINS[kid] as Array):
-				if not _enabled("act:" + aid):
+	for li in legs.size():
+		var leg: Dictionary = legs[li]
+		var here: Dictionary = leg["bizs"]
+		for day in MAX_DAYS:
+			for kid: String in here.keys():
+				var b: Dictionary = bizs[kid]
+				await D.go_to(b)
+				var hrs := TownModel.hours_of(b, tl.crises_at(v, String(b["sid"])), tl.rhythm_at(v, String(b["sid"])))
+				if bool(hrs.get("shut", false)):   # the town's rest day: this door stays shut until tomorrow
+					print("  day %d: %s is shut for the rest day" % [day, kid])
 					continue
-				var won: Variant = await _do(v, tl, b, kid, aid, "JA8-%s-%s-d%d" % [kid, aid, day])
-				pressed_once[kid + ":" + aid] = true
-				if won == false:
-					lost[kid] = "%s on day %d" % [aid, day]
-			await _click("leave")
-		var all_lost := true
-		for kid: String in JOINS.keys():
-			all_lost = all_lost and lost.has(kid)
-			for aid: String in (JOINS[kid] as Array):
-				all_lost = all_lost and pressed_once.has(kid + ":" + aid)
-		if all_lost:
-			break
-		_gate("JA9-d%d" % day, await _next_morning(v, inn), "to bed at the inn until the next morning (day %d): wakes at %.1f h" % [day, TownLife.hour_of(v)])
+				var waited := 0
+				var h_w := TownLife.hour_of(v)
+				while not tl.is_open_now(v, b) and waited < 60:   # too early: the player idles by the door (no keys)
+					await D.frames(120)
+					waited += 1
+				if waited > 0:
+					print("  day %d: waited at the %s from %.2f h to %.2f h" % [day, kid, h_w, TownLife.hour_of(v)])
+				if not tl.is_open_now(v, b):
+					continue
+				var pr := LJ.prompt(v)
+				await D.press(&"interact")
+				var ids := LJ.card_ids(v)
+				if not met.has(kid):
+					met[kid] = day
+					var miss := missing_on_card(kid, ids)
+					_gate("JA4-" + kid, pr.contains(String(b["name"])) and miss.is_empty() and not Array(ids).has("act:" + String(CRISIS_ACT[1])),
+						"%s: at the door the HUD names %s; E opens its card with the joined acts" % [kid, String(b["name"])], "missing %s; prompt '%s'" % [str(miss), pr])
+					# a stock row joined from the same rules, bought from the Buy page
+					if ROWS.has(kid) and await _click("buy"):
+						var rid := String(ROWS[kid])
+						var row := TownModel.row_of(b, rid)
+						var before := _snap(v, b)
+						var got := await _click("buy:" + rid)
+						var after := _snap(v, b)
+						var use: Dictionary = row.get("use", {})
+						var landed := (use.has("keep") and int((after["bag"] as Dictionary).get(String(use["keep"]), 0)) == int((before["bag"] as Dictionary).get(String(use["keep"]), 0)) + 1) \
+							or (use.has("buff") and (after["buffs"] as Array).has(String((use["buff"] as Dictionary)["id"])))
+						rows_bought[kid] = got and landed and int(after["money"]) < int(before["money"])
+						_gate("JA5-" + kid, bool(rows_bought[kid]), "%s: bought %s; it lands in the bag or as a buff, paid from the purse" % [kid, String(row.get("words", rid))],
+							"%d -> %d" % [before["money"], after["money"]])
+						await _click("back")
+					# planted: one joined act removed from the catalogue in memory: the card no longer offers it and the check
+					# that passed above reports it missing
+					if kid == "money_changer" and not planted_done:
+						var acts: Array = TownCatalog.kind(kid)["acts"]
+						var idx := -1
+						for i in acts.size():
+							if String((acts[i] as Dictionary)["id"]) == "assay_purse":
+								idx = i
+						var removed: Dictionary = acts[idx] if idx >= 0 else {}
+						if idx >= 0:
+							acts.remove_at(idx)
+						await _click("leave")
+						await D.press(&"interact")
+						var miss2 := missing_on_card(kid, LJ.card_ids(v))
+						if idx >= 0:
+							acts.insert(idx, removed)
+						await _click("leave")
+						await D.press(&"interact")
+						_gate("JA6", idx >= 0 and miss2 == ["assay_purse"] and missing_on_card(kid, LJ.card_ids(v)).is_empty(),
+							"planted: with assay_purse taken out of the data, the card lacks it and the check names it; put back, it is there", str(miss2))
+						# planted: a purse off by one copper is caught by the effect check
+						var a0: Dictionary = TownModel.act_by_id(b, "rate_talk").get("act", {})
+						var snap := _snap(v, b)
+						var fake_after := snap.duplicate(true)
+						fake_after["money"] = int(snap["money"]) - 1
+						fake_after["friend"] = int(snap["friend"]) + 3
+						var fake_out := {"ok": true, "text": "words", "won": null, "applied": []}
+						_gate("JA7", effect_faults(a0, snap, fake_after, fake_out).contains("purse"), "planted: a purse one copper short of what the act says is caught")
+						planted_done = true
+				for aid: String in (JOINS[kid] as Array):
+					if not _enabled("act:" + aid):
+						continue
+					var won: Variant = await _do(v, tl, b, kid, aid, "JA8-%s-%s-%d-d%d" % [kid, aid, li, day])
+					pressed_once[kid + ":" + aid] = true
+					if won == false:
+						lost[kid] = "%s on day %d" % [aid, day]
+				await _click("leave")
+			var all_lost := true
+			for kid: String in here.keys():
+				all_lost = all_lost and lost.has(kid)
+				for aid: String in (JOINS[kid] as Array):
+					all_lost = all_lost and pressed_once.has(kid + ":" + aid)
+			if all_lost:
+				break
+			_gate("JA9-%d-d%d" % [li, day], await _next_morning(v, leg["inn"]), "to bed at the inn until the next morning (day %d): wakes at %.1f h" % [day, TownLife.hour_of(v)])
 	var every := true
 	for kid: String in JOINS.keys():
 		for aid: String in (JOINS[kid] as Array):
@@ -363,15 +353,16 @@ func _run() -> void:
 		_gate("JA11-" + kid, lost.has(kid), "%s: a joined act failed at least once, with its losing effects (%s)" % [kid, String(lost.get(kid, "none"))])
 	# ---- the plague comes: the hospital offers the watch on the cordon, and the keeper says so
 	var hosp: Dictionary = bizs["hospital"]
-	s.set_meta(&"town_life_crises", {SID: [String(CRISIS_ACT[2])]})
 	await D.go_to(hosp)
+	tl.crises_at(v, String(hosp["sid"]))
+	tl._crises[String(hosp["sid"])] = [String(CRISIS_ACT[2])]   # scaffolding (see above): this hour's reading says plague
 	await D.press(&"interact")
 	var body := String(tl.last_card.get("body", ""))
 	var line := String(((TownCatalog.kind("hospital")["words"] as Dictionary)["crisis"] as Dictionary)["plague"])
 	_gate("JA12", Array(LJ.card_ids(v)).has("act:cordon_watch") and body.contains(line.left(30)), "under the plague the hospital offers the cordon watch and the matron says why", body.left(90))
 	await _do(v, tl, hosp, "hospital", "cordon_watch", "JA13")
 	await _click("leave")
-	s.set_meta(&"town_life_crises", {})
+	tl._crises.clear()
 	await D.go_to(hosp)
 	await D.press(&"interact")
 	_gate("JA14", not Array(LJ.card_ids(v)).has("act:cordon_watch"), "the plague over, the cordon watch is no longer offered")

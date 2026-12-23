@@ -1,0 +1,518 @@
+extends SceneTree
+## Cloud DB play, item 1 (docs/cloud/db/PLAY.md): a site dungeon played from door to door by keys, one kind and size a
+## run. New Journey by its buttons (QA's driver, game/tests/qa/qa_play_lib.gd), then W with the camera turned, the mouse
+## buttons for blow and guard, Space's dodge, the quick item, and E only where the HUD shows words.
+## What is not a player's: the kind and size asked for are put behind the region's first mouth (the region of one seed
+## has three sites), he is set down fifteen metres from it, and where to go next is chosen by the proof bot's memory
+## of rooms seen (DelveBot: nearest thing seen and not used, else the nearest room not seen). His hero is New Journey's
+## own, at any tier.
+##   godot --headless --fixed-fps 60 --path game --script res://world/dungeons/db/tools/run_db_play.gd -- \
+##     --kind=crypt --size=den --tier=1 [--cap=<minutes played below, 25>] [--seed=11]
+## Prints one line PLAY_ROW {json}.
+
+const QP := preload("res://tests/qa/qa_play_lib.gd")
+const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
+
+var p: QP
+var bot: DelveBot
+var sd: ValleySiteDungeons
+var slot := 1
+var frames_below := 0
+var last_progress := 0
+var out := {fights = 0, falls = 0, killed_by = [], found = [], no_words = 0, step_fallbacks = 0, lost_s = 0.0, prompts = {}, puzzles_seen = 0, secrets = 0,
+	drinks = 0, swings = 0, guards = 0, way_out = false, out_by_mouth = false, moment = "", toasts = 0, ended = ""}
+
+
+func _initialize() -> void:
+	OS.set_environment("REALM_REGION", "1")
+	AudioServer.set_bus_mute(0, true)
+	create_timer(40000.0, true, false, true).timeout.connect(func() -> void:
+		print("PLAY_FAIL watchdog")
+		quit(2))
+	_run.call_deferred()
+
+
+func _arg(n: String, def := "") -> String:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--%s=" % n):
+			return a.substr(n.length() + 3)
+	return def
+
+
+## Title, New Journey, the seed typed, Begin Journey: by the buttons (as QA's boot_clicks on claude/cloud-qa-play1).
+func _new_journey(tag: String) -> bool:
+	var tmp := OS.get_user_data_dir().path_join("dbplay_" + tag)
+	DirAccess.make_dir_recursive_absolute(tmp)
+	var launcher: RealmLauncher = FD.make_launcher(self, tmp, tag)
+	await _idle(4)
+	var menu := launcher.menu_node
+	var ng := menu.find_child("NewGameButton", true, false) as Button
+	if ng == null:
+		return false
+	ng.pressed.emit()
+	await _idle(3)
+	var spin := menu.find_child("SeedSpin", true, false)
+	if spin is SpinBox:
+		(spin as SpinBox).value = 1
+	await _idle(2)
+	var qb := menu.find_child("WizardQuickBeginButton", true, false) as Button
+	if qb == null:
+		return false
+	qb.pressed.emit()
+	await _idle(8)
+	for _i in 30:
+		await physics_frame
+	p.v = launcher.active_world as LivingValley
+	if p.v == null or p.v.session == null:
+		return false
+	p.j = {"ok": true, "launcher": launcher, "v": p.v, "tmp": tmp}
+	p.t0_tick = p.tick()
+	await p.frames(90)
+	return true
+
+
+func _idle(n: int) -> void:
+	for _i in n:
+		await process_frame
+
+
+func _me() -> Vector3:
+	return p.v.player_actor.global_position
+
+
+func _step(n := 1) -> void:
+	for _i in n:
+		await p.frames(1)
+		frames_below += 1
+
+
+func _run() -> void:
+	var kind := _arg("kind", "crypt")
+	var size := _arg("size", "den")
+	var tier := int(_arg("tier", "1"))
+	p = QP.new(self, "dbplay_%s_%s" % [kind, size])
+	if not await _new_journey(kind + "_" + size):
+		print("PLAY_FAIL boot")
+		quit(1)
+		return
+	var vw: ValleyWorld = p.v.world
+	vw.arrival_timeout_s = 280.0
+	var ent := {}
+	for e: Dictionary in vw.region.design.entrances if vw.region != null else []:
+		if int(e["slot"]) == slot:
+			ent = e
+	if ent.is_empty():
+		print("PLAY_FAIL no mouth")
+		quit(1)
+		return
+	# the kind and size asked for, behind this mouth
+	var roster: Dictionary = p.v.session.ensure_site_dungeon_roster(vw.region.design.plan)
+	var sid := ""
+	for id: Variant in (roster.slots_by_site_id as Dictionary).keys():
+		if int(roster.slots_by_site_id[id]) == slot:
+			sid = String(id)
+	var rec := SiteDungeonRecord.from_dict({site_id = sid, seed = 7000 + int(_arg("seed", "11")) * 131, kind = kind, tier = tier, size = size})
+	var plan := SiteDungeonPlanner.plan(rec, DungeonRoster.resolve_knobs({}))
+	(roster.plans_by_site_id as Dictionary)[sid] = plan
+	sd = vw.site_dungeons
+	if sd != null:
+		sd._drain(slot)
+		sd.unmount(slot)
+	# up to the mouth by W, down by E
+	var m: Vector2 = ent["mouth"]
+	var to_arch := ((ent["pos"] as Vector2) - m).normalized()
+	var from := m - to_arch * 15.0
+	vw.teleport_player(p.v.player_actor, Vector3(from.x, vw.ground_y_at(from.x, from.y) + 0.4, from.y))
+	var t0 := Time.get_ticks_msec()
+	while vw.is_held(p.v.player_actor) and Time.get_ticks_msec() - t0 < 300000:
+		await p.frames(1)
+	var walked := await p.go(Vector3(m.x, 0.0, m.y), 1.0, false)
+	out["to_mouth"] = walked
+	p.look_at(Vector3((ent["pos"] as Vector2).x, 0.0, (ent["pos"] as Vector2).y))
+	await p.frames(10)
+	out["mouth_prompt"] = p.hud_prompt().replace("\n", " / ")
+	await p.key("E")
+	await _descend()
+	sd = vw.site_dungeons
+	if not p.v._in_dungeon or sd.state(slot).is_empty():
+		out.ended = "no_way_in"
+		_finish(kind, size, tier, plan)
+		return
+	# the memory he chooses by
+	var bw := DelveBotWorld.new()
+	bw.session = p.v.session
+	bw.site_dungeons = sd
+	bw.region = RefCounted.new()
+	var cfg := DelveBotRun.config()
+	bot = DelveBot.new(bw, sid, "steady", cfg, {}, 5)
+	bot.plan = plan
+	bot.slot = slot
+	bot.hero = p.v.player_actor
+	var toasts0 := p.toasts.size()
+	var cap := int(float(_arg("cap", "25")) * 3600.0)
+	var refused := {}
+	_enter()
+	while frames_below < cap:
+		if _cleared():
+			break
+		if int(out.falls) >= 4:
+			out.ended = "gave_up"
+			break
+		if not p.v._in_dungeon:
+			if not await _back_in(ent):
+				out.ended = "could_not_go_back"
+				break
+			continue
+		if int(sd.state(slot).level) != bot.level:
+			_enter()
+		if await _fight():
+			continue
+		bot._dirty = true
+		bot._refresh()
+		_see()
+		var task := bot._next_task()
+		if not task.is_empty() and int(refused.get(String(task.id), 0)) < 3:
+			if String(task.kind) == "foe":
+				await _walk(task)
+				refused[String(task.id)] = int(refused.get(String(task.id), 0)) + 1
+				continue
+			if await _walk(task):
+				await _use(String(task.id), String(task.kind))
+			else:
+				refused[String(task.id)] = int(refused.get(String(task.id), 0)) + 1
+				if int(refused[String(task.id)]) >= 3:
+					(bot.mem[bot.level].used as Dictionary)[String(task.id)] = true
+					(bot.mem[bot.level].read as Dictionary)[String(task.id)] = true
+			continue
+		var room := bot._pick_room()
+		if room != "":
+			var here := bot._key_of(_me())
+			var fl := bot._flood_from(here)
+			var goal := here
+			var bd := INF
+			for k: Vector3i in bot._room_cells.get(room, []):
+				if (fl.dist as Dictionary).has(k) and float(fl.dist[k]) < bd:
+					bd = float(fl.dist[k])
+					goal = k
+			if not await _walk({goal = goal, fl = fl, id = room, kind = "room"}):
+				refused[room] = int(refused.get(room, 0)) + 1
+				if int(refused[room]) >= 3:
+					(bot.mem[bot.level].visited as Dictionary)[room] = true
+			else:
+				_see()
+				(bot.mem[bot.level].visited as Dictionary)[room] = true
+			continue
+		var link := bot._pick_link()
+		if link != "":
+			var fl2 := bot._flood_from(bot._key_of(_me()))
+			var g2 := bot._near_key((sd.state(slot).built.link_points as Dictionary)[link] as Vector3i, fl2)
+			if await _walk({goal = g2, fl = fl2, id = link, kind = "link"}):
+				await _use(link, "link")
+				await _descend()
+				_enter()
+				continue
+		if await _seek_foe():
+			continue
+		out.ended = "stood_not_knowing"
+		break
+	if _cleared():
+		out.ended = "cleared"
+		await _leave(plan)
+	elif out.ended == "":
+		out.ended = "time"
+	for i in range(toasts0, p.toasts.size()):
+		var tx := String((p.toasts[i] as Dictionary).text)
+		if tx.begins_with("You take") and (out.found as Array).size() < 12:
+			(out.found as Array).append(tx.left(160))
+	out.toasts = p.toasts.size() - toasts0
+	_finish(kind, size, tier, plan)
+
+
+func _cleared() -> bool:
+	return int(bot.save.site_state(bot.site_id).get("cleared", 0)) == 1
+
+
+func _enter() -> void:
+	bot.level = int(sd.state(slot).level)
+	if not bot.mem.has(bot.level):
+		bot.mem[bot.level] = {visited = {}, peeked = {}, used = {}, searched = {}, spotted = {}, read = {}, dead_ends = {}}
+	bot._dirty = true
+	bot._refresh()
+	_see()
+
+
+## The room he stands in is a room he has seen; what shows itself there he notices as the steady bot does.
+func _see() -> void:
+	var r := sd.room_at(slot, _me())
+	if r == "" or (bot.mem[bot.level].visited as Dictionary).has(r):
+		return
+	bot._cur_room = ""
+	bot._enter_room(r)
+	last_progress = frames_below
+
+
+func _descend() -> void:
+	var t := Time.get_ticks_msec()
+	await p.frames(2)
+	while SiteDescent.is_waiting(p.v) and Time.get_ticks_msec() - t < 180000:
+		await p.frames(1)
+	await p.frames(20)
+
+
+## Along the way to `task.goal` with W held. False when the keys could not bring him there. A fight on the way ends it.
+func _walk(task: Dictionary) -> bool:
+	var path: Array = bot._path_to(task.fl, task.goal)
+	var defeats := int(p.v.get(&"_defeat_seq"))
+	var i := 0
+	while i < path.size():
+		i = mini(i + 3, path.size())
+		var to := bot._world_of(bot._nodes[path[i - 1]])
+		if not await _keys_to(to, 0.45 if i == path.size() else 0.9):
+			return false
+		if int(p.v.get(&"_defeat_seq")) != defeats or not p.v._in_dungeon:
+			return false
+		if _near_foe(9.0):
+			return String(task.kind) == "foe"
+	return true
+
+
+func _keys_to(to: Vector3, stop: float) -> bool:
+	Input.action_press(&"move_forward")
+	var best := INF
+	var since := 0
+	var ok := false
+	for _i in 900:
+		var d := Vector2(to.x - _me().x, to.z - _me().z).length()
+		if d <= stop:
+			ok = true
+			break
+		if d < best - 0.05:
+			best = d
+			since = 0
+		since += 1
+		if since > 90 or not p.v._in_dungeon:
+			break
+		p.look_at(to)
+		await _step()
+	Input.action_release(&"move_forward")
+	if not ok:
+		out.step_fallbacks = int(out.step_fallbacks) + 1
+	return ok
+
+
+## E where the HUD shows words, and what came of it is his to find; no words, no key.
+func _use(id: String, kind: String) -> void:
+	await _step(6)
+	var words := p.hud_prompt()
+	if words == "":
+		# round the spot, as a player does who expects something here
+		for a in 6:
+			var o := _me() + Vector3(sin(a * TAU / 6.0), 0.0, cos(a * TAU / 6.0)) * 0.5
+			await _keys_to(o, 0.15)
+			words = p.hud_prompt()
+			if words != "":
+				break
+	var m: Dictionary = bot.mem[bot.level]
+	if words == "":
+		out.no_words = int(out.no_words) + 1
+		(out.prompts as Dictionary)["(none) " + id.get_slice(":", 0)] = int((out.prompts as Dictionary).get("(none) " + id.get_slice(":", 0), 0)) + 1
+		(m.used as Dictionary)[id] = true
+		(m.read as Dictionary)[id] = true
+		return
+	(out.prompts as Dictionary)[words.get_slice("\n", 0).left(60)] = int((out.prompts as Dictionary).get(words.get_slice("\n", 0).left(60), 0)) + 1
+	await p.key("E")
+	await _step(8)
+	if kind == "s":
+		(m.read as Dictionary)[id] = true
+		if id.begins_with("puzzle:"):
+			out.puzzles_seen = int(out.puzzles_seen) + 1
+			for _k in 14:                          # the key alone: look, then strike it where it can be forced
+				if bot.save.is_puzzle_solved(bot.site_id, id.substr(7)) or p.hud_prompt() == "":
+					break
+				await p.key("E")
+				await _step(6)
+	elif kind == "point":
+		(m.used as Dictionary)[id] = true
+		if id.begins_with("secret:"):
+			out.secrets = int(out.secrets) + 1
+	if p.panel() != "":
+		await p.close_all()
+	last_progress = frames_below
+
+
+func _near_foe(r: float) -> bool:
+	for f: Dictionary in p.foes():
+		if bool(f.get("aggro", false)) and (f.pos as Vector3).distance_to(_me()) < r:
+			return true
+	return false
+
+
+## The nearest foe left on this level, when nothing else is left to do.
+func _seek_foe() -> bool:
+	var fl := bot._flood_from(bot._key_of(_me()))
+	for f: Dictionary in p.foes():
+		var g := bot._key_of(f.feet as Vector3)
+		var n := int(bot._hunted.get(String(f.id), 0))
+		if n < 3 and (fl.dist as Dictionary).has(g):
+			bot._hunted[String(f.id)] = n + 1
+			await _walk({goal = g, fl = fl, id = String(f.id), kind = "foe"})
+			return true
+	return false
+
+
+## Fights whoever has come for him by mouse and guard: guards a tell he sees, dodges the colour no guard holds, strikes
+## when nobody's blow is on its way, drinks when he is low. True when there was a fight.
+func _fight() -> bool:
+	if not _near_foe(9.0):
+		return false
+	out.fights = int(out.fights) + 1
+	var a := p.v.player_actor
+	var defeats := int(p.v.get(&"_defeat_seq"))
+	var guard := false
+	var quiet := 0
+	var start := frames_below
+	var last_foe := ""
+	while frames_below - start < 60 * 150:
+		if a.downed_t >= 0.0 or int(p.v.get(&"_defeat_seq")) != defeats or not p.v._in_dungeon:
+			break
+		var tgt := {}
+		var td := INF
+		var threat := {}
+		for f: Dictionary in p.foes():
+			if not bool(f.get("aggro", false)):
+				continue
+			var d := (f.feet as Vector3).distance_to(a.global_position)
+			if d < td:
+				td = d
+				tgt = f
+			if DungeonBestiary.telegraph_shown(f) and d < 5.0 and float(f.windup_sec) * (1.0 - float(f.windup_frac)) < 0.4:
+				threat = f
+		if tgt.is_empty() or td > 14.0:
+			quiet += 1
+			if quiet > 30:
+				break
+			await _step()
+			continue
+		quiet = 0
+		last_foe = String(tgt.name)
+		if not threat.is_empty():
+			Input.action_release(&"move_forward")
+			p.look_at(threat.feet as Vector3)
+			if bool(threat.get("heavy", false)):
+				Input.action_release(&"block")
+				guard = false
+				Input.action_press(&"dodge")
+				await _step(2)
+				Input.action_release(&"dodge")
+				await _step(14)
+			elif not guard:
+				Input.action_press(&"block")
+				guard = true
+				out.guards = int(out.guards) + 1
+			await _step()
+			continue
+		if guard:
+			Input.action_release(&"block")
+			guard = false
+		if a.hp < a.max_hp * 0.35 and int(out.drinks) < 40:
+			Input.action_release(&"move_forward")
+			var h0 := a.hp
+			Input.action_press(&"use_quick_item")
+			await _step(2)
+			Input.action_release(&"use_quick_item")
+			await _step(40)
+			if a.hp > h0 + 1.0:
+				out.drinks = int(out.drinks) + 1
+		p.look_at(tgt.feet as Vector3)
+		if td > 1.7 + float(tgt.get("radius", 0.4)) * 0.5:
+			Input.action_press(&"move_forward")
+			await _step()
+		else:
+			Input.action_release(&"move_forward")
+			await p.click_left(3)
+			frames_below += 4
+			out.swings = int(out.swings) + 1
+			await _step(10)
+	Input.action_release(&"move_forward")
+	Input.action_release(&"block")
+	if a.downed_t >= 0.0 or int(p.v.get(&"_defeat_seq")) != defeats:
+		out.falls = int(out.falls) + 1
+		(out.killed_by as Array).append(last_foe)
+		var t := 0
+		while (a.downed_t >= 0.0 or p.v._in_dungeon) and t < 3600:
+			await p.frames(1)
+			t += 1
+		await p.frames(60)
+	last_progress = frames_below
+	return true
+
+
+## After a fall he walks back to the mouth he woke by and goes in again.
+func _back_in(ent: Dictionary) -> bool:
+	var m: Vector2 = ent["mouth"]
+	if p.v._is_any_modal_open():
+		await p.close_all()
+	if Vector2(_me().x, _me().z).distance_to(m) > 60.0:
+		return false
+	await p.go(Vector3(m.x, 0.0, m.y), 1.0, false)
+	p.look_at(Vector3((ent["pos"] as Vector2).x, 0.0, (ent["pos"] as Vector2).y))
+	await p.frames(10)
+	await p.key("E")
+	await _descend()
+	if not p.v._in_dungeon:
+		return false
+	_enter()
+	return true
+
+
+## After the clear: the kind's way out from the boss room if he can reach it, then out by the mouth.
+func _leave(plan: Dictionary) -> void:
+	var t0 := frames_below
+	var lid := String(((plan.get("mission", {}) as Dictionary).get("way_out", {}) as Dictionary).get("link", ""))
+	bot._dirty = true
+	bot._refresh()
+	var lps: Dictionary = (sd.state(slot).built as Dictionary).get("link_points", {})
+	if lid != "" and lps.has(lid) and not sd.link_target(slot, lid).is_empty():
+		var fl := bot._flood_from(bot._key_of(_me()))
+		var g := bot._near_key(lps[lid] as Vector3i, fl)
+		if g != Vector3i(-999, -999, -999) and await _walk({goal = g, fl = fl, id = lid, kind = "link"}):
+			await _step(6)
+			out["way_out_prompt"] = p.hud_prompt()
+			await p.key("E")
+			await _descend()
+			out.way_out = int(sd.state(slot).level) == 0
+			_enter()
+	var fl2 := bot._flood_from(bot._key_of(_me()))
+	var g2 := bot._key_of(sd.entry_world(slot))
+	if (fl2.dist as Dictionary).has(g2) and await _walk({goal = g2, fl = fl2, id = "mouth", kind = "room"}):
+		await _step(6)
+		out["mouth_out_prompt"] = p.hud_prompt()
+		await p.key("E")
+		await p.frames(60)
+	out.out_by_mouth = not p.v._in_dungeon
+	out["out_s"] = roundi((frames_below - t0) / 60.0)
+
+
+func _finish(kind: String, size: String, tier: int, plan: Dictionary) -> void:
+	var rooms := 0
+	var seen := 0
+	for L: Dictionary in plan.levels:
+		rooms += (L.rooms as Dictionary).size()
+	if bot != null:
+		for lv: Variant in bot.mem.keys():
+			seen += ((bot.mem[lv] as Dictionary).visited as Dictionary).size()
+		var st: Dictionary = bot.save.site_state(bot.site_id)
+		out["boss_slain"] = int(st.get("boss_slain", 0)) == 1
+		out["secrets_opened"] = (st.get("secrets_opened", []) as Array).size()
+		out["puzzles_solved"] = (st.get("puzzles_solved", []) as Array).size() if st.get("puzzles_solved") is Array else 0
+	out["kind"] = kind
+	out["size"] = size
+	out["tier"] = tier
+	out["levels"] = (plan.levels as Array).size()
+	out["rooms"] = "%d/%d" % [seen, rooms]
+	out["minutes"] = snappedf(frames_below / 3600.0, 0.1)
+	out["errors"] = p.trap.count
+	out["error_lines"] = p.trap.lines.slice(0, 3)
+	print("PLAY_ROW " + JSON.stringify(out))
+	p.finish()
+	quit(0)
