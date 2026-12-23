@@ -1,4 +1,4 @@
-# Result 1223_155033_worldgen (part, 5 to come, 16:01 UTC, by GT3)
+# Result 1223_155033_worldgen (part, 4 to come, 16:02 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 0569b1cf7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_biome_flora does not parse on 0569b1cf: lines 148 and 149 use `what`, which nothing declares** (beside `var at := {}` it wants `var what := {}`). test_every_script_loads names it as well. I run a scratch copy with that one line added (REPAIRED_COPY).
@@ -6,13 +6,27 @@
 
 **test_region_lands, medium, 40 seeds: the tundra of seed 22 still, 0.56, unchanged since cc6e5360.** Why it is never reached: the planner wears a wide land back from four fitting lands on, and here only three fit ("lands_fit": 3); the test counts five names, a strange land and an overlay among them (RES_1223_150029_worldgen.md).
 
-0 pass, 3 not; SCRIPT ERROR 2; leaks at exit: none
+**test_region_plan: only the three RGN-D3 digests differ, and they are new again:** they had stood still from 6c4a625e to ab13c99e and moved with this merge (natural slopes, cf221e33's changes to the lands). One run, not blessed here:
+```
+seed1_default bca86000741a51e63ddc77abaff807273193395af7be5263760d4632efc3560a
+seed7_default 62c6e637c508618671066dbb002f7e7833dce5b6ed6cc91506b6c05ca51864e1
+seed424242_tiny_cold be1ebb4ba91915eaeed8752243e9dd4b3d67c274b6b66e994e87a80d1f456945
+```
+
+0 pass, 4 not; SCRIPT ERROR 2; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_biome_looks | **red** | 91 | 2.2 | 3 |
 | test_every_script_loads | **red** | 103 | 2.2 | 2 |
 | test_region_lands_seeds_40_sizes_medium | **red** | 108 | 2.1 | 3 |
 | test_region_plan | **red** | 67 | 2.1 | 3 |
+
+test_biome_looks:
+```
+FAIL border mixed_forest/witchwood: the colour changes over >= 20 m (13 m)
+FAIL: 30 passed, 1 failed
+```
 
 test_every_script_loads:
 ```
