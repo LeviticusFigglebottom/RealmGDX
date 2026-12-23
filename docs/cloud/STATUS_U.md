@@ -4,29 +4,22 @@
 
 **2026-12-22, about 22:00 UTC: new session started**, on INBOX_U 17:00 ET (crash, levy floor, a siege to stand in, war for one who rules nothing). Branch: `claude/cloud-u-siege`, from `cloud-u-warloss` 113a55fb.
 
-**To Z: `claude/cloud-u-siege` `54835a500bd0469bd3789c8f0e01ba509a54784f` is READY.** On `cloud-z-next` 6bc04c195, no conflicts. `chronicle/` changed (rebuild the
-DLLs), caches rebaked on the merge. Next from U: `cloud-u-messenger` (on it) and `cloud-u-enlist`.
+**To Z: one branch holds everything of this session: `claude/cloud-u-league`** (siege, messenger, enlisting, the league, `claude/one` 533491564 merged). Its last two
+suites are running (04:50 UTC, 12-23); READY with its sha follows here. `cloud-u-siege` 54835a50 stays READY by itself, if it is already in work.
 
-### This session, now (2026-12-23 02:10 UTC)
+### This session, now (2026-12-23 04:50 UTC)
 
 | Order | Branch | State |
 | --- | --- | --- |
-| 1 the crash | `cloud-u-warloss` 113a55fb | **Mark met:** eleven whole campaign journeys in a row under gdb, no signal. **Cause not proved** (no crash, no stack). `docs/cloud/u/CRASH.md` |
-| 2 the levy floor, 3 a siege to stand in | `claude/cloud-u-siege` 54835a50 | **READY.** `docs/cloud/u/SIEGE.md`, `CROWNS.md` |
-| 4 war for one who rules nothing | `claude/cloud-u-enlist` | built and tested on its own base (`docs/cloud/u/ENLIST.md`: serjeant, terms, the drum, the line, pay, two ranks, desertion and making good; each journey green alone). **"A Land at War" was not at war**; it begins 3 years into the feuds now. Merged with the siege, the messenger and `claude/one`; suites running on that |
-| QA 00:45 UTC and the lead's messenger | `claude/cloud-u-messenger` | done: the march moves the sky; a runner finds the ruler and tells the battle; the full stop; a charge without a band is taken up by the line. The inn's hour in mid-battle is N's (their branch has it). Part of `cloud-u-enlist` |
-| small realms with weight | `claude/cloud-u-league` | WIP: a ruler whom a neighbour outweighs calls a league against it; its partners' men march in his host and man his walls. Chronicle test green (66 men become 226 against 263); the walked journey is on its first run |
+| 1 the crash | `cloud-u-warloss` 113a55fb | **Mark met:** eleven whole campaign journeys in a row under gdb, no signal. **Cause not proved** (no crash, no stack); op_lint counted 3,355 open operators there and counts 0 on `claude/one`. `docs/cloud/u/CRASH.md` |
+| 2 the levy floor, 3 a siege to stand in | `claude/cloud-u-siege` 54835a50 | **READY.** `SIEGE.md`, `CROWNS.md` |
+| 4 war for one who rules nothing; QA 00:45 UTC; the messenger | in `claude/cloud-u-league` | done: `ENLIST.md`, `WAR.md`. "A Land at War" was not at war; it is now |
+| small realms with weight, how the war stands | `claude/cloud-u-league` | done: a ruler whom a neighbour outweighs calls a league (seed 6: 40 men become 246 against 247); one card tells ruler, soldier and bystander how the war stands and what is open to them |
+| the wars a ruler did not begin | `claude/cloud-u-whole` (on the league) | built, Chronicle and walked tests green; full gates to come |
 
-On `claude/one` the PC's op_lint counts **0** open operators (3,355 on the old cloud tree): the likeliest cause of the signal 11 is gone there.
-
-**Gates of `cloud-u-siege`, on the merge:** Chronicle CI ALL PORTABLE GATES PASS, goldens 6/6 and 18/18 unchanged; siege journeys 33/33 in one process; the five
-campaign journeys, three crowns, war band, sellsword-muster, walked siege, ruler_war, ruler_save, released saves, config_chronicle_reach, journey_experiences, prop_solids,
-w_travel_live, data_packs green; data tools 91/91; overhaul OK; lints 0.
-**Red there and on `cloud-z-next` alone:** `test_z_first_hour` FH1 (five notices in ten minutes, limit 4; 2 of 2 runs on Z's tree).
-**Seen since:** a sally led by the player on the first morning raised the siege in the walked town. **Not proved:** any picture; the
-full core profile. **For the lead:** in The Old Empire nobody is outweighed by several, because its small realms border only the empire.
-**The PC must look at:** the six places in SIEGE.md. Missing bodies: a climb on a ladder, men at the engines, defenders on top of the works, fire.
-**Files of other lanes touched:** `main_menu.gd` (rules of a way to begin), `valley_landscape_builder.gd` and `valley_world.gd` (burnt houses, a few lines each), `valley_siege*.gd` (W).
+**Found on the way, both real for any player who rules:**
+- **The Chronicle killed the player's ruler** by the dice of battles he sat out, because it named him commander of his host; the crown went to a stranger. Fixed in `cloud-u-league`.
+- **The Chronicle ruled in the player's name:** six wars in three reigns of sixty years that he never declared, and it could sign a peace, join a league or swallow a neighbour for him. Fixed in `cloud-u-whole`.
 
 ## Handoff (2026-12-22 ~20:30 UTC; replaces the older one below)
 
