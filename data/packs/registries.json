@@ -3569,6 +3569,11 @@
    "collections": []
   },
   {
+   "id": "ai.valley_hands",
+   "match": "ai/valley_hands.json",
+   "collections": []
+  },
+  {
    "id": "themes.theme",
    "match": "themes/*/theme.json",
    "collections": []
