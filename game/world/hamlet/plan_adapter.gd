@@ -28,8 +28,6 @@ extends RefCounted
 ##   Use `HamletPalette.build_remap(src_pal, dst_pal)` or `dst_pal.remap_volume(pf.vol, pf.pal)` before blitting
 ##   into the hamlet `VoxelVolume` so solid/sway/glow flags and material groups map 1-to-1 with zero corruption.
 
-const CULTURE_ORDER := [&"hearthfolk", &"fjordfolk", &"imperial", &"clanfolk", &"fenfolk", &"steppe_riders",
-		&"wellfolk", &"canopy_kin", &"hedgefolk", &"forgefolk", &"goblin_warren"]
 const FACING_DIRS := {
 	south = Vector3i(0, 0, 1),
 	north = Vector3i(0, 0, -1),
@@ -116,10 +114,7 @@ static func resolve_has_door(rec: Dictionary) -> bool:
 
 
 static func culture_id(c: Variant) -> StringName:
-	if c is int:
-		return CULTURE_ORDER[clampi(int(c), 0, CULTURE_ORDER.size() - 1)]
-	var s := StringName(str(c))
-	return s if s in CULTURE_ORDER else &"hearthfolk"
+	return CultureRegistry.builders_of(c)
 
 
 static func wealth_int(x: Variant) -> int:

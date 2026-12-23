@@ -356,7 +356,7 @@ static func chronicle_sets(ov: Dictionary) -> Dictionary:
 		var kd: Dictionary = defs.get(k, {})
 		if kd.is_empty() or String(kd.get("scope", "world")) != "world" or String(kd.get("type", "")) == "macro":
 			continue
-		sets[k] = _chronicle_text(String(kd.get("type", "")), DataPacks.chronicle_value(kd, ov[kv]))
+		sets[k] = _chronicle_text(String(kd.get("type", "")), ov[kv])      # packs' ids and all: CultureRegistry.told decides what the core gets
 	return sets
 
 

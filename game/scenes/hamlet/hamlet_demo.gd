@@ -587,8 +587,12 @@ func load_history(p_ignite_year: int) -> bool:
 		years = hamlet_years,
 		ignite_year = ignite_year,
 		auto_hamlet = not _settlement_explicit,
-		sets = preload("res://core/journey_knobs.gd").chronicle_sets(hamlet_overrides),
+		sets = {},
 	}
+	var tell := CultureRegistry.told(hamlet_preset, preload("res://core/journey_knobs.gd").chronicle_sets(hamlet_overrides))
+	cfg["sets"] = tell["sets"]
+	if CultureRegistry.is_told(tell["plan"]):
+		cfg["schema"] = tell["schema"]
 	if ignite_year >= 0:
 		cfg["intensity"] = 200
 		cfg["delay_h"] = 6

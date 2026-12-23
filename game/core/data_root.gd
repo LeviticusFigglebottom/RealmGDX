@@ -135,6 +135,18 @@ static func biomes_dir() -> String:
 	return path("biomes")
 
 
+## Every land id a rule may name, sorted: the registry's (data/biomes/_index.json) with what packs and the country add. The one
+## list for whoever checks a rule (GameSession, ConfigOverrideValidator).
+static func biome_ids() -> Array[String]:
+	var out: Array[String] = []
+	var idx: Variant = load_json("biomes/_index.json")
+	for e: Variant in (idx as Dictionary).get("biomes", []) if idx is Dictionary else []:
+		if e is Dictionary and String((e as Dictionary).get("id", "")) != "" and not out.has(String((e as Dictionary)["id"])):
+			out.append(String((e as Dictionary)["id"]))
+	out.sort()
+	return out
+
+
 ## Loads and parses a JSON file relative to DataRoot (or an absolute/res:// path).
 ## Returns null when missing or invalid JSON.
 ##

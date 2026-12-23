@@ -146,7 +146,7 @@ func _load_schema(path: String) -> Dictionary:
 	_values.clear()
 	for k in root["knobs"]:
 		if k is Dictionary and k.has("key") and k.has("type"):
-			var kd: Dictionary = _normalize_knob_def(k)
+			var kd: Dictionary = _normalize_knob_def(CultureRegistry.open_rule(k))
 			var key := String(kd["key"])
 			knobs_ordered.append(kd)
 			knobs_by_key[key] = kd
@@ -830,7 +830,8 @@ func run_forecast(seed := -1, preview_years := 0, extra_sets := {}) -> Dictionar
 	ch.set_threads(4)
 	var sets := build_chronicle_sets(extra_sets)
 	var ppath := get_preset_path(active_preset_id)
-	var created: bool = bool(ch.create_with(ppath, use_seed, schema_path, sets))
+	var tell := CultureRegistry.told(active_preset_id, sets, schema_path)
+	var created: bool = bool(ch.create_with(ppath, use_seed, String(tell["schema"]), tell["sets"]))
 	var err := String(ch.get_error())
 	var raw_report := String(ch.get_rule_report())
 	var parsed := parse_rule_report(raw_report)
@@ -1868,7 +1869,7 @@ func _deep_copy_typed(kd: Dictionary, val: Variant) -> Variant:
 
 func _to_chronicle_json_value(key: String, raw_val: Variant) -> String:
 	var ktype := String((knobs_by_key.get(key, {}) as Dictionary).get("type", ""))
-	var val: Variant = DataPacks.chronicle_value(knobs_by_key.get(key, {}) as Dictionary, raw_val)   # B8: pack biomes stay GDScript-side
+	var val: Variant = raw_val      # packs' ids and all: CultureRegistry.told decides what the core gets
 	if ktype == "int":
 		return str(int(val))
 	if ktype == "int_range" and val is Array and (val as Array).size() == 2:

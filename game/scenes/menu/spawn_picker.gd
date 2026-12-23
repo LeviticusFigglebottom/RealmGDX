@@ -1169,6 +1169,10 @@ func _culture_meta_for(culture_idx: int, settlement_id: int) -> Dictionary:
 	var n := _cultures_ordered.size()
 	if n == 0:
 		return {"id": "hearthfolk", "style_family": "anglo"}
+	var id := CultureRegistry.id_of(culture_idx)
+	for row: Dictionary in _cultures_ordered:
+		if id != "" and String(row["id"]) == id:
+			return row
 	var idx := posmod(culture_idx if culture_idx >= 0 else settlement_id, n)
 	return _cultures_ordered[idx]
 

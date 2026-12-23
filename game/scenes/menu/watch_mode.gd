@@ -73,12 +73,14 @@ func start_world(preset_id: String, seed: int, overrides_sets := {}, custom_sche
 	# Lane M live cadence (SIM_CONTRACT §20.9): a New Journey adopts this world, so the live knobs are set here when
 	# LiveCadence is on (they act only after a player joins; watching the history is unchanged).
 	overrides_sets = LiveCadence.with_live_sets(overrides_sets)
-	var ok: bool = bool(inst.create_with(pp, seed, sp, overrides_sets))
+	var tell := CultureRegistry.told(preset_id, overrides_sets, sp)
+	var ok: bool = bool(inst.create_with(pp, seed, String(tell["schema"]), tell["sets"]))
 	if not ok:
 		_last_error = String(inst.get_error())
 		return {"ok": false, "error": _last_error, "rule_report": String(inst.get_rule_report())}
 
 	ch = inst
+	CultureRegistry.begin(tell["plan"])        # the settlement picker names this world's peoples
 	active_preset_id = preset_id
 	active_seed = seed
 	_schema_path = sp

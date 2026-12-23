@@ -741,6 +741,7 @@ func _current_chronicle_tick() -> int:
 func _adopt_wizard_chronicle(ch: Object, overrides: Dictionary, threads: int) -> void:
 	game_session.chronicle = ch
 	game_session.bus.chronicle = ch
+	CultureRegistry.begin(CultureRegistry.plan(overrides))
 	game_session.world_seed = int(ch.call(&"get_seed")) if ch.has_method(&"get_seed") else world_seed
 	game_session.preset_name = preset_name
 	game_session.config_overrides = overrides.duplicate(true)
@@ -3802,6 +3803,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			out["own_rules"] = _session.own_rules.duplicate(true)
 		if not _session.pack_preset.is_empty():
 			out["pack_preset"] = _session.pack_preset.duplicate(true)
+		if not CultureRegistry.record().is_empty():
+			out["pack_peoples"] = CultureRegistry.record()
 		if _session.weather_sim != null:
 			out["weather_state"] = _session.weather_sim.export_state_dict(true)
 		if _session.m9_world != null and not _session.m9_world.active_slots().is_empty():
@@ -4043,6 +4046,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			return "TRVL.own_rules must be a Dictionary"
 		if vs.has("pack_preset") and not (vs["pack_preset"] is Dictionary):
 			return "TRVL.pack_preset must be a Dictionary"
+		if vs.has("pack_peoples") and CultureRegistry.fault(vs["pack_peoples"]) != "":
+			return "TRVL.pack_peoples " + CultureRegistry.fault(vs["pack_peoples"])
 		if vs.has("journey") and not (vs["journey"] is Dictionary):
 			return "TRVL.journey must be a Dictionary"
 		for nk: String in ["world_seed", "home_land_seed", "ground_rev", "jump_in_year", "active_settlement_id"]:

@@ -150,7 +150,7 @@ static func resolve_culture_id(raw_culture: Variant, biome_id: StringName, cultu
 		var skey := str(raw_culture)
 		if culture_map.has(skey):
 			return resolve_culture_id(culture_map[skey], bid)
-		return fallback
+		return StringName(CultureRegistry.id_of(raw_culture)) if CultureRegistry.id_of(raw_culture) != "" else fallback
 	if raw_culture is StringName or raw_culture is String:
 		var s := String(raw_culture).strip_edges().to_lower()
 		if s == "" or s.is_valid_int():
