@@ -72,20 +72,27 @@ func _go() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("kinds="):
 			only = Array(a.trim_prefix("kinds=").split(","))
-	var j := await LJ.begin(self, "pleas")
-	if not bool(j.ok):
-		_ok("PL0", false, "New Journey", j.error)
-		quit(1)
-		return
-	v = j.v
-	vp = ValleyLife.of(v).provider("pleas") as ValleyPleas
-	await _to_hour(10.0)
-	ValleyManor.of(v.session).purse_move(v.local_slot, 1200)
-	await _run(only)
+	for w: Array in _worlds():
+		if w.size() > 2 and not only.is_empty() and not (String(w[2]) in only):
+			continue
+		var j := await LJ.begin(self, "pleas_%s_%d" % [w[0], w[1]], String(w[0]), int(w[1]))
+		if not bool(j.ok):
+			_ok("PL0", false, "New Journey", j.error)
+			break
+		v = j.v
+		vp = ValleyLife.of(v).provider("pleas") as ValleyPleas
+		await _to_hour(10.0)
+		ValleyManor.of(v.session).purse_move(v.local_slot, 1200)
+		await _run([w[2]] if w.size() > 2 else only)
+		await LJ.finish(self, j)
 	_ok("PL9", trap.count == 0, "0 SCRIPT ERROR", trap.lines)
-	await LJ.finish(self, j)
 	print("PLEAS LIVE: %d/%d passed" % [_checks - _failed, _checks])
 	quit(_failed)
+
+
+## preset, seed, [the kinds asked there]
+func _worlds() -> Array:
+	return [["old_empire", 11]]
 
 
 func _day() -> int:
@@ -125,7 +132,7 @@ func _ask_for(kind: String, variant: String, drawn := "") -> String:
 	var home := AwayTown.home_of(v.session)
 	for q: Dictionary in bd.density.beat_engine.get_quests_by_state("active"):
 		if not _book().has(String(q["quest_id"])) or String(_book()[String(q["quest_id"])]["state"]) == "open":
-			bd.density.resolve_quest_moot(String(q["quest_id"]), "the reeve", "The reeve settled it.")
+			bd.density.resolve_quest_moot(String(q["quest_id"]), "the reeve", "The reeve resolved the trouble on their own.")
 	for _i in 40:
 		bd.density.director_bypass = true
 		var r: Dictionary = bd.density.try_spawn_situation(kind, home)
@@ -140,20 +147,23 @@ func _ask_for(kind: String, variant: String, drawn := "") -> String:
 				PleaBook.close(trial, "surety", 0, v.session.world_seed)
 			if String(trial["after"]) == drawn:
 				return qid
-		bd.density.resolve_quest_moot(qid, "the reeve", "The reeve settled it.")
+		bd.density.resolve_quest_moot(qid, "the reeve", "The reeve resolved the trouble on their own.")
 	return ""
 
 
 ## Walks to where `role` of the run stands and presses the key. "" or what went wrong.
 func _speak(qid: String, role: String, after := false) -> String:
 	var at := Vector3.INF
-	for s: Dictionary in vp.spots(v):
-		if String(s["qid"]) == qid and String(s["role"]) == role and bool(s["after"]) == after:
-			at = s["pos"]
-	if at == Vector3.INF:
-		return "%s stands nowhere" % role
 	var who := String(_book()[qid]["people"][role]["name"])
-	LJ.stand(v, at + Vector3(4.0, 0.0, 0.0))
+	for _go_there in 3:                                 # about there, and then, near it, exactly there
+		for s: Dictionary in vp.spots(v):
+			if String(s["qid"]) == qid and String(s["role"]) == role and bool(s["after"]) == after:
+				at = s["pos"]
+		if at == Vector3.INF:
+			return "%s stands nowhere" % role
+		LJ.stand(v, at + Vector3(4.0, 0.0, 0.0))
+		for _i in 3:
+			await physics_frame
 	for off: Vector3 in [Vector3(1.4, 0, 0), Vector3(0, 0, 1.4), Vector3(-1.4, 0, 0), Vector3(0, 0, -1.4)]:
 		await LJ.walk_to(self, v, at + off, 0.0)
 		LJ.face(v, at)
@@ -239,6 +249,11 @@ func _run(only: Array) -> void:
 				LJ.press_card(v, "close")
 				await process_frame
 				continue
+			var before := _purse()
+			v.session.deeds.reconcile_purse(v.local_slot)       # what the hours before took out of a purse's copy is not this button's
+			if _purse() != before:
+				print("  (the purse was %+d behind before '%s')" % [_purse() - before, st[1]])
+				money += _purse() - before
 			var w := PleaBook.way(run, String(st[1]))
 			var spec := vp.card_spec(v)
 			for m: String in ["cost", "pay"]:

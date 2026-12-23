@@ -256,6 +256,7 @@ func open_board() -> Dictionary:
 	var s := _session()
 	var bd := _board()
 	var rows: Array = bd.notices(player_slot)
+	ValleyPleas.saw(s, player_slot, rows.slice(0, 5))    # cloud MQ: what he read here and leaves, somebody tells him the end of
 	var choices: Array = []
 	var facts: Array = []
 	for n: Dictionary in rows.slice(0, 5):

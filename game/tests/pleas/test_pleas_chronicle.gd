@@ -17,7 +17,18 @@ const WAYS := {
 	"caravan_missing": {"stuck": [["g", ""], ["d", "axle"]], "robbed": [["g", ""], ["h", "toll"]]},
 	"threat": {"band": [["w", ""], ["s", "draw"]], "": [["w", ""], ["s", "bait"]]},
 }
-const MOST_DAYS := 700
+const MOST_DAYS := 420
+
+
+## Worlds whose Chronicle opens one of the kind in the town within the year (-- find).
+func _worlds() -> Array:
+	if "find" in OS.get_cmdline_user_args():
+		var all: Array = []
+		for pr: String in ["shattered_provinces", "old_empire", "frontier_colonies"]:
+			for sd in [1, 2, 3, 4, 5, 6]:
+				all.append([pr, sd])
+		return all
+	return [["shattered_provinces", 1, "feud"], ["frontier_colonies", 1, "feud, one house"], ["old_empire", 4, "debt"], ["old_empire", 5, "missing_person"], ["frontier_colonies", 1, "caravan_missing"], ["shattered_provinces", 7, "threat"]]
 
 
 func _open_here(kind: String) -> Dictionary:
@@ -79,6 +90,17 @@ func _do(qid: String, steps: Array) -> Array:
 
 
 func _run(only: Array) -> void:
+	if "find" in OS.get_cmdline_user_args():         # which day each kind first opens in the town: how _worlds was chosen
+		var got := {}
+		var ch: Object = v.session.chronicle
+		for d in MOST_DAYS:
+			for q: Dictionary in ch.call(&"get_active_situations", AwayTown.home_of(v.session)):
+				var k := "%s/%d" % [q.get("kind_token", ""), int(q.get("subkind", 0))]
+				if not got.has(k):
+					got[k] = d
+			ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1440)
+		print("F %s %d %s" % [v.session.preset_name, v.session.world_seed, got])
+		return
 	var ended: Array = []
 	for kind: String in WAYS:
 		if not only.is_empty() and not (kind in only):
@@ -113,11 +135,11 @@ func _run(only: Array) -> void:
 		_ok("PC1" if String(run["scene"]) != "threat" else "PC4", bad.is_empty() and String(run["state"]) == "ended" and String(row.get("state_token", "")) == "resolved" and bool(row.get("player_linked", false)),
 			"%s, open after %d days: %s" % [run["scene"], (int(v.session.chronicle.call(&"get_tick")) - t0) / 1440, run["end"]], [bad, names, row.get("state_token", ""), row.get("why", []), run["sum"]])
 		ended.append(qid)
-	if only.is_empty() or "feud" in only:
+	if "feud, one house" in only:
 		var sit2 := await _wait_for("feud")
 		var qid2 := "q_%d" % int(sit2.get("id", 0))
 		if sit2.is_empty():
-			_ok("PC2", false, "no second feud")
+			_ok("PC2", false, "no feud")
 		else:
 			v.session.quest_board.accept(v.local_slot, qid2)
 			vp.sync(v)
@@ -136,4 +158,4 @@ func _run(only: Array) -> void:
 				if await _speak(last_id, String(s["role"]), true) == "":
 					said = String(vp.card_spec(v)["body"])
 					LJ.press_card(v, LJ.card_ids(v)[0])
-	_ok("PC3", said != "", "a week later", said)
+	_ok("PC3", said != "", "%s: a week later" % [only], said)

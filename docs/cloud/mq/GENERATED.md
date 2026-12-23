@@ -133,3 +133,11 @@ grain for other towns.
 | shortage, away | not doable | the carter lane's |
 | succession, plot, heresy, siege (director's) | not doable, not true | not offered; the great lines, W's war and U's realm have the true ones |
 
+## 4. What he leaves to others (G131)
+
+A notice he has read on the board, been offered in a talk or taken, and which others end or nobody does, is told him by a
+townsman: the first he speaks with that day, else, from the day after, one who passes within nine metres says it in one short line.
+Who did it and how is read off the quest: the director's moot names its solver ("The town watch"), the Chronicle's moot is what its
+event says (the lender let it go, the two made it up, the cart came in), a term that ran out is nobody. One such word a day, none on
+his first evening, none more than six days old, none about what he did himself. Other towns' grain counts too.
+

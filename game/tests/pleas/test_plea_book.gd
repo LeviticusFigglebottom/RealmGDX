@@ -8,6 +8,8 @@ extends SceneTree
 ##   PB5  the word a week later: not before, not after its weeks, by the end he chose
 ##   PB6  the book through JSON is the book; a scene no longer known is let go; a bad one is refused
 ##   PB7  the board offers what can be ended here and nothing else; PLANTED: as before, it offers a siege
+##   PB8  what he left: who ended it and how, read off the quest; one word a day, none on the first evening, none stale, none about
+##        what he never saw or did himself; called in the street only from the day after; PLANTED: silence
 ##   godot --headless --path game --script res://tests/pleas/test_plea_book.gd
 
 var _failed := 0
@@ -104,6 +106,16 @@ func _theme(th: String) -> void:
 				n += 1
 				if w.contains("{") or w.contains("}") or w.length() > 330:
 					faults.append("%s/%s: %s" % [k, vr, w])
+	for k: String in d["left"]:
+		for how: String in d["left"][k]:
+			var pair: Array = d["left"][k][how]
+			for one: String in pair:
+				var r2 := args_all()
+				var t := one.format(r2)
+				all.append(t)
+				n += 1
+				if t.contains("{") or t.length() > 200 or (one == pair[1] and ("Wilmot: " + t).length() > 58):
+					faults.append("left %s/%s: %s" % [k, how, t])
 	if th != "fantasy":                      # its own words: nobody there has a loom, a mill, a wagon or a reeve
 		for w: String in ["loom", " mill ", "wagon", "copper", "reeve", "ledger", "smith", "axle", "sheep", "pedlar", "watch,", "chest", "calf", "geese", "Item"]:
 			for t: String in all:
@@ -112,7 +124,51 @@ func _theme(th: String) -> void:
 	_ok("PB2", faults.is_empty() and n > 200, "%s: %d sentences whole" % [th, n], faults)
 
 
+static func args_all() -> Dictionary:
+	var r := {"By": "The town watch", "by": "the town watch", "item": "a keepsake", "Item": "A keepsake", "place": "Fenarfell"}
+	for k: String in ["a", "b", "k", "x", "g", "w", "s"]:
+		r[k] = "Aldwin"
+	return r
+
+
+func _left() -> void:
+	var b := PleaBook.new()
+	b.left_of(0)["first_day"] = 5
+	var mo := _q("shortage", 1)
+	mo.merge({"state": "moot", "settlement_name": "Fenarfell", "moot_cause": "The town watch resolved the trouble in Fenarfell on their own."})
+	var fa := _q("shortage", 2)
+	fa.merge({"state": "failed", "settlement_name": "Ostmark", "subject_ids": []})
+	var his := _q("shortage", 3)
+	his.merge({"state": "resolved", "settlement_name": "Home", "player_linked": true, "subject_ids": []})
+	b.look_back(0, mo, 5)                                    # he never saw it
+	var unseen := b.left_word(0, 6).is_empty()
+	for q: Dictionary in [mo, fa, his]:
+		b.saw(0, String(q["quest_id"]))
+		b.look_back(0, q, 5)
+	var evening := b.left_word(0, 5).is_empty()
+	var one := b.left_word(0, 6)
+	b.left_told(0, 6)
+	var twice := b.left_word(0, 6).is_empty()
+	var two := b.left_word(0, 7)
+	b.saw(0, "q_9")
+	var late := _q("shortage", 9)
+	late.merge({"state": "moot", "settlement_name": "X", "subject_ids": []})
+	b.left_told(0, 7)
+	b.look_back(0, late, 8)
+	var called := [b.left_word(0, 8, true).is_empty(), b.left_word(0, 9, true).is_empty()]
+	PleaBook.planted_silent = true
+	var silent := b.left_word(0, 9).is_empty()
+	PleaBook.planted_silent = false
+	var back := PleaBook.new()
+	back.from_dict(0, JSON.parse_string(JSON.stringify(b.to_dict(0))))
+	var same := JSON.stringify(back.to_dict(0)) == JSON.stringify(b.to_dict(0))
+	var stale := b.left_word(0, 20).is_empty()
+	_ok("PB8", unseen and evening and String(one["text"]).contains("The town watch") and twice and String(two["text"]).contains("Nobody") and called == [true, false] and silent and same and stale
+		and (b.left_of(0)["seen"] as Dictionary).is_empty(), "how what he left ended", [unseen, evening, one, twice, two, called, silent, same, stale])
+
+
 func _rules() -> void:
+	_left()
 	var a := _run("missing_person", "", 11, 40)
 	var b := _run("missing_person", "", 11, 40)
 	var others := {}

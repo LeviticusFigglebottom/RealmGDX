@@ -15,6 +15,8 @@ const REACH_M := 2.6
 const POLL_S := 1.0
 const TPD := 1440
 const NEAR_STEP_M := 2.6              # who stands beside another
+const CALL_M := 9.0
+const LAID_OUT_M := 48.0              # nearer to him than this what is solid is there to be asked: a spot is settled only then
 const FIGHT_HP := 85.0
 const FIGHT_DAMAGE := 12.0
 const FIGHT_GIVE_UP_M := 45.0
@@ -30,6 +32,8 @@ var _said := ""
 var _fight: Dictionary = {}           # {qid, end, fid, at, fall}
 var _bodies: StandIns = null
 var _body_sig := ""
+var _board_sig: Array = []
+var _on_board: Dictionary = {}        # quest ids of the notices, as last read
 var _spots: Dictionary = {}           # "anchor:k" -> Vector3
 
 
@@ -68,6 +72,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		_poll_t = POLL_S
 		sync(lv)
 		_sync_bodies(lv)
+		_call_out(lv)
 	_watch_fight(lv)
 
 
@@ -81,16 +86,26 @@ func sync(lv: Node) -> void:
 	var slot := _slot(lv)
 	var rs := b.runs(slot)
 	var day := _tick(s) / TPD
-	var open := {}
-	for n: Dictionary in s.quest_board.notices(slot, AwayTown.home_of(s)):
-		var qid := String(n["quest_id"])
-		open[qid] = true
-		if String(n["source"]) == "errand" or rs.has(qid):
-			continue
-		var q := quest(s, qid)
-		if PleaBook.kind_def(String(q.get("situation_kind", ""))).is_empty():
-			continue
-		b.begin(slot, q, _ctx_of(s, q, day))
+	# The board is read when something can have changed on it: the Chronicle's hour, a quest more or less, a journal entry.
+	var dn: Object = s.quest_board.density
+	var sig := [_tick(s), s.quest_director._quests.size(), hash(dn.beat_engine._quests.values().map(func(q: Dictionary) -> String: return String(q["state"]))) if dn != null else 0,
+		rs.size(), s.quest_log.get_entries(slot, "active").size(), b.get_instance_id(), slot]
+	if sig != _board_sig:
+		_board_sig = sig
+		_on_board.clear()
+		var l := b.left_of(slot)
+		if int(l["first_day"]) < 0:
+			l["first_day"] = day
+		for qid: String in (l["seen"] as Dictionary).keys():
+			b.look_back(slot, quest(s, qid), day)
+		for n: Dictionary in s.quest_board.notices(slot, AwayTown.home_of(s)):
+			var qid := String(n["quest_id"])
+			_on_board[qid] = true
+			if String(n["source"]) == "errand" or rs.has(qid):
+				continue
+			var q := quest(s, qid)
+			if not PleaBook.kind_def(String(q.get("situation_kind", ""))).is_empty():
+				b.begin(slot, q, _ctx_of(s, q, day))
 	for qid: String in rs:
 		var run: Dictionary = rs[qid]
 		var st := String(run["state"])
@@ -102,7 +117,7 @@ func sync(lv: Node) -> void:
 		if st == "asked" and String(e.get("status", "")) == "completed" and (PleaBook.run_def(run)["ends"] as Dictionary).has("other"):
 			PleaBook.close(run, "other", day, s.world_seed)       # he did it another way (the crag's captain, a cart walked in): they know
 			log.append({"day": day, "qid": qid, "what": "ended", "scene": run["scene"], "variant": run["variant"], "end": "other", "pay": 0})
-		elif (st == "open" and not open.has(qid)) or (st == "asked" and String(e.get("status", "")) != "active"):
+		elif (st == "open" and not _on_board.has(qid)) or (st == "asked" and String(e.get("status", "")) != "active"):
 			run["state"] = "lapsed"                 # others ended it, or its time ran out: the journal says so
 			log.append({"day": day, "qid": qid, "what": "lapsed", "scene": run["scene"]})
 		elif st == "ended" and day > int(run["end_day"]) + int(PleaBook.rule("after_days") + PleaBook.rule("after_for")):
@@ -119,7 +134,7 @@ static func quest(s: ValleySession, qid: String) -> Dictionary:
 
 static func _ctx_of(s: ValleySession, q: Dictionary, day: int) -> Dictionary:
 	var out := {"seed": s.world_seed, "day": day, "names": {"giver": _bare(String(q.get("giver_name", "")), q)}, "ids": {"giver": int(q.get("giver_id", 0))}, "subkind": 0,
-		"origin": String(q.get("origin_name", "")), "good": String(q.get("good_name", "")), "item": "", "place": String(q.get("settlement_name", "")),
+		"origin": String(q.get("origin_name", "")), "goal": String(q.get("goal_name", "")), "good": String(q.get("good_name", "")), "item": "", "place": String(q.get("settlement_name", "")),
 		"urgency": float((q.get("clock", {}) as Dictionary).get("urgency", 0.4))}
 	var subs: Array = q.get("subject_names", [])
 	if q.has("subject_ids"):
@@ -142,6 +157,58 @@ static func _ctx_of(s: ValleySession, q: Dictionary, day: int) -> Dictionary:
 ## "Alden of Belorgard" is Alden to Belorgard.
 static func _bare(nm: String, q: Dictionary) -> String:
 	return nm.trim_suffix(" of " + String(q.get("settlement_name", "")))
+
+
+# ------------------------------------------------------------------ what he left to others
+
+## He reads the board (ValleyDeedsPresenter.open_board) or is offered work in a talk: these he has seen.
+static func saw(session: Object, slot: int, rows: Array) -> void:
+	var b := PleaBook.of(session)
+	for n: Dictionary in rows if b != null else []:
+		b.saw(slot, String(n.get("quest_id", "")))
+
+
+## ValleyTalk._decorate: whoever he speaks with first that day has heard how it ended.
+static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening: bool) -> Dictionary:
+	var lv: Node = talk.get(&"host") as Node if talk != null else null
+	var vl := ValleyLife.of(lv) if lv != null else null
+	var vp := vl.provider(NAME) as ValleyPleas if vl != null else null
+	if vp == null or not opening or bool(out.get("closed", false)) or AwayTown.is_away(_session(lv)):
+		return out
+	var day := _tick(_session(lv)) / TPD
+	var w := book(lv).left_word(_slot(lv), day)
+	if w.is_empty():
+		return out
+	var lines: Array = out.get("lines", [])
+	lines.append({"who": npc, "text": String(w["text"]), "kind": "pleas"})
+	out["lines"] = lines
+	vp._say_left(lv, w, day, "talk", String(talk.get(&"talking_key")))
+	return out
+
+
+func _say_left(lv: Node, w: Dictionary, day: int, way_of: String, who: String) -> void:
+	book(lv).left_told(_slot(lv), day)
+	log.append({"day": day, "qid": w["qid"], "what": "left", "how": w["how"], "ended": w["day"], "by": way_of, "who": who, "text": w["text"] if way_of == "talk" else w["short"]})
+
+
+## He has spoken with nobody since: the day after, one who passes him says it, short.
+func _call_out(lv: Node) -> void:
+	var s := _session(lv)
+	var b := book(lv)
+	var res := _residents(lv)
+	var body := lv.get(&"player_actor") as Node3D
+	if b == null or res == null or res.gate == null or body == null or not by_day(lv) or _hour(lv) < PleaBook.rule("left_call_hour") or AwayTown.is_away(s) or bool(lv.get(&"_in_dungeon")):
+		return
+	var day := _tick(s) / TPD
+	var w := b.left_word(_slot(lv), day, true)
+	if w.is_empty():
+		return
+	for a: ValleyResidents.Agent in res.agents:
+		if a.speaker == "" or a.age == "child" or not (a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]) or a.pos.distance_to(body.global_position) > CALL_M:
+			continue
+		if res.gate.say(a.speaker, String(w["short"]), {"speaker_pos": a.pos, "listener_pos": body.global_position, "head_node": a.rig if (a.drawn and a.rig != null) else null, "head_height": a.rig.height if a.rig != null else 1.7}):
+			_say_left(lv, w, day, "passing", a.key)
+			return
 
 
 # ------------------------------------------------------------------ the way to them
@@ -223,8 +290,14 @@ func _by_anchor(lv: Node, at: String, k: int) -> Vector3:
 				break
 			n += 1
 	out.y = float((lv.get(&"world") as Object).call(&"ground_y_at", out.x, out.z))
-	_spots[key] = out
+	if _near(lv, c):
+		_spots[key] = out
 	return out
+
+
+static func _near(lv: Node, at: Vector3) -> bool:
+	var p := lv.get(&"player_actor") as Node3D
+	return p != null and Vector2(p.global_position.x - at.x, p.global_position.z - at.z).length() < LAID_OUT_M
 
 
 static func _residents(lv: Node) -> ValleyResidents:
@@ -292,6 +365,8 @@ func spot(lv: Node, run: Dictionary, role: String) -> Vector3:
 				out = _by_anchor(lv, String(p["at"]), k)
 				if not taken.has("%s:%s" % [roundi(out.x * 100.0), roundi(out.z * 100.0)]):
 					break
+		if not _near(lv, ValleyStories.anchor_pos(String(p["at"]))):
+			return out                                   # about there: exactly where, when he comes near
 		p["cm"] = [roundi(out.x * 100.0), roundi(out.z * 100.0)]
 	var x := float(p["cm"][0]) / 100.0
 	var z := float(p["cm"][1]) / 100.0
@@ -347,6 +422,7 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	_said = ""
 	if not _ctx["after"]:
 		run["met"] = 1
+		book(lv).saw(_slot(lv), String(run["qid"]))
 		PleaBook.mark(run, "met_" + String(t["role"]))
 	_present(lv)
 	return true

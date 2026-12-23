@@ -2,6 +2,9 @@
  "schema": "realm-pleas/1",
  "_doc": "Prehistoric words over data/pleas/pleas.json (PleaBook.over_words): ways by id, goals by place in the list; what a way does and costs stays the base file's.",
  "words": {
+  "see": "Ask for {who}: {where}, while it is light.",
+  "from": "from {town}",
+  "bound": "bound for {town}",
   "take_hint": "It goes on your memory-cord.",
   "why_cost": "You have not that many on you.",
   "fact_money": "Your store",
@@ -217,15 +220,18 @@
   "caravan_missing": {
    "goal": [
     {
+     "why": "{h} is holding the sledges."
+    },
+    {
      "why": "The sledges were last seen there."
     },
     {
-     "why": "Sledges from {origin}, days late."
+     "why": "Sledges {haul}, days late."
     }
    ],
    "says": {
     "g": {
-     "body": "\"Two sledges of {good} from {origin},\" says {g}. \"Four sleeps late. The last anyone saw of them was {where_d}. Get them in and there's {pay} for you. I've stopped sleeping, so any time will do.\""
+     "body": "\"Two sledges of {good} {haul},\" says {g}. \"Four sleeps late. The last anyone saw of them was {where_d}. Get them in and there's {pay} for you. I've stopped sleeping, so any time will do.\""
     },
     "d": {
      "variant": {
@@ -260,13 +266,13 @@
    },
    "ends": {
     "in": {
-     "sum": "You got the sledges from {origin} moving again.",
+     "sum": "You got the sledges {haul} moving again.",
      "after": {
       "body": "\"{g} counted the bundles,\" says {d}. \"Then counted me. One short, says {g}. I said mice. I just wanted you to know I never said you.\""
      }
     },
     "skimmed": {
-     "sum": "You traded away part of {g}'s load. The rest came in.",
+     "sum": "You traded away part of {g}'s load. The rest went on its way.",
      "after": {
       "body": "\"Nine bundles,\" says {g}. \"I've been through it with the runner, and I've been through it with the runner's mother. Nobody seems to know anything. You were out that way. Did you see anyone?\"",
       "ways": {
@@ -278,13 +284,13 @@
      }
     },
     "tolled": {
-     "sum": "You gave {h} the {sum}, and the sledges from {origin} came in.",
+     "sum": "You gave {h} the {sum}, and the sledges {haul} are moving again.",
      "after": {
       "body": "\"I ask more for everything now,\" says {g}. \"For the gift. I'm not made of meat. There were men on the trail again since, asking after mine by name. I suppose we're known now.\""
      }
     },
     "cleared": {
-     "sum": "You fought {h} for the sledges from {origin}, and they came in.",
+     "sum": "You fought {h} for the sledges {haul}, and they are moving again.",
      "after": {
       "body": "\"I ran that stretch again,\" says {d}. \"Nobody. Not a soul. I sang the whole way so they'd know I wasn't nervous.\""
      }
@@ -478,6 +484,122 @@
      }
     }
    }
+  }
+ },
+ "left": {
+  "debt": {
+   "moot": [
+    "You left that business of {a}'s debt. {By} saw to it in the end. {a} still has the hide-frame.",
+    "{a}'s debt? {By}."
+   ],
+   "failed": [
+    "You left that business of {a}'s debt. Nobody came, and the day went by. {b} has the hide-frame now.",
+    "{a}'s frame is gone. Nobody came."
+   ]
+  },
+  "feud": {
+   "moot": [
+    "{a} and {b}, over that boundary stake. You left it, and {by} sat them down instead. Neither will say who asked first.",
+    "{a} and {b}? {By}."
+   ],
+   "own": [
+    "{a} and {b} have made it up, over that boundary stake. All by themselves. Half the camp had a bet on it.",
+    "{a} and {b} have made it up."
+   ],
+   "failed": [
+    "Nobody got between {a} and {b}, over that boundary stake. You didn't, and nobody else did. It's worse now.",
+    "{a} and {b}? It's worse now."
+   ]
+  },
+  "missing_person": {
+   "moot": [
+    "You heard that {x} was gone. {By} went and looked, and {x} is home. {k} hasn't let go of that arm since.",
+    "{x} is found. {By}."
+   ],
+   "own": [
+    "{x} is home. Nobody fetched anybody. In under the door-skin when the meat was done, and asked what there was.",
+    "{x} is home again."
+   ],
+   "failed": [
+    "They've stopped looking for {x}. {k} hasn't said so. But nobody went, and the fire's let down low.",
+    "Nobody went to look for {x}."
+   ]
+  },
+  "caravan_missing": {
+   "moot": [
+    "{g}'s sledges are moving again. You left it, so {by} went. Had the gift for it, too.",
+    "{g}'s sledges? {By}."
+   ],
+   "own": [
+    "{g}'s sledges are in. A bit late and a bit light, and nobody had to go and fetch them.",
+    "{g}'s sledges are in."
+   ],
+   "failed": [
+    "{g}'s sledges never came. Nobody went out to look, and {g} has stopped asking.",
+    "{g}'s sledges never came."
+   ]
+  },
+  "threat": {
+   "moot": [
+    "That band on the trail is gone. {By} saw to it.",
+    "The trail's clear. {By}."
+   ],
+   "own": [
+    "That band on the trail is gone. The camp saw to it by itself, and didn't enjoy it.",
+    "The trail's clear again."
+   ],
+   "failed": [
+    "Nobody went out to that band on the trail. They've come at us three times now. People sleep with a spear by them.",
+    "Nobody went. They've been back."
+   ]
+  },
+  "threat_wolves": {
+   "failed": [
+    "Nobody went after those wolves. They've been in among the goats three times now.",
+    "The wolves have been back."
+   ]
+  },
+  "lost_item": {
+   "moot": [
+    "{g} has that keepsake back. {Item}, you'll remember. {By} turned it up.",
+    "{g} has it back. {By}."
+   ],
+   "own": [
+    "{g} has that keepsake back. It was under the furs.",
+    "{g} has it back."
+   ],
+   "failed": [
+    "{g} never got that keepsake back. Nobody looked. There's a flat stone by the hearth now, where it lay.",
+    "{g} never got it back."
+   ]
+  },
+  "ambition_blocked": {
+   "moot": [
+    "The fish weir's settled, between {a} and {b}. You left it to somebody else, and it was {by}.",
+    "The weir? {By} settled it."
+   ],
+   "own": [
+    "The fish weir's settled, between {a} and {b}. They did it themselves.",
+    "The weir's settled."
+   ],
+   "failed": [
+    "{a} has given up on the fish weir. Nobody would get between them. {b} is still sitting by it.",
+    "{a} has given up on the weir."
+   ]
+  },
+  "shortage": {
+   "moot": [
+    "They've food again in {place}. You'll have heard them asking. {By} saw to it.",
+    "{place} has food again."
+   ],
+   "own": [
+    "They've food again in {place}. You'll have heard them asking. It came in from somewhere else.",
+    "{place} has food again."
+   ],
+   "failed": [
+    "Nobody got food to {place}. You'll have heard them asking. They're hungry there, and not quiet about it.",
+    "Nobody fed {place}."
+   ]
   }
  }
 }

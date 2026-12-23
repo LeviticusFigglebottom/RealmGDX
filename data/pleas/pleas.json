@@ -7,11 +7,15 @@
   "from_hour": 6,
   "to_hour": 21,
   "kept": 16,
-  "ring_m": 4.5
+  "ring_m": 4.5,
+  "left_days": 6,
+  "left_call_hour": 8
  },
  "words": {
   "prompt": "[@interact] Speak with {who}",
   "prompt_after": "[@interact] Hear what {who} has to say",
+  "from": "from {town}",
+  "bound": "bound for {town}",
   "see": "Ask for {who}: {where}, by day.",
   "take": "I'll see what I can do",
   "take_hint": "It goes in your journal.",
@@ -427,6 +431,13 @@
     },
     {
      "if": [
+      "met_x"
+     ],
+     "who": "h",
+     "why": "{h} is holding {x}."
+    },
+    {
+     "if": [
       "met_k"
      ],
      "who": "x",
@@ -693,6 +704,13 @@
    "goal": [
     {
      "if": [
+      "met_d"
+     ],
+     "who": "h",
+     "why": "{h} is holding the wagons."
+    },
+    {
+     "if": [
       "met_g"
      ],
      "who": "d",
@@ -700,12 +718,12 @@
     },
     {
      "who": "g",
-     "why": "Wagons from {origin}, days late."
+     "why": "Wagons {haul}, days late."
     }
    ],
    "says": {
     "g": {
-     "body": "\"Two wagons of {good} from {origin},\" says {g}. \"Four days late. The last anyone saw of them was {where_d}. Get them in and there's {pay} for you. I've stopped sleeping, so any hour will do.\""
+     "body": "\"Two wagons of {good} {haul},\" says {g}. \"Four days late. The last anyone saw of them was {where_d}. Get them in and there's {pay} for you. I've stopped sleeping, so any hour will do.\""
     },
     "d": {
      "variant": {
@@ -779,7 +797,7 @@
      "chron": "escort_caravan",
      "people": "Escort",
      "m5": "ransom_recover",
-     "sum": "You got the wagons from {origin} moving again.",
+     "sum": "You got the wagons {haul} moving again.",
      "after": {
       "who": "d",
       "at": "fountain",
@@ -791,7 +809,7 @@
      "target": "g",
      "people": "Theft",
      "m5": "keep_cargo_dark",
-     "sum": "You sold part of {g}'s load. The rest came in.",
+     "sum": "You sold part of {g}'s load. The rest went on its way.",
      "after": {
       "who": "g",
       "body": "\"Nine sacks,\" says {g}. \"I've been through it with the driver, and I've been through it with the driver's wife. Nobody seems to know anything. You were out that way. Did you see anyone?\"",
@@ -820,7 +838,7 @@
      "chron": "escort_caravan",
      "people": "Trade",
      "m5": "ransom_recover",
-     "sum": "You paid {h} the {sum}, and the wagons from {origin} came in.",
+     "sum": "You paid {h} the {sum}, and the wagons {haul} are rolling again.",
      "after": {
       "who": "g",
       "body": "\"I put it on the price,\" says {g}. \"The toll. I'm not made of money. There were men on the road again this week, asking after mine by name. I suppose we're regulars now.\""
@@ -830,7 +848,7 @@
      "chron": "escort_caravan",
      "people": "Escort",
      "m5": "retake_by_steel",
-     "sum": "You fought {h} for the wagons from {origin}, and they came in.",
+     "sum": "You fought {h} for the wagons {haul}, and they are rolling again.",
      "after": {
       "who": "d",
       "at": "fountain",
@@ -1412,5 +1430,133 @@
    "Osk Fenner",
    "Dod Larch"
   ]
+ },
+ "left": {
+  "debt": {
+   "moot": [
+    "You left that business of {a}'s debt. {By} saw to it in the end. {a} still has the loom.",
+    "{a}'s debt? {By}."
+   ],
+   "own": [
+    "You left that business of {a}'s debt. {b} let it go, would you believe. Nobody had to do a thing.",
+    "{a}'s debt? {b} let it go."
+   ],
+   "failed": [
+    "You left that business of {a}'s debt. Nobody came, and the day went by. {b} has the loom now.",
+    "{a}'s loom is gone. Nobody came."
+   ]
+  },
+  "feud": {
+   "moot": [
+    "{a} and {b}, over that boundary stone. You left it, and {by} sat them down instead. Neither will say who asked first.",
+    "{a} and {b}? {By}."
+   ],
+   "own": [
+    "{a} and {b} have made it up, over that boundary stone. All by themselves. Half the town had money on it.",
+    "{a} and {b} have made it up."
+   ],
+   "failed": [
+    "Nobody got between {a} and {b}, over that boundary stone. You didn't, and nobody else did. It's worse now.",
+    "{a} and {b}? It's worse now."
+   ]
+  },
+  "missing_person": {
+   "moot": [
+    "You saw the notice about {x}. {By} went and looked, and {x} is home. {k} hasn't let go of that sleeve since.",
+    "{x} is found. {By}."
+   ],
+   "own": [
+    "{x} is home. Nobody fetched anybody. In at the door at suppertime, and asked what there was.",
+    "{x} is home again."
+   ],
+   "failed": [
+    "They've stopped looking for {x}. {k} hasn't said so. But nobody went, and the lamp's out of the window.",
+    "Nobody went to look for {x}."
+   ]
+  },
+  "caravan_missing": {
+   "moot": [
+    "{g}'s wagons are rolling again. You left it, so {by} went. Had the reward for it, too.",
+    "{g}'s wagons? {By}."
+   ],
+   "own": [
+    "{g}'s wagons are in. A bit late and a bit light, and nobody had to go and fetch them.",
+    "{g}'s wagons are in."
+   ],
+   "failed": [
+    "{g}'s wagons never came. Nobody went out to look, and {g} has taken the notice down.",
+    "{g}'s wagons never came."
+   ]
+  },
+  "threat": {
+   "moot": [
+    "That band on the road is gone. {By} saw to it.",
+    "The road's clear. {By}."
+   ],
+   "own": [
+    "That band on the road is gone. The town saw to it by itself, and didn't enjoy it.",
+    "The road's clear again."
+   ],
+   "failed": [
+    "Nobody went out to that band on the road. They've come at us three times now. Folk bar their doors.",
+    "Nobody went. They've been back."
+   ]
+  },
+  "threat_wolves": {
+   "moot": [
+    "The wolves are gone. {By} saw to it.",
+    "The wolves are gone. {By}."
+   ],
+   "own": [
+    "The wolves have stopped coming. Nobody you'd know did anything about it. There's just fewer of them.",
+    "The wolves have stopped coming."
+   ],
+   "failed": [
+    "Nobody went after those wolves. They've been in among the sheep three times now.",
+    "The wolves have been back."
+   ]
+  },
+  "lost_item": {
+   "moot": [
+    "{g} has that keepsake back. {Item}, you'll remember the notice. {By} turned it up.",
+    "{g} has it back. {By}."
+   ],
+   "own": [
+    "{g} has that keepsake back. It was behind the bench.",
+    "{g} has it back."
+   ],
+   "failed": [
+    "{g} never got that keepsake back. Nobody looked. There's a cup on the shelf now, where it stood.",
+    "{g} never got it back."
+   ]
+  },
+  "ambition_blocked": {
+   "moot": [
+    "The mill's settled, between {a} and {b}. You left it to somebody else, and it was {by}.",
+    "The mill? {By} settled it."
+   ],
+   "own": [
+    "The mill's settled, between {a} and {b}. They did it themselves.",
+    "The mill's settled."
+   ],
+   "failed": [
+    "{a} has given up on the mill. Nobody would get between them. {b} is still sitting in it.",
+    "{a} has given up on the mill."
+   ]
+  },
+  "shortage": {
+   "moot": [
+    "They've grain again in {place}. You'll have seen the notice. {By} saw to it.",
+    "{place} has grain again."
+   ],
+   "own": [
+    "They've grain again in {place}. You'll have seen the notice. It came in from somewhere else.",
+    "{place} has grain again."
+   ],
+   "failed": [
+    "Nobody got grain to {place}. You'll have seen the notice. They're hungry there, and not quiet about it.",
+    "Nobody fed {place}."
+   ]
+  }
  }
 }

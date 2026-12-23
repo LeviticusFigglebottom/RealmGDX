@@ -196,6 +196,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 			var n := _hook_quest(npc)
 			if not n.is_empty():
 				_offer[npc] = n
+				ValleyPleas.saw(_session(), player_slot, [n])
 				_hook_lines(out, npc, n)
 	if _resident_key(npc) == "marta_quillfeather" and not String(out.get("outcome", "")).begins_with("room"):
 		out["menu"] = FlagonRoom.with_row(out.get("menu", []))
@@ -214,6 +215,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	out = ValleyOnward.talk_decorate(self, out, npc, opening)  # cloud Y: what the town says of a thread on the road
 	out = ValleyRumours.talk_decorate(self, out, npc)  # cloud U part 4: a trader sells the valley's map and a book
 	out = ValleyStories.talk_decorate(self, out, npc)  # cloud MQ: "Anyone need a hand?" at the innkeeper (the first hour's way in)
+	out = ValleyPleas.talk_decorate(self, out, npc, opening)  # cloud MQ: how a notice he left was ended by others
 	out = ValleyMatters.talk_decorate(self, out, npc, opening)  # cloud MQ: the town's quarrel, the paper for names, a week later
 	out = ValleyFamily.of(host).decorate_talk(self, out, npc, opening)  # lane N family: the Court row, the household, remembrance
 	return ValleyNeeds.of(host).decorate_talk(self, out, npc)  # lane N (QA audit 2): Matron Edyth dresses the hurt from her talk

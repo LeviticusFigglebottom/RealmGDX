@@ -10,6 +10,8 @@ extends RefCounted
 ##   ways(run, role, purse) what he can do before that person now, with what each costs
 ##   take_way(...)         one way taken: marks, or an end; the world's effects are the provider's (ValleyPleas)
 ##   after(run, day)       from a week after an end: who has a word, and the words
+##   saw / look_back / left_word   a notice he read or took and left: others ended it, or nobody did, and somebody of the town
+##                         says who and what came of it within two days, one such word a day, none on the first evening
 ##
 ## A GameSession subsystem ("pleas", PLYR, per slot). No draw but RealmRng; MULTIPLAYER_READY by slot.
 
@@ -22,10 +24,13 @@ const WORD_FIELDS: Array[String] = ["body", "label", "hint", "text", "locked", "
 
 static var _data: Dictionary = {}
 static var _data_theme := ""
+## Tests only: true is the town that says nothing of what he left.
+static var planted_silent := false
 ## Tests only: true is the board as it was, with nobody anywhere to do the deed with.
 static var planted_nobody := false
 
 var _slots: Dictionary = {}       # slot -> {quest id -> run}
+var _left: Dictionary = {}        # slot -> {first_day, told_day, seen: {quest id -> 1}, words: [{qid, day, how, text, short}]}
 
 
 # ------------------------------------------------------------------ the data
@@ -48,7 +53,7 @@ static func over_words(base: Variant, top: Variant, key: String, free: bool) -> 
 		var d: Dictionary = (base as Dictionary).duplicate()
 		for k: Variant in top:
 			if d.has(k):
-				d[k] = over_words(d[k], top[k], String(k), free or String(k) in ["words", "names", "says", "if"])
+				d[k] = over_words(d[k], top[k], String(k), free or String(k) in ["words", "names", "says", "if", "left"])
 		return d
 	if base is Array and top is Dictionary:                    # ways, by id
 		return (base as Array).map(func(row: Variant) -> Variant:
@@ -145,7 +150,7 @@ func whom_to_see(slot: int, qid: String) -> String:
 
 # ------------------------------------------------------------------ a run
 
-## `ctx`: {seed, day, subkind, names: {s0, s1}, ids: {giver, s0, s1}, origin, good, item, place, urgency}. Made once; the same quest gives the same people.
+## `ctx`: {seed, day, subkind, names: {giver, s0, s1}, ids: {giver, s0, s1}, origin, goal, good, item, place, urgency}. Made once; the same quest gives the same people.
 func begin(slot: int, q: Dictionary, ctx: Dictionary) -> Dictionary:
 	var qid := String(q.get("quest_id", ""))
 	var have := run_of(slot, qid)
@@ -158,9 +163,11 @@ func begin(slot: int, q: Dictionary, ctx: Dictionary) -> Dictionary:
 	var sd := int(ctx.get("seed", 1))
 	var key := RealmRng.hash_string(qid) & 0x7fffffff
 	var vars: Array = def.get("variants", [""])
+	var out := String(ctx.get("origin", "")) == String(ctx.get("place", ""))      # a cart of the town's own, on its way out
+	var haul := word("bound" if out else "from", {"town": ctx.get("goal", "") if out else ctx.get("origin", "")})
 	var run := {"qid": qid, "scene": scene, "title": String((q.get("surfaces", {}) as Dictionary).get("title", "")), "place": int(q.get("settlement_id", 0)), "state": "open",
 		"variant": String(vars[RealmRng.draw_int_range(sd, key, RealmRng.STREAM_QST_TWIST, 1, 0, 0, vars.size() - 1)]), "marks": [], "day": int(ctx.get("day", 0)), "people": {}, "money": {},
-		"v": {"origin": String(ctx.get("origin", "")), "good": String(ctx.get("good", "")), "item": String(ctx.get("item", "")), "place": String(ctx.get("place", ""))},
+		"v": {"haul": haul, "good": String(ctx.get("good", "")), "item": String(ctx.get("item", "")), "place": String(ctx.get("place", ""))},
 		"end": "", "end_day": -1, "sum": "", "after": ""}
 	var u := clampf(float(ctx.get("urgency", 0.4)), 0.0, 1.0)
 	for m: String in (def.get("money", {}) as Dictionary):
@@ -312,6 +319,64 @@ static func after(run: Dictionary, day: int) -> Dictionary:
 	return {"who": String(a["who"]), "at": String(a.get("at", "flagon")), "body": fill(run, body), "give": int(a.get("give", 0)), "ways": a.get("ways", [])}
 
 
+# ------------------------------------------------------------------ what he left to others
+
+func left_of(slot: int) -> Dictionary:
+	if not _left.has(slot):
+		_left[slot] = {"first_day": -1, "told_day": -1, "seen": {}, "words": []}
+	return _left[slot]
+
+
+## He has read notice `qid`, or been told of it, or taken it.
+func saw(slot: int, qid: String) -> void:
+	if qid != "":
+		(left_of(slot)["seen"] as Dictionary)[qid] = 1
+
+
+## One quest he had seen, as it is now: when others ended it, or its time ran out, the town has a word about it. `how` is read off
+## the quest: a solver the director names, the Chronicle's own ending, or nobody.
+func look_back(slot: int, q: Dictionary, day: int) -> void:
+	var l := left_of(slot)
+	var qid := String(q.get("quest_id", ""))
+	var st := String(q.get("state", "active"))
+	if st == "active" or not (l["seen"] as Dictionary).has(qid):
+		return
+	(l["seen"] as Dictionary).erase(qid)
+	var run := run_of(slot, qid)
+	if String(run.get("state", "")) in ["ended", "said"] or bool(q.get("player_linked", false)) or not (st in ["moot", "failed", "resolved"]):
+		return
+	var kind := String(run.get("scene", String(q.get("situation_kind", ""))))
+	var why := String(q.get("moot_cause", ""))
+	var by := why.get_slice(" resolved the trouble", 0) if not q.has("subject_ids") and st == "moot" and why.contains(" resolved the trouble") else ""
+	var how := "failed" if st == "failed" else ("moot" if by != "" else "own")
+	var pair: Array = ((data().get("left", {}) as Dictionary).get(kind, {}) as Dictionary).get(how, [])
+	if pair.size() < 2:
+		return
+	var a := args(run) if not run.is_empty() else {"place": String(q.get("settlement_name", ""))}
+	a["by"] = by.left(1).to_lower() + by.substr(1)
+	a["By"] = by.left(1).to_upper() + by.substr(1)
+	(l["words"] as Array).append({"qid": qid, "day": day, "how": how, "text": String(pair[0]).format(a), "short": String(pair[1]).format(a)})
+
+
+## The word somebody of the town has for him today, {} for none: the oldest, one a day, none on his first evening, and none that
+## has gone stale. `call`: it would be called to him in the street, which waits until the day after.
+func left_word(slot: int, day: int, call := false) -> Dictionary:
+	var l := left_of(slot)
+	if planted_silent or day <= int(l["first_day"]) or day <= int(l["told_day"]):
+		return {}
+	while not (l["words"] as Array).is_empty() and day > int(l["words"][0]["day"]) + int(rule("left_days")):
+		(l["words"] as Array).pop_front()
+	if (l["words"] as Array).is_empty() or (call and day <= int(l["words"][0]["day"])):
+		return {}
+	return l["words"][0]
+
+
+func left_told(slot: int, day: int) -> void:
+	var l := left_of(slot)
+	l["told_day"] = day
+	(l["words"] as Array).pop_front()
+
+
 # ------------------------------------------------------------------ the data's faults
 
 static func validate(d: Dictionary, anchors: Dictionary) -> Array[String]:
@@ -372,6 +437,7 @@ func on_join_slot(_s: int, _person_id: int = 0, _tick: int = 0) -> void:
 
 func on_leave_slot(s: int) -> void:
 	_slots.erase(s)
+	_left.erase(s)
 
 
 ## Before a load (ValleySession.load_valley): a save from before this must not keep the journey being left.
@@ -379,15 +445,16 @@ static func begin_load(session: Object) -> void:
 	var b := PleaBook.of(session)
 	if b != null:
 		b._slots.clear()
+		b._left.clear()
 
 
 func to_dict(s: int = -1) -> Dictionary:
-	if s < 0 or not _slots.has(s):
+	if s < 0 or not (_slots.has(s) or _left.has(s)):
 		return {}
-	var rs: Dictionary = (_slots[s] as Dictionary).duplicate(true)
+	var rs: Dictionary = runs(s).duplicate(true)
 	for q: String in rs:
 		rs[q]["place"] = str(rs[q]["place"])                   # a 64-bit id, which JSON's numbers would round
-	return {"schema_version": SCHEMA_VERSION, "runs": rs}
+	return {"schema_version": SCHEMA_VERSION, "runs": rs, "left": left_of(s).duplicate(true)}
 
 
 func from_dict(s: Variant, d: Variant = null) -> Dictionary:
@@ -398,6 +465,7 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 	var dd: Dictionary = d
 	if dd.is_empty():
 		_slots.erase(int(s))
+		_left.erase(int(s))
 		return {"ok": true, "error": ""}
 	if int(dd.get("schema_version", 0)) != SCHEMA_VERSION or not (dd.get("runs") is Dictionary):
 		return {"ok": false, "error": "PLYR[%d].pleas: bad schema" % int(s)}
@@ -408,6 +476,14 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 			r["place"] = String(r["place"]).to_int()
 			rs[String(q)] = r
 	_slots[int(s)] = rs
+	_left.erase(int(s))
+	var l: Variant = _whole(dd.get("left", {}))
+	var mine := left_of(int(s))
+	if l is Dictionary and (l as Dictionary).get("seen") is Dictionary and (l as Dictionary).get("words") is Array:
+		mine["first_day"] = int(l.get("first_day", -1))
+		mine["told_day"] = int(l.get("told_day", -1))
+		mine["seen"] = l["seen"]
+		mine["words"] = (l["words"] as Array).filter(func(w: Variant) -> bool: return w is Dictionary and (w as Dictionary).has_all(["qid", "day", "how", "text", "short"]))
 	return {"ok": true, "error": ""}
 
 
