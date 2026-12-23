@@ -5,7 +5,7 @@
 ### Branches (all pushed, none force-pushed)
 | Branch | Sha | Base | State |
 |---|---|---|---|
-| **`claude/cloud-y-one`** | `a2fa33dfdee84bddd83c9f0a15e9d8bcb68554be` (after `621af332`, where the gates ended, only the count tool and COUNTRY.md changed) | merged with `claude/one` `53349156` | **READY. Take this one.** **It contains everything of session 5** |
+| **`claude/cloud-y-one`** | `a2fa33dfdee84bddd83c9f0a15e9d8bcb68554be` (after `621af332`, where the gates ended, only the count tool and COUNTRY.md changed) | merged with `claude/one` `53349156` | **READY at `a2fa33df`: take that commit, later ones are WIP (scenic forms).** **It contains everything of session 5** |
 | `claude/cloud-y-onward` | `69bf029b` | `cloud-z-all` `48e000a1` + `cloud-y-country` | READY for that base: threads and villages |
 | `claude/cloud-y-scenic`, `claude/cloud-y-onward-villages` | - | - | part branches, contained |
 
