@@ -9,6 +9,7 @@
     "knife": "the Knife",
     "box": "the traders' tally cache"
   },
+  "hook": {"call": "Something small and cold has just gone into your pouch.", "town": {"0": "Mind your pouch by the spring. The little ones have had a bad moon. Shares are up.", "1": "I give to the Ring so I won't be robbed, and then I give so the Ring won't mind. Don't tell anyone I said.", "2": "{pip} was crying behind the drying racks. When I looked again it was only counting."}},
   "roles": {
     "pip": {"label": "the little thief"},
     "smith": {"label": "the knapper"},

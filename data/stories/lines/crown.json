@@ -4,6 +4,7 @@
   "title": "The Crown",
   "summary": "A good king too weak to keep the riders off, a claimant with a real claim and a ready knife, and the king's hard hand who would make the realm safe by making it afraid. No clean side.",
   "lead": {"priority": 20},
+  "hook": {"call": "You there! Young knees! Here.", "town": ["Riders had the terrace flocks again. {elder} is at the Flagon with a paper about it, and won't be told to go home.", "My cousin's lost eleven sheep. The hall said it was sorry. You can't eat sorry.", "{elder}'s still on that bench. There's a queue to sign, and nobody to carry it."]},
   "requires": ["realm"],
   "material": "forge_iron",
   "orphan": "torn",

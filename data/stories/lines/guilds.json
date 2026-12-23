@@ -4,6 +4,7 @@
   "title": "The Guilds and the Knife",
   "summary": "Money, crime and who really runs {home}: the guild and the Knife turn out to be one purse, and the reeve is paid by both.",
   "lead": {"priority": 45},
+  "hook": {"told": true, "call": "Something small and cold has just gone into your purse.", "town": ["Mind your purse by the fountain. The little ones have had a bad week. Dues are up.", "I pay the guild so I won't be robbed, and then I pay so the guild won't mind. Don't write that down.", "{pip} was crying behind the smokehouse. When I looked again it was only counting."]},
   "requires": [],
   "material": "forge_iron",
   "orphan": "knife_rules",

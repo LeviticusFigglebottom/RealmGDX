@@ -4,6 +4,7 @@
   "_doc": "Prehistoric words for data/stories/lines/crown.json (StoryEngine.themed). Words only.",
   "title": "The Chief's Staff",
   "summary": "A kind chief too soft to keep the raiders off, a rival with a real claim and a ready flint, and the chief's hard hunter who would make the clan safe by making it afraid. No clean side.",
+  "hook": {"call": "You there! Young knees! Here.", "town": {"0": "Raiders had the terrace goats again. {elder} is at the long hearth with a cord about it, and won't be told to go home.", "1": "My cousin's lost eleven goats. The chief said it was a pity. You can't eat pity.", "2": "{elder}'s still on that bench. Everybody's tied a knot, and nobody will carry it."}},
   "roles": {
     "king": {"label": "the chief"},
     "claimant": {"label": "the rival claimant"},

@@ -4,6 +4,7 @@
   "title": "The War",
   "summary": "Sign the levy roll as a common soldier: camp, march, a field battle, a siege from both sides of a wall, orders you may refuse, a rope for deserters, and a peace you can make or wreck.",
   "lead": {"priority": 30},
+  "hook": {"call": "You! Two arms? Over here.", "town": ["They've beaten that drum since dawn. I know there's a war on. I'd like to know there's a lunch on.", "My sister's boy signed the roll yesterday. He's never even won at skittles.", "{sergeant} wants forty names, and has got nineteen, and one of them's a dog. Somebody was drunk."]},
   "requires": ["enemy"],
   "material": "forge_iron",
   "orphan": "endless",

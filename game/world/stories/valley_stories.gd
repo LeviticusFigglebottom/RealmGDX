@@ -20,6 +20,7 @@ const REACH_M := 2.6
 const MARK_REACH_M := 2.4
 const MARK_LAST_DEG := 40.0       # a thing to look at gives way to anybody who stands there to be spoken to (InteractPick score)
 const POLL_S := 1.0
+const CALL_M := 11.0              # so near, the one who asks for him calls out, once
 ## DeedKind (chronicle/src/core_tokens.h): the names a line's "deed" effect may use.
 const DK := {"KILL": 1, "WOUND": 2, "ASSAULT": 3, "THEFT": 4, "ARSON": 5, "VANDALISM": 6, "RESCUE": 8, "HEAL": 9, "GIFT": 10,
 	"TRADE": 11, "BRIBE": 12, "THREATEN": 13, "LIE": 14, "DESECRATE": 15, "CONSECRATE": 16, "FREE": 17, "IMPRISON": 18,
@@ -133,7 +134,37 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		_poll_t = POLL_S
 		sync(lv)
 		_sync_bodies(lv)
+		_call_out(lv)
 	_watch_fight(lv)
+
+
+## The one who asks for him calls out the first time he comes by, in the bark strip's own rules (never over another's words, not
+## in a talk or over a card). A hook that is "told" is not said by anybody: the small hand in his purse.
+func _call_out(lv: Node) -> void:
+	var body := lv.get(&"player_actor") as Node3D
+	var ai: Variant = lv.get(&"ai_director")
+	var e := _engine(lv)
+	if body == null or e == null or planted_no_way or not (ai is AiDirector) or (_card != null and is_instance_valid(_card)):
+		return
+	var slot := int(lv.get(&"local_slot"))
+	for s: Dictionary in spots(lv):
+		if not bool(s.get("lead", false)):
+			continue
+		var lid := String(s["line"])
+		var text := e.call_line(slot, lid)
+		var at := Vector3((s["pos"] as Vector3).x, body.global_position.y, (s["pos"] as Vector3).z)
+		if text == "" or at.distance_to(body.global_position) > CALL_M:
+			continue
+		var who := String((s.get("who", {}) as Dictionary).get("name", ""))
+		if who.length() + text.length() + 2 > 48:            # the strip's width: then by the first name
+			who = who.get_slice(" ", 0)
+		if bool((StoryEngine.line(lid).get("hook", {}) as Dictionary).get("told", false)):
+			if at.distance_to(body.global_position) > REACH_M * 1.5:
+				continue
+			ValleyFirstHour.tell(lv, text, "story")
+		elif (ai as AiDirector).residents == null or not (ai as AiDirector).residents.gate.say(who, text, {"exchange": true, "speaker_pos": at, "listener_pos": body.global_position}):
+			continue
+		e.called(slot, lid)
 
 
 ## The journal (the J screen's Active and Settled tabs): an open line is a quest "story:<line>" whose objective is

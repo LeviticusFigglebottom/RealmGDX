@@ -12,6 +12,9 @@ extends SceneTree
 ##   ST4  one strong thing at a time: on a day of his line's neither the town's quarrels nor the roads' signs may come; on
 ##        another day of an open line one of the two; without a line each as it likes. Planted: planted_crowd
 ##   ST5  one mouth, one matter: a greeting that has one of the three takes no second (planted as ST4)
+##   ST7  the trouble of a line somebody asks him about is talked of in town before he has met it: one line a day, each once, kept
+##        through a save, not in the first hour's quiet, not once he has taken it up; the asker calls out once. Planted: no hook
+##   ST8  a meeting on market day is on the days the valley's clock keeps market, by day; missed, it is the next week's
 ##   ST6  the goal line's word: a meeting that is due, not one that waits; the pinned line before the older; planted: no way
 ##   godot --headless --path game --script res://tests/stories/test_story_town.gd   (exit = failures)
 
@@ -65,6 +68,7 @@ func _run() -> void:
 		return
 	var snap := ValleyStories.snapshot(s)
 	_words(snap)
+	_hooks(snap)
 	_town(snap)
 	var host := HOST.new()
 	host.session = s
@@ -154,6 +158,63 @@ func _town(snap: Dictionary) -> void:
 	f.advance(_at(snap, 100 + StoryEngine.TOWN_DAYS + 1))
 	_gate("ST2c", String(fr["cast"]["king"]["kind"]) == "person" and not self_said.contains(king) and not of_dead.contains(king) and of_living.contains(king) and f.town_line(0, _at(snap, 100 + StoryEngine.TOWN_DAYS + 1)).is_empty(),
 		"never himself, never one who has died since (planted: he lives, and it comes), and it passes", [self_said, of_dead, of_living])
+
+
+func _hooks(snap: Dictionary) -> void:
+	var e := StoryEngine.new()
+	e.join(0)
+	e.advance(_at(snap, 100))
+	var quiet_said := e.town_line(0, _at(snap, 100))
+	e.slots[0]["runs"].clear()
+	e.slots[0]["quiet_until"] = 0
+	var run := _open(e, snap, "crown", "petition")
+	run["state"] = "lead"
+	run["started"] = 100
+	var hook: Dictionary = StoryEngine.line("crown")["hook"]
+	var heard: Array = []
+	for d in range(100, 105):
+		e.advance(_at(snap, d))
+		for _twice in 2:
+			var t := e.town_line(0, _at(snap, d), "")
+			if not t.is_empty():
+				e.town_told(0, t)
+				heard.append([d, String(t["text"])])
+		if d == 101:
+			var e2 := StoryEngine.new()
+			e2.load_shared_dict(e.save_shared_dict())
+			e2.from_dict(0, e.to_dict(0))
+			e = e2
+	_gate("ST7", quiet_said.is_empty() and heard.size() == (hook["town"] as Array).size() and heard[0][0] == 100 and heard[1][0] == 101 and heard[2][0] == 102 and heard[2][1] != heard[1][1],
+		"the trouble is talked of before he has met it, one line a day, through a save", heard)
+	var c1 := e.call_line(0, "crown")
+	e.called(0, "crown")
+	var c2 := e.call_line(0, "crown")
+	e.run_of(0, "crown").erase("called")
+	e.run_of(0, "crown").erase("hook_n")
+	e.run_of(0, "crown")["town_day"] = -1
+	e.run_of(0, "crown")["state"] = "active"
+	_gate("ST7b", c1 == String(hook["call"]) and c2 == "" and e.call_line(0, "crown") == "" and e.town_line(0, _at(snap, 104), "").is_empty(), "called once; once he has taken it up neither comes", [c1, c2])
+	var bare: Dictionary = StoryEngine.line("crown").duplicate(true)
+	bare.erase("hook")
+	_gate("ST7p", str(StoryEngine.validate_line(bare)).contains("hook has no call"), "planted: a line nobody speaks of is refused")
+	# the market day: the meeting waits for the next one the valley's clock keeps, by day; missed, it is the next week's
+	var m := _open(e, snap, "past", "market")
+	m["stage_day"] = 104
+	var mk := _at(snap, 104, 12 * 60)
+	mk["market"] = [7, 107]
+	e.advance(mk)
+	var due := e.due_day(m)
+	var days: Array = []
+	for d in range(105, 116):
+		var sn := _at(snap, d, 12 * 60)
+		sn["market"] = [7, 107]
+		e.advance(sn)
+		if e.ready(m):
+			days.append(d)
+	var late := _at(snap, 121, 19 * 60)
+	late["market"] = [7, 107]
+	e.advance(late)
+	_gate("ST8", due == 107 and days == [107, 114] and e.due_day(m) == 128 and e.minutes_to_meeting(m) > 6 * 1440, "the market day's meeting is on market days, by day, and comes again", [due, days, e.due_day(m), e.minutes_to_meeting(m)])
 
 
 func _marks(snap: Dictionary, host: Node) -> void:

@@ -181,6 +181,13 @@ barefoot dreamer and a hungry camp; the Flint Ring and the Knife at the trading 
 the first fields; the name you had before the clan took you in. Shells for coin, the long hearth for the Flagon,
 the fish weir for the mill, the drying racks for the granary.
 
+## How a line comes to him in ordinary play
+
+Every line but the first evening's has a `hook` (the validator refuses one without): `{call, town: [2 or 3], told?}`. From the day somebody
+asks for him, a townsman has a word about the trouble in his own talk (`town`, one a day, `StoryEngine.town_line`), and the one
+who asks calls out the first time he comes within 11 m (`call`; `told`: nobody says it, it is only told). Leads come at least
+`LEAD_GAP_DAYS` apart, so the hooks do.
+
 ## A week later, and a year later
 
 An ending has four echoes the player meets without looking for them (`StoryEngine._step_after`):

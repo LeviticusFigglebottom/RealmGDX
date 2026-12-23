@@ -8,6 +8,7 @@
     "deepest": "The deepest chamber",
     "stair": "the barrow steps"
   },
+  "hook": {"call": "Wait! Are you brave?", "town": {"0": "{scholar} was asking if anyone had been down the barrow lately. Lately!", "1": "That's three goats gone from the south fold. There was no blood. That's the bit I don't like.", "2": "{scholar}'s by the spring, talking to a painted bone. I'd stop and listen, only I'd have to sleep after."}},
   "roles": {
     "scholar": {"label": "the story-keeper"},
     "gravedigger": {"label": "the cairn-builder"},

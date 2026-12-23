@@ -4,6 +4,7 @@
   "title": "The Thing Below",
   "summary": "Something under the barrow is waking. Four people of {home} tell it four ways; at the bottom of the stair you decide which of them was right, and what it costs.",
   "lead": {"priority": 40},
+  "hook": {"call": "Excuse me! Are you brave?", "town": ["{scholar} was in here asking if anyone had been down the barrow lately. Lately!", "That's three sheep gone from the south fold. There was no blood. That's the bit I don't like.", "{scholar}'s by the fountain, reading out loud to nobody. I'd stop and listen, only I'd have to sleep after."]},
   "requires": [],
   "orphan": "forgotten",
   "args": {

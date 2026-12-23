@@ -40,6 +40,7 @@ const AFTER_DAYS := 7            # a week after an ending somebody who lives wit
 const AFTER_LASTS_DAYS := 21     # and is there for three weeks; then the moment has passed
 const TOWN_DAYS := 12            # so long after an ending the town has a word about it in its own talk (one a day, each once)
 const MEET_HOUR := 9.0           # who goes along with a line's people is there at this hour, where the meeting keeps none
+const HOOK_DAYS := 12           # so long after somebody has begun to ask for him the town talks of the trouble ("hook")
 const LATER_DAYS := 360          # a year after an ending its "later" words are heard as talk
 const LEAD_GAP_DAYS := 2         # after a lead is taken up or turned down the next waits this long
 const MAX_HISTORY := 40          # choices kept per run
@@ -174,7 +175,7 @@ static func lines() -> Dictionary:
 # ------------------------------------------------------------------ theme words (docs/cloud/mq/STORIES.md "Theme words")
 
 ## Fields of a line whose strings are words (shown text); everything else in a line is structure and never re-worded.
-const WORD_FIELDS: Array[String] = ["title", "summary", "label", "prompt", "body", "journal", "text", "hint", "result", "later", "note", "town", "look", "prop", "won", "lost"]
+const WORD_FIELDS: Array[String] = ["title", "summary", "label", "prompt", "body", "journal", "text", "hint", "result", "later", "note", "town", "look", "prop", "won", "lost", "call"]
 
 static var _words_theme := ""
 static var _cache_lock := Mutex.new()      # words(), lines(), reload(): a worker may ask for a word while the main thread does
@@ -474,6 +475,17 @@ static func validate_line(def: Dictionary) -> Array[String]:
 				errs.append("%s: ending %s mark has no %s" % [id, en, k])
 			check_text.call("ending %s mark" % en, String(mk.get(k, "")))
 		check_effects.call("ending %s" % en, e.get("effects", []))
+	var hk: Dictionary = def.get("hook", {}) if def.get("hook") is Dictionary else {}
+	if not bool((def.get("lead", {}) as Dictionary).get("first_hour", false)):      # that one stands at the Flagon's door on the first evening
+		if String(hk.get("call", "")) == "" or (String(hk.get("call", "")).length() > 30 and not bool(hk.get("told", false))):
+			errs.append("%s: hook has no call, or one over 30 characters (called out when he comes by; the strip holds 48 with the name)" % id)
+		if not (hk.get("town") is Array) or (hk["town"] as Array).size() < 2:
+			errs.append("%s: hook has not two town words (what people say of the trouble before he has met it)" % id)
+	check_text.call("hook call", String(hk.get("call", "")))
+	for x: Variant in hk.get("town", []):
+		if String(x).length() > 160:
+			errs.append("%s: a hook's town words are over 160 characters" % id)
+		check_text.call("hook town", String(x))
 	for a_v: Variant in def.get("adapt", []):
 		var a: Dictionary = a_v
 		var w := String(a.get("when", ""))
@@ -921,13 +933,44 @@ func town_line(s: int, snap: Dictionary, speaker := "") -> Dictionary:
 			best = {"line": lid, "n": n, "text": text}
 			newest = ended
 			break
-	return best
+	return best if not best.is_empty() else _hook_line(s, snap, speaker)
+
+
+## Before he has met the one who asks for him, people of the town talk of the trouble itself ("hook": "town"): so a line comes to
+## him in a greeting and not only as a mark on the map. Not in the first hour's quiet.
+func _hook_line(s: int, snap: Dictionary, speaker: String) -> Dictionary:
+	for lid: String in runs(s).keys():
+		var run: Dictionary = runs(s)[lid]
+		if String(run.get("state", "")) != "lead" or quiet(s) or day - int(run.get("started", day)) > HOOK_DAYS:
+			continue
+		var says: Array = (line(lid).get("hook", {}) as Dictionary).get("town", [])
+		for n in range(int(run.get("hook_n", 0)), says.size()):
+			var text := fmt(s, run, String(says[n]))
+			if (speaker != "" and text.contains(speaker)) or not _still_so(snap, run, {}, String(says[n])):
+				continue
+			return {"line": lid, "n": n, "text": text, "hook": true}
+	return {}
+
+
+## What the one who asks for him calls out the first time he comes by ("hook": "call"); "" when it has been called, or for a
+## line he has taken up.
+func call_line(s: int, line_id: String) -> String:
+	var run := run_of(s, line_id)
+	if String(run.get("state", "")) != "lead" or bool(run.get("called", false)):
+		return ""
+	return fmt(s, run, String((line(line_id).get("hook", {}) as Dictionary).get("call", "")))
+
+
+func called(s: int, line_id: String) -> void:
+	var run := run_of(s, line_id)
+	if not run.is_empty():
+		run["called"] = true
 
 
 func town_told(s: int, t: Dictionary) -> void:
 	var run := run_of(s, String(t.get("line", "")))
 	if not run.is_empty():
-		run["town_n"] = int(t["n"]) + 1
+		run["hook_n" if bool(t.get("hook", false)) else "town_n"] = int(t["n"]) + 1
 		run["town_day"] = day
 
 
@@ -1548,7 +1591,7 @@ func to_dict(slot_i: int = -1) -> Dictionary:
 		"quiet_until": int(sl.get("quiet_until", -1)), "asked": bool(sl.get("asked", false))}, false)
 
 
-const _RUN_INTS: Array[String] = ["started", "stage_day", "clock_due", "ended", "seen", "town_n", "town_day"]
+const _RUN_INTS: Array[String] = ["started", "stage_day", "clock_due", "ended", "seen", "town_n", "town_day", "hook_n"]
 
 
 func from_dict(slot_v: Variant, d_in: Variant = null) -> Dictionary:
