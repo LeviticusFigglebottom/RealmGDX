@@ -28,6 +28,29 @@
     "door": { "class": "timber", "whole": 6.0, "bites": 0.7, "noise_m": 9.0, "noise_broken_m": 18.0 },
     "crate": { "class": "furniture", "whole": 1.6, "bites": 0.0, "noise_m": 4.0, "noise_broken_m": 7.0 },
     "barrel": { "class": "furniture", "whole": 1.6, "bites": 0.0, "noise_m": 4.0, "noise_broken_m": 7.0 },
+    "tree": {
+      "doc": "A standing tree of the open country (TreeFelling, TreeStock). Only the kinds of `edges` bite: a sword or a hammer goes by a tree as by air. work as a door's (class timber); whole = the bole's radius squared (m) x whole_per_m2, within least and most. It is cut at cut_m over its foot and falls away from him, to the freest side; with a roof, a wall or somebody under every side of it he is told and it stands. Who lies under it as it lands takes crush. The trunk lies as so many lengths of length_m; each is one of timber (minutes of the day, stamina).",
+      "class": "timber",
+      "edges": ["wpn.heavy.hatchet", "wpn.heavy.axe", "wpn.heavy.great_axe", "wpn.heavy.woodaxe", "wpn.polearm.halberd", "wpn.polearm.billhook"],
+      "whole_per_m2": 130.0,
+      "least": 3.0,
+      "most": 22.0,
+      "cut_m": 0.55,
+      "length_m": 2.0,
+      "most_lengths": 5,
+      "minutes": 40,
+      "stamina": 25.0,
+      "crush": { "foe": 90.0, "hero": 40.0, "half_width_m": 0.8 },
+      "text": {
+        "no_room": "There is no room for it to come down: a roof, a wall or somebody stands on every side.",
+        "creaks": "It creaks. Stand clear.",
+        "take": "[@interact] Cut a length of timber (%d left)",
+        "want_axe": "An axe would make timber of this.",
+        "tired": "Catch your breath first.",
+        "got": "A length of timber.",
+        "last": "The last length of it. Only the stump is left."
+      }
+    },
     "shut": {
       "doc": "A door he has unlocked and shut behind him (SiteDoors). hands: the kinds (data/monsters/archetypes.json) that open it, opens_after_s after they stand at it. beats: what each throw of a heavy beast against it does to the door (whole 6), one every beats_every_s; any other beast cannot, and gives him up. An iron-bound door holds against every beast but the lord of the place (boss_beats). noise_m: how far the door is heard when he works it.",
       "opens_after_s": 1.2,

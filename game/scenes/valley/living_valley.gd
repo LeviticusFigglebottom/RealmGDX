@@ -59,6 +59,7 @@ const DEV_SHORTCUT_ARG := "--dev-shortcuts"
 @export var enable_autosave := true
 ## P1 perf: an autosave is read off the session at once and written on a worker, so play does not stop for it. Off in
 ## headless runs: their checks read the file the moment the call returns (test_autosave_background covers the worker).
+var world_visuals := DisplayServer.get_name() != "headless"   # the first world is built to be seen (a headless test of trees says yes)
 var autosave_behind_play := DisplayServer.get_name() != "headless"
 ## Cloud X: the hours of a sleep or a long wait pass a little a frame behind the loading card (ValleyOrientation.pass_then).
 ## Off headless for the same reason; test_sleep_frame turns it on and holds both ways to the same world.
@@ -618,7 +619,7 @@ func _ready() -> void:
 	world = ValleyWorld.new()
 	add_child(world)
 	world.build_valley(session, _hamlet_idx, {
-		build_visuals = DisplayServer.get_name() != "headless",
+		build_visuals = world_visuals,
 		enable_streamer = not _sweep_mode or DisplayServer.get_name() != "headless",
 		legacy_no_collision = _control_legacy,
 		build_dungeon = true,
@@ -1729,6 +1730,7 @@ func _spawn_local_player() -> void:
 	player_ctrl.can_recapture_mouse = Callable(self, &"_can_recapture_live_mouse")
 	# Camera numbers are PlayerController's own now (framed for a scale-1.0 hero); the valley adds nothing.
 	player_ctrl.host_owns_weapon_swap = true
+	world.fight_ctrl_fn = _fighting_controller
 	player_ctrl.cam_pitch = PlayerController.TP_INITIAL_PITCH
 	player_ctrl.set_view(_starting_view())
 	_bind_lock_on_and_aim_hud()
@@ -1882,6 +1884,11 @@ func _starting_view() -> StringName:
 			and String(prefs_store.get_pref(local_slot, "camera.perspective")) == "first_person":
 		return &"fp"
 	return &"tp"
+
+
+## Whose fight opens the crowns before the lens (ValleyWorld._clear_fight).
+func _fighting_controller() -> PlayerController:
+	return player_ctrl if is_instance_valid(player_ctrl) else null
 
 
 func _lock_on_candidates(p_slot: int = 0) -> Array:
@@ -3313,6 +3320,7 @@ func interact_candidates() -> Array:
 	out.append_array(ValleyRoadTravel.of(self).interact_candidates(pos))   # W travel: counting house, ferry, the road's party
 	out.append_array(ValleyLordWorks.of(self).interact_candidates(pos))   # W lord play: tax notice, levy, wall works
 	out.append_array(ValleyLand.of(self).interact_candidates(pos))  # lane N land: the strip, the race, the quarry, the wood, the pen, the buyer
+	out.append_array(TreeFelling.of(self).interact_candidates(pos))  # weapons: a felled trunk's next length
 	out.append_array(ValleyNeeds.of(self).interact_candidates(pos))  # lane N needs: the well, the river, the hatch, the healer
 	# A region settlement's inn bed or stall (region on only; worldgen: the start settlement's inn shows its prompt).
 	if SettlementServices.design_of(self) != null:
@@ -3467,6 +3475,8 @@ func pick_words(t: Dictionary) -> String:
 			return String(t.get("prompt", ""))
 		"land":  # lane N land
 			return ValleyLand.prompt_for(t)
+		"felled":
+			return String(t.get("prompt", ""))
 		"needs":  # lane N needs
 			return ValleyNeeds.prompt_of(String(t.get("ref", "")))
 		"theme_site":
@@ -3555,6 +3565,8 @@ func use_interact_target(t: Dictionary) -> bool:
 			return ValleyLordWorks.of(self).interact(t)
 		"land":  # lane N land
 			return ValleyLand.of(self).interact(t)
+		"felled":
+			return TreeFelling.of(self).interact(t)
 		"needs":  # lane N needs
 			return ValleyNeeds.of(self).interact(t)
 		"theme_site":
@@ -4463,6 +4475,8 @@ func fight_archetype(_slot: int) -> String:
 ## A shut door, a crate or a barrel of the site dungeon he is in, in reach of the swing (SiteBreak).
 func fight_things(_slot: int, reach: float) -> Dictionary:
 	var place := site_dungeon_slot_here()
+	if place < 0 and not _in_dungeon and player_actor != null and world != null and blows_break():
+		return TreeFelling.of(self).row_near(reach)
 	if place < 0 or world.site_dungeons == null or player_actor == null or not blows_break():
 		return {}
 	return SiteBreak.row_near(world.site_dungeons, place, player_actor.global_position, Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw)), reach)
@@ -4485,6 +4499,11 @@ func blows_break() -> bool:
 
 
 func fight_break(slot: int, row: Dictionary, wid: String, dir: StringName, heavy: bool, at: Vector3) -> Dictionary:
+	if String(row.get("thing", "")) == "tree":
+		var hewn := TreeFelling.of(self).blow(slot, row, wid, heavy, at)
+		if bool(hewn.bites) and valley_gear != null:
+			valley_gear.on_blow_landed()
+		return hewn
 	var res := SiteBreak.blow(world.site_dungeons, site_dungeon_slot_here(), slot, row, wid, dir, heavy)
 	var T: Dictionary = SiteBreak.rules().get("text", {})
 	var door := String(row.get("thing", "")) == "door"

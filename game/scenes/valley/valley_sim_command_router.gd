@@ -141,6 +141,7 @@ static func register_extra_ops() -> void:
 	CommandOps.register(&"crime_record", CommandOps.Route.SIM, ["deed_kind"])
 	CommandOps.register(&"crime_pay_bounty", CommandOps.Route.SIM, ["amount_cp"])
 	CommandOps.register(&"site_dungeon_progress", CommandOps.Route.SIM, ["site_id", "action"])
+	CommandOps.register(&"tree_felling", CommandOps.Route.SIM, ["tree", "action"])
 	CommandOps.register(&"camp_deploy", CommandOps.Route.SIM, [])
 	CommandOps.register(&"camp_cook", CommandOps.Route.SIM, ["recipe"])
 	CommandOps.register(&"camp_sharpen", CommandOps.Route.SIM, [])
@@ -378,6 +379,8 @@ func _dispatch_internal(cmd: GameCommand) -> Dictionary:
 		return _handle_valley_warband(cmd)
 	if op in CC_OPS:
 		return _handle_cc(cmd)
+	if op == &"tree_felling":
+		return TreeFellingSave.command(_session, cmd)
 	if op == &"site_dungeon_progress":
 		return _handle_site_dungeon(cmd)
 	if op in CAMP_OPS:

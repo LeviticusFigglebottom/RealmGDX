@@ -18,10 +18,19 @@ const ALLOWED_SWAY := [0.0, 0.35, 0.4, 0.5, 0.95, 1.0]
 # Belorgard's flora scatter + shared variant meshes, before biome flora. It was e06d99166c033a12/11645 until the river of 12-22,
 # which took eleven trees and nothing else (the lists compared plant by plant, the meshes' own hash unchanged): two oaks where the
 # barn stands now (111, 9) and (120, 12), and three birches and six oaks in the trough west of the stone bridge that was filled to the road's level.
-const BEL_DIGEST := "11cfc645d5d7a879/11634"
+# Then the wild places got clearings and lanes to the road (ValleySight): 546 plants fewer; without them it is 11634 again. Then no
+# shrub stood in a tree's foot any more: 3 fewer.
+# Then the Chronicle's kernel told seed 1 another past: five of the wild places that keep clear of its battles stand elsewhere, 91
+# plants went and 109 came round them, no other changed (11199). Then the ground sloped by itself (11263).
+const BEL_DIGEST := "43b1a745af026ff2/11263"
 ## The woods the game plants there now (RegionFlora.choose_home, fine flora): which tree stands where, no meshes. BEL_DIGEST above
 ## guards the voxel plants, which only REALM_FINE_FLORA=0 still draws (before-and-after pictures); it goes when that does.
-const LIVE_DIGEST := "3b0f0c295530caae/4533"
+## It was 4533 plants: the same clearings took 192, the trees' feet 4, and 1948 came with the slopes, where each kind now climbs
+## as steep as it can (biome_flora.json `climbs`; REALM_CLIMB=0 leaves them out: 4337).
+## Then hawthorn and briar went off the slopes, for what grows where feet and arrows go may not be thorns: 225 fewer; and the oaks and
+## beeches of a wood's edge are kinds of their own (`rim`): the same trees in the same places by other names.
+## The other past made it 6078, the natural slopes 6244.
+const LIVE_DIGEST := "e3d08c7571dbd52b/6244"
 
 var fails := 0
 
@@ -42,6 +51,25 @@ static func hash_arrays(ctx: HashingContext, arr: Array) -> void:
 	ctx.update((arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).to_byte_array())
 	ctx.update((arr[Mesh.ARRAY_COLOR] as PackedColorArray).to_byte_array())
 	ctx.update((arr[Mesh.ARRAY_INDEX] as PackedInt32Array).to_byte_array())
+
+
+## (undergrowth nearer to a tree than its foot, all undergrowth) over the buckets of a page's blocks. `plant`: as if each stood by a tree.
+static func at_feet(sets: Array, bank: Object, plant := false) -> Vector2i:
+	var feet: PackedVector2Array = []
+	var low: PackedVector2Array = []
+	for buckets: Dictionary in sets:
+		for key: String in buckets:
+			var tree := bool(bank.call(&"is_tree", key.get_slice("|", 2)))
+			for xf: Transform3D in buckets[key]:
+				(feet if tree else low).append(Vector2(xf.origin.x, xf.origin.z))
+	var bad := 0
+	for i in low.size():
+		var p := feet[i % feet.size()] + Vector2(0.9, 0.0) if plant else low[i]
+		for f: Vector2 in feet:
+			if f.distance_to(p) < VoxelOverworld.FOOT_M - 0.1:
+				bad += 1
+				break
+	return Vector2i(bad, low.size())
 
 
 ## Belorgard's flora: the scatter over its whole square (with the keep-outs the build set) and the shared variants.
@@ -88,6 +116,7 @@ func _run() -> void:
 	live.build_valley(null, 0, {"region": false, "build_visuals": false, "build_dungeon": false, "build_nav": false})
 	var ld := bel_digest(live.overworld, false)
 	_ok(ld == LIVE_DIGEST, "A the woods the game plants in Belorgard unchanged (%s, expected %s)" % [ld, LIVE_DIGEST])
+	_climates(live.overworld)
 	live.free()
 	if not OS.get_cmdline_user_args().has("skip_b=1"):
 		_variants()
@@ -95,6 +124,48 @@ func _run() -> void:
 	_transitions(vw)
 	print("FAILS %d" % fails)
 	quit(1 if fails > 0 else 0)
+
+
+## Another climate on Belorgard (biome_flora.json `home_as`): every plant where the temperate one stands, by another name.
+func _climates(ow: VoxelOverworld) -> void:
+	var data: Dictionary = FloraSet.new().data
+	var was: RefCounted = ow.home_flora
+	var stand := func(land: String, forget: String) -> Array:
+		var ch: RefCounted = RegionFloraT.new(null, data, ow.world_seed, land)
+		ch.set(&"flora_k", ow.flora_k)
+		if forget != "":
+			var as2: Dictionary = (ch.get(&"_home_as") as Dictionary).duplicate()
+			as2.erase(forget)
+			as2["*tree"] = [""]
+			ch.set(&"_home_as", as2)
+		ow.home_flora = ch
+		var buckets := {}
+		ow._scatter_flora(buckets, Rect2i(0, 0, int(512.0 / VoxelOverworld.SCATTER_M), int(512.0 / VoxelOverworld.SCATTER_M)), Rect2(-253.0, -253.0, 506.0, 506.0))
+		var at := {}
+		var kinds := {}
+		for key: String in buckets:
+			var v := key.get_slice("|", 2)
+			kinds[v] = int(kinds.get(v, 0)) + (buckets[key] as Array).size()
+			for xf: Transform3D in buckets[key]:
+				at[xf.origin] = true
+		return [at, kinds]
+	var mild: Array = stand.call("", "")
+	var table: Dictionary = data.get("home_as", {})
+	_ok(table.size() == 9 and (mild[0] as Dictionary).size() > 5000, "A2 nine lands over %d plants" % [(mild[0] as Dictionary).size()])
+	for land: String in table:
+		var got: Array = stand.call(land, "")
+		var left: Array = (got[1] as Dictionary).keys().filter(func(k: String) -> bool: return (mild[1] as Dictionary).has(k) and k != "deadfall" and k != "reed_clump")
+		# An open land leaves places empty; a shrub may then stand where a tree's foot was in the way.
+		var gaps: bool = (table[land] as Dictionary).values().any(func(to: Array) -> bool: return to.any(func(k: String) -> bool: return k == "" or k.begins_with(".")))
+		var other := (got[0] as Dictionary).keys().filter(func(at: Vector3) -> bool: return not (mild[0] as Dictionary).has(at))
+		var strange := other.filter(func(at: Vector3) -> bool: return not (mild[0] as Dictionary).keys().any(func(m: Vector3) -> bool: return Vector2(m.x - at.x, m.z - at.z).length() < VoxelOverworld.FOOT_M))
+		var n := (got[0] as Dictionary).size()
+		_ok((got[0] as Dictionary) == (mild[0] as Dictionary) if not gaps else (n < (mild[0] as Dictionary).size() and strange.is_empty()), "A2 %s: every plant stands where the temperate one does (%d of %d, %d in a tree's foot)" % [land, n, (mild[0] as Dictionary).size(), other.size()])
+		print("     %s %s; also temperate: %s" % [land, got[1], left])
+		for v3: String in got[1]:
+			_ok(data["variants"].has(v3) or v3 in ["pine_a", "pine_b", "birch_a", "oak_a", "oak_b", "rocks", "thicket", "deadfall"], "A2 %s is grown" % v3)
+	_ok((stand.call("savanna", "oak_a")[0] as Dictionary) != (mild[0] as Dictionary), "A2 ... and a climate that forgets the oak is caught")
+	ow.home_flora = was
 
 
 static func arrays_hash(arr: Array) -> String:
@@ -454,6 +525,12 @@ func _pages(vw: ValleyWorld, design: RegionDesign) -> void:
 		for key2: String in a0:
 			same = same and a1.has(key2) and str(a0[key2]) == str(a1[key2])
 	_ok(same, "D the same page scattered twice gives the same flora, block for block")
+	var sets: Array = (runs[0][0] as Array).map(func(b: Array) -> Dictionary: return b[2])
+	var bank_d: Object = vw.overworld.bank
+	var in_feet := at_feet(sets, bank_d)
+	var planted := at_feet(sets, bank_d, true)
+	_ok(in_feet.x == 0 and in_feet.y > 100, "D no shrub, stone or log of the page stands in a tree's foot (%d of %d; set beside their trees on purpose: %d)" % [in_feet.x, in_feet.y, planted.x])
+	_ok(planted.x == planted.y, "D the check finds each that is put there (%d of %d)" % [planted.x, planted.y])
 	var new_max := 0
 	var old_max := 0
 	var new_sum := 0

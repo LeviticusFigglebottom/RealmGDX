@@ -13,8 +13,10 @@ const BloomMap := preload("res://world/nature/bloom_map.gd")
 ##   N8 autumn comes by the calendar, to each kind at its own time;
 ##   N9 every collider of Belorgard's plants belongs to a drawn one, leaves stop nobody, no bole stands in a road.
 ##   N10 leaves give way on the line from the lens to a player and before the lens, nowhere else; the shader has the same numbers.
+##   N12 each land its own: enchanted patches are rare, a land without meadows grows no meadow flowers, glowing caps keep to theirs.
 ## godot --headless --path game --script res://world/nature/tests/test_nature.gd
 
+const Burial := preload("res://world/nature/burial_ground.gd")
 const Plants := preload("res://world/nature/plant_meshes.gd")
 const Pieces := preload("res://world/nature/nature_pieces.gd")
 const FloraSet := preload("res://world/foliage/biome_flora_set.gd")
@@ -43,7 +45,10 @@ static func _low(a: Array) -> float:
 func _run() -> void:
 	_shapes()
 	_riders_way()
+	_limbs()
 	_clear_view()
+	_own_lands()
+	_graves()
 	var vw := ValleyWorld.new()
 	root.add_child(vw)
 	vw.build_valley(null, 0, {"region": true, "build_visuals": false, "build_dungeon": false, "build_nav": false})
@@ -76,6 +81,21 @@ func _shapes() -> void:
 	_ok(bad.is_empty(), "N1 %d set pieces build, the same for a key and different for another, on the ground: %s" % [Pieces.KINDS.size(), bad])
 
 
+## Every side of a limb is there and faces out from its middle, however little it tapers.
+func _limbs() -> void:
+	var worst := 1.0
+	var least := 99
+	for r1: float in [0.10, 0.099, 0.06]:
+		var m := preload("res://world/nature/fine_mesh.gd").new()
+		m.set_groups({"bark": ["#806040"]})
+		m.limb(PackedVector3Array([Vector3.ZERO, Vector3(0.0, 0.0, 1.0)]), PackedFloat32Array([0.10, r1]), "bark", 6)
+		least = mini(least, int(float(m.v.size()) / 6.0))
+		for i in m.v.size():
+			var out := Vector3(m.v[i].x, m.v[i].y, 0.0).normalized()
+			worst = minf(worst, m.n[i].normalized().dot(out))
+	_ok(least == 6 and worst > 0.7, "N11 a limb has all its sides (%d of 6) and each faces outward (worst %.2f), tapered or not" % [least, worst])
+
+
 func _clear_view() -> void:
 	var Fine := Bank.Fine
 	var lens := Vector3(0.0, 3.4, 4.0)
@@ -90,6 +110,85 @@ func _clear_view() -> void:
 	var code := (load("res://shaders/nature_tree.gdshader") as Shader).code
 	_ok(code.contains("clear_line = vec2(%s, %s)" % [snappedf(Fine.CLEAR_LINE.x, 0.01), snappedf(Fine.CLEAR_LINE.y, 0.01)]) and code.contains("clear_lens = vec2(%s, %s)" % [snappedf(Fine.CLEAR_LENS.x, 0.01), snappedf(Fine.CLEAR_LENS.y, 0.01)])
 		and code.contains("if (!IN_SHADOW_PASS && (cleared > 0.0 ||"), "N10 the shader has the same numbers and leaves the shade whole")
+
+
+## Enchanted ground a square kilometre, over ten worlds, by `mood`; and what the lists let grow where.
+func _own_lands() -> void:
+	var share := func(mood: Callable) -> float:
+		var n := 0
+		for w in 10:
+			var nd := NatureDesign.new(w + 1)
+			for j in 100:
+				for i in 100:
+					n += 1 if float(mood.call(nd, -1000.0 + i * 20.0, -1000.0 + j * 20.0)) > 0.5 else 0
+		return float(n) / 100000.0
+	var now: float = share.call(func(nd: NatureDesign, x: float, z: float) -> float: return nd.mood(x, z).x)
+	var before: float = share.call(func(nd: NatureDesign, x: float, z: float) -> float:
+		return smoothstep(0.735, 0.80, nd._vn(x * 0.0082 + 71.0, z * 0.0082 - 27.0, 8901) * 0.86 + nd._vn(x * 0.05, z * 0.05, 8903) * 0.14))
+	_ok(now > 0.001 and now < 0.02, "N12 enchanted patches lie on %.2f %% of a country (one in a great while, and there are some)" % (now * 100.0))
+	_ok(before > 0.03, "N12 ... as they lay before, on %.2f %%, the check is red" % (before * 100.0))
+	var data: Dictionary = ThemeData.load_json(GroundCarpet.REL)
+	var def: Dictionary = data["default"]
+	var meadow := ["poppy", "cornflower", "buttercup", "cowslip", "foxglove"]
+	var strangers := func(with_else: bool) -> Array:
+		var out: Array = []
+		for id: String in data["biomes"]:
+			var own: Dictionary = (data["biomes"][id] as Dictionary).duplicate()
+			if not own.has("else"):
+				continue
+			if not with_else:
+				own.erase("else")
+			var hb := GroundCarpet._prepare(def, own)
+			for hab: String in ["lush", "dry", "verge"]:
+				if own.has(hab):
+					continue
+				for e: Array in hb[hab]:
+					if meadow.has(e[0]) and not (own.get("open", {}) as Dictionary).has(e[0]):
+						out.append("%s %s %s" % [id, hab, e[0]])
+		return out
+	_ok((strangers.call(true) as Array).is_empty(), "N12 no meadow flower in the wet, dry and trodden ground of a land that has no meadow: %s" % [strangers.call(true)])
+	_ok((strangers.call(false) as Array).size() > 10, "N12 ... without `else` the check finds %d" % (strangers.call(false) as Array).size())
+	var glows: Array = []
+	for id2: String in data["biomes"]:
+		for hab2: String in data["biomes"][id2]:
+			var row: Variant = data["biomes"][id2][hab2]
+			if row is Dictionary and (row as Dictionary).has("caps_glow") and not glows.has(id2):
+				glows.append(id2)
+	glows.sort()
+	_ok(glows == ["deepwood", "fungal_forest", "witchwood"], "N12 glowing caps grow in %s only" % [glows])
+	# What only one land has: at least three small plants, one of them in the far ground's tint.
+	var homes := {}
+	for id3: String in data["biomes"]:
+		for hab3: String in data["biomes"][id3]:
+			if hab3 == "grass" or hab3 == "air" or not (data["biomes"][id3][hab3] is Dictionary):
+				continue
+			for k3: String in data["biomes"][id3][hab3]:
+				if not homes.has(k3):
+					homes[k3] = {}
+				homes[k3][id3] = true
+	var poor := func(lands: Array) -> Array:
+		var out2: Array = []
+		for id4: String in lands:
+			var own4 := homes.keys().filter(func(k: String) -> bool: return (homes[k] as Dictionary).size() == 1 and (homes[k] as Dictionary).has(id4))
+			if own4.size() < 3 or not own4.any(func(k: String) -> bool: return (data["far"] as Dictionary).has(k)):
+				out2.append("%s %s" % [id4, own4])
+		return out2
+	var asked := ["temperate_meadow", "mixed_forest", "deepwood", "lakeland", "birch_hills", "taiga", "pine_upland", "highland_moor", "chalk_downs", "alpine", "jungle", "olive_terraces", "blighted_land", "blossom_vale", "glacier", "crystal_barrens", "obsidian_fields", "fungal_forest", "witchwood"]
+	_ok((poor.call(asked) as Array).is_empty(), "N13 %d lands have three small plants of their own each, one seen from afar: %s" % [asked.size(), poor.call(asked)])
+	for id5: String in ["desert_dunes", "steppe"]:
+		(homes.get("cowberry", {}) as Dictionary)[id5] = true
+	_ok((poor.call(asked) as Array).size() == 1, "N13 ... with the cowberry in other lands too the check names %s" % [poor.call(asked)])
+
+
+## A burial plain's plants follow its graves (burial_ground.gd).
+func _graves() -> void:
+	var f := {"way": {"pts": PackedVector2Array([Vector2(0, 0), Vector2(0, 50)]), "width": 4.0}, "rows": [{"pos": Vector2(12, 25), "dir": Vector2(0, 1), "length": 20.0}],
+		"barrows": [{"pos": Vector2(-20, 25), "r": 5.0, "h": 2.0}]}
+	_ok(Burial.at([f], Vector2(1.0, 20.0)).x < 0.0 and is_equal_approx(Burial.at([f], Vector2(5.0, 20.0)).x, 3.0), "N14 metres from the way's edge, negative on it")
+	_ok(Burial.at([f], Vector2(12.0, 30.0)).y > 0.99 and Burial.at([f], Vector2(12.0, 40.0)).y == 0.0, "N14 the row is where its graves are and ends where they end")
+	_ok(Burial.at([f], Vector2(-14.0, 25.0)).y > 0.3 and Burial.at([f], Vector2(-20.0, 25.0)).y == 0.0, "N14 flowers at a barrow's foot, none on its top")
+	_ok(Burial.bars_tree([f], Vector2(5.0, 20.0)) and Burial.bars_tree([f], Vector2(12.0, 25.0)) and not Burial.bars_tree([f], Vector2(8.0, 25.0)) and not Burial.bars_tree([], Vector2(0.0, 20.0)),
+		"N14 no tree within a rider's reach of the way or on a grave, and room for one between")
 
 
 func _riders_way() -> void:
@@ -375,16 +474,19 @@ func _belorgards_trees(country: bool) -> void:
 	var ov := vw.overworld
 	var said := "N9 with the country " if country else "N9 without the country "
 	_ok(vw.ground_carpet != null and vw.ground_carpet.heads_fn == vw.player_heads, said + "the carpet is told where the players' heads are, not only their lenses")
-	var drawn := {}                                     # 4 m cell -> [Vector2]
+	var drawn := {}                                     # 4 m cell -> [[middle of a solid box of a drawn plant, as the plant stands; its kind]]
 	for v: String in ov.field_nodes._cells:
+		var own_boxes: Array = ov.bank.boxes_for(v)
 		for ck: Vector2i in ov.field_nodes._cells[v]:
 			for buf: PackedFloat32Array in ov.field_nodes._cells[v][ck]:
 				for o in range(0, buf.size(), FloraField.STRIDE):
-					var p := Vector2(buf[o + 3], buf[o + 11])
-					var k := Vector2i((p / 4.0).floor())
-					if not drawn.has(k):
-						drawn[k] = []
-					(drawn[k] as Array).append(p)
+					for bx: Array in own_boxes:
+						var m: Vector3 = bx[0]
+						var p := Vector2(buf[o] * m.x + buf[o + 1] * m.y + buf[o + 2] * m.z + buf[o + 3], buf[o + 8] * m.x + buf[o + 9] * m.y + buf[o + 10] * m.z + buf[o + 11])
+						var k := Vector2i((p / 4.0).floor())
+						if not drawn.has(k):
+							drawn[k] = []
+						(drawn[k] as Array).append([p, v])
 	var lost: Array = []
 	var leafy: Array = []
 	var solid := {}                                     # 4 m cell -> [[centre, size]] of every collider
@@ -396,22 +498,26 @@ func _belorgards_trees(country: bool) -> void:
 		for own: int in b.get_shape_owners():
 			n += 1
 			var xf := b.shape_owner_get_transform(own)
-			var size := (b.shape_owner_get_shape(own, 0) as BoxShape3D).size
+			var size := Bank.size_of(b.shape_owner_get_shape(own, 0))
 			var c := Vector2(xf.origin.x, xf.origin.z)
 			var near := INF
-			for j in range(-2, 3):
-				for i in range(-2, 3):
-					for q: Vector2 in drawn.get(Vector2i((c / 4.0).floor()) + Vector2i(i, j), []):
-						near = minf(near, q.distance_to(c))
-			if near > maxf(size.x, size.z) * 0.75 + 0.3:
-				lost.append("%s %.1f" % [c, near])
+			var whose := ""
+			for j in range(-1, 2):
+				for i in range(-1, 2):
+					for q: Array in drawn.get(Vector2i((c / 4.0).floor()) + Vector2i(i, j), []):
+						var far_off := (q[0] as Vector2).distance_to(c)
+						if far_off < near:
+							near = far_off
+							whose = q[1]
+			if near > 0.1:
+				lost.append("%s %.2f (%s)" % [c, near, whose])
 			var bot := xf.origin.y - size.y * 0.5 - vw.ground_y_at(c.x, c.y)
 			var sk := Vector2i((c / 4.0).floor())
 			if not solid.has(sk):
 				solid[sk] = []
 			(solid[sk] as Array).append([xf.origin, size])
-			if bot > 0.6 and bot < 2.9 and size.x > 0.2:
-				leafy.append([xf.origin, size, bot])
+			if bot > 0.6 and bot < 2.9 and size.x > 0.2 and b.shape_owner_get_shape(own, 0) is BoxShape3D:      # (a prism is wood)
+				leafy.append([xf.origin, size, bot, whose])
 			if size.y > 2.0 and bot < 0.3:                # a bole's post
 				posts.append([c, maxf(size.x, size.z) * 0.5])
 				if maxf(size.x, size.z) > 2.6:
@@ -430,7 +536,7 @@ func _belorgards_trees(country: bool) -> void:
 			for i in range(-1, 2):
 				by.append_array(solid.get(Vector2i((Vector2(l[0].x, l[0].z) / 4.0).floor()) + Vector2i(i, j), []))
 		if _hangs(l[0], l[1], by):
-			hang.append("(%.1f, %.1f) %.2f" % [l[0].x, l[0].z, l[2]])
+			hang.append("%s (%.1f, %.1f) %.2f" % [l[3], l[0].x, l[0].z, l[2]])
 	_ok(hang.is_empty(), said + "no leaves stop a body: %d crowns collide lower than 2.9 m with nothing solid under them, %d upper parts of bushes stand on their own lower ones %s" % [hang.size(), leafy.size() - hang.size(), hang.slice(0, 5)])
 	_ok(posts.size() > 50 and fat.is_empty(), said + "%d boles, none wider than 2.6 m: %s" % [posts.size(), fat.slice(0, 5)])
 	_ok(in_road.is_empty(), said + "no bole within 0.4 m of a road: %s" % [in_road.slice(0, 5)])
