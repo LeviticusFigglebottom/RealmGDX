@@ -1,4 +1,4 @@
-# Result 1223_140704_worldgen (final, 14:53 UTC, by GT3)
+# Result 1223_140704_worldgen (final, 15:02 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 6c4a625e7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **theme_lint: 8 findings groups in 6 files, the same files as on 83245ec2, none new by this commit:** `nature/plant_meshes.gd` (9 "dwarf", 2 "iron", 5 colours), `nature/cave_plants.gd` 16 to 27 (9 colours), `foliage/voxel_flora_bank.gd:47` ("witch"), `grammar/valley_site_plan.gd` (one "barrow" over its baseline), `region_biome_look.gd` 186 and 249, `region_pager.gd` 3091 and 3120. land_lint is green.
@@ -37,6 +37,8 @@ seed424242_tiny_cold 443ed622e825753ebc30599a8ae994c667de4a56815b19a7459c51871b6
 **test_z_belorgard_fit 8 of 9: FIT7 only, the known one of the natural slopes 9037f89c** (RES_1223_113127_lead-batch3a.md).
 
 **test_home_land: the known six rows of the old journey** (natural slopes 9037f89c), nothing new.
+
+The old journey's six rows of test_home_land are mended on claude/prod-slopes-keep bd0264cb (GT4, RES_1223_143221_weapons-slopes8.md).
 
 14 pass, 10 not; SCRIPT ERROR 0; leaks at exit: test_home_land, test_home_land_climate, test_home_land_climate_plant_thin, test_z_belorgard_fit
 

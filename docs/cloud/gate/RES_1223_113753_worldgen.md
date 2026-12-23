@@ -1,4 +1,4 @@
-# Result 1223_113753_worldgen (final, 14:53 UTC, by GT3)
+# Result 1223_113753_worldgen (final, 15:02 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 5f10b7bcc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 Run on the branch's newer 5f10b7bc (1223_115723) instead of 77091d61, of which nothing had begun; test_home_land_climate stands in RES_1223_115723_worldgen.md.
@@ -11,6 +11,8 @@ Run on the branch's newer 5f10b7bc (1223_115723) instead of 77091d61, of which n
 **test_region_far 27 of 28:** on page (-1, 1) one far cell lies level with the field cell it should lie under (-0.00 m, at (-420, 572); 1.42 m under on average). It is green on 31a91c20. A run on 1f092a55, which contains this branch, follows (RES_1223_125532_worldgen.md).
 
 **test_shipped_cache_fresh 1 of 2: the same thing as test_shipped_cache, 15 files** made otherwise today than they are shipped. One rebake, once the look of the land is settled, mends both.
+
+The old journey's six rows of test_home_land are mended on claude/prod-slopes-keep bd0264cb (GT4, RES_1223_143221_weapons-slopes8.md).
 
 7 pass, 7 not; SCRIPT ERROR 0; leaks at exit: test_home_land, test_shipped_cache_fresh, test_two_journeys
 
