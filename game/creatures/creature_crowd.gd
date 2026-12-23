@@ -12,6 +12,7 @@ class Play extends RefCounted:
 	var last_phase := 0.0
 	var fade := 0.0                  # 1 just changed .. 0 settled in `clip`
 	var fade_s := 0.2
+	var over := 0.0                  # seconds since a clip that is played once came to its end
 
 
 var model: CreatureModel = null
@@ -62,10 +63,13 @@ func advance(p: Play, clip: String, dt: float, metres := 0.0, fade_s := 0.2) -> 
 		p.fade_s = maxf(fade_s, 0.001)
 		if not bool(c["loop"]):
 			p.phase = 0.0
+		p.over = 0.0
 	p.fade = maxf(0.0, p.fade - dt / p.fade_s)
 	if float(c["stride"]) > 0.0:
 		p.phase = fposmod(p.phase + metres / float(c["stride"]), 1.0)
 	else:
+		if p.phase >= 1.0 and not bool(c["loop"]):
+			p.over = minf(p.over + dt, 60.0)
 		p.phase += dt / maxf(0.01, float(c["cycle_s"]))
 		p.phase = fposmod(p.phase, 1.0) if bool(c["loop"]) else minf(p.phase, 1.0)
 
@@ -74,13 +78,18 @@ func begin() -> void:
 	_n = 0
 
 
+## What the shader is told of one body: phase, the phase it comes from (or 2 + the seconds since its fall ended), fade, clip.
+static func row(p: Play, coat: int) -> Color:
+	return Color(p.phase, 2.0 + p.over if p.over > 0.0 and p.fade <= 0.0 else p.last_phase, smoothstep(0.0, 1.0, p.fade), float(p.clip + 16 * p.last + 256 * coat))
+
+
 func add(xf: Transform3D, p: Play, coat := 0, tint := Color.WHITE) -> bool:
 	if _n >= multimesh.instance_count:
 		return false
 	multimesh.set_instance_transform(_n, xf)
 	_box = AABB(xf.origin, Vector3.ZERO) if _n == 0 else _box.expand(xf.origin)
 	multimesh.set_instance_color(_n, tint)
-	multimesh.set_instance_custom_data(_n, Color(p.phase, p.last_phase, smoothstep(0.0, 1.0, p.fade), float(p.clip + 16 * p.last + 256 * coat)))
+	multimesh.set_instance_custom_data(_n, row(p, coat))
 	_n += 1
 	return true
 

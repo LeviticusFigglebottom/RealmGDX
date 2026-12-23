@@ -646,7 +646,13 @@ spawned = {r.get("species") for r in (DATA.get("monsters/spawn_rows.json") or {}
 for rel, o in DATA.items():
     if rel.startswith("biomes/") and isinstance(o, dict):
         spawned |= {r.get("species") for r in o.get("monsters", []) if isinstance(r, dict)}
-for s in sorted(species - spawned):
+# a lord of a hall lives in no land: a dungeon's plan fields it by its body (a creature file with a trophy)
+LORDS = {s for s, v in ((DATA.get("monsters/species.json") or {}).get("species", {})).items()
+         if isinstance(v, dict) and v.get("fielded_by") == "dungeons" and "trophy" in (DATA.get(f"creatures/{s}.json") or {})}
+# a beast of the herds that stands and fights comes from the fauna's own row (`life.foe`), not from a lair
+HERDS = {(k.get("life") or {}).get("foe") for rel, o in DATA.items() if rel.endswith("lands/fauna.json") and isinstance(o, dict)
+         for k in (o.get("kinds") or {}).values() if isinstance(k, dict)}
+for s in sorted(species - spawned - LORDS - HERDS):
     err(f"L21: species {s} has no biome monsters[] row and no monsters/spawn_rows.json row (never spawns)")
 
 # L22-L24: text (theme grammar symbols)
