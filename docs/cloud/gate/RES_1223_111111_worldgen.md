@@ -1,15 +1,21 @@
-# Result 1223_111111_worldgen (part, 6 to come, 11:23 UTC, by GT3)
+# Result 1223_111111_worldgen (part, 5 to come, 11:48 UTC, by GT3)
 - branch: claude/prod-worldgen-lands @ 9d396fd33; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-0 pass, 5 not; SCRIPT ERROR 0; leaks at exit: none
+0 pass, 6 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_region_lands_seeds_40_huge | **guard** | 1500 | - | 3 |
 | test_region_lands_seeds_40_large | **red** | 305 | - | 4 |
 | test_region_lands_seeds_40_medium | **red** | 336 | - | 4 |
 | test_region_lands_seeds_40_small | **red** | 294 | - | 4 |
 | test_region_lands_seeds_40_tiny | **red** | 217 | - | 4 |
 | test_region_plan | **red** | 102 | 1.9 | 3 |
+
+test_region_lands_seeds_40_huge:
+```
+FAIL huge cold: worlds differ (12 sets in 40)
+```
 
 test_region_lands_seeds_40_large:
 ```
@@ -52,6 +58,18 @@ test_region_plan:
   [FAIL] [RGN-D3] golden digest seed1_default (Linux-measured) -- expected 0b16e02d83d4bcc0e6c169ef22365fd51783602ffd5577e1ddd4592f2bd0adef got fadcdd973f750a582bb1ad560936152ab0ffe24f135fa78d050b633fe7829f19
   [FAIL] [RGN-D3] golden digest seed7_default (Linux-measured) -- expected 101ba0990fd39ec33041838590467d382d80f7e243f99a96d839f99005a33b0e got d5f7ba8acea06a03a8e00509073d48a175b1766d9b3aae7a4588fbcb4a7984c8
   [FAIL] [RGN-D3] golden digest seed424242_tiny_cold (Linux-measured) -- expected 11388b112afe50820efcb299062e47679d7fcdc1e4e248ffaaeef47c967276df got 63d186f1753ab1d006cb10ae8214ed45c8427e69395ae999d50d17097e28c1e1
+```
+
+test_region_lands_seeds_40_huge, all L, T, W, Q and S lines:
+```
+L huge    frozen    lands 4 to 7, mean 5.5; 5 different sets in 40; smallest whole piece 0.13 km2; in every one: ["glacier", "taiga", "temperate_meadow", "tundra"] (966 ms a world)
+L         { "alpine": 29, "crystal_barrens": 26, "glacier": 40, "taiga": 40, "temperate_meadow": 40, "tundra": 40, "skyshard_reach": 3 }
+L huge    cold      lands 8 to 11, mean 9.7; 12 different sets in 40; smallest whole piece 0.13 km2; in every one: ["alpine", "glacier", "pine_upland", "taiga", "temperate_meadow", "tundra"] (1478 ms a world)
+L         { "alpine": 40, "birch_hills": 39, "crystal_barrens": 26, "fen": 13, "glacier": 40, "highland_moor": 39, "lakeland": 17, "pine_upland": 40, "taiga": 40, "temperate_meadow": 40, "tundra": 40, "necropolis_plain": 9, "skyshard_reach": 3 }
+L huge    temperate lands 11 to 12, mean 11.1; 36 different sets in 40; smallest whole piece 0.13 km2; in every one: ["pine_upland", "temperate_meadow"] (959 ms a world)
+L         { "alpine": 37, "deepwood": 26, "fen": 5, "fungal_forest": 29, "highland_moor": 39, "karst": 38, "lakeland": 3, "necropolis_plain": 15, "pine_upland": 40, "taiga": 31, "temperate_meadow": 40, "birch_hills": 27, "steppe": 29, "badlands": 11, "mixed_forest": 21, "ashlands": 11, "blossom_vale": 17, "crystal_barrens": 8, "chalk_downs": 11, "redrock_canyon": 1, "skyshard_reach": 3, "witchwood": 1 }
+L huge    warm      lands 11 to 12, mean 11.1; 39 different sets in 40; smallest whole piece 0.13 km2; in every one: ["karst", "temperate_meadow"] (875 ms a world)
+L         { "ashlands": 15, "deepwood": 5, "fungal_forest": 21, "highland_moor": 27, "jungle": 9, "karst": 40, "laurel_forest": 33, "olive_terraces": 32, "pine_upland": 36, "steppe": 33, "temperate_meadow": 40, "blossom_vale": 9, "obsidian_fields": 8, "savanna": 35, "badlands": 24, "cactus_scrub": 14, "desert_dunes": 8, "crystal_barrens": 12, "chalk_downs": 6, "redrock_canyon": 26, "alpine": 3, "oasis": 2, "birch_hills": 4, "skyshard_reach": 3 }
 ```
 
 test_region_lands_seeds_40_large, all L, T, W, Q and S lines:
