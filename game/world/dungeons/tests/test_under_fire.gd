@@ -65,7 +65,7 @@ func _run() -> void:
 	_ok("UF2", bear.t < bear0.t * 0.85 and maxf(bear.left, bear.right) < 0.3 and is_equal_approx(bones.t, bones0.t), "a great beast comes straight, in %.1f s and not %.1f; bones as ever, %.1f s and %.1f" % [bear.t, bear0.t, bones.t, bones0.t])
 	_ok("UF3", maxf(calm.left, calm.right) < 0.2 and is_equal_approx(calm.t, plain.t), "not shot at it walks straight, %.1f s" % calm.t)
 	_place("pack_hunter", a, far)
-	b.register_projectile_hit({position = b.cell_to_world(a + Vector3(-60, 14, 14)), dir = Vector3(-1, 0, 0), variant = "arrow", damage = 0.0, attacker_slot = 0})
+	b.register_projectile_hit({position = b.cell_to_world(a + Vector3(-30, 14, 14)), dir = Vector3(-1, 0, 0), variant = "arrow", damage = 0.0, attacker_slot = 0})
 	var past := one.has("shot_t")
 	one.erase("shot_t")
 	one.cell = Vector3(230, 10, 24)                                       # behind the pillar's wall, the shot falls before it
