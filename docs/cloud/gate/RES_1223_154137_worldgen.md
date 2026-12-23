@@ -1,5 +1,7 @@
-# Result 1223_154137_worldgen (part, 2 to come, 15:57 UTC, by GT3)
+# Result 1223_154137_worldgen (part, 2 to come, 16:00 UTC, by GT3)
 - branch: claude/pc-one-batch5 @ b8ae65db5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**On b8ae65db test_home_land is PASS (71 rows, 790 s): an old journey keeps its ground and its 35 houses with the natural slopes in.** test_every_script_loads PASS. test_z_belorgard_fit and test_region_sweep are running.
 
 2 pass, 0 not; SCRIPT ERROR 0; leaks at exit: test_home_land
 
