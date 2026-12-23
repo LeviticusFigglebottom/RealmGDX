@@ -6,3 +6,4 @@
 - 2026-12-23 06:59 UTC: GT8 takes 1223_065742_dungeons (small, first; the toolchain is still building).
 - heartbeat 2026-12-23 07:16 UTC: running bow 1223_051943_dungeons.steady_1; 20 parts waiting
 - 2026-12-23 07:17 UTC: toolchain built. GT8 takes 1223_071447_dungeons. The ROW 5 requests 051948, 051952, 051957, 052006 are free for any idle runner; GT8 begins them only after 051943.
+- heartbeat 2026-12-23 07:30 UTC: running momone 1223_071447_dungeons.mo_smugglers_cove;momone 1223_071447_dungeons.mo_crypt;momone 1223_071447_dungeons.mo_ruin_hideout;momone 1223_071447_dungeons.mo_warren; 28 parts waiting
