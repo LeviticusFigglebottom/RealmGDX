@@ -1,4 +1,4 @@
-# Result 1223_031154_weapons-wayfarer2 (part, 03:40 UTC)
+# Result 1223_031154_weapons-wayfarer2 (part, 03:53 UTC)
 - branch: claude/pt-weapons-batch @ 6b9ad2ee, driver f1654607; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 0 pass, 0 red; SCRIPT ERROR 0; leaks at exit: none
 
