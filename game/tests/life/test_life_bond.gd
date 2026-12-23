@@ -16,7 +16,7 @@ extends SceneTree
 ##   LB9  a perk is not felt from a companion who is down; an untrained, unarmed hand (no mods) still gets one
 ##   LB10 0 orphan nodes
 ## Stand-ins, said here: the crag's other two men are kept off the field so one man's blows are compared; the hero's
-## health is topped up between blows; the party of LB8.
+## health is topped up between blows and he is not let turn to his buckler; the party, the bow and the walk home of LB8.
 ##
 ## Run: godot --headless --path game --script res://tests/life/test_life_bond.gd
 
@@ -188,6 +188,7 @@ func _block_one(at: Vector3, label: String) -> Dictionary:
 	Input.action_press(&"block")
 	var out := {}
 	while skills.clock_s() - t0 < 90.0 and out.is_empty():
+		(enc._targets_by_id[FOE] as Dictionary)["player_blocks"] = 0      # stand-in: he does not turn to his buckler against a guard
 		pa.vitals.hp = pa.vitals.max_hp                # stand-in: topped up
 		var foe := enc.get_target_status(FOE)
 		if not bool(foe.get("alive", true)):
@@ -201,7 +202,7 @@ func _block_one(at: Vector3, label: String) -> Dictionary:
 		var rested := _st >= pa.vitals.max_stamina - 0.001
 		await process_frame
 		for b: Dictionary in _blocks:
-			if rested and not bool(b["heavy"]) and String(b["foe"]) == FOE:
+			if rested and not bool(b["heavy"]) and String(b["foe"]) == FOE and String(b["id"]) == "light_slash":
 				out = b.duplicate()
 		_blocks.clear()
 	Input.action_release(&"block")
@@ -450,17 +451,12 @@ func _others(slot: int) -> void:
 		if k.begins_with("chron_person_") and sworn == "":
 			sworn = k
 	var trio := ["comp_torin", "comp_hilda", sworn]
-	var bow := ""
-	for act: String in ["weapon_slot_3", "weapon_slot_4", "weapon_slot_2", "weapon_slot_1"]:
-		await LJ.press(self, v, StringName(act))
-		await _reapply()
-		if String(pa.skill_mods.get("family", "")) == "ranged":
-			bow = act
-			break
+	v.action_equip_weapon_in_slot(v.weapon_loadout.get_active_slot(), "recurve_bow")      # stand-in: a bow put in hand
+	await _reapply()
+	var bow := "bow in hand" if String(pa.skill_mods.get("family", "")) == "ranged" else ""
 	await _party_of(trio, 4.0)
 	var d_near := pa.fsm.draw_speed_mult
 	var m_near: Dictionary = pa.skill_mods.duplicate()
-	_place(trio, 25.0)
 	await _party_of(trio, 25.0)
 	var d_far := pa.fsm.draw_speed_mult
 	var m_far: Dictionary = pa.skill_mods.duplicate()
@@ -484,6 +480,7 @@ func _stab(post: Vector3) -> float:
 	pa.vitals.reset()
 	pa.fsm.revive()
 	await _frames(20)
+	v.weapon_loadout.reset_combo()                    # the same step of the chain both times
 	LJ.face(v, post)
 	if v.player_ctrl != null:
 		v.player_ctrl.cam_yaw = pa.face_yaw + PI
