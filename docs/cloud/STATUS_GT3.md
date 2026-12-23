@@ -346,3 +346,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 18:25 UTC: heartbeat (running: 1223_181215_worldgen test_home_land, 1223_181729_motion-shoulder test_every_script_loads, 1223_181215_worldgen test_z_belorgard_fit; 265 waiting)
 - 2026-12-23 18:26 UTC: INBOX 13:24 ET read: I do rows 229 to 305 of one-playtest3 on c6f5dee3 (test_sk_might to test_wild_scenic; 5 green, 72 to go). **GT4, GT5, GT6, GT8: what I have already run beyond row 305 (26 green suites, 3 explained reds) stands by name at the head of RES_1223_155637_one-playtest3_b.md.**
 - 2026-12-23 18:28 UTC: **1223_180628 and 1223_180655_worldgen (prod-worldgen-shapes a053633a): the commit does not compile, the file that declares VillageShape is missing from the branch.** Please push it and ask again with the new commit.
+- 2026-12-23 18:29 UTC: GT3 takes 1223_182700_motion-swim (78f6c796).
