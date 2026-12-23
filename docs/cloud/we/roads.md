@@ -40,3 +40,30 @@ stores without end and nothing spoiling (kinder than the game). Market goods pay
 unit moves the price, and the market's purse gets 160 a day. Best found: nothing at 75 %, 0.5 coppers a day at 90 % (honest mixed work: 166). Things on the keeper's stall have no glut, so there
 his buying price stops short: a thing laid by never sells for more than 0.90 of what it cost at its cheapest (apples would
 have paid 1.72 times at the asking price's season, never 3.75: he asks 1.2 and pays 0.55). Winter firewood came down from 1.25 to 1.2.
+
+## Neighbour suites to run where the parts are joined (queued here, not run by this part unless named under Tests)
+`scenes/valley/tests/test_valley_mounts.gd`, `mounts/tests/test_horse_ride.gd`, `mounts/tests/test_horse_river.gd`,
+`tests/w_travel/test_w_travel_live.gd`, `tests/w_travel/test_arrival_truth.gd`, `tests/w_travel/test_w_fix_luxury_live.gd`,
+`scenes/valley/tests/test_ws7_economy.gd`, `scenes/valley/tests/test_ws5c_one_purse.gd`,
+`items/tests/test_items_valley_live.gd`, `items/tests/test_item_loop.gd`, `world/townlife/tests/test_town_sizes.gd`,
+`scenes/valley/n/tests/test_n_land_unit.gd`, `test_n_land_e2e.gd`, `test_n_needs_unit.gd`, `test_n_needs_e2e.gd`, `test_n_water_e2e.gd` (same folder).
+
+## What the PC must look at (nothing here was drawn: headless only)
+- The millpond from the jetty and the bank, winter, noon and dusk, after a week of snow: the ice's colour and shine, its edge
+  against the running river (a circle of 17 m round (-80, 28)), and how it looks thin. When it breaks the whole sheet goes
+  from under him and stays drawn while the hole is open: no hole is modelled.
+- Its creak is the glass and wood cues pitched down; no ice sound of its own exists.
+- Snow and mud under foot: no tracks are left, only the sound and the pace.
+- The waystone card with a shut pass and a guide (seed 15, old_empire, `REALM_REGION=1`, winter): four lines of hint may be long.
+
+## Shared files touched
+`living_valley.gd` (two nodes made, the step's surface, the map's rows, `insulation`), `valley_session.gd` (`plan_settlement_travel` got `by`, `_road_km`),
+`valley_road_travel.gd`, `valley_economy_news.gd`, `valley_mounts.gd`, `n/valley_land.gd`, `n/valley_water.gd`, `n/valley_needs.gd`,
+`rig_actor.gd` and `horse_body.gd` (`ground_pace`), `road_traffic.gd`, `roadside_traveller_view.gd`, `needs_sim.gd` (`chill`),
+`item_trade.gd`, `town_rhythm.gd` (`year_shift`), `map_screen.gd`, `atlas_travel_model.gd`, `weather_acts.json` (rows `pass`, `caravan`, `ice`, `season`), `road_travel_live.json` (words).
+
+## Numbers someone may want to change (`data/world/weather_acts.json`)
+Shares of a day a caravan loses (`caravan.share` 0.5); the guide (40 + 2 a kilometre, 0.15 lost, 6 hours); the season table; warmth (0.07 a point,
+at most 0.6); thin ice's 2.5 s. **Core's own snow keeps the passes of the meadow country shut 80 to 86 of 90 winter days** (six
+seeds, two years each), and the pond's ice bears a man 10 to 22 days a winter: long, for trade that has no low road.
+The high ground rule itself (256 m of moor on end) is in `World::over_mountain`: 5 to 27 % of the ways between towns, by seed.

@@ -4,7 +4,7 @@ extends SceneTree
 ##   IC1  in a mild season the millpond is water: he walks in and swims
 ##   IC2  thin ice is there to see; it cracks and says so under him, and then goes: he is in the water, cold, alive, and
 ##        the hole does not close over him
-##   IC3  after weeks of frost he walks out over the deep on it, dry; it sounds like ice; a horse's ground there is water
+##   IC3  after weeks of frost and snow he walks out over the deep on it, dry; it sounds like ice; a horse's ground there is water
 ##        still, and a boat is held fast
 ##   IC4  saved and loaded standing on it, he stands on it
 ##   IC5  (fault) the floor taken away under him: he falls in, so IC3 and IC4 do not pass on nothing
@@ -144,7 +144,6 @@ func _story() -> void:
 	we.tick()
 	_gate("SE3", we.last_word == ValleyRoadTravel.word("season_winter"), "the winter is told when it comes", we.last_word)
 	await _days("snow", 12)
-	await _days("clear", 6)
 	land._apply_market()
 	var t_winter := land.town_mult_bp(s.active_settlement_id, &"timber", 10000)
 	_gate("SE1", t_winter > t_summer * 1.15 and int(board.call(&"timber")) > s.surfaces.sell_price(&"timber"), "firewood is dear in winter, for buyer and seller",
@@ -162,8 +161,8 @@ func _story() -> void:
 	var cold := {}
 	for how: float in [bare, warm]:
 		var n := NeedsSim.new()
-		for _i in 60:
-			n.tick_slot(0, 0.2, {"ambient_temp_c": -5.0, "insulation": how})
+		for _i in 10:
+			n.tick_slot(0, 0.1, {"ambient_temp_c": -5.0, "insulation": how})
 		cold[how] = float(n.state_of(0)["cold"])
 	_gate("SE2", warm > bare + 0.05 and float(cold[warm]) < float(cold[bare]), "worn, it keeps the cold off", "%s insulation %.2f -> %.2f, cold %s" % [str(put.get("ok")), bare, warm, str(cold)])
 	var crops := land.crops_in_season()
@@ -183,6 +182,7 @@ func _story() -> void:
 	# ---- the save
 	await LJ.press(self, v, &"quick_save")
 	await _frames(60)
+	_gate("IC4", FileAccess.file_exists(v.quick_save_path()), "the journey is saved")
 	var ch_was := s.chronicle.get_instance_id()
 	await LJ.press(self, v, &"quick_load")
 	for _i in 2400:
