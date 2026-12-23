@@ -677,3 +677,4 @@ func _journal(t: TownLife, lv: Node, title: String, body: String) -> void:
 	var sf: Object = (lv.get(&"session") as Object).get(&"surfaces")
 	if sf != null and title != "" and body != "":
 		sf.call(&"submit", t._slot(lv), &"add_journal", {"kind": &"rumour", "title": title, "body": body})
+		sf.call(&"flush")      # else the entry waits for the next command and is not in the journal when he looks
