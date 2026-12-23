@@ -1,4 +1,4 @@
-# Result 1223_125757_dungeons (part, 5 to come, 13:22 UTC, by GT8)
+# Result 1223_125757_dungeons (final, 13:36 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@ec78944e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -107,7 +107,7 @@ SUMMARY: 3/5 PASS, 2 FAIL
 1. `game/world/dungeons/puzzles/site_puzzle_shapes.gd:452`: "Cannot infer the type of "lit" variable because the value doesn't have a set type". Whatever leans on it fails with it, hence the many "Failed to compile depended scripts".
 2. `game/world/dungeons/tests/test_site_puzzles_by_hand.gd:65`: `ValleyLandscapeBuilder.new().prepare(s)`: prepare() returns nothing, so `bel` has no value.
 
-To have more than that to tell, the MENDED_ rows run a copy with `var lit: bool = ...` in the first place, and `var bel := ValleyLandscapeBuilder.new()` followed by `bel.prepare(s)` in the second. Nothing else is changed, and the branch is untouched. test_site_dungeon_story says 112 of 112 even with the script errors: its green says nothing for the puzzles.
+**Superseded by 18e7a09f (1223_133401), which mends both; test_site_puzzles on ec78944e hung for 1100 s behind the errors and was stopped.** Not run further here.
 
 **op_lint: FAIL,** all in the new puzzle code:
 ```
