@@ -55,3 +55,15 @@ import, the sizes of their sections. Ours has the same compilers, the same DLLs 
 **Then prove it,** in this order: `tools/perf/operator_race` in five modes; `tools/release_pkg/test_exported_exe_smoke.ps1 -FlowProbe` on a packed game whose
 engine file is exchanged (its line in MANIFEST.sha256 too); the grand audit in both engines with `tools/perf/in_release.py`; frame times with
 `game/tools/perf/frame_compare.gd` the same way, in a window, engines in turn, cold and warm; `starts.sh`.
+
+
+## The switch, 2026-12-22
+
+`template.json` says `patched` since this commit. Proved with exactly that file on a pack of f9418cd2: the race project in five modes; smoke 8 of 8, flow 9 of 9;
+the grand audit 43 of 44 in both engines with the same lines (G44 writes into the project folder, which a pack cannot do); its digest differs in one part, the
+theme hash, which holds the path of the folder the theme was read from and is equal when both engines run in one folder;
+the five min-spec jobs in 11 runs each, in turn, with no difference to see; frame times in a window in four rounds each, median
+11.4 ms against 11.2 for the official engine, slowest hundredth 21 against 19, within the scatter of single runs of one engine. Not proved: cold starts of a packed
+game, and anything on another PC than ours.
+To take it back: `official` and an empty hash here, "(stock binary)" in CREDITS.md.
+**For the release notes:** "The game runs on Godot 4.8 beta 5 with one small fix of ours for a crash while loading."
