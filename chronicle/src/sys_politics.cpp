@@ -375,7 +375,11 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
         if (w.P.politics_v2 && pop >= 800) { if (troops < 40) troops = 40; if (afford < 40) afford = 40; }
         c.emit(OP_RAISE_ARMY, f.id, troops < afford ? troops : afford, 0, 0, 0, f.wars[0].cause);
     }
-    if (f.wars.empty())                                          // peaceful annexation of a weak neighbour
+    // Roads up, loop back (cloud PR, 2026-12-23): nobody joins a feared crown of their own will. Where two or three realms
+    // are left no league can form, and what rose against the great one was annexed or swore fealty to it again within
+    // years (frontier_colonies: one realm kept two thirds of the world for a century). It must win its towns by war.
+    const bool shunned = living && !strong && town_share(w, f.id, held) >= kLeagueFear;
+    if (f.wars.empty() && !shunned)                              // peaceful annexation of a weak neighbour
         for (EntityId o : nbs) {
             const Faction& t = w.faction(o);
             if (w.realm_population(o) * 4 >= pop || t.cohesion >= F(1, 2) || w.pacted(f.id, o)) continue;
@@ -390,7 +394,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
                 const Settlement& o = w.settlements[j];
                 if (!o.owner && o.population > 0 && (!cand || o.id < cand)) cand = o.id;
             }
-        if (cand) {
+        if (cand && !shunned) {
             RngCursor rc = c.rng(Stream::POL_Colony);
             fx p = fx_mul(F(15, 1000), fx_add(FX_ONE, fx_mul(F(1, 2), tr(*ruler, T_AMBITIOUS))));
             p = fx_mul(p, fx_max(F(2, 10), fx_add(F(1, 2), f.legitimacy)));

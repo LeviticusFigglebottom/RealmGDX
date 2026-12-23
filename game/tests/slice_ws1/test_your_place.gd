@@ -158,6 +158,11 @@ func _go() -> void:
 	u.check(String(w4.get("title", "")) == "Your Place" and String(w4.get("told", "")) == "Take up my life"
 			and String(w4.get("told_hint", "")).contains("War Council Table") and not (String(w4.get("body", "")) + String(w4.get("told_hint", ""))).contains("{"),
 		"Y5: Rule a Realm opens with your place in it", w4)
+	# A card open at that second does not lose the arrival's own (cloud PR): it waits, and is asked once the card is gone.
+	v4.hud_orchestrator._card_open = true
+	var lost := o4.ask_road_choice()
+	u.check(not lost and o4.has_question(), "Y6: with another card open the arrival's card waits, unlost")
+	v4.hud_orchestrator._card_open = false
 	var asked4 := o4.ask_road_choice()
 	await _frames(4)
 	var p4 := v4.find_child("RoadChoicePanel", true, false) as RoadChoicePanel

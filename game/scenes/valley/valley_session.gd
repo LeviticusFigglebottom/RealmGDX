@@ -819,6 +819,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	if weather_sim != null and not overrides.is_empty() and weather_sim.has_method(&"apply_knobs"):
 		weather_sim.call(&"apply_knobs", overrides)
 	_rebuild_m9_m11_m13(world_seed)
+	surfaces.apply_knobs(overrides)                        # economy.trade_terms
 	game_session.theme_id = theme_id
 	game_session.set_threads(threads)
 	if adopt_wizard:
@@ -948,6 +949,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	if opts.get("experience") is Dictionary and not (opts["experience"] as Dictionary).is_empty():
 		journey["experience"] = (opts["experience"] as Dictionary).duplicate(true)
 		journey["experience_goods"] = _give_experience_goods(int(join_slots[0]) if not join_slots.is_empty() else 0, String(journey["experience"].get("id", "")))
+		if not (JourneyExperiences.find(String(journey["experience"].get("id", ""))).get("own_business", []) as Array).is_empty():
+			journey["experience_business"] = ""      # a shop to be handed over (TownOwn.start_shop), once, on a fresh journey only
 
 	sync_weather_to_world("", _current_chronicle_tick(), false)
 	var req_weather := String(opts.get("weather", "")).strip_edges().to_lower()
@@ -2502,7 +2505,7 @@ func price_board(settlement_id: int = 0) -> Dictionary:
 		var base_cp := int(ValleySurfaces.BASE_PRICES.get(gsn, 12))
 		var mult_bp := clampi(int(round(ratio * float(ValleySurfaces.BP))), ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP)
 		var shop_buy := maxi(1, (base_cp * mult_bp) / ValleySurfaces.BP)
-		var shop_sell := maxi(1, (base_cp * mult_bp * ValleySurfaces.SELL_RATIO_BP) / (ValleySurfaces.BP * ValleySurfaces.BP))
+		var shop_sell := maxi(1, (base_cp * mult_bp * (surfaces.sell_ratio_bp if surfaces != null else ValleySurfaces.SELL_RATIO_BP)) / (ValleySurfaces.BP * ValleySurfaces.BP))
 		rows.append({
 			"theme_id": tid,
 			"label": ValleySurfaces.display_name(gsn),
@@ -3253,6 +3256,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	# The loaded journey's rules, before anything below reads them (Continue boots a session that never had them).
 	var rules_before := game_session.config_overrides
 	game_session.config_overrides = LiveCadence.with_live_knobs(_JourneyKnobs.world_rules(preset_name, own_rules) if rules_kept else {}, opts)
+	surfaces.apply_knobs(game_session.config_overrides)    # economy.trade_terms
 
 	# Restore exact per-slot PlayerSlots metadata (last_client_seq, focus_province, joined, flags)
 	# so ValleySurfaces.slot_hash() and monotonic client_seq continue bit-identically.

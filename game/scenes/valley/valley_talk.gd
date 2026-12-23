@@ -11,6 +11,7 @@ extends ResidentTalk
 ##     joins Belorgard's people on first talk, with the name the bark caption shows and a quirk of their own.
 ## Mounted per local slot: `ValleyTalk.of(valley)`; the valley's interact key calls `try_interact` (one-line hook).
 
+const OldDeeds := preload("res://people/old_deeds.gd")
 const NODE_NAME := "ValleyTalk"
 ## The people who post Belorgard's work: the clerk keeps the notice board, the captain the watch's errands, Ser
 ## Aldric the lord's. Each asks the player about the first work on the board.
@@ -226,8 +227,11 @@ func _consequence_line(resp: Dictionary, npc: int) -> void:
 	var d := _deeds()
 	if d == null:
 		return
-	var knows := ValleyDeedConsequences.knows_newest(_session(), player_slot, npc)
-	var t := ValleyDeedConsequences.talk_line(_session(), player_slot, knows)
+	var s: ValleySession = _session()
+	var knows := ValleyDeedConsequences.knows_newest(s, player_slot, npc)
+	var t := ValleyDeedConsequences.talk_line(s, player_slot, knows)
+	if t == "":
+		t = OldDeeds.tale(s.chronicle, s.active_settlement_id, player_slot, npc)   # cloud PR: a deed of years ago is a tale now
 	if t == "":
 		return
 	var lines: Array = resp.get("lines", [])
