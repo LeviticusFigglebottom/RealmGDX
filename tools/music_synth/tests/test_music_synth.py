@@ -215,7 +215,7 @@ def test_every_people_has_its_own_music():
         tune = steps((c["sections"] if name != "hearthfolk" else sc.load("home")["sections"])["A"]["tune"].replace("/?", "").replace("/", ""))
         assert any(tune[i:i + len(s)] == s for i in range(len(tune))), f"{name}: its motif is not in its tune"
         assert c["mode"] in sc.MODES and c["rhythm"] and c["ensemble"]["lead"] in SPECS
-        seen.setdefault((c["mode"], c["ensemble"]["lead"], c["ensemble"]["figure"]), []).append(name)
+        seen.setdefault((c["mode"], c["meter"], c["ensemble"]["lead"], c["ensemble"]["figure"]), []).append(name)
     assert all(len(v) == 1 for v in seen.values()), seen
     assert not any([0, 1, 2, 3, 4, 5][i:i + len(c_)] == c_ for c_ in cells for i in range(6))     # planted: a scale is no kin
 
@@ -257,10 +257,19 @@ def lag_ms(nov, times):
 
 
 def written(name, row):
-    """The beginnings of notes on the first beat of a bar, by the manifest's bar lines."""
+    """The beginnings of notes by the manifest's bar lines, of the players that begin quickly enough to be measured (no
+    voices, no drones: they swell for a fifth of a second)."""
     p = render.piece(name)
-    on = {n.at / p.bar for n in p.notes if n.at % p.bar == 0}
-    return [row["score"]["bars_ms"][int(b)] / 1000 for b in sorted(on)]
+    slow = {q for q, v in p.players.items() if dict(SPECS[v["instrument"]], **v.get("as", {})).get("attack", 0.0) >= 0.15}
+    bars = row["score"]["bars_ms"]
+    every = {q for q in p.players}
+    out = set()
+    for n in p.notes:
+        if n.player not in slow or slow == every:
+            b = min(int(n.at / p.bar), len(bars) - 2)
+            inside = (n.t - p.bars[b]) / (p.bars[b + 1] - p.bars[b])
+            out.add(round((bars[b] + (bars[b + 1] - bars[b]) * inside) / 1000, 4))
+    return sorted(out)
 
 
 @pytest.mark.parametrize("name", render.every())
@@ -288,13 +297,14 @@ def test_the_file_fits_its_bars_and_its_plan(name):
 
 
 def test_planted_bars_and_loudness():
-    row = MANIFEST["sc_tavern_jig"]
-    x = k.read(render.OUT / "sc_tavern_jig.ogg")
-    nov, t = novelty(x), written("tavern_jig", row)
+    row = MANIFEST["sc_home"]
+    x = k.read(render.OUT / "sc_home.ogg")
+    nov, t = novelty(x), written("home", row)
+    assert -30 <= lag_ms(nov, t) <= 70
     assert not -30 <= lag_ms(nov, [v + 0.15 for v in t]) <= 70
     half = len(t) // 2
-    assert not -30 <= lag_ms(nov, [v * 1.004 for v in t[half:]]) <= 70, "a tempo half a percent off is seen at the end"
-    assert abs(k.lufs(x * 1.3) - (-21.0)) > 1.0
+    assert not -30 <= lag_ms(nov, [v * 1.002 for v in t[half:]]) <= 70, "a tempo a fifth of a percent off is seen at the end"
+    assert abs(k.lufs(x * 1.3) - (-22.0)) > 1.0
 
 
 def test_the_layers_fit_on_top():

@@ -166,6 +166,26 @@ def encode(x: np.ndarray, path: Path, mono: bool, rate: int, quality: float, spr
     return path.stat().st_size
 
 
+def balance(name: str) -> list[tuple[str, str, float]]:
+    """Section by section: by how many LU the tune stands above (or under) everything else together."""
+    p = piece(name)
+    whole = mix(p)
+    every_ = sum(whole.values())
+    alone: dict[str, np.ndarray] = {}
+    out = []
+    for sec, a, z in p.sections:
+        who = {n.player for n in p.notes if n.part == "tune" and p.bar * a <= n.at < p.bar * z}
+        if not who:
+            continue
+        for q in who - set(alone):
+            alone[q] = sum(mix(p, q).values())
+        i, j = int((p.bars[a] + LEAD) * SR), int((p.bars[z] + LEAD) * SR)
+        tune = sum(alone[q] for q in who)[i:j]
+        rest = every_[i:j] - tune
+        out.append((sec, "+".join(sorted(who)), k.lufs(tune) - k.lufs(rest)))
+    return out
+
+
 def rows(p: sc.Piece, parts: dict[str, np.ndarray]) -> list[dict]:
     """The manifest's lines for this piece. Bars, exits and marks are for the voice of the score in the game."""
     out = []
@@ -228,7 +248,14 @@ def main() -> int:
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--calibrate", action="store_true")
     ap.add_argument("--jobs", type=int, default=2)
+    ap.add_argument("--balance", action="store_true", help="how far the tune stands above the others, section by section; writes nothing")
     a = ap.parse_args()
+    if a.balance:
+        with ProcessPoolExecutor(max_workers=a.jobs) as pool:
+            names_ = a.names or every()
+            for name, found in zip(names_, pool.map(balance, names_)):
+                print(name, "  ".join(f"{s}({w}) {d:+.1f}" for s, w, d in found), flush=True)
+        return 0
     if a.calibrate:
         calibrate()
         return 0

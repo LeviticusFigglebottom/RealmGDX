@@ -77,6 +77,7 @@ func _run() -> void:
 	await _bears()
 	await _others()
 	await _tavern()
+	await _clock()
 	print("score_voice: %d checks, %d failed" % [_n, _fails])
 	quit(1 if _fails else 0)
 
@@ -292,6 +293,34 @@ func _others() -> void:
 	_check(not d.yields and not bank.music_yields, "when the score goes, they may again")
 	_check(String(bank.set_music(&"inn_theme", 0.0)["source"]) != "yields" and bank.current_music() == &"inn_theme", "planted: without it the bank does play")
 	host.queue_free()
+
+
+## With the mixer's own clock (the dummy driver mixes too): the place in the piece is the player's, also with a layer
+## and after a jump.
+func _clock() -> void:
+	var st: Dictionary = await _stage(6)
+	var s := st["s"] as ScoreVoice
+	s.by_hand = false
+	_set_facts(st["f"], COUNTRY.merged({"town": "home", "town_near": 1.0, "siege": true, "in_fight": true}, true))
+	s.state = "battle"
+	s._begin("war", 0.0)
+	_check(s._voices[s._on].player.stream is AudioStreamSynchronized, "the war is one stream with its drums in it")
+	var a := await _real(s, st["f"], 1.0)
+	s._sound_from("war", 20.0)
+	var b := await _real(s, st["f"], 1.0)
+	_check(absf(a - 1.0) < 0.25 and absf(b - 21.0) < 0.25, "after a second it is at %.2f s, after a jump to 20 s and a second at %.2f s" % [a, b])
+	st["host"].queue_free()
+
+
+func _real(s: ScoreVoice, f: SoundFacts, seconds: float) -> float:
+	var t0 := Time.get_ticks_usec()
+	var last := t0
+	while Time.get_ticks_usec() - t0 < int(seconds * 1e6):
+		await process_frame
+		var t := Time.get_ticks_usec()
+		s.tick((t - last) / 1e6, f)
+		last = t
+	return s._voices[s._on].player.get_playback_position() + AudioServer.get_time_since_last_mix()
 
 
 # ---- the tavern -----------------------------------------------------------------------------------------------------
