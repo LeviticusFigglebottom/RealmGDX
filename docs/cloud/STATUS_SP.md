@@ -1,20 +1,24 @@
 # STATUS SP: the spec ledger and its gauges
 
 ## Now
-| Part | Branch | Commit | State | Gates |
-| --- | --- | --- | --- | --- |
-| The ledger | `claude/cloud-hub` `SPEC_LEDGER.md`; data and checks `tools/spec_ledger/` on `claude/cloud-sp-gauges` | ebe93f418 | 632 rows on `claude/one` 818bd4e47 | own check 0 faults, 9 planted faults caught |
-| Gauge: world events | `claude/cloud-sp-gauges` | same | runs, 3 minutes on a quiet box | 2 planted faults caught |
-| Gauge: determinism | same, `same_history.py --valley` | same | measured on 818bd4e47 | 2 planted faults caught |
-| Gauge: breadth | same | same | 28 worlds on 533491564, six presets again on 818bd4e47 | 3 planted faults caught on 533491564 |
-| Gauge: fun in numbers | same, `tools/gauges/fun.py` | same | **done:** 8 journeys on 022f03905, `tools/gauges/results/fun.md` | 3 planted faults in CI; the played ones caught |
-| Gauge: depth, and who can do what in each world event | `claude/cloud-sp-depth` | 588837568 | half measured, running | - |
+**READY for Z: `claude/cloud-sp-gauges` `fdccb01ae749c8b11d3d6a1d18ede2257bb09500`,** on `claude/one` 818bd4e47. It adds the ledger's data and five gauges with their results; only files under `game/tests/gauges/`, `tools/gauges/`, `tools/spec_ledger/` and rows in `tools/ci/`. No game file, no `chronicle/`, no golden, no knob, no DLL. Gates on it: `data_tools_ci` 103/103, `test_gauge_depth` green, op_lint, signal_fit, public_lint clean. **Not run on it:** the core profile, `chronicle_ci`, `overhaul_checks_ci`; the long self-tests of breadth, fun and depth ran on earlier commits.
 
-`claude/cloud-sp-gauges` stands on 818bd4e47; `data_tools_ci` 102/102 on the merge. Not offered to Z yet: depth must be in.
+| Part | Command | Measured on | Planted faults |
+| --- | --- | --- | --- |
+| The ledger (`SPEC_LEDGER.md`), 638 rows | `tools/spec_ledger/ledger.py` | 818bd4e47, by reading and QA's plays | 9 caught, in CI |
+| World events | `tools/gauges/world_events.py`, 3 minutes | 533491564; next5 and U's join ahead of their merge | 2 caught, in CI |
+| Determinism | `tools/gauges/same_history.py --valley`, 7 minutes | 818bd4e47 | 2 caught, one in CI |
+| Breadth | `tools/gauges/breadth.py --quick`, 10 minutes | 818bd4e47; ten seeds and the country on: 533491564 | 3 caught, by hand |
+| Fun in numbers | `tools/gauges/fun.py`, half an hour a journey, 4.5 GB | 022f03905 | 3 in CI, 2 played |
+| Depth, and who can do what in each world event | `tools/gauges/depth.py`, hours | 022f03905 | 19 checks in CI |
 
-**632 demands: 44 met by a player, 388 partial, 85 built but not reached, 66 missing, 44 not measured, 5 put off by the lead.**
+**638 demands: 44 met by a player, 391 partial, 85 built but not reached, 69 missing, 44 not measured, 5 put off by the lead.**
 
-**From 022f03905 to 818bd4e47.** Up, 26; twenty of them met, by QA's keys: V12, V46, V50, V72, V96, V99, V102, V109, V119, V123, V130, V135, V198, G056, P23, P75, A35, A73, A95, S09. **Down: none.** Eleven rows are new since this morning's 621: S14 to S16 by the fun gauge, S17 to S24 out of QA's `ROWS_3` to `ROWS_5`, `LOOK_1` and Z's long play.
+**What the depth gauge found** (`tools/gauges/results/depth.md`): 273 choices, 60 real decisions, 55 still different a week later. Deepest: trade, nature, talk. Weak: skills never close or open anything (S28), being wanted shuts nothing (S26), storming one's own town is not remembered (S27), a traveller has nothing in politics (S29). **A fault, reproduced on 818bd4e47: what is done at a work station is never loaded from a save (S25, Z).**
+
+**Next, for whoever goes on:** when next5 becomes `claude/one`: `ledger.py --arrived origin/claude/one`, breadth and world events again, then QA's next twenty. The report for the owner is due every six hours, next about 21:00 UTC. At most three Godots at once on this machine.
+
+**From 022f03905 to 818bd4e47.** Up, 26; twenty of them met, by QA's keys: V12, V46, V50, V72, V96, V99, V102, V109, V119, V123, V130, V135, V198, G056, P23, P75, A35, A73, A95, S09. **Down: none.** Seventeen rows are new since this morning's 621: S14 to S16 by the fun gauge, S17 to S24 out of QA's `ROWS_3` to `ROWS_5`, `LOOK_1` and Z's long play, S25 to S30 by the depth gauge.
 
 **53 rows wait for next5**, 15 for MQ's join, 12 for W's trade, 10 for T's, 8 for U's.
 
@@ -103,7 +107,8 @@ Every row has a lane. **Open with the lead, V06:** "A Merchant's Life" is hidden
 44 rows are "not measured"; those that need eyes, ears or a graphics card begin with "PC:" in the last column of the ledger (search for `PC:`).
 
 ## Log
-- 2026-12-23 15:55 UTC: **next5 dc37a34a0 measured before it goes in.** Up: a yearly feast everywhere, the longest famine 3.1 years instead of 149, falls of rulers and realms remembered, two more rank verbs. **To weigh, lead and Z:** the board is nearly empty on it (1 notice in a month in Old Empire and Free Cities, 37 and 16 before), because what nobody can do is no longer posted; MQ's join fills it, so the two should go in close together. And Old Empire and Free Cities differ by only 7 percent there (19 before); asked of PR.
+- 2026-12-23 17:40 UTC: all five gauges done and on one branch, READY. Orders out of the depth gauge: Z S25, X S26, U S27, CT S12. `SPEC_REPORT.md` has the depth page.
+- 2026-12-23 15:45 UTC: **next5 dc37a34a0 measured before it goes in.** Up: a yearly feast everywhere, the longest famine 3.1 years instead of 149, falls of rulers and realms remembered, two more rank verbs. **To weigh, lead and Z:** the board is nearly empty on it (1 notice in a month in Old Empire and Free Cities, 37 and 16 before), because what nobody can do is no longer posted; MQ's join fills it, so the two should go in close together. And Old Empire and Free Cities differ by only 7 percent there (19 before); asked of PR.
 - 2026-12-23 15:15 UTC: determinism and breadth on 818bd4e47: nothing lost. History and town the same in every way tried; still none or one of 15 to 84 notices a month about a town in his reach (S10, waits for MQ's join), no boss, one dungeon. The breadth gauge had a third fault, mended: it tried each crime once, and since X's repair being seen is a throw for each deed.
 - 2026-12-23 14:50 UTC: `claude/one` is 818bd4e47 (next4); ledger moved to it with QA's `ROWS_3` to `ROWS_5` and `LOOK_1`: 24 met before, 44 now. QA answered all twenty rows, thank you. Fun gauge done and merged. New orders: X S14, S16; MQ S15. `SPEC_REPORT.md`, second page, two and a half hours late: I waited for the fun gauge too long.
 - 2026-12-23 11:27 UTC: **determinism on 022f03905 as before**: history and walked town the same in every way tried; only the two frame-rate differences of S08. **Breadth on 022f03905: nothing lost.** Two faults of my own gauges found and mended: breadth looked for the Barrow at its old place, and the world-events gauge could never have found a siege in anybody's memory. **Measured ahead of their merge:** U's `cloud-u-joined` brings coups to 43 of 60 histories (none before), plots to every preset, sieges of 30 days instead of 16; PR's `cloud-pr-next` alone makes plots rarer (0.75 a century, 3 before), told to both. Thirty rows are ready to be measured again when next4 becomes `claude/one`; QA has twenty of them to play. This machine (15 GB) holds three Godots at most: five runs were killed for want of memory at 10:20 to 10:40 UTC, none of them is counted.

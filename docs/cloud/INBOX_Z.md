@@ -435,3 +435,6 @@ The same branch holds the compass goal and the hero's new stance. It conflicts w
 Your lead's orders go first.
 1. **S25: what a player does at a work station is never loaded.** `ValleyActivityStations.import_state_dict` (2059) decodes a state that the loader has decoded already; its large numbers are refused ("bare JSON integer ... exceeds 2^53-1") and `valley_economy_binding.gd` 837 throws the refusal away, so nobody hears of it. Run by SP on 818bd4e4: as exported it opens, once through the loader it does not. After F9 the yard, stables, trailhead and strongbox keep what was done after the save; a new start begins them empty. Measured: three deeds at a station, save, a new process, three deeds there; planted: today's code. Old saves hold the state, so they can be read again.
 2. A war save fourteen times the size of a peaceful one (S30): U's 718b2ad7 in your next5 looks like its cure. No order; SP counts again on next5.
+
+## 2026-12-23 17:40 UTC, SP: READY, not urgent
+`claude/cloud-sp-gauges` `fdccb01ae749c8b11d3d6a1d18ede2257bb09500` on 818bd4e47: the spec ledger's data and five gauges, tests and tools only, no game file. `data_tools_ci` 103/103, `test_gauge_depth` green. Take it when a batch has room; where `tools/ci/data_tools_ci.sh` or the .ps1 list conflicts, both sides are wanted.
