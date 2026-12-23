@@ -8,6 +8,8 @@ extends RefCounted
 ##   roads     along every region road (not the basin's), places at uneven gaps (road_gaps_m) of its length (the first at
 ##             road_first_m plus a seeded shift), beside the road (a roadside kind) or a little off it;
 ##   hamlets   one place on a ring round each outlying hamlet (hamlet_ring_m past its pad);
+##   scenic    the two scenic places of each biome (WildPlaces.SCENIC, data/surfacing/scenic.json), once each, on the pages of
+##             that biome, last of all, round what the roads, the hamlets and the dens have (add_scenic);
 ##   pages     a page of the country with nothing within page_empty_m of its middle gets one place of its own;
 ##   sites     the region's farmstead is a place too (its own small act: the "work" card; `farmstead`).
 ## Never inside Belorgard's page (basin_margin_m), a town's radius plus town_clear_m, near a dungeon mouth or the
@@ -142,6 +144,15 @@ func deck_of(biome: String) -> Array:
 	return out
 
 
+## The scenic places of a biome (WildPlaces.SCENIC), in the data's order.
+func scenic_of(biome: String) -> Array[String]:
+	var out: Array[String] = []
+	for poi: Variant in (wp.data.get("by_biome", {}) as Dictionary).get(biome, []):
+		if wp.places.has(poi):
+			out.append(String(poi))
+	return out
+
+
 ## Is (x, z) ground a place may stand on (not the fit: that is the caller's)?
 func ground_ok(t: CountryTerrain, x: float, z: float) -> String:
 	var p := Vector2(x, z)
@@ -175,7 +186,7 @@ func _spaced(p: Vector2, poi: String, out: Array) -> bool:
 	for o: Dictionary in out:
 		var q := Vector2((o["pos"] as Vector3).x, (o["pos"] as Vector3).z)
 		var d := p.distance_to(q)
-		if d < sp or (String(o["poi"]) == poi and d < rep):
+		if d < sp or (String(o["poi"]) == poi and (d < rep or poi.begins_with(WildPlaces.SCENIC))):
 			return false
 	return true
 
@@ -340,3 +351,46 @@ func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 		(stats["by_source"] as Dictionary)[hw] = int((stats["by_source"] as Dictionary).get(hw, 0)) + 1
 	stats["ms"] = float(Time.get_ticks_usec() - t0) / 1000.0
 	return out
+
+
+## Each biome's own scenic places (WildPlaces.SCENIC), once in the country, on the open pages that lie in it. Called last, with the dens and grounds (`nests`: rows with a pos) in place, so that
+## neither the roads' rhythm nor the dens lose their room. Returns the rows added (also appended to `out`).
+func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array) -> Array:
+	var added: Array = []
+	var lands := {}
+	for pg: Rect2 in t.pages():
+		for i in 16:                                       # four by four over the page
+			var q := pg.position + pg.size * Vector2(0.125 + 0.25 * (i % 4), 0.125 + 0.25 * (i / 4))
+			var bm := t.biome(q.x, q.y)
+			if not lands.has(bm):
+				lands[bm] = []
+			(lands[bm] as Array).append(q)
+	var names: Array = lands.keys()
+	names.sort()
+	var key := 500000
+	var roads_v := t.roads()
+	for bm_v: Variant in names:
+		var bm := String(bm_v)
+		var at: Array = lands[bm_v]
+		# A detour, not a secret: the spots about detour_m off a road first, each shifted a little by the seed.
+		var want := float(_r("scenic_detour_m", 140.0))
+		var ranked: Array = []
+		for i in at.size():
+			var far := WildCountryNests.road_dist(roads_v, at[i] as Vector2)
+			ranked.append([absf(far - want) + 120.0 * RealmRng.draw_f01(world_seed, RealmRng.hash_string(bm) & 0x7FFFFFFF, STREAM_PLACE, i, 3), i])
+		ranked.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]) or (float(x[0]) == float(y[0]) and int(x[1]) < int(y[1])))
+		for poi: String in scenic_of(bm):
+			if out.any(func(o: Dictionary) -> bool: return String(o["poi"]) == poi):
+				continue
+			for k in at.size():
+				key += 1
+				var q := _near(t, at[int(ranked[k][1])] as Vector2, 10.0, 90.0, key, world_seed)
+				if not q.is_finite() or t.biome(q.x, q.z) != bm or not _spaced(Vector2(q.x, q.z), poi, out):
+					continue
+				if nests.any(func(n: Dictionary) -> bool: return Vector2((n["pos"] as Vector3).x - q.x, (n["pos"] as Vector3).z - q.z).length() < float(_r("spacing_m", 150.0))):
+					continue
+				var row := _row(poi, q, "scenic")
+				out.append(row)
+				added.append(row)
+				break
+	return added
