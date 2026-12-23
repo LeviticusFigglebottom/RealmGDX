@@ -20,8 +20,8 @@ func _initialize() -> void:
 			var ch: Object = ClassDB.instantiate("Chronicle")
 			ch.call(&"set_threads", 2)
 			ch.call(&"create_with", DataRoot.preset_path(preset), sd, DataRoot.schema_path(), {"politics.model": "living"})
-			for _i in 6:
-				ch.call(&"run_years", 8)
+			for years: int in [100, 8, 8, 8, 8, 8]:          # the founding first: young realms quarrel over little
+				ch.call(&"run_years", years)
 				for r: Dictionary in ch.call(&"get_realms"):
 					if not bool(r.get("alive", false)) or int(r.get("leader", 0)) == 0:
 						continue

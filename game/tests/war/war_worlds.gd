@@ -107,6 +107,21 @@ static func leagued(ch: Object, r: Dictionary) -> bool:
 	return in_peace(ch, r) and targets(ch, r).any(func(t: Dictionary) -> bool: return not (t.get("league", []) as Array).is_empty() and bool(t.ok) and _peaceful(ch, int(t.realm)))
 
 
+## Leagued, and when the great one attacks the first of his partners the call to arms reaches him. Spends `ch`.
+static func called_to_arms(ch: Object, r: Dictionary) -> bool:
+	if not leagued(ch, r):
+		return false
+	for t: Dictionary in ch.call(&"war_targets", int(r.ruler)):
+		if (t.get("league", []) as Array).is_empty():
+			continue
+		ch.call(&"player_join", 0, int(r.get("seat", 0)), int(r.ruler))
+		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1)
+		ch.call(&"debug_declare_war", int(t.realm), int(t.league[0].realm))
+		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 2)
+		return not (ch.call(&"war_calls", int(r.ruler)) as Array).is_empty()
+	return false
+
+
 ## The war a great crown begins and wins with something to see: neighbours who answer for the enemy, twice their men on his own side, and
 ## two hours or more on the road before the hosts meet. Spends `ch`.
 static func march_and_win(ch: Object, r: Dictionary) -> bool:

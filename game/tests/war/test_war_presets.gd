@@ -30,7 +30,7 @@ func _run() -> void:
 	if only in ["", "old"]:
 		await _journey_old()
 	if only in ["", "wide"]:
-		await _journey_league("preset_wide", _seed_to_call("daggerfall_classic"), "daggerfall_classic")
+		await _journey_league("preset_wide", _seed_to_call("daggerfall_classic", 11, 1), "daggerfall_classic")
 		_ok("CALL", "the league was called by the click", _called)
 	if only in ["", "bound"]:
 		await _journey_bound()
@@ -71,12 +71,22 @@ func _journey_there(gate: String, preset: String, seed_val: int, crown: String, 
 	else:
 		await _flagon("sleep")
 		await _close_cards()
-		await _hours_until(func() -> bool: return not _told("battle").is_empty(), 30)
-		_ok(gate, "the battle is fought and the ruler, who stayed, hears of it", not _told("battle").is_empty(), str(_told("battle")).left(300))
-		if _told("battle").is_empty():
+		var vb := ValleyBattle.of(v)
+		await _hours_until(func() -> bool: return not _told("battle").is_empty() or vb.is_active() or not vb.history.is_empty(), 30)
+		var door := _told("battle").is_empty() and (vb.is_active() or not vb.history.is_empty())      # they met before his own door
+		if door:
+			var t_end := Time.get_ticks_msec() + 180000
+			while vb.is_active() and Time.get_ticks_msec() < t_end:
+				await _frames(10)
+			await _frames(30)
+			await _close_cards()
+		_ok(gate, "the battle is fought and the ruler, who stayed, sees it or hears of it", not _told("battle").is_empty() or (door and not vb.history.is_empty() and String(vb.history.back().get("text", "")) != ""), str(_told("battle")).left(300) + str(vb.history).left(300))
+		if _told("battle").is_empty() and not door:
 			await _quit_journey()
 			return
-		if _told("word_left").is_empty():
+		if door:
+			pass                                 # he saw it: no runner
+		elif _told("word_left").is_empty():
 			await _hear(gate)
 		else:                                    # fought the evening it was declared: he slept, and the runner could not wait till morning
 			_ok(gate, "MESSENGER: the runner found him asleep and left word at the board", String(_told("word_left")[0].text).contains(String(_told("battle")[0].text)), str(_told("word_left")).left(300))
@@ -158,11 +168,11 @@ func _journey_old() -> void:
 func _journey_bound() -> void:
 	print("-- BOUND dark_age 1 great")
 	if not await _boot("preset_bound", "great", _seed_where("dark_age", "great", func(_ch: Object, r: Dictionary) -> bool:
-			return _card_words(r).contains("no war can be declared") and _targets(_ch, r).size() == 1), "dark_age"):
+			return _card_words(r).contains("no war can be declared") and not _targets(_ch, r).is_empty() and _targets(_ch, r).all(func(t: Dictionary) -> bool: return bool(t.pacted))), "dark_age"):
 		_ok("BOUND", "New Journey boots the valley", false)
 		return
 	var card := String(p.boot_info.get("crown_card", ""))
-	_ok("BOUND", "a realm bound to its one neighbour is offered as a crown, and the player rules", _is_ruler(), card)
+	_ok("BOUND", "a realm bound to every neighbour is offered as a crown, and the player rules", _is_ruler(), card)
 	_ok("BOUND", "the card says before the start that no war can be declared", card.contains("no war can be declared between you"), card)
 	await _decrees_page()
 	var rows := _pact_rows()
