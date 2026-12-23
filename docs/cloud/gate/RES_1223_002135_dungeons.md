@@ -1,12 +1,2 @@
-# Result 1223_002135_dungeons (in parts, by GT3)
-- branch: claude/prod-dungeon-ends @ 7fbab455; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, 3 other jobs beside
-
-## Every run on 7fbab455 (00:34 UTC, 4 of 16; a plant must be red)
-| run | verdict | seconds | what is red |
-|---|---|---|---|
-| test_barrow_end | PASS | 230 |  |
-| test_barrow_mouth | PASS | 325 |  |
-| test_save_released_formats | PASS | 59 |  |
-| test_save_behind_play | PASS | 67 |  |
-
-SCRIPT ERROR 0
+# Result 1223_002135_dungeons (closed 00:37 UTC: replaced by 1223_003304_dungeons on 9c2107a4; by GT3)
+claude/prod-dungeon-ends @ 7fbab455, before it was stopped: test_barrow_mouth PASS 325 s, test_barrow_end PASS 230 s, test_save_released_formats PASS 59 s. test_home_land had not come to its old save. Answer in RES_1223_003304_dungeons.md.
