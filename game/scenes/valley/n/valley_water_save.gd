@@ -111,7 +111,7 @@ static func validate(d: Dictionary) -> String:
 	if not (b is Dictionary):
 		return "body must be a Dictionary"
 	for k: String in (b as Dictionary):
-		if not (k in ["hp_pm", "wind_pm", "view"]) or not _whole((b as Dictionary)[k]) or int((b as Dictionary)[k]) < 0 or int((b as Dictionary)[k]) > 1000:
+		if not (k in ["hp_pm", "wind_pm", "view", "hang"]) or not _whole((b as Dictionary)[k]) or int((b as Dictionary)[k]) < 0 or int((b as Dictionary)[k]) > 1000:
 			return "body.%s must be a whole number of thousandths" % k
 	return ""
 

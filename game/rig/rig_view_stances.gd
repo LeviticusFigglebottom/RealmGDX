@@ -460,7 +460,7 @@ static func board_shove(kind: StringName, e: Vector2) -> Dictionary:
 	var tall := maxf(float(c[1]) - 1.2, 0.0)        # (a tower's middle stands lower: its top edge comes as high as a heater's)
 	var home := {centre = at(c), turn = Vector3(r.pitch, r.yaw, r.roll)}
 	var back := {centre = at([float(c[0]) - 0.02, float(c[1]) + 0.08, float(c[2]) - 0.06]), turn = Vector3(-10.0, 12.0, 6.0)}
-	var out := {centre = at([0.40, 0.92 + tall * 0.6, float(c[2]) + 0.26]), turn = Vector3(2.0, 0.0, 0.0)}
+	var out := {centre = at([0.42, 0.69 + tall * 0.6, float(c[2]) + 0.26]), turn = Vector3(2.0, 0.0, 0.0)}
 	var from: Vector3 = (home.centre as Vector3).lerp(back.centre, e.x)
 	var turned: Vector3 = (home.turn as Vector3).lerp(back.turn, e.x)
 	return {centre = from.lerp(out.centre, e.y), turn = turned.lerp(out.turn, e.y)}

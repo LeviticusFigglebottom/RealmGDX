@@ -884,6 +884,9 @@ func capture_body(slot: int) -> Dictionary:
 		out["view"] = 1 if pc.view == &"fp" else 0
 	if a == null or a.vitals == null or a.is_down():
 		return out
+	var rock := a.on_line.line as RockFace if a.on_line != null else null
+	if rock != null:                             # which way the wall is that he hangs on, in thousandths of a turn
+		out["hang"] = posmod(roundi(atan2(-rock.global_basis.z.x, -rock.global_basis.z.z) / TAU * 1000.0), 1000)
 	out.merge({"hp_pm": clampi(roundi(a.vitals.hp / maxf(a.vitals.max_hp, 1.0) * 1000.0), 1, 1000),
 		"wind_pm": clampi(roundi(a.vitals.stamina / maxf(a.vitals.max_stamina, 1.0) * 1000.0), 0, 1000)})
 	return out
@@ -900,6 +903,10 @@ func restore_body(slot: int, d: Dictionary) -> void:
 	var pc := _eyes(slot)
 	if pc != null and d.has("view"):             # he saw through his own eyes: so he does again
 		pc.set_view(&"fp" if int(d["view"]) == 1 else &"tp")
+	if a != null and d.has("hang"):
+		var way := float(d["hang"]) / 1000.0 * TAU
+		a.hangs_to = Vector3(sin(way), 0.0, cos(way))
+		a.hangs_t = 0.5
 	if a == null or a.vitals == null or not d.has("hp_pm"):
 		return
 	a.vitals.hp = a.vitals.max_hp * float(d.get("hp_pm", 1000)) / 1000.0

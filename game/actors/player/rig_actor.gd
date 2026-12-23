@@ -728,6 +728,8 @@ func _move(dt: float) -> void:
 		_seek_ledge(want, jumps)
 		if rough_wall.is_valid() and not climbing():
 			_seek_rock(want, jumps)
+		if hangs_t > 0.0:
+			hangs_t = 0.0 if climbing() or take_rock(hangs_to) else hangs_t - dt
 	_line_wait = maxf(0.0, _line_wait - dt)
 	if slot >= 0 and _line_wait <= 0.0 and not climbing():
 		_seek_line()
@@ -855,6 +857,8 @@ func _seek_line() -> void:
 
 ## Which wall can be climbed by its own roughness: (point, normal, collider) -> bool, set by the host (none: no wall).
 var rough_wall := Callable()
+var hangs_to := Vector3.ZERO           # a load made on the wall: that way it is, and so long he still looks for it
+var hangs_t := 0.0
 var _rock_look := 0                    # ticks until the edge over him is looked for again
 
 
@@ -877,13 +881,19 @@ func take_rock(dir: Vector3) -> bool:
 		return false
 	var space := get_world_3d().direct_space_state
 	var first := {}
-	for up: float in [1.0, 1.5]:
+	var walls := 0
+	for up: float in [0.9, 1.1, 1.3, 1.5]:
 		var at := global_position + Vector3.UP * up
 		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at, at + dir * (RADIUS + 0.45 + 0.5 * (up - 1.0)), 1, [get_rid()]))
 		if hit.is_empty() or (hit.normal as Vector3).y > ROCK_STEEP or not bool(rough_wall.call(hit.position, hit.normal, hit.collider)):
 			return false
+		if (hit.normal as Vector3).y < -0.7:
+			continue                              # the underside of a rib: no hold, and no reason against the wall
+		walls += 1
 		if first.is_empty():
 			first = hit
+	if walls < 2:
+		return false
 	var n := Vector3((first.normal as Vector3).x, 0.0, (first.normal as Vector3).z)
 	if n.length() < 0.2 or n.normalized().dot(-dir) < 0.5:
 		return false

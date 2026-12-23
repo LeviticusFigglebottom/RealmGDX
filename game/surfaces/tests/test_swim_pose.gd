@@ -242,6 +242,9 @@ func _run() -> void:
 			var fl := a.global_transform.affine_inverse() * (a.rig.bones[&"foot_l"] as Node3D).global_position
 			var fr := a.global_transform.affine_inverse() * (a.rig.bones[&"foot_r"] as Node3D).global_position
 			print("TR %d l %s r %s y %.2f v %s floor %s step %.3f climb %s land %.2f leg_w %.2f up %.2f swim_w %.2f" % [i, fl.snappedf(0.001), fr.snappedf(0.001), a.global_position.y, a.velocity.snappedf(0.01), a.is_on_floor(), a.step_smooth, a.climbing(), a.anim.land_t, a.anim.leg_w, a.anim._swim_up, a.anim.swim_w])
+		if OS.has_environment("SP_TRACE") and i > 90 and i < 104:
+			var tl := (a.rig.bones[&"torso"] as Node3D)
+			print("TR %d hand on trunk %s trunk %s y %.3f v %s floor %s wet %s swims %s air %.2f arm %.2f swim_w %.2f gait %.2f ready %s stowed %s arm_r %s fore %s" % [i, (tl.global_transform.affine_inverse() * (a.rig.bones[&"hand_r"] as Node3D).global_position).snappedf(0.001), tl.rotation_degrees.snappedf(0.1), a.global_position.y, a.velocity.snappedf(0.01), a.is_on_floor(), a.in_water, a.is_swimming, a.anim.air_w, a.anim._air_arm, a.anim.swim_w, a.anim.gait_w, a.anim.ready, a.rig.stowed, (a.rig.bones[&"upper_arm_r"] as Node3D).rotation_degrees.snappedf(1.0), (a.rig.bones[&"lower_arm_r"] as Node3D).rotation_degrees.snappedf(1.0)])
 		_was_at = a.global_position
 		_was_yaw = a.rotation.y
 	_ok("SP5", wet and most < MOST_M, "shore, wading, swimming and back: the furthest in a tick %.3f m (%s)" % [most, where])

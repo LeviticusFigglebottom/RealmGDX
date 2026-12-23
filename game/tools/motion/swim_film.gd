@@ -4,7 +4,7 @@ extends SceneTree
 ##       --saves-root=<dir> --prefs-dir=<dir>
 ## Writes <clip>_<eye>_<n>.jpg, a picture every fifth tick.
 
-const CLIPS := {tread = 2.2, breast = 3.0, crawl = 2.2, back = 2.0, turn = 2.4, dive = 1.8, under = 2.0, rise = 1.8, spent = 2.2, drown = 2.2, wade = 5.2, into = 6.0, plate = 2.6}
+const CLIPS := {tread = 2.2, breast = 3.0, crawl = 2.2, back = 2.0, turn = 2.4, dive = 1.8, under = 2.0, rise = 1.8, spent = 2.2, drown = 2.2, lost = 11.0, wade = 5.2, into = 6.0, plate = 2.6}
 const PLATE: Array[String] = ["arm.gambeson", "arm.chausses", "arm.cuirass", "arm.vambraces", "arm.greaves", "arm.boots", "arm.open_helm"]
 var _lv: Variant
 var _a: RigActor
@@ -154,10 +154,10 @@ func _clip(clip: String, eye: String) -> void:
 	var frames := int(float(CLIPS[clip]) * 60.0)
 	if clip == "back":
 		_press(&"move_back", true)
-	elif clip not in ["tread", "drown", "rise", "spent"]:
+	elif clip not in ["tread", "drown", "lost", "rise", "spent"]:
 		_press(&"move_forward", true)
 	_press(&"sprint", clip == "crawl")
-	_press(&"crouch", clip in ["dive", "under"])
+	_press(&"crouch", clip in ["dive", "under", "lost"])
 	_press(&"jump", clip == "rise")
 	var lead := 70 if clip in ["breast", "crawl", "plate", "back", "turn", "tread", "spent", "drown"] else 10
 	var n := 0
@@ -172,6 +172,8 @@ func _clip(clip: String, eye: String) -> void:
 			_a.vitals.stamina = 2.0
 		if clip == "drown" and i % 10 == 0:
 			_lv.session.swim.ensure_slot(_lv.local_slot)["breath"] = 0.5
+		if clip == "lost" and i == 0:                  # his breath is nearly gone, and nobody helps him: down, found, on the shore again
+			_lv.session.swim.ensure_slot(_lv.local_slot)["breath"] = 0.5
 		if clip == "under" and i > 30:
 			_a.swim_vertical = 0.0
 		if cam != null:
@@ -183,7 +185,7 @@ func _clip(clip: String, eye: String) -> void:
 			var q := _a.global_position
 			cam.look_at_from_position(q + Vector3(way.x, 0.0, way.y) * 3.2 + Vector3.UP * 0.8, q + Vector3.UP * 0.7)
 		await process_frame
-		if i >= lead and (i - lead) % 5 == 0:
+		if i >= lead and (i - lead) % (15 if clip == "lost" else 5) == 0:
 			if DisplayServer.get_name() != "headless":     # headless: the printed lines alone
 				await RenderingServer.frame_post_draw
 				root.get_texture().get_image().save_jpg("%s/%s_%s_%02d.jpg" % [_out, clip, eye, n], 0.9)

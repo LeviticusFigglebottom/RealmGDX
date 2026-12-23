@@ -9,6 +9,7 @@ extends SceneTree
 ##   godot --headless --path game --script res://actors/player/tests/test_shove_jump.gd
 
 const DT := 1.0 / 60.0
+const SHOVE_HIGH_M := 0.2
 const DRIVE_M := 0.36
 
 var _fails := 0
@@ -55,7 +56,7 @@ func _shove(family: StringName, stance: StringName, plain := false) -> Dictionar
 	var hand := a.rig.bones[&"hand_l"] as Node3D
 	var foot := a.rig.bones[&"foot_l"] as Node3D
 	var stands := foot.global_position
-	var r := {back = 99.0, out = -99.0, live = -99.0, step = 0.0, low = 99.0, lean = 0.0, ends = 0.0}
+	var r := {back = 99.0, out = -99.0, live = -99.0, step = 0.0, low = 99.0, lean = 0.0, ends = 0.0, high = 0.0}
 	a.command(&"shove", {})
 	r.did = a.fsm.state == ActionFSM.State.SHOVE
 	for i in 50:
@@ -69,6 +70,8 @@ func _shove(family: StringName, stance: StringName, plain := false) -> Dictionar
 			r.back = minf(r.back, z)
 			r.out = maxf(r.out, z)
 			if a.fsm.is_active():
+				if z >= r.live:
+					r.high = hand.global_position.y - (a.rig.bones[&"torso"] as Node3D).global_position.y
 				r.live = maxf(r.live, z)
 		r.step = maxf(r.step, foot.global_position.z - stands.z)
 		r.low = minf(r.low, minf(foot.global_position.y, (a.rig.bones[&"foot_r"] as Node3D).global_position.y) - stands.y)
@@ -87,6 +90,8 @@ func _run() -> void:
 		_ok("SV1", r.did and r.out - r.back > DRIVE_M and r.step > 0.2 and r.ends < 0.05 and r.lean > 12.0,
 			"%s: driven %.2f m, the foot steps %.2f m and ends %.2f off, the trunk leans %.0f degrees" % [row[0], r.out - r.back, r.step, r.ends, r.lean])
 		_ok("SV2", r.live > r.out - 0.05 and r.low > -0.03, "%s: %.2f m of it while it can hit, the lowest sole %.3f m" % [row[0], r.live - r.back, r.low])
+		if row[0] == "shield":
+			_ok("SV5", r.high > SHOVE_HIGH_M, "the shield lands at the chest: the fist %.2f m over the trunk's foot" % r.high)
 	var bare := await _shove(&"blade", &"shield_guard", true)
 	_ok("SV4", bare.out - bare.back < DRIVE_M, "planted, the arm alone: %.2f m" % (bare.out - bare.back))
 	var c: Dictionary = (_man(&"blade", &"")).style.clip(&"blade_shove")
@@ -96,6 +101,8 @@ func _run() -> void:
 		var px := func(p: Vector3) -> float: return p.x / -p.z
 		_ok("SV3", absf(px.call(hit)) < absf(px.call(home)) * 0.5 and hit.z < home.z - 0.15, "%s: from %.2f to %.2f across the view, %.2f m further off" % [kind, px.call(home), px.call(hit), home.z - hit.z])
 	var up: Vector3 = ViewStances.off(&"empty", &"push").grip
+	var mid: Vector3 = ViewStances.board_shove(&"heater_shield", Vector2(0, 1)).centre
+	_ok("SV3", mid.y / -mid.z > -0.40, "a shield comes up to %.2f of the view" % (mid.y / -mid.z))
 	_ok("SV3", up.y / -up.z > -0.35, "an empty hand comes up to %.2f of the view" % (up.y / -up.z))
 
 	var j := _man(&"blade", &"")

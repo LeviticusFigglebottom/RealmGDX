@@ -55,7 +55,7 @@ const _L_HANG := {wrist = Vector3(6.4, 1.2, 2.0), out = Vector3(1.0, 0.0, 0.0)}
 const _R_POINT_FWD := {fist = Vector3(-0.73, 1.77, 5.48), fwd = Vector3(0.49, 0.26, 0.84), up = Vector3(-0.40, 0.91, -0.06), pole = Vector3(-0.46, -1.00, -0.19)}
 ## 23 December (the lead, from behind him in the Vault: the open palm before him in every frame says "stop"): the free hand
 ## is at the ready low before the left hip, the elbow bent, palm in, as far forward as the thigh. It wards no more.
-const _L_READY := {wrist = Vector3(6.6, 2.3, 3.8), out = Vector3(1.0, 0.05, 0.10), pole = Vector3(0.35, -0.5, -1.0)}
+const _L_READY := {wrist = Vector3(6.4, 2.5, 2.8), out = Vector3(1.0, 0.05, 0.10), pole = Vector3(0.35, -0.5, -1.0)}
 # The free hand on guard: low and easy by the left hip, a little forward (it used to float out at the belt).
 const _L_GUARD := {wrist = Vector3(6.0, 2.6, 2.0), out = Vector3(1.0, 0.0, 0.1), pole = Vector3(0.3, -0.3, -1.0)}
 const _L_SHIELD_UP := {wrist = Vector3(4.0, 4.4, 4.2), out = Vector3(0.1, 0.0, 1.0), pole = Vector3(1.0, -0.5, 0.3), shoulder = Vector3(0.0, -0.3, 1.4)}

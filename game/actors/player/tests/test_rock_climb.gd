@@ -209,9 +209,16 @@ func _run() -> void:
 	_yard(8.0)
 	var r := _man(Vector3(_at + 0.64, 3.0, 0))
 	await physics_frame
-	_ok("RK7", r.take_rock(EAST) and r.on_line != null, "in mid-wall he has it again")
+	r.hangs_to = EAST                             # (as ValleyWater.restore_body sets it)
+	r.hangs_t = 0.5
+	await _go(r, 0.05, Vector3.ZERO)
+	_ok("RK7", r.on_line != null, "in mid-wall he has it again")
 	await _go(r, 1.0, Vector3.ZERO)
 	_ok("RK7", r.on_line != null and absf(r.global_position.y - 3.1) < 0.15, "and hangs at %.2f" % r.global_position.y)
 	r.queue_free()
+	var q := _man(Vector3(_at + 0.64, 3.0, 2.0))
+	await _go(q, 1.6, Vector3.ZERO)
+	_ok("RK7", q.on_line == null and q.global_position.y < 0.1, "planted, without it he falls: %.2f" % q.global_position.y)
+	q.queue_free()
 	print("ROCK CLIMB: %s (%d of %d)" % ["PASS" if _fails == 0 else "FAIL", _n - _fails, _n])
 	quit(_fails)

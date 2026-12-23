@@ -202,6 +202,7 @@ var _mclip_mirror := false    # the clip is authored from her left side; from he
 ## places the foot (pose key `step`: x metres forward, y metres off the ground, z metres the back foot drags up).
 const STEP_LIGHT_M := 0.36
 const STEP_HEAVY_M := 0.52
+const SHOVE_LIFT := Vector2(44.0, 22.0)      # degrees the arm comes up, and straightens
 const SHOVE_STEP_M := 0.34        # the front foot goes with the shield
 const STEP_OUT_S := 0.15         # seconds the foot is in the air going out (a heavy 1.4 times)
 const STEP_BACK_S := 0.24
@@ -439,7 +440,7 @@ func evaluate(dt: float) -> Dictionary:
 	if yield_w > 0.001:
 		_blend_into(p, style.pose(&"yield"), yield_w, false)
 	_stance(p, dt)
-	_air_arms(p)
+	_air_arms(p, dt)
 	_clip_layer(p, dt)
 	if _mclip != &"":
 		_mount_layer(p, dt)
@@ -896,6 +897,9 @@ func _clip_layer(p: Dictionary, dt: float) -> void:
 					var sb := RigCombatMotion.shove_body(sv, (1.0 - gait_w) * (1.0 - crouch_w) * (1.0 - sit_w))
 					for b in sb:
 						_add(p, b, (sb[b] as Vector3) * (S if b == &"hips_offset" else 1.0))
+					if _last_weapon_stance not in TWO_HAND_STANCES:      # what he shoves with lands upright and at the chest, not where the lean takes it
+						_add(p, &"upper_arm_l", Vector3(-SHOVE_LIFT.x * sv.y, 0.0, 0.0))
+						_add(p, &"lower_arm_l", Vector3(SHOVE_LIFT.y * sv.y, 0.0, 0.0))
 					if fsm.clip_t > 0.05 and fsm.clip_t < float((c.active as Array)[1]) + 0.05:
 						_step_m = SHOVE_STEP_M
 						stepping = 1.0
@@ -1062,14 +1066,27 @@ func _tele_hold(c: Dictionary) -> float:
 
 ## Off the ground the arms are not held as he stood: they swing up with the jump, whatever is in them, and come out to the
 ## sides for balance as he falls. (A two-handed haft and a drawn bow stay where both hands have them.)
-func _air_arms(p: Dictionary) -> void:
-	if air_w < 0.01 or ride_w > 0.01 or swim_w > 0.01 or line_w > 0.01 or (fsm != null and (fsm.is_busy() or fsm.state == ActionFSM.State.BLOCK)):
+## Its weight and the turn from rising to falling are eased: at the landing, in the water's edge and at a stroke they end within a tick.
+var _air_arm := 0.0
+var _air_fall := 0.0
+
+
+func _air_arms(p: Dictionary, dt: float) -> void:
+	var busy := fsm != null and (fsm.is_busy() or fsm.state == ActionFSM.State.BLOCK)
+	# (a tick or two off the floor on a slope is no jump)
+	var want := 0.0 if busy else smoothstep(0.4, 1.0, air_w) * (1.0 - swim_w) * (1.0 - line_w) * (1.0 - ride_w)
+	var ease_k := 1.0 - exp(-12.0 * dt)
+	if want < 0.01 and _air_arm < 0.005:
+		_air_arm = 0.0
+		_air_fall = 0.0
 		return
+	_air_arm = lerpf(_air_arm, want, ease_k)
+	_air_fall = lerpf(_air_fall, clampf(0.5 - vy / 4.0, 0.0, 1.0), ease_k)
 	var both := _last_weapon_stance in TWO_HAND_STANCES or _last_weapon_stance == &"bow_draw"
-	var falls := clampf(0.5 - vy / 4.0, 0.0, 1.0)
-	var w := air_w * (0.35 if both else 1.0)
-	_add(p, &"torso", Vector3(lerpf(7.0, -3.0, falls), 0.0, 0.0) * air_w)
-	_add(p, &"head", Vector3(lerpf(-6.0, 9.0, falls), 0.0, 0.0) * air_w)       # (his eyes stay on where he comes down)
+	var falls := _air_fall
+	var w := _air_arm * (0.35 if both else 1.0)
+	_add(p, &"torso", Vector3(lerpf(7.0, 4.0, falls), 0.0, 0.0) * _air_arm)
+	_add(p, &"head", Vector3(lerpf(-6.0, 3.0, falls), 0.0, 0.0) * _air_arm)       # (his eyes stay on where he comes down)
 	_add(p, &"upper_arm_r", Vector3(lerpf(-26.0, -6.0, falls), 0.0, lerpf(-8.0, -26.0, falls)) * w)
 	if not both:
 		_add(p, &"upper_arm_l", Vector3(lerpf(-20.0, -4.0, falls), 0.0, lerpf(6.0, 20.0, falls)) * w)

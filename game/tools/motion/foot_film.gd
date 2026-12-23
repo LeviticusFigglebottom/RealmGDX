@@ -1,7 +1,7 @@
 extends SceneTree
 ## Films what is pressed every minute on foot: the run, the jump, sneaking, the dodge, the shove, sitting down. By the keys, in the
 ## valley, from beside him, over his shoulder and through his own eyes.
-##   Godot --path game --fixed-fps 60 --script res://tools/motion/foot_film.gd -- out=<dir> [only=run+jump] [eyes=side,tp,fp]
+##   Godot --path game --fixed-fps 60 --script res://tools/motion/foot_film.gd -- out=<dir> [only=run+jump] [eyes=side,tp,fp] [gear=sword|own|<archetype>]
 ##       --saves-root=<dir> --prefs-dir=<dir>
 ## Writes <clip>_<eye>_<n>.jpg, and the trunk, the head and the feet of each picture as a line.
 
@@ -12,6 +12,7 @@ const CLIPS := {
 	crouch = [3.0, 6, [[&"crouch", 10, 140], [&"move_forward", 40, 120]]],
 	dodge = [2.8, 4, [[&"move_forward", 8, 14], [&"dodge", 10, 13], [&"move_left", 58, 64], [&"dodge", 60, 63], [&"dodge", 112, 115]]],
 	shove = [1.2, 3, [[&"shove", 10, 13]]],
+	low = [3.2, 6, [[&"attack", 6, 9], [&"move_forward", 120, 999]]],      # what the free hand does by a weapon alone (gear=dagger)
 	walk = [2.0, 5, [[&"move_forward", 0, 999]]],
 	sit = [4.0, 8, [[&"sit", 10, 13], [&"sit", 140, 143]]],
 	rock = [12.0, 12, [[&"move_forward", 0, 420], [&"move_forward", 540, 999], [&"jump", 30, 33], [&"move_left", 440, 520]]],     # at a crag (_find_crag)
@@ -68,6 +69,8 @@ func _run() -> void:
 		await process_frame
 	if _gear == "sword":
 		_lv.call("action_equip_weapon_in_slot", 1, "arming_sword", "steel", "heater_shield")
+	elif _gear != "own":
+		_lv.call("action_equip_weapon_in_slot", 1, _gear, "steel", "")
 	var hud: Variant = _lv.get("hud")
 	if hud is CanvasItem or hud is CanvasLayer:
 		hud.visible = false
