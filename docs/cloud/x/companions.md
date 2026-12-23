@@ -101,6 +101,12 @@ save_audit --check OK. `tools/ci/data_tools_ci.sh`: 70/70 (the first run caught 
   There is no recovery timer in the valley yet.
 - Theme words in the companions' catalog barks (`CompanionParty._init_default_catalog`) predate this part. The new
   words are in data.
+- **Companions with a bow** (none carries one today). When one does, these rules hold, as they do for the player and for
+  foes (the counted quiver, lane weapons): the quiver is counted, a shot is one arrow, and what missed can be
+  gathered, a part of it broken. A companion never stands useless: with the last arrow gone, or a foe at arm's length,
+  steel is drawn and it is said in words; with arrows lent or gathered the bow comes back. A quiver is filled from the
+  player's own store only when the player gives it. To be tested: the last arrow, the drawn steel, the words, a save in
+  between.
 
 ## Audit 1 item 7: earned, not given (branch `claude/cloud-x-fix-companions`)
 
