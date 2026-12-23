@@ -1,11 +1,11 @@
-# Result 1223_113127_lead-batch3a (part, 12:02 UTC)
+# Result 1223_113127_lead-batch3a (part, 12:11 UTC)
 - branch: claude/pc-one-batch3 @ 31a91c20; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 9 pass, 3 red; SCRIPT ERROR 0
 
 **The one that matters for the batch: test_home_land is red on 31a91c20, six rows. An old journey (home_land_seed7) does not keep the ground and the 35 houses it was played on.**
 - "the old save: its own ground but for the places repaired since": besides the 10 named squares about 240 others have changed; "its own 35 houses" is red as well; both again after saving and loading.
 - "a journey looks only at what moved after it" and "who stands on the ground of today is left there (1678 of 1792 places)": revision 2 of `ValleySitePlan.MOVED_GROUND` names five squares (all "eebbc7618", the natural slopes).
-- GT7 has the suite green on 5bd352fb (batch 1). The merge right after it, 9037f89c (claude/look-slopes-wip, natural slopes), is the likely source, by the history and by those five squares; the suite runs on 9037f89c now (row home_land_on_9037f89c) and settles it.
+- **It came with 9037f89c, the merge of claude/look-slopes-wip (natural slopes):** its first parent is batch 1, 5bd352fb, where GT7 has the suite green; on 9037f89c the same rows about the old save are red here (row home_land_on_9037f89c; that run is still going on to its last rows). The merge changes the ground's own code (game/world/grammar and gdx/src, region_kernel and voxel_volume), so an old journey's ground is made by the new rules. It wants the old rules kept for a journey begun before (by `ground_rev` or `home_land_seed`), or a wide list of moved ground.
 - New journeys (seeds 1, 7 and a rolled one) and the barrow's rows are green.
 
 **Second for the batch: the ferry landing and three waystones are gone from Belorgard's valley.** Each valley log here has these warnings on 31a91c20 and on 9037f89c (the natural slopes), and none of this session's logs of the branches without that merge has them (press11, values, brace, arms):
