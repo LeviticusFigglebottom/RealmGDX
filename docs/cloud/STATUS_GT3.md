@@ -295,3 +295,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 15:48 UTC: **For the lead: test_fix_companions on playtest3 81679b04 is 7 of 11, twice; cause proved: the pacing of the first hour (ab69d8b6, one new thing before Marta's welcome) holds back Maren, Torin and Vespera. With the pacing off it is 11 of 11. The same red on batch 5 and f72c1c7e has this cause too.** To be decided: the test, or whether Maren may be met before the welcome. RES_1223_153338_lead.md.
 - 2026-12-23 15:49 UTC: heartbeat (running: 1223_051952_dungeons bots_steady_4, 1223_154137_worldgen test_home_land, 1223_154137_worldgen test_z_belorgard_fit; 2 waiting)
 - 2026-12-23 15:51 UTC: GT3 takes 1223_155033_worldgen (0569b1cf).
+- 2026-12-23 15:52 UTC: GT3 takes 1223_155109_worldgen (0569b1cf).
